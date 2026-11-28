@@ -112,8 +112,9 @@ export async function s3Recorrido(j) {
     const gear = [...document.querySelectorAll(".rm-root")].some((g) => g.checkVisibility());
     return { on, all, gear };
   });
-  j.check("los mandos de la Switch del santuario 1: los 16 botones; Correr, Saltar, Trepar, zoom, + Tareas, − Áreas, captura Vista, inicio Ajustes", pad.all === 16 && ["Correr", "Saltar", "Trepar", "Acercar", "Alejar", "Tareas", "Áreas", "Vista", "Ajustes"].every((l) => pad.on.some((o) => o.startsWith(l))), JSON.stringify(pad.on));
-  j.check("lo que está en el mando no brota del engranaje: no queda el menú árbol antiguo", !pad.gear);
+  j.check("los mandos de la Switch del santuario 1: los 16 botones; Correr, Saltar, Trepar, zoom, + Misiones, − Áreas, captura Vista, inicio Ajustes", pad.all === 16 && ["Correr", "Saltar", "Trepar", "Acercar", "Alejar", "Misiones", "Áreas", "Vista", "Ajustes"].every((l) => pad.on.some((o) => o.startsWith(l))), JSON.stringify(pad.on));
+  // Tareas is not on the pad (its «+» is Misiones): it stays in the root menu, whose gear shows for it.
+  j.check("Tareas, que no está en el mando, sigue a mano en el menú árbol (su engranaje se ve)", pad.gear);
   const jump0 = await p.evaluate(() => window.codeshipS3.body.y);
   await j.tap(".switch-pad .ap-a", "A: Saltar");
   const jumped = await p.evaluate(() => new Promise((r) => { let top = 0; const t0 = performance.now(); const f = () => { top = Math.max(top, window.codeshipS3.rig.position.y); if (performance.now() - t0 < 1500) requestAnimationFrame(f); else r(top); }; f(); }));

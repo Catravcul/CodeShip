@@ -343,13 +343,13 @@ export const WALL_ART = {
  */
 export const SOLAR = {
   mPerAU: 20,
-  sunR: 4,
-  rays: { n: 12, r0: 4.3, r1: 5.2 },
-  /** A body's drawn radius, m: it cannot be to scale (the sun would be 0.09 m); outer planets bigger (more room). */
-  r: (diameter: number, aAU: number) => 0.5 + 0.9 * Math.sqrt(diameter * aAU),
-  asteroidR: 0.7,
+  sunR: 3.6,
+  rays: { n: 12, r0: 3.8, r1: 4.4 },
+  /** A body's drawn radius, m: it cannot be to scale (the sun would be 0.09 m); outer planets bigger (more room, and seen from ~1 km). */
+  r: (diameter: number, aAU: number) => 0.8 + 2 * Math.sqrt(diameter * aAU),
+  asteroidR: 1.2,
   /** An orbit's line, m wide: thin near the sun, wider far out. */
-  orbitW: (aM: number) => 0.3 + aM / 220,
+  orbitW: (aM: number) => 0.6 + aM / 60,
   /** How far under the roof its panels hang. */
   depth: 0.8,
   /** The game's date (celestial/data/nueva-polana.ts). */

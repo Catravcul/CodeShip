@@ -44,7 +44,7 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   las de la estación espacial»): bastidores blanco roto con su junta y un tornillo en cada esquina, un asidero amarillo
   (el color de los de la estación, `zero-g-body.ts`) y una rejilla, **un panel de 40 m por baldosa** (`PANEL_M` =
   `WALL_ART.panelM`; antes 2 × 2 paneles en 24 m, con placa: Berón, 2026-11-28, «los paneles de las paredes pueden ser
-  más grandes para que la pared no se vea tan cargada»). Arte en muros y techo: ver «Muros: registros y el sol».
+  más grandes para que la pared no se vea tan cargada»). Arte en muros y techo: ver «Muros: murales en registros y el sistema solar».
 - **Excavada 40 m bajo el mar** (`bottomY` −40): el lago (`lago-montana`) es tan hondo como el mar del santuario 1 bajo
   sus edificios, y se dibuja como ese mar.
 - **Luz**: ambiental, la misma de arriba y de abajo (hemisférica casi blanca ×2,4 con el suelo casi del mismo color, sol
@@ -63,46 +63,77 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   (las larvas, en él). Islas así no existen dentro de montañas: es ficción, como la nave.
 - **Caídas**: dentro, sin límite (`dropLimit`): de un piso se cae al de abajo o al agua (`caidas.test.ts`); fuera, 10 m.
 
-## Muros: registros y el sol (2026-11-28)
+## Muros: murales en registros y el sistema solar (2026-11-28, ronda 5)
 
-> «podemos usar algunas áreas de las paredes de la pirámide con geroglíficos… ¿quedaría mejor llenar todas las paredes
-> o juntarlos con los paneles de ventilación?… ¿se juntarían los paneles para formar soles y planetas?… geroglíficos
-> gigantes para ser visibles a la distancia, también se pueden colocar pinturas o florituras griegas… sus dioses
-> olímpicos» (Berón, 2026-11-28)
+> «podemos usar algunas áreas de las paredes de la pirámide con geroglíficos… geroglíficos gigantes para ser visibles a
+> la distancia, también se pueden colocar pinturas o florituras griegas… sus dioses olímpicos» (Berón, 2026-11-28)
+>
+> «Los dioses griegos se ven muy similares entre sí y muy básicos… una pared de alguna pirámide egipcia… toda llena de
+> jeroglíficos contando historias con humanos y humanos con cabezas de animales… podríamos tener más de un nivel… los
+> mayas… murales budistas o de yoga o de los incas, ¿qué otros murales son muy valiosos?… el sistema solar se debería
+> pintar centrado en la cúpula donde estaría el sol… las órbitas se pueden hacer reales y se pueden colocar los
+> asteroides principales de sanctuary6» (Berón, ronda 5)
 
-**Decisión de composición** (nuestra; `data/muros-nave.ts`, dibujo en `adapters/three/s3-wall-art.ts`):
+**Composición** (nuestra; datos en `data/muros-nave.ts`, dibujo en `adapters/three/s3-wall-art.ts`):
 
-- **No toda la pared**: un solo **registro** de dos filas de paneles (80–160 m sobre el mar: por encima de las
-  compuertas, de 13 m, y de los árboles de la orilla, de hasta ~40 m) rodea la nave **a intervalos**: tres placas por muro
-  de 4 × 2 paneles (160 × 80 m) con 5 paneles de pared desnuda (200 m) entre ellas, alineadas con las juntas. La pared
-  sigue siendo de estación; el arte va en «registros», como en un templo.
-- **Alternan**: en cada muro, la placa del centro es **egipcia** y las de los lados **griegas**. En el muro norte la
-  residencia ocupa el centro, así que la flanquean dos placas egipcias, bajo el sol. 11 placas: 5 egipcias, 6 griegas.
-- **Jeroglíficos** (real): 24 signos de la lista de Gardiner (`GARDINER`, con su código, qué muestran y su valor) en
-  columnas, dibujados por nuestro código sobre arenisca con los colores de los pintores egipcios y una cenefa de bloques;
-  11 frases reales (`GLYPH_PHRASES`): ꜥnḫ ḏd wꜣs «vida, estabilidad, dominio», Ra y Amón en cartucho, ḥtp dỉ nswt (la
-  fórmula de ofrendas), nb tꜣwy «señor de las Dos Tierras», nṯr nfr, pt, sbꜣ, pr, ḥqꜣ, ỉr. Fuente: Gardiner, *Egyptian
-  Grammar* (1957) y Allen, *Middle Egyptian* (2014). Cada signo mide ~19 m: se lee de lejos.
-- **Griegas** (real): los **doce olímpicos del friso este del Partenón** (`OLYMPIANS`: Zeus, Hera, Poseidón, Deméter,
-  Atenea, Ares, Apolo, Artemisa, Hermes, Afrodita, Hefesto, Dioniso), dos por placa, de pie en relieve de mármol (su
-  sombra hace el relieve) sobre **fondo azul** (el friso estaba pintado: restos de azul egipcio, Verri 2009) con sus
-  atributos dorados (el friso los llevaba de bronce), su nombre en griego, palmetas (antemion) y **greca** arriba y abajo.
-- **Cornisa**: una greca de 12 m corre por lo alto de los cuatro muros, cortada donde algo está en el muro.
-- **El sol y los planetas**: en la **cara norte del techo**, la que se ve de frente al entrar por las compuertas del sur
-  (de 1,1 km), por encima de la residencia: paneles juntos (sectores de anillo con su junta) forman el sol (r 56 m, 4
-  anillos y 16 rayos) y sus **ocho planetas** en su orden real, cada uno en su órbita de paneles a trazos (de 100 a 282 m);
-  Saturno con su anillo. Diámetros y colores reales (NASA), tamaños dibujados `8 + 5·√diámetro` m y órbitas: nuestro.
-- **Lo que está en un muro manda**: `wallArt(keepOut)` deja fuera la placa o el tramo de cornisa que tocaría algo
-  (la residencia; un piso que se construya contra un muro, de su suelo a 8 m encima); las frases y los dioses se reparten
-  entre las placas que quedan, así ninguno se pierde.
-- **Rendimiento**: todas las placas y la cornisa son **una malla** sobre **un lienzo** (atlas de 2048 × 800, una celda de
-  512 × 256 por placa) y el sol con sus planetas, otra malla de colores por vértice: dos llamadas de dibujo más; ninguna
-  imagen externa.
-- Prueba: `data/muros-nave.test.ts` (paneles mayores y en junta, intervalos, alternancia, los 12 dioses y las frases,
-  signos de Gardiner, el sol dentro de la cara y sobre la residencia), inventario §3.
+- **Cuatro murales por muro, tres registros cada uno**: 160 × 120 m (4 × 3 paneles), a 40–160 m sobre el mar (por
+  encima de las compuertas y de los pisos que nacen del pie de los muros), con 4 paneles de pared de estación desnuda
+  (160 m) entre ellos: la estación sigue viéndose. Cada registro (40 m) es una escena, de arriba abajo, como en una
+  tumba o un templo. 48 registros, 49 escenas.
+- **Por muro**: norte (el de enfrente al entrar por las compuertas) **todo Egipto**; sur Grecia e Inca; este Bonampak y
+  Teotihuacan; oeste Ajanta y Dunhuang (`WALL_ART.pattern`).
+- **Egipto** (real, `CULTURES.egipcio`): 12 escenas con humanos y dioses con cabeza de animal (`EGYPT_GODS`: Anubis
+  chacal, Horus y Ra halcón, Thot ibis, Sobek cocodrilo, Bastet gata, Jnum carnero, Jepri escarabajo; Osiris, Isis,
+  Hathor, Maat, Set), con su corona y lo que llevan (Wilkinson 2003): la pesada del corazón, Hunefer ante Osiris y la
+  apertura de la boca (papiro de Hunefer, BM EA 9901); Nefertari con Isis, ante Thot y jugando al senet (QV66); la barca
+  de Ra y Set contra Apofis; Nebamun en las marismas (BM EA 37977); Sennedjem arando (TT1); Horemheb ante los dioses
+  (KV57); la ofrenda a Sobek (Kom Ombo); Bastet y Ra (composición nuestra con su iconografía). Cada registro lleva un
+  friso de bloques, el cielo, **una línea de jeroglíficos** y **columnas de signos** entre las figuras: los signos de
+  Gardiner (`GARDINER`) en el orden de las 11 frases reales (`GLYPH_PHRASES`), una tras otra.
+- **Grecia** (real): el friso del Partenón. Los **doce dioses del friso este sentados en su orden** (bloques IV–VI), cada
+  uno distinto (`OLYMPIANS`: asiento —Zeus en trono—, barba, peinado, ropa y gesto): Hermes con el pétaso en la rodilla,
+  Dioniso apoyado en él, Deméter con la antorcha y la mano en la barbilla, Ares abrazado a la rodilla, Hera apartándose
+  el velo, Zeus con cetro; la entrega del peplo; Atenea con la égida en el regazo, Hefesto con su muleta; Poseidón con el
+  tridente, Apolo con el laurel, Artemisa subiéndose el quitón, Afrodita con Eros y la sombrilla. Y la procesión: las
+  doncellas, los jinetes, los portadores y las vacas. Relieve de mármol (su sombra) sobre azul pintado (Verri 2009).
+- **Inca** (real): casi no pintaban muros; su arte de muro es la **cantería** (la piedra de doce ángulos de Hatun
+  Rumiyoc, el zigzag de Sacsayhuamán, la sillería del Qorikancha con su banda de oro), las **hornacinas** trapezoidales
+  pintadas de Tambo Colorado y los **tocapus** de la túnica real (Dumbarton Oaks) con la chakana.
+- **Maya** (real): Bonampak, los tres cuartos: la corte con capas blancas y penachos de quetzal, los músicos, la
+  inscripción de Serie Inicial (bloques de glifos: dibujo nuestro, no legible), la batalla, los cautivos y la danza.
+- **Teotihuacan** (real): Tepantitla (la gran diosa con el árbol, el Tlalocan con sus juegos y nadadores), los jaguares
+  con caracol, los coyotes en red de Atetelco, Tláloc derramando el agua.
+- **Budistas** (real): Ajanta (Padmapani con el loto azul, el Buda en meditación —padmasana y dhyana mudra, el yoga— y
+  enseñando, los jatakas de Chaddanta y Mahajanaka, apsaras) y Dunhuang (feitian con sus cintas, los mil budas, el ciervo
+  de nueve colores, el sermón, la bailarina con la pipa a la espalda).
+- **Cornisa**: una greca de 12 m por lo alto de los cuatro muros, cortada donde algo está en el muro.
+- **Lo que está en un muro manda**: `wallArt(keepOut)` deja fuera **solo los registros** que tocarían algo (un piso que
+  se construya contra un muro, de su suelo a 8 m encima); las escenas de esa cultura se reparten entre sus registros que
+  quedan (varias, una junto a otra), así ninguna se pierde.
 
-![Al entrar por la compuerta sur: el sol y sus planetas en la cara norte](../screenshots/s3-glifos-entrada.png) ![El sol de paneles de cerca](../screenshots/s3-glifos-sol.png)
-![Placa griega en el muro este](../screenshots/s3-glifos-muro.png) ![Atenea y Ares](../screenshots/s3-glifos-griego.png) ![Jeroglíficos en el muro este](../screenshots/s3-glifos-egipcio.png)
+**El sistema solar en el techo** (`solarGroup`): el **sol en el vértice** de la pirámide y, alrededor, los ocho planetas
+y los asteroides del santuario 6 en sus **órbitas reales**: elipses de los elementos de JPL (planetas: Standish,
+`celestial/data/planets.ts`; 142 Polana, padre de la familia de Nueva Polana: `celestial/data/nueva-polana.ts`; Bennu,
+que viene de esa familia: JPL SBDB) proyectadas sobre la eclíptica, a **20 m de planta por UA** (escala nuestra: la
+órbita de Neptuno, 30,3 UA en su afelio, queda a ~20 m de los muros). Vistas desde abajo son las órbitas tal cual; en
+el techo bajan por las **cuatro caras**, así que los planetas caen en cualquiera. Cada cuerpo está donde estaba en la
+fecha del juego (12-11-2026; Bennu: órbita real, posición nuestra); los seis miembros de la familia de Polana, sobre la
+órbita de Polana a pocos grados de ella (posición nuestra). Los tamaños no pueden ser a escala (el sol mediría 9 cm):
+sol de 4 m, planetas de `0,5 + 0,9·√(diámetro·a)` m (Mercurio 0,8 m, Neptuno 10 m). El sistema interior es pequeño
+junto al vértice: se ve de cerca volando.
+
+**Rendimiento**: todos los registros y la cornisa son **una malla** sobre **un lienzo** (atlas de 3840 × 1312, una celda
+de 640 × 160 por registro, 4 px por metro) y el sol con sus órbitas y cuerpos, otra malla de colores por vértice: dos
+llamadas de dibujo; ninguna imagen externa.
+
+Prueba: `data/muros-nave.test.ts` (registros en junta y sobre los pisos, nada tapado, cuatro murales por muro, cada
+escena se ve aunque se quiten registros, Egipto con dioses animales, los doce olímpicos en orden y distintos, signos de
+Gardiner; el sol en el vértice, semiejes y excentricidades reales, órbitas en las cuatro caras y dentro del techo,
+cuerpos que no se tocan), inventario §3.
+
+![El sistema solar desde la isla: el sol en el vértice y las órbitas reales por las cuatro caras](../screenshots/s3m5-sol-movil.png) ![Murales egipcios en el muro norte (el registro de abajo cede a un piso)](../screenshots/s3m5-egipto-movil.png) ![La procesión del Partenón en el muro sur](../screenshots/s3m5-griego-movil.png)
+
+![Los doce dioses del friso este, cada uno con su gesto](../screenshots/s3m5-dioses-griegos.png) ![Seis registros egipcios](../screenshots/s3m5-egipto-registros.png) ![Inca, Bonampak, Teotihuacan, Ajanta, Dunhuang y la procesión griega](../screenshots/s3m5-culturas.png)
 
 ## Los edificios del santuario 1, tal cual
 

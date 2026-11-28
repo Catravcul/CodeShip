@@ -400,7 +400,10 @@ function egFigure(g: G, L: EgLook) {
   if (L.dress === "momia") {
     poly(g, [[-9, -74], [9, -74], [10, L.seated ? -30 : -4], [6, L.seated ? -24 : 0], [-8, L.seated ? -24 : 0], [-10, -30]], EG.white, EG.line, 0.6);
     for (let y = -64; y < (L.seated ? -26 : -2); y += 6) line(g, [[-9, y], [9, y + 1]], 0.5, EG.line);
-    if (L.seated) poly(g, [[-10, -34], [14, -34], [14, -24], [-8, -24]], EG.white, EG.line, 0.6);
+    if (L.seated) {
+      poly(g, [[-10, -34], [14, -34], [14, -24], [-8, -24]], EG.white, EG.line, 0.6);
+      poly(g, [[6, -26], [14, -26], [15, -8], [6, -8]], EG.white, EG.line, 0.6);
+    }
   } else {
     const back: Pt[] = L.seated ? [[-4, -40], [14, -40], [14, -6]] : [[-2, -45], [-6, -22], [-10, -1]];
     const front: Pt[] = L.seated ? [[-2, -36], [16, -36], [17, -6]] : [[2, -45], [8, -22], [13, -1]];
@@ -689,7 +692,7 @@ function drawEgyptian(g: G, x0: number, y0: number, w: number, h: number, sc: Mu
     if (i > 0) {
       const gx = c - sw / 2;
       box(g, gx - 0.5, y0 + 30, gx + 0.5, base - 2, EG.line);
-      glyphColumn(g, gx + 7, y0 + 30, 12, nextSigns(3));
+      glyphColumn(g, gx + 7, y0 + 30, 12, nextSigns(Math.floor((base - y0 - 34) / 12)));
     }
     const god = EGYPT_GODS.find((d) => d.id === f);
     // Everyone faces the scene's middle god (as in the vignettes): the left half faces right.
@@ -1013,17 +1016,17 @@ function drawGreek(g: G, x0: number, y0: number, w: number, h: number, sc: Mural
     const d = pass ? 0 : 2.5;
     for (const { f, c } of slots) {
       const o = god(f);
-      if (o) fig(g, c + d, base + d, 104, o.faces, () => olympian(g, o, k));
+      if (o) fig(g, c + d, base + d, 118, o.faces, () => olympian(g, o, k));
       else fig(g, c + d, base + d, f === "jinete" || f === "vaca" ? 104 : 108, f === "jinete" || f === "vaca" ? 1 : c < x0 + w / 2 ? 1 : -1, () => greekFigure(g, f, k));
     }
   }
   g.fillStyle = GR.band;
-  g.font = "bold 11px serif";
+  g.font = "bold 10px serif";
   g.textAlign = "center";
   g.textBaseline = "middle";
   for (const { f, c } of slots) {
     const o = god(f);
-    if (o) g.fillText(o.greek, c, y0 + band + 8);
+    if (o) g.fillText(o.greek, c + o.faces * 34, y0 + band + 8);
   }
 }
 
@@ -1514,7 +1517,7 @@ const DUNHUANG: Record<string, (g: G) => void> = {
     // The thousand Buddhas: rows of small seated Buddhas, the colours of their haloes and robes turning.
     const cols = [DH.blue, DH.green, DH.red, DH.brown];
     for (let row = 0; row < 4; row++)
-      for (let i = -14; i < 14; i++) {
+      for (let i = -24; i < 24; i++) {
         const x = i * 13 + 6;
         const y = -6 - row * 26;
         const c = cols[(i + row * 3 + 40) % 4]!;
@@ -1577,7 +1580,7 @@ function drawBuddhist(g: G, x0: number, y0: number, w: number, h: number, sc: Mu
   for (const { f, c } of layout(sc.figures, x0 + 6, w - 12)) {
     const centre = f === "mil-budas" ? x0 + w / 2 : c;
     const dir = f.startsWith("buda") || f === "mil-budas" ? 1 : c < x0 + w / 2 ? 1 : -1;
-    fig(g, centre, base, ["buda", "buda-ensenando", "buda-halo"].includes(f) ? 110 : 96, dir, () => set[f]?.(g));
+    fig(g, centre, base, ["buda", "buda-ensenando", "buda-halo"].includes(f) ? 110 : f === "feitian" || f === "apsara" ? 128 : 96, dir, () => set[f]?.(g));
   }
 }
 
@@ -1748,7 +1751,7 @@ export function buildSolarGroup(): THREE.Mesh {
     if (!b.orbit.length) continue;
     const aM = b.aAU * SOLAR.mPerAU;
     const half = SOLAR.orbitW(aM) / 2;
-    col.setHex(b.kind === "planeta" ? 0xc8b07a : 0x9a8a70);
+    col.setHex(b.kind === "planeta" ? 0xe8c46a : 0xb08a5a);
     const n = b.orbit.length;
     for (let i = 0; i < n; i += 2) {
       const p = b.orbit[i]!;
@@ -1767,6 +1770,7 @@ export function buildSolarGroup(): THREE.Mesh {
     ring(b.dx, b.dz, b.r * 0.5, b.r, 8, b.colour, seam);
     if (b.ring) ring(b.dx, b.dz, b.r * 1.35, b.outer, 16, 0xcdb680, seam);
   }
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.2, emissive: 0x2a2416, side: THREE.DoubleSide });
+  // Unlit: they glow a little against the roof's panels, so they read from the island ~1 km under them.
+  const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
   return M.mesh(m, "nave-sol-planetas");
 }

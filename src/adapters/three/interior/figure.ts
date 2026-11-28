@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { Quat } from "@core/math/quat";
 import { Vec3 } from "@core/math/vec3";
 import type { AsanaData, ReachEnd } from "@modules/body/domain/asana";
@@ -6,34 +7,19 @@ import { AsanaPlayer } from "@modules/body/domain/asana-player";
 import { MotionPlayer, type ExerciseMotionData } from "@modules/body/domain/exercise-motion";
 import { contactHeights } from "@modules/body/domain/body-solver";
 import type { Outfit } from "@modules/sanctuary-one/domain/ropa";
+import { DOMENICA_LOOK, lookOf, type Look } from "@modules/sanctuary-one/data/looks";
 import { CUBE_FIGURE, JOINTS, type BodyPose, type JointId } from "@modules/body/domain/skeleton";
+import { headGear } from "./figure-gear";
+import {
+  beardGeo, bootGeo, chestGeo, ellipsoid, faceGeo, forearmGeo, hairGeo, handGeo, headGeo, lathe, lumbarGeo, moustacheGeo, neckGeo, overGeo, shoulderOverGeo, pelvisGeo, puffForeGeo, shinGeo, shoeGeo, skirtGeo, thighGeo, upperArmGeo,
+  type BodyShape,
+} from "./figure-parts";
 
-/** What dress() needs of a person's look (structurally the same as sanctuary-one/data/looks.ts `Look`). */
-export interface FigureLook {
-  readonly hairStyle: string;
-  readonly hair: number;
-  readonly skin: number;
-  readonly eyes: number;
-  readonly beard: "ninguna" | "completa" | "perilla" | "de-dias" | "larga";
-  readonly build: number;
-  readonly top: number;
-  readonly pants: number;
-  readonly shorts?: boolean;
-  readonly sleeves?: number;
-  readonly sleeveless?: boolean;
-  readonly shoes: number;
-  readonly glasses?: number;
-  readonly cap?: readonly [number, number];
-  readonly beanie?: number;
-  readonly turban?: readonly [number, number];
-  readonly lips?: number;
-  readonly vest?: number;
-  readonly stole?: number;
-  readonly necklace?: number;
-  readonly earring?: boolean;
-  readonly feminine?: boolean;
-  readonly jaw: number;
-}
+/** What dress() needs of a person's look (sanctuary-one/data/looks.ts `Look`, without height and source). */
+export type FigureLook = Omit<Look, "height" | "source">;
+
+/** Paints a mesh's own material. */
+const paintMesh = (m: THREE.Mesh, c: number) => (m.material as THREE.MeshStandardMaterial).color.setHex(c);
 
 const mix = (a: number, b: number, k: number): number => {
   const ch = (s: number) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k);
@@ -130,18 +116,30 @@ export const POSES: Record<string, PoseAngles> = {
   write: P({ headX: 0.3, shoulderX: [-0.9, -0.7], shoulderZ: [0.25, -0.25], elbow: [-1.3, -1.4] }),
 };
 
+/** A garment's or gear's rounded block (outfits, the breathing mask): a box with soft edges. */
 function box(w: number, h: number, d: number, color: number, y: number): THREE.Mesh {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color, roughness: 0.7 }));
+  const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * 0.3), new THREE.MeshStandardMaterial({ color, roughness: 0.7 }));
   m.position.y = y;
   return m;
 }
 
+const skinMat = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.62 });
+const clothMat = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.82 });
+const hairMat = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.55, side: THREE.DoubleSide });
+const VERTEX = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 });
+const part = (g: THREE.BufferGeometry, m: THREE.Material, y = 0) => {
+  const x = new THREE.Mesh(g, m);
+  x.position.y = y;
+  return x;
+};
+
 /**
- * A cube humanoid (same style as Cold Sanctuary) that eases between poses. Its joints are Cold
- * Sanctuary's (`CubeHumanoid`): pelvis → lumbar → chest → neck → head; chest → scapula → shoulder →
- * elbow → wrist; pelvis → hip → knee → ankle. Gestures (`pose`, `poseAngles`, `walk`) move the
- * original nine; `asana` hands the whole skeleton to the body module's `AsanaPlayer` (IK, grounding,
- * breath; docs/design/esqueleto.md). The boxes and their sizes are the same as before.
+ * A person (Berón 2026-11-28: faces, bodies and clothes like the design sheets) on Cold Sanctuary's skeleton
+ * (`CubeHumanoid`): pelvis → lumbar → chest → neck → head; chest → scapula → shoulder → elbow → wrist; pelvis → hip →
+ * knee → ankle. Gestures (`pose`, `poseAngles`, `walk`) move the original nine; `asana` hands the whole skeleton to the
+ * body module's `AsanaPlayer` (IK, grounding, breath; docs/design/esqueleto.md). The drawn parts are sculpted
+ * (figure-parts.ts) but sized to the old cubes, so every posture's contacts are the same. The name stays for the many
+ * levels that use it.
  */
 export class CubeFigure {
   readonly root = new THREE.Group();
@@ -166,8 +164,12 @@ export class CubeFigure {
   private mover?: MotionPlayer;
 
   private mask?: THREE.Group;
-  /** The boxes that clothes and build change (dress()). */
-  private readonly skinParts: { pelvis?: THREE.Mesh; lumbar?: THREE.Mesh; chestBox?: THREE.Mesh; headBox?: THREE.Mesh; hairBox?: THREE.Mesh; eyes: THREE.Mesh[]; upper: THREE.Mesh[]; fore: THREE.Mesh[]; thigh: THREE.Mesh[]; shin: THREE.Mesh[]; foot: THREE.Mesh[] } = { eyes: [], upper: [], fore: [], thigh: [], shin: [], foot: [] };
+  /** The parts that clothes and build change (dress(), wear()). */
+  private readonly skinParts: { pelvis?: THREE.Mesh; lumbar?: THREE.Mesh; chestBox?: THREE.Mesh; headBox?: THREE.Mesh; neck?: THREE.Mesh; upper: THREE.Mesh[]; fore: THREE.Mesh[]; hands: THREE.Mesh[]; thigh: THREE.Mesh[]; shin: THREE.Mesh[]; foot: THREE.Mesh[] } = { upper: [], fore: [], hands: [], thigh: [], shin: [], foot: [] };
+  /** Everything dress() drew (removed when she is dressed again). */
+  private drawn: THREE.Object3D[] = [];
+  /** The look's own garments over the body (a corset, a vest, boots): hidden while an outfit is worn. */
+  private garments: THREE.Object3D[] = [];
 
   /**
    * The breathing mask of the tree-buildings' water (Cold Sanctuary's BreathingMask, Berón 2026-11-03 and 11-19):
@@ -178,9 +180,9 @@ export class CubeFigure {
     if (!on && !this.mask) return;
     if (!this.mask) {
       const m = new THREE.Group();
-      m.add(box(0.2, 0.15, 0.07, 0x1f8fa3, 0.04).translateZ(0.13));
-      m.add(box(0.17, 0.07, 0.02, 0xbfefff, 0.13).translateZ(0.17));
-      m.add(box(0.03, 0.03, 0.2, 0x222a30, 0.02).translateX(0.1).translateZ(0.02));
+      m.add(box(0.17, 0.12, 0.07, 0x1f8fa3, 0.09).translateZ(0.1));
+      m.add(box(0.15, 0.06, 0.02, 0xbfefff, 0.14).translateZ(0.135));
+      m.add(box(0.03, 0.03, 0.2, 0x222a30, 0.06).translateX(0.1).translateZ(0.02));
       this.head.add(m);
       const bottle = box(0.1, 0.3, 0.1, 0xf2b134, 0.02).translateZ(-0.17);
       this.chest.add(bottle);
@@ -191,45 +193,26 @@ export class CubeFigure {
     (this.mask.userData.bottle as THREE.Object3D).visible = on;
   }
 
-  /** `longHair` adds hair down to the shoulders (Doménica: long lavender hair, from her portrait). */
+  /**
+   * A plain person: skin, clothes (top and trousers), hair; `longHair` long hair (Doménica's lavender, from her
+   * portrait). `dress(look)` gives anyone their own face, build, hair and clothes.
+   */
   constructor(skin = 0xe0b48c, suit = 0x3d6fa8, hair = 0x3a2a1e, longHair = false) {
-    const sp = this.skinParts;
-    this.root.add((sp.pelvis = box(0.34, 0.16, 0.2, suit, 0))); // pelvis
     this.root.add(this.torso);
-    // The torso in two boxes (lumbar 0,24 + chest 0,26 m = the old 0,5 m box), so the spine can curve.
-    this.torso.add((sp.lumbar = box(0.38, 0.24, 0.22, suit, 0.17)));
     this.chest.position.y = 0.29;
-    this.chest.add((sp.chestBox = box(0.38, 0.26, 0.22, suit, 0.13)));
     this.torso.add(this.chest);
     this.neck.position.y = 0.26;
     this.chest.add(this.neck);
     this.neck.add(this.head);
     this.head.position.y = 0.03;
-    this.head.add((sp.headBox = box(0.22, 0.25, 0.22, skin, 0.13)));
-    for (const side of [1, -1]) {
-      const eye = box(0.035, 0.035, 0.01, 0x222222, 0.16).translateX(0.05 * side).translateZ(0.111);
-      sp.eyes.push(eye);
-      this.head.add(eye);
-    }
-    this.head.add((sp.hairBox = box(0.24, 0.07, 0.24, hair, 0.27))); // hair
-    if (longHair) {
-      this.head.add(box(0.25, 0.34, 0.06, hair, 0.1).translateZ(-0.1)); // down the back
-      for (const side of [1, -1]) this.head.add(box(0.03, 0.3, 0.2, hair, 0.11).translateX(0.12 * side).translateZ(-0.01)); // framing the face
-    }
     for (const side of [1, -1]) {
       const scap = new THREE.Group();
       scap.position.set(0.08 * side, 0.23, 0);
       this.chest.add(scap);
       const sh = new THREE.Group();
       sh.position.set(0.17 * side, 0, 0);
-      const up = box(0.11, 0.3, 0.11, suit, -0.15);
-      sp.upper.push(up);
-      sh.add(up);
       const el = new THREE.Group();
       el.position.y = -0.3;
-      const fore = box(0.1, 0.28, 0.1, skin, -0.14);
-      sp.fore.push(fore);
-      el.add(fore);
       sh.add(el);
       const wrist = new THREE.Group();
       wrist.position.y = -0.28;
@@ -241,19 +224,10 @@ export class CubeFigure {
       this.wrists.push(wrist);
       const hip = new THREE.Group();
       hip.position.set(0.1 * side, -0.06, 0);
-      const thigh = box(0.14, 0.44, 0.14, suit, -0.22);
-      sp.thigh.push(thigh);
-      hip.add(thigh);
       const knee = new THREE.Group();
       knee.position.y = -0.44;
-      const shin = box(0.12, 0.42, 0.12, suit, -0.21);
-      sp.shin.push(shin);
-      knee.add(shin);
       const ankle = new THREE.Group();
       ankle.position.y = -0.42;
-      const foot = box(0.12, 0.06, 0.22, 0x222222, 0).translateZ(0.05);
-      sp.foot.push(foot);
-      ankle.add(foot);
       knee.add(ankle);
       hip.add(knee);
       this.root.add(hip);
@@ -261,103 +235,89 @@ export class CubeFigure {
       this.knees.push(knee);
       this.ankles.push(ankle);
     }
+    this.dress({ hairStyle: longHair ? "largo" : "corto", hair, skin, eyes: 0x4a3222, beard: "ninguna", build: 0, top: suit, pants: suit, shoes: 0x222222, jaw: longHair ? 0.7 : 0.8, feminine: longHair });
     this.apply();
   }
 
   /**
-   * Dress the figure as one person (sanctuary-one/data/looks.ts, from Cold Sanctuary's CubeHair and CubeFace): the
-   * clothes on each segment (top, sleeves, trousers or shorts, shoes), the build (wider or slimmer segments), the
-   * face (eyes with their colour, brows, nose, mouth or painted lips, jaw width, beard) and the hair by its style,
-   * with glasses, cap, beanie, turban, stole, necklace and earring. Height is the caller's (the figure's group).
+   * Dress the figure as one person (sanctuary-one/data/looks.ts, from Cold Sanctuary's CubeHair and CubeFace and the
+   * design sheets): the body by build and shape, the clothes on each part (top, sleeves, trousers, shorts or a
+   * skirt, shoes or boots) and their own garments (a vest, a corset, a high collar), the face (eyes in their colour,
+   * lids and lashes, brows, nose, lips, jaw, beard) and the hair by its style, with glasses, cap, beanie, turban,
+   * stole, necklace, earrings and a nose ring. Height is the caller's (the figure's group).
    */
   dress(l: FigureLook): void {
+    for (const o of this.drawn) o.parent?.remove(o);
+    this.drawn = [];
+    this.garments = [];
+    this.wornKey = "";
+    this.bare = undefined;
     const sp = this.skinParts;
-    const paint = (m: THREE.Mesh | undefined, c: number) => m && (m.material as THREE.MeshStandardMaterial).color.setHex(c);
-    for (const m of [sp.lumbar, sp.chestBox]) paint(m, l.vest ?? l.top);
-    for (const m of sp.upper) paint(m, l.sleeveless ? l.skin : l.top);
-    for (const m of sp.fore) paint(m, l.sleeves ?? l.skin);
-    paint(sp.pelvis, l.pants);
-    for (const m of sp.thigh) paint(m, l.pants);
-    for (const m of sp.shin) paint(m, l.shorts ? l.skin : l.pants);
-    for (const m of sp.foot) paint(m, l.shoes);
-    paint(sp.headBox, l.skin);
-    // Build: segments wider for a broad body, narrower for a slim one (BodyShape's girth).
-    const g = 1 + l.build * 0.6;
-    for (const m of [sp.pelvis, sp.lumbar, sp.chestBox]) m?.scale.set(g, 1, 1 + l.build * 0.5);
-    for (const m of [...sp.upper, ...sp.fore, ...sp.thigh, ...sp.shin]) m.scale.set(1 + l.build * 0.5, 1, 1 + l.build * 0.5);
-    // Face: jaw width, eyes (white and iris), brows, nose and mouth.
-    sp.headBox?.scale.set(0.85 + (l.jaw - 0.66) * 0.6, 1, 1);
-    const face = new THREE.Group();
-    face.position.z = 0.111;
-    for (const s of [1, -1]) {
-      face.add(box(0.05, 0.035, 0.01, 0xf4f4f0, 0.16).translateX(0.05 * s));
-      face.add(box(l.feminine ? 0.05 : 0.055, l.feminine ? 0.012 : 0.02, 0.012, l.hairStyle === "turbante" ? 0x2a2420 : l.hair, 0.195).translateX(0.05 * s));
+    sp.upper.length = sp.fore.length = sp.hands.length = sp.thigh.length = sp.shin.length = sp.foot.length = 0;
+    const fem = !!l.feminine;
+    const shape: BodyShape = { feminine: fem, build: l.build, curves: l.curves ?? (fem ? 0.4 : 0), baggy: l.baggy, puff: l.puff };
+    const put = <T extends THREE.Object3D>(parent: THREE.Object3D, o: T, garment = false): T => {
+      parent.add(o);
+      this.drawn.push(o);
+      if (garment) this.garments.push(o);
+      return o;
+    };
+    const top = l.top;
+    const skirt = l.skirt;
+    // The body.
+    sp.pelvis = put(this.root, part(pelvisGeo(shape), clothMat(l.pants)));
+    sp.lumbar = put(this.torso, part(lumbarGeo(shape), clothMat(top)));
+    sp.chestBox = put(this.chest, part(chestGeo(shape), clothMat(top)));
+    sp.neck = put(this.neck, part(neckGeo(shape), skinMat(l.skin)));
+    for (const i of [0, 1] as const) {
+      sp.upper.push(put(this.shoulders[i]!, part(upperArmGeo(shape), clothMat(l.sleeveless ? l.skin : top))));
+      sp.fore.push(put(this.elbows[i]!, part(forearmGeo(shape), clothMat(l.sleeves ?? l.skin))));
+      sp.hands.push(put(this.elbows[i]!, part(handGeo(shape), skinMat(l.skin))));
+      sp.thigh.push(put(this.hips[i]!, part(thighGeo(shape), clothMat(skirt && !skirt.tights ? l.skin : l.pants))));
+      sp.shin.push(put(this.knees[i]!, part(shinGeo(shape), clothMat(l.shorts || (skirt && !skirt.tights) ? l.skin : l.pants))));
+      sp.foot.push(put(this.ankles[i]!, part(shoeGeo(), clothMat(l.shoes))));
     }
-    for (const e of sp.eyes) {
-      paint(e, l.eyes);
-      e.scale.set(0.6, 0.9, 1);
-      e.position.z = 0.118;
-    }
-    face.add(box(0.035, 0.05, 0.03, l.skin, 0.12).translateZ(0.01));
-    face.add(box(0.07, 0.018, 0.012, l.lips ?? 0x8a4a42, 0.07));
-    this.head.add(face);
-    if (l.beard !== "ninguna") {
-      const b = l.beard === "perilla" ? box(0.06, 0.06, 0.03, l.hair, 0.035) : l.beard === "de-dias" ? box(0.2, 0.08, 0.02, mix(l.hair, l.skin, 0.55), 0.06) : box(0.2, l.beard === "larga" ? 0.22 : 0.1, 0.05, l.hair, l.beard === "larga" ? -0.02 : 0.04);
-      b.position.z = 0.115;
-      this.head.add(b);
-    }
-    // Hair by style (CubeHair.Build), over the old flat cap.
-    if (sp.hairBox) sp.hairBox.visible = false;
-    const H = (w: number, h: number, d: number, y: number, z = 0, x = 0, c = l.hair) => this.head.add(box(w, h, d, c, y).translateZ(z).translateX(x));
-    const st = l.hairStyle;
-    if (st === "turbante" && l.turban) {
-      H(0.26, 0.12, 0.26, 0.3, 0, 0, l.turban[0]);
-      H(0.27, 0.03, 0.27, 0.27, 0, 0, l.turban[1]);
-    } else if (st === "gorro-cocinero") {
-      H(0.24, 0.06, 0.24, 0.28, 0, 0, 0xffffff);
-      H(0.22, 0.2, 0.22, 0.41, 0, 0, 0xffffff);
-    } else if (st === "rapado") {
-      H(0.22, 0.01, 0.2, 0.258);
-    } else {
-      H(0.24, st === "degradado" ? 0.04 : 0.06, 0.24, 0.275);
-      H(0.24, 0.19, 0.03, 0.15, -0.12); // the back
-      if (st === "degradado") for (let i = 0; i < 6; i++) H(0.05, 0.04, 0.05, 0.31, ((i % 2) - 0.5) * 0.12, ((i % 3) - 1) * 0.07);
-      else for (const s of [1, -1]) H(0.03, 0.12, 0.14, 0.2, -0.03, 0.12 * s);
-      if (st === "corto" || st === "rizado" || st === "media-melena" || st === "largo" || st === "largo-ondulado") H(0.19, 0.04, 0.025, 0.235, 0.115);
-      if (st === "rizado") for (let i = 0; i < 8; i++) H(0.07, 0.07, 0.07, 0.29 + (i % 2) * 0.02, ((i % 3) - 1) * 0.08, ((Math.floor(i / 2) % 3) - 1) * 0.08);
-      if (st === "media-melena" || st === "bob") {
-        const len = st === "media-melena" ? 0.26 : 0.18;
-        H(0.25, len, 0.04, 0.2 - len / 2 + 0.05, -0.12);
-        for (const s of [1, -1]) H(0.035, len, 0.16, 0.2 - len / 2 + 0.05, -0.01, 0.125 * s);
-        if (st === "bob") H(0.2, 0.05, 0.02, 0.23, 0.12);
+    // The look's garments.
+    if (l.puff && l.sleeves !== undefined) for (const e of this.elbows) put(e, part(puffForeGeo(shape), clothMat(l.sleeves)), true);
+    if (skirt) put(this.root, part(skirtGeo(skirt.len, skirt.flare ?? 1.35), new THREE.MeshStandardMaterial({ color: skirt.color, roughness: 0.85, side: THREE.DoubleSide })), true);
+    if (l.boots !== undefined) for (const kn of this.knees) put(kn, part(bootGeo(shape), clothMat(l.boots)), true);
+    const vest = l.jacket ?? l.vest;
+    if (vest !== undefined) {
+      // Open down the front, so the top shows between its fronts.
+      put(this.chest, part(overGeo(shape, "chest", -0.04, 0.2, 1.04, 0.55), clothMat(vest)), true);
+      put(this.chest, part(shoulderOverGeo(shape), clothMat(vest)), true);
+      if (l.corset === undefined) put(this.torso, part(overGeo(shape, "lumbar", 0.03, 0.33, 1.06, 0.5), clothMat(vest)), true);
+      if (l.fleece !== undefined) put(this.chest, part(new THREE.TorusGeometry(0.075, 0.025, 5, 12).rotateX(Math.PI / 2).scale(1.3, 1, 1).translate(0, 0.25, -0.005), clothMat(l.fleece)), true);
+      if (l.jacket !== undefined) {
+        for (const u of sp.upper) paintMesh(u, l.jacket);
+        for (const f of sp.fore) paintMesh(f, l.jacket);
       }
-      if (st === "largo" || st === "largo-ondulado") {
-        H(0.25, 0.36, 0.05, 0.02, -0.12);
-        for (const s of [1, -1]) H(0.035, 0.3, 0.12, 0.08, -0.03, 0.125 * s);
-        if (st === "largo-ondulado") for (let k = 0; k < 3; k++) for (const s of [1, -1]) H(0.05, 0.09, 0.12, 0.12 - k * 0.09, -0.03, (0.14 + (k % 2) * 0.02) * s);
-      }
-      if (st === "coleta") H(0.07, 0.26, 0.07, 0.12, -0.15);
-      if (st === "mono") H(0.12, 0.1, 0.1, 0.28, -0.12);
     }
-    if (l.glasses !== undefined) {
-      for (const s of [1, -1]) H(0.065, 0.05, 0.01, 0.16, 0.125, 0.05 * s, l.glasses);
-      H(0.22, 0.012, 0.01, 0.175, 0.125, 0, l.glasses);
+    if (l.corset !== undefined) {
+      put(this.torso, part(overGeo(shape, "lumbar", 0.03, 0.3, 1.05), clothMat(l.corset)), true);
+      if (l.trim !== undefined) for (const y of [0.045, 0.285]) put(this.torso, part(overGeo(shape, "lumbar", y - 0.01, y + 0.01, 1.075), clothMat(l.trim)), true);
     }
-    if (l.cap) {
-      H(0.25, 0.07, 0.25, 0.29, 0, 0, l.cap[0]);
-      H(0.2, 0.015, 0.1, 0.26, 0.16, 0, l.cap[0]);
-      H(0.05, 0.04, 0.01, 0.29, 0.126, 0, l.cap[1]);
-    }
-    if (l.beanie !== undefined) H(0.25, 0.1, 0.25, 0.3, 0, 0, l.beanie);
-    if (l.earring) for (const s of [1, -1]) H(0.015, 0.025, 0.015, 0.09, 0, 0.115 * s, 0xd9c060);
-    if (l.stole !== undefined) this.chest.add(box(0.42, 0.06, 0.24, l.stole, 0.2).rotateZ(0.5));
-    if (l.necklace !== undefined) this.chest.add(box(0.2, 0.025, 0.01, l.necklace, 0.2).translateZ(0.115));
+    if (l.collar !== undefined) put(this.neck, part(lathe([[0.0, 0.05], [0.07, 0.047], [0.075, 0]], 1, 10), clothMat(l.collar)), true);
+    if (l.tie !== undefined) put(this.chest, part(new THREE.BoxGeometry(0.028, 0.2, 0.01).translate(0, 0.12, 0.108), clothMat(l.tie)), true);
+    if (l.torn) for (const kn of this.knees) put(kn, part(ellipsoid(0.03, 0.035, 0.02, 0, -0.02, 0.055), skinMat(l.skin)), true);
+    if (l.belt !== undefined) put(this.torso, part(new THREE.TorusGeometry(0.158 * (1 + l.build * 0.55), 0.012, 3, 14).rotateX(Math.PI / 2).scale(1, 1, 0.68).translate(0, 0.02, 0), clothMat(l.belt)), true);
+    if (l.stole !== undefined) put(this.chest, box(0.42, 0.06, 0.26, l.stole, 0.18).rotateZ(0.5), true);
+    if (l.necklace !== undefined) put(this.chest, part(new THREE.TorusGeometry(0.06, 0.004, 3, 12).rotateX(Math.PI / 2 - 0.5).translate(0, 0.24, 0.045), clothMat(l.necklace)));
+    // The head: skin, the face's features, the hair, and what is worn on it.
+    sp.headBox = put(this.head, part(headGeo(l.jaw, fem), skinMat(l.skin)));
+    const beard = l.beard !== "ninguna";
+    const lips = l.lips ?? mix(l.skin, 0xa0504a, fem ? 0.55 : 0.35);
+    put(this.head, part(faceGeo({ jaw: l.jaw, feminine: fem, eyes: l.eyes, brows: l.hairStyle === "turbante" || l.hairStyle === "rapado" ? mix(l.hair, 0x2a2420, 0.5) : l.hair, lips, skin: l.skin, bearded: beard && l.beard !== "de-dias" }), VERTEX()));
+    put(this.head, part(hairGeo({ style: l.hairStyle, jaw: l.jaw, bangs: l.bangs, frontLocks: l.frontLocks, parted: l.parted }), hairMat(l.hairStyle === "turbante" ? mix(l.hair, l.skin, 0.3) : l.hair)));
+    if (beard) put(this.head, part(beardGeo(l.beard, l.jaw), hairMat(l.beard === "de-dias" ? mix(l.hair, l.skin, 0.72) : l.hair)));
+    if (l.moustache) put(this.head, part(moustacheGeo(l.jaw), hairMat(l.hair)));
+    const gear = headGear(l);
+    if (gear) put(this.head, part(gear, VERTEX()));
   }
-
   /** The clothes put on by `wear` (removed on the next wear). */
   private worn: THREE.Object3D[] = [];
   private wornKey = "";
-  private bare?: { top: number; pants: number; fore: number; shin: number; foot: number };
+  private bare?: Map<THREE.Mesh, number>;
 
   /**
    * Put on an outfit (sanctuary-one/domain/ropa.ts: work clothes, a period's dress): repaints the segments and adds its
@@ -370,19 +330,25 @@ export class CubeFigure {
     this.wornKey = key;
     const sp = this.skinParts;
     const col = (m: THREE.Mesh | undefined) => (m ? (m.material as THREE.MeshStandardMaterial).color.getHex() : 0);
-    this.bare ??= { top: col(sp.chestBox), pants: col(sp.pelvis), fore: col(sp.fore[0]), shin: col(sp.shin[0]), foot: col(sp.foot[0]) };
-    const b = this.bare;
+    const segs = [sp.lumbar, sp.chestBox, sp.pelvis, ...sp.upper, ...sp.fore, ...sp.thigh, ...sp.shin, ...sp.foot, ...sp.hands].filter((m): m is THREE.Mesh => !!m);
+    // Her own colours, to go back to when the outfit comes off.
+    this.bare ??= new Map(segs.map((m) => [m, col(m)]));
+    for (const [m, c] of this.bare) paintMesh(m, c);
     for (const w of this.worn) w.parent?.remove(w);
     this.worn = [];
-    const paint = (m: THREE.Mesh | undefined, c: number) => m && (m.material as THREE.MeshStandardMaterial).color.setHex(c);
+    // Her own garments (a corset, a vest, boots) go under the outfit.
+    for (const g of this.garments) g.visible = !o;
+    const paint = (m: THREE.Mesh | undefined, c: number) => m && paintMesh(m, c);
     const skin = col(sp.headBox);
-    for (const m of [sp.lumbar, sp.chestBox]) paint(m, o ? o.top : b.top);
-    for (const m of sp.upper) paint(m, o ? (o.sleeveless ? skin : o.top) : b.top);
-    for (const m of sp.fore) paint(m, o ? (o.sleeves ?? skin) : b.fore);
-    paint(sp.pelvis, o ? o.pants : b.pants);
-    for (const m of sp.thigh) paint(m, o ? (o.robe && !o.robe.long ? skin : o.pants) : b.pants);
-    for (const m of sp.shin) paint(m, o ? (o.shorts || o.robe ? skin : o.pants) : b.shin);
-    for (const m of sp.foot) paint(m, o ? o.shoes : b.foot);
+    if (o) {
+      for (const m of [sp.lumbar, sp.chestBox]) paint(m, o.top);
+      for (const m of sp.upper) paint(m, o.sleeveless ? skin : o.top);
+      for (const m of sp.fore) paint(m, o.sleeves ?? skin);
+      paint(sp.pelvis, o.pants);
+      for (const m of sp.thigh) paint(m, o.robe && !o.robe.long ? skin : o.pants);
+      for (const m of sp.shin) paint(m, o.shorts || o.robe ? skin : o.pants);
+      for (const m of sp.foot) paint(m, o.shoes);
+    }
     if (!o) return;
     const put = (parent: THREE.Object3D, m: THREE.Object3D) => {
       parent.add(m);
@@ -429,7 +395,7 @@ export class CubeFigure {
         put(this.head, box(0.2, 0.015, 0.1, h.color, 0.26).translateZ(0.16));
       }
     }
-    if (o.gloves !== undefined) for (const w of this.wrists) put(w, box(0.11, 0.1, 0.11, o.gloves, -0.04));
+    if (o.gloves !== undefined) for (const h of sp.hands) paint(h, o.gloves);
   }
 
   pose(key: string): void {
@@ -681,4 +647,11 @@ export class CubeFigure {
     }
     this.apply();
   }
+}
+
+/** A person dressed as themself by name (looks.ts): Doménica, Nevaeh, Kushal, the sanctuary's people. */
+export function personFigure(name: string): CubeFigure {
+  const f = new CubeFigure();
+  f.dress(name === "Doménica" ? DOMENICA_LOOK : lookOf(name));
+  return f;
 }

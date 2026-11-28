@@ -118,3 +118,4 @@ sin atravesarlo. Sin errores.
   noche, `domain/roster.ts`). Siguiente paso: una parte «noche» en su jornada que las lleve volando a una habitación.
 - Sin recorrido PX propio todavía; PX-49 mira la residencia desde su pie.
 - La orilla acaba a 1 m del muro (agua del lago): al bajar andando por el muro hasta abajo se cae al agua y se nada a la orilla.
+

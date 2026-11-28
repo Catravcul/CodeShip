@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-11-28
 
+- **Personajes con cara, cuerpo y ropa de sus diseños**: piezas esculpidas en lugar de cubos (cara con ojos, cejas, labios,
+  nariz y orejas; pelo por estilo; ropa por prenda) sobre el mismo esqueleto de 19 articulaciones, así que todas las
+  posturas de yoga siguen igual. Nevaeh y Kushal según sus hojas de diseño, Doménica según su retrato y 22 personas del
+  santuario según las fotos de Berón. **Saltos** que la llevan de verdad: en el sitio, de longitud andando y corriendo,
+  y desde el borde de un piso al vacío ([personajes.md](docs/design/personajes.md)).
 - **Santuario 3, marchas de vuelo y animación**: volando, ◀ ▶ del mando bajan y suben la marcha (x1, x3, x6, x9: de 8 a
   72 m/s) y la marcha se ve sobre el joystick «Moverse»; al posarse las flechas quedan libres y la marcha se recuerda.
   Frenada fuerte (de x9 a parada en <1 s) y movimiento en subpasos para no atravesar paredes. Vuela con el nado del

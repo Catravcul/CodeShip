@@ -27,10 +27,10 @@ import { CAT_BOUNDS, COOP, COOP_BOUNDS, crewEndBlocks, MACHINE_STATION, ROOM, ST
 import { HenModel } from "./adapters/three/interior/hen-model";
 import { DogModel } from "./adapters/three/interior/dog-model";
 import { DOOR, FARM, FARM_ROAM, buildFarmDeck, farmModels, type FarmPlantModel } from "./adapters/three/interior/farm-deck";
-import { DOMENICA_HAIR, portrait } from "./ui/portraits";
+import { portrait } from "./ui/portraits";
 import { PlantModel } from "./adapters/three/interior/plant-model";
 import { CatModel } from "./adapters/three/interior/cat-model";
-import { CubeFigure } from "./adapters/three/interior/figure";
+import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { Walker } from "./adapters/input/walker";
 import type { DuelView, SessionText } from "./ui/duel-view";
 import type { SpinRing } from "@modules/gravity/domain/spin-gravity";
@@ -195,9 +195,9 @@ export class Interior {
   private cooking = false;
   private readonly radioBtn: HTMLButtonElement;
   /** Doménica on the yoga mat, seen from the aisle while she practises (her skeleton: docs/design/esqueleto.md). */
-  readonly figure = new CubeFigure(0xe8b48f, 0x2f7f8f, DOMENICA_HAIR, true);
+  readonly figure = personFigure("Doménica");
   /** Doménica, seen from behind in third person. */
-  private readonly avatar = new CubeFigure(0xe8b48f, 0x2f7f8f, DOMENICA_HAIR, true);
+  private readonly avatar = personFigure("Doménica");
   private readonly avatarRig = new THREE.Group();
   /** Solved steps acted out at the station: Doménica's gesture and a small prop. */
   readonly steps = new StepShow();

@@ -9,7 +9,7 @@ export interface PadMove extends ActionPadButton {
 /**
  * What the Switch pad does in a level (reglas.md §5.7–5.8, Berón 2026-11-19: «un solo sistema para todos los
  * niveles»). The general buttons are the same everywhere: the left D-pad ↑ / ↓ zoom, «+» the level's list of things
- * to do (Misiones in sanctuary 1, Tareas in sanctuary 3 and the ships), «−» Áreas, capture the view (1.ª / 3.ª
+ * to do (Misiones in sanctuaries 1 and 3, Tareas in the ships), «−» Áreas, capture the view (1.ª / 3.ª
  * persona), home the general settings. A level adds its moves (Correr, Saltar, Trepar where there is gravity); a
  * button a level does not use is faded.
  */

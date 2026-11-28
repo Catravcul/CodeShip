@@ -336,7 +336,8 @@ function toggleView(): void {
 wholePlace("Todo el santuario");
 const tasks = initiationTasks(L);
 const taskBoard = new TaskBoard(root, () => tasks, () => island());
-menu.add({ className: "s3-tasks", icon: ICON.tasks, label: "Tareas", key: "T", window: "tareas", order: 1, pad: true }, () => taskBoard.open());
+// Not on the pad: its «+» is Misiones (the story), so Tareas (the day) stays in the root menu, where a player reaches it.
+menu.add({ className: "s3-tasks", icon: ICON.tasks, label: "Tareas", key: "T", window: "tareas", order: 1 }, () => taskBoard.open());
 taskBoard.onGo = (t) => goToTask(t);
 
 // --- Misiones: the initiation, the story of this sanctuary, in the mission guide (ui/mission-guide.ts) ---------------
@@ -1225,7 +1226,7 @@ card.addEventListener("click", (e) => {
 });
 settingsPanel.onClose = () => avatar.pose("stand");
 
-// --- The Switch controls (ui/game-pad.ts): the same as sanctuary 1; «+» is this level's list, Tareas ------------------
+// --- The Switch controls (ui/game-pad.ts): the same as sanctuary 1; «+» is Misiones (Tareas stays in the menu) ------
 const pad = GamePad.use(root, "santuario-3", {
   zoom: (dir) => walker.holdZoom(dir),
   plus: { label: "Misiones", open: () => openMissions() },

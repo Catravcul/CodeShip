@@ -45,7 +45,7 @@ Tareas = la jornada; Misiones = la historia (Berón). Dónde se usa:
 | Dónde | Misiones | Flecha y haz a |
 | --- | --- | --- |
 | Microcosmos (Academia) | Los 8 pasos de la historia; botón «Volver al santuario por el portal» | El sitio del paso |
-| Santuario 3 | La iniciación (13 puestos en su orden y el lanzamiento), botón «Misiones» del menú y «＋» del mando (Tareas sigue en el menú). El campus está dentro de la montaña (otra parte del mundo): en el plano se dibuja donde está la montaña y, desde el otro lado de la pared, la flecha lleva a la compuerta más cercana | El primer puesto sin superar |
+| Santuario 3 | La iniciación (13 puestos en su orden y el lanzamiento), botón «Misiones» del menú y «＋» del mando (Tareas no está en el mando: sigue en el menú árbol, para que con el mando no quede fuera de alcance). El campus está dentro de la montaña (otra parte del mundo): en el plano se dibuja donde está la montaña y, desde el otro lado de la pared, la flecha lleva a la compuerta más cercana | El primer puesto sin superar |
 | Santuario 1 | Las misiones de la jornada (las mismas de [misiones-y-jornada.md](misiones-y-jornada.md) §3: bloqueo por hora y día): plano con el mar, los casquetes, la tierra y la base de cada árbol; numeradas en el plano las de su reparto de hoy | La misión del bloque (o la que va a hacer tras «Ir»), salvo en su piso |
 | Santuario 6 | Sin cambio: las misiones de Nevaeh son en el espacio (registro de misiones y mapa de navegación) | — |
 

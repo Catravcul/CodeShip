@@ -91,6 +91,9 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     for (const id of SPECIAL_FLOOR.cols.flat(2)) expect(area(`entrenamiento:${id}`)?.floorY, id).toBe(SPECIAL_FLOOR.y);
     const sp = specialFloorPlan(SPECIAL_FLOOR, (id) => roomSize(id, 1));
     expect(sp.roomArea / ((sp.rect.x1 - sp.rect.x0) * (sp.rect.z1 - sp.rect.z0))).toBeGreaterThan(0.66);
+    // No partitions nor doors between the areas of a floor: low steps instead (Berón 2026-11-28).
+    expect(L.fixtures.some((f) => /^Tarima/.test(f.name ?? ""))).toBe(true);
+    expect(L.fixtures.filter((f) => /^(Tabique|Pared de la sala)/.test(f.name ?? "")).length).toBe(0);
     // The breeding room on the island, among the insects.
     for (const r of ISLE_ROOMS) {
       const a = area(`entrenamiento:${r.id}`)!;

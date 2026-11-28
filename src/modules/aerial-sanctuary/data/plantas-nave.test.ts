@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { HOLLOW, hollowPlan } from "./montana";
+import { HOLLOW, ISLE, SHORE, hollowPlan } from "./montana";
 import { GARDEN, NAVE_TREES, PERCH, navePlants, nearestPlant, plantKeepOut } from "./plantas-nave";
 import { airBiome, carbonBiome, type AnimalSpec } from "./bioma";
 import { createBiome } from "../domain/bioma";
@@ -32,16 +32,18 @@ describe("Las plantas de la nave: una percha para cada insecto gigante (Berón 2
     expect(plants.length).toBeGreaterThanOrEqual(Math.ceil(n / PERCH.value.perPlant));
   });
 
-  it("repartidas por toda la nave, no en una esquina: cada lado de la orilla tiene su parte", () => {
+  it("repartidas por toda la isla central, no en una esquina: cada lado de la isla tiene su parte; ninguna en el andén de los muros", () => {
     const side = (p: { x: number; z: number }) => {
       const dx = p.x - HOLLOW.x;
       const dz = p.z - HOLLOW.z;
       return Math.abs(dx) > Math.abs(dz) ? (dx > 0 ? "este" : "oeste") : dz > 0 ? "norte" : "sur";
     };
-    const shore = plants.filter((p) => p.where === "orilla");
+    const shore = plants.filter((p) => p.where === "isla");
+    for (const p of plants) expect(Math.hypot(p.x - HOLLOW.x, p.z - HOLLOW.z), `${p.species} ${p.x},${p.z}`).toBeLessThan(ISLE.r);
+    for (const p of plants) expect(Math.max(Math.abs(p.x - HOLLOW.x), Math.abs(p.z - HOLLOW.z))).toBeLessThan(SHORE.inner);
     for (const s of ["norte", "sur", "este", "oeste"]) {
       const n = shore.filter((p) => side(p) === s).length;
-      expect(n / shore.length, s).toBeGreaterThan(0.18);
+      expect(n / shore.length, s).toBeGreaterThan(0.15);
     }
     for (const t of NAVE_TREES) expect(shore.some((p) => p.species === t), t).toBe(true);
   });
@@ -59,13 +61,13 @@ describe("Las plantas de la nave: una percha para cada insecto gigante (Berón 2
     expect(GARDEN.stepM).toBeGreaterThan(0);
   });
 
-  it("el tramo del bosque del Carbonífero (hogar de sus gigantes) es más espeso que el resto de la orilla", () => {
+  it("el tramo del bosque del Carbonífero (hogar de sus gigantes) es más espeso que el resto de la isla", () => {
     const z = carbonHallGeo().zone("bosque-carbonifero");
     const n = plants.filter((p) => Math.hypot(p.x - z.x, p.z - z.z) < 120).length;
     expect(n).toBeGreaterThanOrEqual(40);
   });
 
-  it("ninguna planta en los muelles de las compuertas ni en el muelle de la pupa", () => {
+  it("ninguna planta en los muelles de las compuertas, en el muelle de la pupa ni en el criadero", () => {
     for (const p of plants) for (const k of keep) expect(p.x > k.x0 && p.x < k.x1 && p.z > k.z0 && p.z < k.z1, `${p.species} ${p.x},${p.z}`).toBe(false);
   });
 });

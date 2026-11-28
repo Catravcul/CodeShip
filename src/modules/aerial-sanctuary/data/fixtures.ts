@@ -6,6 +6,9 @@ import type { AreaDef, MachineDef } from "./layout";
 import { CAMPUS_SRC } from "./campus";
 import { S3_SOURCES as S } from "./sources";
 
+/** The step that separates two areas of a floor where a partition stood (ours, under the riser of DB-SUA 4: 0,185 m). */
+export const TARIMA = { rise: 0.18, width: 1.2 } as const;
+
 /**
  * The training island in detail (Berón, 2026-11-18: «las áreas se ven vacías»; docs/design/santuario3-detalle.md):
  * every real facility with its real equipment, furniture and fixtures, at true size, each with its source and its
@@ -415,16 +418,19 @@ export function roomKit(sink: FurnishSink, fr: RoomFrame) {
     const b = P(p.x1, p.z1);
     return put(sink, fr.area, { k: p.k ?? "caja", x: 0, z: 0, wx: (a.x + b.x) / 2, wz: (a.z + b.z) / 2, y: p.y0, w: Math.abs(b.x - a.x), d: Math.abs(b.z - a.z), h: p.y1 - p.y0, ...(p.color !== undefined ? { color: p.color } : {}), ...(p.solid !== undefined ? { solid: p.solid } : {}), ...(p.name ? { name: p.name } : {}), ...(p.area ? { area: p.area } : {}), ...(p.source ? { source: p.source } : {}), ...(p.reality ? { reality: p.reality } : {}), ...(p.n !== undefined ? { n: p.n } : {}), ...(p.rot ? { rot: p.rot } : {}) });
   };
-  /** A partition along a local line, with doorways (their middle scaled, their width true: her body's). */
-  const partition = (axis: "x" | "z", at: number, from: number, to: number, y0: number, y1: number, gaps: readonly { at: number; w: number; y1?: number }[], color = 0xe9edf0, name = "Tabique", thick = 0.12) => {
+  /**
+   * Where a partition with doorways stood (Berón 2026-11-28: no walls nor doors between the areas of a floor: «las áreas
+   * se separan con plataformas elevadas»): a low step along the same line instead, a platform 0,18 m high and 1,2 m wide
+   * (a stair's riser, Código Técnico DB-SUA: ≤ 0,185 m) that one steps over anywhere; it marks where one area ends.
+   */
+  const partition = (axis: "x" | "z", at: number, from: number, to: number, y0: number, _y1: number, _gaps: readonly { at: number; w: number; y1?: number }[], color = 0xe9edf0, name = "Tabique", _thick = 0.12) => {
     const A = axis === "x" ? c.z + at * k : c.x + at * k;
     const F = axis === "x" ? c.x + from * k : c.z + from * k;
     const T = axis === "x" ? c.x + to * k : c.z + to * k;
-    const g = gaps.map((q) => {
-      const m = axis === "x" ? c.x + q.at * k : c.z + q.at * k;
-      return { from: m - q.w / 2, to: m + q.w / 2, ...(q.y1 !== undefined ? { y1: q.y1 } : {}) };
-    });
-    for (const s of wallWithGaps({ axis, at: A, from: F, to: T, y0, y1, thick, gaps: g })) put(sink, fr.area, { k: "caja", x: 0, z: 0, wx: (s.x0 + s.x1) / 2, wz: (s.z0 + s.z1) / 2, y: s.y0, w: s.x1 - s.x0, d: s.z1 - s.z0, h: s.y1 - s.y0, color, name, source: S.ours });
+    const w = TARIMA.width / 2;
+    const r = axis === "x" ? { x0: Math.min(F, T), x1: Math.max(F, T), z0: A - w, z1: A + w } : { x0: A - w, x1: A + w, z0: Math.min(F, T), z1: Math.max(F, T) };
+    sink.floor(fr.area, y0 + TARIMA.rise, r);
+    put(sink, fr.area, { k: "caja", x: 0, z: 0, wx: (r.x0 + r.x1) / 2, wz: (r.z0 + r.z1) / 2, y: y0, w: r.x1 - r.x0, d: r.z1 - r.z0, h: TARIMA.rise, color: color === 0xe9edf0 ? 0xb8c0c7 : color, solid: false, name: `Tarima (antes ${name.toLowerCase()})`, source: S.ours });
   };
   /**
    * Ceiling lights in a grid over the room: none on a tree's floor, which has no roof (edificios-y-pisos.md E13): the

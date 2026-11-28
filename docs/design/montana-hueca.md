@@ -4,6 +4,12 @@
 > de todos lados, agua clara con las larvas a la vista, jardín de helechos alrededor de la pupa, plantas por toda la orilla,
 > columnas hasta el techo y sin Starship. La lista completa de lo que debe haber: [santuario3-estructura.md](santuario3-estructura.md).
 
+> **v5 (2026-11-28, noche)**: los pisos nacen de los muros de la pirámide y los edificios son árboles colosales que sirven
+> de columnas; las salas de entrenamiento, juntas en un piso especial lleno; la fauna y la flora, en una isla central;
+> sin tabiques entre áreas (tarimas). Berón: «los pisos se deben pasar a nacer directamente de las paredes de la
+> pirámide y los edificios vuelven a reemplazarse por árboles colosales que sirven de columnas… en el centro existe una
+> isla con toda la flora y fauna por lo cual puede crecer mucho».
+
 > «Los edificios de sanctuary3 no veo que se parezcan a los de coldsanctuary1… tomar los de sanctuary1 y migrarlos tal
 > cual dentro de la montaña, y luego… agregar los pisos especiales de sanctuary3… los de entrenamiento para ser
 > astronauta… el interior baja más del nivel del mar, como si se hubiera excavado… más ancho para que exista mayor
@@ -47,9 +53,14 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
 - **Agua clara**: el lago se dibuja con el mar del santuario 1 en modo claro (`buildS1Scene` `sea.clear`): desde arriba se
   ve el fondo de arena y las larvas; bajo el agua, la vista «claro».
 - **Centro libre** (`CENTRE_FREE_M` 45 m, E16): ahí está la pupa de la abeja ([pupa-abeja.md](pupa-abeja.md)).
-- **Orilla** (`SHORE`): una franja de tierra al nivel del lago a lo largo de los muros (de 520 m del centro al muro), fuera
-  del anillo de edificios: el suelo de los insectos gigantes, con plantas en tres filas por sus cuatro lados y el bosque
-  del Carbonífero más espeso ([santuario3-estructura.md](santuario3-estructura.md) §9); en ella atracan las compuertas.
+- **Andén de los muros** (`SHORE`, área `entrenamiento:orilla`): una franja de roca al nivel del lago al pie de los muros
+  (de 600 m del centro al muro), bajo los pisos que nacen de ellos; en ella atracan las compuertas y está el pie de la
+  residencia. Sin fauna ni plantas.
+- **Isla central** (`ISLE`, área `entrenamiento:isla`): una isla artificial redonda de 280 m de radio alrededor de la
+  pupa, al nivel del lago, hecha de franjas de tierra de 8 m: el suelo de los insectos gigantes con sus colonias, las
+  plantas en seis anillos, el bosque del Carbonífero más espeso y el criadero ([santuario3-estructura.md](santuario3-estructura.md)
+  §9–§10); su estación de alfombras en la orilla sur. El lago queda como un anillo claro entre la isla y los árboles
+  (las larvas, en él). Islas así no existen dentro de montañas: es ficción, como la nave.
 - **Caídas**: dentro, sin límite (`dropLimit`): de un piso se cae al de abajo o al agua (`caidas.test.ts`); fuera, 10 m.
 
 ## Muros: registros y el sol (2026-11-28)
@@ -103,24 +114,47 @@ El hielo al pie de cada tronco (`<torre>:tronco` en el santuario 1) es aquí su 
 `entrenamiento:<torre>:pie` («Base de …»), y así lo dice el cartel. Los servicios del campus (Clínica, Laboratorio…) llevan
 a su piso del santuario 1, y el cartel dice el nombre de ese piso (Hospital, Laboratorios…); la residencia está en el muro norte.
 
-**Columnas** (Berón: «los árboles edificio que no tienen un piso gigante deben llegar al techo para servir de columnas»):
-los edificios sin cima siguen con su tronco de agua, su acrílico y sus postes hasta el techo (`buildTowers` `trunkTo`,
-`columnTop`: la parte más baja del techo sobre su cuadrado; un remate de paneles lo une con la cara inclinada). No tienen
-techo ni estación de copa propios; las alfombras los rodean (`carpetRoute`). Ciencias, con la residencia en su cima, no
-es columna (tiene su cima del santuario 1; el servicio de dormir está en la residencia del muro norte).
+**Árboles colosales, columnas** (Berón: «los edificios vuelven a reemplazarse por árboles colosales que sirven de
+columnas»): los siete árboles (los cinco del santuario 1 y los dos del entrenamiento, `TRAINING_TOWERS`) siguen con su
+tronco de agua, su acrílico y sus postes hasta el techo (`buildTowers` `trunkTo`, `columnTop`), con su puerta del suelo,
+sus ramas y sus puntas frutales, su base y la estación del pie. Por fuera los dibuja `adapters/three/s3-giant-trees.ts`:
+una corteza (cuadrado redondeado con estrías y textura de corteza) desde encima de la puerta del suelo hasta el techo,
+abierta como un capitel donde lo toca; raíces en el lago y una copa bajo el techo con hojas, frutos y flores. No tienen
+techo ni estación de copa propios; las alfombras los rodean (`carpetRoute`).
 
-**Pisos de entrenamiento** (los «pisos especiales» del santuario 3): dos edificios-árbol más con las reglas del santuario
-1 (`TRAINING_TOWERS`), al oeste, en el hueco del anillo. Cada piso crece a la medida de su sala (`TowerSpec.square`) y la
-sala real se construye encima (`buildRoom`; el suelo del piso se abre donde está: la piscina de la NBL baja por él).
+**Los pisos nacen de los muros** (`data/pisos-pared.ts`; regla E2 en el santuario 3): `buildTowers` acepta un colocador
+(`FloorPlacer`) que pone cada piso, en vez de en la cara de su tronco, en la del muro: su centro, su altura y el lado al
+que mira (su +z, hacia la nave). Todo lo demás es lo del santuario 1 (plano, muebles, anillo, tornapuntas desde el muro,
+estación de alfombras como apéndice del borde de fuera), sin puerta de tronco. Cada edificio en un bloque de su muro
+(`WALL_BLOCKS`): 4 columnas a 6 m, 2 pisos por nivel en molinete (el de arriba sobre el hueco), 22 m por nivel desde
+12 m. Servicios en el muro norte (al este de la residencia), Entrenamiento y el Árbol de los Campos en el este, Ciencias
+en el sur (al oeste de las compuertas), Producción en el oeste; la cima de Ciencias (los castillos), en el oeste a 30 m
+(`WALL_CROWNS`). Las placas de jeroglíficos y olímpicos de los muros se apartan solas de lo que está contra un muro.
 
-| Edificio | Pisos (de abajo arriba) |
+**El piso especial del entrenamiento** (`SPECIAL_FLOOR`, regla E18; Berón: «los pisos especiales se creasen como pisos
+especiales de modo que pueden tener su plataforma especial… lo ideal es agregar maquinaria o juntar mas pisos para
+llenar el piso… reducir la necesidad de los humanos de tener que moverse entre pisos»): todas las salas reales de la
+formación en **un solo piso** nacido del muro norte, al oeste de la residencia, a 14 m (la piscina de la NBL, 12 m
+honda, queda sobre el andén). Su plataforma es suya, de acero sobre ménsulas, hecha de sus salas en cuatro columnas
+(cada columna sus filas de salas, la primera contra el muro) con pasillos de 3 m (4 m contra el muro) y un frente de
+6 m con su estación de alfombras (vuela a las del edificio «Entrenamiento de astronautas»). Las salas ocupan más de dos
+tercios de la plataforma (`specialFloorPlan`):
+
+| Columna (oeste → este) | Salas (del muro hacia la nave) |
 |---|---|
-| Entrenamiento de astronautas | NBL · SVMF (maquetas) · centrífuga · supervivencia |
-| Simuladores y control | gimnasio + trajes · simuladores Dragon + LM · robótica + control · centro médico · criadero |
+| 1 | NBL · simuladores de Dragon, del LM y robótica |
+| 2 | centrífuga · centro médico |
+| 3 | SVMF (maquetas) · supervivencia |
+| 4 | control de misión · gimnasio · trajes |
+
+**Sin paredes ni puertas entre áreas** (Berón 2026-11-28): donde una sala tenía un tabique con puerta (el centro médico,
+la sala de control de la NBL en su entreplanta) hay una tarima de 0,18 m que se pisa en cualquier punto
+(`fixtures.ts` `partition`, `TARIMA`). Las cabinas que son máquinas reales (cámaras hipobárica e hiperbárica, la cabina de
+audiometría, las maquetas y los simuladores) siguen.
 
 **Criadero de insectos gigantes** (la sala «crianza», Berón: «el criadero será para domesticar a estos insectos
-gigantes»): insectario, colmenas y cámaras de cría; aquí se crían y amansan los insectos de la nave (ficción sobre salas
-reales de cría de insectos).
+gigantes»): insectario, colmenas y cámaras de cría, **en la isla central**, entre los insectos (`ISLE_ROOMS`); se llega
+con la alfombra de la isla.
 
 **Residencia en el muro norte** (Berón 2026-11-28; [gravedad-s3.md](gravedad-s3.md), regla E17): un piso gigante sobre
 el muro, del suelo de la orilla al techo, con las habitaciones de la residencia del santuario 1 tal cual (litera,
@@ -160,11 +194,12 @@ El mismo código del santuario 1 (`carpetRoute`, `ui/carpet-stations.ts`, `adapt
 
 ## Fauna dentro y fuera
 
-- **Dentro** (en la orilla y sobre el lago): los insectos gigantes de Gilgit-Baltistán ×400 (`airBiome`, geometría
-  `hallGeo`: cada zona de la isla es el tramo de orilla en su dirección), el bosque del Carbonífero con sus gigantes
-  ([carbonifero.md](carbonifero.md)), las larvas del lago ([larvas-lago.md](larvas-lago.md)) y la pupa. Las colonias
-  (colmenas, nidos, hormigueros y sus obreras) en la orilla, como fuera antes. En el **criadero** (piso 5 de
-  «Simuladores y control») el **tablón del censo de la nave**: insectos gigantes, Carbonífero y larvas por etapa.
+- **Dentro** (en la isla central y sobre ella): los insectos gigantes de Gilgit-Baltistán ×400 (`airBiome`, geometría
+  `hallGeo`: cada zona de la isla de fuera es el tramo del anillo de la isla central en su dirección), el bosque del
+  Carbonífero con sus gigantes ([carbonifero.md](carbonifero.md)), las larvas en el lago alrededor de la isla
+  ([larvas-lago.md](larvas-lago.md)) y la pupa en su centro. Las colonias (colmenas, nidos, hormigueros y sus obreras) en
+  la isla. Ninguna en el andén de los muros. En el **criadero** (en la isla) el **tablón del censo de la nave**: insectos
+  gigantes, Carbonífero y larvas por etapa.
 - **Fuera**, el tablón de la cabaña cuenta solo la fauna y la flora reales.
 - **Fuera**: la flora y la **fauna real** de la montaña, a tamaño real (`data/bioma-real.ts`, la de Khunjerab de antes de
   los insectos: íbices, markhores, bharales, leopardo de las nieves, buitres, quebrantahuesos, marmotas, pikas…, cada una

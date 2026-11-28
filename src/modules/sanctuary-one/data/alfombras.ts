@@ -203,7 +203,8 @@ export function carpetStations(w: StationWorld, skyWay?: number): CarpetStation[
       const ring = a.id.endsWith(":anillo");
       const deck = ring ? w.floors.find((f) => f.id === `${a.id}-frente`) : w.floors.find((f) => f.id === a.id);
       if (!deck) continue;
-      const away = axis(a.entry.x - t.x, a.entry.z - t.z);
+      // Away from what holds it: its trunk's face (or the wall it is born from, sanctuary 3), from its inner point.
+      const away = axis(a.entry.x - a.link.inner.x, a.entry.z - a.link.inner.z);
       const mid = { x: (deck.x0 + deck.x1) / 2, z: (deck.z0 + deck.z1) / 2 };
       const things = w.solids.filter((s) => overlaps(s, deck) && s.y0 < a.y + 2 && s.y1 > a.y + 0.2);
       // Its own floor and what stands on it: out of the way of its carpets only on their way out.

@@ -1,5 +1,8 @@
 # Las larvas del lago de la pirámide (santuario 3)
 
+> **2026-11-28 (v5)**: las larvas viven en el anillo de agua clara alrededor de la isla central (de 288 a 340 m del centro,
+> `naveLake`), lejos de las bases de los árboles y de los muelles.
+
 > **2026-11-28 (v4)**: en la v3 se dejaron de ver (el lago se dibujaba como el mar opaco del santuario 1). Ahora el agua es
 > clara (`sea.clear`) y viven en un anillo alrededor del jardín de la pupa, de 8 a 90 m de su tierra (`naveLake` en
 > `data/larvas-lago.ts`), en el fondo a 40 m; `inventario.test.ts` §8 comprueba que siguen ahí ([santuario3-estructura.md](santuario3-estructura.md)).

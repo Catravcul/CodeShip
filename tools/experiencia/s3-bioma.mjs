@@ -264,7 +264,7 @@ export async function s3Bioma(j) {
 
   // ── The Carboniferous forest at the pyramid's north-east foot: its five trees, its giants walking.
   went = await goArea(j, "entrenamiento:bosque-carbonifero", "Bosque del Carbonífero");
-  j.check("«Ir» la lleva al bosque del Carbonífero, en la orilla de la nave dentro de la montaña", went, await p.evaluate(() => window.codeshipS3.body.area));
+  j.check("«Ir» la lleva al bosque del Carbonífero, en la isla central de la nave dentro de la montaña", went, await p.evaluate(() => window.codeshipS3.body.area));
   const forest = await p.evaluate(() => {
     const c = window.codeshipS3;
     const b = c.body;

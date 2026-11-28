@@ -117,5 +117,6 @@ sin atravesarlo. Sin errores.
 - Las entrenadoras y los demás humanos todavía no usan el control (no duermen en la residencia: su jornada no tiene
   noche, `domain/roster.ts`). Siguiente paso: una parte «noche» en su jornada que las lleve volando a una habitación.
 - Sin recorrido PX propio todavía; PX-49 mira la residencia desde su pie.
-- La orilla acaba a 1 m del muro (agua del lago): al bajar andando por el muro hasta abajo se cae al agua y se nada a la orilla.
+- El andén acaba a 1 m del muro (agua del lago): al bajar andando por el muro hasta abajo se cae al agua y se nada al andén.
+- Los pisos del santuario 1 y el piso especial del entrenamiento también nacen de los muros (horizontales, [montana-hueca.md](montana-hueca.md)): se llega a ellos con la alfombra de su edificio o volando con el control.
 

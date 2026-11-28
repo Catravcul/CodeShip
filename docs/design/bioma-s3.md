@@ -1,5 +1,8 @@
 # Santuario 3: el bioma del aire y las alturas (rama `bioma-aire`)
 
+> **2026-11-28 (v5)**: los insectos gigantes y sus colonias viven en la **isla central** de la nave, no en la orilla de los
+> muros (`hallGeo` sobre `ISLE`; [montana-hueca.md](montana-hueca.md)).
+
 > **2026-11-28 (Berón: «todos los insectos gigantes estarían dentro de la montaña y podríamos volver a dejar sobre la
 > montaña su flora y fauna real»)**: fuera, sobre la montaña, vuelven su flora y su **fauna real a tamaño real**
 > (`data/bioma-real.ts` y `bioma-real-conducta.ts`: la de Khunjerab de antes de los insectos, con sus fuentes), dibujada

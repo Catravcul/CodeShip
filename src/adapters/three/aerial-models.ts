@@ -48,6 +48,9 @@ const LOOK: Record<string, THREE.Material> = {
   cabana: mat(0x3f6b4a),
   "cabana-techo": mat(0x8a2f25),
   tablon: mat(0xb08a5a),
+  // The training's special floor on the north wall (data/montana.ts SPECIAL_FLOOR): steel grating on its brackets.
+  "plataforma-especial": mat(0x8f99a3, { metalness: 0.55, roughness: 0.45 }),
+  mensula: mat(0x5c646c, { metalness: 0.6, roughness: 0.4 }),
   // The climbing ledges up the air island's cliff (data/bioma-island.ts): slabs of its rock.
   repisa: mat(0x6e665d, { flatShading: true }),
 };
@@ -91,7 +94,7 @@ export function buildFloors(floors: readonly Floor[]): THREE.Group {
     if (f.area === "bioma:isla" || f.id.startsWith("bioma:repisa")) continue;
     const isl = f.area.split(":")[0]!;
     // Inside the mountain (montana-hueca.md): the gates' sills and docks, stone; the shore and the pupa's island, earth.
-    const c = f.area.includes("helipuerto") ? 0x3a3f44 : /^entrenamiento:compuerta-/.test(f.area) ? 0x9a8f7e : f.area === "entrenamiento:orilla" || f.area === "entrenamiento:pupa-jardin" ? 0x6e5a44 : f.area === "entrenamiento:lago" ? 0xe6dcc0 : f.area === "glaciar:pista" || f.area === "glaciar:hielo-azul" ? BLUE_ICE : (interiorFloor(f.area) ?? FLOOR_LOOK[isl] ?? 0xb9c4cc);
+    const c = f.area.includes("helipuerto") ? 0x3a3f44 : /^entrenamiento:compuerta-/.test(f.area) ? 0x9a8f7e : f.area === "entrenamiento:orilla" ? 0x8a8378 : f.area === "entrenamiento:isla" || f.area === "entrenamiento:pupa-jardin" ? 0x6e5a44 : /:piso-especial$/.test(f.area) ? 0x9aa4ad : f.area === "entrenamiento:lago" ? 0xe6dcc0 : f.area === "glaciar:pista" || f.area === "glaciar:hielo-azul" ? BLUE_ICE : (interiorFloor(f.area) ?? FLOOR_LOOK[isl] ?? 0xb9c4cc);
     const list = by.get(c) ?? [];
     list.push(boxGeo(f.x0, f.x1, f.y - 0.25, f.y - 0.01, f.z0, f.z1));
     by.set(c, list);

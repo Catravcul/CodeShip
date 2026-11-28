@@ -52,6 +52,7 @@ import { buildFixtures } from "./adapters/three/s3-fixtures";
 import { buildMountain, isClearWater } from "./adapters/three/s3-mountain";
 import { buildS1Scene } from "./adapters/three/s1-models";
 import { buildWallResidence } from "./adapters/three/s3-residencia";
+import { buildGiantTrees } from "./adapters/three/s3-giant-trees";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
 import { CarpetStations } from "./ui/carpet-stations";
 import { carpetTravel } from "./ui/carpet-travel";
@@ -150,6 +151,8 @@ inside.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.fil
 inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true } }).root);
 // The residence on the north wall, from the shore to the roof (data/residencia-pared.ts, gravedad-s3.md).
 inside.add(buildWallResidence(L.hollow.residencia));
+// The colossal trees, columns up to the roof (s3-giant-trees.ts): bark over their trunks, roots and crowns.
+inside.add(buildGiantTrees(L.hollow.trees));
 const parts = buildProps(L);
 for (const o of [...parts.root.children]) (inHall(o.position.x, o.position.z) ? inside : outside).add(o);
 /** Where she is drawn: «fuera» (the islands) or «dentro» (the hall). */

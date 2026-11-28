@@ -17,10 +17,10 @@ describe("el alcance de Áreas del santuario 3: isla → edificio → piso (Ber�
   it("dentro de la montaña, cada edificio-árbol es un edificio y sus pisos, pisos; las salas van en el piso de su edificio", () => {
     const s = s3AreaScopes(L.areas.filter((a) => a.island === "entrenamiento"));
     expect(s.scopes.map((g) => g.kind)).toEqual(["edificio", "piso"]);
-    const nbl = { edificio: "torre:astronautas", piso: "torre:astronautas:piso-1" };
+    const nbl = { edificio: "torre:astronautas", piso: "torre:astronautas:piso-especial" };
     expect(s.of("entrenamiento:nbl")).toEqual(nbl);
     expect(s.of("entrenamiento:nbl-control")).toEqual(nbl);
-    expect(s.of("astronautas:piso-1")).toEqual(nbl);
+    expect(s.of("astronautas:piso-especial")).toEqual(nbl);
     expect(s.of("entrenamiento:residencia")).toEqual({ edificio: "torre:residencia" });
     expect(s.of("entrenamiento:servicios:pie")).toEqual({ edificio: "torre:servicios", piso: "torre:entrenamiento:servicios:pie" });
     expect(s.of("entrenamiento:helipuerto")).toBeUndefined();

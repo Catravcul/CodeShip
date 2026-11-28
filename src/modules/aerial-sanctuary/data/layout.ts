@@ -872,6 +872,12 @@ function buildRoom(b: Builder, r: RoomDef, k: number): void {
   furnishCampus(b, frame);
 }
 
+/** A campus room's size at drawing scale `k` (its half on the plan, its height and its pool's depth). */
+export function roomSize(id: string, k: number): RoomSize {
+  const r = [...ROOMS, ...CAMPUS_ROOMS].find((q) => q.id === id)!;
+  return { hx: r.half.x * k, hz: r.half.z * k, h: r.height, pool: r.pool?.depth ?? 0 };
+}
+
 /** The whole sanctuary at drawing scale `k` (1 or 1,5: the presentation layer). */
 export function buildLayout(k = 1): S3Layout {
   const b = new Builder();
@@ -880,10 +886,7 @@ export function buildLayout(k = 1): S3Layout {
   // ── The campus inside the hollow mountain (docs/design/montana-hueca.md): the real training rooms and the campus's
   // services on the floors of four giant trees, built where they were drawn and carried to their floor ──
   const ROOM = new Map([...ROOMS, ...CAMPUS_ROOMS].map((r) => [r.id, r]));
-  const size = (id: string): RoomSize => {
-    const r = ROOM.get(id)!;
-    return { hx: r.half.x * k, hz: r.half.z * k, h: r.height, pool: r.pool?.depth ?? 0 };
-  };
+  const size = (id: string): RoomSize => roomSize(id, k);
   const hd = HELIDECK_M.value / 2;
   const hollow = buildHollow(b, k, size, (id) => ROOM.get(id)!, (id, at) => {
     const r = ROOM.get(id)!;

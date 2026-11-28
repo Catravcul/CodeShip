@@ -1,5 +1,8 @@
 # El bosque del Carbonífero y sus insectos gigantes (santuario 3)
 
+> **2026-11-28 (v5)**: el bosque, sus árboles y sus gigantes están en la **isla central** de la nave (su tramo del anillo de
+> la isla en la dirección de su antigua zona); sus árboles, en seis anillos por toda la isla ([montana-hueca.md](montana-hueca.md)).
+
 > **2026-11-28 (v4)**: sus árboles crecen ahora **por toda la orilla** de la nave (tres filas en los cuatro lados) y en el
 > jardín de la pupa, y el tramo del bosque es más espeso (un árbol cada 16 m): una percha para cada insecto gigante a ≤ 40 m
 > (`data/plantas-nave.ts`, [santuario3-estructura.md](santuario3-estructura.md) §9). Las cuentas de abajo (22 + 16 + …) eran del bosque de antes.

@@ -5,6 +5,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-11-28
 
+- **Santuario 3, muros de la nave menos cargados y con arte**: paneles de estación de 40 m (uno por baldosa, antes 2 × 2 en 24 m); un registro a 80–160 m con placas a intervalos (tres por muro, dos en el norte a los lados de la residencia): jeroglíficos reales de la lista de Gardiner en el centro y los doce olímpicos del friso del Partenón en relieve a los lados; una greca de cornisa; y en la cara norte del techo, la que se ve al entrar, paneles juntos que forman el sol y sus ocho planetas. Dos llamadas de dibujo y un lienzo para todo ([montana-hueca.md](docs/design/montana-hueca.md), `data/muros-nave.ts`).
 - **Personajes con cara, cuerpo y ropa de sus diseños**: piezas esculpidas en lugar de cubos (cara con ojos, cejas, labios,
   nariz y orejas; pelo por estilo; ropa por prenda) sobre el mismo esqueleto de 19 articulaciones, así que todas las
   posturas de yoga siguen igual. Nevaeh y Kushal según sus hojas de diseño, Doménica según su retrato y 22 personas del

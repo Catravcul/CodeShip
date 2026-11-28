@@ -15,7 +15,7 @@ Todo es **ficción** (la nave, los edificios-árbol de Cold Sanctuary); las sala
 **reales** (cada uno con su fuente en `data/layout.ts` y `data/campus.ts`). Código: `data/montana.ts` (la nave, sus
 edificios, compuertas, orilla, alfombras, columnas), `data/bioma-island.ts` (las compuertas en la cara sur),
 `sanctuary-one/data/layout.ts` `buildTowers` (los edificios del santuario 1, el mismo código), `data/campus.ts`
-(`CAMPUS_IN_S1`), `adapters/three/s3-mountain.ts` (muros y techo de paneles, fondo, remates de las columnas), `data/plantas-nave.ts` (las plantas) y `adapters/three/s1-models.ts` (los
+(`CAMPUS_IN_S1`), `adapters/three/s3-mountain.ts` (muros y techo de paneles, fondo, remates de las columnas), `data/muros-nave.ts` y `adapters/three/s3-wall-art.ts` (jeroglíficos, olímpicos, greca, sol y planetas), `data/plantas-nave.ts` (las plantas) y `adapters/three/s1-models.ts` (los
 edificios, dibujados por el santuario 1). Pruebas: `data/montana.test.ts`, `data/caidas.test.ts`, `data/layout.test.ts`,
 `application/hall-geo.test.ts`.
 
@@ -35,8 +35,10 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   de **pirámide que acaba en punta** a ~1025 m, con las caras a ~52° como la pirámide de fuera (`CORE_DEF`: 335 m sobre
   260 m; `ceilingAt`). Antes llegaba a 330 m (11°) y parecía plano (Berón: «no veo que su cima sea una punta»).
 - **Paneles de estación espacial** en muros y techo (Berón: «este es un entorno artificial, las paredes deben parecerse a
-  las de la estación espacial»): una textura de bastidores blanco roto con juntas y tornillos, asideros amarillos (el
-  color de los de la estación, `zero-g-body.ts`) y rejillas, en módulos de 24 m (`PANEL_M`).
+  las de la estación espacial»): bastidores blanco roto con su junta y un tornillo en cada esquina, un asidero amarillo
+  (el color de los de la estación, `zero-g-body.ts`) y una rejilla, **un panel de 40 m por baldosa** (`PANEL_M` =
+  `WALL_ART.panelM`; antes 2 × 2 paneles en 24 m, con placa: Berón, 2026-11-28, «los paneles de las paredes pueden ser
+  más grandes para que la pared no se vea tan cargada»). Arte en muros y techo: ver «Muros: registros y el sol».
 - **Excavada 40 m bajo el mar** (`bottomY` −40): el lago (`lago-montana`) es tan hondo como el mar del santuario 1 bajo
   sus edificios, y se dibuja como ese mar.
 - **Luz**: ambiental, la misma de arriba y de abajo (hemisférica casi blanca ×2,4 con el suelo casi del mismo color, sol
@@ -49,6 +51,47 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   del anillo de edificios: el suelo de los insectos gigantes, con plantas en tres filas por sus cuatro lados y el bosque
   del Carbonífero más espeso ([santuario3-estructura.md](santuario3-estructura.md) §9); en ella atracan las compuertas.
 - **Caídas**: dentro, sin límite (`dropLimit`): de un piso se cae al de abajo o al agua (`caidas.test.ts`); fuera, 10 m.
+
+## Muros: registros y el sol (2026-11-28)
+
+> «podemos usar algunas áreas de las paredes de la pirámide con geroglíficos… ¿quedaría mejor llenar todas las paredes
+> o juntarlos con los paneles de ventilación?… ¿se juntarían los paneles para formar soles y planetas?… geroglíficos
+> gigantes para ser visibles a la distancia, también se pueden colocar pinturas o florituras griegas… sus dioses
+> olímpicos» (Berón, 2026-11-28)
+
+**Decisión de composición** (nuestra; `data/muros-nave.ts`, dibujo en `adapters/three/s3-wall-art.ts`):
+
+- **No toda la pared**: un solo **registro** de dos filas de paneles (80–160 m sobre el mar: por encima de las
+  compuertas, de 13 m, y de los árboles de la orilla, de hasta ~40 m) rodea la nave **a intervalos**: tres placas por muro
+  de 4 × 2 paneles (160 × 80 m) con 5 paneles de pared desnuda (200 m) entre ellas, alineadas con las juntas. La pared
+  sigue siendo de estación; el arte va en «registros», como en un templo.
+- **Alternan**: en cada muro, la placa del centro es **egipcia** y las de los lados **griegas**. En el muro norte la
+  residencia ocupa el centro, así que la flanquean dos placas egipcias, bajo el sol. 11 placas: 5 egipcias, 6 griegas.
+- **Jeroglíficos** (real): 24 signos de la lista de Gardiner (`GARDINER`, con su código, qué muestran y su valor) en
+  columnas, dibujados por nuestro código sobre arenisca con los colores de los pintores egipcios y una cenefa de bloques;
+  11 frases reales (`GLYPH_PHRASES`): ꜥnḫ ḏd wꜣs «vida, estabilidad, dominio», Ra y Amón en cartucho, ḥtp dỉ nswt (la
+  fórmula de ofrendas), nb tꜣwy «señor de las Dos Tierras», nṯr nfr, pt, sbꜣ, pr, ḥqꜣ, ỉr. Fuente: Gardiner, *Egyptian
+  Grammar* (1957) y Allen, *Middle Egyptian* (2014). Cada signo mide ~19 m: se lee de lejos.
+- **Griegas** (real): los **doce olímpicos del friso este del Partenón** (`OLYMPIANS`: Zeus, Hera, Poseidón, Deméter,
+  Atenea, Ares, Apolo, Artemisa, Hermes, Afrodita, Hefesto, Dioniso), dos por placa, de pie en relieve de mármol (su
+  sombra hace el relieve) sobre **fondo azul** (el friso estaba pintado: restos de azul egipcio, Verri 2009) con sus
+  atributos dorados (el friso los llevaba de bronce), su nombre en griego, palmetas (antemion) y **greca** arriba y abajo.
+- **Cornisa**: una greca de 12 m corre por lo alto de los cuatro muros, cortada donde algo está en el muro.
+- **El sol y los planetas**: en la **cara norte del techo**, la que se ve de frente al entrar por las compuertas del sur
+  (de 1,1 km), por encima de la residencia: paneles juntos (sectores de anillo con su junta) forman el sol (r 56 m, 4
+  anillos y 16 rayos) y sus **ocho planetas** en su orden real, cada uno en su órbita de paneles a trazos (de 100 a 282 m);
+  Saturno con su anillo. Diámetros y colores reales (NASA), tamaños dibujados `8 + 5·√diámetro` m y órbitas: nuestro.
+- **Lo que está en un muro manda**: `wallArt(keepOut)` deja fuera la placa o el tramo de cornisa que tocaría algo
+  (la residencia; un piso que se construya contra un muro, de su suelo a 8 m encima); las frases y los dioses se reparten
+  entre las placas que quedan, así ninguno se pierde.
+- **Rendimiento**: todas las placas y la cornisa son **una malla** sobre **un lienzo** (atlas de 2048 × 800, una celda de
+  512 × 256 por placa) y el sol con sus planetas, otra malla de colores por vértice: dos llamadas de dibujo más; ninguna
+  imagen externa.
+- Prueba: `data/muros-nave.test.ts` (paneles mayores y en junta, intervalos, alternancia, los 12 dioses y las frases,
+  signos de Gardiner, el sol dentro de la cara y sobre la residencia), inventario §3.
+
+![Al entrar por la compuerta sur: el sol y sus planetas en la cara norte](../screenshots/s3-glifos-entrada.png) ![El sol de paneles de cerca](../screenshots/s3-glifos-sol.png)
+![Placa griega en el muro este](../screenshots/s3-glifos-muro.png) ![Atenea y Ares](../screenshots/s3-glifos-griego.png) ![Jeroglíficos en el muro este](../screenshots/s3-glifos-egipcio.png)
 
 ## Los edificios del santuario 1, tal cual
 

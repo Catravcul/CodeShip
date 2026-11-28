@@ -27,7 +27,7 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
                                                 ├─ Lago de 40 m, agua clara; larvas en el anillo alrededor de la isla
                                                 ├─ Muelles de las 3 compuertas («Salir»), con estación de alfombras
                                                 └─ Isla central (560 m): insectos gigantes y colonias, el bosque del
-                                                   Carbonífero, las plantas, el criadero; en su centro libre (45 m) la
+                                                   Carbonífero (flora) y las plantas donde se posan; en su centro libre (45 m) la
                                                    pupa con su galería, su muelle y su jardín de helechos
 ```
 
@@ -62,7 +62,7 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 | **Luz ambiental** | La misma de arriba y de abajo (hemisférica casi blanca ×2,4, sol casi apagado), sin focos visibles ni sombras, también bajo el agua (`lightHollow`) | 2026-11-28 «luz de todas direcciones… se ve todo claro» | revisión en vivo |
 | **Agua clara** | El lago se ve a través: fondo de arena y larvas desde arriba (`buildS1Scene` `sea.clear`) y bajo el agua la vista «claro» | 2026-11-26, 2026-11-28 «se supone que sería transparente» | PX-51 (bucea) |
 | Andén de los muros (`entrenamiento:orilla`) | Franja de roca al pie de los muros (600–640 m del centro), bajo los pisos que nacen de ellos: las compuertas y el pie de la residencia. **Sin fauna ni plantas** | 2026-11-28 «haz puesto fauna en el anillo del borde de la piramide y es incorrecto» | inventario §3, §9, §10 |
-| **Isla central** (`ISLE`, `entrenamiento:isla`) | Isla artificial redonda de 280 m de radio alrededor de la pupa, al nivel del lago: toda la fauna y la flora de la nave y el criadero; estación de alfombras en su orilla sur (vuela a cualquier estación). El lago queda como anillo claro entre la isla y los árboles | 2026-11-28 «en el centro existe una isla con toda la flora y fauna» | inventario §3, `hall-geo.test.ts` |
+| **Isla central** (`ISLE`, `entrenamiento:isla`) | Isla artificial redonda de 280 m de radio alrededor de la pupa, al nivel del lago: toda la fauna y la flora de la nave; estación de alfombras en su orilla sur (vuela a cualquier estación). El lago queda como anillo claro entre la isla y los árboles | 2026-11-28 «en el centro existe una isla con toda la flora y fauna» | inventario §3, `hall-geo.test.ts` |
 | Caídas | Dentro, sin límite (de un piso al de abajo o al agua) | 2026-11-26 E13 | `caidas.test.ts` |
 
 ## §4 Árboles colosales y pisos de los muros
@@ -89,7 +89,7 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 | Piso | Dónde | Prueba |
 |---|---|---|
 | **Piso especial del entrenamiento** (`SPECIAL_FLOOR`, «Centro de entrenamiento»): NBL, simuladores de Dragon y del LM, robótica, centrífuga, centro médico, SVMF (maquetas), supervivencia, control de misión, gimnasio y trajes, **todas en un solo piso** | Muro norte, al oeste de la residencia, a 14 m; edificio «Entrenamiento de astronautas». Su plataforma es suya (acero sobre ménsulas, sin madera), hecha de sus salas en columnas con pasillos de 3 m y un frente de 6 m con su estación: las salas ocupan > 2/3 (k = 1) y > 70 % (k = 1,5) | 2026-11-28 «pisos especiales… con su plataforma especial… juntar mas pisos para llenar el piso» | inventario §5, `montana.test.ts` |
-| **Criadero** de insectos gigantes, con el tablón del censo de la nave (insectos gigantes, Carbonífero, larvas por etapa) | En la isla central, entre los insectos (`ISLE_ROOMS`) | inventario §5; PX-51 |
+| **Criadero** de insectos gigantes: el **piso de cría del santuario 1** (Servicios, `servicios:piso-4`), el mismo plano y código con sus piezas adaptadas (`data/criadero.ts` `CRIADERO.swaps`, modelos en `sanctuary-one/data/models/criadero-insectos.ts`): recintos con el cebo de cada uno (fruta que fermenta, jarabe de azúcar como néctar, tortas de polen y colmena de observación), la cocina del concentrado, el recinto de la educación (tarjetas de colores con premio de azúcar, como las abejas de von Frisch) y gigantes ×400 que llegan (mosca de la fruta, mosca común, mariquita, abeja); qué atrae a cada especie, `ATTRACTANTS` (real). Retos: concentrado, moscas, colmena, educar. Su pizarra es el tablón del censo de la nave (insectos gigantes y larvas por etapa) | Muro, en el piso 4 de Servicios | 2026-11-28 «solo deberíamos tener el de sanctuary1 pero con sus contenidos… adaptado… los atraerán con algún concentrado… les tratan de educar» | inventario §5, `criadero.test.ts`; PX-51 |
 | Servicios del campus en los pisos del santuario 1 que los hacen: comer, clínica, aulas, biblioteca, laboratorio, huerto, taller, asambleas (`CAMPUS_IN_S1`) | Pisos del santuario 1, en los muros | inventario §5, `montana.test.ts` |
 | **Sin paredes ni puertas entre áreas**: donde había un tabique (centro médico, sala de control de la NBL) hay una **tarima** de 0,18 m que se pisa (`fixtures.ts` `partition`, `TARIMA`); las cabinas reales (cámaras hipobárica e hiperbárica, maquetas, simuladores) siguen | Todas las salas | 2026-11-28 | inventario §5 |
 
@@ -125,8 +125,8 @@ isla central**, no en una esquina (2026-11-28 «es importante que haya suficient
 espacio para posarse»; «en el centro existe una isla con toda la flora y fauna»; `data/plantas-nave.ts`):
 
 - seis anillos escalonados por la isla (de 70 a 270 m del centro, cada 40 m; un árbol cada 36 m), sin plantas en el
-  criadero, la estación de la isla ni los muelles; ninguna en el andén de los muros;
-- el tramo del bosque del Carbonífero (hogar de sus gigantes), más espeso: un árbol cada 16 m;
+  la estación de la isla ni los muelles; ninguna en el andén de los muros;
+- el tramo del bosque del Carbonífero, más espeso: un árbol cada 16 m;
 - el jardín de la pupa: helechos arborescentes cada 9 m.
 
 **La cuenta** (`PERCH`, nuestro): ningún hogar de insecto a más de **40 m** de una planta (un insecto de 1 cm ×400 mide
@@ -139,13 +139,23 @@ los cuatro lados de la isla con ≥ 15 % cada uno; el bosque con ≥ 40 árboles
 | Dónde | Qué | Prueba |
 |---|---|---|
 | Dentro, en la isla central y sobre ella | Insectos gigantes reales de Gilgit-Baltistán ×400 (regla de animales por persona), con sus colonias (colmenas, nidos, hormigueros y obreras) | inventario §10, `bioma.test.ts`; PX-51 |
-| Dentro, en el bosque del Carbonífero (su tramo de la isla) | Arthropleura, cucarachas primitivas, Mazothairos, Meganeura, Meganeuropsis a tamaño fósil | `carbonifero.test.ts`; PX-51 |
 | Dentro, en el lago | Las larvas (§8) | §8 |
 | Fuera | Fauna y flora reales a tamaño real (§1) | §1 |
 
 Nunca en el andén de los muros (2026-11-28 «he visto que haz puesto fauna en el anillo del borde… es incorrecto»): cada
 zona de la isla de fuera es el tramo del anillo de la isla central en su dirección (`hallGeo`). Prueba: inventario §10,
 `hall-geo.test.ts`. Detalle: [bioma-s3.md](bioma-s3.md), [carbonifero.md](carbonifero.md).
+
+**Se ven (2026-11-28, «no he visto a ningún insecto gigante, ¿dónde están?»)**: se dibujaban a su tamaño real de
+centímetros (la escena de los insectos no aplicaba ×400: `s3-carbon.ts` ahora usa `drawScale`), y en noviembre casi todos
+dormían o eran huevos y pupas. Ahora la nave tiene **su estación**: el año de Gilgit seis meses adelantado (`NAVE_SEASON`,
+ficción: la pirámide la alumbra y calienta; `naveBiome`), así que al llegar es finales de mayo dentro y ~85 % vuela. En
+reposo (de noche) los voladores se **posan en la copa** de la planta más cercana (`perchOf`, `PERCH_AT`).
+**La escala**: cada especie con su largo real con fuente (`INSECT_LENGTH`), todos ×400 desde la mosca de la fruta (1 m):
+mosca común 2,8 m, abeja 4,4 m, cucaracha americana 16 m, mantis 28 m. Nuevas: **mosca común** (*Musca domestica*) y
+**cucaracha americana** (*Periplaneta americana*). Con el Carbonífero retirado, los 68 animales de la regla (4 por
+persona) son todos insectos de Gilgit; hay ~410 plantas (≥ 1 por cada 4 del ajuste más alto). Prueba: `bioma.test.ts`,
+`hall-geo.test.ts`, `plantas-nave.test.ts`, inventario §10.
 
 ## §11 Retirado a petición de Berón
 
@@ -156,6 +166,8 @@ zona de la isla de fuera es el tramo del anillo de la isla central en su direcci
 | Globo de nubes (sustituido por la pupa) | 2026-11-26 | PX-51 |
 | Pisos en los troncos y sus puertas de tronco (los pisos pasan a los muros, sin perder ninguno) y el piso de madera alrededor de las salas de entrenamiento (sustituido por el piso especial) | 2026-11-28 «los pisos se deben pasar a nacer directamente de las paredes» | `montana.test.ts` |
 | Tabiques y puertas entre áreas de un piso (sustituidos por tarimas) | 2026-11-28 | inventario §5 |
+| Criadero en la isla central (sala propia `crianza` con insectario, colmena y tablón): pasa al piso de cría del santuario 1 adaptado (§5), con sus retos y el tablón | 2026-11-28 «solo deberíamos tener el de sanctuary1» | inventario §5, §11 |
+| Gigantes del Carbonífero (Arthropleura, cucaracha primitiva *Archimylacris*, Mazothairos, Meganeura, Meganeuropsis) y su banco de insectos pequeños, con su conducta (`carbonifero-conducta.ts`) y sus cuerpos; **la flora se queda** (§9) | 2026-11-28 «no es necesario traer los del carbonífero» | inventario §11, `carbonifero.test.ts` |
 
 ## §12 Personas, retos, vuelos e interfaz
 

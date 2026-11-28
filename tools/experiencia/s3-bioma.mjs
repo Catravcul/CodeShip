@@ -5,9 +5,10 @@
 // middle the bee's pupa (Berón 2026-11-26: it takes the cloud globe's place), a translucent wax cell where an Asian
 // honeybee lives its metamorphosis, reached walking along the pier from a tree's foot; its lake holds the larvae of
 // the island's insects (dragonfly nymphs, mayflies, caddisflies, midges), seen diving; at the pyramid's north-east
-// foot, the Carboniferous forest (Lepidodendron, Sigillaria, Calamites, Psaronius, Cordaites) with its giants at real
-// size (Arthropleura, roachoids, Mazothairos, Meganeura, Meganeuropsis). In the breeding room inside, the census board
-// counts the giant insects, the Carboniferous and the lake's larvae; at the research hut the orange button opens its
+// foot, the Carboniferous forest (Lepidodendron, Sigillaria, Calamites, Psaronius, Cordaites; its giants retired
+// 2026-11-28), where the giant insects fly and perch (×400 from their real length; the hall's season is late May when
+// she arrives). On the breeding floor (sanctuary 1's cría floor adapted: baits, the concentrate's kitchen, the
+// education pen), the census board counts the giant insects and the lake's larvae; at the research hut the orange button opens its
 // census of the real fauna outside, and the field table offers the field methods (hive
 // inspection, butterfly transect, pitfall traps): she does one. The draw calls stay ≤ 600. Captures in
 // docs/screenshots/s3b-<sitio>-movil.png.
@@ -198,9 +199,10 @@ export async function s3Bioma(j) {
   j.check("en el criadero de la nave está el tablón del censo de dentro", went && nearHall, await p.evaluate(() => JSON.stringify({ body: window.codeshipS3.body, board: window.codeshipS3.biome.hallBoard })));
   await j.showPanel(".s3-censo");
   c = await card();
-  j.check("el tablón del criadero cuenta los insectos gigantes, el Carbonífero y las larvas del lago", c.open && /Censo de la nave/.test(c.text) && !!row("abeja") && !!row("meganeuropsis") && c.rows.filter((r) => r.id.startsWith("larva-")).length >= 4 && !row("ibice"), `${c.rows.length} filas: ${c.rows.map((r) => r.id).join(", ")}`);
+  j.check("el tablón del criadero cuenta los insectos gigantes (mosca común y cucaracha incluidas) y las larvas del lago, sin el Carbonífero", c.open && /Censo de la nave/.test(c.text) && !!row("abeja") && !!row("mosca") && !!row("cucaracha") && !row("meganeuropsis") && c.rows.filter((r) => r.id.startsWith("larva-")).length >= 4, `${c.rows.length} filas: ${c.rows.map((r) => r.id).join(", ")}`);
   j.check("las colonias de abeja asiática salen con sus obreras y sus colmenas", /abeja/i.test(row("abeja")) && /colmena/i.test(row("abeja")), row("abeja"));
-  j.check("la cadena del Carbonífero: Meganeuropsis come Mazothairos; a la cucaracha primitiva se la comen las libélulas gigantes", /Come:.*Mazothairos/i.test(row("meganeuropsis")) && /Lo comen:.*Meganeur/i.test(row("cucaracha")), `${row("meganeuropsis")} | ${row("cucaracha")}`);
+  const floor = await p.evaluate(() => [...new Set(window.codeshipS3.layout.hollow.s1.instances.filter((q) => q.area === "servicios:piso-4").map((q) => q.model))]);
+  j.check("el criadero es el piso de cría del santuario 1 adaptado: cebos, cocina del concentrado, recinto de la educación y gigantes que llegan; ni oseznos ni focas", ["criadero-recinto-nectar", "criadero-cocina-concentrado", "criadero-recinto-educacion", "abeja", "mosca"].every((m) => floor.includes(m)) && !floor.includes("osezno") && !floor.includes("cria-foca"), floor.join(", "));
   j.check("las larvas del lago con sus etapas de ahora (huevos, ninfas, larvas, pupas)", /ninfas \d+/.test(row("larva-libelula")) || /huevos \d+/.test(row("larva-libelula")), row("larva-libelula"));
   let wide = await fits();
   j.check("cada fila del censo de la nave cabe en el móvil de 390 px", wide.over.length === 0 && wide.card <= wide.vw, JSON.stringify(wide));
@@ -272,44 +274,50 @@ export async function s3Bioma(j) {
     return { kinds: [...new Set(t.map((q) => q.species))], n: t.length };
   });
   j.check("el bosque tiene sus cinco árboles del Carbonífero (Lepidodendron, Sigillaria, Calamites, Psaronius, Cordaites)", forest.kinds.length === 5 && forest.n >= 40, JSON.stringify(forest));
-  const giant = await p.evaluate(() => {
-    const c = window.codeshipS3;
-    return c.biome.carbon.poses().filter((q) => !q.hidden && q.species === "arthropleura")[0];
-  });
-  if (giant) {
-    await walkTo(j, giant.x, giant.z - 7, 3);
-    await lookAt(j, giant.x, giant.z);
-    await tilt(j, 0.05);
+  // The giant insects of the hall, ×400 (the hall's season: late May in November), flying round her or perched.
+  let a = await around(p, 200);
+  for (let k = 0; k < 10 && !Object.keys(a.near).length; k++) {
+    await p.waitForTimeout(500);
+    a = await around(p, 200);
   }
-  let a = await around(p, 150, "carbon");
   maxCalls = Math.max(maxCalls, a.calls);
-  j.check("en noviembre camina por el bosque Arthropleura, el miriápodo de 2,6 m", (a.near.arthropleura ?? 0) > 0, JSON.stringify(a.near));
-  await capture(j, "carbonifero", "Bosque del Carbonífero");
-
-  // ── To mid June (≈ 16 game days): births or deaths in the census; the griffenflies fly over the forest.
-  // At midday: the griffenflies fly by day and rest on the ground at night (biome-life.ts), and a slow run reaches the
-  // forest at night (24 real minutes a board day from 9:00: CI took ~18 min to get here; at 3:00 none flew).
-  await p.evaluate(() => {
+  j.check("en noviembre se ven insectos gigantes a su alrededor en la isla (la nave va seis meses adelantada)", Object.values(a.near).reduce((t, n) => t + n, 0) >= 3, JSON.stringify(a.near));
+  const big = await p.evaluate(() => {
     const c = window.codeshipS3;
-    if (c.hour < 10 || c.hour > 16) c.setHour(12);
-    c.biome.skip(15.8);
+    const b = c.body;
+    const q = c.biome.life.poses().filter((x) => !x.hidden).sort((x, y) => Math.hypot(x.x - b.x, x.z - b.z) - Math.hypot(y.x - b.x, y.z - b.z))[0];
+    if (!q) return undefined;
+    let size = 0;
+    c.biome.insectView.root.traverse((o) => {
+      if (o.name === `animal-${q.species}` && o.geometry) {
+        o.geometry.computeBoundingBox();
+        const bb = o.geometry.boundingBox;
+        size = Math.max(size, bb.max.z - bb.min.z, bb.max.x - bb.min.x);
+      }
+    });
+    return { q, len: c.biome.life.lengthOf(q.species), size };
   });
-  await p.waitForTimeout(2500);
-  let fly = {};
-  for (let k = 0; k < 20 && !((fly.meganeura ?? 0) + (fly.meganeuropsis ?? 0) > 0); k++) {
-    fly = (await around(p, 250, "carbon")).flying;
-    if (!((fly.meganeura ?? 0) + (fly.meganeuropsis ?? 0) > 0)) await p.waitForTimeout(500);
-  }
-  j.check("en junio las libélulas gigantes (Meganeura, Meganeuropsis) patrullan sobre el bosque", (fly.meganeura ?? 0) + (fly.meganeuropsis ?? 0) > 0, JSON.stringify({ fly, hour: await p.evaluate(() => window.codeshipS3.hour) }));
-  const m = await p.evaluate(() => window.codeshipS3.biome.carbon.poses().find((q) => !q.hidden && q.flying && q.species.startsWith("meganeur")));
-  if (m) {
+  j.check("se dibujan ×400 (la mosca de la fruta 1 m): el más cercano mide lo que dice su largo real × 400", !!big && big.len >= 1 && big.size >= big.len * 0.5, JSON.stringify(big && { species: big.q.species, len: big.len, size: big.size }));
+  if (big) {
     const b = await p.evaluate(() => window.codeshipS3.body);
-    await lookAt(j, m.x, m.z);
-    await tilt(j, Math.max(-0.4, Math.min(0.8, Math.atan2(m.y - b.y - 1.6, Math.hypot(m.x - b.x, m.z - b.z)))));
+    await lookAt(j, big.q.x, big.q.z);
+    await tilt(j, Math.max(-0.4, Math.min(0.8, Math.atan2(big.q.y - b.y - 1.6, Math.hypot(big.q.x - b.x, big.q.z - b.z)))));
   }
-  a = await around(p, 150, "carbon");
-  maxCalls = Math.max(maxCalls, a.calls);
-  await capture(j, "carbonifero-junio", "Bosque del Carbonífero en junio");
+  await capture(j, "insectos-isla", "Insectos gigantes en la isla");
+  // At night they perch on the crowns of the plants (data/plantas-nave.ts perchOf).
+  await p.evaluate(() => window.codeshipS3.setHour(23));
+  let perched = 0;
+  for (let k = 0; k < 16 && perched < 3; k++) {
+    await p.waitForTimeout(500);
+    perched = await p.evaluate(() => window.codeshipS3.biome.life.poses().filter((q) => !q.hidden && /posado en una planta/.test(q.label) && q.y > 4).length);
+  }
+  j.check("de noche los insectos voladores se posan en la copa de las plantas", perched >= 3, String(perched));
+  await capture(j, "insectos-posados", "Insectos posados de noche");
+  await p.evaluate(() => {
+    window.codeshipS3.setHour(12);
+    window.codeshipS3.biome.skip(15.8);
+  });
+  await p.waitForTimeout(1500);
   await goArea(j, "bioma:estacion", "Estación de investigación");
   await j.showPanel(".s3-censo");
   c = await card();

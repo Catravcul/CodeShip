@@ -206,6 +206,6 @@ export const CAMPUS_IN_S1: Readonly<Record<string, { readonly area: string; read
   huerto: { area: "produccion:piso-3", at: { "huerto-veggie": "vf-rack" } },
   taller: { area: "produccion:piso-2", at: { "taller-impresora": "mec-banco" } },
   // The giant insects' breeding on sanctuary 1's cría floor, its pieces adapted (data/criadero.ts, Berón 2026-11-28).
-  crianza: { area: "servicios:piso-4", at: { "crianza-concentrado": "criadero-cocina-concentrado", "crianza-moscas": "criadero-recinto-fruta", "crianza-colmena": "criadero-recinto-nectar", "crianza-educar": "criadero-recinto-educacion" } },
+  crianza: { area: "servicios:piso-4", at: { "crianza-concentrado": "criadero-cocina-concentrado", "crianza-moscas": "criadero-recinto-fruta", "crianza-colmena": "criadero-recinto-polen", "crianza-educar": "criadero-recinto-educacion" } },
   asambleas: { area: "servicios:piso-5", at: { "asambleas-reunion": "asamblea-mesa-comision" } },
 };

@@ -152,7 +152,7 @@ la sala de control de la NBL en su entreplanta) hay una tarima de 0,18 m que se 
 (`fixtures.ts` `partition`, `TARIMA`). Las cabinas que son máquinas reales (cámaras hipobárica e hiperbárica, la cabina de
 audiometría, las maquetas y los simuladores) siguen.
 
-**Criadero de insectos gigantes** (la sala «crianza», Berón: «el criadero será para domesticar a estos insectos
+**Criadero de insectos gigantes** (desde 2026-11-28 en el piso de cría del santuario 1 adaptado: [santuario3-estructura.md](santuario3-estructura.md) §5; antes, la sala «crianza», Berón: «el criadero será para domesticar a estos insectos
 gigantes»): insectario, colmenas y cámaras de cría, **en la isla central**, entre los insectos (`ISLE_ROOMS`); se llega
 con la alfombra de la isla.
 
@@ -198,8 +198,8 @@ El mismo código del santuario 1 (`carpetRoute`, `ui/carpet-stations.ts`, `adapt
   `hallGeo`: cada zona de la isla de fuera es el tramo del anillo de la isla central en su dirección), el bosque del
   Carbonífero con sus gigantes ([carbonifero.md](carbonifero.md)), las larvas en el lago alrededor de la isla
   ([larvas-lago.md](larvas-lago.md)) y la pupa en su centro. Las colonias (colmenas, nidos, hormigueros y sus obreras) en
-  la isla. Ninguna en el andén de los muros. En el **criadero** (en la isla) el **tablón del censo de la nave**: insectos
-  gigantes, Carbonífero y larvas por etapa.
+  la isla. Ninguna en el andén de los muros. En el **criadero** (el piso de cría del santuario 1, adaptado) el **tablón del censo de la nave**: insectos
+  gigantes y larvas por etapa.
 - **Fuera**, el tablón de la cabaña cuenta solo la fauna y la flora reales.
 - **Fuera**: la flora y la **fauna real** de la montaña, a tamaño real (`data/bioma-real.ts`, la de Khunjerab de antes de
   los insectos: íbices, markhores, bharales, leopardo de las nieves, buitres, quebrantahuesos, marmotas, pikas…, cada una

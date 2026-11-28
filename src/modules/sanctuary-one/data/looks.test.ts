@@ -10,7 +10,9 @@ describe("each person's look", () => {
     expect(l.glasses).toBeDefined();
     expect(lookOf("Sadhguru").turban).toBeDefined();
     expect(lookOf("Gohageneis").cap).toBeDefined();
-    expect(lookOf("JefeConstruccion").shorts).toBe(true);
+    expect(lookOf("JefeConstruccion").sunglasses).toBe(true);
+    expect(lookOf("Nevaeh").bangs).toBe(true);
+    expect(lookOf("Kushal").beanie).toBeDefined();
   });
 
   it("gives the rest a fixed look of their own, so no two of the staff look the same", () => {

@@ -33,6 +33,11 @@ export class Walker {
     addZoomButtons(this.lookStick.el, (dir) => (this.zoomDir = dir));
   }
 
+  /** A short word over the moving stick (VirtualStick.tag: the flying gear), or none. */
+  moveTag(text: string | undefined): void {
+    this.moveStick?.tag(text);
+  }
+
   /** Hold the zoom from another control (the Switch pad's D-pad ↑ / ↓): +1 closer, −1 further, 0 let go. */
   holdZoom(dir: -1 | 0 | 1): void {
     this.zoomDir = dir;

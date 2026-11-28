@@ -60,12 +60,16 @@ describe("La residencia en el muro norte de la nave (gravedad-s3.md, E17)", () =
       return Math.atan2(-d.x, -d.z);
     };
     let t = 0;
-    // Up beside her room, then across to the wall.
-    for (; t < 60 && g.state === "vuelo" && g.at.y < bed.y - 1; t += 0.05) g.step(0.05, { forward: 0, right: 0, yaw: 0, up: true, down: false });
-    for (; t < 120 && g.state === "vuelo"; t += 0.05) g.step(0.05, { forward: 1, right: 0, yaw: yawTo(bed), up: g.at.y < bed.y - 0.5, down: g.at.y > bed.y + 0.5 });
+    // Up beside her room, then across to the wall a little under her bunk (it stands 3 m out of the wall: she lands on
+    // the wall itself, not on the bunk's side), aiming at the bed's spot on the wall.
+    const below = { x: bed.x, y: bed.y - 2, z: bed.z };
+    for (; t < 60 && g.state === "vuelo" && g.at.y < below.y - 1; t += 0.05) g.step(0.05, { forward: 0, right: 0, yaw: 0, up: true, down: false });
+    for (; t < 120 && g.state === "vuelo"; t += 0.05) g.step(0.05, { forward: 1, right: 0, yaw: yawTo(below), up: g.at.y < below.y - 0.5, down: g.at.y > below.y + 0.5 });
     expect(g.state).toBe("pared");
+    console.log("DBG", JSON.stringify(g.at), JSON.stringify(g.up), JSON.stringify({ x: bed.x, y: bed.y, z: bed.z }), t);
     for (; t < 200 && Math.hypot(g.at.x - bed.x, g.at.y - bed.y, g.at.z - bed.z) > 1.5; t += 0.05) g.step(0.05, { forward: 1, right: 0, yaw: yawTo(bed), up: false, down: false });
     expect(Math.hypot(g.at.x - bed.x, g.at.y - bed.y, g.at.z - bed.z)).toBeLessThan(1.5);
+    console.log("DBG2", JSON.stringify(g.at), JSON.stringify(g.up), t);
     expect(g.up.z).toBeCloseTo(-1, 3);
   });
 });

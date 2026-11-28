@@ -1,6 +1,6 @@
 import { blocked, dropTo, floorAt, step, SWIM_BODY_M, waterAt, type Body, type Floor, type WalkWorld } from "../domain/walk";
 import { climbTarget, GRAVITY_MS2, type Climb } from "@modules/sanctuary-one/domain/climb";
-import { jumpAt, LAND_S, SPRINT_MS, SWIM_SPRINT_MS, type JumpStage } from "@modules/sanctuary-one/domain/effort";
+import { JUMP_V0_MS, jumpAt, LAND_S, SPRINT_MS, STANDING_JUMP_MS, SWIM_SPRINT_MS, type JumpStage } from "@modules/sanctuary-one/domain/effort";
 
 /**
  * Walking and swimming on Earth with the Switch pad (reglas.md §2.6 and §5.7), the same in every level with gravity
@@ -50,6 +50,14 @@ export class FreeWalk {
   stride = 0;
   private jumpT = -1;
   private jumpRun = false;
+  /**
+   * The jump's carry (Berón 2026-11-28: «se supone que son hechos a máximo esfuerzo pero no veo que muevan realmente
+   * al personaje ni en vertical ni en horizontal»): her speed over the floor, m/s on x and z, kept from the take-off
+   * to the landing (no steering in the air); where she took off; and whether she is past the edge of the floor.
+   */
+  private jumpV = { x: 0, z: 0 };
+  private jumpFrom: Body | undefined;
+  private overEdge = false;
   private landT = -1;
   private fall: { x: number; z: number; y: number; vy: number; to: Body } | undefined;
   private climb: { from: { x: number; y: number; z: number }; to: Climb; t: number } | undefined;
@@ -95,6 +103,11 @@ export class FreeWalk {
     if (b.motion !== "gravedad" || this.jumpT >= 0 || this.fall || this.climb) return false;
     this.jumpT = 0;
     this.jumpRun = running && moving;
+    // Moving, she jumps the way her body faces: a broad jump from a walk, a long jump from a sprint.
+    const v = !moving ? 0 : this.jumpRun ? (this.speeds.run ?? SPRINT_MS) : STANDING_JUMP_MS;
+    this.jumpV = { x: -Math.sin(this.facing) * v, z: -Math.cos(this.facing) * v };
+    this.jumpFrom = b;
+    this.overEdge = false;
     return true;
   }
 
@@ -163,9 +176,50 @@ export class FreeWalk {
     }
     if (this.jumpT >= 0) {
       this.jumpT += dt;
-      if (jumpAt(this.jumpT, this.jumpRun).done) this.jumpT = -1;
+      const j = jumpAt(this.jumpT, this.jumpRun);
+      let body = b;
+      // In the air the take-off carries her; the stick does nothing until she lands.
+      if (j.stage === "impulso" || j.stage === "recoger" || j.stage === "bajar") body = this.fly(b, dt, j.height);
+      else if (j.stage === "amortiguar" && this.overEdge) return { body: this.landFrom(b), busy: true };
+      if (j.done) this.jumpT = -1;
+      return { body, busy: true };
     }
     return { body: b, busy: false };
+  }
+
+  /** One step of the jump's flight: on along the take-off, stopped by a wall, out past the edge of a floor. */
+  private fly(b: Body, dt: number, height: number): Body {
+    const dx = this.jumpV.x * dt;
+    const dz = this.jumpV.z * dt;
+    if (!dx && !dz) return b;
+    const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.2));
+    let body = b;
+    for (let k = 0; k < n; k++) {
+      const x = body.x + dx / n;
+      const z = body.z + dz / n;
+      const w = this.world(x, z);
+      // A wall (anything that stands higher than her feet in the air) stops the carry.
+      if (blocked(w, x, body.y + height, z)) {
+        this.jumpV = { x: 0, z: 0 };
+        return body;
+      }
+      const f = floorAt(w, x, body.y, z, this.climbed);
+      this.overEdge = !f;
+      body = f ? { ...body, x, z, y: f.y, area: f.area } : { ...body, x, z };
+    }
+    return body;
+  }
+
+  /** Down from a jump past an edge: onto what is below (a fall), or back where she took off if that drop is too far. */
+  private landFrom(b: Body): Body {
+    this.overEdge = false;
+    this.jumpT = -1;
+    const to = dropTo(this.world(b.x, b.z), b.x, b.y, b.z, this.climbed);
+    if (to && b.y - to.y <= this.dropLimit(b, to)) {
+      this.fall = { x: b.x, z: b.z, y: b.y, vy: -JUMP_V0_MS, to };
+      return b;
+    }
+    return this.jumpFrom ?? b;
   }
 
   private dropLimit(from: Body, to: Body): number {

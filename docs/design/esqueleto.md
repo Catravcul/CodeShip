@@ -11,6 +11,9 @@ porque el torso pasa a ser lumbar y pecho. Coste medido en el perfil iPhone 13 c
 dibujo, +12 triángulos, +2,9 MB de memoria JS y unos 0,3–0,5 ms de JS por fotograma** (mediana) mientras
 cambia de postura. Los animales no lo usan: su anatomía es otra y no lo necesitan.
 
+> **2026-11-28:** las cajas se dibujan ahora como piezas esculpidas del mismo tamaño (cara, pelo y ropa de cada
+> persona); el esqueleto, las asanas y el IK no cambian. Ver [personajes.md](personajes.md).
+
 ## Los dos modelos
 
 | | Codeship antes (`CubeFigure`) | Cold Sanctuary (`CubeHumanoid` + `AsanaPoseSpell`) |

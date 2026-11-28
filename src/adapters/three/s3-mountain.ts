@@ -3,12 +3,15 @@ import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { HOLLOW, NAVE, ceilingAt } from "@modules/aerial-sanctuary/data/montana";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
+import { WALL_ART, wallRectOf, type WallRect } from "@modules/aerial-sanctuary/data/muros-nave";
+import { buildSolarGroup, buildWallArt } from "./s3-wall-art";
 
 /**
  * The hall inside the mountain (docs/design/montana-hueca.md, santuario3-estructura.md), a scene of its own: an
  * artificial hall, so its four walls and its pyramid roof are panelled like the space station's modules (Berón
  * 2026-11-28: «las paredes deben parecerse a las de la estación espacial de modo que deben tener los paneles»): off-white
- * rack-front panels with their seams and bolts, yellow handrails and vent grilles; the roof's four faces end in a point;
+ * rack-front panels with their seams and bolts, yellow handrails and vent grilles, big (one 40 m panel a tile), with
+ * hieroglyphs, the Olympians and a meander at intervals and the sun with its planets on the north face (s3-wall-art.ts); the roof's four faces end in a point;
  * the lake's sandy bed shows through the clear water. The light is even from every side with no visible lamp
  * (aerial-sanctuary.ts `lightHollow`). Sanctuary 1's buildings are drawn by sanctuary 1's own scene code
  * (adapters/three/s1-models.ts); the gates' leaves, docks and the training rooms are blocks of the layout
@@ -30,13 +33,14 @@ export const MOUNTAIN_LOOKS: Record<string, THREE.Material> = {
 /** The lake: clear and light, so the bottom shows through it. */
 export const isClearWater = (id: string) => id === "lago-montana";
 
-/** One panel tile of the walls, m (a rack-front module of the station, at the hall's scale: ours). */
-export const PANEL_M = 24;
+/** One panel tile of the walls, m: one big panel (data/muros-nave.ts WALL_ART.panelM; Berón 2026-11-28: «los paneles de
+ * las paredes pueden ser más grandes para que la pared no se vea tan cargada»). */
+export const PANEL_M = WALL_ART.panelM;
 
 /**
- * The station's wall panel as a texture (one tile, 2 × 2 panels): off-white with dark seams, a bolt at each corner, a
- * yellow handrail on its standoffs across the upper pair (the colour of the station's, zero-g-body.ts), a vent grille
- * and a grey label plate in the lower pair. Drawn once on a canvas.
+ * The station's wall panel as a texture (one tile, one panel): off-white with its seam and a bolt at each corner, a
+ * recessed face, one yellow handrail on its standoffs (the colour of the station's, zero-g-body.ts) and one small vent
+ * grille. Drawn once on a canvas.
  */
 function panelTexture(): THREE.Texture | undefined {
   if (typeof document === "undefined") return undefined;
@@ -47,40 +51,35 @@ function panelTexture(): THREE.Texture | undefined {
   if (!g) return undefined;
   g.fillStyle = "#e6e3d8";
   g.fillRect(0, 0, S, S);
-  const h = S / 2;
-  for (const [x, y] of [[0, 0], [h, 0], [0, h], [h, h]] as const) {
-    g.fillStyle = "#dcd8cb";
-    g.fillRect(x + 6, y + 6, h - 12, h - 12);
-    g.fillStyle = "#7d7a71";
-    for (const [bx, by] of [[10, 10], [h - 10, 10], [10, h - 10], [h - 10, h - 10]] as const) {
-      g.beginPath();
-      g.arc(x + bx, y + by, 2.2, 0, Math.PI * 2);
-      g.fill();
-    }
+  g.fillStyle = "#dedacd";
+  g.fillRect(12, 12, S - 24, S - 24);
+  g.fillStyle = "#cfcabb";
+  g.fillRect(12, S - 14, S - 24, 2);
+  g.fillRect(S - 14, 12, 2, S - 24);
+  g.fillStyle = "#7d7a71";
+  for (const [bx, by] of [[7, 7], [S - 7, 7], [7, S - 7], [S - 7, S - 7]] as const) {
+    g.beginPath();
+    g.arc(bx, by, 2.4, 0, Math.PI * 2);
+    g.fill();
   }
-  // Seams.
+  // The seam round the panel (half on each edge, so two tiles make one).
   g.fillStyle = "#8f8c82";
-  g.fillRect(0, 0, S, 3);
-  g.fillRect(0, h - 1.5, S, 3);
-  g.fillRect(0, 0, 3, S);
-  g.fillRect(h - 1.5, 0, 3, S);
+  g.fillRect(0, 0, S, 2);
+  g.fillRect(0, S - 2, S, 2);
+  g.fillRect(0, 0, 2, S);
+  g.fillRect(S - 2, 0, 2, S);
   // The handrail: its shadow, its bar and its two standoffs.
-  g.fillStyle = "rgba(0,0,0,0.18)";
-  g.fillRect(26, 50, S - 52, 7);
+  g.fillStyle = "rgba(0,0,0,0.16)";
+  g.fillRect(50, 40, S - 100, 5);
   g.fillStyle = "#e8c547";
-  g.fillRect(24, 44, S - 48, 7);
-  g.fillRect(30, 40, 7, 16);
-  g.fillRect(S - 37, 40, 7, 16);
-  // A vent grille (lower left) and a label plate (lower right).
-  g.fillStyle = "#b8b4a8";
-  g.fillRect(24, h + 30, h - 48, 64);
-  g.fillStyle = "#6f6c64";
-  for (let i = 0; i < 8; i++) g.fillRect(28, h + 34 + i * 8, h - 56, 3);
-  g.fillStyle = "#9aa6b6";
-  g.fillRect(h + 30, h + 40, 56, 18);
-  g.fillStyle = "#3d4552";
-  g.fillRect(h + 34, h + 46, 40, 3);
-  g.fillRect(h + 34, h + 51, 28, 3);
+  g.fillRect(48, 35, S - 96, 5);
+  g.fillRect(54, 31, 5, 13);
+  g.fillRect(S - 59, 31, 5, 13);
+  // One vent grille, low on the left.
+  g.fillStyle = "#c4c0b4";
+  g.fillRect(30, S - 62, 56, 32);
+  g.fillStyle = "#77746b";
+  for (let i = 0; i < 5; i++) g.fillRect(34, S - 58 + i * 6, 48, 2);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -158,5 +157,13 @@ export function buildMountain(L: S3Layout): THREE.Group {
     collar.name = `columna-${t.id}`;
     g.add(collar);
   }
+  // The art (data/muros-nave.ts): plaques of hieroglyphs and of the Olympians at intervals, the cornice's meander, and
+  // the sun with its planets on the north face. Whatever stands on a wall keeps it free: the residence, and any floor
+  // built against a wall (from its walking face to a storey over it).
+  const keepOut: WallRect[] = [...wallRectOf(L.hollow.residencia.board)];
+  for (const f of L.world.floors) keepOut.push(...wallRectOf({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y0: f.y - 2, y1: f.y + 8 }).filter((r) => r.y1 > WALL_ART.register.y0 - 10));
+  const art = buildWallArt(keepOut);
+  if (art) g.add(art);
+  g.add(buildSolarGroup());
   return g;
 }

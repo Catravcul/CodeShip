@@ -1,0 +1,11 @@
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("/opt/node-tools/node_modules/playwright");
+const [,, url, out, w='1200', h='700'] = process.argv;
+const b = await chromium.launch();
+const p = await b.newPage({ viewport: { width: +w, height: +h } });
+p.on("console", (m) => m.type() === "error" && console.log("ERR", m.text()));
+p.on("pageerror", (e) => console.log("PAGEERR", e.message));
+await p.goto(url);
+await p.waitForFunction(() => window.ready, null, { timeout: 60000 });
+await p.screenshot({ path: out });
+await b.close();

@@ -41,6 +41,39 @@ describe("andar, correr, saltar, trepar y caer: lo mismo en cada nivel con grave
     expect(w.startJump({ ...b, motion: "agua" }, false, false)).toBe(false);
   });
 
+  it("el salto la lleva de verdad: de pie, quieta, solo sube; andando, un salto de longitud; corriendo, más lejos (Berón 2026-11-28)", () => {
+    const still = { forward: 0, right: 0, yaw: 0, pitch: 0, run: false };
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    w.startJump(at(0, 0, 20), false, false);
+    expect(run(w, at(0, 0, 20), 1.2, still)).toMatchObject({ x: 0, z: 20 });
+    const broad = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    broad.startJump(at(0, 0, 20), true, false);
+    const d = 20 - run(broad, at(0, 0, 20), 1.2, still).z;
+    expect(d).toBeGreaterThan(1.5);
+    expect(d).toBeLessThan(2.1);
+    const long = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    long.startJump(at(0, 0, 20), true, true);
+    expect(20 - run(long, at(0, 0, 20), 1.2, still).z).toBeGreaterThan(3.5);
+    // A wall stops the carry: the box from z −4 to −6.
+    const wall = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    wall.startJump(at(0, 0, -2.5), true, true);
+    expect(run(wall, at(0, 0, -2.5), 1.2, still).z).toBeGreaterThan(-4);
+  });
+
+  it("saltando desde el borde de un piso sale al aire y cae abajo; si la caída pasa del límite, vuelve a donde saltó", () => {
+    const still = { forward: 0, right: 0, yaw: 0, pitch: 0, run: false };
+    const east = Math.PI * 1.5; // facing +x
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 }, east);
+    const edge = at(29.5, 12, 0, "piso");
+    w.startJump(edge, true, false);
+    const b = run(w, edge, 3, still);
+    expect(b.y).toBe(0);
+    expect(b.x).toBeGreaterThan(30);
+    const safe = new FreeWalk(() => W, { walk: 1.6, swim: 2.2, maxDrop: 10 }, east);
+    safe.startJump(edge, true, false);
+    expect(run(safe, edge, 3, still)).toMatchObject({ y: 12, x: 29.5 });
+  });
+
   it("trepa a la caja de delante y puede andar por encima", () => {
     const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
     const b = at(0, 0, -3.4);

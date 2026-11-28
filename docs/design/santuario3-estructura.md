@@ -16,8 +16,9 @@ Etiquetas: **real** (con fuente), **licencia**, **ficción**, **nuestro**. Las p
 
 ```
 Fuera (escena «fuera»)                          Dentro (escena «dentro», NAVE en (9000, 9000))
-├─ Islas: entrenamiento (helipuerto),           ├─ Muros de paneles ISS (24 m de módulo) y techo de pirámide en punta
-│  lanzadera, parque energético, muelle aéreo,  ├─ Lago de 40 m, agua clara, fondo de arena; larvas en el fondo
+├─ Islas: entrenamiento (helipuerto),           ├─ Muros de paneles ISS (40 m) y techo de pirámide en punta; jeroglíficos
+│  lanzadera, parque energético, muelle aéreo,  │  y olímpicos a intervalos, greca; sol y planetas en la cara norte
+│                                               ├─ Lago de 40 m, agua clara, fondo de arena; larvas en el fondo
 │  plataforma de tripulación, glaciar           ├─ Orilla de tierra a lo largo de los muros: insectos gigantes, colonias,
 └─ Isla de las alturas (montaña maciza):        │  plantas en tres filas, el bosque del Carbonífero (más espeso)
    flora y fauna reales a tamaño real,          ├─ 7 edificios-árbol (5 del santuario 1 tal cual + 2 de entrenamiento):
@@ -53,7 +54,9 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 | Otra escena | Solo se dibuja donde está ella (`aerial-sanctuary.ts` `showPlace`) | 2026-11-28 | `montana.test.ts` |
 | Tamaño | 1280 m de lado (`INNER_HALF`), excavada 40 m bajo el mar | 2026-11-28 «más ancho», «excavado» | inventario §3 |
 | **Techo: pirámide en punta** | Muros hasta 200 m; caras a ~52° (como la pirámide de fuera) hasta el vértice a ~1025 m (`NAVE.apexY`) | 2026-11-28 «no veo que su cima sea una punta» | inventario §3, `montana.test.ts` |
-| **Paredes de estación espacial** | Paneles de bastidor blanco roto con juntas y tornillos, asideros amarillos y rejillas, en muros y techo (`adapters/three/s3-mountain.ts`, módulo de 24 m) | 2026-11-28 «deben tener los paneles» | captura `docs/screenshots/s3m-paneles-movil.png` |
+| **Paredes de estación espacial** | Paneles de bastidor blanco roto con juntas y tornillos, asideros amarillos y rejillas, en muros y techo (`adapters/three/s3-mountain.ts`), **un panel de 40 m** por baldosa (antes 2 × 2 en 24 m) | 2026-11-28 «deben tener los paneles», «más grandes para que la pared no se vea tan cargada» | `muros-nave.test.ts`; captura `docs/screenshots/s3-glifos-muro.png` |
+| **Jeroglíficos y olímpicos a intervalos** | Registro a 80–160 m: 11 placas de 160 × 80 m (3 por muro, 2 en el norte a los lados de la residencia), egipcia en el centro (signos de Gardiner, 11 frases reales) y griegas a los lados (los 12 olímpicos del friso del Partenón en relieve, palmetas, greca); greca de cornisa (`data/muros-nave.ts`, `adapters/three/s3-wall-art.ts`) | 2026-11-28 «geroglíficos… gigantes», «florituras griegas… sus dioses olímpicos» | inventario §3, `muros-nave.test.ts` |
+| **Sol y planetas** | En la cara norte del techo (la de enfrente al entrar), sobre la residencia: paneles juntos forman el sol y los 8 planetas en su orden con sus órbitas | 2026-11-28 «juntar los paneles para formar soles y planetas» | inventario §3, `muros-nave.test.ts`; captura `s3-glifos-entrada.png` |
 | **Luz ambiental** | La misma de arriba y de abajo (hemisférica casi blanca ×2,4, sol casi apagado), sin focos visibles ni sombras, también bajo el agua (`lightHollow`) | 2026-11-28 «luz de todas direcciones… se ve todo claro» | revisión en vivo |
 | **Agua clara** | El lago se ve a través: fondo de arena y larvas desde arriba (`buildS1Scene` `sea.clear`) y bajo el agua la vista «claro» | 2026-11-26, 2026-11-28 «se supone que sería transparente» | PX-51 (bucea) |
 | Orilla | Franja de tierra al pie de los muros (520–640 m del centro) | 2026-11-28 | inventario §3 |
@@ -152,7 +155,7 @@ Detalle: [bioma-s3.md](bioma-s3.md), [carbonifero.md](carbonifero.md).
 
 | Elemento | Detalle | Petición | Prueba / recorrido |
 |---|---|---|---|
-| **Control gravitatorio** | ZR «Gravedad»: andar por paredes y techos (su abajo pasa a ser la normal, cámara y joystick con ella, transición suave); A despega y **vuela** (A sube, B baja); se posa en lo que toca; apagado, cae. Fuera y dentro; las colisiones del mismo `WalkIndex`; el techo de la pirámide como campo de alturas (`ceilingAt`) | 2026-11-28 «los humanos pueden volar… caminar sobre las paredes… subproducto de su control gravitatorio» | `domain/gravity-control.test.ts`, inventario §13; [gravedad-s3.md](gravedad-s3.md) |
+| **Control gravitatorio** | ZR «Gravedad»: andar por paredes y techos (su abajo pasa a ser la normal, cámara y joystick con ella, transición suave); A despega y **vuela** (A sube, B baja; ◀ ▶ las **marchas x1, x3, x6, x9**, mostradas sobre el joystick; animación del nado); se posa en lo que toca; apagado, cae. Fuera y dentro; las colisiones del mismo `WalkIndex`; el techo de la pirámide como campo de alturas (`ceilingAt`) | 2026-11-28 «los humanos pueden volar… caminar sobre las paredes… subproducto de su control gravitatorio»; «al volar existen velocidades… (x1, x3, x6, x9)» | `domain/gravity-control.test.ts`, inventario §13; [gravedad-s3.md](gravedad-s3.md) |
 | **Residencia en el muro norte** (E17) | Piso gigante del suelo al techo con las habitaciones de la residencia del santuario 1 tal cual sobre el muro; estación de alfombras en su pie; se llega volando o por la pared; se duerme en su litera (+8 h) | 2026-11-28 «el piso gigante de residencia… llegar al techo… ocupar las camas para dormir» | `residencia-pared.test.ts` (vuela y anda hasta la cama), inventario §13; revisión en vivo en [gravedad-s3.md](gravedad-s3.md) |
 
 **En otras ramas a la vez (2026-11-28)**: `s3-hud-misiones` (los paneles de

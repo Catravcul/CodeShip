@@ -14,7 +14,7 @@ import { S1_DAY_REAL_S } from "@modules/sanctuary-one/domain/motion";
 import { greekOutfit } from "@modules/sanctuary-one/domain/ropa";
 import { ChoreRun } from "@modules/chores/domain/chore";
 import type { Answer } from "@modules/mind-duel/domain/exercise";
-import { CubeFigure } from "./adapters/three/interior/figure";
+import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { textSign } from "./adapters/three/interior/sign";
 import { motion } from "./adapters/three/interior/step-show";
 import { DayNight } from "./adapters/three/day-night";
@@ -23,7 +23,6 @@ import { sheetBand } from "./ui/sheet-band";
 import "./ui/microcosmos.css";
 import type { MotionId } from "@modules/sanctuary-one/data/animaciones";
 import { poseOnFoot } from "./adapters/three/walk-look";
-import { DOMENICA_HAIR } from "./ui/portraits";
 import type { Walker } from "./adapters/input/walker";
 import type { DuelView, SessionText } from "./ui/duel-view";
 import { GamePad } from "./ui/game-pad";
@@ -107,7 +106,7 @@ export class AcademiaMicro {
   private yaw = Math.PI;
   private pitch = -0.1;
   private thirdPerson = true;
-  private readonly avatar = new CubeFigure(0xe8b48f, 0x2f7f8f, DOMENICA_HAIR, true);
+  private readonly avatar = personFigure("Doménica");
   private readonly rig = new THREE.Group();
   private readonly dayNight: DayNight;
   /** The microcosm's clock: hours since the visit began (the hour of day is FECHA.startHour + this). */

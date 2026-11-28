@@ -26,12 +26,18 @@ import { handHover, handStart, handStep, handTap, type HandControl, type HandSta
 import { HAND } from "@modules/aerial-sanctuary/data/facts";
 import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
 import { HOLLOW, NAVE, dropLimit, flightWorld } from "@modules/aerial-sanctuary/data/montana";
+import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { CAMPUS_RETOS } from "@modules/aerial-sanctuary/data/campus";
 import { carpetRoute } from "@modules/sanctuary-one/data/alfombras";
 import { along, flightSpeed, route as carpetPath, type Route } from "@modules/sanctuary-one/domain/motion";
-import { procedureReto } from "@modules/sanctuary-one/application/challenges";
+import { applyReward, procedureReto } from "@modules/sanctuary-one/application/challenges";
+import { CrewMember } from "@modules/crew/domain/crew-member";
+import { CornerHud, cornerHud } from "./ui/corner-hud";
+import { GuideArrow, GuideWindow, planLabel, planRect, planUnit } from "./ui/mission-guide";
+import { GuideBeacon } from "./adapters/three/guide-beacon";
+import { planBox, stepStates } from "@modules/missions/domain/guia";
 import { ChoreRun, type Chore } from "@modules/chores/domain/chore";
 import type { Answer } from "@modules/mind-duel/domain/exercise";
 import type { AreaMap, AreaNode, AreaScope } from "@modules/tasks/application/areas";
@@ -255,6 +261,11 @@ ui.className = "room-ui s3-ui";
 ui.innerHTML = `<div class="cab-where" aria-live="polite"></div><div class="cab-machine hidden" role="region" aria-label="Máquina"></div><div class="cab-toast" role="status"></div><div class="cab-fade"></div>`;
 root.appendChild(ui);
 const whereEl = ui.querySelector<HTMLElement>(".cab-where")!;
+// The HUD corner: where-line and her needs, small words with no background (ui/corner-hud.ts, docs/design/hud.md).
+cornerHud(whereEl);
+/** Doménica's needs, as in sanctuary 1 (crew/domain/crew-member.ts): the campus services and the posts move them. */
+const domenica = new CrewMember("Doménica", "domenica");
+CornerHud.crew = () => domenica;
 const card = ui.querySelector<HTMLElement>(".cab-machine")!;
 const toast = ui.querySelector<HTMLElement>(".cab-toast")!;
 const fadeEl = ui.querySelector<HTMLElement>(".cab-fade")!;
@@ -297,6 +308,73 @@ const tasks = initiationTasks(L);
 const taskBoard = new TaskBoard(root, () => tasks, () => island());
 menu.add({ className: "s3-tasks", icon: ICON.tasks, label: "Tareas", key: "T", window: "tareas", order: 1, pad: true }, () => taskBoard.open());
 taskBoard.onGo = (t) => goToTask(t);
+
+// --- Misiones: the initiation, the story of this sanctuary, in the mission guide (ui/mission-guide.ts) ---------------
+// Berón 2026-11-28: «las tareas que son parte de la jornada y las misiones que son para avanzar en la historia, las
+// misiones deben aprovechar el sistema y modal del microcosmos». The initiation's posts in their order, then the launch:
+// a coloured plan of the islands with each post numbered, the list with «Ir», and the arrow and beam to the next one.
+const missionsWindow = new GuideWindow(root, { window: "misiones", bodyClass: "in-missions" });
+const POST_ICON: Record<number, string> = { 1: "📋", 2: "🩺", 3: "🏊", 4: "🫁", 5: "🌀", 6: "✈️", 7: "🤿", 8: "🕹️", 9: "🦾", 10: "🚀", 11: "☄️", 12: "🏕️", 13: "👩‍🚀" };
+const machineOfTask = (t: Task) => (t.place.spot === "isla" ? L.machines.find((m) => m.point === (t.place as { point: string }).point) : undefined);
+/** The step she is on: the first post not passed in the initiation's order, then the launch. */
+function missionStep(): number {
+  const i = tasks.findIndex((t) => t.id !== LAUNCH_TASK && !passed.has(Number(t.id.replace("s3-puesto-", ""))));
+  return i < 0 ? tasks.length - 1 : i;
+}
+/**
+ * The campus is a hall inside the mountain, built far off in the world (montana.ts HOLLOW): on the plan it is drawn
+ * where the mountain stands, and from outside the arrow leads to the nearest gate (and from inside, out through one).
+ */
+const PEAK = { x: BIOME_ISLAND.centre.value.x + MOUNTAIN.value.peak.x, z: BIOME_ISLAND.centre.value.z + MOUNTAIN.value.peak.z };
+const toPlan = (p: { x: number; z: number }) => (inHall(p.x, p.z) ? { x: p.x - HOLLOW.x + PEAK.x, z: p.z - HOLLOW.z + PEAK.z } : { x: p.x, z: p.z });
+const rectToPlan = (r: { x0: number; x1: number; z0: number; z1: number }) => {
+  const a = toPlan({ x: r.x0, z: r.z0 });
+  const b = toPlan({ x: r.x1, z: r.z1 });
+  return { x0: a.x, x1: b.x, z0: a.z, z1: b.z };
+};
+/** Where the arrow leads for a target: itself, or the nearest gate when it is on the other side of the mountain's wall. */
+function wayTo(t: { x: number; z: number }): { x: number; z: number } {
+  const inT = inHall(t.x, t.z);
+  if (inT === inHall(body.x, body.z)) return t;
+  const side = (g: (typeof L.hollow.gates)[number]) => (inT ? g.out : g.in);
+  const g = [...L.hollow.gates].sort((a, b) => Math.hypot(side(a).x - body.x, side(a).z - body.z) - Math.hypot(side(b).x - body.x, side(b).z - body.z))[0];
+  return g ? side(g) : t;
+}
+const s3Plan = (() => {
+  const box = planBox(L.islands.map((i) => rectToPlan(i.rect)));
+  const u = planUnit(box);
+  const COLOR: Record<string, string> = { entrenamiento: "#9fc27a", lanzadera: "#c9b48e", parque: "#7fae5a", muelle: "#b8a888", plataforma: "#a8a8a8", glaciar: "#eef7fb", bioma: "#6f9a4a" };
+  const svg = L.islands.map((i) => ({ ...i, rect: rectToPlan(i.rect) })).map((i) => `${planRect(i.rect, COLOR[i.id] ?? "#9fc27a", `rx="${(6 * u).toFixed(1)}" stroke="#4a5a3a" stroke-width="${u.toFixed(1)}"`)}${planLabel((i.rect.x0 + i.rect.x1) / 2, i.rect.z0 - 3 * u, i.name, u, "#fff")}`).join("");
+  return { box, ground: "#3f86a8", svg };
+})();
+function openMissions(): void {
+  const states = stepStates(tasks.length, missionStep(), new Set(tasks.flatMap((t, i) => (passed.has(Number(t.id.replace("s3-puesto-", ""))) ? [i] : []))));
+  missionsWindow.open({
+    title: "Misiones · la iniciación de Doménica",
+    plan: s3Plan,
+    steps: tasks.map((t, i) => {
+      const m = machineOfTask(t);
+      const post = Number(t.id.replace("s3-puesto-", ""));
+      return { icon: t.id === LAUNCH_TASK ? "🛰️" : POST_ICON[post] ?? "•", text: t.title.replace(/^\d+\. /, ""), detail: m ? `${islandById.get(m.island)!.name} · ${m.label}` : undefined, at: m ? toPlan(m) : undefined, state: states[i]! };
+    }),
+    me: toPlan(body),
+    onGo: (i) => goToTask(tasks[i]!),
+  });
+}
+menu.add({ className: "s3-missions", icon: ICON.missions, label: "Misiones", key: "M", window: "misiones", order: 1, pad: true }, () => (missionsWindow.visible ? missionsWindow.close() : openMissions()));
+const missionArrow = new GuideArrow(ui);
+const missionBeacon = new GuideBeacon(2);
+scene.add(missionBeacon.root);
+/** Each frame: the arrow and the beam to the next post (not inside the mountain, nor in a challenge or a flight). */
+function guideMission(dt: number): void {
+  const t = tasks[missionStep()];
+  const m = t && machineOfTask(t);
+  const show = m && mode.kind === "libre" && Math.hypot(m.x - body.x, m.z - body.z) > 6 ? m : undefined;
+  // The beam stands over the post where it is (in the hall or outside: the beacon is in both places' scene).
+  missionBeacon.update(dt, show && { x: show.x, y: show.y, z: show.z });
+  const post = t ? Number(t.id.replace("s3-puesto-", "")) : 0;
+  missionArrow.point(body, show && wayTo(show), yaw, t?.id === LAUNCH_TASK ? "🛰️" : POST_ICON[post] ?? "");
+}
 
 /**
  * Áreas: every area of the sanctuary, every island (no island filter: wholePlace above), each with its building and
@@ -646,7 +724,7 @@ function startService(m: MachineDef): void {
       signsOff(m.id, false);
       avatar.pose("stand");
       mode = { kind: "libre" };
-      say(ok ? `${q.title}: superado` : `${q.title}: sin terminar`);
+      say(ok ? `${q.title}: superado. ${applyReward(domenica, r.reward)}` : `${q.title}: sin terminar`);
     },
   );
 }
@@ -793,7 +871,8 @@ function startPost(m: MachineDef): void {
       if (ok) {
         passed.add(post);
         autoSave.mark("reto");
-        say(`Puesto ${post} superado: ${st.chore.title}`, 5);
+        // A post of the initiation is training: strength (sanctuary 1's reward «fuerza»).
+        say(`Puesto ${post} superado: ${st.chore.title}. ${applyReward(domenica, "fuerza")}`, 5);
       } else say("Reto sin terminar: se puede repetir cuando quieras", 4);
       // The last beats play out, then she is back where she started it.
       endPost = () => {
@@ -1118,7 +1197,7 @@ settingsPanel.onClose = () => avatar.pose("stand");
 // --- The Switch controls (ui/game-pad.ts): the same as sanctuary 1; «+» is this level's list, Tareas ------------------
 const pad = GamePad.use(root, "santuario-3", {
   zoom: (dir) => walker.holdZoom(dir),
-  plus: { label: "Tareas", open: () => taskBoard.open() },
+  plus: { label: "Misiones", open: () => openMissions() },
   areas: () => areasWindow.open(),
   view: () => toggleView(),
   home: () => {
@@ -1553,6 +1632,7 @@ function frame(now: number): void {
   last = now;
   clock += dt;
   days += dt * BOARD_DAYS_PER_REAL_S;
+  domenica.tick(dt * BOARD_DAYS_PER_REAL_S, 0.5, 1);
   const m = mode;
   // The moving machines first: she rides them where they are this frame.
   rigs.update(dt, renderer);
@@ -1584,6 +1664,7 @@ function frame(now: number): void {
   if (caption.textContent !== cap) caption.textContent = cap;
   frameBirds(dt);
   lightHollow();
+  guideMission(dt);
   biome.update(dt, days, hour(), body, clock, camera, yaw);
   retoLens();
   if (!biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
@@ -1629,7 +1710,7 @@ window.addEventListener("resize", () => {
 window.addEventListener("keydown", (e) => {
   if (e.code === "KeyV" && !e.repeat && !(e.target as HTMLElement).closest("input, textarea")) toggleView();
 });
-say("Campus de la montaña: empieza la iniciación. Muévete con el joystick; las tareas están en «+» del mando", 6);
+say("Campus de la montaña: empieza la iniciación. Muévete con el joystick; las misiones están en «+» del mando y la flecha te guía", 6);
 requestAnimationFrame(frame);
 
 // Test hook for the experience suite (only in dev builds or with `?prueba`) (tools/experiencia/s3-recorrido.mjs) and the QA cases.

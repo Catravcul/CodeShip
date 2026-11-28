@@ -16,6 +16,7 @@ import { ICON } from "./ui/icons";
 import { settings } from "./ui/settings-store";
 import { orbitAround } from "./adapters/three/orbit-around";
 import "./ui/lander-cabin.css";
+import { cornerHud } from "./ui/corner-hud";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
@@ -182,6 +183,7 @@ export abstract class WalkRoom<Id extends string> {
     this.ui.className = `room-ui ${opts.cls}-ui hidden`;
     this.ui.innerHTML = `<div class="cab-where">${esc(opts.title)}</div><div class="cab-machine hidden" role="region" aria-label="Máquina"></div><div class="cab-toast"></div><div class="cab-fade"></div>`;
     root.appendChild(this.ui);
+    cornerHud(this.ui.querySelector<HTMLElement>(".cab-where")!);
     this.machine = this.ui.querySelector(".cab-machine")!;
     this.toast = this.ui.querySelector(".cab-toast")!;
     this.menu = new RootMenu(this.ui, "cab-menu", "Menú");

@@ -30,6 +30,11 @@ import { GamePad } from "./ui/game-pad";
 import { RootMenu } from "./ui/root-menu";
 import { ICON } from "./ui/icons";
 import { retoButton } from "./ui/interaction";
+import { GuideArrow, GuideWindow, planLabel, planRect } from "./ui/mission-guide";
+import { GuideBeacon } from "./adapters/three/guide-beacon";
+import { cornerHud } from "./ui/corner-hud";
+import { stepStates } from "@modules/missions/domain/guia";
+import { portalReach, type PortalReach } from "@modules/microcosmos/domain/portal";
 
 /**
  * The first microcosm (docs/design/microcosmos.md): Plato's Academy on a summer day of 360 a. C., entered from the
@@ -129,11 +134,13 @@ export class AcademiaMicro {
   private camDist = 4.2;
   private readonly portal = new THREE.Group();
   private bornAt = 0;
-  private readonly beacon = new THREE.Group();
-  private readonly arrowEl: HTMLElement;
+  /** How close she is to the portal (domain/portal.ts): «cerca» offers the way back, «dentro» takes her. */
+  private nearPortal: PortalReach;
+  private readonly beacon = new GuideBeacon();
+  private readonly arrow: GuideArrow;
   private readonly cardEl: HTMLElement;
   private cardFor = 0;
-  private readonly missionsEl: HTMLElement;
+  private readonly missions: GuideWindow;
   /** Who she is talking with (they keep still and gesture). */
   private talking?: Gente;
   private offered = "";
@@ -159,24 +166,23 @@ export class AcademiaMicro {
     this.body = placeAt(this.world, start.x, 0.01, start.z)!;
     this.walk = new FreeWalk(() => this.world, { walk: WALK_MS, swim: SWIM_MS }, this.yaw);
     this.ui.className = "cab-ui micro-ui";
-    this.ui.innerHTML = `<div class="cab-where"></div><div class="cab-where micro-mision" style="top:calc(48px + env(safe-area-inset-top));right:12px;color:#ffe2a8"></div><div class="cab-toast" role="status" style="top:calc(140px + env(safe-area-inset-top))"></div>`;
+    this.ui.innerHTML = `<div class="cab-where"></div><div class="cab-where micro-mision" style="color:#ffe2a8"></div><div class="cab-toast" role="status" style="top:calc(172px + env(safe-area-inset-top))"></div>`;
     host.root.appendChild(this.ui);
     this.whereEl = this.ui.children[0] as HTMLElement;
     this.missionEl = this.ui.children[1] as HTMLElement;
     this.toastEl = this.ui.children[2] as HTMLElement;
+    // The corner: where-line and her needs (those of sanctuary 1, where the rewards go).
+    // The current step goes under them, in the same corner.
+    cornerHud(this.whereEl).appendChild(this.missionEl);
     this.missionLine();
-    // Where to go: an arrow and the distance (the step's place also has a beam of light over it).
-    this.arrowEl = document.createElement("div");
-    this.arrowEl.className = "micro-arrow";
-    this.arrowEl.innerHTML = `<span class="micro-arrow-head">➤</span><span class="micro-arrow-text"></span>`;
-    this.ui.appendChild(this.arrowEl);
+    // Where to go: an arrow and the distance (the step's place also has a beam of light over it). Shared by every
+    // sanctuary's missions (ui/mission-guide.ts).
+    this.arrow = new GuideArrow(this.ui);
     // The story in pictures: a card for each step reached.
     this.cardEl = document.createElement("div");
     this.cardEl.className = "micro-card";
     this.ui.appendChild(this.cardEl);
-    this.missionsEl = document.createElement("div");
-    this.missionsEl.className = "micro-missions hidden";
-    host.root.appendChild(this.missionsEl);
+    this.missions = new GuideWindow(host.root, { bodyClass: "in-missions" });
     this.pad = GamePad.use(host.root, this, {
       zoom: (dir) => host.walker.holdZoom(dir),
       plus: { label: "Misiones", open: () => this.openMissions() },
@@ -343,13 +349,7 @@ export class AcademiaMicro {
 
   /** A beam of light and a turning gem over the current step's place (the way, shown in the world). */
   private buildBeacon(): void {
-    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 40, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xffc04a, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide }));
-    beam.position.y = 20;
-    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(1.2), new THREE.MeshBasicMaterial({ color: 0xffb02a }));
-    gem.position.y = 9;
-    this.beacon.add(beam, gem);
-    this.beacon.userData = { gem };
-    this.scene.add(this.beacon);
+    this.scene.add(this.beacon.root);
   }
 
   // --- The people --------------------------------------------------------------------------------------------------
@@ -620,6 +620,7 @@ export class AcademiaMicro {
     const talk = cartNear ? undefined : this.people.find((p) => DIALOGOS[p.id] && p.g.visible && Math.hypot(p.g.position.x - this.body.x, p.g.position.z - this.body.z) < 2.2 * K);
     let key = "";
     if (cur?.reto && this.story.there) key = `reto:${cur.reto}`;
+    else if (this.nearPortal === "cerca") key = "portal";
     else if (cartNear) key = "carro";
     else if (talk) key = `hablar:${talk.id}`;
     if (key === this.offered) return;
@@ -627,7 +628,8 @@ export class AcademiaMicro {
     if (key.startsWith("reto:")) {
       const q = RETOS_ACADEMIA[cur!.reto!]!;
       RootMenu.interact(retoButton(q.title, () => this.openReto(cur!.reto!)));
-    } else if (key === "carro") RootMenu.interact({ icon: ICON.machine, label: "Subir al carro", onClick: () => this.ride() });
+    } else if (key === "portal") RootMenu.interact({ icon: ICON.machine, label: "Salir por el portal", onClick: () => this.leave() });
+    else if (key === "carro") RootMenu.interact({ icon: ICON.machine, label: "Subir al carro", onClick: () => this.ride() });
     else if (talk) RootMenu.interact(retoButton(`Hablar con ${talk.name}`, () => this.talk(talk)));
     else RootMenu.interact(undefined);
   }
@@ -675,50 +677,29 @@ export class AcademiaMicro {
    * in pictures, each with «Ir» to go there; and the way back through the portal.
    */
   private openMissions(): void {
-    const el = this.missionsEl;
-    const X = (x: number) => x.toFixed(1);
-    const rect = (r: { x0: number; x1: number; z0: number; z1: number }, fill: string, extra = "") => `<rect x="${X(r.x0)}" y="${X(r.z0)}" width="${X(r.x1 - r.x0)}" height="${X(r.z1 - r.z0)}" fill="${fill}" ${extra}/>`;
     const parts: string[] = [];
-    parts.push(rect({ x0: -HALF, x1: HALF, z0: -HALF, z1: HALF }, "#cdbb8e"));
-    for (const l of LUGARES_ABIERTOS) parts.push(rect(l, `#${l.ground.toString(16).padStart(6, "0")}`));
-    parts.push(rect(PERIBOLO, "none", `stroke="#8a7a5a" stroke-width="1.2"`));
-    for (const t of trees().filter((_, i) => i % 2 === 0)) parts.push(`<circle cx="${X(t.x)}" cy="${X(t.z)}" r="${t.kind === "platano" ? 2.6 : 1.6}" fill="${t.kind === "olivo" ? "#7d8f62" : "#4f7a3a"}"/>`);
-    for (const a of AGUAS) parts.push(rect(a, "#3f86a8"));
+    for (const l of LUGARES_ABIERTOS) parts.push(planRect(l, `#${l.ground.toString(16).padStart(6, "0")}`));
+    parts.push(planRect(PERIBOLO, "none", `stroke="#8a7a5a" stroke-width="1.2"`));
+    for (const t of trees().filter((_, i) => i % 2 === 0)) parts.push(`<circle cx="${t.x.toFixed(1)}" cy="${t.z.toFixed(1)}" r="${t.kind === "platano" ? 2.6 : 1.6}" fill="${t.kind === "olivo" ? "#7d8f62" : "#4f7a3a"}"/>`);
+    for (const a of AGUAS) parts.push(planRect(a, "#3f86a8"));
     for (const e of EDIFICIOS) {
-      parts.push(rect(e, e.thatch ? "#b59a74" : "#b5583a", `stroke="#6a3a2a" stroke-width="0.6"`));
-      for (const c of e.courts ?? []) parts.push(rect(c, "#e9d6a6"));
+      parts.push(planRect(e, e.thatch ? "#b59a74" : "#b5583a", `stroke="#6a3a2a" stroke-width="0.6"`));
+      for (const c of e.courts ?? []) parts.push(planRect(c, "#e9d6a6"));
     }
-    for (const e of EDIFICIOS.filter((q) => !q.id.startsWith("choza") || q.id === "choza-0")) parts.push(`<text x="${X((e.x0 + e.x1) / 2)}" y="${X(e.z0 - 2)}" font-size="6" text-anchor="middle" fill="#2a2018">${e.id.startsWith("choza") ? "Chozas" : e.label.split(" (")[0]}</text>`);
-    parts.push(`<circle cx="${PORTAL.x}" cy="${PORTAL.z}" r="5" fill="#0a0a14" stroke="#ffc673" stroke-width="1.5"/><text x="${PORTAL.x}" y="${PORTAL.z - 8}" font-size="6" text-anchor="middle" fill="#2a2018">Portal</text>`);
-    HISTORIA.forEach((h, i) => {
-      const l = lugar(h.at);
-      const st = i < this.story.step ? "done" : i === this.story.step ? "now" : "next";
-      parts.push(`<g class="mm-step ${st}"><circle cx="${X(l.x)}" cy="${X(l.z)}" r="7"/><text x="${X(l.x)}" y="${X(l.z + 2.6)}" font-size="8" text-anchor="middle">${i + 1}</text></g>`);
-    });
-    const bx = this.body.x / K, bz = this.body.z / K;
-    parts.push(`<circle class="mm-me" cx="${X(bx)}" cy="${X(bz)}" r="4.5"/>`);
-    const rows = HISTORIA.map((h, i) => {
-      const st = i < this.story.step ? "done" : i === this.story.step ? "now" : "next";
-      return `<li class="${st}"><span class="mm-pic">${h.icon ?? ""}</span><span class="mm-text"><b>${i + 1}.</b> ${h.text}${h.reto ? ` <em>· reto: ${RETOS_ACADEMIA[h.reto]!.title}</em>` : ""}</span><button data-go="${i}">${st === "done" ? "Volver" : "Ir"}</button></li>`;
-    }).join("");
-    el.innerHTML = `<div class="mm-box"><div class="mm-head"><b>Misiones · ${FECHA.label}</b><button data-close>✕</button></div><svg viewBox="${-HALF} ${-HALF} ${HALF * 2} ${HALF * 2}" class="mm-map">${parts.join("")}</svg><ol class="mm-list">${rows}</ol><button class="mm-portal" data-portal>🌀 Volver al santuario por el portal</button></div>`;
-    el.classList.remove("hidden");
-    el.onclick = (ev) => {
-      const t = ev.target as HTMLElement;
-      if (t.closest("[data-close]") || t === el) return el.classList.add("hidden");
-      const go = t.closest<HTMLElement>("[data-go]");
-      if (go) {
-        const l = lugar(HISTORIA[Number(go.dataset.go)]!.at);
-        el.classList.add("hidden");
+    for (const e of EDIFICIOS.filter((q) => !q.id.startsWith("choza") || q.id === "choza-0")) parts.push(planLabel((e.x0 + e.x1) / 2, e.z0 - 2, e.id.startsWith("choza") ? "Chozas" : e.label.split(" (")[0]!, 1));
+    parts.push(`<circle cx="${PORTAL.x}" cy="${PORTAL.z}" r="5" fill="#0a0a14" stroke="#ffc673" stroke-width="1.5"/>${planLabel(PORTAL.x, PORTAL.z - 8, "Portal", 1)}`);
+    const states = stepStates(HISTORIA.length, this.story.step);
+    this.missions.open({
+      title: `Misiones · ${FECHA.label}`,
+      plan: { box: { x: -HALF, z: -HALF, w: HALF * 2, h: HALF * 2 }, ground: "#cdbb8e", svg: parts.join("") },
+      steps: HISTORIA.map((h, i) => ({ icon: h.icon ?? "", text: h.text, detail: h.reto ? `reto: ${RETOS_ACADEMIA[h.reto]!.title}` : undefined, at: lugar(h.at), state: states[i]! })),
+      me: { x: this.body.x / K, z: this.body.z / K },
+      extra: [{ label: "🌀 Volver al santuario por el portal", dark: true, run: () => this.leave() }],
+      onGo: (i) => {
+        const l = lugar(HISTORIA[i]!.at);
         this.teleport(l.x + 1.2, l.z + 1.2);
-        return;
-      }
-      if (t.closest("[data-portal]")) {
-        el.classList.add("hidden");
-        this.teleport(PORTAL.x + 4, PORTAL.z);
-        this.yaw = Math.PI / 2;
-      }
-    };
+      },
+    });
   }
 
   private ride(): void {
@@ -886,29 +867,19 @@ export class AcademiaMicro {
     pd.disk.rotation.z += dt * 0.32;
     pd.arms.rotation.z += dt * 0.08;
     this.bornAt += dt;
-    if (!this.challenge && this.bornAt > 4 && Math.hypot(this.body.x - this.portal.position.x, this.body.z - this.portal.position.z) < PORTAL.r * K * 0.5) {
+    // Close to it, the orange button offers the way back (storyTick); walking into its heart goes through.
+    this.nearPortal = portalReach(Math.hypot(this.body.x - this.portal.position.x, this.body.z - this.portal.position.z), PORTAL.r * K, this.bornAt, !!this.challenge || this.riding);
+    if (this.nearPortal === "dentro") {
       this.leave();
       return;
     }
     // The way to the current step: the beam over its place and the arrow with the distance.
     const cur = HISTORIA[this.story.step];
     const there = !cur || this.story.there || estaEn(cur.at, this.body.x / K, this.body.z / K);
-    this.beacon.visible = !there;
-    this.arrowEl.style.display = there || st ? "none" : "";
-    if (cur && !there) {
-      const l = lugar(cur.at);
-      this.beacon.position.set(l.x * K, this.floorY(l.x, l.z), l.z * K);
-      (this.beacon.userData.gem as THREE.Object3D).rotation.y += dt * 1.5;
-      const dx = l.x * K - this.body.x, dz = l.z * K - this.body.z;
-      // Relative to where the camera looks (screen up = ahead).
-      const camYaw = this.thirdPerson ? this.yaw : this.yaw;
-      const a = Math.atan2(dx, dz) - (camYaw + Math.PI);
-      (this.arrowEl.firstElementChild as HTMLElement).style.transform = `rotate(${(-a * 180) / Math.PI - 90}deg)`;
-      const m = Math.round(Math.hypot(dx, dz) / K);
-      const txt = `${cur.icon ?? ""} ${m} m`;
-      const te = this.arrowEl.lastElementChild as HTMLElement;
-      if (te.textContent !== txt) te.textContent = txt;
-    }
+    const goal = cur && !there ? lugar(cur.at) : undefined;
+    this.beacon.update(dt, goal ? { x: goal.x * K, y: this.floorY(goal.x, goal.z), z: goal.z * K } : undefined);
+    // Relative to where the camera looks (screen up = ahead).
+    this.arrow.point(this.body, goal && !st ? { x: goal.x * K, z: goal.z * K } : undefined, this.yaw, cur?.icon ?? "", K);
     if (this.cardFor > 0 && (this.cardFor -= dt) <= 0) this.cardEl.classList.remove("on");
     const tt = this.clockH * 3600;
     for (const f of this.flames) f.scale.set(1 + Math.sin(tt * 9) * 0.08, 1 + Math.sin(tt * 13) * 0.15, 1 + Math.cos(tt * 11) * 0.08);
@@ -956,7 +927,8 @@ export class AcademiaMicro {
     RootMenu.interact(undefined);
     GamePad.release(this);
     this.ui.remove();
-    this.missionsEl.remove();
+    this.missions.dispose();
+    this.arrow.dispose();
     sheetLens(this.host.camera, false);
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;

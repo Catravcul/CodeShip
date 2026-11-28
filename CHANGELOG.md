@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-11-28
 
+- **HUD como el primero de pilotar y las necesidades de vuelta**: la línea de lugar va sin fondo, en letra pequeña
+  arriba a la izquierda, y debajo Saciedad, Compañía y Fuerza física de Doménica en los santuarios 1, 3 y 6 y en el
+  microcosmos. **Misiones con la guía del microcosmos** (plano de colores, «Ir», flecha y haz) en el 1 y el 3 (la
+  iniciación). **Microcosmos**: el portal ofrece «Salir por el portal» y ya no congela el juego al salir
+  ([hud.md](docs/design/hud.md)).
 - **Santuario 3, la abeja de la pupa**: la larva ya no se sale de la celda: es una C segmentada en el fondo que crece
   hasta llenarlo; la prepupa se desenrosca y se pone de pie con la cabeza al opérculo y la pupa se forma dentro; las alas
   se despliegan al salir. Prueba que cada caja de cada etapa cabe en la celda ([pupa-abeja.md](docs/design/pupa-abeja.md)).

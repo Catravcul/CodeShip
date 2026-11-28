@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GravityControl, gravWorld, qApply, qFromTo, worldYaw, IDENTITY, UP, type Field, type GravInput } from "./gravity-control";
+import { FLY_GEARS, GRAVITY_CONTROL, GravityControl, gravWorld, qApply, qFromTo, worldYaw, IDENTITY, UP, type Field, type GravInput } from "./gravity-control";
 import type { Body, WalkWorld } from "./walk";
 
 /**
@@ -165,5 +165,58 @@ describe("control gravitatorio (ficción): caminar por paredes y techos, volar y
     // Looking down the wall in her frame (yaw π) is looking at the floor's +z: world yaw π.
     expect(Math.abs(Math.cos(g.handBack(Math.PI).yaw - Math.PI))).toBeCloseTo(1, 3);
     expect(g.state).toBe("suelo");
+  });
+});
+
+describe("marchas de vuelo (x1, x3, x6, x9; Berón 2026-11-28)", () => {
+  it("las flechas suben y bajan la marcha sin dar la vuelta; aterrizar la recuerda", () => {
+    expect(FLY_GEARS).toEqual([1, 3, 6, 9]);
+    const g = new GravityControl(world, 1.4);
+    expect(g.gear).toBe(1);
+    expect(g.shiftGear(-1)).toBe(1);
+    expect([g.shiftGear(1), g.shiftGear(1), g.shiftGear(1), g.shiftGear(1)]).toEqual([3, 6, 9, 9]);
+    expect(g.shiftGear(-1)).toBe(6);
+    g.toggle(true);
+    g.takeOff(at(0, 0, 0), 0);
+    g.handBack(0);
+    g.toggle(false);
+    expect(g.gear).toBe(6);
+  });
+
+  it("en x9 llega a 72 m/s en horizontal en unos 3 s, y al soltar el joystick frena en poco más de 1 s", () => {
+    // Far from everything: an empty world.
+    const open = new GravityControl(() => gravWorld({ floors: [], waters: [], solids: [] }), 1.4);
+    open.toggle(true);
+    for (let k = 0; k < 3; k++) open.shiftGear(1);
+    open.takeOff(at(0, 100, 0), 0);
+    run(open, 3, ahead);
+    expect(Math.hypot(open.v.x, open.v.z)).toBeCloseTo(GRAVITY_CONTROL.flyMs * 9, 0);
+    run(open, 1.3, still);
+    expect(Math.hypot(open.v.x, open.v.y, open.v.z)).toBeLessThan(0.5);
+  });
+
+  it("al bajar de marcha en el aire frena hasta la nueva enseguida", () => {
+    const open = new GravityControl(() => gravWorld({ floors: [], waters: [], solids: [] }), 1.4);
+    open.toggle(true);
+    for (let k = 0; k < 3; k++) open.shiftGear(1);
+    open.takeOff(at(0, 100, 0), 0);
+    run(open, 4, ahead);
+    for (let k = 0; k < 3; k++) open.shiftGear(-1);
+    run(open, 1.2, ahead);
+    expect(Math.hypot(open.v.x, open.v.z)).toBeLessThanOrEqual(GRAVITY_CONTROL.flyMs + 1e-6);
+  });
+
+  it("en x9, con cuadros largos y un mundo que solo ve lo cercano (WalkIndex), se posa en la pared y no la atraviesa", () => {
+    // Only what is within 6 m of the point asked for (as the walk index gives the cells round her).
+    const near = (p: { x: number; y: number; z: number }): WalkWorld => ({ floors: [], waters: [], solids: W.solids.filter((s) => p.z - s.z1 < 6 && s.z0 - p.z < 6) });
+    const g = new GravityControl((p) => gravWorld(near(p)), 1.4);
+    g.toggle(true);
+    for (let k = 0; k < 3; k++) g.shiftGear(1);
+    g.takeOff(at(0, 10, 40), 0);
+    let r;
+    for (let t = 0; t < 6 && g.state === "vuelo"; t += 0.25) r = g.step(0.25, ahead);
+    expect(r?.walk).toBeUndefined();
+    expect(g.state).toBe("pared");
+    expect(g.at.z).toBeCloseTo(-20, 3);
   });
 });

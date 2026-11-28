@@ -559,6 +559,23 @@ export class CubeFigure {
     }
   }
 
+  /**
+   * Flying with sanctuary 3's gravity control (docs/design/gravedad-s3.md; Berón 2026-11-28: «volar debe tener
+   * animación», from swimming): going, the front crawl of `swim` with her body laid along her way (`climb`, rad: up
+   * +, down −, from the horizontal) at her middle's height; in the fast gears (`superhero`) both arms reach ahead and
+   * the legs trail together, only a slow kick left. Still: treading water, floating upright.
+   */
+  fly(phase: number, moving: boolean, o: { climb?: number; superhero?: boolean } = {}): void {
+    this.swim(phase, moving);
+    if (!moving) return;
+    const climb = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, o.climb ?? 0));
+    const t = { ...this.target, rootY: 0.9, rootX: Math.PI / 2 - climb };
+    if (o.superhero) {
+      const kick = 0.12 * Math.sin(phase * 1.5);
+      this.target = { ...t, headX: -0.55, headY: 0, shoulderX: [-3.0, -3.0], shoulderZ: [0.12, -0.12], elbow: [-0.05, -0.05], hip: [kick, -kick], knee: [0.15, 0.15] };
+    } else this.target = t;
+  }
+
   /** A full-effort jump's stage (domain/effort.ts JumpStage). */
   jump(stage: "agacharse" | "impulso" | "recoger" | "bajar" | "amortiguar"): void {
     this.leaveAsana();

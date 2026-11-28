@@ -221,13 +221,28 @@ export function cast(w: GravWorld, a: Vec3, d: Vec3, max: number, r = 0): { t: n
   return best;
 }
 
+/**
+ * The gears of flying (Berón 2026-11-28: «al volar existen velocidades… x1, x3, x6, x9»): each one multiplies the
+ * speeds across and up or down, and her acceleration with them (so each gear takes the same ~2,7 s to its top speed).
+ */
+export const FLY_GEARS = [1, 3, 6, 9] as const;
+export type FlyGear = (typeof FLY_GEARS)[number];
+
 /** How she goes (the same pace as walking on a floor; flying: ficción, docs/design/gravedad-s3.md). */
 export const GRAVITY_CONTROL = {
-  /** Flying on: across, m/s (a brisk cyclist's), and up or down, m/s (a fast lift's). */
+  /** Flying on, in gear x1: across, m/s (a brisk cyclist's), and up or down, m/s (a fast lift's). */
   flyMs: 8,
   climbMs: 5,
-  /** How fast she gathers or loses speed in the air, m/s² (≈ 0,3 g: a lift starts at 1–1,5). */
+  /** How fast she gathers speed in the air in gear x1, m/s² (≈ 0,3 g: a lift starts at 1–1,5); × the gear. */
   accelMs2: 3,
+  /**
+   * How fast she loses it (stick let go, turning, a lower gear): at least this × the gear, m/s², or her speed in
+   * `brakeS` s (from x9's 72 m/s, ~0,8 s and ~25 m to a stop; from x9 down to x1, ~0,9 s: controllable in the hall).
+   */
+  brakeMs2: 8,
+  brakeS: 0.4,
+  /** A flying frame is cut into moves of at most this, m (the walk index sees only the cells round her: santuario1.md). */
+  subStepM: 2,
   /** Her body for the control: from the feet to the waist (the probe ahead), its middle and its radius, m. */
   waistM: 0.7,
   midM: 0.9,
@@ -277,6 +292,8 @@ export class GravityControl {
   contact: Contact | undefined;
   /** Where her body faces in her frame (the way she last went), for the third-person view. */
   facing = 0;
+  /** Her flying gear (kept when she lands or the control goes off: the last one she used). */
+  gear: FlyGear = 1;
 
   constructor(
     /** The world round a point (the walk world near it, with the roof over it). */
@@ -288,6 +305,13 @@ export class GravityControl {
   /** Her up now. */
   get up(): Vec3 {
     return qApply(this.q, UP);
+  }
+
+  /** One gear up (+1) or down (−1), stopping at x1 and x9 (the pad's ◀ ▶ while flying). */
+  shiftGear(dir: 1 | -1): FlyGear {
+    const i = FLY_GEARS.indexOf(this.gear) + dir;
+    this.gear = FLY_GEARS[Math.max(0, Math.min(FLY_GEARS.length - 1, i))]!;
+    return this.gear;
   }
 
   /** Switch the control on or off; off while on a wall or flying, she falls (the scene hands her to gravity). */
@@ -488,23 +512,33 @@ export class GravityControl {
     h = { x: h.x, y: 0, z: h.z };
     const hl = Math.hypot(h.x, h.z);
     if (mag > 1e-3) this.facing = Math.atan2(-(i.right * Math.cos(i.yaw) - i.forward * Math.sin(i.yaw)), -(-i.forward * Math.cos(i.yaw) - i.right * Math.sin(i.yaw)));
-    const want = add(hl > 1e-6 ? scale(h, (G.flyMs * mag) / hl) : { x: 0, y: 0, z: 0 }, UP, ((i.up ? 1 : 0) - (i.down ? 1 : 0)) * G.climbMs);
+    const g = this.gear;
+    const want = add(hl > 1e-6 ? scale(h, (G.flyMs * g * mag) / hl) : { x: 0, y: 0, z: 0 }, UP, ((i.up ? 1 : 0) - (i.down ? 1 : 0)) * G.climbMs * g);
     const dv = add(want, this.v, -1);
     const l = len(dv);
-    const k = l > 0 ? Math.min(1, (G.accelMs2 * dt) / l) : 0;
+    // Gathering speed: the gear's acceleration; losing it (or turning): the brake, quicker the faster she goes.
+    const rate = dot(dv, this.v) < 0 ? Math.max(G.brakeMs2 * g, len(this.v) / G.brakeS) : G.accelMs2 * g;
+    const k = l > 0 ? Math.min(1, (rate * dt) / l) : 0;
     this.v = add(this.v, dv, k);
     const sp = len(this.v);
     if (sp < 1e-6) return { at: this.at };
     const d = scale(this.v, 1 / sp);
-    const mid = add(this.at, UP, G.midM);
-    const w = this.world(mid);
-    const hit = cast(w, mid, d, sp * dt, G.radiusM);
-    if (hit) {
-      // Her middle reached a surface (swelled by her body): she lands on it, her feet on it under her middle.
-      const n = normalOf(hit.contact, hit.at);
-      return this.land(hit.contact, add(hit.at, n, -G.radiusM));
+    // In short moves (fast gears, a long frame): each one sees the world round where she is then, so no wall is missed.
+    let left = sp * dt;
+    while (left > 1e-9) {
+      const m = Math.min(left, G.subStepM);
+      left -= m;
+      const mid = add(this.at, UP, G.midM);
+      const hit = cast(this.world(mid), mid, d, m, G.radiusM);
+      if (hit) {
+        // Her middle reached a surface (swelled by her body): she lands on it, her feet on it under her middle.
+        const n = normalOf(hit.contact, hit.at);
+        return this.land(hit.contact, add(hit.at, n, -G.radiusM));
+      }
+      this.at = add(this.at, d, m);
+      const water = this.waterHere(add(this.at, UP, G.midM));
+      if (water) return water;
     }
-    this.at = add(this.at, d, sp * dt);
-    return this.waterHere(add(this.at, UP, G.midM)) ?? { at: this.at };
+    return { at: this.at };
   }
 }

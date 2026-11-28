@@ -24,11 +24,41 @@ Código: `src/modules/aerial-sanctuary/domain/gravity-control.ts` (reglas puras,
 | **Apagado** (gravedad real) | ZR apagado | Andar, correr, saltar, trepar y nadar como siempre (`free-walk.ts`). Si se apaga en una pared o en el aire, **cae** al suelo o al agua de debajo |
 | **Suelo** (encendido, sobre un suelo) | ZR «Gravedad» (tecla G) | Igual que apagado, pero **A dice «Volar»** y despega; andando contra algo más alto que un escalón, **sube a su cara** |
 | **Pared** (en una pared, un techo, la cara de un mueble) | Andar contra ella, o volar hasta ella | Su **abajo es la normal de esa superficie**: cuerpo, cámara y joystick giran con ella (transición suave, ~0,3 s). Anda por ella a su paso, sube y baja escalones de 0,6 m, pasa a lo que se cruza (pared → techo) y rodea los cantos de una caja; A la suelta (vuela) |
-| **Vuelo** | A desde el suelo o la pared; salir por el borde de una superficie | El joystick la lleva en horizontal hacia donde mira; **A (mantener) sube, B (mantener) baja**. Se posa en la primera superficie que toca: en un suelo vuelve a andar; en una pared o un techo, a «Pared»; en el agua, nada |
+| **Vuelo** | A desde el suelo o la pared; salir por el borde de una superficie | El joystick la lleva en horizontal hacia donde mira; **A (mantener) sube, B (mantener) baja**; **◀ ▶ bajan y suben la marcha** (x1, x3, x6, x9). Se posa en la primera superficie que toca: en un suelo vuelve a andar; en una pared o un techo, a «Pared»; en el agua, nada |
 
-Velocidades (ficción, razonables): 8 m/s en horizontal (un ciclista rápido), 5 m/s subiendo o bajando (un ascensor
-rápido), aceleración 3 m/s² (≈ 0,3 g; un ascensor arranca a 1–1,5). En la pared anda a su paso de siempre (1,4 m/s).
-`GRAVITY_CONTROL` en el dominio.
+Velocidades (ficción, razonables): en marcha x1, 8 m/s en horizontal (un ciclista rápido), 5 m/s subiendo o bajando (un
+ascensor rápido), aceleración 3 m/s² (≈ 0,3 g; un ascensor arranca a 1–1,5). En la pared anda a su paso de siempre
+(1,4 m/s). `GRAVITY_CONTROL` en el dominio.
+
+### Marchas (x1, x3, x6, x9)
+
+> «al volar existen velocidades… podría mostrar el valor de la marcha (x1, x3, x6, x9)… o sería mejor utilizar las
+> flechas horizontales? … la velocidad se podría mostrar sobre el joystick» (Berón, 2026-11-28)
+
+- **Mientras vuela**, las flechas ◀ ▶ del mando compartido (`ui/game-pad.ts`; teclas `[` y `]`) bajan y suben la marcha
+  (`FLY_GEARS`, `GravityControl.shiftGear`): se para en x1 y en x9, no da la vuelta. La marcha se ve **sobre el joystick
+  «Moverse»** (`VirtualStick.tag`, arriba dentro de su aro, letra pequeña sin fondo, como el HUD de esquina) y en la
+  línea de lugar («Volando x3»). Al posarse o apagar el control las flechas quedan libres y la etiqueta desaparece; la
+  marcha **se recuerda** para el siguiente vuelo (en la sesión; no se guarda en la partida).
+- Cada marcha multiplica la velocidad horizontal y vertical **y la aceleración** (todas tardan ~2,7 s a su máximo): x9 =
+  72 m/s en horizontal (un tren de alta velocidad lento) y 45 m/s en vertical.
+- **Frenada** (soltar el joystick, girar, bajar de marcha): `max(brakeMs2 × marcha, velocidad / brakeS)` con 8 m/s² y
+  0,4 s: de x9 a parada en ~0,8 s (~25 m); de x9 a x1 en ~0,9 s. Así x9 se controla dentro de la nave.
+- **Sin atravesar paredes**: cada cuadro de vuelo se corta en subpasos de ≤ 2 m (`subStepM`) y cada uno pide el mundo
+  del `WalkIndex` de donde está entonces (sus celdas de 32 m y su franja de alturas): a 72 m/s con un cuadro de 0,25 s
+  (18 m) no se salta la pared (prueba «en x9, con cuadros largos…»).
+
+### Animación del vuelo
+
+> «volar debe tener animación… de momento la de nado» (Berón, 2026-11-28)
+
+`CubeFigure.fly` (`adapters/three/interior/figure.ts`, la usa `poseOnFoot` de `walk-look.ts`, código compartido): parte
+del **nado** del cuerpo de cubos. Avanzando, el crol con el cuerpo **tendido en la dirección del vuelo** (inclinado
+según suba o baje: de pie subiendo en vertical, cabeza abajo bajando) a la altura de su centro; en **x6 y x9**, pose de
+superhéroe: los dos brazos adelante, piernas juntas y solo un batido lento. Quieta (< 0,8 m/s), **flota** como al
+mantenerse en el agua.
+
+![Volando en x6](../screenshots/s3g-vuelo-x6-movil.png) ![Quieta en el aire, x9](../screenshots/s3g-vuelo-quieta-movil.png)
 
 ## Cómo funciona (para no perderlo al cambiar cosas)
 
@@ -76,6 +106,11 @@ Desde la estación del pie: ZR enciende el control (A pasa a «Volar»), A despe
 muro (se posa: su arriba es la normal del muro), anda por el muro por el pasillo, baja bajo su habitación, entra por su
 lado abierto, Y «Tu cama» → «Dormir 8 horas» (de las 9:51 a las 18:03) y, apagando ZR en la pared, cae al lago al pie
 del muro. Sin errores.
+
+Marchas y animación (iPhone 13, 2026-11-28): desde la estación del pie, ZR, A, A mantenido sube a 10 m; ◀ ▶ aparecen
+como «Marcha − / +» y «x1» sobre el joystick; adelante en x1 a 7 m/s nadando en el aire, `]` `]` a x6 (43 m/s, brazos
+adelante), `]` a x9 (64 m/s a 1,5 s), al soltar frena a 17 m/s en 0,4 s y para; en x9 hacia el muro norte se posa en él
+sin atravesarlo. Sin errores.
 
 ## Pendiente
 

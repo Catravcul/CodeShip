@@ -15,7 +15,7 @@ import { carbonHallGeo, hallGeo } from "../application/biome-life";
 import { TRAINERS } from "./trainers";
 import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
-import { GRAVITY_CONTROL } from "../domain/gravity-control";
+import { FLY_GEARS, GRAVITY_CONTROL } from "../domain/gravity-control";
 
 /**
  * THE INVENTORY OF SANCTUARY 3 (docs/design/santuario3-estructura.md; Berón 2026-11-28: «utilízalo para detallar en docs
@@ -126,6 +126,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
 
   it("§13 Control gravitatorio y residencia en el muro norte: del suelo al techo, la cama arriba, que se alcanza en 3D", () => {
     expect(GRAVITY_CONTROL.flyMs).toBeGreaterThan(0);
+    // Its flying gears (◀ ▶ in the air, shown over the moving stick).
+    expect(FLY_GEARS).toEqual([1, 3, 6, 9]);
     const res = plan.residencia;
     expect(res.board.y1).toBeGreaterThan(ceilingAt(HOLLOW.x, HOLLOW.z + NAVE.half - 1) - 1.5);
     expect(res.rooms.length).toBeGreaterThan(40);

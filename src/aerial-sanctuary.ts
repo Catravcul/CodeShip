@@ -26,7 +26,7 @@ import { handHover, handStart, handStep, handTap, type HandControl, type HandSta
 import { HAND } from "@modules/aerial-sanctuary/data/facts";
 import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
 import { HOLLOW, NAVE, ceilingAt, dropLimit, flightWorld } from "@modules/aerial-sanctuary/data/montana";
-import { GravityControl, gravWorld, type Field } from "@modules/aerial-sanctuary/domain/gravity-control";
+import { GRAVITY_CONTROL, GravityControl, gravWorld, type Field } from "@modules/aerial-sanctuary/domain/gravity-control";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
@@ -1252,6 +1252,9 @@ const pad = GamePad.use(root, "santuario-3", {
       },
     },
     { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: (on) => void (grav.state === "vuelo" && (gravDown = on)) },
+    // Flying, ◀ ▶ change the gear (x1, x3, x6, x9: gravedad-s3.md); on the ground they are free, as before.
+    { letter: "left", label: "Marcha −", key: "BracketLeft", run: (on) => void (on && shiftGear(-1)) },
+    { letter: "right", label: "Marcha +", key: "BracketRight", run: (on) => void (on && shiftGear(1)) },
     { letter: "ZR", label: "Gravedad", aria: "Control gravitatorio: andar por paredes y techos, y volar", toggle: true, key: "KeyG", run: (on) => setGravity(on) },
   ],
 });
@@ -1270,20 +1273,37 @@ function setGravity(on: boolean): void {
   } else say(on ? "Control gravitatorio: anda contra una pared para subir por ella; A despega y vuela" : "Control gravitatorio apagado", 4);
   refreshPad();
 }
-/** A and B change with the control: «Volar» on the ground; in the air, held, «Subir» and «Bajar». */
+/** Flying: one gear up or down (◀ ▶), shown over the moving stick. */
+function shiftGear(dir: 1 | -1): void {
+  if (grav.state !== "vuelo") return;
+  const was = grav.gear;
+  if (grav.shiftGear(dir) !== was) say(`Marcha x${grav.gear}: ${GRAVITY_CONTROL.flyMs * grav.gear} m/s`, 2);
+  gravPadKey = "";
+  refreshPad();
+}
+/**
+ * A and B change with the control: «Volar» on the ground; in the air, held, «Subir» and «Bajar», and ◀ ▶ the gear,
+ * shown over the moving stick. Landed, the arrows are free again (the gear is kept for the next flight).
+ */
 let gravPadKey = "";
 function refreshPad(): void {
-  const k = `${grav.on}|${grav.state === "vuelo"}`;
+  const k = `${grav.on}|${grav.state === "vuelo"}|${grav.gear}`;
   if (k === gravPadKey) return;
   gravPadKey = k;
   if (grav.state === "vuelo") {
     pad.set("B", false);
     pad.setButton("A", { letter: "A", label: "Subir", hold: true, key: "Space" });
     pad.setButton("B", { letter: "B", label: "Bajar", hold: true, key: "ShiftLeft" });
+    pad.setButton("left", { letter: "left", label: "Marcha −", aria: `Marcha de vuelo más lenta (ahora x${grav.gear})`, key: "BracketLeft" });
+    pad.setButton("right", { letter: "right", label: "Marcha +", aria: `Marcha de vuelo más rápida (ahora x${grav.gear})`, key: "BracketRight" });
+    walker.moveTag(`x${grav.gear}`);
   } else {
     gravUp = gravDown = false;
     pad.setButton("A", { letter: "A", label: grav.on ? "Volar" : "Saltar", key: "Space" });
     pad.setButton("B", { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft" });
+    pad.setButton("left", undefined);
+    pad.setButton("right", undefined);
+    walker.moveTag(undefined);
   }
 }
 
@@ -1682,8 +1702,12 @@ function frameCamera(dt: number, moving: boolean): void {
   }
   underwater.set(false);
   avatar.wearMask(false);
-  // Flying she floats upright, still; on a wall she walks as on a floor.
-  poseOnFoot(avatar, walk, { body, moving: moving && grav.state !== "vuelo", sprinting: false, lotus: settingsPanel.visible, clock }, dt);
+  // Flying she swims through the air (CubeFigure.fly), laid along her way, arms ahead in x6 and x9; still, she floats
+  // upright; on a wall she walks as on a floor.
+  const v = grav.v;
+  const flying = grav.state === "vuelo" ? { climb: Math.atan2(v.y, Math.hypot(v.x, v.z)), superhero: grav.gear >= 6 } : undefined;
+  const going = flying ? Math.hypot(v.x, v.y, v.z) > 0.8 : moving;
+  poseOnFoot(avatar, walk, { body, moving: going, sprinting: false, lotus: settingsPanel.visible, clock, flying }, dt);
 }
 
 /** The fixed eye of the open post's stage (inside the hypobaric chamber), if it has one. */
@@ -1806,7 +1830,7 @@ function frame(now: number): void {
   sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
   const area = L.areas.find((a) => a.id === body.area)?.label;
   const flying = mode.kind === "vuelo" || (mode.kind === "mano" && !mode.s.onGround);
-  const where = `${clockText(hour())} · ${grav.on ? (grav.state === "vuelo" ? "Volando · " : "Gravedad · ") : ""}` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islandById.get(isl)!.name} · Ascensor del tronco` : `${islandById.get(isl)!.name}${area && area !== islandById.get(isl)!.name ? ` · ${area}` : ""}`);
+  const where = `${clockText(hour())} · ${grav.on ? (grav.state === "vuelo" ? `Volando x${grav.gear} · ` : "Gravedad · ") : ""}` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islandById.get(isl)!.name} · Ascensor del tronco` : `${islandById.get(isl)!.name}${area && area !== islandById.get(isl)!.name ? ` · ${area}` : ""}`);
   if (whereEl.textContent !== where) whereEl.textContent = where;
   if (toastUntil && clock > toastUntil) {
     toast.classList.remove("on");

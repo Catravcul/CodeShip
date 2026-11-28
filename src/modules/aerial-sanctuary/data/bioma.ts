@@ -1,8 +1,8 @@
 import type { Reality } from "@core/reality";
 import { allocate, ANIMALS_PER_HUMAN, type PopulationTable, type Trophic } from "@modules/fauna/domain/population";
-import { fact } from "./sources";
+import { fact, type Fact } from "./sources";
 import { TRAINERS } from "./trainers";
-import { CARBON_ANIMALS, CARBON_CLIMATE, CARBON_SCALE, CARBON_SPECIES } from "./carbonifero";
+import { CARBON_CLIMATE, CARBON_SCALE, CARBON_SPECIES } from "./carbonifero";
 
 /**
  * THE BIOME of sanctuary 3: the AIR and the HEIGHTS (Berón, 2026-11-20: «sanctuary3 debe ser más aéreo»;
@@ -366,7 +366,25 @@ export const SPECIES: readonly BiomeSpec[] = [
     source: `${WIKI("Drosophila_melanogaster")} (las hembras miden unos 2,5 mm y los machos algo menos; ojos rojos; huevo ~1 día, larva ~4 días en tres estadios, pupa ~4 días a 25 °C; comen las levaduras de la fruta que fermenta; en los climas templados pasan el invierno de adultas, en diapausa reproductiva; cosmopolita, también en Pakistán)`,
     ours: { habitat: "junto al río, en las bayas del espino amarillo y los albaricoques de Hunza: nuestro", adultDays: "la generación de otoño, que pasa el invierno de adulta: una sola generación al año en la cadena (licencia: en la realidad, muchas)", survival: OURS_SURV, cap: OURS_CAP_S3, start: OURS_CAP_S3, young: "nuestro", intakeKgDay: "nuestro", dormant: "diapausa invernal: nuestros meses", birthSize: "nuestro", gestationMonths: "nuestro" },
   },
+  {
+    kind: "animal", id: "mosca", name: "Mosca común", latin: "Musca domestica", habitat: "rio", trophic: 2, shape: "insecto",
+    massKg: 1.2e-5, size: { x: 0.013, y: 0.0025, z: 0.007 }, male: 0.9, color: 0x4a4a48, intakeKgDay: 2e-6,
+    diet: [{ food: "estiercol", pref: 3 }, { food: "carrona", pref: 1 }, { food: "flores", pref: 0.5 }],
+    childDays: 6, teenDays: 5, adultDays: 394, birthSize: 0.2, gestationMonths: 0.5, intervalMonths: 12, birthMonth: 7, young: 6,
+    survival: 0.6, fastDays: 30, start: 7, cap: 7, selfFed: true, eggDays: 1, pupa: true, annual: true, hiddenYoung: true, dormant: { from: 12, months: 3 },
+    source: `${WIKI("Housefly")} (adultos de 6–7 mm, las hembras algo mayores que los machos; cuatro bandas oscuras en el tórax; pone en el estiércol y la materia que se pudre, donde la larva crece en unos cinco días y pupa en otros tantos; lame líquidos azucarados y de lo que se pudre; cosmopolita, la mosca más común junto a las personas)`,
+    ours: { habitat: "junto al río, en las aldeas y los establos de Hunza: nuestro", adultDays: "una sola generación al año en la cadena (licencia: en la realidad, muchas)", survival: OURS_SURV, cap: OURS_CAP_S3, start: OURS_CAP_S3, young: "nuestro", intakeKgDay: "nuestro", massKg: "nuestro", dormant: "pasa el invierno al abrigo: nuestros meses", birthMonth: "nuestro", birthSize: "nuestro", gestationMonths: "nuestro" },
+  },
   // Decomposers.
+  {
+    kind: "animal", id: "cucaracha", name: "Cucaracha americana", latin: "Periplaneta americana", habitat: "rio", trophic: 2, shape: "insecto",
+    massKg: 1e-3, size: { x: 0.014, y: 0.006, z: 0.04 }, male: 0.95, color: 0x7a3a1c, intakeKgDay: 5e-5,
+    diet: [{ food: "carrona", pref: 2 }, { food: "estiercol", pref: 0.5 }, { food: "espino", pref: 1 }],
+    childDays: 210, teenDays: 60, adultDays: 365, birthSize: 0.1, gestationMonths: 1.5, intervalMonths: 12, birthMonth: 7, young: 4,
+    survival: 0.6, fastDays: 40, start: 4, cap: 4, selfFed: true, eggDays: 45, nymph: true, dormant: { from: 11, months: 4 },
+    source: `${WIKI("American_cockroach")} (la mayor de las cucarachas comunes: unos 4 cm de largo; rojiza con un borde amarillo en el pronoto; la ooteca tarda de seis a ocho semanas en abrirse y las ninfas tardan muchos meses en llegar a adultas, que viven alrededor de un año; omnívora carroñera: come materia que se pudre, restos y fruta caída; corre muy deprisa; cosmopolita, también en Pakistán)`,
+    ours: { habitat: "junto al río, en las aldeas cálidas del fondo del valle: nuestro", childDays: "la ninfa, unos siete meses: nuestro", teenDays: "nuestro", survival: OURS_SURV, cap: OURS_CAP_S3, start: OURS_CAP_S3, young: "nuestro", intakeKgDay: "nuestro", massKg: "nuestro", dormant: "en el frío se esconde quieta: nuestros meses", birthMonth: "nuestro", birthSize: "nuestro", gestationMonths: "la ooteca: nuestro", intervalMonths: "nuestro" },
+  },
   {
     kind: "animal", id: "carronero", name: "Escarabajo enterrador", latin: "Nicrophorus nepalensis", habitat: "enebral", trophic: 2, shape: "insecto",
     massKg: 4e-4, size: { x: 0.03, y: 0.007, z: 0.02 }, male: 1, color: 0x151515, intakeKgDay: 2e-4,
@@ -485,6 +503,40 @@ export const FRUIT_FLY_M = fact(0.0025, "real", `${WIKI("Drosophila_melanogaster
 export const INSECT_SCALE = fact(1 / FRUIT_FLY_M.value, "ficcion", "Berón 2026-11-25: la mosca de la fruta mide 1 m; 1 m ÷ 2,5 mm = 400 para todos los insectos (ficción: la regla del santuario 3)");
 
 /**
+ * EACH INSECT'S REAL LENGTH (the adult female's body, m), with its source (Berón 2026-11-28: «el mosquito de la fruta
+ * estuviera en un metro y los demás insectos se crean con tamaños equivalentes tomándolo de partida»): its `size.z` is
+ * this, so it is drawn this × INSECT_SCALE (the housefly ≈ 2,8 m, the cockroach ≈ 16 m). The test holds them together.
+ */
+export const INSECT_LENGTH: Readonly<Record<string, Fact<number>>> = {
+  drosophila: FRUIT_FLY_M,
+  abeja: fact(0.011, "real", `${WIKI("Apis_cerana")}: obreras de unos 10–11 mm`),
+  abejorro: fact(0.02, "real", `${WIKI("Bumblebee")}: las reinas, las mayores de la colonia, de unos 2 cm`),
+  mariposa: fact(0.022, "licencia", `${WIKI("Parnassius")}: envergadura de ~5,5 cm; el cuerpo, ~40 % de ella (nuestro)`),
+  saltamontes: fact(0.05, "real", `${WIKI("Migratory_locust")}: 4–6 cm, las hembras las mayores`),
+  mosca: fact(0.007, "real", `${WIKI("Housefly")}: adultos de 6–7 mm, las hembras algo mayores`),
+  cucaracha: fact(0.04, "real", `${WIKI("American_cockroach")}: unos 4 cm de largo`),
+  carronero: fact(0.02, "real", `${WIKI("Nicrophorus_nepalensis")}: ~20 mm`),
+  pelotero: fact(0.007, "real", `${WIKI("Aphodiinae")}: de 3 a 15 mm`),
+  mariquita: fact(0.007, "real", `${WIKI("Coccinella_septempunctata")}: 7–8 mm`),
+  crisopa: fact(0.012, "real", `${WIKI("Chrysoperla_carnea")}: el adulto, de 1 a 2 cm con las alas plegadas`),
+  sirfido: fact(0.01, "real", `${WIKI("Episyrphus_balteatus")}: 9–12 mm`),
+  hormiga: fact(0.009, "real", `${WIKI("Formica")}: las reinas, de unos 9–10 mm`),
+  asilido: fact(0.02, "real", `${WIKI("Asilidae")}: de 3 a 50 mm según la especie; Machimus, de unos 2 cm`),
+  libelula: fact(0.048, "real", `${WIKI("Pantala_flavescens")}: cuerpo de 4,5–5 cm, envergadura de 72–84 mm`),
+  mantis: fact(0.07, "real", `${WIKI("European_mantis")}: 6–7 cm la hembra`),
+  avispon: fact(0.03, "real", `${WIKI("Asian_hornet")}: reinas de ~30 mm, obreras de ~20`),
+};
+
+/**
+ * THE HALL'S SEASON (Berón 2026-11-28: «no he visto a ningún insecto gigante, ¿dónde están?»): on 20 November most
+ * insects of Gilgit sleep, or wait as eggs and pupae, so the hall was almost empty. The hall inside the mountain is
+ * lit and warmed by the pyramid (ficción): it runs Gilgit's own year (the same climate table) six months ahead, so
+ * when Doménica arrives in November it is late May inside and the insects fly. Their biology stays real; only the
+ * hall's calendar is shifted.
+ */
+export const NAVE_SEASON = fact(182, "ficcion", "nuestro: medio año por delante del de fuera (20 nov → 21 may), el calendario de Gilgit dentro de la pirámide");
+
+/**
  * THE PEOPLE AND THE RULE OF ANIMALS PER PERSON (the same as sanctuary 1's: Cold Sanctuary's PopulationPlan,
  * fauna/domain/population.ts): K animals per person (setting «Animales por persona», 4 by default), shared out 70 / 22 /
  * 8 % by trophic level (presas = herbivores and decomposers, trophic 2; meso = middle predators, 3; ápice = top, 4)
@@ -492,7 +544,7 @@ export const INSECT_SCALE = fact(1 / FRUIT_FLY_M.value, "ficcion", "Berón 2026-
  * Doménica. The weights are ours (licencia), of the order of how common each is.
  */
 export const S3_PER_HUMAN: Readonly<Record<string, number>> = {
-  abeja: 1, abejorro: 1, mariposa: 1, saltamontes: 1, drosophila: 1, carronero: 1, pelotero: 1,
+  abeja: 1, abejorro: 1, mariposa: 1, saltamontes: 1, drosophila: 1, mosca: 1, cucaracha: 1, carronero: 1, pelotero: 1,
   mariquita: 1, crisopa: 1, sirfido: 1, hormiga: 1, asilido: 1, libelula: 1, mantis: 1, avispon: 1,
 };
 
@@ -513,11 +565,11 @@ export const CLIMATE: ClimateSpec = {
 /** The trophic level of a species for the rule (presas 2, meso 3, ápice 4). */
 const levelOfTrophic = (t: number): Trophic => (t >= 4 ? "apice" : t === 3 ? "meso" : "presa");
 const ANIMALS = SPECIES.filter((s): s is AnimalSpec => s.kind === "animal");
-/** Every animal of sanctuary 3 under the rule: Gilgit-Baltistán's insects and the Carboniferous giants (data/carbonifero.ts). */
-const RULED = [...ANIMALS, ...CARBON_ANIMALS];
+/** Every animal of sanctuary 3 under the rule: Gilgit-Baltistán's insects (the Carboniferous giants retired, 2026-11-28). */
+const RULED = ANIMALS;
 /** The tables of the rule for sanctuary 3 (fauna/domain/population.ts `allocate`): one rule for the whole sanctuary. */
 export const S3_POPULATION: PopulationTable = {
-  perHuman: { ...S3_PER_HUMAN, ...Object.fromEntries(CARBON_ANIMALS.map((s) => [s.id, 1])) },
+  perHuman: S3_PER_HUMAN,
   level: Object.fromEntries(RULED.map((s) => [s.id, levelOfTrophic(s.trophic)])),
 };
 
@@ -537,6 +589,12 @@ export function airBiome(k = 4): BiomeDef {
   return { id: `aire-${k}`, name: "Karakórum (Hunza–Nagar)", species, remains: REMAINS, climate: CLIMATE, startDayOfYear: 323, elsewhere: "a otra parte del valle", drawScale: INSECT_SCALE.value };
 }
 
+/** The giant insects of the hall inside the mountain: the air biome on the hall's own season (`NAVE_SEASON`). */
+export function naveBiome(k = 4): BiomeDef {
+  const a = airBiome(k);
+  return { ...a, id: `nave-${k}`, startDayOfYear: (a.startDayOfYear + NAVE_SEASON.value) % 365 };
+}
+
 /** The species of a biome with their start and cap by the rule's plan. */
 const ruled = (species: readonly BiomeSpec[], plan: ReadonlyMap<string, number>): BiomeSpec[] =>
   species.map((s): BiomeSpec => {
@@ -546,11 +604,11 @@ const ruled = (species: readonly BiomeSpec[], plan: ReadonlyMap<string, number>)
   });
 
 /**
- * The Carboniferous forest at the pyramid's foot for `k` animals per person (data/carbonifero.ts): its own food chain
- * on the same calendar as the island, its giants at their fossil size, its numbers from the same rule.
+ * The Carboniferous forest on the hall's island (data/carbonifero.ts): only its flora since 2026-11-28 (Berón: «no es
+ * necesario traer los del carbonífero»), its giants retired (santuario3-estructura.md §11). `k` kept for its callers.
  */
 export function carbonBiome(k = 4): BiomeDef {
-  return { id: `carbonifero-${k}`, name: "Bosque del Carbonífero (Euramérica, ~300 Ma)", species: ruled(CARBON_SPECIES, s3Plan(k)), remains: [], climate: CARBON_CLIMATE, startDayOfYear: 323, elsewhere: "a otra parte del bosque", drawScale: CARBON_SCALE.value };
+  return { id: `carbonifero-${k}`, name: "Bosque del Carbonífero (Euramérica, ~300 Ma)", species: CARBON_SPECIES, remains: [], climate: CARBON_CLIMATE, startDayOfYear: 323, elsewhere: "a otra parte del bosque", drawScale: CARBON_SCALE.value };
 }
 
 /** The air biome: the Hunza–Nagar valleys from the valley floor to Khunjerab, at 4 animals per person (the default). Day 0 is 20 November (Berón's day). */

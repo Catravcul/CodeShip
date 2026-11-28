@@ -1,5 +1,11 @@
 # El bosque del Carbonífero y sus insectos gigantes (santuario 3)
 
+> **2026-11-28 (v6)**: **sus gigantes se retiraron** (Berón: «no es necesario traer los del carbonífero porque… median
+> menos de un metro»): Arthropleura, la cucaracha primitiva, Mazothairos, Meganeura, Meganeuropsis y los insectos
+> pequeños del bosque ya no están (lista de retirados: [santuario3-estructura.md](santuario3-estructura.md) §11). Queda su
+> **flora** (los cinco árboles y su hojarasca), donde se posan los insectos de Gilgit-Baltistán. Lo de abajo sobre los
+> animales es historia.
+
 > **2026-11-28 (v5)**: el bosque, sus árboles y sus gigantes están en la **isla central** de la nave (su tramo del anillo de
 > la isla en la dirección de su antigua zona); sus árboles, en seis anillos por toda la isla ([montana-hueca.md](montana-hueca.md)).
 

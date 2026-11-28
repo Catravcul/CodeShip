@@ -136,3 +136,30 @@ export function nearestPlant(plants: readonly NavePlant[], x: number, z: number)
   for (const p of plants) best = Math.min(best, Math.hypot(p.x - x, p.z - z));
   return best;
 }
+
+/**
+ * Where each tree is perched on, over its foot (m): the drawn crown of each (adapters/three/s3-carbon.ts: Lepidodendron
+ * 26 m, Sigillaria 16, Calamites ~11, Psaronius ~7, Cordaites 22), a little under its top (ours).
+ */
+export const PERCH_AT: Readonly<Record<NaveTree, number>> = { lepidodendron: 22, sigillaria: 15, calamites: 9, psaronius: 6, cordaites: 18 };
+
+/**
+ * Where an insect at rest near (x, z) perches (Berón 2026-11-28: «deben verse volando o posados en las plantas»): on
+ * the crown of the nearest plant within `PERCH.maxM`, on one of its branches by `seed` (up to 3 m off its trunk), or
+ * undefined if none is near. Pure.
+ */
+export function perchOf(plants: readonly NavePlant[], x: number, z: number, seed: number): { x: number; y: number; z: number; plant: NavePlant } | undefined {
+  let best: NavePlant | undefined;
+  let d = PERCH.value.maxM;
+  for (const p of plants) {
+    const e = Math.hypot(p.x - x, p.z - z);
+    if (e <= d) {
+      d = e;
+      best = p;
+    }
+  }
+  if (!best) return undefined;
+  const a = hash01(seed, 31) * Math.PI * 2;
+  const r = 1 + 2 * hash01(seed, 37);
+  return { x: best.x + Math.cos(a) * r, y: best.y + PERCH_AT[best.species], z: best.z + Math.sin(a) * r, plant: best };
+}

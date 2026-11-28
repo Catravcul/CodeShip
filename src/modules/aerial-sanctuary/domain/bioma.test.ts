@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { AIR_BIOME, BIOME, FRUIT_FLY_M, INSECT_SCALE, airBiome, carbonBiome, s3People, s3Plan, type AnimalSpec, type BiomeDef, type PlantSpec } from "../data/bioma";
-import { advance, census, createBiome, dateLabel, dormantIn, growthFactor, huntKill, lifeStageOf, monthOfDay, presentIn, quietNow, swarmKg, GAME_DAYS_PER_YEAR, REFUGE } from "./bioma";
+import { AIR_BIOME, BIOME, FRUIT_FLY_M, INSECT_LENGTH, INSECT_SCALE, NAVE_SEASON, airBiome, naveBiome, s3People, s3Plan, type AnimalSpec, type BiomeDef, type PlantSpec } from "../data/bioma";
+import { activeNow, advance, census, createBiome, dateLabel, dormantIn, growthFactor, huntKill, lifeStageOf, monthOfDay, presentIn, quietNow, swarmKg, GAME_DAYS_PER_YEAR, REFUGE } from "./bioma";
 import { LEVEL_SHARE } from "@modules/fauna/domain/population";
-import { CARBON_ANIMALS } from "../data/carbonifero";
 
 const animals = BIOME.filter((s): s is AnimalSpec => s.kind === "animal");
 const plant = (id: string) => BIOME.find((s) => s.id === id) as PlantSpec;
@@ -27,8 +26,34 @@ describe("s3 biome: the living food chain of the air and the heights (Karakoram)
     expect(AIR_BIOME.drawScale).toBe(INSECT_SCALE.value);
   });
 
-  it("the rule of animals per person, as in sanctuary 1: people × setting, 70/22/8 by trophic level, for the whole sanctuary (Gilgit-Baltistán and the Carboniferous together)", () => {
-    const all = [...animals, ...CARBON_ANIMALS];
+  it("each insect at the same factor from its real length with its source (Berón 2026-11-28): the housefly ≈ 2,8 m, the cockroach much bigger", () => {
+    for (const s of animals) {
+      const len = INSECT_LENGTH[s.id];
+      expect(len, s.id).toBeDefined();
+      expect(len!.source, s.id).toMatch(/wikipedia|doi|\d{4}/i);
+      expect(len!.source, s.id).toMatch(/\d\s*(mm|cm)/);
+      expect(s.size.z, s.id).toBeCloseTo(len!.value, 6);
+    }
+    expect(animal("mosca").size.z * INSECT_SCALE.value).toBeCloseTo(2.8, 1);
+    expect(animal("cucaracha").size.z * INSECT_SCALE.value).toBeGreaterThan(12);
+    expect(animal("mosca").size.z).toBeGreaterThan(2 * animal("drosophila").size.z);
+  });
+
+  it("the hall's season (Berón: «¿dónde están?»): Gilgit's year six months ahead, so in November most fly inside", () => {
+    expect(NAVE_SEASON.value).toBe(182);
+    const outside = createBiome(1, airBiome(4));
+    const inside = createBiome(1, naveBiome(4));
+    const awake = (st: ReturnType<typeof createBiome>) => st.animals.filter((a) => !a.dead && !quietNow(a) && activeNow(st, a)).length / st.animals.length;
+    expect(awake(outside)).toBeLessThan(0.5);
+    expect(awake(inside)).toBeGreaterThan(0.75);
+    // Still awake a game month later (the months of a visit).
+    advance(inside, 30);
+    expect(awake(inside)).toBeGreaterThan(0.75);
+    expect(naveBiome(4).species).toEqual(airBiome(4).species);
+  });
+
+  it("the rule of animals per person, as in sanctuary 1: people × setting, 70/22/8 by trophic level, for the whole sanctuary (its insects: the Carboniferous retired)", () => {
+    const all = animals;
     expect(s3People()).toBe(17);
     for (const k of [3, 4, 5, 6]) {
       const plan = s3Plan(k);
@@ -40,7 +65,7 @@ describe("s3 biome: the living food chain of the air and the heights (Karakoram)
       expect(by(3) / total).toBeGreaterThan(LEVEL_SHARE.meso - 0.08);
       for (const s of all) expect(plan.get(s.id)!, s.id).toBeGreaterThanOrEqual(2);
     }
-    const four = [...airBiome(4).species, ...carbonBiome(4).species].filter((s): s is AnimalSpec => s.kind === "animal");
+    const four = airBiome(4).species.filter((s): s is AnimalSpec => s.kind === "animal");
     expect(four.reduce((t, s) => t + s.cap, 0)).toBe(4 * s3People());
   });
 
@@ -115,6 +140,8 @@ describe("s3 biome: the living food chain of the air and the heights (Karakoram)
     expect(st.events.at(-1)!.text).toContain("Avispón asiático caza");
   });
 
+  // The causes of death seen over the seeds (a hunt is a matter of chance: one seed may see none).
+  const causes = new Set<string>();
   for (const seed of [4, 11, 23]) {
     it(`over ten years (seed ${seed}) the populations stay bounded, nothing collapses, and they are born and die of every cause`, () => {
       const st = createBiome(seed);
@@ -126,6 +153,7 @@ describe("s3 biome: the living food chain of the air and the heights (Karakoram)
           advance(st, GAME_DAYS_PER_YEAR / 8);
           for (const e of st.events) {
             if (e.cause) kinds.add(e.cause);
+            if (e.cause) causes.add(e.cause);
             if (e.species === "libelula" && e.kind === "llega") dragonflies = true;
           }
           for (const r of census(st)) {
@@ -143,11 +171,13 @@ describe("s3 biome: the living food chain of the air and the heights (Karakoram)
         if (y > 0) expect(dragonflies, `libélulas año ${y}`).toBe(true);
       }
       for (const s of animals) if (!s.visitor) expect(st.births[s.id], s.name).toBeGreaterThan(0);
-      expect(kinds).toContain("depredacion");
       expect(kinds).toContain("vejez");
       for (const s of BIOME.filter((x) => x.kind === "banco")) expect(swarmKg(s, st.swarms[s.id]!), s.id).toBeGreaterThan(0);
     }, 60_000);
   }
+  it("over those seeds they die of every cause, hunts included", () => {
+    for (const c of ["depredacion", "vejez", "hambre"]) expect(causes, c).toContain(c);
+  });
 
   it("is deterministic: the same seed, the same island", () => {
     const a = createBiome(9);

@@ -1,3 +1,6 @@
+import type { Rect } from "../domain/walk";
+import type { LakeFrame } from "../domain/larvas-lago";
+import { GIANT, HOLLOW } from "./montana";
 /**
  * THE LARVAE OF THE PYRAMID'S LAKE (Berón 2026-11-26; docs/design/larvas-lago.md): the insects of the island lay
  * their eggs in the clear water of the hollow pyramid's lake, and there their young live their real cycle, seen when
@@ -93,3 +96,22 @@ export const LAKE_LARVAE: readonly LakeLarvaSpec[] = [
     ours: { "stages.larva": "nuestro: una generación de verano", drawn: OURS_DRAWN },
   },
 ];
+
+/**
+ * The lake as the larvae of the hall live in it (montana-hueca.md, santuario3-estructura.md): a ring round the pupa's
+ * garden, from 8 m past its earth to 90 m out, on the bottom 40 m down, clear of the trees' decks, the garden and the
+ * piers. The scene draws them there (s3-biome.ts) and inventario.test.ts checks they are under water.
+ */
+export function naveLake(pupa: { readonly x: number; readonly z: number; readonly island: Rect }, trees: readonly { readonly x: number; readonly z: number }[], keep: readonly Rect[]): LakeFrame {
+  const D = GIANT.deckHalf + 4;
+  const I = pupa.island;
+  return {
+    x: pupa.x,
+    z: pupa.z,
+    floorY: HOLLOW.floorY,
+    lakeTop: HOLLOW.lakeTop,
+    r0: I.x1 - pupa.x + 8,
+    r1: I.x1 - pupa.x + 90,
+    keepOut: [...trees.map((t) => ({ x0: t.x - D, x1: t.x + D, z0: t.z - D, z1: t.z + D })), I, ...keep],
+  };
+}

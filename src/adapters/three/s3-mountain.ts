@@ -1,93 +1,162 @@
 import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
-import { HOLLOW, NAVE } from "@modules/aerial-sanctuary/data/montana";
+import { HOLLOW, NAVE, ceilingAt } from "@modules/aerial-sanctuary/data/montana";
+import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
+import { TREE } from "@modules/aerial-sanctuary/data/facts";
 
 /**
- * The hall inside the mountain (docs/design/montana-hueca.md), a scene of its own: its four walls of pale rock dug
- * from under the sea, its pyramid roof lit like a sky (bright, with no shadows), the lake's sandy bed, and the flooded
- * Starship standing in the lake: its steel hull with the airlock's door, the nose and the four flaps. Sanctuary 1's
- * buildings are drawn by sanctuary 1's own scene code (adapters/three/s1-models.ts); the gates' leaves, docks and the
- * training rooms are blocks of the layout (aerial-models.ts buildBlocks, their looks in MOUNTAIN_LOOKS below).
+ * The hall inside the mountain (docs/design/montana-hueca.md, santuario3-estructura.md), a scene of its own: an
+ * artificial hall, so its four walls and its pyramid roof are panelled like the space station's modules (Berón
+ * 2026-11-28: «las paredes deben parecerse a las de la estación espacial de modo que deben tener los paneles»): off-white
+ * rack-front panels with their seams and bolts, yellow handrails and vent grilles; the roof's four faces end in a point;
+ * the lake's sandy bed shows through the clear water. The light is even from every side with no visible lamp
+ * (aerial-sanctuary.ts `lightHollow`). Sanctuary 1's buildings are drawn by sanctuary 1's own scene code
+ * (adapters/three/s1-models.ts); the gates' leaves, docks and the training rooms are blocks of the layout
+ * (aerial-models.ts buildBlocks, their looks in MOUNTAIN_LOOKS below).
  */
 const mat = (c: number, o: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, metalness: 0.05, ...o });
 
-/** The looks of the mountain's blocks (data/montana.ts, data/bioma-island.ts). */
+/** The looks of the mountain's blocks (data/montana.ts, data/bioma-island.ts, data/pupa-abeja.ts). */
 export const MOUNTAIN_LOOKS: Record<string, THREE.Material> = {
   "suelo-cueva": mat(0x9a8f7e),
-  orilla: mat(0x8a7f70, { flatShading: true }),
+  orilla: mat(0x6e5a44, { flatShading: true }),
+  tierra: mat(0x5e4a36, { flatShading: true }),
   raices: mat(0x5a3d28, { flatShading: true }),
   compuerta: mat(0x6f7880, { metalness: 0.6, roughness: 0.4 }),
   "marco-compuerta": mat(0x3d4247, { metalness: 0.5, roughness: 0.5 }),
   "muelle-compuerta": mat(0x8d949a, { metalness: 0.2 }),
-  pasarela: mat(0x9aa1a8, { metalness: 0.5, roughness: 0.4 }),
-  "equipo-starship": mat(0xd0d5da, { metalness: 0.4, roughness: 0.5 }),
-  "escotilla-starship": mat(0x3d4650, { metalness: 0.5, roughness: 0.4 }),
 };
 
-/** The lake and the Starship's water: clear and light, so the bottom shows through it. */
-export const isClearWater = (id: string) => id === "lago-montana" || id.startsWith("starship-");
+/** The lake: clear and light, so the bottom shows through it. */
+export const isClearWater = (id: string) => id === "lago-montana";
 
-/** The hall: walls, roof, the lake's bed and the Starship. */
+/** One panel tile of the walls, m (a rack-front module of the station, at the hall's scale: ours). */
+export const PANEL_M = 24;
+
+/**
+ * The station's wall panel as a texture (one tile, 2 × 2 panels): off-white with dark seams, a bolt at each corner, a
+ * yellow handrail on its standoffs across the upper pair (the colour of the station's, zero-g-body.ts), a vent grille
+ * and a grey label plate in the lower pair. Drawn once on a canvas.
+ */
+function panelTexture(): THREE.Texture | undefined {
+  if (typeof document === "undefined") return undefined;
+  const S = 256;
+  const c = document.createElement("canvas");
+  c.width = c.height = S;
+  const g = c.getContext("2d");
+  if (!g) return undefined;
+  g.fillStyle = "#e6e3d8";
+  g.fillRect(0, 0, S, S);
+  const h = S / 2;
+  for (const [x, y] of [[0, 0], [h, 0], [0, h], [h, h]] as const) {
+    g.fillStyle = "#dcd8cb";
+    g.fillRect(x + 6, y + 6, h - 12, h - 12);
+    g.fillStyle = "#7d7a71";
+    for (const [bx, by] of [[10, 10], [h - 10, 10], [10, h - 10], [h - 10, h - 10]] as const) {
+      g.beginPath();
+      g.arc(x + bx, y + by, 2.2, 0, Math.PI * 2);
+      g.fill();
+    }
+  }
+  // Seams.
+  g.fillStyle = "#8f8c82";
+  g.fillRect(0, 0, S, 3);
+  g.fillRect(0, h - 1.5, S, 3);
+  g.fillRect(0, 0, 3, S);
+  g.fillRect(h - 1.5, 0, 3, S);
+  // The handrail: its shadow, its bar and its two standoffs.
+  g.fillStyle = "rgba(0,0,0,0.18)";
+  g.fillRect(26, 50, S - 52, 7);
+  g.fillStyle = "#e8c547";
+  g.fillRect(24, 44, S - 48, 7);
+  g.fillRect(30, 40, 7, 16);
+  g.fillRect(S - 37, 40, 7, 16);
+  // A vent grille (lower left) and a label plate (lower right).
+  g.fillStyle = "#b8b4a8";
+  g.fillRect(24, h + 30, h - 48, 64);
+  g.fillStyle = "#6f6c64";
+  for (let i = 0; i < 8; i++) g.fillRect(28, h + 34 + i * 8, h - 56, 3);
+  g.fillStyle = "#9aa6b6";
+  g.fillRect(h + 30, h + 40, 56, 18);
+  g.fillStyle = "#3d4552";
+  g.fillRect(h + 34, h + 46, 40, 3);
+  g.fillRect(h + 34, h + 51, 28, 3);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+
+/** A triangle or quad mesh in world metres, its texture tiled every PANEL_M along (u along `ua`, v along `va`). */
+function panelled(corners: readonly THREE.Vector3[], m: THREE.Material, ua: THREE.Vector3, va: THREE.Vector3): THREE.Mesh {
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx = corners.length === 3 ? [0, 1, 2] : [0, 1, 2, 0, 2, 3];
+  const o = corners[0]!;
+  for (const i of idx) {
+    const p = corners[i]!;
+    pos.push(p.x, p.y, p.z);
+    const d = p.clone().sub(o);
+    uv.push(d.dot(ua) / PANEL_M, d.dot(va) / PANEL_M);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  geo.computeVertexNormals();
+  return new THREE.Mesh(geo, m);
+}
+
+/** The hall: panelled walls, the pointed pyramid roof, the lake's bed, and where the columns meet the roof. */
 export function buildMountain(L: S3Layout): THREE.Group {
   const g = new THREE.Group();
   g.name = "nave-montana";
   const N = NAVE;
-  // The rock, seen from inside: warm pale stone, a little self-lit (the light panels of its roof).
-  const rock = mat(0xd9cbb0, { side: THREE.DoubleSide, emissive: 0x3a3226, flatShading: true });
-  const h = N.wallTopY - N.bottomY;
+  const map = panelTexture();
+  // Bright by themselves a little (the light comes from everywhere, no lamp is seen), never shiny.
+  const panel = mat(0xffffff, { ...(map ? { map } : {}), side: THREE.DoubleSide, roughness: 0.9, emissive: 0x2a2822 });
+  const X0 = HOLLOW.x - N.half;
+  const X1 = HOLLOW.x + N.half;
+  const Z0 = HOLLOW.z - N.half;
+  const Z1 = HOLLOW.z + N.half;
+  const yb = N.bottomY;
+  const yt = N.wallTopY;
+  const up = new THREE.Vector3(0, 1, 0);
+  const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  const corners = [V(X0, 0, Z0), V(X1, 0, Z0), V(X1, 0, Z1), V(X0, 0, Z1)];
+  const apex = V(HOLLOW.x, N.apexY, HOLLOW.z);
   for (let side = 0; side < 4; side++) {
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(2 * N.half, h), rock);
-    const a = (side * Math.PI) / 2;
-    wall.position.set(HOLLOW.x - Math.sin(a) * N.half, N.bottomY + h / 2, HOLLOW.z - Math.cos(a) * N.half);
-    wall.rotation.y = a;
+    const a = corners[side]!;
+    const b = corners[(side + 1) % 4]!;
+    const along = b.clone().sub(a).normalize();
+    const wall = panelled([V(a.x, yb, a.z), V(b.x, yb, b.z), V(b.x, yt, b.z), V(a.x, yt, a.z)], panel, along, up);
     wall.name = `nave-muro-${side}`;
     g.add(wall);
+    // The roof's face over this wall, up to the apex: its panels run along the wall and up the slope.
+    const ta = V(a.x, yt, a.z);
+    const tb = V(b.x, yt, b.z);
+    const mid = ta.clone().add(tb).multiplyScalar(0.5);
+    const slope = apex.clone().sub(mid).normalize();
+    const face = panelled([ta, tb, apex], panel, along, slope);
+    face.name = `nave-techo-${side}`;
+    g.add(face);
   }
-  // The roof: a pyramid of four faces from the walls' top to the apex.
-  const roof = new THREE.ConeGeometry(N.half * Math.SQRT2, N.apexY - N.wallTopY, 4, 1, true);
-  roof.rotateY(Math.PI / 4);
-  const top = new THREE.Mesh(roof, mat(0xf0e8d6, { side: THREE.DoubleSide, emissive: 0x6a6150, flatShading: true }));
-  top.position.set(HOLLOW.x, (N.wallTopY + N.apexY) / 2, HOLLOW.z);
-  top.name = "nave-techo";
-  g.add(top);
   // The lake's bottom: pale sand, seen through the clear water.
   const bed = new THREE.Mesh(new THREE.PlaneGeometry(2 * N.half, 2 * N.half), mat(0xe6dcc0));
   bed.rotation.x = -Math.PI / 2;
   bed.position.set(HOLLOW.x, HOLLOW.floorY + 0.02, HOLLOW.z);
+  bed.name = "nave-fondo";
   g.add(bed);
-  const ship = L.props.find((p) => p.kind === "lake-starship");
-  if (ship?.size) g.add(starship(ship.x, ship.y, ship.z, ship.size.x / 2, ship.size.y, L.hollow.starship.deck3Y));
-  return g;
-}
-
-/** The Starship (stainless steel, 9 m across at true size): its hull with the airlock's door at deck 3, nose and flaps. */
-function starship(x: number, y: number, z: number, r: number, h: number, doorY: number): THREE.Group {
-  const g = new THREE.Group();
-  g.name = "starship-inundado";
-  const steel = mat(0xc9ced3, { metalness: 0.65, roughness: 0.35, side: THREE.DoubleSide });
-  const body = 0.82 * h;
-  const door = 1.4 / r;
-  const band = (y0: number, y1: number, open = false) => {
-    // The door (−z, the gangway's side) left open in its band: CylinderGeometry runs x = r sin θ, z = r cos θ.
-    const geo = open ? new THREE.CylinderGeometry(r, r, y1 - y0, 40, 1, true, Math.PI + door, 2 * Math.PI - 2 * door) : new THREE.CylinderGeometry(r, r, y1 - y0, 40, 1, true);
-    const m = new THREE.Mesh(geo, steel);
-    m.position.set(x, (y0 + y1) / 2, z);
-    g.add(m);
-  };
-  band(y, doorY);
-  band(doorY, doorY + 2.6, true);
-  band(doorY + 2.6, y + body);
-  const nose = new THREE.Mesh(new THREE.ConeGeometry(r, h - body, 40, 1, true), steel);
-  nose.position.set(x, y + body + (h - body) / 2, z);
-  g.add(nose);
-  const flap = (fy: number, fh: number, sx: number) => {
-    const f = new THREE.Mesh(new THREE.BoxGeometry(r * 0.9, fh, 0.3), mat(0x2b2f34, { metalness: 0.4 }));
-    f.position.set(x + sx * (r + r * 0.45), fy, z);
-    g.add(f);
-  };
-  for (const sx of [-1, 1]) {
-    flap(y + 0.12 * h, 0.2 * h, sx);
-    flap(y + 0.8 * h, 0.12 * h, sx);
+  // The columns (the trees without a giant floor: data/montana.ts `columnTop`): a panelled collar from where the trunk
+  // stops to the roof over its highest corner, so it meets the slanting roof with no gap.
+  const H = TRUNK_HALF + TREE.wall.value + 0.6;
+  for (const t of L.hollow.s1.towers) {
+    if (t.column === undefined) continue;
+    const top = Math.max(ceilingAt(t.x - H, t.z - H), ceilingAt(t.x + H, t.z - H), ceilingAt(t.x - H, t.z + H), ceilingAt(t.x + H, t.z + H)) + 1;
+    const collar = new THREE.Mesh(new THREE.BoxGeometry(2 * H, top - t.column + 4, 2 * H), panel);
+    collar.position.set(t.x, (t.column - 4 + top) / 2, t.z);
+    collar.name = `columna-${t.id}`;
+    g.add(collar);
   }
   return g;
 }

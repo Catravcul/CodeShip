@@ -33,7 +33,14 @@ export const PUPA_RULES = {
   pierHalf: 3,
   /** Air kept under the ceiling over the cell, m. */
   headroom: 12,
+  /**
+   * The garden of earth round the gallery, m wide (Berón 2026-11-28: «alrededor de la abeja se puede poner la tierra
+   * junto a los helechos gigantes»): its tree ferns are in data/plantas-nave.ts.
+   */
+  island: 16,
 } as const;
+/** The garden round the pupa (its earth, with the tree ferns). */
+export const PUPA_GARDEN_AREA = `${PUPA_AREA}-jardin`;
 
 export interface PupaPlan {
   /** The cell's axis on the plan and its bottom (on the gallery), world m. */
@@ -48,7 +55,10 @@ export interface PupaPlan {
   /** The gallery's square round the cell, its walking face. */
   readonly gallery: Rect;
   readonly galleryY: number;
+  /** The garden of earth round the gallery (its outer square). */
+  readonly island: Rect;
 }
+const grow = (r: Rect, m: number): Rect => ({ x0: r.x0 - m, x1: r.x1 + m, z0: r.z0 - m, z1: r.z1 + m });
 
 type Box = Rect & { readonly y0: number; readonly y1: number };
 const dist = (r: Rect, x: number, z: number) => Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1));
@@ -80,7 +90,8 @@ export function pupaPlan(obstacles: readonly Box[]): PupaPlan {
     r = (L * CELL.width) / Math.sqrt(3);
   }
   const g = r + R.gallery;
-  return { x, z, y0, r, h: CELL.depth * L, beeLength: L, gallery: { x0: x - g, x1: x + g, z0: z - g, z1: z + g }, galleryY };
+  const gallery = { x0: x - g, x1: x + g, z0: z - g, z1: z + g };
+  return { x, z, y0, r, h: CELL.depth * L, beeLength: L, gallery, galleryY, island: grow(gallery, R.island) };
 }
 
 /** The pupa as its area tells it (the scene reads it from the layout: data/layout.ts areas). */
@@ -89,7 +100,8 @@ export function pupaOfArea(a: Pick<AreaDef, "centre" | "half">): PupaPlan {
   const y0 = a.centre.y - a.half.y;
   const g = a.half.x;
   const r = g - PUPA_RULES.gallery;
-  return { x: a.centre.x, z: a.centre.z, y0, r, h, beeLength: h / CELL.depth, gallery: { x0: a.centre.x - g, x1: a.centre.x + g, z0: a.centre.z - g, z1: a.centre.z + g }, galleryY: y0 - 0.02 };
+  const gallery = { x0: a.centre.x - g, x1: a.centre.x + g, z0: a.centre.z - g, z1: a.centre.z + g };
+  return { x: a.centre.x, z: a.centre.z, y0, r, h, beeLength: h / CELL.depth, gallery, galleryY: y0 - 0.02, island: grow(gallery, PUPA_RULES.island) };
 }
 
 /** The pier from the gallery to the nearest tree's root deck: one or two straight stretches clear of everything. */
@@ -153,6 +165,13 @@ export function buildPupa(b: HollowBuilder, trees: readonly PlacedTree[]): PupaP
     b.floor(PUPA_AREA, p.galleryY, r);
     b.block("raices", { ...r, y0: HOLLOW.floorY, y1: p.galleryY - 0.02 }, false);
   }
+  // The garden round it: earth from the gallery's edge out (the tree ferns stand on it: data/plantas-nave.ts).
+  const I = p.island;
+  for (const r of [{ ...I, z1: g.z0 }, { ...I, z0: g.z1 }, { x0: I.x0, x1: g.x0, z0: g.z0, z1: g.z1 }, { x0: g.x1, x1: I.x1, z0: g.z0, z1: g.z1 }]) {
+    b.floor(PUPA_GARDEN_AREA, p.galleryY, r);
+    b.block("tierra", { ...r, y0: HOLLOW.floorY, y1: p.galleryY - 0.02 }, false);
+  }
+  b.area({ id: PUPA_GARDEN_AREA, island: "entrenamiento", label: "Jardín de helechos de la pupa", desc: "La tierra alrededor de la galería de la pupa, con helechos arborescentes (Psaronius) y calamites del Carbonífero a su tamaño real: donde se posan los insectos gigantes del centro de la nave", reality: "ficcion", centre: { x: p.x, y: p.galleryY + 1, z: p.z }, half: { x: (I.x1 - I.x0) / 2, y: 1, z: (I.z1 - I.z0) / 2 }, point: PUPA_POINT, floorY: p.galleryY });
   // The pier to the root deck of the tree nearest the middle.
   const D = GIANT.deckHalf;
   const t = [...trees].sort((a, c) => dist({ x0: a.x - D, x1: a.x + D, z0: a.z - D, z1: a.z + D }, p.x, p.z) - dist({ x0: c.x - D, x1: c.x + D, z0: c.z - D, z1: c.z + D }, p.x, p.z))[0]!;

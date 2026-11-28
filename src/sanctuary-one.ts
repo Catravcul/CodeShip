@@ -48,6 +48,9 @@ import { retosWord } from "@modules/chores/domain/palabra";
 import { nearest, type Reachable } from "@modules/sanctuary-one/domain/reach";
 import { CrewMember } from "@modules/crew/domain/crew-member";
 import { CornerHud, cornerHud } from "./ui/corner-hud";
+import { AutoSave } from "@modules/saves/application/auto-save";
+import { TERRESTRE_LEVEL, type TerrestreState } from "@modules/saves/domain/terrestre-state";
+import { playSession, savedGames } from "./adapters/storage/saved-games";
 import { ChoreRun, type Chore } from "@modules/chores/domain/chore";
 import { stepAnimation } from "@modules/sanctuary-one/application/animations";
 import { STATIONS, stationWorld, type RetoAt } from "@modules/sanctuary-one/data/estaciones";
@@ -1191,6 +1194,31 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyV" && !e.repeat && !(e.target as HTMLElement).closest("input, textarea")) toggleView();
 });
 // Test hook (tools/experiencia and live checks): the layout, the body and the bulk style switch.
+// --- Saving (docs/design/partidas.md): the day and hour, where she is and her needs, as in levels 3 and 6 ------------
+const book = savedGames();
+const autoSave = new AutoSave();
+const session = playSession();
+const slot = session.slotId;
+if (session.resume) {
+  const st = session.resume.state as TerrestreState;
+  day = st.day;
+  hour = st.hour;
+  body = placeAt(near(st.at.x, st.at.z), st.at.x, st.at.y + 0.01, st.at.z) ?? body;
+  if (typeof st.yaw === "number") yaw = st.yaw;
+  domenica.restore(st.member);
+  say(`Partida ${session.resume.id} recuperada: ${session.resume.summary.place}`, 5);
+}
+function saveNow(): boolean {
+  autoSave.saved(performance.now() / 1000);
+  if (!slot || micro) return false;
+  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() } };
+  const r = book.save(slot, { level: TERRESTRE_LEVEL, boardDay: day, summary: { vehicle: "Santuario 1", place: areaById.get(body.area)?.label ?? "Hielo" }, state });
+  return r.ok;
+}
+autoSave.saved(performance.now() / 1000);
+setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
+document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
+window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { crownPlay, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: () => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[0]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: () => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[0]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

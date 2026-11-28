@@ -28,7 +28,7 @@ Compartido por todos los santuarios (reglas.md §5.3: todos equivalentes). No co
   Doménica y barras de Saciedad, Forma, Calma y Compañía, desde el 2026-11-11/13). El reinicio a lo real
   (`REAL_ONLY`, 2026-11-16) cambió ese interior por la Starship, que no las mostraba; el santuario 1 nació después con
   `domenica` (sus recompensas) pero sin enseñarlas. El dominio (`crew/domain/crew-member.ts`) nunca se quitó.
-- Ocultas con el reto, Tareas, Áreas, Misiones y ajustes. No se guardan aún en la partida en 1 y 3 (en 6 sí, con el hábitat).
+- Ocultas con el reto, Tareas, Áreas, Misiones y ajustes. Se guardan con la partida en 1, 3 y 6 ([partidas.md](partidas.md)).
 
 ## 2. La guía de misiones (`ui/mission-guide.ts`, `ui/mission-guide.css`, `adapters/three/guide-beacon.ts`)
 

@@ -1239,6 +1239,8 @@ if (session.resume) {
 } else if (!slot) say("Las ranuras de partidas están llenas: esta partida no se guarda (borra una en el engranaje del inicio)", 6);
 let lastSaved: { reason: string; ok: boolean; why?: string } | undefined;
 if (session.resume) for (const n of (session.resume.state as AerialState).posts ?? []) passed.add(n);
+// Her needs as they were (a game saved before they were kept starts with a new game's).
+if (session.resume) domenica.restore((session.resume.state as AerialState).member);
 const crowd = new TrainerCrowd(L, stages, TRAINERS, hour());
 scene.add(crowd.root);
 function saveNow(reason: string): boolean {
@@ -1248,7 +1250,7 @@ function saveNow(reason: string): boolean {
   const from = mode.kind === "vuelo" ? (mode.legs[0]!.from as IslandId) : mode.kind === "mano" ? mode.from : undefined;
   const at = from ? byPoint.get(islandById.get(from)!.arrival)! : body;
   const isl = from ?? island();
-  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b) };
+  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), member: domenica.snapshot() };
   const area = L.areas.find((a) => a.id === body.area)?.label ?? ISLAND_NAME[isl];
   const r = book.save(slot, { level: AERIAL_LEVEL, boardDay: boardDayOf(days), summary: { vehicle: ISLAND_NAME[isl], place: area }, state });
   lastSaved = { reason, ok: r.ok, ...(r.ok ? {} : { why: r.why }) };
@@ -1803,6 +1805,8 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   },
   hallCarpets,
   passGate,
+  /** Test hook: her needs (saved with the game). */
+  domenica,
   /** Test hook: what is drawn at a point of the screen (its names up to the scene). */
   pick(px: number, py: number) {
     const ray = new THREE.Raycaster();

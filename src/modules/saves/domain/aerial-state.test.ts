@@ -18,5 +18,7 @@ describe("the aerial sanctuary's saved state (level 3)", () => {
     expect(checkAerialState({ ...ok, posts: [1, 2] })).toBeUndefined();
     expect(checkAerialState({ ...ok, posts: [0] })).toBe("puestos ilegibles");
     expect(checkAerialState({ ...ok, posts: "1" })).toBe("puestos ilegibles");
+    expect(checkAerialState({ ...ok, member: { satiety: 0.4, loneliness: 0.2, fitness: 0.6 } })).toBeUndefined();
+    expect(checkAerialState({ ...ok, member: "x" })).toBe("necesidades ilegibles");
   });
 });

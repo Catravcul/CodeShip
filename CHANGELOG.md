@@ -9,7 +9,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   arriba a la izquierda, y debajo Saciedad, Compañía y Fuerza física de Doménica en los santuarios 1, 3 y 6 y en el
   microcosmos. **Misiones con la guía del microcosmos** (plano de colores, «Ir», flecha y haz) en el 1 y el 3 (la
   iniciación). **Microcosmos**: el portal ofrece «Salir por el portal» y ya no congela el juego al salir
-  ([hud.md](docs/design/hud.md)).
+  ([hud.md](docs/design/hud.md)). Las necesidades se guardan en la partida del 1 (que ahora se guarda y se reanuda) y
+  del 3, como en el 6 ([partidas.md](docs/design/partidas.md)).
 - **Santuario 3, la abeja de la pupa**: la larva ya no se sale de la celda: es una C segmentada en el fondo que crece
   hasta llenarlo; la prepupa se desenrosca y se pone de pie con la cabeza al opérculo y la pupa se forma dentro; las alas
   se despliegan al salir. Prueba que cada caja de cada etapa cabe en la celda ([pupa-abeja.md](docs/design/pupa-abeja.md)).

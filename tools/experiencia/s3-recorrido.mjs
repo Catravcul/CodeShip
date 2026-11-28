@@ -24,7 +24,7 @@ const s3 = (p) =>
     const c = window.codeshipS3;
     if (!c) return null;
     const bar = document.querySelector(".s3-bar");
-    return { body: c.body, mode: c.mode, island: c.island, near: c.near, third: c.thirdPerson, bar: bar && !bar.classList.contains("hidden") ? bar.textContent : "", stop: !!bar?.querySelector(".jb-stop:not([hidden])"), toast: document.querySelector(".s3-ui .cab-toast.on")?.textContent ?? "", craftY: c.craftY(), cabY: c.cabY("lanzadera-arbol"), move: !!document.querySelector(".vstick.s3-move")?.checkVisibility(), look: !!document.querySelector(".vstick.s3-look")?.checkVisibility() };
+    return { body: c.body, mode: c.mode, place: c.place, island: c.island, near: c.near, third: c.thirdPerson, bar: bar && !bar.classList.contains("hidden") ? bar.textContent : "", stop: !!bar?.querySelector(".jb-stop:not([hidden])"), toast: document.querySelector(".s3-ui .cab-toast.on")?.textContent ?? "", craftY: c.craftY(), cabY: c.cabY("lanzadera-arbol"), move: !!document.querySelector(".vstick.s3-move")?.checkVisibility(), look: !!document.querySelector(".vstick.s3-look")?.checkVisibility() };
   });
 
 /** Wait (polling the scene) until `ok(state)`, at most `ms`; returns the last state. */
@@ -50,6 +50,8 @@ async function track(j, ok, ms, maxMs) {
   let worst = 0;
   let at = "";
   let moved = Date.now();
+  /** Gates passed walking (her «Ir» through a gate of the mountain: the scene changes, montana-hueca.md E14). */
+  const gates = [];
   while (!ok(s) && (Date.now() - t0 < ms || (Date.now() - moved < 60000 && Date.now() - t0 < 1500000))) {
     const a = s;
     const ta = Date.now();
@@ -57,6 +59,12 @@ async function track(j, ok, ms, maxMs) {
     s = await s3(j.page);
     const d = Math.hypot(s.body.x - a.body.x, s.body.y - a.body.y, s.body.z - a.body.z);
     if (d > 0.05) moved = Date.now();
+    // Through a gate she goes from one scene to the other (outside ↔ the hall): a legitimate jump, the only one; the
+    // jumps are measured within each scene.
+    if (a.place && s.place && a.place !== s.place) {
+      gates.push({ from: a.place, to: s.place, walking: a.mode === "ruta" || s.mode === "ruta" });
+      continue;
+    }
     const v0 = d / Math.max(0.3, (Date.now() - ta) / 1000);
     // On a carpet of the hollow mountain she flies at up to its 12 m/s cruise (montana-hueca.md; the samples' timing
     // jitters by a few hundred ms): faster than 20 m/s is a jump.
@@ -64,7 +72,7 @@ async function track(j, ok, ms, maxMs) {
     if (v > worst) at = `de (${a.body.x.toFixed(1)}, ${a.body.y.toFixed(2)}, ${a.body.z.toFixed(1)}) a (${s.body.x.toFixed(1)}, ${s.body.y.toFixed(2)}, ${s.body.z.toFixed(1)}) en ${Date.now() - ta} ms`;
     worst = Math.max(worst, v);
   }
-  return { s, worst, at, ok: worst <= maxMs };
+  return { s, worst, at, gates, ok: worst <= maxMs };
 }
 
 /** Turn the camera with its stick (visible drags) until it looks at a prop of the layout. */
@@ -135,7 +143,8 @@ export async function s3Recorrido(j) {
   j.check("«Ir» la lleva andando (barra del viaje con «Parar»; sin joystick de moverse)", s2.mode === "ruta" && s2.stop && !s2.move, JSON.stringify({ mode: s2.mode, bar: s2.bar, move: s2.move }));
   const w1 = await track(j, (s) => s.mode === "libre", 330000, 3);
   const post2 = await p.evaluate(() => window.codeshipS3.layout.machines.filter((m) => m.post === 2).map((m) => m.id));
-  j.check("llega al puesto 2 sin saltos (nunca más rápido que andando)", post2.includes(w1.s.near) && w1.ok, `${w1.s.near} · ${w1.worst.toFixed(2)} m/s ${w1.at}`);
+  j.check("llega al puesto 2 sin saltos (nunca más rápido que andando; el paso de compuerta cambia de escena)", post2.includes(w1.s.near) && w1.ok, `${w1.s.near} · ${w1.worst.toFixed(2)} m/s ${w1.at}`);
+  j.check("el camino al puesto 2 entra en la montaña andando por una compuerta", w1.gates.some((g) => g.from === "fuera" && g.to === "dentro" && g.walking), JSON.stringify(w1.gates));
   await capture(j, "puesto", "Santuario 3: el puesto 2 y su tarjeta");
   const act = await j.interactionLabel();
   j.check("junto al puesto, el botón naranja del santuario 1: «Reto: <puesto>» (ui/interaction.ts)", /^Reto: /.test(act), act);
@@ -181,16 +190,20 @@ export async function s3Recorrido(j) {
 
   // 6. Áreas: «Ir» to the Electron's crown: walk to the lift, ride it, step out at 182 m.
   await j.tap(".areas-btn", "Áreas");
-  // The shared scope (areas.md): the island, then its buildings and floors, as sanctuary 1's buildings and caps.
+  // Sanctuary 3 has no repeated services (areas.md, 2026-11-28): the gear holds only Viaje/Teletransporte, and the list
+  // shows every area of every island, with its category chips.
   await j.tap(".areas-window .ar-view", "Ajustes de áreas");
-  const groups = await p.evaluate(() => ({ b: [...document.querySelectorAll('.areas-window [data-scope-kind="edificio"]')].map((x) => x.dataset.scopeId), f: [...document.querySelectorAll('.areas-window [data-scope-kind="piso"]')].map((x) => x.dataset.scopeId), isle: document.querySelectorAll(".areas-window [data-vehicle]").length }));
-  j.check("Áreas del santuario 3: el engranaje lista la isla, el edificio-árbol y sus dos niveles", groups.isle > 0 && groups.b.includes("lanzadera-arbol") && groups.f.join() === "lanzadera-arbol:nivel-1,lanzadera-arbol:nivel-2", JSON.stringify(groups));
-  await capture(j, "areas-alcance", "Santuario 3: el alcance de Áreas (isla, edificio, piso)");
-  await j.tap('.areas-window [data-scope-kind="piso"][data-scope-id="lanzadera-arbol:nivel-1"]', "Nivel 1");
+  const gear = await p.evaluate(() => ({ travel: document.querySelectorAll(".areas-window [data-travel]").length, isle: document.querySelectorAll(".areas-window [data-vehicle]").length, scope: document.querySelectorAll(".areas-window [data-scope-kind]").length }));
+  j.check("Áreas del santuario 3: el engranaje solo tiene Viaje/Teletransporte (sin isla ni edificio)", gear.travel === 2 && gear.isle === 0 && gear.scope === 0, JSON.stringify(gear));
+  await capture(j, "areas-alcance", "Santuario 3: los ajustes de Áreas (solo viaje o teletransporte)");
   await j.tap(".areas-window .ar-view", "Volver al mapa de áreas");
-  const lvl = await p.evaluate(() => [...document.querySelectorAll(".areas-window [data-area]")].map((b) => b.dataset.area));
-  j.check("con el nivel 1 elegido, solo sus pisos y miradores", lvl.length >= 3 && lvl.every((a) => /-1-\d$/.test(a)), lvl.join(", "));
-  await j.areasScope("", "", "Todo: la isla");
+  const all = await p.evaluate(() => {
+    const isle = new Map(window.codeshipS3.layout.areas.map((a) => [a.id, a.island]));
+    const areas = [...document.querySelectorAll(".areas-window [data-area]")].map((b) => b.dataset.area);
+    return { areas, isles: [...new Set(areas.map((a) => isle.get(a)))], chips: document.querySelectorAll(".areas-window [data-cat]").length };
+  });
+  const isles = new Set(all.isles);
+  j.check("la lista enseña todo el santuario (varias islas) con sus chips de categoría", isles.size >= 3 && all.chips > 1 && all.areas.includes("lanzadera-arbol:plataforma"), `${isles.size} islas · ${all.areas.length} áreas · ${all.chips} chips`);
   await j.tap('.areas-window [data-pick="lanzadera-arbol:plataforma"]', "Plataforma de lanzamiento en el mapa");
   await capture(j, "areas", "Santuario 3: las áreas de la lanzadera");
   await j.tap('.areas-window [data-area="lanzadera-arbol:plataforma"]', "Ir: Plataforma de lanzamiento");

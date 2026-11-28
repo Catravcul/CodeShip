@@ -53,10 +53,10 @@ const scene = (p) =>
  * 9:12, while the trainers are still at their posts (a post takes about half an hour of the board clock).
  */
 async function morning(j) {
-  await j.page.evaluate(() => {
-    const c = window.codeshipS3;
-    if (c.hour > 9.5 || c.hour < 9) c.setHour(9.2);
-  });
+  // Always the jump (the next 9:12 if past it): a jump of the clock settles every trainer where her day puts her, at
+  // her post; without it, a trainer still crossing the hall (its walks are long: montana-hueca.md) kept the post waiting
+  // until lunch on a slow runner (PX-46 on CI run 46137612853).
+  await j.page.evaluate(() => window.codeshipS3.setHour(9.2));
 }
 
 async function goPost(j, n, title, keepHour = false) {
@@ -75,6 +75,13 @@ async function goPost(j, n, title, keepHour = false) {
  */
 async function doPost(j, n, title, label, expectThings) {
   const p = j.page;
+  // The board clock runs about an hour a minute: on a slow runner the way here can eat the morning, and from 10:45 the
+  // trainer leaves for lunch. Late, she plays on the next 9:12 (the jump puts the trainer back at her post).
+  if ((await p.evaluate(() => window.codeshipS3.hour)) > 10.3) {
+    await morning(j);
+    await j.trainerAtPost(n);
+    await j.showPanel(".s3-ui .cm-who");
+  }
   const who = (await j.texts(".s3-ui .cab-machine:not(.hidden) .cm-who"))[0] ?? "";
   await j.tap('.s3-ui .cab-machine:not(.hidden) [data-act="reto"]', `Empezar el reto: ${title}`);
   await j.waitDuel();
@@ -321,7 +328,9 @@ export async function s3Iniciacion(j) {
     if (fwdNow < fwdWant) await tapPad("Cíclico adelante");
     else if (fwdNow > fwdWant) await tapPad("Cíclico atrás");
     // Hovering short of the pad: a nudge of cyclic, then level it again (a pilot's small corrections).
-    if (high && d > 6 && d <= 32 && !(h.ask.up < 0 && d < 9.5) && Math.hypot(h.vFwd, h.vSide) < 0.8 && h.ask.fwd === 0 && h.ask.side === 0) {
+    // At any height clear of what stands round the deck (≥ 4 m over it): low down, a nudge is quicker than climbing back
+    // up to come round again (CI run 46117242755 hovered 9 m off the centre, going up and down, until the time ran out).
+    if (h.y > dest.y + 4 && d > 6 && d <= 32 && !(h.ask.up < 0 && d < 9.5) && Math.hypot(h.vFwd, h.vSide) < 0.8 && h.ask.fwd === 0 && h.ask.side === 0) {
       // The pad ahead (+) or behind, and to her left (+) or right: a nudge along the longer of the two.
       const ahead = d * Math.cos(r);
       const left = d * Math.sin(r);
@@ -353,7 +362,9 @@ export async function s3Iniciacion(j) {
     // while within 9,5 m: with one edge at 8 m, a drift across it sent her back up and down again until the time ran
     // out (CI run 45888147207, 7,9 m from the centre).
     const over = d < 8 || (d < 9.5 && h.ask.up < 0);
-    const upWant = over && Math.hypot(h.vFwd, h.vSide) < 1 ? (h.y - dest.y > 15 ? -3 : -1) : !over && d < 600 && h.y < dest.y + 55 ? 2 : 0;
+    // Within 32 m and not yet over it she holds her height, at least 6 m over the deck (the nudges above bring her over
+    // it); farther, she climbs to cruise.
+    const upWant = over && Math.hypot(h.vFwd, h.vSide) < 1 ? (h.y - dest.y > 15 ? -3 : -1) : !over && ((d > 32 && d < 600 && h.y < dest.y + 55) || (d <= 32 && h.y < dest.y + 6)) ? 2 : 0;
     if (h.ask.up > upWant) await tapPad("Colectivo abajo: bajar");
     else if (h.ask.up < upWant) await tapPad("Colectivo arriba: subir");
     await p.waitForTimeout(500);

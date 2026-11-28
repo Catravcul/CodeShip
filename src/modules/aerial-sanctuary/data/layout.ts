@@ -81,7 +81,9 @@ export interface MachineDef {
   /** For a carpet station (kind «alfombra»): its id (data/montana.ts). */
   readonly station?: string;
   /** Where she lies or sits to use it, when it is a piece of sanctuary 1's furniture (a bunk, a table: data/montana.ts). */
-  readonly seat?: { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number };
+  readonly seat?: { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly up?: { readonly x: number; readonly y: number; readonly z: number } };
+  /** Its up, when it is not the world's: on a wall (the residence on the wall, data/residencia-pared.ts) it is reached in 3D. */
+  readonly up?: { readonly x: number; readonly y: number; readonly z: number };
 }
 
 export interface LiftDef {

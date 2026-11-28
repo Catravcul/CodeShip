@@ -21,12 +21,12 @@ describe("el alcance de Áreas del santuario 3: isla → edificio → piso (Ber�
     expect(s.of("entrenamiento:nbl")).toEqual(nbl);
     expect(s.of("entrenamiento:nbl-control")).toEqual(nbl);
     expect(s.of("astronautas:piso-1")).toEqual(nbl);
-    expect(s.of("entrenamiento:residencia")).toEqual({ edificio: "torre:ciencias", piso: "torre:ciencias:cima" });
+    expect(s.of("entrenamiento:residencia")).toEqual({ edificio: "torre:residencia" });
     expect(s.of("entrenamiento:servicios:pie")).toEqual({ edificio: "torre:servicios", piso: "torre:entrenamiento:servicios:pie" });
     expect(s.of("entrenamiento:helipuerto")).toBeUndefined();
     expect(s.of("entrenamiento:compuerta-sur")).toBeUndefined();
     const ids = s.scopes[0]!.options.map((o) => o.id);
-    expect(ids).toEqual(expect.arrayContaining(["torre:servicios", "torre:entrenamiento", "torre:ciencias", "torre:produccion", "torre:campos", "torre:astronautas", "torre:astronautas-salas"]));
+    expect(ids).toEqual(expect.arrayContaining(["torre:servicios", "torre:entrenamiento", "torre:ciencias", "torre:produccion", "torre:campos", "torre:astronautas", "torre:astronautas-salas", "torre:residencia"]));
   });
   it("una isla sin edificios (el glaciar) no tiene alcance propio: solo «Toda la isla»", () => {
     expect(s3AreaScopes(L.areas.filter((a) => a.island === "glaciar")).scopes).toEqual([]);

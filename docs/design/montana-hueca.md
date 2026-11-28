@@ -57,14 +57,14 @@ Campos) con **sus pisos, muebles, troncos de agua, anillos, bases y estaciones**
 `buildTowers` (el mismo código que construye el santuario 1, sin casquetes, mar ni globo) y `buildS1Scene` los dibuja.
 `montana.test.ts` comprueba que son los mismos (pisos, alturas, cima). Sus reglas: [edificios-y-pisos.md](edificios-y-pisos.md).
 El hielo al pie de cada tronco (`<torre>:tronco` en el santuario 1) es aquí su base en el lago,
-`entrenamiento:<torre>:pie` («Base de …»), y así lo dice el cartel. Los servicios del campus (Residencia, Clínica…) llevan
-a su piso del santuario 1, y el cartel dice el nombre de ese piso (Residencia (cima), Hospital, Laboratorios…).
+`entrenamiento:<torre>:pie` («Base de …»), y así lo dice el cartel. Los servicios del campus (Clínica, Laboratorio…) llevan
+a su piso del santuario 1, y el cartel dice el nombre de ese piso (Hospital, Laboratorios…); la residencia está en el muro norte.
 
 **Columnas** (Berón: «los árboles edificio que no tienen un piso gigante deben llegar al techo para servir de columnas»):
 los edificios sin cima siguen con su tronco de agua, su acrílico y sus postes hasta el techo (`buildTowers` `trunkTo`,
 `columnTop`: la parte más baja del techo sobre su cuadrado; un remate de paneles lo une con la cara inclinada). No tienen
 techo ni estación de copa propios; las alfombras los rodean (`carpetRoute`). Ciencias, con la residencia en su cima, no
-es columna (la rama `s3-gravedad` lleva la residencia a la pared).
+es columna (tiene su cima del santuario 1; el servicio de dormir está en la residencia del muro norte).
 
 **Pisos de entrenamiento** (los «pisos especiales» del santuario 3): dos edificios-árbol más con las reglas del santuario
 1 (`TRAINING_TOWERS`), al oeste, en el hueco del anillo. Cada piso crece a la medida de su sala (`TowerSpec.square`) y la
@@ -79,8 +79,12 @@ sala real se construye encima (`buildRoom`; el suelo del piso se abre donde est�
 gigantes»): insectario, colmenas y cámaras de cría; aquí se crían y amansan los insectos de la nave (ficción sobre salas
 reales de cría de insectos).
 
-**Servicios del campus en los pisos del santuario 1 que los hacen** (`CAMPUS_IN_S1`): dormir en un aposento libre de la
-cima de Ciencias (en la litera: `MachineDef.seat`), comer en el comedor del piso 1 de Servicios (sentada a la mesa),
+**Residencia en el muro norte** (Berón 2026-11-28; [gravedad-s3.md](gravedad-s3.md), regla E17): un piso gigante sobre
+el muro, del suelo de la orilla al techo, con las habitaciones de la residencia del santuario 1 tal cual (litera,
+mesilla, armario, esterilla) giradas para que su suelo sea el muro. Se llega volando o andando por la pared con el
+control gravitatorio; su estación de alfombras está en su pie. Allí se duerme (+8 h) en una litera de una habitación libre.
+
+**Servicios del campus en los pisos del santuario 1 que los hacen** (`CAMPUS_IN_S1`): comer en el comedor del piso 1 de Servicios (sentada a la mesa),
 clínica en el hospital de aislamiento, aulas y biblioteca en la cima de Ciencias, laboratorio en sus laboratorios,
 huerto en el piso de textil y huerto de Producción, taller en su mecánica, asambleas en la sala de comisión de
 Servicios. Sus retos son los de siempre (`CAMPUS_RETOS`).
@@ -139,5 +143,5 @@ Hasta la v3 había una Starship de pie en el lago, con pasarela, esclusa y estac
 que no vuelve.
 
 ![La nave desde el muelle de la compuerta sur](../screenshots/s3m-nave-movil.png) ![Alfombras entre edificios: Áreas de la nave](../screenshots/s3m-alfombras-areas-movil.png)
-![La NBL en su piso](../screenshots/s3m-nbl-piso-movil.png) ![La residencia en la cima de Ciencias](../screenshots/s3m-residencia-movil.png)
+![La NBL en su piso](../screenshots/s3m-nbl-piso-movil.png) ![La residencia en el muro norte](../screenshots/s3g-posada-pared-movil.png)
 ![El bosque del Carbonífero en la orilla](../screenshots/s3m-orilla-insectos-movil.png) ![La compuerta sur desde el sendero](../screenshots/s3m-compuerta-fuera-movil.png)

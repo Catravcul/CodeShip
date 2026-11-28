@@ -5,7 +5,7 @@
 
 **Antes de cambiar algo del santuario 3, leer esto.** Cada elemento tiene su prueba (vitest) o su recorrido (PX). La
 prueba de inventario [`data/inventario.test.ts`](../../src/modules/aerial-sanctuary/data/inventario.test.ts) tiene una
-comprobación por sección (§1–§12): si un cambio pierde un elemento clave, falla y dice cuál. **Quitar algo a propósito**
+comprobación por sección (§1–§13): si un cambio pierde un elemento clave, falla y dice cuál. **Quitar algo a propósito**
 (porque Berón lo pidió) se hace en el mismo commit en las tres partes: el código, esta lista (a «Retirado», con fecha y
 cita) y su comprobación en el inventario. Rutas de código relativas a `src/modules/aerial-sanctuary/` salvo que se diga.
 
@@ -23,6 +23,7 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
    flora y fauna reales a tamaño real,          ├─ 7 edificios-árbol (5 del santuario 1 tal cual + 2 de entrenamiento):
    cabaña con censo y mesa de campo,            │  los sin piso gigante son columnas hasta el techo
    3 compuertas en la cara sur ──── «Entrar» ──►├─ Muelles de las 3 compuertas («Salir»), con estación de alfombras
+                                                ├─ Residencia en el muro norte, del suelo al techo (control gravitatorio)
                                                 └─ Centro libre (45 m): la pupa de la abeja, su galería, su muelle y su
                                                    jardín de tierra con helechos gigantes
 ```
@@ -65,8 +66,8 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 - **Dos de entrenamiento** con sus reglas (`TRAINING_TOWERS`): «Entrenamiento de astronautas» y «Simuladores y control».
 - **Columnas hasta el techo**: los que no tienen piso gigante (cima) siguen con su tronco de agua, acrílico y postes hasta
   el techo de la pirámide (`buildTowers` `trunkTo`, `columnTop`); sin techo ni estación de copa propios (2026-11-28 «deben
-  llegar al techo para servir de columnas»). El de Ciencias, con la residencia en su cima, no (lo lleva la rama
-  `s3-gravedad`: la residencia como piso gigante en la pared hasta el techo, con control gravitatorio).
+  llegar al techo para servir de columnas»). El de Ciencias tiene su cima del santuario 1 (los castillos de su
+  residencia, tal cual), así que no es columna; el servicio de dormir del santuario 3 está en la residencia del muro (§13).
 - Reglas E1–E16: [edificios-y-pisos.md](edificios-y-pisos.md). Prueba: inventario §4, `montana.test.ts`.
 
 ## §5 Pisos y salas
@@ -75,7 +76,7 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 |---|---|---|
 | NBL, SVMF (maquetas), centrífuga, supervivencia | Entrenamiento de astronautas | inventario §5 |
 | Gimnasio + trajes, simuladores Dragon + LM, robótica + control, centro médico, **criadero** | Simuladores y control | inventario §5 |
-| Servicios del campus en los pisos del santuario 1 que los hacen: dormir (cima de Ciencias), comer, clínica, aulas, biblioteca, laboratorio, huerto, taller, asambleas (`CAMPUS_IN_S1`) | Edificios del santuario 1 | inventario §5, `montana.test.ts` |
+| Servicios del campus en los pisos del santuario 1 que los hacen: comer, clínica, aulas, biblioteca, laboratorio, huerto, taller, asambleas (`CAMPUS_IN_S1`) | Edificios del santuario 1 | inventario §5, `montana.test.ts` |
 | Tablón del censo de la nave (insectos gigantes, Carbonífero, larvas por etapa) | Criadero | inventario §5; PX-51 |
 
 Detalle de las salas: [santuario3-detalle.md](santuario3-detalle.md) (PX-49), [santuario3-puestos.md](santuario3-puestos.md).
@@ -147,8 +148,14 @@ Detalle: [bioma-s3.md](bioma-s3.md), [carbonifero.md](carbonifero.md).
 | Lanzamiento y paso al santuario 6 | Falcon 9 / Dragon, cita con la Starship en órbita | [santuario3-lanzamiento.md](santuario3-lanzamiento.md); PX-48 |
 | Interfaz | Mandos de la Switch, Tareas («+»), Áreas («−») con filtros y alcance isla → edificio → piso, ventana de alfombras, etiqueta de la etapa de la pupa o de la larva, tablones del censo | [santuario3-escena.md](santuario3-escena.md); PX-45, PX-51 |
 
-**En otras ramas a la vez (2026-11-28)**: `s3-gravedad` (control gravitatorio: andar por las paredes y volar; la
-residencia como piso gigante en la pared hasta el techo, con camas para dormir) y `s3-hud-misiones` (los paneles de
+## §13 Control gravitatorio y residencia en la pared (ficción)
+
+| Elemento | Detalle | Petición | Prueba / recorrido |
+|---|---|---|---|
+| **Control gravitatorio** | ZR «Gravedad»: andar por paredes y techos (su abajo pasa a ser la normal, cámara y joystick con ella, transición suave); A despega y **vuela** (A sube, B baja); se posa en lo que toca; apagado, cae. Fuera y dentro; las colisiones del mismo `WalkIndex`; el techo de la pirámide como campo de alturas (`ceilingAt`) | 2026-11-28 «los humanos pueden volar… caminar sobre las paredes… subproducto de su control gravitatorio» | `domain/gravity-control.test.ts`, inventario §13; [gravedad-s3.md](gravedad-s3.md) |
+| **Residencia en el muro norte** (E17) | Piso gigante del suelo al techo con las habitaciones de la residencia del santuario 1 tal cual sobre el muro; estación de alfombras en su pie; se llega volando o por la pared; se duerme en su litera (+8 h) | 2026-11-28 «el piso gigante de residencia… llegar al techo… ocupar las camas para dormir» | `residencia-pared.test.ts` (vuela y anda hasta la cama), inventario §13; revisión en vivo en [gravedad-s3.md](gravedad-s3.md) |
+
+**En otras ramas a la vez (2026-11-28)**: `s3-hud-misiones` (los paneles de
 ubicación como texto pequeño sin fondo en una esquina, como la primera interfaz de pilotaje; las barras de hambre,
 compañía y fuerza; misiones con el modal, el mapa y la flecha del microcosmos de Platón; la salida del microcosmos por el
 portal). Al fusionarlas, añadir aquí sus elementos y sus comprobaciones.

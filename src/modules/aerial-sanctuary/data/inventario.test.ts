@@ -15,6 +15,7 @@ import { carbonHallGeo, hallGeo } from "../application/biome-life";
 import { TRAINERS } from "./trainers";
 import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
+import { GRAVITY_CONTROL } from "../domain/gravity-control";
 
 /**
  * THE INVENTORY OF SANCTUARY 3 (docs/design/santuario3-estructura.md; Berón 2026-11-28: «utilízalo para detallar en docs
@@ -121,5 +122,17 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
   it("§12 Personas y retos: las entrenadoras y cada reto trazado como compuesto", () => {
     expect(TRAINERS.length).toBeGreaterThanOrEqual(15);
     expect(RETO_COMPOUNDS.length).toBeGreaterThan(10);
+  });
+
+  it("§13 Control gravitatorio y residencia en el muro norte: del suelo al techo, la cama arriba, que se alcanza en 3D", () => {
+    expect(GRAVITY_CONTROL.flyMs).toBeGreaterThan(0);
+    const res = plan.residencia;
+    expect(res.board.y1).toBeGreaterThan(ceilingAt(HOLLOW.x, HOLLOW.z + NAVE.half - 1) - 1.5);
+    expect(res.rooms.length).toBeGreaterThan(40);
+    const bed = L.machines.find((m) => m.id === "residencia-cama");
+    expect(bed?.area).toBe("entrenamiento:residencia");
+    expect(bed?.up && bed.seat?.up).toBeTruthy();
+    expect(plan.stations.some((s) => s.tower === "residencia" && s.reach === "santuario")).toBe(true);
+    expect(Object.keys(CAMPUS_IN_S1)).not.toContain("residencia");
   });
 });

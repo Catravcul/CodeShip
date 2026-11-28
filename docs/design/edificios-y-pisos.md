@@ -24,6 +24,7 @@ cada regla está en [reglas.md](reglas.md) §2; aquí, su número, en qué consi
 | E14 | **Paso de puertas y compuertas**: el mayor vehículo o animal + 2 m a cada lado y por encima, calculado de los datos (si crece la fauna, crece el paso) | `paso.ts`, `reglas.test.ts` | `GATE_PASSAGE`, `montana.test.ts` |
 | E15 | **Los árboles parecen árboles** | — (edificios-árbol con pisos) | sustituida (2026-11-28): los edificios son los del santuario 1, con su tronco de agua y sus pisos de madera |
 | E16 | **Centro libre** (solo santuario 3): nada en 45 m alrededor del centro de la nave, del lago al techo, salvo la pupa de la abeja con su galería y su muelle ([pupa-abeja.md](pupa-abeja.md)) | — | `CENTRE_FREE_M`, `montana.test.ts` |
+| E17 | **Pisos en pared** (solo santuario 3, Berón 2026-11-28): un piso gigante puede construirse sobre un muro interior de la nave, del suelo al techo; su «suelo» es el muro (su normal es el arriba de quien lo pisa) y sus salas son las del santuario 1 tal cual, giradas un cuarto de vuelta; solo se llega con el control gravitatorio (volando o andando por la pared, [gravedad-s3.md](gravedad-s3.md)), así que no lleva caminos del grafo: su estación de alfombras está en su pie. No cuenta para E12 (llega al techo a propósito). Hoy: la residencia en el muro norte | — | `residencia-pared.test.ts` (del suelo al techo, salas sin pisarse, la cama se alcanza volando y andando por el muro) |
 
 Al añadir una regla de edificios, se añade aquí con su número y su prueba.
 

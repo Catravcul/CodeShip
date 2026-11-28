@@ -115,10 +115,11 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
 | Botón | Santuario 1 | Santuario 3 | Naves (0 g) |
 | --- | --- | --- | --- |
 | Cruceta ↑ / ↓ | Acercar / Alejar | Acercar / Alejar | Acercar / Alejar |
-| B | Correr (sprint; en el agua, crol) | Correr | apagado |
-| A | Saltar | Saltar | apagado |
+| B | Correr (sprint; en el agua, crol) | Correr; volando, **Bajar** (mantener) | apagado |
+| A | Saltar | Saltar; con el control gravitatorio, **Volar** (despega); volando, **Subir** (mantener) | apagado |
 | X | Trepar | Trepar | apagado |
-| Y, L, ZL, R, ZR, ← → | apagados | apagados | apagados |
+| ZR | apagado | **Gravedad**: el control gravitatorio ([gravedad-s3.md](gravedad-s3.md)), tecla G | apagado |
+| Y, L, ZL, R, ← → | apagados | apagados | apagados |
 | «+» | Misiones | Tareas | Tareas |
 | «−» | Áreas | Áreas | Áreas |
 | Captura | Vista (1.ª/3.ª) | Vista | Vista |

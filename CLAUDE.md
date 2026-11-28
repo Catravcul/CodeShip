@@ -8,7 +8,8 @@ El diseñador es Berón; escribe en español: responder en español, corto.
 1. [docs/architecture.md](docs/architecture.md): mapa del código, comandos y patrones.
 2. [docs/design/reglas.md](docs/design/reglas.md): reglas de diseño sin excepciones; su lista se revisa en cada rama.
 3. [CHANGELOG.md](CHANGELOG.md): qué cambió últimamente. Añade una línea al terminar algo visible.
-4. El documento de diseño del sistema que toques (`docs/design/<sistema>.md`).
+4. El documento de diseño del sistema que toques (`docs/design/<sistema>.md`); en el santuario 3, primero
+   [docs/design/santuario3-estructura.md](docs/design/santuario3-estructura.md) (todo lo que debe tener, con su prueba de inventario).
 
 ## Cómo se trabaja aquí
 

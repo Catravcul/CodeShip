@@ -124,8 +124,7 @@ export interface Prop {
     | "il76"
     | "scott-tent"
     | "snowmobile"
-    | "snow-wall"
-    | "lake-starship";
+    | "snow-wall";
   readonly x: number;
   readonly y: number;
   readonly z: number;
@@ -173,7 +172,7 @@ export interface S3Layout {
   readonly installedTables: number;
   /** The real equipment, furniture and fixtures of the training island at true size (data/fixtures.ts). */
   readonly fixtures: readonly PlacedFixture[];
-  /** The hollow mountain's campus: its giant trees, carpet stations and the flooded Starship (data/montana.ts). */
+  /** The hollow mountain's campus: its giant trees, carpet stations and the bee's pupa (data/montana.ts). */
   readonly hollow: HollowPlan;
   /** Walks that must go through (each sub-room and platform is walkable: reglas.md §2.1). */
   readonly walkChecks: readonly WalkCheck[];
@@ -1126,7 +1125,7 @@ export function buildLayout(k = 1): S3Layout {
   pads.push(biome.pad);
 
   const islands: IslandDef[] = [
-    { id: "entrenamiento", name: "Campus de la montaña", desc: "El campus de los astronautas dentro de la montaña hueca: las instalaciones reales de formación (la piscina NBL, la centrífuga, las maquetas, el control de misión, el centro médico) y los servicios del campus (residencia, restaurante, clínica, aulas, biblioteca, laboratorio, crianza, huerto, taller) en los edificios-árbol del santuario 1 tal cual (y dos más con los pisos de entrenamiento), y el Starship inundado: una nave excavada bajo el nivel del mar. Se entra por las compuertas de la cara sur", reality: "ficcion", source: S.ours, rect: around(HOLLOW.x, HOLLOW.z, INNER_HALF), deckY: hy, pad: pads[0]!, arrival: "entrenamiento:helipuerto:centro", nav: "m:nav-entrenamiento" },
+    { id: "entrenamiento", name: "Campus de la montaña", desc: "El campus de los astronautas dentro de la montaña hueca: las instalaciones reales de formación (la piscina NBL, la centrífuga, las maquetas, el control de misión, el centro médico) y los servicios del campus (residencia, restaurante, clínica, aulas, biblioteca, laboratorio, crianza, huerto, taller) en los edificios-árbol del santuario 1 tal cual (y dos más con los pisos de entrenamiento) y la pupa de la abeja: una nave excavada bajo el nivel del mar. Se entra por las compuertas de la cara sur", reality: "ficcion", source: S.ours, rect: around(HOLLOW.x, HOLLOW.z, INNER_HALF), deckY: hy, pad: pads[0]!, arrival: "entrenamiento:helipuerto:centro", nav: "m:nav-entrenamiento" },
     { id: "lanzadera", name: "Lanzadera de cohetes", desc: "El casquete de Cold Sanctuary con su edificio-árbol de agua, el ascensor del tronco y la corona del Electron en lo alto (con toda su magia)", reality: "ficcion", source: S.csBuilder, rect: around(L.x, L.z, LH * k), deckY: 0, pad: pads[1]!, arrival: "lanzadera:helipuerto", nav: "m:nav-lanzadera" },
     { id: "parque", name: "Parque energético", desc: "El casquete del parque: el árbol bajo, el campo solar, los tres E-33 de Ross Island con su parada por aves y la mareal piloto", reality: "ficcion", source: S.csBuilder, rect: around(E.x, E.z, EH * k), deckY: 0, pad: pads.find((p) => p.island === "parque")!, arrival: "parque:anden", nav: "m:nav-parque" },
     { id: "muelle", name: "Muelle aéreo", desc: "El muelle de las alfombras voladoras de Cold Sanctuary", reality: "ficcion", source: S.csBuilder, rect: around(Dk.x, Dk.z, (dz.x / 2) * k, (dz.z / 2) * k), deckY: 0, pad: pads.find((p) => p.island === "muelle")!, arrival: "muelle:pista", nav: "m:nav-muelle" },

@@ -1,5 +1,9 @@
 # El bosque del Carbonífero y sus insectos gigantes (santuario 3)
 
+> **2026-11-28 (v4)**: sus árboles crecen ahora **por toda la orilla** de la nave (tres filas en los cuatro lados) y en el
+> jardín de la pupa, y el tramo del bosque es más espeso (un árbol cada 16 m): una percha para cada insecto gigante a ≤ 40 m
+> (`data/plantas-nave.ts`, [santuario3-estructura.md](santuario3-estructura.md) §9). Las cuentas de abajo (22 + 16 + …) eran del bosque de antes.
+>
 > **2026-11-28**: el bosque y sus gigantes están **dentro de la montaña**, en un tramo de la orilla de la nave (la dirección
 > de su antigua zona, al noreste; `carbonHallGeo`, `CarbonScene` con `place`); su área es `entrenamiento:bosque-carbonifero`,
 > a pie desde el muelle de la compuerta más cercana ([montana-hueca.md](montana-hueca.md)).

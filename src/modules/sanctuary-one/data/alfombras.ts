@@ -56,7 +56,7 @@ const HIGH_OVER_M = 10;
 export const OUT_HIGH_M = 2;
 
 /** A building as a flight needs it: its middle (to go round its trunk) and its top (the sky way goes over it). */
-export type CarpetTower = Pick<TowerShape, "id" | "x" | "z" | "rootHeight">;
+export type CarpetTower = Pick<TowerShape, "id" | "x" | "z" | "rootHeight" | "column">;
 
 /** The sanctuary as the stations need it. */
 export interface StationWorld {
@@ -260,7 +260,8 @@ export function carpetStations(w: StationWorld, skyWay?: number): CarpetStation[
     // The crown's: on the roof, over the trunk; its lane straight up.
     const up = t.rootHeight + 3 + CARPET_CLEAR_M + 0.5;
     const crown = span(grid, t.x, t.z, up, up, sky);
-    if (!out.some((s) => s.id === `${t.id}:techo:alfombras`))
+    // A column (it goes on up to the hall's roof) has no roof of its own, so no crown station.
+    if (t.column === undefined && !out.some((s) => s.id === `${t.id}:techo:alfombras`))
       out.push({ id: `${t.id}:techo:alfombras`, area: `${t.id}:techo`, tower: t.id, building: t.building, kind: "copa", label: "Copa", x: t.x, y: t.rootHeight, z: t.z, out: { x: 0, z: 0 }, reach: "santuario", lane: { x: t.x, z: t.z, lo: up, hi: crown?.hi ?? up } });
     // The foot's: on the ice, the nearest spot to the ground door with open sky over it.
     // The foot is on the tree's own base (Berón 2026-11-21: «una base negra que tiene la estación de alfombras»).
@@ -392,8 +393,41 @@ export function carpetRoute(w: Pick<StationWorld, "floors" | "waters" | "solids"
       break;
     }
   }
-  // Over every crown (never needed: the sky way is clear).
+  // Round what stands in the way (sanctuary 3's columns up to its roof): by one or two points beside the columns, at
+  // the pads' heights and then at the sky way.
   sky ??= skyOf(w.towers);
+  const cols = w.towers.filter((q) => q.column !== undefined);
+  if (!across && cols.length) {
+    const vias = cols.flatMap((c) => [26, 50, 90].flatMap((r) => [[1, 1], [1, -1], [-1, 1], [-1, -1], [1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]].map(([ux, uz]) => ({ x: c.x + ux! * r, z: c.z + uz! * r }))));
+    const heights = [...new Set([...hs.slice(0, 6), ...hs.filter((_, i) => i % 12 === 0), sky])];
+    const tryWay = (h: number, ps: readonly { x: number; z: number }[]) => {
+      const from = { x: a.lane.x, y: h, z: a.lane.z, fly: true };
+      const way = [...ps.map((p) => ({ x: p.x, y: h, z: p.z, fly: true })), { x: b.lane.x, y: h, z: b.lane.z, fly: true }];
+      return clearPath(g, [from, ...way]) ? [from, ...way] : undefined;
+    };
+    const len = (ps: readonly { x: number; z: number }[]) => {
+      let d = 0;
+      let p: { x: number; z: number } = a.lane;
+      for (const q of [...ps, b.lane]) {
+        d += Math.hypot(q.x - p.x, q.z - p.z);
+        p = q;
+      }
+      return d;
+    };
+    const singles = vias.map((v) => [v]).sort((p, q) => len(p) - len(q));
+    for (const h of heights) {
+      for (const ps of singles) if ((across = tryWay(h, ps))) break;
+      if (across) break;
+    }
+    if (!across) {
+      const pairs = vias.flatMap((v) => vias.filter((u) => u !== v).map((u) => [v, u])).sort((p, q) => len(p) - len(q)).slice(0, 400);
+      for (const h of heights) {
+        for (const ps of pairs) if ((across = tryWay(h, ps))) break;
+        if (across) break;
+      }
+    }
+  }
+  // Over every crown (never needed: the sky way is clear).
   across ??= [{ x: a.lane.x, y: sky, z: a.lane.z, fly: true }, { x: b.lane.x, y: sky, z: b.lane.z, fly: true }];
   const pts: Waypoint[] = [
     { x: a.x, y: a.y, z: a.z },

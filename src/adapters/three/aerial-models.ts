@@ -90,8 +90,8 @@ export function buildFloors(floors: readonly Floor[]): THREE.Group {
     // The air island draws its own ground (s3-biome-models.ts); its climbing ledges are rock blocks.
     if (f.area === "bioma:isla" || f.id.startsWith("bioma:repisa")) continue;
     const isl = f.area.split(":")[0]!;
-    // Inside the mountain (montana-hueca.md): the Starship's gangway is wood; the gates' sills and docks and the shore, stone.
-    const c = f.area.includes("helipuerto") ? 0x3a3f44 : /starship:pasarela/.test(f.area) ? 0xb89a72 : /^entrenamiento:(compuerta-|orilla)/.test(f.area) ? 0x9a8f7e : f.area === "entrenamiento:lago" ? 0xe6dcc0 : f.area === "glaciar:pista" || f.area === "glaciar:hielo-azul" ? BLUE_ICE : (interiorFloor(f.area) ?? FLOOR_LOOK[isl] ?? 0xb9c4cc);
+    // Inside the mountain (montana-hueca.md): the gates' sills and docks, stone; the shore and the pupa's island, earth.
+    const c = f.area.includes("helipuerto") ? 0x3a3f44 : /^entrenamiento:compuerta-/.test(f.area) ? 0x9a8f7e : f.area === "entrenamiento:orilla" || f.area === "entrenamiento:pupa-jardin" ? 0x6e5a44 : f.area === "entrenamiento:lago" ? 0xe6dcc0 : f.area === "glaciar:pista" || f.area === "glaciar:hielo-azul" ? BLUE_ICE : (interiorFloor(f.area) ?? FLOOR_LOOK[isl] ?? 0xb9c4cc);
     const list = by.get(c) ?? [];
     list.push(boxGeo(f.x0, f.x1, f.y - 0.25, f.y - 0.01, f.z0, f.z1));
     by.set(c, list);
@@ -111,7 +111,7 @@ export function buildWater(waters: readonly Water[]): THREE.Group {
     m.name = "agua";
     g.add(m);
   }
-  // The hollow mountain's lake and the flooded Starship: clear, light water (its bottom shows, montana-hueca.md).
+  // The hollow mountain's lake: clear, light water (its bottom shows, montana-hueca.md).
   if (clear.length) {
     const m = new THREE.Mesh(mergeGeometries(clear), mat(0x8fe0ee, { transparent: true, opacity: 0.18, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide }));
     m.name = "agua-clara";

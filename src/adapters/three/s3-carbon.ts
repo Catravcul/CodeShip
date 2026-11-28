@@ -196,11 +196,11 @@ export class CarbonScene {
   private frameNo = 0;
 
   /**
-   * `o.place`: where the trees stand (world m; by default on the mountain at the forest's zone: inside the hall, its
+   * `o.spots`: where each species' trees stand (world m; the hall's: data/plantas-nave.ts); `o.place`: where the trees stand (world m; by default on the mountain at the forest's zone: inside the hall, its
    * shore); `o.trees` false: none (the giant insects of Gilgit-Baltistán drawn the same way); `o.larvae` false: none;
    * `o.crowd`: the colonies' frame (the hall's shore), their nests and workers drawn as outside (bioma-s3.md §Colonias).
    */
-  constructor(def: BiomeDef, private readonly lake: LakeFrame, private readonly o: { readonly trees?: boolean; readonly larvae?: boolean; readonly place?: (n: number, seed: number) => { x: number; y: number; z: number }[]; readonly crowd?: CrowdFrame } = {}) {
+  constructor(def: BiomeDef, private readonly lake: LakeFrame, private readonly o: { readonly trees?: boolean; readonly larvae?: boolean; readonly place?: (n: number, seed: number) => { x: number; y: number; z: number }[]; readonly spots?: (species: string) => readonly { x: number; y: number; z: number }[]; readonly crowd?: CrowdFrame } = {}) {
     this.root.name = "carbonifero";
     const C = BIOME_ISLAND.centre.value;
     const M = MOUNTAIN.value;
@@ -220,7 +220,7 @@ export class CarbonScene {
       return out;
     };
     if (o.trees !== false) Object.entries(CARBON_TREES).forEach(([id, t], k) => {
-      const spots = o.place ? o.place(t.forest + t.summit, 101 + k).map((p) => ({ x: p.x - C.x, y: p.y, z: p.z - C.z })) : [...place(t.forest, CARBON_ZONE.value.point, CARBON_ZONE.value.r, 101 + k), ...place(t.summit, CARBON_SUMMIT.value.point, CARBON_SUMMIT.value.r, 211 + k)];
+      const spots = o.spots ? o.spots(id).map((p) => ({ x: p.x - C.x, y: p.y, z: p.z - C.z })) : o.place ? o.place(t.forest + t.summit, 101 + k).map((p) => ({ x: p.x - C.x, y: p.y, z: p.z - C.z })) : [...place(t.forest, CARBON_ZONE.value.point, CARBON_ZONE.value.r, 101 + k), ...place(t.summit, CARBON_SUMMIT.value.point, CARBON_SUMMIT.value.r, 211 + k)];
       const mesh = new THREE.InstancedMesh(t.geo(), mat, Math.max(1, spots.length));
       mesh.name = `carbonifero-${id}`;
       const m4 = new THREE.Matrix4();

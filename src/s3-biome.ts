@@ -22,10 +22,11 @@ import type { AreaDef } from "@modules/aerial-sanctuary/data/layout";
 import type { WayPoint } from "@modules/aerial-sanctuary/domain/route";
 import { heightAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { MOUNTAIN, beltAt } from "@modules/aerial-sanctuary/data/bioma-island";
-import { GIANT, HOLLOW, LAKE_STARSHIP, inHollow } from "@modules/aerial-sanctuary/data/montana";
+import { HOLLOW, inHollow } from "@modules/aerial-sanctuary/data/montana";
+import { navePlants, plantKeepOut, type NavePlant } from "@modules/aerial-sanctuary/data/plantas-nave";
 import { CarbonScene } from "./adapters/three/s3-carbon";
 import { CENSUS_BOARD } from "@modules/aerial-sanctuary/data/campus-fixtures";
-import { LAKE_LARVAE } from "@modules/aerial-sanctuary/data/larvas-lago";
+import { LAKE_LARVAE, naveLake } from "@modules/aerial-sanctuary/data/larvas-lago";
 import { larvaeCensus } from "@modules/aerial-sanctuary/domain/larvas-lago";
 import { PUPA_AREA, pupaOfArea, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { advanceBee } from "@modules/aerial-sanctuary/domain/abeja";
@@ -83,6 +84,8 @@ export class S3Biome {
   /** The Carboniferous forest at the pyramid's foot (data/carbonifero.ts) and the lake's larvae (data/larvas-lago.ts). */
   readonly carbon: BiomeLife;
   readonly carbonView: CarbonScene;
+  /** Every plant of the hall (the insects' perches), as the scene draws them. */
+  readonly plants: readonly NavePlant[];
   /** The points this adds to the way graph (the forest's: aerial-sanctuary.ts puts them in its map, one line). */
   readonly points: readonly WayPoint[];
 
@@ -105,24 +108,12 @@ export class S3Biome {
     hall.add(this.pupa.root);
     // The Carboniferous giants (their own chain, the same rule of animals per person) and the larvae of the lake.
     this.carbon = new BiomeLife(carbonHallGeo(), 7, carbonBiome(Number(settings.value.animalsPerPerson)));
-    const D = GIANT.deckHalf + 4;
     const P = this.pupaAt;
-    const ss = L.hollow.starship;
-    const ssR = LAKE_STARSHIP.radiusM * ss.k + 6;
-    this.carbonView = new CarbonScene(this.carbon.state.def, {
-      x: P.x, z: P.z, floorY: HOLLOW.floorY, lakeTop: HOLLOW.lakeTop, r0: P.gallery.x1 - P.x + 6, r1: P.gallery.x1 - P.x + 90,
-      keepOut: [...L.hollow.trees.map((t) => ({ x0: t.x - D, x1: t.x + D, z0: t.z - D, z1: t.z + D })), { x0: ss.x - ssR, x1: ss.x + ssR, z0: ss.z - ssR - 20, z1: ss.z + ssR }, P.gallery],
-    }, { place: (n, seed) => {
-      // Its trees on the shore, in its zone's stretch (application/biome-life.ts hallGeo), 6 m apart at least.
-      const geo = carbonHallGeo();
-      const out: { x: number; y: number; z: number }[] = [];
-      for (let i = 0; out.length < n && i < n * 12; i++) {
-        const h = geo.home("bosque-carbonifero", seed * 1000 + i);
-        if (out.some((p) => Math.hypot(p.x - h.x, p.z - h.z) < 6)) continue;
-        out.push({ x: h.x, y: geo.ground(h.x, h.z), z: h.z });
-      }
-      return out;
-    } });
+    // The plants of the whole hall: three rows along the shore and the pupa's garden of tree ferns (data/plantas-nave.ts).
+    const keep = plantKeepOut(L.world.floors, P.gallery);
+    this.plants = navePlants(P, keep, carbonHallGeo().zone(CARBON_ZONE.value.id));
+    // The larvae live in the lake past the garden, all round the middle (data/larvas-lago.ts naveLake).
+    this.carbonView = new CarbonScene(this.carbon.state.def, naveLake(P, L.hollow.trees, keep), { spots: (id) => this.plants.filter((q) => q.species === id) });
     hall.add(this.carbonView.root);
     // The forest in Áreas (inside the mountain, on the shore): «Ir» takes her to its middle, from the nearest dock.
     const Z = CARBON_ZONE.value;

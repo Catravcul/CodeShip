@@ -10,8 +10,6 @@ import { TREE } from "./facts";
 import { heightAt } from "../domain/mountain";
 import { floorWay } from "../domain/floor-way";
 import { APRON_M, BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, INNER_HALF, MOUNTAIN, gates } from "./bioma-island";
-import { scaleInteriorPlan } from "@modules/station/domain/interior";
-import { starshipInteriorPlan, STARSHIP_DECKS } from "@modules/mothership/data/starship-interior";
 import { buildPupa, type PupaPlan } from "./pupa-abeja";
 import { CAMPUS_IN_S1 } from "./campus";
 import { wallResidence, type WallResidencePlan } from "./residencia-pared";
@@ -27,8 +25,8 @@ import { wallResidence, type WallResidencePlan } from "./residencia-pared";
  * where the bee's pupa stands; and two more tree-buildings by the same rules carry the floors that only sanctuary 3
  * has: the astronauts' training rooms (Berón: «agregar los pisos especiales de sanctuary3… los de entrenamiento para
  * ser astronauta») and the giant insects' breeding room. The campus's services are done on sanctuary 1's floors that
- * do them (data/campus.ts CAMPUS_IN_S1). The carpets: a floor's fly inside its building; the gates', the feet's, the
- * crowns' and the Starship's go straight to any station (Berón: «las alfombras de las entradas… llevan a cualquier
+ * do them (data/campus.ts CAMPUS_IN_S1). The carpets: a floor's fly inside its building; the gates', the feet's and the
+ * crowns' go straight to any station (Berón: «las alfombras de las entradas… llevan a cualquier
  * edificio directamente»). Everything here is ficción (the hall, the trees) holding real rooms.
  */
 
@@ -40,9 +38,13 @@ export const NAVE = {
   half: INNER_HALF,
   /** Its rock floor, 40 m under the sea: the lake is as deep as sanctuary 1's sea under its buildings. */
   bottomY: -40,
-  /** The walls' top and the roof's apex (a pyramid like the mountain's, over the walls), m. */
+  /**
+   * The walls' top and the roof's apex: a pyramid ending in a point (Berón 2026-11-28: «se supone que es una pirámide
+   * pero no veo que su cima sea una punta»), its faces as steep as the mountain's pyramid outside (CORE_DEF: 335 m over
+   * 260 m, ~52°, the Great Pyramid's slope), m.
+   */
   wallTopY: 200,
-  apexY: 330,
+  apexY: 200 + Math.round((INNER_HALF * CORE_DEF.height) / CORE_DEF.half),
   /** The carpets' sky way, over every building and the pupa, under the roof (montana.test.ts checks both), m. */
   skyY: 170,
 } as const;
@@ -119,18 +121,14 @@ export const TRAINING_TOWERS: readonly TrainingTowerDef[] = [
   { id: "astronautas", building: "Entrenamiento de astronautas", desc: "Las grandes instalaciones de la formación de astronautas, un piso de árbol cada una", at: { x: -390, z: 215 }, quarter: 0, floors: [["nbl"], ["svmf"], ["centrifuga"], ["supervivencia"]] },
   { id: "astronautas-salas", building: "Simuladores y control", desc: "Los simuladores, la robótica, el control de misión, el gimnasio y los trajes, el centro médico de selección y el criadero de insectos gigantes", at: { x: -420, z: -105 }, quarter: 1, floors: [["gimnasio", "trajes"], ["simulador-dragon", "simulador-lm"], ["robotica", "control"], ["medico"], ["crianza"]] },
 ];
+/** Where a tree's trunk standing at (x, z) meets the roof as a column: the lowest roof over its square, m. */
+export const columnTop = (x: number, z: number): number => {
+  const h = TRUNK_HALF + TREE.wall.value + 1;
+  return Math.min(ceilingAt(x - h, z - h), ceilingAt(x + h, z - h), ceilingAt(x - h, z + h), ceilingAt(x + h, z + h));
+};
 /** The free strip round the rooms of a training floor, and between two rooms of a mixed one, m. */
 const ROOM_MARGIN = 5;
 const ROOM_GAP = 6;
-
-/** The flooded Starship (Berón: «un starship relleno de agua, de modo que se puede nadar en su interior»). */
-export const LAKE_STARSHIP = {
-  at: { x: -200, z: 40 },
-  /** The real ship: 50 m tall, 9 m across; its crew decks start this far over its base (ours: the payload section). */
-  heightM: 50,
-  radiusM: 4.5,
-  crewDeckM: 36,
-} as const;
 
 export interface RoomSize {
   readonly hx: number;
@@ -144,7 +142,7 @@ export interface PlacedTree {
   readonly def: { readonly id: string; readonly label: string };
   readonly x: number;
   readonly z: number;
-  /** Its roof (or crown) height. */
+  /** Its roof (or crown) height; a column, where it meets the hall's roof. */
   readonly top: number;
 }
 
@@ -220,7 +218,6 @@ export interface HollowPlan {
   readonly sky: number;
   /** Where the helipad of the campus is (outside, on the apron of the south gate). */
   readonly heli: { readonly x: number; readonly y: number; readonly z: number; readonly half: number };
-  readonly starship: { readonly x: number; readonly z: number; readonly baseY: number; readonly k: number; readonly deck3Y: number };
   /** The bee's pupa at the middle (data/pupa-abeja.ts). */
   readonly pupa: PupaPlan;
   readonly gates: readonly MountainGate[];
@@ -319,7 +316,8 @@ export function naveTowers(size: (id: string) => RoomSize, k: number): TowerSpec
 /**
  * Builds the inside of the mountain: the hall and its lake, the gates (outside on the face, inside on their docks),
  * sanctuary 1's buildings and the training ones with their rooms (each room through `buildRoom`, which builds it and
- * carries it to its place), the campus's services on sanctuary 1's floors, the Starship, the pupa and the stations.
+ * carries it to its place), the campus's services on sanctuary 1's floors, the pupa and the stations (no Starship: Berón 2026-11-28, «retira la
+ * nodriza»).
  */
 export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => RoomSize, room: (id: string) => RoomDef, buildRoom: (id: string, at: { x: number; y: number; z: number }) => void, heliHalf: number): HollowPlan {
   const H = HOLLOW;
@@ -347,7 +345,9 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
 
   // ── The tree-buildings: sanctuary 1's as they are, and the training ones (rooms carried onto their free floors) ──
   const specs = naveTowers(size, k);
-  const TL = buildTowers(specs, k, undefined, { sky: N.skyY });
+  // The trees without a giant floor go on up to the roof as columns (Berón 2026-11-28: «los árboles edificio que no
+  // tienen un piso gigante deben llegar al techo para servir de columnas»): their trunk to the roof's lowest point over it.
+  const TL = buildTowers(specs, k, undefined, { sky: N.skyY, trunkTo: columnTop });
   const placed = new Map<string, { id: string; x: number; z: number; rect: Rect }[]>();
   for (const t of TRAINING_TOWERS)
     t.floors.forEach((rooms, i) => {
@@ -444,7 +444,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   const stationOf = (area: string) => stationsDraft.find((s) => s.area === area && s.kind !== "pie");
 
   // The bases on the lake: a ring of way points round each trunk, the foot's station joined to it.
-  const trees: PlacedTree[] = TL.towers.map((t) => ({ def: { id: t.id, label: t.building }, x: t.x, z: t.z, top: t.cima ? t.cima.y : t.rootHeight }));
+  const trees: PlacedTree[] = TL.towers.map((t) => ({ def: { id: t.id, label: t.building }, x: t.x, z: t.z, top: t.cima ? t.cima.y : (t.column ?? t.rootHeight) }));
   for (const t of TL.towers) {
     const r = GIANT.deckHalf - 2.5;
     const ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz], i) => b.point(`entrenamiento:${t.id}:pie:anillo-${i}`, t.x + sx! * r, 0, t.z + sz! * r));
@@ -566,63 +566,6 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     own.push({ id: `${dArea}:alfombras`, area: dArea, tower: `compuerta-${g.id}`, building: g.label, label: g.label, x: pad.x, y: 0, z: pad.z, out: { x: 0, z: 1 }, point: padP, off: 8 });
   }
 
-  // ── The flooded Starship, standing on the lake's bottom ──
-  const ss = LAKE_STARSHIP;
-  const sx = H.x + ss.at.x;
-  const sz = H.z + ss.at.z;
-  const R = ss.radiusM * k;
-  const deck3Y = H.floorY + ss.crewDeckM * k;
-  const plan = scaleInteriorPlan(starshipInteriorPlan(), k);
-  const base = { x: sx, y: deck3Y + plan.volumes.find((v) => v.id === "cubierta-3")!.half.y, z: sz };
-  for (const v of plan.volumes) {
-    const deck = STARSHIP_DECKS.find((d) => d.id === v.id);
-    const area = `entrenamiento:starship:${v.id}`;
-    const c = { x: base.x + v.centre.x, y: base.y + v.centre.y, z: base.z + v.centre.z };
-    b.water({ id: `starship-${v.id}`, x0: c.x - v.half.x, x1: c.x + v.half.x, z0: c.z - v.half.z, z1: c.z + v.half.z, yBottom: c.y - v.half.y, yTop: c.y + v.half.y, area });
-    b.area({ id: area, island: "entrenamiento", label: `Starship inundado · ${deck?.label ?? v.label}`, desc: `${v.label} de la Starship (distribución nuestra: docs/design/nodriza-starship.md), llena de agua: se visita nadando`, reality: "ficcion", centre: c, half: { x: v.half.x, y: v.half.y, z: v.half.z }, point: `${area}:centro` });
-    b.point(`${area}:centro`, c.x, c.y - v.half.y + 0.3, c.z);
-  }
-  for (const f of plan.fixtures) {
-    const v = plan.volumes.find((q) => q.id === f.volume);
-    if (!v) continue;
-    const c = { x: base.x + f.at.x, y: base.y + f.at.y, z: base.z + f.at.z };
-    b.block(f.id.startsWith("puerta-") ? "escotilla-starship" : "equipo-starship", { x0: c.x - f.size.x / 2, x1: c.x + f.size.x / 2, z0: c.z - f.size.z / 2, z1: c.z + f.size.z / 2, y0: c.y - f.size.y / 2, y1: c.y + f.size.y / 2 }, false);
-  }
-  const d3 = plan.volumes.find((v) => v.id === "cubierta-3")!;
-  const d3c = { x: base.x + d3.centre.x, y: base.y + d3.centre.y, z: base.z + d3.centre.z };
-  const lockFloor = d3c.y - d3.half.y;
-  const lockZ0 = sz - R - 1.5;
-  b.water({ id: "starship-esclusa-paso", x0: sx - 1.2, x1: sx + 1.2, z0: lockZ0, z1: d3c.z - d3.half.z + 0.2, yBottom: lockFloor, yTop: lockFloor + 2.6, area: "entrenamiento:starship:esclusa" });
-  b.area({ id: "entrenamiento:starship:esclusa", island: "entrenamiento", label: "Starship inundado · esclusa", desc: "La esclusa de la tripulación, abierta y llena de agua: de la pasarela se entra nadando a la cubierta 3", reality: "ficcion", centre: { x: sx, y: lockFloor + 1.3, z: (lockZ0 + d3c.z - d3.half.z) / 2 }, half: { x: 1.2, y: 1.3, z: (d3c.z - d3.half.z - lockZ0) / 2 }, point: "entrenamiento:starship:esclusa:dentro" });
-  const gang = { x0: sx - 5, x1: sx + 5, z0: lockZ0 - 16, z1: lockZ0 + 0.3 };
-  const gangY = lockFloor + 0.6;
-  b.floor("entrenamiento:starship:pasarela", gangY, gang);
-  b.block("pasarela", { ...gang, y0: gangY - 0.4, y1: gangY - 0.02 }, false);
-  for (const s of [-1, 1]) b.block("pasarela", { ...around(sx + s * 4, (gang.z0 + gang.z1) / 2, 0.4, 0.4), y0: H.floorY, y1: gangY - 0.4 }, false);
-  b.props.push({ kind: "lake-starship", x: sx, y: H.floorY, z: sz, size: { x: 2 * R, y: ss.heightM * k, z: 2 * R }, label: "Starship inundado" });
-  const top = H.floorY + ss.heightM * k * 0.82;
-  const hull = (x0: number, x1: number, z0: number, z1: number, y0: number = H.floorY, y1: number = top) => b.block("oculto", { x0, x1, z0, z1, y0, y1 });
-  hull(sx - R, sx + R, sz + R - 1.2, sz + R);
-  hull(sx - R, sx - R + 1.2, sz - R, sz + R);
-  hull(sx + R - 1.2, sx + R, sz - R, sz + R);
-  hull(sx - R, sx - 1.4, sz - R, sz - R + 1.2);
-  hull(sx + 1.4, sx + R, sz - R, sz - R + 1.2);
-  hull(sx - 1.4, sx + 1.4, sz - R, sz - R + 1.2, H.floorY, lockFloor);
-  hull(sx - 1.4, sx + 1.4, sz - R, sz - R + 1.2, lockFloor + 2.6, top);
-  const lockIn = b.point("entrenamiento:starship:esclusa:dentro", sx, lockFloor + 0.4, d3c.z - d3.half.z - 0.5);
-  const gangIn = b.point("entrenamiento:starship:pasarela:puerta", sx, gangY, lockZ0 - 0.6);
-  const gangPad = { x: sx, z: gang.z0 + STATION_PAD.z / 2 + 1.5 };
-  const gangP = b.point("entrenamiento:starship:pasarela:estacion", gangPad.x, gangY, gangPad.z);
-  b.link(gangP, gangIn, lockIn, "entrenamiento:starship:cubierta-3:centro");
-  for (const [lower, upper] of [["cubierta-3", "escotilla-3-2"], ["escotilla-3-2", "cubierta-2"], ["cubierta-2", "escotilla-2-1"], ["escotilla-2-1", "cubierta-1"]] as const) b.link(`entrenamiento:starship:${lower}:centro`, `entrenamiento:starship:${upper}:centro`);
-  for (const v of plan.volumes) {
-    if (!v.id.startsWith("camarote")) continue;
-    const door = plan.volumes.find((q) => q.id !== v.id && q.id.endsWith(v.id));
-    b.link("entrenamiento:starship:cubierta-2:centro", ...(door ? [`entrenamiento:starship:${door.id}:centro`] : []), `entrenamiento:starship:${v.id}:centro`);
-  }
-  b.area({ id: "entrenamiento:starship:pasarela", island: "entrenamiento", label: "Starship inundado · pasarela", desc: "Una Starship de pie en el fondo del lago, llena de agua hasta la proa: por la pasarela se llega a su esclusa abierta y se entra nadando a visitar cada cubierta", reality: "ficcion", centre: { x: sx, y: gangY + 1, z: (gang.z0 + gang.z1) / 2 }, half: { x: 5, y: 1, z: 8 }, point: gangP });
-  own.push({ id: "entrenamiento:starship:alfombras", area: "entrenamiento:starship:pasarela", tower: "starship", building: "Starship inundado", label: "Starship", x: gangPad.x, y: gangY, z: gangPad.z, out: { x: 0, z: -1 }, point: gangP, off: 8 });
-
   // ── The residence on the north wall, from the shore to the roof (data/residencia-pared.ts; gravedad-s3.md) ──
   const wallZ = H.z + N.half;
   const res = wallResidence({ axis: 2, at: wallZ, side: -1 }, H.x, SHORE.y, ceilingAt(H.x, wallZ - 1) - 1);
@@ -646,7 +589,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // ── The bee's pupa at the hall's middle, in the room the buildings leave (data/pupa-abeja.ts) ──
   const pupa = buildPupa(b, trees);
 
-  // ── The stations of the gates and the Starship: their lanes, found from what was built ──
+  // ── The stations of the gates: their lanes, found from what was built ──
   const g = new Grid(obstaclesOf({ floors: b.floors, waters: b.waters.filter(flownOver), solids: b.solids }));
   for (const s of own) {
     const ln = laneOut(g, s, s.off + 2, N.skyY, s.y + 5.5);
@@ -654,15 +597,15 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     stationsDraft.push({ id: s.id, area: s.area, tower: s.tower, building: s.building, kind: "pie", label: s.label, x: s.x, y: s.y, z: s.z, out: s.out, reach: "santuario", lane: ln, point: s.point });
   }
   const stations: HollowStation[] = stationsDraft;
-  // The carpet links: a floor's station to the other stations of its building; the gates', feet's, crowns' and the
-  // Starship's to every station, straight (each flight is planned when it is flown: one route a trip).
+  // The carpet links: a floor's station to the other stations of its building; the gates', feet's and crowns' to
+  // every station, straight (each flight is planned when it is flown: one route a trip).
   for (let i = 0; i < stations.length; i++)
     for (let j = i + 1; j < stations.length; j++) {
       const a = stations[i]!;
       const c = stations[j]!;
       if (a.tower === c.tower || a.reach === "santuario" || c.reach === "santuario") b.link(a.point, c.point);
     }
-  const towers: CarpetTower[] = [...TL.towers.map((t) => ({ id: t.id, x: t.x, z: t.z, rootHeight: t.rootHeight })), { id: "starship", x: sx, z: sz, rootHeight: H.floorY + ss.heightM * k }, ...own.filter((s) => s.tower !== "starship").map((s) => ({ id: s.tower, x: s.x, z: s.z, rootHeight: s.y }))];
+  const towers: CarpetTower[] = [...TL.towers.map((t) => ({ id: t.id, x: t.x, z: t.z, rootHeight: t.rootHeight, ...(t.column !== undefined ? { column: t.column } : {}) })), ...own.map((s) => ({ id: s.tower, x: s.x, z: s.z, rootHeight: s.y }))];
 
   const firstDock = gateList[0]!.in.point;
   b.area({ id: "entrenamiento:lago", island: "entrenamiento", label: "Lago de la nave", desc: "El suelo de la nave excavada en la montaña, 40 m bajo el nivel del mar: un lago tan hondo como el mar del santuario 1, de agua clara; la luz viene de todas partes, sin sombras", reality: "ficcion", centre: { x: H.x, y: H.floorY / 2, z: H.z }, half: { x: ih, y: -H.floorY / 2, z: ih }, point: firstDock });
@@ -672,5 +615,5 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // ── The campus's helipad: outside, on the apron of the south gate ──
   const sur = gates()[0]!;
   const heli = { x: C.x + sur.x, y: heightAt(MOUNTAIN.value, sur.x, sur.z - APRON_M) + 0.05, z: C.z + sur.z - APRON_M, half: heliHalf };
-  return { trees, stations, towers, sky: N.skyY, heli, pupa, gates: gateList, s1: s1Drawn, s1Floors, starship: { x: sx, z: sz, baseY: H.floorY, k, deck3Y }, residencia: res };
+  return { trees, stations, towers, sky: N.skyY, heli, pupa, gates: gateList, s1: s1Drawn, s1Floors, residencia: res };
 }

@@ -17,6 +17,6 @@ describe("las categorías de Áreas del santuario 3", () => {
     const of = (id: string) => s3AreaCategory(L.areas.find((a) => a.id === id)!);
     expect([of("entrenamiento:servicios:pie"), of("servicios:piso-2"), of("astronautas:piso-1")]).toEqual(["Pisos", "Pisos", "Pisos"]);
     expect([of("entrenamiento:compuerta-sur"), of("entrenamiento:lago"), of("entrenamiento:orilla")]).toEqual(["Exterior", "Exterior", "Exterior"]);
-    expect([of("entrenamiento:residencia"), of("entrenamiento:nbl"), of("entrenamiento:starship:cubierta-2")]).toEqual(["Instalaciones", "Instalaciones", "Instalaciones"]);
+    expect([of("entrenamiento:residencia"), of("entrenamiento:nbl"), of("entrenamiento:centrifuga")]).toEqual(["Instalaciones", "Instalaciones", "Instalaciones"]);
   });
 });

@@ -1,0 +1,138 @@
+import { describe, expect, it } from "vitest";
+import { buildLayout } from "./layout";
+import { CENTRE_FREE_M, HOLLOW, NAVE, SHORE, TRAINING_TOWERS, ceilingAt, hollowPlan } from "./montana";
+import { CORE_DEF, gates } from "./bioma-island";
+import { TOWERS } from "@modules/sanctuary-one/data/site";
+import { CAMPUS_IN_S1, CAMPUS_RETOS } from "./campus";
+import { PUPA_AREA, PUPA_GARDEN_AREA } from "./pupa-abeja";
+import { LAKE_LARVAE, naveLake } from "./larvas-lago";
+import { larvaHome } from "../domain/larvas-lago";
+import { INSECT_SCALE, airBiome, carbonBiome } from "./bioma";
+import { REAL_BIOME } from "./bioma-real";
+import { CROWDS } from "./bioma-crowd";
+import { NAVE_TREES, PERCH, navePlants, nearestPlant, plantKeepOut } from "./plantas-nave";
+import { carbonHallGeo, hallGeo } from "../application/biome-life";
+import { TRAINERS } from "./trainers";
+import { RETO_COMPOUNDS } from "./retos-trazos";
+import { CENSUS_BOARD } from "./campus-fixtures";
+import { GRAVITY_CONTROL } from "../domain/gravity-control";
+
+/**
+ * THE INVENTORY OF SANCTUARY 3 (docs/design/santuario3-estructura.md; Berón 2026-11-28: «utilízalo para detallar en docs
+ * la estructura de sanctuary3 así evitamos que se pierdan features cuando se hagan cambios como acaba de pasar»). One
+ * check for each key element of the canonical document: if a change loses one, this fails and says which. When an
+ * element is retired on purpose (Berón asked), its check changes here and in the document, in the same commit.
+ */
+const L = buildLayout(1);
+const plan = hollowPlan(L);
+const area = (id: string) => L.areas.find((a) => a.id === id);
+const inHall = (x: number, z: number) => Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z)) < NAVE.half;
+
+describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
+  it("§1 Fuera: la Isla de las alturas con su fauna y flora reales a tamaño real, y el helipuerto ante la compuerta sur", () => {
+    expect(L.islands.find((i) => i.id === "bioma")?.name).toBe("Isla de las alturas");
+    const ids = REAL_BIOME.species.map((s) => s.id);
+    for (const id of ["ibice", "markhor", "bharal", "leopardo", "quebrantahuesos", "marmota", "pika", "pino", "enebro"]) expect(ids, id).toContain(id);
+    expect(REAL_BIOME.drawScale ?? 1).toBe(1);
+    expect(inHall(plan.heli.x, plan.heli.z)).toBe(false);
+  });
+
+  it("§2 Compuertas: tres en la cara sur, cada una con su lado de fuera, su muelle dentro y su estación de alfombras", () => {
+    expect(plan.gates.map((g) => g.id).sort()).toEqual(gates().map((g) => g.id).sort());
+    expect(plan.gates.length).toBe(3);
+    for (const g of plan.gates) {
+      expect(inHall(g.in.x, g.in.z), g.id).toBe(true);
+      expect(inHall(g.out.x, g.out.z), g.id).toBe(false);
+      expect(plan.stations.some((s) => s.id === `entrenamiento:compuerta-${g.id}:muelle:alfombras`), g.id).toBe(true);
+    }
+  });
+
+  it("§3 La nave: otra escena, excavada 40 m bajo el mar, con techo de pirámide que acaba en punta", () => {
+    expect(NAVE.bottomY).toBe(-40);
+    expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
+    expect((NAVE.apexY - NAVE.wallTopY) / NAVE.half).toBeCloseTo(CORE_DEF.height / CORE_DEF.half, 2);
+    expect(L.world.waters.find((w) => w.id === "lago-montana")).toMatchObject({ yBottom: -40 });
+    expect(L.world.floors.some((f) => f.area === "entrenamiento:orilla" && f.y === SHORE.y)).toBe(true);
+  });
+
+  it("§4 Edificios: los del santuario 1 tal cual y los dos de entrenamiento; los que no tienen piso gigante llegan al techo como columnas", () => {
+    for (const t of TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
+    for (const t of TRAINING_TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
+    for (const t of plan.s1.towers) expect(t.cima ? t.column === undefined : t.column !== undefined, t.id).toBe(true);
+    expect(plan.s1.towers.some((t) => t.cima)).toBe(true);
+  });
+
+  it("§5 Pisos: las salas de entrenamiento, el criadero y los servicios del campus en sus pisos", () => {
+    for (const id of ["nbl", "svmf", "centrifuga", "supervivencia", "gimnasio", "trajes", "simulador-dragon", "simulador-lm", "robotica", "control", "medico", "crianza"]) expect(area(`entrenamiento:${id}`), id).toBeDefined();
+    for (const id of Object.keys(CAMPUS_IN_S1)) expect(area(`entrenamiento:${id}`), id).toBeDefined();
+    expect(Object.keys(CAMPUS_RETOS).length).toBeGreaterThan(0);
+    expect(L.fixtures.some((f) => f.name === CENSUS_BOARD && inHall(f.x, f.z)), "el tablón del censo en el criadero").toBe(true);
+  });
+
+  it("§6 Alfombras: estación en el pie de cada edificio y en cada muelle, que vuelan a cualquier edificio", () => {
+    for (const t of plan.s1.towers) expect(plan.stations.some((s) => s.tower === t.id && s.kind === "pie" && s.reach === "santuario"), t.id).toBe(true);
+    expect(plan.stations.filter((s) => s.kind === "piso").length).toBeGreaterThan(20);
+  });
+
+  it("§7 La pupa en el centro libre, con su galería, su muelle y su jardín de tierra con helechos", () => {
+    const p = area(PUPA_AREA)!;
+    expect(Math.hypot(p.centre.x - HOLLOW.x, p.centre.z - HOLLOW.z)).toBeLessThan(1);
+    expect(area(PUPA_GARDEN_AREA)).toBeDefined();
+    const I = plan.pupa.island;
+    expect(I.x1 - HOLLOW.x).toBeLessThan(CENTRE_FREE_M);
+    expect(L.graph.points.some((q) => q.id.startsWith(`${PUPA_AREA}:muelle`))).toBe(true);
+  });
+
+  it("§8 El lago tiene sus larvas (4 especies reales con su ciclo), en el fondo bajo el agua, alrededor de la pupa", () => {
+    expect(LAKE_LARVAE.map((s) => s.id).sort()).toEqual(["efimera", "libelula", "quironomido", "tricoptero"].sort());
+    const keep = plantKeepOut(L.world.floors, plan.pupa.gallery);
+    const lake = naveLake(plan.pupa, plan.trees, keep);
+    const lago = L.world.waters.find((w) => w.id === "lago-montana")!;
+    for (const s of LAKE_LARVAE)
+      for (let i = 0; i < s.drawn; i++) {
+        const h = larvaHome(s, i, lake, s.size.z * INSECT_SCALE.value);
+        expect(inHall(h.x, h.z), `${s.id} ${i}`).toBe(true);
+        expect(L.world.floors.some((f) => h.x > f.x0 && h.x < f.x1 && h.z > f.z0 && h.z < f.z1 && f.y > lake.floorY), `${s.id} ${i} bajo un suelo`).toBe(false);
+        expect(lake.floorY).toBe(lago.yBottom);
+      }
+  });
+
+  it("§9 Plantas por toda la nave: cada insecto gigante tiene dónde posarse", () => {
+    const plants = navePlants(plan.pupa, plantKeepOut(L.world.floors, plan.pupa.gallery), carbonHallGeo().zone("bosque-carbonifero"));
+    for (const t of NAVE_TREES) expect(plants.some((p) => p.species === t), t).toBe(true);
+    expect(plants.some((p) => p.where === "jardin" && p.species === "psaronius")).toBe(true);
+    for (const z of ["estepa", "rio", "pradera", "nieves"]) {
+      const h = hallGeo().home(z, 3);
+      expect(nearestPlant(plants, h.x, h.z), z).toBeLessThanOrEqual(PERCH.value.maxM);
+    }
+  });
+
+  it("§10 Fauna dentro: los insectos gigantes de Gilgit-Baltistán ×400, sus colonias y los gigantes del Carbonífero", () => {
+    expect(airBiome(4).species.filter((s) => s.kind === "animal").length).toBeGreaterThanOrEqual(10);
+    expect(airBiome(4).drawScale).toBe(INSECT_SCALE.value);
+    expect(INSECT_SCALE.value).toBe(400);
+    expect(carbonBiome(4).species.filter((s) => s.kind === "animal").map((s) => s.id)).toEqual(expect.arrayContaining(["arthropleura", "meganeura", "meganeuropsis"]));
+    expect(CROWDS.length).toBeGreaterThan(0);
+  });
+
+  it("§11 Retirado a petición de Berón: la Starship inundada (2026-11-28, «retira la nodriza»)", () => {
+    expect(L.areas.some((a) => /starship/i.test(a.id))).toBe(false);
+  });
+
+  it("§12 Personas y retos: las entrenadoras y cada reto trazado como compuesto", () => {
+    expect(TRAINERS.length).toBeGreaterThanOrEqual(15);
+    expect(RETO_COMPOUNDS.length).toBeGreaterThan(10);
+  });
+
+  it("§13 Control gravitatorio y residencia en el muro norte: del suelo al techo, la cama arriba, que se alcanza en 3D", () => {
+    expect(GRAVITY_CONTROL.flyMs).toBeGreaterThan(0);
+    const res = plan.residencia;
+    expect(res.board.y1).toBeGreaterThan(ceilingAt(HOLLOW.x, HOLLOW.z + NAVE.half - 1) - 1.5);
+    expect(res.rooms.length).toBeGreaterThan(40);
+    const bed = L.machines.find((m) => m.id === "residencia-cama");
+    expect(bed?.area).toBe("entrenamiento:residencia");
+    expect(bed?.up && bed.seat?.up).toBeTruthy();
+    expect(plan.stations.some((s) => s.tower === "residencia" && s.reach === "santuario")).toBe(true);
+    expect(Object.keys(CAMPUS_IN_S1)).not.toContain("residencia");
+  });
+});

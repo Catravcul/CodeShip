@@ -1,5 +1,9 @@
 # La montaña del santuario 3 por dentro: la nave excavada (Berón, 2026-11-25; rehecha el 2026-11-28)
 
+> **v4 (2026-11-28, tarde)**: paredes y techo con paneles de estación espacial, techo de pirámide en punta, luz ambiental
+> de todos lados, agua clara con las larvas a la vista, jardín de helechos alrededor de la pupa, plantas por toda la orilla,
+> columnas hasta el techo y sin Starship. La lista completa de lo que debe haber: [santuario3-estructura.md](santuario3-estructura.md).
+
 > «Los edificios de sanctuary3 no veo que se parezcan a los de coldsanctuary1… tomar los de sanctuary1 y migrarlos tal
 > cual dentro de la montaña, y luego… agregar los pisos especiales de sanctuary3… los de entrenamiento para ser
 > astronauta… el interior baja más del nivel del mar, como si se hubiera excavado… más ancho para que exista mayor
@@ -9,9 +13,9 @@
 
 Todo es **ficción** (la nave, los edificios-árbol de Cold Sanctuary); las salas de entrenamiento y los servicios son
 **reales** (cada uno con su fuente en `data/layout.ts` y `data/campus.ts`). Código: `data/montana.ts` (la nave, sus
-edificios, compuertas, orilla, alfombras, Starship), `data/bioma-island.ts` (las compuertas en la cara sur),
+edificios, compuertas, orilla, alfombras, columnas), `data/bioma-island.ts` (las compuertas en la cara sur),
 `sanctuary-one/data/layout.ts` `buildTowers` (los edificios del santuario 1, el mismo código), `data/campus.ts`
-(`CAMPUS_IN_S1`), `adapters/three/s3-mountain.ts` (muros, techo, fondo, Starship) y `adapters/three/s1-models.ts` (los
+(`CAMPUS_IN_S1`), `adapters/three/s3-mountain.ts` (muros y techo de paneles, fondo, remates de las columnas), `data/plantas-nave.ts` (las plantas) y `adapters/three/s1-models.ts` (los
 edificios, dibujados por el santuario 1). Pruebas: `data/montana.test.ts`, `data/caidas.test.ts`, `data/layout.test.ts`,
 `application/hall-geo.test.ts`.
 
@@ -28,13 +32,22 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
 ## La nave
 
 - **1280 m de lado** (`INNER_HALF` 640: más que los 520 m de la pirámide; Berón: «más ancho»), muros hasta 200 m y techo
-  piramidal hasta 330 m sobre el mar (`ceilingAt`).
+  de **pirámide que acaba en punta** a ~1025 m, con las caras a ~52° como la pirámide de fuera (`CORE_DEF`: 335 m sobre
+  260 m; `ceilingAt`). Antes llegaba a 330 m (11°) y parecía plano (Berón: «no veo que su cima sea una punta»).
+- **Paneles de estación espacial** en muros y techo (Berón: «este es un entorno artificial, las paredes deben parecerse a
+  las de la estación espacial»): una textura de bastidores blanco roto con juntas y tornillos, asideros amarillos (el
+  color de los de la estación, `zero-g-body.ts`) y rejillas, en módulos de 24 m (`PANEL_M`).
 - **Excavada 40 m bajo el mar** (`bottomY` −40): el lago (`lago-montana`) es tan hondo como el mar del santuario 1 bajo
   sus edificios, y se dibuja como ese mar.
-- **Luz**: pareja de todos lados (hemisférica ×2, sol casi apagado), niebla del color de los muros: sin sombras.
+- **Luz**: ambiental, la misma de arriba y de abajo (hemisférica casi blanca ×2,4 con el suelo casi del mismo color, sol
+  casi apagado), sin focos a la vista ni sombras, también bajo el agua (Berón: «luz siendo emitida de todas direcciones…
+  no es visible que haya emisión de luz pero se ve todo claro»); niebla del color de los muros de 900 a 3600 m.
+- **Agua clara**: el lago se dibuja con el mar del santuario 1 en modo claro (`buildS1Scene` `sea.clear`): desde arriba se
+  ve el fondo de arena y las larvas; bajo el agua, la vista «claro».
 - **Centro libre** (`CENTRE_FREE_M` 45 m, E16): ahí está la pupa de la abeja ([pupa-abeja.md](pupa-abeja.md)).
-- **Orilla** (`SHORE`): una franja de roca al nivel del lago a lo largo de los muros (de 520 m del centro al muro), fuera
-  del anillo de edificios: el suelo de los insectos gigantes y del bosque del Carbonífero; en ella atracan las compuertas.
+- **Orilla** (`SHORE`): una franja de tierra al nivel del lago a lo largo de los muros (de 520 m del centro al muro), fuera
+  del anillo de edificios: el suelo de los insectos gigantes, con plantas en tres filas por sus cuatro lados y el bosque
+  del Carbonífero más espeso ([santuario3-estructura.md](santuario3-estructura.md) §9); en ella atracan las compuertas.
 - **Caídas**: dentro, sin límite (`dropLimit`): de un piso se cae al de abajo o al agua (`caidas.test.ts`); fuera, 10 m.
 
 ## Los edificios del santuario 1, tal cual
@@ -44,8 +57,14 @@ Campos) con **sus pisos, muebles, troncos de agua, anillos, bases y estaciones**
 `buildTowers` (el mismo código que construye el santuario 1, sin casquetes, mar ni globo) y `buildS1Scene` los dibuja.
 `montana.test.ts` comprueba que son los mismos (pisos, alturas, cima). Sus reglas: [edificios-y-pisos.md](edificios-y-pisos.md).
 El hielo al pie de cada tronco (`<torre>:tronco` en el santuario 1) es aquí su base en el lago,
-`entrenamiento:<torre>:pie` («Base de …»), y así lo dice el cartel. Los servicios del campus (Residencia, Clínica…) llevan
-a su piso del santuario 1, y el cartel dice el nombre de ese piso (Residencia (cima), Hospital, Laboratorios…).
+`entrenamiento:<torre>:pie` («Base de …»), y así lo dice el cartel. Los servicios del campus (Clínica, Laboratorio…) llevan
+a su piso del santuario 1, y el cartel dice el nombre de ese piso (Hospital, Laboratorios…); la residencia está en el muro norte.
+
+**Columnas** (Berón: «los árboles edificio que no tienen un piso gigante deben llegar al techo para servir de columnas»):
+los edificios sin cima siguen con su tronco de agua, su acrílico y sus postes hasta el techo (`buildTowers` `trunkTo`,
+`columnTop`: la parte más baja del techo sobre su cuadrado; un remate de paneles lo une con la cara inclinada). No tienen
+techo ni estación de copa propios; las alfombras los rodean (`carpetRoute`). Ciencias, con la residencia en su cima, no
+es columna (tiene su cima del santuario 1; el servicio de dormir está en la residencia del muro norte).
 
 **Pisos de entrenamiento** (los «pisos especiales» del santuario 3): dos edificios-árbol más con las reglas del santuario
 1 (`TRAINING_TOWERS`), al oeste, en el hueco del anillo. Cada piso crece a la medida de su sala (`TowerSpec.square`) y la
@@ -86,11 +105,13 @@ grafo, los dos lados son un paso con `gate` (coste 20): «Ir» desde fuera entra
 El mismo código del santuario 1 (`carpetRoute`, `ui/carpet-stations.ts`, `adapters/three/carpet-stations.ts`).
 
 - **De un piso**: el botón «Volar» abre la ventana de alfombras con las estaciones **de su edificio** (pisos, pie, copa).
-- **Entre edificios** (las de los muelles de las compuertas, los pies, las copas y el Starship, `reach: "santuario"`):
+- **Entre edificios** (las de los muelles de las compuertas, los pies y las copas, `reach: "santuario"`):
   «Volar» abre **Áreas de la nave, con sus filtros** (categorías, edificio y piso) y vuela **directo** a la estación de lo
   elegido, y de ahí andando; nunca saltos encadenados a la vista (`frameRoute` vuela de una vez una serie de estaciones).
-- **Coste** (medido el 2026-11-28, `node` sin freno, escala 1,5, las 846 rutas de las 18 estaciones entre edificios a
-  todas): mediana 0,04 ms, p95 1,3 ms, peor 4,9 ms. Con el freno ×4 del iPhone 13 (`tools/experiencia`), ≤ 20 ms **una
+  Si una columna está en medio, rodean por uno o dos puntos junto a ella (a 26, 50 o 90 m de su eje).
+- **Coste** (medido el 2026-11-28 con las columnas, `node` sin freno, escala 1,5, las 440 rutas de las 11 estaciones
+  entre edificios a todas; ya no hay copas en las columnas ni Starship): mediana 0,04 ms, p95 2,4 ms, peor 8,3 ms (un
+  desvío por dos puntos junto a una columna). Con el freno ×4 del iPhone 13 (`tools/experiencia`), ≤ 35 ms **una
   vez por viaje**: se calcula al pedirlo, sin tablas precalculadas. Todas las rutas se prueban sin tocar nada ni el techo
   (`flightTouches`).
 
@@ -115,10 +136,11 @@ texturas (los letreros y pisos que se ven al acercarse; no crece por fotograma) 
 (`WALK_CACHE_MAX`, con prueba) y dentro no se mueven los pájaros de fuera ni se posa su fauna. El «cierre de página» de
 PX-51 era el corte de 25 min del recorrido (`timeout` cerraba el navegador), no memoria.
 
-## Starship inundado
+## Retirado: el Starship inundado
 
-La Starship de la nodriza (`nodriza-starship.md`) de pie en el fondo del lago: se entra por la pasarela y la esclusa de
-la cubierta 3 nadando, y se visita cada cubierta; su pasarela tiene estación entre edificios.
+Hasta la v3 había una Starship de pie en el lago, con pasarela, esclusa y estación de alfombras. Berón, 2026-11-28:
+«retira la nodriza». Se quitó con sus áreas, aguas, bloques y estación; `montana.test.ts` e `inventario.test.ts` comprueban
+que no vuelve.
 
 ![La nave desde el muelle de la compuerta sur](../screenshots/s3m-nave-movil.png) ![Alfombras entre edificios: Áreas de la nave](../screenshots/s3m-alfombras-areas-movil.png)
 ![La NBL en su piso](../screenshots/s3m-nbl-piso-movil.png) ![La residencia en el muro norte](../screenshots/s3g-posada-pared-movil.png)

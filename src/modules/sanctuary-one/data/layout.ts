@@ -113,6 +113,12 @@ export interface TowerShape {
   readonly braces: readonly { readonly foot: Point3; readonly head: Point3 }[];
   /** Its crown's giant floor (castillos.ts), in world coordinates, if it has one. */
   readonly cima?: CrownShape;
+  /**
+   * Where its trunk ends when it goes on up to a roof as a column (sanctuary 3's hall, `buildTowers` `trunkTo`; Berón
+   * 2026-11-28: «los árboles edificio que no tienen un piso gigante deben llegar al techo para servir de columnas»):
+   * its water, acrylic and posts reach it, and it has no roof deck nor crown station of its own.
+   */
+  readonly column?: number;
   /** Its base at sea (BASE): the deck's outer edge (the trunk's hole in the middle). */
   readonly base: Rect;
   /** The ground door: outside on its base, and inside in the trunk's water. */
@@ -243,7 +249,7 @@ export const FRAME = {
 } as const;
 
 /** One tree-building (Cold Sanctuary's HelixTower): the trunk, its doors, the floors pinwheeling round it and the tips at the end of their branches. */
-function buildTower(b: Built, t: TowerSpec, k: number): void {
+function buildTower(b: Built, t: TowerSpec, k: number, trunkTo?: (x: number, z: number) => number): void {
   const WH = TRUNK_HALF;
   const OH = WH + TREE.wall.value;
   const gap = TREE.levelGap.value;
@@ -256,9 +262,12 @@ function buildTower(b: Built, t: TowerSpec, k: number): void {
   const o = { x: t.x, z: t.z };
   const S = (s: number) => s + t.quarter;
   const trunk = `${t.id}:tronco`;
+  // A tree without a crown goes on up to the roof as a column, where there is one (sanctuary 3's hall).
+  const column = !t.cima && trunkTo ? trunkTo(o.x, o.z) : undefined;
+  const trunkTop = column ?? rootHeight - 0.5;
   // Open to the sea under the ice (Berón 2026-11-19: «los edificios árboles son de agua y están conectados al mar»):
   // its root goes 12 m down, into the sea, so seals, fish and the submarine come up it; nothing inside is a floor.
-  b.waters.push({ id: `${t.id}-tronco`, ...around(o.x, o.z, WH), yBottom: TRUNK_ROOT_Y, yTop: rootHeight - 0.5, area: trunk, open: true });
+  b.waters.push({ id: `${t.id}-tronco`, ...around(o.x, o.z, WH), yBottom: TRUNK_ROOT_Y, yTop: trunkTop, area: trunk, open: true });
   b.areas.push({ id: trunk, label: `Tronco de agua (${t.building})`, desc: "Se nada por dentro de piso a piso (ficción de Cold Sanctuary)", building: t.building, x: o.x, y: 0, z: o.z, detail: "completo" });
   const gapsOf: { from: number; to: number; y0: number; y1: number }[][] = [[], [], [], []];
   // Ground door (Cold Sanctuary: GroundSide a = +Z), onto the ice, with its threshold.
@@ -293,7 +302,7 @@ function buildTower(b: Built, t: TowerSpec, k: number): void {
   const gOut = side(S(0), door.x, OH + 3);
   const gIn = side(S(0), door.x, WH - 1.5);
   const BH = OH + BASE.walk;
-  const shape: TowerShape = { id: t.id, building: t.building, x: o.x, z: o.z, rootHeight, floors: [], tips: [], rings: [], frame: [], braces: [], base: R(o.x - BH, o.x + BH, o.z - BH, o.z + BH), ground: { out: { x: o.x + gOut.x, z: o.z + gOut.z }, inner: { x: o.x + gIn.x, z: o.z + gIn.z } } };
+  const shape: TowerShape = { id: t.id, building: t.building, x: o.x, z: o.z, rootHeight, floors: [], tips: [], rings: [], frame: [], braces: [], base: R(o.x - BH, o.x + BH, o.z - BH, o.z + BH), ground: { out: { x: o.x + gOut.x, z: o.z + gOut.z }, inner: { x: o.x + gIn.x, z: o.z + gIn.z } }, ...(column !== undefined ? { column } : {}) };
   // Its own base out at sea (Berón 2026-11-21: «que nazca de una propia base artificial… una base negra que tiene la
   // estación de alfombras… una superficie que rodea al tronco y da unos 10 m de espacio para que los humanos puedan
   // caminar»), square (2026-11-22): a black hull, its deck at the ice's height, open where the trunk goes down.
@@ -310,7 +319,7 @@ function buildTower(b: Built, t: TowerSpec, k: number): void {
   };
   // The trunk's four corner posts, root to roof, just inside the acrylic, and a beam round it under each level's doors.
   const IN = WH - B / 2;
-  for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) bar(0, px * IN, px * IN, pz * IN, pz * IN, TRUNK_ROOT_Y, rootHeight - 0.5);
+  for (const [px, pz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) bar(0, px * IN, px * IN, pz * IN, pz * IN, TRUNK_ROOT_Y, trunkTop);
   for (const yb of [0, ...Array.from({ length: levels }, (_, i) => levelY(i + 1))])
     for (let sd = 0; sd < 4; sd++) bar(sd, -IN, IN, IN, IN, yb - B / 2, yb - B / 2);
   let tipIndex = 0;
@@ -491,10 +500,10 @@ function buildTower(b: Built, t: TowerSpec, k: number): void {
           if (c.y0 - y0 > 1) bar(sd, x, x, IN, IN, y0, c.y0 - 0.1);
           y0 = Math.max(y0, c.y1 + 0.1);
         }
-        if (rootHeight - 0.5 - y0 > 1) bar(sd, x, x, IN, IN, y0, rootHeight - 0.5);
+        if (trunkTop - y0 > 1) bar(sd, x, x, IN, IN, y0, trunkTop);
       }
       // Beams: every G m up; each cut where a doorway is.
-      for (let yb = G; yb < rootHeight - 1; yb += G) {
+      for (let yb = G; yb < trunkTop - 0.5; yb += G) {
         const cuts = g.filter((q) => yb + B / 2 > q.y0 && yb - B / 2 < q.y1).sort((p, q) => p.from - q.from);
         let x0 = -IN;
         for (const c of cuts) {
@@ -508,7 +517,7 @@ function buildTower(b: Built, t: TowerSpec, k: number): void {
   // The trunk's acrylic: each face cut into bands at every doorway's edges, so a door is a hole.
   for (let s = 0; s < 4; s++) {
     const g = gapsOf[s]!;
-    const ys = [...new Set([-1.6, rootHeight, ...g.flatMap((q) => [q.y0, q.y1])])].sort((p, q) => p - q);
+    const ys = [...new Set([-1.6, column ?? rootHeight, ...g.flatMap((q) => [q.y0, q.y1])])].sort((p, q) => p - q);
     for (let i = 0; i + 1 < ys.length; i++) {
       const y0 = ys[i]!;
       const y1 = ys[i + 1]!;
@@ -520,8 +529,8 @@ function buildTower(b: Built, t: TowerSpec, k: number): void {
       }
     }
   }
-  // The roof over the trunk.
-  b.floors.push({ id: `${t.id}-techo`, ...around(o.x, o.z, OH), y: rootHeight, area: `${t.id}:techo` });
+  // The roof over the trunk (a column has none: it holds up the hall's roof).
+  if (column === undefined) b.floors.push({ id: `${t.id}-techo`, ...around(o.x, o.z, OH), y: rootHeight, area: `${t.id}:techo` });
   if (t.cima) {
     (shape as { cima?: CrownShape }).cima = buildCrown(b, t, o, rootHeight, k);
     // Its braces: from the trunk's faces 24 m down to under the crown's slab, fanned out to its edges.
@@ -841,9 +850,9 @@ export type TowersLayout = Pick<S1Layout, "k" | "world" | "instances" | "areas" 
  * cual» into its mountain this way (Berón 2026-11-28; docs/design/montana-hueca.md), with its own sky way under the
  * hall's roof.
  */
-export function buildTowers(towers: readonly TowerSpec[], k = 1, o: Overrides = OVERRIDES, opts: { readonly woodGrid?: number; readonly sky?: number } = {}): TowersLayout {
+export function buildTowers(towers: readonly TowerSpec[], k = 1, o: Overrides = OVERRIDES, opts: { readonly woodGrid?: number; readonly sky?: number; readonly trunkTo?: (x: number, z: number) => number } = {}): TowersLayout {
   const b: Built = { o, grid: opts.woodGrid ?? FRAME.grid, floors: [], waters: [], solids: [], walls: [], instances: [], areas: [], towers: [] };
-  for (const t of towers) buildTower(b, t, k);
+  for (const t of towers) buildTower(b, t, k, opts.trunkTo);
   const carpets = stationsOf(b, opts.sky);
   return { k, world: { floors: b.floors, waters: b.waters, solids: b.solids }, instances: b.instances, areas: b.areas, towers: b.towers, walls: b.walls, carpets };
 }

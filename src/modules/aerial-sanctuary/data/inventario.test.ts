@@ -22,8 +22,9 @@ import { GEARS } from "../domain/gears";
 import { PEOPLE_CATEGORY } from "@modules/tasks/application/areas";
 import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
+import { STORY_ROUTE } from "@modules/story/data/ruta";
 import { FLY_GEARS, GRAVITY_CONTROL } from "../domain/gravity-control";
-import { OLYMPIANS, PLANETS, WALL_ART, solarGroup, wallArt } from "./muros-nave";
+import { ASTEROIDS, CULTURES, MURAL_SCENES, OLYMPIANS, PLANETS, WALL_ART, solarGroup, wallArt } from "./muros-nave";
 
 /**
  * THE INVENTORY OF SANCTUARY 3 (docs/design/santuario3-estructura.md; Berón 2026-11-28: «utilízalo para detallar en docs
@@ -67,14 +68,20 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(L.blocks.some((k) => k.look === "hierba" && inHall(k.x0, k.z0))).toBe(true);
     expect(L.blocks.some((k) => k.look === "tierra" && inHall(k.x0, k.z0))).toBe(false);
     expect(plan.stations.some((s) => s.id === "entrenamiento:isla:alfombras" && s.reach === "santuario")).toBe(true);
-    // The walls: big station panels, hieroglyphs and the Olympians at intervals, the sun and its planets on the north face.
+    // The walls: big station panels; murals of seven cultures in three registers; the solar system round the apex.
     expect(WALL_ART.panelM).toBeGreaterThanOrEqual(40);
+    expect(WALL_ART.rows.length).toBeGreaterThanOrEqual(3);
     const art = wallArt();
-    expect(art.plaques.filter((p) => p.kind === "egipcio").length).toBeGreaterThanOrEqual(4);
-    expect(art.plaques.filter((p) => p.kind === "griego").flatMap((p) => p.content).length).toBe(OLYMPIANS.length);
+    expect(Object.keys(CULTURES).sort()).toEqual(["ajanta", "dunhuang", "egipcio", "griego", "inca", "maya", "teotihuacan"]);
+    expect(art.plaques.filter((p) => p.kind === "egipcio").length).toBeGreaterThanOrEqual(9);
+    const shown = art.plaques.flatMap((p) => p.content);
+    for (const s of MURAL_SCENES) expect(shown, s.id).toContain(s.id);
+    const gods = MURAL_SCENES.flatMap((s) => s.figures).filter((f) => OLYMPIANS.some((o) => o.id === f));
+    expect(gods.length).toBe(OLYMPIANS.length);
     expect(art.cornice.length).toBeGreaterThanOrEqual(4);
-    expect(solarGroup().face).toBe(2);
-    expect(solarGroup().planets.length).toBe(PLANETS.length);
+    const sol = solarGroup();
+    expect(sol.bodies.filter((b) => b.kind === "planeta").length).toBe(PLANETS.length);
+    expect(sol.bodies.filter((b) => b.kind === "asteroide").length).toBe(ASTEROIDS.length);
   });
 
   it("§4 Edificios: los del santuario 1 y los dos de entrenamiento son árboles colosales, columnas hasta el techo; sus pisos y su cima nacen de los muros", () => {
@@ -195,6 +202,11 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(RETO_COMPOUNDS.length).toBeGreaterThan(10);
     // They are on the map's «Personajes» chip (ronda 5).
     expect(PEOPLE_CATEGORY).toBe("Personajes");
+  });
+
+  it("§12 Historia: Doménica pasa directo del santuario 3 al 6 y se despide de Kushal, que sigue al 4", () => {
+    expect(STORY_ROUTE.domenica).toEqual([3, 6]);
+    expect(STORY_ROUTE.farewells).toContainEqual({ who: "Kushal", to: 4 });
   });
 
   it("§13 Control gravitatorio, y la residencia en el piso de los castillos nacido del muro: su base, su plaza y sus camas", () => {

@@ -1682,8 +1682,12 @@ function frameCamera(dt: number, moving: boolean): void {
   }
   underwater.set(false);
   avatar.wearMask(false);
-  // Flying she floats upright, still; on a wall she walks as on a floor.
-  poseOnFoot(avatar, walk, { body, moving: moving && grav.state !== "vuelo", sprinting: false, lotus: settingsPanel.visible, clock }, dt);
+  // Flying she swims through the air (Berón 2026-11-28: «volar debe tener animación, de momento se puede utilizar la de
+  // nado»): moving, the crawl stretched out ahead; still, treading the air. On a wall she walks as on a floor.
+  if (grav.state === "vuelo" && !settingsPanel.visible) {
+    avatar.swim(clock * (moving ? 3 : 2.5), moving);
+    avatar.update(dt, 16);
+  } else poseOnFoot(avatar, walk, { body, moving, sprinting: false, lotus: settingsPanel.visible, clock }, dt);
 }
 
 /** The fixed eye of the open post's stage (inside the hypobaric chamber), if it has one. */

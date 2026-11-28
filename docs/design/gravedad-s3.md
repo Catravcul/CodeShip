@@ -83,3 +83,8 @@ del muro. Sin errores.
   noche, `domain/roster.ts`). Siguiente paso: una parte «noche» en su jornada que las lleve volando a una habitación.
 - Sin recorrido PX propio todavía; PX-49 mira la residencia desde su pie.
 - La orilla acaba a 1 m del muro (agua del lago): al bajar andando por el muro hasta abajo se cae al agua y se nada a la orilla.
+
+## Animación del vuelo (2026-11-28)
+
+Berón: «volar debe tener animación, de momento se puede utilizar la de nado». Volando, su cuerpo hace el nado de
+`CubeFigure.swim`: crol estirada al avanzar y braceo en el sitio quieta (`aerial-sanctuary.ts`, `frameCamera`).

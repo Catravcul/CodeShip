@@ -11,11 +11,10 @@ import { HOLLOW, NAVE } from "./montana";
  * one register two panels high (80–160 m over the sea) runs round the hall at intervals, three plaques a wall of four
  * panels each (160 × 80 m) with five panels of bare wall between them. Each wall's middle plaque is Egyptian (its
  * hieroglyphs in columns, as on a temple's wall) and its two side plaques Greek (the twelve Olympians in relief on a blue
- * ground between meanders and palmettes, as on the Parthenon's east frieze); on the north wall the residence takes the
- * middle (data/residencia-pared.ts), so it is flanked by two Egyptian plaques under the sun. A meander (greca) runs along
+ * ground between meanders and palmettes, as on the Parthenon's east frieze); the north wall's three are Egyptian, under
+ * the sun (the residence that took its middle was retired, 2026-11-28). A meander (greca) runs along
  * the walls' top as a cornice. On the north face of the roof, the one seen in front on coming in by the south gates,
- * panels are gathered into the sun and its eight planets on their orbits. Whatever stands on a wall (the residence, a
- * floor built on it) keeps its place: a plaque or cornice stretch that would touch it is left out (`wallArt` keepOut).
+ * panels are gathered into the sun and its eight planets on their orbits. Whatever stands on a wall (a floor built on it) keeps its place: a plaque or cornice stretch that would touch it is left out (`wallArt` keepOut).
  */
 
 /** A sign of Gardiner's list: its code, what it shows, its sound or meaning. REAL. */

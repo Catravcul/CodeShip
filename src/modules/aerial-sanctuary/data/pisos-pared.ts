@@ -16,7 +16,8 @@ import { INNER_HALF } from "./bioma-island";
  * into the hall). Each building keeps its floors together, in a block of its wall: two floors a level, pinwheeling
  * (Cold Sanctuary's HelixTower: none over the next one, the one above stands over the gap), 22 m a level (E4). The
  * crown of Ciencias (its giant floor with the castles) is on the west wall. The trees stay where they stood, as
- * colossal trees up to the roof (columns), with their branches and orchard tips.
+ * colossal trees up to the roof (columns), without the branches and orchard tips of sanctuary 1 (Berón 2026-11-28:
+ * «los árboles colosales no tienen eso»): their wisteria limbs are drawn by adapters/three/s3-giant-trees.ts.
  */
 
 export type WallId = "n" | "s" | "e" | "w";
@@ -84,6 +85,8 @@ export function crownSpot(b: WallBlock, k: number): FloorSpot {
 export function wallPlacer(x: number, z: number, k: number): FloorPlacer {
   const at = (s: FloorSpot): FloorSpot => ({ ...s, c: { x: x + s.c.x, z: z + s.c.z } });
   return {
+    // The colossal trees are trunks alone (no branches nor orchard tips: santuario3-estructura.md, retired 2026-11-28).
+    noBranches: true,
     floor: (t: TowerSpec, i: number, FS: number) => {
       const b = WALL_BLOCKS.find((q) => q.tower === t.id);
       return b ? at(blockSpot(b, i, FS, k)) : undefined;

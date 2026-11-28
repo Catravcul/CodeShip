@@ -8,11 +8,12 @@ import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 /**
  * THE COLOSSAL TREES OF THE HALL (Berón 2026-11-28: «los edificios vuelven a reemplazarse por árboles colosales que
  * sirven de columnas»; first drawn 2026-11-26: «corteza con textura, ramas, hojas, frutos y flores»). Ours (ficción):
- * over each tree's trunk of water (sanctuary 1's, still swum up from its ground door to its branches and orchard tips)
- * a shell of bark from over its ground door up to where it holds the roof: a rounded square (a superellipse round the
- * trunk's corners) with shallow flutes and a bark texture drawn on a canvas; buttress roots into the clear lake; and,
- * under the roof, its crown: limbs, masses of leaves, fruit and flowers, kept under the roof's slope. The floors that
- * were born from its faces are born from the hall's walls now (data/pisos-pared.ts); its branches still carry its tips.
+ * over each tree's trunk of water (sanctuary 1's, still swum up from its ground door) a shell of bark from the lake's
+ * bed (it is born from the earth under all the water, its roots deep: Berón 2026-11-28) up to where it holds the roof: a
+ * rounded square (a superellipse round the trunk's corners) with shallow flutes and a bark texture drawn on a canvas;
+ * buttress roots on the lake's bed; and, all along it, wisteria limbs with leaves, hanging racemes of flowers and pods
+ * (`wisteria`). No branches of water nor orchard tips (retired 2026-11-28: «los árboles colosales no tiene eso»); the
+ * floors that were born from its faces are born from the hall's walls (data/pisos-pared.ts).
  */
 
 /** Deterministic noise (the same trees every time). */
@@ -92,7 +93,7 @@ function trunkR(h: number, th: number): number {
 }
 
 /** The bark over the trunk: rings every few metres from `y0` to `y1`; the bark laid by world size (3 × 6 m). */
-function trunkGeometry(t: PlacedTree, y0: number, y1: number): THREE.BufferGeometry {
+function trunkGeometry(t: PlacedTree, y0: number, y1: number, capital = true): THREE.BufferGeometry {
   const N = 72;
   const rings: number[] = [];
   for (let y = y0; y < y1; y += 6) rings.push(y);
@@ -104,7 +105,7 @@ function trunkGeometry(t: PlacedTree, y0: number, y1: number): THREE.BufferGeome
   const h = (TRUNK_HALF + TREE.wall.value + 0.35) * 1.08;
   for (const [j, y] of rings.entries()) {
     // It flares where it meets the roof, like a column's capital.
-    const flare = 1 + 0.6 * Math.max(0, 1 - (y1 - y) / 30) ** 2;
+    const flare = capital ? 1 + 0.6 * Math.max(0, 1 - (y1 - y) / 30) ** 2 : 1 + 0.5 * Math.max(0, 1 - (y - y0) / 12) ** 2;
     let arc = 0;
     let prev: { x: number; z: number } | undefined;
     for (let i = 0; i <= N; i++) {
@@ -144,8 +145,8 @@ function limb(a: THREE.Vector3, b: THREE.Vector3, ra: number, rb: number): THREE
 }
 
 /** A mass of leaves: a lumpy ball of facets in several greens. */
-function leaves(c: THREE.Vector3, r: number, rand: () => number): THREE.BufferGeometry {
-  const g = new THREE.IcosahedronGeometry(r, 1).toNonIndexed();
+function leaves(c: THREE.Vector3, r: number, rand: () => number, detail = 1): THREE.BufferGeometry {
+  const g = new THREE.IcosahedronGeometry(r, detail).toNonIndexed();
   const p = g.attributes.position!;
   const col = new Float32Array(p.count * 3);
   const greens = [0x3f7a2e, 0x4f8f35, 0x2f6a2a, 0x5f9a3a, 0x6aa84a];
@@ -170,48 +171,64 @@ interface Dot {
   readonly p: THREE.Vector3;
   readonly n: THREE.Vector3;
 }
+/** A hanging raceme of flowers: where it hangs from and its length. */
+interface Raceme {
+  readonly p: THREE.Vector3;
+  readonly len: number;
+}
 
-/** Its crown under the roof: limbs out of the trunk's top, rising outwards; leaf masses kept under the roof's slope. */
-function crown(t: PlacedTree, rand: () => number, wood: THREE.BufferGeometry[], leaf: THREE.BufferGeometry[], dots: Dot[]): void {
+/** The roof's height over (x, z) less a margin: nothing of a tree goes through it. */
+const under = (x: number, z: number, m: number) => ceilingAt(x, z) - m;
+
+/**
+ * Its limbs like a wisteria's (Berón 2026-11-28: «ahora mismo parece tener todas sus ramas en la punta, quizás se lo
+ * podría cambiar por un estilo más similar al wisteria?»): all along the trunk, from over the lake to under the roof,
+ * every `LIMB_STEP` m three or four limbs leave it, rise a little, reach out and arch down; along each, masses of small
+ * leaves, and under it the hanging racemes of flowers (lilac, violet, white) and a few pods. Ours (ficción: a wisteria
+ * is a climber; here its habit is lent to the colossal trees).
+ */
+const LIMB_STEP = 22;
+function wisteria(t: PlacedTree, rand: () => number, wood: THREE.BufferGeometry[], leaf: THREE.BufferGeometry[], dots: Dot[], racemes: Raceme[]): void {
   const h = TRUNK_HALF + TREE.wall.value;
-  const n = 9;
-  for (let i = 0; i < n; i++) {
-    const az = (i / n) * Math.PI * 2 + rand() * 0.4;
-    const dir = new THREE.Vector3(Math.cos(az), 0, Math.sin(az));
-    const start = new THREE.Vector3(t.x, t.top - 40 - rand() * 10, t.z).addScaledVector(dir, h);
-    const end = new THREE.Vector3(t.x, 0, t.z).addScaledVector(dir, 30 + rand() * 12);
-    end.y = Math.min(t.top - 8, ceilingAt(end.x, end.z) - 12);
-    wood.push(limb(start, end, 2.6, 1));
-    const tips = [end];
-    for (const s of [-1, 1]) {
-      const from = start.clone().lerp(end, 0.6);
-      const side = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar(s);
-      const to = from.clone().addScaledVector(dir, 6 + rand() * 5).addScaledVector(side, 8 + rand() * 5);
-      to.y = Math.min(from.y + 5, ceilingAt(to.x, to.z) - 10);
-      wood.push(limb(from, to, 1.1, 0.5));
-      tips.push(to);
-    }
-    for (const tp of tips) {
-      const r = 6 + rand() * 4;
-      const at = tp.clone();
-      at.y = Math.min(at.y, ceilingAt(at.x, at.z) - r - 1);
-      leaf.push(leaves(at, r, rand));
-      for (let k = 0; k < 8; k++) {
-        const nn = new THREE.Vector3(rand() - 0.5, rand() * 0.8 - 0.2, rand() - 0.5).normalize();
-        dots.push({ p: at.clone().addScaledVector(nn, r * 0.95), n: nn });
+  let k = 0;
+  for (let y = 18; y < t.top - 14; y += LIMB_STEP, k++) {
+    const n = 4 + (k % 2);
+    for (let i = 0; i < n; i++) {
+      const az = (i / n) * Math.PI * 2 + k * 0.9 + rand() * 0.5;
+      const dir = new THREE.Vector3(Math.cos(az), 0, Math.sin(az));
+      const reach = 30 + rand() * 20;
+      const start = new THREE.Vector3(t.x, y + rand() * 6, t.z).addScaledVector(dir, h);
+      // Up and out to its elbow, then out and down to its tip: an arch.
+      const elbow = start.clone().addScaledVector(dir, reach * 0.55);
+      elbow.y = Math.min(start.y + 7 + rand() * 5, under(elbow.x, elbow.z, 8));
+      const tip = start.clone().addScaledVector(dir, reach);
+      tip.y = Math.min(elbow.y - 4 - rand() * 6, under(tip.x, tip.z, 8));
+      wood.push(limb(start, elbow, 2.4, 1.4), limb(elbow, tip, 1.4, 0.5));
+      // Leaves along it (small masses) and the racemes hanging under it.
+      for (const f of [0.45, 0.75, 1]) {
+        const at = (f <= 0.55 ? start.clone().lerp(elbow, f / 0.55) : elbow.clone().lerp(tip, (f - 0.55) / 0.45)).add(new THREE.Vector3(0, 1.5, 0));
+        const r = 5 + rand() * 3;
+        at.y = Math.min(at.y, under(at.x, at.z, r + 1));
+        leaf.push(leaves(at, r, rand, 0));
+        for (let j = 0; j < 3; j++) {
+          const side = new THREE.Vector3(-dir.z, 0, dir.x).multiplyScalar((rand() - 0.5) * 2 * r);
+          racemes.push({ p: at.clone().add(side).add(new THREE.Vector3(0, -r * 0.6, 0)), len: 5 + rand() * 6 });
+        }
+        const nn = new THREE.Vector3(rand() - 0.5, -0.6, rand() - 0.5).normalize();
+        dots.push({ p: at.clone().addScaledVector(nn, r), n: nn });
       }
     }
   }
 }
 
-/** Buttress roots fanning out of the foot under its base into the lake. */
+/** Buttress roots on the lake's bed: it is born from the earth under all the water (its roots go deep). */
 function roots(t: PlacedTree, rand: () => number, wood: THREE.BufferGeometry[]): void {
   for (let i = 0; i < 10; i++) {
     const az = (i / 10) * Math.PI * 2 + rand() * 0.3;
     const d = new THREE.Vector3(Math.cos(az), 0, Math.sin(az));
-    const a = new THREE.Vector3(t.x, GIANT.deckY - 0.6, t.z).addScaledVector(d, TRUNK_HALF);
-    const b = new THREE.Vector3(t.x, HOLLOW.floorY + 0.3, t.z).addScaledVector(d, GIANT.deckHalf + 6 + rand() * 8);
-    wood.push(limb(a, b, 1.6, 0.5));
+    const a = new THREE.Vector3(t.x, HOLLOW.floorY + 10, t.z).addScaledVector(d, TRUNK_HALF);
+    const b = new THREE.Vector3(t.x, HOLLOW.floorY + 0.3, t.z).addScaledVector(d, GIANT.deckHalf + 6 + rand() * 10);
+    wood.push(limb(a, b, 2.2, 0.6));
   }
 }
 
@@ -225,12 +242,14 @@ export function buildGiantTrees(trees: readonly PlacedTree[]): THREE.Group {
   const wood: THREE.BufferGeometry[] = [];
   const leaf: THREE.BufferGeometry[] = [];
   const dots: Dot[] = [];
+  const racemes: Raceme[] = [];
   const over = TREE.door.value.h + 0.5;
   trees.forEach((t, i) => {
     const rand = rng(1000 + i * 37);
-    trunks.push(trunkGeometry(t, over, t.top + 1));
+    // From the lake's bed (under the base's deck) and from over its ground door up to the roof.
+    trunks.push(trunkGeometry(t, HOLLOW.floorY, GIANT.deckY - 0.8, false), trunkGeometry(t, over, t.top + 1));
     roots(t, rand, wood);
-    crown(t, rand, wood, leaf, dots);
+    wisteria(t, rand, wood, leaf, dots, racemes);
   });
   const add = (geos: THREE.BufferGeometry[], m: THREE.Material, name: string) => {
     if (!geos.length) return;
@@ -241,25 +260,28 @@ export function buildGiantTrees(trees: readonly PlacedTree[]): THREE.Group {
   add(trunks, barkMat, "arbol-tronco");
   add(wood.map((q) => (q.index ? q.toNonIndexed() : q)), barkMat, "arbol-ramas");
   add(leaf, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, flatShading: true }), "arbol-hojas");
-  // Fruit (every third dot: orange and red) and flowers (the rest: white and pink), on the leaves.
-  const fruitDots = dots.filter((_, i) => i % 3 === 0);
-  const flowerDots = dots.filter((_, i) => i % 3 !== 0);
+  // The racemes: hanging cones of flowers, lilac to violet and a few white; the pods: long and pale green-brown.
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
-  const one = new THREE.Vector3(1, 1, 1);
-  const fruit = new THREE.InstancedMesh(new THREE.SphereGeometry(0.9, 10, 8), new THREE.MeshStandardMaterial({ roughness: 0.5 }), fruitDots.length);
-  fruitDots.forEach((d, i) => {
-    fruit.setMatrixAt(i, m4.compose(d.p, q.identity(), one));
-    fruit.setColorAt(i, new THREE.Color(i % 2 ? 0xe0661f : 0xc4282a));
-  });
-  fruit.name = "arbol-frutos";
-  g.add(fruit);
-  const flowers = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 8, 6), new THREE.MeshStandardMaterial({ roughness: 0.6, emissive: 0x221a1a }), flowerDots.length);
-  flowerDots.forEach((d, i) => {
-    flowers.setMatrixAt(i, m4.compose(d.p, q.identity(), one));
-    flowers.setColorAt(i, new THREE.Color(i % 3 ? 0xf6f1ea : 0xf2a7c3));
+  const cone = new THREE.ConeGeometry(1.4, 1, 6);
+  cone.rotateX(Math.PI);
+  cone.translate(0, -0.5, 0);
+  const flowers = new THREE.InstancedMesh(cone, new THREE.MeshStandardMaterial({ roughness: 0.6, emissive: 0x1a1222 }), racemes.length);
+  const lilac = [0xb79ad8, 0x9a74c8, 0xc9b2e6, 0x7f5bb5, 0xf2eef6];
+  racemes.forEach((r, i) => {
+    flowers.setMatrixAt(i, m4.compose(r.p, q.identity(), new THREE.Vector3(1, r.len, 1)));
+    flowers.setColorAt(i, new THREE.Color(lilac[i % lilac.length]!));
   });
   flowers.name = "arbol-flores";
   g.add(flowers);
+  const pod = new THREE.CapsuleGeometry(0.35, 2.2, 3, 6);
+  pod.translate(0, -1.4, 0);
+  const fruit = new THREE.InstancedMesh(pod, new THREE.MeshStandardMaterial({ roughness: 0.7 }), dots.length);
+  dots.forEach((d, i) => {
+    fruit.setMatrixAt(i, m4.compose(d.p, q.identity(), new THREE.Vector3(1, 1, 1)));
+    fruit.setColorAt(i, new THREE.Color(i % 2 ? 0x8a9a5a : 0x7a6a48));
+  });
+  fruit.name = "arbol-frutos";
+  g.add(fruit);
   return g;
 }

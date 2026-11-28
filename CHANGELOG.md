@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-11-28
 
+- **Santuario 3, control gravitatorio** (ficción): ZR «Gravedad» lo enciende; andando contra una pared o un techo su
+  abajo pasa a ser esa superficie (cuerpo, cámara y joystick giran con transición suave), A despega y **vuela** (A sube,
+  B baja), se posa en lo que toca y, apagado, cae. La **residencia** es ahora un piso gigante en el **muro norte** de la
+  nave, del suelo al techo, con las habitaciones del santuario 1 sobre el muro; se llega volando o por la pared y se
+  duerme en su litera ([gravedad-s3.md](docs/design/gravedad-s3.md), regla E17).
 - **Santuario 3, la abeja de la pupa**: la larva ya no se sale de la celda: es una C segmentada en el fondo que crece
   hasta llenarlo; la prepupa se desenrosca y se pone de pie con la cabeza al opérculo y la pupa se forma dentro; las alas
   se despliegan al salir. Prueba que cada caja de cada etapa cabe en la celda ([pupa-abeja.md](docs/design/pupa-abeja.md)).

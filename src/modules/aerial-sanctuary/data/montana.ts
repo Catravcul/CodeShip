@@ -14,6 +14,7 @@ import { scaleInteriorPlan } from "@modules/station/domain/interior";
 import { starshipInteriorPlan, STARSHIP_DECKS } from "@modules/mothership/data/starship-interior";
 import { buildPupa, type PupaPlan } from "./pupa-abeja";
 import { CAMPUS_IN_S1 } from "./campus";
+import { wallResidence, type WallResidencePlan } from "./residencia-pared";
 
 /**
  * INSIDE THE MOUNTAIN (docs/design/montana-hueca.md; Berón 2026-11-25, rebuilt 2026-11-28): a scene of its own, entered
@@ -227,6 +228,8 @@ export interface HollowPlan {
   readonly s1: TowersLayout;
   /** The floors sanctuary 1's scene draws (the rest of the hall's floors are sanctuary 3's to draw). */
   readonly s1Floors: ReadonlySet<string>;
+  /** The residence on the north wall (data/residencia-pared.ts). */
+  readonly residencia: WallResidencePlan;
 }
 
 const around = (x: number, z: number, hx: number, hz = hx): Rect => ({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz });
@@ -620,6 +623,26 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   b.area({ id: "entrenamiento:starship:pasarela", island: "entrenamiento", label: "Starship inundado · pasarela", desc: "Una Starship de pie en el fondo del lago, llena de agua hasta la proa: por la pasarela se llega a su esclusa abierta y se entra nadando a visitar cada cubierta", reality: "ficcion", centre: { x: sx, y: gangY + 1, z: (gang.z0 + gang.z1) / 2 }, half: { x: 5, y: 1, z: 8 }, point: gangP });
   own.push({ id: "entrenamiento:starship:alfombras", area: "entrenamiento:starship:pasarela", tower: "starship", building: "Starship inundado", label: "Starship", x: gangPad.x, y: gangY, z: gangPad.z, out: { x: 0, z: -1 }, point: gangP, off: 8 });
 
+  // ── The residence on the north wall, from the shore to the roof (data/residencia-pared.ts; gravedad-s3.md) ──
+  const wallZ = H.z + N.half;
+  const res = wallResidence({ axis: 2, at: wallZ, side: -1 }, H.x, SHORE.y, ceilingAt(H.x, wallZ - 1) - 1);
+  for (const s of res.solids) b.solid(s);
+  const resArea = "entrenamiento:residencia";
+  const resRoom = room("residencia");
+  const resPad = { x: H.x, z: wallZ - 30 };
+  const resP = b.point(`${resArea}:estacion`, resPad.x, SHORE.y, resPad.z);
+  const resFoot = b.point(`${resArea}:pie`, H.x, SHORE.y, wallZ - 6);
+  b.link(resP, resFoot);
+  for (const m of resRoom.machines) {
+    const bed = m.kind === "cama";
+    const at = bed ? res.bed.stand : res.routine.stand;
+    // Up the wall: no way of the graph leads there (one flies or walks up the wall): the machine is its own point.
+    b.machine({ id: m.id, kind: m.kind, island: "entrenamiento", area: resArea, label: m.label, what: m.what, x: at.x, y: at.y, z: at.z, up: res.up, ...(m.reto ? { reto: m.reto } : {}), ...(bed ? { seat: { ...res.bed.lie, yaw: res.bed.yaw, up: res.up } } : {}) }, `m:${m.id}`);
+  }
+  const resTop = res.board.y1;
+  b.area({ id: resArea, island: "entrenamiento", label: resRoom.label, desc: `Un piso gigante en el muro norte de la nave, del suelo al techo (${Math.round(resTop - SHORE.y)} m): ${res.rooms.length} habitaciones de la residencia del santuario 1 con su litera, su mesilla y su armario, puestas sobre el muro. Solo se llega con el control gravitatorio: volando o andando por la pared. Aquí se duerme`, reality: "ficcion", centre: { x: H.x, y: resTop / 2, z: wallZ - 3 }, half: { x: (res.board.x1 - res.board.x0) / 2, y: resTop / 2, z: 3 }, point: resP, floorY: SHORE.y, tower: { id: "residencia", label: "Residencia" } });
+  own.push({ id: `${resArea}:alfombras`, area: resArea, tower: "residencia", building: "Residencia", label: "Residencia (pie)", x: resPad.x, y: SHORE.y, z: resPad.z, out: { x: 0, z: -1 }, point: resP, off: 8 });
+
   // ── The bee's pupa at the hall's middle, in the room the buildings leave (data/pupa-abeja.ts) ──
   const pupa = buildPupa(b, trees);
 
@@ -649,5 +672,5 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // ── The campus's helipad: outside, on the apron of the south gate ──
   const sur = gates()[0]!;
   const heli = { x: C.x + sur.x, y: heightAt(MOUNTAIN.value, sur.x, sur.z - APRON_M) + 0.05, z: C.z + sur.z - APRON_M, half: heliHalf };
-  return { trees, stations, towers, sky: N.skyY, heli, pupa, gates: gateList, s1: s1Drawn, s1Floors, starship: { x: sx, z: sz, baseY: H.floorY, k, deck3Y } };
+  return { trees, stations, towers, sky: N.skyY, heli, pupa, gates: gateList, s1: s1Drawn, s1Floors, starship: { x: sx, z: sz, baseY: H.floorY, k, deck3Y }, residencia: res };
 }

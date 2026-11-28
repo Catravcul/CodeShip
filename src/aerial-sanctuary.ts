@@ -25,7 +25,8 @@ import { beatsFor } from "@modules/aerial-sanctuary/domain/station-beat";
 import { handHover, handStart, handStep, handTap, type HandControl, type HandState } from "@modules/aerial-sanctuary/domain/hand-flight";
 import { HAND } from "@modules/aerial-sanctuary/data/facts";
 import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
-import { HOLLOW, NAVE, dropLimit, flightWorld } from "@modules/aerial-sanctuary/data/montana";
+import { HOLLOW, NAVE, ceilingAt, dropLimit, flightWorld } from "@modules/aerial-sanctuary/data/montana";
+import { GravityControl, gravWorld, type Field } from "@modules/aerial-sanctuary/domain/gravity-control";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { CAMPUS_RETOS } from "@modules/aerial-sanctuary/data/campus";
@@ -44,6 +45,7 @@ import { bird, buildBlocks, buildFloors, buildProps, buildSea, buildWater, carpe
 import { buildFixtures } from "./adapters/three/s3-fixtures";
 import { buildMountain, isClearWater } from "./adapters/three/s3-mountain";
 import { buildS1Scene } from "./adapters/three/s1-models";
+import { buildWallResidence } from "./adapters/three/s3-residencia";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
 import { CarpetStations } from "./ui/carpet-stations";
 import { carpetTravel } from "./ui/carpet-travel";
@@ -141,6 +143,8 @@ outside.add(buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina"))), b
 inside.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
 // Sanctuary 1's buildings, drawn by sanctuary 1's own code (its lake is its sea round them).
 inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half } }).root);
+// The residence on the north wall, from the shore to the roof (data/residencia-pared.ts, gravedad-s3.md).
+inside.add(buildWallResidence(L.hollow.residencia));
 const parts = buildProps(L);
 for (const o of [...parts.root.children]) (inHall(o.position.x, o.position.z) ? inside : outside).add(o);
 /** Where she is drawn: «fuera» (the islands) or «dentro» (the hall). */
@@ -227,6 +231,30 @@ let pitch = -0.08;
 const WALK_MS = 1.4;
 const SWIM_MS = 0.9;
 const walk = new FreeWalk((x, z) => worldAt(x, z), { walk: WALK_MS, swim: SWIM_MS, maxDrop: dropLimit }, Math.PI);
+/**
+ * THE GRAVITY CONTROL (docs/design/gravedad-s3.md; ficción): ZR switches it on; then she walks onto any wall or ceiling
+ * (her up turns to its normal), takes off with A and flies (A up, B down), and lands on whatever she meets; switched
+ * off on a wall or in the air, she falls. The same walk world (WalkIndex), and the hall's roof to stand under.
+ */
+const ROOF: Field = { id: "techo-nave", sign: -1, heightAt: (x, z) => (inHall(x, z) ? ceilingAt(x, z) : undefined) };
+const grav = new GravityControl((p) => gravWorld(worldAt(p.x, p.z, p.y), inHall(p.x, p.z) ? ROOF : undefined), WALK_MS);
+/** Her frame as drawn, eased towards the control's (Berón's brief: «transición suave»). */
+const shownQ = new THREE.Quaternion();
+const gravQ = new THREE.Quaternion();
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+let gravUp = false;
+let gravDown = false;
+/** Back to walking: the camera's and her body's yaws in the world, and the drawn frame kept where it was. */
+function handBack(): void {
+  const before = yaw;
+  const r = grav.handBack(yaw);
+  yaw = r.yaw;
+  walk.facing = r.facing;
+  shownQ.multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, before - yaw));
+}
+/** The residence on the wall is its area while she is on it (data/residencia-pared.ts). */
+const resBoard = L.hollow.residencia.board;
+const gravArea = (): string => (body.x > resBoard.x0 - 2 && body.x < resBoard.x1 + 2 && body.z > resBoard.z0 - 8 && body.y > resBoard.y0 + 0.5 ? "entrenamiento:residencia" : body.area);
 let thirdPerson = settings.value.walkView === "tercera";
 let clock = 0;
 let days = 0;
@@ -243,7 +271,7 @@ type Mode =
   /** A carpet between two stations of the hollow mountain (data/montana.ts), flown like sanctuary 1's. */
   | { kind: "alfombra"; r: Route; s: number; label: string; then: () => void }
   /** Sleeping in her bed or eating at the table: her pose there for a while, then the clock moves on. */
-  | { kind: "acto"; pose: string; t: number; seconds: number; label: string; at: { x: number; y: number; z: number; yaw: number }; then: () => void };
+  | { kind: "acto"; pose: string; t: number; seconds: number; label: string; at: { x: number; y: number; z: number; yaw: number; up?: { x: number; y: number; z: number } }; then: () => void };
 let mode: Mode = { kind: "libre" };
 const cabAt = new Map(L.lifts.map((l) => [l.id, 0]));
 
@@ -1031,8 +1059,9 @@ function nearestMachine(): MachineDef | undefined {
   let best: { m: MachineDef; d: number } | undefined;
   const reach = Math.max(ACTION_REACH_M * L.k, 0.9);
   for (const m of L.machines) {
-    if (Math.abs(m.y - body.y) > 1) continue;
-    const d = Math.hypot(m.x - body.x, m.z - body.z);
+    // On a wall (the residence's) it is reached in 3D: its «height» there is along the wall's normal.
+    if (!m.up && Math.abs(m.y - body.y) > 1) continue;
+    const d = m.up ? Math.hypot(m.x - body.x, m.y - body.y, m.z - body.z) : Math.hypot(m.x - body.x, m.z - body.z);
     if (d <= reach && (!best || d < best.d)) best = { m, d };
   }
   return best?.m;
@@ -1129,20 +1158,55 @@ const pad = GamePad.use(root, "santuario-3", {
   // During a post's challenge or a ride only the zoom answers (the pad hides on the sheet, the flights and the trips).
   paused: () => mode.kind !== "libre" || duel.visible,
   moves: [
-    { letter: "X", label: "Trepar", key: "KeyC", run: () => walk.startClimb(body, yaw) || say("Nada que trepar delante (hasta 2,6 m)", 2) },
+    { letter: "X", label: "Trepar", key: "KeyC", run: () => grav.state === "suelo" && (walk.startClimb(body, yaw) || say("Nada que trepar delante (hasta 2,6 m)", 2)) },
     {
       letter: "A",
       label: "Saltar",
       key: "Space",
-      run: () => {
+      run: (on) => {
+        // Flying, A held goes up; with the control on, A takes off (from a floor or a wall); else it jumps.
+        if (grav.state === "vuelo") return void (gravUp = on);
+        if (!on) return;
+        if (grav.on && grav.takeOff(body, yaw)) return void say("En vuelo: A sube, B baja; acércate a una pared o un techo para posarte", 4);
         const mv = walker.move();
         walk.startJump(body, mv.forward !== 0 || mv.right !== 0, pad.isOn("B"));
       },
     },
-    { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: () => undefined },
+    { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: (on) => void (grav.state === "vuelo" && (gravDown = on)) },
+    { letter: "ZR", label: "Gravedad", aria: "Control gravitatorio: andar por paredes y techos, y volar", toggle: true, key: "KeyG", run: (on) => setGravity(on) },
   ],
 });
 let climbCheck = 0;
+
+/** The gravity control on or off (ZR): off on a wall or in the air, she falls. */
+function setGravity(on: boolean): void {
+  grav.toggle(on);
+  pad.set("ZR", on);
+  if (!on && grav.state !== "suelo") {
+    const top = grav.standingFloor(body.area);
+    if (top) walk.climbed.push(top);
+    handBack();
+    body = walk.fallFrom(body);
+    say("Control gravitatorio apagado: la gravedad vuelve y cae", 3);
+  } else say(on ? "Control gravitatorio: anda contra una pared para subir por ella; A despega y vuela" : "Control gravitatorio apagado", 4);
+  refreshPad();
+}
+/** A and B change with the control: «Volar» on the ground; in the air, held, «Subir» and «Bajar». */
+let gravPadKey = "";
+function refreshPad(): void {
+  const k = `${grav.on}|${grav.state === "vuelo"}`;
+  if (k === gravPadKey) return;
+  gravPadKey = k;
+  if (grav.state === "vuelo") {
+    pad.set("B", false);
+    pad.setButton("A", { letter: "A", label: "Subir", hold: true, key: "Space" });
+    pad.setButton("B", { letter: "B", label: "Bajar", hold: true, key: "ShiftLeft" });
+  } else {
+    gravUp = gravDown = false;
+    pad.setButton("A", { letter: "A", label: grav.on ? "Volar" : "Saltar", key: "Space" });
+    pad.setButton("B", { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft" });
+  }
+}
 
 // --- Saving (docs/design/partidas.md) ----------------------------------------------------------------------------------
 const book = savedGames();
@@ -1315,6 +1379,9 @@ function frameFlight(dt: number, m: Extract<Mode, { kind: "vuelo" }>): void {
 }
 
 function frameFree(dt: number): void {
+  // Moved by something else (a teleport, a gate, a saved game) while on a wall or flying: walking again there.
+  if (grav.state !== "suelo" && Math.hypot(grav.at.x - body.x, grav.at.y - body.y, grav.at.z - body.z) > 2) handBack();
+  if (grav.state !== "suelo") return frameGrav(dt);
   const c = walk.carry(dt, body);
   body = c.body;
   if (c.busy) return;
@@ -1323,7 +1390,27 @@ function frameFree(dt: number): void {
     pad.enable("X", !!walk.climbAhead(body, yaw));
   }
   const mv = walker.move();
+  const before = body;
   body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B") });
+  // With the control on, pushing against a wall she cannot step onto: onto the wall (gravedad-s3.md).
+  if (grav.on && (mv.forward || mv.right) && body.motion === "gravedad" && !walk.falling && Math.hypot(body.x - before.x, body.z - before.z) < 0.3 * WALK_MS * dt) {
+    const dx = -Math.sin(yaw) * mv.forward + Math.cos(yaw) * mv.right;
+    const dz = -Math.cos(yaw) * mv.forward - Math.sin(yaw) * mv.right;
+    if (grav.attachAhead(body, Math.atan2(-dx, -dz))) body = { ...body, x: grav.at.x, y: grav.at.y, z: grav.at.z };
+  }
+}
+
+/** A frame on a wall or in the air, with the gravity control (domain/gravity-control.ts). */
+function frameGrav(dt: number): void {
+  const mv = walker.move();
+  const r = grav.step(dt, { forward: mv.forward, right: mv.right, yaw, up: gravUp, down: gravDown });
+  if (r.walk) {
+    handBack();
+    body = { ...r.walk.body, area: r.walk.body.area || body.area };
+    return;
+  }
+  body = { x: r.at.x, y: r.at.y, z: r.at.z, motion: "gravedad", area: body.area };
+  body = { ...body, area: gravArea() };
 }
 
 function frameBirds(dt: number): void {
@@ -1442,15 +1529,20 @@ function updateCamera(dt: number): void {
   }
   if (!free || !thirdPerson) walk.facing = yaw;
   rig.position.set(body.x, body.y + hop, body.z);
-  rig.rotation.y = (thirdPerson ? walk.facing : yaw) + Math.PI;
+  rig.rotation.set(0, (thirdPerson ? walk.facing : yaw) + Math.PI, 0);
   if (mode.kind === "acto") {
     // In bed or at the table: seen from beside her; the camera stick turns round her.
     const a = mode.at;
     rig.position.set(a.x, a.y, a.z);
-    rig.rotation.y = a.yaw;
     const d = 3.2;
-    camera.position.set(a.x + Math.sin(yaw) * d * Math.cos(pitch), a.y + 1.6 - Math.sin(pitch) * d, a.z + Math.cos(yaw) * d * Math.cos(pitch));
-    camera.lookAt(a.x, a.y + 0.5, a.z);
+    // In a bed on the wall (the residence's), all in the wall's frame: she lies on it, the camera turns over it.
+    const fq = a.up ? new THREE.Quaternion().setFromUnitVectors(Y_AXIS, new THREE.Vector3(a.up.x, a.up.y, a.up.z)) : new THREE.Quaternion();
+    rig.quaternion.copy(fq).multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, a.yaw));
+    const off = new THREE.Vector3(Math.sin(yaw) * d * Math.cos(pitch), 1.6 - Math.sin(pitch) * d, Math.cos(yaw) * d * Math.cos(pitch)).applyQuaternion(fq);
+    camera.position.set(a.x + off.x, a.y + off.y, a.z + off.z);
+    camera.up.copy(Y_AXIS).applyQuaternion(fq);
+    camera.lookAt(new THREE.Vector3(0, 0.5, 0).applyQuaternion(fq).add(rig.position));
+    camera.up.set(0, 1, 0);
     rig.visible = true;
     avatar.pose(mode.pose);
     avatar.update(dt);
@@ -1467,6 +1559,9 @@ function updateCamera(dt: number): void {
     rig.visible = isRug;
     return;
   }
+  gravQ.set(grav.q.x, grav.q.y, grav.q.z, grav.q.w);
+  shownQ.slerp(gravQ, Math.min(1, 5 * dt));
+  if (free && (grav.state !== "suelo" || shownQ.angleTo(IDENTITY_Q) > 0.01)) return frameCamera(dt, moving);
   const eye = body.y + hop + EYE_M + dip;
   if (thirdPerson) {
     const d = 3.6;
@@ -1482,6 +1577,32 @@ function updateCamera(dt: number): void {
   underwater.set(!!cw && camera.position.y < cw.yTop && camera.position.y > cw.yBottom && (isClearWater(cw.id) ? "claro" : true));
   avatar.wearMask(body.motion === "agua");
   poseOnFoot(avatar, walk, { body, moving, sprinting, lotus: settingsPanel.visible, clock }, dt);
+}
+
+const IDENTITY_Q = new THREE.Quaternion();
+/** On a wall, under a roof or flying (and while her frame eases back): her and the camera in her frame. */
+function frameCamera(dt: number, moving: boolean): void {
+  const P = new THREE.Vector3(body.x, body.y, body.z);
+  const face = thirdPerson ? (grav.state === "suelo" ? walk.facing : grav.facing) : yaw;
+  rig.position.copy(P);
+  rig.quaternion.copy(shownQ).multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, face + Math.PI));
+  if (thirdPerson) {
+    const d = 3.6;
+    const off = new THREE.Vector3(Math.sin(yaw) * d * Math.cos(pitch), EYE_M + 0.4 - Math.sin(pitch) * d, Math.cos(yaw) * d * Math.cos(pitch)).applyQuaternion(shownQ);
+    camera.position.copy(P).add(off);
+    camera.up.copy(Y_AXIS).applyQuaternion(shownQ);
+    camera.lookAt(new THREE.Vector3(0, EYE_M - 0.2, 0).applyQuaternion(shownQ).add(P));
+    camera.up.set(0, 1, 0);
+    rig.visible = true;
+  } else {
+    camera.position.copy(P).add(new THREE.Vector3(0, EYE_M, 0).applyQuaternion(shownQ));
+    camera.quaternion.copy(shownQ).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, "YXZ")));
+    rig.visible = false;
+  }
+  underwater.set(false);
+  avatar.wearMask(false);
+  // Flying she floats upright, still; on a wall she walks as on a floor.
+  poseOnFoot(avatar, walk, { body, moving: moving && grav.state !== "vuelo", sprinting: false, lotus: settingsPanel.visible, clock }, dt);
 }
 
 /** The fixed eye of the open post's stage (inside the hypobaric chamber), if it has one. */
@@ -1553,6 +1674,9 @@ function frame(now: number): void {
   last = now;
   clock += dt;
   days += dt * BOARD_DAYS_PER_REAL_S;
+  // A journey (a route, a lift, a carpet, a flight) takes her off a wall or out of the air: walking again first.
+  if (mode.kind !== "libre" && mode.kind !== "acto" && mode.kind !== "reto" && grav.state !== "suelo") handBack();
+  refreshPad();
   const m = mode;
   // The moving machines first: she rides them where they are this frame.
   rigs.update(dt, renderer);
@@ -1596,7 +1720,7 @@ function frame(now: number): void {
   sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
   const area = L.areas.find((a) => a.id === body.area)?.label;
   const flying = mode.kind === "vuelo" || (mode.kind === "mano" && !mode.s.onGround);
-  const where = `${clockText(hour())} · ` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islandById.get(isl)!.name} · Ascensor del tronco` : `${islandById.get(isl)!.name}${area && area !== islandById.get(isl)!.name ? ` · ${area}` : ""}`);
+  const where = `${clockText(hour())} · ${grav.on ? (grav.state === "vuelo" ? "Volando · " : "Gravedad · ") : ""}` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islandById.get(isl)!.name} · Ascensor del tronco` : `${islandById.get(isl)!.name}${area && area !== islandById.get(isl)!.name ? ` · ${area}` : ""}`);
   if (whereEl.textContent !== where) whereEl.textContent = where;
   if (toastUntil && clock > toastUntil) {
     toast.classList.remove("on");
@@ -1730,6 +1854,16 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
     const names: string[] = [];
     for (let o: THREE.Object3D | null = hit?.object ?? null; o; o = o.parent) names.push(o.name || o.type);
     return { names, at: hit?.point };
+  },
+  /** The gravity control (gravedad-s3.md): its state, switching it (as ZR) and A / B held in the air. */
+  grav,
+  get stick() {
+    return walker.move();
+  },
+  gravity: (on: boolean) => setGravity(on),
+  flyKeys(up: boolean, down: boolean) {
+    gravUp = up;
+    gravDown = down;
   },
   /** Test hook: where the camera looks (yaw, pitch). */
   look(y: number, p: number) {

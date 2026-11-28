@@ -287,6 +287,24 @@ function crown(cx: number, cz: number, c: CrownShape): THREE.Group {
   return g;
 }
 
+/** A model's material, as sanctuary 1 draws it (glowing, wood or plain, over its vertex colours). */
+function modelMaterial(d: ModelDef, tint?: number): THREE.Material {
+  return d.glow ? new THREE.MeshBasicMaterial({ color: tint ?? 0xffffff, vertexColors: true }) : d.wood ? woodMat(tint ?? d.color, { vertexColors: true }) : mat(tint ?? 0xffffff, { vertexColors: true });
+}
+
+/**
+ * A model of sanctuary 1's catalogue drawn as sanctuary 1 draws it, once per matrix (sanctuary 3's residence on the
+ * wall: its rooms turned onto the wall, adapters/three/s3-residencia.ts). The same geometry and material, never a copy.
+ */
+export function modelInstances(id: string, matrices: readonly THREE.Matrix4[]): THREE.InstancedMesh {
+  const d = model(id);
+  const mesh = new THREE.InstancedMesh(geometryOf(d), modelMaterial(d), matrices.length);
+  matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
+  mesh.name = `modelo-${id}`;
+  mesh.userData = { category: d.category, group: d.group, model: d.id };
+  return mesh;
+}
+
 export interface S1Scene {
   readonly root: THREE.Group;
   /** Each catalogue model's mesh (all its copies), by «model id|tint» (tint empty unless a bulk rule recolours it). */
@@ -438,8 +456,7 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
     const gk = `${d.id}|${tint !== undefined}`;
     const geo = geos.get(gk) ?? geometryOf(d, tint !== undefined);
     geos.set(gk, geo);
-    const material = d.glow ? new THREE.MeshBasicMaterial({ color: tint ?? 0xffffff, vertexColors: true }) : d.wood ? woodMat(tint ?? d.color, { vertexColors: true }) : mat(tint ?? 0xffffff, { vertexColors: true });
-    const mesh = new THREE.InstancedMesh(geo, material, list.length);
+    const mesh = new THREE.InstancedMesh(geo, modelMaterial(d, tint), list.length);
     list.forEach((it, n) => {
       q.setFromAxisAngle(up, it.rot);
       const p = it.plan ?? 1;

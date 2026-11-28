@@ -1,4 +1,4 @@
-import { blocked, dropTo, step, SWIM_BODY_M, waterAt, type Body, type Floor, type WalkWorld } from "../domain/walk";
+import { blocked, dropTo, floorAt, step, SWIM_BODY_M, waterAt, type Body, type Floor, type WalkWorld } from "../domain/walk";
 import { climbTarget, GRAVITY_MS2, type Climb } from "@modules/sanctuary-one/domain/climb";
 import { jumpAt, LAND_S, SPRINT_MS, SWIM_SPRINT_MS, type JumpStage } from "@modules/sanctuary-one/domain/effort";
 
@@ -110,6 +110,22 @@ export class FreeWalk {
     if (!this.climbed.includes(c.floor) && c.floor.id.startsWith("trepar:")) this.climbed.push(c.floor);
     this.climb = { from: { x: b.x, y: b.y, z: b.z }, to: c, t: 0 };
     return true;
+  }
+
+  /**
+   * She lets go in the air (sanctuary 3's gravity control switched off on a wall or flying, domain/gravity-control.ts):
+   * she falls onto the floor or into the water under her, from where she is. Her body now (falling, `carry` lands her).
+   */
+  fallFrom(b: Body): Body {
+    this.jumpT = -1;
+    this.climb = undefined;
+    const w = this.world(b.x, b.z);
+    const f = floorAt(w, b.x, b.y, b.z, this.climbed);
+    if (f) return { x: b.x, y: f.y, z: b.z, motion: "gravedad", area: f.area };
+    const to = dropTo(w, b.x, b.y, b.z, this.climbed);
+    if (!to) return b;
+    this.fall = { x: b.x, z: b.z, y: b.y, vy: 0, to };
+    return { ...b, motion: "gravedad" };
   }
 
   /**

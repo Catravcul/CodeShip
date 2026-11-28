@@ -101,8 +101,9 @@ for (const k of [1, 1.5]) {
       for (const a of L.areas) expect(byId.has(a.point), a.id).toBe(true);
     });
 
-    it("cada máquina se alcanza a pie desde el andén de su isla", () => {
+    it("cada máquina se alcanza a pie desde el andén de su isla (las de una pared, con el control gravitatorio: residencia-pared.test.ts)", () => {
       for (const m of L.machines) {
+        if (m.up) continue;
         const isl = L.islands.find((i) => i.id === m.island)!;
         expect(shortestWay(L.graph, isl.arrival, m.point), m.id).toBeDefined();
       }
@@ -122,7 +123,8 @@ for (const k of [1, 1.5]) {
     it("las salas del campus caben bajo el techo de la montaña hueca y no se pisan, a esta escala", () => {
       // The buildings (their rooms within, as the NBL's control room or the mock-ups, are inside them), each on its tree's floor.
       const s1 = new Set(L.hollow.s1.areas.map((a) => a.id));
-      const rooms = L.areas.filter((a) => a.island === "entrenamiento" && a.floorY !== undefined && /^entrenamiento:[a-z-]+$/.test(a.id) && !s1.has(a.id));
+      // The residence on the wall reaches the roof on purpose (edificios-y-pisos.md E17).
+      const rooms = L.areas.filter((a) => a.island === "entrenamiento" && a.floorY !== undefined && /^entrenamiento:[a-z-]+$/.test(a.id) && !s1.has(a.id) && a.id !== "entrenamiento:residencia");
       expect(rooms.length).toBeGreaterThanOrEqual(20);
       for (const r of rooms) {
         const box = { x0: r.centre.x - r.half.x, x1: r.centre.x + r.half.x, z0: r.centre.z - r.half.z, z1: r.centre.z + r.half.z };
@@ -238,7 +240,7 @@ describe("Datos del santuario 3", () => {
 
   it("las áreas de Cold Sanctuary son ficción y las salas del campus, reales (la montaña, sus árboles y el Starship inundado, ficción)", () => {
     const L = buildLayout(1);
-    const built = /:(lago|montana|orilla|compuerta-|starship|pupa)|:pie$/;
+    const built = /:(lago|montana|orilla|compuerta-|starship|pupa)|:pie$|:residencia$/;
     const s1 = new Set(L.hollow.s1.areas.map((a) => a.id));
     for (const a of L.areas) {
       if (a.island === "entrenamiento") expect(a.reality, a.id).toBe(built.test(a.id) || s1.has(a.id) ? "ficcion" : "real");

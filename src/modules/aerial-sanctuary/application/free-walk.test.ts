@@ -129,4 +129,11 @@ describe("agua en capas (el globo del santuario 1, Berón 2026-11-22)", () => {
     }
     expect(fell).toBe(true);
   });
+  it("al soltarse en el aire (el control gravitatorio apagado) cae al suelo de debajo", () => {
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    const b = w.fallFrom(at(0, 20, 30));
+    expect(w.falling).toBe(true);
+    expect(run(w, b, 3, { forward: 0, right: 0, yaw: 0, pitch: 0, run: false }).y).toBe(0);
+    expect(w.fallFrom(at(0, 0.3, 30)).y).toBe(0);
+  });
 });

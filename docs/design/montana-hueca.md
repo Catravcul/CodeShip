@@ -60,8 +60,12 @@ sala real se construye encima (`buildRoom`; el suelo del piso se abre donde est�
 gigantes»): insectario, colmenas y cámaras de cría; aquí se crían y amansan los insectos de la nave (ficción sobre salas
 reales de cría de insectos).
 
-**Servicios del campus en los pisos del santuario 1 que los hacen** (`CAMPUS_IN_S1`): dormir en un aposento libre de la
-cima de Ciencias (en la litera: `MachineDef.seat`), comer en el comedor del piso 1 de Servicios (sentada a la mesa),
+**Residencia en el muro norte** (Berón 2026-11-28; [gravedad-s3.md](gravedad-s3.md), regla E17): un piso gigante sobre
+el muro, del suelo de la orilla al techo, con las habitaciones de la residencia del santuario 1 tal cual (litera,
+mesilla, armario, esterilla) giradas para que su suelo sea el muro. Se llega volando o andando por la pared con el
+control gravitatorio; su estación de alfombras está en su pie. Allí se duerme (+8 h) en una litera de una habitación libre.
+
+**Servicios del campus en los pisos del santuario 1 que los hacen** (`CAMPUS_IN_S1`): comer en el comedor del piso 1 de Servicios (sentada a la mesa),
 clínica en el hospital de aislamiento, aulas y biblioteca en la cima de Ciencias, laboratorio en sus laboratorios,
 huerto en el piso de textil y huerto de Producción, taller en su mecánica, asambleas en la sala de comisión de
 Servicios. Sus retos son los de siempre (`CAMPUS_RETOS`).
@@ -117,5 +121,5 @@ La Starship de la nodriza (`nodriza-starship.md`) de pie en el fondo del lago: s
 la cubierta 3 nadando, y se visita cada cubierta; su pasarela tiene estación entre edificios.
 
 ![La nave desde el muelle de la compuerta sur](../screenshots/s3m-nave-movil.png) ![Alfombras entre edificios: Áreas de la nave](../screenshots/s3m-alfombras-areas-movil.png)
-![La NBL en su piso](../screenshots/s3m-nbl-piso-movil.png) ![La residencia en la cima de Ciencias](../screenshots/s3m-residencia-movil.png)
+![La NBL en su piso](../screenshots/s3m-nbl-piso-movil.png) ![La residencia en el muro norte](../screenshots/s3g-posada-pared-movil.png)
 ![El bosque del Carbonífero en la orilla](../screenshots/s3m-orilla-insectos-movil.png) ![La compuerta sur desde el sendero](../screenshots/s3m-compuerta-fuera-movil.png)

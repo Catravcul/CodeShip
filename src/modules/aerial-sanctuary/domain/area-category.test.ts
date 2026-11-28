@@ -15,7 +15,7 @@ describe("las categorías de Áreas del santuario 3", () => {
   });
   it("dentro de la montaña, las bases y pisos de los edificios son Pisos; las compuertas, el lago y la orilla, Exterior; las salas, Instalaciones", () => {
     const of = (id: string) => s3AreaCategory(L.areas.find((a) => a.id === id)!);
-    expect([of("entrenamiento:servicios:pie"), of("servicios:piso-2"), of("astronautas:piso-1")]).toEqual(["Pisos", "Pisos", "Pisos"]);
+    expect([of("entrenamiento:servicios:pie"), of("servicios:piso-2"), of("astronautas:piso-especial")]).toEqual(["Pisos", "Pisos", "Pisos"]);
     expect([of("entrenamiento:compuerta-sur"), of("entrenamiento:lago"), of("entrenamiento:orilla")]).toEqual(["Exterior", "Exterior", "Exterior"]);
     expect([of("entrenamiento:residencia"), of("entrenamiento:nbl"), of("entrenamiento:centrifuga")]).toEqual(["Instalaciones", "Instalaciones", "Instalaciones"]);
   });

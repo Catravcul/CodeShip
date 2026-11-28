@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildLayout } from "./layout";
+import { buildLayout, roomSize as sizeOf } from "./layout";
 import { carpetRoute, Grid, obstaclesOf } from "@modules/sanctuary-one/data/alfombras";
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
 import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
-import { CENTRE_FREE_M, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, TRAINING_TOWERS, ceilingAt, columnTop, flightTouches, flightWorld, hollowPlan } from "./montana";
+import { CENTRE_FREE_M, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, columnTop, flightTouches, flightWorld, hollowPlan, specialFloorPlan } from "./montana";
 import { CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, gates } from "./bioma-island";
 import { CAMPUS_IN_S1 } from "./campus";
 import { NEEDED as S1_DOOR, PASSAGE } from "@modules/sanctuary-one/data/paso";
@@ -73,17 +73,43 @@ for (const k of [1, 1.5]) {
       for (const s of plan.stations) expect(plan.sky + 4, s.id).toBeLessThan(ceilingAt(s.x, s.z));
     });
 
-    it("los pisos de entrenamiento: cada sala en un piso de su edificio-árbol, con su edificio en Áreas", () => {
-      for (const t of TRAINING_TOWERS)
-        t.floors.forEach((rooms, i) => {
-          const floor = L.areas.find((a) => a.id === `${t.id}:piso-${i + 1}`)!;
-          expect(floor.tower?.id, `${t.id} piso ${i + 1}`).toBe(t.id);
-          for (const r of rooms) {
-            const a = L.areas.find((q) => q.id === `entrenamiento:${r}`)!;
-            expect(a.tower?.id, r).toBe(t.id);
-            expect(a.floorY, r).toBeCloseTo(floor.floorY!, 6);
-          }
-        });
+    it("el piso especial del entrenamiento: todas sus salas en una plataforma propia nacida del muro norte, llena (sin margen de madera)", () => {
+      const floor = L.areas.find((a) => a.id === SPECIAL_FLOOR.id)!;
+      expect(floor.tower?.id).toBe(SPECIAL_FLOOR.tower);
+      const slabs = L.world.floors.filter((f) => f.area === SPECIAL_FLOOR.id);
+      expect(slabs.length).toBeGreaterThan(0);
+      expect(Math.max(...slabs.map((f) => f.z1))).toBeCloseTo(HOLLOW.z + NAVE.half, 6);
+      // No wooden floor of a tree under it: its platform is its own.
+      expect(plan.s1.towers.some((t) => t.id === SPECIAL_FLOOR.tower && t.floors.length > 0)).toBe(false);
+      for (const r of SPECIAL_FLOOR.cols.flat(2)) {
+        const a = L.areas.find((q) => q.id === `entrenamiento:${r}`)!;
+        expect(a.tower?.id, r).toBe(SPECIAL_FLOOR.tower);
+        expect(a.floorY, r).toBeCloseTo(SPECIAL_FLOOR.y, 6);
+      }
+      // Full: its rooms take most of its platform (two thirds at k = 1, more when the rooms are drawn wider); the rest
+      // is walkways (3 m: a body's, not scaled) and the front (6 m, its station's).
+      const sp = specialFloorPlan(SPECIAL_FLOOR, (id) => sizeOf(id, k));
+      const all = (sp.rect.x1 - sp.rect.x0) * (sp.rect.z1 - sp.rect.z0);
+      expect(sp.roomArea / all).toBeGreaterThan(k > 1 ? 0.7 : 0.66);
+      expect(plan.stations.some((s) => s.id === `${SPECIAL_FLOOR.id}:alfombras` && s.tower === SPECIAL_FLOOR.tower && s.kind === "piso")).toBe(true);
+    });
+
+    it("los pisos del santuario 1 nacen de los muros de la pirámide: pegados a su cara, sin puerta de tronco, sin cruzarse", () => {
+      const face = (r: { x0: number; x1: number; z0: number; z1: number }) => Math.min(Math.abs(r.x0 - (HOLLOW.x - NAVE.half)), Math.abs(r.x1 - (HOLLOW.x + NAVE.half)), Math.abs(r.z0 - (HOLLOW.z - NAVE.half)), Math.abs(r.z1 - (HOLLOW.z + NAVE.half)));
+      const all: { id: string; rect: { x0: number; x1: number; z0: number; z1: number }; y: number }[] = [];
+      for (const t of plan.s1.towers) {
+        for (const f of t.floors) {
+          expect(face(f.rect), `${t.id} ${f.name}`).toBeLessThan(1e-6);
+          all.push({ id: `${t.id} ${f.name}`, rect: f.rect, y: f.y });
+        }
+        if (t.cima) expect(face(t.cima.rect), `${t.id} cima`).toBeLessThan(1e-6);
+      }
+      expect(all.length).toBe(TOWERS.reduce((a, t) => a + t.floors.length, 0));
+      expect(L.areas.some((a) => a.id.endsWith("-umbral"))).toBe(false);
+      expect(plan.s1.instances.filter((i) => i.model === "marco-puerta-tronco" && i.y > 1).length).toBe(0);
+      // E3/E11: none over the next one (22 m), none crossing another.
+      const over = (a: (typeof all)[number]["rect"], b: (typeof all)[number]["rect"]) => a.x0 < b.x1 - 0.01 && a.x1 > b.x0 + 0.01 && a.z0 < b.z1 - 0.01 && a.z1 > b.z0 + 0.01;
+      for (const a of all) for (const b of all) if (a !== b && over(a.rect, b.rect)) expect(Math.abs(a.y - b.y), `${a.id} / ${b.id}`).toBeGreaterThan(2 * 22 - 0.1);
     });
 
     it("los servicios del campus se hacen en los pisos del santuario 1 que los hacen: su máquina junto a su mueble", () => {
@@ -98,7 +124,8 @@ for (const k of [1, 1.5]) {
     });
 
     it("el centro de la nave queda libre para la pupa: ningún piso, tronco ni estación en su radio salvo la propia pupa", () => {
-      const pupa = (area: string) => area === "entrenamiento:pupa" || area.startsWith("entrenamiento:pupa-");
+      // The island's ground round the pupa's garden is earth at the lake's level, not a building (E16).
+      const pupa = (area: string) => area === "entrenamiento:pupa" || area.startsWith("entrenamiento:pupa-") || area === "entrenamiento:isla";
       const near = (r: { x0: number; x1: number; z0: number; z1: number }) => Math.hypot(Math.max(r.x0 - HOLLOW.x, 0, HOLLOW.x - r.x1), Math.max(r.z0 - HOLLOW.z, 0, HOLLOW.z - r.z1)) < CENTRE_FREE_M;
       const inside = (y0: number, y1: number) => y1 > HOLLOW.lakeTop - 1 && y0 < HOLLOW_INSIDE.apexY;
       const huge = (r: { x0: number; x1: number }) => r.x1 - r.x0 > 2 * NAVE.half;
@@ -152,18 +179,16 @@ for (const k of [1, 1.5]) {
       expect(Math.atan(slope) * 180 / Math.PI).toBeGreaterThan(45);
     });
 
-    it("los edificios sin piso gigante llegan al techo como columnas; los de cima no", () => {
+    it("todos los edificios son árboles colosales que llegan al techo como columnas (su cima, en un muro)", () => {
       const s1 = buildTowers(TOWERS, k);
       for (const t of plan.s1.towers) {
         const trunk = L.world.waters.find((w) => w.id === `${t.id}-tronco`)!;
-        if (t.cima) {
-          expect(t.column, t.id).toBeUndefined();
-          expect(t.cima.y + GIANT.headroom, t.id).toBeLessThan(ceilingAt(t.x, t.z));
-        } else {
+        if (t.cima) expect(t.cima.y + GIANT.headroom, t.id).toBeLessThan(ceilingAt((t.cima.rect.x0 + t.cima.rect.x1) / 2, (t.cima.rect.z0 + t.cima.rect.z1) / 2));
+        {
           expect(t.column, t.id).toBeDefined();
           expect(trunk.yTop, t.id).toBeCloseTo(columnTop(t.x, t.z), 6);
           expect(ceilingAt(t.x, t.z) - trunk.yTop, t.id).toBeLessThan(30);
-          expect(plan.stations.some((s) => s.id === `${t.id}:techo:alfombras`), t.id).toBe(false);
+          if (!t.cima) expect(plan.stations.some((s) => s.id === `${t.id}:techo:alfombras`), t.id).toBe(false);
         }
       }
       // In sanctuary 1 nothing changes: no columns there.

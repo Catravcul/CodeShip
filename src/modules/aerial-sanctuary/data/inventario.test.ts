@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { CENTRE_FREE_M, HOLLOW, NAVE, SHORE, TRAINING_TOWERS, ceilingAt, hollowPlan } from "./montana";
+import { CENTRE_FREE_M, HOLLOW, ISLE, ISLE_ROOMS, NAVE, SHORE, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, hollowPlan, specialFloorPlan } from "./montana";
+import { WALL_BLOCKS, WALL_CROWNS } from "./pisos-pared";
+import { roomSize } from "./layout";
 import { CORE_DEF, gates } from "./bioma-island";
 import { TOWERS } from "@modules/sanctuary-one/data/site";
 import { CAMPUS_IN_S1, CAMPUS_RETOS } from "./campus";
@@ -53,17 +55,38 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect((NAVE.apexY - NAVE.wallTopY) / NAVE.half).toBeCloseTo(CORE_DEF.height / CORE_DEF.half, 2);
     expect(L.world.waters.find((w) => w.id === "lago-montana")).toMatchObject({ yBottom: -40 });
     expect(L.world.floors.some((f) => f.area === "entrenamiento:orilla" && f.y === SHORE.y)).toBe(true);
+    // The island at the middle, round the pupa, at the lake's level.
+    expect(area("entrenamiento:isla")).toBeDefined();
+    expect(L.world.floors.some((f) => f.area === "entrenamiento:isla" && Math.hypot((f.x0 + f.x1) / 2 - HOLLOW.x, (f.z0 + f.z1) / 2 - HOLLOW.z) > ISLE.r - 20)).toBe(true);
+    expect(plan.stations.some((s) => s.id === "entrenamiento:isla:alfombras" && s.reach === "santuario")).toBe(true);
   });
 
-  it("§4 Edificios: los del santuario 1 tal cual y los dos de entrenamiento; los que no tienen piso gigante llegan al techo como columnas", () => {
+  it("§4 Edificios: los del santuario 1 y los dos de entrenamiento son árboles colosales, columnas hasta el techo; sus pisos y su cima nacen de los muros", () => {
     for (const t of TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
     for (const t of TRAINING_TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
-    for (const t of plan.s1.towers) expect(t.cima ? t.column === undefined : t.column !== undefined, t.id).toBe(true);
+    for (const t of plan.s1.towers) expect(t.column, t.id).toBeDefined();
     expect(plan.s1.towers.some((t) => t.cima)).toBe(true);
+    // No floor of sanctuary 1 lost: every one of them, on a wall.
+    for (const t of TOWERS) {
+      const here = plan.s1.towers.find((q) => q.id === t.id)!;
+      expect(here.floors.length, t.id).toBe(t.floors.length);
+      expect(WALL_BLOCKS.some((b) => b.tower === t.id), t.id).toBe(true);
+      if (t.cima) expect(WALL_CROWNS.some((b) => b.tower === t.id), t.id).toBe(true);
+    }
   });
 
-  it("§5 Pisos: las salas de entrenamiento, el criadero y los servicios del campus en sus pisos", () => {
+  it("§5 Pisos: las salas de entrenamiento en su piso especial lleno, el criadero en la isla y los servicios del campus en sus pisos", () => {
     for (const id of ["nbl", "svmf", "centrifuga", "supervivencia", "gimnasio", "trajes", "simulador-dragon", "simulador-lm", "robotica", "control", "medico", "crianza"]) expect(area(`entrenamiento:${id}`), id).toBeDefined();
+    // The special floor: its own platform, all the training rooms on it, full (rooms over two thirds of it).
+    expect(area(SPECIAL_FLOOR.id)).toBeDefined();
+    for (const id of SPECIAL_FLOOR.cols.flat(2)) expect(area(`entrenamiento:${id}`)?.floorY, id).toBe(SPECIAL_FLOOR.y);
+    const sp = specialFloorPlan(SPECIAL_FLOOR, (id) => roomSize(id, 1));
+    expect(sp.roomArea / ((sp.rect.x1 - sp.rect.x0) * (sp.rect.z1 - sp.rect.z0))).toBeGreaterThan(0.66);
+    // The breeding room on the island, among the insects.
+    for (const r of ISLE_ROOMS) {
+      const a = area(`entrenamiento:${r.id}`)!;
+      expect(Math.hypot(a.centre.x - HOLLOW.x, a.centre.z - HOLLOW.z), r.id).toBeLessThan(ISLE.r);
+    }
     for (const id of Object.keys(CAMPUS_IN_S1)) expect(area(`entrenamiento:${id}`), id).toBeDefined();
     expect(Object.keys(CAMPUS_RETOS).length).toBeGreaterThan(0);
     expect(L.fixtures.some((f) => f.name === CENSUS_BOARD && inHall(f.x, f.z)), "el tablón del censo en el criadero").toBe(true);
@@ -105,6 +128,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
       const h = hallGeo().home(z, 3);
       expect(nearestPlant(plants, h.x, h.z), z).toBeLessThanOrEqual(PERCH.value.maxM);
     }
+    for (const p of plants) expect(Math.hypot(p.x - HOLLOW.x, p.z - HOLLOW.z), p.species).toBeLessThan(ISLE.r);
   });
 
   it("§10 Fauna dentro: los insectos gigantes de Gilgit-Baltistán ×400, sus colonias y los gigantes del Carbonífero", () => {
@@ -113,6 +137,15 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(INSECT_SCALE.value).toBe(400);
     expect(carbonBiome(4).species.filter((s) => s.kind === "animal").map((s) => s.id)).toEqual(expect.arrayContaining(["arthropleura", "meganeura", "meganeuropsis"]));
     expect(CROWDS.length).toBeGreaterThan(0);
+    // On the island at the middle, never on the quay along the walls (Berón 2026-11-28: «haz puesto fauna en el anillo
+    // del borde de la piramide y es incorrecto»).
+    for (const geo of [hallGeo(), carbonHallGeo()])
+      for (const z of ["estepa", "rio", "pradera", "nieves", "bosque-carbonifero"])
+        for (let seed = 0; seed < 20; seed++) {
+          const h = geo.home(z, seed);
+          expect(Math.hypot(h.x - HOLLOW.x, h.z - HOLLOW.z), `${z} ${seed}`).toBeLessThan(ISLE.r);
+          expect(geo.isSea(h.x, h.z), `${z} ${seed}`).toBe(false);
+        }
   });
 
   it("§11 Retirado a petición de Berón: la Starship inundada (2026-11-28, «retira la nodriza»)", () => {

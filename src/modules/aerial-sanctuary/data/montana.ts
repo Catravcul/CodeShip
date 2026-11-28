@@ -359,7 +359,9 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     const pieces = rooms ? subtractAll(f, rooms.map((r) => r.rect)) : [f];
     pieces.forEach((q, i) => {
       const id = pieces.length > 1 || rooms ? `${f.id}~${i}` : f.id;
-      b.floor(f.area, f.y, { x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1 }, id);
+      // The ice at a trunk's foot (sanctuary 1's `<tower>:tronco`) is the base on the lake: its area, the sign says it.
+      const area = f.area.endsWith(":tronco") ? `entrenamiento:${f.area.slice(0, -":tronco".length)}:pie` : f.area;
+      b.floor(area, f.y, { x0: q.x0, x1: q.x1, z0: q.z0, z1: q.z1 }, id);
       s1Floors.add(id);
     });
   }

@@ -53,10 +53,10 @@ const scene = (p) =>
  * 9:12, while the trainers are still at their posts (a post takes about half an hour of the board clock).
  */
 async function morning(j) {
-  await j.page.evaluate(() => {
-    const c = window.codeshipS3;
-    if (c.hour > 9.5 || c.hour < 9) c.setHour(9.2);
-  });
+  // Always the jump (the next 9:12 if past it): a jump of the clock settles every trainer where her day puts her, at
+  // her post; without it, a trainer still crossing the hall (its walks are long: montana-hueca.md) kept the post waiting
+  // until lunch on a slow runner (PX-46 on CI run 46137612853).
+  await j.page.evaluate(() => window.codeshipS3.setHour(9.2));
 }
 
 async function goPost(j, n, title, keepHour = false) {
@@ -75,6 +75,13 @@ async function goPost(j, n, title, keepHour = false) {
  */
 async function doPost(j, n, title, label, expectThings) {
   const p = j.page;
+  // The board clock runs about an hour a minute: on a slow runner the way here can eat the morning, and from 10:45 the
+  // trainer leaves for lunch. Late, she plays on the next 9:12 (the jump puts the trainer back at her post).
+  if ((await p.evaluate(() => window.codeshipS3.hour)) > 10.3) {
+    await morning(j);
+    await j.trainerAtPost(n);
+    await j.showPanel(".s3-ui .cm-who");
+  }
   const who = (await j.texts(".s3-ui .cab-machine:not(.hidden) .cm-who"))[0] ?? "";
   await j.tap('.s3-ui .cab-machine:not(.hidden) [data-act="reto"]', `Empezar el reto: ${title}`);
   await j.waitDuel();

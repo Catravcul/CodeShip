@@ -154,7 +154,9 @@ export class TrainerCrowd {
     for (const w of this.walkers) {
       if (w.lent) continue;
       // She sets off early enough to be at her next place when it starts.
-      const at = w.i >= w.path.length ? this.placeOf(w) : undefined;
+      // After a jump of the clock where she stood is not where she is coming from (an afternoon post is not the next
+      // morning's): her day decides alone, or a trainer who skips lunch would keep her afternoon post all morning.
+      const at = !this.settle && w.i >= w.path.length ? this.placeOf(w) : undefined;
       const where = leaveFor(w.who.shift, hour, at, (to, from) => this.walkHours(w, to, from));
       const key = this.keyOf(where);
       if (key !== w.key) {

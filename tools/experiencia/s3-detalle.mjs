@@ -84,7 +84,7 @@ export async function walkTo(j, x, z, stop) {
 }
 
 /** Áreas → the area on the map → «Ir» (teleport, as set in the settings), then a few steps in with «Moverse». */
-export async function goArea(j, id, title) {
+export async function goArea(j, id, title, sign = title, at = id) {
   await j.tap(".areas-btn", "Áreas");
   // «Automático» shows the building she is in (the shared scope, areas.md): another one is under «Todo» in the gear.
   if (!(await j.page.locator(`.areas-window [data-pick="${id}"]`).count())) await j.areasScope("", "", "Todo: la isla");
@@ -92,9 +92,9 @@ export async function goArea(j, id, title) {
   const ok = await j.tap(`.areas-window [data-area="${id}"]`, `Ir: ${title}`);
   // The jump and the sign over the screen follow in the next frames, a while on a slow runner (CI saw the sign of the
   // room she came from): she waits until she is in it, and the sign a little more.
-  const inIt = (q) => q.body.area === id || q.body.area?.startsWith(`${id}:`) || q.body.area?.startsWith(`${id}-`);
+  const inIt = (q) => [id, at].some((a) => q.body.area === a || q.body.area?.startsWith(`${a}:`) || q.body.area?.startsWith(`${a}-`));
   const s = await until(j, (q) => q.mode === "libre" && inIt(q), 30000);
-  const name = title.replace(/ \(.*\)$/, "");
+  const name = sign.replace(/ \(.*\)$/, "");
   if (inIt(s)) await until(j, (q) => q.where.includes(name), 10000);
   await j.page.waitForTimeout(600);
   return ok && s.mode === "libre";
@@ -128,15 +128,16 @@ const SHOTS = [
   { id: "entrenamiento:medico-hipobarica", title: "Cámara hipobárica", label: "hipobarica", look: { dx: -6 }, stand: 0, back: 1, pitch: -0.15, kinds: [] },
   { id: "entrenamiento:supervivencia", title: "Supervivencia en el agua", label: "supervivencia", go: { pool: "supervivencia-piscina" }, look: { kind: "mets" }, stand: 0, back: 0.5, pitch: -0.25, kinds: ["mets", "balsa", "izado", "silla-socorrista", "chalecos"] },
   { id: "entrenamiento:helipuerto", title: "Helipuerto", label: "helipuerto", look: { kind: "manga" }, stand: 10, pitch: -0.15, kinds: [] },
-  // The campus's services, inside the mountain on sanctuary 1's floors that do them (montana-hueca.md: the crown's
+  // The campus's services, inside the mountain on sanctuary 1's floors that do them (the sign says the floor's own
+  // name in sanctuary 1, `sign`, and she stands in its area, `at`) (montana-hueca.md: the crown's
   // aposentos, the dining room, the hospital, the laboratories, the workshop): sanctuary 1's furniture, not fixtures.
-  { id: "entrenamiento:residencia", title: "Residencia de la tripulación", label: "residencia", look: { centre: "ciencias:cima" }, stand: 4, pitch: -0.15, kinds: [] },
+  { id: "entrenamiento:residencia", title: "Residencia de la tripulación", sign: "Residencia (cima)", at: "ciencias:cima", label: "residencia", look: { centre: "ciencias:cima" }, stand: 4, pitch: -0.15, kinds: [] },
   { id: "entrenamiento:restaurante", title: "Restaurante", label: "restaurante", look: { centre: "servicios:piso-1" }, stand: 5, pitch: -0.12, kinds: [] },
-  { id: "entrenamiento:clinica", title: "Clínica de medicina de vuelo", label: "clinica", look: { centre: "servicios:piso-2" }, stand: 4, pitch: -0.15, kinds: [] },
-  { id: "entrenamiento:laboratorio", title: "Laboratorio de muestras", label: "laboratorio", look: { centre: "ciencias:piso-1" }, stand: 4, pitch: -0.12, kinds: [] },
-  { id: "entrenamiento:taller", title: "Taller de prototipos", label: "taller", look: { centre: "produccion:piso-2" }, stand: 4, pitch: -0.12, kinds: [] },
+  { id: "entrenamiento:clinica", title: "Clínica de medicina de vuelo", sign: "Hospital", at: "servicios:piso-2", label: "clinica", look: { centre: "servicios:piso-2" }, stand: 4, pitch: -0.15, kinds: [] },
+  { id: "entrenamiento:laboratorio", title: "Laboratorio de muestras", sign: "Laboratorios", at: "ciencias:piso-1", label: "laboratorio", look: { centre: "ciencias:piso-1" }, stand: 4, pitch: -0.12, kinds: [] },
+  { id: "entrenamiento:taller", title: "Taller de prototipos", sign: "Mecánica y garaje", at: "produccion:piso-2", label: "taller", look: { centre: "produccion:piso-2" }, stand: 4, pitch: -0.12, kinds: [] },
   // Inside the mountain, from the foot of sanctuary 1's training tree: the lake, the buildings and their carpet stations.
-  { id: "entrenamiento:entrenamiento:pie", title: "Entrenamiento · pie", label: "montana", look: { centre: "entrenamiento:lago" }, stand: 0, pitch: 0.1, kinds: [] },
+  { id: "entrenamiento:entrenamiento:pie", title: "Base de Entrenamiento", label: "montana", look: { centre: "entrenamiento:lago" }, stand: 0, pitch: 0.1, kinds: [] },
 ];
 
 export async function s3Detalle(j) {
@@ -162,9 +163,9 @@ export async function s3Detalle(j) {
 
   let maxCalls = 0;
   for (const sh of SHOTS) {
-    const went = await goArea(j, sh.id, sh.title);
+    const went = await goArea(j, sh.id, sh.title, sh.sign, sh.at);
     const st = await s3(p);
-    j.check(`«Ir» la lleva a ${sh.title}`, went && st.mode === "libre" && st.where.includes(sh.title.replace(/ \(.*\)$/, "")), st.where);
+    j.check(`«Ir» la lleva a ${sh.title}${sh.sign ? ` (${sh.sign})` : ""}`, went && st.mode === "libre" && st.where.includes((sh.sign ?? sh.title).replace(/ \(.*\)$/, "")), st.where);
     // Where to look: at a fixture of the area, at a point off her, or at an area's middle.
     const target = await p.evaluate(([look, id]) => {
       const c = window.codeshipS3;

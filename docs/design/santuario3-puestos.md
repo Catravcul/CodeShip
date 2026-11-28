@@ -109,7 +109,10 @@ de una piscina a otra pasando por la comida no cabe en la hora de comer, y se sa
 Entrenando están en el gimnasio; a comer y libres, en el cruce de la isla (la gente del glaciar, en su campamento). Van andando por
 los caminos (1,4 m/s) y entran a su sitio por la puerta de la sala, sin atravesar muebles; **salen antes** para llegar a su hora al
 siguiente sitio (miden el camino y salen cuando ya no cabe en lo que queda: `leaveFor`), sin andar más deprisa. El turno del puesto va primero: si ir a
-comer o a entrenar y volver no cabe antes de su siguiente turno, se queda en su puesto, y de su puesto sale como mucho un cuarto de hora antes (pregunta 7). El reto lo da quien
+comer o a entrenar y volver no cabe antes de su siguiente turno, se queda en su puesto, y de su puesto sale como mucho un cuarto de hora antes (pregunta 7).
+Tras un salto del reloj (dormir, la hora de una prueba) cada una va a donde la pone su día, sin contar dónde estaba: antes,
+quien se saltaba la comida (en la nave el restaurante queda a ~600 m, 1,4 h de camino) seguía en su puesto de la tarde
+toda la mañana siguiente (Linduarda en la cámara hipobárica; PX-46). El reto lo da quien
 está de turno y ya ha llegado («viene de camino: llega en …»). **Sin nadie de turno** (entrenamiento, comida, libre) la iniciación
 espera en ese puesto: la tarjeta dice «Sin turno a las 11:18: el siguiente empieza a las 12:00, con …» y que mientras puede comer,
 descansar o hacer otras tareas; «Empezar el reto» queda apagado (`nextShift`). La hora se ve arriba; una partida nueva empieza a

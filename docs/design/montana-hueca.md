@@ -43,6 +43,9 @@ Los cinco edificios-árbol del santuario 1 (Servicios, Entrenamiento, Ciencias c
 Campos) con **sus pisos, muebles, troncos de agua, anillos, bases y estaciones**, a sus mismas distancias del centro:
 `buildTowers` (el mismo código que construye el santuario 1, sin casquetes, mar ni globo) y `buildS1Scene` los dibuja.
 `montana.test.ts` comprueba que son los mismos (pisos, alturas, cima). Sus reglas: [edificios-y-pisos.md](edificios-y-pisos.md).
+El hielo al pie de cada tronco (`<torre>:tronco` en el santuario 1) es aquí su base en el lago,
+`entrenamiento:<torre>:pie` («Base de …»), y así lo dice el cartel. Los servicios del campus (Residencia, Clínica…) llevan
+a su piso del santuario 1, y el cartel dice el nombre de ese piso (Residencia (cima), Hospital, Laboratorios…).
 
 **Pisos de entrenamiento** (los «pisos especiales» del santuario 3): dos edificios-árbol más con las reglas del santuario
 1 (`TRAINING_TOWERS`), al oeste, en el hueco del anillo. Cada piso crece a la medida de su sala (`TowerSpec.square`) y la

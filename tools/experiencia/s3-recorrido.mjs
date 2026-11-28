@@ -24,7 +24,7 @@ const s3 = (p) =>
     const c = window.codeshipS3;
     if (!c) return null;
     const bar = document.querySelector(".s3-bar");
-    return { body: c.body, mode: c.mode, island: c.island, near: c.near, third: c.thirdPerson, bar: bar && !bar.classList.contains("hidden") ? bar.textContent : "", stop: !!bar?.querySelector(".jb-stop:not([hidden])"), toast: document.querySelector(".s3-ui .cab-toast.on")?.textContent ?? "", craftY: c.craftY(), cabY: c.cabY("lanzadera-arbol"), move: !!document.querySelector(".vstick.s3-move")?.checkVisibility(), look: !!document.querySelector(".vstick.s3-look")?.checkVisibility() };
+    return { body: c.body, mode: c.mode, place: c.place, island: c.island, near: c.near, third: c.thirdPerson, bar: bar && !bar.classList.contains("hidden") ? bar.textContent : "", stop: !!bar?.querySelector(".jb-stop:not([hidden])"), toast: document.querySelector(".s3-ui .cab-toast.on")?.textContent ?? "", craftY: c.craftY(), cabY: c.cabY("lanzadera-arbol"), move: !!document.querySelector(".vstick.s3-move")?.checkVisibility(), look: !!document.querySelector(".vstick.s3-look")?.checkVisibility() };
   });
 
 /** Wait (polling the scene) until `ok(state)`, at most `ms`; returns the last state. */
@@ -50,6 +50,8 @@ async function track(j, ok, ms, maxMs) {
   let worst = 0;
   let at = "";
   let moved = Date.now();
+  /** Gates passed walking (her «Ir» through a gate of the mountain: the scene changes, montana-hueca.md E14). */
+  const gates = [];
   while (!ok(s) && (Date.now() - t0 < ms || (Date.now() - moved < 60000 && Date.now() - t0 < 1500000))) {
     const a = s;
     const ta = Date.now();
@@ -57,6 +59,12 @@ async function track(j, ok, ms, maxMs) {
     s = await s3(j.page);
     const d = Math.hypot(s.body.x - a.body.x, s.body.y - a.body.y, s.body.z - a.body.z);
     if (d > 0.05) moved = Date.now();
+    // Through a gate she goes from one scene to the other (outside ↔ the hall): a legitimate jump, the only one; the
+    // jumps are measured within each scene.
+    if (a.place && s.place && a.place !== s.place) {
+      gates.push({ from: a.place, to: s.place, walking: a.mode === "ruta" || s.mode === "ruta" });
+      continue;
+    }
     const v0 = d / Math.max(0.3, (Date.now() - ta) / 1000);
     // On a carpet of the hollow mountain she flies at up to its 12 m/s cruise (montana-hueca.md; the samples' timing
     // jitters by a few hundred ms): faster than 20 m/s is a jump.
@@ -64,7 +72,7 @@ async function track(j, ok, ms, maxMs) {
     if (v > worst) at = `de (${a.body.x.toFixed(1)}, ${a.body.y.toFixed(2)}, ${a.body.z.toFixed(1)}) a (${s.body.x.toFixed(1)}, ${s.body.y.toFixed(2)}, ${s.body.z.toFixed(1)}) en ${Date.now() - ta} ms`;
     worst = Math.max(worst, v);
   }
-  return { s, worst, at, ok: worst <= maxMs };
+  return { s, worst, at, gates, ok: worst <= maxMs };
 }
 
 /** Turn the camera with its stick (visible drags) until it looks at a prop of the layout. */
@@ -135,7 +143,8 @@ export async function s3Recorrido(j) {
   j.check("«Ir» la lleva andando (barra del viaje con «Parar»; sin joystick de moverse)", s2.mode === "ruta" && s2.stop && !s2.move, JSON.stringify({ mode: s2.mode, bar: s2.bar, move: s2.move }));
   const w1 = await track(j, (s) => s.mode === "libre", 330000, 3);
   const post2 = await p.evaluate(() => window.codeshipS3.layout.machines.filter((m) => m.post === 2).map((m) => m.id));
-  j.check("llega al puesto 2 sin saltos (nunca más rápido que andando)", post2.includes(w1.s.near) && w1.ok, `${w1.s.near} · ${w1.worst.toFixed(2)} m/s ${w1.at}`);
+  j.check("llega al puesto 2 sin saltos (nunca más rápido que andando; el paso de compuerta cambia de escena)", post2.includes(w1.s.near) && w1.ok, `${w1.s.near} · ${w1.worst.toFixed(2)} m/s ${w1.at}`);
+  j.check("el camino al puesto 2 entra en la montaña andando por una compuerta", w1.gates.some((g) => g.from === "fuera" && g.to === "dentro" && g.walking), JSON.stringify(w1.gates));
   await capture(j, "puesto", "Santuario 3: el puesto 2 y su tarjeta");
   const act = await j.interactionLabel();
   j.check("junto al puesto, el botón naranja del santuario 1: «Reto: <puesto>» (ui/interaction.ts)", /^Reto: /.test(act), act);

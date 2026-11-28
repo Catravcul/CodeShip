@@ -6,6 +6,16 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 ## 2026-11-28
 
 - **Santuario 3, muros de la nave menos cargados y con arte**: paneles de estación de 40 m (uno por baldosa, antes 2 × 2 en 24 m); un registro a 80–160 m con placas a intervalos (tres por muro, dos en el norte a los lados de la residencia): jeroglíficos reales de la lista de Gardiner en el centro y los doce olímpicos del friso del Partenón en relieve a los lados; una greca de cornisa; y en la cara norte del techo, la que se ve al entrar, paneles juntos que forman el sol y sus ocho planetas. Dos llamadas de dibujo y un lienzo para todo ([montana-hueca.md](docs/design/montana-hueca.md), `data/muros-nave.ts`).
+- **Personajes con cara, cuerpo y ropa de sus diseños**: piezas esculpidas en lugar de cubos (cara con ojos, cejas, labios,
+  nariz y orejas; pelo por estilo; ropa por prenda) sobre el mismo esqueleto de 19 articulaciones, así que todas las
+  posturas de yoga siguen igual. Nevaeh y Kushal según sus hojas de diseño, Doménica según su retrato y 22 personas del
+  santuario según las fotos de Berón. **Saltos** que la llevan de verdad: en el sitio, de longitud andando y corriendo,
+  y desde el borde de un piso al vacío ([personajes.md](docs/design/personajes.md)).
+- **Santuario 3, marchas de vuelo y animación**: volando, ◀ ▶ del mando bajan y suben la marcha (x1, x3, x6, x9: de 8 a
+  72 m/s) y la marcha se ve sobre el joystick «Moverse»; al posarse las flechas quedan libres y la marcha se recuerda.
+  Frenada fuerte (de x9 a parada en <1 s) y movimiento en subpasos para no atravesar paredes. Vuela con el nado del
+  cuerpo de cubos, tendida en su dirección; en x6 y x9 con los brazos adelante; quieta, flota
+  ([gravedad-s3.md](docs/design/gravedad-s3.md)).
 - **Santuario 3, control gravitatorio** (ficción): ZR «Gravedad» lo enciende; andando contra una pared o un techo su
   abajo pasa a ser esa superficie (cuerpo, cámara y joystick giran con transición suave), A despega y **vuela** (A sube,
   B baja), se posa en lo que toca y, apagado, cae. La **residencia** es ahora un piso gigante en el **muro norte** de la

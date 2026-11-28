@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { namedLook } from "@modules/sanctuary-one/data/looks";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import type { Stage } from "@modules/aerial-sanctuary/data/stages";
 import type { Trainer } from "@modules/aerial-sanctuary/data/trainers";
@@ -52,7 +53,10 @@ export class TrainerCrowd {
     hour: number,
   ) {
     const make = (t: Trainer): Walker => {
+      // Each dressed as themself (the same looks as sanctuary 1, from Berón's photos); the rest in their trainer's colours.
       const fig = new CubeFigure(t.skin, t.clothes, t.hair, t.longHair);
+      const own = namedLook(t.name);
+      if (own) fig.dress(own);
       const rig = new THREE.Group();
       fig.root.scale.setScalar(t.heightM / 1.6 * 0.92);
       rig.add(fig.root);

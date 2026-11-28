@@ -18,10 +18,9 @@ import { staffPlaces, wayBetween, type Place } from "@modules/sanctuary-one/data
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import { buildS1Scene, PULPO } from "./adapters/three/s1-models";
 import { doneLoading } from "./ui/loading-screen";
-import { CubeFigure } from "./adapters/three/interior/figure";
+import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { textSign } from "./adapters/three/interior/sign";
 import { Walker } from "./adapters/input/walker";
-import { DOMENICA_HAIR } from "./ui/portraits";
 import { lookOf } from "@modules/sanctuary-one/data/looks";
 /** The cube figure's own height (feet to the top of the head), to scale each person to theirs. */
 const FIGURE_HEIGHT_M = 1.78;
@@ -368,7 +367,7 @@ function moveAnimals(dt: number): void {
   for (const h of world.herds) h.commit();
 }
 
-const avatar = new CubeFigure(0xe8b48f, 0x2f7f8f, DOMENICA_HAIR, true);
+const avatar = personFigure("Doménica");
 avatar.root.scale.setScalar(0.92);
 const rig = new THREE.Group();
 rig.add(avatar.root);
@@ -1102,10 +1101,11 @@ function updateCamera(dt: number): void {
   // muestra todo blanco… y oculta el agua»): at the surface's own height the water is seen edge on, so not at all.
   const sw = body.motion === "agua" ? waterAt(near(body.x, body.z), body.x, body.y, body.z) : undefined;
   if (sw && Math.abs(eye - sw.yTop) < EYE_OVER_WATER_M) eye = sw.yTop + EYE_OVER_WATER_M;
+  // Seen from behind the camera rises only a little with the jump, so she is seen to leave the floor (Berón 2026-11-28).
   if (thirdPerson) {
     const d = camDist;
-    camera.position.set(body.x + Math.sin(yaw) * d * Math.cos(pitch), eye + 0.4 - Math.sin(pitch) * d, body.z + Math.cos(yaw) * d * Math.cos(pitch));
-    camera.lookAt(body.x, eye - 0.2, body.z);
+    camera.position.set(body.x + Math.sin(yaw) * d * Math.cos(pitch), eye - hop * 0.75 + 0.4 - Math.sin(pitch) * d, body.z + Math.cos(yaw) * d * Math.cos(pitch));
+    camera.lookAt(body.x, eye - hop * 0.75 - 0.2, body.z);
     rig.visible = true;
   } else {
     camera.position.set(body.x, eye, body.z);

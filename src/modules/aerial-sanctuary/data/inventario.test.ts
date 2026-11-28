@@ -17,6 +17,8 @@ import { CROWDS } from "./bioma-crowd";
 import { NAVE_TREES, PERCH, navePlants, nearestPlant, plantKeepOut } from "./plantas-nave";
 import { carbonHallGeo, hallGeo } from "../application/biome-life";
 import { TRAINERS } from "./trainers";
+import { GEARS } from "../domain/gears";
+import { PEOPLE_CATEGORY } from "@modules/tasks/application/areas";
 import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { FLY_GEARS, GRAVITY_CONTROL } from "../domain/gravity-control";
@@ -182,12 +184,16 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
   it("§12 Personas y retos: las entrenadoras y cada reto trazado como compuesto", () => {
     expect(TRAINERS.length).toBeGreaterThanOrEqual(15);
     expect(RETO_COMPOUNDS.length).toBeGreaterThan(10);
+    // They are on the map's «Personajes» chip (ronda 5).
+    expect(PEOPLE_CATEGORY).toBe("Personajes");
   });
 
   it("§13 Control gravitatorio, y la residencia en el piso de los castillos nacido del muro: su base, su plaza y sus camas", () => {
     expect(GRAVITY_CONTROL.flyMs).toBeGreaterThan(0);
     // Its flying gears (◀ ▶ in the air, shown over the moving stick).
     expect(FLY_GEARS).toEqual([1, 3, 6, 9]);
+    // The same gears when running (ronda 5): one ladder for both.
+    expect(GEARS).toBe(FLY_GEARS);
     // The crown of the castles, whole (its slab is a floor of its whole square: the plaza) and born from a wall.
     const cima = plan.s1.towers.find((t) => t.cima)!.cima!;
     const H = cima.rect.x1 - cima.rect.x0;

@@ -262,7 +262,7 @@ export async function s3Iniciacion(j) {
 
   // 10. Flight «Manual»: the S-92's cyclic, collective and pedals on the pad, landed by hand on the training island.
   // First, on foot (Áreas) from the helipad to the launch cap's navigation machine by the carpet platform.
-  await j.tap(".areas-btn", "Áreas");
+  await j.tap(".areas-btn", "Mapa");
   await j.tap('.areas-window [data-pick="lanzadera:casquete"]', "Casquete de la lanzadera en el mapa");
   await j.tap('.areas-window [data-area="lanzadera:casquete"]', "Ir: Casquete de la lanzadera");
   await until(j, (s) => s.mode === "libre" && s.body.area === "lanzadera:casquete", 90000);

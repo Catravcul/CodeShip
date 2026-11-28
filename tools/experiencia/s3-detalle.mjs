@@ -85,7 +85,7 @@ export async function walkTo(j, x, z, stop) {
 
 /** Áreas → the area on the map → «Ir» (teleport, as set in the settings), then a few steps in with «Moverse». */
 export async function goArea(j, id, title, sign = title, at = id) {
-  await j.tap(".areas-btn", "Áreas");
+  await j.tap(".areas-btn", "Mapa");
   // «Automático» shows the building she is in (the shared scope, areas.md): another one is under «Todo» in the gear.
   if (!(await j.page.locator(`.areas-window [data-pick="${id}"]`).count())) await j.areasScope("", "", "Todo: la isla");
   await j.tap(`.areas-window [data-pick="${id}"]`, `${title} en el mapa`);

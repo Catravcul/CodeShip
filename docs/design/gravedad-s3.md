@@ -38,6 +38,14 @@ ascensor rápido), aceleración 3 m/s² (≈ 0,3 g; un ascensor arranca a 1–1,
   «Moverse»** (`VirtualStick.tag`, arriba dentro de su aro, letra pequeña sin fondo, como el HUD de esquina) y en la
   línea de lugar («Volando x3»). Al posarse o apagar el control las flechas quedan libres y la etiqueta desaparece; la
   marcha **se recuerda** para el siguiente vuelo (en la sesión; no se guarda en la partida).
+- **También al correr** (Berón, ronda 5: «las velocidades también se deben agregar a correr»): con **B «Correr»**
+  encendido en el suelo, ◀ ▶ cambian la marcha de carrera y «x3» sale sobre el joystick; al apagar Correr las flechas
+  quedan libres. Una sola escalera para los dos (`domain/gears.ts`: `GEARS`, `gearShift`; `FLY_GEARS` es la misma) y un
+  solo cableado del mando (`ui/gear-pad.ts`: `gearMoves`, `showGears`), en los santuarios 1 y 3. La carrera guarda su
+  propia marcha (`FreeWalk.gear`): x1 = el esprint real de 6,5 m/s (`domain/effort.ts`), x3 = 19,5, x6 = 39 y x9 =
+  58,5 m/s (ficción). El agua y los saltos siguen en x1. El microcosmos (Academia) aún no las tiene.
+- Mientras se mantienen pulsados, **A «Subir» y B «Bajar»** (y todo botón de mantener del mando) toman el estilo activo
+  naranja del mando compartido (`ui/action-pad.ts`, clase `held`).
 - Cada marcha multiplica la velocidad horizontal y vertical **y la aceleración** (todas tardan ~2,7 s a su máximo): x9 =
   72 m/s en horizontal (un tren de alta velocidad lento) y 45 m/s en vertical.
 - **Frenada** (soltar el joystick, girar, bajar de marcha): `max(brakeMs2 × marcha, velocidad / brakeS)` con 8 m/s² y

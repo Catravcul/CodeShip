@@ -40,6 +40,10 @@ Lo del microcosmos de Platón, sacado a piezas compartidas (dominio puro con pru
 | `GuideArrow` | La flecha de arriba con el dibujo del paso y la distancia (m o km), girada según la cámara (`guideArrow`) |
 | `GuideBeacon` | El haz de luz con la gema que gira sobre el sitio del paso actual |
 
+El mando compartido (`ui/action-pad.ts`): un botón de mantener (A «Subir» y B «Bajar» al volar, el zoom de la cruceta)
+toma el estilo activo naranja mientras se mantiene, como un interruptor encendido (Berón, ronda 5). «−» abre el **Mapa**
+(antes «Áreas»: [areas.md](areas.md)); con Correr o en vuelo, ◀ ▶ son las marchas ([gravedad-s3.md](gravedad-s3.md)).
+
 Tareas = la jornada; Misiones = la historia (Berón). Dónde se usa:
 
 | Dónde | Misiones | Flecha y haz a |

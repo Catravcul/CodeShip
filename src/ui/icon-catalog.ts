@@ -71,11 +71,11 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
   },
   areas: {
     drawing: "Tres salas unidas",
-    meaning: "La ventana de Áreas (mapa e «Ir»)",
+    meaning: "La ventana del Mapa (antes Áreas: mapa, personajes e «Ir»)",
     usedIn: [
-      { where: "Santuario 3: Áreas", file: "src/aerial-sanctuary.ts" },
-      { where: "Santuario 6: Áreas", file: "src/main.ts" },
-      { where: "Santuario 1: Áreas", file: "src/sanctuary-one.ts" },
+      { where: "Santuario 3: Mapa", file: "src/aerial-sanctuary.ts" },
+      { where: "Santuario 6: Mapa", file: "src/main.ts" },
+      { where: "Santuario 1: Mapa", file: "src/sanctuary-one.ts" },
     ],
   },
   route: { drawing: "Un camino de puntos a una meta", meaning: "Un viaje o una ruta", usedIn: [{ where: "Santuario 6: navegación", file: "src/main.ts" }] },

@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-11-28
 
+- **Santuario 3, montaña v4**: dentro, paredes y techo con paneles como la estación espacial; el techo es una pirámide
+  que acaba en punta (~52°); luz ambiental pareja de todos lados, también bajo el agua; el lago, claro, deja ver otra vez
+  las larvas; jardín de tierra con helechos gigantes alrededor de la pupa y plantas por toda la orilla (una percha para
+  cada insecto a ≤ 40 m); los edificios sin piso gigante llegan al techo como columnas; sin Starship. Nuevo documento
+  canónico con su prueba de inventario ([santuario3-estructura.md](docs/design/santuario3-estructura.md)).
 - **Santuario 3, la abeja de la pupa**: la larva ya no se sale de la celda: es una C segmentada en el fondo que crece
   hasta llenarlo; la prepupa se desenrosca y se pone de pie con la cabeza al opérculo y la pupa se forma dentro; las alas
   se despliegan al salir. Prueba que cada caja de cada etapa cabe en la celda ([pupa-abeja.md](docs/design/pupa-abeja.md)).

@@ -54,7 +54,7 @@ export interface LakeFrame {
   readonly lakeTop: number;
   readonly r0: number;
   readonly r1: number;
-  /** Trunks, root decks, the pupa's foot, the Starship: they never stand under or in them. */
+  /** Trunks, root decks, the pupa's island: they never stand under or in them. */
   readonly keepOut: readonly Rect[];
 }
 

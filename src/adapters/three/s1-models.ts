@@ -304,7 +304,7 @@ export interface S1Scene {
  * Sanctuary 1 drawn. Sanctuary 3 draws its migrated tree-buildings with it too (`buildTowers`, montana-hueca.md):
  * without the whales' globe, and with its lake as the sea round the hall's middle (`sea`).
  */
-export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" | "areas" | "walls">, o: { readonly globe?: boolean; readonly sea?: { readonly x: number; readonly z: number; readonly size: number } } = {}): S1Scene {
+export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" | "areas" | "walls">, o: { readonly globe?: boolean; readonly sea?: { readonly x: number; readonly z: number; readonly size: number; readonly clear?: boolean } } = {}): S1Scene {
   const root = new THREE.Group();
   // The ground: ice caps (snow over blue sea ice, 2,3 m thick plates) and the land island (tundra), merged by kind.
   const ice: THREE.BufferGeometry[] = [];
@@ -391,7 +391,10 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
   // Matte (Lambert): seen from just over it, swimming, a glossy plane at a grazing angle turns as white as the sky
   // (Berón 2026-11-20: «en primera persona… oculta el agua»).
   const seaAt = o.sea ?? { x: 0, z: 0, size: 9000 };
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(seaAt.size, seaAt.size), new THREE.MeshLambertMaterial({ color: 0x1d4f6b, side: THREE.FrontSide }));
+  // A clear lake (sanctuary 3's hall, Berón 2026-11-28: «se supone que sería transparente, pues este es un entorno
+  // artificial»): see-through, its sandy bed and its larvae show from above.
+  const seaMat = "clear" in seaAt && seaAt.clear ? new THREE.MeshLambertMaterial({ color: 0x7fd0de, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.FrontSide }) : new THREE.MeshLambertMaterial({ color: 0x1d4f6b, side: THREE.FrontSide });
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(seaAt.size, seaAt.size), seaMat);
   sea.rotation.x = -Math.PI / 2;
   sea.position.set(seaAt.x, WATER_Y, seaAt.z);
   sea.name = "mar";

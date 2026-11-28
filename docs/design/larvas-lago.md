@@ -1,5 +1,9 @@
 # Las larvas del lago de la pirámide (santuario 3)
 
+> **2026-11-28 (v4)**: en la v3 se dejaron de ver (el lago se dibujaba como el mar opaco del santuario 1). Ahora el agua es
+> clara (`sea.clear`) y viven en un anillo alrededor del jardín de la pupa, de 8 a 90 m de su tierra (`naveLake` en
+> `data/larvas-lago.ts`), en el fondo a 40 m; `inventario.test.ts` §8 comprueba que siguen ahí ([santuario3-estructura.md](santuario3-estructura.md)).
+>
 > **2026-11-28**: el lago es el de la nave excavada (40 m de hondo, a nivel del mar del santuario 1): [montana-hueca.md](montana-hueca.md).
 
 Berón, 2026-11-26: el lago de la pirámide aloja larvas acuáticas (ninfas de libélula, efímeras, tricópteros…), todas
@@ -10,7 +14,7 @@ visibles al bucear, cada una con su ciclo.
 | Archivo | Qué |
 | --- | --- |
 | `aerial-sanctuary/data/larvas-lago.ts` | `LAKE_LARVAE`: cada especie con su metamorfosis, tamaño real, etapas con sus días reales, qué come, fuente y `ours` |
-| `aerial-sanctuary/domain/larvas-lago.ts` | Puro: `stageAt` (etapa y crecimiento del día), `larvaHome` (su sitio en el fondo, lejos de troncos, cubiertas, la pupa y la Starship) y `larvaPose` |
+| `aerial-sanctuary/domain/larvas-lago.ts` | Puro: `stageAt` (etapa y crecimiento del día), `larvaHome` (su sitio en el fondo, lejos de troncos, cubiertas, el jardín de la pupa y los muelles) y `larvaPose` |
 | `fauna/domain/animal-body.ts` | Cuerpos: `libelula-ninfa`, `efimera-ninfa` (branquias y tres colas), `larva-tricoptero` (con su estuche), `larva-quironomido` (roja, segmentada) |
 | `adapters/three/s3-carbon.ts` | Las dibuja en el fondo (×400) si la cámara está cerca; `src/s3-biome.ts` pone su etiqueta al bucear |
 

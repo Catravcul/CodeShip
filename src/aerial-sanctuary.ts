@@ -140,7 +140,7 @@ const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 
 outside.add(buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina"))), buildFloors(floorsOut), buildWater(watersOut), buildBlocks(L.blocks.filter((q) => !inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => !inHall(f.x, f.z))));
 inside.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
 // Sanctuary 1's buildings, drawn by sanctuary 1's own code (its lake is its sea round them).
-inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half } }).root);
+inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true } }).root);
 const parts = buildProps(L);
 for (const o of [...parts.root.children]) (inHall(o.position.x, o.position.z) ? inside : outside).add(o);
 /** Where she is drawn: «fuera» (the islands) or «dentro» (the hall). */
@@ -153,7 +153,7 @@ function showPlace(p: "fuera" | "dentro"): void {
   outside.visible = p === "fuera";
   const c = p === "dentro" ? HALL_SKY : SKY;
   scene.background = new THREE.Color(c);
-  scene.fog = p === "dentro" ? new THREE.Fog(HALL_SKY, 700, 2200) : new THREE.Fog(SKY, 900, 5200);
+  scene.fog = p === "dentro" ? new THREE.Fog(HALL_SKY, 900, 3600) : new THREE.Fog(SKY, 900, 5200);
   // The scene change: the loading screen for a moment (ui/loading-screen.ts), gone after the first frames there.
   showLoading("aereo", root);
   placeShown = 2;
@@ -1501,9 +1501,12 @@ function lightHollow(): void {
   if (p === place) return;
   showPlace(p);
   const inside = p === "dentro";
-  hemi.intensity = inside ? 2.6 : 1.3;
-  hemi.groundColor.set(inside ? HALL_SKY : 0x5d6b4f);
-  sun.intensity = inside ? 0.25 : 1.7;
+  // Inside, the same light from above and below (Berón 2026-11-28: «hay luz siendo emitida de todas direcciones…
+  // incluso bajo el agua… no es visible que haya emisión de luz pero se ve todo claro»): no lamp, no shadow.
+  hemi.intensity = inside ? 2.4 : 1.3;
+  hemi.color.set(inside ? 0xfffcf4 : 0xdff2ff);
+  hemi.groundColor.set(inside ? 0xf4efe4 : 0x5d6b4f);
+  sun.intensity = inside ? 0.15 : 1.7;
   underwater.setSky(inside ? HALL_SKY : SKY);
 }
 
@@ -1716,6 +1719,12 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   /** Test hook: walk her by herself to a way point (as «Ir» does), or put her there at once. */
   walkTo: (id: string) => walkTo(id, "Prueba"),
   placeAt: placeAtPoint,
+  /** Test hook: put her at a world point (in the lake she swims there). */
+  putAt(x: number, y: number, z: number) {
+    const b = placeAt(worldAt(x, z, y), x, y, z);
+    if (b) body = b;
+    return !!b;
+  },
   /** Which place is drawn («fuera», «dentro»), the hall's carpets window and a gate passed (as its orange button). */
   get place() {
     return place;

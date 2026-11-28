@@ -3,7 +3,7 @@ import { buildLayout } from "./layout";
 import { carpetRoute, Grid, obstaclesOf } from "@modules/sanctuary-one/data/alfombras";
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
 import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
-import { CENTRE_FREE_M, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, TRAINING_TOWERS, ceilingAt, flightTouches, flightWorld, hollowPlan } from "./montana";
+import { CENTRE_FREE_M, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, TRAINING_TOWERS, ceilingAt, columnTop, flightTouches, flightWorld, hollowPlan } from "./montana";
 import { CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, gates } from "./bioma-island";
 import { CAMPUS_IN_S1 } from "./campus";
 import { NEEDED as S1_DOOR, PASSAGE } from "@modules/sanctuary-one/data/paso";
@@ -69,7 +69,7 @@ for (const k of [1, 1.5]) {
     });
 
     it("todo cabe bajo el techo: cada edificio con aire encima, y el camino de las alfombras bajo el techo", () => {
-      for (const t of plan.trees) expect(t.top + GIANT.headroom, t.def.id).toBeLessThan(ceilingAt(t.x, t.z));
+      for (const t of plan.trees) if (!plan.s1.towers.find((q) => q.id === t.def.id)?.column) expect(t.top + GIANT.headroom, t.def.id).toBeLessThan(ceilingAt(t.x, t.z));
       for (const s of plan.stations) expect(plan.sky + 4, s.id).toBeLessThan(ceilingAt(s.x, s.z));
     });
 
@@ -109,7 +109,7 @@ for (const k of [1, 1.5]) {
       for (const st of plan.stations) expect(Math.hypot(st.x - HOLLOW.x, st.z - HOLLOW.z), st.id).toBeGreaterThan(CENTRE_FREE_M);
     });
 
-    it("las alfombras entre edificios (compuertas, pies, copas y Starship) llegan a cualquier estación en un solo vuelo; las de un piso, a las de su edificio", () => {
+    it("las alfombras entre edificios (compuertas, pies y copas) llegan a cualquier estación en un solo vuelo; las de un piso, a las de su edificio", () => {
       const links = new Set(L.graph.links.map(([a, b]) => `${a}|${b}`));
       const linked = (a: string, b: string) => links.has(`${a}|${b}`) || links.has(`${b}|${a}`);
       for (const s of plan.stations)
@@ -138,13 +138,36 @@ for (const k of [1, 1.5]) {
       expect(bad).toEqual([]);
     }, 120_000);
 
-    it("se entra nadando al Starship inundado y se visita cada cubierta", () => {
-      const gang = L.graph.points.find((p) => p.id === "entrenamiento:starship:pasarela:puerta")!;
-      let b = placeAt(L.world, gang.x, gang.y, gang.z)!;
-      expect(b.motion).toBe("gravedad");
-      for (let i = 0; i < 40 && b.motion === "gravedad"; i++) b = step(L.world, b, { dx: 0, dz: 0.25 });
-      expect(b.motion).toBe("agua");
-      for (const d of ["cubierta-1", "cubierta-2", "cubierta-3"]) expect(L.areas.some((a) => a.id === `entrenamiento:starship:${d}`)).toBe(true);
+    it("sin Starship: la nodriza inundada ya no está en la nave (Berón 2026-11-28: «retira la nodriza»)", () => {
+      expect(L.areas.filter((a) => /starship/i.test(a.id) || /starship/i.test(a.label)).map((a) => a.id)).toEqual([]);
+      expect(L.world.waters.filter((w) => w.id.startsWith("starship")).length).toBe(0);
+      expect(plan.stations.filter((s) => s.tower === "starship").length).toBe(0);
+    });
+
+    it("el techo es una pirámide que acaba en punta, tan empinada como la de fuera", () => {
+      expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
+      expect(ceilingAt(HOLLOW.x + NAVE.half, HOLLOW.z)).toBe(NAVE.wallTopY);
+      const slope = (NAVE.apexY - NAVE.wallTopY) / NAVE.half;
+      expect(slope).toBeCloseTo(CORE_DEF.height / CORE_DEF.half, 2);
+      expect(Math.atan(slope) * 180 / Math.PI).toBeGreaterThan(45);
+    });
+
+    it("los edificios sin piso gigante llegan al techo como columnas; los de cima no", () => {
+      const s1 = buildTowers(TOWERS, k);
+      for (const t of plan.s1.towers) {
+        const trunk = L.world.waters.find((w) => w.id === `${t.id}-tronco`)!;
+        if (t.cima) {
+          expect(t.column, t.id).toBeUndefined();
+          expect(t.cima.y + GIANT.headroom, t.id).toBeLessThan(ceilingAt(t.x, t.z));
+        } else {
+          expect(t.column, t.id).toBeDefined();
+          expect(trunk.yTop, t.id).toBeCloseTo(columnTop(t.x, t.z), 6);
+          expect(ceilingAt(t.x, t.z) - trunk.yTop, t.id).toBeLessThan(30);
+          expect(plan.stations.some((s) => s.id === `${t.id}:techo:alfombras`), t.id).toBe(false);
+        }
+      }
+      // In sanctuary 1 nothing changes: no columns there.
+      expect(s1.towers.every((t) => t.column === undefined)).toBe(true);
     });
   });
 }

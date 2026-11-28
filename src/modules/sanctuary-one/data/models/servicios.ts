@@ -86,7 +86,7 @@ const diningTable: Part[] = [
 ];
 
 /** A care pen of the cría floor (Cria.cs CriaPen): low walls 1,2 m with its gate (closed, 0,9 m) at +z or +x. */
-const pen = (w: number, d: number, floor: number, doorEast: boolean): Part[] => {
+export const pen = (w: number, d: number, floor: number, doorEast: boolean): Part[] => {
   const h = 1.2, t = 0.12, door = 1.4, wall = 0xd9d0c0;
   const ps: Part[] = [C(0, 0.02, 0, w, 0.04, d, floor), C(0, h / 2, -d / 2, w, h, t, wall)];
   if (doorEast) {

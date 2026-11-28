@@ -104,15 +104,17 @@ export const CAMPUS_ROOMS: readonly RoomDef[] = [
   room({
     id: "crianza",
     label: "Criadero de insectos gigantes",
-    desc: "Donde se crían y se domestican los insectos gigantes de la montaña (Berón 2026-11-28: «el criadero será para domesticar a estos insectos gigantes»): el insectario con sus cajas ventiladas y viales, como el laboratorio de moscas de Ames, y la colmena de observación con su ventana, como la que voló en el transbordador en 1982. Las crías se acostumbran a la gente antes de salir a la nave",
+    desc: "El piso de cría del santuario 1, adaptado a los insectos gigantes (Berón 2026-11-28: «solo deberíamos tener el de sanctuary1… los atraerán con algún tipo de concentrado… a los que llegan les tratan de educar»): recintos con el cebo que atrae a cada uno (fruta que fermenta, jarabe de azúcar como néctar, tortas de polen, miel), la cocina del concentrado y el recinto de la educación, donde aprenden por asociación con un premio de azúcar, como las abejas de von Frisch",
     reality: "real",
     centre: { x: 0, z: 0 },
     half: { x: 10, z: 7 },
     height: 3.6,
     door: { side: "e", at: 0, width: 2 },
     machines: [
-      { id: "crianza-moscas", kind: "servicio", label: "Insectario", what: "Pasar las moscas a un vial con comida nueva: así empieza la cría de las gigantes", x: -4, z: 5.1, reto: "moscas" },
+      { id: "crianza-concentrado", kind: "servicio", label: "Cocina del concentrado", what: "Preparar el concentrado que los atrae: néctar de jarabe de azúcar y miel diluida", x: 0, z: 5.1, reto: "concentrado" },
+      { id: "crianza-moscas", kind: "servicio", label: "Recinto de la fruta", what: "Pasar las moscas a un vial con comida nueva: así empieza la cría de las gigantes", x: -4, z: 5.1, reto: "moscas" },
       { id: "crianza-colmena", kind: "servicio", label: "Colmena de observación", what: "Revisar la colmena por su ventana: las abejas se acostumbran a la gente", x: 5, z: -5.4, reto: "colmena" },
+      { id: "crianza-educar", kind: "servicio", label: "Recinto de la educación", what: "Educar a una recién llegada: que vuelva a su tarjeta por el premio de azúcar", x: -5, z: -5.4, reto: "educar" },
     ],
   }),
   room({
@@ -165,6 +167,8 @@ export const CAMPUS_RETOS: Readonly<Record<string, Procedure>> = {
   guantera: r({ id: "s3-guantera", title: "Abrir una muestra en la guantera", kind: "procesar", reward: "salud", scenario: "Ha llegado una muestra de roca: se abre sin contaminarla", steps: ["comprueba que la guantera está llena de nitrógeno seco", "mete la muestra por la antecámara y purga", "ponte los guantes de la guantera", "abre el envase con las pinzas de acero inoxidable", "pésala y fotografíala", "guárdala en su bolsa de teflón con su etiqueta"], wrong: ["ábrela en la mesa para verla mejor", "tócala con los dedos"], source: CAMPUS_SRC.glovebox }),
   moscas: r({ id: "s3-moscas", title: "Pasar las moscas a un vial nuevo", kind: "alimentar-animal", reward: "compania", scenario: "Los viales de las moscas de la fruta tienen la comida vieja", steps: ["prepara viales con comida nueva de levadura y harina de maíz", "golpea el vial viejo contra la mesa para que bajen", "pásalas al vial nuevo de un movimiento", "tapa con el algodón", "etiqueta la cepa y la fecha", "deja el vial a 25 °C"], wrong: ["ábrelo en el aire y espera a que vuelen", "tapa con plástico sin aire"], source: CAMPUS_SRC.flyLab }),
   colmena: r({ id: "s3-colmena", title: "Revisar la colmena de observación", kind: "alimentar-animal", reward: "compania", scenario: "La colmena de la ventana: hay que ver si la reina está bien", steps: ["busca a la reina por su punto de color", "mira si hay huevos en las celdas", "mira las celdas de larvas y de pupas operculadas", "comprueba la miel y el polen almacenados", "anota el estado en el registro"], wrong: ["abre la colmena de golpe para ver mejor", "golpea el cristal"], source: CAMPUS_SRC.bees }),
+  concentrado: r({ id: "s3-concentrado", title: "Preparar el concentrado que los atrae", kind: "alimentar-animal", reward: "compania", scenario: "Han llegado insectos gigantes a la nave: hay que llenar los comederos", steps: ["calienta el agua sin que hierva", "disuelve el azúcar a partes iguales con el agua (1:1, como néctar)", "deja enfriar el jarabe", "diluye un poco de miel para las hormigas y los avispones", "pon fruta madura a fermentar para las moscas de la fruta", "llena cada comedero con su cebo"], wrong: ["jarabe hirviendo en el comedero", "miel de otras colmenas sin revisar (puede llevar enfermedades)"], source: "Wikipedia, Beekeeping (jarabe de azúcar 1:1 en primavera; no dar miel de origen desconocido por las enfermedades); Wikipedia, Fly trap" }),
+  educar: r({ id: "s3-educar", title: "Educar a una recién llegada", kind: "alimentar-animal", reward: "compania", scenario: "Una abeja gigante acaba de llegar al recinto de la educación", steps: ["pon el premio de jarabe junto a la tarjeta azul", "deja que lo encuentre y beba", "repite con la tarjeta azul en otro sitio", "quita el jarabe: si vuelve a la azul, ha aprendido", "anótalo en la pizarra de las llegadas"], wrong: ["cambia el color en cada intento", "castígala si se equivoca"], source: "von Frisch (las abejas aprenden un color por el premio de agua azucarada); Bitterman et al. 1983, J. Comp. Psychol. 97: 107–119" }),
   veggie: r({ id: "s3-veggie", title: "Plantar un cojín en Veggie", kind: "regar", reward: "comida", scenario: "Toca una tanda nueva de lechugas en la cámara", steps: ["coloca el cojín de arcilla calcinada con su abono", "mete la semilla en la mecha del cojín", "conecta el cojín a la bolsa de agua", "enciende las luces LED roja, azul y verde", "riega cada día según la sonda de humedad", "a los 33 días, cosecha"], wrong: ["entierra la semilla a un palmo", "deja la cámara a oscuras"], source: CAMPUS_SRC.veggie }),
   impresora: r({ id: "s3-impresora", title: "Imprimir una pieza de repuesto", kind: "trabajar", reward: "fuerza", scenario: "Se ha roto un soporte: se imprime en el taller", steps: ["abre el modelo de la pieza aprobado", "comprueba el filamento y la boquilla", "calienta la base y la boquilla", "imprime capa a capa", "deja enfriar y quita el soporte", "mide la pieza con el calibre"], wrong: ["imprime sin calentar la base", "sácala caliente"], source: CAMPUS_SRC.aaf }),
   reunion: r({ id: "s3-reunion", title: "La reunión de los lunes", kind: "trabajar", reward: "compania", scenario: "Lunes por la mañana en la Oficina de Astronautas", steps: ["llega a la hora", "cada equipo cuenta sus novedades", "el jefe de la oficina da las asignaciones", "anota tus tareas de la semana", "pregunta lo que no esté claro"], wrong: ["llega a mitad", "no apuntes nada"], source: CAMPUS_SRC.astroOffice }),
@@ -190,7 +194,7 @@ export const CAMPUS_SERVICES: readonly { service: string; rooms: readonly string
  * campus is done on the floor of sanctuary 1 that does it, at its own piece of furniture (a bunk of the Residencia's
  * crown, a table of the restaurant's ring…), not in a room of its own. Each machine of the room it stood in (its id,
  * kind and challenge, CAMPUS_ROOMS) goes to the model named here on that floor (data/montana.ts finds it, the way to it
- * and where she stands). The giant insects' breeding room and the training rooms stay sanctuary 3's own floors, and
+ * and where she stands). The training rooms stay sanctuary 3's own floors (the breeding is on sanctuary 1's cría floor since 2026-11-28), and
  * the residence is a giant floor on the hall's north wall (data/residencia-pared.ts, Berón 2026-11-28).
  */
 export const CAMPUS_IN_S1: Readonly<Record<string, { readonly area: string; readonly at: Readonly<Record<string, string>> }>> = {
@@ -201,5 +205,7 @@ export const CAMPUS_IN_S1: Readonly<Record<string, { readonly area: string; read
   laboratorio: { area: "ciencias:piso-1", at: { "laboratorio-guantera": "q-guantes" } },
   huerto: { area: "produccion:piso-3", at: { "huerto-veggie": "vf-rack" } },
   taller: { area: "produccion:piso-2", at: { "taller-impresora": "mec-banco" } },
+  // The giant insects' breeding on sanctuary 1's cría floor, its pieces adapted (data/criadero.ts, Berón 2026-11-28).
+  crianza: { area: "servicios:piso-4", at: { "crianza-concentrado": "criadero-cocina-concentrado", "crianza-moscas": "criadero-recinto-fruta", "crianza-colmena": "criadero-recinto-nectar", "crianza-educar": "criadero-recinto-educacion" } },
   asambleas: { area: "servicios:piso-5", at: { "asambleas-reunion": "asamblea-mesa-comision" } },
 };

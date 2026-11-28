@@ -9,7 +9,8 @@ import { CAMPUS_IN_S1, CAMPUS_RETOS } from "./campus";
 import { PUPA_AREA, PUPA_GARDEN_AREA } from "./pupa-abeja";
 import { LAKE_LARVAE, naveLake } from "./larvas-lago";
 import { larvaHome } from "../domain/larvas-lago";
-import { INSECT_SCALE, airBiome, carbonBiome } from "./bioma";
+import { INSECT_LENGTH, INSECT_SCALE, NAVE_SEASON, airBiome, carbonBiome, naveBiome } from "./bioma";
+import { CRIADERO, ATTRACTANTS } from "./criadero";
 import { REAL_BIOME } from "./bioma-real";
 import { CROWDS } from "./bioma-crowd";
 import { NAVE_TREES, PERCH, navePlants, nearestPlant, plantKeepOut } from "./plantas-nave";
@@ -84,7 +85,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
   });
 
-  it("§5 Pisos: las salas de entrenamiento en su piso especial lleno, el criadero en la isla y los servicios del campus en sus pisos", () => {
+  it("§5 Pisos: las salas de entrenamiento en su piso especial lleno, el criadero en el piso de cría del santuario 1 y los servicios del campus en sus pisos", () => {
     for (const id of ["nbl", "svmf", "centrifuga", "supervivencia", "gimnasio", "trajes", "simulador-dragon", "simulador-lm", "robotica", "control", "medico", "crianza"]) expect(area(`entrenamiento:${id}`), id).toBeDefined();
     // The special floor: its own platform, all the training rooms on it, full (rooms over two thirds of it).
     expect(area(SPECIAL_FLOOR.id)).toBeDefined();
@@ -94,14 +95,17 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // No partitions nor doors between the areas of a floor: low steps instead (Berón 2026-11-28).
     expect(L.fixtures.some((f) => /^Tarima/.test(f.name ?? ""))).toBe(true);
     expect(L.fixtures.filter((f) => /^(Tabique|Pared de la sala)/.test(f.name ?? "")).length).toBe(0);
-    // The breeding room on the island, among the insects.
-    for (const r of ISLE_ROOMS) {
-      const a = area(`entrenamiento:${r.id}`)!;
-      expect(Math.hypot(a.centre.x - HOLLOW.x, a.centre.z - HOLLOW.z), r.id).toBeLessThan(ISLE.r);
-    }
+    // The breeding: on sanctuary 1's cría floor, its pieces adapted to the giant insects (Berón 2026-11-28); none on the island.
+    expect(ISLE_ROOMS.length).toBe(0);
+    expect(area("entrenamiento:crianza")?.tower?.id).toBe("servicios");
+    const cr = plan.s1.instances.filter((i) => i.area === CRIADERO.area);
+    for (const m of Object.values(CRIADERO.swaps)) expect(cr.some((i) => i.model === m), m).toBe(true);
+    for (const m of Object.keys(CRIADERO.swaps)) expect(cr.some((i) => i.model === m), m).toBe(false);
+    for (const id of ["crianza-concentrado", "crianza-educar", "crianza-moscas", "crianza-colmena"]) expect(L.machines.find((m) => m.id === id)?.area, id).toBe("entrenamiento:crianza");
+    for (const s of airBiome(4).species) if (s.kind === "animal") expect(ATTRACTANTS.value[s.id], s.id).toBeDefined();
     for (const id of Object.keys(CAMPUS_IN_S1)) expect(area(`entrenamiento:${id}`), id).toBeDefined();
     expect(Object.keys(CAMPUS_RETOS).length).toBeGreaterThan(0);
-    expect(L.fixtures.some((f) => f.name === CENSUS_BOARD && inHall(f.x, f.z)), "el tablón del censo en el criadero").toBe(true);
+    expect(plan.s1.instances.some((f) => f.name === CENSUS_BOARD && f.area === CRIADERO.area && inHall(f.x, f.z)), "el tablón del censo en el criadero").toBe(true);
   });
 
   it("§6 Alfombras: estación en el pie de cada edificio y en cada muelle, que vuelan a cualquier edificio", () => {
@@ -143,11 +147,13 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     for (const p of plants) expect(Math.hypot(p.x - HOLLOW.x, p.z - HOLLOW.z), p.species).toBeLessThan(ISLE.r);
   });
 
-  it("§10 Fauna dentro: los insectos gigantes de Gilgit-Baltistán ×400, sus colonias y los gigantes del Carbonífero", () => {
+  it("§10 Fauna dentro: los insectos gigantes de Gilgit-Baltistán ×400 desde su largo real, en la estación de la nave, y sus colonias", () => {
     expect(airBiome(4).species.filter((s) => s.kind === "animal").length).toBeGreaterThanOrEqual(10);
     expect(airBiome(4).drawScale).toBe(INSECT_SCALE.value);
     expect(INSECT_SCALE.value).toBe(400);
-    expect(carbonBiome(4).species.filter((s) => s.kind === "animal").map((s) => s.id)).toEqual(expect.arrayContaining(["arthropleura", "meganeura", "meganeuropsis"]));
+    for (const s of airBiome(4).species) if (s.kind === "animal") expect(s.size.z, s.id).toBeCloseTo(INSECT_LENGTH[s.id]!.value, 6);
+    for (const id of ["mosca", "cucaracha"]) expect(airBiome(4).species.some((s) => s.id === id), id).toBe(true);
+    expect(naveBiome(4).startDayOfYear).toBe((airBiome(4).startDayOfYear + NAVE_SEASON.value) % 365);
     expect(CROWDS.length).toBeGreaterThan(0);
     // On the island at the middle, never on the quay along the walls (Berón 2026-11-28: «haz puesto fauna en el anillo
     // del borde de la piramide y es incorrecto»).
@@ -160,8 +166,11 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
         }
   });
 
-  it("§11 Retirado a petición de Berón: la Starship inundada (2026-11-28, «retira la nodriza»)", () => {
+  it("§11 Retirado a petición de Berón: la Starship inundada, el criadero de la isla y los gigantes del Carbonífero", () => {
     expect(L.areas.some((a) => /starship/i.test(a.id))).toBe(false);
+    // 2026-11-28 «solo deberíamos tener el de sanctuary1» and «no es necesario traer los del carbonífero».
+    expect(L.world.floors.some((f) => f.area.startsWith("entrenamiento:crianza") && Math.hypot((f.x0 + f.x1) / 2 - HOLLOW.x, (f.z0 + f.z1) / 2 - HOLLOW.z) < ISLE.r)).toBe(false);
+    for (const id of ["arthropleura", "mazothairos", "meganeura", "meganeuropsis"]) expect(carbonBiome(4).species.some((s) => s.id === id), id).toBe(false);
   });
 
   it("§12 Personas y retos: las entrenadoras y cada reto trazado como compuesto", () => {

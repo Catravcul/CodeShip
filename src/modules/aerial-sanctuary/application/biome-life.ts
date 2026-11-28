@@ -62,11 +62,8 @@ export const FLIGHT: Readonly<Record<string, { style: FlightStyle; zone?: string
   libelula: { style: "patrulla", zone: "rio", bodies: 0.8 },
   asilido: { style: "acecho", bodies: 1.5 },
   avispon: { style: "colmena", bodies: 1.2 },
-  // The Carboniferous giants (data/carbonifero.ts), at their real size: bodies of 0,1–0,4 m.
-  meganeura: { style: "patrulla", zone: "bosque-carbonifero", bodies: 12 },
-  meganeuropsis: { style: "patrulla", zone: "bosque-carbonifero", bodies: 30 },
-  mazothairos: { style: "planeo", bodies: 25 },
   drosophila: { style: "revoloteo", bodies: 3 },
+  mosca: { style: "revoloteo", bodies: 2 },
   crisopa: { style: "revoloteo", bodies: 2 },
   mariquita: { style: "revoloteo", bodies: 3 },
   saltamontes: { style: "salto", bodies: 1 },
@@ -435,6 +432,20 @@ export class BiomeLife {
       p.yaw = Math.atan2(dx, dz);
       p.moving = true;
     } else p.moving = false;
+    // At rest a flier perches on the crown of the plant nearest its home (the hall's: data/plantas-nave.ts perchOf).
+    const q = this.perch && grown && FLIGHT[s.id] && FLIGHT[s.id]!.style !== "salto" && !p.moving && !fliesThere ? this.perch(b.home.x, b.home.z, b.seed) : undefined;
+    if (q) {
+      const k = Math.min(1, dt * 1.5);
+      const dq = Math.hypot(q.x - p.x, q.z - p.z);
+      if (dq > 0.05) p.yaw = Math.atan2(q.x - p.x, q.z - p.z);
+      p.x += (q.x - p.x) * k;
+      p.z += (q.z - p.z) * k;
+      p.y += (q.y - p.y) * k;
+      p.flying = dq > len;
+      p.moving = p.flying;
+      p.label = label(`${p.flying ? "vuela a posarse en una planta" : `${verb}, posado en una planta`}`);
+      return;
+    }
     const gy = g.ground(p.x, p.z);
     const target = fliesThere ? gy + (FLIGHT[s.id]!.bodies * len) : gy;
     p.y = p.flying || fliesThere ? p.y + (target - p.y) * Math.min(1, dt * 1.5) : gy;
@@ -442,6 +453,9 @@ export class BiomeLife {
     if (!p.flying) p.y = gy;
     p.label = label(verb);
   }
+
+  /** Where a flier at rest near (x, z) perches (the hall's plants: s3-biome.ts sets it); none outside. */
+  perch?: (x: number, z: number, seed: number) => { x: number; y: number; z: number } | undefined;
 
   /** The honeybees' hives (the hornets hover before them): set by the scene from its colonies. */
   hives: readonly { x: number; z: number }[] = [];

@@ -1,4 +1,4 @@
-import type { AnimalSpec, BiomeSpec, ClimateSpec } from "./bioma";
+import type { BiomeSpec, ClimateSpec } from "./bioma";
 import { fact } from "./sources";
 import type { BiomeZone } from "./bioma-island";
 
@@ -44,8 +44,6 @@ export const CARBON_O2 = fact(
 /** How the giants are drawn: their real fossil size (a scale of one: no fiction). */
 export const CARBON_SCALE = fact(1, "real", "tamaño fósil real: los insectos del Carbonífero ya eran gigantes por el oxígeno (CARBON_O2)");
 
-const OURS_LIFE = "ningún fósil dice cuánto vivía, cuántas crías tenía ni cuánto comía: nuestro, del orden de sus parientes de hoy";
-const OURS_CAP = "la regla de animales por persona del santuario 3 (data/bioma.ts s3Plan), con los insectos de Gilgit-Baltistán";
 const DIMICHELE = "DiMichele y Phillips 1994, «Paleobotanical and paleoecological constraints on models of peat formation in the Late Carboniferous of Euramerica», Palaeogeography, Palaeoclimatology, Palaeoecology 106: 39–90 (los bosques de los pantanos del carbón: licópsidos arborescentes, helechos arborescentes, calamites y cordaites)";
 
 export const CARBON_SPECIES: readonly BiomeSpec[] = [
@@ -86,63 +84,8 @@ export const CARBON_SPECIES: readonly BiomeSpec[] = [
     source: `${DIMICHELE} (la turba del pantano se hacía de lo que caía); Davies et al. 2021 (Arthropleura comía restos de plantas del suelo del bosque)`,
     ours: { perYear: "nuestro: lo que cae del bosque cada año", stockKg: "nuestro", minTempC: "nuestro" },
   },
-  // ── The small ones, by cohorts ──
-  {
-    kind: "banco", id: "insectos-carbonifero", name: "Insectos pequeños del bosque", latin: "Paoliida, Archaeorthoptera, Hypoperlida", habitat: "bosque-carbonifero", trophic: 2,
-    adultMassKg: 5e-5, maxAgeYears: 1, matureYears: 0, spawnMonth: 3, spawnMonths: 8, perYear: 6, mortality: 2.5, intakePerDay: 0.5,
-    diet: [{ food: "hojarasca", pref: 2 }, { food: "psaronius" }], stockKg: 30, unit: "insectos",
-    source: `Grimaldi y Engel 2005, «Evolution of the Insects», Cambridge University Press, cap. 6 (los insectos alados del Carbonífero: paoliidos, arqueortópteros, hipopérlidos, de pocos centímetros)`,
-    ours: { adultMassKg: "nuestro", perYear: "nuestro", mortality: "nuestro", intakePerDay: "nuestro", stockKg: "nuestro", spawnMonth: "nuestro", habitat: "nuestro" },
-  },
-  // ── The giants, one by one (real fossil size) ──
-  {
-    kind: "animal", id: "arthropleura", name: "Artropleura (miriápodo gigante)", latin: "Arthropleura armata", habitat: "bosque-carbonifero", trophic: 2, shape: "miriapodo",
-    massKg: 50, size: { x: 0.55, y: 0.2, z: 2.6 }, male: 1, color: 0x4a3c30, intakeKgDay: 0.8,
-    diet: [{ food: "hojarasca", pref: 3 }, { food: "psaronius" }, { food: "calamites", pref: 0.5 }],
-    childDays: 900, teenDays: 700, adultDays: 2500, birthSize: 0.04, gestationMonths: 1, intervalMonths: 12, birthMonth: 5, young: 6,
-    survival: 0.85, fastDays: 40, start: 2, cap: 2, selfFed: true, eggDays: 40,
-    source: `Davies et al. 2021, «The largest arthropod in Earth history: insights from newly discovered Arthropleura remains (Serpukhovian Stainmore Formation, Northumberland, England)», Journal of the Geological Society 179: jgs2021-115 (hasta ~2,6 m y ~50 kg; vivía en bosques abiertos y comía restos de plantas); Lhéritier et al. 2024, «Head anatomy and phylogenomics show the Carboniferous giant Arthropleura belonged to a millipede-centipede group», Science Advances 10: eadp6362 (la cabeza, de juveniles de Montceau-les-Mines, Francia); ${WIKI("Arthropleura")} (unos 30 segmentos con placas y dos pares de patas cada uno)`,
-    ours: { childDays: OURS_LIFE, teenDays: OURS_LIFE, adultDays: OURS_LIFE, young: OURS_LIFE, eggDays: OURS_LIFE, intakeKgDay: OURS_LIFE, survival: OURS_LIFE, fastDays: OURS_LIFE, birthSize: OURS_LIFE, birthMonth: OURS_LIFE, gestationMonths: OURS_LIFE, cap: OURS_CAP, start: OURS_CAP, color: "pardo oscuro: nuestro" },
-  },
-  {
-    kind: "animal", id: "cucaracha", name: "Cucaracha primitiva", latin: "Archimylacris eggintoni", habitat: "bosque-carbonifero", trophic: 2, shape: "insecto",
-    massKg: 2e-3, size: { x: 0.035, y: 0.008, z: 0.04 }, male: 1, color: 0x6a4a2a, intakeKgDay: 4e-4,
-    diet: [{ food: "hojarasca", pref: 3 }, { food: "psaronius", pref: 0.5 }],
-    childDays: 150, teenDays: 60, adultDays: 195, birthSize: 0.1, gestationMonths: 1, intervalMonths: 12, birthMonth: 4, young: 6,
-    survival: 0.6, fastDays: 20, start: 2, cap: 2, selfFed: true, eggDays: 40, nymph: true, annual: true,
-    source: `Garwood y Sutton 2010, «X-ray micro-tomography of Carboniferous stem-Dictyoptera: new insights into early insects», Biology Letters 6: 699–702 (Archimylacris eggintoni de las Coal Measures de Inglaterra, ~300 Ma, reconstruida en 3D: cabeza bajo un pronoto en escudo, tegminas, patas para correr); Grimaldi y Engel 2005 (las «cucarachas» del Carbonífero ponían con un ovipositor largo, sin ooteca, y comían restos del suelo)`,
-    ours: { size: "del orden del fósil (unos 4 cm): nuestro", massKg: "nuestro", childDays: OURS_LIFE, teenDays: OURS_LIFE, adultDays: OURS_LIFE, young: OURS_LIFE, eggDays: OURS_LIFE, intakeKgDay: OURS_LIFE, survival: OURS_LIFE, fastDays: OURS_LIFE, birthSize: OURS_LIFE, birthMonth: OURS_LIFE, gestationMonths: OURS_LIFE, cap: OURS_CAP, start: OURS_CAP },
-  },
-  {
-    kind: "animal", id: "mazothairos", name: "Mazothairos (paleodictióptero)", latin: "Mazothairos enormis", habitat: "bosque-carbonifero", trophic: 2, shape: "insecto",
-    massKg: 0.012, size: { x: 0.55, y: 0.03, z: 0.13 }, male: 1, color: 0x3a3028, intakeKgDay: 1.5e-3,
-    diet: [{ food: "sigillaria", pref: 2 }, { food: "lepidodendron", pref: 2 }, { food: "cordaites" }],
-    childDays: 280, teenDays: 60, adultDays: 65, birthSize: 0.08, gestationMonths: 1, intervalMonths: 12, birthMonth: 3, young: 4,
-    survival: 0.6, fastDays: 10, start: 2, cap: 2, selfFed: true, eggDays: 30, nymph: true, annual: true,
-    source: `Kukalová-Peck y Richardson 1983, «New Homoiopteridae (Insecta: Paleodictyoptera) with wing articulation from Upper Carboniferous strata of Mazon Creek, Illinois», Canadian Journal of Zoology 61: 1670–1687 (Mazothairos enormis, envergadura estimada de ~55 cm, ~307 Ma); Labandeira 1997, «Insect mouthparts: ascertaining the paleobiology of insect feeding strategies», Annual Review of Ecology and Systematics 28: 153–193 (los paleodictiópteros chupaban con un pico los jugos y las esporas de los conos); Kukalová-Peck 1978, Journal of Morphology 156: 53–126 (sus ninfas tenían esbozos de alas y no plegaban las alas de adultos; un par de aletas pequeñas en el protórax)`,
-    ours: { size: "envergadura de la estimación; el cuerpo, nuestro", massKg: "nuestro", childDays: OURS_LIFE, teenDays: OURS_LIFE, adultDays: OURS_LIFE, young: OURS_LIFE, eggDays: OURS_LIFE, intakeKgDay: OURS_LIFE, survival: OURS_LIFE, fastDays: OURS_LIFE, birthSize: OURS_LIFE, birthMonth: OURS_LIFE, gestationMonths: OURS_LIFE, cap: OURS_CAP, start: OURS_CAP, color: "nuestro (sus alas tenían bandas oscuras en algunos fósiles)" },
-  },
-  {
-    kind: "animal", id: "meganeura", name: "Meganeura (libélula gigante)", latin: "Meganeura monyi", habitat: "bosque-carbonifero", trophic: 3, shape: "insecto",
-    massKg: 0.025, size: { x: 0.68, y: 0.04, z: 0.32 }, male: 1, color: 0x3a5a4a, intakeKgDay: 4e-3,
-    diet: [{ food: "insectos-carbonifero", pref: 3 }, { food: "cucaracha", pref: 1, stages: ["adulto", "anciano"] }],
-    childDays: 300, teenDays: 30, adultDays: 75, birthSize: 0.06, gestationMonths: 1, intervalMonths: 12, birthMonth: 6, young: 3,
-    survival: 0.6, fastDays: 5, start: 2, cap: 2, selfFed: true, eggDays: 25, nymph: true, annual: true, hiddenYoung: true, huntSuccess: 0.7,
-    source: `Brongniart 1884 (descrita de Commentry, Francia, Carbonífero tardío, ~300 Ma); Nel, Fleck, Garrouste et al. 2009, «Revision of Permo-Carboniferous griffenflies (Insecta: Odonatoptera: Meganisoptera)», Palaeontographica A 289: 89–121; ${WIKI("Meganeura")} (envergadura de ~65–70 cm; cazaba otros insectos al vuelo, con patas espinosas)`,
-    ours: { size: "el largo del cuerpo, nuestro del orden de la fuente", massKg: "nuestro", hiddenYoung: "ficción: no se conocen sus ninfas; las suponemos en el agua como las de las libélulas de hoy, fuera de la vista en las charcas del pantano", childDays: "ficción: ninfa acuática de un año (una generación al año)", annual: "una generación al año: nuestro", teenDays: OURS_LIFE, adultDays: OURS_LIFE, young: OURS_LIFE, eggDays: OURS_LIFE, intakeKgDay: OURS_LIFE, survival: OURS_LIFE, fastDays: OURS_LIFE, birthSize: OURS_LIFE, birthMonth: OURS_LIFE, gestationMonths: OURS_LIFE, huntSuccess: "algo menos que las libélulas de hoy (0,9): nuestro", cap: OURS_CAP, start: OURS_CAP },
-  },
-  {
-    kind: "animal", id: "meganeuropsis", name: "Meganeuropsis (la mayor libélula gigante)", latin: "Meganeuropsis permiana", habitat: "bosque-carbonifero", trophic: 4, shape: "insecto",
-    massKg: 0.035, size: { x: 0.71, y: 0.05, z: 0.43 }, male: 1, color: 0x4a4a3a, intakeKgDay: 6e-3,
-    diet: [{ food: "mazothairos", pref: 2, stages: ["adulto", "anciano"] }, { food: "cucaracha", pref: 1, stages: ["adulto", "anciano"] }, { food: "insectos-carbonifero", pref: 1 }, { food: "meganeura", pref: 0.3, stages: ["adulto", "anciano"] }],
-    childDays: 300, teenDays: 30, adultDays: 75, birthSize: 0.06, gestationMonths: 1, intervalMonths: 12, birthMonth: 6, young: 3,
-    survival: 0.6, fastDays: 5, start: 2, cap: 2, selfFed: true, eggDays: 25, nymph: true, annual: true, hiddenYoung: true, huntSuccess: 0.7,
-    source: `Carpenter 1939 (describió Meganeuropsis permiana de Elmo, Kansas, Pérmico inferior, ~275 Ma); ${WIKI("Meganeuropsis")} (ala de ~33 cm, envergadura estimada de ~71 cm y cuerpo de ~43 cm: el insecto más grande conocido)`,
-    ours: { habitat: "licencia: vivió unos 25 millones de años después que Meganeura y en Kansas; aquí comparten bosque", massKg: "nuestro", hiddenYoung: "ficción: ninfas no conocidas, supuestas acuáticas", childDays: "ficción: como Meganeura", annual: "nuestro", teenDays: OURS_LIFE, adultDays: OURS_LIFE, young: OURS_LIFE, eggDays: OURS_LIFE, intakeKgDay: OURS_LIFE, survival: OURS_LIFE, fastDays: OURS_LIFE, birthSize: OURS_LIFE, birthMonth: OURS_LIFE, gestationMonths: OURS_LIFE, huntSuccess: "nuestro", cap: OURS_CAP, start: OURS_CAP, diet: "come insectos voladores como Meganeura; que cace Meganeura es nuestro" },
-  },
 ];
 
-export const CARBON_ANIMALS = CARBON_SPECIES.filter((s): s is AnimalSpec => s.kind === "animal");
 
 /** The tropics of Euramerica then: warm and wet all year, a little latitude (licencia: one mean, no series). */
 export const CARBON_CLIMATE: ClimateSpec = {
@@ -153,10 +96,8 @@ export const CARBON_CLIMATE: ClimateSpec = {
   reality: { airC: "licencia" },
 };
 
-/** The food chain, said in words (the census and the doc): who eats whom. */
+/** The forest, said in words (the census and the doc): its flora only since 2026-11-28 (its giants retired). */
 export const CARBON_CHAIN = [
   "Los árboles del pantano (Lepidodendron, Sigillaria, Calamites, Psaronius y Cordaites) dejan hojarasca y madera caída",
-  "Artropleura, las cucarachas primitivas y los insectos pequeños comen esa hojarasca y helechos",
-  "Mazothairos chupa con su pico los jugos y las esporas de los conos de Sigillaria, Lepidodendron y Cordaites",
-  "Meganeura caza al vuelo insectos pequeños y cucarachas; Meganeuropsis, además, Mazothairos y alguna Meganeura",
+  "Sus gigantes (Arthropleura, Meganeura, Meganeuropsis…) se retiraron el 2026-11-28 (Berón: «no es necesario traer los del carbonífero»); sus árboles quedan para que se posen los insectos de Gilgit-Baltistán",
 ] as const;

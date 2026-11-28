@@ -42,6 +42,8 @@ export const RETO_COMPOUNDS: readonly RetoCompound[] = [
   { match: "s3-odf", compound: "celulosa", why: "Los procedimientos del ODF se imprimen y se llevan en carpetas: papel, celulosa" },
   { match: "s3-guantera", compound: "nitrogeno", why: "La guantera de las muestras se llena de nitrógeno seco para que la roca no se oxide ni se moje" },
   { match: "s3-moscas", compound: "co2", why: "En el laboratorio de moscas se duermen con CO₂ para contarlas y pasarlas de vial" },
+  { match: "s3-concentrado", compound: "glucosa", why: "El concentrado que los atrae es jarabe de azúcar y miel: azúcares como la glucosa" },
+  { match: "s3-educar", compound: "glucosa", why: "Se les educa con un premio de agua azucarada, como a las abejas de von Frisch" },
   { match: "s3-colmena", compound: "glucosa", why: "La miel que se revisa en la colmena es sobre todo glucosa y fructosa" },
   { match: "s3-veggie", compound: "co2", why: "Las lechugas de Veggie toman el CO₂ del aire de la cabina para crecer" },
   { match: "s3-impresora", compound: "pet", why: "El filamento de la impresora es un poliéster (PETG, de la familia del PET)" },

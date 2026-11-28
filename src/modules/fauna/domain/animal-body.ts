@@ -329,18 +329,13 @@ const INSECT: Readonly<Record<string, InsectLook>> = {
   sirfido: { bodyW: 0.17, head: 0.2, thorax: 0.3, abdomen: 0.5, wings: 2, wingL: 0.44, wingC: 0.4, beat: 6, flap: 0.6, eyes: 0x6a2a1a, bands: 0x1a1a1a, thoraxColor: 0x4a4a30, antenna: 0.06 },
   // Robber fly (Asilidae): long tapering abdomen, bearded face, strong legs, two wings.
   asilido: { bodyW: 0.12, head: 0.15, thorax: 0.3, abdomen: 0.55, wings: 2, wingL: 0.44, wingC: 0.3, wingColor: 0xc8c0b0, beat: 5, flap: 0.8, eyes: 0x5a5a4a, antenna: 0.08, legH: 0.55 },
-  // Formica: a queen of the wood ants, with her wings for the nuptial flight.
-  // ── The Carboniferous giants (sanctuary 3, data/carbonifero.ts), from their fossils ──
-  // Meganeura monyi: a griffenfly, as a dragonfly but with spiny legs and a stouter thorax; four long clear wings.
-  meganeura: { bodyW: 0.08, head: 0.09, thorax: 0.22, abdomen: 0.69, wings: 4, wingL: 0.47, wingC: 0.17, wingColor: 0xc8d4c8, beat: 2, flap: 0.45, eyes: 0x4a6a3a, thoraxColor: 0x2a3a2a, bands: 0x1a2a1a, antenna: 0.02 },
-  // Meganeuropsis permiana: the biggest, its wings with darker veins.
-  meganeuropsis: { bodyW: 0.08, head: 0.09, thorax: 0.22, abdomen: 0.69, wings: 4, wingL: 0.48, wingC: 0.16, wingColor: 0xb8b8a0, beat: 2, flap: 0.45, eyes: 0x6a5a2a, thoraxColor: 0x3a3a2a, bands: 0x2a2a1a, antenna: 0.02 },
-  // Mazothairos enormis: a palaeodictyopteran, wings held out flat (it could not fold them), banded; prothoracic winglets and a beak.
-  mazothairos: { bodyW: 0.12, head: 0.12, thorax: 0.28, abdomen: 0.6, wings: 4, wingL: 0.46, wingC: 0.55, wingColor: 0x9a8a6a, beat: 1.5, flap: 0.5, eyes: 0x2a2a2a, spots: 0x3a2a1a, antenna: 0.15, winglets: true, beak: true, cerci: { n: 2, len: 0.35 } },
-  // Archimylacris eggintoni: a roachoid, flat, its head under a shield (pronotum), leathery forewings, long antennae, cerci.
-  cucaracha: { bodyW: 0.7, head: 0.14, thorax: 0.22, abdomen: 0.64, wings: 2, wingL: 0.4, wingC: 0.75, wingColor: 0x7a5a32, beat: 3, flap: 0.6, eyes: 0x1a1a1a, pronotum: 0x5a3e22, antenna: 0.8, legH: 0.3, cerci: { n: 2, len: 0.12 } },
+  // Musca domestica: grey, four dark stripes on the thorax, big red-brown eyes, two clear wings.
+  mosca: { bodyW: 0.3, head: 0.24, thorax: 0.36, abdomen: 0.4, wings: 2, wingL: 0.5, wingC: 0.45, beat: 5, flap: 0.9, eyes: 0x8a2a1a, thoraxColor: 0x3a3a3a, bands: 0x2a2a2a, antenna: 0.05, legH: 0.35 },
+  // Periplaneta americana: flat and red-brown, a pale-rimmed shield (pronotum) over the head, long antennae, cerci.
+  cucaracha: { bodyW: 0.38, head: 0.12, thorax: 0.2, abdomen: 0.68, wings: 2, wingL: 0.45, wingC: 0.8, wingColor: 0x8a4a22, beat: 3, flap: 0.6, eyes: 0x1a1a1a, pronotum: 0xc8a060, antenna: 1, legH: 0.35, cerci: { n: 2, len: 0.1 } },
   // A mayfly (its nymph in the pyramid's lake): gill plates along the abdomen, three tails.
   efimera: { bodyW: 0.22, head: 0.16, thorax: 0.26, abdomen: 0.58, wings: 4, wingL: 0.4, wingC: 0.4, beat: 3, flap: 0.6, eyes: 0x2a2a2a, antenna: 0.12, legH: 0.3, cerci: { n: 3, len: 0.5 }, gills: 0xc8b8a0 },
+  // Formica: a queen of the wood ants, with her wings for the nuptial flight.
   hormiga: { bodyW: 0.16, head: 0.26, thorax: 0.3, abdomen: 0.44, wings: 4, wingL: 0.42, wingC: 0.42, beat: 4, flap: 0.8, eyes: 0x111111, thoraxColor: 0x8a3a20, antenna: 0.3, legH: 0.5 },
 };
 /** An insect's look (the scene's far boxes read its colours). */

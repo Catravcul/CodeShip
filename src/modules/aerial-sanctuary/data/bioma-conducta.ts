@@ -2,7 +2,6 @@ import type { Traits } from "@modules/fauna/domain/predation";
 import type { EthoAct, SpeciesEthogram } from "@modules/fauna/domain/ethogram";
 import { REAL_COURTSHIPS, REAL_ETHOGRAMS, REAL_NAMES, REAL_RIVALRIES, REAL_TRAITS } from "./bioma-real-conducta";
 import { fact } from "./sources";
-import { CARBON_ETHOGRAMS, CARBON_NAMES, CARBON_TRAITS } from "./carbonifero-conducta";
 
 /**
  * How the giant insects of the air biome behave (fauna's Ecosystem: who hunts whom by stats, who flees, the habits of
@@ -29,6 +28,8 @@ const INSECT_TRAITS: Readonly<Record<string, Traits & { readonly source: string 
   abejorro: { ...t({ massKg: 6e-4, strength: 0.3, armour: 0.2, agility: 0.5, armament: 0.35, diet: "herbivoro", medium: "aire", runMs: v(5), senseM: 30, huntSuccess: 0, rangeM: 0, eats: [] }), source: `${W("Bumblebee")} (pica; vuela con frío calentando sus músculos)` },
   mariposa: { ...t({ massKg: 3e-4, strength: 0.05, agility: 0.5, armament: 0, diet: "herbivoro", medium: "aire", runMs: v(3), senseM: 20, huntSuccess: 0, rangeM: 0, eats: [] }), source: `${W("Parnassius")} (vuelo lento y planeado cerca del suelo)` },
   saltamontes: { ...t({ massKg: 2e-3, strength: 0.15, armour: 0.15, agility: 0.6, armament: 0.05, diet: "herbivoro", medium: "tierra", runMs: v(3), senseM: 20, huntSuccess: 0, rangeM: 0, eats: [] }), source: `${W("Migratory locust")} (salta con sus patas traseras y vuela en enjambre)` },
+  mosca: { ...t({ massKg: 1.2e-5, strength: 0.02, agility: 0.85, armament: 0, diet: "herbivoro", medium: "aire", runMs: v(2), senseM: 15, huntSuccess: 0, rangeM: 0, eats: [] }), source: `${W("Housefly")} (despega hacia atrás en menos de una décima de segundo al ver venir algo)` },
+  cucaracha: { ...t({ massKg: 1e-3, strength: 0.08, armour: 0.3, agility: 0.8, armament: 0, diet: "omnivoro", medium: "tierra", runMs: v(1.5), senseM: 10, huntSuccess: 0, rangeM: 0, eats: [] }), source: `${W("American cockroach")} (corre hasta 1,5 m/s; siente el aire que mueve quien se acerca con sus cercos)` },
   drosophila: { ...t({ massKg: 1e-6, strength: 0.01, agility: 0.8, armament: 0, diet: "herbivoro", medium: "aire", runMs: v(1), senseM: 10, huntSuccess: 0, rangeM: 0, eats: [] }), source: `${W("Drosophila melanogaster")} (se lanza al vuelo en una fracción de segundo cuando ve venir algo)` },
   carronero: { ...t({ massKg: 4e-4, strength: 0.2, armour: 0.5, agility: 0.3, armament: 0.1, diet: "carnivoro", medium: "tierra", runMs: v(0.1), senseM: 60, huntSuccess: 0, rangeM: 0, eats: [] }), source: `${W("Nicrophorus nepalensis")} (huele un cadáver desde lejos y vuela a él)` },
   pelotero: { ...t({ massKg: 1e-4, strength: 0.1, armour: 0.5, agility: 0.3, armament: 0.02, diet: "herbivoro", medium: "tierra", runMs: v(0.05), senseM: 40, huntSuccess: 0, rangeM: 0, eats: [] }), source: `${W("Aphodiinae")} (vive dentro de la boñiga)` },
@@ -41,8 +42,6 @@ const INSECT_TRAITS: Readonly<Record<string, Traits & { readonly source: string 
   mantis: { ...t({ massKg: 2.5e-3, strength: 0.5, armour: 0.2, agility: 0.7, armament: 0.8, diet: "carnivoro", medium: "ambos", runMs: v(1.5), senseM: 40, huntSuccess: 0.5, rangeM: 200, eats: [...ADULT_NYMPH("saltamontes"), "mariposa", "sirfido", "abeja"] }), source: `${W("European mantis")} (caza al acecho con las patas raptoras)` },
   avispon: { ...t({ massKg: 6e-4, strength: 0.6, armour: 0.35, agility: 0.8, armament: 0.8, diet: "carnivoro", medium: "ambos", runMs: v(6), senseM: 80, huntSuccess: 0.3, rangeM: 1500, eats: ["abeja", "sirfido", "drosophila", ...ADULT_NYMPH("saltamontes")] }), source: `${W("Asian hornet")} (se cierne ante las colmenas y caza abejas al vuelo)` },
   // Next to insects 400 times their size, Doménica is as small as a 4 mm insect: her 60 kg ÷ 400³ (they do not flee her).
-  // The Carboniferous giants at the pyramid's foot (data/carbonifero-conducta.ts).
-  ...CARBON_TRAITS,
   Humano: { ...t({ massKg: 60 / 400 ** 3, strength: 0.01, armament: 0, diet: "omnivoro", medium: "ambos", runMs: 6.5, senseM: 0, huntSuccess: 0, rangeM: 0 }), source: "Doménica (sprint de 6,5 m/s); su masa a la escala de los insectos gigantes (60 kg ÷ 400³): nuestro" },
 };
 
@@ -67,6 +66,8 @@ const NAME: Readonly<Record<string, [string, string, string]>> = {
   abejorro: ["un abejorro", "una larva de abejorro", "una pupa de abejorro"],
   mariposa: ["una mariposa apolo", "una oruga de apolo", "una crisálida de apolo"],
   saltamontes: ["una langosta", "una ninfa de langosta", "una langosta joven"],
+  mosca: ["una mosca común", "una larva de mosca común", "una pupa de mosca común"],
+  cucaracha: ["una cucaracha americana", "una ninfa de cucaracha americana", "una cucaracha joven"],
   drosophila: ["una mosca de la fruta", "una larva de mosca de la fruta", "una pupa de mosca de la fruta"],
   carronero: ["un escarabajo enterrador", "una larva de escarabajo enterrador", "una pupa de escarabajo enterrador"],
   pelotero: ["un escarabajo del estiércol", "una larva de escarabajo del estiércol", "una pupa de escarabajo del estiércol"],
@@ -78,7 +79,6 @@ const NAME: Readonly<Record<string, [string, string, string]>> = {
   libelula: ["una libélula", "una ninfa de libélula", "una libélula joven"],
   mantis: ["una mantis", "una ninfa de mantis", "una mantis joven"],
   avispon: ["un avispón", "una larva de avispón", "una pupa de avispón"],
-  ...CARBON_NAMES,
   Humano: ["Doménica", "Doménica", "Doménica"],
 };
 const INSECT_NAMES: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(NAME).flatMap(([k, [a, c, j]]) => [[k, a], [`${k}:cria`, c], [`${k}:joven`, j]]));
@@ -108,6 +108,8 @@ const INSECT_ETHOGRAMS: Readonly<Record<string, SpeciesEthogram>> = {
   abejorro: { acts: [a("pecorea flores de la pradera", "patrullar", 0.6, 25, W("Bumblebee")), a("calienta sus músculos temblando antes de volar", "quieto", 0.4, 15, W("Bumblebee"))], young: LARVA("come polen y néctar en su celda", W("Bumblebee")) },
   mariposa: { acts: [a("planea despacio sobre la pedrera", "patrullar", 0.5, 25, W("Parnassius")), a("liba en una flor con las alas abiertas al sol", "quieto", 0.5, 20, W("Parnassius"))], young: LARVA("come hojas de las plantas en cojín", W("Parnassius")) },
   saltamontes: { acts: [a("come hierba en la estepa", "pacer", 0.6, 30, W("Migratory locust")), a("salta y vuela un trecho", "pasear", 0.2, 10, W("Migratory locust")), a("toma el sol en una piedra", "quieto", 0.2, 20, W("Migratory locust"))], young: a("salta entre la hierba (una ninfa, sin alas)", "pacer", 1, 20, W("Migratory locust")) },
+  mosca: { acts: [a("lame con su trompa el estiércol y lo que se pudre", "quieto", 0.5, 20, W("Housefly")), a("se limpia las patas y las alas", "quieto", 0.2, 10, W("Housefly")), a("vuela a otro montón de estiércol", "patrullar", 0.3, 15, W("Housefly"))], young: LARVA("come dentro del estiércol", W("Housefly")) },
+  cucaracha: { acts: [a("busca restos y fruta caída con sus antenas", "pacer", 0.6, 25, W("American cockroach")), a("corre a esconderse en una grieta", "pasear", 0.4, 10, W("American cockroach"))], young: a("busca restos (una ninfa sin alas)", "pacer", 1, 25, W("American cockroach")) },
   drosophila: { acts: [a("lame la levadura de una baya de espino que fermenta", "quieto", 0.5, 20, W("Drosophila melanogaster")), a("revolotea junto a las bayas", "patrullar", 0.5, 15, W("Drosophila melanogaster"))], young: LARVA("come dentro de la fruta", W("Drosophila melanogaster")) },
   carronero: { acts: [a("busca un cadáver por el olor", "patrullar", 0.5, 25, W("Nicrophorus nepalensis")), a("entierra un cadáver con su pareja", "quieto", 0.5, 30, W("Nicrophorus nepalensis"))], young: LARVA("come en la cripta lo que le regurgitan sus padres", W("Nicrophorus nepalensis")) },
   pelotero: { acts: [a("entra y sale de una boñiga", "pacer", 0.7, 25, W("Aphodiinae")), a("vuela a otra boñiga", "patrullar", 0.3, 15, W("Dung beetle"))], young: LARVA("come estiércol bajo tierra", W("Aphodiinae")) },
@@ -119,7 +121,6 @@ const INSECT_ETHOGRAMS: Readonly<Record<string, SpeciesEthogram>> = {
   libelula: { acts: [a("patrulla sobre el río cazando al vuelo", "patrullar", 0.7, 30, W("Pantala flavescens")), a("descansa en una rama con las alas abiertas", "quieto", 0.3, 20, W("Dragonfly"))], young: a("caza bajo el agua con su máscara (una ninfa)", "pacer", 1, 30, W("Dragonfly")) },
   mantis: { acts: [a("acecha inmóvil con las patas raptoras plegadas", "quieto", 0.7, 30, W("European mantis")), a("se balancea despacio como una hoja al viento", "pasear", 0.3, 15, W("European mantis"))], young: a("acecha moscas pequeñas (una ninfa)", "quieto", 1, 30, W("European mantis")) },
   avispon: { acts: [a("se cierne ante una colmena esperando a las abejas", "quieto", 0.4, 20, W("Asian hornet")), a("caza insectos al vuelo", "patrullar", 0.6, 25, W("Asian hornet"))], young: LARVA("espera en su celda a que le traigan carne masticada", W("Asian hornet")) },
-  ...CARBON_ETHOGRAMS,
 };
 
 /**

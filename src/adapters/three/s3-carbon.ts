@@ -235,9 +235,12 @@ export class CarbonScene {
       mesh.count = spots.length;
       this.root.add(mesh);
     });
-    // The chain's giants (real size) and their young: an insect's nymph with wing buds; an Arthropleura's young, small.
+    // The chain's animals and their young (an insect's nymph with wing buds), drawn at the biome's scale: the giant
+    // insects of the hall ×400 (Berón 2026-11-28 «no he visto a ningún insecto gigante»: they were drawn at their real
+    // centimetres, too small to see).
+    const ds = def.drawScale ?? 1;
     for (const s of def.species.filter((x): x is AnimalSpec => x.kind === "animal")) {
-      const adult: HerdModel = { id: s.id, shape: s.shape === "pajaro" ? "ave" : s.shape, size: s.size, color: s.color, category: "animal", group: "carbonifero" };
+      const adult: HerdModel = { id: s.id, shape: s.shape === "pajaro" ? "ave" : s.shape, size: { x: s.size.x * ds, y: s.size.y * ds, z: s.size.z * ds }, color: s.color, category: "animal", group: "insectos" };
       const young: HerdModel = { ...adult, id: s.shape === "insecto" && s.nymph ? `${s.id}-ninfa` : s.id };
       const extra = o.crowd ? (NEAR_CAP[s.id] ?? { adult: 0, young: 0 }) : { adult: 0, young: 0 };
       const a = new AnimalHerd(adult, s.cap * 2 + 2 + extra.adult, undefined, { merged: true });

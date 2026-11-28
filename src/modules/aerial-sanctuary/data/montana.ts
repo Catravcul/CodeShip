@@ -3,7 +3,7 @@ import type { WayPoint } from "../domain/route";
 import type { AreaDef, MachineDef, Prop, RoomDef } from "./layout";
 import type { CarpetStation, CarpetTower } from "@modules/sanctuary-one/data/alfombras";
 import { Grid, obstaclesOf, touches, STATION_PAD, OUT_HIGH_M } from "@modules/sanctuary-one/data/alfombras";
-import { buildTowers, type TowersLayout } from "@modules/sanctuary-one/data/layout";
+import { buildTowers, type Instance, type TowersLayout } from "@modules/sanctuary-one/data/layout";
 import { BASE, TOWERS, WATER_Y, type TowerSpec } from "@modules/sanctuary-one/data/site";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { TREE } from "./facts";
@@ -12,6 +12,8 @@ import { floorWay } from "../domain/floor-way";
 import { APRON_M, BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, INNER_HALF, MOUNTAIN, gates } from "./bioma-island";
 import { buildPupa, type PupaPlan } from "./pupa-abeja";
 import { CAMPUS_IN_S1 } from "./campus";
+import { CRIADERO } from "./criadero";
+import { CENSUS_BOARD } from "./campus-fixtures";
 import { wallResidence, type WallResidencePlan } from "./residencia-pared";
 import { wallPlacer } from "./pisos-pared";
 
@@ -173,8 +175,11 @@ export const SPECIAL_FLOOR: SpecialFloorDef = {
 };
 /** The walkways of the special floor: between rooms, along the wall, at its ends and in front (its station's), m (ours). */
 export const SPECIAL = { gap: 3, back: 4, end: 3, front: 6 } as const;
-/** The breeding room of the giant insects stands on the island, among them (Berón: «isla con toda la flora y fauna»). */
-export const ISLE_ROOMS: readonly { readonly id: string; readonly at: { readonly x: number; readonly z: number } }[] = [{ id: "crianza", at: { x: 0, z: -150 } }];
+/**
+ * Rooms of sanctuary 3 on the island: none since 2026-11-28 (the breeding room retired; the breeding is done on sanctuary
+ * 1's cría floor, data/criadero.ts). Kept for the island's builder.
+ */
+export const ISLE_ROOMS: readonly { readonly id: string; readonly at: { readonly x: number; readonly z: number } }[] = [];
 /** Where a tree's trunk standing at (x, z) meets the roof as a column: the lowest roof over its square, m. */
 export const columnTop = (x: number, z: number): number => {
   const h = TRUNK_HALF + TREE.wall.value + 1;
@@ -410,6 +415,14 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // reemplazarse por árboles colosales que sirven de columnas»): its trunk to the roof's lowest point over it.
   const specs = naveTowers();
   const TL = buildTowers(specs, k, undefined, { sky: N.skyY, trunkTo: columnTop, placer: wallPlacer(H.x, H.z, k) });
+  // The cría floor becomes the giant insects' breeding floor (data/criadero.ts): the same plan, its pieces swapped.
+  const crInst = TL.instances as Instance[];
+  crInst.forEach((it, i) => {
+    if (it.area !== CRIADERO.area) return;
+    const to = CRIADERO.swaps[it.model];
+    const name = it.model === "cria-pizarra" ? CENSUS_BOARD : it.name ? CRIADERO.names[it.name] ?? it.name : undefined;
+    if (to || name !== it.name) crInst[i] = { ...it, model: to ?? it.model, ...(name ? { name } : {}) };
+  });
   const s1Floors = new Set<string>();
   for (const f of TL.world.floors) {
     // The ice at a trunk's foot (sanctuary 1's `<tower>:tronco`) is the base on the lake: its area, the sign says it.
@@ -664,7 +677,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     const i = b.areas.findIndex((q) => q.id === `entrenamiento:${r.id}`);
     if (i >= 0) (b.areas as AreaDef[])[i] = { ...b.areas[i]!, floorY: ISLE.y };
   }
-  b.area({ id: "entrenamiento:isla", island: "entrenamiento", label: "Isla central", desc: `Una isla artificial de ${Math.round(2 * ISLE.r)} m en el centro de la nave, alrededor de la pupa y su jardín: los insectos gigantes de Gilgit-Baltistán (×400) con sus colonias, el bosque del Carbonífero, las plantas de la nave y el criadero; alrededor, el lago claro con sus larvas`, reality: "ficcion", centre: { x: H.x, y: 1, z: H.z }, half: { x: ISLE.r, y: 1, z: ISLE.r }, point: isleP, floorY: ISLE.y });
+  b.area({ id: "entrenamiento:isla", island: "entrenamiento", label: "Isla central", desc: `Una isla artificial de ${Math.round(2 * ISLE.r)} m en el centro de la nave, alrededor de la pupa y su jardín: los insectos gigantes de Gilgit-Baltistán (×400) con sus colonias, los árboles del Carbonífero donde se posan y las plantas de la nave; alrededor, el lago claro con sus larvas`, reality: "ficcion", centre: { x: H.x, y: 1, z: H.z }, half: { x: ISLE.r, y: 1, z: ISLE.r }, point: isleP, floorY: ISLE.y });
   own.push({ id: "entrenamiento:isla:alfombras", area: "entrenamiento:isla", tower: "isla", building: "Isla central", label: "Isla central", x: islePad.x, y: ISLE.y, z: islePad.z, out: { x: 0, z: -1 }, point: isleP, off: 8 });
 
   // ── The stations of the gates: their lanes, found from what was built ──

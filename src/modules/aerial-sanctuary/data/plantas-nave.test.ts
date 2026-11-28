@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
 import { HOLLOW, ISLE, SHORE, hollowPlan } from "./montana";
-import { GARDEN, NAVE_TREES, PERCH, navePlants, nearestPlant, plantKeepOut } from "./plantas-nave";
+import { GARDEN, NAVE_TREES, PERCH, PERCH_AT, navePlants, nearestPlant, perchOf, plantKeepOut } from "./plantas-nave";
 import { airBiome, carbonBiome, type AnimalSpec } from "./bioma";
 import { createBiome } from "../domain/bioma";
 import { carbonHallGeo, hallGeo } from "../application/biome-life";
@@ -69,5 +69,24 @@ describe("Las plantas de la nave: una percha para cada insecto gigante (Berón 2
 
   it("ninguna planta en los muelles de las compuertas, en el muelle de la pupa ni en el criadero", () => {
     for (const p of plants) for (const k of keep) expect(p.x > k.x0 && p.x < k.x1 && p.z > k.z0 && p.z < k.z1, `${p.species} ${p.x},${p.z}`).toBe(false);
+  });
+});
+
+describe("Posarse: cada insecto en reposo, en la copa de la planta más cercana (Berón 2026-11-28: «deben verse volando o posados»)", () => {
+  it("el sitio de posarse está en una planta a ≤ PERCH.maxM, a la altura de su copa, y cambia de rama con la semilla", () => {
+    for (const z of ["estepa", "rio", "pradera", "nieves", "bosque", "enebral", "pedrera"]) {
+      const h = hallGeo().home(z, 5);
+      const q = perchOf(plants, h.x, h.z, 5)!;
+      expect(q, z).toBeDefined();
+      const p = plants.find((x) => x === q.plant)!;
+      expect(Math.hypot(p.x - h.x, p.z - h.z), z).toBeLessThanOrEqual(PERCH.value.maxM);
+      expect(q.y - p.y, z).toBeCloseTo(PERCH_AT[p.species], 6);
+      expect(Math.hypot(q.x - p.x, q.z - p.z), z).toBeLessThan(4);
+    }
+    const a = perchOf(plants, HOLLOW.x + 150, HOLLOW.z, 1)!;
+    const b = perchOf(plants, HOLLOW.x + 150, HOLLOW.z, 2)!;
+    expect(a.x !== b.x || a.z !== b.z).toBe(true);
+    // Far from every plant (the lake), nowhere to perch.
+    expect(perchOf(plants, HOLLOW.x + ISLE.r + 30, HOLLOW.z, 1)).toBeUndefined();
   });
 });

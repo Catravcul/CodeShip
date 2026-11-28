@@ -16,14 +16,14 @@ import { fieldAct, fieldJobs, type FieldJob } from "@modules/aerial-sanctuary/ap
 import { focusReto, sheetLens } from "./adapters/three/interior/reto-focus";
 import { chooseReto, offerReto } from "./ui/interaction";
 import { RetoPicker } from "./ui/reto-picker";
-import { airBiome, carbonBiome } from "@modules/aerial-sanctuary/data/bioma";
+import { carbonBiome, naveBiome } from "@modules/aerial-sanctuary/data/bioma";
 import { CARBON_CHAIN, CARBON_ZONE } from "@modules/aerial-sanctuary/data/carbonifero";
 import type { AreaDef } from "@modules/aerial-sanctuary/data/layout";
 import type { WayPoint } from "@modules/aerial-sanctuary/domain/route";
 import { heightAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { MOUNTAIN, beltAt } from "@modules/aerial-sanctuary/data/bioma-island";
 import { HOLLOW, inHollow } from "@modules/aerial-sanctuary/data/montana";
-import { navePlants, plantKeepOut, type NavePlant } from "@modules/aerial-sanctuary/data/plantas-nave";
+import { navePlants, perchOf, plantKeepOut, type NavePlant } from "@modules/aerial-sanctuary/data/plantas-nave";
 import { CarbonScene } from "./adapters/three/s3-carbon";
 import { CENSUS_BOARD } from "@modules/aerial-sanctuary/data/campus-fixtures";
 import { LAKE_LARVAE, naveLake } from "@modules/aerial-sanctuary/data/larvas-lago";
@@ -96,7 +96,8 @@ export class S3Biome {
     this.view = new BiomeScene(L.k, REAL_BIOME);
     scene.add(this.view.root);
     // Inside, the giant insects (the rule of animals per person, the shared setting: data/bioma.ts), on the shore.
-    this.life = new BiomeLife(hallGeo(), 1, airBiome(Number(settings.value.animalsPerPerson)));
+    // On the hall's own season (data/bioma.ts NAVE_SEASON: late May when she arrives in November).
+    this.life = new BiomeLife(hallGeo(), 1, naveBiome(Number(settings.value.animalsPerPerson)));
     this.insectView = new CarbonScene(this.life.state.def, { x: HOLLOW.x, z: HOLLOW.z, floorY: HOLLOW.floorY, lakeTop: HOLLOW.lakeTop, r0: 0, r1: 0, keepOut: [] }, { trees: false, larvae: false, crowd: hallGeo() });
     // The hornets hover before the hives on the shore, as outside (bioma-s3.md §Colonias).
     this.life.hives = this.insectView.crowd!.hivesOf("abeja");
@@ -112,6 +113,8 @@ export class S3Biome {
     // The plants of the whole hall: three rows along the shore and the pupa's garden of tree ferns (data/plantas-nave.ts).
     const keep = plantKeepOut(L.world.floors, P.gallery);
     this.plants = navePlants(P, keep, carbonHallGeo().zone(CARBON_ZONE.value.id));
+    // At rest the giant insects perch on the crowns of these plants (Berón 2026-11-28: «volando o posados»).
+    this.life.perch = (x, z, seed) => perchOf(this.plants, x, z, seed);
     // The larvae live in the lake past the garden, all round the middle (data/larvas-lago.ts naveLake).
     this.carbonView = new CarbonScene(this.carbon.state.def, naveLake(P, L.hollow.trees, keep), { spots: (id) => this.plants.filter((q) => q.species === id) });
     hall.add(this.carbonView.root);
@@ -130,8 +133,9 @@ export class S3Biome {
     ui.appendChild(this.beeTag);
     const p = L.graph.points.find((q) => q.id === "bioma:estacion:censo")!;
     this.board = { x: p.x, y: p.y, z: p.z };
-    const hb = L.fixtures.find((f) => f.name === CENSUS_BOARD);
-    if (hb) this.hallBoard = { x: hb.x, y: hb.y - 1, z: hb.z };
+    // On the breeding floor (sanctuary 1's cría floor, its board swapped: data/criadero.ts).
+    const hb = L.hollow.s1.instances.find((f) => f.name === CENSUS_BOARD);
+    if (hb) this.hallBoard = { x: hb.x, y: hb.y, z: hb.z };
     this.card = document.createElement("div");
     this.card.className = "cab-machine s3-censo hidden";
     this.card.setAttribute("role", "region");

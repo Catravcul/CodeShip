@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { BiomeLife, hallGeo, carbonHallGeo } from "./biome-life";
-import { airBiome } from "../data/bioma";
+import { airBiome, naveBiome } from "../data/bioma";
 import { REAL_BIOME } from "../data/bioma-real";
 import { BIOME_ZONES } from "../data/bioma-island";
-import { onIsle, onShore } from "../data/montana";
+import { HOLLOW, onIsle, onShore, hollowPlan } from "../data/montana";
+import { buildLayout } from "../data/layout";
+import { FLIGHT } from "./biome-life";
+import { navePlants, perchOf, plantKeepOut } from "../data/plantas-nave";
 
 describe("los insectos gigantes dentro de la montaña, en la isla central de la nave (montana-hueca.md)", () => {
   it("cada casa de cada hábitat está en la isla central (nunca en el andén de los muros), y cada zona en la dirección de la suya en la isla de fuera", () => {
@@ -27,6 +30,24 @@ describe("los insectos gigantes dentro de la montaña, en la isla central de la 
     const shown = life.poses().filter((p) => !p.hidden);
     expect(shown.length).toBeGreaterThan(10);
     for (const p of shown) if (!p.flying) expect(onIsle(p.x, p.z), p.species).toBe(true);
+  });
+});
+
+describe("se ven: volando o posados en las plantas de la isla (Berón 2026-11-28: «¿dónde están?»)", () => {
+  const L = buildLayout(1);
+  const pupa = hollowPlan(L).pupa;
+  const plants = navePlants(pupa, plantKeepOut(L.world.floors, pupa.gallery), carbonHallGeo().zone("bosque-carbonifero"));
+  it("en noviembre la mayoría está fuera y despierta (el calendario de la nave), y de noche los voladores duermen en la copa de una planta", () => {
+    const life = new BiomeLife(hallGeo(), 1, naveBiome(4));
+    life.perch = (x, z, seed) => perchOf(plants, x, z, seed);
+    for (let i = 0; i < 40; i++) life.tick(0.25, i * 0.001, i * 0.25, 12, { x: HOLLOW.x, z: HOLLOW.z }, false);
+    const day = life.poses();
+    expect(day.filter((p) => !p.hidden).length / day.length).toBeGreaterThan(0.7);
+    for (let i = 0; i < 80; i++) life.tick(0.25, 0.05 + i * 0.001, 20 + i * 0.25, 23, { x: HOLLOW.x, z: HOLLOW.z }, false);
+    const fliers = life.poses().filter((p) => !p.hidden && FLIGHT[p.species] && p.stage !== "cria" && p.stage !== "joven");
+    expect(fliers.length).toBeGreaterThan(5);
+    const up = fliers.filter((p) => p.y > 4 && /posad/.test(p.label));
+    expect(up.length / fliers.length).toBeGreaterThan(0.8);
   });
 });
 

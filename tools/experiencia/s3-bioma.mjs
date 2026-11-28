@@ -96,7 +96,7 @@ export async function s3Bioma(j) {
   maxCalls = Math.max(maxCalls, await p.evaluate(() => window.__codeshipFrame?.calls ?? 0));
   await capture(j, "pupa-larva", "La pupa: la larva");
 
-  // Walking as a player: from the foot of the building its pier leaves, «Ir» with «Viaje: el camino real» in the
+  // Walking as a player: from the foot of the colossal tree (a column of the pyramid) its pier leaves, «Ir» with «Viaje: el camino real» in the
   // gear (the game's own route, montana-hueca.md); she must never fall into the lake on the way.
   const foot = await p.evaluate(() => {
     const c = window.codeshipS3;
@@ -128,7 +128,7 @@ export async function s3Bioma(j) {
     await p.waitForTimeout(1500);
   }
   const atPupa = await p.evaluate(() => window.codeshipS3.body);
-  j.check("con «Ir» andando desde el pie del edificio más cercano llega a la pupa por el muelle, sin caer al lago", went && atPupa.area === "entrenamiento:pupa" && !wet, `${foot}; ${JSON.stringify(atPupa)}${wet ? `; cayó al agua en ${wet}` : ""}`);
+  j.check("con «Ir» andando desde el pie del árbol-columna más cercano llega a la pupa por el muelle, sin caer al lago", went && atPupa.area === "entrenamiento:pupa" && !wet, `${foot}; ${JSON.stringify(atPupa)}${wet ? `; cayó al agua en ${wet}` : ""}`);
   tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
   // (The bee goes on with its clock while she walks: by now a pupa or the adult.)
   j.check("en la galería, la etiqueta dice la etapa de la abeja", /Abeja de la pupa · /.test(tag), tag);

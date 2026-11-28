@@ -127,6 +127,10 @@ export class ActionPad {
     if (!el) return;
     el.classList.toggle("free", !b);
     el.classList.toggle("alert", !!b?.alert);
+    if (!b?.hold && el.classList.contains("held")) {
+      el.classList.remove("held");
+      el.setAttribute("aria-pressed", String(this.on.has(letter)));
+    }
     el.setAttribute("aria-label", b ? ariaOf(b) : `Botón ${FACE[letter]} (sin asignar)`);
     el.innerHTML = face(letter, b);
   }
@@ -151,7 +155,10 @@ export class ActionPad {
       this.set(k, now);
       this.press(k, now);
     } else if (b.hold) {
+      // Held, it takes the pad's active style (orange, like a toggle on: Berón ronda 5, «Subir» and «Bajar» flying).
       el.classList.toggle("hit", down);
+      el.classList.toggle("held", down);
+      el.setAttribute("aria-pressed", String(down));
       this.press(k, down);
     } else if (down) {
       el.classList.add("hit");

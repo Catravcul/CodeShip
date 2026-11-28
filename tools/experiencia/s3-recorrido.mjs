@@ -112,7 +112,7 @@ export async function s3Recorrido(j) {
     const gear = [...document.querySelectorAll(".rm-root")].some((g) => g.checkVisibility());
     return { on, all, gear };
   });
-  j.check("los mandos de la Switch del santuario 1: los 16 botones; Correr, Saltar, Trepar, zoom, + Misiones, − Áreas, captura Vista, inicio Ajustes", pad.all === 16 && ["Correr", "Saltar", "Trepar", "Acercar", "Alejar", "Misiones", "Áreas", "Vista", "Ajustes"].every((l) => pad.on.some((o) => o.startsWith(l))), JSON.stringify(pad.on));
+  j.check("los mandos de la Switch del santuario 1: los 16 botones; Correr, Saltar, Trepar, zoom, + Misiones, − Mapa, captura Vista, inicio Ajustes", pad.all === 16 && ["Correr", "Saltar", "Trepar", "Acercar", "Alejar", "Misiones", "Mapa", "Vista", "Ajustes"].every((l) => pad.on.some((o) => o.startsWith(l))), JSON.stringify(pad.on));
   // Tareas is not on the pad (its «+» is Misiones): it stays in the root menu, whose gear shows for it.
   j.check("Tareas, que no está en el mando, sigue a mano en el menú árbol (su engranaje se ve)", pad.gear);
   const jump0 = await p.evaluate(() => window.codeshipS3.body.y);
@@ -190,14 +190,14 @@ export async function s3Recorrido(j) {
   await capture(j, "lanzadera", "Santuario 3: en la lanzadera");
 
   // 6. Áreas: «Ir» to the Electron's crown: walk to the lift, ride it, step out at 182 m.
-  await j.tap(".areas-btn", "Áreas");
+  await j.tap(".areas-btn", "Mapa");
   // Sanctuary 3 has no repeated services (areas.md, 2026-11-28): the gear holds only Viaje/Teletransporte, and the list
   // shows every area of every island, with its category chips.
-  await j.tap(".areas-window .ar-view", "Ajustes de áreas");
+  await j.tap(".areas-window .ar-view", "Ajustes del mapa");
   const gear = await p.evaluate(() => ({ travel: document.querySelectorAll(".areas-window [data-travel]").length, isle: document.querySelectorAll(".areas-window [data-vehicle]").length, scope: document.querySelectorAll(".areas-window [data-scope-kind]").length }));
   j.check("Áreas del santuario 3: el engranaje solo tiene Viaje/Teletransporte (sin isla ni edificio)", gear.travel === 2 && gear.isle === 0 && gear.scope === 0, JSON.stringify(gear));
   await capture(j, "areas-alcance", "Santuario 3: los ajustes de Áreas (solo viaje o teletransporte)");
-  await j.tap(".areas-window .ar-view", "Volver al mapa de áreas");
+  await j.tap(".areas-window .ar-view", "Volver al mapa");
   const all = await p.evaluate(() => {
     const isle = new Map(window.codeshipS3.layout.areas.map((a) => [a.id, a.island]));
     const areas = [...document.querySelectorAll(".areas-window [data-area]")].map((b) => b.dataset.area);

@@ -62,6 +62,9 @@ import type { Answer } from "@modules/mind-duel/domain/exercise";
 import { DuelView, type SessionText } from "./ui/duel-view";
 import { RetoPicker } from "./ui/reto-picker";
 import { GamePad } from "./ui/game-pad";
+import { gearMoves, showGears } from "./ui/gear-pad";
+import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
+import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { chooseReto, offerReto } from "./ui/interaction";
 import { focusReto, retoVisual, sheetLens as lens } from "./adapters/three/interior/reto-focus";
 import { mapGestures } from "./ui/map-gestures";
@@ -545,8 +548,23 @@ const areasWindow = new AreasWindow(root, {
   view: S1_MAP_VIEW,
   at: () => (areaById.has(body.area) ? body.area : undefined),
   go: (n) => goTo(n.id),
+  // «Personajes» (Berón ronda 5): everyone of the sanctuary where she is now; «Ir» goes to her.
+  people: () => people.map((p) => ({ id: p.name, name: p.name, desc: `${p.way ? "Hacia" : "En"} ${areaById.get(p.at.area)?.label ?? p.at.area}`, at: { x: p.g.position.x, y: p.g.position.y, z: p.g.position.z } })),
+  goPerson: (name) => goToPerson(name),
 });
-RootMenu.global({ className: "areas-btn", icon: ICON.areas, label: "Áreas", window: "areas", order: 2, pad: true }, () => areasWindow.open()).show(true);
+/** «Ir» to a person (the Mapa's «Personajes»): beside her now by teleport; by the real way, to where she is (or is going). */
+function goToPerson(name: string): void {
+  const p = people.find((q) => q.name === name);
+  if (!p) return;
+  const at = p.g.position;
+  if (settings.value.taskTravel === "teletransporte") {
+    body = placeAt(near(at.x + 1, at.z), at.x + 1, at.y + 0.01, at.z) ?? body;
+    return;
+  }
+  const to: Place = { ...p.at, x: p.at.x + 1, yaw: p.at.yaw };
+  auto = { way: route(wayBetween(L, { area: body.area, x: body.x, y: body.y, z: body.z, yaw, pose: "stand" }, to)), s: 0, to };
+}
+RootMenu.global({ className: "areas-btn", icon: ICON.areas, label: "Mapa", window: "areas", order: 2, pad: true }, () => areasWindow.open()).show(true);
 
 // --- Alfombras: a station on every floor and ring, each crown and each foot (data/alfombras.ts) -------------------
 // The stations' view and window are shared with sanctuary 3's hollow mountain (adapters/three/carpet-stations.ts,
@@ -1050,10 +1068,22 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
         walk.startJump(body, mv.forward !== 0 || mv.right !== 0, pad.isOn("B"));
       },
     },
-    { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: () => undefined },
+    // Running, ◀ ▶ change the gear (x1 the sprint … x9, shown over the stick: the same as sanctuary 3's, ui/gear-pad.ts).
+    { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: (on) => showRunGears(on) },
+    ...gearMoves((dir) => {
+      if (!pad.isOn("B")) return;
+      const was = walk.gear;
+      if (walk.shiftGear(dir) !== was) say(`Marcha x${walk.gear}: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo`, 2);
+      showRunGears(true);
+    }),
   ],
 };
 const pad = GamePad.use(root, "santuario-1", padSetup);
+/** Correr on: the gears on ◀ ▶ and over the stick; off, the arrows are free. */
+function showRunGears(on: boolean): void {
+  showGears(pad, (t) => walker.moveTag(t), on ? walk.gear : undefined, "carrera");
+}
+showRunGears(false);
 let climbCheck = 0;
 
 function frameFree(dt: number): void {
@@ -1074,7 +1104,7 @@ function frameFree(dt: number): void {
   }
   if (frameAuto(dt)) return;
   const mv = walker.move();
-  body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B") });
+  body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear });
   if (crownPlay.tryEnter(body, mv.forward !== 0 || mv.right !== 0)) say("¡Al tobogán!", 1.5);
 }
 

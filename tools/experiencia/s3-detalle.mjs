@@ -85,7 +85,7 @@ export async function walkTo(j, x, z, stop) {
 
 /** Áreas → the area on the map → «Ir» (teleport, as set in the settings), then a few steps in with «Moverse». */
 export async function goArea(j, id, title, sign = title, at = id) {
-  await j.tap(".areas-btn", "Áreas");
+  await j.tap(".areas-btn", "Mapa");
   // «Automático» shows the building she is in (the shared scope, areas.md): another one is under «Todo» in the gear.
   if (!(await j.page.locator(`.areas-window [data-pick="${id}"]`).count())) await j.areasScope("", "", "Todo: la isla");
   await j.tap(`.areas-window [data-pick="${id}"]`, `${title} en el mapa`);
@@ -130,9 +130,9 @@ const SHOTS = [
   { id: "entrenamiento:helipuerto", title: "Helipuerto", label: "helipuerto", look: { kind: "manga" }, stand: 10, pitch: -0.15, kinds: [] },
   // The campus's services, inside the mountain on sanctuary 1's floors that do them (the sign says the floor's own
   // name in sanctuary 1, `sign`, and she stands in its area, `at`) (montana-hueca.md: the dining room, the hospital,
-  // the laboratories, the workshop): sanctuary 1's furniture, not fixtures. The residence is on the north wall, seen
-  // from its carpet station at its foot (gravedad-s3.md: one flies or walks up the wall to it).
-  { id: "entrenamiento:residencia", title: "Residencia en el muro norte", label: "residencia", look: { centre: "entrenamiento:residencia" }, stand: 0, pitch: 0.45, kinds: [] },
+  // the laboratories, the workshop): sanctuary 1's furniture, not fixtures. The residence is the crown of the castles
+  // (Ciencias', born from the west wall): she sleeps in a free aposento.
+  { id: "entrenamiento:residencia", title: "Residencia: el piso de los castillos", sign: "Residencia (cima)", at: "ciencias:cima", label: "residencia", look: { centre: "ciencias:cima" }, stand: 4, pitch: -0.12, kinds: [] },
   { id: "entrenamiento:restaurante", title: "Restaurante", label: "restaurante", look: { centre: "servicios:piso-1" }, stand: 5, pitch: -0.12, kinds: [] },
   { id: "entrenamiento:clinica", title: "Clínica de medicina de vuelo", sign: "Hospital", at: "servicios:piso-2", label: "clinica", look: { centre: "servicios:piso-2" }, stand: 4, pitch: -0.15, kinds: [] },
   { id: "entrenamiento:laboratorio", title: "Laboratorio de muestras", sign: "Laboratorios", at: "ciencias:piso-1", label: "laboratorio", look: { centre: "ciencias:piso-1" }, stand: 4, pitch: -0.12, kinds: [] },

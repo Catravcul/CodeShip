@@ -7,6 +7,7 @@ import { shortestWay, nearestPoint, type WayPoint } from "@modules/aerial-sanctu
 import { leaveFor, whereAt, type Whereabouts } from "@modules/aerial-sanctuary/domain/roster";
 import { BOARD_HOURS_PER_REAL_S } from "@core/board-time";
 import { CubeFigure } from "./interior/figure";
+import { GRAVITY_CONTROL } from "@modules/aerial-sanctuary/domain/gravity-control";
 import { textSign } from "./interior/sign";
 import type { Actor } from "./s3-stage";
 
@@ -18,8 +19,13 @@ import type { Actor } from "./s3-stage";
  * seen at the post from afar.
  */
 const WALK_MS = 1.4;
-/** Between two carpet stations of the hollow mountain they fly, like her (sanctuary 1's carpet cruise). */
-const CARPET_MS = 12;
+/**
+ * Between two carpet stations of the hollow mountain they fly by themselves, and very fast (Berón ronda 5: «los
+ * humanos en este sanctuary1 pueden volar y muy rápido de modo que lo hacen en lugar de usar las alfombras»): her
+ * gravity control's gear x6 (domain/gravity-control.ts, ficción), with the shared flying pose (CubeFigure.fly). The
+ * carpets stay for her.
+ */
+const FLY_MS = GRAVITY_CONTROL.flyMs * 6;
 type WayStep = { x: number; y: number; z: number; fly?: boolean };
 /** The way points as steps: a step from one carpet pad to the next is flown. */
 const stepsOf = (way: readonly WayPoint[]): WayStep[] => way.map((p, i) => ({ x: p.x, y: p.y, z: p.z, ...(p.carpet && way[i - 1]?.carpet ? { fly: true } : {}) }));
@@ -139,8 +145,8 @@ export class TrainerCrowd {
     const pts: { x: number; z: number; fly?: boolean }[] = [...[...(out ?? [])].reverse(), ...stepsOf(way ?? []), ...(spot.then ?? []), spot];
     let m = 0;
     for (const q of pts) {
-      // Flown metres count as the walk they save (the carpet is faster).
-      m += Math.hypot(q.x - p.x, q.z - p.z) * (q.fly ? WALK_MS / CARPET_MS : 1);
+      // Flown metres count as the walk they save (flying is faster).
+      m += Math.hypot(q.x - p.x, q.z - p.z) * (q.fly ? WALK_MS / FLY_MS : 1);
       p = q;
     }
     return m;
@@ -204,7 +210,25 @@ export class TrainerCrowd {
     const dx = target.x - rig.position.x;
     const dz = target.z - rig.position.z;
     const d = Math.hypot(dx, dz);
-    const go = (target.fly ? CARPET_MS : WALK_MS) * dt;
+    if (target.fly) {
+      // Flying: straight to the next station, up or down too, laid along her way.
+      const dy = target.y - rig.position.y;
+      const d3 = Math.hypot(dx, dy, dz);
+      const go = FLY_MS * dt;
+      if (d3 <= go) {
+        rig.position.set(target.x, target.y, target.z);
+        w.i++;
+      } else {
+        rig.position.x += (dx / d3) * go;
+        rig.position.y += (dy / d3) * go;
+        rig.position.z += (dz / d3) * go;
+        if (d > 0.01) rig.rotation.y = Math.atan2(dx, dz);
+      }
+      w.stride += dt * 6;
+      w.actor.fig.fly(w.stride, true, { climb: Math.atan2(dy, Math.max(d, 1e-6)), superhero: true });
+      return;
+    }
+    const go = WALK_MS * dt;
     if (d <= go) {
       rig.position.set(target.x, target.y, target.z);
       w.i++;
@@ -232,7 +256,7 @@ export class TrainerCrowd {
     let p = w.actor.rig.position.clone();
     for (let i = w.i; i < w.path.length; i++) {
       const q = w.path[i]!;
-      d += Math.hypot(q.x - p.x, q.z - p.z) * (q.fly ? WALK_MS / CARPET_MS : 1);
+      d += Math.hypot(q.x - p.x, q.z - p.z) * (q.fly ? WALK_MS / FLY_MS : 1);
       p = new THREE.Vector3(q.x, q.y, q.z);
     }
     return d / WALK_MS;
@@ -246,8 +270,8 @@ export class TrainerCrowd {
     return w.actor;
   }
 
-  /** Where each is now (the journeys read it). */
-  positions(): { id: string; x: number; z: number; key: string; there: boolean }[] {
-    return this.walkers.map((w) => ({ id: w.who.id, x: w.actor.rig.position.x, z: w.actor.rig.position.z, key: w.key, there: w.i >= w.path.length }));
+  /** Where each is now (the journeys and the map's «Personajes» read it), and whether she is flying. */
+  positions(): { id: string; x: number; y: number; z: number; key: string; there: boolean; flying: boolean }[] {
+    return this.walkers.map((w) => ({ id: w.who.id, x: w.actor.rig.position.x, y: w.actor.rig.position.y, z: w.actor.rig.position.z, key: w.key, there: w.i >= w.path.length, flying: !!w.path[w.i]?.fly && !w.lent }));
   }
 }

@@ -138,3 +138,29 @@ export function landerAreas(stations: readonly { id: string; label: string; what
   const links = nodes.filter((n) => n.id !== "acople").map((n) => ["acople", n.id] as const);
   return { vehicle: "modulo", nodes, links };
 }
+
+/** A human of the place, where she is now (the map's «Personajes»: Berón ronda 5). */
+export interface AreaPerson {
+  readonly id: string;
+  readonly name: string;
+  /** One line: what she does and what she is doing now. */
+  readonly desc: string;
+  readonly at: AreaVec;
+}
+
+/** The chip of the people (an extra filter beside the areas' categories). */
+export const PEOPLE_CATEGORY = "Personajes";
+const PERSON = "persona:";
+
+/** The map with each person as a node of «Personajes» at her place now («Ir» takes her there). */
+export function withPeople(map: AreaMap, people: readonly AreaPerson[]): AreaMap {
+  if (!people.length) return map;
+  const half = { x: 0.4, y: 0.9, z: 0.4 };
+  const nodes = people.map((p): AreaNode => ({ id: PERSON + p.id, label: p.name, desc: p.desc, goal: PERSON + p.id, fixture: "", centre: p.at, half, category: PEOPLE_CATEGORY }));
+  return { ...map, nodes: [...map.nodes, ...nodes] };
+}
+
+/** The person a node is, or undefined for an area. */
+export function personOf(n: AreaNode): string | undefined {
+  return n.id.startsWith(PERSON) ? n.id.slice(PERSON.length) : undefined;
+}

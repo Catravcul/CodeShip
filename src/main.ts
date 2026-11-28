@@ -1511,7 +1511,7 @@ function goToArea(n: AreaNode, map: AreaMap): void {
   if (settings.value.taskTravel === "viaje") return void journey.goTo(n.goal, n.label, () => say(`En: ${n.label}`));
   const place = areaPlace(n, map.vehicle);
   fade();
-  journey.say("Teletransporte (elegido en Áreas)");
+  journey.say("Teletransporte (elegido en el Mapa)");
   const r = routeTo(place, { crew: crewIn(), links: vehicleLinks() });
   if (r.kind !== "ir") {
     arriveAt(r.via);
@@ -1530,7 +1530,7 @@ const areasWindow = new AreasWindow(root, {
   at: () => (stationInside.active ? stationInside.where() : starship?.active ? starship.mode.where() : undefined),
   go: goToArea,
 });
-RootMenu.global({ className: "areas-btn", icon: ICON.areas, label: "Áreas", window: "areas", order: 2, pad: true }, () => areasWindow.open()).show(true);
+RootMenu.global({ className: "areas-btn", icon: ICON.areas, label: "Mapa", window: "areas", order: 2, pad: true }, () => areasWindow.open()).show(true);
 // The Switch pad of every scene she moves in (the Starship's decks, the station, the LM's cabin: ui/game-pad.ts): «−»
 // opens Áreas and home the general settings, as in the sanctuaries; each scene adds its zoom, Tareas («+») and Vista.
 GamePad.share({

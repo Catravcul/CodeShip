@@ -149,7 +149,7 @@ export async function tareasAjustes(j) {
   await p.waitForTimeout(1200);
   const m0 = await menu(p);
   const pd0 = await padNow(p);
-  j.check("en el habitáculo del LM, Vista, Tareas y Áreas están en el mando de la Switch (captura, «+», «−») y no brota nada del engranaje, que no sale", !!m0 && !m0.open && m0.out.length === 0 && m0.rootAt.w === 0 && padHas(pd0, "Vista", "Tareas", "Áreas", "Ajustes", "Acercar"), JSON.stringify({ m0, pd0 }));
+  j.check("en el habitáculo del LM, Vista, Tareas y Mapa están en el mando de la Switch (captura, «+», «−») y no brota nada del engranaje, que no sale", !!m0 && !m0.open && m0.out.length === 0 && m0.rootAt.w === 0 && padHas(pd0, "Vista", "Tareas", "Mapa", "Ajustes", "Acercar"), JSON.stringify({ m0, pd0 }));
   const card0 = await p.evaluate(() => [...document.querySelectorAll(".cab-machine:not(.hidden)")].some((c) => c.checkVisibility()));
   j.check("de pie junto al puesto del comandante, su tarjeta no sale sola", !card0);
   await capture(j, "menu-cerrado", "Menú árbol cerrado");
@@ -181,7 +181,7 @@ export async function tareasAjustes(j) {
   j.check("la X oculta la tarjeta, la interacción vuelve a la Y y el menú sigue como estaba", !card2 && m1c?.open === m1?.open && !a2 && !!y2, JSON.stringify({ a2, y2 }));
 
   // 0b. «Áreas»: the Navigation window for the LM; the menu hides under it.
-  await j.tap(".room-ui:not(.hidden) .areas-btn", "Áreas");
+  await j.tap(".room-ui:not(.hidden) .areas-btn", "Mapa");
   await p.waitForTimeout(600);
   const ar = await areas(p);
   j.check("«Áreas» abre a toda pantalla el mapa 3D del LM (donde está, automático) y debajo sus áreas", !!ar && /^Módulo \(automático\) · Viaje/.test(ar.scope) && ar.canvas.w >= 300 && ar.canvas.h >= 150 && ar.rows.length >= 5 && ar.boxes.length === ar.rows.length && ar.rows.some((r) => r.id === "ecs"), JSON.stringify(ar));
@@ -212,18 +212,18 @@ export async function tareasAjustes(j) {
   j.check("tocar un área del mapa la elige y se marca en la lista", !!picked?.picked && picked.rows.some((r) => r.on && r.id === picked.picked), JSON.stringify({ picked: picked?.picked, target }));
   await capture(j, "areas-girado", "Áreas: el mapa girado y ampliado con el dedo");
   // Its gear: the same shared settings as the task list (no «Todos»: the map shows one vehicle).
-  await j.tap('.areas-window [data-view][aria-label="Ajustes de áreas"]', "⚙︎ Ajustes de áreas");
-  const as = await p.evaluate(() => ({ travel: [...document.querySelectorAll(".areas-window [data-travel]")].map((b) => b.dataset.travel + (b.getAttribute("aria-checked") === "true" ? "*" : "")), vehicles: [...document.querySelectorAll(".areas-window [data-vehicle]")].map((b) => b.dataset.vehicle + (b.getAttribute("aria-checked") === "true" ? "*" : "")), back: !!document.querySelector('.areas-window [data-view][aria-label="Volver al mapa de áreas"]') }));
+  await j.tap('.areas-window [data-view][aria-label="Ajustes del mapa"]', "⚙︎ Ajustes del mapa");
+  const as = await p.evaluate(() => ({ travel: [...document.querySelectorAll(".areas-window [data-travel]")].map((b) => b.dataset.travel + (b.getAttribute("aria-checked") === "true" ? "*" : "")), vehicles: [...document.querySelectorAll(".areas-window [data-vehicle]")].map((b) => b.dataset.vehicle + (b.getAttribute("aria-checked") === "true" ? "*" : "")), back: !!document.querySelector('.areas-window [data-view][aria-label="Volver al mapa"]') }));
   j.check("el engranaje cambia el mapa por los ajustes compartidos (Viaje/Teletransporte y el vehículo) y pasa a icono de lista", as.back && as.travel.join() === "viaje*,teletransporte" && as.vehicles.join() === "auto*,nodriza,estacion,modulo", JSON.stringify(as));
   await capture(j, "areas-ajustes", "Ajustes de Áreas");
   await j.tap('.areas-window [data-vehicle="estacion"]', "Vehículo: Estación");
-  await j.tap('.areas-window [data-view][aria-label="Volver al mapa de áreas"]', "Mapa de áreas");
+  await j.tap('.areas-window [data-view][aria-label="Volver al mapa"]', "Mapa");
   const st = await areas(p);
   j.check("con «Estación», el mapa y la lista son los de la ISS (Harmony, Destiny…)", !!st && st.rows.some((r) => /Harmony/.test(r.name)) && st.rows.some((r) => /Destiny/.test(r.name)) && st.boxes.length === st.rows.length, JSON.stringify(st?.rows.map((r) => r.name)));
   await capture(j, "areas-estacion", "Áreas: mapa de la estación");
-  await j.tap('.areas-window [data-view][aria-label="Ajustes de áreas"]', "⚙︎ Ajustes de áreas");
+  await j.tap('.areas-window [data-view][aria-label="Ajustes del mapa"]', "⚙︎ Ajustes del mapa");
   await j.tap('.areas-window [data-vehicle="auto"]', "Vehículo: Automático");
-  await j.tap('.areas-window [data-view][aria-label="Volver al mapa de áreas"]', "Mapa de áreas");
+  await j.tap('.areas-window [data-view][aria-label="Volver al mapa"]', "Mapa");
   await j.tap('.areas-window .tb-go[data-area="ecs"]', "Ir: Panel del ECS");
   await p.waitForTimeout(400);
   const walk = await p.evaluate(() => ({ active: window.codeship.journey.active, legs: window.codeship.journey.plan.map((l) => `${l.kind} ${l.to}`), open: !!document.querySelector(".areas-window:not(.hidden)") }));
@@ -232,7 +232,7 @@ export async function tareasAjustes(j) {
   const pd6 = await padNow(p);
   // While «Ir» walks her the pad hides (reglas.md §3.3: no move controls on an automatic trip); Áreas stays on its «−».
   const going = await p.evaluate(() => document.body.classList.contains("in-journey"));
-  j.check("al cerrarse Áreas el menú vuelve tal como estaba y Áreas sigue en «−» del mando (oculto mientras «Ir» la lleva)", m6?.open === m1?.open && (going || pd6.shown) && pd6.on.some((o) => o.startsWith("Áreas")), JSON.stringify({ m6, pd6, going }));
+  j.check("al cerrarse Áreas el menú vuelve tal como estaba y Áreas sigue en «−» del mando (oculto mientras «Ir» la lleva)", m6?.open === m1?.open && (going || pd6.shown) && pd6.on.some((o) => o.startsWith("Mapa")), JSON.stringify({ m6, pd6, going }));
   await p.waitForFunction(() => !window.codeship.journey.active, null, { timeout: 60000 }).catch(() => {});
   const near = await p.evaluate(() => window.codeship.cabin.near());
   j.check("y llega al panel del ECS, sin que su tarjeta salga sola", near === "ecs" && !(await p.evaluate(() => [...document.querySelectorAll(".cab-machine:not(.hidden)")].some((c) => c.checkVisibility()))), String(near));

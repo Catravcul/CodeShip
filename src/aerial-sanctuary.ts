@@ -51,7 +51,6 @@ import { bird, buildBlocks, buildFloors, buildProps, buildSea, buildWater, carpe
 import { buildFixtures } from "./adapters/three/s3-fixtures";
 import { buildMountain, isClearWater } from "./adapters/three/s3-mountain";
 import { buildS1Scene } from "./adapters/three/s1-models";
-import { buildWallResidence } from "./adapters/three/s3-residencia";
 import { buildGiantTrees } from "./adapters/three/s3-giant-trees";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
 import { CarpetStations } from "./ui/carpet-stations";
@@ -62,6 +61,9 @@ import { RootMenu } from "./ui/root-menu";
 import { ICON } from "./ui/icons";
 import { MachinePanel } from "./ui/machine-panel";
 import { GamePad } from "./ui/game-pad";
+import { gearMoves, showGears } from "./ui/gear-pad";
+import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
+import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
 import { s3AreaScopes } from "@modules/aerial-sanctuary/domain/area-scope";
 import { s3AreaCategory } from "@modules/aerial-sanctuary/domain/area-category";
@@ -149,8 +151,6 @@ outside.add(buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina"))), b
 inside.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
 // Sanctuary 1's buildings, drawn by sanctuary 1's own code (its lake is its sea round them).
 inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true } }).root);
-// The residence on the north wall, from the shore to the roof (data/residencia-pared.ts, gravedad-s3.md).
-inside.add(buildWallResidence(L.hollow.residencia));
 // The colossal trees, columns up to the roof (s3-giant-trees.ts): bark over their trunks, roots and crowns.
 inside.add(buildGiantTrees(L.hollow.trees));
 const parts = buildProps(L);
@@ -260,9 +260,6 @@ function handBack(): void {
   walk.facing = r.facing;
   shownQ.multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, before - yaw));
 }
-/** The residence on the wall is its area while she is on it (data/residencia-pared.ts). */
-const resBoard = L.hollow.residencia.board;
-const gravArea = (): string => (body.x > resBoard.x0 - 2 && body.x < resBoard.x1 + 2 && body.z > resBoard.z0 - 8 && body.y > resBoard.y0 + 0.5 ? "entrenamiento:residencia" : body.area);
 let thirdPerson = settings.value.walkView === "tercera";
 let clock = 0;
 let days = 0;
@@ -414,11 +411,15 @@ function guideMission(dt: number): void {
  * them as one place.
  */
 let wholeMap: AreaMap | undefined;
+/** A point of island `isl` on the map (the training island's outside is drawn by the hollow mountain's south gate). */
+function mapPoint(c: { x: number; y: number; z: number }, isl: string): { x: number; y: number; z: number } {
+  const sur = L.hollow.gates[0];
+  return isl !== "entrenamiento" || !sur || inHall(c.x, c.z) ? c : { x: sur.in.x + (c.x - sur.out.x), y: c.y - sur.out.y, z: sur.in.z - 40 + (c.z - sur.out.z) };
+}
 function areaMap(): AreaMap {
   if (wholeMap) return wholeMap;
   const nodes: AreaNode[] = [];
   const byKind = new Map<string, { kind: string; label: string; options: { id: string; label: string }[] }>();
-  const sur = L.hollow.gates[0];
   for (const isl of L.islands) {
     const areas = L.areas.filter((a) => a.island === isl.id);
     // The island's hierarchy (domain/area-scope.ts): its buildings and their floors.
@@ -427,7 +428,7 @@ function areaMap(): AreaMap {
       const into = byKind.get(sc.kind) ?? byKind.set(sc.kind, { kind: sc.kind, label: sc.label, options: [] }).get(sc.kind)!;
       for (const o of sc.options) if (!into.options.some((x) => x.id === o.id)) into.options.push(o);
     }
-    const onMap = (c: { x: number; y: number; z: number }) => (isl.id !== "entrenamiento" || !sur || inHall(c.x, c.z) ? c : { x: sur.in.x + (c.x - sur.out.x), y: c.y - sur.out.y, z: sur.in.z - 40 + (c.z - sur.out.z) });
+    const onMap = (c: { x: number; y: number; z: number }) => mapPoint(c, isl.id);
     for (const a of areas) {
       const scope = tree.of(a.id);
       nodes.push({ id: a.id, label: a.label, desc: a.desc, goal: a.point, fixture: a.point, centre: onMap(a.centre), half: a.half, category: s3AreaCategory(a), scope: { ...scope, isla: a.island } });
@@ -442,9 +443,24 @@ const areasWindow = new AreasWindow(root, {
   here: () => island(),
   map: areaMap,
   at: () => L.areas.find((a) => a.id === body.area)?.id,
-  go: (n) => goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "Áreas"),
+  go: (n) => goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "el Mapa"),
+  // «Personajes» (Berón ronda 5): the people of sanctuary 1 who are here (the trainers), where each is now.
+  people: () =>
+    crowd.positions().map((q) => {
+      const t = trainerById(q.id);
+      return { id: q.id, name: t.name, desc: `${t.trade}${q.flying ? " · volando" : q.there ? "" : " · de camino"}`, at: mapPoint(q, t.base) };
+    }),
+  goPerson: (id) => goToTrainer(id),
 });
-RootMenu.global({ className: "areas-btn", icon: ICON.areas, label: "Áreas", window: "areas", order: 2, pad: true }, () => areasWindow.open()).show(true);
+/** «Ir» to a trainer (the Mapa's «Personajes»): to the way point nearest to where she is now. */
+function goToTrainer(id: string): void {
+  const q = crowd.positions().find((r) => r.id === id);
+  const p = q && nearestPoint(L.graph, q);
+  if (!q || !p) return;
+  const t = trainerById(id);
+  goTo(p.id, t.name, t.base, "el Mapa");
+}
+RootMenu.global({ className: "areas-btn", icon: ICON.areas, label: "Mapa", window: "areas", order: 2, pad: true }, () => areasWindow.open()).show(true);
 const machinePanel = new MachinePanel(root);
 const settingsPanel = new SettingsPanel(root);
 settingsPanel.addRow({ id: "s3-inicio", label: "Pantalla de inicio", help: "Guarda la partida y vuelve a la pantalla de inicio para elegir otro santuario o partida («Continuar» la devuelve aquí)", value: () => "Ir", next: () => (saveNow("ocultar"), location.reload()) });
@@ -535,7 +551,7 @@ function walkTo(target: string, label: string, then?: () => void): boolean {
 }
 
 /** «Ir» (tasks, Áreas): the whole way on foot by default; another island is flown to from its navigation machine. */
-function goTo(point: string, label: string, to: IslandId, from: "Tareas" | "Áreas", then?: () => void): void {
+function goTo(point: string, label: string, to: IslandId, from: "Tareas" | "el Mapa", then?: () => void): void {
   if (mode.kind === "vuelo") return say("Primero tiene que aterrizar");
   if (settings.value.taskTravel === "teletransporte") {
     mode = { kind: "libre" };
@@ -1254,10 +1270,9 @@ const pad = GamePad.use(root, "santuario-3", {
         walk.startJump(body, mv.forward !== 0 || mv.right !== 0, pad.isOn("B"));
       },
     },
-    { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: (on) => void (grav.state === "vuelo" && (gravDown = on)) },
-    // Flying, ◀ ▶ change the gear (x1, x3, x6, x9: gravedad-s3.md); on the ground they are free, as before.
-    { letter: "left", label: "Marcha −", key: "BracketLeft", run: (on) => void (on && shiftGear(-1)) },
-    { letter: "right", label: "Marcha +", key: "BracketRight", run: (on) => void (on && shiftGear(1)) },
+    { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: (on) => (grav.state === "vuelo" ? void (gravDown = on) : refreshPad()) },
+    // Flying or running, ◀ ▶ change the gear (x1, x3, x6, x9: gravedad-s3.md, ui/gear-pad.ts); else they are free.
+    ...gearMoves((dir) => shiftGear(dir)),
     { letter: "ZR", label: "Gravedad", aria: "Control gravitatorio: andar por paredes y techos, y volar", toggle: true, key: "KeyG", run: (on) => setGravity(on) },
   ],
 });
@@ -1276,11 +1291,15 @@ function setGravity(on: boolean): void {
   } else say(on ? "Control gravitatorio: anda contra una pared para subir por ella; A despega y vuela" : "Control gravitatorio apagado", 4);
   refreshPad();
 }
-/** Flying: one gear up or down (◀ ▶), shown over the moving stick. */
+/** Flying or running: one gear up or down (◀ ▶), shown over the moving stick (the same ladder: domain/gears.ts). */
 function shiftGear(dir: 1 | -1): void {
-  if (grav.state !== "vuelo") return;
-  const was = grav.gear;
-  if (grav.shiftGear(dir) !== was) say(`Marcha x${grav.gear}: ${GRAVITY_CONTROL.flyMs * grav.gear} m/s`, 2);
+  if (grav.state === "vuelo") {
+    const was = grav.gear;
+    if (grav.shiftGear(dir) !== was) say(`Marcha x${grav.gear}: ${GRAVITY_CONTROL.flyMs * grav.gear} m/s`, 2);
+  } else if (pad.isOn("B")) {
+    const was = walk.gear;
+    if (walk.shiftGear(dir) !== was) say(`Marcha x${walk.gear}: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo`, 2);
+  } else return;
   gravPadKey = "";
   refreshPad();
 }
@@ -1290,23 +1309,20 @@ function shiftGear(dir: 1 | -1): void {
  */
 let gravPadKey = "";
 function refreshPad(): void {
-  const k = `${grav.on}|${grav.state === "vuelo"}|${grav.gear}`;
+  const k = `${grav.on}|${grav.state === "vuelo"}|${grav.gear}|${pad.isOn("B")}|${walk.gear}`;
   if (k === gravPadKey) return;
   gravPadKey = k;
   if (grav.state === "vuelo") {
     pad.set("B", false);
     pad.setButton("A", { letter: "A", label: "Subir", hold: true, key: "Space" });
     pad.setButton("B", { letter: "B", label: "Bajar", hold: true, key: "ShiftLeft" });
-    pad.setButton("left", { letter: "left", label: "Marcha −", aria: `Marcha de vuelo más lenta (ahora x${grav.gear})`, key: "BracketLeft" });
-    pad.setButton("right", { letter: "right", label: "Marcha +", aria: `Marcha de vuelo más rápida (ahora x${grav.gear})`, key: "BracketRight" });
-    walker.moveTag(`x${grav.gear}`);
+    showGears(pad, (t) => walker.moveTag(t), grav.gear, "vuelo");
   } else {
     gravUp = gravDown = false;
     pad.setButton("A", { letter: "A", label: grav.on ? "Volar" : "Saltar", key: "Space" });
     pad.setButton("B", { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft" });
-    pad.setButton("left", undefined);
-    pad.setButton("right", undefined);
-    walker.moveTag(undefined);
+    // Running (Correr on), the same gears for the sprint; walking, the arrows are free.
+    showGears(pad, (t) => walker.moveTag(t), pad.isOn("B") ? walk.gear : undefined, "carrera");
   }
 }
 
@@ -1495,7 +1511,7 @@ function frameFree(dt: number): void {
   }
   const mv = walker.move();
   const before = body;
-  body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B") });
+  body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear });
   // With the control on, pushing against a wall she cannot step onto: onto the wall (gravedad-s3.md).
   if (grav.on && (mv.forward || mv.right) && body.motion === "gravedad" && !walk.falling && Math.hypot(body.x - before.x, body.z - before.z) < 0.3 * WALK_MS * dt) {
     const dx = -Math.sin(yaw) * mv.forward + Math.cos(yaw) * mv.right;
@@ -1514,7 +1530,6 @@ function frameGrav(dt: number): void {
     return;
   }
   body = { x: r.at.x, y: r.at.y, z: r.at.z, motion: "gravedad", area: body.area };
-  body = { ...body, area: gravArea() };
 }
 
 function frameBirds(dt: number): void {

@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { CENTRE_FREE_M, HOLLOW, ISLE, ISLE_ROOMS, NAVE, SHORE, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, hollowPlan, specialFloorPlan } from "./montana";
+import { CENTRE_FREE_M, HOLLOW, ISLE, ISLE_ROOMS, NAVE, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, hollowPlan, specialFloorPlan } from "./montana";
 import { WALL_BLOCKS, WALL_CROWNS } from "./pisos-pared";
 import { roomSize } from "./layout";
 import { CORE_DEF, gates } from "./bioma-island";
 import { TOWERS } from "@modules/sanctuary-one/data/site";
 import { CAMPUS_IN_S1, CAMPUS_RETOS } from "./campus";
-import { PUPA_AREA, PUPA_GARDEN_AREA } from "./pupa-abeja";
+import { PUPA_AREA, PUPA_GARDEN_AREA, PUPA_POINT } from "./pupa-abeja";
+import { TARIMA } from "./fixtures";
+import { shortestWay } from "../domain/route";
 import { LAKE_LARVAE, naveLake } from "./larvas-lago";
 import { larvaHome } from "../domain/larvas-lago";
 import { INSECT_SCALE, airBiome, carbonBiome } from "./bioma";
@@ -15,11 +17,13 @@ import { CROWDS } from "./bioma-crowd";
 import { NAVE_TREES, PERCH, navePlants, nearestPlant, plantKeepOut } from "./plantas-nave";
 import { carbonHallGeo, hallGeo } from "../application/biome-life";
 import { TRAINERS } from "./trainers";
+import { GEARS } from "../domain/gears";
+import { PEOPLE_CATEGORY } from "@modules/tasks/application/areas";
 import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { STORY_ROUTE } from "@modules/story/data/ruta";
 import { FLY_GEARS, GRAVITY_CONTROL } from "../domain/gravity-control";
-import { ASTEROIDS, CULTURES, MURAL_SCENES, OLYMPIANS, PLANETS, WALL_ART, solarGroup, wallArt, wallRectOf } from "./muros-nave";
+import { ASTEROIDS, CULTURES, MURAL_SCENES, OLYMPIANS, PLANETS, WALL_ART, solarGroup, wallArt } from "./muros-nave";
 
 /**
  * THE INVENTORY OF SANCTUARY 3 (docs/design/santuario3-estructura.md; Berón 2026-11-28: «utilízalo para detallar en docs
@@ -56,15 +60,17 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
     expect((NAVE.apexY - NAVE.wallTopY) / NAVE.half).toBeCloseTo(CORE_DEF.height / CORE_DEF.half, 2);
     expect(L.world.waters.find((w) => w.id === "lago-montana")).toMatchObject({ yBottom: -40 });
-    expect(L.world.floors.some((f) => f.area === "entrenamiento:orilla" && f.y === SHORE.y)).toBe(true);
     // The island at the middle, round the pupa, at the lake's level.
     expect(area("entrenamiento:isla")).toBeDefined();
     expect(L.world.floors.some((f) => f.area === "entrenamiento:isla" && Math.hypot((f.x0 + f.x1) / 2 - HOLLOW.x, (f.z0 + f.z1) / 2 - HOLLOW.z) > ISLE.r - 20)).toBe(true);
+    // Of grass, not earth (Berón 2026-11-28: «debería ser de hierba no?»).
+    expect(L.blocks.some((k) => k.look === "hierba" && inHall(k.x0, k.z0))).toBe(true);
+    expect(L.blocks.some((k) => k.look === "tierra" && inHall(k.x0, k.z0))).toBe(false);
     expect(plan.stations.some((s) => s.id === "entrenamiento:isla:alfombras" && s.reach === "santuario")).toBe(true);
     // The walls: big station panels; murals of seven cultures in three registers; the solar system round the apex.
     expect(WALL_ART.panelM).toBeGreaterThanOrEqual(40);
     expect(WALL_ART.rows.length).toBeGreaterThanOrEqual(3);
-    const art = wallArt(wallRectOf(plan.residencia.board));
+    const art = wallArt();
     expect(Object.keys(CULTURES).sort()).toEqual(["ajanta", "dunhuang", "egipcio", "griego", "inca", "maya", "teotihuacan"]);
     expect(art.plaques.filter((p) => p.kind === "egipcio").length).toBeGreaterThanOrEqual(9);
     const shown = art.plaques.flatMap((p) => p.content);
@@ -116,13 +122,15 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(plan.stations.filter((s) => s.kind === "piso").length).toBeGreaterThan(20);
   });
 
-  it("§7 La pupa en el centro libre, con su galería, su muelle y su jardín de tierra con helechos", () => {
+  it("§7 La pupa en el centro libre, montada en la isla: su galería sobre una tarima y su jardín de helechos en la hierba", () => {
     const p = area(PUPA_AREA)!;
     expect(Math.hypot(p.centre.x - HOLLOW.x, p.centre.z - HOLLOW.z)).toBeLessThan(1);
     expect(area(PUPA_GARDEN_AREA)).toBeDefined();
     const I = plan.pupa.island;
     expect(I.x1 - HOLLOW.x).toBeLessThan(CENTRE_FREE_M);
-    expect(L.graph.points.some((q) => q.id.startsWith(`${PUPA_AREA}:muelle`))).toBe(true);
+    expect(plan.pupa.galleryY).toBeCloseTo(ISLE.y + TARIMA.rise, 6);
+    // One walks to it across the island from its carpet station.
+    expect(shortestWay(L.graph, "entrenamiento:isla:estacion", PUPA_POINT)).toBeDefined();
   });
 
   it("§8 El lago tiene sus larvas (4 especies reales con su ciclo), en el fondo bajo el agua, alrededor de la pupa", () => {
@@ -167,13 +175,24 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
         }
   });
 
-  it("§11 Retirado a petición de Berón: la Starship inundada (2026-11-28, «retira la nodriza»)", () => {
+  it("§11 Retirado a petición de Berón: la Starship, el andén de los muros, el muelle de la pupa, las ramas de los árboles colosales y la residencia del muro", () => {
     expect(L.areas.some((a) => /starship/i.test(a.id))).toBe(false);
+    // 2026-11-28: «he visto que quedó en anillos de tierra en el borde la pirámide, quitarlo».
+    expect(L.world.floors.some((f) => f.area === "entrenamiento:orilla")).toBe(false);
+    // 2026-11-28: «se supone que eso ya no debe existir… en la isla montar el contenedor de la abeja».
+    expect(L.graph.points.some((q) => q.id.startsWith(`${PUPA_AREA}:muelle`))).toBe(false);
+    // 2026-11-28: «los árboles colosales no tiene eso y nacen de la tierra bajo todo el agua».
+    expect(L.world.waters.some((w) => /:rama/.test(w.area) && inHall(w.x0, w.z0))).toBe(false);
+    expect(L.areas.some((a) => a.id.includes(":punta-") && inHall(a.centre.x, a.centre.z))).toBe(false);
+    // 2026-11-28: «la residencia anclada en la pared se puede quitar».
+    expect(area("entrenamiento:residencia")?.desc ?? "").not.toMatch(/muro norte/);
   });
 
   it("§12 Personas y retos: las entrenadoras y cada reto trazado como compuesto", () => {
     expect(TRAINERS.length).toBeGreaterThanOrEqual(15);
     expect(RETO_COMPOUNDS.length).toBeGreaterThan(10);
+    // They are on the map's «Personajes» chip (ronda 5).
+    expect(PEOPLE_CATEGORY).toBe("Personajes");
   });
 
   it("§12 Historia: Doménica pasa directo del santuario 3 al 6 y se despide de Kushal, que sigue al 4", () => {
@@ -181,17 +200,24 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(STORY_ROUTE.farewells).toContainEqual({ who: "Kushal", to: 4 });
   });
 
-  it("§13 Control gravitatorio y residencia en el muro norte: del suelo al techo, la cama arriba, que se alcanza en 3D", () => {
+  it("§13 Control gravitatorio, y la residencia en el piso de los castillos nacido del muro: su base, su plaza y sus camas", () => {
     expect(GRAVITY_CONTROL.flyMs).toBeGreaterThan(0);
     // Its flying gears (◀ ▶ in the air, shown over the moving stick).
     expect(FLY_GEARS).toEqual([1, 3, 6, 9]);
-    const res = plan.residencia;
-    expect(res.board.y1).toBeGreaterThan(ceilingAt(HOLLOW.x, HOLLOW.z + NAVE.half - 1) - 1.5);
-    expect(res.rooms.length).toBeGreaterThan(40);
+    // The same gears when running (ronda 5): one ladder for both.
+    expect(GEARS).toBe(FLY_GEARS);
+    // The crown of the castles, whole (its slab is a floor of its whole square: the plaza) and born from a wall.
+    const cima = plan.s1.towers.find((t) => t.cima)!.cima!;
+    const H = cima.rect.x1 - cima.rect.x0;
+    expect(L.world.floors.some((f) => f.area === cima.area && f.y === cima.y && f.x1 - f.x0 >= H - 0.01 && f.z1 - f.z0 >= H - 0.01)).toBe(true);
+    expect(cima.castles.length).toBe(4);
+    // She sleeps (+8 h) in a free aposento of it, and the sleep routine is there too.
+    expect(CAMPUS_IN_S1.residencia?.area).toBe("ciencias:cima");
     const bed = L.machines.find((m) => m.id === "residencia-cama");
-    expect(bed?.area).toBe("entrenamiento:residencia");
-    expect(bed?.up && bed.seat?.up).toBeTruthy();
-    expect(plan.stations.some((s) => s.tower === "residencia" && s.reach === "santuario")).toBe(true);
-    expect(Object.keys(CAMPUS_IN_S1)).not.toContain("residencia");
+    expect(bed?.kind).toBe("cama");
+    expect(bed?.seat).toBeDefined();
+    expect(Math.abs(bed!.y - cima.y)).toBeLessThan(0.1);
+    expect(L.machines.find((m) => m.id === "residencia-sueno")?.reto).toBe("sueno");
+    expect(plan.stations.some((s) => s.area === "ciencias:cima" && s.reach === "santuario")).toBe(true);
   });
 });

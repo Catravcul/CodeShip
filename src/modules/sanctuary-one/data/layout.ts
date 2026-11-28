@@ -264,6 +264,11 @@ export interface FloorPlacer {
   readonly floor?: (t: TowerSpec, index: number, FS: number) => FloorSpot | undefined;
   /** The crown's giant floor, or undefined: on the trunk's top. */
   readonly crown?: (t: TowerSpec) => FloorSpot | undefined;
+  /**
+   * No branches nor orchard tips (sanctuary 3's colossal trees, Berón 2026-11-28: «los árboles colosales no tienen eso
+   * y nacen de la tierra bajo todo el agua»): the tree is its trunk alone.
+   */
+  readonly noBranches?: boolean;
 }
 
 function buildTower(b: Built, t: TowerSpec, k: number, trunkTo?: (x: number, z: number) => number, placer?: FloorPlacer): void {
@@ -433,7 +438,7 @@ function buildTower(b: Built, t: TowerSpec, k: number, trunkTo?: (x: number, z: 
         }
       }
     }
-    for (const s of branchSides) {
+    for (const s of placer?.noBranches ? [] : branchSides) {
       const th = ORCHARD_BRANCH.halfWidth;
       const thH = ORCHARD_BRANCH.halfHeight;
       const mx = TREE.mouthX.value;

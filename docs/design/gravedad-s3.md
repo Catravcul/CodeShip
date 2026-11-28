@@ -12,10 +12,8 @@ gravitatorio**, y volar es un subproducto de ella.
 
 Código: `src/modules/aerial-sanctuary/domain/gravity-control.ts` (reglas puras, con pruebas en
 `gravity-control.test.ts`), `application/free-walk.ts` (`fallFrom`: soltarse en el aire), la escena en
-`src/aerial-sanctuary.ts` (`grav`, `frameGrav`, `frameCamera`, `setGravity`, `refreshPad`). La residencia:
-`data/residencia-pared.ts` (con `residencia-pared.test.ts`), `data/montana.ts` (`buildHollow`) y su dibujo,
-`adapters/three/s3-residencia.ts` (las habitaciones las dibuja el código del santuario 1, `s1-models.ts`
-`modelInstances`).
+`src/aerial-sanctuary.ts` (`grav`, `frameGrav`, `frameCamera`, `setGravity`, `refreshPad`). La residencia: el piso de
+los castillos (`data/campus.ts` `CAMPUS_IN_S1`, `data/pisos-pared.ts` `WALL_CROWNS`).
 
 ## Qué hace
 
@@ -40,6 +38,14 @@ ascensor rápido), aceleración 3 m/s² (≈ 0,3 g; un ascensor arranca a 1–1,
   «Moverse»** (`VirtualStick.tag`, arriba dentro de su aro, letra pequeña sin fondo, como el HUD de esquina) y en la
   línea de lugar («Volando x3»). Al posarse o apagar el control las flechas quedan libres y la etiqueta desaparece; la
   marcha **se recuerda** para el siguiente vuelo (en la sesión; no se guarda en la partida).
+- **También al correr** (Berón, ronda 5: «las velocidades también se deben agregar a correr»): con **B «Correr»**
+  encendido en el suelo, ◀ ▶ cambian la marcha de carrera y «x3» sale sobre el joystick; al apagar Correr las flechas
+  quedan libres. Una sola escalera para los dos (`domain/gears.ts`: `GEARS`, `gearShift`; `FLY_GEARS` es la misma) y un
+  solo cableado del mando (`ui/gear-pad.ts`: `gearMoves`, `showGears`), en los santuarios 1 y 3. La carrera guarda su
+  propia marcha (`FreeWalk.gear`): x1 = el esprint real de 6,5 m/s (`domain/effort.ts`), x3 = 19,5, x6 = 39 y x9 =
+  58,5 m/s (ficción). El agua y los saltos siguen en x1. El microcosmos (Academia) aún no las tiene.
+- Mientras se mantienen pulsados, **A «Subir» y B «Bajar»** (y todo botón de mantener del mando) toman el estilo activo
+  naranja del mando compartido (`ui/action-pad.ts`, clase `held`).
 - Cada marcha multiplica la velocidad horizontal y vertical **y la aceleración** (todas tardan ~2,7 s a su máximo): x9 =
   72 m/s en horizontal (un tren de alta velocidad lento) y 45 m/s en vertical.
 - **Frenada** (soltar el joystick, girar, bajar de marcha): `max(brakeMs2 × marcha, velocidad / brakeS)` con 8 m/s² y
@@ -81,24 +87,16 @@ mantenerse en el agua.
   §4: «gravedad relativa a la normal de la superficie: suelo, pared y techo son el mismo código», con su sonda delante
   para pasar a la pared y su modo de vuelo con subir y bajar).
 
-## La residencia en el muro norte (regla E17)
+## La residencia (retirada del muro norte, 2026-11-28)
 
-Un **piso gigante** sobre el muro norte de la nave, del suelo de la orilla al techo, centrado en el muro: un tablero de
-madera y, en 4 columnas con pasillos de 3 m y filas cada 9,5 m hasta el techo, las **habitaciones de la residencia del
-santuario 1 tal cual** (`res-habitacion-*`: 9 × 7 m, litera de 8, mesilla, armario y esterilla; Cold Sanctuary
-`ResidentialBuilder` Cabin), giradas un cuarto de vuelta para que su suelo sea el muro. Los residentes del santuario 1
-tienen sus habitaciones; la suya es una libre de la 4.ª fila (~35 m de alto), con su cartel «Tu habitación».
+La residencia fue un piso gigante en el muro norte (regla E17), del andén al techo. Berón (2026-11-28): «la residencia
+anclada en la pared se puede quitar porque ahora tenemos el piso de los castillos de dormir naciendo de la pared». Hoy
+se duerme en el **piso de los castillos** (la cima de Ciencias del santuario 1 entera, nacida del muro oeste a 30 m,
+[montana-hueca.md](montana-hueca.md)): «Tu cama» en un aposento libre → «Dormir 8 horas» (+8 h), y «Preparar el
+descanso» (el reto de la rutina de sueño) en otro aposento (`CAMPUS_IN_S1.residencia`). Se llega con su alfombra
+(«Copa» de Ciencias, entre edificios), andando, o volando con el control gravitatorio. El control sigue sirviendo para
+andar por cualquier muro y techo.
 
-- **Llegar**: la estación de alfombras de su pie («Residencia (pie)», entre edificios: cualquier alfombra de la nave
-  llega) y, desde ahí, **volando** o **andando por el muro**. No hay caminos del grafo por el muro: «Ir» no sube.
-- **Entrar en la habitación**: por su lado abierto, el de abajo (la cabecera de la litera cierra el de arriba) o por el
-  pasillo de su derecha.
-- **Dormir**: «Tu cama» (botón naranja Y) → «Dormir 8 horas»: se tumba en la litera de la pared y el reloj avanza 8 h
-  (el servicio de siempre). «Preparar el descanso» (el reto de la rutina de sueño) está en la habitación de al lado.
-- El servicio dejó la cima de Ciencias (`CAMPUS_IN_S1` ya no lleva la residencia).
-
-![Al pie de la residencia](../screenshots/s3g-pie-residencia-movil.png) ![Posada en el muro](../screenshots/s3g-posada-pared-movil.png)
-![Junto a su litera, en la pared](../screenshots/s3g-pared-residencia-movil.png) ![Durmiendo en la litera de la pared](../screenshots/s3g-durmiendo-movil.png)
 
 ## Revisado en vivo (iPhone 13, 2026-11-28)
 
@@ -116,7 +114,7 @@ sin atravesarlo. Sin errores.
 
 - Las entrenadoras y los demás humanos todavía no usan el control (no duermen en la residencia: su jornada no tiene
   noche, `domain/roster.ts`). Siguiente paso: una parte «noche» en su jornada que las lleve volando a una habitación.
-- Sin recorrido PX propio todavía; PX-49 mira la residencia desde su pie.
-- El andén acaba a 1 m del muro (agua del lago): al bajar andando por el muro hasta abajo se cae al agua y se nada al andén.
+- Sin recorrido PX propio todavía; PX-49 mira la residencia (el piso de los castillos).
+- Al pie de los muros hay agua (el andén se retiró): al bajar andando por un muro hasta abajo se cae al lago y se nada.
 - Los pisos del santuario 1 y el piso especial del entrenamiento también nacen de los muros (horizontales, [montana-hueca.md](montana-hueca.md)): se llega a ellos con la alfombra de su edificio o volando con el control.
 

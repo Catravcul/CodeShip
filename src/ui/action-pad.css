@@ -20,7 +20,7 @@
 .ap-btn span.l { font-size: 8px; letter-spacing: -0.02em; }
 .ap-btn span.xl { font-size: 7px; letter-spacing: -0.03em; }
 .ap-btn:active, .ap-btn.hit { scale: 0.92; opacity: 0.95; }
-.ap-btn.on { opacity: 0.95; color: #1d0d00; background: radial-gradient(circle at 40% 35%, #ffd2a0, #ff9a2e 70%); border-color: #ffd2a0; }
+.ap-btn.on, .ap-btn.held { opacity: 0.95; color: #1d0d00; background: radial-gradient(circle at 40% 35%, #ffd2a0, #ff9a2e 70%); border-color: #ffd2a0; }
 .ap-btn.idle { opacity: 0.32; }
 .ap-btn.free { opacity: 0.3; }
 /* Inner ring, «Moverse»: the D-pad from the outer top to the inside (◀ ▲ ▶ ▼). «Mirar», mirrored: A X Y B. */

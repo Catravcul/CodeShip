@@ -22,9 +22,9 @@ const mat = (c: number, o: Partial<THREE.MeshStandardMaterialParameters> = {}) =
 /** The looks of the mountain's blocks (data/montana.ts, data/bioma-island.ts, data/pupa-abeja.ts). */
 export const MOUNTAIN_LOOKS: Record<string, THREE.Material> = {
   "suelo-cueva": mat(0x9a8f7e),
-  orilla: mat(0x6e5a44, { flatShading: true }),
-  tierra: mat(0x5e4a36, { flatShading: true }),
-  raices: mat(0x5a3d28, { flatShading: true }),
+  // The island's grass (Berón 2026-11-28: «el terreno parece de tierra, debería ser de hierba no?») and the pupa's tarima.
+  hierba: mat(0x5e8f3e, { flatShading: true }),
+  tarima: mat(0x9a6a40),
   compuerta: mat(0x6f7880, { metalness: 0.6, roughness: 0.4 }),
   "marco-compuerta": mat(0x3d4247, { metalness: 0.5, roughness: 0.5 }),
   "muelle-compuerta": mat(0x8d949a, { metalness: 0.2 }),
@@ -158,9 +158,9 @@ export function buildMountain(L: S3Layout): THREE.Group {
     g.add(collar);
   }
   // The art (data/muros-nave.ts): plaques of hieroglyphs and of the Olympians at intervals, the cornice's meander, and
-  // the sun with its planets on the north face. Whatever stands on a wall keeps it free: the residence, and any floor
-  // built against a wall (from its walking face to a storey over it).
-  const keepOut: WallRect[] = [...wallRectOf(L.hollow.residencia.board)];
+  // the sun with its planets on the north face. Whatever stands on a wall keeps it free: any floor built against a wall
+  // (from its walking face to a storey over it).
+  const keepOut: WallRect[] = [];
   for (const f of L.world.floors) keepOut.push(...wallRectOf({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y0: f.y - 2, y1: f.y + 8 }).filter((r) => r.y1 > WALL_ART.register.y0 - 10));
   const art = buildWallArt(keepOut);
   if (art) g.add(art);

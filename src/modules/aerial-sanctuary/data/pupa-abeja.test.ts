@@ -45,23 +45,21 @@ describe("la pupa de la abeja en el centro de la pirámide (pupa-abeja.md)", () 
     for (const t of L.hollow.trees) expect(Math.hypot(t.x - p.x, t.z - p.z), t.def.id).toBeGreaterThan(g.x1 - p.x);
   });
 
-  it("se llega andando por el muelle desde el pie del árbol más cercano, y el «Ir» de Áreas la encuentra", () => {
+  it("se sube andando de la hierba de la isla a su galería (una tarima), y el «Ir» de Áreas la encuentra", () => {
     const pier = L.walkChecks.find((c) => c.id.startsWith("La pupa"))!;
     let b = placeAt(L.world, pier.pts[0]!.x, pier.pts[0]!.y, pier.pts[0]!.z)!;
     expect(b).toBeDefined();
     for (const q of pier.pts.slice(1)) b = walk(L.world, b, q);
     expect(b.area).toBe(PUPA_AREA);
-    // From the first tree's foot (the carpets' station there), the way graph reaches the lookout.
-    const from = L.hollow.stations.find((s) => s.kind === "pie" && L.hollow.s1.towers.some((t) => t.id === s.tower))!;
-    expect(shortestWay(L.graph, from.point, PUPA_POINT)).toBeDefined();
+    // From the island's carpet station, the way graph reaches the lookout; no pier of its own (Berón 2026-11-28).
+    expect(shortestWay(L.graph, "entrenamiento:isla:estacion", PUPA_POINT)).toBeDefined();
+    expect(L.graph.points.some((q) => q.id.startsWith(`${PUPA_AREA}:muelle`))).toBe(false);
     expect(area.point).toBe(PUPA_POINT);
   });
 
-  it("el camino del grafo desde la estación del pie de su árbol hasta el mirador se anda entero sin caer al lago", () => {
-    const deck = L.graph.points.find((q) => q.id.startsWith(`${PUPA_AREA}:muelle`) && L.graph.links.some(([a, c]) => (a === q.id || c === q.id) && /:pie:anillo-/.test(a + c)))!;
-    const foot = L.areas.find((a) => L.graph.links.some(([x, y]) => (x === deck.id && y.startsWith(`${a.id}:anillo-`)) || (y === deck.id && x.startsWith(`${a.id}:anillo-`))))!;
-    const way = shortestWay(L.graph, foot.point, PUPA_POINT)!;
-    expect(way.length).toBeGreaterThan(2);
+  it("el camino del grafo desde la estación de la isla hasta el mirador se anda entero sin caer al lago", () => {
+    const way = shortestWay(L.graph, "entrenamiento:isla:estacion", PUPA_POINT)!;
+    expect(way.length).toBeGreaterThanOrEqual(2);
     let b = placeAt(L.world, way[0]!.x, way[0]!.y, way[0]!.z)!;
     for (const q of way.slice(1)) {
       b = walk(L.world, b, q);
@@ -71,12 +69,9 @@ describe("la pupa de la abeja en el centro de la pirámide (pupa-abeja.md)", () 
     expect(b.area).toBe(PUPA_AREA);
   });
 
-  it("«Ir» andando desde el edificio más cercano (el juego, k = 1): cada paso del camino sobre suelo, nunca en el lago", () => {
+  it("«Ir» andando desde la estación de la isla (el juego, k = 1): cada paso del camino sobre suelo, nunca en el lago", () => {
     const G = buildLayout(1);
-    const end = G.graph.points.filter((q) => q.id.startsWith(`${PUPA_AREA}:muelle`)).at(-1)!;
-    const tree = [...G.hollow.trees].sort((a, c) => Math.hypot(a.x - end.x, a.z - end.z) - Math.hypot(c.x - end.x, c.z - end.z))[0]!;
-    const foot = G.areas.find((a) => a.id === `entrenamiento:${tree.def.id}:pie`)!;
-    const way = shortestWay(G.graph, foot.point, PUPA_POINT)!;
+    const way = shortestWay(G.graph, "entrenamiento:isla:estacion", PUPA_POINT)!;
     expect(way.slice(1).every((q) => !q.carpet && !q.gate), way.map((q) => q.id).join(" → ")).toBe(true);
     for (let i = 1; i < way.length; i++) {
       const a = way[i - 1]!;

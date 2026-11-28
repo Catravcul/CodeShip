@@ -25,8 +25,8 @@ import {
 } from "./muros-nave";
 
 const L = buildLayout(1);
-// Whatever stands on the walls today (as adapters/three/s3-mountain.ts gathers it).
-const keep = [...wallRectOf(L.hollow.residencia.board)];
+// Whatever stands on the walls today (as adapters/three/s3-mountain.ts gathers it): the floors born from them.
+const keep: ReturnType<typeof wallRectOf> = [];
 for (const f of L.world.floors) keep.push(...wallRectOf({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y0: f.y - 2, y1: f.y + 8 }).filter((r) => r.y1 > WALL_ART.register.y0 - 10));
 const kinds = Object.keys(CULTURES) as ArtKind[];
 
@@ -43,7 +43,7 @@ describe("Los murales de los muros de la nave (montana-hueca.md)", () => {
     expect(WALL_ART.register.y1).toBeLessThan(NAVE.wallTopY - WALL_ART.cornice.h);
   });
 
-  it("nada de lo que está en un muro queda tapado: ni la residencia ni los pisos que nacen de él", () => {
+  it("nada de lo que está en un muro queda tapado: los pisos que nacen de él", () => {
     const art = wallArt(keep);
     for (const p of [...art.plaques, ...art.cornice]) {
       const hit = keep.some((k) => k.wall === p.wall && p.u0 < k.u1 && k.u0 < p.u1 && p.y0 < k.y1 && k.y0 < p.y1);

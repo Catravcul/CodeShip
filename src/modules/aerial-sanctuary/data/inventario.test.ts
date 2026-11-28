@@ -16,6 +16,7 @@ import { TRAINERS } from "./trainers";
 import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { GRAVITY_CONTROL } from "../domain/gravity-control";
+import { OLYMPIANS, PLANETS, WALL_ART, solarGroup, wallArt, wallRectOf } from "./muros-nave";
 
 /**
  * THE INVENTORY OF SANCTUARY 3 (docs/design/santuario3-estructura.md; Berón 2026-11-28: «utilízalo para detallar en docs
@@ -47,12 +48,20 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
   });
 
-  it("§3 La nave: otra escena, excavada 40 m bajo el mar, con techo de pirámide que acaba en punta", () => {
+  it("§3 La nave: otra escena, excavada 40 m bajo el mar, con techo de pirámide que acaba en punta, paneles grandes, jeroglíficos, olímpicos y el sol", () => {
     expect(NAVE.bottomY).toBe(-40);
     expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
     expect((NAVE.apexY - NAVE.wallTopY) / NAVE.half).toBeCloseTo(CORE_DEF.height / CORE_DEF.half, 2);
     expect(L.world.waters.find((w) => w.id === "lago-montana")).toMatchObject({ yBottom: -40 });
     expect(L.world.floors.some((f) => f.area === "entrenamiento:orilla" && f.y === SHORE.y)).toBe(true);
+    // The walls: big station panels, hieroglyphs and the Olympians at intervals, the sun and its planets on the north face.
+    expect(WALL_ART.panelM).toBeGreaterThanOrEqual(40);
+    const art = wallArt(wallRectOf(plan.residencia.board));
+    expect(art.plaques.filter((p) => p.kind === "egipcio").length).toBeGreaterThanOrEqual(4);
+    expect(art.plaques.filter((p) => p.kind === "griego").flatMap((p) => p.content).length).toBe(OLYMPIANS.length);
+    expect(art.cornice.length).toBeGreaterThanOrEqual(4);
+    expect(solarGroup().face).toBe(2);
+    expect(solarGroup().planets.length).toBe(PLANETS.length);
   });
 
   it("§4 Edificios: los del santuario 1 tal cual y los dos de entrenamiento; los que no tienen piso gigante llegan al techo como columnas", () => {

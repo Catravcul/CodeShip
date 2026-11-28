@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { clampToFloor, floorPath, nearestStation, roomAisles, type CabinLayout, type CabinStation, type FloorPoint } from "@modules/lander-cabin/domain/cabin";
-import { CubeFigure, POSES } from "./adapters/three/interior/figure";
+import { CubeFigure, personFigure, POSES } from "./adapters/three/interior/figure";
 import { roomHopAt, roomHops, type RoomHop } from "@modules/gravity/domain/room-hops";
 import { StepShow } from "./adapters/three/interior/step-show";
 import { retoFrame, retoVisual, sheetLens } from "./adapters/three/interior/reto-focus";
@@ -10,7 +10,6 @@ import { textSign } from "./adapters/three/interior/sign";
 import { HatchLeaf } from "./adapters/three/interior/hatch-leaf";
 import { Walker } from "./adapters/input/walker";
 import { moveJoystick, type AreaId } from "@core/realism";
-import { DOMENICA_HAIR } from "./ui/portraits";
 import { RootMenu } from "./ui/root-menu";
 import { ICON } from "./ui/icons";
 import { settings } from "./ui/settings-store";
@@ -88,7 +87,7 @@ export abstract class WalkRoom<Id extends string> {
   active = false;
   protected readonly ui: HTMLElement;
   protected readonly menu: RootMenu;
-  protected readonly avatar = new CubeFigure(0xe8b48f, 0x2f7f8f, DOMENICA_HAIR, true);
+  protected readonly avatar = personFigure("Doménica");
   private readonly walker: Walker;
   private readonly rig = new THREE.Group();
   private readonly machine: HTMLElement;

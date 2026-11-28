@@ -5,6 +5,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-11-28
 
+- **Personajes con cara, cuerpo y ropa de sus diseños**: piezas esculpidas en lugar de cubos (cara con ojos, cejas, labios,
+  nariz y orejas; pelo por estilo; ropa por prenda) sobre el mismo esqueleto de 19 articulaciones, así que todas las
+  posturas de yoga siguen igual. Nevaeh y Kushal según sus hojas de diseño, Doménica según su retrato y 22 personas del
+  santuario según las fotos de Berón. **Saltos** que la llevan de verdad: en el sitio, de longitud andando y corriendo,
+  y desde el borde de un piso al vacío ([personajes.md](docs/design/personajes.md)).
+- **Santuario 3, volar con el control gravitatorio** se anima como nadar: crol estirada al avanzar, braceo quieta
+  ([gravedad-s3.md](docs/design/gravedad-s3.md)).
 - **Santuario 3, control gravitatorio** (ficción): ZR «Gravedad» lo enciende; andando contra una pared o un techo su
   abajo pasa a ser esa superficie (cuerpo, cámara y joystick giran con transición suave), A despega y **vuela** (A sube,
   B baja), se posa en lo que toca y, apagado, cae. La **residencia** es ahora un piso gigante en el **muro norte** de la

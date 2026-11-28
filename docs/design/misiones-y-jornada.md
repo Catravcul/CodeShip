@@ -84,3 +84,5 @@ Lo que pidió Berón el 2026-11-18, juntando lo anterior:
 
 Orden propuesto: (1) portar `WorkRoster` + `AreaWork` como dominio puro con pruebas; (2) reloj de jornada en la escena;
 (3) la modal; (4) cada misión en su piso a medida que ese piso se porta con detalle.
+
+**2026-11-28:** la ventana de Misiones del santuario 1 es ya la guía de misiones del microcosmos (plano de colores, lista con «Ir», flecha y haz): [hud.md](hud.md) §2.

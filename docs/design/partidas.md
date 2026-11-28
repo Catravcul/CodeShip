@@ -111,6 +111,21 @@ crucero a Bennu: el módulo se desacopla al llegar», «La Starship está en via
 cuando aparque») y tocarlo lo repite. Durante el crucero tampoco se programa otro viaje («La Starship va de crucero a
 Bennu: espera a que llegue»).
 
+## Santuarios 1 y 3: las necesidades (2026-11-28, `s3-hud-misiones`)
+
+Berón: guardar saciedad, compañía y fuerza como en el 6. Las dos partidas llevan `member`, el `CrewMember.snapshot()` de
+Doménica (lo mismo que `crew.member` del 6), y al reanudar `restore` lo lee: lo que falte o esté roto queda como en una
+partida nueva.
+
+- **Santuario 3** (`saves/domain/aerial-state.ts`): campo opcional `member`; `checkAerialState` solo rechaza uno que no
+  sea un objeto («necesidades ilegibles»).
+- **Santuario 1** (nivel 1, nuevo: `saves/domain/terrestre-state.ts`, registrado en `adapters/storage/saved-games.ts`):
+  `day`, `hour`, `at` (x, y, z y el área), `yaw`, `member` y los ajustes. Se guarda cada minuto, al ocultar la página
+  (no dentro del microcosmos), y «Continuar» lo reanuda.
+- **Migración**: ninguna. El formato (`SAVE_FORMAT = 1`) no cambia: el campo nuevo es opcional y una partida del 3
+  guardada antes vuelve con las necesidades de una partida nueva (como cuando se añadieron `posts`). Pruebas:
+  `aerial-state.test.ts` y `terrestre-state.test.ts` (también la ida y vuelta de las necesidades).
+
 ## Qué no se guarda (todavía)
 
 Al reanudar, esto vuelve como en una partida nueva:

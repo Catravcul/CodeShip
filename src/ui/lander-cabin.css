@@ -2,7 +2,8 @@
 .room-ui { position: fixed; inset: 0; z-index: 8; pointer-events: none; color: #d8f6ff; }
 .room-ui.hidden { display: none; }
 .room-ui > * { pointer-events: auto; }
-.cab-where { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 12px; padding: 6px 10px; font-size: 13px; background: #05141cc4; border-radius: 10px; pointer-events: none; }
+/* The where-line: small words with no background in the top-left corner, like the first flight HUD (docs/design/hud.md). */
+.cab-where { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 10px; max-width: min(300px, calc(100vw - 84px)); padding: 0; font: 11px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #bfefff; background: none; border-radius: 0; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 0 6px #00b7ff88; pointer-events: none; }
 .root-menu.cab-menu { top: calc(10px + env(safe-area-inset-top)); right: 10px; }
 .cab-machine { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(160px + env(safe-area-inset-bottom)); width: min(380px, calc(100vw - 24px)); box-sizing: border-box; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: #05141ce6; border: 1px solid #7fdcff55; border-radius: 14px; font-size: 13px; }
 /* Phones: clear of the tree menu's column on the right, which may stay open (reglas.md §5.8). */

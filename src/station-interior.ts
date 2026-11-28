@@ -30,6 +30,7 @@ import { RootMenu } from "./ui/root-menu";
 import { ICON } from "./ui/icons";
 import { settings } from "./ui/settings-store";
 import "./ui/lander-cabin.css";
+import { cornerHud } from "./ui/corner-hud";
 import { moveJoystick } from "@core/realism";
 import "./ui/station-interior.css";
 
@@ -229,6 +230,7 @@ export class StationInteriorMode {
     this.ui.innerHTML = `<div class="cab-where ${P}-hud"></div><div class="cab-machine ${P}-card hidden" role="region" aria-label="Lo que tienes delante"></div><div class="cab-toast ${P}-toast"></div>`;
     root.appendChild(this.ui);
     this.hud = this.ui.querySelector(`.${P}-hud`)!;
+    cornerHud(this.hud);
     this.card = this.ui.querySelector(`.${P}-card`)!;
     this.toast = this.ui.querySelector(`.${P}-toast`)!;
     // The same tree menu as the lander's cabin and the bridge: Vista and Tareas sprout from the gear (reglas.md §5.8).

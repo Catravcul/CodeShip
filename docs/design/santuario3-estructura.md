@@ -161,17 +161,17 @@ zona de la isla de fuera es el tramo del anillo de la isla central en su direcci
 
 | Elemento | Detalle | Prueba / recorrido |
 |---|---|---|
-| Entrenadoras | 16 con su oficio y turnos | [santuario3-puestos.md](santuario3-puestos.md); PX-46, PX-47 |
+| Entrenadoras | 16 con su oficio y turnos; entre estaciones de alfombras **vuelan solas y muy rápido** (marcha x6, 48 m/s, con la animación de vuelo `CubeFigure.fly`) en vez de subir a la alfombra; las alfombras siguen para ella (Berón, ronda 5) | [santuario3-puestos.md](santuario3-puestos.md); `adapters/three/s3-trainers.ts`; inventario §12; PX-46, PX-47 |
 | Retos de la iniciación (13 puestos + lanzamiento) | Cada reto trazado como compuesto químico real; Vista HUD / Vista panel y la cámara encuadra | `retos-trazos.test.ts`, inventario §12; PX-46–48 |
 | Helicóptero S-92 y vuelos entre islas | Aterrizaje a mano en el helipuerto | [aterrizaje.md](aterrizaje.md); PX-46 |
 | Lanzamiento y paso al santuario 6 | Falcon 9 / Dragon, cita con la Starship en órbita | [santuario3-lanzamiento.md](santuario3-lanzamiento.md); PX-48 |
-| Interfaz | Mandos de la Switch, Tareas («+»), Áreas («−») con filtros y alcance isla → edificio → piso, ventana de alfombras, etiqueta de la etapa de la pupa o de la larva, tablones del censo | [santuario3-escena.md](santuario3-escena.md); PX-45, PX-51 |
+| Interfaz | Mandos de la Switch (los botones mantenidos, en naranja), Tareas («+»), **Mapa** («−», antes «Áreas») con filtros, chip **«Personajes»** (las entrenadoras donde están; «Ir» va a ella) y alcance isla → edificio → piso, ventana de alfombras, etiqueta de la etapa de la pupa o de la larva, tablones del censo | [santuario3-escena.md](santuario3-escena.md); PX-45, PX-51 |
 
 ## §13 Control gravitatorio y residencia en la pared (ficción)
 
 | Elemento | Detalle | Petición | Prueba / recorrido |
 |---|---|---|---|
-| **Control gravitatorio** | ZR «Gravedad»: andar por paredes y techos (su abajo pasa a ser la normal, cámara y joystick con ella, transición suave); A despega y **vuela** (A sube, B baja; ◀ ▶ las **marchas x1, x3, x6, x9**, mostradas sobre el joystick; animación del nado); se posa en lo que toca; apagado, cae. Fuera y dentro; las colisiones del mismo `WalkIndex`; el techo de la pirámide como campo de alturas (`ceilingAt`) | 2026-11-28 «los humanos pueden volar… caminar sobre las paredes… subproducto de su control gravitatorio»; «al volar existen velocidades… (x1, x3, x6, x9)» | `domain/gravity-control.test.ts`, inventario §13; [gravedad-s3.md](gravedad-s3.md) |
+| **Control gravitatorio** | ZR «Gravedad»: andar por paredes y techos (su abajo pasa a ser la normal, cámara y joystick con ella, transición suave); A despega y **vuela** (A sube, B baja; ◀ ▶ las **marchas x1, x3, x6, x9**, mostradas sobre el joystick, también **al correr** con B (x1 = esprint de 6,5 m/s; `domain/gears.ts`); animación del nado); se posa en lo que toca; apagado, cae. Fuera y dentro; las colisiones del mismo `WalkIndex`; el techo de la pirámide como campo de alturas (`ceilingAt`) | 2026-11-28 «los humanos pueden volar… caminar sobre las paredes… subproducto de su control gravitatorio»; «al volar existen velocidades… (x1, x3, x6, x9)» | `domain/gravity-control.test.ts`, inventario §13; [gravedad-s3.md](gravedad-s3.md) |
 | **Residencia en el muro norte** (E17) | Piso gigante del suelo al techo con las habitaciones de la residencia del santuario 1 tal cual sobre el muro; estación de alfombras en su pie; se llega volando o por la pared; se duerme en su litera (+8 h) | 2026-11-28 «el piso gigante de residencia… llegar al techo… ocupar las camas para dormir» | `residencia-pared.test.ts` (vuela y anda hasta la cama), inventario §13; revisión en vivo en [gravedad-s3.md](gravedad-s3.md) |
 
 **En otras ramas a la vez (2026-11-28)**: `s3-hud-misiones` (los paneles de

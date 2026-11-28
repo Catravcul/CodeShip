@@ -15,6 +15,8 @@ import { CROWDS } from "./bioma-crowd";
 import { NAVE_TREES, PERCH, navePlants, nearestPlant, plantKeepOut } from "./plantas-nave";
 import { carbonHallGeo, hallGeo } from "../application/biome-life";
 import { TRAINERS } from "./trainers";
+import { GEARS } from "../domain/gears";
+import { PEOPLE_CATEGORY } from "@modules/tasks/application/areas";
 import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { FLY_GEARS, GRAVITY_CONTROL } from "../domain/gravity-control";
@@ -167,12 +169,16 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
   it("§12 Personas y retos: las entrenadoras y cada reto trazado como compuesto", () => {
     expect(TRAINERS.length).toBeGreaterThanOrEqual(15);
     expect(RETO_COMPOUNDS.length).toBeGreaterThan(10);
+    // They are on the map's «Personajes» chip (ronda 5).
+    expect(PEOPLE_CATEGORY).toBe("Personajes");
   });
 
   it("§13 Control gravitatorio y residencia en el muro norte: del suelo al techo, la cama arriba, que se alcanza en 3D", () => {
     expect(GRAVITY_CONTROL.flyMs).toBeGreaterThan(0);
     // Its flying gears (◀ ▶ in the air, shown over the moving stick).
     expect(FLY_GEARS).toEqual([1, 3, 6, 9]);
+    // The same gears when running (ronda 5): one ladder for both.
+    expect(GEARS).toBe(FLY_GEARS);
     const res = plan.residencia;
     expect(res.board.y1).toBeGreaterThan(ceilingAt(HOLLOW.x, HOLLOW.z + NAVE.half - 1) - 1.5);
     expect(res.rooms.length).toBeGreaterThan(40);

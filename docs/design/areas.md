@@ -1,4 +1,19 @@
-# Áreas: el mapa del vehículo
+# Mapa (antes «Áreas»): el mapa del vehículo o del santuario
+
+## Ronda 5 (Berón, 2026-11-28): «Mapa» y el filtro «Personajes»
+
+> «"áreas" lo cambiaremos por "mapa" y tendrá un filtro extra que será personajes… y enlistará a los humanos del
+> sanctuary1 para poder ir donde se encuentre cualquiera de ellos»
+
+- La ventana compartida (`AreasWindow`) se llama **Mapa** en todos los niveles: botón del menú árbol, «−» del mando,
+  título, «Ajustes del mapa», «Volver al mapa», «Cerrar el mapa» y «Teletransporte (elegido en el Mapa)». Las clases
+  (`.areas-btn`, `.areas-window`) y el id `areas` no cambian (recorridos y HUD).
+- Chip **«Personajes»** (el último): un nivel que da `people()` (y `goPerson`) enseña sus humanos donde están ahora,
+  como esferas en el mapa y filas con su oficio («· volando», «· de camino»); «Ir» va a donde está esa persona (con
+  Viaje, por el camino real; con Teletransporte, a su lado). «Todas» sigue siendo las áreas. Puro y con pruebas:
+  `withPeople`, `personOf`, `PEOPLE_CATEGORY` de `tasks/application/areas.ts`.
+- Santuario 3: las 16 entrenadoras del santuario 1 (`TrainerCrowd.positions`), al punto del camino más cercano a ella.
+  Santuario 1: sus 33 personas (al sitio de su bloque del día). Las naves no tienen (solo está Doménica).
 
 Petición de Berón (2026-11-17, 18:36): un botón «Áreas» en el menú árbol ([reglas.md](reglas.md) §5.8) que abra el esquema del vehículo donde está ella (Starship, estación o LM), con la idea del mapa de navegación (que abstrae la nave, los asteroides y la estación). Cada área es un nodo; al tocarlo, ella va allí sola, por el camino real o con teletransporte si lo eligió. Un selector cambia de vehículo. Los ajustes de viaje/teletransporte y de vehículo son los mismos que los de Tareas.
 

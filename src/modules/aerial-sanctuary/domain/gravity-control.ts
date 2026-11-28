@@ -1,4 +1,5 @@
 import { waterAt, SWIM_DEPTH_M, type Body, type Floor, type Solid, type WalkWorld } from "./walk";
+import { GEARS, gearShift, type Gear } from "./gears";
 
 /**
  * THE GRAVITY CONTROL of sanctuary 3's humans (docs/design/gravedad-s3.md; Berón 2026-11-28: «además de volar los humanos
@@ -225,8 +226,8 @@ export function cast(w: GravWorld, a: Vec3, d: Vec3, max: number, r = 0): { t: n
  * The gears of flying (Berón 2026-11-28: «al volar existen velocidades… x1, x3, x6, x9»): each one multiplies the
  * speeds across and up or down, and her acceleration with them (so each gear takes the same ~2,7 s to its top speed).
  */
-export const FLY_GEARS = [1, 3, 6, 9] as const;
-export type FlyGear = (typeof FLY_GEARS)[number];
+export const FLY_GEARS = GEARS;
+export type FlyGear = Gear;
 
 /** How she goes (the same pace as walking on a floor; flying: ficción, docs/design/gravedad-s3.md). */
 export const GRAVITY_CONTROL = {
@@ -309,8 +310,7 @@ export class GravityControl {
 
   /** One gear up (+1) or down (−1), stopping at x1 and x9 (the pad's ◀ ▶ while flying). */
   shiftGear(dir: 1 | -1): FlyGear {
-    const i = FLY_GEARS.indexOf(this.gear) + dir;
-    this.gear = FLY_GEARS[Math.max(0, Math.min(FLY_GEARS.length - 1, i))]!;
+    this.gear = gearShift(this.gear, dir);
     return this.gear;
   }
 

@@ -224,11 +224,11 @@ export class Journey {
    * then back to the list. True if the option was there.
    */
   async areasScope(kind, id, what = `Mostrar: ${kind || "Todo"} ${id}`) {
-    await this.tap(".areas-window .ar-view", "Ajustes de áreas");
+    await this.tap(".areas-window .ar-view", "Ajustes del mapa");
     const sel = `.areas-window [data-scope-kind="${kind}"][data-scope-id="${id}"]`;
     const there = (await this.page.locator(sel).count()) > 0;
     if (there) await this.tap(sel, what);
-    await this.tap(".areas-window .ar-view", "Volver al mapa de áreas");
+    await this.tap(".areas-window .ar-view", "Volver al mapa");
     return there;
   }
 

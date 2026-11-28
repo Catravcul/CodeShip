@@ -3,7 +3,7 @@ import { StationInterior } from "@modules/station/domain/interior";
 import { stationInteriorPlan } from "@modules/station/data/interior";
 import { starshipInteriorPlan } from "@modules/mothership/data/starship-interior";
 import { shipPointOf } from "./journey-world";
-import { landerAreas, interiorAreas, scopeOfNode, starshipAreas } from "./areas";
+import { landerAreas, interiorAreas, personOf, PEOPLE_CATEGORY, scopeOfNode, starshipAreas, withPeople } from "./areas";
 import { stationPointOf } from "./journey-world";
 
 describe("Áreas: the schematic of a vehicle (HAB-42)", () => {
@@ -65,4 +65,18 @@ describe("Áreas: the schematic of a vehicle (HAB-42)", () => {
     for (const n of m.nodes.filter((q) => q.id.startsWith("camarote"))) expect(n.scope?.cubierta).toBe("cubierta-2");
     expect(m.nodes.find((n) => n.id === "cubierta-vuelo")?.scope?.cubierta).toBe("cubierta-vuelo");
   });
+});
+
+describe("Mapa: el filtro «Personajes» (Berón ronda 5)", () => {
+  const map = { vehicle: "entrenamiento" as const, nodes: [{ id: "a", label: "Sala", desc: "", goal: "a", fixture: "a", centre: { x: 0, y: 0, z: 0 }, half: { x: 1, y: 1, z: 1 } }], links: [] };
+  it("cada humano es un nodo de la categoría «Personajes» donde está ahora, que se reconoce como persona", () => {
+    const m = withPeople(map, [{ id: "karen", name: "Karen", desc: "Tribunal · volando", at: { x: 5, y: 2, z: -3 } }]);
+    expect(m.nodes).toHaveLength(2);
+    const k = m.nodes[1]!;
+    expect(k).toMatchObject({ label: "Karen", category: PEOPLE_CATEGORY, centre: { x: 5, y: 2, z: -3 }, desc: "Tribunal · volando" });
+    expect(personOf(k)).toBe("karen");
+    expect(personOf(m.nodes[0]!)).toBeUndefined();
+    expect(PEOPLE_CATEGORY).toBe("Personajes");
+  });
+  it("sin humanos, el mapa queda igual", () => expect(withPeople(map, [])).toBe(map));
 });

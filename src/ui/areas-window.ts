@@ -1,4 +1,4 @@
-import { scopeOfNode, type AreaMap, type AreaNode, type AreaScope, type AreaVec } from "@modules/tasks/application/areas";
+import { personOf, PEOPLE_CATEGORY, scopeOfNode, withPeople, type AreaMap, type AreaPerson, type AreaNode, type AreaScope, type AreaVec } from "@modules/tasks/application/areas";
 import type { Vehicle } from "@modules/tasks/application/task-list";
 import { settings } from "./settings-store";
 import { onCloseRequest, windowState } from "./hud-windows";
@@ -21,7 +21,13 @@ export interface AreasDeps {
   at?(): string | undefined;
   /** Take her there, by the real way or by teleport (the shared setting). */
   go(node: AreaNode, map: AreaMap): void;
-  /** The window's own names and HUD id: Áreas by default; the workday's Misiones reuses it (Berón 2026-11-18). */
+  /**
+   * The humans of the place where they are now (Berón ronda 5): the extra chip «Personajes» lists them, and «Ir» takes
+   * her to where that one is (`goPerson`, with the person's id). Without it, no chip.
+   */
+  people?(): readonly AreaPerson[];
+  goPerson?(id: string): void;
+  /** The window's own names and HUD id: Mapa by default (it was «Áreas» until ronda 5); the workday's Misiones reuses it (Berón 2026-11-18). */
   readonly kind?: { readonly title: string; readonly window: HudWindow; readonly bodyClass: string; readonly className: string };
   /**
    * A level that is one place: the name of the whole («Todo el santuario»). Its gear holds only Viaje/Teletransporte
@@ -70,7 +76,7 @@ const split = (label: string) => {
 };
 
 /**
- * «Áreas» of the tree menu (Berón, 2026-11-18; reglas.md §5.8, docs/design/areas.md): the map window
+ * «Mapa» (until ronda 5 «Áreas») of the tree menu (Berón, 2026-11-18; reglas.md §5.8, docs/design/areas.md): the map window
  * (map-window.ts), the same as Navigation. On top, a 3D map of the vehicle she is in (Starship, the station or
  * the LM), each area a box of the real plan and the hatches as lines; a finger drags to turn it and pinches to
  * zoom (reglas.md §5.7, its one exception; no joystick or buttons on it). Under it, the areas
@@ -96,8 +102,9 @@ export class AreasWindow {
     root: HTMLElement,
     private readonly d: AreasDeps,
   ) {
-    this.k = d.kind ?? { title: "Áreas", window: "areas", bodyClass: "in-areas", className: "" };
+    this.k = d.kind ?? { title: "Mapa", window: "areas", bodyClass: "in-areas", className: "" };
     const t = this.k.title.toLowerCase();
+    const of = this.of;
     this.win = new MapWindow(root, {
       className: `areas-window ${this.k.className}`,
       label: this.k.title,
@@ -105,8 +112,8 @@ export class AreasWindow {
       hint: "Arrastra para girar · toca un área",
       view: d.view ?? { yaw: 0.6, elevation: 0.75, zoom: 1 },
       limits: { turnPerPx: 0.01, minElevation: 0.02, minZoom: 0.5, maxZoom: 12 },
-      gear: { className: "ar-view", label: `Ajustes de ${t}`, backLabel: `Volver al mapa de ${t}`, settingsClass: "ar-settings tb-settings" },
-      closeLabel: `Cerrar ${t}`,
+      gear: { className: "ar-view", label: `Ajustes ${of}`, backLabel: t === "mapa" ? "Volver al mapa" : `Volver al mapa de ${t}`, settingsClass: "ar-settings tb-settings" },
+      closeLabel: `Cerrar ${t === "mapa" ? "el mapa" : t}`,
       side: `<div class="nav-card ar-side"></div>`,
       draw: (g, w, h) => this.draw(g, w, h),
       tap: (x, y) => this.pickAt(x, y),
@@ -123,6 +130,12 @@ export class AreasWindow {
 
   get visible(): boolean {
     return this.win.visible;
+  }
+
+  /** «del mapa», «de misiones»: the window's name after «Ajustes». */
+  private get of(): string {
+    const t = this.k.title.toLowerCase();
+    return t === "mapa" ? "del mapa" : `de ${t}`;
   }
 
   /** How the map is seen and what is picked (read by the journeys, tools/experiencia/tareas-ajustes.mjs). */
@@ -201,11 +214,13 @@ export class AreasWindow {
     return !sc || scope?.[sc.kind] === sc.id;
   }
   /** The nodes shown: those of the chosen scope and category. */
+  /** The nodes in scope (the people go with every scope: they are where they are). */
   private inScope(): AreaNode[] {
-    return (this.shown?.nodes ?? []).filter((n) => this.fits(n.scope));
+    return (this.shown?.nodes ?? []).filter((n) => personOf(n) !== undefined || this.fits(n.scope));
   }
+  /** «Todas» is the areas; «Personajes», only the people. */
   private visibleNodes(): AreaNode[] {
-    return this.inScope().filter((n) => !this.category || n.category === this.category);
+    return this.inScope().filter((n) => (this.category ? n.category === this.category : personOf(n) === undefined));
   }
 
   private onClick(t: HTMLElement): void {
@@ -246,22 +261,26 @@ export class AreasWindow {
     const node = area && this.shown?.nodes.find((n) => n.id === area.dataset.area);
     if (node && this.shown) {
       const map = this.shown;
+      const who = personOf(node);
       this.close();
-      this.d.go(node, map);
+      if (who !== undefined) this.d.goPerson?.(who);
+      else this.d.go(node, map);
     }
   }
 
   private render(): void {
     const settingsView = this.win.settingsShown;
-    const t = this.k.title.toLowerCase();
-    this.el.setAttribute("aria-label", settingsView ? `Ajustes de ${t}` : this.k.title);
+    this.el.setAttribute("aria-label", settingsView ? `Ajustes ${this.of}` : this.k.title);
     this.el.classList.toggle("ar-in-settings", settingsView);
     if (settingsView) {
       const map = this.d.map(this.vehicle());
-      this.win.settingsBox!.innerHTML = `<h2 class="ar-title">Ajustes de ${t}</h2>${this.whole ? "" : vehicleHtml("ar-s-vehicle", this.d.here(), undefined, false)}${this.scopeHtml(map)}${this.d.travel ? `${travelHtml("ar-s-travel", this.d.travel.get(), this.d.travel.heading)}<small class="tb-travel-help">${esc(this.d.travel.help)}</small>` : `${travelHtml("ar-s-travel")}<small class="tb-travel-help">Los mismos ajustes que en Tareas.</small>`}`;
+      this.win.settingsBox!.innerHTML = `<h2 class="ar-title">Ajustes ${this.of}</h2>${this.whole ? "" : vehicleHtml("ar-s-vehicle", this.d.here(), undefined, false)}${this.scopeHtml(map)}${this.d.travel ? `${travelHtml("ar-s-travel", this.d.travel.get(), this.d.travel.heading)}<small class="tb-travel-help">${esc(this.d.travel.help)}</small>` : `${travelHtml("ar-s-travel")}<small class="tb-travel-help">Los mismos ajustes que en Tareas.</small>`}`;
       return;
     }
-    this.shown = this.d.map(this.vehicle());
+    const map = this.d.map(this.vehicle());
+    // Her people where they are now (only in the place she is in).
+    const people = map && this.d.people && map.vehicle === this.d.here() ? this.d.people() : [];
+    this.shown = map && withPeople(map, people);
     this.sel.keep();
     this.renderSide(true);
     this.win.draw();
@@ -302,10 +321,12 @@ export class AreasWindow {
       }
       // The category chips (Berón 2026-11-19: «en la lista de áreas nos faltan los filtros de categoría»).
       const scoped = this.inScope();
-      const cats = [...new Set(scoped.map((n) => n.category).filter((c): c is string => !!c))];
+      // «Personajes» (the people, Berón ronda 5) always last.
+      const cats = [...new Set(scoped.map((n) => n.category).filter((c): c is string => !!c))].sort((a, b) => Number(a === PEOPLE_CATEGORY) - Number(b === PEOPLE_CATEGORY));
       if (this.category && !cats.includes(this.category)) this.category = "";
       const chip = (c: string, text: string, k: number) => `<button class="chip ${this.category === c ? "on" : ""}" data-cat="${esc(c)}" aria-pressed="${this.category === c}">${esc(text)} <small>${k}</small></button>`;
-      const chips = cats.length > 1 ? `<div class="chips tb-chips ar-chips">${chip("", "Todas", scoped.length)}${cats.map((c) => chip(c, c, scoped.filter((n) => n.category === c).length)).join("")}</div>` : "";
+      const areas = scoped.filter((n) => personOf(n) === undefined).length;
+      const chips = cats.length > 1 ? `<div class="chips tb-chips ar-chips">${chip("", "Todas", areas)}${cats.map((c) => chip(c, c, scoped.filter((n) => n.category === c).length)).join("")}</div>` : "";
       const options: MapOption[] = this.visibleNodes().map((n) => {
         const { name, sub } = split(n.label);
         const here = n.id === at;
@@ -318,7 +339,7 @@ export class AreasWindow {
           sub: [sub, n.code].filter(Boolean).join(" · ") || undefined,
           desc: n.desc,
           action: "Ir",
-          actionLabel: `Ir a ${n.label}${here ? " (aquí)" : ""}`,
+          actionLabel: personOf(n) !== undefined ? `Ir donde está ${n.label}` : `Ir a ${n.label}${here ? " (aquí)" : ""}`,
           pickLabel: `Ver ${n.label} en el mapa`,
           ...own,
         } as MapOption;

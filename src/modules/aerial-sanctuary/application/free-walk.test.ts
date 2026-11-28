@@ -13,7 +13,7 @@ const W: WalkWorld = {
   solids: [{ x0: -2, x1: 2, z0: -6, z1: -4, y0: 0, y1: 1.5 }],
 };
 const at = (x: number, y: number, z: number, area = "suelo"): Body => ({ x, y, z, motion: "gravedad", area });
-const run = (w: FreeWalk, b: Body, s: number, i = { forward: 1, right: 0, yaw: 0, pitch: 0, run: false }) => {
+const run = (w: FreeWalk, b: Body, s: number, i: { forward: number; right: number; yaw: number; pitch: number; run: boolean; gear?: number } = { forward: 1, right: 0, yaw: 0, pitch: 0, run: false }) => {
   for (let t = 0; t < s; t += 0.05) {
     const c = w.carry(0.05, b);
     b = c.body;
@@ -27,6 +27,12 @@ describe("andar, correr, saltar, trepar y caer: lo mismo en cada nivel con grave
     const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
     expect(run(w, at(0, 0, 20), 1).z).toBeCloseTo(20 - 1.6, 1);
     expect(run(w, at(0, 0, 20), 1, { forward: 1, right: 0, yaw: 0, pitch: 0, run: true }).z).toBeCloseTo(20 - SPRINT_MS, 0);
+  });
+
+  it("corriendo, la marcha multiplica el esprint (x3: el triple; ronda 5); andando no cuenta", () => {
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    expect(run(w, at(0, 0, 40), 1, { forward: 1, right: 0, yaw: 0, pitch: 0, run: true, gear: 3 }).z).toBeCloseTo(40 - 3 * SPRINT_MS, 0);
+    expect(run(w, at(0, 0, 20), 1, { forward: 1, right: 0, yaw: 0, pitch: 0, run: false, gear: 9 }).z).toBeCloseTo(20 - 1.6, 1);
   });
 
   it("salta solo con los pies en el suelo, y el salto acaba", () => {

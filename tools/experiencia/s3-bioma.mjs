@@ -17,13 +17,13 @@ import { lookAt, tilt, walkTo } from "./s3-detalle.mjs";
 /** Áreas on the area's own island (the gear's island list: the pupa is on the training island, the zones on the air island), then «Ir». */
 async function goArea(j, id, title) {
   const island = id.split(":")[0];
-  await j.tap(".areas-btn", "Áreas");
-  await j.tap(".areas-window .ar-view", "Ajustes de áreas");
+  await j.tap(".areas-btn", "Mapa");
+  await j.tap(".areas-window .ar-view", "Ajustes del mapa");
   const isl = `.areas-window [data-vehicle="${island}"]`;
   if (await j.page.locator(isl).count()) await j.tap(isl, `Isla: ${island}`);
   const all = '.areas-window [data-scope-kind=""][data-scope-id=""]';
   if (await j.page.locator(all).count()) await j.tap(all, "Todo: la isla");
-  await j.tap(".areas-window .ar-view", "Volver al mapa de áreas");
+  await j.tap(".areas-window .ar-view", "Volver al mapa");
   await j.tap(`.areas-window [data-pick="${id}"]`, `${title} en el mapa`);
   const ok = await j.tap(`.areas-window [data-area="${id}"]`, `Ir: ${title}`);
   for (let i = 0; i < 40 && (await j.page.evaluate(() => window.codeshipS3.mode)) !== "libre"; i++) await j.page.waitForTimeout(500);
@@ -107,7 +107,7 @@ export async function s3Bioma(j) {
   await j.tap(".s3-tasks", "Tareas");
   await j.taskSettings({ travel: "viaje" });
   await j.tap(".task-board .tb-close, .task-board [aria-label='Cerrar tareas']", "Cerrar tareas").catch(() => {});
-  await j.tap(".areas-btn", "Áreas");
+  await j.tap(".areas-btn", "Mapa");
   await j.tap('.areas-window [data-pick="entrenamiento:pupa"]', "La pupa en el mapa");
   went = (await j.tap('.areas-window [data-area="entrenamiento:pupa"]', "Ir: la pupa, andando")) && went;
   const pierEnd = await p.evaluate(() => window.codeshipS3.layout.graph.points.filter((q) => q.id.startsWith("entrenamiento:pupa:muelle")).at(-1));

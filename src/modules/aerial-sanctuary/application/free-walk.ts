@@ -1,5 +1,6 @@
 import { blocked, dropTo, floorAt, step, SWIM_BODY_M, waterAt, type Body, type Floor, type WalkWorld } from "../domain/walk";
 import { climbTarget, GRAVITY_MS2, type Climb } from "@modules/sanctuary-one/domain/climb";
+import { gearShift, type Gear } from "../domain/gears";
 import { JUMP_V0_MS, jumpAt, LAND_S, SPRINT_MS, STANDING_JUMP_MS, SWIM_SPRINT_MS, type JumpStage } from "@modules/sanctuary-one/domain/effort";
 
 /**
@@ -33,6 +34,8 @@ export interface WalkInput {
   readonly pitch: number;
   /** Correr (B) on. */
   readonly run: boolean;
+  /** Running on foot: the gear (x1 the sprint; domain/gears.ts), 1 if absent. The water and the jumps keep x1. */
+  readonly gear?: number;
 }
 
 /** Climbing up: hands first, then she pulls herself up, s. */
@@ -46,6 +49,13 @@ export class FreeWalk {
   readonly climbed: Floor[] = [];
   /** Where her body faces (the way she last moved on foot), for the third-person view. */
   facing: number;
+  /** Her running gear (◀ ▶ with Correr on: domain/gears.ts), kept for the next run in the session. */
+  gear: Gear = 1;
+  /** One running gear up (+1) or down (−1), stopping at x1 and x9. */
+  shiftGear(dir: 1 | -1): Gear {
+    this.gear = gearShift(this.gear, dir);
+    return this.gear;
+  }
   /** Her gait's phase (a cycle every ~2,1 m walking; ~2,25 cycles/s sprinting). */
   stride = 0;
   private jumpT = -1;
@@ -231,7 +241,7 @@ export class FreeWalk {
   move(dt: number, b: Body, i: WalkInput): Body {
     if (!i.forward && !i.right) return b;
     const swim = b.motion === "agua";
-    const speed = (swim ? (i.run ? (this.speeds.swimRun ?? SWIM_SPRINT_MS) : this.speeds.swim) * (this.speeds.current?.(b.area) ?? 1) : i.run ? (this.speeds.run ?? SPRINT_MS) : this.speeds.walk) * dt;
+    const speed = (swim ? (i.run ? (this.speeds.swimRun ?? SWIM_SPRINT_MS) : this.speeds.swim) * (this.speeds.current?.(b.area) ?? 1) : i.run ? (this.speeds.run ?? SPRINT_MS) * (i.gear ?? this.gear) : this.speeds.walk) * dt;
     // Swimming, looking up or down tilts her way: less of it ahead, the rest up or down (Berón 2026-11-22: «en el globo
     // de agua no puedo nadar»: straight up she went as fast ahead as up, and out of the nozzle's side).
     const ahead = swim ? Math.cos(i.pitch) : 1;

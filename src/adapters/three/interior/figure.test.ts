@@ -72,4 +72,24 @@ describe("CubeFigure on Cold Sanctuary's skeleton (docs/design/esqueleto.md)", (
     expect(f.contacts()).toBeUndefined();
     expect(boxes(f)).toEqual(fresh);
   });
+
+  it("flies with the swim (gravedad-s3.md): laid along her way at her middle, upright climbing straight up, floating still", () => {
+    const f = new CubeFigure(0xe8b48f, 0x2f7f8f, 0xb9a3d9, true);
+    for (let i = 0; i < 60; i++) {
+      f.fly(i * 0.1, true, { climb: 0 });
+      f.update(0.05, 10);
+    }
+    expect(f.root.rotation.x).toBeCloseTo(Math.PI / 2, 2);
+    expect(f.root.position.y).toBeCloseTo(0.9, 2);
+    for (let i = 0; i < 60; i++) {
+      f.fly(i * 0.1, true, { climb: Math.PI / 2, superhero: true });
+      f.update(0.05, 10);
+    }
+    expect(f.root.rotation.x).toBeCloseTo(0, 2);
+    for (let i = 0; i < 60; i++) {
+      f.fly(i * 0.1, false);
+      f.update(0.05, 10);
+    }
+    expect(f.root.rotation.x).toBeCloseTo(0, 2);
+  });
 });

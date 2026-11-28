@@ -219,7 +219,7 @@ function band(cx: number, cz: number, a: number, b: number, y0: number, y1: numb
  * four castles: decks in their team's colour, red posts, see-through rail panels, the towers' roofs and the yellow
  * tube slides down to the ring. The treasures are named meshes (`tesoro-<team>`) the game moves.
  */
-function crown(cx: number, cz: number, c: CrownShape): THREE.Group {
+function crown(cx: number, cz: number, c: CrownShape, onTrunk = true): THREE.Group {
   const g = new THREE.Group();
   g.name = "cima-residencia";
   const put = (geos: THREE.BufferGeometry[], m: THREE.Material, name: string) => {
@@ -229,7 +229,10 @@ function crown(cx: number, cz: number, c: CrownShape): THREE.Group {
     g.add(mesh);
   };
   const y = c.y;
-  put(band(cx, cz, TRUNK_OUT, CROWN.castles, y - 0.6, y - 0.02).map(woodUV), woodMat(0x9a6a40), "cima-losa");
+  // Its slab, open where the trunk comes up; born from a wall (sanctuary 3's hall) it has no trunk: whole.
+  const slab = band(cx, cz, TRUNK_OUT, CROWN.castles, y - 0.6, y - 0.02);
+  if (!onTrunk) slab.push(box(cx - TRUNK_OUT, cx + TRUNK_OUT, y - 0.6, y - 0.02, cz - TRUNK_OUT, cz + TRUNK_OUT));
+  put(slab.map(woodUV), woodMat(0x9a6a40), "cima-losa");
   put(band(cx, cz, CROWN.castles, CROWN.half, y - 0.6, y + 0.05), mat(0x5f8a46), "cima-jardin");
   put(band(cx, cz, CROWN.walk, CROWN.arena, y, y + 0.25), mat(0x3f6fb5, { roughness: 0.95 }), "ring-colchon");
   // The pillows: a few hundred, scattered on the mattress (fixed by a hash, so every visit is the same).
@@ -290,19 +293,6 @@ function crown(cx: number, cz: number, c: CrownShape): THREE.Group {
 /** A model's material, as sanctuary 1 draws it (glowing, wood or plain, over its vertex colours). */
 function modelMaterial(d: ModelDef, tint?: number): THREE.Material {
   return d.glow ? new THREE.MeshBasicMaterial({ color: tint ?? 0xffffff, vertexColors: true }) : d.wood ? woodMat(tint ?? d.color, { vertexColors: true }) : mat(tint ?? 0xffffff, { vertexColors: true });
-}
-
-/**
- * A model of sanctuary 1's catalogue drawn as sanctuary 1 draws it, once per matrix (sanctuary 3's residence on the
- * wall: its rooms turned onto the wall, adapters/three/s3-residencia.ts). The same geometry and material, never a copy.
- */
-export function modelInstances(id: string, matrices: readonly THREE.Matrix4[]): THREE.InstancedMesh {
-  const d = model(id);
-  const mesh = new THREE.InstancedMesh(geometryOf(d), modelMaterial(d), matrices.length);
-  matrices.forEach((m, i) => mesh.setMatrixAt(i, m));
-  mesh.name = `modelo-${id}`;
-  mesh.userData = { category: d.category, group: d.group, model: d.id };
-  return mesh;
 }
 
 export interface S1Scene {
@@ -383,7 +373,14 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
       frame.push(woodUV(g));
     }
   }
-  for (const t of L.towers) if (t.cima) root.add(crown(t.x, t.z, t.cima));
+  // Each crown at its own square: on its trunk's top, or where it was built (a wall of sanctuary 3's hall, Berón
+  // 2026-11-28: «parece que se le ha quitado la base y con ello la plaza»: it was drawn round the trunk).
+  for (const t of L.towers) {
+    if (!t.cima) continue;
+    const cx = (t.cima.rect.x0 + t.cima.rect.x1) / 2;
+    const cz = (t.cima.rect.z0 + t.cima.rect.z1) / 2;
+    root.add(crown(cx, cz, t.cima, Math.hypot(cx - t.x, cz - t.z) < 1));
+  }
   add(slabs, woodMat(0x9a6a40), "losas");
   add(slabsRing, woodMat(0x7a5232), "anillos");
   add(frame, woodMat(0x6b4526), "armazon");

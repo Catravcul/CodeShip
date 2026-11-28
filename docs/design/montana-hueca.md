@@ -53,11 +53,11 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
 - **Agua clara**: el lago se dibuja con el mar del santuario 1 en modo claro (`buildS1Scene` `sea.clear`): desde arriba se
   ve el fondo de arena y las larvas; bajo el agua, la vista «claro».
 - **Centro libre** (`CENTRE_FREE_M` 45 m, E16): ahí está la pupa de la abeja ([pupa-abeja.md](pupa-abeja.md)).
-- **Andén de los muros** (`SHORE`, área `entrenamiento:orilla`): una franja de roca al nivel del lago al pie de los muros
-  (de 600 m del centro al muro), bajo los pisos que nacen de ellos; en ella atracan las compuertas y está el pie de la
-  residencia. Sin fauna ni plantas.
+- **Al pie de los muros, agua** (`SHORE`, la franja de 600 m del centro al muro): el andén de roca se retiró (2026-11-28,
+  «he visto que quedó en anillos de tierra en el borde la pirámide, quitarlo»); solo los muelles de las compuertas. Sin
+  fauna ni plantas.
 - **Isla central** (`ISLE`, área `entrenamiento:isla`): una isla artificial redonda de 280 m de radio alrededor de la
-  pupa, al nivel del lago, hecha de franjas de tierra de 8 m: el suelo de los insectos gigantes con sus colonias, las
+  pupa, al nivel del lago, hecha de franjas de **hierba** de 8 m (2026-11-28: «debería ser de hierba no?»): el suelo de los insectos gigantes con sus colonias, las
   plantas en seis anillos, el bosque del Carbonífero más espeso y el criadero ([santuario3-estructura.md](santuario3-estructura.md)
   §9–§10); su estación de alfombras en la orilla sur. El lago queda como un anillo claro entre la isla y los árboles
   (las larvas, en él). Islas así no existen dentro de montañas: es ficción, como la nave.
@@ -117,9 +117,11 @@ a su piso del santuario 1, y el cartel dice el nombre de ese piso (Hospital, Lab
 **Árboles colosales, columnas** (Berón: «los edificios vuelven a reemplazarse por árboles colosales que sirven de
 columnas»): los siete árboles (los cinco del santuario 1 y los dos del entrenamiento, `TRAINING_TOWERS`) siguen con su
 tronco de agua, su acrílico y sus postes hasta el techo (`buildTowers` `trunkTo`, `columnTop`), con su puerta del suelo,
-sus ramas y sus puntas frutales, su base y la estación del pie. Por fuera los dibuja `adapters/three/s3-giant-trees.ts`:
-una corteza (cuadrado redondeado con estrías y textura de corteza) desde encima de la puerta del suelo hasta el techo,
-abierta como un capitel donde lo toca; raíces en el lago y una copa bajo el techo con hojas, frutos y flores. No tienen
+su base y la estación del pie; **sin ramas de agua ni puntas frutales** (2026-11-28: «los árboles colosales no tiene eso
+y nacen de la tierra bajo todo el agua»; `FloorPlacer.noBranches`). Por fuera los dibuja `adapters/three/s3-giant-trees.ts`:
+una corteza (cuadrado redondeado con estrías y textura de corteza) **desde el fondo del lago** hasta el techo, abierta como
+un capitel donde lo toca; raíces en el fondo, y a lo largo de todo el tronco **ramas de glicinia** (cada 22 m, 4–5 que
+suben, salen y se arquean hacia abajo) con hojas, racimos colgantes de flores lilas y vainas («estilo wisteria»). No tienen
 techo ni estación de copa propios; las alfombras los rodean (`carpetRoute`).
 
 **Los pisos nacen de los muros** (`data/pisos-pared.ts`; regla E2 en el santuario 3): `buildTowers` acepta un colocador
@@ -156,10 +158,12 @@ audiometría, las maquetas y los simuladores) siguen.
 gigantes»): insectario, colmenas y cámaras de cría, **en la isla central**, entre los insectos (`ISLE_ROOMS`); se llega
 con la alfombra de la isla.
 
-**Residencia en el muro norte** (Berón 2026-11-28; [gravedad-s3.md](gravedad-s3.md), regla E17): un piso gigante sobre
-el muro, del suelo de la orilla al techo, con las habitaciones de la residencia del santuario 1 tal cual (litera,
-mesilla, armario, esterilla) giradas para que su suelo sea el muro. Se llega volando o andando por la pared con el
-control gravitatorio; su estación de alfombras está en su pie. Allí se duerme (+8 h) en una litera de una habitación libre.
+**Residencia: el piso de los castillos** (Berón 2026-11-28: «la residencia anclada en la pared se puede quitar porque
+ahora tenemos el piso de los castillos de dormir naciendo de la pared… volver a importar el piso entero de sanctuary1»):
+la cima de Ciencias del santuario 1 entera (losa, plaza, ring de almohadas, jardín y los cuatro castillos), nacida del
+muro oeste a 30 m. Se dibujaba alrededor del tronco del árbol y no en su sitio (sin losa ni plaza): ahora en su cuadrado
+(`s1-models.ts` `crown`). Allí se duerme (+8 h) en un aposento libre y está el reto de la rutina de sueño
+(`CAMPUS_IN_S1.residencia`). La residencia del muro norte se retiró.
 
 **Servicios del campus en los pisos del santuario 1 que los hacen** (`CAMPUS_IN_S1`): comer en el comedor del piso 1 de Servicios (sentada a la mesa),
 clínica en el hospital de aislamiento, aulas y biblioteca en la cima de Ciencias, laboratorio en sus laboratorios,

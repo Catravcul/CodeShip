@@ -10,9 +10,11 @@ alfombra, no solo por Áreas». Sustituye al globo de nubes (2026-11-25), que fl
 con «Ir». Es la hermana del globo de agua del santuario 1 y su huevo de pulpo ([santuario1.md](santuario1.md)).
 
 **Jardín** (Berón 2026-11-28: «alrededor de la abeja se puede poner la tierra junto a los helechos gigantes para los
-insectos gigantes»): una franja de tierra de 16 m alrededor de la galería (`PUPA_RULES.island`, área
-`entrenamiento:pupa-jardin`), con helechos arborescentes *Psaronius* y calamites cada 9 m (`data/plantas-nave.ts`); el
-muelle la cruza. Ya no hay Starship en el lago.
+insectos gigantes»): una franja de 16 m alrededor de la galería (`PUPA_RULES.island`, área `entrenamiento:pupa-jardin`), de la hierba de la
+isla, con helechos arborescentes *Psaronius* y calamites cada 9 m (`data/plantas-nave.ts`). **Montada en la isla**
+(2026-11-28: «en la isla montar el contenedor de la abeja, puede tener tarima»): la galería es una tarima de 0,18 m
+(`TARIMA`) sobre la hierba; se llega andando por la isla desde su estación de alfombras. El muelle hasta el pie del
+árbol más cercano se retiró (se solapaba con la isla). Ya no hay Starship en el lago.
 
 ## Dónde está el código
 

@@ -5,8 +5,8 @@ import { GATE_H_M } from "./bioma-island";
 import { GARDINER, GLYPH_PHRASES, OLYMPIANS, PLANETS, SOLAR, WALL_ART, WALL_LEN, facePoint, insideFace, solarGroup, wallArt, wallPoint, wallRectOf } from "./muros-nave";
 
 const L = buildLayout(1);
-const res = L.hollow.residencia.board;
-const keep = wallRectOf(res);
+/** What stands on a wall high enough to cover the art (as the scene keeps it free: adapters/three/s3-mountain.ts). */
+const keep = L.world.floors.flatMap((f) => wallRectOf({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y0: f.y - 2, y1: f.y + 8 }).filter((r) => r.y1 > WALL_ART.register.y0 - 10));
 
 describe("El arte de los muros de la nave (montana-hueca.md)", () => {
   it("los paneles son más grandes que antes (24 m de baldosa) y los registros caen en sus juntas", () => {
@@ -16,8 +16,8 @@ describe("El arte de los muros de la nave (montana-hueca.md)", () => {
     expect((WALL_ART.register.y1 - NAVE.bottomY) % WALL_ART.panelM).toBe(0);
   });
 
-  it("la residencia está en el muro norte y ninguna placa ni la cornisa la tocan", () => {
-    expect(keep.map((k) => k.wall)).toEqual([2]);
+  it("los pisos nacidos de los muros quedan bajo el registro: ninguna placa ni la cornisa los tocan (la residencia del muro se retiró)", () => {
+    expect(keep).toEqual([]);
     const art = wallArt(keep);
     for (const p of [...art.plaques, ...art.cornice]) {
       const hit = keep.some((k) => k.wall === p.wall && p.u0 < k.u1 && k.u0 < p.u1 && p.y0 < k.y1 && k.y0 < p.y1);
@@ -25,20 +25,20 @@ describe("El arte de los muros de la nave (montana-hueca.md)", () => {
     }
   });
 
-  it("a intervalos: tres placas por muro (dos en el norte, a los lados de la residencia), con pared desnuda entre ellas", () => {
+  it("a intervalos: tres placas por muro, con pared desnuda entre ellas", () => {
     const art = wallArt(keep);
-    expect(art.plaques.length).toBe(11);
+    expect(art.plaques.length).toBe(12);
     for (let w = 0; w < 4; w++) {
       const on = art.plaques.filter((p) => p.wall === w).sort((a, b) => a.u0 - b.u0);
-      expect(on.length, `muro ${w}`).toBe(w === 2 ? 2 : 3);
+      expect(on.length, `muro ${w}`).toBe(3);
       for (let i = 1; i < on.length; i++) expect(on[i]!.u0 - on[i - 1]!.u1).toBeGreaterThanOrEqual(2 * WALL_ART.panelM);
       // Less than half the register is covered: intervals, not the whole wall.
       expect(on.reduce((s, p) => s + p.u1 - p.u0, 0)).toBeLessThan(WALL_LEN / 2);
     }
-    // The north wall's plaques flank the residence, symmetric about the middle.
-    const n = art.plaques.filter((p) => p.wall === 2);
+    // The north wall's plaques, under the sun: hieroglyphs, symmetric about the middle.
+    const n = art.plaques.filter((p) => p.wall === 2).sort((a, b) => a.u0 - b.u0);
     expect(n.every((p) => p.kind === "egipcio")).toBe(true);
-    expect(n[0]!.u0 + n[1]!.u1).toBe(WALL_LEN);
+    expect(n[0]!.u0 + n[2]!.u1).toBe(WALL_LEN);
   });
 
   it("jeroglíficos y dioses alternan en cada muro; cada frase y cada uno de los doce olímpicos se ve", () => {
@@ -66,7 +66,7 @@ describe("El arte de los muros de la nave (montana-hueca.md)", () => {
     expect(WALL_ART.register.y1).toBeLessThan(NAVE.wallTopY - WALL_ART.cornice.h);
   });
 
-  it("el sol y sus ocho planetas en la cara norte del techo, dentro de ella y por encima de la residencia", () => {
+  it("el sol y sus ocho planetas en la cara norte del techo, dentro de ella y por encima de los muros", () => {
     const g = solarGroup();
     expect(g.face).toBe(2);
     expect(g.planets.map((p) => p.id)).toEqual(PLANETS.map((p) => p.id));
@@ -81,7 +81,7 @@ describe("El arte de los muros de la nave (montana-hueca.md)", () => {
         expect(Math.hypot(a.u - b.u, a.v - b.v), `${a.id} ${b.id}`).toBeGreaterThan(a.outer + b.outer + 4);
       }
     const low = facePoint(2, 0, SOLAR.v - SOLAR.orbits.at(-1)!);
-    expect(low.y).toBeGreaterThan(res.y1 + 30);
+    expect(low.y).toBeGreaterThan(NAVE.wallTopY);
     // Its points lie on the roof.
     const p = facePoint(2, 100, 300);
     expect(p.y).toBeCloseTo(ceilingAt(p.x, p.z), 6);
@@ -99,8 +99,6 @@ describe("El arte de los muros de la nave (montana-hueca.md)", () => {
   });
 
   it("los pisos de la nave hoy no tocan el registro: están todas las placas", () => {
-    const k = [...keep];
-    for (const f of L.world.floors) k.push(...wallRectOf({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y0: f.y - 2, y1: f.y + 8 }).filter((r) => r.y1 > WALL_ART.register.y0 - 10));
-    expect(wallArt(k).plaques.length).toBe(11);
+    expect(wallArt(keep).plaques.length).toBe(12);
   });
 });

@@ -1,4 +1,5 @@
 import type { Telemetry } from "@modules/flight/application/flight-computer";
+import { needsRowsHtml } from "./corner-hud";
 
 const fmt = (v: number, d = 1) => v.toFixed(d);
 const dist = (m: number) => (Math.abs(m) >= 1000 ? `${fmt(m / 1000, 2)} km` : `${fmt(m, 0)} m`);
@@ -39,6 +40,7 @@ export class Hud {
       <div class="row ${t.hullIntegrity < 0.5 ? "warn" : ""}">Casco ${fmt(t.hullIntegrity * 100, 0)}%${t.landed ? " · anclada" : ""}</div>
       <div class="row ${assist ? "ok" : "warn"}">Asistente de rotación ${assist ? "ON" : "OFF"}</div>
       <div class="row thrust ${thrust ? "on" : ""}">${thrust ? `▶ ${thrust}` : "propulsores en reposo"} <span class="ins">THRUST</span></div>
-      ${unreadMissions ? `<div class="row small mail">● ${unreadMissions === 1 ? "Novedad" : `${unreadMissions} novedades`} en Misiones · en la nave de viaje</div>` : ""}`;
+      ${unreadMissions ? `<div class="row small mail">● ${unreadMissions === 1 ? "Novedad" : `${unreadMissions} novedades`} en Misiones · en la nave de viaje</div>` : ""}
+      ${needsRowsHtml()}`;
   }
 }

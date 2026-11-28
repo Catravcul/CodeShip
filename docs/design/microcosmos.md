@@ -99,6 +99,17 @@ dibujo), y eso ocurre haya reto o no.
   galaxia, como el GalaxyPortal de Cold Sanctuary) junto al final del Dromos.
 - **Ropa**: quitón y manto; exomis en la palestra y la pista; quitón corto para trabajar.
 
+## El portal (arreglo, Berón 2026-11-28)
+
+«En el microcosmos… no es posible salir de él por el portal: cuando me acerco no ofrece la opción de salir y se queda
+colgado». Dos fallos: (1) solo se salía al pisar 2,4 m alrededor del centro de un disco de ~5 m de radio y nunca salía
+el botón naranja; (2) al salir andando, el santuario 1 dibujaba el microcosmos recién liberado en el mismo fotograma
+(`micro.scene` de `undefined`), el bucle se paraba y la pantalla se quedaba congelada. Ahora (`domain/portal.ts`, con
+pruebas): a menos de 2,2 radios sale «Salir por el portal» en el botón naranja (Y); en su corazón (0,6 radios, pasados
+4 s desde la llegada) sale solo; y el bucle del santuario 1 deja de dibujarlo si salió durante su fotograma. La flecha,
+el haz y la ventana de Misiones son ya la guía compartida ([hud.md](hud.md)); su línea de lugar y las necesidades van
+en la esquina.
+
 ## Siguiente (propuesto)
 
 - Más microcosmos con el mismo patrón (p. ej. Hawthorne 2008, cuando Cold Sanctuary lo rehaga).

@@ -39,11 +39,18 @@ import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { model } from "@modules/sanctuary-one/data/catalog";
 import { areaCategory, capAt, CAPS } from "@modules/sanctuary-one/data/area-kinds";
 import { MISSIONS, type Mission } from "@modules/sanctuary-one/data/misiones";
-import { missionState } from "@modules/sanctuary-one/domain/workday-missions";
+import { missionState, rosterOf } from "@modules/sanctuary-one/domain/workday-missions";
+import { GuideArrow, GuideWindow, planLabel, planRect, planUnit } from "./ui/mission-guide";
+import { GuideBeacon } from "./adapters/three/guide-beacon";
+import { planBox } from "@modules/missions/domain/guia";
 import { applyReward, procedureReto, retoTag, retosFor, type Reto } from "@modules/sanctuary-one/application/challenges";
 import { retosWord } from "@modules/chores/domain/palabra";
 import { nearest, type Reachable } from "@modules/sanctuary-one/domain/reach";
 import { CrewMember } from "@modules/crew/domain/crew-member";
+import { CornerHud, cornerHud } from "./ui/corner-hud";
+import { AutoSave } from "@modules/saves/application/auto-save";
+import { TERRESTRE_LEVEL, type TerrestreState } from "@modules/saves/domain/terrestre-state";
+import { playSession, savedGames } from "./adapters/storage/saved-games";
 import { ChoreRun, type Chore } from "@modules/chores/domain/chore";
 import { stepAnimation } from "@modules/sanctuary-one/application/animations";
 import { STATIONS, stationWorld, type RetoAt } from "@modules/sanctuary-one/data/estaciones";
@@ -393,6 +400,8 @@ ui.className = "cab-ui";
 ui.innerHTML = `<div class="cab-where"></div><div class="cab-toast" role="status"></div>`;
 root.appendChild(ui);
 const whereEl = ui.querySelector<HTMLElement>(".cab-where")!;
+// The HUD corner: where-line and her needs, small words with no background (ui/corner-hud.ts, docs/design/hud.md).
+cornerHud(whereEl);
 const toast = ui.querySelector<HTMLElement>(".cab-toast")!;
 let toastFor = 0;
 function say(text: string, seconds = 4): void {
@@ -581,25 +590,6 @@ for (const ms of MISSIONS) {
   if (it && area) missionAt.set(ms.id, { it, i, area });
 }
 const REWARD_OF = (ms: Mission) => retosFor(model(ms.model), missionAt.get(ms.id)!.i)[ms.reto ?? 0]!;
-const missionsMap: AreaMap = {
-  vehicle: "santuario-1",
-  scopes: s1Scopes,
-  nodes: MISSIONS.filter((ms) => missionAt.has(ms.id)).map((ms) => {
-    const { it, area } = missionAt.get(ms.id)!;
-    return {
-      id: ms.id,
-      label: `${ms.title} (${area.label})`,
-      desc: "",
-      goal: area.id,
-      fixture: area.id,
-      centre: { x: it.x, y: it.y, z: it.z },
-      half: { x: 1, y: 1, z: 1 },
-      category: ms.category,
-      scope: { casquete: capAt(area.x, area.z), ...(area.link ? { edificio: area.link.tower } : {}) },
-    };
-  }),
-  links: [],
-};
 const hourText = (h: number) => `${Math.floor(h)}:${String(Math.floor((h % 1) * 60)).padStart(2, "0")}`;
 /** The mission she is walking to: its challenge opens when she arrives. */
 let missionGoing: Mission | undefined;
@@ -624,35 +614,82 @@ function arrived(): void {
   openReto(REWARD_OF(ms), (ok) => ok && doneToday.add(ms.id), { x: it.x, y: it.y, z: it.z, sy: model(it.model).size.y, modelId: it.model, rot: it.rot, plan: it.plan });
 }
 const REWARD_TEXT = { comida: "no pasar hambre", compania: "compañía", fuerza: "fuerza", salud: "salud" } as const;
-const missionsWindow = new AreasWindow(root, {
-  kind: { title: "Misiones", window: "misiones", bodyClass: "in-missions", className: "missions-window" },
-  here: () => "santuario-1",
-  map: () => missionsMap,
-  whole: "Todo el santuario",
-  scopeAt: s1ScopeAt,
-  view: S1_MAP_VIEW,
-  empty: "Ninguna misión aquí",
-  at: () => MISSIONS.find((ms) => missionState(ms.id, day, hour, MISSIONS, doneToday).open && (missionState(ms.id, day, hour, MISSIONS, doneToday) as { now: boolean }).now)?.id,
-  row: (n) => {
-    const ms = MISSIONS.find((q) => q.id === n.id)!;
-    const st = missionState(ms.id, day, hour, MISSIONS, doneToday);
-    const r = REWARD_OF(ms);
-    const here = body.area === missionAt.get(ms.id)!.area.id;
-    return {
-      tag: st.open && st.now ? `Ahora (${hourText(hour)})` : doneToday.has(ms.id) ? "Hecha" : undefined,
-      desc: `${r.chore.title} · ${r.chore.exercises.length} pasos · da ${REWARD_TEXT[r.reward]}`,
-      locked: st.open ? undefined : st.why,
-      action: here ? "Hacer" : "Ir",
-      actionLabel: `${here ? "Hacer" : "Ir a hacer"} ${ms.title}`,
-    };
-  },
-  go: (n) => doMission(MISSIONS.find((q) => q.id === n.id)!),
-});
-RootMenu.global({ className: "s1-missions-btn", icon: ICON.missions, label: "Misiones", window: "misiones", order: 1, pad: true }, () => missionsWindow.open()).show(true);
+/**
+ * The missions window is the mission guide (ui/mission-guide.ts, docs/design/guia-de-misiones.md; Berón 2026-11-28:
+ * «las misiones deben aprovechar el sistema y modal del microcosmos»): a coloured plan of the sanctuary with her
+ * missions of today numbered in their hours, then every mission with «Ir», its lock and why; and the arrow and the beam
+ * of light to the one she is on.
+ */
+const missionsWindow = new GuideWindow(root, { window: "misiones", bodyClass: "in-missions" });
+const MISSION_ICON: Record<Mission["category"], string> = { Comer: "🍽️", Cocinar: "🍳", Yoga: "🧘", Ejercicio: "🏋️", "Alimentar animales": "🐄", "Programar mentes": "🧠", Campo: "🌾", "Curar personas": "🩺", "Curar animales": "🐾", Plantas: "🌱", Limpieza: "🧹", Trabajo: "🛠️" };
+/** The sanctuary's plan for the guide: the sea, the caps and the land, and each tree's base with its name. */
+const s1Plan = (() => {
+  const ground = L.world.floors.filter((f) => Math.abs(f.y) < 3 && /^(hielo|tierra):/.test(f.area));
+  const box = planBox([...ground, ...L.towers.map((t) => t.base)]);
+  const u = planUnit(box);
+  const svg = [
+    // The ground comes in 5 m strips: each drawn with an edge of its colour so they join.
+    ...ground.map((f) => {
+      const c = f.area.startsWith("hielo") ? "#eef7fb" : "#9aa86a";
+      return planRect(f, c, `stroke="${c}" stroke-width="${(1.5 * u).toFixed(1)}"`);
+    }),
+    ...L.towers.map((t) => `<circle cx="${t.x.toFixed(1)}" cy="${t.z.toFixed(1)}" r="${((t.base.x1 - t.base.x0) / 2).toFixed(1)}" fill="#3a2c20" stroke="#8a6a42" stroke-width="${(2 * u).toFixed(1)}"/><circle cx="${t.x.toFixed(1)}" cy="${t.z.toFixed(1)}" r="${(8 * u).toFixed(1)}" fill="#5f8a3a"/>${planLabel(t.x, t.base.z0 - 4 * u, t.building, u, "#fff")}`),
+    planLabel(0, 0, "Mar de las ballenas", u, "#d8f0ff"),
+  ].join("");
+  return { box, ground: "#2f6f9a", svg };
+})();
+/** Her missions of today in their hours (the roster), then the rest. */
+function missionOrder(): Mission[] {
+  const mine = [...rosterOf(day, MISSIONS).entries()].sort((a, b) => a[0] - b[0]).map(([, id]) => MISSIONS.find((q) => q.id === id)!).filter((ms) => ms && missionAt.has(ms.id));
+  return [...new Set([...mine, ...MISSIONS.filter((ms) => missionAt.has(ms.id))])];
+}
+/** The mission she is on: the one she walks to, else the block's own now. */
+function activeMission(): Mission | undefined {
+  return missionGoing ?? MISSIONS.find((ms) => missionAt.has(ms.id) && (missionState(ms.id, day, hour, MISSIONS, doneToday) as { now?: boolean }).now);
+}
+function openMissions(): void {
+  const order = missionOrder();
+  const mine = new Set(rosterOf(day, MISSIONS).values());
+  const active = activeMission();
+  missionsWindow.open({
+    title: `Misiones · día ${day + 1} · ${hourText(hour)}`,
+    plan: s1Plan,
+    steps: order.map((ms) => {
+      const st = missionState(ms.id, day, hour, MISSIONS, doneToday);
+      const r = REWARD_OF(ms);
+      const { it, area } = missionAt.get(ms.id)!;
+      const here = body.area === area.id;
+      return {
+        icon: MISSION_ICON[ms.category],
+        text: ms.title,
+        detail: `${area.label} · ${r.chore.exercises.length} pasos · da ${REWARD_TEXT[r.reward]}`,
+        at: mine.has(ms.id) ? { x: it.x, z: it.z } : undefined,
+        state: doneToday.has(ms.id) ? "done" : ms === active ? "now" : "next",
+        locked: st.open ? undefined : st.why,
+        go: here ? "Hacer" : "Ir",
+      };
+    }),
+    me: { x: body.x, z: body.z },
+    onGo: (i) => doMission(order[i]!),
+  });
+}
+const missionArrow = new GuideArrow(ui);
+const missionBeacon = new GuideBeacon(1.5);
+scene.add(missionBeacon.root);
+/** Each frame: the arrow and the beam to the mission she is on (hidden on its floor and in a challenge). */
+function guideMission(dt: number, busy: boolean): void {
+  const ms = activeMission();
+  const at = ms && missionAt.get(ms.id);
+  const show = at && !busy && body.area !== at.area.id ? at.it : undefined;
+  missionBeacon.update(dt, show && { x: show.x, y: show.y, z: show.z });
+  missionArrow.point(body, show, yaw, ms ? MISSION_ICON[ms.category] : "");
+}
+RootMenu.global({ className: "s1-missions-btn", icon: ICON.missions, label: "Misiones", window: "misiones", order: 1, pad: true }, () => (missionsWindow.visible ? missionsWindow.close() : openMissions())).show(true);
 
 // --- What she can do here: the orange button under the menu (reglas.md §5.8) and the challenges -------------------
 /** Doménica's needs: the challenges' rewards (Berón: no pasar hambre, compañía, fuerza, salud). */
 const domenica = new CrewMember("Doménica", "domenica");
+CornerHud.crew = () => domenica;
 interface Thing extends Reachable {
   readonly i: number;
   readonly label: string;
@@ -994,7 +1031,7 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
   // The general buttons move onto the pad (Berón 2026-11-19: «los botones de config general pueden pasar a los nuevos
   // mandos»): + the day's missions, − the map of Áreas, capture the view (1.ª/3.ª persona), home the general settings
   // (Berón: «no debe abrir el menú árbol antiguo… enviar a la pantalla de inicio o abrir la modal de ajustes generales»).
-  plus: { label: "Misiones", open: () => missionsWindow.open() },
+  plus: { label: "Misiones", open: () => openMissions() },
   areas: () => areasWindow.open(),
   view: () => toggleView(),
   home: () => {
@@ -1097,8 +1134,11 @@ function frame(now: number): void {
   last = now;
   // Inside a microcosm: only it moves and is drawn (sanctuary 1 waits as it was).
   if (micro) {
-    micro.frame(dt);
-    renderer.render(micro.scene, camera);
+    // Its portal may take her back during its frame (leaveMicro): then nothing of it is drawn, and the loop goes on
+    // (it used to stop here on a disposed microcosm: «se queda colgado», Berón 2026-11-28).
+    const m = micro;
+    m.frame(dt);
+    if (micro === m) renderer.render(m.scene, camera);
     requestAnimationFrame(frame);
     return;
   }
@@ -1124,6 +1164,7 @@ function frame(now: number): void {
   movePeople(dt);
   moveAnimals(dt);
   updateAtHand(dt);
+  guideMission(dt, !!challenge);
   carpetsView.update(dt, wildT, body.x, body.y, body.z);
   domenica.tick((24 * dt) / S1_DAY_REAL_S / 24, 0.5, 1);
   if (toastFor > 0 && (toastFor -= dt) <= 0) toast.classList.remove("on");
@@ -1153,6 +1194,31 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyV" && !e.repeat && !(e.target as HTMLElement).closest("input, textarea")) toggleView();
 });
 // Test hook (tools/experiencia and live checks): the layout, the body and the bulk style switch.
+// --- Saving (docs/design/partidas.md): the day and hour, where she is and her needs, as in levels 3 and 6 ------------
+const book = savedGames();
+const autoSave = new AutoSave();
+const session = playSession();
+const slot = session.slotId;
+if (session.resume) {
+  const st = session.resume.state as TerrestreState;
+  day = st.day;
+  hour = st.hour;
+  body = placeAt(near(st.at.x, st.at.z), st.at.x, st.at.y + 0.01, st.at.z) ?? body;
+  if (typeof st.yaw === "number") yaw = st.yaw;
+  domenica.restore(st.member);
+  say(`Partida ${session.resume.id} recuperada: ${session.resume.summary.place}`, 5);
+}
+function saveNow(): boolean {
+  autoSave.saved(performance.now() / 1000);
+  if (!slot || micro) return false;
+  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() } };
+  const r = book.save(slot, { level: TERRESTRE_LEVEL, boardDay: day, summary: { vehicle: "Santuario 1", place: areaById.get(body.area)?.label ?? "Hielo" }, state });
+  return r.ok;
+}
+autoSave.saved(performance.now() / 1000);
+setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
+document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
+window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { crownPlay, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: () => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[0]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: () => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[0]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

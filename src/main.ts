@@ -44,6 +44,7 @@ import { STORY } from "@modules/story/data/nevaeh";
 import type { Plant } from "@modules/garden/domain/plant";
 import { seededRandom } from "./content/random";
 import { Interior } from "./interior";
+import { CornerHud } from "./ui/corner-hud";
 import { ShipBay } from "./ship-bay";
 import { NanoNet } from "@modules/nano-net/domain/network";
 import { NanoNetOps } from "@modules/nano-net/application/operations";
@@ -262,6 +263,8 @@ const nav = new Navigator(
 const habitat = new Habitat(seededRandom(2026), 3, ship, "Doménica", REAL_ONLY ? [] : MACHINES);
 // Nevaeh writes to Doménica through the ship's radio (story rescued from the 2023 draft).
 habitat.mailbox = new Mailbox(STORY);
+// Her needs in the HUD corner of every room (ui/corner-hud.ts, docs/design/hud.md).
+CornerHud.crew = () => habitat.crew;
 // The nano_net: a persuaded Bennu can become a core (docs/design/nano-net.md).
 // Nevaeh's main missions and the side missions (docs/design/misiones.md). Rewards go to the station.
 // Nevaeh's credits: a first stipend, then what each mission pays (spent on imports).

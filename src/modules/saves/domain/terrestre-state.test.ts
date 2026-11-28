@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { checkTerrestreState } from "./terrestre-state";
+import { CrewMember } from "@modules/crew/domain/crew-member";
+
+describe("sanctuary 1's saved state (level 1)", () => {
+  const ok = { day: 2, hour: 9.5, at: { x: 10, y: 0, z: -4, area: "hielo:Norte" }, yaw: 1 };
+
+  it("resumes with the day, the hour and where she is; her needs are optional", () => {
+    expect(checkTerrestreState(ok)).toBeUndefined();
+    expect(checkTerrestreState({ ...ok, member: new CrewMember("Doménica").snapshot() })).toBeUndefined();
+  });
+
+  it("says why a broken one cannot be resumed", () => {
+    expect(checkTerrestreState(null)).toBe("sin estado");
+    expect(checkTerrestreState({ ...ok, hour: 24 })).toBe("sin día ni hora");
+    expect(checkTerrestreState({ ...ok, at: { x: 0, y: 0, z: 0 } })).toBe("sin el sitio de Doménica");
+    expect(checkTerrestreState({ ...ok, member: 3 })).toBe("necesidades ilegibles");
+  });
+
+  it("her needs come back as they were saved (hunger, company, strength)", () => {
+    const a = new CrewMember("Doménica");
+    a.tick(0.3, 0);
+    a.train(1);
+    const b = new CrewMember("Doménica");
+    b.restore(JSON.parse(JSON.stringify(a.snapshot())));
+    expect([b.satiety, b.loneliness, b.fitness]).toEqual([a.satiety, a.loneliness, a.fitness]);
+  });
+});

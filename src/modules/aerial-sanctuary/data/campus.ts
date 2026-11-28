@@ -190,10 +190,13 @@ export const CAMPUS_SERVICES: readonly { service: string; rooms: readonly string
  * campus is done on the floor of sanctuary 1 that does it, at its own piece of furniture (a bunk of the Residencia's
  * crown, a table of the restaurant's ring…), not in a room of its own. Each machine of the room it stood in (its id,
  * kind and challenge, CAMPUS_ROOMS) goes to the model named here on that floor (data/montana.ts finds it, the way to it
- * and where she stands). The giant insects' breeding room and the training rooms stay sanctuary 3's own floors, and
- * the residence is a giant floor on the hall's north wall (data/residencia-pared.ts, Berón 2026-11-28).
+ * and where she stands). The giant insects' breeding room and the training rooms stay sanctuary 3's own floors. The
+ * residence is the crown of Ciencias with its castles, born from the west wall (Berón 2026-11-28: «la residencia anclada
+ * en la pared se puede quitar porque ahora tenemos el piso de los castillos de dormir naciendo de la pared»): she sleeps
+ * in a free aposento.
  */
 export const CAMPUS_IN_S1: Readonly<Record<string, { readonly area: string; readonly at: Readonly<Record<string, string>> }>> = {
+  residencia: { area: "ciencias:cima", at: { "residencia-cama": "res-habitacion-1", "residencia-sueno": "res-habitacion-2" } },
   restaurante: { area: "servicios:piso-1:anillo", at: { "restaurante-mesa": "comedor-mesa", "restaurante-cata": "comedor-mesa" } },
   clinica: { area: "servicios:piso-2", at: { "clinica-cuarentena": "hospital-aislamiento" } },
   aulas: { area: "ciencias:cima", at: { "aulas-clase": "aula-pared-pizarra" } },

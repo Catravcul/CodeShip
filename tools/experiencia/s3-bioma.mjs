@@ -96,39 +96,35 @@ export async function s3Bioma(j) {
   maxCalls = Math.max(maxCalls, await p.evaluate(() => window.__codeshipFrame?.calls ?? 0));
   await capture(j, "pupa-larva", "La pupa: la larva");
 
-  // Walking as a player: from the foot of the colossal tree (a column of the pyramid) its pier leaves, «Ir» with «Viaje: el camino real» in the
-  // gear (the game's own route, montana-hueca.md); she must never fall into the lake on the way.
-  const foot = await p.evaluate(() => {
-    const c = window.codeshipS3;
-    const end = c.layout.graph.points.filter((q) => q.id.startsWith("entrenamiento:pupa:muelle")).at(-1);
-    return c.layout.hollow.trees.map((t) => ({ id: `entrenamiento:${t.def.id}:pie`, d: Math.hypot(t.x - end.x, t.z - end.z) })).sort((a, b) => a.d - b.d)[0].id;
-  });
-  went = await goArea(j, foot, "Pie del árbol del muelle");
+  // Walking as a player: from the island's carpet station across its grass to the pupa's tarima (no pier: Berón
+  // 2026-11-28), «Ir» with «Viaje: el camino real» in the gear (the game's own route); never into the lake on the way.
+  const foot = "entrenamiento:isla";
+  went = await goArea(j, foot, "Estación de la isla");
   await j.tap(".s3-tasks", "Tareas");
   await j.taskSettings({ travel: "viaje" });
   await j.tap(".task-board .tb-close, .task-board [aria-label='Cerrar tareas']", "Cerrar tareas").catch(() => {});
   await j.tap(".areas-btn", "Mapa");
   await j.tap('.areas-window [data-pick="entrenamiento:pupa"]', "La pupa en el mapa");
   went = (await j.tap('.areas-window [data-area="entrenamiento:pupa"]', "Ir: la pupa, andando")) && went;
-  const pierEnd = await p.evaluate(() => window.codeshipS3.layout.graph.points.filter((q) => q.id.startsWith("entrenamiento:pupa:muelle")).at(-1));
+  const pierEnd = await p.evaluate(() => window.codeshipS3.layout.graph.points.find((q) => q.id === "entrenamiento:isla:estacion"));
   let wet = "";
   let shotPier = false;
   for (let i = 0; i < 400; i++) {
     const s = await p.evaluate(() => ({ mode: window.codeshipS3.mode, body: window.codeshipS3.body }));
     if (s.body.motion === "agua" && !wet) wet = JSON.stringify(s.body);
     if (s.mode !== "ruta") break;
-    // Halfway along the pier: the whole cell standing in the lake among the buildings, the pupa inside it.
-    if (!shotPier && Math.hypot(s.body.x - pierEnd.x, s.body.z - pierEnd.z) > 120 && s.body.area === "entrenamiento:pupa") {
+    // Halfway across the island: the whole cell standing on its tarima among the trees, the pupa inside it.
+    if (!shotPier && Math.hypot(s.body.x - pierEnd.x, s.body.z - pierEnd.z) > 120) {
       shotPier = true;
       await p.evaluate(() => (window.codeshipS3.biome.bee.k = 12 / 19));
       await p.waitForTimeout(800);
-      j.check("desde el muelle se ve la celda entera, con la pupa dentro", await p.evaluate(() => window.codeshipS3.biome.pupa.root.visible && window.codeshipS3.biome.pupa.bee.count > 10));
-      await capture(j, "pupa", "La pupa de la abeja desde el muelle");
+      j.check("desde la isla se ve la celda entera, con la pupa dentro", await p.evaluate(() => window.codeshipS3.biome.pupa.root.visible && window.codeshipS3.biome.pupa.bee.count > 10));
+      await capture(j, "pupa", "La pupa de la abeja desde la isla");
     }
     await p.waitForTimeout(1500);
   }
   const atPupa = await p.evaluate(() => window.codeshipS3.body);
-  j.check("con «Ir» andando desde el pie del árbol-columna más cercano llega a la pupa por el muelle, sin caer al lago", went && atPupa.area === "entrenamiento:pupa" && !wet, `${foot}; ${JSON.stringify(atPupa)}${wet ? `; cayó al agua en ${wet}` : ""}`);
+  j.check("con «Ir» andando desde la estación de la isla llega a la pupa por la hierba, sin caer al lago", went && atPupa.area === "entrenamiento:pupa" && !wet, `${foot}; ${JSON.stringify(atPupa)}${wet ? `; cayó al agua en ${wet}` : ""}`);
   tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
   // (The bee goes on with its clock while she walks: by now a pupa or the adult.)
   j.check("en la galería, la etiqueta dice la etapa de la abeja", /Abeja de la pupa · /.test(tag), tag);

@@ -12,10 +12,8 @@ gravitatorio**, y volar es un subproducto de ella.
 
 Código: `src/modules/aerial-sanctuary/domain/gravity-control.ts` (reglas puras, con pruebas en
 `gravity-control.test.ts`), `application/free-walk.ts` (`fallFrom`: soltarse en el aire), la escena en
-`src/aerial-sanctuary.ts` (`grav`, `frameGrav`, `frameCamera`, `setGravity`, `refreshPad`). La residencia:
-`data/residencia-pared.ts` (con `residencia-pared.test.ts`), `data/montana.ts` (`buildHollow`) y su dibujo,
-`adapters/three/s3-residencia.ts` (las habitaciones las dibuja el código del santuario 1, `s1-models.ts`
-`modelInstances`).
+`src/aerial-sanctuary.ts` (`grav`, `frameGrav`, `frameCamera`, `setGravity`, `refreshPad`). La residencia: el piso de
+los castillos (`data/campus.ts` `CAMPUS_IN_S1`, `data/pisos-pared.ts` `WALL_CROWNS`).
 
 ## Qué hace
 
@@ -89,24 +87,16 @@ mantenerse en el agua.
   §4: «gravedad relativa a la normal de la superficie: suelo, pared y techo son el mismo código», con su sonda delante
   para pasar a la pared y su modo de vuelo con subir y bajar).
 
-## La residencia en el muro norte (regla E17)
+## La residencia (retirada del muro norte, 2026-11-28)
 
-Un **piso gigante** sobre el muro norte de la nave, del suelo de la orilla al techo, centrado en el muro: un tablero de
-madera y, en 4 columnas con pasillos de 3 m y filas cada 9,5 m hasta el techo, las **habitaciones de la residencia del
-santuario 1 tal cual** (`res-habitacion-*`: 9 × 7 m, litera de 8, mesilla, armario y esterilla; Cold Sanctuary
-`ResidentialBuilder` Cabin), giradas un cuarto de vuelta para que su suelo sea el muro. Los residentes del santuario 1
-tienen sus habitaciones; la suya es una libre de la 4.ª fila (~35 m de alto), con su cartel «Tu habitación».
+La residencia fue un piso gigante en el muro norte (regla E17), del andén al techo. Berón (2026-11-28): «la residencia
+anclada en la pared se puede quitar porque ahora tenemos el piso de los castillos de dormir naciendo de la pared». Hoy
+se duerme en el **piso de los castillos** (la cima de Ciencias del santuario 1 entera, nacida del muro oeste a 30 m,
+[montana-hueca.md](montana-hueca.md)): «Tu cama» en un aposento libre → «Dormir 8 horas» (+8 h), y «Preparar el
+descanso» (el reto de la rutina de sueño) en otro aposento (`CAMPUS_IN_S1.residencia`). Se llega con su alfombra
+(«Copa» de Ciencias, entre edificios), andando, o volando con el control gravitatorio. El control sigue sirviendo para
+andar por cualquier muro y techo.
 
-- **Llegar**: la estación de alfombras de su pie («Residencia (pie)», entre edificios: cualquier alfombra de la nave
-  llega) y, desde ahí, **volando** o **andando por el muro**. No hay caminos del grafo por el muro: «Ir» no sube.
-- **Entrar en la habitación**: por su lado abierto, el de abajo (la cabecera de la litera cierra el de arriba) o por el
-  pasillo de su derecha.
-- **Dormir**: «Tu cama» (botón naranja Y) → «Dormir 8 horas»: se tumba en la litera de la pared y el reloj avanza 8 h
-  (el servicio de siempre). «Preparar el descanso» (el reto de la rutina de sueño) está en la habitación de al lado.
-- El servicio dejó la cima de Ciencias (`CAMPUS_IN_S1` ya no lleva la residencia).
-
-![Al pie de la residencia](../screenshots/s3g-pie-residencia-movil.png) ![Posada en el muro](../screenshots/s3g-posada-pared-movil.png)
-![Junto a su litera, en la pared](../screenshots/s3g-pared-residencia-movil.png) ![Durmiendo en la litera de la pared](../screenshots/s3g-durmiendo-movil.png)
 
 ## Revisado en vivo (iPhone 13, 2026-11-28)
 
@@ -124,7 +114,7 @@ sin atravesarlo. Sin errores.
 
 - Las entrenadoras y los demás humanos todavía no usan el control (no duermen en la residencia: su jornada no tiene
   noche, `domain/roster.ts`). Siguiente paso: una parte «noche» en su jornada que las lleve volando a una habitación.
-- Sin recorrido PX propio todavía; PX-49 mira la residencia desde su pie.
-- El andén acaba a 1 m del muro (agua del lago): al bajar andando por el muro hasta abajo se cae al agua y se nada al andén.
+- Sin recorrido PX propio todavía; PX-49 mira la residencia (el piso de los castillos).
+- Al pie de los muros hay agua (el andén se retiró): al bajar andando por un muro hasta abajo se cae al lago y se nada.
 - Los pisos del santuario 1 y el piso especial del entrenamiento también nacen de los muros (horizontales, [montana-hueca.md](montana-hueca.md)): se llega a ellos con la alfombra de su edificio o volando con el control.
 

@@ -51,7 +51,6 @@ import { bird, buildBlocks, buildFloors, buildProps, buildSea, buildWater, carpe
 import { buildFixtures } from "./adapters/three/s3-fixtures";
 import { buildMountain, isClearWater } from "./adapters/three/s3-mountain";
 import { buildS1Scene } from "./adapters/three/s1-models";
-import { buildWallResidence } from "./adapters/three/s3-residencia";
 import { buildGiantTrees } from "./adapters/three/s3-giant-trees";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
 import { CarpetStations } from "./ui/carpet-stations";
@@ -152,8 +151,6 @@ outside.add(buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina"))), b
 inside.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
 // Sanctuary 1's buildings, drawn by sanctuary 1's own code (its lake is its sea round them).
 inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true } }).root);
-// The residence on the north wall, from the shore to the roof (data/residencia-pared.ts, gravedad-s3.md).
-inside.add(buildWallResidence(L.hollow.residencia));
 // The colossal trees, columns up to the roof (s3-giant-trees.ts): bark over their trunks, roots and crowns.
 inside.add(buildGiantTrees(L.hollow.trees));
 const parts = buildProps(L);
@@ -263,9 +260,6 @@ function handBack(): void {
   walk.facing = r.facing;
   shownQ.multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, before - yaw));
 }
-/** The residence on the wall is its area while she is on it (data/residencia-pared.ts). */
-const resBoard = L.hollow.residencia.board;
-const gravArea = (): string => (body.x > resBoard.x0 - 2 && body.x < resBoard.x1 + 2 && body.z > resBoard.z0 - 8 && body.y > resBoard.y0 + 0.5 ? "entrenamiento:residencia" : body.area);
 let thirdPerson = settings.value.walkView === "tercera";
 let clock = 0;
 let days = 0;
@@ -1536,7 +1530,6 @@ function frameGrav(dt: number): void {
     return;
   }
   body = { x: r.at.x, y: r.at.y, z: r.at.z, motion: "gravedad", area: body.area };
-  body = { ...body, area: gravArea() };
 }
 
 function frameBirds(dt: number): void {

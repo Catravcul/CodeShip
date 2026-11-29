@@ -1394,6 +1394,17 @@ export function motion(id: string, clock: number): PoseAngles {
       return P({ torso: 0.45, headX: 0.5, shoulderX: [-0.7 - 0.1 * k, -0.8 + 0.1 * k], shoulderZ: [0.2, -0.2], elbow: [-1.0, -0.9 - 0.2 * k] });
     case "pedir":
       return P({ headY: 0.15 * Math.sin(clock * 1.3), shoulderX: [0, -0.9 - 0.25 * s], shoulderZ: [0.05, -0.35], elbow: [-0.2, -1.2 + 0.2 * c] });
+    // The upa-yoga of the neck (UpaYoga.cs): head 45° down, 35° back; 70° to the sides; ear to shoulder 40°; circles; shoulders.
+    case "cuello-flexion":
+      return P({ headX: L2(-0.6, 0.78, (s + 1) / 2), shoulderZ: [0.1, -0.1] });
+    case "cuello-giro":
+      return P({ headY: 1.2 * Math.sin(clock * 0.7), headX: -0.15 });
+    case "cuello-lado":
+      return P({ headZ: 0.7 * Math.sin(clock * 0.7) });
+    case "cuello-rueda":
+      return P({ headX: 0.5 * Math.cos(clock * 0.9), headZ: 0.6 * Math.sin(clock * 0.9) });
+    case "hombros-rueda":
+      return P({ shoulderX: both(0.25 * Math.sin(clock * 0.9)), shoulderZ: [0.1 + 0.18 * (1 + Math.cos(clock * 0.9)) / 2, -0.1 - 0.18 * (1 + Math.cos(clock * 0.9)) / 2] });
     // The initiation's exam (data/iniciacion.ts): the patient sits, lies, tilts her head; the clinician examines.
     case "sentada-quieta":
       return SEAT({ torso: -0.08 - 0.02 * k, headX: 0.05, shoulderX: both(-0.55), shoulderZ: [0.12, -0.12], elbow: both(-0.9) });

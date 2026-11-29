@@ -6,6 +6,9 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-11-29
 
+- **Iniciación completa** (15 pasos): sentada en la silla y tumbada a lo largo de la camilla; tras la Academia, la
+  Magnate te lleva a yoga (upa-yoga de cuello), luego la República, la cocina por mayor y el **Liceo de Aristóteles**,
+  nuevo microcosmos con la Ética a Nicómaco ([microcosmos.md](docs/design/microcosmos.md)).
 - **Iniciación del santuario 1**: el examen de llegada de Cold Sanctuary en 8 retos de equipo con el médico de turno
   (ella, paciente; él, su parte paso a paso) y la primera virtualización a la Academia ([santuario1.md](docs/design/santuario1.md) #135).
 - **Platón compañero**: en la Academia la historia es su vida; Doménica pregunta y él responde haciéndolo. Al acabar,

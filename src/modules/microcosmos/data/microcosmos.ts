@@ -5,8 +5,9 @@ import { PASOS_ACADEMIA, PREGUNTAS_ACADEMIA, RETOS_ACADEMIA, RETOS_PLATON } from
 import { JORNADA } from "../domain/vida";
 import type { MicroDatos } from "./tipos";
 import { REPUBLICA } from "./republica";
+import { LICEO } from "./liceo";
 
-export { REPUBLICA };
+export { REPUBLICA, LICEO };
 
 export const ACADEMIA: MicroDatos = {
   id: "academia-platon",
@@ -47,4 +48,4 @@ export const ACADEMIA: MicroDatos = {
 };
 
 /** Every microcosm by id (the machine's list and Plato's door). */
-export const MICROS: Readonly<Record<string, MicroDatos>> = { [ACADEMIA.id]: ACADEMIA, [REPUBLICA.id]: REPUBLICA };
+export const MICROS: Readonly<Record<string, MicroDatos>> = { [ACADEMIA.id]: ACADEMIA, [REPUBLICA.id]: REPUBLICA, [LICEO.id]: LICEO };

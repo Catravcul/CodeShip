@@ -243,6 +243,15 @@ Por fases, cada una con su PR.
 | 136 | **Platón compañero en cada reto; Doménica pregunta y sus respuestas son las acciones** | Hecho: ver [microcosmos.md](microcosmos.md) (2026-11-29) |
 | 137 | **La República como microcosmos aparte (la mente de Platón)** | Hecho: Calípolis, ver [microcosmos.md](microcosmos.md). Fases 2 y 3 (insecto-humanos, células-humanos, flora y fauna), propuestas allí |
 
+### Decimoctava lista (2026-11-29, tarde): iniciación completa, Aristóteles y el pulpo
+
+| # | Pedido | Estado |
+| --- | --- | --- |
+| 138 | **En la iniciación no se sienta en la silla, se tumba a lo ancho y se queda dentro de la cama** | Hecho: cada paso lleva dónde está ella sobre la cosa (`sitio`: el asiento de la silla, a lo largo de la camilla o sentada de lado) y está así desde el principio; al acabar, de pie a su lado. El médico, en el ECG, a su lado del pecho |
+| 139 | **Empieza con Lizmibet y acaba con Lale** | Así es: en cada reto entra quien trabaja en el hospital a esa hora (su jornada) y gana quien lo hace |
+| 140 | **La iniciación completa, como en Cold Sanctuary** | Hecho: tras la Academia (con su historia entera), la Magnate te recibe en la enfermería y te lleva a la sala de yoga (upa-yoga de cuello y hombros con quien esté de turno, de UpaYoga.cs) → la República (segundo nivel, dentro de la mente de Platón) → al salir, la Magnate te lleva a la cocina (guiso por mayor para todo el personal con el cocinero de turno) → el Liceo de Aristóteles. 15 pasos |
+| 141 | **Microcosmos de Aristóteles: la Ética** | Hecho: el Liceo, ver [microcosmos.md](microcosmos.md) |
+
 ### Duodécima lista (2026-11-22, noche)
 
 | # | Pedido | Estado |

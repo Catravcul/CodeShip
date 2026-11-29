@@ -474,6 +474,8 @@ export interface Lugar {
   readonly region: string;
   /** From the region's hub to the place. */
   readonly path: readonly (readonly [number, number])[];
+  /** A track: runners go up and down it along this axis, `r` each way (otherwise along z, at least 20 m). */
+  readonly pista?: "x" | "z";
 }
 
 const into = (path: readonly (readonly [number, number])[]) => path;

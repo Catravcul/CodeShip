@@ -144,4 +144,5 @@ export interface SimMicrocosmos {
 export const MICROCOSMOS: readonly SimMicrocosmos[] = [
   { id: "academia-platon", title: "Microcosmos: la Academia de Platón", detail: "Atenas, 360 a. C. · la vida de Platón con él: tú preguntas, él lo hace (8 pasos, 7 retos)" },
   { id: "republica-platon", title: "Microcosmos: la República (la mente de Platón)", detail: "Calípolis, la ciudad que imaginó: Platón te la enseña (9 pasos y 9 retos)" },
+  { id: "aristoteles-liceo", title: "Microcosmos: el Liceo de Aristóteles", detail: "Atenas, 330 a. C. · la Ética a Nicómaco con Aristóteles: tú preguntas, él lo hace (9 pasos y 9 retos)" },
 ];

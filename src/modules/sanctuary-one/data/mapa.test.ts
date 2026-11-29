@@ -127,17 +127,17 @@ describe("el mapa en anillos", () => {
     }
   });
 
-  it("el embrión: un tercio del globo, en su vientre, sólido; las alfombras vuelan por encima del globo", () => {
+  it("el embrión: agrandado para que el huevo sea medio globo, en su vientre, sólido; las alfombras vuelan por encima del globo", () => {
     const e = embryoBox();
     expect((e.y0 + e.y1) / 2).toBeCloseTo(GLOBE.bellyY);
     expect(L.world.solids.some((q) => q.x0 === e.x0 && q.y0 === e.y0 && q.z1 === e.z1)).toBe(true);
     const widest = Math.max(...GLOBE.layers.map((l) => l.cells.size)) * GLOBE_CELL * GLOBE_CELL;
-    expect(GLOBE.embryo).toBeCloseTo((2 * Math.sqrt(widest / Math.PI)) / 3);
+    expect(GLOBE.embryo).toBeCloseTo(2 * Math.sqrt(widest / Math.PI) * 0.4);
     for (const s of L.carpets) expect(s.lane.hi, s.id).toBeGreaterThan(GLOBE.topY);
   });
 
-  it("el pulpo adulto, con los brazos abiertos, ocupa el 66 % del diámetro del globo y cabe en él (Berón 2026-11-28)", () => {
-    const span = pulpoBody(pulpoAt(LIFE.grown)).span * GLOBE.embryo;
+  it("el pulpo recién nacido, con los brazos abiertos, ocupa el 66 % del diámetro del globo y cabe en él (Berón 2026-11-29)", () => {
+    const span = pulpoBody(pulpoAt(LIFE.open)).span * GLOBE.embryo;
     expect(span / GLOBE.across).toBeCloseTo(0.66, 3);
     // Its arms open at the belly, inside the water there: the layer at its height is wider than its span.
     const layer = GLOBE.layers.find((l) => l.y0 <= GLOBE.bellyY && l.y1 > GLOBE.bellyY)!;

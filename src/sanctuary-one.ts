@@ -1,7 +1,10 @@
 import * as THREE from "three";
 import { WORLD_SCALE } from "@core/scale";
 import { moveJoystick } from "@core/realism";
-import { advance as advanceEgg, stageAt as eggStage } from "@modules/sanctuary-one/domain/pulpo";
+import { advance as advanceEgg, LIFE as EGG_LIFE, nextEggIn, stageAt as eggStage } from "@modules/sanctuary-one/domain/pulpo";
+import { aprender, etapa, sabeTodo, siguienteLeccion, tramoPulpo, vivo, type PulpoMiembro } from "@modules/sanctuary-one/domain/pulpo-miembro";
+import { LECCIONES, type Leccion } from "@modules/sanctuary-one/data/pulpo-lecciones";
+import { PulpoVivos } from "./adapters/three/s1-pulpo";
 import { workOutfit } from "@modules/sanctuary-one/domain/ropa";
 import { AQUARIUM_AREA, buildS1Layout, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
 import { globeDepth } from "@modules/sanctuary-one/data/globo";
@@ -792,6 +795,49 @@ function findAtHand(): Thing | undefined {
 }
 let warLabel: string | undefined;
 /**
+ * The giant octopuses born of the globe (domain/pulpo-miembro.ts, Berón 2026-11-29): members of the sanctuary that live
+ * in the sea, learn like a human baby (data/pulpo-lecciones.ts) and then have their own jornada (s1-pulpo.ts draws them).
+ */
+let pulpos: readonly PulpoMiembro[] = [];
+let teaching: { n: number; leccion: Leccion } | undefined;
+const octopuses = new PulpoVivos(world.root, L);
+/** The octopus she is near (within its arms' reach and a bit), if any. */
+function pulpoCerca(): { p: PulpoMiembro; d: number } | undefined {
+  let best: { p: PulpoMiembro; d: number } | undefined;
+  for (const p of pulpos) {
+    if (!vivo(p, day + hour / 24)) continue;
+    const w = octopuses.donde(p, hour);
+    const d = Math.hypot(w.x - body.x, w.z - body.z);
+    if (d < octopuses.span * 0.6 + 40 && (!best || d < best.d)) best = { p, d };
+  }
+  return best;
+}
+function pulpoLine(): string {
+  const c = pulpoCerca();
+  if (!c) return "";
+  const t = tramoPulpo(c.p, LECCIONES, hour);
+  return ` · Pulpo n.º ${c.p.n}: ${etapa(c.p, day + hour / 24).label.split(" (")[0]}, ${c.p.lecciones.length}/${LECCIONES.length} lecciones · ${t.label}`;
+}
+function pulpoAqui(): { label: string; run: () => void } | undefined {
+  const c = pulpoCerca();
+  if (!c || tramoPulpo(c.p, LECCIONES, hour).que === "dormir") return undefined;
+  const l = siguienteLeccion(c.p, LECCIONES);
+  if (!l) return undefined;
+  return {
+    label: `Enseñar al pulpo n.º ${c.p.n}: ${l.icon} ${l.procedure.title} (${c.p.lecciones.length + 1} de ${LECCIONES.length})`,
+    run: () => {
+      teaching = { n: c.p.n, leccion: l };
+      openReto(procedureReto(l.procedure), (ok) => {
+        teaching = undefined;
+        if (!ok) return;
+        pulpos = pulpos.map((q) => (q.n === c.p.n ? aprender(q, LECCIONES, l.id) : q));
+        const now = pulpos.find((q) => q.n === c.p.n)!;
+        if (sabeTodo(now, LECCIONES)) say(`El pulpo n.º ${now.n} ya sabe todo lo que le hemos enseñado: desde hoy tiene su propia jornada (guardias, dar de comer a los depredadores del mar, revisar y reparar los árboles)`, 9);
+      });
+    },
+  };
+}
+/**
  * Her initiation (data/iniciacion.ts, Berón 2026-11-29): the arrival exam in the hospital, step by step as team
  * challenges with whoever works there, then her first virtualization (the Academy). A new game starts it; an old saved
  * game without it counts as initiated.
@@ -872,7 +918,7 @@ function updateAtHand(dt: number): void {
   const st = t || challenge || picker.isOpen || auto || flying ? undefined : carpets.at(body.x, body.y, body.z);
   // On the Residencia's crown: the pillow war's treasures (s1-castillos.ts).
   const war = t || st || challenge || picker.isOpen ? undefined : crownPlay.offer(body);
-  const ini = challenge || picker.isOpen ? undefined : iniciacionAqui();
+  const ini = challenge || picker.isOpen ? undefined : (iniciacionAqui() ?? (t || st ? undefined : pulpoAqui()));
   if (t?.i === atHand?.i && (t === undefined) === (atHand === undefined) && st === station && war?.label === warLabel && ini?.label === iniLabel) return;
   atHand = t;
   warLabel = war?.label;
@@ -1359,9 +1405,18 @@ function frame(now: number): void {
   const a = areaById.get(body.area);
   const hh = Math.floor(hour);
   const clock = `${hh}:${String(Math.floor((hour - hh) * 60)).padStart(2, "0")}`;
+  const eggBefore = PULPO.k;
   PULPO.k = advanceEgg(PULPO.k, dt, Number(settings.value.pulpoMinutes));
+  // Out of the globe, into the sea: a new member of the sanctuary (Berón 2026-11-29).
+  if (eggBefore < EGG_LIFE.gone && PULPO.k >= EGG_LIFE.gone) {
+    const n = pulpos.length + 1;
+    pulpos = [...pulpos, { n, nacido: day + hour / 24, lecciones: [] }];
+    say(`Ha nacido el pulpo gigante n.º ${n}: ha salido del globo al mar. Es un bebé: enséñale a hablar, a dibujar y a usar sus brazos`, 9);
+  }
+  octopuses.update(dt, performance.now() / 1000, pulpos.filter((q) => vivo(q, day + hour / 24)), hour, day + hour / 24, teaching);
   // In the globe, the octopus egg's stage (domain/pulpo.ts).
-  const egg = (body.area === AQUARIUM_AREA ? ` · ${PULPO.k < 1 ? "Huevo de pulpo" : "Pulpo"}: ${eggStage(PULPO.k).label}` : "") + crownPlay.frame(dt, body);
+  const wait = nextEggIn(PULPO.k, Number(settings.value.pulpoMinutes));
+  const egg = (body.area === AQUARIUM_AREA ? ` · ${wait !== undefined ? `Globo vacío: el siguiente huevo en ${Math.ceil(wait / 60)} min` : `${PULPO.k < 1 ? "Huevo de pulpo" : "Pulpo"}: ${eggStage(PULPO.k).label}`}` : "") + pulpoLine() + crownPlay.frame(dt, body);
   const where = `Santuario 1 · ${clock} · ${a ? (a.building && !a.label.includes(a.building) ? `${a.building} · ${a.label}` : a.label) : flying ? "Volando en alfombra" : body.motion === "agua" ? "En el agua" : "Hielo"}${egg}`;
   if (whereEl.textContent !== where) whereEl.textContent = where;
   // The sheet changes (HUD or panel view, a longer question): the stage follows the room it leaves.
@@ -1395,12 +1450,14 @@ if (session.resume) {
   if (typeof st.yaw === "number") yaw = st.yaw;
   domenica.restore(st.member);
   iniciacion = new Set(st.iniciacion ?? INICIACION.map((q) => q.id));
+  if (st.pulpoK !== undefined) PULPO.k = st.pulpoK;
+  pulpos = st.pulpos ?? [];
   say(`Partida ${session.resume.id} recuperada: ${session.resume.summary.place}`, 5);
 } else setTimeout(() => say("Eres nueva en el santuario: empieza tu iniciación en el hospital (＋ Misiones)", 8), 2500);
 function saveNow(): boolean {
   autoSave.saved(performance.now() / 1000);
   if (!slot || micro) return false;
-  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() }, iniciacion: [...iniciacion] };
+  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() }, iniciacion: [...iniciacion], pulpoK: PULPO.k, pulpos };
   const r = book.save(slot, { level: TERRESTRE_LEVEL, boardDay: day, summary: { vehicle: "Santuario 1", place: areaById.get(body.area)?.label ?? "Hielo" }, state });
   return r.ok;
 }
@@ -1409,5 +1466,5 @@ setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
 document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
 window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, get pulpos() { return pulpos; }, set pulpos(v: readonly PulpoMiembro[]) { pulpos = v; }, pulpoAqui, octopuses, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

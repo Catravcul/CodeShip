@@ -55,7 +55,7 @@ export interface Globe {
   readonly z: number;
   /** Its diameter across the belly (of a circle as big as its widest layer), m. */
   readonly across: number;
-  /** The octopus hatchling's length (a third of the globe across its belly, Berón 2026-11-22; domain/pulpo.ts PULPO_SIZE), m. */
+  /** The octopus hatchling's length (0,4 of the globe across its belly, so the egg is half of it: domain/pulpo.ts PULPO_SIZE), m. */
   readonly embryo: number;
 }
 

@@ -5,9 +5,9 @@ Berón) y cuándo. Generado de los catálogos y de `src/modules/qa-vivo/data/rev
 como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regenera con
 `REVISION_ESCRIBIR=1 npx vitest run src/modules/qa-vivo`. Una prueba falla si este archivo no está al día.
 
-**Revisado: 29 de 204.**
+**Revisado: 30 de 205.**
 
-## Sistema (17/18)
+## Sistema (18/19)
 
 | Qué | Revisado | Lo visto |
 | --- | --- | --- |
@@ -17,6 +17,7 @@ como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regene
 | Platón compañero en la Academia (preguntas y respuestas) | 2026-11-29 | Platón a su lado al llegar; «Las tragedias al fuego» con la pregunta de Doménica sobre su cabeza; la puerta a la República al acabar |
 | Microcosmos de la República (Calípolis) | 2026-11-29 | Calípolis desde arriba (muralla, ágora, stoa, templo, campamento, gimnasio, talleres, casas, campos); el reto del redil con Platón y la pregunta de Doménica |
 | Microcosmos del Liceo de Aristóteles (la Ética) | 2026-11-29 | Llegada al Liceo con la tarjeta del primer paso (el perípato) |
+| El pulpo gigante: nace, sale al mar, aprende y su jornada | 2026-11-29 | Recién nacido con los brazos abiertos en el globo; sale y aparece en el mar como el pulpo n.º 1 con su aviso; «Enseñar al pulpo: balbuceo» abre su reto |
 | Castillos de la cima de la Residencia (escaleras, redes, aposentos) | 2026-11-24 | La cima de 110 × 110 m sobre Ciencias: ring con almohadas, los 4 castillos con cubiertas, torres, escaleras, barandas y postes, jardín al borde; subida a pie por la escalera hasta la cubierta baja (prueba) |
 | Toboganes reales de los castillos | 2026-11-24 | Bajada por el tobogán corto y por el de hélice desde la torre hasta el ring |
 | Guerra de almohadas con tesoros | 2026-11-24 | Empezar la guerra junto al tesoro rojo, coger el azul (lo lleva sobre la cabeza) y el marcador en el HUD |

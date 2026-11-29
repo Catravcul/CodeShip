@@ -37,23 +37,32 @@ export const STAGES: readonly PulpoStage[] = [
   { at: 0.72, naef: "XVII–XVIII", label: "Late el corazón; el saco de la tinta" },
   { at: 0.82, naef: "XIX", label: "Segunda inversión: vuelve a girar, el manto hacia el extremo libre" },
   { at: 0.92, naef: "XX", label: "A punto de nacer: casi sin vitelo" },
-  { at: 1, naef: "—", label: "Eclosión: la paralarva sale del huevo y nada (3 ventosas por brazo)" },
-  { at: 1.15, naef: "—", label: "Paralarva en el plancton: los brazos se alargan y ganan ventosas (unos 2 meses)" },
-  { at: 1.4, naef: "—", label: "Asentamiento: el juvenil deja el plancton y vive en el fondo" },
-  { at: 1.6, naef: "—", label: "Subadulto: los brazos llegan a ser 4 veces el manto" },
-  { at: 1.8, naef: "—", label: "Adulto: con los brazos abiertos ocupa dos tercios del globo (en el mar, ~1 m)" },
+  { at: 1, naef: "—", label: "Eclosión: sale del huevo y abre los brazos; recién nacido ya ocupa dos tercios del globo" },
+  { at: 1.04, naef: "—", label: "Sale del globo por abajo, apretándose por la boquilla, hacia el mar (solo el pico es duro)" },
+  { at: 1.12, naef: "—", label: "El globo, vacío: el siguiente huevo, dentro de una hora" },
 ];
 
-/** After hatching, it grows up in the globe for this share of the cycle (to the adult, LIFE), then a new egg is laid. */
-export const LIFE_SHARE = 1;
-/** Its life after hatching (k from 1): growing from the hatchling to the adult, the adult, and leaving. */
-export const LIFE = { grown: 1.8, leave: 1.93 } as const;
+/**
+ * After hatching (Berón 2026-11-29: «siendo un recién nacido ya debería llegar a ocupar el porcentaje de área… una vez
+ * nacido, debería salir por debajo… no nacerán más pulpos gigantes hasta dentro de una hora»): it opens its arms to
+ * its full span (k 1 → OPEN), squeezes down through the nozzle into the sea (→ GONE) and lives on there as a member
+ * of the sanctuary (domain/pulpo-miembro.ts); the globe stays empty for an hour of real time, then a new egg.
+ */
+export const LIFE = { open: 1.04, gone: 1.12 } as const;
+/** Real minutes the globe stays empty before the next egg. */
+export const NEXT_EGG_MINUTES = 60;
+/** Its life in the globe after hatching (k from 1), for the egg's duration `minutes`: opening, leaving and the hour empty. */
+export const lifeShare = (minutes: number): number => LIFE.gone - 1 + NEXT_EGG_MINUTES / Math.max(1e-6, minutes);
+/** For the look's ramps (the leaving ends at LIFE.gone whatever the wait). */
+export const LIFE_SHARE = LIFE.gone - 1;
 
 /**
- * Its size in the globe (Berón 2026-11-22 and 2026-11-28): the hatchling's length a third of the globe's diameter, the
- * adult's arm span (tip to tip, arms open) 66 % of it. Diameter, not volume: the arms are what one sees fill the globe.
+ * Its size in the globe (Berón 2026-11-22, 2026-11-28 and 2026-11-29): the newborn, arms open, spans 66 % of the globe
+ * (tip to tip of two opposite arms) from the moment it hatches. Enlarged in every phase (ficción): the egg is half the
+ * globe (the hatchling 0,4 of it, the egg 1,25 hatchlings long as in reality), so whales, dolphins and swimmers still
+ * pass round it; out of the egg its arms, coiled inside, uncoil to their full span.
  */
-export const PULPO_SIZE = { hatchling: 1 / 3, adultSpan: 0.66 } as const;
+export const PULPO_SIZE = { hatchling: 0.4, adultSpan: 0.66 } as const;
 
 /** Shares of its length: the hatchling's (Villanueva y Norman 2008) and the adult's (arms ~4× the mantle, head ~0,4×: Jereb et al. 2016). */
 const HATCHLING = { mantle: 0.55, head: 0.23, arms: 0.22, splay: 0, eye: 0.09, armThick: 0.022 } as const;
@@ -70,7 +79,7 @@ export function pulpoBody(p: Pick<PulpoLook, "body" | "arms" | "head" | "mantle"
   return { armLen, headH, mantleLen, mR, hR, rootR, span: 2 * (rootR + armLen * Math.sin(p.splay)) };
 }
 
-/** The adult's length (hatchling lengths): the one whose arm span is PULPO_SIZE.adultSpan of the globe. */
+/** The newborn's length (hatchling lengths) once it opens: an adult's proportions, its span PULPO_SIZE.adultSpan of the globe. */
 export const ADULT_LENGTH = (PULPO_SIZE.adultSpan / PULPO_SIZE.hatchling) / pulpoBody({ body: 1, ...ADULT_SHARES }).span;
 
 /** The egg (chorion) in hatchling lengths. */
@@ -105,12 +114,12 @@ export interface PulpoLook {
   readonly beat: number;
   /** The chorion: 1 whole … 0 gone (after hatching). */
   readonly chorion: number;
-  /** After hatching: 0 the hatchling … 1 the adult; how far its arms open (0 down along the body … ~1,35 rad, spread). */
+  /** After hatching: 0 the hatchling … 1 opened to its full span; how far its arms open (0 down along the body … ~1,35 rad, spread). */
   readonly grow: number;
   readonly splay: number;
   /** The arms' radius at their root (hatchling lengths). */
   readonly armThick: number;
-  /** The adult leaving at the end of its life (0 … 1 gone; a new egg then). */
+  /** Leaving the globe down through the nozzle into the sea (0 … 1 gone; an hour later, a new egg). */
   readonly leave: number;
 }
 
@@ -128,9 +137,9 @@ export function pulpoAt(k: number): PulpoLook {
   // The embryo grows from a speck at stage VIII to the hatchling, faster in the second half (as the yolk is used).
   const hatchling = ramp(kk, 0.22, 0.3, 0, 0.12) + ramp(kk, 0.3, 0.98, 0, 0.88);
   const yolk = ramp(kk, 0.3, 0.98, 1.1, 0.08);
-  // Then it grows up, fastest early (a paralarva's growth is exponential, then it slows): its arms lengthen most.
-  const grow = ramp(kk, 1.02, LIFE.grown, 0, 1);
-  const g = Math.sqrt(grow);
+  // Hatched, it opens: its arms lengthen and spread to the full span at once (never shrinking: see the tests).
+  const grow = ramp(kk, 1, LIFE.open, 0, 1);
+  const g = smooth(grow);
   const mix = (a: number, b: number) => a + (b - a) * g;
   const adultEye = 0.2 * ADULT_SHARES.mantle * ADULT_LENGTH;
   return {
@@ -152,11 +161,16 @@ export function pulpoAt(k: number): PulpoLook {
     grow,
     splay: mix(HATCHLING.splay, ADULT_SHARES.splay),
     armThick: mix(HATCHLING.armThick * hatchling, 0.16 * ADULT_SHARES.mantle * ADULT_LENGTH),
-    leave: ramp(kk, LIFE.leave, 1 + LIFE_SHARE, 0, 1),
+    leave: ramp(kk, LIFE.open, LIFE.gone, 0, 1),
   };
 }
 
-/** The clock of the egg: advances by real seconds (the setting's minutes to hatching, as many again to the adult), then a new egg. */
+/** The clock of the egg: advances by real seconds (the setting's minutes to hatching), then out and an hour empty, then a new egg. */
 export function advance(k: number, dtSeconds: number, minutes: number): number {
-  return advanceCycle(k, dtSeconds, minutes, LIFE_SHARE);
+  return advanceCycle(k, dtSeconds, minutes, lifeShare(minutes));
+}
+
+/** Seconds until the next egg, while the globe is empty (undefined otherwise). */
+export function nextEggIn(k: number, minutes: number): number | undefined {
+  return k >= LIFE.gone ? Math.max(0, (1 + lifeShare(minutes) - k) * minutes * 60) : undefined;
 }

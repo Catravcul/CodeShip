@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ADULT_LENGTH, advance, EGG, LIFE, LIFE_SHARE, PULPO_SIZE, pulpoAt, pulpoBody, stageAt, STAGES } from "./pulpo";
+import { ADULT_LENGTH, advance, EGG, LIFE, LIFE_SHARE, lifeShare, NEXT_EGG_MINUTES, nextEggIn, PULPO_SIZE, pulpoAt, pulpoBody, stageAt, STAGES } from "./pulpo";
 
 describe("el huevo de pulpo se desarrolla hasta nacer (Berón 2026-11-24)", () => {
   it("pasa por sus estadios en orden, de la segmentación a la eclosión", () => {
@@ -26,31 +26,31 @@ describe("el huevo de pulpo se desarrolla hasta nacer (Berón 2026-11-24)", () =
     expect(pulpoAt(0.5).flip).toBe(0);
     expect(pulpoAt(1).flip).toBeCloseTo(Math.PI, 5);
   });
-  it("el reloj sigue el ajuste y vuelve a empezar con un huevo nuevo", () => {
+  it("el reloj sigue el ajuste: nace, sale y el globo espera una hora real antes del siguiente huevo (Berón 2026-11-29)", () => {
     let k = 0;
     for (let s = 0; s < 60; s++) k = advance(k, 1, 1);
     expect(k).toBeCloseTo(1, 5);
-    // Then as long again growing up to the adult, and a new egg.
-    for (let s = 0; s < 59; s++) k = advance(k, 1, 1);
-    expect(k).toBeGreaterThan(1.9);
-    for (let s = 0; s < 3; s++) k = advance(k, 1, 1);
+    for (let s = 0; s < 8; s++) k = advance(k, 1, 1);
+    expect(k).toBeGreaterThan(LIFE.gone);
+    expect(nextEggIn(k, 1)).toBeGreaterThan(59 * 60 - 10);
+    for (let s = 0; s < 3600; s++) k = advance(k, 1, 1);
     expect(k).toBeLessThan(0.1);
+    // With the default 3 minutes too: an hour of real time between one octopus leaving and the next egg.
+    expect((lifeShare(3) - (LIFE.gone - 1)) * 3).toBeCloseTo(NEXT_EGG_MINUTES, 6);
   });
-  it("crece hasta el adulto, cuyos brazos abiertos miden el 66 % del globo (Berón 2026-11-28)", () => {
+  it("recién nacido ya abre los brazos al 66 % del globo, sin encoger nunca, y sale por abajo (Berón 2026-11-29)", () => {
     const at = (k: number) => pulpoBody(pulpoAt(k)).span;
-    // In hatchling lengths: the hatchling is a third of the globe, so the adult's span is 0,66 × 3 of them.
-    expect(at(LIFE.grown)).toBeCloseTo(PULPO_SIZE.adultSpan / PULPO_SIZE.hatchling, 3);
-    expect(pulpoAt(LIFE.grown).body).toBeCloseTo(ADULT_LENGTH, 5);
-    // It grows by stages and never shrinks while it grows.
-    for (let k = 1; k < LIFE.grown; k += 0.01) expect(at(k + 0.01)).toBeGreaterThanOrEqual(at(k) - 1e-9);
-    expect(stageAt(1.2).label).toMatch(/Paralarva/);
-    expect(stageAt(1.5).label).toMatch(/Asentamiento/);
-    expect(stageAt(1.85).label).toMatch(/Adulto/);
-    // The adult's proportions: arms ~4 times the mantle.
-    const a = pulpoAt(1.85);
+    expect(at(LIFE.open)).toBeCloseTo(PULPO_SIZE.adultSpan / PULPO_SIZE.hatchling, 3);
+    expect(pulpoAt(LIFE.open).body).toBeCloseTo(ADULT_LENGTH, 5);
+    // Its span only grows from the egg to the open newborn.
+    for (let k = 0.3; k < LIFE.open; k += 0.005) expect(at(k + 0.005), `k ${k.toFixed(3)}`).toBeGreaterThanOrEqual(at(k) - 1e-9);
+    // The egg is half the globe: 1,25 hatchlings of 0,4 of it.
+    expect(EGG.length * PULPO_SIZE.hatchling).toBeCloseTo(0.5, 6);
+    expect(stageAt(1).label).toMatch(/Eclosión/);
+    expect(stageAt(1.06).label).toMatch(/Sale del globo por abajo/);
+    expect(pulpoAt(LIFE.gone).leave).toBe(1);
+    // The arms ~4 times the mantle (an adult's proportions).
+    const a = pulpoAt(LIFE.open);
     expect(a.arms / a.mantle).toBeGreaterThan(3.5);
-    expect(a.arms / a.mantle).toBeLessThan(4.5);
-    // Then it leaves and a new egg is laid.
-    expect(pulpoAt(1 + LIFE_SHARE).leave).toBe(1);
   });
 });

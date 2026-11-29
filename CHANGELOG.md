@@ -6,6 +6,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-11-29
 
+- **Estación y Starship por dentro más ligeras**: las juntas de los bastidores, las tiras de luz y los marcos
+  amarillos de las escotillas se dibujan juntos (de 653 a 412 llamadas de dibujo en el soporte vital, PX-30).
 - **El pulpo gigante** nace ya con los brazos abiertos al 66 % del globo, sale por abajo al mar y es **miembro del
   santuario**: ciclo de vida de pulpo, 12 lecciones (hablar, dibujar, su entrenamiento) y luego su jornada (guardias,
   depredadores marinos, revisar los árboles); el siguiente huevo, una hora después ([pulpo-gigante.md](docs/design/pulpo-gigante.md)).

@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Vec3 } from "@core/math/vec3";
 import type { MachineId } from "@modules/station/domain/blueprint";
 import { FACE_NORMAL, fixtureBox, longAxis, type Box, type Face, type Fixture, type InteriorVolume, type StationInteriorPlan } from "@modules/station/domain/interior";
@@ -534,8 +535,30 @@ function compartmentDressing(vol: InteriorVolume, plan: StationInteriorPlan, g: 
   }
 }
 
+/**
+ * Static boxes that share one material (rack seams, light strips, hatch frames) drawn as one mesh: one draw call each
+ * instead of hundreds (PX-30 went over the 600 per frame inside the station).
+ */
+class BoxBatch {
+  private readonly parts = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  add(mat: THREE.Material, w: number, h: number, d: number, at: THREE.Vector3): void {
+    const g = new THREE.BoxGeometry(w, h, d).translate(at.x, at.y, at.z);
+    const list = this.parts.get(mat) ?? [];
+    list.push(g);
+    this.parts.set(mat, list);
+  }
+  into(group: THREE.Group): void {
+    for (const [mat, list] of this.parts) {
+      const merged = mergeGeometries(list);
+      for (const g of list) g.dispose();
+      if (merged) group.add(new THREE.Mesh(merged, mat));
+    }
+  }
+}
+
 export function buildStationRooms(plan: StationInteriorPlan): StationRooms {
   const group = new THREE.Group();
+  const boxes = new BoxBatch();
   const lamps = new Map<MachineId, THREE.Mesh>();
   const doors = new Map<string, { shut(amount: number): void }>();
   const pickables: THREE.Object3D[] = [];
@@ -551,6 +574,7 @@ export function buildStationRooms(plan: StationInteriorPlan): StationRooms {
   const tubeMat = mat(0x9aa6b6, { metalness: 0.4 });
   const ringMat = new THREE.MeshBasicMaterial({ color: 0xffc84a });
   const strip = new THREE.MeshBasicMaterial({ color: 0xf4f8ff });
+  const seamMat = mat(0x6f7a88);
 
   for (const vol of plan.volumes) {
     if (vol.kind === "escotilla") {
@@ -597,7 +621,6 @@ export function buildStationRooms(plan: StationInteriorPlan): StationRooms {
     // Seams between rack bays (ISPR racks are 1,05 m wide) on the four long faces, along the module.
     const across = k === "z" ? "x" : "z";
     const bays = Math.max(1, Math.round((2 * vol.half[k]) / 1.05));
-    const seamMat = mat(0x6f7a88);
     for (let i = 1; i < bays; i++) {
       const at = vol.centre[k] - vol.half[k] + (i * 2 * vol.half[k]) / bays;
       for (const [w, h, a, y] of [
@@ -606,20 +629,20 @@ export function buildStationRooms(plan: StationInteriorPlan): StationRooms {
         [2 * vol.half[across], 0.03, 0, vol.half.y - 0.01],
         [2 * vol.half[across], 0.03, 0, -vol.half.y + 0.01],
       ] as const) {
-        const seam = new THREE.Mesh(k === "z" ? new THREE.BoxGeometry(w, h, 0.03) : new THREE.BoxGeometry(0.03, h, w), seamMat);
-        seam.position.set(vol.centre.x, vol.centre.y + y, vol.centre.z);
-        seam.position[across] += a;
-        seam.position[k] = at;
-        group.add(seam);
+        const pos = V(vol.centre.x, vol.centre.y + y, vol.centre.z);
+        pos[across] += a;
+        pos[k] = at;
+        if (k === "z") boxes.add(seamMat, w, h, 0.03, pos);
+        else boxes.add(seamMat, 0.03, h, w, pos);
       }
     }
     // Light strips on the overhead and a lamp, like the ISS's overhead lights.
     for (const s of [-1, 1]) {
       const len = 2 * vol.half[k] - 0.8;
-      const l = new THREE.Mesh(k === "z" ? new THREE.BoxGeometry(0.12, 0.02, len) : new THREE.BoxGeometry(len, 0.02, 0.12), strip);
-      l.position.set(vol.centre.x, vol.centre.y + vol.half.y - 0.02, vol.centre.z);
-      l.position[across] += s * vol.half[across] * 0.5;
-      group.add(l);
+      const pos = V(vol.centre.x, vol.centre.y + vol.half.y - 0.02, vol.centre.z);
+      pos[across] += s * vol.half[across] * 0.5;
+      if (k === "z") boxes.add(strip, 0.12, 0.02, len, pos);
+      else boxes.add(strip, len, 0.02, 0.12, pos);
     }
     const light = new THREE.PointLight(0xf2f6ff, 6, 2 * vol.half[k] + 4, 1.4);
     light.position.set(vol.centre.x, vol.centre.y + vol.half.y - 0.3, vol.centre.z);
@@ -642,18 +665,15 @@ export function buildStationRooms(plan: StationInteriorPlan): StationRooms {
     const hu = Math.abs(v3(h.half).dot(u));
     const hv = Math.abs(v3(h.half).dot(v));
     const axis = ax === "x" ? V(1, 0, 0) : ax === "y" ? V(0, 1, 0) : V(0, 0, 1);
-    const bar = (dir: THREE.Vector3, len: number) => {
+    const bar = (dir: THREE.Vector3, len: number, at: THREE.Vector3) => {
       const d = V(Math.abs(dir.x), Math.abs(dir.y), Math.abs(dir.z)).multiplyScalar(len - 0.05).addScalar(0.05);
-      return new THREE.Mesh(new THREE.BoxGeometry(d.x, d.y, d.z), ringMat);
+      boxes.add(ringMat, d.x, d.y, d.z, at);
     };
     for (const end of [-1, 1]) {
       const c = v3(h.centre).addScaledVector(axis, end * Math.abs(v3(h.half).dot(axis)) * 0.4);
       for (const s of [-1, 1]) {
-        const a = bar(u, 2 * hu);
-        a.position.copy(c).addScaledVector(v, s * hv);
-        const b = bar(v, 2 * hv);
-        b.position.copy(c).addScaledVector(u, s * hu);
-        group.add(a, b);
+        bar(u, 2 * hu, c.clone().addScaledVector(v, s * hv));
+        bar(v, 2 * hv, c.clone().addScaledVector(u, s * hu));
       }
     }
   }
@@ -727,6 +747,7 @@ export function buildStationRooms(plan: StationInteriorPlan): StationRooms {
   group.add(store);
   group.add(new THREE.HemisphereLight(0xeef4ff, 0x3a404a, 1.4));
   group.add(new THREE.AmbientLight(0xffffff, 0.25));
+  boxes.into(group);
   return { group, pickables, lamps, store, signs, racks, doors, gear };
 }
 

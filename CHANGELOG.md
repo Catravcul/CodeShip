@@ -3,6 +3,10 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-11-29
+
+- **Santuario 3, recorridos del CI al día** (PX-45, PX-49, PX-51): ya no cae al lago atravesando un piso al rozar la esquina de un mueble (`free-walk.ts`, solo se cae desde un borde); en la cubierta negra de un árbol colosal el cartel dice «Base de …»; los edificios del santuario 1 de la nave se dibujan cocidos por edificio y material (de 662 a ~400 llamadas de dibujo en una sala); los recorridos miden la velocidad con el reloj del juego, van al lago desde la orilla de la isla y miden los insectos por su copia ([montana-hueca.md](docs/design/montana-hueca.md), [edificios-y-pisos.md](docs/design/edificios-y-pisos.md) E13).
+
 ## 2026-11-28
 
 - **Santuario 3, los insectos gigantes se ven** (ronda 5): se dibujaban a su tamaño real en centímetros (la escena no aplicaba ×400) y en noviembre casi todos dormían; ahora van ×400 desde su largo real con fuente (mosca de la fruta 1 m, mosca común 2,8 m, cucaracha americana 16 m; nuevas: mosca común y cucaracha americana), la nave tiene su estación (el año de Gilgit seis meses adelantado: dentro es finales de mayo) y de noche se posan en la copa de las plantas. Gigantes del Carbonífero retirados (su flora se queda). El criadero de la isla pasa al **piso de cría del santuario 1** adaptado: cebos (fruta, néctar de jarabe, polen, miel), cocina del concentrado y recinto de la educación, con dos retos nuevos ([santuario3-estructura.md](docs/design/santuario3-estructura.md) §5, §10, §11).

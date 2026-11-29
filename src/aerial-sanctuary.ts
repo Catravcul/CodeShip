@@ -150,7 +150,7 @@ const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 
 outside.add(buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina"))), buildFloors(floorsOut), buildWater(watersOut), buildBlocks(L.blocks.filter((q) => !inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => !inHall(f.x, f.z))));
 inside.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
 // Sanctuary 1's buildings, drawn by sanctuary 1's own code (its lake is its sea round them).
-inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true } }).root);
+inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true }, merge: true }).root);
 // The colossal trees, columns up to the roof (s3-giant-trees.ts): bark over their trunks, roots and crowns.
 inside.add(buildGiantTrees(L.hollow.trees));
 const parts = buildProps(L);
@@ -1787,8 +1787,8 @@ function updateBar(): void {
   barStop.hidden = mode.kind === "vuelo" || mode.kind === "alfombra" || (mode.kind === "ascensor" && !mode.calling);
 }
 
-/** Test hook (dev builds or `?prueba`): the last frame's draw calls and triangles for tools/experiencia. */
-const frameStats = import.meta.env.DEV || new URLSearchParams(location.search).has("prueba") ? { calls: 0, triangles: 0, frames: 0 } : null;
+/** Test hook (dev builds or `?prueba`): the last frame's draw calls and triangles, and the game's clock (its steps, s), for tools/experiencia. */
+const frameStats = import.meta.env.DEV || new URLSearchParams(location.search).has("prueba") ? { calls: 0, triangles: 0, frames: 0, clock: 0 } : null;
 if (frameStats) {
   renderer.info.autoReset = false;
   (window as unknown as { __codeshipFrame: typeof frameStats }).__codeshipFrame = frameStats;
@@ -1866,6 +1866,7 @@ function frame(now: number): void {
     frameStats.calls = renderer.info.render.calls;
     frameStats.triangles = renderer.info.render.triangles;
     frameStats.frames++;
+    frameStats.clock = clock;
     renderer.info.reset();
   }
   if (firstFrame) {

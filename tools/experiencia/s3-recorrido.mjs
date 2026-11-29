@@ -46,32 +46,50 @@ async function until(j, ok, ms) {
  */
 async function track(j, ok, ms, maxMs) {
   const t0 = Date.now();
+  // Her speed frame by frame, in the page, over the game's own clock (each step at most 0,25 s; __codeshipFrame.clock,
+  // with the body as that frame left it): sampled from outside every 300 ms of wall time, a slow runner's long frames
+  // made the carpet's 12 m/s read as 20 (CI run 46197058241, PX-45).
+  await j.page.evaluate(() => {
+    const c = window.codeshipS3;
+    const T = (window.__s3Track = { worst: 0, at: "", on: true });
+    let last;
+    const f = () => {
+      if (!T.on) return;
+      const b = c.body;
+      const now = { x: b.x, y: b.y, z: b.z, t: window.__codeshipFrame.clock, place: c.place, mode: c.mode };
+      // Through a gate she goes from one scene to the other (outside ↔ the hall): a legitimate jump, the only one.
+      if (last && last.place === now.place) {
+        const dt = now.t - last.t;
+        const d = Math.hypot(now.x - last.x, now.y - last.y, now.z - last.z);
+        const v0 = dt > 0 ? d / dt : d > 0.05 ? Infinity : 0;
+        // On a carpet of the hollow mountain she flies at its 12 m/s cruise (montana-hueca.md): faster than 20 is a jump.
+        const v = (last.mode === "alfombra" || now.mode === "alfombra") && v0 <= 20 ? 0 : v0;
+        if (v > T.worst) {
+          T.worst = v;
+          T.at = `de (${last.x.toFixed(1)}, ${last.y.toFixed(2)}, ${last.z.toFixed(1)}) a (${now.x.toFixed(1)}, ${now.y.toFixed(2)}, ${now.z.toFixed(1)}) en ${Math.round((now.t - last.t) * 1000)} ms de juego (${last.mode} → ${now.mode})`;
+        }
+      }
+      last = now;
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
   let s = await s3(j.page);
-  let worst = 0;
-  let at = "";
   let moved = Date.now();
   /** Gates passed walking (her «Ir» through a gate of the mountain: the scene changes, montana-hueca.md E14). */
   const gates = [];
   while (!ok(s) && (Date.now() - t0 < ms || (Date.now() - moved < 60000 && Date.now() - t0 < 1500000))) {
     const a = s;
-    const ta = Date.now();
     await j.page.waitForTimeout(300);
     s = await s3(j.page);
     const d = Math.hypot(s.body.x - a.body.x, s.body.y - a.body.y, s.body.z - a.body.z);
     if (d > 0.05) moved = Date.now();
-    // Through a gate she goes from one scene to the other (outside ↔ the hall): a legitimate jump, the only one; the
-    // jumps are measured within each scene.
-    if (a.place && s.place && a.place !== s.place) {
-      gates.push({ from: a.place, to: s.place, walking: a.mode === "ruta" || s.mode === "ruta" });
-      continue;
-    }
-    const v0 = d / Math.max(0.3, (Date.now() - ta) / 1000);
-    // On a carpet of the hollow mountain she flies at up to its 12 m/s cruise (montana-hueca.md; the samples' timing
-    // jitters by a few hundred ms): faster than 20 m/s is a jump.
-    const v = (a.mode === "alfombra" || s.mode === "alfombra") && v0 <= 20 ? 0 : v0;
-    if (v > worst) at = `de (${a.body.x.toFixed(1)}, ${a.body.y.toFixed(2)}, ${a.body.z.toFixed(1)}) a (${s.body.x.toFixed(1)}, ${s.body.y.toFixed(2)}, ${s.body.z.toFixed(1)}) en ${Date.now() - ta} ms`;
-    worst = Math.max(worst, v);
+    if (a.place && s.place && a.place !== s.place) gates.push({ from: a.place, to: s.place, walking: a.mode === "ruta" || s.mode === "ruta" });
   }
+  const { worst, at } = await j.page.evaluate(() => {
+    window.__s3Track.on = false;
+    return window.__s3Track;
+  });
   return { s, worst, at, gates, ok: worst <= maxMs };
 }
 

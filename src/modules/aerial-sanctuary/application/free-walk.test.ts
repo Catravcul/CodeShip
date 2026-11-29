@@ -176,3 +176,28 @@ describe("agua en capas (el globo del santuario 1, Berón 2026-11-22)", () => {
     expect(w.fallFrom(at(0, 0.3, 30)).y).toBe(0);
   });
 });
+
+describe("empujando contra un mueble no cae por el suelo", () => {
+  it("rozando la esquina de un banco sobre un piso, con el lago muy abajo, sigue en el piso (PX-51: cayó al lago desde el criadero)", () => {
+    // A floor at 12 over a lake (a floor of the hall over its water), a bench 0,9 m high on it.
+    const P: WalkWorld = {
+      floors: [{ id: "piso", x0: 10, x1: 30, z0: -10, z1: 10, y: 12, area: "piso" }],
+      waters: [{ id: "lago", x0: -50, x1: 50, z0: -50, z1: 50, yBottom: -40, yTop: -0.25, area: "lago" }],
+      solids: [{ x0: 20, x1: 21.05, z0: 0, z1: 1.5, y0: 12, y1: 12.9 }],
+    };
+    const fell: string[] = [];
+    // Toward the east (yaw −π/2), a little slantwise, from beside its corner: she slides past it and walks on.
+    for (let z = -0.5; z < 0.6; z += 0.05)
+      for (let a = -0.6; a <= 0.6; a += 0.05) {
+        const w = new FreeWalk(() => P, { walk: 1.4, swim: 0.9 });
+        let b = at(19.65, 12, z, "piso");
+        for (let t = 0; t < 2; t += 1 / 60) {
+          const c = w.carry(1 / 60, b);
+          b = c.body;
+          if (!c.busy) b = w.move(1 / 60, b, { forward: 1, right: 0, yaw: -Math.PI / 2 + a, pitch: 0, run: false });
+        }
+        if (b.y !== 12) fell.push(`z ${z.toFixed(2)} · ${a.toFixed(2)} rad → y ${b.y.toFixed(1)}`);
+      }
+    expect(fell).toEqual([]);
+  });
+});

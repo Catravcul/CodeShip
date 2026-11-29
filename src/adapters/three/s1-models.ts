@@ -295,6 +295,61 @@ function modelMaterial(d: ModelDef, tint?: number): THREE.Material {
   return d.glow ? new THREE.MeshBasicMaterial({ color: tint ?? 0xffffff, vertexColors: true }) : d.wood ? woodMat(tint ?? d.color, { vertexColors: true }) : mat(tint ?? 0xffffff, { vertexColors: true });
 }
 
+/**
+ * `merge` (sanctuary 3, which never moves nor restyles them): the still models baked into one mesh per building and
+ * material instead of one InstancedMesh per model — its six buildings' ~350 models were ~350 draw calls a frame
+ * (PX-49: 662 in a room, over the 600 of the budget); now a few per building, each culled on its own.
+ */
+interface Bucket {
+  readonly kind: "brillo" | "madera" | "liso";
+  readonly color: number;
+  readonly geos: THREE.BufferGeometry[];
+}
+
+function mergeInto(into: Map<string, Bucket>, d: ModelDef, tint: number | undefined, geo: THREE.BufferGeometry, list: readonly S1Layout["instances"][number][]): void {
+  const kind = d.glow ? "brillo" : d.wood ? "madera" : "liso";
+  // The material's colour (the tint, or the wood's own) goes into the vertex colours, but the wood's: its texture's.
+  const color = kind === "madera" ? tint ?? d.color : 0xffffff;
+  const bake = kind !== "madera" && tint !== undefined ? new THREE.Color(tint) : undefined;
+  const m4 = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const up = new THREE.Vector3(0, 1, 0);
+  for (const it of list) {
+    const building = it.area?.split(":")[0] ?? "";
+    const key = `${building}|${kind}|${color}`;
+    let b = into.get(key);
+    if (!b) into.set(key, (b = { kind, color, geos: [] }));
+    const g = (geo.index ? geo.toNonIndexed() : geo.clone()) as THREE.BufferGeometry;
+    for (const name of Object.keys(g.attributes)) if (name !== "position" && name !== "normal" && name !== "color" && !(name === "uv" && kind === "madera")) g.deleteAttribute(name);
+    if (!g.attributes.normal) g.computeVertexNormals();
+    if (!g.attributes.color) paint(g, d.color);
+    if (bake) {
+      const c = g.attributes.color as THREE.BufferAttribute;
+      for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * bake.r, c.getY(i) * bake.g, c.getZ(i) * bake.b);
+    }
+    q.setFromAxisAngle(up, it.rot);
+    const p = it.plan ?? 1;
+    const sc = it.scale ?? 1;
+    g.applyMatrix4(m4.compose(new THREE.Vector3(it.x, it.y, it.z), q, new THREE.Vector3(p * sc, sc, p * sc)));
+    b.geos.push(g);
+  }
+}
+
+function mergedMeshes(from: ReadonlyMap<string, Bucket>): THREE.Mesh[] {
+  const out: THREE.Mesh[] = [];
+  for (const [key, b] of from) {
+    const g = mergeGeometries(b.geos);
+    for (const q of b.geos) q.dispose();
+    if (!g) continue;
+    g.computeBoundingSphere();
+    const m = b.kind === "brillo" ? new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true }) : b.kind === "madera" ? woodMat(b.color, { vertexColors: true }) : mat(0xffffff, { vertexColors: true });
+    const mesh = new THREE.Mesh(g, m);
+    mesh.name = `modelos-${key.split("|").slice(0, 2).join("-")}`;
+    out.push(mesh);
+  }
+  return out;
+}
+
 export interface S1Scene {
   readonly root: THREE.Group;
   /** Each catalogue model's mesh (all its copies), by «model id|tint» (tint empty unless a bulk rule recolours it). */
@@ -312,7 +367,7 @@ export interface S1Scene {
  * Sanctuary 1 drawn. Sanctuary 3 draws its migrated tree-buildings with it too (`buildTowers`, montana-hueca.md):
  * without the whales' globe, and with its lake as the sea round the hall's middle (`sea`).
  */
-export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" | "areas" | "walls">, o: { readonly globe?: boolean; readonly sea?: { readonly x: number; readonly z: number; readonly size: number; readonly clear?: boolean } } = {}): S1Scene {
+export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" | "areas" | "walls">, o: { readonly globe?: boolean; readonly sea?: { readonly x: number; readonly z: number; readonly size: number; readonly clear?: boolean }; readonly merge?: boolean } = {}): S1Scene {
   const root = new THREE.Group();
   // The ground: ice caps (snow over blue sea ice, 2,3 m thick plates) and the land island (tundra), merged by kind.
   const ice: THREE.BufferGeometry[] = [];
@@ -437,12 +492,13 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
   const q = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
   const geos = new Map<string, THREE.BufferGeometry>();
+  const merged = new Map<string, Bucket>();
   for (const [key, list] of by) {
     const d = model(list[0]!.model);
     const tint = list[0]!.tint;
     if (AnimalHerd.has(d)) {
-      // Animals: jointed cube bodies, one InstancedMesh per body part (animal-bodies.ts).
-      const herd = new AnimalHerd(d, list.length, tint);
+      // Animals: jointed cube bodies, one InstancedMesh per body part (animal-bodies.ts); merged, one per herd.
+      const herd = new AnimalHerd(d, list.length, tint, { merged: !!o.merge });
       list.forEach((it, n) => {
         herd.pose(n, it.x, it.y, it.z, it.rot, n * 0.37, false, it.scale ?? 1);
         animals.push({ herd, index: n, it });
@@ -456,6 +512,10 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
     const gk = `${d.id}|${tint !== undefined}`;
     const geo = geos.get(gk) ?? geometryOf(d, tint !== undefined);
     geos.set(gk, geo);
+    if (o.merge) {
+      mergeInto(merged, d, tint, geo, list);
+      continue;
+    }
     const mesh = new THREE.InstancedMesh(geo, modelMaterial(d, tint), list.length);
     list.forEach((it, n) => {
       q.setFromAxisAngle(up, it.rot);
@@ -469,6 +529,7 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
     meshes.set(key, mesh);
     root.add(mesh);
   }
+  for (const m of mergedMeshes(merged)) root.add(m);
   // Signs over each floor and building (each floor's name, as Cold Sanctuary's WorldLabel).
   for (const t of L.towers) {
     const s = textSign(t.building);

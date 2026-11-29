@@ -136,19 +136,25 @@ export async function s3Bioma(j) {
   // EXPERIENCIA_TRAMO=pupa-tablones: only the pupa and the two census boards (a short run while they change).
   const only = process.env.EXPERIENCIA_TRAMO === "pupa-tablones";
   if (!only) {
-  // ── The lake's larvae: off the gallery into the lake, down to the bottom where the nymphs and larvae live.
+  // ── The lake's larvae: from the island's shore into the lake, down to the bottom where the nymphs and larvae live.
+  // The island is 280 m across its middle (montana.ts ISLE, PR #42) and the larvae live past its shore (larvas-lago.ts
+  // naveLake): first «Ir» to its carpet station by the south shore, then off it into the water.
+  await goArea(j, foot, "Estación de la isla");
+  // Of the larvae near the shore, the one with most neighbours (the check wants three in sight, of two kinds).
   const larva = await p.evaluate(() => {
     const c = window.codeshipS3;
     const b = c.body;
-    return c.biome.carbonView.lastLarvae.filter((q) => q.y < 101 && (q.stage === "ninfa" || q.stage === "larva")).sort((a, q) => Math.hypot(a.x - b.x, a.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z))[0];
+    const all = c.biome.carbonView.lastLarvae;
+    const crowd = (q) => all.filter((r) => Math.hypot(r.x - q.x, r.z - q.z) < 40).length;
+    const near = all.filter((q) => q.stage === "ninfa" || q.stage === "larva").sort((a, q) => Math.hypot(a.x - b.x, a.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z)).slice(0, 6);
+    return near.sort((a, q) => crowd(q) - crowd(a))[0];
   });
-  // Off the gallery into the water and down to it (swimming is slow: short strokes, diving when near).
-  // It crawls (its home's circle): follow it where it is now.
+  // It crawls (its home's circle): follow it where it is now; swimming is slow: short strokes, diving when near.
   const now = () => p.evaluate(([sp, i]) => window.codeshipS3.biome.carbonView.lastLarvae.find((q) => q.species === sp && q.i === i), [larva.species, larva.i]);
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 90; i++) {
     const q = await now();
     const s = await p.evaluate(([x, z]) => ({ d: Math.hypot(x - window.codeshipS3.body.x, z - window.codeshipS3.body.z), y: window.codeshipS3.camera.position.y }), [q.x, q.z]);
-    if (s.d < 8 && s.y < 102) break;
+    if (s.d < 8 && s.y < -3) break;
     await lookAt(j, q.x, q.z);
     await tilt(j, s.d < 12 ? -0.9 : -0.4);
     await j.stick(".vstick.s3-move", 0, -40, 1200);
@@ -283,12 +289,31 @@ export async function s3Bioma(j) {
     const b = c.body;
     const q = c.biome.life.poses().filter((x) => !x.hidden).sort((x, y) => Math.hypot(x.x - b.x, x.z - b.z) - Math.hypot(y.x - b.x, y.z - b.z))[0];
     if (!q) return undefined;
+    // Its herd is one InstancedMesh of unit cubes (adapters/three/animal-bodies.ts, merged: one draw call a species):
+    // its size is that of the copy drawn nearest to it, its cubes' corners through their matrices.
     let size = 0;
+    let best = Infinity;
     c.biome.insectView.root.traverse((o) => {
-      if (o.name === `animal-${q.species}` && o.geometry) {
-        o.geometry.computeBoundingBox();
-        const bb = o.geometry.boundingBox;
-        size = Math.max(size, bb.max.z - bb.min.z, bb.max.x - bb.min.x);
+      if (o.name !== `animal-${q.species}` || !o.isInstancedMesh) return;
+      const n = o.userData.parts ?? 1;
+      const M = new o.matrix.constructor();
+      const P = o.instanceMatrix.array;
+      for (let i = 0; i * n < o.count; i++) {
+        let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+        for (let k = 0; k < n; k++) {
+          M.fromArray(P, (i * n + k) * 16);
+          for (const cx of [-0.5, 0.5]) for (const cy of [-0.5, 0.5]) for (const cz of [-0.5, 0.5]) {
+            const e = M.elements;
+            const wx = e[0] * cx + e[4] * cy + e[8] * cz + e[12];
+            const wz = e[2] * cx + e[6] * cy + e[10] * cz + e[14];
+            x0 = Math.min(x0, wx); x1 = Math.max(x1, wx); z0 = Math.min(z0, wz); z1 = Math.max(z1, wz);
+          }
+        }
+        const d = Math.hypot((x0 + x1) / 2 - q.x, (z0 + z1) / 2 - q.z);
+        if (d < best) {
+          best = d;
+          size = Math.max(x1 - x0, z1 - z0);
+        }
       }
     });
     return { q, len: c.biome.life.lengthOf(q.species), size };

@@ -71,3 +71,21 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Ojo:** las capturas con `clip` de Playwright cambian el viewport y la cámara: capturar entero y recortar. Los botones
   del pad son `position:fixed` (`offsetParent` null). El paso «Player experience» del CI tarda mucho: se fusiona con
   pruebas unitarias, tipos, arquitectura, docs y build en verde.
+
+## Relevo 2026-11-29 16:30 — iniciación con retos, Platón compañero, la República
+
+- **Rama / worktree:** todo fusionado en `integracion` (PR #24 castillos, PR #47 iniciación y República).
+- **Pedido de Berón:** listas 16.ª y 17.ª de [design/santuario1.md](design/santuario1.md) (#129–#137) y
+  [design/microcosmos.md](design/microcosmos.md) (2026-11-29).
+- **Hecho:** cima de la Residencia con castillos, toboganes y guerra de almohadas; reglas de organización
+  (`domain/organizacion.ts`); iniciación del santuario 1 (`data/iniciacion.ts`); microcosmos como datos
+  (`MicroDatos`), historia de la Academia con Platón compañero y preguntas; microcosmos de la República.
+- **Pendiente:** fase 2 (insecto-humanos en la Academia, célula/microbio-humanos en la República, flora y fauna) y
+  fase 3 (flora y fauna propias), propuestas en microcosmos.md; la gente del santuario jugando la guerra de almohadas;
+  elegir equipo; que los demás de la Academia (paidotriba, jardinero…) vuelvan a tener retos propios.
+- **Decisiones de Berón:** la Residencia la colocan las reglas (acabó en la cima de Ciencias); 4 castillos; la pecera
+  con Informática; Platón protagoniza y anima, Doménica pregunta.
+- **Cómo seguir:** `npx vitest run src/modules/microcosmos src/modules/sanctuary-one`; en vivo, `npx vite --port 5199` y
+  los ganchos `codeshipS1.microAt(0|1)`, `codeshipS1.iniciacionAqui()`, `micro.openReto(id)`, `micro.teleport(x, z)`.
+- **Procesos:** ninguno corriendo.
+- **Ojo:** las partidas guardadas antes de la iniciación cuentan como iniciadas; para verla, partida nueva.

@@ -139,10 +139,13 @@ cuerpos que no se tocan), inventario §3.
 
 Los cinco edificios-árbol del santuario 1 (Servicios, Entrenamiento, Ciencias con su cima, Producción y el Árbol de los
 Campos) con **sus pisos, muebles, troncos de agua, anillos, bases y estaciones**, a sus mismas distancias del centro:
-`buildTowers` (el mismo código que construye el santuario 1, sin casquetes, mar ni globo) y `buildS1Scene` los dibuja.
-`montana.test.ts` comprueba que son los mismos (pisos, alturas, cima). Sus reglas: [edificios-y-pisos.md](edificios-y-pisos.md).
-El hielo al pie de cada tronco (`<torre>:tronco` en el santuario 1) es aquí su base en el lago,
-`entrenamiento:<torre>:pie` («Base de …»), y así lo dice el cartel. Los servicios del campus (Clínica, Laboratorio…) llevan
+`buildTowers` (el mismo código que construye el santuario 1, sin casquetes, mar ni globo) y `buildS1Scene` los dibuja
+con `merge`: aquí nada de eso se mueve ni se recolorea, así que sus muebles quietos van **cocidos en una malla por
+edificio y material** (no una InstancedMesh por modelo) y cada rebaño en una sola malla; en una sala se pasaba de 662 a
+~400 llamadas de dibujo (presupuesto 600, PX-49). `montana.test.ts` comprueba que son los mismos (pisos, alturas, cima).
+Sus reglas: [edificios-y-pisos.md](edificios-y-pisos.md).
+El hielo al pie de cada tronco (`<torre>:tronco` en el santuario 1) y su cubierta negra (`base:<torre>`) son aquí su
+base en el lago, `entrenamiento:<torre>:pie` («Base de …»), y así lo dice el cartel (`montana.test.ts`). Los servicios del campus (Clínica, Laboratorio…) llevan
 a su piso del santuario 1, y el cartel dice el nombre de ese piso (Hospital, Laboratorios…); la residencia está en el muro norte.
 
 **Árboles colosales, columnas** (Berón: «los edificios vuelven a reemplazarse por árboles colosales que sirven de

@@ -16,6 +16,17 @@ for (const k of [1, 1.5]) {
     const L = buildLayout(k);
     const plan = hollowPlan(L);
 
+    it("de pie en la base de un árbol colosal (su cubierta negra), el cartel dice «Base de …» (PX-49)", () => {
+      for (const t of TOWERS) {
+        const a = L.areas.find((q) => q.id === `entrenamiento:${t.id}:pie`)!;
+        expect(a, t.id).toBeDefined();
+        const p = L.graph.points.find((q) => q.id === a.point)!;
+        const on = placeAt(L.world, p.x, p.y, p.z);
+        expect(on?.area, `${t.id}: ${a.point}`).toBe(a.id);
+      }
+      expect(L.world.floors.some((f) => f.area.startsWith("base:"))).toBe(false);
+    });
+
     it("es otra escena: más ancha que la montaña, excavada bajo el nivel del mar y lejos de todas las islas", () => {
       expect(2 * NAVE.half).toBeGreaterThan(2 * CORE_DEF.half);
       expect(NAVE.bottomY).toBeLessThan(0);

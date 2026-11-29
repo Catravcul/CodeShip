@@ -413,8 +413,9 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   });
   const s1Floors = new Set<string>();
   for (const f of TL.world.floors) {
-    // The ice at a trunk's foot (sanctuary 1's `<tower>:tronco`) is the base on the lake: its area, the sign says it.
-    const area = f.area.endsWith(":tronco") ? `entrenamiento:${f.area.slice(0, -":tronco".length)}:pie` : f.area;
+    // The ice at a trunk's foot (sanctuary 1's `<tower>:tronco`) and its black deck (`base:<tower>`) are the base on
+    // the lake: its area, the sign says it (PX-49: on the deck the sign said only «Campus de la montaña»).
+    const area = f.area.endsWith(":tronco") ? `entrenamiento:${f.area.slice(0, -":tronco".length)}:pie` : f.area.startsWith("base:") ? `entrenamiento:${f.area.slice("base:".length)}:pie` : f.area;
     b.floor(area, f.y, { x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1 }, f.id);
     s1Floors.add(f.id);
   }

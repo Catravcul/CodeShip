@@ -280,7 +280,9 @@ export class FreeWalk {
       const x = b.x + (dx / len) * 0.5;
       const z = b.z + (dz / len) * 0.5;
       const w = this.world(x, z);
-      const to = blocked(w, x, b.y, z) ? undefined : dropTo(w, x, b.y, z, this.climbed);
+      // Only off an EDGE: held by a piece of furniture with her own floor still ahead (past its corner), she walks on
+      // (PX-51: by a bench of the breeding floor she fell through it into the lake 35 m below).
+      const to = blocked(w, x, b.y, z) || floorAt(w, x, b.y, z, this.climbed) ? undefined : dropTo(w, x, b.y, z, this.climbed);
       if (to && b.y - to.y <= this.dropLimit(b, to)) this.fall = { x, z, y: b.y, vy: 0, to };
     }
     this.stride += Math.hypot(body.x - b.x, swim ? body.y - b.y : 0, body.z - b.z) * (i.run && !swim ? 2.2 : 3);

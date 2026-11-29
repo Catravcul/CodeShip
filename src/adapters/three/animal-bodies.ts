@@ -33,7 +33,8 @@ export class AnimalHerd {
       const c = new THREE.Color();
       for (let i = 0; i < capacity; i++) this.parts.forEach((p, k) => m.setColorAt(i * this.parts.length + k, c.set(p.color ?? tint ?? d.color)));
       m.name = `animal-${d.id}`;
-      m.userData = { category: d.category, group: d.group, model: d.id };
+      // `parts`: copy i is instances i·parts … i·parts + parts − 1 (the journeys measure one animal: PX-51).
+      m.userData = { category: d.category, group: d.group, model: d.id, parts: this.parts.length };
       m.frustumCulled = false;
       this.meshes.push(m);
       return;

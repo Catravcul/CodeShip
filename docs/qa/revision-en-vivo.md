@@ -5,14 +5,17 @@ Berón) y cuándo. Generado de los catálogos y de `src/modules/qa-vivo/data/rev
 como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regenera con
 `REVISION_ESCRIBIR=1 npx vitest run src/modules/qa-vivo`. Una prueba falla si este archivo no está al día.
 
-**Revisado: 25 de 179.**
+**Revisado: 28 de 198.**
 
-## Sistema (13/14)
+## Sistema (16/17)
 
 | Qué | Revisado | Lo visto |
 | --- | --- | --- |
 | Huevo de pulpo del globo (fases hasta nacer) | 2026-11-24 | Las fases del huevo de pulpo en el globo (segmentación, primera inversión, órganos, ojos, cromatóforos, segunda inversión, eclosión y la paralarva nadando); transición fluida |
 | Gran pecera de simulación (piso de Informática) | 2026-11-24 | La gran pecera de la plaza: entrada animada, seis personajes flotando en estrella dentro, paso al microcosmos |
+| Iniciación del santuario 1 (examen de llegada con el médico de turno y primera virtualización) | 2026-11-29 | Reto 1 junto a la mesa del médico; el ECG: ella tumbada en la camilla y el médico de turno (Lizmibet) pegando electrodos paso a paso |
+| Platón compañero en la Academia (preguntas y respuestas) | 2026-11-29 | Platón a su lado al llegar; «Las tragedias al fuego» con la pregunta de Doménica sobre su cabeza; la puerta a la República al acabar |
+| Microcosmos de la República (Calípolis) | 2026-11-29 | Calípolis desde arriba (muralla, ágora, stoa, templo, campamento, gimnasio, talleres, casas, campos); el reto del redil con Platón y la pregunta de Doménica |
 | Castillos de la cima de la Residencia (escaleras, redes, aposentos) | 2026-11-24 | La cima de 110 × 110 m sobre Ciencias: ring con almohadas, los 4 castillos con cubiertas, torres, escaleras, barandas y postes, jardín al borde; subida a pie por la escalera hasta la cubierta baja (prueba) |
 | Toboganes reales de los castillos | 2026-11-24 | Bajada por el tobogán corto y por el de hélice desde la torre hasta el ring |
 | Guerra de almohadas con tesoros | 2026-11-24 | Empezar la guerra junto al tesoro rojo, coger el azul (lo lleva sobre la cabeza) y el marcador en el HUD |
@@ -26,7 +29,7 @@ como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regene
 | Cámara de los retos del microcosmos | 2026-11-24 | La lucha en la palestra: la cámara mira a los dos sobre la hoja, gira con el dedo y se acerca con el pellizco |
 | Diálogos con los personajes de la Academia | pendiente |  |
 
-## Animación (6/76)
+## Animación (6/92)
 
 | Qué | Revisado | Lo visto |
 | --- | --- | --- |
@@ -106,6 +109,22 @@ como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regene
 | Emplatar | pendiente |  |
 | Hablar y pedir | pendiente |  |
 | Servir el plato | pendiente |  |
+| Sentada, en reposo | pendiente |  |
+| Brazo a la altura del corazón | pendiente |  |
+| Cabeza atrás (frotis) | pendiente |  |
+| Tumbada boca arriba | pendiente |  |
+| Respirar hondo | pendiente |  |
+| Levantar un pie | pendiente |  |
+| Lavarse las manos | pendiente |  |
+| Brazo relajado (vacuna) | pendiente |  |
+| Leer la tablet | pendiente |  |
+| Auscultar | pendiente |  |
+| Inflar el manguito | pendiente |  |
+| Tomar el frotis | pendiente |  |
+| Pegar electrodos | pendiente |  |
+| Vacunar | pendiente |  |
+| Dar la mano | pendiente |  |
+| Revisar con linterna | pendiente |  |
 
 ## Piso del santuario 1 (1/72)
 

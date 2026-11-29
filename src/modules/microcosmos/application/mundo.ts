@@ -5,7 +5,18 @@
  * jumping and climbing work unchanged.
  */
 import { STEP_M, wallWithGaps, type Floor, type Solid, type WalkWorld, type Water } from "@modules/aerial-sanctuary/domain/walk";
-import { AGUAS, ALTARES, COSAS_FUERA, EDIFICIOS, ENTRE, HALF, HUBS, INSECT_SCALE, LUGARES, PERIBOLO_MUROS, PUENTES, LUGARES_ABIERTOS, trees, ARBOLES, type Cosa, type Edificio, type Lugar, type Muro } from "../data/academia";
+import { INSECT_SCALE, ARBOLES, type Cosa, type Edificio, type Lugar, type Muro } from "../data/academia";
+import { ACADEMIA } from "../data/microcosmos";
+import type { MicroDatos } from "../data/tipos";
+
+/** The microcosm open now (one at a time; the scene sets it on entering). */
+let D: MicroDatos = ACADEMIA;
+let LUGAR = new Map(ACADEMIA.LUGARES.map((l) => [l.id, l]));
+export function usarMicrocosmos(d: MicroDatos): void {
+  D = d;
+  LUGAR = new Map(d.LUGARES.map((l) => [l.id, l]));
+}
+export const microcosmoActual = (): MicroDatos => D;
 
 /** World units per real metre of the place. */
 export const K = 1 / INSECT_SCALE;
@@ -27,10 +38,10 @@ function thingSolid(c: Cosa, y0: number): Solid {
 
 /** The walk world (world units). `withTrees`: the trunks stop her (left out to test the ways, which people walk). */
 export function academiaWorld(withTrees = true): WalkWorld {
-  const floors: Floor[] = [{ id: "suelo", area: AREA, y: 0, x0: -HALF * K, x1: HALF * K, z0: -HALF * K, z1: HALF * K }];
+  const floors: Floor[] = [{ id: "suelo", area: AREA, y: 0, x0: -D.HALF * K, x1: D.HALF * K, z0: -D.HALF * K, z1: D.HALF * K }];
   const solids: Solid[] = [];
   const waters: Water[] = [];
-  for (const b of EDIFICIOS) {
+  for (const b of D.EDIFICIOS) {
     floors.push({ id: b.id, area: b.id, y: b.floor * K, ...scaleRect(b) });
     // A floor higher than a step stands on its plinth (Berón 2026-11-24: «el museo… lo atravesaba caminando»), with
     // steps up to it on its stairs' sides.
@@ -43,17 +54,17 @@ export function academiaWorld(withTrees = true): WalkWorld {
     for (const c of b.columns ?? []) solids.push({ x0: (c.x - c.d / 2) * K, x1: (c.x + c.d / 2) * K, z0: (c.z - c.d / 2) * K, z1: (c.z + c.d / 2) * K, y0: b.floor * K, y1: (b.floor + c.h) * K });
     for (const c of b.things) if (c.solid) solids.push(thingSolid(c, b.floor));
   }
-  for (const m of PERIBOLO_MUROS) solids.push(...wallSolids(m, 0));
-  for (const c of [...ALTARES, ...COSAS_FUERA]) if (c.solid) solids.push(thingSolid(c, 0));
-  for (const p of PUENTES) floors.push({ id: p.id, area: AREA, y: BRIDGE_Y * K, ...scaleRect(p) });
+  for (const m of D.PERIBOLO_MUROS) solids.push(...wallSolids(m, 0));
+  for (const c of [...D.ALTARES, ...D.COSAS_FUERA]) if (c.solid) solids.push(thingSolid(c, 0));
+  for (const p of D.PUENTES) floors.push({ id: p.id, area: AREA, y: BRIDGE_Y * K, ...scaleRect(p) });
   // The channel is open water (the ground's floor does not hold her over it), cut where the footbridges cross it.
-  for (const a of AGUAS) {
-    if (a.id !== "acequia") {
+  for (const a of D.AGUAS) {
+    if (a.basin) {
       // The fountain's basin: its stone rim stops her; she drinks and washes at its edge.
       solids.push({ ...scaleRect(a), y0: 0, y1: 0.8 * K });
       continue;
     }
-    const cuts = PUENTES.filter((p) => p.x0 <= a.x0 && p.x1 >= a.x1).sort((p, q) => p.z0 - q.z0);
+    const cuts = D.PUENTES.filter((p) => p.x0 <= a.x0 && p.x1 >= a.x1).sort((p, q) => p.z0 - q.z0);
     let z = a.z0;
     for (const p of [...cuts, { z0: a.z1, z1: a.z1 }]) {
       if (p.z0 > z) waters.push({ id: `${a.id}-${waters.length}`, area: a.id, open: true, yBottom: -a.depth * K, yTop: -0.05 * K, ...scaleRect({ x0: a.x0, x1: a.x1, z0: z, z1: p.z0 }) });
@@ -61,7 +72,7 @@ export function academiaWorld(withTrees = true): WalkWorld {
     }
   }
   if (withTrees)
-    for (const t of trees()) {
+    for (const t of D.trees()) {
       const r = t.kind === "platano" ? 0.6 : t.kind === "olivo" ? 0.3 : 0.35;
       solids.push({ x0: (t.x - r) * K, x1: (t.x + r) * K, z0: (t.z - r) * K, z1: (t.z + r) * K, y0: 0, y1: ARBOLES[t.kind].h * t.s * K });
     }
@@ -89,28 +100,27 @@ const inRect = (r: { x0: number; x1: number; z0: number; z1: number }, x: number
 
 /** Which named place (room, court, open place or water) a point is in (real metres); the open ground otherwise. */
 export function zonaAt(x: number, z: number): string {
-  for (const b of EDIFICIOS) {
+  for (const b of D.EDIFICIOS) {
     if (!inRect(b, x, z)) continue;
     for (const c of b.courts ?? []) if (inRect(c, x, z)) return c.id;
     for (const r of b.rooms) if (inRect(r, x, z)) return r.id;
     return b.id;
   }
-  for (const a of AGUAS) if (inRect(a, x, z)) return a.id;
-  for (const l of LUGARES_ABIERTOS) if (inRect(l, x, z)) return l.id;
+  for (const a of D.AGUAS) if (inRect(a, x, z)) return a.id;
+  for (const l of D.LUGARES_ABIERTOS) if (inRect(l, x, z)) return l.id;
   return AREA;
 }
 
 /** The label of a place for the HUD. */
 export function zonaLabel(id: string): string {
-  for (const b of EDIFICIOS) {
+  for (const b of D.EDIFICIOS) {
     if (b.id === id) return b.label;
     for (const r of [...b.rooms, ...(b.courts ?? [])]) if (r.id === id) return `${b.label} · ${r.label}`;
   }
-  for (const l of [...LUGARES_ABIERTOS, ...AGUAS]) if (l.id === id) return l.label;
-  return "La Academia";
+  for (const l of [...D.LUGARES_ABIERTOS, ...D.AGUAS]) if (l.id === id) return l.label;
+  return D.nombre;
 }
 
-const LUGAR = new Map(LUGARES.map((l) => [l.id, l]));
 export function lugar(id: string): Lugar {
   const l = LUGAR.get(id);
   if (!l) throw new Error(`Lugar desconocido: ${id}`);
@@ -125,21 +135,22 @@ export function estaEn(id: string, x: number, z: number): boolean {
 }
 
 type P = readonly [number, number];
-function link(a: Lugar["region"], b: Lugar["region"]): P[] {
+function link(a: string, b: string): P[] {
   if (a === b) return [];
   const k = `${a}>${b}`;
-  if (ENTRE[k]) return [...ENTRE[k]!];
-  const back = ENTRE[`${b}>${a}`];
+  if (D.ENTRE[k]) return [...D.ENTRE[k]!];
+  const back = D.ENTRE[`${b}>${a}`];
   if (back) return [...back].reverse();
-  // fuera ↔ casa: through the gymnasium.
-  return [...link(a, "dentro"), ...link("dentro", b)];
+  // Any other two: through the centre's hub.
+  if (a === D.CENTRO || b === D.CENTRO) return [];
+  return [...link(a, D.CENTRO), ...link(D.CENTRO, b)];
 }
 
 /** The way from one place to another (real metres), keeping to gates and doors. */
 export function ruta(from: string, to: string): P[] {
   const a = lugar(from);
   const b = lugar(to);
-  const out: P[] = [[a.x, a.z], ...[...a.path].reverse(), HUBS[a.region], ...link(a.region, b.region), HUBS[b.region], ...b.path, [b.x, b.z]];
+  const out: P[] = [[a.x, a.z], ...[...a.path].reverse(), D.HUBS[a.region]!, ...link(a.region, b.region), D.HUBS[b.region]!, ...b.path, [b.x, b.z]];
   // Drop repeated points.
   return out.filter((p, i) => i === 0 || Math.hypot(p[0] - out[i - 1]![0], p[1] - out[i - 1]![1]) > 1e-6);
 }

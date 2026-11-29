@@ -1,3 +1,4 @@
+import { INICIACION } from "../data/iniciacion";
 import type { StepAct } from "@modules/chores/domain/step-visual";
 import { SIM_RETOS } from "../data/simulacion";
 import { choreVisuals } from "@modules/chores/application/step-visuals";
@@ -71,11 +72,12 @@ export function animationTable(): AnimationRow[] {
     e.models.add(modelId);
     by.set(reto, e);
   };
-  for (const list of Object.values(SIM_RETOS))
-    for (const sr of list) {
-      (PROCEDURE_STEPS[sr.procedure.id] ?? []).forEach((id, i) => add(id === "maquina" ? "ajustar" : id, sr.procedure.title, i + 1, sr.player));
-      for (const role of sr.roles) sr.procedure.steps.forEach((_, i) => add(role.motion, `${sr.procedure.title} (${role.label})`, i + 1, role.model ?? sr.player));
-    }
+  // …and the initiation's exam (data/iniciacion.ts): hers and the clinician's, step by step.
+  const team = [...Object.values(SIM_RETOS).flat(), ...INICIACION.flatMap((q) => (q.reto ? [q.reto] : []))];
+  for (const sr of team) {
+    (PROCEDURE_STEPS[sr.procedure.id] ?? []).forEach((id, i) => add(id === "maquina" ? "ajustar" : id, sr.procedure.title, i + 1, sr.player));
+    for (const role of sr.roles) sr.procedure.steps.forEach((_, i) => add(role.steps?.[i] ?? role.motion, `${sr.procedure.title} (${role.label})`, i + 1, role.model ?? sr.player));
+  }
   return [...rows].map(([id, r]) => ({ id, label: r.label, category: r.category, launchedBy: [...r.by].map(([reto, e]) => ({ reto, steps: [...e.steps].sort((a, b) => a - b), models: [...e.models] })) }));
 }
 

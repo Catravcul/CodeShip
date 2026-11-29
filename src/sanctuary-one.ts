@@ -71,6 +71,9 @@ import { mapGestures } from "./ui/map-gestures";
 import { sheetBand } from "./ui/sheet-band";
 import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
 import { CrownPlay } from "./s1-castillos";
+import { INICIACION } from "@modules/sanctuary-one/data/iniciacion";
+import { PROCEDURE_STEPS } from "@modules/sanctuary-one/data/animaciones";
+import { hacer, iniciada, lineaIniciacion, pasoActual } from "@modules/sanctuary-one/domain/iniciacion";
 import "./ui/lander-cabin.css";
 import "./ui/acciones.css";
 import "./ui/aerial.css";
@@ -664,7 +667,31 @@ function missionOrder(): Mission[] {
 function activeMission(): Mission | undefined {
   return missionGoing ?? MISSIONS.find((ms) => missionAt.has(ms.id) && (missionState(ms.id, day, hour, MISSIONS, doneToday) as { now?: boolean }).now);
 }
+/** Where an initiation step is done: its floor's first thing of its model. */
+function iniciacionCosa(q: (typeof INICIACION)[number]) {
+  const area = L.areas.find((a) => a.furnish === q.furnish);
+  const it = area && L.instances.find((x) => x.area === area.id && x.model === q.model);
+  return area && it ? { area, it } : undefined;
+}
 function openMissions(): void {
+  // Before anything else, her initiation (data/iniciacion.ts): its steps, «Ir» to each.
+  if (!iniciada(INICIACION, iniciacion)) {
+    const cur = pasoActual(INICIACION, iniciacion);
+    missionsWindow.open({
+      title: `Iniciación · ${lineaIniciacion(INICIACION, iniciacion)}`,
+      plan: s1Plan,
+      steps: INICIACION.map((q) => {
+        const w = iniciacionCosa(q);
+        return { icon: q.icon, text: q.title, detail: `${w?.area.label ?? ""}${q.reto ? ` · con quien trabaje allí · ${q.reto.procedure.steps.length} pasos` : " · entra en la gran pecera"}`, at: w ? { x: w.it.x, z: w.it.z } : undefined, state: iniciacion.has(q.id) ? "done" : q === cur ? "now" : "next", go: "Ir" };
+      }),
+      me: { x: body.x, z: body.z },
+      onGo: (i) => {
+        const w = iniciacionCosa(INICIACION[i]!);
+        if (w) goTo(w.area.id);
+      },
+    });
+    return;
+  }
   const order = missionOrder();
   const mine = new Set(rosterOf(day, MISSIONS).values());
   const active = activeMission();
@@ -695,6 +722,15 @@ const missionBeacon = new GuideBeacon(1.5);
 scene.add(missionBeacon.root);
 /** Each frame: the arrow and the beam to the mission she is on (hidden on its floor and in a challenge). */
 function guideMission(dt: number, busy: boolean): void {
+  const cur = pasoActual(INICIACION, iniciacion);
+  if (cur) {
+    // Her initiation first: the beam and the arrow to its step's thing (shown on its floor too: it is one thing).
+    const w = iniciacionCosa(cur);
+    const show = w && !busy && Math.hypot(w.it.x - body.x, w.it.z - body.z) > 3 ? w.it : undefined;
+    missionBeacon.update(dt, show && { x: show.x, y: show.y, z: show.z });
+    missionArrow.point(body, show, yaw, cur.icon);
+    return;
+  }
   const ms = activeMission();
   const at = ms && missionAt.get(ms.id);
   const show = at && !busy && body.area !== at.area.id ? at.it : undefined;
@@ -755,6 +791,31 @@ function findAtHand(): Thing | undefined {
   return nearest(body.x, body.y, body.z, [...here, ...moving], REACH_M + (moving.length ? 0 : 0));
 }
 let warLabel: string | undefined;
+/**
+ * Her initiation (data/iniciacion.ts, Berón 2026-11-29): the arrival exam in the hospital, step by step as team
+ * challenges with whoever works there, then her first virtualization (the Academy). A new game starts it; an old saved
+ * game without it counts as initiated.
+ */
+let iniciacion: ReadonlySet<string> = new Set();
+let iniLabel: string | undefined;
+function iniciacionAqui(): { label: string; run: () => void } | undefined {
+  const cur = pasoActual(INICIACION, iniciacion);
+  if (!cur?.reto) return undefined;
+  const area = L.areas.find((a) => a.furnish === cur.furnish);
+  if (!area || body.area !== area.id) return undefined;
+  const it = L.instances.find((q) => q.area === area.id && q.model === cur.model);
+  if (!it || Math.hypot(it.x - body.x, it.z - body.z) > 3.2 || Math.abs(it.y - body.y) > 2) return undefined;
+  return {
+    label: `${lineaIniciacion(INICIACION, iniciacion)}: ${cur.title}`,
+    run: () =>
+      openTeamReto(area.id, cur.reto!, (ok) => {
+        if (!ok) return;
+        iniciacion = hacer(INICIACION, iniciacion, cur.id);
+        const next = pasoActual(INICIACION, iniciacion);
+        say(next ? `Iniciación: ahora, ${next.icon} ${next.title}` : "Iniciación completa: eres del santuario", 6);
+      }),
+  };
+}
 function updateAtHand(dt: number): void {
   reachT -= dt;
   if (reachT > 0) return;
@@ -764,9 +825,12 @@ function updateAtHand(dt: number): void {
   const st = t || challenge || picker.isOpen || auto || flying ? undefined : carpets.at(body.x, body.y, body.z);
   // On the Residencia's crown: the pillow war's treasures (s1-castillos.ts).
   const war = t || st || challenge || picker.isOpen ? undefined : crownPlay.offer(body);
-  if (t?.i === atHand?.i && (t === undefined) === (atHand === undefined) && st === station && war?.label === warLabel) return;
+  const ini = challenge || picker.isOpen ? undefined : iniciacionAqui();
+  if (t?.i === atHand?.i && (t === undefined) === (atHand === undefined) && st === station && war?.label === warLabel && ini?.label === iniLabel) return;
   atHand = t;
   warLabel = war?.label;
+  iniLabel = ini?.label;
+  if (ini) return RootMenu.interact({ icon: ICON.machine, label: ini.label, onClick: () => ((reachT = 0), ini.run()) });
   station = st ?? (carpetsWindow.visible ? station : undefined);
   carpets.station = station;
   if (st) RootMenu.interact(carpets.button(st, () => stationChoices(st)));
@@ -826,8 +890,10 @@ let microTank: number | undefined;
 let microCrew: Person[] = [];
 function enterMicro(t: Thing, mc: SimMicrocosmos): void {
   const i = simTanks.nearest(t.x, t.z, 9, t.y);
-  if (i === undefined || mc.id !== "academia-platon") return;
+  if (i === undefined) return;
   RootMenu.interact(undefined);
+  // Her first virtualization ends the initiation (Cold Sanctuary: Ambrosio's microcosm; here, Plato's Academy).
+  if (pasoActual(INICIACION, iniciacion)?.id === "ini-virtualizacion") iniciacion = hacer(INICIACION, iniciacion, "ini-virtualizacion");
   // The great tank holds many (Berón 2026-11-24): those on the plaza go in with her and float round her.
   const tank = simTanks.floatAt(i);
   microCrew = tank ? people.filter((p) => !p.role && Math.abs(p.g.position.y - tank.y) < 6 && Math.hypot(p.g.position.x - tank.x, p.g.position.z - tank.z) < 30).slice(0, SIM_SPOTS.length) : [];
@@ -839,12 +905,33 @@ function enterMicro(t: Thing, mc: SimMicrocosmos): void {
   const loading = import("./microcosmos-academia");
   simTanks.enter(i, body, () => {
     say("Entrando en el microcosmos…", 2);
-    void loading.then(({ AcademiaMicro }) => {
+    void loading.then((m) => {
       microTank = i;
       ui.style.display = "none";
-      micro = new AcademiaMicro({ root, renderer, camera, walker, duel, sheet: SHEET, reward: (r) => applyReward(domenica, r), exit: leaveMicro, openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Microcosmos, botón de inicio del mando")) });
+      openMicro(m, mc.id);
     });
   });
+}
+/** A microcosm open (data/microcosmos.ts MICROS), and from it into another (Plato's mind: the Republic). */
+function openMicro(m: typeof import("./microcosmos-academia"), id: string): void {
+  micro = new m.AcademiaMicro(
+    {
+      root,
+      renderer,
+      camera,
+      walker,
+      duel,
+      sheet: SHEET,
+      reward: (r) => applyReward(domenica, r),
+      exit: leaveMicro,
+      openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Microcosmos, botón de inicio del mando")),
+      enter: (next) => {
+        micro?.dispose();
+        openMicro(m, next);
+      },
+    },
+    m.MICROS[id],
+  );
 }
 function leaveMicro(): void {
   if (!micro) return;
@@ -873,12 +960,14 @@ function standAt(it: (typeof L.instances)[number]): { x: number; y: number; z: n
   return { x, y: it.y, z, yaw: Math.atan2(it.x - x, it.z - z) };
 }
 
-function openTeamReto(areaId: string, sr: SimReto): void {
+function openTeamReto(areaId: string, sr: SimReto, after?: (ok: boolean) => void): void {
   const here = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.area === areaId);
   const mine = here.find(([it]) => it.model === sr.player);
   if (!mine) return;
   const [me] = mine;
-  const meAt = standAt(me);
+  // Lying on it (the initiation's ECG): on the thing itself, along it; otherwise at its station.
+  const onIt = (PROCEDURE_STEPS[sr.procedure.id] ?? []).includes("tumbada");
+  const meAt = onIt ? { x: me.x, y: me.y, z: me.z, yaw: (me.rot ?? 0) + Math.PI / 2 } : standAt(me);
   // She goes to her place.
   body = { ...body, x: meAt.x, y: meAt.y, z: meAt.z, area: areaId, motion: "gravedad" };
   // The others: first those who work or train on this floor, then whoever is nearest (as many as the parts).
@@ -908,8 +997,10 @@ function openTeamReto(areaId: string, sr: SimReto): void {
   });
   const r = procedureReto(sr.procedure);
   const at: RetoAt = { x: me.x, y: me.y, z: me.z, sy: model(me.model).size.y * (me.scale ?? 1), modelId: me.model, rot: me.rot, plan: me.plan };
+  const parts = cast.map((p, k) => [p, sr.roles[k]!] as const);
   openReto(r, (ok) => {
     for (const p of cast) p.role = undefined;
+    after?.(ok);
     if (!ok) return;
     const names = cast.map((p) => p.name);
     for (const n of names) {
@@ -918,7 +1009,10 @@ function openTeamReto(areaId: string, sr: SimReto): void {
       applyReward(c, r.reward);
     }
     say(`${r.chore.title}: hecho en equipo. Ganan ${REWARD_LABEL[r.reward]}: Doménica, ${names.join(", ")}${area ? ` (${area.label})` : ""}.`, 7);
-  }, at);
+  }, at, (i) => {
+    // Each solved step, the others act their part of it (the initiation's clinician, step by step).
+    for (const [p, role] of parts) if (p.role && role.steps) p.role = { ...p.role, motion: role.steps[Math.min(i, role.steps.length - 1)]! };
+  });
 }
 
 /**
@@ -984,7 +1078,7 @@ function offStage(): void {
 }
 
 /** A challenge on the sheet (the same sheet as sanctuary 3 and the ships); her reward when it is done. */
-function openReto(r: Reto, done?: (ok: boolean) => void, at?: RetoAt): void {
+function openReto(r: Reto, done?: (ok: boolean) => void, at?: RetoAt, onStep?: (i: number) => void): void {
   const run = new ChoreRun(r.chore);
   retoRun = run;
   challenge = r;
@@ -1029,8 +1123,10 @@ function openReto(r: Reto, done?: (ok: boolean) => void, at?: RetoAt): void {
       const index = run.step;
       const ok = run.submit(ans);
       // A right answer acts the step out (the blocks already acted out pick by pick are not played again).
-      if (ok) visual.stepDone(index);
-      else steps.rest();
+      if (ok) {
+        visual.stepDone(index);
+        onStep?.(index);
+      } else steps.rest();
       return { ok };
     },
   );
@@ -1236,12 +1332,13 @@ if (session.resume) {
   body = placeAt(near(st.at.x, st.at.z), st.at.x, st.at.y + 0.01, st.at.z) ?? body;
   if (typeof st.yaw === "number") yaw = st.yaw;
   domenica.restore(st.member);
+  iniciacion = new Set(st.iniciacion ?? INICIACION.map((q) => q.id));
   say(`Partida ${session.resume.id} recuperada: ${session.resume.summary.place}`, 5);
-}
+} else setTimeout(() => say("Eres nueva en el santuario: empieza tu iniciación en el hospital (＋ Misiones)", 8), 2500);
 function saveNow(): boolean {
   autoSave.saved(performance.now() / 1000);
   if (!slot || micro) return false;
-  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() } };
+  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() }, iniciacion: [...iniciacion] };
   const r = book.save(slot, { level: TERRESTRE_LEVEL, boardDay: day, summary: { vehicle: "Santuario 1", place: areaById.get(body.area)?.label ?? "Hielo" }, state });
   return r.ok;
 }
@@ -1250,5 +1347,5 @@ setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
 document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
 window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: () => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[0]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

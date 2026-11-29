@@ -15,6 +15,9 @@ export interface Revision {
 
 export const REVISADO: Readonly<Record<string, Revision>> = {
   // Systems.
+  "sistema:iniciacion": { fecha: "2026-11-29", visto: "Reto 1 junto a la mesa del médico; el ECG: ella tumbada en la camilla y el médico de turno (Lizmibet) pegando electrodos paso a paso" },
+  "sistema:platon-companero": { fecha: "2026-11-29", visto: "Platón a su lado al llegar; «Las tragedias al fuego» con la pregunta de Doménica sobre su cabeza; la puerta a la República al acabar" },
+  "sistema:republica": { fecha: "2026-11-29", visto: "Calípolis desde arriba (muralla, ágora, stoa, templo, campamento, gimnasio, talleres, casas, campos); el reto del redil con Platón y la pregunta de Doménica" },
   "sistema:castillos": { fecha: "2026-11-24", visto: "La cima de 110 × 110 m sobre Ciencias: ring con almohadas, los 4 castillos con cubiertas, torres, escaleras, barandas y postes, jardín al borde; subida a pie por la escalera hasta la cubierta baja (prueba)" },
   "sistema:toboganes": { fecha: "2026-11-24", visto: "Bajada por el tobogán corto y por el de hélice desde la torre hasta el ring" },
   "sistema:guerra-almohadas": { fecha: "2026-11-24", visto: "Empezar la guerra junto al tesoro rojo, coger el azul (lo lleva sobre la cabeza) y el marcador en el HUD" },

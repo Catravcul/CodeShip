@@ -18,6 +18,8 @@ export interface TerrestreState {
   readonly member?: unknown;
   /** The general settings, as stored (`codeship.ajustes`). */
   readonly settings?: { readonly ajustes?: string };
+  /** The initiation's steps done (data/iniciacion.ts); absent in games saved before it: initiated. */
+  readonly iniciacion?: readonly string[];
 }
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -30,5 +32,6 @@ export function checkTerrestreState(s: unknown): string | undefined {
   if (!isRecord(a) || !num(a.x) || !num(a.y) || !num(a.z) || typeof a.area !== "string") return "sin el sitio de Doménica";
   if (s.member !== undefined && !isRecord(s.member)) return "necesidades ilegibles";
   if (s.settings !== undefined && !isRecord(s.settings)) return "ajustes ilegibles";
+  if (s.iniciacion !== undefined && (!Array.isArray(s.iniciacion) || s.iniciacion.some((x) => typeof x !== "string"))) return "iniciación ilegible";
   return undefined;
 }

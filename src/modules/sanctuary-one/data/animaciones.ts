@@ -1,3 +1,4 @@
+import { PASOS_INICIACION } from "./iniciacion";
 import { PASOS_2 } from "./retos-objetos-2";
 import { PASOS_3 } from "./retos-objetos-3";
 
@@ -9,7 +10,7 @@ import { PASOS_3 } from "./retos-objetos-3";
  * retos, so no step is left with a wrong or missing animation. The shapes are drawn in
  * adapters/three/interior/step-show.ts (`gesture`, «entrenar» by its `mov:` name).
  */
-export type AnimationCategory = "fuerza-maquina" | "peso-libre" | "cardio" | "peso-corporal" | "combate" | "musica" | "preparar" | "oficio" | "yoga";
+export type AnimationCategory = "fuerza-maquina" | "peso-libre" | "cardio" | "peso-corporal" | "combate" | "musica" | "preparar" | "oficio" | "yoga" | "salud";
 
 export interface Animation {
   readonly label: string;
@@ -22,6 +23,7 @@ export const CATEGORY_LABEL: Readonly<Record<AnimationCategory, string>> = {
   "fuerza-maquina": "Fuerza en máquina",
   "peso-libre": "Peso libre",
   cardio: "Cardio",
+  salud: "Salud (iniciación)",
   "peso-corporal": "Peso corporal y saltos",
   combate: "Artes de combate",
   musica: "Música",
@@ -112,6 +114,23 @@ export const MOTIONS = {
   "emplatar-plato": { label: "Emplatar", category: "oficio", does: "Inclinada sobre la mesa, coloca con cuidado sobre el plato" },
   pedir: { label: "Hablar y pedir", category: "oficio", does: "De pie, una mano abierta acompaña lo que dice" },
   "servir-plato": { label: "Servir el plato", category: "oficio", does: "Lleva el plato con las dos manos y lo deja delante" },
+  // The initiation's exam (data/iniciacion.ts, after Cold Sanctuary's ArrivalExam): the patient and the clinician.
+  "sentada-quieta": { label: "Sentada, en reposo", category: "salud", does: "Sentada con la espalda apoyada, los pies en el suelo y las manos en los muslos, respirando tranquila" },
+  "brazo-apoyado": { label: "Brazo a la altura del corazón", category: "salud", does: "Sentada, el brazo desnudo apoyado de lado con la flexura del codo a la altura del corazón" },
+  "cabeza-atras": { label: "Cabeza atrás (frotis)", category: "salud", does: "Sentada, la cabeza inclinada unos 70° hacia atrás y los ojos cerrados" },
+  tumbada: { label: "Tumbada boca arriba", category: "salud", does: "Tumbada boca arriba en la camilla, los brazos a los lados, quieta" },
+  "respirar-hondo": { label: "Respirar hondo", category: "salud", does: "Sentada erguida, inspira hondo por la boca y suelta despacio" },
+  "levantar-pie": { label: "Levantar un pie", category: "salud", does: "De pie, levanta un pie y luego el otro para que le revisen la suela" },
+  "lavar-manos": { label: "Lavarse las manos", category: "salud", does: "De pie ante el lavabo, frota palmas, dorsos y dedos" },
+  "brazo-descubierto": { label: "Brazo relajado (vacuna)", category: "salud", does: "Sentada, el brazo relajado y colgando, el hombro descubierto" },
+  tablet: { label: "Leer la tablet", category: "salud", does: "De pie, la tablet en una mano a la altura del pecho, la otra pasa páginas" },
+  auscultar: { label: "Auscultar", category: "salud", does: "Inclinado, el estetoscopio en el pecho con una mano, la otra en el hombro del paciente" },
+  manguito: { label: "Inflar el manguito", category: "salud", does: "De pie al lado del brazo, aprieta la pera del manguito con la mano" },
+  frotis: { label: "Tomar el frotis", category: "salud", does: "Una mano sujeta la frente, la otra introduce y gira el hisopo" },
+  electrodos: { label: "Pegar electrodos", category: "salud", does: "Inclinado sobre la camilla, pega los electrodos uno a uno" },
+  pinchar: { label: "Vacunar", category: "salud", does: "Una mano tensa la piel del hombro, la otra pincha a 90° y empuja el émbolo" },
+  "dar-mano": { label: "Dar la mano", category: "salud", does: "De pie, tiende la mano derecha y la estrecha" },
+  linterna: { label: "Revisar con linterna", category: "salud", does: "Agachado, alumbra con la linterna velcros, bolsillos y suelas" },
 } as const satisfies Record<string, Animation>;
 export type MotionId = keyof typeof MOTIONS;
 
@@ -237,4 +256,5 @@ export const PROCEDURE_STEPS: Readonly<Record<string, readonly StepAnimation[]>>
   ...PASOS_2,
   // …and the rest (data/retos-objetos-3.ts and -4.ts): each step's animation from its verb.
   ...PASOS_3,
+  ...PASOS_INICIACION,
 };

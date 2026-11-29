@@ -102,13 +102,13 @@ export interface Edificio {
   readonly stairs?: readonly { readonly side: "x0" | "x1" | "z0" | "z1"; readonly from: number; readonly to: number }[];
 }
 
-const W = (axis: "x" | "z", at: number, from: number, to: number, h: number, gaps?: Muro["gaps"], t = 0.5): Muro => ({ axis, at, from, to, h, t, gaps });
-const g = (from: number, to: number) => ({ from, to });
-const room = (id: string, label: string, x0: number, x1: number, z0: number, z1: number): Sala => ({ id, label, x0, x1, z0, z1 });
-const thing = (id: string, label: string, kind: string, x: number, z: number, w: number, d: number, h: number, o: Partial<Cosa> = {}): Cosa => ({ id, label, kind, x, z, w, d, h, solid: true, ...o });
+export const W = (axis: "x" | "z", at: number, from: number, to: number, h: number, gaps?: Muro["gaps"], t = 0.5): Muro => ({ axis, at, from, to, h, t, gaps });
+export const g = (from: number, to: number) => ({ from, to });
+export const room = (id: string, label: string, x0: number, x1: number, z0: number, z1: number): Sala => ({ id, label, x0, x1, z0, z1 });
+export const thing = (id: string, label: string, kind: string, x: number, z: number, w: number, d: number, h: number, o: Partial<Cosa> = {}): Cosa => ({ id, label, kind, x, z, w, d, h, solid: true, ...o });
 
 /** A row of evenly spaced columns from a to b. */
-function colonnade(x0: number, z0: number, x1: number, z1: number, n: number, d: number, h: number) {
+export function colonnade(x0: number, z0: number, x1: number, z1: number, n: number, d: number, h: number) {
   const out: { x: number; z: number; d: number; h: number }[] = [];
   for (let i = 0; i <= n; i++) out.push({ x: x0 + ((x1 - x0) * i) / n, z: z0 + ((z1 - z0) * i) / n, d, h });
   return out;
@@ -364,9 +364,9 @@ export const ALTARES: readonly (Cosa & { readonly fuente: Fuente; readonly fire?
 ];
 
 /** Water: Cimon's channel from the Kephissos (it waters the grove), the fountain basin, the house's cistern below ground. */
-export const AGUAS: readonly (Sala & { readonly depth: number; readonly fuente: Fuente })[] = [
+export const AGUAS: readonly (Sala & { readonly depth: number; readonly fuente: Fuente; readonly basin?: boolean })[] = [
   { ...room("acequia", "Acequia de Cimón (agua del Cefiso)", -46.2, -44.6, -128, 40), depth: 0.6, fuente: { source: `${S.cimon}; su trazado: supuesto`, reality: "real" } },
-  { ...room("fuente", "Fuente (pilón para beber y lavarse)", -22, -18, -13, -11), depth: 0.7, fuente: { source: "Las fuentes de los gimnasios (Vitruvio V.11); su sitio: supuesto", reality: "supuesto" } },
+  { ...room("fuente", "Fuente (pilón para beber y lavarse)", -22, -18, -13, -11), depth: 0.7, basin: true, fuente: { source: "Las fuentes de los gimnasios (Vitruvio V.11); su sitio: supuesto", reality: "supuesto" } },
 ];
 
 /** Footbridges over the channel, where the ways cross it. */
@@ -471,7 +471,7 @@ export interface Lugar {
   readonly z: number;
   /** How far round the point people spread, m. */
   readonly r: number;
-  readonly region: "dentro" | "fuera" | "casa";
+  readonly region: string;
   /** From the region's hub to the place. */
   readonly path: readonly (readonly [number, number])[];
 }
@@ -505,7 +505,7 @@ export const LUGARES: readonly Lugar[] = [
 ];
 
 /** The regions' hubs and the ways between them (through the gate and the west gap). */
-export const HUBS = { dentro: [0, 50], fuera: [0, 66], casa: [-138, -8] } as const;
+export const HUBS: Readonly<Record<string, readonly [number, number]>> = { dentro: [0, 50], fuera: [0, 66], casa: [-138, -8] };
 export const ENTRE: Readonly<Record<string, readonly (readonly [number, number])[]>> = {
   "dentro>fuera": [[0, 50], [0, 66]],
   "dentro>casa": [[0, 50], [-100, -10], [-117, -10], [-124, -10], [-127, -5], [-131, -5], [-136, -5], [-138, -8]],
@@ -556,14 +556,18 @@ export const FAMILIAS: readonly { readonly family: string; readonly age: number;
   { family: "Menecles", age: 3, robe: 0xc0b090 },
 ];
 
-/** The story of the day: eight steps, six with a challenge (data/retos-academia.ts). */
+/**
+ * The story: Plato's life, lived with him (Berón 2026-11-29). He meets her at the road's end and goes everywhere with
+ * her; at each place she asks and he answers by doing it (data/retos-academia.ts RETOS_PLATON). The last opens the door
+ * to his mind: the Republic (data/republica.ts).
+ */
 export const HISTORIA: readonly PasoHistoria[] = [
-  { id: "llegar", icon: "🛤️", at: "puerta", text: "Llega por el Dromos, entre las tumbas de los caídos, hasta la puerta de la Academia (puedes subir al carro)" },
-  { id: "lucha", icon: "🤼", at: "palestra-patio", reto: "aca-lucha", with: "paidotriba", text: "En la palestra, el paidotriba enseña a luchar: prepárate como un atleta" },
-  { id: "cuadrado", icon: "📐", at: "exedra", reto: "aca-cuadrado", with: "platon", text: "En la exedra, Platón pregunta cómo se duplica un cuadrado" },
-  { id: "riego", icon: "🫒", at: "acequia", reto: "aca-riego", with: "jardinero", text: "Ayuda al jardinero a regar el olivar con la acequia de Cimón" },
-  { id: "comida", icon: "🫓", at: "casa-cocina", reto: "aca-comida", with: "artemis", text: "En casa de Platón, prepara la comida sencilla con Ártemis" },
-  { id: "andron", icon: "🍇", at: "casa-andron", with: "platon", text: "Come con Platón y los discípulos en el andrón" },
-  { id: "gnomon", icon: "☀️", at: "museo", reto: "aca-gnomon", with: "filipo", text: "En el Museo, Filipo de Opunte mide el día con el gnomon" },
-  { id: "antorcha", icon: "🔥", at: "altar-prometeo", reto: "aca-antorcha", with: "aristoteles", text: "Al atardecer, ensaya la carrera de antorchas desde el altar de Prometeo" },
+  { id: "llegar", icon: "🛤️", at: "puerta", with: "platon", text: "Platón te recibe al final del Dromos: id juntos, entre las tumbas, hasta la puerta de la Academia (puedes subir al carro)" },
+  { id: "lucha", icon: "🤼", at: "palestra-patio", reto: "aca-lucha", with: "platon", text: "En la palestra, pregúntale a Platón por su juventud de luchador" },
+  { id: "tragedias", icon: "🔥", at: "casa-cocina", reto: "aca-tragedias", with: "platon", text: "En el hogar de su casa, Platón te cuenta qué hizo con sus tragedias al conocer a Sócrates" },
+  { id: "cuadrado", icon: "📐", at: "exedra", reto: "aca-cuadrado", with: "platon", text: "En la exedra, Platón enseña como Sócrates: duplicar un cuadrado" },
+  { id: "jardin", icon: "🌱", at: "huerto", reto: "aca-jardin", with: "platon", text: "En su huerto, Platón te cuenta cómo nació la Academia" },
+  { id: "reloj", icon: "⏳", at: "museo", reto: "aca-reloj", with: "platon", text: "En el Museo, Platón te enseña su reloj de agua que silba al alba" },
+  { id: "comida", icon: "🫓", at: "casa-cocina", reto: "aca-comida", with: "platon", text: "En la cocina, prepara con Platón su comida sencilla" },
+  { id: "caverna", icon: "🕯️", at: "casa-patio", reto: "aca-caverna", with: "platon", text: "En el patio, Platón escribe la República: escucha la caverna y entra en su mente" },
 ];

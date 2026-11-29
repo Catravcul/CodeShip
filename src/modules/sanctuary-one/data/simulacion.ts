@@ -140,5 +140,6 @@ export interface SimMicrocosmos {
 /** The microcosms: any simulation machine takes her into any of them (Berón 2026-11-24: «debe ser posible entrar a
  * todos los microcosmos desde cualquier máquina de simulación»). Each is loaded only when she goes in. */
 export const MICROCOSMOS: readonly SimMicrocosmos[] = [
-  { id: "academia-platon", title: "Microcosmos: la Academia de Platón", detail: "Atenas, verano de 360 a. C. · un día con Platón y sus discípulos, 8 pasos y 6 retos" },
+  { id: "academia-platon", title: "Microcosmos: la Academia de Platón", detail: "Atenas, 360 a. C. · la vida de Platón con él: tú preguntas, él lo hace (8 pasos, 7 retos)" },
+  { id: "republica-platon", title: "Microcosmos: la República (la mente de Platón)", detail: "Calípolis, la ciudad que imaginó: Platón te la enseña (9 pasos y 9 retos)" },
 ];

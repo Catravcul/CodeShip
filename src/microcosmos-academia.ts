@@ -1,10 +1,13 @@
 import * as THREE from "three";
 import { placeAt, type Body } from "@modules/aerial-sanctuary/domain/walk";
 import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
-import { AGUAS, ALTARES, ARBOLES, CARRO, COSAS_FUERA, EDIFICIOS, FAMILIAS, FECHA, FONDO, HALF, HISTORIA, LUGARES_ABIERTOS, PERIBOLO, PERIBOLO_MUROS, PERSONAS, PORTAL, PUENTES, trees, type Arbol, type Cosa, type Edificio, type Muro } from "@modules/microcosmos/data/academia";
-import { PASOS_ACADEMIA, PASOS_DIALOGO, RETOS_ACADEMIA } from "@modules/microcosmos/data/retos-academia";
-import { DIALOGOS } from "@modules/microcosmos/data/dialogos-academia";
-import { academiaWorld, estaEn, K, lugar, ruta, stairRects, zonaAt, zonaLabel } from "@modules/microcosmos/application/mundo";
+import { ARBOLES, type Arbol, type Cosa, type Edificio, type Muro } from "@modules/microcosmos/data/academia";
+import { ACADEMIA, MICROS } from "@modules/microcosmos/data/microcosmos";
+
+export { MICROS };
+import type { MicroDatos } from "@modules/microcosmos/data/tipos";
+import { PASOS_DIALOGO } from "@modules/microcosmos/data/retos-academia";
+import { academiaWorld, estaEn, K, lugar, ruta, stairRects, usarMicrocosmos, zonaAt, zonaLabel } from "@modules/microcosmos/application/mundo";
 import { Batch, doric, drawThing, drawWall, M, roofOf } from "./adapters/three/academia-art";
 import { acabada, avanzar, START, type EstadoHistoria } from "@modules/microcosmos/domain/historia";
 import { ageAt, lineAt, papelPorEdad, spanOf, tallaPorEdad, tramoAt, type Papel, type Quehacer, type Vida } from "@modules/microcosmos/domain/vida";
@@ -54,7 +57,12 @@ export interface MicroHost {
   exit(): void;
   /** The settings (the pad's home button, as in sanctuary 1). */
   openSettings(): void;
+  /** Into another microcosm from this one (Plato's mind, the Republic), if the host can. */
+  enter?(id: string): void;
 }
+
+/** The microcosm open now (data/tipos.ts): set by the scene on entering. */
+let D: MicroDatos = ACADEMIA;
 
 const WALK_MS = 2.2;
 const SWIM_MS = 1.6;
@@ -88,6 +96,8 @@ interface Gente {
   readonly seed: number;
   readonly feminine: boolean;
   readonly robe: number;
+  /** A family's role once grown (the Republic's classes; the Academy's are «joven»). */
+  adulto?: Papel;
 }
 
 const roman = (n: number) => ["", "", " II", " III", " IV", " V", " VI", " VII", " VIII", " IX", " X"][n] ?? ` ${n}`;
@@ -109,7 +119,7 @@ export class AcademiaMicro {
   private readonly avatar = personFigure("Doménica");
   private readonly rig = new THREE.Group();
   private readonly dayNight: DayNight;
-  /** The microcosm's clock: hours since the visit began (the hour of day is FECHA.startHour + this). */
+  /** The microcosm's clock: hours since the visit began (the hour of day is D.FECHA.startHour + this). */
   private clockH = 0;
   private readonly people: Gente[] = [];
   private readonly roofs: { e: Edificio; mesh: THREE.Mesh }[] = [];
@@ -145,11 +155,15 @@ export class AcademiaMicro {
   private offered = "";
   private readonly pad: ReturnType<typeof GamePad.use>;
   private disposed = false;
+  readonly datos: MicroDatos;
 
-  constructor(private readonly host: MicroHost) {
+  constructor(private readonly host: MicroHost, datos: MicroDatos = ACADEMIA) {
+    D = datos;
+    usarMicrocosmos(datos);
+    this.datos = datos;
     const s = this.scene;
-    s.background = new THREE.Color(0xa9cbe6);
-    s.fog = new THREE.Fog(0xa9cbe6, 300, 1400);
+    s.background = new THREE.Color(D.CIELO);
+    s.fog = new THREE.Fog(D.CIELO, 300, 1400);
     const hemi = new THREE.HemisphereLight(0xfff4e0, 0x8a7a5a, 1.3);
     const sun = new THREE.DirectionalLight(0xfff2d8, 1.6);
     sun.position.set(-200, 300, 120);
@@ -161,7 +175,7 @@ export class AcademiaMicro {
     this.rig.add(this.avatar.root);
     s.add(this.rig);
     // She arrives at the road's end, by the cart, facing the Academy (the story's first step).
-    const start = { x: (CARRO.from.x - 3) * K, z: (CARRO.from.z - 2) * K };
+    const start = { x: (D.CARRO.from.x - 3) * K, z: (D.CARRO.from.z - 2) * K };
     this.body = placeAt(this.world, start.x, 0.01, start.z)!;
     this.walk = new FreeWalk(() => this.world, { walk: WALK_MS, swim: SWIM_MS }, this.yaw);
     this.ui.className = "cab-ui micro-ui";
@@ -196,7 +210,7 @@ export class AcademiaMicro {
         { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: () => undefined },
       ],
     });
-    this.say(`${FECHA.label}. Eres una insecto-humana entre ellos. Para volver, el portal junto al camino.`, 7);
+    this.say(D.LLEGADA, 7);
     this.showCard(0);
   }
 
@@ -212,33 +226,34 @@ export class AcademiaMicro {
     const lambert = new THREE.MeshLambertMaterial({ vertexColors: true });
     const ground = new Batch();
     // The plain round the district, then its ground: earth, the Dromos's beaten road, the grove's grass, the track's sand.
-    ground.box(-HALF * 4 * K, -0.3 * K, -HALF * 4 * K, HALF * 4 * K, -0.02 * K, HALF * 4 * K, 0xa89a6e);
-    ground.box(-HALF * K, -0.02 * K, -HALF * K, HALF * K, 0, HALF * K, 0xb9a77a);
-    for (const l of LUGARES_ABIERTOS) ground.box(l.x0 * K, 0, l.z0 * K, l.x1 * K, 0.01 * K, l.z1 * K, l.ground);
-    // The Dromos goes on to the city.
-    ground.box(-20 * K, 0, HALF * K, 20 * K, 0.01 * K, 520 * K, 0xc9b48e);
-    for (const p of PUENTES) ground.box(p.x0 * K, 0, p.z0 * K, p.x1 * K, 0.15 * K, p.z1 * K, 0x8a6a42);
+    ground.box(-D.HALF * 4 * K, -0.3 * K, -D.HALF * 4 * K, D.HALF * 4 * K, -0.02 * K, D.HALF * 4 * K, D.SUELO.llanura);
+    ground.box(-D.HALF * K, -0.02 * K, -D.HALF * K, D.HALF * K, 0, D.HALF * K, D.SUELO.distrito);
+    for (const l of D.LUGARES_ABIERTOS) ground.box(l.x0 * K, 0, l.z0 * K, l.x1 * K, 0.01 * K, l.z1 * K, l.ground);
+    // The road goes on out of the district (the Dromos, to the city).
+    const c = D.CAMINO;
+    if (c) ground.box(c.x0 * K, 0, c.z0 * K, c.x1 * K, 0.01 * K, c.z1 * K, c.ground);
+    for (const p of D.PUENTES) ground.box(p.x0 * K, 0, p.z0 * K, p.x1 * K, 0.15 * K, p.z1 * K, 0x8a6a42);
     s.add(ground.mesh(lambert)!);
 
     const stone = new Batch();
-    for (const m of PERIBOLO_MUROS) drawWall(stone, m, 0, 0xcfc2a4, K, false);
-    for (const e of EDIFICIOS) {
+    for (const m of D.PERIBOLO_MUROS) drawWall(stone, m, 0, 0xcfc2a4, K, false);
+    for (const e of D.EDIFICIOS) {
       // Its plinth (the krepis) and its steps.
       stone.box(e.x0 * K, 0, e.z0 * K, e.x1 * K, e.floor * K, e.z1 * K, 0xd8ccb2);
       for (const st of e.stairs ?? []) for (const r of stairRects(e, st)) stone.box(r.x0 * K, 0, r.z0 * K, r.x1 * K, r.y * K, r.z1 * K, 0xe2d8c2);
       // Its floor: the rooms paved (a pebble mosaic in the andron), the courts of sand or beaten earth.
       stone.box(e.x0 * K, e.floor * K, e.z0 * K, e.x1 * K, e.floor * K + 0.01 * K, e.z1 * K, e.thatch ? 0x9a8a62 : 0xcfc4ae);
       for (const r of e.rooms) if (r.id === "casa-andron") stone.box(r.x0 * K + 0.3 * K, e.floor * K + 0.01 * K, r.z0 * K + 0.3 * K, r.x1 * K - 0.3 * K, e.floor * K + 0.02 * K, r.z1 * K - 0.3 * K, 0x2a3a4a);
-      for (const c of e.courts ?? []) stone.box(c.x0 * K, e.floor * K, c.z0 * K, c.x1 * K, e.floor * K + 0.02 * K, c.z1 * K, e.id === "palestra" ? 0xe9d6a6 : 0xb8a888);
+      for (const c of e.courts ?? []) stone.box(c.x0 * K, e.floor * K, c.z0 * K, c.x1 * K, e.floor * K + 0.02 * K, c.z1 * K, e.id === "palestra" || e.id === "gimnasio" ? D.SUELO.patio : 0xb8a888);
       for (const m of e.walls) drawWall(stone, m, e.floor, e.thatch ? 0xb59a74 : e.color, K, !!e.painted);
       for (const c of e.things) drawThing(stone, c, e.floor, K);
       for (const c of e.columns ?? []) doric(stone, c.x * K, e.floor * K, c.z * K, c.h * K, c.d * K);
       this.roofs.push({ e, mesh: roofOf(e, K, e.thatch) });
     }
-    for (const c of [...ALTARES, ...COSAS_FUERA]) drawThing(stone, c, 0, K);
+    for (const c of [...D.ALTARES, ...D.COSAS_FUERA]) drawThing(stone, c, 0, K);
     // The fountain: a stone basin with its spout on a pillar.
-    for (const a of AGUAS)
-      if (a.id === "fuente") {
+    for (const a of D.AGUAS)
+      if (a.basin) {
         stone.box(a.x0 * K, 0, a.z0 * K, a.x1 * K, 0.8 * K, a.z1 * K, 0xcfc8b8);
         stone.box(((a.x0 + a.x1) / 2 - 0.3) * K, 0, (a.z0 - 0.5) * K, ((a.x0 + a.x1) / 2 + 0.3) * K, 1.8 * K, a.z0 * K, 0xe8e2d4);
         stone.add(new THREE.SphereGeometry(0.15 * K, 8, 6), 0xb87338, M(((a.x0 + a.x1) / 2) * K, 1.4 * K, (a.z0 + 0.05) * K));
@@ -248,14 +263,15 @@ export class AcademiaMicro {
 
     // Water: the channel and the fountain.
     const water = new Batch();
-    for (const a of AGUAS) {
-      const top = a.id === "fuente" ? 0.7 : -0.05;
-      water.box(a.x0 * K + (a.id === "fuente" ? 0.1 * K : 0), (top - a.depth) * K, a.z0 * K + (a.id === "fuente" ? 0.1 * K : 0), a.x1 * K - (a.id === "fuente" ? 0.1 * K : 0), top * K, a.z1 * K - (a.id === "fuente" ? 0.1 * K : 0), 0x3f86a8);
+    for (const a of D.AGUAS) {
+      const e = a.basin ? 0.1 * K : 0;
+      const top = a.basin ? 0.7 : -0.05;
+      water.box(a.x0 * K + e, (top - a.depth) * K, a.z0 * K + e, a.x1 * K - e, top * K, a.z1 * K - e, 0x3f86a8);
     }
     s.add(water.mesh(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.75 }))!);
 
     // The trees: two instanced meshes (trunk, crown) per kind.
-    const all = trees();
+    const all = D.trees();
     const byKind = new Map<Arbol, typeof all>();
     for (const t of all) byKind.set(t.kind, [...(byKind.get(t.kind) ?? []), t]);
     const CROWN: Record<Arbol, number> = { olivo: 0x7d8f62, platano: 0x4f7a3a, olmo: 0x55703a, alamo: 0x9fb38a, higuera: 0x5f8a3a };
@@ -275,13 +291,14 @@ export class AcademiaMicro {
     }
 
     // The landmark's fire, and the background: Kolonos, the walls and the Acropolis.
-    const prom = ALTARES.find((a) => a.fire)!;
+    for (const prom of D.ALTARES.filter((a) => a.fire)) {
     const flame = new THREE.Mesh(new THREE.ConeGeometry(0.35 * K, 0.9 * K, 8), new THREE.MeshBasicMaterial({ color: 0xffa23a }));
     flame.position.set(prom.x * K, (prom.h + 0.45) * K, prom.z * K);
     this.flames.push(flame);
     s.add(flame);
+    }
     const back = new Batch();
-    for (const f of FONDO) {
+    for (const f of D.FONDO) {
       if (f.kind === "colina") back.add(new THREE.SphereGeometry(f.r * K, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0x8a8a5a, new THREE.Matrix4().compose(new THREE.Vector3(f.x * K, 0, f.z * K), new THREE.Quaternion(), new THREE.Vector3(1, f.h / f.r, 1)));
       if (f.kind === "murallas") {
         back.box((f.x - f.r) * K, 0, (f.z - 4) * K, (f.x - 22) * K, f.h * K, (f.z + 4) * K, 0xc8b898);
@@ -316,7 +333,7 @@ export class AcademiaMicro {
    * blue and violet stars, turning slowly, standing by the road's end. Walking into it takes her back.
    */
   private buildPortal(): void {
-    const r = PORTAL.r * K;
+    const r = D.PORTAL.r * K;
     const g = this.portal;
     const unlit = (c: number, o = 1) => new THREE.MeshBasicMaterial({ color: c, transparent: o < 1, opacity: o });
     g.add(new THREE.Mesh(new THREE.SphereGeometry(r * 0.42, 24, 16), unlit(0x020205)));
@@ -340,9 +357,9 @@ export class AcademiaMicro {
       }
     g.add(arms);
     g.userData = { disk, arms };
-    g.position.set(PORTAL.x * K, r * 1.1, PORTAL.z * K);
+    g.position.set(D.PORTAL.x * K, r * 1.1, D.PORTAL.z * K);
     const label = textSign("Portal de vuelta al santuario");
-    label.position.set(PORTAL.x * K, r * 2.4, PORTAL.z * K);
+    label.position.set(D.PORTAL.x * K, r * 2.4, D.PORTAL.z * K);
     this.scene.add(g, label);
   }
 
@@ -364,10 +381,11 @@ export class AcademiaMicro {
       this.people.push(p);
       return p;
     };
-    for (const p of PERSONAS) add(p.id, p.name, p.papel, p.robe, p.hair, !!p.feminine);
-    FAMILIAS.forEach((fa, i) => {
+    for (const p of D.PERSONAS) add(p.id, p.name, p.papel, p.robe, p.hair, !!p.feminine);
+    D.FAMILIAS.forEach((fa, i) => {
       const v: Vida = { family: fa.family, gen: 1, bornH: -fa.age, span: Math.max(spanOf(fa.family, 1), fa.age + 3) };
-      add(`familia-${i}`, fa.family, papelPorEdad(fa.age, "joven"), fa.robe, 0x3a2e24, false, v);
+      const p = add(`familia-${i}`, fa.family, papelPorEdad(fa.age, fa.adulto ?? "joven"), fa.robe, 0x3a2e24, !!fa.feminine, v);
+      p.adulto = fa.adulto ?? "joven";
     });
     // Everyone where their day has them at the start (no walking in from nowhere).
     for (const p of this.people) {
@@ -381,18 +399,18 @@ export class AcademiaMicro {
   }
 
   private hour(): number {
-    return (FECHA.startHour + this.clockH) % 24;
+    return (D.FECHA.startHour + this.clockH) % 24;
   }
 
   /** The person's block now: their day's, or the story's when the step now needs them there. */
   private blockOf(p: Gente) {
-    const step = HISTORIA[this.story.step];
+    const step = D.HISTORIA[this.story.step];
     if (step?.with === p.id) return { from: -100 - this.story.step, what: (p.papel === "maestro" ? "ensenar" : "trabajar") as Quehacer, at: step.at };
     if (p.id === "carretero") {
       const h = this.hour();
       if (h >= 5 && h < 20) return { from: -50, what: "trabajar" as Quehacer, at: "carro" };
     }
-    return tramoAt(p.papel, this.hour());
+    return tramoAt(p.papel, this.hour(), D.JORNADA);
   }
 
   /** Where in its place the person stands (world units). */
@@ -403,7 +421,7 @@ export class AcademiaMicro {
   }
 
   private floorY(x: number, z: number): number {
-    for (const e of EDIFICIOS) if (x >= e.x0 && x <= e.x1 && z >= e.z0 && z <= e.z1) return e.floor * K;
+    for (const e of D.EDIFICIOS) if (x >= e.x0 && x <= e.x1 && z >= e.z0 && z <= e.z1) return e.floor * K;
     return 0;
   }
 
@@ -420,7 +438,7 @@ export class AcademiaMicro {
       p.sign = textSign(p.name);
       this.scene.add(p.sign);
     }
-    p.papel = papelPorEdad(age, "joven");
+    p.papel = papelPorEdad(age, p.adulto ?? "joven");
     p.g.scale.setScalar(tallaPorEdad(age));
   }
 
@@ -457,6 +475,10 @@ export class AcademiaMicro {
         p.f.poseAngles(motion(st && st.step >= 0 ? st.them[st.step]! : "respirar", clock + i));
         p.f.update(dt);
         this.placeSign(p);
+        return;
+      }
+      if (p.id === D.COMPANERO) {
+        this.follow(p, dt, clock + i);
         return;
       }
       const hidden = p.at === "ciudad" && !p.way;
@@ -496,6 +518,35 @@ export class AcademiaMicro {
     });
   }
 
+  /**
+   * Her companion (Plato, Berón 2026-11-29: «que Platón acompañe al jugador en cada reto como un compañero de la
+   * historia… Doménica le sigue»): he walks beside her, a step ahead on her right, wherever she goes; too far behind (she
+   * rode or went by «Ir»), he catches up at once.
+   */
+  private follow(p: Gente, dt: number, clock: number): void {
+    p.g.visible = true;
+    p.sign.visible = true;
+    const yaw = this.walk.facing;
+    // Forward is (−sin, −cos) of her facing; her right, (cos, −sin).
+    const want = new THREE.Vector3(this.body.x - Math.sin(yaw) * 1.0 + Math.cos(yaw) * 1.3, this.body.y, this.body.z - Math.cos(yaw) * 1.0 - Math.sin(yaw) * 1.3);
+    const v = want.clone().sub(p.g.position);
+    const d = Math.hypot(v.x, v.z);
+    if (d > 40 * K || Math.abs(v.y) > 4) p.g.position.copy(want);
+    else if (d > 0.6) {
+      const sp = Math.min(d, (d > 6 ? WALK_MS * 2.2 : WALK_MS * 1.1) * dt);
+      p.g.position.x += (v.x / d) * sp;
+      p.g.position.z += (v.z / d) * sp;
+      p.g.position.y = this.body.y;
+      p.g.rotation.y = Math.atan2(v.x, v.z);
+      p.f.walk((p.stride += sp * 3), 1);
+    } else {
+      p.g.rotation.y = Math.atan2(this.body.x - p.g.position.x, this.body.z - p.g.position.z);
+      p.f.poseAngles(motion(this.thirdPerson && hash(p.seed, Math.floor(clock / 6)) < 0.3 ? "pedir" : "respirar", clock));
+    }
+    p.f.update(dt);
+    this.placeSign(p);
+  }
+
   private placeSign(p: Gente): void {
     p.sign.position.set(p.g.position.x, p.g.position.y + 2.1 * p.g.scale.y, p.g.position.z);
   }
@@ -532,6 +583,15 @@ export class AcademiaMicro {
       case "lavarse":
         f.pose("stand-hands");
         return;
+      case "vigilar":
+        f.poseAngles(motion(p.seed % 3 ? "guardia" : "respirar", clock));
+        return;
+      case "musica":
+        f.poseAngles(motion(p.seed % 2 ? "tocar-guitarra" : "cantar", clock));
+        return;
+      case "gobernar":
+        f.poseAngles(motion(p.seed % 2 ? "pedir" : "respirar", clock));
+        return;
       case "correr":
       case "pasear": {
         // Up and down the track, or slowly round the walk.
@@ -539,7 +599,7 @@ export class AcademiaMicro {
         const run = p.what === "correr";
         if (!p.stroll || p.g.position.distanceTo(p.stroll) < 0.5) {
           const r = run ? 0 : l.r;
-          const z = run ? (hash(p.seed, Math.floor(clock / 40)) < 0.5 ? -120 : 50) : l.z + (hash(p.seed, Math.floor(clock)) - 0.5) * 2 * r;
+          const z = run ? l.z + (hash(p.seed, Math.floor(clock / 40)) < 0.5 ? -1 : 1) * Math.max(l.r, 20) * (p.at === "pista" && D.id === "academia-platon" ? 3.5 : 1) : l.z + (hash(p.seed, Math.floor(clock)) - 0.5) * 2 * r;
           p.stroll = new THREE.Vector3((l.x + (run ? p.off.x * 5 : (hash(p.seed, Math.floor(clock) + 3) - 0.5) * 2 * r)) * K, 0, z * K);
         }
         const v = p.stroll.clone().sub(p.g.position).setY(0);
@@ -558,12 +618,12 @@ export class AcademiaMicro {
 
   // --- The cart of the Dromos --------------------------------------------------------------------------------------
   private moveCart(dt: number): void {
-    const len = Math.hypot(CARRO.to.x - CARRO.from.x, CARRO.to.z - CARRO.from.z);
+    const len = Math.hypot(D.CARRO.to.x - D.CARRO.from.x, D.CARRO.to.z - D.CARRO.from.z);
     const h = this.hour();
     const working = h >= 5 && h < 20;
     if (this.cartWait > 0) this.cartWait -= dt;
     else if (working || this.riding) {
-      this.cartS += (this.cartDir * CARRO.speed * dt) / len;
+      this.cartS += (this.cartDir * D.CARRO.speed * dt) / len;
       if (this.cartS >= 1 || this.cartS <= 0) {
         this.cartS = Math.max(0, Math.min(1, this.cartS));
         this.cartDir *= -1;
@@ -571,8 +631,8 @@ export class AcademiaMicro {
         if (this.riding) this.getOff();
       }
     }
-    const x = CARRO.from.x + (CARRO.to.x - CARRO.from.x) * this.cartS;
-    const z = CARRO.from.z + (CARRO.to.z - CARRO.from.z) * this.cartS;
+    const x = D.CARRO.from.x + (D.CARRO.to.x - D.CARRO.from.x) * this.cartS;
+    const z = D.CARRO.from.z + (D.CARRO.to.z - D.CARRO.from.z) * this.cartS;
     this.cart.position.set(x * K, 0, z * K);
     // The donkey ahead (the cart's −z), pulling it the way it goes (Berón 2026-11-24: it went backwards, «como siendo
     // jalado»): towards the gate it faces −z as drawn, back to the road's end it turns round.
@@ -584,7 +644,7 @@ export class AcademiaMicro {
       const lx = -0.9 * K, lz = -3.0 * K;
       driver.g.position.set(x * K + lx * Math.cos(r) + lz * Math.sin(r), 0, z * K - lx * Math.sin(r) + lz * Math.cos(r));
       driver.g.rotation.y = r + Math.PI;
-      if (this.cartWait <= 0 && (working || this.riding)) driver.f.walk((driver.stride += CARRO.speed * dt * 3), 1);
+      if (this.cartWait <= 0 && (working || this.riding)) driver.f.walk((driver.stride += D.CARRO.speed * dt * 3), 1);
       else driver.f.pose("stand");
       driver.f.update(dt);
       driver.sign.position.set(driver.g.position.x, driver.g.position.y + 2.1, driver.g.position.z);
@@ -596,38 +656,40 @@ export class AcademiaMicro {
     const x = this.cart.position.x - 2.2 * K;
     const z = this.cart.position.z;
     this.body = placeAt(this.world, x, 0.01, z) ?? this.body;
-    this.say(this.cartS >= 1 ? "El carro ha llegado a la puerta de la Academia" : "El carro ha vuelto al final del camino", 3);
+    this.say(this.cartS >= 1 ? `${D.CARRO.label}: has llegado` : `${D.CARRO.label}: de vuelta al principio del camino`, 3);
   }
 
   // --- Her, the story and its challenges --------------------------------------------------------------------------
   private storyTick(): void {
     if (this.challenge) return;
-    const step = HISTORIA[this.story.step];
+    const step = D.HISTORIA[this.story.step];
     const x = this.body.x / K;
     const z = this.body.z / K;
     if (step) {
       const here = estaEn(step.at, x, z);
       const before = this.story;
-      if (here && !this.story.there) this.story = avanzar(HISTORIA, this.story, { kind: "llega", at: step.at });
-      else if (!here && this.story.there) this.story = avanzar(HISTORIA, this.story, { kind: "sale", at: step.at });
+      if (here && !this.story.there) this.story = avanzar(D.HISTORIA, this.story, { kind: "llega", at: step.at });
+      else if (!here && this.story.there) this.story = avanzar(D.HISTORIA, this.story, { kind: "sale", at: step.at });
       if (this.story.step !== before.step) this.stepDone();
     }
     // The orange button: the step's challenge where it is, or the cart when it is at hand.
-    const cur = HISTORIA[this.story.step];
+    const cur = D.HISTORIA[this.story.step];
     const cartNear = !this.riding && Math.hypot(this.cart.position.x - this.body.x, this.cart.position.z - this.body.z) < 3.2 * K;
     // …or a talk with whoever of the story's people is at hand (their dialogue, a challenge too).
-    const talk = cartNear ? undefined : this.people.find((p) => DIALOGOS[p.id] && p.g.visible && Math.hypot(p.g.position.x - this.body.x, p.g.position.z - this.body.z) < 2.2 * K);
+    const talk = cartNear ? undefined : this.people.find((p) => D.DIALOGOS[p.id] && p.g.visible && Math.hypot(p.g.position.x - this.body.x, p.g.position.z - this.body.z) < 2.2 * K);
     let key = "";
     if (cur?.reto && this.story.there) key = `reto:${cur.reto}`;
+    else if (!cur && D.SIGUIENTE && this.host.enter) key = "siguiente";
     else if (this.nearPortal === "cerca") key = "portal";
     else if (cartNear) key = "carro";
     else if (talk) key = `hablar:${talk.id}`;
     if (key === this.offered) return;
     this.offered = key;
     if (key.startsWith("reto:")) {
-      const q = RETOS_ACADEMIA[cur!.reto!]!;
+      const q = D.RETOS[cur!.reto!]!;
       RootMenu.interact(retoButton(q.title, () => this.openReto(cur!.reto!)));
-    } else if (key === "portal") RootMenu.interact({ icon: ICON.machine, label: "Salir por el portal", onClick: () => this.leave() });
+    } else if (key === "siguiente") RootMenu.interact({ icon: ICON.machine, label: D.SIGUIENTE!.label, onClick: () => this.host.enter!(D.SIGUIENTE!.id) });
+    else if (key === "portal") RootMenu.interact({ icon: ICON.machine, label: "Salir por el portal", onClick: () => this.leave() });
     else if (key === "carro") RootMenu.interact({ icon: ICON.machine, label: "Subir al carro", onClick: () => this.ride() });
     else if (talk) RootMenu.interact(retoButton(`Hablar con ${talk.name}`, () => this.talk(talk)));
     else RootMenu.interact(undefined);
@@ -638,7 +700,7 @@ export class AcademiaMicro {
     this.talking = p;
     p.g.rotation.y = Math.atan2(this.body.x - p.g.position.x, this.body.z - p.g.position.z);
     this.open(
-      DIALOGOS[p.id]!,
+      D.DIALOGOS[p.id]!,
       (ok, r) => {
         this.talking = undefined;
         if (ok) this.say(`${r.chore.title}: ${this.host.reward(r.reward)}`, 5);
@@ -649,22 +711,22 @@ export class AcademiaMicro {
 
   /** The current step, short: its picture and number (the whole of it is in the card and the missions window). */
   private missionLine(): void {
-    const cur = HISTORIA[this.story.step];
-    this.missionEl.textContent = cur ? `${cur.icon ?? ""} Paso ${this.story.step + 1} de ${HISTORIA.length} · ＋ Misiones` : `🏛️ Historia completa`;
+    const cur = D.HISTORIA[this.story.step];
+    this.missionEl.textContent = cur ? `${cur.icon ?? ""} Paso ${this.story.step + 1} de ${D.HISTORIA.length} · ＋ Misiones` : `🏛️ Historia completa`;
   }
 
   private stepDone(): void {
     this.missionLine();
-    if (acabada(HISTORIA, this.story)) this.showCard(HISTORIA.length, "Has vivido un día en la Academia de Platón. Vuelve por el portal cuando quieras.");
+    if (acabada(D.HISTORIA, this.story)) this.showCard(D.HISTORIA.length, D.FIN);
     else this.showCard(this.story.step, "Hecho. Ahora:");
   }
 
   /** The story in pictures: the step's picture, its number and what to do, for a few seconds. */
   private showCard(step: number, lead = ""): void {
-    const cur = HISTORIA[step];
-    const pics = HISTORIA.map((h, i) => `<span class="${i < this.story.step ? "done" : i === this.story.step ? "now" : ""}">${h.icon ?? "•"}</span>`).join("");
+    const cur = D.HISTORIA[step];
+    const pics = D.HISTORIA.map((h, i) => `<span class="${i < this.story.step ? "done" : i === this.story.step ? "now" : ""}">${h.icon ?? "•"}</span>`).join("");
     this.cardEl.innerHTML = cur
-      ? `<div class="micro-card-pic">${cur.icon ?? ""}</div><div class="micro-card-lead">${lead} Paso ${step + 1} de ${HISTORIA.length}</div><div class="micro-card-text">${cur.text}</div><div class="micro-card-strip">${pics}</div>`
+      ? `<div class="micro-card-pic">${cur.icon ?? ""}</div><div class="micro-card-lead">${lead} Paso ${step + 1} de ${D.HISTORIA.length}</div><div class="micro-card-text">${cur.text}</div><div class="micro-card-strip">${pics}</div>`
       : `<div class="micro-card-pic">🏛️</div><div class="micro-card-lead">Historia completa</div><div class="micro-card-text">${lead}</div><div class="micro-card-strip">${pics}</div>`;
     this.cardEl.classList.add("on");
     this.cardFor = 6;
@@ -677,25 +739,25 @@ export class AcademiaMicro {
    */
   private openMissions(): void {
     const parts: string[] = [];
-    for (const l of LUGARES_ABIERTOS) parts.push(planRect(l, `#${l.ground.toString(16).padStart(6, "0")}`));
-    parts.push(planRect(PERIBOLO, "none", `stroke="#8a7a5a" stroke-width="1.2"`));
-    for (const t of trees().filter((_, i) => i % 2 === 0)) parts.push(`<circle cx="${t.x.toFixed(1)}" cy="${t.z.toFixed(1)}" r="${t.kind === "platano" ? 2.6 : 1.6}" fill="${t.kind === "olivo" ? "#7d8f62" : "#4f7a3a"}"/>`);
-    for (const a of AGUAS) parts.push(planRect(a, "#3f86a8"));
-    for (const e of EDIFICIOS) {
+    for (const l of D.LUGARES_ABIERTOS) parts.push(planRect(l, `#${l.ground.toString(16).padStart(6, "0")}`));
+    parts.push(planRect(D.PERIBOLO, "none", `stroke="#8a7a5a" stroke-width="1.2"`));
+    for (const t of D.trees().filter((_, i) => i % 2 === 0)) parts.push(`<circle cx="${t.x.toFixed(1)}" cy="${t.z.toFixed(1)}" r="${t.kind === "platano" ? 2.6 : 1.6}" fill="${t.kind === "olivo" ? "#7d8f62" : "#4f7a3a"}"/>`);
+    for (const a of D.AGUAS) parts.push(planRect(a, "#3f86a8"));
+    for (const e of D.EDIFICIOS) {
       parts.push(planRect(e, e.thatch ? "#b59a74" : "#b5583a", `stroke="#6a3a2a" stroke-width="0.6"`));
       for (const c of e.courts ?? []) parts.push(planRect(c, "#e9d6a6"));
     }
-    for (const e of EDIFICIOS.filter((q) => !q.id.startsWith("choza") || q.id === "choza-0")) parts.push(planLabel((e.x0 + e.x1) / 2, e.z0 - 2, e.id.startsWith("choza") ? "Chozas" : e.label.split(" (")[0]!, 1));
-    parts.push(`<circle cx="${PORTAL.x}" cy="${PORTAL.z}" r="5" fill="#0a0a14" stroke="#ffc673" stroke-width="1.5"/>${planLabel(PORTAL.x, PORTAL.z - 8, "Portal", 1)}`);
-    const states = stepStates(HISTORIA.length, this.story.step);
+    for (const e of D.EDIFICIOS.filter((q) => !q.id.startsWith("choza") || q.id === "choza-0")) parts.push(planLabel((e.x0 + e.x1) / 2, e.z0 - 2, e.id.startsWith("choza") ? "Chozas" : e.label.split(" (")[0]!, 1));
+    parts.push(`<circle cx="${D.PORTAL.x}" cy="${D.PORTAL.z}" r="5" fill="#0a0a14" stroke="#ffc673" stroke-width="1.5"/>${planLabel(D.PORTAL.x, D.PORTAL.z - 8, "Portal", 1)}`);
+    const states = stepStates(D.HISTORIA.length, this.story.step);
     this.missions.open({
-      title: `Misiones · ${FECHA.label}`,
-      plan: { box: { x: -HALF, z: -HALF, w: HALF * 2, h: HALF * 2 }, ground: "#cdbb8e", svg: parts.join("") },
-      steps: HISTORIA.map((h, i) => ({ icon: h.icon ?? "", text: h.text, detail: h.reto ? `reto: ${RETOS_ACADEMIA[h.reto]!.title}` : undefined, at: lugar(h.at), state: states[i]! })),
+      title: `Misiones · ${D.FECHA.label}`,
+      plan: { box: { x: -D.HALF, z: -D.HALF, w: D.HALF * 2, h: D.HALF * 2 }, ground: "#cdbb8e", svg: parts.join("") },
+      steps: D.HISTORIA.map((h, i) => ({ icon: h.icon ?? "", text: h.text, detail: h.reto ? `reto: ${D.RETOS[h.reto]!.title}` : undefined, at: lugar(h.at), state: states[i]! })),
       me: { x: this.body.x / K, z: this.body.z / K },
       extra: [{ label: "🌀 Volver al santuario por el portal", dark: true, run: () => this.leave() }],
       onGo: (i) => {
-        const l = lugar(HISTORIA[i]!.at);
+        const l = lugar(D.HISTORIA[i]!.at);
         this.teleport(l.x + 1.2, l.z + 1.2);
       },
     });
@@ -705,19 +767,19 @@ export class AcademiaMicro {
     this.riding = true;
     this.offered = "";
     RootMenu.interact(undefined);
-    this.say("En el carro, por el Dromos entre las tumbas", 3);
+    this.say(`${D.CARRO.label}: en marcha`, 3);
   }
 
   private openReto(id: string): void {
-    const withId = HISTORIA[this.story.step]?.with;
+    const withId = D.HISTORIA[this.story.step]?.with;
     const partner = this.people.find((p) => p.id === withId && !p.way && p.g.position.distanceTo(this.rig.position) < 14);
     if (partner) this.talking = partner;
     this.open(
-      RETOS_ACADEMIA[id]!,
+      D.RETOS[id]!,
       (ok, r) => {
         this.talking = undefined;
         const before = this.story.step;
-        this.story = avanzar(HISTORIA, this.story, { kind: "reto", id, ok });
+        this.story = avanzar(D.HISTORIA, this.story, { kind: "reto", id, ok });
         if (ok) this.say(`${r.chore.title}: hecho. ${this.host.reward(r.reward)}`, 5);
         if (this.story.step !== before) this.stepDone();
       },
@@ -734,7 +796,7 @@ export class AcademiaMicro {
     this.avatar.pose("stand");
     // The stage: she and whoever is with her face each other; the camera looks at them from the side, and the player
     // turns it with a finger or the stick and zooms with a pinch or the zoom buttons (Berón 2026-11-24).
-    const anims = PASOS_ACADEMIA[proc.id] ?? PASOS_DIALOGO;
+    const anims = D.PASOS[proc.id] ?? PASOS_DIALOGO;
     const cyc = (xs: readonly MotionId[], n: number) => Array.from({ length: n }, (_, i) => xs[i % xs.length]!);
     let cx = this.body.x, cz = this.body.z;
     let face = this.walk.facing;
@@ -756,6 +818,7 @@ export class AcademiaMicro {
       duel.onClose = undefined;
       this.challenge = undefined;
       this.stage = undefined;
+      this.ask("", -1);
       sheetLens(this.host.camera, false);
       done(run.status === "done", r);
     };
@@ -778,11 +841,37 @@ export class AcademiaMicro {
         const before = run.step;
         const ok = run.submit(ans);
         // Each solved step is acted out, over and over until the next is solved.
-        if (ok && this.stage && run.step > before) this.stage.step = run.step - 1;
+        if (ok && this.stage && run.step > before) {
+          this.stage.step = run.step - 1;
+          this.ask(proc.id, run.step);
+        }
         return { ok };
       },
     );
+    this.ask(proc.id, 0);
   }
+
+  /**
+   * Doménica asks before each step of a challenge her companion leads (Berón 2026-11-29: «Doménica puede ayudarle
+   * haciéndole preguntas, entonces las respuestas de Platón son las acciones que resuelven el reto»): her question, and
+   * the step the player picks is his answer, which he acts out.
+   */
+  private ask(id: string, step: number): void {
+    if (this.bubble) {
+      this.scene.remove(this.bubble);
+      this.bubble.material.map?.dispose();
+      this.bubble.material.dispose();
+      this.bubble = undefined;
+    }
+    const q = D.PREGUNTAS?.[id]?.[step];
+    if (!q) return;
+    // A bubble over her head, in the scene (while a challenge is open only the sheet and the scene are seen).
+    this.bubble = textSign(`«${q}»`);
+    this.bubble.scale.multiplyScalar(1.6);
+    this.bubble.position.set(this.body.x, this.body.y + 2.5, this.body.z);
+    this.scene.add(this.bubble);
+  }
+  private bubble?: THREE.Sprite;
 
   private leave(): void {
     if (this.challenge) return;
@@ -867,13 +956,13 @@ export class AcademiaMicro {
     pd.arms.rotation.z += dt * 0.08;
     this.bornAt += dt;
     // Close to it, the orange button offers the way back (storyTick); walking into its heart goes through.
-    this.nearPortal = portalReach(Math.hypot(this.body.x - this.portal.position.x, this.body.z - this.portal.position.z), PORTAL.r * K, this.bornAt, !!this.challenge || this.riding);
+    this.nearPortal = portalReach(Math.hypot(this.body.x - this.portal.position.x, this.body.z - this.portal.position.z), D.PORTAL.r * K, this.bornAt, !!this.challenge || this.riding);
     if (this.nearPortal === "dentro") {
       this.leave();
       return;
     }
     // The way to the current step: the beam over its place and the arrow with the distance.
-    const cur = HISTORIA[this.story.step];
+    const cur = D.HISTORIA[this.story.step];
     const there = !cur || this.story.there || estaEn(cur.at, this.body.x / K, this.body.z / K);
     const goal = cur && !there ? lugar(cur.at) : undefined;
     this.beacon.update(dt, goal ? { x: goal.x * K, y: this.floorY(goal.x, goal.z), z: goal.z * K } : undefined);
@@ -916,7 +1005,7 @@ export class AcademiaMicro {
     this.body = placeAt(this.world, x * K, this.floorY(x, z) + 0.01, z * K) ?? this.body;
   }
   setHour(h: number): void {
-    this.clockH = (((h - FECHA.startHour) % 24) + 24) % 24;
+    this.clockH = (((h - D.FECHA.startHour) % 24) + 24) % 24;
   }
 
   /** Everything let go: the GPU's geometries, materials and textures, the HUD, the pad. */

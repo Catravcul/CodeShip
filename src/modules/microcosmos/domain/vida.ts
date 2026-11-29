@@ -9,10 +9,13 @@
  */
 
 /** What someone does in a part of the day. */
-export type Quehacer = "dormir" | "llegar" | "lavarse" | "entrenar" | "aprender" | "ensenar" | "comer" | "pasear" | "estudiar" | "trabajar" | "correr" | "volver" | "cenar" | "cuidar";
+export type Quehacer = "dormir" | "llegar" | "lavarse" | "entrenar" | "aprender" | "ensenar" | "comer" | "pasear" | "estudiar" | "trabajar" | "correr" | "volver" | "cenar" | "cuidar" | "vigilar" | "musica" | "gobernar" | "comprar";
 
 /** Who someone is in the place (their day follows it). */
-export type Papel = "bebe" | "maestro" | "discipulo" | "joven" | "nino" | "entrenador" | "jardinero" | "casa" | "carretero" | "anciano";
+export type Papel = "bebe" | "maestro" | "discipulo" | "joven" | "nino" | "entrenador" | "jardinero" | "casa" | "carretero" | "anciano"
+  // The Republic's city (data/republica.ts): its three kinds of people, and who rears the children.
+  | "gobernante" | "guardian" | "labrador" | "pastor" | "artesano" | "comerciante" | "nodriza"
+  | "herrero" | "alfarero" | "tejedor" | "zapatero" | "carpintero";
 
 /** A block of the day: from this hour, this, at this place (a place id of the layout). */
 export interface Tramo {
@@ -27,7 +30,7 @@ export interface Tramo {
  * Laertius III–IV (the school's day in the gymnasium and the garden); Plutarch, Cimon 13.8 (the walks and the tracks);
  * the hours themselves are «supuesto».
  */
-export const JORNADA: Readonly<Record<Papel, readonly Tramo[]>> = {
+export const JORNADA: Readonly<Partial<Record<Papel, readonly Tramo[]>>> = {
   // Babies stay at home in the city (they are not seen in the Academy).
   bebe: [{ from: 0, what: "dormir", at: "ciudad" }],
   maestro: [
@@ -111,8 +114,8 @@ export const JORNADA: Readonly<Record<Papel, readonly Tramo[]>> = {
 };
 
 /** What a role does at an hour (0–24) and where. */
-export function tramoAt(papel: Papel, hour: number): Tramo {
-  const day = JORNADA[papel];
+export function tramoAt(papel: Papel, hour: number, jornada: Readonly<Partial<Record<Papel, readonly Tramo[]>>> = JORNADA): Tramo {
+  const day = jornada[papel] ?? jornada.anciano ?? JORNADA.anciano!;
   const h = ((hour % 24) + 24) % 24;
   let now = day[0]!;
   for (const t of day) if (t.from <= h) now = t;

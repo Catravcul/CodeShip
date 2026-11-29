@@ -110,6 +110,74 @@ pruebas): a menos de 2,2 radios sale «Salir por el portal» en el botón naranj
 el haz y la ventana de Misiones son ya la guía compartida ([hud.md](hud.md)); su línea de lugar y las necesidades van
 en la esquina.
 
+## Platón compañero y la República (Berón 2026-11-29)
+
+«Que Platón acompañe al jugador en cada reto como un compañero de la historia… Doménica toma el papel de fiel aprendiz
+que resuelve junto a él las misiones que cumplió en su vida… la animación la realiza Platón… Doménica puede ayudarle
+haciéndole preguntas, entonces las respuestas de Platón son las acciones que resuelven el reto… quiero que se explique
+el libro de la República… entraremos en la mente de Platón… un nuevo tipo de microcosmos con su mundo que siga las
+reglas de microcosmos… de momento solo se trata de crear a los humanos y las arquitecturas de la ciudad».
+
+- **Microcosmos como datos** (`data/tipos.ts` `MicroDatos`, `data/microcosmos.ts` `MICROS`): la escena
+  (`src/microcosmos-academia.ts`) y el mundo para andar (`application/mundo.ts`, `usarMicrocosmos`) son los mismos para
+  todos; uno abierto cada vez. La jornada de cada papel va en los datos de cada microcosmos.
+- **El compañero** (`COMPANERO`): Platón la recibe al llegar y va a su lado, un paso por delante a su derecha; si ella
+  se adelanta (el carro, «Ir»), la alcanza.
+- **Retos con preguntas** (`PREGUNTAS`): antes de cada paso, Doménica pregunta en un bocadillo sobre su cabeza (en la
+  escena: con el reto abierto solo se ven la hoja y la escena); el paso que elige el jugador es la respuesta de Platón, y
+  la hace él (`PASOS`: `partner` son sus movimientos; `her`, los de ella al preguntar y ayudar).
+- **La historia de la Academia es ahora la vida de Platón** (8 pasos, 7 retos, `RETOS_PLATON`): el Dromos con él; la
+  lucha de su juventud (Diógenes Laercio III 4); las tragedias al fuego al oír a Sócrates (III 5); duplicar el cuadrado
+  (Menón); cómo nació la Academia: Sicilia, Egina, Aníceris y el jardín (III 18–20); su reloj de agua que silba al alba
+  (Aristocles en Ateneo IV 174c, tradición); su comida sencilla; y la caverna, mientras escribe la República. Al acabar,
+  el botón naranja abre **«Entrar en la mente de Platón: la República»** (`SIGUIENTE`). La máquina de simulación también
+  la ofrece directamente.
+
+### La República: Calípolis (`data/republica.ts`)
+
+Ficción (el diseño de Platón) hecha con arquitectura real del s. IV a. C. Un distrito de 300 × 300 m con muralla y una
+puerta a los campos; cada edificio con su pasaje:
+
+| Lugar | Qué | Pasaje |
+| --- | --- | --- |
+| Campamento de los guardianes | Dormitorios comunes, mesa común (syssition), armería | III 415d–417b |
+| Gimnasio | Hombres y mujeres entrenan juntos | V 452a–457b |
+| Escuela de música | Lira y cítara, modos dorio y frigio, los rollos que se pueden contar | II 376e–III 403c |
+| Casa de los gobernantes | Sala del consejo y de la dialéctica, biblioteca (aritmética, geometría, astronomía, armonía), gnomon y arena | V 473c–d; VII 521c–541b |
+| Crianza común | Cunas, sala de las nodrizas, patio de juegos, en un barrio aparte | V 460c–d |
+| La caverna | El fondo con los presos, el muro bajo y el fuego, la subida a la luz | VII 514a–517a |
+| Ágora, stoa, mercado, fuente | Puestos y cambista; los plátanos de Cimón | II 371b–d |
+| Templo de Apolo | Con su altar | IV 427b–c |
+| Calle de los talleres | Herrería, alfarería, telar, zapatería, carpintería | II 370c–d |
+| Casas de labradores y artesanos | Casas de patio (los productores sí tienen casa y familia) | III 417a; IV 419a |
+| Campos y redil | Cereal y el redil de las manadas (los animales: fase 2) | II 369d–370e |
+
+**La gente**: Platón (52 años, cuando la escribe), y como habitantes los que hablan en el libro (ficción): Sócrates,
+gobernante; Glaucón y Adimanto, guardianes; Céfalo, anciano; Polemarco, herrero (su familia tenía un taller de
+escudos); Hipareta, una guardiana; una nodriza, el pastor y el boyero. Diecinueve familias viven al ritmo del
+microcosmos y de adultos son gobernantes, guardianes, labradores, alfareros, tejedoras, zapateros, carpinteros,
+comerciantes o nodrizas; cada papel tiene su jornada (trabajo, comida, ocio, sueño). Los niños, en la crianza, aprenden
+música, gimnasia y «jugando» (VII 536e–537a).
+
+**La historia** (9 pasos, 9 retos, Platón con ella en todos): pastores, rebaños y perros guardianes (II 370d–376c);
+cómo nace una ciudad (II 369b–371e); el mito de los metales (III 414b–415d); la vida de los guardianes (III 416d–IV
+421c); la música y los poetas (II 376e–III 403c); guardianes y guardianas (V 451c–457b); los hijos de todos (V
+457c–461e); la caverna, vivida por dentro (VII 514a–521b); los reyes filósofos y la justicia (V 473c; VII 535a–540c; IV
+433a). Doménica pregunta y Platón responde haciéndolo.
+
+### Fases 2 y 3 (pendientes)
+
+- **Fase 2: los seres de cada nivel.** En el **nivel 1** (los insectos) la gente de la Academia pasa a ser
+  **insecto-humana**, como los mirmidones de Cold Sanctuary (`docs/microcosmos/microcosmos-myrmidons.md`,
+  `docs/sistemas/insect-morphology.md`): primero sus modelos de insecto y luego su forma mixta para hacer las tareas
+  humanas. En el **nivel 2** (`docs/sistemas/magic-plane-and-meditation.md` §5: microbio / bacteria; y las células de
+  `consciousness-mechanics.md` y `stats-as-truth.md`: músculo, glóbulos, neurona, hueso) la gente de la República pasa a
+  ser **célula- o microbio-humana**. Propuesta, por la analogía de la propia República entre la ciudad y el alma (y la
+  del cuerpo en el Timeo): gobernantes = **neuronas**; guardianes = **glóbulos blancos** (defensa); productores =
+  **células de músculo y hueso**; comerciantes = **glóbulos rojos** (llevan y traen); nodrizas = **células madre**.
+  También entran en la fase 2 la flora y la fauna de los dos microcosmos (los rebaños y perros del redil, los árboles).
+- **Fase 3**: la flora y la fauna se cambian por unas que cuadren con estos mundos de seres mixtos.
+
 ## Siguiente (propuesto)
 
 - Más microcosmos con el mismo patrón (p. ej. Hawthorne 2008, cuando Cold Sanctuary lo rehaga).

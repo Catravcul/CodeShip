@@ -1394,6 +1394,39 @@ export function motion(id: string, clock: number): PoseAngles {
       return P({ torso: 0.45, headX: 0.5, shoulderX: [-0.7 - 0.1 * k, -0.8 + 0.1 * k], shoulderZ: [0.2, -0.2], elbow: [-1.0, -0.9 - 0.2 * k] });
     case "pedir":
       return P({ headY: 0.15 * Math.sin(clock * 1.3), shoulderX: [0, -0.9 - 0.25 * s], shoulderZ: [0.05, -0.35], elbow: [-0.2, -1.2 + 0.2 * c] });
+    // The initiation's exam (data/iniciacion.ts): the patient sits, lies, tilts her head; the clinician examines.
+    case "sentada-quieta":
+      return SEAT({ torso: -0.08 - 0.02 * k, headX: 0.05, shoulderX: both(-0.55), shoulderZ: [0.12, -0.12], elbow: both(-0.9) });
+    case "brazo-apoyado":
+      return SEAT({ torso: -0.08, shoulderX: [-0.2, -0.7], shoulderZ: [0.1, -0.45], elbow: [-0.9, -0.25] });
+    case "cabeza-atras":
+      return SEAT({ torso: -0.15, headX: -0.95, shoulderX: both(-0.55), shoulderZ: [0.12, -0.12], elbow: both(-0.9) });
+    case "tumbada":
+      return P({ rootY: 0.78, rootX: -Math.PI / 2, headX: 0.1, hip: both(0), knee: both(0.05), shoulderX: both(0), shoulderZ: [0.15, -0.15], elbow: both(-0.1) });
+    case "respirar-hondo":
+      return SEAT({ torso: L2(-0.05, -0.22, k), headX: L2(0, -0.2, k), shoulderX: both(-0.4), shoulderZ: [L2(0.15, 0.3, k), -L2(0.15, 0.3, k)], elbow: both(-0.8) });
+    case "levantar-pie":
+      return P({ hip: [k > 0.5 ? -0.9 : 0, k > 0.5 ? 0 : -0.9], knee: [k > 0.5 ? 1.5 : 0.05, k > 0.5 ? 0.05 : 1.5], shoulderX: both(-0.25), shoulderZ: [0.45, -0.45], elbow: both(-0.3) });
+    case "lavar-manos":
+      return P({ torso: 0.25, headX: 0.45, shoulderX: [-0.9 + 0.12 * s, -0.9 - 0.12 * s], shoulderZ: [0.32, -0.32], elbow: both(-1.1) });
+    case "brazo-descubierto":
+      return SEAT({ torso: -0.05, shoulderX: [-0.55, 0.05], shoulderZ: [0.12, -0.08], elbow: [-0.9, -0.05] });
+    case "tablet":
+      return P({ headX: 0.45, shoulderX: [-0.7, -0.9 + 0.12 * k], shoulderZ: [0.2, -0.3], elbow: [-1.5, -1.3] });
+    case "auscultar":
+      return P({ torso: 0.35, headX: 0.25, shoulderX: [-1.35, -1.1], shoulderZ: [0.15, -0.45], elbow: [-0.55, -0.7], headY: 0.2 * Math.sin(clock * 0.8) });
+    case "manguito":
+      return P({ torso: 0.2, headX: 0.4, shoulderX: [-0.9, -0.7], shoulderZ: [0.25, -0.2], elbow: [-1.0, -1.3 + 0.25 * s] });
+    case "frotis":
+      return P({ torso: 0.15, headX: 0.2, shoulderX: [-1.6, -1.45 + 0.08 * s], shoulderZ: [0.1, -0.1], elbow: [-0.9, -1.25] });
+    case "electrodos":
+      return P({ torso: L2(0.45, 0.6, k), headX: 0.5, shoulderX: [-1.0 - 0.2 * k, -0.9], shoulderZ: [0.2, -0.2], elbow: [-0.5, -0.8] });
+    case "pinchar":
+      return P({ torso: 0.2, headX: 0.35, shoulderX: [-1.0, -1.05 - 0.1 * k], shoulderZ: [0.2, -0.25], elbow: [-0.9, -0.7 + 0.15 * k] });
+    case "dar-mano":
+      return P({ shoulderX: [-0.1, L2(-0.75, -0.85, (s + 1) / 2)], shoulderZ: [0.1, -0.1], elbow: [-0.2, -0.35] });
+    case "linterna":
+      return P({ rootY: 0.6, torso: 0.6, headX: 0.6, hip: both(-1.6), knee: both(2.0), shoulderX: [-1.1 + 0.15 * s, -0.9], shoulderZ: [0.2, -0.2], elbow: [-0.3, -0.6] });
     case "servir-plato":
       return P({ torso: 0.15 * k, shoulderX: both(L2(-0.7, -1.2, k)), shoulderZ: [0.2, -0.2], elbow: both(L2(-1.4, -0.5, k)) });
     default:

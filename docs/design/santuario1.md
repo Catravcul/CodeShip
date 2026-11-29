@@ -235,6 +235,14 @@ Por fases, cada una con su PR.
 | --- | --- | --- |
 | 135 | **El pulpo debería llegar a ocupar el 66 % del globo de agua** | Hecho (`domain/pulpo.ts`): tras nacer, crece en el globo por etapas reales (paralarva en el plancton, asentamiento, subadulto, adulto; Villanueva 1995, Iglesias et al. 2007, Mangold 1983) y el **adulto, con los brazos abiertos, mide de punta a punta el 66 % del diámetro del globo** (≈185 m de 280; `PULPO_SIZE`, `pulpoBody`; por diámetro, no volumen, porque lo que se ve llenar el globo son los brazos). Proporciones del adulto: brazos ~4 veces el manto (Jereb et al. 2016, FAO). Se centra en la raíz de los brazos, a la altura del vientre del globo, entre las ballenas (arriba) y los delfines (abajo). Luego se va y aparece otro huevo. El ajuste «Huevo de pulpo» da los minutos hasta nacer; crecer hasta adulto dura otro tanto. Prueba: `pulpo.test.ts` y `mapa.test.ts` (66 % y cabe en la capa del vientre). Captura: `docs/screenshots/s1-pulpo-crece-movil.png`. Escala: ficción (en el mar crece ~500 veces; aquí ~2, porque la cría ya mide un tercio del globo). El sólido con que se choca nadando sigue siendo el huevo |
 
+### Decimoséptima lista (2026-11-29): iniciación con retos, Platón compañero, la República
+
+| # | Pedido | Estado |
+| --- | --- | --- |
+| 135 | **La iniciación de Cold Sanctuary con retos y animaciones de varios personajes; el compañero lo decide la jornada** | Hecho (`data/iniciacion.ts`, `domain/iniciacion.ts`): el examen de llegada de Cold Sanctuary (ArrivalExam) en 8 retos de equipo en el hospital: expediente, biocontrol de botas, constantes, auscultación, frotis, ECG, vacuna y «apta» con las tres reglas. Ella es la paciente y hace su parte de cada paso; el médico es quien trabaja en el hospital a esa hora y hace la suya paso a paso. Al final, su primera virtualización: la Academia de Platón (en Cold Sanctuary era Ambrosio). La guía, la baliza y la ventana de Misiones la llevan; se guarda en la partida (las partidas de antes cuentan como iniciadas) |
+| 136 | **Platón compañero en cada reto; Doménica pregunta y sus respuestas son las acciones** | Hecho: ver [microcosmos.md](microcosmos.md) (2026-11-29) |
+| 137 | **La República como microcosmos aparte (la mente de Platón)** | Hecho: Calípolis, ver [microcosmos.md](microcosmos.md). Fases 2 y 3 (insecto-humanos, células-humanos, flora y fauna), propuestas allí |
+
 ### Duodécima lista (2026-11-22, noche)
 
 | # | Pedido | Estado |

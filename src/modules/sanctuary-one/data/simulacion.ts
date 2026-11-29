@@ -51,6 +51,8 @@ export interface SimRole {
   /** In front of her (her frame: x to her right, z ahead, m), facing her. */
   readonly front?: { readonly x: number; readonly z: number };
   readonly motion: MotionId;
+  /** Step by step, if the part changes with each solved step (the initiation's clinician). */
+  readonly steps?: readonly MotionId[];
 }
 
 /** An area's challenge in the machine: hers is done at `player`'s thing; the others' parts are `roles`. */

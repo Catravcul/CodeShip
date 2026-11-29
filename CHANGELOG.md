@@ -3,6 +3,14 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+
+## 2026-11-29
+
+- **Iniciación del santuario 1**: el examen de llegada de Cold Sanctuary en 8 retos de equipo con el médico de turno
+  (ella, paciente; él, su parte paso a paso) y la primera virtualización a la Academia ([santuario1.md](docs/design/santuario1.md) #135).
+- **Platón compañero**: en la Academia la historia es su vida; Doménica pregunta y él responde haciéndolo. Al acabar,
+  **la República**: Calípolis, nuevo microcosmos con su ciudad, sus clases, su crianza común y su caverna
+  ([microcosmos.md](docs/design/microcosmos.md)).
 ## 2026-11-29
 
 - **Santuario 3, las larvas del lago en lechos** (PX-51): viven juntas en cuatro lechos del fondo con todas sus especies, en lugar de sueltas por todo el anillo (al bucear se veía una sola); PX-51 rodea el mostrador de la cocina del concentrado para llegar al tablón del criadero, y los recorridos escriben en el registro el presupuesto que hace fallar uno ([larvas-lago.md](docs/design/larvas-lago.md)).

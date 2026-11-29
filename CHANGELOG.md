@@ -6,6 +6,9 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-11-29
 
+- **El pulpo gigante** nace ya con los brazos abiertos al 66 % del globo, sale por abajo al mar y es **miembro del
+  santuario**: ciclo de vida de pulpo, 12 lecciones (hablar, dibujar, su entrenamiento) y luego su jornada (guardias,
+  depredadores marinos, revisar los árboles); el siguiente huevo, una hora después ([pulpo-gigante.md](docs/design/pulpo-gigante.md)).
 - **Iniciación completa** (15 pasos): sentada en la silla y tumbada a lo largo de la camilla; tras la Academia, la
   Magnate te lleva a yoga (upa-yoga de cuello), luego la República, la cocina por mayor y el **Liceo de Aristóteles**,
   nuevo microcosmos con la Ética a Nicómaco ([microcosmos.md](docs/design/microcosmos.md)).

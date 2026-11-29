@@ -454,7 +454,7 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
     globe.name = "globo-ballenas";
     globe.renderOrder = 2;
     root.add(globe);
-    root.add(embryo(GLOBE.x, GLOBE.bellyY, GLOBE.z, GLOBE.embryo));
+    root.add(embryo(GLOBE.x, GLOBE.bellyY, GLOBE.z, GLOBE.embryo, GLOBE.bellyY - WATER_Y + 8));
   }
 
   add(L.walls.map((s) => box(s.x0, s.x1, s.y0, s.y1, s.z0, s.z1)), mat(0x8fd8ff, { transparent: true, opacity: 0.18, roughness: 0.1, depthWrite: false }), "acrilico");
@@ -571,7 +571,7 @@ export const PULPO = { k: 0 };
  * 2026-11-28). `size` m is the hatchling's length: a third of the globe across its belly (GLOBE.embryo).
  * Built once; each frame only moves, scales and tints its parts, so it costs a few draw calls. Spheres and tubes, ours.
  */
-function embryo(x: number, y: number, z: number, size: number): THREE.Object3D {
+function embryo(x: number, y: number, z: number, size: number, drop: number): THREE.Object3D {
   const g = new THREE.Group();
   g.name = "embrion";
   const u = size;
@@ -693,12 +693,16 @@ function embryo(x: number, y: number, z: number, size: number): THREE.Object3D {
     // Hatched: the shell fades and it grows up in the globe, centred on its arms' roots (where they open), bobbing
     // slowly; the adult leaves at the end and a new egg fades in.
     const fitE = fit + (1 - fit) * (1 - p.chorion);
-    whole.scale.setScalar(fitE);
+    // Leaving (Berón 2026-11-29: «debería salir por debajo»): it squeezes thin and slides down through the nozzle into the
+    // sea, where it lives on as a member (s1-pulpo.ts); only its beak is hard, so it fits through.
+    const squeeze = 1 - 0.85 * Math.min(1, p.leave * 2.5);
+    whole.scale.set(fitE * squeeze, fitE * (1 + 0.6 * Math.min(1, p.leave * 2.5)), fitE * squeeze);
     const hub = (yl / 2 - len / 2 + rootY) * fitE;
-    whole.position.y = -hub * Math.min(1, p.grow * 8) + p.grow * u * 0.04 * Math.sin(t * 0.5);
+    whole.position.y = -hub * Math.min(1, p.grow * 8) + p.grow * u * 0.04 * Math.sin(t * 0.5) - p.leave * p.leave * drop;
     yolk.visible = p.grow < 0.01;
     const appear = Math.min(1, PULPO.k / 0.01);
-    const out = 1 - p.leave;
+    const out = 1 - Math.max(0, (p.leave - 0.85) / 0.15);
+    whole.visible = p.leave < 1;
     for (const m of fade) (m as THREE.MeshStandardMaterial).opacity = (m === shellM ? 0.16 * p.chorion : m === skin ? 0.93 : 1) * appear * (m === shellM ? 1 : out);
   };
   g.position.set(x, y, z);

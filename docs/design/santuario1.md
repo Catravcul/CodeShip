@@ -251,6 +251,9 @@ Por fases, cada una con su PR.
 | 139 | **Empieza con Lizmibet y acaba con Lale** | Así es: en cada reto entra quien trabaja en el hospital a esa hora (su jornada) y gana quien lo hace |
 | 140 | **La iniciación completa, como en Cold Sanctuary** | Hecho: tras la Academia (con su historia entera), la Magnate te recibe en la enfermería y te lleva a la sala de yoga (upa-yoga de cuello y hombros con quien esté de turno, de UpaYoga.cs) → la República (segundo nivel, dentro de la mente de Platón) → al salir, la Magnate te lleva a la cocina (guiso por mayor para todo el personal con el cocinero de turno) → el Liceo de Aristóteles. 15 pasos |
 | 141 | **Microcosmos de Aristóteles: la Ética** | Hecho: el Liceo, ver [microcosmos.md](microcosmos.md) |
+| 142 | **El pulpo nace y retira los tentáculos; debe nacer ya ocupando el área y salir por debajo al mar** | Hecho: ver [pulpo-gigante.md](pulpo-gigante.md) |
+| 143 | **El pulpo, miembro del santuario: ciclo de vida, aprende como un bebé (hablar, dibujar, entrenamiento) y luego su jornada (guardias, alimentar depredadores marinos, revisar y reparar los árboles)** | Hecho: ver [pulpo-gigante.md](pulpo-gigante.md); fase 2 de sus tareas, allí |
+| 144 | **No nacen más pulpos gigantes hasta dentro de una hora** | Hecho: el globo queda vacío una hora real tras salir uno |
 
 ### Duodécima lista (2026-11-22, noche)
 

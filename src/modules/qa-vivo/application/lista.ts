@@ -20,6 +20,7 @@ const SISTEMAS: Readonly<Record<string, string>> = {
   "platon-companero": "Platón compañero en la Academia (preguntas y respuestas)",
   republica: "Microcosmos de la República (Calípolis)",
   liceo: "Microcosmos del Liceo de Aristóteles (la Ética)",
+  "pulpo-miembro": "El pulpo gigante: nace, sale al mar, aprende y su jornada",
   castillos: "Castillos de la cima de la Residencia (escaleras, redes, aposentos)",
   toboganes: "Toboganes reales de los castillos",
   "guerra-almohadas": "Guerra de almohadas con tesoros",

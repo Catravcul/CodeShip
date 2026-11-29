@@ -819,7 +819,7 @@ function cutTrunkHoles(b: Built): void {
 /** The whales' globe's area (data/globo.ts). */
 export const AQUARIUM_AREA = "mar:globo";
 
-/** The octopus egg in the globe's belly (domain/pulpo.ts; its hatchling a third of the globe across, GLOBE.embryo): the box one bumps into, swimming. */
+/** The octopus egg in the globe's belly (domain/pulpo.ts; the egg half the globe across, GLOBE.embryo): the box one bumps into, swimming. */
 export function embryoBox(): Solid {
   const w = (GLOBE.embryo * EGG.width) / 2;
   const h = (GLOBE.embryo * EGG.length) / 2;

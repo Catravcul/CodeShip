@@ -20,6 +20,9 @@ export interface TerrestreState {
   readonly settings?: { readonly ajustes?: string };
   /** The initiation's steps done (data/iniciacion.ts); absent in games saved before it: initiated. */
   readonly iniciacion?: readonly string[];
+  /** The octopus egg's clock and the giant octopuses born of it (domain/pulpo-miembro.ts). */
+  readonly pulpoK?: number;
+  readonly pulpos?: readonly { readonly n: number; readonly nacido: number; readonly lecciones: readonly string[] }[];
 }
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -33,5 +36,7 @@ export function checkTerrestreState(s: unknown): string | undefined {
   if (s.member !== undefined && !isRecord(s.member)) return "necesidades ilegibles";
   if (s.settings !== undefined && !isRecord(s.settings)) return "ajustes ilegibles";
   if (s.iniciacion !== undefined && (!Array.isArray(s.iniciacion) || s.iniciacion.some((x) => typeof x !== "string"))) return "iniciación ilegible";
+  if (s.pulpoK !== undefined && !num(s.pulpoK)) return "huevo de pulpo ilegible";
+  if (s.pulpos !== undefined && (!Array.isArray(s.pulpos) || s.pulpos.some((p) => !isRecord(p) || !num(p.n) || !num(p.nacido) || !Array.isArray(p.lecciones)))) return "pulpos ilegibles";
   return undefined;
 }

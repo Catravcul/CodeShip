@@ -1,4 +1,5 @@
 import { PASOS_INICIACION } from "./iniciacion";
+import { PASOS_LECCIONES } from "./pulpo-lecciones";
 import { PASOS_2 } from "./retos-objetos-2";
 import { PASOS_3 } from "./retos-objetos-3";
 
@@ -263,4 +264,5 @@ export const PROCEDURE_STEPS: Readonly<Record<string, readonly StepAnimation[]>>
   // …and the rest (data/retos-objetos-3.ts and -4.ts): each step's animation from its verb.
   ...PASOS_3,
   ...PASOS_INICIACION,
+  ...PASOS_LECCIONES,
 };

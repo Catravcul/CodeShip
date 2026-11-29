@@ -5,6 +5,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-11-29
 
+- **Santuario 3, las larvas del lago en lechos** (PX-51): viven juntas en cuatro lechos del fondo con todas sus especies, en lugar de sueltas por todo el anillo (al bucear se veía una sola); PX-51 rodea el mostrador de la cocina del concentrado para llegar al tablón del criadero, y los recorridos escriben en el registro el presupuesto que hace fallar uno ([larvas-lago.md](docs/design/larvas-lago.md)).
 - **Santuario 3, recorridos del CI al día** (PX-45, PX-49, PX-51): ya no cae al lago atravesando un piso al rozar la esquina de un mueble (`free-walk.ts`, solo se cae desde un borde); en la cubierta negra de un árbol colosal el cartel dice «Base de …»; los edificios del santuario 1 de la nave se dibujan cocidos por edificio y material (de 662 a ~400 llamadas de dibujo en una sala); los recorridos miden la velocidad con el reloj del juego, van al lago desde la orilla de la isla y miden los insectos por su copia ([montana-hueca.md](docs/design/montana-hueca.md), [edificios-y-pisos.md](docs/design/edificios-y-pisos.md) E13).
 
 ## 2026-11-28

@@ -115,8 +115,9 @@ export class S3Biome {
     this.plants = navePlants(P, keep, carbonHallGeo().zone(CARBON_ZONE.value.id));
     // At rest the giant insects perch on the crowns of these plants (Berón 2026-11-28: «volando o posados»).
     this.life.perch = (x, z, seed) => perchOf(this.plants, x, z, seed);
-    // The larvae live in the lake past the garden, all round the middle (data/larvas-lago.ts naveLake).
-    this.carbonView = new CarbonScene(this.carbon.state.def, naveLake(P, L.hollow.trees, keep), { spots: (id) => this.plants.filter((q) => q.species === id) });
+    // The larvae live in the lake past the garden, in beds round the middle, one off the island's station (naveLake).
+    const shore = L.graph.points.find((q) => q.id === "entrenamiento:isla:estacion");
+    this.carbonView = new CarbonScene(this.carbon.state.def, naveLake(P, L.hollow.trees, keep, shore), { spots: (id) => this.plants.filter((q) => q.species === id) });
     hall.add(this.carbonView.root);
     // The forest in Áreas (inside the mountain, on the shore): «Ir» takes her to its middle, from the nearest dock.
     const Z = CARBON_ZONE.value;

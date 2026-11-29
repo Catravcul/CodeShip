@@ -1,5 +1,9 @@
 # Las larvas del lago de la pirámide (santuario 3)
 
+> **2026-11-29 (v6)**: viven juntas en **cuatro lechos** del fondo repartidos por el anillo (`LARVA_BEDS`, nuestro),
+> con todas las especies en cada uno: repartidas por el anillo entero, al bucear solo se veía una (CI de PX-51). Si un
+> lecho cae sobre la base de un árbol, el lecho entero se corre por el anillo.
+
 > **2026-11-28 (v5)**: las larvas viven en el anillo de agua clara alrededor de la isla central (de 288 a 340 m del centro,
 > `naveLake`), lejos de las bases de los árboles y de los muelles.
 
@@ -32,7 +36,8 @@ visibles al bucear, cada una con su ciclo.
 
 - Cada larva dibujada recorre su ciclo con el reloj de la cadena (huevo diminuto, crece en su etapa, la pupa del
   quironómido y cada adulto que emerge suben a la superficie y salen) y vuelve a empezar con otro huevo.
-- Las dibujadas de una especie se reparten por el ciclo (nuestro) para que se vean todas las etapas a la vez.
+- Las dibujadas de una especie se reparten por el ciclo (nuestro) para que se vean todas las etapas a la vez, y por los
+  cuatro lechos del fondo (unos 14 m de radio cada uno), así cada lecho tiene varias especies y etapas.
 - El lago está templado todo el año (dentro de la pirámide: ficción): no hay invierno.
 - **Por qué no son del Carbonífero**: los tricópteros no existían aún y las ninfas de Meganeura no se conocen; las del
   lago son las de hoy, de la región (×400, como el resto de Gilgit).

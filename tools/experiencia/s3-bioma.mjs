@@ -193,7 +193,11 @@ export async function s3Bioma(j) {
   went = await goArea(j, "entrenamiento:crianza", "Criadero de insectos gigantes");
   const hb = await p.evaluate(() => window.codeshipS3.biome.hallBoard);
   if (hb) {
-    // Into the room's middle first (the insectaries and the hive stand along its walls), then before the board.
+    // «Ir» leaves her at the concentrate's kitchen, behind its counter (x 9413–9414, z 9626–9634): first out past
+    // its south end, then across the room's middle (the insectaries and the hive stand along its walls), then before
+    // the board. Straight at the board she slid along the counter and stopped 16 m away (CI, 2026-11-29).
+    const b0 = await p.evaluate(() => window.codeshipS3.body);
+    await walkTo(j, b0.x, hb.z + 4, 0.6);
     await walkTo(j, hb.x, hb.z + 4, 0.6);
     await walkTo(j, hb.x, hb.z + 1.6, 0.5);
   }

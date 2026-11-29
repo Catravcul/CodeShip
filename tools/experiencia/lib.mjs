@@ -1020,6 +1020,9 @@ export class Journey {
     this.check("ningún error de JavaScript en la página", this.errors.length === 0, this.errors.slice(0, 3).join(" | "));
     await this.browser?.close();
     const budgets = this.budgets();
+    // A budget that binds and fails also fails the journey: say it in the log (the CI log is all one sees without the
+    // artifact: on 2026-11-29 a journey failed with no «✗» line).
+    for (const b of budgets) if (b.binding && !b.ok) console.log(`  ✗ presupuesto: ${b.name} — ${b.measured ? `${b.value} ${b.unit}`.trim() : "no medido"} (máx. ${`${b.max} ${b.unit}`.trim()})`);
     return {
       id: this.opts.id,
       name: this.name,

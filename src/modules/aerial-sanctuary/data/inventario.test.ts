@@ -140,7 +140,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
   it("§8 El lago tiene sus larvas (4 especies reales con su ciclo), en el fondo bajo el agua, alrededor de la pupa", () => {
     expect(LAKE_LARVAE.map((s) => s.id).sort()).toEqual(["efimera", "libelula", "quironomido", "tricoptero"].sort());
     const keep = plantKeepOut(L.world.floors, plan.pupa.gallery);
-    const lake = naveLake(plan.pupa, plan.trees, keep);
+    const lake = naveLake(plan.pupa, plan.trees, keep, L.graph.points.find((q) => q.id === "entrenamiento:isla:estacion"));
     const lago = L.world.waters.find((w) => w.id === "lago-montana")!;
     for (const s of LAKE_LARVAE)
       for (let i = 0; i < s.drawn; i++) {

@@ -115,7 +115,7 @@ Prueba: inventario §7, `pupa-abeja.test.ts`, `abeja.test.ts`, `s3-bee-pupa.test
 ## §8 El lago y sus larvas
 
 Cuatro especies reales ×400 con su ciclo (ninfa de libélula *Pantala*, efímera *Baetis*, tricóptero, quironómido), en el
-fondo a 40 m, en el anillo de agua clara alrededor de la isla central (de 288 a 340 m del centro, `naveLake`), visibles desde arriba por el agua clara y al
+fondo a 40 m, en el anillo de agua clara alrededor de la isla central (de 288 a 340 m del centro, `naveLake`), juntas en cuatro lechos con todas las especies (`LARVA_BEDS`), visibles desde arriba por el agua clara y al
 bucear (la etiqueta dice la larva y su etapa). **Se perdieron de vista en la v3** (el lago se dibujaba como el mar opaco
 del santuario 1): por eso esta lista. Prueba: inventario §8, `larvas-lago.test.ts`. Recorrido: PX-51. [larvas-lago.md](larvas-lago.md).
 

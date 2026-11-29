@@ -103,7 +103,7 @@ export const LAKE_LARVAE: readonly LakeLarvaSpec[] = [
  * clear of the trees' decks and the piers. The scene draws them there (s3-biome.ts) and inventario.test.ts checks
  * they are under water.
  */
-export function naveLake(pupa: { readonly x: number; readonly z: number; readonly island: Rect }, trees: readonly { readonly x: number; readonly z: number }[], keep: readonly Rect[]): LakeFrame {
+export function naveLake(pupa: { readonly x: number; readonly z: number; readonly island: Rect }, trees: readonly { readonly x: number; readonly z: number }[], keep: readonly Rect[], shore?: { readonly x: number; readonly z: number }): LakeFrame {
   const D = GIANT.deckHalf + 4;
   return {
     x: pupa.x,
@@ -113,5 +113,7 @@ export function naveLake(pupa: { readonly x: number; readonly z: number; readonl
     r0: ISLE.r + 8,
     r1: ISLE.r + 60,
     keepOut: [...trees.map((t) => ({ x0: t.x - D, x1: t.x + D, z0: t.z - D, z1: t.z + D })), pupa.island, ...keep],
+    // A bed before the island's carpet station: off its shore she dives among them (ours).
+    ...(shore ? { bedAt: Math.atan2(shore.z - pupa.z, shore.x - pupa.x) } : {}),
   };
 }

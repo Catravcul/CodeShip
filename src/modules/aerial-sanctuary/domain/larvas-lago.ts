@@ -56,6 +56,8 @@ export interface LakeFrame {
   readonly r1: number;
   /** Trunks, root decks, the pupa's island: they never stand under or in them. */
   readonly keepOut: readonly Rect[];
+  /** Where the first bed lies round the ring (rad, from the middle): before the shore where one goes into the lake. */
+  readonly bedAt?: number;
 }
 
 export interface LarvaPose {
@@ -75,18 +77,28 @@ export interface LarvaPose {
 
 const inside = (r: Rect, x: number, z: number, m: number) => x > r.x0 - m && x < r.x1 + m && z > r.z0 - m && z < r.z1 + m;
 
-/** The home of drawn larva `i` of a species on the lake's bottom (seeded), clear of everything standing in the lake. */
+/**
+ * Beds on the lake's bottom (ours): the drawn larvae live together in a few beds round the ring, every species in
+ * each, so diving at one she sees several of two kinds or more (Berón dove and found one alone, spread over 1 km).
+ */
+export const LARVA_BEDS = 4;
+const BED_SPREAD_M = 14;
+
+/** The home of drawn larva `i` of a species on the lake's bottom (seeded, in its bed), clear of everything in the lake. */
 export function larvaHome(s: LakeLarvaSpec, i: number, lake: LakeFrame, drawnLength: number): { x: number; z: number } {
   const seed = s.id.length * 131 + i * 17;
-  let a = hash01(seed, 1) * Math.PI * 2;
-  const r = lake.r0 + (lake.r1 - lake.r0) * hash01(seed, 2);
-  for (let n = 0; n < 40; n++) {
-    const x = lake.x + Math.cos(a) * r;
-    const z = lake.z + Math.sin(a) * r;
-    if (!lake.keepOut.some((k) => inside(k, x, z, drawnLength * 1.5 + 3))) return { x, z };
-    a += 0.31;
-  }
-  return { x: lake.x + Math.cos(a) * lake.r1, z: lake.z + Math.sin(a) * lake.r1 };
+  const bed = (i + s.id.length) % LARVA_BEDS;
+  const mid = (lake.r0 + lake.r1) / 2;
+  const half = Math.min(BED_SPREAD_M, (lake.r1 - lake.r0) / 2);
+  const r = mid + (hash01(seed, 2) * 2 - 1) * half;
+  const spread = BED_SPREAD_M / mid;
+  // The bed's middle; if a trunk's deck is there, the whole bed steps round the ring (the same for all its larvae).
+  const clear = (a: number, m: number) => !lake.keepOut.some((k) => inside(k, lake.x + Math.cos(a) * r, lake.z + Math.sin(a) * r, m));
+  let a0 = (bed / LARVA_BEDS) * Math.PI * 2 + (lake.bedAt ?? 0.4);
+  for (let n = 0; n < 60 && !lake.keepOut.every((k) => !inside(k, lake.x + Math.cos(a0) * mid, lake.z + Math.sin(a0) * mid, BED_SPREAD_M + drawnLength * 1.5 + 3)); n++) a0 += 0.04;
+  let a = a0 + (hash01(seed, 1) * 2 - 1) * spread;
+  for (let n = 0; n < 40 && !clear(a, drawnLength * 1.5 + 3); n++) a += (n % 2 ? -1 : 1) * 0.02 * (n + 1);
+  return { x: lake.x + Math.cos(a) * r, z: lake.z + Math.sin(a) * r };
 }
 
 /**

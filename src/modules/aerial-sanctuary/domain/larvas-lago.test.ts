@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LAKE_LARVAE } from "../data/larvas-lago";
-import { cycleDays, larvaeCensus, larvaPose, stageAt, type LakeFrame } from "./larvas-lago";
+import { cycleDays, larvaeCensus, larvaHome, larvaPose, stageAt, type LakeFrame } from "./larvas-lago";
 
 const lake: LakeFrame = { x: 0, z: 0, floorY: 100, lakeTop: 104, r0: 40, r1: 90, keepOut: [{ x0: 30, x1: 60, z0: -15, z1: 15 }] };
 const spec = (id: string) => LAKE_LARVAE.find((s) => s.id === id)!;
@@ -65,5 +65,28 @@ describe("larvaeCensus (the hall's census board: the lake's larvae by stage)", (
       expect(rows.map((r) => order.indexOf(r.stage))).toEqual([...rows.map((r) => order.indexOf(r.stage))].sort((a, b) => a - b));
       for (const r of rows) expect(r.n).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("larvaHome (los lechos del fondo: Berón buceó y vio una sola larva)", () => {
+  // The pyramid's lake as it is (montana.ts ISLE.r 140: the ring 148–200 m), a trunk's deck in it.
+  const big: LakeFrame = { x: 0, z: 0, floorY: -24, lakeTop: -20, r0: 148, r1: 200, keepOut: [{ x0: 150, x1: 190, z0: -20, z1: 20 }] };
+  it("viven juntas en lechos: junto a cada larva hay otras dos al menos, y de otra especie", () => {
+    const homes = LAKE_LARVAE.flatMap((s) => Array.from({ length: s.drawn }, (_, i) => ({ s: s.id, ...larvaHome(s, i, big, s.size.z * 400) })));
+    for (const h of homes) {
+      const near = homes.filter((q) => Math.hypot(q.x - h.x, q.z - h.z) < 40);
+      expect(near.length, `${h.s} en ${h.x.toFixed(0)},${h.z.toFixed(0)}`).toBeGreaterThanOrEqual(3);
+      expect(new Set(near.map((q) => q.s)).size, h.s).toBeGreaterThanOrEqual(2);
+      const r = Math.hypot(h.x, h.z);
+      expect(r).toBeGreaterThanOrEqual(big.r0 - 0.01);
+      expect(r).toBeLessThanOrEqual(big.r1 + 0.01);
+    }
+  });
+
+  it("un lecho está frente a la orilla de la estación de la isla (por donde se entra al lago)", () => {
+    const shore = { ...big, bedAt: -Math.PI / 2 };
+    const homes = LAKE_LARVAE.flatMap((s) => Array.from({ length: s.drawn }, (_, i) => larvaHome(s, i, shore, s.size.z * 400)));
+    const front = homes.filter((h) => Math.hypot(h.x - 0, h.z + 174) < 30);
+    expect(front.length).toBeGreaterThanOrEqual(3);
   });
 });

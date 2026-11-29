@@ -5,17 +5,18 @@ Berón) y cuándo. Generado de los catálogos y de `src/modules/qa-vivo/data/rev
 como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regenera con
 `REVISION_ESCRIBIR=1 npx vitest run src/modules/qa-vivo`. Una prueba falla si este archivo no está al día.
 
-**Revisado: 28 de 198.**
+**Revisado: 29 de 204.**
 
-## Sistema (16/17)
+## Sistema (17/18)
 
 | Qué | Revisado | Lo visto |
 | --- | --- | --- |
 | Huevo de pulpo del globo (fases hasta nacer) | 2026-11-24 | Las fases del huevo de pulpo en el globo (segmentación, primera inversión, órganos, ojos, cromatóforos, segunda inversión, eclosión y la paralarva nadando); transición fluida |
 | Gran pecera de simulación (piso de Informática) | 2026-11-24 | La gran pecera de la plaza: entrada animada, seis personajes flotando en estrella dentro, paso al microcosmos |
-| Iniciación del santuario 1 (examen de llegada con el médico de turno y primera virtualización) | 2026-11-29 | Reto 1 junto a la mesa del médico; el ECG: ella tumbada en la camilla y el médico de turno (Lizmibet) pegando electrodos paso a paso |
+| Iniciación del santuario 1 (examen de llegada con el médico de turno y primera virtualización) | 2026-11-29 | Sentada en la silla de exámenes; tumbada a lo largo de la camilla en el ECG con el médico a su lado y, al cerrar, de pie fuera; la Magnate en la enfermería la lleva a la sala de yoga y el upa-yoga con Lale |
 | Platón compañero en la Academia (preguntas y respuestas) | 2026-11-29 | Platón a su lado al llegar; «Las tragedias al fuego» con la pregunta de Doménica sobre su cabeza; la puerta a la República al acabar |
 | Microcosmos de la República (Calípolis) | 2026-11-29 | Calípolis desde arriba (muralla, ágora, stoa, templo, campamento, gimnasio, talleres, casas, campos); el reto del redil con Platón y la pregunta de Doménica |
+| Microcosmos del Liceo de Aristóteles (la Ética) | 2026-11-29 | Llegada al Liceo con la tarjeta del primer paso (el perípato) |
 | Castillos de la cima de la Residencia (escaleras, redes, aposentos) | 2026-11-24 | La cima de 110 × 110 m sobre Ciencias: ring con almohadas, los 4 castillos con cubiertas, torres, escaleras, barandas y postes, jardín al borde; subida a pie por la escalera hasta la cubierta baja (prueba) |
 | Toboganes reales de los castillos | 2026-11-24 | Bajada por el tobogán corto y por el de hélice desde la torre hasta el ring |
 | Guerra de almohadas con tesoros | 2026-11-24 | Empezar la guerra junto al tesoro rojo, coger el azul (lo lleva sobre la cabeza) y el marcador en el HUD |
@@ -29,7 +30,7 @@ como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regene
 | Cámara de los retos del microcosmos | 2026-11-24 | La lucha en la palestra: la cámara mira a los dos sobre la hoja, gira con el dedo y se acerca con el pellizco |
 | Diálogos con los personajes de la Academia | pendiente |  |
 
-## Animación (6/92)
+## Animación (6/97)
 
 | Qué | Revisado | Lo visto |
 | --- | --- | --- |
@@ -125,6 +126,11 @@ como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regene
 | Vacunar | pendiente |  |
 | Dar la mano | pendiente |  |
 | Revisar con linterna | pendiente |  |
+| Cuello: barbilla al pecho y atrás | pendiente |  |
+| Cuello: la cara a un lado y al otro | pendiente |  |
+| Cuello: la oreja al hombro | pendiente |  |
+| Cuello: círculos | pendiente |  |
+| Hombros: arriba, atrás, abajo, delante | pendiente |  |
 
 ## Piso del santuario 1 (1/72)
 

@@ -165,6 +165,20 @@ cómo nace una ciudad (II 369b–371e); el mito de los metales (III 414b–415d)
 457c–461e); la caverna, vivida por dentro (VII 514a–521b); los reyes filósofos y la justicia (V 473c; VII 535a–540c; IV
 433a). Doménica pregunta y Platón responde haciéndolo.
 
+### El Liceo de Aristóteles y la Ética (`data/liceo.ts`, Berón 2026-11-29)
+
+«Acompañaremos a Aristóteles como sus pupilos ayudándole a hacerse las preguntas para que nos dé las respuestas». El
+último viaje de la iniciación. El Liceo, gimnasio de Apolo Licio al este de Atenas, 330 a. C.: la palestra excavada en
+1996 (calle Rigillis), el perípato donde enseñaba paseando, su biblioteca (Estrabón XIII 1.54) con los mapas y las 158
+constituciones, el mouseion, la casa junto al jardín, la pista, el jardín y la arboleda de plátanos junto al Iliso
+(testamento de Teofrasto, Diógenes Laercio V 51–57; el resto, supuesto: Lynch 1972). Gente: Aristóteles (compañero),
+Teofrasto, Eudemo, Aristóxeno, Dicearco, su hija Pitias, su hijo Nicómaco, Herpilis, el paidotriba, el jardinero y diez
+familias. La historia (9 retos, cada uno de un libro de la **Ética a Nicómaco**, con su referencia de Bekker): todo
+tiende a un bien (I), la virtud se hace con la costumbre (II 1), el término medio y la dieta de Milón (II 6–9),
+deliberar y elegir (III 2–3), la justicia y la regla de plomo de Lesbos (V), la prudencia y las otras formas de saber
+(VI), saber y no hacer ante un pastel de miel (VII), la amistad, «otro yo» (VIII–IX), y la vida contemplativa, que
+abre la Política (X).
+
 ### Fases 2 y 3 (pendientes)
 
 - **Fase 2: los seres de cada nivel.** En el **nivel 1** (los insectos) la gente de la Academia pasa a ser

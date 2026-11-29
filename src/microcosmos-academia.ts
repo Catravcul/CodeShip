@@ -156,6 +156,10 @@ export class AcademiaMicro {
   private readonly pad: ReturnType<typeof GamePad.use>;
   private disposed = false;
   readonly datos: MicroDatos;
+  /** Her story here lived to its end. */
+  get terminada(): boolean {
+    return this.story.step >= D.HISTORIA.length;
+  }
 
   constructor(private readonly host: MicroHost, datos: MicroDatos = ACADEMIA) {
     D = datos;
@@ -599,8 +603,11 @@ export class AcademiaMicro {
         const run = p.what === "correr";
         if (!p.stroll || p.g.position.distanceTo(p.stroll) < 0.5) {
           const r = run ? 0 : l.r;
-          const z = run ? l.z + (hash(p.seed, Math.floor(clock / 40)) < 0.5 ? -1 : 1) * Math.max(l.r, 20) * (p.at === "pista" && D.id === "academia-platon" ? 3.5 : 1) : l.z + (hash(p.seed, Math.floor(clock)) - 0.5) * 2 * r;
-          p.stroll = new THREE.Vector3((l.x + (run ? p.off.x * 5 : (hash(p.seed, Math.floor(clock) + 3) - 0.5) * 2 * r)) * K, 0, z * K);
+          const end = (hash(p.seed, Math.floor(clock / 40)) < 0.5 ? -1 : 1) * (l.pista ? l.r : Math.max(l.r, 20) * (p.at === "pista" && D.id === "academia-platon" ? 3.5 : 1));
+          const along = run && l.pista === "x";
+          const z = run ? (along ? l.z + p.off.z * 3 : l.z + end) : l.z + (hash(p.seed, Math.floor(clock)) - 0.5) * 2 * r;
+          const x = run ? (along ? l.x + end : l.x + p.off.x * 5) : l.x + (hash(p.seed, Math.floor(clock) + 3) - 0.5) * 2 * r;
+          p.stroll = new THREE.Vector3(x * K, 0, z * K);
         }
         const v = p.stroll.clone().sub(p.g.position).setY(0);
         const sp = run ? 5 : STROLL_MS;

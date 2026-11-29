@@ -43,7 +43,7 @@ const MUROS = [
 
 /** A plain rectangular building: its four walls (with their doors), rooms and things. */
 type Puerta = { readonly side: "x0" | "x1" | "z0" | "z1"; readonly from: number; readonly to: number };
-function casaRect(o: Omit<Edificio, "walls"> & { readonly door: Puerta | readonly Puerta[]; readonly inner?: Edificio["walls"] }): Edificio {
+export function casaRect(o: Omit<Edificio, "walls"> & { readonly door: Puerta | readonly Puerta[]; readonly inner?: Edificio["walls"] }): Edificio {
   const h = o.wallH;
   const doors: readonly Puerta[] = Array.isArray(o.door) ? o.door : [o.door as Puerta];
   const gap = (side: Puerta["side"]) => {

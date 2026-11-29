@@ -131,6 +131,12 @@ export const MOTIONS = {
   pinchar: { label: "Vacunar", category: "salud", does: "Una mano tensa la piel del hombro, la otra pincha a 90° y empuja el émbolo" },
   "dar-mano": { label: "Dar la mano", category: "salud", does: "De pie, tiende la mano derecha y la estrecha" },
   linterna: { label: "Revisar con linterna", category: "salud", does: "Agachado, alumbra con la linterna velcros, bolsillos y suelas" },
+  // The upa-yoga of the neck (UpaYoga.cs NeckSequence): only the neck moves, then only the shoulders.
+  "cuello-flexion": { label: "Cuello: barbilla al pecho y atrás", category: "yoga", does: "Exhala con la barbilla al pecho, inhala con la cabeza atrás" },
+  "cuello-giro": { label: "Cuello: la cara a un lado y al otro", category: "yoga", does: "Gira la cara a la derecha, al frente y a la izquierda" },
+  "cuello-lado": { label: "Cuello: la oreja al hombro", category: "yoga", does: "Inclina la oreja al hombro derecho, arriba, y al izquierdo" },
+  "cuello-rueda": { label: "Cuello: círculos", category: "yoga", does: "La cabeza rueda despacio desde la barbilla al pecho" },
+  "hombros-rueda": { label: "Hombros: arriba, atrás, abajo, delante", category: "yoga", does: "Los hombros suben y van atrás al inhalar; bajan y van delante al exhalar" },
 } as const satisfies Record<string, Animation>;
 export type MotionId = keyof typeof MOTIONS;
 

@@ -52,7 +52,7 @@ import { TERRESTRE_LEVEL, type TerrestreState } from "@modules/saves/domain/terr
 import { playSession, savedGames } from "./adapters/storage/saved-games";
 import { ChoreRun, type Chore } from "@modules/chores/domain/chore";
 import { stepAnimation } from "@modules/sanctuary-one/application/animations";
-import { STATIONS, stationWorld, type RetoAt } from "@modules/sanctuary-one/data/estaciones";
+import { STATIONS, stationWorld, type RetoAt, type Station } from "@modules/sanctuary-one/data/estaciones";
 import type { StepAct } from "@modules/chores/domain/step-visual";
 import { StepShow, gesture, motion, STEP_SECONDS } from "./adapters/three/interior/step-show";
 import { SimTanks, STAR_POSE } from "./adapters/three/sim-tank";
@@ -682,7 +682,7 @@ function openMissions(): void {
       plan: s1Plan,
       steps: INICIACION.map((q) => {
         const w = iniciacionCosa(q);
-        return { icon: q.icon, text: q.title, detail: `${w?.area.label ?? ""}${q.reto ? ` · con quien trabaje allí · ${q.reto.procedure.steps.length} pasos` : " · entra en la gran pecera"}`, at: w ? { x: w.it.x, z: w.it.z } : undefined, state: iniciacion.has(q.id) ? "done" : q === cur ? "now" : "next", go: "Ir" };
+        return { icon: q.icon, text: q.title, detail: `${w?.area.label ?? ""}${q.reto ? ` · con quien trabaje allí · ${q.reto.procedure.steps.length} pasos` : q.magnate ? " · la Magnate te espera" : " · entra en la gran pecera"}`, at: w ? { x: w.it.x, z: w.it.z } : undefined, state: iniciacion.has(q.id) ? "done" : q === cur ? "now" : "next", go: "Ir" };
       }),
       me: { x: body.x, z: body.z },
       onGo: (i) => {
@@ -798,22 +798,69 @@ let warLabel: string | undefined;
  */
 let iniciacion: ReadonlySet<string> = new Set();
 let iniLabel: string | undefined;
+/** The Magnate (Nevaeh here, jornada.ts): she waits where an initiation step of hers is, and walks with her after. */
+const magnate = () => people.find((p) => p.name === "Nevaeh");
+let escortT = 0;
+let magnatePinned = false;
+function magnateTick(dt: number): void {
+  const m = magnate();
+  if (!m) return;
+  const cur = pasoActual(INICIACION, iniciacion);
+  escortT = Math.max(0, escortT - dt);
+  const w = cur?.magnate ? iniciacionCosa(cur) : undefined;
+  if (w || escortT > 0) {
+    // Waiting by the step's thing (or beside her, just taken somewhere), facing her.
+    const at = w ? standAt(w.it) : { x: body.x, y: body.y, z: body.z, yaw: 0 };
+    const x = at.x + 1.1;
+    const z = at.z + 0.6;
+    if (!challenge) m.role = { x, y: at.y, z, yaw: Math.atan2(body.x - x, body.z - z), motion: "pedir" };
+    magnatePinned = true;
+  } else if (magnatePinned) {
+    m.role = undefined;
+    magnatePinned = false;
+  }
+}
 function iniciacionAqui(): { label: string; run: () => void } | undefined {
   const cur = pasoActual(INICIACION, iniciacion);
+  if (cur?.magnate) {
+    const w = iniciacionCosa(cur);
+    if (!w || body.area !== w.area.id || Math.hypot(w.it.x - body.x, w.it.z - body.z) > 4) return undefined;
+    const to = L.areas.find((a) => a.furnish === cur.magnate);
+    const next = INICIACION[INICIACION.indexOf(cur) + 1];
+    const there = next && iniciacionCosa(next);
+    return {
+      label: `${lineaIniciacion(INICIACION, iniciacion)}: ir con la Magnate a ${to?.label ?? cur.magnate}`,
+      run: () => {
+        say(`La Magnate: «${cur.dice ?? "Ven conmigo"}»`, 8);
+        iniciacion = hacer(INICIACION, iniciacion, cur.id);
+        if (there) {
+          const at = standAt(there.it);
+          body = { ...body, x: at.x - Math.sin(at.yaw) * 0.6, y: at.y, z: at.z - Math.cos(at.yaw) * 0.6, area: there.area.id, motion: "gravedad" };
+          yaw = at.yaw;
+        }
+        escortT = 12;
+      },
+    };
+  }
   if (!cur?.reto) return undefined;
   const area = L.areas.find((a) => a.furnish === cur.furnish);
   if (!area || body.area !== area.id) return undefined;
   const it = L.instances.find((q) => q.area === area.id && q.model === cur.model);
-  if (!it || Math.hypot(it.x - body.x, it.z - body.z) > 3.2 || Math.abs(it.y - body.y) > 2) return undefined;
+  if (!it || Math.hypot(it.x - body.x, it.z - body.z) > 3.6 || Math.abs(it.y - body.y) > 2) return undefined;
   return {
     label: `${lineaIniciacion(INICIACION, iniciacion)}: ${cur.title}`,
     run: () =>
-      openTeamReto(area.id, cur.reto!, (ok) => {
+      openTeamReto(
+        area.id,
+        cur.reto!,
+        (ok) => {
         if (!ok) return;
         iniciacion = hacer(INICIACION, iniciacion, cur.id);
         const next = pasoActual(INICIACION, iniciacion);
         say(next ? `Iniciación: ahora, ${next.icon} ${next.title}` : "Iniciación completa: eres del santuario", 6);
-      }),
+        },
+        cur.sitio,
+      ),
   };
 }
 function updateAtHand(dt: number): void {
@@ -892,8 +939,6 @@ function enterMicro(t: Thing, mc: SimMicrocosmos): void {
   const i = simTanks.nearest(t.x, t.z, 9, t.y);
   if (i === undefined) return;
   RootMenu.interact(undefined);
-  // Her first virtualization ends the initiation (Cold Sanctuary: Ambrosio's microcosm; here, Plato's Academy).
-  if (pasoActual(INICIACION, iniciacion)?.id === "ini-virtualizacion") iniciacion = hacer(INICIACION, iniciacion, "ini-virtualizacion");
   // The great tank holds many (Berón 2026-11-24): those on the plaza go in with her and float round her.
   const tank = simTanks.floatAt(i);
   microCrew = tank ? people.filter((p) => !p.role && Math.abs(p.g.position.y - tank.y) < 6 && Math.hypot(p.g.position.x - tank.x, p.g.position.z - tank.z) < 30).slice(0, SIM_SPOTS.length) : [];
@@ -935,6 +980,17 @@ function openMicro(m: typeof import("./microcosmos-academia"), id: string): void
 }
 function leaveMicro(): void {
   if (!micro) return;
+  // An initiation journey ends when she comes back with its story lived (Berón 2026-11-29: «cuando termine sus misiones
+  // volverá al mesocosmos»).
+  const cur = pasoActual(INICIACION, iniciacion);
+  const back = cur?.micro === micro.datos.id;
+  const name = micro.datos.nombre;
+  if (back && micro.terminada) iniciacion = hacer(INICIACION, iniciacion, cur.id);
+  setTimeout(() => {
+    const next = pasoActual(INICIACION, iniciacion);
+    if (back && next !== cur) say(`Iniciación: ${next ? `${next.icon} ${next.title}` : "completa: eres del santuario"}`, 7);
+    else if (back) say(`Iniciación: para seguir, vive la historia entera de ${name} y vuelve`, 7);
+  }, 3500);
   micro.dispose();
   micro = undefined;
   ui.style.display = "";
@@ -960,14 +1016,15 @@ function standAt(it: (typeof L.instances)[number]): { x: number; y: number; z: n
   return { x, y: it.y, z, yaw: Math.atan2(it.x - x, it.z - z) };
 }
 
-function openTeamReto(areaId: string, sr: SimReto, after?: (ok: boolean) => void): void {
+function openTeamReto(areaId: string, sr: SimReto, after?: (ok: boolean) => void, sitio?: Station): void {
   const here = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.area === areaId);
   const mine = here.find(([it]) => it.model === sr.player);
   if (!mine) return;
   const [me] = mine;
-  // Lying on it (the initiation's ECG): on the thing itself, along it; otherwise at its station.
-  const onIt = (PROCEDURE_STEPS[sr.procedure.id] ?? []).includes("tumbada");
-  const meAt = onIt ? { x: me.x, y: me.y, z: me.z, yaw: (me.rot ?? 0) + Math.PI / 2 } : standAt(me);
+  // On the thing (the initiation: seated on the chair, lying along the stretcher), or at its station.
+  const off = standAt(me);
+  const on = sitio && stationWorld(sitio, me);
+  const meAt = on ? { x: on.x, y: me.y + (sitio.y ?? 0), z: on.z, yaw: on.yaw } : off;
   // She goes to her place.
   body = { ...body, x: meAt.x, y: meAt.y, z: meAt.z, area: areaId, motion: "gravedad" };
   // The others: first those who work or train on this floor, then whoever is nearest (as many as the parts).
@@ -1000,6 +1057,8 @@ function openTeamReto(areaId: string, sr: SimReto, after?: (ok: boolean) => void
   const parts = cast.map((p, k) => [p, sr.roles[k]!] as const);
   openReto(r, (ok) => {
     for (const p of cast) p.role = undefined;
+    // Off the chair or the stretcher, standing beside it (she was left inside the bed).
+    if (on) body = { ...body, x: off.x, y: off.y, z: off.z, motion: "gravedad" };
     after?.(ok);
     if (!ok) return;
     const names = cast.map((p) => p.name);
@@ -1013,6 +1072,8 @@ function openTeamReto(areaId: string, sr: SimReto, after?: (ok: boolean) => void
     // Each solved step, the others act their part of it (the initiation's clinician, step by step).
     for (const [p, role] of parts) if (p.role && role.steps) p.role = { ...p.role, motion: role.steps[Math.min(i, role.steps.length - 1)]! };
   });
+  // On the chair or the stretcher she is seated or lying from the start (her first step's pose), not standing on it.
+  if (on && challenge) steps.play(stepAnimation(challenge, me.model, 0).acts);
 }
 
 /**
@@ -1290,6 +1351,7 @@ function frame(now: number): void {
   movePeople(dt);
   moveAnimals(dt);
   updateAtHand(dt);
+  magnateTick(dt);
   guideMission(dt, !!challenge);
   carpetsView.update(dt, wildT, body.x, body.y, body.z);
   domenica.tick((24 * dt) / S1_DAY_REAL_S / 24, 0.5, 1);

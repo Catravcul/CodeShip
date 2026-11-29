@@ -4,12 +4,21 @@ import { MOTIONS } from "./animaciones";
 import { TOWERS } from "./site";
 import { FLOOR_PLANS } from "./floors";
 import { procedureReto } from "../application/challenges";
+import { MICROCOSMOS } from "./simulacion";
 
 describe("la iniciación del santuario 1 (Berón 2026-11-29, de Cold Sanctuary)", () => {
   it("el examen de llegada de Cold Sanctuary en retos de equipo, y al final la primera virtualización", () => {
     const ids = INICIACION.map((q) => q.id);
-    expect(ids.at(-1)).toBe("ini-virtualizacion");
+    expect(ids.at(-1)).toBe("ini-aristoteles");
     for (const k of ["ini-recepcion", "ini-biocontrol", "ini-constantes", "ini-auscultacion", "ini-frotis", "ini-ecg", "ini-vacuna", "ini-apto"]) expect(ids).toContain(k);
+  });
+  it("como en Cold Sanctuary: primer microcosmos, la Magnate a yoga, la República, la Magnate a la cocina, Aristóteles", () => {
+    const order = ["ini-apto", "ini-virtualizacion", "ini-magnate-yoga", "ini-yoga", "ini-republica", "ini-magnate-cocina", "ini-cocina", "ini-aristoteles"];
+    const ids = INICIACION.map((q) => q.id);
+    expect(order.map((id) => ids.indexOf(id))).toEqual([...order.map((id) => ids.indexOf(id))].sort((a, b) => a - b));
+    const micros = new Set(MICROCOSMOS.map((m) => m.id));
+    for (const q of INICIACION.filter((x) => x.micro)) expect(micros.has(q.micro!), q.micro).toBe(true);
+    for (const q of INICIACION.filter((x) => x.magnate)) expect(INICIACION[INICIACION.indexOf(q) + 1]!.furnish).toBe(q.magnate);
   });
   it("cada paso está en un piso que existe, junto a una cosa de ese piso", () => {
     const furnished = new Set(TOWERS.flatMap((t) => t.floors.map((f) => f.furnish)));

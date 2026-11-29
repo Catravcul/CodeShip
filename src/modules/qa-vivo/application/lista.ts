@@ -19,6 +19,7 @@ const SISTEMAS: Readonly<Record<string, string>> = {
   iniciacion: "Iniciación del santuario 1 (examen de llegada con el médico de turno y primera virtualización)",
   "platon-companero": "Platón compañero en la Academia (preguntas y respuestas)",
   republica: "Microcosmos de la República (Calípolis)",
+  liceo: "Microcosmos del Liceo de Aristóteles (la Ética)",
   castillos: "Castillos de la cima de la Residencia (escaleras, redes, aposentos)",
   toboganes: "Toboganes reales de los castillos",
   "guerra-almohadas": "Guerra de almohadas con tesoros",

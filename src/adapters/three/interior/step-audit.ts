@@ -69,6 +69,8 @@ function opaque(m: THREE.Material | THREE.Material[]): boolean {
 
 /** `p` (world) inside mesh `m`'s solid: boxes, cylinders and spheres by their geometry, others by their box. */
 function insideMesh(m: THREE.Mesh, p: THREE.Vector3): boolean {
+  // Thin wall trim batched across the whole station (station-rooms.ts BoxBatch): its box holds everything.
+  if (m.userData.batched) return false;
   const g = m.geometry as THREE.BufferGeometry & { parameters?: Record<string, number> };
   const l = m.worldToLocal(p.clone());
   const prm = g.parameters ?? {};
@@ -150,6 +152,8 @@ export function clearOfScene(scene: THREE.Object3D, skip: readonly THREE.Object3
     scene.traverse((o) => {
       const m = o as THREE.Mesh;
       if (hit || !m.isMesh || own.has(m) || !shown(m) || !opaque(m.material)) return;
+      // Thin wall trim batched across the whole station (station-rooms.ts BoxBatch): its box would hold everything.
+      if (m.userData.batched) return;
       mesh.setFromObject(m);
       mesh.getSize(size);
       if (size.x > SHELL_M && size.z > SHELL_M) return;

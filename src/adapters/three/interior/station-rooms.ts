@@ -551,7 +551,10 @@ class BoxBatch {
     for (const [mat, list] of this.parts) {
       const merged = mergeGeometries(list);
       for (const g of list) g.dispose();
-      if (merged) group.add(new THREE.Mesh(merged, mat));
+      if (!merged) continue;
+      const m = new THREE.Mesh(merged, mat);
+      m.userData.batched = true;
+      group.add(m);
     }
   }
 }

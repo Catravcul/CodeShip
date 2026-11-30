@@ -167,7 +167,11 @@ export class TrainerCrowd {
       // After a jump of the clock where she stood is not where she is coming from (an afternoon post is not the next
       // morning's): her day decides alone, or a trainer who skips lunch would keep her afternoon post all morning.
       const at = !this.settle && w.i >= w.path.length ? this.placeOf(w) : undefined;
-      const where = leaveFor(w.who.shift, hour, at, (to, from) => this.walkHours(w, to, from));
+      // Nor are her walks measured from there: halfway to lunch (an eta of hours along the way she was going), the
+      // next morning's post looked too far and she settled at her midday post instead, so post 4 waited for
+      // Lizmibet all morning (PX-46 on CI run 46326076325). After a jump they start where her day puts her now.
+      const fromNow = this.settle ? whereAt(w.who.shift, hour) : undefined;
+      const where = leaveFor(w.who.shift, hour, at, (to, from) => this.walkHours(w, to, from ?? fromNow));
       const key = this.keyOf(where);
       if (key !== w.key) {
         w.key = key;

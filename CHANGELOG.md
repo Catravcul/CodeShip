@@ -4,6 +4,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 
+## 2026-12-01
+
+- **S3 → S6 tras acoplarse**: el 3 deja de dibujar, enseña la carga del 6 y suelta la GPU antes de recargar; PX-48
+  retiene la recarga (gancho de prueba) para capturar la cita sin chocar con ella (`docs/design/santuario3-lanzamiento.md`).
+
 ## 2026-11-30
 
 - **S3, salto del reloj**: una entrenadora a medio camino de la comida ya no amanece en su puesto de mediodía; tras

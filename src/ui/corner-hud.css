@@ -1,0 +1,11 @@
+/* The HUD corner (ui/corner-hud.ts, docs/design/hud.md): the where-line and the needs, words with no background, top left. */
+.hud-corner { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 10px; max-width: min(300px, calc(100vw - 84px)); display: flex; flex-direction: column; gap: 2px; pointer-events: none; z-index: 4; }
+.hud-corner > .cab-where { position: static; max-width: none; }
+.hud-needs { font: 11px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #bfefff; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 0 6px #00b7ff88; opacity: 0.9; }
+.hud-needs[hidden] { display: none; }
+.hud-needs b { font-weight: 600; color: #e6f8ff; }
+.hud-needs .hn-row.low, .hud-needs .hn-row.low b { color: #ffb347; }
+body.in-duel .hud-needs, body.in-tasks .hud-needs, body.in-areas .hud-needs, body.in-settings .hud-needs, body.in-missions .hud-needs { display: none; }
+/* In the flight HUD (ui/hud.ts) the needs keep showing on phones (its small rows are hidden there). */
+.hud .hn-flight { font-size: 11px; opacity: 0.9; }
+.hud .hn-flight .low, .hud .hn-flight .low b { color: #ffb347; }

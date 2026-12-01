@@ -1,0 +1,203 @@
+import { describe, expect, it } from "vitest";
+import { FreeWalk, CLIMB_S } from "./free-walk";
+import { surfaceAbove, type Body, type WalkWorld } from "../domain/walk";
+import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
+
+/** A floor at 0, a high floor at 12 with no railing, a box to climb and a pool. */
+const W: WalkWorld = {
+  floors: [
+    { id: "suelo", x0: -19, x1: 50, z0: -50, z1: 50, y: 0, area: "suelo" },
+    { id: "piso", x0: 10, x1: 30, z0: -10, z1: 10, y: 12, area: "piso" },
+  ],
+  waters: [{ id: "piscina", x0: -40, x1: -20, z0: -10, z1: 10, yBottom: -3, yTop: 0, area: "piscina" }],
+  solids: [{ x0: -2, x1: 2, z0: -6, z1: -4, y0: 0, y1: 1.5 }],
+};
+const at = (x: number, y: number, z: number, area = "suelo"): Body => ({ x, y, z, motion: "gravedad", area });
+const run = (w: FreeWalk, b: Body, s: number, i: { forward: number; right: number; yaw: number; pitch: number; run: boolean; gear?: number } = { forward: 1, right: 0, yaw: 0, pitch: 0, run: false }) => {
+  for (let t = 0; t < s; t += 0.05) {
+    const c = w.carry(0.05, b);
+    b = c.body;
+    if (!c.busy) b = w.move(0.05, b, i);
+  }
+  return b;
+};
+
+describe("andar, correr, saltar, trepar y caer: lo mismo en cada nivel con gravedad", () => {
+  it("anda a su paso y con Correr esprinta (domain/effort.ts)", () => {
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    expect(run(w, at(0, 0, 20), 1).z).toBeCloseTo(20 - 1.6, 1);
+    expect(run(w, at(0, 0, 20), 1, { forward: 1, right: 0, yaw: 0, pitch: 0, run: true }).z).toBeCloseTo(20 - SPRINT_MS, 0);
+  });
+
+  it("corriendo, la marcha multiplica el esprint (x3: el triple; ronda 5); andando no cuenta", () => {
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    expect(run(w, at(0, 0, 40), 1, { forward: 1, right: 0, yaw: 0, pitch: 0, run: true, gear: 3 }).z).toBeCloseTo(40 - 3 * SPRINT_MS, 0);
+    expect(run(w, at(0, 0, 20), 1, { forward: 1, right: 0, yaw: 0, pitch: 0, run: false, gear: 9 }).z).toBeCloseTo(20 - 1.6, 1);
+  });
+
+  it("salta solo con los pies en el suelo, y el salto acaba", () => {
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    const b = at(0, 0, 20);
+    expect(w.startJump(b, false, false)).toBe(true);
+    expect(w.startJump(b, false, false)).toBe(false);
+    run(w, b, 0.4, { forward: 0, right: 0, yaw: 0, pitch: 0, run: false });
+    expect(w.jump?.height).toBeGreaterThan(0.2);
+    run(w, b, 1.2, { forward: 0, right: 0, yaw: 0, pitch: 0, run: false });
+    expect(w.jump).toBeUndefined();
+    expect(w.startJump({ ...b, motion: "agua" }, false, false)).toBe(false);
+  });
+
+  it("el salto la lleva de verdad: de pie, quieta, solo sube; andando, un salto de longitud; corriendo, más lejos (Berón 2026-11-28)", () => {
+    const still = { forward: 0, right: 0, yaw: 0, pitch: 0, run: false };
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    w.startJump(at(0, 0, 20), false, false);
+    expect(run(w, at(0, 0, 20), 1.2, still)).toMatchObject({ x: 0, z: 20 });
+    const broad = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    broad.startJump(at(0, 0, 20), true, false);
+    const d = 20 - run(broad, at(0, 0, 20), 1.2, still).z;
+    expect(d).toBeGreaterThan(1.5);
+    expect(d).toBeLessThan(2.1);
+    const long = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    long.startJump(at(0, 0, 20), true, true);
+    expect(20 - run(long, at(0, 0, 20), 1.2, still).z).toBeGreaterThan(3.5);
+    // A wall stops the carry: the box from z −4 to −6.
+    const wall = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    wall.startJump(at(0, 0, -2.5), true, true);
+    expect(run(wall, at(0, 0, -2.5), 1.2, still).z).toBeGreaterThan(-4);
+  });
+
+  it("saltando desde el borde de un piso sale al aire y cae abajo; si la caída pasa del límite, vuelve a donde saltó", () => {
+    const still = { forward: 0, right: 0, yaw: 0, pitch: 0, run: false };
+    const east = Math.PI * 1.5; // facing +x
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 }, east);
+    const edge = at(29.5, 12, 0, "piso");
+    w.startJump(edge, true, false);
+    const b = run(w, edge, 3, still);
+    expect(b.y).toBe(0);
+    expect(b.x).toBeGreaterThan(30);
+    const safe = new FreeWalk(() => W, { walk: 1.6, swim: 2.2, maxDrop: 10 }, east);
+    safe.startJump(edge, true, false);
+    expect(run(safe, edge, 3, still)).toMatchObject({ y: 12, x: 29.5 });
+  });
+
+  it("trepa a la caja de delante y puede andar por encima", () => {
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    const b = at(0, 0, -3.4);
+    expect(w.startClimb(b, 0)).toBe(true);
+    const c = run(w, b, CLIMB_S + 0.1, { forward: 0, right: 0, yaw: 0, pitch: 0, run: false });
+    expect(c.y).toBeCloseTo(1.5, 5);
+    expect(w.climbed.length).toBe(1);
+  });
+
+  it("del borde de un piso cae al suelo, y no si la caída pasa de su límite", () => {
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    const edge = at(29.9, 12, 0, "piso");
+    const east = { forward: 0, right: 1, yaw: 0, pitch: 0, run: false };
+    const b = run(w, edge, 3, east);
+    expect(b.y).toBe(0);
+    const safe = new FreeWalk(() => W, { walk: 1.6, swim: 2.2, maxDrop: 10 });
+    expect(run(safe, edge, 3, east)).toMatchObject({ y: 12, area: "piso" });
+  });
+
+  it("el límite de la caída puede depender de dónde salta y adónde cae (los pisos del santuario 3 sí se tiran)", () => {
+    const edge = at(29.9, 12, 0, "piso");
+    const east = { forward: 0, right: 1, yaw: 0, pitch: 0, run: false };
+    // From the floor's area there is no limit; elsewhere, 10 m.
+    const byPlace = new FreeWalk(() => W, { walk: 1.6, swim: 2.2, maxDrop: (from) => (from.area === "piso" ? Infinity : 10) });
+    expect(run(byPlace, edge, 3, east).y).toBe(0);
+    const closed = new FreeWalk(() => W, { walk: 1.6, swim: 2.2, maxDrop: () => 10 });
+    expect(run(closed, edge, 3, east)).toMatchObject({ y: 12, area: "piso" });
+  });
+
+  it("nada en el agua, y con Correr nada más deprisa", () => {
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 1 });
+    const b: Body = { x: -30, y: -1.45, z: 5, motion: "agua", area: "piscina" };
+    const slow = run(w, b, 1);
+    const fast = run(w, b, 1, { forward: 1, right: 0, yaw: 0, pitch: 0, run: true });
+    expect(slow.motion).toBe("agua");
+    expect(b.z - fast.z).toBeGreaterThan(b.z - slow.z);
+  });
+  it("sale del agua por una puerta alta sin bajar hasta el suelo: cae al piso (Berón 2026-11-20)", () => {
+    // A water trunk to x = 0, its wall to x = 1 with a 7 × 7 m doorway, the floor beyond.
+    const T: WalkWorld = {
+      floors: [{ id: "piso", x0: 0.4, x1: 20, z0: -10, z1: 10, y: 0, area: "piso" }],
+      waters: [{ id: "tronco", x0: -20, x1: 0, z0: -10, z1: 10, yBottom: -20, yTop: 30, area: "tronco", open: true }],
+      solids: [
+        { x0: 0, x1: 1, z0: -10, z1: -3.5, y0: -20, y1: 30 },
+        { x0: 0, x1: 1, z0: 3.5, z1: 10, y0: -20, y1: 30 },
+        { x0: 0, x1: 1, z0: -3.5, z1: 3.5, y0: 7, y1: 30 },
+        { x0: 0, x1: 1, z0: -3.5, z1: 3.5, y0: -20, y1: 0 },
+      ],
+    };
+    const east = { forward: 1, right: 0, yaw: -Math.PI / 2, pitch: 0, run: false };
+    for (const [y, z] of [[3, 0], [6, 0], [6, 3]] as const) {
+      const w = new FreeWalk(() => T, { walk: 1.6, swim: 1.5 });
+      expect(run(w, { x: -1, y, z, motion: "agua", area: "tronco" }, 4, east)).toMatchObject({ y: 0, motion: "gravedad", area: "piso" });
+    }
+    // Against a wall with no doorway she stays in the water.
+    const w = new FreeWalk(() => T, { walk: 1.6, swim: 1.5 });
+    expect(run(w, { x: -1, y: 3, z: 7, motion: "agua", area: "tronco" }, 3, east).motion).toBe("agua");
+  });
+});
+
+describe("agua en capas (el globo del santuario 1, Berón 2026-11-22)", () => {
+  const layers = [0, 8, 16].map((y0) => ({ id: `capa-${y0}`, x0: -4, x1: 4, z0: -4, z1: 4, yBottom: y0, yTop: y0 + 8, area: "globo" }));
+  const w = { floors: [], solids: [], waters: layers };
+  it("la superficie es la de la capa más alta apilada", () => {
+    expect(surfaceAbove(w, layers[0]!, 0, 0)).toBe(24);
+  });
+  it("mirando arriba se nada de una capa a otra, y se avanza menos", () => {
+    const walk = new FreeWalk(() => w, { walk: 1.6, swim: 1.2 }, 0);
+    let b: Body = { x: 0, y: 2, z: 0, motion: "agua", area: "globo" };
+    for (let k = 0; k < 150; k++) b = walk.move(0.1, b, { forward: 1, right: 0, yaw: 0, pitch: 1.4, run: false });
+    expect(b.y).toBeGreaterThan(18);
+    expect(Math.abs(b.z)).toBeLessThan(4);
+  });
+  it("falls off an edge pushed slantwise against it, sliding along it (Berón 2026-11-24)", () => {
+    const w: WalkWorld = { floors: [{ id: "alto", area: "alto", y: 10, x0: -10, x1: 10, z0: -10, z1: 10 }, { id: "bajo", area: "bajo", y: 0, x0: -50, x1: 50, z0: -50, z1: 50 }], waters: [], solids: [] };
+    const walk = new FreeWalk(() => w, { walk: 1.6, swim: 1 }, 0);
+    let b: Body = { x: 0, y: 10, z: -9.9, motion: "gravedad", area: "alto" };
+    // Forward is −z; 25° to the right of straight out over the −z edge.
+    const yaw = -0.44;
+    let fell = false;
+    for (let t = 0; t < 3 && !fell; t += 0.1) {
+      const c = walk.carry(0.1, b);
+      b = c.body;
+      fell = walk.falling || b.y < 10;
+      if (!c.busy) b = walk.move(0.1, b, { forward: 1, right: 0, yaw, pitch: 0, run: false });
+    }
+    expect(fell).toBe(true);
+  });
+  it("al soltarse en el aire (el control gravitatorio apagado) cae al suelo de debajo", () => {
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    const b = w.fallFrom(at(0, 20, 30));
+    expect(w.falling).toBe(true);
+    expect(run(w, b, 3, { forward: 0, right: 0, yaw: 0, pitch: 0, run: false }).y).toBe(0);
+    expect(w.fallFrom(at(0, 0.3, 30)).y).toBe(0);
+  });
+});
+
+describe("empujando contra un mueble no cae por el suelo", () => {
+  it("rozando la esquina de un banco sobre un piso, con el lago muy abajo, sigue en el piso (PX-51: cayó al lago desde el criadero)", () => {
+    // A floor at 12 over a lake (a floor of the hall over its water), a bench 0,9 m high on it.
+    const P: WalkWorld = {
+      floors: [{ id: "piso", x0: 10, x1: 30, z0: -10, z1: 10, y: 12, area: "piso" }],
+      waters: [{ id: "lago", x0: -50, x1: 50, z0: -50, z1: 50, yBottom: -40, yTop: -0.25, area: "lago" }],
+      solids: [{ x0: 20, x1: 21.05, z0: 0, z1: 1.5, y0: 12, y1: 12.9 }],
+    };
+    const fell: string[] = [];
+    // Toward the east (yaw −π/2), a little slantwise, from beside its corner: she slides past it and walks on.
+    for (let z = -0.5; z < 0.6; z += 0.05)
+      for (let a = -0.6; a <= 0.6; a += 0.05) {
+        const w = new FreeWalk(() => P, { walk: 1.4, swim: 0.9 });
+        let b = at(19.65, 12, z, "piso");
+        for (let t = 0; t < 2; t += 1 / 60) {
+          const c = w.carry(1 / 60, b);
+          b = c.body;
+          if (!c.busy) b = w.move(1 / 60, b, { forward: 1, right: 0, yaw: -Math.PI / 2 + a, pitch: 0, run: false });
+        }
+        if (b.y !== 12) fell.push(`z ${z.toFixed(2)} · ${a.toFixed(2)} rad → y ${b.y.toFixed(1)}`);
+      }
+    expect(fell).toEqual([]);
+  });
+});

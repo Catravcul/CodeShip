@@ -1,0 +1,27 @@
+/* The mission guide (ui/mission-guide.ts, docs/design/guia-de-misiones.md): the microcosm's arrow and missions window, shared. */
+.guide-arrow { position: fixed; top: calc(124px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 9; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 20px; background: rgba(20, 28, 36, 0.72); color: #ffe2a8; font: 600 15px/1 ui-monospace, Menlo, monospace; pointer-events: none; }
+.guide-arrow-head { display: inline-block; font-size: 22px; color: #ffb02a; transition: transform 0.15s linear; }
+body.in-duel .guide-arrow, body.in-missions .guide-arrow, body.in-tasks .guide-arrow, body.in-areas .guide-arrow, body.in-settings .guide-arrow { display: none !important; }
+.guide-window { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(8, 12, 18, 0.55); }
+.guide-window.hidden { display: none; }
+.guide-window .mm-box { width: min(94vw, 520px); max-height: 92vh; overflow: auto; padding: 12px; box-sizing: border-box; border-radius: 16px; background: #f5ecd6; color: #2a2018; font-family: Georgia, "Times New Roman", serif; }
+.guide-window .mm-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.guide-window .mm-head button, .guide-window .mm-list button, .guide-window .mm-extra { min-height: 44px; min-width: 44px; border: 0; border-radius: 12px; padding: 6px 12px; background: #b5583a; color: #fff; font: inherit; }
+.guide-window .mm-map { width: 100%; max-height: 46vh; border-radius: 10px; }
+.guide-window .mm-step circle { fill: #e8e2d4; stroke: #6a3a2a; }
+.guide-window .mm-step text { fill: #2a2018; font-weight: bold; }
+.guide-window .mm-step.done circle { fill: #9aa38a; }
+.guide-window .mm-step.now circle { fill: #ffb02a; animation: mm-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes mm-pulse { to { opacity: 0.6; } }
+@media (prefers-reduced-motion: reduce) { .guide-window .mm-step.now circle { animation: none; } }
+.guide-window .mm-me { fill: #2f7fbf; stroke: #fff; }
+.guide-window .mm-list { list-style: none; padding: 0; margin: 10px 0; }
+.guide-window .mm-list li { display: flex; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid #e0d2b0; }
+.guide-window .mm-list li.done { opacity: 0.6; }
+.guide-window .mm-list li.now { background: #ffe8b8; border-radius: 8px; }
+.guide-window .mm-pic { font-size: 26px; }
+.guide-window .mm-text { flex: 1; font-size: 14px; }
+.guide-window .mm-text em { color: #8a5a32; font-size: 12px; }
+.guide-window .mm-lock { max-width: 40%; font-size: 12px; color: #8a5a32; text-align: right; }
+.guide-window .mm-extra { width: 100%; margin-top: 6px; }
+.guide-window .mm-extra.dark { background: #1a1a2e; }

@@ -1,0 +1,2029 @@
+import * as THREE from "three";
+import { WORLD_SCALE } from "@core/scale";
+import { ACTION_REACH_M } from "@core/spacing";
+import { moveJoystick } from "@core/realism";
+import { BOARD_DAYS_PER_REAL_S } from "@core/board-time";
+import { buildLayout, islandOf, type IslandDef, type IslandId, type LiftDef, type MachineDef } from "@modules/aerial-sanctuary/data/layout";
+import { placeAt, step, waterAt, type Body } from "@modules/aerial-sanctuary/domain/walk";
+import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
+import { nearestPoint, shortestWay, type WayPoint } from "@modules/aerial-sanctuary/domain/route";
+import { cabHeight, liftPhase, liftSeconds } from "@modules/aerial-sanctuary/domain/lift";
+import { legPose, planTrip, tripSeconds, type Craft, type CraftSpec, type Leg } from "@modules/aerial-sanctuary/domain/travel";
+import { RUNNING, scan, type StopState } from "@modules/aerial-sanctuary/domain/energy";
+import { AIR_BIRDS, BIRD_HOME, BIRD_STOP, CRAFT, LIFT, TURBINE } from "@modules/aerial-sanctuary/data/facts";
+import { IN_CONSTRUCTION, LAUNCH_TASK, READY_POSTS, initiationTasks } from "@modules/aerial-sanctuary/application/initiation";
+import { stationFor } from "@modules/aerial-sanctuary/application/stations";
+import { flightChore } from "@modules/aerial-sanctuary/application/flight-program";
+import { launchStage, stageFor, STAGED_POSTS, type Stage } from "@modules/aerial-sanctuary/data/stages";
+import { launchChallenges } from "@modules/aerial-sanctuary/application/launch";
+import { missingBeforeLaunch, nextLaunchStep, type LaunchStep } from "@modules/aerial-sanctuary/domain/launch-sequence";
+import { BENNU_TRIP } from "@modules/aerial-sanctuary/data/facts";
+import { launchHandover, HANDOVER_LEVEL } from "@modules/saves/domain/launch-handover";
+import { TRAINERS, trainerById } from "@modules/aerial-sanctuary/data/trainers";
+import { boardHour, clockText, nextShift, trainerFor } from "@modules/aerial-sanctuary/domain/roster";
+import { beatsFor } from "@modules/aerial-sanctuary/domain/station-beat";
+import { handHover, handStart, handStep, handTap, type HandControl, type HandState } from "@modules/aerial-sanctuary/domain/hand-flight";
+import { HAND } from "@modules/aerial-sanctuary/data/facts";
+import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
+import { HOLLOW, NAVE, ceilingAt, dropLimit, flightWorld } from "@modules/aerial-sanctuary/data/montana";
+import { GRAVITY_CONTROL, GravityControl, gravWorld, type Field } from "@modules/aerial-sanctuary/domain/gravity-control";
+import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
+import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
+import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
+import { CAMPUS_RETOS } from "@modules/aerial-sanctuary/data/campus";
+import { carpetRoute } from "@modules/sanctuary-one/data/alfombras";
+import { along, flightSpeed, route as carpetPath, type Route } from "@modules/sanctuary-one/domain/motion";
+import { applyReward, procedureReto } from "@modules/sanctuary-one/application/challenges";
+import { CrewMember } from "@modules/crew/domain/crew-member";
+import { CornerHud, cornerHud } from "./ui/corner-hud";
+import { GuideArrow, GuideWindow, planLabel, planRect, planUnit } from "./ui/mission-guide";
+import { GuideBeacon } from "./adapters/three/guide-beacon";
+import { planBox, stepStates } from "@modules/missions/domain/guia";
+import { ChoreRun, type Chore } from "@modules/chores/domain/chore";
+import type { Answer } from "@modules/mind-duel/domain/exercise";
+import type { AreaMap, AreaNode, AreaScope } from "@modules/tasks/application/areas";
+import type { Task } from "@modules/tasks/application/task-list";
+import { AutoSave } from "@modules/saves/application/auto-save";
+import { boardDayOf } from "@modules/saves/domain/space-state";
+import { AERIAL_LEVEL, ISLAND_NAME, type AerialState } from "@modules/saves/domain/aerial-state";
+import { playSession, savedGames } from "./adapters/storage/saved-games";
+import { bird, buildBlocks, buildFloors, buildProps, buildSea, buildWater, carpet, helicopter } from "./adapters/three/aerial-models";
+import { buildFixtures } from "./adapters/three/s3-fixtures";
+import { buildMountain, isClearWater } from "./adapters/three/s3-mountain";
+import { buildS1Scene } from "./adapters/three/s1-models";
+import { buildGiantTrees } from "./adapters/three/s3-giant-trees";
+import { CarpetStationsView } from "./adapters/three/carpet-stations";
+import { CarpetStations } from "./ui/carpet-stations";
+import { carpetTravel } from "./ui/carpet-travel";
+import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
+import { Walker } from "./adapters/input/walker";
+import { RootMenu } from "./ui/root-menu";
+import { ICON } from "./ui/icons";
+import { MachinePanel } from "./ui/machine-panel";
+import { GamePad } from "./ui/game-pad";
+import { gearMoves, showGears } from "./ui/gear-pad";
+import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
+import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
+import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
+import { s3AreaScopes } from "@modules/aerial-sanctuary/domain/area-scope";
+import { s3AreaCategory } from "@modules/aerial-sanctuary/domain/area-category";
+import { TaskBoard } from "./ui/task-board";
+import { AreasWindow } from "./ui/areas-window";
+import { SettingsPanel } from "./ui/settings-panel";
+import { settings } from "./ui/settings-store";
+import { wholePlace } from "./ui/task-settings";
+import { IslandNavWindow, flightMode, type IslandChoice } from "./ui/island-nav";
+import { DuelView, type SessionText } from "./ui/duel-view";
+import { TraceView, openTraceChallenge } from "./ui/trace-view";
+import { compoundForChore } from "@modules/aerial-sanctuary/data/retos-trazos";
+import { RcsPad } from "./ui/rcs-pad";
+import { S3Stage } from "./adapters/three/s3-stage";
+import { focusReto, framePair, roomAlong, roomiestYaw, sheetLens } from "./adapters/three/interior/reto-focus";
+import { StepShow } from "./adapters/three/interior/step-show";
+import { sheetBand } from "./ui/sheet-band";
+import { stepAnimation } from "@modules/sanctuary-one/application/animations";
+import { TrainerCrowd } from "./adapters/three/s3-trainers";
+import { S3Rigs } from "./adapters/three/s3-rigs";
+import { S3Simulators, paintRendezvous, paintSimScreen, type SimKind } from "./s3-simulators";
+import { S3Launch } from "./adapters/three/s3-launch";
+import { S3Biome } from "./s3-biome";
+import { armMoves } from "@modules/robotics/application/arm-chores";
+import "./ui/lander-cabin.css";
+import "./ui/journey.css";
+import "./ui/acciones.css";
+import "./ui/aerial.css";
+import { doneLoading, showLoading } from "./ui/loading-screen";
+
+/**
+ * Sanctuary 3, the aerial sanctuary (Berón, 2026-11-18; docs/design/santuario3-escena.md): Cold Sanctuary's aerial
+ * islands with all their magic (the water tree-buildings and their lift, the carpet dock, the Electron's crown, the
+ * energy park) and a real training island, where Doménica starts her initiation. She walks with gravity and swims in
+ * the water (the stick moves her: core/realism.ts), «Ir» walks the whole way, the lift is ridden, and the islands are
+ * joined by flights chosen at each island's navigation machine and seen from take-off to landing.
+ */
+const root = document.getElementById("app")!;
+document.body.classList.add("in-s3", "in-room");
+const L = buildLayout(WORLD_SCALE);
+const byPoint = new Map(L.graph.points.map((p) => [p.id, p]));
+const islandById = new Map(L.islands.map((i) => [i.id, i]));
+const crafts: Readonly<Record<Craft, CraftSpec>> = { helicoptero: CRAFT.helicoptero.value, alfombra: CRAFT.alfombra.value };
+const pads = L.islands.map((i) => i.pad);
+
+// --- The scene ------------------------------------------------------------------------------------------------------
+const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.domElement.className = "s3-canvas";
+root.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const SKY = 0x9fd0f0;
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 900, 5200);
+const hemi = new THREE.HemisphereLight(0xdff2ff, 0x5d6b4f, 1.3);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+sun.position.set(-400, 900, 300);
+scene.add(sun);
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 7000);
+camera.rotation.order = "YXZ";
+const BASE_FOV = camera.fov;
+/** Under water (the pools, the trees' water trunks): the same view as sanctuary 1 (adapters/three/walk-look.ts). */
+const underwater = new UnderwaterView(scene);
+/**
+ * TWO PLACES (montana-hueca.md, Berón 2026-11-28: «el interior de la montaña podría ser un cambio de escena»): the
+ * islands outside, and the hall inside the mountain, far off on the plan; only the one she is in is drawn (the other's
+ * root is hidden: nothing of it is rendered), with the loading screen between them as a scene change. She and what
+ * goes with her (the craft, the rug, the trainers, the posts' stages) stay in the scene, drawn where they are.
+ */
+const outside = new THREE.Group();
+outside.name = "fuera";
+const inside = new THREE.Group();
+inside.name = "dentro";
+inside.visible = false;
+scene.add(outside, inside);
+const inHall = (x: number, z: number) => Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z)) < NAVE.half + 60;
+const s1Waters = new Set(L.hollow.s1.world.waters.map((w) => w.id));
+const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0));
+const floorsIn = L.world.floors.filter((f) => inHall(f.x0, f.z0) && !L.hollow.s1Floors.has(f.id));
+const watersOut = L.world.waters.filter((w) => !inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000);
+const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 < 4000 && !s1Waters.has(w.id) && w.id !== "lago-montana");
+outside.add(buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina"))), buildFloors(floorsOut), buildWater(watersOut), buildBlocks(L.blocks.filter((q) => !inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => !inHall(f.x, f.z))));
+inside.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
+// Sanctuary 1's buildings, drawn by sanctuary 1's own code (its lake is its sea round them).
+inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true }, merge: true }).root);
+// The colossal trees, columns up to the roof (s3-giant-trees.ts): bark over their trunks, roots and crowns.
+inside.add(buildGiantTrees(L.hollow.trees));
+const parts = buildProps(L);
+for (const o of [...parts.root.children]) (inHall(o.position.x, o.position.z) ? inside : outside).add(o);
+/** Where she is drawn: «fuera» (the islands) or «dentro» (the hall). */
+let place: "fuera" | "dentro" = "fuera";
+let placeShown = -1;
+function showPlace(p: "fuera" | "dentro"): void {
+  if (p === place) return;
+  place = p;
+  inside.visible = p === "dentro";
+  outside.visible = p === "fuera";
+  const c = p === "dentro" ? HALL_SKY : SKY;
+  scene.background = new THREE.Color(c);
+  scene.fog = p === "dentro" ? new THREE.Fog(HALL_SKY, 900, 3600) : new THREE.Fog(SKY, 900, 5200);
+  // The scene change: the loading screen for a moment (ui/loading-screen.ts), gone after the first frames there.
+  showLoading("aereo", root);
+  placeShown = 2;
+}
+const HALL_SKY = 0xf3ead8;
+
+const avatar = personFigure("Doménica");
+avatar.root.scale.setScalar(0.92);
+const rig = new THREE.Group();
+rig.add(avatar.root);
+scene.add(rig);
+const EYE_M = 1.45;
+
+// The flying craft: one of each, shown only while she flies.
+const heli = helicopter();
+const rug = carpet();
+heli.group.visible = rug.group.visible = false;
+scene.add(heli.group, rug.group);
+
+// The birds of the air (Cold Sanctuary's ColdBirds: AirBudget), circling south of the launch cap; the albatrosses
+// range as far as the energy park, where the turbines stop for them (EnergyRule's bird stop).
+const park = islandById.get("parque")!.rect;
+const parkC = { x: (park.x0 + park.x1) / 2, z: (park.z0 + park.z1) / 2 };
+const home = { x: L.crown.x, z: L.crown.z + BIRD_HOME.value.dz };
+interface Flier {
+  readonly g: THREE.Group;
+  readonly wings: THREE.Mesh[];
+  readonly phase: number;
+  readonly speed: number;
+  readonly r: number;
+  readonly y: number;
+  readonly far: boolean;
+}
+const birds: Flier[] = [];
+const COLORS: Record<string, number> = { PolarSkua: 0x6b5a48, CapePetrel: 0xf0f0f0, WanderingAlbatross: 0xfafafa, ArcticTern: 0xe6e9ec };
+for (const s of AIR_BIRDS)
+  for (let i = 0; i < s.count; i++) {
+    const b = bird(s.wingspanM, COLORS[s.id] ?? 0xffffff);
+    scene.add(b.group);
+    const n = birds.length;
+    birds.push({ g: b.group, wings: b.wings, phase: n * 1.7, speed: 9 + (n % 3), r: BIRD_HOME.value.radius * (0.6 + 0.1 * (n % 5)), y: 40 + 12 * n, far: s.id === "WanderingAlbatross" });
+  }
+const turbineStops: StopState[] = parts.turbines.map(() => RUNNING);
+let scanAt = 0;
+
+// --- Her ---------------------------------------------------------------------------------------------------------------
+/**
+ * The walk world round a point (sanctuary 1's WalkIndex, santuario1.md §Rendimiento): the hall holds sanctuary 1's
+ * buildings with all their furniture, thousands of solids, so a step scans only the cells round her (and the biome's
+ * ground, everywhere).
+ */
+const walkIndex = new WalkIndex(L.world);
+const withGround = new WeakMap<WalkWorld, WalkWorld>();
+function worldAt(x: number, z: number, y: number = body?.y ?? 0): WalkWorld {
+  const w = walkIndex.near(x, z, y);
+  if (!L.world.grounds?.length) return w;
+  let g = withGround.get(w);
+  if (!g) withGround.set(w, (g = { ...w, grounds: L.world.grounds }));
+  return g;
+}
+const startPoint = byPoint.get(L.start)!;
+let body: Body = placeAt(worldAt(startPoint.x, startPoint.z, startPoint.y), startPoint.x, startPoint.y, startPoint.z)!;
+let yaw = Math.PI;
+let pitch = -0.08;
+/**
+ * Walking, sprinting (Correr), swimming, jumping, climbing and dropping off an edge with the Switch pad: the same moves
+ * as sanctuary 1 (aerial-sanctuary/application/free-walk.ts), at this island's walking and swimming pace. Off a
+ * tree's floor in the hollow mountain she jumps down to the floor below or the lake, as in sanctuary 1 (E13); off an
+ * island's edge a drop is at most 10 m (data/montana.ts dropLimit).
+ */
+const WALK_MS = 1.4;
+const SWIM_MS = 0.9;
+const walk = new FreeWalk((x, z) => worldAt(x, z), { walk: WALK_MS, swim: SWIM_MS, maxDrop: dropLimit }, Math.PI);
+/**
+ * THE GRAVITY CONTROL (docs/design/gravedad-s3.md; ficción): ZR switches it on; then she walks onto any wall or ceiling
+ * (her up turns to its normal), takes off with A and flies (A up, B down), and lands on whatever she meets; switched
+ * off on a wall or in the air, she falls. The same walk world (WalkIndex), and the hall's roof to stand under.
+ */
+const ROOF: Field = { id: "techo-nave", sign: -1, heightAt: (x, z) => (inHall(x, z) ? ceilingAt(x, z) : undefined) };
+const grav = new GravityControl((p) => gravWorld(worldAt(p.x, p.z, p.y), inHall(p.x, p.z) ? ROOF : undefined), WALK_MS);
+/** Her frame as drawn, eased towards the control's (Berón's brief: «transición suave»). */
+const shownQ = new THREE.Quaternion();
+const gravQ = new THREE.Quaternion();
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+let gravUp = false;
+let gravDown = false;
+/** Back to walking: the camera's and her body's yaws in the world, and the drawn frame kept where it was. */
+function handBack(): void {
+  const before = yaw;
+  const r = grav.handBack(yaw);
+  yaw = r.yaw;
+  walk.facing = r.facing;
+  shownQ.multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, before - yaw));
+}
+let thirdPerson = settings.value.walkView === "tercera";
+let clock = 0;
+let days = 0;
+
+type Mode =
+  | { kind: "libre" }
+  | { kind: "ruta"; pts: WayPoint[]; i: number; label: string; then?: () => void; still: number }
+  | { kind: "ascensor"; lift: LiftDef; from: number; to: number; t: number; calling: boolean; then?: () => void }
+  | { kind: "vuelo"; legs: Leg[]; i: number; t: number; to: IslandId }
+  /** A post's challenge or a flight's program on the sheet, acted out at its place. */
+  | { kind: "reto"; what: string }
+  /** Flying by hand (reglas.md §3.6, «Manual»). */
+  | { kind: "mano"; s: HandState; to: IslandId; from: IslandId }
+  /** A carpet between two stations of the hollow mountain (data/montana.ts), flown like sanctuary 1's. */
+  | { kind: "alfombra"; r: Route; s: number; label: string; then: () => void }
+  /** Sleeping in her bed or eating at the table: her pose there for a while, then the clock moves on. */
+  | { kind: "acto"; pose: string; t: number; seconds: number; label: string; at: { x: number; y: number; z: number; yaw: number; up?: { x: number; y: number; z: number } }; then: () => void };
+let mode: Mode = { kind: "libre" };
+const cabAt = new Map(L.lifts.map((l) => [l.id, 0]));
+
+const island = (): IslandId => islandOf(L, body.area) ?? "entrenamiento";
+
+// --- The HUD -------------------------------------------------------------------------------------------------------------
+const ui = document.createElement("div");
+ui.className = "room-ui s3-ui";
+ui.innerHTML = `<div class="cab-where" aria-live="polite"></div><div class="cab-machine hidden" role="region" aria-label="Máquina"></div><div class="cab-toast" role="status"></div><div class="cab-fade"></div>`;
+root.appendChild(ui);
+const whereEl = ui.querySelector<HTMLElement>(".cab-where")!;
+// The HUD corner: where-line and her needs, small words with no background (ui/corner-hud.ts, docs/design/hud.md).
+cornerHud(whereEl);
+/** Doménica's needs, as in sanctuary 1 (crew/domain/crew-member.ts): the campus services and the posts move them. */
+const domenica = new CrewMember("Doménica", "domenica");
+CornerHud.crew = () => domenica;
+const card = ui.querySelector<HTMLElement>(".cab-machine")!;
+const toast = ui.querySelector<HTMLElement>(".cab-toast")!;
+const fadeEl = ui.querySelector<HTMLElement>(".cab-fade")!;
+let toastUntil = 0;
+function say(text: string, seconds = 4): void {
+  toast.textContent = text;
+  toast.classList.add("on");
+  toastUntil = clock + seconds;
+}
+function fade(): void {
+  fadeEl.classList.remove("go");
+  void fadeEl.offsetWidth;
+  fadeEl.classList.add("go");
+}
+
+// The journey bar: what she is doing by herself, the time left and «Parar» (reglas.md §3.3).
+const bar = document.createElement("div");
+bar.className = "journey-bar s3-bar hidden";
+bar.setAttribute("role", "status");
+bar.innerHTML = `<span class="jb-text"></span><button class="jb-stop" aria-label="Parar el viaje">Parar</button>`;
+root.appendChild(bar);
+const barText = bar.querySelector<HTMLElement>(".jb-text")!;
+const barStop = bar.querySelector<HTMLButtonElement>(".jb-stop")!;
+barStop.addEventListener("click", () => stop("Parada aquí: los mandos son tuyos"));
+
+const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick("santuario-aereo"));
+walker.camera = camera;
+walker.enabled = true;
+
+const menu = new RootMenu(ui, "cab-menu", "Menú");
+const viewBtn = menu.add({ className: "s3-view", icon: ICON.eye, label: `Vista: ${thirdPerson ? "3ª" : "1ª"} persona`, key: "V", order: 0, pad: true }, () => toggleView());
+function toggleView(): void {
+  thirdPerson = !thirdPerson;
+  menu.relabel(viewBtn, `Vista: ${thirdPerson ? "3ª" : "1ª"} persona`, "V");
+}
+// No service repeats between islands: Tareas, Áreas and the carpets list the whole sanctuary, their gear only
+// Viaje/Teletransporte (task-settings.ts `wholePlace`; Berón 2026-11-28).
+wholePlace("Todo el santuario");
+const tasks = initiationTasks(L);
+const taskBoard = new TaskBoard(root, () => tasks, () => island());
+// Not on the pad: its «+» is Misiones (the story), so Tareas (the day) stays in the root menu, where a player reaches it.
+menu.add({ className: "s3-tasks", icon: ICON.tasks, label: "Tareas", key: "T", window: "tareas", order: 1 }, () => taskBoard.open());
+taskBoard.onGo = (t) => goToTask(t);
+
+// --- Misiones: the initiation, the story of this sanctuary, in the mission guide (ui/mission-guide.ts) ---------------
+// Berón 2026-11-28: «las tareas que son parte de la jornada y las misiones que son para avanzar en la historia, las
+// misiones deben aprovechar el sistema y modal del microcosmos». The initiation's posts in their order, then the launch:
+// a coloured plan of the islands with each post numbered, the list with «Ir», and the arrow and beam to the next one.
+const missionsWindow = new GuideWindow(root, { window: "misiones", bodyClass: "in-missions" });
+const POST_ICON: Record<number, string> = { 1: "📋", 2: "🩺", 3: "🏊", 4: "🫁", 5: "🌀", 6: "✈️", 7: "🤿", 8: "🕹️", 9: "🦾", 10: "🚀", 11: "☄️", 12: "🏕️", 13: "👩‍🚀" };
+const machineOfTask = (t: Task) => (t.place.spot === "isla" ? L.machines.find((m) => m.point === (t.place as { point: string }).point) : undefined);
+/** The step she is on: the first post not passed in the initiation's order, then the launch. */
+function missionStep(): number {
+  const i = tasks.findIndex((t) => t.id !== LAUNCH_TASK && !passed.has(Number(t.id.replace("s3-puesto-", ""))));
+  return i < 0 ? tasks.length - 1 : i;
+}
+/**
+ * The campus is a hall inside the mountain, built far off in the world (montana.ts HOLLOW): on the plan it is drawn
+ * where the mountain stands, and from outside the arrow leads to the nearest gate (and from inside, out through one).
+ */
+const PEAK = { x: BIOME_ISLAND.centre.value.x + MOUNTAIN.value.peak.x, z: BIOME_ISLAND.centre.value.z + MOUNTAIN.value.peak.z };
+const toPlan = (p: { x: number; z: number }) => (inHall(p.x, p.z) ? { x: p.x - HOLLOW.x + PEAK.x, z: p.z - HOLLOW.z + PEAK.z } : { x: p.x, z: p.z });
+const rectToPlan = (r: { x0: number; x1: number; z0: number; z1: number }) => {
+  const a = toPlan({ x: r.x0, z: r.z0 });
+  const b = toPlan({ x: r.x1, z: r.z1 });
+  return { x0: a.x, x1: b.x, z0: a.z, z1: b.z };
+};
+/** Where the arrow leads for a target: itself, or the nearest gate when it is on the other side of the mountain's wall. */
+function wayTo(t: { x: number; z: number }): { x: number; z: number } {
+  const inT = inHall(t.x, t.z);
+  if (inT === inHall(body.x, body.z)) return t;
+  const side = (g: (typeof L.hollow.gates)[number]) => (inT ? g.out : g.in);
+  const g = [...L.hollow.gates].sort((a, b) => Math.hypot(side(a).x - body.x, side(a).z - body.z) - Math.hypot(side(b).x - body.x, side(b).z - body.z))[0];
+  return g ? side(g) : t;
+}
+const s3Plan = (() => {
+  const box = planBox(L.islands.map((i) => rectToPlan(i.rect)));
+  const u = planUnit(box);
+  const COLOR: Record<string, string> = { entrenamiento: "#9fc27a", lanzadera: "#c9b48e", parque: "#7fae5a", muelle: "#b8a888", plataforma: "#a8a8a8", glaciar: "#eef7fb", bioma: "#6f9a4a" };
+  const svg = L.islands.map((i) => ({ ...i, rect: rectToPlan(i.rect) })).map((i) => `${planRect(i.rect, COLOR[i.id] ?? "#9fc27a", `rx="${(6 * u).toFixed(1)}" stroke="#4a5a3a" stroke-width="${u.toFixed(1)}"`)}${planLabel((i.rect.x0 + i.rect.x1) / 2, i.rect.z0 - 3 * u, i.name, u, "#fff")}`).join("");
+  return { box, ground: "#3f86a8", svg };
+})();
+function openMissions(): void {
+  const states = stepStates(tasks.length, missionStep(), new Set(tasks.flatMap((t, i) => (passed.has(Number(t.id.replace("s3-puesto-", ""))) ? [i] : []))));
+  missionsWindow.open({
+    title: "Misiones · la iniciación de Doménica",
+    plan: s3Plan,
+    steps: tasks.map((t, i) => {
+      const m = machineOfTask(t);
+      const post = Number(t.id.replace("s3-puesto-", ""));
+      return { icon: t.id === LAUNCH_TASK ? "🛰️" : POST_ICON[post] ?? "•", text: t.title.replace(/^\d+\. /, ""), detail: m ? `${islandById.get(m.island)!.name} · ${m.label}` : undefined, at: m ? toPlan(m) : undefined, state: states[i]! };
+    }),
+    me: toPlan(body),
+    onGo: (i) => goToTask(tasks[i]!),
+  });
+}
+menu.add({ className: "s3-missions", icon: ICON.missions, label: "Misiones", key: "M", window: "misiones", order: 1, pad: true }, () => (missionsWindow.visible ? missionsWindow.close() : openMissions()));
+const missionArrow = new GuideArrow(ui);
+const missionBeacon = new GuideBeacon(2);
+scene.add(missionBeacon.root);
+/** Each frame: the arrow and the beam to the next post (not inside the mountain, nor in a challenge or a flight). */
+function guideMission(dt: number): void {
+  const t = tasks[missionStep()];
+  const m = t && machineOfTask(t);
+  const show = m && mode.kind === "libre" && Math.hypot(m.x - body.x, m.z - body.z) > 6 ? m : undefined;
+  // The beam stands over the post where it is (in the hall or outside: the beacon is in both places' scene).
+  missionBeacon.update(dt, show && { x: show.x, y: show.y, z: show.z });
+  const post = t ? Number(t.id.replace("s3-puesto-", "")) : 0;
+  missionArrow.point(body, show && wayTo(show), yaw, t?.id === LAUNCH_TASK ? "🛰️" : POST_ICON[post] ?? "");
+}
+
+/**
+ * Áreas: every area of the sanctuary, every island (no island filter: wholePlace above), each with its building and
+ * floor kept for its category chip. Built once. The campus's outside (the helipad, the gates' sills) is drawn on the map
+ * just south of the hall, as it lies about the south gate: the hall is far off on the plan (another scene), the map shows
+ * them as one place.
+ */
+let wholeMap: AreaMap | undefined;
+/** A point of island `isl` on the map (the training island's outside is drawn by the hollow mountain's south gate). */
+function mapPoint(c: { x: number; y: number; z: number }, isl: string): { x: number; y: number; z: number } {
+  const sur = L.hollow.gates[0];
+  return isl !== "entrenamiento" || !sur || inHall(c.x, c.z) ? c : { x: sur.in.x + (c.x - sur.out.x), y: c.y - sur.out.y, z: sur.in.z - 40 + (c.z - sur.out.z) };
+}
+function areaMap(): AreaMap {
+  if (wholeMap) return wholeMap;
+  const nodes: AreaNode[] = [];
+  const byKind = new Map<string, { kind: string; label: string; options: { id: string; label: string }[] }>();
+  for (const isl of L.islands) {
+    const areas = L.areas.filter((a) => a.island === isl.id);
+    // The island's hierarchy (domain/area-scope.ts): its buildings and their floors.
+    const tree = s3AreaScopes(areas);
+    for (const sc of tree.scopes) {
+      const into = byKind.get(sc.kind) ?? byKind.set(sc.kind, { kind: sc.kind, label: sc.label, options: [] }).get(sc.kind)!;
+      for (const o of sc.options) if (!into.options.some((x) => x.id === o.id)) into.options.push(o);
+    }
+    const onMap = (c: { x: number; y: number; z: number }) => mapPoint(c, isl.id);
+    for (const a of areas) {
+      const scope = tree.of(a.id);
+      nodes.push({ id: a.id, label: a.label, desc: a.desc, goal: a.point, fixture: a.point, centre: onMap(a.centre), half: a.half, category: s3AreaCategory(a), scope: { ...scope, isla: a.island } });
+    }
+  }
+  const scopes: AreaScope[] = [...byKind.values()];
+  wholeMap = { vehicle: "entrenamiento", nodes, links: [], scopes };
+  return wholeMap;
+}
+const islandOfArea = new Map(L.areas.map((a) => [a.id, a.island]));
+const areasWindow = new AreasWindow(root, {
+  here: () => island(),
+  map: areaMap,
+  at: () => L.areas.find((a) => a.id === body.area)?.id,
+  go: (n) => goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "el Mapa"),
+  // «Personajes» (Berón ronda 5): the people of sanctuary 1 who are here (the trainers), where each is now.
+  people: () =>
+    crowd.positions().map((q) => {
+      const t = trainerById(q.id);
+      return { id: q.id, name: t.name, desc: `${t.trade}${q.flying ? " · volando" : q.there ? "" : " · de camino"}`, at: mapPoint(q, t.base) };
+    }),
+  goPerson: (id) => goToTrainer(id),
+});
+/** «Ir» to a trainer (the Mapa's «Personajes»): to the way point nearest to where she is now. */
+function goToTrainer(id: string): void {
+  const q = crowd.positions().find((r) => r.id === id);
+  const p = q && nearestPoint(L.graph, q);
+  if (!q || !p) return;
+  const t = trainerById(id);
+  goTo(p.id, t.name, t.base, "el Mapa");
+}
+RootMenu.global({ className: "areas-btn", icon: ICON.areas, label: "Mapa", window: "areas", order: 2, pad: true }, () => areasWindow.open()).show(true);
+const machinePanel = new MachinePanel(root);
+const settingsPanel = new SettingsPanel(root);
+settingsPanel.addRow({ id: "s3-inicio", label: "Pantalla de inicio", help: "Guarda la partida y vuelve a la pantalla de inicio para elegir otro santuario o partida («Continuar» la devuelve aquí)", value: () => "Ir", next: () => (saveNow("ocultar"), location.reload()) });
+const nav = new IslandNavWindow(root);
+nav.onFly = (to) => fly(to as IslandId);
+
+// The challenges' sheet (the same as on board), the posts' stages and the trainers.
+const duel = new DuelView(root);
+// Sanctuary 3's challenges are drawn as compounds, like a magic wand (docs/design/retos-trazos.md).
+const trace = new TraceView(root, duel);
+const SHEET: SessionText = { title: "", progress: "Pasos", lives: "Intentos", order: "Ordena los pasos", submit: "Hacerlo", ok: "Paso hecho", bad: "Así no: inténtalo otra vez", sheet: true };
+const stages = new Map<number, Stage>(STAGED_POSTS.map((p) => [p, stageFor(L, p)!]));
+const stage = new S3Stage([...stages.values()]);
+scene.add(stage.root);
+// The machines that move while a phase-5 post is acted (the centrifuge, the Il-76MDK, the simulators' screens).
+const rigs = new S3Rigs(parts, stages, L.k);
+scene.add(rigs.root);
+// Phase 6: post 10's Electron and her own Falcon 9 (s3-launch.ts).
+const padStage = launchStage(L);
+const launch = new S3Launch(parts, L, stages.get(10), padStage);
+scene.add(launch.root);
+launch.painter = paintRendezvous;
+stage.mounts = new Map([...rigs.mounts, ...launch.mounts]);
+stage.onCue = (c) => {
+  rigs.cue(c);
+  launch.cue(c);
+};
+rigs.painter = paintSimScreen;
+// Post 8's simulators flown by hand (Dragon's docking, the LM's landing).
+const lmBlock = L.blocks.find((q) => q.look === "lm-maqueta")!;
+const sims = new S3Simulators(root, scene, stages.get(8)!, { x: (lmBlock.x0 + lmBlock.x1) / 2, y: 0, z: (lmBlock.z0 + lmBlock.z1) / 2 });
+/** The machine whose simulator she is flying (its sign comes back when she is done). */
+let simAt = "";
+sims.onSay = (t) => say(t, 6);
+sims.onEnd = () => {
+  if (simAt === "lanzamiento" && launchAt) {
+    const m = launchAt;
+    launchAt = undefined;
+    simAt = "";
+    if (sims.lastDockOk) return docked(m);
+    return scrub(m, sims.lastDockOk === false ? "Contacto fuera de los límites del IDSS: la Dragon se aparta; el lanzamiento se repite desde la torre" : "Cita a mano sin terminar: el lanzamiento se repite desde la torre");
+  }
+  signsOff(simAt, false);
+  mode = { kind: "libre" };
+  cardKey = "";
+};
+/** The camera stick's turn round a moving machine's view. */
+let rigTurn = 0;
+const caption = document.createElement("div");
+caption.className = "s3-caption hidden";
+caption.setAttribute("role", "status");
+root.appendChild(caption);
+/** The board hour now (a new game starts at 9:00; one hour is one real minute). */
+const hour = () => boardHour(days);
+const passed = new Set<number>();
+// The biome's island: its living food chain and the census board (s3-biome.ts, docs/design/bioma-s3.md).
+const biome = new S3Biome(outside, ui, L, inside);
+for (const p of biome.points) byPoint.set(p.id, p);
+biome.wire(openChallenge, say);
+
+// --- Going somewhere -------------------------------------------------------------------------------------------------
+function stop(why?: string): void {
+  if (mode.kind === "vuelo" || mode.kind === "alfombra") return;
+  if (mode.kind === "ascensor" && !mode.calling) return;
+  mode = { kind: "libre" };
+  if (why) say(why);
+}
+
+/** Put her at a point of the way graph at once (the teleport the player chose, or a landing). */
+function placeAtPoint(id: string): boolean {
+  const p = byPoint.get(id);
+  const b = p && placeAt(worldAt(p.x, p.z, p.y), p.x, p.y, p.z);
+  if (!b) return false;
+  body = b;
+  return true;
+}
+
+/** Walk her by herself along the shortest way to a point of her island; `then` on arrival. */
+function walkTo(target: string, label: string, then?: () => void): boolean {
+  const from = nearestPoint(L.graph, body);
+  const pts = from && shortestWay(L.graph, from.id, target);
+  if (!pts) {
+    say("Desde aquí no hay camino a pie");
+    return false;
+  }
+  mode = { kind: "ruta", pts, i: 0, label, ...(then ? { then } : {}), still: 0 };
+  return true;
+}
+
+/** «Ir» (tasks, Áreas): the whole way on foot by default; another island is flown to from its navigation machine. */
+function goTo(point: string, label: string, to: IslandId, from: "Tareas" | "el Mapa", then?: () => void): void {
+  if (mode.kind === "vuelo") return say("Primero tiene que aterrizar");
+  if (settings.value.taskTravel === "teletransporte") {
+    mode = { kind: "libre" };
+    fade();
+    say(`Teletransporte (elegido en ${from})`);
+    if (placeAtPoint(point)) then?.();
+    return;
+  }
+  const here = island();
+  const start = to !== here ? nearestPoint(L.graph, body) : undefined;
+  if (start && shortestWay(L.graph, start.id, point)) return void walkTo(point, label, then);
+  if (to !== here) {
+    // A task on another island never makes a craft fly by itself (reglas.md §3.5): she walks to the navigation machine.
+    const name = islandById.get(to)!.name;
+    walkTo(islandById.get(here)!.nav, `Hacia la máquina de navegación`, () => say(`${label} está en ${name}: primero hay que volar allí desde la máquina de navegación (Panel › Abrir navegación)`, 7));
+    return;
+  }
+  walkTo(point, label, then);
+}
+
+function goToTask(t: Task): void {
+  if (t.place.spot !== "isla") return;
+  if (t.id === LAUNCH_TASK) return goTo(t.place.point, t.title, t.place.vehicle as IslandId, "Tareas", () => say(`En la torre de acceso: Panel › «Empezar el lanzamiento»${passed.has(13) ? "" : " (antes, el traje: puesto 13)"}`, 6));
+  const post = Number(t.id.replace("s3-puesto-", ""));
+  goTo(t.place.point, t.title, t.place.vehicle as IslandId, "Tareas", () => say(READY_POSTS.includes(post) ? `En: ${t.title}. Panel › «Empezar el reto»` : `En: ${t.title}. ${IN_CONSTRUCTION}`, 6));
+}
+
+/** Ride a tree's lift from the stop she is at to another (the cab comes first if it is elsewhere). */
+function ride(lift: LiftDef, from: number, to: number, then?: () => void): void {
+  if (from === to) return void then?.();
+  const at = cabAt.get(lift.id) ?? 0;
+  mode = { kind: "ascensor", lift, from: at, to: from, t: 0, calling: at !== from, then: () => startRide(lift, from, to, then) };
+  if (at === from) startRide(lift, from, to, then);
+}
+function startRide(lift: LiftDef, from: number, to: number, then?: () => void): void {
+  cabAt.set(lift.id, from);
+  mode = { kind: "ascensor", lift, from, to, t: 0, calling: false, ...(then ? { then } : {}) };
+}
+
+// --- The carpets of the hollow mountain (data/montana.ts): station to station, in sight (no teleport) ---------------
+const carpetWorld = flightWorld(L);
+const stationById = new Map(L.hollow.stations.map((s) => [s.id, s]));
+/** «Servicios · piso 2», «Compuerta sur». */
+const stationName = (id: string) => {
+  const s = stationById.get(id);
+  return !s ? id : s.building && !s.building.toLowerCase().includes(s.label.toLowerCase()) ? `${s.building} · ${s.label.toLowerCase()}` : s.building || s.label;
+};
+function flyCarpet(from: string, to: string, then: () => void): void {
+  const a = stationById.get(from);
+  const b = stationById.get(to);
+  if (!a || !b) return then();
+  mode = { kind: "alfombra", r: carpetPath(carpetRoute(carpetWorld, a, b, L.hollow.sky)), s: 0, label: stationName(b.id), then };
+}
+function frameCarpet(dt: number, m: Extract<Mode, { kind: "alfombra" }>): void {
+  // Like a car: speeding up and slowing down (sanctuary 1's domain/motion.ts flightSpeed).
+  m.s += flightSpeed(m.r, m.s) * dt;
+  const q = along(m.r, m.s);
+  rug.group.visible = true;
+  rug.group.position.set(q.x, q.y, q.z);
+  if (!Number.isNaN(q.yaw)) rug.group.rotation.y = q.yaw;
+  body = { ...body, x: q.x, y: q.y + 0.08, z: q.z };
+  avatar.pose("lotus");
+  avatar.update(dt);
+  if (!q.done) return;
+  rug.group.visible = false;
+  const e = m.r.points[m.r.points.length - 1]!;
+  body = placeAt(worldAt(e.x, e.z, e.y), e.x, e.y + 0.05, e.z) ?? body;
+  mode = { kind: "libre" };
+  avatar.pose("stand");
+  m.then();
+}
+
+// The stations as sanctuary 1's (ui/carpet-stations.ts, adapters/three/carpet-stations.ts; Berón 2026-11-26: «las
+// estaciones de alfombras… reutiliza el código de S1»): the pad with its two floating carpets and the orrery; on it the
+// orange button «Volar» (Y). Two kinds (Berón 2026-11-28): a FLOOR's carpets go to the other stations of its building
+// (the same map window as sanctuary 1); the gates', the feet's, the crowns' and the Starship's are «entre edificios»:
+// they open Áreas of the hall, with its filters, and fly straight to wherever is chosen (its route planned then, one
+// flight a trip: sanctuary 1's carpetRoute, a few ms).
+const s1Stations = new Set(L.hollow.s1.carpets.map((c) => c.id));
+const carpetsView = new CarpetStationsView(inside, L.hollow.stations, { pads: (st) => !s1Stations.has(st.id) });
+const carpets = new CarpetStations(root, {
+  vehicle: "entrenamiento",
+  stations: L.hollow.stations,
+  node: (s) => ({ label: stationName(s.id), desc: L.areas.find((a) => a.id === s.area)?.desc ?? "Estación de alfombras", category: s.building }),
+  destinations: (from) => L.hollow.stations.filter((s) => s.id !== from.id && s.tower === from.tower),
+  teleport: (to) => {
+    fade();
+    body = placeAt(worldAt(to.x, to.z, to.y), to.x, to.y + 0.05, to.z) ?? body;
+    yaw = Math.atan2(to.out.x, to.out.z);
+    mode = { kind: "libre" };
+    say(`En ${stationName(to.id)}`);
+  },
+  fly: (from, to) => {
+    const st = stationById.get(from.id);
+    const dest = stationById.get(to.id);
+    if (!st || !dest) return;
+    flyCarpet(st.id, dest.id, () => say(`En ${stationName(dest.id)}`));
+  },
+});
+/** The «entre edificios» station she stands on (or whose window is open). */
+let hallStation: (typeof L.hollow.stations)[number] | undefined;
+/** Áreas of the hall (the areas inside the mountain, with Áreas' own filters by building and floor). */
+function hallMap(): AreaMap | undefined {
+  const all = areaMap();
+  if (!all) return undefined;
+  return { ...all, nodes: all.nodes.filter((n) => inHall(n.centre.x, n.centre.z) && n.id !== hallStation?.area) };
+}
+const hallCarpets = new AreasWindow(root, {
+  kind: { title: "Alfombras", window: "alfombras", bodyClass: "in-carpets", className: "carpets-window" },
+  here: () => "entrenamiento",
+  map: () => hallMap(),
+  row: (n) => ({ action: "Volar", actionLabel: `Volar a ${n.label}` }),
+  travel: { get: () => carpetTravel.get(hallStation?.id ?? ""), set: (v) => hallStation && carpetTravel.set(hallStation.id, v), heading: "Desde esta estación", help: "Ajuste propio de esta estación de alfombras: cada una guarda el suyo." },
+  go: (n) => flyToArea(n.goal, n.label),
+});
+/** From an «entre edificios» station, straight to an area of the hall: one flight to its station, then on foot. */
+function flyToArea(point: string, label: string): void {
+  const st = hallStation;
+  if (!st) return;
+  if (carpetTravel.get(st.id) === "teletransporte") {
+    fade();
+    mode = { kind: "libre" };
+    if (placeAtPoint(point)) say(`En ${label}`);
+    return;
+  }
+  const pts = shortestWay(L.graph, st.point, point);
+  if (!pts) return say("Las alfombras no llegan allí");
+  mode = { kind: "ruta", pts, i: 0, label, still: 0, then: () => say(`En ${label}`) };
+}
+/** On a station's pad, free: its «Volar» on the orange button. */
+function offerCarpets(): boolean {
+  const at = mode.kind === "libre" && !duel.visible ? carpets.at(body.x, body.y, body.z) : undefined;
+  const st = at && stationById.get(at.id);
+  if (st || !carpets.window.visible) carpets.station = st;
+  if (st || !hallCarpets.visible) hallStation = st?.reach === "santuario" ? st : undefined;
+  if (!st) return offerGate();
+  RootMenu.interact(st.reach === "santuario" ? carpets.button(st, () => ((hallStation = st), hallCarpets.open())) : carpets.button(st));
+  return true;
+}
+
+/**
+ * The gates of the mountain (montana-hueca.md): at a gate's sill outside, the orange button «Entrar» takes her
+ * through it to its dock in the hall; on the dock inside, «Salir» takes her out (a scene change: lightHollow).
+ */
+function offerGate(): boolean {
+  if (mode.kind !== "libre" || duel.visible) return false;
+  for (const g of L.hollow.gates)
+    for (const side of ["fuera", "dentro"] as const) {
+      const p = g[side === "fuera" ? "out" : "in"];
+      if (Math.hypot(body.x - p.x, body.z - p.z) > 5 || Math.abs(body.y - p.y) > 2) continue;
+      RootMenu.interact({ icon: ICON.carpet, label: side === "fuera" ? `Entrar por la ${g.label.toLowerCase()}` : `Salir por la ${g.label.toLowerCase()}`, word: side === "fuera" ? "Entrar" : "Salir", onClick: () => passGate(g.id, side) });
+      return true;
+    }
+  return false;
+}
+function passGate(id: string, from: "fuera" | "dentro"): void {
+  const g = L.hollow.gates.find((q) => q.id === id);
+  if (!g) return;
+  const to = from === "fuera" ? g.in : g.out;
+  placeAtPoint(to.point);
+  yaw = from === "fuera" ? Math.PI : 0;
+  mode = { kind: "libre" };
+  say(from === "fuera" ? `Dentro de la montaña: ${g.label.toLowerCase()}` : `Fuera: ${g.label.toLowerCase()}`);
+}
+
+/** Sleep or eat at a campus machine: in the nearest bed or chair, for a few seconds of the scene. */
+function startActo(m: MachineDef, kind: "cama" | "silla", pose: string, seconds: number, label: string, then: () => void): void {
+  let best: { f: (typeof L.fixtures)[number]; d: number } | undefined;
+  for (const f of L.fixtures) {
+    if (f.kind !== kind || Math.abs(f.y - m.y) > 1) continue;
+    const d = Math.hypot(f.x - m.x, f.z - m.z);
+    if (d < 4 && (!best || d < best.d)) best = { f, d };
+  }
+  const f = best?.f;
+  // On sanctuary 1's floors (a bunk of the aposentos, a chair at the table) the machine says where she lies or sits.
+  const at = m.seat ? { ...m.seat } : f ? { x: f.x, y: f.y + (kind === "cama" ? f.h : 0), z: f.z, yaw: (f.rot * Math.PI) / 2 } : { x: body.x, y: body.y, z: body.z, yaw };
+  fade();
+  mode = { kind: "acto", pose, t: 0, seconds, label, at, then };
+}
+function frameActo(dt: number, m: Extract<Mode, { kind: "acto" }>): void {
+  m.t += dt;
+  if (m.t < m.seconds) return;
+  mode = { kind: "libre" };
+  avatar.pose("stand");
+  fade();
+  m.then();
+}
+
+/**
+ * The campus services' stage (Berón 2026-11-28: «he realizado el reto de dar una clase en el aula y no he visto la
+ * animación, asegúrate que se encuadre la cámara»): the ships' and sanctuary 1's step player (StepShow, reto-focus.ts),
+ * as at the biome's field table. She stands at the service facing it, the camera past her right shoulder in the band
+ * the sheet leaves, and each step drawn is acted out with sanctuary 1's animation of that step
+ * (application/animations.ts `stepAnimation`: its gesture or, by the step's verb, the step player's action).
+ */
+const serviceSteps = new StepShow();
+scene.add(serviceSteps.root);
+
+/** A campus service's challenge (data/campus.ts CAMPUS_RETOS), on the sheet like every other, acted out at the service. */
+function startService(m: MachineDef): void {
+  const q = m.reto ? CAMPUS_RETOS[m.reto] : undefined;
+  if (!q) return;
+  const r = procedureReto(q);
+  mode = { kind: "reto", what: r.chore.id };
+  focusReto(serviceSteps, camera, body, yaw, { x: m.x, y: m.y, z: m.z, sy: 1 });
+  // Its sign hangs over the service: hidden while it is acted, as at the posts.
+  signsOff(m.id, true);
+  openChallenge(
+    r.chore,
+    (index, part) => {
+      const acts = stepAnimation(r, undefined, index).acts;
+      const act = acts[part] ?? (part === 0 ? acts[0] : undefined);
+      if (act) serviceSteps.play([act]);
+    },
+    (ok) => {
+      serviceSteps.clear();
+      signsOff(m.id, false);
+      avatar.pose("stand");
+      mode = { kind: "libre" };
+      say(ok ? `${q.title}: superado. ${applyReward(domenica, r.reward)}` : `${q.title}: sin terminar`);
+    },
+  );
+}
+
+/** Fly to another island: walk to her pad, board, and fly each leg in sight (no teleport). */
+function fly(to: IslandId): void {
+  const here = island();
+  const legs = planTrip(here, to, pads, crafts);
+  if (!legs?.length) return say("No hay vuelo de aquí a esa isla");
+  const pad = islandById.get(here)!.arrival;
+  walkTo(pad, "Hacia el helipuerto", () => {
+    if (flightMode() === "manual") return takeControls(here, to, legs[0]!.craft);
+    // «Por reto»: the flight is programmed on the sheet, then the autopilot flies it in sight.
+    const name = (id: string) => islandById.get(id as IslandId)!.name;
+    const chore = flightChore(legs, crafts, name);
+    mode = { kind: "reto", what: chore.id };
+    showCraftOnPad(legs[0]!);
+    openChallenge(chore, (b) => {
+      if (b === 0) heliSpin = 1;
+    }, (ok) => {
+      heliSpin = 0;
+      if (ok) {
+        mode = { kind: "vuelo", legs, i: 0, t: 0, to };
+        say("Programa correcto: despega el piloto automático");
+      } else {
+        heli.group.visible = rug.group.visible = false;
+        mode = { kind: "libre" };
+        say("Vuelo sin programar: sigue en el helipuerto");
+      }
+    });
+  });
+}
+
+/** The craft waits on her pad while she programs it, the rotor starting once it is started. */
+let heliSpin = 0;
+function showCraftOnPad(leg: Leg): void {
+  const craft = leg.craft === "helicoptero" ? heli : rug;
+  heli.group.visible = leg.craft === "helicoptero";
+  rug.group.visible = leg.craft === "alfombra";
+  craft.group.position.set(leg.a.x, leg.a.y, leg.a.z);
+  craft.group.rotation.y = Math.atan2(leg.b.x - leg.a.x, leg.b.z - leg.a.z);
+}
+
+/**
+ * A chore on the sheet: `beat(index, part)` when a step (or, step by step, one block of an order) is answered right;
+ * `done(ok)` when it closes.
+ */
+function openChallenge(chore: Chore, beat: (index: number, part: number) => void, done: (ok: boolean) => void): void {
+  const compound = compoundForChore(chore.id);
+  if (compound) return openTraceChallenge(trace, chore, compound, beat, done);
+  const run = new ChoreRun(chore);
+  const seen = new Map<number, number>();
+  duel.onClose = () => {
+    duel.onClose = undefined;
+    duel.onRightPick = undefined;
+    done(run.status === "done");
+  };
+  duel.show(
+    {
+      get current() {
+        return run.current;
+      },
+      get progress() {
+        return run.step;
+      },
+      goal: run.steps,
+      get lives() {
+        return run.mistakesLeft;
+      },
+      maxLives: run.maxMistakes,
+    },
+    { ...SHEET, title: chore.title },
+    (ans: Answer) => {
+      const index = run.step;
+      const ok = run.submit(ans);
+      if (ok) {
+        // The parts of an order not yet seen step by step, then the rest.
+        const ex = chore.exercises[index]!;
+        const parts = ex.kind === "order" ? ex.solution.length : 1;
+        for (let p = seen.get(index) ?? 0; p < parts; p++) beat(index, p);
+        seen.set(index, parts);
+      }
+      return { ok };
+    },
+  );
+  duel.onRightPick = (id, slot) => {
+    const index = run.step;
+    if (run.current?.id !== id) return;
+    const from = seen.get(index) ?? 0;
+    for (let p = from; p <= slot; p++) beat(index, p);
+    seen.set(index, Math.max(from, slot + 1));
+  };
+}
+
+// --- The training posts' challenges (application/stations.ts) --------------------------------------------------------
+/** Who gives post `post`'s challenge now: the trainer on shift there, if any (else the post waits for the next shift). */
+const trainerOf = (post: number) => trainerFor(TRAINERS, post, hour());
+/** «Sin turno ahora: el siguiente empieza a las 12:00, con Julián». */
+function pauseText(post: number): string {
+  const next = nextShift(TRAINERS, post, hour());
+  const when = next ? `el siguiente empieza a las ${clockText(next.at)}${next.at >= 24 ? " de mañana" : ""}, con ${trainerById(next.id).name}` : "nadie tiene turno aquí";
+  return `Sin turno a las ${clockText(hour())}: ${when}. Mientras, puede comer, descansar o hacer otras tareas`;
+}
+let stageTrainer: string | undefined;
+
+function startPost(m: MachineDef): void {
+  const post = m.post!;
+  const st = stationFor(post);
+  const where = stages.get(post);
+  if (!st || !where) return say(IN_CONSTRUCTION);
+  // The suit-up is the first step of her launch day: every other post first (docs/design/santuario3-lanzamiento.md).
+  const missing = post === 13 ? missingBeforeLaunch(passed) : [];
+  if (missing.length) return say(`Antes del traje, los demás puestos: faltan ${missing.join(", ")}`, 6);
+  const who = trainerOf(post);
+  if (!who) return say(pauseText(post), 6);
+  const t = trainerById(who);
+  if (!crowd.atPost(who, post)) return say(`${t.name} está de turno aquí y viene de camino: llega en ${duration(crowd.etaS(who))}`, 5);
+  mode = { kind: "reto", what: st.chore.id };
+  stageTrainer = who;
+  const actor = crowd.lend(who, true);
+  stage.open(where, { rig, fig: avatar }, actor);
+  rigs.begin(post);
+  if (post === 10) launch.begin("electron");
+  rigTurn = 0;
+  // Side on to the line from her to the trainer (both in a phone's narrow view), from the side with more room; the
+  // camera stick turns round them.
+  const her0 = Object.values(where.her)[0] ?? where.lap?.from;
+  const side = her0 && Math.hypot(where.trainer.x - her0.x, where.trainer.z - her0.z) > 0.5 ? Math.atan2(where.trainer.x - her0.x, where.trainer.z - her0.z) + Math.PI / 2 : stage.startFace + Math.PI / 2;
+  yaw = roomiestYaw(L.areas.find((q) => q.id === where.room), postCentre(where), side);
+  pitch = 0;
+  signsOff(m.id, true);
+  rig.visible = true;
+  say(`${t.name} te da el reto`, 3);
+  openChallenge(
+    st.chore,
+    (index, part) => {
+      stage.play(beatsFor(st.beats, index, part).slice(0, 1));
+      // Robotics: the arm's move of the block just placed, on the simulator's screens.
+      const move = post === 9 ? armMoves(st.chore, index)[part] : undefined;
+      if (move) rigs.armPlay([move]);
+    },
+    (ok) => {
+      stage.finish();
+      if (ok) {
+        passed.add(post);
+        autoSave.mark("reto");
+        // A post of the initiation is training: strength (sanctuary 1's reward «fuerza»).
+        say(`Puesto ${post} superado: ${st.chore.title}. ${applyReward(domenica, "fuerza")}`, 5);
+      } else say("Reto sin terminar: se puede repetir cuando quieras", 4);
+      // The last beats play out, then she is back where she started it.
+      endPost = () => {
+        stage.clear();
+        rigs.end(ok);
+        launch.end();
+        signsOff(m.id, false);
+        crowd.lend(stageTrainer ?? "", false);
+        stageTrainer = undefined;
+        mode = { kind: "libre" };
+        cardKey = "";
+      };
+      if (!ok) endPost();
+    },
+  );
+}
+let endPost: (() => void) | undefined;
+
+// --- Her launch day at the crew pad (application/launch.ts; docs/design/santuario3-lanzamiento.md) ------------------------
+/** The steps of the day done in this attempt (a scrub starts it again from the tower). */
+let launchDone: LaunchStep[] = ["traje"];
+const LAUNCH_STEP_TEXT: Record<LaunchStep, string> = { traje: "el traje", torre: "la torre, el brazo de acceso y la sala blanca", "cuenta-atras": "la cuenta atrás", ascenso: "el ascenso", acople: "la cita con la Starship" };
+function launchStepText(): string {
+  const next = nextLaunchStep(new Set(launchDone));
+  return next ? `sigue ${LAUNCH_STEP_TEXT[next]}` : "acoplada";
+}
+/** The pad's stage with her first spot first (she starts each step where the last left her). */
+function padFor(first: Stage["her"] extends Partial<Record<infer K, unknown>> ? K : never): Stage {
+  const st = padStage!;
+  const { [first]: spot, ...rest } = st.her;
+  return { ...st, her: { [first]: spot, ...rest } };
+}
+function startLaunch(m: MachineDef): void {
+  if (!padStage) return;
+  if (!passed.has(13)) return say("Primero, el traje (puesto 13)");
+  launchDone = ["traje"];
+  signsOff(m.id, true);
+  runLaunchStep(m, nextLaunchStep(new Set(launchDone))!);
+}
+function runLaunchStep(m: MachineDef, step: LaunchStep): void {
+  if (step === "acople" && flightMode() === "manual") return dockByHand(m);
+  const c = launchChallenges().find((x) => x.step === step)!;
+  mode = { kind: "reto", what: c.chore.id };
+  launch.begin(step === "traje" ? "torre" : step);
+  stage.open(padFor(c.beats[0]![0]!.her), { rig, fig: avatar }, undefined);
+  rigTurn = 0;
+  rig.visible = true;
+  say(`Lanzamiento: ${LAUNCH_STEP_TEXT[step]}`, 3);
+  openChallenge(
+    c.chore,
+    (index, part) => stage.play(beatsFor(c.beats, index, part).slice(0, 1)),
+    (ok) => {
+      stage.finish();
+      if (ok) {
+        launchDone = [...launchDone, step];
+        const next = nextLaunchStep(new Set(launchDone));
+        endPost = () => {
+          stage.clear();
+          if (next) runLaunchStep(m, next);
+          else docked(m);
+        };
+        return;
+      }
+      scrub(m, `Lanzamiento suspendido en ${LAUNCH_STEP_TEXT[step]}: se vuelve a empezar desde la torre`);
+    },
+  );
+}
+/** A scrub: off the rocket, back on the pad's deck, the day to start again. */
+function scrub(m: MachineDef, why: string): void {
+  stage.clear();
+  launch.end();
+  launchDone = ["traje"];
+  signsOff(m.id, false);
+  placeAtPoint("plataforma:cohete");
+  mode = { kind: "libre" };
+  cardKey = "";
+  say(why, 6);
+}
+/** «Manual» (the flights' setting): the rendezvous's last 20 m by hand, on Dragon's touchscreen pad (post 8's). */
+function dockByHand(m: MachineDef): void {
+  mode = { kind: "reto", what: "simulador" };
+  simAt = "lanzamiento";
+  launch.begin("acople");
+  launch.cue({ kind: "falcon", phase: "cita", step: "A mano desde el Waypoint 2 (20 m)", rangeM: 20 });
+  const seat = launch.mounts.get("dragon-real")!;
+  seat.updateWorldMatrix(true, false);
+  const p = seat.getWorldPosition(new THREE.Vector3());
+  rigTurn = 0;
+  sims.start("acople", { rig, fig: avatar }, { fromM: 20, title: "Crew Dragon · cita con la Starship, a mano", seat: { x: p.x, y: p.y, z: p.z, face: padStage!.her["dragon-real"]!.face } });
+  launchAt = m;
+}
+let launchAt: MachineDef | undefined;
+/** Docked to the Starship in low orbit: the level-3 game becomes a level-6 one (partidas.md, «Del 3 al 6»). */
+function docked(m: MachineDef): void {
+  launch.end();
+  signsOff(m.id, false);
+  mode = { kind: "reto", what: "acoplada" };
+  const state = launchHandover(days, passed, BENNU_TRIP.days.value);
+  let id = slot ?? book.newSlot();
+  if (id) {
+    const r = book.save(id, { level: HANDOVER_LEVEL, boardDay: boardDayOf(days), summary: { vehicle: "Starship", place: "Crucero a Bennu" }, state });
+    lastSaved = { reason: "lanzamiento", ok: r.ok, ...(r.ok ? {} : { why: r.why }) };
+    if (!r.ok) id = undefined;
+  }
+  if (!id) {
+    mode = { kind: "libre" };
+    return say("Acoplada, pero no hay ranura libre para seguir en el nivel 6: borra una partida en el engranaje del inicio", 8);
+  }
+  slot = undefined;
+  handedOver = id;
+  say("Acoplada a la Starship en órbita baja: sigue el viaje a Bennu (nivel 6)", 6);
+  try {
+    sessionStorage.setItem("codeship.seguir", id);
+  } catch {
+    /* private mode: the start screen's «Continuar» resumes it */
+  }
+  if (!reloadHeld && !new URLSearchParams(location.search).has("sin-recarga")) window.setTimeout(leaveForLevel6, 3500);
+}
+/** A test hook holds the reload into the Starship (the journey captures the rendezvous first, then goes on). */
+let reloadHeld = false;
+/** The level-3 page is over: its loop stops and the GPU is let go before the reload (CI 2026-12-01, PX-48: a reload
+ * that still drew the whole sanctuary, murals and insects included, left the page busy past the screenshot's 30 s). */
+let leaving = false;
+function leaveForLevel6(): void {
+  if (leaving) return;
+  leaving = true;
+  showLoading("espacio", root);
+  renderer.dispose();
+  renderer.forceContextLoss();
+  location.reload();
+}
+/** The slot the game was handed over in (level 6 now: this page no longer saves into it). */
+let handedOver: string | undefined;
+/** The machine's and the room's signs hang over the post: hidden while its challenge is acted. */
+function signsOff(machine: string, off: boolean): void {
+  const m = scene.getObjectByName(`cartel-m:${machine}`);
+  if (m) m.visible = !off;
+}
+
+// --- Flying by hand (reglas.md §3.6, «Manual») ------------------------------------------------------------------------
+const TAP: Record<string, HandControl> = { "t:z:-1": "ciclico-adelante", "t:z:1": "ciclico-atras", "t:x:-1": "ciclico-izquierda", "t:x:1": "ciclico-derecha", "t:y:1": "colectivo-arriba", "t:y:-1": "colectivo-abajo", "r:y:1": "pedal-izquierdo", "r:y:-1": "pedal-derecho" };
+const handPad = new RcsPad(root, {
+  cls: "s3-hand-pad",
+  helicopter: true,
+  endLabel: "Dejar los mandos",
+  note: "Mandos de un helicóptero (S-92): el cíclico inclina el rotor, el colectivo sube o baja y los pedales giran el morro; la alfombra los imita. Cada toque, un paso (nuestro)",
+  translate: (a, sg) => handInput(TAP[`t:${a}:${sg}`]),
+  rotate: (a, sg) => handInput(TAP[`r:${a}:${sg}`]),
+  stop: () => {
+    if (mode.kind === "mano") mode.s = handHover(mode.s);
+  },
+  end: () => leaveControls(),
+});
+function handInput(c: HandControl | undefined): void {
+  if (mode.kind !== "mano" || !c) return;
+  mode.s = handTap(mode.s, c, HAND[mode.s.craft].value);
+}
+
+function takeControls(from: IslandId, to: IslandId, craft: Craft): void {
+  const pad = islandById.get(from)!.pad;
+  const dest = islandById.get(to)!.pad;
+  const s = handStart(craft, pad, Math.atan2(dest.at.x - pad.at.x, dest.at.z - pad.at.z));
+  mode = { kind: "mano", s, to, from };
+  handPad.show(true);
+  yaw = s.heading + Math.PI;
+  pitch = -0.15;
+  say(`${craft === "helicoptero" ? "A los mandos del S-92" : "En la alfombra"}: colectivo + para despegar; aterriza despacio en ${islandById.get(to)!.name}`, 6);
+}
+
+function leaveControls(): void {
+  if (mode.kind !== "mano") return;
+  const s = mode.s;
+  if (!s.onGround) return say("Primero hay que posarse: colectivo − despacio sobre un helipuerto o un andén");
+  if (!s.landedOn) return say("Aquí no se puede bajar: posa en el círculo de un helipuerto o el andén de las alfombras");
+  const from = mode.from;
+  heli.group.visible = rug.group.visible = false;
+  handPad.show(false);
+  const dest = islandById.get(s.landedOn as IslandId)!;
+  placeAtPoint(dest.arrival);
+  yaw = Math.atan2(-((dest.rect.x0 + dest.rect.x1) / 2 - body.x), -((dest.rect.z0 + dest.rect.z1) / 2 - body.z));
+  pitch = 0;
+  mode = { kind: "libre" };
+  avatar.pose("stand");
+  say(s.landedOn === from ? "Fuera de los mandos, donde despegó" : `En ${dest.name}`);
+}
+
+function frameHand(dt: number, m: Extract<Mode, { kind: "mano" }>): void {
+  const lim = HAND[m.s.craft].value;
+  const world = { floors: L.world.floors, solids: L.world.solids, seaY: SEA_Y, pads };
+  // Small steps, so a fast craft never jumps a wall.
+  const n = Math.max(1, Math.ceil((Math.hypot(m.s.vFwd, m.s.vSide, m.s.vUp) * dt) / 2));
+  for (let i = 0; i < n; i++) m.s = handStep(m.s, dt / n, world, lim);
+  const craft = m.s.craft === "helicoptero" ? heli : rug;
+  heli.group.visible = m.s.craft === "helicoptero";
+  rug.group.visible = m.s.craft === "alfombra";
+  craft.group.position.set(m.s.x, m.s.y, m.s.z);
+  craft.group.rotation.y = m.s.heading;
+  heli.rotor.rotation.y += dt * (m.s.onGround && m.s.ask.up <= 0 ? 8 : 20);
+  craft.seat.getWorldPosition(tmp);
+  body = { ...body, x: tmp.x, y: tmp.y - 0.45, z: tmp.z };
+  const dest = islandById.get(m.to)!.pad.at;
+  const dist = Math.hypot(dest.x - m.s.x, dest.z - m.s.z);
+  const brg = ((Math.atan2(dest.x - m.s.x, dest.z - m.s.z) - m.s.heading) * 180) / Math.PI;
+  const rel = Math.round(((brg % 360) + 540) % 360 - 180);
+  const fmt = (v: number) => (Math.round(v * 10) / 10).toLocaleString("es-ES");
+  handPad.update({
+    title: m.s.onGround ? (m.s.landedOn ? `Posada en ${islandById.get(m.s.landedOn as IslandId)!.name}` : "Posada (fuera de un helipuerto)") : `En vuelo hacia ${islandById.get(m.to)!.name}`,
+    head: ["Ahora", "Pedido"],
+    rows: [
+      { label: "Adelante", cells: [{ text: `${Math.round(m.s.vFwd * 3.6)} km/h` }, { text: `${Math.round(m.s.ask.fwd * lim.fwdStepMs * 3.6)} km/h` }] },
+      { label: "Lado", cells: [{ text: `${fmt(m.s.vSide)} m/s` }, { text: `${fmt(m.s.ask.side * lim.fwdStepMs)} m/s` }] },
+      { label: "Vertical", cells: [{ text: `${fmt(m.s.vUp)} m/s`, ...(m.s.vUp < -lim.touchdownMs ? { ok: false } : {}) }, { text: `${fmt(m.s.ask.up * lim.climbStepMs)} m/s` }] },
+    ],
+    lines: [`Altura ${Math.round(m.s.y - SEA_Y)} m sobre el mar · destino a ${dist < 1000 ? `${Math.round(dist)} m` : `${fmt(dist / 1000)} km`}, ${rel === 0 ? "de frente" : rel > 0 ? `${rel}° a la izquierda` : `${-rel}° a la derecha`}`, m.s.bump === "rotor" ? "▲ El rotor toca algo: atrás o arriba" : m.s.bump === "mar" ? "Sobre el mar: estacionario más bajo (no se amara)" : m.s.bump === "dura" ? "▲ Demasiado deprisa para posarse: colectivo − de un paso" : m.s.onGround && m.s.landedOn ? "«Dejar los mandos» para bajar" : ""],
+  });
+}
+
+function islandChoices(): IslandChoice[] {
+  const here = island();
+  return L.islands.map((i: IslandDef) => {
+    const legs = i.id === here ? undefined : planTrip(here, i.id, pads, crafts);
+    const how = legs && `${[...new Set(legs.map((l) => (l.craft === "helicoptero" ? "Helicóptero S-92" : "Alfombra")))].join(" y ")} · ${duration(tripSeconds(legs))}${legs.length > 1 ? ` · escala en ${islandById.get(legs[0]!.to as IslandId)!.name}` : ""}`;
+    return {
+      id: i.id,
+      name: i.name,
+      desc: i.desc,
+      ...(how ? { how } : {}),
+      ...(i.id === here ? { locked: "Estás aquí" } : legs ? {} : { locked: "Sin vuelo desde aquí" }),
+      here: i.id === here,
+      x0: i.rect.x0,
+      x1: i.rect.x1,
+      z0: i.rect.z0,
+      z1: i.rect.z1,
+      y: i.deckY,
+      pad: i.pad.at,
+    };
+  });
+}
+
+const duration = (s: number) => (s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`);
+
+// --- The machines ----------------------------------------------------------------------------------------------------
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+let near: MachineDef | undefined;
+let cardKey = "";
+function nearestMachine(): MachineDef | undefined {
+  if (mode.kind !== "libre" && mode.kind !== "ruta") return undefined;
+  let best: { m: MachineDef; d: number } | undefined;
+  const reach = Math.max(ACTION_REACH_M * L.k, 0.9);
+  for (const m of L.machines) {
+    // On a wall (the residence's) it is reached in 3D: its «height» there is along the wall's normal.
+    if (!m.up && Math.abs(m.y - body.y) > 1) continue;
+    const d = m.up ? Math.hypot(m.x - body.x, m.y - body.y, m.z - body.z) : Math.hypot(m.x - body.x, m.z - body.z);
+    if (d <= reach && (!best || d < best.d)) best = { m, d };
+  }
+  return best?.m;
+}
+function renderCard(): void {
+  const m = near;
+  const ready = m?.post !== undefined && READY_POSTS.includes(m.post);
+  const who = ready ? trainerOf(m!.post!) : undefined;
+  const there = ready && !!who && crowd.atPost(who, m!.post!);
+  // The pause's text changes with the clock only at a change of shift: the hour in the key is enough.
+  const key = m ? `${m.id}|${mode.kind}|${who}|${there}|${ready && passed.has(m.post!)}|${ready && !who ? Math.floor(hour() * 60) : ""}|${passed.has(13)}|${launchDone.join()}` : "";
+  if (key === cardKey) return;
+  cardKey = key;
+  card.classList.toggle("hidden", !m);
+  if (!m) return;
+  let acts = "";
+  let why = "";
+  // The post's challenge by its name in the choice of the orange button (ui/machine-panel.ts).
+  const postTitle = (m.post !== undefined && stationFor(m.post)?.chore.title) || m.label;
+  if (m.kind === "navegacion") acts = `<button class="primary" data-act="nav">Abrir navegación</button>`;
+  else if (m.kind === "ascensor" && m.lift) {
+    const lift = L.lifts.find((l) => l.id === m.lift!.id)!;
+    acts = lift.stops.map((s, i) => (i === m.lift!.stop ? "" : `<button data-act="stop:${i}" aria-label="Ascensor a ${esc(s.label)}">${esc(s.label)}</button>`)).join("");
+  } else if (m.kind === "esterilla") acts = `<button class="primary" data-act="ajustes">Sentarse: ajustes</button>`;
+  else if (m.kind === "simulador") acts = "";
+  else if (m.kind === "lanzamiento") {
+    const suited = passed.has(13);
+    acts = `<button class="${suited ? "primary" : ""}" data-act="lanzar"${suited ? "" : ` disabled data-why="Primero, el traje: puesto 13, en la sala de trajes de la isla de entrenamiento"`}>Empezar el lanzamiento</button>`;
+    why = suited ? `<p class="cm-who">La tripulación eres tú: ${esc(launchStepText())}</p>` : `<p class="cm-why"><b aria-hidden="true">⊘</b> Primero, el traje: puesto 13, en la sala de trajes de la isla de entrenamiento</p>`;
+  }
+  else if (m.kind === "cama") acts = `<button class="primary" data-act="dormir">Dormir 8 horas</button>`;
+  else if (m.kind === "comedor") acts = `<button class="primary" data-act="comer">Comer</button>`;
+  else if (m.kind === "servicio" && m.reto && CAMPUS_RETOS[m.reto]) acts = `<button class="primary" data-act="servicio" data-title="${esc(CAMPUS_RETOS[m.reto]!.title)}">Empezar el reto</button>`;
+  else if (ready && !who) {
+    acts = `<button data-act="reto" data-title="${esc(postTitle)}" data-why="${esc(pauseText(m.post!))}" disabled>Empezar el reto</button>`;
+    why = `<p class="cm-why"><b aria-hidden="true">⏸</b> ${esc(pauseText(m.post!))}${passed.has(m.post!) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>`;
+  } else if (ready && who) {
+    const t = trainerById(who);
+    acts = `<button class="primary" data-act="reto" data-title="${esc(postTitle)}" data-detail="${esc(`Con ${t.name}${there ? "" : ", que viene de camino"}${passed.has(m.post!) ? " · ✓ superado: repetirlo" : ""}`)}">${passed.has(m.post!) ? "Repetir el reto" : "Empezar el reto"}</button>`;
+    why = `<p class="cm-who">Da el reto: <b>${esc(t.name)}</b>, de turno${there ? "" : " · viene de camino"}${passed.has(m.post!) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>`;
+  } else {
+    acts = `<button data-act="reto" data-why="${esc(IN_CONSTRUCTION)}" disabled>Empezar el reto</button>`;
+    why = `<p class="cm-why"><b aria-hidden="true">⊘</b> ${esc(IN_CONSTRUCTION)}</p>`;
+  }
+  // Post 8's simulators: practice by hand any time (it is the simulator: no trainer needed).
+  if (m.id === "dragon-simulador") acts += `<button data-act="sim:acople">Practicar el acople</button>`;
+  if (m.id === "lm-simulador") acts += `<button class="primary" data-act="sim:alunizaje">Practicar el alunizaje (LM)</button>`;
+  card.innerHTML = `<div class="cm-head"><b>${esc(m.label)}</b><small>${esc(m.what)}</small></div>${why}<div class="cm-acts">${acts}</div>`;
+}
+card.addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-act]");
+  const m = near;
+  if (!b || b.disabled || !m) return;
+  const act = b.dataset.act!;
+  if (act === "nav") return nav.open(islandChoices());
+  if (act === "reto" && m.post !== undefined) return startPost(m);
+  if (act === "lanzar" && mode.kind === "libre") return startLaunch(m);
+  if (act === "dormir" && mode.kind === "libre") return startActo(m, "cama", "supine", 6, "Durmiendo", () => {
+    days += 8 / 24;
+    crowd.jumped();
+    say(`Ocho horas de sueño: son las ${clockText(hour())}`);
+  });
+  if (act === "comer" && mode.kind === "libre") return startActo(m, "silla", "sit", 8, "Comiendo", () => say("Comida del día: hecha (dos al día)"));
+  if (act === "servicio" && mode.kind === "libre") return startService(m);
+  if (act.startsWith("sim:") && mode.kind === "libre") {
+    mode = { kind: "reto", what: "simulador" };
+    simAt = m.id;
+    signsOff(m.id, true);
+    rig.visible = true;
+    return sims.start(act.slice(4) as SimKind, { rig, fig: avatar });
+  }
+  if (act === "ajustes") {
+    avatar.pose("lotus");
+    return settingsPanel.open("Esterilla del gimnasio, isla de entrenamiento");
+  }
+  if (act.startsWith("stop:") && m.lift) {
+    const lift = L.lifts.find((l) => l.id === m.lift!.id)!;
+    ride(lift, m.lift.stop, Number(act.slice(5)));
+  }
+});
+settingsPanel.onClose = () => avatar.pose("stand");
+
+// --- The Switch controls (ui/game-pad.ts): the same as sanctuary 1; «+» is Misiones (Tareas stays in the menu) ------
+const pad = GamePad.use(root, "santuario-3", {
+  zoom: (dir) => walker.holdZoom(dir),
+  plus: { label: "Misiones", open: () => openMissions() },
+  areas: () => areasWindow.open(),
+  view: () => toggleView(),
+  home: () => {
+    if (settingsPanel.visible) return settingsPanel.close();
+    avatar.pose("lotus");
+    settingsPanel.open("Santuario 3, botón de inicio del mando");
+  },
+  // During a post's challenge or a ride only the zoom answers (the pad hides on the sheet, the flights and the trips).
+  paused: () => mode.kind !== "libre" || duel.visible,
+  moves: [
+    { letter: "X", label: "Trepar", key: "KeyC", run: () => grav.state === "suelo" && (walk.startClimb(body, yaw) || say("Nada que trepar delante (hasta 2,6 m)", 2)) },
+    {
+      letter: "A",
+      label: "Saltar",
+      key: "Space",
+      run: (on) => {
+        // Flying, A held goes up; with the control on, A takes off (from a floor or a wall); else it jumps.
+        if (grav.state === "vuelo") return void (gravUp = on);
+        if (!on) return;
+        if (grav.on && grav.takeOff(body, yaw)) return void say("En vuelo: A sube, B baja; acércate a una pared o un techo para posarte", 4);
+        const mv = walker.move();
+        walk.startJump(body, mv.forward !== 0 || mv.right !== 0, pad.isOn("B"));
+      },
+    },
+    { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: (on) => (grav.state === "vuelo" ? void (gravDown = on) : refreshPad()) },
+    // Flying or running, ◀ ▶ change the gear (x1, x3, x6, x9: gravedad-s3.md, ui/gear-pad.ts); else they are free.
+    ...gearMoves((dir) => shiftGear(dir)),
+    { letter: "ZR", label: "Gravedad", aria: "Control gravitatorio: andar por paredes y techos, y volar", toggle: true, key: "KeyG", run: (on) => setGravity(on) },
+  ],
+});
+let climbCheck = 0;
+
+/** The gravity control on or off (ZR): off on a wall or in the air, she falls. */
+function setGravity(on: boolean): void {
+  grav.toggle(on);
+  pad.set("ZR", on);
+  if (!on && grav.state !== "suelo") {
+    const top = grav.standingFloor(body.area);
+    if (top) walk.climbed.push(top);
+    handBack();
+    body = walk.fallFrom(body);
+    say("Control gravitatorio apagado: la gravedad vuelve y cae", 3);
+  } else say(on ? "Control gravitatorio: anda contra una pared para subir por ella; A despega y vuela" : "Control gravitatorio apagado", 4);
+  refreshPad();
+}
+/** Flying or running: one gear up or down (◀ ▶), shown over the moving stick (the same ladder: domain/gears.ts). */
+function shiftGear(dir: 1 | -1): void {
+  if (grav.state === "vuelo") {
+    const was = grav.gear;
+    if (grav.shiftGear(dir) !== was) say(`Marcha x${grav.gear}: ${GRAVITY_CONTROL.flyMs * grav.gear} m/s`, 2);
+  } else if (pad.isOn("B")) {
+    const was = walk.gear;
+    if (walk.shiftGear(dir) !== was) say(`Marcha x${walk.gear}: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo`, 2);
+  } else return;
+  gravPadKey = "";
+  refreshPad();
+}
+/**
+ * A and B change with the control: «Volar» on the ground; in the air, held, «Subir» and «Bajar», and ◀ ▶ the gear,
+ * shown over the moving stick. Landed, the arrows are free again (the gear is kept for the next flight).
+ */
+let gravPadKey = "";
+function refreshPad(): void {
+  const k = `${grav.on}|${grav.state === "vuelo"}|${grav.gear}|${pad.isOn("B")}|${walk.gear}`;
+  if (k === gravPadKey) return;
+  gravPadKey = k;
+  if (grav.state === "vuelo") {
+    pad.set("B", false);
+    pad.setButton("A", { letter: "A", label: "Subir", hold: true, key: "Space" });
+    pad.setButton("B", { letter: "B", label: "Bajar", hold: true, key: "ShiftLeft" });
+    showGears(pad, (t) => walker.moveTag(t), grav.gear, "vuelo");
+  } else {
+    gravUp = gravDown = false;
+    pad.setButton("A", { letter: "A", label: grav.on ? "Volar" : "Saltar", key: "Space" });
+    pad.setButton("B", { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft" });
+    // Running (Correr on), the same gears for the sprint; walking, the arrows are free.
+    showGears(pad, (t) => walker.moveTag(t), pad.isOn("B") ? walk.gear : undefined, "carrera");
+  }
+}
+
+// --- Saving (docs/design/partidas.md) ----------------------------------------------------------------------------------
+const book = savedGames();
+const autoSave = new AutoSave();
+const session = playSession();
+let slot = session.slotId;
+let lastIsland = island();
+if (session.resume) {
+  const s = session.resume.state as AerialState;
+  days = s.boardDays;
+  const b = placeAt(worldAt(s.at.x, s.at.z, s.at.y), s.at.x, s.at.y + 0.01, s.at.z);
+  if (b) body = b;
+  if (typeof s.yaw === "number") yaw = s.yaw;
+  say(`Partida ${session.resume.id} recuperada: ${session.resume.summary.vehicle} · ${session.resume.summary.place}`, 5);
+} else if (!slot) say("Las ranuras de partidas están llenas: esta partida no se guarda (borra una en el engranaje del inicio)", 6);
+let lastSaved: { reason: string; ok: boolean; why?: string } | undefined;
+if (session.resume) for (const n of (session.resume.state as AerialState).posts ?? []) passed.add(n);
+// Her needs as they were (a game saved before they were kept starts with a new game's).
+if (session.resume) domenica.restore((session.resume.state as AerialState).member);
+const crowd = new TrainerCrowd(L, stages, TRAINERS, hour());
+scene.add(crowd.root);
+function saveNow(reason: string): boolean {
+  autoSave.saved(clock);
+  if (!slot) return false;
+  // Mid-flight or mid-ride she is kept where it began: a pad or a lift stop is a place to come back to.
+  const from = mode.kind === "vuelo" ? (mode.legs[0]!.from as IslandId) : mode.kind === "mano" ? mode.from : undefined;
+  const at = from ? byPoint.get(islandById.get(from)!.arrival)! : body;
+  const isl = from ?? island();
+  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), member: domenica.snapshot() };
+  const area = L.areas.find((a) => a.id === body.area)?.label ?? ISLAND_NAME[isl];
+  const r = book.save(slot, { level: AERIAL_LEVEL, boardDay: boardDayOf(days), summary: { vehicle: ISLAND_NAME[isl], place: area }, state });
+  lastSaved = { reason, ok: r.ok, ...(r.ok ? {} : { why: r.why }) };
+  if (!r.ok) say(r.why);
+  return r.ok;
+}
+document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow("ocultar"));
+window.addEventListener("pagehide", () => saveNow("ocultar"));
+
+// --- Each frame ------------------------------------------------------------------------------------------------------
+const tmp = new THREE.Vector3();
+const focusAt = new THREE.Vector3();
+const camPos = new THREE.Vector3();
+const camAt = new THREE.Vector3();
+const camUp = new THREE.Vector3(0, 1, 0);
+
+/** Move her by up to `d` metres towards (x, y, z), in small steps; true when there. */
+function moveToward(p: { x: number; y: number; z: number }, d: number): boolean {
+  let left = d;
+  while (left > 1e-6) {
+    const dx = p.x - body.x;
+    const dz = p.z - body.z;
+    const dy = body.motion === "agua" ? p.y - body.y : 0;
+    const dist = Math.hypot(dx, dy, dz);
+    if (dist < 0.05) return true;
+    const s = Math.min(0.25, left, dist) / dist;
+    let next = step(worldAt(body.x, body.z), body, { dx: dx * s, dy: dy * s, dz: dz * s });
+    if (next === body && body.motion === "agua" && Math.abs(dy) > 0.05) next = step(worldAt(body.x, body.z), body, { dx: 0, dy: Math.sign(dy) * Math.min(0.25, Math.abs(dy)), dz: 0 });
+    if (next === body) return false;
+    if (Math.hypot(dx, dz) > 0.05) yaw = Math.atan2(-dx, -dz);
+    body = next;
+    left -= 0.25;
+  }
+  const close = Math.hypot(p.x - body.x, p.z - body.z) < 0.08 && (body.motion !== "agua" || Math.abs(p.y - body.y) < 0.3);
+  return close;
+}
+
+function frameRoute(dt: number, m: Extract<Mode, { kind: "ruta" }>): void {
+  const target = m.pts[m.i]!;
+  const before = { x: body.x, y: body.y, z: body.z };
+  const there = moveToward(target, (body.motion === "agua" ? SWIM_MS : WALK_MS) * dt);
+  walk.stride += Math.hypot(body.x - before.x, body.z - before.z) * 3;
+  m.still = Math.hypot(body.x - before.x, body.y - before.y, body.z - before.z) < 1e-4 ? m.still + dt : 0;
+  if (!there && m.still > 1.5) {
+    // Stuck on a corner (should not happen: layout.test.ts walks every link): stop and give her the controls.
+    mode = { kind: "libre" };
+    return say("Se ha quedado atascada: sigue tú con el joystick");
+  }
+  if (!there) return;
+  // At a lift stop whose next point is a stop of the same lift: that edge is ridden, to the last stop in a row.
+  const next = m.pts[m.i + 1];
+  if (next && target.lift && next.lift && target.lift.id === next.lift.id) {
+    const lift = L.lifts.find((l) => l.id === target.lift!.id)!;
+    let j = m.i + 1;
+    while (m.pts[j + 1]?.lift?.id === lift.id) j++;
+    const rest = { ...m, i: j + 1, still: 0 };
+    ride(lift, target.lift.stop, m.pts[j]!.lift!.stop, () => {
+      if (rest.i < rest.pts.length) mode = rest;
+      else {
+        mode = { kind: "libre" };
+        rest.then?.();
+      }
+    });
+    return;
+  }
+  // At a carpet pad whose next point is another pad: one flight, straight to the last pad of the run (never hops
+  // seen one by one: Berón 2026-11-28, «llevan a cualquier edificio directamente»).
+  if (next && target.carpet && next.carpet) {
+    let j = m.i + 1;
+    while (m.pts[j + 1]?.carpet) j++;
+    const rest = { ...m, i: j + 1, still: 0 };
+    flyCarpet(target.carpet, m.pts[j]!.carpet!, () => {
+      if (rest.i < rest.pts.length) mode = rest;
+      else rest.then?.();
+    });
+    return;
+  }
+  // Through a gate of the mountain: from its sill outside to its dock in the hall, or back (a scene change).
+  if (next && target.gate && next.gate === target.gate) {
+    placeAtPoint(next.id);
+    m.i += 2;
+    m.still = 0;
+    if (m.i >= m.pts.length) {
+      mode = { kind: "libre" };
+      m.then?.();
+    }
+    return;
+  }
+  m.i++;
+  if (m.i >= m.pts.length) {
+    mode = { kind: "libre" };
+    m.then?.();
+  }
+}
+
+function frameLift(dt: number, m: Extract<Mode, { kind: "ascensor" }>): void {
+  m.t += dt;
+  const a = m.lift.stops[m.from]!.y;
+  const b = m.lift.stops[m.to]!.y;
+  const y = cabHeight(a, b, m.t, LIFT.value);
+  parts.cabs.get(m.lift.id)?.position.setY(y);
+  if (!m.calling) body = { ...body, x: m.lift.x, z: m.lift.z, y };
+  if (m.t >= liftSeconds(Math.abs(b - a), LIFT.value)) {
+    cabAt.set(m.lift.id, m.to);
+    const then = m.then;
+    if (!m.calling) {
+      placeAtPoint(m.lift.stops[m.to]!.point);
+      mode = { kind: "libre" };
+    }
+    then?.();
+  }
+}
+
+function frameFlight(dt: number, m: Extract<Mode, { kind: "vuelo" }>): void {
+  const leg = m.legs[m.i]!;
+  const c = crafts[leg.craft];
+  m.t += dt;
+  const pose = legPose(leg, m.t, c);
+  const craft = leg.craft === "helicoptero" ? heli : rug;
+  heli.group.visible = leg.craft === "helicoptero";
+  rug.group.visible = leg.craft === "alfombra";
+  craft.group.position.set(pose.x, pose.y, pose.z);
+  craft.group.rotation.y = pose.heading;
+  heli.rotor.rotation.y += dt * 20;
+  craft.seat.getWorldPosition(tmp);
+  body = { ...body, x: tmp.x, y: tmp.y - 0.45, z: tmp.z };
+  if (m.t >= leg.seconds) {
+    m.i++;
+    m.t = 0;
+    if (m.i >= m.legs.length) {
+      heli.group.visible = rug.group.visible = false;
+      const dest = islandById.get(m.to)!;
+      placeAtPoint(dest.arrival);
+      // Out of the craft she faces the island (its middle: the tree on a cap, the deck on the sea pad).
+      yaw = Math.atan2(-((dest.rect.x0 + dest.rect.x1) / 2 - body.x), -((dest.rect.z0 + dest.rect.z1) / 2 - body.z));
+      pitch = 0;
+      mode = { kind: "libre" };
+      avatar.pose("stand");
+      fade();
+      say(`En ${islandById.get(m.to)!.name}`);
+    }
+  }
+}
+
+function frameFree(dt: number): void {
+  // Moved by something else (a teleport, a gate, a saved game) while on a wall or flying: walking again there.
+  if (grav.state !== "suelo" && Math.hypot(grav.at.x - body.x, grav.at.y - body.y, grav.at.z - body.z) > 2) handBack();
+  if (grav.state !== "suelo") return frameGrav(dt);
+  const c = walk.carry(dt, body);
+  body = c.body;
+  if (c.busy) return;
+  if ((climbCheck -= dt) <= 0) {
+    climbCheck = 0.3;
+    pad.enable("X", !!walk.climbAhead(body, yaw));
+  }
+  const mv = walker.move();
+  const before = body;
+  body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear });
+  // With the control on, pushing against a wall she cannot step onto: onto the wall (gravedad-s3.md).
+  if (grav.on && (mv.forward || mv.right) && body.motion === "gravedad" && !walk.falling && Math.hypot(body.x - before.x, body.z - before.z) < 0.3 * WALK_MS * dt) {
+    const dx = -Math.sin(yaw) * mv.forward + Math.cos(yaw) * mv.right;
+    const dz = -Math.cos(yaw) * mv.forward - Math.sin(yaw) * mv.right;
+    if (grav.attachAhead(body, Math.atan2(-dx, -dz))) body = { ...body, x: grav.at.x, y: grav.at.y, z: grav.at.z };
+  }
+}
+
+/** A frame on a wall or in the air, with the gravity control (domain/gravity-control.ts). */
+function frameGrav(dt: number): void {
+  const mv = walker.move();
+  const r = grav.step(dt, { forward: mv.forward, right: mv.right, yaw, up: gravUp, down: gravDown });
+  if (r.walk) {
+    handBack();
+    body = { ...r.walk.body, area: r.walk.body.area || body.area };
+    return;
+  }
+  body = { x: r.at.x, y: r.at.y, z: r.at.z, motion: "gravedad", area: body.area };
+}
+
+function frameBirds(dt: number): void {
+  // Inside the mountain the sky's birds are not drawn: nothing to move (the phone's frame).
+  if (place === "dentro") return;
+  for (const b of birds) {
+    const a = (clock * b.speed) / b.r + b.phase;
+    let x = home.x + Math.cos(a) * b.r;
+    let z = home.z + Math.sin(a) * b.r;
+    if (b.far) {
+      // The albatross ranges between its home and the energy park, and back.
+      const u = 0.5 - 0.5 * Math.cos(clock / 90 + b.phase);
+      x = x + (parkC.x - home.x) * u;
+      z = z + (parkC.z - home.z) * u;
+    }
+    const nx = home.x + Math.cos(a + 0.05) * b.r - (home.x + Math.cos(a) * b.r);
+    const nz = home.z + Math.sin(a + 0.05) * b.r - (home.z + Math.sin(a) * b.r);
+    b.g.position.set(x, b.y + Math.sin(clock * 0.3 + b.phase) * 6, z);
+    b.g.rotation.y = Math.atan2(nx, nz);
+    const flap = Math.sin(clock * 6 + b.phase) * 0.5;
+    b.wings.forEach((w, i) => (w.rotation.z = i ? -flap : flap));
+  }
+  // Once a second, each turbine looks for birds (EnergySite.ScanNow): one within 200 m stops it.
+  if (clock >= scanAt) {
+    scanAt = clock + 1;
+    parts.turbines.forEach((t, i) => {
+      const hub = { x: t.x, y: t.group.position.y + TURBINE.value.hubM, z: t.z };
+      const d = birds.map((b) => Math.hypot(b.g.position.x - hub.x, b.g.position.y - hub.y, b.g.position.z - hub.z));
+      turbineStops[i] = scan(turbineStops[i]!, clock, d, BIRD_STOP.value);
+    });
+  }
+  parts.turbines.forEach((t, i) => {
+    if (!turbineStops[i]!.stopped) t.rotor.rotation.z += dt * 2.5;
+  });
+  for (const r of parts.rotors) r.rotation.y += dt * 1.2;
+  void dt;
+}
+
+let sideMoves = -1;
+let sideTurned = false;
+/** The middle of a post's pair: her first spot and the trainer. */
+function postCentre(st: Stage): { x: number; z: number } {
+  const her = Object.values(st.her)[0] ?? st.lap!.from;
+  return { x: (her.x + st.trainer.x) / 2, z: (her.z + st.trainer.z) / 2 };
+}
+/**
+ * The shared lens over the band the sheet leaves (reto-focus.ts), on while any challenge's sheet is open (the posts,
+ * the services, the flights, the field table): measured from the sheet itself (sheet-band.ts), so the panel and the
+ * HUD view each frame the stage in their own free band, and measured again when the sheet changes (the view toggled).
+ */
+let lensOn = false;
+let lensKey = "";
+let lensFrame = 0;
+function retoLens(force = false): void {
+  const want = duel.visible;
+  if (!force && want === lensOn && (!want || (lensFrame++ & 15) !== 0)) return;
+  const band = want ? sheetBand() : undefined;
+  const key = want ? (band ? `${Math.round(band.top)}-${Math.round(band.bottom)}` : "-") : "";
+  if (!force && want === lensOn && key === lensKey) return;
+  lensOn = want;
+  lensKey = key;
+  sheetLens(camera, want, band ? { band } : {});
+}
+function updateCamera(dt: number): void {
+  const look = walker.look(dt);
+  if (mode.kind === "reto" && serviceSteps.framing) {
+    // A campus service: she and the service in the band; the camera stick turns round her (reglas.md §3.8).
+    serviceSteps.orbit(-look.yaw, look.pitch);
+    serviceSteps.frame(dt, camera, rig, avatar);
+    return;
+  }
+  yaw += look.yaw;
+  pitch = Math.max(-1.3, Math.min(1.3, pitch + look.pitch));
+  // At a simulator, or on a moving machine (the gondola, the plane): its own view; the stick turns round it.
+  if (mode.kind === "reto" && (sims.busy ? sims.eye(camPos, camAt) || launch.eye(camPos, camAt, (rigTurn += look.yaw), rig.position) : stage.active && (launch.busy ? launch.eye(camPos, camAt, (rigTurn += look.yaw), rig.position) : rigs.eye(camPos, camAt, (rigTurn += look.yaw), camUp, rig.position)))) {
+    if (sims.busy) camUp.set(0, 1, 0);
+    camera.position.copy(camPos);
+    camera.up.copy(camUp);
+    camera.lookAt(camAt);
+    camera.up.set(0, 1, 0);
+    rig.visible = sims.kind !== "alunizaje";
+    return;
+  }
+  if (mode.kind === "reto" && stage.active) {
+    // Each beat that moves them, the camera eases side on to her and the trainer again, unless the stick turned it.
+    if (stage.moves !== sideMoves) {
+      sideMoves = stage.moves;
+      sideTurned = false;
+    }
+    if (look.yaw !== 0) sideTurned = true;
+    const side = stage.sideYaw();
+    const room = L.areas.find((q) => q.id === stage.room);
+    const apart = stage.focus(focusAt);
+    if (side !== undefined && !sideTurned) {
+      // Of the two sides, the nearer one with room for the shot.
+      const near = (g: number) => Math.atan2(Math.sin(g - yaw), Math.cos(g - yaw));
+      const opts = [side, side + Math.PI].map((g) => ({ g, turn: near(g), room: room ? roomAlong(room, focusAt, g) : 9 }));
+      opts.sort((u, v) => (u.room >= 4 ? 0 : 1) - (v.room >= 4 ? 0 : 1) || Math.abs(u.turn) - Math.abs(v.turn));
+      yaw += opts[0]!.turn * Math.min(1, dt * 2.5);
+    }
+    // The post's challenge: the camera frames her and the trainer (reto-focus.ts, framePair), in the strip the sheet
+    // leaves (the shared lens); the camera stick turns round them.
+    yaw = framePair(camera, focusAt, apart, yaw, pitch, room, look.yaw !== 0, dt, stagesEye());
+    rig.visible = true;
+    return;
+  }
+  const free = mode.kind === "libre";
+  const moving = mode.kind === "ruta" || walker.move().forward !== 0 || walker.move().right !== 0;
+  const sprinting = free && !walk.jump && moving && pad.isOn("B") && body.motion === "gravedad";
+  // Felt as in sanctuary 1: the jump lifts her, the head dips in the crouch and bobs at a sprint, the view widens.
+  const { hop, dip, fov: wide } = walk.feel(sprinting);
+  const fov = BASE_FOV + wide;
+  if (Math.abs(camera.fov - fov) > 0.05) {
+    camera.fov += (fov - camera.fov) * Math.min(1, 6 * dt);
+    camera.updateProjectionMatrix();
+  }
+  if (!free || !thirdPerson) walk.facing = yaw;
+  rig.position.set(body.x, body.y + hop, body.z);
+  rig.rotation.set(0, (thirdPerson ? walk.facing : yaw) + Math.PI, 0);
+  if (mode.kind === "acto") {
+    // In bed or at the table: seen from beside her; the camera stick turns round her.
+    const a = mode.at;
+    rig.position.set(a.x, a.y, a.z);
+    const d = 3.2;
+    // In a bed on the wall (the residence's), all in the wall's frame: she lies on it, the camera turns over it.
+    const fq = a.up ? new THREE.Quaternion().setFromUnitVectors(Y_AXIS, new THREE.Vector3(a.up.x, a.up.y, a.up.z)) : new THREE.Quaternion();
+    rig.quaternion.copy(fq).multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, a.yaw));
+    const off = new THREE.Vector3(Math.sin(yaw) * d * Math.cos(pitch), 1.6 - Math.sin(pitch) * d, Math.cos(yaw) * d * Math.cos(pitch)).applyQuaternion(fq);
+    camera.position.set(a.x + off.x, a.y + off.y, a.z + off.z);
+    camera.up.copy(Y_AXIS).applyQuaternion(fq);
+    camera.lookAt(new THREE.Vector3(0, 0.5, 0).applyQuaternion(fq).add(rig.position));
+    camera.up.set(0, 1, 0);
+    rig.visible = true;
+    avatar.pose(mode.pose);
+    avatar.update(dt);
+    return;
+  }
+  if (mode.kind === "vuelo" || mode.kind === "mano" || mode.kind === "alfombra" || (mode.kind === "reto" && (heli.group.visible || rug.group.visible))) {
+    // A chase view of the craft; the camera stick turns round it (reglas.md §3.8: the camera is never stuck).
+    const isRug = rug.group.visible;
+    const craft = isRug ? rug.group : heli.group;
+    const dist = isRug ? 9 : 34;
+    const c = craft.position;
+    camera.position.set(c.x + Math.sin(yaw) * dist * Math.cos(pitch - 0.25), c.y + 4 + Math.sin(0.25 - pitch) * dist, c.z + Math.cos(yaw) * dist * Math.cos(pitch - 0.25));
+    camera.lookAt(c.x, c.y + 2, c.z);
+    rig.visible = isRug;
+    return;
+  }
+  gravQ.set(grav.q.x, grav.q.y, grav.q.z, grav.q.w);
+  shownQ.slerp(gravQ, Math.min(1, 5 * dt));
+  if (free && (grav.state !== "suelo" || shownQ.angleTo(IDENTITY_Q) > 0.01)) return frameCamera(dt, moving);
+  const eye = body.y + hop + EYE_M + dip;
+  // Seen from behind the camera rises only a little with the jump, so she is seen to leave the floor (Berón 2026-11-28).
+  if (thirdPerson) {
+    const d = 3.6;
+    camera.position.set(body.x + Math.sin(yaw) * d * Math.cos(pitch), eye - hop * 0.75 + 0.4 - Math.sin(pitch) * d, body.z + Math.cos(yaw) * d * Math.cos(pitch));
+    camera.lookAt(body.x, eye - hop * 0.75 - 0.2, body.z);
+    rig.visible = true;
+  } else {
+    camera.position.set(body.x, eye, body.z);
+    camera.rotation.set(pitch, yaw, 0);
+    rig.visible = false;
+  }
+  const cw = waterAt(worldAt(camera.position.x, camera.position.z, camera.position.y), camera.position.x, camera.position.y, camera.position.z);
+  underwater.set(!!cw && camera.position.y < cw.yTop && camera.position.y > cw.yBottom && (isClearWater(cw.id) ? "claro" : true));
+  avatar.wearMask(body.motion === "agua");
+  poseOnFoot(avatar, walk, { body, moving, sprinting, lotus: settingsPanel.visible, clock }, dt);
+}
+
+const IDENTITY_Q = new THREE.Quaternion();
+/** On a wall, under a roof or flying (and while her frame eases back): her and the camera in her frame. */
+function frameCamera(dt: number, moving: boolean): void {
+  const P = new THREE.Vector3(body.x, body.y, body.z);
+  const face = thirdPerson ? (grav.state === "suelo" ? walk.facing : grav.facing) : yaw;
+  rig.position.copy(P);
+  rig.quaternion.copy(shownQ).multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, face + Math.PI));
+  if (thirdPerson) {
+    const d = 3.6;
+    const off = new THREE.Vector3(Math.sin(yaw) * d * Math.cos(pitch), EYE_M + 0.4 - Math.sin(pitch) * d, Math.cos(yaw) * d * Math.cos(pitch)).applyQuaternion(shownQ);
+    camera.position.copy(P).add(off);
+    camera.up.copy(Y_AXIS).applyQuaternion(shownQ);
+    camera.lookAt(new THREE.Vector3(0, EYE_M - 0.2, 0).applyQuaternion(shownQ).add(P));
+    camera.up.set(0, 1, 0);
+    rig.visible = true;
+  } else {
+    camera.position.copy(P).add(new THREE.Vector3(0, EYE_M, 0).applyQuaternion(shownQ));
+    camera.quaternion.copy(shownQ).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, "YXZ")));
+    rig.visible = false;
+  }
+  underwater.set(false);
+  avatar.wearMask(false);
+  // Flying she swims through the air (CubeFigure.fly), laid along her way, arms ahead in x6 and x9; still, she floats
+  // upright; on a wall she walks as on a floor.
+  const v = grav.v;
+  const flying = grav.state === "vuelo" ? { climb: Math.atan2(v.y, Math.hypot(v.x, v.z)), superhero: grav.gear >= 6 } : undefined;
+  const going = flying ? Math.hypot(v.x, v.y, v.z) > 0.8 : moving;
+  poseOnFoot(avatar, walk, { body, moving: going, sprinting: false, lotus: settingsPanel.visible, clock, flying }, dt);
+}
+
+/** The fixed eye of the open post's stage (inside the hypobaric chamber), if it has one. */
+function stagesEye(): { x: number; y: number; z: number } | undefined {
+  for (const st of stages.values()) if (mode.kind === "reto" && stationFor(st.post)?.chore.id === mode.what) return st.eye;
+  return undefined;
+}
+
+/**
+ * Inside the mountain (montana-hueca.md): bright and without shadows, the light even from every side (the panels of
+ * the roof), the haze the walls' colour. The place she is in is the one drawn (`showPlace`): through a gate, a
+ * teleport or a saved game, it changes with her.
+ */
+function lightHollow(): void {
+  if (placeShown > 0 && --placeShown === 0) doneLoading();
+  const p = inHall(body.x, body.z) ? "dentro" : "fuera";
+  if (p === place) return;
+  showPlace(p);
+  const inside = p === "dentro";
+  // Inside, the same light from above and below (Berón 2026-11-28: «hay luz siendo emitida de todas direcciones…
+  // incluso bajo el agua… no es visible que haya emisión de luz pero se ve todo claro»): no lamp, no shadow.
+  hemi.intensity = inside ? 2.4 : 1.3;
+  hemi.color.set(inside ? 0xfffcf4 : 0xdff2ff);
+  hemi.groundColor.set(inside ? 0xf4efe4 : 0x5d6b4f);
+  sun.intensity = inside ? 0.15 : 1.7;
+  underwater.setSky(inside ? HALL_SKY : SKY);
+}
+
+function updateBar(): void {
+  const busy = mode.kind === "ruta" || mode.kind === "ascensor" || mode.kind === "vuelo" || mode.kind === "alfombra" || mode.kind === "acto";
+  bar.classList.toggle("hidden", !busy);
+  document.body.classList.toggle("in-journey", busy);
+  if (!busy) return;
+  let text = "";
+  if (mode.kind === "ruta") {
+    const last = mode.pts[mode.pts.length - 1]!;
+    const left = Math.hypot(last.x - body.x, last.y - body.y, last.z - body.z);
+    text = `<b>${esc(mode.label)}</b><small>Andando · ${Math.round(left)} m</small>`;
+  } else if (mode.kind === "ascensor") {
+    const rise = Math.abs(mode.lift.stops[mode.to]!.y - mode.lift.stops[mode.from]!.y);
+    const left = Math.max(0, liftSeconds(rise, LIFT.value) - mode.t);
+    const phase = liftPhase(rise, mode.t, LIFT.value);
+    text = mode.calling ? `<b>Llamando al ascensor</b><small>Baja a por ella · ${Math.ceil(left)} s</small>` : `<b>Ascensor a ${esc(mode.lift.stops[mode.to]!.label)}</b><small>${phase === "viajando" ? "Viajando" : phase === "cerrando" ? "Cerrando puertas" : "Abriendo puertas"} · ${Math.ceil(left)} s</small>`;
+  } else if (mode.kind === "vuelo") {
+    const leg = mode.legs[mode.i]!;
+    const left = tripSeconds(mode.legs.slice(mode.i)) - mode.t;
+    const ph = legPose(leg, mode.t, crafts[leg.craft]).phase;
+    const last = mode.legs[mode.legs.length - 1]!.b;
+    const far = Math.hypot(last.x - body.x, last.z - body.z);
+    text = `<b>${leg.craft === "helicoptero" ? "Helicóptero" : "Alfombra"} a ${esc(islandById.get(leg.to as IslandId)!.name)}</b><small>${ph === "despegue" ? "Despegando" : ph === "aterrizaje" ? "Aterrizando" : "En vuelo"} · ${far < 1000 ? `${Math.round(far)} m` : `${(Math.round(far / 100) / 10).toLocaleString("es-ES")} km`} · ${duration(left)}</small>`;
+  }
+  else if (mode.kind === "alfombra") {
+    const left = Math.max(0, mode.r.length - mode.s);
+    text = `<b>Alfombra a ${esc(mode.label)}</b><small>En vuelo · ${Math.round(left)} m</small>`;
+  } else if (mode.kind === "acto") text = `<b>${esc(mode.label)}</b><small>${Math.ceil(mode.seconds - mode.t)} s</small>`;
+  if (barText.innerHTML !== text) barText.innerHTML = text;
+  // Mid-air or in a moving cab there is nothing to stop: it lands or arrives first.
+  barStop.hidden = mode.kind === "vuelo" || mode.kind === "alfombra" || (mode.kind === "ascensor" && !mode.calling);
+}
+
+/** Test hook (dev builds or `?prueba`): the last frame's draw calls and triangles, and the game's clock (its steps, s), for tools/experiencia. */
+const frameStats = import.meta.env.DEV || new URLSearchParams(location.search).has("prueba") ? { calls: 0, triangles: 0, frames: 0, clock: 0 } : null;
+if (frameStats) {
+  renderer.info.autoReset = false;
+  (window as unknown as { __codeshipFrame: typeof frameStats }).__codeshipFrame = frameStats;
+}
+let firstFrame = true;
+let last = performance.now();
+function frame(now: number): void {
+  // rAF can hand a time a little before the first `last`: never a negative step.
+  const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
+  last = now;
+  clock += dt;
+  days += dt * BOARD_DAYS_PER_REAL_S;
+  // A journey (a route, a lift, a carpet, a flight) takes her off a wall or out of the air: walking again first.
+  if (mode.kind !== "libre" && mode.kind !== "acto" && mode.kind !== "reto" && grav.state !== "suelo") handBack();
+  refreshPad();
+  domenica.tick(dt * BOARD_DAYS_PER_REAL_S, 0.5, 1);
+  const m = mode;
+  // The moving machines first: she rides them where they are this frame.
+  rigs.update(dt, renderer);
+  launch.update(dt, renderer);
+  if (m.kind === "ruta") frameRoute(dt, m);
+  else if (m.kind === "ascensor") frameLift(dt, m);
+  else if (m.kind === "vuelo") frameFlight(dt, m);
+  else if (m.kind === "mano") frameHand(dt, m);
+  else if (m.kind === "alfombra") frameCarpet(dt, m);
+  else if (m.kind === "acto") frameActo(dt, m);
+  else if (m.kind === "reto") {
+    if (sims.busy) {
+      sims.update(dt);
+      avatar.update(dt);
+    }
+    stage.update(dt);
+    if (heliSpin) heli.rotor.rotation.y += dt * 12;
+    if (endPost && !stage.busy && !duel.visible) {
+      const e = endPost;
+      endPost = undefined;
+      e();
+    }
+  } else if (!duel.visible && !nav.visible && !settingsPanel.visible && !taskBoard.visible && !areasWindow.visible && !carpets.window.visible && !hallCarpets.visible) frameFree(dt);
+  if (mode.kind === "vuelo" || mode.kind === "mano") avatar.pose("lotus");
+  crowd.update(dt, hour());
+  // While the sheet is open only it and the scene show (reglas.md §4.3): the caption only once it closes.
+  const cap = mode.kind === "reto" && !duel.visible ? (stage.caption && rigs.readout ? `${stage.caption} · ${rigs.readout}` : stage.caption) : "";
+  caption.classList.toggle("hidden", !cap);
+  if (caption.textContent !== cap) caption.textContent = cap;
+  frameBirds(dt);
+  lightHollow();
+  guideMission(dt);
+  biome.update(dt, days, hour(), body, clock, camera, yaw);
+  retoLens();
+  if (!biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
+  updateBar();
+  near = nearestMachine();
+  renderCard();
+  carpetsView.update(dt, clock, body.x, body.y, body.z);
+  if (!biome.offer() && !offerCarpets()) machinePanel.tick();
+  const isl = island();
+  sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
+  const area = L.areas.find((a) => a.id === body.area)?.label;
+  const flying = mode.kind === "vuelo" || (mode.kind === "mano" && !mode.s.onGround);
+  const where = `${clockText(hour())} · ${grav.on ? (grav.state === "vuelo" ? `Volando x${grav.gear} · ` : "Gravedad · ") : ""}` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islandById.get(isl)!.name} · Ascensor del tronco` : `${islandById.get(isl)!.name}${area && area !== islandById.get(isl)!.name ? ` · ${area}` : ""}`);
+  if (whereEl.textContent !== where) whereEl.textContent = where;
+  if (toastUntil && clock > toastUntil) {
+    toast.classList.remove("on");
+    toastUntil = 0;
+  }
+  if (isl !== lastIsland && mode.kind === "libre") {
+    lastIsland = isl;
+    autoSave.mark("llegada");
+  }
+  const due = autoSave.due(clock);
+  if (due) saveNow(due);
+  renderer.render(scene, camera);
+  if (frameStats) {
+    frameStats.calls = renderer.info.render.calls;
+    frameStats.triangles = renderer.info.render.triangles;
+    frameStats.frames++;
+    frameStats.clock = clock;
+    renderer.info.reset();
+  }
+  if (firstFrame) {
+    firstFrame = false;
+    performance.mark("codeship-primer-fotograma"); doneLoading(); // its loading screen goes (ui/loading-screen.ts)
+  }
+  if (!leaving) requestAnimationFrame(frame);
+}
+autoSave.saved(0);
+window.addEventListener("resize", () => {
+  retoLens(true);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+window.addEventListener("keydown", (e) => {
+  if (e.code === "KeyV" && !e.repeat && !(e.target as HTMLElement).closest("input, textarea")) toggleView();
+});
+say("Campus de la montaña: empieza la iniciación. Muévete con el joystick; las misiones están en «+» del mando y la flecha te guía", 6);
+requestAnimationFrame(frame);
+
+// Test hook for the experience suite (only in dev builds or with `?prueba`) (tools/experiencia/s3-recorrido.mjs) and the QA cases.
+if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
+  layout: L,
+  renderer,
+  camera,
+  rig,
+  tasks,
+  taskBoard,
+  areasWindow,
+  carpets,
+  nav,
+  islandChoices,
+  get body() {
+    return body;
+  },
+  get yaw() {
+    return yaw;
+  },
+  get mode() {
+    return mode.kind;
+  },
+  get pitch() {
+    return pitch;
+  },
+  get island() {
+    return island();
+  },
+  get near() {
+    return near?.id;
+  },
+  get thirdPerson() {
+    return thirdPerson;
+  },
+  get turbines() {
+    return turbineStops;
+  },
+  get lastSaved() {
+    return lastSaved;
+  },
+  duel,
+  trace,
+  stage,
+  rigs,
+  sims,
+  crowd,
+  handPad,
+  get hour() {
+    return hour();
+  },
+  /** Jump the board clock to hour `h` (later today or tomorrow). */
+  setHour(h: number) {
+    days += ((((h - hour()) % 24) + 24) % 24) / 24;
+    crowd.jumped();
+  },
+  /** The exercise on the sheet now (the journeys' oracle). */
+  get exercise() {
+    return (duel as unknown as { duel?: { current?: unknown } }).duel?.current;
+  },
+  get hand() {
+    return mode.kind === "mano" ? mode.s : undefined;
+  },
+  get passed() {
+    return [...passed];
+  },
+  trainerOf,
+  launch,
+  get launchDone() {
+    return [...launchDone];
+  },
+  get handedOver() {
+    return handedOver;
+  },
+  /** Test hook: once docked, wait for `goOnToLevel6` instead of reloading by itself 3,5 s later. */
+  holdReload() {
+    reloadHeld = true;
+  },
+  goOnToLevel6: () => leaveForLevel6(),
+  /** Test hook: these posts passed (the journeys reach the launch without replaying every post). */
+  passPosts(ns: number[]) {
+    for (const n of ns) passed.add(n);
+    cardKey = "";
+  },
+  cabY: (id: string) => parts.cabs.get(id)?.position.y,
+  craftY: () => (heli.group.visible ? heli.group.position.y : rug.group.visible ? rug.group.position.y : undefined),
+  saveNow,
+  biome,
+  /** Test hook: walk her by herself to a way point (as «Ir» does), or put her there at once. */
+  walkTo: (id: string) => walkTo(id, "Prueba"),
+  placeAt: placeAtPoint,
+  /** Test hook: put her at a world point (in the lake she swims there). */
+  putAt(x: number, y: number, z: number) {
+    const b = placeAt(worldAt(x, z, y), x, y, z);
+    if (b) body = b;
+    return !!b;
+  },
+  /** Which place is drawn («fuera», «dentro»), the hall's carpets window and a gate passed (as its orange button). */
+  get place() {
+    return place;
+  },
+  hallCarpets,
+  passGate,
+  /** Test hook: her needs (saved with the game). */
+  domenica,
+  /** Test hook: what is drawn at a point of the screen (its names up to the scene). */
+  pick(px: number, py: number) {
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2((px / window.innerWidth) * 2 - 1, -(py / window.innerHeight) * 2 + 1), camera);
+    const hit = ray.intersectObjects(scene.children, true).find((h) => h.object.visible);
+    const names: string[] = [];
+    for (let o: THREE.Object3D | null = hit?.object ?? null; o; o = o.parent) names.push(o.name || o.type);
+    return { names, at: hit?.point };
+  },
+  /** The gravity control (gravedad-s3.md): its state, switching it (as ZR) and A / B held in the air. */
+  grav,
+  get stick() {
+    return walker.move();
+  },
+  gravity: (on: boolean) => setGravity(on),
+  flyKeys(up: boolean, down: boolean) {
+    gravUp = up;
+    gravDown = down;
+  },
+  /** Test hook: where the camera looks (yaw, pitch). */
+  look(y: number, p: number) {
+    yaw = y;
+    pitch = p;
+  },
+};

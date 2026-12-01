@@ -1,0 +1,205 @@
+# La estructura del santuario 3: todo lo que debe tener (documento canónico)
+
+> Berón, 2026-11-28: «lee bien este mensaje y utilízalo para detallar en docs la estructura de sanctuary3 así evitamos
+> que se pierdan features cuando se hagan cambios como acaba de pasar».
+
+**Antes de cambiar algo del santuario 3, leer esto.** Cada elemento tiene su prueba (vitest) o su recorrido (PX). La
+prueba de inventario [`data/inventario.test.ts`](../../src/modules/aerial-sanctuary/data/inventario.test.ts) tiene una
+comprobación por sección (§1–§13): si un cambio pierde un elemento clave, falla y dice cuál. **Quitar algo a propósito**
+(porque Berón lo pidió) se hace en el mismo commit en las tres partes: el código, esta lista (a «Retirado», con fecha y
+cita) y su comprobación en el inventario. Rutas de código relativas a `src/modules/aerial-sanctuary/` salvo que se diga.
+
+Etiquetas: **real** (con fuente), **licencia**, **ficción**, **nuestro**. Las peticiones de Berón citadas son de
+2026-11-18 a 2026-11-28; el detalle de cada sistema está en su documento.
+
+## Mapa
+
+```
+Fuera (escena «fuera»)                          Dentro (escena «dentro», NAVE en (9000, 9000))
+├─ Islas: entrenamiento (helipuerto),           ├─ Muros de paneles ISS (40 m) y techo de pirámide en punta; jeroglíficos
+│  lanzadera, parque energético, muelle aéreo,  │  y olímpicos a intervalos, greca; sol y planetas en la cara norte
+│                                               ├─ Pisos nacidos de los muros: los 18 del santuario 1 tal cual (2 por nivel,
+│  plataforma de tripulación, glaciar           │  en molinete), la cima de Ciencias con los castillos (oeste: la
+└─ Isla de las alturas (montaña maciza):        │  residencia, donde se duerme) y el piso especial (norte, oeste)
+   flora y fauna reales a tamaño real,          ├─ Al pie de los muros, agua (sin fauna)
+   cabaña con censo y mesa de campo,            ├─ 7 árboles colosales (5 del santuario 1 + 2 de entrenamiento), columnas
+   3 compuertas en la cara sur ──── «Entrar» ──►│  del fondo del lago al techo: corteza, raíces, ramas de glicinia
+                                                ├─ Lago de 40 m, agua clara; larvas en el anillo alrededor de la isla
+                                                ├─ Muelles de las 3 compuertas («Salir»), con estación de alfombras
+                                                └─ Isla central (560 m): insectos gigantes y colonias, el bosque del
+                                                   Carbonífero (flora) y las plantas donde se posan; de hierba; en su centro libre
+                                                   (45 m) la pupa sobre su tarima, con su jardín de helechos
+```
+
+## §1 Fuera: islas y la montaña
+
+| Elemento | Qué es | Petición | Prueba / recorrido |
+|---|---|---|---|
+| Islas del santuario 3 | Entrenamiento (helipuerto del campus), lanzadera, parque energético, muelle aéreo, plataforma de tripulación, glaciar | 2026-11-18 | [santuario3-escena.md](santuario3-escena.md); PX-45 |
+| Isla de las alturas | Montaña del Karakórum de Hunza (1600 × 1200 m), cinturones, cantiles, garganta, senderos | 2026-11-20 | `bioma-island.test.ts`; PX-51 |
+| Flora y fauna reales fuera, **a tamaño real** | Íbice, markhor, bharal, leopardo de las nieves, quebrantahuesos, buitres, marmotas, pikas…; pino azul, enebro… (`data/bioma-real.ts`, cada una con fuente) | 2026-11-28 «volver a dejar sobre la montaña su flora y fauna real» | inventario §1; PX-51 |
+| Cabaña de investigación | Tablón del censo de fuera (solo fauna y flora reales) y mesa de campo (colmenas, transecto, trampas) | 2026-11-19 | PX-51 |
+| Helipuerto del campus | Fuera, en la explanada de la compuerta sur | 2026-11-28 | inventario §1; PX-46 |
+| Montaña maciza | Desde fuera no tiene túneles ni cuevas | 2026-11-28 | `montana.test.ts` |
+
+## §2 Compuertas (regla E14)
+
+Tres compuertas de acero en la cara sur (sur, suroeste, sureste). Fuera, botón naranja **«Entrar»**; dentro, cada una
+abre a su muelle con **«Salir»** y estación de alfombras. Tamaño: el mayor animal + 2 m a cada lado y encima, nunca menos
+que la puerta de un tronco del santuario 1. Al pasar: pantalla de carga y cambio de escena.
+Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compuerta). Detalle: [montana-hueca.md](montana-hueca.md).
+
+## §3 La nave (dentro de la montaña)
+
+| Elemento | Valor | Petición | Prueba |
+|---|---|---|---|
+| Otra escena | Solo se dibuja donde está ella (`aerial-sanctuary.ts` `showPlace`) | 2026-11-28 | `montana.test.ts` |
+| Tamaño | 1280 m de lado (`INNER_HALF`), excavada 40 m bajo el mar | 2026-11-28 «más ancho», «excavado» | inventario §3 |
+| **Techo: pirámide en punta** | Muros hasta 200 m; caras a ~52° (como la pirámide de fuera) hasta el vértice a ~1025 m (`NAVE.apexY`) | 2026-11-28 «no veo que su cima sea una punta» | inventario §3, `montana.test.ts` |
+| **Paredes de estación espacial** | Paneles de bastidor blanco roto con juntas y tornillos, asideros amarillos y rejillas, en muros y techo (`adapters/three/s3-mountain.ts`), **un panel de 40 m** por baldosa (antes 2 × 2 en 24 m) | 2026-11-28 «deben tener los paneles», «más grandes para que la pared no se vea tan cargada» | `muros-nave.test.ts`; captura `docs/screenshots/s3-glifos-muro.png` |
+| **Murales en tres registros** (ronda 5) | 4 murales por muro de 160 × 120 m (3 registros de 40 m, a 40–160 m), pared de estación desnuda entre ellos; 49 escenas reales de 7 culturas: norte **Egipto** (12 escenas, humanos y dioses con cabeza de animal, líneas y columnas de jeroglíficos de Gardiner con las 11 frases reales), sur **Grecia** (los 12 olímpicos sentados del friso este, cada uno con su gesto, y la procesión) e **Inca** (cantería, hornacinas, tocapus), este **Bonampak** y **Teotihuacan**, oeste **Ajanta** y **Dunhuang**; greca de cornisa. Un registro que toca un piso del muro se quita y sus escenas van a otro (`data/muros-nave.ts`, `adapters/three/s3-wall-art.ts`) | 2026-11-28 «geroglíficos… gigantes», «sus dioses olímpicos»; ronda 5 «más de un nivel», «mayas… budistas… incas» | inventario §3, `muros-nave.test.ts`; [montana-hueca.md](montana-hueca.md) |
+| **Sistema solar en el techo** (ronda 5) | El sol en el vértice; los 8 planetas y los asteroides del santuario 6 (142 Polana y su familia, Bennu) en sus órbitas reales de JPL (20 m de planta por UA), por las cuatro caras, donde están en la fecha del juego | 2026-11-28 «juntar los paneles para formar soles y planetas»; ronda 5 «centrado en la cúpula… órbitas reales… asteroides de sanctuary6» | inventario §3, `muros-nave.test.ts`; captura `s3m5-sol-movil.png` |
+| **Luz ambiental** | La misma de arriba y de abajo (hemisférica casi blanca ×2,4, sol casi apagado), sin focos visibles ni sombras, también bajo el agua (`lightHollow`) | 2026-11-28 «luz de todas direcciones… se ve todo claro» | revisión en vivo |
+| **Agua clara** | El lago se ve a través: fondo de arena y larvas desde arriba (`buildS1Scene` `sea.clear`) y bajo el agua la vista «claro» | 2026-11-26, 2026-11-28 «se supone que sería transparente» | PX-51 (bucea) |
+| **Isla central** (`ISLE`, `entrenamiento:isla`) | Isla artificial redonda de 280 m de radio alrededor de la pupa, al nivel del lago, **de hierba** (2026-11-28 «debería ser de hierba no?»): toda la fauna y la flora de la nave; estación de alfombras en su orilla sur (vuela a cualquier estación). El lago queda como anillo claro entre la isla y los árboles | 2026-11-28 «en el centro existe una isla con toda la flora y fauna» | inventario §3, `hall-geo.test.ts` |
+| Caídas | Dentro, sin límite (de un piso al de abajo o al agua) | 2026-11-26 E13 | `caidas.test.ts` |
+
+## §4 Árboles colosales y pisos de los muros
+
+- **Siete árboles colosales, columnas hasta el techo** (2026-11-28 «los edificios vuelven a reemplazarse por árboles
+  colosales que sirven de columnas»): los cinco del santuario 1 (Servicios, Entrenamiento, Ciencias, Producción, Árbol de
+  los Campos) a sus distancias del centro y los dos del entrenamiento (`TRAINING_TOWERS`). Tronco de agua hasta el
+  techo (`buildTowers` `trunkTo`, `columnTop`) con su puerta del suelo, su base y su estación del pie; por fuera, **corteza
+  desde el fondo del lago** (nacen de la tierra bajo el agua), raíces en el fondo y, a lo largo de todo el tronco, **ramas de
+  glicinia** con hojas, racimos de flores colgantes y vainas (2026-11-28 «un estilo más similar al wisteria»;
+  `adapters/three/s3-giant-trees.ts` `wisteria`). Sin ramas de agua ni puntas frutales (§11).
+- **Los pisos nacen de los muros** (2026-11-28 «los pisos se deben pasar a nacer directamente de las paredes de la
+  pirámide… los pisos se mantienen y también las reglas de separación»; `data/pisos-pared.ts`): cada piso del santuario 1,
+  tal cual (plano, muebles, anillo, tornapuntas, estación de alfombras), sale del muro como salía de la cara del tronco,
+  sin puerta de tronco. Cada edificio en un bloque de su muro, 2 pisos por nivel en molinete (ninguno encima del
+  siguiente) y 22 m por nivel desde 12 m: Servicios en el norte (al este del centro), Entrenamiento y el Árbol de los
+  Campos en el este, Ciencias en el sur (lejos de las compuertas), Producción en el oeste; la **cima de Ciencias** (los
+  castillos, la residencia) en el muro oeste a 30 m, entera: su losa, su plaza, el ring de almohadas y su jardín
+  (2026-11-28 «se le ha quitado la base y con ello la plaza»: se dibujaba alrededor del tronco; `s1-models.ts` `crown`). Se llega con la alfombra de su edificio (desde el pie de su árbol) o volando con el
+  control gravitatorio.
+- Reglas E1–E17: [edificios-y-pisos.md](edificios-y-pisos.md). Prueba: inventario §4, `montana.test.ts` («nacen de los
+  muros», «árboles colosales… columnas»), `caidas.test.ts`.
+
+## §5 Pisos y salas
+
+| Piso | Dónde | Prueba |
+|---|---|---|
+| **Piso especial del entrenamiento** (`SPECIAL_FLOOR`, «Centro de entrenamiento»): NBL, simuladores de Dragon y del LM, robótica, centrífuga, centro médico, SVMF (maquetas), supervivencia, control de misión, gimnasio y trajes, **todas en un solo piso** | Muro norte, al oeste de la residencia, a 14 m; edificio «Entrenamiento de astronautas». Su plataforma es suya (acero sobre ménsulas, sin madera), hecha de sus salas en columnas con pasillos de 3 m y un frente de 6 m con su estación: las salas ocupan > 2/3 (k = 1) y > 70 % (k = 1,5) | 2026-11-28 «pisos especiales… con su plataforma especial… juntar mas pisos para llenar el piso» | inventario §5, `montana.test.ts` |
+| **Criadero** de insectos gigantes: el **piso de cría del santuario 1** (Servicios, `servicios:piso-4`), el mismo plano y código con sus piezas adaptadas (`data/criadero.ts` `CRIADERO.swaps`, modelos en `sanctuary-one/data/models/criadero-insectos.ts`): recintos con el cebo de cada uno (fruta que fermenta, jarabe de azúcar como néctar, tortas de polen y colmena de observación), la cocina del concentrado, el recinto de la educación (tarjetas de colores con premio de azúcar, como las abejas de von Frisch) y gigantes ×400 que llegan (mosca de la fruta, mosca común, mariquita, abeja); qué atrae a cada especie, `ATTRACTANTS` (real). Retos: concentrado, moscas, colmena, educar. Su pizarra es el tablón del censo de la nave (insectos gigantes y larvas por etapa) | Muro, en el piso 4 de Servicios | 2026-11-28 «solo deberíamos tener el de sanctuary1 pero con sus contenidos… adaptado… los atraerán con algún concentrado… les tratan de educar» | inventario §5, `criadero.test.ts`; PX-51 |
+| Servicios del campus en los pisos del santuario 1 que los hacen: comer, clínica, aulas, biblioteca, laboratorio, huerto, taller, asambleas (`CAMPUS_IN_S1`) | Pisos del santuario 1, en los muros | inventario §5, `montana.test.ts` |
+| **Sin paredes ni puertas entre áreas**: donde había un tabique (centro médico, sala de control de la NBL) hay una **tarima** de 0,18 m que se pisa (`fixtures.ts` `partition`, `TARIMA`); las cabinas reales (cámaras hipobárica e hiperbárica, maquetas, simuladores) siguen | Todas las salas | 2026-11-28 | inventario §5 |
+
+Detalle de las salas: [santuario3-detalle.md](santuario3-detalle.md) (PX-49), [santuario3-puestos.md](santuario3-puestos.md).
+
+## §6 Alfombras (el mismo código del santuario 1)
+
+- **De un piso** (también los de los muros y el piso especial): «Volar» a las estaciones de su edificio, la del pie de su
+  árbol incluida.
+- **Entre edificios** (muelles de las compuertas, pies, la cima de Ciencias con la residencia, la isla central): «Volar» abre Áreas de la nave con sus filtros y vuela
+  **directo**; rodean las columnas (`carpetRoute`, desvío por uno o dos puntos junto a ellas).
+- Prueba: inventario §6, `montana.test.ts` («cada vuelo… sin tocar nada ni el techo»). Coste: [montana-hueca.md](montana-hueca.md).
+
+## §7 La pupa de la abeja
+
+Centro libre de 45 m (E16). Celda de cera translúcida con una obrera de *Apis cerana* en sus 19 días reales,
+**montada en la isla** (2026-11-28 «en la isla montar el contenedor de la abeja, puede tener tarima»): su galería de madera
+es una **tarima** de 0,18 m sobre la hierba; se llega andando por la isla desde su estación (con «Ir»); alrededor el
+**jardín de helechos arborescentes** (*Psaronius*) y calamites en la hierba (`PUPA_GARDEN_AREA`). Ajuste «Duración del desarrollo de la abeja».
+Prueba: inventario §7, `pupa-abeja.test.ts`, `abeja.test.ts`, `s3-bee-pupa.test.ts`. Recorrido: PX-51. [pupa-abeja.md](pupa-abeja.md).
+
+## §8 El lago y sus larvas
+
+Cuatro especies reales ×400 con su ciclo (ninfa de libélula *Pantala*, efímera *Baetis*, tricóptero, quironómido), en el
+fondo a 40 m, en el anillo de agua clara alrededor de la isla central (de 288 a 340 m del centro, `naveLake`), juntas en cuatro lechos con todas las especies (`LARVA_BEDS`), visibles desde arriba por el agua clara y al
+bucear (la etiqueta dice la larva y su etapa). **Se perdieron de vista en la v3** (el lago se dibujaba como el mar opaco
+del santuario 1): por eso esta lista. Prueba: inventario §8, `larvas-lago.test.ts`. Recorrido: PX-51. [larvas-lago.md](larvas-lago.md).
+
+## §9 Plantas: una percha para cada insecto
+
+Árboles del Carbonífero a tamaño real (*Lepidodendron*, *Sigillaria*, *Calamites*, *Psaronius*, *Cordaites*) **por toda la
+isla central**, no en una esquina (2026-11-28 «es importante que haya suficientes plantas para que todos los insectos gocen de un
+espacio para posarse»; «en el centro existe una isla con toda la flora y fauna»; `data/plantas-nave.ts`):
+
+- seis anillos escalonados por la isla (de 70 a 270 m del centro, cada 40 m; un árbol cada 36 m), sin plantas en el
+  la estación de la isla ni los muelles; ninguna al pie de los muros;
+- el tramo del bosque del Carbonífero, más espeso: un árbol cada 16 m;
+- el jardín de la pupa: helechos arborescentes cada 9 m.
+
+**La cuenta** (`PERCH`, nuestro): ningún hogar de insecto a más de **40 m** de una planta (un insecto de 1 cm ×400 mide
+4 m: diez largos suyos), y al menos una planta por cada **4** insectos del ajuste más alto de animales por persona (6:
+~100 insectos → ≥ 25 plantas). Hoy hay ~410 plantas. Prueba: `plantas-nave.test.ts` (cada especie, 200 hogares cada una;
+los cuatro lados de la isla con ≥ 15 % cada uno; el bosque con ≥ 40 árboles en 120 m), inventario §9.
+
+## §10 Fauna
+
+| Dónde | Qué | Prueba |
+|---|---|---|
+| Dentro, en la isla central y sobre ella | Insectos gigantes reales de Gilgit-Baltistán ×400 (regla de animales por persona), con sus colonias (colmenas, nidos, hormigueros y obreras) | inventario §10, `bioma.test.ts`; PX-51 |
+| Dentro, en el lago | Las larvas (§8) | §8 |
+| Fuera | Fauna y flora reales a tamaño real (§1) | §1 |
+
+Nunca al pie de los muros (2026-11-28 «he visto que haz puesto fauna en el anillo del borde… es incorrecto»): cada
+zona de la isla de fuera es el tramo del anillo de la isla central en su dirección (`hallGeo`). Prueba: inventario §10,
+`hall-geo.test.ts`. Detalle: [bioma-s3.md](bioma-s3.md), [carbonifero.md](carbonifero.md).
+
+**Se ven (2026-11-28, «no he visto a ningún insecto gigante, ¿dónde están?»)**: se dibujaban a su tamaño real de
+centímetros (la escena de los insectos no aplicaba ×400: `s3-carbon.ts` ahora usa `drawScale`), y en noviembre casi todos
+dormían o eran huevos y pupas. Ahora la nave tiene **su estación**: el año de Gilgit seis meses adelantado (`NAVE_SEASON`,
+ficción: la pirámide la alumbra y calienta; `naveBiome`), así que al llegar es finales de mayo dentro y ~85 % vuela. En
+reposo (de noche) los voladores se **posan en la copa** de la planta más cercana (`perchOf`, `PERCH_AT`).
+**La escala**: cada especie con su largo real con fuente (`INSECT_LENGTH`), todos ×400 desde la mosca de la fruta (1 m):
+mosca común 2,8 m, abeja 4,4 m, cucaracha americana 16 m, mantis 28 m. Nuevas: **mosca común** (*Musca domestica*) y
+**cucaracha americana** (*Periplaneta americana*). Con el Carbonífero retirado, los 68 animales de la regla (4 por
+persona) son todos insectos de Gilgit; hay ~410 plantas (≥ 1 por cada 4 del ajuste más alto). Prueba: `bioma.test.ts`,
+`hall-geo.test.ts`, `plantas-nave.test.ts`, inventario §10.
+
+## §11 Retirado a petición de Berón
+
+| Qué | Cuándo y cita | Prueba de que no vuelve |
+|---|---|---|
+| Starship (nodriza) inundada en el lago, con su pasarela, áreas y estación | 2026-11-28 «retira la nodriza» | inventario §11, `montana.test.ts` |
+| Cuevas en la cara sur (sustituidas por compuertas) | 2026-11-28 | `montana.test.ts` |
+| Globo de nubes (sustituido por la pupa) | 2026-11-26 | PX-51 |
+| Pisos en los troncos y sus puertas de tronco (los pisos pasan a los muros, sin perder ninguno) y el piso de madera alrededor de las salas de entrenamiento (sustituido por el piso especial) | 2026-11-28 «los pisos se deben pasar a nacer directamente de las paredes» | `montana.test.ts` |
+| Tabiques y puertas entre áreas de un piso (sustituidos por tarimas) | 2026-11-28 | inventario §5 |
+| Criadero en la isla central (sala propia `crianza` con insectario, colmena y tablón): pasa al piso de cría del santuario 1 adaptado (§5), con sus retos y el tablón | 2026-11-28 «solo deberíamos tener el de sanctuary1» | inventario §5, §11 |
+| Gigantes del Carbonífero (Arthropleura, cucaracha primitiva *Archimylacris*, Mazothairos, Meganeura, Meganeuropsis) y su banco de insectos pequeños, con su conducta (`carbonifero-conducta.ts`) y sus cuerpos; **la flora se queda** (§9) | 2026-11-28 «no es necesario traer los del carbonífero» | inventario §11, `carbonifero.test.ts` |
+| Andén de roca al pie de los muros (`entrenamiento:orilla`; quedan los muelles de las compuertas) | 2026-11-28 «he visto que quedó en anillos de tierra en el borde la pirámide, quitarlo» | inventario §11 |
+| Muelle de la pupa hasta el pie del árbol más cercano y su plataforma de tierra (la pupa pasa a la isla, sobre tarima) | 2026-11-28 «se solapa el camino y su plataforma, se supone que eso ya no debe existir» | inventario §7, §11; `pupa-abeja.test.ts` |
+| Suelo de tierra de la isla (pasa a hierba) | 2026-11-28 «debería ser de hierba no?» | inventario §3 |
+| Ramas de agua y puntas frutales de los árboles colosales (y sus plataformas); su copa solo en la punta (sustituida por ramas de glicinia a lo largo) | 2026-11-28 «los árboles colosales no tiene eso y nacen de la tierra bajo todo el agua» | inventario §11 (`FloorPlacer.noBranches`) |
+| Residencia en el muro norte (E17), con su estación de pie: se duerme en el piso de los castillos | 2026-11-28 «la residencia anclada en la pared se puede quitar» | inventario §11, §13 |
+
+## §12 Personas, retos, vuelos e interfaz
+
+| Elemento | Detalle | Prueba / recorrido |
+|---|---|---|
+| Entrenadoras | 16 con su oficio y turnos; entre estaciones de alfombras **vuelan solas y muy rápido** (marcha x6, 48 m/s, con la animación de vuelo `CubeFigure.fly`) en vez de subir a la alfombra; las alfombras siguen para ella (Berón, ronda 5) | [santuario3-puestos.md](santuario3-puestos.md); `adapters/three/s3-trainers.ts`; inventario §12; PX-46, PX-47 |
+| Retos de la iniciación (13 puestos + lanzamiento) | Cada reto trazado como compuesto químico real; Vista HUD / Vista panel y la cámara encuadra | `retos-trazos.test.ts`, inventario §12; PX-46–48 |
+| Helicóptero S-92 y vuelos entre islas | Aterrizaje a mano en el helipuerto | [aterrizaje.md](aterrizaje.md); PX-46 |
+| Lanzamiento y paso al santuario 6 | Falcon 9 / Dragon, cita con la Starship en órbita | [santuario3-lanzamiento.md](santuario3-lanzamiento.md); PX-48 |
+| **Historia: del 3 directo al 6** (ficción) | En modo historia Doménica pasa del santuario 3 directo al 6 (el 3 es la puerta del 6: su lanzamiento lleva allí), despidiéndose de los amigos que siguen a otros santuarios: Kushal sigue al 4 (`story/data/ruta.ts` `STORY_ROUTE`) | Berón ronda 5 «Domenica en modo historia pasará directo de sanctuary3 a sanctuary6… Kushal que seguirá a sanctuary4» | inventario §12 |
+| Interfaz | Mandos de la Switch (los botones mantenidos, en naranja), Tareas («+»), **Mapa** («−», antes «Áreas») con filtros, chip **«Personajes»** (las entrenadoras donde están; «Ir» va a ella) y alcance isla → edificio → piso, ventana de alfombras, etiqueta de la etapa de la pupa o de la larva, tablones del censo | [santuario3-escena.md](santuario3-escena.md); PX-45, PX-51 |
+
+## §13 Control gravitatorio y residencia en el piso de los castillos (ficción)
+
+| Elemento | Detalle | Petición | Prueba / recorrido |
+|---|---|---|---|
+| **Control gravitatorio** | ZR «Gravedad»: andar por paredes y techos (su abajo pasa a ser la normal, cámara y joystick con ella, transición suave); A despega y **vuela** (A sube, B baja; ◀ ▶ las **marchas x1, x3, x6, x9**, mostradas sobre el joystick, también **al correr** con B (x1 = esprint de 6,5 m/s; `domain/gears.ts`); animación del nado); se posa en lo que toca; apagado, cae. Fuera y dentro; las colisiones del mismo `WalkIndex`; el techo de la pirámide como campo de alturas (`ceilingAt`) | 2026-11-28 «los humanos pueden volar… caminar sobre las paredes… subproducto de su control gravitatorio»; «al volar existen velocidades… (x1, x3, x6, x9)» | `domain/gravity-control.test.ts`, inventario §13; [gravedad-s3.md](gravedad-s3.md) |
+| **Residencia: el piso de los castillos** | La cima de Ciencias del santuario 1 entera (losa, plaza, ring, jardín, 4 castillos con 30 aposentos), nacida del muro oeste a 30 m; «Tu cama» en un aposento libre (+8 h) y el reto de la rutina de sueño (`CAMPUS_IN_S1.residencia`); se llega con la alfombra «Copa», andando o volando | 2026-11-28 «tenemos el piso de los castillos de dormir naciendo de la pared… volver a importar el piso entero de sanctuary1» | inventario §13, `layout.test.ts` (cada máquina se alcanza a pie); PX-49 |
+
+**En otras ramas a la vez (2026-11-28)**: `s3-hud-misiones` (los paneles de
+ubicación como texto pequeño sin fondo en una esquina, como la primera interfaz de pilotaje; las barras de hambre,
+compañía y fuerza; misiones con el modal, el mapa y la flecha del microcosmos de Platón; la salida del microcosmos por el
+portal). Al fusionarlas, añadir aquí sus elementos y sus comprobaciones.
+
+![Pisos nacidos del muro norte y la isla central](../screenshots/s3w-isla-movil.png) ![El piso especial del entrenamiento](../screenshots/s3w-piso-especial-movil.png) ![Un piso del santuario 1 en el muro](../screenshots/s3w-piso-muro-movil.png)
+
+![Paneles de estación en los muros](../screenshots/s3m-paneles-movil.png) ![El techo acaba en punta; columnas hasta él](../screenshots/s3m-punta-movil.png) ![El lago claro: una larva en el fondo](../screenshots/s3m-lago-claro-movil.png)
+
+![La pupa sobre su tarima en la isla de hierba](../screenshots/s3i2-isla-pupa-movil.png) ![Un árbol colosal con ramas de glicinia, desde el fondo del lago](../screenshots/s3i2-glicinia-movil.png) ![El piso de los castillos con su losa y su plaza, en el muro oeste](../screenshots/s3i2-castillos-movil.png) ![Durmiendo en un aposento de los castillos](../screenshots/s3i2-durmiendo-castillos-movil.png)

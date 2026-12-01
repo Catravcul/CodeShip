@@ -33,6 +33,21 @@ export class VirtualStick {
     this.el.addEventListener("pointercancel", end);
   }
 
+  /**
+   * A short word over the stick, above its label, in the HUD corner's style (small, no background): a mode's value
+   * that the stick's moves depend on (sanctuary 3's flying gear, «x3»). Undefined takes it away.
+   */
+  tag(text: string | undefined): void {
+    let t = this.el.querySelector<HTMLElement>(".vs-tag");
+    if (!text) return void t?.remove();
+    if (!t) {
+      t = document.createElement("b");
+      t.className = "vs-tag";
+      this.el.appendChild(t);
+    }
+    if (t.textContent !== text) t.textContent = text;
+  }
+
   /** True while a finger or the mouse holds it. */
   get held(): boolean {
     return this.id !== null;

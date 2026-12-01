@@ -1,0 +1,349 @@
+# Changelog
+
+Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
+2026-11-18 está en git y en `docs/design/`.
+
+
+## 2026-12-01
+
+- **S3 → S6 tras acoplarse**: el 3 deja de dibujar, enseña la carga del 6 y suelta la GPU antes de recargar; PX-48
+  retiene la recarga (gancho de prueba) para capturar la cita sin chocar con ella (`docs/design/santuario3-lanzamiento.md`).
+
+## 2026-11-30
+
+- **S3, salto del reloj**: una entrenadora a medio camino de la comida ya no amanece en su puesto de mediodía; tras
+  el salto sus caminos se miden desde donde la pone su día (Lizmibet vuelve a la cámara hipobárica; PX-46,
+  `docs/design/santuario3-puestos.md`).
+
+## 2026-11-29
+
+- **Estación y Starship por dentro más ligeras**: las juntas de los bastidores, las tiras de luz y los marcos
+  amarillos de las escotillas se dibujan juntos (de 653 a 412 llamadas de dibujo en el soporte vital, PX-30).
+- **El pulpo gigante** nace ya con los brazos abiertos al 66 % del globo, sale por abajo al mar y es **miembro del
+  santuario**: ciclo de vida de pulpo, 12 lecciones (hablar, dibujar, su entrenamiento) y luego su jornada (guardias,
+  depredadores marinos, revisar los árboles); el siguiente huevo, una hora después ([pulpo-gigante.md](docs/design/pulpo-gigante.md)).
+- **Iniciación completa** (15 pasos): sentada en la silla y tumbada a lo largo de la camilla; tras la Academia, la
+  Magnate te lleva a yoga (upa-yoga de cuello), luego la República, la cocina por mayor y el **Liceo de Aristóteles**,
+  nuevo microcosmos con la Ética a Nicómaco ([microcosmos.md](docs/design/microcosmos.md)).
+- **Iniciación del santuario 1**: el examen de llegada de Cold Sanctuary en 8 retos de equipo con el médico de turno
+  (ella, paciente; él, su parte paso a paso) y la primera virtualización a la Academia ([santuario1.md](docs/design/santuario1.md) #135).
+- **Platón compañero**: en la Academia la historia es su vida; Doménica pregunta y él responde haciéndolo. Al acabar,
+  **la República**: Calípolis, nuevo microcosmos con su ciudad, sus clases, su crianza común y su caverna
+  ([microcosmos.md](docs/design/microcosmos.md)).
+## 2026-11-29
+
+- **Santuario 3, las larvas del lago en lechos** (PX-51): viven juntas en cuatro lechos del fondo con todas sus especies, en lugar de sueltas por todo el anillo (al bucear se veía una sola); PX-51 rodea el mostrador de la cocina del concentrado para llegar al tablón del criadero, y los recorridos escriben en el registro el presupuesto que hace fallar uno ([larvas-lago.md](docs/design/larvas-lago.md)).
+- **Santuario 3, recorridos del CI al día** (PX-45, PX-49, PX-51): ya no cae al lago atravesando un piso al rozar la esquina de un mueble (`free-walk.ts`, solo se cae desde un borde); en la cubierta negra de un árbol colosal el cartel dice «Base de …»; los edificios del santuario 1 de la nave se dibujan cocidos por edificio y material (de 662 a ~400 llamadas de dibujo en una sala); los recorridos miden la velocidad con el reloj del juego, van al lago desde la orilla de la isla y miden los insectos por su copia ([montana-hueca.md](docs/design/montana-hueca.md), [edificios-y-pisos.md](docs/design/edificios-y-pisos.md) E13).
+
+## 2026-11-28
+
+- **Santuario 3, los insectos gigantes se ven** (ronda 5): se dibujaban a su tamaño real en centímetros (la escena no aplicaba ×400) y en noviembre casi todos dormían; ahora van ×400 desde su largo real con fuente (mosca de la fruta 1 m, mosca común 2,8 m, cucaracha americana 16 m; nuevas: mosca común y cucaracha americana), la nave tiene su estación (el año de Gilgit seis meses adelantado: dentro es finales de mayo) y de noche se posan en la copa de las plantas. Gigantes del Carbonífero retirados (su flora se queda). El criadero de la isla pasa al **piso de cría del santuario 1** adaptado: cebos (fruta, néctar de jarabe, polen, miel), cocina del concentrado y recinto de la educación, con dos retos nuevos ([santuario3-estructura.md](docs/design/santuario3-estructura.md) §5, §10, §11).
+- **Santuario 3, murales y sistema solar** (ronda 5): cuatro murales por muro, de tres registros, con 49 escenas reales de siete culturas: Egipto en el muro norte (la pesada del corazón, Nefertari, Nebamun, Sennedjem… con dioses con cabeza de animal y muros llenos de jeroglíficos de Gardiner), el friso del Partenón (los doce dioses sentados, cada uno distinto, y la procesión) e Inca (cantería, hornacinas, tocapus) en el sur, Bonampak y Teotihuacan en el este, Ajanta y Dunhuang en el oeste; el sol en el vértice del techo con los planetas y los asteroides del santuario 6 en sus órbitas reales de JPL por las cuatro caras; nota de historia: Doménica pasa del 3 directo al 6 y Kushal sigue al 4. Sigue en dos llamadas de dibujo ([montana-hueca.md](docs/design/montana-hueca.md), [santuario3-estructura.md](docs/design/santuario3-estructura.md)).
+- **Santuario 3, isla y árboles colosales** (ronda 5): la pupa de la abeja, montada en la isla sobre una tarima (sin el muelle ni la plataforma que se solapaban); la isla y el jardín de la pupa, de hierba; sin el andén de tierra al pie de los muros; los árboles colosales nacen del fondo del lago, sin ramas de agua ni puntas frutales, con ramas de glicinia y racimos colgantes a lo largo; la residencia del muro norte se retira: se duerme (+8 h) en el piso de los castillos (cima de Ciencias del santuario 1, en el muro oeste), que ahora se ve con su losa, su plaza, su ring y su jardín ([santuario3-estructura.md](docs/design/santuario3-estructura.md) §11, [montana-hueca.md](docs/design/montana-hueca.md)).
+- **Mapa, marchas al correr y entrenadoras que vuelan** (ronda 5): «Áreas» se llama **Mapa** en todos los niveles, con un chip **«Personajes»** que lista a los humanos donde están e «Ir» a cualquiera ([areas.md](docs/design/areas.md)); las marchas x1–x9 también **al correr** con B en los santuarios 1 y 3 (una escalera compartida, `domain/gears.ts`; [gravedad-s3.md](docs/design/gravedad-s3.md)); los botones mantenidos del mando (A «Subir», B «Bajar») se ponen naranjas ([hud.md](docs/design/hud.md)); en el santuario 3 las entrenadoras vuelan solas y muy rápido entre estaciones en vez de usar la alfombra ([santuario3-estructura.md](docs/design/santuario3-estructura.md) §12).
+- **Santuario 3, Tareas otra vez a mano en el móvil**: con el mando, «＋» abre Misiones y Tareas quedaba oculto (era un botón «del mando»); ahora Tareas sigue en el menú árbol, como dice [hud.md](docs/design/hud.md). Recorridos PX-45, PX-46, PX-49 y PX-51 al día.
+- **Santuario 3, pisos nacidos de los muros e isla central**: los 18 pisos del santuario 1 (tal cual, con sus anillos, tornapuntas y estaciones) y la cima de Ciencias nacen de los muros de la pirámide, 2 por nivel en molinete, sin puertas de tronco; los siete edificios son árboles colosales que sirven de columnas hasta el techo (corteza, raíces y copa); las salas de entrenamiento, juntas en un piso especial con su plataforma de acero, llena, en el muro norte; la fauna, la flora y el criadero, en una isla central alrededor de la pupa (el andén de los muros queda sin fauna; las larvas, en el lago alrededor de la isla); tabiques entre áreas sustituidos por tarimas ([montana-hueca.md](docs/design/montana-hueca.md), [santuario3-estructura.md](docs/design/santuario3-estructura.md), `data/pisos-pared.ts`).
+- **Santuario 3, muros de la nave menos cargados y con arte**: paneles de estación de 40 m (uno por baldosa, antes 2 × 2 en 24 m); un registro a 80–160 m con placas a intervalos (tres por muro, dos en el norte a los lados de la residencia): jeroglíficos reales de la lista de Gardiner en el centro y los doce olímpicos del friso del Partenón en relieve a los lados; una greca de cornisa; y en la cara norte del techo, la que se ve al entrar, paneles juntos que forman el sol y sus ocho planetas. Dos llamadas de dibujo y un lienzo para todo ([montana-hueca.md](docs/design/montana-hueca.md), `data/muros-nave.ts`).
+- **Personajes con cara, cuerpo y ropa de sus diseños**: piezas esculpidas en lugar de cubos (cara con ojos, cejas, labios,
+  nariz y orejas; pelo por estilo; ropa por prenda) sobre el mismo esqueleto de 19 articulaciones, así que todas las
+  posturas de yoga siguen igual. Nevaeh y Kushal según sus hojas de diseño, Doménica según su retrato y 22 personas del
+  santuario según las fotos de Berón. **Saltos** que la llevan de verdad: en el sitio, de longitud andando y corriendo,
+  y desde el borde de un piso al vacío ([personajes.md](docs/design/personajes.md)).
+- **Santuario 3, marchas de vuelo y animación**: volando, ◀ ▶ del mando bajan y suben la marcha (x1, x3, x6, x9: de 8 a
+  72 m/s) y la marcha se ve sobre el joystick «Moverse»; al posarse las flechas quedan libres y la marcha se recuerda.
+  Frenada fuerte (de x9 a parada en <1 s) y movimiento en subpasos para no atravesar paredes. Vuela con el nado del
+  cuerpo de cubos, tendida en su dirección; en x6 y x9 con los brazos adelante; quieta, flota
+  ([gravedad-s3.md](docs/design/gravedad-s3.md)).
+- **Santuario 3, control gravitatorio** (ficción): ZR «Gravedad» lo enciende; andando contra una pared o un techo su
+  abajo pasa a ser esa superficie (cuerpo, cámara y joystick giran con transición suave), A despega y **vuela** (A sube,
+  B baja), se posa en lo que toca y, apagado, cae. La **residencia** es ahora un piso gigante en el **muro norte** de la
+  nave, del suelo al techo, con las habitaciones del santuario 1 sobre el muro; se llega volando o por la pared y se
+  duerme en su litera ([gravedad-s3.md](docs/design/gravedad-s3.md), regla E17).
+- **Santuario 3, montaña v4**: dentro, paredes y techo con paneles como la estación espacial; el techo es una pirámide
+  que acaba en punta (~52°); luz ambiental pareja de todos lados, también bajo el agua; el lago, claro, deja ver otra vez
+  las larvas; jardín de tierra con helechos gigantes alrededor de la pupa y plantas por toda la orilla (una percha para
+  cada insecto a ≤ 40 m); los edificios sin piso gigante llegan al techo como columnas; sin Starship. Nuevo documento
+  canónico con su prueba de inventario ([santuario3-estructura.md](docs/design/santuario3-estructura.md)).
+- **HUD como el primero de pilotar y las necesidades de vuelta**: la línea de lugar va sin fondo, en letra pequeña
+  arriba a la izquierda, y debajo Saciedad, Compañía y Fuerza física de Doménica en los santuarios 1, 3 y 6 y en el
+  microcosmos. **Misiones con la guía del microcosmos** (plano de colores, «Ir», flecha y haz) en el 1 y el 3 (la
+  iniciación). **Microcosmos**: el portal ofrece «Salir por el portal» y ya no congela el juego al salir
+  ([hud.md](docs/design/hud.md)). Las necesidades se guardan en la partida del 1 (que ahora se guarda y se reanuda) y
+  del 3, como en el 6 ([partidas.md](docs/design/partidas.md)).
+- **Santuario 3, la abeja de la pupa**: la larva ya no se sale de la celda: es una C segmentada en el fondo que crece
+  hasta llenarlo; la prepupa se desenrosca y se pone de pie con la cabeza al opérculo y la pupa se forma dentro; las alas
+  se despliegan al salir. Prueba que cada caja de cada etapa cabe en la celda ([pupa-abeja.md](docs/design/pupa-abeja.md)).
+- **Santuario 1, el pulpo crece**: tras nacer crece en el globo (paralarva, asentamiento, subadulto, adulto) hasta que
+  sus brazos abiertos miden el 66 % del diámetro del globo; luego otro huevo ([santuario1.md](docs/design/santuario1.md)).
+- **Santuarios 1 y 3, ajustes de Tareas, Áreas y Alfombras**: solo Viaje/Teletransporte; sin filtro de isla, vehículo ni
+  edificio, las listas enseñan todo el santuario con sus chips de categoría (opción compartida `wholePlace`; el 6 sigue
+  con nodriza/estación) ([areas.md](docs/design/areas.md)).
+- **Santuario 3, retos dibujados**: botón **Vista HUD / Vista panel** como en el resto de retos; la cámara encuadra la
+  escena en la franja que deja libre cada vista; los servicios del campus (la clase del aula y los demás) encuadran a
+  Doménica y representan cada paso; en panel cabe entera, y en el simulador de Dragon su cabeza ya no tapa la pantalla ([retos-trazos.md](docs/design/retos-trazos.md); capturas
+  `docs/screenshots/s3-reto-aula-{panel,hud}-movil.png`).
+- **Santuario 3, dentro de la montaña**: las colonias de los insectos gigantes (colmenas, nidos, hormigueros y sus
+  obreras) en la orilla de la nave; el **tablón del censo de la nave** en el criadero (insectos gigantes, Carbonífero y
+  larvas del lago por etapa) y el de la cabaña de fuera con la **fauna real**; memoria medida al entrar y andar (sin
+  fugas; la caché de la rejilla del paseo con tope). [montana-hueca.md](docs/design/montana-hueca.md)
+- **Santuario 3, la montaña por dentro es otra escena**: en lugar de cuevas, tres **compuertas** de acero en la cara sur
+  (botón naranja «Entrar»/«Salir»; pantalla de carga al pasar); dentro, una **nave excavada** de 1280 m de lado y 40 m bajo
+  el mar con **los edificios del santuario 1 tal cual** (el mismo código: `buildTowers`) y dos edificios-árbol más con los
+  **pisos de entrenamiento de astronautas** (NBL, SVMF, centrífuga, supervivencia, simuladores, robótica, control,
+  gimnasio, trajes, centro médico) y el **criadero de insectos gigantes**; los servicios (dormir, comer, clínica, aulas…)
+  en los pisos del santuario 1 que los hacen. Las alfombras de compuertas, pies, copas y Starship abren **Áreas de la
+  nave** y vuelan directo (una ruta por viaje, ≤ 5 ms); las de un piso, a su edificio. Los **insectos gigantes**, el
+  Carbonífero y la pupa, dentro; sobre la montaña vuelve su **fauna real** ([montana-hueca.md](docs/design/montana-hueca.md)).
+
+## 2026-11-26
+
+- **Santuario 3, aterrizaje a mano**: el rotor del S-92 es un disco arriba (bajo él solo el fuselaje) y la manga y los focos
+  del helipuerto del campus se apartan: desde todo el círculo de toma se posa; antes se quedaba colgado sobre la cubierta si
+  bajaba a más de ~5,7 m del centro, con el rotor «tocando» el surtidor o la máquina de navegación
+  ([santuario3-puestos.md](docs/design/santuario3-puestos.md)).
+- **Santuario 3, la pupa, el Carbonífero y el lago**: el globo de nubes da paso a una celda gigante translúcida en el
+  centro de la pirámide, entre los árboles colosales, donde una obrera de *Apis cerana* pasa de huevo a adulta; se llega
+  andando por un muelle desde la cubierta del árbol más cercano y está en Áreas ([pupa-abeja.md](docs/design/pupa-abeja.md)).
+  Al pie noreste y en la cima, un bosque del Carbonífero (Lepidodendron, Sigillaria, Calamites, Psaronius, Cordaites)
+  con Meganeura, Meganeuropsis, Arthropleura, Mazothairos y cucarachas primitivas a tamaño fósil, con su cadena en el
+  censo ([carbonifero.md](docs/design/carbonifero.md)); en el fondo del lago, ninfas de libélula y efímera y larvas de
+  tricóptero y quironómido con su ciclo real ([larvas-lago.md](docs/design/larvas-lago.md)).
+- **Santuario 3, montaña hueca v2**: capa de tierra delgada (hueco de 516 m y 331 m de alto), cuevas cortas a la medida
+  del mayor insecto + 2 m, centro libre para la pupa; **las estaciones de alfombras son las del santuario 1** (botón
+  «Volar» con la Y, ventana de mapa con sus destinos, alfombras flotando y planetario; código compartido); pisos sin
+  paredes ni tejado y caída libre por el borde; los árboles gigantes parecen árboles (corteza, ramas, hojas, frutos y
+  flores) ([montana-hueca.md](docs/design/montana-hueca.md), reglas E13–E16 en
+  [edificios-y-pisos.md](docs/design/edificios-y-pisos.md)).
+- **Mandos**: con ratón, el clic en un botón del mando que abre una tarjeta ya no cae en la escena y no la hace andar a otra
+  máquina (el Y del puesto del comandante, junto a la escotilla delantera del LM, la mandaba a la escotilla).
+
+## 2026-11-25
+
+- **Santuario 3, montaña hueca**: la montaña es una pirámide hueca con tres cuevas sobre un lago de 4 m; cuatro árboles
+  gigantes hasta el techo llevan en sus pisos el entrenamiento y los servicios del campus (residencia con cama para
+  dormir, restaurante para comer, clínica, aulas, biblioteca, laboratorio, crianza, huerto, taller, asambleas); alfombras
+  entre estaciones; un Starship inundado para nadar; luz pareja sin sombras ([montana-hueca.md](docs/design/montana-hueca.md),
+  reglas indexadas en [edificios-y-pisos.md](docs/design/edificios-y-pisos.md)).
+- **Santuario 3: los retos se dibujan** como con una varita mágica: cada reto es un compuesto real (H₂O en la NBL, O₂ en la
+  hipobárica, TEA en la cuenta atrás…) que se traza letra a letra con el dedo, con su aspecto (gotas, burbujas, cristales
+  cúbicos…) y su molécula al final; los pasos del puesto siguen animándose ([retos-trazos.md](docs/design/retos-trazos.md)).
+- **Mandos alrededor de los joysticks** (todos los botones de la Switch en dos anillos alrededor de «Moverse» y «Mirar»,
+  también en 0 g), **la Y dice el reto en una palabra** («Boxeo», «Cocina», «Natación», «Hipoxia»: `retoWord`) y
+  **pantalla de carga en los santuarios 3 y 6**, regla para todos ([reglas.md](docs/design/reglas.md) §5,
+  [ux-acciones.md](docs/design/ux-acciones.md)).
+- **Santuario 3, insectos gigantes**: la fauna de la Isla de las alturas son 15 insectos reales de Gilgit-Baltistán
+  ×400 (la mosca de la fruta mide 1 m), con cadena viva, vuelos reales, colonias y la regla de **animales por persona**
+  del santuario 1; y el **globo de nubes** al sur de la isla, donde se nada hasta una abeja asiática gigante que se
+  desarrolla de huevo a adulta (ajuste «Duración del desarrollo de la abeja») ([bioma-s3.md](docs/design/bioma-s3.md),
+  [globo-nubes.md](docs/design/globo-nubes.md)).
+
+## 2026-11-24
+
+- **Hábitat acuático (AQH)**: en sus retos la cámara encuadra las cámaras, sus manos y la tableta que lee, sobre la hoja
+  (PX-20 en rojo en CI desde el 23) ([equipos.md](docs/design/equipos.md)).
+- **Cima de la Residencia** en lo alto de Ciencias: 4 **castillos** con aposentos, escaleras, redes y **toboganes reales**
+  al **ring de almohadas**, **guerra de almohadas** con tesoros, jardín al borde; **reglas de organización** de edificios
+  y pisos por cálculo; la pecera, en Informática ([organizacion.md](docs/design/organizacion.md)).
+- **Pulpo que se desarrolla hasta nacer** en el globo (estadios reales, duración en Ajustes); **caída** desde los bordes
+  también en diagonal; **literas** sin tobogán; **una sola gran pecera** de simulación en la plaza (entran muchos), los
+  **retos de equipo** en la estación de alfombras; **pantalla de carga**; **ropa** de trabajo según el horario.
+- **Microcosmos de Platón, segunda pasada**: arte y detalle (columnas, pinturas, estatuas, vasos, tejados), el Museo
+  rehecho, cámara con zoom y giro en los retos, animaciones por paso, ventana de misiones con plano, baliza y flecha,
+  portal de vuelta, ropa de época.
+- **Lista de revisión en vivo** ([qa/revision-en-vivo.md](docs/qa/revision-en-vivo.md)).
+
+- **Santuario 1, todos los retos propios**: los 216 objetos que compartían reto tienen ya el suyo, con fuente y animación por paso.
+- **El embrión del globo es un pulpo** en su huevo, a punto de eclosionar.
+- **Una máquina de simulación en cada piso**, y desde cualquiera se entra a todos los microcosmos.
+
+## 2026-11-23
+
+- **Diálogos en la Academia**: «Hablar con…» cada persona de la historia, como reto de código con fuentes
+  ([microcosmos.md](docs/design/microcosmos.md)).
+- **Santuario 1, retos propios (2.ª tanda)**: 38 objetos del hospital, el hospital veterinario y la guardia con su reto
+  propio y su animación por paso (`data/retos-objetos-2.ts`); los objetos que comparten reto bajan de 255 a 216.
+- **Microcosmos: la Academia de Platón** (Atenas, verano de 360 a. C.), desde la máquina de la sala de asambleas: palestra,
+  Museo, exedra, olivar sagrado, acequia, el Dromos con sus tumbas y su carro, la casa de Platón; Platón, sus discípulos y
+  doce familias que viven su ciclo de vida; una historia de 8 pasos con 6 retos. Se carga al entrar y se libera al salir.
+- **Santuario 1, máquina de simulación (fase 2)**: la pecera de Cold Sanctuary en Salas, el restaurante y la
+  asamblea, con su entrada animada (máscara, puertas, flotar en estrella, cámara alrededor); retos de área en equipo
+  (ensayo de la banda, servicio del restaurante) con otros personajes en sus papeles y la recompensa para todos.
+- **Santuario 1, retos por objeto (fase 1)**: cada instrumento, saco, máquina del gimnasio y puesto de cocina con su
+  reto propio; cada paso con su animación, que sigue hasta el siguiente paso; guitarra, bajo, baquetas y guantes en
+  las manos; la estación del saco ya mira al saco; zoom y giro de la cámara en el reto, y encuadre según la vista.
+  [docs/design/santuario1.md](docs/design/santuario1.md) #110–115
+
+## 2026-11-22
+
+- **Santuario 1, duodécima lista**: se puede saltar de todos los pisos y anillos (test); gimnasio lleno (2-3 de cada
+  tipo); piso de combate; baile latino junto al ballet; regla de distribución sin grandes huecos; filtro de áreas al
+  día; los 80 modelos pendientes de realismo rehechos; se nada dentro del globo, que vuelve a ser una esfera; ajuste
+  «Animales por persona» (4). [docs/design/santuario1.md](docs/design/santuario1.md) #101–109
+- **Santuario 1, undécima lista**: el globo sigue la forma del mar entre casquetes (pixelado, 6/10 en su pie) con el
+  embrión en azules y verdes; bases cuadradas; pisos por afinidad (23); asambleas con una guardia realista; aula en la
+  plaza; literas al doble de alto con escalera para trepar; carne cultivada rehecha; revisión de realismo con puntaje
+  (`realismo.ts`); la luz bajo el agua según la profundidad; control de rendimiento.
+  [docs/design/santuario1.md](docs/design/santuario1.md) #86–100
+- **Santuario 1, décima lista**: globo de agua de 240 m con un embrión en el centro sobre el reloj de arena (sin
+  aristas); bases redondas más pequeñas; árboles a la mitad de distancia de los casquetes; todos los pisos del tamaño
+  de la cocina con más espacio para correr (crossfit con calistenia, aula con más sitio entre pupitres); rejilla de
+  madera cada 4 m (ajuste «Rejilla de madera»); el agua clara deja ver el cielo; día y noche con amanecer, atardecer,
+  estrellas y luna; alfombras al doble de velocidad, acelerando y frenando como un coche.
+  [docs/design/santuario1.md](docs/design/santuario1.md) #76–85
+
+## 2026-11-21
+
+- **Mapa en anillos del santuario 1**: en el centro, un mar circular de 120 m de radio para las ballenas, con un reloj de
+  arena de agua de 80 m y encima una pirámide invertida de agua más ancha que el mar (ballenas, delfines y focas
+  nadan en ella); alrededor, los casquetes y la isla; en el borde, los 6 árboles, cada uno sobre su base negra en el
+  mar con 10 m de cubierta y su estación de alfombras. [docs/design/santuario1.md](docs/design/santuario1.md) #71–75
+
+- **Edificios árbol para los miembros que hay**: 33 pisos en lugar de 63 (un gimnasio, una sala de yoga, un aula, una
+  sala de música, un estudio de ballet, dos salas de artes marciales, un hospital, cría con carne cultivada, un
+  laboratorio por ciencia, un huerto vertical); los amplios, guardados (`TOWERS_AMPLIOS`, rama
+  `edificios-amplios`). Los pisos solo nacen del tronco, dos por nivel, sin patas y apoyados en el tronco con tornapuntas diagonales; las ramas solo van a
+  las puntas, otra vez del tamaño de Cold Sanctuary; armazón de madera en tronco y ramas para orientarse nadando;
+  aros de puerta delgados y suelos, aros y armazón de madera con textura de tablas.
+  [docs/design/santuario1.md](docs/design/santuario1.md) #64–70, [docs/design/reglas.md](docs/design/reglas.md) §2.7
+
+## 2026-11-20
+
+- **Mando**: tras pulsar la Y, el siguiente toque en la tarjeta ya no se pierde (solo se anula el clic del mismo dedo, donde estaba). [docs/design/ux-acciones.md](docs/design/ux-acciones.md)
+- **Calistenia, parkour y crossfit en tres pisos** con su tamaño real (revisión de realismo aplicada).
+  [docs/design/santuario1.md](docs/design/santuario1.md) #63
+
+- **Alfombras que no atraviesan nada**: cada estación con su carril de aire libre; las de los pisos vuelan por su
+  edificio, las de copa y pie entre edificios; estaciones de piso como rellanos que salen del borde, alcanzables desde
+  la puerta; alfombras y orrery más bajos; la cámara ya no cambia el vuelo. Árboles más anchos (tronco ×1,5, ramas ×2)
+  por la regla del submarino más grande, sin suelo bajo el tronco. Yoga en 8 pisos de una clase. Esferas de mapas más
+  pequeñas y asteroides de decoración. [docs/design/santuario1.md](docs/design/santuario1.md) #54–63
+
+- **Alfombras en cada piso**: una estación en cada piso, copa y pie, con dos alfombras que flotan en ondas y un orrery
+  de luz encima; al pisarla, «Volar» abre la ventana de mapa con sus destinos y su propio ajuste de viaje. Ballet en
+  dos estudios reales; ramas rectas con aros de luz, agua clara y corriente; mapas de las ventanas sin joystick ni
+  botones, dibujados como la pantalla de inicio; 9 pisos medio vacíos rehechos. Reglas con tests.
+  [docs/design/santuario1.md](docs/design/santuario1.md) #47–53
+
+- **Árbol espacioso**: por nivel, 2 pisos grandes o 4 pequeños (uno por lado), cada pequeño al final de su rama en la
+  punta; ningún pequeño encima de otro. Artes marciales en cuatro pisos: karate, kickboxing, MMA y judo.
+  [docs/design/santuario1.md](docs/design/santuario1.md) #44–46
+- **La Y del mando abre la tarjeta sin pulsar lo de debajo**: el mismo toque ya no sube por la escotilla ni abre la
+  pantalla que la tarjeta pone bajo el dedo; bajo la Y solo «Reto» (o «Cerrar»), como los demás botones.
+  [docs/design/reglas.md](docs/design/reglas.md)
+- **Cuarta lista del santuario 1**: la cocina del restaurante con su equipo reconocible; ya no se cae por el suelo al
+  terminar un ejercicio; los pisos pequeños al final de su rama, dos por lado a la misma altura; se sale del tronco
+  por cualquier punto de la puerta; nadando en 1.ª persona se ve el agua; casquetes con nieve, sastrugi, montículos y
+  grietas de marea, a su grosor real. [docs/design/santuario1.md](docs/design/santuario1.md) #37–43
+- **Santuario 3: la Isla de las alturas** sustituye a la isla subantártica: una montaña gigante del Karakórum de Hunza
+  con sus 6 cinturones reales, cantiles con repisas para trepar (X), una garganta y senderos; íbices, markhores, bharales,
+  marmotas que hibernan, pikas, leopardo, buitres, quebrantahuesos y 28 especies en una cadena alimenticia genérica;
+  Áreas por isla → cinturón; métodos de campo del Himalaya en la mesa. [docs/design/bioma-s3.md](docs/design/bioma-s3.md)
+- **Gimnasio: cada ejercicio sobre su máquina**: sentada en el asiento, boca abajo en el femoral, en la cinta, bajo la
+  barra… (`data/estaciones.ts`), poses corregidas y un reto por aparato; revisadas en vivo las ~45 máquinas.
+  [docs/design/santuario1.md](docs/design/santuario1.md) #32
+- **Música y aulas rehechas de cero**: 5 salas de música y 7 aulas (una por materia), cada una su piso con su equipo
+  real, pasillo central y su reto; los pisos pequeños van dos por lado del árbol. #33–35
+- **El reto en el botón Y del mando** (todos los niveles): naranja con «Reto: …» al acercarse; sin el botón de arriba. #36
+
+## 2026-11-19
+
+- **Retos y Áreas iguales en todos los niveles**: el botón naranja de una máquina con retos (santuario 3 y naves) dice
+  «Reto: <cosa>» y abre el reto, o la elección de reto si hay varios o está cerrado (con «Ver la máquina» si tiene más
+  botones), como en el santuario 1; el reto se ve con la misma lente y el mismo foco (`reto-focus.ts`) en todos; Áreas
+  tiene el mismo alcance por jerarquía (santuario 3: isla → edificio → piso; naves: vehículo → módulo o cubierta).
+- **Santuario 3, bioma a su densidad real**: la colonia de papúas con cientos de aves y nidos a 1 m, la playa llena de
+  lobos marinos (80 crías por 100 m), un harén de elefantes marinos y el tussac a 650 matas por hectárea; cada animal
+  de la cadena representa a muchos (×50 los papúas), cuerpos de cubos cerca y cajas lejos. Nidos de piedras con huevos
+  en noviembre, pollos de albatros en su nido de barro en invierno, petreles en sus grietas; muda de papúas y elefantes
+  marinos. El censo da el kril en toneladas («≈ 800 000 t») y cabe en 390 px. En la cabaña, la mesa de campo: contar
+  los nidos y anillar pollos de albatros como retos reales. [docs/design/bioma-s3.md](docs/design/bioma-s3.md)
+
+- **Mismos mandos en todos los niveles**: el santuario 3 y las naves (cubiertas de la Starship, estación, cabina del LM) usan los
+  mandos de la Switch del santuario 1 (zoom en la cruceta, + Tareas/Misiones, − Áreas, captura Vista, inicio Ajustes; en el 3,
+  correr, saltar, trepar y caer de un borde como en el 1; en 0 g esos salen apagados), el mismo botón naranja «Reto: …» y
+  filtros de categoría en las Áreas del 3. Un solo código: `ui/game-pad.ts`, `ui/interaction.ts`, `application/free-walk.ts`.
+  [docs/design/ux-acciones.md](docs/design/ux-acciones.md)
+
+- **Santuario 3, bioma subantártico**: una isla como Bird Island con 23 especies (tussac, musgo, kelp, kril, peces,
+  papúas, albatros, págalos, lobos y elefantes marinos, foca leopardo…) en una cadena alimenticia viva: nacen en su mes
+  real tras aparearse, crecen, cazan, pasan hambre y mueren de viejos; censo en la estación con el botón naranja.
+  `fauna` gana plantas como comida (`forage.ts`). [docs/design/bioma-s3.md](docs/design/bioma-s3.md)
+
+- **Santuario 1 terminado para revisar**: quillas de fotobiorreactores bajo las ramas del Árbol de los Campos; el
+  iceberg a la deriva es sólido; ballet y dojo abiertos (sin obras), con retos de barra y de saco y sus animaciones
+  (plié, tendu, relevé, guardia, golpe). [docs/design/santuario1.md](docs/design/santuario1.md)
+
+- **Santuario 1, pisos desde la exportación de Unity**: gimnasio con piezas reales (máquinas de placas, jaula, bancos,
+  mancuernas, parkour, botiquín, materiales de obra); ballet, dojo y aula con lo que faltaba (barras portátiles, caja de
+  resina, makiwaras, acolchados, primeros auxilios, ábaco, astrolabio, quipu y esfera armilar); refugio de aves del
+  veterinario; cada terraza de la residencia con su frutal (sandía, frutilla, piña…); los seis métodos del mundo en el
+  Huerto; punto de cuidados de los frutales en cada punta y la sala de la experta; la fachada de fotobiorreactores de
+  espirulina (Árbol de los Campos y Ciencias) con su reto; el iceberg a la deriva se mueve; cámara más abierta en los
+  retos de máquinas altas. [docs/design/santuario1.md](docs/design/santuario1.md)
+
+- **Rivalidad entre machos (`fauna`)**: en el celo, dos machos junto a una hembra se la disputan como su especie
+  (bueyes almizcleros chocan las cabezas, renos las cuernas, morsas los colmillos); gana el más fuerte y el otro se va.
+  [docs/design/fauna.md](docs/design/fauna.md)
+
+- **Celo y cortejo (`fauna`)**: cada especie entra en celo en su época real (partos − gestación), busca pareja y
+  corteja con su conducta real; solo nace una cría donde una hembra se apareó. [docs/design/fauna.md](docs/design/fauna.md)
+
+- **Animales inteligentes (módulo compartido `fauna`)**: deseos de Cold Sanctuary (hambre, cansancio, miedo) y
+  cadena alimenticia por stats. En el santuario 1 los lobos cazan en manada, las orcas cazan focas y pingüinos, el oso
+  focas; las presas huyen, y la cazada deja su sitio hasta su época de partos. Las liebres huyen de Doménica. El 3 lo
+  reutiliza para su bioma. [docs/design/fauna.md](docs/design/fauna.md)
+
+- **Santuario 1, animales vivos**: crecen día a día, mueren de viejos y nacen crías en la época real de su especie;
+  hacen lo de su etograma (descansar, acechar, pacer, patrullar, apiñarse) y las crías siguen a su madre; el submarino
+  de obra baja por su tronco y va bajo el hielo a la laguna. [docs/design/santuario1.md](docs/design/santuario1.md)
+
+- **Viajes en marcha en la partida**: recargar a medio crucero a Bennu (o a medio salto programado de la Starship) y
+  «Continuar» sigue el viaje donde estaba, en marcha y con «Trayecto», en vez de aparecer en el destino; con la Starship
+  de viaje el módulo no se desacopla (el interruptor dice por qué). [docs/design/partidas.md](docs/design/partidas.md)
+
+- **Santuario 1, tercera lista**: cada máquina con su animación (jalón al pecho ya no corre) y una tabla de
+  animaciones por categoría con los retos y pasos que las lanzan; troncos de agua abiertos al mar (focas y pingüinos
+  suben), entrar a un piso nadando desde cualquier punto, pisos sin barandilla, nado y vista azul bajo el agua; el
+  botón de inicio abre los ajustes; parqueaderos de alfombras en copa y pie; ciclos de vida reales (crías, jóvenes y
+  adultos a su tamaño); Kushal, Nevaeh, Sadhguru y Neo. [docs/design/santuario1.md](docs/design/santuario1.md)
+
+- **Tarjetas de máquina en el móvil**: suben por encima del «−» / «+» redondos del joystick de mirar, que ahora están encima de él. [docs/design/reglas.md](docs/design/reglas.md)
+
+- **Santuario 1, realismo y mandos**: correr es un sprint a tope (6,5 m/s, rodillas altas, brazos a 90°, la vista se
+  abre) y saltar un salto de 50 cm (agacharse, impulso, recoger, amortiguar), y en 3.ª persona ella mira hacia donde
+  corre; los botones generales pasan al mando (+ Misiones, − Áreas, captura Vista, inicio Menú); el hospital, los
+  laboratorios y la carne cultivada con el equipo de la escena exportada de Unity y forma real en cada equipo; la
+  Mecánica (vacía en Cold Sanctuary) es un taller real de tractor, barca y submarino con sus retos.
+  [docs/design/santuario1.md](docs/design/santuario1.md)
+
+- **Santuario 1, 2.ª lista**: mandos con todos los botones de la Switch (zoom en la cruceta); Áreas con Automático,
+  cada edificio por su nombre y cada casquete, el edificio dibujado; cada persona con su cara, pelo, ropa y estatura
+  (de Cold Sanctuary); el personal hace los pasos de su trabajo; los retos enfocan la animación; catálogo de iconos
+  (`ui/icon-catalog.ts`). [docs/design/santuario1.md](docs/design/santuario1.md)
+
+- **Santuario 1, pedidos del 19-nov**: botón naranja de interacción (también en las naves) con retos reales en
+  máquinas, plantas y animales; ventana Misiones con la jornada y recompensas; Áreas en esferas con filtros y ajustes
+  santuario/casquete/edificio; mandos estilo Switch (correr, saltar, trepar); alfombras voladoras, mascarillas y marcos
+  en cada puerta, abedules en la isla; animales de cubos articulados; restaurante con equipo real por oficio, utensilios
+  e ingredientes. [docs/design/santuario1.md](docs/design/santuario1.md)
+
+## 2026-11-18
+
+- **Santuario 1 completo (entorno)**: todos los pisos que Cold Sanctuary amuebla (Entrenamiento, Servicios con anillos,
+  Ciencias, Producción, Árbol de los Campos, Residencia), frutales y bancales en las puntas, casquetes silvestres,
+  tundra, icebergs, animales que merodean, el personal siguiendo la jornada por rutas reales, reloj y ventana de Áreas
+  con «Ir». Cambios a gran escala en un archivo (`overrides.ts`). [docs/design/santuario1.md](docs/design/santuario1.md)
+- **Santuario 3, fase 6 (rama `s3-lanzamiento`)**: el puesto 10 (un Electron en la pantalla del control de misión, con
+  Luciana) y el 13 (el traje de la Crew Dragon, con Irosene); su día de lanzamiento en la plataforma (torre, brazo y sala
+  blanca, cuenta atrás, ascenso por etapas, cita con la Starship por reto o a mano), y la partida del 3 que pasa a ser del 6
+  con el crucero a Bennu. [docs/design/santuario3-lanzamiento.md](docs/design/santuario3-lanzamiento.md)
+- Santuario 3: Dragon y el LM en sus propias salas (Hawthorne, LMS del edificio 5), el Il-76MDK en vez del A310, robótica como
+  el centro de la CSA y el puesto 3 en la piscina de supervivencia, todo con fuentes (rama `s3-px45`).
+  [docs/design/santuario3-puestos.md](docs/design/santuario3-puestos.md)
+- **Santuario 1 (rama `santuario1`)**: el santuario de hielo de Cold Sanctuary se juega desde el nivel 1 de la pantalla
+  de inicio. Casquetes, isla de tierra, laguna, 6 edificios-árbol con 44 pisos, el piso 0 del gimnasio amueblado, 13
+  especies con el reparto de `PopulationPlan` y el personal. Catálogo de modelos por categoría y grupo para cambios a
+  gran escala. [docs/design/santuario1.md](docs/design/santuario1.md)
+- **Documentación para retomar**: `CLAUDE.md`, [docs/architecture.md](docs/architecture.md), este changelog y
+  [docs/design/misiones-y-jornada.md](docs/design/misiones-y-jornada.md) (misiones antiguas y jornada de Cold Sanctuary).
+- Santuario 3: umbral en las puertas, equipo en seis mallas y PX-45 al día (rama `s3-detalle`).

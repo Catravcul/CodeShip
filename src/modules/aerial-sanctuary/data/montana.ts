@@ -1,0 +1,680 @@
+import type { Body, Floor, Rect, Solid, Water } from "../domain/walk";
+import type { WayPoint } from "../domain/route";
+import type { AreaDef, MachineDef, Prop, RoomDef } from "./layout";
+import type { CarpetStation, CarpetTower } from "@modules/sanctuary-one/data/alfombras";
+import { Grid, obstaclesOf, touches, STATION_PAD, OUT_HIGH_M } from "@modules/sanctuary-one/data/alfombras";
+import { buildTowers, type Instance, type TowersLayout } from "@modules/sanctuary-one/data/layout";
+import { BASE, TOWERS, WATER_Y, type TowerSpec } from "@modules/sanctuary-one/data/site";
+import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
+import { TREE } from "./facts";
+import { heightAt } from "../domain/mountain";
+import { floorWay } from "../domain/floor-way";
+import { APRON_M, BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, INNER_HALF, MOUNTAIN, gates } from "./bioma-island";
+import { PUPA_POINT, buildPupa, type PupaPlan } from "./pupa-abeja";
+import { CAMPUS_IN_S1 } from "./campus";
+import { CRIADERO } from "./criadero";
+import { CENSUS_BOARD } from "./campus-fixtures";
+import { wallPlacer } from "./pisos-pared";
+
+/**
+ * INSIDE THE MOUNTAIN (docs/design/montana-hueca.md; Berón 2026-11-25, rebuilt 2026-11-28): a scene of its own, entered
+ * through the steel gates of the mountain's south face (Berón: «el interior de la montaña podría ser un cambio de
+ * escena… en lugar de cuevas se colocarían compuertas»). It is a HALL excavated in the rock, wider than the pyramid and
+ * dug 40 m under the sea (Berón: «el interior baja más del nivel del mar, como si se hubiera excavado dentro de la
+ * montaña, para poder obtener la altura necesaria para los edificios de sanctuary1»), its floor a lake as deep as
+ * sanctuary 1's sea. In it stand SANCTUARY 1'S BUILDINGS, AS THEY ARE (Berón: «tomar los de sanctuary1 y migrarlos tal
+ * cual dentro de la montaña»: the same code and data, `buildTowers`), each at its own place round the hall's middle,
+ * where the bee's pupa stands; and two more tree-buildings by the same rules carry the floors that only sanctuary 3
+ * has: the astronauts' training rooms (Berón: «agregar los pisos especiales de sanctuary3… los de entrenamiento para
+ * ser astronauta») and the giant insects' breeding room. The campus's services are done on sanctuary 1's floors that
+ * do them (data/campus.ts CAMPUS_IN_S1). The carpets: a floor's fly inside its building; the gates', the feet's and the
+ * crowns' go straight to any station (Berón: «las alfombras de las entradas… llevan a cualquier
+ * edificio directamente»). Everything here is ficción (the hall, the trees) holding real rooms.
+ */
+
+/** The hall inside the mountain, in a part of the plan of its own (no island is near: it is another scene). */
+export const NAVE = {
+  x: 9000,
+  z: 9000,
+  /** Half its floor: room for sanctuary 1's ring of buildings (≈ 400 m from the middle) and their floors, m. */
+  half: INNER_HALF,
+  /** Its rock floor, 40 m under the sea: the lake is as deep as sanctuary 1's sea under its buildings. */
+  bottomY: -40,
+  /**
+   * The walls' top and the roof's apex: a pyramid ending in a point (Berón 2026-11-28: «se supone que es una pirámide
+   * pero no veo que su cima sea una punta»), its faces as steep as the mountain's pyramid outside (CORE_DEF: 335 m over
+   * 260 m, ~52°, the Great Pyramid's slope), m.
+   */
+  wallTopY: 200,
+  apexY: 200 + Math.round((INNER_HALF * CORE_DEF.height) / CORE_DEF.half),
+  /** The carpets' sky way, over every building and the pupa, under the roof (montana.test.ts checks both), m. */
+  skyY: 170,
+} as const;
+
+/** The hall's middle on the plan, its floor and the lake's surface (sanctuary 1's sea level). */
+export const HOLLOW = {
+  x: NAVE.x,
+  z: NAVE.z,
+  floorY: NAVE.bottomY,
+  lakeTop: WATER_Y,
+} as const;
+/** The roof's height over world (x, z). */
+export const ceilingAt = (x: number, z: number): number => {
+  const d = Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z));
+  return NAVE.wallTopY + (NAVE.apexY - NAVE.wallTopY) * Math.max(0, 1 - d / NAVE.half);
+};
+
+/**
+ * THE BAND ALONG THE WALLS: the lake's water at the foot of the walls, under the floors born from them. It was a quay of
+ * rock (retired 2026-11-28, Berón: «he visto que quedó en anillos de tierra en el borde la pirámide, quitarlo»); only
+ * the gates' docks stand on it. No fauna and no plants (Berón 2026-11-28: «he visto que haz puesto fauna en el anillo
+ * del borde de la piramide y es incorrecto»): they live on the island at the middle (ISLE).
+ */
+export const SHORE = { inner: 600, y: 0 } as const;
+/** Is world (x, z) in the band along the hall's walls? */
+export const onShore = (x: number, z: number): boolean => {
+  const d = Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z));
+  return d >= SHORE.inner && d < NAVE.half - 1;
+};
+/**
+ * THE ISLAND AT THE MIDDLE (Berón 2026-11-28: «la idea aquí es que en el centro existe una isla con toda la flora y
+ * fauna por lo cual puede crecer mucho, incluso el agua puede pasar a ser lagunas en lugar de ocupar la mayor parte del
+ * espacio»): an artificial island of grass (2026-11-28: «el terreno… debería ser de hierba») round the bee's pupa and its garden, inside the ring of the colossal trees,
+ * at the lake's level: the ground of the giant insects (their flowers, nests and hunts), the Carboniferous forest, the
+ * hall's plants and the breeding room. Round, `r` m from the middle (ours: the room the trees leave, with a ring of clear
+ * lake for the larvae between it and their bases). FICCIÓN, like the hall.
+ */
+export const ISLE = { r: 280, y: 0, row: 8 } as const;
+/** The island's ring where the giant insects live: from past the pupa's garden (the centre kept free, E16) to its shore, m. */
+export const ISLE_BAND = { inner: 55, outer: ISLE.r - 6 } as const;
+/** Is world (x, z) on the island (its ground or the pupa's garden at its middle)? */
+export const onIsle = (x: number, z: number): boolean => Math.hypot(x - HOLLOW.x, z - HOLLOW.z) < ISLE.r - 1;
+
+/** The middle of the hall kept free of the buildings and their stations, from the lake to the roof (the pupa's), m. */
+export const CENTRE_FREE_M = 45;
+/** The inside of the hall, for whoever furnishes it (the pupa, the giant insects, the Carboniferous forest, the larvae). */
+export const HOLLOW_INSIDE = {
+  x: HOLLOW.x,
+  z: HOLLOW.z,
+  floorY: HOLLOW.floorY,
+  lakeTop: HOLLOW.lakeTop,
+  half: NAVE.half,
+  apexY: NAVE.apexY,
+  ceilingAt,
+  centreFree: CENTRE_FREE_M,
+} as const;
+/** Is world (x, y, z) inside the hall (over its floor, under its roof)? */
+export const inHollow = (x: number, y: number, z: number): boolean =>
+  Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z)) < NAVE.half && y >= HOLLOW.floorY - 1 && y < ceilingAt(x, z);
+/** Off an island's edge she does not jump more than the highest Olympic diving platform (World Aquatics), m. */
+export const ISLAND_DROP_M = 10;
+/**
+ * How far she lets herself fall off an edge (application/free-walk.ts `maxDrop`; edificios-y-pisos.md E13): inside the
+ * hall, all the way down to the floor under her or the lake (as off sanctuary 1's floors); elsewhere, 10 m.
+ */
+export const dropLimit = (from: Body, _to: Body): number => (inHollow(from.x, from.y, from.z) ? Infinity : ISLAND_DROP_M);
+
+/** A tree-building's base on the lake (sanctuary 1's BASE: 10 m of deck round the trunk), with its carpet station. */
+export const GIANT = {
+  deckHalf: TRUNK_HALF + TREE.wall.value + BASE.walk,
+  deckY: 0,
+  /** Air kept under the roof over anything that stands, m. */
+  headroom: 6,
+} as const;
+
+/**
+ * The two colossal trees only sanctuary 3 has (sanctuary 1's rules: their trunk, branches and orchard tips, up to the
+ * roof as columns): the buildings of the astronauts' training. Their rooms are on the special floor of the north wall
+ * (SPECIAL_FLOOR), and the breeding room on the island.
+ */
+export interface TrainingTowerDef {
+  readonly id: string;
+  readonly building: string;
+  readonly desc: string;
+  /** From the hall's middle, m (in the gap of sanctuary 1's ring, west). */
+  readonly at: { readonly x: number; readonly z: number };
+  readonly quarter: number;
+}
+export const TRAINING_TOWERS: readonly TrainingTowerDef[] = [
+  { id: "astronautas", building: "Entrenamiento de astronautas", desc: "El árbol del entrenamiento de astronautas: sus salas, en el piso especial del muro norte", at: { x: -390, z: 215 }, quarter: 0 },
+  { id: "astronautas-salas", building: "Simuladores y control", desc: "El árbol de los simuladores y el control: sus salas, en el piso especial del muro norte", at: { x: -420, z: -105 }, quarter: 1 },
+];
+/**
+ * THE SPECIAL FLOOR OF THE TRAINING (Berón 2026-11-28: «la idea era que los pisos especiales se creasen como pisos
+ * especiales de modo que pueden tener su plataforma especial en lugar del mix que estoy viendo además quedaba centrado
+ * con mucho margen dejando el piso bastante vacío… lo ideal es agregar maquinaria o juntar mas pisos para llenar el
+ * piso, con esto lo que se busca es reducir la necesidad de los humanos de tener que moverse entre pisos»). One floor
+ * born from the north wall, west of the residence, whose platform is its own (steel grating on brackets, not a tree's
+ * wooden floor) and is made of its rooms: the real training rooms side by side in columns (each column its rows of
+ * rooms, the first against the wall), with walkways between them (`SPECIAL.gap`), along the wall (`back`) and in front
+ * (`front`, where its carpet station is). So the training is done on one floor: no more than a walk between rooms.
+ */
+export interface SpecialFloorDef {
+  readonly id: string;
+  readonly tower: string;
+  readonly label: string;
+  readonly desc: string;
+  /** Its height over the lake (the NBL's pool, 12 m deep, stays over the quay), m. */
+  readonly y: number;
+  /** Its columns, west to east: each its rows of rooms (first against the wall), each row its rooms side by side. */
+  readonly cols: readonly (readonly (readonly string[])[])[];
+}
+export const SPECIAL_FLOOR: SpecialFloorDef = {
+  id: "astronautas:piso-especial",
+  tower: "astronautas",
+  label: "Centro de entrenamiento",
+  desc: "El piso especial del entrenamiento de astronautas, nacido del muro norte: todas sus salas reales en una plataforma de acero, sin margen vacío",
+  y: 14,
+  cols: [
+    [["nbl"], ["simulador-dragon", "simulador-lm", "robotica"]],
+    [["centrifuga"], ["medico"]],
+    [["svmf"], ["supervivencia"]],
+    [["control"], ["gimnasio"], ["trajes"]],
+  ],
+};
+/** The walkways of the special floor: between rooms, along the wall, at its ends and in front (its station's), m (ours). */
+export const SPECIAL = { gap: 3, back: 4, end: 3, front: 6 } as const;
+/**
+ * Rooms of sanctuary 3 on the island: none since 2026-11-28 (the breeding room retired; the breeding is done on sanctuary
+ * 1's cría floor, data/criadero.ts). Kept for the island's builder.
+ */
+export const ISLE_ROOMS: readonly { readonly id: string; readonly at: { readonly x: number; readonly z: number } }[] = [];
+/** Where a tree's trunk standing at (x, z) meets the roof as a column: the lowest roof over its square, m. */
+export const columnTop = (x: number, z: number): number => {
+  const h = TRUNK_HALF + TREE.wall.value + 1;
+  return Math.min(ceilingAt(x - h, z - h), ceilingAt(x + h, z - h), ceilingAt(x - h, z + h), ceilingAt(x + h, z + h));
+};
+export interface RoomSize {
+  readonly hx: number;
+  readonly hz: number;
+  readonly h: number;
+  readonly pool: number;
+}
+
+/** A tree-building of the hall as the rest needs it (the fauna's keep-outs, the larvae's lake). */
+export interface PlacedTree {
+  readonly def: { readonly id: string; readonly label: string };
+  readonly x: number;
+  readonly z: number;
+  /** Its roof (or crown) height; a column, where it meets the hall's roof. */
+  readonly top: number;
+}
+
+/** What a carpet flies over without keeping clear of it: the sea and the lake (it skims them, 2 m up). */
+export const flownOver = (w: Water): boolean => w.id !== "mar" && w.id !== "lago-montana";
+/** The world as the carpets inside the mountain plan their flights (sanctuary 1's carpetRoute). */
+export function flightWorld(L: { readonly world: { readonly floors: readonly Floor[]; readonly waters: readonly Water[]; readonly solids: readonly Solid[] }; readonly hollow: HollowPlan }) {
+  return { floors: L.world.floors, waters: L.world.waters.filter(flownOver), solids: L.world.solids, towers: L.hollow.towers };
+}
+
+/**
+ * What a flight touches, if anything (every 1,5 m, off its two pads: the take-off and the landing are over their own
+ * floor), or the roof within 2 m: a description, or undefined when it is clear.
+ */
+export function flightTouches(g: Grid, pts: readonly { x: number; y: number; z: number }[], s: { x: number; y: number; z: number }, t: { x: number; y: number; z: number }): string | undefined {
+  const near = (x: number, y: number, z: number, p: { x: number; y: number; z: number }) => Math.hypot(x - p.x, z - p.z) < 9 && y < p.y + 6;
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i - 1]!;
+    const q = pts[i]!;
+    const n = Math.max(1, Math.ceil(Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) / 1.5));
+    for (let j = 0; j <= n; j++) {
+      const x = p.x + ((q.x - p.x) * j) / n;
+      const y = p.y + ((q.y - p.y) * j) / n;
+      const z = p.z + ((q.z - p.z) * j) / n;
+      if (near(x, y, z, s) || near(x, y, z, t)) continue;
+      const hit = touches(g, x, y, z);
+      if (hit || y > ceilingAt(x, z) - 2) return `(${x.toFixed(0)}, ${y.toFixed(0)}, ${z.toFixed(0)}): ${hit?.area ?? "techo"}`;
+    }
+  }
+  return undefined;
+}
+
+/** The plan of a layout's hall. */
+export const hollowPlan = (L: { readonly hollow: HollowPlan }): HollowPlan => L.hollow;
+
+/** What the mountain's builder offers (data/layout.ts Builder). */
+export interface HollowBuilder {
+  floor(area: string, y: number, r: Rect, id?: string): void;
+  water(w: Water): void;
+  solid(s: Solid): void;
+  block(look: string, s: Solid, solid?: boolean): void;
+  point(id: string, x: number, y: number, z: number, lift?: WayPoint["lift"], carpet?: string): string;
+  link(...ids: string[]): void;
+  area(a: AreaDef): void;
+  machine(m: Omit<MachineDef, "point">, link: string): string;
+  walkCheck(c: { id: string; pts: readonly { x: number; y: number; z: number }[] }): void;
+  readonly props: Prop[];
+  readonly points: readonly WayPoint[];
+  readonly floors: readonly Floor[];
+  readonly waters: readonly Water[];
+  readonly solids: readonly Solid[];
+  readonly areas: readonly AreaDef[];
+}
+
+/** A carpet station of the hall and the way point of its pad. */
+export interface HollowStation extends CarpetStation {
+  readonly point: string;
+}
+
+/** A gate of the mountain: its two sides (outside on the face, inside on its dock in the hall) and their way points. */
+export interface MountainGate {
+  readonly id: string;
+  readonly label: string;
+  readonly out: { readonly x: number; readonly y: number; readonly z: number; readonly point: string };
+  readonly in: { readonly x: number; readonly y: number; readonly z: number; readonly point: string };
+}
+
+export interface HollowPlan {
+  readonly trees: readonly PlacedTree[];
+  readonly stations: readonly HollowStation[];
+  readonly towers: readonly CarpetTower[];
+  /** The carpets' way over everything inside (under the roof). */
+  readonly sky: number;
+  /** Where the helipad of the campus is (outside, on the apron of the south gate). */
+  readonly heli: { readonly x: number; readonly y: number; readonly z: number; readonly half: number };
+  /** The bee's pupa at the middle (data/pupa-abeja.ts). */
+  readonly pupa: PupaPlan;
+  readonly gates: readonly MountainGate[];
+  /** Sanctuary 1's buildings as built here (drawn by sanctuary 1's own scene code, adapters/three/s1-models.ts). */
+  readonly s1: TowersLayout;
+  /** The floors sanctuary 1's scene draws (the rest of the hall's floors are sanctuary 3's to draw). */
+  readonly s1Floors: ReadonlySet<string>;
+}
+
+const around = (x: number, z: number, hx: number, hz = hx): Rect => ({ x0: x - hx, x1: x + hx, z0: z - hz, z1: z + hz });
+/** A rectangle less a hole: up to four pieces round it. */
+function subtract(r: Rect, h: Rect): Rect[] {
+  if (h.x0 >= r.x1 || h.x1 <= r.x0 || h.z0 >= r.z1 || h.z1 <= r.z0) return [r];
+  const out: Rect[] = [];
+  if (h.z0 > r.z0) out.push({ ...r, z1: h.z0 });
+  if (h.z1 < r.z1) out.push({ ...r, z0: h.z1 });
+  const z0 = Math.max(r.z0, h.z0);
+  const z1 = Math.min(r.z1, h.z1);
+  if (h.x0 > r.x0) out.push({ x0: r.x0, x1: h.x0, z0, z1 });
+  if (h.x1 < r.x1) out.push({ x0: h.x1, x1: r.x1, z0, z1 });
+  return out;
+}
+const subtractAll = (r: Rect, holes: readonly Rect[]): Rect[] => holes.reduce<Rect[]>((acc, h) => acc.flatMap((q) => subtract(q, h)), [r]);
+const overlaps = (a: Rect, b: Rect, m = 0) => a.x0 - m < b.x1 && a.x1 + m > b.x0 && a.z0 - m < b.z1 && a.z1 + m > b.z0;
+
+/**
+ * A station's lane: out along its way from `from` m off its pad, the first column of clear air from just over the lake
+ * up to `top`, so a flight to any station climbs or drops in it.
+ */
+function laneOut(g: Grid, s: { x: number; y: number; z: number; out: { x: number; z: number } }, from: number, top: number, minLo: number): { x: number; z: number; lo: number; hi: number } {
+  const o = s.out;
+  const n = Math.hypot(o.x, o.z) || 1;
+  for (let d = from; d < from + 160; d += 1.5) {
+    const x = s.x + (o.x / n) * d;
+    const z = s.z + (o.z / n) * d;
+    const l = lane(g, x, z, s.y);
+    if (l.lo <= Math.max(s.y + OUT_HIGH_M, HOLLOW.lakeTop + 3) && l.hi >= top - 0.5) return { ...l, lo: Math.max(l.lo, minLo) };
+  }
+  const l = lane(g, s.x + (o.x / n) * from, s.z + (o.z / n) * from, s.y);
+  return { ...l, lo: Math.max(l.lo, minLo) };
+}
+/** The column of clear air at (x, z): how far down and up from a pad at y it is clear (under the roof). */
+function lane(g: Grid, x: number, z: number, y: number): { x: number; z: number; lo: number; hi: number } {
+  const top = ceilingAt(x, z) - 4;
+  let lo = y + OUT_HIGH_M;
+  while (touches(g, x, lo, z) && lo < top) lo += 1;
+  while (lo - 1 >= HOLLOW.lakeTop + 3 && !touches(g, x, lo - 1, z)) lo -= 1;
+  let hi = y + OUT_HIGH_M;
+  while (hi + 1 <= top && !touches(g, x, hi + 1, z)) hi += 1;
+  return { x, z, lo, hi };
+}
+
+/** The special floor laid out on the north wall (hall-relative world plan): its platform's square and its rooms. */
+export function specialFloorPlan(def: SpecialFloorDef, size: (id: string) => RoomSize): { rect: Rect; rooms: { id: string; x: number; z: number; rect: Rect }[]; roomArea: number } {
+  const S = SPECIAL;
+  const face = NAVE.half;
+  const rooms: { id: string; x: number; z: number; rect: Rect }[] = [];
+  let x = -NAVE.half + S.end;
+  let depth = 0;
+  for (const col of def.cols) {
+    const rows = col.map((ids) => ids.map(size));
+    const rowW = rows.map((r) => r.reduce((a, q) => a + 2 * q.hx, 0) + S.gap * (r.length - 1));
+    const colW = Math.max(...rowW);
+    let z = face - S.back;
+    col.forEach((ids, i) => {
+      const r = rows[i]!;
+      const d = Math.max(...r.map((q) => 2 * q.hz));
+      let rx = x + (colW - rowW[i]!) / 2;
+      ids.forEach((id, j) => {
+        const q = r[j]!;
+        const c = { x: rx + q.hx, z: z - d / 2 };
+        rooms.push({ id, ...c, rect: around(c.x, c.z, q.hx, q.hz) });
+        rx += 2 * q.hx + S.gap;
+      });
+      z -= d + S.gap;
+    });
+    depth = Math.max(depth, face - S.back - (z + S.gap));
+    x += colW + S.gap;
+  }
+  const rect = { x0: -NAVE.half, x1: x - S.gap + S.end, z0: face - S.back - depth - S.front, z1: face };
+  const roomArea = rooms.reduce((a, r) => a + (r.rect.x1 - r.rect.x0) * (r.rect.z1 - r.rect.z0), 0);
+  return { rect, rooms, roomArea };
+}
+
+/** The tree-buildings of the hall: sanctuary 1's as they are (at their places round the middle) and the training ones. */
+export function naveTowers(): TowerSpec[] {
+  const template = TOWERS[0]!;
+  return [
+    ...TOWERS.map((t) => ({ ...t, x: NAVE.x + t.x, z: NAVE.z + t.z })),
+    ...TRAINING_TOWERS.map((t): TowerSpec => ({
+      id: t.id,
+      building: t.building,
+      x: NAVE.x + t.at.x,
+      z: NAVE.z + t.at.z,
+      size: { x: 40, z: 40 },
+      quarter: t.quarter,
+      firstY: template.firstY,
+      tipGap: template.tipGap,
+      floors: [],
+      tip: template.tip,
+      source: "nuestro (Berón 2026-11-28): un árbol colosal del santuario 1 con sus reglas (tronco, ramas y puntas), columna hasta el techo; sus salas, en el piso especial del muro norte",
+    })),
+  ];
+}
+
+/**
+ * Builds the inside of the mountain: the hall and its lake, the gates (outside on the face, inside on their docks),
+ * sanctuary 1's buildings and the training ones with their rooms (each room through `buildRoom`, which builds it and
+ * carries it to its place), the campus's services on sanctuary 1's floors, the pupa and the stations (no Starship: Berón 2026-11-28, «retira la
+ * nodriza»).
+ */
+export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => RoomSize, room: (id: string) => RoomDef, buildRoom: (id: string, at: { x: number; y: number; z: number }) => void, heliHalf: number): HollowPlan {
+  const H = HOLLOW;
+  const N = NAVE;
+  const C = BIOME_ISLAND.centre.value;
+  const pt = (id: string) => b.points.find((p) => p.id === id)!;
+  const setPoint = (id: string, extra: Partial<WayPoint>) => {
+    const i = b.points.findIndex((p) => p.id === id);
+    (b.points as WayPoint[])[i] = { ...b.points[i]!, ...extra };
+  };
+  // ── The hall: its lake over the whole floor, its walls (solid) ──
+  const ih = N.half - 0.5;
+  b.water({ id: "lago-montana", x0: H.x - ih, x1: H.x + ih, z0: H.z - ih, z1: H.z + ih, yBottom: H.floorY, yTop: H.lakeTop, area: "entrenamiento:lago" });
+  for (const [x0, x1, z0, z1] of [[-N.half - 4, N.half + 4, -N.half - 4, -N.half], [-N.half - 4, N.half + 4, N.half, N.half + 4], [-N.half - 4, -N.half, -N.half, N.half], [N.half, N.half + 4, -N.half, N.half]] as const)
+    b.solid({ x0: H.x + x0, x1: H.x + x1, z0: H.z + z0, z1: H.z + z1, y0: H.floorY - 1, y1: N.apexY });
+
+  // ── The tree-buildings: sanctuary 1's as they are, with their floors born from the walls (data/pisos-pared.ts), and
+  // the training ones. Every tree is a colossal column up to the roof (Berón 2026-11-28: «los edificios vuelven a
+  // reemplazarse por árboles colosales que sirven de columnas»): its trunk to the roof's lowest point over it.
+  const specs = naveTowers();
+  const TL = buildTowers(specs, k, undefined, { sky: N.skyY, trunkTo: columnTop, placer: wallPlacer(H.x, H.z, k) });
+  // The cría floor becomes the giant insects' breeding floor (data/criadero.ts): the same plan, its pieces swapped.
+  const crInst = TL.instances as Instance[];
+  crInst.forEach((it, i) => {
+    if (it.area !== CRIADERO.area) return;
+    const to = CRIADERO.swaps[it.model];
+    const name = it.model === "cria-pizarra" ? CENSUS_BOARD : it.name ? CRIADERO.names[it.name] ?? it.name : undefined;
+    if (to || name !== it.name) crInst[i] = { ...it, model: to ?? it.model, ...(name ? { name } : {}) };
+  });
+  const s1Floors = new Set<string>();
+  for (const f of TL.world.floors) {
+    // The ice at a trunk's foot (sanctuary 1's `<tower>:tronco`) and its black deck (`base:<tower>`) are the base on
+    // the lake: its area, the sign says it (PX-49: on the deck the sign said only «Campus de la montaña»).
+    const area = f.area.endsWith(":tronco") ? `entrenamiento:${f.area.slice(0, -":tronco".length)}:pie` : f.area.startsWith("base:") ? `entrenamiento:${f.area.slice("base:".length)}:pie` : f.area;
+    b.floor(area, f.y, { x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1 }, f.id);
+    s1Floors.add(f.id);
+  }
+  for (const w of TL.world.waters) b.water(w);
+  for (const s of TL.world.solids) b.solid(s);
+  const towerLabel = new Map(TL.towers.map((t) => [t.id, t.building]));
+
+  // ── The special floor of the training on the north wall: its platform of steel made of its rooms (SPECIAL_FLOOR) ──
+  const SF = SPECIAL_FLOOR;
+  const sfPlan = specialFloorPlan(SF, size);
+  const sfRect = { x0: H.x + sfPlan.rect.x0, x1: H.x + sfPlan.rect.x1, z0: H.z + sfPlan.rect.z0, z1: H.z + sfPlan.rect.z1 };
+  const sfRooms = sfPlan.rooms.map((r) => ({ ...r, x: H.x + r.x, z: H.z + r.z, rect: { x0: H.x + r.rect.x0, x1: H.x + r.rect.x1, z0: H.z + r.rect.z0, z1: H.z + r.rect.z1 } }));
+  for (const r of sfRooms) buildRoom(r.id, { x: r.x, y: SF.y, z: r.z });
+  for (const q of subtractAll(sfRect, sfRooms.map((r) => r.rect))) {
+    b.floor(SF.id, SF.y, q);
+    b.block("plataforma-especial", { ...q, y0: SF.y - 0.5, y1: SF.y - 0.02 }, false);
+  }
+  // Its brackets from the wall under the platform (a steel cantilever every 24 m, ours), drawn only.
+  for (let x = sfRect.x0 + 6; x < sfRect.x1 - 2; x += 24) b.block("mensula", { x0: x - 0.4, x1: x + 0.4, z0: sfRect.z0 + 4, z1: sfRect.z1, y0: SF.y - 3.2, y1: SF.y - 0.5 }, false);
+  // Its carpet station: an appendix out of its front edge, in front of its first column.
+  const sfLand = { x0: sfRooms[0]!.x - STATION_PAD.x / 2 - 0.4, x1: sfRooms[0]!.x + STATION_PAD.x / 2 + 0.4, z0: sfRect.z0 - STATION_PAD.z - 0.6, z1: sfRect.z0 };
+  b.floor(SF.id, SF.y, sfLand, `${SF.id}-rellano-alfombras`);
+  const sfPad = { x: (sfLand.x0 + sfLand.x1) / 2, z: (sfLand.z0 + sfLand.z1) / 2 };
+  const sfBuilding = towerLabel.get(SF.tower) ?? SF.tower;
+
+  // The ways across a floor (domain/floor-way.ts): round the furniture standing on it, never through it.
+  let wn = 0;
+  const level = (y: number, box: Rect) => ({
+    floors: b.floors.filter((f) => Math.abs(f.y - y) < 0.05 && overlaps(f, box, 3)),
+    things: b.solids.filter((s) => s.y0 < y + 1.6 && s.y1 > y + 0.3 && overlaps(s, box, 3)),
+  });
+  /** Joins two points of a floor by the way round its things (the intermediate corners as points). */
+  const walkWay = (prefix: string, from: string, to: string, box: Rect): boolean => {
+    const a = pt(from);
+    const c = pt(to);
+    const lv = level(a.y, box);
+    const w = floorWay(lv.floors, lv.things, a, c);
+    if (!w) return false;
+    let prev = from;
+    for (const q of w.slice(1, -1)) {
+      const id = b.point(`${prefix}:paso-${wn++}`, q.x, a.y, q.z);
+      b.link(prev, id);
+      prev = id;
+    }
+    b.link(prev, to);
+    return true;
+  };
+  /** From a point of a floor to the free spot nearest to a thing: the way's points, and the spot's id. */
+  const walkNear = (prefix: string, from: string, to: { x: number; z: number }, endId: string, box: Rect): string | undefined => {
+    const a = pt(from);
+    const lv = level(a.y, box);
+    const w = floorWay(lv.floors, lv.things, a, to, { near: 3 });
+    if (!w) return undefined;
+    let prev = from;
+    for (const q of w.slice(1, -1)) {
+      const id = b.point(`${prefix}:paso-${wn++}`, q.x, a.y, q.z);
+      b.link(prev, id);
+      prev = id;
+    }
+    const e = w.at(-1)!;
+    b.point(endId, e.x, a.y, e.z);
+    b.link(prev, endId);
+    return endId;
+  };
+  const areaBox = (area: string): Rect | undefined => {
+    const fs = b.floors.filter((f) => f.area === area);
+    if (!fs.length) return undefined;
+    return { x0: Math.min(...fs.map((f) => f.x0)), x1: Math.max(...fs.map((f) => f.x1)), z0: Math.min(...fs.map((f) => f.z0)), z1: Math.max(...fs.map((f) => f.z1)) };
+  };
+
+  // Each station's pad is a way point of the graph.
+  const stationsDraft: (CarpetStation & { point: string })[] = TL.carpets.map((st) => {
+    const point = b.point(`${st.area}:estacion`, st.x, st.y, st.z, undefined, st.id);
+    return { ...st, point };
+  });
+  const stationOf = (area: string) => stationsDraft.find((s) => s.area === area && s.kind !== "pie");
+
+  // The bases on the lake: a ring of way points round each trunk, the foot's station joined to it.
+  const trees: PlacedTree[] = TL.towers.map((t) => ({ def: { id: t.id, label: t.building }, x: t.x, z: t.z, top: t.column ?? t.cima?.y ?? t.rootHeight }));
+  for (const t of TL.towers) {
+    const r = GIANT.deckHalf - 2.5;
+    const ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz], i) => b.point(`entrenamiento:${t.id}:pie:anillo-${i}`, t.x + sx! * r, 0, t.z + sz! * r));
+    b.link(...ring, ring[0]!);
+    const foot = stationsDraft.find((s) => s.tower === t.id && s.kind === "pie");
+    if (foot) {
+      const near = [...ring].sort((p, q) => Math.hypot(pt(p).x - foot.x, pt(p).z - foot.z) - Math.hypot(pt(q).x - foot.x, pt(q).z - foot.z))[0]!;
+      const box = { x0: Math.min(t.base.x0, foot.x - 8), x1: Math.max(t.base.x1, foot.x + 8), z0: Math.min(t.base.z0, foot.z - 8), z1: Math.max(t.base.z1, foot.z + 8) };
+      if (!walkWay(`entrenamiento:${t.id}:pie`, foot.point, near, box)) b.link(foot.point, near);
+    }
+    b.area({ id: `entrenamiento:${t.id}:pie`, island: "entrenamiento", label: `Base de ${t.building}`, desc: `La base negra de ${t.building} en el lago de la nave, con su estación de alfombras: vuela a cualquier estación de la montaña`, reality: "ficcion", centre: { x: t.x, y: 1, z: t.z }, half: { x: GIANT.deckHalf, y: 1, z: GIANT.deckHalf }, point: foot?.point ?? ring[0]!, floorY: 0, tower: { id: t.id, label: t.building } });
+  }
+
+  // Sanctuary 1's floors, rings and crowns in Áreas (each by its own station).
+  for (const a of TL.areas) {
+    if (!a.entry) continue;
+    const st = stationOf(a.id);
+    const box = areaBox(a.id);
+    if (!st || !box) continue;
+    const building = towerLabel.get(a.link?.tower ?? a.id.split(":")[0]!) ?? a.building ?? "";
+    b.area({
+      id: a.id,
+      island: "entrenamiento",
+      label: a.label,
+      desc: `${a.desc} (${building}, del santuario 1 tal cual, nacido del muro; a ${Math.round(a.y - H.lakeTop)} m sobre el lago)`,
+      reality: "ficcion",
+      centre: { x: (box.x0 + box.x1) / 2, y: a.y + 1, z: (box.z0 + box.z1) / 2 },
+      half: { x: (box.x1 - box.x0) / 2, y: 1, z: (box.z1 - box.z0) / 2 },
+      point: st.point,
+      floorY: a.y,
+      tower: { id: a.link?.tower ?? a.id.split(":")[0]!, label: building },
+    });
+  }
+  // The special floor in Áreas, and the way from its station to each room's door.
+  const sfP = b.point(`${SF.id}:estacion`, sfPad.x, SF.y, sfPad.z);
+  b.area({ id: SF.id, island: "entrenamiento", label: `${sfBuilding} · ${SF.label}`, desc: `${SF.desc}, a ${Math.round(SF.y - H.lakeTop)} m sobre el lago: ${sfRooms.map((r) => room(r.id).label).join(", ")}`, reality: "ficcion", centre: { x: (sfRect.x0 + sfRect.x1) / 2, y: SF.y + 1, z: (sfRect.z0 + sfRect.z1) / 2 }, half: { x: (sfRect.x1 - sfRect.x0) / 2, y: 1, z: (sfRect.z1 - sfRect.z0) / 2 }, point: sfP, floorY: SF.y, tower: { id: SF.tower, label: sfBuilding } });
+  const sfBox = { x0: sfRect.x0, x1: sfRect.x1, z0: sfLand.z0, z1: sfRect.z1 };
+  for (const r of sfRooms) {
+    if (!walkWay(SF.id, sfP, `entrenamiento:${r.id}:fuera`, sfBox)) b.link(sfP, `entrenamiento:${r.id}:fuera`);
+    const i = b.areas.findIndex((q) => q.id === `entrenamiento:${r.id}`);
+    if (i >= 0) (b.areas as AreaDef[])[i] = { ...b.areas[i]!, floorY: SF.y, tower: { id: SF.tower, label: sfBuilding } };
+    for (const q of b.areas) if (q.id.startsWith(`entrenamiento:${r.id}-`) && !q.tower) (b.areas as AreaDef[])[b.areas.indexOf(q)] = { ...q, tower: { id: SF.tower, label: sfBuilding } };
+  }
+
+  // ── The campus's services on sanctuary 1's floors, at its furniture (data/campus.ts CAMPUS_IN_S1) ──
+  const used = new Set<number>();
+  for (const [rid, cfg] of Object.entries(CAMPUS_IN_S1)) {
+    const r = room(rid);
+    const st = stationOf(cfg.area);
+    const box = areaBox(cfg.area);
+    const s1Area = TL.areas.find((a) => a.id === cfg.area);
+    if (!st || !box || !s1Area) continue;
+    const roomArea = `entrenamiento:${rid}`;
+    let first: { x: number; z: number; point: string } | undefined;
+    for (const m of r.machines) {
+      const model = cfg.at[m.id];
+      if (!model) continue;
+      // The piece on the floor's own level, nearest its station (a free bunk for her bed).
+      const cands = TL.instances
+        .map((it, i) => ({ it, i }))
+        .filter(({ it, i }) => it.area === cfg.area && it.model === model && !used.has(i) && Math.abs(it.y - st.y) < 0.1)
+        .sort((p, q) => Number(q.it.name?.startsWith("Aposento libre") ?? false) - Number(p.it.name?.startsWith("Aposento libre") ?? false) || Math.hypot(p.it.x - st.x, p.it.z - st.z) - Math.hypot(q.it.x - st.x, q.it.z - st.z));
+      for (const { it, i } of cands) {
+        const endId = first ? `${roomArea}:${m.id}` : `${roomArea}:dentro`;
+        const end = walkNear(roomArea, st.point, it, endId, box);
+        if (!end) continue;
+        used.add(i);
+        const e = pt(end);
+        const c = Math.cos(it.rot);
+        const s = Math.sin(it.rot);
+        const turn = (dx: number, dz: number) => ({ x: it.x + dx * c + dz * s, z: it.z - dx * s + dz * c });
+        // A bunk of the crown's aposentos (as sanctuary 1's staff lie: data/jornada.ts), a chair at a table.
+        const seat = m.kind === "cama" ? { ...turn(-3.95, 2.3), y: it.y + 0.85, yaw: it.rot + Math.PI } : m.kind === "comedor" ? { ...turn(0, 0.9), y: it.y, yaw: it.rot + Math.PI } : undefined;
+        b.machine({ id: m.id, kind: m.kind, island: "entrenamiento", area: roomArea, label: m.label, what: m.what, x: e.x, y: e.y, z: e.z, ...(m.reto ? { reto: m.reto } : {}), ...(m.post ? { post: m.post } : {}), ...(seat ? { seat } : {}) }, end);
+        first ??= { x: e.x, z: e.z, point: end };
+        break;
+      }
+    }
+    if (!first) continue;
+    b.area({ id: roomArea, island: "entrenamiento", label: r.label, desc: `En ${s1Area.label.toLowerCase()} de ${towerLabel.get(st.tower) ?? st.building}, el piso del santuario 1 que lo hace, tal cual: ${r.machines.map((m) => m.what.split(":")[0]!.toLowerCase()).join("; ")}`, reality: "real", centre: { x: first.x, y: st.y + 1.5, z: first.z }, half: { x: 4, y: 1.5, z: 4 }, point: first.point, floorY: st.y, tower: { id: st.tower, label: towerLabel.get(st.tower) ?? st.building } });
+  }
+
+  // ── The gates: steel doors on the mountain's south face; each opens on its dock inside the hall ──
+  const gateList: MountainGate[] = [];
+  const own: { id: string; area: string; tower: string; building: string; label: string; x: number; y: number; z: number; out: { x: number; z: number }; point: string; off: number; floor?: boolean }[] = [];
+  // The special floor's station: a floor's, flying inside its building (its tree's foot).
+  own.push({ id: `${SF.id}:alfombras`, area: SF.id, tower: SF.tower, building: sfBuilding, label: `${sfBuilding} · ${SF.label}`, x: sfPad.x, y: SF.y, z: sfPad.z, out: { x: 0, z: -1 }, point: sfP, off: 4, floor: true });
+  for (const g of gates()) {
+    const area = `entrenamiento:compuerta-${g.id}`;
+    const x = C.x + g.x;
+    const z = C.z + g.z;
+    const half = GATE_HALF_M;
+    // Outside: its sill at the ground before it, and the steel leaf in the face (it stops her: she goes through it with
+    // the orange button «Entrar»).
+    const gy = heightAt(MOUNTAIN.value, g.x, g.z - 4) + 0.02;
+    b.floor(area, gy, { x0: x - half, x1: x + half, z0: z - 8, z1: z + 1 });
+    b.block("suelo-cueva", { x0: x - half, x1: x + half, z0: z - 8, z1: z + 1, y0: gy - 3, y1: gy - 0.02 }, false);
+    b.block("compuerta", { x0: x - half, x1: x + half, z0: z + 1, z1: z + 2.2, y0: gy - 0.02, y1: gy + GATE_H_M });
+    for (const s of [-1, 1]) b.block("marco-compuerta", { x0: x + s * half - 1.2, x1: x + s * half + 1.2, z0: z + 0.6, z1: z + 2.6, y0: gy - 1, y1: gy + GATE_H_M + 1.5 }, false);
+    b.block("marco-compuerta", { x0: x - half - 1.2, x1: x + half + 1.2, z0: z + 0.6, z1: z + 2.6, y0: gy + GATE_H_M, y1: gy + GATE_H_M + 1.5 }, false);
+    const outP = b.point(`${area}:fuera`, x, gy, z - 1.5);
+    setPoint(outP, { gate: g.id });
+    const boca = b.point(`${area}:boca`, x, gy, z - 6);
+    b.link(boca, outP);
+    b.area({ id: area, island: "entrenamiento", label: g.label, desc: `Una compuerta de acero de ${Math.round(2 * half)} × ${Math.round(GATE_H_M)} m en la cara sur de la montaña, a la medida del mayor insecto gigante: por ella se pasa a la nave excavada dentro (otra escena)`, reality: "ficcion", centre: { x, y: gy + GATE_H_M / 2, z: z - 3 }, half: { x: half, y: GATE_H_M / 2, z: 5 }, point: boca });
+    // Inside: the same gate in the hall's south wall (its place along the wall as on the face), a dock on the lake and
+    // its carpet station.
+    const ix = H.x + ((g.x - CORE_DEF.x) / CORE_DEF.half) * (N.half * 0.46);
+    const wall = H.z - N.half;
+    const dock = { x0: ix - half - 4, x1: ix + half + 4, z0: wall, z1: wall + 34 };
+    const dArea = `${area}:muelle`;
+    b.floor(dArea, 0, dock);
+    b.block("muelle-compuerta", { ...dock, y0: H.floorY, y1: -0.02 }, false);
+    b.block("compuerta", { x0: ix - half, x1: ix + half, z0: wall - 1.2, z1: wall + 0.2, y0: 0, y1: GATE_H_M }, false);
+    const inP = b.point(`${dArea}:dentro`, ix, 0, wall + 2.5);
+    setPoint(inP, { gate: g.id });
+    b.link(outP, inP);
+    const pad = { x: ix, z: dock.z1 - STATION_PAD.z / 2 - 2 };
+    const padP = b.point(`${dArea}:estacion`, pad.x, 0, pad.z);
+    if (!walkWay(dArea, inP, padP, dock)) b.link(inP, padP);
+    b.area({ id: dArea, island: "entrenamiento", label: `${g.label} (dentro)`, desc: `El muelle de la ${g.label.toLowerCase()} en el lago de la nave, con su estación de alfombras: vuela directo a cualquier edificio`, reality: "ficcion", centre: { x: ix, y: 1, z: (dock.z0 + dock.z1) / 2 }, half: { x: (dock.x1 - dock.x0) / 2, y: 1, z: (dock.z1 - dock.z0) / 2 }, point: padP, floorY: 0 });
+    gateList.push({ id: g.id, label: g.label, out: { x, y: gy, z: z - 1.5, point: outP }, in: { x: ix, y: 0, z: wall + 2.5, point: inP } });
+    own.push({ id: `${dArea}:alfombras`, area: dArea, tower: `compuerta-${g.id}`, building: g.label, label: g.label, x: pad.x, y: 0, z: pad.z, out: { x: 0, z: 1 }, point: padP, off: 8 });
+  }
+
+  // ── The bee's pupa at the hall's middle, in the room the buildings leave (data/pupa-abeja.ts) ──
+  const pupa = buildPupa(b);
+
+  // ── The island at the middle, round the pupa's garden (ISLE): grass at the lake's level, in strips across z ──
+  const I = pupa.island;
+  for (let z = -ISLE.r; z < ISLE.r - 0.01; z += ISLE.row) {
+    const zc = z + ISLE.row / 2;
+    const w = Math.sqrt(Math.max(0, ISLE.r * ISLE.r - zc * zc));
+    if (w < 4) continue;
+    for (const q of subtract({ x0: H.x - w, x1: H.x + w, z0: H.z + z, z1: H.z + z + ISLE.row }, I)) {
+      b.floor("entrenamiento:isla", ISLE.y, q);
+      b.block("hierba", { ...q, y0: H.floorY, y1: ISLE.y - 0.02 }, false);
+    }
+  }
+  // Its rooms (the breeding room of the giant insects), on its grass among them.
+  for (const r of ISLE_ROOMS) buildRoom(r.id, { x: H.x + r.at.x, y: ISLE.y, z: H.z + r.at.z });
+  // Its carpet station by its south shore: it flies to any station of the hall.
+  const islePad = { x: H.x, z: H.z - ISLE.r + 10 };
+  b.floor("entrenamiento:isla", ISLE.y + 0.01, around(islePad.x, islePad.z, STATION_PAD.x / 2 + 0.4, STATION_PAD.z / 2 + 0.3), "entrenamiento:isla:alfombras-rellano");
+  const isleP = b.point("entrenamiento:isla:estacion", islePad.x, ISLE.y, islePad.z);
+  const isleBox = { x0: H.x - ISLE.r, x1: H.x + ISLE.r, z0: H.z - ISLE.r, z1: H.z + ISLE.r };
+  for (const r of ISLE_ROOMS) {
+    if (!walkWay("entrenamiento:isla", isleP, `entrenamiento:${r.id}:fuera`, isleBox)) b.link(isleP, `entrenamiento:${r.id}:fuera`);
+    const i = b.areas.findIndex((q) => q.id === `entrenamiento:${r.id}`);
+    if (i >= 0) (b.areas as AreaDef[])[i] = { ...b.areas[i]!, floorY: ISLE.y };
+  }
+  // The pupa's container is mounted on it: one walks there across the grass (no pier: Berón 2026-11-28).
+  if (!walkWay("entrenamiento:isla", isleP, PUPA_POINT, isleBox)) b.link(isleP, PUPA_POINT);
+  b.area({ id: "entrenamiento:isla", island: "entrenamiento", label: "Isla central", desc: `Una isla artificial de ${Math.round(2 * ISLE.r)} m en el centro de la nave, alrededor de la pupa y su jardín: los insectos gigantes de Gilgit-Baltistán (×400) con sus colonias, los árboles del Carbonífero donde se posan y las plantas de la nave; alrededor, el lago claro con sus larvas`, reality: "ficcion", centre: { x: H.x, y: 1, z: H.z }, half: { x: ISLE.r, y: 1, z: ISLE.r }, point: isleP, floorY: ISLE.y });
+  own.push({ id: "entrenamiento:isla:alfombras", area: "entrenamiento:isla", tower: "isla", building: "Isla central", label: "Isla central", x: islePad.x, y: ISLE.y, z: islePad.z, out: { x: 0, z: -1 }, point: isleP, off: 8 });
+
+  // ── The stations of the gates: their lanes, found from what was built ──
+  const g = new Grid(obstaclesOf({ floors: b.floors, waters: b.waters.filter(flownOver), solids: b.solids }));
+  for (const s of own) {
+    const ln = laneOut(g, s, s.off + 2, N.skyY, s.y + 5.5);
+    setPoint(s.point, { carpet: s.id });
+    stationsDraft.push({ id: s.id, area: s.area, tower: s.tower, building: s.building, kind: s.floor ? "piso" : "pie", label: s.label, x: s.x, y: s.y, z: s.z, out: s.out, reach: s.floor ? "edificio" : "santuario", lane: ln, point: s.point });
+  }
+  const stations: HollowStation[] = stationsDraft;
+  // The carpet links: a floor's station to the other stations of its building; the gates', feet's and crowns' to
+  // every station, straight (each flight is planned when it is flown: one route a trip).
+  for (let i = 0; i < stations.length; i++)
+    for (let j = i + 1; j < stations.length; j++) {
+      const a = stations[i]!;
+      const c = stations[j]!;
+      if (a.tower === c.tower || a.reach === "santuario" || c.reach === "santuario") b.link(a.point, c.point);
+    }
+  const towers: CarpetTower[] = [...TL.towers.map((t) => ({ id: t.id, x: t.x, z: t.z, rootHeight: t.rootHeight, ...(t.column !== undefined ? { column: t.column } : {}) })), ...own.filter((s) => !s.floor).map((s) => ({ id: s.tower, x: s.x, z: s.z, rootHeight: s.y }))];
+
+  const firstDock = gateList[0]!.in.point;
+  b.area({ id: "entrenamiento:lago", island: "entrenamiento", label: "Lago de la nave", desc: "El suelo de la nave excavada en la montaña, 40 m bajo el nivel del mar: un lago tan hondo como el mar del santuario 1, de agua clara; la luz viene de todas partes, sin sombras", reality: "ficcion", centre: { x: H.x, y: H.floorY / 2, z: H.z }, half: { x: ih, y: -H.floorY / 2, z: ih }, point: firstDock });
+  b.area({ id: "entrenamiento:montana", island: "entrenamiento", label: "Nave de la montaña", desc: `La nave excavada dentro de la montaña (${Math.round(2 * N.half)} m de lado y ${Math.round(N.apexY - N.bottomY)} m del fondo al techo): los pisos del santuario 1 tal cual y el piso especial del entrenamiento, nacidos de sus muros; los árboles colosales que la sostienen como columnas; y en el centro, la isla con la pupa de la abeja, los insectos gigantes y el bosque del Carbonífero`, reality: "ficcion", centre: { x: H.x, y: N.apexY / 2, z: H.z }, half: { x: ih, y: N.apexY / 2, z: ih }, point: firstDock });
+
+  // ── The campus's helipad: outside, on the apron of the south gate ──
+  const sur = gates()[0]!;
+  const heli = { x: C.x + sur.x, y: heightAt(MOUNTAIN.value, sur.x, sur.z - APRON_M) + 0.05, z: C.z + sur.z - APRON_M, half: heliHalf };
+  return { trees, stations, towers, sky: N.skyY, heli, pupa, gates: gateList, s1: TL, s1Floors };
+}

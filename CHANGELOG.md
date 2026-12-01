@@ -4,6 +4,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 
+## 2026-11-30
+
+- **S3, salto del reloj**: una entrenadora a medio camino de la comida ya no amanece en su puesto de mediodía; tras
+  el salto sus caminos se miden desde donde la pone su día (Lizmibet vuelve a la cámara hipobárica; PX-46,
+  `docs/design/santuario3-puestos.md`).
+
 ## 2026-11-29
 
 - **Estación y Starship por dentro más ligeras**: las juntas de los bastidores, las tiras de luz y los marcos

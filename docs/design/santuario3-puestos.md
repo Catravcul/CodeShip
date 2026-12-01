@@ -112,7 +112,9 @@ siguiente sitio (miden el camino y salen cuando ya no cabe en lo que queda: `lea
 comer o a entrenar y volver no cabe antes de su siguiente turno, se queda en su puesto, y de su puesto sale como mucho un cuarto de hora antes (pregunta 7).
 Tras un salto del reloj (dormir, la hora de una prueba) cada una va a donde la pone su día, sin contar dónde estaba: antes,
 quien se saltaba la comida (en la nave el restaurante queda a ~600 m, 1,4 h de camino) seguía en su puesto de la tarde
-toda la mañana siguiente (Linduarda en la cámara hipobárica; PX-46). El reto lo da quien
+toda la mañana siguiente (Linduarda en la cámara hipobárica; PX-46). Tampoco mide sus caminos desde allí: a medio
+camino de la comida, la del puesto de la mañana se quedaba en el de mediodía (Lizmibet en el reconocimiento; PX-46 en
+el CI, run 46326076325); tras el salto se miden desde donde la pone su día. El reto lo da quien
 está de turno y ya ha llegado («viene de camino: llega en …»). **Sin nadie de turno** (entrenamiento, comida, libre) la iniciación
 espera en ese puesto: la tarjeta dice «Sin turno a las 11:18: el siguiente empieza a las 12:00, con …» y que mientras puede comer,
 descansar o hacer otras tareas; «Empezar el reto» queda apagado (`nextShift`). La hora se ve arriba; una partida nueva empieza a

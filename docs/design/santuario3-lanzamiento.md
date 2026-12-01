@@ -55,7 +55,9 @@ los límites del IDSS que el simulador del puesto 8 (`dockPractice(20)`). Fuera 
 
 - Acoplada, la ranura de la partida pasa a **nivel 6** con un traspaso (`launchHandover`): los días, los puestos y el
   crucero por hacer. `checkSpaceState` lo acepta. La página se recarga y sigue sola en el 6 (`sessionStorage`
-  `codeship.seguir`), sin la pantalla de inicio; desde el primer guardado del 6 la ranura tiene su estado completo
+  `codeship.seguir`) 3,5 s después, sin la pantalla de inicio: antes de recargar el 3 para su bucle, enseña la
+  pantalla de carga del 6 y suelta la GPU (`leaveForLevel6`). Con `?prueba`, `codeshipS3.holdReload()` retiene la
+  recarga hasta `goOnToLevel6()` (PX-48 captura la cita antes; en CI la captura caía en la recarga). Desde el primer guardado del 6 la ranura tiene su estado completo
   ([partidas.md](partidas.md), «Del 3 al 6»).
 - En el 6 empieza una partida nueva con ella en la cubierta de vuelo de la Starship y el **crucero a Bennu**: 816 días
   reales (lo que tardó OSIRIS-REx, [NASASpaceflight](https://www.nasaspaceflight.com/2018/12/osiris-rex-arrives-asteroid-bennu/)),

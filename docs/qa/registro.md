@@ -353,7 +353,7 @@ de la nave real es **PX-28** (`starship`); PX-03 y PX-04/05 leen la radio y audi
 | PX-51 | Probado (en vivo) | 2026-11-19 | `dc1c5ea4` | [run](runs/2026-11-19-2246-PX-51.md): 42 OK |
 | PX-47 | Probado (en vivo) | 2026-11-18 | `e2c1be2d` | [run](runs/2026-11-18-2202-PX-46-PX-47.md): 51 OK |
 | PX-49 | Probado (en vivo) | 2026-11-19 | `dc1c5ea4` | [run](runs/2026-11-19-2252-PX-49.md): 48 OK |
-| PX-48 | Probado (en vivo) | 2026-11-18 | `e2c1be2d` | [run](runs/2026-11-18-2155-PX-48.md): 35 OK |
+| PX-48 | Probado (en vivo) | 2026-12-01 | `850fd2c7` | [run](runs/2026-12-01-2213-PX-48.md): 26 OK |
 
 ## Última ejecución por run log
 
@@ -361,6 +361,7 @@ La más reciente arriba.
 
 | Fecha | Casos | Modo | Resultado | Run |
 |---|---|---|---|---|
+| 2026-12-01 22:13 | PX-48 | Experiencia (Playwright) | 1/1 recorridos bien | [run](runs/2026-12-01-2213-PX-48.md) |
 | 2026-11-20 19:29 | PX-12, PX-31, PX-42, PX-44 | Experiencia (Playwright) | 4/4 recorridos bien | [run](runs/2026-11-20-1929-PX-12-PX-31-PX-42-PX-44.md) |
 | 2026-11-20 19:29 | PX-24 | Experiencia (Playwright) | 1/1 recorridos bien | [run](runs/2026-11-20-1929-PX-24.md) |
 | 2026-11-19 22:52 | PX-49 | Experiencia (Playwright) | 1/1 recorridos bien | [run](runs/2026-11-19-2252-PX-49.md) |

@@ -1036,7 +1036,20 @@ function docked(m: MachineDef): void {
   } catch {
     /* private mode: the start screen's «Continuar» resumes it */
   }
-  if (!new URLSearchParams(location.search).has("sin-recarga")) window.setTimeout(() => location.reload(), 3500);
+  if (!reloadHeld && !new URLSearchParams(location.search).has("sin-recarga")) window.setTimeout(leaveForLevel6, 3500);
+}
+/** A test hook holds the reload into the Starship (the journey captures the rendezvous first, then goes on). */
+let reloadHeld = false;
+/** The level-3 page is over: its loop stops and the GPU is let go before the reload (CI 2026-12-01, PX-48: a reload
+ * that still drew the whole sanctuary, murals and insects included, left the page busy past the screenshot's 30 s). */
+let leaving = false;
+function leaveForLevel6(): void {
+  if (leaving) return;
+  leaving = true;
+  showLoading("espacio", root);
+  renderer.dispose();
+  renderer.forceContextLoss();
+  location.reload();
 }
 /** The slot the game was handed over in (level 6 now: this page no longer saves into it). */
 let handedOver: string | undefined;
@@ -1873,7 +1886,7 @@ function frame(now: number): void {
     firstFrame = false;
     performance.mark("codeship-primer-fotograma"); doneLoading(); // its loading screen goes (ui/loading-screen.ts)
   }
-  requestAnimationFrame(frame);
+  if (!leaving) requestAnimationFrame(frame);
 }
 autoSave.saved(0);
 window.addEventListener("resize", () => {
@@ -1958,6 +1971,11 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   get handedOver() {
     return handedOver;
   },
+  /** Test hook: once docked, wait for `goOnToLevel6` instead of reloading by itself 3,5 s later. */
+  holdReload() {
+    reloadHeld = true;
+  },
+  goOnToLevel6: () => leaveForLevel6(),
   /** Test hook: these posts passed (the journeys reach the launch without replaying every post). */
   passPosts(ns: number[]) {
     for (const n of ns) passed.add(n);

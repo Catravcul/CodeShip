@@ -188,6 +188,9 @@ export async function iniciacionCompleta(j) {
   await solve(j, "El ascenso: las etapas y la órbita");
   await capture(j, "ascenso");
   await j.endSheet();
+  // Docked, the page would reload into the Starship 3,5 s later: held until the rendezvous is captured (CI
+  // 2026-12-01: the capture fell on the reload and timed out).
+  await p.evaluate(() => window.codeshipS3.holdReload());
   await solve(j, "La cita con la Starship en órbita baja");
   const f = await seenNow(p);
   const inS3 = () => p.evaluate(() => !!window.codeshipS3).catch(() => false);
@@ -197,6 +200,8 @@ export async function iniciacionCompleta(j) {
   j.check("en la cita, la pantalla de la Dragon ante su asiento con la cámara de acople", f.display && f.fPhases.includes("cita"), JSON.stringify({ display: f.display }));
   j.check("con el traje y el casco de la Crew Dragon durante todo el día", ["casco-ss"].every((k) => f.things.includes(k)), f.things.join(", "));
   if (await inS3()) await j.endSheet();
+  await p.waitForFunction(() => window.codeshipS3.handedOver, null, { timeout: 30000 }).catch(() => {});
+  await p.evaluate(() => window.codeshipS3?.goOnToLevel6()).catch(() => {});
 
   // 6. Docked: the slot is a level-6 game now, and the page goes on in the Starship (3,5 s later it reloads).
   let handedOver = null;

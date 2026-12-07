@@ -30,6 +30,8 @@ const BASE: Readonly<Record<AccionExtra, GestoId>> = {
   escupir: "alerta",
   amenaza: "alerta",
   quieto: "calma",
+  embestir: "alerta",
+  abalanzarse: "alerta",
 };
 
 export const ACCION_NOMBRE: Readonly<Record<AccionExtra, string>> = {
@@ -50,6 +52,8 @@ export const ACCION_NOMBRE: Readonly<Record<AccionExtra, string>> = {
   escupir: "Escupe",
   amenaza: "Amenaza",
   quieto: "Quieto",
+  embestir: "Embiste",
+  abalanzarse: "Se abalanza",
 };
 export const nombreAccion = (a: Accion): string => (a in GESTO_NOMBRE ? GESTO_NOMBRE[a as GestoId] : (ACCION_NOMBRE[a as AccionExtra] ?? a));
 
@@ -314,6 +318,36 @@ export function poseAccion(m: Morfologia, a: Accion, t: number): Pose {
         ojos(0.5);
       }
       break;
+    case "embestir": {
+      // T20: la cabeza baja y adelantada, los cuernos por delante (las cabras, el buey almizclero, el reno): el
+      // cuerpo se lanza y retrocede cada 1,6 s; las delanteras se estiran al chocar. El ave estira el cuello y pica.
+      const g = Math.max(0, s(TAU * 0.6 * t));
+      put("cuello", [0.65 + 0.15 * g, 0, 0]);
+      put("craneo", [0.35, 0, 0]);
+      for (const h of rol("oreja")) put(h.id, [0.5, 0, 0]);
+      if (m.plan === "cuadrupedo")
+        for (const l of ["izq", "der"]) {
+          put(`escapula-${l}`, [-0.35 - 0.25 * g, 0, 0]);
+          put(`femur-v-${l}`, [0.35 + 0.2 * g, 0, 0]);
+        }
+      cuerpo.pitch = 0.1 + 0.08 * g;
+      break;
+    }
+    case "abalanzarse": {
+      // T20: el salto en arco del zorro sobre la presa que oye bajo la nieve (1,2 s): sube con el hocico arriba,
+      // cae de cabeza con las delanteras juntas por delante y se queda clavado en la nieve.
+      const k = Math.min(1, t / 1.2);
+      cuerpo.y = 0.7 * 4 * k * (1 - k) - 0.12 * Math.max(0, k - 0.8) * 5;
+      cuerpo.pitch = -0.6 + 1.9 * k;
+      put("cuello", [-0.2 + 0.5 * k, 0, 0]);
+      for (const l of ["izq", "der"]) {
+        put(`escapula-${l}`, [-0.9, 0, 0]);
+        put(`radio-cubito-${l}`, [-0.2, 0, 0]);
+        put(`femur-v-${l}`, [0.7 * (1 - k) + 0.2, 0, 0]);
+      }
+      for (const h of rol("cola")) put(h.id, [-0.2 * k, 0, 0]);
+      break;
+    }
   }
   return enRango(m, { giro, escala, cuerpo });
 }
@@ -335,7 +369,7 @@ function pulpo(a: AccionExtra, t: number): Pose {
   const conCuerpo = (p: Pose, y: number, pitch = 0): Pose => ({ ...p, cuerpo: { y, pitch, roll: 0 } });
   switch (a) {
     case "dormir":
-      return conCuerpo(posePulpo({ brazos: "dormir", t, respira: 0.5, onda: 0.2 }), 0.3);
+      return conCuerpo(enroscado(posePulpo({ brazos: "dormir", t, respira: 0.5, onda: 0.2 }), t), 0.15);
     case "incubar":
     case "acicalar": {
       // La madre limpia los huevos con las puntas de los brazos y les sopla agua con el sifón.
@@ -349,8 +383,26 @@ function pulpo(a: AccionExtra, t: number): Pose {
     case "excavar":
       return conCuerpo(posePulpo({ brazos: "gatear", t, respira: 1, trabaja: true }), 0.4);
     case "quieto":
-      return conCuerpo(posePulpo({ brazos: "dormir", t: 0, onda: 0 }), 0.3);
+      return conCuerpo(enroscado(posePulpo({ brazos: "dormir", t: 0, onda: 0 }), 0), 0.15);
     default:
       return conCuerpo(posePulpo({ brazos: "flotar", t, respira: 1, onda: 0.6 }), 0.6);
   }
+}
+
+/**
+ * T20: el pulpo dormido recoge del todo los brazos: salen casi en horizontal y se enroscan sobre sí mismos bajo el
+ * cuerpo (cada tramo, 0,42 rad hacia las ventosas), así que queda bajo y compacto, más pequeño que su cueva (antes los
+ * brazos colgaban casi rectos y abultaba más que ella).
+ */
+function enroscado(p: Pose, t: number): Pose {
+  const giro: Record<string, V3> = { ...p.giro };
+  for (const id of Object.keys(giro)) {
+    const m = /^brazo-(izq|der)-(\d)-(\d)$/.exec(id);
+    if (!m) continue;
+    const j = Number(m[3]);
+    const g = giro[id]!;
+    // El reposo del primer tramo baja 0,9 rad; el de los demás, 0,06: se dan en giro desde el reposo.
+    giro[id] = j === 0 ? [0.25 - 0.9, g[1], g[2]] : [0.42 + 0.02 * Math.sin(t * 0.8 + j), g[1], g[2]];
+  }
+  return { ...p, giro };
 }

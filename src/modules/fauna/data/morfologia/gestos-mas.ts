@@ -66,6 +66,8 @@ function plumas(m: Morfologia, g: GestoId, t: number, c: Ctx): void {
   for (const h of c.rol("pluma")) {
     const f = h.id.startsWith("rectriz") ? cola : prim;
     if (f > 0) c.put(h.id, [0, abre(h, 1) * f, 0]);
+    // T20: lo que se estrecha plegado (las secundarias) recobra su ancho al abrirse.
+    if (h.plegado) c.escala[h.id] = [h.plegado + (1 - h.plegado) * f, 1, 1];
   }
   // Las alas en hoz (el vencejo) llevan la mano hacia atrás también al batir.
   const b = m.movimiento.planeo?.barrido ?? 0;

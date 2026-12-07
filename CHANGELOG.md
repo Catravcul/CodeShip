@@ -5,6 +5,15 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **Las conductas de las 26 especies nuevas (T20)**: 141 escenas más en la galería (276 en total), cinco o más por
+  especie, con fuente: el buey almizclero en círculo con los terneros dentro, los lobos en manada, el zorro ártico de
+  cabeza en la nieve, las liebres que boxean, la migración y el parto del reno, la morsa que se iza con los colmillos, el
+  emperador que incuba sobre los pies y la tortuga, el Adelia que roba piedras, íbices y markhor que chocan los cuernos en
+  riscos, la marmota centinela, el almiar de la pika, la ardilla que planea, el leopardo ladera abajo, el quebrantahuesos
+  que suelta huesos, los buitres en la carroña, el cernícalo que se cierne, el vencejo que duerme volando, los ánsares en
+  uve…; accesorios nuevos (risco, madriguera, almiar, hueso, carcasa, nidos de palos y de hierba, piedra, almejas, pino,
+  enjambre, liquen); el págalo y la morena con forma propia; el pulpo dormido cabe en su cueva; la cabeza de los
+  pingüinos ya no se corta en la galería; las alas plegadas de las aves, pegadas al costado.
 - **Los 18 animales de fuera del santuario 3, a detalle (T19b)**: íbice, markhor y bharal con sus cuernos (cimitarra con
   crestas, sacacorchos, hacia los lados; machos y hembras), marmota que se yergue, pika, ardilla voladora con patagio,
   zorro (cola de punta blanca, salta sobre el ratón), leopardo de las nieves (cola de 0,82 L) y diez aves con sus diez

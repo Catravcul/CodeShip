@@ -105,7 +105,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 
 ## Relevo 2026-12-07 12:00 — T5 cielo-pared
 
-- **Rama / worktree:** `t5-cielo-pared` en `../codeship-t5-cielo-pared` (PR hacia `integracion`, sin fusionar).
+- **Rama / worktree:** `t5-cielo-pared` en `../codeship-t5-cielo-pared` (PR #58 hacia `integracion`, sin fusionar).
 - **Pedido de Berón:** plan T5 ([plan-2026-12-07.md](plan-2026-12-07.md)): el sistema solar en una pared, sistemas
   cercanos en las otras, la Vía Láctea y Sagitario A\* en la punta; pinturas reales en lugar de los registros incas.
 - **Hecho:** `data/cielo-nave.ts` (+ pruebas), `buildSky` en `s3-wall-art.ts`, el rollo de Qingming en `muros-nave.ts`;

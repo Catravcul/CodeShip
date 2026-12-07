@@ -188,7 +188,8 @@ function cabeza(add: Add, c: Cabeza, padre: string, en: V3, reposo: V3 = [0, 0, 
   const [ox, oy, oz] = c.ojoEn;
   for (const s of [-1, 1] as const) {
     const L = LADO(s);
-    const x = s * (K.w / 2) * ox;
+    // El ojo asoma siempre del cráneo (al menos 0,15 de su lado): si queda dentro no se ve (T18, el oso polar).
+    const x = s * Math.max((K.w / 2) * ox, K.w / 2 - e * 0.1);
     add({ id: `ojo-${L}`, padre: "craneo", rol: "ojo", lado: s, en: [x, K.h * oy, K.l * oz], tam: [e * 0.5, e, e], color: "ojo" });
     add({ id: `brillo-${L}`, padre: `ojo-${L}`, rol: "pupila", lado: s, en: [s * e * 0.22, e * 0.22, e * 0.2], tam: [e * 0.1, e * 0.25, e * 0.25], color: "brillo" });
     // El párpado: cuelga del borde de arriba del ojo; al crecer en y lo cierra (escala del gesto).

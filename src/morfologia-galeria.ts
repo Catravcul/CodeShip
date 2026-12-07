@@ -2,18 +2,35 @@ import * as THREE from "three";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { MORFOLOGIAS, PENDIENTES } from "@modules/fauna/data/morfologia";
 import { GESTO_NOMBRE, type GestoId, type Morfologia } from "@modules/fauna/data/morfologia/tipos";
+import { estatura, insectoHumano } from "@modules/fauna/data/morfologia/insecto-humano";
+import { TAREA, TAREAS, poseTarea, type TareaId } from "@modules/fauna/data/morfologia/insecto-humano-tareas";
 
 /**
  * LA GALERÍA DE MORFOLOGÍA (docs/design/morfologia.md): una escena de desarrollo, fuera de los santuarios, que se abre
  * con `?morfologia` (o `?morfologia=<id>&gesto=<gesto>`). Enseña una especie de la librería a la vez, a un tamaño que
  * se ve entero, con sus gestos, su ficha de medidas con fuente (real o supuesto) y sus articulaciones. Se gira con el
- * dedo y se acerca con el pellizco.
+ * dedo y se acerca con el pellizco. Cada insecto tiene su botón «Insecto-humano» (T10): el mismo insecto erguido sobre
+ * dos piernas y con cuatro brazos con mano, con sus tareas y sus clases de yoga (`?morfologia=<id>&humano&tarea=<id>`).
  */
 const q = new URLSearchParams(location.search);
 const ORDEN = [...MORFOLOGIAS].sort((a, b) => a.santuario - b.santuario || a.nombre.localeCompare(b.nombre, "es"));
 let idx = Math.max(0, ORDEN.findIndex((m) => m.id === q.get("morfologia")));
 let gesto: GestoId = (q.get("gesto") as GestoId) || "andar";
 let huesos = q.has("huesos");
+let humano = q.has("humano");
+let tarea: TareaId = (q.get("tarea") as TareaId) || "tadasana";
+const HUMANOS = new Map<string, Morfologia>();
+const humanoDe = (m: Morfologia): Morfologia => {
+  let h = HUMANOS.get(m.id);
+  if (!h) HUMANOS.set(m.id, (h = insectoHumano(m)));
+  return h;
+};
+/** La especie que se ve: el insecto o su insecto-humano. */
+const actual = (): Morfologia => {
+  const m = ORDEN[idx]!;
+  return humano && m.plan === "insecto" ? humanoDe(m) : m;
+};
+let alto = 0;
 
 document.body.innerHTML = "";
 document.body.style.cssText = "margin:0;overflow:hidden;background:#0e141b;font-family:system-ui,sans-serif;color:#eef2f5;touch-action:none";
@@ -59,6 +76,10 @@ css.textContent = `
 .mg-t b{font-size:18px}.mg-t i{opacity:.8;font-size:14px}.mg-t small{display:block;opacity:.75;font-size:12px}
 .mg-g{position:fixed;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 8px}
 .mg-g .mg-b{padding:0 12px}
+.mg-g .mg-fila{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none}
+.mg-g .mg-fila .mg-b{flex:0 0 auto}
+.mg-g .mg-yoga{background:#3a6a8a40}
+.mg-g .mg-b.on{background:#e8a33a;color:#1a1a1a}
 .mg-f{position:fixed;top:78px;left:8px;right:8px;max-height:52vh;overflow:auto;background:#0e141be8;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.35;display:none}
 .mg-f.on{display:block}
 .mg-f li{margin:4px 0}.mg-e{font-size:11px;padding:1px 6px;border-radius:8px;margin-right:4px}
@@ -80,47 +101,82 @@ document.body.append(top, gestos, ficha);
 
 let fig: FiguraMorfologica | null = null;
 const largo = (m: Morfologia): string => (m.largo.valor < 0.1 ? `${(m.largo.valor * 1000).toFixed(1).replace(".0", "")} mm` : `${m.largo.valor.toLocaleString("es")} m`);
-const PLAN: Record<Morfologia["plan"], string> = { insecto: "insecto", cetaceo: "cetáceo", pinnipedo: "pinnípedo", cuadrupedo: "cuadrúpedo", ave: "ave" };
+const PLAN: Record<Morfologia["plan"], string> = { insecto: "insecto", cetaceo: "cetáceo", pinnipedo: "pinnípedo", cuadrupedo: "cuadrúpedo", ave: "ave", "insecto-humano": "insecto-humano" };
+const boton = (texto: string, on: boolean, fn: () => void, extra = ""): HTMLButtonElement => {
+  const b = Object.assign(document.createElement("button"), { className: `mg-b${on ? " on" : ""}${extra}`, textContent: texto });
+  b.onclick = fn;
+  return b;
+};
 
 function mostrar(): void {
-  const m = ORDEN[idx]!;
+  const base = ORDEN[idx]!;
+  if (base.plan !== "insecto") humano = false;
+  const m = actual();
   fig?.dispose();
   // Del tamaño que se ve entero: el cuerpo, 2 m (las alas de la mariposa y la aleta de la orca, por encima).
   fig = new FiguraMorfologica(m, { escala: 2 / m.largo.valor });
   fig.root.position.set(0, 0, 0);
   scene.add(fig.root);
   fig.verArticulaciones(huesos);
+  alto = humano ? estatura(m) * 2 : 0;
+  // De pie y con los brazos arriba, el insecto-humano es más alto: la cámara se aleja.
+  orb.r = Math.max(orb.r, humano ? alto * 3.4 : 0);
   if (!m.movimiento.gestos.includes(gesto)) gesto = m.movimiento.gestos[0]!;
   const reales = m.medidas.filter((x) => x.fuente.etiqueta === "real").length;
-  titulo.innerHTML = `<b>${m.nombre}</b> <i>${m.latin}</i><small>Santuario ${m.santuario} · ${m.donde} · ${PLAN[m.plan]} · ${largo(m)} · ${fig.piezas} bloques · ${idx + 1}/${ORDEN.length}</small>`;
+  const que = humano ? ` · ${TAREA(tarea).nombre}` : "";
+  titulo.innerHTML = `<b>${m.nombre}</b> <i>${m.latin}</i><small>Santuario ${m.santuario} · ${m.donde} · ${PLAN[m.plan]} · ${largo(m)} · ${fig.piezas} bloques${que} · ${idx + 1}/${ORDEN.length}</small>`;
   gestos.innerHTML = "";
-  for (const g of m.movimiento.gestos) {
-    const b = Object.assign(document.createElement("button"), { className: `mg-b${g === gesto ? " on" : ""}`, textContent: GESTO_NOMBRE[g] });
-    b.onclick = (): void => {
-      gesto = g;
+  if (humano) {
+    // Las tareas en una fila que se desliza: primero la clase de yoga, luego las de tarea.
+    const fila = document.createElement("div");
+    fila.className = "mg-fila";
+    for (const x of TAREAS)
+      fila.appendChild(
+        boton(x.corto, x.id === tarea, () => {
+          tarea = x.id;
+          reloj.start();
+          mostrar();
+        }, x.categoria === "yoga" ? " mg-yoga" : ""),
+      );
+    gestos.appendChild(fila);
+    fila.querySelector<HTMLElement>(".on")?.scrollIntoView({ inline: "center", block: "nearest" });
+  } else
+    for (const g of m.movimiento.gestos)
+      gestos.appendChild(
+        boton(GESTO_NOMBRE[g], g === gesto, () => {
+          gesto = g;
+          mostrar();
+        }),
+      );
+  if (base.plan === "insecto")
+    gestos.appendChild(
+      boton(humano ? "Insecto" : "Insecto-humano", humano, () => {
+        humano = !humano;
+        reloj.start();
+        mostrar();
+      }),
+    );
+  gestos.appendChild(
+    boton("Huesos", huesos, () => {
+      huesos = !huesos;
       mostrar();
-    };
-    gestos.appendChild(b);
-  }
-  const hb = Object.assign(document.createElement("button"), { className: `mg-b${huesos ? " on" : ""}`, textContent: "Huesos" });
-  hb.onclick = (): void => {
-    huesos = !huesos;
-    mostrar();
-  };
-  const fb = Object.assign(document.createElement("button"), { className: `mg-b${ficha.classList.contains("on") ? " on" : ""}`, textContent: "Ficha" });
-  fb.onclick = (): void => {
+    }),
+  );
+  const fb = boton("Ficha", ficha.classList.contains("on"), () => {
     ficha.classList.toggle("on");
     fb.classList.toggle("on");
-  };
-  gestos.append(hb, fb);
+  });
+  gestos.appendChild(fb);
   const li = (et: string, que: string, txt: string): string => `<li><span class="mg-e ${et}">${et}</span><b>${que}</b> — ${txt}</li>`;
+  const t = TAREA(tarea);
   ficha.innerHTML =
+    (humano ? `<div><b>${t.nombre}</b>: ${t.hace}.</div><ul style="padding-left:16px">${li(t.fuente.etiqueta, t.corto, t.fuente.texto)}</ul>` : "") +
     `<div>${reales} de ${m.medidas.length} medidas reales. Marcha: ${m.movimiento.marcha.valor}. Come: ${m.movimiento.come.valor}.</div><ul style="padding-left:16px">` +
     li(m.largo.fuente.etiqueta, `Largo ${largo(m)}`, m.largo.fuente.texto) +
     m.medidas.map((x) => li(x.fuente.etiqueta, x.que, x.fuente.texto)).join("") +
     (m.movimiento.aleteoHz ? li(m.movimiento.aleteoHz.fuente.etiqueta, `${m.movimiento.aleteoHz.valor} aleteos/s`, m.movimiento.aleteoHz.fuente.texto) : "") +
     `</ul><div style="opacity:.7">Pendientes en la librería: ${PENDIENTES.map((p) => p.nombre).join(", ")}.</div>`;
-  history.replaceState(null, "", `?morfologia=${m.id}&gesto=${gesto}${huesos ? "&huesos" : ""}`);
+  history.replaceState(null, "", `?morfologia=${base.id}&${humano ? `humano&tarea=${tarea}` : `gesto=${gesto}`}${huesos ? "&huesos" : ""}`);
 }
 prev.onclick = (): void => {
   idx = (idx + ORDEN.length - 1) % ORDEN.length;
@@ -173,8 +229,9 @@ let pausa: number | null = q.has("t") ? Number(q.get("t")) : null;
 renderer.setAnimationLoop(() => {
   const t = pausa ?? reloj.getElapsedTime();
   if (performance.now() - quieto > 4000 && pausa === null) orb.th += 0.002;
-  fig?.animar(gesto, t);
-  mira.y += (0.45 + (fig?.altura ?? 0) - mira.y) * (pausa === null ? 0.08 : 1);
+  if (fig && humano) fig.aplicar(poseTarea(fig.m, tarea, t));
+  else fig?.animar(gesto, t);
+  mira.y += ((humano ? alto * 0.5 : 0.45) + (fig?.altura ?? 0) - mira.y) * (pausa === null ? 0.08 : 1);
   ponCamara();
   renderer.render(scene, camera);
 });
@@ -192,6 +249,14 @@ mostrar();
   camara(th: number, ph: number, r: number): void {
     Object.assign(orb, { th, ph, r });
     quieto = performance.now() + 1e9;
+  },
+  /** El insecto-humano de la especie que se ve (o el de `id`), con una tarea y el tiempo congelado si se da. */
+  humano(si: boolean, id?: string, tareaId?: TareaId, t?: number): void {
+    if (id) idx = Math.max(0, ORDEN.findIndex((m) => m.id === id));
+    humano = si;
+    if (tareaId) tarea = tareaId;
+    pausa = t ?? null;
+    mostrar();
   },
   huesos(si: boolean): void {
     huesos = si;

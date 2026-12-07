@@ -25,9 +25,6 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   vive su día con fuente (insectos de flor en flor y posados en las plantas; cabras que pastan en rebaño; aves que suben
   en térmicas, planean y se posan con las alas plegadas); árboles de la nave con nivel de detalle (1,32 M → 0,83 M
   triángulos en la isla) (`docs/design/bioma-s3.md` §Movimiento).
-
-## 2026-12-07
-
 - **Árboles colosales rehechos de cero (T7)**: glicinias de bloques girados de distintos tamaños (tronco de tres tallos
   enroscados que se ensancha abajo, seis brazos que suben hasta 8 m del techo y caen, follaje y racimos rosas), sin
   base, tronco de agua ni fotobiorreactores; estación del pie sobre una raíz; perchas y nidos de los insectos en sus

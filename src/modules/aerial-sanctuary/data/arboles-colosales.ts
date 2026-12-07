@@ -90,7 +90,7 @@ export interface ColossalTree {
   readonly id: string;
   readonly x: number;
   readonly z: number;
-  /** Its highest point (a branch's, GLICINIA.roofGap under the roof) and where its trunk opens. */
+  /** Its highest point (its highest arm's, GLICINIA.roofGap under the roof) and where its trunk opens. */
   readonly top: number;
   readonly split: number;
   /** The highest point of its trunk's stems. */
@@ -158,7 +158,7 @@ function curve(ps: readonly V3[]): V3[] {
     const p1 = ps[i]!;
     const p2 = ps[i + 1]!;
     const p3 = ps[Math.min(ps.length - 1, i + 2)]!;
-    const n = Math.max(2, Math.ceil(len(sub(p2, p1))));
+    const n = Math.max(2, Math.ceil(len(sub(p2, p1)) / 2));
     for (let k = 0; k < n; k++) {
       const t = k / n;
       const t2 = t * t;
@@ -220,7 +220,18 @@ function stretches(pts: readonly V3[], next: () => number, count?: number): { a:
 }
 
 /** One colossal wisteria standing at (x, z) on the lake's bed. Deterministic by its id. */
-export function colossalTree(at: { readonly id: string; readonly x: number; readonly z: number }, hall: TreeRoom): ColossalTree {
+export function colossalTree(at: { readonly id: string; readonly x: number; readonly z: number }, hallIn: TreeRoom): ColossalTree {
+  // The room each way, kept by hundredths of a radian (it is asked for every leaf and raceme).
+  const rooms = new Map<number, number>();
+  const hall: TreeRoom = {
+    ...hallIn,
+    room: (az: number) => {
+      const k = Math.round((((az % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) * 100);
+      let r = rooms.get(k);
+      if (r === undefined) rooms.set(k, (r = hallIn.room(k / 100)));
+      return r;
+    },
+  };
   const seed = [...at.id].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619), 2166136261) | 0;
   const T0 = hall.roof(at.x, at.z) - GLICINIA.roofGap.value;
   const split = GLICINIA.fork.value * T0;
@@ -230,7 +241,10 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
     return Ds * (1 + (GLICINIA.flare.value - 1 + 0.15) * (1 - f) ** 1.6);
   };
   // The tree for a height scale `hs` of its arms: bisected below so its highest point is GLICINIA.roofGap under the roof.
-  const build = (hs: readonly number[], armsOnly = false, onlyArm = -1) => {
+  // `mode`: one arm alone (`onlyArm`, to find its height), the skeleton (stems, roots and arms: what the hall's layout
+  // needs) or the whole tree (with its branches, leaves, racemes, perches and nests: for drawing and the fauna).
+  const build = (hs: readonly number[], mode: "brazo" | "esqueleto" | "entero", onlyArm = -1) => {
+    const armsOnly = mode === "brazo";
     // Each part draws from its own sequence (keyed by what it is), so a part cut short never changes the others.
     let cur = { k: 0, i: 0 };
     const use = (key: string) => {
@@ -328,7 +342,7 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
       armBlocks.push(chain("brazo", `brazo-${k}`, pts, wArm, wArm * 0.28, [14, 26], az, Math.round(reach / 6 + (0.8 * (T0 - split)) / 20)));
     }
 
-    if (armsOnly) return { wood, leaves, racemes, perches, nests, trunkTop };
+    if (mode !== "entero") return { wood, leaves, racemes, perches, nests, trunkTop };
     // ── Branches off the arms (Leonardo: thinner by √3), rising a little and falling; twigs off them, hanging ──
     const dropLeaves = (b: WoodBlock, every: number) => {
       const back = use(`hojas:${b.chain}:${b.a.x.toFixed(1)}:${every}`);
@@ -439,26 +453,45 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
   for (let k = 0; k < hs.length; k++) {
     // The first arm reaches the top; the others arch lower, in tiers (the crown in layers, like the reference's).
     const extra = k === 0 ? 0 : k % 2 ? 10 + 30 * hash01(seed, 900 + k) : 90 + 120 * hash01(seed, 900 + k);
-    let lo = 0.4;
-    let hi = 3;
-    for (let i = 0; i < 16; i++) {
+    // The gap falls almost linearly as the arm rises: a few secant steps, kept on the safe side (never nearer the roof).
+    const want = GLICINIA.roofGap.value + 0.3 + extra;
+    const f = (h: number) => {
+      hs[k] = h;
+      return gapOf(build(hs, "brazo", k).wood, `brazo-${k}`) - want;
+    };
+    let h0 = 0.8;
+    let f0 = f(h0);
+    let h1 = 1;
+    let f1 = f(h1);
+    for (let i = 0; i < 5 && Math.abs(f1) > 0.3 && f1 !== f0; i++) {
+      const h2 = Math.min(3, Math.max(0.3, h1 - (f1 * (h1 - h0)) / (f1 - f0)));
+      [h0, f0] = [h1, f1];
+      h1 = h2;
+      f1 = f(h1);
+    }
+    // Then bracket it (safe below, too near above) and halve.
+    let lo = h1;
+    for (let i = 0; i < 40 && f(lo) < 0; i++) lo -= 0.004;
+    let hi = lo + 0.004;
+    for (let i = 0; i < 40 && f(hi) >= 0; i++) hi += 0.004;
+    for (let i = 0; i < 4; i++) {
       const m = (lo + hi) / 2;
-      hs[k] = m;
-      if (gapOf(build(hs, true, k).wood, `brazo-${k}`) >= GLICINIA.roofGap.value + 0.3 + extra) lo = m;
+      if (f(m) >= 0) lo = m;
       else hi = m;
     }
     hs[k] = lo;
   }
-  const t = build(hs);
+  const t = build(hs, "esqueleto");
   let top = -Infinity;
   for (const b of t.wood) for (const p of blockCorners(b)) top = Math.max(top, p.y);
-  for (const l of t.leaves) top = Math.max(top, l.c.y + l.size.h / 2);
 
   // Solids: its stems and arms (the carpets and she go round them); the roots stay under the water, the thin wood aside.
   const solids: Solid[] = [];
   for (const b of t.wood) {
-    if (b.kind === "raiz" || b.kind === "ramilla" || (b.kind === "rama" && b.w < 3)) continue;
+    if (b.kind === "raiz" || b.kind === "ramilla" || b.kind === "rama") continue;
     const cs = blockCorners(b);
+    // Only up to a little over the carpets' sky: above it nothing flies but her with the gravity control.
+    if (Math.min(...cs.map((p) => p.y)) > hall.sky + 20) continue;
     solids.push({ x0: Math.min(...cs.map((p) => p.x)), x1: Math.max(...cs.map((p) => p.x)), z0: Math.min(...cs.map((p) => p.z)), z1: Math.max(...cs.map((p) => p.z)), y0: Math.min(...cs.map((p) => p.y)), y1: Math.max(...cs.map((p) => p.y)) });
   }
   // Its foot: on a root at the surface, towards the hall's middle (or round it), its landing and its lane clear.
@@ -484,6 +517,40 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
   // The root under the landing, its top just under the water (drawn; she stands on the landing).
   const fa = Math.atan2(foot.z - at.z, foot.x - at.x);
   const rootEnd = { x: foot.x + Math.cos(fa) * (H - 0.5), y: -3.1, z: foot.z + Math.sin(fa) * (H - 0.5) };
-  const wood = [...t.wood, { kind: "raiz" as const, chain: "raiz-pie", a: { x: at.x + Math.cos(fa) * trunkWidth(0) * 0.25, y: -3.1, z: at.z + Math.sin(fa) * trunkWidth(0) * 0.25 }, b: rootEnd, w: 2 * H + 1.5, d: 6, turn: 0 }];
-  return { id: at.id, x: at.x, z: at.z, top, split, trunkTop: t.trunkTop, wood, leaves: t.leaves, racemes: t.racemes, perches: t.perches, nests: t.nests, solids, foot, trunkWidth };
+  const footRoot: WoodBlock = { kind: "raiz", chain: "raiz-pie", a: { x: at.x + Math.cos(fa) * trunkWidth(0) * 0.25, y: -3.1, z: at.z + Math.sin(fa) * trunkWidth(0) * 0.25 }, b: rootEnd, w: 2 * H + 1.5, d: 6, turn: 0 };
+  // The whole tree only when it is drawn or its perches are asked for (the layout needs only its skeleton).
+  let whole: (ReturnType<typeof build> & { wood: WoodBlock[] }) | undefined;
+  const full = () => {
+    if (!whole) {
+      const w = build(hs, "entero");
+      whole = { ...w, wood: [...w.wood, footRoot] };
+    }
+    return whole;
+  };
+  return {
+    id: at.id,
+    x: at.x,
+    z: at.z,
+    top,
+    split,
+    trunkTop: t.trunkTop,
+    get wood() {
+      return full().wood;
+    },
+    get leaves() {
+      return full().leaves;
+    },
+    get racemes() {
+      return full().racemes;
+    },
+    get perches() {
+      return full().perches;
+    },
+    get nests() {
+      return full().nests;
+    },
+    solids,
+    foot,
+    trunkWidth,
+  };
 }

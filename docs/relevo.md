@@ -165,7 +165,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Pendiente:** que T2 y T11 usen `branchPerchOf` y `nestSites` (dibujar los nidos colgados en las ramas); andar por las
   ramas con el control gravitatorio (hoy los brazos son cajas alineadas a los ejes, sólidos aproximados); ver con Berón
   las capturas `docs/screenshots/s3t7-*.png` (no se pudieron bajar fotos de la referencia para ponerlas al lado).
-- **Ojo:** `colossalTrees()` tarda ~0,8 s la primera vez (se calcula al cargar la nave); si pesa, guardar el resultado
-  o bajar los pasos de la búsqueda de la altura de cada brazo.
+- **Ojo:** al cargar la nave solo se calcula el esqueleto de cada árbol (tallos, raíces y brazos, ~0,2–0,3 s los siete);
+  ramas, hojas, racimos, perchas y nidos se calculan la primera vez que se piden (dibujo, fauna).
 - **Procesos:** ninguno corriendo.
 

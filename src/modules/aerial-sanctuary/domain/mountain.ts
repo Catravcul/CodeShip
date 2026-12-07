@@ -39,6 +39,8 @@ export interface MountainDef {
   readonly altitudePerM: number;
   /** Steepest ground she walks on (rad). */
   readonly walkSlope: number;
+  /** Ground kept clear of plants and loose stones (the start's apron, the gates' sills and the ways to them). */
+  readonly clear?: readonly ClearDef[];
   /** The hollow pyramid buried under the mountain and its caves (Berón 2026-11-25), if it has one. */
   readonly core?: MountainCore;
 }
@@ -58,6 +60,49 @@ export interface MountainCore {
   readonly height: number;
   readonly cover: number;
   readonly caves: readonly CaveDef[];
+  /** The gates' portals: the ground heaped behind each so the gate stands in a face of the mountain. */
+  readonly portals?: readonly PortalDef[];
+}
+
+/**
+ * A gate's portal (Berón 2026-12-07: «las puertas al interior están en el aire»): its face at the sill looks to −z,
+ * out of the mountain; behind it, from `setback` m (inside its headwall, which hides the step of the drawn ground),
+ * the ground stands at `top` over its width (`half` each side of its middle) up to `length` m from its face, falling 1:1 to the sides
+ * and past its end. It only ever raises the ground. Local m.
+ */
+export interface PortalDef {
+  readonly x: number;
+  readonly z: number;
+  readonly half: number;
+  readonly top: number;
+  readonly setback: number;
+  readonly length: number;
+}
+
+/** A capsule of ground kept clear (a segment and how far round it), local m. */
+export interface ClearDef {
+  readonly a: { readonly x: number; readonly z: number };
+  readonly b: { readonly x: number; readonly z: number };
+  readonly r: number;
+}
+
+/** The bank behind a portal at (x, z), or −∞ where it is not (in front of its face or in its headwall). */
+export function bankAt(p: PortalDef, x: number, z: number): number {
+  const s = z - p.z;
+  if (s < p.setback) return -Infinity;
+  return p.top - Math.max(0, Math.abs(x - p.x) - p.half) - Math.max(0, s - p.length);
+}
+
+/** Is local (x, z) on ground kept clear (no plants nor stones there)? */
+export function keptClear(m: MountainDef, x: number, z: number): boolean {
+  for (const c of m.clear ?? []) {
+    const dx = c.b.x - c.a.x;
+    const dz = c.b.z - c.a.z;
+    const L2 = dx * dx + dz * dz;
+    const u = L2 > 0 ? Math.max(0, Math.min(1, ((x - c.a.x) * dx + (z - c.a.z) * dz) / L2)) : 0;
+    if (Math.hypot(x - (c.a.x + dx * u), z - (c.a.z + dz * u)) <= c.r) return true;
+  }
+  return false;
 }
 
 export interface CaveDef {
@@ -252,8 +297,11 @@ function trailHeight(m: MountainDef, p: { readonly x: number; readonly z: number
 export function heightAt(m: MountainDef, x: number, z: number): number {
   const h = natural(m, x, z);
   if (!m.core) return h;
-  // The buried pyramid: never less than its cover over it; the caves' mouths cut into the slope.
-  return caveCut(m.core, x, z, Math.max(h, coverAt(m.core, x, z)));
+  // The buried pyramid: never less than its cover over it; the caves' mouths cut into the slope; the gates' portals
+  // with the ground heaped behind them.
+  let g = caveCut(m.core, x, z, Math.max(h, coverAt(m.core, x, z)));
+  for (const p of m.core.portals ?? []) g = Math.max(g, bankAt(p, x, z));
+  return g;
 }
 
 /** The ground before the pyramid was buried in it. */

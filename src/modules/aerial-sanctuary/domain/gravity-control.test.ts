@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FLY_GEARS, GRAVITY_CONTROL, GravityControl, gravWorld, qApply, qFromTo, worldYaw, IDENTITY, UP, type Field, type GravInput } from "./gravity-control";
+import { ACCELERATE_X, FLY_GEARS, GRAVITY_CONTROL, GravityControl, gravWorld, qApply, qFromTo, worldYaw, IDENTITY, UP, type Field, type GravInput } from "./gravity-control";
 import type { Body, WalkWorld } from "./walk";
 
 /**
@@ -218,5 +218,54 @@ describe("marchas de vuelo (x1, x3, x6, x9; Berón 2026-11-28)", () => {
     expect(r?.walk).toBeUndefined();
     expect(g.state).toBe("pared");
     expect(g.at.z).toBeCloseTo(-20, 3);
+  });
+});
+
+describe("del agua al vuelo y Acelerar (Berón 2026-12-07: «no se puede pasar a volar desde el nado»)", () => {
+  const swimming = (x: number, y: number, z: number): Body => ({ x, y, z, motion: "agua", area: "piscina" });
+
+  it("nadando en la superficie, A despega como desde el suelo: sale del agua y sigue volando", () => {
+    const g = new GravityControl(world, 1.4);
+    expect(g.takeOff(swimming(35, -1.45, 5), 0)).toBe(false);
+    g.toggle(true);
+    expect(g.takeOff(swimming(35, -1.45, 5), 0)).toBe(true);
+    expect(g.state).toBe("vuelo");
+    const r = run(g, 1.5, still);
+    expect(r?.walk).toBeUndefined();
+    expect(g.state).toBe("vuelo");
+    expect(g.at.y).toBeGreaterThanOrEqual(0);
+  });
+
+  it("buceando en el fondo, despega: sube hasta salir del agua sin que el agua la vuelva a coger", () => {
+    const g = new GravityControl(world, 1.4);
+    g.toggle(true);
+    expect(g.takeOff(swimming(35, -4, 5), 0)).toBe(true);
+    const r = run(g, 3, ahead);
+    expect(r?.walk).toBeUndefined();
+    expect(g.state).toBe("vuelo");
+    expect(g.at.y).toBeGreaterThanOrEqual(0);
+  });
+
+  it("fuera del agua, volando hacia abajo vuelve a nadar", () => {
+    const g = new GravityControl(world, 1.4);
+    g.toggle(true);
+    g.takeOff(swimming(35, -1.45, 5), 0);
+    run(g, 1.5, still);
+    const r = run(g, 6, { ...still, down: true });
+    expect(r?.walk?.body).toMatchObject({ motion: "agua", area: "piscina" });
+  });
+
+  it("Acelerar multiplica la velocidad del vuelo (y la de la marcha) por el factor del crol rápido", () => {
+    expect(ACCELERATE_X).toBeCloseTo(2 / 0.9, 6);
+    const open = new GravityControl(() => gravWorld({ floors: [], waters: [], solids: [] }), 1.4);
+    open.toggle(true);
+    open.takeOff(at(0, 100, 0), 0);
+    run(open, 5, { ...ahead, fast: true });
+    expect(Math.hypot(open.v.x, open.v.z)).toBeCloseTo(GRAVITY_CONTROL.flyMs * ACCELERATE_X, 0);
+    open.shiftGear(1);
+    run(open, 5, { ...ahead, fast: true });
+    expect(Math.hypot(open.v.x, open.v.z)).toBeCloseTo(GRAVITY_CONTROL.flyMs * 3 * ACCELERATE_X, 0);
+    run(open, 2, ahead);
+    expect(Math.hypot(open.v.x, open.v.z)).toBeCloseTo(GRAVITY_CONTROL.flyMs * 3, 0);
   });
 });

@@ -9,7 +9,8 @@ import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { TREE } from "./facts";
 import { heightAt } from "../domain/mountain";
 import { floorWay } from "../domain/floor-way";
-import { APRON_M, BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, INNER_HALF, MOUNTAIN, gates } from "./bioma-island";
+import { APRON_M, BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, INNER_HALF, MOUNTAIN, PORTAL, gates } from "./bioma-island";
+import { fact } from "./sources";
 import { PUPA_POINT, buildPupa, type PupaPlan } from "./pupa-abeja";
 import { CAMPUS_IN_S1 } from "./campus";
 import { CRIADERO } from "./criadero";
@@ -50,7 +51,19 @@ export const NAVE = {
   apexY: 200 + Math.round((INNER_HALF * CORE_DEF.height) / CORE_DEF.half),
   /** The carpets' sky way, over every building and the pupa, under the roof (montana.test.ts checks both), m. */
   skyY: 170,
+  /** How far from its middle the hall's scene reaches (aerial-sanctuary.ts `inHall`: 60 m past the walls): the gates'
+   * tunnels are in it, m. */
+  sceneHalf: INNER_HALF + 60,
 } as const;
+
+/**
+ * THE GATES' TUNNELS (Berón 2026-12-07: «las puertas al interior están en el aire, imagino que se las debería crear como
+ * túnel que atraviesa la montaña»): behind each gate, a straight tunnel through the mountain to its dock in the hall,
+ * as wide and high as the gate (E14), with concrete walls and roof, lamps along its roof and a frame every `ribEvery` m.
+ * It is in the hall's scene (the hall is another scene: the loading screen comes at the gate): from the leaf, at its
+ * south end, she walks north out through the hall's south wall onto the dock. Ficción (nuestro), like the hall.
+ */
+export const GATE_TUNNEL = fact({ length: 48, wall: 2, roof: 1.5, clear: 0.5, lampEvery: 8, ribEvery: 8 }, "ficcion", "nuestro (Berón 2026-12-07): túnel de cajón de hormigón como los de carretera, del ancho y alto de la compuerta");
 
 /** The hall's middle on the plan, its floor and the lake's surface (sanctuary 1's sea level). */
 export const HOLLOW = {
@@ -385,6 +398,9 @@ export function specialFloorPlan(def: SpecialFloorDef, size: (id: string) => Roo
   return { rect, rooms, roomArea };
 }
 
+/** Where a gate (local x on the mountain's face) opens in the hall's south wall: its place along the wall as on the face. */
+export const gateAlongWall = (gx: number): number => HOLLOW.x + ((gx - CORE_DEF.x) / CORE_DEF.half) * (NAVE.half * 0.46);
+
 /** The tree-buildings of the hall: sanctuary 1's as they are (at their places round the middle) and the training ones. */
 export function naveTowers(): TowerSpec[] {
   const template = TOWERS[0]!;
@@ -424,7 +440,19 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // ── The hall: its lake over the whole floor, its walls (solid) ──
   const ih = N.half - 0.5;
   b.water({ id: "lago-montana", x0: H.x - ih, x1: H.x + ih, z0: H.z - ih, z1: H.z + ih, yBottom: H.floorY, yTop: H.lakeTop, area: "entrenamiento:lago" });
-  for (const [x0, x1, z0, z1] of [[-N.half - 4, N.half + 4, -N.half - 4, -N.half], [-N.half - 4, N.half + 4, N.half, N.half + 4], [-N.half - 4, -N.half, -N.half, N.half], [N.half, N.half + 4, -N.half, N.half]] as const)
+  // The south wall is open where the gates' tunnels come through it (from the lake up to their roof).
+  const T = GATE_TUNNEL.value;
+  const tunnelTop = GATE_H_M + T.clear;
+  const openings = gates().map((g) => gateAlongWall(g.x)).sort((a, c) => a - c);
+  let from = -N.half - 4;
+  for (const ix of openings) {
+    b.solid({ x0: H.x + from, x1: ix - GATE_HALF_M, z0: H.z - N.half - 4, z1: H.z - N.half, y0: H.floorY - 1, y1: N.apexY });
+    b.solid({ x0: ix - GATE_HALF_M, x1: ix + GATE_HALF_M, z0: H.z - N.half - 4, z1: H.z - N.half, y0: H.floorY - 1, y1: -0.02 });
+    b.solid({ x0: ix - GATE_HALF_M, x1: ix + GATE_HALF_M, z0: H.z - N.half - 4, z1: H.z - N.half, y0: tunnelTop, y1: N.apexY });
+    from = ix + GATE_HALF_M - H.x;
+  }
+  b.solid({ x0: H.x + from, x1: H.x + N.half + 4, z0: H.z - N.half - 4, z1: H.z - N.half, y0: H.floorY - 1, y1: N.apexY });
+  for (const [x0, x1, z0, z1] of [[-N.half - 4, N.half + 4, N.half, N.half + 4], [-N.half - 4, -N.half, -N.half, N.half], [N.half, N.half + 4, -N.half, N.half]] as const)
     b.solid({ x0: H.x + x0, x1: H.x + x1, z0: H.z + z0, z1: H.z + z1, y0: H.floorY - 1, y1: N.apexY });
 
   // ── The tree-buildings: sanctuary 1's as they are, with their floors born from the walls (data/pisos-pared.ts), and
@@ -612,36 +640,60 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     const x = C.x + g.x;
     const z = C.z + g.z;
     const half = GATE_HALF_M;
-    // Outside: its sill at the ground before it, and the steel leaf in the face (it stops her: she goes through it with
-    // the orange button «Entrar»).
+    // Outside: its sill at the ground before it, and the steel leaf in its portal (bioma-island.ts PORTAL: a concrete
+    // headwall with the mountain heaped behind it, so the gate is the mouth of a tunnel, not a door in the air). The
+    // leaf stops her: she goes through it with the orange button «Entrar».
     const gy = heightAt(MOUNTAIN.value, g.x, g.z - 4) + 0.02;
+    const face = z + PORTAL.face;
     b.floor(area, gy, { x0: x - half, x1: x + half, z0: z - 8, z1: z + 1 });
     b.block("suelo-cueva", { x0: x - half, x1: x + half, z0: z - 8, z1: z + 1, y0: gy - 3, y1: gy - 0.02 }, false);
-    b.block("compuerta", { x0: x - half, x1: x + half, z0: z + 1, z1: z + 2.2, y0: gy - 0.02, y1: gy + GATE_H_M });
-    for (const s of [-1, 1]) b.block("marco-compuerta", { x0: x + s * half - 1.2, x1: x + s * half + 1.2, z0: z + 0.6, z1: z + 2.6, y0: gy - 1, y1: gy + GATE_H_M + 1.5 }, false);
-    b.block("marco-compuerta", { x0: x - half - 1.2, x1: x + half + 1.2, z0: z + 0.6, z1: z + 2.6, y0: gy + GATE_H_M, y1: gy + GATE_H_M + 1.5 }, false);
+    b.block("compuerta", { x0: x - half, x1: x + half, z0: face - 1.2, z1: face, y0: gy - 0.02, y1: gy + GATE_H_M });
+    const pw = half + PORTAL.beside;
+    b.block("portal-compuerta", { x0: x - pw, x1: x + pw, z0: face, z1: face + PORTAL.depth, y0: gy - 1, y1: gy + GATE_H_M + PORTAL.over + 0.3 });
+    for (const s of [-1, 1]) b.block("marco-compuerta", { x0: x + s * half - 1.2, x1: x + s * half + 1.2, z0: face - 1.6, z1: face, y0: gy - 1, y1: gy + GATE_H_M + 1.5 }, false);
+    b.block("marco-compuerta", { x0: x - half - 1.2, x1: x + half + 1.2, z0: face - 1.6, z1: face, y0: gy + GATE_H_M, y1: gy + GATE_H_M + 1.5 }, false);
     const outP = b.point(`${area}:fuera`, x, gy, z - 1.5);
     setPoint(outP, { gate: g.id });
     const boca = b.point(`${area}:boca`, x, gy, z - 6);
     b.link(boca, outP);
-    b.area({ id: area, island: "entrenamiento", label: g.label, desc: `Una compuerta de acero de ${Math.round(2 * half)} × ${Math.round(GATE_H_M)} m en la cara sur de la montaña, a la medida del mayor insecto gigante: por ella se pasa a la nave excavada dentro (otra escena)`, reality: "ficcion", centre: { x, y: gy + GATE_H_M / 2, z: z - 3 }, half: { x: half, y: GATE_H_M / 2, z: 5 }, point: boca });
-    // Inside: the same gate in the hall's south wall (its place along the wall as on the face), a dock on the lake and
-    // its carpet station.
-    const ix = H.x + ((g.x - CORE_DEF.x) / CORE_DEF.half) * (N.half * 0.46);
+    b.area({ id: area, island: "entrenamiento", label: g.label, desc: `Una compuerta de acero de ${Math.round(2 * half)} × ${Math.round(GATE_H_M)} m al pie de la cara sur de la montaña, en su portal de hormigón, a la medida del mayor insecto gigante: tras ella, un túnel de ${T.length} m lleva a la nave excavada dentro (otra escena)`, reality: "ficcion", centre: { x, y: gy + GATE_H_M / 2, z: z - 3 }, half: { x: half, y: GATE_H_M / 2, z: 5 }, point: boca });
+    // Inside: the tunnel through the mountain, from the leaf (its south end) north to the hall's south wall (its place
+    // along the wall as on the face), and the dock on the lake with its carpet station.
+    const ix = gateAlongWall(g.x);
     const wall = H.z - N.half;
+    const t0 = wall - T.length;
+    const tArea = `${area}:tunel`;
+    b.floor(tArea, 0, { x0: ix - half, x1: ix + half, z0: t0, z1: wall });
+    b.block("suelo-tunel", { x0: ix - half, x1: ix + half, z0: t0, z1: wall, y0: -3, y1: -0.02 }, false);
+    b.block("compuerta", { x0: ix - half, x1: ix + half, z0: t0 - 1.2, z1: t0, y0: 0, y1: tunnelTop });
+    for (const s of [-1, 1]) b.block("hormigon-tunel", { x0: Math.min(ix + s * half, ix + s * (half + T.wall)), x1: Math.max(ix + s * half, ix + s * (half + T.wall)), z0: t0 - 1.2, z1: wall, y0: -3, y1: tunnelTop + T.roof });
+    b.block("hormigon-tunel", { x0: ix - half - T.wall, x1: ix + half + T.wall, z0: t0 - 1.2, z1: wall, y0: tunnelTop, y1: tunnelTop + T.roof });
+    // Its frames (a band of the box every few metres, 6 cm proud: E14 keeps the passage) and its lamps: three rows of
+    // light strips along the roof.
+    for (let d = T.ribEvery; d < T.length; d += T.ribEvery) {
+      for (const s of [-1, 1]) b.block("marco-tunel", { x0: s < 0 ? ix - half : ix + half - 0.06, x1: s < 0 ? ix - half + 0.06 : ix + half, z0: t0 + d - 0.4, z1: t0 + d + 0.4, y0: 0, y1: tunnelTop }, false);
+      b.block("marco-tunel", { x0: ix - half, x1: ix + half, z0: t0 + d - 0.4, z1: t0 + d + 0.4, y0: tunnelTop - 0.06, y1: tunnelTop }, false);
+    }
+    for (let d = T.lampEvery / 2; d < T.length; d += T.lampEvery)
+      for (const lx of [-half / 2, 0, half / 2]) b.block("luz-tunel", { x0: ix + lx - 0.4, x1: ix + lx + 0.4, z0: t0 + d - 2, z1: t0 + d + 2, y0: tunnelTop - 0.12, y1: tunnelTop }, false);
+    // The hall's side of the opening: its frame on the wall.
+    for (const s of [-1, 1]) b.block("marco-compuerta", { x0: ix + s * half + (s < 0 ? -1.2 : 0), x1: ix + s * half + (s < 0 ? 0 : 1.2), z0: wall, z1: wall + 0.6, y0: -0.5, y1: tunnelTop + 1.2 }, false);
+    b.block("marco-compuerta", { x0: ix - half - 1.2, x1: ix + half + 1.2, z0: wall, z1: wall + 0.6, y0: tunnelTop, y1: tunnelTop + 1.2 }, false);
+    const inP = b.point(`${tArea}:dentro`, ix, 0, t0 + 2.5);
+    setPoint(inP, { gate: g.id });
+    b.link(outP, inP);
+    b.area({ id: tArea, island: "entrenamiento", label: `Túnel de la ${g.label.toLowerCase()}`, desc: `Un túnel de ${T.length} m por dentro de la montaña, de ${Math.round(2 * half)} × ${Math.round(tunnelTop)} m como su compuerta, con luces en el techo: de la compuerta al muelle de la nave`, reality: "ficcion", centre: { x: ix, y: tunnelTop / 2, z: (t0 + wall) / 2 }, half: { x: half, y: tunnelTop / 2, z: T.length / 2 }, point: inP, floorY: 0 });
     const dock = { x0: ix - half - 4, x1: ix + half + 4, z0: wall, z1: wall + 34 };
     const dArea = `${area}:muelle`;
     b.floor(dArea, 0, dock);
     b.block("muelle-compuerta", { ...dock, y0: H.floorY, y1: -0.02 }, false);
-    b.block("compuerta", { x0: ix - half, x1: ix + half, z0: wall - 1.2, z1: wall + 0.2, y0: 0, y1: GATE_H_M }, false);
-    const inP = b.point(`${dArea}:dentro`, ix, 0, wall + 2.5);
-    setPoint(inP, { gate: g.id });
-    b.link(outP, inP);
+    const mouth = b.point(`${dArea}:entrada`, ix, 0, wall + 2.5);
+    b.link(inP, mouth);
     const pad = { x: ix, z: dock.z1 - STATION_PAD.z / 2 - 2 };
     const padP = b.point(`${dArea}:estacion`, pad.x, 0, pad.z);
-    if (!walkWay(dArea, inP, padP, dock)) b.link(inP, padP);
-    b.area({ id: dArea, island: "entrenamiento", label: `${g.label} (dentro)`, desc: `El muelle de la ${g.label.toLowerCase()} en el lago de la nave, con su estación de alfombras: vuela directo a cualquier edificio`, reality: "ficcion", centre: { x: ix, y: 1, z: (dock.z0 + dock.z1) / 2 }, half: { x: (dock.x1 - dock.x0) / 2, y: 1, z: (dock.z1 - dock.z0) / 2 }, point: padP, floorY: 0 });
-    gateList.push({ id: g.id, label: g.label, out: { x, y: gy, z: z - 1.5, point: outP }, in: { x: ix, y: 0, z: wall + 2.5, point: inP } });
+    if (!walkWay(dArea, mouth, padP, dock)) b.link(mouth, padP);
+    b.area({ id: dArea, island: "entrenamiento", label: `${g.label} (dentro)`, desc: `El muelle de la ${g.label.toLowerCase()} en el lago de la nave, a la salida de su túnel, con su estación de alfombras: vuela directo a cualquier edificio`, reality: "ficcion", centre: { x: ix, y: 1, z: (dock.z0 + dock.z1) / 2 }, half: { x: (dock.x1 - dock.x0) / 2, y: 1, z: (dock.z1 - dock.z0) / 2 }, point: padP, floorY: 0 });
+    gateList.push({ id: g.id, label: g.label, out: { x, y: gy, z: z - 1.5, point: outP }, in: { x: ix, y: 0, z: t0 + 2.5, point: inP } });
     own.push({ id: `${dArea}:alfombras`, area: dArea, tower: `compuerta-${g.id}`, building: g.label, label: g.label, x: pad.x, y: 0, z: pad.z, out: { x: 0, z: 1 }, point: padP, off: 8 });
   }
 

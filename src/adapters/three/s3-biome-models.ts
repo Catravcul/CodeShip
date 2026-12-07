@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { AnimalSpec, BiomeDef } from "@modules/aerial-sanctuary/data/bioma";
 import { BELTS, BIOME_ISLAND, BIOME_ZONES, HUT_Y, MOUNTAIN, hutPoint } from "@modules/aerial-sanctuary/data/bioma-island";
-import { altitudeOf, fbm, gorgeAt, heightAt, slopeAt } from "@modules/aerial-sanctuary/domain/mountain";
+import { altitudeOf, fbm, gorgeAt, heightAt, keptClear, slopeAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { hash01 } from "@modules/fauna/domain/roam";
 import type { Pose } from "@modules/aerial-sanctuary/application/biome-life";
 import type { BiomeState } from "@modules/aerial-sanctuary/domain/bioma";
@@ -63,7 +63,7 @@ interface Placed {
 
 export class BiomeScene {
   readonly root = new THREE.Group();
-  private readonly herds = new Map<string, { adult: AnimalHerd; young: AnimalHerd; n: number }>();
+  private readonly herds = new Map<string, { adult: AnimalHerd; young: AnimalHerd; n: number; folded?: AnimalHerd }>();
   private readonly C: { x: number; z: number };
   private readonly M = MOUNTAIN.value;
   /** The crowds on the mountain (s3-biome-crowd.ts). */
@@ -244,7 +244,8 @@ export class BiomeScene {
         const lx = x + (hash01(s2, 1) - 0.5) * spacing;
         const lz = z + (hash01(s2, 2) - 0.5) * spacing;
         const y = this.h(lx, lz);
-        if (y < 1) continue;
+        // Nothing on the ground kept clear: the apron where she starts, the gates' sills and the ways to them.
+        if (y < 1 || keptClear(this.M, lx, lz)) continue;
         if (!ok(altitudeOf(this.M, y), slopeAt(this.M, lx, lz), lx, lz, y)) continue;
         out.push({ ...this.world(lx, lz), y, s: 0.7 + 0.6 * hash01(s2, 3), r: hash01(s2, 4) * Math.PI * 2 });
       }
@@ -429,7 +430,7 @@ export class BiomeScene {
           const lx = (i + hash01(i * 31 + j, 41)) * k.spacing;
           const lz = (j + hash01(i * 37 + j, 42)) * k.spacing;
           const y = this.h(lx, lz);
-          p = y > 1 && k.ok(altitudeOf(this.M, y), slopeAt(this.M, lx, lz), lx, lz) && this.trailDist(lx, lz) > 1.8 ? { ...this.world(lx, lz), y, s: 0.6 + 0.8 * hash01(i, j), r: hash01(j, i) * 6.28 } : null;
+          p = y > 1 && k.ok(altitudeOf(this.M, y), slopeAt(this.M, lx, lz), lx, lz) && this.trailDist(lx, lz) > 1.8 && !keptClear(this.M, lx, lz) ? { ...this.world(lx, lz), y, s: 0.6 + 0.8 * hash01(i, j), r: hash01(j, i) * 6.28 } : null;
           this.nearCache.set(key, p);
         }
         if (!p || Math.hypot(p.x - cam.x, p.z - cam.z) > R) continue;
@@ -462,8 +463,11 @@ export class BiomeScene {
       const n = Math.ceil(s.cap * 1.6) + s.young * 3 + extra.adult;
       const a = new AnimalHerd(adult, n, undefined, { merged: true });
       const y = new AnimalHerd(young, Math.ceil(s.cap * 1.2) + s.young * 3 + 2 + extra.young, undefined, { merged: true });
-      for (const m of [...a.meshes, ...y.meshes]) this.root.add(m);
-      this.herds.set(s.id, { adult: a, young: y, n });
+      // A bird on the ground or perched (Berón 2026-12-07: «a las aves las veo en el suelo aleteando»): its wings folded
+      // along its body (the same body, its span cut to the body's width), still.
+      const folded = shape === "ave" ? new AnimalHerd({ ...adult, size: { ...adult.size, x: adult.size.z * 0.42 } }, n, undefined, { merged: true }) : undefined;
+      for (const m of [...a.meshes, ...y.meshes, ...(folded?.meshes ?? [])]) this.root.add(m);
+      this.herds.set(s.id, { adult: a, young: y, n, folded });
     }
   }
 
@@ -552,15 +556,24 @@ export class BiomeScene {
     }
     // The chain's animals (not the ones asleep out of sight); the soaring birds glide with their wings still.
     const used = new Map<string, [number, number]>();
+    const folded = new Map<string, number>();
     for (const p of poses) {
       if (p.hidden) continue;
       const h = this.herds.get(p.species);
       if (!h) continue;
+      if (h.folded && !p.flying && p.stage !== "cria") {
+        // On the ground or perched: wings folded, no beating (it walks, rests or watches).
+        const f = folded.get(p.species) ?? 0;
+        if (f < h.folded.capacity) h.folded.pose(f, p.x, p.y, p.z, p.yaw, t + p.id, false, Math.max(0.05, p.scale));
+        folded.set(p.species, f + 1);
+        continue;
+      }
       const u = used.get(p.species) ?? [this.crowdN.get(p.species) ?? 0, this.crowdN.get(`${p.species}:cria`) ?? 0];
       const young = p.stage === "cria";
       const herd = young ? h.young : h.adult;
       const k = young ? u[1] : u[0];
       if (k >= herd.capacity) continue;
+      // In the air the wings beat (the soarers glide with them still); a walker's legs step as it moves.
       const flaps = p.moving && !(p.flying && this.soarers.has(p.species));
       herd.pose(k, p.x, p.y, p.z, p.yaw, t + p.id, flaps, Math.max(0.05, young && h.young.d.shape !== "cuadrupedo" && h.young.d.shape !== "insecto" ? p.scale * 1.4 : p.scale));
       if (young) u[1]++;
@@ -573,6 +586,10 @@ export class BiomeScene {
       h.young.show(u[1]);
       h.adult.commit();
       h.young.commit();
+      if (h.folded) {
+        h.folded.show(Math.min(h.folded.capacity, folded.get(sp) ?? 0));
+        h.folded.commit();
+      }
     }
   }
 }

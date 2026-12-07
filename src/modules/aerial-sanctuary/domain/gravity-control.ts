@@ -1,5 +1,9 @@
 import { waterAt, SWIM_DEPTH_M, type Body, type Floor, type Solid, type WalkWorld } from "./walk";
 import { GEARS, gearShift, type Gear } from "./gears";
+import { ACCELERATE_X } from "@modules/sanctuary-one/domain/effort";
+
+/** Acelerar in the air (B, Berón 2026-12-07): the gear's speeds × the fast crawl's ratio (domain/effort.ts). */
+export { ACCELERATE_X };
 
 /**
  * THE GRAVITY CONTROL of sanctuary 3's humans (docs/design/gravedad-s3.md; Berón 2026-11-28: «además de volar los humanos
@@ -261,9 +265,11 @@ export interface GravInput {
   readonly forward: number;
   readonly right: number;
   readonly yaw: number;
-  /** Flying: up (A held) and down (B held). */
+  /** Flying: up (A held) and down (X held). */
   readonly up: boolean;
   readonly down: boolean;
+  /** Flying: Acelerar (B on), × ACCELERATE_X on the gear. */
+  readonly fast?: boolean;
 }
 
 /** What a frame of the control gave: her feet, her up, and back on a floor (to walk) or in the water (to swim). */
@@ -295,6 +301,11 @@ export class GravityControl {
   facing = 0;
   /** Her flying gear (kept when she lands or the control goes off: the last one she used). */
   gear: FlyGear = 1;
+  /**
+   * Taking off from the water (Berón 2026-12-07: «no se puede pasar a volar desde el nado»): the height her feet rise to,
+   * just over its surface, before the water can take her back (undefined once out, or when she took off from a floor).
+   */
+  private emergeTo: number | undefined;
 
   constructor(
     /** The world round a point (the walk world near it, with the roof over it). */
@@ -330,6 +341,7 @@ export class GravityControl {
     this.q = IDENTITY;
     this.v = { x: 0, y: 0, z: 0 };
     this.contact = undefined;
+    this.emergeTo = undefined;
     return out;
   }
 
@@ -359,13 +371,19 @@ export class GravityControl {
   }
 
   /**
-   * Take off (A with the control on): from a floor straight up; from a wall, pushed off it. In the air her up is the
-   * world's again (her frame turns back the shortest way, keeping where she looks).
+   * Take off (A with the control on): from a floor straight up; from the water (swimming or diving) straight up and out
+   * of it, the water letting her go until her feet are over its surface; from a wall, pushed off it. In the air her up
+   * is the world's again (her frame turns back the shortest way, keeping where she looks).
    */
   takeOff(b?: Body, worldYawNow = 0): boolean {
     if (!this.on) return false;
     if (this.state === "suelo") {
-      if (!b || b.motion !== "gravedad") return false;
+      if (!b) return false;
+      if (b.motion === "agua") {
+        const v = waterAt(this.world(b).walk, b.x, b.y, b.z);
+        if (!v) return false;
+        this.emergeTo = v.yTop + 0.05;
+      } else this.emergeTo = undefined;
       this.at = { x: b.x, y: b.y + 0.05, z: b.z };
       this.q = IDENTITY;
       this.facing = worldYawNow;
@@ -398,6 +416,7 @@ export class GravityControl {
   }
 
   private land(c: Contact, at: Vec3): GravStep {
+    this.emergeTo = undefined;
     const n = normalOf(c, at);
     const feet = snap(c, at, 0.3) ?? at;
     // On a walk floor or a ground: walking again (the scene takes her yaw back with `handBack`). On a solid's top (a
@@ -512,8 +531,12 @@ export class GravityControl {
     h = { x: h.x, y: 0, z: h.z };
     const hl = Math.hypot(h.x, h.z);
     if (mag > 1e-3) this.facing = Math.atan2(-(i.right * Math.cos(i.yaw) - i.forward * Math.sin(i.yaw)), -(-i.forward * Math.cos(i.yaw) - i.right * Math.sin(i.yaw)));
-    const g = this.gear;
-    const want = add(hl > 1e-6 ? scale(h, (G.flyMs * g * mag) / hl) : { x: 0, y: 0, z: 0 }, UP, ((i.up ? 1 : 0) - (i.down ? 1 : 0)) * G.climbMs * g);
+    const g = this.gear * (i.fast ? ACCELERATE_X : 1);
+    // Out of the water she rises at least at her climb until her feet are over it (A or X still add to it).
+    if (this.emergeTo !== undefined && this.at.y >= this.emergeTo) this.emergeTo = undefined;
+    const emerging = this.emergeTo !== undefined;
+    const climb = emerging ? Math.max(1, (i.up ? 1 : 0) - (i.down ? 1 : 0)) : (i.up ? 1 : 0) - (i.down ? 1 : 0);
+    const want = add(hl > 1e-6 ? scale(h, (G.flyMs * g * mag) / hl) : { x: 0, y: 0, z: 0 }, UP, climb * G.climbMs * g);
     const dv = add(want, this.v, -1);
     const l = len(dv);
     // Gathering speed: the gear's acceleration; losing it (or turning): the brake, quicker the faster she goes.
@@ -536,6 +559,10 @@ export class GravityControl {
         return this.land(hit.contact, add(hit.at, n, -G.radiusM));
       }
       this.at = add(this.at, d, m);
+      if (this.emergeTo !== undefined) {
+        if (this.at.y >= this.emergeTo) this.emergeTo = undefined;
+        continue;
+      }
       const water = this.waterHere(add(this.at, UP, G.midM));
       if (water) return water;
     }

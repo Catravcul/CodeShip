@@ -3,8 +3,9 @@ import { buildLayout, roomSize as sizeOf } from "./layout";
 import { carpetRoute, Grid, obstaclesOf } from "@modules/sanctuary-one/data/alfombras";
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
 import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
-import { CENTRE_FREE_M, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, colossalTrees, flightTouches, flightWorld, hollowPlan, specialFloorPlan } from "./montana";
-import { CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, gates } from "./bioma-island";
+import { CENTRE_FREE_M, GATE_TUNNEL, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, colossalTrees, flightTouches, flightWorld, hollowPlan, specialFloorPlan } from "./montana";
+import { BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, MOUNTAIN, PORTAL, gates } from "./bioma-island";
+import { heightAt } from "../domain/mountain";
 import { CAMPUS_IN_S1 } from "./campus";
 import { NEEDED as S1_DOOR, PASSAGE } from "@modules/sanctuary-one/data/paso";
 import { placeAt, step } from "../domain/walk";
@@ -57,13 +58,58 @@ for (const k of [1, 1.5]) {
         expect(out.gate).toBe(g.id);
         expect(inn.gate).toBe(g.id);
         expect(L.graph.links.some(([a, b]) => (a === out.id && b === inn.id) || (a === inn.id && b === out.id))).toBe(true);
-        expect(Math.max(Math.abs(inn.x - HOLLOW.x), Math.abs(inn.z - HOLLOW.z))).toBeLessThan(NAVE.half);
+        expect(Math.max(Math.abs(inn.x - HOLLOW.x), Math.abs(inn.z - HOLLOW.z))).toBeLessThan(NAVE.sceneHalf);
         expect(Math.hypot(out.x - HOLLOW.x, out.z - HOLLOW.z)).toBeGreaterThan(5000);
         expect(plan.stations.some((s) => s.id === `entrenamiento:compuerta-${g.id}:muelle:alfombras` && s.reach === "santuario")).toBe(true);
       }
       // From the helipad outside, «Ir» reaches the hall through the south gate.
       const way = shortestWay(L.graph, L.start, plan.gates[0]!.in.point)!;
       expect(way.some((p) => p.gate === "sur")).toBe(true);
+    });
+
+    it("cada compuerta, a ras del suelo donde se llega andando y en una cara de la montaña, no en el aire (Berón 2026-12-07)", () => {
+      const C = BIOME_ISLAND.centre.value;
+      for (const g of plan.gates) {
+        const lx = g.out.x - C.x;
+        const lz = g.out.z - C.z;
+        // Her sill is the ground in front of it.
+        expect(Math.abs(heightAt(MOUNTAIN.value, lx, lz - 4) - g.out.y), g.id).toBeLessThan(0.6);
+        // Behind the leaf's headwall the mountain stands over the whole opening.
+        const face = lz + 1.5 + PORTAL.face;
+        for (const dx of [-GATE_HALF_M, 0, GATE_HALF_M]) expect(heightAt(MOUNTAIN.value, lx + dx, face + PORTAL.depth / 2 + 1), `${g.id} ${dx}`).toBeGreaterThan(g.out.y + GATE_H_M);
+        // Its headwall holds the leaf: as wide as the opening and over it.
+        const wall = L.blocks.find((q) => q.look === "portal-compuerta" && q.x0 <= g.out.x - GATE_HALF_M && q.x1 >= g.out.x + GATE_HALF_M && Math.abs(q.z0 - (C.z + face)) < 0.01);
+        expect(wall, g.id).toBeDefined();
+        expect(wall!.y1).toBeGreaterThan(g.out.y + GATE_H_M);
+        expect(wall!.z1 - wall!.z0).toBeGreaterThanOrEqual(PORTAL.depth);
+      }
+    });
+
+    it("tras cada compuerta, un túnel andable y con su luz, del paso de la compuerta, hasta su muelle (Berón 2026-12-07)", () => {
+      const wallZ = HOLLOW.z - NAVE.half;
+      for (const g of plan.gates) {
+        const tunnel = L.areas.find((a) => a.id === `entrenamiento:compuerta-${g.id}:tunel`);
+        expect(tunnel, g.id).toBeDefined();
+        expect(wallZ - g.in.z).toBeGreaterThan(GATE_TUNNEL.value.length - 4);
+        expect(Math.max(Math.abs(g.in.x - HOLLOW.x), Math.abs(g.in.z - HOLLOW.z))).toBeLessThan(NAVE.sceneHalf);
+        // Walking north from the leaf she comes out on the dock (the hall's wall is open there).
+        let b = placeAt(L.world, g.in.x, g.in.y, g.in.z)!;
+        expect(b.area).toBe(tunnel!.id);
+        for (let i = 0; i < 200 && b.z < wallZ + 6; i++) b = step(L.world, b, { dx: 0, dz: 0.5 });
+        expect(b.z, g.id).toBeGreaterThanOrEqual(wallZ + 6);
+        expect(b.area).toBe(`entrenamiento:compuerta-${g.id}:muelle`);
+        // Its roof over the passage (E14: the largest animal + 2 m) and its lamps along it.
+        const mid = { x: g.in.x, z: (g.in.z + wallZ) / 2 };
+        const roof = L.world.solids.find((q) => q.x0 <= mid.x && q.x1 >= mid.x && q.z0 <= mid.z && q.z1 >= mid.z && q.y0 >= GATE_PASSAGE.h && q.y0 < GATE_H_M + 2);
+        expect(roof, g.id).toBeDefined();
+        for (const dx of [-GATE_HALF_M - 0.5, GATE_HALF_M + 0.5]) expect(L.world.solids.some((q) => q.x0 <= g.in.x + dx && q.x1 >= g.in.x + dx && q.z0 <= mid.z && q.z1 >= mid.z && q.y0 <= 1 && q.y1 >= GATE_H_M), `${g.id} pared ${dx}`).toBe(true);
+        const lamps = L.blocks.filter((q) => q.look === "luz-tunel" && q.x0 >= g.in.x - GATE_HALF_M && q.x1 <= g.in.x + GATE_HALF_M && q.z0 >= g.in.z - 4 && q.z1 <= wallZ);
+        expect(lamps.length, g.id).toBeGreaterThanOrEqual(Math.floor(GATE_TUNNEL.value.length / GATE_TUNNEL.value.lampEvery));
+        // «Ir» from the gate goes down the tunnel to the dock's carpet station.
+        const way = shortestWay(L.graph, g.out.point, `entrenamiento:compuerta-${g.id}:muelle:estacion`)!;
+        expect(way.map((p) => p.id)).toContain(g.in.point);
+        expect(way.map((p) => p.id)).toContain(`entrenamiento:compuerta-${g.id}:muelle:entrada`);
+      }
     });
 
     it("los edificios del santuario 1 están tal cual: los mismos pisos, a sus mismas distancias del centro", () => {

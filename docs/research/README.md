@@ -14,6 +14,7 @@ Investigación documentada con fuentes para diseñar el juego. Revisada el 11 de
 | [naves-reales.md](naves-reales.md) | Qué es real en el juego (naves, estación, componentes), hangares en estaciones reales, sustitutos reales (nodriza, módulo, sonda, estación), su exterior, interior y soporte vital (ECLSS de la ISS y consumo por persona) |
 | [glicinia.md](glicinia.md) | La glicinia (Gran Glicinia de Ashikaga, *W. floribunda* 'Rosea'): tronco, ramas, racimos y proporciones para los árboles colosales del santuario 3 |
 | [sistema-solar.md](sistema-solar.md) | Zona inicial (familia de Nueva Polana), Sol y planetas vistos desde allí, densidad real del cinturón y rendimiento |
+| [cielo-nave-y-pinturas.md](cielo-nave-y-pinturas.md) | Sistemas estelares cercanos (Alfa Centauri, Barnard, Épsilon Eridani, Sirio), la Vía Láctea y Sagitario A*; qué eran los registros incas y la pintura que los sustituye (el rollo de Qingming frente a miniaturas persas y emaki japoneses) |
 
 ## Qué había del borrador anterior
 

@@ -87,8 +87,10 @@ describe("Posarse: cada insecto en reposo, en la copa de la planta más cercana 
     const a = perchOf(plants, HOLLOW.x + 150, HOLLOW.z, 1)!;
     const b = perchOf(plants, HOLLOW.x + 150, HOLLOW.z, 2)!;
     expect(a.x !== b.x || a.z !== b.z).toBe(true);
-    // Far from every plant (the lake), nowhere to perch.
-    expect(perchOf(plants, HOLLOW.x + ISLE.r + 30, HOLLOW.z, 1)).toBeUndefined();
+    // Off the island, only under a colossal tree's crown (a branch); at the foot of the walls, nowhere to perch.
+    const off = perchOf(plants, HOLLOW.x + ISLE.r + 30, HOLLOW.z, 1);
+    if (off) expect(off.branch).toBeDefined();
+    expect(perchOf(plants, HOLLOW.x + 620, HOLLOW.z, 1)).toBeUndefined();
   });
 });
 

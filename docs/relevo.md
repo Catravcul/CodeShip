@@ -102,3 +102,56 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 - **Ojo:** el santuario 3 tiene inventario (`aerial-sanctuary/data/inventario.test.ts`): quitar algo pedido por Berón se
   hace en el código, en [santuario3-estructura.md](design/santuario3-estructura.md) («Retirado») y en el inventario a la vez.
+
+## Relevo 2026-12-07 12:00 — T9 morfología (librería de huesos por especie)
+
+- **Rama / worktree:** `t9-morfologia` en `../codeship-t9-morfologia` (PR #56 hacia `integracion`, sin fusionar).
+- **Pedido de Berón:** T9 del [plan](plan-2026-12-07.md); detalle en [design/morfologia.md](design/morfologia.md).
+- **Hecho:** la librería `fauna/data/morfologia/` (17 insectos de la nave y ballena, orca, delfín, foca, oso polar y
+  petrel del santuario 1, con cara, medidas con fuente y gestos), su dibujo `adapters/three/morfologia.ts` y la galería
+  `?morfologia` (revisada en vivo, iPhone 13).
+- **Pendiente:**
+  1. **T9b** (tras T2): usarla en `s3-biome-models.ts`, `s3-carbon.ts` y los modelos de fauna del santuario 1; para
+     muchos animales, instanciar por hueso como `animal-bodies.ts` (misma jerarquía y `pose`), escala ×400 dentro de la
+     nave y `tempo` más lento a ese tamaño. Las especies de `PENDIENTES` (resto del 1, fuera del 3, larvas y ninfas).
+  2. **T10** (tras T9): `fauna/data/morfologia/insecto-humano.ts` desde la `Morfologia` de la especie: el último par de
+     patas, mutado, son **dos piernas grandes** (coxa = cadera; fémur, tibia y tarso = muslo, pierna y pie, con aspecto
+     de pata) que cargan el cuerpo erguido; las demás patas, **brazos con manos** (el tarso abre en dedos); no centauros.
+     Sus animaciones sobre `pose`, empezando por las **posturas de yoga**.
+  3. Afinar lo «supuesto» con la morfometría de cada especie (fase 2, Blender: los ids de hueso como nombres del rig).
+- **Cómo seguir:** `npx vitest run src/modules/fauna/data/morfologia`; en vivo `npx vite --port 5209 --strictPort` y
+  `http://localhost:5209/?morfologia=abeja&gesto=volar` (gancho `window.codeshipMorfologia.ver(id, gesto, t)`).
+- **Procesos:** ninguno corriendo (el vite del 5209 parado).
+- **Ojo:** los ejes y el reflejo del lado izquierdo (y y z cambian de signo) están en `tipos.ts` e `insecto.ts`; los
+  gestos se recortan a los rangos de cada hueso, así que un hueso sin `rango` no se mueve.
+
+## Relevo 2026-12-07 12:00 — T5 cielo-pared
+
+- **Rama / worktree:** `t5-cielo-pared` en `../codeship-t5-cielo-pared` (PR #58 hacia `integracion`, sin fusionar).
+- **Pedido de Berón:** plan T5 ([plan-2026-12-07.md](plan-2026-12-07.md)): el sistema solar en una pared, sistemas
+  cercanos en las otras, la Vía Láctea y Sagitario A\* en la punta; pinturas reales en lugar de los registros incas.
+- **Hecho:** `data/cielo-nave.ts` (+ pruebas), `buildSky` en `s3-wall-art.ts`, el rollo de Qingming en `muros-nave.ts`;
+  investigación en [research/cielo-nave-y-pinturas.md](research/cielo-nave-y-pinturas.md); docs e inventario §3 y §11.
+- **Pendiente:** las columnas de los árboles colosales atraviesan algunos discos al llegar al techo (se va con T7, que
+  baja los árboles a 8 m del techo); T8 ya puede colgar la celda bajo el vértice (Sagitario A\* está dibujado plano en él).
+  Si Berón quiere más paredes: miniaturas persas (Shahnameh de Tahmasp) o emaki japoneses, y Sirio con su enana blanca.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/{cielo-nave,muros-nave,inventario}.test.ts`; en
+  vivo, `npx vite --port 5205`, Santuario Aéreo, `codeshipS3.placeAt("entrenamiento:isla:estacion")` y
+  `codeshipS3.look(3.14, 0.9)`.
+- **Procesos:** ninguno corriendo.
+- **Ojo:** visto desde abajo con el norte arriba, el este queda a la izquierda (como un mapa del cielo): la gorra de la
+  Vía Láctea se mapea con x al oeste; si se dibuja al revés, el texto sale en espejo.
+
+## Relevo 2026-12-07 — T2 fauna-s3
+
+- **Rama / worktree:** `t2-fauna-s3` (PR #59 hacia `integracion`, sin fusionar).
+- **Pedido de Berón:** fila T2 de [plan-2026-12-07.md](plan-2026-12-07.md).
+- **Hecho:** ajuste «Insectos gigantes por persona» (1); rutinas por especie dentro y fuera; aves con alas plegadas;
+  árboles del Carbonífero con nivel de detalle ([design/bioma-s3.md](design/bioma-s3.md) §Movimiento).
+- **Pendiente:** T9b dibuja con la librería de morfología (las alas plegadas de las aves son hoy un truco de
+  `s3-biome-models.ts`); cuando T7 rehaga las perchas, las rutinas las usan solas vía `perchOf`. Los buitres aún «se
+  enfrentan a otro macho» (la rivalidad genérica de `fauna/Ecosystem`, sin fuente para ellos). Los árboles colosales
+  (~537 000 triángulos) son ahora lo que más pesa dentro (T7).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/application src/modules/aerial-sanctuary/domain/bioma.test.ts`.
+- **Procesos:** ninguno corriendo.
+

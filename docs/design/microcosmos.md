@@ -192,6 +192,26 @@ abre la Política (X).
   También entran en la fase 2 la flora y la fauna de los dos microcosmos (los rebaños y perros del redil, los árboles).
 - **Fase 3**: la flora y la fauna se cambian por unas que cuadren con estos mundos de seres mixtos.
 
+## El anfitrión común y el santuario 3 (Berón 2026-12-07)
+
+«He visto la lista de microcosmos en la piscina y creo que ninguna ha funcionado». La nave de la montaña del santuario 3
+tiene los pisos del santuario 1 tal cual, con su pecera, pero allí solo se dibujaba: el anfitrión (cargar, abrir, pasar
+de uno a otro, salir) vivía dentro de `src/sanctuary-one.ts`. Ahora es **`src/micro-host.ts`** (`MicroHost`), el mismo
+para los dos: descarga el trozo del microcosmos mientras ella entra, lo abre con `MICROS[id]`, lleva el paso de uno a
+otro («Entrar en la mente de Platón»), le da el fotograma mientras está abierto (el santuario no se mueve ni se dibuja)
+y al salir lo libera y avisa al santuario de cuál dejó y si vivió su historia entera.
+
+- **Santuario 1**: igual que antes; su vuelta (`backFromMicro`) completa el paso `micro` de la iniciación si la historia
+  está terminada y la deja delante de la máquina con los que flotaban con ella.
+- **Santuario 3** (`src/aerial-sanctuary.ts`): el vidrio y el agua de la pecera (`SimTanks`), y al acercarse a ella
+  (11,7 m del centro, en su piso, a pie) el botón naranja «Simulación» abre la lista de `MICROCOSMOS`; la entrada es la
+  del 1 (a la puerta, la máscara, flotar en estrella con la cámara girando) y al salir por el portal vuelve delante de su
+  puerta con el mando del 3. Sin iniciación del 1 aquí: la recompensa de los retos va a las necesidades de Doménica del 3.
+- **Comprobado en vivo** (Playwright, iPhone 13): en los dos santuarios entran los tres (Academia, República, Liceo) y
+  vuelven al mismo sitio; desde la Academia terminada, «Entrar en la mente de Platón» abre la República; en el 1, volver
+  con la Academia terminada completa «Tu primera virtualización». Ganchos: `codeshipS1.microAt(k)` y
+  `codeshipS3.microAt(k)`, `micro`, `leaveMicro()`.
+
 ## Siguiente (propuesto)
 
 - Más microcosmos con el mismo patrón (p. ej. Hawthorne 2008, cuando Cold Sanctuary lo rehaga).

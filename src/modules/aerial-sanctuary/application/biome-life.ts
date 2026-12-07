@@ -9,17 +9,20 @@ import { CARBON_ZONE } from "../data/carbonifero";
 import { AGENT_NAMES, BIOME_ETHOGRAMS, BIOME_TRAITS, COURTSHIPS, RIVALRIES, agentKey, agentTraits } from "../data/bioma-conducta";
 import { advance, createBiome, dormantIn, hungerOf, huntKill, lifeStageOf, mate, monthOfDay, quietNow, scaleOf, stageOfIndividual, BIO_DAYS_PER_GAME_DAY, STEP_GAME_DAYS, type BiomeState, type Individual, type LifeStage } from "../domain/bioma";
 import { heightAt, slopeAt } from "../domain/mountain";
+import { ROUTINES, type Routine } from "../data/bioma-rutinas";
+import { stepRoutine, type RoutineCtx, type RoutineState } from "./biome-routine";
 import { HOLLOW, ISLE, ISLE_BAND, onIsle } from "../data/montana";
 
 /**
  * THE BIOME LIVING ON SCREEN (docs/design/bioma-s3.md): the food chain of domain/bioma.ts (births, growth, hunger,
  * sleep, old age, what is eaten, by the game clock) and, on top, each giant insect acting its life with fauna's
- * Ecosystem (Cold Sanctuary's desires and predation) on the mountain, each flying its real way: the bees and bumblebees
- * from flower to flower and back to their nest, the Apollo gliding slowly over the scree, the hoverfly hanging still in
- * the air and darting off, the dragonfly patrolling the river in long fast beats, the robber fly sallying from its
- * perch, the hornet hovering before the hives, the fruit flies and the lacewings fluttering in small circles; the
- * locust hops and flies a stretch; the beetles and the ants walk. Eggs and pupae are out of sight, and so are the
- * larvae in the soil, the dung, a carcass's crypt or the river. No engine: the scene draws the poses this gives.
+ * Ecosystem (Cold Sanctuary's desires and predation: hunts, flights from danger, courtships), and between them each
+ * animal living its own day bout after bout (data/bioma-rutinas.ts, application/biome-routine.ts; Berón 2026-12-07
+ * «que caminen y paseen de verdad… que las aves vuelen, planeen y se posen»): the bees from flower to flower and back to
+ * the hive, the hoverfly hanging still, the dragonfly on its beat, the robber fly on its perch; the goats grazing in
+ * herds and resting on the ledges; the vultures circling up the thermals and perching at the colony. Eggs and pupae are
+ * out of sight, and so are the larvae in the soil, the dung, a carcass's crypt or the river. No engine: the scene draws
+ * the poses this gives.
  */
 export interface Pose {
   readonly id: number;
@@ -35,6 +38,8 @@ export interface Pose {
   /** Its stage of life (an insect's egg, larva, nymph, pupa or adult). */
   life: LifeStage;
   flying: boolean;
+  /** At rest on a plant, a ledge, a flower or its nest (a bird's wings folded, an insect's still). */
+  perched: boolean;
   swimming: boolean;
   /** Out of sight (an egg, a pupa, a larva underground, a colony overwintering). */
   hidden: boolean;
@@ -50,24 +55,10 @@ const SEA = -0.6;
 /** The zone each habitat lives in (data/bioma-island.ts BIOME_ZONES). */
 const ZONE_OF: Readonly<Record<Habitat, string>> = { aire: "rio" };
 /**
- * How each flier flies (its real pattern, from its source in data/bioma-conducta.ts), the zone it flies over and its
- * height over the ground in its own body lengths (ours: a giant at the real height would fly hundreds of metres up).
+ * The fliers (their routine travels flying: data/bioma-rutinas.ts) and how high they cruise when they chase or flee, in
+ * their own body lengths (ours).
  */
-type FlightStyle = "pecoreo" | "planeo" | "cernido" | "patrulla" | "acecho" | "colmena" | "revoloteo" | "salto";
-export const FLIGHT: Readonly<Record<string, { style: FlightStyle; zone?: string; bodies: number }>> = {
-  abeja: { style: "pecoreo", bodies: 2 },
-  abejorro: { style: "pecoreo", bodies: 1.5 },
-  mariposa: { style: "planeo", bodies: 1.2 },
-  sirfido: { style: "cernido", bodies: 3 },
-  libelula: { style: "patrulla", zone: "rio", bodies: 0.8 },
-  asilido: { style: "acecho", bodies: 1.5 },
-  avispon: { style: "colmena", bodies: 1.2 },
-  drosophila: { style: "revoloteo", bodies: 3 },
-  mosca: { style: "revoloteo", bodies: 2 },
-  crisopa: { style: "revoloteo", bodies: 2 },
-  mariquita: { style: "revoloteo", bodies: 3 },
-  saltamontes: { style: "salto", bodies: 1 },
-};
+export const FLIGHT: Readonly<Record<string, { bodies: number }>> = Object.fromEntries(Object.entries(ROUTINES).filter(([, r]) => r.how === "vuela").map(([id]) => [id, { bodies: 2 }]));
 const LIFE_VERB: Partial<Record<LifeStage, string>> = { huevo: "un huevo, se desarrolla", pupa: "una pupa, se transforma en adulto" };
 
 /** The island's frame: local plan metres ↔ world (the mountain keeps its true size), its ground and its zones. */
@@ -166,6 +157,12 @@ interface Body {
   pose: Pose;
   home: { x: number; z: number; r: number };
   seed: number;
+  /** Its routine's bout now (none while the chain's hunts, flights and courtships move it). */
+  routine?: RoutineState;
+  /** When it last fled (wild clock, s): it stands and watches a while instead of walking back towards the danger. */
+  fled?: number;
+  /** The mark of its last hunt, flight or contest, held a moment (no jitter when the other one turns). */
+  hold?: { doing: string; to: { x: number; z: number }; until: number };
 }
 
 export class BiomeLife {
@@ -200,9 +197,10 @@ export class BiomeLife {
 
   /**
    * Advances to game day `days` (S3's board clock) and moves the animals `dt` s. `onStage`: she is on the island (the
-   * chain leaves the hunts and courtships to the scene); `t`: the wild clock (s); `hour`: the board hour (night, dusk).
+   * chain leaves the hunts and courtships to the scene); `t`: the wild clock (s); `hour`: the board hour (night, dusk);
+   * `posed` false: not drawn now, so nobody moves (the chain still lives).
    */
-  tick(dt: number, days: number, t: number, hour: number, player?: { x: number; z: number }, onStage = false): void {
+  tick(dt: number, days: number, t: number, hour: number, player?: { x: number; z: number }, onStage = false, posed = true): void {
     const want = Math.floor(days / STEP_GAME_DAYS);
     if (want > this.stepsDone) {
       advance(this.state, (want - this.stepsDone) * STEP_GAME_DAYS, { onStage });
@@ -214,6 +212,8 @@ export class BiomeLife {
     const ids = new Set(alive.map((a) => a.id));
     for (const id of [...this.bodies.keys()]) if (!ids.has(id)) this.bodies.delete(id);
     for (const a of alive) if (!this.bodies.has(a.id)) this.bodies.set(a.id, this.born(a));
+    // Not drawn now (she is in the other place, or far): the chain lives on, nobody is posed (mobile budget).
+    if (!posed) return;
     this.since += dt;
     if (this.since >= DECIDE_S) {
       const agents: Agent[] = [];
@@ -270,87 +270,23 @@ export class BiomeLife {
     const at = m ? { x: m.pose.x + 2 * Math.cos(seed), z: m.pose.z + 2 * Math.sin(seed) } : wanderAt(home, home.r, seed, 0, 1);
     return {
       home, seed,
-      pose: { id: a.id, species: a.species, x: at.x, y: this.geo.ground(at.x, at.z), z: at.z, yaw: hash01(seed, 5) * 6.28, moving: false, scale: scaleOf(a), stage: stageOfIndividual(a), life: lifeStageOf(a), flying: false, swimming: false, hidden: false, label: s.name },
+      pose: { id: a.id, species: a.species, x: at.x, y: this.geo.ground(at.x, at.z), z: at.z, yaw: hash01(seed, 5) * 6.28, moving: false, scale: scaleOf(a), stage: stageOfIndividual(a), life: lifeStageOf(a), flying: false, perched: false, swimming: false, hidden: false, label: s.name },
     };
   }
 
-  /** Where a flier is now, in the air its own way (`len`: its drawn length, m). */
-  private flight(b: Body, s: AnimalSpec, t: number, len: number, doing: string | undefined, hives: readonly { x: number; z: number }[]): { x: number; z: number; y: number; verb: string } | undefined {
-    const f = FLIGHT[s.id];
-    if (!f) return undefined;
-    const g = this.geo;
-    const ph = hash01(b.seed, 11) * Math.PI * 2;
-    const over = (x: number, z: number, h: number) => g.ground(x, z) + h;
-    const H = f.bodies * len;
-    const hop = (period: number, reach: number) => {
-      const n = Math.floor((t + b.seed) / period);
-      const u = ((t + b.seed) % period) / period;
-      const A = { x: b.home.x + (hash01(b.seed, n) - 0.5) * reach, z: b.home.z + (hash01(b.seed + 3, n) - 0.5) * reach };
-      const B = { x: b.home.x + (hash01(b.seed, n + 1) - 0.5) * reach, z: b.home.z + (hash01(b.seed + 3, n + 1) - 0.5) * reach };
-      return { A, B, u };
-    };
-    switch (f.style) {
-      case "pecoreo": {
-        // Flower to flower: a short flight and a stop on each flower (Apis cerana, Bombus).
-        const { A, B, u } = hop(9, b.home.r * 2);
-        const k = Math.min(1, Math.max(0, (u - 0.55) / 0.45));
-        const x = A.x + (B.x - A.x) * k;
-        const z = A.z + (B.z - A.z) * k;
-        return { x, z, y: over(x, z, k > 0 && k < 1 ? H * (0.5 + Math.sin(k * Math.PI)) : len * 0.3), verb: k > 0 && k < 1 ? "vuela a otra flor" : "liba en una flor" };
-      }
-      case "planeo": {
-        // The Apollo's slow flight, gliding close over the scree with a few wingbeats.
-        const R = b.home.r * 0.8;
-        const x = b.home.x + R * Math.cos(t * 0.05 + ph) + 8 * Math.sin(t * 0.21);
-        const z = b.home.z + R * Math.sin(t * 0.05 + ph);
-        return { x, z, y: over(x, z, H + len * 0.4 * Math.sin(t * 0.8 + ph)), verb: s.id === "mariposa" ? "planea despacio sobre la pedrera" : "vuela despacio con las alas extendidas" };
-      }
-      case "cernido": {
-        // The hoverfly hangs still in the air, then darts a few metres to hang again (Episyrphus balteatus).
-        const { A, B, u } = hop(6, 50);
-        const k = u > 0.85 ? (u - 0.85) / 0.15 : 0;
-        const x = A.x + (B.x - A.x) * k;
-        const z = A.z + (B.z - A.z) * k;
-        return { x, z, y: over(x, z, H + 0.15 * Math.sin(t * 9)), verb: k ? "sale disparado" : "se cierne inmóvil en el aire" };
-      }
-      case "patrulla": {
-        // The dragonfly patrols a beat along the river, long and fast, turning at its ends.
-        const zz = f.zone ? g.zone(f.zone) : b.home;
-        const u = Math.sin(t * 0.12 + ph);
-        const x = zz.x + u * zz.r * 1.2;
-        const z = zz.z + Math.sin(t * 0.31 + ph) * zz.r * 0.4;
-        return { x, z, y: over(x, z, H + 4 + 3 * Math.sin(t * 0.5)), verb: doing === "cazar" ? "caza al vuelo" : f.zone === "rio" ? "patrulla sobre el río" : "patrulla sobre el bosque" };
-      }
-      case "acecho": {
-        // The robber fly waits on its perch and sallies after a passing insect, back to the perch.
-        const { A, u } = hop(10, 40);
-        const out = u > 0.7 ? Math.sin(((u - 0.7) / 0.3) * Math.PI) : 0;
-        const x = A.x + out * 25 * Math.cos(ph);
-        const z = A.z + out * 25 * Math.sin(ph);
-        return { x, z, y: over(x, z, len * 0.2 + out * H * 3), verb: out ? "sale al vuelo tras un insecto" : "acecha desde su percha" };
-      }
-      case "colmena": {
-        // The hornet hovers before the hives, watching the bees come home (Asian hornet).
-        const hv = hives.length ? hives[Math.floor(hash01(b.seed, 7) * hives.length)]! : b.home;
-        const x = hv.x + 10 * Math.cos(ph) + 2 * Math.sin(t * 0.7);
-        const z = hv.z + 10 * Math.sin(ph) + 2 * Math.cos(t * 0.6);
-        return { x, z, y: over(x, z, H + 3 + 0.3 * Math.sin(t * 5)), verb: hives.length ? "se cierne ante una colmena esperando a las abejas" : "caza insectos al vuelo" };
-      }
-      case "revoloteo": {
-        const x = b.home.x + 6 * Math.cos(t * 0.9 + ph) + 3 * Math.sin(t * 2.3);
-        const z = b.home.z + 6 * Math.sin(t * 0.7 + ph);
-        return { x, z, y: over(x, z, H + len * Math.sin(t * 1.7 + ph)), verb: "revolotea" };
-      }
-      case "salto": {
-        // The locust: a jump and a short flight, then it lands to feed.
-        const { A, B, u } = hop(12, 60);
-        const k = u > 0.8 ? (u - 0.8) / 0.2 : 0;
-        if (!k) return undefined;
-        const x = A.x + (B.x - A.x) * k;
-        const z = A.z + (B.z - A.z) * k;
-        return { x, z, y: over(x, z, Math.sin(k * Math.PI) * len * 2.5), verb: "salta y vuela un trecho" };
-      }
-    }
+  /** What the routine engine needs of this world (biome-routine.ts): its ground, where it can stand, its plants, the hives. */
+  private readonly ctx: RoutineCtx = {
+    ground: (x, z) => this.geo.ground(x, z),
+    ok: (x, z, climb) => !this.geo.isSea(x, z) && (climb || this.geo.steep(x, z) <= 1.1),
+    steep: (x, z) => this.geo.steep(x, z),
+    perch: (x, z, seed) => this.perch?.(x, z, seed),
+    hives: [],
+  };
+  /** Each herd's middle now (the goats graze near it), by species: it wanders its zone slowly. */
+  private herdAt(species: string, habitat: Habitat, t: number): { x: number; z: number } {
+    const z = this.geo.zone(ZONE_OF[habitat] ?? habitat);
+    const seed = [...species].reduce((h, c) => h * 31 + c.charCodeAt(0), 7) | 0;
+    return wanderAt(z, z.r * 0.6, seed, t, 0.35, 40);
   }
 
   private move(a: Individual, dt: number, t: number, night: boolean, month: number): void {
@@ -359,15 +295,18 @@ export class BiomeLife {
     const s = this.specOf.get(a.species)!;
     const g = this.geo;
     const tr = BIOME_TRAITS[a.species]!;
+    const r: Routine | undefined = ROUTINES[a.species];
     p.stage = stageOfIndividual(a);
     p.life = lifeStageOf(a);
     p.scale = scaleOf(a);
     p.swimming = false;
+    p.perched = false;
     const len = s.size.z * this.drawScale * p.scale;
     const days = Math.round(a.age - (s.eggDays ?? 0));
     const label = (verb: string) => `${s.name}, ${LIFE_LABEL[p.life]}${p.stage === "cria" ? ` de ${days < 30 ? `${Math.max(1, days)} días` : `${Math.round(days / 30.4)} meses`}` : ""}: ${verb}`;
-    // Out of sight: overwintering, an egg, a pupa, a larva in the soil.
-    const asleep = dormantIn(s, month) ? (s.social ? "pasa el invierno dentro del nido" : "pasa el invierno escondido") : this.unseen(a, s) ? (LIFE_VERB[p.life] ?? "crece escondida") : undefined;
+    const grown = p.stage !== "cria" && p.stage !== "joven";
+    // Out of sight: overwintering, an egg, a pupa, a larva in the soil; the flying squirrel asleep in its cave by day.
+    const asleep = dormantIn(s, month) ? (s.social ? "pasa el invierno dentro del nido" : s.shape === "insecto" ? "pasa el invierno escondido" : "hiberna en su madriguera") : this.unseen(a, s) ? (LIFE_VERB[p.life] ?? "crece escondida") : r?.hiddenByDay && grown && !night ? r.night.verb : undefined;
     p.hidden = !!asleep;
     if (asleep) {
       p.x = b.home.x;
@@ -376,40 +315,69 @@ export class BiomeLife {
       p.flying = false;
       p.moving = false;
       p.label = label(asleep);
+      b.routine = undefined;
       return;
     }
     const i = this.intents.get(a.id);
+    const flier = !!r && r.how === "vuela";
+    const climber = !!r && r.how === "trepa";
+    // The chain's moments (hunting, fleeing, mating, a contest, a courtship, eating a catch) move it straight to its mark.
+    const busy = i && (i.doing === "huir" || i.doing === "cazar" || i.doing === "aparearse" || i.doing === "rivalizar" || i.doing === "cortejar" || i.doing === "devorar");
+    if (i?.doing === "huir") b.fled = t;
+    if (grown && r && !busy && b.fled !== undefined && t - b.fled < 12 && !flier) {
+      // Just escaped: it stops and keeps an eye on the hunter (no going back towards it: Berón's «un paso adelante y atrás»).
+      p.moving = false;
+      p.flying = false;
+      p.y = g.ground(p.x, p.z);
+      p.label = label("se para y vigila al cazador desde lejos");
+      b.routine = undefined;
+      return;
+    }
+    if (grown && r && !busy) {
+      const speed = flier ? Math.max(1, tr.runMs * 0.5) : Math.max(0.4, tr.runMs * 0.12);
+      this.ctx.herd = r.herd ? (tt) => this.herdAt(s.id, s.habitat, tt) : undefined;
+      const out = stepRoutine(b.routine, r, { x: p.x, y: p.y, z: p.z, yaw: p.yaw, home: b.home, seed: b.seed, len, speed }, this.ctx, dt, t + hash01(b.seed, 3) * 100, night);
+      b.routine = out.state;
+      const m = out.motion;
+      p.x = m.x;
+      p.y = m.y;
+      p.z = m.z;
+      p.yaw = m.yaw;
+      p.flying = m.flying;
+      p.moving = m.moving;
+      p.perched = m.perched;
+      // A social insect asleep in its nest is out of sight (inside the hive, the paper nest, the anthill).
+      p.hidden = !!s.social && night && b.routine.asleep && b.routine.bout.at === "nido" && !m.moving;
+      p.label = label(m.verb);
+      return;
+    }
+    b.routine = undefined;
     const e = BIOME_ETHOGRAMS[a.species]!;
     const act: EthoAct = actAt(e, b.seed, t + b.seed, p.stage);
     const walk = Math.max(0.4, tr.runMs * 0.12);
     let verb = i?.verb || act.verb;
-    const grown = p.stage !== "cria" && p.stage !== "joven";
-    // In the air: each flier its own way, while it is not hunting, fleeing or courting (those fly straight to their mark).
-    const busy = i && (i.doing === "huir" || i.doing === "cazar" || i.doing === "aparearse" || i.doing === "rivalizar" || i.doing === "cortejar" || i.doing === "devorar");
-    if (grown && !night && FLIGHT[s.id] && !busy) {
-      const to = this.flight(b, s, t, len, i?.doing, this.hives);
-      if (to) {
-        const k = Math.min(1, dt * 2);
-        const dx = to.x - p.x;
-        const dz = to.z - p.z;
-        if (Math.hypot(dx, dz) > 0.05) p.yaw = Math.atan2(dx, dz);
-        p.x += dx * k;
-        p.z += dz * k;
-        // Never under its ground (the slope rises under it faster than it climbs).
-        p.y = Math.max(g.ground(p.x, p.z), p.y + (to.y - p.y) * k);
-        p.flying = p.y - g.ground(p.x, p.z) > len * 0.25;
-        p.moving = true;
-        p.label = label(to.verb);
-        return;
-      }
-    }
     let to: { x: number; z: number } = p;
     let speed = 0;
-    if (i && (i.doing === "huir" || i.doing === "cazar" || i.doing === "buscar" || i.doing === "volver" || i.doing === "aparearse" || i.doing === "rivalizar") && i.to) {
-      to = i.to;
+    const m = a.mother !== undefined ? this.bodies.get(a.mother) : undefined;
+    // A kid with its mother follows her (the chain's «back to its territory» would pull it away from her and back).
+    const withMother = !grown && s.shape === "cuadrupedo" && !!m && !m.pose.hidden;
+    if (i && (i.doing === "huir" || i.doing === "cazar" || i.doing === "aparearse" || i.doing === "rivalizar" || (!withMother && (i.doing === "buscar" || i.doing === "volver"))) && i.to) {
+      // Its mark held a second and a half: it runs one way, not to and fro as the other turns.
+      if (i.doing === "rivalizar" || i.doing === "aparearse") b.hold = { doing: i.doing, to: i.to, until: t };
+      else if (!b.hold || b.hold.doing !== i.doing || t > b.hold.until) b.hold = { doing: i.doing, to: { x: i.to.x, z: i.to.z }, until: t + 1.5 };
+      to = b.hold.to;
       speed = i.speed;
     } else if (i && (i.doing === "descansar" || i.doing === "devorar" || i.doing === "cortejar")) {
       speed = 0;
+    } else if (withMother && m) {
+      // The kid keeps by its mother: it follows her (a nestling waits at the nest, below).
+      to = { x: m.pose.x + 1.2 * Math.cos(b.seed), z: m.pose.z + 1.2 * Math.sin(b.seed) };
+      speed = Math.hypot(to.x - p.x, to.z - p.z) > 4 ? walk * 2 : walk;
+      verb = "sigue a su madre";
+    } else if (!grown && s.shape !== "insecto" && s.shape !== "cuadrupedo") {
+      to = b.home;
+      speed = Math.hypot(b.home.x - p.x, b.home.z - p.z) > 1 ? walk : 0;
+      verb = act.verb;
     } else if (night) {
       to = b.home;
       speed = Math.hypot(b.home.x - p.x, b.home.z - p.z) > b.home.r ? walk * 2 : 0;
@@ -418,13 +386,18 @@ export class BiomeLife {
       to = wanderAt(b.home, b.home.r, b.seed, t + b.seed, Math.max(0.3, walk * MODE_SPEED[act.mode]));
       speed = walk * Math.max(0.3, MODE_SPEED[act.mode]);
     }
-    // Never into the sea, nor up rock too steep for it.
-    if (to !== p && (g.isSea(to.x, to.z) || g.steep(to.x, to.z) > 1.1)) to = b.home;
+    // Never into the sea, nor up rock too steep for it (the goats and the leopard climb it).
+    if (to !== p && (g.isSea(to.x, to.z) || (!climber && !flier && g.steep(to.x, to.z) > 1.1))) {
+      to = p;
+      speed = 0;
+    }
     const dx = to.x - p.x;
     const dz = to.z - p.z;
     const dist = Math.hypot(dx, dz);
+    // Face to face with its rival or its mate: it stands (no passing through each other and back).
+    if ((i?.doing === "rivalizar" || i?.doing === "aparearse") && dist < Math.max(1, len * 1.5)) speed = 0;
     // A flier chasing or fleeing flies there, at its height.
-    const fliesThere = grown && !!FLIGHT[s.id] && tr.medium !== "tierra" && speed > 0 && dist > len;
+    const fliesThere = grown && flier && tr.medium !== "tierra" && speed > 0 && dist > len;
     if (dist > 0.05 && speed > 0) {
       const k = Math.min(1, (speed * dt) / dist);
       p.x += dx * k;
@@ -432,22 +405,8 @@ export class BiomeLife {
       p.yaw = Math.atan2(dx, dz);
       p.moving = true;
     } else p.moving = false;
-    // At rest a flier perches on the crown of the plant nearest its home (the hall's: data/plantas-nave.ts perchOf).
-    const q = this.perch && grown && FLIGHT[s.id] && FLIGHT[s.id]!.style !== "salto" && !p.moving && !fliesThere ? this.perch(b.home.x, b.home.z, b.seed) : undefined;
-    if (q) {
-      const k = Math.min(1, dt * 1.5);
-      const dq = Math.hypot(q.x - p.x, q.z - p.z);
-      if (dq > 0.05) p.yaw = Math.atan2(q.x - p.x, q.z - p.z);
-      p.x += (q.x - p.x) * k;
-      p.z += (q.z - p.z) * k;
-      p.y += (q.y - p.y) * k;
-      p.flying = dq > len;
-      p.moving = p.flying;
-      p.label = label(`${p.flying ? "vuela a posarse en una planta" : `${verb}, posado en una planta`}`);
-      return;
-    }
     const gy = g.ground(p.x, p.z);
-    const target = fliesThere ? gy + (FLIGHT[s.id]!.bodies * len) : gy;
+    const target = fliesThere ? gy + Math.max(2 * len, 4) : gy;
     p.y = p.flying || fliesThere ? p.y + (target - p.y) * Math.min(1, dt * 1.5) : gy;
     p.flying = p.y - gy > len * 0.25;
     if (!p.flying) p.y = gy;
@@ -458,7 +417,12 @@ export class BiomeLife {
   perch?: (x: number, z: number, seed: number) => { x: number; y: number; z: number } | undefined;
 
   /** The honeybees' hives (the hornets hover before them): set by the scene from its colonies. */
-  hives: readonly { x: number; z: number }[] = [];
+  set hives(h: readonly { x: number; z: number }[]) {
+    this.ctx.hives = h;
+  }
+  get hives(): readonly { x: number; z: number }[] {
+    return this.ctx.hives;
+  }
 }
 
 const LIFE_LABEL: Readonly<Record<LifeStage, string>> = { huevo: "huevo", larva: "larva", ninfa: "ninfa", pupa: "pupa", cria: STAGE_LABEL.cria, joven: STAGE_LABEL.joven, adulto: STAGE_LABEL.adulto, anciano: "adulto viejo" };

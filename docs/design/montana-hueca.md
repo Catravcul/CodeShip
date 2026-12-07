@@ -179,6 +179,8 @@ Datos en `data/cielo-nave.ts` (cada uno con fuente y etiqueta real / en desarrol
 - La celda de la abeja ya no está en la punta: flota en el eje a media altura, delante de Sagitario A\* visto desde la
   isla ([pupa-abeja.md](pupa-abeja.md)).
 
+**Rendimiento de toda la nave** (árboles, entrenadores, presupuesto de 400 llamadas y 1 000 k triángulos, `tools/rendimiento-nave.mjs`): [rendimiento-nave.md](rendimiento-nave.md).
+
 **Rendimiento** (medido con `renderer.info` en vivo, iPhone 13 emulado): los registros y la cornisa, **una malla** sobre
 **un lienzo** (3840 × 1312). El cielo: **4 llamadas de dibujo** (antes 5: cuatro caras de paneles y la malla de discos),
 una superficie de 6 728 triángulos (40 filas por cara, para la curva de la proyección) con la galaxia en un lienzo de

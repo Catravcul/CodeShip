@@ -290,12 +290,12 @@ export async function s3Bioma(j) {
   maxCalls = Math.max(maxCalls, ms.calls);
   j.check("los 17 insectos gigantes de la nave son maestros insecto-humanos, dibujados con su esqueleto, en su clase de yoga", ms.n === 17 && ms.drawn === 17 && ms.tareas.every((t) => /cuello|hombros|asana|tadasana/.test(t)), JSON.stringify(ms));
   j.check("a su tamaño ×400: la mosca de la fruta de pie ≈ 1,2 m, la mantis ≈ 30 m", ms.mosca > 1 && ms.mosca < 1.6 && ms.mantis > 25, JSON.stringify(ms));
-  const near = await p.evaluate(() => {
+  const maestro = await p.evaluate(() => {
     const c = window.codeshipS3;
     const b = c.body;
     return c.biome.maestros.last.slice().sort((x, y) => Math.hypot(x.x - b.x, x.z - b.z) - Math.hypot(y.x - b.x, y.z - b.z))[0];
   });
-  if (near) await lookAt(j, near.x, near.z);
+  if (maestro) await lookAt(j, maestro.x, maestro.z);
   await capture(j, "insectos-isla", "Los maestros en la isla");
   // At night they sleep on the colossal trees' branches (the social ones in a nest under a fork).
   await p.evaluate(() => window.codeshipS3.setHour(23));

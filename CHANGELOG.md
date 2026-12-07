@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **Galería de animales: el santuario 1 entero y las fases de los insectos (T19a)**: morsa (colmillos, bigotera, anda a
+  cuatro aletas), lobo y zorro árticos, liebre ártica (salta y se yergue), reno (pezuñas y cornamenta), buey almizclero
+  (cuernos, faldón; baja los cuernos en alerta) y los dos pingüinos erguidos (bamboleo, reman al nadar), con su cara y
+  fuentes; y las 13 larvas, 13 pupas y 4 ninfas de los insectos de la nave (orugas con osmeterio, cresas, pupas exaratas
+  en su capullo, puparios, la ninfa de libélula con su máscara), en `?morfologia`.
 - **S3, la nave más ligera (T17)**: lo mismo a la vista con un 30–40 % menos de llamadas de dibujo y triángulos
   (peor vista: 484 → 295 llamadas, 1,32 → 0,93 millones de triángulos): los racimos de las glicinias lejanas son un
   bloque, los entrenadores lejanos una sola malla y los de las islas ya no se dibujan dentro; los sombreadores de la nave

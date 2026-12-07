@@ -105,7 +105,7 @@ document.body.append(top, gestos, ficha);
 
 let fig: FiguraMorfologica | null = null;
 const largo = (m: Morfologia): string => (m.largo.valor < 0.1 ? `${(m.largo.valor * 1000).toFixed(1).replace(".0", "")} mm` : `${m.largo.valor.toLocaleString("es")} m`);
-const PLAN: Record<Morfologia["plan"], string> = { insecto: "insecto", cetaceo: "cetáceo", pinnipedo: "pinnípedo", cuadrupedo: "cuadrúpedo", ave: "ave", "insecto-humano": "insecto-humano", cefalopodo: "cefalópodo" };
+const PLAN: Record<Morfologia["plan"], string> = { insecto: "insecto", cetaceo: "cetáceo", pinnipedo: "pinnípedo", cuadrupedo: "cuadrúpedo", ave: "ave", "insecto-humano": "insecto-humano", cefalopodo: "cefalópodo", "insecto-fase": "fase de insecto" };
 const boton = (texto: string, on: boolean, fn: () => void, extra = ""): HTMLButtonElement => {
   const b = Object.assign(document.createElement("button"), { className: `mg-b${on ? " on" : ""}${extra}`, textContent: texto });
   b.onclick = fn;

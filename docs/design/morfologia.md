@@ -205,10 +205,17 @@ cierra la mano; señalar estira el índice.
 desliza (las de yoga en azul). `?morfologia=<id>&humano&tarea=<tarea>&t=<s>`; gancho
 `window.codeshipMorfologia.humano(si, id, tarea, t)`. Revisada en vivo el 2026-12-07 (Playwright, iPhone 13).
 
-**Para T11** (los insectos maestros): las tareas se piden por id (`poseTarea`) o con los gestos de `pose`; en la escena,
-`FiguraMorfologica.aplicar(poseTarea(…))` con la morfología de `insectoHumano`. Faltan tareas de sus jornadas (comer
-sentado, descansar, entrenar), andar con desplazamiento real del cuerpo (aquí se anda en el sitio) y, a ×400, una figura
-instanciada (≈ 110 bloques por insecto-humano).
+**T11 (los maestros, [maestros-s3.md](maestros-s3.md))**: tareas nuevas de su jornada: **comer sentado** (muslos
+horizontales sobre el taburete, los brazos de abajo llevan la comida a la boca), **descansar** sentado en una rama con las
+piernas colgando, **dormir** acurrucado y **volar** erguido con las alas abiertas batiendo; `asiento(m, tarea)` da la
+altura del asiento y dónde quedan los muslos, y `velocidadAndar(m)` la velocidad a la que el cuerpo avanza para que el
+pie que pisa no resbale (0,6–0,9 estaturas por segundo). Arreglado de T10 (Berón: «la libélula con la cola enroscada, el
+pie de la Vrksasana que no llega al muslo y la pierna de apoyo inclinada»): el abdomen largo se echa atrás **recto desde
+su base** como una cola (antes se curvaba segmento a segmento) y la **Vrksasana** se resuelve por la cinemática una vez
+por especie (`vrksasanaFinal`, guardada en `vrksasana-resuelta.ts`): la planta derecha contra la cara interna del muslo
+izquierdo con los dedos abajo y la rodilla afuera, y el equilibrio con la pierna de apoyo casi vertical (de lado, de
+21–33° a 5–16° en la mayoría), el cuerpo, el pecho y el abdomen algo inclinados sobre ella; si no llega (el carroñero),
+a la pantorrilla, la variante de principiante. Los de caderas muy anchas (escarabajos, abejorro) siguen más inclinados.
 
 ## Para T10
 

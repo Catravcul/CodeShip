@@ -5,6 +5,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **S3, los insectos gigantes son los maestros (T11)**: los 17, insecto-humanos artificiales, con su materia (todas las
+  lecciones del pulpo y la abeja tienen maestro) y su jornada: duermen en las glicinias (las sociales, en un nido
+  colgado), desayunan, comen y cenan sentados a su mesa, entrenan con su carga, dan el yoga juntos con el guía del día,
+  preparan lecciones en su pizarra, enseñan a la abeja en su posadero y descansan en su rama; andan a la velocidad de su
+  zancada y vuelan a las ramas. La **Escuela de los maestros**, al norte del posadero: una calle por maestro a su medida y
+  un pasillo libre. Arreglados de T10 la cola enroscada de la libélula y la Vrksasana (`docs/design/maestros-s3.md`).
+
 - **Insectos y animales con cara y huesos en las escenas (T9b)**: cerca de la cámara, los 17 insectos gigantes de la
   nave y del criadero, y la ballena, la orca, el delfín, la foca, el oso polar y el petrel del santuario 1 se dibujan con
   la librería de morfología (cabeza con ojos, antenas, boca, patas por segmentos, alas) y hacen el gesto de lo que hacen

@@ -29,6 +29,7 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
                                                 └─ Isla central (560 m): insectos gigantes y colonias, el bosque del
                                                    Carbonífero (flora) y las plantas donde se posan; de hierba; en su centro libre
                                                    (45 m) el posadero de la abeja (tarima) con su jardín de helechos;
+                                                   al norte, la Escuela de los maestros (los insectos gigantes);
                                                    su celda cuelga bajo la punta, bajo Sagitario A*
 ```
 
@@ -159,7 +160,8 @@ planta. Las plantas del Carbonífero **se quedan** (perchas bajas cerca de los q
 
 | Dónde | Qué | Prueba |
 |---|---|---|
-| Dentro, en la isla central y sobre ella | Insectos gigantes reales de Gilgit-Baltistán ×400 (regla de animales por persona), con sus colonias (colmenas, nidos, hormigueros y obreras) | inventario §10, `bioma.test.ts`; PX-51 |
+| Dentro, en la isla central y sobre ella | Insectos gigantes reales de Gilgit-Baltistán ×400 (regla de animales por persona), con sus colonias (colmenas, nidos, hormigueros y obreras): su cadena sigue viva para el censo, pero **se dibujan como los maestros** (abajo) | inventario §10, `bioma.test.ts`; PX-51 |
+| **Los maestros** (T11, 2026-12-07 «son artificiales con inteligencia humana… son los maestros de sanctuary3») | Los 17 insectos gigantes, insecto-humanos artificiales, uno por especie: su materia (todas las lecciones del pulpo y la abeja tienen maestro), su **jornada** (duermen en las glicinias o en un nido colgado, desayunan, comen y cenan sentados, entrenan, yoga con el guía del día, preparan lecciones en su pizarra, enseñan a la abeja en su posadero, descansan en su rama), andando a la velocidad de su zancada y volando a las ramas; la **Escuela de los maestros**, al norte del posadero: una calle por maestro a su medida (esterilla, patio con su carga, mesa, taburete, pizarra) y un pasillo libre hasta el posadero ([maestros-s3.md](maestros-s3.md)) | inventario §10b, `maestros.test.ts`; PX-51 |
 | Dentro, en el lago | Las larvas (§8) | §8 |
 | Fuera | Fauna y flora reales a tamaño real (§1) | §1 |
 

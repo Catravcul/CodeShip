@@ -17,6 +17,8 @@ import { INSECT_LENGTH, INSECT_SCALE, NAVE_SEASON, airBiome, carbonBiome, naveBi
 import { CRIADERO, ATTRACTANTS } from "./criadero";
 import { REAL_BIOME } from "./bioma-real";
 import { CROWDS } from "./bioma-crowd";
+import { ESCUELA_AREA, JORNADA_MAESTRO, MAESTROS, maestroDeLeccion } from "./maestros";
+import { LECCIONES_ABEJA } from "./abeja-lecciones";
 import { NAVE_TREES, PERCH, branchPerches, navePlants, nearestPlant, plantKeepOut } from "./plantas-nave";
 import { carbonHallGeo, hallGeo } from "../application/biome-life";
 import { TRAINERS } from "./trainers";
@@ -213,6 +215,17 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
           expect(Math.hypot(h.x - HOLLOW.x, h.z - HOLLOW.z), `${z} ${seed}`).toBeLessThan(ISLE.r);
           expect(geo.isSea(h.x, h.z), `${z} ${seed}`).toBe(false);
         }
+  });
+
+  it("§10b Los maestros: los insectos gigantes son insecto-humanos artificiales con su jornada y su escuela junto al posadero", () => {
+    // 2026-12-07: «son artificiales con inteligencia humana, ya saben lo que se le enseñará al pulpo, y son los maestros».
+    expect(MAESTROS.length).toBe(airBiome(1).species.filter((s) => s.kind === "animal").length);
+    for (const l of LECCIONES_ABEJA) expect(maestroDeLeccion(l.id), l.id).toBeDefined();
+    for (const q of ["dormir", "desayuno", "entrenar", "yoga", "clase", "comida", "descanso", "cena"]) expect(JORNADA_MAESTRO.some((t) => t.que === q), q).toBe(true);
+    const a = L.areas.find((x) => x.id === ESCUELA_AREA);
+    expect(a).toBeDefined();
+    expect(L.world.floors.some((f) => f.area === ESCUELA_AREA)).toBe(true);
+    expect(Math.hypot(a!.centre.x - HOLLOW.x, a!.centre.z - HOLLOW.z)).toBeLessThan(ISLE.r);
   });
 
   it("§11 Retirado a petición de Berón: la Starship, el andén de los muros, el muelle de la pupa, las ramas de los árboles colosales, la residencia del muro, el criadero de la isla y los gigantes del Carbonífero", () => {

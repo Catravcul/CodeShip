@@ -41,3 +41,4 @@ body.has-rcs-pad .vstick.s3-move { display: none !important; }
 .s3-pupa-etapa { position: fixed; top: calc(46px + env(safe-area-inset-top)); left: 12px; max-width: min(calc(100vw - 84px), 420px); box-sizing: border-box; padding: 5px 10px; border-radius: 10px; background: #05141cc4; color: #fff3c8; font-size: 12px; pointer-events: none; z-index: 5; }
 .s3-pupa-etapa.hidden { display: none; }
 body.in-tasks .s3-pupa-etapa, body.in-areas .s3-pupa-etapa, body.in-settings .s3-pupa-etapa { display: none; }
+.s3-pupa-etapa.s3-maestro { top: 38vh; background: #1c1405c4; color: #e8f4ff; }

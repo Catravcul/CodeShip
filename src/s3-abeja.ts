@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { PUPA_AREA, pupaOfArea, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { advanceBee, beeLanded, nextBeeEggIn } from "@modules/aerial-sanctuary/domain/abeja";
+import { maestroDeLeccion } from "@modules/aerial-sanctuary/data/maestros";
 import { aprender, etapaAbeja, sabeTodo, siguienteLeccion, tramoAbeja, vivaAbeja, type AbejaMiembro } from "@modules/aerial-sanctuary/domain/abeja-miembro";
 import { LECCIONES_ABEJA, type LeccionAbeja } from "@modules/aerial-sanctuary/data/abeja-lecciones";
 import { procedureReto } from "@modules/sanctuary-one/application/challenges";
@@ -107,13 +108,28 @@ export class S3Abeja {
     return `Abeja n.º ${a.n}: ${etapaAbeja(a, this.now).label.split(" (")[0]}, ${a.lecciones.length}/${LECCIONES_ABEJA.length} lecciones · ${tramoAbeja(a, LECCIONES_ABEJA, this.hour).label}`;
   }
 
+  /**
+   * The lesson a bee is learning now (the first one alive in her hours of learning, with something left), for the
+   * maestros: its maestro goes to teach her at her perch (T11, data/maestros.ts).
+   */
+  pendiente(): { leccion: string } | undefined {
+    for (const a of this.abejas) {
+      if (!vivaAbeja(a, this.now) || tramoAbeja(a, LECCIONES_ABEJA, this.hour).que !== "aprender") continue;
+      const l = siguienteLeccion(a, LECCIONES_ABEJA);
+      if (l) return { leccion: l.id };
+    }
+    return undefined;
+  }
+
   /** Near a bee awake with something left to learn: the orange «Enseñar a la abeja…» button. True while offered. */
   offer(): boolean {
     const c = this.near;
     if (!c || !this.open || this.teaching || tramoAbeja(c.a, LECCIONES_ABEJA, this.hour).que === "dormir") return false;
     const l = siguienteLeccion(c.a, LECCIONES_ABEJA);
     if (!l) return false;
-    offerReto(`Enseñar a la abeja n.º ${c.a.n}: ${l.icon} ${l.procedure.title} (${c.a.lecciones.length + 1} de ${LECCIONES_ABEJA.length})`, () => this.teach(c.a.n, l));
+    // With her maestro of that lesson (T11: the hall's insects are the maestros; data/maestros.ts).
+    const m = maestroDeLeccion(l.id);
+    offerReto(`Enseñar a la abeja n.º ${c.a.n}: ${l.icon} ${l.procedure.title} (${c.a.lecciones.length + 1} de ${LECCIONES_ABEJA.length})${m ? `, con ${m.nombre}` : ""}`, () => this.teach(c.a.n, l));
     return true;
   }
 

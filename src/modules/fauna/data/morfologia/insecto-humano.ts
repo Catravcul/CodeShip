@@ -121,6 +121,13 @@ export const GROSOR_BRAZO = 1.35;
 /** El abdomen cuelga echado atrás (rad) y su punta queda al menos a esta altura del suelo (L). */
 const ABDOMEN_ATRAS = 0.3;
 const HOLGURA = 0.06;
+/**
+ * Lo más que se echa atrás un abdomen largo desde su base (rad, ~60° de la vertical con ABDOMEN_ATRAS), recto como una
+ * cola (T11, Berón: «la libélula con la cola enroscada»): antes se curvaba segmento a segmento hasta enroscarse.
+ */
+const BASE_MAX = 0.75;
+/** Lo más que se curva cada segmento (rad): una cola que apenas se arquea. */
+const CURVA_MAX = 0.06;
 /** Las piernas, un poco flexionadas (rad), y los pies un poco abiertos. */
 const RODILLA = 0.1;
 const ABRE_PIE = 0.04;
@@ -177,7 +184,9 @@ interface Ajuste {
   readonly f: number;
   /** La cadera adelante o atrás (rad) para que el centro de masa caiga sobre los pies. */
   readonly d: number;
-  /** Lo que se curva cada segmento del abdomen hacia atrás para no tocar el suelo. */
+  /** Lo que se echa atrás el abdomen entero desde su base (rad), recto como una cola, para no tocar el suelo. */
+  readonly base: number;
+  /** Lo que se curva cada segmento del abdomen hacia atrás, si ni echado atrás ni con las piernas largas basta. */
   readonly curva: number;
   /** Lo que se echan atrás las alas plegadas largas (rad) para no tocar el suelo. */
   readonly alas: number;
@@ -219,7 +228,7 @@ export function insectoHumano(m: Morfologia): Morfologia {
           break;
         case "abdomen":
           // Cuelga del metatórax echado atrás; si es largo, se curva hacia atrás como una cola para no tocar el suelo.
-          hs.push({ ...h, reposo: [h.indice ? aj.curva : ABDOMEN_ATRAS, 0, 0], rango: RANGO.abdomen });
+          hs.push({ ...h, reposo: [h.indice ? aj.curva : ABDOMEN_ATRAS + aj.base, 0, 0], rango: RANGO.abdomen });
           break;
         case "elitro":
           // Los élitros cubren el abdomen echado atrás.
@@ -347,7 +356,9 @@ export function insectoHumano(m: Morfologia): Morfologia {
     const mk = marcos(hs);
     return { hs, mk, bs: bloquesMundo(hs, mk) };
   };
-  let aj: Ajuste = { f: 1, d: 0, curva: 0, alas: 0, y: 0 };
+  let aj: Ajuste = { f: 1, d: 0, base: 0, curva: 0, alas: 0, y: 0 };
+  /** Lo más que se alargan las piernas: ×1,5 de las humanas (o las de la especie, si son más largas). */
+  let fMax = 1;
   {
     const { bs, mk } = medir(aj);
     const cadera = mk.get(hueso.cadera(1))!.p[1];
@@ -359,11 +370,13 @@ export function insectoHumano(m: Morfologia): Morfologia {
     const caida = cadera - Math.min(...bs.filter((b) => b.id.startsWith("abdomen-")).flatMap((b) => b.esquinas.map((e) => e[1])));
     const objetivo = Math.max(humana, Math.min(caida + HOLGURA, humana * 1.5));
     aj = { ...aj, f: Math.max(1, objetivo / natural) };
+    fMax = Math.max(aj.f, (humana * 1.5) / natural);
   }
   const asienta = (a: Ajuste): Ajuste => ({ ...a, y: a.y - suelo(medir(a).bs) });
   aj = asienta(aj);
-  // Solo los pies tocan el suelo: el abdomen largo se curva hacia atrás como una cola, y las alas largas se echan atrás,
-  // hasta que lo más bajo de cada uno quede a la holgura del suelo.
+  // Solo los pies tocan el suelo: el abdomen largo se echa atrás desde su base, recto como una cola (y si no basta, las
+  // piernas crecen hasta ×1,5 de las humanas y, por último, se arquea un poco), y las alas largas se echan atrás, hasta
+  // que lo más bajo de cada uno quede a la holgura del suelo.
   const bajo = (bs: readonly BloqueMundo[], re: RegExp): number => Math.min(Infinity, ...bs.filter((b) => re.test(b.id)).flatMap((b) => b.esquinas.map((e) => e[1])));
   // Y el equilibrio: la cadera adelante o atrás hasta que el centro de masa caiga en medio de los pies.
   const largo = largoPata(PIERNA) * aj.f;
@@ -378,7 +391,11 @@ export function insectoHumano(m: Morfologia): Morfologia {
     const zPie = pies.reduce((a, b) => a + b.centro[2], 0) / pies.length - H(`pata-${PIERNA}-der-tarso`).tam[1] * aj.f * 0.17;
     const e = zPie - centroDeMasa(bs)[2];
     if (!cola && !alas && !elitros && Math.abs(e) < 0.002) break;
-    aj = asienta({ ...aj, f: aj.f + (elitros ? 0.01 : 0), curva: aj.curva + (cola ? 0.02 : 0), alas: aj.alas + (alas ? 0.03 : 0), d: aj.d + Math.asin(Math.max(-0.3, Math.min(0.3, e / largo))) * 0.7 });
+    // Primero algo atrás (hasta la mitad), luego las piernas largas, luego más atrás: que cuelgue lo más posible.
+    const crece = elitros || (cola && aj.base >= BASE_MAX / 2 && aj.f < fMax);
+    const atras = cola && !crece && aj.base < BASE_MAX;
+    const arquea = cola && !atras && !crece && aj.curva < CURVA_MAX;
+    aj = asienta({ ...aj, f: aj.f + (crece ? 0.01 : 0), base: aj.base + (atras ? 0.02 : 0), curva: aj.curva + (arquea ? 0.01 : 0), alas: aj.alas + (alas ? 0.03 : 0), d: aj.d + Math.asin(Math.max(-0.3, Math.min(0.3, e / largo))) * 0.7 });
   }
   const esqueleto = arma(aj);
 

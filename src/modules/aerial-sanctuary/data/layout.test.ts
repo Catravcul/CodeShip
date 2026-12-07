@@ -240,7 +240,7 @@ describe("Datos del santuario 3", () => {
 
   it("las áreas de Cold Sanctuary son ficción y las salas del campus, reales (la montaña, sus árboles y el Starship inundado, ficción)", () => {
     const L = buildLayout(1);
-    const built = /:(lago|montana|orilla|isla|compuerta-|starship|pupa|piso-especial)|:pie$/;
+    const built = /:(lago|montana|orilla|isla|compuerta-|starship|pupa|piso-especial|maestros)|:pie$/;
     const s1 = new Set(L.hollow.s1.areas.map((a) => a.id));
     for (const a of L.areas) {
       if (a.island === "entrenamiento") expect(a.reality, a.id).toBe(built.test(a.id) || s1.has(a.id) ? "ficcion" : "real");

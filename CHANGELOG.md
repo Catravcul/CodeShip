@@ -4,6 +4,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 
+## 2026-12-07
+
+- **Librería de morfología** (T9): los 17 insectos gigantes de la nave y seis animales del santuario 1 (ballena,
+  orca, delfín, foca, oso polar, petrel) por huesos o segmentos de bloques, con cara, medidas con fuente y gestos
+  (andar, volar, nadar, comer, alerta, calma); galería en `?morfologia` ([morfologia.md](docs/design/morfologia.md)).
+
 ## 2026-12-01
 
 - **S3 → S6 tras acoplarse**: el 3 deja de dibujar, enseña la carga del 6 y suelta la GPU antes de recargar; PX-48

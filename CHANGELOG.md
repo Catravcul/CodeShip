@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **Insectos y animales con cara y huesos en las escenas (T9b)**: cerca de la cámara, los 17 insectos gigantes de la
+  nave y del criadero, y la ballena, la orca, el delfín, la foca, el oso polar y el petrel del santuario 1 se dibujan con
+  la librería de morfología (cabeza con ojos, antenas, boca, patas por segmentos, alas) y hacen el gesto de lo que hacen
+  (vuelan, andan, nadan, liban o comen, vigilan, descansan); lejos, la figura simple. Las aves posadas pliegan las alas
+  sobre el cuerpo sin una malla aparte (`docs/design/morfologia.md` §En las escenas).
 - **S3, el cielo y las pinturas de la nave**: un sistema estelar por cara del techo en discos de 680 m (el solar en la
   norte; Alfa Centauri, Barnard y Épsilon Eridani), la Vía Láctea alrededor del vértice con Sagitario A\* en la punta, y
   el rollo de Qingming (China Song) en lugar de los registros incas (`docs/design/montana-hueca.md`,

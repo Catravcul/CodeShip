@@ -6,6 +6,7 @@ import { crowdCounts, crowdSpecies, type CrowdCounts } from "@modules/aerial-san
 import type { BiomeState } from "@modules/aerial-sanctuary/domain/bioma";
 import { heightAt, slopeAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { hash01 } from "@modules/fauna/domain/roam";
+import type { Gesto } from "@modules/fauna/domain/gesto-conducta";
 
 /**
  * THE COLONIES DRAWN (docs/design/bioma-s3.md §Colonias): around the queens the food chain lives, their workers out
@@ -20,7 +21,7 @@ import { hash01 } from "@modules/fauna/domain/roam";
  */
 
 /** The jointed workers of a crowd posed in a herd (its first `n`): a worker flies (or walks) its round about the nest every frame, wings beating; the rest breathe, a third each frame. */
-export function poseCrowd(herd: { pose(i: number, x: number, y: number, z: number, yaw: number, t: number, moving: boolean, scale: number): void; readonly capacity: number }, near: readonly CrowdPose[], t: number, everyone: boolean, frameNo: number, young: boolean): number {
+export function poseCrowd(herd: { pose(i: number, x: number, y: number, z: number, yaw: number, t: number, moving: boolean, scale: number, gesto?: Gesto): void; readonly capacity: number; readonly siempre?: boolean }, near: readonly CrowdPose[], t: number, everyone: boolean, frameNo: number, young: boolean): number {
   const n = Math.min(near.length, herd.capacity);
   for (let i = 0; i < n; i++) {
     const c = near[i]!;
@@ -28,11 +29,13 @@ export function poseCrowd(herd: { pose(i: number, x: number, y: number, z: numbe
       const o = c.orbit;
       const a = Math.atan2(c.z - o.cz, c.x - o.cx) + o.w * Math.PI * 2 * t;
       const bob = o.h > 0 ? Math.sin(t * 1.7 + c.seed) * 0.4 : 0;
-      herd.pose(i, o.cx + Math.cos(a) * o.r, c.y + bob, o.cz + Math.sin(a) * o.r, o.w > 0 ? -a : Math.PI - a, t + c.seed * 0.37, true, 1);
+      // The bees fly their round; the ants (no height) walk it.
+      herd.pose(i, o.cx + Math.cos(a) * o.r, c.y + bob, o.cz + Math.sin(a) * o.r, o.w > 0 ? -a : Math.PI - a, t + c.seed * 0.37, true, 1, o.h > 0 ? "volar" : "andar");
       continue;
     }
-    if (!everyone && (i + frameNo) % 3) continue;
-    herd.pose(i, c.x, c.y, c.z, c.yaw, t + c.seed * 0.37, false, young ? 0.55 : 1);
+    // A third each frame; the near ones drawn with their skeleton (morfologia-instancias.ts), every frame.
+    if (!everyone && !herd.siempre && (i + frameNo) % 3) continue;
+    herd.pose(i, c.x, c.y, c.z, c.yaw, t + c.seed * 0.37, false, young ? 0.55 : 1, "calma");
   }
   return n;
 }

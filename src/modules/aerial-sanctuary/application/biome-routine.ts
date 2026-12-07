@@ -1,5 +1,5 @@
 import { hash01 } from "@modules/fauna/domain/roam";
-import type { Bout, Routine, Spot } from "../data/bioma-rutinas";
+import type { Bout, Routine, Spot, Stay } from "../data/bioma-rutinas";
 
 /**
  * THE ROUTINE ENGINE (data/bioma-rutinas.ts, docs/design/bioma-s3.md §Movimiento): an animal lives bout after bout. Each
@@ -68,6 +68,8 @@ export interface Motion {
   /** At rest on something (a plant, a ledge, a flower, its nest): a bird's wings folded. */
   perched: boolean;
   verb: string;
+  /** What it does while it stays (none on the way): its figure's gesture follows it (T9b, fauna/domain/gesto-conducta.ts). */
+  stay?: Stay;
 }
 
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
@@ -217,7 +219,7 @@ export function stepRoutine(st: RoutineState | undefined, r: Routine, me: Me, ct
   if (aerial) {
     const p = aerialAt(b, r, me, s.to, e, t, seed);
     const yaw = Math.hypot(p.x - me.x, p.z - me.z) > 0.01 ? Math.atan2(p.x - me.x, p.z - me.z) : me.yaw;
-    return { state: s, motion: { ...p, yaw, flying: true, moving: true, perched: false, verb: b.verb } };
+    return { state: s, motion: { ...p, yaw, flying: true, moving: true, perched: false, verb: b.verb, stay: b.stay } };
   }
   if (b.stay === "pastar" || b.stay === "trepar") {
     // Grazing (or climbing the wall): a few steps forward, a pause to eat, a few more; turning where it cannot go.
@@ -237,8 +239,8 @@ export function stepRoutine(st: RoutineState | undefined, r: Routine, me: Me, ct
       if (ctx.ok(nx, nz, r.how === "trepa")) at = { x: nx, y: ctx.ground(nx, nz), z: nz };
     }
     s = { ...s, at, walkYaw, step: k };
-    return { state: s, motion: { x: at.x, y: at.y, z: at.z, yaw: walkYaw, flying: false, moving: walking, perched: false, verb: b.verb } };
+    return { state: s, motion: { x: at.x, y: at.y, z: at.z, yaw: walkYaw, flying: false, moving: walking, perched: false, verb: b.verb, stay: b.stay } };
   }
   // Still: perched, resting, watching, waiting in ambush, grooming, sipping, eating.
-  return { state: s, motion: { x: s.to.x, y: s.to.y, z: s.to.z, yaw: me.yaw, flying: false, moving: false, perched: flier, verb: b.verb } };
+  return { state: s, motion: { x: s.to.x, y: s.to.y, z: s.to.z, yaw: me.yaw, flying: false, moving: false, perched: flier, verb: b.verb, stay: b.stay } };
 }

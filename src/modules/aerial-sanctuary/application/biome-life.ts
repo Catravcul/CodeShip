@@ -45,6 +45,11 @@ export interface Pose {
   hidden: boolean;
   /** «Abeja melífera asiática, adulto: liba néctar…». */
   label: string;
+  /**
+   * What it does now (T9b: its figure's gesture, fauna/domain/gesto-conducta.ts): its routine's stay (libar, posado,
+   * vigilar…), the chain's moment (huir, devorar, cortejar…) or its calm habit (quieto, pacer…); none on the way.
+   */
+  doing?: string;
 }
 
 /** Decisions this often, s. */
@@ -314,6 +319,7 @@ export class BiomeLife {
       p.y = g.ground(p.x, p.z);
       p.flying = false;
       p.moving = false;
+      p.doing = "descansar";
       p.label = label(asleep);
       b.routine = undefined;
       return;
@@ -329,6 +335,7 @@ export class BiomeLife {
       p.moving = false;
       p.flying = false;
       p.y = g.ground(p.x, p.z);
+      p.doing = "vigilar";
       p.label = label("se para y vigila al cazador desde lejos");
       b.routine = undefined;
       return;
@@ -346,6 +353,7 @@ export class BiomeLife {
       p.flying = m.flying;
       p.moving = m.moving;
       p.perched = m.perched;
+      p.doing = m.stay;
       // A social insect asleep in its nest is out of sight (inside the hive, the paper nest, the anthill).
       p.hidden = !!s.social && night && b.routine.asleep && b.routine.bout.at === "nido" && !m.moving;
       p.label = label(m.verb);
@@ -410,6 +418,7 @@ export class BiomeLife {
     p.y = p.flying || fliesThere ? p.y + (target - p.y) * Math.min(1, dt * 1.5) : gy;
     p.flying = p.y - gy > len * 0.25;
     if (!p.flying) p.y = gy;
+    p.doing = i?.doing ?? (night ? "descansar" : act.mode);
     p.label = label(verb);
   }
 

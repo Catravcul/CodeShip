@@ -10,6 +10,9 @@ import { heightAt, slopeAt } from "@modules/aerial-sanctuary/domain/mountain";
 import type { Pose } from "@modules/aerial-sanctuary/application/biome-life";
 import { hash01 } from "@modules/fauna/domain/roam";
 import { AnimalHerd, type HerdModel } from "./animal-bodies";
+import { PoolMorfologico, RebanoMorfologico, tempoDe } from "./morfologia-instancias";
+import { morfologia } from "@modules/fauna/data/morfologia";
+import { gestoDeConducta } from "@modules/fauna/domain/gesto-conducta";
 import { BiomeCrowd, NEAR_CAP, poseCrowd, type CrowdFrame } from "./s3-biome-crowd";
 import type { BiomeState } from "@modules/aerial-sanctuary/domain/bioma";
 
@@ -200,6 +203,8 @@ export const CARBON_TREES = {
 export class CarbonScene {
   readonly root = new THREE.Group();
   private readonly herds = new Map<string, { adult: AnimalHerd; young: AnimalHerd }>();
+  /** Near the camera, the species of the morphology library drawn with their skeleton (T9b, morfologia-instancias.ts). */
+  readonly pool = new PoolMorfologico("insectos");
   private readonly larvae = new Map<string, AnimalHerd>();
   /** Where every tree stands (world m): the tests and PX read it. */
   readonly trees: { species: string; x: number; y: number; z: number }[] = [];
@@ -270,13 +275,19 @@ export class CarbonScene {
     const ds = def.drawScale ?? 1;
     for (const s of def.species.filter((x): x is AnimalSpec => x.kind === "animal")) {
       const adult: HerdModel = { id: s.id, shape: s.shape === "pajaro" ? "ave" : s.shape, size: { x: s.size.x * ds, y: s.size.y * ds, z: s.size.z * ds }, color: s.color, category: "animal", group: "insectos" };
-      const young: HerdModel = { ...adult, id: s.shape === "insecto" && s.nymph ? `${s.id}-ninfa` : s.id };
+      // An insect's young: its nymph (wing buds) or its larva (a grub, a caterpillar: not the adult's skeleton).
+      const young: HerdModel = { ...adult, id: s.shape === "insecto" ? (s.nymph ? `${s.id}-ninfa` : `larva-${s.id}`) : s.id };
       const extra = o.crowd ? (NEAR_CAP[s.id] ?? { adult: 0, young: 0 }) : { adult: 0, young: 0 };
-      const a = new AnimalHerd(adult, s.cap * 2 + 2 + extra.adult, undefined, { merged: true });
-      const y = new AnimalHerd(young, s.cap * 2 + s.young * 3 + extra.young, undefined, { merged: true });
+      // With its morphology (the 17 giant insects of the hall): near, its skeleton doing its gesture; far, the simple body.
+      const m = morfologia(s.id);
+      const tempo = tempoDe(ds);
+      const herd = (d: HerdModel, n: number) => (m && d.id === m.id ? new RebanoMorfologico(d, n, m, this.pool, tempo, undefined, { merged: true }) : new AnimalHerd(d, n, undefined, { merged: true }));
+      const a = herd(adult, s.cap * 2 + 2 + extra.adult);
+      const y = herd(young, s.cap * 2 + s.young * 3 + extra.young);
       for (const m of [...a.meshes, ...y.meshes]) this.root.add(m);
       this.herds.set(s.id, { adult: a, young: y });
     }
+    this.root.add(this.pool.opacos, this.pool.alas);
     if (o.crowd) {
       this.crowd = new BiomeCrowd(o.crowd);
       this.root.add(this.crowd.boxes);
@@ -311,13 +322,15 @@ export class CarbonScene {
 
   update(t: number, poses: readonly Pose[], bioDay: number, cam: THREE.Vector3, st?: BiomeState): void {
     this.lod(cam);
-    // The colonies first: their jointed workers at the start of each herd, the chain's animals after them.
+    this.pool.empezar(cam, t);
+    // The colonies' jointed workers at the start of each herd, the chain's animals after them; the chain's are posed
+    // first (the skeletons near the camera go to them before the workers).
     const first = new Map<string, [number, number]>();
+    let resorted = false;
     if (this.crowd && st) {
-      const resorted = this.crowd.update(st, cam);
+      resorted = this.crowd.update(st, cam);
       this.frameNo++;
-      for (const [sp, h] of this.herds)
-        first.set(sp, [poseCrowd(h.adult, this.crowd.near.get(sp) ?? [], t, resorted, this.frameNo, false), poseCrowd(h.young, this.crowd.near.get(`${sp}:cria`) ?? [], t, resorted, this.frameNo, true)]);
+      for (const [sp, h] of this.herds) first.set(sp, [Math.min((this.crowd.near.get(sp) ?? []).length, h.adult.capacity), Math.min((this.crowd.near.get(`${sp}:cria`) ?? []).length, h.young.capacity)]);
     }
     const used = new Map<string, [number, number]>();
     for (const p of poses) {
@@ -329,10 +342,18 @@ export class CarbonScene {
       const herd = young ? h.young : h.adult;
       const i = young ? u[1] : u[0];
       if (i >= herd.capacity) continue;
-      herd.pose(i, p.x, p.y, p.z, p.yaw, t + p.id, p.moving, Math.max(0.05, p.scale));
+      // Its gesture from what it does (its routine's stay, the chain's moment): fauna/domain/gesto-conducta.ts.
+      const g = gestoDeConducta({ vuela: p.flying, nada: p.swimming, mueve: p.moving, haciendo: p.doing });
+      herd.pose(i, p.x, p.y, p.z, p.yaw, t + p.id, p.moving, Math.max(0.05, p.scale), g);
       u[young ? 1 : 0]++;
       used.set(p.species, u);
     }
+    if (this.crowd && st)
+      for (const [sp, h] of this.herds) {
+        poseCrowd(h.adult, this.crowd.near.get(sp) ?? [], t, resorted, this.frameNo, false);
+        poseCrowd(h.young, this.crowd.near.get(`${sp}:cria`) ?? [], t, resorted, this.frameNo, true);
+      }
+    this.pool.terminar();
     for (const [sp, h] of this.herds) {
       const u = used.get(sp) ?? first.get(sp) ?? [0, 0];
       h.adult.show(u[0]);

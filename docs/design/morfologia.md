@@ -5,8 +5,8 @@ demasiado básicos, algunos creo que no tienen ni cara… los animales de sanctu
 movimientos naturales y expresar emociones; deberíamos tener una librería realista de la morfología de cada especie
 para recrear sus huesos; igual que con los humanos, su fase 2 sería recrearlos con Blender».
 
-**Ola 1 (esta rama, T9):** la librería y su dibujo, en archivos nuevos, con una galería. **T9b:** usarla en las escenas
-(`s3-biome-models.ts`, `s3-carbon.ts`, los modelos de fauna del santuario 1). **T10:** los insecto-humanos sobre ella.
+**Ola 1 (T9):** la librería y su dibujo, en archivos nuevos, con una galería. **T9b (hecho):** usarla en las escenas
+(abajo, §En las escenas). **T10:** los insecto-humanos sobre ella.
 **Fase 2:** las mismas especies en Blender, con los mismos huesos (los ids sirven de nombres del rig).
 
 ![Galería: abeja volando, mantis en alerta, libélula, langosta comiendo, ballena comiendo, oso polar en alerta](../screenshots/morfologia-galeria.jpg)
@@ -24,6 +24,8 @@ para recrear sus huesos; igual que con los humanos, su fase 2 sería recrearlos 
 | `…/index.ts` | `MORFOLOGIAS`, `morfologia(id)`, `PENDIENTES` |
 | `…/morfologia.test.ts` | la prueba de la librería (abajo) |
 | `src/adapters/three/morfologia.ts` | `FiguraMorfologica`: dibuja y anima cualquier especie (un nodo por hueso con su bloque) |
+| `src/adapters/three/morfologia-instancias.ts` | en las escenas (T9b): `PoolMorfologico` (los bloques cercanos de una escena, instanciados) y `RebanoMorfologico` (cerca el esqueleto, lejos la figura simple) |
+| `src/modules/fauna/domain/gesto-conducta.ts` | `gestoDeConducta`: el gesto de lo que hace el animal |
 | `src/morfologia-galeria.ts` | la galería; se abre con **`?morfologia`** (`src/boot.ts`, una línea) |
 
 ## Cómo es un esqueleto
@@ -103,12 +105,48 @@ especie, un gesto, con las articulaciones y el tiempo congelado. ◀ ▶ cambian
 gira con el dedo y se acerca con el pellizco. Gancho de prueba: `window.codeshipMorfologia` (`ver(id, gesto, t)`,
 `camara(th, ph, r)`, `huesos(si)`). Revisada en vivo el 2026-12-07 (Playwright, iPhone 13).
 
-## Para T9b y T10
+## En las escenas (T9b)
 
-- **T9b**: en las escenas hay cientos de animales; `FiguraMorfologica` usa una malla por bloque (≈ 40–75 por especie).
-  Para la nave, instanciar por hueso como `animal-bodies.ts` (la jerarquía y `pose` son las mismas: componer las
-  matrices de cada nodo en CPU), o dibujar con esta clase solo los cercanos y cajas lejos. El tamaño: `escala` = 400
-  dentro de la nave (`INSECT_SCALE`). Los ritmos (`tempo`): a ×400 conviene ralentizar el aleteo y el paso.
+![Antes y después: la abeja, el avispón y la hormiga de la nave; el oso polar, el delfín y el petrel del santuario 1](../screenshots/morfologia-escenas.jpg)
+
+**Qué especies:** las de `MORFOLOGIAS` donde se dibujan: los 17 insectos de la nave (`s3-carbon.ts`, la escena
+`insectos-gigantes` con sus colonias) y del criadero del santuario 1, y la ballena, la orca, el delfín, la foca de Weddell,
+el oso polar y el petrel níveo (`s1-models.ts`). Las crías de insecto son su larva o su ninfa (la figura simple de
+`animal-body.ts`), no el esqueleto del adulto. Las de `PENDIENTES` siguen con su figura de siempre.
+
+**Cerca, el esqueleto; lejos, la figura simple** (`src/adapters/three/morfologia-instancias.ts`):
+`RebanoMorfologico` es un `AnimalHerd` que, si la copia está a menos de `cercaM(L)` = 30 m + 8 largos de la cámara, la
+esconde y pone sus bloques en el `PoolMorfologico` de la escena; si no, la posa como antes. El pool son **dos mallas
+instanciadas por escena** (bloques opacos y alas translúcidas, color por instancia): dos llamadas de dibujo en total,
+haya las especies que haya. Las matrices se componen en la CPU (articulación → reposo + giro del gesto → bloque); la
+pose de cada especie y gesto se calcula una vez por fotograma y por fase (4 fases), y cada animal solo multiplica por su
+sitio. Como mucho `MAX_CERCA` = 24 animales con esqueleto por escena: si piden más, la distancia se acorta en los
+fotogramas siguientes (se quedan los más cercanos). `pool.apagado` los deja todos con su figura simple (para comparar).
+El ritmo de los gestos va a 0,35 en los gigantes ×400 (`tempoDe`).
+
+**El gesto sale de lo que hace** (`fauna/domain/gesto-conducta.ts`, con su prueba): en el aire, **volar**; moviéndose,
+**andar** (o **nadar** en el agua); quieto, **comer** si liba, come, pasta, devora o pace; **alerta** si vigila, acecha,
+caza, rivaliza o corteja; si no, **calma**. En el santuario 3 lo dice la pose (`biome-life.ts` `Pose.doing`: la estancia
+de su rutina, `biome-routine.ts` `Motion.stay`, o el momento de la cadena); en el 1, la intención o el hábito de
+`wildlife.ts`; las obreras de las colonias vuelan (o andan, las hormigas) su ronda y descansan en calma.
+
+**Aves con las alas plegadas** sin malla aparte: `AnimalHerd.pose` con un gesto que no es volar barre las alas hacia atrás
+sobre el costado (la envergadura recortada a ~0,8 del largo). Quita el apaño de T2 (una segunda malla por especie de
+ave, con la envergadura cortada): una llamada menos por especie de ave fuera.
+
+**Medido** (Playwright, iPhone 13, SwiftShader con otros agentes en la máquina: los fps solo valen alternando antes y
+después en la misma página, `pool.apagado` cada 2 s durante 24 s):
+
+| Sitio | Con esqueleto (media) | Llamadas antes → después | Triángulos antes → después | fps antes → después |
+| --- | --- | --- | --- | --- |
+| Nave, junto a la colmena | 4,7 | 189 → 197 | 821 742 → 824 351 | 2,46 → 2,70 |
+| Santuario 1, oso polar | 2,9 | 259 → 258 | 273 774 → 273 924 | 5,83 → 5,71 |
+| Santuario 1, ballenas | 4,4 | 282 → 283 | 239 058 → 241 189 | 5,48 → 5,97 |
+
+Posar las cercanas cuesta ~0,8 ms más por fotograma en la nave (`update` de 0,72 a 1,48 ms).
+
+## Para T10
+
 - **T10, insecto-humanos** (`fauna/data/morfologia/insecto-humano.ts`): partir del `Morfologia` de la especie; el
   **último par de patas, mutado, son dos piernas grandes** (coxa como cadera, fémur y tibia como muslo y pierna, el tarso
   como pie, con sus segmentos y colores de pata) que cargan el cuerpo erguido; **el resto de patas, brazos con manos**

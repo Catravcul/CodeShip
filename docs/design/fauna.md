@@ -20,8 +20,9 @@ su bioma con cadena alimenticia. No lleva datos de ningún santuario: cada uno p
 
 **La librería de morfología** (`data/morfologia/`, [morfologia.md](morfologia.md), 2026-12-07): cada especie como
 esqueleto de bloques articulados con su cara, medidas con fuente y gestos (andar, volar, nadar, comer, alerta, calma);
-la dibuja `adapters/three/morfologia.ts` y se ve en la galería `?morfologia`. Las escenas aún usan `animal-body.ts`
-hasta T9b.
+la dibuja `adapters/three/morfologia.ts` y se ve en la galería `?morfologia`. En las escenas (T9b), cerca de la cámara
+las especies que la tienen se dibujan con su esqueleto haciendo el gesto de lo que hacen (`domain/gesto-conducta.ts`,
+`adapters/three/morfologia-instancias.ts`); lejos, y las demás especies, con `animal-body.ts`.
 
 **Cómo lo usa un santuario:** sus datos de especies (`Traits` con fuente, `LifeCycle`, `SpeciesEthogram`, nombres para
 los verbos) y un adaptador que llama a `Ecosystem.step` unas 4 veces por segundo y mueve los cuerpos hacia `to` a

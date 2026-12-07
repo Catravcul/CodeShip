@@ -18,6 +18,9 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 - **S3, compuertas en su portal y túneles**: la explanada donde empieza el juego, los umbrales y sus senderos, sin
   piedras ni hierba; las tres compuertas, a ras del suelo en un portal de hormigón con la montaña amontonada detrás, y
   tras cada una un túnel de 48 m con luces hasta su muelle en la nave (`docs/design/montana-hueca.md`).
+- **Librería de morfología** (T9): los 17 insectos gigantes de la nave y seis animales del santuario 1 (ballena,
+  orca, delfín, foca, oso polar, petrel) por huesos o segmentos de bloques, con cara, medidas con fuente y gestos
+  (andar, volar, nadar, comer, alerta, calma); galería en `?morfologia` ([morfologia.md](docs/design/morfologia.md)).
 
 ## 2026-12-01
 

@@ -186,7 +186,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 
 ## Relevo 2026-12-07 — T13 animaciones de la iniciación (S1)
 
-- **Rama / worktree:** `t13-iniciacion-animaciones` en `../codeship-t13-iniciacion-animaciones` (PR hacia `integracion`, sin fusionar).
+- **Rama / worktree:** `t13-iniciacion-animaciones` en `../codeship-t13-iniciacion-animaciones` (PR #68 hacia `integracion`, sin fusionar).
 - **Pedido de Berón (12:41):** fila T13 de [plan-2026-12-07.md](plan-2026-12-07.md); hecho en
   [design/santuario1.md](design/santuario1.md) n.º 145 (causas y arreglo).
 - **Pendiente:** (1) de pie, Doménica flota 8 cm en todos los niveles: su figura se escala a 0,92 en `avatar.root`,

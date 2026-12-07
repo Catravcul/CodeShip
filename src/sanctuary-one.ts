@@ -869,7 +869,7 @@ function magnateTick(dt: number): void {
     const z = at.z + 0.6;
     if (!challenge) m.role = { x, y: at.y, z, yaw: Math.atan2(body.x - x, body.z - z), motion: "pedir" };
     magnatePinned = true;
-  } else if (magnatePinned) {
+  } else if (magnatePinned && !challenge) {
     m.role = undefined;
     magnatePinned = false;
   }
@@ -1078,12 +1078,6 @@ function openTeamReto(areaId: string, sr: SimReto, after?: (ok: boolean) => void
   const meAt = on ? { x: on.x, y: me.y, z: on.z, yaw: on.yaw } : off;
   // She goes to her place (on her own place on the thing, the stage takes her there and back off it to its side).
   body = on ? { ...body, area: areaId } : { ...body, x: meAt.x, y: meAt.y, z: meAt.z, area: areaId, motion: "gravedad" };
-  // The Magnate, just come with her, steps out of the shot (she stood beside her, in the yoga room on her mat).
-  escortT = 0;
-  if (magnatePinned) {
-    magnate()!.role = undefined;
-    magnatePinned = false;
-  }
   // The others: first those who work or train on this floor, then whoever is nearest (as many as the parts).
   const area = areaById.get(areaId);
   const ranked = [...people].sort((a, b) => Number(b.plan.tareas.area === areaId || b.plan.entrenamiento.area === areaId) - Number(a.plan.tareas.area === areaId || a.plan.entrenamiento.area === areaId) || Math.hypot(a.g.position.x - me.x, a.g.position.z - me.z) - Math.hypot(b.g.position.x - me.x, b.g.position.z - me.z));
@@ -1109,6 +1103,15 @@ function openTeamReto(areaId: string, sr: SimReto, after?: (ok: boolean) => void
     p.role = { ...at, motion: role.motion };
     cast.push(p);
   });
+  // The Magnate, just come with her, watches from 2 m behind her (she stood beside her, in the shot: in the yoga room on
+  // her mat, then in front of the camera when she walked off); she goes on her way when the challenge ends.
+  const m = magnate();
+  if (magnatePinned && m && !cast.includes(m)) {
+    escortT = 0;
+    const x = meAt.x - Math.sin(meAt.yaw) * 2;
+    const z = meAt.z - Math.cos(meAt.yaw) * 2;
+    m.role = { x, y: meAt.y, z, yaw: Math.atan2(meAt.x - x, meAt.z - z), motion: "respirar" };
+  }
   const r = procedureReto(sr.procedure);
   const at: RetoAt = { x: me.x, y: me.y, z: me.z, sy: model(me.model).size.y * (me.scale ?? 1), modelId: me.model, rot: me.rot, plan: me.plan };
   const parts = cast.map((p, k) => [p, sr.roles[k]!] as const);

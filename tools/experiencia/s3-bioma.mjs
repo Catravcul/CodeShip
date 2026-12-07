@@ -83,17 +83,17 @@ export async function s3Bioma(j) {
 
   let maxCalls = 0;
   // ── The bee's pupa at the hollow pyramid's middle: «Ir» from Áreas, then walked from a tree's foot along the pier.
-  let went = await goArea(j, "entrenamiento:pupa", "La pupa de la abeja");
+  let went = await goArea(j, "entrenamiento:pupa", "La abeja: su posadero y su celda");
   const P = await p.evaluate(() => window.codeshipS3.biome.pupaAt);
   j.check("«Ir» la lleva al mirador de la pupa, en el centro de la pirámide", went && (await p.evaluate(() => window.codeshipS3.body.area)) === "entrenamiento:pupa", await p.evaluate(() => JSON.stringify(window.codeshipS3.body)));
   await walkTo(j, P.x, P.gallery.z0 + 1.5, 1);
   await lookAt(j, P.x, P.z);
-  // At the gallery: the young larva curled on the cell's bottom (day ~4 of 19), looked at a little down.
-  await p.evaluate(() => (window.codeshipS3.biome.bee.k = 0.22));
-  await tilt(j, -0.15);
+  // On the perch: the young larva curled on the cell's bottom (day ~4 of 19), up in the cell under the apex (T8).
+  await p.evaluate(() => (window.codeshipS3.abeja.k = 0.22));
+  await tilt(j, 1.3);
   await p.waitForTimeout(1200);
   let tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
-  j.check("junto a la pupa, la etiqueta dice la etapa de la abeja: la larva en el fondo de la celda", /Abeja de la pupa · .*[Ll]arva/.test(tag), tag);
+  j.check("junto a la pupa, la etiqueta dice la etapa de la abeja: la larva en el fondo de la celda", /Celda de la abeja, en la punta · .*[Ll]arva/.test(tag), tag);
   maxCalls = Math.max(maxCalls, await p.evaluate(() => window.__codeshipFrame?.calls ?? 0));
   await capture(j, "pupa-larva", "La pupa: la larva");
 
@@ -117,9 +117,9 @@ export async function s3Bioma(j) {
     // Halfway across the island: the whole cell standing on its tarima among the trees, the pupa inside it.
     if (!shotPier && Math.hypot(s.body.x - pierEnd.x, s.body.z - pierEnd.z) > 120) {
       shotPier = true;
-      await p.evaluate(() => (window.codeshipS3.biome.bee.k = 12 / 19));
+      await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
       await p.waitForTimeout(800);
-      j.check("desde la isla se ve la celda entera, con la pupa dentro", await p.evaluate(() => window.codeshipS3.biome.pupa.root.visible && window.codeshipS3.biome.pupa.bee.count > 10));
+      j.check("desde la isla se ve la celda colgada bajo la punta, con la pupa dentro", await p.evaluate(() => window.codeshipS3.abeja.cellView.root.visible && window.codeshipS3.abeja.cellView.bee.count > 10));
       await capture(j, "pupa", "La pupa de la abeja desde la isla");
     }
     await p.waitForTimeout(1500);

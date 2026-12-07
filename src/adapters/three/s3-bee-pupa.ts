@@ -1,14 +1,14 @@
 import * as THREE from "three";
-import { BEE_EGG, CELL, LARVA, beeAt, larvaShape, type BeeLook } from "@modules/aerial-sanctuary/domain/abeja";
+import { BEE_EGG, BEE_LIFE, CELL, LARVA, beeAt, larvaShape, type BeeLook } from "@modules/aerial-sanctuary/domain/abeja";
 import type { PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
-import { HOLLOW } from "@modules/aerial-sanctuary/data/montana";
 
 /**
- * The bee's pupa drawn (docs/design/pupa-abeja.md): at the hollow pyramid's middle a giant worker cell of wax stands
- * on its foot in the lake, translucent (its six walls a clear tube with their edges drawn), with the Asian honeybee
- * worker inside from egg to adult (domain/abeja.ts): egg, embryo, larva, prepupa, pupa, adult, every part a box of
- * one instanced mesh (one draw call), posed each frame from the look of that moment; its wax cap seals it from day 8
- * and the adult chews through it, flies a round under the ceiling and the queen lays again. About six draw calls.
+ * The bee's cell drawn (docs/design/pupa-abeja.md): under the hollow pyramid's apex a giant worker cell of wax hangs
+ * from its wax stalk, mouth down, translucent (its six walls a clear tube with their edges drawn), with the Asian
+ * honeybee worker inside from egg to adult (domain/abeja.ts): egg, embryo, larva, prepupa, pupa, adult, every part a
+ * box of one instanced mesh (one draw call), posed each frame from the look of that moment; its wax cap seals it from
+ * day 8, and the adult chews through it, crawls out downwards and flies down to her perch on the island, where she
+ * lives on as a member (s3-abeja.ts draws her from then). About six draw calls.
  */
 const BEE_BOXES = 96;
 
@@ -27,7 +27,7 @@ export class BeePupaView {
   private readonly bee: THREE.InstancedMesh;
   private readonly cap: THREE.Mesh;
   private n = 0;
-  /** The cell's frame: its bottom's middle, axis +z (to the opening, tilted up), in world m. */
+  /** The cell's frame: its bottom's middle (up, under the stalk), axis +z to its mouth (down), in world m. */
   private readonly cell = new THREE.Matrix4();
   private readonly M = new THREE.Matrix4();
   private readonly P = new THREE.Matrix4();
@@ -41,16 +41,17 @@ export class BeePupaView {
   private readonly L: number;
 
   constructor(private readonly p: PupaPlan) {
-    this.L = p.beeLength;
+    this.L = p.cell.beeLength;
     this.root.name = "pupa-abeja";
     const L = this.L;
     const w = CELL.width * L;
     const d = CELL.depth * L;
     const r = w / Math.sqrt(3);
-    // The cell stands upright: its axis (+z in its frame) up, its bottom on the gallery, its opening under the ceiling.
-    this.e.set(-Math.PI / 2, 0, 0);
+    // The cell hangs: its axis (+z in its frame) down, its bottom up under the stalk, its mouth down.
+    const C = p.cell;
+    this.e.set(Math.PI / 2, 0, 0);
     this.q.setFromEuler(this.e);
-    this.cell.compose(new THREE.Vector3(p.x, p.y0, p.z), this.q, new THREE.Vector3(1, 1, 1));
+    this.cell.compose(new THREE.Vector3(C.x, C.top, C.z), this.q, new THREE.Vector3(1, 1, 1));
     const tube = new THREE.CylinderGeometry(r, r, d, 6, 1, true).rotateX(Math.PI / 2).rotateZ(Math.PI / 6).translate(0, 0, d / 2);
     const own = new THREE.Mesh(tube, new THREE.MeshStandardMaterial({ color: 0xd89a30, roughness: 0.4, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false }));
     own.applyMatrix4(this.cell);
@@ -61,12 +62,18 @@ export class BeePupaView {
     edges.applyMatrix4(this.cell);
     edges.name = "pupa-abeja-aristas";
     this.root.add(edges);
-    // Its foot: a solid prism of wax from the lake's bottom to the gallery, and the cell's floor (the rhombi of a real cell: flat here).
-    const foot = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.04, r * 1.12, p.y0 - HOLLOW.floorY - 0.05, 6).rotateY(Math.PI / 6), new THREE.MeshStandardMaterial({ color: 0xc89a40, roughness: 0.7, flatShading: true }));
-    // Its top just under the cell's bottom, so the egg and the young larva lie on it, not inside it.
-    foot.position.set(p.x, (HOLLOW.floorY + p.y0 - 0.05) / 2, p.z);
-    foot.name = "pupa-abeja-pie";
-    this.root.add(foot);
+    // Its wax stalk up to the apex (as a queen cell hangs from its comb), wider where it meets the roof, and the
+    // cell's floor (the rhombi of a real cell: flat here) closing its top.
+    const wax = new THREE.MeshStandardMaterial({ color: 0xc89a40, roughness: 0.7, flatShading: true });
+    const stalkH = C.apexY - C.top;
+    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r * 0.3, stalkH, 6).rotateY(Math.PI / 6), wax);
+    stalk.position.set(C.x, C.top + stalkH / 2, C.z);
+    stalk.name = "pupa-abeja-pie";
+    this.root.add(stalk);
+    const floor = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.6, 6).rotateY(Math.PI / 6), wax);
+    floor.position.set(C.x, C.top + 0.3, C.z);
+    floor.name = "pupa-abeja-fondo";
+    this.root.add(floor);
     // The wax cap (slightly domed in a worker's cell: a flat hexagon here), translucent so the pupa shows through.
     this.cap = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1.2, 6).rotateX(Math.PI / 2).rotateZ(Math.PI / 6), new THREE.MeshStandardMaterial({ color: 0xd8b058, roughness: 0.8, transparent: true, opacity: 0.55, depthWrite: false }));
     this.cap.name = "pupa-abeja-operculo";
@@ -112,6 +119,12 @@ export class BeePupaView {
   update(k: number, t: number): BeeLook {
     const p = beeAt(k);
     this.n = 0;
+    // Landed on her perch, she is a member (s3-abeja.ts draws her): the cell is empty until the next egg.
+    if (k >= BEE_LIFE.landed) {
+      this.cap.visible = false;
+      this.bee.count = 0;
+      return p;
+    }
     const F = this.cell;
     // The egg: standing on the cell's bottom, leaning and lying down (on its side, not into the floor); inside it the embryo shows through the chorion.
     if (p.egg > 0.01) {
@@ -177,23 +190,10 @@ export class BeePupaView {
 
   private drawBee(p: BeeLook, t: number): void {
     const k = p.bee;
-    // In the cell (its head at the cap), or flying out and round the globe's centre.
+    // In the cell (its head at the cap), crawling out of its mouth downwards, or flying down to her perch.
     let frame = this.cell;
-    if (p.out > 0) {
-      // Out of the cap, then a round over the cell under the pyramid's ceiling, among the trees.
-      const P = this.p;
-      const crawl = Math.min(1, p.out / 0.2);
-      const fly = Math.max(0, (p.out - 0.2) / 0.8);
-      const ang = fly * Math.PI * 2;
-      const R = (P.r + 25) * Math.min(1, fly * 4);
-      const out = new THREE.Matrix4().multiplyMatrices(this.cell, new THREE.Matrix4().makeTranslation(0, 0, crawl * P.h * 1.05));
-      if (fly > 0) {
-        const pos = new THREE.Vector3(P.x + Math.sin(ang) * R, P.y0 + P.h * 1.15 + 12 * Math.sin(ang * 2), P.z + Math.cos(ang) * R);
-        out.compose(pos, this.q.setFromEuler(this.e.set(0, ang + Math.PI / 2, 0)), this.s.set(1, 1, 1));
-        out.multiply(new THREE.Matrix4().makeTranslation(0, 0, -0.5 * this.L));
-      }
-      frame = out;
-    }
+    if (p.out > 0 && p.fly <= 0) frame = new THREE.Matrix4().multiplyMatrices(this.cell, new THREE.Matrix4().makeTranslation(0, 0, p.out * (CELL.depth + 0.1) * this.L));
+    else if (p.fly > 0) frame = this.flight(p.fly);
     const cut = new THREE.Color().copy(PEARL).lerp(DARK, p.body);
     const tho = new THREE.Color().copy(PEARL).lerp(new THREE.Color(0x3a2814), p.thorax);
     const eye = this.eyeColor(p.eyes);
@@ -220,9 +220,30 @@ export class BeePupaView {
       }
       // Wing pads on the pupa, wings on the adult (beating ~230 times a second in reality: a blur here).
       const wing = p.wings;
-      const beat = p.out > 0.2 ? Math.sin(t * 60) * 0.7 : 0;
+      const beat = p.fly > 0 && p.fly < 1 ? Math.sin(t * 60) * 0.7 : 0;
       bx(u0 + (0.5 - 0.15 * wing) * s, 0.12 * s, side * (0.08 + 0.18 * wing) * s, (0.12 + 0.3 * wing) * s, 0.008 * s, (0.08 + 0.2 * wing) * s, this.c.set(0xd8dce0).lerp(new THREE.Color(0xf6f8fa), wing), 0, side * 0.15 * wing, side * (0.1 + beat));
     }
+  }
+
+  /**
+   * Her frame flying down (0 under the cell's mouth, head down … 1 standing on her perch): a wide spiral round the
+   * hall's middle, levelling out as she leaves the cell, her body's centre at her middle.
+   */
+  private flight(f: number): THREE.Matrix4 {
+    const P = this.p;
+    const C = P.cell;
+    const L = this.L;
+    const y0 = C.top - (CELL.depth + 0.6) * L;
+    const y1 = P.galleryY + 0.2 * L;
+    const turns = 1.5;
+    const ang = f * turns * Math.PI * 2;
+    const R = Math.sin(Math.PI * f) * (C.r + 2 * L);
+    const pos = new THREE.Vector3(P.x + Math.sin(ang) * R, y0 + (y1 - y0) * f, P.z + Math.cos(ang) * R);
+    const yaw = ang + Math.PI / 2;
+    const level = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0));
+    const down = level.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));
+    const q = down.slerp(level, Math.min(1, f / 0.08));
+    return new THREE.Matrix4().compose(pos, q, new THREE.Vector3(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(0, 0, -0.5 * L));
   }
 
   private eyeColor(x: number): THREE.Color {

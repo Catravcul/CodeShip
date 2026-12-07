@@ -24,6 +24,13 @@
  * the larva lies curled in a C on the bottom, in the plane of the floor, and grows until the C fills the bottom
  * (LARVA: its outer edge at 95 % of the cell's half width), not longer; once capped it uncoils and stretches along the
  * cell's axis, head to the cap (the prepupa), and the pupa forms inside it (Winston 1987, cap. 4).
+ *
+ * Born (Berón 2026-12-07: «que se cree en una celda de miel en la punta de la pirámide y que salga desde allí hacia
+ * abajo… que luego sea miembro del santuario»): the cell hangs under the pyramid's apex with its mouth down (as a real
+ * queen cell hangs; a worker's lies nearly level: licencia), the adult chews through the cap from inside (real, Winston
+ * 1987), crawls out downwards and flies down to her perch on the island (a fresh worker flies only after a few days:
+ * ficción), where she lives on as a member (domain/abeja-miembro.ts). The cell stays empty for an hour of real time
+ * and the queen lays again, as the octopus's globe (sanctuary-one/domain/pulpo.ts).
  */
 import { advanceCycle, ramp, smooth, stageIn, type EmbryoStage } from "@modules/fauna/domain/globe-embryo";
 
@@ -59,12 +66,26 @@ export const BEE_STAGES: readonly BeeStage[] = (
   { day: 14, phase: "pupa", label: "Los ojos, morados; después pardos" },
   { day: 16, phase: "pupa", label: "La cutícula se oscurece: primero el tórax, después la cabeza y el abdomen" },
   { day: 18, phase: "pupa", label: "Última muda: la abeja adulta, aún dentro de la celda" },
-  { day: 19, phase: "adulta", label: "Emergencia: roe el opérculo, sale de la celda y echa a volar" },
+  { day: 19, phase: "adulta", label: "Emergencia: roe el opérculo desde dentro y sale de la celda por abajo" },
   ] as const satisfies readonly Omit<BeeStage, "at">[]
 ).map((s) => ({ ...s, at: D(s.day) }));
 
-/** After emerging, the adult flies a round under the pyramid's ceiling for this share of the cycle before the queen lays a new egg. */
-export const FLY_SHARE = 0.15;
+/**
+ * After emerging (k from 1): she crawls out of the cell downwards (→ out), flies down from the apex to her perch on
+ * the island (→ landed) and lives on as a member; the cell stays empty NEXT_EGG_MINUTES of real time, then a new egg.
+ */
+export const BEE_LIFE = { out: 1.03, landed: 1.12 } as const;
+/** Real minutes the cell stays empty before the queen lays again (as the octopus's globe). */
+export const NEXT_EGG_MINUTES = 60;
+/** Its life after emerging (k from 1), for the development's `minutes`: out, down and the hour empty. */
+export const beeLifeShare = (minutes: number): number => BEE_LIFE.landed - 1 + NEXT_EGG_MINUTES / Math.max(1e-6, minutes);
+/** For the look's ramps (the flight down ends at BEE_LIFE.landed whatever the wait). */
+export const FLY_SHARE = BEE_LIFE.landed - 1;
+/** After emerging, what the cell shows. */
+export const BEE_AFTER: readonly BeeStage[] = [
+  { at: BEE_LIFE.out, day: BEE_LIFE.out * BEE_TOTAL_DAYS, phase: "adulta", label: "Baja volando desde la punta de la pirámide hasta su posadero en la isla" },
+  { at: BEE_LIFE.landed, day: BEE_LIFE.landed * BEE_TOTAL_DAYS, phase: "adulta", label: "La celda, vacía: la reina pondrá otro huevo dentro de una hora" },
+];
 
 /** The worker's cell (adult lengths) and the egg. */
 export const CELL = { width: 0.42, depth: 1.05, tiltRad: (13 * Math.PI) / 180 } as const;
@@ -117,16 +138,18 @@ export interface BeeLook {
   readonly body: number;
   /** The wings: 0 folded pads … 1 spread (the adult). */
   readonly wings: number;
-  /** Out of the cell: 0 inside … 1 flown off round the hall. */
+  /** Out of the cell: 0 inside … 1 out of its mouth, under it (crawling out downwards). */
   readonly out: number;
+  /** The flight down: 0 under the cell … 1 landed on her perch on the island. */
+  readonly fly: number;
 }
 
 /** The stage at a moment. */
-export const beeStageAt = (k: number): BeeStage => stageIn(BEE_STAGES, Math.min(1, k));
+export const beeStageAt = (k: number): BeeStage => stageIn([...BEE_STAGES, ...BEE_AFTER], k);
 
-/** The look at `k` (0 laid … 1 out of the cell … 1 + FLY_SHARE flown round and gone). */
+/** The look at `k` (0 laid … 1 emerging … BEE_LIFE.out out of the cell … BEE_LIFE.landed on her perch, the cell empty). */
 export function beeAt(k: number): BeeLook {
-  const kk = Math.max(0, Math.min(1 + FLY_SHARE, k));
+  const kk = Math.max(0, Math.min(BEE_LIFE.landed, k));
   const day = kk * BEE_TOTAL_DAYS;
   const st = beeStageAt(kk);
   const r = (d0: number, d1: number, a: number, b: number) => ramp(day, d0, d1, a, b);
@@ -159,12 +182,21 @@ export function beeAt(k: number): BeeLook {
     thorax: r(15.5, 17, 0, 1),
     body: r(16.5, 18.2, 0, 1),
     // The wings stay folded pads in the cell and spread once she is out (a fresh worker's wings unfold in minutes).
-    wings: ramp(ramp(kk, 1, 1 + FLY_SHARE, 0, 1), 0.2, 0.4, 0, 1),
-    out: ramp(kk, 1, 1 + FLY_SHARE, 0, 1),
+    wings: ramp(kk, 1 + (BEE_LIFE.out - 1) * 0.6, BEE_LIFE.out + 0.01, 0, 1),
+    out: ramp(kk, 1, BEE_LIFE.out, 0, 1),
+    fly: ramp(kk, BEE_LIFE.out, BEE_LIFE.landed, 0, 1),
   };
 }
 
-/** The clock of the cell: advances by real seconds over `minutes`, and a new egg once the adult has flown off. */
+/** The clock of the cell: advances by real seconds over `minutes`; once she has flown down, an hour empty, then a new egg. */
 export function advanceBee(k: number, dtSeconds: number, minutes: number): number {
-  return advanceCycle(k, dtSeconds, minutes, FLY_SHARE);
+  return advanceCycle(k, dtSeconds, minutes, beeLifeShare(minutes));
 }
+
+/** Seconds until the next egg, while the cell is empty (undefined otherwise). */
+export function nextBeeEggIn(k: number, minutes: number): number | undefined {
+  return k >= BEE_LIFE.landed ? Math.max(0, (1 + beeLifeShare(minutes) - k) * minutes * 60) : undefined;
+}
+
+/** Did she land on her perch between two moments of the clock (a new member of the sanctuary)? */
+export const beeLanded = (before: number, after: number): boolean => before < BEE_LIFE.landed && after >= BEE_LIFE.landed;

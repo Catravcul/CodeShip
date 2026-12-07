@@ -18,6 +18,10 @@ pasará a tener su propia jornada… no nacerán más pulpos gigantes hasta dent
 
 ## Miembro del santuario (`domain/pulpo-miembro.ts`, `data/pulpo-lecciones.ts`, `adapters/three/s1-pulpo.ts`)
 
+Lo común con la abeja gigante del santuario 3 (2026-12-07, [pupa-abeja.md](pupa-abeja.md)) está en
+`fauna/domain/miembro-animal.ts` (edad, etapas, tamaño, vida, lecciones en orden, día de cría y jornada, turnos);
+`pulpo-miembro.ts` conserva sus nombres y lo usa.
+
 - **Su ciclo de vida de pulpo** (Octopus vulgaris, real; un día del santuario es un día suyo): bebé (dos meses, como
   la paralarva), joven, adulto hacia el año, mayor desde los 15 meses; vive 18 meses. Crece un tercio hasta adulto
   (ficción). Se guarda en la partida con su número y lo aprendido.

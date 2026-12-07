@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **S3, la abeja gigante como el pulpo**: su celda cuelga bajo la punta de la pirámide (bajo Sagitario A\*), boca abajo;
+  al nacer roe el opérculo, sale por abajo y baja volando a su posadero en el centro de la isla. Es miembro del
+  santuario: vida de obrera, 12 lecciones («Enseñar a la abeja…») y su jornada (vigilar, polinizar los árboles
+  colosales, llevar cargas, bailar); se guarda en la partida. Lo común con el pulpo, en `fauna/domain/miembro-animal.ts`
+  (`docs/design/pupa-abeja.md`).
 - **S3, el cielo y las pinturas de la nave**: un sistema estelar por cara del techo en discos de 680 m (el solar en la
   norte; Alfa Centauri, Barnard y Épsilon Eridani), la Vía Láctea alrededor del vértice con Sagitario A\* en la punta, y
   el rollo de Qingming (China Song) en lugar de los registros incas (`docs/design/montana-hueca.md`,

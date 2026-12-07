@@ -15,6 +15,9 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 - **Nado y vuelo**: con el control gravitatorio, A despega también desde el agua (nadando o buceando); B se llama
   «Acelerar» al nadar (crol rápido, 0,9 → 2,0 m/s) y al volar (la marcha × 2,2), y bajar volando pasa a X
   (`docs/design/ux-acciones.md`, `docs/design/gravedad-s3.md`).
+- **S3, compuertas en su portal y túneles**: la explanada donde empieza el juego, los umbrales y sus senderos, sin
+  piedras ni hierba; las tres compuertas, a ras del suelo en un portal de hormigón con la montaña amontonada detrás, y
+  tras cada una un túnel de 48 m con luces hasta su muelle en la nave (`docs/design/montana-hueca.md`).
 
 ## 2026-12-01
 

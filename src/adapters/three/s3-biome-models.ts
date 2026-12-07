@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { AnimalSpec, BiomeDef } from "@modules/aerial-sanctuary/data/bioma";
 import { BELTS, BIOME_ISLAND, BIOME_ZONES, HUT_Y, MOUNTAIN, hutPoint } from "@modules/aerial-sanctuary/data/bioma-island";
-import { altitudeOf, fbm, gorgeAt, heightAt, slopeAt } from "@modules/aerial-sanctuary/domain/mountain";
+import { altitudeOf, fbm, gorgeAt, heightAt, keptClear, slopeAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { hash01 } from "@modules/fauna/domain/roam";
 import type { Pose } from "@modules/aerial-sanctuary/application/biome-life";
 import type { BiomeState } from "@modules/aerial-sanctuary/domain/bioma";
@@ -244,7 +244,8 @@ export class BiomeScene {
         const lx = x + (hash01(s2, 1) - 0.5) * spacing;
         const lz = z + (hash01(s2, 2) - 0.5) * spacing;
         const y = this.h(lx, lz);
-        if (y < 1) continue;
+        // Nothing on the ground kept clear: the apron where she starts, the gates' sills and the ways to them.
+        if (y < 1 || keptClear(this.M, lx, lz)) continue;
         if (!ok(altitudeOf(this.M, y), slopeAt(this.M, lx, lz), lx, lz, y)) continue;
         out.push({ ...this.world(lx, lz), y, s: 0.7 + 0.6 * hash01(s2, 3), r: hash01(s2, 4) * Math.PI * 2 });
       }
@@ -429,7 +430,7 @@ export class BiomeScene {
           const lx = (i + hash01(i * 31 + j, 41)) * k.spacing;
           const lz = (j + hash01(i * 37 + j, 42)) * k.spacing;
           const y = this.h(lx, lz);
-          p = y > 1 && k.ok(altitudeOf(this.M, y), slopeAt(this.M, lx, lz), lx, lz) && this.trailDist(lx, lz) > 1.8 ? { ...this.world(lx, lz), y, s: 0.6 + 0.8 * hash01(i, j), r: hash01(j, i) * 6.28 } : null;
+          p = y > 1 && k.ok(altitudeOf(this.M, y), slopeAt(this.M, lx, lz), lx, lz) && this.trailDist(lx, lz) > 1.8 && !keptClear(this.M, lx, lz) ? { ...this.world(lx, lz), y, s: 0.6 + 0.8 * hash01(i, j), r: hash01(j, i) * 6.28 } : null;
           this.nearCache.set(key, p);
         }
         if (!p || Math.hypot(p.x - cam.x, p.z - cam.z) > R) continue;

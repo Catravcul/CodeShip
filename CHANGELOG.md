@@ -3,6 +3,13 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-07
+
+- **S3, el cielo y las pinturas de la nave**: un sistema estelar por cara del techo en discos de 680 m (el solar en la
+  norte; Alfa Centauri, Barnard y Épsilon Eridani), la Vía Láctea alrededor del vértice con Sagitario A\* en la punta, y
+  el rollo de Qingming (China Song) en lugar de los registros incas (`docs/design/montana-hueca.md`,
+  `docs/research/cielo-nave-y-pinturas.md`).
+
 
 ## 2026-12-01
 

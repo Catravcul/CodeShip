@@ -69,6 +69,28 @@ describe("s3 biome: the living food chain of the air and the heights (Karakoram)
     expect(four.reduce((t, s) => t + s.cap, 0)).toBe(4 * s3People());
   });
 
+  it("con 1 insecto por persona (Berón 2026-12-07, el ajuste por defecto), uno de cada especie; con 2, una pareja de cada una", () => {
+    const one = s3Plan(1);
+    expect([...one.values()].reduce((t, v) => t + v, 0)).toBe(s3People());
+    for (const s of animals) expect(one.get(s.id), s.id).toBe(1);
+    const two = s3Plan(2);
+    for (const s of animals) expect(two.get(s.id), s.id).toBe(2);
+  });
+
+  it("con 1 por persona la cadena de la nave sigue viva cinco años: ninguna especie se pierde para siempre", () => {
+    const def = naveBiome(1);
+    const st = createBiome(4, def);
+    const ruled = def.species.filter((s): s is AnimalSpec => s.kind === "animal" && !s.visitor);
+    for (let y = 0; y < 5; y++) {
+      const seen: Record<string, number> = {};
+      for (let q = 0; q < 8; q++) {
+        advance(st, GAME_DAYS_PER_YEAR / 8);
+        for (const a of st.animals) if (!a.dead) seen[a.species] = (seen[a.species] ?? 0) + 1;
+      }
+      for (const s of ruled) expect((seen[s.id] ?? 0) + (st.away[s.id] ?? 0), `${s.name} año ${y}`).toBeGreaterThan(0);
+    }
+  }, 60_000);
+
   it("starts on 20 November: each insect at its age of the year (Apollo eggs, ladybird adults), the dragonflies away", () => {
     const st = createBiome(1);
     expect(dateLabel(0)).toBe("20 nov, año 1");

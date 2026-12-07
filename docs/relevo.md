@@ -141,3 +141,17 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 - **Ojo:** visto desde abajo con el norte arriba, el este queda a la izquierda (como un mapa del cielo): la gorra de la
   Vía Láctea se mapea con x al oeste; si se dibuja al revés, el texto sale en espejo.
+
+## Relevo 2026-12-07 — T2 fauna-s3
+
+- **Rama / worktree:** `t2-fauna-s3` (PR #59 hacia `integracion`, sin fusionar).
+- **Pedido de Berón:** fila T2 de [plan-2026-12-07.md](plan-2026-12-07.md).
+- **Hecho:** ajuste «Insectos gigantes por persona» (1); rutinas por especie dentro y fuera; aves con alas plegadas;
+  árboles del Carbonífero con nivel de detalle ([design/bioma-s3.md](design/bioma-s3.md) §Movimiento).
+- **Pendiente:** T9b dibuja con la librería de morfología (las alas plegadas de las aves son hoy un truco de
+  `s3-biome-models.ts`); cuando T7 rehaga las perchas, las rutinas las usan solas vía `perchOf`. Los buitres aún «se
+  enfrentan a otro macho» (la rivalidad genérica de `fauna/Ecosystem`, sin fuente para ellos). Los árboles colosales
+  (~537 000 triángulos) son ahora lo que más pesa dentro (T7).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/application src/modules/aerial-sanctuary/domain/bioma.test.ts`.
+- **Procesos:** ninguno corriendo.
+

@@ -1,6 +1,6 @@
 import { REAL_ONLY } from "@core/realism";
 import type { GameSettings, StartCamera } from "@modules/settings/domain/settings";
-import { START_CAMERAS, ANIMALS_PER_PERSON, PULPO_MINUTES, ABEJA_MINUTES, WOOD_GRIDS } from "@modules/settings/domain/settings";
+import { START_CAMERAS, ANIMALS_PER_PERSON, INSECTS_PER_PERSON, PULPO_MINUTES, ABEJA_MINUTES, WOOD_GRIDS } from "@modules/settings/domain/settings";
 import { settings } from "./settings-store";
 import "./settings.css";
 
@@ -64,9 +64,16 @@ const ROWS: readonly Row[] = [
   {
     key: "animalsPerPerson",
     label: "Animales por persona",
-    help: "Santuarios 1 y 3: cuántos animales viven en ellos por cada persona (Cold Sanctuary pone 3), repartidos entre presas, intermedios y depredadores (en el 3, insectos; cada colonia cuenta como uno). Más animales piden más al móvil. Se aplica al volver a cargar el juego",
+    help: "Santuario 1: cuántos animales viven en él por cada persona (Cold Sanctuary pone 3), repartidos entre presas, intermedios y depredadores. Más animales piden más al móvil. Se aplica al volver a cargar el juego",
     value: (s) => s.animalsPerPerson,
     next: (s) => ANIMALS_PER_PERSON[(ANIMALS_PER_PERSON.indexOf(s.animalsPerPerson) + 1) % ANIMALS_PER_PERSON.length]!,
+  },
+  {
+    key: "insectsPerPerson",
+    label: "Insectos gigantes por persona",
+    help: "Santuario 3: cuántos insectos gigantes viven dentro de la pirámide por cada persona (con 1, uno de cada especie; cada colonia cuenta como uno). Más insectos piden más al móvil. Se aplica al volver a cargar el juego",
+    value: (s) => s.insectsPerPerson,
+    next: (s) => INSECTS_PER_PERSON[(INSECTS_PER_PERSON.indexOf(s.insectsPerPerson) + 1) % INSECTS_PER_PERSON.length]!,
   },
   {
     key: "pulpoMinutes",

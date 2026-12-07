@@ -1,5 +1,7 @@
 import type { Task } from "@modules/tasks/application/task-list";
 import type { S3Layout } from "../data/layout";
+import { RECEPCION, encargadosDePuesto } from "../data/encargados";
+import { horasEn } from "./encargados";
 
 /**
  * Doménica's initiation as tasks (docs/design/santuario3-iniciacion.md §4.1–4.2): the thirteen posts in their order,
@@ -47,6 +49,12 @@ export function initiationTasks(layout: S3Layout): Task[] {
   return [...postTasks(layout), launch];
 }
 
+/** «; después, el duelo amistoso con la langosta y con el escarabajo pelotero» (a quienes se reta aquí: T21). */
+function duelosEn(post: number): string {
+  const es = encargadosDePuesto(post).filter((e) => e.duelo === post);
+  return es.length ? `; después, el duelo amistoso con ${es.map((e) => e.nombre).join(" y con ")}` : "";
+}
+
 function postTasks(layout: S3Layout): Task[] {
   return POSTS.map((p, i) => {
     const m = layout.machines.find((q) => q.id === p.machine);
@@ -55,7 +63,7 @@ function postTasks(layout: S3Layout): Task[] {
       id: `s3-puesto-${p.n}`,
       group: "iniciacion",
       title: `${i + 1}. ${p.title}`,
-      detail: `Puesto ${p.n}, ${m.label} (copia: ${p.copies}). ${READY_POSTS.includes(p.n) ? "El reto se empieza en su máquina, con quien esté de turno" : IN_CONSTRUCTION}`,
+      detail: `${i === 0 ? `${RECEPCION.texto}. ` : ""}Puesto ${p.n}, ${m.label} (copia: ${p.copies}). ${READY_POSTS.includes(p.n) ? `Lo dirige${encargadosDePuesto(p.n).length > 1 ? "n" : ""} ${encargadosDePuesto(p.n).map((e) => `${e.nombre} (${horasEn(e, p.n)})`).join(" y ")}, con su ayudante de turno; el reto se empieza en su máquina${duelosEn(p.n)}` : IN_CONSTRUCTION}`,
       place: { vehicle: m.island, spot: "isla", area: m.area, point: m.point },
     };
   });

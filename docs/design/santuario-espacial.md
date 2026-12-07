@@ -181,6 +181,13 @@ En Cold Sanctuary, Doménica se hace fuerte para **jugar con los animales más p
 | 4 · «La ballena» | **El río del hangar** como un solo organismo: tilapias, bancos y plantas | Una mente colectiva enorme; acercarse es nadar (modo nado, fase 7) | Forma ≥ 0,7 para nadar; duelos de nivel 4 |
 | 5 · «El oso polar» | **Los asteroides furiosos** que hoy se subyugan | La mente más fuerte del juego. En vez de subyugarlos, **hacerlos familia**: que acepten «jugar» (dejar minar, cambiar de órbita) | Yoga avanzado y la subyugación completa |
 
+**Entre santuarios (Berón 2026-12-07 14:57 y 16:30):** para pasar de un santuario al siguiente hay que **superar a sus
+criaturas más poderosas** en un **duelo amistoso** ([duelo-amistoso.md](duelo-amistoso.md)): ellas atacan con toda su fuerza y
+sus hechizos, y se bloquea, se esquiva o se recibe a propósito y se responde con cariño hasta que quedan satisfechas y
+vinculadas. En el santuario 3 son sus **17 insectos gigantes** (los colosales, el pulpo y la abeja, no cuentan): superados
+todos, se abre el santuario 4 (`saves/domain/aerial-state.ts` `aerialOpens`, `levels/domain/level.ts` `OPENED`). En el 1, los
+osos polares (pendiente).
+
 Como en Cold Sanctuary, una criatura que no es amiga sigue su naturaleza: el pulpo se escapa del tanque, el asteroide embiste. El vínculo (cuidar + jugar) es lo que desbloquea pedirles más.
 
 ## 11. Biomas de la estación a su tamaño real

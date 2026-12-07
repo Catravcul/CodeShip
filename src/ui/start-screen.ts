@@ -22,6 +22,8 @@ export interface StartSaves {
   remove(id: string): void;
   /** The slot a new game would save into, or none when all are taken. */
   freeSlot(): string | undefined;
+  /** The levels opened by kept games (sanctuary 4 by a game of 3 that surpassed its giant insects; T21). */
+  opened?(): number[];
 }
 
 /** What starts: a kept game, or a new one (`fresh`: chosen as «Jugar sin partida guardada»). */
@@ -95,7 +97,7 @@ export class StartScreen {
   /** The level cards, with «Continuar» on the level of the newest kept game that can be resumed. */
   private renderCards(): void {
     this.latest = this.saves.list().slots.find((s) => !this.saves.why(s));
-    this.choices = levelChoices(this.levels, this.latest);
+    this.choices = levelChoices(this.levels, this.latest, this.saves.opened?.() ?? []);
     // The cards in the map's order, from space at the top down to the core: the playable one first.
     const options: MapOption[] = [...this.levels].sort((a, b) => b.at.y - a.at.y).map((l) => {
       const c = this.choices.find((x) => x.id === l.id)!;

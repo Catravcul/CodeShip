@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "../data/levels";
-import { levelChoices, SOON } from "./level";
+import { levelChoices, OPENED, SOON } from "./level";
 
 describe("the six levels of the start screen", () => {
   it("are the sanctuaries 1 to 6 in order, each with a name, a description and a source", () => {
@@ -41,5 +41,19 @@ describe("the six levels of the start screen", () => {
       expect(c.filter((x) => x.action === "Continuar")).toHaveLength(1);
     }
     expect(levelChoices(LEVELS, { level: 2 }).every((x) => x.action === "Jugar")).toBe(true);
+  });
+});
+
+describe("a sanctuary opened by surpassing the last one's most powerful creatures (T21)", () => {
+  it("sanctuary 4, opened by a game of 3 that surpassed its 17 giant insects, says so; while it is being built it still cannot be played", () => {
+    const c = levelChoices(LEVELS, undefined, [4]);
+    const s4 = c.find((x) => x.number === 4)!;
+    expect(s4.locked).toBe(OPENED);
+    expect(s4.opened).toBe(true);
+    expect(s4.selectable).toBe(true);
+    expect(s4.action).toBe("Jugar");
+    // The others as before.
+    expect(c.find((x) => x.number === 5)!.locked).toBe(SOON);
+    expect(levelChoices(LEVELS).find((x) => x.number === 4)!.opened).toBeUndefined();
   });
 });

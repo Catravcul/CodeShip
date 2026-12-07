@@ -1,0 +1,236 @@
+/**
+ * EL DUELO AMISTOSO (docs/design/duelo-amistoso.md; Berón 2026-12-07 16:30). Superar a una criatura poderosa es jugar
+ * con ella como con un gatito: ella ataca con toda su fuerza (golpes y hechizos, con su ritmo) y el jugador bloquea,
+ * esquiva o recibe a propósito algún ataque para que pueda atinar y no se frustre; entre ataques le responde con
+ * cariño (caricia, juego, broma, alabarla, premios comestibles). Como en Cold Sanctuary (world-topology-and-planes.md
+ * §4.1, «Combate como juego»): no hay vida que quitar, sino **tensión** que descargar; con más **excitación** descarga
+ * antes pero pierde el control de su fuerza y golpea más fuerte. Se gana cuando descarga toda su tensión **satisfecha y
+ * vinculada**; se pierde si agota al jugador o si se **frustra** y se va; si descarga sin vincularse, se interrumpe.
+ *
+ * Puro y determinista (lo mismo con las mismas acciones): lo usan los santuarios (el 3 con sus insectos gigantes; el 1,
+ * después, con los osos polares). Los números son nuestros (licencia de juego), elegidos para que un duelo dure
+ * 1–3 minutos y obligue a mezclar defensa y cariño.
+ */
+
+export type Lado = "izquierda" | "derecha" | "frente";
+
+/** Un ataque de la criatura: un golpe (se bloquea o se esquiva) o un hechizo (solo se esquiva). */
+export interface AtaqueDef {
+  readonly id: string;
+  readonly nombre: string;
+  readonly tipo: "golpe" | "hechizo";
+  /** La energía que quita un golpe que entra (de 1), sin la excitación. */
+  readonly fuerza: number;
+  /** Segundos desde que lo avisa (se le ve cargarlo) hasta que golpea: el tiempo para responder. */
+  readonly aviso: number;
+  /** Por dónde viene: se esquiva hacia el otro lado (de frente, a cualquiera). */
+  readonly lado: Lado;
+  /** Lo que se ve al cargarlo (la animación de la criatura). */
+  readonly gesto?: string;
+}
+
+export interface CriaturaDuelo {
+  readonly id: string;
+  readonly nombre: string;
+  /** La tensión que tiene que descargar (1 = un duelo corriente; las poderosas, más). */
+  readonly tension: number;
+  /** Segundos de calma entre un ataque y el aviso del siguiente (sin excitación). */
+  readonly ritmo: number;
+  /** Cuánto aguanta sin atinar antes de frustrarse (1 = un gatito; más, más paciente). */
+  readonly paciencia: number;
+  readonly ataques: readonly AtaqueDef[];
+}
+
+export type Defensa = "bloquear" | "esquivar-izquierda" | "esquivar-derecha" | "recibir";
+export type Amistosa = "caricia" | "juego" | "broma" | "alabar" | "premio";
+export type Accion = Defensa | Amistosa;
+export const ACCIONES: { readonly defensa: readonly Defensa[]; readonly amistosas: readonly Amistosa[] } = {
+  defensa: ["bloquear", "esquivar-izquierda", "esquivar-derecha", "recibir"],
+  amistosas: ["caricia", "juego", "broma", "alabar", "premio"],
+};
+
+/** Cómo acabó un ataque, o qué hizo una respuesta. */
+export type Como = "bloqueado" | "esquivado" | "recibido" | "golpe" | "sin-respuesta" | Amistosa | "sin-premios" | "sin-ataque" | "ahora-no";
+
+export interface Resolucion {
+  readonly como: Como;
+  readonly ataque?: AtaqueDef;
+  /** Energía que le quitó al jugador. */
+  readonly dano: number;
+}
+
+export type Resultado = "vinculada" | "cansada" | "agotada" | "frustrada";
+
+export type Evento = { readonly tipo: "aviso"; readonly ataque: AtaqueDef } | { readonly tipo: "resuelto"; readonly r: Resolucion } | { readonly tipo: "fin"; readonly resultado: Resultado };
+
+export interface EstadoDuelo {
+  /** La del jugador (1 al empezar; 0, agotada). */
+  readonly energia: number;
+  /** La que le queda por descargar a la criatura. */
+  readonly tension: number;
+  readonly excitacion: number;
+  readonly frustracion: number;
+  /** Satisfacción y vínculo (gana al llegar al umbral con la tensión descargada). */
+  readonly satisfaccion: number;
+  readonly premios: number;
+}
+
+/** Las reglas (nuestro). */
+export const REGLAS = {
+  /** Tensión que descarga un ataque (por la excitación, más). */
+  descarga: { base: 0.07, bloqueado: 0.8, esquivado: 1.2, recibido: 1, golpe: 0.7, "sin-respuesta": 0.5, juego: 0.5 },
+  /** Daño, por la fuerza del ataque: bloqueado lo amortigua, recibido a propósito a medias, sin respuesta sin control. */
+  dano: { bloqueado: 0.1, esquivado: 0, recibido: 0.5, golpe: 1, "sin-respuesta": 1.3 },
+  /** Lo que cuesta esquivar. */
+  esfuerzo: 0.01,
+  /** Frustración: un ataque que no atina la sube (÷ paciencia); atinar la baja. */
+  frustra: { falla: 0.14, atina: -0.15, recibido: -0.3, alabar: -0.15, premio: -0.15, broma: -0.08, caricia: -0.05, cariciaHarta: 0.05 },
+  /** Satisfacción de cada respuesta (a la mitad cada vez que se repite seguida) y de jugar. */
+  satisface: { caricia: 0.12, juego: 0.06, broma: 0.08, alabar: 0.08, premio: 0.14, recibido: 0.05, atina: 0.03, juega: 0.02 },
+  /** Excitación: cada ataque la sube un poco; el juego, mucho; la caricia calma. */
+  excita: { ataque: 0.04, juego: 0.15, caricia: -0.05 },
+  /** El ritmo se acelera con la excitación (hasta un 40 %). */
+  prisa: 0.4,
+  umbral: 0.8,
+  premios: 3,
+} as const;
+
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+export class DueloAmistoso {
+  private energia = 1;
+  private tension: number;
+  private excitacion = 0;
+  private frustracion = 0;
+  private satisfaccion = 0;
+  private premios: number;
+  private i = 0;
+  /** Segundos hasta el siguiente aviso (sin ataque) o hasta que golpea (con ataque). */
+  private reloj: number;
+  private actual: AtaqueDef | undefined;
+  private ultimaAmistosa: Amistosa | undefined;
+  private repite = 0;
+  resultado: Resultado | undefined;
+  ultimo: Resolucion | undefined;
+  readonly umbral = REGLAS.umbral;
+
+  constructor(
+    readonly criatura: CriaturaDuelo,
+    jugador: { energia?: number; premios?: number } = {},
+    private readonly seed = 1,
+  ) {
+    if (!criatura.ataques.length) throw new Error(`${criatura.id}: sin ataques`);
+    this.tension = criatura.tension;
+    this.energia = jugador.energia ?? 1;
+    this.premios = jugador.premios ?? REGLAS.premios;
+    this.reloj = criatura.ritmo * 0.6;
+  }
+
+  get estado(): EstadoDuelo {
+    return { energia: this.energia, tension: this.tension, excitacion: this.excitacion, frustracion: this.frustracion, satisfaccion: this.satisfaccion, premios: this.premios };
+  }
+
+  /** El ataque que está cargando y cuánto le queda para golpear. */
+  get ataque(): { readonly def: AtaqueDef; readonly queda: number } | undefined {
+    return this.actual ? { def: this.actual, queda: this.reloj } : undefined;
+  }
+
+  /** Pasa el tiempo: avisa el siguiente ataque, y golpea el que no se respondió. */
+  tick(dt: number): Evento[] {
+    const out: Evento[] = [];
+    let t = dt;
+    while (t > 1e-9 && !this.resultado) {
+      const paso = Math.min(t, this.reloj);
+      this.reloj -= paso;
+      t -= paso;
+      if (this.reloj > 1e-9) break;
+      if (!this.actual) {
+        const n = this.criatura.ataques.length;
+        this.actual = this.criatura.ataques[(this.i + this.seed - 1) % n]!;
+        this.i++;
+        this.reloj = this.actual.aviso;
+        out.push({ tipo: "aviso", ataque: this.actual });
+      } else out.push(...this.resolver("sin-respuesta"));
+    }
+    return out;
+  }
+
+  /** Lo que hace el jugador. Defensa con un ataque en el aire; cariño entre ataques. */
+  actuar(a: Accion): Resolucion {
+    if (this.resultado) return { como: "ahora-no", dano: 0 };
+    if ((ACCIONES.defensa as readonly string[]).includes(a)) {
+      const at = this.actual;
+      if (!at) return { como: "sin-ataque", dano: 0 };
+      const d = a as Defensa;
+      const como: Como =
+        d === "recibir" ? "recibido" : d === "bloquear" ? (at.tipo === "golpe" ? "bloqueado" : "golpe") : at.lado === "frente" || (d === "esquivar-derecha") === (at.lado === "izquierda") ? "esquivado" : "golpe";
+      this.resolver(como);
+      return this.ultimo!;
+    }
+    if (this.actual) return { como: "ahora-no", dano: 0 };
+    return this.amistosa(a as Amistosa);
+  }
+
+  private amistosa(a: Amistosa): Resolucion {
+    const R = REGLAS;
+    if (a === "premio" && this.premios <= 0) return (this.ultimo = { como: "sin-premios", dano: 0 });
+    this.repite = this.ultimaAmistosa === a ? this.repite + 1 : 0;
+    this.ultimaAmistosa = a;
+    const vale = 0.5 ** this.repite;
+    if (a === "premio") this.premios--;
+    this.satisfaccion = clamp(this.satisfaccion + R.satisface[a] * vale);
+    if (a === "caricia") {
+      this.frustracion = clamp(this.frustracion + (this.frustracion < 0.6 ? R.frustra.caricia : R.frustra.cariciaHarta));
+      this.excitacion = clamp(this.excitacion + R.excita.caricia);
+    } else if (a === "juego") {
+      // Se le alienta a cazar la mano: se excita y descarga algo.
+      this.excitacion = clamp(this.excitacion + R.excita.juego * vale);
+      this.descargar(R.descarga.juego * vale);
+    } else this.frustracion = clamp(this.frustracion + R.frustra[a]);
+    this.ultimo = { como: a, dano: 0 };
+    this.cierra();
+    return this.ultimo;
+  }
+
+  private descargar(f: number): void {
+    this.tension = Math.max(0, this.tension - REGLAS.descarga.base * f * (1 + this.excitacion));
+  }
+
+  private resolver(como: "bloqueado" | "esquivado" | "recibido" | "golpe" | "sin-respuesta"): Evento[] {
+    const R = REGLAS;
+    const at = this.actual!;
+    // Excitada pierde el control de su fuerza (Cold Sanctuary §4.1).
+    const dano = at.fuerza * R.dano[como] * (1 + this.excitacion * (como === "recibido" ? 0.5 : 1)) + (como === "esquivado" ? R.esfuerzo : 0);
+    this.energia = clamp(this.energia - dano);
+    this.descargar(R.descarga[como]);
+    const atina = como === "golpe" || como === "sin-respuesta";
+    if (como === "recibido") {
+      this.frustracion = clamp(this.frustracion + R.frustra.recibido);
+      this.satisfaccion = clamp(this.satisfaccion + R.satisface.recibido + R.satisface.atina);
+    } else if (atina) {
+      this.frustracion = clamp(this.frustracion + R.frustra.atina);
+      this.satisfaccion = clamp(this.satisfaccion + R.satisface.atina);
+    } else {
+      this.frustracion = clamp(this.frustracion + R.frustra.falla / this.criatura.paciencia);
+      this.satisfaccion = clamp(this.satisfaccion + R.satisface.juega);
+    }
+    this.excitacion = clamp(this.excitacion + R.excita.ataque);
+    this.actual = undefined;
+    this.reloj = this.criatura.ritmo * (1 - R.prisa * this.excitacion);
+    this.ultimo = { como, ataque: at, dano };
+    const out: Evento[] = [{ tipo: "resuelto", r: this.ultimo }];
+    const fin = this.cierra();
+    if (fin) out.push({ tipo: "fin", resultado: fin });
+    return out;
+  }
+
+  /** ¿Se acabó? Agotada, frustrada, o descargada (vinculada si está satisfecha). */
+  private cierra(): Resultado | undefined {
+    if (this.resultado) return undefined;
+    if (this.energia <= 1e-9) this.resultado = "agotada";
+    else if (this.frustracion >= 1 - 1e-9) this.resultado = "frustrada";
+    else if (this.tension <= 1e-9) this.resultado = this.satisfaccion >= this.umbral - 1e-9 ? "vinculada" : "cansada";
+    if (this.resultado) this.actual = undefined;
+    return this.resultado;
+  }
+}

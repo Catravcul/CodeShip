@@ -77,6 +77,57 @@ Lo que se ve de cada instalación sale de lo publicado; donde no hay nada public
 | Supervivencia en el agua (puesto 3) | La prueba de natación y la supervivencia en el agua en una piscina con el simulador de amerizaje (METS), la balsa y el izado con el collar (NASA FS-2011-11-057-JSC; Pensacola, DVIDS 2022; NAVAIR) | Las medidas de la piscina (26 × 12 m: un largo de 25 m con el toque en cada extremo) y del pórtico del METS |
 | Supervivencia en frío | Tienda Scott con anclajes, muro de bloques, zanja techada, hornillo, radio de HF con dos antenas de 10 m (NASA, *Happy Camper*) | La disposición del sitio |
 
+## Encargados: los insectos gigantes dirigen el entrenamiento (T21)
+
+> Berón, 2026-12-07 14:57: «cuando dije que los insectos serían los maestros en sanctuary3 me refería al entrenamiento de
+> astronauta, la idea es que ellos son los encargados del sanctuary3 solo por debajo de la magnate… para pasar al siguiente
+> sanctuary los humanos deben superar a los insectos gigantes… animales mágicos que además son categorizados como
+> humanos/hechiceros/miembros-del-sanctuary». 16:30: se les supera en un **duelo amistoso** ([duelo-amistoso.md](duelo-amistoso.md)).
+
+Los 17 insectos gigantes (los de [maestros-s3.md](maestros-s3.md), uno por especie) son los **encargados** del santuario,
+solo por debajo de la Magnate: cada uno dirige un puesto (o dos) en los bloques de tareas de la jornada de los miembros
+(9–11 y 15–16 la mañana, 12–14 el mediodía, `domain/roster.ts`), da el reto con sus animaciones de insecto-humano, inicia
+a los nuevos y acepta el duelo. Son **animales mágicos** que el santuario cuenta como humanos, hechiceros y miembros
+(`CATEGORIA_ENCARGADO`), y salen en el Mapa › Personajes con su papel, su turno, su hechizo y qué hacen ahora. Qué puesto
+lleva cada uno es nuestro (**licencia**), por lo que su especie hace de verdad (**real**; `data/encargados.ts`):
+
+| Insecto | Puesto (mañana · mediodía) | Por qué (real) | Hechizo (ficción) | Duelo en |
+| --- | --- | --- | --- | --- |
+| avispón | 1 Tribunal · 1 | las avispas sociales guardan la entrada y reconocen a las suyas por el olor | Centinela | 1 |
+| mosca de la fruta | 2 Reconocimiento · — | ¾ de los genes de enfermedades humanas tienen pareja en ella (Reiter et al. 2001) | Lectura del cuerpo | 2 |
+| escarabajo enterrador | — · 2 Reconocimiento | unta el cadáver de sus larvas con secreciones antibacterianas (Cotter y Kilner 2010) | Unción | 2 |
+| libélula | 3 Natación · 3 | su ninfa nada a chorro bajo el agua (Mill y Pickard 1975) | Chorro de ninfa | 3 |
+| abejorro | 4 Hipobárica · 13 Trajes | vuela en cámara a la presión de más de 9000 m (Dillon y Dudley 2014); su pelo abriga (Heinrich 1979) | Pelo de abejorro | 4 |
+| apolo del Himalaya | 11 Meteoritos · 4 Hipobárica | vive entre piedras de pedreras de 3000–5000 m | Aire de las cumbres | 4 |
+| langosta | 5 Centrífuga · — | su salto de catapulta, de muchas g (Bennet-Clark 1975) | Resorte | 5 |
+| escarabajo pelotero | — · 5 Centrífuga | de los insectos más fuertes por su peso (Knell y Allen 2004) | Fuerza de escarabajo | 5 |
+| sírfido | 6 Vuelo parabólico · — | se cierne inmóvil en el aire | Cernirse | 6 |
+| mosca | — · 6 Vuelo parabólico | sus halterios son giroscopios (Pringle 1948) | Halterio | 6 |
+| hormiga | 7 NBL · 7 | llevan juntas cargas que ninguna movería sola (Gelblum et al. 2015) | Cuerda de hormigas | 7 |
+| abeja | 8 Simuladores · 8 | aterriza manteniendo constante la velocidad de la imagen (Srinivasan et al. 2000); la danza | Rumbo de la danza | 8 |
+| mantis | 9 Robótica · — | captura con sus brazos raptores | Brazo raptor | 9 |
+| asílido | — · 9 Robótica | caza al vuelo con las seis patas | Seis manos | 9 |
+| cucaracha | 10 Control de misión · 10 | sus cercos notan un soplo de viento (Camhi y Tom 1978) | Viento en los cercos | 10 |
+| crisopa | 13 Trajes · 11 Meteoritos | huevos en tallos de seda; larva con mandíbulas como pinzas | Hilo de seda | 13 |
+| mariquita | 12 Frío · 12 | inverna en grupos apretados bajo las piedras | Abrigo del grupo | 12 |
+
+**Las entrenadoras humanas se quedan como ayudantes**, con sus mismos turnos (la tabla de abajo): manejan las máquinas y
+preparan la sala, que es su oficio en Cold Sanctuary (Fausto en la consola de la centrífuga, los médicos, los buzos). Cada
+bloque con ayudante tiene encargado y al revés (`encargados.test.ts`). El reto lo da el insecto (en el escenario hace la
+parte del entrenador: de pie respira en Tadasana, al escribir o dar algo señala y explica, sentado descansa y sin peso se
+cierne volando; `adapters/three/s3-encargado-figura.ts`) y la ayudante, a su lado (`helperSpot`); sigue haciendo falta que
+la ayudante haya llegado. La tarjeta dice «Encargado: la langosta · ayudante: Fausto».
+
+**A talla humana** (ficción: «en el sanctuary3 ya hay magia»): las salas son a la medida humana, así que al llegar a su
+puesto el encargado se **encoge con su hechizo** a 1,85 m (`TALLA_PUESTO`) en el aire delante del piso del entrenamiento,
+queda en su sala junto a la ayudante y, al acabar el turno, vuelve a crecer allí y se va volando. Los del glaciar salen
+por la compuerta sur y no se les dibuja en la nave (`application/maestros.ts`, `SitioPuesto`).
+
+**Superarlos**: en su puesto de duelo, mientras está de turno y con el reto del puesto ya superado, la tarjeta ofrece
+«**Duelo amistoso**» ([duelo-amistoso.md](duelo-amistoso.md), `data/duelos-insectos.ts`). Vinculado, le enseña su
+hechizo; «**Insectos superados n/17**» en la tarjeta y en Misiones; con los 17 se abre el santuario 4 (se guarda en la
+partida). Un puesto ganado: «✓ Superaste al avispón».
+
 ## Entrenadoras
 
 Personas de Cold Sanctuary cuyo oficio encaja (`data/trainers.ts`, de `Professions.cs` y `docs/personajes`), con su aspecto

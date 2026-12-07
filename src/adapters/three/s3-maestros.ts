@@ -25,6 +25,8 @@ export class S3Maestros {
   alumna?: () => Alumna | undefined;
   /** Lo que hizo cada uno en el último fotograma (las pruebas en vivo y la etiqueta). */
   last: Hace[] = [];
+  /** El encargado prestado al escenario de un reto (s3-encargado-figura.ts lo dibuja): aquí no se dibuja. */
+  prestado: string | undefined;
   private readonly tag: HTMLElement;
   private readonly ultima = new Map<string, string>();
 
@@ -58,7 +60,11 @@ export class S3Maestros {
     this.pool.empezar(cam, 0);
     let cerca: { h: Hace; d: number } | undefined;
     for (const h of this.last) {
+      // En un puesto fuera de la nave, o prestado al reto: no se dibuja aquí.
+      if (h.oculto || h.id === this.prestado) continue;
       const p = this.vida.puesto(h.id);
+      // A su talla: la suya, o la humana en su puesto (T21, su hechizo).
+      const escala = (p.escala * h.talla) / p.est;
       const fps = FPS[h.tarea] ?? 8;
       // Andar y volar se repiten: su fase en el ciclo; lo demás, su instante.
       const ciclo = h.tarea === "andar-erguido" ? 1 / (p.m.movimiento.pasoHz?.valor ?? 0.9) : h.tarea === "volar" ? 4 : 0;
@@ -66,9 +72,9 @@ export class S3Maestros {
       let key = `${p.m.id}|${h.tarea}|${tq}`;
       if (!this.pool.tiene(key) && this.pool.nuevas >= NUEVAS) key = this.ultima.get(h.id) ?? key;
       this.ultima.set(h.id, key);
-      this.pool.ponerPose(p.m, key, () => poseTarea(p.m, h.tarea, tq), h.x, h.y, h.z, h.yaw, p.escala);
+      this.pool.ponerPose(p.m, key, () => poseTarea(p.m, h.tarea, tq), h.x, h.y, h.z, h.yaw, escala);
       const d = Math.hypot(h.x - body.x, h.z - body.z, (h.y - body.y) * 0.5);
-      if (d < p.est * 1.2 + 8 && (!cerca || d < cerca.d)) cerca = { h, d };
+      if (d < h.talla * 1.2 + (h.post !== undefined ? 3 : 8) && (!cerca || d < cerca.d)) cerca = { h, d };
     }
     this.pool.terminar();
     const text = cerca?.h.label ?? "";

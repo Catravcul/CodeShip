@@ -37,18 +37,33 @@ export interface LevelChoice {
   readonly locked?: string;
   /** Its button: «Jugar», or «Continuar» for the level of a kept game. */
   readonly action: "Jugar" | "Continuar";
+  /** Opened by a kept game of the level before it (its most powerful creatures surpassed; T21). */
+  readonly opened?: boolean;
 }
 
 /** «Próximamente»: the lock of a level that is neither playable nor being built. */
 export const SOON = "Próximamente";
 
-/** The choices, with «Continuar» on the level of the newest kept game that can be resumed (docs/design/partidas.md). */
-export function levelChoices(levels: readonly Level[], save?: { readonly level: number }): LevelChoice[] {
-  return levels.map((l) => ({
-    id: l.id,
-    number: l.number,
-    selectable: l.state !== "proximamente",
-    locked: l.state === "jugable" ? undefined : (l.note ?? SOON),
-    action: save?.level === l.number && l.state === "jugable" ? "Continuar" : "Jugar",
-  }));
+/**
+ * What an opened level that is not built yet says: to pass from one sanctuary to the next, its most powerful creatures
+ * are surpassed (docs/design/santuario-espacial.md §10; in sanctuary 3, the 17 giant insects).
+ */
+export const OPENED = "Abierto: superaste a los insectos gigantes del santuario 3 · se está construyendo";
+
+/**
+ * The choices, with «Continuar» on the level of the newest kept game that can be resumed (docs/design/partidas.md),
+ * and `opened`: the levels a kept game has opened (saves/domain/aerial-state.ts `aerialOpens`).
+ */
+export function levelChoices(levels: readonly Level[], save?: { readonly level: number }, opened: readonly number[] = []): LevelChoice[] {
+  return levels.map((l) => {
+    const open = opened.includes(l.number) && l.state !== "jugable";
+    return {
+      id: l.id,
+      number: l.number,
+      selectable: l.state !== "proximamente" || open,
+      locked: l.state === "jugable" ? undefined : open ? OPENED : (l.note ?? SOON),
+      action: save?.level === l.number && l.state === "jugable" ? "Continuar" : "Jugar",
+      ...(open ? { opened: true } : {}),
+    };
+  });
 }

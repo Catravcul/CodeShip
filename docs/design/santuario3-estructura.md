@@ -29,7 +29,7 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
                                                 └─ Isla central (560 m): insectos gigantes y colonias, el bosque del
                                                    Carbonífero (flora) y las plantas donde se posan; de hierba; en su centro libre
                                                    (45 m) el posadero de la abeja (tarima) con su jardín de helechos;
-                                                   al norte, la Escuela de los maestros (los insectos gigantes);
+                                                   al norte, la Escuela de los maestros (los insectos gigantes, encargados de los puestos);
                                                    su celda cuelga bajo la punta, bajo Sagitario A*
 ```
 
@@ -164,6 +164,7 @@ planta. Las plantas del Carbonífero **se quedan** (perchas bajas cerca de los q
 |---|---|---|
 | Dentro, en la isla central y sobre ella | Insectos gigantes reales de Gilgit-Baltistán ×400 (regla de animales por persona), con sus colonias (colmenas, nidos, hormigueros y obreras): su cadena sigue viva para el censo, pero **se dibujan como los maestros** (abajo) | inventario §10, `bioma.test.ts`; PX-51 |
 | **Los maestros** (T11, 2026-12-07 «son artificiales con inteligencia humana… son los maestros de sanctuary3») | Los 17 insectos gigantes, insecto-humanos artificiales, uno por especie: su materia (todas las lecciones del pulpo y la abeja tienen maestro), su **jornada** (duermen en las glicinias o en un nido colgado, desayunan, comen y cenan sentados, entrenan, yoga con el guía del día, preparan lecciones en su pizarra, enseñan a la abeja en su posadero, descansan en su rama), andando a la velocidad de su zancada y volando a las ramas; la **Escuela de los maestros**, al norte del posadero: una calle por maestro a su medida (esterilla, patio con su carga, mesa, taburete, pizarra) y un pasillo libre hasta el posadero ([maestros-s3.md](maestros-s3.md)) | inventario §10b, `maestros.test.ts`; PX-51 |
+| **Los encargados** (T21, 2026-12-07 14:57 «son los encargados del sanctuary3 solo por debajo de la magnate… los humanos deben superar a los insectos gigantes»; 16:30 «en el duelo el jugador debe poder bloquear, esquivar y recibir los ataques/hechizos y responder de forma amigable») | Los mismos 17, **animales mágicos** con categoría de humano, hechicero y miembro: cada uno dirige un puesto del entrenamiento de astronauta (o dos) en los bloques de tareas, encogido a talla humana con su hechizo; las entrenadoras, sus ayudantes; inician a los nuevos (recepción del avispón); se les supera en un **duelo amistoso** en su puesto, y con los 17 se abre el santuario 4 («Insectos superados n/17», guardado en la partida) ([santuario3-puestos.md](santuario3-puestos.md) «Encargados», [duelo-amistoso.md](duelo-amistoso.md)) | inventario §10c, `encargados.test.ts`, `duelos-insectos.test.ts`, `duelo.test.ts`, `aerial-state.test.ts`, `level.test.ts` |
 | Dentro, en el lago | Las larvas (§8) | §8 |
 | Fuera | Fauna y flora reales a tamaño real (§1) | §1 |
 
@@ -219,7 +220,7 @@ las aves suben en las térmicas, planean y se posan con las alas plegadas. Los �
 
 | Elemento | Detalle | Prueba / recorrido |
 |---|---|---|
-| Entrenadoras | 16 con su oficio y turnos; entre estaciones de alfombras **vuelan solas y muy rápido** (marcha x6, 48 m/s, con la animación de vuelo `CubeFigure.fly`) en vez de subir a la alfombra; las alfombras siguen para ella (Berón, ronda 5) | [santuario3-puestos.md](santuario3-puestos.md); `adapters/three/s3-trainers.ts`; inventario §12; PX-46, PX-47 |
+| Entrenadoras | **Ayudantes de los insectos encargados desde T21** (§10); 16 con su oficio y turnos; entre estaciones de alfombras **vuelan solas y muy rápido** (marcha x6, 48 m/s, con la animación de vuelo `CubeFigure.fly`) en vez de subir a la alfombra; las alfombras siguen para ella (Berón, ronda 5) | [santuario3-puestos.md](santuario3-puestos.md); `adapters/three/s3-trainers.ts`; inventario §12; PX-46, PX-47 |
 | Retos de la iniciación (13 puestos + lanzamiento) | Cada reto trazado como compuesto químico real; Vista HUD / Vista panel y la cámara encuadra | `retos-trazos.test.ts`, inventario §12; PX-46–48 |
 | Helicóptero S-92 y vuelos entre islas | Aterrizaje a mano en el helipuerto | [aterrizaje.md](aterrizaje.md); PX-46 |
 | Lanzamiento y paso al santuario 6 | Falcon 9 / Dragon, cita con la Starship en órbita | [santuario3-lanzamiento.md](santuario3-lanzamiento.md); PX-48 |

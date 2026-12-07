@@ -14,6 +14,12 @@ import { scottTent, snowmobile } from "./aerial-models";
  */
 export const BEAT_S = 2.2;
 
+/** The helper's place: a step to the trainer's left (the insect in charge takes the trainer's own place). */
+export function helperSpot(t: StageSpot): StageSpot {
+  const side = 0.9;
+  return { ...t, x: t.x + Math.cos(t.face) * side, z: t.z - Math.sin(t.face) * side };
+}
+
 const mat = (c: number, o: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75, ...o });
 const box = (w: number, h: number, d: number, c: number, o?: Partial<THREE.MeshStandardMaterialParameters>) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(c, o));
 
@@ -21,6 +27,17 @@ const box = (w: number, h: number, d: number, c: number, o?: Partial<THREE.MeshS
 export interface Actor {
   readonly rig: THREE.Object3D;
   readonly fig: CubeFigure;
+}
+
+/** What the stage asks of whoever gives the challenge: a cube figure, or a giant insect at human size (T21). */
+export interface StageFigure {
+  pose(key: string): void;
+  update(dt: number): void;
+  hand(i: 0 | 1): THREE.Object3D;
+}
+export interface TrainerActor {
+  readonly rig: THREE.Object3D;
+  readonly fig: StageFigure;
 }
 
 const HER_POSE: Readonly<Record<HerPose, string>> = { "de-pie": "stand", sentada: "sit", tumbada: "supine", nadando: "swim", flotando: "tread", "brazos-arriba": "arms-up", "mano-adelante": "reach-one", mareada: "sit-dizzy", neutra: "float", recostada: "sit-recline", "manos-mandos": "stand-hands", moto: "ride", rodillas: "kneel", "boca-abajo": "prone" };
@@ -36,7 +53,9 @@ export class S3Stage implements StepVisual {
   private t = 0;
   private stage: Stage | undefined;
   private her: Actor | undefined;
-  private trainer: Actor | undefined;
+  private trainer: TrainerActor | undefined;
+  /** The human helper on shift (T21: the insect gives the challenge; she runs the machines), beside the trainer's place. */
+  private helper: Actor | undefined;
   private suitMeshes: THREE.MeshStandardMaterial[] = [];
   private suitColor = 0;
   private finishing = -1;
@@ -179,10 +198,11 @@ export class S3Stage implements StepVisual {
   }
 
   /** Start a post's challenge: she and the trainer take their places. */
-  open(stage: Stage, her: Actor, trainer: Actor | undefined): void {
+  open(stage: Stage, her: Actor, trainer: TrainerActor | undefined, helper?: Actor): void {
     this.stage = stage;
     this.her = her;
     this.trainer = trainer;
+    this.helper = helper;
     this.queue = [];
     this.beat = undefined;
     this.finishing = -1;
@@ -207,6 +227,10 @@ export class S3Stage implements StepVisual {
     if (trainer) {
       this.place(trainer.rig, stage.trainer);
       trainer.fig.pose("stand");
+    }
+    if (helper) {
+      this.place(helper.rig, helperSpot(stage.trainer));
+      helper.fig.pose("stand");
     }
   }
 
@@ -318,6 +342,7 @@ export class S3Stage implements StepVisual {
     }
     this.her.fig.update(dt);
     this.trainer?.fig.update(dt);
+    this.helper?.fig.update(dt);
     this.followHands();
   }
 

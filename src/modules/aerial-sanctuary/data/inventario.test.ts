@@ -24,7 +24,8 @@ import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { STORY_ROUTE } from "@modules/story/data/ruta";
 import { FLY_GEARS, GRAVITY_CONTROL } from "../domain/gravity-control";
-import { ASTEROIDS, CULTURES, MURAL_SCENES, OLYMPIANS, PLANETS, WALL_ART, solarGroup, wallArt } from "./muros-nave";
+import { CULTURES, MURAL_SCENES, OLYMPIANS, WALL_ART, wallArt } from "./muros-nave";
+import { ASTEROIDS, PLANETS, milkyWay, skyCharts, solarChart } from "./cielo-nave";
 
 /**
  * THE INVENTORY OF SANCTUARY 3 (docs/design/santuario3-estructura.md; Berón 2026-11-28: «utilízalo para detallar en docs
@@ -56,7 +57,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
   });
 
-  it("§3 La nave: otra escena, excavada 40 m bajo el mar, con techo de pirámide que acaba en punta, paneles grandes, jeroglíficos, olímpicos y el sol", () => {
+  it("§3 La nave: otra escena, excavada 40 m bajo el mar, con techo de pirámide que acaba en punta, paneles grandes, jeroglíficos, olímpicos, el rollo de Qingming, un sistema en cada cara y la Vía Láctea con Sagitario A* en la punta", () => {
     expect(NAVE.bottomY).toBe(-40);
     expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
     expect((NAVE.apexY - NAVE.wallTopY) / NAVE.half).toBeCloseTo(CORE_DEF.height / CORE_DEF.half, 2);
@@ -68,20 +69,27 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(L.blocks.some((k) => k.look === "hierba" && inHall(k.x0, k.z0))).toBe(true);
     expect(L.blocks.some((k) => k.look === "tierra" && inHall(k.x0, k.z0))).toBe(false);
     expect(plan.stations.some((s) => s.id === "entrenamiento:isla:alfombras" && s.reach === "santuario")).toBe(true);
-    // The walls: big station panels; murals of seven cultures in three registers; the solar system round the apex.
+    // The walls: big station panels; murals of seven cultures in three registers (Berón 2026-12-07: the Inca «tablas»
+    // replaced by real paintings, the Qingming scroll); a star system on each face of the roof, the solar one on the north
+    // (2026-12-07 «volvemos a tener el sistema sobre una pared como antes»), and the Milky Way with Sgr A* at the apex.
     expect(WALL_ART.panelM).toBeGreaterThanOrEqual(40);
     expect(WALL_ART.rows.length).toBeGreaterThanOrEqual(3);
     const art = wallArt();
-    expect(Object.keys(CULTURES).sort()).toEqual(["ajanta", "dunhuang", "egipcio", "griego", "inca", "maya", "teotihuacan"]);
+    expect(Object.keys(CULTURES).sort()).toEqual(["ajanta", "dunhuang", "egipcio", "griego", "maya", "song", "teotihuacan"]);
     expect(art.plaques.filter((p) => p.kind === "egipcio").length).toBeGreaterThanOrEqual(9);
     const shown = art.plaques.flatMap((p) => p.content);
     for (const s of MURAL_SCENES) expect(shown, s.id).toContain(s.id);
     const gods = MURAL_SCENES.flatMap((s) => s.figures).filter((f) => OLYMPIANS.some((o) => o.id === f));
     expect(gods.length).toBe(OLYMPIANS.length);
     expect(art.cornice.length).toBeGreaterThanOrEqual(4);
-    const sol = solarGroup();
+    const sol = solarChart();
+    expect(sol.face).toBe(2);
     expect(sol.bodies.filter((b) => b.kind === "planeta").length).toBe(PLANETS.length);
     expect(sol.bodies.filter((b) => b.kind === "asteroide").length).toBe(ASTEROIDS.length);
+    expect(skyCharts().map((c) => c.id).sort()).toEqual(["alfa-centauri", "barnard", "epsilon-eridani", "sistema-solar"]);
+    const mw = milkyWay();
+    expect(mw.sgrA).toMatchObject({ x: 0, y: 0 });
+    expect(mw.arms.some((a) => a.id === "orion")).toBe(true);
   });
 
   it("§4 Edificios: los del santuario 1 y los dos de entrenamiento son árboles colosales, columnas hasta el techo; sus pisos y su cima nacen de los muros", () => {

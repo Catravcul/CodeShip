@@ -1,5 +1,6 @@
-import type { ActionPad } from "./action-pad";
+import type { ActionPad, ActionPadButton } from "./action-pad";
 import type { PadMove } from "./game-pad";
+import { runWord, type Medium } from "@modules/aerial-sanctuary/domain/gears";
 
 /**
  * The gears on the shared pad (domain/gears.ts; Berón 2026-11-28 and ronda 5): flying or running, ◀ ▶ are «Marcha −» and
@@ -24,4 +25,13 @@ export function showGears(pad: ActionPad, tag: (text: string | undefined) => voi
   pad.setButton("left", { letter: "left", label: "Marcha −", aria: `Marcha de ${what} más lenta (ahora x${gear})`, key: "BracketLeft" });
   pad.setButton("right", { letter: "right", label: "Marcha +", aria: `Marcha de ${what} más rápida (ahora x${gear})`, key: "BracketRight" });
   tag(`x${gear}`);
+}
+
+/**
+ * B, the run toggle, by where she moves (Berón 2026-12-07): «Correr» on foot, «Acelerar» swimming (a fast crawl) and
+ * flying (the gear × the same ratio); its light stays as it was when she changes medium.
+ */
+export function runButton(m: Medium): ActionPadButton {
+  const aria = m === "suelo" ? "Correr: esprint" : m === "agua" ? "Acelerar: crol rápido" : "Acelerar el vuelo";
+  return { letter: "B", label: runWord(m), aria, toggle: true, key: "ShiftLeft" };
 }

@@ -26,7 +26,7 @@ import { handHover, handStart, handStep, handTap, type HandControl, type HandSta
 import { HAND } from "@modules/aerial-sanctuary/data/facts";
 import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
 import { HOLLOW, NAVE, ceilingAt, dropLimit, flightWorld } from "@modules/aerial-sanctuary/data/montana";
-import { GRAVITY_CONTROL, GravityControl, gravWorld, type Field } from "@modules/aerial-sanctuary/domain/gravity-control";
+import { ACCELERATE_X, GRAVITY_CONTROL, GravityControl, gravWorld, type Field } from "@modules/aerial-sanctuary/domain/gravity-control";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
@@ -58,10 +58,15 @@ import { carpetTravel } from "./ui/carpet-travel";
 import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { Walker } from "./adapters/input/walker";
 import { RootMenu } from "./ui/root-menu";
+import { RetoPicker } from "./ui/reto-picker";
+import { chooseReto, offerReto } from "./ui/interaction";
+import { SimTanks } from "./adapters/three/sim-tank";
+import { MICROCOSMOS, SIM_TANK } from "@modules/sanctuary-one/data/simulacion";
+import { MicroHost } from "./micro-host";
 import { ICON } from "./ui/icons";
 import { MachinePanel } from "./ui/machine-panel";
 import { GamePad } from "./ui/game-pad";
-import { gearMoves, showGears } from "./ui/gear-pad";
+import { gearMoves, runButton, showGears } from "./ui/gear-pad";
 import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
 import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
@@ -1255,8 +1260,72 @@ card.addEventListener("click", (e) => {
 });
 settingsPanel.onClose = () => avatar.pose("stand");
 
+// --- The microcosms (docs/design/microcosmos.md): the hall holds sanctuary 1's Informática floor as it is, and its great
+// tank takes her into them as in sanctuary 1 (Berón 2026-12-07: «He visto la lista de microcosmos en la piscina y creo
+// que ninguna ha funcionado»: here the tank was only drawn). The shared host (src/micro-host.ts) loads, runs and lets
+// go of each; out through its portal she is back in front of the tank.
+const simTanks = new SimTanks(scene, L.hollow.s1.instances.filter((i) => i.model === "simulador"), root);
+const microPicker = new RetoPicker(root);
+const MICRO_MACHINE = "Máquina de simulación";
+/** From the tank's centre: its door is 6,4 m out on sanctuary 1's plan, drawn bigger on the floor (`plan`). */
+const MICRO_REACH_M = SIM_TANK.half * 2.6;
+let microTank: number | undefined;
+const microHost = new MicroHost({
+  root,
+  renderer,
+  camera,
+  walker,
+  duel,
+  sheet: SHEET,
+  reward: (r) => applyReward(domenica, r),
+  openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Microcosmos, botón de inicio del mando")),
+  changed: (m) => {
+    ui.style.display = m ? "none" : "";
+    if (m) {
+      bar.classList.add("hidden");
+      caption.classList.add("hidden");
+    }
+  },
+  back: () => backFromMicro(),
+});
+/** The tank at hand, when she is free on her feet on its floor. */
+function tankAtHand(): number | undefined {
+  if (mode.kind !== "libre" || grav.state !== "suelo" || duel.visible) return undefined;
+  return simTanks.nearest(body.x, body.z, MICRO_REACH_M, body.y);
+}
+/** At the tank: its list of microcosms on the orange button (the same as sanctuary 1's machine). */
+function offerMicro(): boolean {
+  const i = tankAtHand();
+  if (i === undefined) return false;
+  offerReto(MICRO_MACHINE, () => chooseReto(microPicker, MICRO_MACHINE, MICROCOSMOS.map((mc) => ({ title: mc.title, detail: mc.detail, run: () => enterMicro(i, mc.id) }))), "Simulación");
+  return true;
+}
+/** Into the tank (her way in and the camera round it, adapters/three/sim-tank.ts), then into the microcosm. */
+function enterMicro(i: number, id: string): void {
+  RootMenu.interact(undefined);
+  void microHost.load();
+  mode = { kind: "reto", what: "microcosmos" };
+  rig.rotation.set(0, 0, 0);
+  rig.visible = true;
+  simTanks.enter(i, body, () => {
+    say("Entrando en el microcosmos…", 2);
+    microTank = i;
+    void microHost.enter(id);
+  });
+}
+/** Back through its portal: in front of the tank, on her feet, with the pad. */
+function backFromMicro(): void {
+  const out = microTank !== undefined ? simTanks.frontOf(microTank) : undefined;
+  const b = out && placeAt(worldAt(out.x, out.z, out.y), out.x, out.y, out.z);
+  if (b) body = b;
+  mode = { kind: "libre" };
+  cardKey = "";
+  GamePad.use(root, "santuario-3", padSetup);
+  say("De vuelta en el santuario, delante de la máquina", 3);
+}
+
 // --- The Switch controls (ui/game-pad.ts): the same as sanctuary 1; «+» is Misiones (Tareas stays in the menu) ------
-const pad = GamePad.use(root, "santuario-3", {
+const padSetup: Parameters<typeof GamePad.use>[2] = {
   zoom: (dir) => walker.holdZoom(dir),
   plus: { label: "Misiones", open: () => openMissions() },
   areas: () => areasWindow.open(),
@@ -1269,26 +1338,29 @@ const pad = GamePad.use(root, "santuario-3", {
   // During a post's challenge or a ride only the zoom answers (the pad hides on the sheet, the flights and the trips).
   paused: () => mode.kind !== "libre" || duel.visible,
   moves: [
-    { letter: "X", label: "Trepar", key: "KeyC", run: () => grav.state === "suelo" && (walk.startClimb(body, yaw) || say("Nada que trepar delante (hasta 2,6 m)", 2)) },
+    // Flying, X held goes down (B is Acelerar, as on foot: Berón 2026-12-07); else it climbs.
+    { letter: "X", label: "Trepar", key: "KeyC", run: (on) => (grav.state === "vuelo" ? void (gravDown = on) : on && grav.state === "suelo" && (walk.startClimb(body, yaw) || say("Nada que trepar delante (hasta 2,6 m)", 2))) },
     {
       letter: "A",
       label: "Saltar",
       key: "Space",
       run: (on) => {
-        // Flying, A held goes up; with the control on, A takes off (from a floor or a wall); else it jumps.
+        // Flying, A held goes up; with the control on, A takes off (from a floor, the water or a wall); else it jumps.
         if (grav.state === "vuelo") return void (gravUp = on);
         if (!on) return;
-        if (grav.on && grav.takeOff(body, yaw)) return void say("En vuelo: A sube, B baja; acércate a una pared o un techo para posarte", 4);
+        if (grav.on && grav.takeOff(body, yaw)) return void say("En vuelo: A sube, X baja, B acelera; acércate a una pared o un techo para posarte", 4);
         const mv = walker.move();
         walk.startJump(body, mv.forward !== 0 || mv.right !== 0, pad.isOn("B"));
       },
     },
-    { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: (on) => (grav.state === "vuelo" ? void (gravDown = on) : refreshPad()) },
+    // Correr on foot, Acelerar swimming and flying (ui/gear-pad.ts runButton): the same toggle in the three.
+    { ...runButton("suelo"), run: () => refreshPad() },
     // Flying or running, ◀ ▶ change the gear (x1, x3, x6, x9: gravedad-s3.md, ui/gear-pad.ts); else they are free.
     ...gearMoves((dir) => shiftGear(dir)),
     { letter: "ZR", label: "Gravedad", aria: "Control gravitatorio: andar por paredes y techos, y volar", toggle: true, key: "KeyG", run: (on) => setGravity(on) },
   ],
-});
+};
+const pad = GamePad.use(root, "santuario-3", padSetup);
 let climbCheck = 0;
 
 /** The gravity control on or off (ZR): off on a wall or in the air, she falls. */
@@ -1308,8 +1380,9 @@ function setGravity(on: boolean): void {
 function shiftGear(dir: 1 | -1): void {
   if (grav.state === "vuelo") {
     const was = grav.gear;
-    if (grav.shiftGear(dir) !== was) say(`Marcha x${grav.gear}: ${GRAVITY_CONTROL.flyMs * grav.gear} m/s`, 2);
-  } else if (pad.isOn("B")) {
+    const fast = pad.isOn("B") ? ACCELERATE_X : 1;
+    if (grav.shiftGear(dir) !== was) say(`Marcha x${grav.gear}: ${(GRAVITY_CONTROL.flyMs * grav.gear * fast).toFixed(0)} m/s${fast > 1 ? " acelerando" : ""}`, 2);
+  } else if (pad.isOn("B") && body.motion !== "agua") {
     const was = walk.gear;
     if (walk.shiftGear(dir) !== was) say(`Marcha x${walk.gear}: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo`, 2);
   } else return;
@@ -1317,25 +1390,30 @@ function shiftGear(dir: 1 | -1): void {
   refreshPad();
 }
 /**
- * A and B change with the control: «Volar» on the ground; in the air, held, «Subir» and «Bajar», and ◀ ▶ the gear,
- * shown over the moving stick. Landed, the arrows are free again (the gear is kept for the next flight).
+ * A, X and B change with the control and the medium: «Volar» on the ground or in the water; in the air, held, A
+ * «Subir» and X «Bajar», and ◀ ▶ the gear, shown over the moving stick. B is the run toggle everywhere: «Correr» on
+ * foot, «Acelerar» swimming and flying (Berón 2026-12-07), lit as it was. Landed, the arrows are free again unless she
+ * runs (the gear is kept for the next flight).
  */
 let gravPadKey = "";
 function refreshPad(): void {
-  const k = `${grav.on}|${grav.state === "vuelo"}|${grav.gear}|${pad.isOn("B")}|${walk.gear}`;
+  const flying = grav.state === "vuelo";
+  const k = `${grav.on}|${flying}|${grav.gear}|${pad.isOn("B")}|${walk.gear}|${body.motion}`;
   if (k === gravPadKey) return;
   gravPadKey = k;
-  if (grav.state === "vuelo") {
-    pad.set("B", false);
+  if (flying) {
     pad.setButton("A", { letter: "A", label: "Subir", hold: true, key: "Space" });
-    pad.setButton("B", { letter: "B", label: "Bajar", hold: true, key: "ShiftLeft" });
+    pad.setButton("X", { letter: "X", label: "Bajar", hold: true, key: "KeyC" });
+    pad.enable("X", true);
+    pad.setButton("B", runButton("aire"));
     showGears(pad, (t) => walker.moveTag(t), grav.gear, "vuelo");
   } else {
     gravUp = gravDown = false;
     pad.setButton("A", { letter: "A", label: grav.on ? "Volar" : "Saltar", key: "Space" });
-    pad.setButton("B", { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft" });
-    // Running (Correr on), the same gears for the sprint; walking, the arrows are free.
-    showGears(pad, (t) => walker.moveTag(t), pad.isOn("B") ? walk.gear : undefined, "carrera");
+    pad.setButton("X", { letter: "X", label: "Trepar", key: "KeyC" });
+    pad.setButton("B", runButton(body.motion === "agua" ? "agua" : "suelo"));
+    // Running (Correr on), the same gears for the sprint; walking or swimming (the water keeps x1), the arrows are free.
+    showGears(pad, (t) => walker.moveTag(t), pad.isOn("B") && body.motion !== "agua" ? walk.gear : undefined, "carrera");
   }
 }
 
@@ -1536,7 +1614,7 @@ function frameFree(dt: number): void {
 /** A frame on a wall or in the air, with the gravity control (domain/gravity-control.ts). */
 function frameGrav(dt: number): void {
   const mv = walker.move();
-  const r = grav.step(dt, { forward: mv.forward, right: mv.right, yaw, up: gravUp, down: gravDown });
+  const r = grav.step(dt, { forward: mv.forward, right: mv.right, yaw, up: gravUp, down: gravDown, fast: pad.isOn("B") });
   if (r.walk) {
     handBack();
     body = { ...r.walk.body, area: r.walk.body.area || body.area };
@@ -1812,6 +1890,11 @@ function frame(now: number): void {
   // rAF can hand a time a little before the first `last`: never a negative step.
   const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
   last = now;
+  // Inside a microcosm: only it moves and is drawn (the sanctuary waits as it was).
+  if (microHost.frame(dt)) {
+    if (!leaving) requestAnimationFrame(frame);
+    return;
+  }
   clock += dt;
   days += dt * BOARD_DAYS_PER_REAL_S;
   // A journey (a route, a lift, a carpet, a flight) takes her off a wall or out of the air: walking again first.
@@ -1852,12 +1935,13 @@ function frame(now: number): void {
   guideMission(dt);
   biome.update(dt, days, hour(), body, clock, camera, yaw);
   retoLens();
-  if (!biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
+  // Going into the tank: her way in and the camera round it, nothing else moves her.
+  if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
   updateBar();
   near = nearestMachine();
   renderCard();
   carpetsView.update(dt, clock, body.x, body.y, body.z);
-  if (!biome.offer() && !offerCarpets()) machinePanel.tick();
+  if (!biome.offer() && !offerMicro() && !offerCarpets()) machinePanel.tick();
   const isl = island();
   sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
   const area = L.areas.find((a) => a.id === body.area)?.label;
@@ -2020,6 +2104,21 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   flyKeys(up: boolean, down: boolean) {
     gravUp = up;
     gravDown = down;
+  },
+  /** Test hook: the microcosm open, out of it (as its portal), and in front of the tank into microcosm `k`. */
+  get micro() {
+    return microHost.current;
+  },
+  leaveMicro: () => microHost.leave(),
+  microAt(k = 0) {
+    const mc = MICROCOSMOS[k];
+    const out = simTanks.frontOf(0);
+    const b = out && placeAt(worldAt(out.x, out.z, out.y), out.x, out.y, out.z);
+    if (!mc || !b) return false;
+    body = b;
+    mode = { kind: "libre" };
+    enterMicro(0, mc.id);
+    return true;
   },
   /** Test hook: where the camera looks (yaw, pitch). */
   look(y: number, p: number) {

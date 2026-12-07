@@ -287,7 +287,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 
 ## Relevo 2026-12-07 — T20 conductas-nuevas
 
-- **Rama / worktree:** `t20-conductas-nuevas` en `../codeship-t20-conductas-nuevas`, PR hacia `integracion`, sin fusionar.
+- **Rama / worktree:** `t20-conductas-nuevas` en `../codeship-t20-conductas-nuevas`, PR #74 hacia `integracion`, sin fusionar.
 - **Hecho:** 141 conductas de las 26 especies de T19a/b (`conductas-s1-mas.ts`, `conductas-s3-mamiferos.ts`,
   `conductas-s3-aves.ts`), acciones `embestir` y `abalanzarse`, 11 accesorios nuevos, págalo y morena con forma propia,
   pulpo dormido enroscado, cámara de la galería centrada (pingüinos), alas plegadas pegadas al costado (`vertebrado.ts`).

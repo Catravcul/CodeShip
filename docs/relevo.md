@@ -155,3 +155,17 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/application src/modules/aerial-sanctuary/domain/bioma.test.ts`.
 - **Procesos:** ninguno corriendo.
 
+## Relevo 2026-12-07 — T7 árboles colosales (PR #60)
+
+- **Rama / worktree:** `t7-arboles-colosales` en `../codeship-t7-arboles-colosales`, PR #60 hacia `integracion`, sin fusionar.
+- **Hecho:** glicinias de bloques girados (`aerial-sanctuary/data/arboles-colosales.ts`, `montana.ts` `colossalTrees`),
+  sin restos de árbol-edificio (`FloorPlacer.bare`), estación del pie sobre una raíz, perchas y nidos en las ramas
+  (`plantas-nave.ts` `branchPerches`, `branchPerchOf`, `nestSites`); la isla sigue de hierba. Investigación en
+  [research/glicinia.md](research/glicinia.md).
+- **Pendiente:** que T2 y T11 usen `branchPerchOf` y `nestSites` (dibujar los nidos colgados en las ramas); andar por las
+  ramas con el control gravitatorio (hoy los brazos son cajas alineadas a los ejes, sólidos aproximados); ver con Berón
+  las capturas `docs/screenshots/s3t7-*.png` (no se pudieron bajar fotos de la referencia para ponerlas al lado).
+- **Ojo:** `colossalTrees()` tarda ~0,8 s la primera vez (se calcula al cargar la nave); si pesa, guardar el resultado
+  o bajar los pasos de la búsqueda de la altura de cada brazo.
+- **Procesos:** ninguno corriendo.
+

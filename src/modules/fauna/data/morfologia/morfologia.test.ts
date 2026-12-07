@@ -8,7 +8,7 @@ import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
 import { model } from "@modules/sanctuary-one/data/catalog";
 
 const insectos = MORFOLOGIAS.filter((m) => m.plan === "insecto");
-const vertebrados = MORFOLOGIAS.filter((m) => m.plan !== "insecto");
+const vertebrados = MORFOLOGIAS.filter((m) => m.plan !== "insecto" && m.plan !== "cefalopodo");
 const n = (m: Morfologia, rol: Rol): number => m.esqueleto.filter((h) => h.rol === rol).length;
 const de = (m: Morfologia, id: string): Hueso => {
   const h = m.esqueleto.find((x) => x.id === id);
@@ -30,7 +30,8 @@ describe("la librería de morfología", () => {
   });
 
   it("tiene al menos cuatro animales del santuario 1, del largo de su modelo", () => {
-    const s1 = MORFOLOGIAS.filter((m) => m.santuario === 1);
+    // El pulpo no está en el catálogo: nace en el globo y lo dibuja s1-pulpo.ts a su tamaño (pulpo.test.ts).
+    const s1 = MORFOLOGIAS.filter((m) => m.santuario === 1 && m.id !== "pulpo");
     expect(s1.length).toBeGreaterThanOrEqual(4);
     for (const m of s1) expect(m.largo.valor, m.id).toBeCloseTo(Math.max(model(m.id).size.z, model(m.id).size.y), 3);
   });

@@ -122,14 +122,14 @@ export function navePlants(garden: { readonly gallery: Rect; readonly island: Re
 /** What no plant stands on: the gates' docks, the pupa's pier (its boards past the gallery), the island's rooms and its station, from the hall's floors. */
 export function plantKeepOut(floors: readonly Floor[], gallery: Rect): Rect[] {
   const within = (f: Rect) => f.x0 >= gallery.x0 - 0.01 && f.x1 <= gallery.x1 + 0.01 && f.z0 >= gallery.z0 - 0.01 && f.z1 <= gallery.z1 + 0.01;
-  const pad = floors.filter((f) => f.id === "entrenamiento:isla:alfombras-rellano");
+  const pad = floors.filter((f) => f.id === "entrenamiento:isla:alfombras-rellano" || f.id === "entrenamiento:maestros:pasillo");
   return [
     ...floors.filter((f) => /^entrenamiento:compuerta-[^:]+:muelle$/.test(f.area) || (f.area === "entrenamiento:pupa" && !within(f)) || ISLE_ROOM_AREAS.some((a) => f.area === a || f.area.startsWith(`${a}:`))),
     ...pad,
   ].map((f) => ({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1 }));
 }
 /** The island's rooms' areas (no plant on them). */
-const ISLE_ROOM_AREAS = ["entrenamiento:crianza"];
+const ISLE_ROOM_AREAS = ["entrenamiento:crianza", "entrenamiento:maestros"];
 
 /** The distance from (x, z) to the nearest plant, m. */
 export function nearestPlant(plants: readonly NavePlant[], x: number, z: number): number {

@@ -183,3 +183,66 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `codeshipS3.abeja.k = 1.1199` (nace), `codeshipS3.look(3.14, 0.35)`; para ver la celda de cerca, control gravitatorio,
   `grav.takeOff`, marcha x9 y `flyKeys(true, false)` hasta ~815 m, `look(3.14, 1)`.
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-07 — T13 animaciones de la iniciación (S1)
+
+- **Rama / worktree:** `t13-iniciacion-animaciones` en `../codeship-t13-iniciacion-animaciones` (PR #68 hacia `integracion`, sin fusionar).
+- **Pedido de Berón (12:41):** fila T13 de [plan-2026-12-07.md](plan-2026-12-07.md); hecho en
+  [design/santuario1.md](design/santuario1.md) n.º 145 (causas y arreglo).
+- **Pendiente:** (1) de pie, Doménica flota 8 cm en todos los niveles: su figura se escala a 0,92 en `avatar.root`,
+  pero la altura de la cadera de las poses (`rootY` 0,95) no se escala con ella (`CUERPO["de-pie"]`); en la iniciación
+  se compensa con la `y` de cada sitio, en el resto no (arreglarlo en la figura cambia las estaciones del gimnasio:
+  medirlas de nuevo). (2) En la mesa del médico, con la escala de interiores a 1,5 la mesa mide 1,05 m de fondo: el
+  apretón de manos del paso 5 queda con aire entre las manos. (3) Los papeles del otro no cambian de sitio por paso
+  (el médico no rodea la camilla para la espalda): `SimReto.roles` solo tiene un `front`.
+- **Cómo seguir:** `npx vitest run src/modules/sanctuary-one/data/iniciacion.test.ts
+  src/adapters/three/interior/iniciacion-sitios.test.ts`; en vivo: partida nueva del 1, `codeshipS1.iniciacion = new
+  Set([...ids hasta el paso])`, `codeshipS1.body` junto a su cosa y el botón naranja (o `codeshipS1.iniciacionAqui().run()`).
+## Relevo 2026-12-07 — T12 pulpo-nacimiento
+
+- **Rama / worktree:** `t12-pulpo-nacimiento` (PR #66 hacia `integracion`, sin fusionar).
+- **Pedido de Berón:** fila T12 de [plan-2026-12-07.md](plan-2026-12-07.md) (12:41).
+- **Hecho:** investigación en [research/pulpo-desarrollo.md](research/pulpo-desarrollo.md); el pulpo en la librería de
+  morfología (`fauna/data/morfologia/pulpo.ts`); el huevo y el recién nacido en `adapters/three/s1-pulpo-huevo.ts`; el
+  miembro del mar con el mismo modelo (`s1-pulpo.ts`); sin caja invisible tras nacer. Docs: [pulpo-gigante.md](design/pulpo-gigante.md), [morfologia.md](design/morfologia.md).
+- **Pendiente:** al estirarse tras la segunda inversión el embrión se desplaza ~50 m durante ~1 s para no salirse del
+  huevo (continuo, pero se nota); sin puntos de cromatóforos ni órganos de Kölliker; de adulto (300 días) abarca ~1,5
+  globos (brazos tres veces el manto): ver con Berón si lo quiere menor; la galería `?morfologia=pulpo` sin revisar en vivo.
+- **Cómo seguir:** `npx vitest run src/modules/fauna/data/morfologia src/modules/sanctuary-one/domain/pulpo.test.ts
+  src/adapters/three/s1-pulpo-huevo.test.ts`; en vivo, `codeshipS1.pulpo.k = 0.82` (la vuelta), `1.01` (nace), `1.097`
+  (pasa al mar); `codeshipS1.octopuses.figura(n)`; edades con `codeshipS1.pulpos = [{ n: 1, nacido: day − 60, lecciones: [] }]`.
+- **Procesos:** ninguno corriendo.
+
+
+## Relevo 2026-12-07 — T11 insectos-maestros (PR #67)
+
+- **Rama / worktree:** `t11-insectos-maestros` en `../codeship-t11-insectos-maestros`, PR #67 hacia `integracion`, sin fusionar.
+- **Hecho:** los 17 insectos gigantes de la nave son maestros insecto-humanos con su jornada y su escuela al norte del
+  posadero ([maestros-s3.md](design/maestros-s3.md)); arreglados de T10 la cola de la libélula y la Vrksasana.
+- **Pendiente:** decidir con Berón si la nave tiene además insectos naturales (las colonias y crías de la cadena no se
+  dibujan con los maestros); alumnos humanos en el yoga; no atravesar las hojas al volar; el pie de la Vrksasana de los
+  escarabajos y el abejorro; JS de los maestros ~6 ms por fotograma (medir en un móvil real).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/application/maestros.test.ts src/modules/fauna/data/morfologia`;
+  si cambia la morfología, `ESCRIBE_VRKSASANA=1 npx vitest run insecto-humano`; en vivo `codeshipS3.setHour(9)`,
+  `codeshipS3.putAt(9000, 0.5, 9030)`, `codeshipS3.look(Math.PI, 0)`; `codeshipS3.biome.maestros.on = false` compara con antes.
+- **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-07 14:30 — T16 Vía Láctea en los muros
+
+- **Rama / worktree:** `t16-via-lactea-muros` en `../codeship-t16-via-lactea-muros` (PR #69 hacia `integracion`, sin fusionar).
+- **Pedido de Berón (13:15):** fila T16 de [plan-2026-12-07.md](plan-2026-12-07.md).
+- **Hecho:** un solo cielo de la greca (172 m) al vértice: `data/cielo-nave.ts` (`DOME`, `domePoint`, `galaxyDome`,
+  la Vía Láctea en años luz, flechas con la longitud galáctica) y `s3-wall-art.ts` `buildSky` (galaxia en un lienzo,
+  sistemas en otro, estrellas como puntos); paneles solo hasta la greca (`s3-mountain.ts`); la celda flota a media
+  altura (`pupa-abeja.ts` `celdaPlan`, `bajadaAbeja`). Docs: montana-hueca «El cielo», pupa-abeja, santuario3-estructura.
+- **Pendiente / para Berón:** la pared de estación (con sus respiraderos) **entre los murales**, bajo la greca, sigue:
+  preguntar si también se quita o se cambia por pared lisa; de cerca (muelles) el lienzo de la galaxia se ve blando cerca
+  de los muros (2048 px para 160°): las estrellas nítidas son los puntos. La patrulla «vigilar» de la abeja (T8, radio
+  220 m bajo el techo) pasa a ~180 m de las copas: no se cambió.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/{cielo-nave,muros-nave,pupa-abeja,inventario}.test.ts
+  src/adapters/three/s3-mountain.test.ts`; en vivo `codeshipS3.placeAt("entrenamiento:pupa:mirador")`, `look(3.14, 1.5)`
+  (el cénit); `codeshipS3.abeja.k = 0.75` (la pupa en la celda).
+- **Procesos:** ninguno corriendo (el vite del 5216 parado).
+- **Ojo:** el mundo es dextrógiro con y arriba: visto desde abajo con el muro norte (z+) arriba, el muro este (x+) queda a
+  la **derecha**; el lienzo del cielo se dibuja con x a la derecha y se lee sin espejo (la gorra de T5 salía en espejo).
+

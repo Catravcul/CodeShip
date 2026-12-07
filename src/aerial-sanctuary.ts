@@ -535,6 +535,8 @@ biome.wire(openChallenge, say);
 // The giant bee: her cell under the apex and the bees born of it, members of the sanctuary (s3-abeja.ts).
 const abeja = new S3Abeja(inside, ui, L);
 abeja.wire(openChallenge, say);
+// The maestros teach the bee her pending lesson at her perch (T11, s3-maestros.ts).
+biome.maestros.alumna = () => abeja.pendiente();
 
 // --- Going somewhere -------------------------------------------------------------------------------------------------
 function stop(why?: string): void {

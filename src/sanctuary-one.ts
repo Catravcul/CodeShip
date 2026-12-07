@@ -2,12 +2,12 @@ import { gestoDeConducta } from "@modules/fauna/domain/gesto-conducta";
 import * as THREE from "three";
 import { WORLD_SCALE } from "@core/scale";
 import { moveJoystick } from "@core/realism";
-import { advance as advanceEgg, LIFE as EGG_LIFE, nextEggIn, stageAt as eggStage } from "@modules/sanctuary-one/domain/pulpo";
+import { advance as advanceEgg, eggSolid, LIFE as EGG_LIFE, nextEggIn, stageAt as eggStage } from "@modules/sanctuary-one/domain/pulpo";
 import { aprender, etapa, sabeTodo, siguienteLeccion, tramoPulpo, vivo, type PulpoMiembro } from "@modules/sanctuary-one/domain/pulpo-miembro";
 import { LECCIONES, type Leccion } from "@modules/sanctuary-one/data/pulpo-lecciones";
 import { PulpoVivos } from "./adapters/three/s1-pulpo";
 import { workOutfit } from "@modules/sanctuary-one/domain/ropa";
-import { AQUARIUM_AREA, buildS1Layout, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
+import { AQUARIUM_AREA, buildS1Layout, embryoBox, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
 import { globeDepth } from "@modules/sanctuary-one/data/globo";
 import { carpetRoute, type CarpetStation } from "@modules/sanctuary-one/data/alfombras";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
@@ -56,7 +56,7 @@ import { TERRESTRE_LEVEL, type TerrestreState } from "@modules/saves/domain/terr
 import { playSession, savedGames } from "./adapters/storage/saved-games";
 import { ChoreRun, type Chore } from "@modules/chores/domain/chore";
 import { stepAnimation } from "@modules/sanctuary-one/application/animations";
-import { STATIONS, stationWorld, type RetoAt, type Station } from "@modules/sanctuary-one/data/estaciones";
+import { STATIONS, stationWorld, type RetoAt } from "@modules/sanctuary-one/data/estaciones";
 import type { StepAct } from "@modules/chores/domain/step-visual";
 import { StepShow, gesture, motion, STEP_SECONDS } from "./adapters/three/interior/step-show";
 import { SimTanks, STAR_POSE } from "./adapters/three/sim-tank";
@@ -76,7 +76,7 @@ import { mapGestures } from "./ui/map-gestures";
 import { sheetBand } from "./ui/sheet-band";
 import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
 import { CrownPlay } from "./s1-castillos";
-import { INICIACION } from "@modules/sanctuary-one/data/iniciacion";
+import { INICIACION, REPOSO, sitioWorld, type Sitio } from "@modules/sanctuary-one/data/iniciacion";
 import { PROCEDURE_STEPS } from "@modules/sanctuary-one/data/animaciones";
 import { hacer, iniciada, lineaIniciacion, pasoActual } from "@modules/sanctuary-one/domain/iniciacion";
 import "./ui/lander-cabin.css";
@@ -99,11 +99,13 @@ const walkIndex = new WalkIndex(L.world);
 let bergSolid: { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number } | undefined;
 /** Her height for the walk index (the solids of the floors far above and below are left out); set as she moves. */
 let nearY: number | undefined;
+/** The octopus egg's solid: only while the egg is whole (T12: no invisible box once it has hatched). */
+const EGG_BOX = embryoBox();
+const close = (s: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number) => x > s.x0 - 64 && x < s.x1 + 64 && z > s.z0 - 64 && z < s.z1 + 64;
 const near = (x: number, z: number) => {
   const w = walkIndex.near(x, z, nearY);
-  const b = bergSolid;
-  if (!b || x < b.x0 - 64 || x > b.x1 + 64 || z < b.z0 - 64 || z > b.z1 + 64) return w;
-  return { ...w, solids: [...w.solids, b] };
+  const extra = [bergSolid, eggSolid(PULPO.k) ? EGG_BOX : undefined].filter((s): s is NonNullable<typeof s> => !!s && close(s, x, z));
+  return extra.length ? { ...w, solids: [...w.solids, ...extra] } : w;
 };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
@@ -867,7 +869,7 @@ function magnateTick(dt: number): void {
     const z = at.z + 0.6;
     if (!challenge) m.role = { x, y: at.y, z, yaw: Math.atan2(body.x - x, body.z - z), motion: "pedir" };
     magnatePinned = true;
-  } else if (magnatePinned) {
+  } else if (magnatePinned && !challenge) {
     m.role = undefined;
     magnatePinned = false;
   }
@@ -1064,17 +1066,18 @@ function standAt(it: (typeof L.instances)[number]): { x: number; y: number; z: n
   return { x, y: it.y, z, yaw: Math.atan2(it.x - x, it.z - z) };
 }
 
-function openTeamReto(areaId: string, sr: SimReto, after?: (ok: boolean) => void, sitio?: Station): void {
+function openTeamReto(areaId: string, sr: SimReto, after?: (ok: boolean) => void, sitio?: Sitio): void {
   const here = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.area === areaId);
   const mine = here.find(([it]) => it.model === sr.player);
   if (!mine) return;
   const [me] = mine;
   // On the thing (the initiation: seated on the chair, lying along the stretcher), or at its station.
   const off = standAt(me);
-  const on = sitio && stationWorld(sitio, me);
-  const meAt = on ? { x: on.x, y: me.y + (sitio.y ?? 0), z: on.z, yaw: on.yaw } : off;
-  // She goes to her place.
-  body = { ...body, x: meAt.x, y: meAt.y, z: meAt.z, area: areaId, motion: "gravedad" };
+  const on = sitio && sitioWorld(sitio, me);
+  // (The others stand on the floor round her, not at her height on the thing.)
+  const meAt = on ? { x: on.x, y: me.y, z: on.z, yaw: on.yaw } : off;
+  // She goes to her place (on her own place on the thing, the stage takes her there and back off it to its side).
+  body = on ? { ...body, area: areaId } : { ...body, x: meAt.x, y: meAt.y, z: meAt.z, area: areaId, motion: "gravedad" };
   // The others: first those who work or train on this floor, then whoever is nearest (as many as the parts).
   const area = areaById.get(areaId);
   const ranked = [...people].sort((a, b) => Number(b.plan.tareas.area === areaId || b.plan.entrenamiento.area === areaId) - Number(a.plan.tareas.area === areaId || a.plan.entrenamiento.area === areaId) || Math.hypot(a.g.position.x - me.x, a.g.position.z - me.z) - Math.hypot(b.g.position.x - me.x, b.g.position.z - me.z));
@@ -1090,7 +1093,7 @@ function openTeamReto(areaId: string, sr: SimReto, after?: (ok: boolean) => void
       taken.add(it[1]);
       at = standAt(it[0]);
     } else {
-      // In front of her, facing her (her frame: x to her right, z ahead).
+      // In front of her, facing her (her frame: x to her left, z ahead; the figure faces +z, its right arm at −x).
       const f = role.front!;
       const fx = Math.sin(meAt.yaw), fz = Math.cos(meAt.yaw);
       const x = meAt.x + fz * f.x + fx * f.z;
@@ -1100,13 +1103,20 @@ function openTeamReto(areaId: string, sr: SimReto, after?: (ok: boolean) => void
     p.role = { ...at, motion: role.motion };
     cast.push(p);
   });
+  // The Magnate, just come with her, watches from 2 m behind her (she stood beside her, in the shot: in the yoga room on
+  // her mat, then in front of the camera when she walked off); she goes on her way when the challenge ends.
+  const m = magnate();
+  if (magnatePinned && m && !cast.includes(m)) {
+    escortT = 0;
+    const x = meAt.x - Math.sin(meAt.yaw) * 2;
+    const z = meAt.z - Math.cos(meAt.yaw) * 2;
+    m.role = { x, y: meAt.y, z, yaw: Math.atan2(meAt.x - x, meAt.z - z), motion: "respirar" };
+  }
   const r = procedureReto(sr.procedure);
   const at: RetoAt = { x: me.x, y: me.y, z: me.z, sy: model(me.model).size.y * (me.scale ?? 1), modelId: me.model, rot: me.rot, plan: me.plan };
   const parts = cast.map((p, k) => [p, sr.roles[k]!] as const);
   openReto(r, (ok) => {
     for (const p of cast) p.role = undefined;
-    // Off the chair or the stretcher, standing beside it (she was left inside the bed).
-    if (on) body = { ...body, x: off.x, y: off.y, z: off.z, motion: "gravedad" };
     after?.(ok);
     if (!ok) return;
     const names = cast.map((p) => p.name);
@@ -1119,9 +1129,8 @@ function openTeamReto(areaId: string, sr: SimReto, after?: (ok: boolean) => void
   }, at, (i) => {
     // Each solved step, the others act their part of it (the initiation's clinician, step by step).
     for (const [p, role] of parts) if (p.role && role.steps) p.role = { ...p.role, motion: role.steps[Math.min(i, role.steps.length - 1)]! };
-  });
-  // On the chair or the stretcher she is seated or lying from the start (her first step's pose), not standing on it.
-  if (on && challenge) steps.play(stepAnimation(challenge, me.model, 0).acts);
+    // On the chair or the stretcher she is seated or lying from the start to the end (the stage keeps her there).
+  }, on && { ...on, y: sitio.y ?? 0, rest: REPOSO[sitio.postura], vista: sitio.vista });
 }
 
 /**
@@ -1161,14 +1170,32 @@ const sheetLens = (on: boolean) => {
 }
 /** The model of the open challenge (its machine's own motions and its station). */
 let stagedModel: string | undefined;
-function stageAt(at: RetoAt): void {
+/**
+ * Her own place on the thing for a whole challenge (the initiation's chair, stretcher, desk; data/iniciacion.ts
+ * `sitioWorld`): her feet's origin in the world (`y` over the thing's floor), her yaw, her pose between steps and the
+ * side she is watched from.
+ */
+interface RetoPlace {
+  readonly x: number;
+  readonly z: number;
+  readonly yaw: number;
+  readonly y: number;
+  readonly rest: string;
+  readonly vista: number;
+}
+function stageAt(at: RetoAt, place?: RetoPlace): void {
   stagedModel = at.modelId;
   const st = at.modelId ? STATIONS[at.modelId] : undefined;
-  // At a machine she first stands where she gets on it (its station's side), not wherever she came from.
-  const mount = st && at.rot !== undefined ? stationWorld(st, at) : undefined;
-  const from = mount ? { ...body, x: mount.getOn.x, z: mount.getOn.z } : body;
+  // At a machine she first stands where she gets on it (its station's side), not wherever she came from; on her own
+  // place she is watched from its side (`vista`, away from the clinician, 1,1 m off), and gets off there.
+  const station = st && at.rot !== undefined ? stationWorld(st, at) : undefined;
+  const mount = place ? { ...place, feet: new THREE.Vector3(place.x, at.y + place.y, place.z), shot: undefined } : station && { x: station.x, z: station.z, yaw: station.yaw, feet: new THREE.Vector3(station.x, at.y + (st!.y ?? 0), station.z), shot: st!.shot, rest: undefined };
+  const side = place ? { x: place.x + Math.sin(place.yaw + place.vista) * 1.1, z: place.z + Math.cos(place.yaw + place.vista) * 1.1 } : station?.getOn;
+  const from = side ? { ...body, x: side.x, z: side.z } : body;
   // …and the shot is on her station (a long barre's middle is metres away from where she works at it).
-  const stand = focusReto(steps, camera, from, yaw, mount ? { ...at, x: mount.x, z: mount.z } : at, undefined, mount ? { feet: new THREE.Vector3(mount.x, at.y + (st!.y ?? 0), mount.z), yaw: mount.yaw, shot: st!.shot } : undefined);
+  const stand = focusReto(steps, camera, from, yaw, mount ? { ...at, x: mount.x, z: mount.z } : at, undefined, mount ? { feet: mount.feet, yaw: mount.yaw, shot: mount.shot, rest: mount.rest } : undefined);
+  // Watched from 1,1 m off her place, the shot comes in closer (her and the clinician fill the strip).
+  if (place) steps.zoomBy(1.35);
   stageStand = stand;
   // On the machine's own floor (Berón 2026-11-20: «al terminar parece que ha atravesado el suelo y caído»): she came
   // from wherever the route or the teleport left her, so her height and area are the floor's at the stand, not hers.
@@ -1187,14 +1214,14 @@ function offStage(): void {
 }
 
 /** A challenge on the sheet (the same sheet as sanctuary 3 and the ships); her reward when it is done. */
-function openReto(r: Reto, done?: (ok: boolean) => void, at?: RetoAt, onStep?: (i: number) => void): void {
+function openReto(r: Reto, done?: (ok: boolean) => void, at?: RetoAt, onStep?: (i: number) => void, place?: RetoPlace): void {
   const run = new ChoreRun(r.chore);
   retoRun = run;
   challenge = r;
   RootMenu.interact(undefined);
   atHand = undefined;
   beforeReto = { ...body };
-  if (at) stageAt(at);
+  if (at) stageAt(at, place);
   // Each step its own animation (data/animaciones.ts): the jalón machine pulls, the treadmill runs.
   const visual = retoVisual(steps, (i: number) => stepAnimation(r, at?.modelId, i).acts, () => {
     if (steps.framing) sheetLens(false);

@@ -212,6 +212,51 @@ y al salir lo libera y avisa al santuario de cuál dejó y si vivió su historia
   con la Academia terminada completa «Tu primera virtualización». Ganchos: `codeshipS1.microAt(k)` y
   `codeshipS3.microAt(k)`, `micro`, `leaveMicro()`.
 
+## Revisión completa y catálogo griego (Berón 2026-12-07)
+
+«Parece que también las del microcosmos están mal… el de Aristóteles parece ser el más bugeado, no podía pasar por la
+entrada, en la biblio tampoco podía acercarme a la estantería; las habitaciones de la República y Aristóteles parece que
+estaban súper vacías… ¿tenemos catálogo para la arquitectura/decoración/distribución griega?»
+
+- **Qué estaba roto.** (1) La escena construía su mundo para andar (`academiaWorld()`) en un inicializador de campo,
+  *antes* de fijar su microcosmos: en la República y el Liceo se andaba entre los muros invisibles del que se abrió
+  antes (la Academia), y no los suyos. Ahora `academiaWorld(true, datos)` recibe el suyo. (2) La biblioteca del Liceo
+  tiene el suelo 0,4 m alto (más que un escalón, 0,6 m del mundo) y no tenía gradas: no se podía entrar sin saltar. (3)
+  Al bajar de un suelo alto (consejo, templo) el zócalo sólido tocaba el cuerpo y no dejaba salir: ahora se mete el
+  radio del cuerpo. (4) El Iliso, un río a lo largo de x, no se cortaba por su pasarela (solo se cortaban las acequias a
+  lo largo de z). (5) Las cosas giradas chocaban con su caja sin girar (`huella`).
+- **Pruebas** (`application/recorrido.test.ts`): en los tres microcosmos, el mundo de la escena es el suyo; todo suelo
+  más alto que un escalón tiene gradas; **cada puerta y cada portón se cruza andando en los dos sentidos** con los pasos
+  de `walk.ts`; desde fuera de cada edificio se llega a **cada sala** y **cada mueble sólido tiene una cara libre** a la
+  que acercarse.
+- **El catálogo griego** (`data/catalogo-griego.ts`, investigación en
+  [research/catalogo-griego.md](../research/catalogo-griego.md)): 16 piezas de arquitectura, 22 muebles, 22 objetos,
+  materiales y colores, y la distribución de la casa (Olinto) y del gimnasio (Vitruvio, Delfos, el Liceo), cada una con
+  su fuente y su etiqueta. `pieza(...)` pone una en una sala con su forma y su tamaño; `ESTANCIAS` dice lo que debe
+  tener cada tipo de sala (andrón: klinai, trapeza, crátera; cocina: hogar, molino, hidria; biblioteca: estantes de
+  nichos, mesa con tablillas, klismos, lampadario…). Pruebas (`application/catalogo-griego.test.ts`): cada sala con tipo
+  lo tiene, y ninguna sala de la República ni del Liceo queda vacía (al menos 3 cosas, una por cada 30 m² hasta 6).
+- **La casa de Olinto** (`data/casa-olinto.ts`, `casaOlinto`): patio con cisterna, altar de Zeus Herkeios, escalera al
+  piso alto; *pastas* de postes con el telar y la vajilla; antesala; andrón con siete klinai de cabeza a pies, dos mesas
+  y la crátera; cocina, baño con bañera, despensa con pithoi, dormitorio. La usan las dos casas de la República (18 m) y
+  la de Aristóteles (24 m).
+- **Amueblado**: en la República, los dormitorios comunes (arcones comunes, braseros, mantos colgados), el syssition
+  (mesas largas, cocina, vajilla), la armería, el gimnasio (perchas, estrígilos, cuatro pilas, el saco, el arca del
+  polvo, Hermes), la escuela (taburetes y klismos como en la copa de Duris, tablillas), la biblioteca de los gobernantes
+  (estantes de nichos por las paredes y uno de dos caras en medio, mesas, sillas), la crianza (cunas, taburetes de las
+  nodrizas, telar, arcones), el templo (mesa de ofrendas, tesoro, exvotos), la stoa (agoranomoi, balanza oficial) y los
+  cinco talleres (mostrador junto a la puerta, el oficio en medio, el almacén al fondo). En el Liceo, la palestra (salas
+  de Vitruvio, cinco pilas y el tanque frío) y la biblioteca de Aristóteles: 18 estantes de nichos por temas, dos de dos
+  caras, mesas de leer y de copiar, cajas de rollos, la sala de los mapas con dos *pínakes* colgados y las 158
+  constituciones. Nuevos dibujos en `academia-art.ts`: taburete, sillón, cesta, caja de rollos, brasero, bañera,
+  escalera, balanza, pinax, yunque, torno y horno; los estantes de rollos y los telares girados se dibujan girados.
+- **La Academia**: pasa las mismas pruebas de puertas, salas y caras libres sin cambios (sus salas ya estaban amuebladas).
+- **Comprobado en vivo** (Playwright, iPhone 13): en los tres microcosmos se entra andando por todas las puertas
+  exteriores, se está en cada sala (capturas `docs/screenshots/t14-*.png`) y cada reto de la historia se ofrece en su
+  sitio y se abre; sin errores en la consola.
+- **Queda**: las salas de la palestra del Liceo y del gimnasio son grandes (×2 para las figuras) y siguen viéndose
+  amplias; el catálogo aún no tiene fuente para el tamaño de cada sala de un gimnasio.
+
 ## Siguiente (propuesto)
 
 - Más microcosmos con el mismo patrón (p. ej. Hawthorne 2008, cuando Cold Sanctuary lo rehaga).

@@ -1,37 +1,37 @@
 import type { Rect, Solid } from "../domain/walk";
 import type { AreaDef } from "./layout";
 import { CELL } from "../domain/abeja";
-import { GIANT, HOLLOW, NAVE, ceilingAt, type HollowBuilder } from "./montana";
+import { GIANT, HOLLOW, NAVE, type HollowBuilder } from "./montana";
 import { TARIMA } from "./fixtures";
 import { INNER_HALF } from "./bioma-island";
 
 /**
  * THE BEE'S CELL AND HER PERCH (Berón 2026-11-26; 2026-12-07: «que se cree en una celda de miel en la punta de la
- * pirámide y que salga desde allí hacia abajo… que luego sea miembro del santuario»; docs/design/pupa-abeja.md). A
- * giant worker cell of wax hangs under the hollow pyramid's apex, mouth down, under Sagittarius A* drawn at the apex
- * (data/cielo-nave.ts): inside it a worker of the Asian honeybee (Apis cerana) lives her real development (domain/
- * abeja.ts), chews out through its cap and flies down to her PERCH, a wooden tarima (data/fixtures.ts TARIMA) at the
- * middle of the island (data/montana.ts ISLE), where she learns and rests as a member of the sanctuary (domain/
- * abeja-miembro.ts). Round the perch, the garden of tree ferns on the island's grass. One walks to the perch across the
- * island and looks up to the cell.
+ * pirámide y que salga desde allí hacia abajo… que luego sea miembro del santuario»; 13:15: «la abeja ya no va en la
+ * punta y pasa a estar en el centro vertical de la pirámide, flotando»; docs/design/pupa-abeja.md). A giant worker cell
+ * of wax floats on the hollow pyramid's axis, halfway between the island and the apex, mouth down, under Sagittarius A*
+ * drawn at the apex (data/cielo-nave.ts): inside it a worker of the Asian honeybee (Apis cerana) lives her real
+ * development (domain/abeja.ts), chews out through its cap and flies down to her PERCH, a wooden tarima (data/fixtures.ts
+ * TARIMA) at the middle of the island (data/montana.ts ISLE), where she learns and rests as a member of the sanctuary
+ * (domain/abeja-miembro.ts). Round the perch, the garden of tree ferns on the island's grass. One walks to the perch
+ * across the island and looks up to the cell.
  *
- * Nothing here is a fixed number of the world: the cell takes the room the roof leaves under the apex (the 30 m the
- * sky keeps free: data/cielo-nave.ts SKY.apexFreeM) with the proportions of a real worker cell (~4,5 mm wide, ~11 mm
- * deep: CELL), and its bee is as long as that allows (ficción, like the octopus's egg of sanctuary 1's globe); the
- * perch takes the room the campus leaves at the hollow's middle (its floors, trunks and decks), as wide as her stance.
+ * The cell keeps the size it had under the apex (PUPA_RULES.r, with the proportions of a real worker cell, ~4,5 mm wide,
+ * ~11 mm deep: CELL), and its bee is as long as that makes her (ficción, like the octopus's egg of sanctuary 1's globe);
+ * the perch takes the room the campus leaves at the hollow's middle (its floors, trunks and decks), as wide as her stance.
  */
 export const PUPA_AREA = "entrenamiento:pupa";
 export const PUPA_POINT = `${PUPA_AREA}:mirador`;
 
 /** Its rules (ours). */
 export const PUPA_RULES = {
-  /** The cell's corner radius at most, and at least (else the apex has no room: the test says so), m. */
-  maxR: 22,
-  minR: 10,
-  /** The room kept free under the apex for the cell (as data/cielo-nave.ts SKY.apexFreeM, which the test compares), m. */
-  apexFree: 30,
-  /** Air kept between the cell's top corners and the roof's faces, m. */
-  roofClear: 3,
+  /** The cell's corner radius, m (ficción: the size it had under the apex, 2026-12-07 T8; her length follows from it). */
+  r: 21,
+  /** Air kept between the colossal trees (wood, leaves, racemes) and the cell or her on her way down, m. */
+  treeClear: 40,
+  /** Her way down: the turns of its spiral and how far out it swings past the cell, in her lengths. */
+  turns: 1.5,
+  swing: 2,
   /** Air kept between the perch's edge and anything else (the carpets' 2 m and more), m. */
   clear: 8,
   /** The perch's half width, a share of her length: her legs stand ~0,6 of her length apart (ours, from photos). */
@@ -46,14 +46,14 @@ export const PUPA_RULES = {
 /** The garden round the pupa (the island's grass, with the tree ferns). */
 export const PUPA_GARDEN_AREA = `${PUPA_AREA}-jardin`;
 
-/** The cell under the apex (its mouth down): where it hangs and its size. */
+/** The cell floating at the pyramid's middle (its mouth down): where it is and its size. */
 export interface CeldaPlan {
   /** Its axis on the plan, world m. */
   readonly x: number;
   readonly z: number;
-  /** Its bottom (the base, up, where the egg is laid) and the roof at the apex, where its wax stalk hangs from, world m. */
+  /** Its bottom (the base, up, where the egg is laid), world m, and its middle: halfway from the island to the apex. */
   readonly top: number;
-  readonly apexY: number;
+  readonly midY: number;
   /** Its corner radius (a hexagon) and its depth: its length down to its mouth. */
   readonly r: number;
   readonly h: number;
@@ -70,7 +70,7 @@ export interface PupaPlan {
   readonly galleryY: number;
   /** The garden round the perch (its outer square), on the island's grass. */
   readonly island: Rect;
-  /** The cell up under the apex. */
+  /** The cell floating over it, at the pyramid's middle. */
   readonly cell: CeldaPlan;
 }
 const grow = (r: Rect, m: number): Rect => ({ x0: r.x0 - m, x1: r.x1 + m, z0: r.z0 - m, z1: r.z1 + m });
@@ -88,18 +88,28 @@ export function hollowObstacles(b: Pick<HollowBuilder, "floors" | "solids">): Bo
   ];
 }
 
-/** The cell under the apex: its top corners keep `roofClear` off the roof's faces, `apexFree` m under the apex. */
+/** The cell on the pyramid's axis, its middle halfway between the island's ground and the apex. */
 export function celdaPlan(): CeldaPlan {
-  const R = PUPA_RULES;
-  const x = HOLLOW.x;
-  const z = HOLLOW.z;
-  const apexY = ceilingAt(x, z);
-  const top = apexY - R.apexFree;
-  // How fast the roof comes down from the apex, m per m (a pyramid: the same on every face).
-  const slope = (apexY - ceilingAt(x + NAVE.half / 2, z)) / (NAVE.half / 2);
-  const r = Math.min(R.maxR, (R.apexFree - R.roofClear) / slope);
+  const r = PUPA_RULES.r;
   const L = (Math.sqrt(3) * r) / CELL.width;
-  return { x, z, top, apexY, r, h: CELL.depth * L, beeLength: L };
+  const h = CELL.depth * L;
+  const midY = (GIANT.deckY + NAVE.apexY) / 2;
+  return { x: HOLLOW.x, z: HOLLOW.z, top: midY + h / 2, midY, r, h, beeLength: L };
+}
+
+/**
+ * Her way down at `f` (0 just under the cell's mouth … 1 standing on her perch): her middle, world m, and her heading
+ * round it. A wide spiral round the hall's axis, swinging out past the cell and in again over the perch (the colossal
+ * trees stay farther out: the test measures it).
+ */
+export function bajadaAbeja(p: Pick<PupaPlan, "x" | "z" | "galleryY" | "cell">, f: number): { x: number; y: number; z: number; ang: number } {
+  const C = p.cell;
+  const L = C.beeLength;
+  const y0 = C.top - (CELL.depth + 0.6) * L;
+  const y1 = p.galleryY + 0.2 * L;
+  const ang = f * PUPA_RULES.turns * Math.PI * 2;
+  const R = Math.sin(Math.PI * f) * (C.r + PUPA_RULES.swing * L);
+  return { x: p.x + Math.sin(ang) * R, y: y0 + (y1 - y0) * f, z: p.z + Math.cos(ang) * R, ang };
 }
 
 /** The perch at the hollow's middle in the room `obstacles` leave it, and the cell over it. */
@@ -132,7 +142,7 @@ export function buildPupa(b: HollowBuilder): PupaPlan {
   const p = pupaPlan(hollowObstacles(b));
   const g = p.gallery;
   const ground = GIANT.deckY;
-  // The cell and its wax stalk up to the apex (drawn by the scene: adapters/three/s3-bee-pupa.ts).
+  // The cell, floating (drawn by the scene: adapters/three/s3-bee-pupa.ts).
   b.block("oculto", pupaSolid(p));
   // The perch: one tarima over the grass.
   b.floor(PUPA_AREA, p.galleryY, g);
@@ -152,7 +162,7 @@ export function buildPupa(b: HollowBuilder): PupaPlan {
     id: PUPA_AREA,
     island: "entrenamiento",
     label: "La abeja: su posadero y su celda",
-    desc: `En el centro de la isla, el posadero de la abeja gigante, una tarima de madera donde aprende y descansa. Arriba, colgada bajo la punta de la pirámide a ${Math.round(c.top)} m, su celda de cera de ${Math.round(c.h)} m con la boca hacia abajo, donde nace una obrera de abeja asiática (Apis cerana) por sus etapas reales: huevo, larva, prepupa, pupa y adulta; al nacer roe el opérculo, sale por abajo y baja volando. Se llega andando por la isla desde su estación de alfombras`,
+    desc: `En el centro de la isla, el posadero de la abeja gigante, una tarima de madera donde aprende y descansa. Arriba, flotando en el centro de la pirámide a ${Math.round(c.midY)} m, su celda de cera de ${Math.round(c.h)} m con la boca hacia abajo, donde nace una obrera de abeja asiática (Apis cerana) por sus etapas reales: huevo, larva, prepupa, pupa y adulta; al nacer roe el opérculo, sale por abajo y baja volando. Se llega andando por la isla desde su estación de alfombras`,
     reality: "ficcion",
     centre: { x: p.x, y: p.galleryY + 2, z: p.z },
     half: { x: g.x1 - p.x, y: 2, z: g.z1 - p.z },
@@ -163,9 +173,9 @@ export function buildPupa(b: HollowBuilder): PupaPlan {
   return p;
 }
 
-/** The cell and its stalk up to the apex as a solid (the hexagon's square on the plan). */
+/** The cell as a solid (the hexagon's square on the plan): nothing over it. */
 export const pupaSolid = (p: Pick<PupaPlan, "cell">): Solid => {
   const c = p.cell;
   const f = (c.r * Math.sqrt(3)) / 2;
-  return { x0: c.x - f, x1: c.x + f, z0: c.z - f, z1: c.z + f, y0: c.top - c.h, y1: c.apexY };
+  return { x0: c.x - f, x1: c.x + f, z0: c.z - f, z1: c.z + f, y0: c.top - c.h, y1: c.top };
 };

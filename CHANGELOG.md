@@ -5,6 +5,34 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **S1, las animaciones de la iniciación, paso a paso (T13)**: en la silla de exploración Doménica se sienta encima del
+  asiento, con la espalda al respaldo y mirando al médico (antes miraba al respaldo y quedaba hundida en la silla); en
+  la camilla se tumba a lo largo con la cabeza en la almohada o se sienta de lado con las piernas colgando; en la mesa
+  del médico está al otro lado, frente a él, en el lavabotas sobre los cepillos y en yoga en medio de la esterilla, con
+  quien da la clase delante (la Magnate ya no se le pone encima). Se queda así todo el reto (también tras un fallo) y
+  cada paso tiene su animación: el médico hace la suya (termómetro, pinza, manguito, frotis, electrodos, vacuna…) y
+  ella la suya o respira. En los pasos de rellenar un hueco la escena ya no se dibuja más pequeña (la franja sobre la
+  hoja contaba los pasos ocultos al desplazarse) (`docs/design/santuario1.md` n.º 145).
+- **La Vía Láctea sobre las pinturas (T16)**: en la nave del santuario 3, sobre la greca de los murales y hasta el
+  vértice, un solo cielo sin paneles ni discos: la galaxia de frente con sus brazos, polvo, nebulosas y cúmulos, que pasa
+  de una cara a otra y acaba en Sagitario A\* en la punta; el sistema solar (donde está el Sol en ella, con flechas a sus
+  vecinos), Alfa Centauri, Barnard y Épsilon Eridani dibujados encima, uno por cara. La celda de la abeja flota en el
+  centro vertical de la pirámide (`docs/design/montana-hueca.md`, `docs/design/pupa-abeja.md`).
+- **S3, los insectos gigantes son los maestros (T11)**: los 17, insecto-humanos artificiales, con su materia (todas las
+  lecciones del pulpo y la abeja tienen maestro) y su jornada: duermen en las glicinias (las sociales, en un nido
+  colgado), desayunan, comen y cenan sentados a su mesa, entrenan con su carga, dan el yoga juntos con el guía del día,
+  preparan lecciones en su pizarra, enseñan a la abeja en su posadero y descansan en su rama; andan a la velocidad de su
+  zancada y vuelan a las ramas. La **Escuela de los maestros**, al norte del posadero: una calle por maestro a su medida y
+  un pasillo libre. Arreglados de T10 la cola enroscada de la libélula y la Vrksasana (`docs/design/maestros-s3.md`).
+- **El nacimiento del pulpo, rehecho de cero (T12)**: un solo modelo (el pulpo de la librería de morfología) del embrión al
+  mar, con sus dos inversiones reales, siempre dentro del huevo; nace con los brazos cortos que crecen después (nada
+  encoge), baja a chorro por la boquilla igual que el del mar, flota con los brazos abiertos (no caídos) y ya no queda una
+  caja invisible tras nacer (`docs/design/pulpo-gigante.md`, `docs/research/pulpo-desarrollo.md`).
+- **Microcosmos revisados y catálogo griego (T14)**: en la República y el Liceo ya se anda por su propio mundo (antes, por
+  los muros invisibles de la Academia), la biblioteca de Aristóteles tiene gradas y se llega a cada estantería; cada
+  puerta se cruza y cada mueble se alcanza (pruebas). Catálogo griego con fuentes (arquitectura, muebles, objetos,
+  colores, distribución de la casa de Olinto y del gimnasio) y salas amuebladas con él: casas de Olinto con su andrón de
+  siete klinai, biblioteca de nichos, talleres, dormitorios comunes, crianza.
 - **Galería en la portada**: «Galería de animales e insectos» bajo la lista de santuarios abre `?morfologia`, con «⌂» para
   volver; se gira y acerca como los mapas 3D (excepción de reglas.md §5.7, `map-gestures.ts`) (`docs/design/morfologia.md`).
 - **Insectos y animales con cara y huesos en las escenas (T9b)**: cerca de la cámara, los 17 insectos gigantes de la

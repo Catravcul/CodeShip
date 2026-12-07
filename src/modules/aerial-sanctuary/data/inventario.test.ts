@@ -17,6 +17,8 @@ import { INSECT_LENGTH, INSECT_SCALE, NAVE_SEASON, airBiome, carbonBiome, naveBi
 import { CRIADERO, ATTRACTANTS } from "./criadero";
 import { REAL_BIOME } from "./bioma-real";
 import { CROWDS } from "./bioma-crowd";
+import { ESCUELA_AREA, JORNADA_MAESTRO, MAESTROS, maestroDeLeccion } from "./maestros";
+import { LECCIONES_ABEJA } from "./abeja-lecciones";
 import { NAVE_TREES, PERCH, branchPerches, navePlants, nearestPlant, plantKeepOut } from "./plantas-nave";
 import { carbonHallGeo, hallGeo } from "../application/biome-life";
 import { TRAINERS } from "./trainers";
@@ -26,8 +28,8 @@ import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { STORY_ROUTE } from "@modules/story/data/ruta";
 import { FLY_GEARS, GRAVITY_CONTROL } from "../domain/gravity-control";
-import { CULTURES, MURAL_SCENES, OLYMPIANS, WALL_ART, wallArt } from "./muros-nave";
-import { ASTEROIDS, PLANETS, milkyWay, skyCharts, solarChart } from "./cielo-nave";
+import { CULTURES, MURAL_SCENES, OLYMPIANS, SKY_FROM_Y, WALL_ART, wallArt } from "./muros-nave";
+import { ASTEROIDS, PLANETS, SKY, facePoint, domePoint, galaxyDome, milkyWay, skyCharts, solarChart } from "./cielo-nave";
 
 /**
  * THE INVENTORY OF SANCTUARY 3 (docs/design/santuario3-estructura.md; Berón 2026-11-28: «utilízalo para detallar en docs
@@ -64,7 +66,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
   });
 
-  it("§3 La nave: otra escena, excavada 40 m bajo el mar, con techo de pirámide que acaba en punta, paneles grandes, jeroglíficos, olímpicos, el rollo de Qingming, un sistema en cada cara y la Vía Láctea con Sagitario A* en la punta", () => {
+  it("§3 La nave: otra escena, excavada 40 m bajo el mar, con techo de pirámide que acaba en punta, paneles grandes, jeroglíficos, olímpicos, el rollo de Qingming y sobre las pinturas la Vía Láctea continua hasta Sagitario A* en la punta, con un sistema en cada cara", () => {
     expect(NAVE.bottomY).toBe(-40);
     expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
     expect((NAVE.apexY - NAVE.wallTopY) / NAVE.half).toBeCloseTo(CORE_DEF.height / CORE_DEF.half, 2);
@@ -97,6 +99,14 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     const mw = milkyWay();
     expect(mw.sgrA).toMatchObject({ x: 0, y: 0 });
     expect(mw.arms.some((a) => a.id === "orion")).toBe(true);
+    // 2026-12-07 13:15 «la zona baja de la pirámide con las pinturas y sobre las pinturas la recreación de la vía láctea»:
+    // one sky from the murals' cornice to the apex, the solar system right where the Sun is in it.
+    expect(SKY.fromY).toBe(SKY_FROM_Y);
+    expect(SKY_FROM_Y).toBe(WALL_ART.register.y1 + WALL_ART.cornice.h);
+    const sun = galaxyDome(mw.sun);
+    const win = domePoint(facePoint(sol.face, 0, SKY.window.s));
+    expect(Math.hypot(sun.x - win.x, sun.y - win.y)).toBeLessThan(1e-9);
+    expect(solarChart().pointers.length).toBe(3);
   });
 
   it("§4 Edificios: los del santuario 1 y los dos de entrenamiento son árboles colosales (glicinias de bloques girados cuyas ramas llegan a 8 m del techo, con racimos rosas); sus pisos y su cima nacen de los muros", () => {
@@ -151,11 +161,13 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(plan.stations.filter((s) => s.kind === "piso").length).toBeGreaterThan(20);
   });
 
-  it("§7 La abeja: su celda colgada bajo la punta (bajo Sagitario A*) y su posadero en el centro libre de la isla, sobre una tarima, con su jardín de helechos", () => {
-    // 2026-12-07 «que se cree en una celda de miel en la punta de la pirámide y que salga desde allí hacia abajo».
-    expect(plan.pupa.cell.apexY).toBe(NAVE.apexY);
-    expect(plan.pupa.cell.top).toBeLessThan(NAVE.apexY);
-    expect(plan.pupa.cell.top - plan.pupa.cell.h).toBeGreaterThan(NAVE.skyY);
+  it("§7 La abeja: su celda flotando en el centro vertical de la pirámide (bajo Sagitario A*) y su posadero en el centro libre de la isla, sobre una tarima, con su jardín de helechos", () => {
+    // 2026-12-07 «que se cree en una celda de miel… y que salga desde allí hacia abajo»; 13:15 «la abeja ya no va en la
+    // punta y pasa a estar en el centro vertical de la pirámide, flotando».
+    const c = plan.pupa.cell;
+    expect(Math.hypot(c.x - HOLLOW.x, c.z - HOLLOW.z)).toBeLessThan(1e-6);
+    expect(c.midY).toBeCloseTo((ISLE.y + NAVE.apexY) / 2, 0);
+    expect(c.top - c.h).toBeGreaterThan(NAVE.skyY);
     const p = area(PUPA_AREA)!;
     expect(Math.hypot(p.centre.x - HOLLOW.x, p.centre.z - HOLLOW.z)).toBeLessThan(1);
     expect(area(PUPA_GARDEN_AREA)).toBeDefined();
@@ -215,7 +227,23 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
         }
   });
 
-  it("§11 Retirado a petición de Berón: la Starship, el andén de los muros, el muelle de la pupa, las ramas de los árboles colosales, la residencia del muro, el criadero de la isla y los gigantes del Carbonífero", () => {
+  it("§10b Los maestros: los insectos gigantes son insecto-humanos artificiales con su jornada y su escuela junto al posadero", () => {
+    // 2026-12-07: «son artificiales con inteligencia humana, ya saben lo que se le enseñará al pulpo, y son los maestros».
+    expect(MAESTROS.length).toBe(airBiome(1).species.filter((s) => s.kind === "animal").length);
+    for (const l of LECCIONES_ABEJA) expect(maestroDeLeccion(l.id), l.id).toBeDefined();
+    for (const q of ["dormir", "desayuno", "entrenar", "yoga", "clase", "comida", "descanso", "cena"]) expect(JORNADA_MAESTRO.some((t) => t.que === q), q).toBe(true);
+    const a = L.areas.find((x) => x.id === ESCUELA_AREA);
+    expect(a).toBeDefined();
+    expect(L.world.floors.some((f) => f.area === ESCUELA_AREA)).toBe(true);
+    expect(Math.hypot(a!.centre.x - HOLLOW.x, a!.centre.z - HOLLOW.z)).toBeLessThan(ISLE.r);
+  });
+
+  it("§11 Retirado a petición de Berón: la Starship, el andén de los muros, el muelle de la pupa, las ramas de los árboles colosales, la residencia del muro, el criadero de la isla, los gigantes del Carbonífero, los discos del cielo, los paneles con respiraderos sobre las pinturas y la celda colgada de la punta", () => {
+    // 2026-12-07 13:15: the discs («se ven aislados») and the vent panels over the murals («se quitarán») give way to one
+    // sky (the walls' panels stop at SKY.fromY: adapters/three/s3-mountain.test.ts); the cell leaves the apex.
+    expect("disc" in SKY).toBe(false);
+    expect(SKY.fromY).toBeLessThan(NAVE.wallTopY);
+    expect(plan.pupa.cell.top).toBeLessThan(NAVE.apexY - 300);
     expect(L.areas.some((a) => /starship/i.test(a.id))).toBe(false);
     // 2026-11-28: «he visto que quedó en anillos de tierra en el borde la pirámide, quitarlo».
     expect(L.world.floors.some((f) => f.area === "entrenamiento:orilla")).toBe(false);

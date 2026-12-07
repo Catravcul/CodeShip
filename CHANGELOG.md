@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **Los poderosos del santuario 1 (T22)**: duelos amistosos «como con un gatito» con el lobo solitario, el oso polar, la
+  morsa, la ballena jorobada, la manada de lobos (6) y la manada de orcas (5, atacan a la vez: la ola), de menos a más
+  poderoso (el poder de Cold Sanctuary con sus aliados); solo juegan relajados o con vínculo (cuidarles con su comida
+  real lo sube); al vincularlos enseñan su hechizo (grimorio) y cuentan en «Poderosos superados n/6»; las orcas abren el
+  santuario 2. «Animales por persona» pasa a 5 por defecto ([duelo-amistoso.md](docs/design/duelo-amistoso.md)).
 - **El grimorio y el mando reorganizado (T23)**: un conmutador abajo en el centro, entre los joysticks (tecla H), cambia
   los botones de la derecha por los hechizos que conoce (icono, nombre, enfriamiento; energía mágica en su anillo); la
   magia común (`modules/magia`: la talla y los 17 hechizos de los insectos, guardados en la partida); los insectos

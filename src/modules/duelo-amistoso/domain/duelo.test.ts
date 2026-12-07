@@ -153,3 +153,52 @@ describe("el duelo amistoso: jugar como con un gatito (Berón 2026-12-07 16:30)"
     expect(run()).toEqual(run());
   });
 });
+
+describe("ampliaciones para las criaturas poderosas del santuario 1 (T22, opcionales)", () => {
+  /** Una osa: un zarpazo que se bloquea y una embestida demasiado pesada para bloquearla (solo se esquiva o se recibe). */
+  const osa: CriaturaDuelo = {
+    ...gatito,
+    id: "osa",
+    gusta: "juego",
+    premio: "un trozo de foca",
+    ataques: [
+      { id: "zarpazo", nombre: "Zarpazo", tipo: "golpe", fuerza: 0.1, aviso: 1, lado: "izquierda" },
+      { id: "embestida", nombre: "Embestida", tipo: "golpe", fuerza: 0.15, aviso: 1.2, lado: "frente", bloqueable: false },
+    ],
+  };
+
+  it("un golpe no bloqueable (todo su peso) no se para con bloquear: se esquiva o se recibe", () => {
+    const d = new DueloAmistoso(osa);
+    hastaAviso(d);
+    expect(d.actuar("bloquear")).toMatchObject({ como: "bloqueado" });
+    hastaAviso(d);
+    expect(d.ataque?.def.id).toBe("embestida");
+    expect(d.actuar("bloquear")).toMatchObject({ como: "golpe" });
+    hastaAviso(d);
+    d.actuar("bloquear");
+    hastaAviso(d);
+    expect(d.ataque?.def.id).toBe("embestida");
+    expect(d.actuar("esquivar-derecha")).toMatchObject({ como: "esquivado" });
+  });
+
+  it("lo que más le gusta vale más: la misma respuesta le satisface más que a quien no la prefiere", () => {
+    const a = new DueloAmistoso(osa);
+    const b = new DueloAmistoso({ ...osa, gusta: undefined });
+    a.actuar("juego");
+    b.actuar("juego");
+    expect(a.estado.satisfaccion).toBeGreaterThan(b.estado.satisfaccion);
+    // Las demás, igual.
+    const c = new DueloAmistoso(osa);
+    const e = new DueloAmistoso({ ...osa, gusta: undefined });
+    c.actuar("caricia");
+    e.actuar("caricia");
+    expect(c.estado.satisfaccion).toBeCloseTo(e.estado.satisfaccion);
+  });
+
+  it("sin las ampliaciones todo es como antes (los golpes se bloquean, nada gusta más)", () => {
+    expect(new DueloAmistoso(gatito).criatura.gusta).toBeUndefined();
+    const d = new DueloAmistoso(gatito);
+    hastaAviso(d);
+    expect(d.actuar("bloquear")).toMatchObject({ como: "bloqueado" });
+  });
+});

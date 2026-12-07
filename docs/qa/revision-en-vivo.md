@@ -5,9 +5,9 @@ Berón) y cuándo. Generado de los catálogos y de `src/modules/qa-vivo/data/rev
 como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regenera con
 `REVISION_ESCRIBIR=1 npx vitest run src/modules/qa-vivo`. Una prueba falla si este archivo no está al día.
 
-**Revisado: 34 de 233.**
+**Revisado: 35 de 234.**
 
-## Sistema (22/23)
+## Sistema (23/24)
 
 | Qué | Revisado | Lo visto |
 | --- | --- | --- |
@@ -34,6 +34,7 @@ como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regene
 | El grimorio: su conmutador entre los joysticks y los botones de hechizos con su enfriamiento (T23) | 2026-12-07 | Santuario 3: el conmutador abre el grimorio, la derecha pasa a Talla y, con 10 insectos superados, a sus hechizos en dos páginas; Talla la hace crecer ×2,5 con el anillo violeta y su enfriamiento de 8 s sobre el botón; H lo cierra. Santuario 1: «Grimorio vacío». Sin solapes de 375 px a escritorio, en vertical y horizontal |
 | El hechizo de talla de los insectos encargados al entrar y salir de su puesto (T23) | 2026-12-07 | El avispón sale de su puesto del centro médico a talla humana por los caminos del piso y crece en el aire delante del piso con el anillo y las chispas; luego se va volando |
 | Las marchas en L y R al correr, nadar y volar; Misiones y Ajustes a la izquierda (T23) | 2026-12-07 | Corriendo en el 3, R sube a x3 (19,5 m/s) mientras se mueve; nadando en el mar del 1, L y R son «Marcha de nado» y R R llega a x6 (13,2 m/s); Misiones y Ajustes en el anillo de la izquierda |
+| Los duelos amistosos con los seis poderosos del santuario 1, solos y en grupo (T22) | 2026-12-07 | Santuario 1: el oso polar salvaje cazando un reno no juega; relajado, «Cuidar al oso polar» sube el vínculo y «Duelo amistoso»: se alza, zarpazos y embestida, vinculado y tumbado, «Olfato del oso» en el grimorio, 2/6 guardado. Nadando: la manada de orcas (4 sin la cría) en arco con el aro de tu cariño, la ola de todas a la vez, vinculadas 4/4, «Eco de orca», 6/6 y se abre el santuario 2 |
 
 ## Animación (6/121)
 

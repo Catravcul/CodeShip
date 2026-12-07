@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HECHIZOS, HECHIZOS_INSECTOS, TALLA, hechizoQueEnsena } from "./hechizos";
+import { HECHIZOS, HECHIZOS_INSECTOS, HECHIZOS_PODEROSOS_S1, TALLA, hechizoQueEnsena } from "./hechizos";
 import { TALLA_HUMANA } from "../domain/talla";
 
 describe("el catálogo de hechizos", () => {
@@ -23,5 +23,12 @@ describe("el catálogo de hechizos", () => {
     expect(hechizoQueEnsena("avispon")?.nombre).toBe("Centinela");
     expect(hechizoQueEnsena("nadie")).toBeUndefined();
     expect(TALLA_HUMANA.value).toBe(1.85);
+  });
+
+  it("cada poderoso del santuario 1 enseña uno al quedar vinculado (T22)", async () => {
+    const { PODEROSOS } = await import("@modules/sanctuary-one/data/poderosos");
+    expect(HECHIZOS_PODEROSOS_S1).toHaveLength(PODEROSOS.length);
+    for (const p of PODEROSOS) expect(hechizoQueEnsena(p.id)?.santuario, p.id).toBe(1);
+    expect(hechizoQueEnsena("orcas")?.nombre).toBe("Eco de orca");
   });
 });

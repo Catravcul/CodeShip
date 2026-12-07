@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LEVELS } from "../data/levels";
-import { levelChoices, OPENED, SOON } from "./level";
+import { levelChoices, OPENED, openedText, SOON } from "./level";
 
 describe("the six levels of the start screen", () => {
   it("are the sanctuaries 1 to 6 in order, each with a name, a description and a source", () => {
@@ -55,5 +55,13 @@ describe("a sanctuary opened by surpassing the last one's most powerful creature
     // The others as before.
     expect(c.find((x) => x.number === 5)!.locked).toBe(SOON);
     expect(levelChoices(LEVELS).find((x) => x.number === 4)!.opened).toBeUndefined();
+  });
+
+  it("sanctuary 2, opened by a game of 1 that surpassed its powerful ones (T22), says who opened it", () => {
+    const s2 = levelChoices(LEVELS, undefined, [2]).find((x) => x.number === 2)!;
+    expect(s2.opened).toBe(true);
+    expect(s2.locked).toBe(openedText(2));
+    expect(openedText(2)).toMatch(/poderosos del santuario 1/);
+    expect(openedText(4)).toBe(OPENED);
   });
 });

@@ -26,7 +26,12 @@ const LEVEL: Readonly<Record<string, Trophic>> = {
   Bear: "apice", Wolf: "apice", Orca: "apice",
 };
 
-const MIN_VIABLE: Readonly<Record<string, number>> = { ArcticFox: 4 };
+/**
+ * The smallest group a species keeps. The orca's is ours (T22, Berón 18:31: the packs at a real size): a pod of 5, the
+ * low end of the pack-ice orcas that hunt seals together (Pitman & Durban 2012, Mar Mamm Sci 28:16: up to seven abreast
+ * for the wave); Cold Sanctuary's plan, weighing them 0,1 per person, gives only 2.
+ */
+const MIN_VIABLE: Readonly<Record<string, number>> = { ArcticFox: 4, Orca: 5 };
 
 /**
  * The tables a sanctuary shares its animals out by (PopulationPlan's): each species' weight per human, its trophic

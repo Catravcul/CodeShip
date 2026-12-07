@@ -43,7 +43,7 @@ import { model } from "@modules/sanctuary-one/data/catalog";
 import { areaCategory, capAt, CAPS } from "@modules/sanctuary-one/data/area-kinds";
 import { MISSIONS, type Mission } from "@modules/sanctuary-one/data/misiones";
 import { missionState, rosterOf } from "@modules/sanctuary-one/domain/workday-missions";
-import { GuideArrow, GuideWindow, planLabel, planRect, planUnit } from "./ui/mission-guide";
+import { GuideArrow, GuideWindow, planLabel, planRect, planUnit, type GuideStep } from "./ui/mission-guide";
 import { GuideBeacon } from "./adapters/three/guide-beacon";
 import { planBox } from "@modules/missions/domain/guia";
 import { applyReward, procedureReto, retoTag, retosFor, type Reto } from "@modules/sanctuary-one/application/challenges";
@@ -72,6 +72,8 @@ import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
 import { ACCELERATE_X, SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { GrimorioJugadora } from "./grimorio-jugadora";
 import { chooseReto, offerReto } from "./ui/interaction";
+import { PoderososPlay } from "./s1-poderosos";
+import { hechizoQueEnsena } from "@modules/magia/data/hechizos";
 import { focusReto, retoVisual, sheetLens as lens } from "./adapters/three/interior/reto-focus";
 import { mapGestures } from "./ui/map-gestures";
 import { sheetBand } from "./ui/sheet-band";
@@ -369,6 +371,10 @@ function moveAnimals(dt: number): void {
   // they do (fauna/domain/gesto-conducta.ts: swimming in the sea, grazing, watching, resting…).
   world.pool.empezar(camera.position, wildT);
   for (const { herd, index, it } of world.animals) {
+    if (poderosos.hides(it)) {
+      herd.hide(index);
+      continue;
+    }
     const t = wildT + index * 0.37;
     const a = wild.get(it);
     if (a) herd.pose(index, a.x, a.y, a.z, a.yaw, t, a.moving, a.scale, gestoDeConducta({ nada: it.area === "mar", mueve: a.moving, haciendo: a.intent?.doing ?? a.act?.mode }));
@@ -390,6 +396,20 @@ avatar.root.scale.setScalar(0.92);
 const rig = new THREE.Group();
 rig.add(avatar.root);
 scene.add(rig);
+// The powerful ones (T22, s1-poderosos.ts): the friendly duel with the bear, the walrus, the whales, the wolves and the orcas.
+const poderosos = new PoderososPlay(root, scene, world.animals, wild, avatar, rig, {
+  say: (t, sec) => say(t, sec),
+  waterTop: (x, y, z) => (body.motion === "agua" ? waterAt(near(x, z), x, y, z)?.yTop : undefined),
+  zoom: (dir) => walker.holdZoom(dir),
+  backToPad: () => GamePad.use(root, "santuario-1", padSetup),
+  mark: () => autoSave.mark("reto"),
+  aprender: (quien) => {
+    const h = hechizoQueEnsena(quien);
+    if (!h || !grimorio.aprender(h.id)) return undefined;
+    GamePad.refreshGrimorio();
+    return h.nombre;
+  },
+});
 const myCarpet = carpetMesh(0x2f7f8f);
 rig.add(myCarpet);
 /** Flying on a carpet now («Ir» between floors and buildings). */
@@ -707,10 +727,12 @@ function openMissions(): void {
   const order = missionOrder();
   const mine = new Set(rosterOf(day, MISSIONS).values());
   const active = activeMission();
+  // After them, the powerful ones (T22): «Poderosos superados n/5», in order, «Ir» to each.
+  const pod = poderosos.steps(body);
   missionsWindow.open({
-    title: `Misiones · día ${day + 1} · ${hourText(hour)}`,
+    title: `Misiones · día ${day + 1} · ${hourText(hour)} · ${pod.title}`,
     plan: s1Plan,
-    steps: order.map((ms) => {
+    steps: order.map((ms): GuideStep => {
       const st = missionState(ms.id, day, hour, MISSIONS, doneToday);
       const r = REWARD_OF(ms);
       const { it, area } = missionAt.get(ms.id)!;
@@ -724,10 +746,33 @@ function openMissions(): void {
         locked: st.open ? undefined : st.why,
         go: here ? "Hacer" : "Ir",
       };
-    }),
+    }).concat(pod.steps),
     me: { x: body.x, z: body.z },
-    onGo: (i) => doMission(order[i]!),
+    onGo: (i) => {
+      if (i < order.length) return doMission(order[i]!);
+      missionsWindow.close();
+      irPoderoso(pod.where[i - order.length]);
+    },
   });
+}
+/** Next to one of the powerful ones (the missions window's «Ir»): on the ice beside the land ones, swimming beside the sea ones. */
+function irPoderoso(w: { x: number; y: number; z: number } | undefined): void {
+  if (!w) return say("No está cerca ahora", 3);
+  // The walk index looks round the height asked (she may be up a tree).
+  nearY = w.y;
+  for (const r of [4, 5.5, 7, 9, 12, 16, 22]) {
+    for (let a = 0; a < 16; a++) {
+      const x = w.x + Math.cos((a * Math.PI) / 8) * r;
+      const z = w.z + Math.sin((a * Math.PI) / 8) * r;
+      const b = placeAt(near(x, z), x, w.y + 0.01, z) ?? placeAt(near(x, z), x, w.y + 0.5, z);
+      if (b && Math.abs(b.y - w.y) < 6) {
+        body = b;
+        yaw = Math.atan2(x - w.x, z - w.z);
+        return;
+      }
+    }
+  }
+  say("No hay sitio junto a él ahora", 3);
 }
 const missionArrow = new GuideArrow(ui);
 const missionBeacon = new GuideBeacon(1.5);
@@ -927,12 +972,14 @@ function updateAtHand(dt: number): void {
   const st = t || challenge || picker.isOpen || auto || flying ? undefined : carpets.at(body.x, body.y, body.z);
   // On the Residencia's crown: the pillow war's treasures (s1-castillos.ts).
   const war = t || st || challenge || picker.isOpen ? undefined : crownPlay.offer(body);
-  const ini = challenge || picker.isOpen ? undefined : (iniciacionAqui() ?? (t || st ? undefined : pulpoAqui()));
+  // Near a powerful one that would play or be cared for, that comes before its own challenges (s1-poderosos.ts).
+  const pod = challenge || picker.isOpen ? undefined : poderosos.offer(body, iniciada(INICIACION, iniciacion));
+  const ini = challenge || picker.isOpen ? undefined : (iniciacionAqui() ?? (pod?.fuerte ? pod : t || st ? undefined : (pulpoAqui() ?? pod)));
   if (t?.i === atHand?.i && (t === undefined) === (atHand === undefined) && st === station && war?.label === warLabel && ini?.label === iniLabel) return;
   atHand = t;
   warLabel = war?.label;
   iniLabel = ini?.label;
-  if (ini) return RootMenu.interact({ icon: ICON.machine, label: ini.label, onClick: () => ((reachT = 0), ini.run()) });
+  if (ini) return RootMenu.interact({ icon: ("icon" in ini ? (ini.icon as string) : undefined) ?? ICON.machine, label: ini.label, onClick: () => ((reachT = 0), ini.run()) });
   station = st ?? (carpetsWindow.visible ? station : undefined);
   carpets.station = station;
   if (st) RootMenu.interact(carpets.button(st, () => stationChoices(st)));
@@ -1275,6 +1322,9 @@ function openReto(r: Reto, done?: (ok: boolean) => void, at?: RetoAt, onStep?: (
 const settingsPanel = new SettingsPanel(root);
 settingsPanel.addRow({ id: "s1-inicio", label: "Pantalla de inicio", help: "Vuelve a la pantalla de inicio para elegir otro santuario o partida (el santuario 1 empieza de nuevo al volver)", value: () => "Ir", next: () => location.reload() });
 settingsPanel.onClose = () => avatar.pose("stand");
+/** Her grimorio (T23): in sanctuary 1 she does not grow (`estrecho`); the powerful ones teach her their spells (T22). */
+const grimorio = new GrimorioJugadora(scene, { say, estrecho: () => true, libre: () => !challenge && !poderosos.active }, (playSession().resume?.state as TerrestreState | undefined)?.grimorio);
+grimorio.g.alAprender = () => autoSave.mark("reto");
 const padSetup: Parameters<typeof GamePad.use>[2] = {
   // The left Joy-Con's D-pad: ↑ / ↓ zoom (Berón: «los de zoom podrían ser los de la izquierda»).
   zoom: (dir) => walker.holdZoom(dir),
@@ -1316,8 +1366,8 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
       showRunGears(true);
     }),
   ],
-  // The grimorio (T23): the same switch as in sanctuary 3; here she knows no spells yet (the magic comes in sanctuary 3).
-  grimorio: new GrimorioJugadora(scene, { say, estrecho: () => true, libre: () => !challenge }).pad(),
+  // The grimorio (T23): the same switch as in sanctuary 3; here, the spells the powerful ones teach her (T22).
+  grimorio: grimorio.pad(),
 };
 const pad = GamePad.use(root, "santuario-1", padSetup);
 /** Swimming, the swim's gears on L and R and over the stick; on foot with Correr on, the sprint's; else they are free. */
@@ -1338,7 +1388,7 @@ function syncRunButton(): void {
 let climbCheck = 0;
 
 function frameFree(dt: number): void {
-  if (challenge || settingsPanel.visible) return;
+  if (challenge || settingsPanel.visible || poderosos.active) return;
   // Down a slide: gravity along its tube, nothing else moves her (s1-castillos.ts).
   const rode = crownPlay.rideFrame(dt, body);
   if (rode) {
@@ -1362,6 +1412,8 @@ function frameFree(dt: number): void {
 
 function updateCamera(dt: number): void {
   const look = walker.look(dt);
+  // In the friendly duel: side on to her and them (s1-poderosos.ts).
+  if (poderosos.camera(camera, look.yaw, look.pitch)) return;
   yaw += look.yaw;
   pitch = Math.max(-1.3, Math.min(1.3, pitch + look.pitch));
   const jump = walk.jump;
@@ -1433,6 +1485,8 @@ function frame(now: number): void {
   // Going into the simulation machine: her way in and the orbiting camera, nothing else moves her.
   if (!simTanks.frame(dt, camera, rig, avatar)) {
     frameFree(dt);
+    poderosos.frame(dt);
+    grimorio.frame(dt, body);
     if (!steps.frame(dt, camera, rig, avatar)) updateCamera(dt);
   }
   const next = hour + (24 * dt) / S1_DAY_REAL_S;
@@ -1501,12 +1555,19 @@ if (session.resume) {
   iniciacion = new Set(st.iniciacion ?? INICIACION.map((q) => q.id));
   if (st.pulpoK !== undefined) PULPO.k = st.pulpoK;
   pulpos = st.pulpos ?? [];
+  poderosos.superados = new Set(st.poderosos ?? []);
+  poderosos.vinculos = new Map(Object.entries(st.vinculos ?? {}));
+  // Games saved before the grimorio held them: the spells of the powerful ones already bonded.
+  for (const id of poderosos.superados) {
+    const h = hechizoQueEnsena(id);
+    if (h) grimorio.aprender(h.id);
+  }
   say(`Partida ${session.resume.id} recuperada: ${session.resume.summary.place}`, 5);
 } else setTimeout(() => say("Eres nueva en el santuario: empieza tu iniciación en el hospital (＋ Misiones)", 8), 2500);
 function saveNow(): boolean {
   autoSave.saved(performance.now() / 1000);
   if (!slot || micro) return false;
-  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() }, iniciacion: [...iniciacion], pulpoK: PULPO.k, pulpos };
+  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() }, iniciacion: [...iniciacion], pulpoK: PULPO.k, pulpos, poderosos: [...poderosos.superados], vinculos: Object.fromEntries(poderosos.vinculos), grimorio: grimorio.g.snapshot() };
   const r = book.save(slot, { level: TERRESTRE_LEVEL, boardDay: day, summary: { vehicle: "Santuario 1", place: areaById.get(body.area)?.label ?? "Hielo" }, state });
   return r.ok;
 }
@@ -1515,5 +1576,5 @@ setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
 document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
 window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, get pulpos() { return pulpos; }, set pulpos(v: readonly PulpoMiembro[]) { pulpos = v; }, pulpoAqui, octopuses, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get pulpos() { return pulpos; }, set pulpos(v: readonly PulpoMiembro[]) { pulpos = v; }, pulpoAqui, octopuses, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

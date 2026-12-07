@@ -284,3 +284,16 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Cómo seguir:** `npx vitest run src/modules/fauna src/modules/aerial-sanctuary/application/biome-routine.test.ts`; en
   vivo `?morfologia=markhor&gesto=correr`; fuera, `codeshipS3.biome.view.pool.apagado = true` compara con antes.
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-07 — T20 conductas-nuevas
+
+- **Rama / worktree:** `t20-conductas-nuevas` en `../codeship-t20-conductas-nuevas`, PR #74 hacia `integracion`, sin fusionar.
+- **Hecho:** 141 conductas de las 26 especies de T19a/b (`conductas-s1-mas.ts`, `conductas-s3-mamiferos.ts`,
+  `conductas-s3-aves.ts`), acciones `embestir` y `abalanzarse`, 11 accesorios nuevos, págalo y morena con forma propia,
+  pulpo dormido enroscado, cámara de la galería centrada (pingüinos), alas plegadas pegadas al costado (`vertebrado.ts`).
+  Docs: [morfologia.md](design/morfologia.md) §Conductas, «Las especies de T19a y T19b (T20)».
+- **Pendiente:** las hembras de las cabras no tienen conductas propias en la galería (salen en las del macho); la liebre
+  erguida (boxeo) se ve tiesa como un palo; las alas plegadas nuevas no se han mirado fuera, en la montaña del santuario 3.
+- **Cómo seguir:** `npx vitest run src/modules/fauna/data/morfologia`; en vivo
+  `codeshipMorfologia.conducta("buey-almizclero", "circulo", 7)`.
+- **Procesos:** ninguno corriendo.

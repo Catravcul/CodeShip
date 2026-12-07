@@ -364,8 +364,9 @@ serían animaciones que incorporarían a más individuos, ¿no?».
 | --- | --- |
 | `…/morfologia/conductas.ts` | el modelo: `Categoria` (crianza, defensa, caza, social, puesta y parto, sueño, nido y refugio, nacimiento, metamorfosis, alimentación), `Conducta` (descripción, fuente con etiqueta, medio, duración, momentos que se narran), `Actor` (papel, especie de la librería o `Forma` simple, tamaño), `Paso` (acción, sitio, rumbo, cabeceo, escala, visible) y `estadoActor` (interpola) |
 | `…/conductas-s1.ts`, `…/conductas-insectos.ts` | los datos: 43 conductas del santuario 1 y el pulpo, 92 de los 17 insectos |
+| `…/conductas-s1-mas.ts`, `…/conductas-s3-mamiferos.ts`, `…/conductas-s3-aves.ts` | T20: 48 de los ocho de T19a, 41 de los mamíferos y 52 de las aves de T19b |
 | `…/conductas-catalogo.ts` | `CONDUCTAS`, `conductasDe`, `conductaDe`, `enCategoria` (T20 añade aquí una línea por archivo nuevo) |
-| `…/conductas-poses.ts` | `poseAccion`: los gestos y las acciones nuevas (dormir, tumbado, mamar, excavar, morder, erguido, luchar, saltar, coletazo, danzar, vibrar, poner, acicalar, incubar, escupir, amenaza, quieto), dentro de los rangos |
+| `…/conductas-poses.ts` | `poseAccion`: los gestos y las acciones nuevas (dormir, tumbado, mamar, excavar, morder, erguido, luchar, saltar, coletazo, danzar, vibrar, poner, acicalar, incubar, escupir, amenaza, quieto; y de T20, embestir y abalanzarse), dentro de los rangos |
 | `src/adapters/three/morfologia-escena.ts` | `EscenaConducta`: todo el reparto, su medio y la secuencia |
 | `…/conductas.test.ts` | la prueba (abajo) |
 
@@ -419,9 +420,54 @@ especie en lo social, huevo, fase y adulto en la metamorfosis); las crías menor
 que pidió Berón; cada metamorfosis con las fases de la librería. Y las poses: ninguna acción fuera de rango, dormir cierra los ojos (un
 solo ojo los cetáceos), la madre tumbada de lado, el oso erguido, el contoneo de la abeja.
 
-**Pendiente:** las conductas de las especies nuevas (T20, con T19a/b); el págalo y la morena,
-siluetas; el pulpo es más grande que su cueva al dormir (sus brazos no se recogen del todo, `posePulpo`); las crías de
-insecto en la colonia de la nave siguen sin usar estas escenas.
+**Pendiente:** las crías de insecto en la colonia de la nave siguen sin usar estas escenas; las hembras de las cabras
+(`ibice-hembra`…) salen en las conductas del macho pero no tienen las suyas en la galería.
+
+### Las especies de T19a y T19b (T20)
+
+![Una conducta por especie de T20: la morsa que se iza con los colmillos, los lobos tras los bueyes, el zorro ártico de cabeza en la nieve, las liebres que boxean, la migración del reno, el círculo del buey almizclero, el Adelia que roba una piedra, el emperador que pasa el huevo, los íbices que chocan, el markhor que ramonea de pie, el bharal inmóvil en el risco, la marmota centinela, el almiar de la pika, la ardilla que planea, los cachorros del zorro, el leopardo ladera abajo, el quebrantahuesos con el hueso, los buitres en la carroña, el nido del águila, el cernícalo que se cierne, las acrobacias de las chovas, el treparriscos en la pared, el cortejo de la perdiz, la colonia de palomas y la de vencejos, y los ánsares en uve](../screenshots/morfologia-conductas-t20.jpg)
+
+141 conductas más (276 en total), de las 26 especies que pasaron T19a y T19b, cada una con al menos cinco de cuatro
+categorías o más y su fuente (real con su URL o su año; supuesto cuando el dato es de una especie pariente o nuestro, y
+lo dice): `conductas-s1-mas.ts` (48: morsa, lobo y zorro árticos, liebre ártica, reno, buey almizclero, pingüinos de
+Adelia y emperador), `conductas-s3-mamiferos.ts` (41: íbice, markhor, bharal, marmota, pika, ardilla voladora, zorro rojo,
+leopardo) y `conductas-s3-aves.ts` (52: quebrantahuesos, buitre, águila, cernícalo, chova, treparriscos, perdiz, paloma,
+vencejo, ánsar). Lo especializado: el **círculo** del buey almizclero con los terneros dentro y uno que sale a embestir
+(NPS); la manada de lobos que pone a prueba a los bueyes (Mech 2007) y la ceba regurgitada (Mech 1999); el zorro ártico
+que **salta de cabeza** a la nieve (acción `abalanzarse`), sigue al oso y tiene la camada más grande de los carnívoros;
+la liebre que **boxea** y huye sobre las patas traseras; la migración del reno, el parto sincronizado y el liquen bajo la
+nieve; la morsa que se iza con los colmillos («Odobenus»), duerme a flote con las bolsas de la garganta y sorbe almejas;
+el emperador que **pasa el huevo** a los pies del macho, lo incuba 65 días sin comer, la **tortuga** que se turna y la
+«leche» del esófago; el Adelia que **roba piedras** (Levick 1914), la exhibición extática y el borde del hielo con la
+foca leopardo; los machos de íbice, markhor y bharal que **chocan los cuernos** (acción `embestir`; el markhor los traba y
+retuerce); las cabras en **riscos** (forma `risco` con tres repisas, `repisa(M, k)`), el bharal inmóvil camuflado, el
+markhor que ramonea de pie; la marmota **centinela** que silba y la familia que hiberna junta; el **almiar** de la pika;
+la ardilla que planea hasta su cueva y come agujas de pino (Zahler y Khan 2003); el zorro rojo que salta orientado al
+nordeste (Červený 2011) y entierra la comida; el leopardo que caza **ladera abajo**, marca las rocas y se tapa con la
+cola; el quebrantahuesos que **suelta los huesos** sobre su losa y se tiñe en barro rojo (Negro 1999); los buitres en la
+carroña; la danza en el cielo del águila; el cernícalo que **se cierne** y ve la orina del topillo en ultravioleta
+(Viitala 1995); el treparriscos que trepa a saltitos; la perdiz que sube comiendo y baja planeando; la leche de buche de
+la paloma; el vencejo que **duerme volando** 200 días (Liechti 2013) y pega el nido con saliva; los ánsares que cruzan
+el Himalaya **en uve**, de noche y en montaña rusa (Hawkes 2011, Bishop 2015).
+
+**Accesorios nuevos** (`morfologia-escena.ts`): risco con repisas, madriguera, almiar, hueso (gira al caer), carcasa de
+ungulado, nido de palos y nido de hierba, piedra, almejas, pino, enjambre de insectos, liquen; el **págalo** con forma
+propia (alas de dos tramos con la mancha blanca, pico ganchudo) y la **morena** (anguila con aleta dorsal y boca abierta,
+que ondula), que antes eran siluetas. Donde la presa no está en la librería se usa la figura de otra a su tamaño real y
+lo dice su nombre (el lemming y el topillo con la de la pika, la foca leopardo con la de Weddell).
+
+**Arreglos de paso.** El pulpo dormido recoge del todo los brazos (salen casi en horizontal y se enroscan bajo el cuerpo:
+`enroscado` en `conductas-poses.ts`) y cabe de sobra en su cueva. La galería centra la cámara en la figura (`centroY`): la
+cabeza de los pingüinos ya no se corta; y en las conductas encuadra con algo más de margen. Las **alas plegadas** de las
+aves (`vertebrado.ts`) quedan pegadas al costado: la plegadura es más cerrada (húmero 1,5, antebrazo −2,95, mano 2,85,
+`ALA_PLEGADA`; los rangos se abren lo mismo al volar), el antebrazo es más estrecho y las **secundarias** son una pluma con
+bisagra que plegada gira hacia atrás y se estrecha (`plegado`), y al volar se abre (`plumas` en `gestos-mas.ts`). Lo más
+ancho de un ala plegada pasó de 4,8 a 1,9 veces el medio ancho del torso en el águila (de 5,2 a 2,1 en el buitre).
+
+**La prueba** añade las 26 especies a la de cinco conductas y cuatro categorías, y «las especializadas de T20»: el círculo
+con terneros y lobos, la manada, el salto del zorro, el boxeo, la migración y el parto del reno, la morsa en el témpano,
+el huevo sobre los pies y la tortuga, la piedra robada, los choques de cuernos, el risco, la marmota erguida, el almiar,
+el planeo, el leopardo y el bharal, el hueso, la carroña, el cernido, el vencejo que duerme y la uve de los ánsares.
 
 ## Para T10
 

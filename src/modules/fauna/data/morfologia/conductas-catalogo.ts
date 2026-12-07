@@ -1,13 +1,16 @@
 import { CONDUCTAS_INSECTOS } from "./conductas-insectos";
 import { CONDUCTAS_S1 } from "./conductas-s1";
+import { CONDUCTAS_S1_MAS } from "./conductas-s1-mas";
+import { CONDUCTAS_S3_MAMIFEROS } from "./conductas-s3-mamiferos";
+import { CONDUCTAS_S3_AVES } from "./conductas-s3-aves";
 import type { Categoria, Conducta } from "./conductas";
 
 /**
  * TODAS LAS CONDUCTAS (T18; docs/design/morfologia.md §Conductas): las de los 17 insectos de la nave, los animales del
- * santuario 1 y el pulpo. Las de las especies nuevas de T19a y T19b las añadirá T20 en sus propios archivos, con una
- * línea aquí.
+ * santuario 1 y el pulpo; y (T20) las de las especies de T19a (`conductas-s1-mas.ts`) y de T19b, los mamíferos y las
+ * aves de fuera del santuario 3 (`conductas-s3-mamiferos.ts`, `conductas-s3-aves.ts`).
  */
-export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS];
+export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES];
 
 const POR_ESPECIE = new Map<string, Conducta[]>();
 for (const c of CONDUCTAS) {

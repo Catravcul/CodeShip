@@ -104,7 +104,21 @@ export type Forma =
   | "crisalida"
   | "exuvia"
   | "nieve"
-  | "pagalo";
+  | "pagalo"
+  // T20: los accesorios de las especies de T19a/b.
+  | "morena"
+  | "risco"
+  | "madriguera"
+  | "almiar"
+  | "hueso"
+  | "carcasa"
+  | "nido-palos"
+  | "nido-hierba"
+  | "piedra"
+  | "almejas"
+  | "arbol"
+  | "enjambre"
+  | "liquen";
 
 /** Las formas de las fases de los insectos: mínimas hasta T19a. */
 export const FORMAS_MINIMAS: ReadonlySet<Forma> = new Set(["larva", "oruga", "ninfa", "pupa", "crisalida", "exuvia"]);
@@ -112,7 +126,9 @@ export const FORMAS_MINIMAS: ReadonlySet<Forma> = new Set(["larva", "oruga", "ni
 /**
  * Qué hace un actor. Los gestos de la librería (`gestos.ts`) y las acciones de las conductas (`conductas-poses.ts`):
  * dormir, tumbarse a amamantar, mamar, excavar, morder, erguirse, luchar, saltar fuera del agua, golpear con la cola,
- * danzar, vibrar, poner huevos, acicalarse, incubar, escupir aceite, amenazar, quedarse quieto. Las cosas (formas)
+ * danzar, vibrar, poner huevos, acicalarse, incubar, escupir aceite, amenazar, quedarse quieto; y (T20) embestir con
+ * la cabeza baja (las cabras y el buey almizclero chocan los cuernos) y abalanzarse en arco (el zorro que cae de cabeza
+ * en la nieve). Las cosas (formas)
  * hacen lo suyo: quieto, latir, abrirse (eclosionar), retorcerse, ondear, nadar, crecer.
  */
 export type AccionExtra =
@@ -132,11 +148,13 @@ export type AccionExtra =
   | "incubar"
   | "escupir"
   | "amenaza"
-  | "quieto";
+  | "quieto"
+  | "embestir"
+  | "abalanzarse";
 export type AccionForma = "quieto" | "latir" | "abrir" | "retorcerse" | "ondear" | "nadar";
 export type Accion = GestoId | AccionExtra | AccionForma;
 
-export const ACCIONES_EXTRA: readonly AccionExtra[] = ["dormir", "tumbado", "mamar", "excavar", "morder", "erguido", "luchar", "saltar", "coletazo", "danzar", "vibrar", "poner", "acicalar", "incubar", "escupir", "amenaza", "quieto"];
+export const ACCIONES_EXTRA: readonly AccionExtra[] = ["dormir", "tumbado", "mamar", "excavar", "morder", "erguido", "luchar", "saltar", "coletazo", "danzar", "vibrar", "poner", "acicalar", "incubar", "escupir", "amenaza", "quieto", "embestir", "abalanzarse"];
 export const ACCIONES_FORMA: readonly AccionForma[] = ["quieto", "latir", "abrir", "retorcerse", "ondear", "nadar"];
 
 /** Un paso de la secuencia de un actor: desde `t` hace esto; posición, rumbo y tamaño se interpolan hasta el siguiente. */

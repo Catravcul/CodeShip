@@ -140,6 +140,10 @@ export interface AveSpec extends Base {
 type Add = (h: Omit<Hueso, "lado" | "reposo" | "centro"> & Partial<Pick<Hueso, "lado" | "reposo" | "centro">>) => void;
 type R = readonly [V3, V3];
 const rg = (min: V3, max: V3): R => [min, max];
+/** El ala plegada del ave (rad, alrededor del eje vertical): el húmero atrás, el antebrazo adelante, la mano atrás. */
+const ALA_PLEGADA = [1.5, -2.95, 2.85] as const;
+/** Lo que giran las secundarias plegadas: lo que el antebrazo plegado apunta hacia delante. */
+const SECUNDARIAS_PLEGADAS = -(ALA_PLEGADA[0] + ALA_PLEGADA[1]);
 
 function lista(): { hs: Hueso[]; add: Add } {
   const hs: Hueso[] = [];
@@ -399,14 +403,19 @@ export function ave(sp: AveSpec): Morfologia {
     const L = LADO(s);
     add({ id: `escapula-${L}`, padre: "columna-0", rol: "escapula", lado: s, en: [s * T.w * 0.3, T.h * 0.3, T.l * 0.25], tam: [T.w * 0.1, T.h * 0.15, T.l * 0.3], color: "plumas" });
     // Plegada: el húmero atrás, el antebrazo adelante y la mano atrás, contra el cuerpo.
-    const ala = (id: string, rol: Rol, padre: string, en: V3, l: number, c: number, y: number, extra: R): void =>
-      add({ id: `${id}-${L}`, padre, rol, lado: s, en, reposo: [0, s * y, 0], centro: [s * l / 2, 0, -c * 0.3], tam: [l, 0.02, c * 0.35], color: "plumas", rango: espejo(extra, s) });
-    ala("humero", "humero", `escapula-${L}`, [s * T.w * 0.1, 0, 0], hum, ch, 1.35, rg([-0.3, -1.6, -1.1], [0.3, 0.2, 1.1]));
-    ala("radio-cubito", "radio-cubito", `humero-${L}`, [s * hum, 0, 0], rad, cr, -2.6, rg([-0.2, -0.1, -0.4], [0.2, 2.7, 0.4]));
-    ala("mano", "mano", `radio-cubito-${L}`, [s * rad, 0, 0], man, cm, 2.5, rg([-0.2, -2.6, -0.5], [0.2, 0.1, 0.5]));
+    // El antebrazo, más estrecho (T20): plegado apunta adelante y su borde de atrás asomaba del costado; la superficie del
+    // ala abierta la dan las secundarias.
+    const ala = (id: string, rol: Rol, padre: string, en: V3, l: number, c: number, y: number, extra: R, k = 1): void =>
+      add({ id: `${id}-${L}`, padre, rol, lado: s, en, reposo: [0, s * y, 0], centro: [s * l / 2, 0, -c * 0.3 * k], tam: [l, 0.02, c * 0.35 * k], color: "plumas", rango: espejo(extra, s) });
+    // T20: plegada más cerrada (antes 1,35, −2,6 y 2,5): el ala queda pegada al costado; los rangos se abren lo mismo.
+    ala("humero", "humero", `escapula-${L}`, [s * T.w * 0.1, 0, 0], hum, ch, ALA_PLEGADA[0], rg([-0.3, -1.75, -1.1], [0.3, 0.2, 1.1]));
+    ala("radio-cubito", "radio-cubito", `humero-${L}`, [s * hum, 0, 0], rad, cr, ALA_PLEGADA[1], rg([-0.2, -0.1, -0.4], [0.2, 3.05, 0.4]), 0.3);
+    ala("mano", "mano", `radio-cubito-${L}`, [s * rad, 0, 0], man, cm, ALA_PLEGADA[2], rg([-0.2, -2.95, -0.5], [0.2, 0.1, 0.5]));
     // Las plumas de vuelo: secundarias en el antebrazo, primarias en la mano.
     add({ id: `cobertoras-${L}`, padre: `humero-${L}`, rol: "adorno", lado: s, en: [s * hum / 2, 0, -ch * 0.5], tam: [hum, 0.012, ch * 0.7], color: "plumas" });
-    add({ id: `secundarias-${L}`, padre: `radio-cubito-${L}`, rol: "adorno", lado: s, en: [s * rad / 2, 0, -cr * 0.5], tam: [rad, 0.012, cr * 0.75], color: "remeras" });
+    // T20: las secundarias son una «pluma» con bisagra en el antebrazo: plegadas, giran hacia atrás a lo largo del cuerpo
+    // y se estrechan (`plegado`), en vez de asomar del costado como hacían; al volar se abren (`gestos-mas.ts` `plumas`).
+    add({ id: `secundarias-${L}`, padre: `radio-cubito-${L}`, rol: "pluma", lado: s, en: [s * rad / 2, 0, -cr * 0.12], reposo: [0, s * SECUNDARIAS_PLEGADAS, 0], centro: [0, 0, -cr * 0.375], tam: [rad, 0.012, cr * 0.75], plegado: 0.3, color: "remeras", rango: espejo(rg([0, -SECUNDARIAS_PLEGADAS, 0], [0, 0, 0]), s) });
     add({ id: `primarias-${L}`, padre: `mano-${L}`, rol: "adorno", lado: s, en: [s * man * 0.55, 0, -cm * 0.4], tam: [man * 1.05, 0.012, cm * 0.7], color: "remeras" });
     pata(add, s, "pelvis", [P.w * 0.3, -P.h * 0.3, -P.l * 0.2], piernas);
     // Los dedos palmeados.

@@ -7,12 +7,14 @@ import { GESTO_NOMBRE } from "./tipos";
 
 /** Las especies de la librería cuando se hizo T18; las de T19a/b tendrán sus conductas en T20. */
 const T18 = ["abeja", "abejorro", "avispon", "mariposa", "saltamontes", "drosophila", "mosca", "cucaracha", "carronero", "pelotero", "mariquita", "crisopa", "sirfido", "hormiga", "asilido", "libelula", "mantis", "ballena", "orca", "delfin", "foca", "oso-polar", "petrel-niveo", "pulpo"];
+/** T20: las especies de T19a (santuario 1) y de T19b (fuera del santuario 3). */
+const T20 = ["morsa", "lobo-artico", "zorro-artico", "liebre-artica", "reno", "buey-almizclero", "pinguino", "pinguino-emperador", "ibice", "markhor", "bharal", "marmota", "pika", "ardilla", "zorro", "leopardo", "quebrantahuesos", "buitre", "aguila", "cernicalo", "chova", "treparriscos", "perdiz", "paloma", "vencejo", "ansar"];
 const PAPELES: readonly Papel[] = ["adulto", "madre", "padre", "cria", "pareja", "grupo", "rival", "presa", "depredador", "otra-especie", "planta", "nido", "huevo", "fase"];
 const hay = (c: Conducta, ...ps: Papel[]): boolean => c.reparto.some((a) => ps.includes(a.papel));
 
 describe("las conductas de cada especie (T18)", () => {
-  it("cada especie de T18 tiene al menos cinco conductas de al menos cuatro categorías", () => {
-    for (const id of T18) {
+  it("cada especie de T18 y de T20 tiene al menos cinco conductas de al menos cuatro categorías", () => {
+    for (const id of [...T18, ...T20]) {
       expect(morfologia(id), id).toBeDefined();
       const cs = conductasDe(id);
       expect(cs.length, id).toBeGreaterThanOrEqual(5);
@@ -145,6 +147,47 @@ describe("las conductas de cada especie (T18)", () => {
     expect(tiene("libelula", "metamorfosis").reparto.map((a) => a.especie)).toContain("libelula-ninfa");
     // El pulpo madre cuida los huevos.
     expect(tiene("pulpo", "cuidar-huevos").reparto.some((a) => a.forma === "racimo-huevos")).toBe(true);
+  });
+
+  it("las especializadas de T20 que pidió la sesión están, con su reparto", () => {
+    const c = (e: string, id: string): Conducta => {
+      const x = conductaDe(e, id);
+      expect(x, `${e}/${id}`).toBeDefined();
+      return x!;
+    };
+    const hace = (x: Conducta, a: string): boolean => x.reparto.some((r) => r.pasos.some((ps) => ps.hace === a));
+    const forma = (x: Conducta, f: string): boolean => x.reparto.some((r) => r.forma === f);
+    // El buey almizclero en círculo con los terneros dentro, contra los lobos.
+    const circulo = c("buey-almizclero", "circulo");
+    expect(circulo.reparto.filter((a) => a.papel === "grupo").length).toBeGreaterThanOrEqual(6);
+    expect(circulo.reparto.filter((a) => a.papel === "cria").length).toBeGreaterThanOrEqual(1);
+    expect(circulo.reparto.filter((a) => a.especie === "lobo-artico").length).toBeGreaterThanOrEqual(2);
+    // Los lobos cazan en manada; el zorro ártico salta de cabeza a la nieve; la liebre boxea.
+    expect(c("lobo-artico", "caza-buey").reparto.filter((a) => a.papel === "grupo").length).toBeGreaterThanOrEqual(3);
+    expect(hace(c("zorro-artico", "salto-nieve"), "abalanzarse")).toBe(true);
+    expect(hace(c("liebre-artica", "boxeo"), "luchar")).toBe(true);
+    // Los renos migran y paren; la morsa sube al hielo con los colmillos.
+    expect(c("reno", "migracion").reparto.length).toBeGreaterThanOrEqual(5);
+    expect(c("reno", "parto").categoria).toBe("reproduccion");
+    expect(forma(c("morsa", "subir-hielo"), "tempano")).toBe(true);
+    // El emperador incuba el huevo sobre los pies y hace la tortuga; el Adelia roba piedras.
+    expect(forma(c("pinguino-emperador", "incubar-pies"), "huevo")).toBe(true);
+    expect(c("pinguino-emperador", "tortuga").reparto.length).toBeGreaterThanOrEqual(10);
+    expect(forma(c("pinguino", "robar-piedras"), "piedra")).toBe(true);
+    // Las cabras chocan los cuernos y suben a los riscos; la marmota vigila; la pika hace su almiar; la ardilla planea.
+    for (const [e, id] of [["ibice", "choque"], ["markhor", "lucha"], ["bharal", "celo"]] as const) expect(hace(c(e, id), "embestir"), `${e}/${id}`).toBe(true);
+    expect(forma(c("ibice", "riscos"), "risco")).toBe(true);
+    expect(hace(c("marmota", "centinela"), "erguido")).toBe(true);
+    expect(forma(c("pika", "almiar"), "almiar")).toBe(true);
+    expect(hace(c("ardilla", "planeo"), "planear")).toBe(true);
+    // El leopardo caza en la ladera; el quebrantahuesos suelta huesos; los buitres en la carroña; el cernícalo se cierne.
+    expect(c("leopardo", "acecho-ladera").reparto.some((a) => a.papel === "presa" && a.especie === "bharal-hembra")).toBe(true);
+    expect(forma(c("quebrantahuesos", "romper-huesos"), "hueso")).toBe(true);
+    expect(forma(c("buitre", "carrona"), "carcasa")).toBe(true);
+    expect(hace(c("cernicalo", "cernirse"), "cernirse")).toBe(true);
+    // El vencejo duerme volando; el ánsar cruza el Himalaya en uve.
+    expect(c("vencejo", "dormir-volando").categoria).toBe("sueno");
+    expect(c("ansar", "cruzar-himalaya").reparto.filter((a) => a.papel === "grupo").length).toBeGreaterThanOrEqual(5);
   });
 
   it("cada metamorfosis usa las fases de la librería (T19a); si queda alguna forma mínima, lo dice", () => {

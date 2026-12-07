@@ -1,0 +1,48 @@
+/**
+ * The spells' icons on the grimorio's buttons (T23; magia/data/hechizos.ts), 24×24 line drawings in currentColor like
+ * ui/icons.ts: each one draws what the spell takes from its insect (the size's two figures, the hornet's eye, the
+ * mantis's arm…). A spell with no drawing of its own gets a star.
+ */
+const svg = (body: string) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+
+export const SPELL_ICON: Readonly<Record<string, string>> = {
+  /** A big figure and a small one, with an arrow between. */
+  talla: svg('<circle cx="7" cy="5" r="2.2"/><path d="M7 8v8M4 11h6M5 21l2-5 2 5"/><circle cx="18" cy="13" r="1.4"/><path d="M18 15v4M16.5 21l1.5-2 1.5 2"/><path d="M11 9l4 3M15 9v3h-3"/>'),
+  /** A heart line (the body read at a glance). */
+  "lectura-del-cuerpo": svg('<path d="M2 12h4l2-5 3 10 2-6 2 3h7"/>'),
+  /** A spring. */
+  resorte: svg('<path d="M6 4h12M6 20h12M8 7l8 2-8 2 8 2-8 2 8 2"/>'),
+  /** Three dots joined by a rope. */
+  "cuerda-de-hormigas": svg('<circle cx="5" cy="15" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="19" cy="15" r="2"/><path d="M7 14l3-2M14 12l3 2M3 20h18"/>'),
+  /** Mountain peaks. */
+  "aire-de-las-cumbres": svg('<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M16 4c1 0 2 1 3 0"/>'),
+  /** A cluster of round backs. */
+  "abrigo-del-grupo": svg('<circle cx="8" cy="14" r="4"/><circle cx="16" cy="14" r="4"/><circle cx="12" cy="8" r="4"/>'),
+  /** A needle and a thread. */
+  "hilo-de-seda": svg('<path d="M4 20L18 6"/><circle cx="19" cy="5" r="1.6"/><path d="M4 20c4-1 6 1 9-1s5-1 7 1"/>'),
+  /** A figure-of-eight dance with its heading. */
+  "rumbo-de-la-danza": svg('<path d="M12 12c-3-4-8-4-8 0s5 4 8 0 8-4 8 0-5 4-8 0z"/><path d="M12 12V3M9 6l3-3 3 3"/>'),
+  /** A fuzzy round body. */
+  "pelo-de-abejorro": svg('<circle cx="12" cy="12" r="5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2 2M16.4 16.4l2 2M5.6 18.4l2-2M16.4 7.6l2-2"/>'),
+  /** A heavy weight. */
+  "fuerza-de-escarabajo": svg('<path d="M4 9h16l-2 11H6z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>'),
+  /** A watchful eye. */
+  centinela: svg('<path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v2M12 20v2"/>'),
+  /** A folded raptorial arm. */
+  "brazo-raptor": svg('<path d="M4 20l5-9 7-4"/><path d="M16 7l4 4-5 2"/><path d="M9 11l4 3"/>'),
+  /** Wind lines. */
+  "viento-en-los-cercos": svg('<path d="M3 8h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 18h7"/>'),
+  /** Six short arms round a centre. */
+  "seis-manos": svg('<circle cx="12" cy="12" r="2.5"/><path d="M12 9.5V3M12 14.5V21M9.8 10.8L4.5 7.5M14.2 13.2l5.3 3.3M9.8 13.2l-5.3 3.3M14.2 10.8l5.3-3.3"/>'),
+  /** A drop with a jet behind. */
+  "chorro-de-ninfa": svg('<path d="M14 4s5 6 5 9a5 5 0 0 1-10 0c0-3 5-9 5-9z"/><path d="M3 14h4M3 18h5M4 10h3"/>'),
+  /** A gyroscope. */
+  halterio: svg('<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3"/><path d="M12 2v20"/>'),
+  /** Hovering: a body over two little waves. */
+  cernirse: svg('<ellipse cx="12" cy="8" rx="5" ry="2.5"/><path d="M4 15c2-2 4 2 6 0M14 15c2-2 4 2 6 0M7 19c2-2 4 2 6 0"/>'),
+  /** A drop and a cross (care). */
+  uncion: svg('<path d="M12 3s5 6 5 10a5 5 0 0 1-10 0c0-4 5-10 5-10z"/><path d="M12 11v5M9.5 13.5h5"/>'),
+};
+
+/** A spell's icon (a star for one with no drawing). */
+export const spellIcon = (id: string): string => SPELL_ICON[id] ?? svg('<path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/>');

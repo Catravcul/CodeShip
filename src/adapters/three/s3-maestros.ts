@@ -3,6 +3,7 @@ import type { EscuelaPlan, Puesto } from "@modules/aerial-sanctuary/data/maestro
 import { Maestros, type Alumna, type Hace, type Perchas } from "@modules/aerial-sanctuary/application/maestros";
 import { poseTarea, type TareaId } from "@modules/fauna/data/morfologia/insecto-humano-tareas";
 import { PoolMorfologico } from "./morfologia-instancias";
+import { HechizoEfectos } from "./hechizo-efecto";
 
 /**
  * LOS MAESTROS Y SU ESCUELA EN LA NAVE (T11, docs/design/maestros-s3.md). La escuela: sus muebles a la medida de cada
@@ -27,6 +28,8 @@ export class S3Maestros {
   last: Hace[] = [];
   /** El encargado prestado al escenario de un reto (s3-encargado-figura.ts lo dibuja): aquí no se dibuja. */
   prestado: string | undefined;
+  /** El efecto de su hechizo de talla al encoger o crecer (T23). */
+  readonly efectos: HechizoEfectos;
   private readonly tag: HTMLElement;
   private readonly ultima = new Map<string, string>();
 
@@ -43,6 +46,7 @@ export class S3Maestros {
     this.pool = new PoolMorfologico("maestros", opacos + 8, alas + 8);
     this.root.add(this.pool.opacos, this.pool.alas, escuela(plan, perchas));
     parent.add(this.root);
+    this.efectos = new HechizoEfectos(this.root);
     this.tag = document.createElement("div");
     this.tag.className = "s3-pupa-etapa s3-maestro hidden";
     this.tag.setAttribute("role", "status");
@@ -58,6 +62,7 @@ export class S3Maestros {
     }
     this.last = this.vida.paso(dt, hour, day, this.alumna?.());
     this.pool.empezar(cam, 0);
+    this.efectos.empezar();
     let cerca: { h: Hace; d: number } | undefined;
     for (const h of this.last) {
       // En un puesto fuera de la nave, o prestado al reto: no se dibuja aquí.
@@ -73,10 +78,12 @@ export class S3Maestros {
       if (!this.pool.tiene(key) && this.pool.nuevas >= NUEVAS) key = this.ultima.get(h.id) ?? key;
       this.ultima.set(h.id, key);
       this.pool.ponerPose(p.m, key, () => poseTarea(p.m, h.tarea, tq), h.x, h.y, h.z, h.yaw, escala);
+      if (h.hechizo) this.efectos.poner(h.hechizo.id, h, h.talla, h.hechizo.u);
       const d = Math.hypot(h.x - body.x, h.z - body.z, (h.y - body.y) * 0.5);
       if (d < h.talla * 1.2 + (h.post !== undefined ? 3 : 8) && (!cerca || d < cerca.d)) cerca = { h, d };
     }
     this.pool.terminar();
+    this.efectos.terminar();
     const text = cerca?.h.label ?? "";
     if (this.tag.textContent !== text) this.tag.textContent = text;
     this.tag.classList.toggle("hidden", !text);

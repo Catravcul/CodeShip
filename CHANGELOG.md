@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **El grimorio y el mando reorganizado (T23)**: un conmutador abajo en el centro, entre los joysticks (tecla H), cambia
+  los botones de la derecha por los hechizos que conoce (icono, nombre, enfriamiento; energía mágica en su anillo); la
+  magia común (`modules/magia`: la talla y los 17 hechizos de los insectos, guardados en la partida); los insectos
+  encargados encogen con su efecto en el aire y entran a talla humana por la puerta de su sala sin chocar, y ella crece a
+  la talla de los insectos donde cabe. Las marchas pasan a L y R (derecha) para cambiarlas andando, y también nadando y
+  buceando (santuarios 1 y 3); Misiones y Ajustes, a la izquierda ([grimorio.md](docs/design/grimorio.md)).
 - **Los insectos gigantes, encargados del santuario 3, y el duelo amistoso (T21)**: cada uno dirige un puesto del
   entrenamiento de astronauta (las entrenadoras, sus ayudantes), encogido a talla humana con su hechizo; la recepción del
   avispón de parte de la Magnate; se les supera en un duelo amistoso (bloquear, esquivar, recibir; caricia, juego, broma,

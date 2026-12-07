@@ -69,7 +69,8 @@ import { RetoPicker } from "./ui/reto-picker";
 import { GamePad } from "./ui/game-pad";
 import { gearMoves, runButton, showGears } from "./ui/gear-pad";
 import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
-import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
+import { ACCELERATE_X, SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
+import { GrimorioJugadora } from "./grimorio-jugadora";
 import { chooseReto, offerReto } from "./ui/interaction";
 import { PoderososPlay } from "./s1-poderosos";
 import { focusReto, retoVisual, sheetLens as lens } from "./adapters/three/interior/reto-focus";
@@ -1340,21 +1341,29 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
         walk.startJump(body, mv.forward !== 0 || mv.right !== 0, pad.isOn("B"));
       },
     },
-    // Running, ◀ ▶ change the gear (x1 the sprint … x9, shown over the stick: the same as sanctuary 3's, ui/gear-pad.ts).
-    // In the water B is «Acelerar» (a fast crawl, Berón 2026-12-07) and keeps x1.
+    // Running or swimming, L and R change the gear (x1 … x9, shown over the stick: the same as sanctuary 3's,
+    // ui/gear-pad.ts). In the water B is «Acelerar» (a fast crawl, Berón 2026-12-07); the water has its own gears (18:02).
     { ...runButton("suelo"), run: (on) => showRunGears(on) },
     ...gearMoves((dir) => {
-      if (!pad.isOn("B") || body.motion === "agua") return;
+      if (body.motion === "agua") {
+        const was = walk.swimGear;
+        if (walk.shiftSwimGear(dir) !== was) say(`Marcha x${walk.swimGear}: ${(SWIM_MS * (pad.isOn("B") ? ACCELERATE_X : 1) * walk.swimGear).toFixed(1).replace(".", ",")} m/s nadando`, 2);
+        return showRunGears(pad.isOn("B"));
+      }
+      if (!pad.isOn("B")) return;
       const was = walk.gear;
       if (walk.shiftGear(dir) !== was) say(`Marcha x${walk.gear}: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo`, 2);
       showRunGears(true);
     }),
   ],
+  // The grimorio (T23): the same switch as in sanctuary 3; here she knows no spells yet (the magic comes in sanctuary 3).
+  grimorio: new GrimorioJugadora(scene, { say, estrecho: () => true, libre: () => !challenge }).pad(),
 };
 const pad = GamePad.use(root, "santuario-1", padSetup);
-/** Correr on: the gears on ◀ ▶ and over the stick; off (or swimming), the arrows are free. */
+/** Swimming, the swim's gears on L and R and over the stick; on foot with Correr on, the sprint's; else they are free. */
 function showRunGears(on: boolean): void {
-  showGears(pad, (t) => walker.moveTag(t), on && body.motion !== "agua" ? walk.gear : undefined, "carrera");
+  if (body.motion === "agua") return showGears(pad, (t) => walker.moveTag(t), walk.swimGear, "nado");
+  showGears(pad, (t) => walker.moveTag(t), on ? walk.gear : undefined, "carrera");
 }
 showRunGears(false);
 let runMedium: "suelo" | "agua" = "suelo";

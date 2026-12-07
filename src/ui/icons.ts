@@ -60,4 +60,6 @@ export const ICON = {
   carpet: svg('<path d="M3 9c3-2 6 2 9 0s6-2 9 0v5c-3-2-6 2-9 0s-6-2-9 0z"/><path d="M3 9v5M21 9v5"/><path d="M6 19c2-1 4 1 6 0s4-1 6 0"/>'),
   /** The workday's missions: a calendar page with a clock. */
   missions: svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="3"/><path d="M12 14v1.5l1 1"/>'),
+  /** The grimorio (T23): an open book with a spark over it. */
+  grimorio: svg('<path d="M12 7c-2-1.5-5-2-9-1.5V19c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5.5c-4-.5-7 0-9 1.5z"/><path d="M12 7v13.5"/><path d="M17 1.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/>'),
 } as const;

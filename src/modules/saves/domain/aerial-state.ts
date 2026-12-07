@@ -1,4 +1,5 @@
 import { isRecord } from "@core/snapshot";
+import { Grimorio } from "@modules/magia/domain/grimorio";
 
 /**
  * The aerial sanctuary's (level 3) saved state (docs/design/partidas.md, docs/design/santuario3-escena.md): where
@@ -30,6 +31,8 @@ export interface AerialState {
   readonly abejas?: readonly { readonly n: number; readonly nacido: number; readonly lecciones: readonly string[] }[];
   /** The giant insects she has surpassed (passed each one's exam at its post; T21). Missing: none yet. */
   readonly insectos?: readonly string[];
+  /** Her grimorio (T23, magia/domain/grimorio.ts `snapshot`): the spells she knows and her magic energy. Missing: a new one. */
+  readonly grimorio?: unknown;
 }
 
 /**
@@ -58,6 +61,7 @@ export function checkAerialState(s: unknown): string | undefined {
   if (s.abejaK !== undefined && !num(s.abejaK)) return "celda de la abeja ilegible";
   if (s.abejas !== undefined && (!Array.isArray(s.abejas) || s.abejas.some((a) => !isRecord(a) || !num(a.n) || !num(a.nacido) || !Array.isArray(a.lecciones) || a.lecciones.some((x) => typeof x !== "string")))) return "abejas ilegibles";
   if (s.insectos !== undefined && !(Array.isArray(s.insectos) && s.insectos.every((x) => typeof x === "string"))) return "insectos superados ilegibles";
+  if (s.grimorio !== undefined && !Grimorio.legible(s.grimorio)) return "grimorio ilegible";
   return undefined;
 }
 

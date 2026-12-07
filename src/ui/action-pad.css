@@ -2,7 +2,8 @@
    orbits its stick (Berón 2026-11-25: «debido a la dificultad de alcanzar los botones de los mandos vamos a moverlos
    para que orbiten los joysticks»): two rings in an arc towards the inside and the top of the screen, never past its
    edge, the inner one a thumb's stretch from the stick («Moverse»: the D-pad; «Mirar»: A, X, Y, B), the outer one
-   just beyond («Moverse»: ZL, L, −, capture; «Mirar»: ZR, R, +, home). Each button sits at its angle `--a`
+   just beyond («Moverse»: +, home, −, capture, the windows; «Mirar»: ZR, R, L, ZL, the gears on L and R: Berón
+   2026-12-07 17:53, «debería poder cambiar marchas mientras me muevo»). Each button sits at its angle `--a`
    (counter-clockwise from the right, on the left stick; the right one mirrors it) and its ring's radius. */
 .switch-pad { position: fixed; inset: 0; z-index: 5; pointer-events: none;
   /* Where the sticks' centres are (style.css .vstick: 120 px + borders, 22 px from the side, 26 px from the bottom). */
@@ -34,16 +35,17 @@
 .ap-b { --a: 152deg; }
 .ap-up b, .ap-down b, .ap-left b, .ap-right b { font-size: 14px; }
 /* Every button is round, so that neighbours on a ring never touch (rounded squares did at the diagonals). */
-/* Outer ring: the shoulders on top (ZL L / R ZR), then «−» and capture / «+» and home towards the middle. */
+/* Outer ring. «Moverse»: «+» (Misiones) and home (Ajustes) on top, then «−» (Mapa) and capture (Vista) towards the
+   middle. «Mirar»: ZR and R on top, then L and ZL towards the middle: R «Marcha +» and L «Marcha −» side by side. */
 .ap-zl, .ap-l, .ap-minus, .ap-capture, .ap-zr, .ap-r, .ap-plus, .ap-home { --r: var(--r2); }
-.ap-zl { --a: 114deg; }
-.ap-l { --a: 95.5deg; }
+.ap-plus { --a: 114deg; }
+.ap-home { --a: 95.5deg; }
 .ap-minus { --a: 77deg; }
 .ap-capture { --a: 58.5deg; }
 .ap-zr { --a: 66deg; }
 .ap-r { --a: 84.5deg; }
-.ap-plus { --a: 103deg; }
-.ap-home { --a: 121.5deg; }
+.ap-l { --a: 103deg; }
+.ap-zl { --a: 121.5deg; }
 .ap-l b, .ap-zl b, .ap-r b, .ap-zr b { font-size: 13px; }
 .ap-minus b, .ap-plus b, .ap-home b, .ap-capture b { font-size: 15px; }
 /* The look stick's own «−» / «+» go: the D-pad zooms now. */
@@ -67,14 +69,14 @@ body:has(.zg-pad:not(.hidden)) .sp-left .ap-left { --a: 128deg; }
 body:has(.zg-pad:not(.hidden)) .sp-left .ap-up { --a: 104deg; }
 body:has(.zg-pad:not(.hidden)) .sp-left .ap-right { --a: 80deg; }
 body:has(.zg-pad:not(.hidden)) .sp-left .ap-down { --a: 56deg; }
-body:has(.zg-pad:not(.hidden)) .sp-left .ap-zl { --a: 117deg; }
-body:has(.zg-pad:not(.hidden)) .sp-left .ap-l { --a: 100.5deg; }
+body:has(.zg-pad:not(.hidden)) .sp-left .ap-plus { --a: 117deg; }
+body:has(.zg-pad:not(.hidden)) .sp-left .ap-home { --a: 100.5deg; }
 body:has(.zg-pad:not(.hidden)) .sp-left .ap-minus { --a: 84deg; }
 body:has(.zg-pad:not(.hidden)) .sp-left .ap-capture { --a: 67.5deg; }
 /* Lying down the screen is short: the outer ring goes round to the inside instead of up, under the 0 g status card. */
 @media (orientation: landscape) and (max-height: 500px) {
-  body:has(.zg-pad:not(.hidden)) .sp-left .ap-zl { --a: 55deg; }
-  body:has(.zg-pad:not(.hidden)) .sp-left .ap-l { --a: 38.4deg; }
+  body:has(.zg-pad:not(.hidden)) .sp-left .ap-plus { --a: 55deg; }
+  body:has(.zg-pad:not(.hidden)) .sp-left .ap-home { --a: 38.4deg; }
   body:has(.zg-pad:not(.hidden)) .sp-left .ap-minus { --a: 21.8deg; }
   body:has(.zg-pad:not(.hidden)) .sp-left .ap-capture { --a: 5.2deg; }
 }
@@ -89,3 +91,22 @@ body:has(.zg-pad:not(.hidden)) .sp-left .ap-capture { --a: 67.5deg; }
 .ap-btn.alert span.l { font-size: 9px; letter-spacing: -0.02em; }
 .ap-btn.alert span.xl { font-size: 8px; letter-spacing: -0.03em; }
 @keyframes ap-alert { 50% { box-shadow: 0 0 0 7px #ff8a1e22, 0 2px 4px #0005; } }
+
+/* THE GRIMORIO (T23; Berón 2026-12-07 17:53: «un toggle… al tope bajo de la pantalla y en medio de los pads, y reemplaza
+   los controles actuales por los botones de hechizos»). Its switch: round, 48 px, at the bottom between the sticks (their
+   centres are 84 px from each side: the gap between them is wide enough from 375 px up); a ring round it is the magic
+   energy left. Open, it is violet and the right-hand buttons are the spells she knows: each with its icon, its name and
+   its cooldown, a shade that empties round and the seconds left. */
+.ap-toggle { --en: 1; position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); width: 48px; height: 48px; margin-left: -24px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; color: #fff; border: 2px solid #ffffff40; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #4a4f57cc, #1c1f24cc 70%); box-shadow: 0 0 0 3px #1c1f2488, 0 2px 4px #0005; opacity: 0.8; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ap-toggle::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(#c79cff calc(var(--en) * 360deg), #ffffff22 0); -webkit-mask: radial-gradient(circle, transparent 27px, #000 28px); mask: radial-gradient(circle, transparent 27px, #000 28px); pointer-events: none; }
+.ap-toggle.hidden { display: none; }
+.ap-toggle.on { opacity: 0.97; color: #160628; background: radial-gradient(circle at 40% 35%, #e3ccff, #a56cf0 70%); border-color: #e3ccff; }
+.ap-toggle span { font-size: 8px; line-height: 1; margin-top: 1px; }
+.ap-ico { display: flex; font-style: normal; line-height: 0; }
+.ap-ico svg { width: 20px; height: 20px; }
+.ap-toggle .ap-ico svg { width: 22px; height: 22px; }
+.ap-btn.spell { opacity: 0.92; color: #f4ecff; background: radial-gradient(circle at 40% 35%, #6b4aa0dd, #2a1840dd 70%); border-color: #c79cffaa; }
+.ap-btn.spell.idle { opacity: 0.55; }
+.ap-btn.spell span { font-size: 8px; }
+/* The cooldown shade: --cd (0–1) is set on the button (action-pad.ts cooldown) and inherited. */
+.ap-btn .ap-cd { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#000a calc(var(--cd, 0) * 360deg), transparent 0); display: flex; align-items: center; justify-content: center; font: 700 12px/1 system-ui, sans-serif; text-decoration: none; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; }

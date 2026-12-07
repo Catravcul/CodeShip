@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { floorWay } from "./floor-way";
+import { floorWay, openGrid } from "./floor-way";
 
 const crosses = (a: { x: number; z: number }, b: { x: number; z: number }, t: { x0: number; x1: number; z0: number; z1: number }) => {
   for (let j = 0; j <= 200; j++) {
@@ -40,5 +40,46 @@ describe("una manera de cruzar un piso amueblado (floorWay)", () => {
   });
   it("sin camino (un muro de lado a lado), no hay manera", () => {
     expect(floorWay(floor, [{ x0: -1, x1: 21, z0: 9, z1: 11 }], { x: 10, z: 2 }, { x: 10, z: 18 })).toBeUndefined();
+  });
+});
+
+describe("la rejilla de un piso (openGrid), rápida en los pisos grandes (T17)", () => {
+  /** Its definition, cell by cell: the middle on a floor, a body's half round it on a floor too, and off every thing. */
+  const naive = (floors: { x0: number; x1: number; z0: number; z1: number }[], things: typeof floors, c: number, r: number) => {
+    const x0 = Math.min(...floors.map((f) => f.x0));
+    const z0 = Math.min(...floors.map((f) => f.z0));
+    const nx = Math.ceil((Math.max(...floors.map((f) => f.x1)) - x0) / c);
+    const nz = Math.ceil((Math.max(...floors.map((f) => f.z1)) - z0) / c);
+    const on = (x: number, z: number, e: number) => floors.some((f) => x >= f.x0 - e && x <= f.x1 + e && z >= f.z0 - e && z <= f.z1 + e);
+    const open = new Uint8Array(nx * nz);
+    for (let i = 0; i < nx; i++)
+      for (let k = 0; k < nz; k++) {
+        const x = x0 + (i + 0.5) * c;
+        const z = z0 + (k + 0.5) * c;
+        const free = on(x, z, 0) && on(x - r, z, 1e-6) && on(x + r, z, 1e-6) && on(x, z - r, 1e-6) && on(x, z + r, 1e-6) && !things.some((t) => x > t.x0 - r && x < t.x1 + r && z > t.z0 - r && z < t.z1 + r);
+        open[i * nz + k] = free ? 1 : 0;
+      }
+    return open;
+  };
+  it("abre las mismas celdas que su definición, con muchos pisos que se tocan y cosas encima", () => {
+    let s = 7;
+    const R = (a: number, b: number) => {
+      s = (s * 16807) % 2147483647;
+      return a + ((s % 100000) / 100000) * (b - a);
+    };
+    for (let n = 0; n < 6; n++) {
+      const floors = Array.from({ length: 12 }, () => {
+        const x = Math.round(R(0, 60));
+        const z = Math.round(R(0, 30));
+        return { x0: x, x1: x + Math.round(R(3, 25)), z0: z, z1: z + Math.round(R(3, 15)) };
+      });
+      const things = Array.from({ length: 30 }, () => {
+        const x = R(0, 80);
+        const z = R(0, 40);
+        return { x0: x, x1: x + R(0.3, 3), z0: z, z1: z + R(0.3, 3) };
+      });
+      const g = openGrid(floors, things, 0.5, 0.4)!;
+      expect([...g.open]).toEqual([...naive(floors, things, 0.5, 0.4)]);
+    }
   });
 });

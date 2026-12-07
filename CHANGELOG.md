@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **Galería de animales: conductas y filtros (T18)**: el oso polar ya tiene cara (los ojos asomaban dentro del cráneo;
+  ahora asoman en todos). «Conductas» enseña 135 escenas con varios individuos a escala real entre sí (madre y crías,
+  pareja, grupo, presa u otra especie, nido, huevo, planta), al menos cinco por especie: la osa que pare y amamanta en la
+  guarida, la foca de Weddell que abre su agujero con los dientes, las orcas que cazan con una ola, la danza y las celdas
+  de la abeja, la metamorfosis de cada insecto, el pulpo madre… con su ficha de fuentes. Filtros por santuario, plan
+  corporal y categoría; `?morfologia=oso-polar&conducta=parto` (`docs/design/morfologia.md` §Conductas).
 - **Galería de animales: el santuario 1 entero y las fases de los insectos (T19a)**: morsa (colmillos, bigotera, anda a
   cuatro aletas), lobo y zorro árticos, liebre ártica (salta y se yergue), reno (pezuñas y cornamenta), buey almizclero
   (cuernos, faldón; baja los cuernos en alerta) y los dos pingüinos erguidos (bamboleo, reman al nadar), con su cara y

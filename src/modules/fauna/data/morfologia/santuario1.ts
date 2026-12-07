@@ -124,7 +124,7 @@ const foca = pinnipedo({
 const oso = cuadrupedo({
   id: "oso-polar", nombre: "Oso polar", latin: "Ursus maritimus", donde: "hielo y tierra",
   largo: dato(2.5, real("Polar Bears International, «Polar bear facts»: machos de 2,4–3 m de largo, https://polarbearsinternational.org/polar-bears-changing-arctic/polar-bear-facts/")),
-  cabeza: { craneo: { l: 0.12, w: 0.12, h: 0.11 }, hocico: { l: 0.08, w: 0.08, h: 0.07 }, mandibula: { l: 0.16, w: 0.07, h: 0.035 }, ojo: 0.016, ojoEn: [0.9, 0.2, 0.7], orejas: { tam: [0.035, 0.03, 0.015] } },
+  cabeza: { craneo: { l: 0.12, w: 0.12, h: 0.11 }, hocico: { l: 0.08, w: 0.08, h: 0.07 }, mandibula: { l: 0.16, w: 0.07, h: 0.035 }, ojo: 0.02, ojoEn: [0.9, 0.15, 0.85], orejas: { tam: [0.035, 0.03, 0.015] } },
   cuello: { l: 0.16, w: 0.13, h: 0.14 }, cuelloAlza: 0.25,
   toracica: { l: 0.3, w: 0.24, h: 0.28 }, lumbar: { l: 0.22, w: 0.23, h: 0.27 }, pelvis: { l: 0.12, w: 0.22, h: 0.25 },
   cola: [{ l: 0.05, w: 0.04, h: 0.04 }],

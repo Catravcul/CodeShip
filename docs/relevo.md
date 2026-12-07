@@ -258,3 +258,16 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   (`filledHoles`, `carpetStations`, sendas).
 - **Cómo seguir:** `npx vite build --base=./ && npx vite preview --port 4173`, luego `node tools/rendimiento-nave.mjs --shots`.
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-07 — T18 galería-conductas (PR #72)
+
+- **Rama / worktree:** `t18-galeria-conductas` en `../codeship-t18-galeria-conductas`, PR #72 hacia `integracion`, sin fusionar.
+- **Hecho:** la cara del oso polar (ojos que asoman, en todos los vertebrados); 135 conductas en las 24 especies
+  (`fauna/data/morfologia/conductas*.ts`) con escenas de varios individuos (`adapters/three/morfologia-escena.ts`) y la
+  galería con modo Conductas, ficha de fuentes y filtros ([morfologia.md](design/morfologia.md) §Conductas).
+- **Pendiente:** T20 (conductas de las especies de T19a/b: un archivo nuevo y una línea en `conductas-catalogo.ts`; la
+  prueba lista las especies en `T18` de `conductas.test.ts`); págalo y morena como siluetas; el pulpo dormido es más
+  grande que su cueva (`posePulpo` no recoge del todo los brazos).
+- **Cómo seguir:** `npx vitest run src/modules/fauna/data/morfologia`; en vivo `?morfologia=oso-polar&conducta=parto`,
+  `codeshipMorfologia.conducta("orca", "ola", 7.5)`, `codeshipMorfologia.filtrar(1, "", "crianza")`.
+- **Procesos:** ninguno corriendo.

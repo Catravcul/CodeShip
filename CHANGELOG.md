@@ -26,6 +26,10 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 - **Librería de morfología** (T9): los 17 insectos gigantes de la nave y seis animales del santuario 1 (ballena,
   orca, delfín, foca, oso polar, petrel) por huesos o segmentos de bloques, con cara, medidas con fuente y gestos
   (andar, volar, nadar, comer, alerta, calma); galería en `?morfologia` ([morfologia.md](docs/design/morfologia.md)).
+- **S3 fauna a medida**: ajuste «Insectos gigantes por persona» (1 por defecto: 17, uno de cada especie); cada especie
+  vive su día con fuente (insectos de flor en flor y posados en las plantas; cabras que pastan en rebaño; aves que suben
+  en térmicas, planean y se posan con las alas plegadas); árboles de la nave con nivel de detalle (1,32 M → 0,83 M
+  triángulos en la isla) (`docs/design/bioma-s3.md` §Movimiento).
 
 ## 2026-12-01
 

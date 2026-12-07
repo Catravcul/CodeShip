@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { BiomeLife, biomeGeo } from "./biome-life";
 import { GAME_DAYS_PER_YEAR } from "../domain/bioma";
+import { REAL_BIOME } from "../data/bioma-real";
 
 const tickFor = (life: BiomeLife, seconds: number, day: number, hour: number, from = 0) => {
   for (let t = 0; t < seconds; t += 0.1) life.tick(0.1, day, from + t, hour, undefined, false);
@@ -18,7 +19,8 @@ describe("s3 biome on screen: the mountain alive with giant insects", () => {
       expect(Number.isFinite(p.x + p.y + p.z), p.label).toBe(true);
       expect(p.label).toMatch(/: ./);
       expect(life.geo.isSea(p.x, p.z), p.label).toBe(false);
-      if (!p.flying) expect(Math.abs(p.y - life.geo.ground(p.x, p.z)), p.label).toBeLessThan(0.5);
+      // On the ground unless it flies or is perched (on a flower, a plant, a ledge).
+      if (!p.flying && !p.perched) expect(Math.abs(p.y - life.geo.ground(p.x, p.z)), p.label).toBeLessThan(0.5);
     }
     // In November the bumblebee queens overwinter, the Apollo is an egg: out of sight. The bees still fly on warm days.
     expect(poses.filter((p) => p.species === "abejorro").every((p) => p.hidden)).toBe(true);
@@ -68,4 +70,43 @@ describe("s3 biome on screen: the mountain alive with giant insects", () => {
     expect(life.state.events.some((e) => e.kind === "nace")).toBe(true);
     expect(life.poses().some((p) => (p.life === "larva" || p.life === "ninfa") && !p.hidden)).toBe(true);
   }, 30000);
+
+  it("fuera (Berón 2026-12-07): las cabras caminan y pastan sin ir y volver paso a paso; las aves vuelan y se posan, nunca aletean por el suelo", () => {
+    const life = new BiomeLife(biomeGeo(1), 5, REAL_BIOME);
+    life.tick(0.1, 200, 0, 11);
+    const track = new Map<number, { x: number; z: number; path: number; back: number; dir?: number; species: string }>();
+    let birdTicks = 0;
+    let birdsUp = 0;
+    let birdsPerched = 0;
+    for (let t = 0; t < 90; t += 0.1) {
+      life.tick(0.1, 200, t, 11);
+      for (const p of life.poses()) {
+        if (p.hidden) continue;
+        if (["buitre", "quebrantahuesos", "aguila", "cernicalo"].includes(p.species) && p.stage !== "cria") {
+          birdTicks++;
+          if (p.flying) birdsUp++;
+          if (p.perched) birdsPerched++;
+        }
+        if (!["ibice", "markhor", "bharal"].includes(p.species) || p.stage === "cria") continue;
+        const q = track.get(p.id) ?? { x: p.x, z: p.z, path: 0, back: 0, species: p.species };
+        const d = Math.hypot(p.x - q.x, p.z - q.z);
+        if (d > 0.01) {
+          const dir = Math.atan2(p.x - q.x, p.z - q.z);
+          if (q.dir !== undefined && Math.abs(Math.atan2(Math.sin(dir - q.dir), Math.cos(dir - q.dir))) > 2.6) q.back++;
+          q.dir = dir;
+        }
+        track.set(p.id, { ...q, x: p.x, z: p.z, path: q.path + d });
+      }
+    }
+    const goats = [...track.values()];
+    expect(goats.length).toBeGreaterThan(10);
+    const mean = (f: (q: (typeof goats)[number]) => number) => goats.reduce((a, q) => a + f(q), 0) / goats.length;
+    // They go somewhere: tens of metres in a minute and a half (grazing, walking with the herd, resting on the ledges).
+    expect(mean((q) => q.path)).toBeGreaterThan(30);
+    // Hardly ever a turn right back (it was ~20 a minute: the rock too steep sent them home and out again).
+    expect(mean((q) => q.back) / 1.5).toBeLessThan(3);
+    // The big birds spend their day mostly in the air, and rest perched.
+    expect(birdsUp / birdTicks).toBeGreaterThan(0.4);
+    expect(birdsPerched / birdTicks).toBeGreaterThan(0.05);
+  }, 60_000);
 });

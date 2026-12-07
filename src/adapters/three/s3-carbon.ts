@@ -173,6 +173,21 @@ function cordaites(): THREE.BufferGeometry {
   return mergeGeometries(parts);
 }
 
+/**
+ * Each tree far away (Berón 2026-12-07 «parece que va lento»: the hall's ~410 trees were ~510 000 triangles): its trunk
+ * and the mass of its crown in a few faces, its colours; the whole tree is drawn only within `TREE_NEAR_M` of the camera.
+ */
+const trunk = (h: number, r0: number, r1: number, c: number) => col(new THREE.CylinderGeometry(r1, r0, h, 6, 1).translate(0, h / 2, 0), c);
+const blob = (r: number, x: number, y: number, z: number, c: number, sy = 1) => col(new THREE.IcosahedronGeometry(r, 0).scale(1, sy, 1).translate(x, y, z), c);
+const FAR_TREE: Readonly<Record<string, () => THREE.BufferGeometry>> = {
+  lepidodendron: () => mergeGeometries([trunk(26, 0.55, 0.4, 0x5a5040), blob(5, 0, 30, 0, LEAF, 0.8)]),
+  sigillaria: () => mergeGeometries([trunk(16, 0.55, 0.4, 0x5a5442), blob(1.9, -1.4, 19.5, 0, LEAF), blob(1.9, 1.4, 19.5, 0, LEAF)]),
+  calamites: () => mergeGeometries([trunk(11.5, 0.22, 0.1, 0x6a7a42), col(new THREE.ConeGeometry(2, 9, 6).translate(0, 8, 0), LEAF)]),
+  psaronius: () => mergeGeometries([trunk(7.5, 1.1, 0.22, 0x4a3a28), blob(3.3, 0, 7.6, 0, 0x4f7a32, 0.35)]),
+  cordaites: () => mergeGeometries([trunk(22, 0.5, 0.3, 0x5e4a34), blob(4.5, 0, 25, 0, 0x355a26, 0.8)]),
+};
+export const TREE_NEAR_M = 120;
+
 /** How many of each tree in the forest and on the summit (ours; the scene's budget). */
 export const CARBON_TREES = {
   lepidodendron: { geo: lepidodendron, forest: 22, summit: 0 },
@@ -190,6 +205,9 @@ export class CarbonScene {
   readonly trees: { species: string; x: number; y: number; z: number }[] = [];
   /** The larvae posed last (the label near her). */
   lastLarvae: LarvaPose[] = [];
+  /** Each species' trees: whole near the camera, simple far (their matrices; sorted again when the camera moves). */
+  private readonly lods: { near: THREE.InstancedMesh; far: THREE.InstancedMesh; at: THREE.Matrix4[]; x: number[]; z: number[] }[] = [];
+  private lodAt = new THREE.Vector3(1e9, 0, 0);
 
   /** The colonies of the social insects about their nests (s3-biome-crowd.ts), when drawn here (inside the hall). */
   readonly crowd?: BiomeCrowd;
@@ -223,17 +241,28 @@ export class CarbonScene {
       const spots = o.spots ? o.spots(id).map((p) => ({ x: p.x - C.x, y: p.y, z: p.z - C.z })) : o.place ? o.place(t.forest + t.summit, 101 + k).map((p) => ({ x: p.x - C.x, y: p.y, z: p.z - C.z })) : [...place(t.forest, CARBON_ZONE.value.point, CARBON_ZONE.value.r, 101 + k), ...place(t.summit, CARBON_SUMMIT.value.point, CARBON_SUMMIT.value.r, 211 + k)];
       const mesh = new THREE.InstancedMesh(t.geo(), mat, Math.max(1, spots.length));
       mesh.name = `carbonifero-${id}`;
-      const m4 = new THREE.Matrix4();
+      const far = new THREE.InstancedMesh(FAR_TREE[id]!(), mat, Math.max(1, spots.length));
+      far.name = `carbonifero-${id}-lejos`;
+      const lod = { near: mesh, far, at: [] as THREE.Matrix4[], x: [] as number[], z: [] as number[] };
       const q = new THREE.Quaternion();
       spots.forEach((p, i) => {
         const s = 0.75 + 0.5 * hash01(i, k + 9);
         q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), hash01(k, i) * 6.28);
-        m4.compose(new THREE.Vector3(C.x + p.x, p.y - 0.3, C.z + p.z), q, new THREE.Vector3(s, s, s));
+        const m4 = new THREE.Matrix4().compose(new THREE.Vector3(C.x + p.x, p.y - 0.3, C.z + p.z), q, new THREE.Vector3(s, s, s));
         mesh.setMatrixAt(i, m4);
+        lod.at.push(m4);
+        lod.x.push(C.x + p.x);
+        lod.z.push(C.z + p.z);
         this.trees.push({ species: id, x: C.x + p.x, y: p.y, z: C.z + p.z });
       });
       mesh.count = spots.length;
-      this.root.add(mesh);
+      far.count = 0;
+      for (const m of [mesh, far]) {
+        // Instances are spread over the island: the mesh's own bounds would cull them wrongly.
+        m.frustumCulled = false;
+        this.root.add(m);
+      }
+      this.lods.push(lod);
     });
     // The chain's animals and their young (an insect's nymph with wing buds), drawn at the biome's scale: the giant
     // insects of the hall ×400 (Berón 2026-11-28 «no he visto a ningún insecto gigante»: they were drawn at their real
@@ -262,7 +291,26 @@ export class CarbonScene {
   }
 
   /** Each frame: the giants posed from the chain; the larvae from their cycle (`bioDay`), when the camera is near. */
+  /** The trees near the camera whole, the rest simple: sorted again when the camera has moved 15 m. */
+  private lod(cam: THREE.Vector3): void {
+    if (cam.distanceTo(this.lodAt) < 15) return;
+    this.lodAt.copy(cam);
+    for (const l of this.lods) {
+      let n = 0;
+      let f = 0;
+      l.at.forEach((m, i) => {
+        if (Math.hypot(l.x[i]! - cam.x, l.z[i]! - cam.z) < TREE_NEAR_M) l.near.setMatrixAt(n++, m);
+        else l.far.setMatrixAt(f++, m);
+      });
+      l.near.count = n;
+      l.far.count = f;
+      l.near.instanceMatrix.needsUpdate = true;
+      l.far.instanceMatrix.needsUpdate = true;
+    }
+  }
+
   update(t: number, poses: readonly Pose[], bioDay: number, cam: THREE.Vector3, st?: BiomeState): void {
+    this.lod(cam);
     // The colonies first: their jointed workers at the start of each herd, the chain's animals after them.
     const first = new Map<string, [number, number]>();
     if (this.crowd && st) {

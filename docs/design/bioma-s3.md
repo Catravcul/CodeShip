@@ -93,20 +93,22 @@ van por encima del terreno (`biome-life.test.ts`: todos en tierra o en el aire, 
 **Restos**: la carroña (de los ratones y aves del valle que la isla no muestra) para el escarabajo enterrador, y el
 **estiércol** de los yaks y cabras que pastan en verano, para el escarabajo del estiércol.
 
-## La regla de animales por persona (como el santuario 1)
+## La regla de insectos por persona (como el santuario 1)
 
-`fauna/domain/population.ts` (`ANIMALS_PER_HUMAN`, `allocate`, el reparto 70 / 22 / 8 de Cold Sanctuary) ahora recibe
-su tabla (`PopulationTable`); sin tabla es la del santuario 1, que no cambia. El santuario 3:
+`fauna/domain/population.ts` (`allocate`, el reparto 70 / 22 / 8 de Cold Sanctuary) recibe su tabla (`PopulationTable`);
+sin tabla es la del santuario 1, que no cambia. El santuario 3:
 
 - **Personas** (`s3People()`): los entrenadores de la iniciación (`data/trainers.ts`, 16) + Doménica = **17**.
-- **Animales** = personas × el ajuste compartido **«Animales por persona»** (3–6, 4 por defecto) = 68.
-- **Niveles**: tróficos 2 → presas (70 %), 3 → intermedios (22 %), 4 → ápice (8 %); cada especie peso 1
-  (`S3_PER_HUMAN`). Con 4: 47 / 15 / 6 → abeja 7, abejorro 7, Apolo 7, langosta 6, mosca 7, enterrador 7, pelotero 6;
-  mariquita, crisopa, sírfido, hormiga y asílido 3; libélula, mantis y avispón 2.
-- Los insectos sociales cuentan **por colonia**: la cadena vive a su reina (la de la abeja y la hormiga, perenne; la del
-  abejorro y el avispón, que funda el nido cada primavera) y la escena dibuja sus obreras.
+- **Insectos** = personas × el ajuste propio **«Insectos gigantes por persona»** (`settings.insectsPerPerson`, 1–6, **1 por
+  defecto**; Berón 2026-12-07: «vamos a disminuir los insectos gigantes… vamos a reducirlo a 1, pues parece que va lento»).
+  Antes usaba el ajuste compartido «Animales por persona» (4: 68 insectos), que ahora es solo del santuario 1.
+- Con **1**: 17, **uno de cada especie** (`s3Plan`: si las personas × el ajuste no dan una pareja a cada especie, el mínimo
+  baja a uno; nuestro: la nave enseña todas sus especies). Con 2, una pareja de cada una. Con 3 o más, el reparto por
+  niveles: tróficos 2 → presas (70 %), 3 → intermedios (22 %), 4 → ápice (8 %), cada especie peso 1 (`S3_PER_HUMAN`).
+- Los insectos sociales cuentan **por colonia**: la cadena vive a su reina y la escena dibuja sus obreras. Con 1 por
+  persona la cadena de la nave sigue viva: el rescate trae pareja en su mes (`bioma.test.ts`, cinco años sin perder especies).
 
-`airBiome(k)` construye la cadena con ese número (inicio = tope); se aplica al volver a cargar el juego.
+`naveBiome(k)` construye la cadena con ese número (inicio = tope); se aplica al volver a cargar el juego.
 
 ## Cómo funciona la cadena
 
@@ -123,13 +125,50 @@ su tabla (`PopulationTable`); sin tabla es la del santuario 1, que no cambia. El
 - **Caza** con `fauna/Ecosystem` y su éxito real; la mantis y la libélula cazan al vuelo o al acecho.
 - **Estable**: 10 años con las semillas 4, 11 y 23 sin extinciones (`bioma.test.ts`).
 
-**Vuelos reales** (`FLIGHT` en `application/biome-life.ts`, altura en cuerpos): pecoreo de flor en flor (abeja,
-abejorro), planeo (Apolo, alas quietas entre batidas), cernido inmóvil (sírfido), patrulla sobre el río (libélula),
-acecho desde una percha (asílido), cernido ante la colmena (avispón), revoloteo en círculos cortos (mosca, crisopa,
-mariquita), salto y vuelo corto (langosta). Cuerpo de cubos de insecto (`fauna/domain/animal-body.ts` `insect`): cabeza,
-ojos, antenas, tórax, abdomen con bandas, **6 patas** en trípode, **alas que baten** (2 en moscas, 4 en el resto,
-élitros en los escarabajos); larvas (`larva-<id>`, la oruga con sus falsas patas) y ninfas (`<id>-ninfa`, con esbozos
-de alas). Los cuerpos del santuario 1 no cambian.
+## Movimiento: el día de cada especie (Berón 2026-12-07)
+
+> «Veo a las cabras ir un paso adelante y atrás de modo que no se mueven de su sitio, a las aves las veo en el suelo
+> aleteando… [los insectos] se quedan en sus sitios… ¿se han creado con sus ciclos de vida y comportamientos a medida?»
+
+**Por qué pasaba**: la roca empinada mandaba a casa a todo el que pisaba (también a los íbices y markhores del farallón),
+y desde casa volvían a salir: ida y vuelta. Las aves no tenían vuelo (se perdió al pasar a insectos), así que andaban por
+el suelo batiendo las alas; los insectos giraban alrededor de su casa. Medido con 120 s a 30 fps: el íbice daba **20
+vueltas atrás por minuto** y ninguna ave volaba; ahora 1,3 el íbice (0,1 el markhor, 0,8 el bharal), y el buitre vuela el
+44 % del tiempo, el quebrantahuesos el 82 %.
+
+**Rutinas** (`data/bioma-rutinas.ts`, con la fuente de cada especie; el motor en `application/biome-routine.ts`, puro y
+determinista): cada animal vive **etapa tras etapa**: va a su sitio (volando en arco, andando o trepando, siempre hacia
+delante, a la velocidad de sus rasgos) y se queda haciendo lo suyo; luego elige la siguiente por peso. De noche (de día,
+los nocturnos) va a dormir donde duerme su especie. **Real**: qué hace y dónde (su fuente); **licencia**: los segundos y
+metros (`ROUTINE_TIMES`, comprimidos).
+
+| Quién | Su día |
+| --- | --- |
+| Abeja, abejorro | De flor en flor libando y vuelta a la colmena o al nido a descargar; de noche dentro (no se ven) |
+| Apolo | Toma el sol con las alas abiertas en una piedra; planea despacio a otra flor |
+| Sírfido, cernícalo | Se cierne inmóvil y sale disparado a otro sitio |
+| Mosca, mosca de la fruta | Vuelos cortos, se posa a comer y se limpia las patas o las alas |
+| Mariquita, hormiga | Van a las plantas a por los pulgones (la hormiga por su sendero, y vuelve al hormiguero) |
+| Asílido, mantis | Acechan desde su percha; la mantis casi no se mueve |
+| Libélula | Patrulla su tramo casi todo el día; se cuelga de una planta a descansar |
+| Avispón | Se cierne ante las colmenas; lleva comida a su nido de papel |
+| Crisopa, cucaracha, zorro, ardilla voladora | Nocturnos: de día quietos (la ardilla, dormida en su cueva: no se ve) |
+| Íbice, markhor, bharal | **En rebaño** (el centro del rebaño recorre su zona despacio): pastan a pasos cortos hacia delante, caminan con él y descansan en las repisas; pueden pisar roca empinada. Las crías siguen a su madre |
+| Buitre, águila | Suben en espiral en las térmicas sin batir las alas, planean a la siguiente y se posan en la repisa de la colonia o un risco |
+| Quebrantahuesos | Planea a lo largo de la garganta; descansa en una repisa |
+| Chova, paloma, ánsar | En bandada: vuelan juntas y bajan a comer andando |
+| Treparriscos, marmota, pika, perdiz, leopardo | Trepa la pared; vigila junto a la madriguera; corre entre las piedras; sube la ladera comiendo; recorre las crestas y acecha |
+
+La cadena (`fauna/Ecosystem`) sigue interrumpiendo: caza, huida, cortejo, choque de cuernos. Tras huir, el animal se
+para y vigila 12 s (no vuelve hacia el cazador); la marca de una caza o huida se mantiene 1,5 s (no tiembla cuando el
+otro gira). **Aves posadas o en el suelo**: se dibujan con las alas plegadas (`s3-biome-models.ts`, una malla por especie)
+y sin batir; solo baten en el aire, y los planeadores (buitre, quebrantahuesos, águila) ni eso. **Insectos posados** en
+la copa de una planta (`perchOf` de `plantas-nave.ts`; los que andan, a su pie). Pruebas: `biome-routine.test.ts` y
+`biome-life.test.ts` («fuera: las cabras caminan… las aves vuelan y se posan»).
+
+Cuerpo de cubos de insecto (`fauna/domain/animal-body.ts` `insect`): cabeza, ojos, antenas, tórax, abdomen con bandas,
+**6 patas** en trípode, **alas que baten** (2 en moscas, 4 en el resto, élitros en los escarabajos); larvas (`larva-<id>`)
+y ninfas (`<id>-ninfa`). Las larvas y ninfas siguen su etograma por el suelo.
 
 ## Colonias
 
@@ -160,8 +199,20 @@ caja cada una. Los nidos se dibujan más pequeños que la escala ×400 (licencia
 Terreno en 16 trozos de rejilla de 6 m, colores por cinturón, roca, sendero y grava; el río en el fondo de la garganta.
 Pinos y abedules en una geometría fundida; enebros, artemisa, espino; cerca de ella (nivel de detalle): pedregal,
 hierba, cojines, amapolas, saussureas. Insectos con los cuerpos de cubos de `fauna` ×400 (una malla fundida por
-especie y etapa: una llamada cada una), sus colonias en una sola malla de cajas, la pupa en ~7, el bosque del Carbonífero en una por árbol y por cuerpo. La
-vida se actualiza si la cámara está a menos de 1 600 m. **≤ 600 llamadas** (en la pradera en junio: ~40).
+especie y etapa: una llamada cada una), sus colonias en una sola malla de cajas, la pupa en ~7, el bosque del Carbonífero en una por árbol y por cuerpo. Solo
+se mueve la fauna del sitio donde está ella (fuera, si la cámara está a menos de 1 600 m; dentro, la de la nave): la
+cadena del otro sigue viviendo sin posar a nadie. **≤ 600 llamadas** (en la pradera en junio: ~40).
+
+**Árboles de la nave con nivel de detalle** (`s3-carbon.ts`, 2026-12-07): enteros a menos de `TREE_NEAR_M` (120 m) de la
+cámara, y lejos un tronco y la masa de su copa en pocas caras (otra malla por especie). Medido en Playwright (iPhone 13,
+SwiftShader; sus fps solo se comparan entre sí), en la isla central:
+
+| | Insectos | Triángulos (vista de la isla) | Llamadas | fps |
+| --- | --- | --- | --- | --- |
+| Antes (4 por persona, árboles enteros) | 59 a la vista | 1 322 578 (el Carbonífero 511 000) | 133 | 2,0 |
+| Después (1 por persona, nivel de detalle) | 14 a la vista | 832 066 (el Carbonífero ~260 000 desde el centro) | 132 | 2,5 |
+
+Lo que más pesa ahora son los **árboles colosales** (~537 000 triángulos: los rehace T7) y los pisos de los muros.
 
 ## La estación: el censo y la mesa de campo
 
@@ -179,7 +230,7 @@ Lo hecho queda en el **cuaderno de campo** del censo.
 
 ## Pruebas
 
-`domain/bioma.test.ts` (regla por persona, escala, estado inicial, 10 años estables, una cadena genérica con una
+`application/biome-routine.test.ts` (las rutinas: cabras, aves, insectos, noche), `domain/bioma.test.ts` (regla por persona, con 1 uno de cada especie, escala, estado inicial, 10 años estables, una cadena genérica con una
 langosta), `domain/abeja.test.ts`, `data/pupa-abeja.test.ts`, `data/carbonifero.test.ts`, `domain/larvas-lago.test.ts`,
 `application/carbon-life.test.ts`, `domain/mountain.test.ts`, `domain/bioma-crowd.test.ts`,
 `data/bioma-island.test.ts`, `application/biome-life.test.ts`, `application/field-work.test.ts`,

@@ -63,7 +63,7 @@ interface Placed {
 
 export class BiomeScene {
   readonly root = new THREE.Group();
-  private readonly herds = new Map<string, { adult: AnimalHerd; young: AnimalHerd; n: number }>();
+  private readonly herds = new Map<string, { adult: AnimalHerd; young: AnimalHerd; n: number; folded?: AnimalHerd }>();
   private readonly C: { x: number; z: number };
   private readonly M = MOUNTAIN.value;
   /** The crowds on the mountain (s3-biome-crowd.ts). */
@@ -463,8 +463,11 @@ export class BiomeScene {
       const n = Math.ceil(s.cap * 1.6) + s.young * 3 + extra.adult;
       const a = new AnimalHerd(adult, n, undefined, { merged: true });
       const y = new AnimalHerd(young, Math.ceil(s.cap * 1.2) + s.young * 3 + 2 + extra.young, undefined, { merged: true });
-      for (const m of [...a.meshes, ...y.meshes]) this.root.add(m);
-      this.herds.set(s.id, { adult: a, young: y, n });
+      // A bird on the ground or perched (Berón 2026-12-07: «a las aves las veo en el suelo aleteando»): its wings folded
+      // along its body (the same body, its span cut to the body's width), still.
+      const folded = shape === "ave" ? new AnimalHerd({ ...adult, size: { ...adult.size, x: adult.size.z * 0.42 } }, n, undefined, { merged: true }) : undefined;
+      for (const m of [...a.meshes, ...y.meshes, ...(folded?.meshes ?? [])]) this.root.add(m);
+      this.herds.set(s.id, { adult: a, young: y, n, folded });
     }
   }
 
@@ -553,15 +556,24 @@ export class BiomeScene {
     }
     // The chain's animals (not the ones asleep out of sight); the soaring birds glide with their wings still.
     const used = new Map<string, [number, number]>();
+    const folded = new Map<string, number>();
     for (const p of poses) {
       if (p.hidden) continue;
       const h = this.herds.get(p.species);
       if (!h) continue;
+      if (h.folded && !p.flying && p.stage !== "cria") {
+        // On the ground or perched: wings folded, no beating (it walks, rests or watches).
+        const f = folded.get(p.species) ?? 0;
+        if (f < h.folded.capacity) h.folded.pose(f, p.x, p.y, p.z, p.yaw, t + p.id, false, Math.max(0.05, p.scale));
+        folded.set(p.species, f + 1);
+        continue;
+      }
       const u = used.get(p.species) ?? [this.crowdN.get(p.species) ?? 0, this.crowdN.get(`${p.species}:cria`) ?? 0];
       const young = p.stage === "cria";
       const herd = young ? h.young : h.adult;
       const k = young ? u[1] : u[0];
       if (k >= herd.capacity) continue;
+      // In the air the wings beat (the soarers glide with them still); a walker's legs step as it moves.
       const flaps = p.moving && !(p.flying && this.soarers.has(p.species));
       herd.pose(k, p.x, p.y, p.z, p.yaw, t + p.id, flaps, Math.max(0.05, young && h.young.d.shape !== "cuadrupedo" && h.young.d.shape !== "insecto" ? p.scale * 1.4 : p.scale));
       if (young) u[1]++;
@@ -574,6 +586,10 @@ export class BiomeScene {
       h.young.show(u[1]);
       h.adult.commit();
       h.young.commit();
+      if (h.folded) {
+        h.folded.show(Math.min(h.folded.capacity, folded.get(sp) ?? 0));
+        h.folded.commit();
+      }
     }
   }
 }

@@ -2,65 +2,81 @@ import * as THREE from "three";
 import type { S1Layout } from "@modules/sanctuary-one/data/layout";
 import { GLOBE } from "@modules/sanctuary-one/data/globo";
 import { SEA, WATER_Y } from "@modules/sanctuary-one/data/site";
-import { arbolDeTurno, tamano, tramoPulpo, type PulpoMiembro, type TareaPulpo } from "@modules/sanctuary-one/domain/pulpo-miembro";
+import { arbolDeTurno, edad, tramoPulpo, type PulpoMiembro, type TareaPulpo } from "@modules/sanctuary-one/domain/pulpo-miembro";
 import { LECCIONES, type Leccion } from "@modules/sanctuary-one/data/pulpo-lecciones";
-import { PULPO_SIZE } from "@modules/sanctuary-one/domain/pulpo";
+import { ML_NEWBORN } from "@modules/sanctuary-one/domain/pulpo";
+import { esqueletoPulpo, mezclar, posePulpo, proporciones, PULPO, type Brazos } from "@modules/fauna/data/morfologia/pulpo";
+import { FiguraMorfologica } from "./morfologia";
+import { NACE } from "./s1-pulpo-huevo";
 
 /**
- * The giant octopuses living in the sanctuary (domain/pulpo-miembro.ts, Berón 2026-11-29): each born out of the globe
- * at its full span, living in the sea under it, learning, then going about its own jornada: its den under the globe,
- * the watch round the sea between the caps, the feeding of the sea's predators, and the tree-buildings it checks and
- * mends, out of the water on their trunks. Each drawn once (a mantle, a head, two eyes and eight arms of three joints
- * that wave and curl) and moved each frame. Its skin shows what it does: its colours while it learns to speak, mottled
- * on watch, its ink while it draws or warns.
+ * The giant octopuses living in the sanctuary (domain/pulpo-miembro.ts, Berón 2026-11-29): each born out of the globe,
+ * living in the sea under it, learning, then going about its own jornada: its den under the globe, the watch round the
+ * sea between the caps, the feeding of the sea's predators, and the tree-buildings it checks and mends, out of the
+ * water on their trunks.
+ *
+ * The same model as the egg and the newborn in the globe (T12): the morphology library's octopus with the proportions
+ * of its age (fauna/data/morfologia/pulpo.ts `proporciones`): born a paralarva with short arms, its arms grow fast and
+ * its mantle a little (nothing shrinks). It takes over from the globe's newborn where that one ends (NACE), mantle down,
+ * swimming by jet; it swims mantle first, its arms behind, and once there it hovers with its arms open like an umbrella,
+ * their tips turned up (never hanging), sleeps curled, holds on to the trunks. Its skin shows what it does: its colours
+ * while it learns to speak, mottled on watch, its ink while it draws or warns.
  */
-const SKIN = new THREE.Color(0x5fc2b8);
+const SKIN = new THREE.Color(PULPO.paleta["piel"]!);
 const MOTTLE = new THREE.Color(0x6b5a3a);
 const ALARM = new THREE.Color(0xd04a2a);
 const INK = new THREE.Color(0x1a1622);
+/** How fast it turns and changes pose (1/s). */
+const EASE = 1.6;
 
 interface Vivo {
-  readonly g: THREE.Group;
+  readonly fig: FiguraMorfologica;
   readonly skin: THREE.MeshStandardMaterial;
-  readonly arms: THREE.Group[][];
   readonly ink: THREE.Mesh;
+  /** Its mouth (the figure's root), world m. */
   at: THREE.Vector3;
   yaw: number;
+  /** 0 upright (mantle up) … π/2 swimming level, mantle first … π mantle down. */
+  pitch: number;
+  /** 0 swimming by jet … 1 its pose at rest. */
+  rest: number;
+  /** The age (days) its proportions were last made for. */
+  dias: number;
 }
 
-export interface PulpoMuestra {
-  /** A lesson being taught now (how it shows it), if any. */
-  readonly leccion?: Leccion;
-}
+/** Its mantle length (m) at an age (days). */
+export const mantoM = (dias: number): number => GLOBE.embryo * ML_NEWBORN * proporciones(dias).ml;
 
 export class PulpoVivos {
   private readonly vivos = new Map<number, Vivo>();
-  /** Its span at birth, m: 66 % of the globe across (domain/pulpo.ts). */
-  readonly span = GLOBE.across * PULPO_SIZE.adultSpan;
+  /** How near one must come to teach it (m): about its arms' reach as a juvenile, two thirds of the globe. */
+  readonly span = GLOBE.across * 0.66;
 
   constructor(
     private readonly root: THREE.Object3D,
     private readonly L: S1Layout,
   ) {}
 
-  /** Where its day takes it now (world point, the height of its body's centre). */
-  donde(p: PulpoMiembro, hour: number): { x: number; y: number; z: number; que: TareaPulpo } {
+  /** Where its day takes it now (world point: its mouth). */
+  donde(p: PulpoMiembro, hour: number, dias = 0): { x: number; y: number; z: number; que: TareaPulpo } {
     const t = tramoPulpo(p, LECCIONES, hour);
-    const below = WATER_Y - 6;
+    const ml = mantoM(dias);
+    // In the water it hovers with its mantle just under the surface.
+    const hover = WATER_Y - 1.45 * ml;
     const near = { x: GLOBE.x + this.span * 0.45, z: GLOBE.z + this.span * 0.1 };
     switch (t.que) {
       case "dormir":
-        return { x: GLOBE.x, y: below - 6, z: GLOBE.z, que: t.que };
+        return { x: GLOBE.x, y: WATER_Y - 3 * ml, z: GLOBE.z, que: t.que };
       case "aprender":
       case "comer":
-        return { ...near, y: WATER_Y - 2, que: t.que };
+        return { ...near, y: hover, que: t.que };
       case "guardia": {
         // Round the sea between the caps, one turn an hour.
         const a = (hour % 1) * Math.PI * 2 + p.n;
-        return { x: SEA.x + Math.cos(a) * SEA.r * 1.2, y: WATER_Y - 2, z: SEA.z + Math.sin(a) * SEA.r * 1.2, que: t.que };
+        return { x: SEA.x + Math.cos(a) * SEA.r * 1.2, y: hover, z: SEA.z + Math.sin(a) * SEA.r * 1.2, que: t.que };
       }
       case "alimentar":
-        return { x: SEA.x - SEA.r * 0.8, y: WATER_Y - 2, z: SEA.z + SEA.r * 0.6, que: t.que };
+        return { x: SEA.x - SEA.r * 0.8, y: hover, z: SEA.z + SEA.r * 0.6, que: t.que };
       case "revisar": {
         // On the trunk of the tree whose turn it is, out of the water, halfway up.
         const ts = this.L.towers;
@@ -73,38 +89,57 @@ export class PulpoVivos {
     }
   }
 
+  /** The figure of a member (for the hooks and the tests). */
+  figura(n: number): FiguraMorfologica | undefined {
+    return this.vivos.get(n)?.fig;
+  }
+
   /** Each frame: the members alive, the hour, and whether one is being taught (by its number). */
   update(dt: number, t: number, members: readonly PulpoMiembro[], hour: number, now: number, teaching?: { n: number; leccion: Leccion }): void {
     for (const [n, v] of this.vivos)
       if (!members.some((m) => m.n === n)) {
-        this.root.remove(v.g);
+        v.fig.dispose();
         this.vivos.delete(n);
       }
+    const k = 1 - Math.exp(-EASE * dt);
     for (const m of members) {
+      const dias = edad(m, now);
       let v = this.vivos.get(m.n);
-      const want = this.donde(m, hour);
       if (!v) {
         v = this.build();
-        // Born: it comes out of the globe's foot, under the nozzle.
-        v.at.set(GLOBE.x, WATER_Y - 8, GLOBE.z);
+        // Born: it takes over from the globe's newborn, under the nozzle, mantle down, by jet.
+        v.at.set(NACE.x, NACE.y, NACE.z);
         this.vivos.set(m.n, v);
-        this.root.add(v.g);
+        this.root.add(v.fig.root);
       }
+      // Its proportions grow with its age (remade when they change visibly).
+      if (!(Math.abs(dias - v.dias) <= 0.05)) {
+        v.fig.remodelar(esqueletoPulpo(proporciones(dias)));
+        v.dias = dias;
+      }
+      const want = this.donde(m, hour, dias);
       const to = new THREE.Vector3(want.x, want.y, want.z);
       const d = to.clone().sub(v.at);
       const dist = d.length();
       // It swims fast (it is huge): up to 25 m/s; far behind (a jump of hours), it is simply there.
+      const moving = dist > 2 && dist <= 600;
       if (dist > 600) v.at.copy(to);
-      else if (dist > 0.5) {
-        v.at.addScaledVector(d.normalize(), Math.min(dist, 25 * dt));
-        v.yaw = Math.atan2(d.x, d.z);
-      }
-      const size = (this.span * tamano(m, now)) / 1;
-      v.g.position.copy(v.at);
-      v.g.rotation.y = v.yaw;
-      v.g.scale.setScalar(size);
+      else if (dist > 0.5) v.at.addScaledVector(d.clone().normalize(), Math.min(dist, 25 * dt));
+      // Mantle first along its way; upright (or as its task wants) once there.
+      if (moving) {
+        const wantYaw = Math.atan2(d.x, d.z);
+        let dy = wantYaw - v.yaw;
+        dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+        v.yaw += dy * k;
+        v.pitch += (Math.acos(Math.max(-1, Math.min(1, d.y / dist))) - v.pitch) * k;
+      } else v.pitch += (0 - v.pitch) * k;
+      v.rest += ((moving ? 0 : 1) - v.rest) * k;
+      const fig = v.fig;
+      fig.root.position.copy(v.at);
+      fig.root.rotation.set(v.pitch, v.yaw, 0);
+      fig.root.scale.setScalar(mantoM(dias));
       const lesson = teaching?.n === m.n ? teaching.leccion : undefined;
-      this.animate(v, t + m.n * 7, want.que, lesson);
+      this.animate(v, t, want.que, lesson);
     }
   }
 
@@ -118,75 +153,26 @@ export class PulpoVivos {
     else if (que === "dormir") c.lerp(new THREE.Color(0x9ab0b0), 0.4);
     v.skin.color.copy(c);
     v.ink.visible = show === "tinta";
-    if (v.ink.visible) v.ink.scale.setScalar(0.25 + 0.1 * Math.sin(t));
-    // Arms: a slow wave down each one; working, one arm reaches out and curls; on a trunk, they wrap round it.
-    const curl = que === "revisar" ? 0.55 : que === "dormir" ? 0.7 : 0.06;
-    v.arms.forEach((segs, k) => {
-      const work = (show === "brazo" || show === "tinta" || que === "revisar" || que === "alimentar") && k % 3 === 0;
-      segs.forEach((s, j) => {
-        s.rotation.z = (j === 0 ? 1.45 : 0) + (work ? -0.5 : curl) * (j + 1) * 0.5 + 0.18 * Math.sin(t * 1.4 + k * 0.8 + j * 0.9);
-        s.rotation.x = 0.08 * Math.sin(t * 0.9 + k + j);
-      });
-    });
-    // Out of the water (show «fuera», or on a trunk) it stands taller on its arms.
-    v.g.children[0]!.position.y = show === "fuera" || que === "revisar" ? 0.06 : 0;
+    if (v.ink.visible) v.ink.scale.setScalar(0.9 + 0.3 * Math.sin(t));
+    // Its pose at rest by what it does; by jet while it swims (blended, never a jump).
+    const brazos: Brazos = que === "dormir" ? "dormir" : que === "revisar" || show === "fuera" ? "trepar" : "flotar";
+    const trabaja = show === "brazo" || show === "tinta" || que === "revisar" || que === "alimentar";
+    const jet = posePulpo({ brazos: "chorro", t, chorro: 1, respira: 1, onda: 1 });
+    const rest = posePulpo({ brazos, t, respira: 1, trabaja, onda: que === "dormir" ? 0.3 : 1 });
+    v.fig.aplicar(mezclar(jet, rest, v.rest));
   }
 
-  /** One octopus, span 1 (scaled to its size): a mantle, a head, eyes and eight arms of three joints. */
+  /** One octopus: the morphology library's, its mantle 1 (scaled to its length), and its ink. */
   private build(): Vivo {
-    const g = new THREE.Group();
-    g.name = "pulpo-miembro";
-    const body = new THREE.Group();
-    g.add(body);
-    const skin = new THREE.MeshStandardMaterial({ color: SKIN, emissive: 0x0d3a4a, emissiveIntensity: 0.35, roughness: 0.5 });
-    const ball = (sx: number, sy: number, sz: number, y: number, z = 0, m: THREE.Material = skin) => {
-      const b = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), m);
-      b.scale.set(sx, sy, sz);
-      b.position.set(0, y, z);
-      body.add(b);
-      return b;
-    };
-    // The adult's proportions (domain/pulpo.ts): the mantle ~a quarter of the arms, the head between.
-    ball(0.075, 0.11, 0.08, 0.2, -0.04);
-    ball(0.06, 0.05, 0.06, 0.08);
-    const eyeM = new THREE.MeshStandardMaterial({ color: 0xf0e8c0, roughness: 0.3 });
-    const pupil = new THREE.MeshStandardMaterial({ color: 0x101010, roughness: 0.2 });
-    for (const sx of [-1, 1]) {
-      const e = ball(0.018, 0.018, 0.018, 0.1, 0.045, eyeM);
-      e.position.x = sx * 0.04;
-      const p = ball(0.006, 0.012, 0.006, 0.1, 0.062, pupil);
-      p.position.x = sx * 0.04;
-    }
-    const seg = new THREE.CylinderGeometry(1, 0.7, 1, 8, 1).translate(0, -0.5, 0);
-    const arms: THREE.Group[][] = [];
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
-      const pivot = new THREE.Group();
-      pivot.position.set(Math.cos(a) * 0.03, 0.05, Math.sin(a) * 0.03);
-      pivot.rotation.y = -a;
-      body.add(pivot);
-      const segs: THREE.Group[] = [];
-      let parent: THREE.Object3D = pivot;
-      const lens = [0.2, 0.17, 0.14];
-      lens.forEach((len, j) => {
-        const s = new THREE.Group();
-        if (j === 0) s.rotation.z = 1.2;
-        else s.position.y = -lens[j - 1]!;
-        const r = 0.016 * (1 - j * 0.3);
-        const m = new THREE.Mesh(seg, skin);
-        m.scale.set(r, len, r);
-        s.add(m);
-        parent.add(s);
-        segs.push(s);
-        parent = s;
-      });
-      arms.push(segs);
-    }
-    // A cloud of ink, shown while it draws or warns.
+    const fig = new FiguraMorfologica(PULPO);
+    fig.root.name = "pulpo-miembro";
+    fig.root.rotation.order = "YXZ";
+    const skin = fig.materialPropio("piel", { emissive: 0x0d3a4a, emissiveIntensity: 0.35, roughness: 0.5 });
+    // A cloud of ink, shown while it draws or warns: behind its mantle.
     const ink = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), new THREE.MeshStandardMaterial({ color: INK, transparent: true, opacity: 0.55, depthWrite: false }));
-    ink.position.set(0, 0.15, -0.2);
+    ink.position.set(0, 1.3, -0.8);
     ink.visible = false;
-    g.add(ink);
-    return { g, skin, arms, ink, at: new THREE.Vector3(), yaw: 0 };
+    fig.root.add(ink);
+    return { fig, skin, ink, at: new THREE.Vector3(), yaw: 0, pitch: Math.PI, rest: 0, dias: Number.NaN };
   }
 }

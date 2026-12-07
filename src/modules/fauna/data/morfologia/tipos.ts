@@ -32,7 +32,8 @@ export type V3 = readonly [number, number, number];
 
 /** El cuerpo de la especie: decide qué huesos tiene y cómo se mueve. */
 /** «insecto-humano»: un insecto erguido sobre su último par de patas, con las otras como brazos (`insecto-humano.ts`). */
-export type Plan = "insecto" | "cetaceo" | "pinnipedo" | "cuadrupedo" | "ave" | "insecto-humano";
+/** «cefalopodo»: un pulpo, sin huesos: manto, cabeza y ocho brazos de segmentos blandos (`pulpo.ts`). */
+export type Plan = "insecto" | "cetaceo" | "pinnipedo" | "cuadrupedo" | "ave" | "insecto-humano" | "cefalopodo";
 
 /**
  * Qué es cada hueso (los gestos mueven por papel, y las pruebas cuentan las piezas). Insectos: los segmentos del eje,
@@ -53,6 +54,8 @@ export type Rol =
   | "aleta-dorsal" | "aleta-caudal" | "pico"
   // Cara de los vertebrados (cara de cubos, CubeFace.cs)
   | "ojo" | "pupila" | "parpado" | "oreja" | "nariz" | "lengua"
+  // Cefalópodos (pulpo.ts): el pico (lo único duro) va con «pico»; los ojos, con «ojo» y «pupila»
+  | "manto" | "sifon" | "brazo" | "ventosa" | "membrana"
   // Lo que es solo aspecto (bandas, manchas, pliegues): sigue a su padre, sin articulación propia.
   | "adorno";
 
@@ -80,6 +83,8 @@ export interface Hueso {
   readonly plegado?: number;
   /** Bloque translúcido (alas membranosas). */
   readonly translucido?: boolean;
+  /** Cuerpo blando (el pulpo): el bloque es un elipsoide inscrito en su caja. */
+  readonly blando?: boolean;
 }
 
 export type GestoId = "andar" | "volar" | "nadar" | "comer" | "alerta" | "calma";

@@ -32,6 +32,13 @@ export const woodGridMetres = (g: WoodGrid): number => (g === "no" ? 0 : Number(
  */
 export type AnimalsPerPerson = "3" | "4" | "5" | "6";
 export const ANIMALS_PER_PERSON: readonly AnimalsPerPerson[] = ["3", "4", "5", "6"];
+/**
+ * How many giant insects live inside sanctuary 3's pyramid per person (Berón 2026-12-07: «vamos a disminuir los insectos
+ * gigantes… debe estar implementado como una setting… vamos a reducirlo a 1, pues parece que va lento»): 1 by default
+ * (one of each species), up to 6. Sanctuary 1's animals keep their own setting. On the next load.
+ */
+export type InsectsPerPerson = "1" | "2" | "3" | "4" | "5" | "6";
+export const INSECTS_PER_PERSON: readonly InsectsPerPerson[] = ["1", "2", "3", "4", "5", "6"];
 /** How long sanctuary 1's octopus egg takes to hatch, minutes (Berón 2026-11-24: «unas 2 horas»; 1–10 to watch it). */
 export type PulpoMinutes = "1" | "3" | "10" | "120";
 export const PULPO_MINUTES: readonly PulpoMinutes[] = ["1", "3", "10", "120"];
@@ -67,6 +74,7 @@ export interface GameSettings {
   /** Sanctuary 1's wooden grid in the trees. Applies on the next load. */
   readonly woodGrid: WoodGrid;
   readonly animalsPerPerson: AnimalsPerPerson;
+  readonly insectsPerPerson: InsectsPerPerson;
   readonly pulpoMinutes: PulpoMinutes;
   readonly abejaMinutes: AbejaMinutes;
 }
@@ -95,6 +103,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   spacing: DEFAULT_PRESENTATION.spacing,
   woodGrid: "4",
   animalsPerPerson: "4",
+  insectsPerPerson: "1",
   pulpoMinutes: "3",
   abejaMinutes: "3",
 };
@@ -157,6 +166,7 @@ export function parseSettings(raw: string | null, env: { touchCapable: boolean; 
     spacing: oneOf(o?.spacing, INTERIOR_SPACINGS, DEFAULT_SETTINGS.spacing),
     woodGrid: oneOf(o?.woodGrid, WOOD_GRIDS, DEFAULT_SETTINGS.woodGrid),
     animalsPerPerson: oneOf(o?.animalsPerPerson, ANIMALS_PER_PERSON, DEFAULT_SETTINGS.animalsPerPerson),
+    insectsPerPerson: oneOf(o?.insectsPerPerson, INSECTS_PER_PERSON, DEFAULT_SETTINGS.insectsPerPerson),
     pulpoMinutes: oneOf(o?.pulpoMinutes, PULPO_MINUTES, DEFAULT_SETTINGS.pulpoMinutes),
     abejaMinutes: oneOf(o?.abejaMinutes, ABEJA_MINUTES, DEFAULT_SETTINGS.abejaMinutes),
   };

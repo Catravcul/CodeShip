@@ -154,9 +154,19 @@ ficción: la pirámide la alumbra y calienta; `naveBiome`), así que al llegar e
 reposo (de noche) los voladores se **posan en la copa** de la planta más cercana (`perchOf`, `PERCH_AT`).
 **La escala**: cada especie con su largo real con fuente (`INSECT_LENGTH`), todos ×400 desde la mosca de la fruta (1 m):
 mosca común 2,8 m, abeja 4,4 m, cucaracha americana 16 m, mantis 28 m. Nuevas: **mosca común** (*Musca domestica*) y
-**cucaracha americana** (*Periplaneta americana*). Con el Carbonífero retirado, los 68 animales de la regla (4 por
-persona) son todos insectos de Gilgit; hay ~410 plantas (≥ 1 por cada 4 del ajuste más alto). Prueba: `bioma.test.ts`,
-`hall-geo.test.ts`, `plantas-nave.test.ts`, inventario §10.
+**cucaracha americana** (*Periplaneta americana*). Con el Carbonífero retirado, los insectos de la regla son todos de
+Gilgit; hay ~410 plantas (≥ 1 por cada 4 del ajuste más alto). Prueba: `bioma.test.ts`, `hall-geo.test.ts`,
+`plantas-nave.test.ts`, inventario §10.
+
+**Menos insectos y su día a medida (2026-12-07, «vamos a reducirlo a 1, pues parece que va lento… ¿se han creado con sus
+ciclos de vida y comportamientos a medida?»; «las cabras… un paso adelante y atrás», «las aves… en el suelo aleteando»)**:
+ajuste propio **«Insectos gigantes por persona»** (1–6, **1 por defecto**: 17 insectos, uno de cada especie; antes 68 con
+el ajuste compartido, que queda para el santuario 1). Cada especie, dentro y fuera, vive su **rutina** con fuente
+(`data/bioma-rutinas.ts`, `application/biome-routine.ts`): los insectos van de flor en flor o de planta en planta, comen,
+se posan y descansan, y duermen en la copa o en su nido; fuera las cabras pastan en rebaño y descansan en las repisas, y
+las aves suben en las térmicas, planean y se posan con las alas plegadas. Los árboles de la nave, con nivel de detalle
+(`s3-carbon.ts`). Prueba: `biome-routine.test.ts`, `biome-life.test.ts`, `bioma.test.ts`, `settings.test.ts`. Detalle:
+[bioma-s3.md](bioma-s3.md) §Movimiento.
 
 ## §11 Retirado a petición de Berón
 

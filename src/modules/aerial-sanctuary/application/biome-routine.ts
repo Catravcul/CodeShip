@@ -70,6 +70,19 @@ export interface Motion {
   verb: string;
   /** What it does while it stays (none on the way): its figure's gesture follows it (T9b, fauna/domain/gesto-conducta.ts). */
   stay?: Stay;
+  /** On the way: how it goes, if its trip says so (runs, climbs the wall, glides): its figure's gesture (T19b). */
+  pace?: Pace;
+}
+
+export type Pace = "correr" | "trepar" | "planear";
+
+/** How a trip goes, from its words (data/bioma-rutinas.ts `go`): running, climbing a wall (a climber), gliding (T19b). */
+export function paceOf(go: string | undefined, how: Routine["how"]): Pace | undefined {
+  if (!go) return undefined;
+  if (/planea/.test(go)) return "planear";
+  if (/corr|disparad/.test(go)) return "correr";
+  if (how === "trepa" && /trepa|pared|repisa/.test(go)) return "trepar";
+  return undefined;
 }
 
 const lerp = (a: number, b: number, u: number) => a + (b - a) * u;
@@ -213,7 +226,8 @@ export function stepRoutine(st: RoutineState | undefined, r: Routine, me: Me, ct
     const arc = flier ? Math.min(D * 0.25, 40) : hops ? Math.min(D * 0.15, me.len * 3) : 0;
     const y = flier || hops ? lerp(s.from.y, stayAt.y, u) + arc * Math.sin(Math.PI * u) : ctx.ground(x, z);
     const verb = b.go ?? (flier ? "vuela" : "camina");
-    return { state: s, motion: { x, y: Math.max(y, ctx.ground(x, z)), z, yaw: D > 0.05 ? Math.atan2(stayAt.x - s.from.x, stayAt.z - s.from.z) : me.yaw, flying: flier || hops, moving: true, perched: false, verb } };
+    const pace = paceOf(b.go, r.how);
+    return { state: s, motion: { x, y: Math.max(y, ctx.ground(x, z)), z, yaw: D > 0.05 ? Math.atan2(stayAt.x - s.from.x, stayAt.z - s.from.z) : me.yaw, flying: flier || hops, moving: true, perched: false, verb, ...(pace ? { pace } : {}) } };
   }
   const e = s.e - s.goS;
   if (aerial) {

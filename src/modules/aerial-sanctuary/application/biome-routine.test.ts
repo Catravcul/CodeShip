@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { stepRoutine, type RoutineCtx, type RoutineState } from "./biome-routine";
+import { paceOf, stepRoutine, type RoutineCtx, type RoutineState } from "./biome-routine";
 import { ROUTINES, INSECT_ROUTINES, REAL_ROUTINES } from "../data/bioma-rutinas";
 import { BIOME_TRAITS } from "../data/bioma-conducta";
 
@@ -124,5 +124,31 @@ describe("el día de cada animal en pantalla (Berón 2026-12-07: «se quedan en 
 
   it("es determinista: la misma semilla, el mismo recorrido", () => {
     expect(run("ibice", 60).path).toBeCloseTo(run("ibice", 60).path, 6);
+  });
+});
+
+describe("T19b: cómo va a su sitio (el gesto de su figura en el viaje: fauna/domain/gesto-conducta.ts)", () => {
+  it("corre si su viaje dice que corre, trepa por la pared si es trepador, planea si planea; si no, nada", () => {
+    expect(paceOf("vuelve corriendo a la madriguera", "anda")).toBe("correr");
+    expect(paceOf("corre entre las piedras", "anda")).toBe("correr");
+    expect(paceOf("sale disparado", "vuela")).toBe("correr");
+    expect(paceOf("trepa por la pared de la garganta", "trepa")).toBe("trepar");
+    expect(paceOf("cruza la pared de repisa en repisa", "trepa")).toBe("trepar");
+    expect(paceOf("planea de un pino a otro con la membrana abierta", "anda")).toBe("planear");
+    expect(paceOf("planea sobre la pradera", "vuela")).toBe("planear");
+    expect(paceOf("sube la ladera con el rebaño", "trepa")).toBeUndefined();
+    expect(paceOf(undefined, "anda")).toBeUndefined();
+  });
+  it("en el viaje la rutina lo dice (la marmota vuelve corriendo de noche) y al llegar, su estancia", () => {
+    let st: RoutineState | undefined;
+    const me = { x: 0, y: 0, z: 0, yaw: 0, home: { x: 30, z: 0, r: 5 }, seed: 3, len: 0.5, speed: 1 };
+    const paces = new Set<string | undefined>();
+    for (let t = 0; t < 20; t += 0.1) {
+      const r = stepRoutine(st, REAL_ROUTINES.marmota!, me, ctx, 0.1, t, true);
+      st = r.state;
+      if (r.motion.moving) paces.add(r.motion.pace);
+      Object.assign(me, { x: r.motion.x, z: r.motion.z });
+    }
+    expect(paces.has("correr")).toBe(true);
   });
 });

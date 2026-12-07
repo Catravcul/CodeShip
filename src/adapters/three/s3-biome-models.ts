@@ -9,6 +9,8 @@ import type { BiomeState } from "@modules/aerial-sanctuary/domain/bioma";
 import { AnimalHerd, type HerdModel } from "./animal-bodies";
 import { gestoDeConducta } from "@modules/fauna/domain/gesto-conducta";
 import { BiomeCrowd, NEAR_CAP, poseCrowd } from "./s3-biome-crowd";
+import { morfologia } from "@modules/fauna/data/morfologia";
+import { PoolMorfologico, RebanoMorfologico } from "./morfologia-instancias";
 
 /**
  * The air island drawn (docs/design/bioma-s3.md §Escena): ONE GIANT MOUNTAIN, procedural, at its true size. The ground
@@ -81,6 +83,12 @@ export class BiomeScene {
   private cover: Readonly<Record<string, number>> = {};
   /** Gliders: their wings held still in the air (the Apollo butterfly sails between beats; birds of other biomes). */
   private readonly soarers = new Set(["mariposa", "buitre", "quebrantahuesos", "aguila"]);
+  /**
+   * Near the camera every animal with its skeleton from the morphology library (T19b, docs/design/morfologia.md §Los
+   * animales de fuera del santuario 3): its face, horns, feathers and toes, doing its gesture; far, its simple figure.
+   * Two draw calls for all of them (morfologia-instancias.ts).
+   */
+  readonly pool = new PoolMorfologico("bioma");
 
   constructor(readonly k: number, def: BiomeDef) {
     this.C = BIOME_ISLAND.centre.value;
@@ -462,11 +470,18 @@ export class BiomeScene {
             : { id: "polluelo-pinguino", shape: "pinguino", size: { x: s.size.z * 0.6, y: s.size.z * 0.9, z: s.size.z * 0.6 }, color: 0x8a8070, category: "animal", group: "bioma" };
       const extra = NEAR_CAP[s.id] ?? { adult: 0, young: 0 };
       const n = Math.ceil(s.cap * 1.6) + s.young * 3 + extra.adult;
-      const a = new AnimalHerd(adult, n, undefined, { merged: true });
-      const y = new AnimalHerd(young, Math.ceil(s.cap * 1.2) + s.young * 3 + 2 + extra.young, undefined, { merged: true });
+      // The wild goats' males (bigger by their `male`) carry the big horns; the females and the kids, the short ones.
+      const m = morfologia(s.id);
+      const hembra = morfologia(`${s.id}-hembra`);
+      const variante = hembra && m ? (scale: number) => (scale > 1 + (s.male - 1) / 2 ? m : hembra) : undefined;
+      const a = m ? new RebanoMorfologico(adult, n, m, this.pool, 1, undefined, { merged: true, ...(variante ? { variante } : {}) }) : new AnimalHerd(adult, n, undefined, { merged: true });
+      const cap = Math.ceil(s.cap * 1.2) + s.young * 3 + 2 + extra.young;
+      // A mammal's young: its parents' skeleton, small (the kids with short horns); a bird's chick stays a downy chick.
+      const y = m && shape === "cuadrupedo" ? new RebanoMorfologico(young, cap, hembra ?? m, this.pool, 1, undefined, { merged: true }) : new AnimalHerd(young, cap, undefined, { merged: true });
       for (const m of [...a.meshes, ...y.meshes]) this.root.add(m);
       this.herds.set(s.id, { adult: a, young: y, n });
     }
+    this.root.add(this.pool.opacos, this.pool.alas);
   }
 
   private addHut(def: BiomeDef): void {
@@ -547,6 +562,7 @@ export class BiomeScene {
     // each herd, a third of them posed each frame (a breath, a head turning), the chain's animals after them.
     const resorted = !!st && !!cam && this.crowd.update(st, cam);
     this.frameNo++;
+    this.pool.empezar(cam, t);
     for (const [sp, h] of this.herds) {
       for (const [herd, key] of [[h.adult, sp], [h.young, `${sp}:cria`]] as const) {
         this.crowdN.set(key, poseCrowd(herd, this.crowd.near.get(key) ?? [], t, resorted, this.frameNo, key.endsWith(":cria")));
@@ -567,7 +583,7 @@ export class BiomeScene {
       // from what it does (fauna/domain/gesto-conducta.ts): a bird not flying has its wings folded (animal-bodies.ts;
       // Berón 2026-12-07: «a las aves las veo en el suelo aleteando»).
       const flaps = p.moving && !(p.flying && this.soarers.has(p.species));
-      const g = gestoDeConducta({ vuela: p.flying, nada: p.swimming, mueve: p.moving, haciendo: p.doing });
+      const g = gestoDeConducta({ vuela: p.flying, nada: p.swimming, mueve: p.moving, haciendo: p.doing, planea: this.soarers.has(p.species) });
       herd.pose(k, p.x, p.y, p.z, p.yaw, t + p.id, flaps, Math.max(0.05, young && h.young.d.shape !== "cuadrupedo" && h.young.d.shape !== "insecto" ? p.scale * 1.4 : p.scale), young ? undefined : g);
       if (young) u[1]++;
       else u[0]++;
@@ -580,5 +596,6 @@ export class BiomeScene {
       h.adult.commit();
       h.young.commit();
     }
+    this.pool.terminar();
   }
 }

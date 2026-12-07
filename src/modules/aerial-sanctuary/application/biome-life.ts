@@ -353,7 +353,7 @@ export class BiomeLife {
       p.flying = m.flying;
       p.moving = m.moving;
       p.perched = m.perched;
-      p.doing = m.stay;
+      p.doing = m.stay ?? m.pace;
       // A social insect asleep in its nest is out of sight (inside the hive, the paper nest, the anthill).
       p.hidden = !!s.social && night && b.routine.asleep && b.routine.bout.at === "nido" && !m.moving;
       p.label = label(m.verb);

@@ -20,13 +20,22 @@ los castillos (`data/campus.ts` `CAMPUS_IN_S1`, `data/pisos-pared.ts` `WALL_CROW
 | Estado | Cómo se entra | Qué hace el joystick y el mando |
 | --- | --- | --- |
 | **Apagado** (gravedad real) | ZR apagado | Andar, correr, saltar, trepar y nadar como siempre (`free-walk.ts`). Si se apaga en una pared o en el aire, **cae** al suelo o al agua de debajo |
-| **Suelo** (encendido, sobre un suelo) | ZR «Gravedad» (tecla G) | Igual que apagado, pero **A dice «Volar»** y despega; andando contra algo más alto que un escalón, **sube a su cara** |
+| **Suelo** (encendido, sobre un suelo o en el agua) | ZR «Gravedad» (tecla G) | Igual que apagado, pero **A dice «Volar»** y despega; andando contra algo más alto que un escalón, **sube a su cara**. **Desde el agua** (nadando o buceando, Berón 2026-12-07: «no se puede pasar a volar desde el nado») A despega igual: sube en vertical hasta tener los pies sobre la superficie y el agua no la vuelve a coger mientras sale (`takeOff`, `emergeTo`) |
 | **Pared** (en una pared, un techo, la cara de un mueble) | Andar contra ella, o volar hasta ella | Su **abajo es la normal de esa superficie**: cuerpo, cámara y joystick giran con ella (transición suave, ~0,3 s). Anda por ella a su paso, sube y baja escalones de 0,6 m, pasa a lo que se cruza (pared → techo) y rodea los cantos de una caja; A la suelta (vuela) |
-| **Vuelo** | A desde el suelo o la pared; salir por el borde de una superficie | El joystick la lleva en horizontal hacia donde mira; **A (mantener) sube, B (mantener) baja**; **◀ ▶ bajan y suben la marcha** (x1, x3, x6, x9). Se posa en la primera superficie que toca: en un suelo vuelve a andar; en una pared o un techo, a «Pared»; en el agua, nada |
+| **Vuelo** | A desde el suelo o la pared; salir por el borde de una superficie | El joystick la lleva en horizontal hacia donde mira; **A (mantener) sube, X (mantener) baja**; **B «Acelerar»** (interruptor, como Correr en el suelo) multiplica la marcha por ~2,2; **◀ ▶ bajan y suben la marcha** (x1, x3, x6, x9). Se posa en la primera superficie que toca: en un suelo vuelve a andar; en una pared o un techo, a «Pared»; en el agua, nada |
 
 Velocidades (ficción, razonables): en marcha x1, 8 m/s en horizontal (un ciclista rápido), 5 m/s subiendo o bajando (un
 ascensor rápido), aceleración 3 m/s² (≈ 0,3 g; un ascensor arranca a 1–1,5). En la pared anda a su paso de siempre
 (1,4 m/s). `GRAVITY_CONTROL` en el dominio.
+
+**Acelerar** (B, Berón 2026-12-07: «le falta su versión de correr… ¿o lo llamamos acelerar?»): el mismo interruptor que
+Correr, con nombre propio al nadar y al volar (en natación se dice esprintar; «Acelerar» vale para los dos). Nadando es
+el **crol rápido**: 0,9 → 2,0 m/s (real: ~2 min por 100 m de un nadador medio; el récord de 100 m libres es 51,68 s en
+mujeres, 1,93 m/s, y 46,40 s en hombres, 2,16 m/s). El factor (2,0 / 0,9 ≈ 2,2, `ACCELERATE_X` en
+`sanctuary-one/domain/effort.ts`) multiplica también el vuelo de la marcha en que va (x1: 8 → ~18 m/s; ficción) y su
+aceleración; en el agua no hay marchas. Al pasar del suelo al agua o al aire el botón cambia de nombre y sigue encendido
+o apagado como estaba. Por eso **bajar** pasó de B a **X** (mantener; en el suelo X sigue siendo Trepar): A «Subir» y X
+«Bajar» quedan juntos en el anillo del joystick «Mirar».
 
 ### Marchas (x1, x3, x6, x9)
 
@@ -44,7 +53,7 @@ ascensor rápido), aceleración 3 m/s² (≈ 0,3 g; un ascensor arranca a 1–1,
   solo cableado del mando (`ui/gear-pad.ts`: `gearMoves`, `showGears`), en los santuarios 1 y 3. La carrera guarda su
   propia marcha (`FreeWalk.gear`): x1 = el esprint real de 6,5 m/s (`domain/effort.ts`), x3 = 19,5, x6 = 39 y x9 =
   58,5 m/s (ficción). El agua y los saltos siguen en x1. El microcosmos (Academia) aún no las tiene.
-- Mientras se mantienen pulsados, **A «Subir» y B «Bajar»** (y todo botón de mantener del mando) toman el estilo activo
+- Mientras se mantienen pulsados, **A «Subir» y X «Bajar»** (y todo botón de mantener del mando) toman el estilo activo
   naranja del mando compartido (`ui/action-pad.ts`, clase `held`).
 - Cada marcha multiplica la velocidad horizontal y vertical **y la aceleración** (todas tardan ~2,7 s a su máximo): x9 =
   72 m/s en horizontal (un tren de alta velocidad lento) y 45 m/s en vertical.

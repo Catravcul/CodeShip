@@ -4,6 +4,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 
+## 2026-12-07
+
+- **Nado y vuelo**: con el control gravitatorio, A despega también desde el agua (nadando o buceando); B se llama
+  «Acelerar» al nadar (crol rápido, 0,9 → 2,0 m/s) y al volar (la marcha × 2,2), y bajar volando pasa a X
+  (`docs/design/ux-acciones.md`, `docs/design/gravedad-s3.md`).
+
 ## 2026-12-01
 
 - **S3 → S6 tras acoplarse**: el 3 deja de dibujar, enseña la carga del 6 y suelta la GPU antes de recargar; PX-48

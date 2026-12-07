@@ -115,9 +115,9 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
 | Botón | Santuario 1 | Santuario 3 | Naves (0 g) |
 | --- | --- | --- | --- |
 | Cruceta ↑ / ↓ | Acercar / Alejar | Acercar / Alejar | Acercar / Alejar |
-| B | Correr (sprint; en el agua, crol) | Correr; volando, **Bajar** (mantener) | apagado |
-| A | Saltar | Saltar; con el control gravitatorio, **Volar** (despega); volando, **Subir** (mantener) | apagado |
-| X | Trepar | Trepar | apagado |
+| B | Correr (sprint); en el agua, **Acelerar** (crol rápido) | Correr; en el agua y volando, **Acelerar** | apagado |
+| A | Saltar | Saltar; con el control gravitatorio, **Volar** (despega del suelo, del agua o de una pared); volando, **Subir** (mantener) | apagado |
+| X | Trepar | Trepar; volando, **Bajar** (mantener) | apagado |
 | ZR | apagado | **Gravedad**: el control gravitatorio ([gravedad-s3.md](gravedad-s3.md)), tecla G | apagado |
 | Y, L, ZL, R, ← → | apagados | apagados | apagados |
 | «+» | Misiones | Tareas | Tareas |
@@ -193,6 +193,12 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
 - **Andar en la Tierra** (`src/modules/aerial-sanctuary/application/free-walk.ts`, con pruebas): andar, correr, nadar, saltar,
   trepar y caer de un borde, igual en los dos santuarios; cada uno pone su paso (1,6 / 1,4 m/s andando) y su caída máxima
   (sin límite en el 1, 10 m en el 3). Poses y vista bajo el agua: `src/adapters/three/walk-look.ts`.
+- **Correr y Acelerar** (Berón 2026-12-07: «al nado le falta su versión de correr… ¿en nado existe una palabra propia?
+  ¿o lo llamamos acelerar?»): B es el mismo interruptor en los tres medios y su nombre sigue a dónde está
+  (`domain/gears.ts` `runWord`, `ui/gear-pad.ts` `runButton`): **«Correr»** andando, **«Acelerar»** nadando y volando
+  (en natación se dice esprintar; «Acelerar» vale para el agua y el aire). Nadando es el crol rápido, ×2,2 el paso del
+  nivel (0,9 → 2,0 m/s en el 3, real; `ACCELERATE_X` en `sanctuary-one/domain/effort.ts`); volando, la marcha × el mismo
+  factor ([gravedad-s3.md](gravedad-s3.md)). En el agua las flechas no cambian marcha. Al volar, bajar pasó de B a X.
 
 ### Menú árbol general (2026-11-17, reglas.md §5.8–5.9)
 

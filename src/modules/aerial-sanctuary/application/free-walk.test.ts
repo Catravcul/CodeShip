@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FreeWalk, CLIMB_S } from "./free-walk";
 import { surfaceAbove, type Body, type WalkWorld } from "../domain/walk";
-import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
+import { ACCELERATE_X, SPRINT_MS, SWIM_EASY_MS, SWIM_SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 
 /** A floor at 0, a high floor at 12 with no railing, a box to climb and a pool. */
 const W: WalkWorld = {
@@ -116,6 +116,15 @@ describe("andar, correr, saltar, trepar y caer: lo mismo en cada nivel con grave
     const fast = run(w, b, 1, { forward: 1, right: 0, yaw: 0, pitch: 0, run: true });
     expect(slow.motion).toBe("agua");
     expect(b.z - fast.z).toBeGreaterThan(b.z - slow.z);
+  });
+  it("nadando, Acelerar es el crol rápido: de 0,9 a 2,0 m/s (real); a otro paso, el mismo factor", () => {
+    const w = new FreeWalk(() => W, { walk: 1.4, swim: SWIM_EASY_MS });
+    const b: Body = { x: -30, y: -1.45, z: 9, motion: "agua", area: "piscina" };
+    const fast = run(w, b, 2, { forward: 1, right: 0, yaw: 0, pitch: 0, run: true, gear: 9 });
+    expect(b.z - fast.z).toBeCloseTo(2 * SWIM_SPRINT_MS, 1);
+    expect(SWIM_SPRINT_MS).toBe(2);
+    const quick = new FreeWalk(() => W, { walk: 1.6, swim: 1.5 });
+    expect(b.z - run(quick, b, 2, { forward: 1, right: 0, yaw: 0, pitch: 0, run: true }).z).toBeCloseTo(2 * 1.5 * ACCELERATE_X, 1);
   });
   it("sale del agua por una puerta alta sin bajar hasta el suelo: cae al piso (Berón 2026-11-20)", () => {
     // A water trunk to x = 0, its wall to x = 1 with a 7 × 7 m doorway, the floor beyond.

@@ -269,6 +269,22 @@ export interface FloorPlacer {
    * y nacen de la tierra bajo todo el agua»): the tree is its trunk alone.
    */
   readonly noBranches?: boolean;
+  /**
+   * A tree that is a tree and not a building (sanctuary 3's colossal wisterias, Berón 2026-12-07: «sigo viendo en los
+   * árboles colosales residuos de los árboles-edificio como una plataforma base, una fila inicial de agua y los
+   * generadores de oxígeno; quizás sale mejor rehacerlos de cero»), or undefined: a tree-building. Then it has no trunk
+   * of water, acrylic, doors, masks, photobioreactors, wooden frame nor base: its solids (trunk and arms), its height and
+   * its foot's landing on a root come from here.
+   */
+  readonly bare?: (t: TowerSpec) => BareTree | undefined;
+}
+/** What a bare tree gives `buildTower` (FloorPlacer.bare). */
+export interface BareTree {
+  readonly solids: readonly Solid[];
+  /** Its highest point: it stands as `column` (no roof deck nor crown station of its own). */
+  readonly top: number;
+  /** Its foot's station: on a root at the water, its landing. */
+  readonly foot: { readonly x: number; readonly z: number; readonly landing: Rect };
 }
 
 function buildTower(b: Built, t: TowerSpec, k: number, trunkTo?: (x: number, z: number) => number, placer?: FloorPlacer): void {
@@ -287,16 +303,17 @@ function buildTower(b: Built, t: TowerSpec, k: number, trunkTo?: (x: number, z: 
   // A tree without a crown goes on up to the roof as a column, where there is one (sanctuary 3's hall); so does one whose
   // crown is built elsewhere (on a wall).
   const crownSpot = t.cima ? placer?.crown?.(t) : undefined;
-  const column = (!t.cima || crownSpot) && trunkTo ? trunkTo(o.x, o.z) : undefined;
+  const bare = placer?.bare?.(t);
+  const column = bare ? bare.top : (!t.cima || crownSpot) && trunkTo ? trunkTo(o.x, o.z) : undefined;
   const trunkTop = column ?? rootHeight - 0.5;
   // Open to the sea under the ice (Berón 2026-11-19: «los edificios árboles son de agua y están conectados al mar»):
   // its root goes 12 m down, into the sea, so seals, fish and the submarine come up it; nothing inside is a floor.
-  b.waters.push({ id: `${t.id}-tronco`, ...around(o.x, o.z, WH), yBottom: TRUNK_ROOT_Y, yTop: trunkTop, area: trunk, open: true });
-  b.areas.push({ id: trunk, label: `Tronco de agua (${t.building})`, desc: "Se nada por dentro de piso a piso (ficción de Cold Sanctuary)", building: t.building, x: o.x, y: 0, z: o.z, detail: "completo" });
+  if (!bare) b.waters.push({ id: `${t.id}-tronco`, ...around(o.x, o.z, WH), yBottom: TRUNK_ROOT_Y, yTop: trunkTop, area: trunk, open: true });
+  if (!bare) b.areas.push({ id: trunk, label: `Tronco de agua (${t.building})`, desc: "Se nada por dentro de piso a piso (ficción de Cold Sanctuary)", building: t.building, x: o.x, y: 0, z: o.z, detail: "completo" });
   const gapsOf: { from: number; to: number; y0: number; y1: number }[][] = [[], [], [], []];
   // Ground door (Cold Sanctuary: GroundSide a = +Z), onto the ice, with its threshold.
-  gapsOf[0]!.push({ from: door.x - door.w / 2, to: door.x + door.w / 2, y0: 0, y1: door.h });
-  b.floors.push({ id: `${t.id}-umbral-suelo`, ...sideRect(S(0), door.x - door.w / 2, door.x + door.w / 2, WH - 0.6, OH + 0.4, o), y: 0, area: trunk });
+  if (!bare) gapsOf[0]!.push({ from: door.x - door.w / 2, to: door.x + door.w / 2, y0: 0, y1: door.h });
+  if (!bare) b.floors.push({ id: `${t.id}-umbral-suelo`, ...sideRect(S(0), door.x - door.w / 2, door.x + door.w / 2, WH - 0.6, OH + 0.4, o), y: 0, area: trunk });
   // Each door with its frame and, outside beside it, the rack of breathing masks (BreathingMask.cs); one more
   // station inside the water.
   const doorKit = (sd: number, dx: number, y: number, area: string) => {
@@ -308,11 +325,11 @@ function buildTower(b: Built, t: TowerSpec, k: number, trunkTo?: (x: number, z: 
     const st = side(S(sd), dx - door.w / 2 - 1.3, WH - 0.4);
     place(b, "estacion-mascaras", o.x + st.x, y, o.z + st.z, turn + Math.PI, trunk, { edificio: t.id }, 1, undefined, false);
   };
-  doorKit(0, door.x, 0, trunk);
+  if (!bare) doorKit(0, door.x, 0, trunk);
   // The photobioreactor facade (Fotobio.cs BuildFotobio, docs/fotobiorreactores.md): on the Árbol de los Campos and on
   // Ciencias, spirulina harps of 28 glass tubes in 3 × 4 m modules, 10 a column from 10 to 56 m, 1,4 m off the acrylic in
   // the corner bay of each face; a pump below, a degasser above and the riser; the control panel at the foot.
-  if (t.building === "Árbol de los Campos" || t.building === "Ciencias") {
+  if (!bare && (t.building === "Árbol de los Campos" || t.building === "Ciencias")) {
     const bay = -OH + OH / 6;
     for (let sd = 0; sd < 4; sd++) {
       const turn = (S(sd) * Math.PI) / 2;
@@ -326,18 +343,27 @@ function buildTower(b: Built, t: TowerSpec, k: number, trunkTo?: (x: number, z: 
   const gOut = side(S(0), door.x, OH + 3);
   const gIn = side(S(0), door.x, WH - 1.5);
   const BH = OH + BASE.walk;
-  const shape: TowerShape = { id: t.id, building: t.building, x: o.x, z: o.z, rootHeight, floors: [], tips: [], rings: [], frame: [], braces: [], base: R(o.x - BH, o.x + BH, o.z - BH, o.z + BH), ground: { out: { x: o.x + gOut.x, z: o.z + gOut.z }, inner: { x: o.x + gIn.x, z: o.z + gIn.z } }, ...(column !== undefined ? { column } : {}) };
+  const shape: TowerShape = bare
+    ? { id: t.id, building: t.building, x: o.x, z: o.z, rootHeight, floors: [], tips: [], rings: [], frame: [], braces: [], base: bare.foot.landing, ground: { out: { x: bare.foot.x, z: bare.foot.z }, inner: { x: bare.foot.x, z: bare.foot.z } }, column: bare.top }
+    : { id: t.id, building: t.building, x: o.x, z: o.z, rootHeight, floors: [], tips: [], rings: [], frame: [], braces: [], base: R(o.x - BH, o.x + BH, o.z - BH, o.z + BH), ground: { out: { x: o.x + gOut.x, z: o.z + gOut.z }, inner: { x: o.x + gIn.x, z: o.z + gIn.z } }, ...(column !== undefined ? { column } : {}) };
+  if (bare) {
+    // The tree itself (trunk and arms) stands in the way; its foot's station is on a root at the water (`raiz:`).
+    b.solids.push(...bare.solids);
+    b.floors.push({ id: `${t.id}-raiz`, ...bare.foot.landing, y: 0, area: `raiz:${t.id}` });
+    b.areas.push({ id: `raiz:${t.id}`, label: `Raíz de ${t.building}`, desc: "La raíz del árbol colosal a ras del agua, con su estación de alfombras", building: t.building, x: bare.foot.x, y: 0, z: bare.foot.z, detail: "completo", entry: { x: bare.foot.x, z: bare.foot.z, yaw: 0 } });
+  }
   // Its own base out at sea (Berón 2026-11-21: «que nazca de una propia base artificial… una base negra que tiene la
   // estación de alfombras… una superficie que rodea al tronco y da unos 10 m de espacio para que los humanos puedan
   // caminar»), square (2026-11-22): a black hull, its deck at the ice's height, open where the trunk goes down.
   const baseArea = `base:${t.id}`;
-  for (const [x0, x1, z0, z1, kk] of [[-BH, BH, OH, BH, "n"], [-BH, BH, -BH, -OH, "s"], [OH, BH, -OH, OH, "e"], [-BH, -OH, -OH, OH, "o"]] as const)
+  if (!bare) for (const [x0, x1, z0, z1, kk] of [[-BH, BH, OH, BH, "n"], [-BH, BH, -BH, -OH, "s"], [OH, BH, -OH, OH, "e"], [-BH, -OH, -OH, OH, "o"]] as const)
     b.floors.push({ id: `${baseArea}-${kk}`, x0: o.x + x0, x1: o.x + x1, z0: o.z + z0, z1: o.z + z1, y: 0, area: baseArea });
-  b.areas.push({ id: baseArea, label: `Base de ${t.building}`, desc: "La base negra del árbol, en el mar: 10 m de cubierta alrededor del tronco y su estación de alfombras", building: t.building, x: o.x + gOut.x, y: 0, z: o.z + gOut.z, detail: "completo", entry: { x: o.x + gOut.x, z: o.z + gOut.z, yaw: 0 } });
+  if (!bare) b.areas.push({ id: baseArea, label: `Base de ${t.building}`, desc: "La base negra del árbol, en el mar: 10 m de cubierta alrededor del tronco y su estación de alfombras", building: t.building, x: o.x + gOut.x, y: 0, z: o.z + gOut.z, detail: "completo", entry: { x: o.x + gOut.x, z: o.z + gOut.z, yaw: 0 } });
   // The wooden frame (Berón 2026-11-21: «columnas para el tronco y ramas… como un armazón»): a bar between two points of
   // a side's frame (x, z) and two heights, FRAME.beam thick.
   const B = FRAME.beam;
   const bar = (sd: number, xa: number, xb: number, za: number, zb: number, ya: number, yb: number) => {
+    if (bare) return;
     const r = sideRect(S(sd), Math.min(xa, xb) - B / 2, Math.max(xa, xb) + B / 2, Math.min(za, zb) - B / 2, Math.max(za, zb) + B / 2, o);
     (shape.frame as Solid[]).push({ ...r, y0: Math.min(ya, yb) - B / 2, y1: Math.max(ya, yb) + B / 2 });
   };
@@ -550,7 +576,7 @@ function buildTower(b: Built, t: TowerSpec, k: number, trunkTo?: (x: number, z: 
     }
   }
   // The trunk's acrylic: each face cut into bands at every doorway's edges, so a door is a hole.
-  for (let s = 0; s < 4; s++) {
+  for (let s = 0; s < (bare ? 0 : 4); s++) {
     const g = gapsOf[s]!;
     const ys = [...new Set([-1.6, column ?? rootHeight, ...g.flatMap((q) => [q.y0, q.y1])])].sort((p, q) => p - q);
     for (let i = 0; i + 1 < ys.length; i++) {

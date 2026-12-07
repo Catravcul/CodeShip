@@ -4,6 +4,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 
+## 2026-12-07
+
+- **Árboles colosales rehechos de cero (T7)**: glicinias de bloques girados de distintos tamaños (tronco de tres tallos
+  enroscados que se ensancha abajo, seis brazos que suben hasta 8 m del techo y caen, follaje y racimos rosas), sin
+  base, tronco de agua ni fotobiorreactores; estación del pie sobre una raíz; perchas y nidos de los insectos en sus
+  ramas; la isla sigue de hierba (`docs/design/santuario3-estructura.md` §4, `docs/research/glicinia.md`).
+
 ## 2026-12-01
 
 - **S3 → S6 tras acoplarse**: el 3 deja de dibujar, enseña la carga del 6 y suelta la GPU antes de recargar; PX-48

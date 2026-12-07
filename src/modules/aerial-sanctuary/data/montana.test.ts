@@ -3,7 +3,7 @@ import { buildLayout, roomSize as sizeOf } from "./layout";
 import { carpetRoute, Grid, obstaclesOf } from "@modules/sanctuary-one/data/alfombras";
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
 import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
-import { CENTRE_FREE_M, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, columnTop, flightTouches, flightWorld, hollowPlan, specialFloorPlan } from "./montana";
+import { CENTRE_FREE_M, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, colossalTrees, flightTouches, flightWorld, hollowPlan, specialFloorPlan } from "./montana";
 import { CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, gates } from "./bioma-island";
 import { CAMPUS_IN_S1 } from "./campus";
 import { NEEDED as S1_DOOR, PASSAGE } from "@modules/sanctuary-one/data/paso";
@@ -16,7 +16,7 @@ for (const k of [1, 1.5]) {
     const L = buildLayout(k);
     const plan = hollowPlan(L);
 
-    it("de pie en la base de un árbol colosal (su cubierta negra), el cartel dice «Base de …» (PX-49)", () => {
+    it("de pie en la raíz de un árbol colosal (su estación del pie), el cartel dice «Raíz de …» (PX-49; sin la base negra de los árboles-edificio)", () => {
       for (const t of TOWERS) {
         const a = L.areas.find((q) => q.id === `entrenamiento:${t.id}:pie`)!;
         expect(a, t.id).toBeDefined();
@@ -24,7 +24,8 @@ for (const k of [1, 1.5]) {
         const on = placeAt(L.world, p.x, p.y, p.z);
         expect(on?.area, `${t.id}: ${a.point}`).toBe(a.id);
       }
-      expect(L.world.floors.some((f) => f.area.startsWith("base:"))).toBe(false);
+      for (const t of TOWERS) expect(L.areas.find((q) => q.id === `entrenamiento:${t.id}:pie`)!.label).toMatch(/^Raíz de /);
+      expect(L.world.floors.some((f) => f.area.startsWith("base:") || f.area.startsWith("raiz:"))).toBe(false);
     });
 
     it("es otra escena: más ancha que la montaña, excavada bajo el nivel del mar y lejos de todas las islas", () => {
@@ -190,17 +191,21 @@ for (const k of [1, 1.5]) {
       expect(Math.atan(slope) * 180 / Math.PI).toBeGreaterThan(45);
     });
 
-    it("todos los edificios son árboles colosales que llegan al techo como columnas (su cima, en un muro)", () => {
+    it("todos los edificios son árboles colosales, glicinias que llegan con sus ramas a 8 m del techo (su cima, en un muro), sin nada de árbol-edificio", () => {
       const s1 = buildTowers(TOWERS, k);
+      const grown = colossalTrees();
       for (const t of plan.s1.towers) {
-        const trunk = L.world.waters.find((w) => w.id === `${t.id}-tronco`)!;
         if (t.cima) expect(t.cima.y + GIANT.headroom, t.id).toBeLessThan(ceilingAt((t.cima.rect.x0 + t.cima.rect.x1) / 2, (t.cima.rect.z0 + t.cima.rect.z1) / 2));
-        {
-          expect(t.column, t.id).toBeDefined();
-          expect(trunk.yTop, t.id).toBeCloseTo(columnTop(t.x, t.z), 6);
-          expect(ceilingAt(t.x, t.z) - trunk.yTop, t.id).toBeLessThan(30);
-          if (!t.cima) expect(plan.stations.some((s) => s.id === `${t.id}:techo:alfombras`), t.id).toBe(false);
-        }
+        const g = grown.find((q) => q.id === t.id)!;
+        expect(t.column, t.id).toBeCloseTo(g.top, 6);
+        if (!t.cima) expect(plan.stations.some((s) => s.id === `${t.id}:techo:alfombras`), t.id).toBe(false);
+        // No trunk of water, acrylic, doors, masks, photobioreactors nor base (Berón 2026-12-07: «residuos de los árboles-edificio»).
+        expect(L.world.waters.some((w) => w.id === `${t.id}-tronco`), t.id).toBe(false);
+        expect(t.frame.length, t.id).toBe(0);
+        expect(plan.s1.walls.length).toBe(0);
+        for (const m of ["marco-puerta-tronco", "estacion-mascaras", "fotobio-modulo", "fotobio-columna", "fotobio-cuadro"])
+          expect(plan.s1.instances.some((i) => i.model === m), m).toBe(false);
+        expect(plan.s1.instances.some((i) => i.area === `${t.id}:tronco` && i.model !== "estacion-alfombras"), t.id).toBe(false);
       }
       // In sanctuary 1 nothing changes: no columns there.
       expect(s1.towers.every((t) => t.column === undefined)).toBe(true);

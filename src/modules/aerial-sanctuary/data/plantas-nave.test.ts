@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
 import { HOLLOW, ISLE, SHORE, hollowPlan } from "./montana";
-import { GARDEN, NAVE_TREES, PERCH, PERCH_AT, navePlants, nearestPlant, perchOf, plantKeepOut } from "./plantas-nave";
+import { BRANCH_REACH_M, GARDEN, NAVE_TREES, PERCH, PERCH_AT, branchPerchOf, branchPerches, nestSites, navePlants, nearestPlant, perchOf, plantKeepOut } from "./plantas-nave";
+import { colossalTrees } from "./montana";
 import { airBiome, carbonBiome, type AnimalSpec } from "./bioma";
 import { createBiome } from "../domain/bioma";
 import { carbonHallGeo, hallGeo } from "../application/biome-life";
@@ -90,3 +91,32 @@ describe("Posarse: cada insecto en reposo, en la copa de la planta más cercana 
     expect(perchOf(plants, HOLLOW.x + ISLE.r + 30, HOLLOW.z, 1)).toBeUndefined();
   });
 });
+
+describe("Posarse y anidar en las ramas de los árboles colosales (Berón 2026-12-07: «suficiente área en sus ramas para todos los insectos»)", () => {
+  it("hay perchas y nidos en todos los árboles, más que insectos en el ajuste más alto", () => {
+    const most = Math.max(...ANIMALS_PER_PERSON.map(Number)) * 25;
+    expect(branchPerches().length).toBeGreaterThanOrEqual(PERCH.value.perPlant * most);
+    for (const t of colossalTrees()) expect(branchPerches().some((p) => p.tree === t.id), t.id).toBe(true);
+    expect(nestSites().length).toBeGreaterThanOrEqual(colossalTrees().length * 10);
+  });
+
+  it("desde cualquier hogar de la isla hay una rama a su alcance, y la semilla los reparte por varias ramas", () => {
+    for (const z of ["estepa", "rio", "pradera", "nieves", "bosque", "enebral", "pedrera"]) {
+      const h = hallGeo().home(z, 5);
+      const q = branchPerchOf(h.x, h.z, 5)!;
+      expect(q, z).toBeDefined();
+      expect(Math.hypot(q.x - h.x, q.z - h.z), z).toBeLessThanOrEqual(BRANCH_REACH_M);
+      expect(q.y, z).toBeGreaterThan(150);
+    }
+    const seen = new Set(Array.from({ length: 12 }, (_, s) => JSON.stringify(branchPerchOf(HOLLOW.x + 200, HOLLOW.z, s))));
+    expect(seen.size).toBeGreaterThan(4);
+  });
+
+  it("perchOf da una rama cuando está más cerca que cualquier planta (bajo las copas, en la orilla de la isla)", () => {
+    const p = branchPerches().map((b) => ({ b, d: nearestPlant(plants, b.x, b.z) })).find((q) => q.d > 5 && q.d < PERCH.value.maxM)!;
+    expect(p).toBeDefined();
+    const q = perchOf(plants, p.b.x, p.b.z, 3)!;
+    expect(q.branch).toBeDefined();
+  });
+});
+

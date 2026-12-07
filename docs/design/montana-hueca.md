@@ -145,18 +145,24 @@ edificio y material** (no una InstancedMesh por modelo) y cada rebaño en una so
 ~400 llamadas de dibujo (presupuesto 600, PX-49). `montana.test.ts` comprueba que son los mismos (pisos, alturas, cima).
 Sus reglas: [edificios-y-pisos.md](edificios-y-pisos.md).
 El hielo al pie de cada tronco (`<torre>:tronco` en el santuario 1) y su cubierta negra (`base:<torre>`) son aquí su
-base en el lago, `entrenamiento:<torre>:pie` («Base de …»), y así lo dice el cartel (`montana.test.ts`). Los servicios del campus (Clínica, Laboratorio…) llevan
+raíz en el lago, `entrenamiento:<torre>:pie` («Raíz de …»), y así lo dice el cartel (`montana.test.ts`). Los servicios del campus (Clínica, Laboratorio…) llevan
 a su piso del santuario 1, y el cartel dice el nombre de ese piso (Hospital, Laboratorios…); la residencia está en el muro norte.
 
-**Árboles colosales, columnas** (Berón: «los edificios vuelven a reemplazarse por árboles colosales que sirven de
-columnas»): los siete árboles (los cinco del santuario 1 y los dos del entrenamiento, `TRAINING_TOWERS`) siguen con su
-tronco de agua, su acrílico y sus postes hasta el techo (`buildTowers` `trunkTo`, `columnTop`), con su puerta del suelo,
-su base y la estación del pie; **sin ramas de agua ni puntas frutales** (2026-11-28: «los árboles colosales no tiene eso
-y nacen de la tierra bajo todo el agua»; `FloorPlacer.noBranches`). Por fuera los dibuja `adapters/three/s3-giant-trees.ts`:
-una corteza (cuadrado redondeado con estrías y textura de corteza) **desde el fondo del lago** hasta el techo, abierta como
-un capitel donde lo toca; raíces en el fondo, y a lo largo de todo el tronco **ramas de glicinia** (cada 22 m, 4–5 que
-suben, salen y se arquean hacia abajo) con hojas, racimos colgantes de flores lilas y vainas («estilo wisteria»). No tienen
-techo ni estación de copa propios; las alfombras los rodean (`carpetRoute`).
+**Árboles colosales: glicinias rehechas de cero** (Berón 2026-12-07: «parecen ciempiés… columnas sin variación en el
+ancho del tronco… quizás sale mejor rehacerlos de cero»; antes, 2026-11-28, «árboles colosales que sirven de columnas»):
+los siete árboles (los cinco del santuario 1 y los dos del entrenamiento, `TRAINING_TOWERS`) son **árboles, no
+edificios** (`FloorPlacer.bare` en `buildTowers`): sin tronco de agua, acrílico, puertas, máscaras, fotobiorreactores,
+armazón ni base negra. Cada uno es una glicinia (`data/arboles-colosales.ts`, referencia en
+[../research/glicinia.md](../research/glicinia.md)) hecha de **bloques de distintos tamaños, cada uno girado** (como el
+`CubeTree.cs` de Cold Sanctuary): tres tallos enroscados en sentido horario que se ensanchan hasta ×1,8 en el fondo del
+lago, horquilla al 22 % de la altura, **seis brazos** gruesos (regla de Leonardo) que suben en pisos, el primero hasta
+**8 m del techo** y los demás más bajos, y se arquean y caen; de ellos ramas y ramillas colgantes con mucho follaje y
+**racimos rosas** ('Honbeni'). La copa no baja del camino de las alfombras (170 m) ni se acerca a los pisos de los
+muros ni a la de su vecino (`CROWN_REACH`, `colossalTrees`). Lo que estorba (tallos y brazos) entra en el mundo como
+sólidos; las alfombras los rodean (`carpetRoute`). Su estación del pie está en una **raíz** a ras del agua («Raíz de …»).
+Las ramas dan las **perchas** y los sitios de nido de los insectos (`plantas-nave.ts` `branchPerches`, `branchPerchOf`,
+`nestSites`; `perchOf` las usa cuando una rama está más cerca que una planta). Dibujo: `adapters/three/s3-giant-trees.ts`
+(tres mallas por árbol: madera juntada, hojas y racimos instanciados).
 
 **Los pisos nacen de los muros** (`data/pisos-pared.ts`; regla E2 en el santuario 3): `buildTowers` acepta un colocador
 (`FloorPlacer`) que pone cada piso, en vez de en la cara de su tronco, en la del muro: su centro, su altura y el lado al

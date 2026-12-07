@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { CENTRE_FREE_M, HOLLOW, ISLE, ISLE_ROOMS, NAVE, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, hollowPlan, specialFloorPlan } from "./montana";
+import { CENTRE_FREE_M, HOLLOW, ISLE, ISLE_ROOMS, NAVE, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, hollowPlan, specialFloorPlan } from "./montana";
+import { GLICINIA, blockCorners } from "./arboles-colosales";
 import { WALL_BLOCKS, WALL_CROWNS } from "./pisos-pared";
 import { roomSize } from "./layout";
 import { CORE_DEF, gates } from "./bioma-island";
@@ -15,7 +16,7 @@ import { INSECT_LENGTH, INSECT_SCALE, NAVE_SEASON, airBiome, carbonBiome, naveBi
 import { CRIADERO, ATTRACTANTS } from "./criadero";
 import { REAL_BIOME } from "./bioma-real";
 import { CROWDS } from "./bioma-crowd";
-import { NAVE_TREES, PERCH, navePlants, nearestPlant, plantKeepOut } from "./plantas-nave";
+import { NAVE_TREES, PERCH, branchPerches, navePlants, nearestPlant, plantKeepOut } from "./plantas-nave";
 import { carbonHallGeo, hallGeo } from "../application/biome-life";
 import { TRAINERS } from "./trainers";
 import { GEARS } from "../domain/gears";
@@ -84,10 +85,20 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(sol.bodies.filter((b) => b.kind === "asteroide").length).toBe(ASTEROIDS.length);
   });
 
-  it("§4 Edificios: los del santuario 1 y los dos de entrenamiento son árboles colosales, columnas hasta el techo; sus pisos y su cima nacen de los muros", () => {
+  it("§4 Edificios: los del santuario 1 y los dos de entrenamiento son árboles colosales (glicinias de bloques girados cuyas ramas llegan a 8 m del techo, con racimos rosas); sus pisos y su cima nacen de los muros", () => {
     for (const t of TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
     for (const t of TRAINING_TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
     for (const t of plan.s1.towers) expect(t.column, t.id).toBeDefined();
+    // 2026-12-07: «que se acerquen a 8 m del techo en su altura total… tiene ramas que llegan a la altura máxima y no el tronco».
+    for (const g of colossalTrees()) {
+      const gap = Math.min(...g.wood.flatMap((b) => blockCorners(b).map((p) => ceilingAt(p.x, p.z) - p.y)));
+      expect(gap, g.id).toBeGreaterThan(GLICINIA.roofGap.value - 0.5);
+      expect(gap, g.id).toBeLessThan(GLICINIA.roofGap.value + 1.5);
+      expect(g.trunkTop, g.id).toBeLessThan(0.45 * g.top);
+      expect(g.trunkWidth(HOLLOW.floorY + 1) / g.trunkWidth(g.split - 1), g.id).toBeGreaterThanOrEqual(GLICINIA.flare.value);
+      expect(g.racemes.length, g.id).toBeGreaterThan(800);
+      for (const r of g.racemes) expect(GLICINIA.pinks.value, g.id).toContain(r.tone);
+    }
     expect(plan.s1.towers.some((t) => t.cima)).toBe(true);
     // No floor of sanctuary 1 lost: every one of them, on a wall.
     for (const t of TOWERS) {
@@ -160,6 +171,11 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
       expect(nearestPlant(plants, h.x, h.z), z).toBeLessThanOrEqual(PERCH.value.maxM);
     }
     for (const p of plants) expect(Math.hypot(p.x - HOLLOW.x, p.z - HOLLOW.z), p.species).toBeLessThan(ISLE.r);
+    // 2026-12-07: «tendrán suficiente área en sus ramas para todos los insectos (posarse, hacer nidos)».
+    const perches = branchPerches();
+    expect(perches.length).toBeGreaterThanOrEqual(PERCH.value.perPlant * 100);
+    expect(new Set(perches.map((p) => p.tree)).size).toBe(colossalTrees().length);
+    expect(colossalTrees().reduce((n, g) => n + g.nests.length, 0)).toBeGreaterThanOrEqual(colossalTrees().length * GLICINIA.arms.value * 3);
   });
 
   it("§10 Fauna dentro: los insectos gigantes de Gilgit-Baltistán ×400 desde su largo real, en la estación de la nave, y sus colonias", () => {
@@ -195,6 +211,14 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // 2026-11-28 «solo deberíamos tener el de sanctuary1» and «no es necesario traer los del carbonífero».
     expect(L.world.floors.some((f) => f.area.startsWith("entrenamiento:crianza") && Math.hypot((f.x0 + f.x1) / 2 - HOLLOW.x, (f.z0 + f.z1) / 2 - HOLLOW.z) < ISLE.r)).toBe(false);
     for (const id of ["arthropleura", "mazothairos", "meganeura", "meganeuropsis"]) expect(carbonBiome(4).species.some((s) => s.id === id), id).toBe(false);
+    // 2026-12-07: «residuos de los árboles-edificio como una plataforma base, una fila inicial de agua y los generadores de oxígeno».
+    for (const t of plan.s1.towers) {
+      expect(L.world.waters.some((w) => w.id === `${t.id}-tronco`), t.id).toBe(false);
+      expect(t.frame.length, t.id).toBe(0);
+    }
+    expect(L.world.floors.some((f) => /^base:/.test(f.area) || /:pie$/.test(f.area) && f.x1 - f.x0 > 12)).toBe(false);
+    expect(plan.s1.walls.length).toBe(0);
+    for (const m of ["fotobio-modulo", "fotobio-columna", "fotobio-cuadro", "marco-puerta-tronco", "estacion-mascaras"]) expect(plan.s1.instances.some((i) => i.model === m), m).toBe(false);
   });
 
   it("§12 Personas y retos: las entrenadoras y cada reto trazado como compuesto", () => {

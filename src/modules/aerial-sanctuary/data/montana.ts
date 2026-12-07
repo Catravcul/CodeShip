@@ -15,6 +15,7 @@ import { CAMPUS_IN_S1 } from "./campus";
 import { CRIADERO } from "./criadero";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { wallPlacer } from "./pisos-pared";
+import { colossalTree, type ColossalTree } from "./arboles-colosales";
 
 /**
  * INSIDE THE MOUNTAIN (docs/design/montana-hueca.md; Berón 2026-11-25, rebuilt 2026-11-28): a scene of its own, entered
@@ -179,11 +180,39 @@ export const SPECIAL = { gap: 3, back: 4, end: 3, front: 6 } as const;
  * 1's cría floor, data/criadero.ts). Kept for the island's builder.
  */
 export const ISLE_ROOMS: readonly { readonly id: string; readonly at: { readonly x: number; readonly z: number } }[] = [];
-/** Where a tree's trunk standing at (x, z) meets the roof as a column: the lowest roof over its square, m. */
-export const columnTop = (x: number, z: number): number => {
-  const h = TRUNK_HALF + TREE.wall.value + 1;
-  return Math.min(ceilingAt(x - h, z - h), ceilingAt(x + h, z - h), ceilingAt(x - h, z + h), ceilingAt(x + h, z + h));
-};
+/**
+ * How far from the hall's middle the trees' crowns may reach (m, on the plan's square): short of the floors born from
+ * the walls (their deepest, with its ring and landings, is under 80 m) by a margin (ours).
+ */
+export const CROWN_REACH = { wallsM: NAVE.half - 95, neighbourGapM: 12, maxM: 200 } as const;
+let hallTrees: readonly ColossalTree[] | undefined;
+/**
+ * THE COLOSSAL TREES (Berón 2026-12-07, rebuilt from scratch as wisterias: data/arboles-colosales.ts): one where each of
+ * sanctuary 1's and the training's buildings stands, its arms up to 8 m under the roof, its crown kept off the walls'
+ * floors and off its neighbours'. The same every time (computed once).
+ */
+export function colossalTrees(): readonly ColossalTree[] {
+  if (hallTrees) return hallTrees;
+  const specs = naveTowers();
+  hallTrees = specs.map((t) => {
+    const room = (az: number) => {
+      const c = Math.cos(az);
+      const s = Math.sin(az);
+      const ex = c > 1e-6 ? (CROWN_REACH.wallsM - (t.x - HOLLOW.x)) / c : c < -1e-6 ? (-CROWN_REACH.wallsM - (t.x - HOLLOW.x)) / c : Infinity;
+      const ez = s > 1e-6 ? (CROWN_REACH.wallsM - (t.z - HOLLOW.z)) / s : s < -1e-6 ? (-CROWN_REACH.wallsM - (t.z - HOLLOW.z)) / s : Infinity;
+      let m = Math.min(CROWN_REACH.maxM, ex, ez);
+      for (const o of specs) {
+        if (o === t) continue;
+        const d = Math.hypot(o.x - t.x, o.z - t.z);
+        const off = Math.abs(Math.atan2(Math.sin(Math.atan2(o.z - t.z, o.x - t.x) - az), Math.cos(Math.atan2(o.z - t.z, o.x - t.x) - az)));
+        if (off < 1.1) m = Math.min(m, d / 2 - CROWN_REACH.neighbourGapM);
+      }
+      return m;
+    };
+    return colossalTree({ id: t.id, x: t.x, z: t.z }, { roof: ceilingAt, room, toward: Math.atan2(HOLLOW.z - t.z, HOLLOW.x - t.x), sky: NAVE.skyY });
+  });
+  return hallTrees;
+}
 export interface RoomSize {
   readonly hx: number;
   readonly hz: number;
@@ -402,7 +431,9 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // the training ones. Every tree is a colossal column up to the roof (Berón 2026-11-28: «los edificios vuelven a
   // reemplazarse por árboles colosales que sirven de columnas»): its trunk to the roof's lowest point over it.
   const specs = naveTowers();
-  const TL = buildTowers(specs, k, undefined, { sky: N.skyY, trunkTo: columnTop, placer: wallPlacer(H.x, H.z, k) });
+  // Each is a colossal wisteria (data/arboles-colosales.ts): a tree, not a building (FloorPlacer.bare).
+  const grown = new Map(colossalTrees().map((c) => [c.id, c]));
+  const TL = buildTowers(specs, k, undefined, { sky: N.skyY, placer: { ...wallPlacer(H.x, H.z, k), bare: (t) => grown.get(t.id) } });
   // The cría floor becomes the giant insects' breeding floor (data/criadero.ts): the same plan, its pieces swapped.
   const crInst = TL.instances as Instance[];
   crInst.forEach((it, i) => {
@@ -415,7 +446,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   for (const f of TL.world.floors) {
     // The ice at a trunk's foot (sanctuary 1's `<tower>:tronco`) and its black deck (`base:<tower>`) are the base on
     // the lake: its area, the sign says it (PX-49: on the deck the sign said only «Campus de la montaña»).
-    const area = f.area.endsWith(":tronco") ? `entrenamiento:${f.area.slice(0, -":tronco".length)}:pie` : f.area.startsWith("base:") ? `entrenamiento:${f.area.slice("base:".length)}:pie` : f.area;
+    const area = f.area.endsWith(":tronco") ? `entrenamiento:${f.area.slice(0, -":tronco".length)}:pie` : f.area.startsWith("base:") ? `entrenamiento:${f.area.slice("base:".length)}:pie` : f.area.startsWith("raiz:") ? `entrenamiento:${f.area.slice("raiz:".length)}:pie` : f.area;
     b.floor(area, f.y, { x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1 }, f.id);
     s1Floors.add(f.id);
   }
@@ -493,19 +524,13 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   });
   const stationOf = (area: string) => stationsDraft.find((s) => s.area === area && s.kind !== "pie");
 
-  // The bases on the lake: a ring of way points round each trunk, the foot's station joined to it.
+  // The trees' feet: each its root at the water with its carpet station (no base nor ring of deck round the trunk:
+  // Berón 2026-12-07, «residuos de los árboles-edificio como una plataforma base»).
   const trees: PlacedTree[] = TL.towers.map((t) => ({ def: { id: t.id, label: t.building }, x: t.x, z: t.z, top: t.column ?? t.cima?.y ?? t.rootHeight }));
   for (const t of TL.towers) {
-    const r = GIANT.deckHalf - 2.5;
-    const ring = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz], i) => b.point(`entrenamiento:${t.id}:pie:anillo-${i}`, t.x + sx! * r, 0, t.z + sz! * r));
-    b.link(...ring, ring[0]!);
     const foot = stationsDraft.find((s) => s.tower === t.id && s.kind === "pie");
-    if (foot) {
-      const near = [...ring].sort((p, q) => Math.hypot(pt(p).x - foot.x, pt(p).z - foot.z) - Math.hypot(pt(q).x - foot.x, pt(q).z - foot.z))[0]!;
-      const box = { x0: Math.min(t.base.x0, foot.x - 8), x1: Math.max(t.base.x1, foot.x + 8), z0: Math.min(t.base.z0, foot.z - 8), z1: Math.max(t.base.z1, foot.z + 8) };
-      if (!walkWay(`entrenamiento:${t.id}:pie`, foot.point, near, box)) b.link(foot.point, near);
-    }
-    b.area({ id: `entrenamiento:${t.id}:pie`, island: "entrenamiento", label: `Base de ${t.building}`, desc: `La base negra de ${t.building} en el lago de la nave, con su estación de alfombras: vuela a cualquier estación de la montaña`, reality: "ficcion", centre: { x: t.x, y: 1, z: t.z }, half: { x: GIANT.deckHalf, y: 1, z: GIANT.deckHalf }, point: foot?.point ?? ring[0]!, floorY: 0, tower: { id: t.id, label: t.building } });
+    const R = t.base;
+    b.area({ id: `entrenamiento:${t.id}:pie`, island: "entrenamiento", label: `Raíz de ${t.building}`, desc: `La raíz del árbol colosal de ${t.building} a ras del lago, con su estación de alfombras: vuela a cualquier estación de la montaña`, reality: "ficcion", centre: { x: (R.x0 + R.x1) / 2, y: 1, z: (R.z0 + R.z1) / 2 }, half: { x: (R.x1 - R.x0) / 2, y: 1, z: (R.z1 - R.z0) / 2 }, point: foot?.point ?? b.point(`entrenamiento:${t.id}:pie:raiz`, (R.x0 + R.x1) / 2, 0, (R.z0 + R.z1) / 2), floorY: 0, tower: { id: t.id, label: t.building } });
   }
 
   // Sanctuary 1's floors, rings and crowns in Áreas (each by its own station).

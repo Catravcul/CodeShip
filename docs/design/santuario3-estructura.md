@@ -22,8 +22,8 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
 │  plataforma de tripulación, glaciar           │  en molinete), la cima de Ciencias con los castillos (oeste: la
 └─ Isla de las alturas (montaña maciza):        │  residencia, donde se duerme) y el piso especial (norte, oeste)
    flora y fauna reales a tamaño real,          ├─ Al pie de los muros, agua (sin fauna)
-   cabaña con censo y mesa de campo,            ├─ 7 árboles colosales (5 del santuario 1 + 2 de entrenamiento), columnas
-   3 compuertas en la cara sur ──── «Entrar» ──►│  del fondo del lago al techo: corteza, raíces, ramas de glicinia
+   cabaña con censo y mesa de campo,            ├─ 7 árboles colosales (5 del santuario 1 + 2 de entrenamiento): glicinias
+   3 compuertas en la cara sur ──── «Entrar» ──►│  de bloques girados, ramas a 8 m del techo, racimos rosas
                                                 ├─ Lago de 40 m, agua clara; larvas en el anillo alrededor de la isla
                                                 ├─ Muelles de las 3 compuertas («Salir»), con estación de alfombras
                                                 └─ Isla central (560 m): insectos gigantes y colonias, el bosque del
@@ -61,18 +61,21 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 | **Sistema solar en el techo** (ronda 5) | El sol en el vértice; los 8 planetas y los asteroides del santuario 6 (142 Polana y su familia, Bennu) en sus órbitas reales de JPL (20 m de planta por UA), por las cuatro caras, donde están en la fecha del juego | 2026-11-28 «juntar los paneles para formar soles y planetas»; ronda 5 «centrado en la cúpula… órbitas reales… asteroides de sanctuary6» | inventario §3, `muros-nave.test.ts`; captura `s3m5-sol-movil.png` |
 | **Luz ambiental** | La misma de arriba y de abajo (hemisférica casi blanca ×2,4, sol casi apagado), sin focos visibles ni sombras, también bajo el agua (`lightHollow`) | 2026-11-28 «luz de todas direcciones… se ve todo claro» | revisión en vivo |
 | **Agua clara** | El lago se ve a través: fondo de arena y larvas desde arriba (`buildS1Scene` `sea.clear`) y bajo el agua la vista «claro» | 2026-11-26, 2026-11-28 «se supone que sería transparente» | PX-51 (bucea) |
-| **Isla central** (`ISLE`, `entrenamiento:isla`) | Isla artificial redonda de 280 m de radio alrededor de la pupa, al nivel del lago, **de hierba** (2026-11-28 «debería ser de hierba no?»): toda la fauna y la flora de la nave; estación de alfombras en su orilla sur (vuela a cualquier estación). El lago queda como anillo claro entre la isla y los árboles | 2026-11-28 «en el centro existe una isla con toda la flora y fauna» | inventario §3, `hall-geo.test.ts` |
+| **Isla central** (`ISLE`, `entrenamiento:isla`) | Isla artificial redonda de 280 m de radio alrededor de la pupa, al nivel del lago, **de hierba** (2026-11-28 «debería ser de hierba no?»): toda la fauna y la flora de la nave; estación de alfombras en su orilla sur (vuela a cualquier estación). El lago queda como anillo claro entre la isla y los árboles. **Sigue de hierba** (2026-12-07, decidido en T7 cuando Berón dejó elegir «agua o arena o hierba»): las ramas de los árboles dan dónde posarse y anidar, pero el ciclo de vida de muchos insectos pasa por la tierra: el saltamontes pone en el suelo, el abejorro y la hormiga anidan bajo tierra, el escarabajo pelotero y el carroñero entierran, la cucaracha vive en la hojarasca, la mosca cría en lo que se pudre y la mariposa necesita hierba y flores; el agua (libélula, efímera…) ya la da el lago, y la arena solo serviría a unos pocos | 2026-11-28 «en el centro existe una isla con toda la flora y fauna»; 2026-12-07 | inventario §3, `hall-geo.test.ts` |
 | Caídas | Dentro, sin límite (de un piso al de abajo o al agua) | 2026-11-26 E13 | `caidas.test.ts` |
 
 ## §4 Árboles colosales y pisos de los muros
 
-- **Siete árboles colosales, columnas hasta el techo** (2026-11-28 «los edificios vuelven a reemplazarse por árboles
-  colosales que sirven de columnas»): los cinco del santuario 1 (Servicios, Entrenamiento, Ciencias, Producción, Árbol de
-  los Campos) a sus distancias del centro y los dos del entrenamiento (`TRAINING_TOWERS`). Tronco de agua hasta el
-  techo (`buildTowers` `trunkTo`, `columnTop`) con su puerta del suelo, su base y su estación del pie; por fuera, **corteza
-  desde el fondo del lago** (nacen de la tierra bajo el agua), raíces en el fondo y, a lo largo de todo el tronco, **ramas de
-  glicinia** con hojas, racimos de flores colgantes y vainas (2026-11-28 «un estilo más similar al wisteria»;
-  `adapters/three/s3-giant-trees.ts` `wisteria`). Sin ramas de agua ni puntas frutales (§11).
+- **Siete árboles colosales: glicinias rehechas de cero** (2026-12-07 «parecen ciempiés… columnas sin variación en el
+  ancho del tronco y todas las ramas parecen secundarias… quizás sale mejor rehacerlos de cero»): los cinco del
+  santuario 1 (Servicios, Entrenamiento, Ciencias, Producción, Árbol de los Campos) a sus distancias del centro y los dos
+  del entrenamiento (`TRAINING_TOWERS`), cada uno un **árbol y no un edificio** (`FloorPlacer.bare`): una glicinia de
+  **bloques de distintos tamaños, cada uno girado** (como en Unity), con tres tallos enroscados que se ensanchan hasta
+  ×1,8 en el fondo del lago, seis brazos gruesos que suben en pisos y caen, el más alto con sus **ramas a 8 m del techo**
+  (no el tronco, que acaba al 22 %), mucho follaje y **racimos rosas**; nacen de la tierra bajo el agua, con raíces en el
+  fondo y su **estación del pie sobre una raíz** («Raíz de …»). Datos: `data/arboles-colosales.ts` (`GLICINIA`, con
+  fuentes) y `montana.ts` `colossalTrees`; dibujo: `adapters/three/s3-giant-trees.ts`; investigación:
+  [glicinia.md](../research/glicinia.md). Prueba: inventario §4, `arboles-colosales.test.ts`, `montana.test.ts`.
 - **Los pisos nacen de los muros** (2026-11-28 «los pisos se deben pasar a nacer directamente de las paredes de la
   pirámide… los pisos se mantienen y también las reglas de separación»; `data/pisos-pared.ts`): cada piso del santuario 1,
   tal cual (plano, muebles, anillo, tornapuntas, estación de alfombras), sale del muro como salía de la cara del tronco,
@@ -135,6 +138,13 @@ espacio para posarse»; «en el centro existe una isla con toda la flora y fauna
 ~100 insectos → ≥ 25 plantas). Hoy hay ~410 plantas. Prueba: `plantas-nave.test.ts` (cada especie, 200 hogares cada una;
 los cuatro lados de la isla con ≥ 15 % cada uno; el bosque con ≥ 40 árboles en 120 m), inventario §9.
 
+**Las ramas de los árboles colosales** (2026-12-07 «tendrán suficiente área en sus ramas para todos los insectos
+(posarse, hacer nidos)»): cada brazo y rama de ≥ 2,4 m de ancho y ≤ 35° de pendiente da una percha cada 6 m
+(`plantas-nave.ts` `branchPerches`, ~650 en los siete árboles, más de 4 por insecto del ajuste más alto), y bajo cada
+horquilla de un brazo grueso hay un sitio para un nido colgado (`nestSites`). `branchPerchOf(x, z, semilla)` da una de
+las más cercanas a un hogar (repartidas por la semilla); `perchOf` la da cuando una rama está más cerca que cualquier
+planta. Las plantas del Carbonífero **se quedan** (perchas bajas cerca de los que viven en el suelo, pedidas el 2026-11-28).
+
 ## §10 Fauna
 
 | Dónde | Qué | Prueba |
@@ -173,6 +183,7 @@ persona) son todos insectos de Gilgit; hay ~410 plantas (≥ 1 por cada 4 del aj
 | Muelle de la pupa hasta el pie del árbol más cercano y su plataforma de tierra (la pupa pasa a la isla, sobre tarima) | 2026-11-28 «se solapa el camino y su plataforma, se supone que eso ya no debe existir» | inventario §7, §11; `pupa-abeja.test.ts` |
 | Suelo de tierra de la isla (pasa a hierba) | 2026-11-28 «debería ser de hierba no?» | inventario §3 |
 | Ramas de agua y puntas frutales de los árboles colosales (y sus plataformas); su copa solo en la punta (sustituida por ramas de glicinia a lo largo) | 2026-11-28 «los árboles colosales no tiene eso y nacen de la tierra bajo todo el agua» | inventario §11 (`FloorPlacer.noBranches`) |
+| Restos de árbol-edificio en los árboles colosales: la base negra, el tronco de agua con su acrílico y su puerta («la fila inicial de agua»), los fotobiorreactores de espirulina («generadores de oxígeno»), las máscaras, el armazón y la corteza de columna hasta el techo (sustituidos por las glicinias de bloques, §4) | 2026-12-07 «sigo viendo en los árboles colosales residuos de los árboles-edificio como una plataforma base, una fila inicial de agua y los generadores de oxígeno; quizás sale mejor rehacerlos de cero» | inventario §11, `montana.test.ts` |
 | Residencia en el muro norte (E17), con su estación de pie: se duerme en el piso de los castillos | 2026-11-28 «la residencia anclada en la pared se puede quitar» | inventario §11, §13 |
 
 ## §12 Personas, retos, vuelos e interfaz
@@ -202,4 +213,6 @@ portal). Al fusionarlas, añadir aquí sus elementos y sus comprobaciones.
 
 ![Paneles de estación en los muros](../screenshots/s3m-paneles-movil.png) ![El techo acaba en punta; columnas hasta él](../screenshots/s3m-punta-movil.png) ![El lago claro: una larva en el fondo](../screenshots/s3m-lago-claro-movil.png)
 
-![La pupa sobre su tarima en la isla de hierba](../screenshots/s3i2-isla-pupa-movil.png) ![Un árbol colosal con ramas de glicinia, desde el fondo del lago](../screenshots/s3i2-glicinia-movil.png) ![El piso de los castillos con su losa y su plaza, en el muro oeste](../screenshots/s3i2-castillos-movil.png) ![Durmiendo en un aposento de los castillos](../screenshots/s3i2-durmiendo-castillos-movil.png)
+![La pupa sobre su tarima en la isla de hierba](../screenshots/s3i2-isla-pupa-movil.png) ![Un árbol colosal rehecho como glicinia de bloques girados (2026-12-07)](../screenshots/s3t7-glicinia-movil.png) ![El piso de los castillos con su losa y su plaza, en el muro oeste](../screenshots/s3i2-castillos-movil.png) ![Durmiendo en un aposento de los castillos](../screenshots/s3i2-durmiendo-castillos-movil.png)
+
+![Antes: columna con ramas pequeñas](../screenshots/s3t7-antes-movil.png) ![La estación del pie sobre una raíz](../screenshots/s3t7-raiz-movil.png) ![La copa: brazos, ramas colgantes y racimos rosas](../screenshots/s3t7-copa-movil.png) ![El Árbol de los Campos](../screenshots/s3t7-glicinia-campos-movil.png)

@@ -103,7 +103,6 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Ojo:** el santuario 3 tiene inventario (`aerial-sanctuary/data/inventario.test.ts`): quitar algo pedido por Berón se
   hace en el código, en [santuario3-estructura.md](design/santuario3-estructura.md) («Retirado») y en el inventario a la vez.
 
-<<<<<<< HEAD
 ## Relevo 2026-12-07 12:00 — T9 morfología (librería de huesos por especie)
 
 - **Rama / worktree:** `t9-morfologia` en `../codeship-t9-morfologia` (PR #56 hacia `integracion`, sin fusionar).
@@ -126,7 +125,6 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Ojo:** los ejes y el reflejo del lado izquierdo (y y z cambian de signo) están en `tipos.ts` e `insecto.ts`; los
   gestos se recortan a los rangos de cada hueso, así que un hueso sin `rango` no se mueve.
 
-=======
 ## Relevo 2026-12-07 12:00 — T5 cielo-pared
 
 - **Rama / worktree:** `t5-cielo-pared` en `../codeship-t5-cielo-pared` (PR #58 hacia `integracion`, sin fusionar).
@@ -143,4 +141,3 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 - **Ojo:** visto desde abajo con el norte arriba, el este queda a la izquierda (como un mapa del cielo): la gorra de la
   Vía Láctea se mapea con x al oeste; si se dibuja al revés, el texto sale en espejo.
->>>>>>> 00f2dac34731aca77cd72ccf0a700acdd0647d6a

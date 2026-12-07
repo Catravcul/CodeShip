@@ -4,6 +4,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 
+## 2026-12-07
+
+- **S3, compuertas en su portal y túneles**: la explanada donde empieza el juego, los umbrales y sus senderos, sin
+  piedras ni hierba; las tres compuertas, a ras del suelo en un portal de hormigón con la montaña amontonada detrás, y
+  tras cada una un túnel de 48 m con luces hasta su muelle en la nave (`docs/design/montana-hueca.md`).
+
 ## 2026-12-01
 
 - **S3 → S6 tras acoplarse**: el 3 deja de dibujar, enseña la carga del 6 y suelta la GPU antes de recargar; PX-48

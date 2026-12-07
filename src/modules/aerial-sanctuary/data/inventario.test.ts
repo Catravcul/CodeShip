@@ -3,7 +3,8 @@ import { buildLayout } from "./layout";
 import { CENTRE_FREE_M, HOLLOW, ISLE, ISLE_ROOMS, NAVE, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, hollowPlan, specialFloorPlan } from "./montana";
 import { WALL_BLOCKS, WALL_CROWNS } from "./pisos-pared";
 import { roomSize } from "./layout";
-import { CORE_DEF, gates } from "./bioma-island";
+import { BIOME_ISLAND, CORE_DEF, MOUNTAIN, gates } from "./bioma-island";
+import { keptClear } from "../domain/mountain";
 import { TOWERS } from "@modules/sanctuary-one/data/site";
 import { CAMPUS_IN_S1, CAMPUS_RETOS } from "./campus";
 import { PUPA_AREA, PUPA_GARDEN_AREA, PUPA_POINT } from "./pupa-abeja";
@@ -44,13 +45,18 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     for (const id of ["ibice", "markhor", "bharal", "leopardo", "quebrantahuesos", "marmota", "pika", "pino", "enebro"]) expect(ids, id).toContain(id);
     expect(REAL_BIOME.drawScale ?? 1).toBe(1);
     expect(inHall(plan.heli.x, plan.heli.z)).toBe(false);
+    // Where she starts, no plants nor stones (Berón 2026-12-07: «veo muchas piedras y hierba»).
+    expect(keptClear(MOUNTAIN.value, plan.heli.x - BIOME_ISLAND.centre.value.x, plan.heli.z - BIOME_ISLAND.centre.value.z)).toBe(true);
   });
 
-  it("§2 Compuertas: tres en la cara sur, cada una con su lado de fuera, su muelle dentro y su estación de alfombras", () => {
+  it("§2 Compuertas: tres en la cara sur, a ras del suelo en su portal, cada una con su túnel, su muelle dentro y su estación de alfombras", () => {
     expect(plan.gates.map((g) => g.id).sort()).toEqual(gates().map((g) => g.id).sort());
     expect(plan.gates.length).toBe(3);
+    expect(MOUNTAIN.value.core?.portals?.length).toBe(3);
     for (const g of plan.gates) {
-      expect(inHall(g.in.x, g.in.z), g.id).toBe(true);
+      expect(Math.max(Math.abs(g.in.x - HOLLOW.x), Math.abs(g.in.z - HOLLOW.z)), g.id).toBeLessThan(NAVE.sceneHalf);
+      expect(area(`entrenamiento:compuerta-${g.id}:tunel`), g.id).toBeDefined();
+      expect(L.blocks.some((q) => q.look === "portal-compuerta" && q.x0 < g.out.x && q.x1 > g.out.x), g.id).toBe(true);
       expect(inHall(g.out.x, g.out.z), g.id).toBe(false);
       expect(plan.stations.some((s) => s.id === `entrenamiento:compuerta-${g.id}:muelle:alfombras`), g.id).toBe(true);
     }

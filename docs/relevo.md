@@ -311,3 +311,19 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   en vivo `codeshipS3.setHour(9.3)`, `placeAt(<punto de medico-tribunal>)`, `passPosts([1])`, tarjeta «Duelo amistoso»; `codeshipS3.duelo`, `duelAct(a)`, `superar(ids)`.
 - **Procesos:** ninguno corriendo.
 
+
+## Relevo 2026-12-07 19:30 — sesión principal: plan del 2026-12-07 terminado (T1–T23, PR #54–#78)
+
+- **Estado:** todas las filas de [plan-2026-12-07.md](plan-2026-12-07.md) en 🟩; no hay worktrees ni agentes en marcha.
+- **Pendiente de Berón (confirmar):** reparto de puestos entre insectos y las entrenadoras humanas como ayudantes (T21);
+  si quita la pared con respiraderos que queda entre los murales bajo la greca (T16); tamaño adulto del pulpo (~1,5 globos,
+  T12); si se ven también los insectos «naturales» de la nave junto a los maestros (T11); probar en su iPhone el
+  `logarithmicDepthBuffer` (T17).
+- **Pendiente técnico (sueltos en los relevos de cada tarea):** que los hechizos tengan efecto (grimorio, T23/T22); la
+  energía mágica desde el metabolismo; madres que defienden a sus crías; los insectos atraviesan hojas al volar;
+  actualizar menos los insectos lejanos (`biome.update` ~11 ms); Domenica flota 8 cm de pie (T13); el médico no se mueve
+  entre pasos; palestra y gimnasio grandes en los microcosmos (T14); el santuario 4 abre pero no existe.
+- **Cómo se trabajó:** worktrees a mano (`git worktree add ../codeship-<rama> -b <rama> integracion` + enlace a
+  `node_modules`; el aislamiento automático del Agent está denegado), reglas comunes de los agentes en un archivo fuera
+  del repo, un puerto de vite por agente; al fusionar, `CHANGELOG` y plan se resuelven quedándose con ambos lados y una sola
+  sección del día.

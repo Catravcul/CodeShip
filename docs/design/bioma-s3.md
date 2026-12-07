@@ -166,6 +166,12 @@ T9b, sin malla aparte) y sin batir; solo baten en el aire, y los planeadores (bu
 la copa de una planta (`perchOf` de `plantas-nave.ts`; los que andan, a su pie). Pruebas: `biome-routine.test.ts` y
 `biome-life.test.ts` («fuera: las cabras caminan… las aves vuelan y se posan»).
 
+**Fuera, los 18 de la montaña** (T19b, [morfologia.md](morfologia.md) §Los de fuera del santuario 3): cerca de la cámara,
+con su esqueleto de la librería (cuernos de cada cabra, cara, plumas una a una, dedos), haciendo el gesto de lo que
+hacen: las cabras pastan, trepan y galopan al huir; la marmota se yergue a vigilar; el zorro salta sobre el ratón; el
+cernícalo se cierne; las grandes rapaces y la ardilla voladora planean; el treparriscos trepa abriendo las alas. La forma
+de ir de cada viaje la da `biome-routine.ts` `paceOf` (`Motion.pace`, a `Pose.doing`).
+
 **Los maestros (T11)**: dentro de la nave, los insectos gigantes se dibujan como **maestros insecto-humanos** con su
 jornada y su escuela ([maestros-s3.md](maestros-s3.md)); estas rutinas siguen para la fauna de fuera y para la cadena de
 la nave cuando los maestros se apagan (`biome.maestros.on = false`).

@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **Los 18 animales de fuera del santuario 3, a detalle (T19b)**: íbice, markhor y bharal con sus cuernos (cimitarra con
+  crestas, sacacorchos, hacia los lados; machos y hembras), marmota que se yergue, pika, ardilla voladora con patagio,
+  zorro (cola de punta blanca, salta sobre el ratón), leopardo de las nieves (cola de 0,82 L) y diez aves con sus diez
+  primarias, doce rectrices y dedos por huesos (quebrantahuesos, buitre, águila, cernícalo que se cierne, chova,
+  treparriscos que trepa, perdiz, paloma, vencejo en hoz, ánsar palmeado); gestos nuevos correr, planear, cernirse y
+  trepar; en `?morfologia` y, cerca de la cámara, en la montaña (+1 llamada, +3 % de triángulos).
 - **Galería de animales: el santuario 1 entero y las fases de los insectos (T19a)**: morsa (colmillos, bigotera, anda a
   cuatro aletas), lobo y zorro árticos, liebre ártica (salta y se yergue), reno (pezuñas y cornamenta), buey almizclero
   (cuernos, faldón; baja los cuernos en alerta) y los dos pingüinos erguidos (bamboleo, reman al nadar), con su cara y

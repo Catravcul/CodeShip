@@ -21,6 +21,8 @@ para recrear sus huesos; igual que con los humanos, su fase 2 sería recrearlos 
 | `…/insectos-nave.ts` | los 17 insectos gigantes de la nave (santuario 3) |
 | `…/santuario1.ts` | ballena jorobada, orca, delfín mular, foca de Weddell, oso polar, petrel níveo |
 | `…/santuario1-mas.ts` | (T19a) morsa, lobo y zorro árticos, liebre ártica, reno, buey almizclero, pingüinos de Adelia y emperador |
+| `…/santuario3-mamiferos.ts`, `…/santuario3-aves.ts` | (T19b) los 18 de fuera del santuario 3 (y las hembras de las tres cabras); sus piezas en `…/santuario3-comun.ts` |
+| `…/gestos-mas.ts` | (T19b) correr, planear, cernirse, trepar; las plumas que se abren, el patagio, la marmota erguida, el salto del zorro |
 | `…/insecto-fases.ts` | (T19a) las 13 larvas, 13 pupas y 4 ninfas de los insectos de la nave; `faseDe`, `cicloDe`, `gestoFase` |
 | `…/gestos.ts` | `pose(m, gesto, t)`: andar, volar, nadar, comer, alerta, calma; `gestoDe` (el más cercano que tenga) |
 | `…/index.ts` | `MORFOLOGIAS`, `morfologia(id)`, `PENDIENTES` |
@@ -66,6 +68,15 @@ que se abre con la boca y la lengua dentro.
 | Comer | mandíbulas que muerden, glosa que se despliega, labelo que lame, espiritrompa que se desenrolla; patas delanteras que sujetan | mandíbula; la ballena abre casi en ángulo recto y **se le hincha la garganta**; el ave picotea |
 | Alerta | antenas arriba, cabeza que mira, cuerpo alzado, gáster arriba, aguijón fuera; **la mantis abre las patas raptoras** | cuello alto, orejas al frente, ojos muy abiertos, cola alta; el cetáceo se asoma vertical |
 | Calma | antenas caídas, el abdomen respira | párpados medio cerrados, orejas atrás, cola caída, respira |
+| Correr (T19b) | — (cae en andar) | **galope** (las patas de cada par a destiempo, la columna se flexiona, vuela entre apoyos) o **brincos** (las traseras juntas: pika, marmota, ardilla); ave: zancadas rápidas con el cuello adelante (perdiz) |
+| Planear (T19b) | — (cae en volar) | ave: alas extendidas y quietas con su **diedro** (águila en V) o su **barrido** (vencejo en hoz), las primarias abiertas como dedos, la cola en abanico y de timón; la ardilla abre las patas y tensa el **patagio** |
+| Cernirse (T19b) | — (cae en volar) | el cernícalo: cuerpo inclinado, **cabeza quieta** mirando al suelo, cola abierta y baja, aleteo rápido |
+| Trepar (T19b) | — (cae en andar) | el treparriscos erguido contra la roca a saltitos, **abriendo las alas carmín**; las cabras ladera arriba, la pata alta |
+
+T19b, en los gestos de siempre: las **primarias y rectrices** se abren al volar y se pliegan al posarse; en alerta la
+**marmota se yergue** sobre las patas traseras (con los pies a ras, por la cinemática); al acecho el **zorro salta** en
+arco sobre el ratón cada 4,5 s. La cola en alerta y en calma la mueve solo su base (antes enroscaba las colas largas, y
+el signo de «cola alta» estaba al revés).
 
 ## Especies
 
@@ -124,11 +135,44 @@ falsas patas se levantan; las patas, alternas), comen moviendo la cabeza y la bo
 las pupas, quietas, retuercen el abdomen en alerta (los puparios, nada); las ninfas, los del insecto. La galería las enseña
 como una especie más («fase de insecto»).
 
-**Pendientes** (`PENDIENTES`; siguen con `fauna/domain/animal-body.ts`): de fuera del santuario 3 (T19b), íbice, markhor, bharal, marmota,
-pika, ardilla voladora, zorro rojo, leopardo de las nieves, quebrantahuesos, buitre, águila real, cernícalo, chova,
-treparriscos, perdiz nival, paloma nival, vencejo real y ánsar indio. También las larvas
-del lago (`larvas-lago.ts`). Los constructores ya sirven (cuadrúpedo con pezuñas, pinnípedo, ave): falta cada ficha con
-sus medidas y fuentes, y el ave rapaz.
+**Los de fuera del santuario 3 (T19b, `santuario3-mamiferos.ts`, `santuario3-aves.ts`)**: Berón, 14:09: «me parece que
+quedan animales por pasar a la galería y reconstruir a detalle». Sobre el cuadrúpedo y el ave de `vertebrado.ts`, con
+piezas que se añaden sin tocarlos (`santuario3-comun.ts`: `ampliar`, `cuernos`, `pezunas`, `garras`, `primarias`,
+`rectrices`, `dedosAve`). L es el largo de su figura en la montaña (`size.z` de bioma-real.ts; los machos de las cabras,
+por su `male`).
+
+![T19b: íbice, markhor y bharal machos, marmota erguida, ardilla planeando, leopardo corriendo, zorro saltando, pika; quebrantahuesos y águila planeando, buitre, cernícalo cerniéndose, treparriscos trepando, perdiz corriendo, ánsar volando, paloma](../screenshots/morfologia-s3-galeria.jpg)
+
+| Especie | Lo suyo (real, con su cita en la ficha; supuesto, dicho) |
+| --- | --- |
+| Íbice del Himalaya | cuernos del macho de 115 cm en **cimitarra** hacia atrás con **crestas** delante (0,71 L, nueve tramos), barba, raya dorsal, silla clara; la hembra, 27 cm |
+| Markhor | cuernos del macho de hasta 160 cm en **sacacorchos** que se abren (el del Astor: más de media vuelta, planos), barba, melena en garganta y pecho, flecos en las cañas, patas negras y blancas |
+| Bharal | cuernos del macho hacia **los lados** y luego atrás (80 cm), pecho y frente de las patas negros, franja oscura entre lomo gris y vientre blanco |
+| Marmota de cola larga | cola del 37–55 % del cuerpo, orejas pequeñas, incisivos, garras; **se yergue** a vigilar |
+| Pika orejuda | las cuatro patas casi iguales, orejas grandes y redondas, sin cola, mejillas rojizas |
+| Ardilla voladora lanuda | cola de 43–54,5 cm (0,95 L), pelo lanoso, **patagio** que cuelga plegado y se tensa al planear |
+| Zorro rojo | cola de más de medio cuerpo con la **punta blanca**, orejas de dorso negro, patas negras, **pupila vertical**, salta sobre el ratón |
+| Leopardo de las nieves | **cola de 80–105 cm** (0,82 L) gruesa, cruz a 56 cm, rosetas en lomo, flancos y cola, orejas pequeñas, patas anchas |
+| Quebrantahuesos | alas largas y estrechas, **cola en cuña** de 43–52 cm, **barba** negra, antifaz, pecho óxido |
+| Buitre del Himalaya | alas anchas con «dedos», cola corta, **gorguera** clara, cuello con plumón, cara azul pálido |
+| Águila real | pico ganchudo con cera, **nuca dorada**, tarso **emplumado**, garra del hallux de 4,5–6,3 cm, diedro al planear |
+| Cernícalo vulgar | macho de capirote y cola grises, la cola con punta negra y borde blanco, dorso castaño con manchas, cera y anillo amarillos; **se cierne** |
+| Chova piquigualda | negra brillante, **pico amarillo**, **patas rojas**, cola larga para su ala |
+| Treparriscos | pico largo y curvo, alas redondas **carmín** con manchas blancas, garganta negra; **trepa** |
+| Perdiz nival del Himalaya | garganta blanca con **bigotera castaña**, piel del ojo y patas amarillas, infracola blanca, rectrices de fuera rojizas; **corre** ladera arriba y **planea** abajo |
+| Paloma nival | cabeza negruzca, collar blanco, alas grises con tres bandas, **cola negra con banda blanca** |
+| Vencejo real | alas **en hoz** (0,57 m de envergadura en 22 cm), cola horquillada, cuatro dedos delante, garganta y vientre blancos; no anda |
+| Ánsar indio | cuello largo, cabeza blanca con **barras negras**, pico y patas anaranjados, **dedos palmeados** |
+
+**Las aves**: las **diez primarias** de cada mano y las **doce rectrices**, una a una (`rol: "pluma"`; su rango es lo que se
+abren), con su forma: punta (halcones, vencejo, ánsar), «dedos» (buitre, águila, quebrantahuesos, chova) o redonda
+(perdiz, treparriscos); cola en cuña, cuadrada, redonda u horquillada. Los **dedos por huesos**: tres delante y el hallux
+detrás con sus uñas o garras (los cuatro delante en el vencejo; membrana en el ánsar). La envergadura al planear sale de
+la real (±20 %, la prueba). **Los cuernos** (`rol: "cuerno"`): tramos girados sobre el anterior (curva, torsión y apertura),
+rígidos. Las cabras tienen **hembra** (`ibice-hembra`, `markhor-hembra`, `bharal-hembra`), de cuernos cortos.
+
+**Pendientes**: ninguno de los santuarios (`PENDIENTES` vacío tras T19a y T19b). Las larvas del lago (`larvas-lago.ts`)
+siguen con su figura simple.
 
 ## Fuentes y etiquetas
 
@@ -156,6 +200,14 @@ baja la cabeza y su faldón casi al suelo; los pingüinos erguidos, con aletas q
 fuentes; a ras y simétricas; larvas con cabeza, segmentos y boca, patas según su tipo, osmeterio solo en alerta, ondas al
 reptar; exaratas con seis patas plegadas y sin alas, coartadas rígidas, el capullo que envuelve la pupa; ninfas con seis
 patas y cuatro esbozos, la máscara que se dispara y la ninfa que nada.
+
+T19b, `santuario3.test.ts`: los 18 de bioma-real.ts, del santuario 3, con el largo de su figura (los machos por su
+`male`) y no pendientes; tres medidas reales al menos y lo supuesto dicho; cara completa; de pie a ras del suelo; cuernos
+del macho por tramos y más de 2,4 veces los de la hembra; el íbice con la punta muy atrás, el markhor con más de media vuelta
+de torsión y subiendo, el bharal hacia fuera; las colas reales (leopardo, ardilla, marmota, zorro, pika); la marmota erguida
+en alerta con los pies en el suelo; el patagio horizontal al planear y plegado en tierra; galope a destiempo y brincos con
+las traseras juntas; diez primarias, doce rectrices y cuatro dedos por pata; la envergadura real al planear; primarias que
+se abren y se pliegan, cola en abanico; los gestos de cada ave.
 
 ## La galería
 
@@ -204,6 +256,24 @@ después en la misma página, `pool.apagado` cada 2 s durante 24 s):
 | Santuario 1, ballenas | 4,4 | 282 → 283 | 239 058 → 241 189 | 5,48 → 5,97 |
 
 Posar las cercanas cuesta ~0,8 ms más por fotograma en la nave (`update` de 0,72 a 1,48 ms).
+
+**Fuera del santuario 3 (T19b)**: `s3-biome-models.ts` dibuja con su pool («bioma») los 18 de la montaña: los adultos y
+las crías de los mamíferos (las crías de las cabras con la hembra, de cuernos cortos); los pollos de las aves siguen como
+polluelos de plumón. Los machos de las cabras (su tamaño pasa de la mitad de su `male`) llevan los cuernos grandes:
+`RebanoMorfologico` con `variante(scale)`. El gesto, de lo que hace: en el viaje, su forma de ir (`biome-routine.ts`
+`paceOf`: «vuelve corriendo» → correr, «trepa por la pared» → trepar, «planea» → planear); quieto, su estancia
+(`cernerse` → cernirse, `termica` y `patrulla` → planear, `trepar` → trepar, `vigilar` → alerta erguida de la marmota,
+`acecho` → el salto del zorro); al huir o cazar, correr; las grandes planeadoras planean todo su vuelo.
+
+![T19b: un bharal hembra pastando y andando por la pradera, con su esqueleto](../screenshots/morfologia-s3-fuera.jpg)
+
+| Sitio (fuera, 11:00) | Con esqueleto (media) | Llamadas antes → después | Triángulos antes → después | fps antes → después | `update` (ms) |
+| --- | --- | --- | --- | --- | --- |
+| Pedrera, junto a los íbices | 16,4 | 42 → 43 | 316 160 → 326 672 | 8,67 → 8,33 | 0,41 → 1,26 |
+| Farallón, chovas y cabras | 12,9 | 42 → 43 | 315 856 → 324 862 | 7,29 → 7,12 | 0,56 → 1,41 |
+
+Una llamada más (la malla de los bloques; la de las alas translúcidas no se usa fuera) y un 3 % más de triángulos; los
+fps, dentro del ruido de SwiftShader con otros agentes en la máquina; posar ~0,85 ms más por fotograma en la CPU.
 
 ## Insecto-humanos (T10)
 

@@ -26,7 +26,7 @@ import { handHover, handStart, handStep, handTap, type HandControl, type HandSta
 import { HAND } from "@modules/aerial-sanctuary/data/facts";
 import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
 import { HOLLOW, NAVE, ceilingAt, dropLimit, flightWorld } from "@modules/aerial-sanctuary/data/montana";
-import { GRAVITY_CONTROL, GravityControl, gravWorld, type Field } from "@modules/aerial-sanctuary/domain/gravity-control";
+import { ACCELERATE_X, GRAVITY_CONTROL, GravityControl, gravWorld, type Field } from "@modules/aerial-sanctuary/domain/gravity-control";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
@@ -66,7 +66,7 @@ import { MicroHost } from "./micro-host";
 import { ICON } from "./ui/icons";
 import { MachinePanel } from "./ui/machine-panel";
 import { GamePad } from "./ui/game-pad";
-import { gearMoves, showGears } from "./ui/gear-pad";
+import { gearMoves, runButton, showGears } from "./ui/gear-pad";
 import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
 import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
@@ -1338,21 +1338,23 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
   // During a post's challenge or a ride only the zoom answers (the pad hides on the sheet, the flights and the trips).
   paused: () => mode.kind !== "libre" || duel.visible,
   moves: [
-    { letter: "X", label: "Trepar", key: "KeyC", run: () => grav.state === "suelo" && (walk.startClimb(body, yaw) || say("Nada que trepar delante (hasta 2,6 m)", 2)) },
+    // Flying, X held goes down (B is Acelerar, as on foot: Berón 2026-12-07); else it climbs.
+    { letter: "X", label: "Trepar", key: "KeyC", run: (on) => (grav.state === "vuelo" ? void (gravDown = on) : on && grav.state === "suelo" && (walk.startClimb(body, yaw) || say("Nada que trepar delante (hasta 2,6 m)", 2))) },
     {
       letter: "A",
       label: "Saltar",
       key: "Space",
       run: (on) => {
-        // Flying, A held goes up; with the control on, A takes off (from a floor or a wall); else it jumps.
+        // Flying, A held goes up; with the control on, A takes off (from a floor, the water or a wall); else it jumps.
         if (grav.state === "vuelo") return void (gravUp = on);
         if (!on) return;
-        if (grav.on && grav.takeOff(body, yaw)) return void say("En vuelo: A sube, B baja; acércate a una pared o un techo para posarte", 4);
+        if (grav.on && grav.takeOff(body, yaw)) return void say("En vuelo: A sube, X baja, B acelera; acércate a una pared o un techo para posarte", 4);
         const mv = walker.move();
         walk.startJump(body, mv.forward !== 0 || mv.right !== 0, pad.isOn("B"));
       },
     },
-    { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: (on) => (grav.state === "vuelo" ? void (gravDown = on) : refreshPad()) },
+    // Correr on foot, Acelerar swimming and flying (ui/gear-pad.ts runButton): the same toggle in the three.
+    { ...runButton("suelo"), run: () => refreshPad() },
     // Flying or running, ◀ ▶ change the gear (x1, x3, x6, x9: gravedad-s3.md, ui/gear-pad.ts); else they are free.
     ...gearMoves((dir) => shiftGear(dir)),
     { letter: "ZR", label: "Gravedad", aria: "Control gravitatorio: andar por paredes y techos, y volar", toggle: true, key: "KeyG", run: (on) => setGravity(on) },
@@ -1378,8 +1380,9 @@ function setGravity(on: boolean): void {
 function shiftGear(dir: 1 | -1): void {
   if (grav.state === "vuelo") {
     const was = grav.gear;
-    if (grav.shiftGear(dir) !== was) say(`Marcha x${grav.gear}: ${GRAVITY_CONTROL.flyMs * grav.gear} m/s`, 2);
-  } else if (pad.isOn("B")) {
+    const fast = pad.isOn("B") ? ACCELERATE_X : 1;
+    if (grav.shiftGear(dir) !== was) say(`Marcha x${grav.gear}: ${(GRAVITY_CONTROL.flyMs * grav.gear * fast).toFixed(0)} m/s${fast > 1 ? " acelerando" : ""}`, 2);
+  } else if (pad.isOn("B") && body.motion !== "agua") {
     const was = walk.gear;
     if (walk.shiftGear(dir) !== was) say(`Marcha x${walk.gear}: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo`, 2);
   } else return;
@@ -1387,25 +1390,30 @@ function shiftGear(dir: 1 | -1): void {
   refreshPad();
 }
 /**
- * A and B change with the control: «Volar» on the ground; in the air, held, «Subir» and «Bajar», and ◀ ▶ the gear,
- * shown over the moving stick. Landed, the arrows are free again (the gear is kept for the next flight).
+ * A, X and B change with the control and the medium: «Volar» on the ground or in the water; in the air, held, A
+ * «Subir» and X «Bajar», and ◀ ▶ the gear, shown over the moving stick. B is the run toggle everywhere: «Correr» on
+ * foot, «Acelerar» swimming and flying (Berón 2026-12-07), lit as it was. Landed, the arrows are free again unless she
+ * runs (the gear is kept for the next flight).
  */
 let gravPadKey = "";
 function refreshPad(): void {
-  const k = `${grav.on}|${grav.state === "vuelo"}|${grav.gear}|${pad.isOn("B")}|${walk.gear}`;
+  const flying = grav.state === "vuelo";
+  const k = `${grav.on}|${flying}|${grav.gear}|${pad.isOn("B")}|${walk.gear}|${body.motion}`;
   if (k === gravPadKey) return;
   gravPadKey = k;
-  if (grav.state === "vuelo") {
-    pad.set("B", false);
+  if (flying) {
     pad.setButton("A", { letter: "A", label: "Subir", hold: true, key: "Space" });
-    pad.setButton("B", { letter: "B", label: "Bajar", hold: true, key: "ShiftLeft" });
+    pad.setButton("X", { letter: "X", label: "Bajar", hold: true, key: "KeyC" });
+    pad.enable("X", true);
+    pad.setButton("B", runButton("aire"));
     showGears(pad, (t) => walker.moveTag(t), grav.gear, "vuelo");
   } else {
     gravUp = gravDown = false;
     pad.setButton("A", { letter: "A", label: grav.on ? "Volar" : "Saltar", key: "Space" });
-    pad.setButton("B", { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft" });
-    // Running (Correr on), the same gears for the sprint; walking, the arrows are free.
-    showGears(pad, (t) => walker.moveTag(t), pad.isOn("B") ? walk.gear : undefined, "carrera");
+    pad.setButton("X", { letter: "X", label: "Trepar", key: "KeyC" });
+    pad.setButton("B", runButton(body.motion === "agua" ? "agua" : "suelo"));
+    // Running (Correr on), the same gears for the sprint; walking or swimming (the water keeps x1), the arrows are free.
+    showGears(pad, (t) => walker.moveTag(t), pad.isOn("B") && body.motion !== "agua" ? walk.gear : undefined, "carrera");
   }
 }
 
@@ -1606,7 +1614,7 @@ function frameFree(dt: number): void {
 /** A frame on a wall or in the air, with the gravity control (domain/gravity-control.ts). */
 function frameGrav(dt: number): void {
   const mv = walker.move();
-  const r = grav.step(dt, { forward: mv.forward, right: mv.right, yaw, up: gravUp, down: gravDown });
+  const r = grav.step(dt, { forward: mv.forward, right: mv.right, yaw, up: gravUp, down: gravDown, fast: pad.isOn("B") });
   if (r.walk) {
     handBack();
     body = { ...r.walk.body, area: r.walk.body.area || body.area };

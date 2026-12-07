@@ -66,7 +66,7 @@ import type { Answer } from "@modules/mind-duel/domain/exercise";
 import { DuelView, type SessionText } from "./ui/duel-view";
 import { RetoPicker } from "./ui/reto-picker";
 import { GamePad } from "./ui/game-pad";
-import { gearMoves, showGears } from "./ui/gear-pad";
+import { gearMoves, runButton, showGears } from "./ui/gear-pad";
 import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
 import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { chooseReto, offerReto } from "./ui/interaction";
@@ -1269,9 +1269,10 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
       },
     },
     // Running, ◀ ▶ change the gear (x1 the sprint … x9, shown over the stick: the same as sanctuary 3's, ui/gear-pad.ts).
-    { letter: "B", label: "Correr", toggle: true, key: "ShiftLeft", run: (on) => showRunGears(on) },
+    // In the water B is «Acelerar» (a fast crawl, Berón 2026-12-07) and keeps x1.
+    { ...runButton("suelo"), run: (on) => showRunGears(on) },
     ...gearMoves((dir) => {
-      if (!pad.isOn("B")) return;
+      if (!pad.isOn("B") || body.motion === "agua") return;
       const was = walk.gear;
       if (walk.shiftGear(dir) !== was) say(`Marcha x${walk.gear}: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo`, 2);
       showRunGears(true);
@@ -1279,11 +1280,20 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
   ],
 };
 const pad = GamePad.use(root, "santuario-1", padSetup);
-/** Correr on: the gears on ◀ ▶ and over the stick; off, the arrows are free. */
+/** Correr on: the gears on ◀ ▶ and over the stick; off (or swimming), the arrows are free. */
 function showRunGears(on: boolean): void {
-  showGears(pad, (t) => walker.moveTag(t), on ? walk.gear : undefined, "carrera");
+  showGears(pad, (t) => walker.moveTag(t), on && body.motion !== "agua" ? walk.gear : undefined, "carrera");
 }
 showRunGears(false);
+let runMedium: "suelo" | "agua" = "suelo";
+/** B's name follows where she is: «Correr» on foot, «Acelerar» in the water (ui/gear-pad.ts runButton). */
+function syncRunButton(): void {
+  const m = body.motion === "agua" ? "agua" : "suelo";
+  if (m === runMedium) return;
+  runMedium = m;
+  pad.setButton("B", runButton(m));
+  showRunGears(pad.isOn("B"));
+}
 let climbCheck = 0;
 
 function frameFree(dt: number): void {
@@ -1305,6 +1315,7 @@ function frameFree(dt: number): void {
   if (frameAuto(dt)) return;
   const mv = walker.move();
   body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear });
+  syncRunButton();
   if (crownPlay.tryEnter(body, mv.forward !== 0 || mv.right !== 0)) say("¡Al tobogán!", 1.5);
 }
 

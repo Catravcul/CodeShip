@@ -7,8 +7,20 @@ import { GRAVITY_MS2, JUMP_V0_MS, jumpHeight } from "./climb";
  * take-off with the arms thrown up, the knees tucked at the top, and the landing absorbed on bent legs.
  */
 export const SPRINT_MS = 6.5;
-/** Swimming hard (Correr in the water): a hard crawl, about 3 m/s (the figure sanctuary 1 has used since its sprint). */
-export const SWIM_SPRINT_MS = 3.0;
+/**
+ * Swimming (Berón 2026-12-07: «al nado le falta su versión de correr… ¿o lo llamamos acelerar?»; in swimming one says
+ * sprint, «Acelerar» names it in the water and in the air). Real: an average adult swims 100 m in ~2 min (0,83 m/s; Polar,
+ * «What is a good swimming pace?»), so ~0,9 m/s calm; a fast crawl is ~2 m/s, a trained woman's sprint (the 100 m
+ * freestyle world records: 51,68 s women, 1,93 m/s, Steenbergen 2026; 46,40 s men, 2,16 m/s, Pan Zhanle 2024; Wikipedia,
+ * «World record progression 100 metres freestyle»).
+ */
+export const SWIM_EASY_MS = 0.9;
+export const SWIM_SPRINT_MS = 2.0;
+/**
+ * Acelerar, swimming or flying: her pace × the fast crawl's ratio to the calm one (≈ 2,2). Real in the water at the
+ * calm pace (0,9 → 2,0 m/s); at a level's own faster pace (sanctuary 1 swims at 2,2) and in the air, the same ratio.
+ */
+export const ACCELERATE_X = SWIM_SPRINT_MS / SWIM_EASY_MS;
 /**
  * How fast she leaves the floor forward in a standing jump at full effort (a broad jump): an active adult woman jumps
  * 1,6–2,0 m from standing (ACSM's fitness norms for the standing long jump; ours, the middle of that) over the

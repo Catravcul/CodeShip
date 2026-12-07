@@ -91,9 +91,9 @@ export class S3Biome {
     this.real = new BiomeLife(biomeGeo(L.k), 5, REAL_BIOME);
     this.view = new BiomeScene(L.k, REAL_BIOME);
     scene.add(this.view.root);
-    // Inside, the giant insects (the rule of animals per person, the shared setting: data/bioma.ts), on the shore.
+    // Inside, the giant insects (the rule per person, the setting «Insectos gigantes por persona», 1 by default: data/bioma.ts).
     // On the hall's own season (data/bioma.ts NAVE_SEASON: late May when she arrives in November).
-    this.life = new BiomeLife(hallGeo(), 1, naveBiome(Number(settings.value.animalsPerPerson)));
+    this.life = new BiomeLife(hallGeo(), 1, naveBiome(Number(settings.value.insectsPerPerson)));
     this.insectView = new CarbonScene(this.life.state.def, { x: HOLLOW.x, z: HOLLOW.z, floorY: HOLLOW.floorY, lakeTop: HOLLOW.lakeTop, r0: 0, r1: 0, keepOut: [] }, { trees: false, larvae: false, crowd: hallGeo() });
     // The hornets hover before the hives on the shore, as outside (bioma-s3.md §Colonias).
     this.life.hives = this.insectView.crowd!.hivesOf("abeja");
@@ -102,7 +102,7 @@ export class S3Biome {
     // The bee's perch: built into the hollow with the campus (data/montana.ts); read here from its area.
     this.pupaAt = pupaOfArea(L.areas.find((a) => a.id === PUPA_AREA)!);
     // The Carboniferous giants (their own chain, the same rule of animals per person) and the larvae of the lake.
-    this.carbon = new BiomeLife(carbonHallGeo(), 7, carbonBiome(Number(settings.value.animalsPerPerson)));
+    this.carbon = new BiomeLife(carbonHallGeo(), 7, carbonBiome(Number(settings.value.insectsPerPerson)));
     const P = this.pupaAt;
     // The plants of the whole hall: three rows along the shore and the pupa's garden of tree ferns (data/plantas-nave.ts).
     const keep = plantKeepOut(L.world.floors, P.gallery);
@@ -215,14 +215,15 @@ export class S3Biome {
     if (!this.working) this.her = { x: body.x, y: body.y, z: body.z, yaw };
     const onStage = body.area.startsWith("bioma");
     const inside = inHollow(body.x, body.y, body.z);
-    this.real.tick(dt, this.days(boardDays), t, hour, body, onStage);
-    this.life.tick(dt, this.days(boardDays), t, hour, body, inside);
-    this.carbon.tick(dt, this.days(boardDays), t, hour, body, inside);
-    this.updatePupa(dt, t, body, camera);
     const C = BIOME_ISLAND.centre.value;
     const far = Math.hypot(camera.position.x - C.x, camera.position.z - C.z);
+    // Only the place she is in is drawn (aerial-sanctuary.ts showPlace): the other's animals are not posed, their chain lives on.
+    this.real.tick(dt, this.days(boardDays), t, hour, body, onStage, !inside && far < 1600);
+    this.life.tick(dt, this.days(boardDays), t, hour, body, inside, inside);
+    this.carbon.tick(dt, this.days(boardDays), t, hour, body, inside, inside);
+    this.updatePupa(dt, t, body, camera);
     // The mountain is seen from every island; its life is posed only from nearby (mobile budget): the chain lives on.
-    if (far < 1600) {
+    if (!inside && far < 1600) {
       const rows = census(this.real.state);
       const cover: Record<string, number> = {};
       for (const r of rows) if (r.cover !== undefined) cover[r.id] = r.cover;

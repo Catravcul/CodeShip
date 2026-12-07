@@ -538,7 +538,7 @@ export const NAVE_SEASON = fact(182, "ficcion", "nuestro: medio año por delante
 
 /**
  * THE PEOPLE AND THE RULE OF ANIMALS PER PERSON (the same as sanctuary 1's: Cold Sanctuary's PopulationPlan,
- * fauna/domain/population.ts): K animals per person (setting «Animales por persona», 4 by default), shared out 70 / 22 /
+ * fauna/domain/population.ts): K insects per person (setting «Insectos gigantes por persona», 1 by default), shared out 70 / 22 /
  * 8 % by trophic level (presas = herbivores and decomposers, trophic 2; meso = middle predators, 3; ápice = top, 4)
  * and inside a level by each species' weight; two of each at least. The people of sanctuary 3: the trainers and
  * Doménica. The weights are ours (licencia), of the order of how common each is.
@@ -578,9 +578,18 @@ export function s3People(): number {
   return TRAINERS.length + 1;
 }
 
-/** How many of each insect live on the island for `k` animals per person (the setting): species → individuals. */
+/**
+ * How many of each insect live in the hall for `k` insects per person (the setting «Insectos gigantes por persona», 1 by
+ * default: Berón 2026-12-07 «vamos a reducirlo a 1, pues parece que va lento»): species → individuals. Each species keeps
+ * a pair while people × k gives every one a pair; below that (k = 1) one of each (ours: the hall shows every species,
+ * none dropped; the chain's rescue brings a mate in its mating month, domain/bioma.ts).
+ */
 export function s3Plan(k: number = ANIMALS_PER_HUMAN, people = s3People()): Map<string, number> {
-  return allocate(Math.max(0, k * people), RULED.map((s) => s.id), S3_POPULATION).counts;
+  const total = Math.max(0, k * people);
+  const ids = RULED.map((s) => s.id);
+  const pairs = allocate(total, ids, S3_POPULATION);
+  if (!pairs.dropped.length && [...pairs.counts.values()].some((n) => n > 0)) return pairs.counts;
+  return allocate(total, ids, { ...S3_POPULATION, minViable: Object.fromEntries(ids.map((id) => [id, 1])) }).counts;
 }
 
 /** The air biome for `k` animals per person: every insect's start and cap by the rule (a visitor brings as many). */

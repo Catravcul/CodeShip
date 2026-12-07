@@ -4,16 +4,17 @@ import { GATE_TUNNEL, HOLLOW, NAVE, ceilingAt, gateAlongWall } from "@modules/ae
 import { GATE_H_M, GATE_HALF_M, gates } from "@modules/aerial-sanctuary/data/bioma-island";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
-import { WALL_ART, wallRectOf, type WallRect } from "@modules/aerial-sanctuary/data/muros-nave";
+import { SKY_FROM_Y, WALL_ART, wallRectOf, type WallRect } from "@modules/aerial-sanctuary/data/muros-nave";
 import { buildSky, buildWallArt } from "./s3-wall-art";
 
 /**
  * The hall inside the mountain (docs/design/montana-hueca.md, santuario3-estructura.md), a scene of its own: an
- * artificial hall, so its four walls and its pyramid roof are panelled like the space station's modules (Berón
- * 2026-11-28: «las paredes deben parecerse a las de la estación espacial de modo que deben tener los paneles»): off-white
- * rack-front panels with their seams and bolts, yellow handrails and vent grilles, big (one 40 m panel a tile), with
- * murals of seven cultures and a meander on the walls, and on the roof a star system on each face (the solar system on
- * the north) and the Milky Way with Sagittarius A* at the apex (s3-wall-art.ts); the roof's four faces end in a point;
+ * artificial hall, so its four walls are panelled like the space station's modules up to the murals (Berón 2026-11-28:
+ * «las paredes deben parecerse a las de la estación espacial de modo que deben tener los paneles»): off-white rack-front
+ * panels with their seams and bolts, yellow handrails and vent grilles, big (one 40 m panel a tile), with murals of seven
+ * cultures and their meander; over them (2026-12-07 13:15: «se quitarán y así tendremos la zona baja de la pirámide con
+ * las pinturas y sobre las pinturas la recreación de la vía láctea») one sky up the walls and the roof's four faces to
+ * the apex: the Milky Way with a star system on each face and Sagittarius A* at the point (s3-wall-art.ts buildSky);
  * the lake's sandy bed shows through the clear water. The light is even from every side with no visible lamp
  * (aerial-sanctuary.ts `lightHollow`). Sanctuary 1's buildings are drawn by sanctuary 1's own scene code
  * (adapters/three/s1-models.ts); the gates' leaves, docks and the training rooms are blocks of the layout
@@ -116,7 +117,7 @@ function panelled(corners: readonly THREE.Vector3[], m: THREE.Material, ua: THRE
   return new THREE.Mesh(geo, m);
 }
 
-/** The hall: panelled walls, the pointed pyramid roof, the lake's bed, and where the columns meet the roof. */
+/** The hall: panelled walls up to the murals' cornice, the sky over them to the apex, the lake's bed. */
 export function buildMountain(L: S3Layout): THREE.Group {
   const g = new THREE.Group();
   g.name = "nave-montana";
@@ -129,11 +130,11 @@ export function buildMountain(L: S3Layout): THREE.Group {
   const Z0 = HOLLOW.z - N.half;
   const Z1 = HOLLOW.z + N.half;
   const yb = N.bottomY;
-  const yt = N.wallTopY;
+  // The panels stop under the sky (data/muros-nave.ts SKY_FROM_Y); the roof is all sky.
+  const yt = SKY_FROM_Y;
   const up = new THREE.Vector3(0, 1, 0);
   const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
   const corners = [V(X0, 0, Z0), V(X1, 0, Z0), V(X1, 0, Z1), V(X0, 0, Z1)];
-  const apex = V(HOLLOW.x, N.apexY, HOLLOW.z);
   for (let side = 0; side < 4; side++) {
     const a = corners[side]!;
     const b = corners[(side + 1) % 4]!;
@@ -161,14 +162,6 @@ export function buildMountain(L: S3Layout): THREE.Group {
       wall.name = `nave-muro-${side}`;
       g.add(wall);
     }
-    // The roof's face over this wall, up to the apex: its panels run along the wall and up the slope.
-    const ta = V(a.x, yt, a.z);
-    const tb = V(b.x, yt, b.z);
-    const mid = ta.clone().add(tb).multiplyScalar(0.5);
-    const slope = apex.clone().sub(mid).normalize();
-    const face = panelled([ta, tb, apex], panel, along, slope);
-    face.name = `nave-techo-${side}`;
-    g.add(face);
   }
   // The lake's bottom: pale sand, seen through the clear water.
   const bed = new THREE.Mesh(new THREE.PlaneGeometry(2 * N.half, 2 * N.half), mat(0xe6dcc0));
@@ -177,11 +170,13 @@ export function buildMountain(L: S3Layout): THREE.Group {
   bed.name = "nave-fondo";
   g.add(bed);
   // The columns (the trees without a giant floor: data/montana.ts `columnTop`): a panelled collar from where the trunk
-  // stops to the roof over its highest corner, so it meets the slanting roof with no gap.
+  // stops to the roof over its highest corner, so it meets the slanting roof with no gap. None where the trunk stops
+  // over the roof (the colossal trees, 2026-12-07: they would be boxes outside the hall, drawn for nothing).
   const H = TRUNK_HALF + TREE.wall.value + 0.6;
   for (const t of L.hollow.s1.towers) {
     if (t.column === undefined) continue;
     const top = Math.max(ceilingAt(t.x - H, t.z - H), ceilingAt(t.x + H, t.z - H), ceilingAt(t.x - H, t.z + H), ceilingAt(t.x + H, t.z + H)) + 1;
+    if (t.column - 4 >= top) continue;
     const collar = new THREE.Mesh(new THREE.BoxGeometry(2 * H, top - t.column + 4, 2 * H), panel);
     collar.position.set(t.x, (t.column - 4 + top) / 2, t.z);
     collar.name = `columna-${t.id}`;
@@ -193,7 +188,7 @@ export function buildMountain(L: S3Layout): THREE.Group {
   for (const f of L.world.floors) keepOut.push(...wallRectOf({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y0: f.y - 2, y1: f.y + 8 }).filter((r) => r.y1 > WALL_ART.register.y0 - 10));
   const art = buildWallArt(keepOut);
   if (art) g.add(art);
-  // The sky (data/cielo-nave.ts): a star system on each face of the roof, the Milky Way and Sagittarius A* at the apex.
+  // The sky (data/cielo-nave.ts): the Milky Way from over the murals to the apex, a star system on each face.
   const sky = buildSky();
   if (sky) g.add(sky);
   return g;

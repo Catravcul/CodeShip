@@ -39,13 +39,13 @@ export type TareaAbeja = "dormir" | "aprender" | "vigilar" | "polinizar" | "come
 export type TramoAbeja = Tramo<TareaAbeja>;
 
 /**
- * While she learns, a young bee's day (supuesto): she sleeps clinging under her cell at the apex (bees sleep still, the
+ * While she learns, a young bee's day (supuesto): she sleeps clinging under her cell at the pyramid's middle (bees sleep still, the
  * antennae down, mostly at night: Kaiser 1988, J. Comp. Physiol. A 163: 565–584) and learns on her perch on the island.
  */
 export const DIA_CRIA_ABEJA: readonly TramoAbeja[] = [
-  { desde: 0, que: "dormir", label: "Duerme agarrada bajo su celda, en la punta de la pirámide" },
+  { desde: 0, que: "dormir", label: "Duerme agarrada bajo su celda, en el centro de la pirámide" },
   { desde: 8, que: "aprender", label: "Aprende y juega junto a su posadero de la isla" },
-  { desde: 20, que: "dormir", label: "Duerme agarrada bajo su celda, en la punta" },
+  { desde: 20, que: "dormir", label: "Duerme agarrada bajo su celda, en el centro de la pirámide" },
 ];
 
 /**
@@ -54,14 +54,14 @@ export const DIA_CRIA_ABEJA: readonly TramoAbeja[] = [
  * as a worker carries nectar and pollen; guards and warns; dances to tell the giant insects where the flowers are.
  */
 export const JORNADA_ABEJA: readonly TramoAbeja[] = [
-  { desde: 0, que: "dormir", label: "Duerme agarrada bajo su celda, en la punta" },
+  { desde: 0, que: "dormir", label: "Duerme agarrada bajo su celda, en el centro de la pirámide" },
   { desde: 6, que: "vigilar", label: "Vigila la nave: vuela en círculos bajo el techo" },
   { desde: 8, que: "polinizar", label: "Poliniza las glicinias de los árboles colosales, árbol a árbol" },
   { desde: 12, que: "comer", label: "Come néctar y descansa junto a su posadero de la isla" },
   { desde: 13, que: "cargar", label: "Lleva cargas entre la isla y los muelles de la orilla" },
   { desde: 17, que: "bailar", label: "Baila junto a su posadero: dice a los insectos dónde hay flores" },
   { desde: 18, que: "vigilar", label: "Vigila la nave" },
-  { desde: 20, que: "dormir", label: "Duerme agarrada bajo su celda, en la punta" },
+  { desde: 20, que: "dormir", label: "Duerme agarrada bajo su celda, en el centro de la pirámide" },
 ];
 
 /** What she does at an hour (her jornada once she knows all; a young bee's day before). */

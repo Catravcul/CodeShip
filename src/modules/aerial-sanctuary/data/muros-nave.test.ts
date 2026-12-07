@@ -9,6 +9,7 @@ import {
   GLYPH_PHRASES,
   MURAL_SCENES,
   OLYMPIANS,
+  SKY_FROM_Y,
   WALL_ART,
   WALL_LEN,
   wallArt,
@@ -24,7 +25,7 @@ for (const f of L.world.floors) keep.push(...wallRectOf({ x0: f.x0, x1: f.x1, z0
 const kinds = Object.keys(CULTURES) as ArtKind[];
 
 describe("Los murales de los muros de la nave (montana-hueca.md)", () => {
-  it("paneles de 40 m; los registros caen en sus juntas, sobre las compuertas y bajo la cornisa", () => {
+  it("paneles de 40 m; los registros caen en sus juntas, sobre las compuertas, con la cornisa encima y sobre ella el cielo", () => {
     expect(WALL_ART.panelM).toBeGreaterThan(24);
     expect(WALL_LEN % WALL_ART.panelM).toBe(0);
     for (const r of WALL_ART.rows) {
@@ -34,6 +35,13 @@ describe("Los murales de los muros de la nave (montana-hueca.md)", () => {
     expect(WALL_ART.rows.length).toBeGreaterThanOrEqual(3);
     expect(WALL_ART.register.y0).toBeGreaterThan(GATE_H_M + 20);
     expect(WALL_ART.register.y1).toBeLessThan(NAVE.wallTopY - WALL_ART.cornice.h);
+    // 2026-12-07 13:15 «la zona baja de la pirámide con las pinturas y sobre las pinturas la recreación de la vía láctea»:
+    // the cornice sits on the murals and the sky (data/cielo-nave.ts) starts over it.
+    for (const c of wallArt().cornice) {
+      expect(c.y0).toBe(WALL_ART.register.y1);
+      expect(c.y1).toBe(SKY_FROM_Y);
+    }
+    expect(SKY_FROM_Y).toBeLessThan(NAVE.wallTopY);
   });
 
   it("nada de lo que está en un muro queda tapado: los pisos que nacen de él", () => {

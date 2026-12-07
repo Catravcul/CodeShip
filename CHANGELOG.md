@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **La Vía Láctea sobre las pinturas (T16)**: en la nave del santuario 3, sobre la greca de los murales y hasta el
+  vértice, un solo cielo sin paneles ni discos: la galaxia de frente con sus brazos, polvo, nebulosas y cúmulos, que pasa
+  de una cara a otra y acaba en Sagitario A\* en la punta; el sistema solar (donde está el Sol en ella, con flechas a sus
+  vecinos), Alfa Centauri, Barnard y Épsilon Eridani dibujados encima, uno por cara. La celda de la abeja flota en el
+  centro vertical de la pirámide (`docs/design/montana-hueca.md`, `docs/design/pupa-abeja.md`).
 - **S3, los insectos gigantes son los maestros (T11)**: los 17, insecto-humanos artificiales, con su materia (todas las
   lecciones del pulpo y la abeja tienen maestro) y su jornada: duermen en las glicinias (las sociales, en un nido
   colgado), desayunan, comen y cenan sentados a su mesa, entrenan con su carga, dan el yoga juntos con el guía del día,

@@ -1,5 +1,9 @@
-# La abeja gigante del santuario 3: su celda en la punta y su vida de miembro
+# La abeja gigante del santuario 3: su celda flotando en el centro de la pirámide y su vida de miembro
 
+> **2026-12-07 13:15 (T16)**: Berón: «la abeja ya no va en la punta y pasa a estar en el centro vertical de la pirámide,
+> flotando». La celda deja el vértice (y su pedúnculo de cera): **flota en el eje de la nave, a media altura entre la
+> isla y el vértice** (~512 m), boca abajo, delante de Sagitario A\* visto desde la isla; sube y baja 1,2 m cada 14 s.
+>
 > **2026-12-07 (T8)**: Berón: «la abeja gigante debe seguir la lógica del pulpo: ¿cómo nace la abeja? Que se cree en una
 > celda de miel en la punta de la pirámide y que salga desde allí hacia abajo… que luego sea miembro del santuario,
 > entrenado para realizar tareas adecuadas a su tamaño». La celda ya no está de pie en la isla: **cuelga bajo el vértice**
@@ -14,11 +18,13 @@ Una obrera de *Apis* pasa **3 días de huevo, ~6 de larva abierta y ~12 en la ce
 en *A. mellifera* (Winston 1987, *The Biology of the Honey Bee*); en *A. cerana*, 19–20 (Oldroyd y Wongsiri 2006). Aquí
 3 + 5 + 11 = 19 días (detalle por etapa más abajo), en los minutos del ajuste «Duración del desarrollo de la abeja».
 
-1. **La celda cuelga bajo la punta**, con la boca hacia abajo y un pedúnculo de cera hasta el vértice (como cuelga una
-   celda real de reina; las de obrera están casi tumbadas: licencia). El huevo pegado al fondo, arriba; la larva en C en
+1. **La celda flota en el centro de la pirámide**, con la boca hacia abajo (como cuelga una celda real de reina; las de
+   obrera están casi tumbadas: licencia; que flote, ficción). El huevo pegado al fondo, arriba; la larva en C en
    el fondo; operculada al día 8; la pupa con la cabeza hacia el opérculo, abajo.
 2. **Emergencia**: roe el opérculo desde dentro (real, Winston 1987), **sale por abajo** y **baja volando** en espiral
-   hasta su posadero de la isla (una obrera recién nacida no vuela hasta sus vuelos de orientación: ficción).
+   hasta su posadero de la isla (una obrera recién nacida no vuela hasta sus vuelos de orientación: ficción): 1,5 vueltas
+   que se abren hasta ~190 m del eje y se cierran sobre el posadero (`bajadaAbeja`), siempre a más de 40 m de aire de
+   troncos, ramas, hojas y racimos de los árboles colosales (`PUPA_RULES.treeClear`, prueba).
 3. Al posarse es **miembro del santuario** (aviso «Ha nacido la abeja gigante n.º 1…»). La celda queda **vacía una hora
    real** y la reina pone otro huevo (como el globo del pulpo); la etiqueta dice cuánto falta.
 
@@ -31,7 +37,8 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
   recién nacida (limpia celdas, días 0–3), nodriza (3–12), constructora (12–18), guardiana (18–21) y pecoreadora (21–).
   Vive **140 días**, lo de una obrera de invierno (las de verano, 5–6 semanas): miembro, toma el extremo largo como el
   pulpo. **No crece**: un insecto sale de su última muda con su tamaño (real).
-- **Su tamaño**: el que deja la celda en la punta (radio de 21 m, 91 m de hondo): **~86 m** (×8 000 aprox.; ficción).
+- **Su tamaño**: el de su celda (radio de 21 m, el que tenía bajo el vértice; 91 m de hondo): **~86 m** (×8 000 aprox.;
+  ficción).
 - **Aprende como un bebé humano**, junto a su posadero, en 12 lecciones (botón naranja «Enseñar a la abeja…» cuando no
   duerme), en orden: **hablar** (CDC: balbuceo, primeras palabras, dos palabras, conversar; su voz, vibrando las alas:
   las abejas se hablan con vibraciones, Nieh 1993), **dibujar** (Lowenfeld; Gesell: garabatos volando con polen, formas
@@ -40,7 +47,7 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
   floral (Chittka et al. 1999), llevar cargas (Winston 1987) y vigilar avisando sin picar (el «te he visto» de *A.
   cerana* ante el avispón: Tan et al. 2012). Mientras aprende lo muestra: alerta al hablar, vuela en bucles al dibujar,
   menea el cuerpo al bailar, lleva la cesta, liba.
-- **Su jornada** cuando sabe todo (horas: supuesto; tareas de su tamaño): duerme agarrada bajo su celda en la punta
+- **Su jornada** cuando sabe todo (horas: supuesto; tareas de su tamaño): duerme agarrada bajo su celda, en el centro de la pirámide
   (las abejas duermen de noche: Kaiser 1988); vigila la nave en círculos bajo el techo; **poliniza las glicinias de los
   árboles colosales**, árbol a árbol; come y descansa junto a su posadero; **lleva cargas** entre el posadero y los
   muelles de la orilla; **baila** para decir a los insectos dónde hay flores; vigila otra vez.
@@ -56,16 +63,18 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
 | `aerial-sanctuary/domain/abeja.ts` | El desarrollo: 18 etapas con su día, `beeAt(k)` (todo continuo), la salida y la bajada (`BEE_LIFE`), la hora vacía, `advanceBee`, `CELL` |
 | `aerial-sanctuary/domain/abeja-miembro.ts` | Su vida de obrera, su día de cría y su jornada |
 | `aerial-sanctuary/data/abeja-lecciones.ts` | Sus 12 lecciones con fuente |
-| `aerial-sanctuary/data/pupa-abeja.ts` | `celdaPlan` (la celda bajo el vértice, calculada), `pupaPlan` (el posadero), `buildPupa` (el sólido de la celda, la tarima, el jardín, el área y su punto) |
-| `adapters/three/s3-bee-pupa.ts` | La celda colgada (translúcida, su pedúnculo, el opérculo) y la abeja de cajas dentro, saliendo y bajando |
+| `aerial-sanctuary/data/pupa-abeja.ts` | `celdaPlan` (la celda en el eje a media altura), `bajadaAbeja` (su camino hasta el posadero), `pupaPlan` (el posadero), `buildPupa` (el sólido de la celda, la tarima, el jardín, el área y su punto) |
+| `adapters/three/s3-bee-pupa.ts` | La celda flotando (translúcida, su fondo, el opérculo) y la abeja de cajas dentro, saliendo y bajando |
 | `adapters/three/s3-abeja.ts` | Las abejas miembro y su jornada (dónde está cada hora) |
 | `src/s3-abeja.ts` | El reloj de la celda, los nacimientos, la etiqueta, el botón de las lecciones y lo que se guarda |
 
 ## Dónde y de qué tamaño
 
-- **La celda**: en el eje de la nave, su fondo 30 m bajo el vértice (`PUPA_RULES.apexFree` = `SKY.apexFreeM`), su radio
-  el mayor que deja 3 m entre sus esquinas y las caras del techo (21 m), sus proporciones las de una celda real de obrera
-  (ancho 0,42 y hondo 1,05 de la abeja). Es un sólido (quien vuela se para en ella). Se ve desde la isla mirando arriba.
+- **La celda**: en el eje de la nave, su centro a media altura entre la isla y el vértice (`celdaPlan().midY`, 512,5 m;
+  de 467 a 558 m), su radio 21 m (`PUPA_RULES.r`, el que tenía bajo el vértice), sus proporciones las de una celda real de
+  obrera (ancho 0,42 y hondo 1,05 de la abeja). Nada la sostiene. Es un sólido (quien vuela se para en ella). Las ramas
+  más cercanas de los árboles colosales a esa altura están a ~180 m del eje: la prueba exige 40 m de aire. Se ve desde la
+  isla mirando arriba, delante del centro de la galaxia.
 - **El posadero**: una tarima en el centro de la isla, tan ancha como la postura de sus patas (0,3 de su largo de medio
   ancho) sin acercarse al campus; se llega andando por la isla desde su estación de alfombras. Área «La abeja: su
   posadero y su celda» (punto `entrenamiento:pupa:mirador`), y su jardín de helechos alrededor.
@@ -123,7 +132,7 @@ giraban mal (parecía una forma rara). Ahora:
 
 **Tamaños** (unidad: la obrera adulta = 1): huevo 0,14 × 0,03 (1,5 × 0,35 mm), celda de 0,42 de ancho y 1,05 de hondo
 (~4,5 × 11 mm en *cerana*) con su eje subido ~13° (aquí colgada, boca abajo: licencia). La celda gigante guarda esas
-proporciones y **la abeja mide lo que cabe** bajo el vértice (hoy ~86 m; antes, de pie en la isla, ~78 m; ficción, como el
+proporciones y **la abeja mide lo que le da su celda** (~86 m, como cuando colgaba bajo el vértice; antes, de pie en la isla, ~78 m; ficción, como el
 huevo del pulpo del santuario 1). La celda es translúcida para ver dentro y es un sólido.
 
 **Transición fluida**: cada valor (inclinación del huevo, blastodermo, segmentos, largo y curva de la larva, opérculo,
@@ -138,9 +147,9 @@ sin saltos (`abeja.test.ts`). Tras salir, baja volando a su posadero y la celda 
 `fauna/domain/miembro-animal.test.ts` (lo común con el pulpo; las del pulpo siguen igual), `aerial-sanctuary/domain/abeja.test.ts`
 (días, orden de etapas, continuidad, la salida por abajo, la bajada y la hora vacía), `abeja-miembro.test.ts` (sus edades,
 no crece, 140 días, día de cría y jornada, árbol por turnos), `data/abeja-lecciones.test.ts`, `data/pupa-abeja.test.ts`
-(la celda bajo el vértice en los 30 m del cielo, sus esquinas bajo el techo, el posadero sin pisar el campus, se llega
-andando), `adapters/three/s3-bee-pupa.test.ts` (cada caja dentro de la celda colgada; sale por abajo y aterriza en el
-posadero), inventario §7, `saves/domain/aerial-state.test.ts`. En vivo: PX-51 y la revisión de T8 (2026-12-07, iPhone 13):
+(la celda en el eje a media altura sin nada encima; ni ella ni su bajada tocan los árboles colosales ni la isla; el
+posadero sin pisar el campus, se llega andando), `adapters/three/s3-bee-pupa.test.ts` (cada caja dentro de la celda; sale
+por abajo y aterriza en el posadero), inventario §7, `saves/domain/aerial-state.test.ts`. En vivo: PX-51 y la revisión de T8 (2026-12-07, iPhone 13):
 la celda desde abajo con la pupa dentro, la salida, la bajada, el aviso del nacimiento, la abeja junto al posadero y su
 primera lección. Capturas arriba.
 
@@ -152,6 +161,11 @@ primera lección. Capturas arriba.
 - Más abejas a la vez: hoy nace una por ciclo y todas comparten el mismo posadero.
 
 ## Respuesta a Berón
+
+**2026-12-07 13:15 (T16)**: la celda ya no está en la punta: **flota en el centro vertical de la pirámide**, en su eje, a
+~512 m (la mitad entre la isla y el vértice), meciéndose un poco; desde la isla se ve delante de Sagitario A\*. Al nacer
+la abeja sale por abajo y baja en espiral a su posadero sin rozar las ramas de los árboles colosales. Captura:
+`docs/screenshots/s3t16-celda-flotando.png`.
 
 **2026-12-07**: la celda ya cuelga **bajo la punta de la pirámide**, boca abajo, bajo Sagitario A\*. Dentro, la obrera
 pasa sus etapas reales (huevo 3 días, larva 5, celda tapada 11: 19 días de *A. cerana*, acelerados en los minutos del

@@ -38,7 +38,7 @@ export interface WalkInput {
   readonly pitch: number;
   /** B on: Correr on foot, Acelerar in the water. */
   readonly run: boolean;
-  /** Running on foot: the gear (x1 the sprint; domain/gears.ts), 1 if absent. The water and the jumps keep x1. */
+  /** Running on foot: the gear (x1 the sprint; domain/gears.ts), 1 if absent. The water has its own (`swimGear`). */
   readonly gear?: number;
 }
 
@@ -59,6 +59,15 @@ export class FreeWalk {
   shiftGear(dir: 1 | -1): Gear {
     this.gear = gearShift(this.gear, dir);
     return this.gear;
+  }
+  /**
+   * Her swimming gear (Berón 2026-12-07 18:02: «en sanctuary1 no veo las marchas de nado»), its own like running's: the
+   * swim (0,9 m/s) or the fast crawl (Acelerar, 2,0 m/s) × the gear, on the surface and diving. x1 is real; x3–x9 fiction.
+   */
+  swimGear: Gear = 1;
+  shiftSwimGear(dir: 1 | -1): Gear {
+    this.swimGear = gearShift(this.swimGear, dir);
+    return this.swimGear;
   }
   /** Her gait's phase (a cycle every ~2,1 m walking; ~2,25 cycles/s sprinting). */
   stride = 0;
@@ -245,7 +254,7 @@ export class FreeWalk {
   move(dt: number, b: Body, i: WalkInput): Body {
     if (!i.forward && !i.right) return b;
     const swim = b.motion === "agua";
-    const speed = (swim ? (i.run ? (this.speeds.swimRun ?? this.speeds.swim * ACCELERATE_X) : this.speeds.swim) * (this.speeds.current?.(b.area) ?? 1) : i.run ? (this.speeds.run ?? SPRINT_MS) * (i.gear ?? this.gear) : this.speeds.walk) * dt;
+    const speed = (swim ? (i.run ? (this.speeds.swimRun ?? this.speeds.swim * ACCELERATE_X) : this.speeds.swim) * this.swimGear * (this.speeds.current?.(b.area) ?? 1) : i.run ? (this.speeds.run ?? SPRINT_MS) * (i.gear ?? this.gear) : this.speeds.walk) * dt;
     // Swimming, looking up or down tilts her way: less of it ahead, the rest up or down (Berón 2026-11-22: «en el globo
     // de agua no puedo nadar»: straight up she went as fast ahead as up, and out of the nozzle's side).
     const ahead = swim ? Math.cos(i.pitch) : 1;

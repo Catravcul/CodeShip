@@ -872,6 +872,12 @@ function buildRoom(b: Builder, r: RoomDef, k: number): void {
   furnishCampus(b, frame);
 }
 
+/** A room's door width and free height, m (real, unscaled): what a shrinking insect must fit through (magia/domain/talla.ts). */
+export function roomDoor(id: string): { readonly width: number; readonly height: number } | undefined {
+  const r = [...ROOMS, ...CAMPUS_ROOMS].find((q) => q.id === id);
+  return r && { width: r.door.width, height: r.height };
+}
+
 /** A campus room's size at drawing scale `k` (its half on the plan, its height and its pool's depth). */
 export function roomSize(id: string, k: number): RoomSize {
   const r = [...ROOMS, ...CAMPUS_ROOMS].find((q) => q.id === id)!;

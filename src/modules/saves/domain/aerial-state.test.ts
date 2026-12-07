@@ -44,3 +44,13 @@ describe("los insectos superados y el santuario 4 (T21)", () => {
     expect(aerialOpens(null)).toEqual([]);
   });
 });
+
+describe("el grimorio (T23)", () => {
+  const ok = { boardDays: 1, at: { x: 0, y: 0, z: 0, island: "entrenamiento" } };
+  it("se guarda lo aprendido; una partida antigua sin grimorio sigue valiendo, uno ilegible no", () => {
+    expect(checkAerialState({ ...ok, grimorio: { conocidos: ["talla", "centinela"], energia: 0.5 } })).toBeUndefined();
+    expect(checkAerialState(ok)).toBeUndefined();
+    expect(checkAerialState({ ...ok, grimorio: "talla" })).toBe("grimorio ilegible");
+    expect(checkAerialState({ ...ok, grimorio: { conocidos: "talla" } })).toBe("grimorio ilegible");
+  });
+});

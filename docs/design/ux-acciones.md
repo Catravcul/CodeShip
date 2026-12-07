@@ -119,8 +119,10 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
 | A | Saltar | Saltar; con el control gravitatorio, **Volar** (despega del suelo, del agua o de una pared); volando, **Subir** (mantener) | apagado |
 | X | Trepar | Trepar; volando, **Bajar** (mantener) | apagado |
 | ZR | apagado | **Gravedad**: el control gravitatorio ([gravedad-s3.md](gravedad-s3.md)), tecla G | apagado |
-| Y, L, ZL, R, ← → | apagados | apagados | apagados |
-| «+» | Misiones | Tareas | Tareas |
+| L / R | **Marcha − / +** corriendo y nadando (y buceando), teclas `[` `]` | **Marcha − / +** corriendo, nadando y volando | apagados |
+| Y, ZL, ← → | apagados | apagados | apagados |
+| Grimorio (entre los joysticks, tecla H) | el grimorio (aún vacío: la magia llega en el 3) | el grimorio: la derecha pasa a ser los hechizos | no está |
+| «+» | Misiones | Misiones | Tareas |
 | «−» | Áreas | Áreas | Áreas |
 | Captura | Vista (1.ª/3.ª) | Vista | Vista |
 | Inicio | Ajustes generales (y «Pantalla de inicio») | Ajustes (guarda y vuelve al inicio) | Ajustes (guarda y vuelve al inicio) |
@@ -133,7 +135,15 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
   | Anillo | «Moverse» (izquierda), de fuera a dentro | «Mirar» (derecha), de fuera a dentro |
   | --- | --- | --- |
   | Dentro (90 px del centro del joystick, a un pulgar sin soltarlo) | ◀ 130°, ▲ 96°, ▶ 62°, ▼ 28° | A 50°, X 84°, Y 118° (naranja, 54 px, 96 px), B 152° |
-  | Fuera (148 px) | ZL 114°, L 95,5°, «−» 77°, captura 58,5° | ZR 66°, R 84,5°, «+» 103°, inicio 121,5° |
+  | Fuera (148 px) | «+» 114°, inicio 95,5°, «−» 77°, captura 58,5° | ZR 66°, R 84,5°, L 103°, ZL 121,5° |
+
+  **Desde el 2026-12-07 (Berón, 17:53: «debería poder cambiar marchas mientras me muevo, por lo cual imagino que el
+  cambio de marchas debería pasar a los botones de la derecha y podemos mover ajuste/misiones a la izquierda»)**: «+»
+  (Misiones/Tareas) e inicio (Ajustes) pasan al anillo de fuera de «Moverse», junto a «−» (Mapa) y captura (Vista): todo
+  lo que abre una ventana, a la izquierda. Los cuatro gatillos ZL, L, R y ZR, al anillo de fuera de «Mirar», y las
+  marchas a **L «Marcha −»** y **R «Marcha +»** (antes ◀ ▶ de la cruceta): como las levas de un coche, el pulgar derecho
+  cambia de marcha mientras el izquierdo la lleva con el joystick. Se cambió de sitio, no de ángulo: los mismos ocho
+  sitios del anillo de fuera, así que las pruebas de solapes siguen valiendo (comprobadas de nuevo, abajo).
 
   Los ángulos se cuentan desde la derecha en sentido antihorario. Los límites: a 375 px de ancho (iPhone SE) los
   botones de los dos lados no se tocan en el centro (por eso el anillo de dentro no baja de 28° y el de fuera de 58°), y
@@ -149,6 +159,21 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
   | ![](../screenshots/mandos-orbita-s1-vertical.png) | ![](../screenshots/mandos-orbita-s1-horizontal.png) | ![](../screenshots/mandos-orbita-s3-vertical.png) | ![](../screenshots/mandos-orbita-s3-horizontal.png) |
   | **iPhone SE (3, centrífuga)** | **0 g, vertical** | **0 g, horizontal** | **Escritorio** |
   | ![](../screenshots/mandos-orbita-s3-iphone-se.png) | ![](../screenshots/mandos-orbita-0g-vertical.png) | ![](../screenshots/mandos-orbita-0g-horizontal.png) | ![](../screenshots/mandos-orbita-escritorio.png) |
+
+- **El grimorio** (Berón, 2026-12-07 17:53: «un toggle que podría ser un botón al tope bajo de la pantalla y en medio
+  de los pads, y reemplaza los controles actuales por los botones de hechizos»; [grimorio.md](grimorio.md)). Un botón
+  redondo de 48 px abajo en el centro, entre los dos joysticks (`.ap-toggle`, tecla **H**), con el libro abierto y un
+  anillo con la energía mágica que queda. Al tocarlo se vuelve violeta («Mando») y los ocho botones de la derecha (A, X,
+  Y, B, R, L, ZR, ZL) pasan a ser los **hechizos** que conoce, en el orden del grimorio: cada uno con su icono
+  (`ui/spell-icons.ts`), su nombre corto debajo, el nombre y el efecto como nombre accesible, la tecla 1–8, y su
+  **enfriamiento**: una sombra que se vacía en redondo con los segundos que faltan (gris si no se puede: enfriándose o
+  sin energía). Con más de ocho, ◀ ▶ de la cruceta pasan la página. Los joysticks y la izquierda (zoom, Misiones,
+  Ajustes, Mapa, Vista) siguen igual. Otro toque (o H) devuelve el mando. Es una capa sobre los botones del nivel
+  (`ActionPad.overlay`): el nivel sigue poniendo los suyos debajo y vuelven como estén. Comprobado sin solapes ni
+  bordes, con todos ≥ 44 px, en iPhone 13 vertical y horizontal, iPhone SE vertical y horizontal y 1280 × 800:
+
+  ![El mando con las marchas a la derecha; el grimorio con sus hechizos; nadando en el santuario 1 con sus marchas; el
+  avispón crece con su hechizo de talla al salir de su puesto](../screenshots/t23-grimorio-mando.jpg)
 
 - **La Y dice de qué va el reto en una palabra** (Berón, 2026-11-25; [reglas.md](reglas.md) §5.2): «Boxeo» junto a los
   sacos, «Cocina» en la cocina, «Natación», «Hipoxia», «Centrífuga» en los puestos del 3, «Fauna» en la mesa de campo,

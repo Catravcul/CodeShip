@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { ENCARGADOS, CATEGORIA_ENCARGADO, RECEPCION, aNombre, encargadoById, encargadosDePuesto } from "./encargados";
-import { MAESTROS } from "./maestros";
+import { ENCARGADOS, CATEGORIA_ENCARGADO, RECEPCION, aNombre, encargadoById, encargadosDePuesto, puestosDe, tallaEnPuesto } from "./encargados";
+import { MAESTROS, TALLA_PUESTO, maestroMorf, proporcionMaestro } from "./maestros";
+import { buildLayout, roomDoor } from "./layout";
+import { stageFor } from "./stages";
+import { HECHIZOS } from "@modules/magia/data/hechizos";
+import { PUERTA_ALTO, cabe } from "@modules/magia/domain/talla";
 import { TRAINERS } from "./trainers";
 import { POSTS } from "../application/initiation";
 import { trainerFor } from "../domain/roster";
@@ -38,5 +42,30 @@ describe("los insectos gigantes, encargados del santuario 3 (T21)", () => {
     expect(encargadoById(RECEPCION.id)).toBeDefined();
     expect(aNombre(encargadoById("avispon")!)).toBe("al avispón");
     expect(aNombre(encargadoById("abeja")!)).toBe("a la abeja");
+  });
+});
+
+describe("su hechizo de talla (T23: magia/domain/talla.ts)", () => {
+  const L = buildLayout(1);
+  it("su hechizo propio es del grimorio común, y lo enseña él", () => {
+    for (const e of ENCARGADOS) {
+      expect(HECHIZOS).toContain(e.hechizo);
+      expect(e.hechizo.ensena).toBe(e.id);
+    }
+  });
+  it("encogido, cada encargado pasa por la puerta de la sala de cada puesto suyo y cabe bajo su techo", () => {
+    for (const e of ENCARGADOS)
+      for (const post of puestosDe(e)) {
+        const st = stageFor(L, post);
+        if (!st || !st.room.startsWith("entrenamiento:")) continue;
+        const d = roomDoor(st.room.slice("entrenamiento:".length))!;
+        const paso = { puerta: { ancho: d.width, alto: PUERTA_ALTO.value }, sala: { alto: d.height } };
+        const t = tallaEnPuesto(e.id, st.room);
+        expect(t, `${e.id} en ${st.room}`).toBeGreaterThan(1.2);
+        expect(t).toBeLessThanOrEqual(TALLA_PUESTO);
+        expect(cabe(t, proporcionMaestro(e.id), paso), `${e.id} (${proporcionMaestro(e.id).ancho.toFixed(2)} de ancho por m) en ${st.room}`).toBe(true);
+        // A su tamaño (más que la humana) no cabría: por eso encoge (la mosca de la fruta, de 1,2 m, crece).
+        if (maestroMorf(e.id).est > TALLA_PUESTO) expect(cabe(maestroMorf(e.id).est, proporcionMaestro(e.id), paso), e.id).toBe(false);
+      }
   });
 });

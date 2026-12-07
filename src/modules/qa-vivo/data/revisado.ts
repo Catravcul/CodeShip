@@ -15,6 +15,9 @@ export interface Revision {
 
 export const REVISADO: Readonly<Record<string, Revision>> = {
   // Systems.
+  "sistema:grimorio": { fecha: "2026-12-07", visto: "Santuario 3: el conmutador abre el grimorio, la derecha pasa a Talla y, con 10 insectos superados, a sus hechizos en dos páginas; Talla la hace crecer ×2,5 con el anillo violeta y su enfriamiento de 8 s sobre el botón; H lo cierra. Santuario 1: «Grimorio vacío». Sin solapes de 375 px a escritorio, en vertical y horizontal" },
+  "sistema:talla-encargados": { fecha: "2026-12-07", visto: "El avispón sale de su puesto del centro médico a talla humana por los caminos del piso y crece en el aire delante del piso con el anillo y las chispas; luego se va volando" },
+  "sistema:marchas-derecha": { fecha: "2026-12-07", visto: "Corriendo en el 3, R sube a x3 (19,5 m/s) mientras se mueve; nadando en el mar del 1, L y R son «Marcha de nado» y R R llega a x6 (13,2 m/s); Misiones y Ajustes en el anillo de la izquierda" },
   "sistema:iniciacion": { fecha: "2026-11-29", visto: "Sentada en la silla de exámenes; tumbada a lo largo de la camilla en el ECG con el médico a su lado y, al cerrar, de pie fuera; la Magnate en la enfermería la lleva a la sala de yoga y el upa-yoga con Lale" },
   "sistema:abeja-miembro": { fecha: "2026-12-07", visto: "La celda colgada bajo la punta con la pupa dentro, vista desde abajo volando; sale por abajo y baja volando; en su posadero, la abeja n.º 1 con su aviso y «Enseñar a la abeja: balbuceo» abre su reto" },
   "sistema:pulpo-miembro": { fecha: "2026-11-29", visto: "Recién nacido con los brazos abiertos en el globo; sale y aparece en el mar como el pulpo n.º 1 con su aviso; «Enseñar al pulpo: balbuceo» abre su reto" },

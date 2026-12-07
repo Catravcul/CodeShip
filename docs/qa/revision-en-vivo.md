@@ -5,9 +5,9 @@ Berón) y cuándo. Generado de los catálogos y de `src/modules/qa-vivo/data/rev
 como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regenera con
 `REVISION_ESCRIBIR=1 npx vitest run src/modules/qa-vivo`. Una prueba falla si este archivo no está al día.
 
-**Revisado: 31 de 230.**
+**Revisado: 34 de 233.**
 
-## Sistema (19/20)
+## Sistema (22/23)
 
 | Qué | Revisado | Lo visto |
 | --- | --- | --- |
@@ -31,6 +31,9 @@ como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regene
 | Ventana de misiones del microcosmos | 2026-11-24 | La ventana de misiones del microcosmos: plano con los pasos numerados, dónde está ella, «Ir» y el portal |
 | Cámara de los retos del microcosmos | 2026-11-24 | La lucha en la palestra: la cámara mira a los dos sobre la hoja, gira con el dedo y se acerca con el pellizco |
 | Diálogos con los personajes de la Academia | pendiente |  |
+| El grimorio: su conmutador entre los joysticks y los botones de hechizos con su enfriamiento (T23) | 2026-12-07 | Santuario 3: el conmutador abre el grimorio, la derecha pasa a Talla y, con 10 insectos superados, a sus hechizos en dos páginas; Talla la hace crecer ×2,5 con el anillo violeta y su enfriamiento de 8 s sobre el botón; H lo cierra. Santuario 1: «Grimorio vacío». Sin solapes de 375 px a escritorio, en vertical y horizontal |
+| El hechizo de talla de los insectos encargados al entrar y salir de su puesto (T23) | 2026-12-07 | El avispón sale de su puesto del centro médico a talla humana por los caminos del piso y crece en el aire delante del piso con el anillo y las chispas; luego se va volando |
+| Las marchas en L y R al correr, nadar y volar; Misiones y Ajustes a la izquierda (T23) | 2026-12-07 | Corriendo en el 3, R sube a x3 (19,5 m/s) mientras se mueve; nadando en el mar del 1, L y R son «Marcha de nado» y R R llega a x6 (13,2 m/s); Misiones y Ajustes en el anillo de la izquierda |
 
 ## Animación (6/121)
 

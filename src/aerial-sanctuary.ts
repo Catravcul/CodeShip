@@ -3,7 +3,7 @@ import { WORLD_SCALE } from "@core/scale";
 import { ACTION_REACH_M } from "@core/spacing";
 import { moveJoystick } from "@core/realism";
 import { BOARD_DAYS_PER_REAL_S } from "@core/board-time";
-import { buildLayout, islandOf, type IslandDef, type IslandId, type LiftDef, type MachineDef } from "@modules/aerial-sanctuary/data/layout";
+import { buildLayout, islandOf, roomDoor, type IslandDef, type IslandId, type LiftDef, type MachineDef } from "@modules/aerial-sanctuary/data/layout";
 import { placeAt, step, waterAt, type Body } from "@modules/aerial-sanctuary/domain/walk";
 import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
 import { nearestPoint, shortestWay, type WayPoint } from "@modules/aerial-sanctuary/domain/route";
@@ -26,6 +26,7 @@ import { dueloDe } from "@modules/aerial-sanctuary/data/duelos-insectos";
 import { DueloAmistoso, type Accion } from "@modules/duelo-amistoso/domain/duelo";
 import { DueloView } from "./ui/duelo-view";
 import type { SitioPuesto } from "@modules/aerial-sanctuary/application/maestros";
+import { sitioDePuesto } from "@modules/aerial-sanctuary/application/sitio-puesto";
 import { EncargadoFigura } from "./adapters/three/s3-encargado-figura";
 import { helperSpot } from "./adapters/three/s3-stage";
 import { boardHour, clockText, nextShift, trainerFor } from "@modules/aerial-sanctuary/domain/roster";
@@ -76,6 +77,7 @@ import { MicroHost } from "./micro-host";
 import { ICON } from "./ui/icons";
 import { MachinePanel } from "./ui/machine-panel";
 import { GamePad } from "./ui/game-pad";
+import { GrimorioJugadora } from "./grimorio-jugadora";
 import { gearMoves, runButton, showGears } from "./ui/gear-pad";
 import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
 import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
@@ -925,35 +927,17 @@ function pauseText(post: number): string {
 let stageTrainer: string | undefined;
 
 // --- The insects in charge of the posts (T21, data/encargados.ts; docs/design/santuario3-puestos.md «Encargados») ----
-const sitios = new Map<number, SitioPuesto | undefined>();
+const sitios = new Map<string, SitioPuesto | undefined>();
 /**
- * Where a post's insect in charge stands in its room at human size (a step to the right of the helper's place, facing
- * as she does), and where it flies in to shrink: in the air before the training floor, or, for the glacier's posts,
- * the south gate it leaves the hall by.
+ * Where a post's insect in charge stands in its room at human size, where it flies in to shrink with its spell of size,
+ * and its way in at human size (T23: application/sitio-puesto.ts, tested not to cross walls, doors or furniture).
  */
-function sitioPuesto(post: number): SitioPuesto | undefined {
-  if (sitios.has(post)) return sitios.get(post);
+function sitioPuesto(post: number, quien?: string): SitioPuesto | undefined {
+  const key = `${post}|${quien ?? ""}`;
+  if (sitios.has(key)) return sitios.get(key);
   const st = stages.get(post);
-  let r: SitioPuesto | undefined;
-  if (st) {
-    const t = st.trainer;
-    const spot = { x: t.x - Math.cos(t.face) * 0.9, y: t.y, z: t.z + Math.sin(t.face) * 0.9 };
-    const fuera = !inHall(t.x, t.z);
-    const floor = L.areas.find((a) => a.id === SPECIAL_FLOOR.id);
-    const gate = L.hollow.gates[0];
-    let entrada = { x: spot.x, y: spot.y + 2, z: spot.z };
-    if (fuera && gate) entrada = { x: gate.in.x, y: gate.in.y + 12, z: gate.in.z };
-    else if (floor) {
-      const c = floor.centre;
-      const h = floor.half;
-      const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
-      // Out in the hall's air before the floor's open front (the side that faces the island).
-      if (Math.abs(HOLLOW.x - c.x) > Math.abs(HOLLOW.z - c.z)) entrada = { x: c.x + Math.sign(HOLLOW.x - c.x) * (h.x + 16), y: SPECIAL_FLOOR.y + 1, z: clamp(spot.z, c.z - h.z, c.z + h.z) };
-      else entrada = { x: clamp(spot.x, c.x - h.x, c.x + h.x), y: SPECIAL_FLOOR.y + 1, z: c.z + Math.sign(HOLLOW.z - c.z) * (h.z + 16) };
-    }
-    r = { spot, yaw: t.face, entrada, fuera };
-  }
-  sitios.set(post, r);
+  const r = st ? sitioDePuesto(L, st, quien) : undefined;
+  sitios.set(key, r);
   return r;
 }
 const encargadoFigs = new Map<string, EncargadoFigura>();
@@ -1041,9 +1025,12 @@ function duelOver(m: Extract<Mode, { kind: "duelo" }>): void {
   let text = "";
   if (r === "vinculada") {
     superados.add(m.e.id);
+    // Her spell into the grimorio (T23): it shows on the pad's spells.
+    grimorio.aprender(m.e.hechizo.id);
+    GamePad.refreshGrimorio();
     autoSave.mark("reto");
     const pr = progresoInsectos(superados);
-    text = `${Nombre(m.e)} queda satisfecho y vinculado: te enseña su hechizo «${m.e.hechizo.nombre}» (${m.e.hechizo.hace}). ${pr.texto}${pr.abierto ? ". ¡Se abre el santuario 4!" : ""}`;
+    text = `${Nombre(m.e)} queda satisfecho y vinculado: te enseña su hechizo «${m.e.hechizo.nombre}» (${m.e.hechizo.efecto}). ${pr.texto}${pr.abierto ? ". ¡Se abre el santuario 4!" : ""}`;
     m.fig.hace("tadasana");
   } else if (r === "cansada") text = `${Nombre(m.e)} descargó su tensión pero sin vincularse: la próxima vez, más caricias, juegos, alabanzas y premios`;
   else if (r === "agotada") text = `${Nombre(m.e)} te ha agotado: descansa y vuelve a jugar`;
@@ -1101,7 +1088,7 @@ function dueloText(d: ReturnType<typeof dueloEn>): string {
     case "entrena-antes":
       return `${Nombre(d.e)} aceptará tu duelo amistoso cuando superes el reto de este puesto`;
     case "superado":
-      return `✓ Superaste ${aNombre(d.e)}: su hechizo «${d.e.hechizo.nombre}» (${d.e.hechizo.hace})`;
+      return `✓ Superaste ${aNombre(d.e)}: su hechizo «${d.e.hechizo.nombre}» (${d.e.hechizo.efecto})`;
     case "listo":
       return `${Nombre(d.e)} acepta tu duelo amistoso: si queda satisfecho y vinculado, te enseña su hechizo «${d.e.hechizo.nombre}»`;
   }
@@ -1561,8 +1548,27 @@ function backFromMicro(): void {
   say("De vuelta en el santuario, delante de la máquina", 3);
 }
 
+// --- The grimorio (T23, grimorio-jugadora.ts; docs/design/grimorio.md): her spells, on the pad's switch ---------------
+/** A human area (a room, a floor) or something above her lower than `alto`: she does not grow there (her spell of size). */
+function estrecho(alto: number): boolean {
+  if (grav.state !== "suelo" || body.motion === "agua") return true;
+  // A room (the training's and the campus's: their door and height are human, layout.ts roomDoor) or the training floor.
+  const a = body.area ?? "";
+  if (a === SPECIAL_FLOOR.id || (a.startsWith("entrenamiento:") && roomDoor(a.slice("entrenamiento:".length)))) return true;
+  // Something over her lower than she would be: a solid or a floor above.
+  const r = 0.6;
+  const w = worldAt(body.x, body.z);
+  const over = (q: { x0: number; x1: number; z0: number; z1: number }) => body.x > q.x0 - r && body.x < q.x1 + r && body.z > q.z0 - r && body.z < q.z1 + r;
+  return w.solids.some((q) => q.y0 > body.y + 1.7 && q.y0 < body.y + alto && over(q)) || w.floors.some((f) => f.y > body.y + 1.7 && f.y < body.y + alto + 0.3 && over(f));
+}
+const grimorio = new GrimorioJugadora(scene, { say, estrecho, libre: () => mode.kind === "libre" && !duel.visible }, (playSession().resume?.state as AerialState | undefined)?.grimorio);
+// In sanctuary 3 there is magic (Berón 14:57): the reception teaches her the spell of size; each insect bonded, its own.
+grimorio.aprender("talla");
+grimorio.g.alAprender = () => autoSave.mark("reto");
+
 // --- The Switch controls (ui/game-pad.ts): the same as sanctuary 1; «+» is Misiones (Tareas stays in the menu) ------
 const padSetup: Parameters<typeof GamePad.use>[2] = {
+  grimorio: grimorio.pad(),
   zoom: (dir) => walker.holdZoom(dir),
   plus: { label: "Misiones", open: () => openMissions() },
   areas: () => areasWindow.open(),
@@ -1619,7 +1625,11 @@ function shiftGear(dir: 1 | -1): void {
     const was = grav.gear;
     const fast = pad.isOn("B") ? ACCELERATE_X : 1;
     if (grav.shiftGear(dir) !== was) say(`Marcha x${grav.gear}: ${(GRAVITY_CONTROL.flyMs * grav.gear * fast).toFixed(0)} m/s${fast > 1 ? " acelerando" : ""}`, 2);
-  } else if (pad.isOn("B") && body.motion !== "agua") {
+  } else if (body.motion === "agua") {
+    // Swimming or diving: her own gears (Berón 2026-12-07 18:02), the swim or the fast crawl × the gear.
+    const was = walk.swimGear;
+    if (walk.shiftSwimGear(dir) !== was) say(`Marcha x${walk.swimGear}: ${(SWIM_MS * (pad.isOn("B") ? ACCELERATE_X : 1) * walk.swimGear).toFixed(1).replace(".", ",")} m/s nadando`, 2);
+  } else if (pad.isOn("B")) {
     const was = walk.gear;
     if (walk.shiftGear(dir) !== was) say(`Marcha x${walk.gear}: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo`, 2);
   } else return;
@@ -1635,7 +1645,7 @@ function shiftGear(dir: 1 | -1): void {
 let gravPadKey = "";
 function refreshPad(): void {
   const flying = grav.state === "vuelo";
-  const k = `${grav.on}|${flying}|${grav.gear}|${pad.isOn("B")}|${walk.gear}|${body.motion}`;
+  const k = `${grav.on}|${flying}|${grav.gear}|${pad.isOn("B")}|${walk.gear}|${walk.swimGear}|${body.motion}`;
   if (k === gravPadKey) return;
   gravPadKey = k;
   if (flying) {
@@ -1649,8 +1659,9 @@ function refreshPad(): void {
     pad.setButton("A", { letter: "A", label: grav.on ? "Volar" : "Saltar", key: "Space" });
     pad.setButton("X", { letter: "X", label: "Trepar", key: "KeyC" });
     pad.setButton("B", runButton(body.motion === "agua" ? "agua" : "suelo"));
-    // Running (Correr on), the same gears for the sprint; walking or swimming (the water keeps x1), the arrows are free.
-    showGears(pad, (t) => walker.moveTag(t), pad.isOn("B") && body.motion !== "agua" ? walk.gear : undefined, "carrera");
+    // Swimming, always its gears (Berón 18:02); running (Correr on), the sprint's; walking, L and R are free.
+    if (body.motion === "agua") showGears(pad, (t) => walker.moveTag(t), walk.swimGear, "nado");
+    else showGears(pad, (t) => walker.moveTag(t), pad.isOn("B") ? walk.gear : undefined, "carrera");
   }
 }
 
@@ -1673,6 +1684,8 @@ else say(`${RECEPCION.texto}. Para pasar al santuario 4, supera a los ${ENCARGAD
 let lastSaved: { reason: string; ok: boolean; why?: string } | undefined;
 if (session.resume) for (const n of (session.resume.state as AerialState).posts ?? []) passed.add(n);
 if (session.resume) for (const id of (session.resume.state as AerialState).insectos ?? []) if (encargadoById(id)) superados.add(id);
+// Games saved before the grimorio: the spells of the insects already bonded.
+for (const id of superados) grimorio.aprender(encargadoById(id)!.hechizo.id);
 // Her needs as they were (a game saved before they were kept starts with a new game's).
 if (session.resume) domenica.restore((session.resume.state as AerialState).member);
 if (session.resume) abeja.restore(session.resume.state as AerialState);
@@ -1685,7 +1698,7 @@ function saveNow(reason: string): boolean {
   const from = mode.kind === "vuelo" ? (mode.legs[0]!.from as IslandId) : mode.kind === "mano" ? mode.from : undefined;
   const at = from ? byPoint.get(islandById.get(from)!.arrival)! : body;
   const isl = from ?? island();
-  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), insectos: [...superados].sort(), member: domenica.snapshot(), ...abeja.snapshot() };
+  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), insectos: [...superados].sort(), grimorio: grimorio.g.snapshot(), member: domenica.snapshot(), ...abeja.snapshot() };
   const area = L.areas.find((a) => a.id === body.area)?.label ?? ISLAND_NAME[isl];
   const r = book.save(slot, { level: AERIAL_LEVEL, boardDay: boardDayOf(days), summary: { vehicle: ISLAND_NAME[isl], place: area }, state });
   lastSaved = { reason, ok: r.ok, ...(r.ok ? {} : { why: r.why }) };
@@ -2022,10 +2035,12 @@ function updateCamera(dt: number): void {
   gravQ.set(grav.q.x, grav.q.y, grav.q.z, grav.q.w);
   shownQ.slerp(gravQ, Math.min(1, 5 * dt));
   if (free && (grav.state !== "suelo" || shownQ.angleTo(IDENTITY_Q) > 0.01)) return frameCamera(dt, moving);
-  const eye = body.y + hop + EYE_M + dip;
+  // Her size (her spell of size, T23): the eye and the camera's distance grow with her.
+  const T = grimorio.talla;
+  const eye = body.y + hop + EYE_M * T + dip;
   // Seen from behind the camera rises only a little with the jump, so she is seen to leave the floor (Berón 2026-11-28).
   if (thirdPerson) {
-    const d = 3.6;
+    const d = 3.6 * T;
     camera.position.set(body.x + Math.sin(yaw) * d * Math.cos(pitch), eye - hop * 0.75 + 0.4 - Math.sin(pitch) * d, body.z + Math.cos(yaw) * d * Math.cos(pitch));
     camera.lookAt(body.x, eye - hop * 0.75 - 0.2, body.z);
     rig.visible = true;
@@ -2177,6 +2192,8 @@ function frame(now: number): void {
     }
   } else if (!duel.visible && !nav.visible && !settingsPanel.visible && !taskBoard.visible && !areasWindow.visible && !carpets.window.visible && !hallCarpets.visible) frameFree(dt);
   if (mode.kind === "vuelo" || mode.kind === "mano") avatar.pose("lotus");
+  grimorio.frame(dt, body);
+  avatar.root.scale.setScalar(0.92 * grimorio.talla);
   crowd.update(dt, hour());
   // While the sheet is open only it and the scene show (reglas.md §4.3): the caption only once it closes.
   const cap = mode.kind === "reto" && !duel.visible ? (stage.caption && rigs.readout ? `${stage.caption} · ${rigs.readout}` : stage.caption) : "";
@@ -2304,6 +2321,23 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   get passed() {
     return [...passed];
   },
+  /** T23: her grimorio (the spells she knows, casting one, her size) and the pad's switch. */
+  grimorio: {
+    get conocidos() {
+      return grimorio.g.conocidos.map((h) => h.id);
+    },
+    get energia() {
+      return grimorio.g.energia;
+    },
+    get talla() {
+      return grimorio.talla;
+    },
+    lanzar: (id: string) => grimorio.lanzar(id),
+    abrir: (on: boolean) => GamePad.grimorio(on),
+    get abierto() {
+      return GamePad.grimorioOpen;
+    },
+  },
   /** T21: the insects surpassed, and the one in charge of a post now. */
   get superados() {
     return [...superados];
@@ -2316,7 +2350,11 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   duelAct: (a: Accion) => duelAct(a),
   /** Test hook: these insects surpassed. */
   superar(ids: string[]) {
-    for (const id of ids) if (encargadoById(id)) superados.add(id);
+    for (const id of ids) if (encargadoById(id)) {
+      superados.add(id);
+      grimorio.aprender(encargadoById(id)!.hechizo.id);
+    }
+    GamePad.refreshGrimorio();
     cardKey = "";
   },
   trainerOf,

@@ -22,7 +22,7 @@ los castillos (`data/campus.ts` `CAMPUS_IN_S1`, `data/pisos-pared.ts` `WALL_CROW
 | **Apagado** (gravedad real) | ZR apagado | Andar, correr, saltar, trepar y nadar como siempre (`free-walk.ts`). Si se apaga en una pared o en el aire, **cae** al suelo o al agua de debajo |
 | **Suelo** (encendido, sobre un suelo o en el agua) | ZR «Gravedad» (tecla G) | Igual que apagado, pero **A dice «Volar»** y despega; andando contra algo más alto que un escalón, **sube a su cara**. **Desde el agua** (nadando o buceando, Berón 2026-12-07: «no se puede pasar a volar desde el nado») A despega igual: sube en vertical hasta tener los pies sobre la superficie y el agua no la vuelve a coger mientras sale (`takeOff`, `emergeTo`) |
 | **Pared** (en una pared, un techo, la cara de un mueble) | Andar contra ella, o volar hasta ella | Su **abajo es la normal de esa superficie**: cuerpo, cámara y joystick giran con ella (transición suave, ~0,3 s). Anda por ella a su paso, sube y baja escalones de 0,6 m, pasa a lo que se cruza (pared → techo) y rodea los cantos de una caja; A la suelta (vuela) |
-| **Vuelo** | A desde el suelo o la pared; salir por el borde de una superficie | El joystick la lleva en horizontal hacia donde mira; **A (mantener) sube, X (mantener) baja**; **B «Acelerar»** (interruptor, como Correr en el suelo) multiplica la marcha por ~2,2; **◀ ▶ bajan y suben la marcha** (x1, x3, x6, x9). Se posa en la primera superficie que toca: en un suelo vuelve a andar; en una pared o un techo, a «Pared»; en el agua, nada |
+| **Vuelo** | A desde el suelo o la pared; salir por el borde de una superficie | El joystick la lleva en horizontal hacia donde mira; **A (mantener) sube, X (mantener) baja**; **B «Acelerar»** (interruptor, como Correr en el suelo) multiplica la marcha por ~2,2; **L y R bajan y suben la marcha** (x1, x3, x6, x9; antes ◀ ▶). Se posa en la primera superficie que toca: en un suelo vuelve a andar; en una pared o un techo, a «Pared»; en el agua, nada |
 
 Velocidades (ficción, razonables): en marcha x1, 8 m/s en horizontal (un ciclista rápido), 5 m/s subiendo o bajando (un
 ascensor rápido), aceleración 3 m/s² (≈ 0,3 g; un ascensor arranca a 1–1,5). En la pared anda a su paso de siempre
@@ -42,7 +42,10 @@ o apagado como estaba. Por eso **bajar** pasó de B a **X** (mantener; en el sue
 > «al volar existen velocidades… podría mostrar el valor de la marcha (x1, x3, x6, x9)… o sería mejor utilizar las
 > flechas horizontales? … la velocidad se podría mostrar sobre el joystick» (Berón, 2026-11-28)
 
-- **Mientras vuela**, las flechas ◀ ▶ del mando compartido (`ui/game-pad.ts`; teclas `[` y `]`) bajan y suben la marcha
+- **En los botones de la derecha** (Berón, 2026-12-07 17:53: «debería poder cambiar marchas mientras me muevo»): desde
+  T23 las marchas van en **L «Marcha −» y R «Marcha +»**, en el anillo de fuera de «Mirar» (antes ◀ ▶ de la cruceta,
+  junto a «Moverse»): el pulgar derecho cambia de marcha mientras el izquierdo la mueve ([ux-acciones.md](ux-acciones.md)).
+- **Mientras vuela**, L y R del mando compartido (`ui/game-pad.ts`; teclas `[` y `]`) bajan y suben la marcha
   (`FLY_GEARS`, `GravityControl.shiftGear`): se para en x1 y en x9, no da la vuelta. La marcha se ve **sobre el joystick
   «Moverse»** (`VirtualStick.tag`, arriba dentro de su aro, letra pequeña sin fondo, como el HUD de esquina) y en la
   línea de lugar («Volando x3»). Al posarse o apagar el control las flechas quedan libres y la etiqueta desaparece; la
@@ -52,7 +55,13 @@ o apagado como estaba. Por eso **bajar** pasó de B a **X** (mantener; en el sue
   quedan libres. Una sola escalera para los dos (`domain/gears.ts`: `GEARS`, `gearShift`; `FLY_GEARS` es la misma) y un
   solo cableado del mando (`ui/gear-pad.ts`: `gearMoves`, `showGears`), en los santuarios 1 y 3. La carrera guarda su
   propia marcha (`FreeWalk.gear`): x1 = el esprint real de 6,5 m/s (`domain/effort.ts`), x3 = 19,5, x6 = 39 y x9 =
-  58,5 m/s (ficción). El agua y los saltos siguen en x1. El microcosmos (Academia) aún no las tiene.
+  58,5 m/s (ficción). Los saltos siguen en x1. El microcosmos (Academia) aún no las tiene.
+- **Nadando y buceando** (Berón, 2026-12-07 18:02: «en sanctuary1 no veo las marchas de nado»): en el agua L y R
+  siempre son las marchas, con su propia escalera (`FreeWalk.swimGear`, `shiftSwimGear`), en los santuarios 1 y 3. Cada
+  marcha multiplica el nado (y el crol rápido con B «Acelerar», ×2,2): en el santuario 3 x1 = 0,9 m/s nadando y 2,0 m/s
+  con el crol (real, `domain/effort.ts`: `SWIM_EASY_MS`, `SWIM_SPRINT_MS`), x3 = 2,7 / 6,0, x6 = 5,4 / 12 y x9 = 8,1 /
+  18 m/s (ficción); en el santuario 1, su nado propio de 2,2 m/s × la marcha (x9: 19,8 m/s; 44 con Acelerar). Igual
+  en la superficie que buceando (el joystick y la mirada la llevan arriba o abajo). Dice «Marcha x3: 2,7 m/s nadando».
 - Mientras se mantienen pulsados, **A «Subir» y X «Bajar»** (y todo botón de mantener del mando) toman el estilo activo
   naranja del mando compartido (`ui/action-pad.ts`, clase `held`).
 - Cada marcha multiplica la velocidad horizontal y vertical **y la aceleración** (todas tardan ~2,7 s a su máximo): x9 =

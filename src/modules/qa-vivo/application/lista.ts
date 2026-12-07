@@ -34,6 +34,9 @@ const SISTEMAS: Readonly<Record<string, string>> = {
   "misiones-microcosmos": "Ventana de misiones del microcosmos",
   "camara-retos-microcosmos": "Cámara de los retos del microcosmos",
   "dialogos-microcosmos": "Diálogos con los personajes de la Academia",
+  grimorio: "El grimorio: su conmutador entre los joysticks y los botones de hechizos con su enfriamiento (T23)",
+  "talla-encargados": "El hechizo de talla de los insectos encargados al entrar y salir de su puesto (T23)",
+  "marchas-derecha": "Las marchas en L y R al correr, nadar y volar; Misiones y Ajustes a la izquierda (T23)",
 };
 
 /** Everything created that should be reviewed live, from the catalogues, with its review. */

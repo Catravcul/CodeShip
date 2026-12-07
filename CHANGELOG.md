@@ -3,9 +3,12 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
-
 ## 2026-12-07
 
+- **S3, el cielo y las pinturas de la nave**: un sistema estelar por cara del techo en discos de 680 m (el solar en la
+  norte; Alfa Centauri, Barnard y Épsilon Eridani), la Vía Láctea alrededor del vértice con Sagitario A\* en la punta, y
+  el rollo de Qingming (China Song) en lugar de los registros incas (`docs/design/montana-hueca.md`,
+  `docs/research/cielo-nave-y-pinturas.md`).
 - **Microcosmos desde el santuario 3**: la gran pecera del piso de Informática (en la nave de la montaña) ofrece en el
   botón naranja la lista y entra en la Academia, la República y el Liceo; al salir por el portal se vuelve delante de
   ella. Anfitrión común `src/micro-host.ts`, el mismo en el santuario 1 (`docs/design/microcosmos.md`).

@@ -1,26 +1,25 @@
-import { HOLLOW, NAVE, ceilingAt } from "./montana";
-import { PLANETS as CEL_PLANETS } from "@modules/celestial/data/planets";
-import { NUEVA_POLANA, POLANA_MEMBERS } from "@modules/celestial/data/nueva-polana";
-import { julianDateFromUtc, keplerElementsAt, positionFromElements, type KeplerElements, type OsculatingElements } from "@modules/celestial/domain/orbit";
+import { HOLLOW, NAVE } from "./montana";
 
 /**
- * THE ART ON THE HALL'S WALLS AND ROOF (docs/design/montana-hueca.md «Muros: murales en registros y el sistema solar»).
+ * THE ART ON THE HALL'S WALLS (docs/design/montana-hueca.md «Muros: murales en registros»; the roof's sky: cielo-nave.ts).
  *
  * Berón 2026-11-28: «geroglíficos gigantes… pinturas o florituras griegas… sus dioses olímpicos… juntar los paneles para
  * formar soles y planetas»; ronda 5: «los dioses griegos se ven muy similares entre sí y muy básicos… una pared de alguna
  * pirámide egipcia… toda llena de jeroglíficos contando historias con humanos y humanos con cabezas de animales… podríamos
  * tener más de un nivel… los mayas… murales budistas o de yoga o de los incas… el sistema solar se debería pintar centrado
  * en la cúpula donde estaría el sol… las órbitas se pueden hacer reales y se pueden colocar los asteroides principales de
- * sanctuary6».
+ * sanctuary6»; 2026-12-07: «unas como tablas que me parece que son de una civilización que no dejaba pinturas, se puede
+ * reemplazar por pinturas de otra civilización, ¿quizás persas? ¿chinas? ¿japonesas? Lo importante es mostrar pinturas
+ * relevantes del mundo que nos adentren en civilizaciones que existan o hayan existido».
  *
  * The composition (nuestro): the walls keep the station's panels (one 40 m panel a tile, `WALL_ART.panelM`). Four
  * murals a wall, each four panels wide and three high (160 × 120 m, 40–160 m over the sea), with four panels of bare wall
  * between them; each mural is three registers (40 m each, top to bottom), a scene each, as on a temple's or a tomb's
  * wall. The north wall (in front on coming in by the south gates) is all Egypt: twelve scenes of real tombs and papyri;
- * the south wall Greece (the Parthenon's frieze) and the Inca (their masonry and tocapus: they hardly painted walls); the
- * east wall Mesoamerica (Bonampak, Teotihuacan); the west wall the Buddhist murals of Ajanta and Dunhuang. A meander
- * (greca) runs along the walls' top as a cornice. The sun is at the roof's apex and the planets and sanctuary 6's
- * asteroids lie on their real orbits round it, down the four faces (`solarGroup`). Whatever stands on a wall keeps its
+ * the south wall Greece (the Parthenon's frieze) and Song China (the Qingming scroll, whole, section by section over its
+ * six registers: a handscroll made to be read in stretches; it replaced the Inca masonry and tocapus, which were not
+ * paintings, docs/research/cielo-nave-y-pinturas.md); the east wall Mesoamerica (Bonampak, Teotihuacan); the west wall
+ * the Buddhist murals of Ajanta and Dunhuang. A meander (greca) runs along the walls' top as a cornice. Whatever stands on a wall keeps its
  * place: a register or cornice stretch that would touch it is left out (`wallArt` keepOut), and its scenes go to the
  * others of its culture.
  */
@@ -91,7 +90,7 @@ export const GLYPH_SOURCE = `${GARDINER_SRC}; J. P. Allen, Middle Egyptian (3.ª
 
 
 /** The cultures on the walls: the real works each one's murals follow. REAL (sources); the drawing is ours, after them. */
-export type ArtKind = "egipcio" | "griego" | "inca" | "maya" | "teotihuacan" | "ajanta" | "dunhuang";
+export type ArtKind = "egipcio" | "griego" | "song" | "maya" | "teotihuacan" | "ajanta" | "dunhuang";
 export interface Culture {
   readonly name: string;
   readonly works: string;
@@ -108,10 +107,12 @@ export const CULTURES: Readonly<Record<ArtKind, Culture>> = {
     works: "Friso del Partenón (Atenas, 443–438 a. C.): los doce dioses del friso este, la procesión de las Panateneas",
     source: "British Museum, friso este bloques IV–VI y friso norte y oeste; I. Jenkins, The Parthenon Frieze (British Museum Press, 1994); azul pintado: G. Verri, 2009",
   },
-  inca: {
-    name: "Inca",
-    works: "Casi sin murales: su arte de muro es la cantería (piedra de doce ángulos de Hatun Rumiyoc, Sacsayhuamán, Qorikancha), las hornacinas trapezoidales pintadas (Tambo Colorado) y los tocapus de sus tejidos",
-    source: "J.-P. Protzen, Inca Architecture and Construction at Ollantaytambo (Oxford, 1993); UNESCO 273 (Cusco); túnica real inca, Dumbarton Oaks PC.B.518",
+  song: {
+    name: "China Song (el rollo de Qingming)",
+    works:
+      "«A lo largo del río durante el festival Qingming» (Qingming Shanghe Tu), atribuido a Zhang Zeduan, dinastía Song del Norte, s. XII: tinta y color sobre seda, 25,5 × 525 cm; 814 personas, 28 barcos, 60 animales, 30 edificios, 20 vehículos, 8 sillas de manos, 170 árboles; se lee de derecha a izquierda",
+    source:
+      "Museo del Palacio, Pekín; https://en.wikipedia.org/wiki/Along_the_River_During_the_Qingming_Festival; Smarthistory (https://smarthistory.org/?p=61959); Harvard EALC (https://ealc.fas.harvard.edu/qingming-scroll)",
   },
   maya: {
     name: "Maya",
@@ -225,12 +226,13 @@ export const MURAL_SCENES: readonly MuralScene[] = [
   sc("griego", "doncellas", "Las doncellas (ergastinas) llevan jarras y páteras", "Friso este, bloques II–VIII (Louvre y BM)", ["doncella", "doncella", "doncella", "doncella", "doncella"]),
   sc("griego", "jinetes", "Los jinetes de la procesión", "Friso oeste y norte", ["jinete", "jinete", "jinete"]),
   sc("griego", "sacrificio", "Los portadores de agua y las vacas del sacrificio", "Friso norte, bloques II–VI", ["portador", "vaca", "portador", "vaca"]),
-  sc("inca", "hatun-rumiyoc", "Muro de piedras poligonales; la piedra de doce ángulos", "Hatun Rumiyoc, Cusco", ["poligonal"]),
-  sc("inca", "hornacinas", "Hornacinas trapezoidales pintadas de rojo, amarillo y blanco", "Tambo Colorado, Pisco", ["hornacinas"]),
-  sc("inca", "tocapus", "Tocapus: la cuadrícula de signos de la túnica real", "Túnica real inca, Dumbarton Oaks PC.B.518", ["tocapus"]),
-  sc("inca", "sacsayhuaman", "Los grandes bloques de Sacsayhuamán en zigzag", "Sacsayhuamán, Cusco", ["zigzag"]),
-  sc("inca", "qorikancha", "Sillería fina del Qorikancha, que estuvo forrada de láminas de oro", "Qorikancha, Cusco", ["sillar"]),
-  sc("inca", "chakana", "Tocapus y la chakana escalonada", "Túnicas y keros incas (Museo Larco)", ["tocapus"]),
+  // The Qingming scroll in its order (right to left as it unrolls), a section a register.
+  sc("song", "qm-afueras", "Las afueras: campos, árboles aún sin hojas, una recua de burros y una silla de manos", "Qingming Shanghe Tu, Museo del Palacio (el campo, a la derecha)", ["arbol", "burro", "burro", "campesino", "silla", "sauce"]),
+  sc("song", "qm-rio", "El río Bian: barcos de carga amarrados y sirgadores que tiran de otro", "Qingming Shanghe Tu, Museo del Palacio (el río)", ["barco", "sirgador", "sirgador", "barco", "porteador"]),
+  sc("song", "qm-puente", "El Puente Arco Iris: un barco baja el mástil para pasar y la gente grita y le lanza una cuerda", "Qingming Shanghe Tu, Museo del Palacio (el centro del rollo)", ["puente"]),
+  sc("song", "qm-puerta", "La puerta de la ciudad: una caravana de camellos pasa bajo la torre", "Qingming Shanghe Tu, Museo del Palacio (la puerta)", ["tienda", "puerta", "camello", "camello", "camello"]),
+  sc("song", "qm-calles", "Las calles: tiendas, casas de té y tabernas con su bandera", "Qingming Shanghe Tu, Museo del Palacio (la ciudad)", ["tienda", "gente", "carro", "tienda", "jinete-song", "gente"]),
+  sc("song", "qm-gentes", "Gentes de todos los oficios: vendedores, jinetes, carros de bueyes y sillas de manos", "Qingming Shanghe Tu, Museo del Palacio (la ciudad)", ["porteador", "carro", "gente", "silla", "jinete-song", "sauce"]),
   sc("maya", "bonampak-corte", "Los señores de la corte con sus capas blancas", "Bonampak, cuarto 1", ["noble-maya", "noble-maya", "noble-maya", "noble-maya", "noble-maya"]),
   sc("maya", "bonampak-musicos", "Los músicos: maracas, tambor, conchas de tortuga y trompetas", "Bonampak, cuarto 1", ["maraca", "tambor", "tortuga", "trompeta", "trompeta"]),
   sc("maya", "bonampak-glifos", "La inscripción de Serie Inicial", "Bonampak, cuarto 1", ["glifos"]),
@@ -257,56 +259,6 @@ export const MURAL_SCENES: readonly MuralScene[] = [
   sc("dunhuang", "feitian-2", "Feitian con instrumentos", "Mogao, cueva 285", ["feitian", "feitian"]),
 ];
 
-/** A planet's real diameter (Earth = 1) and colour. REAL (NASA); its orbit, JPL's mean elements (celestial/data/planets.ts). */
-export interface Planet {
-  readonly id: string;
-  readonly name: string;
-  readonly diameter: number;
-  readonly colour: number;
-  readonly ring?: boolean;
-}
-export const PLANETS: readonly Planet[] = [
-  { id: "mercurio", name: "Mercurio", diameter: 0.383, colour: 0x9c9a96 },
-  { id: "venus", name: "Venus", diameter: 0.949, colour: 0xe2c37a },
-  { id: "tierra", name: "Tierra", diameter: 1, colour: 0x3f78c9 },
-  { id: "marte", name: "Marte", diameter: 0.532, colour: 0xc1502a },
-  { id: "jupiter", name: "Júpiter", diameter: 11.21, colour: 0xd3a06c },
-  { id: "saturno", name: "Saturno", diameter: 9.45, colour: 0xe0c98a, ring: true },
-  { id: "urano", name: "Urano", diameter: 4.01, colour: 0x9bd3dc },
-  { id: "neptuno", name: "Neptuno", diameter: 3.88, colour: 0x4766d1 },
-];
-export const PLANET_SOURCE =
-  "NASA, Planetary Fact Sheet (https://nssdc.gsfc.nasa.gov/planetary/factsheet/planet_table_ratio.html): diámetros; E. M. Standish, JPL (https://ssd.jpl.nasa.gov/planets/approx_pos.html): órbitas";
-
-/**
- * Sanctuary 6's main asteroids (celestial/data/nueva-polana.ts): 142 Polana, the New Polana family's parent, with its
- * JPL elements; Bennu, which comes from that family; and the family's six members the sanctuary flies among.
- */
-const SBDB = (d: string) => `https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=${encodeURIComponent(d)}`;
-export interface SolarAsteroid {
-  readonly id: string;
-  readonly name: string;
-  readonly elements: OsculatingElements;
-  /** real: JPL's elements; "orbita real, posición nuestra": the orbit is real, where it stands on it is ours. */
-  readonly label: string;
-  readonly source: string;
-}
-const polana = NUEVA_POLANA.anchor.value;
-/** Bennu's osculating elements (JPL SBDB, solution 2011-01-01 epoch, JD 2455562.5): a, e, i, Ω, ω real; M ours. */
-const BENNU_EL: OsculatingElements = { aAU: 1.1264, e: 0.2037, iDeg: 6.035, nodeDeg: 2.061, periDeg: 66.22, meanAnomalyDeg: 120, epochJd: polana.epochJd, meanMotionDegPerDay: 0.8245 };
-export const ASTEROIDS: readonly SolarAsteroid[] = [
-  { id: "142-polana", name: "142 Polana", elements: polana, label: "real (JPL)", source: NUEVA_POLANA.anchor.source },
-  { id: "101955-bennu", name: "101955 Bennu", elements: BENNU_EL, label: "órbita real (JPL SBDB), posición nuestra", source: SBDB("101955") },
-  ...POLANA_MEMBERS.map((m, i): SolarAsteroid => ({
-    id: m.id,
-    name: m.name,
-    // The family shares Polana's orbit (a 2.41–2.43 AU, i < 3°: the query in nueva-polana.ts): a few degrees apart on it.
-    elements: { ...polana, meanAnomalyDeg: polana.meanAnomalyDeg + (i % 2 ? 1 : -1) * 4 * (1 + Math.floor(i / 2)) },
-    label: "familia de Polana: su órbita, posición nuestra",
-    source: SBDB(m.id),
-  })),
-];
-
 /** The composition's sizes, m (nuestro). */
 export const WALL_ART = {
   /** One wall panel (a tile of the texture). */
@@ -325,7 +277,7 @@ export const WALL_ART = {
   depth: 1.2,
   /** Each wall's murals, left to right as one sees it from inside (walls: 0 south, 1 east, 2 north, 3 west). */
   pattern: [
-    ["griego", "inca", "inca", "griego"],
+    ["griego", "song", "song", "griego"],
     ["maya", "teotihuacan", "teotihuacan", "maya"],
     ["egipcio", "egipcio", "egipcio", "egipcio"],
     ["ajanta", "dunhuang", "dunhuang", "ajanta"],
@@ -334,26 +286,6 @@ export const WALL_ART = {
   cornice: { h: 12, depth: 0.8 },
   /** Room left around whatever stands on a wall. */
   clear: 6,
-} as const;
-
-/**
- * The solar system on the roof (nuestro: its scale): the sun at the apex, every orbit seen from under it as it is, a real
- * ellipse in the ecliptic, at `mPerAU` m of plan for each AU (Neptune's aphelion, 30.3 AU, ~20 m short of the walls),
- * laid on the four faces (`ceilingAt`). Where each body stands: its JPL position on the game's date.
- */
-export const SOLAR = {
-  mPerAU: 20,
-  sunR: 3.6,
-  rays: { n: 12, r0: 3.8, r1: 4.4 },
-  /** A body's drawn radius, m: it cannot be to scale (the sun would be 0.09 m); outer planets bigger (more room, and seen from ~1 km). */
-  r: (diameter: number, aAU: number) => 0.8 + 2 * Math.sqrt(diameter * aAU),
-  asteroidR: 1.2,
-  /** An orbit's line, m wide: thin near the sun, wider far out. */
-  orbitW: (aM: number) => 0.6 + aM / 60,
-  /** How far under the roof its panels hang. */
-  depth: 0.8,
-  /** The game's date (celestial/data/nueva-polana.ts). */
-  dateUtcMs: NUEVA_POLANA.gameDateUtcMs,
 } as const;
 
 /** A rectangle on a wall: `u` m along it from its first corner (as the hall's walls are drawn), `y` m over the sea. */
@@ -480,56 +412,4 @@ export function wallArt(keepOut: readonly WallRect[] = []): WallArtPlan {
     if (u < WALL_LEN) cornice.push({ wall, u0: u, u1: WALL_LEN, y0, y1 });
   }
   return { plaques, cornice };
-}
-
-/** Which face of the roof is over plan point (dx, dz) from the middle (as the walls: 0 south, 1 east, 2 north, 3 west). */
-export function roofFace(dx: number, dz: number): number {
-  if (Math.abs(dz) >= Math.abs(dx)) return dz < 0 ? 0 : 2;
-  return dx > 0 ? 1 : 3;
-}
-/** World (x, y, z) on the roof's underside over plan point (dx, dz) from the middle, `depth` m under it. */
-export function roofPoint(dx: number, dz: number, depth: number = SOLAR.depth): { x: number; y: number; z: number } {
-  const x = HOLLOW.x + dx;
-  const z = HOLLOW.z + dz;
-  return { x, y: ceilingAt(x, z) - depth, z };
-}
-
-export interface SolarBody {
-  readonly id: string;
-  readonly name: string;
-  readonly kind: "planeta" | "asteroide";
-  /** Plan offset from the apex, m (x east, z north: the ecliptic's x and y). */
-  readonly dx: number;
-  readonly dz: number;
-  /** Its drawn radius (a ring's outer radius for Saturn), m. */
-  readonly r: number;
-  readonly outer: number;
-  readonly colour: number;
-  readonly ring: boolean;
-  /** Its orbit: semi-major axis (AU and m of plan) and the ellipse, a closed loop of plan points. */
-  readonly aAU: number;
-  readonly e: number;
-  readonly orbit: readonly { readonly dx: number; readonly dz: number }[];
-}
-
-const plan = (k: KeplerElements) => {
-  const p = positionFromElements(k);
-  return { dx: p.x * SOLAR.mPerAU, dz: p.y * SOLAR.mPerAU };
-};
-const loop = (k: KeplerElements, n: number) => Array.from({ length: n }, (_, i) => plan({ ...k, M: (i * 2 * Math.PI) / n - Math.PI }));
-
-/** The sun at the apex and the planets and sanctuary 6's asteroids on their real orbits, where they are on the game's date. */
-export function solarGroup(): { readonly sun: { readonly r: number; readonly outer: number }; readonly bodies: readonly SolarBody[] } {
-  const jd = julianDateFromUtc(SOLAR.dateUtcMs);
-  const planets = PLANETS.map((p): SolarBody => {
-    const k = keplerElementsAt(CEL_PLANETS.find((c) => c.id === p.id)!.orbit.value, jd);
-    const r = SOLAR.r(p.diameter, k.aAU);
-    return { id: p.id, name: p.name, kind: "planeta", ...plan(k), r, outer: p.ring ? r * 2.1 : r, colour: p.colour, ring: !!p.ring, aAU: k.aAU, e: k.e, orbit: loop(k, 192) };
-  });
-  const asteroids = ASTEROIDS.map((a, i): SolarBody => {
-    const k = keplerElementsAt(a.elements, jd);
-    // Polana's family share one orbit: only Polana's and Bennu's are drawn.
-    return { id: a.id, name: a.name, kind: "asteroide", ...plan(k), r: SOLAR.asteroidR, outer: SOLAR.asteroidR, colour: i === 1 ? 0x4a4440 : 0x6a6258, ring: false, aAU: k.aAU, e: k.e, orbit: i < 2 ? loop(k, 128) : [] };
-  });
-  return { sun: { r: SOLAR.sunR, outer: SOLAR.rays.r1 }, bodies: [...planets, ...asteroids] };
 }

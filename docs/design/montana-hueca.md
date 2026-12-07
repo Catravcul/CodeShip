@@ -21,7 +21,7 @@ Todo es **ficción** (la nave, los edificios-árbol de Cold Sanctuary); las sala
 **reales** (cada uno con su fuente en `data/layout.ts` y `data/campus.ts`). Código: `data/montana.ts` (la nave, sus
 edificios, compuertas, orilla, alfombras, columnas), `data/bioma-island.ts` (las compuertas en la cara sur),
 `sanctuary-one/data/layout.ts` `buildTowers` (los edificios del santuario 1, el mismo código), `data/campus.ts`
-(`CAMPUS_IN_S1`), `adapters/three/s3-mountain.ts` (muros y techo de paneles, fondo, remates de las columnas), `data/muros-nave.ts` y `adapters/three/s3-wall-art.ts` (jeroglíficos, olímpicos, greca, sol y planetas), `data/plantas-nave.ts` (las plantas) y `adapters/three/s1-models.ts` (los
+(`CAMPUS_IN_S1`), `adapters/three/s3-mountain.ts` (muros y techo de paneles, fondo, remates de las columnas), `data/muros-nave.ts`, `data/cielo-nave.ts` y `adapters/three/s3-wall-art.ts` (murales, greca, los sistemas estelares del techo y la Vía Láctea), `data/plantas-nave.ts` (las plantas) y `adapters/three/s1-models.ts` (los
 edificios, dibujados por el santuario 1). Pruebas: `data/montana.test.ts`, `data/caidas.test.ts`, `data/layout.test.ts`,
 `application/hall-geo.test.ts`.
 
@@ -44,7 +44,7 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   las de la estación espacial»): bastidores blanco roto con su junta y un tornillo en cada esquina, un asidero amarillo
   (el color de los de la estación, `zero-g-body.ts`) y una rejilla, **un panel de 40 m por baldosa** (`PANEL_M` =
   `WALL_ART.panelM`; antes 2 × 2 paneles en 24 m, con placa: Berón, 2026-11-28, «los paneles de las paredes pueden ser
-  más grandes para que la pared no se vea tan cargada»). Arte en muros y techo: ver «Muros: murales en registros y el sistema solar».
+  más grandes para que la pared no se vea tan cargada»). Arte en muros y techo: ver «Muros: murales en registros» y «El cielo: un sistema en cada cara y la Vía Láctea en la punta».
 - **Excavada 40 m bajo el mar** (`bottomY` −40): el lago (`lago-montana`) es tan hondo como el mar del santuario 1 bajo
   sus edificios, y se dibuja como ese mar.
 - **Luz**: ambiental, la misma de arriba y de abajo (hemisférica casi blanca ×2,4 con el suelo casi del mismo color, sol
@@ -63,7 +63,7 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   (las larvas, en él). Islas así no existen dentro de montañas: es ficción, como la nave.
 - **Caídas**: dentro, sin límite (`dropLimit`): de un piso se cae al de abajo o al agua (`caidas.test.ts`); fuera, 10 m.
 
-## Muros: murales en registros y el sistema solar (2026-11-28, ronda 5)
+## Muros: murales en registros (2026-11-28, ronda 5; China en lugar de los incas, 2026-12-07)
 
 > «podemos usar algunas áreas de las paredes de la pirámide con geroglíficos… geroglíficos gigantes para ser visibles a
 > la distancia, también se pueden colocar pinturas o florituras griegas… sus dioses olímpicos» (Berón, 2026-11-28)
@@ -73,6 +73,10 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
 > mayas… murales budistas o de yoga o de los incas, ¿qué otros murales son muy valiosos?… el sistema solar se debería
 > pintar centrado en la cúpula donde estaría el sol… las órbitas se pueden hacer reales y se pueden colocar los
 > asteroides principales de sanctuary6» (Berón, ronda 5)
+>
+> «tenemos los jeroglíficos, mayas, budas y unas como tablas que me parece que son de una civilización que no dejaba
+> pinturas, se puede reemplazar por pinturas de otra civilización, ¿quizás persas? ¿chinas? ¿japonesas? Lo importante es
+> mostrar pinturas relevantes del mundo que nos adentren en civilizaciones que existan o hayan existido» (Berón, 2026-12-07)
 
 **Composición** (nuestra; datos en `data/muros-nave.ts`, dibujo en `adapters/three/s3-wall-art.ts`):
 
@@ -80,7 +84,7 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   encima de las compuertas y de los pisos que nacen del pie de los muros), con 4 paneles de pared de estación desnuda
   (160 m) entre ellos: la estación sigue viéndose. Cada registro (40 m) es una escena, de arriba abajo, como en una
   tumba o un templo. 48 registros, 49 escenas.
-- **Por muro**: norte (el de enfrente al entrar por las compuertas) **todo Egipto**; sur Grecia e Inca; este Bonampak y
+- **Por muro**: norte (el de enfrente al entrar por las compuertas) **todo Egipto**; sur Grecia y China Song; este Bonampak y
   Teotihuacan; oeste Ajanta y Dunhuang (`WALL_ART.pattern`).
 - **Egipto** (real, `CULTURES.egipcio`): 12 escenas con humanos y dioses con cabeza de animal (`EGYPT_GODS`: Anubis
   chacal, Horus y Ra halcón, Thot ibis, Sobek cocodrilo, Bastet gata, Jnum carnero, Jepri escarabajo; Osiris, Isis,
@@ -96,9 +100,15 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   el velo, Zeus con cetro; la entrega del peplo; Atenea con la égida en el regazo, Hefesto con su muleta; Poseidón con el
   tridente, Apolo con el laurel, Artemisa subiéndose el quitón, Afrodita con Eros y la sombrilla. Y la procesión: las
   doncellas, los jinetes, los portadores y las vacas. Relieve de mármol (su sombra) sobre azul pintado (Verri 2009).
-- **Inca** (real): casi no pintaban muros; su arte de muro es la **cantería** (la piedra de doce ángulos de Hatun
-  Rumiyoc, el zigzag de Sacsayhuamán, la sillería del Qorikancha con su banda de oro), las **hornacinas** trapezoidales
-  pintadas de Tambo Colorado y los **tocapus** de la túnica real (Dumbarton Oaks) con la chakana.
+- **China Song** (real, 2026-12-07; antes Inca): el rollo **«A lo largo del río durante el festival Qingming»**
+  (Zhang Zeduan, s. XII, Museo del Palacio), **entero y en su orden**, una sección por registro en los seis de sus dos
+  murales: las afueras (árboles sin hojas, burros, una silla de manos, sauces), el río Bian (barcos de carga,
+  sirgadores, porteadores), el **Puente Arco Iris** (la multitud grita a un barco que baja el mástil y le lanzan una
+  cuerda), la puerta de la ciudad con la **caravana de camellos**, las calles (tiendas y tabernas con su bandera, carros
+  de bueyes, jinetes) y las gentes de todos los oficios. Seda clara, línea de tinta y colores suaves. Por qué este y no
+  miniaturas persas o emaki japoneses: [cielo-nave-y-pinturas.md](../research/cielo-nave-y-pinturas.md) §3 (seis
+  registros de 4:1 son 24:1, casi la proporción del rollo, hecho para leerse por tramos). Los registros incas (cantería,
+  hornacinas, tocapus) se retiraron: no eran pinturas.
 - **Maya** (real): Bonampak, los tres cuartos: la corte con capas blancas y penachos de quetzal, los músicos, la
   inscripción de Serie Inicial (bloques de glifos: dibujo nuestro, no legible), la batalla, los cautivos y la danza.
 - **Teotihuacan** (real): Tepantitla (la gran diosa con el árbol, el Tlalocan con sus juegos y nadadores), los jaguares
@@ -111,29 +121,60 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   se construya contra un muro, de su suelo a 8 m encima); las escenas de esa cultura se reparten entre sus registros que
   quedan (varias, una junto a otra), así ninguna se pierde.
 
-**El sistema solar en el techo** (`solarGroup`): el **sol en el vértice** de la pirámide y, alrededor, los ocho planetas
-y los asteroides del santuario 6 en sus **órbitas reales**: elipses de los elementos de JPL (planetas: Standish,
-`celestial/data/planets.ts`; 142 Polana, padre de la familia de Nueva Polana: `celestial/data/nueva-polana.ts`; Bennu,
-que viene de esa familia: JPL SBDB) proyectadas sobre la eclíptica, a **20 m de planta por UA** (escala nuestra: la
-órbita de Neptuno, 30,3 UA en su afelio, queda a ~20 m de los muros). Vistas desde abajo son las órbitas tal cual; en
-el techo bajan por las **cuatro caras**, así que los planetas caen en cualquiera. Cada cuerpo está donde estaba en la
-fecha del juego (12-11-2026; Bennu: órbita real, posición nuestra); los seis miembros de la familia de Polana, sobre la
-órbita de Polana a pocos grados de ella (posición nuestra). Los tamaños no pueden ser a escala (el sol mediría 9 cm):
-sol de 4 m, planetas de `0,5 + 0,9·√(diámetro·a)` m (Mercurio 0,8 m, Neptuno 10 m). El sistema interior es pequeño
-junto al vértice: se ve de cerca volando.
+## El cielo: un sistema en cada cara y la Vía Láctea en la punta (2026-12-07)
+
+> «el sistema solar no es visible, ¿qué tal si volvemos a tener el sistema sobre una pared como antes? Y en las otras
+> paredes creamos otros sistemas cercanos; tengo entendido que el sistema solar pertenece a otro más grande, ¿quizás es
+> la vía láctea? ¿Qué hay en su centro? ¿Un agujero negro? Entonces se lo pondría en la punta de la pirámide» (Berón,
+> 2026-12-07)
+
+Datos en `data/cielo-nave.ts` (cada uno con fuente y etiqueta real / en desarrollo), dibujo en `s3-wall-art.ts`
+`buildSky`; investigación en [cielo-nave-y-pinturas.md](../research/cielo-nave-y-pinturas.md).
+
+- **Un disco por cara del techo** (las «paredes» de la pirámide): un círculo oscuro de **680 m** (ventana al espacio,
+  con las juntas de los paneles y un marco dorado) de 220 a 760 m de altura (`SKY.disc`, `facePoint`), con su título,
+  distancia y escala escritos. Norte: **sistema solar** (donde estaba antes de la ronda 5); este: **Alfa Centauri**;
+  oeste: **estrella de Barnard**; sur: **Épsilon Eridani**. Se ve desde la isla y desde los muelles (capturas).
+- **Sistema solar**: el Sol en medio; los ocho planetas y los asteroides del santuario 6 (142 Polana, su familia,
+  Bennu) en sus **órbitas reales de JPL**, donde están el 12-11-2026; el cinturón de asteroides y el de Kuiper. Escala
+  **en raíz cuadrada**: cada órbita conserva su forma y se dibuja con semieje 40·√a m (Mercurio a 25 m, la Tierra a 40,
+  Neptuno a 220, Kuiper hasta 283); en lineal Mercurio quedaba a 4 m del Sol y no se veía.
+- **Alfa Centauri** (4,34 años luz): A (G2V) y B (K1V) alrededor de su centro de masas (a = 23,3 UA, e = 0,52, 79,8
+  años; 9 m por UA), la **candidata** A b (JWST 2025, en desarrollo, a trazos) y, en un recuadro a otra escala,
+  **Próxima** con Próxima b (zona habitable) y d (está a 13 000 UA: fuera de escala).
+- **Estrella de Barnard** (5,96 años luz): sus **cuatro planetas confirmados en 2025** a 7 km por UA, la estrella **a su
+  tamaño real** (6 m) y los planetas aumentados; Mercurio iría a 2,7 km.
+- **Épsilon Eridani** (10,5 años luz): Ran (K2V), su planeta Ægir (3,5 UA), el polvo templado entre 8 y 20 UA (en
+  estudio) y el anillo de ALMA a ~70 UA; en raíz cuadrada como el sistema solar.
+- Los datos de los tres cumplen la tercera ley de Kepler (prueba). Dónde está cada cuerpo en su órbita: real en el
+  sistema solar, nuestro en los otros.
+- **La Vía Láctea en la punta** (`milkyWay`, `MILKY`): vista de frente bajo las cuatro caras alrededor del vértice
+  (350 m en planta, 1 m ≈ 294 años luz): la barra, los brazos mayores (Escudo-Centauro, Perseo) y menores (Norma,
+  Sagitario) como espirales de 12° ajustadas a las distancias reales, el brazo de Orión y el **Sol** a 27 000 años luz,
+  hacia la cara norte (su sistema). Vista desde abajo con el norte arriba, el este queda a la izquierda, como en un
+  mapa del cielo. **Sagitario A\* en el vértice**: 4,3 millones de masas solares, dibujado como la imagen del EHT de 2022
+  (anillo naranja con tres zonas brillantes y sombra negra; fuera de escala).
+- **Todo plano bajo el techo** (0,8 m): los ~30 m bajo el vértice quedan libres para la celda de la abeja (plan T8).
+- Hoy las columnas de los árboles colosales atraviesan algunos discos al llegar al techo; T7 rehace los árboles para
+  que no lleguen a él.
 
 **Rendimiento**: todos los registros y la cornisa son **una malla** sobre **un lienzo** (atlas de 3840 × 1312, una celda
-de 640 × 160 por registro, 4 px por metro) y el sol con sus órbitas y cuerpos, otra malla de colores por vértice: dos
-llamadas de dibujo; ninguna imagen externa.
+de 640 × 160 por registro, 4 px por metro) y el cielo (cuatro discos de 1024 px y la Vía Láctea de 512 px), otra malla
+sobre otro lienzo de 2560 × 2048: dos llamadas de dibujo; ninguna imagen externa.
 
 Prueba: `data/muros-nave.test.ts` (registros en junta y sobre los pisos, nada tapado, cuatro murales por muro, cada
-escena se ve aunque se quiten registros, Egipto con dioses animales, los doce olímpicos en orden y distintos, signos de
-Gardiner; el sol en el vértice, semiejes y excentricidades reales, órbitas en las cuatro caras y dentro del techo,
-cuerpos que no se tocan), inventario §3.
+escena se ve aunque se quiten registros, Egipto con dioses animales, el rollo de Qingming entero en orden, los doce
+olímpicos en orden y distintos, signos de Gardiner), `data/cielo-nave.test.ts` (un sistema por cara, fuentes y
+etiquetas, Kepler, todo dentro de su disco y sin tocarse, discos en su cara y lejos de la punta, órbitas del sistema
+solar con su forma real, Sagitario A\* en el vértice, los brazos y el Sol), inventario §3.
 
-![El sistema solar desde la isla: el sol en el vértice y las órbitas reales por las cuatro caras](../screenshots/s3m5-sol-movil.png) ![Murales egipcios en el muro norte (el registro de abajo cede a un piso)](../screenshots/s3m5-egipto-movil.png) ![La procesión del Partenón en el muro sur](../screenshots/s3m5-griego-movil.png)
+![El cielo desde la isla: el sistema solar en la cara norte, los otros sistemas y la Vía Láctea en la punta](../screenshots/s3c-cielo-isla-movil.png) ![La Vía Láctea y Sagitario A* en el vértice](../screenshots/s3c-via-lactea-movil.png) ![Desde el muelle de la compuerta sur](../screenshots/s3c-cielo-muelle-movil.png)
 
-![Los doce dioses del friso este, cada uno con su gesto](../screenshots/s3m5-dioses-griegos.png) ![Seis registros egipcios](../screenshots/s3m5-egipto-registros.png) ![Inca, Bonampak, Teotihuacan, Ajanta, Dunhuang y la procesión griega](../screenshots/s3m5-culturas.png)
+![Los cuatro discos y la Vía Láctea (el lienzo)](../screenshots/s3c-cielo-atlas.png) ![El rollo de Qingming en sus seis registros](../screenshots/s3c-qingming.png) ![El rollo de Qingming en el muro sur, desde la isla](../screenshots/s3c-qingming-movil.png)
+
+![Murales egipcios en el muro norte (el registro de abajo cede a un piso)](../screenshots/s3m5-egipto-movil.png) ![La procesión del Partenón en el muro sur](../screenshots/s3m5-griego-movil.png)
+
+![Los doce dioses del friso este, cada uno con su gesto](../screenshots/s3m5-dioses-griegos.png) ![Seis registros egipcios](../screenshots/s3m5-egipto-registros.png) ![Bonampak, Teotihuacan, Ajanta, Dunhuang y la procesión griega (con los incas de antes, retirados el 2026-12-07)](../screenshots/s3m5-culturas.png)
 
 ## Los edificios del santuario 1, tal cual
 

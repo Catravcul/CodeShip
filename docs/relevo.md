@@ -102,3 +102,20 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 - **Ojo:** el santuario 3 tiene inventario (`aerial-sanctuary/data/inventario.test.ts`): quitar algo pedido por Berón se
   hace en el código, en [santuario3-estructura.md](design/santuario3-estructura.md) («Retirado») y en el inventario a la vez.
+
+## Relevo 2026-12-07 12:00 — T5 cielo-pared
+
+- **Rama / worktree:** `t5-cielo-pared` en `../codeship-t5-cielo-pared` (PR #58 hacia `integracion`, sin fusionar).
+- **Pedido de Berón:** plan T5 ([plan-2026-12-07.md](plan-2026-12-07.md)): el sistema solar en una pared, sistemas
+  cercanos en las otras, la Vía Láctea y Sagitario A\* en la punta; pinturas reales en lugar de los registros incas.
+- **Hecho:** `data/cielo-nave.ts` (+ pruebas), `buildSky` en `s3-wall-art.ts`, el rollo de Qingming en `muros-nave.ts`;
+  investigación en [research/cielo-nave-y-pinturas.md](research/cielo-nave-y-pinturas.md); docs e inventario §3 y §11.
+- **Pendiente:** las columnas de los árboles colosales atraviesan algunos discos al llegar al techo (se va con T7, que
+  baja los árboles a 8 m del techo); T8 ya puede colgar la celda bajo el vértice (Sagitario A\* está dibujado plano en él).
+  Si Berón quiere más paredes: miniaturas persas (Shahnameh de Tahmasp) o emaki japoneses, y Sirio con su enana blanca.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/{cielo-nave,muros-nave,inventario}.test.ts`; en
+  vivo, `npx vite --port 5205`, Santuario Aéreo, `codeshipS3.placeAt("entrenamiento:isla:estacion")` y
+  `codeshipS3.look(3.14, 0.9)`.
+- **Procesos:** ninguno corriendo.
+- **Ojo:** visto desde abajo con el norte arriba, el este queda a la izquierda (como un mapa del cielo): la gorra de la
+  Vía Láctea se mapea con x al oeste; si se dibuja al revés, el texto sale en espejo.

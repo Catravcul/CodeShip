@@ -1,4 +1,5 @@
 import { isRecord } from "@core/snapshot";
+import { Grimorio } from "@modules/magia/domain/grimorio";
 
 /**
  * Sanctuary 1's (level 1) saved state (docs/design/partidas.md): where she is, the day and hour of the sanctuary, and
@@ -27,6 +28,8 @@ export interface TerrestreState {
   readonly poderosos?: readonly string[];
   /** Her bond with each of them (0–1; caring for them and playing). Missing: none yet. */
   readonly vinculos?: Readonly<Record<string, number>>;
+  /** Her grimorio (T23, magia/domain/grimorio.ts `snapshot`): here, the spells the powerful ones taught her (T22). */
+  readonly grimorio?: unknown;
 }
 
 /**
@@ -55,5 +58,6 @@ export function checkTerrestreState(s: unknown): string | undefined {
   if (s.pulpos !== undefined && (!Array.isArray(s.pulpos) || s.pulpos.some((p) => !isRecord(p) || !num(p.n) || !num(p.nacido) || !Array.isArray(p.lecciones)))) return "pulpos ilegibles";
   if (s.poderosos !== undefined && (!Array.isArray(s.poderosos) || s.poderosos.some((x) => typeof x !== "string"))) return "poderosos ilegibles";
   if (s.vinculos !== undefined && (!isRecord(s.vinculos) || Object.values(s.vinculos).some((v) => !num(v)))) return "vínculos ilegibles";
+  if (s.grimorio !== undefined && !Grimorio.legible(s.grimorio)) return "grimorio ilegible";
   return undefined;
 }

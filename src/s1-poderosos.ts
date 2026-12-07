@@ -106,6 +106,8 @@ export class PoderososPlay {
       readonly backToPad: () => void;
       /** Something worth saving happened. */
       readonly mark: () => void;
+      /** It teaches her its spell (the grimorio, T23): its name, if she did not know it. */
+      readonly aprender: (quien: string) => string | undefined;
     },
   ) {
     this.view = new DueloView(root);
@@ -222,8 +224,9 @@ export class PoderososPlay {
     marca.visible = false;
     this.scene.add(marca);
     this.duelo = { p, d: new DueloGrupo(dueloDe(p, k)), js, L, her, mid, foco: undefined, marca, dodge: 0, dodgeT: 0, done: false, yaSuperado: this.superados.has(p.id) };
-    this.camYaw = Math.atan2(dx, dz) + Math.PI / 2;
-    this.camPitch = -0.12 - (k > 1 ? 0.25 : 0);
+    // Side on to one; to a group, from behind her shoulder (side on, its arc would be seen end on).
+    this.camYaw = Math.atan2(dx, dz) + (k > 1 ? Math.PI * 0.8 : Math.PI / 2);
+    this.camPitch = k > 1 ? -0.4 : -0.12;
     this.view.open();
     this.view.onSalir = () => this.end("Duelo dejado: se puede volver a jugar cuando quieras");
     this.view.onFin = () => this.end();
@@ -292,10 +295,11 @@ export class PoderososPlay {
       const pr = this.progreso;
       const sig = pr.siguiente ? ` El siguiente: ${pr.siguiente.el}.` : "";
       const g = m.js.length > 1;
+      const h = this.deps.aprender(m.p.id);
       const todos = g ? `todos (${m.js.length}) quedan satisfechos, serenos y vinculados` : "queda satisfecho, sereno y vinculado";
       text = m.yaSuperado
         ? `${cap(m.p.el)}: ${todos.split(",")[0]}, y ${g ? "descansan" : "descansa"} a tu lado`
-        : `${cap(m.p.el)}: ${todos}; ${g ? "les" : "le"} has ayudado a crecer. ${pr.texto}.${pr.abierto ? ` ¡Has superado ${aEl(m.p.el)}, lo más poderoso del santuario: se abre el santuario 2!` : sig}`;
+        : `${cap(m.p.el)}: ${todos}; ${g ? "les" : "le"} has ayudado a crecer.${h ? ` Te ${g ? "enseñan" : "enseña"} su hechizo «${h}» (grimorio).` : ""} ${pr.texto}.${pr.abierto ? ` ¡Has superado ${aEl(m.p.el)}, lo más poderoso del santuario: se abre el santuario 2!` : sig}`;
       for (const j of m.js) this.doing(j, m.p.gestos.vinculado, 1e9);
     } else if (r === "cansada") text = `${cap(m.p.el)} descargó su tensión pero sin vincularse: la próxima vez, más caricias, juegos, alabanzas y premios (${m.p.premio.que})`;
     else if (r === "agotada") text = `${cap(m.p.el)} te ha agotado con su fuerza: descansa y vuelve a jugar`;

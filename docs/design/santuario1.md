@@ -293,6 +293,13 @@ Criterios: fuente real o de Cold Sanctuary, tamaño real de la sala, una funció
 | Plaza, habitaciones (5) | ResidentialBuilder | Bien |
 | Campos (4) | GardenPlot | Bien |
 
+### Lista del 2026-12-07 (17:53–18:31): los poderosos
+
+Los retos del santuario 1 son hacia sus más poderosos, en un duelo amistoso «como jugar con un gatito»: el lobo
+solitario, el oso polar, la morsa, la ballena jorobada, la manada de lobos y la manada de orcas, de menos a más poderoso;
+superar a la manada de orcas abre el santuario 2. «Animales por persona» pasa a 5 para manadas de tamaño real. Hecho
+(T22): [duelo-amistoso.md](duelo-amistoso.md) §Santuario 1.
+
 ## Casquetes
 
 Los casquetes son la distribución de Cold Sanctuary (`PolarLandscapeBuilder.Islands`: círculos que se solapan, ficción

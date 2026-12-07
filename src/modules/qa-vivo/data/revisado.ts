@@ -15,6 +15,7 @@ export interface Revision {
 
 export const REVISADO: Readonly<Record<string, Revision>> = {
   // Systems.
+  "sistema:poderosos-s1": { fecha: "2026-12-07", visto: "Santuario 1: el oso polar salvaje cazando un reno no juega; relajado, «Cuidar al oso polar» sube el vínculo y «Duelo amistoso»: se alza, zarpazos y embestida, vinculado y tumbado, «Olfato del oso» en el grimorio, 2/6 guardado. Nadando: la manada de orcas (4 sin la cría) en arco con el aro de tu cariño, la ola de todas a la vez, vinculadas 4/4, «Eco de orca», 6/6 y se abre el santuario 2" },
   "sistema:grimorio": { fecha: "2026-12-07", visto: "Santuario 3: el conmutador abre el grimorio, la derecha pasa a Talla y, con 10 insectos superados, a sus hechizos en dos páginas; Talla la hace crecer ×2,5 con el anillo violeta y su enfriamiento de 8 s sobre el botón; H lo cierra. Santuario 1: «Grimorio vacío». Sin solapes de 375 px a escritorio, en vertical y horizontal" },
   "sistema:talla-encargados": { fecha: "2026-12-07", visto: "El avispón sale de su puesto del centro médico a talla humana por los caminos del piso y crece en el aire delante del piso con el anillo y las chispas; luego se va volando" },
   "sistema:marchas-derecha": { fecha: "2026-12-07", visto: "Corriendo en el 3, R sube a x3 (19,5 m/s) mientras se mueve; nadando en el mar del 1, L y R son «Marcha de nado» y R R llega a x6 (13,2 m/s); Misiones y Ajustes en el anillo de la izquierda" },

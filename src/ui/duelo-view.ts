@@ -1,5 +1,5 @@
 import "./duelo-amistoso.css";
-import type { AtaqueDef, EstadoDuelo, Resolucion, Resultado } from "@modules/duelo-amistoso/domain/duelo";
+import { bloqueable, type AtaqueDef, type EstadoDuelo, type Resolucion, type Resultado } from "@modules/duelo-amistoso/domain/duelo";
 
 /**
  * LA PANTALLA DEL DUELO AMISTOSO (docs/design/duelo-amistoso.md), común a todos los santuarios: arriba, con quién se
@@ -82,7 +82,14 @@ export class DueloView {
     this.aviso.classList.toggle("hidden", !ataque);
     if (ataque) {
       const a = ataque.def;
-      const que = a.tipo === "hechizo" ? `Hechizo «${a.nombre}» ${LADO[a.lado]}: solo se esquiva (◀ ▶) o se recibe (A)` : `${a.nombre} ${LADO[a.lado]}: bloquea (B), esquiva (◀ ▶) o recíbelo (A)`;
+      // T22: lo de todo su peso tampoco se bloquea; lo coordinado viene de todos a la vez.
+      const juntos = a.coordinado ? "todos a la vez · " : "";
+      const que =
+        a.tipo === "hechizo"
+          ? `Hechizo «${a.nombre}» ${LADO[a.lado]}: ${juntos}solo se esquiva (◀ ▶) o se recibe (A)`
+          : !bloqueable(a)
+            ? `${a.nombre} ${LADO[a.lado]}: ${juntos}con todo su peso: esquiva (◀ ▶) o recíbelo (A)`
+            : `${a.nombre} ${LADO[a.lado]}: ${juntos}bloquea (B), esquiva (◀ ▶) o recíbelo (A)`;
       const h = `<b>${esc(que.split(":")[0]!)}</b><small>${esc(que.split(":").slice(1).join(":").trim())}</small><div class="da-bar"><i style="width:${pct(ataque.queda / a.aviso)}"></i></div>`;
       if (this.aviso.innerHTML !== h) this.aviso.innerHTML = h;
     }

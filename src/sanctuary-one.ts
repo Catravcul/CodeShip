@@ -73,6 +73,7 @@ import { ACCELERATE_X, SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { GrimorioJugadora } from "./grimorio-jugadora";
 import { chooseReto, offerReto } from "./ui/interaction";
 import { PoderososPlay } from "./s1-poderosos";
+import { hechizoQueEnsena } from "@modules/magia/data/hechizos";
 import { focusReto, retoVisual, sheetLens as lens } from "./adapters/three/interior/reto-focus";
 import { mapGestures } from "./ui/map-gestures";
 import { sheetBand } from "./ui/sheet-band";
@@ -402,6 +403,12 @@ const poderosos = new PoderososPlay(root, scene, world.animals, wild, avatar, ri
   zoom: (dir) => walker.holdZoom(dir),
   backToPad: () => GamePad.use(root, "santuario-1", padSetup),
   mark: () => autoSave.mark("reto"),
+  aprender: (quien) => {
+    const h = hechizoQueEnsena(quien);
+    if (!h || !grimorio.aprender(h.id)) return undefined;
+    GamePad.refreshGrimorio();
+    return h.nombre;
+  },
 });
 const myCarpet = carpetMesh(0x2f7f8f);
 rig.add(myCarpet);
@@ -1315,6 +1322,9 @@ function openReto(r: Reto, done?: (ok: boolean) => void, at?: RetoAt, onStep?: (
 const settingsPanel = new SettingsPanel(root);
 settingsPanel.addRow({ id: "s1-inicio", label: "Pantalla de inicio", help: "Vuelve a la pantalla de inicio para elegir otro santuario o partida (el santuario 1 empieza de nuevo al volver)", value: () => "Ir", next: () => location.reload() });
 settingsPanel.onClose = () => avatar.pose("stand");
+/** Her grimorio (T23): in sanctuary 1 she does not grow (`estrecho`); the powerful ones teach her their spells (T22). */
+const grimorio = new GrimorioJugadora(scene, { say, estrecho: () => true, libre: () => !challenge && !poderosos.active }, (playSession().resume?.state as TerrestreState | undefined)?.grimorio);
+grimorio.g.alAprender = () => autoSave.mark("reto");
 const padSetup: Parameters<typeof GamePad.use>[2] = {
   // The left Joy-Con's D-pad: ↑ / ↓ zoom (Berón: «los de zoom podrían ser los de la izquierda»).
   zoom: (dir) => walker.holdZoom(dir),
@@ -1356,8 +1366,8 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
       showRunGears(true);
     }),
   ],
-  // The grimorio (T23): the same switch as in sanctuary 3; here she knows no spells yet (the magic comes in sanctuary 3).
-  grimorio: new GrimorioJugadora(scene, { say, estrecho: () => true, libre: () => !challenge }).pad(),
+  // The grimorio (T23): the same switch as in sanctuary 3; here, the spells the powerful ones teach her (T22).
+  grimorio: grimorio.pad(),
 };
 const pad = GamePad.use(root, "santuario-1", padSetup);
 /** Swimming, the swim's gears on L and R and over the stick; on foot with Correr on, the sprint's; else they are free. */
@@ -1476,6 +1486,7 @@ function frame(now: number): void {
   if (!simTanks.frame(dt, camera, rig, avatar)) {
     frameFree(dt);
     poderosos.frame(dt);
+    grimorio.frame(dt, body);
     if (!steps.frame(dt, camera, rig, avatar)) updateCamera(dt);
   }
   const next = hour + (24 * dt) / S1_DAY_REAL_S;
@@ -1546,12 +1557,17 @@ if (session.resume) {
   pulpos = st.pulpos ?? [];
   poderosos.superados = new Set(st.poderosos ?? []);
   poderosos.vinculos = new Map(Object.entries(st.vinculos ?? {}));
+  // Games saved before the grimorio held them: the spells of the powerful ones already bonded.
+  for (const id of poderosos.superados) {
+    const h = hechizoQueEnsena(id);
+    if (h) grimorio.aprender(h.id);
+  }
   say(`Partida ${session.resume.id} recuperada: ${session.resume.summary.place}`, 5);
 } else setTimeout(() => say("Eres nueva en el santuario: empieza tu iniciación en el hospital (＋ Misiones)", 8), 2500);
 function saveNow(): boolean {
   autoSave.saved(performance.now() / 1000);
   if (!slot || micro) return false;
-  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() }, iniciacion: [...iniciacion], pulpoK: PULPO.k, pulpos, poderosos: [...poderosos.superados], vinculos: Object.fromEntries(poderosos.vinculos) };
+  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() }, iniciacion: [...iniciacion], pulpoK: PULPO.k, pulpos, poderosos: [...poderosos.superados], vinculos: Object.fromEntries(poderosos.vinculos), grimorio: grimorio.g.snapshot() };
   const r = book.save(slot, { level: TERRESTRE_LEVEL, boardDay: day, summary: { vehicle: "Santuario 1", place: areaById.get(body.area)?.label ?? "Hielo" }, state });
   return r.ok;
 }

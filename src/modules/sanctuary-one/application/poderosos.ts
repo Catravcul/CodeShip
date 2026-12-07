@@ -89,7 +89,7 @@ export function trasDuelo(r: Resultado, vinculo: number): number {
  * es una para todos) y ataca `n / CADENCIA` veces más despacio (nuestro: que un grupo dure de uno a tres minutos).
  */
 export const REPARTO = 0.65;
-export const FUERZA_GRUPO = 0.5;
+export const FUERZA_GRUPO = 0.4;
 export const CADENCIA = 1.8;
 
 /**

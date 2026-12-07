@@ -78,8 +78,10 @@ llega y si cumple»); la talla es el único con efecto en el juego.
 ## Se guarda
 
 En la partida del santuario 3 (`AerialState.grimorio`, `saves/domain/aerial-state.ts`): los hechizos que conoce y su
-energía. Una partida de antes del grimorio aprende al cargarse los hechizos de los insectos ya superados. El 1 aún no
-guarda grimorio (no se aprende nada allí).
+energía. Una partida de antes del grimorio aprende al cargarse los hechizos de los insectos ya superados. En la del 1
+(`TerrestreState.grimorio`, T22): los hechizos que enseñan sus seis poderosos al quedar vinculados en el duelo amistoso
+(`HECHIZOS_PODEROSOS_S1`: Rastro, Olfato del oso, Bigotes de morsa, Canto lejano, Aullido de la manada, Eco de orca;
+[duelo-amistoso.md](duelo-amistoso.md) §Santuario 1); una partida con poderosos superados de antes los aprende al cargarse.
 
 ## Pendiente
 

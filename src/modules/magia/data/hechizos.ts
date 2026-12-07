@@ -56,8 +56,33 @@ export const HECHIZOS_INSECTOS: readonly Hechizo[] = [
   I("carronero", "uncion", "Unción", "limpia y cuida, como en la enfermería"),
 ];
 
-/** Todos los hechizos del juego: la talla primero, luego los de los insectos. */
-export const HECHIZOS: readonly Hechizo[] = [TALLA, ...HECHIZOS_INSECTOS];
+/**
+ * T22: el de cada poderoso del santuario 1 (sanctuary-one/data/poderosos.ts), que lo enseña al quedar vinculado en el
+ * duelo amistoso: lo que su especie hace de verdad, llevado al extremo. Ficción.
+ */
+const P = (ensena: string, id: string, nombre: string, efecto: string, especie: string): Hechizo => ({
+  id,
+  nombre,
+  efecto,
+  coste: 0.3,
+  enfriamientoS: 20,
+  duracionS: 1.2,
+  ensena,
+  santuario: 1,
+  realidad: "ficcion",
+  inspiracion: `${CS}; ${especie}`,
+});
+export const HECHIZOS_PODEROSOS_S1: readonly Hechizo[] = [
+  P("lobo-solitario", "rastro", "Rastro", "sigue el rastro de quien busca aunque haya pasado hace horas", "el lobo sigue rastros de muchos kilómetros con el olfato"),
+  P("oso-polar", "olfato-del-oso", "Olfato del oso", "huele lo que se esconde bajo la nieve y el hielo, aunque esté lejos", "el oso polar huele el respiradero de una foca bajo la nieve a más de un kilómetro (Stirling 1988)"),
+  P("morsa", "bigotes-de-morsa", "Bigotes de morsa", "palpa en la oscuridad lo que hay en el fondo, cosa por cosa", "la morsa busca las almejas del fondo a ciegas con sus cientos de bigotes (Fay 1982)"),
+  P("ballena", "canto-lejano", "Canto lejano", "habla con quien está muy lejos, a través del agua y del hielo", "el canto de la jorobada se oye a decenas de kilómetros (Payne & McVay 1971)"),
+  P("lobos", "aullido-de-la-manada", "Aullido de la manada", "reúne a su equipo desde lejos y lo mueve a la vez, como uno", "la manada se reúne aullando y caza coordinada (Mech & Boitani 2003)"),
+  P("orcas", "eco-de-orca", "Eco de orca", "ve con el eco lo que hay en el agua turbia o bajo el hielo", "las orcas se orientan y cazan con ecolocalización (Ford 2009)"),
+];
+
+/** Todos los hechizos del juego: la talla primero, luego los de los insectos y los de los poderosos del santuario 1. */
+export const HECHIZOS: readonly Hechizo[] = [TALLA, ...HECHIZOS_INSECTOS, ...HECHIZOS_PODEROSOS_S1];
 
 /** El hechizo que enseña un ser (el de un insecto encargado). */
 export const hechizoQueEnsena = (quien: string): Hechizo | undefined => HECHIZOS.find((h) => h.ensena === quien);

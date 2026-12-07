@@ -61,6 +61,7 @@ import { StepShow, gesture, motion, STEP_SECONDS } from "./adapters/three/interi
 import { SimTanks, STAR_POSE } from "./adapters/three/sim-tank";
 import { MICROCOSMOS, SIM_RETOS, SIM_SPOTS, type SimMicrocosmos, type SimReto } from "@modules/sanctuary-one/data/simulacion";
 import type { AcademiaMicro } from "./microcosmos-academia";
+import { MicroHost } from "./micro-host";
 import type { Answer } from "@modules/mind-duel/domain/exercise";
 import { DuelView, type SessionText } from "./ui/duel-view";
 import { RetoPicker } from "./ui/reto-picker";
@@ -993,52 +994,48 @@ function enterMicro(t: Thing, mc: SimMicrocosmos): void {
     p.role = { ...at, yaw: at.yaw + Math.PI, motion: "estrella" };
   });
   // The chunk loads while she goes in (the entry takes ~9 s).
-  const loading = import("./microcosmos-academia");
+  void microHost.load();
   simTanks.enter(i, body, () => {
     say("Entrando en el microcosmos…", 2);
-    void loading.then((m) => {
-      microTank = i;
-      ui.style.display = "none";
-      openMicro(m, mc.id);
-    });
+    microTank = i;
+    openMicro(mc.id);
   });
 }
-/** A microcosm open (data/microcosmos.ts MICROS), and from it into another (Plato's mind: the Republic). */
-function openMicro(m: typeof import("./microcosmos-academia"), id: string): void {
-  micro = new m.AcademiaMicro(
-    {
-      root,
-      renderer,
-      camera,
-      walker,
-      duel,
-      sheet: SHEET,
-      reward: (r) => applyReward(domenica, r),
-      exit: leaveMicro,
-      openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Microcosmos, botón de inicio del mando")),
-      enter: (next) => {
-        micro?.dispose();
-        openMicro(m, next);
-      },
-    },
-    m.MICROS[id],
-  );
+/** The shared host (src/micro-host.ts): the same in sanctuary 3. */
+const microHost = new MicroHost({
+  root,
+  renderer,
+  camera,
+  walker,
+  duel,
+  sheet: SHEET,
+  reward: (r) => applyReward(domenica, r),
+  openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Microcosmos, botón de inicio del mando")),
+  changed: (m) => {
+    micro = m;
+    if (m) ui.style.display = "none";
+  },
+  back: (left) => backFromMicro(left),
+});
+/** A microcosm open (data/microcosmos.ts MICROS); from it into another (Plato's mind: the Republic) goes the host. */
+function openMicro(id: string): void {
+  void microHost.enter(id);
 }
 function leaveMicro(): void {
-  if (!micro) return;
+  microHost.leave();
+}
+function backFromMicro(left: { readonly id: string; readonly nombre: string; readonly terminada: boolean }): void {
   // An initiation journey ends when she comes back with its story lived (Berón 2026-11-29: «cuando termine sus misiones
   // volverá al mesocosmos»).
   const cur = pasoActual(INICIACION, iniciacion);
-  const back = cur?.micro === micro.datos.id;
-  const name = micro.datos.nombre;
-  if (back && micro.terminada) iniciacion = hacer(INICIACION, iniciacion, cur.id);
+  const back = cur?.micro === left.id;
+  const name = left.nombre;
+  if (back && left.terminada) iniciacion = hacer(INICIACION, iniciacion, cur.id);
   setTimeout(() => {
     const next = pasoActual(INICIACION, iniciacion);
     if (back && next !== cur) say(`Iniciación: ${next ? `${next.icon} ${next.title}` : "completa: eres del santuario"}`, 7);
     else if (back) say(`Iniciación: para seguir, vive la historia entera de ${name} y vuelve`, 7);
   }, 3500);
-  micro.dispose();
-  micro = undefined;
   ui.style.display = "";
   GamePad.use(root, "santuario-1", padSetup);
   const out = microTank !== undefined ? simTanks.frontOf(microTank) : undefined;

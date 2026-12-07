@@ -58,6 +58,11 @@ import { carpetTravel } from "./ui/carpet-travel";
 import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { Walker } from "./adapters/input/walker";
 import { RootMenu } from "./ui/root-menu";
+import { RetoPicker } from "./ui/reto-picker";
+import { chooseReto, offerReto } from "./ui/interaction";
+import { SimTanks } from "./adapters/three/sim-tank";
+import { MICROCOSMOS, SIM_TANK } from "@modules/sanctuary-one/data/simulacion";
+import { MicroHost } from "./micro-host";
 import { ICON } from "./ui/icons";
 import { MachinePanel } from "./ui/machine-panel";
 import { GamePad } from "./ui/game-pad";
@@ -1255,8 +1260,72 @@ card.addEventListener("click", (e) => {
 });
 settingsPanel.onClose = () => avatar.pose("stand");
 
+// --- The microcosms (docs/design/microcosmos.md): the hall holds sanctuary 1's Informática floor as it is, and its great
+// tank takes her into them as in sanctuary 1 (Berón 2026-12-07: «He visto la lista de microcosmos en la piscina y creo
+// que ninguna ha funcionado»: here the tank was only drawn). The shared host (src/micro-host.ts) loads, runs and lets
+// go of each; out through its portal she is back in front of the tank.
+const simTanks = new SimTanks(scene, L.hollow.s1.instances.filter((i) => i.model === "simulador"), root);
+const microPicker = new RetoPicker(root);
+const MICRO_MACHINE = "Máquina de simulación";
+/** From the tank's centre: its door is 6,4 m out on sanctuary 1's plan, drawn bigger on the floor (`plan`). */
+const MICRO_REACH_M = SIM_TANK.half * 2.6;
+let microTank: number | undefined;
+const microHost = new MicroHost({
+  root,
+  renderer,
+  camera,
+  walker,
+  duel,
+  sheet: SHEET,
+  reward: (r) => applyReward(domenica, r),
+  openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Microcosmos, botón de inicio del mando")),
+  changed: (m) => {
+    ui.style.display = m ? "none" : "";
+    if (m) {
+      bar.classList.add("hidden");
+      caption.classList.add("hidden");
+    }
+  },
+  back: () => backFromMicro(),
+});
+/** The tank at hand, when she is free on her feet on its floor. */
+function tankAtHand(): number | undefined {
+  if (mode.kind !== "libre" || grav.state !== "suelo" || duel.visible) return undefined;
+  return simTanks.nearest(body.x, body.z, MICRO_REACH_M, body.y);
+}
+/** At the tank: its list of microcosms on the orange button (the same as sanctuary 1's machine). */
+function offerMicro(): boolean {
+  const i = tankAtHand();
+  if (i === undefined) return false;
+  offerReto(MICRO_MACHINE, () => chooseReto(microPicker, MICRO_MACHINE, MICROCOSMOS.map((mc) => ({ title: mc.title, detail: mc.detail, run: () => enterMicro(i, mc.id) }))), "Simulación");
+  return true;
+}
+/** Into the tank (her way in and the camera round it, adapters/three/sim-tank.ts), then into the microcosm. */
+function enterMicro(i: number, id: string): void {
+  RootMenu.interact(undefined);
+  void microHost.load();
+  mode = { kind: "reto", what: "microcosmos" };
+  rig.rotation.set(0, 0, 0);
+  rig.visible = true;
+  simTanks.enter(i, body, () => {
+    say("Entrando en el microcosmos…", 2);
+    microTank = i;
+    void microHost.enter(id);
+  });
+}
+/** Back through its portal: in front of the tank, on her feet, with the pad. */
+function backFromMicro(): void {
+  const out = microTank !== undefined ? simTanks.frontOf(microTank) : undefined;
+  const b = out && placeAt(worldAt(out.x, out.z, out.y), out.x, out.y, out.z);
+  if (b) body = b;
+  mode = { kind: "libre" };
+  cardKey = "";
+  GamePad.use(root, "santuario-3", padSetup);
+  say("De vuelta en el santuario, delante de la máquina", 3);
+}
+
 // --- The Switch controls (ui/game-pad.ts): the same as sanctuary 1; «+» is Misiones (Tareas stays in the menu) ------
-const pad = GamePad.use(root, "santuario-3", {
+const padSetup: Parameters<typeof GamePad.use>[2] = {
   zoom: (dir) => walker.holdZoom(dir),
   plus: { label: "Misiones", open: () => openMissions() },
   areas: () => areasWindow.open(),
@@ -1290,7 +1359,8 @@ const pad = GamePad.use(root, "santuario-3", {
     ...gearMoves((dir) => shiftGear(dir)),
     { letter: "ZR", label: "Gravedad", aria: "Control gravitatorio: andar por paredes y techos, y volar", toggle: true, key: "KeyG", run: (on) => setGravity(on) },
   ],
-});
+};
+const pad = GamePad.use(root, "santuario-3", padSetup);
 let climbCheck = 0;
 
 /** The gravity control on or off (ZR): off on a wall or in the air, she falls. */
@@ -1820,6 +1890,11 @@ function frame(now: number): void {
   // rAF can hand a time a little before the first `last`: never a negative step.
   const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
   last = now;
+  // Inside a microcosm: only it moves and is drawn (the sanctuary waits as it was).
+  if (microHost.frame(dt)) {
+    if (!leaving) requestAnimationFrame(frame);
+    return;
+  }
   clock += dt;
   days += dt * BOARD_DAYS_PER_REAL_S;
   // A journey (a route, a lift, a carpet, a flight) takes her off a wall or out of the air: walking again first.
@@ -1860,12 +1935,13 @@ function frame(now: number): void {
   guideMission(dt);
   biome.update(dt, days, hour(), body, clock, camera, yaw);
   retoLens();
-  if (!biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
+  // Going into the tank: her way in and the camera round it, nothing else moves her.
+  if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
   updateBar();
   near = nearestMachine();
   renderCard();
   carpetsView.update(dt, clock, body.x, body.y, body.z);
-  if (!biome.offer() && !offerCarpets()) machinePanel.tick();
+  if (!biome.offer() && !offerMicro() && !offerCarpets()) machinePanel.tick();
   const isl = island();
   sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
   const area = L.areas.find((a) => a.id === body.area)?.label;
@@ -2028,6 +2104,21 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   flyKeys(up: boolean, down: boolean) {
     gravUp = up;
     gravDown = down;
+  },
+  /** Test hook: the microcosm open, out of it (as its portal), and in front of the tank into microcosm `k`. */
+  get micro() {
+    return microHost.current;
+  },
+  leaveMicro: () => microHost.leave(),
+  microAt(k = 0) {
+    const mc = MICROCOSMOS[k];
+    const out = simTanks.frontOf(0);
+    const b = out && placeAt(worldAt(out.x, out.z, out.y), out.x, out.y, out.z);
+    if (!mc || !b) return false;
+    body = b;
+    mode = { kind: "libre" };
+    enterMicro(0, mc.id);
+    return true;
   },
   /** Test hook: where the camera looks (yaw, pitch). */
   look(y: number, p: number) {

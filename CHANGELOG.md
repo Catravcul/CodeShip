@@ -4,6 +4,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 
+## 2026-12-07
+
+- **Microcosmos desde el santuario 3**: la gran pecera del piso de Informática (en la nave de la montaña) ofrece en el
+  botón naranja la lista y entra en la Academia, la República y el Liceo; al salir por el portal se vuelve delante de
+  ella. Anfitrión común `src/micro-host.ts`, el mismo en el santuario 1 (`docs/design/microcosmos.md`).
+
 ## 2026-12-01
 
 - **S3 → S6 tras acoplarse**: el 3 deja de dibujar, enseña la carga del 6 y suelta la GPU antes de recargar; PX-48

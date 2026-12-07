@@ -138,15 +138,17 @@ describe("las conductas de cada especie (T18)", () => {
     expect(tiene("hormiga", "cuidar-cria").categoria).toBe("crianza");
     expect(tiene("mantis", "caza").reparto.some((a) => a.papel === "presa" && a.especie)).toBe(true);
     // Las metamorfosis: mariposa (oruga y crisálida) y libélula (ninfa).
-    const mar = tiene("mariposa", "metamorfosis").reparto.map((a) => a.forma);
-    expect(mar).toContain("oruga");
-    expect(mar).toContain("crisalida");
-    expect(tiene("libelula", "metamorfosis").reparto.map((a) => a.forma)).toContain("ninfa");
+    // Con las fases de la librería (T19a): la oruga y la crisálida del Apolo, la ninfa de la libélula.
+    const mar = tiene("mariposa", "metamorfosis").reparto.map((a) => a.especie);
+    expect(mar).toContain("larva-mariposa");
+    expect(mar).toContain("pupa-mariposa");
+    expect(tiene("libelula", "metamorfosis").reparto.map((a) => a.especie)).toContain("libelula-ninfa");
     // El pulpo madre cuida los huevos.
     expect(tiene("pulpo", "cuidar-huevos").reparto.some((a) => a.forma === "racimo-huevos")).toBe(true);
   });
 
-  it("las formas mínimas de las fases quedan marcadas para T19a", () => {
+  it("cada metamorfosis usa las fases de la librería (T19a); si queda alguna forma mínima, lo dice", () => {
+    for (const c of CONDUCTAS.filter((x) => x.categoria === "metamorfosis")) expect(c.reparto.some((a) => a.papel === "fase" && a.especie && morfologia(a.especie)?.plan === "insecto-fase"), `${c.especie}`).toBe(true);
     for (const c of CONDUCTAS) if (c.reparto.some((a) => a.forma && ["larva", "oruga", "ninfa", "pupa", "crisalida"].includes(a.forma))) expect(c.pendiente, `${c.especie}/${c.id}`).toBeTruthy();
   });
 });

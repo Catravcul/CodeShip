@@ -1,4 +1,5 @@
 import { actor, cosa, fijo, grupo, momentos, p, type Actor, type Conducta, type Forma, type Medio } from "./conductas";
+import { faseDe } from "./insecto-fases";
 import { real, type Fuente } from "./tipos";
 
 /**
@@ -8,7 +9,7 @@ import { real, type Fuente } from "./tipos";
  */
 const W = (pg: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${pg}`;
 const PI = Math.PI;
-const FASES = "las formas de larva, ninfa y pupa son mínimas: a detalle en T19a (insecto-fases.ts)";
+const FASES = "las formas de larva, ninfa y pupa son mínimas: las de la librería están en insecto-fases.ts (T19a)";
 
 interface MetaSpec {
   readonly especie: string;
@@ -32,33 +33,45 @@ interface MetaSpec {
   readonly textos: readonly [string, string, string, string?];
 }
 
-/** La metamorfosis de un insecto, como escena: huevo → larva (crece) → pupa → adulto; o huevo → ninfas (mudas) → adulto. */
+/**
+ * La metamorfosis de un insecto, como escena: huevo → larva (crece) → pupa → adulto; o huevo → ninfa (mudas) → adulto.
+ * La larva, la pupa y la ninfa son las de la librería (`insecto-fases.ts`, T19a) a su tamaño real; si una especie no
+ * tuviera la suya, una forma mínima.
+ */
 function metamorfosis(m: MetaSpec): Conducta {
   const r: Actor[] = [];
-  // En el agua, la ninfa vive en el fondo (y = 0) y sube por un tallo hasta pasar la superficie.
   const S = m.superficie;
+  const larva = faseDe(m.especie, "larva");
+  const pupa = faseDe(m.especie, "pupa");
+  const ninfa = faseDe(m.especie, "ninfa");
   r.push(cosa("huevo", "huevo", m.huevo ?? "huevo", m.mideHuevo ?? 0.12, [p(0, "latir", [0, 0.02, 0]), p(3, "abrir"), p(4.5, undefined, undefined, undefined, { visible: false })]));
   if (m.completa) {
-    r.push(cosa("larva", "fase", m.larva ?? "larva", m.mideLarva ?? 0.8, [p(0, "quieto", [0, 0, 0], 0, { visible: false, escala: 0.15 }), p(3.5, "retorcerse", undefined, undefined, { visible: true }), p(8, undefined, undefined, undefined, { escala: 1 }), p(8.5, undefined, undefined, undefined, { visible: false })], { ...(m.colorLarva ? { color: m.colorLarva } : {}), nombre: m.larva === "oruga" ? "oruga" : "larva" }));
-    r.push(cosa("pupa", "fase", m.pupa ?? "pupa", (m.mideLarva ?? 0.8) * 0.85, [p(0, "quieto", [0, 0, 0], 0, { visible: false }), p(8.5, "latir", undefined, undefined, { visible: true }), p(12, "abrir"), p(13.5, undefined, undefined, undefined, { visible: false })], { ...(m.colorPupa ? { color: m.colorPupa } : {}), nombre: m.pupa === "crisalida" ? "crisálida" : "pupa" }));
+    const pasosLarva = [p(0, "quieto", [0, 0, 0], 0, { visible: false, escala: 0.15 }), p(3.5, larva ? "comer" : "retorcerse", undefined, undefined, { visible: true }), p(8, undefined, undefined, undefined, { escala: 1 }), p(8.5, undefined, undefined, undefined, { visible: false })];
+    r.push(larva ? actor("larva", "fase", pasosLarva, { especie: larva.id, nombre: larva.nombre }) : cosa("larva", "fase", m.larva ?? "larva", m.mideLarva ?? 0.8, pasosLarva, { ...(m.colorLarva ? { color: m.colorLarva } : {}), nombre: m.larva === "oruga" ? "oruga" : "larva" }));
+    const pasosPupa = [p(0, pupa ? "calma" : "quieto", [0, 0, 0], 0, { visible: false }), p(8.5, pupa ? "calma" : "latir", undefined, undefined, { visible: true }), p(12, pupa ? "alerta" : "abrir"), p(13.5, undefined, undefined, undefined, { visible: false })];
+    r.push(pupa ? actor("pupa", "fase", pasosPupa, { especie: pupa.id, nombre: pupa.nombre }) : cosa("pupa", "fase", m.pupa ?? "pupa", (m.mideLarva ?? 0.8) * 0.85, pasosPupa, { ...(m.colorPupa ? { color: m.colorPupa } : {}), nombre: m.pupa === "crisalida" ? "crisálida" : "pupa" }));
     r.push(actor("adulto", "adulto", [p(0, "quieto", [0, 0, 0.15], 0, { visible: false, escala: 0.85 }), p(12.3, "calma", undefined, undefined, { visible: true }), p(13.5, "acicalar", undefined, undefined, { escala: 1 }), p(15, "andar", [0, 0, 0.5])]));
-  } else if (m.larva) {
-    // La ninfa no se parece al adulto (la libélula): forma propia, muda fuera del agua y deja la exuvia.
-    const sube = (S ?? 0) + 0.15;
-    r.push(cosa("ninfa", "fase", m.larva, m.mideLarva ?? 0.7, [p(0, "quieto", [0, 0, -0.3], 0, { visible: false, escala: 0.2 }), p(3.5, "retorcerse", undefined, undefined, { visible: true }), p(9, undefined, [0, 0, 0.3], 0, { escala: 1 }), p(10.5, undefined, [0, sube, 0.42], 0, { pitch: -1.3 }), p(11.5, "quieto")], { nombre: "ninfa" }));
+  } else if (S !== undefined) {
+    // La ninfa acuática (la libélula): vive en el fondo, sube por un tallo, muda fuera del agua y deja la exuvia.
+    const sube = S + 0.15;
+    const pasos = [p(0, "quieto", [0, 0, -0.3], 0, { visible: false, escala: 0.2 }), p(3.5, ninfa ? "andar" : "retorcerse", undefined, undefined, { visible: true }), p(9, undefined, [0, 0, 0.3], 0, { escala: 1 }), p(10.5, undefined, [0, sube, 0.42], 0, { pitch: -1.3 }), p(11.5, ninfa ? "calma" : "quieto")];
+    r.push(ninfa ? actor("ninfa", "fase", pasos, { especie: ninfa.id, nombre: ninfa.nombre }) : cosa("ninfa", "fase", m.larva ?? "ninfa", m.mideLarva ?? 0.7, pasos, { nombre: "ninfa" }));
     r.push(actor("adulto", "adulto", [p(0, "quieto", [0, sube + 0.15, 0.48], 0, { visible: false, escala: 0.8, pitch: -1.3 }), p(12, "calma", undefined, undefined, { visible: true }), p(13.5, "volar", [0, sube + 0.4, 0.7], 0, { escala: 1, pitch: 0 }), p(15, undefined, [0, sube + 0.7, 1.4])]));
   } else {
-    // La ninfa es como el adulto en pequeño y sin alas: muda cinco veces y crece a saltos.
-    r.push(actor("ninfa", "fase", [p(0, "quieto", [0, 0, 0.1], 0, { visible: false, escala: 0.2 }), p(3.5, "andar", undefined, undefined, { visible: true }), p(6, "quieto", [0, 0, 0.3], 0, { escala: 0.35 }), p(7, "andar"), p(9, "quieto", [0, 0, 0.5], 0, { escala: 0.55 }), p(10, "andar"), p(12, "quieto", [0, 0, 0.7], 0, { escala: 0.8 }), p(13, "acicalar", undefined, undefined, { escala: 1 }), p(15, "andar", [0, 0, 1])]));
+    // La ninfa es como el adulto en pequeño y sin alas: muda y crece a saltos; en la última muda salen las alas.
+    const crece = [p(0, "quieto", [0, 0, 0.1], 0, { visible: false, escala: 0.4 }), p(3.5, "andar", undefined, undefined, { visible: true }), p(6, "quieto", [0, 0, 0.3], 0, { escala: 0.6 }), p(7, "andar"), p(9, "quieto", [0, 0, 0.5], 0, { escala: 0.8 }), p(10, "andar"), p(12, "quieto", [0, 0, 0.7], 0, { escala: 1, visible: !ninfa })];
+    r.push(actor("ninfa", "fase", ninfa ? crece : [...crece.slice(0, -1), p(12, "quieto", [0, 0, 0.7], 0, { escala: 0.8 }), p(13, "acicalar", undefined, undefined, { escala: 1 }), p(15, "andar", [0, 0, 1])], ninfa ? { especie: ninfa.id, nombre: ninfa.nombre } : {}));
+    if (ninfa) r.push(actor("adulto", "adulto", [p(0, "quieto", [0, 0, 0.8], 0, { visible: false, escala: 0.85 }), p(12, "acicalar", undefined, undefined, { visible: true }), p(13.5, undefined, undefined, undefined, { escala: 1 }), p(15, "andar", [0, 0, 1.1])]));
     for (const [i, t] of [6, 9, 12].entries()) r.push(cosa(`exuvia-${i + 1}`, "fase", "exuvia", 0.2 + 0.2 * (i + 1), [p(0, "quieto", [0, 0, 0.3 + 0.2 * i], 0, { visible: false }), p(t, undefined, undefined, undefined, { visible: true })]));
   }
   r.push(...(m.sustrato ?? []));
   const [a, b, c, d] = m.textos;
+  const minimas = r.some((x) => x.forma && ["larva", "oruga", "ninfa", "pupa", "crisalida"].includes(x.forma));
   return {
     id: "metamorfosis", especie: m.especie, categoria: "metamorfosis", tambien: ["nacimiento"], nombre: m.completa ? "Metamorfosis completa" : "Metamorfosis incompleta",
-    describe: m.describe, fuente: m.fuente, medio: m.medio, ...(m.superficie !== undefined ? { superficie: m.superficie } : {}), duracion: 16, reparto: r,
+    describe: m.describe, fuente: m.fuente, medio: m.medio, ...(S !== undefined ? { superficie: S } : {}), duracion: 16, reparto: r,
     momentos: momentos([[0, a], [3.5, b], [m.completa ? 8.5 : 6, c], ...(d ? ([[12.3, d]] as const) : [])]),
-    pendiente: FASES,
+    ...(minimas ? { pendiente: FASES } : {}),
   };
 }
 
@@ -98,11 +111,10 @@ const ABEJA: Conducta[] = [
     reparto: [
       actor("nodriza", "adulto", [p(0, "andar", [-1.6, 0, 0], PI / 2), p(2, "comer", [-0.7, 0, 0], PI / 2), p(5, "andar", [0, 0, 0.6], PI / 2), p(6.5, "comer", [0.6, 0, 0.6], PI / 2)]),
       cosa("celda-1", "nido", "celda", 0.7, fijo([0, 0, 0])),
-      cosa("larva-1", "cria", "larva", 0.45, [p(0, "retorcerse", [0, 0.02, 0])], { nombre: "larva", color: 0xf5f0e0 }),
+      actor("larva-1", "cria", [p(0, "comer", [0, 0.02, 0])], { especie: "larva-abeja", nombre: "larva de 5 días" }),
       cosa("celda-2", "nido", "celda", 0.7, fijo([1.2, 0, 0.6])),
-      cosa("larva-2", "cria", "larva", 0.35, [p(0, "retorcerse", [1.2, 0.02, 0.6])], { nombre: "larva", color: 0xf5f0e0 }),
+      actor("larva-2", "cria", [p(0, "calma", [1.2, 0.02, 0.6], 1)], { especie: "larva-abeja", mide: 0.6, nombre: "larva de 3 días" }),
     ],
-    pendiente: FASES,
   },
   {
     id: "bola-calor", especie: "abeja", categoria: "defensa", tambien: ["social"], nombre: "Bola de calor contra el avispón",
@@ -214,9 +226,8 @@ const AVISPON: Conducta[] = [
     reparto: [
       actor("obrera", "adulto", [p(0, "morder", [-0.8, 0, 0.4], PI / 2), p(4, "andar", [0, 0, 0.4]), p(5, "comer", [0, 0, 0.25], PI)]),
       cosa("celda", "nido", "celda", 0.75, fijo([0, 0, -0.3]), { color: 0xa08a6a }),
-      cosa("larva", "cria", "larva", 0.55, [p(0, "retorcerse", [0, 0.05, -0.3])], { color: 0xf5f0e0 }),
+      actor("larva", "cria", [p(0, "comer", [0, 0.05, -0.3], 0)], { especie: "larva-avispon" }),
     ],
-    pendiente: FASES,
   },
   {
     id: "nido", especie: "avispon", categoria: "nido", tambien: ["social"], nombre: "Construye el nido de papel",
@@ -384,7 +395,7 @@ const CUCARACHA: Conducta[] = [
 const ENTERRADOR = `${W("Burying_beetle")}; Sun et al. 2014, Nature Communications 5: 3436 (cría cooperativa de N. nepalensis)`;
 const CARRONERO: Conducta[] = [
   { id: "enterrar", especie: "carronero", categoria: "nido", tambien: ["social"], nombre: "Entierran el cadáver", describe: "Una pareja (o varias, en N. nepalensis, que crían en grupo) encuentra un ratón muerto con las antenas, cava debajo hasta enterrarlo, le quita el pelo y lo hace una bola que untan con secreciones que frenan la putrefacción.", fuente: real(ENTERRADOR), medio: "tierra", duracion: 14, reparto: [actor("macho", "pareja", [p(0, "volar", [-3, 1.5, -2], 0.9), p(3, "excavar", [-0.6, 0, -0.2], 1.3)]), actor("hembra", "pareja", [p(0, "andar", [2, 0, 1.5], -2.2), p(3, "excavar", [0.6, 0, 0.2], -1.9)]), cosa("raton", "nido", "carrona", 3, [p(0, "quieto", [0, 0.1, 0], 0.3), p(12, undefined, [0, -0.25, 0], 0.3, { escala: 0.7 })], { nombre: "ratón muerto" })], momentos: momentos([[0, "Encuentran un ratón muerto"], [3, "Cavan debajo"], [10, "Lo entierran y lo preparan"]]) },
-  { id: "cebar", especie: "carronero", categoria: "crianza", nombre: "Ceban a las larvas", describe: "Los dos padres se quedan con la cría: las larvas piden levantando la cabeza y tocando las mandíbulas del padre, que les regurgita carne predigerida.", fuente: real(ENTERRADOR), medio: "tierra", duracion: 10, reparto: [actor("madre", "madre", [p(0, "comer", [0.3, 0, 0], -PI / 2)]), actor("padre", "padre", [p(0, "andar", [-1.3, 0, 0.6], PI / 2), p(3, "comer", [-0.4, 0, 0.4], PI / 2)]), cosa("raton", "nido", "carrona", 2.4, fijo([0, -0.2, -0.8])), ...grupo("larva", "cria", 3, (i) => [p(0, "retorcerse", [(i - 1) * 0.3, 0, 0.1 + (i % 2) * 0.2])]).map((a) => ({ ...a, forma: "larva" as const, mide: 0.5, color: 0xf0ead8 }))], pendiente: FASES },
+  { id: "cebar", especie: "carronero", categoria: "crianza", nombre: "Ceban a las larvas", describe: "Los dos padres se quedan con la cría: las larvas piden levantando la cabeza y tocando las mandíbulas del padre, que les regurgita carne predigerida.", fuente: real(ENTERRADOR), medio: "tierra", duracion: 10, reparto: [actor("madre", "madre", [p(0, "comer", [0.4, 0, 0.2], 0)]), actor("padre", "padre", [p(0, "andar", [-1.6, 0, 0], PI / 2), p(3, "comer", [-0.45, 0, 0.25], 0)]), cosa("raton", "nido", "carrona", 2.4, fijo([0, -0.2, -1.2])), ...grupo("larva", "cria", 3, (i) => [p(0, "comer", [(i - 1) * 0.5, 0, 1.15 + (i % 2) * 0.25], PI)], () => ({ especie: "larva-carronero", mide: 0.5 }))] },
   { id: "rivalidad", especie: "carronero", categoria: "defensa", tambien: ["social"], nombre: "Pelean por el cadáver", describe: "Un cadáver vale una cría entera: si llega otro escarabajo, el residente del mismo sexo lo ataca con las mandíbulas hasta echarlo.", fuente: real(W("Burying_beetle")), medio: "tierra", duracion: 10, reparto: [actor("residente", "adulto", [p(0, "calma", [0, 0, -0.5], 0), p(3, "luchar", [0, 0, 0.1]), p(7, "alerta", [0, 0, -0.2])]), actor("intruso", "rival", [p(0, "andar", [0.5, 0, 3], PI), p(3, "luchar", [0, 0, 0.6]), p(6, "andar", [1, 0, 3], 0.4)], { mide: 0.9 }), cosa("raton", "nido", "carrona", 2.4, fijo([0, 0, -1.6]))] },
   { id: "puesta", especie: "carronero", categoria: "reproduccion", nombre: "Pone junto a la cripta", describe: "La hembra pone los huevos en la tierra alrededor de la cripta con el cadáver; las larvas nacen y se arrastran hasta él.", fuente: real(W("Burying_beetle")), medio: "tierra", duracion: 10, reparto: [actor("hembra", "madre", [p(0, "andar", [-0.8, 0, 0.8], 2), p(2, "poner", [0, 0, 0.8])]), cosa("raton", "nido", "carrona", 2.4, fijo([0, -0.2, -0.6])), cosa("huevos", "huevo", "huevos", 0.4, [p(0, "quieto", [0, 0, 0.4], 0, { visible: false }), p(5, undefined, undefined, undefined, { visible: true })])] },
   metamorfosis({ especie: "carronero", completa: true, medio: "tierra", describe: "Huevos en la tierra, larvas que comen del cadáver con los padres (una semana), pupa en la tierra; el adulto sale en unas semanas.", fuente: real(W("Burying_beetle")), sustrato: [cosa("raton", "nido", "carrona", 2.4, fijo([0, -0.2, -1.6]))], colorLarva: 0xf0ead8, textos: ["Huevo en la tierra", "Larva sobre el cadáver", "Pupa en la tierra", "Sale el escarabajo"] }),
@@ -412,7 +423,7 @@ const MARIQUITA: Conducta[] = [
 // ── Crisopa verde (Chrysoperla carnea) ─────────────────────────────────────────────────────────────────────────────
 const CRISOPA: Conducta[] = [
   { id: "puesta", especie: "crisopa", categoria: "reproduccion", tambien: ["crianza"], nombre: "Huevos en un tallo de seda", describe: "La hembra toca la hoja con la punta del abdomen, estira un hilo de seda que se endurece y pone el huevo en la punta: así las larvas, que se comen entre ellas, no se alcanzan al nacer.", fuente: real(`${W("Chrysoperla_carnea")}; ${W("Chrysopidae")}`), medio: "flores", duracion: 10, reparto: [actor("hembra", "madre", [p(0, "andar", [-1, 0, 0], PI / 2), p(2, "poner", [-0.3, 0, 0]), p(5, "andar", [0.3, 0, 0.2]), p(6, "poner", [0.5, 0, 0.3])]), ...[0, 1].map((i) => cosa(`huevo-${i + 1}`, "huevo", "huevo-tallo", 0.5, [p(0, "quieto", [i ? 0.2 : -0.6, 0, i ? 0.4 : 0], 0, { visible: false }), p(i ? 8 : 4, undefined, undefined, undefined, { visible: true })]))] },
-  { id: "leon-afidos", especie: "crisopa", categoria: "caza", nombre: "La larva, león de los pulgones", describe: "La larva clava sus mandíbulas huecas, en forma de hoz, en el pulgón y le sorbe el interior; algunas se cubren con los restos de sus presas.", fuente: real(`${W("Chrysopidae")}: larvas «aphid lions»`), medio: "flores", duracion: 10, reparto: [cosa("larva", "fase", "larva", 0.8, [p(0, "retorcerse", [0, 0.9, -1], 0), p(3, undefined, [0, 1.0, 0]), p(4, "latir")], { color: 0xb09070, nombre: "larva" }), cosa("tallo", "planta", "planta", 2.5, fijo([0, 0, 0]), { color: 0x5a9a4a }), cosa("pulgones", "presa", "pulgones", 0.8, [p(0, "quieto", [0, 1.1, 0.4]), p(5, undefined, undefined, undefined, { escala: 0.5 })])], pendiente: FASES },
+  { id: "leon-afidos", especie: "crisopa", categoria: "caza", nombre: "La larva, león de los pulgones", describe: "La larva clava sus mandíbulas huecas, en forma de hoz, en el pulgón y le sorbe el interior; algunas se cubren con los restos de sus presas.", fuente: real(`${W("Chrysopidae")}: larvas «aphid lions»`), medio: "flores", duracion: 10, reparto: [actor("larva", "fase", [p(0, "andar", [0, 0.9, -1], 0), p(3, undefined, [0, 1.0, 0]), p(4, "comer")], { especie: "larva-crisopa" }), cosa("tallo", "planta", "planta", 2.5, fijo([0, 0, 0]), { color: 0x5a9a4a }), cosa("pulgones", "presa", "pulgones", 0.8, [p(0, "quieto", [0, 1.1, 0.4]), p(5, undefined, undefined, undefined, { escala: 0.5 })])] },
   { id: "canto", especie: "crisopa", categoria: "social", tambien: ["reproduccion"], nombre: "Se cantan con el abdomen", describe: "Macho y hembra hacen vibrar el abdomen sobre la hoja y la vibración viaja por ella: cantan a dúo, y cada especie tiene su canción.", fuente: real("Henry 1994, Annual Review of Entomology 39: 241 (los cantos de las crisopas)"), medio: "flores", duracion: 10, reparto: [actor("macho", "adulto", [p(0, "vibrar", [-0.5, 0, 0], PI / 2), p(4, "calma"), p(6, "vibrar")]), actor("hembra", "pareja", [p(0, "calma", [0.6, 0, 0.1], -PI / 2), p(2, "vibrar"), p(5, "calma"), p(8, "vibrar")])] },
   { id: "libar", especie: "crisopa", categoria: "alimentacion", nombre: "La adulta come polen y néctar", describe: "La adulta de Chrysoperla no caza: come polen, néctar y la melaza de los pulgones.", fuente: real(W("Chrysoperla_carnea")), medio: "flores", duracion: 8, reparto: [actor("crisopa", "adulto", [p(0, "volar", [-2, 1.4, -1.5], 0.8), p(3, "comer", [0, 1.0, 0], 0.4)]), flor("flor", [0, 0, 0], 1.6, 0xf0f0f0)] },
   metamorfosis({ especie: "crisopa", completa: true, medio: "flores", describe: "Huevo en su tallo de seda, larva cazadora (3 estadios), capullo redondo de seda blanca; la adulta sale por una tapa.", fuente: real(W("Chrysoperla_carnea")), huevo: "huevo-tallo", mideHuevo: 0.5, colorLarva: 0xb09070, colorPupa: 0xf0f0e0, textos: ["Huevo en su tallo", "Larva cazadora", "Capullo de seda", "Sale la crisopa"] }),
@@ -432,7 +443,7 @@ const SIRFIDO: Conducta[] = [
 const FORMICA = `${W("Formica")}; ${W("Formica_rufa")}`;
 const HORMIGA: Conducta[] = [
   { id: "vuelo-nupcial", especie: "hormiga", categoria: "reproduccion", tambien: ["social"], nombre: "Vuelo nupcial", describe: "Un día cálido salen a la vez reinas y machos alados de muchos hormigueros y se aparean; los machos mueren pronto y la reina se arranca las alas para fundar o entrar en un hormiguero.", fuente: real(`${W("Nuptial_flight")}; ${FORMICA}`), medio: "tierra", duracion: 12, reparto: [actor("reina", "adulto", [p(0, "volar", [0, 1.5, -1], 0), p(5, "calma", [0, 0, 0]), p(8, "acicalar")]), ...grupo("macho", "pareja", 2, (i) => [p(0, "volar", [(i ? 1 : -1) * 1.2, 1.7, -1.5], 0), p(5, undefined, [(i ? 1 : -1) * 0.5, 0.3, 0]), p(7, "volar", [(i ? 1 : -1) * 2, 2, 2])], () => ({ mide: 0.7 }))], momentos: momentos([[0, "Reinas y machos vuelan a la vez"], [5, "Se aparean"], [8, "La reina se quita las alas"]]) },
-  { id: "cuidar-cria", especie: "hormiga", categoria: "crianza", tambien: ["social"], nombre: "Las obreras cuidan la cría", describe: "Las obreras lamen y alimentan a las larvas y llevan los capullos (pupas) de una cámara a otra según el calor y la humedad del día.", fuente: real(FORMICA), medio: "hojarasca", duracion: 12, reparto: [actor("reina", "madre", [p(0, "poner", [0, 0, -1], 0)], { nombre: "reina" }), ...grupo("obrera", "grupo", 2, (i) => [p(0, "comer", [(i ? 1 : -1) * 0.6, 0, 0.3], i ? -2 : 2), p(5, "andar", [(i ? 1 : -1) * 1.5, 0, 1.5]), p(9, "comer", [(i ? 1 : -1) * 0.6, 0, 0.3])], () => ({ mide: 0.6 })), cosa("larvas", "cria", "larva", 0.4, [p(0, "retorcerse", [0, 0, 0.3])], { color: 0xf5f0e0 }), cosa("capullo", "cria", "pupa", 0.5, [p(0, "quieto", [0.6, 0, 0.6]), p(5, undefined, [1.5, 0.3, 1.5]), p(9, undefined, [0.6, 0, 0.6])], { color: 0xe0c890, nombre: "capullo" })], pendiente: FASES },
+  { id: "cuidar-cria", especie: "hormiga", categoria: "crianza", tambien: ["social"], nombre: "Las obreras cuidan la cría", describe: "Las obreras lamen y alimentan a las larvas y llevan los capullos (pupas) de una cámara a otra según el calor y la humedad del día.", fuente: real(FORMICA), medio: "hojarasca", duracion: 12, reparto: [actor("reina", "madre", [p(0, "poner", [0, 0, -1], 0)], { nombre: "reina" }), ...grupo("obrera", "grupo", 2, (i) => [p(0, "comer", [(i ? 1 : -1) * 0.6, 0, 0.3], i ? -2 : 2), p(5, "andar", [(i ? 1 : -1) * 1.5, 0, 1.5]), p(9, "comer", [(i ? 1 : -1) * 0.6, 0, 0.3])], () => ({ mide: 0.6 })), actor("larvas", "cria", [p(0, "comer", [0, 0, 0.3], 0)], { especie: "larva-hormiga" }), actor("capullo", "cria", [p(0, "calma", [0.6, 0, 0.6]), p(5, undefined, [1.5, 0.3, 1.5]), p(9, undefined, [0.6, 0, 0.6])], { especie: "pupa-hormiga", nombre: "capullo" })] },
   { id: "trofalaxia", especie: "hormiga", categoria: "social", tambien: ["alimentacion"], nombre: "Comparten la comida boca a boca", describe: "Una obrera regurgita a otra una gota del buche social: así reparten la comida y la información por todo el hormiguero (trofalaxia).", fuente: real(W("Trophallaxis")), medio: "hojarasca", duracion: 8, reparto: [actor("obrera-1", "adulto", [p(0, "comer", [0, 0, -0.35], 0)], { mide: 0.6 }), actor("obrera-2", "grupo", [p(0, "comer", [0, 0, 0.35], PI)], { mide: 0.6 })] },
   { id: "acido", especie: "hormiga", categoria: "defensa", nombre: "Rocía ácido fórmico", describe: "Se alza, dobla el gáster hacia delante entre las patas y rocía ácido fórmico al atacante; muchas acuden a la vez.", fuente: real(`${FORMICA}: defensa con ácido fórmico`), medio: "hojarasca", duracion: 8, reparto: [...grupo("obrera", "grupo", 3, (i) => [p(0, "andar", [(i - 1) * 0.8, 0, 1.6], PI), p(3, "amenaza", [(i - 1) * 0.6, 0, 0.5])], () => ({ mide: 0.6 })), actor("intruso", "depredador", [p(0, "andar", [0, 0, -2.6], 0), p(3, "alerta", [0, 0, -0.9]), p(5, "andar", [-1, 0, -3.4], PI + 0.4)], { especie: "carronero" })] },
   { id: "pulgones", especie: "hormiga", categoria: "alimentacion", tambien: ["social"], nombre: "Ordeñan a los pulgones", describe: "Acarician a los pulgones con las antenas para que suelten una gota de melaza y se la beben; a cambio los defienden de mariquitas y crisopas.", fuente: real(`${W("Aphid")}: mutualismo con hormigas; ${W("Myrmecophily")}`), medio: "flores", duracion: 10, reparto: [actor("obrera", "adulto", [p(0, "andar", [0, 0.6, -1], 0), p(3, "comer", [0, 1.0, 0.1])], { mide: 0.6 }), cosa("tallo", "planta", "planta", 2.5, fijo([0, 0, 0]), { color: 0x5a9a4a }), cosa("pulgones", "presa", "pulgones", 0.8, fijo([0, 1.1, 0.4]))] },

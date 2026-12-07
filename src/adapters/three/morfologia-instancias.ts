@@ -261,7 +261,8 @@ export class RebanoMorfologico extends AnimalHerd {
 
   override pose(i: number, x: number, y: number, z: number, yaw: number, t: number, moving: boolean, scale = 1, gesto?: GestoId): void {
     const g = gesto ?? (moving ? "andar" : "calma");
-    if (this.pool.poner(this.m, x, y, z, yaw, this.d.size.z * scale, g, i, this.tempo)) {
+    // El largo L: el mayor del modelo (en los pingüinos, erguidos, es el alto).
+    if (this.pool.poner(this.m, x, y, z, yaw, Math.max(this.d.size.z, this.d.size.y) * scale, g, i, this.tempo)) {
       this.hide(i);
       return;
     }

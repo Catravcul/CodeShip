@@ -20,6 +20,8 @@ para recrear sus huesos; igual que con los humanos, su fase 2 sería recrearlos 
 | `…/vertebrado.ts` | `cetaceo`, `pinnipedo`, `cuadrupedo`, `ave`: los vertebrados por huesos, con su cara |
 | `…/insectos-nave.ts` | los 17 insectos gigantes de la nave (santuario 3) |
 | `…/santuario1.ts` | ballena jorobada, orca, delfín mular, foca de Weddell, oso polar, petrel níveo |
+| `…/santuario1-mas.ts` | (T19a) morsa, lobo y zorro árticos, liebre ártica, reno, buey almizclero, pingüinos de Adelia y emperador |
+| `…/insecto-fases.ts` | (T19a) las 13 larvas, 13 pupas y 4 ninfas de los insectos de la nave; `faseDe`, `cicloDe`, `gestoFase` |
 | `…/gestos.ts` | `pose(m, gesto, t)`: andar, volar, nadar, comer, alerta, calma; `gestoDe` (el más cercano que tenga) |
 | `…/index.ts` | `MORFOLOGIAS`, `morfologia(id)`, `PENDIENTES` |
 | `…/morfologia.test.ts` | la prueba de la librería (abajo) |
@@ -80,12 +82,53 @@ adulto: brazos de 0,3 a 3 mantos, 3 a 8 ventosas visibles, ojos y cabeza relativ
 enroscado para darse la vuelta, a chorro, flotando, dormido, trepando, gateando) y `mezclar` pasa de una a otra. Es el
 mismo modelo en el huevo, en la boquilla y en el mar ([pulpo-gigante.md](pulpo-gigante.md)).
 
-**Pendientes** (`PENDIENTES`; siguen con `fauna/domain/animal-body.ts`): del santuario 1, morsa, lobo y zorro árticos,
-liebre ártica, reno, buey almizclero y los dos pingüinos; de fuera del santuario 3, íbice, markhor, bharal, marmota,
+**El santuario 1 entero (T19a, `santuario1-mas.ts`)**: Berón, 14:09: «me parece que quedan animales por pasar a la galería y
+reconstruir a detalle». Los ocho que faltaban, con su cara (ojos con brillo y párpado, boca, orejas, nariz o pico) y sus
+fuentes:
+
+![T19a: los ocho del santuario 1 y algunas fases de los insectos](../screenshots/morfologia-t19a.jpg)
+
+| Especie | Plan y lo propio | Gestos propios |
+| --- | --- | --- |
+| Morsa | pinnípedo con `giraTraseras`; colmillos (piezas, 0,14 L ≈ 42 cm), bigotera de 30 vibrisas, pliegues del cuello; sin orejas | andar a cuatro aletas (gira las traseras bajo el cuerpo); alerta alzando los colmillos |
+| Lobo ártico | cuadrúpedo digitígrado; orejas de punta, gorguera, labio negro, garras; cola caída (`colaReposo`) | — |
+| Zorro ártico | digitígrado compacto, orejas cortas, cola gruesa de un tercio del cuerpo | — |
+| Liebre ártica | `saltadora`: traseras largas plegadas con el pie entero en el suelo; orejas de punta negra, incisivos, bigotes | salto (las traseras juntas); alerta erguida sobre las traseras (ADW) |
+| Reno | `pezunas`: ungulado sobre dos dedos con espolones; cornamenta de 16 piezas (vara, luchadera, candil medio, palma); melena y grupa blancas | — |
+| Buey almizclero | `pezunas`; bosa y cuernos que bajan junto a la cara y suben en la punta; faldón casi hasta el suelo, joroba, silla clara | alerta bajando los cuernos (el anillo de defensa) |
+| Pingüinos | `pinguino()`: erguidos, tronco vertical, aletas (húmero, radio y cúbito, mano planos) que cuelgan, pies planos; Adelia con el anillo blanco del ojo y pies rosas; emperador con parches amarillos y placa naranja | andar con bamboleo; nadar tendidos remando con las aletas |
+
+Lo nuevo de `vertebrado.ts` no cambia a los que ya había: `Pieza` y `tramo` (huesos propios con su giro: cuernos,
+cornamenta, colmillos; sin rango, no se mueven), `pezunas`, `saltadora`, `colaReposo` (cuadrúpedos), `giraTraseras`
+(pinnípedos: rango mayor de las traseras; el cuerpo sube si las aletas delanteras no caben debajo) y `pinguino()` (plan
+«ave», con su largo = su alto). `Movimiento.estilo` dice el gesto propio (`salto`, `bamboleo`, `cuatro-aletas`; en
+alerta, `erguirse`, `cornear`, `colmillos`). En las escenas, el largo del pool es el mayor del modelo
+(`morfologia-instancias.ts`): el pingüino, erguido, se dibuja con su alto.
+
+**Las fases de los insectos (T19a, `insecto-fases.ts`)**, para la metamorfosis (T18, T20): ids `larva-<id>`, `pupa-<id>`,
+`<id>-ninfa` (los de `animal-body.ts`), plan «insecto-fase» y su `fase` (de quién, etapa, desarrollo, tipo).
+
+| Desarrollo | Fase | Cómo se hace | Especies |
+| --- | --- | --- | --- |
+| Completo | larva **ápoda** | `cuerpo()`: cabeza, tres segmentos del tórax y diez del abdomen con su perfil; las de abeja y abejorro, tumbadas en C | abeja, abejorro, avispón, hormiga (con su «cuello» y pelos), mosca ladrona |
+| | larva **acéfala** (cresa) | sin cabeza: ganchos bucales, espiráculos delante y detrás | mosca, Drosophila, sírfido |
+| | **oruga** (eruciforme) | seis patas de cinco segmentos, falsas patas con ganchitos en el 3.º–6.º y el anal, seis estemas, **osmeterio** que sale en alerta | Apolo |
+| | **escarabeiforme** / **campodeiforme** | seis patas de cinco segmentos; en C de lado / patas largas, cabeza prognata (la crisopa, mandíbulas en hoz) | pelotero / mariquita, crisopa, enterrador |
+| | pupa **exarata** | el adulto (`SPECS`) blanco, con las patas plegadas bajo el tórax, las antenas atrás y las vainas de las alas; ojos de su edad (Jay 1962); capullo translúcido si lo hila | abejas, avispón, hormiga y crisopa (con capullo), escarabajos |
+| | pupa **obtecta** | una cubierta con las vainas de alas, patas y antenas; cremáster | Apolo (en capullo flojo), mariquita (sobre la piel de la larva), mosca ladrona (espinas) |
+| | pupa **coartada** | el pupario rígido (sin rango) | mosca, Drosophila (cuernos espiraculares), sírfido (gota) |
+| Incompleto | **ninfa** | la ficha del adulto sin alas, con cuatro esbozos y sus proporciones | langosta (saltona gregaria naranja y negra), cucaracha, mantis (abdomen arriba), libélula (náyade: **máscara** que se dispara al comer, nada a chorro) |
+
+Gestos (`gestoFase`): las larvas reptan por **ondas** de la cola a la cabeza (cada segmento se alarga y adelgaza; las
+falsas patas se levantan; las patas, alternas), comen moviendo la cabeza y la boca, se alertan alzando la parte de delante;
+las pupas, quietas, retuercen el abdomen en alerta (los puparios, nada); las ninfas, los del insecto. La galería las enseña
+como una especie más («fase de insecto»).
+
+**Pendientes** (`PENDIENTES`; siguen con `fauna/domain/animal-body.ts`): de fuera del santuario 3 (T19b), íbice, markhor, bharal, marmota,
 pika, ardilla voladora, zorro rojo, leopardo de las nieves, quebrantahuesos, buitre, águila real, cernícalo, chova,
-treparriscos, perdiz nival, paloma nival, vencejo real y ánsar indio. También las larvas del lago y las ninfas
-(`larva-<id>`, `<id>-ninfa`). Los constructores ya sirven (cuadrúpedo, pinnípedo, ave): falta cada ficha con sus
-medidas y fuentes, y los planes que no hay (ungulado de puntillas, pingüino erguido con alas-aleta, ave rapaz).
+treparriscos, perdiz nival, paloma nival, vencejo real y ánsar indio. También las larvas
+del lago (`larvas-lago.ts`). Los constructores ya sirven (cuadrúpedo con pezuñas, pinnípedo, ave): falta cada ficha con
+sus medidas y fuentes, y el ave rapaz.
 
 ## Fuentes y etiquetas
 
@@ -104,6 +147,15 @@ cráneo, mandíbula, cuello, columna, cola, ojos y párpados, húmero, radio y c
 ballena de un tercio del largo; la dorsal de la orca. Gestos: ningún giro fuera de su rango, trípode alterno, alas que
 baten y halterios a contratiempo, alerta con antenas y ojos más abiertos que calma, comer mueve la boca, la onda de la
 cola de los cetáceos crece hacia la aleta.
+
+T19a, `santuario1-mas.test.ts`: los ocho hechos y no pendientes, a ras del suelo, simétricos, con cara completa; pezuñas que
+pisan, cornamenta sobre la cabeza, cuernos que bajan y suben, colmillos hacia abajo y sin rango; la morsa con el pie trasero
+bajo el cuerpo al andar; la liebre con traseras de 1,8 veces las delanteras, que salta y se yergue sin hundirse; el buey que
+baja la cabeza y su faldón casi al suelo; los pingüinos erguidos, con aletas que cuelgan y reman tendidos y el bamboleo.
+`insecto-fases.test.ts`: cada insecto con su ciclo como en `bioma.ts` (larva y pupa, o ninfa); ids y tipos; largos y
+fuentes; a ras y simétricas; larvas con cabeza, segmentos y boca, patas según su tipo, osmeterio solo en alerta, ondas al
+reptar; exaratas con seis patas plegadas y sin alas, coartadas rígidas, el capullo que envuelve la pupa; ninfas con seis
+patas y cuatro esbozos, la máscara que se dispara y la ninfa que nada.
 
 ## La galería
 
@@ -252,8 +304,10 @@ de la librería (la presa o el depredador: la foca para el oso y la orca, la abe
 y la mosca ladrona) o una forma simple: huevo, huevos, racimo de huevos, huevo con tallo, ooteca, cápsula de huevos,
 nido de piedras, nido de papel, celda y panal, vasija de miel, guarida de nieve (en corte), cueva, agujero en el hielo,
 témpano, ola, flor, planta, hierba, fruta, pulgones, pez, banco de peces, kril, burbujas, barro, cangrejo, carroña,
-estiércol, tinta, aceite, págalo (silueta) y las fases **mínimas** larva, oruga, ninfa, pupa, crisálida y exuvia (T19a
-las hará a detalle; las conductas que las usan lo dicen en `pendiente`). Las medidas van en largos del protagonista y
+estiércol, tinta, aceite, págalo (silueta) y la exuvia. Las larvas, pupas y ninfas son las de la librería
+(`insecto-fases.ts`, T19a: `faseDe`), a su tamaño real: la oruga y la crisálida del Apolo, la ninfa de la libélula en el
+fondo del agua, la larva en C de la abeja en su celda translúcida, las larvas del enterrador junto al ratón. Quedan formas
+mínimas (larva, oruga, ninfa, pupa, crisálida) solo para una especie sin sus fases; la conducta lo dice en `pendiente`. Las medidas van en largos del protagonista y
 el tamaño de otra especie sale de su largo real: las escalas relativas son las reales (la cría de oso de 30–35 cm junto
 a su madre; la paralarva del pulpo, ×5 para verse, lo dice su nombre).
 
@@ -292,10 +346,10 @@ categorías en varias especies (la metamorfosis, en los 17 insectos); cada condu
 (las reales con URL o año); cada reparto válido (ids únicos, especie de la librería o forma con tamaño, pasos en orden,
 acciones que existen); el reparto de su categoría (crías en la crianza, presa en la caza, nido en el nido, dos de la
 especie en lo social, huevo, fase y adulto en la metamorfosis); las crías menores que sus padres; las especializadas
-que pidió Berón; las formas mínimas marcadas. Y las poses: ninguna acción fuera de rango, dormir cierra los ojos (un
+que pidió Berón; cada metamorfosis con las fases de la librería. Y las poses: ninguna acción fuera de rango, dormir cierra los ojos (un
 solo ojo los cetáceos), la madre tumbada de lado, el oso erguido, el contoneo de la abeja.
 
-**Pendiente:** las conductas de las especies nuevas (T20, con T19a/b); las fases a detalle (T19a); el págalo y la morena,
+**Pendiente:** las conductas de las especies nuevas (T20, con T19a/b); el págalo y la morena,
 siluetas; el pulpo es más grande que su cueva al dormir (sus brazos no se recogen del todo, `posePulpo`); las crías de
 insecto en la colonia de la nave siguen sin usar estas escenas.
 

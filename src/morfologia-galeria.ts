@@ -156,7 +156,7 @@ document.body.append(top, modo, rotulo, gestos, ficha, filtros);
 let fig: FiguraMorfologica | null = null;
 const largo = (m: Morfologia): string => (m.largo.valor < 0.1 ? `${(m.largo.valor * 1000).toFixed(1).replace(".0", "")} mm` : `${m.largo.valor.toLocaleString("es")} m`);
 const metros = (v: number): string => (v < 0.1 ? `${(v * 1000).toFixed(v < 0.01 ? 1 : 0).replace(".0", "")} mm` : `${v.toLocaleString("es", { maximumFractionDigits: v < 1 ? 2 : 1 })} m`);
-const PLAN: Record<Morfologia["plan"], string> = { insecto: "insecto", cetaceo: "cetáceo", pinnipedo: "pinnípedo", cuadrupedo: "cuadrúpedo", ave: "ave", "insecto-humano": "insecto-humano", cefalopodo: "cefalópodo" };
+const PLAN: Record<Morfologia["plan"], string> = { insecto: "insecto", cetaceo: "cetáceo", pinnipedo: "pinnípedo", cuadrupedo: "cuadrúpedo", ave: "ave", "insecto-humano": "insecto-humano", cefalopodo: "cefalópodo", "insecto-fase": "fase de insecto" };
 const PLANES = [...new Set(TODAS.map((m) => m.plan))];
 const PAPEL: Record<string, string> = { adulto: "adulto", madre: "madre", padre: "padre", cria: "cría", pareja: "pareja", grupo: "grupo", rival: "rival", presa: "presa", depredador: "depredador", "otra-especie": "otra especie", planta: "planta", nido: "nido o refugio", huevo: "huevo", fase: "fase" };
 const boton = (texto: string, on: boolean, fn: () => void, extra = ""): HTMLButtonElement => {

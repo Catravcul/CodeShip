@@ -11,6 +11,30 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   guarida, la foca de Weddell que abre su agujero con los dientes, las orcas que cazan con una ola, la danza y las celdas
   de la abeja, la metamorfosis de cada insecto, el pulpo madre… con su ficha de fuentes. Filtros por santuario, plan
   corporal y categoría; `?morfologia=oso-polar&conducta=parto` (`docs/design/morfologia.md` §Conductas).
+- **Galería de animales: el santuario 1 entero y las fases de los insectos (T19a)**: morsa (colmillos, bigotera, anda a
+  cuatro aletas), lobo y zorro árticos, liebre ártica (salta y se yergue), reno (pezuñas y cornamenta), buey almizclero
+  (cuernos, faldón; baja los cuernos en alerta) y los dos pingüinos erguidos (bamboleo, reman al nadar), con su cara y
+  fuentes; y las 13 larvas, 13 pupas y 4 ninfas de los insectos de la nave (orugas con osmeterio, cresas, pupas exaratas
+  en su capullo, puparios, la ninfa de libélula con su máscara), en `?morfologia`.
+- **S3, la nave más ligera (T17)**: lo mismo a la vista con un 30–40 % menos de llamadas de dibujo y triángulos
+  (peor vista: 484 → 295 llamadas, 1,32 → 0,93 millones de triángulos): los racimos de las glicinias lejanas son un
+  bloque, los entrenadores lejanos una sola malla y los de las islas ya no se dibujan dentro; los sombreadores de la nave
+  se hacen durante la carga, la resolución baja sola si el teléfono no llega a 25 fps y la carga calcula los caminos de
+  los pisos del muro en menos de la mitad. Presupuesto de la nave en `tools/rendimiento-nave.mjs`
+  (`docs/design/rendimiento-nave.md`).
+- **S1, las animaciones de la iniciación, paso a paso (T13)**: en la silla de exploración Doménica se sienta encima del
+  asiento, con la espalda al respaldo y mirando al médico (antes miraba al respaldo y quedaba hundida en la silla); en
+  la camilla se tumba a lo largo con la cabeza en la almohada o se sienta de lado con las piernas colgando; en la mesa
+  del médico está al otro lado, frente a él, en el lavabotas sobre los cepillos y en yoga en medio de la esterilla, con
+  quien da la clase delante (la Magnate ya no se le pone encima). Se queda así todo el reto (también tras un fallo) y
+  cada paso tiene su animación: el médico hace la suya (termómetro, pinza, manguito, frotis, electrodos, vacuna…) y
+  ella la suya o respira. En los pasos de rellenar un hueco la escena ya no se dibuja más pequeña (la franja sobre la
+  hoja contaba los pasos ocultos al desplazarse) (`docs/design/santuario1.md` n.º 145).
+- **La Vía Láctea sobre las pinturas (T16)**: en la nave del santuario 3, sobre la greca de los murales y hasta el
+  vértice, un solo cielo sin paneles ni discos: la galaxia de frente con sus brazos, polvo, nebulosas y cúmulos, que pasa
+  de una cara a otra y acaba en Sagitario A\* en la punta; el sistema solar (donde está el Sol en ella, con flechas a sus
+  vecinos), Alfa Centauri, Barnard y Épsilon Eridani dibujados encima, uno por cara. La celda de la abeja flota en el
+  centro vertical de la pirámide (`docs/design/montana-hueca.md`, `docs/design/pupa-abeja.md`).
 - **S3, los insectos gigantes son los maestros (T11)**: los 17, insecto-humanos artificiales, con su materia (todas las
   lecciones del pulpo y la abeja tienen maestro) y su jornada: duermen en las glicinias (las sociales, en un nido
   colgado), desayunan, comen y cenan sentados a su mesa, entrenan con su carga, dan el yoga juntos con el guía del día,

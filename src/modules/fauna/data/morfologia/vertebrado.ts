@@ -24,7 +24,32 @@ interface Base {
   readonly movimiento: Movimiento;
   readonly medidas: readonly Medida[];
   readonly adornos?: readonly Adorno[];
+  /** Huesos propios de la especie con su giro (cuernos, cornamenta, colmillos): van antes que los adornos. */
+  readonly piezas?: readonly Pieza[];
 }
+
+/**
+ * Un hueso propio de la especie (T19a): como un adorno, pero girado en su reposo y, si tiene rango, articulado. Se da
+ * para el lado derecho; con `espejo`, el izquierdo se refleja (x, y el giro en y y z cambian de signo; «{l}» del padre
+ * toma izq / der).
+ */
+export interface Pieza {
+  readonly id: string;
+  readonly padre: string;
+  readonly rol?: Rol;
+  readonly en: V3;
+  readonly reposo?: V3;
+  readonly centro?: V3;
+  readonly tam: V3;
+  readonly color: string;
+  readonly espejo?: boolean;
+  readonly rango?: readonly [V3, V3];
+}
+
+/** Un tramo de pieza que sale por su +y (un cuerno, un candil): largo, grosor y su giro desde el anterior. */
+export const tramo = (id: string, padre: string, en: V3, reposo: V3, l: number, g: number, color: string, rol: Rol = "cuerno", fondo = g): Pieza => ({
+  id, padre, rol, en, reposo, centro: [0, l / 2, 0], tam: [g, l, fondo], color, espejo: true,
+});
 
 export interface Cabeza {
   readonly craneo: Bloque;
@@ -63,6 +88,8 @@ export interface PinnipedoSpec extends Base {
   /** Fémur, tibia y peroné, pie (la aleta trasera). */
   readonly traseras: readonly [number, number, number];
   readonly grosorAleta: number;
+  /** Puede girar las aletas traseras hacia delante, bajo el cuerpo, y andar a cuatro patas (la morsa, los otáridos). */
+  readonly giraTraseras?: boolean;
 }
 
 export interface CuadrupedoSpec extends Base {
@@ -78,6 +105,18 @@ export interface CuadrupedoSpec extends Base {
   readonly grosorPata: number;
   /** Plantígrado (oso: la planta entera en el suelo) o digitígrado. */
   readonly plantigrado: boolean;
+  /**
+   * Ungulado (T19a): anda de puntillas sobre las pezuñas (el reno, el buey almizclero): la mano y el pie casi verticales
+   * y, debajo, dos pezuñas (los dedos III y IV) y dos espolones (II y V) detrás. Alto de la pezuña (L).
+   */
+  readonly pezunas?: { readonly alto: number; readonly ancho: number };
+  /**
+   * Saltadora (T19a, la liebre): las traseras largas y plegadas en reposo, con el pie entero en el suelo (se sienta sobre
+   * él); las delanteras, digitígradas.
+   */
+  readonly saltadora?: boolean;
+  /** El giro de reposo del primer tramo de la cola (rad; + arriba): 0,5 si no se da; el lobo y el zorro, caída. */
+  readonly colaReposo?: number;
 }
 
 export interface AveSpec extends Base {
@@ -108,6 +147,17 @@ function lista(): { hs: Hueso[]; add: Add } {
 }
 
 function terminar(b: Base, plan: Plan, hs: Hueso[], add: Add, santuario: 1 | 3 = 1): Morfologia {
+  for (const p of b.piezas ?? [])
+    for (const s of p.espejo ? ([-1, 1] as const) : ([0] as const)) {
+      const k = s === 0 ? 1 : s;
+      const r = p.reposo ?? [0, 0, 0];
+      const c = p.centro ?? [0, 0, 0];
+      add({
+        id: s === 0 ? p.id : `${p.id}-${LADO(s)}`, padre: s === 0 ? p.padre : p.padre.replace("{l}", LADO(s)), rol: p.rol ?? "adorno", lado: s,
+        en: [k * p.en[0], p.en[1], p.en[2]], reposo: [r[0], k * r[1], k * r[2]], centro: [k * c[0], c[1], c[2]], tam: p.tam, color: p.color,
+        ...(p.rango ? { rango: s === 0 ? p.rango : espejo(p.rango, s) } : {}),
+      });
+    }
   for (const a of b.adornos ?? [])
     for (const s of a.espejo ? ([-1, 1] as const) : ([0] as const))
       add({ id: s === 0 ? a.id : `${a.id}-${LADO(s)}`, padre: s === 0 ? a.padre : a.padre.replace("{l}", LADO(s)), rol: "adorno", lado: s === 0 ? 0 : s, en: [s === 0 ? a.en[0] : s * Math.abs(a.en[0]), a.en[1], a.en[2]], tam: a.tam, color: a.color });
@@ -152,7 +202,7 @@ function cabeza(add: Add, c: Cabeza, padre: string, en: V3, reposo: V3 = [0, 0, 
 }
 
 /** Una pata que baja (−y) desde `padre`: sus segmentos con su ángulo absoluto desde la vertical (+ = pie atrás). */
-function pata(add: Add, s: -1 | 1, padre: string, en: V3, huesos: readonly { id: string; rol: Rol; l: number; abs: number; g: number; color: string; plano?: boolean }[]): void {
+function pata(add: Add, s: -1 | 1, padre: string, en: V3, huesos: readonly { id: string; rol: Rol; l: number; abs: number; g: number; color: string; plano?: boolean; r?: R }[]): void {
   let prev = padre;
   let prevAbs = 0;
   let prevL = 0;
@@ -161,7 +211,7 @@ function pata(add: Add, s: -1 | 1, padre: string, en: V3, huesos: readonly { id:
     add({
       id, padre: prev, rol: h.rol, lado: s, en: i ? [0, -prevL, 0] : [en[0] * s, en[1], en[2]], reposo: [h.abs - prevAbs, 0, i ? 0 : s * 0.04],
       centro: h.plano ? [0, -h.l / 2, h.g * 0.1] : [0, -h.l / 2, 0], tam: h.plano ? [h.g * 1.4, h.l, h.g * 0.6] : [h.g, h.l, h.g * 1.05], color: h.color,
-      rango: espejo(rg([-0.9, -0.12, -0.25], [0.9, 0.12, 0.25]), s),
+      rango: espejo(h.r ?? rg([-0.9, -0.12, -0.25], [0.9, 0.12, 0.25]), s),
     });
     prev = id;
     prevAbs = h.abs;
@@ -220,7 +270,10 @@ export function pinnipedo(sp: PinnipedoSpec): Morfologia {
   const { toracica: T, lumbar: U, cuello: N, pelvis: P } = sp;
   const K = sp.cabeza.craneo;
   const zc = 0.5 - K.l - (sp.cabeza.hocico?.l ?? 0) - N.l * 0.8 - T.l / 2;
-  add({ id: "columna-0", padre: null, rol: "columna", indice: 0, en: [0, T.h / 2, zc], tam: [T.w, T.h, T.l], color: "lomo", rango: rg([-0.2, -0.2, -0.1], [0.2, 0.2, 0.1]) });
+  // El vientre en el suelo, o más alto si las aletas delanteras (apoyadas) no caben debajo (la morsa).
+  const [e0, h0, r0, m0] = sp.delanteras;
+  const apoyo = e0 * Math.cos(0.7) + h0 * Math.cos(1) + r0 * Math.cos(0.9) + m0 * Math.cos(1.5) + sp.grosorAleta * 0.6 + T.h * 0.05;
+  add({ id: "columna-0", padre: null, rol: "columna", indice: 0, en: [0, Math.max(T.h / 2, apoyo), zc], tam: [T.w, T.h, T.l], color: "lomo", rango: rg([-0.2, -0.2, -0.1], [0.2, 0.2, 0.1]) });
   add({ id: "vientre-0", padre: "columna-0", rol: "adorno", en: [0, -T.h * 0.32, 0], tam: [T.w * 1.02, T.h * 0.38, T.l * 1.01], color: "vientre" });
   add({ id: "cuello", padre: "columna-0", rol: "cuello", en: [0, T.h * 0.12, T.l / 2], reposo: [-0.35, 0, 0], centro: [0, 0, N.l / 2], tam: [N.w, N.h, N.l], color: "lomo", rango: rg([-0.7, -0.5, -0.1], [0.5, 0.5, 0.1]) });
   cabeza(add, sp.cabeza, "cuello", [0, 0, N.l], [0.35, 0, 0]);
@@ -240,10 +293,12 @@ export function pinnipedo(sp: PinnipedoSpec): Morfologia {
       { id: "mano", rol: "mano", l: man, abs: 1.5, g: g * 1.4, color: "aleta", plano: true },
     ]);
     // Aletas traseras: hacia atrás, en abanico, la planta de una contra la de la otra.
+    // La morsa (giraTraseras) las gira hacia delante, bajo el cuerpo, para andar a cuatro patas.
+    const gira = (a: number): R | undefined => (sp.giraTraseras ? rg([-a, -0.3, -0.3], [0.9, 0.3, 0.3]) : undefined);
     pata(add, s, "pelvis", [P.w * 0.28, -P.h * 0.1, -P.l * 0.6], [
-      { id: "femur-v", rol: "femur-v", l: fem, abs: 0.8, g: g * 1.2, color: "lomo" },
-      { id: "tibia-v", rol: "tibia-v", l: tib, abs: 1.45, g, color: "aleta" },
-      { id: "pie", rol: "pie", l: pie, abs: 1.55, g: g * 2.2, color: "aleta", plano: true },
+      { id: "femur-v", rol: "femur-v", l: fem, abs: 0.8, g: g * 1.2, color: "lomo", r: gira(0.8) },
+      { id: "tibia-v", rol: "tibia-v", l: tib, abs: 1.45, g, color: "aleta", r: gira(1.3) },
+      { id: "pie", rol: "pie", l: pie, abs: 1.55, g: g * 2.2, color: "aleta", plano: true, r: gira(1.3) },
     ]);
   }
   return terminar(sp, "pinnipedo", hs, add);
@@ -258,14 +313,18 @@ export function cuadrupedo(sp: CuadrupedoSpec): Morfologia {
   const g = sp.grosorPata;
   const [esc, hum, rad, man] = sp.delanteras;
   const [fem, tib, pie] = sp.traseras;
+  const ung = sp.pezunas;
   const del = [
     { id: "escapula", rol: "escapula" as Rol, l: esc, abs: -0.45, g: g * 1.3, color: "pelo" },
     { id: "humero", rol: "humero" as Rol, l: hum, abs: 0.5, g: g * 1.15, color: "pelo" },
     { id: "radio-cubito", rol: "radio-cubito" as Rol, l: rad, abs: -0.05, g, color: "pelo" },
-    { id: "mano", rol: "mano" as Rol, l: man, abs: sp.plantigrado ? -1.4 : -0.3, g: g * 1.15, color: "pies", plano: true },
+    // La mano: la planta en el suelo (plantígrado), los dedos (digitígrado) o la caña casi vertical sobre la pezuña.
+    { id: "mano", rol: "mano" as Rol, l: man, abs: sp.plantigrado ? -1.4 : ung ? -0.08 : -0.3, g: g * (ung ? 0.8 : 1.15), color: "pies", plano: !ung },
   ];
   const hombro = T.h * 0.2;
-  const y0 = caida(del) - hombro + g * 0.4;
+  // Lo que queda bajo la mano: la pezuña (ungulados) o el grosor de la almohadilla.
+  const bajo = ung ? ung.alto : g * 0.4;
+  const y0 = caida(del) - hombro + bajo;
   const zc = 0.5 - K.l - (sp.cabeza.hocico?.l ?? 0) - N.l * Math.cos(sp.cuelloAlza) - T.l / 2;
   add({ id: "columna-0", padre: null, rol: "columna", indice: 0, en: [0, y0, zc], tam: [T.w, T.h, T.l], color: "pelo", rango: rg([-0.15, -0.12, -0.08], [0.15, 0.12, 0.08]) });
   add({ id: "cuello", padre: "columna-0", rol: "cuello", en: [0, T.h * 0.15, T.l / 2], reposo: [-sp.cuelloAlza, 0, 0], centro: [0, 0, N.l / 2], tam: [N.w, N.h, N.l], color: "pelo", rango: rg([-0.6, -0.5, -0.1], [0.9, 0.5, 0.1]) });
@@ -275,23 +334,33 @@ export function cuadrupedo(sp: CuadrupedoSpec): Morfologia {
   let prev = "pelvis";
   let pl = P.l;
   sp.cola.forEach((B, i) => {
-    add({ id: `cola-${i}`, padre: prev, rol: "cola", indice: i, en: [0, i ? 0 : P.h * 0.2, -pl], reposo: [i ? 0.2 : 0.5, 0, 0], centro: [0, 0, -B.l / 2], tam: [B.w, B.h, B.l], color: "pelo", rango: rg([-0.5, -0.5, 0], [0.4, 0.5, 0]) });
+    add({ id: `cola-${i}`, padre: prev, rol: "cola", indice: i, en: [0, i ? 0 : P.h * 0.2, -pl], reposo: [i ? 0.2 : (sp.colaReposo ?? 0.5), 0, 0], centro: [0, 0, -B.l / 2], tam: [B.w, B.h, B.l], color: "pelo", rango: rg([-0.5, -0.5, 0], [0.4, 0.5, 0]) });
     prev = `cola-${i}`;
     pl = B.l;
   });
   // Las traseras: la tibia se inclina lo justo para que el pie llegue al suelo.
   const cadera = y0 - P.h * 0.05;
-  const pieAbs = sp.plantigrado ? -1.5 : -0.35;
-  const femAbs = -0.35;
-  const resto = fem * Math.cos(femAbs) + pie * Math.cos(pieAbs) + g * 0.4;
+  // La liebre se sienta sobre el pie entero, con el muslo hacia delante; el ungulado pisa con la caña casi vertical.
+  const pieAbs = sp.plantigrado || sp.saltadora ? -1.5 : ung ? -0.12 : -0.35;
+  const femAbs = sp.saltadora ? -1.05 : -0.35;
+  const resto = fem * Math.cos(femAbs) + pie * Math.cos(pieAbs) + (sp.saltadora ? g * 0.3 : bajo);
   const tibAbs = Math.acos(Math.max(-1, Math.min(1, (cadera - resto) / tib)));
   for (const s of [-1, 1] as const) {
     pata(add, s, "columna-0", [T.w * 0.4, hombro, T.l * 0.3], del);
     pata(add, s, "pelvis", [P.w * 0.38, -P.h * 0.05, -P.l * 0.45], [
-      { id: "femur-v", rol: "femur-v", l: fem, abs: femAbs, g: g * 1.35, color: "pelo" },
-      { id: "tibia-v", rol: "tibia-v", l: tib, abs: tibAbs, g: g * 1.05, color: "pelo" },
-      { id: "pie", rol: "pie", l: pie, abs: pieAbs, g: g * 1.15, color: "pies", plano: true },
+      { id: "femur-v", rol: "femur-v", l: fem, abs: femAbs, g: g * (sp.saltadora ? 1.7 : 1.35), color: "pelo" },
+      { id: "tibia-v", rol: "tibia-v", l: tib, abs: tibAbs, g: g * 1.05, color: "pelo", ...(sp.saltadora ? { r: rg([-0.9, -0.12, -0.25], [1.4, 0.12, 0.25]) } : {}) },
+      { id: "pie", rol: "pie", l: pie, abs: pieAbs, g: g * (ung ? 0.8 : sp.saltadora ? 1.4 : 1.15), color: "pies", plano: !ung, ...(sp.saltadora ? { r: rg([-0.6, -0.12, -0.25], [1.5, 0.12, 0.25]) } : {}) },
     ]);
+    // Las pezuñas: dos dedos (III y IV) que pisan y dos espolones (II y V) detrás, algo más arriba.
+    if (ung)
+      for (const [p, l, abs] of [["mano", man, -0.08], ["pie", pie, pieAbs]] as const) {
+        const id = `${p}-${LADO(s)}`;
+        for (const d of [0, 1] as const)
+          add({ id: `pezuna-${id}-${d}`, padre: id, rol: "pezuna", lado: s, en: [s * (d ? 1 : -1) * ung.ancho * 0.26, -l, 0], reposo: [-abs, 0, 0], centro: [0, -ung.alto / 2, ung.ancho * 0.12], tam: [ung.ancho * 0.46, ung.alto, ung.ancho * 1.05], color: "pezunas" });
+        for (const d of [0, 1] as const)
+          add({ id: `espolon-${id}-${d}`, padre: id, rol: "adorno", lado: s, en: [s * (d ? 1 : -1) * ung.ancho * 0.3, -l * 0.86, -ung.ancho * 0.45], tam: [ung.ancho * 0.22, ung.alto * 0.5, ung.ancho * 0.3], color: "pezunas" });
+      }
   }
   return terminar(sp, "cuadrupedo", hs, add);
 }
@@ -342,6 +411,89 @@ export function ave(sp: AveSpec): Morfologia {
     pata(add, s, "pelvis", [P.w * 0.3, -P.h * 0.3, -P.l * 0.2], piernas);
     // Los dedos palmeados.
     add({ id: `dedos-${L}`, padre: `pie-${L}`, rol: "adorno", lado: s, en: [0, -tar, tar * 0.3], tam: [g * 3, g * 0.5, tar * 0.7], color: "patas" });
+  }
+  return terminar(sp, "ave", hs, add);
+}
+
+// ── Pingüinos (T19a) ──────────────────────────────────────────────────────────────────────────────────────────────
+
+/**
+ * Un pingüino ERGUIDO: el tronco vertical (pecho, vientre y pelvis apilados), la cabeza encima mirando al frente, las
+ * alas convertidas en ALETAS rígidas que cuelgan a los lados (húmero, radio y cúbito y mano, planas y sin plumas de
+ * vuelo) y reman al nadar; las patas cortas, metidas en el cuerpo, con los pies planos hacia delante; la cola de plumas
+ * rígidas que roza el suelo. En los bloques del tronco y el cuello, `l` es el alto (y), `w` el ancho y `h` el fondo (z).
+ */
+export interface PinguinoSpec extends Base {
+  readonly cabeza: Cabeza;
+  readonly pico: Bloque;
+  readonly cuello: Bloque;
+  readonly toracica: Bloque;
+  readonly lumbar: Bloque;
+  readonly pelvis: Bloque;
+  /** Las plumas rígidas de la cola, hacia atrás y abajo. */
+  readonly cola: Bloque;
+  /** Húmero, radio y cúbito, mano (largos, L), la cuerda de cada tramo y el grosor de la aleta. */
+  readonly aleta: readonly [number, number, number];
+  readonly cuerda: readonly [number, number, number];
+  readonly grosorAleta: number;
+  /** Fémur, tibiotarso, tarsometatarso; el largo de los dedos (el pie plano). */
+  readonly patas: readonly [number, number, number];
+  readonly dedos: number;
+  readonly grosorPata: number;
+}
+
+export function pinguino(sp: PinguinoSpec): Morfologia {
+  const { hs, add } = lista();
+  const { toracica: T, lumbar: U, pelvis: P, cola: C, cuello: N } = sp;
+  const K = sp.cabeza.craneo;
+  const [fem, tib, tar] = sp.patas;
+  const g = sp.grosorPata;
+  // La pierna: el fémur adelante dentro del cuerpo, el tibiotarso atrás y el tarsometatarso corto casi vertical.
+  const piernas = [
+    { id: "femur-v", rol: "femur-v" as Rol, l: fem, abs: -0.6, g: g * 2.2, color: "vientre" },
+    { id: "tibia-v", rol: "tibia-v" as Rol, l: tib, abs: 0.35, g: g * 1.6, color: "vientre" },
+    { id: "pie", rol: "pie" as Rol, l: tar, abs: -0.15, g, color: "patas" },
+  ];
+  const cadera = caida(piernas) + g * 0.6;
+  const yPelvis = cadera + P.l * 0.7;
+  const y0 = yPelvis + U.l + T.l / 2;
+  add({ id: "columna-0", padre: null, rol: "columna", indice: 0, en: [0, y0, 0], tam: [T.w, T.l, T.h], color: "plumas", rango: rg([-0.3, -0.3, -0.2], [0.3, 0.3, 0.2]) });
+  add({ id: "pecho", padre: "columna-0", rol: "adorno", en: [0, 0, T.h * 0.12], tam: [T.w * 0.86, T.l * 1.01, T.h * 0.8], color: "vientre" });
+  add({ id: "columna-1", padre: "columna-0", rol: "columna", indice: 1, en: [0, -T.l / 2, 0], centro: [0, -U.l / 2, 0], tam: [U.w, U.l, U.h], color: "plumas", rango: rg([-0.15, -0.15, -0.15], [0.15, 0.15, 0.15]) });
+  add({ id: "vientre", padre: "columna-1", rol: "adorno", en: [0, -U.l / 2, U.h * 0.12], tam: [U.w * 0.88, U.l * 1.01, U.h * 0.8], color: "vientre" });
+  add({ id: "pelvis", padre: "columna-1", rol: "pelvis", en: [0, -U.l, -U.h * 0.04], centro: [0, -P.l / 2, 0], tam: [P.w, P.l, P.h], color: "plumas" });
+  add({ id: "pelvis-vientre", padre: "pelvis", rol: "adorno", en: [0, -P.l / 2, P.h * 0.12], tam: [P.w * 0.86, P.l * 1.01, P.h * 0.8], color: "vientre" });
+  add({ id: "cola", padre: "pelvis", rol: "cola", en: [0, -P.l * 0.55, -P.h * 0.45], reposo: [-0.75, 0, 0], centro: [0, 0, -C.l / 2], tam: [C.w, C.h, C.l], color: "plumas", rango: rg([-0.3, -0.3, -0.2], [0.4, 0.3, 0.2]) });
+  add({ id: "cuello", padre: "columna-0", rol: "cuello", en: [0, T.l / 2, 0], centro: [0, N.l / 2, 0], tam: [N.w, N.l, N.h], color: "plumas", rango: rg([-0.7, -0.8, -0.2], [0.9, 0.8, 0.2]) });
+  add({ id: "garganta", padre: "cuello", rol: "adorno", en: [0, N.l * 0.45, N.h * 0.14], tam: [N.w * 0.84, N.l * 1.02, N.h * 0.78], color: "garganta" });
+  cabeza(add, sp.cabeza, "cuello", [0, N.l + K.h * 0.35, -K.l * 0.5]);
+  add({ id: "pico", padre: "craneo", rol: "pico", en: [0, -K.h * 0.12, K.l], centro: [0, 0, sp.pico.l / 2], tam: [sp.pico.w, sp.pico.h, sp.pico.l], color: "pico" });
+  add({ id: "pico-gancho", padre: "pico", rol: "adorno", en: [0, -sp.pico.h * 0.3, sp.pico.l * 0.95], tam: [sp.pico.w * 0.7, sp.pico.h * 0.5, sp.pico.l * 0.12], color: "pico" });
+  const [hum, rad, man] = sp.aleta;
+  const ga = sp.grosorAleta;
+  for (const s of [-1, 1] as const) {
+    const L = LADO(s);
+    add({ id: `escapula-${L}`, padre: "columna-0", rol: "escapula", lado: s, en: [s * T.w * 0.42, T.l * 0.32, -T.h * 0.08], tam: [ga * 1.5, T.l * 0.15, T.h * 0.3], color: "plumas" });
+    // La aleta cuelga pegada al costado; rema extendiéndose (z) y batiendo (y), como un ala bajo el agua.
+    let prev = `escapula-${L}`;
+    let prevAbs = 0;
+    let prevL = 0;
+    ([["humero", hum, 0.1, 0], ["radio-cubito", rad, 0.14, 1], ["mano", man, 0.22, 2]] as const).forEach(([rol, l, abs, i]) => {
+      const c = sp.cuerda[i]!;
+      add({
+        id: `${rol}-${L}`, padre: prev, rol, lado: s, en: i ? [0, -prevL, 0] : [s * ga * 0.8, 0, 0], reposo: [abs - prevAbs, 0, i ? 0 : s * 0.1],
+        centro: [0, -l / 2, -c * 0.1], tam: [ga * (1 - i * 0.18), l, c], color: "aleta",
+        rango: espejo(i ? rg([-0.3, -0.3, -0.3], [0.3, 0.3, 0.3]) : rg([-1.2, -0.9, -0.3], [1.2, 0.9, 1.6]), s),
+      });
+      prev = `${rol}-${L}`;
+      prevAbs = abs;
+      prevL = l;
+    });
+    add({ id: `aleta-borde-${L}`, padre: `radio-cubito-${L}`, rol: "adorno", lado: s, en: [s * ga * 0.1, -rad * 0.5, -sp.cuerda[1]! * 0.45], tam: [ga * 0.9, rad, sp.cuerda[1]! * 0.25], color: "aleta-dentro" });
+    pata(add, s, "pelvis", [P.w * 0.26, -P.l * 0.7, P.h * 0.12], piernas);
+    // Los pies planos hacia delante, con tres dedos palmeados y sus uñas.
+    add({ id: `dedos-${L}`, padre: `pie-${L}`, rol: "adorno", lado: s, en: [0, -tar, 0], reposo: [0.15, 0, 0], centro: [0, -g * 0.3, sp.dedos * 0.4], tam: [g * 3.2, g * 0.6, sp.dedos], color: "patas" });
+    add({ id: `unas-${L}`, padre: `dedos-${L}`, rol: "adorno", lado: s, en: [0, -g * 0.3, sp.dedos * 0.92], tam: [g * 3, g * 0.4, sp.dedos * 0.12], color: "unas" });
   }
   return terminar(sp, "ave", hs, add);
 }

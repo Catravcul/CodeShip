@@ -1,36 +1,65 @@
-import { HOLLOW, NAVE } from "./montana";
+import { HOLLOW, ISLE, NAVE } from "./montana";
+import { SKY_FROM_Y } from "./muros-nave";
 import { PLANETS as CEL_PLANETS } from "@modules/celestial/data/planets";
 import { NUEVA_POLANA, POLANA_MEMBERS } from "@modules/celestial/data/nueva-polana";
 import { julianDateFromUtc, keplerElementsAt, positionFromElements, type KeplerElements, type OsculatingElements } from "@modules/celestial/domain/orbit";
 
 /**
- * THE HALL'S SKY (docs/design/montana-hueca.md «El cielo: un sistema en cada cara y la Vía Láctea en la punta»;
- * research: docs/research/cielo-nave-y-pinturas.md).
+ * THE HALL'S SKY (docs/design/montana-hueca.md «El cielo: la Vía Láctea de las pinturas al vértice»; research:
+ * docs/research/cielo-nave-y-pinturas.md).
  *
  * Berón 2026-12-07: «el sistema solar no es visible, ¿qué tal si volvemos a tener el sistema sobre una pared como antes? Y
  * en las otras paredes creamos otros sistemas cercanos… el sistema solar pertenece a otro más grande, ¿quizás es la vía
- * láctea? ¿Qué hay en su centro? ¿Un agujero negro? Entonces se lo pondría en la punta de la pirámide».
+ * láctea? ¿Qué hay en su centro? ¿Un agujero negro? Entonces se lo pondría en la punta de la pirámide». Then (13:15): «la
+ * idea de la pirámide era dibujar partes de la vía láctea… parece que has creado paneles circulares con cada sistema con lo
+ * cual se ven aislados en lugar de parte de un todo… [los paneles con respiraderos] se quitarán y así tendremos la zona
+ * baja de la pirámide con las pinturas y sobre las pinturas la recreación de la vía láctea».
  *
- * The composition (nuestro): each face of the pyramid roof carries one star system in a dark disc of 680 m (a window on
- * space over the white panels), seen from the floor and the island: the solar system on the north face (where it was
- * before ronda 5), Alpha Centauri on the east, Barnard's star on the west, Epsilon Eridani on the south. Each at its own
- * scale, written in its disc. Round the apex, the Milky Way seen face on, and Sagittarius A* at the apex itself. All of
- * it flat under the roof: the ~30 m under the apex stay free for the bee's cell (plan T8).
+ * The composition (nuestro): from just over the murals' cornice (SKY.fromY) up the walls and the four faces to the apex,
+ * ONE sky: the Milky Way seen face on as from the island (DOME: one projection from the island's middle, so the arms run
+ * on from one face to the next with no frame), Sagittarius A* at the apex. On each face, drawn over it with no disc behind
+ * it, one star system: the solar system on the north face exactly where the Sun is in the galaxy, Alpha Centauri on the
+ * east, Barnard's star on the west, Epsilon Eridani on the south. At the galaxy's scale the four are one point (10,5 años
+ * luz in 100 000): each face is an enlarged window, and the solar system's points to its three neighbours in their real
+ * directions.
  */
 
 export type Reality = "real" | "en desarrollo";
 
 /** The composition's sizes (nuestro). Faces as the walls: 0 south, 1 east, 2 north, 3 west. */
 export const SKY = {
-  /** The disc on each face: its centre `s` m up the slope from the wall's top, its radius. */
-  disc: { s: 360, r: 340 },
-  /** How far under the roof it hangs, m (as the panels, flat). */
+  /** Where the sky starts on the walls: just over the murals' cornice (data/muros-nave.ts), m over the sea. */
+  fromY: SKY_FROM_Y,
+  /** Each system's window on its face: its centre `s` m up the slope from the wall's top, its radius. */
+  window: { s: 360, r: 340 },
+  /** How far under the roof the systems are drawn, m (flat, over the sky). */
   depth: 0.8,
-  /** Room left free under the apex for the bee's cell (plan T8). */
-  apexFreeM: 30,
   /** The game's date (celestial/data/nueva-polana.ts): where the planets stand. */
   dateUtcMs: NUEVA_POLANA.gameDateUtcMs,
 } as const;
+
+/**
+ * The sky's chart (nuestro): an azimuthal equidistant projection from the island's middle, as a planetarium's dome, so
+ * the sky reads whole and undistorted from the island: a point's distance from the chart's middle is its angle from the
+ * zenith over `thetaMaxDeg`, its direction the compass's: x along the world's +x (the hall's east wall), y along +z (its
+ * north wall). Seen from under it with the north wall up, the east wall is on the right (the world is right-handed, y up:
+ * the hall's compass is a mirror of a real one), so a canvas drawn with x to the right and north up reads unmirrored.
+ */
+export const DOME = {
+  eye: { x: HOLLOW.x, y: ISLE.y, z: HOLLOW.z },
+  /** The chart's edge: past the corners' lowest sky (~79°). */
+  thetaMaxDeg: 80,
+} as const;
+
+/** Where a world point of the sky falls on the chart (|p| ≤ 1 over the hall's sky). */
+export function domePoint(p: { x: number; y: number; z: number }): ChartPoint {
+  const dx = p.x - DOME.eye.x;
+  const dz = p.z - DOME.eye.z;
+  const h = Math.hypot(dx, dz);
+  if (h < 1e-9) return { x: 0, y: 0 };
+  const r = Math.atan2(h, p.y - DOME.eye.y) / ((DOME.thetaMaxDeg * Math.PI) / 180);
+  return { x: (dx / h) * r, y: (dz / h) * r };
+}
 
 /** Which face of the roof is over plan point (dx, dz) from the middle (as the walls: 0 south, 1 east, 2 north, 3 west). */
 export function roofFace(dx: number, dz: number): number {
@@ -109,12 +138,24 @@ export interface ChartInset extends ChartPoint {
   readonly title: string;
   readonly r: number;
 }
+/** On the solar system's window: an arrow to a neighbour, in its real direction in the galaxy (projected on its plane). */
+export interface ChartPointer extends ChartPoint {
+  readonly id: string;
+  readonly name: string;
+  /** Its unit direction (the window's x right, y up the slope) and the face its own window is on. */
+  readonly dir: ChartPoint;
+  readonly face: number;
+  readonly distanceLy: number;
+}
 export interface SkyChart {
   readonly id: string;
   readonly face: number;
   readonly title: string;
   readonly subtitle: string;
   readonly scaleNote: string;
+  /** Where it is in the galaxy, and why it is drawn so big (each face an enlarged window). */
+  readonly zoom: string;
+  readonly pointers: readonly ChartPointer[];
   readonly bodies: readonly ChartBody[];
   readonly orbits: readonly ChartOrbit[];
   readonly belts: readonly ChartBelt[];
@@ -256,11 +297,26 @@ export function solarChart(): SkyChart {
     title: "Sistema solar",
     subtitle: "12 de noviembre de 2026 · órbitas reales (JPL)",
     scaleNote: "Distancias en raíz cuadrada (cada órbita, con su forma real); tamaños aumentados",
+    zoom: "Aquí está el Sol en la Vía Láctea: en el brazo de Orión, a 27 000 años luz de Sagitario A*. Ventana ampliada",
+    pointers: NEIGHBOURS().map((n) => neighbourPointer(n)),
     bodies,
     orbits,
     belts,
     insets: [],
   };
+}
+
+/** How far out on the solar system's window the arrows to the neighbours point, m (past Kuiper's edge, inside it). */
+export const POINTER_R = 318;
+/**
+ * The arrow to a neighbour on the north face's window: its galactic longitude l turned into the window (seen from inside
+ * facing north: up the slope is towards the apex, the galaxy's centre, l = 0; right is east, where l = 90°, the
+ * direction the Sun goes round, lies on the galaxy's chart: data/cielo-nave.ts milkyWay, seen from the north galactic pole).
+ */
+function neighbourPointer(n: StarSystem): ChartPointer {
+  const l = (n.galactic.lDeg * Math.PI) / 180;
+  const dir = { x: -Math.sin(l), y: Math.cos(l) };
+  return { id: n.id, name: n.name, dir, face: n.face, distanceLy: n.distanceLy, x: dir.x * POINTER_R, y: dir.y * POINTER_R };
 }
 
 // ─── The nearby systems (REAL, docs/research/cielo-nave-y-pinturas.md) ───
@@ -301,6 +357,8 @@ export interface StarSystem {
   readonly name: string;
   readonly face: number;
   readonly distanceLy: number;
+  /** Where it lies from the Sun in the galaxy: galactic longitude and latitude, degrees. */
+  readonly galactic: { readonly lDeg: number; readonly bDeg: number; readonly source: string };
   readonly stars: readonly SkyStar[];
   readonly planets: readonly SkyPlanet[];
   readonly belts: readonly SkyBelt[];
@@ -314,11 +372,14 @@ const AC_AB_SRC = "NASA, 2025-08-07 (https://science.nasa.gov/missions/webb/nasa
 const BARNARD_SRC = `Basant et al. 2025, ApJL 982 L1 (arXiv:2503.08095); ${WP("Barnard's star")}`;
 const EPS_SRC = `Llop-Sayson et al. 2021, AJ 162 181 (arXiv:2108.02305); ${WP("Epsilon Eridani")}`;
 
+const GAL_SRC = (radec: string) => `${radec} (J2000, Wikipedia) llevadas a coordenadas galácticas con la matriz de Hipparcos (ESA 1997, vol. 1, §1.5.3); cálculo nuestro`;
+
 export const ALFA_CENTAURI: StarSystem = {
   id: "alfa-centauri",
   name: "Alfa Centauri",
   face: 1,
   distanceLy: 4.34,
+  galactic: { lDeg: 315.73, bDeg: -0.68, source: GAL_SRC("Alfa Centauri A: AR 14h 39m 36,5s, Dec −60° 50′ 02″") },
   stars: [
     { id: "alfa-cen-a", name: "Alfa Centauri A", spectral: "G2V", massSun: 1.0788, radiusSun: 1.223, tempK: 5748, label: "real", source: AC_SRC },
     { id: "alfa-cen-b", name: "Alfa Centauri B", spectral: "K1V", massSun: 0.9092, radiusSun: 0.864, tempK: 5154, label: "real", source: AC_SRC },
@@ -340,6 +401,7 @@ export const BARNARD: StarSystem = {
   name: "Estrella de Barnard",
   face: 3,
   distanceLy: 5.96,
+  galactic: { lDeg: 31.01, bDeg: 14.06, source: GAL_SRC("Estrella de Barnard: AR 17h 57m 48,5s, Dec +04° 41′ 36″") },
   stars: [{ id: "barnard", name: "Estrella de Barnard", spectral: "M4V", massSun: 0.1602, radiusSun: 0.1937, tempK: 3300, label: "real", source: BARNARD_SRC }],
   planets: [
     { id: "barnard-d", name: "Barnard d", host: "barnard", aAU: 0.0188, e: 0.04, periodDays: 2.3402, massEarth: 0.263, label: "real", source: BARNARD_SRC },
@@ -355,6 +417,7 @@ export const EPSILON_ERIDANI: StarSystem = {
   name: "Épsilon Eridani",
   face: 0,
   distanceLy: 10.5,
+  galactic: { lDeg: 195.84, bDeg: -48.05, source: GAL_SRC("Épsilon Eridani: AR 03h 32m 55,8s, Dec −09° 27′ 30″") },
   stars: [{ id: "epsilon-eridani", name: "Ran (Épsilon Eridani)", spectral: "K2V", massSun: 0.82, radiusSun: 0.742, tempK: 5085, label: "real", source: EPS_SRC }],
   planets: [{ id: "aegir", name: "Ægir", host: "epsilon-eridani", aAU: 3.53, e: 0.06, periodDays: 7.33 * 365.25, massEarth: 0.7 * 317.8, label: "real", source: EPS_SRC }],
   belts: [
@@ -362,6 +425,12 @@ export const EPSILON_ERIDANI: StarSystem = {
     { id: "eps-anillo", name: "Anillo de polvo (ALMA)", host: "epsilon-eridani", a0AU: 64.5, a1AU: 75.5, label: "real", source: EPS_SRC },
   ],
 };
+
+/** The three neighbours (a function: the systems are declared after the solar system's chart). */
+const NEIGHBOURS = (): StarSystem[] => [ALFA_CENTAURI, BARNARD, EPSILON_ERIDANI];
+/** A neighbour's window's words: how far from the Sun, and that it is enlarged. */
+const zoomOf = (s: StarSystem, dir: string) =>
+  `Ventana ampliada: a ${String(s.distanceLy).replace(".", ",")} años luz del Sol, ${dir}; a la escala de la Vía Láctea estaría en el mismo punto que el Sol (cara norte)`;
 
 /** Where each body stands on its orbit in the nearby systems: ours (their phases are unknown or beside the point). */
 const phase = (id: string) => ([...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 628) / 100;
@@ -421,6 +490,8 @@ export function alfaCentauriChart(): SkyChart {
     title: "Alfa Centauri",
     subtitle: "4,34 años luz · tres estrellas",
     scaleNote: "A y B: 1 UA = 9 m; Próxima: 1 UA = 1 km; tamaños aumentados",
+    zoom: zoomOf(S, "hacia el centro de la galaxia y el sur"),
+    pointers: [],
     bodies,
     orbits,
     belts: [],
@@ -448,6 +519,8 @@ export function barnardChart(): SkyChart {
     title: "Estrella de Barnard",
     subtitle: "5,96 años luz · cuatro planetas (2025)",
     scaleNote: "1 UA = 7 km: la estrella a su tamaño real, los planetas aumentados; Mercurio iría a 2,7 km",
+    zoom: zoomOf(S, "hacia el centro de la galaxia, sobre su plano"),
+    pointers: [],
     bodies,
     orbits,
     belts: [],
@@ -475,6 +548,8 @@ export function epsilonEridaniChart(): SkyChart {
     title: "Épsilon Eridani",
     subtitle: "10,5 años luz · una estrella joven con su Júpiter y su polvo",
     scaleNote: "Distancias en raíz cuadrada, como el sistema solar; tamaños aumentados",
+    zoom: zoomOf(S, "hacia el borde de la galaxia, bajo su plano"),
+    pointers: [],
     bodies,
     orbits,
     belts,
@@ -487,20 +562,18 @@ export function skyCharts(): SkyChart[] {
   return [solarChart(), alfaCentauriChart(), barnardChart(), epsilonEridaniChart()];
 }
 
-// ─── The Milky Way round the apex, Sagittarius A* at it ───
+// ─── The Milky Way over the whole sky, Sagittarius A* at the apex ───
 
 /**
  * REAL: ~100 000 ly across (NASA Imagine the Universe); the Sun ~27 000 ly from the centre (GRAVITY 2022, R₀ = 8277 pc);
  * two major arms (Scutum-Centaurus, Perseus) from the ends of a central bar, two minor (Norma, Sagittarius), the Sun in
  * the Orion Spur between Perseus and Sagittarius, ~10 000 ly long (NASA/JPL PIA10748, 2008; OpenStax Astronomy 25.2).
- * The drawing (nuestro): logarithmic spirals of 12° fitted to those distances, seen face on from under the apex, the
- * Sun towards the north face (where its system is).
+ * The drawing (nuestro): logarithmic spirals of 12° fitted to those distances, seen face on from the north galactic pole
+ * (it turns clockwise, its arms trailing), the Sun towards the north face, in light-years from Sagittarius A* (x and y
+ * as on the sky's chart: DOME). On the sky: its scale puts the Sun exactly at the solar system's window (galaxyDome).
  */
 export const MILKY = {
-  /** The cap's radius in plan, m (it spans the four faces round the apex). */
-  r: 175,
   diameterLy: 100_000,
-  lyPerM: 50_000 / 170,
   sunLy: 27_000,
   pitchDeg: 12,
   /** Where Perseus crosses the Sun's direction, ly (~2 kpc outside it): the other arms, a quarter turn in. */
@@ -513,8 +586,8 @@ export const MILKY = {
 
 export const SGR_A = {
   massSun: 4.3e6,
-  /** Drawn radius, m (its shadow is ~50 microarcseconds across: out of scale). */
-  r: 9,
+  /** Drawn radius on the sky's chart, degrees from the apex (its shadow is ~50 microarcseconds across: out of scale). */
+  drawnDeg: 3.4,
   source: "GRAVITY Collaboration 2022, A&A 657 L12 (4,30 millones de masas solares); Event Horizon Telescope, 12-05-2022 (ESO eso2208, https://eso.org/public/news/eso2208)",
   label: "real" as Reality,
 } as const;
@@ -526,9 +599,9 @@ export interface MilkyArm {
   readonly pts: readonly ChartPoint[];
 }
 export interface MilkyWay {
-  /** In plan m from the apex as seen from under it: y north, x west (east on the left, as on a map of the sky). */
+  /** In ly from Sagittarius A*: y north (the Sun's way), x east (as the sky's chart, DOME). */
   readonly sun: ChartPoint & { readonly distLy: number };
-  readonly sgrA: ChartPoint & { readonly r: number; readonly massSun: number; readonly source: string };
+  readonly sgrA: ChartPoint & { readonly massSun: number; readonly source: string };
   readonly arms: readonly MilkyArm[];
   readonly bar: readonly [ChartPoint, ChartPoint];
 }
@@ -537,7 +610,7 @@ export function milkyWay(): MilkyWay {
   const M = MILKY;
   const k = Math.tan((M.pitchDeg * Math.PI) / 180);
   const sunA = Math.PI / 2;
-  const toM = (rLy: number, a: number): ChartPoint => ({ x: (rLy / M.lyPerM) * Math.cos(a), y: (rLy / M.lyPerM) * Math.sin(a) });
+  const toLy = (rLy: number, a: number): ChartPoint => ({ x: rLy * Math.cos(a), y: rLy * Math.sin(a) });
   const rMax = M.diameterLy / 2;
   /** Arm i: a quarter turn inside the previous one (r = r₀·e^{k(θ−θ☉−iπ/2)}), from the bar's end to the rim. */
   const arm = (i: number): ChartPoint[] => {
@@ -548,7 +621,7 @@ export function milkyWay(): MilkyWay {
     const n = 220;
     return Array.from({ length: n + 1 }, (_, j) => {
       const a = a0 + ((a1 - a0) * j) / n;
-      return toM(r0 * Math.exp(k * (a - off)), a);
+      return toLy(r0 * Math.exp(k * (a - off)), a);
     });
   };
   const names: [string, string, boolean][] = [
@@ -566,15 +639,24 @@ export function milkyWay(): MilkyWay {
     major: false,
     pts: Array.from({ length: 21 }, (_, j) => {
       const a = sunA - half + (2 * half * j) / 20;
-      return toM(M.sunLy * Math.exp(k * (a - sunA)), a);
+      return toLy(M.sunLy * Math.exp(k * (a - sunA)), a);
     }),
   });
   const barA = sunA + Math.log(M.barHalfLy / M.perseusAtSunLy) / k;
   return {
-    sun: { ...toM(M.sunLy, sunA), distLy: M.sunLy },
-    sgrA: { x: 0, y: 0, r: SGR_A.r, massSun: SGR_A.massSun, source: SGR_A.source },
+    sun: { ...toLy(M.sunLy, sunA), distLy: M.sunLy },
+    sgrA: { x: 0, y: 0, massSun: SGR_A.massSun, source: SGR_A.source },
     arms,
-    bar: [toM(M.barHalfLy, barA), toM(M.barHalfLy, barA + Math.PI)],
+    bar: [toLy(M.barHalfLy, barA), toLy(M.barHalfLy, barA + Math.PI)],
   };
 }
 
+/** The sky's chart per light-year of the galaxy: the Sun falls on the solar system's window's centre. */
+export const DOME_PER_LY = (() => {
+  const c = facePoint(2, 0, SKY.window.s);
+  const p = domePoint(c);
+  return Math.hypot(p.x, p.y) / MILKY.sunLy;
+})();
+
+/** Where a point of the galaxy (ly from Sagittarius A*, as milkyWay) falls on the sky's chart. */
+export const galaxyDome = (p: ChartPoint): ChartPoint => ({ x: p.x * DOME_PER_LY, y: p.y * DOME_PER_LY });

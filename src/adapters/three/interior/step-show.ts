@@ -118,9 +118,11 @@ export interface StepFrame {
   /**
    * The machine's own place for her (sanctuary 1's stations, data/estaciones.ts): while a step plays an exercise
    * («entrenar» with a `mov:` motion) she is on it, her feet's origin here facing `yaw` (on the seat, the belt, the
-   * bench, under the bar), and back at `stand` for the other steps (adjusting, cleaning).
+   * bench, under the bar), and back at `stand` for the other steps (adjusting, cleaning). `rest`: she stays on it the
+   * whole challenge, in this motion between steps (the initiation's chair and stretcher: seated or lying from the start,
+   * and still so after a wrong answer, Berón 2026-12-07).
    */
-  readonly mount?: { readonly feet: THREE.Vector3; readonly yaw: number; readonly shot?: number };
+  readonly mount?: { readonly feet: THREE.Vector3; readonly yaw: number; readonly shot?: number; readonly rest?: string };
 }
 
 /**
@@ -132,7 +134,7 @@ export function drawnFrame(f: StepFrame, k: number): StepFrame {
   const look = D(f.look);
   const kitchen = f.kitchen;
   const target = D(f.target);
-  const mount = f.mount && { feet: D(f.mount.feet), yaw: f.mount.yaw };
+  const mount = f.mount && { ...f.mount, feet: D(f.mount.feet) };
   // She is drawn at real size: at the galley she stands as far from the counter's (drawn) edge as at 1×.
   // Elsewhere the frame already keeps her clear of the (drawn bigger) machine, so her spot scales with it.
   const stand = kitchen ? D(f.stand).setX(kitchen.counter.front * k - (kitchen.counter.front - f.stand.x)) : D(f.stand);
@@ -472,7 +474,8 @@ export class StepShow {
     // In a crew quarter's bag she floats with her back to the wall it is strapped to, facing the camera.
     const inBag = !!vis && inQuarter(vis);
     // On the machine while its exercise plays (and until the next step that is not one).
-    const onIt = !!f.mount && !!vis && vis.action === "entrenar" && !!vis.vessel?.startsWith("mov:");
+    const stay = !!f.mount?.rest;
+    const onIt = !!f.mount && (stay || (!!vis && vis.action === "entrenar" && !!vis.vessel?.startsWith("mov:")));
     if (!f.slide) {
       const want = onIt ? this.tmp.copy(f.mount!.feet) : inBag ? this.tmp.copy(f.stand).sub(f.target).setY(0).normalize().multiplyScalar(BAG_OFF_WALL).add(f.target).setY(f.stand.y) : this.tmp.copy(f.stand);
       this.feet.lerp(want, 1 - Math.exp(-6 * dt));
@@ -486,7 +489,7 @@ export class StepShow {
     }
     // A solved step goes on until the next is solved or one fails (Berón 2026-11-23): the repeated motions (rounds on
     // the bag, the treadmill, stirring) keep moving with the clock; a one-off (taking the gloves) holds its end.
-    if (!this.holdPose) figure.poseAngles(vis ? gesture(vis, t, this.clock, this.low(vis)) : idle(false));
+    if (!this.holdPose) figure.poseAngles(vis ? gesture(vis, t, this.clock, this.low(vis)) : stay ? motion(f.mount!.rest!, this.clock) : idle(false));
     figure.update(dt, 9);
     rig.updateMatrixWorld(true);
     // Her hands as drawn (her figure is counter-scaled: drawn at real size where she stands).
@@ -546,7 +549,7 @@ export class StepShow {
       t: this.now ? this.t : 1,
       played: this.played,
       feet: this.feet.clone(),
-      yaw: inQuarter(vis) ? f.yaw + Math.PI : f.yaw,
+      yaw: f.mount?.rest ? f.mount.yaw : inQuarter(vis) ? f.yaw + Math.PI : f.yaw,
       hands: [this.otherHand.clone(), this.hand.clone()],
       spot: this.spotOf(vis, new THREE.Vector3()),
       props,
@@ -1221,6 +1224,8 @@ export function motion(id: string, clock: number): PoseAngles {
   const k = (1 - Math.cos(clock * 2.2)) / 2;
   const s = Math.sin(clock * 9);
   const c = Math.cos(clock * 9);
+  /** A calm breath, ~4 s. */
+  const br = Math.sin(clock * 1.6);
   switch (id) {
     case "jalon":
       return SEAT({ torso: -0.12, headX: -0.25, shoulderX: both(L2(-2.95, -0.45, k)), shoulderZ: [L2(0.45, 0.6, k), -L2(0.45, 0.6, k)], elbow: both(L2(-0.1, -2.0, k)) });
@@ -1405,39 +1410,91 @@ export function motion(id: string, clock: number): PoseAngles {
       return P({ headX: 0.5 * Math.cos(clock * 0.9), headZ: 0.6 * Math.sin(clock * 0.9) });
     case "hombros-rueda":
       return P({ shoulderX: both(0.25 * Math.sin(clock * 0.9)), shoulderZ: [0.1 + 0.18 * (1 + Math.cos(clock * 0.9)) / 2, -0.1 - 0.18 * (1 + Math.cos(clock * 0.9)) / 2] });
-    // The initiation's exam (data/iniciacion.ts): the patient sits, lies, tilts her head; the clinician examines.
+    // The initiation's exam (data/iniciacion.ts): the patient sits, lies, tilts her head; the clinician examines. Every
+    // pose moves (Berón 2026-12-07: «no hay animación por paso»): she breathes (`br`, ~4 s) or the part of the step plays.
     case "sentada-quieta":
-      return SEAT({ torso: -0.08 - 0.02 * k, headX: 0.05, shoulderX: both(-0.55), shoulderZ: [0.12, -0.12], elbow: both(-0.9) });
+      return SEAT({ torso: -0.15 - 0.03 * br, headX: 0.05 + 0.03 * br, shoulderX: both(-0.55), shoulderZ: [0.12 + 0.03 * br, -0.12 - 0.03 * br], elbow: both(-0.9) });
+    case "sentada-erguida":
+      return SEAT({ torso: -0.02, headX: 0.15, shoulderX: both(L2(-0.6, -1.3, k)), shoulderZ: [0.25, -0.25], elbow: both(L2(-1.0, -1.9, k)) });
+    case "cabeza-ladeada":
+      return SEAT({ torso: -0.12, headY: -0.5, headZ: -0.4 - 0.05 * br, shoulderX: both(-0.55), shoulderZ: [0.12, -0.12], elbow: both(-0.9) });
+    case "mano-tendida":
+      return SEAT({ torso: -0.1 + 0.02 * br, headX: 0.25, shoulderX: [-0.85, -0.55], shoulderZ: [0.05, -0.12], elbow: [-0.75 + 0.04 * br, -0.9] });
     case "brazo-apoyado":
-      return SEAT({ torso: -0.08, shoulderX: [-0.2, -0.7], shoulderZ: [0.1, -0.45], elbow: [-0.9, -0.25] });
+      return SEAT({ torso: -0.12 + 0.03 * br, shoulderX: [-0.7, -0.2], shoulderZ: [0.45, -0.1 - 0.02 * br], elbow: [-0.25, -0.9] });
     case "cabeza-atras":
-      return SEAT({ torso: -0.15, headX: -0.95, shoulderX: both(-0.55), shoulderZ: [0.12, -0.12], elbow: both(-0.9) });
-    case "tumbada":
-      return P({ rootY: 0.78, rootX: -Math.PI / 2, headX: 0.1, hip: both(0), knee: both(0.05), shoulderX: both(0), shoulderZ: [0.15, -0.15], elbow: both(-0.1) });
+      return SEAT({ torso: -0.18, headX: -0.95 + 0.05 * br, shoulderX: both(-0.55), shoulderZ: [0.12, -0.12], elbow: both(-0.9) });
     case "respirar-hondo":
       return SEAT({ torso: L2(-0.05, -0.22, k), headX: L2(0, -0.2, k), shoulderX: both(-0.4), shoulderZ: [L2(0.15, 0.3, k), -L2(0.15, 0.3, k)], elbow: both(-0.8) });
+    case "inclinada-adelante":
+      return SEAT({ torso: 0.4 + 0.08 * k, headX: 0.2, shoulderX: both(-0.9), shoulderZ: [-0.3, 0.3], elbow: both(-1.9) });
+    case "brazo-descubierto":
+      return SEAT({ torso: -0.08 + 0.02 * br, headY: -0.35, shoulderX: [0.05, -0.55], shoulderZ: [0.08 + 0.03 * br, -0.12], elbow: [-0.05, -0.9] });
+    case "tumbada":
+      return P({ rootY: 0.78, rootX: -Math.PI / 2, headX: 0.1 + 0.03 * br, hip: both(0), knee: both(0.05), shoulderX: both(0), shoulderZ: [0.15 + 0.04 * br, -0.15 - 0.04 * br], elbow: both(-0.1) });
+    case "tumbada-brazos":
+      return P({ rootY: 0.78, rootX: -Math.PI / 2, headX: 0.1, hip: both(0), knee: both(0.05), shoulderX: both(0), shoulderZ: [L2(0.15, 0.6, k), -L2(0.15, 0.6, k)], elbow: both(-0.05) });
     case "levantar-pie":
       return P({ hip: [k > 0.5 ? -0.9 : 0, k > 0.5 ? 0 : -0.9], knee: [k > 0.5 ? 1.5 : 0.05, k > 0.5 ? 0.05 : 1.5], shoulderX: both(-0.25), shoulderZ: [0.45, -0.45], elbow: both(-0.3) });
+    case "brazos-abiertos":
+      return P({ headX: 0.1, shoulderX: both(-0.1), shoulderZ: [L2(0.5, 1.2, k), -L2(0.5, 1.2, k)], elbow: both(-0.1) });
+    case "pisar": {
+      const a = Math.max(0, Math.sin(clock * 2.5)), b = Math.max(0, -Math.sin(clock * 2.5));
+      return P({ headX: 0.35, hip: [-0.5 * a, -0.5 * b], knee: [0.9 * a, 0.9 * b], shoulderX: both(-0.2), shoulderZ: [0.3, -0.3], elbow: both(-0.3) });
+    }
     case "lavar-manos":
       return P({ torso: 0.25, headX: 0.45, shoulderX: [-0.9 + 0.12 * s, -0.9 - 0.12 * s], shoulderZ: [0.32, -0.32], elbow: both(-1.1) });
-    case "brazo-descubierto":
-      return SEAT({ torso: -0.05, shoulderX: [-0.55, 0.05], shoulderZ: [0.12, -0.08], elbow: [-0.9, -0.05] });
-    case "tablet":
-      return P({ headX: 0.45, shoulderX: [-0.7, -0.9 + 0.12 * k], shoulderZ: [0.2, -0.3], elbow: [-1.5, -1.3] });
-    case "auscultar":
-      return P({ torso: 0.35, headX: 0.25, shoulderX: [-1.35, -1.1], shoulderZ: [0.15, -0.45], elbow: [-0.55, -0.7], headY: 0.2 * Math.sin(clock * 0.8) });
-    case "manguito":
-      return P({ torso: 0.2, headX: 0.4, shoulderX: [-0.9, -0.7], shoulderZ: [0.25, -0.2], elbow: [-1.0, -1.3 + 0.25 * s] });
-    case "frotis":
-      return P({ torso: 0.15, headX: 0.2, shoulderX: [-1.6, -1.45 + 0.08 * s], shoulderZ: [0.1, -0.1], elbow: [-0.9, -1.25] });
-    case "electrodos":
-      return P({ torso: L2(0.45, 0.6, k), headX: 0.5, shoulderX: [-1.0 - 0.2 * k, -0.9], shoulderZ: [0.2, -0.2], elbow: [-0.5, -0.8] });
-    case "pinchar":
-      return P({ torso: 0.2, headX: 0.35, shoulderX: [-1.0, -1.05 - 0.1 * k], shoulderZ: [0.2, -0.25], elbow: [-0.9, -0.7 + 0.15 * k] });
+    case "negar":
+      return P({ headY: 0.5 * Math.sin(clock * 5), shoulderX: both(-0.2), shoulderZ: [0.15, -0.15], elbow: both(-0.3) });
+    case "asentir":
+      return P({ headX: 0.1 + 0.3 * Math.max(0, Math.sin(clock * 4)), shoulderX: both(-0.2), shoulderZ: [0.15, -0.15], elbow: both(-0.3) });
+    case "firmar":
+      return P({ torso: 0.15, headX: 0.5, shoulderX: [-0.3, -1.0], shoulderZ: [0.12, -0.1 + 0.08 * s], elbow: [-0.3, -0.9 + 0.1 * c] });
     case "dar-mano":
       return P({ shoulderX: [-0.1, L2(-0.75, -0.85, (s + 1) / 2)], shoulderZ: [0.1, -0.1], elbow: [-0.2, -0.35] });
+    case "tablet":
+      return P({ headX: 0.45, shoulderX: [-0.7, -0.9 + 0.12 * k], shoulderZ: [0.2, -0.3], elbow: [-1.5, -1.3] });
+    case "tender-tablet":
+      return P({ torso: 0.1, headX: 0.3, shoulderX: both(L2(-0.7, -1.1, k)), shoulderZ: [0.25, -0.25], elbow: both(L2(-1.2, -0.5, k)) });
     case "linterna":
       return P({ rootY: 0.6, torso: 0.6, headX: 0.6, hip: both(-1.6), knee: both(2.0), shoulderX: [-1.1 + 0.15 * s, -0.9], shoulderZ: [0.2, -0.2], elbow: [-0.3, -0.6] });
+    case "cepillar":
+      return P({ torso: 0.2, headX: 0.35, shoulderX: [-0.6, L2(-1.4, -0.6, (s + 1) / 2)], shoulderZ: [0.2, -0.2], elbow: [-0.9, -0.4] });
+    case "cepillar-suela":
+      return P({ rootY: 0.6, torso: 0.6, headX: 0.5, hip: both(-1.6), knee: both(2.0), shoulderX: [-1.0, L2(-1.2, -0.7, (s + 1) / 2)], shoulderZ: [0.2, -0.2], elbow: [-0.4, -0.5] });
+    case "termometro":
+      return P({ torso: 0.2, headX: 0.25, shoulderX: [-1.7, -1.5 + 0.08 * Math.sin(clock * 2)], shoulderZ: [0.05, -0.2], elbow: [-0.9, -1.0] });
+    case "pinza":
+      return P({ torso: 0.4, headX: 0.5, shoulderX: [-0.9, -1.0], shoulderZ: [0.15, -0.15], elbow: [-0.6, -0.7 + 0.15 * k] });
+    case "poner-manguito":
+      return P({ torso: 0.3, headX: 0.4, shoulderX: both(-1.1), shoulderZ: [L2(0.35, 0.05, k), -L2(0.35, 0.05, k)], elbow: both(-0.8) });
+    case "manguito":
+      return P({ torso: 0.2, headX: 0.4, shoulderX: [-0.9, -0.7], shoulderZ: [0.25, -0.2], elbow: [-1.0, -1.3 + 0.25 * s] });
+    case "auscultar":
+      return P({ torso: 0.35, headX: 0.25, shoulderX: [-1.35, -1.1], shoulderZ: [0.15, -0.45], elbow: [-0.55, -0.7], headY: 0.2 * Math.sin(clock * 0.8) });
+    case "auscultar-espalda":
+      return P({ torso: 0.45, headX: 0.3, headY: -0.3, shoulderX: [-1.3, L2(-1.9, -1.5, k)], shoulderZ: [0.15, -0.6], elbow: [-0.5, -0.4] });
+    case "sujetar-frente":
+      return P({ torso: 0.15, headX: 0.2, shoulderX: [-1.7, -0.9], shoulderZ: [0.1, -0.15], elbow: [-0.7, -1.2 + 0.15 * k] });
+    case "frotis":
+      return P({ torso: 0.15, headX: 0.2, shoulderX: [-1.6, -1.45 + 0.08 * s], shoulderZ: [0.1, -0.1], elbow: [-0.9, -1.25] });
+    case "sacar-hisopo":
+      return P({ torso: 0.1, headX: 0.3, shoulderX: [-1.6, L2(-1.45, -0.8, k)], shoulderZ: [0.1, -0.1 - 0.15 * k], elbow: [-0.9, L2(-1.25, -1.6, k)] });
+    case "palpar":
+      return P({ torso: 0.5, headX: 0.5, shoulderX: [-0.5, L2(-1.2, -0.9, k)], shoulderZ: [0.2, -0.1], elbow: [-0.6, -0.4] });
+    case "electrodos":
+      return P({ torso: L2(0.45, 0.6, k), headX: 0.5, shoulderX: [-1.0 - 0.2 * k, -0.9], shoulderZ: [0.2, -0.2], elbow: [-0.5, -0.8] });
+    case "electrodos-lado":
+      return P({ torso: L2(0.65, 0.8, k), headX: 0.45, headY: 0.2, shoulderX: [-1.0, -1.25], shoulderZ: [0.2, -0.5], elbow: [-0.5, -0.3] });
+    case "electrodos-miembros":
+      // Leaning far over the stretcher (not crouched behind it, where she cannot be seen).
+      return P({ torso: L2(0.75, 0.9, k), headX: 0.35, headY: -0.25, hip: both(-0.15), knee: both(0.2), shoulderX: [-0.9, L2(-1.2, -0.8, k)], shoulderZ: [0.2, -0.35], elbow: [-0.4, -0.3] });
+    case "palpar-hombro":
+      return P({ torso: 0.2, headX: 0.35, shoulderX: [-0.6, -1.25], shoulderZ: [0.15, -0.15], elbow: [-0.8, L2(-0.9, -0.6, k)] });
+    case "pinchar":
+      return P({ torso: 0.2, headX: 0.35, shoulderX: [-1.0, -1.05 - 0.1 * k], shoulderZ: [0.2, -0.25], elbow: [-0.9, -0.7 + 0.15 * k] });
+    case "gasa":
+      return P({ torso: 0.2, headX: 0.35, shoulderX: [-0.6, -1.15], shoulderZ: [0.15, -0.2], elbow: [-0.8, -0.7 + 0.1 * Math.sin(clock * 3)] });
     case "servir-plato":
       return P({ torso: 0.15 * k, shoulderX: both(L2(-0.7, -1.2, k)), shoulderZ: [0.2, -0.2], elbow: both(L2(-1.4, -0.5, k)) });
     default:

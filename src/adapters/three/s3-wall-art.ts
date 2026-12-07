@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { HOLLOW, NAVE, ceilingAt } from "@modules/aerial-sanctuary/data/montana";
-import { MILKY, SKY, facePoint, milkyWay, skyCharts, type SkyChart } from "@modules/aerial-sanctuary/data/cielo-nave";
+import { DOME, DOME_PER_LY, FACE_SLANT, MILKY, SGR_A, SKY, domePoint, facePoint, milkyWay, skyCharts, type ChartPoint, type SkyChart } from "@modules/aerial-sanctuary/data/cielo-nave";
 import {
   EGYPT_GODS,
   GLYPH_PHRASES,
@@ -19,8 +19,8 @@ import {
 /**
  * The art on the hall's walls and roof (data/muros-nave.ts, docs/design/montana-hueca.md): the murals' registers of
  * seven cultures and the cornice's meander, all drawn once on ONE canvas (an atlas, a cell a register) and built as ONE
- * mesh; the roof's sky (data/cielo-nave.ts: a star system in a dark disc on each face, the Milky Way round the apex with
- * Sagittarius A* at it) on another atlas, one more mesh. Two draw calls for all of it; no external image.
+ * mesh; and the sky over them up to the apex (data/cielo-nave.ts, buildSky): the Milky Way on one canvas, the four
+ * systems on another, the stars as points. Five draw calls for all of it; no external image.
  *
  * Each figure is drawn in its own unit box (`fig`): 100 units tall, feet at 0, facing +x, so one drawing serves both
  * directions and every size.
@@ -1847,11 +1847,12 @@ export function buildWallArt(keepOut: readonly WallRect[]): THREE.Mesh | null {
   return M.mesh(m, "nave-arte-muros");
 }
 
-// ─── The sky: a star system on each face of the roof, the Milky Way round the apex (data/cielo-nave.ts) ───
+// ─── The sky: the Milky Way from over the murals to the apex, a star system on each face (data/cielo-nave.ts) ───
 
-/** A system's disc in the atlas: 1024 px for its 680 m (1.5 px a metre); the Milky Way's cap, 512 px for 350 m. */
+/** The sky's chart (data/cielo-nave.ts DOME) on one canvas: 2048 px for its 160° (~12,8 px a degree). */
+const DOME_PX = 2048;
+/** A system's window in its atlas: 1024 px for its 680 m (1.5 px a metre), with nothing behind it. */
 const SKY_CELL = 1024;
-const MW_CELL = 512;
 
 const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
 
@@ -1866,34 +1867,45 @@ function label(g: G, text: string, x: number, y: number, px: number, colour = "#
   g.fillText(text, x, y);
 }
 
-/** A dark round window on space with faint panel seams (the hall's panels, `WALL_ART.panelM`) and far stars. */
-function spaceDisc(g: G, cx: number, cy: number, R: number, ppm: number, seed: number) {
-  const grad = g.createRadialGradient(cx, cy, R * 0.1, cx, cy, R);
-  grad.addColorStop(0, "#101c40");
-  grad.addColorStop(1, "#050a1c");
-  g.fillStyle = grad;
-  g.beginPath();
-  g.arc(cx, cy, R, 0, Math.PI * 2);
-  g.fill();
-  g.save();
-  g.beginPath();
-  g.arc(cx, cy, R, 0, Math.PI * 2);
-  g.clip();
-  const r = rng(seed);
-  for (let i = 0; i < 900; i++) disc(g, cx + (r() * 2 - 1) * R, cy + (r() * 2 - 1) * R, r() < 0.06 ? 1.6 : 0.8, `rgba(255,255,255,${0.25 + r() * 0.5})`);
-  g.strokeStyle = "rgba(255,255,255,0.05)";
-  g.lineWidth = 1.5;
-  const P = WALL_ART.panelM * ppm;
-  for (let k = -12; k <= 12; k++) {
-    line(g, [[cx + k * P, cy - R], [cx + k * P, cy + R]], 1.5, "rgba(255,255,255,0.05)");
-    line(g, [[cx - R, cy + k * P], [cx + R, cy + k * P]], 1.5, "rgba(255,255,255,0.05)");
+/** Words broken into lines no wider than `w` px at `px`. */
+function wrap(g: G, text: string, w: number, px: number): string[] {
+  g.font = `600 ${px}px system-ui, sans-serif`;
+  const out: string[] = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    const t = line ? `${line} ${word}` : word;
+    if (line && g.measureText(t).width > w) {
+      out.push(line);
+      line = word;
+    } else line = t;
   }
-  g.restore();
-  g.strokeStyle = "#c9a24a";
-  g.lineWidth = 6;
-  g.beginPath();
-  g.arc(cx, cy, R - 3, 0, Math.PI * 2);
-  g.stroke();
+  if (line) out.push(line);
+  return out;
+}
+
+/** A soft round glow (a radial gradient to nothing). */
+function puff(g: G, x: number, y: number, r: number, colour: string, mid?: string) {
+  const grad = g.createRadialGradient(x, y, 0, x, y, r);
+  grad.addColorStop(0, colour);
+  if (mid) grad.addColorStop(0.4, mid);
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grad;
+  g.fillRect(x - r, y - r, 2 * r, 2 * r);
+}
+
+/** A soft round blob of one colour as a sprite, drawn once and stamped (far cheaper than a gradient each time). */
+const blobs = new Map<string, HTMLCanvasElement>();
+function blob(g: G, x: number, y: number, r: number, rgb: string, alpha: number) {
+  let sp = blobs.get(rgb);
+  if (!sp) {
+    sp = document.createElement("canvas");
+    sp.width = sp.height = 64;
+    puff(sp.getContext("2d")!, 32, 32, 32, `rgba(${rgb},1)`, `rgba(${rgb},0.45)`);
+    blobs.set(rgb, sp);
+  }
+  g.globalAlpha = Math.min(1, alpha);
+  g.drawImage(sp, x - r, y - r, 2 * r, 2 * r);
+  g.globalAlpha = 1;
 }
 
 function glowStar(g: G, x: number, y: number, r: number, colour: string) {
@@ -1908,25 +1920,191 @@ function glowStar(g: G, x: number, y: number, r: number, colour: string) {
   disc(g, x - r * 0.25, y - r * 0.25, r * 0.5, "rgba(255,255,255,0.55)");
 }
 
-/** One system's chart in its cell (top-left ox, oy). */
+/** A standard normal number (Box–Muller) from a uniform source. */
+const gauss = (r: () => number) => Math.sqrt(-2 * Math.log(Math.max(1e-9, r()))) * Math.cos(2 * Math.PI * r());
+
+/** An arm's points every `step` ly along it, with how far out they are (0 at its start … 1 at the rim). */
+function armSamples(pts: readonly ChartPoint[], step: number): ChartPoint[] {
+  const out: ChartPoint[] = [];
+  let carry = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1]!;
+    const b = pts[i]!;
+    const d = Math.hypot(b.x - a.x, b.y - a.y);
+    for (let t = carry; t < d; t += step) out.push({ x: a.x + ((b.x - a.x) * t) / d, y: a.y + ((b.y - a.y) * t) / d });
+    carry = (((carry - d) % step) + step) % step;
+  }
+  return out;
+}
+
+/** How wide an arm is drawn, ly (ours: the major arms ~3000 ly of stars, the minor ones narrower). */
+const armWidth = (id: string, major: boolean) => (major ? 3000 : id === "orion" ? 1300 : 2200);
+
+/** The four windows' middles on the sky's chart (where the arms' names are not written). */
+const windowCentres = () => [0, 1, 2, 3].map((f) => domePoint(facePoint(f, 0, SKY.window.s)));
+
+/**
+ * The Milky Way face on over the whole sky's chart (x east, y north; its middle the apex): the disc's glow, the arms of
+ * stars with their dust lanes on their inner side, pink nebulae and blue clusters, the bar and the bulge, the globular
+ * clusters of the halo, the field stars; Sagittarius A* at the middle as the EHT saw it. Drawn once.
+ */
+function drawGalaxy(g: G) {
+  const S = DOME_PX;
+  const C = S / 2;
+  const m = milkyWay();
+  const k = DOME_PER_LY * C;
+  const X = (p: ChartPoint) => C + p.x * k;
+  const Y = (p: ChartPoint) => C - p.y * k;
+  const r = rng(1977);
+  g.fillStyle = "#02040c";
+  g.fillRect(0, 0, S, S);
+  // The disc's glow: warm at the middle, bluer outwards (an exponential disc, ours), and the field stars.
+  const R = (MILKY.diameterLy / 2) * k;
+  g.globalCompositeOperation = "lighter";
+  const glow = g.createRadialGradient(C, C, 0, C, C, R * 1.08);
+  glow.addColorStop(0, "rgba(255,222,170,0.5)");
+  glow.addColorStop(0.12, "rgba(235,200,160,0.26)");
+  glow.addColorStop(0.35, "rgba(130,150,210,0.12)");
+  glow.addColorStop(0.75, "rgba(70,85,140,0.05)");
+  glow.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = glow;
+  g.fillRect(0, 0, S, S);
+  // A faint grain of unresolved stars (the sharp ones are points: buildStars), soft enough to be seen up close.
+  for (let i = 0; i < 6000; i++) {
+    const d = Math.min(1.2, -0.22 * Math.log(Math.max(1e-6, r()))) * R;
+    const a = r() * Math.PI * 2;
+    disc(g, C + Math.cos(a) * d, C + Math.sin(a) * d, 0.6 + r() * 0.6, `rgba(${r() < 0.3 ? "255,230,200" : "220,228,255"},${0.1 + r() * 0.22})`);
+  }
+  // The arms: a soft glow, then their stars; the dust on their inner side; nebulae and young clusters along them.
+  const samples = m.arms.map((a) => ({ a, w: armWidth(a.id, a.major), pts: armSamples(a.pts, 500) }));
+  // Their glow: the arm stroked wide and faint, then narrower, so it fades softly to the sides.
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  for (const { a, w } of samples)
+    for (let f = 2.8; f > 0.25; f *= 0.82) {
+      g.strokeStyle = a.major ? "rgba(165,185,255,0.036)" : "rgba(200,180,245,0.03)";
+      g.lineWidth = w * f * k;
+      g.beginPath();
+      a.pts.forEach((p, i) => (i ? g.lineTo(X(p), Y(p)) : g.moveTo(X(p), Y(p))));
+      g.stroke();
+    }
+  g.globalCompositeOperation = "source-over";
+  for (const { w, pts } of samples)
+    for (const q of pts) {
+      const d = Math.hypot(q.x, q.y) || 1;
+      const inner = { x: q.x * (1 - (0.42 * w) / d), y: q.y * (1 - (0.42 * w) / d) };
+      blob(g, X(inner), Y(inner), w * 0.42 * k, "18,10,6", 0.28);
+    }
+  g.globalCompositeOperation = "lighter";
+  for (const { w, pts } of samples)
+    pts.forEach((q, i) => {
+      // Star clouds: soft knots of light along the arm.
+      for (let j = 0; j < 7 * (w / 3000); j++) {
+        const x = X(q) + gauss(r) * 0.4 * w * k;
+        const y = Y(q) + gauss(r) * 0.4 * w * k;
+        const t = r();
+        blob(g, x, y, 1.6 + r() * 2.2, t < 0.7 ? "215,228,255" : t < 0.9 ? "255,236,205" : "170,200,255", t < 0.9 ? 0.35 + r() * 0.4 : 0.8);
+      }
+      // An HII region (pink, where stars are being born), and a cluster of young blue stars by it.
+      if (i % 5 === 2 && w > 1500) {
+        const x = X(q) + gauss(r) * 0.25 * w * k;
+        const y = Y(q) + gauss(r) * 0.25 * w * k;
+        blob(g, x, y, (3 + r() * 5) * (w / 3000), "255,95,140", 0.55);
+        for (let j = 0; j < 5; j++) blob(g, x + gauss(r) * 3, y + gauss(r) * 3, 1.8, "190,215,255", 0.9);
+      }
+    });
+  // The bar and the bulge (warm, old stars).
+  const [b0, b1] = m.bar;
+  const barA = Math.atan2(Y(b1) - Y(b0), X(b1) - X(b0));
+  g.save();
+  g.translate(C, C);
+  g.rotate(barA);
+  g.scale(1, 0.38);
+  puff(g, 0, 0, Math.hypot(b1.x - b0.x, b1.y - b0.y) * 0.62 * k, "rgba(255,225,170,0.7)", "rgba(255,205,150,0.35)");
+  g.restore();
+  puff(g, C, C, 7000 * k, "rgba(255,240,210,0.95)", "rgba(255,215,160,0.5)");
+  // The halo's globular clusters: old, round, yellowish.
+  for (let i = 0; i < 70; i++) {
+    const d = (0.1 + 0.95 * Math.sqrt(r())) * R;
+    const a = r() * Math.PI * 2;
+    const x = C + Math.cos(a) * d;
+    const y = C + Math.sin(a) * d;
+    blob(g, x, y, 3.5, "255,235,190", 0.8);
+    disc(g, x, y, 0.9, "rgba(255,245,220,0.95)");
+  }
+  g.globalCompositeOperation = "source-over";
+  // Sagittarius A*: a black shadow in an orange ring with three bright knots (EHT, 2022), out of scale.
+  const Rs = (SGR_A.drawnDeg / DOME.thetaMaxDeg) * C;
+  disc(g, C, C, Rs * 1.55, "#07030a");
+  const ring = g.createRadialGradient(C, C, Rs * 0.55, C, C, Rs * 1.3);
+  ring.addColorStop(0, "rgba(0,0,0,0)");
+  ring.addColorStop(0.35, "#c2410c");
+  ring.addColorStop(0.6, "#fb923c");
+  ring.addColorStop(1, "rgba(120,30,0,0)");
+  g.fillStyle = ring;
+  g.beginPath();
+  g.arc(C, C, Rs * 1.3, 0, Math.PI * 2);
+  g.fill();
+  for (const a of [0.6, 2.5, 4.4]) puff(g, C + Math.cos(a) * Rs * 0.92, C - Math.sin(a) * Rs * 0.92, Rs * 0.3, "rgba(255,225,160,0.85)", "rgba(255,190,110,0.4)");
+  disc(g, C, C, Rs * 0.5, "#000");
+  // Words, each turned to be read from the island looking towards it (its top towards the apex).
+  const word = (text: string, p: ChartPoint, px: number, colour: string) => {
+    const x = C + p.x * C;
+    const y = C - p.y * C;
+    g.save();
+    g.translate(x, y);
+    g.rotate(Math.atan2(-(x - C), y - C));
+    label(g, text, 0, 0, px, colour, "center");
+    g.restore();
+  };
+  for (const dir of [1, -1]) {
+    word("Sagitario A*", { x: 0, y: (dir * (Rs * 1.75 + 14)) / C }, 26, "#ffd9a0");
+    word("4,3 millones de soles", { x: 0, y: (dir * (Rs * 1.75 + 42)) / C }, 18, "#e8cfa8");
+  }
+  // The galaxy's name in the four corners, one for each side; the arms' names where they are farthest from the four
+  // windows and from those (the Orion Spur's is the solar system's window: it is written there).
+  const titles = [1, 3, 5, 7].map((i) => ({ x: Math.cos((i * Math.PI) / 4) * 0.8, y: Math.sin((i * Math.PI) / 4) * 0.8 }));
+  for (const t of titles) {
+    word("Vía Láctea", t, 30, "#ffe9a8");
+    word("100 000 años luz de lado a lado", { x: t.x * 0.96, y: t.y * 0.96 }, 17, "#e8dcc0");
+  }
+  const wins = [...windowCentres(), ...titles];
+  for (const { a } of samples) {
+    if (a.id === "orion") continue;
+    let best = a.pts[0]!;
+    let far = -1;
+    for (const q of a.pts) {
+      const d = { x: q.x * DOME_PER_LY, y: q.y * DOME_PER_LY };
+      const rr = Math.hypot(d.x, d.y);
+      if (rr < 0.36 || rr > 0.72) continue;
+      const near = Math.min(...wins.map((w) => Math.hypot(w.x - d.x, w.y - d.y)));
+      if (near > far) {
+        far = near;
+        best = q;
+      }
+    }
+    word(`Brazo de ${a.name}`, { x: best.x * DOME_PER_LY, y: best.y * DOME_PER_LY }, a.major ? 24 : 20, a.major ? "#dfe6ff" : "#f0d4e4");
+  }
+}
+
+/** One system's chart in its cell (top-left ox, oy), over the sky: no disc, no frame. */
 function drawChart(g: G, ox: number, oy: number, c: SkyChart) {
-  const ppm = SKY_CELL / (2 * SKY.disc.r);
+  const ppm = SKY_CELL / (2 * SKY.window.r);
   const cx = ox + SKY_CELL / 2;
   const cy = oy + SKY_CELL / 2;
   const X = (x: number) => cx + x * ppm;
   const Y = (y: number) => cy - y * ppm;
-  spaceDisc(g, cx, cy, SKY_CELL / 2, ppm, hash(c.id));
   for (const b of c.belts) {
     const r = rng(hash(b.id));
     const n = Math.round((b.r1 * b.r1 - b.r0 * b.r0) * 0.05);
     for (let i = 0; i < n; i++) {
       const a = r() * Math.PI * 2;
       const d = Math.sqrt(b.r0 * b.r0 + r() * (b.r1 * b.r1 - b.r0 * b.r0));
-      disc(g, X(b.x + d * Math.cos(a)), Y(b.y + d * Math.sin(a)), 1.2 + r(), b.id.includes("polvo") || b.id.includes("anillo") ? "rgba(214,150,110,0.55)" : "rgba(200,190,170,0.6)");
+      disc(g, X(b.x + d * Math.cos(a)), Y(b.y + d * Math.sin(a)), 1.2 + r(), b.id.includes("polvo") || b.id.includes("anillo") ? "rgba(230,160,115,0.7)" : "rgba(215,200,175,0.75)");
     }
     if (b.label === "en desarrollo") g.setLineDash([10, 10]);
     for (const rr of [b.r0, b.r1]) {
-      g.strokeStyle = "rgba(220,200,160,0.35)";
+      g.strokeStyle = "rgba(230,210,170,0.45)";
       g.lineWidth = 1.5;
       g.beginPath();
       g.arc(X(b.x), Y(b.y), rr * ppm, 0, Math.PI * 2);
@@ -1938,17 +2116,21 @@ function drawChart(g: G, ox: number, oy: number, c: SkyChart) {
     label(g, b.name + (b.label === "en desarrollo" ? " (en estudio)" : ""), X(b.x + lr * Math.cos(b.r1 < 100 ? -2.3 : -0.9)), Y(b.y + lr * Math.sin(b.r1 < 100 ? -2.3 : -0.9)), 15, "#e0cfa8", "center");
   }
   for (const o of c.orbits) {
-    g.strokeStyle = o.candidate ? "rgba(240,220,150,0.8)" : o.kind === "estrella" ? "rgba(255,170,100,0.8)" : o.kind === "asteroide" ? "rgba(190,150,100,0.7)" : "rgba(232,196,106,0.85)";
-    g.lineWidth = o.kind === "asteroide" ? 1.6 : 2.6;
-    if (o.candidate) g.setLineDash([8, 8]);
-    g.beginPath();
-    o.pts.forEach((p, i) => (i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))));
-    g.closePath();
-    g.stroke();
-    g.setLineDash([]);
+    // A dark line under each orbit, so it reads over the galaxy's light.
+    for (const [w, colour] of [[5.5, "rgba(4,6,16,0.55)"], [o.kind === "asteroide" ? 1.6 : 2.6, o.candidate ? "rgba(240,220,150,0.9)" : o.kind === "estrella" ? "rgba(255,170,100,0.9)" : o.kind === "asteroide" ? "rgba(205,165,115,0.85)" : "rgba(240,205,115,0.95)"]] as const) {
+      g.strokeStyle = colour;
+      g.lineWidth = w;
+      if (o.candidate) g.setLineDash([8, 8]);
+      g.beginPath();
+      o.pts.forEach((p, i) => (i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))));
+      g.closePath();
+      g.stroke();
+      g.setLineDash([]);
+    }
   }
   for (const n of c.insets) {
-    g.fillStyle = "rgba(30,40,80,0.85)";
+    // Proxima at another scale: a dashed ring round it, its inside a little darker.
+    g.fillStyle = "rgba(6,10,28,0.55)";
     g.beginPath();
     g.arc(X(n.x), Y(n.y), n.r * ppm, 0, Math.PI * 2);
     g.fill();
@@ -1972,6 +2154,7 @@ function drawChart(g: G, ox: number, oy: number, c: SkyChart) {
         g.ellipse(x, y, b.outer * ppm * 0.9, b.outer * ppm * 0.4, -0.35, 0, Math.PI * 2);
         g.stroke();
       }
+      disc(g, x, y, r + 1.5, "rgba(4,6,16,0.6)");
       disc(g, x, y, r, hex(b.colour));
       ell(g, x + r * 0.3, y + r * 0.3, r * 0.7, r * 0.7, "rgba(0,0,0,0.25)");
     }
@@ -1983,128 +2166,205 @@ function drawChart(g: G, ox: number, oy: number, c: SkyChart) {
     label(g, b.name, lx, y - (b.caption ? 7 : 0), px, undefined, left ? "right" : "left");
     if (b.caption) label(g, b.caption, lx, y + px * 0.55, 12, "#c9c2b0", left ? "right" : "left");
   }
+  // The arrows to the neighbours (the solar system's): their real direction in the galaxy.
+  for (const q of c.pointers) {
+    const R = Math.hypot(q.x, q.y);
+    const at = (f: number) => ({ x: X(q.dir.x * R * f), y: Y(q.dir.y * R * f) });
+    const from = at(0.9);
+    const tip = at(1);
+    line(g, [[from.x, from.y], [tip.x, tip.y]], 4, "#ffd27a");
+    const a = Math.atan2(tip.y - from.y, tip.x - from.x);
+    poly(g, [[tip.x + Math.cos(a) * 12, tip.y + Math.sin(a) * 12], [tip.x + Math.cos(a + 2.4) * 12, tip.y + Math.sin(a + 2.4) * 12], [tip.x + Math.cos(a - 2.4) * 12, tip.y + Math.sin(a - 2.4) * 12]], "#ffd27a");
+    const w = at(0.8);
+    const face = ["sur", "este", "norte", "oeste"][q.face];
+    label(g, q.name, w.x, w.y - 9, 16, "#ffe2a0", "center");
+    label(g, `${String(q.distanceLy).replace(".", ",")} años luz · cara ${face}`, w.x, w.y + 10, 13, "#e8dcc0", "center");
+  }
   label(g, c.title, cx, oy + 64, 46, "#ffe9a8", "center");
   label(g, c.subtitle, cx, oy + 108, 20, "#e8dcc0", "center");
-  const words = c.scaleNote.split(" ");
-  const half = Math.ceil(words.length / 2);
-  label(g, words.slice(0, half).join(" "), cx, oy + SKY_CELL - 76, 16, "#c9c2b0", "center");
-  label(g, words.slice(half).join(" "), cx, oy + SKY_CELL - 54, 16, "#c9c2b0", "center");
-}
-
-/** The Milky Way face on in its cell, Sagittarius A* at its middle as the EHT saw it. */
-function drawMilkyWay(g: G, ox: number, oy: number) {
-  const m = milkyWay();
-  const ppm = MW_CELL / (2 * MILKY.r);
-  const cx = ox + MW_CELL / 2;
-  const cy = oy + MW_CELL / 2;
-  const X = (x: number) => cx + x * ppm;
-  const Y = (y: number) => cy - y * ppm;
-  spaceDisc(g, cx, cy, MW_CELL / 2, ppm, 99);
-  const halo = g.createRadialGradient(cx, cy, 0, cx, cy, (MILKY.diameterLy / 2 / MILKY.lyPerM) * ppm);
-  halo.addColorStop(0, "rgba(255,226,170,0.55)");
-  halo.addColorStop(0.35, "rgba(170,180,230,0.18)");
-  halo.addColorStop(1, "rgba(0,0,0,0)");
-  g.fillStyle = halo;
-  g.fillRect(ox, oy, MW_CELL, MW_CELL);
-  const r = rng(2026);
-  for (const a of m.arms) {
-    const pts = a.pts.map((p) => [X(p.x), Y(p.y)] as const);
-    const w = a.major ? 1 : a.id === "orion" ? 0.45 : 0.7;
-    line(g, pts, 26 * w, a.major ? "rgba(170,190,255,0.18)" : "rgba(220,170,200,0.14)");
-    line(g, pts, 9 * w, a.major ? "rgba(210,220,255,0.35)" : "rgba(235,200,220,0.28)");
-    for (let i = 0; i < pts.length * 6 * w; i++) {
-      const [x, y] = pts[Math.floor(r() * pts.length)]!;
-      disc(g, x + (r() - 0.5) * 22 * w, y + (r() - 0.5) * 22 * w, 0.6 + r() * 1.2, r() < 0.15 ? "rgba(255,150,190,0.9)" : "rgba(230,236,255,0.85)");
-    }
-    const mid = a.pts[Math.floor(a.pts.length * (a.id === "orion" ? 0.15 : 0.72))]!;
-    label(g, a.name, X(mid.x), Y(mid.y) - 10, a.id === "orion" ? 11 : 14, a.major ? "#dfe6ff" : "#f0d4e4", "center");
-  }
-  // The bar and the bulge.
-  const [b0, b1] = m.bar;
-  line(g, [[X(b0.x), Y(b0.y)], [X(b1.x), Y(b1.y)]], 26, "rgba(255,214,150,0.5)");
-  const bulge = g.createRadialGradient(cx, cy, 0, cx, cy, 40);
-  bulge.addColorStop(0, "rgba(255,236,190,0.95)");
-  bulge.addColorStop(1, "rgba(255,200,130,0)");
-  g.fillStyle = bulge;
-  g.beginPath();
-  g.arc(cx, cy, 40, 0, Math.PI * 2);
-  g.fill();
-  // Sagittarius A*: a black shadow in an orange ring with three bright knots (EHT, 2022), out of scale.
-  const R = m.sgrA.r * ppm;
-  disc(g, cx, cy, R * 1.7, "#05030a");
-  const ring = g.createRadialGradient(cx, cy, R * 0.55, cx, cy, R * 1.25);
-  ring.addColorStop(0, "rgba(0,0,0,0)");
-  ring.addColorStop(0.35, "#c2410c");
-  ring.addColorStop(0.6, "#fb923c");
-  ring.addColorStop(1, "rgba(120,30,0,0)");
-  g.fillStyle = ring;
-  g.beginPath();
-  g.arc(cx, cy, R * 1.25, 0, Math.PI * 2);
-  g.fill();
-  for (const a of [0.6, 2.5, 4.4]) disc(g, cx + Math.cos(a) * R * 0.9, cy - Math.sin(a) * R * 0.9, R * 0.28, "rgba(255,220,150,0.9)");
-  disc(g, cx, cy, R * 0.5, "#000");
-  label(g, "Sagitario A*", cx, cy + R * 1.7 + 14, 19, "#ffd9a0", "center");
-  label(g, "4,3 millones de soles", cx, cy + R * 1.7 + 34, 14, "#e8cfa8", "center");
-  // The Sun, towards the north face.
-  const sx = X(m.sun.x);
-  const sy = Y(m.sun.y);
-  g.strokeStyle = "#ffe066";
-  g.lineWidth = 2;
-  g.beginPath();
-  g.arc(sx, sy, 7, 0, Math.PI * 2);
-  g.stroke();
-  disc(g, sx, sy, 2.6, "#ffe066");
-  label(g, "Sol · 27 000 años luz", sx + 10, sy, 15, "#ffe9a8");
-  label(g, "Vía Láctea", cx, oy + 40, 26, "#ffe9a8", "center");
-  label(g, "100 000 años luz", cx, oy + MW_CELL - 30, 16, "#e8dcc0", "center");
+  // In the window's two lower corners (still on its face): the scale, and why it is so big.
+  wrap(g, c.scaleNote, 250, 15).forEach((t, i, all) => label(g, t, ox + 18, oy + SKY_CELL - 24 - (all.length - 1 - i) * 19, 15, "#c9c2b0", "left"));
+  wrap(g, c.zoom, 250, 15).forEach((t, i, all) => label(g, t, ox + SKY_CELL - 18, oy + SKY_CELL - 24 - (all.length - 1 - i) * 19, 15, "#ffe2a0", "right"));
 }
 
 /**
- * The sky of the roof as ONE mesh on ONE atlas (null without a canvas: tests, the server): a dark disc on each face with
- * its system, the Milky Way's cap round the apex. Unlit (it glows a little on the panels, seen from ~1 km under it).
+ * The sky's surface, with no texture (it builds without a canvas): the walls from SKY.fromY to their top and the four
+ * faces to the apex, as one geometry whose uv is the sky's chart (data/cielo-nave.ts domePoint), tessellated finely
+ * enough for the chart's curve (40 rows a face).
  */
-export function buildSky(): THREE.Mesh | null {
+export function skySurface(rows = 40): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const put = (p: { x: number; y: number; z: number }) => {
+    pos.push(p.x, p.y, p.z);
+    const d = domePoint(p);
+    uv.push((1 + d.x) / 2, (1 + d.y) / 2);
+  };
+  const N = rows;
+  for (let face = 0; face < 4; face++) {
+    // Row j (0 the wall's top … N the apex) has N − j + 1 points across the face.
+    const at = (j: number, i: number) => {
+      const n = N - j;
+      const u = n === 0 ? 0 : (-1 + (2 * i) / n) * NAVE.half * (1 - j / N);
+      return facePoint(face, u, (j / N) * FACE_SLANT, 0);
+    };
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N - j; i++) {
+        put(at(j, i));
+        put(at(j, i + 1));
+        put(at(j + 1, i));
+        if (i < N - j - 1) {
+          put(at(j, i + 1));
+          put(at(j + 1, i + 1));
+          put(at(j + 1, i));
+        }
+      }
+    // The wall's band under it, from over the cornice to the top (the same points along its top edge).
+    for (let i = 0; i < N; i++) {
+      const u0 = (i / N) * 2 * NAVE.half;
+      const u1 = ((i + 1) / N) * 2 * NAVE.half;
+      const a = wallPoint(face, u0, SKY.fromY);
+      const b = wallPoint(face, u1, SKY.fromY);
+      const c = wallPoint(face, u1, NAVE.wallTopY);
+      const d = wallPoint(face, u0, NAVE.wallTopY);
+      for (const p of [a, b, c, a, c, d]) put(p);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+  return geo;
+}
+
+/** Where the sky is seen from the island in a direction of its chart (|c| ≤ 1): the hall's surface there, or null under the sky. */
+function skyHit(c: ChartPoint): THREE.Vector3 | null {
+  const th = Math.hypot(c.x, c.y) * ((DOME.thetaMaxDeg * Math.PI) / 180);
+  const h = Math.hypot(c.x, c.y) || 1;
+  const d = new THREE.Vector3((c.x / h) * Math.sin(th), Math.cos(th), (c.y / h) * Math.sin(th));
+  const E = DOME.eye;
+  const inside = (t: number) => {
+    const x = E.x + d.x * t;
+    const z = E.z + d.z * t;
+    return Math.abs(x - HOLLOW.x) < NAVE.half && Math.abs(z - HOLLOW.z) < NAVE.half && E.y + d.y * t < ceilingAt(x, z);
+  };
+  let lo = 0;
+  let hi = 4000;
+  for (let i = 0; i < 32; i++) {
+    const t = (lo + hi) / 2;
+    if (inside(t)) lo = t;
+    else hi = t;
+  }
+  const p = new THREE.Vector3(E.x, E.y, E.z).addScaledVector(d, lo - 0.6);
+  return p.y < SKY.fromY + 0.5 ? null : p;
+}
+
+/** A soft round dot (the stars' sprite). */
+function dotTexture(): THREE.Texture {
+  const c = document.createElement("canvas");
+  c.width = c.height = 32;
+  const g = c.getContext("2d")!;
+  puff(g, 16, 16, 16, "rgba(255,255,255,1)", "rgba(255,255,255,0.55)");
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/**
+ * The stars over the painted galaxy, as points (crisp from anywhere, one draw call each): faint ones thick along the arms
+ * and the disc, a few bright ones everywhere. `n` faint, `bright`.
+ */
+function buildStars(n: number, bright: number): THREE.Points[] {
+  const m = milkyWay();
+  const r = rng(4242);
+  // Every 400 ly of every arm alike (a short arm, as Orion's, gets few: they would crowd round the Sun).
+  const along = m.arms.flatMap((a) => armSamples(a.pts, 400).map((q) => ({ q, w: armWidth(a.id, a.major) })));
+  const pick = (): ChartPoint => {
+    const t = r();
+    if (t < 0.55) {
+      const { q, w } = along[Math.floor(r() * along.length)]!;
+      return { x: (q.x + gauss(r) * 0.45 * w) * DOME_PER_LY, y: (q.y + gauss(r) * 0.45 * w) * DOME_PER_LY };
+    }
+    if (t < 0.8) {
+      const d = Math.min(60_000, -11_000 * Math.log(Math.max(1e-6, r())));
+      const a = r() * Math.PI * 2;
+      return { x: Math.cos(a) * d * DOME_PER_LY, y: Math.sin(a) * d * DOME_PER_LY };
+    }
+    const d = Math.sqrt(r());
+    const a = r() * Math.PI * 2;
+    return { x: Math.cos(a) * d, y: Math.sin(a) * d };
+  };
+  const tints = [0xcfdcff, 0xf4f6ff, 0xfff1dc, 0xffd9b0, 0xaec6ff];
+  const make = (count: number, size: number, name: string, map: THREE.Texture) => {
+    const pos: number[] = [];
+    const col: number[] = [];
+    const c = new THREE.Color();
+    while (pos.length < count * 3) {
+      const p = skyHit(pick());
+      if (!p) continue;
+      pos.push(p.x, p.y, p.z);
+      c.setHex(tints[Math.floor(r() * tints.length)]!).multiplyScalar(0.55 + r() * 0.45);
+      col.push(c.r, c.g, c.b);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size, sizeAttenuation: false, vertexColors: true, map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+    pts.name = name;
+    return pts;
+  };
+  const dot = dotTexture();
+  return [make(n, 2, "nave-estrellas", dot), make(bright, 4, "nave-estrellas-brillantes", dot)];
+}
+
+/**
+ * The hall's sky (null without a canvas: tests, the server): ONE surface from over the murals' cornice to the apex with
+ * the Milky Way painted on one canvas (its chart from the island), the four systems on one atlas over it (transparent:
+ * no disc), and the stars as two point clouds. Four draw calls; unlit, unfogged (it is space).
+ */
+export function buildSky(): THREE.Group | null {
   if (typeof document === "undefined") return null;
-  const W = 2 * SKY_CELL + MW_CELL;
-  const H = 2 * SKY_CELL;
+  const group = new THREE.Group();
+  group.name = "nave-cielo";
+  // The galaxy.
+  const gc = document.createElement("canvas");
+  gc.width = gc.height = DOME_PX;
+  const gg = gc.getContext("2d");
+  if (!gg) return null;
+  drawGalaxy(gg);
+  const gt = new THREE.CanvasTexture(gc);
+  gt.colorSpace = THREE.SRGBColorSpace;
+  gt.anisotropy = 4;
+  const surface = new THREE.Mesh(skySurface(), new THREE.MeshBasicMaterial({ map: gt, side: THREE.DoubleSide, fog: false }));
+  surface.name = "nave-cielo-via-lactea";
+  group.add(surface);
+  // The systems, one a face, over it.
+  const W = 2 * SKY_CELL;
   const cv = document.createElement("canvas");
-  cv.width = W;
-  cv.height = H;
-  const g = cv.getContext("2d");
-  if (!g) return null;
+  cv.width = cv.height = W;
+  const g = cv.getContext("2d")!;
   const charts = skyCharts();
   const cell = (i: number) => ({ ox: (i % 2) * SKY_CELL, oy: Math.floor(i / 2) * SKY_CELL });
   charts.forEach((c, i) => drawChart(g, cell(i).ox, cell(i).oy, c));
-  drawMilkyWay(g, 2 * SKY_CELL, 0);
   const U = (px: number) => px / W;
-  const Vv = (py: number) => 1 - py / H;
+  const Vv = (py: number) => 1 - py / W;
   const M = new Mesher();
-  const { s, r } = SKY.disc;
+  const { s, r } = SKY.window;
   charts.forEach((c, i) => {
     const { ox, oy } = cell(i);
     const P = (u: number, v: number) => V3(facePoint(c.face, u, v));
     const uv = [U(ox), Vv(oy + SKY_CELL), U(ox + SKY_CELL), Vv(oy + SKY_CELL), U(ox + SKY_CELL), Vv(oy), U(ox), Vv(oy)];
     M.quad(P(-r, s - r), P(r, s - r), P(r, s + r), P(-r, s + r), uv);
   });
-  // The cap: four triangles from the apex to a square of side 2R in plan. Seen from under it with north up, east is on
-  // the left (as on a map of the sky): the canvas's x runs west, its top is north.
-  const R = MILKY.r;
-  const at = (dx: number, dz: number) => {
-    const x = HOLLOW.x + dx;
-    const z = HOLLOW.z + dz;
-    return new THREE.Vector3(x, ceilingAt(x, z) - SKY.depth, z);
-  };
-  const mu = (dx: number, dz: number) => [U(2 * SKY_CELL + ((R - dx) / (2 * R)) * MW_CELL), Vv(((R - dz) / (2 * R)) * MW_CELL)] as const;
-  const sq: [number, number][] = [[-R, -R], [R, -R], [R, R], [-R, R]];
-  for (let k = 0; k < 4; k++) {
-    const [ax, az] = sq[k]!;
-    const [bx, bz] = sq[(k + 1) % 4]!;
-    const apex = at(0, 0);
-    M.quad(at(ax, az), at(bx, bz), apex, apex, [...mu(ax, az), ...mu(bx, bz), ...mu(0, 0), ...mu(0, 0)]);
-  }
-  const t = new THREE.CanvasTexture(cv);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide });
-  return M.mesh(m, "nave-cielo");
+  const st = new THREE.CanvasTexture(cv);
+  st.colorSpace = THREE.SRGBColorSpace;
+  st.anisotropy = 4;
+  st.premultiplyAlpha = true;
+  const sysMat = new THREE.MeshBasicMaterial({ map: st, transparent: true, premultipliedAlpha: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
+  // One pass (a transparent double-sided material is otherwise drawn twice).
+  sysMat.forceSinglePass = true;
+  const sys = M.mesh(sysMat, "nave-cielo-sistemas");
+  sys.renderOrder = 1;
+  group.add(sys);
+  for (const p of buildStars(12000, 900)) group.add(p);
+  return group;
 }

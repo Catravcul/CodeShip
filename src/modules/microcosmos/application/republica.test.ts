@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { blocked } from "@modules/aerial-sanctuary/domain/walk";
-import { academiaWorld, K, ruta, usarMicrocosmos, zonaAt } from "./mundo";
+import { academiaWorld, huella, K, ruta, usarMicrocosmos, zonaAt } from "./mundo";
 import { ACADEMIA, REPUBLICA as D } from "../data/microcosmos";
 import { MOTIONS } from "@modules/sanctuary-one/data/animaciones";
 import { procedureReto } from "@modules/sanctuary-one/application/challenges";
@@ -19,7 +19,11 @@ describe("the Republic, Plato's city (data/republica.ts, Berón 2026-11-29)", ()
     for (const m of [...D.EDIFICIOS.flatMap((b) => b.walls), ...D.PERIBOLO_MUROS]) for (const gp of m.gaps ?? []) expect(gp.to - gp.from).toBeGreaterThanOrEqual(1.2 - 1e-9);
     for (const c of [...D.ALTARES, ...D.COSAS_FUERA, ...D.EDIFICIOS.flatMap((b) => b.things)]) expect(inside(c.x, c.z), c.id).toBe(true);
     for (const l of D.LUGARES) expect(inside(l.x, l.z), l.id).toBe(true);
-    for (const b of D.EDIFICIOS) for (const c of b.things) expect(c.x - c.w / 2 >= b.x0 && c.x + c.w / 2 <= b.x1 && c.z - c.d / 2 >= b.z0 && c.z + c.d / 2 <= b.z1, c.id).toBe(true);
+    for (const b of D.EDIFICIOS)
+      for (const c of b.things) {
+        const f = huella(c);
+        expect(f.x0 >= b.x0 && f.x1 <= b.x1 && f.z0 >= b.z0 && f.z1 <= b.z1, c.id).toBe(true);
+      }
   });
   it("every way between two places is clear of walls and things", () => {
     const w = academiaWorld(false);

@@ -9,6 +9,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   mar, con sus dos inversiones reales, siempre dentro del huevo; nace con los brazos cortos que crecen después (nada
   encoge), baja a chorro por la boquilla igual que el del mar, flota con los brazos abiertos (no caídos) y ya no queda una
   caja invisible tras nacer (`docs/design/pulpo-gigante.md`, `docs/research/pulpo-desarrollo.md`).
+- **Microcosmos revisados y catálogo griego (T14)**: en la República y el Liceo ya se anda por su propio mundo (antes, por
+  los muros invisibles de la Academia), la biblioteca de Aristóteles tiene gradas y se llega a cada estantería; cada
+  puerta se cruza y cada mueble se alcanza (pruebas). Catálogo griego con fuentes (arquitectura, muebles, objetos,
+  colores, distribución de la casa de Olinto y del gimnasio) y salas amuebladas con él: casas de Olinto con su andrón de
+  siete klinai, biblioteca de nichos, talleres, dormitorios comunes, crianza.
 - **Galería en la portada**: «Galería de animales e insectos» bajo la lista de santuarios abre `?morfologia`, con «⌂» para
   volver; se gira y acerca como los mapas 3D (excepción de reglas.md §5.7, `map-gestures.ts`) (`docs/design/morfologia.md`).
 - **Insectos y animales con cara y huesos en las escenas (T9b)**: cerca de la cámara, los 17 insectos gigantes de la

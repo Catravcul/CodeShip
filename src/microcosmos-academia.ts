@@ -110,7 +110,8 @@ const TRAIN = ["uchikomi", "derribo", "golpear", "sombra", "salto"] as const;
 
 export class AcademiaMicro {
   readonly scene = new THREE.Scene();
-  private readonly world = academiaWorld();
+  /** Her walk world: built in the constructor, once her microcosm is set (a field initialiser ran before it). */
+  private readonly world: ReturnType<typeof academiaWorld>;
   private readonly walk: FreeWalk;
   private body: Body;
   private yaw = Math.PI;
@@ -164,6 +165,7 @@ export class AcademiaMicro {
   constructor(private readonly host: MicroHost, datos: MicroDatos = ACADEMIA) {
     D = datos;
     usarMicrocosmos(datos);
+    this.world = academiaWorld(true, datos);
     this.datos = datos;
     const s = this.scene;
     s.background = new THREE.Color(D.CIELO);

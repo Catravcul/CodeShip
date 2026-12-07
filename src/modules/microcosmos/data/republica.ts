@@ -16,6 +16,8 @@ import type { Procedure, RetoKind, Reward } from "@modules/sanctuary-one/data/re
 import type { PasoHistoria } from "../domain/historia";
 import type { Tramo } from "../domain/vida";
 import { g, room, thing, W, colonnade, type Cosa, type Edificio, type Fuente, type Lugar, type Persona, type Realidad, type Sala } from "./academia";
+import { casaOlinto, casaRect } from "./casa-olinto";
+import { pieza, sala, type PiezaId } from "./catalogo-griego";
 import type { MicroDatos } from "./tipos";
 
 const R = (passage: string): string => `Platón, República ${passage}`;
@@ -41,23 +43,22 @@ const MUROS = [
   W("z", MURO.x1, MURO.z0, MURO.z1, MURO.h, undefined, MURO.t),
 ];
 
-/** A plain rectangular building: its four walls (with their doors), rooms and things. */
-type Puerta = { readonly side: "x0" | "x1" | "z0" | "z1"; readonly from: number; readonly to: number };
-export function casaRect(o: Omit<Edificio, "walls"> & { readonly door: Puerta | readonly Puerta[]; readonly inner?: Edificio["walls"] }): Edificio {
-  const h = o.wallH;
-  const doors: readonly Puerta[] = Array.isArray(o.door) ? o.door : [o.door as Puerta];
-  const gap = (side: Puerta["side"]) => {
-    const gs = doors.filter((d) => d.side === side).map((d) => g(d.from, d.to));
-    return gs.length ? gs : undefined;
-  };
-  const { door: _door, inner, ...rest } = o;
-  return {
-    ...rest,
-    walls: [W("x", o.z0, o.x0, o.x1, h, gap("z0")), W("x", o.z1, o.x0, o.x1, h, gap("z1")), W("z", o.x0, o.z0, o.z1, h, gap("x0")), W("z", o.x1, o.z0, o.z1, h, gap("x1")), ...(inner ?? [])],
-  };
-}
+const q = Math.PI / 2;
 
 // --- The guardians' camp: their common dormitories, the common mess and the armoury (III 415d–417b) -------------------
+/** A common dormitory: eight beds in two rows, common chests at their feet, a brazier, a lamp, pegs for the cloaks. */
+function dormitorio(n: string, x0: number): Cosa[] {
+  const xs = [2, 8, 14, 20].map((d) => x0 + d);
+  return [
+    ...xs.flatMap((x, i) => [pieza("cama", `cama-${n}-${i}`, x, -117, { label: "Lecho de campaña" }), pieza("cama", `cama-${n}-${i + 4}`, x, -105, { label: "Lecho de campaña" })]),
+    pieza("kibotos", `arcon-${n}-1`, xs[0]!, -115.5, { label: "Arcón común de la ropa (sin nada propio: III 416d)" }),
+    pieza("kibotos", `arcon-${n}-2`, xs[2]!, -115.5, { label: "Arcón común de la ropa" }),
+    pieza("kibotos", `arcon-${n}-3`, xs[1]!, -106.6, { label: "Arcón común de las mantas" }),
+    pieza("kibotos", `arcon-${n}-4`, xs[3]!, -106.6, { label: "Arcón común de las mantas" }),
+    pieza("brasero", `brasero-${n}`, x0 + 11, -112.5),
+    pieza("lampadario", `lampara-${n}`, x0 + 24.4, -119.4),
+  ];
+}
 const CUARTEL: Edificio = casaRect({
   id: "cuartel",
   label: "Campamento de los guardianes",
@@ -73,22 +74,32 @@ const CUARTEL: Edificio = casaRect({
   door: [{ side: "z1", from: -106, to: -104 }, { side: "z1", from: -81, to: -79 }],
   inner: [W("x", -100, -120, -70, 4.5, [g(-106, -104), g(-81, -79)]), W("z", -90, -100, -80, 4.5), W("z", -95, -120, -100, 4.5)],
   rooms: [
-    room("cuartel-dormitorio", "Dormitorio común (oeste)", -120, -95, -120, -100),
-    room("cuartel-dormitorio-2", "Dormitorio común (este)", -95, -70, -120, -100),
-    room("cuartel-syssition", "Mesa común (syssition)", -120, -90, -100, -80),
-    room("cuartel-armeria", "Armería", -90, -70, -100, -80),
+    sala("dormitorio-comun", "cuartel-dormitorio", "Dormitorio común (oeste)", -120, -95, -120, -100),
+    sala("dormitorio-comun", "cuartel-dormitorio-2", "Dormitorio común (este)", -95, -70, -120, -100),
+    sala("comedor-comun", "cuartel-syssition", "Mesa común (syssition)", -120, -90, -100, -80),
+    sala("armeria", "cuartel-armeria", "Armería", -90, -70, -100, -80),
   ],
   things: [
-    ...Array.from({ length: 8 }, (_, i) => thing(`cama-o-${i}`, "Lecho de campaña", "cama", -118 + (i % 4) * 6, -117 + Math.floor(i / 4) * 12, 0.9, 2, 0.4)),
-    ...Array.from({ length: 8 }, (_, i) => thing(`cama-e-${i}`, "Lecho de campaña", "cama", -93 + (i % 4) * 6, -117 + Math.floor(i / 4) * 12, 0.9, 2, 0.4)),
-    thing("mesa-comun-1", "Mesa larga de la comida común", "mesa", -113, -92, 10, 1.2, 0.8),
-    thing("mesa-comun-2", "Mesa larga de la comida común", "mesa", -113, -87, 10, 1.2, 0.8),
-    thing("bancos-comun-1", "Banco corrido", "banco", -113, -93.4, 10, 0.5, 0.45, { solid: false }),
-    thing("bancos-comun-2", "Banco corrido", "banco", -113, -85.6, 10, 0.5, 0.45, { solid: false }),
-    thing("hogar-comun", "Hogar de la cocina común", "hogar", -94, -98.6, 2, 1, 0.6),
-    thing("tinajas-comun", "Tinajas: cebada, aceite, vino (lo que dan los labradores)", "anforas", -118, -98.6, 3, 1.2, 1.2),
-    thing("lanzas", "Lanzas y escudos (hoplon)", "estante", -71, -90, 0.6, 16, 2),
-    thing("armaduras", "Corazas y grebas", "estante", -89, -96, 0.6, 6, 1.8),
+    ...dormitorio("o", -120),
+    ...dormitorio("e", -95),
+    pieza("estante", "mantos-o", -119.55, -110, { rot: q, label: "Clavijas con los mantos y los sombreros" }),
+    pieza("estante", "mantos-e", -70.45, -110, { rot: q, label: "Clavijas con los mantos y los sombreros" }),
+    pieza("mesa-trabajo", "mesa-comun-1", -113, -92, { w: 10, d: 1.2, label: "Mesa larga de la comida común" }),
+    pieza("mesa-trabajo", "mesa-comun-2", -113, -87, { w: 10, d: 1.2, label: "Mesa larga de la comida común" }),
+    pieza("banco", "bancos-comun-1", -113, -93.4, { w: 10, solid: false, label: "Banco corrido" }),
+    pieza("banco", "bancos-comun-2", -113, -85.6, { w: 10, solid: false, label: "Banco corrido" }),
+    pieza("hogar", "hogar-comun", -94, -98.6, { w: 2, d: 1, h: 0.6, label: "Hogar de la cocina común" }),
+    pieza("mesa-trabajo", "mesa-cocina-comun", -98.5, -97.5, { label: "Mesa de la cocina común" }),
+    pieza("pithos", "tinajas-comun", -118, -98.6, { w: 3, d: 1.2, h: 1.2, label: "Tinajas: cebada, aceite, vino (lo que dan los labradores)" }),
+    pieza("hidria", "hidria-comun", -96, -82),
+    pieza("estante", "vajilla-comun", -119.55, -90, { rot: q, label: "Estante con los cuencos y las copas de todos" }),
+    pieza("lampadario", "lampara-comun", -91, -81),
+    pieza("estante", "lanzas", -71, -90, { w: 0.6, d: 16, h: 2, label: "Lanzas y escudos (hoplon)" }),
+    pieza("estante", "armaduras", -89, -96, { w: 0.6, d: 6, h: 1.8, label: "Corazas y grebas" }),
+    pieza("kibotos", "arcon-cascos", -85, -98.9, { label: "Arcón de los cascos y las grebas" }),
+    pieza("mesa-trabajo", "mesa-afilar", -84, -90, { label: "Mesa de afilar, con la piedra y el aceite" }),
+    pieza("diphros", "taburete-armeria", -84, -89),
+    pieza("estante", "arcos", -89.55, -86, { rot: q, w: 2.4, label: "Arcos, aljabas y hondas" }),
   ],
 });
 
@@ -114,19 +125,31 @@ const GIMNASIO: Edificio = {
     W("z", -16, -124, -90, 5, [g(-108, -104)]),
   ],
   rooms: [
-    room("gimnasio-vestuario", "Vestuario y sala del aceite", -50, -10, -130, -124),
-    room("gimnasio-banos", "Baños", -16, -10, -124, -90),
+    sala("vestuario", "gimnasio-vestuario", "Vestuario y sala del aceite", -50, -10, -130, -124),
+    sala("banos-gimnasio", "gimnasio-banos", "Baños", -16, -10, -124, -90),
     room("gimnasio-portico", "Pórtico", -50, -16, -124, -90),
   ],
   courts: [room("gimnasio-patio", "Patio de arena", -44, -22, -118, -96)],
   columns: [...colonnade(-44, -118, -22, -118, 8, 0.55, 4.6), ...colonnade(-44, -96, -22, -96, 8, 0.55, 4.6), ...colonnade(-44, -115.25, -44, -98.75, 6, 0.55, 4.6), ...colonnade(-22, -115.25, -22, -98.75, 6, 0.55, 4.6)],
   things: [
-    thing("gim-bancos", "Bancos del vestuario", "banco", -30, -129, 20, 0.5, 0.45),
-    thing("gim-aceite", "Ánforas de aceite", "anforas", -46, -128.6, 3, 1, 0.9),
+    pieza("banco", "gim-bancos", -31, -129, { w: 14, label: "Bancos del vestuario" }),
+    pieza("estante", "gim-perchas", -20, -129.55, { w: 3, label: "Clavijas para la ropa" }),
+    pieza("estrigilos", "gim-estrigilos", -14, -129.6),
+    pieza("kibotos", "gim-arcon", -40, -124.8, { label: "Arcón de las toallas y los mantos" }),
+    ...[-36, -26].map((x, i) => pieza("diphros", `gim-taburete-${i}`, x, -127.5)),
+    pieza("anforas", "gim-aceite", -46, -128.6, { w: 3, d: 1, h: 0.9, label: "Ánforas de aceite" }),
     thing("gim-foso", "Foso de arena (la lucha)", "foso", -33, -107, 6, 4, 0.05, { solid: false }),
-    thing("gim-pila-1", "Pila para lavarse", "pila", -11, -112, 1, 1, 0.9),
-    thing("gim-pila-2", "Pila para lavarse", "pila", -11, -100, 1, 1, 0.9),
-    thing("gim-pesas", "Pesas de salto, discos y jabalinas", "estante", -49.2, -108, 1, 8, 1.6),
+    pieza("louterion", "gim-pila-1", -11, -118),
+    pieza("louterion", "gim-pila-2", -11, -112),
+    pieza("louterion", "gim-pila-3", -11, -100),
+    pieza("louterion", "gim-pila-4", -11, -94),
+    pieza("hidria", "gim-hidria", -15.3, -96),
+    pieza("lekane", "gim-lekane", -13, -121),
+    pieza("pesas", "gim-pesas", -49.2, -108, { d: 8, label: "Pesas de salto, discos y jabalinas" }),
+    pieza("korykos", "gim-saco", -47, -100, { y: 0.6 }),
+    pieza("kibotos", "gim-polvo", -48.5, -120, { rot: q, label: "Arca del polvo fino (para no resbalar)" }),
+    pieza("estatua", "gim-hermes", -48.5, -92, { label: "Estatua de Hermes, dios de la palestra" }),
+    pieza("herma", "gim-herma", -34.5, -91.2),
   ],
 };
 
@@ -144,12 +167,16 @@ const MUSICA: Edificio = casaRect({
   painted: true,
   fuente: F(`${R("II 376e–III 403c (música para el alma; lira, cítara y siringa, no el aulós; los modos dorio y frigio)")}. El aula: como las escuelas de los vasos áticos (copa de Duris, ~485 a. C.), supuesto`),
   door: { side: "z1", from: 11, to: 13 },
-  rooms: [room("musica", "Escuela de música", 0, 24, -125, -100)],
+  rooms: [sala("aula", "musica", "Escuela de música", 0, 24, -125, -100)],
   things: [
-    ...Array.from({ length: 4 }, (_, i) => thing(`musica-banco-${i}`, "Banco de los alumnos", "banco", 12, -116 + i * 3.5, 14, 0.5, 0.45, { solid: false })),
-    thing("musica-silla", "Silla del maestro (klismos)", "silla", 12, -122.5, 0.6, 0.6, 0.9, { solid: false }),
-    thing("liras", "Liras y cítaras colgadas", "estante", 1, -112, 0.4, 12, 1.8),
-    thing("musica-rollos", "Rollos de Homero y Hesíodo, los que se pueden contar", "rollos", 23, -112, 0.5, 6, 2),
+    ...Array.from({ length: 4 }, (_, i) => pieza("banco", `musica-banco-${i}`, 12, -116 + i * 3.5, { w: 14, solid: false, label: "Banco de los alumnos" })),
+    pieza("klismos", "musica-silla", 12, -122.5, { label: "Silla del maestro (klismos)" }),
+    ...[8, 16].map((x, i) => pieza("diphros", `musica-taburete-${i}`, x, -121.5, { label: "Taburete del alumno que toca con el maestro" })),
+    pieza("estante", "liras", 1, -112, { w: 0.4, d: 12, h: 1.8, label: "Liras, cítaras y siringas colgadas" }),
+    pieza("armario", "musica-rollos", 23.3, -112, { rot: -q, w: 6, label: "Rollos de Homero y Hesíodo, los que se pueden contar" }),
+    pieza("tablillas", "musica-tablillas", 5, -123.6, { label: "Mesa con tablillas de cera y el estilo: las letras" }),
+    pieza("capsa", "musica-capsa", 22.5, -104),
+    pieza("lampadario", "musica-lampara", 0.6, -101),
   ],
 });
 
@@ -169,18 +196,27 @@ const CONSEJO: Edificio = casaRect({
   fuente: F(`${R("V 473c–d (los filósofos gobiernan); VII 521c–541b (sus estudios y edades)")}. El edificio, como un bouleuterion con biblioteca: supuesto`),
   door: { side: "z1", from: 49, to: 51 },
   inner: [W("z", 60, -130, -100, 5.5, [g(-116, -114)])],
-  rooms: [room("consejo-sala", "Sala del consejo y de la dialéctica", 40, 60, -130, -100), room("consejo-biblioteca", "Biblioteca y sala de estudio", 60, 80, -130, -100)],
+  rooms: [sala("consejo", "consejo-sala", "Sala del consejo y de la dialéctica", 40, 60, -130, -100), sala("biblioteca", "consejo-biblioteca", "Biblioteca y sala de estudio", 60, 80, -130, -100)],
   things: [
     ...Array.from({ length: 7 }, (_, i) => {
       const a = Math.PI + Math.PI * (i / 6);
-      return thing(`consejo-banco-${i}`, "Banco del consejo", "banco", 50 + Math.cos(a) * 6, -118 + Math.sin(a) * -6, 2.6, 0.6, 0.45, { rot: -a + Math.PI / 2, solid: false });
+      return pieza("banco", `consejo-banco-${i}`, 50 + Math.cos(a) * 6, -118 + Math.sin(a) * -6, { w: 2.6, d: 0.6, rot: -a + Math.PI / 2, solid: false, label: "Banco del consejo" });
     }),
+    pieza("thronos", "consejo-sillon", 50, -125.5, { label: "Sillón del que preside (thronos)" }),
     thing("consejo-ley", "Tablas de las leyes", "estela", 50, -129, 1.4, 0.4, 2),
-    thing("biblio-rollos-1", "Rollos: aritmética y geometría", "rollos", 66, -129.2, 4, 0.5, 2.1),
-    thing("biblio-rollos-2", "Rollos: astronomía y armonía", "rollos", 74, -129.2, 4, 0.5, 2.1),
-    thing("biblio-mesa-1", "Mesa con tablillas de cálculo", "mesa", 66, -118, 2.4, 1, 0.8),
-    thing("biblio-mesa-2", "Mesa con el monocordio (las razones de la armonía)", "mesa", 74, -118, 2.4, 1, 0.8),
-    thing("biblio-esfera", "Esfera de los astros", "basa", 70, -108, 1, 1, 1.2),
+    pieza("lampadario", "consejo-lampara-1", 41, -129),
+    pieza("lampadario", "consejo-lampara-2", 59, -129),
+    // The library: cases of pigeonholes round the walls and one of two faces in the middle (Villa of the Papyri).
+    ...[64, 70, 76].map((x, i) => pieza("armario", `biblio-rollos-${i + 1}`, x, -129.5, { label: ["Rollos: aritmética y geometría", "Rollos: astronomía y armonía", "Rollos: los diálogos y las leyes"][i]! })),
+    ...[-124, -118, -108].map((z, i) => pieza("armario", `biblio-rollos-e${i + 1}`, 79.5, z, { rot: -q, label: "Rollos de las otras ciudades: sus leyes y su historia" })),
+    pieza("armario-doble", "biblio-central", 70, -122, { label: "Armario de rollos de dos caras" }),
+    pieza("tablillas", "biblio-mesa-1", 66, -113, { label: "Mesa con tablillas de cálculo y el ábaco" }),
+    pieza("tablillas", "biblio-mesa-2", 74, -113, { label: "Mesa con el monocordio (las razones de la armonía) y rollos abiertos" }),
+    ...[64.8, 67.2, 72.8, 75.2].map((x, i) => pieza("klismos", `biblio-silla-${i}`, x, -112.1, { rot: Math.PI })),
+    thing("biblio-esfera", "Esfera de los astros", "basa", 70, -105, 1, 1, 1.2),
+    pieza("capsa", "biblio-capsa", 61, -126.5),
+    pieza("lampadario", "biblio-lampara-1", 61, -101),
+    pieza("lampadario", "biblio-lampara-2", 79, -101),
   ],
 });
 
@@ -199,18 +235,28 @@ const CRIANZA: Edificio = casaRect({
   fuente: F(`${R("V 460c–d (los hijos de los guardianes, criados en común por nodrizas en una parte aparte de la ciudad; las madres dan el pecho sin saber a quién)")}. La planta, una casa de patio grande: supuesto (${ARQ.olinto})`),
   door: { side: "x0", from: -45, to: -41 },
   inner: [W("x", -55, 95, 135, 4, [g(104, 106), g(124, 126)]), W("z", 115, -55, -30, 4, [g(-44, -40)])],
-  rooms: [room("crianza-cunas", "Sala de las cunas", 95, 135, -70, -55), room("crianza-lactancia", "Sala de las nodrizas", 95, 115, -55, -30)],
+  rooms: [sala("cunas", "crianza-cunas", "Sala de las cunas", 95, 135, -70, -55), sala("nodrizas", "crianza-lactancia", "Sala de las nodrizas", 95, 115, -55, -30)],
   courts: [room("crianza-patio", "Patio de juegos", 115, 135, -55, -30)],
   things: [
-    ...Array.from({ length: 12 }, (_, i) => thing(`cuna-${i}`, "Cuna", "cama", 98 + (i % 6) * 6.5, -66 + Math.floor(i / 6) * 6, 0.6, 1, 0.5)),
-    thing("lact-sillas", "Sillas de las nodrizas", "banco", 105, -32, 16, 0.6, 0.45, { solid: false }),
-    thing("lact-hogar", "Hogar (el agua tibia)", "hogar", 112, -53.8, 1.4, 0.8, 0.5),
-    thing("lact-vasos", "Biberones de barro (guttus) y cuencos", "mesa", 100, -50, 2, 0.8, 0.8),
+    ...[98, 101, 109, 112, 119, 130].flatMap((x, i) => [pieza("cuna", `cuna-${i}`, x, -68), pieza("cuna", `cuna-${i + 6}`, x, -64)]),
+    ...[99.5, 110.5, 120.5].map((x, i) => pieza("diphros", `cunas-taburete-${i}`, x, -66, { label: "Taburete de la nodriza" })),
+    pieza("kibotos", "cunas-arcon-1", 134.45, -60, { rot: q, label: "Arcón de las mantillas" }),
+    pieza("kibotos", "cunas-arcon-2", 134.45, -66, { rot: q, label: "Arcón de las mantillas" }),
+    pieza("brasero", "cunas-brasero", 116, -60),
+    pieza("lampadario", "cunas-lampara-1", 96, -56.5),
+    pieza("lampadario", "cunas-lampara-2", 134, -56.5),
+    pieza("banco", "lact-sillas", 105, -32, { w: 16, d: 0.6, solid: false, label: "Banco de las nodrizas" }),
+    pieza("hogar", "lact-hogar", 112, -53.8, { d: 0.8, label: "Hogar (el agua tibia)" }),
+    pieza("mesa-trabajo", "lact-vasos", 100, -50, { w: 2, d: 0.8, label: "Biberones de barro (guttus) y cuencos" }),
+    pieza("telar", "lact-telar", 95.5, -36, { rot: q, label: "Telar de las nodrizas" }),
+    ...[97, 99, 104].map((x, i) => pieza("diphros", `lact-taburete-${i}`, x, i ? -34 : -36)),
+    pieza("hidria", "lact-hidria", 113.5, -31),
+    pieza("kiste", "lact-lana", 97.2, -38.5),
+    pieza("kibotos", "lact-arcon", 108, -54.4, { label: "Arcón de las ropas de los niños" }),
     thing("patio-juegos", "Tabas, aros y trompos", "arca", 125, -35, 1.6, 1, 0.5),
-    thing("patio-pila", "Pila de agua", "pila", 132, -52, 1, 1, 0.8),
+    pieza("louterion", "patio-pila", 132, -52, { label: "Pila de agua" }),
   ],
 });
-
 // --- The cave (VII 514a–517a): inside his mind, built ------------------------------------------------------------------
 const CUEVA: Edificio = {
   id: "cueva",
@@ -259,7 +305,15 @@ const STOA: Edificio = {
   walls: [W("x", -28, -35, 35, 6), W("z", -35, -28, -15, 6), W("z", 35, -28, -15, 6)],
   rooms: [room("stoa", "Stoa (pórtico)", -35, 35, -28, -15)],
   columns: colonnade(-33, -15.6, 33, -15.6, 16, 0.7, 5.6),
-  things: [thing("stoa-banco", "Banco de la stoa", "banco", 0, -27.2, 60, 0.6, 0.45, { solid: false }), thing("stoa-pesas", "Pesos y medidas oficiales", "estante", -30, -27.4, 4, 0.5, 1.6)],
+  things: [
+    thing("stoa-banco", "Banco de la stoa", "banco", 0, -27.2, 60, 0.6, 0.45, { solid: false }),
+    thing("stoa-pesas", "Pesos y medidas oficiales", "estante", -30, -27.4, 4, 0.5, 1.6),
+    pieza("mesa-trabajo", "stoa-mesa", 20, -24, { label: "Mesa de los inspectores del mercado (agoranomoi)" }),
+    pieza("balanza", "stoa-balanza", 23, -24, { label: "Balanza oficial" }),
+    thing("stoa-leyes", "Estela con las leyes del mercado", "estela", -20, -27.3, 1.2, 0.4, 1.8),
+    pieza("lampadario", "stoa-lampara-1", -34.4, -16.5),
+    pieza("lampadario", "stoa-lampara-2", 34.4, -16.5),
+  ],
 };
 
 const TEMPLO: Edificio = {
@@ -276,19 +330,89 @@ const TEMPLO: Edificio = {
   stairs: [{ side: "x0", from: -6, to: 12 }],
   fuente: F(`${R("IV 427b–c (de los templos y los cultos decide Apolo de Delfos)")}. ${ARQ.templo}`),
   walls: [W("z", 52, -8, 14, 7, [g(1, 5)]), W("z", 64, -8, 14, 7), W("x", -8, 52, 64, 7), W("x", 14, 52, 64, 7)],
-  rooms: [room("templo", "Cella de Apolo", 52, 64, -8, 14), room("templo-pronaos", "Pórtico del templo", 48, 52, -8, 14)],
+  rooms: [sala("santuario", "templo", "Cella de Apolo", 52, 64, -8, 14), room("templo-pronaos", "Pórtico del templo", 48, 52, -8, 14)],
   columns: [{ x: 48.8, z: -4, d: 0.8, h: 6.6 }, { x: 48.8, z: 2, d: 0.8, h: 6.6 }, { x: 48.8, z: 8, d: 0.8, h: 6.6 }],
-  things: [thing("apolo", "Estatua de Apolo con la lira", "estatua", 62, 3, 1, 1, 3.2, { rot: -Math.PI / 2 }), thing("templo-lampara", "Lampadario", "lampadario", 54, -6, 0.3, 0.3, 1.4)],
+  things: [
+    thing("apolo", "Estatua de Apolo con la lira", "estatua", 62, 3, 1, 1, 3.2, { rot: -Math.PI / 2, cat: "estatua" }),
+    pieza("mesa-trabajo", "templo-ofrendas", 59.8, 3, { rot: q, label: "Mesa de las ofrendas (trapeza): tortas, frutos, incienso" }),
+    pieza("kibotos", "templo-tesoro", 62.5, -7.2, { label: "Cofre de las ofrendas (thesauros)" }),
+    pieza("anforas", "templo-exvotos", 58, 13.2, { w: 3, label: "Vasijas ofrecidas (exvotos)" }),
+    pieza("lampadario", "templo-lampara", 54, -6),
+    pieza("lampadario", "templo-lampara-2", 54, 12),
+  ],
 };
 
 // --- The producers: their workshops (II 370c–d) and two courtyard houses (they keep house and property, III 417a) ------
-const OFICIOS = [
-  { id: "herreria", label: "Herrería", kinds: [["hogar", "Fragua", 1.6, 1.2, 0.9], ["arca", "Yunque", 0.6, 0.5, 0.8], ["pila", "Pila de templar", 1, 0.8, 0.7]] },
-  { id: "alfareria", label: "Alfarería", kinds: [["molino", "Torno de alfarero", 0.9, 0.9, 0.6], ["hogar", "Horno", 2, 2, 1.6], ["anforas", "Vasijas secándose", 4, 1, 0.9]] },
-  { id: "telar", label: "Taller de tejer", kinds: [["telar", "Telar vertical", 2, 0.4, 2], ["telar", "Telar vertical", 2, 0.4, 2], ["arca", "Cestos de lana", 1.4, 0.8, 0.6]] },
-  { id: "zapateria", label: "Zapatería", kinds: [["mesa", "Mesa del zapatero, con hormas", 1.6, 0.8, 0.75], ["banco", "Banqueta", 1, 0.4, 0.45], ["estante", "Cueros y sandalias", 0.4, 3, 1.8]] },
-  { id: "carpinteria", label: "Carpintería", kinds: [["mesa", "Banco de carpintero", 2.4, 0.9, 0.85], ["estante", "Sierras, azuelas y barrenas", 0.4, 3, 1.8], ["arca", "Tablones", 3, 1, 0.5]] },
-] as const;
+type Puesto = readonly [PiezaId, string, number, number, Partial<Cosa>?];
+/** Each workshop's things (dx, dz from its north-west corner): the counter by the door, the work behind, the stores at the back. */
+const OFICIOS: readonly { id: string; label: string; cosas: readonly Puesto[] }[] = [
+  {
+    id: "herreria",
+    label: "Herrería",
+    cosas: [
+      ["fragua", "Fragua con su fuelle de piel", 3, 20],
+      ["yunque", "Yunque", 3, 16.5],
+      ["diphros", "Taburete del herrero", 4.6, 15],
+      ["louterion", "Pila de templar", 10.5, 18],
+      ["estante", "Martillos, tenazas y limas colgados", 13.4, 14, { rot: q }],
+      ["kibotos", "Arcón del carbón", 11, 23],
+      ["mesa-trabajo", "Mostrador: puntas de lanza, hoces y rejas de arado", 10.5, 3],
+      ["balanza", "Balanza", 12.8, 3],
+    ],
+  },
+  {
+    id: "alfareria",
+    label: "Alfarería",
+    cosas: [
+      ["torno", "Torno de alfarero", 3, 10],
+      ["diphros", "Taburete del alfarero", 4.4, 10],
+      ["horno", "Horno de alfarero", 3, 21],
+      ["anforas", "Vasijas secándose", 10.5, 23.6],
+      ["kibotos", "Arca de la arcilla", 11, 14],
+      ["estante", "Vasos terminados: copas, platos, hidrias", 13.4, 9, { rot: q }],
+      ["mesa-trabajo", "Mostrador: vasos a la venta", 10.5, 3],
+    ],
+  },
+  {
+    id: "telar",
+    label: "Taller de tejer",
+    cosas: [
+      ["telar", "Telar vertical", 0.6, 10, { rot: q }],
+      ["telar", "Telar vertical", 0.6, 15, { rot: q }],
+      ["diphros", "Taburete de la tejedora", 1.7, 10],
+      ["diphros", "Taburete de la tejedora", 1.7, 15],
+      ["kiste", "Cesto de lana (kalathos)", 2.3, 12.5],
+      ["mesa-trabajo", "Mesa de cardar e hilar", 10.5, 12],
+      ["estante", "Ovillos y husos", 13.4, 17, { rot: q }],
+      ["kibotos", "Arcón de las telas", 12.8, 22],
+      ["mesa-trabajo", "Mostrador: mantos y túnicas", 10.5, 3],
+    ],
+  },
+  {
+    id: "zapateria",
+    label: "Zapatería",
+    cosas: [
+      ["mesa-trabajo", "Mesa del zapatero, con hormas y cuchillas", 3, 12],
+      ["diphros", "Taburete del zapatero", 3, 13.2],
+      ["lekane", "Barreño de remojar el cuero", 4, 18],
+      ["estante", "Cueros y sandalias", 13.4, 12, { rot: q, w: 3 }],
+      ["kibotos", "Arcón de los cueros", 11, 22],
+      ["mesa-trabajo", "Mostrador: sandalias y botas", 10.5, 3],
+    ],
+  },
+  {
+    id: "carpinteria",
+    label: "Carpintería",
+    cosas: [
+      ["mesa-trabajo", "Banco de carpintero", 3, 14, { w: 2.4, d: 0.9, h: 0.85 }],
+      ["diphros", "Taburete del carpintero", 3, 15.3],
+      ["estante", "Sierras, azuelas y barrenas", 13.4, 12, { rot: q }],
+      ["kibotos", "Tablones", 10.5, 22, { w: 3, d: 1, h: 0.5 }],
+      ["klismos", "Silla a medio hacer", 10.5, 9],
+      ["mesa-trabajo", "Mostrador: arcones, taburetes y ruedas", 10.5, 3],
+    ],
+  },
+];
 const TALLERES: Edificio = casaRect({
   id: "talleres",
   label: "Calle de los talleres",
@@ -302,41 +426,22 @@ const TALLERES: Edificio = casaRect({
   fuente: F(`${R("II 370c–d (carpinteros, herreros y muchos artesanos así)")}. Talleres en fila, como los del Cerámico y del ágora de Atenas: real (Camp 1986); su disposición aquí: supuesto`),
   door: OFICIOS.map((_, i) => ({ side: "z0" as const, from: -84 + i * 14, to: -82 + i * 14 })),
   inner: [-76, -62, -48, -34].map((x) => W("z", x, 50, 75, 4)),
-  rooms: OFICIOS.map((o, i) => room(`talleres-${o.id}`, o.label, -90 + i * 14, -76 + i * 14, 50, 75)),
-  things: OFICIOS.flatMap((o, i) => o.kinds.map(([kind, label, w, d, h], k) => thing(`${o.id}-${k}`, label, kind, -86 + i * 14 + k * 3.4, 66 + (k % 2) * 4, w, d, h))),
+  rooms: OFICIOS.map((o, i) => sala("taller", `talleres-${o.id}`, o.label, -90 + i * 14, -76 + i * 14, 50, 75)),
+  things: OFICIOS.flatMap((o, i) => [
+    ...o.cosas.map(([cat, label, dx, dz, more], k) => pieza(cat, `${o.id}-${k}`, -90 + i * 14 + dx, 50 + dz, { label, ...more })),
+    pieza("lampara", `${o.id}-lampara`, -90 + i * 14 + 0.6, 50.6),
+  ]),
 });
 
-function casaPatio(id: string, label: string, x0: number, who: string): Edificio {
-  const z0 = 50;
-  return casaRect({
-    id,
-    label,
-    x0,
-    x1: x0 + 18,
-    z0,
-    z1: z0 + 18,
-    floor: 0.15,
-    wallH: 4,
-    color: 0xd9c7a6,
-    painted: true,
-    fuente: F(`${ARQ.olinto}. ${R("III 417a y IV 419a (los productores tienen casa, tierras y familia)")}`, "supuesto"),
-    door: { side: "z0", from: x0 + 8, to: x0 + 10 },
-    inner: [W("x", z0 + 9, x0, x0 + 18, 4, [g(x0 + 4, x0 + 6), g(x0 + 13, x0 + 15)]), W("z", x0 + 9, z0 + 9, z0 + 18, 4)],
-    rooms: [room(`${id}-cocina`, `Cocina de ${who}`, x0, x0 + 9, z0 + 9, z0 + 18), room(`${id}-dormitorio`, `Dormitorio de ${who}`, x0 + 9, x0 + 18, z0 + 9, z0 + 18)],
-    courts: [room(`${id}-patio`, `Patio de ${who}`, x0, x0 + 18, z0, z0 + 9)],
-    things: [
-      thing(`${id}-hogar`, "Hogar", "hogar", x0 + 4.5, z0 + 17.2, 1.6, 1, 0.5),
-      thing(`${id}-molino`, "Molino de mano", "molino", x0 + 2, z0 + 13, 0.8, 0.5, 0.5),
-      thing(`${id}-mesa`, "Mesa", "mesa", x0 + 6, z0 + 12.5, 1.2, 1.6, 0.8),
-      thing(`${id}-cama-1`, "Cama", "cama", x0 + 11, z0 + 15, 1, 2, 0.5),
-      thing(`${id}-cama-2`, "Cama", "cama", x0 + 16, z0 + 15, 1, 2, 0.5),
-      thing(`${id}-pozo`, "Boca de la cisterna", "pozo", x0 + 3, z0 + 6, 0.9, 0.9, 0.7),
-      thing(`${id}-tinajas`, "Tinajas", "anforas", x0 + 3, z0 + 2, 3, 1, 1.1),
-    ],
-  });
-}
+/** The producers' houses: Olynthus's, 18 m a side (data/casa-olinto.ts). */
+const casaProductores = (id: string, label: string, x0: number, quien: string, extra: readonly Cosa[]) =>
+  casaOlinto({ id, label, x0, z0: 50, lado: 18, puerta: 9, quien, extra, fuente: F(`${ARQ.olinto}; la casa A vii 4 de Olinto (data/catalogo-griego.ts). ${R("III 417a y IV 419a (los productores tienen casa, tierras y familia)")}`, "supuesto") });
+const CASAS = [
+  casaProductores("casa-labrador", "Casa de una familia de labradores", 20, "los labradores", [pieza("estante", "casa-labrador-aperos", 37.55, 55, { rot: q, label: "Aperos: el arado, las hoces y las azadas" })]),
+  casaProductores("casa-artesano", "Casa de una familia de artesanos", 45, "los artesanos", [pieza("mesa-trabajo", "casa-artesano-mesa", 59.5, 54.5, { label: "Mesa del patio: la cestería de la familia" }), pieza("balanza", "casa-artesano-balanza", 61.6, 54.5)]),
+];
 
-const EDIFICIOS: readonly Edificio[] = [CUARTEL, GIMNASIO, MUSICA, CONSEJO, CRIANZA, CUEVA, STOA, TEMPLO, TALLERES, casaPatio("casa-labrador", "Casa de una familia de labradores", 20, "los labradores"), casaPatio("casa-artesano", "Casa de una familia de artesanos", 45, "los artesanos")];
+const EDIFICIOS: readonly Edificio[] = [CUARTEL, GIMNASIO, MUSICA, CONSEJO, CRIANZA, CUEVA, STOA, TEMPLO, TALLERES, ...CASAS.map((c) => c.edificio)];
 
 const LUGARES_ABIERTOS: readonly (Sala & { readonly ground: number; readonly fuente: Fuente })[] = [
   { ...room("agora", "Ágora", -40, 40, -15, 40), ground: 0xd8ccb0, fuente: F(`${ARQ.hipodamo}; ${R("II 371b–d")}`, "real") },
@@ -408,15 +513,7 @@ const LUGARES: readonly Lugar[] = [
   { id: "cueva-fuego", x: -120, z: -15, r: 2, region: "ciudad", path: [[0, 40], [-40, 32], [-125, 14], [-125, 7], [-125, -8], [-120, -15]] },
   { id: "cueva-fondo", x: -125, z: -33, r: 2, region: "ciudad", path: [[0, 40], [-40, 32], [-125, 14], [-125, 7], [-125, -8], [-114.5, -18], [-114.5, -26], [-125, -33]] },
   ...OFICIOS.map((o, i): Lugar => ({ id: `talleres-${o.id}`, x: -83 + i * 14, z: 62, r: 2, region: "ciudad", path: [[0, 40], [-83 + i * 14, 45], [-83 + i * 14, 51], [-83 + i * 14, 62]] })),
-  ...(["casa-labrador", "casa-artesano"] as const).flatMap((id, k): Lugar[] => {
-    const x0 = k ? 45 : 20;
-    const door: [number, number][] = [[0, 40], [x0 + 9, 45], [x0 + 9, 51]];
-    return [
-      { id: `${id}-patio`, x: x0 + 9, z: 55, r: 2, region: "ciudad", path: [...door, [x0 + 9, 55]] },
-      { id: `${id}-cocina`, x: x0 + 5, z: 63, r: 1.5, region: "ciudad", path: [...door, [x0 + 5, 55], [x0 + 5, 63]] },
-      { id: `${id}-dormitorio`, x: x0 + 14, z: 62, r: 1.5, region: "ciudad", path: [...door, [x0 + 14, 55], [x0 + 14, 62]] },
-    ];
-  }),
+  ...CASAS.flatMap((c) => c.lugares("ciudad", [[0, 40], [c.edificio.x0 + 9, 45]])),
   { id: "campos", x: -70, z: 132, r: 30, region: "campo", path: [[-20, 124], [-70, 132]] },
   { id: "redil", x: 50, z: 130, r: 8, region: "campo", path: [[20, 124], [32, 130], [50, 130]] },
   { id: "carro", x: 5, z: 140, r: 2, region: "campo", path: [[5, 140]] },

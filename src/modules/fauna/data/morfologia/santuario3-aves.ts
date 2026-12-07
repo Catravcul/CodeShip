@@ -114,7 +114,7 @@ const quebrantahuesos = aveS3({
   toracica: { l: 0.18, w: 0.14, h: 0.13 }, lumbar: { l: 0.08, w: 0.12, h: 0.11 }, pelvis: { l: 0.06, w: 0.1, h: 0.09 }, cola: { l: 0.04, w: 0.06, h: 0.03 },
   ala: [0.2, 0.24, 0.12], cuerda: [0.17, 0.17, 0.14], primaria: 0.71, punta: "dedos", rectriz: 0.42, formaCola: "cuna",
   patas: [0.08, 0.11, 0.085], grosorPata: 0.018, dedos: { largo: 0.06, garra: 0.02 },
-  paleta: { plumas: 0xd8a070, vientre: 0xd89860, remeras: 0x34302c, rectrices: 0x34302c, patas: 0x9a9088, pico: 0x5a5a5a, cabeza: 0xe8dcc8, mandibula: 0x5a5a5a, ojo: 0xf0e8c0, parpado: 0xe8dcc8, antifaz: 0x141210, anillo: 0xc02020, alas: 0x3a3632 },
+  paleta: { plumas: 0xd8a070, vientre: 0xd89860, remeras: 0x34302c, rectrices: 0x34302c, patas: 0x9a9088, pico: 0x5a5a5a, cabeza: 0xe8dcc8, mandibula: 0x5a5a5a, ojo: 0x9a1818, parpado: 0xe8dcc8, antifaz: 0x141210, anillo: 0xc02020, alas: 0x3a3632 },
   pupila: true,
   gestos: RAPAZ, paso: [1.2, supuesto("nuestro")], aleteo: [2, supuesto("nuestro: aletea poco, casi siempre planea")], amp: 0.45, planeo: { diedro: -0.02, barrido: 0.12 },
   marcha: ["planea horas a lo largo de los valles con las alas largas casi planas; anda poco y despacio", real(QH)],
@@ -124,7 +124,7 @@ const quebrantahuesos = aveS3({
     med("alas largas y estrechas; tarso de 8,8–10 cm (0,085 L)", real(QH)),
     med("frente crema y una banda negra por el ojo; cerdas negras bajo la barbilla, la barba", real(`${QH}: «bristles under the chin, which form a black beard»`)),
     med("el pecho naranja óxido, del barro rico en hierro en que se baña", real(QH)),
-    med("anillo rojo alrededor del ojo claro", supuesto("de fotos; la página no lo menciona")),
+    med("anillo rojo alrededor del ojo (dibujado rojo entero, para que se vea en la cabeza clara)", supuesto("de fotos; la página no lo menciona")),
   ],
   mas: [
     ...ojoAd("antifaz", 0.016, QH_K, 0.18, 0.75, [0.004, 0.014, 0.05], "antifaz"),

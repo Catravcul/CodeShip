@@ -307,7 +307,7 @@ const leopardo = ampliar(
     toracica: { l: 0.32, w: 0.2, h: 0.22 }, lumbar: { l: 0.245, w: 0.18, h: 0.19 }, pelvis: { l: 0.13, w: 0.18, h: 0.19 },
     cola: [0, 1, 2, 3, 4].map((i) => ({ l: 0.165, w: 0.085 - i * 0.002, h: 0.085 - i * 0.002 })),
     delanteras: [0.1, 0.12, 0.12, 0.1], traseras: [0.14, 0.15, 0.14], grosorPata: 0.05, plantigrado: false,
-    paleta: { pelo: 0xcfcac0, cabeza: 0xd4cfc4, hocico: 0xe0dcd2, nariz: 0x8a6a64, mandibula: 0xe8e4dc, pies: 0xd8d4ca, ojo: 0xa8b4a0, pupila: 0x050505, parpado: 0xc8c2b6, boca: 0x5a3030, lengua: 0xb06070, rosetas: 0x3e3a36, garras: 0x2a2420, vientre: 0xeeeae2, bigotes: 0xf0f0ea },
+    paleta: { pelo: 0xcfcac0, cabeza: 0xd4cfc4, hocico: 0xe0dcd2, nariz: 0x8a6a64, mandibula: 0xe8e4dc, pies: 0xd8d4ca, ojo: 0x5a6a50, pupila: 0x050505, parpado: 0xc8c2b6, boca: 0x5a3030, lengua: 0xb06070, rosetas: 0x3e3a36, garras: 0x2a2420, vientre: 0xeeeae2, bigotes: 0xf0f0ea },
     movimiento: mov(["andar", "correr", "trepar", "comer", "alerta", "calma"], [1.2, supuesto("nuestro")], ["camina por las crestas sobre los dedos (digitígrado); salta entre rocas y equilibra con la cola", real(`${LEOPARDO_PAG}: «Its long and flexible tail helps the cat to balance in rocky terrain»`)], ["caza íbices y bharales; come tumbado sobre la presa durante días", real(LEOPARDO_PAG)], { carrera: "galope" }),
     medidas: [
       med("cola de 80–105 cm, casi tan larga como el cuerpo, gruesa de grasa: 0,82 L en cinco tramos", real(`${LEOPARDO_PAG}: «Its tail is 80 to 105 cm long»`)),
@@ -315,7 +315,7 @@ const leopardo = ampliar(
       med("orejas pequeñas y redondas; patas anchas para la nieve", real(`${LEOPARDO_PAG}: «small rounded» ears, «broad» paws`)),
       med("manchas negras en la cabeza y el cuello y rosetas mayores en el lomo, los flancos y la cola", real(`${LEOPARDO_PAG}: «black spots on the head and neck, with larger rosettes on the back, flanks and bushy tail»`)),
       med("se tapa la cara con la cola al dormir", real(`${LEOPARDO_PAG}: «use it like a blanket to protect its face when asleep»`)),
-      med("ojos verde grisáceos claros", supuesto("nuestro, de fotos")),
+      med("ojos verde grisáceos (más oscuros que en la realidad, para que se vean en la cabeza clara)", supuesto("nuestro, de fotos")),
       med("columna en bloques; cara de cubos", BLOQUES),
       med("proporciones del cuerpo", PROP),
     ],

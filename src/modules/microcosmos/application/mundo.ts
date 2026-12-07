@@ -4,7 +4,7 @@
  * and the scene are the place times `K` and the figures keep their usual size: the same proportions, and her walking,
  * jumping and climbing work unchanged.
  */
-import { STEP_M, wallWithGaps, type Floor, type Solid, type WalkWorld, type Water } from "@modules/aerial-sanctuary/domain/walk";
+import { BODY_RADIUS_M, STEP_M, wallWithGaps, type Floor, type Solid, type WalkWorld, type Water } from "@modules/aerial-sanctuary/domain/walk";
 import { INSECT_SCALE, ARBOLES, type Cosa, type Edificio, type Lugar, type Muro } from "../data/academia";
 import { ACADEMIA } from "../data/microcosmos";
 import type { MicroDatos } from "../data/tipos";
@@ -31,22 +31,37 @@ function wallSolids(m: Muro, y0: number): Solid[] {
   return wallWithGaps({ axis: m.axis, at: m.at * K, from: m.from * K, to: m.to * K, y0: y0 * K, y1: (y0 + m.h) * K, thick: m.t * K, gaps: m.gaps?.map((gp) => ({ from: gp.from * K, to: gp.to * K })) });
 }
 
-/** A thing's box on the plan (rotation ignored: the solid ones are set square to the walls). */
-function thingSolid(c: Cosa, y0: number): Solid {
-  return { x0: (c.x - c.w / 2) * K, x1: (c.x + c.w / 2) * K, z0: (c.z - c.d / 2) * K, z1: (c.z + c.d / 2) * K, y0: (y0 + (c.y ?? 0)) * K, y1: (y0 + (c.y ?? 0) + c.h) * K };
+/** A thing's footprint on the plan (real metres): its box turned by its rotation (a quarter turn swaps its sides). */
+export function huella(c: Cosa): { x0: number; x1: number; z0: number; z1: number } {
+  const r = c.rot ?? 0;
+  const cs = Math.abs(Math.cos(r));
+  const sn = Math.abs(Math.sin(r));
+  const hw = (c.w * cs + c.d * sn) / 2;
+  const hd = (c.w * sn + c.d * cs) / 2;
+  return { x0: c.x - hw, x1: c.x + hw, z0: c.z - hd, z1: c.z + hd };
 }
 
-/** The walk world (world units). `withTrees`: the trunks stop her (left out to test the ways, which people walk). */
-export function academiaWorld(withTrees = true): WalkWorld {
-  const floors: Floor[] = [{ id: "suelo", area: AREA, y: 0, x0: -D.HALF * K, x1: D.HALF * K, z0: -D.HALF * K, z1: D.HALF * K }];
+/** A thing's box (world units). */
+function thingSolid(c: Cosa, y0: number): Solid {
+  return { ...scaleRect(huella(c)), y0: (y0 + (c.y ?? 0)) * K, y1: (y0 + (c.y ?? 0) + c.h) * K };
+}
+
+/**
+ * The walk world (world units) of a microcosm: the one open now unless `d` is given (the scene passes its own: Berón
+ * 2026-12-07, «no podía pasar por la entrada»: the scene built its world before it set its microcosm, so it walked in
+ * the walls of the one opened before). `withTrees`: the trunks stop her (left out to test the ways, which people walk).
+ */
+export function academiaWorld(withTrees = true, d: MicroDatos = D): WalkWorld {
+  const floors: Floor[] = [{ id: "suelo", area: AREA, y: 0, x0: -d.HALF * K, x1: d.HALF * K, z0: -d.HALF * K, z1: d.HALF * K }];
   const solids: Solid[] = [];
   const waters: Water[] = [];
-  for (const b of D.EDIFICIOS) {
+  for (const b of d.EDIFICIOS) {
     floors.push({ id: b.id, area: b.id, y: b.floor * K, ...scaleRect(b) });
     // A floor higher than a step stands on its plinth (Berón 2026-11-24: «el museo… lo atravesaba caminando»), with
     // steps up to it on its stairs' sides.
     if (b.floor * K > STEP_M) {
-      const e = 0.05;
+      // Set in by her body's radius, or stepping down off its edge she would stand in it (and never get out).
+      const e = BODY_RADIUS_M / K + 0.02;
       solids.push({ ...scaleRect({ x0: b.x0 + e, x1: b.x1 - e, z0: b.z0 + e, z1: b.z1 - e }), y0: 0, y1: b.floor * K });
       for (const st of b.stairs ?? []) for (const r of stairRects(b, st)) floors.push({ id: `${b.id}-grada-${r.n}`, area: AREA, y: r.y * K, ...scaleRect(r) });
     }
@@ -54,25 +69,31 @@ export function academiaWorld(withTrees = true): WalkWorld {
     for (const c of b.columns ?? []) solids.push({ x0: (c.x - c.d / 2) * K, x1: (c.x + c.d / 2) * K, z0: (c.z - c.d / 2) * K, z1: (c.z + c.d / 2) * K, y0: b.floor * K, y1: (b.floor + c.h) * K });
     for (const c of b.things) if (c.solid) solids.push(thingSolid(c, b.floor));
   }
-  for (const m of D.PERIBOLO_MUROS) solids.push(...wallSolids(m, 0));
-  for (const c of [...D.ALTARES, ...D.COSAS_FUERA]) if (c.solid) solids.push(thingSolid(c, 0));
-  for (const p of D.PUENTES) floors.push({ id: p.id, area: AREA, y: BRIDGE_Y * K, ...scaleRect(p) });
+  for (const m of d.PERIBOLO_MUROS) solids.push(...wallSolids(m, 0));
+  for (const c of [...d.ALTARES, ...d.COSAS_FUERA]) if (c.solid) solids.push(thingSolid(c, 0));
+  for (const p of d.PUENTES) floors.push({ id: p.id, area: AREA, y: BRIDGE_Y * K, ...scaleRect(p) });
   // The channel is open water (the ground's floor does not hold her over it), cut where the footbridges cross it.
-  for (const a of D.AGUAS) {
+  for (const a of d.AGUAS) {
     if (a.basin) {
       // The fountain's basin: its stone rim stops her; she drinks and washes at its edge.
       solids.push({ ...scaleRect(a), y0: 0, y1: 0.8 * K });
       continue;
     }
-    const cuts = D.PUENTES.filter((p) => p.x0 <= a.x0 && p.x1 >= a.x1).sort((p, q) => p.z0 - q.z0);
-    let z = a.z0;
-    for (const p of [...cuts, { z0: a.z1, z1: a.z1 }]) {
-      if (p.z0 > z) waters.push({ id: `${a.id}-${waters.length}`, area: a.id, open: true, yBottom: -a.depth * K, yTop: -0.05 * K, ...scaleRect({ x0: a.x0, x1: a.x1, z0: z, z1: p.z0 }) });
-      z = p.z1;
+    // A channel along z is cut by the bridges across it at their z; one along x (a river), at their x.
+    const alongZ = a.z1 - a.z0 >= a.x1 - a.x0;
+    const lo = alongZ ? a.z0 : a.x0;
+    const hi = alongZ ? a.z1 : a.x1;
+    const cuts = d.PUENTES.filter((p) => (alongZ ? p.x0 <= a.x0 && p.x1 >= a.x1 : p.z0 <= a.z0 && p.z1 >= a.z1))
+      .map((p) => (alongZ ? { a: p.z0, b: p.z1 } : { a: p.x0, b: p.x1 }))
+      .sort((p, q) => p.a - q.a);
+    let u = lo;
+    for (const p of [...cuts, { a: hi, b: hi }]) {
+      if (p.a > u) waters.push({ id: `${a.id}-${waters.length}`, area: a.id, open: true, yBottom: -a.depth * K, yTop: -0.05 * K, ...scaleRect(alongZ ? { x0: a.x0, x1: a.x1, z0: u, z1: p.a } : { x0: u, x1: p.a, z0: a.z0, z1: a.z1 }) });
+      u = p.b;
     }
   }
   if (withTrees)
-    for (const t of D.trees()) {
+    for (const t of d.trees()) {
       const r = t.kind === "platano" ? 0.6 : t.kind === "olivo" ? 0.3 : 0.35;
       solids.push({ x0: (t.x - r) * K, x1: (t.x + r) * K, z0: (t.z - r) * K, z1: (t.z + r) * K, y0: 0, y1: ARBOLES[t.kind].h * t.s * K });
     }

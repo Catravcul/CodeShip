@@ -12,6 +12,7 @@ import { floorWay } from "../domain/floor-way";
 import { APRON_M, BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, INNER_HALF, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { fact } from "./sources";
 import { PUPA_POINT, buildPupa, type PupaPlan } from "./pupa-abeja";
+import { buildEscuela } from "./maestros";
 import { CAMPUS_IN_S1 } from "./campus";
 import { CRIADERO } from "./criadero";
 import { CENSUS_BOARD } from "./campus-fixtures";
@@ -723,6 +724,8 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     const i = b.areas.findIndex((q) => q.id === `entrenamiento:${r.id}`);
     if (i >= 0) (b.areas as AreaDef[])[i] = { ...b.areas[i]!, floorY: ISLE.y };
   }
+  // The maestros' school north of the bee's perch, with its corridor to it (T11: data/maestros.ts).
+  buildEscuela(b, pupa.gallery, pupa.island, pupa.galleryY, PUPA_POINT);
   // The pupa's container is mounted on it: one walks there across the grass (no pier: Berón 2026-11-28).
   if (!walkWay("entrenamiento:isla", isleP, PUPA_POINT, isleBox)) b.link(isleP, PUPA_POINT);
   b.area({ id: "entrenamiento:isla", island: "entrenamiento", label: "Isla central", desc: `Una isla artificial de ${Math.round(2 * ISLE.r)} m en el centro de la nave, alrededor de la pupa y su jardín: los insectos gigantes de Gilgit-Baltistán (×400) con sus colonias, los árboles del Carbonífero donde se posan y las plantas de la nave; alrededor, el lago claro con sus larvas`, reality: "ficcion", centre: { x: H.x, y: 1, z: H.z }, half: { x: ISLE.r, y: 1, z: ISLE.r }, point: isleP, floorY: ISLE.y });

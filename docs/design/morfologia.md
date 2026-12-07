@@ -72,6 +72,14 @@ común, cucaracha, escarabajo enterrador, pelotero, mariquita, crisopa, sírfido
 mantis), con el largo de `INSECT_LENGTH`; y del santuario 1 **ballena jorobada, orca, delfín mular, foca de Weddell,
 oso polar y petrel níveo**, con el largo de su modelo.
 
+**El pulpo** (T12, `pulpo.ts`, plan `cefalopodo`): sin huesos; cabeza (raíz) con ojos de pupila horizontal, pico,
+sifón, manto y ocho brazos de ocho segmentos blandos (elipsoides, `blando`), cada uno con su ventosa, y la membrana en la
+base. Su unidad L es el largo del manto. Sus proporciones cambian con la edad (`proporciones(dias)`, del embrión al
+adulto: brazos de 0,3 a 3 mantos, 3 a 8 ventosas visibles, ojos y cabeza relativamente menores) y la figura se
+**remodela** (`FiguraMorfologica.remodelar`) sin cambiar de piezas; `posePulpo` da sus posturas (plegado en el huevo,
+enroscado para darse la vuelta, a chorro, flotando, dormido, trepando, gateando) y `mezclar` pasa de una a otra. Es el
+mismo modelo en el huevo, en la boquilla y en el mar ([pulpo-gigante.md](pulpo-gigante.md)).
+
 **Pendientes** (`PENDIENTES`; siguen con `fauna/domain/animal-body.ts`): del santuario 1, morsa, lobo y zorro árticos,
 liebre ártica, reno, buey almizclero y los dos pingüinos; de fuera del santuario 3, íbice, markhor, bharal, marmota,
 pika, ardilla voladora, zorro rojo, leopardo de las nieves, quebrantahuesos, buitre, águila real, cernícalo, chova,
@@ -99,7 +107,7 @@ cola de los cetáceos crece hacia la aleta.
 
 ## La galería
 
-`?morfologia` abre la galería sin pasar por la pantalla de inicio; `?morfologia=<id>&gesto=<gesto>&huesos&t=<s>` abre una
+También se abre desde la portada («Galería de animales e insectos», con «⌂» para volver); se gira con un dedo y se acerca con el pellizco con `map-gestures.ts` (la excepción de reglas.md §5.7, como los mapas 3D). `?morfologia` abre la galería sin pasar por la pantalla de inicio; `?morfologia=<id>&gesto=<gesto>&huesos&t=<s>` abre una
 especie, un gesto, con las articulaciones y el tiempo congelado. ◀ ▶ cambian de especie; los botones, de gesto;
 **Huesos** enseña cada articulación (punto rojo) a través del cuerpo; **Ficha** lista sus medidas con su etiqueta. Se
 gira con el dedo y se acerca con el pellizco. Gancho de prueba: `window.codeshipMorfologia` (`ver(id, gesto, t)`,
@@ -205,10 +213,17 @@ cierra la mano; señalar estira el índice.
 desliza (las de yoga en azul). `?morfologia=<id>&humano&tarea=<tarea>&t=<s>`; gancho
 `window.codeshipMorfologia.humano(si, id, tarea, t)`. Revisada en vivo el 2026-12-07 (Playwright, iPhone 13).
 
-**Para T11** (los insectos maestros): las tareas se piden por id (`poseTarea`) o con los gestos de `pose`; en la escena,
-`FiguraMorfologica.aplicar(poseTarea(…))` con la morfología de `insectoHumano`. Faltan tareas de sus jornadas (comer
-sentado, descansar, entrenar), andar con desplazamiento real del cuerpo (aquí se anda en el sitio) y, a ×400, una figura
-instanciada (≈ 110 bloques por insecto-humano).
+**T11 (los maestros, [maestros-s3.md](maestros-s3.md))**: tareas nuevas de su jornada: **comer sentado** (muslos
+horizontales sobre el taburete, los brazos de abajo llevan la comida a la boca), **descansar** sentado en una rama con las
+piernas colgando, **dormir** acurrucado y **volar** erguido con las alas abiertas batiendo; `asiento(m, tarea)` da la
+altura del asiento y dónde quedan los muslos, y `velocidadAndar(m)` la velocidad a la que el cuerpo avanza para que el
+pie que pisa no resbale (0,6–0,9 estaturas por segundo). Arreglado de T10 (Berón: «la libélula con la cola enroscada, el
+pie de la Vrksasana que no llega al muslo y la pierna de apoyo inclinada»): el abdomen largo se echa atrás **recto desde
+su base** como una cola (antes se curvaba segmento a segmento) y la **Vrksasana** se resuelve por la cinemática una vez
+por especie (`vrksasanaFinal`, guardada en `vrksasana-resuelta.ts`): la planta derecha contra la cara interna del muslo
+izquierdo con los dedos abajo y la rodilla afuera, y el equilibrio con la pierna de apoyo casi vertical (de lado, de
+21–33° a 5–16° en la mayoría), el cuerpo, el pecho y el abdomen algo inclinados sobre ella; si no llega (el carroñero),
+a la pantorrilla, la variante de principiante. Los de caderas muy anchas (escarabajos, abejorro) siguen más inclinados.
 
 ## Para T10
 

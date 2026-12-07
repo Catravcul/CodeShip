@@ -2,12 +2,12 @@ import { gestoDeConducta } from "@modules/fauna/domain/gesto-conducta";
 import * as THREE from "three";
 import { WORLD_SCALE } from "@core/scale";
 import { moveJoystick } from "@core/realism";
-import { advance as advanceEgg, LIFE as EGG_LIFE, nextEggIn, stageAt as eggStage } from "@modules/sanctuary-one/domain/pulpo";
+import { advance as advanceEgg, eggSolid, LIFE as EGG_LIFE, nextEggIn, stageAt as eggStage } from "@modules/sanctuary-one/domain/pulpo";
 import { aprender, etapa, sabeTodo, siguienteLeccion, tramoPulpo, vivo, type PulpoMiembro } from "@modules/sanctuary-one/domain/pulpo-miembro";
 import { LECCIONES, type Leccion } from "@modules/sanctuary-one/data/pulpo-lecciones";
 import { PulpoVivos } from "./adapters/three/s1-pulpo";
 import { workOutfit } from "@modules/sanctuary-one/domain/ropa";
-import { AQUARIUM_AREA, buildS1Layout, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
+import { AQUARIUM_AREA, buildS1Layout, embryoBox, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
 import { globeDepth } from "@modules/sanctuary-one/data/globo";
 import { carpetRoute, type CarpetStation } from "@modules/sanctuary-one/data/alfombras";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
@@ -99,11 +99,13 @@ const walkIndex = new WalkIndex(L.world);
 let bergSolid: { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number } | undefined;
 /** Her height for the walk index (the solids of the floors far above and below are left out); set as she moves. */
 let nearY: number | undefined;
+/** The octopus egg's solid: only while the egg is whole (T12: no invisible box once it has hatched). */
+const EGG_BOX = embryoBox();
+const close = (s: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number) => x > s.x0 - 64 && x < s.x1 + 64 && z > s.z0 - 64 && z < s.z1 + 64;
 const near = (x: number, z: number) => {
   const w = walkIndex.near(x, z, nearY);
-  const b = bergSolid;
-  if (!b || x < b.x0 - 64 || x > b.x1 + 64 || z < b.z0 - 64 || z > b.z1 + 64) return w;
-  return { ...w, solids: [...w.solids, b] };
+  const extra = [bergSolid, eggSolid(PULPO.k) ? EGG_BOX : undefined].filter((s): s is NonNullable<typeof s> => !!s && close(s, x, z));
+  return extra.length ? { ...w, solids: [...w.solids, ...extra] } : w;
 };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });

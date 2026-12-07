@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { pose } from "@modules/fauna/data/morfologia/gestos";
+import { pose, type Pose } from "@modules/fauna/data/morfologia/gestos";
 import type { GestoId, Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { AnimalHerd, type HerdModel } from "./animal-bodies";
 
@@ -64,7 +64,11 @@ const UP = new THREE.Vector3(0, 1, 0);
 
 /** Las matrices de los bloques de una especie en un gesto e instante, en el marco del animal (en L). */
 function locales(m: Morfologia, g: GestoId, t: number, tempo: number): Float32Array {
-  const p = pose(m, g, t, tempo);
+  return localesDe(m, pose(m, g, t, tempo));
+}
+
+/** Las matrices de los bloques de una pose dada (T11: las tareas de los maestros, `poseTarea`). */
+export function localesDe(m: Morfologia, p: Pose): Float32Array {
   const e = esqueleto(m);
   const nodos: THREE.Matrix4[] = [];
   const out = new Float32Array(e.n * 16);
@@ -125,6 +129,7 @@ export class PoolMorfologico {
     this.nO = 0;
     this.nA = 0;
     this.animales = 0;
+    this.nuevas = 0;
     this.cache.clear();
   }
 
@@ -167,6 +172,52 @@ export class PoolMorfologico {
     }
     this.animales++;
     return true;
+  }
+
+  /**
+   * Un animal en una pose dada (T11, los maestros): sus matrices locales se guardan por `key` entre fotogramas (la
+   * pose de una tarea a un instante redondeado), así que cada pose se calcula una vez. Siempre se dibuja (sin
+   * distancia ni tope): quien llama decide cuántos. Falso si no cabe.
+   */
+  ponerPose(m: Morfologia, key: string, poseDe: () => Pose, x: number, y: number, z: number, yaw: number, largo: number): boolean {
+    const e = esqueleto(m);
+    if (this.nO + e.n - e.nAlas > this.opacos.instanceMatrix.count || this.nA + e.nAlas > this.alas.instanceMatrix.count) return false;
+    let L = this.guardadas.get(key);
+    if (!L) {
+      if (this.guardadas.size > 900) this.guardadas.clear();
+      L = localesDe(m, poseDe());
+      this.guardadas.set(key, L);
+      this.nuevas++;
+    }
+    this.ponerMatrices(e, L, x, y, z, yaw, largo);
+    return true;
+  }
+  private readonly guardadas = new Map<string, Float32Array>();
+  /** Poses calculadas en este fotograma (`ponerPose`): quien llama limita las nuevas por fotograma. */
+  nuevas = 0;
+  /** ¿Tiene ya esa pose? */
+  tiene(key: string): boolean {
+    return this.guardadas.has(key);
+  }
+
+  private ponerMatrices(e: Esq, L: Float32Array, x: number, y: number, z: number, yaw: number, largo: number): void {
+    const { W, B } = PoolMorfologico;
+    W.compose(V.set(x, y, z), Q.setFromAxisAngle(UP, yaw), S.set(largo, largo, largo));
+    const cO = this.opacos.instanceColor!.array as Float32Array;
+    const cA = this.alas.instanceColor!.array as Float32Array;
+    for (let i = 0; i < e.n; i++) {
+      B.fromArray(L, i * 16).premultiply(W);
+      if (e.translucido[i]) {
+        this.alas.setMatrixAt(this.nA, B);
+        cA.set(e.color.subarray(i * 3, i * 3 + 3), this.nA * 3);
+        this.nA++;
+      } else {
+        this.opacos.setMatrixAt(this.nO, B);
+        cO.set(e.color.subarray(i * 3, i * 3 + 3), this.nO * 3);
+        this.nO++;
+      }
+    }
+    this.animales++;
   }
 
   /** Al terminar: cuántos se dibujan (sin ninguno, ni una llamada). */

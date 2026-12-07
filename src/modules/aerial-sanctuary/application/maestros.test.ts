@@ -1,0 +1,152 @@
+import { describe, expect, it, vi } from "vitest";
+import { Maestros, perchasDe, yogaEn, SERIE_YOGA } from "./maestros";
+import { ESCUELA, MAESTROS, escuelaPlan, guiaDelDia, maestroDeLeccion } from "../data/maestros";
+import { pupaPlan, hollowObstacles } from "../data/pupa-abeja";
+import { HOLLOW, ISLE } from "../data/montana";
+import { LECCIONES_ABEJA } from "../data/abeja-lecciones";
+import { LECCIONES as LECCIONES_PULPO } from "@modules/sanctuary-one/data/pulpo-lecciones";
+import { S3_PER_HUMAN } from "../data/bioma";
+
+// La Vrksasana y las morfologías se calculan una vez (≈ 2 s en total).
+vi.setConfig({ testTimeout: 30000 });
+
+const pupa = pupaPlan(hollowObstacles({ floors: [], solids: [] }));
+const plan = escuelaPlan(pupa.gallery, pupa.island, pupa.galleryY);
+const perchas = perchasDe(plan);
+const nuevo = () => new Maestros(plan, perchas);
+const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
+
+describe("los maestros del santuario 3: quiénes son y qué enseñan", () => {
+  it("uno por insecto gigante de la nave, cada uno con su materia y su fuente", () => {
+    expect(MAESTROS.map((m) => m.id).sort()).toEqual(Object.keys(S3_PER_HUMAN).sort());
+    for (const m of MAESTROS) expect(m.porque.length, m.id).toBeGreaterThan(10);
+  });
+
+  it("ya saben lo que se le enseña al pulpo y a la abeja: cada lección tiene su maestro", () => {
+    for (const l of [...LECCIONES_PULPO, ...LECCIONES_ABEJA]) expect(maestroDeLeccion(l.id), l.id).toBeDefined();
+  });
+});
+
+describe("la escuela, a su medida", () => {
+  it("una calle por maestro, sin solaparse, con paso libre entre ellas, en la isla y fuera del jardín de la abeja", () => {
+    const ps = [...plan.puestos].sort((a, b) => a.calle.x0 - b.calle.x0);
+    for (let i = 1; i < ps.length; i++) expect(ps[i]!.calle.x0, ps[i]!.def.id).toBeGreaterThanOrEqual(ps[i - 1]!.calle.x1 - 1e-6);
+    const T = plan.tarima;
+    expect(T.z0).toBeGreaterThan(pupa.island.z1);
+    for (const [x, z] of [[T.x0, T.z0], [T.x1, T.z0], [T.x0, T.z1], [T.x1, T.z1]]) expect(Math.hypot(x! - HOLLOW.x, z! - HOLLOW.z)).toBeLessThan(ISLE.r - 6);
+    // El pasillo llega del posadero a la escuela y cabe el más ancho.
+    expect(plan.pasillo.z0).toBeLessThanOrEqual(pupa.gallery.z1);
+    expect(plan.pasillo.z1).toBeGreaterThanOrEqual(T.z0);
+    const mayor = Math.max(...plan.puestos.map((p) => p.est));
+    expect(plan.pasillo.x1 - plan.pasillo.x0).toBeGreaterThanOrEqual(mayor * ESCUELA.anchoEst);
+  });
+
+  it("en cada calle, de sur a norte: esterilla, patio, mesa, taburete y pizarra, a su medida y con sitio para él", () => {
+    for (const p of plan.puestos) {
+      const w = (r: { x0: number; x1: number }) => r.x1 - r.x0;
+      // Todo dentro de su calle.
+      for (const r of [p.esterilla, p.mesa, p.taburete]) {
+        expect(r.x0, p.def.id).toBeGreaterThanOrEqual(p.calle.x0);
+        expect(r.x1, p.def.id).toBeLessThanOrEqual(p.calle.x1);
+      }
+      // La calle deja paso: su ancho menos la mesa, al menos el paso mínimo.
+      expect(w(p.calle) - w(p.mesa), p.def.id).toBeGreaterThanOrEqual(ESCUELA.pasoMin - 1e-6);
+      expect(p.esterilla.z1).toBeLessThan(p.patio.z);
+      expect(p.patio.z).toBeLessThan(p.mesa.z0);
+      expect(p.mesa.z1).toBeLessThanOrEqual(p.taburete.z0);
+      expect(p.taburete.z1).toBeLessThan(p.ante.z);
+      expect(p.ante.z).toBeLessThan(p.pizarra.z);
+      // A su medida: la esterilla mide 1,83 m por cada 1,7 m de estatura; el asiento, como una silla de 45 cm.
+      expect((p.esterilla.z1 - p.esterilla.z0) / p.est).toBeCloseTo(1.83 / 1.7, 5);
+      expect(p.taburete.alto / p.est, p.def.id).toBeGreaterThan(0.15);
+      expect(p.taburete.alto / p.est, p.def.id).toBeLessThan(0.5);
+      expect(p.mesa.alto).toBeGreaterThan(p.taburete.alto);
+    }
+  });
+
+  it("cada maestro tiene su rama en un árbol colosal; las sociales, su nido", () => {
+    const ramas = new Set<string>();
+    for (const m of MAESTROS) {
+      const q = perchas.get(m.id)!;
+      expect(q.rama.y, m.id).toBeGreaterThan(100);
+      ramas.add(`${q.rama.x},${q.rama.z}`);
+      expect(q.cama.nido, m.id).toBe(!!m.nido);
+    }
+    expect(ramas.size).toBe(MAESTROS.length);
+  });
+});
+
+describe("su jornada", () => {
+  it("de noche duermen en su rama o su nido; a la hora de comer, sentados a su mesa", () => {
+    const M = nuevo();
+    for (const h of M.paso(0.1, 3, 0)) {
+      expect(h.tarea, h.id).toBe("dormir");
+      expect(h.y, h.id).toBeGreaterThan(100);
+    }
+    const M2 = nuevo();
+    for (const h of M2.paso(0.1, 13.5, 0)) {
+      const p = M2.puesto(h.id);
+      expect(h.tarea).toBe("sentado-comer");
+      expect(dist(h, p.sentado)).toBeLessThan(1e-6);
+      expect(h.y).toBeCloseTo(plan.y, 6);
+    }
+  });
+
+  it("el yoga: todos a la vez en la misma postura, en su esterilla mirando al guía del día, que está delante", () => {
+    const M = nuevo();
+    const hs = M.paso(0.1, 8.5, 3);
+    const guia = guiaDelDia(3).id;
+    expect(new Set(hs.map((h) => h.tarea)).size).toBe(1);
+    expect(SERIE_YOGA.map((x) => x.tarea)).toContain(hs[0]!.tarea);
+    for (const h of hs) {
+      if (h.id === guia) {
+        expect(dist(h, plan.guia)).toBeLessThan(1e-6);
+        continue;
+      }
+      const E = M.puesto(h.id).esterilla;
+      expect(h.x > E.x0 && h.x < E.x1 && h.z > E.z0 && h.z < E.z1, h.id).toBe(true);
+      // Miran al sur, al guía y al posadero de la abeja.
+      expect(Math.cos(h.yaw)).toBeLessThan(-0.99);
+    }
+    expect(guiaDelDia(4).id).not.toBe(guia);
+    // La serie recorre el upa-yoga y las cuatro asanas.
+    expect(yogaEn(5 * 16 + 22 + 1).tarea).toBe("vrksasana");
+  });
+
+  it("para cambiar de sitio anda de verdad: avanza lo que da su zancada, y llega", () => {
+    const M = nuevo();
+    M.paso(0.1, 12.9, 0);
+    const a = M.paso(0.1, 13.01, 0).find((h) => h.id === "mantis")!;
+    expect(a.tarea).toBe("andar-erguido");
+    const b = M.paso(0.2, 13.02, 0).find((h) => h.id === "mantis")!;
+    const v = M.vel.get("mantis")!.anda;
+    expect(dist(a, b) / 0.2).toBeCloseTo(v, 1);
+    let h = b;
+    for (let i = 0; i < 200 && h.tarea === "andar-erguido"; i++) h = M.paso(0.5, 13.1, 0).find((q) => q.id === "mantis")!;
+    expect(h.tarea).toBe("sentado-comer");
+  });
+
+  it("de la rama a la escuela vuela en arco y luego anda; a la rama, al revés", () => {
+    const M = nuevo();
+    M.paso(0.1, 14.5, 0);
+    let h = M.paso(0.1, 15.01, 0).find((q) => q.id === "abeja")!;
+    expect(h.tarea).toBe("volar");
+    const vistas = new Set<string>();
+    for (let i = 0; i < 400 && h.tarea !== "senalar"; i++) {
+      h = M.paso(0.5, 15.2, 0).find((q) => q.id === "abeja")!;
+      vistas.add(h.tarea);
+    }
+    expect(vistas.has("andar-erguido")).toBe(true);
+    expect(h.tarea).toBe("senalar");
+  });
+
+  it("el maestro de la lección pendiente de la abeja va a enseñarle a su posadero en la hora de clase", () => {
+    const M = nuevo();
+    const hs = M.paso(0.1, 11, 0, { leccion: "abe-danza" });
+    const a = hs.find((h) => h.id === "abeja")!;
+    expect(dist(a, plan.alumna)).toBeLessThan(1e-6);
+    expect(a.tarea).toBe("senalar");
+    expect(hs.find((h) => h.id === "mantis")!.tarea).toBe("senalar");
+    expect(dist(hs.find((h) => h.id === "mantis")!, M.puesto("mantis").ante)).toBeLessThan(1e-6);
+  });
+});

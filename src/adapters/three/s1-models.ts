@@ -5,11 +5,11 @@ import { CROWN, TRUNK_OUT } from "@modules/sanctuary-one/data/castillos";
 import { model, type Category, type ModelDef } from "@modules/sanctuary-one/data/catalog";
 import { BASE, WATER_Y } from "@modules/sanctuary-one/data/site";
 import { GLOBE, globeSkin } from "@modules/sanctuary-one/data/globo";
-import { EGG, pulpoAt, pulpoBody } from "@modules/sanctuary-one/domain/pulpo";
 import { textSign } from "./interior/sign";
 import { AnimalHerd } from "./animal-bodies";
 import { PoolMorfologico, RebanoMorfologico, tempoDe } from "./morfologia-instancias";
 import { morfologia } from "@modules/fauna/data/morfologia";
+import { HuevoPulpo } from "./s1-pulpo-huevo";
 
 /**
  * Sanctuary 1 drawn from its layout (docs/design/santuario1.md). Every catalogue model is ONE geometry and one
@@ -462,7 +462,7 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
     globe.name = "globo-ballenas";
     globe.renderOrder = 2;
     root.add(globe);
-    root.add(embryo(GLOBE.x, GLOBE.bellyY, GLOBE.z, GLOBE.embryo, GLOBE.bellyY - WATER_Y + 8));
+    root.add(embryo());
   }
 
   add(L.walls.map((s) => box(s.x0, s.x1, s.y0, s.y1, s.z0, s.z1)), mat(0x8fd8ff, { transparent: true, opacity: 0.18, roughness: 0.1, depthWrite: false }), "acrilico");
@@ -579,145 +579,12 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
 export const PULPO = { k: 0 };
 
 /**
- * The octopus egg in the whales' globe, developing until it hatches (domain/pulpo.ts: Naef's stages, real
- * proportions; Berón 2026-11-24), and then growing up in the globe to the adult whose open arms span 66 % of it (Berón
- * 2026-11-28). `size` m is the hatchling's length: a third of the globe across its belly (GLOBE.embryo).
- * Built once; each frame only moves, scales and tints its parts, so it costs a few draw calls. Spheres and tubes, ours.
+ * The octopus egg in the whales' globe and the newborn that leaves it (s1-pulpo-huevo.ts: one model all along, the
+ * morphology library's octopus). Built once; each frame (onBeforeRender of its chorion, drawn even off screen) it poses
+ * the octopus at the egg's clock.
  */
-function embryo(x: number, y: number, z: number, size: number, drop: number): THREE.Object3D {
-  const g = new THREE.Group();
-  g.name = "embrion";
-  const u = size;
-  const fade: THREE.Material[] = [];
-  const M = (o: THREE.MeshStandardMaterialParameters) => {
-    const m = new THREE.MeshStandardMaterial({ roughness: 0.45, transparent: true, ...o });
-    fade.push(m);
-    return m;
-  };
-  // Blue and green tones, glowing a little (Berón 2026-11-22).
-  const skin = M({ color: 0x5fc2b8, emissive: 0x0d4a5e, emissiveIntensity: 0.6, opacity: 0.93 });
-  const yolkM = M({ color: 0xbfe6a0, emissive: 0x3a5a1f, emissiveIntensity: 0.45, roughness: 0.6, opacity: 0.97 });
-  const capM = M({ color: 0xa8e8c8, emissive: 0x1f5a4a, emissiveIntensity: 0.6, opacity: 0.95 });
-  const eyeM = M({ color: 0xcfe8f0, emissive: 0x1a3f5a, emissiveIntensity: 0.4, roughness: 0.2, opacity: 1 });
-  const dotM = M({ color: 0xb0452a, emissive: 0x4a1408, emissiveIntensity: 0.5, opacity: 1 });
-  const shellM = M({ color: 0xd8f4ff, opacity: 0.16, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide });
-  const ball = (m: THREE.Material, parent: THREE.Object3D) => {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 20), m);
-    parent.add(b);
-    return b;
-  };
-  // The chorion: the egg's clear shell, long axis up.
-  const shell = ball(shellM, g);
-  shell.renderOrder = 2;
-  // It drives the whole octopus each frame (onBeforeRender): drawn even when the egg is off screen and only the grown arms show.
-  shell.frustumCulled = false;
-  shell.scale.set((EGG.width / 2) * u, (EGG.length / 2) * u, (EGG.width / 2) * u);
-  // Inside: the yolk and the embryo on it (`whole` turns over in the second inversion and swims off at hatching).
-  const whole = new THREE.Group();
-  g.add(whole);
-  const yolk = ball(yolkM, whole);
-  // The embryo's frame: its origin where it touches the yolk, +y away from it (arms, head, then the mantle).
-  const emb = new THREE.Group();
-  whole.add(emb);
-  const cap = ball(capM, emb);
-  const body = new THREE.Group();
-  emb.add(body);
-  const mantle = ball(skin, body);
-  const head = ball(skin, body);
-  const eyes = [-1, 1].map((side) => {
-    const e = ball(eyeM, body);
-    e.userData.side = side;
-    return e;
-  });
-  const dots = Array.from({ length: 24 }, (_, i) => {
-    const d = ball(dotM, mantle);
-    const a = i * 2.39996;
-    const h = -0.75 + ((i * 37) % 17) / 11;
-    const r = Math.sqrt(Math.max(0, 1 - h * h));
-    d.position.set(Math.cos(a) * r, h, Math.sin(a) * r);
-    d.scale.setScalar(0.045);
-    return d;
-  });
-  // Eight arms round the mouth: each a tapering cone from its root on the head down (unit long, scaled), hung from a
-  // pivot that opens it outwards (`splay`): down along the body in the egg, spread wide on the adult.
-  const armGeo = new THREE.CylinderGeometry(1, 0.18, 1, 8, 1).translate(0, -0.5, 0);
-  const arms = Array.from({ length: 8 }, (_, k) => {
-    const pivot = new THREE.Group();
-    pivot.userData.a = (k / 8) * Math.PI * 2 + Math.PI / 8;
-    const arm = new THREE.Mesh(armGeo, skin);
-    pivot.add(arm);
-    body.add(pivot);
-    return pivot;
-  });
-  const dark = new THREE.Color(0x0d1f2a);
-  const clear = new THREE.Color(0xcfe8f0);
-  shell.onBeforeRender = () => {
-    const t = performance.now() / 1000;
-    const p = pulpoAt(PULPO.k);
-    const on = p.body > 0.002;
-    body.visible = on;
-    // The body, from the mouth outwards: arms, head, mantle (pulpoBody: the same measures the tests check).
-    const m = pulpoBody(p);
-    const armLen = Math.max(1e-3, m.armLen * u);
-    const headH = Math.max(1e-3, m.headH * u);
-    const mantleLen = Math.max(1e-3, m.mantleLen * u);
-    const mR = Math.max(1e-3, m.mR * u);
-    const hR = Math.max(1e-3, m.hR * u);
-    const thick = Math.max(1e-3, p.armThick * u);
-    // Their roots: as high as the hanging arms are long (so the hatchling's arm tips touch the yolk), lower as they open.
-    const rootY = armLen * Math.cos(p.splay);
-    arms.forEach((a, k) => {
-      const ang = a.userData.a as number;
-      a.position.set(Math.cos(ang) * m.rootR * u, rootY, Math.sin(ang) * m.rootR * u);
-      a.rotation.set(0, -ang, p.splay + p.beat * Math.sin(t * 1.3 + k) * (0.08 + 0.1 * p.grow));
-      a.children[0]!.scale.set(thick, armLen, thick);
-    });
-    head.scale.set(hR, headH / 2, hR);
-    head.position.y = rootY + headH / 2;
-    const pulse = 1 + p.beat * 0.07 * (0.5 + 0.5 * Math.sin(t * Math.PI * 2 * 0.9));
-    mantle.scale.set(mR * pulse, (mantleLen / 2) * (2 - pulse), mR * pulse);
-    mantle.position.y = rootY + headH * 0.9 + mantleLen / 2;
-    for (const e of eyes) {
-      e.scale.setScalar(Math.max(1e-3, (p.eyes * u) / 2));
-      e.position.set(e.userData.side * hR * 0.85, head.position.y + headH * 0.05, hR * 0.45);
-      (e.material as THREE.MeshStandardMaterial).color.copy(clear).lerp(dark, p.eyeDark);
-    }
-    dots.forEach((d, i) => (d.visible = i < Math.round(p.chromato * dots.length)));
-    const len = on ? rootY + headH * 0.9 + mantleLen : 0;
-    // The blastodisc: a flattened cap where the embryo touches the yolk.
-    cap.visible = p.cap > 0.001;
-    cap.scale.set(p.cap * u * 0.5, p.cap * u * 0.08, p.cap * u * 0.5);
-    // The yolk, along the egg; the embryo at the angle `pole` round it (first inversion), facing away from it.
-    const yl = Math.max(1e-3, p.yolk * u);
-    const yw = Math.max(1e-3, Math.min(p.yolkW * u, yl * 0.9));
-    yolk.scale.set(yw / 2, yl / 2, yw / 2);
-    emb.position.set(0, (yl / 2) * Math.cos(p.pole), (yw / 2) * Math.sin(p.pole));
-    emb.rotation.x = p.pole;
-    // Centred in the egg; turned over in the second inversion, made to fit the egg while it turns.
-    const span = yl + len;
-    const wide = Math.max(yw, 2 * mR);
-    const shift = -(len / 2) * Math.cos(p.pole);
-    yolk.position.y = shift;
-    emb.position.y += shift;
-    const c = Math.abs(Math.cos(p.flip));
-    const sn = Math.abs(Math.sin(p.flip));
-    const fit = Math.min(1, (EGG.length * u * 0.95) / Math.max(1e-6, span * c + wide * sn), (EGG.width * u * 0.95 * 1.6) / Math.max(1e-6, span * sn + wide * c));
-    whole.rotation.x = p.flip;
-    // Hatched: the shell fades and it grows up in the globe, centred on its arms' roots (where they open), bobbing
-    // slowly; the adult leaves at the end and a new egg fades in.
-    const fitE = fit + (1 - fit) * (1 - p.chorion);
-    // Leaving (Berón 2026-11-29: «debería salir por debajo»): it squeezes thin and slides down through the nozzle into the
-    // sea, where it lives on as a member (s1-pulpo.ts); only its beak is hard, so it fits through.
-    const squeeze = 1 - 0.85 * Math.min(1, p.leave * 2.5);
-    whole.scale.set(fitE * squeeze, fitE * (1 + 0.6 * Math.min(1, p.leave * 2.5)), fitE * squeeze);
-    const hub = (yl / 2 - len / 2 + rootY) * fitE;
-    whole.position.y = -hub * Math.min(1, p.grow * 8) + p.grow * u * 0.04 * Math.sin(t * 0.5) - p.leave * p.leave * drop;
-    yolk.visible = p.grow < 0.01;
-    const appear = Math.min(1, PULPO.k / 0.01);
-    const out = 1 - Math.max(0, (p.leave - 0.85) / 0.15);
-    whole.visible = p.leave < 1;
-    for (const m of fade) (m as THREE.MeshStandardMaterial).opacity = (m === shellM ? 0.16 * p.chorion : m === skin ? 0.93 : 1) * appear * (m === shellM ? 1 : out);
-  };
-  g.position.set(x, y, z);
-  return g;
+function embryo(): THREE.Object3D {
+  const h = new HuevoPulpo();
+  h.shell.onBeforeRender = () => void h.update(PULPO.k, performance.now() / 1000);
+  return h.g;
 }

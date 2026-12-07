@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mapGestures } from "./ui/map-gestures";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { MORFOLOGIAS, PENDIENTES } from "@modules/fauna/data/morfologia";
 import { GESTO_NOMBRE, type GestoId, type Morfologia } from "@modules/fauna/data/morfologia/tipos";
@@ -76,6 +77,7 @@ css.textContent = `
 .mg-t b{font-size:18px}.mg-t i{opacity:.8;font-size:14px}.mg-t small{display:block;opacity:.75;font-size:12px}
 .mg-g{position:fixed;left:0;right:0;bottom:12px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 8px}
 .mg-g .mg-b{padding:0 12px}
+a.mg-b{display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:20px}
 .mg-g .mg-fila{display:flex;gap:6px;overflow-x:auto;width:100%;padding-bottom:2px;scrollbar-width:none}
 .mg-g .mg-fila .mg-b{flex:0 0 auto}
 .mg-g .mg-yoga{background:#3a6a8a40}
@@ -92,7 +94,9 @@ const prev = Object.assign(document.createElement("button"), { className: "mg-b"
 const next = Object.assign(document.createElement("button"), { className: "mg-b", textContent: "▶", ariaLabel: "Siguiente" });
 const titulo = document.createElement("div");
 titulo.className = "mg-t";
-top.append(prev, titulo, next);
+// Vuelta a la portada (la galería se abre desde allí).
+const inicio = Object.assign(document.createElement("a"), { className: "mg-b", textContent: "⌂", href: location.pathname, ariaLabel: "Volver a la portada" });
+top.append(inicio, prev, titulo, next);
 const gestos = document.createElement("div");
 gestos.className = "mg-g";
 const ficha = document.createElement("div");
@@ -101,7 +105,7 @@ document.body.append(top, gestos, ficha);
 
 let fig: FiguraMorfologica | null = null;
 const largo = (m: Morfologia): string => (m.largo.valor < 0.1 ? `${(m.largo.valor * 1000).toFixed(1).replace(".0", "")} mm` : `${m.largo.valor.toLocaleString("es")} m`);
-const PLAN: Record<Morfologia["plan"], string> = { insecto: "insecto", cetaceo: "cetáceo", pinnipedo: "pinnípedo", cuadrupedo: "cuadrúpedo", ave: "ave", "insecto-humano": "insecto-humano" };
+const PLAN: Record<Morfologia["plan"], string> = { insecto: "insecto", cetaceo: "cetáceo", pinnipedo: "pinnípedo", cuadrupedo: "cuadrúpedo", ave: "ave", "insecto-humano": "insecto-humano", cefalopodo: "cefalópodo" };
 const boton = (texto: string, on: boolean, fn: () => void, extra = ""): HTMLButtonElement => {
   const b = Object.assign(document.createElement("button"), { className: `mg-b${on ? " on" : ""}${extra}`, textContent: texto });
   b.onclick = fn;
@@ -188,33 +192,20 @@ next.onclick = (): void => {
 };
 
 // ── Girar con el dedo, acercar con el pellizco o la rueda ──
-const dedos = new Map<number, { x: number; y: number }>();
+// Como el mapa 3D y el escenario del reto, la excepción de reglas.md §5.7 (map-gestures.ts): aquí no hay joystick.
 let quieto = 0;
-renderer.domElement.addEventListener("pointerdown", (e) => {
-  dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  renderer.domElement.setPointerCapture(e.pointerId);
+mapGestures(renderer.domElement, {
+  rotate: (dx, dy) => {
+    quieto = performance.now();
+    orb.th -= dx * 0.008;
+    orb.ph = Math.min(1.55, Math.max(0.15, orb.ph - dy * 0.006));
+  },
+  zoom: (f) => {
+    quieto = performance.now();
+    orb.r = Math.min(12, Math.max(1.2, orb.r / f));
+  },
+  tap: () => {},
 });
-renderer.domElement.addEventListener("pointermove", (e) => {
-  const p = dedos.get(e.pointerId);
-  if (!p) return;
-  quieto = performance.now();
-  if (dedos.size === 2) {
-    const [a, b] = [...dedos.values()];
-    const d0 = Math.hypot(a!.x - b!.x, a!.y - b!.y);
-    p.x = e.clientX;
-    p.y = e.clientY;
-    const d1 = Math.hypot(a!.x - b!.x, a!.y - b!.y);
-    orb.r = Math.min(12, Math.max(1.2, orb.r * (d0 / Math.max(1, d1))));
-    return;
-  }
-  orb.th -= (e.clientX - p.x) * 0.008;
-  orb.ph = Math.min(1.55, Math.max(0.15, orb.ph - (e.clientY - p.y) * 0.006));
-  p.x = e.clientX;
-  p.y = e.clientY;
-});
-const suelta = (e: PointerEvent): void => void dedos.delete(e.pointerId);
-renderer.domElement.addEventListener("pointerup", suelta);
-renderer.domElement.addEventListener("pointercancel", suelta);
 renderer.domElement.addEventListener("wheel", (e) => {
   orb.r = Math.min(12, Math.max(1.2, orb.r * (1 + Math.sign(e.deltaY) * 0.1)));
 });

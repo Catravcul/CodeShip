@@ -1,10 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { INSECTOS_NAVE } from "./insectos-nave";
 import { pose } from "./gestos";
 import { BRAZOS, CADERA_HUMANA, DEDOS, GROSOR_PIERNA, apoyo, bloquesMundo, centroDeMasa, estatura, hueso, insectoHumano, marcos } from "./insecto-humano";
-import { TAREAS, TAREA_DE_GESTO, enAsana, equilibrio, poseTarea, type TareaId } from "./insecto-humano-tareas";
+import { TAREAS, TAREA_DE_GESTO, asientoDe, enAsana, equilibrio, poseTarea, resolverVrksasana, velocidadAndar, vrksasanaFinal, type TareaId } from "./insecto-humano-tareas";
+import { VRKSASANA_RESUELTA } from "./vrksasana-resuelta";
+// @ts-expect-error: node's fs, in a test only (the project has no @types/node)
+import { writeFileSync } from "node:fs";
+
+declare const process: { env: Record<string, string | undefined> };
 import { LADO, type Hueso, type Morfologia, type Rol } from "./tipos";
 
+// La Vrksasana se resuelve una vez por especie (≈ 0,2 s cada una): la primera prueba que la pide paga.
+vi.setConfig({ testTimeout: 30000 });
 const HUMANOS = INSECTOS_NAVE.map((m) => [m, insectoHumano(m)] as const);
 const n = (m: Morfologia, rol: Rol): number => m.esqueleto.filter((h) => h.rol === rol).length;
 const de = (m: Morfologia, id: string): Hueso => {
@@ -135,7 +142,7 @@ describe("sus tareas, empezando por las clases de yoga", () => {
 
   it("en cada asana y tarea de pie, el centro de masa cae sobre lo que apoya", () => {
     for (const [, h] of HUMANOS)
-      for (const t of TAREAS.filter((x) => x.apoyo !== "suelo")) {
+      for (const t of TAREAS.filter((x) => x.apoyo === "dos" || x.apoyo === "izq" || x.apoyo === "der")) {
         const p = poseTarea(h, t.id, 8);
         const { cm, planta } = equilibrio(h, p);
         expect(sobrePlanta(cm, planta, 0.02), `${h.id} ${t.id}: ${cm.map((v) => v.toFixed(2))} sobre x ${planta.x.map((v) => v.toFixed(2))} z ${planta.z.map((v) => v.toFixed(2))}`).toBe(true);
@@ -226,5 +233,54 @@ describe("sus tareas, empezando por las clases de yoga", () => {
   it("los gestos de la librería (pose) hacen sus tareas", () => {
     const [, h] = HUMANOS[0]!;
     for (const [g, t] of Object.entries(TAREA_DE_GESTO)) expect(pose(h, g as keyof typeof TAREA_DE_GESTO, 1.7)).toEqual(poseTarea(h, t, 1.7));
+  });
+
+  // T11 (Berón: «la libélula con la cola enroscada, el pie de la Vrksasana que no llega al muslo y la pierna de apoyo
+  // inclinada», «andar avanzando de verdad»).
+  it("el abdomen largo va recto como una cola, sin enroscarse (la libélula)", () => {
+    for (const [, h] of HUMANOS)
+      for (const b of h.esqueleto.filter((x) => x.rol === "abdomen" && x.indice)) expect(Math.abs(b.reposo[0]), `${h.id} ${b.id}`).toBeLessThanOrEqual(0.06 + 1e-9);
+    const lib = HUMANOS.find(([m]) => m.id === "libelula")![1];
+    expect(estatura(lib)).toBeGreaterThan(0.6);
+  });
+
+  it("Vrksasana: la planta contra el muslo de apoyo, que queda casi vertical, y el centro de masa sobre su pie", () => {
+    for (const [, h] of HUMANOS) {
+      const v = vrksasanaFinal(h).error;
+      // Los escarabajos y el abejorro, de caderas muy anchas, no llegan del todo y se inclinan más (en T10, hasta 33°).
+      expect(v.planta, h.id).toBeLessThan(0.42);
+      expect(v.pierna, h.id).toBeLessThan(0.52);
+    }
+    const buenas = HUMANOS.filter(([, h]) => vrksasanaFinal(h).error.planta < 0.06 && vrksasanaFinal(h).error.cm < 0.01).length;
+    expect(buenas).toBeGreaterThanOrEqual(10);
+  });
+
+  it("anda avanzando: su velocidad hace que el pie que pisa no resbale (como una persona, 0,5–1 estaturas por segundo)", () => {
+    for (const [, h] of HUMANOS) {
+      const v = velocidadAndar(h) / estatura(h);
+      expect(v, h.id).toBeGreaterThan(0.45);
+      expect(v, h.id).toBeLessThan(1.1);
+    }
+  });
+
+  it("la jornada: sentado con los muslos a la altura de una silla, acurrucado al dormir, las alas abiertas al volar", () => {
+    for (const [, h] of HUMANOS.filter((_, i) => i % 2 === 0)) {
+      const k = asientoDe(h) / estatura(h);
+      expect(k, h.id).toBeGreaterThan(0.15);
+      expect(k, h.id).toBeLessThan(0.5);
+      // Dormido, la cabeza baja (más que de pie).
+      const cab = (p: ReturnType<typeof poseTarea>) => marcos(h.esqueleto, p.giro, p.cuerpo).get("cabeza")!.p[1];
+      expect(cab(poseTarea(h, "dormir", 3)), h.id).toBeLessThan(cab(poseTarea(h, "tadasana", 0)) * 0.6);
+      // Volando, las alas se separan del cuerpo (giran).
+      const alas = h.esqueleto.filter((b) => b.rol === "ala-anterior");
+      if (alas.length) expect(Math.abs(poseTarea(h, "volar", 0.3).giro[alas[0]!.id]?.[1] ?? 0), h.id).toBeGreaterThan(0.3);
+    }
+  });
+
+  it("la Vrksasana guardada (vrksasana-resuelta.ts) es la que resuelve la cinemática hoy", () => {
+    const hoy = Object.fromEntries(HUMANOS.map(([, h]) => [h.id, resolverVrksasana(h)]));
+    const redondea = (o: unknown): unknown => JSON.parse(JSON.stringify(o, (_k, v: unknown) => (typeof v === "number" ? Math.round(v * 1e4) / 1e4 : v)));
+    if (process.env.ESCRIBE_VRKSASANA) writeFileSync(new URL("./vrksasana-resuelta.ts", import.meta.url), `/** Generado por insecto-humano.test.ts (ESCRIBE_VRKSASANA=1): la Vrksasana resuelta de cada insecto-humano de la nave. */\nexport const VRKSASANA_RESUELTA: Readonly<Record<string, unknown>> = ${JSON.stringify(redondea(hoy))};\n`);
+    else expect(redondea(VRKSASANA_RESUELTA), "regenera con ESCRIBE_VRKSASANA=1 npx vitest run insecto-humano").toEqual(redondea(hoy));
   });
 });

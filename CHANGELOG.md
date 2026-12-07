@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **S3, la nave más ligera (T17)**: lo mismo a la vista con un 30–40 % menos de llamadas de dibujo y triángulos
+  (peor vista: 484 → 295 llamadas, 1,32 → 0,93 millones de triángulos): los racimos de las glicinias lejanas son un
+  bloque, los entrenadores lejanos una sola malla y los de las islas ya no se dibujan dentro; los sombreadores de la nave
+  se hacen durante la carga, la resolución baja sola si el teléfono no llega a 25 fps y la carga calcula los caminos de
+  los pisos del muro en menos de la mitad. Presupuesto de la nave en `tools/rendimiento-nave.mjs`
+  (`docs/design/rendimiento-nave.md`).
 - **S1, las animaciones de la iniciación, paso a paso (T13)**: en la silla de exploración Doménica se sienta encima del
   asiento, con la espalda al respaldo y mirando al médico (antes miraba al respaldo y quedaba hundida en la silla); en
   la camilla se tumba a lo largo con la cabeza en la almohada o se sienta de lado con las piernas colgando; en la mesa

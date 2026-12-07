@@ -10,7 +10,7 @@ import { chromium, devices } from "playwright";
 const args = process.argv.slice(2);
 const url = args.includes("--url") ? args[args.indexOf("--url") + 1] : "http://localhost:4173/";
 const shots = args.includes("--shots");
-/** What the hall should not pass at any view (2026-12-07, T17: at most 305 calls and 897 000 triangles, from a wall floor). */
+/** What the hall should not pass at any view (2026-12-07, T17: at most 295 calls and 926 000 triangles, from a wall floor). */
 const MAX_CALLS = 400;
 const MAX_TRIANGLES = 1_000_000;
 

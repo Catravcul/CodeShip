@@ -1986,8 +1986,6 @@ function frame(now: number): void {
   if (firstFrame) {
     firstFrame = false;
     performance.mark("codeship-primer-fotograma"); doneLoading(); // its loading screen goes (ui/loading-screen.ts)
-    // The hall's shaders and textures, ready before she goes in (precalentar.ts, T17).
-    setTimeout(() => warmUp(renderer, inside, camera, scene), 1500);
   }
   if (!leaving) requestAnimationFrame(frame);
 }
@@ -2000,6 +1998,8 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyV" && !e.repeat && !(e.target as HTMLElement).closest("input, textarea")) toggleView();
 });
 say("Campus de la montaña: empieza la iniciación. Muévete con el joystick; las misiones están en «+» del mando y la flecha te guía", 6);
+// The hall's shaders, made behind the loading screen (precalentar.ts, T17).
+void warmUp(renderer, inside, camera, [hemi, sun], new THREE.Fog(HALL_SKY, 900, 3600));
 requestAnimationFrame(frame);
 
 // Test hook for the experience suite (only in dev builds or with `?prueba`) (tools/experiencia/s3-recorrido.mjs) and the QA cases.

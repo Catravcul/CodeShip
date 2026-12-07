@@ -1,14 +1,12 @@
 import * as THREE from "three";
-import { HOLLOW, NAVE } from "@modules/aerial-sanctuary/data/montana";
+import { HOLLOW, NAVE, ceilingAt } from "@modules/aerial-sanctuary/data/montana";
+import { MILKY, SKY, facePoint, milkyWay, skyCharts, type SkyChart } from "@modules/aerial-sanctuary/data/cielo-nave";
 import {
   EGYPT_GODS,
   GLYPH_PHRASES,
   MURAL_SCENES,
   OLYMPIANS,
-  SOLAR,
   WALL_ART,
-  roofPoint,
-  solarGroup,
   wallArt,
   wallPoint,
   type ArtKind,
@@ -21,8 +19,8 @@ import {
 /**
  * The art on the hall's walls and roof (data/muros-nave.ts, docs/design/montana-hueca.md): the murals' registers of
  * seven cultures and the cornice's meander, all drawn once on ONE canvas (an atlas, a cell a register) and built as ONE
- * mesh; the sun with the planets and sanctuary 6's asteroids on their orbits, panels of flat colour under the roof, as
- * one more mesh. Two draw calls for all of it; no external image.
+ * mesh; the roof's sky (data/cielo-nave.ts: a star system in a dark disc on each face, the Milky Way round the apex with
+ * Sagittarius A* at it) on another atlas, one more mesh. Two draw calls for all of it; no external image.
  *
  * Each figure is drawn in its own unit box (`fig`): 100 units tall, feet at 0, facing +x, so one drawing serves both
  * directions and every size.
@@ -1319,106 +1317,249 @@ function drawTeotihuacan(g: G, x0: number, y0: number, w: number, h: number, sc:
   for (const { f, c } of layout(sc.figures, x0 + 6, w - 12)) fig(g, c, base, f === "diosa" || f === "tlaloc" ? 100 : 92, c < x0 + w / 2 ? 1 : -1, () => TEO[f]?.(g));
 }
 
-// ─── Inca: no paintings but stone (fitted polygons, fine ashlar, niches) and tocapus ───
+// ─── China Song: the Qingming scroll (ink and light colour on silk), a section a register ───
 
-const IN = { stone: "#9a978a", dark: "#6c6a60", light: "#c4c0b2", joint: "#4a4840", red: "#a8382a", yellow: "#d9a63a", white: "#ece6d6", black: "#2a2624", green: "#4a7a4a", gold: "#d8b04c" };
+// Silk, ink and the scroll's light mineral colours (ours, after it).
+const QM = { silk: "#dccaa0", silkDark: "#c9b484", mount: "#5e4126", ink: "#3a2c20", water: "#a7b39a", ripple: "#7f8f78", roof: "#6f7a78", wood: "#8a6a48", wall: "#e6d8b6", green: "#6f8a5a", blue: "#6a8aa0", ochre: "#b8935a", white: "#efe6cf", red: "#a5432e", brick: "#9a8a70" };
 
-function drawInca(g: G, x0: number, y0: number, w: number, h: number, sc: MuralScene) {
-  const r = rng(hash(sc.id));
-  box(g, x0, y0, x0 + w, y0 + h, IN.joint);
-  const f = sc.figures[0];
-  if (f === "poligonal" || f === "zigzag") {
-    // Fitted polygonal stones: a jittered grid, each stone cushioned (lighter middle), the joints tight.
-    const n = f === "zigzag" ? 5 : 9;
-    const m = Math.round(n * (h / w) * 4) + 1;
-    const pts: Pt[][] = [];
-    for (let j = 0; j <= m; j++) {
-      pts.push([]);
-      for (let i = 0; i <= n; i++) {
-        const edgeX = i === 0 || i === n;
-        const edgeY = j === 0 || j === m;
-        pts[j]!.push([x0 + (i * w) / n + (edgeX ? 0 : (r() - 0.5) * (w / n) * 0.6), y0 + (j * h) / m + (edgeY ? 0 : (r() - 0.5) * (h / m) * 0.6) + (f === "zigzag" && !edgeY ? (i % 2 ? 1 : -1) * (h / m) * 0.3 : 0)]);
-      }
+/** A person of the scroll, in its unit box: a robe, a head and a hat (a black futou or a straw one). */
+function songPerson(g: G, robe: string, hat: "futou" | "paja", act: "pie" | "camina" | "carga" | "tira" | "azada" = "pie") {
+  const lean = act === "tira" ? 16 : act === "carga" ? 4 : 0;
+  const st = act === "camina" || act === "tira" ? 12 : 5;
+  line(g, [[0, -40], [-st, 0]], 6, QM.ink);
+  line(g, [[0, -40], [st, 0]], 6, QM.ink);
+  poly(g, [[-12, -34], [12, -34], [8 + lean, -78], [-8 + lean, -78]], robe, QM.ink, 1.4);
+  const hx = lean * 1.2;
+  disc(g, hx, -88, 9, "#e9c9a0");
+  g.strokeStyle = QM.ink;
+  g.lineWidth = 1.2;
+  g.beginPath();
+  g.arc(hx, -88, 9, 0, Math.PI * 2);
+  g.stroke();
+  if (hat === "futou") box(g, hx - 8, -102, hx + 8, -94, QM.ink);
+  else poly(g, [[hx - 16, -94], [hx + 16, -94], [hx, -108]], QM.ochre, QM.ink, 1);
+  if (act === "carga") {
+    // The shoulder pole with a basket at each end.
+    line(g, [[-40, -80], [40, -80]], 3, QM.wood);
+    for (const x of [-36, 36]) {
+      line(g, [[x, -80], [x - 6, -56]], 1, QM.ink);
+      line(g, [[x, -80], [x + 6, -56]], 1, QM.ink);
+      poly(g, [[x - 10, -56], [x + 10, -56], [x + 7, -40], [x - 7, -40]], QM.ochre, QM.ink, 1);
     }
-    for (let j = 0; j < m; j++)
-      for (let i = 0; i < n; i++) {
-        const q: Pt[] = [pts[j]![i]!, [(pts[j]![i]![0] + pts[j]![i + 1]![0]) / 2, pts[j]![i]![1] + (r() - 0.5) * 6], pts[j]![i + 1]!, pts[j + 1]![i + 1]!, [(pts[j + 1]![i]![0] + pts[j + 1]![i + 1]![0]) / 2, pts[j + 1]![i]![1] + (r() - 0.5) * 6], pts[j + 1]![i]!];
-        const shade = 0.85 + r() * 0.3;
-        const c = new THREE.Color(IN.stone).multiplyScalar(shade).getStyle();
-        poly(g, q, c, IN.joint, 1.6);
-        const mx = q.reduce((s, p) => s + p[0], 0) / q.length;
-        const my = q.reduce((s, p) => s + p[1], 0) / q.length;
-        ell(g, mx, my, w / n / 3.2, h / m / 3.2, new THREE.Color(IN.light).multiplyScalar(shade).getStyle());
-      }
-    if (f === "poligonal") {
-      // The stone of twelve angles, in the middle.
-      const cx = x0 + w / 2;
-      const cy = y0 + h / 2;
-      const twelve: Pt[] = Array.from({ length: 12 }, (_, i) => {
-        const a = (i * Math.PI * 2) / 12;
-        const rr = (i % 2 ? 26 : 34) * (0.9 + 0.2 * Math.sin(i * 1.7));
-        return [cx + Math.cos(a) * rr * 1.5, cy + Math.sin(a) * rr * 0.9];
-      });
-      poly(g, twelve, IN.dark, IN.joint, 2.4);
-      ell(g, cx, cy, 30, 18, IN.stone);
-    }
-  } else if (f === "sillar") {
-    // Fine coursed ashlar, and the band of gold sheet the Spaniards stripped.
-    let y = y0;
-    let k = 0;
-    while (y < y0 + h) {
-      const ch = 14 + r() * 8;
-      let x = x0 - r() * 30;
-      while (x < x0 + w) {
-        const bw = 30 + r() * 30;
-        box(g, Math.max(x0, x) + 1, y + 1, Math.min(x0 + w, x + bw) - 1, Math.min(y0 + h, y + ch) - 1, k === 3 ? IN.gold : new THREE.Color(IN.stone).multiplyScalar(0.9 + r() * 0.2).getStyle());
-        x += bw;
-      }
-      y += ch;
-      k++;
-    }
-  } else if (f === "hornacinas") {
-    // A wall of adobe with trapezoidal niches, painted in red, yellow and white bands (Tambo Colorado).
-    box(g, x0, y0, x0 + w, y0 + h, "#c89a6a");
-    for (let i = 0; i < 4; i++) box(g, x0, y0 + 10 + i * 36, x0 + w, y0 + 16 + i * 36, [IN.red, IN.yellow, IN.white, IN.red][i]!);
-    const n = 8;
-    for (let i = 0; i < n; i++) {
-      const cx = x0 + ((i + 0.5) * w) / n;
-      poly(g, [[cx - 22, y0 + h - 14], [cx + 22, y0 + h - 14], [cx + 15, y0 + 30], [cx - 15, y0 + 30]], IN.red);
-      poly(g, [[cx - 16, y0 + h - 18], [cx + 16, y0 + h - 18], [cx + 11, y0 + 38], [cx - 11, y0 + 38]], "#5a2a1a");
-    }
+  } else if (act === "tira") line(g, [[10 + lean, -70], [-120, -40]], 1.4, QM.ink); // the tow rope
+  else if (act === "azada") line(g, [[10, -70], [34, -20], [40, -24]], 3, QM.wood);
+  else line(g, [[8, -70], [16, -50]], 4, robe);
+}
+
+function quadruped(g: G, body: string, len: number, hump: boolean) {
+  for (const x of [-len * 0.4, -len * 0.25, len * 0.25, len * 0.4]) line(g, [[x, -30], [x, 0]], 5, QM.ink);
+  ell(g, 0, -40, len / 2, 14, body);
+  if (hump) {
+    ell(g, -len * 0.15, -56, 14, 12, body);
+    ell(g, len * 0.15, -56, 14, 12, body);
+    line(g, [[len * 0.45, -44], [len * 0.6, -74], [len * 0.72, -78]], 8, body);
   } else {
-    // Tocapus: the grid of small squares of the royal tunic, each a sign (ours, after the tunic's).
-    const s = 26;
-    for (let j = 0; j * s < h; j++)
-      for (let i = 0; i * s < w; i++) {
-        const x = x0 + i * s;
-        const y = y0 + j * s;
-        const bg = [IN.red, IN.yellow, IN.black, IN.white, IN.green][(i * 3 + j * 2) % 5]!;
-        const ink = bg === IN.black || bg === IN.red ? IN.white : IN.black;
-        box(g, x + 1, y + 1, x + s - 1, y + s - 1, bg);
-        switch ((i + j * 5 + (sc.id === "chakana" ? 2 : 0)) % 6) {
-          case 0:
-            for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) if ((a + b) % 2) box(g, x + 4 + a * 9, y + 4 + b * 9, x + 13 + a * 9, y + 13 + b * 9, ink);
-            break;
-          case 1:
-            poly(g, [[x + s / 2, y + 4], [x + s - 4, y + s / 2], [x + s / 2, y + s - 4], [x + 4, y + s / 2]], ink);
-            break;
-          case 2:
-            line(g, [[x + 4, y + 4], [x + s - 4, y + s - 4]], 2.4, ink);
-            line(g, [[x + s - 4, y + 4], [x + 4, y + s - 4]], 2.4, ink);
-            break;
-          case 3:
-            // The stepped cross (chakana).
-            poly(g, [[x + 10, y + 4], [x + 16, y + 4], [x + 16, y + 10], [x + 22, y + 10], [x + 22, y + 16], [x + 16, y + 16], [x + 16, y + 22], [x + 10, y + 22], [x + 10, y + 16], [x + 4, y + 16], [x + 4, y + 10], [x + 10, y + 10]], ink);
-            break;
-          case 4:
-            for (let k = 0; k < 4; k++) box(g, x + 3, y + 4 + k * 5, x + s - 3, y + 6 + k * 5, ink);
-            break;
-          default:
-            poly(g, [[x + 4, y + s - 4], [x + 4, y + 13], [x + 13, y + 13], [x + 13, y + 4], [x + s - 4, y + 4], [x + s - 4, y + s - 4]], ink);
-        }
-      }
+    line(g, [[len * 0.42, -46], [len * 0.56, -62]], 9, body);
+    ell(g, len * 0.6, -64, 10, 6, body);
+    line(g, [[len * 0.55, -68], [len * 0.52, -82]], 3, body); // the ears
+  }
+  g.strokeStyle = QM.ink;
+  g.lineWidth = 1.2;
+  g.beginPath();
+  g.ellipse(0, -40, len / 2, 14, 0, 0, Math.PI * 2);
+  g.stroke();
+}
+
+/** A building of the city: a platform, posts, plastered walls and a tiled roof with upturned eaves; a tavern's banner. */
+function songBuilding(g: G, w: number, banner: boolean) {
+  box(g, -w / 2, -10, w / 2, 0, QM.brick);
+  box(g, -w / 2 + 6, -56, w / 2 - 6, -10, QM.wall);
+  for (let x = -w / 2 + 6; x <= w / 2 - 6; x += (w - 12) / 4) line(g, [[x, -56], [x, -10]], 3, QM.wood);
+  box(g, -w / 2 + 14, -34, -w / 2 + 34, -14, QM.ink); // an open front
+  poly(g, [[-w / 2 - 12, -54], [w / 2 + 12, -54], [w / 2 - 6, -78], [-w / 2 + 6, -78]], QM.roof, QM.ink, 1.4);
+  line(g, [[-w / 2 - 12, -54], [-w / 2 - 18, -60]], 2, QM.ink);
+  line(g, [[w / 2 + 12, -54], [w / 2 + 18, -60]], 2, QM.ink);
+  for (let x = -w / 2; x < w / 2; x += 6) line(g, [[x, -55], [x + 8, -77]], 0.6, "#555e5c");
+  if (banner) {
+    line(g, [[w / 2 + 4, -10], [w / 2 + 4, -100]], 2.4, QM.wood);
+    poly(g, [[w / 2 + 4, -100], [w / 2 + 24, -100], [w / 2 + 24, -66], [w / 2 + 4, -70]], QM.white, QM.ink, 1);
+    for (let k = 0; k < 3; k++) box(g, w / 2 + 10, -94 + k * 9, w / 2 + 18, -90 + k * 9, QM.red);
+  }
+}
+
+const SONG: Record<string, (g: G) => void> = {
+  campesino: (g) => songPerson(g, QM.white, "paja", "azada"),
+  porteador: (g) => songPerson(g, QM.ochre, "paja", "carga"),
+  sirgador: (g) => songPerson(g, QM.white, "paja", "tira"),
+  gente: (g) => {
+    g.save();
+    g.scale(0.6, 0.6);
+    g.translate(-50, 0);
+    songPerson(g, QM.blue, "futou", "camina");
+    g.translate(50, 0);
+    songPerson(g, QM.white, "paja");
+    g.translate(50, 0);
+    songPerson(g, QM.ochre, "futou", "camina");
+    g.restore();
+  },
+  burro: (g) => {
+    g.save();
+    g.scale(0.6, 0.6);
+    quadruped(g, "#8f8678", 70, false);
+    for (const x of [-14, 14]) box(g, x - 10, -66, x + 10, -48, QM.ochre); // the panniers
+    g.restore();
+  },
+  camello: (g) => {
+    quadruped(g, "#b99a6e", 80, true);
+    box(g, -16, -76, 16, -64, QM.red); // the load
+  },
+  silla: (g) => {
+    g.save();
+    g.scale(0.6, 0.6);
+    g.translate(-40, 0);
+    songPerson(g, QM.white, "paja", "camina");
+    g.translate(80, 0);
+    songPerson(g, QM.white, "paja", "camina");
+    g.restore();
+    line(g, [[-40, -50], [40, -50]], 2.4, QM.wood);
+    box(g, -16, -74, 16, -40, QM.red);
+    poly(g, [[-20, -74], [20, -74], [0, -88]], QM.roof, QM.ink, 1);
+  },
+  carro: (g) => {
+    g.save();
+    g.scale(0.6, 0.6);
+    g.translate(60, 0);
+    quadruped(g, "#6f5a44", 76, false);
+    g.restore();
+    line(g, [[-50, -40], [30, -34]], 2.4, QM.wood);
+    box(g, -60, -62, -10, -36, QM.wood);
+    poly(g, [[-66, -62], [-4, -62], [-14, -78], [-56, -78]], QM.ochre, QM.ink, 1);
+    for (const x of [-48, -22]) {
+      g.strokeStyle = QM.ink;
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.arc(x, -14, 13, 0, Math.PI * 2);
+      g.stroke();
+    }
+  },
+  "jinete-song": (g) => {
+    g.save();
+    g.scale(0.8, 0.8);
+    quadruped(g, "#efe8d8", 76, false);
+    g.translate(-2, -46);
+    g.scale(0.7, 0.7);
+    songPerson(g, QM.red, "futou");
+    g.restore();
+  },
+  arbol: (g) => {
+    // Early spring: «trees have not yet leafed out».
+    line(g, [[0, 0], [2, -60], [-2, -96]], 7, QM.ink);
+    const r = rng(7);
+    for (let i = 0; i < 9; i++) {
+      const y = -40 - i * 6;
+      const d = i % 2 ? 1 : -1;
+      line(g, [[0, y], [d * (14 + r() * 16), y - 14 - r() * 10], [d * (20 + r() * 18), y - 24]], 1.4, QM.ink);
+    }
+  },
+  sauce: (g) => {
+    line(g, [[0, 0], [-4, -50], [4, -90]], 8, QM.ink);
+    for (let i = 0; i < 16; i++) {
+      const x = -36 + i * 5;
+      line(g, [[0, -88], [x, -92], [x + 2, -40 - (i % 3) * 8]], 1.2, QM.green);
+    }
+  },
+  barco: (g) => {
+    poly(g, [[-80, -24], [80, -24], [70, 0], [-66, 0]], QM.wood, QM.ink, 1.6);
+    g.fillStyle = QM.ochre;
+    g.beginPath();
+    g.moveTo(-50, -24);
+    g.quadraticCurveTo(-10, -66, 40, -24);
+    g.fill();
+    g.strokeStyle = QM.ink;
+    g.lineWidth = 1.2;
+    g.stroke();
+    line(g, [[50, -24], [52, -100]], 2.4, QM.wood);
+  },
+  tienda: (g) => songBuilding(g, 120, true),
+  puerta: (g) => {
+    // The city gate: a battered brick base with its arched way, a wooden tower and a double roof.
+    poly(g, [[-70, 0], [70, 0], [60, -50], [-60, -50]], QM.brick, QM.ink, 1.6);
+    g.fillStyle = QM.ink;
+    g.beginPath();
+    g.moveTo(-14, 0);
+    g.lineTo(-14, -26);
+    g.arc(0, -26, 14, Math.PI, 0);
+    g.lineTo(14, 0);
+    g.fill();
+    box(g, -44, -76, 44, -50, QM.wall);
+    for (let x = -44; x <= 44; x += 22) line(g, [[x, -76], [x, -50]], 3, QM.red);
+    poly(g, [[-60, -74], [60, -74], [40, -90], [-40, -90]], QM.roof, QM.ink, 1.4);
+    poly(g, [[-46, -88], [46, -88], [28, -104], [-28, -104]], QM.roof, QM.ink, 1.4);
+  },
+};
+const SONG_SIZE: Record<string, number> = { tienda: 1.6, puerta: 1.9, arbol: 1.2, sauce: 1.1, barco: 1.1, camello: 1, carro: 1, "jinete-song": 1 };
+
+function drawSong(g: G, x0: number, y0: number, w: number, h: number, sc: MuralScene) {
+  // The silk, darkened a little with age, and the mount's edges.
+  box(g, x0, y0, x0 + w, y0 + h, QM.silk);
+  const r = rng(hash(sc.id));
+  for (let i = 0; i < 40; i++) ell(g, x0 + r() * w, y0 + r() * h, 20 + r() * 40, 4 + r() * 6, "rgba(160,130,80,0.08)");
+  box(g, x0, y0, x0 + w, y0 + 5, QM.mount);
+  box(g, x0, y0 + h - 5, x0 + w, y0 + h, QM.mount);
+  const river = sc.id === "qm-rio" || sc.id === "qm-puente";
+  const bank = river ? y0 + h * 0.58 : y0 + h - 14;
+  // Distant hills and mist in the upper part (the countryside), a road on the ground.
+  if (sc.id === "qm-afueras")
+    for (let k = 0; k < 4; k++) {
+      const cx = x0 + (k + 0.5) * (w / 4);
+      poly(g, [[cx - 70, y0 + 60], [cx - 20, y0 + 26], [cx + 30, y0 + 40], [cx + 80, y0 + 60]], "rgba(110,138,90,0.35)");
+    }
+  box(g, x0, bank - 2, x0 + w, bank + 1, QM.silkDark);
+  if (river) {
+    box(g, x0, bank + 1, x0 + w, y0 + h - 5, QM.water);
+    for (let i = 0; i < 60; i++) {
+      const x = x0 + r() * w;
+      const y = bank + 6 + r() * (y0 + h - bank - 14);
+      line(g, [[x, y], [x + 6, y - 2], [x + 12, y]], 1, QM.ripple);
+    }
+  }
+  if (sc.id === "qm-puente") {
+    // The Rainbow Bridge: a timber arch of interlocking beams over the river, crowded; under it a boat lowers its mast.
+    const cx = x0 + w * 0.55;
+    const span = Math.min(w * 0.7, 420);
+    const top = y0 + 34;
+    const foot = bank + 4;
+    for (let k = 0; k < 9; k++) {
+      g.strokeStyle = k % 2 ? QM.wood : "#6a4e34";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(cx - span / 2 + k * 2, foot);
+      g.quadraticCurveTo(cx, top - 40 + k * 3, cx + span / 2 - k * 2, foot);
+      g.stroke();
+    }
+    // The deck's railings and the crowd on it, looking down at the boat.
+    for (let i = 0; i < 22; i++) {
+      const t = (i + 0.5) / 22;
+      const x = cx - span / 2 + t * span;
+      const y = foot + (top - 18 - foot) * (1 - (2 * t - 1) ** 2);
+      fig(g, x, y, 26, i % 2 ? 1 : -1, () => songPerson(g, [QM.white, QM.blue, QM.ochre, QM.red][i % 4]!, i % 3 ? "paja" : "futou", "pie"));
+    }
+    // The boat, sideways to the current, its mast coming down; a rope let down from the bridge.
+    fig(g, cx - span * 0.32, y0 + h - 12, 70, 1, () => {
+      SONG.barco!(g);
+      line(g, [[50, -24], [110, -70]], 3, QM.wood);
+    });
+    line(g, [[cx - span * 0.12, top + 8], [cx - span * 0.2, y0 + h - 44]], 1.2, QM.ink);
+    // Stalls at the bridge's ends.
+    fig(g, x0 + 40, bank, 46, 1, () => songBuilding(g, 80, false));
+    fig(g, x0 + w - 40, bank, 46, -1, () => songBuilding(g, 80, true));
+    return;
+  }
+  for (const { f, c } of layout(sc.figures, x0 + 8, w - 16)) {
+    const water = river && f === "barco";
+    const base = water ? y0 + h - 12 : bank;
+    const size = (SONG_SIZE[f] ?? 0.8) * (river ? 60 : 72);
+    fig(g, c, base, size, c < x0 + w / 2 ? -1 : 1, () => SONG[f]?.(g));
   }
 }
 
@@ -1587,7 +1728,7 @@ function drawBuddhist(g: G, x0: number, y0: number, w: number, h: number, sc: Mu
 const DRAW: Record<ArtKind, (g: G, x0: number, y0: number, w: number, h: number, sc: MuralScene) => void> = {
   egipcio: drawEgyptian,
   griego: drawGreek,
-  inca: drawInca,
+  song: drawSong,
   maya: drawMaya,
   teotihuacan: drawTeotihuacan,
   ajanta: (g, x0, y0, w, h, sc) => drawBuddhist(g, x0, y0, w, h, sc, true),
@@ -1706,71 +1847,264 @@ export function buildWallArt(keepOut: readonly WallRect[]): THREE.Mesh | null {
   return M.mesh(m, "nave-arte-muros");
 }
 
+// ─── The sky: a star system on each face of the roof, the Milky Way round the apex (data/cielo-nave.ts) ───
+
+/** A system's disc in the atlas: 1024 px for its 680 m (1.5 px a metre); the Milky Way's cap, 512 px for 350 m. */
+const SKY_CELL = 1024;
+const MW_CELL = 512;
+
+const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
+
+function label(g: G, text: string, x: number, y: number, px: number, colour = "#f4efe2", align: CanvasTextAlign = "left") {
+  g.font = `600 ${px}px system-ui, sans-serif`;
+  g.textAlign = align;
+  g.textBaseline = "middle";
+  g.lineWidth = Math.max(2, px / 5);
+  g.strokeStyle = "rgba(5,10,25,0.9)";
+  g.strokeText(text, x, y);
+  g.fillStyle = colour;
+  g.fillText(text, x, y);
+}
+
+/** A dark round window on space with faint panel seams (the hall's panels, `WALL_ART.panelM`) and far stars. */
+function spaceDisc(g: G, cx: number, cy: number, R: number, ppm: number, seed: number) {
+  const grad = g.createRadialGradient(cx, cy, R * 0.1, cx, cy, R);
+  grad.addColorStop(0, "#101c40");
+  grad.addColorStop(1, "#050a1c");
+  g.fillStyle = grad;
+  g.beginPath();
+  g.arc(cx, cy, R, 0, Math.PI * 2);
+  g.fill();
+  g.save();
+  g.beginPath();
+  g.arc(cx, cy, R, 0, Math.PI * 2);
+  g.clip();
+  const r = rng(seed);
+  for (let i = 0; i < 900; i++) disc(g, cx + (r() * 2 - 1) * R, cy + (r() * 2 - 1) * R, r() < 0.06 ? 1.6 : 0.8, `rgba(255,255,255,${0.25 + r() * 0.5})`);
+  g.strokeStyle = "rgba(255,255,255,0.05)";
+  g.lineWidth = 1.5;
+  const P = WALL_ART.panelM * ppm;
+  for (let k = -12; k <= 12; k++) {
+    line(g, [[cx + k * P, cy - R], [cx + k * P, cy + R]], 1.5, "rgba(255,255,255,0.05)");
+    line(g, [[cx - R, cy + k * P], [cx + R, cy + k * P]], 1.5, "rgba(255,255,255,0.05)");
+  }
+  g.restore();
+  g.strokeStyle = "#c9a24a";
+  g.lineWidth = 6;
+  g.beginPath();
+  g.arc(cx, cy, R - 3, 0, Math.PI * 2);
+  g.stroke();
+}
+
+function glowStar(g: G, x: number, y: number, r: number, colour: string) {
+  const grad = g.createRadialGradient(x, y, r * 0.6, x, y, r * 3);
+  grad.addColorStop(0, colour);
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grad;
+  g.beginPath();
+  g.arc(x, y, r * 3, 0, Math.PI * 2);
+  g.fill();
+  disc(g, x, y, r, colour);
+  disc(g, x - r * 0.25, y - r * 0.25, r * 0.5, "rgba(255,255,255,0.55)");
+}
+
+/** One system's chart in its cell (top-left ox, oy). */
+function drawChart(g: G, ox: number, oy: number, c: SkyChart) {
+  const ppm = SKY_CELL / (2 * SKY.disc.r);
+  const cx = ox + SKY_CELL / 2;
+  const cy = oy + SKY_CELL / 2;
+  const X = (x: number) => cx + x * ppm;
+  const Y = (y: number) => cy - y * ppm;
+  spaceDisc(g, cx, cy, SKY_CELL / 2, ppm, hash(c.id));
+  for (const b of c.belts) {
+    const r = rng(hash(b.id));
+    const n = Math.round((b.r1 * b.r1 - b.r0 * b.r0) * 0.05);
+    for (let i = 0; i < n; i++) {
+      const a = r() * Math.PI * 2;
+      const d = Math.sqrt(b.r0 * b.r0 + r() * (b.r1 * b.r1 - b.r0 * b.r0));
+      disc(g, X(b.x + d * Math.cos(a)), Y(b.y + d * Math.sin(a)), 1.2 + r(), b.id.includes("polvo") || b.id.includes("anillo") ? "rgba(214,150,110,0.55)" : "rgba(200,190,170,0.6)");
+    }
+    if (b.label === "en desarrollo") g.setLineDash([10, 10]);
+    for (const rr of [b.r0, b.r1]) {
+      g.strokeStyle = "rgba(220,200,160,0.35)";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.arc(X(b.x), Y(b.y), rr * ppm, 0, Math.PI * 2);
+      g.stroke();
+    }
+    g.setLineDash([]);
+    // Its name on its lower right, out of the way of the title and the planets' names.
+    const lr = (b.r0 + b.r1) / 2;
+    label(g, b.name + (b.label === "en desarrollo" ? " (en estudio)" : ""), X(b.x + lr * Math.cos(b.r1 < 100 ? -2.3 : -0.9)), Y(b.y + lr * Math.sin(b.r1 < 100 ? -2.3 : -0.9)), 15, "#e0cfa8", "center");
+  }
+  for (const o of c.orbits) {
+    g.strokeStyle = o.candidate ? "rgba(240,220,150,0.8)" : o.kind === "estrella" ? "rgba(255,170,100,0.8)" : o.kind === "asteroide" ? "rgba(190,150,100,0.7)" : "rgba(232,196,106,0.85)";
+    g.lineWidth = o.kind === "asteroide" ? 1.6 : 2.6;
+    if (o.candidate) g.setLineDash([8, 8]);
+    g.beginPath();
+    o.pts.forEach((p, i) => (i ? g.lineTo(X(p.x), Y(p.y)) : g.moveTo(X(p.x), Y(p.y))));
+    g.closePath();
+    g.stroke();
+    g.setLineDash([]);
+  }
+  for (const n of c.insets) {
+    g.fillStyle = "rgba(30,40,80,0.85)";
+    g.beginPath();
+    g.arc(X(n.x), Y(n.y), n.r * ppm, 0, Math.PI * 2);
+    g.fill();
+    g.setLineDash([12, 8]);
+    g.strokeStyle = "#c9a24a";
+    g.lineWidth = 3;
+    g.stroke();
+    g.setLineDash([]);
+    n.title.split(" · ").forEach((t, i, all) => label(g, t, X(n.x), Y(n.y + n.r) - 14 - (all.length - 1 - i) * 18, i === 0 ? 17 : 14, "#f4e3b0", "center"));
+  }
+  for (const b of c.bodies) {
+    const x = X(b.x);
+    const y = Y(b.y);
+    const r = Math.max(1.5, b.r * ppm);
+    if (b.kind === "estrella") glowStar(g, x, y, r, hex(b.colour));
+    else {
+      if (b.ring) {
+        g.strokeStyle = "#cdb680";
+        g.lineWidth = r * 0.35;
+        g.beginPath();
+        g.ellipse(x, y, b.outer * ppm * 0.9, b.outer * ppm * 0.4, -0.35, 0, Math.PI * 2);
+        g.stroke();
+      }
+      disc(g, x, y, r, hex(b.colour));
+      ell(g, x + r * 0.3, y + r * 0.3, r * 0.7, r * 0.7, "rgba(0,0,0,0.25)");
+    }
+    if (b.kind === "asteroide" && !["142-polana", "101955-bennu"].includes(b.id)) continue;
+    const px = b.kind === "estrella" ? 20 : b.kind === "asteroide" ? 13 : 17;
+    // A planet just left of a star writes its name on its left (the star's goes on the right).
+    const left = b.kind === "planeta" && c.bodies.some((t) => t.kind === "estrella" && t.x > b.x && Math.hypot(t.x - b.x, t.y - b.y) < 40);
+    const lx = left ? x - b.outer * ppm - 6 : x + b.outer * ppm + 6;
+    label(g, b.name, lx, y - (b.caption ? 7 : 0), px, undefined, left ? "right" : "left");
+    if (b.caption) label(g, b.caption, lx, y + px * 0.55, 12, "#c9c2b0", left ? "right" : "left");
+  }
+  label(g, c.title, cx, oy + 64, 46, "#ffe9a8", "center");
+  label(g, c.subtitle, cx, oy + 108, 20, "#e8dcc0", "center");
+  const words = c.scaleNote.split(" ");
+  const half = Math.ceil(words.length / 2);
+  label(g, words.slice(0, half).join(" "), cx, oy + SKY_CELL - 76, 16, "#c9c2b0", "center");
+  label(g, words.slice(half).join(" "), cx, oy + SKY_CELL - 54, 16, "#c9c2b0", "center");
+}
+
+/** The Milky Way face on in its cell, Sagittarius A* at its middle as the EHT saw it. */
+function drawMilkyWay(g: G, ox: number, oy: number) {
+  const m = milkyWay();
+  const ppm = MW_CELL / (2 * MILKY.r);
+  const cx = ox + MW_CELL / 2;
+  const cy = oy + MW_CELL / 2;
+  const X = (x: number) => cx + x * ppm;
+  const Y = (y: number) => cy - y * ppm;
+  spaceDisc(g, cx, cy, MW_CELL / 2, ppm, 99);
+  const halo = g.createRadialGradient(cx, cy, 0, cx, cy, (MILKY.diameterLy / 2 / MILKY.lyPerM) * ppm);
+  halo.addColorStop(0, "rgba(255,226,170,0.55)");
+  halo.addColorStop(0.35, "rgba(170,180,230,0.18)");
+  halo.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = halo;
+  g.fillRect(ox, oy, MW_CELL, MW_CELL);
+  const r = rng(2026);
+  for (const a of m.arms) {
+    const pts = a.pts.map((p) => [X(p.x), Y(p.y)] as const);
+    const w = a.major ? 1 : a.id === "orion" ? 0.45 : 0.7;
+    line(g, pts, 26 * w, a.major ? "rgba(170,190,255,0.18)" : "rgba(220,170,200,0.14)");
+    line(g, pts, 9 * w, a.major ? "rgba(210,220,255,0.35)" : "rgba(235,200,220,0.28)");
+    for (let i = 0; i < pts.length * 6 * w; i++) {
+      const [x, y] = pts[Math.floor(r() * pts.length)]!;
+      disc(g, x + (r() - 0.5) * 22 * w, y + (r() - 0.5) * 22 * w, 0.6 + r() * 1.2, r() < 0.15 ? "rgba(255,150,190,0.9)" : "rgba(230,236,255,0.85)");
+    }
+    const mid = a.pts[Math.floor(a.pts.length * (a.id === "orion" ? 0.15 : 0.72))]!;
+    label(g, a.name, X(mid.x), Y(mid.y) - 10, a.id === "orion" ? 11 : 14, a.major ? "#dfe6ff" : "#f0d4e4", "center");
+  }
+  // The bar and the bulge.
+  const [b0, b1] = m.bar;
+  line(g, [[X(b0.x), Y(b0.y)], [X(b1.x), Y(b1.y)]], 26, "rgba(255,214,150,0.5)");
+  const bulge = g.createRadialGradient(cx, cy, 0, cx, cy, 40);
+  bulge.addColorStop(0, "rgba(255,236,190,0.95)");
+  bulge.addColorStop(1, "rgba(255,200,130,0)");
+  g.fillStyle = bulge;
+  g.beginPath();
+  g.arc(cx, cy, 40, 0, Math.PI * 2);
+  g.fill();
+  // Sagittarius A*: a black shadow in an orange ring with three bright knots (EHT, 2022), out of scale.
+  const R = m.sgrA.r * ppm;
+  disc(g, cx, cy, R * 1.7, "#05030a");
+  const ring = g.createRadialGradient(cx, cy, R * 0.55, cx, cy, R * 1.25);
+  ring.addColorStop(0, "rgba(0,0,0,0)");
+  ring.addColorStop(0.35, "#c2410c");
+  ring.addColorStop(0.6, "#fb923c");
+  ring.addColorStop(1, "rgba(120,30,0,0)");
+  g.fillStyle = ring;
+  g.beginPath();
+  g.arc(cx, cy, R * 1.25, 0, Math.PI * 2);
+  g.fill();
+  for (const a of [0.6, 2.5, 4.4]) disc(g, cx + Math.cos(a) * R * 0.9, cy - Math.sin(a) * R * 0.9, R * 0.28, "rgba(255,220,150,0.9)");
+  disc(g, cx, cy, R * 0.5, "#000");
+  label(g, "Sagitario A*", cx, cy + R * 1.7 + 14, 19, "#ffd9a0", "center");
+  label(g, "4,3 millones de soles", cx, cy + R * 1.7 + 34, 14, "#e8cfa8", "center");
+  // The Sun, towards the north face.
+  const sx = X(m.sun.x);
+  const sy = Y(m.sun.y);
+  g.strokeStyle = "#ffe066";
+  g.lineWidth = 2;
+  g.beginPath();
+  g.arc(sx, sy, 7, 0, Math.PI * 2);
+  g.stroke();
+  disc(g, sx, sy, 2.6, "#ffe066");
+  label(g, "Sol · 27 000 años luz", sx + 10, sy, 15, "#ffe9a8");
+  label(g, "Vía Láctea", cx, oy + 40, 26, "#ffe9a8", "center");
+  label(g, "100 000 años luz", cx, oy + MW_CELL - 30, 16, "#e8dcc0", "center");
+}
+
 /**
- * The sun at the roof's apex and the planets and sanctuary 6's asteroids on their real orbits round it, under the four
- * faces: flat panels of colour (discs of ring sectors, orbits of thin dashes), one mesh.
+ * The sky of the roof as ONE mesh on ONE atlas (null without a canvas: tests, the server): a dark disc on each face with
+ * its system, the Milky Way's cap round the apex. Unlit (it glows a little on the panels, seen from ~1 km under it).
  */
-export function buildSolarGroup(): THREE.Mesh {
-  const S = solarGroup();
+export function buildSky(): THREE.Mesh | null {
+  if (typeof document === "undefined") return null;
+  const W = 2 * SKY_CELL + MW_CELL;
+  const H = 2 * SKY_CELL;
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext("2d");
+  if (!g) return null;
+  const charts = skyCharts();
+  const cell = (i: number) => ({ ox: (i % 2) * SKY_CELL, oy: Math.floor(i / 2) * SKY_CELL });
+  charts.forEach((c, i) => drawChart(g, cell(i).ox, cell(i).oy, c));
+  drawMilkyWay(g, 2 * SKY_CELL, 0);
+  const U = (px: number) => px / W;
+  const Vv = (py: number) => 1 - py / H;
   const M = new Mesher();
-  const at = (dx: number, dz: number) => V3(roofPoint(dx, dz));
-  const col = new THREE.Color();
-  /** A panel: the sector between radii r0–r1 and angles a0–a1 round plan point (cx, cz), short of its seams. */
-  const sector = (cx: number, cz: number, r0: number, r1: number, a0: number, a1: number, hex: number, seam: number) => {
-    col.setHex(hex);
-    const steps = Math.max(1, Math.ceil((a1 - a0) / (Math.PI / 16)));
-    const g0 = r0 > 0 ? seam / 2 / r0 : 0;
-    const g1 = seam / 2 / r1;
-    const ri = r0 > 0 ? r0 + seam / 2 : 0;
-    const ro = r1 - seam / 2;
-    for (let i = 0; i < steps; i++) {
-      const t0 = a0 + ((a1 - a0) * i) / steps;
-      const t1 = a0 + ((a1 - a0) * (i + 1)) / steps;
-      const P = (r: number, a: number) => at(cx + r * Math.cos(a), cz + r * Math.sin(a));
-      M.quad(P(ri, Math.max(t0, a0 + g0)), P(ri, Math.min(t1, a1 - g0)), P(ro, Math.min(t1, a1 - g1)), P(ro, Math.max(t0, a0 + g1)), undefined, col);
-    }
+  const { s, r } = SKY.disc;
+  charts.forEach((c, i) => {
+    const { ox, oy } = cell(i);
+    const P = (u: number, v: number) => V3(facePoint(c.face, u, v));
+    const uv = [U(ox), Vv(oy + SKY_CELL), U(ox + SKY_CELL), Vv(oy + SKY_CELL), U(ox + SKY_CELL), Vv(oy), U(ox), Vv(oy)];
+    M.quad(P(-r, s - r), P(r, s - r), P(r, s + r), P(-r, s + r), uv);
+  });
+  // The cap: four triangles from the apex to a square of side 2R in plan. Seen from under it with north up, east is on
+  // the left (as on a map of the sky): the canvas's x runs west, its top is north.
+  const R = MILKY.r;
+  const at = (dx: number, dz: number) => {
+    const x = HOLLOW.x + dx;
+    const z = HOLLOW.z + dz;
+    return new THREE.Vector3(x, ceilingAt(x, z) - SKY.depth, z);
   };
-  const ring = (cx: number, cz: number, r0: number, r1: number, k: number, hex: number, seam: number) => {
-    for (let i = 0; i < k; i++) sector(cx, cz, r0, r1, (i * 2 * Math.PI) / k, ((i + 1) * 2 * Math.PI) / k, hex, seam);
-  };
-  // The sun: rings of panels and its rays, at the apex.
-  const R = SOLAR.sunR;
-  ring(0, 0, 0, R * 0.4, 6, 0xf6cf52, 0.12);
-  ring(0, 0, R * 0.4, R * 0.75, 12, 0xf2b632, 0.12);
-  ring(0, 0, R * 0.75, R, 18, 0xe39a22, 0.12);
-  col.setHex(0xf0b030);
-  for (let i = 0; i < SOLAR.rays.n; i++) {
-    const a = (i * 2 * Math.PI) / SOLAR.rays.n;
-    const w = Math.PI / SOLAR.rays.n / 2;
-    const P = (r: number, t: number) => at(r * Math.cos(t), r * Math.sin(t));
-    const tip = P(SOLAR.rays.r1, a);
-    M.quad(P(SOLAR.rays.r0, a + w), P(SOLAR.rays.r0, a - w), tip, tip, undefined, col);
+  const mu = (dx: number, dz: number) => [U(2 * SKY_CELL + ((R - dx) / (2 * R)) * MW_CELL), Vv(((R - dz) / (2 * R)) * MW_CELL)] as const;
+  const sq: [number, number][] = [[-R, -R], [R, -R], [R, R], [-R, R]];
+  for (let k = 0; k < 4; k++) {
+    const [ax, az] = sq[k]!;
+    const [bx, bz] = sq[(k + 1) % 4]!;
+    const apex = at(0, 0);
+    M.quad(at(ax, az), at(bx, bz), apex, apex, [...mu(ax, az), ...mu(bx, bz), ...mu(0, 0), ...mu(0, 0)]);
   }
-  // The orbits: dashed lines of thin panels along each real ellipse (one panel every other step).
-  for (const b of S.bodies) {
-    if (!b.orbit.length) continue;
-    const aM = b.aAU * SOLAR.mPerAU;
-    const half = SOLAR.orbitW(aM) / 2;
-    col.setHex(b.kind === "planeta" ? 0xe8c46a : 0xb08a5a);
-    const n = b.orbit.length;
-    for (let i = 0; i < n; i += 2) {
-      const p = b.orbit[i]!;
-      const q = b.orbit[(i + 1) % n]!;
-      const len = Math.hypot(q.dx - p.dx, q.dz - p.dz) || 1;
-      const nx = (-(q.dz - p.dz) / len) * half;
-      const nz = ((q.dx - p.dx) / len) * half;
-      M.quad(at(p.dx - nx, p.dz - nz), at(q.dx - nx, q.dz - nz), at(q.dx + nx, q.dz + nz), at(p.dx + nx, p.dz + nz), undefined, col);
-    }
-  }
-  // The bodies: a disc of panels each (a darker middle), Saturn with its ring.
-  for (const b of S.bodies) {
-    const dark = new THREE.Color(b.colour).multiplyScalar(0.78).getHex();
-    const seam = Math.min(0.3, b.r * 0.08);
-    ring(b.dx, b.dz, 0, b.r * 0.5, 4, dark, seam);
-    ring(b.dx, b.dz, b.r * 0.5, b.r, 8, b.colour, seam);
-    if (b.ring) ring(b.dx, b.dz, b.r * 1.35, b.outer, 16, 0xcdb680, seam);
-  }
-  // Unlit: they glow a little against the roof's panels, so they read from the island ~1 km under them.
-  const m = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
-  return M.mesh(m, "nave-sol-planetas");
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  const m = new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide });
+  return M.mesh(m, "nave-cielo");
 }

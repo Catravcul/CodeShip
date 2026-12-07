@@ -1,11 +1,12 @@
 import { blocked, dropTo, floorAt, step, SWIM_BODY_M, waterAt, type Body, type Floor, type WalkWorld } from "../domain/walk";
 import { climbTarget, GRAVITY_MS2, type Climb } from "@modules/sanctuary-one/domain/climb";
 import { gearShift, type Gear } from "../domain/gears";
-import { JUMP_V0_MS, jumpAt, LAND_S, SPRINT_MS, STANDING_JUMP_MS, SWIM_SPRINT_MS, type JumpStage } from "@modules/sanctuary-one/domain/effort";
+import { ACCELERATE_X, JUMP_V0_MS, jumpAt, LAND_S, SPRINT_MS, STANDING_JUMP_MS, type JumpStage } from "@modules/sanctuary-one/domain/effort";
 
 /**
  * Walking and swimming on Earth with the Switch pad (reglas.md §2.6 and §5.7), the same in every level with gravity
- * (sanctuaries 1 and 3): the «Moverse» stick walks or swims her, B (Correr) sprints or swims hard, A (Saltar) jumps,
+ * (sanctuaries 1 and 3): the «Moverse» stick walks or swims her, B sprints («Correr») or swims a fast crawl
+ * («Acelerar», domain/gears.ts runWord), A (Saltar) jumps,
  * X (Trepar) climbs onto what is in front, and off an edge she falls under gravity onto what is below. Pure: each level
  * keeps its body and passes it in and out, so its own routes, lifts and flights stay as they are.
  */
@@ -13,7 +14,10 @@ export interface WalkSpeeds {
   /** Walking and swimming, m/s (each level's own pace). */
   readonly walk: number;
   readonly swim: number;
-  /** With Correr on: a sprint and a hard crawl (domain/effort.ts), the same everywhere unless a level says otherwise. */
+  /**
+   * With B on: a sprint (Correr), and a fast crawl (Acelerar: the swim × ACCELERATE_X, 0,9 → 2,0 m/s; domain/effort.ts),
+   * the same everywhere unless a level says otherwise.
+   */
   readonly run?: number;
   readonly swimRun?: number;
   /**
@@ -32,7 +36,7 @@ export interface WalkInput {
   /** Where the camera looks: forward is (−sin yaw, −cos yaw); swimming, the pitch takes her up or down. */
   readonly yaw: number;
   readonly pitch: number;
-  /** Correr (B) on. */
+  /** B on: Correr on foot, Acelerar in the water. */
   readonly run: boolean;
   /** Running on foot: the gear (x1 the sprint; domain/gears.ts), 1 if absent. The water and the jumps keep x1. */
   readonly gear?: number;
@@ -241,7 +245,7 @@ export class FreeWalk {
   move(dt: number, b: Body, i: WalkInput): Body {
     if (!i.forward && !i.right) return b;
     const swim = b.motion === "agua";
-    const speed = (swim ? (i.run ? (this.speeds.swimRun ?? SWIM_SPRINT_MS) : this.speeds.swim) * (this.speeds.current?.(b.area) ?? 1) : i.run ? (this.speeds.run ?? SPRINT_MS) * (i.gear ?? this.gear) : this.speeds.walk) * dt;
+    const speed = (swim ? (i.run ? (this.speeds.swimRun ?? this.speeds.swim * ACCELERATE_X) : this.speeds.swim) * (this.speeds.current?.(b.area) ?? 1) : i.run ? (this.speeds.run ?? SPRINT_MS) * (i.gear ?? this.gear) : this.speeds.walk) * dt;
     // Swimming, looking up or down tilts her way: less of it ahead, the rest up or down (Berón 2026-11-22: «en el globo
     // de agua no puedo nadar»: straight up she went as fast ahead as up, and out of the nozzle's side).
     const ahead = swim ? Math.cos(i.pitch) : 1;

@@ -1,23 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { NAVE, HOLLOW, ceilingAt } from "./montana";
+import { NAVE } from "./montana";
 import { GATE_H_M } from "./bioma-island";
-import { POLANA_MEMBERS } from "@modules/celestial/data/nueva-polana";
 import {
-  ASTEROIDS,
   CULTURES,
   EGYPT_GODS,
   GARDINER,
   GLYPH_PHRASES,
   MURAL_SCENES,
   OLYMPIANS,
-  PLANETS,
-  SOLAR,
   WALL_ART,
   WALL_LEN,
-  roofFace,
-  roofPoint,
-  solarGroup,
   wallArt,
   wallPoint,
   wallRectOf,
@@ -87,6 +80,17 @@ describe("Los murales de los muros de la nave (montana-hueca.md)", () => {
     for (const s of eg) expect(s.figures.some((f) => ["difunto", "reina", "noble", "faraon", "sacerdote", "esposa"].includes(f)) || s.id === "barca-ra", s.id).toBe(true);
   });
 
+  it("China Song: el rollo de Qingming entero, en su orden, en lugar de la cantería y los tocapus incas (que no eran pinturas)", () => {
+    const qm = MURAL_SCENES.filter((s) => s.kind === "song").map((s) => s.id);
+    expect(qm).toEqual(["qm-afueras", "qm-rio", "qm-puente", "qm-puerta", "qm-calles", "qm-gentes"]);
+    expect(Object.keys(CULTURES)).not.toContain("inca");
+    // The scroll's six sections fill the six registers of its two murals, a section a register, in order.
+    const art = wallArt();
+    const regs = art.plaques.filter((p) => p.kind === "song");
+    expect(regs.length).toBe(6);
+    expect(regs.flatMap((p) => p.content)).toEqual(qm);
+  });
+
   it("Grecia: los doce olímpicos en el orden del friso este, cada uno distinto de los demás", () => {
     expect(OLYMPIANS.length).toBe(12);
     const gr = MURAL_SCENES.filter((s) => s.kind === "griego").flatMap((s) => s.figures);
@@ -111,56 +115,5 @@ describe("Los murales de los muros de la nave (montana-hueca.md)", () => {
     expect(r[0]!.wall).toBe(2);
     expect((r[0]!.u0 + r[0]!.u1) / 2).toBeCloseTo(100, 6);
     expect(wallRectOf({ x0: 0, x1: 10, y0: 0, y1: 5, z0: 0, z1: 10 })).toEqual([]);
-  });
-});
-
-describe("El sistema solar en el techo (montana-hueca.md)", () => {
-  const g = solarGroup();
-  const planets = g.bodies.filter((b) => b.kind === "planeta");
-
-  it("el sol en el vértice; los ocho planetas y los asteroides del santuario 6 (Polana, su familia, Bennu)", () => {
-    expect(roofPoint(0, 0, 0).y).toBe(NAVE.apexY);
-    expect(planets.map((p) => p.id)).toEqual(PLANETS.map((p) => p.id));
-    const ast = g.bodies.filter((b) => b.kind === "asteroide").map((b) => b.id);
-    expect(ast).toEqual(ASTEROIDS.map((a) => a.id));
-    for (const id of ["142-polana", "101955-bennu", ...POLANA_MEMBERS.map((m) => m.id)]) expect(ast, id).toContain(id);
-  });
-
-  it("órbitas reales: semiejes en la proporción real (JPL), elipses con su excentricidad", () => {
-    const a = Object.fromEntries(g.bodies.map((b) => [b.id, b.aAU]));
-    expect(a["tierra"]).toBeCloseTo(1, 2);
-    expect(a["neptuno"]! / a["tierra"]!).toBeCloseTo(30.07, 1);
-    expect(a["142-polana"]).toBeCloseTo(2.419, 3);
-    for (const b of g.bodies.filter((x) => x.orbit.length)) {
-      const d = b.orbit.map((p) => Math.hypot(p.dx, p.dz));
-      // Perihelion and aphelion of the drawn ellipse: a(1 ∓ e) at the scale (the ecliptic's tilt shortens a little).
-      expect(Math.min(...d) / SOLAR.mPerAU, b.id).toBeCloseTo(b.aAU * (1 - b.e), 1);
-      expect(Math.max(...d) / SOLAR.mPerAU, b.id).toBeCloseTo(b.aAU * (1 + b.e), 0);
-      // Each body is on its orbit.
-      const near = Math.min(...b.orbit.map((p) => Math.hypot(p.dx - b.dx, p.dz - b.dz)));
-      expect(near, b.id).toBeLessThan(2 * Math.PI * b.aAU * SOLAR.mPerAU / b.orbit.length + 1);
-    }
-  });
-
-  it("las órbitas bajan por las cuatro caras y caben en el techo; los planetas no se tocan entre sí ni con el sol", () => {
-    for (const b of planets.filter((p) => p.aAU > 1)) expect(new Set(b.orbit.map((p) => roofFace(p.dx, p.dz))).size, b.id).toBe(4);
-    for (const b of g.bodies)
-      for (const p of b.orbit.length ? b.orbit : [b]) expect(Math.max(Math.abs(p.dx), Math.abs(p.dz)) + b.outer, b.id).toBeLessThan(NAVE.half - 10);
-    for (let i = 0; i < planets.length; i++) {
-      expect(Math.hypot(planets[i]!.dx, planets[i]!.dz) - planets[i]!.outer, planets[i]!.id).toBeGreaterThan(g.sun.outer);
-      for (let j = i + 1; j < planets.length; j++) {
-        const a = planets[i]!;
-        const b = planets[j]!;
-        expect(Math.hypot(a.dx - b.dx, a.dz - b.dz), `${a.id} ${b.id}`).toBeGreaterThan(a.outer + b.outer);
-      }
-    }
-  });
-
-  it("todo queda bajo el techo, pegado a él", () => {
-    for (const [dx, dz] of [[0, 0], [100, 30], [-300, 500], [600, -600]] as const) {
-      const p = roofPoint(dx, dz);
-      expect(ceilingAt(p.x, p.z) - p.y).toBeCloseTo(SOLAR.depth, 6);
-    }
-    expect(roofPoint(0, 0).x).toBe(HOLLOW.x);
   });
 });

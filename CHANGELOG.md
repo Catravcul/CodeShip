@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **Galería de animales: conductas y filtros (T18)**: el oso polar ya tiene cara (los ojos asomaban dentro del cráneo;
+  ahora asoman en todos). «Conductas» enseña 135 escenas con varios individuos a escala real entre sí (madre y crías,
+  pareja, grupo, presa u otra especie, nido, huevo, planta), al menos cinco por especie: la osa que pare y amamanta en la
+  guarida, la foca de Weddell que abre su agujero con los dientes, las orcas que cazan con una ola, la danza y las celdas
+  de la abeja, la metamorfosis de cada insecto, el pulpo madre… con su ficha de fuentes. Filtros por santuario, plan
+  corporal y categoría; `?morfologia=oso-polar&conducta=parto` (`docs/design/morfologia.md` §Conductas).
 - **S3, los insectos gigantes son los maestros (T11)**: los 17, insecto-humanos artificiales, con su materia (todas las
   lecciones del pulpo y la abeja tienen maestro) y su jornada: duermen en las glicinias (las sociales, en un nido
   colgado), desayunan, comen y cenan sentados a su mesa, entrenan con su carga, dan el yoga juntos con el guía del día,

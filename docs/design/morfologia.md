@@ -26,7 +26,7 @@ para recrear sus huesos; igual que con los humanos, su fase 2 sería recrearlos 
 | `src/adapters/three/morfologia.ts` | `FiguraMorfologica`: dibuja y anima cualquier especie (un nodo por hueso con su bloque) |
 | `src/adapters/three/morfologia-instancias.ts` | en las escenas (T9b): `PoolMorfologico` (los bloques cercanos de una escena, instanciados) y `RebanoMorfologico` (cerca el esqueleto, lejos la figura simple) |
 | `src/modules/fauna/domain/gesto-conducta.ts` | `gestoDeConducta`: el gesto de lo que hace el animal |
-| `src/morfologia-galeria.ts` | la galería; se abre con **`?morfologia`** (`src/boot.ts`, una línea) |
+| `src/morfologia-galeria.ts` | la galería; se abre con **`?morfologia`** (`src/boot.ts`, una línea); con las conductas y los filtros (T18, §Conductas) |
 
 ## Cómo es un esqueleto
 
@@ -224,6 +224,80 @@ por especie (`vrksasanaFinal`, guardada en `vrksasana-resuelta.ts`): la planta d
 izquierdo con los dedos abajo y la rodilla afuera, y el equilibrio con la pierna de apoyo casi vertical (de lado, de
 21–33° a 5–16° en la mayoría), el cuerpo, el pecho y el abdomen algo inclinados sobre ella; si no llega (el carroñero),
 a la pantorrilla, la variante de principiante. Los de caderas muy anchas (escarabajos, abejorro) siguen más inclinados.
+
+## Conductas (T18)
+
+Berón, 2026-12-07 (14:09): «parece que el oso polar no tiene cara; sería ideal que la galería muestre más comportamientos
+del animal, como es de madre, cómo se defiende, cómo ataca, cómo interactúa con otros de la misma especie, cómo pone huevos
+o da a luz, cómo duerme, cómo caza, cómo construye el nido, cómo nace, fases de metamorfosis; se pueden poner filtros…
+serían animaciones que incorporarían a más individuos, ¿no?».
+
+![Una conducta por categoría: osa amamantando en la guarida, bola de calor contra el avispón, orcas con la ola, danza de la abeja, parto de la osa, delfines durmiendo con medio cerebro, foca abriendo su agujero, eclosión del petrel, oruga del Apolo, red de burbujas, la libélula que sale del agua, el pulpo madre](../screenshots/morfologia-conductas.jpg)
+
+**La cara del oso.** El ojo quedaba dentro del cráneo (`ojoEn` x 0,9 y el ojo más estrecho que el hueco): ahora
+`cabeza()` lo saca siempre al menos 0,15 de su lado y el del oso es mayor y más adelante. La prueba
+(«los ojos asoman del cráneo») lo pide en todos los vertebrados, con el ojo oscuro en las cabezas claras.
+
+| Archivo | Qué |
+| --- | --- |
+| `…/morfologia/conductas.ts` | el modelo: `Categoria` (crianza, defensa, caza, social, puesta y parto, sueño, nido y refugio, nacimiento, metamorfosis, alimentación), `Conducta` (descripción, fuente con etiqueta, medio, duración, momentos que se narran), `Actor` (papel, especie de la librería o `Forma` simple, tamaño), `Paso` (acción, sitio, rumbo, cabeceo, escala, visible) y `estadoActor` (interpola) |
+| `…/conductas-s1.ts`, `…/conductas-insectos.ts` | los datos: 43 conductas del santuario 1 y el pulpo, 92 de los 17 insectos |
+| `…/conductas-catalogo.ts` | `CONDUCTAS`, `conductasDe`, `conductaDe`, `enCategoria` (T20 añade aquí una línea por archivo nuevo) |
+| `…/conductas-poses.ts` | `poseAccion`: los gestos y las acciones nuevas (dormir, tumbado, mamar, excavar, morder, erguido, luchar, saltar, coletazo, danzar, vibrar, poner, acicalar, incubar, escupir, amenaza, quieto), dentro de los rangos |
+| `src/adapters/three/morfologia-escena.ts` | `EscenaConducta`: todo el reparto, su medio y la secuencia |
+| `…/conductas.test.ts` | la prueba (abajo) |
+
+**El reparto.** Cada actor es un individuo de la especie (adulto, madre, padre, cría, pareja, grupo, rival), otra especie
+de la librería (la presa o el depredador: la foca para el oso y la orca, la abeja para el avispón, la mosca para la mantis
+y la mosca ladrona) o una forma simple: huevo, huevos, racimo de huevos, huevo con tallo, ooteca, cápsula de huevos,
+nido de piedras, nido de papel, celda y panal, vasija de miel, guarida de nieve (en corte), cueva, agujero en el hielo,
+témpano, ola, flor, planta, hierba, fruta, pulgones, pez, banco de peces, kril, burbujas, barro, cangrejo, carroña,
+estiércol, tinta, aceite, págalo (silueta) y las fases **mínimas** larva, oruga, ninfa, pupa, crisálida y exuvia (T19a
+las hará a detalle; las conductas que las usan lo dicen en `pendiente`). Las medidas van en largos del protagonista y
+el tamaño de otra especie sale de su largo real: las escalas relativas son las reales (la cría de oso de 30–35 cm junto
+a su madre; la paralarva del pulpo, ×5 para verse, lo dice su nombre).
+
+**La escena.** El protagonista mide 2 m (como en los gestos); el medio pone el suelo (tierra, nieve, hielo, roca,
+flores, panal, hojarasca), el agua (superficie translúcida y el volumen azulado: lo sumergido se ve teñido) o el techo de
+hielo (`bajo-hielo`). Lo que está en el suelo se asienta (lo más bajo toca el suelo: la osa tumbada, el oso erguido). La
+cámara encuadra la escena entera y en el agua mira más de lado.
+
+**Qué hay** (al menos cinco conductas por especie y cuatro categorías; cada una con su fuente, casi todas reales):
+la osa que cava la guarida, pare gemelos, amamanta, sale con las crías, acecha en el agujero de la foca con las crías
+mirando, los machos que luchan jugando, la madre que defiende a las crías, el oso que duerme en un hoyo; la foca de
+Weddell que raspa el hielo con los dientes, pare sobre el hielo, enseña a nadar, sopla aire en las grietas para sacar
+peces, defiende su territorio y descansa; las orcas que cazan con una ola, el parto con otra hembra, comparten el salmón
+con la abuela, descansan en grupo y se asoman; la ballena con la red de burbujas, la cría, el parto, el salto, el canto y
+los grupos competitivos; el delfín que nace de cola, nada en la estela, duerme con medio cerebro, el anillo de barro y el
+juego; el petrel con su nido en la grieta, el huevo por turnos, la eclosión, la ceba, el aceite contra el págalo y la
+pesca; el pulpo madre con sus huevos, las paralarvas, la caza del cangrejo, la tinta, la guarida, el sueño activo y el
+hectocótilo. Cada insecto tiene su **metamorfosis** (completa o incompleta) y lo suyo: la danza, las celdas, las
+nodrizas, la bola de calor contra el avispón y la reina de la abeja; la reina del abejorro que funda e incuba y la
+polinización por zumbido; el avispón que caza abejas en vuelo y ceba a las larvas; el cortejo con esfragis del Apolo; la
+langosta gregaria; el canto de ala de la mosca de la fruta; la ooteca de la cucaracha; la pareja de enterradores que
+entierra el ratón y ceba a las larvas; el pelotero que vive dentro de la boñiga (no hace bolas); el sangrado reflejo de
+la mariquita; los huevos con tallo de la crisopa; el sírfido que se cierne y se disfraza de avispa; el vuelo nupcial, la
+trofalaxia y el ácido fórmico de la hormiga; la mosca ladrona desde su percha; el tándem y la migración de la libélula;
+el acecho, la amenaza, el canibalismo y la ooteca de la mantis.
+
+**La galería.** «Gestos» y «Conductas (n)» bajo el título; «Conductas» enseña la fila de las de la especie (con su
+categoría), el rótulo del momento y la **Ficha** con la descripción, la fuente, el reparto (papel, qué es, tamaño real y
+su fuente) y los momentos. **Filtros**: santuario, plan corporal y categoría de conducta, y la lista de las especies que
+pasan (◀ ▶ recorre solo esas). Todo con objetivos de 44 px y usable en vertical (iPhone 13, revisado en vivo).
+`?morfologia=oso-polar&conducta=parto` abre una conducta; `&cat=crianza&s=1&plan=cuadrupedo` los filtros; `&t=` congela
+el tiempo. Gancho: `codeshipMorfologia.conducta(id, conductaId, t)`, `conductas(id)`, `filtrar(s, plan, cat)`.
+
+**La prueba** (`conductas.test.ts`): cada especie de T18 con cinco conductas o más de cuatro categorías o más; todas las
+categorías en varias especies (la metamorfosis, en los 17 insectos); cada conducta con su especie, descripción y fuente
+(las reales con URL o año); cada reparto válido (ids únicos, especie de la librería o forma con tamaño, pasos en orden,
+acciones que existen); el reparto de su categoría (crías en la crianza, presa en la caza, nido en el nido, dos de la
+especie en lo social, huevo, fase y adulto en la metamorfosis); las crías menores que sus padres; las especializadas
+que pidió Berón; las formas mínimas marcadas. Y las poses: ninguna acción fuera de rango, dormir cierra los ojos (un
+solo ojo los cetáceos), la madre tumbada de lado, el oso erguido, el contoneo de la abeja.
+
+**Pendiente:** las conductas de las especies nuevas (T20, con T19a/b); las fases a detalle (T19a); el págalo y la morena,
+siluetas; el pulpo es más grande que su cueva al dormir (sus brazos no se recogen del todo, `posePulpo`); las crías de
+insecto en la colonia de la nave siguen sin usar estas escenas.
 
 ## Para T10
 

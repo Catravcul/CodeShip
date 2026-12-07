@@ -145,6 +145,23 @@ describe("vertebrados: el esqueleto", () => {
     }
   });
 
+  it("los ojos asoman del cráneo: se ven de lado (T18: «el oso polar no tiene cara»)", () => {
+    for (const m of vertebrados) {
+      const K = de(m, "craneo");
+      for (const l of ["izq", "der"]) {
+        const o = de(m, `ojo-${l}`);
+        const p = de(m, `parpado-${l}`);
+        const fuera = Math.abs(o.en[0]) + o.tam[0] / 2 - K.tam[0] / 2;
+        // Al menos una décima del ojo por fuera del cráneo; el párpado, por fuera del ojo.
+        expect(fuera, `${m.id} ${l}`).toBeGreaterThan(o.tam[1] * 0.1);
+        expect(Math.abs(p.en[0]) + p.tam[0] / 2, `${m.id} párpado ${l}`).toBeGreaterThanOrEqual(Math.abs(o.en[0]) + o.tam[0] / 2);
+        // En una cabeza clara (el oso, el petrel) el ojo es oscuro; en una oscura se ve por su brillo blanco.
+        const luz = (c: number): number => ((c >> 16) & 255) * 0.3 + ((c >> 8) & 255) * 0.59 + (c & 255) * 0.11;
+        if (luz(m.paleta[K.color]!) > 150) expect(luz(m.paleta[K.color]!) - luz(m.paleta[o.color]!), `${m.id} contraste del ojo`).toBeGreaterThan(100);
+      }
+    }
+  });
+
   it("las extremidades por huesos: húmero, radio y cúbito y mano en las cuatro (también en la aleta de la ballena)", () => {
     for (const m of vertebrados) {
       for (const rol of ["escapula", "humero", "radio-cubito", "mano"] as const) expect(n(m, rol), `${m.id} ${rol}`).toBe(2);

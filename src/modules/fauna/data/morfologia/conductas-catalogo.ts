@@ -1,0 +1,23 @@
+import { CONDUCTAS_INSECTOS } from "./conductas-insectos";
+import { CONDUCTAS_S1 } from "./conductas-s1";
+import type { Categoria, Conducta } from "./conductas";
+
+/**
+ * TODAS LAS CONDUCTAS (T18; docs/design/morfologia.md §Conductas): las de los 17 insectos de la nave, los animales del
+ * santuario 1 y el pulpo. Las de las especies nuevas de T19a y T19b las añadirá T20 en sus propios archivos, con una
+ * línea aquí.
+ */
+export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS];
+
+const POR_ESPECIE = new Map<string, Conducta[]>();
+for (const c of CONDUCTAS) {
+  const xs = POR_ESPECIE.get(c.especie) ?? [];
+  xs.push(c);
+  POR_ESPECIE.set(c.especie, xs);
+}
+
+/** Las conductas de una especie (vacío si aún no tiene). */
+export const conductasDe = (especie: string): readonly Conducta[] => POR_ESPECIE.get(especie) ?? [];
+export const conductaDe = (especie: string, id: string): Conducta | undefined => conductasDe(especie).find((c) => c.id === id);
+/** ¿Es de la categoría (la principal o una de las demás)? */
+export const enCategoria = (c: Conducta, cat: Categoria): boolean => c.categoria === cat || (c.tambien ?? []).includes(cat);

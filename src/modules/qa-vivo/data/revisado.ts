@@ -16,6 +16,7 @@ export interface Revision {
 export const REVISADO: Readonly<Record<string, Revision>> = {
   // Systems.
   "sistema:iniciacion": { fecha: "2026-11-29", visto: "Sentada en la silla de exámenes; tumbada a lo largo de la camilla en el ECG con el médico a su lado y, al cerrar, de pie fuera; la Magnate en la enfermería la lleva a la sala de yoga y el upa-yoga con Lale" },
+  "sistema:abeja-miembro": { fecha: "2026-12-07", visto: "La celda colgada bajo la punta con la pupa dentro, vista desde abajo volando; sale por abajo y baja volando; en su posadero, la abeja n.º 1 con su aviso y «Enseñar a la abeja: balbuceo» abre su reto" },
   "sistema:pulpo-miembro": { fecha: "2026-11-29", visto: "Recién nacido con los brazos abiertos en el globo; sale y aparece en el mar como el pulpo n.º 1 con su aviso; «Enseñar al pulpo: balbuceo» abre su reto" },
   "sistema:liceo": { fecha: "2026-11-29", visto: "Llegada al Liceo con la tarjeta del primer paso (el perípato)" },
   "sistema:platon-companero": { fecha: "2026-11-29", visto: "Platón a su lado al llegar; «Las tragedias al fuego» con la pregunta de Doménica sobre su cabeza; la puerta a la República al acabar" },

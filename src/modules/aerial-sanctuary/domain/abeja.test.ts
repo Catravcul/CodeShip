@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BEE_DAYS, BEE_STAGES, BEE_TOTAL_DAYS, CELL, FLY_SHARE, LARVA, LARVA_MAX, advanceBee, beeAt, beeStageAt, larvaShape } from "./abeja";
+import { BEE_DAYS, BEE_LIFE, BEE_STAGES, BEE_TOTAL_DAYS, CELL, FLY_SHARE, LARVA, LARVA_MAX, NEXT_EGG_MINUTES, advanceBee, beeAt, beeLanded, beeStageAt, larvaShape, nextBeeEggIn } from "./abeja";
 
 describe("la abeja de la pupa del centro de la pirámide (Apis cerana)", () => {
   it("dura 3 + 5 + 11 = 19 días, uno o dos menos que A. mellifera (21: Winston 1987)", () => {
@@ -40,7 +40,7 @@ describe("la abeja de la pupa del centro de la pirámide (Apis cerana)", () => {
   });
 
   it("cambia de forma continua (sin saltos) en todo el ciclo", () => {
-    const keys = ["egg", "lean", "larva", "thick", "curl", "cap", "bee", "eyes", "thorax", "body", "wings", "out"] as const;
+    const keys = ["egg", "lean", "larva", "thick", "curl", "cap", "bee", "eyes", "thorax", "body", "wings", "out", "fly"] as const;
     const N = 4000;
     for (let i = 1; i <= N; i++) {
       const a = beeAt(((i - 1) / N) * (1 + FLY_SHARE));
@@ -75,10 +75,27 @@ describe("la abeja de la pupa del centro de la pirámide (Apis cerana)", () => {
     expect(beeAt(18.99 / 19).wings).toBe(0);
   });
 
-  it("su reloj recorre el desarrollo en los minutos del ajuste y vuelve a empezar", () => {
+  it("su reloj recorre el desarrollo en los minutos del ajuste; nacida, sale por abajo, baja volando y la celda queda vacía una hora", () => {
     let k = 0;
     for (let s = 0; s < 179; s++) k = advanceBee(k, 1, 3);
     expect(k).toBeGreaterThan(0.99);
-    expect(advanceBee(1 + FLY_SHARE, 1, 3)).toBe(0);
+    // Out of the cap first (still under the cell), then down to her perch.
+    expect(beeAt(1).out).toBe(0);
+    expect(beeAt(BEE_LIFE.out).out).toBe(1);
+    expect(beeAt(BEE_LIFE.out).fly).toBe(0);
+    expect(beeAt(BEE_LIFE.landed).fly).toBe(1);
+    expect(beeAt(BEE_LIFE.out).cap).toBe(0);
+    expect(beeAt(BEE_LIFE.out + 0.02).wings).toBe(1);
+    expect(beeStageAt(BEE_LIFE.landed + 0.01).label).toMatch(/vacía/);
+    expect(beeLanded(BEE_LIFE.landed - 0.001, BEE_LIFE.landed + 0.001)).toBe(true);
+    expect(beeLanded(0.5, 0.6)).toBe(false);
+    // An hour empty, whatever the setting; then a new egg.
+    expect(nextBeeEggIn(BEE_LIFE.landed, 3)).toBeCloseTo(NEXT_EGG_MINUTES * 60, 0);
+    expect(nextBeeEggIn(0.5, 3)).toBeUndefined();
+    let e: number = BEE_LIFE.landed;
+    for (let s = 0; s < NEXT_EGG_MINUTES * 60 - 2; s++) e = advanceBee(e, 1, 3);
+    expect(e).toBeGreaterThan(1);
+    expect(advanceBee(e, 5, 3)).toBe(0);
+    expect(FLY_SHARE).toBeCloseTo(BEE_LIFE.landed - 1);
   });
 });

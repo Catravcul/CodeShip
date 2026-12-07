@@ -10,6 +10,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   la librería de morfología (cabeza con ojos, antenas, boca, patas por segmentos, alas) y hacen el gesto de lo que hacen
   (vuelan, andan, nadan, liban o comen, vigilan, descansan); lejos, la figura simple. Las aves posadas pliegan las alas
   sobre el cuerpo sin una malla aparte (`docs/design/morfologia.md` §En las escenas).
+- **S3, la abeja gigante como el pulpo**: su celda cuelga bajo la punta de la pirámide (bajo Sagitario A\*), boca abajo;
+  al nacer roe el opérculo, sale por abajo y baja volando a su posadero en el centro de la isla. Es miembro del
+  santuario: vida de obrera, 12 lecciones («Enseñar a la abeja…») y su jornada (vigilar, polinizar los árboles
+  colosales, llevar cargas, bailar); se guarda en la partida. Lo común con el pulpo, en `fauna/domain/miembro-animal.ts`
+  (`docs/design/pupa-abeja.md`).
 - **Insecto-humanos** (T10): cualquier insecto de la librería se yergue sobre su último par de patas, alargado y
   engrosado (dos piernas que siguen pareciendo patas, con su pie y sus uñas), con las otras cuatro como brazos de mano
   de tres dedos y pulgar; se equilibra solo (el centro de masa sobre los pies). Hace yoga (cuello y hombros, Tadasana,

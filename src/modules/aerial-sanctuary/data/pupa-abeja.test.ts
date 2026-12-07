@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
 import { HOLLOW, ceilingAt } from "./montana";
 import { CELL } from "../domain/abeja";
-import { PUPA_AREA, PUPA_POINT, PUPA_RULES, hollowObstacles, pupaOfArea, pupaPlan, pupaSolid } from "./pupa-abeja";
+import { PUPA_AREA, PUPA_POINT, PUPA_RULES, celdaPlan, hollowObstacles, pupaOfArea, pupaPlan, pupaSolid } from "./pupa-abeja";
+import { SKY } from "./cielo-nave";
 import { placeAt, step, type Body, type WalkWorld } from "../domain/walk";
 import { shortestWay } from "../domain/route";
 
@@ -23,30 +24,47 @@ const L = buildLayout(1.5);
 const area = L.areas.find((a) => a.id === PUPA_AREA)!;
 const p = pupaOfArea(area);
 
-describe("la pupa de la abeja en el centro de la pirámide (pupa-abeja.md)", () => {
-  it("está en el centro del hueco y sus proporciones son las de una celda de obrera", () => {
-    expect(p.x).toBeCloseTo(HOLLOW.x, 6);
-    expect(p.z).toBeCloseTo(HOLLOW.z, 6);
-    expect(p.r).toBeGreaterThanOrEqual(PUPA_RULES.minR);
-    expect(p.h / p.beeLength).toBeCloseTo(CELL.depth, 5);
-    expect((Math.sqrt(3) * p.r) / p.beeLength).toBeCloseTo(CELL.width, 5);
-    expect(p.y0 + p.h).toBeLessThan(ceilingAt(p.x, p.z) - PUPA_RULES.headroom + 0.01);
+describe("la celda de la abeja bajo la punta de la pirámide y su posadero en la isla (pupa-abeja.md)", () => {
+  it("la celda cuelga bajo el vértice, en los 30 m que deja el cielo, con las proporciones de una celda de obrera", () => {
+    const c = p.cell;
+    expect(c.x).toBeCloseTo(HOLLOW.x, 6);
+    expect(c.z).toBeCloseTo(HOLLOW.z, 6);
+    expect(c.apexY).toBe(ceilingAt(HOLLOW.x, HOLLOW.z));
+    // The sky keeps those metres free (data/cielo-nave.ts): the same number.
+    expect(PUPA_RULES.apexFree).toBe(SKY.apexFreeM);
+    expect(c.apexY - c.top).toBeCloseTo(SKY.apexFreeM, 6);
+    expect(c.r).toBeGreaterThanOrEqual(PUPA_RULES.minR);
+    expect(c.h / c.beeLength).toBeCloseTo(CELL.depth, 5);
+    expect((Math.sqrt(3) * c.r) / c.beeLength).toBeCloseTo(CELL.width, 5);
+    // Its six top corners stay under the roof's faces, with air.
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      expect(ceilingAt(c.x + Math.cos(a) * c.r, c.z + Math.sin(a) * c.r) - c.top, `esquina ${i}`).toBeGreaterThanOrEqual(PUPA_RULES.roofClear - 1e-6);
+    }
+    // The scene reads the same cell.
+    expect(celdaPlan()).toEqual(c);
   });
 
-  it("no toca nada del campus: pisos, troncos, pies, el Starship (los árboles la rodean)", () => {
+  it("el posadero está en el centro de la isla, bajo la celda, y no toca nada del campus", () => {
+    expect(p.x).toBeCloseTo(HOLLOW.x, 6);
+    expect(p.z).toBeCloseTo(HOLLOW.z, 6);
     const s = pupaSolid(p);
     const g = p.gallery;
+    // Wide enough for her to stand on (her stance), not wider.
+    expect(g.x1 - p.x).toBeLessThanOrEqual(PUPA_RULES.stance * p.cell.beeLength + 1e-6);
     const others = L.world.floors.filter((f) => f.area !== PUPA_AREA && f.area !== "entrenamiento:lago");
     for (const f of others) {
-      const inside = f.x0 < g.x1 && f.x1 > g.x0 && f.z0 < g.z1 && f.z1 > g.z0 && f.y < s.y1 + 3;
+      const inside = f.x0 < g.x1 && f.x1 > g.x0 && f.z0 < g.z1 && f.z1 > g.z0 && f.y < p.galleryY + 3;
       expect(inside, f.id).toBe(false);
+      // Nothing walkable up by the cell either.
+      expect(f.x0 < s.x1 && f.x1 > s.x0 && f.z0 < s.z1 && f.z1 > s.z0 && f.y > s.y0 - 3 && f.y < s.y1, f.id).toBe(false);
     }
-    // Every tree stands round it, farther than its gallery.
+    // Every tree stands round it, farther than its perch.
     for (const t of L.hollow.trees) expect(Math.hypot(t.x - p.x, t.z - p.z), t.def.id).toBeGreaterThan(g.x1 - p.x);
   });
 
   it("se sube andando de la hierba de la isla a su galería (una tarima), y el «Ir» de Áreas la encuentra", () => {
-    const pier = L.walkChecks.find((c) => c.id.startsWith("La pupa"))!;
+    const pier = L.walkChecks.find((c) => c.id.startsWith("La abeja"))!;
     let b = placeAt(L.world, pier.pts[0]!.x, pier.pts[0]!.y, pier.pts[0]!.z)!;
     expect(b).toBeDefined();
     for (const q of pier.pts.slice(1)) b = walk(L.world, b, q);
@@ -92,10 +110,10 @@ describe("la pupa de la abeja en el centro de la pirámide (pupa-abeja.md)", () 
     expect(b.area).toBe(PUPA_AREA);
   }, 60000);
 
-  it("su tamaño sale del sitio que deja el campus, no de números fijos", () => {
-    const narrow = pupaPlan([{ x0: HOLLOW.x + 30, x1: HOLLOW.x + 40, z0: HOLLOW.z - 5, z1: HOLLOW.z + 5, y0: 100, y1: 200 }]);
-    expect(narrow.r).toBeLessThan(p.r + 0.01);
-    expect(narrow.gallery.x1).toBeLessThan(HOLLOW.x + 30);
+  it("su tamaño sale del sitio (el techo para la celda, el campus para el posadero), no de números fijos", () => {
+    const narrow = pupaPlan([{ x0: HOLLOW.x + 20, x1: HOLLOW.x + 40, z0: HOLLOW.z - 5, z1: HOLLOW.z + 5, y0: 100, y1: 200 }]);
+    expect(narrow.gallery.x1).toBeLessThan(HOLLOW.x + 20);
+    expect(narrow.cell).toEqual(p.cell);
     expect(hollowObstacles({ floors: [], solids: [] })).toEqual([]);
   });
 });

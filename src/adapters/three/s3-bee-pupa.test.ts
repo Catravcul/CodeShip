@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { BEE_TOTAL_DAYS, CELL } from "@modules/aerial-sanctuary/domain/abeja";
+import { BEE_LIFE, BEE_TOTAL_DAYS, CELL } from "@modules/aerial-sanctuary/domain/abeja";
 import type { PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { BeePupaView } from "./s3-bee-pupa";
 
@@ -8,7 +8,8 @@ import { BeePupaView } from "./s3-bee-pupa";
 describe("la abeja dibujada cabe en su celda en cada etapa", () => {
   const L = 40;
   const r = (CELL.width * L) / Math.sqrt(3);
-  const plan: PupaPlan = { x: 10, z: -20, y0: 5, r, h: CELL.depth * L, beeLength: L, gallery: { x0: 0, x1: 1, z0: 0, z1: 1 }, galleryY: 5, island: { x0: -1, x1: 2, z0: -1, z1: 2 } };
+  const cell = { x: 10, z: -20, top: 300, apexY: 330, r, h: CELL.depth * L, beeLength: L };
+  const plan: PupaPlan = { x: 10, z: -20, gallery: { x0: 0, x1: 1, z0: 0, z1: 1 }, galleryY: 5, island: { x0: -1, x1: 2, z0: -1, z1: 2 }, cell };
   const view = new BeePupaView(plan);
   const M = new THREE.Matrix4();
   const c = new THREE.Vector3();
@@ -23,9 +24,9 @@ describe("la abeja dibujada cabe en su celda en cada etapa", () => {
         mesh.getMatrixAt(j, M);
         for (const sx of [-0.5, 0.5]) for (const sy of [-0.5, 0.5]) for (const sz of [-0.5, 0.5]) {
           c.set(sx, sy, sz).applyMatrix4(M);
-          // The cell stands upright: its axis is world y from y0; across, its inscribed circle (stricter than the hexagon).
-          const across = Math.hypot(c.x - plan.x, c.z - plan.z) / L;
-          const up = (c.y - plan.y0) / L;
+          // The cell hangs: its axis is world y down from its top; across, its inscribed circle (stricter than the hexagon).
+          const across = Math.hypot(c.x - cell.x, c.z - cell.z) / L;
+          const up = (cell.top - c.y) / L;
           const at = `día ${(k * BEE_TOTAL_DAYS).toFixed(2)}, caja ${j}`;
           expect(across, at).toBeLessThanOrEqual(CELL.width / 2 + 1e-6);
           expect(up, at).toBeGreaterThanOrEqual(-1e-6);
@@ -33,5 +34,24 @@ describe("la abeja dibujada cabe en su celda en cada etapa", () => {
         }
       }
     }
+  });
+
+  it("al nacer sale por abajo, baja volando hasta su posadero y la celda queda vacía", () => {
+    const mesh = view.root.getObjectByName("pupa-abeja-abeja") as THREE.InstancedMesh;
+    const lowest = () => {
+      let y = Infinity;
+      for (let j = 0; j < mesh.count; j++) {
+        mesh.getMatrixAt(j, M);
+        y = Math.min(y, c.setFromMatrixPosition(M).y);
+      }
+      return y;
+    };
+    view.update(BEE_LIFE.out, 0);
+    expect(lowest()).toBeLessThan(cell.top - cell.h);
+    view.update(BEE_LIFE.landed - 1e-4, 0);
+    expect(lowest()).toBeLessThan(plan.galleryY + 0.3 * L);
+    expect(lowest()).toBeGreaterThan(plan.galleryY - 0.05 * L);
+    view.update(BEE_LIFE.landed + 0.01, 0);
+    expect(mesh.count).toBe(0);
   });
 });

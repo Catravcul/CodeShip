@@ -10,19 +10,12 @@
  * Aquaculture 266). Here a day of the sanctuary is a day of its life. Its size: born at its full span (domain/pulpo.ts),
  * it grows a third more by adulthood (ficción; in reality it grows ~500× from the hatchling).
  */
-export interface PulpoMiembro {
-  /** Its number (the first born is 1). */
-  readonly n: number;
-  /** When it was born: sanctuary day + hour / 24. */
-  readonly nacido: number;
-  /** The lessons it has learnt (data/pulpo-lecciones.ts ids). */
-  readonly lecciones: readonly string[];
-}
+import { aprender, edad, etapaEn, sabeTodo, siguienteLeccion, tamanoEn, tramoMiembro, turnoEn, vivoEn, type EtapaVida, type MiembroAnimal, type Tramo } from "@modules/fauna/domain/miembro-animal";
 
-export interface EtapaPulpo {
-  readonly desde: number;
-  readonly label: string;
-}
+/** Its number, birth and lessons: what every member animal has (fauna/domain/miembro-animal.ts). */
+export type PulpoMiembro = MiembroAnimal;
+export type EtapaPulpo = EtapaVida;
+export { aprender, edad, sabeTodo, siguienteLeccion };
 
 /** Its stages by age in days (Mangold 1983; Iglesias et al. 2007; the old age: Anderson et al. 2002, J. Molluscan Stud.). */
 export const ETAPAS: readonly EtapaPulpo[] = [
@@ -34,33 +27,13 @@ export const ETAPAS: readonly EtapaPulpo[] = [
 /** Days it lives (~18 months, the long end: a member, it does not breed and die). */
 export const VIDA_DIAS = 540;
 
-export const edad = (p: PulpoMiembro, ahora: number): number => Math.max(0, ahora - p.nacido);
-export function etapa(p: PulpoMiembro, ahora: number): EtapaPulpo {
-  const d = edad(p, ahora);
-  let e = ETAPAS[0]!;
-  for (const q of ETAPAS) if (q.desde <= d) e = q;
-  return e;
-}
+export const etapa = (p: PulpoMiembro, ahora: number): EtapaPulpo => etapaEn(ETAPAS, p, ahora);
 /** Its size, as a share of its span at birth: 1 newborn … 4/3 adult. */
-export const tamano = (p: PulpoMiembro, ahora: number): number => 1 + Math.min(1, edad(p, ahora) / ETAPAS[2]!.desde) / 3;
-export const vivo = (p: PulpoMiembro, ahora: number): boolean => edad(p, ahora) < VIDA_DIAS;
-
-/** The next lesson to teach it, in order (undefined: it has learnt all). */
-export function siguienteLeccion<T extends { readonly id: string }>(p: PulpoMiembro, lecciones: readonly T[]): T | undefined {
-  return lecciones.find((l) => !p.lecciones.includes(l.id));
-}
-/** A lesson learnt: only the next one counts. */
-export function aprender<T extends { readonly id: string }>(p: PulpoMiembro, lecciones: readonly T[], id: string): PulpoMiembro {
-  return siguienteLeccion(p, lecciones)?.id === id ? { ...p, lecciones: [...p.lecciones, id] } : p;
-}
-export const sabeTodo = (p: PulpoMiembro, lecciones: readonly { readonly id: string }[]): boolean => lecciones.every((l) => p.lecciones.includes(l.id));
+export const tamano = (p: PulpoMiembro, ahora: number): number => tamanoEn(p, ahora, ETAPAS[2]!.desde, 1 / 3);
+export const vivo = (p: PulpoMiembro, ahora: number): boolean => vivoEn(p, ahora, VIDA_DIAS);
 
 export type TareaPulpo = "dormir" | "aprender" | "guardia" | "alimentar" | "comer" | "revisar";
-export interface TramoPulpo {
-  readonly desde: number;
-  readonly que: TareaPulpo;
-  readonly label: string;
-}
+export type TramoPulpo = Tramo<TareaPulpo>;
 
 /** While it learns, a baby's day: sleep, lessons and play, sleep (supuesto). */
 export const DIA_BEBE: readonly TramoPulpo[] = [
@@ -80,16 +53,7 @@ export const JORNADA_PULPO: readonly TramoPulpo[] = [
 ];
 
 /** What it does at an hour (its jornada once it knows all; a baby's day before). */
-export function tramoPulpo(p: PulpoMiembro, lecciones: readonly { readonly id: string }[], hour: number): TramoPulpo {
-  const day = sabeTodo(p, lecciones) ? JORNADA_PULPO : DIA_BEBE;
-  const h = ((hour % 24) + 24) % 24;
-  let t = day[0]!;
-  for (const q of day) if (q.desde <= h) t = q;
-  return t;
-}
+export const tramoPulpo = (p: PulpoMiembro, lecciones: readonly { readonly id: string }[], hour: number): TramoPulpo => tramoMiembro(p, lecciones, DIA_BEBE, JORNADA_PULPO, hour);
 
 /** While it checks the tree-buildings, which one at this hour: the four hours shared out among them. */
-export function arbolDeTurno(hour: number, n: number, tramo = JORNADA_PULPO.find((t) => t.que === "revisar")!, hasta = 17): number {
-  const k = (hour - tramo.desde) / (hasta - tramo.desde);
-  return Math.max(0, Math.min(n - 1, Math.floor(k * n)));
-}
+export const arbolDeTurno = (hour: number, n: number, tramo = JORNADA_PULPO.find((t) => t.que === "revisar")!, hasta = 17): number => turnoEn(hour, tramo.desde, hasta, n);

@@ -31,7 +31,8 @@ export const dato = <T>(valor: T, fuente: Fuente): Dato<T> => ({ valor, fuente }
 export type V3 = readonly [number, number, number];
 
 /** El cuerpo de la especie: decide qué huesos tiene y cómo se mueve. */
-export type Plan = "insecto" | "cetaceo" | "pinnipedo" | "cuadrupedo" | "ave";
+/** «insecto-humano»: un insecto erguido sobre su último par de patas, con las otras como brazos (`insecto-humano.ts`). */
+export type Plan = "insecto" | "cetaceo" | "pinnipedo" | "cuadrupedo" | "ave" | "insecto-humano";
 
 /**
  * Qué es cada hueso (los gestos mueven por papel, y las pruebas cuentan las piezas). Insectos: los segmentos del eje,
@@ -42,6 +43,8 @@ export type Rol =
   | "cabeza" | "protorax" | "mesotorax" | "metatorax" | "abdomen" | "pronoto"
   | "ojo-compuesto" | "ocelo" | "antena" | "mandibula-insecto" | "labro" | "palpo" | "proboscide"
   | "coxa" | "trocanter" | "femur" | "tibia" | "tarso"
+  // Insecto-humanos: los dedos de las manos (el tarso de los brazos es la «mano»; el de las piernas, el «pie»)
+  | "dedo"
   | "ala-anterior" | "ala-posterior" | "elitro" | "halterio" | "cerco" | "aguijon" | "barba"
   // Vertebrados
   | "craneo" | "mandibula" | "cuello" | "columna" | "cola"

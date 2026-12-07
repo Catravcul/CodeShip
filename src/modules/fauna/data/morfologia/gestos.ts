@@ -1,4 +1,5 @@
 import type { GestoId, Hueso, Morfologia, V3 } from "./tipos";
+import { TAREA_DE_GESTO, poseTarea } from "./insecto-humano-tareas";
 
 /**
  * LOS GESTOS: movimiento y emoción con los mismos huesos (docs/design/morfologia.md; como `CubeGait.cs` y `CubeFace.cs`
@@ -30,6 +31,8 @@ export function gestoDe(m: Morfologia, g: GestoId): GestoId {
 export const ritmoVisible = (hz: number): number => (hz > 20 ? 12 : Math.min(hz, 12) * 0.6);
 
 export function pose(m: Morfologia, pedido: GestoId, t: number, tempo = 1): Pose {
+  // Los insecto-humanos hacen sus tareas (insecto-humano-tareas.ts): andar erguido, coger, enseñar, Tadasana.
+  if (m.plan === "insecto-humano") return poseTarea(m, TAREA_DE_GESTO[pedido], t * tempo);
   const g = gestoDe(m, pedido);
   const by = new Map(m.esqueleto.map((h) => [h.id, h]));
   const giro: Record<string, [number, number, number]> = {};

@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **Insecto-humanos** (T10): cualquier insecto de la librería se yergue sobre su último par de patas, alargado y
+  engrosado (dos piernas que siguen pareciendo patas, con su pie y sus uñas), con las otras cuatro como brazos de mano
+  de tres dedos y pulgar; se equilibra solo (el centro de masa sobre los pies). Hace yoga (cuello y hombros, Tadasana,
+  Vrksasana, Virabhadrasana I, Balasana) y tareas (andar erguido, coger, señalar); en la galería, botón
+  «Insecto-humano» (`?morfologia=abeja&humano&tarea=vrksasana`; [morfologia.md](docs/design/morfologia.md)).
 - **S3, el cielo y las pinturas de la nave**: un sistema estelar por cara del techo en discos de 680 m (el solar en la
   norte; Alfa Centauri, Barnard y Épsilon Eridani), la Vía Láctea alrededor del vértice con Sagitario A\* en la punta, y
   el rollo de Qingming (China Song) en lugar de los registros incas (`docs/design/montana-hueca.md`,

@@ -5,6 +5,10 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **Los insectos gigantes, encargados del santuario 3, y el duelo amistoso (T21)**: cada uno dirige un puesto del
+  entrenamiento de astronauta (las entrenadoras, sus ayudantes), encogido a talla humana con su hechizo; la recepción del
+  avispón de parte de la Magnate; se les supera en un duelo amistoso (bloquear, esquivar, recibir; caricia, juego, broma,
+  alabar, premio) y con los 17 se abre el santuario 4 ([duelo-amistoso.md](docs/design/duelo-amistoso.md)).
 - **Las conductas de las 26 especies nuevas (T20)**: 141 escenas más en la galería (276 en total), cinco o más por
   especie, con fuente: el buey almizclero en círculo con los terneros dentro, los lobos en manada, el zorro ártico de
   cabeza en la nieve, las liebres que boxean, la migración y el parto del reno, la morsa que se iza con los colmillos, el

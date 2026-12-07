@@ -5,14 +5,15 @@ import { GATE_H_M, GATE_HALF_M, gates } from "@modules/aerial-sanctuary/data/bio
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { WALL_ART, wallRectOf, type WallRect } from "@modules/aerial-sanctuary/data/muros-nave";
-import { buildSolarGroup, buildWallArt } from "./s3-wall-art";
+import { buildSky, buildWallArt } from "./s3-wall-art";
 
 /**
  * The hall inside the mountain (docs/design/montana-hueca.md, santuario3-estructura.md), a scene of its own: an
  * artificial hall, so its four walls and its pyramid roof are panelled like the space station's modules (Berón
  * 2026-11-28: «las paredes deben parecerse a las de la estación espacial de modo que deben tener los paneles»): off-white
  * rack-front panels with their seams and bolts, yellow handrails and vent grilles, big (one 40 m panel a tile), with
- * hieroglyphs, the Olympians and a meander at intervals and the sun with its planets on the north face (s3-wall-art.ts); the roof's four faces end in a point;
+ * murals of seven cultures and a meander on the walls, and on the roof a star system on each face (the solar system on
+ * the north) and the Milky Way with Sagittarius A* at the apex (s3-wall-art.ts); the roof's four faces end in a point;
  * the lake's sandy bed shows through the clear water. The light is even from every side with no visible lamp
  * (aerial-sanctuary.ts `lightHollow`). Sanctuary 1's buildings are drawn by sanctuary 1's own scene code
  * (adapters/three/s1-models.ts); the gates' leaves, docks and the training rooms are blocks of the layout
@@ -186,13 +187,14 @@ export function buildMountain(L: S3Layout): THREE.Group {
     collar.name = `columna-${t.id}`;
     g.add(collar);
   }
-  // The art (data/muros-nave.ts): plaques of hieroglyphs and of the Olympians at intervals, the cornice's meander, and
-  // the sun with its planets on the north face. Whatever stands on a wall keeps it free: any floor built against a wall
+  // The art (data/muros-nave.ts): the murals' registers and the cornice's meander. Whatever stands on a wall keeps it free: any floor built against a wall
   // (from its walking face to a storey over it).
   const keepOut: WallRect[] = [];
   for (const f of L.world.floors) keepOut.push(...wallRectOf({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y0: f.y - 2, y1: f.y + 8 }).filter((r) => r.y1 > WALL_ART.register.y0 - 10));
   const art = buildWallArt(keepOut);
   if (art) g.add(art);
-  g.add(buildSolarGroup());
+  // The sky (data/cielo-nave.ts): a star system on each face of the roof, the Milky Way and Sagittarius A* at the apex.
+  const sky = buildSky();
+  if (sky) g.add(sky);
   return g;
 }

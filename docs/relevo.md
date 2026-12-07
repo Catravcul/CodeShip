@@ -246,3 +246,15 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Ojo:** el mundo es dextrógiro con y arriba: visto desde abajo con el muro norte (z+) arriba, el muro este (x+) queda a
   la **derecha**; el lienzo del cielo se dibuja con x a la derecha y se lee sin espejo (la gorra de T5 salía en espejo).
 
+
+## Relevo 2026-12-07 — T17 rendimiento-nave (PR #70)
+
+- **Rama / worktree:** `t17-rendimiento-nave` en `../codeship-t17-rendimiento-nave`, PR #70 hacia `integracion`, sin fusionar.
+- **Hecho:** racimos con nivel de detalle, entrenadores lejanos fundidos y solo los del lugar dibujado, `openGrid` rápido,
+  sombreadores de la nave durante la carga, resolución dinámica; presupuesto `tools/rendimiento-nave.mjs` (400 llamadas,
+  1 M triángulos). Peor vista 484 → 295 llamadas, 1,32 → 0,93 M triángulos ([design/rendimiento-nave.md](design/rendimiento-nave.md)).
+- **Pendiente:** probar en el iPhone de Berón el búfer de profundidad logarítmico (sospechoso n.º 1 en GPU de Apple);
+  T11: fauna lejana a menos frecuencia (`biome.update` hasta 11 ms); carteles en atlas; carga fuera de la nave
+  (`filledHoles`, `carpetStations`, sendas).
+- **Cómo seguir:** `npx vite build --base=./ && npx vite preview --port 4173`, luego `node tools/rendimiento-nave.mjs --shots`.
+- **Procesos:** ninguno corriendo.

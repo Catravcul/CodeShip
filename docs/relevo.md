@@ -226,3 +226,23 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   si cambia la morfología, `ESCRIBE_VRKSASANA=1 npx vitest run insecto-humano`; en vivo `codeshipS3.setHour(9)`,
   `codeshipS3.putAt(9000, 0.5, 9030)`, `codeshipS3.look(Math.PI, 0)`; `codeshipS3.biome.maestros.on = false` compara con antes.
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-07 14:30 — T16 Vía Láctea en los muros
+
+- **Rama / worktree:** `t16-via-lactea-muros` en `../codeship-t16-via-lactea-muros` (PR #69 hacia `integracion`, sin fusionar).
+- **Pedido de Berón (13:15):** fila T16 de [plan-2026-12-07.md](plan-2026-12-07.md).
+- **Hecho:** un solo cielo de la greca (172 m) al vértice: `data/cielo-nave.ts` (`DOME`, `domePoint`, `galaxyDome`,
+  la Vía Láctea en años luz, flechas con la longitud galáctica) y `s3-wall-art.ts` `buildSky` (galaxia en un lienzo,
+  sistemas en otro, estrellas como puntos); paneles solo hasta la greca (`s3-mountain.ts`); la celda flota a media
+  altura (`pupa-abeja.ts` `celdaPlan`, `bajadaAbeja`). Docs: montana-hueca «El cielo», pupa-abeja, santuario3-estructura.
+- **Pendiente / para Berón:** la pared de estación (con sus respiraderos) **entre los murales**, bajo la greca, sigue:
+  preguntar si también se quita o se cambia por pared lisa; de cerca (muelles) el lienzo de la galaxia se ve blando cerca
+  de los muros (2048 px para 160°): las estrellas nítidas son los puntos. La patrulla «vigilar» de la abeja (T8, radio
+  220 m bajo el techo) pasa a ~180 m de las copas: no se cambió.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/{cielo-nave,muros-nave,pupa-abeja,inventario}.test.ts
+  src/adapters/three/s3-mountain.test.ts`; en vivo `codeshipS3.placeAt("entrenamiento:pupa:mirador")`, `look(3.14, 1.5)`
+  (el cénit); `codeshipS3.abeja.k = 0.75` (la pupa en la celda).
+- **Procesos:** ninguno corriendo (el vite del 5216 parado).
+- **Ojo:** el mundo es dextrógiro con y arriba: visto desde abajo con el muro norte (z+) arriba, el muro este (x+) queda a
+  la **derecha**; el lienzo del cielo se dibuja con x a la derecha y se lee sin espejo (la gorra de T5 salía en espejo).
+

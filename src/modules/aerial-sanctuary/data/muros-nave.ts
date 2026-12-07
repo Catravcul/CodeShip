@@ -282,11 +282,14 @@ export const WALL_ART = {
     ["egipcio", "egipcio", "egipcio", "egipcio"],
     ["ajanta", "dunhuang", "dunhuang", "ajanta"],
   ] as const,
-  /** The cornice's meander along the walls' top. */
+  /** The cornice's meander, on the murals' top (over it, the sky: data/cielo-nave.ts). */
   cornice: { h: 12, depth: 0.8 },
   /** Room left around whatever stands on a wall. */
   clear: 6,
 } as const;
+
+/** Where the hall's sky starts on the walls (data/cielo-nave.ts): just over the cornice on the murals, m over the sea. */
+export const SKY_FROM_Y = WALL_ART.register.y1 + WALL_ART.cornice.h;
 
 /** A rectangle on a wall: `u` m along it from its first corner (as the hall's walls are drawn), `y` m over the sea. */
 export interface WallRect {
@@ -309,7 +312,7 @@ export interface Plaque extends WallRect {
 export interface WallArtPlan {
   /** The registers (each one panel row of a mural). */
   readonly plaques: readonly Plaque[];
-  /** The cornice's stretches (along the walls' top, broken where something stands on the wall). */
+  /** The cornice's stretches (along the murals' top, broken where something stands on the wall). */
   readonly cornice: readonly WallRect[];
 }
 
@@ -395,10 +398,10 @@ export function wallArt(keepOut: readonly WallRect[] = []): WallArtPlan {
     const { col, ...c } = cell;
     return { ...c, id: `${c.kind}-${c.wall}-${col}-${c.row}`, content: content.get(cell) ?? [] };
   });
-  // The cornice: each wall's top, cut around what stands on it.
+  // The cornice: on the murals' top along each wall (the sky starts over it), cut around what stands on it.
   const cornice: WallRect[] = [];
-  const y1 = NAVE.wallTopY;
-  const y0 = y1 - WALL_ART.cornice.h;
+  const y0 = WALL_ART.register.y1;
+  const y1 = SKY_FROM_Y;
   for (let wall = 0; wall < 4; wall++) {
     const cuts = keepOut
       .filter((k) => k.wall === wall && k.y1 > y0 - WALL_ART.clear && k.y0 < y1 + WALL_ART.clear)

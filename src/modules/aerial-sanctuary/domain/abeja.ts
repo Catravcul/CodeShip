@@ -83,7 +83,7 @@ export const beeLifeShare = (minutes: number): number => BEE_LIFE.landed - 1 + N
 export const FLY_SHARE = BEE_LIFE.landed - 1;
 /** After emerging, what the cell shows. */
 export const BEE_AFTER: readonly BeeStage[] = [
-  { at: BEE_LIFE.out, day: BEE_LIFE.out * BEE_TOTAL_DAYS, phase: "adulta", label: "Baja volando desde la punta de la pirámide hasta su posadero en la isla" },
+  { at: BEE_LIFE.out, day: BEE_LIFE.out * BEE_TOTAL_DAYS, phase: "adulta", label: "Baja volando desde el centro de la pirámide hasta su posadero en la isla" },
   { at: BEE_LIFE.landed, day: BEE_LIFE.landed * BEE_TOTAL_DAYS, phase: "adulta", label: "La celda, vacía: la reina pondrá otro huevo dentro de una hora" },
 ];
 

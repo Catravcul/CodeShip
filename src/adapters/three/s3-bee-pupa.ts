@@ -1,15 +1,17 @@
 import * as THREE from "three";
 import { BEE_EGG, BEE_LIFE, CELL, LARVA, beeAt, larvaShape, type BeeLook } from "@modules/aerial-sanctuary/domain/abeja";
-import type { PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
+import { bajadaAbeja, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 
 /**
- * The bee's cell drawn (docs/design/pupa-abeja.md): under the hollow pyramid's apex a giant worker cell of wax hangs
- * from its wax stalk, mouth down, translucent (its six walls a clear tube with their edges drawn), with the Asian
+ * The bee's cell drawn (docs/design/pupa-abeja.md): at the hollow pyramid's middle, on its axis, a giant worker cell of
+ * wax floats (rising and sinking a little), mouth down, translucent (its six walls a clear tube with their edges drawn), with the Asian
  * honeybee worker inside from egg to adult (domain/abeja.ts): egg, embryo, larva, prepupa, pupa, adult, every part a
  * box of one instanced mesh (one draw call), posed each frame from the look of that moment; its wax cap seals it from
  * day 8, and the adult chews through it, crawls out downwards and flies down to her perch on the island, where she
- * lives on as a member (s3-abeja.ts draws her from then). About six draw calls.
+ * lives on as a member (s3-abeja.ts draws her from then). About five draw calls.
  */
+/** How it floats: up and down by this much, m, once every this many seconds (ours). */
+const FLOAT = { m: 1.2, s: 14 };
 const BEE_BOXES = 96;
 
 /** Eye colour of the pupa, by stage (white, pink, purple, brown: Jay 1962). */
@@ -62,14 +64,8 @@ export class BeePupaView {
     edges.applyMatrix4(this.cell);
     edges.name = "pupa-abeja-aristas";
     this.root.add(edges);
-    // Its wax stalk up to the apex (as a queen cell hangs from its comb), wider where it meets the roof, and the
-    // cell's floor (the rhombi of a real cell: flat here) closing its top.
+    // The cell's floor (the rhombi of a real cell: flat here) closing its top; nothing holds it: it floats.
     const wax = new THREE.MeshStandardMaterial({ color: 0xc89a40, roughness: 0.7, flatShading: true });
-    const stalkH = C.apexY - C.top;
-    const stalk = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.75, r * 0.3, stalkH, 6).rotateY(Math.PI / 6), wax);
-    stalk.position.set(C.x, C.top + stalkH / 2, C.z);
-    stalk.name = "pupa-abeja-pie";
-    this.root.add(stalk);
     const floor = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.6, 6).rotateY(Math.PI / 6), wax);
     floor.position.set(C.x, C.top + 0.3, C.z);
     floor.name = "pupa-abeja-fondo";
@@ -119,6 +115,8 @@ export class BeePupaView {
   update(k: number, t: number): BeeLook {
     const p = beeAt(k);
     this.n = 0;
+    // Floating (the bee flying down rises and sinks with it: never more than FLOAT.m off her way).
+    this.root.position.y = FLOAT.m * Math.sin((2 * Math.PI * t) / FLOAT.s);
     // Landed on her perch, she is a member (s3-abeja.ts draws her): the cell is empty until the next egg.
     if (k >= BEE_LIFE.landed) {
       this.cap.visible = false;
@@ -226,24 +224,17 @@ export class BeePupaView {
   }
 
   /**
-   * Her frame flying down (0 under the cell's mouth, head down … 1 standing on her perch): a wide spiral round the
-   * hall's middle, levelling out as she leaves the cell, her body's centre at her middle.
+   * Her frame flying down (0 under the cell's mouth, head down … 1 standing on her perch): her way (data/pupa-abeja.ts
+   * bajadaAbeja, clear of the colossal trees), levelling out as she leaves the cell, her body's centre at her middle.
    */
   private flight(f: number): THREE.Matrix4 {
-    const P = this.p;
-    const C = P.cell;
     const L = this.L;
-    const y0 = C.top - (CELL.depth + 0.6) * L;
-    const y1 = P.galleryY + 0.2 * L;
-    const turns = 1.5;
-    const ang = f * turns * Math.PI * 2;
-    const R = Math.sin(Math.PI * f) * (C.r + 2 * L);
-    const pos = new THREE.Vector3(P.x + Math.sin(ang) * R, y0 + (y1 - y0) * f, P.z + Math.cos(ang) * R);
-    const yaw = ang + Math.PI / 2;
+    const w = bajadaAbeja(this.p, f);
+    const yaw = w.ang + Math.PI / 2;
     const level = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0));
     const down = level.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));
     const q = down.slerp(level, Math.min(1, f / 0.08));
-    return new THREE.Matrix4().compose(pos, q, new THREE.Vector3(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(0, 0, -0.5 * L));
+    return new THREE.Matrix4().compose(new THREE.Vector3(w.x, w.y, w.z), q, new THREE.Vector3(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(0, 0, -0.5 * L));
   }
 
   private eyeColor(x: number): THREE.Color {

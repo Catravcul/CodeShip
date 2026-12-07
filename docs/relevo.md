@@ -297,3 +297,17 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Cómo seguir:** `npx vitest run src/modules/fauna/data/morfologia`; en vivo
   `codeshipMorfologia.conducta("buey-almizclero", "circulo", 7)`.
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-07 — T21 insectos-encargados (PR #75)
+
+- **Rama / worktree:** `t21-insectos-encargados` en `../codeship-t21-insectos-encargados`, PR #75 hacia `integracion`, sin fusionar.
+- **Hecho:** los 17 insectos encargados de los puestos ([santuario3-puestos.md](design/santuario3-puestos.md) «Encargados»), su
+  jornada con los bloques de tareas y el hechizo de talla, la recepción, el duelo amistoso común ([duelo-amistoso.md](design/duelo-amistoso.md))
+  y el santuario 4 abierto con los 17. Los exámenes por trazo del primer intento se quitaron (Berón 16:30).
+- **Pendiente:** T22 (los osos polares del santuario 1 con el mismo duelo); confirmar con Berón el reparto y las ayudantes; los
+  hechizos aprendidos aún no hacen nada (no hay motor de hechizos); en el glaciar el encargado solo aparece en el reto y el duelo;
+  de T11 siguen: no atravesar las hojas al volar y actualizar menos los maestros lejanos (`biome.update` ~11 ms).
+- **Cómo seguir:** `npx vitest run src/modules/duelo-amistoso src/modules/aerial-sanctuary/data/encargados.test.ts src/modules/aerial-sanctuary/application/encargados.test.ts`;
+  en vivo `codeshipS3.setHour(9.3)`, `placeAt(<punto de medico-tribunal>)`, `passPosts([1])`, tarjeta «Duelo amistoso»; `codeshipS3.duelo`, `duelAct(a)`, `superar(ids)`.
+- **Procesos:** ninguno corriendo.
+

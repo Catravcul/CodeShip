@@ -5,7 +5,7 @@ Berón) y cuándo. Generado de los catálogos y de `src/modules/qa-vivo/data/rev
 como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regenera con
 `REVISION_ESCRIBIR=1 npx vitest run src/modules/qa-vivo`. Una prueba falla si este archivo no está al día.
 
-**Revisado: 31 de 206.**
+**Revisado: 31 de 230.**
 
 ## Sistema (19/20)
 
@@ -32,7 +32,7 @@ como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regene
 | Cámara de los retos del microcosmos | 2026-11-24 | La lucha en la palestra: la cámara mira a los dos sobre la hoja, gira con el dedo y se acerca con el pellizco |
 | Diálogos con los personajes de la Academia | pendiente |  |
 
-## Animación (6/97)
+## Animación (6/121)
 
 | Qué | Revisado | Lo visto |
 | --- | --- | --- |
@@ -113,21 +113,45 @@ como pendiente; al revisarlo se anota allí con su fecha y lo visto, y se regene
 | Hablar y pedir | pendiente |  |
 | Servir el plato | pendiente |  |
 | Sentada, en reposo | pendiente |  |
+| Sentada erguida, el torso descubierto | pendiente |  |
+| La oreja al médico (termómetro) | pendiente |  |
+| La mano quieta (pulsioxímetro) | pendiente |  |
 | Brazo a la altura del corazón | pendiente |  |
 | Cabeza atrás (frotis) | pendiente |  |
-| Tumbada boca arriba | pendiente |  |
 | Respirar hondo | pendiente |  |
-| Levantar un pie | pendiente |  |
-| Lavarse las manos | pendiente |  |
+| Inclinada, la espalda al médico | pendiente |  |
 | Brazo relajado (vacuna) | pendiente |  |
-| Leer la tablet | pendiente |  |
-| Auscultar | pendiente |  |
-| Inflar el manguito | pendiente |  |
-| Tomar el frotis | pendiente |  |
-| Pegar electrodos | pendiente |  |
-| Vacunar | pendiente |  |
+| Tumbada boca arriba | pendiente |  |
+| Tumbada, las muñecas al aire | pendiente |  |
+| Levantar un pie | pendiente |  |
+| Brazos abiertos (revisión) | pendiente |  |
+| Pisar la cubeta | pendiente |  |
+| Lavarse las manos | pendiente |  |
+| Decir que no | pendiente |  |
+| Asentir | pendiente |  |
+| Firmar en la tablet | pendiente |  |
 | Dar la mano | pendiente |  |
+| Leer la tablet | pendiente |  |
+| Tender la tablet | pendiente |  |
 | Revisar con linterna | pendiente |  |
+| Cepillar la ropa | pendiente |  |
+| Cepillar la suela | pendiente |  |
+| Termómetro en el oído | pendiente |  |
+| Poner la pinza de oxígeno | pendiente |  |
+| Poner el manguito | pendiente |  |
+| Inflar el manguito | pendiente |  |
+| Auscultar | pendiente |  |
+| Auscultar la espalda | pendiente |  |
+| Sujetar la frente | pendiente |  |
+| Tomar el frotis | pendiente |  |
+| Sacar el hisopo | pendiente |  |
+| Palpar el esternón | pendiente |  |
+| Pegar electrodos | pendiente |  |
+| Electrodos del costado | pendiente |  |
+| Electrodos de muñecas y tobillos | pendiente |  |
+| Buscar el acromion | pendiente |  |
+| Vacunar | pendiente |  |
+| Presionar con la gasa | pendiente |  |
 | Cuello: barbilla al pecho y atrás | pendiente |  |
 | Cuello: la cara a un lado y al otro | pendiente |  |
 | Cuello: la oreja al hombro | pendiente |  |

@@ -2,6 +2,7 @@ import { LEVELS } from "@modules/levels/data/levels";
 import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import { isRecord } from "@core/snapshot";
 import { cannotResume, savedGames, startSession } from "./adapters/storage/saved-games";
+import { AERIAL_LEVEL, aerialOpens } from "@modules/saves/domain/aerial-state";
 import { showLoading } from "./ui/loading-screen";
 import { StartScreen } from "./ui/start-screen";
 
@@ -58,7 +59,14 @@ function goOn(): boolean {
 const start = new StartScreen(
   document.body,
   LEVELS,
-  { list: () => book.list(), why: cannotResume, remove: (id) => book.remove(id), freeSlot: () => book.newSlot() },
+  {
+    list: () => book.list(),
+    why: cannotResume,
+    remove: (id) => book.remove(id),
+    freeSlot: () => book.newSlot(),
+    // Sanctuary 4 opens once a game of 3 has surpassed its 17 giant insects (T21).
+    opened: () => [...new Set(book.list().slots.filter((s) => s.level === AERIAL_LEVEL).flatMap((s) => aerialOpens(s.state)))],
+  },
   (level, choice) => {
     if (level.id !== "espacio" && level.id !== "aereo" && level.id !== "terrestre") return;
     // How long the player looked at the start screen is not loading time (tools/experiencia measures from here).

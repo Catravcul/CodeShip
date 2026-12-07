@@ -34,15 +34,24 @@ yoga, por turnos, y cada uno lo suyo. Todas las lecciones del pulpo y de la abej
 
 ## Su jornada (`JORNADA_MAESTRO`; horas: licencia, sobre el día de la tripulación de la ISS)
 
+**Desde T21** (Berón 14:57: «son los encargados del sanctuary3… realizan jornadas») sus horas de trabajo son las de la
+jornada de los miembros (la de las entrenadoras): en los bloques de tareas cada uno está en **su puesto** del entrenamiento
+de astronauta ([santuario3-puestos.md](santuario3-puestos.md) «Encargados»); quien no tiene turno en ese bloque prepara
+lecciones o enseña a la abeja. La **escuela se queda donde está** como su sitio de preparación (yoga, entrenar, comer,
+la pizarra y la abeja, que vive en el posadero de al lado): los puestos están en el piso del entrenamiento del muro norte y
+en el glaciar, a los que van volando.
+
 | Hora | Qué | Dónde y cómo |
 | --- | --- | --- |
 | 22–6 | dormir | acurrucado en su rama de una glicinia (`branchPerchOf`); las sociales (abeja, abejorro, avispón, hormiga), dentro de un nido colgado bajo una horquilla (`nestSites`), dibujado de cera, papel o agujas |
 | 6 | desayuno | sentado en su taburete, a su mesa (tarea `sentado-comer`) |
-| 7 | entrenar | en su patio: levanta su carga (`coger`) 20 s y hace el guerrero 22 s |
-| 8–10 y 18 | yoga | en su esterilla, todos a la vez (la misma serie: cuello, hombros, Tadasana, Vrksasana, Virabhadrasana I, Balasana); el **guía del día** (por turnos) delante, mirando a la clase |
-| 10–13 y 15–18 | clase | ante su pizarra prepara las lecciones del pulpo y la abeja; **el maestro de la lección pendiente de la abeja** va a su posadero a enseñarle (el botón «Enseñar a la abeja…» dice con quién) |
-| 13, 19 | comida, cena | a su mesa |
-| 14, 20 | descanso | sentado en su rama con las piernas colgando |
+| 7 y 18 | yoga | en su esterilla, todos a la vez (la misma serie: cuello, hombros, Tadasana, Vrksasana, Virabhadrasana I, Balasana); el **guía del día** (por turnos) delante, mirando a la clase |
+| 8 y 14 | entrenar | en su patio: levanta su carga (`coger`) 20 s y hace el guerrero 22 s (el entrenamiento de la jornada de los miembros) |
+| 9–11, 12–14 y 15–16 | puesto | vuela a la entrada del piso del entrenamiento, se encoge a talla humana con su hechizo y dirige su puesto en su sala; sin turno en ese bloque, prepara lecciones en su pizarra (o enseña a la abeja) |
+| 11 | comida | a su mesa |
+| 16–18 | clase | ante su pizarra prepara las lecciones del pulpo y la abeja; **el maestro de la lección pendiente de la abeja** va a su posadero a enseñarle |
+| 19 | cena | a su mesa |
+| 20 | descanso | sentado en su rama con las piernas colgando |
 
 **Se mueven de verdad** (`application/maestros.ts`): andando por la escuela a la velocidad de su zancada
 (`velocidadAndar`: el pie que pisa no resbala), por la fila de delante para cambiar de calle y por el pasillo hasta el

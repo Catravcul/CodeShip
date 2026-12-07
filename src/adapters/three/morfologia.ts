@@ -94,6 +94,11 @@ export class FiguraMorfologica {
     return m;
   }
 
+  /** El nodo de un hueso (para colgarle algo: lo que lleva en la mano; T21). */
+  nodo(id: string): THREE.Object3D | undefined {
+    return this.nodos.get(id);
+  }
+
   /** Las mallas de sus bloques (para recorrerlas: transparencias, sombras, la prueba de que cabe en el huevo). */
   get mallas(): readonly THREE.Mesh[] {
     return [...this.bloques.values()];

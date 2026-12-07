@@ -18,6 +18,15 @@ Petición de Berón (2026-11-18), resumida:
 - **De la órbita a Bennu (08:22):** la Dragon se acopla a la nodriza en órbita baja y la nodriza hace el viaje real hasta Bennu.
 - **Entrenadores (08:22):** se recrean los personajes de Cold Sanctuary con sus horarios; se turnan el papel de entrenador según su jornada.
 
+## La llevan los insectos encargados (T21, Berón 2026-12-07 14:57)
+
+La iniciación la llevan los **insectos gigantes**, encargados del santuario bajo la **Magnate** ([santuario3-puestos.md](santuario3-puestos.md)
+«Encargados»): **recepción** (el avispón, el centinela, recibe a la nueva de parte de la Magnate al empezar la partida y le asigna
+los puestos: lo dice el primer puesto de Misiones), **asignación** (cada puesto dice quién lo dirige y a qué horas, y con quién es su
+duelo), **acompañamiento** (al superar un puesto, su encargado acepta el duelo amistoso; Misiones lista los encargados de cada
+paso). Para pasar al santuario 4 hay que superar a los 17 en su **duelo amistoso** ([duelo-amistoso.md](duelo-amistoso.md)); en modo
+historia Doménica sigue al 6 por el lanzamiento, como antes.
+
 ## Respuestas cortas
 
 - **Formación real**:

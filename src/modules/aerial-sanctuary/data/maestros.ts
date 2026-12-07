@@ -67,27 +67,41 @@ export const MAESTROS: readonly MaestroDef[] = [
 export const maestroDeLeccion = (leccion: string): MaestroDef | undefined => MAESTROS.find((m) => m.lecciones.includes(leccion));
 
 /** Lo que hace a cada hora. */
-export type QueHaceMaestro = "dormir" | "desayuno" | "entrenar" | "yoga" | "clase" | "comida" | "descanso" | "cena";
+export type QueHaceMaestro = "dormir" | "desayuno" | "entrenar" | "yoga" | "clase" | "comida" | "descanso" | "cena" | "puesto";
 
 /**
  * SU JORNADA (licencia: las horas son nuestras, sobre el día de la tripulación de la ISS: unas 8,5 h de sueño, ~2 h de
  * ejercicio y las comidas juntos; NASA, «Daily life aboard the ISS»). El yoga lo guía cada día uno, por turnos.
+ * T21 (Berón 14:57, «son los encargados del sanctuary3… realizan jornadas»): sus horas de trabajo son las de la jornada
+ * de los miembros (domain/roster.ts, la de las entrenadoras): entrenamiento 8–9 y 14–15, tareas 9–11, 12–14 y 15–16 y
+ * comida 11–12. En las tareas cada uno va a su **puesto** del entrenamiento de astronauta si tiene turno en ese bloque
+ * (data/encargados.ts); si no, prepara en su pizarra las lecciones del pulpo y la abeja. De 16 a 18 enseña a la abeja
+ * (lo de T11).
  */
 export const JORNADA_MAESTRO: readonly Tramo<QueHaceMaestro>[] = [
   { desde: 0, que: "dormir", label: "duerme en su rama de la glicinia" },
   { desde: 6, que: "desayuno", label: "desayuna sentado a su mesa de la escuela" },
-  { desde: 7, que: "entrenar", label: "entrena: levanta su carga y hace el guerrero" },
-  { desde: 8, que: "yoga", label: "clase de yoga en su esterilla" },
-  { desde: 10, que: "clase", label: "prepara en su pizarra las lecciones del pulpo y la abeja" },
-  { desde: 13, que: "comida", label: "come sentado a su mesa" },
-  { desde: 14, que: "descanso", label: "descansa sentado en su rama" },
-  { desde: 15, que: "clase", label: "prepara en su pizarra las lecciones del pulpo y la abeja" },
+  { desde: 7, que: "yoga", label: "clase de yoga en su esterilla" },
+  { desde: 8, que: "entrenar", label: "entrena: levanta su carga y hace el guerrero" },
+  { desde: 9, que: "puesto", label: "dirige su puesto del entrenamiento de astronauta" },
+  { desde: 11, que: "comida", label: "come sentado a su mesa" },
+  { desde: 12, que: "puesto", label: "dirige su puesto del entrenamiento de astronauta" },
+  { desde: 14, que: "entrenar", label: "entrena: levanta su carga y hace el guerrero" },
+  { desde: 15, que: "puesto", label: "dirige su puesto del entrenamiento de astronauta" },
+  { desde: 16, que: "clase", label: "prepara en su pizarra las lecciones del pulpo y la abeja" },
   { desde: 18, que: "yoga", label: "yoga de la tarde en su esterilla" },
   { desde: 19, que: "cena", label: "cena sentado a su mesa" },
   { desde: 20, que: "descanso", label: "descansa sentado en su rama" },
   { desde: 22, que: "dormir", label: "duerme en su rama de la glicinia" },
 ];
-export const JORNADA_FUENTE = fact(1, "licencia", "nuestro: las horas de la jornada de los maestros, sobre el día de la tripulación de la ISS (NASA: ~8,5 h de sueño, ~2 h de ejercicio diario, comidas juntos)");
+export const JORNADA_FUENTE = fact(1, "licencia", "nuestro: las horas de la jornada de los maestros, sobre el día de la tripulación de la ISS (NASA: ~8,5 h de sueño, ~2 h de ejercicio diario, comidas juntos) y, desde T21, los bloques de tareas de la jornada de los miembros (WorkRoster de Cold Sanctuary)");
+
+/**
+ * SU TALLA EN LOS PUESTOS (ficción, T21: «en el sanctuary3 ya hay magia disponible»): las salas del entrenamiento son a
+ * la medida humana, así que al entrar en su puesto cada encargado se encoge con su hechizo a la talla de una persona
+ * alta (la mosca de la fruta, que ya mide 1,2 m, crece hasta ella) y al salir vuelve a su tamaño.
+ */
+export const TALLA_PUESTO = 1.85;
 
 /** El maestro que guía el yoga el día `day` (por turnos). */
 export const guiaDelDia = (day: number): MaestroDef => MAESTROS[((Math.floor(day) % MAESTROS.length) + MAESTROS.length) % MAESTROS.length]!;

@@ -1,0 +1,25 @@
+/* El duelo amistoso (ui/duelo-view.ts, docs/design/duelo-amistoso.md): arriba las barras, en medio el aviso del ataque; los
+   botones son los del mando (reglas.md §5.1, 44 px). */
+.da-hud { position: fixed; top: calc(8px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 12; width: min(94vw, 460px); box-sizing: border-box; padding: 8px 10px; border-radius: 12px; background: #05141cdd; border: 1px solid #58d6ff55; color: #d8f6ff; font-size: 12px; pointer-events: none; }
+.da-hud.hidden, .da-aviso.hidden, .da-fin.hidden { display: none; }
+.da-hud h3 { margin: 0 0 4px; font-size: 14px; color: #ffe08a; }
+.da-row { display: grid; grid-template-columns: 74px 1fr 34px; align-items: center; gap: 6px; margin: 2px 0; }
+.da-bar { position: relative; height: 9px; border-radius: 5px; background: #ffffff22; overflow: hidden; }
+.da-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; }
+.da-bar .da-mark { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #ffe08a; }
+.da-row b { font-weight: 600; text-align: right; }
+.da-energia i { background: #37e07a; }
+.da-tension i { background: #ff9d4a; }
+.da-frustra i { background: #ff5a6e; }
+.da-vinculo i { background: #ff8fd0; }
+.da-last { margin-top: 4px; min-height: 16px; color: #b8e8ff; }
+.da-aviso { position: fixed; left: 50%; top: 42%; transform: translateX(-50%); z-index: 12; width: min(88vw, 400px); box-sizing: border-box; padding: 8px 12px; border-radius: 12px; background: #2a0c10e6; border: 2px solid #ff5a6e; color: #fff; font-size: 15px; text-align: center; pointer-events: none; }
+.da-aviso small { display: block; margin-top: 2px; font-size: 12px; color: #ffd0d6; }
+.da-aviso .da-bar { margin-top: 6px; }
+.da-aviso .da-bar i { background: #ff5a6e; }
+.da-fin { position: fixed; left: 50%; top: 30%; transform: translateX(-50%); z-index: 13; width: min(90vw, 420px); box-sizing: border-box; padding: 14px; border-radius: 14px; background: #05141cf2; border: 2px solid #ffe08a; color: #fff; text-align: center; }
+.da-fin p { margin: 0 0 10px; font-size: 14px; }
+.da-fin button { min-height: 44px; min-width: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #ffb347; color: #222; font-weight: 700; font-size: 15px; }
+.da-salir { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 8px; z-index: 13; min-width: 44px; min-height: 44px; border-radius: 22px; border: 1px solid #58d6ff66; background: #05141cdd; color: #fff; font-size: 18px; }
+.da-salir.hidden { display: none; }
+body.in-duelo-amistoso .cab-machine, body.in-duelo-amistoso .s3-bar, body.in-duelo-amistoso .s3-caption { display: none !important; }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkAerialState } from "./aerial-state";
+import { aerialOpens, checkAerialState, INSECTOS_A_SUPERAR } from "./aerial-state";
 
 describe("the aerial sanctuary's saved state (level 3)", () => {
   const ok = { boardDays: 0.4, at: { x: 200, y: 0, z: -95, island: "entrenamiento" }, yaw: 1, k: 1.5, settings: { ajustes: "{}" } };
@@ -24,5 +24,23 @@ describe("the aerial sanctuary's saved state (level 3)", () => {
     expect(checkAerialState({ ...ok, abejaK: 0.4, abejas: [{ n: 1, nacido: 2.5, lecciones: ["abe-balbuceo"] }] })).toBeUndefined();
     expect(checkAerialState({ ...ok, abejaK: "x" })).toBe("celda de la abeja ilegible");
     expect(checkAerialState({ ...ok, abejas: [{ n: 1, lecciones: [] }] })).toBe("abejas ilegibles");
+  });
+});
+
+describe("los insectos superados y el santuario 4 (T21)", () => {
+  const ok = { boardDays: 1, at: { x: 0, y: 0, z: 0, island: "entrenamiento" } };
+  const ids = Array.from({ length: INSECTOS_A_SUPERAR }, (_, i) => `insecto-${i}`);
+  it("se guardan los insectos superados; una partida antigua sin ellos sigue valiendo", () => {
+    expect(checkAerialState({ ...ok, insectos: ["avispon"] })).toBeUndefined();
+    expect(checkAerialState(ok)).toBeUndefined();
+    expect(checkAerialState({ ...ok, insectos: [3] })).toBe("insectos superados ilegibles");
+    expect(checkAerialState({ ...ok, insectos: "avispon" })).toBe("insectos superados ilegibles");
+  });
+  it("superados los 17 (sin contar repetidos), la partida abre el santuario 4; antes, nada", () => {
+    expect(aerialOpens(ok)).toEqual([]);
+    expect(aerialOpens({ ...ok, insectos: ids.slice(1) })).toEqual([]);
+    expect(aerialOpens({ ...ok, insectos: [...ids.slice(1), ids[1]] })).toEqual([]);
+    expect(aerialOpens({ ...ok, insectos: ids })).toEqual([4]);
+    expect(aerialOpens(null)).toEqual([]);
   });
 });

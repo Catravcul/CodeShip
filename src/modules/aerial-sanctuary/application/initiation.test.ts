@@ -31,3 +31,14 @@ describe("La iniciación como tareas (santuario3-iniciacion.md §4)", () => {
     expect(at(13)).toBe("entrenamiento");
   });
 });
+
+describe("la llevan los insectos encargados, bajo la Magnate (T21)", () => {
+  const tasks = initiationTasks(buildLayout(1.5));
+  it("el primer puesto dice la recepción del avispón de parte de la Magnate; cada puesto, su encargado y su duelo", () => {
+    expect(tasks[0]!.detail).toMatch(/avispón.*Magnate/);
+    const t5 = tasks.find((t) => t.id === "s3-puesto-5")!;
+    expect(t5.detail).toMatch(/la langosta \(de 9 a 11 y de 15 a 16\)/);
+    expect(t5.detail).toMatch(/el escarabajo pelotero \(de 12 a 14\)/);
+    expect(t5.detail).toMatch(/duelo amistoso con la langosta y con el escarabajo pelotero/);
+  });
+});

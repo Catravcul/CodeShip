@@ -20,12 +20,20 @@ import { missingBeforeLaunch, nextLaunchStep, type LaunchStep } from "@modules/a
 import { BENNU_TRIP } from "@modules/aerial-sanctuary/data/facts";
 import { launchHandover, HANDOVER_LEVEL } from "@modules/saves/domain/launch-handover";
 import { TRAINERS, trainerById } from "@modules/aerial-sanctuary/data/trainers";
+import { ENCARGADOS, Nombre, RECEPCION, aNombre, encargadoById, encargadosDePuesto, type Encargado } from "@modules/aerial-sanctuary/data/encargados";
+import { encargadoDe, dueloEn, papelDe, progresoInsectos } from "@modules/aerial-sanctuary/application/encargados";
+import { dueloDe } from "@modules/aerial-sanctuary/data/duelos-insectos";
+import { DueloAmistoso, type Accion } from "@modules/duelo-amistoso/domain/duelo";
+import { DueloView } from "./ui/duelo-view";
+import type { SitioPuesto } from "@modules/aerial-sanctuary/application/maestros";
+import { EncargadoFigura } from "./adapters/three/s3-encargado-figura";
+import { helperSpot } from "./adapters/three/s3-stage";
 import { boardHour, clockText, nextShift, trainerFor } from "@modules/aerial-sanctuary/domain/roster";
 import { beatsFor } from "@modules/aerial-sanctuary/domain/station-beat";
 import { handHover, handStart, handStep, handTap, type HandControl, type HandState } from "@modules/aerial-sanctuary/domain/hand-flight";
 import { HAND } from "@modules/aerial-sanctuary/data/facts";
 import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
-import { HOLLOW, NAVE, ceilingAt, dropLimit, flightWorld } from "@modules/aerial-sanctuary/data/montana";
+import { HOLLOW, NAVE, SPECIAL_FLOOR, ceilingAt, dropLimit, flightWorld } from "@modules/aerial-sanctuary/data/montana";
 import { ACCELERATE_X, GRAVITY_CONTROL, GravityControl, gravWorld, type Field } from "@modules/aerial-sanctuary/domain/gravity-control";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
@@ -288,7 +296,9 @@ type Mode =
   /** A carpet between two stations of the hollow mountain (data/montana.ts), flown like sanctuary 1's. */
   | { kind: "alfombra"; r: Route; s: number; label: string; then: () => void }
   /** Sleeping in her bed or eating at the table: her pose there for a while, then the clock moves on. */
-  | { kind: "acto"; pose: string; t: number; seconds: number; label: string; at: { x: number; y: number; z: number; yaw: number; up?: { x: number; y: number; z: number } }; then: () => void };
+  | { kind: "acto"; pose: string; t: number; seconds: number; label: string; at: { x: number; y: number; z: number; yaw: number; up?: { x: number; y: number; z: number } }; then: () => void }
+  /** A friendly duel with an insect in charge (T21; duelo-amistoso/domain/duelo.ts): she and it face to face. */
+  | { kind: "duelo"; d: DueloAmistoso; e: Encargado; fig: EncargadoFigura; her: { x: number; y: number; z: number }; it: { x: number; y: number; z: number }; dodge: number; dodgeT: number; lunge: number; t: number; done: boolean };
 let mode: Mode = { kind: "libre" };
 const cabAt = new Map(L.lifts.map((l) => [l.id, 0]));
 
@@ -390,12 +400,13 @@ const s3Plan = (() => {
 function openMissions(): void {
   const states = stepStates(tasks.length, missionStep(), new Set(tasks.flatMap((t, i) => (passed.has(Number(t.id.replace("s3-puesto-", ""))) ? [i] : []))));
   missionsWindow.open({
-    title: "Misiones · la iniciación de Doménica",
+    title: `Misiones · la iniciación de Doménica · ${progresoInsectos(superados).texto}`,
     plan: s3Plan,
     steps: tasks.map((t, i) => {
       const m = machineOfTask(t);
       const post = Number(t.id.replace("s3-puesto-", ""));
-      return { icon: t.id === LAUNCH_TASK ? "🛰️" : POST_ICON[post] ?? "•", text: t.title.replace(/^\d+\. /, ""), detail: m ? `${islandById.get(m.island)!.name} · ${m.label}` : undefined, at: m ? toPlan(m) : undefined, state: states[i]! };
+      const enc = t.id === LAUNCH_TASK ? "" : encargadosDePuesto(post).map((e) => e.nombre).join(" y ");
+      return { icon: t.id === LAUNCH_TASK ? "🛰️" : POST_ICON[post] ?? "•", text: t.title.replace(/^\d+\. /, ""), detail: m ? `${islandById.get(m.island)!.name} · ${m.label}${enc ? ` · encargados: ${enc}` : ""}` : undefined, at: m ? toPlan(m) : undefined, state: states[i]! };
     }),
     me: toPlan(body),
     onGo: (i) => goToTask(tasks[i]!),
@@ -457,15 +468,29 @@ const areasWindow = new AreasWindow(root, {
   at: () => L.areas.find((a) => a.id === body.area)?.id,
   go: (n) => goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "el Mapa"),
   // «Personajes» (Berón ronda 5): the people of sanctuary 1 who are here (the trainers), where each is now.
-  people: () =>
-    crowd.positions().map((q) => {
+  people: () => [
+    ...crowd.positions().map((q) => {
       const t = trainerById(q.id);
-      return { id: q.id, name: t.name, desc: `${t.trade}${q.flying ? " · volando" : q.there ? "" : " · de camino"}`, at: mapPoint(q, t.base) };
+      return { id: q.id, name: t.name, desc: `${encargadosDePuesto(t.shift.manana ?? t.shift.mediodia ?? 0).length ? "Ayudante · " : ""}${t.trade}${q.flying ? " · volando" : q.there ? "" : " · de camino"}`, at: mapPoint(q, t.base) };
     }),
+    // T21: the 17 giant insects, the sanctuary's encargados (members with their role and their day).
+    ...biome.maestros.last.map((h) => {
+      const e = encargadoById(h.id)!;
+      const at = h.oculto && h.post !== undefined ? stages.get(h.post)?.trainer : undefined;
+      return { id: `insecto:${h.id}`, name: Nombre(e), desc: `${papelDe(e)} · ahora: ${h.label.split(": ").slice(1).join(": ")}${superados.has(e.id) ? " · ✓ superado" : ""}`, at: at ? mapPoint(at, "glaciar") : mapPoint(h, "entrenamiento") };
+    }),
+  ],
   goPerson: (id) => goToTrainer(id),
 });
 /** «Ir» to a trainer (the Mapa's «Personajes»): to the way point nearest to where she is now. */
 function goToTrainer(id: string): void {
+  if (id.startsWith("insecto:")) {
+    const h = biome.maestros.last.find((x) => x.id === id.slice(8));
+    const at = h?.oculto && h.post !== undefined ? stages.get(h.post)?.trainer : h;
+    const p = at && nearestPoint(L.graph, at);
+    if (p && h) goTo(p.id, Nombre(encargadoById(h.id)!), h.oculto ? "glaciar" : "entrenamiento", "el Mapa");
+    return;
+  }
   const q = crowd.positions().find((r) => r.id === id);
   const p = q && nearestPoint(L.graph, q);
   if (!q || !p) return;
@@ -528,6 +553,8 @@ root.appendChild(caption);
 /** The board hour now (a new game starts at 9:00; one hour is one real minute). */
 const hour = () => boardHour(days);
 const passed = new Set<number>();
+/** The giant insects she has surpassed (passed each one's exam at its post; T21, data/encargados.ts). */
+const superados = new Set<string>();
 // The biome's island: its living food chain and the census board (s3-biome.ts, docs/design/bioma-s3.md).
 const biome = new S3Biome(outside, ui, L, inside);
 for (const p of biome.points) byPoint.set(p.id, p);
@@ -537,6 +564,8 @@ const abeja = new S3Abeja(inside, ui, L);
 abeja.wire(openChallenge, say);
 // The maestros teach the bee her pending lesson at her perch (T11, s3-maestros.ts).
 biome.maestros.alumna = () => abeja.pendiente();
+// T21: the maestros are the posts' encargados; in their task blocks each goes to its post (application/maestros.ts).
+biome.maestros.vida.puestoEn = sitioPuesto;
 
 // --- Going somewhere -------------------------------------------------------------------------------------------------
 function stop(why?: string): void {
@@ -886,13 +915,198 @@ function openChallenge(chore: Chore, beat: (index: number, part: number) => void
 // --- The training posts' challenges (application/stations.ts) --------------------------------------------------------
 /** Who gives post `post`'s challenge now: the trainer on shift there, if any (else the post waits for the next shift). */
 const trainerOf = (post: number) => trainerFor(TRAINERS, post, hour());
-/** «Sin turno ahora: el siguiente empieza a las 12:00, con Julián». */
+/** «Sin turno ahora: el siguiente empieza a las 12:00, con el escarabajo pelotero (ayuda Fausto)». */
 function pauseText(post: number): string {
   const next = nextShift(TRAINERS, post, hour());
-  const when = next ? `el siguiente empieza a las ${clockText(next.at)}${next.at >= 24 ? " de mañana" : ""}, con ${trainerById(next.id).name}` : "nadie tiene turno aquí";
+  const e = next && encargadoDe(post, next.at + 1e-6);
+  const when = next ? `el siguiente empieza a las ${clockText(next.at)}${next.at >= 24 ? " de mañana" : ""}, con ${e ? `${e.nombre} (ayuda ${trainerById(next.id).name})` : trainerById(next.id).name}` : "nadie tiene turno aquí";
   return `Sin turno a las ${clockText(hour())}: ${when}. Mientras, puede comer, descansar o hacer otras tareas`;
 }
 let stageTrainer: string | undefined;
+
+// --- The insects in charge of the posts (T21, data/encargados.ts; docs/design/santuario3-puestos.md «Encargados») ----
+const sitios = new Map<number, SitioPuesto | undefined>();
+/**
+ * Where a post's insect in charge stands in its room at human size (a step to the right of the helper's place, facing
+ * as she does), and where it flies in to shrink: in the air before the training floor, or, for the glacier's posts,
+ * the south gate it leaves the hall by.
+ */
+function sitioPuesto(post: number): SitioPuesto | undefined {
+  if (sitios.has(post)) return sitios.get(post);
+  const st = stages.get(post);
+  let r: SitioPuesto | undefined;
+  if (st) {
+    const t = st.trainer;
+    const spot = { x: t.x - Math.cos(t.face) * 0.9, y: t.y, z: t.z + Math.sin(t.face) * 0.9 };
+    const fuera = !inHall(t.x, t.z);
+    const floor = L.areas.find((a) => a.id === SPECIAL_FLOOR.id);
+    const gate = L.hollow.gates[0];
+    let entrada = { x: spot.x, y: spot.y + 2, z: spot.z };
+    if (fuera && gate) entrada = { x: gate.in.x, y: gate.in.y + 12, z: gate.in.z };
+    else if (floor) {
+      const c = floor.centre;
+      const h = floor.half;
+      const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+      // Out in the hall's air before the floor's open front (the side that faces the island).
+      if (Math.abs(HOLLOW.x - c.x) > Math.abs(HOLLOW.z - c.z)) entrada = { x: c.x + Math.sign(HOLLOW.x - c.x) * (h.x + 16), y: SPECIAL_FLOOR.y + 1, z: clamp(spot.z, c.z - h.z, c.z + h.z) };
+      else entrada = { x: clamp(spot.x, c.x - h.x, c.x + h.x), y: SPECIAL_FLOOR.y + 1, z: c.z + Math.sign(HOLLOW.z - c.z) * (h.z + 16) };
+    }
+    r = { spot, yaw: t.face, entrada, fuera };
+  }
+  sitios.set(post, r);
+  return r;
+}
+const encargadoFigs = new Map<string, EncargadoFigura>();
+/** The insect's figure for a challenge's stage, at human size; the hall's drawing of it waits meanwhile. */
+function encargadoFig(e: Encargado, aparece: boolean): EncargadoFigura {
+  let f = encargadoFigs.get(e.id);
+  if (!f) {
+    f = new EncargadoFigura(e.id, e.nombre);
+    encargadoFigs.set(e.id, f);
+    scene.add(f.rig);
+  }
+  f.rig.visible = true;
+  if (aparece) f.aparece();
+  biome.maestros.prestado = e.id;
+  return f;
+}
+// --- The friendly duel (T21, Berón 16:30; docs/design/duelo-amistoso.md) -------------------------------------------
+const dueloView = new DueloView(root);
+/** Her answers on the pad (reglas.md §5.1): defence while an attack comes, kindness between attacks. */
+const DUELO_PAD: readonly { letter: "A" | "B" | "X" | "Y" | "L" | "R" | "ZR" | "left" | "right"; label: string; aria: string; key: string; a: Accion }[] = [
+  { letter: "B", label: "Bloquear", aria: "Bloquear el golpe (los hechizos no se bloquean)", key: "KeyB", a: "bloquear" },
+  { letter: "left", label: "Esquivar", aria: "Esquivar hacia la izquierda", key: "ArrowLeft", a: "esquivar-izquierda" },
+  { letter: "right", label: "Esquivar", aria: "Esquivar hacia la derecha", key: "ArrowRight", a: "esquivar-derecha" },
+  { letter: "A", label: "Recibir", aria: "Recibir el ataque a propósito, para que atine y no se frustre", key: "Space", a: "recibir" },
+  { letter: "Y", label: "Caricia", aria: "Una caricia", key: "KeyE", a: "caricia" },
+  { letter: "X", label: "Jugar", aria: "Jugar: moverle la mano para que la cace", key: "KeyC", a: "juego" },
+  { letter: "L", label: "Broma", aria: "Una broma", key: "KeyQ", a: "broma" },
+  { letter: "R", label: "Alabar", aria: "Alabarle y engrandecerle", key: "KeyR", a: "alabar" },
+  { letter: "ZR", label: "Premio", aria: "Darle un premio comestible", key: "KeyG", a: "premio" },
+];
+const HER_ANSWER: Readonly<Record<string, string>> = { bloquear: "brace", recibir: "reach", caricia: "reach-one", juego: "stand-hands", broma: "arms-up", alabar: "arms-up", premio: "reach-one" };
+function startDuelo(m: MachineDef): void {
+  const post = m.post!;
+  const d0 = dueloEn(post, hour(), passed, superados);
+  if (d0.kind !== "listo") return say(dueloText(d0), 6);
+  const who = trainerOf(post);
+  if (!who || !crowd.atPost(who, post)) return say("La ayudante de turno viene de camino: el duelo, cuando llegue", 4);
+  const c = dueloDe(d0.e.id)!;
+  const fig = encargadoFig(d0.e, !!sitioPuesto(post)?.fuera);
+  // Face to face, 2,4 m apart, towards where it stands at its post.
+  const sp = sitioPuesto(post)?.spot;
+  let dx = sp ? sp.x - body.x : -Math.sin(yaw);
+  let dz = sp ? sp.z - body.z : -Math.cos(yaw);
+  const n = Math.hypot(dx, dz) || 1;
+  dx /= n;
+  dz /= n;
+  const her = { x: body.x, y: body.y, z: body.z };
+  const it = { x: body.x + dx * 2.4, y: body.y, z: body.z + dz * 2.4 };
+  fig.rig.position.set(it.x, it.y, it.z);
+  fig.rig.rotation.set(0, Math.atan2(-dx, -dz), 0);
+  fig.hace("tadasana");
+  mode = { kind: "duelo", d: new DueloAmistoso(c), e: d0.e, fig, her, it, dodge: 0, dodgeT: 0, lunge: 0, t: 0, done: false };
+  // The camera side on to the two of them.
+  yaw = Math.atan2(dx, dz) + Math.PI / 2;
+  pitch = -0.12;
+  dueloView.open();
+  dueloView.onSalir = () => endDuelo("Duelo dejado: se puede volver a retar cuando quieras");
+  dueloView.onFin = () => endDuelo();
+  GamePad.use(root, "duelo-amistoso", {
+    zoom: (dir) => walker.holdZoom(dir),
+    moves: DUELO_PAD.map((b) => ({ letter: b.letter, label: b.label, aria: b.aria, key: b.key, run: (on: boolean) => on && duelAct(b.a) })),
+  });
+}
+function duelAct(a: Accion): void {
+  if (mode.kind !== "duelo" || mode.done) return;
+  const r = mode.d.actuar(a);
+  if (r.como === "esquivado" || (a.startsWith("esquivar") && r.como === "golpe")) {
+    mode.dodge = a === "esquivar-izquierda" ? -1 : 1;
+    mode.dodgeT = 0.7;
+    avatar.pose("lunge");
+  } else if (HER_ANSWER[a] && r.como !== "ahora-no" && r.como !== "sin-ataque") avatar.pose(HER_ANSWER[a]!);
+  if (r.ataque) duelHit(mode, r.como);
+  if (mode.d.resultado) duelOver(mode);
+}
+/** An attack resolved: it lunges in; if it hits, she staggers. */
+function duelHit(m: Extract<Mode, { kind: "duelo" }>, como: string): void {
+  m.lunge = 0.5;
+  m.fig.hace(como === "bloqueado" || como === "esquivado" ? "tadasana" : "senalar");
+  if (como === "golpe" || como === "sin-respuesta") avatar.pose("sit-dizzy");
+}
+function duelOver(m: Extract<Mode, { kind: "duelo" }>): void {
+  if (m.done) return;
+  m.done = true;
+  const r = m.d.resultado!;
+  let text = "";
+  if (r === "vinculada") {
+    superados.add(m.e.id);
+    autoSave.mark("reto");
+    const pr = progresoInsectos(superados);
+    text = `${Nombre(m.e)} queda satisfecho y vinculado: te enseña su hechizo «${m.e.hechizo.nombre}» (${m.e.hechizo.hace}). ${pr.texto}${pr.abierto ? ". ¡Se abre el santuario 4!" : ""}`;
+    m.fig.hace("tadasana");
+  } else if (r === "cansada") text = `${Nombre(m.e)} descargó su tensión pero sin vincularse: la próxima vez, más caricias, juegos, alabanzas y premios`;
+  else if (r === "agotada") text = `${Nombre(m.e)} te ha agotado: descansa y vuelve a jugar`;
+  else text = `${Nombre(m.e)} se frustró y se va: déjale atinar alguna vez (A, recibir) y alábale`;
+  dueloView.acabar(r, text);
+}
+function endDuelo(text?: string): void {
+  if (mode.kind !== "duelo") return;
+  mode.fig.rig.visible = false;
+  biome.maestros.prestado = undefined;
+  dueloView.close();
+  mode = { kind: "libre" };
+  cardKey = "";
+  avatar.pose("stand");
+  GamePad.use(root, "santuario-3", padSetup);
+  gravPadKey = "";
+  if (text) say(text, 4);
+}
+/** Each frame of the duel: its clock, the attack it winds up and her dodge, the two of them face to face. */
+function frameDuelo(dt: number, m: Extract<Mode, { kind: "duelo" }>): void {
+  m.t += dt;
+  if (!m.done) {
+    for (const ev of m.d.tick(dt)) {
+      if (ev.tipo === "aviso") m.fig.hace((ev.ataque.gesto ?? "senalar") as Parameters<EncargadoFigura["hace"]>[0]);
+      else if (ev.tipo === "resuelto") duelHit(m, ev.r.como);
+    }
+    if (m.d.resultado) duelOver(m);
+  }
+  m.dodgeT = Math.max(0, m.dodgeT - dt);
+  m.lunge = Math.max(0, m.lunge - dt);
+  const dx = m.it.x - m.her.x;
+  const dz = m.it.z - m.her.z;
+  const n = Math.hypot(dx, dz) || 1;
+  // Her dodge: a step to the side and back.
+  const side = m.dodge * Math.sin((Math.PI * m.dodgeT) / 0.7) * 0.8;
+  rig.position.set(m.her.x + (dz / n) * side * -1, m.her.y, m.her.z + (dx / n) * side);
+  rig.rotation.set(0, Math.atan2(dx, dz), 0);
+  // It lunges at her as the attack lands, and steps back.
+  const at = m.d.ataque;
+  const wind = at ? Math.max(0, 1 - at.queda / 0.35) : 0;
+  const reach = Math.max(wind, Math.sin((Math.PI * m.lunge) / 0.5)) * 1.1;
+  m.fig.rig.position.set(m.it.x - (dx / n) * reach, m.it.y, m.it.z - (dz / n) * reach);
+  m.fig.update(dt);
+  avatar.update(dt);
+  if (!m.done) dueloView.pintar(m.e.nombre, m.d.estado, m.d.criatura.tension, m.d.umbral, m.d.ataque, m.d.ultimo);
+}
+
+/** What the card says of the friendly duel at a post now. */
+function dueloText(d: ReturnType<typeof dueloEn>): string {
+  switch (d.kind) {
+    case "sin-turno":
+      return "Sin encargado de turno: el duelo espera a su turno";
+    case "en-otro":
+      return `${Nombre({ nombre: aNombre(d.e) })} se le reta en el puesto ${d.post}`;
+    case "entrena-antes":
+      return `${Nombre(d.e)} aceptará tu duelo amistoso cuando superes el reto de este puesto`;
+    case "superado":
+      return `✓ Superaste ${aNombre(d.e)}: su hechizo «${d.e.hechizo.nombre}» (${d.e.hechizo.hace})`;
+    case "listo":
+      return `${Nombre(d.e)} acepta tu duelo amistoso: si queda satisfecho y vinculado, te enseña su hechizo «${d.e.hechizo.nombre}»`;
+  }
+  return "";
+}
 
 function startPost(m: MachineDef): void {
   const post = m.post!;
@@ -905,11 +1119,14 @@ function startPost(m: MachineDef): void {
   const who = trainerOf(post);
   if (!who) return say(pauseText(post), 6);
   const t = trainerById(who);
-  if (!crowd.atPost(who, post)) return say(`${t.name} está de turno aquí y viene de camino: llega en ${duration(crowd.etaS(who))}`, 5);
+  if (!crowd.atPost(who, post)) return say(`${t.name}, la ayudante de turno, viene de camino y prepara la sala: llega en ${duration(crowd.etaS(who))}`, 5);
+  const e = encargadoDe(post, hour());
   mode = { kind: "reto", what: st.chore.id };
   stageTrainer = who;
-  const actor = crowd.lend(who, true);
-  stage.open(where, { rig, fig: avatar }, actor);
+  const helper = crowd.lend(who, true);
+  // The insect in charge gives the challenge (T21); the human on shift helps (she runs the machines).
+  const insect = e ? encargadoFig(e, !!sitioPuesto(post)?.fuera) : undefined;
+  stage.open(where, { rig, fig: avatar }, insect?.actor ?? helper, insect ? helper : undefined);
   rigs.begin(post);
   if (post === 10) launch.begin("electron");
   rigTurn = 0;
@@ -921,7 +1138,7 @@ function startPost(m: MachineDef): void {
   pitch = 0;
   signsOff(m.id, true);
   rig.visible = true;
-  say(`${t.name} te da el reto`, 3);
+  say(e ? `${Nombre(e)} te da el reto; ayuda ${t.name}` : `${t.name} te da el reto`, 3);
   openChallenge(
     st.chore,
     (index, part) => {
@@ -936,7 +1153,7 @@ function startPost(m: MachineDef): void {
         passed.add(post);
         autoSave.mark("reto");
         // A post of the initiation is training: strength (sanctuary 1's reward «fuerza»).
-        say(`Puesto ${post} superado: ${st.chore.title}. ${applyReward(domenica, "fuerza")}`, 5);
+        say(`Puesto ${post} superado: ${st.chore.title}. ${applyReward(domenica, "fuerza")}${e && e.duelo === post && !superados.has(e.id) ? `. ${Nombre(e)} ya acepta tu duelo amistoso` : ""}`, 5);
       } else say("Reto sin terminar: se puede repetir cuando quieras", 4);
       // The last beats play out, then she is back where she started it.
       endPost = () => {
@@ -946,6 +1163,8 @@ function startPost(m: MachineDef): void {
         signsOff(m.id, false);
         crowd.lend(stageTrainer ?? "", false);
         stageTrainer = undefined;
+        if (insect) insect.rig.visible = false;
+        biome.maestros.prestado = undefined;
         mode = { kind: "libre" };
         cardKey = "";
       };
@@ -1200,7 +1419,8 @@ function renderCard(): void {
   const who = ready ? trainerOf(m!.post!) : undefined;
   const there = ready && !!who && crowd.atPost(who, m!.post!);
   // The pause's text changes with the clock only at a change of shift: the hour in the key is enough.
-  const key = m ? `${m.id}|${mode.kind}|${who}|${there}|${ready && passed.has(m.post!)}|${ready && !who ? Math.floor(hour() * 60) : ""}|${passed.has(13)}|${launchDone.join()}` : "";
+  const ex = ready && who ? dueloEn(m!.post!, hour(), passed, superados) : undefined;
+  const key = m ? `${m.id}|${mode.kind}|${who}|${there}|${ready && passed.has(m.post!)}|${ready && !who ? Math.floor(hour() * 60) : ""}|${passed.has(13)}|${launchDone.join()}|${ex?.kind}|${superados.size}` : "";
   if (key === cardKey) return;
   cardKey = key;
   card.classList.toggle("hidden", !m);
@@ -1228,8 +1448,12 @@ function renderCard(): void {
     why = `<p class="cm-why"><b aria-hidden="true">⏸</b> ${esc(pauseText(m.post!))}${passed.has(m.post!) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>`;
   } else if (ready && who) {
     const t = trainerById(who);
-    acts = `<button class="primary" data-act="reto" data-title="${esc(postTitle)}" data-detail="${esc(`Con ${t.name}${there ? "" : ", que viene de camino"}${passed.has(m.post!) ? " · ✓ superado: repetirlo" : ""}`)}">${passed.has(m.post!) ? "Repetir el reto" : "Empezar el reto"}</button>`;
-    why = `<p class="cm-who">Da el reto: <b>${esc(t.name)}</b>, de turno${there ? "" : " · viene de camino"}${passed.has(m.post!) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>`;
+    const e = encargadoDe(m.post!, hour());
+    const con = e ? `${Nombre(e)}, con ${t.name} de ayudante` : t.name;
+    acts = `<button class="primary" data-act="reto" data-title="${esc(postTitle)}" data-detail="${esc(`${con}${there ? "" : ", que viene de camino"}${passed.has(m.post!) ? " · ✓ superado: repetirlo" : ""}`)}">${passed.has(m.post!) ? "Repetir el reto" : "Empezar el reto"}</button>`;
+    // The friendly duel with the insect in charge (T21, Berón 16:30): winning it surpasses the insect.
+    if (ex?.kind === "listo") acts += `<button data-act="duelo" data-title="Duelo amistoso" data-detail="${esc(`Con ${ex.e.nombre}: bloquea, esquiva o recibe sus ataques y respóndele con cariño. ${progresoInsectos(superados).texto}`)}">Duelo amistoso</button>`;
+    why = `<p class="cm-who">Encargado: <b>${esc(e ? Nombre(e) : t.name)}</b>${e ? ` · ayudante: ${esc(t.name)}` : ""}, de turno${there ? "" : " · viene de camino"}${passed.has(m.post!) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>${ex ? `<p class="cm-who">${esc(dueloText(ex))} · ${esc(progresoInsectos(superados).texto)}</p>` : ""}`;
   } else {
     acts = `<button data-act="reto" data-why="${esc(IN_CONSTRUCTION)}" disabled>Empezar el reto</button>`;
     why = `<p class="cm-why"><b aria-hidden="true">⊘</b> ${esc(IN_CONSTRUCTION)}</p>`;
@@ -1246,6 +1470,7 @@ card.addEventListener("click", (e) => {
   const act = b.dataset.act!;
   if (act === "nav") return nav.open(islandChoices());
   if (act === "reto" && m.post !== undefined) return startPost(m);
+  if (act === "duelo" && m.post !== undefined && mode.kind === "libre") return startDuelo(m);
   if (act === "lanzar" && mode.kind === "libre") return startLaunch(m);
   if (act === "dormir" && mode.kind === "libre") return startActo(m, "cama", "supine", 6, "Durmiendo", () => {
     days += 8 / 24;
@@ -1443,8 +1668,11 @@ if (session.resume) {
   if (typeof s.yaw === "number") yaw = s.yaw;
   say(`Partida ${session.resume.id} recuperada: ${session.resume.summary.vehicle} · ${session.resume.summary.place}`, 5);
 } else if (!slot) say("Las ranuras de partidas están llenas: esta partida no se guarda (borra una en el engranaje del inicio)", 6);
+// A new game: the reception of the initiation (T21), by the insects in charge under the Magnate.
+else say(`${RECEPCION.texto}. Para pasar al santuario 4, supera a los ${ENCARGADOS.length} insectos gigantes en sus exámenes`, 7);
 let lastSaved: { reason: string; ok: boolean; why?: string } | undefined;
 if (session.resume) for (const n of (session.resume.state as AerialState).posts ?? []) passed.add(n);
+if (session.resume) for (const id of (session.resume.state as AerialState).insectos ?? []) if (encargadoById(id)) superados.add(id);
 // Her needs as they were (a game saved before they were kept starts with a new game's).
 if (session.resume) domenica.restore((session.resume.state as AerialState).member);
 if (session.resume) abeja.restore(session.resume.state as AerialState);
@@ -1457,7 +1685,7 @@ function saveNow(reason: string): boolean {
   const from = mode.kind === "vuelo" ? (mode.legs[0]!.from as IslandId) : mode.kind === "mano" ? mode.from : undefined;
   const at = from ? byPoint.get(islandById.get(from)!.arrival)! : body;
   const isl = from ?? island();
-  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), member: domenica.snapshot(), ...abeja.snapshot() };
+  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), insectos: [...superados].sort(), member: domenica.snapshot(), ...abeja.snapshot() };
   const area = L.areas.find((a) => a.id === body.area)?.label ?? ISLAND_NAME[isl];
   const r = book.save(slot, { level: AERIAL_LEVEL, boardDay: boardDayOf(days), summary: { vehicle: ISLAND_NAME[isl], place: area }, state });
   lastSaved = { reason, ok: r.ok, ...(r.ok ? {} : { why: r.why }) };
@@ -1707,6 +1935,15 @@ function updateCamera(dt: number): void {
   }
   yaw += look.yaw;
   pitch = Math.max(-1.3, Math.min(1.3, pitch + look.pitch));
+  if (mode.kind === "duelo") {
+    // Side on to the two of them; the camera stick turns round them.
+    const c = { x: (mode.her.x + mode.it.x) / 2, y: mode.her.y + 1, z: (mode.her.z + mode.it.z) / 2 };
+    const d = 4.6;
+    camera.position.set(c.x + Math.sin(yaw) * d * Math.cos(pitch), c.y + 0.5 - Math.sin(pitch) * d, c.z + Math.cos(yaw) * d * Math.cos(pitch));
+    camera.lookAt(c.x, c.y, c.z);
+    rig.visible = true;
+    return;
+  }
   // At a simulator, or on a moving machine (the gondola, the plane): its own view; the stick turns round it.
   if (mode.kind === "reto" && (sims.busy ? sims.eye(camPos, camAt) || launch.eye(camPos, camAt, (rigTurn += look.yaw), rig.position) : stage.active && (launch.busy ? launch.eye(camPos, camAt, (rigTurn += look.yaw), rig.position) : rigs.eye(camPos, camAt, (rigTurn += look.yaw), camUp, rig.position)))) {
     if (sims.busy) camUp.set(0, 1, 0);
@@ -1925,6 +2162,7 @@ function frame(now: number): void {
   else if (m.kind === "mano") frameHand(dt, m);
   else if (m.kind === "alfombra") frameCarpet(dt, m);
   else if (m.kind === "acto") frameActo(dt, m);
+  else if (m.kind === "duelo") frameDuelo(dt, m);
   else if (m.kind === "reto") {
     if (sims.busy) {
       sims.update(dt);
@@ -2065,6 +2303,21 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   },
   get passed() {
     return [...passed];
+  },
+  /** T21: the insects surpassed, and the one in charge of a post now. */
+  get superados() {
+    return [...superados];
+  },
+  encargadoDe: (post: number) => encargadoDe(post, hour())?.id,
+  /** Test hook: the friendly duel now (its state, the attack it winds up, how it ended) and her answer. */
+  get duelo() {
+    return mode.kind === "duelo" ? { id: mode.e.id, estado: mode.d.estado, ataque: mode.d.ataque && { ...mode.d.ataque.def, queda: mode.d.ataque.queda }, resultado: mode.d.resultado, ultimo: mode.d.ultimo?.como } : undefined;
+  },
+  duelAct: (a: Accion) => duelAct(a),
+  /** Test hook: these insects surpassed. */
+  superar(ids: string[]) {
+    for (const id of ids) if (encargadoById(id)) superados.add(id);
+    cardKey = "";
   },
   trainerOf,
   launch,

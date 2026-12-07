@@ -18,6 +18,10 @@ import { CRIADERO, ATTRACTANTS } from "./criadero";
 import { REAL_BIOME } from "./bioma-real";
 import { CROWDS } from "./bioma-crowd";
 import { ESCUELA_AREA, JORNADA_MAESTRO, MAESTROS, maestroDeLeccion } from "./maestros";
+import { CATEGORIA_ENCARGADO, ENCARGADOS, encargadosDePuesto } from "./encargados";
+import { DUELOS_INSECTOS } from "./duelos-insectos";
+import { POSTS } from "../application/initiation";
+import { INSECTOS_A_SUPERAR } from "@modules/saves/domain/aerial-state";
 import { LECCIONES_ABEJA } from "./abeja-lecciones";
 import { NAVE_TREES, PERCH, branchPerches, navePlants, nearestPlant, plantKeepOut } from "./plantas-nave";
 import { carbonHallGeo, hallGeo } from "../application/biome-life";
@@ -236,6 +240,18 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(a).toBeDefined();
     expect(L.world.floors.some((f) => f.area === ESCUELA_AREA)).toBe(true);
     expect(Math.hypot(a!.centre.x - HOLLOW.x, a!.centre.z - HOLLOW.z)).toBeLessThan(ISLE.r);
+  });
+
+  it("§10c Los encargados: los insectos gigantes dirigen los puestos del entrenamiento y hay que superarlos en un duelo amistoso para el santuario 4", () => {
+    // 2026-12-07 14:57: «ellos son los encargados del sanctuary3 solo por debajo de la magnate… los humanos deben superar
+    // a los insectos gigantes… animales mágicos… humanos/hechiceros/miembros-del-sanctuary».
+    expect(ENCARGADOS.map((e) => e.id).sort()).toEqual(MAESTROS.map((m) => m.id).sort());
+    for (const p of POSTS) expect(encargadosDePuesto(p.n).length, `puesto ${p.n}`).toBeGreaterThan(0);
+    expect(JORNADA_MAESTRO.some((t) => t.que === "puesto")).toBe(true);
+    expect(CATEGORIA_ENCARGADO.porEncima).toBe("la Magnate");
+    // 16:30: «en el duelo el jugador debe poder bloquear, esquivar y recibir los ataques/hechizos y responder de forma amigable».
+    expect(DUELOS_INSECTOS.length).toBe(ENCARGADOS.length);
+    expect(INSECTOS_A_SUPERAR).toBe(ENCARGADOS.length);
   });
 
   it("§11 Retirado a petición de Berón: la Starship, el andén de los muros, el muelle de la pupa, las ramas de los árboles colosales, la residencia del muro, el criadero de la isla, los gigantes del Carbonífero, los discos del cielo, los paneles con respiraderos sobre las pinturas y la celda colgada de la punta", () => {

@@ -1,0 +1,90 @@
+# Los maestros del santuario 3 (T11)
+
+> Berón, 2026-12-07: «los insectos de sanctuary3 son artificiales con inteligencia humana, ya saben lo que se le
+> enseñará al pulpo, y son los maestros de sanctuary3… deberías adaptar las instalaciones para que puedan realizar las
+> tareas y desplazarse entre los objetos; tienen su jornada, su entrenamiento, comida y descanso».
+
+![La escuela en la clase de yoga, la libélula en su esterilla, la mantis en Vrksasana, la abeja comiendo sentada, la mantis dormida en su glicinia, la abeja volando a la escuela](../screenshots/maestros-s3.jpg)
+
+**Quiénes (ficción).** Cada insecto gigante de la nave (uno por especie, ×400: de la mosca de la fruta, 1,2 m de pie, a
+la mantis, 30 m) es un **insecto-humano artificial** ([morfologia.md](morfologia.md) «Insecto-humanos») y maestro.
+Mientras están ellos, la cadena alimenticia de la nave no se dibuja (sigue viva para el censo del criadero; con
+`codeshipS3.biome.maestros.on = false` se vuelve a ver, para comparar).
+
+**Qué enseñan** (`data/maestros.ts` `MAESTROS`, cada materia con la fuente de lo que su especie hace de verdad): todos el
+yoga, por turnos, y cada uno lo suyo. Todas las lecciones del pulpo y de la abeja tienen su maestro (`maestroDeLeccion`):
+
+| Maestro | Materia | Lecciones |
+| --- | --- | --- |
+| mosca de la fruta | hablar: el balbuceo (el macho canta vibrando un ala) | balbuceo |
+| langosta | palabras y frases (estridula) | palabras, frases |
+| hormiga | conversar y contar (antenas; cuenta sus pasos: Wittlinger et al. 2006) | conversar, contar |
+| mariposa apolo | dibujar: garabatos (escamas de color) | garabatos |
+| mariquita | formas y tinta (puntos simétricos; sangrado reflejo) | formas, tinta |
+| crisopa | dibujar del natural | ballena, flor |
+| abeja | la danza (von Frisch 1967) | danza |
+| abejorro | polinizar (por vibración) | polinizar |
+| escarabajo pelotero | llevar cargas (Knell y Allen 2004) | cargar |
+| avispón | vigilar (el otro lado del «te he visto»: Tan et al. 2012) | vigilar |
+| mantis | camuflaje | camuflaje |
+| cucaracha | abrir y explorar | frasco |
+| asílido | coordinar las patas | brazos |
+| libélula | salir del agua (su ninfa) | fuera |
+| mosca, sírfido, escarabajo enterrador | autocuidado, equilibrio, cuidar de las crías | (yoga) |
+
+## Su jornada (`JORNADA_MAESTRO`; horas: licencia, sobre el día de la tripulación de la ISS)
+
+| Hora | Qué | Dónde y cómo |
+| --- | --- | --- |
+| 22–6 | dormir | acurrucado en su rama de una glicinia (`branchPerchOf`); las sociales (abeja, abejorro, avispón, hormiga), dentro de un nido colgado bajo una horquilla (`nestSites`), dibujado de cera, papel o agujas |
+| 6 | desayuno | sentado en su taburete, a su mesa (tarea `sentado-comer`) |
+| 7 | entrenar | en su patio: levanta su carga (`coger`) 20 s y hace el guerrero 22 s |
+| 8–10 y 18 | yoga | en su esterilla, todos a la vez (la misma serie: cuello, hombros, Tadasana, Vrksasana, Virabhadrasana I, Balasana); el **guía del día** (por turnos) delante, mirando a la clase |
+| 10–13 y 15–18 | clase | ante su pizarra prepara las lecciones del pulpo y la abeja; **el maestro de la lección pendiente de la abeja** va a su posadero a enseñarle (el botón «Enseñar a la abeja…» dice con quién) |
+| 13, 19 | comida, cena | a su mesa |
+| 14, 20 | descanso | sentado en su rama con las piernas colgando |
+
+**Se mueven de verdad** (`application/maestros.ts`): andando por la escuela a la velocidad de su zancada
+(`velocidadAndar`: el pie que pisa no resbala), por la fila de delante para cambiar de calle y por el pasillo hasta el
+posadero; entre la escuela y las ramas, volando en arco (despegan y aterrizan en su patio).
+
+## La escuela (`escuelaPlan`, `buildEscuela`)
+
+Al norte del posadero de la abeja, en la isla: una tarima (0,18 m) con **una calle por maestro**, los menores junto al
+pasillo del medio y los mayores a los lados; todos miran al sur, al posadero, su alumna. En cada calle, de sur a norte y a
+la **medida humana escalada a su estatura** (estatura / 1,7 m): esterilla (183 × 61 cm), patio con su pesa rusa, mesa
+(29 cm sobre el asiento) con su plato, taburete (a la altura de su muslo sentado) y pizarra en su caballete. **Pasos
+libres**: entre calles, ≥ 2 m o un tercio de la estatura del mayor; un pasillo del ancho del maestro más ancho + 2 m a
+cada lado hasta el posadero, sin plantas (ni helechos del jardín). Mesas, taburetes y pizarras son sólidos para ella;
+las esterillas y las cargas se pisan. En el Mapa: «Escuela de los maestros».
+
+## Dibujo y rendimiento (`adapters/three/s3-maestros.ts`)
+
+Los 17 con su esqueleto de bloques en dos mallas instanciadas (`PoolMorfologico.ponerPose`: cada pose, por tarea e
+instante redondeado, se calcula una vez y se guarda; a lo sumo 3 nuevas por fotograma); los muebles y los nidos, en una.
+La Vrksasana de cada especie se resuelve una vez y se guarda (`vrksasana-resuelta.ts`, regenerada por su prueba).
+
+Medido en Playwright (iPhone 13, SwiftShader; los fps solo se comparan entre sí), mirando la escuela en la clase de
+yoga, en la misma partida:
+
+| | fps | Llamadas | Triángulos | JS por fotograma |
+| --- | --- | --- | --- | --- |
+| Antes (la cadena de insectos) | 2,34–2,38 | 90 | 563 000 | 0,4–1,0 ms |
+| Con los maestros | 2,44–2,59 | 70 | 556 000 | 5,4–6,0 ms |
+
+## Pruebas
+
+`application/maestros.test.ts` (materias y lecciones, la escuela a su medida y sin solaparse, perchas y nidos, la
+jornada, el yoga sincronizado con su guía, andar a la velocidad de la zancada, volar y andar, enseñar a la abeja),
+`fauna/data/morfologia/insecto-humano.test.ts` (las tareas nuevas, la Vrksasana, la cola recta, la velocidad), inventario
+§10b; recorrido PX-51.
+
+## Para después
+
+- Las colonias (obreras alrededor de los nidos) y las crías de la cadena tampoco se dibujan con los maestros: ¿la nave
+  tiene insectos naturales además de los maestros? Lo decide Berón.
+- Alumnos humanos (Doménica y las entrenadoras) en la clase de yoga; el pulpo aprende en el santuario 1 (sus maestros
+  solo preparan allí sus lecciones).
+- Al volar atraviesan las hojas de las glicinias (no hay choques); el ajuste «Insectos gigantes por persona» no cambia el
+  número de maestros (uno por especie).
+- La Vrksasana de los de caderas anchas (escarabajos, abejorro) no llega del todo al muslo: el pie queda más abajo.

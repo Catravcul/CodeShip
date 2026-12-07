@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **S3, los insectos gigantes son los maestros (T11)**: los 17, insecto-humanos artificiales, con su materia (todas las
+  lecciones del pulpo y la abeja tienen maestro) y su jornada: duermen en las glicinias (las sociales, en un nido
+  colgado), desayunan, comen y cenan sentados a su mesa, entrenan con su carga, dan el yoga juntos con el guía del día,
+  preparan lecciones en su pizarra, enseñan a la abeja en su posadero y descansan en su rama; andan a la velocidad de su
+  zancada y vuelan a las ramas. La **Escuela de los maestros**, al norte del posadero: una calle por maestro a su medida y
+  un pasillo libre. Arreglados de T10 la cola enroscada de la libélula y la Vrksasana (`docs/design/maestros-s3.md`).
 - **El nacimiento del pulpo, rehecho de cero (T12)**: un solo modelo (el pulpo de la librería de morfología) del embrión al
   mar, con sus dos inversiones reales, siempre dentro del huevo; nace con los brazos cortos que crecen después (nada
   encoge), baja a chorro por la boquilla igual que el del mar, flota con los brazos abiertos (no caídos) y ya no queda una

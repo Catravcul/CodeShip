@@ -280,64 +280,32 @@ export async function s3Bioma(j) {
     return { kinds: [...new Set(t.map((q) => q.species))], n: t.length };
   });
   j.check("el bosque tiene sus cinco árboles del Carbonífero (Lepidodendron, Sigillaria, Calamites, Psaronius, Cordaites)", forest.kinds.length === 5 && forest.n >= 40, JSON.stringify(forest));
-  // The giant insects of the hall, ×400 (the hall's season: late May in November), flying round her or perched.
-  let a = await around(p, 200);
-  for (let k = 0; k < 10 && !Object.keys(a.near).length; k++) {
-    await p.waitForTimeout(500);
-    a = await around(p, 200);
-  }
-  maxCalls = Math.max(maxCalls, a.calls);
-  j.check("en noviembre se ven insectos gigantes a su alrededor en la isla (la nave va seis meses adelantada)", Object.values(a.near).reduce((t, n) => t + n, 0) >= 3, JSON.stringify(a.near));
-  const big = await p.evaluate(() => {
+  // The giant insects of the hall are its MAESTROS (T11, data/maestros.ts): insect-humans with their jornada and school.
+  await p.evaluate(() => window.codeshipS3.setHour(9));
+  await p.waitForTimeout(1500);
+  const ms = await p.evaluate(() => {
+    const m = window.codeshipS3.biome.maestros;
+    return { n: m.last.length, drawn: m.pool.cerca, tareas: [...new Set(m.last.map((h) => h.tarea))], mantis: m.vida.puesto("mantis").est, mosca: m.vida.puesto("drosophila").est, calls: window.__codeshipFrame?.calls ?? 0 };
+  });
+  maxCalls = Math.max(maxCalls, ms.calls);
+  j.check("los 17 insectos gigantes de la nave son maestros insecto-humanos, dibujados con su esqueleto, en su clase de yoga", ms.n === 17 && ms.drawn === 17 && ms.tareas.every((t) => /cuello|hombros|asana|tadasana/.test(t)), JSON.stringify(ms));
+  j.check("a su tamaño ×400: la mosca de la fruta de pie ≈ 1,2 m, la mantis ≈ 30 m", ms.mosca > 1 && ms.mosca < 1.6 && ms.mantis > 25, JSON.stringify(ms));
+  const near = await p.evaluate(() => {
     const c = window.codeshipS3;
     const b = c.body;
-    const q = c.biome.life.poses().filter((x) => !x.hidden).sort((x, y) => Math.hypot(x.x - b.x, x.z - b.z) - Math.hypot(y.x - b.x, y.z - b.z))[0];
-    if (!q) return undefined;
-    // Its herd is one InstancedMesh of unit cubes (adapters/three/animal-bodies.ts, merged: one draw call a species):
-    // its size is that of the copy drawn nearest to it, its cubes' corners through their matrices.
-    let size = 0;
-    let best = Infinity;
-    c.biome.insectView.root.traverse((o) => {
-      if (o.name !== `animal-${q.species}` || !o.isInstancedMesh) return;
-      const n = o.userData.parts ?? 1;
-      const M = new o.matrix.constructor();
-      const P = o.instanceMatrix.array;
-      for (let i = 0; i * n < o.count; i++) {
-        let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-        for (let k = 0; k < n; k++) {
-          M.fromArray(P, (i * n + k) * 16);
-          for (const cx of [-0.5, 0.5]) for (const cy of [-0.5, 0.5]) for (const cz of [-0.5, 0.5]) {
-            const e = M.elements;
-            const wx = e[0] * cx + e[4] * cy + e[8] * cz + e[12];
-            const wz = e[2] * cx + e[6] * cy + e[10] * cz + e[14];
-            x0 = Math.min(x0, wx); x1 = Math.max(x1, wx); z0 = Math.min(z0, wz); z1 = Math.max(z1, wz);
-          }
-        }
-        const d = Math.hypot((x0 + x1) / 2 - q.x, (z0 + z1) / 2 - q.z);
-        if (d < best) {
-          best = d;
-          size = Math.max(x1 - x0, z1 - z0);
-        }
-      }
-    });
-    return { q, len: c.biome.life.lengthOf(q.species), size };
+    return c.biome.maestros.last.slice().sort((x, y) => Math.hypot(x.x - b.x, x.z - b.z) - Math.hypot(y.x - b.x, y.z - b.z))[0];
   });
-  j.check("se dibujan ×400 (la mosca de la fruta 1 m): el más cercano mide lo que dice su largo real × 400", !!big && big.len >= 1 && big.size >= big.len * 0.5, JSON.stringify(big && { species: big.q.species, len: big.len, size: big.size }));
-  if (big) {
-    const b = await p.evaluate(() => window.codeshipS3.body);
-    await lookAt(j, big.q.x, big.q.z);
-    await tilt(j, Math.max(-0.4, Math.min(0.8, Math.atan2(big.q.y - b.y - 1.6, Math.hypot(big.q.x - b.x, big.q.z - b.z)))));
-  }
-  await capture(j, "insectos-isla", "Insectos gigantes en la isla");
-  // At night they perch on the crowns of the plants (data/plantas-nave.ts perchOf).
+  if (near) await lookAt(j, near.x, near.z);
+  await capture(j, "insectos-isla", "Los maestros en la isla");
+  // At night they sleep on the colossal trees' branches (the social ones in a nest under a fork).
   await p.evaluate(() => window.codeshipS3.setHour(23));
   let perched = 0;
-  for (let k = 0; k < 16 && perched < 3; k++) {
-    await p.waitForTimeout(500);
-    perched = await p.evaluate(() => window.codeshipS3.biome.life.poses().filter((q) => !q.hidden && /posado en una planta/.test(q.label) && q.y > 4).length);
+  for (let k = 0; k < 40 && perched < 17; k++) {
+    await p.waitForTimeout(1000);
+    perched = await p.evaluate(() => window.codeshipS3.biome.maestros.last.filter((h) => h.tarea === "dormir" && h.y > 100).length);
   }
-  j.check("de noche los insectos voladores se posan en la copa de las plantas", perched >= 3, String(perched));
-  await capture(j, "insectos-posados", "Insectos posados de noche");
+  j.check("de noche los maestros duermen en las ramas de los árboles colosales (las sociales, en su nido)", perched === 17, String(perched));
+  await capture(j, "insectos-posados", "Los maestros duermen en las glicinias");
   await p.evaluate(() => {
     window.codeshipS3.setHour(12);
     window.codeshipS3.biome.skip(15.8);

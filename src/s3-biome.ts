@@ -30,6 +30,9 @@ import { LAKE_LARVAE, naveLake } from "@modules/aerial-sanctuary/data/larvas-lag
 import { larvaeCensus } from "@modules/aerial-sanctuary/domain/larvas-lago";
 import { PUPA_AREA, pupaOfArea, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { settings } from "./ui/settings-store";
+import { escuelaPlan } from "@modules/aerial-sanctuary/data/maestros";
+import { perchasDe } from "@modules/aerial-sanctuary/application/maestros";
+import { S3Maestros } from "./adapters/three/s3-maestros";
 
 /** The sheet of a challenge (aerial-sanctuary.ts `openChallenge`): `beat` on each right step, `done` on closing. */
 type OpenChallenge = (chore: Chore, beat: (index: number, part: number) => void, done: (ok: boolean) => void) => void;
@@ -82,6 +85,12 @@ export class S3Biome {
   readonly carbonView: CarbonScene;
   /** Every plant of the hall (the insects' perches), as the scene draws them. */
   readonly plants: readonly NavePlant[];
+  /**
+   * The hall's giant insects as MAESTROS (T11, Berón 2026-12-07: «son artificiales con inteligencia humana… son los
+   * maestros de sanctuary3»): insect-humans with their jornada and their school (data/maestros.ts). While they are on,
+   * the chain's insects of the hall are not drawn (it still lives: the breeding room's census counts it).
+   */
+  readonly maestros: S3Maestros;
   /** The points this adds to the way graph (the forest's: aerial-sanctuary.ts puts them in its map, one line). */
   readonly points: readonly WayPoint[];
 
@@ -113,6 +122,9 @@ export class S3Biome {
     const shore = L.graph.points.find((q) => q.id === "entrenamiento:isla:estacion");
     this.carbonView = new CarbonScene(this.carbon.state.def, naveLake(P, L.hollow.trees, keep, shore), { spots: (id) => this.plants.filter((q) => q.species === id) });
     hall.add(this.carbonView.root);
+    // The maestros and their school, north of the bee's perch (data/maestros.ts), resting on the colossal trees' branches.
+    const plan = escuelaPlan(P.gallery, P.island, P.galleryY);
+    this.maestros = new S3Maestros(hall, ui, plan, perchasDe(plan));
     // The forest in Áreas (inside the mountain, on the shore): «Ir» takes her to its middle, from the nearest dock.
     const Z = CARBON_ZONE.value;
     const zc = carbonHallGeo().zone(Z.id);
@@ -229,8 +241,11 @@ export class S3Biome {
       for (const r of rows) if (r.cover !== undefined) cover[r.id] = r.cover;
       this.view.update(t, this.real.poses(), cover, undefined, camera.position);
     }
+    this.insectView.root.visible = !this.maestros.on;
     if (inside) {
-      this.insectView.update(t, this.life.poses(), this.life.state.day + this.life.state.def.startDayOfYear, camera.position, this.life.state);
+      // The maestros instead of the chain's animals (they are the hall's giant insects now).
+      if (this.maestros.on) this.maestros.update(dt, hour, boardDays, camera.position, body);
+      else this.insectView.update(t, this.life.poses(), this.life.state.day + this.life.state.def.startDayOfYear, camera.position, this.life.state);
       this.carbonView.update(t, this.carbon.poses(), this.carbon.state.day + this.carbon.state.def.startDayOfYear, camera.position);
     }
     const by = (q: { x: number; y: number; z: number } | undefined, r: number) => !!q && Math.hypot(body.x - q.x, body.z - q.z) < r && Math.abs(body.y - q.y) < 1;

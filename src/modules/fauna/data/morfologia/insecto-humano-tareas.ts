@@ -1,6 +1,7 @@
 import type { Pose } from "./gestos";
 import { BRAZOS, DEDOS, apoyo, bloquesMundo, centroDeMasa, euler, hueso, marcos, suelo, type BloqueMundo, type R3 } from "./insecto-humano";
 import { real, supuesto, type Fuente, type GestoId, type Hueso, type Morfologia, type V3 } from "./tipos";
+import { VRKSASANA_RESUELTA } from "./vrksasana-resuelta";
 
 /**
  * LAS TAREAS DE LOS INSECTO-HUMANOS (docs/design/morfologia.md, «Insecto-humanos»), empezando por las clases de yoga:
@@ -18,7 +19,8 @@ import { real, supuesto, type Fuente, type GestoId, type Hueso, type Morfologia,
 export type TareaId =
   | "cuello-flexion" | "cuello-giro" | "cuello-lado" | "cuello-rueda" | "hombros-rueda"
   | "tadasana" | "vrksasana" | "virabhadrasana-1" | "balasana"
-  | "andar-erguido" | "coger" | "senalar";
+  | "andar-erguido" | "coger" | "senalar"
+  | "sentado-comer" | "descansar" | "dormir" | "volar";
 
 export interface Tarea {
   readonly id: TareaId;
@@ -28,8 +30,11 @@ export interface Tarea {
   readonly categoria: "yoga" | "tarea";
   readonly hace: string;
   readonly fuente: Fuente;
-  /** Sobre qué se sostiene: los dos pies, uno (el otro arriba) o lo que toque el suelo. */
-  readonly apoyo: "dos" | "izq" | "der" | "suelo";
+  /**
+   * Sobre qué se sostiene: los dos pies, uno (el otro arriba), lo que toque el suelo, sentado (en un taburete o una
+   * rama: lo carga el asiento, `asientoDe`) o en el aire (volando).
+   */
+  readonly apoyo: "dos" | "izq" | "der" | "suelo" | "sentado" | "aire";
 }
 
 const IYENGAR = "Iyengar, B. K. S. (1966) «Light on Yoga»";
@@ -49,14 +54,21 @@ export const TAREAS: readonly Tarea[] = [
   T("andar-erguido", "Andar erguido", "Andar", "tarea", "suelo", "Marcha bípeda: las piernas alternas y los cuatro brazos a contratiempo, el tronco gira un poco", supuesto("nuestro, como la marcha humana (≈ 105 pasos/min)")),
   T("coger", "Coger del suelo", "Coger", "tarea", "dos", "Se agacha doblando caderas y rodillas, las manos de abajo cierran los dedos sobre el objeto y lo suben; las de arriba equilibran", supuesto("nuestro")),
   T("senalar", "Enseñar señalando", "Señalar", "tarea", "dos", "Señala con el índice derecho de arriba, mira a la pizarra y a la clase; las manos de abajo explican con las palmas abiertas y las mandíbulas hablan", supuesto("nuestro")),
+  // T11, la jornada de los maestros (aerial-sanctuary/data/maestros.ts): comer sentado, descansar, dormir y volar.
+  T("sentado-comer", "Comer sentado a la mesa", "Comer", "tarea", "sentado", "Sentado en su taburete, los muslos horizontales y los pies en el suelo; los brazos de arriba apoyados en la mesa, los de abajo llevan la comida a la boca por turnos y las mandíbulas mastican", supuesto("nuestro, como una persona sentada a la mesa (silla de 45 cm, mesa de 74 cm)")),
+  T("descansar", "Descansar sentado", "Descansar", "tarea", "sentado", "Sentado en una rama con las piernas colgando, las manos sobre los muslos, la cabeza algo baja y las antenas caídas; respira despacio", supuesto("nuestro")),
+  T("dormir", "Dormir acurrucado", "Dormir", "tarea", "suelo", "De rodillas y acurrucado como en Balasana, la cabeza entre los brazos; respira muy despacio", supuesto("nuestro, sobre Balasana; los insectos también duermen: Kaiser 1988 (las abejas, de noche)")),
+  T("volar", "Volar erguido", "Volar", "tarea", "aire", "El tronco algo inclinado adelante, las alas abiertas a los lados batiendo, las piernas colgando atrás y los brazos recogidos", supuesto("nuestro; las alas baten como al volar el insecto (gestos.ts)")),
 ];
 
 export const TAREA = (id: TareaId): Tarea => TAREAS.find((x) => x.id === id)!;
 
 /** Los gestos de la librería en el insecto-humano. */
-export const TAREA_DE_GESTO: Readonly<Record<GestoId, TareaId>> = { andar: "andar-erguido", volar: "andar-erguido", nadar: "andar-erguido", comer: "coger", alerta: "senalar", calma: "tadasana" };
+export const TAREA_DE_GESTO: Readonly<Record<GestoId, TareaId>> = { andar: "andar-erguido", volar: "volar", nadar: "andar-erguido", comer: "coger", alerta: "senalar", calma: "tadasana" };
 
 const TAU = Math.PI * 2;
+/** Hz que se ven (como `ritmoVisible` de gestos.ts, que importa este archivo). */
+const ritmoVisible = (hz: number): number => (hz > 20 ? 12 : Math.min(hz, 12) * 0.6);
 /** Lo que se aparta del suelo lo que no es pie (L). */
 const HOLGURA = 0.03;
 /** Una fase de la respiración Ujjayi (s): inhala 8, exhala 8. */
@@ -120,6 +132,10 @@ export function poseTarea(m: Morfologia, id: TareaId, t: number): Pose {
   let iguala: { cadera: string; min: number; max: number } | null = null;
   /** Y el giro de los hombros de arriba que lleva las manos al suelo (Balasana). */
   let alcanza: { min: number; max: number } | null = null;
+  /** El cabeceo y el balanceo del cuerpo entero en la postura (la Vrksasana se inclina sobre su pie). */
+  let cuerpoMeta = { pitch: 0, roll: 0 };
+  /** La postura ya trae su equilibrio (resuelto aparte): no se mueven las caderas. */
+  let propio = false;
 
   switch (id) {
     // ── Upa-yoga de cuello y hombros (UpaYoga.cs; animaciones.ts): 45° abajo, 35° atrás, 70° a los lados, 40° de lado. ──
@@ -167,22 +183,19 @@ export function poseTarea(m: Morfologia, id: TareaId, t: number): Pose {
       w = enAsana(t);
       break;
     case "vrksasana": {
-      // La pierna derecha: abierta a un lado (z), girada afuera (y) y la planta al muslo izquierdo (rodilla doblada).
-      // (Buscado con la cinemática: el tobillo junto al muslo izquierdo, a media altura, y la rodilla afuera.)
-      put(hueso.cadera(1), [-1.6, 1.3, 1.2]);
-      put(hueso.rodilla(1), [1.9, 0, 0]);
-      put(hueso.pie(1), [-0.8, 0, 0]);
-      // Arriba: los brazos de arriba sobre la cabeza, palmas juntas; los de abajo en oración ante el pecho.
+      // Resuelta por la cinemática una vez por especie (`vrksasanaFinal`): la planta derecha contra la cara interna
+      // del muslo izquierdo, los dedos abajo y la rodilla afuera; la pierna de apoyo vertical y el cuerpo, algo
+      // inclinado sobre ella, con el centro de masa encima del pie (T11: «el pie que no llega al muslo y la pierna de
+      // apoyo inclinada»). Los brazos de arriba sobre la cabeza con las palmas juntas, los de abajo en oración.
+      const v = vrksasanaFinal(m);
+      for (const [k, d] of Object.entries(v.giro)) meta[k] = [d[0], d[1], d[2]];
+      // Si ni así se sostiene (el carroñero, de caderas muy anchas), las caderas lo equilibran como las demás posturas.
+      propio = v.error.cm < 0.01;
+      if (propio) cuerpoMeta = v.cuerpo;
       for (const s of lados) {
-        put(hueso.hombro(0, s), [0, -1.25, 2.6]);
-        put(hueso.codo(0, s), [0.2, 0, 0]);
-        put(hueso.hombro(1, s), [-1.0, -0.6, -0.2]);
-        put(hueso.codo(1, s), [-2.1, 0, 0]);
-        put(hueso.mano(1, s), [0.3, 0, 0]);
         dedos(0, s, 0.1);
         dedos(1, s, 0.1);
       }
-      put("cabeza", [-0.1, 0, 0]);
       antenas(-0.3, 0);
       respira();
       w = enAsana(t);
@@ -312,6 +325,106 @@ export function poseTarea(m: Morfologia, id: TareaId, t: number): Pose {
       antenas(-0.3, 0.15 * Math.sin(TAU * 0.5 * t));
       break;
     }
+    // ── La jornada de los maestros (T11). ──
+    case "sentado-comer":
+    case "descansar": {
+      const come = id === "sentado-comer";
+      // Sentado: los muslos horizontales hacia delante; comiendo, las piernas en ángulo recto con los pies en el suelo;
+      // descansando en una rama, colgando algo adelante.
+      for (const s of lados) {
+        put(hueso.cadera(s), [-Math.PI / 2, 0, 0.06]);
+        put(hueso.rodilla(s), [come ? Math.PI / 2 : 1.05, 0, 0]);
+      }
+      // El abdomen y las alas, atrás: cuelgan por detrás del asiento.
+      for (const h of m.esqueleto) if (h.rol === "abdomen") put(h.id, [h.indice ? 0.05 : 0.45, 0, 0]);
+      for (const h of m.esqueleto) if (h.rol === "ala-anterior" || h.rol === "ala-posterior") put(h.id, [0.6, 0, 0]);
+      if (come) {
+        // Los de arriba, los antebrazos sobre la mesa; los de abajo llevan la comida a la boca, uno y luego el otro.
+        const u = (t % 4) / 4;
+        for (const s of lados) {
+          put(hueso.hombro(0, s), [-0.75, 0, 0.12]);
+          put(hueso.codo(0, s), [-1.0, 0, 0]);
+          const sube = Math.max(0, Math.sin(TAU * u + (s < 0 ? Math.PI : 0)));
+          put(hueso.hombro(1, s), [-0.5 - 0.6 * sube, -0.25, 0.1]);
+          put(hueso.codo(1, s), [-1.0 - 1.2 * sube, 0, 0]);
+          dedos(0, s, -0.2);
+          dedos(1, s, -0.9 * sube - 0.2, -0.9 * sube - 0.2, -0.6 * sube);
+        }
+        put("cabeza", [0.15, 0, 0]);
+        const masca = Math.sin(TAU * 1.5 * t);
+        for (const h of m.esqueleto) if (h.rol === "mandibula-insecto") siempre(h.id, [0, 0.15 + 0.15 * masca, 0]);
+        siempre("proboscide", [0.1 * masca, 0, 0]);
+        antenas(0.1, 0.1 * Math.sin(TAU * 0.3 * t));
+      } else {
+        // Las manos sobre los muslos, la cabeza algo baja, las antenas caídas.
+        for (const s of lados) {
+          put(hueso.hombro(0, s), [-0.35, 0, 0.1]);
+          put(hueso.codo(0, s), [-0.6, 0, 0]);
+          put(hueso.hombro(1, s), [-0.55, 0, 0.05]);
+          put(hueso.codo(1, s), [-0.5, 0, 0]);
+          dedos(0, s, -0.3);
+          dedos(1, s, -0.3);
+        }
+        put("cabeza", [0.3, 0, 0]);
+        antenas(0.45, 0);
+      }
+      respira(come ? 0.6 : 0.8);
+      break;
+    }
+    case "dormir": {
+      // Balasana sostenida: de rodillas, acurrucado, la frente entre los brazos; respira muy despacio.
+      put("mesotorax", [2.15, 0, 0]);
+      put("cabeza", [0.6, 0, 0]);
+      for (const s of lados) {
+        put(hueso.cadera(s), [-3.0, 0, 0]);
+        put(hueso.rodilla(s), [2.22, 0, 0]);
+        put(hueso.pie(s), [1.55, 0, 0]);
+        put(hueso.hombro(0, s), [-2.4, 0, -0.2]);
+        put(hueso.codo(0, s), [-1.6, 0, 0]);
+        put(hueso.hombro(1, s), [-0.7, 0, 0.3]);
+        put(hueso.codo(1, s), [-0.4, 0, 0]);
+        dedos(0, s, -0.5);
+        dedos(1, s, -0.5);
+      }
+      for (const h of m.esqueleto) if (h.rol === "abdomen") put(h.id, [h.indice ? -0.05 : -0.5, 0, 0]);
+      for (const h of m.esqueleto) if (h.rol === "ala-anterior" || h.rol === "ala-posterior") put(h.id, [-0.3, 0, 0]);
+      antenas(0.6, 0);
+      const r = Math.sin((TAU * t) / (4 * RESPIRA));
+      for (const h of m.esqueleto) if (h.rol === "abdomen") escala[h.id] = [1 + 0.04 * r, 1 + 0.04 * r, 1];
+      break;
+    }
+    case "volar": {
+      // El tronco algo adelante; las alas abiertas a los lados batiendo (como el insecto: gestos.ts), los élitros
+      // levantados; las piernas colgando atrás y los brazos recogidos ante el pecho.
+      const hz = Math.min(3, ritmoVisible(m.movimiento.aleteoHz?.valor ?? 100) * 0.25);
+      const amp = Math.min(0.8, m.movimiento.aleteoAmp?.valor ?? 0.8);
+      const phi = TAU * hz * t;
+      put("mesotorax", [0.45, 0, 0]);
+      put("cabeza", [-0.4, 0, 0]);
+      for (const h of m.esqueleto) {
+        if (h.rol === "ala-anterior" || h.rol === "ala-posterior") {
+          // (Del lado derecho: `pon` refleja el izquierdo.)
+          const ry = Math.abs(h.reposo[1]);
+          const des = h.rol === "ala-posterior" ? (m.movimiento.desfaseAlas ?? 0) : 0;
+          siempre(h.id, [-h.reposo[0], -ry + 0.15, amp * Math.sin(phi + des)]);
+        }
+        if (h.rol === "elitro") siempre(h.id, [0, -0.45, 0.9]);
+        if (h.rol === "halterio") siempre(h.id, [0, 0, -0.9 * Math.sin(phi)]);
+      }
+      for (const s of lados) {
+        put(hueso.cadera(s), [0.25 + 0.08 * Math.sin(phi * 0.25 + (s < 0 ? 1 : 0)), 0, 0.05]);
+        put(hueso.rodilla(s), [0.5, 0, 0]);
+        put(hueso.pie(s), [0.5, 0, 0]);
+        put(hueso.hombro(0, s), [-0.6, 0, 0.15]);
+        put(hueso.codo(0, s), [-1.4, 0, 0]);
+        put(hueso.hombro(1, s), [-0.3, 0, 0.1]);
+        put(hueso.codo(1, s), [-1.6, 0, 0]);
+        dedos(0, s, -0.6);
+        dedos(1, s, -0.6);
+      }
+      antenas(-0.4, 0);
+      break;
+    }
   }
 
   // La postura según cuánto se ha tomado, más lo de siempre; dentro de los rangos.
@@ -323,7 +436,8 @@ export function poseTarea(m: Morfologia, id: TareaId, t: number): Pose {
   }
   recorta(giro, by);
 
-  const mide = (): BloqueMundo[] => bloquesMundo(m.esqueleto, marcos(m.esqueleto, giro), escala);
+  const cu = { y: 0, pitch: cuerpoMeta.pitch * w, roll: cuerpoMeta.roll * w };
+  const mide = (): BloqueMundo[] => bloquesMundo(m.esqueleto, marcos(m.esqueleto, giro, cu), escala);
   const planta = (bs: readonly BloqueMundo[], s: -1 | 1): BloqueMundo => bs.find((b) => b.id === hueso.pie(s))!;
   const planta1 = planta;
   const bajoPie = (b: BloqueMundo): number => Math.min(...b.esquinas.map((e) => e[1]));
@@ -357,8 +471,9 @@ export function poseTarea(m: Morfologia, id: TareaId, t: number): Pose {
   }
 
   // El equilibrio sobre los pies: las caderas llevan los pies bajo el centro de masa; los tobillos dejan el pie plano.
-  const sobre = tarea.apoyo === "suelo" ? [] : tarea.apoyo === "dos" ? lados : ([tarea.apoyo === "izq" ? -1 : 1] as const);
-  if (sobre.length && !iguala && largo > 0)
+  const sobre = tarea.apoyo === "dos" || tarea.apoyo === "sentado" ? lados : tarea.apoyo === "izq" ? ([-1] as const) : tarea.apoyo === "der" ? ([1] as const) : [];
+  if (propio || tarea.apoyo === "sentado") piesPlanos(m, giro, by, sobre, w, cu);
+  else if (sobre.length && !iguala && largo > 0)
     for (let i = 0; i < 8; i++) {
       const bs = mide();
       const cm = centroDeMasa(bs);
@@ -369,12 +484,12 @@ export function poseTarea(m: Morfologia, id: TareaId, t: number): Pose {
       const dz = tarea.apoyo === "dos" ? 0 : -Math.asin(Math.max(-0.4, Math.min(0.4, (px - cm[0]) / largo))) * 0.8;
       if (Math.abs(dx) < 1e-4 && Math.abs(dz) < 1e-4) break;
       for (const s of sobre) mueve(hueso.cadera(s), [dx, 0, dz]);
-      piesPlanos(m, giro, by, sobre, w);
+      piesPlanos(m, giro, by, sobre, w, cu);
     }
-  else piesPlanos(m, giro, by, sobre, w);
+  else piesPlanos(m, giro, by, sobre, w, cu);
 
   // De pie, solo los pies tocan el suelo: el abdomen y las alas se echan atrás si bajan hasta él.
-  if (sobre.length)
+  if (sobre.length && tarea.apoyo !== "sentado")
     for (let i = 0; i < 10; i++) {
       const bs = mide();
       const bajo = (re: RegExp): number => Math.min(Infinity, ...bs.filter((b) => re.test(b.id)).flatMap((b) => b.esquinas.map((e) => e[1])));
@@ -416,14 +531,14 @@ export function poseTarea(m: Morfologia, id: TareaId, t: number): Pose {
 
   // En el suelo: lo más bajo (los pies, o las rodillas y la frente en Balasana) a ras.
   const y = -suelo(mide());
-  return { giro, escala, cuerpo: { y, pitch: 0, roll: 0 } };
+  return { giro, escala, cuerpo: { y, pitch: cu.pitch, roll: cu.roll } };
 }
 
 /** Los pies de apoyo, planos en el suelo: el tobillo gira lo justo para que la planta quede horizontal (sin cambiar
  * hacia dónde apunta el pie), dentro de su rango. `w`: cuánto de la postura hay (de pie, el pie ya está plano). */
-function piesPlanos(m: Morfologia, giro: G, by: Map<string, Hueso>, sobre: readonly (-1 | 1)[], w: number): void {
+function piesPlanos(m: Morfologia, giro: G, by: Map<string, Hueso>, sobre: readonly (-1 | 1)[], w: number, cuerpo?: { y: number; pitch: number; roll: number }): void {
   if (!sobre.length) return;
-  const mk = marcos(m.esqueleto, giro);
+  const mk = marcos(m.esqueleto, giro, cuerpo);
   for (const s of sobre) {
     const id = hueso.pie(s);
     const h = by.get(id);
@@ -471,3 +586,240 @@ export function equilibrio(m: Morfologia, p: Pose): { cm: V3; planta: ReturnType
   const bs = bloquesMundo(m.esqueleto, marcos(m.esqueleto, p.giro, p.cuerpo), p.escala);
   return { cm: centroDeMasa(bs), planta: apoyo(bs), bs };
 }
+
+// ── La Vrksasana resuelta (T11) ──
+
+const VRK = new Map<string, { giro: G; cuerpo: { pitch: number; roll: number }; error: VrkError }>();
+/** Lo bien que sale la Vrksasana de una especie (L y rad): la planta al muslo, la pierna de apoyo y el equilibrio. */
+export interface VrkError {
+  /** Del centro de la planta derecha a la cara interna del muslo izquierdo, en largos de pierna. */
+  readonly planta: number;
+  /** Lo que se inclina la pierna de apoyo (rad desde la vertical). */
+  readonly pierna: number;
+  /** Del centro de masa al centro del pie de apoyo, en horizontal, en largos de pierna. */
+  readonly cm: number;
+  /** Cuánto apunta la planta hacia el muslo (1: de lleno). */
+  readonly mira: number;
+}
+
+const sub3 = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dot3 = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const len3 = (a: V3): number => Math.hypot(a[0], a[1], a[2]);
+const col = (r: R3, k: number): V3 => [r[k]!, r[3 + k]!, r[6 + k]!];
+
+/**
+ * La Vrksasana de una especie, resuelta una vez por la cinemática (descenso por coordenadas, dentro de los rangos):
+ * la cadera, la rodilla y el tobillo derechos llevan la planta contra la cara interna del muslo izquierdo, por encima de
+ * la rodilla, con los dedos abajo y la rodilla afuera (Iyengar 1966); la cadera izquierda y el cabeceo y balanceo del
+ * cuerpo dejan la pierna de apoyo vertical y el centro de masa sobre su pie.
+ */
+export function vrksasanaFinal(m: Morfologia, guardada = true): { giro: G; cuerpo: { pitch: number; roll: number }; error: VrkError } {
+  const hit = VRK.get(m.id) ?? (guardada ? (VRKSASANA_RESUELTA[m.id] as { giro: G; cuerpo: { pitch: number; roll: number }; error: VrkError } | undefined) : undefined);
+  if (hit) return hit;
+  return resolverVrksasana(m);
+}
+
+/** Resuelve la Vrksasana (≈ 0,1–0,3 s por especie): `vrksasana-resuelta.ts` guarda las de la nave para no pararse en el juego. */
+export function resolverVrksasana(m: Morfologia): { giro: G; cuerpo: { pitch: number; roll: number }; error: VrkError } {
+  const by = new Map(m.esqueleto.map((h) => [h.id, h]));
+  const g: G = {};
+  const put = (id: string, d: V3): void => {
+    const h = by.get(id);
+    if (!h) return;
+    const s = h.lado < 0 ? -1 : 1;
+    g[id] = [d[0], s * d[1], s * d[2]];
+  };
+  // Los brazos (como antes): los de arriba sobre la cabeza con las palmas juntas; los de abajo en oración.
+  for (const s of [-1, 1] as const) {
+    put(hueso.hombro(0, s), [0, -1.25, 2.6]);
+    put(hueso.codo(0, s), [0.2, 0, 0]);
+    put(hueso.hombro(1, s), [-1.0, -0.6, -0.2]);
+    put(hueso.codo(1, s), [-2.1, 0, 0]);
+    put(hueso.mano(1, s), [0.3, 0, 0]);
+  }
+  put("cabeza", [-0.1, 0, 0]);
+  // La pierna derecha arranca abierta y doblada; la izquierda, recta.
+  put(hueso.cadera(1), [-1.6, 1.3, 1.2]);
+  put(hueso.rodilla(1), [1.9, 0, 0]);
+  put(hueso.pie(1), [-0.8, 0, 0]);
+  recorta(g, by);
+  const cu = { pitch: 0, roll: 0 };
+  const L = ["coxa", "trocanter", "femur", "tibia"].reduce((a, r) => a + (by.get(`pata-2-der-${r}`)?.tam[1] ?? 0), 0) || 1;
+  // La planta: la cara del pie que mira abajo de pie (su eje z local, con su signo).
+  const pieDer = by.get(hueso.pie(1))!;
+  const plano = marcos(m.esqueleto).get(hueso.pie(1))!.r;
+  const nz = col(plano, 2)[1] < 0 ? 1 : -1;
+  /** Dónde va la planta: el muslo; si así no se sostiene, la pantorrilla (la variante de principiante: Yoga Journal, «Tree Pose», nunca sobre la rodilla). */
+  let muslo = by.get(`pata-2-izq-femur`)!;
+  let fase: "pierna" | "equilibrio" = "pierna";
+  const medir = (): { e: number; err: VrkError } => {
+    const mk = marcos(m.esqueleto, g, { y: 0, ...cu });
+    const bs = bloquesMundo(m.esqueleto, mk);
+    const pie = mk.get(hueso.pie(1))!;
+    const n = col(pie.r, 2).map((v) => v * nz) as unknown as V3;
+    const dedosDir = col(pie.r, 1).map((v) => -v) as unknown as V3;
+    const pieB = bs.find((b) => b.id === hueso.pie(1))!;
+    const planta: V3 = [pieB.centro[0] + n[0] * pieDer.tam[2] * 0.5, pieB.centro[1] + n[1] * pieDer.tam[2] * 0.5, pieB.centro[2] + n[2] * pieDer.tam[2] * 0.5];
+    // La cara interna del muslo izquierdo, algo por encima de su mitad (hacia la ingle).
+    const mF = mk.get(muslo.id)!;
+    const ejeArriba = col(mF.r, 1);
+    const fB = bs.find((b) => b.id === muslo.id)!;
+    const xF = col(mF.r, 0);
+    const adentro = xF[0] > 0 ? xF : (xF.map((v) => -v) as unknown as V3);
+    const objetivo: V3 = [0, 1, 2].map((k) => fB.centro[k]! + ejeArriba[k]! * muslo.tam[1] * 0.18 + adentro[k]! * muslo.tam[0] * 0.5) as unknown as V3;
+    const dPlanta = len3(sub3(planta, objetivo)) / L;
+    // La planta mira al muslo (−x) y los dedos abajo.
+    const mira = -n[0];
+    const abajo = -dedosDir[1];
+    // La pierna de apoyo, vertical.
+    const cad = mk.get(hueso.cadera(-1))!.p;
+    const tob = mk.get(hueso.pie(-1))!.p;
+    const eje = sub3(tob, cad);
+    // (De lado: de frente se inclina como de pie, `insectoHumano` la echa adelante o atrás para equilibrar el abdomen.)
+    const inclina = Math.atan2(Math.abs(eje[0]), -eje[1]);
+    // El centro de masa sobre la planta del pie de apoyo (dentro de su rectángulo, con un margen del 20 %).
+    const cm = centroDeMasa(bs);
+    const pieIzq = bs.find((b) => b.id === hueso.pie(-1))!;
+    const xs = pieIzq.esquinas.map((q) => q[0]);
+    const zs = pieIzq.esquinas.map((q) => q[2]);
+    const [x0, x1, z0, z1] = [Math.min(...xs), Math.max(...xs), Math.min(...zs), Math.max(...zs)];
+    const mx = (x1 - x0) * 0.2, mz = (z1 - z0) * 0.2;
+    const fuera = Math.hypot(Math.max(0, x0 + mx - cm[0], cm[0] - (x1 - mx)), Math.max(0, z0 + mz - cm[2], cm[2] - (z1 - mz)));
+    const dCm = fuera / L;
+    // La rodilla derecha afuera.
+    const rod = mk.get(hueso.rodilla(1))!.p;
+    const cadD = mk.get(hueso.cadera(1))!.p;
+    const afuera = Math.max(0, 0.25 * L - (rod[0] - cadD[0])) / L;
+    // Dos energías: la de la pierna levantada (la planta al muslo) y la del equilibrio (la pierna de apoyo de lado
+    // casi vertical, el centro de masa sobre su pie, sin doblar mucho el pecho ni inclinar el cuerpo).
+    // El pie levantado, bien por encima del suelo (sus uñas incluidas).
+    const bajoDe = (re: RegExp): number => Math.min(...bs.filter((b) => re.test(b.id)).flatMap((b) => b.esquinas.map((q) => q[1])));
+    const alto = Math.max(0, bajoDe(/^pata-2-izq-(tarso|unas)/) + 0.15 * L - bajoDe(/^pata-2-der-(tarso|unas)/)) / L;
+    const pierna = 30 * dPlanta * dPlanta + 150 * dCm * dCm + 50 * alto * alto + 0.6 * (1 - mira) ** 2 + 0.25 * (1 - abajo) ** 2 + 2 * afuera * afuera;
+    const pecho = g["protorax"]?.[2] ?? 0;
+    const equilibrio = 20 * inclina * inclina + 3000 * dCm * dCm + 0.3 * pecho * pecho + 1.5 * (cu.roll * cu.roll + cu.pitch * cu.pitch);
+    const e = fase === "pierna" ? pierna : equilibrio;
+    return { e, err: { planta: dPlanta, pierna: inclina, cm: dCm, mira } };
+  };
+  type Param = { get: () => number; set: (v: number) => void };
+  const p = (id: string, k: number): Param => ({
+    get: () => g[id]?.[k] ?? 0,
+    set: (v) => {
+      const c = g[id] ?? [0, 0, 0];
+      c[k] = v;
+      g[id] = c;
+      recortaUno(g, id, by.get(id));
+    },
+  });
+  const deLaPierna: Param[] = [p(hueso.cadera(1), 0), p(hueso.cadera(1), 1), p(hueso.cadera(1), 2), p(hueso.rodilla(1), 0), p(hueso.pie(1), 0), p(hueso.pie(1), 1), p(hueso.pie(1), 2)];
+  /** Lo más que se inclina el cuerpo entero (rad): un poco, como una persona sobre su pie. */
+  const LIMITE = { pitch: 0.1, roll: 0.15 };
+  // El cuerpo entero se inclina y la cadera de apoyo gira al revés lo mismo: la pierna sigue igual en el mundo (cambiar
+  // uno solo la inclinaría, y el descenso por coordenadas se quedaría atascado).
+  const junto = (eje: "pitch" | "roll", k: number, sg: number): Param => ({
+    get: () => cu[eje],
+    set: (v) => {
+      const d = Math.max(-LIMITE[eje], Math.min(LIMITE[eje], v)) - cu[eje];
+      cu[eje] += d;
+      const c = g[hueso.cadera(-1)] ?? [0, 0, 0];
+      c[k] = (c[k] ?? 0) + sg * d;
+      g[hueso.cadera(-1)] = c;
+      recortaUno(g, hueso.cadera(-1), by.get(hueso.cadera(-1)));
+    },
+  });
+  const delEquilibrio: Param[] = [
+    p(hueso.cadera(-1), 0), p(hueso.cadera(-1), 2),
+    // El pecho y el abdomen se inclinan un poco sobre la pierna de apoyo.
+    p("protorax", 2), p("abdomen-0", 2), p("abdomen-1", 2), p("abdomen-2", 2), p("cabeza", 2),
+    junto("roll", 2, 1), junto("roll", 2, -1), junto("pitch", 0, 1), junto("pitch", 0, -1),
+  ];
+  const baja = (params: Param[]): void => {
+    let best = medir().e;
+    for (const paso of [0.25, 0.1, 0.04, 0.015, 0.006])
+      for (let vuelta = 0; vuelta < 6; vuelta++) {
+        let mejoro = false;
+        for (const q of params)
+          for (const sg of [1, -1]) {
+            const v0 = q.get();
+            q.set(v0 + sg * paso);
+            const e = medir().e;
+            if (e < best - 1e-9) {
+              best = e;
+              mejoro = true;
+            } else q.set(v0);
+          }
+        if (!mejoro) break;
+      }
+  };
+  const resuelve = (): void => {
+    // La pierna al muslo y el equilibrio, por turnos (el equilibrio mueve el muslo de apoyo; la pierna, el centro de masa).
+    for (let k = 0; k < 3; k++) {
+      fase = "pierna";
+      baja(deLaPierna);
+      fase = "equilibrio";
+      baja(delEquilibrio);
+    }
+  };
+  resuelve();
+  if (medir().err.cm > 0.01) {
+    muslo = by.get(`pata-2-izq-tibia`)!;
+    resuelve();
+  }
+  const out = { giro: g, cuerpo: { ...cu }, error: medir().err };
+  VRK.set(m.id, out);
+  return out;
+}
+
+// ── Para las escenas (T11): andar avanzando de verdad y sentarse a su altura ──
+
+const VEL = new Map<string, number>();
+/**
+ * La velocidad de su marcha (L/s) para que el pie que apoya no resbale (T11, Berón: «andar avanzando de verdad»): la
+ * media, a lo largo de una zancada, de lo que va hacia atrás el pie que está más abajo (el que pisa) respecto al cuerpo.
+ * El cuerpo avanza eso mismo.
+ */
+export function velocidadAndar(m: Morfologia): number {
+  const hit = VEL.get(m.id);
+  if (hit !== undefined) return hit;
+  const hz = m.movimiento.pasoHz?.valor ?? 0.9;
+  const N = 48;
+  const dt = 1 / hz / N;
+  const pie = (t: number): { y: number; z: number }[] => {
+    const p = poseTarea(m, "andar-erguido", t);
+    const bs = bloquesMundo(m.esqueleto, marcos(m.esqueleto, p.giro, p.cuerpo), p.escala);
+    return ([-1, 1] as const).map((s) => {
+      const b = bs.find((q) => q.id === hueso.pie(s))!;
+      return { y: Math.min(...b.esquinas.map((e) => e[1])), z: b.centro[2] };
+    });
+  };
+  let suma = 0;
+  let prev = pie(0);
+  for (let i = 1; i <= N; i++) {
+    const now = pie(i * dt);
+    const k = prev[0]!.y < prev[1]!.y ? 0 : 1;
+    suma += Math.max(0, prev[k]!.z - now[k]!.z);
+    prev = now;
+  }
+  const v = suma * hz;
+  VEL.set(m.id, v);
+  return v;
+}
+
+const ASIENTO = new Map<string, { y: number; z: number }>();
+/**
+ * El asiento (L) en una postura sentada: su altura (lo más bajo de los muslos: el taburete o la rama van debajo) y lo
+ * que queda delante del cuerpo (z: el medio de los muslos).
+ */
+export function asiento(m: Morfologia, tarea: "sentado-comer" | "descansar" = "sentado-comer"): { y: number; z: number } {
+  const key = `${m.id}|${tarea}`;
+  const hit = ASIENTO.get(key);
+  if (hit) return hit;
+  const p = poseTarea(m, tarea, 0);
+  const bs = bloquesMundo(m.esqueleto, marcos(m.esqueleto, p.giro, p.cuerpo), p.escala);
+  const muslos = bs.filter((b) => /^pata-2-.*-femur$/.test(b.id));
+  const out = { y: Math.min(...muslos.flatMap((b) => b.esquinas.map((e) => e[1]))), z: muslos.reduce((a, b) => a + b.centro[2], 0) / muslos.length };
+  ASIENTO.set(key, out);
+  return out;
+}
+/** La altura del asiento (L): `asiento(m, tarea).y`. */
+export const asientoDe = (m: Morfologia, tarea: "sentado-comer" | "descansar" = "sentado-comer"): number => asiento(m, tarea).y;

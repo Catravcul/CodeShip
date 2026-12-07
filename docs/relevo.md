@@ -199,3 +199,16 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   (pasa al mar); `codeshipS1.octopuses.figura(n)`; edades con `codeshipS1.pulpos = [{ n: 1, nacido: day − 60, lecciones: [] }]`.
 - **Procesos:** ninguno corriendo.
 
+
+## Relevo 2026-12-07 — T11 insectos-maestros (PR #67)
+
+- **Rama / worktree:** `t11-insectos-maestros` en `../codeship-t11-insectos-maestros`, PR #67 hacia `integracion`, sin fusionar.
+- **Hecho:** los 17 insectos gigantes de la nave son maestros insecto-humanos con su jornada y su escuela al norte del
+  posadero ([maestros-s3.md](design/maestros-s3.md)); arreglados de T10 la cola de la libélula y la Vrksasana.
+- **Pendiente:** decidir con Berón si la nave tiene además insectos naturales (las colonias y crías de la cadena no se
+  dibujan con los maestros); alumnos humanos en el yoga; no atravesar las hojas al volar; el pie de la Vrksasana de los
+  escarabajos y el abejorro; JS de los maestros ~6 ms por fotograma (medir en un móvil real).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/application/maestros.test.ts src/modules/fauna/data/morfologia`;
+  si cambia la morfología, `ESCRIBE_VRKSASANA=1 npx vitest run insecto-humano`; en vivo `codeshipS3.setHour(9)`,
+  `codeshipS3.putAt(9000, 0.5, 9030)`, `codeshipS3.look(Math.PI, 0)`; `codeshipS3.biome.maestros.on = false` compara con antes.
+- **Procesos:** ninguno corriendo.

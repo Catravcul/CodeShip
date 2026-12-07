@@ -58,6 +58,8 @@ export interface Sala {
   readonly x1: number;
   readonly z0: number;
   readonly z1: number;
+  /** What kind of room it is (data/catalogo-griego.ts ESTANCIAS): what it must hold to be a real one. */
+  readonly tipo?: string;
 }
 
 /** A thing in a room: a box (or a few) of its size, solid if it stops her. */
@@ -73,6 +75,8 @@ export interface Cosa {
   readonly rot?: number;
   readonly solid?: boolean;
   readonly y?: number;
+  /** Its entry in the Greek catalogue (data/catalogo-griego.ts), when it comes from it. */
+  readonly cat?: string;
 }
 
 export interface Edificio {

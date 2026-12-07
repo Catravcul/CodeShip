@@ -18,7 +18,8 @@ import type { Procedure } from "@modules/sanctuary-one/data/retos";
 import type { PasoHistoria } from "../domain/historia";
 import type { Tramo } from "../domain/vida";
 import { colonnade, g, room, thing, W, type Cosa, type Edificio, type Fuente, type Lugar, type Persona, type Realidad, type Sala } from "./academia";
-import { casaRect } from "./republica";
+import { casaOlinto, casaRect } from "./casa-olinto";
+import { FUENTES, pieza, sala } from "./catalogo-griego";
 import type { MicroDatos } from "./tipos";
 
 const F = (source: string, reality: Realidad = "real"): Fuente => ({ source, reality });
@@ -40,7 +41,9 @@ const MUROS = [
   W("z", PERI.x1, PERI.z0, PERI.z1, PERI.h, undefined, PERI.t),
 ];
 
-// --- The palaestra (the one dug up in 1996): a peristyle court, rooms round it -------------------------------------
+const q = Math.PI / 2;
+
+// --- The palaestra (the one dug up in 1996): a peristyle court, rooms round it (Vitruvius V.11) -----------------------
 const PALESTRA: Edificio = casaRect({
   id: "palestra",
   label: "Palestra del Liceo",
@@ -56,20 +59,37 @@ const PALESTRA: Edificio = casaRect({
   door: { side: "z1", from: -67, to: -63 },
   inner: [W("x", -50, -90, -40, 5, [g(-78, -76), g(-57, -55)]), W("z", -50, -50, -10, 5, [g(-32, -28)]), W("z", -80, -50, -10, 5, [g(-32, -28)])],
   rooms: [
-    room("palestra-vestuario", "Vestuario (apodyterion)", -90, -65, -60, -50),
-    room("palestra-aceite", "Sala del aceite (elaiothesion)", -65, -40, -60, -50),
-    room("palestra-banos", "Baños (loutron)", -50, -40, -50, -10),
-    room("palestra-polvo", "Sala del polvo (konisterion)", -90, -80, -50, -10),
+    sala("vestuario", "palestra-vestuario", "Vestuario (apodyterion)", -90, -65, -60, -50),
+    sala("aceite", "palestra-aceite", "Sala del aceite (elaiothesion)", -65, -40, -60, -50),
+    sala("banos-gimnasio", "palestra-banos", "Baños (loutron)", -50, -40, -50, -10),
+    sala("polvo", "palestra-polvo", "Sala del polvo y del saco (konisterion, korykeion)", -90, -80, -50, -10),
   ],
   courts: [room("palestra-patio", "Patio de la palestra", -78, -52, -46, -24)],
   columns: [...colonnade(-78, -47, -52, -47, 9, 0.55, 4.6), ...colonnade(-78, -23, -52, -23, 9, 0.55, 4.6)],
   things: [
-    thing("pal-bancos", "Bancos del vestuario", "banco", -78, -59, 18, 0.5, 0.45),
-    thing("pal-aceite", "Ánforas de aceite", "anforas", -52, -59, 4, 1, 0.9),
-    thing("pal-pila-1", "Pila de los baños", "pila", -45, -40, 1.2, 1, 0.9),
-    thing("pal-pila-2", "Pila de los baños", "pila", -45, -18, 1.2, 1, 0.9),
-    thing("pal-polvo", "Cestos de polvo fino", "arca", -85, -40, 1.4, 1, 0.6),
+    pieza("banco", "pal-bancos", -78, -59, { w: 18, label: "Bancos del vestuario" }),
+    pieza("estante", "pal-perchas", -89.55, -55, { rot: q, w: 2.4, label: "Clavijas para la ropa" }),
+    pieza("kibotos", "pal-arcon", -70, -50.8, { label: "Arcón de las toallas y los mantos" }),
+    ...[-84, -80, -72].map((x, i) => pieza("diphros", `pal-taburete-${i}`, x, -57.5)),
+    pieza("anforas", "pal-aceite", -52, -59, { w: 4, d: 1, h: 0.9, label: "Ánforas de aceite" }),
+    pieza("estrigilos", "pal-estrigilos", -60, -59.6),
+    pieza("mesa-trabajo", "pal-untarse", -60, -55, { label: "Mesa para untarse" }),
+    pieza("anforas", "pal-aceite-2", -45, -59, { w: 3, d: 1, h: 0.9, label: "Ánforas de aceite" }),
+    pieza("lekane", "pal-lekane", -63, -52.5, { label: "Barreño para mezclar el aceite con el polvo" }),
+    pieza("lampadario", "pal-aceite-lampara", -64.5, -59.4),
+    ...[-46, -40, -34, -18, -14].map((z, i) => pieza("louterion", `pal-pila-${i + 1}`, -41, z, { label: "Pila de los baños, con su caño" })),
+    pieza("banera", "pal-tanque", -45.5, -11.2, { w: 2.4, d: 1.2, h: 0.8, label: "Tanque del baño frío (desagüe al Iliso)" }),
+    pieza("kibotos", "pal-polvo", -85, -40, { w: 1.4, d: 1, label: "Arca del polvo fino" }),
+    pieza("kiste", "pal-polvo-cesto", -87.5, -44, { label: "Cesto del polvo" }),
+    pieza("kiste", "pal-polvo-cesto-2", -82.5, -44, { label: "Cesto del polvo" }),
+    pieza("banco", "pal-polvo-banco", -89.4, -16, { rot: q, w: 3 }),
+    pieza("korykos", "pal-saco", -85, -20, { y: 0.6 }),
+    pieza("pesas", "pal-pesas", -89.5, -28, { rot: q }),
     thing("pal-foso", "Foso de arena (la lucha)", "foso", -65, -35, 6, 4, 0.05, { solid: false }),
+    pieza("estatua", "pal-hermes", -76.5, -25.5, { label: "Estatua de Hermes, dios de la palestra" }),
+    pieza("estatua", "pal-heracles", -53.5, -25.5, { label: "Estatua de Heracles" }),
+    pieza("banco", "pal-efebeo-1", -75, -10.6, { w: 8, solid: false, label: "Banco del efebeo (las lecciones)" }),
+    pieza("banco", "pal-efebeo-2", -55, -10.6, { w: 8, solid: false, label: "Banco del efebeo (las lecciones)" }),
   ],
 });
 
@@ -93,7 +113,7 @@ const PERIPATO: Edificio = {
   things: [thing("peri-banco", "Banco del perípato", "banco", 50, -74.2, 120, 0.6, 0.45, { solid: false })],
 };
 
-// --- The library and the maps --------------------------------------------------------------------------------------
+// --- The library and the maps: cases of pigeonholes round the walls, two in the middle, reading tables -----------------
 const BIBLIOTECA: Edificio = casaRect({
   id: "biblioteca",
   label: "Biblioteca de Aristóteles",
@@ -105,16 +125,34 @@ const BIBLIOTECA: Edificio = casaRect({
   wallH: 5,
   color: 0xf2ecdf,
   painted: true,
-  fuente: F(`${SRC.biblioteca}; los mapas (pínakes) del testamento de Teofrasto (Diógenes Laercio V 51)`),
+  // Berón 2026-12-07 («no podía pasar por la entrada»): its floor is higher than a step, so it needs its steps up.
+  stairs: [{ side: "z1", from: 28, to: 36 }],
+  fuente: F(`${SRC.biblioteca}; los mapas (pínakes) del testamento de Teofrasto (Diógenes Laercio V 51). Los muebles: ${FUENTES.biblio}; su sitio aquí: supuesto`),
   door: { side: "z1", from: 31, to: 33 },
   inner: [W("z", 45, -40, -10, 5, [g(-27, -23)])],
-  rooms: [room("biblioteca", "Biblioteca", 20, 45, -40, -10), room("biblioteca-mesa", "Sala de los mapas y de las constituciones", 45, 60, -40, -10)],
+  rooms: [sala("biblioteca", "biblioteca", "Biblioteca", 20, 45, -40, -10), sala("biblioteca", "biblioteca-mesa", "Sala de los mapas y de las constituciones", 45, 60, -40, -10)],
   things: [
-    thing("bib-rollos-1", "Rollos: lógica, física, biología", "rollos", 26, -39.2, 10, 0.5, 2.2),
-    thing("bib-rollos-2", "Rollos: ética, política, retórica, poética", "rollos", 40, -39.2, 8, 0.5, 2.2),
-    thing("bib-mesa", "Mesa de lectura", "mesa", 32, -30, 3, 1.2, 0.8),
-    thing("bib-constituciones", "Las 158 constituciones de las ciudades griegas", "rollos", 59.2, -25, 0.5, 10, 2.2),
-    thing("bib-mapas", "Mesa con los mapas de la tierra (pínakes)", "mesa", 52, -34, 3, 1.4, 0.8),
+    ...[22.5, 26, 29.5, 33, 36.5, 40].map((x, i) => pieza("armario", `bib-rollos-n${i}`, x, -39.5, { label: ["Rollos: lógica (el Órganon)", "Rollos: física y el cielo", "Rollos: los animales", "Rollos: el alma y la memoria", "Rollos: metafísica", "Rollos: los presocráticos y Platón"][i]! })),
+    ...[-36, -32, -28, -24, -20, -16].map((z, i) => pieza("armario", `bib-rollos-o${i}`, 20.5, z, { rot: q, label: ["Rollos: ética", "Rollos: política", "Rollos: retórica", "Rollos: poética", "Rollos: los poetas", "Rollos: los historiadores"][i]! })),
+    ...[-36, -32, -17, -13].map((z, i) => pieza("armario", `bib-rollos-e${i}`, 44.5, z, { rot: -q, label: "Rollos: cartas, problemas y apuntes de las lecciones" })),
+    ...[24, 40].map((x, i) => pieza("armario", `bib-rollos-s${i}`, x, -10.5, { rot: Math.PI, label: "Rollos recién copiados" })),
+    pieza("armario-doble", "bib-central-1", 26, -28),
+    pieza("armario-doble", "bib-central-2", 39, -28),
+    pieza("tablillas", "bib-mesa", 27, -19, { label: "Mesa de lectura, con rollos abiertos y tablillas" }),
+    pieza("tablillas", "bib-mesa-2", 37, -19, { label: "Mesa de copiar: cálamo, tintero y rollos en blanco" }),
+    ...[26.4, 27.6, 36.4, 37.6].map((x, i) => pieza("klismos", `bib-silla-${i}`, x, -18.2, { rot: Math.PI })),
+    pieza("capsa", "bib-capsa-1", 21, -12.5),
+    pieza("capsa", "bib-capsa-2", 21.5, -13.2),
+    pieza("lampadario", "bib-lampara-1", 43.8, -39.2),
+    pieza("lampadario", "bib-lampara-2", 21, -38.6),
+    pieza("lampadario", "bib-lampara-3", 34.5, -11),
+    // The map room: the constitutions on the east wall, the maps hung on the north one, their table.
+    ...[-31, -27, -23].map((z, i) => pieza("armario", `bib-constituciones-${i}`, 59.5, z, { rot: -q, label: "Las 158 constituciones de las ciudades griegas" })),
+    ...[49.5, 55].map((x, i) => pieza("pinax", `bib-pinax-${i}`, x, -39.65, { y: 1, solid: false, label: i ? "Mapa del mundo habitado (pinax)" : "Mapa de Grecia y sus ciudades (pinax)" })),
+    pieza("tablillas", "bib-mapas", 52, -34, { w: 3, d: 1.4, label: "Mesa con los mapas de la tierra (pínakes) para leer" }),
+    pieza("klismos", "bib-mapas-silla", 52, -32.7, { rot: Math.PI }),
+    pieza("diphros", "bib-mapas-taburete", 50, -32.8),
+    pieza("lampadario", "bib-lampara-4", 46, -11),
   ],
 });
 
@@ -133,40 +171,33 @@ const MUSEO: Edificio = casaRect({
   stairs: [{ side: "z1", from: 76, to: 89 }],
   fuente: F("Testamento de Teofrasto (Diógenes Laercio V 51–52): el mouseion y las estatuas de las diosas; su planta: supuesto", "supuesto"),
   door: { side: "z1", from: 81, to: 83 },
-  rooms: [room("museo", "Mouseion", 70, 95, -40, -15)],
+  rooms: [sala("santuario", "museo", "Mouseion", 70, 95, -40, -15)],
   things: [
-    ...Array.from({ length: 5 }, (_, i) => thing(`musa-${i}`, "Estatua de una Musa", "estatua", 73 + i * 4.8, -38.8, 0.8, 0.8, 2.2)),
-    thing("museo-mesa", "Mesa de las reglas de los constructores (la regla de plomo de Lesbos)", "mesa", 82, -27, 2.4, 1, 0.85),
-    thing("museo-lampara", "Lampadario", "lampadario", 72, -17, 0.3, 0.3, 1.4),
+    ...Array.from({ length: 5 }, (_, i) => pieza("estatua", `musa-${i}`, 73 + i * 4.8, -38.8, { w: 0.8, d: 0.8, label: "Estatua de una Musa" })),
+    pieza("altar", "museo-altar", 82.5, -35.5, { label: "Altar de las Musas" }),
+    pieza("mesa-trabajo", "museo-mesa", 82, -27, { w: 2.4, d: 1, h: 0.85, label: "Mesa de las reglas de los constructores (la regla de plomo de Lesbos)" }),
+    pieza("banco", "museo-banco-1", 70.6, -27, { rot: q, w: 4, solid: false }),
+    pieza("banco", "museo-banco-2", 94.4, -27, { rot: q, w: 4, solid: false }),
+    pieza("capsa", "museo-capsa", 93.8, -35),
+    pieza("lampadario", "museo-lampara", 72, -17),
+    pieza("lampadario", "museo-lampara-2", 93, -17),
   ],
 });
 
-// --- The house by the garden (he lived as a metic, renting): its court, the andron and the kitchen -------------------
-const CASA: Edificio = casaRect({
+// --- The house by the garden (he lived as a metic, renting): an Olynthus house of 24 m (data/casa-olinto.ts) ------------
+const CASA_OLINTO = casaOlinto({
   id: "casa",
   label: "La casa junto al jardín",
   x0: -110,
-  x1: -86,
   z0: 50,
-  z1: 74,
-  floor: 0.15,
-  wallH: 4.2,
+  lado: 24,
+  puerta: 12,
+  quien: "Herpilis",
   color: 0xdccaa8,
-  painted: true,
-  fuente: F("Casas de patio del s. IV a. C. (Olinto; Cahill 2002); «las casas junto al jardín» del testamento de Teofrasto (Diógenes Laercio V 52)", "supuesto"),
-  door: { side: "z0", from: -99, to: -97 },
-  inner: [W("x", 62, -110, -86, 4.2, [g(-105, -103), g(-93, -91)]), W("z", -98, 62, 74, 4.2)],
-  rooms: [room("casa-andron", "Andrón (la sala del banquete)", -110, -98, 62, 74), room("casa-cocina", "Cocina", -98, -86, 62, 74)],
-  courts: [room("casa-patio", "Patio", -110, -86, 50, 62)],
-  things: [
-    ...Array.from({ length: 4 }, (_, i) => thing(`kline-${i}`, "Lecho del banquete (kline)", "kline", i < 2 ? -109 : -101.5, 65 + (i % 2) * 5, 0.9, 2, 0.6)),
-    thing("andron-mesa", "Mesa baja del banquete", "mesa", -105, 68, 1, 0.7, 0.45),
-    thing("cocina-hogar", "Hogar", "hogar", -92, 73.2, 1.6, 1, 0.5),
-    thing("cocina-mesa", "Mesa con pasteles de miel y sésamo", "mesa", -89, 67, 1.2, 1.6, 0.8),
-    thing("cocina-tinajas", "Tinajas: aceite, vino, cebada", "anforas", -96, 63, 2, 0.8, 1.1),
-    thing("patio-pozo", "Boca de la cisterna", "pozo", -106, 55, 0.9, 0.9, 0.7),
-  ],
+  fuente: F("Casas de patio del s. IV a. C. (Olinto: data/catalogo-griego.ts); «las casas junto al jardín» del testamento de Teofrasto (Diógenes Laercio V 52)", "supuesto"),
+  extra: [pieza("mesa-trabajo", "cocina-mesa", -101, 71.2, { label: "Mesa con pasteles de miel y sésamo" })],
 });
+const CASA: Edificio = CASA_OLINTO.edificio;
 
 const EDIFICIOS: readonly Edificio[] = [PALESTRA, PERIPATO, BIBLIOTECA, MUSEO, CASA];
 
@@ -211,9 +242,7 @@ const LUGARES: readonly Lugar[] = [
   { id: "biblioteca-mesa", x: 52, z: -26, r: 2, region: "dentro", path: [...IN, [0, 30], [32, 0], [32, -12], [32, -25], [52, -25]] },
   { id: "museo", x: 82, z: -24, r: 3, region: "dentro", path: [...IN, [0, 30], [82, 0], [82, -10], [82, -24]] },
   { id: "altar", x: 78, z: 4, r: 2, region: "dentro", path: [...IN, [0, 30], [78, 8], [78, 4]] },
-  { id: "casa-patio", x: -98, z: 56, r: 3, region: "dentro", path: [[-120, 30], [-98, 44], [-98, 51], [-98, 56]] },
-  { id: "casa-andron", x: -104, z: 66, r: 2, region: "dentro", path: [[-120, 30], [-98, 44], [-98, 51], [-104, 57], [-104, 66]] },
-  { id: "casa-cocina", x: -92, z: 66, r: 2, region: "dentro", path: [[-120, 30], [-98, 44], [-98, 51], [-92, 57], [-92, 66]] },
+  ...CASA_OLINTO.lugares("dentro", [[-120, 30], [-98, 44]]),
   { id: "jardin", x: 90, z: 50, r: 12, region: "dentro", path: [...IN, [0, 30], [90, 50]] },
   { id: "arboleda", x: 60, z: 79, r: 10, region: "dentro", path: [...IN, [0, 30], [30, 70], [60, 79]] },
   { id: "pista", x: 30, z: 94, r: 60, region: "dentro", path: [...IN, [-20, 94], [30, 94]], pista: "x" },

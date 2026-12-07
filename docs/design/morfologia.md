@@ -72,6 +72,14 @@ común, cucaracha, escarabajo enterrador, pelotero, mariquita, crisopa, sírfido
 mantis), con el largo de `INSECT_LENGTH`; y del santuario 1 **ballena jorobada, orca, delfín mular, foca de Weddell,
 oso polar y petrel níveo**, con el largo de su modelo.
 
+**El pulpo** (T12, `pulpo.ts`, plan `cefalopodo`): sin huesos; cabeza (raíz) con ojos de pupila horizontal, pico,
+sifón, manto y ocho brazos de ocho segmentos blandos (elipsoides, `blando`), cada uno con su ventosa, y la membrana en la
+base. Su unidad L es el largo del manto. Sus proporciones cambian con la edad (`proporciones(dias)`, del embrión al
+adulto: brazos de 0,3 a 3 mantos, 3 a 8 ventosas visibles, ojos y cabeza relativamente menores) y la figura se
+**remodela** (`FiguraMorfologica.remodelar`) sin cambiar de piezas; `posePulpo` da sus posturas (plegado en el huevo,
+enroscado para darse la vuelta, a chorro, flotando, dormido, trepando, gateando) y `mezclar` pasa de una a otra. Es el
+mismo modelo en el huevo, en la boquilla y en el mar ([pulpo-gigante.md](pulpo-gigante.md)).
+
 **Pendientes** (`PENDIENTES`; siguen con `fauna/domain/animal-body.ts`): del santuario 1, morsa, lobo y zorro árticos,
 liebre ártica, reno, buey almizclero y los dos pingüinos; de fuera del santuario 3, íbice, markhor, bharal, marmota,
 pika, ardilla voladora, zorro rojo, leopardo de las nieves, quebrantahuesos, buitre, águila real, cernícalo, chova,
@@ -99,7 +107,7 @@ cola de los cetáceos crece hacia la aleta.
 
 ## La galería
 
-`?morfologia` abre la galería sin pasar por la pantalla de inicio; `?morfologia=<id>&gesto=<gesto>&huesos&t=<s>` abre una
+También se abre desde la portada («Galería de animales e insectos», con «⌂» para volver); se gira con un dedo y se acerca con el pellizco con `map-gestures.ts` (la excepción de reglas.md §5.7, como los mapas 3D). `?morfologia` abre la galería sin pasar por la pantalla de inicio; `?morfologia=<id>&gesto=<gesto>&huesos&t=<s>` abre una
 especie, un gesto, con las articulaciones y el tiempo congelado. ◀ ▶ cambian de especie; los botones, de gesto;
 **Huesos** enseña cada articulación (punto rojo) a través del cuerpo; **Ficha** lista sus medidas con su etiqueta. Se
 gira con el dedo y se acerca con el pellizco. Gancho de prueba: `window.codeshipMorfologia` (`ver(id, gesto, t)`,

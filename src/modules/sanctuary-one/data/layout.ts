@@ -845,7 +845,11 @@ function cutTrunkHoles(b: Built): void {
 /** The whales' globe's area (data/globo.ts). */
 export const AQUARIUM_AREA = "mar:globo";
 
-/** The octopus egg in the globe's belly (domain/pulpo.ts; the egg half the globe across, GLOBE.embryo): the box one bumps into, swimming. */
+/**
+ * The octopus egg in the globe's belly (domain/pulpo.ts; the egg half the globe across, GLOBE.embryo): the box one bumps
+ * into, swimming, only while the egg is whole (domain/pulpo.ts `eggSolid`; sanctuary-one.ts adds it to the solids round
+ * her): once hatched, no invisible box is left (Berón 2026-12-07).
+ */
 export function embryoBox(): Solid {
   const w = (GLOBE.embryo * EGG.width) / 2;
   const h = (GLOBE.embryo * EGG.length) / 2;
@@ -860,7 +864,6 @@ export function embryoBox(): Solid {
 function aquarium(b: Built): void {
   const G = GLOBE;
   for (const l of G.layers) layerBoxes(l).forEach((q, n) => b.waters.push({ id: `${AQUARIUM_AREA}-${l.y0}-${n}`, ...q, yBottom: l.y0, yTop: l.y1, area: AQUARIUM_AREA }));
-  b.solids.push(embryoBox());
   b.areas.push({ id: AQUARIUM_AREA, label: "El globo de las ballenas", desc: `Una masa de agua que nace del mar entre los casquetes (6/10 de él), se estrecha en su boquilla y se abre hasta ${Math.round(G.topY)} m de alto, más ancha que el mar, con un huevo de pulpo a punto de eclosionar en su vientre: donde viven las ballenas, los delfines y las focas`, x: G.x, y: G.bellyY, z: G.z, detail: "completo" });
   const e = embryoBox();
   const inside = (x: number, y: number, z: number) => (globeTopAt(x, z) ?? -Infinity) > y + 3 && G.layers.some((l) => l.y0 <= y && l.y1 > y && l.cells.has(globeCell(x, z).join(",")));

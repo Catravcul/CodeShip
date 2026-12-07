@@ -13,6 +13,8 @@ import type { GestoId, Hueso, Morfologia } from "@modules/fauna/data/morfologia/
  * instanciar por hueso, como `animal-bodies.ts`: la jerarquía y las poses son las mismas.
  */
 const BLOQUE = new THREE.BoxGeometry(1, 1, 1);
+/** Los cuerpos blandos (el pulpo): un elipsoide inscrito en la caja del bloque. */
+const BLANDO = new THREE.SphereGeometry(0.5, 14, 10);
 const MATS = new Map<string, THREE.Material>();
 const BRILLAN = new Set<Hueso["rol"]>(["ojo-compuesto", "ocelo", "ojo", "pupila", "elitro"]);
 
@@ -37,6 +39,8 @@ export class FiguraMorfologica {
   private readonly nodos = new Map<string, THREE.Object3D>();
   private readonly bloques = new Map<string, THREE.Mesh>();
   private marcas: THREE.Group | null = null;
+  /** El esqueleto con sus medidas de ahora (`remodelar`: el pulpo cambia de proporciones al crecer). */
+  private esq: readonly Hueso[];
 
   constructor(
     readonly m: Morfologia,
@@ -45,13 +49,14 @@ export class FiguraMorfologica {
     this.root.name = `morfologia-${m.id}`;
     this.root.scale.setScalar(m.largo.valor * (opts.escala ?? 1));
     this.root.add(this.cuerpo);
+    this.esq = m.esqueleto;
     for (const h of m.esqueleto) {
       const nodo = new THREE.Object3D();
       nodo.name = h.id;
       nodo.position.set(...h.en);
       nodo.rotation.set(...h.reposo);
       (h.padre ? this.nodos.get(h.padre)! : this.cuerpo).add(nodo);
-      const b = new THREE.Mesh(BLOQUE, material(m.paleta[h.color] ?? 0xff00ff, h));
+      const b = new THREE.Mesh(h.blando ? BLANDO : BLOQUE, material(m.paleta[h.color] ?? 0xff00ff, h));
       b.position.set(...h.centro);
       b.scale.set(h.tam[0] * (h.plegado ?? 1), h.tam[1], h.tam[2]);
       b.castShadow = true;
@@ -62,9 +67,41 @@ export class FiguraMorfologica {
     }
   }
 
+  /**
+   * Cambia las medidas (los mismos huesos con otras proporciones: la edad del pulpo, pulpo.ts `esqueletoPulpo`): dónde
+   * está cada articulación, su reposo y su bloque. La pose siguiente parte de ellas.
+   */
+  remodelar(esqueleto: readonly Hueso[]): void {
+    this.esq = esqueleto;
+    for (const h of esqueleto) {
+      const n = this.nodos.get(h.id);
+      const b = this.bloques.get(h.id);
+      if (!n || !b) continue;
+      n.position.set(...h.en);
+      n.rotation.set(...h.reposo);
+      b.position.set(...h.centro);
+      b.scale.set(h.tam[0] * (h.plegado ?? 1), h.tam[1], h.tam[2]);
+    }
+  }
+
+  /**
+   * Un material propio para los bloques de un color de la paleta (los demás comparten los suyos): para teñir la piel de
+   * un animal (el pulpo cambia de color) o hacerlo transparente sin tocar a los demás.
+   */
+  materialPropio(color: string, o: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial {
+    const m = new THREE.MeshStandardMaterial({ color: this.m.paleta[color] ?? 0xff00ff, roughness: 0.6, metalness: 0, ...o });
+    for (const h of this.esq) if (h.color === color) this.bloques.get(h.id)!.material = m;
+    return m;
+  }
+
+  /** Las mallas de sus bloques (para recorrerlas: transparencias, sombras, la prueba de que cabe en el huevo). */
+  get mallas(): readonly THREE.Mesh[] {
+    return [...this.bloques.values()];
+  }
+
   /** Pone una pose: giro desde el reposo, escala de lo que se estira, el cuerpo entero. */
   aplicar(p: Pose): void {
-    for (const h of this.m.esqueleto) {
+    for (const h of this.esq) {
       const n = this.nodos.get(h.id)!;
       const d = p.giro[h.id];
       n.rotation.set(h.reposo[0] + (d?.[0] ?? 0), h.reposo[1] + (d?.[1] ?? 0), h.reposo[2] + (d?.[2] ?? 0));

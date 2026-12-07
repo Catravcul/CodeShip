@@ -28,3 +28,6 @@
 .ss-fresh { min-height: 44px; margin-top: 4px; font: inherit; font-weight: 700; color: #001018; background: #9fe8c4; border: 0; border-radius: 10px; }
 .ss-fresh:disabled { color: #9fb3bd; background: #23343c; }
 .ss-save button:focus-visible, .ss-fresh:focus-visible { outline: 2px solid #7fdcff; }
+.start-screen .ss-gallery { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 10px; font-weight: 700; color: #001018; background: #7fdcff; border-radius: 10px; text-decoration: none; }
+.start-screen .ss-gallery:focus-visible { outline: 2px solid #9fe8c4; outline-offset: 2px; }
+.start-screen .ss-gallery-help { display: block; margin-top: 4px; font-size: 11px; color: #9fc6d6; opacity: 0.8; }

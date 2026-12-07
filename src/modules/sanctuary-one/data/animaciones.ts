@@ -18,6 +18,11 @@ export interface Animation {
   readonly category: AnimationCategory;
   /** What the body does, in one line (the real technique it follows). */
   readonly does: string;
+  /**
+   * On a thing, not standing: seated on its seat or lying along it (the initiation's chair and stretcher, Berón
+   * 2026-12-07: «sentada encima de la silla… tumbada a lo largo»). A step played there must be one of its posture.
+   */
+  readonly postura?: "sentada" | "tumbada";
 }
 
 export const CATEGORY_LABEL: Readonly<Record<AnimationCategory, string>> = {
@@ -116,22 +121,50 @@ export const MOTIONS = {
   pedir: { label: "Hablar y pedir", category: "oficio", does: "De pie, una mano abierta acompaña lo que dice" },
   "servir-plato": { label: "Servir el plato", category: "oficio", does: "Lleva el plato con las dos manos y lo deja delante" },
   // The initiation's exam (data/iniciacion.ts, after Cold Sanctuary's ArrivalExam): the patient and the clinician.
-  "sentada-quieta": { label: "Sentada, en reposo", category: "salud", does: "Sentada con la espalda apoyada, los pies en el suelo y las manos en los muslos, respirando tranquila" },
-  "brazo-apoyado": { label: "Brazo a la altura del corazón", category: "salud", does: "Sentada, el brazo desnudo apoyado de lado con la flexura del codo a la altura del corazón" },
-  "cabeza-atras": { label: "Cabeza atrás (frotis)", category: "salud", does: "Sentada, la cabeza inclinada unos 70° hacia atrás y los ojos cerrados" },
-  tumbada: { label: "Tumbada boca arriba", category: "salud", does: "Tumbada boca arriba en la camilla, los brazos a los lados, quieta" },
-  "respirar-hondo": { label: "Respirar hondo", category: "salud", does: "Sentada erguida, inspira hondo por la boca y suelta despacio" },
+  // The patient, seated on the exam chair or across the stretcher (postura «sentada»): she breathes, so each pose moves.
+  "sentada-quieta": { label: "Sentada, en reposo", category: "salud", postura: "sentada", does: "Sentada con la espalda apoyada, los pies colgando y las manos en los muslos, respirando tranquila" },
+  "sentada-erguida": { label: "Sentada erguida, el torso descubierto", category: "salud", postura: "sentada", does: "Se yergue y sube la camiseta con las dos manos para dejar el pecho al aire" },
+  "cabeza-ladeada": { label: "La oreja al médico (termómetro)", category: "salud", postura: "sentada", does: "Sentada, ladea la cabeza para ofrecer el oído y la mantiene quieta" },
+  "mano-tendida": { label: "La mano quieta (pulsioxímetro)", category: "salud", postura: "sentada", does: "Sentada, el antebrazo apoyado al frente y el índice estirado, quieto" },
+  "brazo-apoyado": { label: "Brazo a la altura del corazón", category: "salud", postura: "sentada", does: "Sentada, el brazo desnudo apoyado de lado con la flexura del codo a la altura del corazón" },
+  "cabeza-atras": { label: "Cabeza atrás (frotis)", category: "salud", postura: "sentada", does: "Sentada, la cabeza inclinada unos 70° hacia atrás y los ojos cerrados" },
+  "respirar-hondo": { label: "Respirar hondo", category: "salud", postura: "sentada", does: "Sentada erguida, inspira hondo por la boca y suelta despacio" },
+  "inclinada-adelante": { label: "Inclinada, la espalda al médico", category: "salud", postura: "sentada", does: "Sentada, se inclina hacia delante con los brazos cruzados para que le ausculten la espalda, respirando hondo" },
+  "brazo-descubierto": { label: "Brazo relajado (vacuna)", category: "salud", postura: "sentada", does: "Sentada, el brazo relajado y colgando, el hombro descubierto" },
+  // …lying on her back along the stretcher (postura «tumbada»).
+  tumbada: { label: "Tumbada boca arriba", category: "salud", postura: "tumbada", does: "Tumbada boca arriba en la camilla, los brazos a los lados, respirando despacio" },
+  "tumbada-brazos": { label: "Tumbada, las muñecas al aire", category: "salud", postura: "tumbada", does: "Tumbada boca arriba, separa los brazos del cuerpo con las palmas arriba para los electrodos de las muñecas" },
+  // …and standing (the desk, the boot wash).
   "levantar-pie": { label: "Levantar un pie", category: "salud", does: "De pie, levanta un pie y luego el otro para que le revisen la suela" },
+  "brazos-abiertos": { label: "Brazos abiertos (revisión)", category: "salud", does: "De pie, abre los brazos a los lados para que revisen velcros, bolsillos y dobladillos" },
+  pisar: { label: "Pisar la cubeta", category: "salud", does: "De pie, pisa la cubeta de desinfectante con un pie y luego con el otro" },
   "lavar-manos": { label: "Lavarse las manos", category: "salud", does: "De pie ante el lavabo, frota palmas, dorsos y dedos" },
-  "brazo-descubierto": { label: "Brazo relajado (vacuna)", category: "salud", does: "Sentada, el brazo relajado y colgando, el hombro descubierto" },
-  tablet: { label: "Leer la tablet", category: "salud", does: "De pie, la tablet en una mano a la altura del pecho, la otra pasa páginas" },
-  auscultar: { label: "Auscultar", category: "salud", does: "Inclinado, el estetoscopio en el pecho con una mano, la otra en el hombro del paciente" },
-  manguito: { label: "Inflar el manguito", category: "salud", does: "De pie al lado del brazo, aprieta la pera del manguito con la mano" },
-  frotis: { label: "Tomar el frotis", category: "salud", does: "Una mano sujeta la frente, la otra introduce y gira el hisopo" },
-  electrodos: { label: "Pegar electrodos", category: "salud", does: "Inclinado sobre la camilla, pega los electrodos uno a uno" },
-  pinchar: { label: "Vacunar", category: "salud", does: "Una mano tensa la piel del hombro, la otra pincha a 90° y empuja el émbolo" },
+  negar: { label: "Decir que no", category: "salud", does: "De pie, niega con la cabeza: sin síntomas ni alergias" },
+  asentir: { label: "Asentir", category: "salud", does: "De pie, asiente con la cabeza: lo ha entendido" },
+  firmar: { label: "Firmar en la tablet", category: "salud", does: "De pie, firma con el dedo en la tablet que le tienden" },
   "dar-mano": { label: "Dar la mano", category: "salud", does: "De pie, tiende la mano derecha y la estrecha" },
+  // The clinician (standing).
+  tablet: { label: "Leer la tablet", category: "salud", does: "De pie, la tablet en una mano a la altura del pecho, la otra pasa páginas" },
+  "tender-tablet": { label: "Tender la tablet", category: "salud", does: "De pie, tiende la tablet con las dos manos para que firme" },
   linterna: { label: "Revisar con linterna", category: "salud", does: "Agachado, alumbra con la linterna velcros, bolsillos y suelas" },
+  cepillar: { label: "Cepillar la ropa", category: "salud", does: "De pie, cepilla el forro polar de arriba abajo con una mano" },
+  "cepillar-suela": { label: "Cepillar la suela", category: "salud", does: "Agachado, sujeta el tobillo y cepilla la suela del pie levantado" },
+  termometro: { label: "Termómetro en el oído", category: "salud", does: "Una mano tira del pabellón hacia arriba y atrás, la otra mete la punta del termómetro" },
+  pinza: { label: "Poner la pinza de oxígeno", category: "salud", does: "Inclinado, coloca la pinza en el índice y mira la pantalla" },
+  "poner-manguito": { label: "Poner el manguito", category: "salud", does: "Con las dos manos rodea el brazo con el manguito, 3 cm sobre el codo" },
+  manguito: { label: "Inflar el manguito", category: "salud", does: "De pie al lado del brazo, aprieta la pera del manguito con la mano" },
+  auscultar: { label: "Auscultar", category: "salud", does: "Inclinado, el estetoscopio en el pecho con una mano, la otra en el hombro del paciente" },
+  "auscultar-espalda": { label: "Auscultar la espalda", category: "salud", does: "Inclinado sobre su hombro, pasa el estetoscopio por la espalda de arriba abajo" },
+  "sujetar-frente": { label: "Sujetar la frente", category: "salud", does: "Una mano en la frente del paciente, la otra prepara el hisopo" },
+  frotis: { label: "Tomar el frotis", category: "salud", does: "Una mano sujeta la frente, la otra introduce y gira el hisopo" },
+  "sacar-hisopo": { label: "Sacar el hisopo", category: "salud", does: "Saca el hisopo girándolo y lo mete en el tubo" },
+  palpar: { label: "Palpar el esternón", category: "salud", does: "Inclinado, los dedos bajan por el esternón desde el ángulo de Louis contando los espacios" },
+  electrodos: { label: "Pegar electrodos", category: "salud", does: "Inclinado sobre la camilla, pega los electrodos uno a uno" },
+  "electrodos-lado": { label: "Electrodos del costado", category: "salud", does: "Más inclinado, pega V5 y V6 hacia el costado, a la altura de V4" },
+  "electrodos-miembros": { label: "Electrodos de muñecas y tobillos", category: "salud", does: "Muy inclinado sobre la camilla, pinza los electrodos en las muñecas y los tobillos" },
+  "palpar-hombro": { label: "Buscar el acromion", category: "salud", does: "Los dedos en el hueso del hombro y bajan tres dedos hasta el deltoides" },
+  pinchar: { label: "Vacunar", category: "salud", does: "Una mano tensa la piel del hombro, la otra pincha a 90° y empuja el émbolo" },
+  gasa: { label: "Presionar con la gasa", category: "salud", does: "Retira la aguja y aprieta la gasa sobre el pinchazo" },
   // The upa-yoga of the neck (UpaYoga.cs NeckSequence): only the neck moves, then only the shoulders.
   "cuello-flexion": { label: "Cuello: barbilla al pecho y atrás", category: "yoga", does: "Exhala con la barbilla al pecho, inhala con la cabeza atrás" },
   "cuello-giro": { label: "Cuello: la cara a un lado y al otro", category: "yoga", does: "Gira la cara a la derecha, al frente y a la izquierda" },

@@ -5,6 +5,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **Galería en la portada**: «Galería de animales e insectos» bajo la lista de santuarios abre `?morfologia`, con «⌂» para
+  volver; se gira y acerca como los mapas 3D (excepción de reglas.md §5.7, `map-gestures.ts`) (`docs/design/morfologia.md`).
 - **Insectos y animales con cara y huesos en las escenas (T9b)**: cerca de la cámara, los 17 insectos gigantes de la
   nave y del criadero, y la ballena, la orca, el delfín, la foca, el oso polar y el petrel del santuario 1 se dibujan con
   la librería de morfología (cabeza con ojos, antenas, boca, patas por segmentos, alas) y hacen el gesto de lo que hacen

@@ -99,7 +99,7 @@ cola de los cetáceos crece hacia la aleta.
 
 ## La galería
 
-`?morfologia` abre la galería sin pasar por la pantalla de inicio; `?morfologia=<id>&gesto=<gesto>&huesos&t=<s>` abre una
+También se abre desde la portada («Galería de animales e insectos», con «⌂» para volver); se gira con un dedo y se acerca con el pellizco con `map-gestures.ts` (la excepción de reglas.md §5.7, como los mapas 3D). `?morfologia` abre la galería sin pasar por la pantalla de inicio; `?morfologia=<id>&gesto=<gesto>&huesos&t=<s>` abre una
 especie, un gesto, con las articulaciones y el tiempo congelado. ◀ ▶ cambian de especie; los botones, de gesto;
 **Huesos** enseña cada articulación (punto rojo) a través del cuerpo; **Ficha** lista sus medidas con su etiqueta. Se
 gira con el dedo y se acerca con el pellizco. Gancho de prueba: `window.codeshipMorfologia` (`ver(id, gesto, t)`,

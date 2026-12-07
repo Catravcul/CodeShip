@@ -91,7 +91,7 @@ export class EscenaConducta {
         // Lo que tiene principio (saltar) cuenta desde que empezó; lo que se repite (andar, nadar), con el reloj.
         x.fig.aplicar(poseAccion(x.fig.m, e.hace, e.hace === "saltar" ? e.desde : t));
         // En el suelo, lo más bajo toca el suelo (tumbada de lado, erguido, echado a dormir).
-        const enSuelo = Math.abs(e.en[1]) < 0.03 && e.hace !== "volar" && e.hace !== "nadar" && e.hace !== "saltar";
+        const enSuelo = Math.abs(e.en[1]) < 0.03 && !AIRE.has(e.hace);
         if (enSuelo) {
           // Se sube o se baja el nodo (en el marco de la escena, sin giros) hasta que lo más bajo toque el suelo.
           this.root.updateMatrixWorld(true);
@@ -120,6 +120,9 @@ export class EscenaConducta {
     });
   }
 }
+
+/** Lo que no se asienta en el suelo: vuela, nada, salta, planea, se cierne o se abalanza en arco. */
+const AIRE: ReadonlySet<string> = new Set(["volar", "nadar", "saltar", "planear", "cernirse", "abalanzarse"]);
 
 // ── El medio: suelo, hielo, agua ─────────────────────────────────────────────────────────────────────────────────────
 
@@ -571,22 +574,195 @@ function formaMalla(f: Forma, color?: number): FormaMalla {
       break;
     }
     case "pagalo": {
-      // El págalo (silueta): cuerpo pardo, alas abiertas, pico ganchudo.
-      const m = mat(color ?? 0x5a4a3a);
-      g.add(ref(ESF, m, [0, 0, 0], [0.18, 0.16, 0.5]));
-      g.add(ref(ESF, m, [0, 0.05, 0.28], [0.12, 0.12, 0.14]));
-      g.add(ref(CAJA, mat(0x222222), [0, 0.03, 0.38], [0.04, 0.04, 0.08]));
-      const alas = [-1, 1].map((s) => {
-        const a = new THREE.Group();
-        a.position.set(s * 0.08, 0.03, 0.02);
-        a.add(ref(CAJA, m, [s * 0.32, 0, 0], [0.62, 0.02, 0.2]));
-        a.add(ref(CAJA, mat(0xe8e0d0), [s * 0.5, 0.012, 0], [0.12, 0.01, 0.14]));
-        g.add(a);
-        return { a, s };
+      // El págalo antártico (forma propia, T20): cuerpo pardo de gaviota fuerte, cabeza con pico negro ganchudo,
+      // cola corta en cuña, patas negras; alas largas de dos tramos (brazo y mano) con la mancha blanca de las
+      // primarias, que baten. Largo 1 = del pico a la cola (52–55 cm: Wikipedia, «South polar skua»).
+      const m = mat(color ?? 0x6a5642);
+      const oscuro = mat(0x4a3a2c);
+      const negro = mat(0x18181a);
+      g.add(ref(ESF, m, [0, 0, 0], [0.22, 0.2, 0.62]));
+      g.add(ref(ESF, m, [0, 0.07, 0.3], [0.15, 0.15, 0.17]));
+      g.add(ref(CAJA, negro, [0, 0.055, 0.41], [0.045, 0.05, 0.1]));
+      g.add(ref(CAJA, negro, [0, 0.035, 0.46], [0.03, 0.06, 0.025], [0.5, 0, 0]));
+      for (const x of [-0.055, 0.055]) g.add(ref(ESF, negro, [x, 0.1, 0.35], [0.03, 0.03, 0.03]));
+      g.add(ref(CAJA, oscuro, [0, 0.01, -0.36], [0.16, 0.025, 0.16]));
+      for (const x of [-0.04, 0.04]) g.add(ref(CAJA, negro, [x, -0.1, -0.16], [0.02, 0.02, 0.1]));
+      const alas = [-1, 1].map((sg) => {
+        const brazo = new THREE.Group();
+        brazo.position.set(sg * 0.09, 0.04, 0.06);
+        brazo.add(ref(CAJA, m, [sg * 0.2, 0, 0], [0.4, 0.025, 0.2]));
+        const mano = new THREE.Group();
+        mano.position.set(sg * 0.4, 0, 0);
+        mano.add(ref(CAJA, oscuro, [sg * 0.2, 0, -0.03], [0.4, 0.02, 0.15]));
+        mano.add(ref(CAJA, mat(0xeee8dc), [sg * 0.1, 0.012, -0.02], [0.08, 0.01, 0.12]));
+        brazo.add(mano);
+        g.add(brazo);
+        return { brazo, mano, sg };
       });
       animar = (e) => {
-        for (const { a, s } of alas) a.rotation.z = s * 0.4 * Math.sin(e.desde * 5);
+        const posado = e.hace === "quieto";
+        for (const { brazo, mano, sg } of alas) {
+          brazo.rotation.z = posado ? sg * 0.25 : sg * 0.45 * Math.sin(e.desde * 5);
+          mano.rotation.z = posado ? sg * 0.3 : sg * 0.25 * Math.sin(e.desde * 5 - 0.6);
+        }
       };
+      break;
+    }
+    case "morena": {
+      // La morena (forma propia, T20): cuerpo de anguila sin aletas pectorales, alto y aplastado de lado, la aleta
+      // dorsal a lo largo del lomo, cabeza con la boca abierta y dientes; ondula en S. Largo 1 = del morro a la cola.
+      const m = mat(color ?? 0x4a5a32, { roughness: 0.5 });
+      const segs: THREE.Group[] = [];
+      const n = 12;
+      let padre: THREE.Object3D = g;
+      for (let i = 0; i < n; i++) {
+        const sg = new THREE.Group();
+        sg.position.z = i === 0 ? 0.45 : -1 / n;
+        const k = i / (n - 1);
+        const alto = 0.075 * (1 - 0.6 * k * k);
+        sg.add(ref(CAJA, m, [0, 0, -0.5 / n], [alto * 0.55, alto, 1.15 / n]));
+        sg.add(ref(CAJA, mat(0x6a7a40), [0, alto * 0.62, -0.5 / n], [0.01, alto * 0.35, 1.1 / n]));
+        if (i === 0) {
+          sg.add(ref(CAJA, m, [0, 0.012, 0.045], [0.042, 0.035, 0.07]));
+          sg.add(ref(CAJA, mat(0x3a4428), [0, -0.025, 0.04], [0.036, 0.018, 0.07], [0.35, 0, 0]));
+          for (const x of [-0.02, 0.02]) g.add(ref(ESF, mat(0xd8d060), [x, 0.03, 0.47], [0.014, 0.014, 0.014]));
+          sg.add(ref(CAJA, mat(0xf0eee0), [0, -0.005, 0.07], [0.03, 0.012, 0.01]));
+        }
+        padre.add(sg);
+        padre = sg;
+        segs.push(sg);
+      }
+      g.position.y = 0.05;
+      animar = (e) => {
+        const w = e.hace === "nadar" ? 0.35 : 0.08;
+        segs.forEach((sg, i) => (sg.rotation.y = w * Math.sin(e.desde * 3 - i * 0.6) * (i === 0 ? 0.3 : 1)));
+      };
+      break;
+    }
+    case "risco": {
+      // Un risco de roca con repisas: la de abajo a 0,35, la de en medio a 0,65 y la de arriba a 1 (de su tamaño), de
+      // fondo hacia atrás (−z); las cabras se ponen en las repisas (`en` con su altura).
+      const roca = mat(color ?? 0x7a746c);
+      const oscura = mat(0x5e5952);
+      g.add(ref(CAJA, roca, [0, 0.175, 0.05], [1, 0.35, 0.4]));
+      g.add(ref(CAJA, oscura, [0.05, 0.325, -0.25], [0.85, 0.65, 0.3]));
+      g.add(ref(CAJA, roca, [-0.1, 0.5, -0.5], [0.7, 1, 0.3]));
+      for (let i = 0; i < 7; i++) g.add(ref(CAJA, i % 2 ? roca : oscura, [-0.5 + rnd(i) * 1, 0.04 + rnd(i + 9) * 0.6, -0.1 - rnd(i + 3) * 0.5], [0.12 + rnd(i) * 0.1, 0.1, 0.1], [rnd(i) * 2, rnd(i + 1) * 2, 0]));
+      break;
+    }
+    case "madriguera": {
+      // Un montículo de tierra con la boca oscura hacia +z (la marmota, el zorro, la pika entre las piedras).
+      const tierra = mat(color ?? 0x7a6448);
+      g.add(ref(ESF, tierra, [0, 0, 0], [1, 0.45, 0.9]));
+      g.add(ref(CIL, mat(0x1a140e), [0, 0.1, 0.36], [0.3, 0.06, 0.26], [Math.PI / 2 - 0.35, 0, 0]));
+      for (let i = 0; i < 5; i++) g.add(ref(CAJA, mat(0x8a8278), [(rnd(i) - 0.5) * 0.9, 0.04, (rnd(i + 5) - 0.5) * 0.8], [0.09, 0.07, 0.08], [0, rnd(i) * 3, 0]));
+      break;
+    }
+    case "almiar": {
+      // El almiar de la pika: un montón de tallos y flores secos bajo una roca, que crece (escala) durante el verano.
+      const heno = [mat(0xa8a050), mat(0x8a9a48), mat(0xc0a860)];
+      for (let i = 0; i < 40; i++) {
+        const a = rnd(i) * Math.PI * 2;
+        const r = Math.sqrt(rnd(i + 40)) * 0.42;
+        const y = (0.5 - r) * 0.7 * rnd(i + 80);
+        g.add(ref(CAJA, heno[i % 3]!, [r * Math.cos(a), y + 0.03, r * Math.sin(a)], [0.018, 0.018, 0.3], [rnd(i + 3) - 0.5, a, rnd(i + 7) - 0.5]));
+      }
+      for (let i = 0; i < 6; i++) g.add(ref(ESF, mat(i % 2 ? 0xe0c040 : 0xb070c0), [(rnd(i + 9) - 0.5) * 0.5, 0.18, (rnd(i + 19) - 0.5) * 0.5], [0.05, 0.03, 0.05]));
+      g.add(ref(CAJA, mat(0x7a746c), [0, 0.5, -0.25], [0.9, 0.12, 0.5], [0.2, 0, 0.05]));
+      break;
+    }
+    case "hueso": {
+      // Un hueso largo (fémur o tibia de cabra): la caña y los dos extremos.
+      const m = mat(color ?? 0xece4d0, { roughness: 0.6 });
+      g.add(ref(CIL, m, [0, 0.06, 0], [0.09, 1, 0.09], [0, 0, Math.PI / 2]));
+      for (const x of [-0.5, 0.5]) {
+        g.add(ref(ESF, m, [x, 0.06, 0.03], [0.14, 0.12, 0.12]));
+        g.add(ref(ESF, m, [x, 0.06, -0.03], [0.14, 0.12, 0.12]));
+      }
+      animar = (e) => {
+        g.rotation.z = e.hace === "retorcerse" ? e.desde * 6 : 0;
+      };
+      break;
+    }
+    case "carcasa": {
+      // Un ungulado muerto de lado (una cabra o un yak): el cuerpo, las patas tiesas, la cabeza, las costillas al aire.
+      const pelo = mat(color ?? 0x8a7458);
+      const carne = mat(0x9a3a32);
+      g.add(ref(ESF, pelo, [0, 0.16, 0], [0.35, 0.32, 0.62]));
+      g.add(ref(ESF, carne, [0.12, 0.22, -0.02], [0.14, 0.2, 0.36]));
+      for (let i = 0; i < 6; i++) g.add(ref(CAJA, mat(0xe8dcc8), [0.17, 0.2, -0.15 + i * 0.06], [0.015, 0.2, 0.02], [0, 0, 0.3]));
+      g.add(ref(ESF, pelo, [0, 0.12, 0.42], [0.14, 0.14, 0.24]));
+      g.add(ref(CAJA, mat(0x3a3028), [-0.05, 0.18, 0.4], [0.03, 0.03, 0.2], [0.6, 0, 0.5]));
+      for (const z of [-0.22, 0.2]) for (const y of [0.06, 0.12]) g.add(ref(CAJA, pelo, [-0.3, y, z], [0.36, 0.035, 0.035], [0, 0, 0.15]));
+      break;
+    }
+    case "nido-palos":
+    case "nido-hierba": {
+      // El nido de palos (águila, buitre, quebrantahuesos: una plataforma de ramas forrada de lana) o la taza de hierba
+      // y musgo forrada de plumas (treparriscos, chova, paloma, ánsar, vencejo).
+      const palos = f === "nido-palos";
+      const m = mat(color ?? (palos ? 0x6a5236 : 0x8a8a52));
+      const n = palos ? 26 : 30;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        const r = palos ? 0.38 + 0.08 * rnd(i) : 0.36;
+        g.add(ref(palos ? CIL : CAJA, m, [r * Math.cos(a), (palos ? 0.06 : 0.1) + (i % 3) * 0.04, r * Math.sin(a)], palos ? [0.035, 0.6, 0.035] : [0.12, 0.08, 0.18], [Math.PI / 2, a + 0.6 * (rnd(i + 2) - 0.5), 0]));
+      }
+      g.add(ref(CIL, mat(palos ? 0xd8d0c0 : 0xeae4d8), [0, 0.05, 0], [0.6, 0.06, 0.6]));
+      break;
+    }
+    case "piedra": {
+      g.add(ref(ESF, mat(color ?? 0x8a8680, { roughness: 0.6 }), [0, 0.35, 0], [1, 0.7, 0.85]));
+      break;
+    }
+    case "almejas": {
+      // Almejas en el fango del fondo: valvas pares, unas cerradas y otras abiertas (vaciadas por la morsa).
+      const m = mat(color ?? 0xd8ccb4, { roughness: 0.5 });
+      const valva = new THREE.SphereGeometry(0.5, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+      g.add(ref(CIL, mat(0x5a5040), [0, 0.01, 0], [1.1, 0.02, 1.1]));
+      for (let i = 0; i < 12; i++) {
+        const x = (rnd(i) - 0.5) * 0.9;
+        const z = (rnd(i + 30) - 0.5) * 0.9;
+        const abierta = i % 3 === 0;
+        g.add(ref(valva, m, [x, 0.02, z], [0.12, 0.06, 0.09], [0, rnd(i) * 3, 0]));
+        g.add(ref(valva, m, [x + (abierta ? 0.1 : 0), abierta ? 0.02 : 0.03, z], [0.12, 0.06, 0.09], [abierta ? 0 : Math.PI, rnd(i) * 3, 0]));
+      }
+      break;
+    }
+    case "arbol": {
+      // Un pino del Himalaya (Pinus wallichiana): tronco y tres pisos de copa en cono. Mide 1 de alto.
+      g.add(ref(CIL, mat(0x5a4030), [0, 0.3, 0], [0.06, 0.6, 0.06]));
+      const verde = mat(color ?? 0x3a5a34);
+      const cono = new THREE.ConeGeometry(0.5, 1, 8);
+      for (let i = 0; i < 3; i++) g.add(ref(cono, verde, [0, 0.4 + i * 0.2, 0], [0.42 - i * 0.1, 0.3, 0.42 - i * 0.1]));
+      animar = (e) => {
+        g.rotation.z = e.hace === "ondear" ? 0.02 * Math.sin(e.desde * 1.3) : 0;
+      };
+      break;
+    }
+    case "enjambre": {
+      // Insectos que suben con el aire caliente (el plancton aéreo del vencejo): puntos oscuros que giran.
+      const m = mat(color ?? 0x2a2a24);
+      const n = 80;
+      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.02, 0.012, 0.03), m, n);
+      const d = new THREE.Object3D();
+      for (let i = 0; i < n; i++) {
+        d.position.set(rnd(i) - 0.5, rnd(i + 200) - 0.5, rnd(i + 400) - 0.5);
+        d.rotation.set(0, rnd(i) * 6, 0);
+        d.updateMatrix();
+        im.setMatrixAt(i, d.matrix);
+      }
+      g.add(im);
+      animar = (e) => {
+        g.rotation.y = e.desde * 0.6;
+        g.rotation.x = 0.2 * Math.sin(e.desde);
+      };
+      break;
+    }
+    case "liquen": {
+      // El liquen del reno (Cladonia) bajo la nieve escarbada: matas pálidas, ramificadas.
+      const m = mat(color ?? 0xc8c8a8);
+      for (let i = 0; i < 18; i++) g.add(ref(ESF, m, [(rnd(i) - 0.5) * 0.8, 0.04, (rnd(i + 30) - 0.5) * 0.8], [0.14, 0.08 + 0.05 * rnd(i + 3), 0.14]));
       break;
     }
   }

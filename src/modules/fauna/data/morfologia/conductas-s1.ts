@@ -409,11 +409,10 @@ const PETREL: Conducta[] = [
     fuente: real(`${W("Snow_petrel")}; ${W("Procellariiformes")}: aceite estomacal como defensa`), medio: "roca", duracion: 10,
     reparto: [
       actor("petrel", "adulto", [p(0, "incubar", [0, 0, 0], 0.6), p(3, "escupir", [0, 0, 0], 0.7), p(7, "alerta")]),
-      cosa("pagalo", "depredador", "pagalo", 1.6, [p(0, "nadar", [2.5, 1.5, 3.5], -2.4), p(3, "quieto", [1.1, 0.4, 1.4], -2.4), p(5, "nadar", [2.8, 1.6, 3.6], 0.7)], { nombre: "págalo antártico (silueta)" }),
+      cosa("pagalo", "depredador", "pagalo", 1.5, [p(0, "nadar", [2.5, 1.5, 3.5], -2.4), p(3, undefined, [1.1, 0.4, 1.4], -2.4), p(5, undefined, [2.8, 1.6, 3.6], 0.7)], { nombre: "págalo antártico (forma propia: alas de dos tramos con la mancha blanca)", mideFuente: real(`${W("South_polar_skua")}: 50–55 cm`) }),
       cosa("chorro", "otra-especie", "aceite", 0.6, [p(0, "quieto", [0.45, 0.15, 0.55], 0.7, { visible: false }), p(3.3, "latir", undefined, undefined, { visible: true }), p(5, undefined, undefined, undefined, { visible: false })]),
       cosa("nido", "nido", "nido-piedras", 0.6, fijo([0, 0, 0])),
     ],
-    pendiente: "el págalo es una silueta: no está en la librería",
   },
   {
     id: "pescar", especie: "petrel-niveo", categoria: "alimentacion", tambien: ["caza"], nombre: "Pesca entre los témpanos",
@@ -468,10 +467,9 @@ const PULPO: Conducta[] = [
     fuente: real(`${W("Octopus")}: tinta, cambio de color y huida a chorro`), medio: "roca", superficie: 7.5, duracion: 10,
     reparto: [
       actor("pulpo", "adulto", [p(0, "alerta", [0, 0.3, 0], 0), p(3, "amenaza", [0, 0.6, -0.4], 0), p(5, undefined, [0, 1.2, -3])]),
-      cosa("morena", "depredador", "pez", 4, [p(0, "nadar", [2.5, 0.5, 3], -2.5), p(3, "quieto", [0.8, 0.4, 1]), p(6, "nadar", [0.5, 0.6, 0.2], PI)], { nombre: "morena (silueta)", color: 0x4a5a3a }),
+      cosa("morena", "depredador", "morena", 4, [p(0, "nadar", [2.5, 0.5, 3], -2.5), p(3, "quieto", [0.8, 0.4, 1]), p(6, "nadar", [0.5, 0.6, 0.2], PI)], { nombre: "morena mediterránea (forma propia: anguila con su aleta dorsal y la boca abierta)", mideFuente: real(`${W("Mediterranean_moray")}: hasta 1,5 m; aquí 1 m`) }),
       cosa("tinta", "otra-especie", "tinta", 1.6, [p(0, "quieto", [0, 0.5, 0], 0, { visible: false }), p(3, "latir", undefined, undefined, { visible: true, escala: 0.4 }), p(5, undefined, undefined, undefined, { escala: 1.3 }), p(9, undefined, undefined, undefined, { visible: false })]),
     ],
-    pendiente: "la morena es una silueta: no está en la librería",
   },
   {
     id: "guarida", especie: "pulpo", categoria: "nido", nombre: "Tapa su guarida",

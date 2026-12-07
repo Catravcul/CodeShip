@@ -59,6 +59,8 @@ const actual = (): Morfologia => {
   return humano && m.plan === "insecto" ? humanoDe(m) : m;
 };
 let alto = 0;
+/** La altura del centro de la figura en reposo (T20: los pingüinos, erguidos, se cortaban por arriba). */
+let centroY = 0.45;
 
 document.body.innerHTML = "";
 document.body.style.cssText = "margin:0;overflow:hidden;background:#0e141b;font-family:system-ui,sans-serif;color:#eef2f5;touch-action:none";
@@ -174,7 +176,7 @@ function encuadrar(centro: THREE.Vector3, radio: number, agua = false): void {
   const fovH = 2 * Math.atan(Math.tan(fov / 2) * camera.aspect);
   const r = radio / Math.sin(Math.min(fov, fovH) / 2);
   rMax = Math.max(12, r * 2);
-  orb.r = Math.min(rMax, Math.max(1.2, r * 0.8));
+  orb.r = Math.min(rMax, Math.max(1.2, r * 0.9));
   // Bajo el agua se mira más de lado, para ver a través de la superficie.
   orb.ph = agua ? 1.42 : 1.1;
   mira.copy(centro);
@@ -292,6 +294,7 @@ function mostrar(): void {
     // Lo que no cabe (los brazos del pulpo, las alas): la cámara se aleja hasta verlo entero.
     const caja = new THREE.Box3().setFromObject(fig.root);
     const radio = caja.getBoundingSphere(new THREE.Sphere()).radius;
+    centroY = Math.max(0.45, caja.getCenter(new THREE.Vector3()).y);
     rMax = Math.max(12, radio * 3);
     orb.r = Math.min(rMax, Math.max(orb.r > 12 ? 7 : orb.r, humano ? alto * 3.4 : 0, radio * 2.3));
     Object.assign(sol.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 });
@@ -443,7 +446,7 @@ renderer.setAnimationLoop(() => {
   } else {
     if (fig && humano) fig.aplicar(poseTarea(fig.m, tarea, t));
     else fig?.animar(gesto, t);
-    mira.y += ((humano ? alto * 0.5 : 0.45) + (fig?.altura ?? 0) - mira.y) * (pausa === null ? 0.08 : 1);
+    mira.y += ((humano ? alto * 0.5 : centroY) + (fig?.altura ?? 0) - mira.y) * (pausa === null ? 0.08 : 1);
   }
   ponCamara();
   renderer.render(scene, camera);

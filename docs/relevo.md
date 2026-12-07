@@ -184,6 +184,20 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `grav.takeOff`, marcha x9 y `flyKeys(true, false)` hasta ~815 m, `look(3.14, 1)`.
 - **Procesos:** ninguno corriendo.
 
+## Relevo 2026-12-07 — T13 animaciones de la iniciación (S1)
+
+- **Rama / worktree:** `t13-iniciacion-animaciones` en `../codeship-t13-iniciacion-animaciones` (PR #68 hacia `integracion`, sin fusionar).
+- **Pedido de Berón (12:41):** fila T13 de [plan-2026-12-07.md](plan-2026-12-07.md); hecho en
+  [design/santuario1.md](design/santuario1.md) n.º 145 (causas y arreglo).
+- **Pendiente:** (1) de pie, Doménica flota 8 cm en todos los niveles: su figura se escala a 0,92 en `avatar.root`,
+  pero la altura de la cadera de las poses (`rootY` 0,95) no se escala con ella (`CUERPO["de-pie"]`); en la iniciación
+  se compensa con la `y` de cada sitio, en el resto no (arreglarlo en la figura cambia las estaciones del gimnasio:
+  medirlas de nuevo). (2) En la mesa del médico, con la escala de interiores a 1,5 la mesa mide 1,05 m de fondo: el
+  apretón de manos del paso 5 queda con aire entre las manos. (3) Los papeles del otro no cambian de sitio por paso
+  (el médico no rodea la camilla para la espalda): `SimReto.roles` solo tiene un `front`.
+- **Cómo seguir:** `npx vitest run src/modules/sanctuary-one/data/iniciacion.test.ts
+  src/adapters/three/interior/iniciacion-sitios.test.ts`; en vivo: partida nueva del 1, `codeshipS1.iniciacion = new
+  Set([...ids hasta el paso])`, `codeshipS1.body` junto a su cosa y el botón naranja (o `codeshipS1.iniciacionAqui().run()`).
 ## Relevo 2026-12-07 — T12 pulpo-nacimiento
 
 - **Rama / worktree:** `t12-pulpo-nacimiento` (PR #66 hacia `integracion`, sin fusionar).
@@ -211,4 +225,36 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/application/maestros.test.ts src/modules/fauna/data/morfologia`;
   si cambia la morfología, `ESCRIBE_VRKSASANA=1 npx vitest run insecto-humano`; en vivo `codeshipS3.setHour(9)`,
   `codeshipS3.putAt(9000, 0.5, 9030)`, `codeshipS3.look(Math.PI, 0)`; `codeshipS3.biome.maestros.on = false` compara con antes.
+- **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-07 14:30 — T16 Vía Láctea en los muros
+
+- **Rama / worktree:** `t16-via-lactea-muros` en `../codeship-t16-via-lactea-muros` (PR #69 hacia `integracion`, sin fusionar).
+- **Pedido de Berón (13:15):** fila T16 de [plan-2026-12-07.md](plan-2026-12-07.md).
+- **Hecho:** un solo cielo de la greca (172 m) al vértice: `data/cielo-nave.ts` (`DOME`, `domePoint`, `galaxyDome`,
+  la Vía Láctea en años luz, flechas con la longitud galáctica) y `s3-wall-art.ts` `buildSky` (galaxia en un lienzo,
+  sistemas en otro, estrellas como puntos); paneles solo hasta la greca (`s3-mountain.ts`); la celda flota a media
+  altura (`pupa-abeja.ts` `celdaPlan`, `bajadaAbeja`). Docs: montana-hueca «El cielo», pupa-abeja, santuario3-estructura.
+- **Pendiente / para Berón:** la pared de estación (con sus respiraderos) **entre los murales**, bajo la greca, sigue:
+  preguntar si también se quita o se cambia por pared lisa; de cerca (muelles) el lienzo de la galaxia se ve blando cerca
+  de los muros (2048 px para 160°): las estrellas nítidas son los puntos. La patrulla «vigilar» de la abeja (T8, radio
+  220 m bajo el techo) pasa a ~180 m de las copas: no se cambió.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/{cielo-nave,muros-nave,pupa-abeja,inventario}.test.ts
+  src/adapters/three/s3-mountain.test.ts`; en vivo `codeshipS3.placeAt("entrenamiento:pupa:mirador")`, `look(3.14, 1.5)`
+  (el cénit); `codeshipS3.abeja.k = 0.75` (la pupa en la celda).
+- **Procesos:** ninguno corriendo (el vite del 5216 parado).
+- **Ojo:** el mundo es dextrógiro con y arriba: visto desde abajo con el muro norte (z+) arriba, el muro este (x+) queda a
+  la **derecha**; el lienzo del cielo se dibuja con x a la derecha y se lee sin espejo (la gorra de T5 salía en espejo).
+
+
+## Relevo 2026-12-07 — T17 rendimiento-nave (PR #70)
+
+- **Rama / worktree:** `t17-rendimiento-nave` en `../codeship-t17-rendimiento-nave`, PR #70 hacia `integracion`, sin fusionar.
+- **Hecho:** racimos con nivel de detalle, entrenadores lejanos fundidos y solo los del lugar dibujado, `openGrid` rápido,
+  sombreadores de la nave durante la carga, resolución dinámica; presupuesto `tools/rendimiento-nave.mjs` (400 llamadas,
+  1 M triángulos). Peor vista 484 → 295 llamadas, 1,32 → 0,93 M triángulos ([design/rendimiento-nave.md](design/rendimiento-nave.md)).
+- **Pendiente:** probar en el iPhone de Berón el búfer de profundidad logarítmico (sospechoso n.º 1 en GPU de Apple);
+  T11: fauna lejana a menos frecuencia (`biome.update` hasta 11 ms); carteles en atlas; carga fuera de la nave
+  (`filledHoles`, `carpetStations`, sendas).
+- **Cómo seguir:** `npx vite build --base=./ && npx vite preview --port 4173`, luego `node tools/rendimiento-nave.mjs --shots`.
 - **Procesos:** ninguno corriendo.

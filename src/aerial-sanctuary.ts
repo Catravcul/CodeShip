@@ -52,6 +52,8 @@ import { buildFixtures } from "./adapters/three/s3-fixtures";
 import { buildMountain, isClearWater } from "./adapters/three/s3-mountain";
 import { buildS1Scene } from "./adapters/three/s1-models";
 import { buildGiantTrees } from "./adapters/three/s3-giant-trees";
+import { warmUp } from "./adapters/three/precalentar";
+import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
 import { CarpetStations } from "./ui/carpet-stations";
 import { carpetTravel } from "./ui/carpet-travel";
@@ -118,6 +120,8 @@ const pads = L.islands.map((i) => i.pad);
 // --- The scene ------------------------------------------------------------------------------------------------------
 const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+/** Fewer pixels before fewer frames on a phone that cannot keep up (resolucion-dinamica.ts, T17). */
+const dynRes = new DynamicResolution(renderer);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.domElement.className = "s3-canvas";
 root.appendChild(renderer.domElement);
@@ -158,7 +162,8 @@ inside.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.fil
 // Sanctuary 1's buildings, drawn by sanctuary 1's own code (its lake is its sea round them).
 inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true }, merge: true }).root);
 // The colossal trees, columns up to the roof (s3-giant-trees.ts): bark over their trunks, roots and crowns.
-inside.add(buildGiantTrees(L.hollow.trees));
+const giantTrees = buildGiantTrees(L.hollow.trees);
+inside.add(giantTrees);
 const parts = buildProps(L);
 for (const o of [...parts.root.children]) (inHall(o.position.x, o.position.z) ? inside : outside).add(o);
 /** Where she is drawn: «fuera» (the islands) or «dentro» (the hall). */
@@ -210,7 +215,8 @@ const COLORS: Record<string, number> = { PolarSkua: 0x6b5a48, CapePetrel: 0xf0f0
 for (const s of AIR_BIRDS)
   for (let i = 0; i < s.count; i++) {
     const b = bird(s.wingspanM, COLORS[s.id] ?? 0xffffff);
-    scene.add(b.group);
+    // Sky birds: outside only (in the hall they were still drawn, fogged, behind its walls: T17).
+    outside.add(b.group);
     const n = birds.length;
     birds.push({ g: b.group, wings: b.wings, phase: n * 1.7, speed: 9 + (n % 3), r: BIRD_HOME.value.radius * (0.6 + 0.1 * (n % 5)), y: 40 + 12 * n, far: s.id === "WanderingAlbatross" });
   }
@@ -1897,6 +1903,7 @@ function frame(now: number): void {
   // rAF can hand a time a little before the first `last`: never a negative step.
   const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
   last = now;
+  dynRes.frame(now);
   // Inside a microcosm: only it moves and is drawn (the sanctuary waits as it was).
   if (microHost.frame(dt)) {
     if (!leaving) requestAnimationFrame(frame);
@@ -1966,6 +1973,8 @@ function frame(now: number): void {
   }
   const due = autoSave.due(clock);
   if (due) saveNow(due);
+  if (place === "dentro") giantTrees.update(camera.position);
+  crowd.lod(camera.position, (x, z) => inHall(x, z) === (place === "dentro"));
   renderer.render(scene, camera);
   if (frameStats) {
     frameStats.calls = renderer.info.render.calls;
@@ -1989,6 +1998,8 @@ window.addEventListener("keydown", (e) => {
   if (e.code === "KeyV" && !e.repeat && !(e.target as HTMLElement).closest("input, textarea")) toggleView();
 });
 say("Campus de la montaña: empieza la iniciación. Muévete con el joystick; las misiones están en «+» del mando y la flecha te guía", 6);
+// The hall's shaders, made behind the loading screen (precalentar.ts, T17).
+void warmUp(renderer, inside, camera, [hemi, sun], new THREE.Fog(HALL_SKY, 900, 3600));
 requestAnimationFrame(frame);
 
 // Test hook for the experience suite (only in dev builds or with `?prueba`) (tools/experiencia/s3-recorrido.mjs) and the QA cases.

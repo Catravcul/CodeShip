@@ -18,9 +18,16 @@ export interface FloorWayOptions {
 
 type P = { readonly x: number; readonly z: number };
 
-export function floorWay(floors: readonly Rect[], things: readonly Rect[], from: P, to: P, o: FloorWayOptions = {}): P[] | undefined {
-  const c = o.cell ?? 0.5;
-  const r = o.body ?? 0.4;
+/** The 8 neighbours of a cell (built once: not an array per cell visited). */
+const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
+
+/**
+ * The grid over the floors (`c` m cells, column-major: cell (i, k) is `i * nz + k`): a cell is open if its middle is on
+ * a floor, half a body (`r`) round it is on a floor too (not across the outer edge) and it is off every thing grown by
+ * `r`. A cell `r` inside one floor needs no more looking (T17: the hall's long wall floors, 58 rectangles and 165 000
+ * cells, took a second a way; now only the cells by an edge are looked at against every floor).
+ */
+export function openGrid(floors: readonly Rect[], things: readonly Rect[], c: number, r: number): { x0: number; z0: number; nx: number; nz: number; open: Uint8Array } | undefined {
   if (!floors.length) return undefined;
   const x0 = Math.min(...floors.map((f) => f.x0));
   const z0 = Math.min(...floors.map((f) => f.z0));
@@ -28,26 +35,33 @@ export function floorWay(floors: readonly Rect[], things: readonly Rect[], from:
   const nz = Math.ceil((Math.max(...floors.map((f) => f.z1)) - z0) / c);
   if (nx <= 0 || nz <= 0 || nx * nz > 4e6) return undefined;
   const open = new Uint8Array(nx * nz);
+  // 2: open and a body's half inside one floor (sure); 1: open, by an edge (to be looked at).
   const cx = (i: number) => x0 + (i + 0.5) * c;
   const cz = (k: number) => z0 + (k + 0.5) * c;
+  const e = 1e-6;
   // A cell is open if its middle is on a floor, a body's half in from the floor's outer edge (not across the seam of two).
   for (const f of floors) {
     for (let i = Math.max(0, Math.floor((f.x0 - x0) / c)); i < Math.min(nx, Math.ceil((f.x1 - x0) / c)); i++)
       for (let k = Math.max(0, Math.floor((f.z0 - z0) / c)); k < Math.min(nz, Math.ceil((f.z1 - z0) / c)); k++) {
         const x = cx(i);
         const z = cz(k);
-        if (x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1) open[i * nz + k] = 1;
+        if (x >= f.x0 && x <= f.x1 && z >= f.z0 && z <= f.z1) {
+          const q = i * nz + k;
+          if (x - r >= f.x0 - e && x + r <= f.x1 + e && z - r >= f.z0 - e && z + r <= f.z1 + e) open[q] = 2;
+          else if (!open[q]) open[q] = 1;
+        }
       }
   }
-  const onFloor = (x: number, z: number) => floors.some((f) => x >= f.x0 - 1e-6 && x <= f.x1 + 1e-6 && z >= f.z0 - 1e-6 && z <= f.z1 + 1e-6);
+  const onFloor = (x: number, z: number) => floors.some((f) => x >= f.x0 - e && x <= f.x1 + e && z >= f.z0 - e && z <= f.z1 + e);
   for (let i = 0; i < nx; i++)
     for (let k = 0; k < nz; k++) {
       const q = i * nz + k;
-      if (!open[q]) continue;
+      if (open[q] !== 1) continue;
       const x = cx(i);
       const z = cz(k);
       if (!onFloor(x - r, z) || !onFloor(x + r, z) || !onFloor(x, z - r) || !onFloor(x, z + r)) open[q] = 0;
     }
+  for (let q = 0; q < open.length; q++) if (open[q]) open[q] = 1;
   for (const t of things)
     for (let i = Math.max(0, Math.floor((t.x0 - r - x0) / c)); i < Math.min(nx, Math.ceil((t.x1 + r - x0) / c)); i++)
       for (let k = Math.max(0, Math.floor((t.z0 - r - z0) / c)); k < Math.min(nz, Math.ceil((t.z1 + r - z0) / c)); k++) {
@@ -55,6 +69,17 @@ export function floorWay(floors: readonly Rect[], things: readonly Rect[], from:
         const z = cz(k);
         if (x > t.x0 - r && x < t.x1 + r && z > t.z0 - r && z < t.z1 + r) open[i * nz + k] = 0;
       }
+  return { x0, z0, nx, nz, open };
+}
+
+export function floorWay(floors: readonly Rect[], things: readonly Rect[], from: P, to: P, o: FloorWayOptions = {}): P[] | undefined {
+  const c = o.cell ?? 0.5;
+  const r = o.body ?? 0.4;
+  const grid = openGrid(floors, things, c, r);
+  if (!grid) return undefined;
+  const { x0, z0, nx, nz, open } = grid;
+  const cx = (i: number) => x0 + (i + 0.5) * c;
+  const cz = (k: number) => z0 + (k + 0.5) * c;
   const cellOf = (p: P) => ({ i: Math.min(nx - 1, Math.max(0, Math.floor((p.x - x0) / c))), k: Math.min(nz - 1, Math.max(0, Math.floor((p.z - z0) / c))) });
   /** The open cell nearest to a point (within `max` m), or none. */
   const nearestOpen = (p: P, max: number): number | undefined => {
@@ -91,7 +116,7 @@ export function floorWay(floors: readonly Rect[], things: readonly Rect[], from:
     }
     const i = Math.floor(q / nz);
     const k = q % nz;
-    for (const [di, dk] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+    for (const [di, dk] of STEPS) {
       const a = i + di;
       const b = k + dk;
       if (a < 0 || b < 0 || a >= nx || b >= nz) continue;

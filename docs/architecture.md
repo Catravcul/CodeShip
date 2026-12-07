@@ -16,6 +16,7 @@ dominio importe adaptadores.
 | `npm run lint:arch` | Capas |
 | `npm run qa:check`, `npm run check:docs` | Catálogo de recorridos PX y documentos-contrato |
 | `npm run experiencia` | Recorridos de jugador con Playwright (iPhone 13), `tools/experiencia/` |
+| `node tools/rendimiento-nave.mjs` | Presupuesto de la nave del santuario 3 en vivo (sobre el build; [design/rendimiento-nave.md](design/rendimiento-nave.md)) |
 | `npx vite build --base=./` | Build para la web de pruebas |
 
 ## Entradas

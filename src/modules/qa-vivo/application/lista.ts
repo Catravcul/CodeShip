@@ -21,7 +21,7 @@ const SISTEMAS: Readonly<Record<string, string>> = {
   republica: "Microcosmos de la República (Calípolis)",
   liceo: "Microcosmos del Liceo de Aristóteles (la Ética)",
   "pulpo-miembro": "El pulpo gigante: nace, sale al mar, aprende y su jornada",
-  "abeja-miembro": "La abeja gigante del santuario 3: nace en su celda bajo la punta, baja a su posadero, aprende y su jornada",
+  "abeja-miembro": "La abeja gigante del santuario 3: nace en su celda, que flota en el centro de la pirámide, baja a su posadero, aprende y su jornada",
   castillos: "Castillos de la cima de la Residencia (escaleras, redes, aposentos)",
   toboganes: "Toboganes reales de los castillos",
   "guerra-almohadas": "Guerra de almohadas con tesoros",

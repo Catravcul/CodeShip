@@ -8,8 +8,8 @@ import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { FiguraMorfologica } from "./morfologia";
 
 /**
- * The giant bees living in sanctuary 3 (domain/abeja-miembro.ts, Berón 2026-12-07): each born in the cell under the
- * apex, flown down to her perch on the island, learning there, then going about her jornada: asleep clinging under her
+ * The giant bees living in sanctuary 3 (domain/abeja-miembro.ts, Berón 2026-12-07): each born in the cell floating at
+ * the pyramid's middle, flown down to her perch on the island, learning there, then going about her jornada: asleep clinging under her
  * cell, on watch in circles under the roof, pollinating the colossal trees' flowers one tree after another, carrying
  * loads between her perch and the shore's docks, dancing on her perch. Drawn with the morphology library's worker of
  * Apis cerana (fauna/data/morfologia, its blocks and gestures), at her size; her gesture shows what she does.
@@ -64,7 +64,7 @@ export class AbejasVivas {
     const rest = this.reposo();
     switch (t.que) {
       case "dormir":
-        // Clinging under her cell's mouth, at the apex.
+        // Clinging under her cell's mouth, at the pyramid's middle.
         return { x: C.x, y: C.top - C.h - 0.35 * L, z: C.z, yaw: a.n, que: t.que };
       case "aprender":
       case "comer":

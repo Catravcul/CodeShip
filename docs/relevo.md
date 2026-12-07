@@ -89,3 +89,16 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   los ganchos `codeshipS1.microAt(0|1)`, `codeshipS1.iniciacionAqui()`, `micro.openReto(id)`, `micro.teleport(x, z)`.
 - **Procesos:** ninguno corriendo.
 - **Ojo:** las partidas guardadas antes de la iniciación cuentan como iniciadas; para verla, partida nueva.
+
+## Relevo 2026-12-07 11:40 — plan del santuario 3, la abeja y los microcosmos
+
+- **Rama / worktree:** el plan en `integracion`; cada tarea, su rama y worktree (ver el plan).
+- **Pedido de Berón:** mensaje del 2026-12-07 11:10, repartido en [plan-2026-12-07.md](plan-2026-12-07.md) (T1–T11, con
+  archivos propios, dependencias y estado).
+- **Hecho antes:** iniciación completa y el Liceo (PR #49); el pulpo gigante miembro (PR #50).
+- **Pendiente:** todo el plan; la ola 1 se reparte a agentes en worktrees.
+- **Cómo seguir:** abrir el plan, coger una fila ⬜ cuyas dependencias estén 🟩, marcarla 🟨 y seguir «Cómo se trabaja
+  cada tarea». Al acabar, fila 🟩 con el PR.
+- **Procesos:** ninguno corriendo.
+- **Ojo:** el santuario 3 tiene inventario (`aerial-sanctuary/data/inventario.test.ts`): quitar algo pedido por Berón se
+  hace en el código, en [santuario3-estructura.md](design/santuario3-estructura.md) («Retirado») y en el inventario a la vez.

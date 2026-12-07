@@ -17,3 +17,14 @@ export function gearShift(g: Gear, dir: 1 | -1): Gear {
 export function runGearMs(sprintMs: number, g: Gear): number {
   return sprintMs * g;
 }
+
+/** Where she moves: on foot, in the water or in the air. */
+export type Medium = "suelo" | "agua" | "aire";
+
+/**
+ * The name of the pad's B (Berón 2026-12-07: «al nado le falta su versión de correr… ¿en nado existe una palabra
+ * propia? ¿o lo llamamos acelerar?»): «Correr» on foot; swimming (one says sprint) and flying, «Acelerar».
+ */
+export function runWord(m: Medium): "Correr" | "Acelerar" {
+  return m === "suelo" ? "Correr" : "Acelerar";
+}

@@ -22,8 +22,8 @@ export interface AbejaState {
 
 /**
  * Sanctuary 3's giant bee (docs/design/pupa-abeja.md; Berón 2026-12-07: «la abeja gigante debe seguir la lógica del
- * pulpo»), wired with one line each into aerial-sanctuary.ts as sanctuary 1 wires its octopus: the cell under the
- * pyramid's apex and its clock (domain/abeja.ts, drawn by s3-bee-pupa.ts); each bee born of it, once landed on her perch,
+ * pulpo»), wired with one line each into aerial-sanctuary.ts as sanctuary 1 wires its octopus: the cell floating at the
+ * pyramid's middle and its clock (domain/abeja.ts, drawn by s3-bee-pupa.ts); each bee born of it, once landed on her perch,
  * a member of the sanctuary (domain/abeja-miembro.ts, drawn by s3-abeja.ts) who learns on her perch with the orange
  * «Enseñar a la abeja…» button (data/abeja-lecciones.ts) and then has her own jornada.
  */
@@ -78,7 +78,7 @@ export class S3Abeja {
     if (beeLanded(before, this.k)) {
       const n = this.abejas.length + 1;
       this.abejas = [...this.abejas, { n, nacido: days, lecciones: [] }];
-      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ha salido de su celda en la punta y ha bajado a su posadero de la isla. Es un bebé: enséñale a hablar, a dibujar y sus tareas de abeja`, 9);
+      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ha salido de su celda, que flota en el centro de la pirámide, y ha bajado a su posadero de la isla. Es un bebé: enséñale a hablar, a dibujar y sus tareas de abeja`, 9);
     }
     const t = performance.now() / 1000;
     const look = this.cellView.update(this.k, t);
@@ -98,7 +98,7 @@ export class S3Abeja {
     const C = camera.position;
     const underCell = Math.hypot(C.x - P.cell.x, C.z - P.cell.z) < 3 * P.cell.r && C.y > P.cell.top - 4 * P.cell.h;
     const wait = nextBeeEggIn(this.k, minutes);
-    const cell = by || underCell ? (wait !== undefined ? `Celda de la abeja · vacía: otro huevo en ${Math.ceil(wait / 60)} min` : `Celda de la abeja, en la punta · ${look.stage.label}`) : "";
+    const cell = by || underCell ? (wait !== undefined ? `Celda de la abeja · vacía: otro huevo en ${Math.ceil(wait / 60)} min` : `Celda de la abeja, flotando en el centro de la pirámide · ${look.stage.label}`) : "";
     const text = [cell, this.near ? this.line(this.near.a) : ""].filter(Boolean).join(" · ");
     if (this.tag.textContent !== text) this.tag.textContent = text;
     this.tag.classList.toggle("hidden", !text);

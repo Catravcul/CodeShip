@@ -33,7 +33,8 @@ export type V3 = readonly [number, number, number];
 /** El cuerpo de la especie: decide qué huesos tiene y cómo se mueve. */
 /** «insecto-humano»: un insecto erguido sobre su último par de patas, con las otras como brazos (`insecto-humano.ts`). */
 /** «cefalopodo»: un pulpo, sin huesos: manto, cabeza y ocho brazos de segmentos blandos (`pulpo.ts`). */
-export type Plan = "insecto" | "cetaceo" | "pinnipedo" | "cuadrupedo" | "ave" | "insecto-humano" | "cefalopodo";
+/** «insecto-fase»: la larva, la pupa o la ninfa de un insecto de la nave (`insecto-fases.ts`); su adulto, en `fase.de`. */
+export type Plan = "insecto" | "cetaceo" | "pinnipedo" | "cuadrupedo" | "ave" | "insecto-humano" | "cefalopodo" | "insecto-fase";
 
 /**
  * Qué es cada hueso (los gestos mueven por papel, y las pruebas cuentan las piezas). Insectos: los segmentos del eje,
@@ -59,6 +60,11 @@ export type Rol =
   // T19b (santuario3-*.ts): cuernos por tramos, plumas de vuelo y de la cola una a una, el patagio de la ardilla voladora
   | "cuerno" | "pluma" | "patagio"
   // Lo que es solo aspecto (bandas, manchas, pliegues): sigue a su padre, sin articulación propia.
+  // Lo propio de algunos vertebrados (T19a): cuernos y cornamentas, colmillos, pezuñas
+  | "cuerno" | "colmillo" | "pezuna"
+  // Larvas, pupas y ninfas (insecto-fases.ts): falsas patas de las orugas, la máscara de la ninfa de libélula, el
+  // osmeterio de la oruga del Apolo, el capullo de seda
+  | "falsa-pata" | "mascara" | "osmeterio" | "capullo"
   | "adorno";
 
 export interface Hueso {
@@ -129,6 +135,23 @@ export interface Movimiento {
   readonly saltaAlAcecho?: boolean;
   /** T19b: las alas al planear: diedro (rad, las puntas arriba, como el águila) y barrido de la mano atrás (el vencejo, en hoz). */
   readonly planeo?: { readonly diedro: number; readonly barrido: number };
+  /**
+   * Cómo hace sus gestos, si no es lo de su plan (T19a): «salto» (la liebre: las traseras juntas), «bamboleo» (los
+   * pingüinos erguidos), «cuatro-aletas» (la morsa gira las traseras bajo el cuerpo); en alerta, «erguirse» (la liebre
+   * sobre las traseras), «cornear» (el buey almizclero baja los cuernos), «colmillos» (la morsa alza la cabeza).
+   */
+  readonly estilo?: { readonly andar?: "salto" | "bamboleo" | "cuatro-aletas"; readonly alerta?: "erguirse" | "cornear" | "colmillos" };
+}
+
+/** La fase de un insecto antes de adulto (insecto-fases.ts). */
+export interface Fase {
+  /** El id del adulto (insectos-nave.ts). */
+  readonly de: string;
+  readonly etapa: "larva" | "pupa" | "ninfa";
+  /** Metamorfosis completa (huevo, larva, pupa, adulto) o incompleta (huevo, ninfas, adulto). */
+  readonly desarrollo: "completo" | "incompleto";
+  /** El tipo de larva (ápoda, eruciforme, escarabeiforme, campodeiforme) o de pupa (exarata, obtecta, coartada). */
+  readonly tipo: string;
 }
 
 /** Una medida de la especie con su fuente (la ficha de la galería y el documento). */
@@ -153,6 +176,8 @@ export interface Morfologia {
   readonly movimiento: Movimiento;
   /** Las proporciones y piezas, cada una con su fuente. */
   readonly medidas: readonly Medida[];
+  /** Solo las larvas, pupas y ninfas (plan «insecto-fase»). */
+  readonly fase?: Fase;
 }
 
 /** El lado como sufijo de un id. */

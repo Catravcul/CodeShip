@@ -7,6 +7,7 @@ import { shortestWay, nearestPoint, type WayPoint } from "@modules/aerial-sanctu
 import { leaveFor, whereAt, type Whereabouts } from "@modules/aerial-sanctuary/domain/roster";
 import { BOARD_HOURS_PER_REAL_S } from "@core/board-time";
 import { CubeFigure } from "./interior/figure";
+import { FarFigure } from "./figura-lejana";
 import { GRAVITY_CONTROL } from "@modules/aerial-sanctuary/domain/gravity-control";
 import { textSign } from "./interior/sign";
 import type { Actor } from "./s3-stage";
@@ -46,9 +47,13 @@ interface Walker {
   out?: readonly { x: number; y: number; z: number }[];
 }
 
+const farAt = new THREE.Vector3();
+
 export class TrainerCrowd {
   readonly root = new THREE.Group();
   private readonly walkers: Walker[] = [];
+  /** Each trainer's merged double, drawn when the camera is far (figura-lejana.ts). */
+  private readonly far: { f: FarFigure; rig: THREE.Group }[] = [];
   /** Walking metres between two of a trainer's places (by key), measured once on the paths. */
   private readonly metres = new Map<string, number>();
 
@@ -71,6 +76,8 @@ export class TrainerCrowd {
       sign.position.y = t.heightM + 0.45;
       rig.add(sign);
       this.root.add(rig);
+      // Far off, the figure merged in one draw call (figura-lejana.ts, T17).
+      this.far.push({ f: new FarFigure(fig.root, rig), rig });
       return { who: t, actor: { rig, fig }, key: "", path: [], i: 0, face: 0, stride: 0, lent: false };
     };
     for (const t of people) {
@@ -158,6 +165,18 @@ export class TrainerCrowd {
   /** The board clock jumped ahead: the trainers do not walk the hours that passed. */
   jumped(): void {
     this.settle = true;
+  }
+
+  /**
+   * Each trainer jointed near the camera, merged far (T17: some twenty draw calls each → one); and only those in the
+   * place drawn (`shown`: inside the hall or out on the islands), never one behind the mountain's walls.
+   */
+  lod(cam: THREE.Vector3, shown: (x: number, z: number) => boolean): void {
+    for (const { f, rig } of this.far) {
+      rig.getWorldPosition(farAt);
+      rig.visible = shown(farAt.x, farAt.z);
+      if (rig.visible) f.update(cam, farAt);
+    }
   }
 
   update(dt: number, hour: number): void {

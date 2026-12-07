@@ -8,7 +8,9 @@ import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
 import { model } from "@modules/sanctuary-one/data/catalog";
 
 const insectos = MORFOLOGIAS.filter((m) => m.plan === "insecto");
-const vertebrados = MORFOLOGIAS.filter((m) => m.plan !== "insecto" && m.plan !== "cefalopodo");
+const vertebrados = MORFOLOGIAS.filter((m) => m.plan !== "insecto" && m.plan !== "cefalopodo" && m.plan !== "insecto-fase");
+/** Las pupas no comen ni andan (insecto-fases.ts, con su propia prueba). */
+const comen = MORFOLOGIAS.filter((m) => m.fase?.etapa !== "pupa");
 const n = (m: Morfologia, rol: Rol): number => m.esqueleto.filter((h) => h.rol === rol).length;
 const de = (m: Morfologia, id: string): Hueso => {
   const h = m.esqueleto.find((x) => x.id === id);
@@ -165,7 +167,7 @@ describe("vertebrados: el esqueleto", () => {
 
 describe("gestos: andar, volar, nadar, comer, alerta, calma", () => {
   it("cada especie tiene comer, alerta y calma, y una forma de moverse", () => {
-    for (const m of MORFOLOGIAS) {
+    for (const m of comen) {
       for (const g of ["comer", "alerta", "calma"] as const) expect(m.movimiento.gestos, m.id).toContain(g);
       expect(m.movimiento.gestos.some((g) => g === "andar" || g === "nadar" || g === "volar"), m.id).toBe(true);
     }
@@ -233,7 +235,7 @@ describe("gestos: andar, volar, nadar, comer, alerta, calma", () => {
   });
 
   it("comer mueve la boca: mandíbulas, probóscide o la mandíbula de los vertebrados", () => {
-    for (const m of MORFOLOGIAS) {
+    for (const m of comen) {
       const bocas = m.esqueleto.filter((h) => ["mandibula-insecto", "proboscide", "mandibula", "pico"].includes(h.rol) && h.rango);
       expect(bocas.length, m.id).toBeGreaterThan(0);
       const mueve = T.some((t) => bocas.some((h) => (pose(m, "comer", t).giro[h.id] ?? [0, 0, 0]).some((v) => Math.abs(v) > 0.05)));

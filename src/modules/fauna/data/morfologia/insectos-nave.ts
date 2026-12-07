@@ -31,7 +31,8 @@ const mov = (o: { gestos?: Movimiento["gestos"]; paso: number; aleteo?: [number,
 const P3 = (a: Pata, b: Pata = a, c: Pata = b): readonly [Pata, Pata, Pata] => [a, b, c];
 const med = (que: string, fuente: Fuente): Medida => ({ que, fuente });
 
-const SPECS: readonly InsectoSpec[] = [
+/** Las fichas de los adultos (también para sus ninfas y pupas exaratas, insecto-fases.ts). */
+export const SPECS: readonly InsectoSpec[] = [
   {
     id: "abeja", nombre: "Abeja melífera asiática", latin: "Apis cerana", orden: "Hymenoptera",
     largo: largo(0.011, real(`${W("Apis_cerana")}: obreras de unos 10–11 mm`)),

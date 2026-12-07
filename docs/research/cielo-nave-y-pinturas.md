@@ -71,6 +71,15 @@ queda para otra pared si Berón quiere enseñar una enana blanca.
   etiqueta, en la dirección de la cara norte (donde está su sistema). **Sagitario A\* en el vértice** como la imagen del
   EHT: anillo naranja con tres zonas brillantes y centro negro (fuera de escala: su sombra mide ~50 millonésimas de
   segundo de arco). Todo es plano bajo el techo: los ~30 m bajo el vértice quedan libres para la celda de la abeja (T8).
+- **Cambio de T16 (2026-12-07 13:15)**: la galaxia ya no es una gorra en la punta sino **todo el cielo** de las pinturas
+  al vértice, con los cuatro sistemas sobre ella sin disco ([montana-hueca.md](../design/montana-hueca.md) «El cielo»).
+  Vista desde el **polo norte galáctico** gira en sentido horario y sus brazos van detrás (espirales que se abren en
+  sentido antihorario). Para que se vea que los cuatro sistemas están juntos, el sistema solar lleva flechas a sus
+  vecinos en su **longitud galáctica** (l: 0° hacia el centro, 90° hacia donde gira el Sol), calculada de su AR/Dec J2000
+  (Wikipedia) con la matriz de Hipparcos (ESA 1997, vol. 1, §1.5.3), comprobada con Sagitario A\* (l = 359,94°,
+  b = −0,05°): **Alfa Centauri** l = 315,73°, b = −0,68° (hacia el centro y casi en el plano); **Barnard** l = 31,01°,
+  b = +14,06°; **Épsilon Eridani** l = 195,84°, b = −48,05° (hacia fuera y muy bajo el plano). A la escala del cielo (el
+  Sol a 27 000 años luz ≈ 41°), 10,5 años luz son 0,016°: los cuatro son un solo punto; cada cara es una ventana ampliada.
 
 ## 3. Las pinturas: qué son los registros incas y con qué se sustituyen
 

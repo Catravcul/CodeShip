@@ -8,7 +8,7 @@ import { BeePupaView } from "./s3-bee-pupa";
 describe("la abeja dibujada cabe en su celda en cada etapa", () => {
   const L = 40;
   const r = (CELL.width * L) / Math.sqrt(3);
-  const cell = { x: 10, z: -20, top: 300, apexY: 330, r, h: CELL.depth * L, beeLength: L };
+  const cell = { x: 10, z: -20, top: 300, midY: 300 - (CELL.depth * L) / 2, r, h: CELL.depth * L, beeLength: L };
   const plan: PupaPlan = { x: 10, z: -20, gallery: { x0: 0, x1: 1, z0: 0, z1: 1 }, galleryY: 5, island: { x0: -1, x1: 2, z0: -1, z1: 2 }, cell };
   const view = new BeePupaView(plan);
   const M = new THREE.Matrix4();

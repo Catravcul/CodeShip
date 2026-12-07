@@ -102,3 +102,26 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 - **Ojo:** el santuario 3 tiene inventario (`aerial-sanctuary/data/inventario.test.ts`): quitar algo pedido por Berón se
   hace en el código, en [santuario3-estructura.md](design/santuario3-estructura.md) («Retirado») y en el inventario a la vez.
+
+## Relevo 2026-12-07 12:00 — T9 morfología (librería de huesos por especie)
+
+- **Rama / worktree:** `t9-morfologia` en `../codeship-t9-morfologia` (PR #56 hacia `integracion`, sin fusionar).
+- **Pedido de Berón:** T9 del [plan](plan-2026-12-07.md); detalle en [design/morfologia.md](design/morfologia.md).
+- **Hecho:** la librería `fauna/data/morfologia/` (17 insectos de la nave y ballena, orca, delfín, foca, oso polar y
+  petrel del santuario 1, con cara, medidas con fuente y gestos), su dibujo `adapters/three/morfologia.ts` y la galería
+  `?morfologia` (revisada en vivo, iPhone 13).
+- **Pendiente:**
+  1. **T9b** (tras T2): usarla en `s3-biome-models.ts`, `s3-carbon.ts` y los modelos de fauna del santuario 1; para
+     muchos animales, instanciar por hueso como `animal-bodies.ts` (misma jerarquía y `pose`), escala ×400 dentro de la
+     nave y `tempo` más lento a ese tamaño. Las especies de `PENDIENTES` (resto del 1, fuera del 3, larvas y ninfas).
+  2. **T10** (tras T9): `fauna/data/morfologia/insecto-humano.ts` desde la `Morfologia` de la especie: el último par de
+     patas, mutado, son **dos piernas grandes** (coxa = cadera; fémur, tibia y tarso = muslo, pierna y pie, con aspecto
+     de pata) que cargan el cuerpo erguido; las demás patas, **brazos con manos** (el tarso abre en dedos); no centauros.
+     Sus animaciones sobre `pose`, empezando por las **posturas de yoga**.
+  3. Afinar lo «supuesto» con la morfometría de cada especie (fase 2, Blender: los ids de hueso como nombres del rig).
+- **Cómo seguir:** `npx vitest run src/modules/fauna/data/morfologia`; en vivo `npx vite --port 5209 --strictPort` y
+  `http://localhost:5209/?morfologia=abeja&gesto=volar` (gancho `window.codeshipMorfologia.ver(id, gesto, t)`).
+- **Procesos:** ninguno corriendo (el vite del 5209 parado).
+- **Ojo:** los ejes y el reflejo del lado izquierdo (y y z cambian de signo) están en `tipos.ts` e `insecto.ts`; los
+  gestos se recortan a los rangos de cada hueso, así que un hueso sin `rango` no se mueve.
+

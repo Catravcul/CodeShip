@@ -102,7 +102,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   interiorScale: DEFAULT_PRESENTATION.interiorScale,
   spacing: DEFAULT_PRESENTATION.spacing,
   woodGrid: "4",
-  animalsPerPerson: "4",
+  animalsPerPerson: "5",
   insectsPerPerson: "1",
   pulpoMinutes: "3",
   abejaMinutes: "3",

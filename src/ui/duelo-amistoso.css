@@ -22,4 +22,4 @@
 .da-fin button { min-height: 44px; min-width: 44px; padding: 0 18px; border-radius: 10px; border: 0; background: #ffb347; color: #222; font-weight: 700; font-size: 15px; }
 .da-salir { position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 8px; z-index: 13; min-width: 44px; min-height: 44px; border-radius: 22px; border: 1px solid #58d6ff66; background: #05141cdd; color: #fff; font-size: 18px; }
 .da-salir.hidden { display: none; }
-body.in-duelo-amistoso .cab-machine, body.in-duelo-amistoso .s3-bar, body.in-duelo-amistoso .s3-caption { display: none !important; }
+body.in-duelo-amistoso .cab-machine, body.in-duelo-amistoso .s3-bar, body.in-duelo-amistoso .s3-caption, body.in-duelo-amistoso .guide-arrow { display: none !important; }

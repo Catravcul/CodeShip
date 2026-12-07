@@ -57,11 +57,11 @@ describe("santuario 1: escena", () => {
     for (const m of ["gym-cinta", "gym-bici", "gym-eliptica", "gym-esterilla", "gym-silla-romana", "gym-jaula", "gym-estante-mancuernas"]) expect(here.filter((i) => i.model === m).length, m).toBeGreaterThanOrEqual(2);
     expect(here.filter((i) => model(i.model).group !== "puertas" && model(i.model).group !== "mascaras" && i.model !== "estacion-alfombras").length).toBe(FLOOR_PLANS.get("gimnasio")!.items.length);
   });
-  it("viven 4 animales por persona por defecto (Berón 2026-11-22), y el ajuste lo cambia", () => {
+  it("viven 5 animales por persona por defecto (Berón 2026-11-22: 4; T22, 18:31: 5, manadas de tamaño real), y el ajuste lo cambia", () => {
     const animals = (l: typeof L) => l.instances.filter((i) => i.life && model(i.model).category === "animal").length;
     const people = STAFF.length + 1;
-    expect(ANIMALS_PER_PERSON_S1).toBe(4);
-    expect(animals(L)).toBeGreaterThanOrEqual(4 * people);
+    expect(ANIMALS_PER_PERSON_S1).toBe(5);
+    expect(animals(L)).toBeGreaterThanOrEqual(5 * people);
     expect(animals(buildS1Layout(1, undefined, undefined, { animalsPerPerson: 3 }))).toBeLessThan(animals(L));
   });
   it("todo el personal está y cada uno es una persona", () => {

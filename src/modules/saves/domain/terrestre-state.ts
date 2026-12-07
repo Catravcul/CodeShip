@@ -23,6 +23,21 @@ export interface TerrestreState {
   /** The octopus egg's clock and the giant octopuses born of it (domain/pulpo-miembro.ts). */
   readonly pulpoK?: number;
   readonly pulpos?: readonly { readonly n: number; readonly nacido: number; readonly lecciones: readonly string[] }[];
+  /** The powerful ones she has surpassed in the friendly duel (T22, sanctuary-one/data/poderosos.ts). Missing: none. */
+  readonly poderosos?: readonly string[];
+  /** Her bond with each of them (0–1; caring for them and playing). Missing: none yet. */
+  readonly vinculos?: Readonly<Record<string, number>>;
+}
+
+/**
+ * Sanctuary 1's most powerful challenge (sanctuary-one/data/poderosos.ts `JEFE_S1`: the orca pod, Berón 18:02):
+ * surpassing it (the last of the five, in order) opens sanctuary 2. Kept here as `INSECTOS_A_SUPERAR` is in aerial-state.ts.
+ */
+export const JEFE_TERRESTRE = "orcas";
+
+/** The levels a level-1 game opens: sanctuary 2 once the orca pod is surpassed. */
+export function terrestreOpens(s: unknown): number[] {
+  return isRecord(s) && Array.isArray(s.poderosos) && s.poderosos.includes(JEFE_TERRESTRE) ? [2] : [];
 }
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -38,5 +53,7 @@ export function checkTerrestreState(s: unknown): string | undefined {
   if (s.iniciacion !== undefined && (!Array.isArray(s.iniciacion) || s.iniciacion.some((x) => typeof x !== "string"))) return "iniciación ilegible";
   if (s.pulpoK !== undefined && !num(s.pulpoK)) return "huevo de pulpo ilegible";
   if (s.pulpos !== undefined && (!Array.isArray(s.pulpos) || s.pulpos.some((p) => !isRecord(p) || !num(p.n) || !num(p.nacido) || !Array.isArray(p.lecciones)))) return "pulpos ilegibles";
+  if (s.poderosos !== undefined && (!Array.isArray(s.poderosos) || s.poderosos.some((x) => typeof x !== "string"))) return "poderosos ilegibles";
+  if (s.vinculos !== undefined && (!isRecord(s.vinculos) || Object.values(s.vinculos).some((v) => !num(v)))) return "vínculos ilegibles";
   return undefined;
 }

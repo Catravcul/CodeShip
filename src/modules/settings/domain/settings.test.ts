@@ -72,7 +72,9 @@ describe("general settings (docs/design/habitaculo.md §Ajustes)", () => {
   });
   it("los insectos gigantes del santuario 3 por persona: 1 por defecto (Berón 2026-12-07: «vamos a reducirlo a 1, pues parece que va lento»), aparte de los animales del santuario 1", () => {
     expect(DEFAULT_SETTINGS.insectsPerPerson).toBe("1");
-    expect(DEFAULT_SETTINGS.animalsPerPerson).toBe("4");
+    // T22 (Berón 18:31): 5 en el santuario 1, para manadas de tamaño real; una partida con su ajuste guardado lo conserva.
+    expect(DEFAULT_SETTINGS.animalsPerPerson).toBe("5");
+    expect(parseSettings(JSON.stringify({ animalsPerPerson: "4" }), { touchCapable: true }).animalsPerPerson).toBe("4");
     const s = changeSetting(DEFAULT_SETTINGS, "insectsPerPerson", "4");
     expect(parseSettings(serializeSettings(s), { touchCapable: true }).insectsPerPerson).toBe("4");
     expect(parseSettings(JSON.stringify({ insectsPerPerson: "9" }), { touchCapable: true }).insectsPerPerson).toBe("1");

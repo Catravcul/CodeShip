@@ -469,11 +469,15 @@ export interface Nest {
   readonly radius: number;
   readonly marine: boolean;
   readonly y?: number;
+  /** T22: how many live here whatever the plan gives (the lone wolf, ours); it is not one of its species' families. */
+  readonly fijo?: number;
 }
 
 const EMPEROR = onMovedCap(50, -55);
 const land = (species: string, x: number, z: number, radius: number): Nest => ({ species, ...onMovedCap(x, z), radius, marine: false });
 const sea = (species: string, deg: number, at: number, radius: number, y?: number): Nest => ({ species, x: SEA.x + at * Math.cos((deg * Math.PI) / 180), z: SEA.z + at * Math.sin((deg * Math.PI) / 180), radius, marine: true, ...(y !== undefined ? { y } : {}) });
+/** The lone wolf's territory (ours), on the land cap between the reindeer and the musk oxen. */
+export const LOBO_SOLITARIO: Nest = { ...land("Wolf", -150, -175, 14), fijo: 1 };
 export const NESTS: readonly Nest[] = [
   land("Bear", -180 + 19, -140, 12),
   // Whales: one family round the sea, the other up in the globe over the embryo (Berón: «podría contener toda la vida
@@ -497,6 +501,9 @@ export const NESTS: readonly Nest[] = [
   land("ArcticHare", -28, -178, 8),
   land("ArcticFox", -118, -132, 6),
   land("Wolf", -205, -190, 8),
+  // T22 (Berón 18:31): a lone wolf, apart from the pack (young wolves leave theirs and roam alone until they find a mate
+  // and found their own: Mech & Boitani 2003, Wolves, cap. 1). The friendly duel's weakest challenge (data/poderosos.ts).
+  LOBO_SOLITARIO,
 ];
 export const NESTS_SOURCE = `${S.csFauna}; ${S.csTerritory}`;
 

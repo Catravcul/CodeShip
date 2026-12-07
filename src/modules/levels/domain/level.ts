@@ -50,6 +50,10 @@ export const SOON = "Próximamente";
  */
 export const OPENED = "Abierto: superaste a los insectos gigantes del santuario 3 · se está construyendo";
 
+/** What each opened level says: who opened it (sanctuary 2 by sanctuary 1's powerful ones, T22; 4 by the insects). */
+export const openedText = (n: number): string =>
+  n === 2 ? "Abierto: superaste a los poderosos del santuario 1 (el oso polar, la morsa, las ballenas, los lobos y las orcas) · se está construyendo" : OPENED;
+
 /**
  * The choices, with «Continuar» on the level of the newest kept game that can be resumed (docs/design/partidas.md),
  * and `opened`: the levels a kept game has opened (saves/domain/aerial-state.ts `aerialOpens`).
@@ -61,7 +65,7 @@ export function levelChoices(levels: readonly Level[], save?: { readonly level: 
       id: l.id,
       number: l.number,
       selectable: l.state !== "proximamente" || open,
-      locked: l.state === "jugable" ? undefined : open ? OPENED : (l.note ?? SOON),
+      locked: l.state === "jugable" ? undefined : open ? openedText(l.number) : (l.note ?? SOON),
       action: save?.level === l.number && l.state === "jugable" ? "Continuar" : "Jugar",
       ...(open ? { opened: true } : {}),
     };

@@ -3,6 +3,7 @@ import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import { isRecord } from "@core/snapshot";
 import { cannotResume, savedGames, startSession } from "./adapters/storage/saved-games";
 import { AERIAL_LEVEL, aerialOpens } from "@modules/saves/domain/aerial-state";
+import { TERRESTRE_LEVEL, terrestreOpens } from "@modules/saves/domain/terrestre-state";
 import { showLoading } from "./ui/loading-screen";
 import { StartScreen } from "./ui/start-screen";
 
@@ -64,8 +65,8 @@ const start = new StartScreen(
     why: cannotResume,
     remove: (id) => book.remove(id),
     freeSlot: () => book.newSlot(),
-    // Sanctuary 4 opens once a game of 3 has surpassed its 17 giant insects (T21).
-    opened: () => [...new Set(book.list().slots.filter((s) => s.level === AERIAL_LEVEL).flatMap((s) => aerialOpens(s.state)))],
+    // Sanctuary 4 opens once a game of 3 has surpassed its 17 giant insects (T21); 2, once a game of 1 surpassed the whale (T22).
+    opened: () => [...new Set(book.list().slots.flatMap((s) => (s.level === AERIAL_LEVEL ? aerialOpens(s.state) : s.level === TERRESTRE_LEVEL ? terrestreOpens(s.state) : [])))],
   },
   (level, choice) => {
     if (level.id !== "espacio" && level.id !== "aereo" && level.id !== "terrestre") return;

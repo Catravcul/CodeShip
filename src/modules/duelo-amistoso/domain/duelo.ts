@@ -7,8 +7,8 @@
  * antes pero pierde el control de su fuerza y golpea más fuerte. Se gana cuando descarga toda su tensión **satisfecha y
  * vinculada**; se pierde si agota al jugador o si se **frustra** y se va; si descarga sin vincularse, se interrumpe.
  *
- * Puro y determinista (lo mismo con las mismas acciones): lo usan los santuarios (el 3 con sus insectos gigantes; el 1,
- * después, con los osos polares). Los números son nuestros (licencia de juego), elegidos para que un duelo dure
+ * Puro y determinista (lo mismo con las mismas acciones): lo usan los santuarios (el 3 con sus insectos gigantes; el 1 con
+ * sus cuatro poderosos: el oso polar, la morsa, la orca y la ballena, T22). Los números son nuestros (licencia de juego), elegidos para que un duelo dure
  * 1–3 minutos y obligue a mezclar defensa y cariño.
  */
 
@@ -27,6 +27,22 @@ export interface AtaqueDef {
   readonly lado: Lado;
   /** Lo que se ve al cargarlo (la animación de la criatura). */
   readonly gesto?: string;
+  /**
+   * T22 (opcional): un golpe con todo su peso (la embestida de una morsa, el aletazo de una ballena) no se para con
+   * bloquear: solo se esquiva o se recibe, como un hechizo. Sin él, los golpes se bloquean y los hechizos no.
+   */
+  readonly bloqueable?: boolean;
+  /**
+   * T22 (opcional): en un grupo (domain/grupo.ts) lo hacen todos los que están libres a la vez (la ola de las orcas, la
+   * carrera en tropel de los lobos); viene junto, y una sola respuesta vale para todos.
+   */
+  readonly coordinado?: boolean;
+}
+
+/** T22: la energía y los premios del jugador, que un grupo comparte entre sus miembros (cada golpe de cualquiera la baja). */
+export interface Reserva {
+  energia: number;
+  premios: number;
 }
 
 export interface CriaturaDuelo {
@@ -39,7 +55,14 @@ export interface CriaturaDuelo {
   /** Cuánto aguanta sin atinar antes de frustrarse (1 = un gatito; más, más paciente). */
   readonly paciencia: number;
   readonly ataques: readonly AtaqueDef[];
+  /** T22 (opcional): la respuesta amistosa que más le gusta; vale `REGLAS.gusta` veces más. */
+  readonly gusta?: Amistosa;
+  /** T22 (opcional): su premio comestible, en palabras («un puñado de krill»), para la pantalla. */
+  readonly premio?: string;
 }
+
+/** ¿Se para este ataque con bloquear? Los golpes sí (salvo los de todo su peso, T22); los hechizos no. */
+export const bloqueable = (a: AtaqueDef): boolean => a.bloqueable ?? a.tipo === "golpe";
 
 export type Defensa = "bloquear" | "esquivar-izquierda" | "esquivar-derecha" | "recibir";
 export type Amistosa = "caricia" | "juego" | "broma" | "alabar" | "premio";
@@ -93,17 +116,31 @@ export const REGLAS = {
   prisa: 0.4,
   umbral: 0.8,
   premios: 3,
+  /** Lo que más le gusta (`CriaturaDuelo.gusta`) satisface este tanto más. */
+  gusta: 1.5,
 } as const;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export class DueloAmistoso {
-  private energia = 1;
+  /** La energía y los premios del jugador (propios, o los del grupo: `jugador.reserva`). */
+  private readonly r: Reserva;
+  private get energia(): number {
+    return this.r.energia;
+  }
+  private set energia(v: number) {
+    this.r.energia = v;
+  }
+  private get premios(): number {
+    return this.r.premios;
+  }
+  private set premios(v: number) {
+    this.r.premios = v;
+  }
   private tension: number;
   private excitacion = 0;
   private frustracion = 0;
   private satisfaccion = 0;
-  private premios: number;
   private i = 0;
   /** Segundos hasta el siguiente aviso (sin ataque) o hasta que golpea (con ataque). */
   private reloj: number;
@@ -116,13 +153,12 @@ export class DueloAmistoso {
 
   constructor(
     readonly criatura: CriaturaDuelo,
-    jugador: { energia?: number; premios?: number } = {},
+    jugador: { energia?: number; premios?: number; reserva?: Reserva } = {},
     private readonly seed = 1,
   ) {
     if (!criatura.ataques.length) throw new Error(`${criatura.id}: sin ataques`);
     this.tension = criatura.tension;
-    this.energia = jugador.energia ?? 1;
-    this.premios = jugador.premios ?? REGLAS.premios;
+    this.r = jugador.reserva ?? { energia: jugador.energia ?? 1, premios: jugador.premios ?? REGLAS.premios };
     this.reloj = criatura.ritmo * 0.6;
   }
 
@@ -155,6 +191,17 @@ export class DueloAmistoso {
     return out;
   }
 
+  /**
+   * T22: se une a un ataque coordinado de su grupo (domain/grupo.ts): si está libre, lo avisa ya, con su propio aviso.
+   * Devuelve si se unió.
+   */
+  unirse(at: AtaqueDef): boolean {
+    if (this.resultado || this.actual) return false;
+    this.actual = at;
+    this.reloj = at.aviso;
+    return true;
+  }
+
   /** Lo que hace el jugador. Defensa con un ataque en el aire; cariño entre ataques. */
   actuar(a: Accion): Resolucion {
     if (this.resultado) return { como: "ahora-no", dano: 0 };
@@ -163,7 +210,7 @@ export class DueloAmistoso {
       if (!at) return { como: "sin-ataque", dano: 0 };
       const d = a as Defensa;
       const como: Como =
-        d === "recibir" ? "recibido" : d === "bloquear" ? (at.tipo === "golpe" ? "bloqueado" : "golpe") : at.lado === "frente" || (d === "esquivar-derecha") === (at.lado === "izquierda") ? "esquivado" : "golpe";
+        d === "recibir" ? "recibido" : d === "bloquear" ? (bloqueable(at) ? "bloqueado" : "golpe") : at.lado === "frente" || (d === "esquivar-derecha") === (at.lado === "izquierda") ? "esquivado" : "golpe";
       this.resolver(como);
       return this.ultimo!;
     }
@@ -178,7 +225,7 @@ export class DueloAmistoso {
     this.ultimaAmistosa = a;
     const vale = 0.5 ** this.repite;
     if (a === "premio") this.premios--;
-    this.satisfaccion = clamp(this.satisfaccion + R.satisface[a] * vale);
+    this.satisfaccion = clamp(this.satisfaccion + R.satisface[a] * vale * (this.criatura.gusta === a ? R.gusta : 1));
     if (a === "caricia") {
       this.frustracion = clamp(this.frustracion + (this.frustracion < 0.6 ? R.frustra.caricia : R.frustra.cariciaHarta));
       this.excitacion = clamp(this.excitacion + R.excita.caricia);

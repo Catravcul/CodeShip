@@ -931,8 +931,12 @@ export function buildTowers(towers: readonly TowerSpec[], k = 1, o: Overrides = 
 }
 
 /** `towers`: today's buildings, or the roomy ones kept in site.ts (TOWERS_AMPLIOS). */
-/** Animals per person in sanctuary 1 unless the setting says otherwise (Berón 2026-11-22: 4, Cold Sanctuary's 3 + 1). */
-export const ANIMALS_PER_PERSON_S1 = 4;
+/**
+ * Animals per person in sanctuary 1 unless the setting says otherwise (Berón 2026-11-22: 4, Cold Sanctuary's 3 + 1; T22,
+ * Berón 2026-12-07 18:31: 5, so the families are nearer their real size: the wolf pack of 6, the whales 3 a family, the
+ * orca pod of 5 with its minimum (fauna/domain/population.ts); docs/design/duelo-amistoso.md §Santuario 1).
+ */
+export const ANIMALS_PER_PERSON_S1 = 5;
 
 export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly TowerSpec[] = TOWERS, opts: { readonly woodGrid?: number; readonly animalsPerPerson?: number } = {}): S1Layout {
   const b: Built = { o, grid: opts.woodGrid ?? FRAME.grid, floors: groundFloors(), waters: [], solids: [], walls: [], instances: [], areas: [], towers: [] };
@@ -985,8 +989,9 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
   const used = new Map<string, number>();
   for (const n of NESTS) {
     const gi = used.get(n.species) ?? 0;
-    used.set(n.species, gi + 1);
-    const qty = split(counts.get(n.species) ?? 0, GROUPS[n.species] ?? 1)[gi] ?? 0;
+    if (n.fijo === undefined) used.set(n.species, gi + 1);
+    // A nest with its own number (the lone wolf, T22) is not one of the plan's families.
+    const qty = n.fijo ?? split(counts.get(n.species) ?? 0, GROUPS[n.species] ?? 1)[gi] ?? 0;
     const id = SPECIES_MODEL[n.species]!;
     const d = model(id);
     const first = b.instances.length;

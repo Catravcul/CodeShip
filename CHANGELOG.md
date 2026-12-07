@@ -5,6 +5,10 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **El nacimiento del pulpo, rehecho de cero (T12)**: un solo modelo (el pulpo de la librería de morfología) del embrión al
+  mar, con sus dos inversiones reales, siempre dentro del huevo; nace con los brazos cortos que crecen después (nada
+  encoge), baja a chorro por la boquilla igual que el del mar, flota con los brazos abiertos (no caídos) y ya no queda una
+  caja invisible tras nacer (`docs/design/pulpo-gigante.md`, `docs/research/pulpo-desarrollo.md`).
 - **Galería en la portada**: «Galería de animales e insectos» bajo la lista de santuarios abre `?morfologia`, con «⌂» para
   volver; se gira y acerca como los mapas 3D (excepción de reglas.md §5.7, `map-gestures.ts`) (`docs/design/morfologia.md`).
 - **Insectos y animales con cara y huesos en las escenas (T9b)**: cerca de la cámara, los 17 insectos gigantes de la

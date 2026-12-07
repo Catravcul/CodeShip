@@ -7,10 +7,10 @@
  *
  * Its life, real (Octopus vulgaris): ~2 months as a planktonic paralarva, mature at ~10–12 months, 12–18 months in all;
  * the female dies after brooding her eggs (Mangold 1983, in Boyle, Cephalopod Life Cycles I; Iglesias et al. 2007,
- * Aquaculture 266). Here a day of the sanctuary is a day of its life. Its size: born at its full span (domain/pulpo.ts),
- * it grows a third more by adulthood (ficción; in reality it grows ~500× from the hatchling).
+ * Aquaculture 266). Here a day of the sanctuary is a day of its life. Its size and shape: those of a real octopus of its age
+ * (fauna/data/morfologia/pulpo.ts `proporciones`, T12): born with short arms, its arms grow fast and its mantle a little.
  */
-import { aprender, edad, etapaEn, sabeTodo, siguienteLeccion, tamanoEn, tramoMiembro, turnoEn, vivoEn, type EtapaVida, type MiembroAnimal, type Tramo } from "@modules/fauna/domain/miembro-animal";
+import { aprender, edad, etapaEn, sabeTodo, siguienteLeccion, tramoMiembro, turnoEn, vivoEn, type EtapaVida, type MiembroAnimal, type Tramo } from "@modules/fauna/domain/miembro-animal";
 
 /** Its number, birth and lessons: what every member animal has (fauna/domain/miembro-animal.ts). */
 export type PulpoMiembro = MiembroAnimal;
@@ -28,8 +28,6 @@ export const ETAPAS: readonly EtapaPulpo[] = [
 export const VIDA_DIAS = 540;
 
 export const etapa = (p: PulpoMiembro, ahora: number): EtapaPulpo => etapaEn(ETAPAS, p, ahora);
-/** Its size, as a share of its span at birth: 1 newborn … 4/3 adult. */
-export const tamano = (p: PulpoMiembro, ahora: number): number => tamanoEn(p, ahora, ETAPAS[2]!.desde, 1 / 3);
 export const vivo = (p: PulpoMiembro, ahora: number): boolean => vivoEn(p, ahora, VIDA_DIAS);
 
 export type TareaPulpo = "dormir" | "aprender" | "guardia" | "alimentar" | "comer" | "revisar";

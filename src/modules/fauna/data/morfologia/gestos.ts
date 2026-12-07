@@ -1,5 +1,6 @@
 import type { GestoId, Hueso, Morfologia, V3 } from "./tipos";
 import { TAREA_DE_GESTO, poseTarea } from "./insecto-humano-tareas";
+import { gestoPulpo } from "./pulpo";
 
 /**
  * LOS GESTOS: movimiento y emoción con los mismos huesos (docs/design/morfologia.md; como `CubeGait.cs` y `CubeFace.cs`
@@ -49,7 +50,13 @@ export function pose(m: Morfologia, pedido: GestoId, t: number, tempo = 1): Pose
   const rol = (r: Hueso["rol"]): Hueso[] => m.esqueleto.filter((h) => h.rol === r);
   const tt = t * tempo;
   if (m.plan === "insecto") insecto(m, g, tt, put, rol, escala, cuerpo, by);
-  else vertebrado(m, g, tt, put, rol, escala, cuerpo, by);
+  else if (m.plan === "cefalopodo") {
+    // El pulpo (pulpo.ts): sus brazos y su manto, con los mismos giros que el nacimiento y el miembro del santuario.
+    const p = gestoPulpo(g, tt);
+    for (const [id, d] of Object.entries(p.pose.giro)) giro[id] = [d[0], d[1], d[2]];
+    Object.assign(escala, p.pose.escala);
+    Object.assign(cuerpo, p.cuerpo);
+  } else vertebrado(m, g, tt, put, rol, escala, cuerpo, by);
   // Nada sale de su rango; lo que no tiene rango no se mueve.
   for (const [id, d] of Object.entries(giro)) {
     const r = by.get(id)?.rango;

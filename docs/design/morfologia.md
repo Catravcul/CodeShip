@@ -72,6 +72,14 @@ común, cucaracha, escarabajo enterrador, pelotero, mariquita, crisopa, sírfido
 mantis), con el largo de `INSECT_LENGTH`; y del santuario 1 **ballena jorobada, orca, delfín mular, foca de Weddell,
 oso polar y petrel níveo**, con el largo de su modelo.
 
+**El pulpo** (T12, `pulpo.ts`, plan `cefalopodo`): sin huesos; cabeza (raíz) con ojos de pupila horizontal, pico,
+sifón, manto y ocho brazos de ocho segmentos blandos (elipsoides, `blando`), cada uno con su ventosa, y la membrana en la
+base. Su unidad L es el largo del manto. Sus proporciones cambian con la edad (`proporciones(dias)`, del embrión al
+adulto: brazos de 0,3 a 3 mantos, 3 a 8 ventosas visibles, ojos y cabeza relativamente menores) y la figura se
+**remodela** (`FiguraMorfologica.remodelar`) sin cambiar de piezas; `posePulpo` da sus posturas (plegado en el huevo,
+enroscado para darse la vuelta, a chorro, flotando, dormido, trepando, gateando) y `mezclar` pasa de una a otra. Es el
+mismo modelo en el huevo, en la boquilla y en el mar ([pulpo-gigante.md](pulpo-gigante.md)).
+
 **Pendientes** (`PENDIENTES`; siguen con `fauna/domain/animal-body.ts`): del santuario 1, morsa, lobo y zorro árticos,
 liebre ártica, reno, buey almizclero y los dos pingüinos; de fuera del santuario 3, íbice, markhor, bharal, marmota,
 pika, ardilla voladora, zorro rojo, leopardo de las nieves, quebrantahuesos, buitre, águila real, cernícalo, chova,

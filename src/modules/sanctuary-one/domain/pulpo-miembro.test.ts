@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aprender, arbolDeTurno, edad, etapa, sabeTodo, siguienteLeccion, tamano, tramoPulpo, vivo, type PulpoMiembro } from "./pulpo-miembro";
+import { aprender, arbolDeTurno, edad, etapa, sabeTodo, siguienteLeccion, tramoPulpo, vivo, type PulpoMiembro } from "./pulpo-miembro";
 
 const L = [{ id: "a" }, { id: "b" }, { id: "c" }];
 const bebe: PulpoMiembro = { n: 1, nacido: 10.5, lecciones: [] };
@@ -10,8 +10,6 @@ describe("el pulpo gigante, miembro del santuario (Berón 2026-11-29)", () => {
     expect(etapa(bebe, 12).label).toMatch(/Bebé/);
     expect(etapa(bebe, 10.5 + 100).label).toMatch(/Joven/);
     expect(etapa(bebe, 10.5 + 320).label).toMatch(/Adulto/);
-    expect(tamano(bebe, 10.5)).toBe(1);
-    expect(tamano(bebe, 10.5 + 400)).toBeCloseTo(4 / 3);
     expect(vivo(bebe, 10.5 + 600)).toBe(false);
   });
   it("aprende como un bebé, lección a lección y en orden", () => {

@@ -23,9 +23,9 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
 └─ Isla de las alturas (montaña maciza):        │  residencia, donde se duerme) y el piso especial (norte, oeste)
    flora y fauna reales a tamaño real,          ├─ Al pie de los muros, agua (sin fauna)
    cabaña con censo y mesa de campo,            ├─ 7 árboles colosales (5 del santuario 1 + 2 de entrenamiento), columnas
-   3 compuertas en la cara sur ──── «Entrar» ──►│  del fondo del lago al techo: corteza, raíces, ramas de glicinia
+   3 compuertas-portal, cara sur ── «Entrar» ──►│  del fondo del lago al techo: corteza, raíces, ramas de glicinia
                                                 ├─ Lago de 40 m, agua clara; larvas en el anillo alrededor de la isla
-                                                ├─ Muelles de las 3 compuertas («Salir»), con estación de alfombras
+                                                ├─ Túneles (48 m, con luces) a los muelles de las 3 compuertas («Salir»), con estación de alfombras
                                                 └─ Isla central (560 m): insectos gigantes y colonias, el bosque del
                                                    Carbonífero (flora) y las plantas donde se posan; de hierba; en su centro libre
                                                    (45 m) la pupa sobre su tarima, con su jardín de helechos
@@ -40,12 +40,15 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
 | Flora y fauna reales fuera, **a tamaño real** | Íbice, markhor, bharal, leopardo de las nieves, quebrantahuesos, buitres, marmotas, pikas…; pino azul, enebro… (`data/bioma-real.ts`, cada una con fuente) | 2026-11-28 «volver a dejar sobre la montaña su flora y fauna real» | inventario §1; PX-51 |
 | Cabaña de investigación | Tablón del censo de fuera (solo fauna y flora reales) y mesa de campo (colmenas, transecto, trampas) | 2026-11-19 | PX-51 |
 | Helipuerto del campus | Fuera, en la explanada de la compuerta sur | 2026-11-28 | inventario §1; PX-46 |
-| Montaña maciza | Desde fuera no tiene túneles ni cuevas | 2026-11-28 | `montana.test.ts` |
+| Montaña maciza | Desde fuera no tiene túneles ni cuevas: solo los portales de las compuertas | 2026-11-28; 2026-12-07 | `montana.test.ts` |
+| **Explanada despejada** | Donde empieza el juego (helipuerto), en los umbrales de las compuertas y en sus senderos, ni piedras ni hierba (`keptClear`) | 2026-12-07 «veo muchas piedras y hierba» | inventario §1, `mountain.test.ts` |
 
 ## §2 Compuertas (regla E14)
 
-Tres compuertas de acero en la cara sur (sur, suroeste, sureste). Fuera, botón naranja **«Entrar»**; dentro, cada una
-abre a su muelle con **«Salir»** y estación de alfombras. Tamaño: el mayor animal + 2 m a cada lado y encima, nunca menos
+Tres compuertas de acero en la cara sur (sur, suroeste, sureste), **a ras del suelo en su portal de hormigón** con la
+montaña amontonada detrás (no en el aire). Fuera, botón naranja **«Entrar»**; dentro, tras cada una, un **túnel de 48 m
+con luces** hasta el muro sur de la nave y su muelle con estación de alfombras; **«Salir»**, junto a la hoja (2026-12-07
+«imagino que se las debería crear como túnel que atraviesa la montaña»). Tamaño: el mayor animal + 2 m a cada lado y encima, nunca menos
 que la puerta de un tronco del santuario 1. Al pasar: pantalla de carga y cambio de escena.
 Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compuerta). Detalle: [montana-hueca.md](montana-hueca.md).
 

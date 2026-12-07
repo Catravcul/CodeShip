@@ -73,7 +73,9 @@ const start = new StartScreen(
     void (level.id === "aereo" ? import("./aerial-sanctuary") : level.id === "terrestre" ? import("./sanctuary-one") : import("./main"));
   },
 );
-if (!goOn()) start.open();
+// La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).
+if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");
+else if (!goOn()) start.open();
 performance.mark("codeship-inicio");
 // Test hook, only in dev builds or with `?prueba` (tools/experiencia/inicio.mjs reads the map's view).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipInicio: StartScreen }).codeshipInicio = start;

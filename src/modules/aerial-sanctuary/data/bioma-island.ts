@@ -35,6 +35,14 @@ export const BELTS: readonly Belt[] = [
   { id: "nival", label: "Nieves perpetuas (nival)", from: BELT_ALTITUDES.nival, to: 8000 },
 ];
 
+/** The trails to the gates of the mountain (Berón 2026-11-28; caves until then): up to the apron of the south gate,
+ * then along the foot of the pyramid's face to the south-west and south-east gates. */
+const GATE_TRAILS = [
+  [{ x: 200, z: -120 }, { x: 160, z: -100 }, { x: 160, z: -68 }],
+  [{ x: 160, z: -100 }, { x: 100, z: -84 }, { x: 40, z: -70 }],
+  [{ x: 160, z: -68 }, { x: 220, z: -74 }, { x: 280, z: -70 }],
+];
+
 /** The trails up the mountain (local m): from the hut by the shore, the gorge and the meadows to the snows. */
 const TRAILS = [
   // The main trail: hut → forest edge → tree line → meadow → col → snowfield.
@@ -47,11 +55,7 @@ const TRAILS = [
   [{ x: 290, z: -140 }, { x: 205, z: -92 }, { x: 160, z: -68 }, { x: 122, z: -64 }, { x: 120, z: -44 }],
   // Along the shore to the steppe.
   [{ x: -150, z: -476 }, { x: 100, z: -520 }],
-  // To the gates of the mountain (Berón 2026-11-28; caves until then): up to the apron of the south gate, then along
-  // the foot of the pyramid's face to the south-west and south-east gates.
-  [{ x: 200, z: -120 }, { x: 160, z: -100 }, { x: 160, z: -68 }],
-  [{ x: 160, z: -100 }, { x: 100, z: -84 }, { x: 40, z: -70 }],
-  [{ x: 160, z: -68 }, { x: 220, z: -74 }, { x: 280, z: -70 }],
+  ...GATE_TRAILS,
 ];
 
 /**
@@ -116,6 +120,19 @@ export const INNER_HALF = 640;
 /** How far in front of the south gate the helipad's apron is, and its radius, m. */
 export const APRON_M = 22;
 
+/**
+ * THE GATES' PORTALS (Berón 2026-12-07: «las puertas al interior están en el aire, imagino que se las debería crear como
+ * túnel que atraviesa la montaña»): each gate's leaf is set in a concrete headwall at the sill, and the ground is heaped
+ * behind it over the opening and up to the slope, so the gate is the mouth of a tunnel into the mountain (the tunnel
+ * itself is in the hall's scene: data/montana.ts). The headwall's front is `face` m past the gate's line (the leaf just
+ * in front of it), `depth` m thick: twice the drawn ground's grid (6 m, adapters/three/s3-biome-models.ts), so the step
+ * of the ground from the sill to the bank is inside it; the bank starts half way in, `over` m over the opening and
+ * `beside` m past it each side, for `length` m from the face. Ours (ficción), as road tunnels' portals in a bank.
+ */
+export const PORTAL = { face: 2.2, depth: 12, over: 3, beside: 3, length: 40 } as const;
+/** How far round the start's apron, a gate's sill and the ways to the gates the ground is kept clear of plants, m. */
+const CLEAR = { apron: APRON_M + 6, sill: 8, way: 4 } as const;
+
 /** Where each gate is: out along −z from the pyramid's middle until the (covered) slope is down to its sill. */
 function gatesOf(m: MountainDef): { id: string; label: string; x: number; z: number; y: number }[] {
   const bare = { ...m, core: { ...CORE_DEF, caves: [] } };
@@ -132,8 +149,23 @@ function withCore(m: MountainDef): MountainDef {
   const apron = { x: g.x, z: g.z - APRON_M };
   const south = { ...m, flats: [...m.flats, { ...apron, r: APRON_M - 1, h: g.y - 1.6 }] };
   // Each other gate's sill: the ground levelled before it at the height of the way that comes to it.
-  const sills = gatesOf(m).slice(1).map((q) => ({ x: q.x, z: q.z - 4, r: 7, h: heightAt(south, q.x, q.z - 12) }));
-  return { ...south, flats: [...south.flats, ...sills], core: { ...CORE_DEF, caves: [] } };
+  // (as wide as the gate, so its whole leaf stands on it: Berón 2026-12-07, «las puertas… están en el aire»)
+  const sills = gatesOf(m).slice(1).map((q) => ({ x: q.x, z: q.z - 4, r: GATE_HALF_M + 2, h: heightAt(south, q.x, q.z - 12) }));
+  const levelled: MountainDef = { ...south, flats: [...south.flats, ...sills], core: { ...CORE_DEF, caves: [] } };
+  // Each gate in its portal (PORTAL): the ground heaped behind its headwall, over the opening.
+  const portals = gatesOf(m).map((q) => ({ x: q.x, z: q.z + PORTAL.face, half: GATE_HALF_M + PORTAL.beside, top: heightAt(levelled, q.x, q.z - 4) + GATE_H_M + PORTAL.over, setback: PORTAL.depth / 2, length: PORTAL.length }));
+  // Kept clear of plants and stones (Berón 2026-12-07: «sobre la plataforma donde empieza el juego veo muchas piedras y
+  // hierba»): the apron where she starts, each gate's sill and headwall, and the trails between them.
+  const w = GATE_HALF_M + PORTAL.beside;
+  const clear = [
+    { a: apron, b: apron, r: CLEAR.apron },
+    ...gatesOf(m).flatMap((q) => [
+      { a: { x: q.x - w, z: q.z - 6 }, b: { x: q.x + w, z: q.z - 6 }, r: CLEAR.sill },
+      { a: { x: q.x - w, z: q.z + PORTAL.face + PORTAL.depth / 2 }, b: { x: q.x + w, z: q.z + PORTAL.face + PORTAL.depth / 2 }, r: PORTAL.depth / 2 },
+    ]),
+    ...GATE_TRAILS.flatMap((t) => t.slice(1).map((b, i) => ({ a: t[i]!, b, r: CLEAR.way }))),
+  ];
+  return { ...levelled, clear, core: { ...CORE_DEF, caves: [], portals } };
 }
 
 export const MOUNTAIN = fact<MountainDef>(

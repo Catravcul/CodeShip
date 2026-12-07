@@ -19,7 +19,7 @@
 
 Todo es **ficción** (la nave, los edificios-árbol de Cold Sanctuary); las salas de entrenamiento y los servicios son
 **reales** (cada uno con su fuente en `data/layout.ts` y `data/campus.ts`). Código: `data/montana.ts` (la nave, sus
-edificios, compuertas, orilla, alfombras, columnas), `data/bioma-island.ts` (las compuertas en la cara sur),
+edificios, compuertas, orilla, alfombras, columnas), `data/bioma-island.ts` (las compuertas en la cara sur y sus portales),
 `sanctuary-one/data/layout.ts` `buildTowers` (los edificios del santuario 1, el mismo código), `data/campus.ts`
 (`CAMPUS_IN_S1`), `adapters/three/s3-mountain.ts` (muros y techo de paneles, fondo, remates de las columnas), `data/muros-nave.ts`, `data/cielo-nave.ts` y `adapters/three/s3-wall-art.ts` (murales, greca, los sistemas estelares del techo y la Vía Láctea), `data/plantas-nave.ts` (las plantas) y `adapters/three/s1-models.ts` (los
 edificios, dibujados por el santuario 1). Pruebas: `data/montana.test.ts`, `data/caidas.test.ts`, `data/layout.test.ts`,
@@ -248,13 +248,41 @@ Servicios. Sus retos son los de siempre (`CAMPUS_RETOS`).
 **Caminos por un piso amueblado** (`domain/floor-way.ts`): rodean los muebles por una rejilla de 0,5 m con medio cuerpo de
 margen y guardan solo las esquinas; así «Ir» llega de la estación a cada sala o mueble sin atravesar nada.
 
-## Compuertas (regla E14)
+## Compuertas y túneles (regla E14)
+
+> «Sobre la plataforma donde empieza el juego veo muchas piedras y hierba… las puertas al interior están en el aire,
+> imagino que se las debería crear como túnel que atraviesa la montaña» (Berón, 2026-12-07)
 
 Tres compuertas de acero en la cara sur (sur, con el helipuerto del campus en su explanada; suroeste; sureste), en lugar
-de las cuevas: la montaña ya no tiene túneles. **Tamaño**: el mayor animal del santuario + 2 m a cada lado y por encima,
-nunca menos que la puerta de un tronco del santuario 1 (`GATE_PASSAGE`, de `LARGEST_S3_ANIMAL`). Fuera, ante la hoja, el
-botón naranja dice **«Entrar»**; dentro, cada compuerta abre a su muelle en el muro sur de la nave, con **«Salir»**. En el
-grafo, los dos lados son un paso con `gate` (coste 20): «Ir» desde fuera entra solo por la compuerta.
+de las cuevas. **Tamaño**: el mayor animal del santuario + 2 m a cada lado y por encima, nunca menos que la puerta de un
+tronco del santuario 1 (`GATE_PASSAGE`, de `LARGEST_S3_ANIMAL`).
+
+- **Fuera, a ras del suelo y en su portal** (`bioma-island.ts` `PORTAL`, dominio `mountain.ts` `PortalDef`/`bankAt`):
+  la hoja está en un **portal de hormigón** (muro frontal de 12 m de grueso, 3 m más ancho a cada lado y 3 m más alto que
+  el paso) y detrás la tierra se amontona sobre la abertura hasta la ladera (`top`, cayendo 1:1 a los lados y a 40 m del
+  frente): la compuerta es la boca de un túnel en la montaña, no una puerta en el aire. Delante, el suelo está nivelado
+  al umbral en todo el ancho de la hoja (los rellanos de las compuertas suroeste y sureste miden lo que la compuerta).
+  El muro frontal es dos celdas de la rejilla del suelo dibujado (6 m) de grueso: el escalón del suelo, del umbral al
+  terraplén, queda dentro de él. Fuera, ante la hoja, el botón naranja dice **«Entrar»**. Por lo demás la montaña sigue
+  **maciza**: sin cuevas ni túneles a la vista.
+- **Dentro, el túnel** (`montana.ts` `GATE_TUNNEL`): tras la hoja, un túnel recto de **48 m** del ancho y alto de la
+  compuerta (40 × 13,8 m), cajón de hormigón con un marco cada 8 m y **tres filas de luces** en el techo, que sale por
+  el **muro sur de la nave** (abierto ahí: `gateAlongWall`) a su muelle con estación de alfombras. «Salir» está junto a
+  la hoja, al fondo sur del túnel. Áreas: «Túnel de la compuerta …» (`entrenamiento:compuerta-<id>:tunel`).
+- **Por qué sigue la pantalla de carga**: la nave es otra escena (más ancha que la montaña, en `NAVE`), así que el túnel
+  está en la escena de dentro (`NAVE.sceneHalf`: 60 m más allá de los muros, lo que `aerial-sanctuary.ts` `inHall` dibuja
+  como dentro) y el cambio de escena ocurre en la hoja, como hasta ahora: «Entrar» la pone al pie del túnel, mirando a la
+  nave, y anda (o «Ir») hasta el muelle. En el grafo, los dos lados de la hoja son un paso con `gate` (coste 20).
+- **Explanada despejada** (`MountainDef.clear`, `keptClear`): donde empieza el juego (el helipuerto, en la explanada de
+  la compuerta sur) caían la pedrera de las pikas (sus piedras sueltas) y la hierba y los cojines de la pradera alpina
+  (a 4 500 m reales). Ni plantas ni piedras en la explanada (28 m alrededor), en el umbral y el portal de cada compuerta
+  y a 4 m de los senderos entre ellas (`s3-biome-models.ts` las salta).
+
+Pruebas: `domain/mountain.test.ts` (terraplén, suelo despejado), `data/montana.test.ts` («a ras del suelo… no en el
+aire», «tras cada compuerta, un túnel andable y con su luz»), inventario §1–§2.
+
+![El portal de la compuerta sur](../screenshots/s3t-portal-sur-movil.png) ![La compuerta sureste a ras del suelo](../screenshots/s3t-portal-sureste-movil.png)
+![El helipuerto despejado](../screenshots/s3t-helipuerto-despejado-movil.png) ![El túnel hacia la nave](../screenshots/s3t-tunel-movil.png)
 
 ## Alfombras: dos tipos
 

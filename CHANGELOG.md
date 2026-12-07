@@ -15,9 +15,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 - **Nado y vuelo**: con el control gravitatorio, A despega también desde el agua (nadando o buceando); B se llama
   «Acelerar» al nadar (crol rápido, 0,9 → 2,0 m/s) y al volar (la marcha × 2,2), y bajar volando pasa a X
   (`docs/design/ux-acciones.md`, `docs/design/gravedad-s3.md`).
-
-## 2026-12-07
-
+- **S3, compuertas en su portal y túneles**: la explanada donde empieza el juego, los umbrales y sus senderos, sin
+  piedras ni hierba; las tres compuertas, a ras del suelo en un portal de hormigón con la montaña amontonada detrás, y
+  tras cada una un túnel de 48 m con luces hasta su muelle en la nave (`docs/design/montana-hueca.md`).
+- **Librería de morfología** (T9): los 17 insectos gigantes de la nave y seis animales del santuario 1 (ballena,
+  orca, delfín, foca, oso polar, petrel) por huesos o segmentos de bloques, con cara, medidas con fuente y gestos
+  (andar, volar, nadar, comer, alerta, calma); galería en `?morfologia` ([morfologia.md](docs/design/morfologia.md)).
 - **S3 fauna a medida**: ajuste «Insectos gigantes por persona» (1 por defecto: 17, uno de cada especie); cada especie
   vive su día con fuente (insectos de flor en flor y posados en las plantas; cabras que pastan en rebaño; aves que suben
   en térmicas, planean y se posan con las alas plegadas); árboles de la nave con nivel de detalle (1,32 M → 0,83 M

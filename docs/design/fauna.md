@@ -18,6 +18,11 @@ su bioma con cadena alimenticia. No lleva datos de ningún santuario: cada uno p
 | `domain/globe-embryo.ts` | El embrión de los globos: etapas, rampas suaves y el reloj por minutos de un ajuste; lo usan el pulpo (santuario 1) y la abeja de la pupa (santuario 3, [pupa-abeja.md](pupa-abeja.md)) | — |
 | `application/ecosystem.ts` | Una ronda de decisiones para todos: huye de lo que teme y puede cazarlo; con hambre busca presas a su alcance (`rangeM`), las caza a toda velocidad hasta atraparlas o cansarse (`CHASE_S`), acierta como la especie real (`huntSuccess`) y devora; si falla, descansa. Las crías van con su madre. Un observador (la jugadora) asusta a los tímidos y nadie lo caza. Devuelve intenciones, presas cazadas y apareamientos; con `forage` (opcional) quien cuenta la comida dice cuánto comió cada uno y el hambre baja en proporción (`tickNeeds(…, fed)`); quien lo usa mueve y dibuja | `Animal.cs`, `Forager.cs` |
 
+**La librería de morfología** (`data/morfologia/`, [morfologia.md](morfologia.md), 2026-12-07): cada especie como
+esqueleto de bloques articulados con su cara, medidas con fuente y gestos (andar, volar, nadar, comer, alerta, calma);
+la dibuja `adapters/three/morfologia.ts` y se ve en la galería `?morfologia`. Las escenas aún usan `animal-body.ts`
+hasta T9b.
+
 **Cómo lo usa un santuario:** sus datos de especies (`Traits` con fuente, `LifeCycle`, `SpeciesEthogram`, nombres para
 los verbos) y un adaptador que llama a `Ecosystem.step` unas 4 veces por segundo y mueve los cuerpos hacia `to` a
 `speed`. Ejemplo: `sanctuary-one/application/wildlife.ts` (cuando una presa muere, su sitio espera a la siguiente

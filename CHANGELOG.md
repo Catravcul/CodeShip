@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **Microcosmos revisados y catálogo griego (T14)**: en la República y el Liceo ya se anda por su propio mundo (antes, por
+  los muros invisibles de la Academia), la biblioteca de Aristóteles tiene gradas y se llega a cada estantería; cada
+  puerta se cruza y cada mueble se alcanza (pruebas). Catálogo griego con fuentes (arquitectura, muebles, objetos,
+  colores, distribución de la casa de Olinto y del gimnasio) y salas amuebladas con él: casas de Olinto con su andrón de
+  siete klinai, biblioteca de nichos, talleres, dormitorios comunes, crianza.
 - **Insectos y animales con cara y huesos en las escenas (T9b)**: cerca de la cámara, los 17 insectos gigantes de la
   nave y del criadero, y la ballena, la orca, el delfín, la foca, el oso polar y el petrel del santuario 1 se dibujan con
   la librería de morfología (cabeza con ojos, antenas, boca, patas por segmentos, alas) y hacen el gesto de lo que hacen

@@ -251,18 +251,22 @@ export class RebanoMorfologico extends AnimalHerd {
     /** Ritmo de los gestos: más lento en los gigantes (×400: un aleteo de 12 Hz en una abeja de 4 m se ve frenético). */
     private readonly tempo: number,
     tint?: number,
-    opts: { merged?: boolean } = {},
+    opts: { merged?: boolean; variante?: (scale: number) => Morfologia } = {},
   ) {
     super(d, capacity, tint, opts);
+    this.variante = opts.variante;
   }
+
+  /** T19b: la morfología de cada copia por su tamaño (los machos de las cabras, mayores, con sus cuernos grandes). */
+  private readonly variante: ((scale: number) => Morfologia) | undefined;
 
   /** Se posa cada copia cercana en cada fotograma (el pool se rehace en cada uno: una copia sin posar no se vería). */
   readonly siempre = true;
 
   override pose(i: number, x: number, y: number, z: number, yaw: number, t: number, moving: boolean, scale = 1, gesto?: GestoId): void {
     const g = gesto ?? (moving ? "andar" : "calma");
-    // El largo L: el mayor del modelo (en los pingüinos, erguidos, es el alto).
-    if (this.pool.poner(this.m, x, y, z, yaw, Math.max(this.d.size.z, this.d.size.y) * scale, g, i, this.tempo)) {
+    // El largo L: el mayor del modelo (en los pingüinos, erguidos, es el alto); la variante por su tamaño (T19b).
+    if (this.pool.poner(this.variante?.(scale) ?? this.m, x, y, z, yaw, Math.max(this.d.size.z, this.d.size.y) * scale, g, i, this.tempo)) {
       this.hide(i);
       return;
     }

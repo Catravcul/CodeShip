@@ -1,6 +1,7 @@
 import type { GestoId, Hueso, Morfologia, V3 } from "./tipos";
 import { TAREA_DE_GESTO, poseTarea } from "./insecto-humano-tareas";
 import { gestoPulpo } from "./pulpo";
+import { CERCANO, gestosMas } from "./gestos-mas";
 import { gestoFase } from "./insecto-fases";
 
 /**
@@ -25,6 +26,9 @@ const TAU = Math.PI * 2;
 /** El gesto que la especie puede hacer: el pedido, o el más cercano que tenga. */
 export function gestoDe(m: Morfologia, g: GestoId): GestoId {
   if (m.movimiento.gestos.includes(g)) return g;
+  // T19b: correr y trepar caen en andar; planear y cernirse, en volar.
+  const cerca = CERCANO[g];
+  if (cerca && m.movimiento.gestos.includes(cerca)) return cerca;
   for (const alt of ["andar", "nadar", "volar", "calma"] as const) if (m.movimiento.gestos.includes(alt)) return alt;
   return m.movimiento.gestos[0]!;
 }
@@ -59,7 +63,7 @@ export function pose(m: Morfologia, pedido: GestoId, t: number, tempo = 1): Pose
     for (const [id, d] of Object.entries(p.pose.giro)) giro[id] = [d[0], d[1], d[2]];
     Object.assign(escala, p.pose.escala);
     Object.assign(cuerpo, p.cuerpo);
-  } else vertebrado(m, g, tt, put, rol, escala, cuerpo, by);
+  } else gestosMas(m, g, tt, { put, rol, escala, cuerpo, by }, () => vertebrado(m, g, tt, put, rol, escala, cuerpo, by));
   // Nada sale de su rango; lo que no tiene rango no se mueve.
   for (const [id, d] of Object.entries(giro)) {
     const r = by.get(id)?.rango;
@@ -223,7 +227,7 @@ function vertebrado(m: Morfologia, g: GestoId, t: number, put: Put, rol: Rol, es
   const mv = m.movimiento;
   const f = mv.pasoHz?.valor ?? 1;
   // Los párpados: cuánto tapan el ojo según el gesto, y un parpadeo cada 3,7 s.
-  const tapa: Record<GestoId, number> = { alerta: 0.5, andar: 1.3, nadar: 1.3, volar: 1.2, comer: 1.6, calma: 2.6 };
+  const tapa: Record<GestoId, number> = { alerta: 0.5, andar: 1.3, nadar: 1.3, volar: 1.2, comer: 1.6, calma: 2.6, correr: 0.9, planear: 1.2, cernirse: 0.7, trepar: 1.1 };
   const parpadeo = t % 3.7 > 3.55;
   for (const h of rol("parpado")) escala[h.id] = [1, parpadeo ? 4.4 : tapa[g], 1];
   const lados = [-1, 1] as const;
@@ -462,14 +466,14 @@ function vertebrado(m: Morfologia, g: GestoId, t: number, put: Put, rol: Rol, es
         // Se asoma vertical a mirar (spyhop).
         cuerpo.pitch = -0.9;
         cuerpo.y = 0.2;
-      } else for (const h of rol("cola")) put(h.id, [-0.3, 0, 0]);
+      } else for (const h of rol("cola").slice(0, 1)) put(h.id, [0.3, 0, 0]); // x positivo la sube (T19b: antes la bajaba; solo la base, sin enroscar las colas largas)
       respira(0.8);
       break;
     case "calma":
       put("cuello", [m.plan === "cetaceo" ? 0.05 : 0.15, 0, 0]);
       for (const h of rol("oreja")) put(h.id, [0.4, 0, 0]);
       if (m.plan === "cetaceo") put("aleta-caudal", [0.12 * Math.sin(TAU * 0.15 * t), 0, 0]);
-      else for (const h of rol("cola")) put(h.id, [0.15, 0, 0]);
+      else for (const h of rol("cola").slice(0, 1)) put(h.id, [-0.15, 0, 0]);
       respira(0.25);
       break;
   }

@@ -57,6 +57,8 @@ export type Rol =
   | "ojo" | "pupila" | "parpado" | "oreja" | "nariz" | "lengua"
   // Cefalópodos (pulpo.ts): el pico (lo único duro) va con «pico»; los ojos, con «ojo» y «pupila»
   | "manto" | "sifon" | "brazo" | "ventosa" | "membrana"
+  // T19b (santuario3-*.ts): cuernos por tramos, plumas de vuelo y de la cola una a una, el patagio de la ardilla voladora
+  | "cuerno" | "pluma" | "patagio"
   // Lo que es solo aspecto (bandas, manchas, pliegues): sigue a su padre, sin articulación propia.
   // Lo propio de algunos vertebrados (T19a): cuernos y cornamentas, colmillos, pezuñas
   | "cuerno" | "colmillo" | "pezuna"
@@ -93,7 +95,9 @@ export interface Hueso {
   readonly blando?: boolean;
 }
 
-export type GestoId = "andar" | "volar" | "nadar" | "comer" | "alerta" | "calma";
+export type GestoId = "andar" | "volar" | "nadar" | "comer" | "alerta" | "calma"
+  // T19b (gestos-mas.ts): galope o brincos, planear con las alas quietas, cernerse en el sitio, trepar por la roca
+  | "correr" | "planear" | "cernirse" | "trepar";
 
 export const GESTO_NOMBRE: Readonly<Record<GestoId, string>> = {
   andar: "Andar",
@@ -102,6 +106,10 @@ export const GESTO_NOMBRE: Readonly<Record<GestoId, string>> = {
   comer: "Comer",
   alerta: "Alerta",
   calma: "Calma",
+  correr: "Correr",
+  planear: "Planear",
+  cernirse: "Cernirse",
+  trepar: "Trepar",
 };
 
 /** Cómo se mueve la especie, con sus ritmos reales (lo que se anima se ralentiza para el ojo: `gestos.ts`). */
@@ -119,6 +127,14 @@ export interface Movimiento {
   readonly marcha: Dato<string>;
   /** Cómo come (lo que mueve el gesto «comer»). */
   readonly come: Dato<string>;
+  /** T19b: cómo corre: galope (patas a destiempo) o brincos (las traseras juntas, como la pika y la marmota). */
+  readonly carrera?: "galope" | "brinco";
+  /** T19b: en alerta se yergue sobre las patas traseras (la marmota vigila así). */
+  readonly erguido?: boolean;
+  /** T19b: al acecho salta sobre la presa cada pocos segundos (el zorro sobre los ratones que oye). */
+  readonly saltaAlAcecho?: boolean;
+  /** T19b: las alas al planear: diedro (rad, las puntas arriba, como el águila) y barrido de la mano atrás (el vencejo, en hoz). */
+  readonly planeo?: { readonly diedro: number; readonly barrido: number };
   /**
    * Cómo hace sus gestos, si no es lo de su plan (T19a): «salto» (la liebre: las traseras juntas), «bamboleo» (los
    * pingüinos erguidos), «cuatro-aletas» (la morsa gira las traseras bajo el cuerpo); en alerta, «erguirse» (la liebre

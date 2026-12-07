@@ -64,7 +64,7 @@ export const TAREAS: readonly Tarea[] = [
 export const TAREA = (id: TareaId): Tarea => TAREAS.find((x) => x.id === id)!;
 
 /** Los gestos de la librería en el insecto-humano. */
-export const TAREA_DE_GESTO: Readonly<Record<GestoId, TareaId>> = { andar: "andar-erguido", volar: "volar", nadar: "andar-erguido", comer: "coger", alerta: "senalar", calma: "tadasana" };
+export const TAREA_DE_GESTO: Readonly<Record<GestoId, TareaId>> = { andar: "andar-erguido", volar: "volar", nadar: "andar-erguido", comer: "coger", alerta: "senalar", calma: "tadasana", correr: "andar-erguido", trepar: "andar-erguido", planear: "volar", cernirse: "volar" };
 
 const TAU = Math.PI * 2;
 /** Hz que se ven (como `ritmoVisible` de gestos.ts, que importa este archivo). */

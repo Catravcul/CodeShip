@@ -271,3 +271,16 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Cómo seguir:** `npx vitest run src/modules/fauna/data/morfologia`; en vivo `?morfologia=oso-polar&conducta=parto`,
   `codeshipMorfologia.conducta("orca", "ola", 7.5)`, `codeshipMorfologia.filtrar(1, "", "crianza")`.
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-07 — T19b morfologia-s3 (PR #73)
+
+- **Rama / worktree:** `t19b-morfologia-s3` en `../codeship-t19b-morfologia-s3`, PR #73 hacia `integracion`, sin fusionar.
+- **Hecho:** los 18 de fuera del santuario 3 en la librería (`santuario3-mamiferos.ts`, `santuario3-aves.ts`, piezas en
+  `santuario3-comun.ts`), hembras de las tres cabras, gestos correr/planear/cernirse/trepar (`gestos-mas.ts`), y su dibujo
+  de cerca en la montaña (`s3-biome-models.ts`, `paceOf` en `biome-routine.ts`). Docs: [morfologia.md](design/morfologia.md).
+- **Pendiente:** captura en vivo de las aves fuera (en vuelo y posadas): solo se midieron (farallón, 12,9 con esqueleto);
+  las alas plegadas aún sobresalen algo del costado; las conductas de T18 para estas especies (T20); el cuerpo no se
+  inclina con la ladera (las patas de abajo quedan algo en el aire, como antes).
+- **Cómo seguir:** `npx vitest run src/modules/fauna src/modules/aerial-sanctuary/application/biome-routine.test.ts`; en
+  vivo `?morfologia=markhor&gesto=correr`; fuera, `codeshipS3.biome.view.pool.apagado = true` compara con antes.
+- **Procesos:** ninguno corriendo.

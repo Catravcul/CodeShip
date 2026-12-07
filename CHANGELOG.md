@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **Los 18 animales de fuera del santuario 3, a detalle (T19b)**: íbice, markhor y bharal con sus cuernos (cimitarra con
+  crestas, sacacorchos, hacia los lados; machos y hembras), marmota que se yergue, pika, ardilla voladora con patagio,
+  zorro (cola de punta blanca, salta sobre el ratón), leopardo de las nieves (cola de 0,82 L) y diez aves con sus diez
+  primarias, doce rectrices y dedos por huesos (quebrantahuesos, buitre, águila, cernícalo que se cierne, chova,
+  treparriscos que trepa, perdiz, paloma, vencejo en hoz, ánsar palmeado); gestos nuevos correr, planear, cernirse y
+  trepar; en `?morfologia` y, cerca de la cámara, en la montaña (+1 llamada, +3 % de triángulos).
 - **Galería de animales: conductas y filtros (T18)**: el oso polar ya tiene cara (los ojos asomaban dentro del cráneo;
   ahora asoman en todos). «Conductas» enseña 135 escenas con varios individuos a escala real entre sí (madre y crías,
   pareja, grupo, presa u otra especie, nido, huevo, planta), al menos cinco por especie: la osa que pare y amamanta en la

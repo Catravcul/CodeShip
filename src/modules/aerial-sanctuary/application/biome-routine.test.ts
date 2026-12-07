@@ -103,6 +103,25 @@ describe("el día de cada animal en pantalla (Berón 2026-12-07: «se quedan en 
     expect(run("crisopa", 120, true, 4.8, 2.4).spots).toBeGreaterThanOrEqual(3);
   });
 
+  it("dice lo que hace mientras se queda (libar, vigilar, posado…), para que su figura haga el gesto (T9b)", () => {
+    let st: RoutineState | undefined;
+    const me = { x: 0, y: 0, z: 0, yaw: 0, home: { x: 0, z: 0, r: 30 }, seed: 17, len: 4.4, speed: 3 };
+    const stays = new Set<string>();
+    let onTheWay = 0;
+    for (let t = 0; t < 300; t += 0.1) {
+      const r = stepRoutine(st, ROUTINES.abeja!, me, ctx, 0.1, t, false);
+      st = r.state;
+      if (r.state.e < r.state.goS) {
+        if (r.motion.stay) onTheWay++;
+      } else stays.add(r.motion.stay ?? "");
+    }
+    // On the way it says nothing; once there, always what it does (a stay of its routine).
+    expect(onTheWay).toBe(0);
+    expect(stays.has("")).toBe(false);
+    for (const s of stays) expect(ROUTINES.abeja!.day.map((b) => b.stay)).toContain(s);
+    expect(stays.size).toBeGreaterThanOrEqual(2);
+  });
+
   it("es determinista: la misma semilla, el mismo recorrido", () => {
     expect(run("ibice", 60).path).toBeCloseTo(run("ibice", 60).path, 6);
   });

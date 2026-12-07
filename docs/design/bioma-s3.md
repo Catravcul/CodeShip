@@ -161,11 +161,14 @@ metros (`ROUTINE_TIMES`, comprimidos).
 
 La cadena (`fauna/Ecosystem`) sigue interrumpiendo: caza, huida, cortejo, choque de cuernos. Tras huir, el animal se
 para y vigila 12 s (no vuelve hacia el cazador); la marca de una caza o huida se mantiene 1,5 s (no tiembla cuando el
-otro gira). **Aves posadas o en el suelo**: se dibujan con las alas plegadas (`s3-biome-models.ts`, una malla por especie)
-y sin batir; solo baten en el aire, y los planeadores (buitre, quebrantahuesos, águila) ni eso. **Insectos posados** en
+otro gira). **Aves posadas o en el suelo**: se dibujan con las alas plegadas sobre el costado (`animal-bodies.ts`, por el gesto:
+T9b, sin malla aparte) y sin batir; solo baten en el aire, y los planeadores (buitre, quebrantahuesos, águila) ni eso. **Insectos posados** en
 la copa de una planta (`perchOf` de `plantas-nave.ts`; los que andan, a su pie). Pruebas: `biome-routine.test.ts` y
 `biome-life.test.ts` («fuera: las cabras caminan… las aves vuelan y se posan»).
 
+**Cerca de la cámara** (T9b, [morfologia.md](morfologia.md) §En las escenas), los insectos adultos de la nave se dibujan
+con su esqueleto de la librería de morfología (cara, ojos, antenas, boca, patas por segmentos, alas) y hacen el gesto de
+lo que hacen (`Pose.doing`: liban, se posan, vigilan, vuelan); lejos, el cuerpo de cubos de siempre.
 Cuerpo de cubos de insecto (`fauna/domain/animal-body.ts` `insect`): cabeza, ojos, antenas, tórax, abdomen con bandas,
 **6 patas** en trípode, **alas que baten** (2 en moscas, 4 en el resto, élitros en los escarabajos); larvas (`larva-<id>`)
 y ninfas (`<id>-ninfa`). Las larvas y ninfas siguen su etograma por el suelo.

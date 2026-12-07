@@ -47,6 +47,25 @@ describe("s3 biome on screen: the mountain alive with giant insects", () => {
     for (const p of life.poses().filter((q) => q.flying)) expect(p.y - life.geo.ground(p.x, p.z), p.label).toBeLessThan(10 * life.lengthOf(p.species) + 10);
   });
 
+  it("each one says what it does (T9b: its figure's gesture): sipping, perched, watching… or the chain's moment", () => {
+    const life = new BiomeLife(biomeGeo(1), 2);
+    const d = dayOf(7);
+    life.tick(0.1, d, 0, 12);
+    const doing = new Set<string>();
+    let none = 0;
+    for (let t = 0; t < 60; t += 0.25) {
+      life.tick(0.25, d, t, 12);
+      for (const p of life.poses()) {
+        if (p.hidden || p.moving) continue;
+        if (p.doing) doing.add(p.doing);
+        else none++;
+      }
+    }
+    // Still, it always says what it does (sipping a flower, perched, resting…): several things, not one.
+    expect(none).toBe(0);
+    expect(doing.size).toBeGreaterThanOrEqual(3);
+  });
+
   it("the hornet hovers before the hives", () => {
     const life = new BiomeLife(biomeGeo(1), 3);
     const hive = life.geo.zone("estepa");

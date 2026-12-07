@@ -8,6 +8,8 @@ import { GLOBE, globeSkin } from "@modules/sanctuary-one/data/globo";
 import { EGG, pulpoAt, pulpoBody } from "@modules/sanctuary-one/domain/pulpo";
 import { textSign } from "./interior/sign";
 import { AnimalHerd } from "./animal-bodies";
+import { PoolMorfologico, RebanoMorfologico, tempoDe } from "./morfologia-instancias";
+import { morfologia } from "@modules/fauna/data/morfologia";
 
 /**
  * Sanctuary 1 drawn from its layout (docs/design/santuario1.md). Every catalogue model is ONE geometry and one
@@ -359,6 +361,12 @@ export interface S1Scene {
   /** Every animal, jointed (domain/animal-body.ts): its herd, index and instance; posed each frame by the scene. */
   readonly animals: readonly { readonly herd: AnimalHerd; readonly index: number; readonly it: S1Layout["instances"][number] }[];
   readonly herds: readonly AnimalHerd[];
+  /**
+   * The animals of the morphology library (whale, orca, dolphin, Weddell seal, polar bear, snow petrel, the giant
+   * insects of the breeding floor) near the camera, drawn with their skeleton (T9b): the scene fills it each frame
+   * (`empezar` … `terminar`) while it poses the herds.
+   */
+  readonly pool: PoolMorfologico;
   /** Bulk change: show/hide or recolour every model of a category (or of one group of it). */
   style(category: Category, o: { visible?: boolean; color?: number; group?: string }): void;
 }
@@ -482,6 +490,8 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
   const movers: { herd: AnimalHerd; index: number; it: S1Layout["instances"][number] }[] = [];
   const animals: { herd: AnimalHerd; index: number; it: S1Layout["instances"][number] }[] = [];
   const herds: AnimalHerd[] = [];
+  const pool = new PoolMorfologico("s1");
+  root.add(pool.opacos, pool.alas);
   const by = new Map<string, S1Layout["instances"][number][]>();
   for (const i of L.instances) {
     if (model(i.model).shape === "figura") continue;
@@ -498,7 +508,9 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
     const tint = list[0]!.tint;
     if (AnimalHerd.has(d)) {
       // Animals: jointed cube bodies, one InstancedMesh per body part (animal-bodies.ts); merged, one per herd.
-      const herd = new AnimalHerd(d, list.length, tint, { merged: !!o.merge });
+      // With its morphology: near, its skeleton doing its gesture (morfologia-instancias.ts); far, the simple body.
+      const mf = morfologia(d.id);
+      const herd = mf ? new RebanoMorfologico(d, list.length, mf, pool, tempoDe(d.size.z / mf.largo.valor), tint, { merged: !!o.merge }) : new AnimalHerd(d, list.length, tint, { merged: !!o.merge });
       list.forEach((it, n) => {
         herd.pose(n, it.x, it.y, it.z, it.rot, n * 0.37, false, it.scale ?? 1);
         animals.push({ herd, index: n, it });
@@ -551,6 +563,7 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
     movers,
     animals,
     herds,
+    pool,
     style(category, o) {
       for (const mesh of meshes.values()) {
         const u = mesh.userData as { category: Category; group: string };

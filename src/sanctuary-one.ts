@@ -1,3 +1,4 @@
+import { gestoDeConducta } from "@modules/fauna/domain/gesto-conducta";
 import * as THREE from "three";
 import { WORLD_SCALE } from "@core/scale";
 import { moveJoystick } from "@core/realism";
@@ -361,19 +362,23 @@ function moveAnimals(dt: number): void {
   wild.step(dt, wildT, day + hour / 24, { x: body.x, z: body.z });
   moveSubmarine();
   moveIceberg();
+  // Near the camera the animals of the morphology library are drawn with their skeleton, doing their gesture from what
+  // they do (fauna/domain/gesto-conducta.ts: swimming in the sea, grazing, watching, resting…).
+  world.pool.empezar(camera.position, wildT);
   for (const { herd, index, it } of world.animals) {
     const t = wildT + index * 0.37;
     const a = wild.get(it);
-    if (a) herd.pose(index, a.x, a.y, a.z, a.yaw, t, a.moving, a.scale);
+    if (a) herd.pose(index, a.x, a.y, a.z, a.yaw, t, a.moving, a.scale, gestoDeConducta({ nada: it.area === "mar", mueve: a.moving, haciendo: a.intent?.doing ?? a.act?.mode }));
     else if (moving.has(it)) {
       const w = it.wander!;
       const p = wanderAt({ x: w.x, z: w.z }, w.r, w.seed, wildT + w.seed, w.speed);
       // Up and down its trunk: a slow swim from the root under the ice to the top and back (~0,4 m/s vertically).
       const y = w.climb ? w.climb.y0 + (w.climb.y1 - w.climb.y0) * (0.5 - 0.5 * Math.cos(((wildT + w.seed) * 0.8) / (w.climb.y1 - w.climb.y0))) : it.y;
-      herd.pose(index, p.x, y, p.z, p.yaw, t, p.moving || !!w.climb, it.scale ?? 1);
-    } else if (berg?.visitors.has(it)) herd.pose(index, it.x + bergDx, it.y, it.z + bergDz, it.rot, t, false, it.scale ?? 1);
-    else herd.pose(index, it.x, it.y, it.z, it.rot, t, false, it.scale ?? 1);
+      herd.pose(index, p.x, y, p.z, p.yaw, t, p.moving || !!w.climb, it.scale ?? 1, gestoDeConducta({ nada: it.area === "mar" || !!w.climb, mueve: p.moving || !!w.climb }));
+    } else if (berg?.visitors.has(it)) herd.pose(index, it.x + bergDx, it.y, it.z + bergDz, it.rot, t, false, it.scale ?? 1, "calma");
+    else herd.pose(index, it.x, it.y, it.z, it.rot, t, false, it.scale ?? 1, "calma");
   }
+  world.pool.terminar();
   for (const h of world.herds) h.commit();
 }
 

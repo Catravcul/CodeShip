@@ -3,27 +3,30 @@ import type { PadMove } from "./game-pad";
 import { runWord, type Medium } from "@modules/aerial-sanctuary/domain/gears";
 
 /**
- * The gears on the shared pad (domain/gears.ts; Berón 2026-11-28 and ronda 5): flying or running, ◀ ▶ are «Marcha −» and
- * «Marcha +» and the gear is written over the moving stick («x3»); otherwise the arrows are free. The same for every
- * level with Correr (sanctuaries 1 and 3).
+ * The gears on the shared pad (domain/gears.ts; Berón 2026-11-28 and ronda 5): flying, running or swimming, L and R are
+ * «Marcha −» and «Marcha +» and the gear is written over the moving stick («x3»); otherwise they are free. On the right,
+ * round «Mirar» (Berón 2026-12-07 17:53: «debería poder cambiar marchas mientras me muevo»), so the right thumb shifts
+ * while the left one moves her. The same for every level with Correr (sanctuaries 1 and 3). Keys `[` and `]`.
  */
+export const GEAR_DOWN = "L" as const;
+export const GEAR_UP = "R" as const;
 export function gearMoves(shift: (dir: 1 | -1) => void): PadMove[] {
   return [
-    { letter: "left", label: "Marcha −", key: "BracketLeft", run: (on) => void (on && shift(-1)) },
-    { letter: "right", label: "Marcha +", key: "BracketRight", run: (on) => void (on && shift(1)) },
+    { letter: GEAR_DOWN, label: "Marcha −", key: "BracketLeft", run: (on) => void (on && shift(-1)) },
+    { letter: GEAR_UP, label: "Marcha +", key: "BracketRight", run: (on) => void (on && shift(1)) },
   ];
 }
 
-/** Show the gear `gear` of `what` («vuelo», «carrera») on the arrows and over the stick, or free them (undefined). */
+/** Show the gear `gear` of `what` («vuelo», «carrera», «nado») on L and R and over the stick, or free them (undefined). */
 export function showGears(pad: ActionPad, tag: (text: string | undefined) => void, gear: number | undefined, what = "vuelo"): void {
   if (gear === undefined) {
-    pad.setButton("left", undefined);
-    pad.setButton("right", undefined);
+    pad.setButton(GEAR_DOWN, undefined);
+    pad.setButton(GEAR_UP, undefined);
     tag(undefined);
     return;
   }
-  pad.setButton("left", { letter: "left", label: "Marcha −", aria: `Marcha de ${what} más lenta (ahora x${gear})`, key: "BracketLeft" });
-  pad.setButton("right", { letter: "right", label: "Marcha +", aria: `Marcha de ${what} más rápida (ahora x${gear})`, key: "BracketRight" });
+  pad.setButton(GEAR_DOWN, { letter: GEAR_DOWN, label: "Marcha −", aria: `Marcha de ${what} más lenta (ahora x${gear})`, key: "BracketLeft" });
+  pad.setButton(GEAR_UP, { letter: GEAR_UP, label: "Marcha +", aria: `Marcha de ${what} más rápida (ahora x${gear})`, key: "BracketRight" });
   tag(`x${gear}`);
 }
 

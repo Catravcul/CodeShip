@@ -2,12 +2,13 @@ import type { Rect } from "../domain/walk";
 import type { AreaDef } from "./layout";
 import type { Tramo } from "@modules/fauna/domain/miembro-animal";
 import { morfologia } from "@modules/fauna/data/morfologia";
-import { estatura, insectoHumano } from "@modules/fauna/data/morfologia/insecto-humano";
+import { bloquesMundo, estatura, insectoHumano, marcos } from "@modules/fauna/data/morfologia/insecto-humano";
 import { asiento } from "@modules/fauna/data/morfologia/insecto-humano-tareas";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { INSECT_LENGTH, INSECT_SCALE } from "./bioma";
 import { TARIMA } from "./fixtures";
 import { fact } from "./sources";
+import { TALLA_HUMANA, type Proporcion } from "@modules/magia/domain/talla";
 
 /**
  * LOS MAESTROS DEL SANTUARIO 3 (Berón, 2026-12-07: «los insectos de sanctuary3 son artificiales con inteligencia
@@ -101,7 +102,15 @@ export const JORNADA_FUENTE = fact(1, "licencia", "nuestro: las horas de la jorn
  * la medida humana, así que al entrar en su puesto cada encargado se encoge con su hechizo a la talla de una persona
  * alta (la mosca de la fruta, que ya mide 1,2 m, crece hasta ella) y al salir vuelve a su tamaño.
  */
-export const TALLA_PUESTO = 1.85;
+export const TALLA_PUESTO = TALLA_HUMANA.value;
+
+/** Su ancho por metro de estatura, erguido y sin antenas (para su hechizo de talla: magia/domain/talla.ts). */
+export function proporcionMaestro(id: string): Proporcion {
+  const { m } = maestroMorf(id);
+  const bs = bloquesMundo(m.esqueleto, marcos(m.esqueleto)).filter((b) => !b.id.startsWith("antena"));
+  const xs = bs.flatMap((b) => b.esquinas.map((e) => e[0]));
+  return { ancho: (Math.max(...xs) - Math.min(...xs)) / estatura(m) };
+}
 
 /** El maestro que guía el yoga el día `day` (por turnos). */
 export const guiaDelDia = (day: number): MaestroDef => MAESTROS[((Math.floor(day) % MAESTROS.length) + MAESTROS.length) % MAESTROS.length]!;

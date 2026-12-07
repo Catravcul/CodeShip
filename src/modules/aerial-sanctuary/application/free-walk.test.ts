@@ -126,6 +126,20 @@ describe("andar, correr, saltar, trepar y caer: lo mismo en cada nivel con grave
     const quick = new FreeWalk(() => W, { walk: 1.6, swim: 1.5 });
     expect(b.z - run(quick, b, 2, { forward: 1, right: 0, yaw: 0, pitch: 0, run: true }).z).toBeCloseTo(2 * 1.5 * ACCELERATE_X, 1);
   });
+  it("nadando y buceando también hay marchas (Berón 2026-12-07 18:02), su propia escalera: el nado y el crol × la marcha", () => {
+    const w = new FreeWalk(() => W, { walk: 1.4, swim: SWIM_EASY_MS });
+    const b: Body = { x: -30, y: -1.45, z: 9, motion: "agua", area: "piscina" };
+    expect(w.swimGear).toBe(1);
+    expect(w.shiftSwimGear(1)).toBe(3);
+    // La marcha de correr no cuenta en el agua (la que viene en la entrada tampoco): la de nado, sí.
+    expect(w.gear).toBe(1);
+    expect(b.z - run(w, b, 1, { forward: 1, right: 0, yaw: 0, pitch: 0, run: false, gear: 9 }).z).toBeCloseTo(3 * SWIM_EASY_MS, 1);
+    expect(b.z - run(w, b, 1, { forward: 1, right: 0, yaw: 0, pitch: 0, run: true }).z).toBeCloseTo(3 * SWIM_SPRINT_MS, 1);
+    w.shiftSwimGear(1);
+    w.shiftSwimGear(1);
+    expect(w.shiftSwimGear(1)).toBe(9);
+    expect(w.shiftSwimGear(-1)).toBe(6);
+  });
   it("sale del agua por una puerta alta sin bajar hasta el suelo: cae al piso (Berón 2026-11-20)", () => {
     // A water trunk to x = 0, its wall to x = 1 with a 7 × 7 m doorway, the floor beyond.
     const T: WalkWorld = {

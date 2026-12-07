@@ -80,6 +80,7 @@ lo dice en la tarjeta del 4 (`levelChoices(…, opened)`).
 ## Pendiente
 
 - El santuario 1: los osos polares con este mismo dominio (sus ataques, su tensión mayor y su paciencia).
-- Los hechizos aprendidos no hacen nada aún (no hay motor de hechizos; el trazo de los retos es la varita): en el duelo,
-  usarlos como respuestas (Cold Sanctuary: «el jugador con los hechizos logra dominar a los animales»).
+- Los hechizos aprendidos van al **grimorio** (T23, [grimorio.md](grimorio.md)) y se lanzan desde el mando, pero aún no
+  hacen nada en el duelo: usarlos como respuestas (Cold Sanctuary: «el jugador con los hechizos logra dominar a los
+  animales»).
 - Golpes con «lado arriba» (agacharse) y combos; la energía de partida desde la Forma de la tripulación.

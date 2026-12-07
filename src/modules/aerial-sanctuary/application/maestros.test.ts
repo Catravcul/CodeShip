@@ -179,6 +179,41 @@ describe("encargados de los puestos del entrenamiento de astronauta (T21)", () =
     // El sírfido dirige el vuelo parabólico en el glaciar: fuera de la nave no se le dibuja.
     expect(hs.find((h) => h.id === "sirfido")!.oculto).toBe(true);
   });
+  it("T23: si su jornada cambia a medio entrar o a medio salir, sale a talla humana por donde vino y solo crece en la entrada", () => {
+    // Un camino a talla humana con dos esquinas.
+    const conVia = (post: number): SitioPuesto => {
+      const q = sitio(post);
+      return { ...q, via: [{ x: q.spot.x, y: 14, z: 8418 }, { x: q.spot.x + 3, y: 14, z: 8410 }] };
+    };
+    const M = new Maestros(plan, perchas, 60, conVia);
+    const est = M.puesto("saltamontes").est;
+    const entrada = conVia(5).entrada;
+    const lejos = (h: { x: number; y: number; z: number }) => dist(h, entrada) > 0.5;
+    M.paso(0.1, 9.5, 0);
+    // Sale a las 11 y, a medio salir, la hora salta a las 9,5 (vuelve a su puesto): termina de salir, crece, y vuelve.
+    let h = M.paso(0.1, 11.01, 0).find((q) => q.id === "saltamontes")!;
+    for (let i = 0; i < 6; i++) h = M.paso(0.5, 11.02, 0).find((q) => q.id === "saltamontes")!;
+    expect(h.label).toMatch(/sale de su puesto a talla humana/);
+    for (let i = 0; i < 600; i++) {
+      h = M.paso(0.25, 9.6, 0).find((q) => q.id === "saltamontes")!;
+      // Lejos de la entrada (dentro del piso) nunca tiene más que la talla humana.
+      if (lejos(h) && dist(h, conVia(5).spot) < 30) expect(h.talla, h.label).toBeLessThanOrEqual(TALLA_PUESTO + 1e-6);
+      if (h.label.includes("encargado del puesto")) break;
+    }
+    expect(h.label).toMatch(/encargado del puesto 5/);
+    // Y a medio entrar, la hora salta a la comida: sale por donde vino.
+    M.paso(0.1, 11.01, 0);
+    for (let i = 0; i < 200 && !h.label.includes("vuela a"); i++) h = M.paso(0.25, 11.05, 0).find((q) => q.id === "saltamontes")!;
+    for (let i = 0; i < 2000 && !h.label.includes("entra a talla humana"); i++) h = M.paso(0.25, 9.5, 0).find((q) => q.id === "saltamontes")!;
+    expect(h.label).toMatch(/entra a talla humana/);
+    for (let i = 0; i < 400; i++) {
+      h = M.paso(0.25, 11.1, 0).find((q) => q.id === "saltamontes")!;
+      if (lejos(h) && dist(h, conVia(5).spot) < 30) expect(h.talla, h.label).toBeLessThanOrEqual(TALLA_PUESTO + 1e-6);
+      if (h.talla >= est - 1e-6 && !lejos(h)) break;
+    }
+    expect(h.talla).toBeCloseTo(est);
+  });
+
   it("va volando a la entrada del piso, se encoge allí con su hechizo y queda en su sala; al acabar crece y se va", () => {
     const M = conPuestos();
     M.paso(0.1, 8.9, 0);
@@ -193,17 +228,25 @@ describe("encargados de los puestos del entrenamiento de astronauta (T21)", () =
         expect(dist(h, sitio(5).entrada)).toBeLessThan(1e-6);
         expect(h.talla).toBeLessThanOrEqual(est + 1e-6);
         expect(h.talla).toBeGreaterThanOrEqual(TALLA_PUESTO - 1e-6);
+        expect(h.hechizo?.id).toBe("talla");
       }
     }
     expect(vistas.some((l) => l.includes("vuela a su puesto 5"))).toBe(true);
     expect(vistas.some((l) => l.includes("se encoge"))).toBe(true);
+    // T23: encogido, entra a talla humana por su camino (el sitio de prueba no tiene: derecho a su sitio).
+    expect(vistas.some((l) => l.includes("entra a talla humana en su puesto 5"))).toBe(true);
     expect(h.talla).toBe(TALLA_PUESTO);
-    // A la hora de comer: crece en la entrada y vuela a la escuela.
+    // A la hora de comer: sale a talla humana hasta la entrada, crece allí y vuela a la escuela.
     h = M.paso(0.1, 11.01, 0).find((q) => q.id === "saltamontes")!;
+    expect(h.label).toMatch(/sale de su puesto a talla humana/);
+    expect(h.talla).toBe(TALLA_PUESTO);
+    for (let i = 0; i < 400 && !h.label.includes("recupera su tamaño"); i++) h = M.paso(0.1, 11.02, 0).find((q) => q.id === "saltamontes")!;
     expect(h.label).toMatch(/recupera su tamaño/);
+    expect(h.hechizo?.id).toBe("talla");
     expect(dist(h, sitio(5).entrada)).toBeLessThan(1e-6);
     h = M.paso(MAGIA_S + 0.1, 11.05, 0).find((q) => q.id === "saltamontes")!;
     expect(h.tarea).toBe("volar");
     expect(h.talla).toBe(est);
+    expect(h.hechizo).toBeUndefined();
   });
 });

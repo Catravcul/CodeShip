@@ -119,13 +119,16 @@ cierne volando; `adapters/three/s3-encargado-figura.ts`) y la ayudante, a su lad
 la ayudante haya llegado. La tarjeta dice «Encargado: la langosta · ayudante: Fausto».
 
 **A talla humana** (ficción: «en el sanctuary3 ya hay magia»): las salas son a la medida humana, así que al llegar a su
-puesto el encargado se **encoge con su hechizo** a 1,85 m (`TALLA_PUESTO`) en el aire delante del piso del entrenamiento,
-queda en su sala junto a la ayudante y, al acabar el turno, vuelve a crecer allí y se va volando. Los del glaciar salen
-por la compuerta sur y no se les dibuja en la nave (`application/maestros.ts`, `SitioPuesto`).
+puesto el encargado lanza su **hechizo de talla** (el del grimorio, T23: [grimorio.md](grimorio.md)) en el aire delante
+del piso del entrenamiento, se le ve encoger con su efecto a la talla que cabe por la puerta y bajo el techo de su sala
+(la humana, 1,85 m, para los 17), y **entra a talla humana** por los caminos del piso y la puerta de la sala hasta su
+sitio, junto a la ayudante, sin atravesar muros, puertas ni muebles (`application/sitio-puesto.ts`, con su prueba); al
+acabar el turno sale igual y vuelve a crecer en la entrada antes de irse volando. Los del glaciar salen por la
+compuerta sur y no se les dibuja en la nave (`application/maestros.ts`, `SitioPuesto`).
 
 **Superarlos**: en su puesto de duelo, mientras está de turno y con el reto del puesto ya superado, la tarjeta ofrece
 «**Duelo amistoso**» ([duelo-amistoso.md](duelo-amistoso.md), `data/duelos-insectos.ts`). Vinculado, le enseña su
-hechizo; «**Insectos superados n/17**» en la tarjeta y en Misiones; con los 17 se abre el santuario 4 (se guarda en la
+hechizo (va a su grimorio: T23); «**Insectos superados n/17**» en la tarjeta y en Misiones; con los 17 se abre el santuario 4 (se guarda en la
 partida). Un puesto ganado: «✓ Superaste al avispón».
 
 ## Entrenadoras

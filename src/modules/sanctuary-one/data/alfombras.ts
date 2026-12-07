@@ -196,7 +196,7 @@ export function carpetStations(w: StationWorld, skyWay?: number): CarpetStation[
   const sky = skyWay ?? skyOf(w.towers);
   // A landing chosen is in the way of the lanes after it; a lane chosen keeps the landings after it out.
   const lanes: { x: number; z: number }[] = [];
-  const ground = w.floors.filter((f) => Math.abs(f.y) < 0.01 && /^(hielo|tierra|base):/.test(f.area));
+  const ground = w.floors.filter((f) => Math.abs(f.y) < 0.01 && /^(hielo|tierra|base|raiz):/.test(f.area));
   for (const t of w.towers) {
     for (const a of w.areas) {
       if (a.link?.tower !== t.id || !a.entry) continue;
@@ -266,7 +266,8 @@ export function carpetStations(w: StationWorld, skyWay?: number): CarpetStation[
       out.push({ id: `${t.id}:techo:alfombras`, area: `${t.id}:techo`, tower: t.id, building: t.building, kind: "copa", label: "Copa", x: t.x, y: t.rootHeight, z: t.z, out: { x: 0, z: 0 }, reach: "santuario", lane: { x: t.x, z: t.z, lo: up, hi: crown?.hi ?? up } });
     // The foot's: on the ice, the nearest spot to the ground door with open sky over it.
     // The foot is on the tree's own base (Berón 2026-11-21: «una base negra que tiene la estación de alfombras»).
-    const deck = ground.filter((f) => f.area === `base:${t.id}`);
+    // (Or on its root at the water, a bare tree's: sanctuary 3's colossal wisterias, layout.ts FloorPlacer.bare.)
+    const deck = ground.filter((f) => f.area === `base:${t.id}` || f.area === `raiz:${t.id}`);
     const onDeck = (x: number, z: number, m: number) => [[-m, -m], [m, -m], [-m, m], [m, m], [0, 0]].every(([dx, dz]) => deck.some((f) => inRect(f, x + dx!, z + dz!)));
     const door = t.ground.out;
     const fo = axis(door.x - t.x, door.z - t.z);

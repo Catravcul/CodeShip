@@ -1,6 +1,7 @@
 import type { Floor, Rect } from "../domain/walk";
 import { fact } from "./sources";
-import { HOLLOW, ISLE, ISLE_BAND } from "./montana";
+import { HOLLOW, ISLE, ISLE_BAND, colossalTrees } from "./montana";
+import type { BranchPerch, NestSite } from "./arboles-colosales";
 import { hash01 } from "@modules/fauna/domain/roam";
 
 /**
@@ -144,11 +145,36 @@ export function nearestPlant(plants: readonly NavePlant[], x: number, z: number)
 export const PERCH_AT: Readonly<Record<NaveTree, number>> = { lepidodendron: 22, sigillaria: 15, calamites: 9, psaronius: 6, cordaites: 18 };
 
 /**
+ * THE PERCHES ON THE COLOSSAL TREES' BRANCHES (Berón 2026-12-07: «cuando se hagan a detalle tendrán suficiente área en
+ * sus ramas para todos los insectos (posarse, hacer nidos)»): the top of every arm and branch of the hall's wisterias
+ * wide and flat enough for a giant insect's feet (data/arboles-colosales.ts GLICINIA.perch), and the nest sites under
+ * their forks, for the fauna (T2) and the insects' days (T11).
+ */
+let perchesCache: readonly BranchPerch[] | undefined;
+export const branchPerches = (): readonly BranchPerch[] => (perchesCache ??= colossalTrees().flatMap((t) => t.perches));
+export const nestSites = (): readonly NestSite[] => colossalTrees().flatMap((t) => t.nests);
+/** How far a flier goes from its home to a perch on a colossal tree, m (ours: a honeybee forages ~1–2 km; ×400, the hall). */
+export const BRANCH_REACH_M = 400;
+/**
+ * A perch on the colossal trees' branches for an insect at rest near (x, z): of the `seed`-th nearest few (so they
+ * spread over the branches, not all on one), within `reach` m on the plan; undefined if none. Pure.
+ */
+export function branchPerchOf(x: number, z: number, seed: number, reach = BRANCH_REACH_M): BranchPerch | undefined {
+  const near = branchPerches()
+    .map((p) => ({ p, d: Math.hypot(p.x - x, p.z - z) }))
+    .filter((q) => q.d <= reach)
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 24);
+  if (!near.length) return undefined;
+  return near[Math.floor(hash01(seed, 41) * near.length)]!.p;
+}
+
+/**
  * Where an insect at rest near (x, z) perches (Berón 2026-11-28: «deben verse volando o posados en las plantas»): on
  * the crown of the nearest plant within `PERCH.maxM`, on one of its branches by `seed` (up to 3 m off its trunk), or
  * undefined if none is near. Pure.
  */
-export function perchOf(plants: readonly NavePlant[], x: number, z: number, seed: number): { x: number; y: number; z: number; plant: NavePlant } | undefined {
+export function perchOf(plants: readonly NavePlant[], x: number, z: number, seed: number): { x: number; y: number; z: number; plant?: NavePlant; branch?: BranchPerch } | undefined {
   let best: NavePlant | undefined;
   let d = PERCH.value.maxM;
   for (const p of plants) {
@@ -158,6 +184,9 @@ export function perchOf(plants: readonly NavePlant[], x: number, z: number, seed
       best = p;
     }
   }
+  // A branch of a colossal tree nearer than any plant (the island's shore under their crowns): perch there.
+  const branch = branchPerchOf(x, z, seed, d);
+  if (branch && (!best || Math.hypot(branch.x - x, branch.z - z) < d)) return { x: branch.x, y: branch.y, z: branch.z, branch };
   if (!best) return undefined;
   const a = hash01(seed, 31) * Math.PI * 2;
   const r = 1 + 2 * hash01(seed, 37);

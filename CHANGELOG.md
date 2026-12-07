@@ -10,6 +10,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   la librería de morfología (cabeza con ojos, antenas, boca, patas por segmentos, alas) y hacen el gesto de lo que hacen
   (vuelan, andan, nadan, liban o comen, vigilan, descansan); lejos, la figura simple. Las aves posadas pliegan las alas
   sobre el cuerpo sin una malla aparte (`docs/design/morfologia.md` §En las escenas).
+- **Insecto-humanos** (T10): cualquier insecto de la librería se yergue sobre su último par de patas, alargado y
+  engrosado (dos piernas que siguen pareciendo patas, con su pie y sus uñas), con las otras cuatro como brazos de mano
+  de tres dedos y pulgar; se equilibra solo (el centro de masa sobre los pies). Hace yoga (cuello y hombros, Tadasana,
+  Vrksasana, Virabhadrasana I, Balasana) y tareas (andar erguido, coger, señalar); en la galería, botón
+  «Insecto-humano» (`?morfologia=abeja&humano&tarea=vrksasana`; [morfologia.md](docs/design/morfologia.md)).
 - **S3, el cielo y las pinturas de la nave**: un sistema estelar por cara del techo en discos de 680 m (el solar en la
   norte; Alfa Centauri, Barnard y Épsilon Eridani), la Vía Láctea alrededor del vértice con Sagitario A\* en la punta, y
   el rollo de Qingming (China Song) en lugar de los registros incas (`docs/design/montana-hueca.md`,
@@ -30,6 +35,10 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   vive su día con fuente (insectos de flor en flor y posados en las plantas; cabras que pastan en rebaño; aves que suben
   en térmicas, planean y se posan con las alas plegadas); árboles de la nave con nivel de detalle (1,32 M → 0,83 M
   triángulos en la isla) (`docs/design/bioma-s3.md` §Movimiento).
+- **Árboles colosales rehechos de cero (T7)**: glicinias de bloques girados de distintos tamaños (tronco de tres tallos
+  enroscados que se ensancha abajo, seis brazos que suben hasta 8 m del techo y caen, follaje y racimos rosas), sin
+  base, tronco de agua ni fotobiorreactores; estación del pie sobre una raíz; perchas y nidos de los insectos en sus
+  ramas; la isla sigue de hierba (`docs/design/santuario3-estructura.md` §4, `docs/research/glicinia.md`).
 
 ## 2026-12-01
 

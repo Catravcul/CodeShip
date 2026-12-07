@@ -145,9 +145,74 @@ después en la misma página, `pool.apagado` cada 2 s durante 24 s):
 
 Posar las cercanas cuesta ~0,8 ms más por fotograma en la nave (`update` de 0,72 a 1,48 ms).
 
+## Insecto-humanos (T10)
+
+Berón, 2026-12-07: «los insectos pueden convertirse en insecto-humanos, pero en lugar de usar centauros como en Cold
+Sanctuary, usaremos dos piernas grandes, que serán sus patas traseras (el último par mutado, de modo que sigan pareciendo
+sus patas), y el resto de patas serán como brazos con manos; tienen que tener animaciones por tarea, especialmente de
+clases de yoga».
+
+![Insecto-humanos: abeja en Tadasana, mantis en Vrksasana, abeja en Virabhadrasana I y en Balasana, hormiga cogiendo del suelo, abeja enseñando](../screenshots/insecto-humanos.jpg)
+
+| Archivo | Qué |
+| --- | --- |
+| `…/morfologia/insecto-humano.ts` | `insectoHumano(m)`: la transformación de cualquier insecto; la cinemática directa (`marcos`, `bloquesMundo`, `centroDeMasa`, `apoyo`), igual que la dibuja three.js |
+| `…/morfologia/insecto-humano-tareas.ts` | `TAREAS` con su fuente y `poseTarea(m, tarea, t)`: el yoga y las tareas; `pose()` de `gestos.ts` las usa para los gestos (andar, comer, alerta, calma) |
+| `…/morfologia/insecto-humano.test.ts` | la prueba (abajo) |
+
+**El cuerpo.** El tórax y el abdomen, verticales (el mesotórax gira −90°: el dorso queda atrás y el vientre delante); la
+cabeza, sobre el protórax mirando al frente, con sus ojos, ocelos, antenas y piezas bucales; las alas, plegadas a la
+espalda (las abiertas de la libélula también). **Piernas**: el 3.er par, con sus segmentos de pata (coxa y trocánter =
+cadera, fémur = muslo, tibia = pierna, tarso = pie con sus uñas), ×2,2 de grueso y alargadas hasta que la cadera quede a
+0,53 de la estatura (Winter 2009, de Drillis y Contini 1966) o más si las de la especie son más largas (la langosta) o si
+el abdomen cuelga más (hasta ×1,5 de las humanas); las caderas, a los lados del abdomen. **Brazos**: los pares 1 y 2, ×1,35
+de grueso, colgando a los lados (los de arriba algo más abiertos); la tibia es el antebrazo y el tarso la palma, con tres
+dedos y un pulgar de dos falanges y su uña de insecto; la mantis conserva las espinas de sus brazos raptores.
+
+**Solo los pies tocan el suelo y el cuerpo se equilibra**: un ajuste curva hacia atrás el abdomen largo (la libélula lo
+lleva como una cola), echa atrás las alas largas, alarga las piernas si los élitros llegan al suelo, y adelanta o atrasa
+las caderas hasta que la plomada del centro de masa (bloques de igual densidad; las alas no pesan) caiga a un tercio del
+pie, por delante del tobillo, como en las personas.
+
+**Las tareas** (`poseTarea`): funciones puras del tiempo con los mismos huesos y rangos humanos (cadera, rodilla,
+tobillo, hombro, codo, muñeca, dedos). Tras componer la postura: la pierna de atrás se abre lo justo para que los dos pies
+pisen (Virabhadrasana), las caderas llevan los pies de apoyo bajo el centro de masa y los tobillos dejan la planta
+horizontal, el abdomen y las alas se apartan del suelo, las manos llegan al suelo (Balasana) y lo más bajo queda a ras.
+
+| Tarea | Qué hace | Fuente |
+| --- | --- | --- |
+| Cuello: barbilla, giro, oreja, círculos; hombros | el upa-yoga del juego (`animaciones.ts`): 45° abajo y 35° atrás, 70° a cada lado, 40° de lado; los cuatro hombros ruedan | `UpaYoga.cs` y `yoga-asanas-spec.md` de Cold Sanctuary (supuesto) |
+| Tadasana | de pie, los pies juntos, los cuatro brazos a los lados; respira | Iyengar 1966 (real) |
+| Vrksasana | sobre el pie izquierdo, la planta derecha junto al muslo izquierdo y la rodilla afuera; brazos de arriba sobre la cabeza con las palmas juntas, los de abajo en oración | Iyengar 1966 (real) |
+| Virabhadrasana I | la pierna derecha delante doblada, la izquierda estirada atrás; brazos de arriba arriba, los de abajo abiertos; mira arriba | Iyengar 1966 (real) |
+| Balasana | de rodillas sobre los talones, el tronco sobre los muslos, la frente abajo, los brazos de arriba delante en el suelo | Yoga Journal; Yoga Namaskar de Cold Sanctuary (real) |
+| Andar erguido | las piernas alternas (0,9 zancadas/s), los cuatro brazos a contratiempo | nuestro |
+| Coger | se agacha, las manos de abajo cierran los dedos sobre el objeto y lo suben | nuestro |
+| Señalar (enseñar) | el índice derecho de arriba señala la pizarra; las manos de abajo explican; las mandíbulas hablan | nuestro |
+
+El yoga va por respiraciones Ujjayi (8 s de inhalar y 8 de exhalar, como en Cold Sanctuary): cada asana se toma en 3 s,
+se sostiene 16 s y se deshace en 3 (`enAsana`); al respirar, el abdomen se hincha (los insectos ventilan con él).
+
+**La prueba** (`insecto-humano.test.ts`): los 17 insectos se convierten; cada esqueleto es un árbol; conservan cabeza,
+ojos, antenas, boca, alas y abdomen; dos piernas de pata engrosadas, cuatro manos de tres dedos y pulgar; tórax vertical,
+cabeza arriba mirando al frente, cadera a la altura humana; de pie solo los pies tocan el suelo y el centro de masa cae
+sobre ellos; en cada tarea y a lo largo del tiempo, ningún giro fuera de su rango y todo a ras del suelo; en cada asana de
+pie el centro de masa sobre lo que apoya; Vrksasana sobre un pie con el otro en alto; Virabhadrasana con los dos pies
+pisando; Balasana de rodillas con las manos en el suelo; el cuello del upa-yoga con sus ángulos; andar alterno; coger
+cierra la mano; señalar estira el índice.
+
+**La galería**: en cada insecto, el botón **Insecto-humano** (y **Insecto** para volver); sus tareas en una fila que se
+desliza (las de yoga en azul). `?morfologia=<id>&humano&tarea=<tarea>&t=<s>`; gancho
+`window.codeshipMorfologia.humano(si, id, tarea, t)`. Revisada en vivo el 2026-12-07 (Playwright, iPhone 13).
+
+**Para T11** (los insectos maestros): las tareas se piden por id (`poseTarea`) o con los gestos de `pose`; en la escena,
+`FiguraMorfologica.aplicar(poseTarea(…))` con la morfología de `insectoHumano`. Faltan tareas de sus jornadas (comer
+sentado, descansar, entrenar), andar con desplazamiento real del cuerpo (aquí se anda en el sitio) y, a ×400, una figura
+instanciada (≈ 110 bloques por insecto-humano).
+
 ## Para T10
 
-- **T10, insecto-humanos** (`fauna/data/morfologia/insecto-humano.ts`): partir del `Morfologia` de la especie; el
+- **T10, insecto-humanos** (hecho: arriba, «Insecto-humanos»): partir del `Morfologia` de la especie; el
   **último par de patas, mutado, son dos piernas grandes** (coxa como cadera, fémur y tibia como muslo y pierna, el tarso
   como pie, con sus segmentos y colores de pata) que cargan el cuerpo erguido; **el resto de patas, brazos con manos**
   (el tarso se abre en dedos); la cabeza, los ojos compuestos, las antenas y la boca se quedan. Sus gestos, empezando por

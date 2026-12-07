@@ -138,7 +138,7 @@ const SHOTS = [
   { id: "entrenamiento:laboratorio", title: "Laboratorio de muestras", sign: "Laboratorios", at: "ciencias:piso-1", label: "laboratorio", look: { centre: "ciencias:piso-1" }, stand: 4, pitch: -0.12, kinds: [] },
   { id: "entrenamiento:taller", title: "Taller de prototipos", sign: "Mecánica y garaje", at: "produccion:piso-2", label: "taller", look: { centre: "produccion:piso-2" }, stand: 4, pitch: -0.12, kinds: [] },
   // Inside the mountain, from the foot of sanctuary 1's training tree: the lake, the buildings and their carpet stations.
-  { id: "entrenamiento:entrenamiento:pie", title: "Base de Entrenamiento", label: "montana", look: { centre: "entrenamiento:lago" }, stand: 0, pitch: 0.1, kinds: [] },
+  { id: "entrenamiento:entrenamiento:pie", title: "Raíz de Entrenamiento", label: "montana", look: { centre: "entrenamiento:lago" }, stand: 0, pitch: 0.1, kinds: [] },
 ];
 
 export async function s3Detalle(j) {

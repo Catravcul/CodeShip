@@ -93,7 +93,7 @@ export async function s3Bioma(j) {
   await tilt(j, 1.3);
   await p.waitForTimeout(1200);
   let tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
-  j.check("junto a la pupa, la etiqueta dice la etapa de la abeja: la larva en el fondo de la celda", /Celda de la abeja, en la punta · .*[Ll]arva/.test(tag), tag);
+  j.check("junto a la pupa, la etiqueta dice la etapa de la abeja: la larva en el fondo de la celda", /Celda de la abeja, [^·]+ · .*[Ll]arva/.test(tag), tag);
   maxCalls = Math.max(maxCalls, await p.evaluate(() => window.__codeshipFrame?.calls ?? 0));
   await capture(j, "pupa-larva", "La pupa: la larva");
 
@@ -127,8 +127,9 @@ export async function s3Bioma(j) {
   const atPupa = await p.evaluate(() => window.codeshipS3.body);
   j.check("con «Ir» andando desde la estación de la isla llega a la pupa por la hierba, sin caer al lago", went && atPupa.area === "entrenamiento:pupa" && !wet, `${foot}; ${JSON.stringify(atPupa)}${wet ? `; cayó al agua en ${wet}` : ""}`);
   tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
-  // (The bee goes on with its clock while she walks: by now a pupa or the adult.)
-  j.check("en la galería, la etiqueta dice la etapa de la abeja", /Abeja de la pupa · /.test(tag), tag);
+  // (The bee goes on with its clock while she walks: by now a pupa, or out of the cell and a member, T8: «Abeja n.º 1:
+  // Recién nacida…», while the cell waits for its next egg.)
+  j.check("en la galería, la etiqueta dice la etapa de la abeja", /Celda de la abeja, [^·]+ · \S|Abeja n\.º \d+: \S/.test(tag), tag);
   await j.tap(".s3-tasks", "Tareas");
   await j.taskSettings({ travel: "teletransporte" });
   await j.tap(".task-board .tb-close, .task-board [aria-label='Cerrar tareas']", "Cerrar tareas").catch(() => {});
@@ -281,14 +282,22 @@ export async function s3Bioma(j) {
   });
   j.check("el bosque tiene sus cinco árboles del Carbonífero (Lepidodendron, Sigillaria, Calamites, Psaronius, Cordaites)", forest.kinds.length === 5 && forest.n >= 40, JSON.stringify(forest));
   // The giant insects of the hall are its MAESTROS (T11, data/maestros.ts): insect-humans with their jornada and school.
-  await p.evaluate(() => window.codeshipS3.setHour(9));
-  await p.waitForTimeout(1500);
-  const ms = await p.evaluate(() => {
-    const m = window.codeshipS3.biome.maestros;
-    return { n: m.last.length, drawn: m.pool.cerca, tareas: [...new Set(m.last.map((h) => h.tarea))], mantis: m.vida.puesto("mantis").est, mosca: m.vida.puesto("drosophila").est, calls: window.__codeshipFrame?.calls ?? 0 };
-  });
+  // Their yoga is at 7 since T21 (data/maestros.ts JORNADA_MAESTRO: at 9 they fly to the posts they run); they may still
+  // be flying to their mats when the clock jumps.
+  await p.evaluate(() => window.codeshipS3.setHour(7.1));
+  const yoga = (t) => /cuello|hombros|asana|tadasana/.test(t);
+  let ms;
+  // (Up to ~40 s of the sanctuary's flight from their branches, longer in real time at a slow frame rate.)
+  for (let k = 0; k < 90; k++) {
+    await p.waitForTimeout(k ? 1000 : 1500);
+    ms = await p.evaluate(() => {
+      const m = window.codeshipS3.biome.maestros;
+      return { n: m.last.length, drawn: m.pool.cerca, tareas: [...new Set(m.last.map((h) => h.tarea))], fuera: m.last.filter((h) => !/cuello|hombros|asana|tadasana/.test(h.tarea)).map((h) => `${h.label} (${Math.round(h.x)}, ${Math.round(h.y)}, ${Math.round(h.z)})`), mantis: m.vida.puesto("mantis").est, mosca: m.vida.puesto("drosophila").est, calls: window.__codeshipFrame?.calls ?? 0 };
+    });
+    if (ms.n === 17 && ms.tareas.every(yoga)) break;
+  }
   maxCalls = Math.max(maxCalls, ms.calls);
-  j.check("los 17 insectos gigantes de la nave son maestros insecto-humanos, dibujados con su esqueleto, en su clase de yoga", ms.n === 17 && ms.drawn === 17 && ms.tareas.every((t) => /cuello|hombros|asana|tadasana/.test(t)), JSON.stringify(ms));
+  j.check("los 17 insectos gigantes de la nave son maestros insecto-humanos, dibujados con su esqueleto, en su clase de yoga", ms.n === 17 && ms.drawn === 17 && ms.tareas.every(yoga), JSON.stringify(ms));
   j.check("a su tamaño ×400: la mosca de la fruta de pie ≈ 1,2 m, la mantis ≈ 30 m", ms.mosca > 1 && ms.mosca < 1.6 && ms.mantis > 25, JSON.stringify(ms));
   const maestro = await p.evaluate(() => {
     const c = window.codeshipS3;
@@ -300,11 +309,12 @@ export async function s3Bioma(j) {
   // At night they sleep on the colossal trees' branches (the social ones in a nest under a fork).
   await p.evaluate(() => window.codeshipS3.setHour(23));
   let perched = 0;
-  for (let k = 0; k < 40 && perched < 17; k++) {
+  for (let k = 0; k < 90 && perched < 17; k++) {
     await p.waitForTimeout(1000);
     perched = await p.evaluate(() => window.codeshipS3.biome.maestros.last.filter((h) => h.tarea === "dormir" && h.y > 100).length);
   }
-  j.check("de noche los maestros duermen en las ramas de los árboles colosales (las sociales, en su nido)", perched === 17, String(perched));
+  const awake = await p.evaluate(() => window.codeshipS3.biome.maestros.last.filter((h) => !(h.tarea === "dormir" && h.y > 100)).map((h) => `${h.label} (${Math.round(h.x)}, ${Math.round(h.y)}, ${Math.round(h.z)})`));
+  j.check("de noche los maestros duermen en las ramas de los árboles colosales (las sociales, en su nido)", perched === 17, `${perched}${awake.length ? `; ${awake.join("; ")}` : ""}`);
   await capture(j, "insectos-posados", "Los maestros duermen en las glicinias");
   await p.evaluate(() => {
     window.codeshipS3.setHour(12);

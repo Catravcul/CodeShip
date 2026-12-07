@@ -77,6 +77,34 @@ describe("la escuela, a su medida", () => {
 });
 
 describe("su jornada", () => {
+  // PX-51 (CI 47889530684): la mosca de la fruta (1,2 m) guiaba el yoga andando a su paso por toda la escuela, medida
+  // para la mantis (30 m): tardaba más que la clase entera y de noche aún volaba a su rama. Ningún tramo a pie dura más
+  // que un rato; si no, vuela (son insectos).
+  it("ninguno anda más de 20 s seguidos hacia su sitio, ni el más pequeño ni el guía del día; volando llega en < 1 min", () => {
+    for (let day = 0; day < MAESTROS.length; day++) {
+      for (const [de, a] of [[16.5, 7.1], [7.1, 23], [11.5, 7.1], [3, 9.1]] as const) {
+        const M = nuevo();
+        M.paso(0.1, de, day);
+        let t = 0;
+        let anda = 0;
+        let quien = "";
+        const seguidos = new Map<string, number>();
+        let hs = M.paso(0.1, a, day);
+        while (t < 60 && hs.some((h) => h.anda || h.vuela)) {
+          for (const h of hs) {
+            const n = h.anda ? (seguidos.get(h.id) ?? 0) + 0.5 : 0;
+            seguidos.set(h.id, n);
+            if (n > anda) [anda, quien] = [n, h.label];
+          }
+          hs = M.paso(0.5, a, day);
+          t += 0.5;
+        }
+        expect(anda, `día ${day}, de ${de} a ${a}: ${quien}`).toBeLessThanOrEqual(20);
+        expect(t, `día ${day}, de ${de} a ${a}`).toBeLessThan(60);
+      }
+    }
+  });
+
   it("de noche duermen en su rama o su nido; a la hora de comer, sentados a su mesa", () => {
     const M = nuevo();
     for (const h of M.paso(0.1, 3, 0)) {

@@ -5,6 +5,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **S1, las animaciones de la iniciación, paso a paso (T13)**: en la silla de exploración Doménica se sienta encima del
+  asiento, con la espalda al respaldo y mirando al médico (antes miraba al respaldo y quedaba hundida en la silla); en
+  la camilla se tumba a lo largo con la cabeza en la almohada o se sienta de lado con las piernas colgando; en la mesa
+  del médico está al otro lado, frente a él, en el lavabotas sobre los cepillos y en yoga en medio de la esterilla, con
+  quien da la clase delante (la Magnate ya no se le pone encima). Se queda así todo el reto (también tras un fallo) y
+  cada paso tiene su animación: el médico hace la suya (termómetro, pinza, manguito, frotis, electrodos, vacuna…) y
+  ella la suya o respira. En los pasos de rellenar un hueco la escena ya no se dibuja más pequeña (la franja sobre la
+  hoja contaba los pasos ocultos al desplazarse) (`docs/design/santuario1.md` n.º 145).
 - **La Vía Láctea sobre las pinturas (T16)**: en la nave del santuario 3, sobre la greca de los murales y hasta el
   vértice, un solo cielo sin paneles ni discos: la galaxia de frente con sus brazos, polvo, nebulosas y cúmulos, que pasa
   de una cara a otra y acaba en Sagitario A\* en la punta; el sistema solar (donde está el Sol en ella, con flechas a sus

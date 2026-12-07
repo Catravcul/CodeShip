@@ -184,6 +184,20 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `grav.takeOff`, marcha x9 y `flyKeys(true, false)` hasta ~815 m, `look(3.14, 1)`.
 - **Procesos:** ninguno corriendo.
 
+## Relevo 2026-12-07 — T13 animaciones de la iniciación (S1)
+
+- **Rama / worktree:** `t13-iniciacion-animaciones` en `../codeship-t13-iniciacion-animaciones` (PR #68 hacia `integracion`, sin fusionar).
+- **Pedido de Berón (12:41):** fila T13 de [plan-2026-12-07.md](plan-2026-12-07.md); hecho en
+  [design/santuario1.md](design/santuario1.md) n.º 145 (causas y arreglo).
+- **Pendiente:** (1) de pie, Doménica flota 8 cm en todos los niveles: su figura se escala a 0,92 en `avatar.root`,
+  pero la altura de la cadera de las poses (`rootY` 0,95) no se escala con ella (`CUERPO["de-pie"]`); en la iniciación
+  se compensa con la `y` de cada sitio, en el resto no (arreglarlo en la figura cambia las estaciones del gimnasio:
+  medirlas de nuevo). (2) En la mesa del médico, con la escala de interiores a 1,5 la mesa mide 1,05 m de fondo: el
+  apretón de manos del paso 5 queda con aire entre las manos. (3) Los papeles del otro no cambian de sitio por paso
+  (el médico no rodea la camilla para la espalda): `SimReto.roles` solo tiene un `front`.
+- **Cómo seguir:** `npx vitest run src/modules/sanctuary-one/data/iniciacion.test.ts
+  src/adapters/three/interior/iniciacion-sitios.test.ts`; en vivo: partida nueva del 1, `codeshipS1.iniciacion = new
+  Set([...ids hasta el paso])`, `codeshipS1.body` junto a su cosa y el botón naranja (o `codeshipS1.iniciacionAqui().run()`).
 ## Relevo 2026-12-07 — T12 pulpo-nacimiento
 
 - **Rama / worktree:** `t12-pulpo-nacimiento` (PR #66 hacia `integracion`, sin fusionar).

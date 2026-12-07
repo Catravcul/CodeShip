@@ -271,6 +271,8 @@ export function drawThing(b: Batch, c: Cosa, floor: number, k: number): void {
     const cs = Math.cos(rot), sn = Math.sin(rot);
     b.add(new THREE.BoxGeometry(ww, hh, dd), color, M(x + dx * cs + dz * sn, y + dy + hh / 2, z - dx * sn + dz * cs, rot));
   };
+  /** A point of the thing (its own axes, world units) on the plan. */
+  const P = (dx: number, dz: number): [number, number] => [x + dx * Math.cos(rot) + dz * Math.sin(rot), z - dx * Math.sin(rot) + dz * Math.cos(rot)];
   const legs = (color: number, hh: number, inset = 0.05 * k, r = 0.03 * k) => {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) box(color, sx * (w / 2 - inset), 0, sz * (d / 2 - inset), r * 2, hh, r * 2);
   };
@@ -352,7 +354,7 @@ export function drawThing(b: Batch, c: Cosa, floor: number, k: number): void {
       box(WOOD_DARK, -w / 2 + 0.1 * k, 0, 0, 0.06 * k, h - 0.05 * k, 0.06 * k);
       box(WOOD_DARK, w / 2 - 0.1 * k, 0, -d / 2 + 0.1 * k, 0.06 * k, h - 0.05 * k, 0.06 * k);
       box(WOOD_DARK, w / 2 - 0.1 * k, 0, d / 2 - 0.1 * k, 0.06 * k, h - 0.05 * k, 0.06 * k);
-      if (/leer|rollos|escrib/i.test(c.label)) {
+      if (/leer|rollos|escrib|tablillas|mapas/i.test(c.label)) {
         // Open scrolls and wax tablets on it.
         b.add(new THREE.CylinderGeometry(0.04 * k, 0.04 * k, 0.32 * k, 8), 0xe8dcc0, new THREE.Matrix4().makeRotationX(Math.PI / 2).premultiply(M(x - 0.3 * k, y + h + 0.04 * k, z)));
         b.add(new THREE.CylinderGeometry(0.04 * k, 0.04 * k, 0.32 * k, 8), 0xe8dcc0, new THREE.Matrix4().makeRotationX(Math.PI / 2).premultiply(M(x + 0.05 * k, y + h + 0.04 * k, z)));
@@ -389,7 +391,10 @@ export function drawThing(b: Batch, c: Cosa, floor: number, k: number): void {
       box(WOOD, 0, h - 0.1 * k, 0, w, 0.1 * k, 0.1 * k);
       box(0xc8a070, 0, h * 0.35, 0.02 * k, w * 0.9, h * 0.55, 0.02 * k);
       box(0x8a3a2a, 0, h * 0.75, 0.03 * k, w * 0.9, h * 0.12, 0.02 * k);
-      for (let i = 0; i < 10; i++) b.add(new THREE.ConeGeometry(0.05 * k, 0.12 * k, 6), 0xa8603a, M(x - w * 0.42 + (i * w * 0.84) / 9, y + h * 0.3, z + 0.03 * k));
+      for (let i = 0; i < 10; i++) {
+        const [px, pz] = P(-w * 0.42 + (i * w * 0.84) / 9, 0.03 * k);
+        b.add(new THREE.ConeGeometry(0.05 * k, 0.12 * k, 6), 0xa8603a, M(px, y + h * 0.3, pz));
+      }
       return;
     case "hogar":
       box(0x8a7a6a, 0, 0, 0, w, h, d);
@@ -434,7 +439,16 @@ export function drawThing(b: Batch, c: Cosa, floor: number, k: number): void {
           const px = alongX ? u : face;
           const pz = alongX ? face : u;
           box(0x3a2a1e, px, v - 0.13 * k, pz, alongX ? 0.28 * k : 0.01 * k, 0.26 * k, alongX ? 0.01 * k : 0.28 * k);
-          for (let s = 0; s < 3; s++) b.add(new THREE.CylinderGeometry(0.035 * k, 0.035 * k, 0.04 * k, 8), (s + i + j) % 3 ? 0xe8dcc0 : 0xd8c8a0, new THREE.Matrix4().makeRotationX(Math.PI / 2).premultiply(alongX ? new THREE.Matrix4().makeRotationY(0) : new THREE.Matrix4().makeRotationY(Math.PI / 2)).premultiply(M(x + px + (alongX ? (s - 1) * 0.07 * k : 0.01 * k), y + v - 0.07 * k + (s % 2) * 0.06 * k, z + pz + (alongX ? 0.01 * k : (s - 1) * 0.07 * k))));
+          if (/dos caras/.test(c.label)) box(0x3a2a1e, alongX ? px : -px, v - 0.13 * k, alongX ? -pz : pz, alongX ? 0.28 * k : 0.01 * k, 0.26 * k, alongX ? 0.01 * k : 0.28 * k);
+          for (let s = 0; s < 3; s++) {
+            const [sx, sz] = P(px + (alongX ? (s - 1) * 0.07 * k : 0.01 * k), pz + (alongX ? 0.01 * k : (s - 1) * 0.07 * k));
+            b.add(new THREE.CylinderGeometry(0.035 * k, 0.035 * k, 0.04 * k, 8), (s + i + j) % 3 ? 0xe8dcc0 : 0xd8c8a0, new THREE.Matrix4().makeRotationX(Math.PI / 2).premultiply(new THREE.Matrix4().makeRotationY(alongX ? rot : rot + Math.PI / 2)).premultiply(M(sx, y + v - 0.07 * k + (s % 2) * 0.06 * k, sz)));
+            // A double case has its pigeonholes on both faces.
+            if (/dos caras/.test(c.label)) {
+              const [tx, tz] = P(alongX ? px - (s - 1) * 0.07 * k : -px, alongX ? -pz : pz + (s - 1) * 0.07 * k);
+              b.add(new THREE.CylinderGeometry(0.035 * k, 0.035 * k, 0.04 * k, 8), (s + i + j + 1) % 3 ? 0xe8dcc0 : 0xd8c8a0, new THREE.Matrix4().makeRotationX(Math.PI / 2).premultiply(new THREE.Matrix4().makeRotationY(alongX ? rot : rot + Math.PI / 2)).premultiply(M(tx, y + v - 0.07 * k + (s % 2) * 0.06 * k, tz)));
+            }
+          }
         }
       return;
     }
@@ -462,6 +476,84 @@ export function drawThing(b: Batch, c: Cosa, floor: number, k: number): void {
     case "basa":
       box(MARBLE_SHADE, 0, 0, 0, w, h * 0.3, d);
       for (let i = 0; i < 3; i++) statue(b, x - w / 3 + (i * w) / 3, y + h * 0.3 + 0.3 * k, z, h * 0.9, rot, i);
+      return;
+    case "taburete":
+      // A diphros: four legs and its seat.
+      legs(WOOD_DARK, h - 0.04 * k);
+      box(WOOD, 0, h - 0.04 * k, 0, w, 0.04 * k, d);
+      return;
+    case "sillon":
+      // A thronos: legs, the seat with its cushion, straight back and arms.
+      legs(WOOD_DARK, 0.45 * k);
+      box(WOOD, 0, 0.45 * k, 0, w, 0.06 * k, d);
+      box(0xa83a3a, 0, 0.51 * k, 0, w * 0.9, 0.06 * k, d * 0.9);
+      box(WOOD, 0, 0.45 * k, -d / 2 + 0.03 * k, w, h - 0.45 * k, 0.06 * k);
+      for (const sx of [-1, 1]) box(WOOD_DARK, (sx * w) / 2, 0.45 * k, 0, 0.06 * k, 0.28 * k, d);
+      return;
+    case "cesto": {
+      // A wicker basket (kalathos) with its wool.
+      b.add(new THREE.CylinderGeometry(w / 2, w / 2.8, h, 12, 1, true), 0xb8955a, M(x, y + h / 2, z));
+      b.add(new THREE.CylinderGeometry(w / 2.8, w / 2.8, 0.02 * k, 12), 0x9a7a48, M(x, y + 0.01 * k, z));
+      for (let i = 0; i < 3; i++) b.add(new THREE.SphereGeometry(w * 0.18, 7, 5), i % 2 ? 0xe8e0d0 : 0xb84a3a, M(x + (i - 1) * w * 0.18, y + h * 0.92, z + ((i % 2) - 0.5) * w * 0.15));
+      return;
+    }
+    case "capsa":
+      // A round box of scrolls standing on end.
+      b.add(new THREE.CylinderGeometry(w / 2, w / 2, h, 14), 0x7a4a2a, M(x, y + h / 2, z));
+      for (let i = 0; i < 5; i++) b.add(new THREE.CylinderGeometry(0.035 * k, 0.035 * k, 0.12 * k, 8), 0xe8dcc0, M(x + Math.cos(i * 1.3) * w * 0.25, y + h + 0.04 * k, z + Math.sin(i * 1.3) * w * 0.25));
+      return;
+    case "brasero":
+      // An eschara: a low clay tray on three feet with its coals and spits.
+      for (const [dx, dz] of [[-0.35, -0.3], [0.35, -0.3], [0, 0.35]] as const) box(TERRACOTTA, dx * w, 0, dz * d, 0.06 * k, h * 0.5, 0.06 * k);
+      box(TERRACOTTA, 0, h * 0.5, 0, w, h * 0.5, d);
+      box(0x2a2420, 0, h, 0, w * 0.85, 0.02 * k, d * 0.8);
+      b.add(new THREE.ConeGeometry(0.08 * k, 0.14 * k, 6), 0xd8642a, M(x, y + h + 0.07 * k, z));
+      for (const s2 of [-1, 1]) box(0x5a5a5e, 0, h + 0.05 * k, s2 * d * 0.2, w * 1.05, 0.015 * k, 0.015 * k);
+      return;
+    case "banera":
+      // A terracotta (hip) bath, with water in it.
+      box(TERRACOTTA, 0, 0, 0, w, h, d);
+      box(0x8a4a2a, 0, h - 0.01 * k, 0, w * 0.86, 0.02 * k, d * 0.8);
+      box(0x7aa6c0, 0, h * 0.7, 0, w * 0.84, 0.02 * k, d * 0.78);
+      return;
+    case "escalera": {
+      // A wooden stair up (to the upper floor, not drawn): its two strings and the treads, rising along its length.
+      const n = 9;
+      for (const sx of [-1, 1]) {
+        const [px, pz] = P((sx * w) / 2, 0);
+        b.add(new THREE.BoxGeometry(0.06 * k, 0.12 * k, Math.hypot(d, h)), WOOD_DARK, new THREE.Matrix4().makeRotationX(Math.atan2(h, d)).premultiply(M(px, y + h / 2, pz, rot)));
+      }
+      for (let i = 0; i < n; i++) box(WOOD, 0, ((i + 0.5) * h) / n, d / 2 - ((i + 0.5) * d) / n, w, 0.04 * k, (d / n) * 0.9);
+      return;
+    }
+    case "balanza":
+      // A balance on its post: the beam and two pans.
+      box(WOOD_DARK, 0, 0, 0, 0.06 * k, h, 0.06 * k);
+      box(0x8a6a3a, 0, h, 0, w, 0.03 * k, 0.03 * k);
+      for (const sx of [-1, 1]) box(0x9a7a3a, (sx * w) / 2, h * 0.6, 0, 0.18 * k, 0.02 * k, 0.18 * k);
+      box(WOOD_DARK, 0, 0, 0, w * 0.5, 0.04 * k, d);
+      return;
+    case "pinax":
+      // A painted board on the wall: a map (the sea blue, the land ochre).
+      box(0x6a4a2a, 0, 0, 0, w, h, d);
+      box(0xd8c08a, 0, 0.08 * k, d / 2 + 0.005 * k, w * 0.9, h - 0.16 * k, 0.01 * k);
+      for (let i = 0; i < 5; i++) box(0x4a7a9a, ((i % 3) - 1) * w * 0.25, h * (0.2 + 0.13 * i), d / 2 + 0.012 * k, w * (0.12 + 0.05 * (i % 2)), h * 0.1, 0.01 * k);
+      return;
+    case "yunque":
+      // The anvil on its stump.
+      b.add(new THREE.CylinderGeometry(w * 0.4, w * 0.45, h * 0.7, 10), 0x6a4a2a, M(x, y + h * 0.35, z));
+      box(0x4a4a4e, 0, h * 0.7, 0, w, h * 0.3, d * 0.6);
+      return;
+    case "torno":
+      // The potter's wheel, low, and a pot on it.
+      b.add(new THREE.CylinderGeometry(0.05 * k, 0.05 * k, h * 0.8, 6), WOOD_DARK, M(x, y + h * 0.4, z));
+      b.add(new THREE.CylinderGeometry(w / 2, w / 2, 0.06 * k, 20), 0x8a6a4a, M(x, y + h * 0.8, z));
+      vase(b, "amphora", x, y + h * 0.83, z, 0.3 * k);
+      return;
+    case "horno":
+      // A domed kiln of clay, its fire-mouth below.
+      b.add(new THREE.SphereGeometry(w / 2, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0xa8603a, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(1, h / (w / 2), 1)));
+      box(0x2a2420, 0, 0, d / 2 - 0.05 * k, w * 0.3, h * 0.3, 0.12 * k);
       return;
     default:
       box(0xc8bca8);

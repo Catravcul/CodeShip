@@ -169,3 +169,17 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   ramas, hojas, racimos, perchas y nidos se calculan la primera vez que se piden (dibujo, fauna).
 - **Procesos:** ninguno corriendo.
 
+## Relevo 2026-12-07 13:30 — T8 abeja-miembro
+
+- **Rama / worktree:** `t8-abeja-miembro` en `../codeship-t8-abeja-miembro` (PR #62 hacia `integracion`, sin fusionar).
+- **Pedido de Berón:** la abeja gigante como el pulpo: nace en una celda en la punta, sale hacia abajo y es miembro.
+- **Hecho:** celda colgada bajo el vértice (`celdaPlan`), salida por abajo y bajada al posadero, hora vacía;
+  `fauna/domain/miembro-animal.ts` común con el pulpo; vida, 12 lecciones y jornada de la abeja; se guarda en la partida.
+  Docs: [pupa-abeja.md](design/pupa-abeja.md), santuario3-estructura §7, pulpo-gigante.md.
+- **Pendiente:** la figura de la abeja (librería de morfología) se ve oscura de cerca: con T9b; cámara que la siga en
+  sus tareas; un posadero o estación de alfombras propios; varias abejas a la vez comparten el mismo sitio.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/domain/abeja src/modules/fauna/domain/miembro-animal.test.ts
+  src/adapters/three/s3-bee-pupa.test.ts`; en vivo: `codeshipS3.placeAt("entrenamiento:pupa:mirador")`,
+  `codeshipS3.abeja.k = 1.1199` (nace), `codeshipS3.look(3.14, 0.35)`; para ver la celda de cerca, control gravitatorio,
+  `grav.takeOff`, marcha x9 y `flyKeys(true, false)` hasta ~815 m, `look(3.14, 1)`.
+- **Procesos:** ninguno corriendo.

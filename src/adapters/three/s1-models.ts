@@ -510,7 +510,7 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
       // Animals: jointed cube bodies, one InstancedMesh per body part (animal-bodies.ts); merged, one per herd.
       // With its morphology: near, its skeleton doing its gesture (morfologia-instancias.ts); far, the simple body.
       const mf = morfologia(d.id);
-      const herd = mf ? new RebanoMorfologico(d, list.length, mf, pool, tempoDe(d.size.z / mf.largo.valor), tint, { merged: !!o.merge }) : new AnimalHerd(d, list.length, tint, { merged: !!o.merge });
+      const herd = mf ? new RebanoMorfologico(d, list.length, mf, pool, tempoDe(Math.max(d.size.z, d.size.y) / mf.largo.valor), tint, { merged: !!o.merge }) : new AnimalHerd(d, list.length, tint, { merged: !!o.merge });
       list.forEach((it, n) => {
         herd.pose(n, it.x, it.y, it.z, it.rot, n * 0.37, false, it.scale ?? 1);
         animals.push({ herd, index: n, it });

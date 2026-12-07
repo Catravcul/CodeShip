@@ -1,6 +1,7 @@
 import type { GestoId, Hueso, Morfologia, V3 } from "./tipos";
 import { TAREA_DE_GESTO, poseTarea } from "./insecto-humano-tareas";
 import { gestoPulpo } from "./pulpo";
+import { gestoFase } from "./insecto-fases";
 
 /**
  * LOS GESTOS: movimiento y emoción con los mismos huesos (docs/design/morfologia.md; como `CubeGait.cs` y `CubeFace.cs`
@@ -49,7 +50,9 @@ export function pose(m: Morfologia, pedido: GestoId, t: number, tempo = 1): Pose
   };
   const rol = (r: Hueso["rol"]): Hueso[] => m.esqueleto.filter((h) => h.rol === r);
   const tt = t * tempo;
-  if (m.plan === "insecto") insecto(m, g, tt, put, rol, escala, cuerpo, by);
+  // Las ninfas andan, comen y se alertan como su adulto (con sus patas); larvas y pupas, a su manera (insecto-fases.ts).
+  if (m.plan === "insecto" || m.fase?.etapa === "ninfa") insecto(m, g, tt, put, rol, escala, cuerpo, by);
+  else if (m.plan === "insecto-fase") gestoFase(m, g, tt, put, escala, cuerpo);
   else if (m.plan === "cefalopodo") {
     // El pulpo (pulpo.ts): sus brazos y su manto, con los mismos giros que el nacimiento y el miembro del santuario.
     const p = gestoPulpo(g, tt);
@@ -132,8 +135,33 @@ function insecto(m: Morfologia, g: GestoId, t: number, put: Put, rol: Rol, escal
       cuerpo.pitch = -0.12;
       break;
     }
+    case "nadar": {
+      // La ninfa de libélula nada a chorro: bombea agua por el recto (el abdomen se contrae) con las patas recogidas.
+      const bombeo = Math.max(0, Math.sin(TAU * 1.2 * t));
+      rol("abdomen").forEach((h, i) => {
+        put(h.id, [0.04 * Math.sin(TAU * 1.2 * t - i * 0.4), 0, 0]);
+        escala[h.id] = [1 - 0.12 * bombeo, 1 - 0.12 * bombeo, 1];
+      });
+      for (const c of rol("coxa")) {
+        const base = c.id.replace(/-coxa$/, "");
+        put(c.id, [0, 0.5, 0]);
+        put(`${base}-femur`, [0, 0, -0.4]);
+        put(`${base}-tibia`, [0, 0, 0.35]);
+      }
+      antenas(-0.1, 0);
+      cuerpo.y = 0.35 + 0.03 * Math.sin(TAU * 1.2 * t);
+      break;
+    }
     case "comer": {
       put("cabeza", [0.3, 0, 0]);
+      // La máscara de la ninfa de libélula (el labio) se dispara adelante y vuelve con la presa.
+      if (by.has("mascara")) {
+        const k = Math.max(0, Math.sin(TAU * 0.6 * t)) ** 3;
+        put("cabeza", [-0.25 * k, 0, 0]);
+        put("mascara", [-2.2 * k, 0, 0]);
+        put("mascara-1", [2.2 * k, 0, 0]);
+        for (const h of rol("palpo")) put(h.id, [0, 0.5 * k, 0]);
+      }
       const muerde = 0.35 + 0.3 * Math.sin(TAU * 2.5 * t);
       for (const h of rol("mandibula-insecto")) put(h.id, [0, muerde, 0]);
       const lame = Math.sin(TAU * 1.5 * t);
@@ -207,7 +235,24 @@ function vertebrado(m: Morfologia, g: GestoId, t: number, put: Put, rol: Rol, es
 
   switch (g) {
     case "andar":
-      if (m.plan === "cuadrupedo") {
+      if (m.plan === "cuadrupedo" && mv.estilo?.andar === "salto") {
+        // La liebre salta: las traseras juntas empujan y estiran, las delanteras juntas alcanzan y recogen.
+        const phi = TAU * f * t;
+        const sube = Math.max(0, Math.sin(phi));
+        const empuja = Math.sin(phi);
+        for (const s of lados) {
+          put(`femur-v-${L(s)}`, [0.55 * empuja, 0, 0]);
+          put(`tibia-v-${L(s)}`, [-0.7 * sube, 0, 0]);
+          put(`pie-${L(s)}`, [1.0 * sube, 0, 0]);
+          put(`escapula-${L(s)}`, [-0.6 * Math.sin(phi - 1), 0, 0]);
+          put(`radio-cubito-${L(s)}`, [0.5 * Math.max(0, Math.cos(phi)), 0, 0]);
+        }
+        put("columna-1", [-0.1 * empuja, 0, 0]);
+        put("cuello", [0.1 * Math.sin(phi + 1), 0, 0]);
+        for (const h of rol("oreja")) put(h.id, [0.15 * empuja, 0, 0]);
+        cuerpo.y = 0.14 * sube;
+        cuerpo.pitch = -0.12 * Math.sin(phi + 0.5);
+      } else if (m.plan === "cuadrupedo") {
         // Paso lateral: trasera izquierda, delantera izquierda, trasera derecha, delantera derecha.
         const fase: Record<string, number> = { "femur-v-izq": 0, "escapula-izq": 0.25, "femur-v-der": 0.5, "escapula-der": 0.75 };
         for (const [id, off] of Object.entries(fase)) {
@@ -226,6 +271,26 @@ function vertebrado(m: Morfologia, g: GestoId, t: number, put: Put, rol: Rol, es
         put("cuello", [0.06 * Math.sin(TAU * 2 * f * t), 0, 0]);
         for (const h of rol("cola")) put(h.id, [0, 0.15 * Math.sin(TAU * f * t), 0]);
         cuerpo.y = 0.008 * Math.sin(TAU * 2 * f * t);
+      } else if (m.plan === "pinnipedo" && mv.estilo?.andar === "cuatro-aletas") {
+        // La morsa gira las aletas traseras hacia delante, bajo el cuerpo, y anda a cuatro patas (paso lateral).
+        const fase: Record<string, number> = { "femur-v-izq": 0, "escapula-izq": 0.25, "femur-v-der": 0.5, "escapula-der": 0.75 };
+        for (const [id, off] of Object.entries(fase)) {
+          const phi = TAU * (f * t - off);
+          const sube = Math.max(0, Math.cos(phi));
+          const s = id.endsWith("izq") ? "izq" : "der";
+          if (id.startsWith("femur")) {
+            put(id, [-0.7 - 0.2 * Math.sin(phi), 0, 0]);
+            put(`tibia-v-${s}`, [-1.1 + 0.2 * sube, 0, 0]);
+            put(`pie-${s}`, [-1.15, 0, 0]);
+          } else {
+            put(id, [-0.3 * Math.sin(phi), 0, 0]);
+            put(`humero-${s}`, [-0.35 + 0.25 * sube, 0, 0]);
+            put(`radio-cubito-${s}`, [-0.3, 0, 0]);
+          }
+        }
+        put("cuello", [-0.15 + 0.08 * Math.sin(TAU * 2 * f * t), 0, 0]);
+        put("columna-1", [0, 0.08 * Math.sin(TAU * f * t), 0]);
+        cuerpo.y = 0.025 + 0.01 * Math.sin(TAU * 2 * f * t);
       } else if (m.plan === "pinnipedo") {
         // La foca sobre el hielo: ondula el cuerpo y empuja con las aletas delanteras (galope).
         const phi = TAU * f * t;
@@ -235,6 +300,19 @@ function vertebrado(m: Morfologia, g: GestoId, t: number, put: Put, rol: Rol, es
         put("cuello", [0.15 * Math.sin(phi + 0.8), 0, 0]);
         for (const s of lados) put(`escapula-${L(s)}`, [-0.4 * Math.sin(phi), 0, 0]);
         cuerpo.y = 0.03 * Math.max(0, Math.sin(phi));
+      } else if (m.plan === "ave" && mv.estilo?.andar === "bamboleo") {
+        // El pingüino erguido se bambolea: pasos cortos, el cuerpo se inclina sobre el pie que pisa, aletas abiertas.
+        const phi = TAU * f * t;
+        for (const s of lados) {
+          const ps = phi + (s < 0 ? 0 : Math.PI);
+          put(`femur-v-${L(s)}`, [-0.3 * Math.sin(ps), 0, 0]);
+          put(`tibia-v-${L(s)}`, [0.25 * Math.max(0, Math.cos(ps)), 0, 0]);
+          put(`humero-${L(s)}`, [0.15 * Math.sin(ps), 0, 0.4 + 0.12 * Math.sin(phi)]);
+        }
+        put("cuello", [0.05 * Math.sin(2 * phi), 0.1 * Math.sin(phi), 0]);
+        put("cola", [0, 0.2 * Math.sin(phi), 0]);
+        cuerpo.roll = 0.14 * Math.sin(phi);
+        cuerpo.y = 0.006 * Math.abs(Math.cos(phi));
       } else if (m.plan === "ave") {
         const phi = TAU * f * t;
         for (const s of lados) {
@@ -278,6 +356,20 @@ function vertebrado(m: Morfologia, g: GestoId, t: number, put: Put, rol: Rol, es
         }
         put("cuello", [-0.3, 0, 0]);
         cuerpo.y = -0.2;
+      } else if (m.plan === "ave") {
+        // El pingüino «vuela» bajo el agua: tendido, rema con las aletas extendidas (arriba y abajo), los pies de timón.
+        const phi = TAU * f * t;
+        for (const s of lados) {
+          put(`humero-${L(s)}`, [0, 0.85 * Math.sin(phi), 1.35]);
+          put(`mano-${L(s)}`, [0, 0.2 * Math.sin(phi - 0.8), 0]);
+          put(`femur-v-${L(s)}`, [0.5, 0, 0]);
+          put(`pie-${L(s)}`, [0.6, 0, 0]);
+        }
+        put("cuello", [-0.6, 0, 0]);
+        put("craneo", [-0.55, 0, 0]);
+        put("cola", [0.3, 0.15 * Math.sin(phi), 0]);
+        cuerpo.pitch = 1.45;
+        cuerpo.y = 0.35 + 0.03 * Math.sin(phi);
       }
       break;
     case "volar": {
@@ -325,7 +417,45 @@ function vertebrado(m: Morfologia, g: GestoId, t: number, put: Put, rol: Rol, es
       break;
     }
     case "alerta":
+      if (mv.estilo?.alerta === "erguirse") {
+        // La liebre se yergue sobre las traseras, con las delanteras recogidas, y mira (ADW, Lepus arcticus).
+        const p = -0.85;
+        const c0 = by.get("columna-0");
+        const zPie = (c0?.en[2] ?? 0) - (c0?.tam[2] ?? 0) / 2 - (by.get("columna-1")?.tam[2] ?? 0) - (by.get("pelvis")?.tam[2] ?? 0) * 0.45;
+        cuerpo.pitch = p;
+        cuerpo.y = zPie * Math.sin(p) + 0.03;
+        for (const s of lados) {
+          put(`femur-v-${L(s)}`, [0.55, 0, 0]);
+          put(`tibia-v-${L(s)}`, [-0.5, 0, 0]);
+          put(`pie-${L(s)}`, [0.85, 0, 0]);
+          put(`escapula-${L(s)}`, [0.6, 0, 0]);
+          put(`radio-cubito-${L(s)}`, [0.8, 0, 0]);
+        }
+        put("cuello", [0.5, 0, 0]);
+        put("craneo", [0.25, 0.35 * Math.sin(TAU * 0.4 * t), 0]);
+        for (const h of rol("oreja")) put(h.id, [-0.4, 0, 0]);
+        respira(0.9);
+        break;
+      }
+      if (mv.estilo?.alerta === "cornear") {
+        // El buey almizclero baja la cabeza y enseña los cuernos (en el anillo de defensa, mirando afuera).
+        put("cuello", [0.55, 0, 0]);
+        put("craneo", [0.35, 0.12 * Math.sin(TAU * 0.5 * t), 0]);
+        for (const s of lados) put(`escapula-${L(s)}`, [0.12 * Math.max(0, Math.sin(TAU * 0.5 * t + (s < 0 ? 0 : Math.PI))), 0, 0]);
+        for (const h of rol("cola")) put(h.id, [-0.3, 0, 0]);
+        respira(0.9);
+        break;
+      }
+      if (mv.estilo?.alerta === "colmillos") {
+        // La morsa alza la cabeza y enseña los colmillos.
+        put("cuello", [-0.6, 0, 0]);
+        put("craneo", [-0.2, 0.25 * Math.sin(TAU * 0.3 * t), 0]);
+        for (const s of lados) put(`humero-${L(s)}`, [-0.25, 0, 0]);
+        respira(0.7);
+        break;
+      }
       put("cuello", [m.plan === "cetaceo" ? -0.08 : -0.3, 0, 0]);
+      if (mv.estilo?.andar === "bamboleo") for (const s of lados) put(`humero-${L(s)}`, [0, 0, 0.45]);
       put("craneo", [-0.1, 0.35 * Math.sin(TAU * 0.4 * t), 0]);
       for (const h of rol("oreja")) put(h.id, [-0.4, 0, 0]);
       if (m.plan === "cetaceo") {

@@ -151,7 +151,11 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(plan.stations.filter((s) => s.kind === "piso").length).toBeGreaterThan(20);
   });
 
-  it("§7 La pupa en el centro libre, montada en la isla: su galería sobre una tarima y su jardín de helechos en la hierba", () => {
+  it("§7 La abeja: su celda colgada bajo la punta (bajo Sagitario A*) y su posadero en el centro libre de la isla, sobre una tarima, con su jardín de helechos", () => {
+    // 2026-12-07 «que se cree en una celda de miel en la punta de la pirámide y que salga desde allí hacia abajo».
+    expect(plan.pupa.cell.apexY).toBe(NAVE.apexY);
+    expect(plan.pupa.cell.top).toBeLessThan(NAVE.apexY);
+    expect(plan.pupa.cell.top - plan.pupa.cell.h).toBeGreaterThan(NAVE.skyY);
     const p = area(PUPA_AREA)!;
     expect(Math.hypot(p.centre.x - HOLLOW.x, p.centre.z - HOLLOW.z)).toBeLessThan(1);
     expect(area(PUPA_GARDEN_AREA)).toBeDefined();

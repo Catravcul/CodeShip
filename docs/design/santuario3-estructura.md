@@ -28,7 +28,8 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
                                                 ├─ Túneles (48 m, con luces) a los muelles de las 3 compuertas («Salir»), con estación de alfombras
                                                 └─ Isla central (560 m): insectos gigantes y colonias, el bosque del
                                                    Carbonífero (flora) y las plantas donde se posan; de hierba; en su centro libre
-                                                   (45 m) la pupa sobre su tarima, con su jardín de helechos
+                                                   (45 m) el posadero de la abeja (tarima) con su jardín de helechos;
+                                                   su celda cuelga bajo la punta, bajo Sagitario A*
 ```
 
 ## §1 Fuera: islas y la montaña
@@ -111,13 +112,18 @@ Detalle de las salas: [santuario3-detalle.md](santuario3-detalle.md) (PX-49), [s
   **directo**; rodean las columnas (`carpetRoute`, desvío por uno o dos puntos junto a ellas).
 - Prueba: inventario §6, `montana.test.ts` («cada vuelo… sin tocar nada ni el techo»). Coste: [montana-hueca.md](montana-hueca.md).
 
-## §7 La pupa de la abeja
+## §7 La abeja: su celda en la punta y su posadero
 
-Centro libre de 45 m (E16). Celda de cera translúcida con una obrera de *Apis cerana* en sus 19 días reales,
-**montada en la isla** (2026-11-28 «en la isla montar el contenedor de la abeja, puede tener tarima»): su galería de madera
-es una **tarima** de 0,18 m sobre la hierba; se llega andando por la isla desde su estación (con «Ir»); alrededor el
-**jardín de helechos arborescentes** (*Psaronius*) y calamites en la hierba (`PUPA_GARDEN_AREA`). Ajuste «Duración del desarrollo de la abeja».
-Prueba: inventario §7, `pupa-abeja.test.ts`, `abeja.test.ts`, `s3-bee-pupa.test.ts`. Recorrido: PX-51. [pupa-abeja.md](pupa-abeja.md).
+**La celda** (2026-12-07 «que se cree en una celda de miel en la punta de la pirámide y que salga desde allí hacia
+abajo»): de cera translúcida, **colgada bajo el vértice**, boca abajo, bajo Sagitario A\* (en los 30 m que deja el cielo),
+con una obrera de *Apis cerana* en sus 19 días reales; al nacer sale por abajo y baja volando. **El posadero**: en el
+centro libre de la isla (45 m, E16), una **tarima** de 0,18 m sobre la hierba; se llega andando por la isla desde su
+estación (con «Ir»); alrededor el **jardín de helechos arborescentes** (*Psaronius*) y calamites (`PUPA_GARDEN_AREA`).
+**La abeja, miembro del santuario** como el pulpo del 1: su vida de obrera, 12 lecciones (botón «Enseñar a la abeja…»)
+y su jornada (vigilar, polinizar los árboles colosales, llevar cargas, bailar); se guarda en la partida. Ajuste «Duración
+del desarrollo de la abeja».
+Prueba: inventario §7, `pupa-abeja.test.ts`, `abeja.test.ts`, `abeja-miembro.test.ts`, `abeja-lecciones.test.ts`,
+`s3-bee-pupa.test.ts`, `miembro-animal.test.ts`. Recorrido: PX-51. [pupa-abeja.md](pupa-abeja.md).
 
 ## §8 El lago y sus larvas
 

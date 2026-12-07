@@ -92,6 +92,7 @@ import { S3Rigs } from "./adapters/three/s3-rigs";
 import { S3Simulators, paintRendezvous, paintSimScreen, type SimKind } from "./s3-simulators";
 import { S3Launch } from "./adapters/three/s3-launch";
 import { S3Biome } from "./s3-biome";
+import { S3Abeja } from "./s3-abeja";
 import { armMoves } from "@modules/robotics/application/arm-chores";
 import "./ui/lander-cabin.css";
 import "./ui/journey.css";
@@ -525,6 +526,9 @@ const passed = new Set<number>();
 const biome = new S3Biome(outside, ui, L, inside);
 for (const p of biome.points) byPoint.set(p.id, p);
 biome.wire(openChallenge, say);
+// The giant bee: her cell under the apex and the bees born of it, members of the sanctuary (s3-abeja.ts).
+const abeja = new S3Abeja(inside, ui, L);
+abeja.wire(openChallenge, say);
 
 // --- Going somewhere -------------------------------------------------------------------------------------------------
 function stop(why?: string): void {
@@ -1435,6 +1439,7 @@ let lastSaved: { reason: string; ok: boolean; why?: string } | undefined;
 if (session.resume) for (const n of (session.resume.state as AerialState).posts ?? []) passed.add(n);
 // Her needs as they were (a game saved before they were kept starts with a new game's).
 if (session.resume) domenica.restore((session.resume.state as AerialState).member);
+if (session.resume) abeja.restore(session.resume.state as AerialState);
 const crowd = new TrainerCrowd(L, stages, TRAINERS, hour());
 scene.add(crowd.root);
 function saveNow(reason: string): boolean {
@@ -1444,7 +1449,7 @@ function saveNow(reason: string): boolean {
   const from = mode.kind === "vuelo" ? (mode.legs[0]!.from as IslandId) : mode.kind === "mano" ? mode.from : undefined;
   const at = from ? byPoint.get(islandById.get(from)!.arrival)! : body;
   const isl = from ?? island();
-  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), member: domenica.snapshot() };
+  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), member: domenica.snapshot(), ...abeja.snapshot() };
   const area = L.areas.find((a) => a.id === body.area)?.label ?? ISLAND_NAME[isl];
   const r = book.save(slot, { level: AERIAL_LEVEL, boardDay: boardDayOf(days), summary: { vehicle: ISLAND_NAME[isl], place: area }, state });
   lastSaved = { reason, ok: r.ok, ...(r.ok ? {} : { why: r.why }) };
@@ -1934,6 +1939,7 @@ function frame(now: number): void {
   lightHollow();
   guideMission(dt);
   biome.update(dt, days, hour(), body, clock, camera, yaw);
+  abeja.update(dt, days, hour(), body, camera);
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.
   if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
@@ -1941,7 +1947,7 @@ function frame(now: number): void {
   near = nearestMachine();
   renderCard();
   carpetsView.update(dt, clock, body.x, body.y, body.z);
-  if (!biome.offer() && !offerMicro() && !offerCarpets()) machinePanel.tick();
+  if (!biome.offer() && !abeja.offer() && !offerMicro() && !offerCarpets()) machinePanel.tick();
   const isl = island();
   sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
   const area = L.areas.find((a) => a.id === body.area)?.label;
@@ -2069,6 +2075,7 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   craftY: () => (heli.group.visible ? heli.group.position.y : rug.group.visible ? rug.group.position.y : undefined),
   saveNow,
   biome,
+  abeja,
   /** Test hook: walk her by herself to a way point (as «Ir» does), or put her there at once. */
   walkTo: (id: string) => walkTo(id, "Prueba"),
   placeAt: placeAtPoint,

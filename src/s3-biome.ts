@@ -29,8 +29,6 @@ import { CENSUS_BOARD } from "@modules/aerial-sanctuary/data/campus-fixtures";
 import { LAKE_LARVAE, naveLake } from "@modules/aerial-sanctuary/data/larvas-lago";
 import { larvaeCensus } from "@modules/aerial-sanctuary/domain/larvas-lago";
 import { PUPA_AREA, pupaOfArea, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
-import { advanceBee } from "@modules/aerial-sanctuary/domain/abeja";
-import { BeePupaView } from "./adapters/three/s3-bee-pupa";
 import { settings } from "./ui/settings-store";
 
 /** The sheet of a challenge (aerial-sanctuary.ts `openChallenge`): `beat` on each right step, `done` on closing. */
@@ -76,10 +74,8 @@ export class S3Biome {
   working?: string;
   readonly notebook: { when: string; text: string }[] = [];
 
-  /** The bee's pupa at the hollow's middle (data/pupa-abeja.ts, domain/abeja.ts): its moment 0 laid … 1 out. */
-  readonly pupa: BeePupaView;
+  /** The bee's perch at the hollow's middle (data/pupa-abeja.ts; the bee and her cell: s3-abeja.ts). */
   readonly pupaAt: PupaPlan;
-  bee = { k: 0 };
   private readonly beeTag: HTMLElement;
   /** The Carboniferous forest at the pyramid's foot (data/carbonifero.ts) and the lake's larvae (data/larvas-lago.ts). */
   readonly carbon: BiomeLife;
@@ -103,10 +99,8 @@ export class S3Biome {
     this.life.hives = this.insectView.crowd!.hivesOf("abeja");
     this.insectView.root.name = "insectos-gigantes";
     hall.add(this.insectView.root);
-    // The bee's pupa: built into the hollow with the campus (data/montana.ts); drawn here from its area.
+    // The bee's perch: built into the hollow with the campus (data/montana.ts); read here from its area.
     this.pupaAt = pupaOfArea(L.areas.find((a) => a.id === PUPA_AREA)!);
-    this.pupa = new BeePupaView(this.pupaAt);
-    hall.add(this.pupa.root);
     // The Carboniferous giants (their own chain, the same rule of animals per person) and the larvae of the lake.
     this.carbon = new BiomeLife(carbonHallGeo(), 7, carbonBiome(Number(settings.value.insectsPerPerson)));
     const P = this.pupaAt;
@@ -248,20 +242,11 @@ export class S3Biome {
     this.renderCard();
   }
 
-  /** The bee's clock (the setting's minutes), its pose when the pupa is near, its stage on screen at its gallery or swimming by it. */
-  private updatePupa(dt: number, t: number, body: { x: number; y: number; z: number; area: string }, camera: THREE.Camera): void {
-    this.bee.k = advanceBee(this.bee.k, dt, Number(settings.value.abejaMinutes));
-    const P = this.pupaAt;
-    const d = Math.hypot(camera.position.x - P.x, camera.position.z - P.z);
-    this.pupa.root.visible = d < 1200;
-    const look = d < 700 ? this.pupa.update(this.bee.k, t) : undefined;
-    const g = P.gallery;
-    const by = body.area === PUPA_AREA || (body.x > g.x0 - 12 && body.x < g.x1 + 12 && body.z > g.z0 - 12 && body.z < g.z1 + 12 && body.y < P.y0 + P.h);
-    // Diving in the lake, the larva nearest the camera says its stage.
+  /** Diving in the lake, the larva nearest the camera says its stage (the bee's cell and perch say theirs: s3-abeja.ts). */
+  private updatePupa(_dt: number, _t: number, _body: { x: number; y: number; z: number; area: string }, camera: THREE.Camera): void {
     const C = camera.position;
     const larva = C.y < HOLLOW.lakeTop ? this.carbonView.lastLarvae.filter((q) => q.y < HOLLOW.lakeTop).map((q) => ({ q, d: Math.hypot(q.x - C.x, q.y - C.y, q.z - C.z) })).sort((a, b) => a.d - b.d)[0] : undefined;
-    // Under the water the larva says its stage, even by the gallery; above it, the bee.
-    const text = larva && larva.d < 40 ? larva.q.label : by && look ? `Abeja de la pupa · ${look.stage.label}` : "";
+    const text = larva && larva.d < 40 ? larva.q.label : "";
     if (this.beeTag.textContent !== text) this.beeTag.textContent = text;
     this.beeTag.classList.toggle("hidden", !text);
   }

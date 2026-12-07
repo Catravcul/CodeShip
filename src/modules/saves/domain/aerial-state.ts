@@ -25,6 +25,9 @@ export interface AerialState {
   readonly posts?: readonly number[];
   /** Her needs (crew/domain/crew-member.ts `snapshot`, as in level 6; Berón 2026-11-28). Missing: a new game's. */
   readonly member?: unknown;
+  /** The bee's cell clock and the giant bees born of it (domain/abeja-miembro.ts), as sanctuary 1 keeps its octopuses. */
+  readonly abejaK?: number;
+  readonly abejas?: readonly { readonly n: number; readonly nacido: number; readonly lecciones: readonly string[] }[];
 }
 
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
@@ -38,6 +41,8 @@ export function checkAerialState(s: unknown): string | undefined {
   if (s.settings !== undefined && !isRecord(s.settings)) return "ajustes ilegibles";
   if (s.posts !== undefined && !(Array.isArray(s.posts) && s.posts.every((n) => Number.isInteger(n) && n >= 1 && n <= 13))) return "puestos ilegibles";
   if (s.member !== undefined && !isRecord(s.member)) return "necesidades ilegibles";
+  if (s.abejaK !== undefined && !num(s.abejaK)) return "celda de la abeja ilegible";
+  if (s.abejas !== undefined && (!Array.isArray(s.abejas) || s.abejas.some((a) => !isRecord(a) || !num(a.n) || !num(a.nacido) || !Array.isArray(a.lecciones) || a.lecciones.some((x) => typeof x !== "string")))) return "abejas ilegibles";
   return undefined;
 }
 

@@ -4,12 +4,10 @@
    edge, the inner one a thumb's stretch from the stick («Moverse»: the D-pad; «Mirar»: A, X, Y, B), the outer one
    just beyond («Moverse»: +, home, −, capture, the windows; «Mirar»: ZR, R, L, ZL, the gears on L and R: Berón
    2026-12-07 17:53, «debería poder cambiar marchas mientras me muevo»). Each button sits at its angle `--a`
-   (counter-clockwise from the right, on the left stick; the right one mirrors it) and its ring's radius. */
-.switch-pad { position: fixed; inset: 0; z-index: 5; pointer-events: none;
-  /* Where the sticks' centres are (style.css .vstick: 120 px + borders, 22 px from the side, 26 px from the bottom). */
-  --stick-x: 84px; --stick-y: 88px;
-  /* The rings: the stick's radius (62) + a gap + half a button (22); the outer one a button (44) and a gap further. */
-  --r1: 90px; --r2: 148px; }
+   (counter-clockwise from the right) and its ring's radius. Where the sticks are, the radii (--stick-x, --stick-y,
+   --r1, --r2) and every angle, the 0 g ones too, are not here: ui/pad-layout.ts works them out so that every row keeps
+   the top row's gap (D12, Berón 2026-12-08) and action-pad.ts writes them into the page. */
+.switch-pad { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
 .sp-side { position: absolute; width: 0; height: 0; bottom: var(--stick-y); }
 .sp-left { left: var(--stick-x); }
 .sp-right { right: var(--stick-x); }
@@ -24,28 +22,10 @@
 .ap-btn.on, .ap-btn.held { opacity: 0.95; color: #1d0d00; background: radial-gradient(circle at 40% 35%, #ffd2a0, #ff9a2e 70%); border-color: #ffd2a0; }
 .ap-btn.idle { opacity: 0.32; }
 .ap-btn.free { opacity: 0.3; }
-/* Inner ring, «Moverse»: the D-pad from the outer top to the inside (◀ ▲ ▶ ▼). «Mirar», mirrored: A X Y B. */
-.ap-left { --a: 130deg; }
-.ap-up { --a: 96deg; }
-.ap-right { --a: 62deg; }
-.ap-down { --a: 28deg; }
-.ap-a { --a: 50deg; }
-.ap-x { --a: 84deg; }
-.ap-y { --a: 118deg; }
-.ap-b { --a: 152deg; }
 .ap-up b, .ap-down b, .ap-left b, .ap-right b { font-size: 14px; }
 /* Every button is round, so that neighbours on a ring never touch (rounded squares did at the diagonals). */
-/* Outer ring. «Moverse»: «+» (Misiones) and home (Ajustes) on top, then «−» (Mapa) and capture (Vista) towards the
-   middle. «Mirar»: ZR and R on top, then L and ZL towards the middle: R «Marcha +» and L «Marcha −» side by side. */
+/* Outer ring: the shoulders on the right, the windows on the left. */
 .ap-zl, .ap-l, .ap-minus, .ap-capture, .ap-zr, .ap-r, .ap-plus, .ap-home { --r: var(--r2); }
-.ap-plus { --a: 114deg; }
-.ap-home { --a: 95.5deg; }
-.ap-minus { --a: 77deg; }
-.ap-capture { --a: 58.5deg; }
-.ap-zr { --a: 66deg; }
-.ap-r { --a: 84.5deg; }
-.ap-l { --a: 103deg; }
-.ap-zl { --a: 121.5deg; }
 .ap-l b, .ap-zl b, .ap-r b, .ap-zr b { font-size: 13px; }
 .ap-minus b, .ap-plus b, .ap-home b, .ap-capture b { font-size: 15px; }
 /* The look stick's own «−» / «+» go: the D-pad zooms now. */
@@ -63,29 +43,10 @@ body.panel-on .switch-pad { display: none; }
    the orange interaction button stays. */
 body.has-switch-pad .root-menu .rm-icon[data-pad] { display: none; }
 /* In 0 g the hop arrows (zero-g.css «Saltar», 168 px, bottom left) take the move stick's place: the left buttons orbit
-   them. Their corners are empty, but the arrows reach 84 px up and right: the rings open out and tilt up a little. */
-body:has(.zg-pad:not(.hidden)) .sp-left { --stick-x: 100px; --stick-y: 106px; --r1: 114px; --r2: 166px; }
-body:has(.zg-pad:not(.hidden)) .sp-left .ap-left { --a: 128deg; }
-body:has(.zg-pad:not(.hidden)) .sp-left .ap-up { --a: 104deg; }
-body:has(.zg-pad:not(.hidden)) .sp-left .ap-right { --a: 80deg; }
-body:has(.zg-pad:not(.hidden)) .sp-left .ap-down { --a: 56deg; }
-body:has(.zg-pad:not(.hidden)) .sp-left .ap-plus { --a: 117deg; }
-body:has(.zg-pad:not(.hidden)) .sp-left .ap-home { --a: 100.5deg; }
-body:has(.zg-pad:not(.hidden)) .sp-left .ap-minus { --a: 84deg; }
-body:has(.zg-pad:not(.hidden)) .sp-left .ap-capture { --a: 67.5deg; }
-/* Lying down the screen is short: the outer ring goes round to the inside instead of up, under the 0 g status card. */
-@media (orientation: landscape) and (max-height: 500px) {
-  body:has(.zg-pad:not(.hidden)) .sp-left .ap-plus { --a: 55deg; }
-  body:has(.zg-pad:not(.hidden)) .sp-left .ap-home { --a: 38.4deg; }
-  body:has(.zg-pad:not(.hidden)) .sp-left .ap-minus { --a: 21.8deg; }
-  body:has(.zg-pad:not(.hidden)) .sp-left .ap-capture { --a: 5.2deg; }
-}
-@media (pointer: fine) and (min-width: 900px) {
-  body:has(.zg-pad:not(.hidden)) .sp-left { --stick-x: 91px; --stick-y: 97px; --r1: 105px; --r2: 157px; }
-}
+   them, their rings opened out (ui/pad-layout.ts, PAD.zeroG…). */
 
-/* The interaction on Y (Berón 2026-11-20): orange like the alert it replaces, a little bigger than the rest; its label
-   under it like the others: the challenge's one word («Cocina», «Boxeo»: chores/domain/palabra.ts) or «Cerrar». */
+/* The interaction on Y (Berón 2026-11-20): orange like the alert it replaces, a little bigger than the rest (54 px, 6 px
+   further out: PAD_ALERT and ALERT_LIFT in ui/pad-layout.ts, whose Y slot leaves it the same gap); its label under it like the others: the challenge's one word («Cocina», «Boxeo»: chores/domain/palabra.ts) or «Cerrar». */
 .ap-btn.alert { --s: 54px; --r: calc(var(--r1) + 6px); opacity: 0.95; color: #1d0d00; background: radial-gradient(circle at 40% 35%, #ffc27a, #ff8a1e 70%); border-color: #ffe0b8; box-shadow: 0 0 0 3px #ff8a1e55, 0 2px 4px #0005; animation: ap-alert 1.6s ease-in-out infinite; }
 .ap-btn.alert span { font-size: 10px; font-weight: 700; letter-spacing: 0; }
 .ap-btn.alert span.l { font-size: 9px; letter-spacing: -0.02em; }

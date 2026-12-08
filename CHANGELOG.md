@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-08
 
+- **Nubes en los santuarios 1 y 3 (T29, D8)**: en el 1, estratocúmulos y altoestratos antárticos a la deriva, que el día,
+  el atardecer y la noche tiñen; en el 3, fuera de la montaña, lenticulares apiladas sobre la cumbre, la nube estandarte
+  a sotavento y cúmulos orográficos en la ladera oeste (viento del oeste del Karakórum); reales y con fuente, una llamada
+  de dibujo por santuario, sin transparencias ([nubes.md](docs/design/nubes.md);
+  [santuario 1](docs/screenshots/s1t29-nubes-antartida.jpg), [santuario 3](docs/screenshots/s3t29-nubes-karakorum.jpg)).
 - **Domenica se ve en los duelos en el agua (T34, D10)**: con la ballena, la morsa nadando y las orcas, la cámara va bajo
   la superficie, detrás de su hombro y algo por debajo, y la deja entera entre el panel y el aviso del ataque (antes, a
   20–30 m sobre el agua, era un punto bajo la superficie); ellos nadan con el lomo fuera, como ella con la cabeza; ella

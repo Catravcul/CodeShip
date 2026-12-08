@@ -254,3 +254,14 @@ describe("las poses de las conductas", () => {
     expect(Math.abs(a - b)).toBeGreaterThan(0.05);
   });
 });
+
+describe("T28: las hembras de las cabras tienen sus conductas", () => {
+  it("la hembra de íbice, markhor y bharal tiene como suyas aquellas en las que es la madre (el parto, el cabrito)", () => {
+    for (const h of ["ibice-hembra", "markhor-hembra", "bharal-hembra"]) {
+      const xs = conductasDe(h);
+      expect(xs.length, h).toBeGreaterThan(0);
+      for (const c of xs) expect(c.reparto.some((a) => a.especie === h && (a.papel === "madre" || a.papel === "adulto")), `${h}: ${c.id}`).toBe(true);
+    }
+    expect(conductasDe("ibice-hembra").map((c) => c.id)).toContain("parto");
+  });
+});

@@ -32,5 +32,35 @@ los verbos) y un adaptador que llama a `Ecosystem.step` unas 4 veces por segundo
 En el santuario 1 un sitio vacío (muerto de viejo o cazado) solo se llena en la época de partos si una hembra de su
 especie se apareó y lleva la cría; si no, espera otra temporada.
 
+## Las madres defienden a sus crías (T28, 2026-12-08)
+
+Berón (D10): «que las madres defiendan a sus crías». `domain/defensa.ts` y, opcional, el último argumento de
+`Ecosystem` (`Defensas` por especie; sin él nada cambia: el santuario 3 aún no las pasa). Antes de decidir, cada cría
+con su madre cerca mira qué la amenaza: un cazador que podría llevársela, la jugadora para las especies que plantan cara
+a la gente (`contraObservador`, a la mitad del alcance) o un macho adulto de su especie (`contraMachos`: el oso polar).
+La madre se pone entre la cría y la amenaza mirándola (`defender`), su manada con ella si su especie lo hace (`enGrupo`:
+el círculo de los bueyes almizcleros alrededor de los terneros) y la cría se queda detrás de ella (`refugiarse`). Un
+cazador deja en paz a la cría si la guardia le devuelve al menos el 70 % de su poder, manada incluida (`DISUADE`,
+supuesto: los lobos casi nunca insisten contra un círculo formado, Mech 1970; Tener 1965); una cría sola, sin su madre
+cerca, no tiene quien la defienda. Cómo lo hace cada especie del santuario 1 (real, con fuente y su conducta de la
+galería) está en `sanctuary-one/data/viajes.ts` (`DEFENSAS_S1`, `DEFENSAS_FUENTES`): la osa bufa con la cabeza baja, los
+bueyes forman el círculo, la morsa planta cara con los colmillos, la ballena da coletazos entre su cría y las orcas
+(conducta nueva en la galería, Pitman et al. 2017), el pingüino de Adelia pica y da aletazos, el emperador guarda al
+pollo sobre las patas, la zorra y la loba gruñen delante de los cachorros (dos conductas nuevas: «Defiende a sus
+cachorros», «Defienden la guarida»), el petrel escupe aceite. No defienden (real): la liebre ártica (los lebratos se
+esconden solos), el reno (huye en piña con la cría), la foca y la orca (nada amenaza aquí a sus crías).
+
+![La osa se planta delante de su osezno y bufa a Doménica](../screenshots/s1-t28-osa-defiende.jpg)
+
+## En escena, las conductas de la galería (T28)
+
+`domain/gesto-conducta.ts` `accionDeConducta`: además del gesto, la figura puede hacer una acción de las conductas de la
+galería (`conductas-poses.ts`: amenazar, embestir, saltar fuera del agua, dar coletazos, escupir, dormir…). Cada
+santuario dice cuál hace cada especie para cada cosa (`sanctuary-one/data/conductas-escena.ts`: la osa que defiende hace
+la «amenaza» de su conducta «Defiende a las crías»; la liebre que rivaliza, el «luchar» de «Boxean en primavera»); su
+prueba comprueba que la conducta existe y que alguien de su especie hace esa acción en ella. El pool de cerca
+(`morfologia-instancias.ts` `ponerAccion`) guarda esas poses por especie, acción e instante; lejos, la figura simple
+hace el gesto del que parte la acción (`gestoDeAccion`).
+
 **Pendiente:** cuidar a otros (`tend`), percepción por sentidos y legibilidad, plantas como
-comida contable (el 3 con su bioma).
+comida contable (el 3 con su bioma); pasar defensas al santuario 3.

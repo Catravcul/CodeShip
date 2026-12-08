@@ -12,6 +12,7 @@ import { RING } from "./floors/kit";
 import { bedTip, orchardTip } from "./floors/puntas";
 import { DRIFT, landscape } from "./paisaje";
 import { BERGS, bergDwellers, bergSolids } from "./iceberg";
+import { comederos } from "./viajes";
 import { model, type ModelDef, type Part } from "./catalog";
 import { OVERRIDES, resolve, spacing, type Overrides } from "./overrides";
 import { GROUPS, plan, split } from "../domain/population";
@@ -1022,6 +1023,8 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
     aged(b, "petrel-niveo", life);
     wanders(b, "petrel-niveo", { x: colony.x, z: colony.z, r: 10, speed: SPEED.ave!, seed: b.instances.length * 31 + 7 });
   }
+  // T28: on each tree's top, the favourite food of the species that come up to eat it (data/viajes.ts).
+  for (const c of comederos(b.towers, b.instances)) place(b, c.model, c.x, c.y, c.z, c.rot, c.area, {}, 1, c.name, false);
   // The staff on the hub, 2 m apart (ours: where each one goes comes with the workday).
   const hub = onMovedCap(5, -10);
   STAFF.forEach((name, i) => {

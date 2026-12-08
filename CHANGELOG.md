@@ -15,6 +15,15 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   a sotavento y cúmulos orográficos en la ladera oeste (viento del oeste del Karakórum); reales y con fuente, una llamada
   de dibujo por santuario, sin transparencias ([nubes.md](docs/design/nubes.md);
   [santuario 1](docs/screenshots/s1t29-nubes-antartida.jpg), [santuario 3](docs/screenshots/s3t29-nubes-karakorum.jpg)).
+- **Los animales del santuario 1 viajan y las madres defienden a sus crías (T28, D6 y D10)**: las ballenas, orcas,
+  delfines, focas y morsas salen de su mar y del globo (por su boquilla) a dar la vuelta al gran círculo de la anaconda,
+  buceando y saliendo a respirar como las reales, y la ballena, la orca, el delfín y el pingüino saltan; las familias de
+  tierra cruzan casquetes e isla (a nado los canales), suben por el tronco de un árbol y comen en su cima su comida
+  favorita real (liquen el reno, grasa de foca el oso, sauce la liebre…); los pingüinos del iceberg bajan la rampa y se
+  tiran al agua; la osa se planta delante de su osezno y bufa, los bueyes forman el círculo, y cada especie a su modo; las
+  escenas usan las acciones de la galería (salto, amenaza, embestida), con tres defensas nuevas, la liebre que boxea
+  sentada y las hembras de cabra con sus conductas ([santuario1.md](docs/design/santuario1.md), [fauna.md](docs/design/fauna.md),
+  [morfologia.md](docs/design/morfologia.md)).
 - **El globo del santuario 1 al doble, con forma de globo (o de pulpo o medusa), casquetes más grandes y la anaconda
   (T27, D4 y D5)**: el globo pasa de 280 a 560 m de ancho con píxeles de 16 m (cuesta lo mismo de dibujar; el cielo de las
   alfombras sube a 665 m) y tres formas a elegir por un dato (globo por defecto); la isla y los casquetes, agrandados y

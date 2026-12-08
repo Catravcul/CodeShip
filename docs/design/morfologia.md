@@ -469,6 +469,17 @@ con terneros y lobos, la manada, el salto del zorro, el boxeo, la migración y e
 el huevo sobre los pies y la tortuga, la piedra robada, los choques de cuernos, el risco, la marmota erguida, el almiar,
 el planeo, el leopardo y el bharal, el hueso, la carroña, el cernido, el vencejo que duerme y la uve de los ánsares.
 
+### Más conductas y arreglos (T28, 2026-12-08)
+
+Para que las escenas del santuario 1 usen la galería ([fauna.md](fauna.md) §En escena; `sanctuary-one/data/conductas-escena.ts`):
+tres conductas de defensa nuevas, reales y con fuente: la jorobada que **defiende a su cría de las orcas** a coletazos
+(Pitman et al. 2017, Mar Mamm Sci 33:7), la zorra ártica que **defiende a sus cachorros** con su ladrido de alarma
+(Audet et al. 2002) y la loba que **defiende la guarida** de un oso con la manada (Ballard, Carbyn & Smith 2003). La
+**liebre que boxea** ya no está tiesa como un palo: se sienta sobre los cuartos traseros (muslos hacia delante, pies
+largos en el suelo, espalda algo encorvada) y golpea con las manos (`conductas-poses.ts`, `erguido`/`luchar`). Las
+**hembras de las cabras** (íbice, markhor, bharal) tienen como suyas las conductas en las que son la madre (el parto,
+el cabrito en el risco, las madres junto a los riscos): `conductasDe("ibice-hembra")`.
+
 ## Para T10
 
 - **T10, insecto-humanos** (hecho: arriba, «Insecto-humanos»): partir del `Morfologia` de la especie; el

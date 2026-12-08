@@ -13,11 +13,16 @@ import type { Categoria, Conducta } from "./conductas";
 export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES];
 
 const POR_ESPECIE = new Map<string, Conducta[]>();
-for (const c of CONDUCTAS) {
-  const xs = POR_ESPECIE.get(c.especie) ?? [];
-  xs.push(c);
-  POR_ESPECIE.set(c.especie, xs);
-}
+const add = (especie: string, c: Conducta) => {
+  const xs = POR_ESPECIE.get(especie) ?? [];
+  if (!xs.includes(c)) xs.push(c);
+  POR_ESPECIE.set(especie, xs);
+};
+for (const c of CONDUCTAS) add(c.especie, c);
+// T28 (pendiente de T20): las hembras con figura propia (las cabras del santuario 3) tienen como suyas las conductas
+// en las que son la madre o la protagonista (el parto, el cabrito en el risco, las madres junto a los riscos), además
+// de salir en las del macho.
+for (const c of CONDUCTAS) for (const a of c.reparto) if (a.especie?.endsWith("-hembra") && (a.papel === "madre" || a.papel === "adulto")) add(a.especie, c);
 
 /** Las conductas de una especie (vacío si aún no tiene). */
 export const conductasDe = (especie: string): readonly Conducta[] => POR_ESPECIE.get(especie) ?? [];

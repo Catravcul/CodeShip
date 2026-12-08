@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { gestoDeConducta } from "./gesto-conducta";
+import { accionDeConducta, gestoDeConducta } from "./gesto-conducta";
 
 describe("el gesto de la figura sale de lo que hace el animal (T9b, docs/design/morfologia.md §En las escenas)", () => {
   it("en el aire vuela, haga lo que haga; en el agua nada al moverse, y quieta come, vigila o flota en calma", () => {
@@ -32,5 +32,28 @@ describe("el gesto de la figura sale de lo que hace el animal (T9b, docs/design/
     expect(gestoDeConducta({ mueve: false, haciendo: "trepar" })).toBe("trepar");
     // En el agua no corre: nada.
     expect(gestoDeConducta({ nada: true, mueve: true, haciendo: "huir" })).toBe("nadar");
+  });
+});
+
+describe("T28: las acciones de la galería en escena (D6, D10)", () => {
+  const OSA = { defender: "amenaza", descansar: "dormir" } as const;
+  it("si su especie tiene una conducta de la galería para lo que hace, hace su acción (la osa que defiende, amenaza)", () => {
+    expect(accionDeConducta({ mueve: false, haciendo: "defender", acciones: OSA })).toBe("amenaza");
+    expect(accionDeConducta({ mueve: false, haciendo: "descansar", acciones: OSA })).toBe("dormir");
+    // Going there it walks (runs, if it hurries); once there, its action.
+    expect(accionDeConducta({ mueve: true, haciendo: "defender", acciones: OSA })).toBe("correr");
+    // Without one, the gesture as before.
+    expect(accionDeConducta({ mueve: false, haciendo: "defender" })).toBe("alerta");
+    expect(accionDeConducta({ mueve: false, haciendo: "pacer", acciones: OSA })).toBe("comer");
+  });
+  it("salta fuera del agua cuando salta (aunque se mueva), y come arriba su comida favorita", () => {
+    expect(accionDeConducta({ nada: true, mueve: true, haciendo: "saltar" })).toBe("saltar");
+    expect(accionDeConducta({ mueve: false, haciendo: "comer-favorita" })).toBe("comer");
+    // Swimming up a trunk it swims; flying to a tree it flies.
+    expect(accionDeConducta({ nada: true, mueve: true, haciendo: "subir" })).toBe("nadar");
+    expect(accionDeConducta({ vuela: true, mueve: true, haciendo: "viajar" })).toBe("volar");
+  });
+  it("la cría que se refugia corre hacia su madre", () => {
+    expect(accionDeConducta({ mueve: true, haciendo: "refugiarse" })).toBe("correr");
   });
 });

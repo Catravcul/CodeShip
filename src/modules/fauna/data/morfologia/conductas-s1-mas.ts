@@ -134,6 +134,19 @@ const LOBO: Conducta[] = [
     momentos: momentos([[0, "Una cueva de roca: el suelo helado no se cava"], [8, "Los cachorros asoman"]]),
   },
   {
+    id: "defensa", especie: "lobo-artico", categoria: "defensa", tambien: ["crianza"], nombre: "Defienden la guarida",
+    describe: "Si un oso se acerca a la guarida, la loba se planta delante gruñendo con los dientes al aire y la manada lo acosa por detrás, mordiéndole los cuartos traseros, hasta que se va; los cachorros se meten en la cueva.",
+    fuente: real("Ballard, Carbyn & Smith 2003, «Wolf interactions with non-prey», en Mech & Boitani, Wolves: Behavior, Ecology, and Conservation (los lobos acosan y echan a los osos de sus guaridas)"), medio: "roca", duracion: 12,
+    reparto: [
+      actor("madre", "madre", [p(0, "alerta", [0, 0, 0.6], 0), p(3, "amenaza", [0, 0, 1.1]), p(10, "alerta")]),
+      actor("lobo", "grupo", [p(0, "andar", [1.6, 0, 0.4], 0), p(3, "correr", [1.4, 0, 2.6]), p(6, "morder", [0.8, 0, 3.6], -2.4), p(9, "amenaza", [1, 0, 3.4])]),
+      ...grupo("cachorro", "cria", 2, (i) => [p(0, "andar", [0.3 + i * 0.3, 0, 0.5], PI), p(2.5, undefined, [0.1 * i, 0, -0.2], PI, { visible: true }), p(3.5, "quieto", undefined, undefined, { visible: false })], () => CACHORRO),
+      actor("oso", "depredador", [p(0, "andar", [0.3, 0, 5], PI), p(3, "alerta", [0.3, 0, 3.2]), p(7, "andar", [1.6, 0, 4.8], 0.6), p(12, undefined, [3, 0, 7])], { especie: "oso-polar" }),
+      cosa("cueva", "nido", "cueva", 2, fijo([0, 0, -0.3])),
+    ],
+    momentos: momentos([[0, "Un oso se acerca a la guarida"], [3, "La loba gruñe delante y los cachorros se esconden"], [6, "La manada lo acosa"], [7, "El oso se va"]]),
+  },
+  {
     id: "regurgitar", especie: "lobo-artico", categoria: "crianza", tambien: ["alimentacion", "social"], nombre: "Ceba a los cachorros",
     describe: "Los adultos vuelven de cazar con la carne en el estómago; los cachorros les lamen el hocico y ellos la regurgitan. Toda la manada, no solo los padres, ceba así a la camada.",
     fuente: real(MECH_REGURG), medio: "tierra", duracion: 12,
@@ -208,6 +221,18 @@ const ZORRO: Conducta[] = [
       cosa("madriguera", "nido", "madriguera", 1.6, fijo([0, 0, 0])),
     ],
     momentos: momentos([[0, "Una camada grande"], [5, "El padre trae un lemming"], [6, "Juegan a la entrada"]]),
+  },
+  {
+    id: "defensa", especie: "zorro-artico", categoria: "defensa", tambien: ["crianza"], nombre: "Defiende a sus cachorros",
+    describe: "Cuando algo se acerca a la madriguera, la madre da su ladrido de alarma y los cachorros corren dentro; ella se planta delante, ladrando y gruñendo con el lomo erizado, y sigue al intruso hasta que se aleja.",
+    fuente: real("Audet, Robbins & Larivière 2002, Mammalian Species 713 (ladridos de alarma de los padres; los cachorros se refugian en la madriguera)"), medio: "tierra", duracion: 12,
+    reparto: [
+      actor("madre", "madre", [p(0, "alerta", [0, 0, 0.9], 0), p(2, "amenaza", [0, 0, 1.4]), p(8, "andar", [0.4, 0, 2.2], 0.4), p(10, "alerta")], { mide: 0.9 }),
+      ...grupo("cachorro", "cria", 4, (i) => [p(0, "luchar", [0.4 + (i % 2) * 0.3, 0, 1.2 + (i >> 1) * 0.3], i), p(2, "correr", [0, 0, 0.2], PI), p(3, "quieto", undefined, undefined, { visible: false })], () => CRIA_ZORRO),
+      actor("lobo", "depredador", [p(0, "andar", [0.6, 0, 6], PI), p(3, "alerta", [0.4, 0, 4]), p(7, "andar", [2.5, 0, 6], 0.8), p(12, undefined, [4, 0, 8])], { especie: "lobo-artico" }),
+      cosa("madriguera", "nido", "madriguera", 1.6, fijo([0, 0, 0])),
+    ],
+    momentos: momentos([[0, "Un lobo pasa cerca"], [2, "Ladrido de alarma: los cachorros, dentro"], [3, "Ella se planta delante"], [7, "El lobo se aleja"]]),
   },
   {
     id: "esconder-huevos", especie: "zorro-artico", categoria: "alimentacion", tambien: ["nido"], nombre: "Esconde huevos para el invierno",

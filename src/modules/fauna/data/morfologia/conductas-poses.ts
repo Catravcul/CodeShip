@@ -58,6 +58,8 @@ export const ACCION_NOMBRE: Readonly<Record<AccionExtra, string>> = {
 export const nombreAccion = (a: Accion): string => (a in GESTO_NOMBRE ? GESTO_NOMBRE[a as GestoId] : (ACCION_NOMBRE[a as AccionExtra] ?? a));
 
 export const esGesto = (a: Accion): a is GestoId => a in GESTO_NOMBRE;
+/** The gesture an action starts from (T28: a far figure, which has only gestures, does that). */
+export const gestoDeAccion = (a: Accion): GestoId => (esGesto(a) ? a : (BASE[a as AccionExtra] ?? "calma"));
 export const esExtra = (a: Accion): a is AccionExtra => a in BASE;
 
 /** La pose de la acción en `t` (segundos desde que empezó). */
@@ -188,15 +190,32 @@ export function poseAccion(m: Morfologia, a: Accion, t: number): Pose {
     case "erguido":
     case "luchar":
       if (m.plan === "cuadrupedo") {
-        // De pie sobre las patas traseras: el cuerpo entero se alza; las delanteras delante.
+        // De pie sobre las patas traseras: el cuerpo entero se alza; las delanteras delante. La liebre, sentada sobre
+        // los cuartos traseros (sus pies largos en el suelo), no de pie y tiesa (T20 pendiente).
+        const sentada = m.id.startsWith("liebre");
         cuerpo.pitch = -1.15;
         put("cuello", [0.6, 0, 0]);
         for (const l of ["izq", "der"]) {
           const ph = a === "luchar" ? TAU * 1.1 * t + (l === "izq" ? 0 : Math.PI) : 0;
           put(`escapula-${l}`, [-0.9 + (a === "luchar" ? 0.6 * s(ph) : 0), 0, 0]);
           put(`radio-cubito-${l}`, [0.5, 0, 0]);
-          put(`femur-v-${l}`, [-0.6, 0, 0]);
-          put(`tibia-v-${l}`, [0.4, 0, 0]);
+          if (sentada) {
+            // T28: the hare boxes sitting up on its haunches (Aniskowicz et al. 1990; photos of boxing hares): the
+            // thighs forward along the ground, the shanks folded back, the long feet flat; the forepaws batting.
+            put(`femur-v-${l}`, [0.6, 0, 0]);
+            put(`tibia-v-${l}`, [0.9, 0, 0]);
+            put(`pie-${l}`, [-0.35, 0, 0]);
+            put(`radio-cubito-${l}`, [0.2 + (a === "luchar" ? 0.5 * s(ph) : 0), 0, 0]);
+          } else {
+            put(`femur-v-${l}`, [-0.6, 0, 0]);
+            put(`tibia-v-${l}`, [0.4, 0, 0]);
+          }
+        }
+        if (sentada) {
+          cuerpo.pitch = -0.95;
+          put("cuello", [0.5, 0, 0]);
+          // A hunched back, not a stick.
+          put("columna-1", [0.32, 0, 0]);
         }
         if (a === "luchar") put("mandibula", [0.5 + 0.3 * s(TAU * 2 * t), 0, 0]);
       } else if (ins) {

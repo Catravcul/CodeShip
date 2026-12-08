@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { aprender, arbolDeTurno, edad, etapa, sabeTodo, siguienteLeccion, tramoPulpo, vivo, type PulpoMiembro } from "./pulpo-miembro";
+import { aprender, arbolDeTurno, DIA_BEBE, edad, enGlobo, etapa, JORNADA_PULPO, rutaGlobo, sabeTodo, siguienteLeccion, tramoPulpo, vivo, type PulpoMiembro } from "./pulpo-miembro";
 
 const L = [{ id: "a" }, { id: "b" }, { id: "c" }];
 const bebe: PulpoMiembro = { n: 1, nacido: 10.5, lecciones: [] };
@@ -29,5 +29,32 @@ describe("el pulpo gigante, miembro del santuario (Berón 2026-11-29)", () => {
     expect(tramoPulpo(sabio, L, 22).que).toBe("dormir");
     // The four hours of checking shared among the trees.
     expect([13, 14, 15, 16.9].map((h) => arbolDeTurno(h, 4))).toEqual([0, 1, 2, 3]);
+  });
+});
+
+describe("el pulpo entra, sale y duerme en el globo (T27, Berón 2026-12-08, D5)", () => {
+  const g = { x: 30, z: 20, neckTop: 64, r: 280 };
+  it("duerme en el globo, no en una guarida", () => {
+    for (const t of [...DIA_BEBE, ...JORNADA_PULPO].filter((q) => q.que === "dormir")) expect(t.label).toMatch(/en el globo/);
+  });
+  it("sabe si está dentro del globo (por encima del mar y cerca de su eje; los troncos quedan fuera)", () => {
+    expect(enGlobo({ x: 30, y: 300, z: 20 }, g)).toBe(true);
+    expect(enGlobo({ x: 30, y: -5, z: 20 }, g)).toBe(false);
+    expect(enGlobo({ x: 360, y: 50, z: 0 }, g)).toBe(false);
+  });
+  it("para entrar o salir pasa por la boquilla: baja al mar bajo ella y sube por su eje (o al revés)", () => {
+    const dentro = { x: 30, y: 400, z: 20 };
+    const fuera = { x: -200, y: -4, z: 50 };
+    const entra = rutaGlobo(fuera, dentro, g, -6);
+    expect(entra[0]).toMatchObject({ x: 30, z: 20 });
+    expect(entra[0]!.y).toBeLessThan(0);
+    expect(entra[1]).toMatchObject({ x: 30, y: g.neckTop, z: 20 });
+    expect(entra[entra.length - 1]).toEqual(dentro);
+    const sale = rutaGlobo(dentro, fuera, g, -6);
+    expect(sale[0]).toMatchObject({ x: 30, y: g.neckTop, z: 20 });
+    expect(sale[1]!.y).toBeLessThan(0);
+    expect(sale[sale.length - 1]).toEqual(fuera);
+    // Outside to outside, or inside to inside: straight there.
+    expect(rutaGlobo(fuera, { x: 100, y: -4, z: 0 }, g, -6)).toEqual([{ x: 100, y: -4, z: 0 }]);
   });
 });

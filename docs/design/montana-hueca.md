@@ -10,6 +10,14 @@
 > pirámide y los edificios vuelven a reemplazarse por árboles colosales que sirven de columnas… en el centro existe una
 > isla con toda la flora y fauna por lo cual puede crecer mucho».
 
+> **v6 (2026-12-08, D2, T24)**: **la pirámide es el espacio**. Sin paneles de estación: muros, techo y el fondo del lago son
+> espacio (la Vía Láctea centrada en el Sol, y oscuridad con estrellas); los murales son **redondos como planetas** que
+> orbitan la cima, y en la cima **el Sol con Cristo curando a la gente**. Berón: «La pirámide del santuario 3 es el
+> espacio. Quita las paredes con respiraderos que hay entre los murales. Los murales son redondos como planetas, al menos
+> el doble de grandes que ahora, cada uno de su tamaño según la escala entre planetas (comprimida) y repartidos por las
+> paredes como planetas orbitando la cima. En la cima va el mural más grande: el Sol, con Cristo curando a la gente. El
+> suelo de la pirámide también es espacio, con estrellas y oscuridad.»
+
 > «Los edificios de sanctuary3 no veo que se parezcan a los de coldsanctuary1… tomar los de sanctuary1 y migrarlos tal
 > cual dentro de la montaña, y luego… agregar los pisos especiales de sanctuary3… los de entrenamiento para ser
 > astronauta… el interior baja más del nivel del mar, como si se hubiera excavado… más ancho para que exista mayor
@@ -40,19 +48,22 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
 - **1280 m de lado** (`INNER_HALF` 640: más que los 520 m de la pirámide; Berón: «más ancho»), muros hasta 200 m y techo
   de **pirámide que acaba en punta** a ~1025 m, con las caras a ~52° como la pirámide de fuera (`CORE_DEF`: 335 m sobre
   260 m; `ceilingAt`). Antes llegaba a 330 m (11°) y parecía plano (Berón: «no veo que su cima sea una punta»).
-- **Paneles de estación espacial** en los muros, **hasta la cornisa de las pinturas** (2026-12-07 13:15: sobre ellas
-  y en todo el techo, el cielo; Berón: «este es un entorno artificial, las paredes deben parecerse a las de la estación
-  espacial»): bastidores blanco roto con su junta y un tornillo en cada esquina, un asidero amarillo
-  (el color de los de la estación, `zero-g-body.ts`) y una rejilla, **un panel de 40 m por baldosa** (`PANEL_M` =
-  `WALL_ART.panelM`; antes 2 × 2 paneles en 24 m, con placa: Berón, 2026-11-28, «los paneles de las paredes pueden ser
-  más grandes para que la pared no se vea tan cargada»). Arte en muros y techo: ver «Muros: murales en registros» y «El cielo: la Vía Láctea de las pinturas al vértice».
+- **Toda ella es el espacio** (D2, 2026-12-08): sin paneles de estación (se quitaron también los que quedaban entre los
+  murales y bajo ellos); muros, caras y fondo del lago son un solo cielo: ver «Los murales: planetas que orbitan el Sol de
+  la cima» y «El cielo: toda la nave es el espacio». Antes (2026-11-28 a 2026-12-07) los muros llevaban paneles de
+  estación de 40 m con asideros y rejillas (Berón: «este es un entorno artificial…»); solo quedan en los collares de
+  columna (`PANEL_M`), si algún árbol los necesita.
 - **Excavada 40 m bajo el mar** (`bottomY` −40): el lago (`lago-montana`) es tan hondo como el mar del santuario 1 bajo
   sus edificios, y se dibuja como ese mar.
 - **Luz**: ambiental, la misma de arriba y de abajo (hemisférica casi blanca ×2,4 con el suelo casi del mismo color, sol
   casi apagado), sin focos a la vista ni sombras, también bajo el agua (Berón: «luz siendo emitida de todas direcciones…
   no es visible que haya emisión de luz pero se ve todo claro»); niebla del color de los muros de 900 a 3600 m.
-- **Agua clara**: el lago se dibuja con el mar del santuario 1 en modo claro (`buildS1Scene` `sea.clear`): desde arriba se
-  ve el fondo de arena y las larvas; bajo el agua, la vista «claro».
+- **Agua clara sobre el espacio**: el lago se dibuja con el mar del santuario 1 en modo claro (`buildS1Scene` `sea.clear`):
+  desde arriba se ve **el fondo, que es espacio** (D2: «el suelo de la pirámide también es espacio, con estrellas y
+  oscuridad»: oscuro, con nebulosas tenues y estrellas) y las larvas; bajo el agua, la vista «claro». El agua no se toca
+  (sigue siendo agua, con su superficie y sus ondas, y se bucea igual) y la isla sigue de hierba: solo el fondo bajo el
+  agua y los muros bajo ella pasan a ser espacio, así el lago se ve como agua oscura y clara sobre las estrellas. Antes,
+  fondo de arena.
 - **Centro libre** (`CENTRE_FREE_M` 45 m, E16): ahí está la pupa de la abeja ([pupa-abeja.md](pupa-abeja.md)).
 - **Al pie de los muros, agua** (`SHORE`, la franja de 600 m del centro al muro): el andén de roca se retiró (2026-11-28,
   «he visto que quedó en anillos de tierra en el borde la pirámide, quitarlo»); solo los muelles de las compuertas. Sin
@@ -64,7 +75,7 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   (las larvas, en él). Islas así no existen dentro de montañas: es ficción, como la nave.
 - **Caídas**: dentro, sin límite (`dropLimit`): de un piso se cae al de abajo o al agua (`caidas.test.ts`); fuera, 10 m.
 
-## Muros: murales en registros (2026-11-28, ronda 5; China en lugar de los incas, 2026-12-07)
+## Los murales: planetas que orbitan el Sol de la cima (D2, 2026-12-08; antes, registros en los muros)
 
 > «podemos usar algunas áreas de las paredes de la pirámide con geroglíficos… geroglíficos gigantes para ser visibles a
 > la distancia, también se pueden colocar pinturas o florituras griegas… sus dioses olímpicos» (Berón, 2026-11-28)
@@ -79,20 +90,44 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
 > pinturas, se puede reemplazar por pinturas de otra civilización, ¿quizás persas? ¿chinas? ¿japonesas? Lo importante es
 > mostrar pinturas relevantes del mundo que nos adentren en civilizaciones que existan o hayan existido» (Berón, 2026-12-07)
 
-**Composición** (nuestra; datos en `data/muros-nave.ts`, dibujo en `adapters/three/s3-wall-art.ts`):
+**Composición** (nuestra; datos en `data/muros-nave.ts`, dibujo en `adapters/three/s3-wall-art.ts` `buildMurals`):
 
-- **Cuatro murales por muro, tres registros cada uno**: 160 × 120 m (4 × 3 paneles), a 40–160 m sobre el mar (por
-  encima de las compuertas y de los pisos que nacen del pie de los muros), con 4 paneles de pared de estación desnuda
-  (160 m) entre ellos: la estación sigue viéndose. Cada registro (40 m) es una escena, de arriba abajo, como en una
-  tumba o un templo. 48 registros, 49 escenas.
-- **Por muro**: norte (el de enfrente al entrar por las compuertas) **todo Egipto**; sur Grecia y China Song; este Bonampak y
-  Teotihuacan; oeste Ajanta y Dunhuang (`WALL_ART.pattern`).
+- **Un mural por planeta y el Sol en la cima** (`MURAL_PLANETS`, `SUN_MURAL`, `muralDiscs`): cada mural es un **disco
+  visto desde el centro de la isla** (`MURAL_EYE`, el mismo ojo que el cielo): desde la isla es redondo caiga donde caiga
+  (en un muro, una cara o entre dos), pintado 1,5 m delante del cielo (`muralPoint`, `hallHit`). Los ocho planetas en su
+  orden, **cada uno más lejos del vértice que el anterior** (Mercurio a 40°, Neptuno a 66° del cénit), repartidos por las
+  cuatro paredes; dónde está cada uno en su órbita es nuestro (las posiciones reales de la fecha del juego los
+  amontonarían) y ninguno toca a otro ni tapa Sagitario A*.
+- **Tamaños en escala comprimida** (`MURAL_SCALE`): radio angular = el de Mercurio (10,5°) × (diámetro / el de
+  Mercurio)^0,15. Júpiter es 1,7 Mercurios (a escala, 29) y el Sol 2,3 (a escala, 285): «en honor a la escala entre
+  planetas aunque no la real porque es demasiada». **Todos al menos el doble** que un mural de antes (160 × 120 m =
+  19 200 m²): Mercurio ~49 000 m², Júpiter ~162 000 m² (prueba). Por encima de todo lo que nace de los muros (los pisos
+  llegan a 64 m; el borde más bajo de un mural, a 119 m).
+- **Cada planeta, una cultura en bandas** (como las de un gigante gaseoso): las escenas de arriba abajo, una por banda
+  (Júpiter, dos por banda), entre dos casquetes del color del planeta con su nombre arriba y la cultura abajo; la luz del
+  Sol desde arriba (hacia la cima) y el limbo más oscuro. **Júpiter** Egipto (las 12 escenas), **Saturno** Grecia: los
+  doce dioses del friso este (con sus anillos: C, B, la división de Cassini y A), **Mercurio** Grecia: la procesión
+  (Hermes la encabeza), **Tierra** el rollo de Qingming (la vida de una ciudad, entero y en su orden), **Marte**
+  Teotihuacan (su rojo), **Venus** Ajanta, **Urano** Dunhuang (su verde azulado), **Neptuno** Bonampak (su azul).
+- **El Sol en la cima, el más grande** (49° de diámetro desde la isla, envuelve el vértice por las cuatro caras): corona,
+  fotosfera con gránulos y en medio un tondo con **«Cristo cura a la gente»**: en el pórtico del estanque de Betesda
+  (Juan 5), Cristo de blanco con manto rojo y aureola tiende la mano al hombre de la camilla; alrededor, un ciego con
+  bastón guiado por un niño, una madre de rodillas con su hijo enfermo, una mujer que reza y un curado que alza su
+  muleta. **Ficción: composición nuestra** (Mt 4:23–24, Jn 5:1–9); referencias de pintura: Carl Bloch, «Cristo sana al
+  enfermo en Betesda» (1883, dominio público) y Rembrandt, «La hoja de los cien florines» (c. 1648, dominio público). No
+  se pudo traer la pintura real (la red de la sesión no llega a Wikimedia): puede sustituir a la composición con su
+  fuente. Su parte de arriba mira al sur: quien entra por las compuertas y mira arriba lo ve derecho.
+- **Retirado con D2**: los 48 registros rectangulares de 160 × 120 m en los muros, la greca de la cornisa (queda en las
+  pinturas griegas) y las paredes de estación entre ellos.
+
+Lo que pintan (las mismas escenas reales, cada una una vez):
+
 - **Egipto** (real, `CULTURES.egipcio`): 12 escenas con humanos y dioses con cabeza de animal (`EGYPT_GODS`: Anubis
   chacal, Horus y Ra halcón, Thot ibis, Sobek cocodrilo, Bastet gata, Jnum carnero, Jepri escarabajo; Osiris, Isis,
   Hathor, Maat, Set), con su corona y lo que llevan (Wilkinson 2003): la pesada del corazón, Hunefer ante Osiris y la
   apertura de la boca (papiro de Hunefer, BM EA 9901); Nefertari con Isis, ante Thot y jugando al senet (QV66); la barca
   de Ra y Set contra Apofis; Nebamun en las marismas (BM EA 37977); Sennedjem arando (TT1); Horemheb ante los dioses
-  (KV57); la ofrenda a Sobek (Kom Ombo); Bastet y Ra (composición nuestra con su iconografía). Cada registro lleva un
+  (KV57); la ofrenda a Sobek (Kom Ombo); Bastet y Ra (composición nuestra con su iconografía). Cada escena lleva un
   friso de bloques, el cielo, **una línea de jeroglíficos** y **columnas de signos** entre las figuras: los signos de
   Gardiner (`GARDINER`) en el orden de las 11 frases reales (`GLYPH_PHRASES`), una tras otra.
 - **Grecia** (real): el friso del Partenón. Los **doce dioses del friso este sentados en su orden** (bloques IV–VI), cada
@@ -102,13 +137,13 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   tridente, Apolo con el laurel, Artemisa subiéndose el quitón, Afrodita con Eros y la sombrilla. Y la procesión: las
   doncellas, los jinetes, los portadores y las vacas. Relieve de mármol (su sombra) sobre azul pintado (Verri 2009).
 - **China Song** (real, 2026-12-07; antes Inca): el rollo **«A lo largo del río durante el festival Qingming»**
-  (Zhang Zeduan, s. XII, Museo del Palacio), **entero y en su orden**, una sección por registro en los seis de sus dos
-  murales: las afueras (árboles sin hojas, burros, una silla de manos, sauces), el río Bian (barcos de carga,
+  (Zhang Zeduan, s. XII, Museo del Palacio), **entero y en su orden**, una sección por banda en las seis de la Tierra:
+  las afueras (árboles sin hojas, burros, una silla de manos, sauces), el río Bian (barcos de carga,
   sirgadores, porteadores), el **Puente Arco Iris** (la multitud grita a un barco que baja el mástil y le lanzan una
   cuerda), la puerta de la ciudad con la **caravana de camellos**, las calles (tiendas y tabernas con su bandera, carros
   de bueyes, jinetes) y las gentes de todos los oficios. Seda clara, línea de tinta y colores suaves. Por qué este y no
-  miniaturas persas o emaki japoneses: [cielo-nave-y-pinturas.md](../research/cielo-nave-y-pinturas.md) §3 (seis
-  registros de 4:1 son 24:1, casi la proporción del rollo, hecho para leerse por tramos). Los registros incas (cantería,
+  miniaturas persas o emaki japoneses: [cielo-nave-y-pinturas.md](../research/cielo-nave-y-pinturas.md) §3 (un rollo
+  hecho para leerse por tramos: en la Tierra, banda a banda). Los registros incas (cantería,
   hornacinas, tocapus) se retiraron: no eran pinturas.
 - **Maya** (real): Bonampak, los tres cuartos: la corte con capas blancas y penachos de quetzal, los músicos, la
   inscripción de Serie Inicial (bloques de glifos: dibujo nuestro, no legible), la batalla, los cautivos y la danza.
@@ -117,12 +152,8 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
 - **Budistas** (real): Ajanta (Padmapani con el loto azul, el Buda en meditación —padmasana y dhyana mudra, el yoga— y
   enseñando, los jatakas de Chaddanta y Mahajanaka, apsaras) y Dunhuang (feitian con sus cintas, los mil budas, el ciervo
   de nueve colores, el sermón, la bailarina con la pipa a la espalda).
-- **Cornisa**: una greca de 12 m por lo alto de los cuatro muros, cortada donde algo está en el muro.
-- **Lo que está en un muro manda**: `wallArt(keepOut)` deja fuera **solo los registros** que tocarían algo (un piso que
-  se construya contra un muro, de su suelo a 8 m encima); las escenas de esa cultura se reparten entre sus registros que
-  quedan (varias, una junto a otra), así ninguna se pierde.
 
-## El cielo: la Vía Láctea de las pinturas al vértice (2026-12-07)
+## El cielo: toda la nave es el espacio (D2, 2026-12-08; antes, la Vía Láctea de las pinturas al vértice, 2026-12-07)
 
 > «el sistema solar no es visible, ¿qué tal si volvemos a tener el sistema sobre una pared como antes? Y en las otras
 > paredes creamos otros sistemas cercanos; tengo entendido que el sistema solar pertenece a otro más grande, ¿quizás es
@@ -137,73 +168,70 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
 Datos en `data/cielo-nave.ts` (cada uno con fuente y etiqueta real / en desarrollo), dibujo en `s3-wall-art.ts`
 `buildSky`; investigación en [cielo-nave-y-pinturas.md](../research/cielo-nave-y-pinturas.md).
 
-- **Un solo cielo** desde encima de la cornisa de las pinturas (`SKY.fromY` = `SKY_FROM_Y`, 172 m: la greca pasa a
-  estar justo sobre los murales, 160–172 m) por la franja alta de los muros y las cuatro caras hasta el vértice. Abajo,
-  las pinturas y la pared de estación entre ellas; encima ya no hay paneles (ni respiraderos) ni discos.
+- **Un solo cielo desde el pie de los muros** (`SKY.fromY` = `NAVE.bottomY`, −40 m, bajo el agua) por los muros y las
+  cuatro caras hasta el vértice, **y el fondo del lago** (`SKY.floorY`): una sola malla con un lienzo. Los muros se abren
+  donde los túneles de las compuertas los cruzan. Sin paneles ni respiraderos (D2).
 - **Cómo se proyecta** (`DOME`, `domePoint`): como la cúpula de un planetario, una proyección **azimutal equidistante
   desde el centro de la isla**: cada punto del cielo va al lienzo según su ángulo desde el cénit (hasta 80°) y su rumbo.
   Así el cielo se lee entero y sin deformar desde la isla, y los brazos **pasan de una cara a la siguiente sin
-  costura** (es una sola función del punto). Vista desde abajo con el muro norte arriba, el muro este (x+) queda a la
-  derecha: el mundo es dextrógiro con y arriba, así que la brújula de la nave es la de un espejo; el lienzo se dibuja
-  con x a la derecha y norte arriba y se lee sin espejo (la gorra de T5 salía en espejo).
-- **La Vía Láctea de frente** (`milkyWay`, `MILKY`, en años luz, vista desde el polo norte galáctico: gira en sentido
-  horario y sus brazos van detrás): **Sagitario A\* en el vértice** (4,3 millones de masas solares, como la imagen del
-  EHT de 2022, fuera de escala: 3,4°), el bulbo y la barra, los brazos mayores (Escudo-Centauro, Perseo) y menores
-  (Norma, Sagitario) en espirales de 12°, el brazo de Orión; polvo oscuro por el lado interior de cada brazo, nubes de
-  estrellas, nebulosas rosas (regiones HII) con cúmulos azules jóvenes, cúmulos globulares en el halo y un grano de
-  estrellas. Su escala (`DOME_PER_LY`) pone **el Sol justo en el centro de la ventana del sistema solar** (cara norte,
-  a 27 000 años luz del vértice, ~41° del cénit) y el borde de la galaxia (50 000 años luz) en los muros (~75°).
-- **Las estrellas nítidas** son puntos (`THREE.Points`: 12 000 tenues y 900 brillantes, la mitad a lo largo de los
-  brazos), del tamaño de un píxel o cuatro se mire de cerca o de lejos.
-- **Un sistema en cada cara, sin disco**: norte el **sistema solar**, este **Alfa Centauri**, oeste la **estrella de
-  Barnard**, sur **Épsilon Eridani**, en una ventana de 680 m (`SKY.window`, `facePoint`) dibujada **sobre el cielo**
-  (transparente: órbitas con un filo oscuro para leerse sobre la luz de la galaxia, planetas, cinturones de asteroides,
-  Kuiper y discos de polvo, nombres); título y fecha arriba; abajo, en las esquinas, la escala y por qué está ampliado.
-  - **Sistema solar**: el Sol en medio; los ocho planetas y los asteroides del santuario 6 (142 Polana, su familia,
-    Bennu) en sus **órbitas reales de JPL**, donde están el 12-11-2026; cinturón de asteroides y de Kuiper. Escala **en
-    raíz cuadrada**: semieje 40·√a m (Mercurio a 25 m, la Tierra a 40, Neptuno a 220, Kuiper hasta 283).
-  - **Alfa Centauri** (4,34 años luz): A (G2V) y B (K1V) alrededor de su centro de masas (a = 23,3 UA, e = 0,52, 79,8
-    años; 9 m por UA), la **candidata** A b (JWST 2025, en desarrollo, a trazos) y, en un recuadro a otra escala,
-    **Próxima** con Próxima b y d (a 13 000 UA: fuera de escala).
-  - **Estrella de Barnard** (5,96 años luz): sus **cuatro planetas de 2025** a 7 km por UA, la estrella a su tamaño real.
-  - **Épsilon Eridani** (10,5 años luz): Ran (K2V), Ægir (3,5 UA), el polvo templado (en estudio) y el anillo de ALMA,
-    en raíz cuadrada como el sistema solar (K = 34).
-  - Kepler se cumple en los tres (prueba). Dónde está cada cuerpo: real en el sistema solar, nuestro en los otros.
-- **Por qué cuatro ventanas si están juntos**: a la escala de la galaxia los cuatro sistemas son **un solo punto** (el
-  más lejano, Épsilon Eridani, a 10,5 años luz: menos de una milésima del cielo; prueba). Cada cara es una **ventana
-  ampliada** del vecindario del Sol, y se dice así en cada una («Ventana ampliada: a 4,34 años luz del Sol…; a la escala
-  de la Vía Láctea estaría en el mismo punto que el Sol (cara norte)»). La del sistema solar está en su sitio real (el
-  Sol en el brazo de Orión) y lleva **tres flechas a sus vecinos en su dirección real en la galaxia** (longitud
-  galáctica desde AR/Dec J2000 con la matriz de Hipparcos: Alfa Centauri l = 315,7°, Barnard 31,0°, Épsilon Eridani
-  195,8°), cada una con su distancia y la cara donde está.
-- La celda de la abeja ya no está en la punta: flota en el eje a media altura, delante de Sagitario A\* visto desde la
-  isla ([pupa-abeja.md](pupa-abeja.md)).
+  costura**. Vista desde abajo con el muro norte arriba, el muro este (x+) queda a la derecha: el mundo es dextrógiro con
+  y arriba, así que la brújula de la nave es la de un espejo; el lienzo se dibuja con x a la derecha y norte arriba y se
+  lee sin espejo. Pasados los 80° (la parte baja de los muros, bajo el agua) el mapa se funde con la **oscuridad del
+  espacio** (el lienzo se oscurece de 0,88 a 1 y ahí se queda).
+- **La Vía Láctea, un mapa centrado en el Sol** (`milkyWay`, `MILKY`, `galaxyDome`, en años luz, vista desde el polo
+  norte galáctico: gira en sentido horario y sus brazos van detrás): **el Sol en el vértice, detrás del mural del Sol**;
+  el mapa gira media vuelta (un giro, no un espejo) para que **Sagitario A\*** (4,3 millones de masas solares, como la
+  imagen del EHT de 2022, fuera de escala: 3,4°) quede en la **cara norte, a 42° del cénit** (`SGR_A.chartDeg`), delante
+  de quien entra por las compuertas y sin mural que lo tape. A esa escala el borde de la galaxia cae a 36° hacia el sur
+  y por el norte se sale del mapa (la mitad lejana de la galaxia, tras Sagitario A\*). El bulbo y la barra, los brazos
+  mayores (Escudo-Centauro, Perseo) y menores (Norma, Sagitario) en espirales de 12°, el brazo de Orión (bajo el Sol);
+  polvo oscuro por el lado interior de cada brazo, nubes de estrellas, nebulosas rosas (regiones HII) con cúmulos azules
+  jóvenes, cúmulos globulares en el halo y un grano de estrellas. Los nombres de los brazos y de la galaxia, donde menos
+  murales hay.
+- **Las estrellas nítidas** son puntos (`THREE.Points`: 21 000 tenues y 1 500 brillantes; la mitad de las de arriba a lo
+  largo de los brazos, y 9 000 + 600 en la parte baja de los muros y en el fondo del lago), del tamaño de un píxel o
+  cuatro se mire de cerca o de lejos.
+- **El suelo (el fondo del lago)**: el espacio oscuro con nebulosas tenues (violeta y azul) en un rincón del lienzo de la
+  galaxia que queda fuera del mapa (`SPACE_PATCH`), y sus estrellas como puntos a 0,6 m del fondo; se ve a través del
+  agua clara. La isla y el agua no cambian.
+- **Retirado con D2**: las cuatro ventanas de T16 (el sistema solar con sus órbitas de JPL y los asteroides del santuario
+  6, Alfa Centauri, Barnard y Épsilon Eridani, con las flechas a los vecinos): los murales de los planetas son ahora el
+  sistema solar y las tapaban. Sus datos y fuentes siguen en [cielo-nave-y-pinturas.md](../research/cielo-nave-y-pinturas.md)
+  y en el historial (`git show 66267d0e:src/modules/aerial-sanctuary/data/cielo-nave.ts`).
+- La celda de la abeja flota en el eje a media altura: desde la isla queda delante del mural del Sol
+  ([pupa-abeja.md](pupa-abeja.md); su panal, D3, es otra tarea).
 
 **Rendimiento de toda la nave** (árboles, entrenadores, presupuesto de 400 llamadas y 1 000 k triángulos, `tools/rendimiento-nave.mjs`): [rendimiento-nave.md](rendimiento-nave.md).
 
-**Rendimiento** (medido con `renderer.info` en vivo, iPhone 13 emulado): los registros y la cornisa, **una malla** sobre
-**un lienzo** (3840 × 1312). El cielo: **4 llamadas de dibujo** (antes 5: cuatro caras de paneles y la malla de discos),
-una superficie de 6 728 triángulos (40 filas por cara, para la curva de la proyección) con la galaxia en un lienzo de
-2048², los sistemas en otro de 2048² (antes un atlas de 2560 × 2048: +3,1 Mpx de textura) y 12 900 puntos; se dibuja
-una vez al cargar la nave (~0,3 s en la nube; los resplandores de los brazos son trazos anchos y los grumos, un sprite
-estampado). Sin niebla (es el espacio). En la vista de la isla al norte, 93 → 89 llamadas en total; también se quitaron
-los collares de columna que quedaban sobre el techo, fuera de la nave.
+**Rendimiento** (T24, medido con `tools/rendimiento-nave.mjs` en vivo, iPhone 13 emulado, antes → después): **5–7
+llamadas de dibujo menos** en cada vista (isla 140 → 134, muelle sur 260 → 253, árbol 128 → 122, piso del muro 295 →
+290), **~10 000 triángulos más** (isla 593 k → 603 k, piso 922 k → 932 k: dentro del presupuesto), 2 programas y 2
+texturas menos. Mallas: **se quitan 13** (los 11 trozos de muro de paneles, el fondo de arena y la malla de las cuatro
+ventanas) y la de los registros pasa a ser la de los murales: el cielo son 3 llamadas (la superficie y dos nubes de
+puntos) y los murales 1. Triángulos: murales ~8 000 (el Sol 16 anillos × 64, cada planeta 10 × 40; antes ~1 500),
+cielo 6 400 en las caras + ~2 900 en los muros (filas para la curva y los huecos de las compuertas; antes 320) + 2 el
+fondo; puntos 22 500 (antes 12 900). Texturas: el atlas de los murales 3072 × 1536 (4,7 Mpx; antes 3840 × 1312, 5 Mpx)
+y el lienzo de la galaxia 2048²; se quita el atlas de los sistemas (2048², 4,2 Mpx). Se dibuja una vez al cargar la nave.
 
-Prueba: `data/muros-nave.test.ts` (registros en junta y sobre los pisos, la cornisa sobre ellos y encima el cielo, nada
-tapado, cuatro murales por muro, cada escena se ve aunque se quiten registros…), `data/cielo-nave.test.ts` (un sistema
-por cara, fuentes y etiquetas, Kepler, todo dentro de su ventana, ventanas en su cara sobre las pinturas; una sola
-proyección sin pliegues que cubre muros y caras; el Sol bajo el centro del sistema solar, Sagitario A\* en el vértice,
-el borde en los muros; los cuatro en un punto a escala galáctica, las flechas con la longitud galáctica real),
-`adapters/three/s3-mountain.test.ts` (paneles solo hasta la cornisa, sin caras de paneles; la superficie del cielo
-cubre muros y caras), inventario §3 y §11.
+Prueba: `data/muros-nave.test.ts` (un mural por planeta en su orden y el Sol en la cima, el más grande; tamaños en la
+escala comprimida; cada uno al menos el doble que antes; orbitan la cima por las cuatro paredes; no se tocan; por encima
+de los pisos de los muros y pegados a la nave; todas las escenas, cada una una vez y en su cultura), `data/cielo-nave.test.ts`
+(el cielo desde el pie de los muros y en el fondo; una sola proyección sin pliegues; la Vía Láctea centrada en el Sol,
+Sagitario A\* hacia la cara norte y a la vista, media vuelta sin espejo; los brazos),
+`adapters/three/s3-mountain.test.ts` (ni paneles ni arena; la superficie del cielo cubre muros, caras y fondo, abierta en
+las compuertas), inventario §3 y §11.
 
-![La Vía Láctea desde el posadero de la abeja: Sagitario A* en el vértice, la celda delante; abajo el sistema solar](../screenshots/s3t16-via-lactea-cenit.png) ![Desde la isla: la celda flotando ante el centro de la galaxia, los sistemas en sus caras](../screenshots/s3t16-celda-flotando.png)
+![El Sol en la cima, con «Cristo cura a la gente» (composición nuestra), visto desde la isla](../screenshots/s3t24-sol-cima.png) ![Murales planeta: Mercurio (Grecia, la procesión) y Júpiter (Egipto), con el borde del Sol arriba](../screenshots/s3t24-murales-planeta.png)
+
+![El fondo del lago es espacio: estrellas y oscuridad bajo el agua clara](../screenshots/s3t24-suelo-espacio.png)
+
+Antes (T16, retirado con D2): ![La Vía Láctea desde el posadero de la abeja: Sagitario A* en el vértice, la celda delante; abajo el sistema solar](../screenshots/s3t16-via-lactea-cenit.png) ![Desde la isla: la celda flotando ante el centro de la galaxia, los sistemas en sus caras](../screenshots/s3t16-celda-flotando.png)
 
 ![Desde el muelle de la compuerta sur](../screenshots/s3t16-desde-muelle.png) ![Las pinturas abajo, la greca y encima el cielo (cara oeste: Barnard)](../screenshots/s3t16-pinturas-y-cielo.png)
 
 Antes (T5, retirado): ![Los discos de T5 desde la isla](../screenshots/s3c-cielo-isla-movil.png)
 
-![El rollo de Qingming en sus seis registros](../screenshots/s3c-qingming.png) ![El rollo de Qingming en el muro sur, desde la isla](../screenshots/s3c-qingming-movil.png)
+Murales de antes (registros, retirados con D2): ![El rollo de Qingming en sus seis registros](../screenshots/s3c-qingming.png) ![El rollo de Qingming en el muro sur, desde la isla](../screenshots/s3c-qingming-movil.png)
 
 ![Murales egipcios en el muro norte (el registro de abajo cede a un piso)](../screenshots/s3m5-egipto-movil.png) ![La procesión del Partenón en el muro sur](../screenshots/s3m5-griego-movil.png)
 

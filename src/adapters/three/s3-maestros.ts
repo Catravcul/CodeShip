@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { EscuelaPlan, Puesto } from "@modules/aerial-sanctuary/data/maestros";
-import { Maestros, type Alumna, type Hace, type Perchas } from "@modules/aerial-sanctuary/application/maestros";
+import { Maestros, cadaCuantosFotogramas, type Alumna, type Hace, type Perchas } from "@modules/aerial-sanctuary/application/maestros";
 import { poseTarea, type TareaId } from "@modules/fauna/data/morfologia/insecto-humano-tareas";
 import { PoolMorfologico } from "./morfologia-instancias";
 import { HechizoEfectos } from "./hechizo-efecto";
@@ -46,6 +46,13 @@ export class S3Maestros {
   private readonly ultima = new Map<string, string>();
   /** La forma de su especie de cada uno (fuera). */
   private readonly natural = new Map<string, Morfologia>();
+  /** T32: los lejanos se mueven cada 2–4 fotogramas (`cadaCuantosFotogramas`): el tiempo que se saltó y la cuenta. */
+  private espera = 0;
+  private saltados = 0;
+  private dt = 0;
+  private dentroAntes: boolean | undefined;
+  /** Lo más cerca de la cámara que se dibujó uno (m, sin su talla). */
+  private cercaCam = 0;
 
   constructor(parent: THREE.Object3D, ui: HTMLElement, readonly plan: EscuelaPlan, perchas: Map<string, Perchas>, islas: THREE.Object3D = parent) {
     this.root.name = "maestros";
@@ -93,6 +100,14 @@ export class S3Maestros {
       this.tag.classList.add("hidden");
       return;
     }
+    // T32: lejos de la cámara, se mueven y se redibujan cada 2–4 fotogramas (entretanto, donde estaban); el siguiente
+    // paso lleva el tiempo de los que se saltaron.
+    this.dt += dt;
+    if (this.dentroAntes === dentro && this.last.length && ++this.saltados < this.espera) return;
+    this.dentroAntes = dentro;
+    this.saltados = 0;
+    dt = this.dt;
+    this.dt = 0;
     this.last = this.vida.paso(dt, hour, day, this.alumna?.());
     for (const h of this.last) if (h.lanza) this.alLanzar?.(h);
     const pool = dentro ? this.pool : this.poolFuera;
@@ -100,10 +115,12 @@ export class S3Maestros {
     pool.empezar(cam, 0);
     efectos.empezar();
     let cerca: { h: Hace; d: number } | undefined;
+    this.cercaCam = Infinity;
     for (const h of this.last) {
       // En un puesto fuera de la nave, cruzando un túnel, prestado al reto o en el otro sitio: no se dibuja aquí.
       if (h.oculto || h.id === this.prestado || h.fuera === dentro) continue;
       const p = this.vida.puesto(h.id);
+      this.cercaCam = Math.min(this.cercaCam, Math.hypot(h.x - cam.x, h.y - cam.y, h.z - cam.z) - h.talla);
       if (h.forma === "insecto") {
         // Fuera, con la forma de su especie: su gesto natural, a su tamaño.
         const m = this.natural.get(h.id)!;
@@ -135,6 +152,7 @@ export class S3Maestros {
     }
     pool.terminar();
     efectos.terminar();
+    this.espera = cadaCuantosFotogramas(this.cercaCam);
     const text = cerca?.h.label ?? "";
     if (this.tag.textContent !== text) this.tag.textContent = text;
     this.tag.classList.toggle("hidden", !text);

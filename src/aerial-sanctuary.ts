@@ -1558,6 +1558,7 @@ card.addEventListener("click", (e) => {
   if (act === "dormir" && mode.kind === "libre") return startActo(m, "cama", "supine", 6, "Durmiendo", () => {
     days += 8 / 24;
     crowd.jumped();
+    biome.maestros.vida.saltar();
     say(`Ocho horas de sueño: son las ${clockText(hour())}`);
   });
   if (act === "comer" && mode.kind === "libre") return startActo(m, "silla", "sit", 8, "Comiendo", () => say("Comida del día: hecha (dos al día)"));
@@ -2451,6 +2452,7 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   setHour(h: number) {
     days += ((((h - hour()) % 24) + 24) % 24) / 24;
     crowd.jumped();
+    biome.maestros.vida.saltar();
   },
   /** The exercise on the sheet now (the journeys' oracle). */
   get exercise() {

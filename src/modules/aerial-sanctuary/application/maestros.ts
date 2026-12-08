@@ -245,6 +245,17 @@ const h01 = (id: string, k: number): number => {
   return ((h >>> 0) % 10007) / 10007;
 };
 
+/**
+ * CADA CUÁNTOS FOTOGRAMAS se mueven y se dibujan de nuevo (T32 midió 3–12 ms de CPU por fotograma en los maestros, lo más
+ * caro tras el render): si el más cercano a la cámara está a `d` m (descontada su talla), cada fotograma de cerca, cada 2
+ * a media distancia y cada 4 de lejos; entretanto se dibujan donde estaban (su jornada no pierde tiempo: el paso siguiente
+ * lleva el tiempo de los que se saltaron). Nuestro.
+ */
+export const MAESTROS_LOD = { cercaM: 60, medioM: 250 } as const;
+export function cadaCuantosFotogramas(d: number): 1 | 2 | 4 {
+  return d < MAESTROS_LOD.cercaM ? 1 : d < MAESTROS_LOD.medioM ? 2 : 4;
+}
+
 /** Lo que la abeja aprende ahora (su lección pendiente), si hay una abeja despierta aprendiendo. */
 export interface Alumna {
   readonly leccion: string;
@@ -268,6 +279,15 @@ export class Maestros {
     public fuera?: Fuera,
   ) {
     for (const p of plan.puestos) this.vel.set(p.def.id, { anda: velocidadAndar(p.m) * p.escala, vuela: Math.min(60, Math.max(20, 3 * p.est)) });
+  }
+
+  /**
+   * El reloj saltó (dormir, la hora de una prueba): cada uno, en el siguiente paso, ya donde le pone su jornada (no
+   * recorre las horas que pasaron: como las entrenadoras, s3-trainers.ts `jumped`).
+   */
+  saltar(): void {
+    this.st.clear();
+    this.ultimo.clear();
   }
 
   puesto(id: string): Puesto {

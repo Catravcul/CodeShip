@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { Maestros, MAGIA_S, perchasDe, yogaEn, SERIE_YOGA, type Fuera, type Hace, type SitioPuesto } from "./maestros";
+import { Maestros, MAGIA_S, cadaCuantosFotogramas, perchasDe, yogaEn, SERIE_YOGA, type Fuera, type Hace, type SitioPuesto } from "./maestros";
 import { ESCUELA, FORMA_HUMANA, MAESTROS, TALLA_PUESTO, escuelaPlan, guiaDelDia, libreDe, maestroDeLeccion } from "../data/maestros";
 import { profesoresDelDia, sitioEnClase } from "./clase-elementales";
 import { pupaPlan, hollowObstacles } from "../data/pupa-abeja";
@@ -380,6 +380,16 @@ describe("D7: fuera de la montaña son insectos (tiempo libre y la clase de elem
     expect(movido).toBeGreaterThan(50);
   });
 
+  it("si el reloj salta (dormir, una prueba), cada uno ya está donde le pone su jornada: fuera, con su forma de insecto", () => {
+    const M = conFuera();
+    M.paso(0.1, 9.5, 0);
+    M.saltar();
+    for (const h of M.paso(0.1, 20.5, 0)) {
+      expect(h.fuera, h.id).toBe(true);
+      expect(h.forma, h.id).toBe("insecto");
+    }
+  });
+
   it("a las 21:30 vuelven: a la compuerta, recuperan su forma humana con su hechizo, cruzan y descansan en su rama", () => {
     const M = conFuera();
     M.paso(0.1, 21, 0);
@@ -438,5 +448,26 @@ describe("D7: fuera de la montaña son insectos (tiempo libre y la clase de elem
     const M = new Maestros(plan, perchas, 60, sitio);
     expect(de(M.paso(0.1, 9.5, 1), "saltamontes").post).toBe(7);
     expect(de(new Maestros(plan, perchas, 60, sitio).paso(0.1, 9.5, 0), "saltamontes").post).toBe(5);
+  });
+});
+
+describe("cada cuántos fotogramas se mueven (T32: los lejanos, menos)", () => {
+  it("de cerca cada fotograma, a media distancia cada 2, de lejos cada 4", () => {
+    expect(cadaCuantosFotogramas(10)).toBe(1);
+    expect(cadaCuantosFotogramas(100)).toBe(2);
+    expect(cadaCuantosFotogramas(800)).toBe(4);
+  });
+  it("saltarse fotogramas no les hace perder tiempo: un paso de 4 fotogramas llega a lo mismo que 4 pasos", () => {
+    const a = nuevo();
+    const b = nuevo();
+    a.paso(0.1, 7.9, 0);
+    b.paso(0.1, 7.9, 0);
+    let ha: Hace[] = [];
+    let hb: Hace[] = [];
+    for (let i = 0; i < 40; i++) {
+      for (let k = 0; k < 4; k++) ha = a.paso(1 / 60, 8.01 + (i * 4 + k) / 3600, 0);
+      hb = b.paso(4 / 60, 8.01 + (i * 4 + 3) / 3600, 0);
+    }
+    for (const h of ha) expect(dist(h, hb.find((q) => q.id === h.id)!), h.id).toBeLessThan(0.05);
   });
 });

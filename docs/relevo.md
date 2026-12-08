@@ -359,3 +359,21 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   ~400 m desde la isla).
 - **Cómo seguir:** `npx vitest run src/modules/sanctuary-one/data/iceberg.test.ts`; en vivo
   `codeshipS1.L.instances.filter(i => i.model.startsWith("iceberg"))` y `codeshipS1.body = {...}` en su cima (y = 31,75).
+
+## Relevo 2026-12-08 — T24 piramide-espacio
+
+- **Rama / worktree:** `piramide-espacio` en `../codeship-piramide-espacio`, PR #83 hacia `integracion`, sin fusionar.
+- **Hecho:** D2: sin paneles; un solo cielo del pie de los muros al vértice y en el fondo del lago (Vía Láctea centrada
+  en el Sol, Sagitario A\* al norte, oscuridad con estrellas); ocho murales-planeta (`muralDiscs`, discos vistos desde la
+  isla) y el Sol con «Cristo cura a la gente» en la cima; retiradas las ventanas de los cuatro sistemas de T16. Docs:
+  [montana-hueca.md](design/montana-hueca.md), [santuario3-estructura.md](design/santuario3-estructura.md) §3 y §11.
+- **Pendiente:** la pintura del Sol es composición nuestra (ficción): la red de la sesión no llega a Wikimedia; si Berón
+  quiere la real, Carl Bloch «Cristo sana al enfermo en Betesda» (1883, dominio público) se recorta en tondo en
+  `drawSun`; preguntar a Berón si quiere de vuelta los sistemas vecinos (Alfa Centauri, Barnard, Épsilon Eridani) en otro
+  sitio; la niebla de la nave sigue color crema (`HALL_SKY` en `aerial-sanctuary.ts`, no tocado: lo lejano se aclara
+  sobre el espacio oscuro) y la vista bajo el agua usa ese color: decidir con T32; los anillos cian de las estaciones de
+  alfombras (`estacion-viva-*`) cruzan la pantalla cuando la cámara está pegada a ellas y ahora destacan sobre el oscuro.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/muros-nave.test.ts src/modules/aerial-sanctuary/data/cielo-nave.test.ts src/adapters/three/s3-mountain.test.ts`;
+  en vivo `codeshipS3.placeAt("entrenamiento:isla:estacion")`, `putAt(9000, 0, 8900)`, `look(3.14, 1.3)` (el Sol);
+  `node tools/rendimiento-nave.mjs --url http://localhost:<puerto>/`.
+- **Procesos:** ninguno corriendo.

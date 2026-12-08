@@ -314,6 +314,31 @@ del juego): hielo flotante en una laguna con edificios encima. Lo que no era rea
 
 Siguen siendo ficción, y así se marcan: que haya edificios sobre hielo flotante y la forma de círculos de los casquetes.
 
+## Icebergs (D9, 2026-12-08)
+
+Berón: «el iceberg del santuario 1 no está habitado. Averigua si es por la altura o por el modelo, hazlo como un iceberg
+real y habítalo». **Causa**: no era la altura (24–30 m; uno real tiene más) sino el modelo y su uso: una caja con una
+losa encima, un solo color, pared vertical por todos lados **sin camino arriba** (ni rampa ni suelo en la cima: solo un
+sólido) y sus 4 visitantes quietos **en el agua** a 12 m de él; ningún nido ni animal arriba.
+
+Ahora (`data/iceberg.ts`, con pruebas en `iceberg.test.ts`):
+
+| Qué | Real (fuente) | En el juego |
+| --- | --- | --- |
+| Tamaño y francobordo | Tabular antártico recién partido: 200–400 m de grosor, 30–50 m fuera del agua ([Britannica](https://www.britannica.com/science/iceberg)); la barrera de Shackleton, 32–34 m (Fretwell et al. 2014) | Varado 220 × 150 m y 32 m fuera; a la deriva 180 × 120 m y 30 m. La quilla llega al fondo del mar del santuario (40 m): **simplificación**, uno real baja ~200 m |
+| Forma | Cima casi plana, paredes verticales, bandas horizontales, largo/alto > 5:1 ([SSEC](https://www.ssec.wisc.edu/sose/tutor/iceberg/define.html)) | 15 bloques partidos con el borde dentado, tres bandas por bloque que buzan un poco, casquete de neviza de 3–6 m, 6 grietas en la cima |
+| Color | Blanco por la nieve con burbujas; azul el hielo sin ellas, en la línea del agua y bajo ella ([NOAA](https://oceanservice.noaa.gov/facts/iceberg-color.html)) | Nieve blanca arriba, pared blanco-azulada, bandas azules, franja azul de ola, azul hondo bajo el agua, grietas azul oscuro |
+| Camino arriba | Los emperadores suben a la barrera por «una rampa de hielo poco empinada», arroyos de hielo que entallan el acantilado y ventisqueros pegados a él ([Fretwell et al. 2014](https://doi.org/10.1371/journal.pone.0085285)) | Pie de hielo junto al agua (25 cm fuera: se sale nadando) y una rampa de nieve de ~17° por un arroyo de 18–20 m de ancho hasta la cima |
+| Fauna | Pingüinos de Adelia andando por un iceberg (NASA Earthdata, «In the zone»); bandadas de petrel níveo «posadas en icebergs» ([AAD](https://www.antarctica.gov.au/about-antarctica/animals/flying-birds/petrels-and-shearwaters/snow-petrel/)); focas descansando en un iceberg (NOAA Photo Library fish8428, cangrejeras); los icebergs atraen aves y krill a más de 3 km (Smith et al. 2007, *Science*) | Por iceberg: 10 Adelias y 4 emperadores en la cima, 6 petreles níveos posados, 3 Adelias subiendo la rampa, 4 en el pie de hielo, 3 focas de Weddell tumbadas en él y 2 en el agua (las cuentas son nuestras; la foca es la de Weddell del catálogo) |
+
+El **varado** se recorre: sus cubiertas son suelos (`decks` del modelo) y sus paredes sólidos con el arroyo abierto;
+Doménica sale del agua al pie de hielo y sube andando (lo prueba `iceberg.test.ts`). Sus colonias merodean por la cima y
+el pie (sin ciclo de vida: no entran en la caza). El **de la deriva** no se pisa (sus suelos tendrían que moverse con
+él); sus animales van quietos encima y viajan con él. Los dos están fuera del anillo de los árboles a la distancia que
+deja 40 m a cada tronco y 30 m a cada casquete (`clearRadius`): si la isla o los casquetes se mueven o crecen, los
+icebergs y la deriva los siguen. Capturas: [iceberg-s1-habitado.png](../screenshots/iceberg-s1-habitado.png),
+[iceberg-s1-pie-y-rampa.png](../screenshots/iceberg-s1-pie-y-rampa.png).
+
 ## Cambios a gran escala
 
 Todo lo que se ve es una **instancia de un modelo del catálogo**, y cada modelo tiene `category` (máquina, mueble,
@@ -350,7 +375,7 @@ Si algo pasa un presupuesto, se mira en vivo antes de subirlo.
 | Pisos | `data/floors.ts` + `data/floors/*.ts` | Cada piso: `{modelo, x, z, giro}` en el marco del piso (x a lo ancho, +z lejos del tronco), copiado de su `Furnish*`; `packFloor` = `PackFloor` de Research.cs; `floors/puntas.ts` las puntas |
 | Reglas | `data/overrides.ts` | Cambios a gran escala (arriba) |
 | Sitio | `data/site.ts` | Lóbulos, laguna, torres con sus pisos (`furnish`), nidos y personal |
-| Paisaje | `data/paisaje.ts` | Casquetes silvestres (WildCaps.cs), tundra, icebergs |
+| Paisaje | `data/paisaje.ts`, `data/iceberg.ts` | Casquetes silvestres (WildCaps.cs), tundra, icebergs tabulares (§Icebergs) |
 | Disposición | `data/layout.ts` | Mundo andable (`walk.ts` del S3), instancias, áreas, puertas por piso (`doorFor`: la más cercana a 5 m con paso libre), anillos, puntas |
 | Jornada | `domain/motion.ts`, `data/jornada.ts` | Merodeo de animales, horario de `WorkdayDirector`, rutas reales (puerta → tronco → hielo/mar → tronco → piso) |
 | Rejilla | `data/walk-index.ts` | El mundo de paseo por celdas de 32 m (8 000 sólidos): cada paso mira solo alrededor |
@@ -368,7 +393,7 @@ Si algo pasa un presupuesto, se mira en vivo antes de subirlo.
 | Pisos amueblados | **Todos los que Cold Sanctuary amuebla**: Entrenamiento 16, Servicios 8 (con anillos), Ciencias 5, Producción 6, Árbol de los Campos 4, Residencia 6 (plaza con el ring de almohadas y 30 habitaciones). Los 3 pisos libres de Ciencias siguen libres |
 | Ballet y dojo | En obras (andamio y material); su acabado está en el grupo `obra-acabado`, oculto por regla |
 | Puntas | Frutales en maceta (uno de cada especie de `FruitCare.All` y otra vuelta); en el Árbol de los Campos, el bancal de su gremio |
-| Paisaje | Crestas de presión, ventisqueros, nunataks con liquen y descansaderos en los lóbulos «Bosque»; musgo, sauce ártico, dríada y charcas con algodón ártico en la isla; los dos icebergs con focas y pingüinos |
+| Paisaje | Crestas de presión, ventisqueros, nunataks con liquen y descansaderos en los lóbulos «Bosque»; musgo, sauce ártico, dríada y charcas con algodón ártico en la isla; los dos icebergs tabulares habitados (§Icebergs) |
 | Fauna | 13 especies en sus nidos; merodean por su territorio |
 | Personal | 29 personas siguen la jornada (8–9 entrenamiento, 9–11 tareas, 11–12 comida, 12–14 tareas, 14–15 entrenamiento, 15–16 tareas, libre, a las 22 a dormir en su cama) por rutas reales |
 | Reloj | El día de Cold Sanctuary: 60 min reales (`S1_DAY_REAL_S`); empieza a las 7:48. La hora sale arriba |

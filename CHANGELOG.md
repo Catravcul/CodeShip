@@ -9,6 +9,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   (≈3,6 px entre vecinos, antes 8,6) y ▼ y B se apartan del centro (a 375 px, de 5 px a 16 px entre ellos); los ángulos
   los calcula `ui/pad-layout.ts` y una prueba mide huecos y solapes de 375 px a escritorio, también en 0 g; el mando
   nuevo, visto en el espacio ([ux-acciones.md](docs/design/ux-acciones.md)).
+- **El iceberg del santuario 1, real y habitado (T30, D9)**: no era la altura, sino un modelo de caja sin camino arriba
+  y sus 4 visitantes quietos en el agua; ahora dos tabulares antárticos (30–50 m fuera del agua, paredes verticales con
+  bandas, nieve blanca, azul en la ola, grietas) con pie de hielo y rampa de nieve por un arroyo de hielo; en cada uno
+  Adelias, emperadores, petreles níveos y focas, y Doménica sube andando al varado; quedan relativos a árboles y
+  casquetes ([santuario1.md](docs/design/santuario1.md) §Icebergs).
 
 ## 2026-12-07
 

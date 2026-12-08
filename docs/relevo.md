@@ -334,3 +334,15 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   [agentes.md](agentes.md) (cómo repartir y fusionar; `tools/fusionar-docs.py`).
 - No hay worktrees ni agentes; `integracion` limpia.
 - Antes de T25, preguntar a Berón la altura del panal (D3).
+
+## Relevo 2026-12-08 — T30 iceberg-s1 (D9)
+
+- **Hecho:** `data/iceberg.ts` (modelo tabular real, cubiertas, paredes, posición relativa y fauna) y su prueba; los dos
+  icebergs en `paisaje.ts`, su dibujo en `models/paisaje.ts` y un bloque pequeño en `layout.ts` (paredes, visitantes y
+  habitantes). No toqué `site.ts`, `globo.ts`, `s1-pulpo.ts` ni la fauna de los nidos.
+- **Pendiente:** el de la deriva no se pisa (haría falta mover sus suelos con él en `sanctuary-one.ts`, como `bergSolid`);
+  los habitantes no tienen rutinas (subir y bajar la rampa, tirarse al agua, pescar alrededor): para T28; falta una foca
+  cangrejera en el catálogo (se usa la de Weddell); el iceberg no tiene entrada en la ventana de Mapa (se llega nadando,
+  ~400 m desde la isla).
+- **Cómo seguir:** `npx vitest run src/modules/sanctuary-one/data/iceberg.test.ts`; en vivo
+  `codeshipS1.L.instances.filter(i => i.model.startsWith("iceberg"))` y `codeshipS1.body = {...}` en su cima (y = 31,75).

@@ -36,6 +36,7 @@ import { ICON } from "./ui/icons";
 import { AreasWindow } from "./ui/areas-window";
 import { settings } from "./ui/settings-store";
 import { DayNight } from "./adapters/three/day-night";
+import { nubesS1 } from "./adapters/three/nubes";
 import { woodGridMetres } from "@modules/settings/domain/settings";
 import { wholePlace } from "./ui/task-settings";
 import type { AreaMap, AreaNode } from "@modules/tasks/application/areas";
@@ -130,6 +131,9 @@ scene.add(sun);
 const underwater = new UnderwaterView(scene);
 /** Day and night: the sun's arc, the sky, the stars and the moon (adapters/three/day-night.ts). */
 const dayNight = new DayNight(scene, hemi, sun);
+/** The clouds of Antarctica (D8): one draw call (adapters/three/nubes.ts, docs/design/nubes.md). */
+const nubes = nubesS1();
+scene.add(nubes.mesh);
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 5000);
 const BASE_FOV = camera.fov;
 camera.rotation.order = "YXZ";
@@ -1555,6 +1559,7 @@ function frame(now: number): void {
   }
   hour = next % 24;
   dayNight.update(hour, camera);
+  nubes.update(dt, camera, hemi.intensity / 1.4);
   underwater.setSky(dayNight.sky);
   movePeople(dt);
   moveAnimals(dt);

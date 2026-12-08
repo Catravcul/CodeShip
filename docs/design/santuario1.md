@@ -365,6 +365,12 @@ del juego): hielo flotante en una laguna con edificios encima. Lo que no era rea
 Siguen siendo ficción, y así se marcan: que haya edificios sobre hielo flotante y la forma de círculos de los casquetes.
 Desde T27 (2026-12-08) cada casquete está agrandado y puesto en un anillo alrededor del mar (ver la lista de ese día).
 
+## Nubes (D8, 2026-12-08)
+
+Berón: «nubes en los santuarios 1 y 3». Estratocúmulos (capa rota a 1 000–1 240 m) y altoestratos (láminas a 2,2–2,5 km),
+las nubes reales de la costa antártica, a la deriva, teñidas por el día y la noche; una llamada de dibujo y ~20 000
+triángulos. Detalle, fuentes y coste: [nubes.md](nubes.md).
+
 ## Icebergs (D9, 2026-12-08)
 
 Berón: «el iceberg del santuario 1 no está habitado. Averigua si es por la altura o por el modelo, hazlo como un iceberg

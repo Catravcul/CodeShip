@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-08
 
+- **Nubes en los santuarios 1 y 3 (T29, D8)**: en el 1, estratocúmulos y altoestratos antárticos a la deriva, que el día,
+  el atardecer y la noche tiñen; en el 3, fuera de la montaña, lenticulares apiladas sobre la cumbre, la nube estandarte
+  a sotavento y cúmulos orográficos en la ladera oeste (viento del oeste del Karakórum); reales y con fuente, una llamada
+  de dibujo por santuario, sin transparencias ([nubes.md](docs/design/nubes.md);
+  [santuario 1](docs/screenshots/s1t29-nubes-antartida.jpg), [santuario 3](docs/screenshots/s3t29-nubes-karakorum.jpg)).
 - **El globo del santuario 1 al doble, con forma de globo (o de pulpo o medusa), casquetes más grandes y la anaconda
   (T27, D4 y D5)**: el globo pasa de 280 a 560 m de ancho con píxeles de 16 m (cuesta lo mismo de dibujar; el cielo de las
   alfombras sube a 665 m) y tres formas a elegir por un dato (globo por defecto); la isla y los casquetes, agrandados y

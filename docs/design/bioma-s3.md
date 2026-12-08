@@ -1,5 +1,10 @@
 # Santuario 3: el bioma del aire y las alturas (rama `bioma-aire`)
 
+> **2026-12-08 (D7, T26)**: en la nave **solo viven los 17 maestros** (Berón: «en el santuario 3 solo existen los insectos
+> gigantes maestros»): la cadena de insectos gigantes de la isla central y las larvas del lago se quitaron; de ella quedan
+> las plantas (`naveVida`, el censo del criadero). Lo que sigue sobre sus insectos, colonias y su cadena es historia, y los
+> datos de cada especie siguen (son los de los maestros). Fuera, la fauna real de la montaña no cambia ([maestros-s3.md](maestros-s3.md)).
+
 > **2026-11-28 (v5)**: los insectos gigantes y sus colonias viven en la **isla central** de la nave, no en la orilla de los
 > muros (`hallGeo` sobre `ISLE`; [montana-hueca.md](montana-hueca.md)).
 

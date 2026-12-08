@@ -3,12 +3,12 @@
 // the river to the snows with its real fauna (Khunjerab: ibex, markhor, snow leopard…); inside the mountain (another
 // scene, through its gates: montana-hueca.md) live its giant insects of Gilgit-Baltistán (×400), and the hall holds at its
 // middle the bee's pupa (Berón 2026-11-26: it takes the cloud globe's place), a translucent wax cell where an Asian
-// honeybee lives its metamorphosis, reached walking along the pier from a tree's foot; its lake holds the larvae of
-// the island's insects (dragonfly nymphs, mayflies, caddisflies, midges), seen diving; at the pyramid's north-east
+// honeybee lives its metamorphosis, reached walking along the pier from a tree's foot (D7, 2026-12-08: the hall's only
+// giant insects are its maestros: no chain of insects, no larvae in its lake); at the pyramid's north-east
 // foot, the Carboniferous forest (Lepidodendron, Sigillaria, Calamites, Psaronius, Cordaites; its giants retired
 // 2026-11-28), where the giant insects fly and perch (×400 from their real length; the hall's season is late May when
 // she arrives). On the breeding floor (sanctuary 1's cría floor adapted: baits, the concentrate's kitchen, the
-// education pen), the census board counts the giant insects and the lake's larvae; at the research hut the orange button opens its
+// education pen), the census board counts the maestros and the plants; at the research hut the orange button opens its
 // census of the real fauna outside, and the field table offers the field methods (hive
 // inspection, butterfly transect, pitfall traps): she does one. The draw calls stay ≤ 600. Captures in
 // docs/screenshots/s3b-<sitio>-movil.png.
@@ -137,46 +137,18 @@ export async function s3Bioma(j) {
   // EXPERIENCIA_TRAMO=pupa-tablones: only the pupa and the two census boards (a short run while they change).
   const only = process.env.EXPERIENCIA_TRAMO === "pupa-tablones";
   if (!only) {
-  // ── The lake's larvae: from the island's shore into the lake, down to the bottom where the nymphs and larvae live.
-  // The island is 280 m across its middle (montana.ts ISLE, PR #42) and the larvae live past its shore (larvas-lago.ts
-  // naveLake): first «Ir» to its carpet station by the south shore, then off it into the water.
+  // ── D7 (Berón 2026-12-08: «en el santuario 3 solo existen los insectos gigantes maestros»): no other insects in the
+  // hall: neither the giant insects' chain (drawn before when the maestros were off) nor the lake's larvae.
   await goArea(j, foot, "Estación de la isla");
-  // Of the larvae near the shore, the one with most neighbours (the check wants three in sight, of two kinds).
-  const larva = await p.evaluate(() => {
+  const solo = await p.evaluate(() => {
     const c = window.codeshipS3;
-    const b = c.body;
-    const all = c.biome.carbonView.lastLarvae;
-    const crowd = (q) => all.filter((r) => Math.hypot(r.x - q.x, r.z - q.z) < 40).length;
-    const near = all.filter((q) => q.stage === "ninfa" || q.stage === "larva").sort((a, q) => Math.hypot(a.x - b.x, a.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z)).slice(0, 6);
-    return near.sort((a, q) => crowd(q) - crowd(a))[0];
+    const nave = c.biome.maestros.root.parent;
+    return { larvas: c.biome.carbonView.lastLarvae.length, cadena: !!nave.getObjectByName("insectos-gigantes"), animales: c.biome.life.state.def.species.filter((q) => q.kind !== "planta").length };
   });
-  // It crawls (its home's circle): follow it where it is now; swimming is slow: short strokes, diving when near.
-  const now = () => p.evaluate(([sp, i]) => window.codeshipS3.biome.carbonView.lastLarvae.find((q) => q.species === sp && q.i === i), [larva.species, larva.i]);
-  for (let i = 0; i < 90; i++) {
-    const q = await now();
-    const s = await p.evaluate(([x, z]) => ({ d: Math.hypot(x - window.codeshipS3.body.x, z - window.codeshipS3.body.z), y: window.codeshipS3.camera.position.y }), [q.x, q.z]);
-    if (s.d < 8 && s.y < -3) break;
-    await lookAt(j, q.x, q.z);
-    await tilt(j, s.d < 12 ? -0.9 : -0.4);
-    await j.stick(".vstick.s3-move", 0, -40, 1200);
-  }
-  const q = await now();
-  await lookAt(j, q.x, q.z);
-  await tilt(j, await p.evaluate(([x, y, z]) => { const C = window.codeshipS3.camera.position; return Math.atan2(y - C.y, Math.hypot(x - C.x, z - C.z)); }, [q.x, q.y, q.z]));
-  await p.waitForTimeout(1200);
-  const under = await p.evaluate(() => {
-    const c = window.codeshipS3;
-    const cam = c.camera.position;
-    const near = c.biome.carbonView.lastLarvae.filter((q) => Math.hypot(q.x - cam.x, q.z - cam.z) < 60);
-    return { y: cam.y, motion: c.body.motion, n: near.length, kinds: [...new Set(near.map((q) => q.species))], stages: [...new Set(near.map((q) => q.stage))], tag: document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "" };
-  });
-  j.check("bucea en el lago de la pirámide (la cámara bajo el agua)", under.motion === "agua" && under.y < 0, JSON.stringify(under));
-  j.check("en el fondo viven larvas de los insectos: al menos 3 a la vista y de 2 especies, en distintas etapas", under.n >= 3 && under.kinds.length >= 2, JSON.stringify(under));
-  j.check("buceando, la etiqueta dice la larva más cercana y su etapa", /·/.test(under.tag) && !/Abeja/.test(under.tag), under.tag);
-  await capture(j, "lago-larvas", "Larvas del lago");
+  j.check("D7: en la nave solo viven los maestros: ni la cadena de insectos gigantes ni larvas en el lago", solo.larvas === 0 && !solo.cadena && solo.animales === 0, JSON.stringify(solo));
 
   }
-  // ── The breeding room inside the mountain: its census board (the giant insects, the Carboniferous, the lake's larvae).
+  // ── The breeding room inside the mountain: its census board (D7: the maestros, the plants and the Carboniferous).
   const card = () =>
     p.evaluate(() => {
       const el = document.querySelector(".s3-censo");
@@ -206,11 +178,10 @@ export async function s3Bioma(j) {
   j.check("en el criadero de la nave está el tablón del censo de dentro", went && nearHall, await p.evaluate(() => JSON.stringify({ body: window.codeshipS3.body, board: window.codeshipS3.biome.hallBoard })));
   await j.showPanel(".s3-censo");
   c = await card();
-  j.check("el tablón del criadero cuenta los insectos gigantes (mosca común y cucaracha incluidas) y las larvas del lago, sin el Carbonífero", c.open && /Censo de la nave/.test(c.text) && !!row("abeja") && !!row("mosca") && !!row("cucaracha") && !row("meganeuropsis") && c.rows.filter((r) => r.id.startsWith("larva-")).length >= 4, `${c.rows.length} filas: ${c.rows.map((r) => r.id).join(", ")}`);
-  j.check("las colonias de abeja asiática salen con sus obreras y sus colmenas", /abeja/i.test(row("abeja")) && /colmena/i.test(row("abeja")), row("abeja"));
+  j.check("D7: el tablón del criadero cuenta a los 17 maestros (los únicos insectos gigantes de la nave) y qué hacen, sin la cadena de insectos ni las larvas", c.open && /Censo de la nave/.test(c.text) && c.rows.filter((r) => r.id.startsWith("maestro-")).length === 17 && !row("mosca") && !row("cucaracha") && !row("meganeuropsis") && !c.rows.some((r) => r.id.startsWith("larva-")), `${c.rows.length} filas: ${c.rows.map((r) => r.id).join(", ")}`);
+  j.check("cada maestro dice qué hace ahora", /maestr[oa] de/.test(row("maestro-abeja")), row("maestro-abeja"));
   const floor = await p.evaluate(() => [...new Set(window.codeshipS3.layout.hollow.s1.instances.filter((q) => q.area === "servicios:piso-4").map((q) => q.model))]);
   j.check("el criadero es el piso de cría del santuario 1 adaptado: cebos, cocina del concentrado, recinto de la educación y gigantes que llegan; ni oseznos ni focas", ["criadero-recinto-nectar", "criadero-cocina-concentrado", "criadero-recinto-educacion", "abeja", "mosca"].every((m) => floor.includes(m)) && !floor.includes("osezno") && !floor.includes("cria-foca"), floor.join(", "));
-  j.check("las larvas del lago con sus etapas de ahora (huevos, ninfas, larvas, pupas)", /ninfas \d+/.test(row("larva-libelula")) || /huevos \d+/.test(row("larva-libelula")), row("larva-libelula"));
   let wide = await fits();
   j.check("cada fila del censo de la nave cabe en el móvil de 390 px", wide.over.length === 0 && wide.card <= wide.vw, JSON.stringify(wide));
   await capture(j, "censo-nave", "Censo de la nave");

@@ -11,13 +11,15 @@ import { CAMPUS_IN_S1, CAMPUS_RETOS } from "./campus";
 import { PUPA_AREA, PUPA_GARDEN_AREA, PUPA_POINT } from "./pupa-abeja";
 import { TARIMA } from "./fixtures";
 import { shortestWay } from "../domain/route";
-import { LAKE_LARVAE, naveLake } from "./larvas-lago";
+import { LAKE_LARVAE, LARVAS_EN_LA_NAVE, naveLake } from "./larvas-lago";
 import { larvaHome } from "../domain/larvas-lago";
-import { INSECT_LENGTH, INSECT_SCALE, NAVE_SEASON, airBiome, carbonBiome, naveBiome } from "./bioma";
+import { INSECT_LENGTH, INSECT_SCALE, NAVE_SEASON, airBiome, carbonBiome, naveBiome, naveVida } from "./bioma";
 import { CRIADERO, ATTRACTANTS } from "./criadero";
 import { REAL_BIOME } from "./bioma-real";
 import { CROWDS } from "./bioma-crowd";
-import { ESCUELA_AREA, JORNADA_MAESTRO, MAESTROS, maestroDeLeccion } from "./maestros";
+import { ESCUELA_AREA, FORMA_HUMANA, JORNADA_MAESTRO, MAESTROS, maestroDeLeccion } from "./maestros";
+import { encargadosDelDia, entrenadorasDelDia } from "../application/rotacion";
+import { CLASE, profesoresDelDia } from "../application/clase-elementales";
 import { CATEGORIA_ENCARGADO, ENCARGADOS, encargadosDePuesto } from "./encargados";
 import { DUELOS_INSECTOS } from "./duelos-insectos";
 import { POSTS } from "../application/initiation";
@@ -175,7 +177,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(shortestWay(L.graph, "entrenamiento:isla:estacion", PUPA_POINT)).toBeDefined();
   });
 
-  it("§8 El lago tiene sus larvas (4 especies reales con su ciclo), en el fondo bajo el agua, alrededor de la pupa", () => {
+  it("§8 El lago: los datos de sus larvas (4 especies reales con su ciclo) siguen, en el fondo bajo el agua; desde D7 no se dibujan (§11)", () => {
     expect(LAKE_LARVAE.map((s) => s.id).sort()).toEqual(["efimera", "libelula", "quironomido", "tricoptero"].sort());
     const keep = plantKeepOut(L.world.floors, plan.pupa.gallery);
     const lake = naveLake(plan.pupa, plan.trees, keep, L.graph.points.find((q) => q.id === "entrenamiento:isla:estacion"));
@@ -228,7 +230,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // 2026-12-07: «son artificiales con inteligencia humana, ya saben lo que se le enseñará al pulpo, y son los maestros».
     expect(MAESTROS.length).toBe(airBiome(1).species.filter((s) => s.kind === "animal").length);
     for (const l of LECCIONES_ABEJA) expect(maestroDeLeccion(l.id), l.id).toBeDefined();
-    for (const q of ["dormir", "desayuno", "entrenar", "yoga", "clase", "comida", "descanso", "cena"]) expect(JORNADA_MAESTRO.some((t) => t.que === q), q).toBe(true);
+    for (const q of ["dormir", "desayuno", "entrenar", "yoga", "clase", "comida", "descanso", "cena", "libre"]) expect(JORNADA_MAESTRO.some((t) => t.que === q), q).toBe(true);
     const a = L.areas.find((x) => x.id === ESCUELA_AREA);
     expect(a).toBeDefined();
     expect(L.world.floors.some((f) => f.area === ESCUELA_AREA)).toBe(true);
@@ -247,7 +249,20 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(INSECTOS_A_SUPERAR).toBe(ENCARGADOS.length);
   });
 
-  it("§11 Retirado a petición de Berón: la Starship, el andén de los muros, el muelle de la pupa, las ramas de los árboles colosales, la residencia del muro, el criadero de la isla, los gigantes del Carbonífero, los discos del cielo, los paneles con respiraderos (sobre las pinturas y, con D2, entre ellas), los murales rectangulares y su greca, las ventanas de los cuatro sistemas, el fondo de arena y la celda colgada de la punta", () => {
+  it("§10d D7 y D1: fuera de la montaña son insectos (tiempo libre, clase de elementales sobre el mar) y todos hacen todo", () => {
+    // 2026-12-08 D7: «tienen forma humana por un hechizo que desactivan al salir de la montaña… en su tiempo libre salen a
+    // volar, explorar y jugar con los animales… con los recién llegados… a enseñarles hechizos en el aire, sobre el mar».
+    expect(FORMA_HUMANA.realidad).toBe("ficcion");
+    expect(JORNADA_MAESTRO.find((t) => t.que === "libre")?.label).toMatch(/fuera de la montaña/);
+    expect(CLASE.desde).toBe(16);
+    expect(new Set(profesoresDelDia(0).map((p) => p.elemento))).toEqual(new Set(["fuego", "agua", "aire", "tierra"]));
+    // D1: «todos los integrantes saben hacer todo… también enseñar hechizos. Los puestos rotan».
+    expect(profesoresDelDia(0).some((p) => p.quien.tipo === "humano")).toBe(true);
+    expect(encargadosDelDia(1)[0]!.shift).not.toEqual(encargadosDelDia(0)[0]!.shift);
+    expect(entrenadorasDelDia(1)[0]!.shift).not.toEqual(entrenadorasDelDia(0)[0]!.shift);
+  });
+
+  it("§11 Retirado a petición de Berón: la Starship, el andén de los muros, el muelle de la pupa, las ramas de los árboles colosales, la residencia del muro, el criadero de la isla, los gigantes del Carbonífero, los discos del cielo, los paneles con respiraderos (sobre las pinturas y, con D2, entre ellas), los murales rectangulares y su greca, las ventanas de los cuatro sistemas, el fondo de arena, la celda colgada de la punta y (D7) los insectos de la nave que no son maestros y las larvas del lago", () => {
     // 2026-12-07 13:15: the discs («se ven aislados») and the vent panels over the murals («se quitarán») give way to one
     // sky (the walls' panels stop at SKY.fromY: adapters/three/s3-mountain.test.ts); the cell leaves the apex.
     expect("disc" in SKY).toBe(false);
@@ -270,6 +285,11 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // 2026-11-28 «solo deberíamos tener el de sanctuary1» and «no es necesario traer los del carbonífero».
     expect(L.world.floors.some((f) => f.area.startsWith("entrenamiento:crianza") && Math.hypot((f.x0 + f.x1) / 2 - HOLLOW.x, (f.z0 + f.z1) / 2 - HOLLOW.z) < ISLE.r)).toBe(false);
     for (const id of ["arthropleura", "mazothairos", "meganeura", "meganeuropsis"]) expect(carbonBiome(4).species.some((s) => s.id === id), id).toBe(false);
+    // 2026-12-08 D7: «en el santuario 3 solo existen los insectos gigantes maestros»: ni la cadena de insectos de la nave
+    // ni las larvas del lago (quedan sus plantas).
+    expect(naveVida(4).species.filter((s) => s.kind !== "planta")).toEqual([]);
+    expect(naveVida(4).species.length).toBeGreaterThan(0);
+    expect(LARVAS_EN_LA_NAVE).toBe(false);
     // 2026-12-07: «residuos de los árboles-edificio como una plataforma base, una fila inicial de agua y los generadores de oxígeno».
     for (const t of plan.s1.towers) {
       expect(L.world.waters.some((w) => w.id === `${t.id}-tronco`), t.id).toBe(false);

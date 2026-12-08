@@ -10,6 +10,13 @@ describe("quién lleva cada puesto ahora (T21)", () => {
     expect(encargadoDe(5, 11.5)).toBeUndefined();
     expect(encargadoDe(5, 8.5)).toBeUndefined();
   });
+  it("D1: los puestos rotan cada día; el día 1 la mosca de la fruta lleva la centrífuga de la langosta, y allí se le reta", () => {
+    expect(encargadoDe(5, 9.5, 1)?.id).toBe("drosophila");
+    expect(encargadoDe(5, 9.5, 17)?.id).toBe("saltamontes");
+    expect(dueloEn(5, 9.5, new Set([5]), new Set(), 1)).toMatchObject({ kind: "listo", e: { id: "drosophila" } });
+    expect(pendientes(new Set(), 1).find((x) => x.e.id === "drosophila")).toMatchObject({ post: 5 });
+    expect(papelDe(encargadoById("abeja")!)).toMatch(/rotan/);
+  });
   it("su turno dicho en palabras", () => {
     expect(turnoTexto(encargadoById("saltamontes")!)).toBe("puesto 5 de 9 a 11 y de 15 a 16");
     expect(turnoTexto(encargadoById("hormiga")!)).toBe("puesto 7 de 9 a 11, de 12 a 14 y de 15 a 16");

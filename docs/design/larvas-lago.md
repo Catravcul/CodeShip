@@ -1,5 +1,9 @@
 # Las larvas del lago de la pirámide (santuario 3)
 
+> **2026-12-08 (D7, T26): retiradas de la vista.** Berón: «en el santuario 3 solo existen los insectos gigantes
+> maestros». Los datos y el ciclo siguen (`LAKE_LARVAE`, `larvaeCensus`), pero el lago ya no las dibuja
+> (`LARVAS_EN_LA_NAVE = false`) ni el tablón del criadero las cuenta ([santuario3-estructura.md](santuario3-estructura.md) §8, §11).
+
 > **2026-11-29 (v6)**: viven juntas en **cuatro lechos** del fondo repartidos por el anillo (`LARVA_BEDS`, nuestro),
 > con todas las especies en cada uno: repartidas por el anillo entero, al bucear solo se veía una (CI de PX-51). Si un
 > lecho cae sobre la base de un árbol, el lecho entero se corre por el anillo.

@@ -39,6 +39,12 @@ export interface LakeLarvaSpec {
 const WIKI = (page: string) => `https://en.wikipedia.org/wiki/${page}`;
 const OURS_DRAWN = "cuántas se dibujan a la vez y su reparto por etapas: nuestro";
 
+/**
+ * D7 (Berón 2026-12-08: «en el santuario 3 solo existen los insectos gigantes maestros»): the larvae are no longer drawn
+ * in the hall's lake (they were the island's insects'); their data stays for whoever needs it. santuario3-estructura.md §11.
+ */
+export const LARVAS_EN_LA_NAVE = false;
+
 export const LAKE_LARVAE: readonly LakeLarvaSpec[] = [
   {
     id: "libelula", name: "Ninfa de libélula migradora", latin: "Pantala flavescens", metamorphosis: "incompleta", body: "libelula-ninfa",

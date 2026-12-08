@@ -604,6 +604,16 @@ export function naveBiome(k = 4): BiomeDef {
   return { ...a, id: `nave-${k}`, startDayOfYear: (a.startDayOfYear + NAVE_SEASON.value) % 365 };
 }
 
+/**
+ * What lives in the hall since D7 (Berón 2026-12-08: «en el santuario 3 solo existen los insectos gigantes maestros»,
+ * no other insects are seen): only the plants of the giant insects' chain (the breeding room's census); its giant
+ * insects are the 17 maestros (data/maestros.ts). santuario3-estructura.md §10, §11.
+ */
+export function naveVida(k = 4): BiomeDef {
+  const n = naveBiome(k);
+  return { ...n, species: n.species.filter((s) => s.kind === "planta") };
+}
+
 /** The species of a biome with their start and cap by the rule's plan. */
 const ruled = (species: readonly BiomeSpec[], plan: ReadonlyMap<string, number>): BiomeSpec[] =>
   species.map((s): BiomeSpec => {

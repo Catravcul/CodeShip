@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { Maestros, MAGIA_S, perchasDe, yogaEn, SERIE_YOGA, type SitioPuesto } from "./maestros";
-import { ESCUELA, MAESTROS, TALLA_PUESTO, escuelaPlan, guiaDelDia, maestroDeLeccion } from "../data/maestros";
+import { Maestros, MAGIA_S, cadaCuantosFotogramas, perchasDe, yogaEn, SERIE_YOGA, type Fuera, type Hace, type SitioPuesto } from "./maestros";
+import { ESCUELA, FORMA_HUMANA, MAESTROS, TALLA_PUESTO, escuelaPlan, guiaDelDia, libreDe, maestroDeLeccion } from "../data/maestros";
+import { profesoresDelDia, sitioEnClase } from "./clase-elementales";
 import { pupaPlan, hollowObstacles } from "../data/pupa-abeja";
 import { HOLLOW, ISLE } from "../data/montana";
 import { LECCIONES_ABEJA } from "../data/abeja-lecciones";
@@ -276,5 +277,197 @@ describe("encargados de los puestos del entrenamiento de astronauta (T21)", () =
     expect(h.tarea).toBe("volar");
     expect(h.talla).toBe(est);
     expect(h.hechizo).toBeUndefined();
+  });
+});
+
+describe("D7: fuera de la montaña son insectos (tiempo libre y la clase de elementales sobre el mar)", () => {
+  // Lo de fuera, de prueba: una compuerta (su boca en la nave al sur, fuera en la cara de la montaña), tres sitios en
+  // el suelo (a 100 m), el cielo alrededor de la montaña, un animal y la clase sobre el mar.
+  const SALIDA = { dentro: { x: 9000, y: 20, z: 8330 }, fuera: { x: 1610, y: 240, z: 150 } };
+  const SITIOS = [{ x: 1300, y: 100, z: 200 }, { x: 1700, y: 100, z: 400 }, { x: 1500, y: 100, z: -100 }];
+  const ANIMAL = { x: 1400, y: 100, z: 300 };
+  const CLASE_C = { x: 1500, y: 50, z: -900 };
+  const fuera = (): Fuera => ({ salidas: [SALIDA], sitios: SITIOS, cielo: { x: 1500, y: 400, z: 200, r: 600 }, suelo: () => 100, animales: () => [ANIMAL], clase: CLASE_C });
+  const conFuera = () => new Maestros(plan, perchas, 60, undefined, fuera());
+  const de = (hs: readonly Hace[], id: string) => hs.find((h) => h.id === id)!;
+
+  it("sin lo de fuera, su tiempo libre lo pasan en su rama (como antes)", () => {
+    for (const h of nuevo().paso(0.1, 20.5, 0)) {
+      expect(h.tarea, h.id).toBe("descansar");
+      expect(h.fuera).toBe(false);
+      expect(h.forma).toBe("humana");
+    }
+  });
+
+  it("al empezar su tiempo libre vuelan a una compuerta, cruzan el túnel y, fuera, deshacen su forma humana: son insectos", () => {
+    const M = conFuera();
+    M.paso(0.1, 19.9, 0);
+    const vistas: string[] = [];
+    let h = de(M.paso(0.1, 20.01, 0), "abeja");
+    expect(h.fuera).toBe(false);
+    expect(h.forma).toBe("humana");
+    let cambio: Hace | undefined;
+    for (let i = 0; i < 2000 && !(h.fuera && h.forma === "insecto" && !h.hechizo && !h.vuela); i++) {
+      h = de(M.paso(0.25, 20.1, 0), "abeja");
+      if (vistas.at(-1) !== h.label) vistas.push(h.label);
+      if (h.label.includes("cruza el túnel")) expect(h.oculto).toBe(true);
+      if (h.hechizo?.id === FORMA_HUMANA.id) {
+        // Delante de la compuerta, fuera, a su tamaño.
+        expect(dist(h, SALIDA.fuera)).toBeLessThan(1e-6);
+        expect(h.fuera).toBe(true);
+        expect(h.talla).toBe(M.puesto("abeja").est);
+        if (h.hechizo.u >= 0.5) cambio ??= h;
+        else expect(h.forma).toBe("humana");
+      }
+      // Fuera de la montaña y sin el hechizo a medias, siempre insecto.
+      if (h.fuera && !h.hechizo && !h.oculto) {
+        expect(h.forma, h.label).toBe("insecto");
+        expect(h.gesto, h.label).toBeDefined();
+      }
+    }
+    expect(vistas.some((l) => l.includes("vuela a una compuerta"))).toBe(true);
+    expect(vistas.some((l) => l.includes("deshace su hechizo de forma humana"))).toBe(true);
+    expect(cambio?.forma).toBe("insecto");
+    expect(h.label).toMatch(/tiempo libre fuera de la montaña, en su forma de insecto/);
+  });
+
+  it("fuera vuelan alrededor de la montaña, la exploran a pie o juegan con un animal; no todos lo mismo, y cambia cada día", () => {
+    const M = conFuera();
+    // Ya fuera al empezar (la partida carga a las 20:30).
+    let hs = M.paso(0.1, 20.5, 0);
+    for (let i = 0; i < 40; i++) hs = M.paso(0.5, 20.5, 0);
+    const que = new Set<string>();
+    for (const h of hs) {
+      expect(h.fuera, h.id).toBe(true);
+      expect(h.forma, h.id).toBe("insecto");
+      const p = M.puesto(h.id);
+      if (h.label.includes("vuela alrededor")) {
+        que.add("vuela");
+        expect(Math.hypot(h.x - 1500, h.z - 200), h.id).toBeLessThanOrEqual(600 + 1);
+        expect(h.y, h.id).toBeGreaterThan(380);
+        expect(h.gesto).toBe("volar");
+      } else if (h.label.includes("explora")) {
+        que.add("explora");
+        const cerca = Math.min(...SITIOS.map((q) => dist(h, q)));
+        if (h.gesto === "andar") {
+          expect(h.y).toBeCloseTo(100, 6);
+          expect(cerca).toBeLessThanOrEqual(Math.max(3, p.est * 0.8) + 1e-6);
+        }
+      } else if (h.label.includes("juega")) {
+        que.add("juega");
+        expect(dist(h, ANIMAL), h.id).toBeLessThanOrEqual(Math.max(4, p.est * 1.2) + 1e-6);
+      } else throw new Error(h.label);
+    }
+    expect([...que].sort()).toEqual(["explora", "juega", "vuela"]);
+    expect(libreDe("abeja", 0)).not.toBe(libreDe("abeja", 1));
+  });
+
+  it("explorando se mueven: andan en cada sitio y vuelan de uno a otro", () => {
+    const M = conFuera();
+    const id = MAESTROS.find((m) => libreDe(m.id, 0) === "explora")!.id;
+    M.paso(0.1, 20.2, 0);
+    const gestos = new Set<string>();
+    let a = de(M.paso(0.1, 20.2, 0), id);
+    let movido = 0;
+    for (let i = 0; i < 200; i++) {
+      const b = de(M.paso(0.5, 20.3, 0), id);
+      movido += dist(a, b);
+      gestos.add(b.gesto ?? "");
+      a = b;
+    }
+    expect(gestos.has("andar")).toBe(true);
+    expect(gestos.has("volar")).toBe(true);
+    expect(movido).toBeGreaterThan(50);
+  });
+
+  it("si el reloj salta (dormir, una prueba), cada uno ya está donde le pone su jornada: fuera, con su forma de insecto", () => {
+    const M = conFuera();
+    M.paso(0.1, 9.5, 0);
+    M.saltar();
+    for (const h of M.paso(0.1, 20.5, 0)) {
+      expect(h.fuera, h.id).toBe(true);
+      expect(h.forma, h.id).toBe("insecto");
+    }
+  });
+
+  it("a las 21:30 vuelven: a la compuerta, recuperan su forma humana con su hechizo, cruzan y descansan en su rama", () => {
+    const M = conFuera();
+    M.paso(0.1, 21, 0);
+    let h = de(M.paso(0.1, 21.51, 0), "mantis");
+    const vistas: string[] = [];
+    let humana: Hace | undefined;
+    for (let i = 0; i < 4000 && h.tarea !== "descansar"; i++) {
+      h = de(M.paso(0.25, 21.6, 0), "mantis");
+      if (vistas.at(-1) !== h.label) vistas.push(h.label);
+      if (h.hechizo?.id === FORMA_HUMANA.id) {
+        expect(dist(h, SALIDA.fuera)).toBeLessThan(1e-6);
+        if (h.hechizo.u >= 0.5) humana ??= h;
+      }
+      if (!h.fuera) expect(h.forma, h.label).toBe("humana");
+    }
+    expect(vistas.some((l) => l.includes("lanza su hechizo de forma humana para entrar"))).toBe(true);
+    expect(humana?.forma).toBe("humana");
+    expect(h.tarea).toBe("descansar");
+    expect(h.fuera).toBe(false);
+    expect(dist(h, perchas.get("mantis")!.rama)).toBeLessThan(1e-6);
+  });
+
+  it("la clase de elementales: los insectos a quienes toca hoy van a su sitio del corro sobre el mar y lanzan su elemento, por turnos", () => {
+    const M = conFuera();
+    const profs = profesoresDelDia(0).filter((q) => q.quien.tipo === "insecto");
+    expect(profs.length).toBeGreaterThan(0);
+    let hs = M.paso(0.1, 16.0, 0);
+    // En menos de un minuto (un minuto real es una hora) están todos en su sitio.
+    for (let i = 0; i < 240; i++) hs = M.paso(0.25, 16 + (i * 0.25) / 60, 0);
+    const lanzados = new Map<string, Set<string>>();
+    let t = 16 + (240 * 0.25) / 60;
+    for (let i = 0; i < 200; i++) {
+      t += 0.1 / 60;
+      hs = M.paso(0.1, t, 0);
+      for (const h of hs) if (h.lanza) (lanzados.get(h.id) ?? lanzados.set(h.id, new Set()).get(h.id)!).add(h.lanza);
+    }
+    for (const q of profs) {
+      const h = de(hs, q.quien.id);
+      expect(h.fuera, h.label).toBe(true);
+      expect(h.forma).toBe("insecto");
+      expect(h.ensena, `${h.id} ${h.label}`).toBe(q.elemento);
+      expect(h.slot).toBe(q.slot);
+      expect(dist(h, sitioEnClase(CLASE_C, q.slot).at)).toBeLessThan(1);
+      expect(h.label).toMatch(/enseña .* a los recién llegados, en el aire sobre el mar/);
+      expect([...(lanzados.get(q.quien.id) ?? [])]).toEqual([q.elemento]);
+    }
+    // Los demás, en la nave: en su pizarra o con la abeja.
+    for (const h of hs.filter((x) => !profs.some((q) => q.quien.id === x.id))) {
+      expect(h.fuera, h.id).toBe(false);
+      expect(h.lanza).toBeUndefined();
+    }
+  });
+
+  it("D1: los puestos rotan; el día 1 la langosta dirige el puesto de la hormiga (7)", () => {
+    const sitio = (post: number): SitioPuesto => ({ spot: { x: 9000 + post * 8, y: 14, z: 8400 }, yaw: 0, entrada: { x: 9000 + post * 8, y: 18, z: 8420 }, fuera: false });
+    const M = new Maestros(plan, perchas, 60, sitio);
+    expect(de(M.paso(0.1, 9.5, 1), "saltamontes").post).toBe(7);
+    expect(de(new Maestros(plan, perchas, 60, sitio).paso(0.1, 9.5, 0), "saltamontes").post).toBe(5);
+  });
+});
+
+describe("cada cuántos fotogramas se mueven (T32: los lejanos, menos)", () => {
+  it("de cerca cada fotograma, a media distancia cada 2, de lejos cada 4", () => {
+    expect(cadaCuantosFotogramas(10)).toBe(1);
+    expect(cadaCuantosFotogramas(100)).toBe(2);
+    expect(cadaCuantosFotogramas(800)).toBe(4);
+  });
+  it("saltarse fotogramas no les hace perder tiempo: un paso de 4 fotogramas llega a lo mismo que 4 pasos", () => {
+    const a = nuevo();
+    const b = nuevo();
+    a.paso(0.1, 7.9, 0);
+    b.paso(0.1, 7.9, 0);
+    let ha: Hace[] = [];
+    let hb: Hace[] = [];
+    for (let i = 0; i < 40; i++) {
+      for (let k = 0; k < 4; k++) ha = a.paso(1 / 60, 8.01 + (i * 4 + k) / 3600, 0);
+      hb = b.paso(4 / 60, 8.01 + (i * 4 + 3) / 3600, 0);
+    }
+    for (const h of ha) expect(dist(h, hb.find((q) => q.id === h.id)!), h.id).toBeLessThan(0.05);
   });
 });

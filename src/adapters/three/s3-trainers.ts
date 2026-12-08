@@ -4,7 +4,7 @@ import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import type { Stage } from "@modules/aerial-sanctuary/data/stages";
 import type { Trainer } from "@modules/aerial-sanctuary/data/trainers";
 import { shortestWay, nearestPoint, type WayPoint } from "@modules/aerial-sanctuary/domain/route";
-import { leaveFor, whereAt, type Whereabouts } from "@modules/aerial-sanctuary/domain/roster";
+import { leaveFor, whereAt, type Shift, type Whereabouts } from "@modules/aerial-sanctuary/domain/roster";
 import { BOARD_HOURS_PER_REAL_S } from "@core/board-time";
 import { CubeFigure } from "./interior/figure";
 import { FarFigure } from "./figura-lejana";
@@ -51,6 +51,8 @@ const farAt = new THREE.Vector3();
 
 export class TrainerCrowd {
   readonly root = new THREE.Group();
+  /** Her shift today (D1: the posts rotate every day, application/rotacion.ts); by default, her own. */
+  shiftOf: (t: Trainer) => Shift = (t) => t.shift;
   private readonly walkers: Walker[] = [];
   /** Each trainer's merged double, drawn when the camera is far (figura-lejana.ts). */
   private readonly far: { f: FarFigure; rig: THREE.Group }[] = [];
@@ -62,7 +64,9 @@ export class TrainerCrowd {
     private readonly stages: ReadonlyMap<number, Stage>,
     people: readonly Trainer[],
     hour: number,
+    shiftOf?: (t: Trainer) => Shift,
   ) {
+    if (shiftOf) this.shiftOf = shiftOf;
     const make = (t: Trainer): Walker => {
       // Each dressed as themself (the same looks as sanctuary 1, from Berón's photos); the rest in their trainer's colours.
       const fig = new CubeFigure(t.skin, t.clothes, t.hair, t.longHair);
@@ -84,8 +88,8 @@ export class TrainerCrowd {
       const w = make(t);
       this.walkers.push(w);
       // At the start of the game each is already where her shift puts her.
-      const spot = this.spotOf(w, whereAt(t.shift, hour));
-      w.key = this.keyOf(whereAt(t.shift, hour));
+      const spot = this.spotOf(w, whereAt(this.shiftOf(t), hour));
+      w.key = this.keyOf(whereAt(this.shiftOf(t), hour));
       if (spot.via) w.via = spot.via;
       if (spot.then) w.out = spot.then;
       w.actor.rig.position.set(spot.x, spot.y, spot.z);
@@ -189,8 +193,8 @@ export class TrainerCrowd {
       // Nor are her walks measured from there: halfway to lunch (an eta of hours along the way she was going), the
       // next morning's post looked too far and she settled at her midday post instead, so post 4 waited for
       // Lizmibet all morning (PX-46 on CI run 46326076325). After a jump they start where her day puts her now.
-      const fromNow = this.settle ? whereAt(w.who.shift, hour) : undefined;
-      const where = leaveFor(w.who.shift, hour, at, (to, from) => this.walkHours(w, to, from ?? fromNow));
+      const fromNow = this.settle ? whereAt(this.shiftOf(w.who), hour) : undefined;
+      const where = leaveFor(this.shiftOf(w.who), hour, at, (to, from) => this.walkHours(w, to, from ?? fromNow));
       const key = this.keyOf(where);
       if (key !== w.key) {
         w.key = key;
@@ -283,6 +287,11 @@ export class TrainerCrowd {
       p = new THREE.Vector3(q.x, q.y, q.z);
     }
     return d / WALK_MS;
+  }
+
+  /** Whether she is lent now (to a challenge's stage, or to the class over the sea: s3-clase.ts). */
+  isLent(id: string): boolean {
+    return !!this.walkers.find((q) => q.who.id === id)?.lent;
   }
 
   /** Lend a trainer to a challenge's stage (it moves her) and take her back after. */

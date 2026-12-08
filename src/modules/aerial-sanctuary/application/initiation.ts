@@ -1,7 +1,6 @@
 import type { Task } from "@modules/tasks/application/task-list";
 import type { S3Layout } from "../data/layout";
-import { RECEPCION, encargadosDePuesto } from "../data/encargados";
-import { horasEn } from "./encargados";
+import { ENCARGADOS, RECEPCION } from "../data/encargados";
 
 /**
  * Doménica's initiation as tasks (docs/design/santuario3-iniciacion.md §4.1–4.2): the thirteen posts in their order,
@@ -49,11 +48,17 @@ export function initiationTasks(layout: S3Layout): Task[] {
   return [...postTasks(layout), launch];
 }
 
-/** «; después, el duelo amistoso con la langosta y con el escarabajo pelotero» (a quienes se reta aquí: T21). */
+/**
+ * «; después, el duelo amistoso con el insecto que lo dirige» (T21), si aquí se reta a alguno. Desde D1 los puestos
+ * rotan cada día (application/rotacion.ts): quién lo dirige hoy lo dice su máquina, no esta lista.
+ */
 function duelosEn(post: number): string {
-  const es = encargadosDePuesto(post).filter((e) => e.duelo === post);
-  return es.length ? `; después, el duelo amistoso con ${es.map((e) => e.nombre).join(" y con ")}` : "";
+  const n = ENCARGADOS.filter((e) => e.duelo === post).length;
+  return n ? `; después, el duelo amistoso con el insecto que lo dirige${n > 1 ? " (aquí se reta a uno por la mañana y a otro a mediodía)" : ""}` : "";
 }
+
+/** D1 (Berón 2026-12-08): «todos los integrantes saben hacer todo… las entrenadoras humanas no son ayudantes, son iguales». */
+export const DIRIGEN = "Lo dirigen juntos un insecto encargado y una persona de turno, iguales; los puestos rotan cada día (quién está hoy lo dice su máquina)";
 
 function postTasks(layout: S3Layout): Task[] {
   return POSTS.map((p, i) => {
@@ -63,7 +68,7 @@ function postTasks(layout: S3Layout): Task[] {
       id: `s3-puesto-${p.n}`,
       group: "iniciacion",
       title: `${i + 1}. ${p.title}`,
-      detail: `${i === 0 ? `${RECEPCION.texto}. ` : ""}Puesto ${p.n}, ${m.label} (copia: ${p.copies}). ${READY_POSTS.includes(p.n) ? `Lo dirige${encargadosDePuesto(p.n).length > 1 ? "n" : ""} ${encargadosDePuesto(p.n).map((e) => `${e.nombre} (${horasEn(e, p.n)})`).join(" y ")}, con su ayudante de turno; el reto se empieza en su máquina${duelosEn(p.n)}` : IN_CONSTRUCTION}`,
+      detail: `${i === 0 ? `${RECEPCION.texto}. ` : ""}Puesto ${p.n}, ${m.label} (copia: ${p.copies}). ${READY_POSTS.includes(p.n) ? `${DIRIGEN}; el reto se empieza en su máquina${duelosEn(p.n)}` : IN_CONSTRUCTION}`,
       place: { vehicle: m.island, spot: "isla", area: m.area, point: m.point },
     };
   });

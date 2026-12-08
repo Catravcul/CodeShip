@@ -37,8 +37,11 @@ describe("la llevan los insectos encargados, bajo la Magnate (T21)", () => {
   it("el primer puesto dice la recepción del avispón de parte de la Magnate; cada puesto, su encargado y su duelo", () => {
     expect(tasks[0]!.detail).toMatch(/avispón.*Magnate/);
     const t5 = tasks.find((t) => t.id === "s3-puesto-5")!;
-    expect(t5.detail).toMatch(/la langosta \(de 9 a 11 y de 15 a 16\)/);
-    expect(t5.detail).toMatch(/el escarabajo pelotero \(de 12 a 14\)/);
-    expect(t5.detail).toMatch(/duelo amistoso con la langosta y con el escarabajo pelotero/);
+    // D1: un insecto y una persona, iguales, y los puestos rotan: quién está hoy lo dice la máquina.
+    expect(t5.detail).toMatch(/un insecto encargado y una persona de turno, iguales/);
+    expect(t5.detail).toMatch(/rotan cada día/);
+    expect(t5.detail).not.toMatch(/ayudante/);
+    expect(t5.detail).toMatch(/duelo amistoso con el insecto que lo dirige/);
+    expect(tasks.find((t) => t.id === "s3-puesto-11")!.detail).not.toMatch(/duelo/);
   });
 });

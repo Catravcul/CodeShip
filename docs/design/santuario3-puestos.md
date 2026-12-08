@@ -111,18 +111,33 @@ lleva cada uno es nuestro (**licencia**), por lo que su especie hace de verdad (
 | crisopa | 13 Trajes · 11 Meteoritos | huevos en tallos de seda; larva con mandíbulas como pinzas | Hilo de seda | 13 |
 | mariquita | 12 Frío · 12 | inverna en grupos apretados bajo las piedras | Abrigo del grupo | 12 |
 
-**Las entrenadoras humanas se quedan como ayudantes**, con sus mismos turnos (la tabla de abajo): manejan las máquinas y
-preparan la sala, que es su oficio en Cold Sanctuary (Fausto en la consola de la centrífuga, los médicos, los buzos). Cada
-bloque con ayudante tiene encargado y al revés (`encargados.test.ts`). El reto lo da el insecto (en el escenario hace la
-parte del entrenador: de pie respira en Tadasana, al escribir o dar algo señala y explica, sentado descansa y sin peso se
-cierne volando; `adapters/three/s3-encargado-figura.ts`) y la ayudante, a su lado (`helperSpot`); sigue haciendo falta que
-la ayudante haya llegado. La tarjeta dice «Encargado: la langosta · ayudante: Fausto».
+**Las entrenadoras son iguales, no ayudantes** (D1, Berón 2026-12-08: «todos los integrantes saben hacer todo… las
+entrenadoras humanas no son ayudantes, son iguales»): cada puesto lo dirigen juntos un insecto y una persona de turno.
+Cada bloque con una persona tiene su insecto y al revés, cada día (`encargados.test.ts`, `rotacion.test.ts`). En el
+escenario el insecto hace la parte del entrenador (de pie respira en Tadasana, al escribir o dar algo señala y explica,
+sentado descansa y sin peso se cierne volando; `adapters/three/s3-encargado-figura.ts`) y la persona, a su lado
+(`helperSpot`); hace falta que haya llegado. La tarjeta dice «Hoy lo dirigen la langosta y Fausto, de turno»; en el Mapa ›
+Personajes cada persona es «Integrante» con su puesto de hoy.
+
+### Los puestos rotan (D1)
+
+> Berón, 2026-12-08: «El reparto de puestos de T21 es una jornada normal que rota».
+
+El reparto de las tablas (de los insectos, arriba, y de las personas, abajo) es el del **día 0**; cada día, a medianoche,
+cada integrante toma el turno que el día antes tenía el siguiente de su grupo (`application/rotacion.ts`: `rotar`,
+`encargadosDelDia`, `entrenadorasDelDia`, `diaDelReloj`). Los insectos rotan entre los 17 (vuelan a cualquier puesto,
+también al glaciar; su talla de cada sala la da su hechizo, y cabe en todas: `encargados.test.ts`); su **duelo** va con el
+turno (se le reta donde está ese día). Las personas rotan entre las de su base (las 11 de la isla y las 5 del glaciar),
+porque viven allí y van andando: en 17 días cada insecto ha llevado cada turno, en 11 cada persona de la isla, en 5 cada
+una del glaciar. Un turno de dos bloques en el mismo puesto (las piscinas, el control de misión) rota entero: quien lo
+toma se queda en su piscina todo el día. Qué rota y cada cuánto es nuestro (licencia). Misiones dice quién lo dirige hoy;
+la lista de tareas, que rotan.
 
 **A talla humana** (ficción: «en el sanctuary3 ya hay magia»): las salas son a la medida humana, así que al llegar a su
 puesto el encargado lanza su **hechizo de talla** (el del grimorio, T23: [grimorio.md](grimorio.md)) en el aire delante
 del piso del entrenamiento, se le ve encoger con su efecto a la talla que cabe por la puerta y bajo el techo de su sala
 (la humana, 1,85 m, para los 17), y **entra a talla humana** por los caminos del piso y la puerta de la sala hasta su
-sitio, junto a la ayudante, sin atravesar muros, puertas ni muebles (`application/sitio-puesto.ts`, con su prueba); al
+sitio, junto a la persona de turno, sin atravesar muros, puertas ni muebles (`application/sitio-puesto.ts`, con su prueba); al
 acabar el turno sale igual y vuelve a crecer en la entrada antes de irse volando. Los del glaciar salen por la
 compuerta sur y no se les dibuja en la nave (`application/maestros.ts`, `SitioPuesto`).
 
@@ -136,7 +151,9 @@ partida). Un puesto ganado: «✓ Superaste al avispón».
 Personas de Cold Sanctuary cuyo oficio encaja (`data/trainers.ts`, de `Professions.cs` y `docs/personajes`), con su aspecto
 atestiguado como figuras de cubos sencillas y su nombre encima. Su jornada es la de `WorkRoster` (desde el 2026-11-05):
 entrenamiento 8–9 y 14–15, tareas 9–11, 12–14 y 15–16, comida 11–12, libre desde las 16 (`domain/roster.ts`). Qué puesto cubre cada
-una es nuestro (**licencia**):
+una es nuestro (**licencia**); la tabla es el día 0: desde D1 rotan cada día entre las de su base (arriba, «Los puestos
+rotan»). De 16 a 18, si les toca, enseñan los elementales sobre el mar ([santuario3-iniciacion.md](santuario3-iniciacion.md)
+«La clase de elementales»):
 
 | Persona | Oficio en Cold Sanctuary | 9–11 y 15–16 | 12–14 |
 | --- | --- | --- | --- |

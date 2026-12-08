@@ -359,3 +359,15 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   ~400 m desde la isla).
 - **Cómo seguir:** `npx vitest run src/modules/sanctuary-one/data/iceberg.test.ts`; en vivo
   `codeshipS1.L.instances.filter(i => i.model.startsWith("iceberg"))` y `codeshipS1.body = {...}` en su cima (y = 31,75).
+
+## Relevo 2026-12-08 — T27 globo-isla-s1 (PR #85)
+
+- **Para Berón:** elegir la forma del globo (`GLOBO_FORMA` en `sanctuary-one/data/globo.ts`; capturas
+  `docs/screenshots/s1-globo-forma-{globo,pulpo,medusa}.jpg`) y si «al doble» es de ancho (hecho, 560 m) o de volumen
+  (`GLOBE_ESCALA = 1.26`). Las formas pulpo y medusa tardan ~1 s en construirse (solo si se eligen).
+- **Para T28:** `ANILLO_ANACONDA` (radio 314 m, 44 m de agua libre) es el círculo de los viajes; el lomo de la anaconda
+  aún no se pisa (no hay sólidos que la sigan: el puente es solo visual).
+- **Sueltos:** la anaconda no está en `MORFOLOGIAS` (la galería y `morfologia.test.ts` tratarían «serpiente» como
+  vertebrado con patas; hay que darle su rama en `gestos.ts`); el pulpo miembro duerme junto al huevo y se solapa con él
+  cuando el huevo está; la altura a la que flota el pulpo (`WATER_Y − 1,45 × manto`) queda bajo el fondo del mar (40 m).
+

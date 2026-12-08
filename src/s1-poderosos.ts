@@ -8,6 +8,7 @@ import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
 import { aEl, cuidar, dueloDe, GUSTA, progresoPoderosos, puedeJugar, puertaTexto, trasDuelo, type Puerta } from "@modules/sanctuary-one/application/poderosos";
 import type { Accion } from "@modules/duelo-amistoso/domain/duelo";
 import { DueloGrupo } from "@modules/duelo-amistoso/domain/grupo";
+import { YAW_AGUA, enElAgua, encuadreAgua } from "@modules/duelo-amistoso/domain/encuadre";
 import type { EfectoDuelo } from "@modules/magia/domain/efectos";
 import type { PadGrimorio } from "./ui/game-pad";
 import { morfologia } from "@modules/fauna/data/morfologia";
@@ -28,11 +29,14 @@ import { ICON } from "./ui/icons";
  * members of its family near it, in an arc before her. Each is drawn with its skeleton (fauna/data/morfologia, its
  * gestures of conductas-poses.ts: the bear's swipe and charge, the walrus's tusks and weight, the whale's flippers, tail
  * and breach, the wolves' bites and rush, the orcas' tail and wave), face to face with her on the ice or swimming, the
- * camera side on; their herd copies are hidden meanwhile.
+ * camera side on; their herd copies are hidden meanwhile. In the water (T34, D10: «Domenica debe verse en los duelos en el
+ * agua») they swim as she does, their backs just out, and the camera goes under the surface behind her shoulder, a little
+ * below her, so she is seen whole against the bright surface (duelo-amistoso/domain/encuadre.ts); she treads water between
+ * her answers.
  */
 type It = S1Layout["instances"][number];
 type Animal = { readonly herd: { hide(i: number): void }; readonly index: number; readonly it: It };
-type Avatar = { pose(name: string): void; update(dt: number): void };
+type Avatar = { pose(name: string): void; update(dt: number, k?: number): void; swim(phase: number, moving: boolean): void };
 
 /** Her answers on the pad (reglas.md §5.1), as in sanctuary 3's duel. */
 const DUELO_PAD: readonly { letter: "A" | "B" | "X" | "Y" | "L" | "R" | "ZR" | "left" | "right"; label: string; aria: string; key: string; a: Accion }[] = [
@@ -49,6 +53,8 @@ const DUELO_PAD: readonly { letter: "A" | "B" | "X" | "Y" | "L" | "R" | "ZR" | "
 /** In a group, ZL picks whom her kindness goes to (in turn; then back to «the one who needs it most»). */
 const FOCO_PAD = { letter: "ZL" as const, label: "A quién", aria: "Elegir a quién van tus respuestas amistosas en el grupo", key: "KeyZ" };
 const HER_ANSWER: Readonly<Record<string, string>> = { bloquear: "brace", recibir: "reach", caricia: "reach-one", juego: "stand-hands", broma: "arms-up", alabar: "arms-up", premio: "reach-one" };
+/** Her height as drawn (Doménica, 1,60 m, the figure at 0,92). */
+const HER_HEIGHT_M = 1.47;
 export const PODEROSO_ICON: Readonly<Record<string, string>> = { "lobo-solitario": "🐺", "oso-polar": "🐻‍❄️", morsa: "🦭", ballena: "🐳", lobos: "🐺", orcas: "🐋" };
 
 /** One of them in the duel: its figure, where it stands, what it does (its gesture) and since when. */
@@ -72,6 +78,11 @@ interface Duelo {
   readonly her: { x: number; y: number; z: number };
   /** The middle of them (the camera looks between her and it). */
   readonly mid: { x: number; y: number; z: number };
+  /** Swimming: the water's surface and bottom where she is (T34). */
+  readonly agua?: { readonly top: number; readonly bottom: number };
+  /** Her answer's pose holds this long (s); in the water she then treads water again. */
+  poseT: number;
+  t: number;
   /** Whom her kindness goes to (undefined: the one who needs it most). */
   foco: number | undefined;
   readonly marca: THREE.Mesh;
@@ -101,8 +112,8 @@ export class PoderososPlay {
     private readonly rig: THREE.Object3D,
     private readonly deps: {
       readonly say: (t: string, s?: number) => void;
-      /** The water's surface here, if she is in water. */
-      readonly waterTop: (x: number, y: number, z: number) => number | undefined;
+      /** The water's surface and bottom here, if she is in water. */
+      readonly agua: (x: number, y: number, z: number) => { readonly top: number; readonly bottom: number } | undefined;
       readonly zoom: (dir: -1 | 0 | 1) => void;
       /** Back to the sanctuary's own pad. */
       readonly backToPad: () => void;
@@ -208,14 +219,15 @@ export class PoderososPlay {
     const k = fam.length;
     const D = Math.max(2.4, 0.5 * L + 1.4) + (k > 1 ? 0.25 * L * Math.min(3, k - 1) : 0);
     const her = { x: b.x, y: b.y, z: b.z };
-    const top = this.deps.waterTop(b.x, b.y, b.z);
+    const agua = this.deps.agua(b.x, b.y, b.z);
     // An arc before her: each a step apart (its width and a half), the first in the middle.
     const arc = k > 1 ? Math.min(Math.PI * 0.9, (k - 1) * Math.max(0.35, (0.55 * L) / D)) : 0;
     const js: Jugador[] = fam.map((q, i) => {
       const qn = this.wild.get(q.it)!;
       const sc = largo(q.it, qn.scale);
       const ang = Math.atan2(dx, dz) + (k > 1 ? -arc / 2 + (arc * order(i, k)) / (k - 1) : 0);
-      const at = { x: b.x + Math.sin(ang) * D, y: top !== undefined ? top - 0.35 * model(q.it.model).size.y * qn.scale : b.y, z: b.z + Math.cos(ang) * D };
+      // In the water, swimming as she does: its back just out (T34; it used to float two thirds out, over her head).
+      const at = { x: b.x + Math.sin(ang) * D, y: agua ? enElAgua(agua.top, model(q.it.model).size.y * qn.scale) : b.y, z: b.z + Math.cos(ang) * D };
       const fig = new FiguraMorfologica(m, { escala: sc / m.largo.valor });
       fig.root.position.set(at.x, at.y, at.z);
       fig.root.rotation.set(0, Math.atan2(b.x - at.x, b.z - at.z), 0);
@@ -227,10 +239,11 @@ export class PoderososPlay {
     marca.rotation.x = Math.PI / 2;
     marca.visible = false;
     this.scene.add(marca);
-    this.duelo = { p, d: new DueloGrupo(dueloDe(p, k)), js, L, her, mid, foco: undefined, marca, dodge: 0, dodgeT: 0, done: false, yaSuperado: this.superados.has(p.id) };
-    // Side on to one; to a group, from behind her shoulder (side on, its arc would be seen end on).
-    this.camYaw = Math.atan2(dx, dz) + (k > 1 ? Math.PI * 0.8 : Math.PI / 2);
-    this.camPitch = k > 1 ? -0.4 : -0.12;
+    this.duelo = { p, d: new DueloGrupo(dueloDe(p, k)), js, L, her, mid, ...(agua ? { agua } : {}), poseT: 0, t: 0, foco: undefined, marca, dodge: 0, dodgeT: 0, done: false, yaSuperado: this.superados.has(p.id) };
+    // Side on to one; to a group, from behind her shoulder (side on, its arc would be seen end on); in the water, under
+    // it behind her shoulder (encuadre.ts).
+    this.camYaw = Math.atan2(dx, dz) + (agua ? YAW_AGUA : k > 1 ? Math.PI * 0.8 : Math.PI / 2);
+    this.camPitch = agua ? 0 : k > 1 ? -0.4 : -0.12;
     this.view.open();
     this.view.onSalir = () => this.end("Duelo dejado: se puede volver a jugar cuando quieras");
     this.view.onFin = () => this.end();
@@ -265,8 +278,8 @@ export class PoderososPlay {
     if (r.como === "esquivado" || (a.startsWith("esquivar") && r.como === "golpe")) {
       m.dodge = a === "esquivar-izquierda" ? -1 : 1;
       m.dodgeT = 0.7;
-      this.avatar.pose("lunge");
-    } else if (HER_ANSWER[a] && r.como !== "ahora-no" && r.como !== "sin-ataque" && r.como !== "sin-premios") this.avatar.pose(HER_ANSWER[a]!);
+      this.herPose(m, "lunge");
+    } else if (HER_ANSWER[a] && r.como !== "ahora-no" && r.como !== "sin-ataque" && r.como !== "sin-premios") this.herPose(m, HER_ANSWER[a]!);
     if (r.como === "premio" && m.d.foco !== undefined) this.doing(m.js[m.d.foco]!, m.p.gestos.premio, 1.6);
     // The ones whose attack she answered lunge in.
     if (r.ataque) for (const x of before) if (!m.d.miembros[x.k]!.ataque) this.hit(m, x.k, r.como);
@@ -283,11 +296,17 @@ export class PoderososPlay {
     if (ef === "esquiva" && before.length) {
       m.dodge = before[0]!.def.lado === "izquierda" ? 1 : -1;
       m.dodgeT = 0.7;
-      this.avatar.pose("lunge");
+      this.herPose(m, "lunge");
       for (const x of before) if (!m.d.miembros[x.k]!.ataque) this.hit(m, x.k, "esquivado");
-    } else if (r.como === "hechizo") this.avatar.pose("arms-up");
+    } else if (r.como === "hechizo") this.herPose(m, "arms-up");
     if (m.d.resultado) this.over(m);
     return r.como;
+  }
+
+  /** Her answer's pose; in the water it holds a moment, then she treads water again. */
+  private herPose(m: Duelo, name: string): void {
+    this.avatar.pose(name);
+    m.poseT = 1.4;
   }
 
   private doing(j: Jugador, g: AccionMorf, hold: number): void {
@@ -300,7 +319,7 @@ export class PoderososPlay {
   private hit(m: Duelo, k: number, como: string): void {
     const j = m.js[k];
     if (j) j.lunge = 0.5;
-    if (como === "golpe" || como === "sin-respuesta") this.avatar.pose("sit-dizzy");
+    if (como === "golpe" || como === "sin-respuesta") this.herPose(m, "sit-dizzy");
     if (como === "recibido") this.deps.say(`${cap(m.d.miembros[k]?.criatura.nombre ?? m.p.el)} atina y se alegra`, 1.5);
   }
 
@@ -385,7 +404,9 @@ export class PoderososPlay {
       // It lunges at her as the attack lands, and steps back (the big ones farther).
       const at = ats.find((x) => x.k === k);
       const wind = at ? Math.max(0, 1 - at.queda / 0.35) : 0;
-      const reach = Math.max(wind, Math.sin((Math.PI * j.lunge) / 0.5)) * Math.max(1.1, m.L * 0.25);
+      // …but its snout stops short of her (a whale's quarter length went 2 m into her and hid her: T34).
+      const gap = n - 0.5 * largo(j.a.it, this.wild.get(j.a.it)?.scale ?? 1) - 0.3;
+      const reach = Math.max(wind, Math.sin((Math.PI * j.lunge) / 0.5)) * Math.min(Math.max(1.1, m.L * 0.25), Math.max(0.4, gap));
       j.fig.root.position.set(j.at.x - (dx / n) * reach, j.at.y, j.at.z - (dz / n) * reach);
       j.fig.aplicar(poseAccion(j.fig.m, j.hace, j.hT));
     });
@@ -397,18 +418,32 @@ export class PoderososPlay {
       m.marca.position.set(j.fig.root.position.x, j.at.y + model(j.a.it.model).size.y * 1.2 + 0.6, j.fig.root.position.z);
       m.marca.scale.setScalar(Math.max(1, m.L / 3));
     }
-    this.avatar.update(dt);
+    m.t += dt;
+    if (m.agua && (m.poseT -= dt) <= 0) this.avatar.swim(m.t * 2.5, false);
+    this.avatar.update(dt, m.agua ? 8 : 3);
     const nombre = m.js.length > 1 ? `${m.p.el} · vinculados ${m.d.vinculados}/${m.js.length}${f !== undefined ? ` · tu cariño: ${m.d.miembros[f]!.criatura.nombre}` : ""}` : m.p.el;
     if (!m.done) this.view.pintar(nombre, m.d.estado, m.d.tension0, m.d.umbral, m.d.ataque, m.d.ultimo);
     return true;
   }
 
-  /** The camera side on to the two of them (the camera stick turns round them). */
+  /** The camera side on to the two of them (the camera stick turns round them); in the water, under it behind her shoulder. */
   camera(cam: THREE.PerspectiveCamera, lookYaw: number, lookPitch: number): boolean {
     const m = this.duelo;
     if (!m) return false;
     this.camYaw += lookYaw;
     this.camPitch = Math.max(-1.2, Math.min(0.6, this.camPitch + lookPitch));
+    if (m.agua) {
+      const ellos = m.js.map((j) => {
+        const s = model(j.a.it.model).size;
+        const sc = this.wild.get(j.a.it)?.scale ?? 1;
+        return { at: j.at, largo: Math.max(s.z, s.y) * sc, alto: s.y * sc };
+      });
+      const e = encuadreAgua({ ella: m.her, alto: HER_HEIGHT_M, ellos, agua: m.agua, yaw: this.camYaw, pitch: this.camPitch, fov: cam.fov, aspecto: cam.aspect });
+      cam.position.set(e.pos.x, e.pos.y, e.pos.z);
+      cam.lookAt(e.mira.x, e.mira.y, e.mira.z);
+      this.rig.visible = true;
+      return true;
+    }
     const c = { x: (m.her.x + m.mid.x) / 2, y: m.her.y + 1, z: (m.her.z + m.mid.z) / 2 };
     const spread = Math.max(...m.js.map((j) => Math.hypot(j.at.x - m.mid.x, j.at.z - m.mid.z)));
     const d = 3.2 + 1.2 * (Math.hypot(m.mid.x - m.her.x, m.mid.z - m.her.z) + m.L * 0.5 + spread);

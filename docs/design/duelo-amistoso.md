@@ -156,10 +156,41 @@ Prueba: `sanctuary-one/application/poderosos.test.ts` (los seis y su orden por p
 fuente, el medio, el orden, la dinámica desbloqueable, el cuidado, «n/6», el lobo solitario aparte y las manadas en el
 santuario, cada duelo se gana jugando bien y no tapeando).
 
+### En el agua (T34; `duelo-amistoso/domain/encuadre.ts`)
+
+D10, Berón: «Domenica debe verse en los duelos en el agua». **Por qué no se veía** (capturas, iPhone 13): nadando, ella
+tiene solo la cabeza fuera (los pies 1,45 m bajo la superficie, `SWIM_DEPTH_M`); ellos flotaban con dos tercios fuera; y
+la cámara era la del hielo, de lado y tan lejos como pedía el largo del animal (21 m con la ballena, 30 con las orcas),
+**sobre el agua**: ella quedaba en un punto morado bajo la superficie, y el duelo no ponía la vista submarina. Ahora:
+
+- **Ellos nadan como ella**: el lomo y la aleta apenas fuera (`enElAgua`: un 15 % de su alto, licencia).
+- **La cámara, bajo la superficie** (nunca la cruza, ni el fondo), **detrás de su hombro** (`YAW_AGUA`, 0,45 rad a un
+  lado para que ella no tape la cara del animal) **y algo por debajo de su pecho**: ella a contraluz de la superficie
+  clara, con la vista submarina del mar (`waterView` en `sanctuary-one.ts`).
+- **A su escala**: ella ocupa del 16 al 19 % del alto de la pantalla (`MIN_ELLA`, `MAX_ELLA`); la cámara se aleja lo que
+  pidan ellos a lo ancho dentro de eso; lo que no quepa de una manada, se ve girando la cámara.
+- **Entre el panel y el aviso**: su centro va al 0,35 de la pantalla (`ELLA_EN_PANTALLA`), sobre el aviso del ataque (al
+  42 % del alto), que si no le tapaba el cuerpo justo al esquivar.
+- **Gire como gire el mando**: ella sigue en la pantalla (el punto de mira no se va de lado más de un 40 % del medio
+  ancho) y la cámara no se mete dentro de ninguno (se acerca a ella hasta salir: las aletas de la ballena abren 10 m).
+- **El embiste se para antes de ella**: el hocico de la ballena (un cuarto de su largo) le entraba 2 m y la tapaba;
+  ahora llega a 0,3 m (en el hielo, igual que antes).
+- **Ella flota** entre respuesta y respuesta (`swim` quieta: brazos que reman y patada de batidora), 1,4 s tras cada
+  gesto.
+
+![Antes: la ballena y las orcas desde 20–30 m sobre el agua, ella un punto; después: bajo el agua, ella entera ante la ballena y esquivando a las orcas](../screenshots/s1t34-duelo-agua.jpg)
+
+Prueba: `encuadre.test.ts` (ellos con el lomo fuera; la cámara bajo la superficie y sobre el fondo; ella ≥ 15 % del alto
+con la ballena y las orcas; entera entre el panel y el aviso, a contraluz; detrás de su hombro; gire como gire, en
+pantalla y fuera de ellos; de la manada, al menos tres; la morsa cerca, sin que ella crezca bajo el panel). En vivo
+(Playwright, iPhone 13): la ballena, la morsa nadando y las orcas, en calma, con el ataque en el aire, esquivando y con
+la cámara girada; el oso en el hielo, como antes.
+
 ## Pendiente
 
-- Santuario 1: el oso y la morsa con su familia cerca (madres con crías) no la defienden aún; animar a ella nadando
-  durante el duelo en el agua (se ve poco bajo la superficie); los hechizos de los poderosos ya hacen lo suyo (T31).
+- Santuario 1: el oso y la morsa con su familia cerca (madres con crías) no la defienden aún; los hechizos de los
+  poderosos ya hacen lo suyo (T31). En el duelo en el hielo el aviso del ataque también le puede tapar el cuerpo (la
+  cámara del hielo no se tocó en T34).
 - Con el grimorio abierto en el duelo, las defensas (B, ◀ ▶, A) quedan bajo los hechizos: hay que volver a «Mando» para
   bloquear o esquivar a mano.
 - Golpes con «lado arriba» (agacharse) y combos; la energía de partida desde la Forma de la tripulación.

@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-08
 
+- **Domenica se ve en los duelos en el agua (T34, D10)**: con la ballena, la morsa nadando y las orcas, la cámara va bajo
+  la superficie, detrás de su hombro y algo por debajo, y la deja entera entre el panel y el aviso del ataque (antes, a
+  20–30 m sobre el agua, era un punto bajo la superficie); ellos nadan con el lomo fuera, como ella con la cabeza; ella
+  flota entre respuesta y respuesta, y la cámara girada ni la pierde ni se mete en una aleta
+  ([duelo-amistoso.md](docs/design/duelo-amistoso.md) §En el agua; [antes y después](docs/screenshots/s1t34-duelo-agua.jpg)).
 - **Los hechizos hacen algo (T31, D10) y los elementales fuego, agua, aire y tierra (D7)**: cada hechizo del grimorio tiene
   su efecto en el mundo (revelar con un haz de luz a integrantes y animales, medir el aire con la atmósfera estándar real,
   el rumbo de la danza, cuidar el cuerpo, andar o nadar más deprisa) y en el duelo amistoso (presagio, escudo, esquiva,

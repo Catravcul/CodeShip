@@ -1,3 +1,4 @@
+import type { EfectoDuelo } from "@modules/magia/domain/efectos";
 import { ACCIONES, DueloAmistoso, REGLAS, type Accion, type AtaqueDef, type CriaturaDuelo, type Defensa, type EstadoDuelo, type Evento, type Reserva, type Resolucion, type Resultado } from "./duelo";
 
 /**
@@ -63,6 +64,12 @@ export class DueloGrupo {
       frustracion: Math.max(0, ...(vivos.length ? vivos : es).map((e) => e.frustracion)),
       satisfaccion: Math.min(...es.map((e) => e.satisfaccion)),
       premios: this.reserva.premios,
+      // T31: lo de los hechizos que duran, el del que más tiene.
+      magia: {
+        presagio: Math.max(...es.map((e) => e.magia.presagio)),
+        escudo: Math.max(...es.map((e) => e.magia.escudo)),
+        esquiva: Math.max(...es.map((e) => e.magia.esquiva)),
+      },
     };
   }
 
@@ -134,6 +141,46 @@ export class DueloGrupo {
     this.ultimo = r;
     this.cierra();
     return r;
+  }
+
+  /**
+   * T31: un hechizo en el duelo con el grupo. El presagio, el escudo y el esquivar los siguientes valen contra todos;
+   * esquivar con un ataque en el aire aparta el que llega antes (y lo que llega con él); el aliento llena la energía
+   * compartida (una vez); la calma, el vínculo y la descarga van a uno: el elegido o el que más lo necesita.
+   */
+  hechizo(ef: EfectoDuelo, objetivo?: number, nombre?: string): Resolucion {
+    if (this.resultado) return { como: "ahora-no", dano: 0 };
+    const vivos = this.miembros.filter((m) => !m.resultado);
+    let r: Resolucion | undefined;
+    let ultimo: Resolucion | undefined;
+    if (ef === "presagio" || ef === "escudo") for (const m of vivos) r = m.hechizo(ef, nombre);
+    else if (ef === "esquiva") {
+      const ats = this.ataques;
+      if (!ats.length) for (const m of vivos) r = m.hechizo(ef, nombre);
+      else {
+        const first = ats[0]!;
+        const juntos = first.def.coordinado ? ats.filter((x) => x.def === first.def && x.queda - first.queda <= JUNTOS + 1e-9) : [first];
+        for (const x of juntos) r ??= this.miembros[x.k]!.hechizo(ef, nombre);
+        for (const x of juntos.slice(1)) this.miembros[x.k]!.hechizo(ef, nombre);
+        ultimo = this.miembros[first.k]!.ultimo;
+      }
+    } else {
+      const k = objetivo !== undefined && this.miembros[objetivo] && !this.miembros[objetivo]!.resultado ? objetivo : ef === "aliento" ? vivos.length ? this.miembros.indexOf(vivos[0]!) : undefined : this.quienNecesita();
+      if (k === undefined) return { como: "ahora-no", dano: 0 };
+      if (ef !== "aliento") this.foco = k;
+      r = this.miembros[k]!.hechizo(ef, nombre);
+    }
+    this.ultimo = ultimo ?? r;
+    this.cierra();
+    return r ?? { como: "ahora-no", dano: 0 };
+  }
+
+  /** El que más necesita un hechizo amable (aunque tenga un ataque en el aire): el más frustrado si pasa de `HARTO`; si no, el menos vinculado. */
+  private quienNecesita(): number | undefined {
+    const vivos = this.miembros.map((m, k) => ({ e: m.estado, k, m })).filter((x) => !x.m.resultado);
+    if (!vivos.length) return undefined;
+    const harto = vivos.filter((x) => x.e.frustracion > HARTO).sort((a, b) => b.e.frustracion - a.e.frustracion || a.k - b.k)[0];
+    return (harto ?? [...vivos].sort((a, b) => a.e.satisfaccion - b.e.satisfaccion || a.k - b.k)[0])!.k;
   }
 
   /** El libre que más lo necesita: el más frustrado si alguno pasa de `HARTO`; si no, el menos vinculado. */

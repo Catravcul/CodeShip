@@ -129,12 +129,13 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
 
 - **Los botones orbitan los joysticks** (Berón, 2026-11-25; [reglas.md](reglas.md) §5.1). Ya no hay bloques al lado de
   cada joystick (el diamante y la cruceta quedaban lejos del pulgar): cada botón va en uno de dos anillos alrededor de
-  su joystick, en un arco hacia dentro y hacia arriba (`action-pad.css`: cada botón tiene su ángulo `--a` y el radio de
-  su anillo; el de la derecha es el espejo del de la izquierda).
+  su joystick, en un arco hacia dentro y hacia arriba (cada botón tiene su ángulo `--a` y el radio de su anillo; desde
+  D12 los calcula `ui/pad-layout.ts` y `action-pad.ts` los escribe en la página; el de la derecha es el espejo del de
+  la izquierda).
 
   | Anillo | «Moverse» (izquierda), de fuera a dentro | «Mirar» (derecha), de fuera a dentro |
   | --- | --- | --- |
-  | Dentro (90 px del centro del joystick, a un pulgar sin soltarlo) | ◀ 130°, ▲ 96°, ▶ 62°, ▼ 28° | A 50°, X 84°, Y 118° (naranja, 54 px, 96 px), B 152° |
+  | Dentro (90 px del centro del joystick, a un pulgar sin soltarlo) | ◀ 130°, ▲ 99,3°, ▶ 68,7°, ▼ 38° (antes 96°, 62°, 28°) | A 50°, X 80,7°, Y 113,3° (naranja, 54 px, 96 px), B 145,9° (antes 84°, 118°, 152°) |
   | Fuera (148 px) | «+» 114°, inicio 95,5°, «−» 77°, captura 58,5° | ZR 66°, R 84,5°, L 103°, ZL 121,5° |
 
   **Desde el 2026-12-07 (Berón, 17:53: «debería poder cambiar marchas mientras me muevo, por lo cual imagino que el
@@ -145,8 +146,25 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
   cambia de marcha mientras el izquierdo la lleva con el joystick. Se cambió de sitio, no de ángulo: los mismos ocho
   sitios del anillo de fuera, así que las pruebas de solapes siguen valiendo (comprobadas de nuevo, abajo).
 
+  **Desde el 2026-12-08 (D12, Berón: «la segunda fila de botones del mando parecen tener mayor separación entre sí,
+  deben tener la misma que los de arriba de modo que no se solapen los del centro»)**: la fila de arriba (el anillo de
+  fuera) no se mueve, y su hueco entre vecinos (≈3,6 px de borde a borde, `PAD_GAP`) es el de todas las filas: los
+  ángulos de cada anillo se calculan con él (`ui/pad-layout.ts`, ley del coseno), no se escriben a mano. La cruceta y
+  A X Y B se juntan (de 34° a 30,7° entre vecinos: antes el hueco era de 8,6 px) y ▼ y B se apartan del centro: a
+  375 px pasan de 5 px entre ellos a 16 px. El sitio de Y se calcula para la Y naranja (54 px, 6 px más afuera), así
+  que encendida guarda el mismo hueco con X y B; apagada le queda algo más (≈7 px). En 0 g los anillos ya tenían ese
+  hueco; en escritorio con 0 g (radios 105 y 157) se tocaban: ahora se calculan igual, y «+» baja a 116° para no salirse
+  1–2 px por la izquierda. `ui/pad-layout.test.ts` mide en cada variante el hueco entre vecinos de cada fila y que ningún
+  botón se solape con otro (de los dos lados y con el interruptor del grimorio) ni salga de la pantalla, de 375 px a
+  1920 px, de pie y tumbado. Visto en vivo también en el espacio (Starship, cubierta 1, 0 g; pendiente de T23): con la
+  cruceta de saltos los 16 botones caben sin solaparse ni con las flechas, de pie, tumbado y en escritorio (capturas
+  0 g de abajo, rehechas); allí no sale el interruptor del grimorio (las naves no tienen grimorio). Antes y después a
+  375 px:
+
+  ![](../screenshots/mando-filas-antes-despues.png)
+
   Los ángulos se cuentan desde la derecha en sentido antihorario. Los límites: a 375 px de ancho (iPhone SE) los
-  botones de los dos lados no se tocan en el centro (por eso el anillo de dentro no baja de 28° y el de fuera de 58°), y
+  botones de los dos lados no se tocan en el centro (por eso el anillo de dentro no baja de 38° y el de fuera de 58°), y
   ninguno sale por el borde (130° y 114°). Todos son redondos y de 44 px (con cuadrados redondeados se tocaban en las
   diagonales). En 0 g la cruceta de saltos (`.zg-pad`, 168 px) ocupa el sitio de «Moverse»: los de la izquierda la
   orbitan con anillos de 114 y 166 px (sus flechas llegan a 84 px del centro) y, en horizontal, el anillo de fuera gira

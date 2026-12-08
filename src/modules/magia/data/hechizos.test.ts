@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HECHIZOS, HECHIZOS_INSECTOS, HECHIZOS_PODEROSOS_S1, TALLA, hechizoQueEnsena } from "./hechizos";
+import { HECHIZOS, HECHIZOS_ELEMENTALES, HECHIZOS_INSECTOS, HECHIZOS_PODEROSOS_S1, TALLA, hechizoQueEnsena } from "./hechizos";
 import { TALLA_HUMANA } from "../domain/talla";
 
 describe("el catálogo de hechizos", () => {
@@ -30,5 +30,28 @@ describe("el catálogo de hechizos", () => {
     expect(HECHIZOS_PODEROSOS_S1).toHaveLength(PODEROSOS.length);
     for (const p of PODEROSOS) expect(hechizoQueEnsena(p.id)?.santuario, p.id).toBe(1);
     expect(hechizoQueEnsena("orcas")?.nombre).toBe("Eco de orca");
+  });
+});
+
+describe("lo que hace cada hechizo (T31, D10: «los hechizos deben tener efecto»)", () => {
+  it("todos tienen un efecto en el mundo y uno en el duelo", () => {
+    for (const h of HECHIZOS) {
+      expect(h.mundo, h.id).toBeDefined();
+      expect(h.duelo, h.id).toBeDefined();
+    }
+  });
+  it("los que duran, duran de 10 s a 1 min; los multiplicadores de su cuerpo, moderados", () => {
+    for (const h of HECHIZOS) {
+      const m = h.mundo!;
+      if (m.tipo === "revelar" || m.tipo === "rumbo" || m.tipo === "cuerpo") {
+        expect(m.segundos, h.id).toBeGreaterThanOrEqual(10);
+        expect(m.segundos, h.id).toBeLessThanOrEqual(60);
+      }
+      if (m.tipo === "cuerpo") for (const k of [m.paso ?? 1, m.nado ?? 1]) expect(k, h.id).toBeLessThanOrEqual(2);
+    }
+  });
+  it("los elementales: cuatro, sin un maestro fijo (D1: los enseña cualquiera que los sepa)", () => {
+    expect(HECHIZOS_ELEMENTALES.map((h) => h.id)).toEqual(["fuego", "agua", "aire", "tierra"]);
+    for (const h of HECHIZOS_ELEMENTALES) expect(h.ensena).toBeUndefined();
   });
 });

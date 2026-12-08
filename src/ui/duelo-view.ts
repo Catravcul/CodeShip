@@ -1,5 +1,6 @@
 import "./duelo-amistoso.css";
 import { bloqueable, type AtaqueDef, type EstadoDuelo, type Resolucion, type Resultado } from "@modules/duelo-amistoso/domain/duelo";
+import { EFECTO_DUELO_TEXTO } from "@modules/magia/domain/efectos";
 
 /**
  * LA PANTALLA DEL DUELO AMISTOSO (docs/design/duelo-amistoso.md), común a todos los santuarios: arriba, con quién se
@@ -24,7 +25,22 @@ export const COMO_TEXTO: Readonly<Record<string, string>> = {
   "sin-premios": "No te quedan premios",
   "sin-ataque": "No viene ningún ataque",
   "ahora-no": "Ahora no: ¡viene un ataque!",
+  hechizo: "Un hechizo",
 };
+
+/** T31: lo último, en palabras (un hechizo, con su nombre y lo que hizo). */
+export function ultimoTexto(r: Resolucion): string {
+  const h = r.hechizo ? `«${r.hechizo}»` : "tu hechizo";
+  if (r.como === "hechizo" && r.efecto) return `Hechizo ${h}: ${EFECTO_DUELO_TEXTO[r.efecto]}`;
+  const base = `${r.ataque ? `${r.ataque.nombre}: ` : ""}${COMO_TEXTO[r.como] ?? r.como}`;
+  return r.efecto ? `${base} con ${h}` : base;
+}
+
+/** T31: los hechizos que duran en el duelo, en una línea (vacía si ninguno). */
+export function magiaTexto(s: EstadoDuelo): string {
+  const m = s.magia;
+  return [m.presagio ? `presagio ${m.presagio}` : "", m.escudo ? `escudo ${m.escudo}` : "", m.esquiva ? "esquiva" : ""].filter(Boolean).join(" · ");
+}
 
 const LADO: Readonly<Record<string, string>> = { izquierda: "por tu izquierda", derecha: "por tu derecha", frente: "de frente" };
 
@@ -77,7 +93,8 @@ export class DueloView {
       row("da-tension", "Su tensión", s.tension / tension0, pct(s.tension / tension0)) +
       row("da-frustra", "Frustración", s.frustracion, pct(s.frustracion)) +
       row("da-vinculo", "Vínculo", s.satisfaccion, pct(s.satisfaccion), umbral) +
-      `<div class="da-last">${ultimo ? esc(`${ultimo.ataque ? `${ultimo.ataque.nombre}: ` : ""}${COMO_TEXTO[ultimo.como] ?? ultimo.como}`) : "Entre ataques: caricia, juego, broma, alabar o un premio"} · premios ${s.premios}</div>`;
+      `<div class="da-last">${ultimo ? esc(ultimoTexto(ultimo)) : "Entre ataques: caricia, juego, broma, alabar o un premio; o un hechizo (Grimorio)"} · premios ${s.premios}</div>` +
+      (magiaTexto(s) ? `<div class="da-magia">✦ ${esc(magiaTexto(s))}</div>` : "");
     if (this.hud.innerHTML !== html) this.hud.innerHTML = html;
     this.aviso.classList.toggle("hidden", !ataque);
     if (ataque) {

@@ -1,4 +1,5 @@
 import "./action-pad.css";
+import { padLayoutCss } from "./pad-layout";
 
 /** Every button of a Nintendo Switch pair of Joy-Cons, by where it sits. */
 export type PadKey = "A" | "B" | "X" | "Y" | "R" | "ZR" | "+" | "home" | "up" | "down" | "left" | "right" | "L" | "ZL" | "-" | "capture";
@@ -91,9 +92,10 @@ export interface PadToggle {
  * transparencia»; then «deberían haber 4 botones a la derecha y 4 a la izquierda… primero crear los botones que tiene
  * la Switch y luego iremos asignándoles funcionalidad»; reglas.md §5.7). Every Joy-Con button is here, each on a ring
  * round its stick (Berón 2026-11-25: «vamos a moverlos para que orbiten los joysticks»; action-pad.css), as `LEFT` and
- * `RIGHT` place them. A button with no job yet shows only its mark, faded. Over the level's buttons another layer can
- * lie for a while (`overlay`: the grimorio's spells, T23): the level keeps setting its own beneath, and they come back
- * when the layer goes. Between the sticks, at the bottom, the grimorio's switch (`toggle`).
+ * `RIGHT` place them, at the angles of ui/pad-layout.ts (D12: every row with the same gap between neighbours). A
+ * button with no job yet shows only its mark, faded. Over the level's buttons another layer can lie for a while
+ * (`overlay`: the grimorio's spells, T23): the level keeps setting its own beneath, and they come back when the layer
+ * goes. Between the sticks, at the bottom, the grimorio's switch (`toggle`).
  */
 export class ActionPad {
   readonly el: HTMLElement;
@@ -111,6 +113,13 @@ export class ActionPad {
     this.el.className = "switch-pad";
     root.appendChild(this.el);
     document.body.classList.add("has-switch-pad");
+    // Where each button sits (D12: every row with the top row's gap), worked out once in ui/pad-layout.ts.
+    if (!document.getElementById("pad-layout")) {
+      const style = document.createElement("style");
+      style.id = "pad-layout";
+      style.textContent = padLayoutCss();
+      document.head.appendChild(style);
+    }
     this.toggleEl = document.createElement("button");
     this.toggleEl.className = "ap-toggle hidden";
     this.toggleEl.addEventListener("pointerdown", (e) => {

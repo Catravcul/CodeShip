@@ -3,6 +3,24 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-08
+
+- **Los hechizos hacen algo (T31, D10) y los elementales fuego, agua, aire y tierra (D7)**: cada hechizo del grimorio tiene
+  su efecto en el mundo (revelar con un haz de luz a integrantes y animales, medir el aire con la atmósfera estándar real,
+  el rumbo de la danza, cuidar el cuerpo, andar o nadar más deprisa) y en el duelo amistoso (presagio, escudo, esquiva,
+  calma, vínculo, descarga, aliento; el grimorio en el mando del duelo, en los santuarios 1 y 3); la energía mágica se
+  recupera al ritmo de lo saciada que está; los cuatro elementales, solo en el aire sobre el mar, con la API para que T26
+  los lance y enseñe cualquier integrante ([grimorio.md](docs/design/grimorio.md), [duelo-amistoso.md](docs/design/duelo-amistoso.md)).
+- **Mando: las dos filas con la misma separación (T33, D12)**: la cruceta y A X Y B se juntan como la fila de arriba
+  (≈3,6 px entre vecinos, antes 8,6) y ▼ y B se apartan del centro (a 375 px, de 5 px a 16 px entre ellos); los ángulos
+  los calcula `ui/pad-layout.ts` y una prueba mide huecos y solapes de 375 px a escritorio, también en 0 g; el mando
+  nuevo, visto en el espacio ([ux-acciones.md](docs/design/ux-acciones.md)).
+- **El iceberg del santuario 1, real y habitado (T30, D9)**: no era la altura, sino un modelo de caja sin camino arriba
+  y sus 4 visitantes quietos en el agua; ahora dos tabulares antárticos (30–50 m fuera del agua, paredes verticales con
+  bandas, nieve blanca, azul en la ola, grietas) con pie de hielo y rampa de nieve por un arroyo de hielo; en cada uno
+  Adelias, emperadores, petreles níveos y focas, y Doménica sube andando al varado; quedan relativos a árboles y
+  casquetes ([santuario1.md](docs/design/santuario1.md) §Icebergs).
+
 ## 2026-12-07
 
 - **Recorridos del santuario 3 al día (PX-47, PX-49, PX-51)**: siguen a T8/T16/T21: el puesto lo dirige su encargado con

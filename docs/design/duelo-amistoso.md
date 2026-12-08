@@ -59,6 +59,19 @@ otro: al elegido (en el santuario 1, ZL «A quién», con un aro rosa encima) o,
 frustrado si pasa de 0,5; si no, el menos vinculado). Gana cuando **todos** están vinculados; si uno se frustra, se va el
 juego. La pantalla enseña «vinculados n/m» y a quién va tu cariño. Prueba: `grupo.test.ts`.
 
+## Hechizos (T31)
+
+D10: «los hechizos deben tener efecto». En el duelo el mando tiene el **conmutador del grimorio** (H): abierto, los botones
+de la derecha son sus hechizos y cada uno hace lo suyo (`DueloAmistoso.hechizo(efecto, nombre)`, en un grupo
+`DueloGrupo.hechizo(efecto, objetivo, nombre)`; la tabla de qué hace cada uno, en [grimorio.md](grimorio.md) §Lo que hace
+cada hechizo): **presagio** (los tres siguientes ataques avisan ×1,6), **escudo** (los dos siguientes golpes, al 25 %),
+**esquiva** (aparta el ataque que viene, o el siguiente sin respuesta), **calma**, **vínculo**, **descarga** (un juego de
+luz que caza) y **aliento**. Se lanzan en cualquier momento, también con un ataque en el aire; los paga la energía mágica
+del grimorio y su enfriamiento, no la del duelo; el mismo seguido vale la mitad cada vez: la magia ayuda, pero se gana
+jugando. En un grupo, presagio y escudo valen contra todos; esquivar, contra lo que llega antes; calma, vínculo y descarga
+van al elegido (ZL) o al que más lo necesita. La pantalla dice «Hechizo «Eco de orca»: ves venir sus ataques…» y una línea
+violeta con lo que dura («✦ presagio 3 · escudo 2»). Prueba: `duelo.test.ts` y `grupo.test.ts` («los hechizos…»).
+
 ## La pantalla y el mando (`src/ui/duelo-view.ts`)
 
 Arriba, con quién y cuatro barras: **tu energía**, **su tensión**, **frustración** y **vínculo** (con la marca del
@@ -146,8 +159,7 @@ santuario, cada duelo se gana jugando bien y no tapeando).
 ## Pendiente
 
 - Santuario 1: el oso y la morsa con su familia cerca (madres con crías) no la defienden aún; animar a ella nadando
-  durante el duelo en el agua (se ve poco bajo la superficie); los hechizos de los poderosos aún no hacen nada propio.
-- Los hechizos aprendidos van al **grimorio** (T23, [grimorio.md](grimorio.md)) y se lanzan desde el mando, pero aún no
-  hacen nada en el duelo: usarlos como respuestas (Cold Sanctuary: «el jugador con los hechizos logra dominar a los
-  animales»).
+  durante el duelo en el agua (se ve poco bajo la superficie); los hechizos de los poderosos ya hacen lo suyo (T31).
+- Con el grimorio abierto en el duelo, las defensas (B, ◀ ▶, A) quedan bajo los hechizos: hay que volver a «Mando» para
+  bloquear o esquivar a mano.
 - Golpes con «lado arriba» (agacharse) y combos; la energía de partida desde la Forma de la tripulación.

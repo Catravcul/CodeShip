@@ -72,8 +72,83 @@ siguen moviéndola y mirando, y la izquierda sigue igual. Lo tiene quien pasa `g
 3 (con sus hechizos) y 1 (aún vacío: «Grimorio vacío: aún no conoces hechizos»); el duelo, el microcosmos y las naves
 no. Se cierra solo al cambiar de escena (un duelo, un reto, salir).
 
-**Lanzar** un hechizo de insecto hoy enseña su efecto alrededor de ella y dice lo que hace («Centinela: sabe quién
-llega y si cumple»); la talla es el único con efecto en el juego.
+**Lanzar** un hechizo enseña su efecto alrededor de ella y **hace lo suyo** en el mundo o en el duelo (abajo, T31).
+
+## Lo que hace cada hechizo (T31)
+
+> «los hechizos deben tener efecto» (Berón, 2026-12-08, D10)
+
+![Centinela marca con un haz de luz a los seres de alrededor; el rumbo de la danza, chispas hacia la misión; los cuatro
+elementales sobre el mar (fuego, agua, aire, tierra); «Eco de orca» en el duelo con el oso polar: presagio 3](../screenshots/t31-hechizos-efecto.jpg)
+
+Cada hechizo tiene dos efectos (`Hechizo.mundo` y `Hechizo.duelo`, `magia/domain/efectos.ts`), sacados de lo que hace de
+verdad la especie que lo enseña. Ficción (los números, nuestros), salvo lo que mide el aire (real).
+
+**En el mundo** (`src/grimorio-jugadora.ts`, con lo que le da cada santuario en `GrimorioEntorno`):
+
+| Efecto | Qué pasa | Hechizos |
+| --- | --- | --- |
+| revelar | un haz de luz del color del hechizo sobre cada ser (integrantes: humanos e insectos; animales) a menos de su alcance durante 15–20 s (`adapters/three/hechizo-marcas.ts`), y dice cuántos y el más cercano | Lectura del cuerpo (integrantes, 40 m), Cuerda de hormigas (120 m), Centinela (todos, 80 m), Brazo raptor (animales, 60 m); Rastro (animales, 300 m), Olfato del oso (1 km, Stirling 1988), Bigotes de morsa (30 m), Canto lejano (integrantes, 2 km), Aullido de la manada (500 m), Eco de orca (todos, 150 m) |
+| medir | el aire a su altura: presión y oxígeno como si fuera el nivel del mar (**real**: atmósfera estándar de EE. UU. de 1976, `aireA`) | Aire de las cumbres |
+| rumbo | 30 s de chispas en zigzag por el suelo hacia su misión (en el otro lugar, hacia la compuerta), con la distancia | Rumbo de la danza |
+| cuidar | una necesidad de su cuerpo (`CrewMember`): calma (`rest`), compañía (`keepCompany`), forma (`train`), y cuánto cambió | Abrigo del grupo (compañía), Pelo de abejorro y Unción (calma), Fuerza de escarabajo (forma) |
+| cuerpo | 15–20 s andando o nadando más deprisa (`FreeWalk.move` `boost`; el mayor de los activos, no se multiplican) | Resorte (andar ×1,6), Viento en los cercos (×1,3), Halterio (×1,4 y nadar ×1,2), Seis manos (×1,3 y ×1,3), Hilo de seda (nadar ×1,5), Chorro de ninfa (×2), Cernirse (×1,6) |
+| talla | crecer o volver a su tamaño (arriba) | Talla |
+| elemental | un elemental, solo en el aire sobre el mar (abajo) | Fuego, Agua, Aire, Tierra |
+
+**En el duelo amistoso** ([duelo-amistoso.md](duelo-amistoso.md) §Hechizos): el mismo conmutador del grimorio en el mando
+del duelo (`GrimorioJugadora.padDuelo`); cada hechizo, una respuesta mágica que se lanza en cualquier momento, también con
+un ataque en el aire, y que paga la energía mágica:
+
+| Efecto | Hechizos |
+| --- | --- |
+| presagio (los tres siguientes ataques avisan ×1,6; el que carga, +60 % de su aviso) | Lectura del cuerpo, Rumbo de la danza, Centinela, Viento en los cercos, Rastro, Bigotes de morsa, Eco de orca |
+| escudo (los dos siguientes golpes que entran, al 25 %) | Talla, Pelo de abejorro, Fuerza de escarabajo, Halterio, Tierra |
+| esquiva (aparta el ataque que viene, o el siguiente que llegue sin respuesta) | Resorte, Chorro de ninfa, Cernirse, Aire |
+| calma (excitación −0,3, frustración −0,25) | Abrigo del grupo, Hilo de seda, Olfato del oso, Agua |
+| vínculo (+0,15) | Cuerda de hormigas, Canto lejano, Aullido de la manada |
+| descarga (un juego de luz que caza: el doble de un juego) | Brazo raptor, Seis manos, Fuego |
+| aliento (+25 % de tu energía) | Aire de las cumbres, Unción |
+
+**La energía mágica sale del cuerpo** (Cold Sanctuary, `magic-metabolism-progression.md`): se recupera al ritmo que deja
+lo saciada que está (`ritmoDelCuerpo`: con el estómago vacío a un cuarto, bien comida al doble; nuestro), y
+`Grimorio.recargar` la llena de golpe.
+
+## Los elementales: fuego, agua, aire y tierra (T31)
+
+> «con los recién llegados de la iniciación salen juntos a enseñarles hechizos en el aire, sobre el mar: fuego, agua,
+> aire y tierra» («para evitar que afecten a la montaña») (Berón, D7); «todos los integrantes deben saber hacer todo»,
+> también enseñar hechizos (D1)
+
+`magia/domain/elementales.ts` (puro, `elementales.test.ts`) y su dibujo `adapters/three/elementales.ts`. Cada uno nace en
+las manos, vuela recto hacia donde mira quien lo lanza y se abre: el **fuego**, una bola que arde y se abre en llamarada
+(40 m de alcance, a 20 m/s); el **agua**, una esfera que se deshace en lluvia que cae al mar; el **aire**, un remolino
+que se abre en torbellino; la **tierra**, una roca que se forma despacio y cae al mar. **Solo se lanzan en el aire, sobre
+el mar** (`seguro`): todo su camino, cada 2 m, sobre agua, a 4 m o más de ella y con lo sólido de debajo a más de su radio
+y 6 m; y lo que cae de él, al mar. Si no, no se lanzan ni cuestan nada, y dice por qué («solo sobre el mar, para no
+dañar la montaña ni las islas», «sube al aire», «hay tierra en su camino»). Son hechizos del grimorio sin maestro fijo
+(`HECHIZOS_ELEMENTALES`, sin `ensena`): los enseña cualquiera que los sepa. La jugadora los lanza con el control
+gravitatorio volando sobre el mar (en el santuario 1, desde lo alto sobre el mar); su mar es `marDeMundo` (donde nada
+sólido llega a la altura del mar).
+
+**La API para T26** (los maestros que los enseñan en el aire, sobre el mar; cualquier integrante, humano o insecto):
+
+```ts
+import { ElementalesVista } from "./adapters/three/elementales";
+import { ensenar, seguro, type Lanzador } from "@modules/magia/domain/elementales";
+import { marDeMundo } from "./grimorio-jugadora";
+
+const elementales = new ElementalesVista(scene);           // una por escena; elementales.update(dt) cada fotograma
+const mar = marDeMundo((x, z) => worldAt(x, z), SEA_Y, inHall);
+const quien: Lanzador = { id: "mantis", desde: manos, rumbo: yaw, inclinacion: 0.1 }; // adelante = (−sin, −cos)
+const r = elementales.lanzar(quien, "fuego", { mar, grimorio });  // grimorio opcional: si se da, lo paga y se enfría
+if (!r.ok) r.por;                                          // "no-sobre-el-mar" | "muy-bajo" | "cerca-de-tierra" | lo del grimorio
+seguro(quien, "agua", mar);                                // ¿se puede aquí? (para elegir dónde ponerse antes)
+ensenar(grimorioDelMaestro, grimorioDelAlumno, "tierra");  // "aprendido" | "ya-lo-sabe" | "no-lo-sabe" (D1: quien lo sabe, lo enseña)
+```
+
+`elementales.vivos` da los que están en el aire (`ElementalVivo`: `fase` nace/vuela/abierto/fin, `pos`, `radio`, `caida`).
+Para que la jugadora los aprenda: `grimorio.aprender("fuego")` (en el santuario 3, `codeshipS3.grimorio.aprender`).
 
 ## Se guarda
 
@@ -85,8 +160,10 @@ energía. Una partida de antes del grimorio aprende al cargarse los hechizos de 
 
 ## Pendiente
 
-- Que los hechizos de los insectos hagan algo en el juego (en el duelo, como respuestas; en los puestos, como ayuda del
-  reto de su especie).
-- La energía mágica desde el metabolismo (comer), como en Cold Sanctuary.
+- Los hechizos como ayuda del reto de su especie en los puestos (hoy hacen lo suyo en el mundo y en el duelo).
+- La energía mágica en julios y elementos, como en Cold Sanctuary (hoy, una reserva de 0 a 1 que llena el tiempo al ritmo
+  de lo saciada que está).
+- Que un elemental toque algo (encender, apagar, mover): hoy solo se ve, y solo sobre el mar.
+- T26: los maestros enseñando los elementales en el aire, sobre el mar (la API, arriba).
 - Un grimorio común a todas las partidas de los santuarios (hoy, el de cada nivel).
 - La talla de la jugadora: su paso y sus choques a su nueva talla.

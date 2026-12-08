@@ -202,3 +202,72 @@ describe("ampliaciones para las criaturas poderosas del santuario 1 (T22, opcion
     expect(d.actuar("bloquear")).toMatchObject({ como: "bloqueado" });
   });
 });
+
+describe("los hechizos en el duelo (T31, D10: «los hechizos deben tener efecto»)", () => {
+  it("presagio: el que carga y los tres siguientes avisan con más tiempo", () => {
+    const a = new DueloAmistoso(gatito);
+    const b = new DueloAmistoso(gatito);
+    hastaAviso(a);
+    hastaAviso(b);
+    const q = b.ataque!.queda;
+    expect(b.hechizo("presagio", "Centinela")).toMatchObject({ como: "hechizo", efecto: "presagio", hechizo: "Centinela" });
+    expect(b.ataque!.queda).toBeGreaterThan(q + 0.3);
+    expect(b.estado.magia.presagio).toBe(3);
+    b.actuar("bloquear");
+    a.actuar("bloquear");
+    hastaAviso(a);
+    hastaAviso(b);
+    expect(b.ataque!.queda).toBeGreaterThan(a.ataque!.queda * 1.4);
+    expect(b.estado.magia.presagio).toBe(2);
+  });
+
+  it("escudo: los dos siguientes golpes que entran hacen mucho menos daño", () => {
+    const a = new DueloAmistoso(gatito);
+    const b = new DueloAmistoso(gatito);
+    b.hechizo("escudo");
+    hastaAviso(a);
+    hastaAviso(b);
+    a.actuar("recibir");
+    b.actuar("recibir");
+    expect(1 - b.estado.energia).toBeLessThan((1 - a.estado.energia) * 0.5);
+    expect(b.estado.magia.escudo).toBe(1);
+  });
+
+  it("esquiva: esquiva sola el ataque en el aire, o el siguiente cuando llega sin respuesta", () => {
+    const d = new DueloAmistoso(gatito);
+    hastaAviso(d);
+    expect(d.hechizo("esquiva").como).toBe("hechizo");
+    expect(d.ultimo?.como).toBe("esquivado");
+    expect(d.ataque).toBeUndefined();
+    d.hechizo("esquiva");
+    hastaAviso(d);
+    for (let i = 0; i < 60 && d.ataque; i++) d.tick(0.05);
+    expect(d.ultimo?.como).toBe("esquivado");
+  });
+
+  it("calma, vínculo, descarga y aliento: cada uno lo suyo", () => {
+    const d = new DueloAmistoso(gatito);
+    d.actuar("juego");
+    hastaAviso(d);
+    d.actuar("esquivar-derecha");
+    const s = d.estado;
+    d.hechizo("calma");
+    expect(d.estado.excitacion).toBeLessThan(s.excitacion);
+    expect(d.estado.frustracion).toBeLessThan(s.frustracion + 1e-9);
+    d.hechizo("vinculo");
+    expect(d.estado.satisfaccion).toBeGreaterThan(s.satisfaccion + 0.1);
+    const t = d.estado.tension;
+    d.hechizo("descarga");
+    expect(d.estado.tension).toBeLessThan(t);
+    const e = d.estado.energia;
+    d.hechizo("aliento");
+    expect(d.estado.energia).toBeGreaterThan(e);
+  });
+
+  it("no se gana solo con hechizos: hace falta jugar (repetidos valen la mitad cada vez)", () => {
+    const d = new DueloAmistoso(gatito);
+    for (let i = 0; i < 12; i++) d.hechizo("vinculo");
+    expect(d.estado.satisfaccion).toBeLessThan(0.5);
+    expect(d.resultado).toBeUndefined();
+  });
+});

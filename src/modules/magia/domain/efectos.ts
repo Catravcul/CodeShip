@@ -1,0 +1,162 @@
+/**
+ * LO QUE HACEN LOS HECHIZOS (T31; Berón 2026-12-08, D10: «los hechizos deben tener efecto»; docs/design/grimorio.md
+ * §Efectos). Cada hechizo del grimorio tiene dos efectos: uno **en el mundo** (`EfectoMundo`: lo que cambia alrededor de
+ * quien lo lanza o en su cuerpo) y otro **en el duelo amistoso** (`EfectoDuelo`: una respuesta mágica, la de
+ * duelo-amistoso/domain/duelo.ts `hechizo`). Como en Cold Sanctuary (`spell-genesis-and-sanctuary-progression.md`: «todo
+ * hechizo es una acción natural llevada al extremo»): cada efecto sale de lo que la especie que lo enseña hace de verdad.
+ *
+ * FICCIÓN (los números son nuestros, licencia de juego), salvo lo que mide un hechizo de medir (el aire, abajo: real).
+ * Puro: los adaptadores (src/grimorio-jugadora.ts, adapters/three/hechizo-marcas.ts) lo dibujan y lo aplican.
+ */
+import type { Elemento } from "./elementales";
+
+/** Lo que revela un hechizo de revelar: personas (los integrantes: humanos e insectos), animales o todos. */
+export type Revela = "personas" | "animales" | "seres";
+/** Lo que se cuida con un hechizo de cuidar (crew/domain/crew-member.ts): la calma, la compañía, la forma. */
+export type Cuida = "calma" | "compania" | "forma";
+
+export type EfectoMundo =
+  /** Cambia la talla de quien lo lanza (domain/talla.ts). */
+  | { readonly tipo: "talla" }
+  /** Marca a los seres de `que` a menos de `radioM` durante `segundos`, y dice cuántos y el más cercano. */
+  | { readonly tipo: "revelar"; readonly que: Revela; readonly radioM: number; readonly segundos: number }
+  /** Mide el aire donde está (la presión y el oxígeno a su altura, `aireA`). */
+  | { readonly tipo: "medir"; readonly que: "aire" }
+  /** Enseña el rumbo y la distancia a su misión durante `segundos`. */
+  | { readonly tipo: "rumbo"; readonly segundos: number }
+  /** Cuida su cuerpo: una necesidad (crew-member: descanso, compañía, ejercicio). */
+  | { readonly tipo: "cuidar"; readonly que: Cuida }
+  /** Su cuerpo, durante `segundos`: anda (`paso`) o nada (`nado`) más deprisa. */
+  | { readonly tipo: "cuerpo"; readonly paso?: number; readonly nado?: number; readonly segundos: number }
+  /** Un elemental (domain/elementales.ts): solo en el aire, sobre el mar. */
+  | { readonly tipo: "elemental"; readonly elemento: Elemento };
+
+/**
+ * Lo que hace un hechizo en el duelo amistoso (duelo-amistoso/domain/duelo.ts `hechizo`): se lanza en cualquier
+ * momento, también con un ataque en el aire; lo paga la energía mágica del grimorio, no la del duelo.
+ */
+export type EfectoDuelo =
+  /** Ve venir sus ataques: los tres siguientes avisan con más tiempo (y el que carga ahora, también). */
+  | "presagio"
+  /** Los dos siguientes golpes que entren hacen mucho menos daño. */
+  | "escudo"
+  /** Esquiva sola el ataque que viene (o el siguiente), hacia el lado bueno. */
+  | "esquiva"
+  /** La calma: baja su excitación y su frustración. */
+  | "calma"
+  /** Sube el vínculo. */
+  | "vinculo"
+  /** Un juego mágico que caza (como una luz para un gatito): descarga su tensión y la excita. */
+  | "descarga"
+  /** Recupera tu energía del duelo. */
+  | "aliento";
+
+/** Lo que dice cada efecto del duelo, para la pantalla y la tarjeta. */
+export const EFECTO_DUELO_TEXTO: Readonly<Record<EfectoDuelo, string>> = {
+  presagio: "ves venir sus ataques: avisan con más tiempo",
+  escudo: "los próximos golpes apenas te hacen daño",
+  esquiva: "esquivas sola su ataque",
+  calma: "se calma: menos excitación y frustración",
+  vinculo: "os une: sube el vínculo",
+  descarga: "un juego de luz que caza: descarga su tensión",
+  aliento: "recuperas energía",
+};
+
+// --- Los efectos en el mundo que duran (cuerpo, revelar, rumbo) -----------------------------------------------------
+
+interface Activo {
+  readonly id: string;
+  readonly ef: EfectoMundo;
+  queda: number;
+}
+
+/**
+ * Los efectos que duran sobre quien los lanzó: su paso y su nado (el mayor de los activos: no se multiplican, para que
+ * dos hechizos no la disparen), lo que revela y el rumbo. Relanzar uno lo renueva.
+ */
+export class EfectosActivos {
+  private readonly activos: Activo[] = [];
+
+  /** Empieza (o renueva) el efecto de un hechizo; los que no duran no se guardan. */
+  poner(id: string, ef: EfectoMundo): void {
+    const s = duracionDe(ef);
+    if (!(s > 0)) return;
+    const a = this.activos.find((x) => x.id === id);
+    if (a) a.queda = s;
+    else this.activos.push({ id, ef, queda: s });
+  }
+
+  tick(dt: number): void {
+    if (!(dt > 0)) return;
+    for (const a of this.activos) a.queda -= dt;
+    for (let i = this.activos.length - 1; i >= 0; i--) if (this.activos[i]!.queda <= 1e-9) this.activos.splice(i, 1);
+  }
+
+  /** Lo que se multiplica su paso andando (1 sin hechizo). */
+  get paso(): number {
+    return Math.max(1, ...this.activos.map((a) => (a.ef.tipo === "cuerpo" ? (a.ef.paso ?? 1) : 1)));
+  }
+
+  /** Lo que se multiplica su nado (1 sin hechizo). */
+  get nado(): number {
+    return Math.max(1, ...this.activos.map((a) => (a.ef.tipo === "cuerpo" ? (a.ef.nado ?? 1) : 1)));
+  }
+
+  /** Lo que revela ahora (el de mayor alcance de cada clase). */
+  get revela(): { readonly id: string; readonly que: Revela; readonly radioM: number }[] {
+    const out = new Map<Revela, { id: string; que: Revela; radioM: number }>();
+    for (const a of this.activos) {
+      if (a.ef.tipo !== "revelar") continue;
+      const o = out.get(a.ef.que);
+      if (!o || a.ef.radioM > o.radioM) out.set(a.ef.que, { id: a.id, que: a.ef.que, radioM: a.ef.radioM });
+    }
+    return [...out.values()];
+  }
+
+  /** ¿Enseña el rumbo a su misión? */
+  get rumbo(): boolean {
+    return this.activos.some((a) => a.ef.tipo === "rumbo");
+  }
+
+  /** Los activos y lo que les queda (s), para el mando o la esquina. */
+  get lista(): { readonly id: string; readonly queda: number }[] {
+    return this.activos.map((a) => ({ id: a.id, queda: a.queda }));
+  }
+}
+
+/** Lo que dura un efecto en el mundo (0: es de un momento). */
+export function duracionDe(ef: EfectoMundo): number {
+  return ef.tipo === "revelar" || ef.tipo === "rumbo" || ef.tipo === "cuerpo" ? ef.segundos : 0;
+}
+
+/** Un ser que se puede revelar: dónde está, su nombre y si es persona (integrante, humano o insecto) o animal. */
+export interface Ser {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly nombre: string;
+  readonly clase: "persona" | "animal";
+}
+
+/** Los seres de `que` a menos de `radioM` de `p` (en 3D), del más cercano al más lejano, con su distancia. */
+export function revelados<S extends Ser>(seres: readonly S[], p: { x: number; y: number; z: number }, que: Revela, radioM: number): (S & { readonly d: number })[] {
+  return seres
+    .filter((s) => que === "seres" || (que === "personas") === (s.clase === "persona"))
+    .map((s) => ({ ...s, d: Math.hypot(s.x - p.x, s.y - p.y, s.z - p.z) }))
+    .filter((s) => s.d <= radioM)
+    .sort((a, b) => a.d - b.d);
+}
+
+// --- Medir el aire (Aire de las cumbres): REAL ------------------------------------------------------------------------
+
+/**
+ * El aire a `alturaM` sobre el mar: la presión (kPa) y el oxígeno que se respira, como si al nivel del mar fuera
+ * este tanto por ciento (la fracción de O₂ no cambia, 20,95 %; baja la presión). REAL: la atmósfera estándar de EE. UU.
+ * de 1976 en la troposfera (hasta 11 km): p = 101,325 · (1 − 2,25577·10⁻⁵ · h)^5,25588 kPa.
+ */
+export const AIRE_FUENTE = "U.S. Standard Atmosphere 1976 (NOAA/NASA/USAF), troposfera; O₂ 20,95 % del aire seco";
+export function aireA(alturaM: number): { readonly kPa: number; readonly oxigenoComoMar: number } {
+  const h = Math.min(11000, Math.max(-400, alturaM));
+  const kPa = 101.325 * (1 - 2.25577e-5 * h) ** 5.25588;
+  return { kPa, oxigenoComoMar: 20.95 * (kPa / 101.325) };
+}

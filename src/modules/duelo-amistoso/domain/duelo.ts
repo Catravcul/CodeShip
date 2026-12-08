@@ -12,6 +12,8 @@
  * 1–3 minutos y obligue a mezclar defensa y cariño.
  */
 
+import type { EfectoDuelo } from "@modules/magia/domain/efectos";
+
 export type Lado = "izquierda" | "derecha" | "frente";
 
 /** Un ataque de la criatura: un golpe (se bloquea o se esquiva) o un hechizo (solo se esquiva). */
@@ -73,13 +75,23 @@ export const ACCIONES: { readonly defensa: readonly Defensa[]; readonly amistosa
 };
 
 /** Cómo acabó un ataque, o qué hizo una respuesta. */
-export type Como = "bloqueado" | "esquivado" | "recibido" | "golpe" | "sin-respuesta" | Amistosa | "sin-premios" | "sin-ataque" | "ahora-no";
+export type Como = "bloqueado" | "esquivado" | "recibido" | "golpe" | "sin-respuesta" | Amistosa | "sin-premios" | "sin-ataque" | "ahora-no" | "hechizo";
 
 export interface Resolucion {
   readonly como: Como;
   readonly ataque?: AtaqueDef;
   /** Energía que le quitó al jugador. */
   readonly dano: number;
+  /** T31: el efecto del hechizo que se lanzó (`como: "hechizo"`) y su nombre. */
+  readonly efecto?: EfectoDuelo;
+  readonly hechizo?: string;
+}
+
+/** T31: lo que queda de los hechizos que duran en el duelo (ataques con presagio, golpes con escudo, esquivas). */
+export interface MagiaDuelo {
+  readonly presagio: number;
+  readonly escudo: number;
+  readonly esquiva: number;
 }
 
 export type Resultado = "vinculada" | "cansada" | "agotada" | "frustrada";
@@ -96,6 +108,8 @@ export interface EstadoDuelo {
   /** Satisfacción y vínculo (gana al llegar al umbral con la tensión descargada). */
   readonly satisfaccion: number;
   readonly premios: number;
+  /** T31: los hechizos que duran. */
+  readonly magia: MagiaDuelo;
 }
 
 /** Las reglas (nuestro). */
@@ -118,6 +132,21 @@ export const REGLAS = {
   premios: 3,
   /** Lo que más le gusta (`CriaturaDuelo.gusta`) satisface este tanto más. */
   gusta: 1.5,
+  /**
+   * T31: los hechizos (magia/domain/efectos.ts `EfectoDuelo`), que paga la energía mágica del grimorio. Repetir el
+   * mismo seguido vale la mitad cada vez, como el cariño: la magia ayuda, pero se gana jugando.
+   */
+  magia: {
+    /** Cuántos ataques avisan con más tiempo, y cuánto más (×); el que carga ahora gana esta parte de su aviso. */
+    presagio: { n: 3, x: 1.6, ahora: 0.6 },
+    /** Cuántos golpes que entran amortigua, y lo que dejan pasar. */
+    escudo: { n: 2, deja: 0.25 },
+    calma: { excitacion: -0.3, frustracion: -0.25 },
+    vinculo: 0.15,
+    /** La descarga de un juego (`descarga.juego`) este tanto, y la excitación que sube. */
+    descarga: { x: 2, excita: 0.1 },
+    aliento: 0.25,
+  },
 } as const;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -147,6 +176,11 @@ export class DueloAmistoso {
   private actual: AtaqueDef | undefined;
   private ultimaAmistosa: Amistosa | undefined;
   private repite = 0;
+  private ultimoHechizo: EfectoDuelo | undefined;
+  private repiteHechizo = 0;
+  private presagio = 0;
+  private escudo = 0;
+  private esquiva = 0;
   resultado: Resultado | undefined;
   ultimo: Resolucion | undefined;
   readonly umbral = REGLAS.umbral;
@@ -163,7 +197,15 @@ export class DueloAmistoso {
   }
 
   get estado(): EstadoDuelo {
-    return { energia: this.energia, tension: this.tension, excitacion: this.excitacion, frustracion: this.frustracion, satisfaccion: this.satisfaccion, premios: this.premios };
+    return {
+      energia: this.energia,
+      tension: this.tension,
+      excitacion: this.excitacion,
+      frustracion: this.frustracion,
+      satisfaccion: this.satisfaccion,
+      premios: this.premios,
+      magia: { presagio: this.presagio, escudo: this.escudo, esquiva: this.esquiva },
+    };
   }
 
   /** El ataque que está cargando y cuánto le queda para golpear. */
@@ -184,8 +226,12 @@ export class DueloAmistoso {
         const n = this.criatura.ataques.length;
         this.actual = this.criatura.ataques[(this.i + this.seed - 1) % n]!;
         this.i++;
-        this.reloj = this.actual.aviso;
+        this.reloj = this.actual.aviso * this.conPresagio();
         out.push({ tipo: "aviso", ataque: this.actual });
+      } else if (this.esquiva > 0) {
+        // T31: el hechizo de esquivar la aparta sola del que llega sin respuesta.
+        this.esquiva--;
+        out.push(...this.resolver("esquivado"));
       } else out.push(...this.resolver("sin-respuesta"));
     }
     return out;
@@ -198,8 +244,50 @@ export class DueloAmistoso {
   unirse(at: AtaqueDef): boolean {
     if (this.resultado || this.actual) return false;
     this.actual = at;
-    this.reloj = at.aviso;
+    this.reloj = at.aviso * this.conPresagio();
     return true;
+  }
+
+  /** T31: con presagio, el aviso de este ataque dura más (y gasta uno). */
+  private conPresagio(): number {
+    if (this.presagio <= 0) return 1;
+    this.presagio--;
+    return REGLAS.magia.presagio.x;
+  }
+
+  /**
+   * T31: un hechizo del grimorio (magia/domain/efectos.ts `EfectoDuelo`), en cualquier momento, también con un ataque en
+   * el aire. Lo paga la energía mágica (quien lo lanza, con su grimorio); aquí solo su efecto. `nombre`: el del hechizo.
+   */
+  hechizo(ef: EfectoDuelo, nombre?: string): Resolucion {
+    if (this.resultado) return { como: "ahora-no", dano: 0 };
+    const M = REGLAS.magia;
+    this.repiteHechizo = this.ultimoHechizo === ef ? this.repiteHechizo + 1 : 0;
+    this.ultimoHechizo = ef;
+    const vale = 0.5 ** this.repiteHechizo;
+    const res: Resolucion = { como: "hechizo", efecto: ef, dano: 0, ...(nombre ? { hechizo: nombre } : {}) };
+    if (ef === "presagio") {
+      this.presagio = M.presagio.n;
+      if (this.actual) this.reloj += this.actual.aviso * M.presagio.ahora;
+    } else if (ef === "escudo") this.escudo = M.escudo.n;
+    else if (ef === "esquiva") {
+      if (this.actual) {
+        this.resolver("esquivado");
+        this.ultimo = { ...this.ultimo!, efecto: ef, ...(nombre ? { hechizo: nombre } : {}) };
+        return res;
+      }
+      this.esquiva = 1;
+    } else if (ef === "calma") {
+      this.excitacion = clamp(this.excitacion + M.calma.excitacion * vale);
+      this.frustracion = clamp(this.frustracion + M.calma.frustracion * vale);
+    } else if (ef === "vinculo") this.satisfaccion = clamp(this.satisfaccion + M.vinculo * vale);
+    else if (ef === "descarga") {
+      this.excitacion = clamp(this.excitacion + M.descarga.excita * vale);
+      this.descargar(REGLAS.descarga.juego * M.descarga.x * vale);
+    } else this.energia = clamp(this.energia + M.aliento * vale);
+    this.ultimo = res;
+    this.cierra();
+    return res;
   }
 
   /** Lo que hace el jugador. Defensa con un ataque en el aire; cariño entre ataques. */
@@ -247,7 +335,12 @@ export class DueloAmistoso {
     const R = REGLAS;
     const at = this.actual!;
     // Excitada pierde el control de su fuerza (Cold Sanctuary §4.1).
-    const dano = at.fuerza * R.dano[como] * (1 + this.excitacion * (como === "recibido" ? 0.5 : 1)) + (como === "esquivado" ? R.esfuerzo : 0);
+    let dano = at.fuerza * R.dano[como] * (1 + this.excitacion * (como === "recibido" ? 0.5 : 1)) + (como === "esquivado" ? R.esfuerzo : 0);
+    // T31: el escudo amortigua lo que entra.
+    if (this.escudo > 0 && como !== "esquivado") {
+      this.escudo--;
+      dano *= R.magia.escudo.deja;
+    }
     this.energia = clamp(this.energia - dano);
     this.descargar(R.descarga[como]);
     const atina = como === "golpe" || como === "sin-respuesta";

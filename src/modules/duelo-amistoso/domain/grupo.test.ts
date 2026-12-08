@@ -119,3 +119,28 @@ describe("el duelo amistoso con un grupo (T22; Berón 18:02: la manada entra ent
     expect(run()).toEqual(run());
   });
 });
+
+describe("los hechizos con un grupo (T31)", () => {
+  it("presagio y escudo valen para todos; el aliento llena la energía compartida", () => {
+    const g = new DueloGrupo(manada);
+    g.hechizo("presagio");
+    g.hechizo("escudo");
+    for (const m of g.miembros) expect(m.estado.magia).toMatchObject({ presagio: 3, escudo: 2 });
+    hastaAviso(g);
+    g.actuar("recibir");
+    const e = g.estado.energia;
+    g.hechizo("aliento");
+    expect(g.estado.energia).toBeGreaterThan(e);
+  });
+
+  it("esquiva: el ataque que llega antes; vínculo, al que más lo necesita (o al elegido)", () => {
+    const g = new DueloGrupo(manada);
+    hastaAviso(g);
+    const k = g.ataque!.k;
+    g.hechizo("esquiva");
+    expect(g.miembros[k]!.ultimo?.como).toBe("esquivado");
+    const r = g.hechizo("vinculo", 2);
+    expect(r.como).toBe("hechizo");
+    expect(g.miembros[2]!.estado.satisfaccion).toBeGreaterThan(0.1);
+  });
+});

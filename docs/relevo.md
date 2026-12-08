@@ -362,7 +362,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 
 ## Relevo 2026-12-08 — T24 piramide-espacio
 
-- **Rama / worktree:** `piramide-espacio` en `../codeship-piramide-espacio`, PR #@@ hacia `integracion`, sin fusionar.
+- **Rama / worktree:** `piramide-espacio` en `../codeship-piramide-espacio`, PR #83 hacia `integracion`, sin fusionar.
 - **Hecho:** D2: sin paneles; un solo cielo del pie de los muros al vértice y en el fondo del lago (Vía Láctea centrada
   en el Sol, Sagitario A\* al norte, oscuridad con estrellas); ocho murales-planeta (`muralDiscs`, discos vistos desde la
   isla) y el Sol con «Cristo cura a la gente» en la cima; retiradas las ventanas de los cuatro sistemas de T16. Docs:

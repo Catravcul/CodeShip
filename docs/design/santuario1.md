@@ -350,6 +350,54 @@ grandes para los viajes largos de los animales.
 
   ![El huevo con la cría enroscada, el nacimiento por la boquilla, la adulta en su anillo y asomándose al globo](../screenshots/s1-anaconda-t27.jpg)
 
+### Lista del 2026-12-08: los viajes de los animales y las madres que defienden (T28)
+
+Decisiones D6 y D10 de [plan-2026-12-08.md](../plan-2026-12-08.md): «los animales marinos salen del globo (antes se
+quedaban dentro, en un área pequeña: no es natural, nadan muchos km)… recorren el círculo imaginario que rodea la isla y
+los casquetes de vez en cuando; salen a respirar y saltan. Los de los casquetes y la isla se mueven entre casquetes e
+isla… ahora se pasean por los casquetes, isla y suben por los edificios-árbol hasta la cima donde se les deja comida
+especial que es su favorita y les mantiene muy saludables». «Que las madres defiendan a sus crías.» Código:
+`domain/viajes.ts` (puro: el camino con sus tramos andando, nadando, subiendo por el tronco o volando; el horario;
+bucear y respirar), `data/viajes.ts` (los datos con fuente y los caminos), `application/wildlife.ts` (los mueve),
+`data/conductas-escena.ts` (las acciones de la galería en escena) y la defensa en `fauna` ([fauna.md](fauna.md)).
+
+- **Los marinos dan la vuelta al gran círculo**: cada familia de ballenas, orcas, delfines, focas y morsas sale una vez
+  por día del santuario (una hora) de su casa (el mar del centro o el globo: baja por el eje de su boquilla), sale por
+  el canal abierto más cercano entre los casquetes (`CANALES`: 13,5°, 57,5°, 123° y 315,5°, calculados), da una vuelta
+  entera al anillo de la anaconda (`ANILLO_ANACONDA`, unos 2 km, la mitad en un sentido y la mitad en el otro) y vuelve.
+  En el mar bucean y salen a respirar como las reales (`BUCEO`): la jorobada 5 min bajo el agua (NOAA Stellwagen: «most
+  deep feeding dives last four to six minutes»), la orca menos de un minuto y una sola respiración (McRae et al. 2024),
+  la morsa de 2,7 a 7,2 min con 1–2 min arriba (USGS), la foca de Weddell 10 min (supuesto; aguanta hasta 45). Saltan
+  la ballena (una de cada tres salidas, supuesto), la orca, el delfín y el pingüino de Adelia (marsopeo); la foca y la
+  morsa no. En casa, en el mar, también bucean y respiran.
+
+  ![Una jorobada salta en el gran círculo](../screenshots/s1-t28-salto-ballena.jpg)
+
+- **Los terrestres viajan a la cima de los árboles**: cada familia (oso, renos, bueyes, liebres, zorros, lobos,
+  pingüinos, emperadores; los petreles vuelan) va una vez al día, en fila (la madre delante de su cría), a uno de los
+  dos árboles a unos 70° de su nido por el anillo, por turnos: anda por la mitad de su casquete, la isla y los
+  casquetes de al lado, cruza a nado los canales y el mar hasta la base del árbol (todas estas especies nadan de
+  verdad), entra por su puerta, sube nadando por el agua del tronco (ficción: el agua mágica, como la gente y los
+  pingüinos) y sale a la cima, donde le espera su comida favorita (`COMIDA_FAVORITA`, real: el oso, grasa de foca —
+  Stirling & McEwan 1975—; el reno, liquen de reno; la liebre y el buey, sauce ártico; el zorro, lemmings; el lobo,
+  carne de buey almizclero; el Adelia y el petrel, kril; el emperador, peces de plata). Come cuatro minutos, en corro
+  alrededor de su montón, y vuelve por el mismo camino. Los montones son modelos del catálogo (`comida-*`, grupo
+  `comida-favorita`) en el techo de cada árbol, uno por especie que va. Si el reloj salta (cargar partida), el que
+  quedó a medias vuelve a casa al momento.
+
+  ![Los renos comen liquen en la cima de Servicios](../screenshots/s1-t28-cima-renos-liquen.jpg)
+
+- **El iceberg varado, con rutinas** (pendiente de T30): sus pingüinos de Adelia bajan la rampa de nieve de tres en
+  tres cada cuarto de hora, se tiran desde el pie de hielo, dan una vuelta nadando y marsopeando y vuelven a subir; sus
+  dos focas del agua salen a descansar cinco minutos al pie de hielo y vuelven al agua.
+- **Las madres defienden a sus crías** como las reales ([fauna.md](fauna.md) §Las madres defienden): la osa se planta
+  delante del osezno y bufa a Doménica o a un macho; los bueyes forman el círculo; la morsa, la ballena, los pingüinos,
+  la zorra, la loba y el petrel, cada una a su modo; el cazador deja la cría si la guardia es fuerte.
+- **La galería en escena**: la ballena salta con la pose de «Salta y golpea con la cola», la osa amenaza con la de
+  «Defiende a las crías», el reno come con la cabeza baja… (`data/conductas-escena.ts`).
+- **No hecho**: el lomo de la anaconda sigue sin pisarse: los terrestres cruzan los canales a nado y no lo usan (está
+  por fuera de los casquetes, a 314 m, y de adulta su lomo queda unos 15 m sobre el agua: haría falta una rampa).
+
 ## Casquetes
 
 Los casquetes son la distribución de Cold Sanctuary (`PolarLandscapeBuilder.Islands`: círculos que se solapan, ficción
@@ -384,7 +432,8 @@ Ahora (`data/iceberg.ts`, con pruebas en `iceberg.test.ts`):
 
 El **varado** se recorre: sus cubiertas son suelos (`decks` del modelo) y sus paredes sólidos con el arroyo abierto;
 Doménica sale del agua al pie de hielo y sube andando (lo prueba `iceberg.test.ts`). Sus colonias merodean por la cima y
-el pie (sin ciclo de vida: no entran en la caza). El **de la deriva** no se pisa (sus suelos tendrían que moverse con
+el pie (sin ciclo de vida: no entran en la caza); desde T28 sus Adelias bajan la rampa y se tiran al agua y sus focas
+salen a descansar al pie de hielo (lista del 2026-12-08, T28). El **de la deriva** no se pisa (sus suelos tendrían que moverse con
 él); sus animales van quietos encima y viajan con él. Los dos están fuera del anillo de los árboles a la distancia que
 deja 40 m a cada tronco y 30 m a cada casquete (`clearRadius`): si la isla o los casquetes se mueven o crecen, los
 icebergs y la deriva los siguen. Capturas: [iceberg-s1-habitado.png](../screenshots/iceberg-s1-habitado.png),

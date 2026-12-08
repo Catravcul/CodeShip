@@ -1,5 +1,6 @@
 import { EAT_PER_DAY, choose, tickNeeds, type Desire, type Needs } from "../domain/desires";
 import { canHunt, effectivePower, fears, predatorPower, type Medium, type Traits } from "../domain/predation";
+import { amenazaDe, guardia, type Defensas, type Guardia } from "../domain/defensa";
 import { COURT_S, type Sex } from "../domain/mating";
 import { hash01 } from "../domain/roam";
 
@@ -31,7 +32,7 @@ export interface Agent {
   readonly estrus?: boolean;
 }
 
-export type Doing = Desire | "devorar" | "buscar" | "cortejar" | "rivalizar";
+export type Doing = Desire | "devorar" | "buscar" | "cortejar" | "rivalizar" | "defender" | "refugiarse";
 
 export interface Intent {
   readonly doing: Doing;
@@ -114,6 +115,8 @@ export class Ecosystem {
     private readonly names: Names,
     private readonly courtships: Courtships = {},
     private readonly rivalries: Rivalries = {},
+    /** T28 (Berón 2026-12-08, D10: «las madres deben defender a sus crías»): how each species' mothers do it (none: they do not). */
+    private readonly defensas: Defensas = {},
   ) {}
 
   needsOf(id: number): Needs | undefined {
@@ -139,13 +142,19 @@ export class Ecosystem {
     const here = agents.filter((a) => a.scale > 0);
     const byId = new Map(here.map((a) => [a.id, a]));
     const eaten = new Set<number>();
+    // The mothers who stand by a threatened young one (domain/defensa.ts): a hunter leaves it if her guard is too strong.
+    const guards = new Map<number, Guardia>();
+    for (const a of here) {
+      const g = amenazaDe(a, byId, here, this.defensas, this.traits);
+      if (g) guards.set(a.id, g);
+    }
     for (const a of here) {
       if (a.observer || eaten.has(a.id)) continue;
       const tr = this.traits[a.species];
       if (!tr) continue;
       const s = this.st(a.id);
       const fed = forage && s.doing === "comer" ? forage(a, ((EAT_PER_DAY + tr.hungerPerDay) * dtDays) / Math.max(1e-9, tr.hungerPerDay)) : 1;
-      s.needs = tickNeeds(s.needs, dtS, dtDays, s.doing, tr, fed);
+      s.needs = tickNeeds(s.needs, dtS, dtDays, s.doing === "defender" || s.doing === "refugiarse" ? "huir" : s.doing, tr, fed);
       const name = (sp: string) => this.names[sp] ?? sp;
       const say = (doing: Doing, verb: string, speed = 0, to?: { x: number; z: number }, other?: number) => {
         s.doing = doing;
@@ -206,7 +215,7 @@ export class Ecosystem {
         }
         case "cazar": {
           const power = effectivePower(tr, a.scale, here.filter((o) => o.id !== a.id && o.species === a.species && Math.hypot(o.x - a.x, o.z - a.z) < PACK_M).map((o) => ({ traits: tr, scale: o.scale })));
-          const prey = this.preyFor(a, tr, power, s, here, eaten, t);
+          const prey = this.preyFor(a, tr, power, s, here, eaten, t, guards);
           if (!prey) {
             // Nothing in sight: it goes looking where prey it can take lives, within its range.
             const far = this.searchFor(a, tr, power, here);
@@ -326,14 +335,50 @@ export class Ecosystem {
           say("habito", "");
       }
     }
+    // The mothers defend: each stands between her young one and the threat, her herd with her if her species does it
+    // (the musk oxen's circle); the young one keeps behind her. This wins over fleeing, grazing or going home.
+    for (const [young, g] of guards) {
+      if (eaten.has(young) || eaten.has(g.madre.id)) continue;
+      const y = byId.get(young)!;
+      const d = this.defensas[g.madre.species]!;
+      const dx = g.amenaza.x - y.x;
+      const dz = g.amenaza.z - y.z;
+      const n = Math.hypot(dx, dz) || 1;
+      const ux = dx / n;
+      const uz = dz / n;
+      const run = (id: { readonly species: string; readonly scale: number }) => (this.traits[id.species]?.runMs ?? 2) * Math.sqrt(Math.max(0.2, id.scale)) * 0.6;
+      const gap = 1.5 + 1.5 * g.madre.scale;
+      intents.set(g.madre.id, { doing: "defender", verb: d.verb, speed: run(g.madre), to: { x: y.x + ux * gap, z: y.z + uz * gap }, other: g.amenaza.id });
+      this.st(g.madre.id).doing = "defender";
+      g.grupo.forEach((o, i) => {
+        // Round the young ones, facing out: the herd's ring.
+        const a = Math.atan2(uz, ux) + ((i + 1) * 2 * Math.PI) / (g.grupo.length + 1);
+        intents.set(o.id, { doing: "defender", verb: d.verb, speed: run(o), to: { x: y.x + Math.cos(a) * gap, z: y.z + Math.sin(a) * gap }, other: g.amenaza.id });
+        this.st(o.id).doing = "defender";
+      });
+      // Once behind her it stays there (her body between it and the threat); else it runs round behind her.
+      const behind = (y.x - g.madre.x) * ux + (y.z - g.madre.z) * uz < -0.5;
+      intents.set(young, { doing: "refugiarse", verb: d.cria ?? "se esconde detrás de su madre", speed: behind ? 0 : run(y) * 1.5, ...(behind ? {} : { to: { x: g.madre.x - ux * gap * 0.6, z: g.madre.z - uz * gap * 0.6 } }), other: g.madre.id });
+      this.st(young).doing = "refugiarse";
+    }
     for (const k of kills) this.state.delete(k.prey);
     return { intents, kills, matings };
   }
 
   /** The prey it chases: the one it is after, while it lasts, or the nearest it can take within its senses. */
-  private preyFor(a: Agent, tr: Traits, power: number, s: State, here: readonly Agent[], eaten: ReadonlySet<number>, t: number): Agent | undefined {
+  private preyFor(a: Agent, tr: Traits, power: number, s: State, here: readonly Agent[], eaten: ReadonlySet<number>, t: number, guards: ReadonlyMap<number, { readonly guardia: number }> = new Map()): Agent | undefined {
+    // A young one whose mother (and her herd) stand guard strong enough is left alone (domain/defensa.ts guardia).
+    const guarded = (o: Agent) => {
+      const g = guards.get(o.id);
+      return !!g && guardia(g.guardia, power);
+    };
     if (s.chase) {
       const p = here.find((o) => o.id === s.chase!.prey);
+      if (p && guarded(p)) {
+        s.chase = undefined;
+        s.calmUntil = t + MISS_COOLDOWN_S;
+        return undefined;
+      }
       if (p && !eaten.has(p.id) && t - s.chase.since < CHASE_S && Math.hypot(p.x - a.x, p.z - a.z) < tr.senseM * 1.5) return p;
       if (p && t - s.chase.since >= CHASE_S) s.calmUntil = t + MISS_COOLDOWN_S;
       s.chase = undefined;
@@ -345,7 +390,7 @@ export class Ecosystem {
       if (o.observer || eaten.has(o.id)) continue;
       const ot = this.traits[o.species];
       const d = Math.hypot(o.x - a.x, o.z - a.z);
-      if (!ot || d >= bestD || !canHunt(tr, power, o.species, ot, o.scale, mediumOf(o), a.species)) continue;
+      if (!ot || d >= bestD || guarded(o) || !canHunt(tr, power, o.species, ot, o.scale, mediumOf(o), a.species)) continue;
       best = o;
       bestD = d;
     }

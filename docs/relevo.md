@@ -400,3 +400,20 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `codeshipS1.poderosos.superados = new Set([...])`, `irPoderoso(3)`, `poderosos.start(c.p, c.a, body)` con
   `c = poderosos.cerca(body)`, `poderosos.rapido`.
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-08 — T28 viajes-fauna-s1 (D6, D10)
+
+- **Hecho:** viajes de los marinos por el gran círculo (respirar, bucear, saltar), de los terrestres a la cima de los
+  árboles con su comida favorita, rutinas del iceberg varado, madres que defienden (en `fauna`, opcional), acciones de
+  la galería en escena, tres defensas nuevas en la galería, la liebre que boxea sentada, las hembras de cabra con sus
+  conductas. Docs: [santuario1.md](design/santuario1.md) (lista del 2026-12-08, T28), [fauna.md](design/fauna.md),
+  [morfologia.md](design/morfologia.md).
+- **Pendiente:** el lomo de la anaconda no se pisa (los terrestres no lo usan: cruzan a nado; de adulta su lomo está a
+  ~15 m sobre el agua); la anaconda sigue fuera de la galería de morfología (`gestos.ts` sin rama «serpiente»); el
+  santuario 3 no pasa `Defensas` al `Ecosystem` (una línea en su bioma, cuando T26 acabe); con varias crías en una
+  manada de bueyes los adultos del círculo cambian de sitio a veces (cada cría reparte el círculo); los animales salen
+  del techo del tronco atravesándolo (no hay trampilla); la cría de oso de un mes casi no se ve (es real: 30 cm).
+- **Cómo seguir:** `npx vitest run src/modules/sanctuary-one/domain/viajes.test.ts src/modules/sanctuary-one/data/viajes.test.ts src/modules/sanctuary-one/data/conductas-escena.test.ts src/modules/sanctuary-one/application/wildlife.test.ts src/modules/fauna`;
+  en vivo `codeshipS1.viajes` (el plan de cada animal) y `codeshipS1.wild.get(it).label`; `codeshipS1.wildT = …` salta
+  a un momento del viaje (desfase + periodo × n + retraso + duración).
+- **Procesos:** ninguno corriendo.

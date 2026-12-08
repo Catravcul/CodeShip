@@ -274,6 +274,18 @@ const BALLENA: Conducta[] = [
     momentos: momentos([[0, "Invierno, en aguas tropicales"], [3, "Nace la cría"], [4.5, "Sube a respirar"]]),
   },
   {
+    id: "defensa", especie: "ballena", categoria: "defensa", tambien: ["crianza"], nombre: "Defiende a su cría de las orcas",
+    describe: "Cuando un grupo de orcas acosa a una madre con su cría, la madre se pone entre ellas y la cría, la sube a su lomo o la arrima a su costado y da coletazos y golpes con las aletas largas; a veces acuden otras jorobadas a ayudar. Las orcas acaban yéndose.",
+    fuente: real(`${W("Humpback_whale")}; Pitman et al. 2017, Mar Mamm Sci 33:7 (las jorobadas defienden a las crías de las orcas a coletazos)`), medio: "agua", superficie: 1.0, duracion: 14,
+    reparto: [
+      actor("madre", "madre", [p(0, "nadar", [0, 0.55, 0], 0), p(3, "alerta", [0.2, 0.6, 0.3], 0.6), p(5, "coletazo", [0.3, 0.6, 0.4], 2.2), p(9, "coletazo", [0.1, 0.6, 0.5], -2.4), p(12, "nadar", [0, 0.55, 0.6], 0)]),
+      actor("cria", "cria", [p(0, "nadar", [0.14, 0.75, 0.1], 0), p(3, undefined, [-0.12, 0.78, 0.15], 0), p(5, "alerta", [-0.2, 0.8, 0.2]), p(12, "nadar", [0.1, 0.76, 0.7], 0)], { mide: 0.3, mideFuente: real(`${NOAA("humpback-whale")}: 4–4,6 m al nacer`) }),
+      actor("orca-1", "depredador", [p(0, "nadar", [2.2, 0.75, -0.5], -1.7), p(4, undefined, [0.9, 0.75, 0.3], -1.6), p(7, "alerta", [1.0, 0.75, 0.5]), p(10, "nadar", [2.6, 0.75, 1.2], 1.2), p(14, undefined, [3.6, 0.75, 2.0])], { especie: "orca" }),
+      actor("orca-2", "depredador", [p(0, "nadar", [2.4, 0.8, 0.6], -1.9), p(4, undefined, [1.1, 0.8, 1.0], -2.2), p(7, "alerta"), p(10, "nadar", [2.8, 0.8, 1.8], 1.0), p(14, undefined, [3.8, 0.8, 2.6])], { especie: "orca" }),
+    ],
+    momentos: momentos([[0, "Un grupo de orcas se acerca a la cría"], [3, "La madre se pone entre ellas y su cría"], [5, "Coletazos"], [10, "Las orcas se van"]]),
+  },
+  {
     id: "salto", especie: "ballena", categoria: "social", nombre: "Salta y golpea con la cola",
     describe: "Saltan casi enteras fuera del agua y caen de lado (breaching), y golpean el agua con la cola o las aletas: son señales que se oyen a kilómetros.",
     fuente: real(W("Humpback_whale")), medio: "agua", superficie: 1.0, duracion: 12,

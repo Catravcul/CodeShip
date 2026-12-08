@@ -9,6 +9,8 @@ import { NAMES, TRAITS } from "../data/rasgos";
 import { model } from "../data/catalog";
 import type { Instance } from "../data/layout";
 import { WATER_Y } from "../data/site";
+import { DEFENSAS_S1, type PlanViaje } from "../data/viajes";
+import { enViaje, respirar, type FaseRespira, type FaseViaje, type ModoTramo } from "../domain/viajes";
 
 /**
  * The wild animals living, day by day (Berón 2026-11-19: «¿se ha revisado que los animales cumplan sus ciclos de vida
@@ -33,6 +35,19 @@ export interface AnimalNow {
   stage?: Stage;
   act?: EthoAct;
   intent?: Intent;
+  /**
+   * T28: what its figure does now, for the gallery's actions (fauna/domain/gesto-conducta.ts accionDeConducta): the
+   * intent, its habit, or its journey's («viajar», «subir», «comer-favorita», «saltar», «respirar»).
+   */
+  haciendo?: string;
+  /** Seconds into what it does now (a jump out of the water lasts its few seconds). */
+  enAccion?: number;
+  /** In the water now (the sea, a channel crossed, a trunk), or in the air. */
+  nada?: boolean;
+  vuela?: boolean;
+  /** On a journey (data/viajes.ts): its phase and how it goes; and its breathing, under way in the sea. */
+  viaje?: { readonly fase: FaseViaje; readonly modo: ModoTramo; readonly destino: string };
+  respira?: FaseRespira;
 }
 
 const verbs = (r: Readonly<Record<string, { verb: string }>>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.verb]));
@@ -48,13 +63,15 @@ export class Wildlife {
   /** Each one's day of birth (a newborn's, once it took the place of an old or eaten one). */
   private readonly born = new Map<Instance, number>();
   private readonly ids = new Map<Instance, number>();
-  private readonly eco = new Ecosystem(TRAITS, NAMES, verbs(CORTEJOS), verbs(RIVALIDADES));
+  private readonly eco = new Ecosystem(TRAITS, NAMES, verbs(CORTEJOS), verbs(RIVALIDADES), DEFENSAS_S1);
   private readonly sex = new Map<Instance, Sex>();
   /** The day each place's animal was confirmed born (a newborn needs a pregnant female of its kind). */
   private readonly confirmed = new Map<Instance, number>();
   /** Pregnancies by species: the day each young is due. */
   private readonly pregnant = new Map<string, number[]>();
   private intents = new Map<number, Intent>();
+  /** Where Doménica is (the mothers who stand guard against her face her). */
+  private player?: { x: number; z: number };
   private since = DECIDE_S;
   private lastDay?: number;
   /** Who was eaten, by whom (the scene can tell). */
@@ -62,8 +79,11 @@ export class Wildlife {
   /** Who mated, and when. */
   readonly matings: { female: Instance; male: Instance; day: number }[] = [];
 
-  /** `animals`: the wandering instances (not the ones that swim up the trunks); `yearDay0`: the year day (0-based) of game day 0. */
-  constructor(private readonly instances: readonly Instance[], animals: readonly Instance[], private readonly yearDay0: number) {
+  /**
+   * `animals`: the wandering instances (not the ones that swim up the trunks); `yearDay0`: the year day (0-based) of
+   * game day 0; `viajes`: each one's journeys (data/viajes.ts planViajes; none: they stay home, as before T28).
+   */
+  constructor(private readonly instances: readonly Instance[], animals: readonly Instance[], private readonly yearDay0: number, private readonly viajes: ReadonlyMap<Instance, PlanViaje> = new Map()) {
     for (const it of animals) {
       this.now.set(it, { x: it.x, y: it.y, z: it.z, yaw: it.rot, moving: false, scale: it.scale ?? 1, label: it.name ?? model(it.model).label });
       this.ids.set(it, instances.indexOf(it));
@@ -126,6 +146,7 @@ export class Wildlife {
 
   /** Advances them `dt` s; `t` is the wild clock (s), `day` the game day (fractional), `player` where Doménica is. */
   step(dt: number, t: number, day: number, player?: { x: number; z: number }): void {
+    this.player = player;
     for (const [it, a] of this.now) this.live(it, a, day);
     this.since += dt;
     if (this.since >= DECIDE_S) {
@@ -136,7 +157,7 @@ export class Wildlife {
         const young = a.stage === "cria";
         const c = LIFE_CYCLES[it.life.species];
         const estrus = !!c && !!a.stage && inEstrus(day, c, this.yearDay0, a.stage);
-        agents.push({ id: this.ids.get(it)!, species: it.life.species, x: a.x, z: a.z, home: { x: w.x, z: w.z, r: w.r }, scale: a.scale / (this.base.get(it) ?? 1), young, ...(it.life.mother !== undefined ? { mother: it.life.mother } : {}), inWater: it.area === "mar", sex: this.sex.get(it)!, estrus });
+        agents.push({ id: this.ids.get(it)!, species: it.life.species, x: a.x, z: a.z, home: { x: w.x, z: w.z, r: w.r }, scale: a.scale / (this.base.get(it) ?? 1), young, ...(it.life.mother !== undefined ? { mother: it.life.mother } : {}), inWater: a.nada ?? it.area === "mar", sex: this.sex.get(it)!, estrus });
       }
       if (player) agents.push({ id: PLAYER, species: "Humano", x: player.x, z: player.z, home: { x: player.x, z: player.z, r: 1 }, scale: 1, young: false, inWater: false, observer: true });
       const r = this.eco.step(this.since, Math.max(0, day - (this.lastDay ?? day)), t, agents);
@@ -199,7 +220,18 @@ export class Wildlife {
 
   private move(it: Instance, a: AnimalNow, dt: number, t: number): void {
     if (a.scale <= 0) return;
+    if (this.travel(it, a, dt, t)) return;
     const w = it.wander!;
+    // Back from a journey cut short (the clock jumped: a game loaded, the hour changed): home at once, not walking
+    // through the air from a tree's top.
+    if (this.viajes.has(it) && (Math.hypot(a.x - w.x, a.z - w.z) > w.r + 60 || (it.area !== "mar" && Math.abs(a.y - it.y) > 3))) {
+      a.x = w.x;
+      a.z = w.z;
+      if (it.area !== "mar") a.y = it.y;
+    }
+    a.viaje = undefined;
+    a.respira = undefined;
+    a.vuela = false;
     const d = model(it.model);
     const i = this.intents.get(this.ids.get(it)!);
     const e = it.life && ETHOGRAMS[it.life.species];
@@ -213,10 +245,10 @@ export class Wildlife {
     a.label = `${name}: ${verb}`;
     let to: { x: number; z: number } = a;
     let speed = w.speed * MODE_SPEED[act.mode];
-    if (i && (i.doing === "huir" || i.doing === "cazar" || i.doing === "buscar" || i.doing === "volver" || i.doing === "aparearse" || i.doing === "rivalizar") && i.to) {
+    if (i && (i.doing === "huir" || i.doing === "cazar" || i.doing === "buscar" || i.doing === "volver" || i.doing === "aparearse" || i.doing === "rivalizar" || i.doing === "defender" || i.doing === "refugiarse") && i.to) {
       to = i.to;
       speed = i.speed;
-    } else if (i && (i.doing === "descansar" || i.doing === "devorar" || i.doing === "cortejar" || (i.doing === "rivalizar" && !i.to))) {
+    } else if (i && (i.doing === "descansar" || i.doing === "devorar" || i.doing === "cortejar" || ((i.doing === "rivalizar" || i.doing === "refugiarse" || i.doing === "defender") && !i.to))) {
       speed = 0;
     } else if ((i?.doing === "seguir" || act.mode === "seguir") && it.life?.mother !== undefined) {
       const m = this.now.get(this.instances[it.life.mother]!);
@@ -251,5 +283,111 @@ export class Wildlife {
       a.yaw = Math.atan2(dx, dz);
       a.moving = dt > 0 && (dist * k) / dt > 0.05;
     } else a.moving = false;
+    // Standing guard she faces what threatens her young one (the player, a male, a hunter).
+    if (i?.doing === "defender" && i.other !== undefined && !a.moving) {
+      const th = i.other === PLAYER ? this.player : this.now.get(this.instances[i.other]!);
+      if (th) a.yaw = Math.atan2(th.x - a.x, th.z - a.z);
+    }
+    const doing = i?.doing && i.doing !== "habito" ? i.doing : act.mode;
+    this.doing(a, doing, dt);
+    a.nada = it.area === "mar" || it.area === "mar:globo";
+    // At home in the sea it dives and comes up to breathe too (not up in the globe).
+    const plan = this.viajes.get(it);
+    if (plan?.buceo && it.area === "mar") {
+      const r = respirar(plan.buceo, t, this.ids.get(it)!);
+      const d = model(it.model).size;
+      const surf = WATER_Y + ((it.y - WATER_Y) * a.scale) / (it.scale ?? 1);
+      a.y = surf - r.hondo * plan.buceo.hondoM * 0.5 + r.salto * plan.buceo.saltoL * d.z * a.scale;
+      a.respira = r.fase;
+      if (r.fase === "salta") {
+        a.haciendo = "saltar";
+        a.enAccion = r.en;
+        a.label = `${name}: salta fuera del agua`;
+      } else if (r.fase === "respira" && !i?.verb) a.label = `${name}: sale a respirar`;
+    }
+  }
+
+  /** What it does now, and since when (a new thing starts its clock). */
+  private doing(a: AnimalNow, h: string, dt: number): void {
+    if (a.haciendo === h) a.enAccion = (a.enAccion ?? 0) + dt;
+    else {
+      a.haciendo = h;
+      a.enAccion = 0;
+    }
+  }
+
+  /**
+   * On a journey (T28, data/viajes.ts): along its way at its pace, its family in a file; in the sea, diving and coming
+   * up to breathe (and jumping); at the tree's top, eating its favourite food. False while it is at home.
+   */
+  private travel(it: Instance, a: AnimalNow, dt: number, t: number): boolean {
+    const plan = this.viajes.get(it);
+    if (!plan) return false;
+    const cada = plan.horario.cadaS;
+    const n = Math.floor((t - plan.horario.desfaseS - plan.retraso) / cada);
+    const k = ((n % plan.rutas.length) + plan.rutas.length) % plan.rutas.length;
+    const v = enViaje(plan.rutas[k]!, plan.horario, t, plan.retraso);
+    if (!v) return false;
+    const d = model(it.model).size;
+    const name = a.label.split(":")[0];
+    const destino = plan.destinos[k] ?? "";
+    let y = v.y;
+    let label: string;
+    let haciendo = v.fase === "estancia" ? "comer-favorita" : v.modo === "subir" ? "subir" : "viajar";
+    a.respira = undefined;
+    a.nada = v.modo === "nadar" || v.modo === "subir";
+    a.vuela = v.modo === "volar";
+    if (plan.buceo && v.modo === "nadar" && v.y <= WATER_Y) {
+      // Under way in the sea: its cruising depth, up to breathe, and now and then a jump.
+      const r = respirar(plan.buceo, t, this.ids.get(it)!);
+      const surf = WATER_Y - d.y * a.scale * 0.45;
+      const deep = WATER_Y - plan.buceo.hondoM;
+      y = surf + (deep - surf) * r.hondo + r.salto * plan.buceo.saltoL * d.z * a.scale;
+      a.respira = r.fase;
+      if (r.fase === "salta") haciendo = "saltar";
+      label = r.fase === "salta" ? "salta fuera del agua" : r.fase === "respira" ? "sale a respirar" : plan.tipo === "iceberg" ? "nada y pesca junto al iceberg" : "recorre el gran círculo alrededor de la isla y los casquetes";
+      if (r.fase === "salta") {
+        // The jump's own clock (a pure function of time), so its pose matches its height.
+        a.haciendo = "saltar";
+        a.enAccion = r.en;
+      }
+    } else if (plan.tipo === "mar") {
+      label = v.y > WATER_Y ? "sale del globo por su boquilla, hacia el gran círculo" : "recorre el gran círculo alrededor de la isla y los casquetes";
+    } else if (v.modo === "nadar" && v.y <= 0) {
+      // A land animal across a channel: swimming, its back at the surface.
+      y = WATER_Y - d.y * a.scale * 0.55;
+      label = v.fase === "vuelta" ? `vuelve a casa a nado desde ${destino}` : plan.tipo === "iceberg" ? "nada junto al iceberg" : `cruza a nado hacia ${destino}`;
+    } else if (v.fase === "estancia") {
+      label = plan.comida ? `come ${plan.comida.que} en la cima de ${destino}: su comida favorita` : `descansa en ${destino}`;
+    } else if (v.modo === "subir" || (v.modo === "nadar" && v.y > 0)) {
+      label = v.fase === "vuelta" ? `baja por el tronco de ${destino}` : `sube por el tronco de ${destino} hasta la cima`;
+    } else if (v.modo === "volar") {
+      label = v.fase === "vuelta" ? "vuelve volando a su colonia" : `vuela a la cima de ${destino}`;
+    } else if (plan.tipo === "iceberg") {
+      label = v.fase === "ida" && v.en < 1 ? "va hacia el agua" : v.y > WATER_Y + 2 ? "anda por la rampa de nieve del iceberg" : "anda por el pie de hielo del iceberg";
+    } else label = v.fase === "vuelta" ? `vuelve a casa desde ${destino}` : `viaja por los casquetes y la isla hacia ${destino}`;
+    if (haciendo !== "saltar") this.doing(a, haciendo, dt);
+    // Round the food, each of the family at its own place (the leader at it, the rest in a ring a body away).
+    let gx = v.x;
+    let gz = v.z;
+    if (v.fase === "estancia" && plan.puesto > 0) {
+      const ang = plan.puesto * 2.4;
+      const r = Math.max(0.8, d.z * a.scale) * (0.9 + 0.25 * (plan.puesto % 3));
+      gx += Math.cos(ang) * r;
+      gz += Math.sin(ang) * r;
+    }
+    // Towards its place on the way (close behind it: no jumps when it sets off from anywhere in its territory).
+    const far = Math.hypot(gx - a.x, y - a.y, gz - a.z);
+    const f = far > 40 ? 1 : Math.min(1, dt * 3);
+    a.x += (gx - a.x) * f;
+    a.y += (y - a.y) * (haciendo === "saltar" ? 1 : f);
+    a.z += (gz - a.z) * f;
+    // Eating, it faces its food.
+    a.yaw = v.fase === "estancia" && plan.puesto > 0 ? Math.atan2(v.x - gx, v.z - gz) : v.yaw;
+    a.moving = v.moving;
+    a.viaje = { fase: v.fase, modo: v.modo, destino };
+    a.intent = undefined;
+    a.label = `${name}: ${label}`;
+    return true;
   }
 }

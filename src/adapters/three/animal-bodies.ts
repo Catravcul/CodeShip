@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { bodyPlan, gaitHz, jointAngle, type BodyKind, type BodyPart } from "@modules/sanctuary-one/domain/animal-body";
 import type { ModelDef } from "@modules/sanctuary-one/data/catalog";
-import type { Gesto } from "@modules/fauna/domain/gesto-conducta";
+import type { AccionEscena } from "@modules/fauna/domain/gesto-conducta";
 
 /**
  * The animals of a species drawn as jointed cube bodies (domain/animal-body.ts): one InstancedMesh per body part,
@@ -70,7 +70,7 @@ export class AnimalHerd {
    * (what it does: fauna/domain/gesto-conducta.ts), if given: a bird not flying has its wings folded along its body, still
    * (Berón 2026-12-07: «a las aves las veo en el suelo aleteando»).
    */
-  pose(i: number, x: number, y: number, z: number, yaw: number, t: number, moving: boolean, scale = 1, gesto?: Gesto): void {
+  pose(i: number, x: number, y: number, z: number, yaw: number, t: number, moving: boolean, scale = 1, gesto?: AccionEscena, _tAccion = 0): void {
     const { B, J, M, q, v, s, axes } = AnimalHerd;
     q.setFromAxisAngle(axes.y, yaw);
     B.compose(v.set(x, y, z), q, s.set(scale, scale, scale));

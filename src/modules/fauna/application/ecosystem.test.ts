@@ -166,3 +166,62 @@ describe("rivalry in the rut", () => {
     expect(matings).toEqual([[1, 2]]);
   });
 });
+
+describe("las madres defienden a sus crías (T28, D10)", () => {
+  const TD: Record<string, Traits> = {
+    ...T,
+    Ox: { ...base, massKg: 300, strength: 0.9, armour: 0.8, armament: 0.3, diet: "herbivoro", medium: "tierra", runMs: 11, huntSuccess: 0 },
+    Bear: { ...base, massKg: 450, strength: 0.9, armour: 0.4, armament: 0.4, diet: "carnivoro", medium: "ambos", runMs: 11, huntSuccess: 0, eats: ["Seal"] },
+  };
+  const ND = { ...N, Ox: "un buey", Bear: "un oso" };
+  const DEF = {
+    Ox: { verb: "forma el círculo con los terneros dentro", cria: "se mete en el círculo", alcanceM: 60, enGrupo: true },
+    Bear: { verb: "se planta delante de sus oseznos y bufa", alcanceM: 40, contraObservador: true, contraMachos: true },
+  };
+
+  it("la osa se planta entre su osezno y quien se acerca (un macho o la jugadora); el osezno se esconde detrás", () => {
+    const eco = new Ecosystem(TD, ND, {}, {}, DEF);
+    const madre = agent(1, "Bear", 0, 0, { sex: "hembra" });
+    const cria = agent(2, "Bear", 1, 0, { young: true, mother: 1, scale: 0.3 });
+    const macho = agent(3, "Bear", 30, 0, { sex: "macho" });
+    const i = eco.step(0.25, 0, 0, [madre, cria, macho]).intents;
+    expect(i.get(1)).toMatchObject({ doing: "defender", verb: "se planta delante de sus oseznos y bufa", other: 3 });
+    // Between them: towards the male from her cub.
+    expect(i.get(1)!.to!.x).toBeGreaterThan(1);
+    expect(i.get(2)).toMatchObject({ doing: "refugiarse", other: 1 });
+    expect(i.get(2)!.to!.x).toBeLessThan(0);
+    // The player, close (half the reach), sets her off too; far, not.
+    const yo = agent(-1, "Human", 12, 0, { observer: true });
+    expect(new Ecosystem(TD, ND, {}, {}, DEF).step(0.25, 0, 0, [madre, cria, yo]).intents.get(1)!.doing).toBe("defender");
+    expect(new Ecosystem(TD, ND, {}, {}, DEF).step(0.25, 0, 0, [madre, cria, { ...yo, x: 35 }]).intents.get(1)!.doing).not.toBe("defender");
+  });
+
+  it("sin defensas (el santuario 3 aún no las pasa) nada cambia", () => {
+    const i = new Ecosystem(TD, ND).step(0.25, 0, 0, [agent(1, "Bear", 0, 0, { sex: "hembra" }), agent(2, "Bear", 1, 0, { young: true, mother: 1, scale: 0.3 }), agent(3, "Bear", 30, 0, { sex: "macho" })]).intents;
+    expect(i.get(1)!.doing).not.toBe("defender");
+  });
+
+  it("los bueyes forman el círculo con los terneros dentro y el lobo, solo, no se atreve con el ternero", () => {
+    const eco = new Ecosystem(TD, ND, {}, {}, DEF);
+    eco.setNeeds(9, { hunger: 1, fatigue: 0 });
+    const herd = [agent(1, "Ox", 0, 0, { sex: "hembra" }), agent(2, "Ox", 0, 0.5, { young: true, mother: 1, scale: 0.3 }), agent(3, "Ox", 4, 4), agent(4, "Ox", -4, 4), agent(5, "Ox", 0, -5)];
+    const wolf = agent(9, "Wolf", 35, 0);
+    const i = eco.step(0.25, 0, 0, [...herd, wolf]).intents;
+    expect(i.get(1)!.doing).toBe("defender");
+    for (const id of [3, 4, 5]) expect(i.get(id)!.doing, `buey ${id}`).toBe("defender");
+    expect(i.get(2)!.doing).toBe("refugiarse");
+    // The wolf does not go for the calf; over a minute it never takes it.
+    expect(i.get(9)?.other).not.toBe(2);
+    const killed: number[] = [];
+    simulate(eco, [...herd, wolf], 60, (p) => killed.push(p));
+    expect(killed).not.toContain(2);
+  });
+
+  it("una cría sola, sin su madre cerca, no tiene quien la defienda: el lobo la caza", () => {
+    const eco = new Ecosystem(TD, ND, {}, {}, DEF);
+    eco.setNeeds(9, { hunger: 1, fatigue: 0 });
+    const killed: number[] = [];
+    simulate(eco, [agent(1, "Ox", 300, 0, { sex: "hembra" }), agent(2, "Ox", 0, 0, { young: true, mother: 1, scale: 0.2 }), agent(9, "Wolf", 20, 0)], 60, (p) => killed.push(p));
+    expect(killed).toContain(2);
+  });
+});

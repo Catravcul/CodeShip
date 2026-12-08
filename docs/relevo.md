@@ -328,12 +328,24 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   del repo, un puerto de vite por agente; al fusionar, `CHANGELOG` y plan se resuelven quedándose con ambos lados y una sola
   sección del día.
 
-## Relevo 2026-12-08 21:10 — plan nuevo escrito, nada en marcha
+## Relevo 2026-12-09 02:30 — sesión principal: plan del 2026-12-08 hecho salvo T25
 
-- **Seguir por aquí:** [plan-2026-12-08.md](plan-2026-12-08.md) (decisiones D1–D12 de Berón y tareas T24–T34) y
-  [agentes.md](agentes.md) (cómo repartir y fusionar; `tools/fusionar-docs.py`).
-- No hay worktrees ni agentes; `integracion` limpia.
-- Antes de T25, preguntar a Berón la altura del panal (D3).
+- **Estado:** [plan-2026-12-08.md](plan-2026-12-08.md): T24 y T26–T34 en 🟩 (PR #80–#89). No hay worktrees ni agentes;
+  `integracion` limpia. Los relevos de cada tarea (más abajo) dicen lo que les queda.
+- **Esperando a Berón:** altura del panal (D3) antes de lanzar T25 (a 185 m como el globo del 1, en el suelo de la isla
+  o bajo el Sol de la cima); forma del globo del 1 (`GLOBO_FORMA`: globo, por defecto, pulpo o medusa) y si lo quiere al
+  doble de ancho (como está) o de volumen (`GLOBE_ESCALA = 1.26`); la pintura real de Bloch (1883) en el Sol en vez de la
+  composición propia; si vuelven las ventanas a sistemas vecinos que quitó T24; probar T32 en su iPhone (`?prueba`;
+  `?profundidad=log` si parpadea lo lejano).
+- **Sueltos para el próximo plan:** defensa de las madres en el `Ecosystem` del 3 (una línea en `biome-life.ts`); el
+  lomo de la anaconda pisable y la anaconda en la galería; trampilla en el techo de los edificios-árbol; los elementales
+  no tocan nada; en el duelo con el grimorio abierto las defensas quedan debajo; profundidad invertida en el 1 y
+  `main.ts`; bandas cian en las estaciones de la nave; el tiempo (nubes) no cambia; el iceberg a la deriva no se pisa.
+- **Ojo:** el CI tarda 4–5 h (todos los recorridos) y en `integracion` ya fallaba antes de hoy: para una tarea, correr en
+  local sus recorridos con `EXPERIENCIA_SIN_REGISTRO=1 node tools/experiencia/run.mjs PX-nn` (tras `npx vite build`); si
+  Playwright no tiene su Chromium, enlazar `/usr/bin/google-chrome` en la ruta que pide. Tras un merge, GitHub puede tardar
+  unos segundos en decir que el PR se puede fusionar (405 «merge conflicts»): reintentar.
+- **Procesos:** ninguno corriendo.
 
 ## Relevo 2026-12-08 — T31 hechizos-efecto (PR #81)
 

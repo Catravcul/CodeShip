@@ -1,4 +1,4 @@
-import { HOLLOW, NAVE } from "./montana";
+import { HOLLOW, ISLE, NAVE, ceilingAt } from "./montana";
 
 /**
  * THE ART ON THE HALL'S WALLS (docs/design/montana-hueca.md «Muros: murales en registros»; the roof's sky: cielo-nave.ts).
@@ -12,16 +12,13 @@ import { HOLLOW, NAVE } from "./montana";
  * reemplazar por pinturas de otra civilización, ¿quizás persas? ¿chinas? ¿japonesas? Lo importante es mostrar pinturas
  * relevantes del mundo que nos adentren en civilizaciones que existan o hayan existido».
  *
- * The composition (nuestro): the walls keep the station's panels (one 40 m panel a tile, `WALL_ART.panelM`). Four
- * murals a wall, each four panels wide and three high (160 × 120 m, 40–160 m over the sea), with four panels of bare wall
- * between them; each mural is three registers (40 m each, top to bottom), a scene each, as on a temple's or a tomb's
- * wall. The north wall (in front on coming in by the south gates) is all Egypt: twelve scenes of real tombs and papyri;
- * the south wall Greece (the Parthenon's frieze) and Song China (the Qingming scroll, whole, section by section over its
- * six registers: a handscroll made to be read in stretches; it replaced the Inca masonry and tocapus, which were not
- * paintings, docs/research/cielo-nave-y-pinturas.md); the east wall Mesoamerica (Bonampak, Teotihuacan); the west wall
- * the Buddhist murals of Ajanta and Dunhuang. A meander (greca) runs along the walls' top as a cornice. Whatever stands on a wall keeps its
- * place: a register or cornice stretch that would touch it is left out (`wallArt` keepOut), and its scenes go to the
- * others of its culture.
+ * The composition (nuestro; D2, 2026-12-08, «la pirámide del santuario 3 es el espacio»): no station panels any more;
+ * the murals are round, one a planet (MURAL_PLANETS, muralDiscs), orbiting the apex, where the Sun's mural is. Each
+ * planet carries the scenes of one culture in bands, as a gas giant's: Egypt (twelve scenes of real tombs and papyri) on
+ * Jupiter; the Parthenon's frieze on Saturn (the gods) and Mercury (the procession); the Qingming scroll, whole and in its
+ * order, on the Earth (it replaced the Inca masonry and tocapus, which were not paintings,
+ * docs/research/cielo-nave-y-pinturas.md); Teotihuacan on Mars, Ajanta on Venus, Dunhuang on Uranus, Bonampak on Neptune.
+ * They are all over the floors born from the walls (muros-nave.test.ts).
  */
 
 /** A sign of Gardiner's list: its code, what it shows, its sound or meaning. REAL. */
@@ -259,37 +256,192 @@ export const MURAL_SCENES: readonly MuralScene[] = [
   sc("dunhuang", "feitian-2", "Feitian con instrumentos", "Mogao, cueva 285", ["feitian", "feitian"]),
 ];
 
-/** The composition's sizes, m (nuestro). */
-export const WALL_ART = {
-  /** One wall panel (a tile of the texture). */
-  panelM: 40,
-  /** The murals' band: three registers of one panel row each, over the floors born from the walls' foot (≤ 62 m). */
-  register: { y0: 40, y1: 160 },
-  /** The registers, top first (as one reads a tomb's wall). */
-  rows: [
-    { y0: 120, y1: 160 },
-    { y0: 80, y1: 120 },
-    { y0: 40, y1: 80 },
-  ],
-  /** A mural: 4 panels wide; its first panel column on each wall (of 32), and how far it stands out (relief). */
-  plaqueCols: 4,
-  slots: [2, 10, 18, 26],
-  depth: 1.2,
-  /** Each wall's murals, left to right as one sees it from inside (walls: 0 south, 1 east, 2 north, 3 west). */
-  pattern: [
-    ["griego", "song", "song", "griego"],
-    ["maya", "teotihuacan", "teotihuacan", "maya"],
-    ["egipcio", "egipcio", "egipcio", "egipcio"],
-    ["ajanta", "dunhuang", "dunhuang", "ajanta"],
-  ] as const,
-  /** The cornice's meander, on the murals' top (over it, the sky: data/cielo-nave.ts). */
-  cornice: { h: 12, depth: 0.8 },
-  /** Room left around whatever stands on a wall. */
-  clear: 6,
+/** A point or a direction in the world. */
+export interface Vec {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/**
+ * THE MURALS AS PLANETS (D2, Berón 2026-12-08): «La pirámide del santuario 3 es el espacio. Quita las paredes con
+ * respiraderos que hay entre los murales. Los murales son redondos como planetas, al menos el doble de grandes que ahora,
+ * cada uno de su tamaño según la escala entre planetas (comprimida) y repartidos por las paredes como planetas orbitando
+ * la cima. En la cima va el mural más grande: el Sol, con Cristo curando a la gente.»
+ *
+ * The composition (nuestro): eight round murals, one a planet, and the Sun wrapping the apex. Each is a disc as seen
+ * from the island's middle (MURAL_EYE, the eye of the sky's chart too: data/cielo-nave.ts DOME), so from the island they
+ * are round wherever they fall (a wall, a face or both); painted on the hall's walls and roof, MURAL_SCALE.pullM in
+ * front of the sky. Sizes: a disc's angular radius grows with the real diameter to the power k (0.15): Jupiter is 1.7
+ * Mercuries (to scale, 29), the Sun 2.3 (to scale, 285). Orbits: each planet farther from the apex than the one before,
+ * spread round the four sides, none touching another, Sagittarius A* (on the north face) left clear; where each stands
+ * on its orbit is ours (the real places on the game's date would crowd them on one side).
+ */
+export const MURAL_EYE: Vec = { x: HOLLOW.x, y: ISLE.y, z: HOLLOW.z };
+
+export const MURAL_SCALE = {
+  /** The exponent of the compressed scale (1 would be the real one). */
+  k: 0.15,
+  /** Mercury's angular radius from the island, degrees: its disc is ~2.5 times a mural of before (160 × 120 m). */
+  mercuryDeg: 10.5,
+  /** How far in front of the walls and the roof the murals are painted, m (over the sky, data/cielo-nave.ts). */
+  pullM: 1.5,
 } as const;
 
-/** Where the hall's sky starts on the walls (data/cielo-nave.ts): just over the cornice on the murals, m over the sea. */
-export const SKY_FROM_Y = WALL_ART.register.y1 + WALL_ART.cornice.h;
+/** A planet's mural: the planet (its real diameter, Earth = 1, and colour) and the culture painted on it. */
+export interface MuralBody {
+  readonly id: string;
+  readonly name: string;
+  /** Real diameter, Earth = 1 (NASA). */
+  readonly diameter: number;
+  readonly colour: number;
+  readonly kind: ArtKind;
+  /** Its scenes (MURAL_SCENES ids), a band each (Jupiter: two a band), top first. */
+  readonly scenes: readonly string[];
+  /** Where it stands: degrees from the apex as seen from the island, and its bearing (0 east, 90 north). Ours. */
+  readonly thetaDeg: number;
+  readonly phiDeg: number;
+  /** Saturn: its rings, as wide as this many radii. */
+  readonly ring?: number;
+}
+
+export const MURAL_PLANET_SOURCE =
+  "NASA, Planetary Fact Sheet (https://nssdc.gsfc.nasa.gov/planetary/factsheet/planet_table_ratio.html): diámetros; NASA Sun Fact Sheet (https://nssdc.gsfc.nasa.gov/planetary/factsheet/sunfact.html): el Sol, 109,2 Tierras";
+
+const scenesOf = (kind: ArtKind, ids?: readonly string[]) => (ids ?? MURAL_SCENES.filter((s) => s.kind === kind).map((s) => s.id));
+/**
+ * The planets in their order from the Sun, each with its culture: Egypt (twelve scenes) on Jupiter, the biggest; the
+ * Parthenon's frieze on Saturn (the twelve gods, with its rings) and Mercury (the procession: Hermes leads it); the
+ * Qingming scroll, a city's daily life, on the Earth; Teotihuacan's red on Mars; Ajanta on Venus; Dunhuang's
+ * blue-green on Uranus; Bonampak's blue on Neptune.
+ */
+export const MURAL_PLANETS: readonly MuralBody[] = [
+  { id: "mercurio", name: "Mercurio", diameter: 0.383, colour: 0x9c9a96, kind: "griego", scenes: ["doncellas", "jinetes", "sacrificio"], thetaDeg: 39.7, phiDeg: 16.7 },
+  { id: "venus", name: "Venus", diameter: 0.949, colour: 0xe2c37a, kind: "ajanta", scenes: scenesOf("ajanta"), thetaDeg: 43.5, phiDeg: 294.9 },
+  { id: "tierra", name: "Tierra", diameter: 1, colour: 0x4f8ae0, kind: "song", scenes: scenesOf("song"), thetaDeg: 47.3, phiDeg: 196.8 },
+  { id: "marte", name: "Marte", diameter: 0.532, colour: 0xd0603a, kind: "teotihuacan", scenes: scenesOf("teotihuacan"), thetaDeg: 51, phiDeg: 112.9 },
+  { id: "jupiter", name: "Júpiter", diameter: 11.21, colour: 0xd3a06c, kind: "egipcio", scenes: scenesOf("egipcio"), thetaDeg: 54.8, phiDeg: 59.4 },
+  { id: "saturno", name: "Saturno", diameter: 9.45, colour: 0xe0c98a, kind: "griego", scenes: ["dioses-izquierda", "dioses-centro", "dioses-derecha"], thetaDeg: 58.5, phiDeg: 243.6, ring: 1.45 },
+  { id: "urano", name: "Urano", diameter: 4.01, colour: 0x9bd3dc, kind: "dunhuang", scenes: scenesOf("dunhuang"), thetaDeg: 62.2, phiDeg: 338 },
+  { id: "neptuno", name: "Neptuno", diameter: 3.88, colour: 0x5a7ae6, kind: "maya", scenes: scenesOf("maya"), thetaDeg: 66.3, phiDeg: 145.9 },
+];
+
+/**
+ * The Sun's mural at the apex, the biggest. FICCIÓN: our own composition after the Gospels' healings (Mt 4:23–24; Jn
+ * 5:1–9, the pool of Bethesda) and the way painters have shown them; no real painting could be brought in here (Berón
+ * asked for one: a public-domain one, as Carl Bloch's, can take its place with its source).
+ */
+export const SUN_MURAL = {
+  id: "sol",
+  name: "El Sol",
+  diameter: 109.2,
+  colour: 0xffc860,
+  painting: {
+    title: "Cristo cura a la gente",
+    label: "ficción" as const,
+    source:
+      "Composición nuestra según Mateo 4:23–24 y Juan 5:1–9 (el estanque de Betesda); referencias de pintura: Carl Bloch, «Cristo sana al enfermo en Betesda» (1883, dominio público, BYU Museum of Art) y Rembrandt, «La hoja de los cien florines» (c. 1648, dominio público, Rijksmuseum)",
+  },
+} as const;
+
+/** A mural's disc on the hall, as seen from MURAL_EYE: its middle, its angular radius, its shape (sx wide, sy tall). */
+export interface MuralDisc {
+  readonly id: string;
+  readonly name: string;
+  readonly thetaDeg: number;
+  readonly phiDeg: number;
+  readonly rhoDeg: number;
+  readonly sx: number;
+  readonly sy: number;
+  readonly colour: number;
+  readonly kind?: ArtKind;
+  readonly scenes: readonly string[];
+}
+
+/** A body's angular radius, degrees: Mercury's times (diameter / Mercury's)^k. */
+export const muralRadiusDeg = (diameter: number) => MURAL_SCALE.mercuryDeg * (diameter / MURAL_PLANETS[0]!.diameter) ** MURAL_SCALE.k;
+
+/** The Sun and the eight planets. */
+export function muralDiscs(): MuralDisc[] {
+  return [
+    { id: SUN_MURAL.id, name: SUN_MURAL.name, thetaDeg: 0, phiDeg: 90, rhoDeg: muralRadiusDeg(SUN_MURAL.diameter), sx: 1, sy: 1, colour: SUN_MURAL.colour, scenes: [] },
+    ...MURAL_PLANETS.map((p): MuralDisc => ({ id: p.id, name: p.name, thetaDeg: p.thetaDeg, phiDeg: p.phiDeg, rhoDeg: muralRadiusDeg(p.diameter), sx: p.ring ?? 1, sy: 1, colour: p.colour, kind: p.kind, scenes: p.scenes })),
+  ];
+}
+
+const RAD = Math.PI / 180;
+const dot = (a: Vec, b: Vec) => a.x * b.x + a.y * b.y + a.z * b.z;
+const cross = (a: Vec, b: Vec): Vec => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+const unit = (a: Vec): Vec => {
+  const l = Math.hypot(a.x, a.y, a.z);
+  return { x: a.x / l, y: a.y / l, z: a.z / l };
+};
+
+/**
+ * A disc's frame: its middle's direction, and up (towards the apex) and right as seen from the eye. The Sun, at the apex:
+ * its top towards the south, as seen by whoever comes in by the south gates and looks up (facing north, the screen's top
+ * goes past the apex, south).
+ */
+function frame(d: MuralDisc): { c: Vec; up: Vec; right: Vec } {
+  const t = d.thetaDeg * RAD;
+  const f = d.phiDeg * RAD;
+  const c: Vec = { x: Math.sin(t) * Math.cos(f), y: Math.cos(t), z: Math.sin(t) * Math.sin(f) };
+  const up = t < 1e-9 ? { x: 0, y: 0, z: -1 } : unit({ x: -c.x * c.y, y: 1 - c.y * c.y, z: -c.z * c.y });
+  return { c, up, right: cross(c, up) };
+}
+
+/** The direction from the eye of disc coordinates (u right, v up, in angular radii of the disc: 1 its body's edge). */
+export function muralDir(d: MuralDisc, u: number, v: number): Vec {
+  const { c, up, right } = frame(d);
+  const r = Math.hypot(u, v) * d.rhoDeg * RAD;
+  const b = Math.atan2(u, v);
+  const s = Math.sin(r);
+  const k = Math.cos(r);
+  return {
+    x: k * c.x + s * (Math.cos(b) * up.x + Math.sin(b) * right.x),
+    y: k * c.y + s * (Math.cos(b) * up.y + Math.sin(b) * right.y),
+    z: k * c.z + s * (Math.cos(b) * up.z + Math.sin(b) * right.z),
+  };
+}
+
+/** The disc coordinates of a direction (the inverse of muralDir), and how far out it is (1 on the disc's outline). */
+export function muralCoords(d: MuralDisc, q: Vec): { u: number; v: number; r: number } {
+  const { c, up, right } = frame(d);
+  const n = unit(q);
+  const a = Math.acos(Math.max(-1, Math.min(1, dot(n, c)))) / (d.rhoDeg * RAD);
+  const b = Math.atan2(dot(n, right), dot(n, up));
+  const u = a * Math.sin(b);
+  const v = a * Math.cos(b);
+  return { u, v, r: Math.hypot(u / d.sx, v / d.sy) };
+}
+
+/** Where a ray from the eye meets the hall's walls or roof (or its floor). */
+export function hallHit(dir: Vec): Vec {
+  const n = unit(dir);
+  const E = MURAL_EYE;
+  const inside = (t: number) => {
+    const x = E.x + n.x * t;
+    const y = E.y + n.y * t;
+    const z = E.z + n.z * t;
+    return Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z)) < NAVE.half && y < ceilingAt(x, z) && y > NAVE.bottomY;
+  };
+  let lo = 0;
+  let hi = 4 * NAVE.apexY;
+  for (let i = 0; i < 48; i++) {
+    const t = (lo + hi) / 2;
+    if (inside(t)) lo = t;
+    else hi = t;
+  }
+  return { x: E.x + n.x * lo, y: E.y + n.y * lo, z: E.z + n.z * lo };
+}
+
+/** The world point of disc coordinates: on the hall's walls or roof, MURAL_SCALE.pullM towards the eye. */
+export function muralPoint(d: MuralDisc, u: number, v: number): Vec {
+  const n = unit(muralDir(d, u, v));
+  const h = hallHit(n);
+  const k = MURAL_SCALE.pullM;
+  return { x: h.x - n.x * k, y: h.y - n.y * k, z: h.z - n.z * k };
+}
 
 /** A rectangle on a wall: `u` m along it from its first corner (as the hall's walls are drawn), `y` m over the sea. */
 export interface WallRect {
@@ -298,22 +450,6 @@ export interface WallRect {
   readonly u1: number;
   readonly y0: number;
   readonly y1: number;
-}
-
-export interface Plaque extends WallRect {
-  readonly id: string;
-  readonly kind: ArtKind;
-  /** Its register in the mural (0 top). */
-  readonly row: number;
-  /** Its scenes (MURAL_SCENES ids): one, or more side by side when registers of its culture were left out. */
-  readonly content: readonly string[];
-}
-
-export interface WallArtPlan {
-  /** The registers (each one panel row of a mural). */
-  readonly plaques: readonly Plaque[];
-  /** The cornice's stretches (along the murals' top, broken where something stands on the wall). */
-  readonly cornice: readonly WallRect[];
 }
 
 /** The four walls' corners, in the order the hall draws them (adapters/three/s3-mountain.ts), and their length. */
@@ -361,58 +497,3 @@ export function wallRectOf(box: { x0: number; x1: number; y0: number; y1: number
   return out;
 }
 
-const touches = (a: WallRect, b: WallRect, m: number) =>
-  a.wall === b.wall && a.u0 < b.u1 + m && b.u0 < a.u1 + m && a.y0 < b.y1 + m && b.y0 < a.y1 + m;
-
-/** Deal `items` over `n` bins in order: as evenly as possible, and when there are fewer items than bins, again round. */
-function deal<T>(items: readonly T[], n: number): T[][] {
-  if (n === 0 || items.length === 0) return Array.from({ length: n }, () => []);
-  if (items.length < n) return Array.from({ length: n }, (_, k) => [items[k % items.length]!]);
-  const bins: T[][] = Array.from({ length: n }, () => []);
-  items.forEach((it, i) => bins[Math.floor((i * n) / items.length)]!.push(it));
-  return bins;
-}
-
-/**
- * The murals' registers and the cornice, leaving out what touches `keepOut` (whatever stands on a wall). Every scene is
- * shown however many registers are left: a culture's scenes are dealt over its registers, top first, mural by mural.
- */
-export function wallArt(keepOut: readonly WallRect[] = []): WallArtPlan {
-  const P = WALL_ART.panelM;
-  const free = (r: WallRect) => !keepOut.some((k) => touches(r, k, WALL_ART.clear));
-  const cells: (WallRect & { kind: ArtKind; row: number; col: number })[] = [];
-  for (let wall = 0; wall < 4; wall++)
-    WALL_ART.slots.forEach((col, i) =>
-      WALL_ART.rows.forEach((y, row) => {
-        const r = { wall, u0: col * P, u1: (col + WALL_ART.plaqueCols) * P, ...y };
-        if (free(r)) cells.push({ ...r, kind: WALL_ART.pattern[wall]![i]!, row, col });
-      }),
-    );
-  const content = new Map<object, string[]>();
-  for (const kind of Object.keys(CULTURES) as ArtKind[]) {
-    const mine = cells.filter((c) => c.kind === kind);
-    const dealt = deal(MURAL_SCENES.filter((s) => s.kind === kind).map((s) => s.id), mine.length);
-    mine.forEach((c, k) => content.set(c, dealt[k]!));
-  }
-  const plaques = cells.map((cell): Plaque => {
-    const { col, ...c } = cell;
-    return { ...c, id: `${c.kind}-${c.wall}-${col}-${c.row}`, content: content.get(cell) ?? [] };
-  });
-  // The cornice: on the murals' top along each wall (the sky starts over it), cut around what stands on it.
-  const cornice: WallRect[] = [];
-  const y0 = WALL_ART.register.y1;
-  const y1 = SKY_FROM_Y;
-  for (let wall = 0; wall < 4; wall++) {
-    const cuts = keepOut
-      .filter((k) => k.wall === wall && k.y1 > y0 - WALL_ART.clear && k.y0 < y1 + WALL_ART.clear)
-      .map((k) => [k.u0 - WALL_ART.clear, k.u1 + WALL_ART.clear] as const)
-      .sort((a, b) => a[0] - b[0]);
-    let u = 0;
-    for (const [c0, c1] of cuts) {
-      if (c0 > u) cornice.push({ wall, u0: u, u1: c0, y0, y1 });
-      u = Math.max(u, c1);
-    }
-    if (u < WALL_LEN) cornice.push({ wall, u0: u, u1: WALL_LEN, y0, y1 });
-  }
-  return { plaques, cornice };
-}

@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-08
 
+- **La pirámide del santuario 3 es el espacio (T24, D2)**: sin paneles ni respiraderos; muros, techo y el fondo del lago
+  son espacio (la Vía Láctea centrada en el Sol, Sagitario A\* al norte, oscuridad con estrellas bajo el agua clara); los
+  murales de las siete culturas son ocho planetas redondos, en escala comprimida y al menos el doble que antes, que
+  orbitan la cima, y en ella el Sol con «Cristo cura a la gente» (composición nuestra); se retiran las ventanas de los
+  cuatro sistemas; 5–7 llamadas de dibujo menos ([montana-hueca.md](docs/design/montana-hueca.md)).
 - **Los hechizos hacen algo (T31, D10) y los elementales fuego, agua, aire y tierra (D7)**: cada hechizo del grimorio tiene
   su efecto en el mundo (revelar con un haz de luz a integrantes y animales, medir el aire con la atmósfera estándar real,
   el rumbo de la danza, cuidar el cuerpo, andar o nadar más deprisa) y en el duelo amistoso (presagio, escudo, esquiva,

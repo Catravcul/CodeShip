@@ -327,3 +327,10 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `node_modules`; el aislamiento automático del Agent está denegado), reglas comunes de los agentes en un archivo fuera
   del repo, un puerto de vite por agente; al fusionar, `CHANGELOG` y plan se resuelven quedándose con ambos lados y una sola
   sección del día.
+
+## Relevo 2026-12-08 21:10 — plan nuevo escrito, nada en marcha
+
+- **Seguir por aquí:** [plan-2026-12-08.md](plan-2026-12-08.md) (decisiones D1–D12 de Berón y tareas T24–T34) y
+  [agentes.md](agentes.md) (cómo repartir y fusionar; `tools/fusionar-docs.py`).
+- No hay worktrees ni agentes; `integracion` limpia.
+- Antes de T25, preguntar a Berón la altura del panal (D3).

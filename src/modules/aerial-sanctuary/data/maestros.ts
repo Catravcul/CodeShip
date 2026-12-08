@@ -68,7 +68,7 @@ export const MAESTROS: readonly MaestroDef[] = [
 export const maestroDeLeccion = (leccion: string): MaestroDef | undefined => MAESTROS.find((m) => m.lecciones.includes(leccion));
 
 /** Lo que hace a cada hora. */
-export type QueHaceMaestro = "dormir" | "desayuno" | "entrenar" | "yoga" | "clase" | "comida" | "descanso" | "cena" | "puesto";
+export type QueHaceMaestro = "dormir" | "desayuno" | "entrenar" | "yoga" | "clase" | "comida" | "descanso" | "cena" | "puesto" | "libre";
 
 /**
  * SU JORNADA (licencia: las horas son nuestras, sobre el día de la tripulación de la ISS: unas 8,5 h de sueño, ~2 h de
@@ -77,7 +77,9 @@ export type QueHaceMaestro = "dormir" | "desayuno" | "entrenar" | "yoga" | "clas
  * de los miembros (domain/roster.ts, la de las entrenadoras): entrenamiento 8–9 y 14–15, tareas 9–11, 12–14 y 15–16 y
  * comida 11–12. En las tareas cada uno va a su **puesto** del entrenamiento de astronauta si tiene turno en ese bloque
  * (data/encargados.ts); si no, prepara en su pizarra las lecciones del pulpo y la abeja. De 16 a 18 enseña a la abeja
- * (lo de T11).
+ * (lo de T11) o, si le toca, los elementales sobre el mar a los recién llegados (D7: application/clase-elementales.ts).
+ * D7 (Berón 2026-12-08: «en su tiempo libre salen a volar, explorar y jugar con los animales»): de 20 a 21:30, su tiempo
+ * libre, fuera de la montaña, en su forma de insecto (`FORMA_HUMANA`).
  */
 export const JORNADA_MAESTRO: readonly Tramo<QueHaceMaestro>[] = [
   { desde: 0, que: "dormir", label: "duerme en su rama de la glicinia" },
@@ -92,7 +94,8 @@ export const JORNADA_MAESTRO: readonly Tramo<QueHaceMaestro>[] = [
   { desde: 16, que: "clase", label: "prepara en su pizarra las lecciones del pulpo y la abeja" },
   { desde: 18, que: "yoga", label: "yoga de la tarde en su esterilla" },
   { desde: 19, que: "cena", label: "cena sentado a su mesa" },
-  { desde: 20, que: "descanso", label: "descansa sentado en su rama" },
+  { desde: 20, que: "libre", label: "tiempo libre fuera de la montaña" },
+  { desde: 21.5, que: "descanso", label: "descansa sentado en su rama" },
   { desde: 22, que: "dormir", label: "duerme en su rama de la glicinia" },
 ];
 export const JORNADA_FUENTE = fact(1, "licencia", "nuestro: las horas de la jornada de los maestros, sobre el día de la tripulación de la ISS (NASA: ~8,5 h de sueño, ~2 h de ejercicio diario, comidas juntos) y, desde T21, los bloques de tareas de la jornada de los miembros (WorkRoster de Cold Sanctuary)");
@@ -111,6 +114,28 @@ export function proporcionMaestro(id: string): Proporcion {
   const xs = bs.flatMap((b) => b.esquinas.map((e) => e[0]));
   return { ancho: (Math.max(...xs) - Math.min(...xs)) / estatura(m) };
 }
+
+/**
+ * SU FORMA HUMANA (ficción, D7, Berón 2026-12-08: «tienen forma humana por un hechizo que desactivan al salir de la
+ * montaña»; fuera son insectos normales). Dentro de la montaña son insecto-humanos (erguidos, con brazos y manos:
+ * fauna/data/morfologia/insecto-humano.ts); al salir por una compuerta deshacen el hechizo y quedan con la forma de su
+ * especie (su morfología de fauna, al mismo tamaño), y al volver lo lanzan de nuevo antes de entrar.
+ */
+export const FORMA_HUMANA = { id: "forma-humana", nombre: "Forma humana", duracionS: 1.5, realidad: "ficcion" } as const;
+
+/** Lo que hace en su tiempo libre fuera (D7): vuela alrededor de la montaña, la explora a pie o juega con sus animales. */
+export type Libre = "vuela" | "explora" | "juega";
+export const LIBRE_TEXTO: Readonly<Record<Libre, string>> = {
+  vuela: "vuela alrededor de la montaña",
+  explora: "explora la montaña a pie",
+  juega: "juega con los animales de la montaña",
+};
+/** Qué hace en su tiempo libre el día `day` (por turnos: cada día otra cosa, y no todos lo mismo). */
+export const libreDe = (id: string, day: number): Libre => {
+  const i = MAESTROS.findIndex((m) => m.id === id);
+  const k = (((i + Math.floor(day)) % 3) + 3) % 3;
+  return (["vuela", "explora", "juega"] as const)[k]!;
+};
 
 /** El maestro que guía el yoga el día `day` (por turnos). */
 export const guiaDelDia = (day: number): MaestroDef => MAESTROS[((Math.floor(day) % MAESTROS.length) + MAESTROS.length) % MAESTROS.length]!;

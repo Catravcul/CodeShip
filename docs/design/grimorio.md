@@ -147,6 +147,9 @@ seguro(quien, "agua", mar);                                // ¿se puede aquí? 
 ensenar(grimorioDelMaestro, grimorioDelAlumno, "tierra");  // "aprendido" | "ya-lo-sabe" | "no-lo-sabe" (D1: quien lo sabe, lo enseña)
 ```
 
+**Hecho en T26**: los maestros y las personas del día los enseñan a los recién llegados cada tarde en el aire sobre el mar
+([santuario3-iniciacion.md](santuario3-iniciacion.md) «La clase de elementales», `s3-clase.ts`).
+
 `elementales.vivos` da los que están en el aire (`ElementalVivo`: `fase` nace/vuela/abierto/fin, `pos`, `radio`, `caida`).
 Para que la jugadora los aprenda: `grimorio.aprender("fuego")` (en el santuario 3, `codeshipS3.grimorio.aprender`).
 
@@ -164,6 +167,5 @@ energía. Una partida de antes del grimorio aprende al cargarse los hechizos de 
 - La energía mágica en julios y elementos, como en Cold Sanctuary (hoy, una reserva de 0 a 1 que llena el tiempo al ritmo
   de lo saciada que está).
 - Que un elemental toque algo (encender, apagar, mover): hoy solo se ve, y solo sobre el mar.
-- T26: los maestros enseñando los elementales en el aire, sobre el mar (la API, arriba).
 - Un grimorio común a todas las partidas de los santuarios (hoy, el de cada nivel).
 - La talla de la jugadora: su paso y sus choques a su nueva talla.

@@ -53,9 +53,9 @@ describe("su hechizo de talla (T23: magia/domain/talla.ts)", () => {
       expect(e.hechizo.ensena).toBe(e.id);
     }
   });
-  it("encogido, cada encargado pasa por la puerta de la sala de cada puesto suyo y cabe bajo su techo", () => {
+  it("encogido, cada encargado pasa por la puerta de la sala de cada puesto (D1: los puestos rotan) y cabe bajo su techo", () => {
     for (const e of ENCARGADOS)
-      for (const post of puestosDe(e)) {
+      for (const post of POSTS.map((p) => p.n)) {
         const st = stageFor(L, post);
         if (!st || !st.room.startsWith("entrenamiento:")) continue;
         const d = roomDoor(st.room.slice("entrenamiento:".length))!;

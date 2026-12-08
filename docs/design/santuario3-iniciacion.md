@@ -27,6 +27,38 @@ duelo), **acompañamiento** (al superar un puesto, su encargado acepta el duelo 
 paso). Para pasar al santuario 4 hay que superar a los 17 en su **duelo amistoso** ([duelo-amistoso.md](duelo-amistoso.md)); en modo
 historia Doménica sigue al 6 por el lanzamiento, como antes.
 
+Desde D1 (Berón 2026-12-08: «todos los integrantes saben hacer todo… las entrenadoras humanas no son ayudantes, son
+iguales») cada puesto lo dirigen juntos un insecto y una persona, y **los puestos rotan cada día**
+([santuario3-puestos.md](santuario3-puestos.md) «Los puestos rotan»): la lista de tareas dice que rotan; quién está hoy, la
+máquina del puesto y Misiones.
+
+## La clase de elementales sobre el mar (D7 y D1, T26)
+
+> Berón, 2026-12-08 (D7): «Con los recién llegados de la iniciación salen juntos a enseñarles hechizos en el aire, sobre
+> el mar: fuego, agua, aire y tierra» («para evitar que afecten a la montaña»). D1: «todos los integrantes deben saber
+> hacer todo», también enseñar hechizos.
+
+Cada tarde, **de 16 a 18** (la hora libre de los miembros y la de clase de los maestros), **cuatro integrantes** del día,
+uno por elemento, salen de la montaña con los recién llegados (`application/clase-elementales.ts`): por turnos entre los
+17 insectos y las 16 personas, uno y otro (el día 0, la mosca de la fruta el fuego, Karen el agua, la langosta el aire y Julian la
+tierra; cada día los cuatro siguientes). Los insectos salen con su jornada (cruzan una compuerta y fuera deshacen su hechizo de forma humana:
+[maestros-s3.md](maestros-s3.md) «Fuera de la montaña»); las personas vuelan con el control de gravedad, como ella, por la
+compuerta si estaban en la nave, y vuelven al acabar (`s3-clase.ts`).
+
+- **Dónde**: en el aire, **50 m sobre el mar**, en el sitio más cerca de la compuerta sur donde cada uno, desde su sitio
+  del corro (un corro de 40 m de radio, cada uno mirando mar adentro), lanza cualquiera de los cuatro sin acercarse a
+  tierra (`claseSobreElMar`, con `seguro` de la magia: [grimorio.md](grimorio.md) §Elementales). Un haz lo marca mientras a
+  ella le falte alguno de los cuatro; al empezar, un aviso dice quiénes enseñan.
+- **Cómo**: cada uno lanza su elemental mar adentro, por turnos (uno cada 2 s, cada uno cada 8 s): la bola de fuego que
+  se abre en llamarada, el agua que cae en lluvia, el torbellino, la roca que cae al mar. Las personas, con los brazos
+  delante al lanzar.
+- **Aprender**: si ella está en la clase (a menos de 160 m de su centro) cuando uno lanza, se lo enseña (`ensenar`, de
+  su grimorio al de ella; D1: todos saben los cuatro): «La libélula te enseña «Fuego»…». Desde entonces lo lanza desde
+  su grimorio, en el aire sobre el mar.
+
+Ficción (nuestro): las horas, el corro, el turno y la distancia. Pruebas: `clase-elementales.test.ts`, `maestros.test.ts`
+(«la clase de elementales»), inventario §10d.
+
 ## Respuestas cortas
 
 - **Formación real**:

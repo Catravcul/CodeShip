@@ -22,11 +22,14 @@ import { launchHandover, HANDOVER_LEVEL } from "@modules/saves/domain/launch-han
 import { TRAINERS, trainerById } from "@modules/aerial-sanctuary/data/trainers";
 import { ENCARGADOS, Nombre, RECEPCION, aNombre, encargadoById, encargadosDePuesto, type Encargado } from "@modules/aerial-sanctuary/data/encargados";
 import { encargadoDe, dueloEn, papelDe, progresoInsectos } from "@modules/aerial-sanctuary/application/encargados";
+import { diaDelReloj, encargadoDelDia, encargadosDelDia, entrenadoraDelDia, entrenadorasDelDia } from "@modules/aerial-sanctuary/application/rotacion";
+import { claseSobreElMar } from "@modules/aerial-sanctuary/application/clase-elementales";
+import { S3Clase } from "./s3-clase";
 import { dueloDe } from "@modules/aerial-sanctuary/data/duelos-insectos";
 import { DueloAmistoso, type Accion } from "@modules/duelo-amistoso/domain/duelo";
 import type { EfectoDuelo } from "@modules/magia/domain/efectos";
 import { DueloView } from "./ui/duelo-view";
-import type { SitioPuesto } from "@modules/aerial-sanctuary/application/maestros";
+import type { Fuera, SitioPuesto } from "@modules/aerial-sanctuary/application/maestros";
 import { sitioDePuesto } from "@modules/aerial-sanctuary/application/sitio-puesto";
 import { EncargadoFigura } from "./adapters/three/s3-encargado-figura";
 import { helperSpot } from "./adapters/three/s3-stage";
@@ -408,7 +411,8 @@ function openMissions(): void {
     steps: tasks.map((t, i) => {
       const m = machineOfTask(t);
       const post = Number(t.id.replace("s3-puesto-", ""));
-      const enc = t.id === LAUNCH_TASK ? "" : encargadosDePuesto(post).map((e) => e.nombre).join(" y ");
+      // D1: who directs it today (the posts rotate every day).
+      const enc = t.id === LAUNCH_TASK ? "" : encargadosDelDia(dia()).filter((e) => e.shift.manana === post || e.shift.mediodia === post).map((e) => e.nombre).join(" y ");
       return { icon: t.id === LAUNCH_TASK ? "🛰️" : POST_ICON[post] ?? "•", text: t.title.replace(/^\d+\. /, ""), detail: m ? `${islandById.get(m.island)!.name} · ${m.label}${enc ? ` · encargados: ${enc}` : ""}` : undefined, at: m ? toPlan(m) : undefined, state: states[i]! };
     }),
     me: toPlan(body),
@@ -474,13 +478,17 @@ const areasWindow = new AreasWindow(root, {
   people: () => [
     ...crowd.positions().map((q) => {
       const t = trainerById(q.id);
-      return { id: q.id, name: t.name, desc: `${encargadosDePuesto(t.shift.manana ?? t.shift.mediodia ?? 0).length ? "Ayudante · " : ""}${t.trade}${q.flying ? " · volando" : q.there ? "" : " · de camino"}`, at: mapPoint(q, t.base) };
+      const hoy = entrenadoraDelDia(q.id, dia())!.shift;
+      const turno = [hoy.manana, hoy.mediodia].filter((x): x is number => x !== undefined);
+      const enClase = clase?.estado(dia()).personas.find((x) => x.id === q.id);
+      // D1: an integrant like the insects (no «ayudante»), her post today (they rotate); D7: teaching over the sea.
+      return { id: q.id, name: t.name, desc: `Integrante · ${t.trade.split(":")[0]}${turno.length ? ` · hoy, puesto ${[...new Set(turno)].join(" y ")}` : ""}${enClase ? " · enseña los elementales sobre el mar" : q.flying ? " · volando" : q.there ? "" : " · de camino"}`, at: mapPoint(q, t.base) };
     }),
     // T21: the 17 giant insects, the sanctuary's encargados (members with their role and their day).
     ...biome.maestros.last.map((h) => {
       const e = encargadoById(h.id)!;
       const at = h.oculto && h.post !== undefined ? stages.get(h.post)?.trainer : undefined;
-      return { id: `insecto:${h.id}`, name: Nombre(e), desc: `${papelDe(e)} · ahora: ${h.label.split(": ").slice(1).join(": ")}${superados.has(e.id) ? " · ✓ superado" : ""}`, at: at ? mapPoint(at, "glaciar") : mapPoint(h, "entrenamiento") };
+      return { id: `insecto:${h.id}`, name: Nombre(e), desc: `${papelDe(encargadoDelDia(e.id, dia()) ?? e)} · ahora: ${h.label.split(": ").slice(1).join(": ")}${superados.has(e.id) ? " · ✓ superado" : ""}`, at: at ? mapPoint(at, "glaciar") : mapPoint(h, h.fuera ? "bioma" : "entrenamiento") };
     }),
   ],
   goPerson: (id) => goToTrainer(id),
@@ -491,7 +499,9 @@ function goToTrainer(id: string): void {
     const h = biome.maestros.last.find((x) => x.id === id.slice(8));
     const at = h?.oculto && h.post !== undefined ? stages.get(h.post)?.trainer : h;
     const p = at && nearestPoint(L.graph, at);
-    if (p && h) goTo(p.id, Nombre(encargadoById(h.id)!), h.oculto ? "glaciar" : "entrenamiento", "el Mapa");
+    // D7: out of the mountain (its free time, the class over the sea), to the way point nearest it, on its island.
+    const isla = h?.fuera ? (L.islands.find((i) => i.id === p?.id.split(":")[0])?.id ?? "bioma") : h?.oculto ? "glaciar" : "entrenamiento";
+    if (p && h) goTo(p.id, Nombre(encargadoById(h.id)!), isla, "el Mapa");
     return;
   }
   const q = crowd.positions().find((r) => r.id === id);
@@ -555,6 +565,8 @@ caption.setAttribute("role", "status");
 root.appendChild(caption);
 /** The board hour now (a new game starts at 9:00; one hour is one real minute). */
 const hour = () => boardHour(days);
+/** The day of the board clock (changes at midnight): the posts rotate every day (D1, application/rotacion.ts). */
+const dia = () => diaDelReloj(days);
 const passed = new Set<number>();
 /** The giant insects she has surpassed (passed each one's exam at its post; T21, data/encargados.ts). */
 const superados = new Set<string>();
@@ -569,6 +581,51 @@ abeja.wire(openChallenge, say);
 biome.maestros.alumna = () => abeja.pendiente();
 // T21: the maestros are the posts' encargados; in their task blocks each goes to its post (application/maestros.ts).
 biome.maestros.vida.puestoEn = sitioPuesto;
+// D7: out of the mountain they are insects: their free time outside and the class over the sea (application/maestros.ts Fuera).
+const marFuera = marDeMundo((x, z) => worldAt(x, z, 0), SEA_Y, inHall);
+const fueraPlan = planFuera();
+biome.maestros.vida.fuera = fueraPlan;
+/**
+ * What is out of the mountain for the maestros (D7), on the islands' coordinates: the gates (their mouth in the hall,
+ * up over its dock, and outside before the mountain's face), places of the mountain to walk, the sky round its summit,
+ * the ground, the mountain's animals (where they are now) and the class's place over the sea (the nearest to the south
+ * gate where every element is safe: application/clase-elementales.ts).
+ */
+let animalesEn: { clock: number; list: readonly { x: number; y: number; z: number }[] } = { clock: -1, list: [] };
+function planFuera(): Fuera & { readonly salidas: readonly { dentro: { x: number; y: number; z: number }; fuera: { x: number; y: number; z: number } }[] } {
+  const salidas = L.hollow.gates.map((g) => ({ dentro: { x: g.in.x, y: g.in.y + 25, z: g.in.z + 40 }, fuera: { x: g.out.x, y: g.out.y + 25, z: g.out.z - 45 } }));
+  const C = BIOME_ISLAND.centre.value;
+  const isl = L.islands.find((i) => i.id === "bioma")!.rect;
+  const sitios: { x: number; y: number; z: number }[] = [];
+  // Places of the mountain, from its foot to high up, spread over it (on land, out of its gates' way).
+  for (let k = 0; sitios.length < 14 && k < 400; k++) {
+    const a = k * 2.399963;
+    const r = 120 + ((k * 53) % 520);
+    const x = C.x + Math.sin(a) * r;
+    const z = C.z + Math.cos(a) * r;
+    if (x < isl.x0 || x > isl.x1 || z < isl.z0 || z > isl.z1 || marFuera.agua(x, z) !== undefined) continue;
+    const y = marFuera.suelo(x, z);
+    if (y < SEA_Y + 8 || salidas.some((g) => Math.hypot(g.fuera.x - x, g.fuera.z - z) < 60)) continue;
+    sitios.push({ x, y, z });
+  }
+  const top = marFuera.suelo(PEAK.x, PEAK.z);
+  const sur = salidas[0]?.fuera ?? { x: C.x, y: 0, z: C.z };
+  return {
+    salidas,
+    sitios,
+    cielo: { x: PEAK.x, y: Math.max(top * 0.6, 120), z: PEAK.z, r: 520 },
+    suelo: (x, z) => marFuera.suelo(x, z),
+    // The mountain's animals, once a frame (17 maestros ask).
+    animales: () => {
+      if (animalesEn.clock !== clock) animalesEn = { clock, list: biome.real.poses().filter((q) => !q.hidden) };
+      return animalesEn.list;
+    },
+    ...(() => {
+      const c = claseSobreElMar(sur, marFuera);
+      return c ? { clase: c } : {};
+    })(),
+  };
+}
 
 // --- Going somewhere -------------------------------------------------------------------------------------------------
 function stop(why?: string): void {
@@ -917,12 +974,23 @@ function openChallenge(chore: Chore, beat: (index: number, part: number) => void
 
 // --- The training posts' challenges (application/stations.ts) --------------------------------------------------------
 /** Who gives post `post`'s challenge now: the trainer on shift there, if any (else the post waits for the next shift). */
-const trainerOf = (post: number) => trainerFor(TRAINERS, post, hour());
-/** «Sin turno ahora: el siguiente empieza a las 12:00, con el escarabajo pelotero (ayuda Fausto)». */
+const trainerOf = (post: number) => trainerFor(entrenadorasDelDia(dia()), post, hour());
+/**
+ * The next shift at a post: today's, or (past the last one) tomorrow's, with tomorrow's people (D1: the posts rotate at
+ * midnight, application/rotacion.ts).
+ */
+function nextShiftAt(post: number): { at: number; id: string; dia: number } | undefined {
+  const h = hour();
+  const hoy = nextShift(entrenadorasDelDia(dia()), post, h);
+  if (hoy && hoy.at < 24) return { ...hoy, dia: dia() };
+  const man = nextShift(entrenadorasDelDia(dia() + 1), post, 0);
+  return man && { at: man.at + 24, id: man.id, dia: dia() + 1 };
+}
+/** «Sin turno ahora: el siguiente empieza a las 12:00, con el escarabajo pelotero y Fausto». */
 function pauseText(post: number): string {
-  const next = nextShift(TRAINERS, post, hour());
-  const e = next && encargadoDe(post, next.at + 1e-6);
-  const when = next ? `el siguiente empieza a las ${clockText(next.at)}${next.at >= 24 ? " de mañana" : ""}, con ${e ? `${e.nombre} (ayuda ${trainerById(next.id).name})` : trainerById(next.id).name}` : "nadie tiene turno aquí";
+  const next = nextShiftAt(post);
+  const e = next && encargadoDe(post, (next.at % 24) + 1e-6, next.dia);
+  const when = next ? `el siguiente empieza a las ${clockText(next.at)}${next.at >= 24 ? " de mañana" : ""}, con ${e ? `${e.nombre} y ${trainerById(next.id).name}` : trainerById(next.id).name}` : "nadie tiene turno aquí";
   return `Sin turno a las ${clockText(hour())}: ${when}. Mientras, puede comer, descansar o hacer otras tareas`;
 }
 let stageTrainer: string | undefined;
@@ -972,10 +1040,10 @@ const DUELO_PAD: readonly { letter: "A" | "B" | "X" | "Y" | "L" | "R" | "ZR" | "
 const HER_ANSWER: Readonly<Record<string, string>> = { bloquear: "brace", recibir: "reach", caricia: "reach-one", juego: "stand-hands", broma: "arms-up", alabar: "arms-up", premio: "reach-one" };
 function startDuelo(m: MachineDef): void {
   const post = m.post!;
-  const d0 = dueloEn(post, hour(), passed, superados);
+  const d0 = dueloEn(post, hour(), passed, superados, dia());
   if (d0.kind !== "listo") return say(dueloText(d0), 6);
   const who = trainerOf(post);
-  if (!who || !crowd.atPost(who, post)) return say("La ayudante de turno viene de camino: el duelo, cuando llegue", 4);
+  if (!who || !crowd.atPost(who, post)) return say(`${who ? trainerById(who).name : "Quien dirige el puesto con el insecto"} viene de camino: el duelo, cuando llegue`, 4);
   const c = dueloDe(d0.e.id)!;
   const fig = encargadoFig(d0.e, !!sitioPuesto(post)?.fuera);
   // Face to face, 2,4 m apart, towards where it stands at its post.
@@ -1122,8 +1190,8 @@ function startPost(m: MachineDef): void {
   const who = trainerOf(post);
   if (!who) return say(pauseText(post), 6);
   const t = trainerById(who);
-  if (!crowd.atPost(who, post)) return say(`${t.name}, la ayudante de turno, viene de camino y prepara la sala: llega en ${duration(crowd.etaS(who))}`, 5);
-  const e = encargadoDe(post, hour());
+  if (!crowd.atPost(who, post)) return say(`${t.name}, de turno, viene de camino y prepara la sala: llega en ${duration(crowd.etaS(who))}`, 5);
+  const e = encargadoDe(post, hour(), dia());
   mode = { kind: "reto", what: st.chore.id };
   stageTrainer = who;
   const helper = crowd.lend(who, true);
@@ -1422,7 +1490,7 @@ function renderCard(): void {
   const who = ready ? trainerOf(m!.post!) : undefined;
   const there = ready && !!who && crowd.atPost(who, m!.post!);
   // The pause's text changes with the clock only at a change of shift: the hour in the key is enough.
-  const ex = ready && who ? dueloEn(m!.post!, hour(), passed, superados) : undefined;
+  const ex = ready && who ? dueloEn(m!.post!, hour(), passed, superados, dia()) : undefined;
   const key = m ? `${m.id}|${mode.kind}|${who}|${there}|${ready && passed.has(m.post!)}|${ready && !who ? Math.floor(hour() * 60) : ""}|${passed.has(13)}|${launchDone.join()}|${ex?.kind}|${superados.size}` : "";
   if (key === cardKey) return;
   cardKey = key;
@@ -1451,12 +1519,13 @@ function renderCard(): void {
     why = `<p class="cm-why"><b aria-hidden="true">⏸</b> ${esc(pauseText(m.post!))}${passed.has(m.post!) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>`;
   } else if (ready && who) {
     const t = trainerById(who);
-    const e = encargadoDe(m.post!, hour());
-    const con = e ? `${Nombre(e)}, con ${t.name} de ayudante` : t.name;
+    const e = encargadoDe(m.post!, hour(), dia());
+    // D1: the insect and the person on shift are equals (no «ayudante»); the posts rotate every day.
+    const con = e ? `${Nombre(e)} y ${t.name}` : t.name;
     acts = `<button class="primary" data-act="reto" data-title="${esc(postTitle)}" data-detail="${esc(`${con}${there ? "" : ", que viene de camino"}${passed.has(m.post!) ? " · ✓ superado: repetirlo" : ""}`)}">${passed.has(m.post!) ? "Repetir el reto" : "Empezar el reto"}</button>`;
     // The friendly duel with the insect in charge (T21, Berón 16:30): winning it surpasses the insect.
     if (ex?.kind === "listo") acts += `<button data-act="duelo" data-title="Duelo amistoso" data-detail="${esc(`Con ${ex.e.nombre}: bloquea, esquiva o recibe sus ataques y respóndele con cariño. ${progresoInsectos(superados).texto}`)}">Duelo amistoso</button>`;
-    why = `<p class="cm-who">Encargado: <b>${esc(e ? Nombre(e) : t.name)}</b>${e ? ` · ayudante: ${esc(t.name)}` : ""}, de turno${there ? "" : " · viene de camino"}${passed.has(m.post!) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>${ex ? `<p class="cm-who">${esc(dueloText(ex))} · ${esc(progresoInsectos(superados).texto)}</p>` : ""}`;
+    why = `<p class="cm-who">Hoy lo dirigen <b>${esc(e ? Nombre(e) : t.name)}</b>${e ? ` y <b>${esc(t.name)}</b>` : ""}, de turno${there ? "" : " · viene de camino"}${passed.has(m.post!) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>${ex ? `<p class="cm-who">${esc(dueloText(ex))} · ${esc(progresoInsectos(superados).texto)}</p>` : ""}`;
   } else {
     acts = `<button data-act="reto" data-why="${esc(IN_CONSTRUCTION)}" disabled>Empezar el reto</button>`;
     why = `<p class="cm-why"><b aria-hidden="true">⊘</b> ${esc(IN_CONSTRUCTION)}</p>`;
@@ -1731,8 +1800,21 @@ for (const id of superados) grimorio.aprender(encargadoById(id)!.hechizo.id);
 // Her needs as they were (a game saved before they were kept starts with a new game's).
 if (session.resume) domenica.restore((session.resume.state as AerialState).member);
 if (session.resume) abeja.restore(session.resume.state as AerialState);
-const crowd = new TrainerCrowd(L, stages, TRAINERS, hour());
+// D1: each walks to her post of today (the posts rotate every day: application/rotacion.ts).
+const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDelDia(t.id, dia())!.shift);
 scene.add(crowd.root);
+// D7: the class of elementals over the sea, 16–18 (s3-clase.ts): the maestros and the people of the day teach the newcomers.
+const clase = new S3Clase(outside, fueraPlan.clase, {
+  mar: () => marFuera,
+  salidas: fueraPlan.salidas,
+  dentroDeLaNave: inHall,
+  crowd,
+  maestros: biome.maestros,
+  alumna: grimorio.g,
+  say,
+  nombre: (id) => (encargadoById(id) ? Nombre(encargadoById(id)!) : trainerById(id).name),
+  libre: () => mode.kind === "libre" && !duel.visible,
+});
 function saveNow(reason: string): boolean {
   autoSave.saved(clock);
   if (!slot) return false;
@@ -2245,6 +2327,7 @@ function frame(now: number): void {
   lightHollow();
   guideMission(dt);
   biome.update(dt, days, hour(), body, clock, camera, yaw);
+  clase.update(dt, hour(), dia(), body);
   abeja.update(dt, days, hour(), body, camera);
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.
@@ -2405,7 +2488,20 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   get superados() {
     return [...superados];
   },
-  encargadoDe: (post: number) => encargadoDe(post, hour())?.id,
+  encargadoDe: (post: number) => encargadoDe(post, hour(), dia())?.id,
+  /** D1: the day of the board clock (the posts rotate every day) and who has post `post`'s shift at hour `h` today. */
+  get dia() {
+    return dia();
+  },
+  turnoHoy: (post: number, h: number) => {
+    const persona = trainerFor(entrenadorasDelDia(dia()), post, h);
+    return { insecto: encargadoDe(post, h, dia())?.id, persona, nombre: persona && trainerById(persona).name };
+  },
+  /** D7: the class of elementals over the sea (s3-clase.ts) and what is out of the mountain for the maestros. */
+  clase: {
+    estado: () => clase.estado(dia()),
+    fuera: () => fueraPlan,
+  },
   /** Test hook: the friendly duel now (its state, the attack it winds up, how it ended) and her answer. */
   get duelo() {
     return mode.kind === "duelo" ? { id: mode.e.id, estado: mode.d.estado, ataque: mode.d.ataque && { ...mode.d.ataque.def, queda: mode.d.ataque.queda }, resultado: mode.d.resultado, ultimo: mode.d.ultimo?.como } : undefined;

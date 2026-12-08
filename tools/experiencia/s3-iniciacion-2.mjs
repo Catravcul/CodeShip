@@ -63,8 +63,13 @@ const scene = (p) =>
  * Waits, as she would, for the midday trainer of post `n` to be at her post: the clock goes to 11:57, and those who
  * already walked there stay; the rest are still on their way (they walk at walking pace on the board clock).
  */
-async function onShift(j, n, id) {
+/** D1: the posts rotate every day (application/rotacion.ts): who has post `n`'s shift at hour `h` today. */
+const quien = (j, n, h) => j.page.evaluate(([n, h]) => window.codeshipS3.turnoHoy(n, h), [n, h]);
+
+async function onShift(j, n) {
   await j.page.evaluate(() => window.codeshipS3.setHour(11.95));
+  const w = await quien(j, n, 12.5);
+  const id = w.persona;
   // She walks (and flies the campus's carpets) at her pace on the board's frames: on a slow runner it takes longer, so
   // it waits while she is still on her way (untilArrived), not a fixed time.
   const where = () => j.page.evaluate((id) => {
@@ -76,6 +81,7 @@ async function onShift(j, n, id) {
   // Her walk in moved the clock on (a board hour is a minute): back to the start of the shift, so that she does not
   // set off for the 14:00 training while the challenge is being played.
   await j.page.evaluate(() => window.codeshipS3.setHour(12.05));
+  return w;
 }
 
 /**
@@ -84,11 +90,14 @@ async function onShift(j, n, id) {
  * come from the campus to her post (to the glacier, a long way: a jump to 9:12 left her on the way until she set off
  * for lunch, PX-47 locally); once there, the clock goes on to her shift.
  */
-async function morning(j, n, id) {
+async function morning(j, n) {
   await j.page.evaluate(() => {
     const c = window.codeshipS3;
     if (c.hour > 9.5 || c.hour < 7) c.setHour(7.5);
   });
+  // Maybe another day (D1: the posts rotate): whoever has the morning shift today.
+  const w = await quien(j, n, 9.5);
+  const id = w.persona;
   const where = () => j.page.evaluate((id) => {
     const c = window.codeshipS3.crowd.positions().find((q) => q.id === id);
     return c && { body: { x: c.x, y: 0, z: c.z }, key: c.key, there: c.there };
@@ -98,6 +107,7 @@ async function morning(j, n, id) {
     const c = window.codeshipS3;
     if (c.hour < 9) c.setHour(9.05);
   });
+  return w;
 }
 
 async function goPost(j, n, title) {
@@ -241,52 +251,53 @@ export async function s3Iniciacion2(j) {
   await j.taskSettings({ travel: "teletransporte", vehicle: "todos" });
   await j.tap(".task-board .tb-close, .task-board [aria-label='Cerrar tareas']", "Cerrar tareas").catch(() => {});
 
-  // 2. Post 5: the centrifuge (Fausto).
-  await morning(j, 5, "fausto");
+  // 2. Post 5: the centrifuge (Fausto on day 0; D1: the posts rotate every day, so whoever has it today).
+  const w5 = await morning(j, 5);
   await goPost(j, 5, "Centrífuga");
-  const c5 = await doPost(j, 5, "Puesto 5, centrífuga", "centrifuga", "Fausto", ["sensores", "boton"]);
+  const c5 = await doPost(j, 5, "Puesto 5, centrífuga", "centrifuga", w5.nombre, ["sensores", "boton"]);
   j.check("la centrífuga gira con ella en la góndola y sube a 4–5 g", c5.maxG >= 4 && c5.armTurn > 3, JSON.stringify({ maxG: c5.maxG, armTurn: c5.armTurn, reads: [...c5.reads] }));
 
-  // 3. Post 6: the parabolic flight from the glacier (Ivelyna).
-  await morning(j, 6, "ivelyna");
+  // 3. Post 6: the parabolic flight from the glacier (Ivelyna on day 0).
+  const w6 = await morning(j, 6);
   await goPost(j, 6, "Vuelo parabólico");
   const isl6 = (await s3(p)).island;
   j.check("el puesto 6 está en el glaciar, junto al Il-76MDK de la pista de hielo azul", isl6 === "glaciar", isl6);
-  const c6 = await doPost(j, 6, "Puesto 6, vuelo parabólico", "parabolico", "Ivelyna", []);
+  const c6 = await doPost(j, 6, "Puesto 6, vuelo parabólico", "parabolico", w6.nombre, []);
   j.check("el Il-76MDK despega, sube a 6000 m, entra a 2 g, flota en ingravidez y aterriza, con ella dentro", ["despegue", "subida", "ingravidez", "salida", "aterrizaje"].every((f) => c6.phases.has(f)) && c6.maxPlaneY >= 5800 && Math.max(...c6.herYs) >= 5800 && c6.reads.has("2,0 g") && c6.reads.has("0,0 g"), JSON.stringify({ phases: [...c6.phases], maxPlaneY: c6.maxPlaneY, herMaxY: Math.max(...c6.herYs), reads: [...c6.reads] }));
 
   // 4. Lunch: nobody on shift at post 6; the card says when the next shift starts. A trainer sets off early.
   await p.evaluate(() => window.codeshipS3.setHour(10.75));
   await p.waitForTimeout(1500);
-  const early = await p.evaluate(() => ({ hour: window.codeshipS3.hour, ivelyna: window.codeshipS3.crowd.positions().find((c) => c.id === "ivelyna") }));
-  j.check("antes de las 11 Ivelyna ya sale hacia el campamento para comer a su hora (no anda más deprisa)", early.hour < 11 && early.ivelyna?.key === "cruce", JSON.stringify(early));
+  const early = await p.evaluate((id) => ({ hour: window.codeshipS3.hour, ella: window.codeshipS3.crowd.positions().find((c) => c.id === id) }), w6.persona);
+  j.check(`antes de las 11 ${w6.nombre} ya sale hacia el campamento para comer a su hora (no anda más deprisa)`, early.hour < 11 && early.ella?.key === "cruce", JSON.stringify(early));
   await p.evaluate(() => window.codeshipS3.setHour(11.3));
   await j.showPanel(".s3-ui .cm-why");
   const lunch = await p.evaluate(() => ({ who: window.codeshipS3.trainerOf(6) ?? null, card: document.querySelector(".s3-ui .cab-machine:not(.hidden) .cm-why")?.textContent ?? "", off: !!document.querySelector('.s3-ui .cab-machine:not(.hidden) [data-act="reto"][disabled]') }));
-  // Since T21 the post is run by its insect in charge, with the trainer as helper: «con la mosca (ayuda Malena)».
-  j.check("a la hora de comer el puesto 6 espera: la tarjeta dice que el siguiente turno empieza a las 12:00, con su encargado y Malena", lunch.who === null && lunch.off && /el siguiente empieza a las 12:00, con [^.]*Malena/.test(lunch.card), JSON.stringify(lunch));
+  // Since T21 the post is run by its insect in charge and a person, equals since D1: «con la mosca y Malena».
+  const w6b = await quien(j, 6, 12.5);
+  j.check(`a la hora de comer el puesto 6 espera: la tarjeta dice que el siguiente turno empieza a las 12:00, con su insecto y ${w6b.nombre}`, lunch.who === null && lunch.off && new RegExp(`el siguiente empieza a las 12:00, con [^.]*${w6b.nombre}`).test(lunch.card), JSON.stringify(lunch));
   await capture(j, "pausa", "Puesto 6 a la hora de comer");
   // 5. After lunch, post 11: meteorites on the blue ice (Amykhuz).
-  await onShift(j, 11, "amykhuz");
+  const w11 = await onShift(j, 11);
   await goPost(j, 11, "Geología");
-  await doPost(j, 11, "Puesto 11, meteoritos en el hielo azul", "meteoritos", "Amykhuz", ["moto-nieve", "meteorito", "gps", "etiqueta", "contador", "camara-foto", "libro", "pinzas", "bolsa", "cinta", "bandera"]);
+  await doPost(j, 11, "Puesto 11, meteoritos en el hielo azul", "meteoritos", w11.nombre, ["moto-nieve", "meteorito", "gps", "etiqueta", "contador", "camara-foto", "libro", "pinzas", "bolsa", "cinta", "bandera"]);
 
   // 6. Post 12: cold survival (Nesvitor at midday).
-  await onShift(j, 12, "nesvitor");
+  const w12 = await onShift(j, 12);
   await goPost(j, 12, "Supervivencia en frío");
-  await doPost(j, 12, "Puesto 12, supervivencia en frío", "frio", "Nesvitor", ["tienda-scott", "muro-nieve", "zanja-techo", "hornillo", "olla", "radio-hf", "antena"]);
+  await doPost(j, 12, "Puesto 12, supervivencia en frío", "frio", w12.nombre, ["tienda-scott", "muro-nieve", "zanja-techo", "hornillo", "olla", "radio-hf", "antena"]);
 
   // 7. Post 9: robotics (Adonis) — the Canadarm2 capture on the trainer's screens.
-  await onShift(j, 9, "adonis");
+  const w9 = await onShift(j, 9);
   await goPost(j, 9, "Robótica");
-  const c9 = await doPost(j, 9, "Puesto 9, robótica", "robotica", "Adonis", ["mandos"]);
+  const c9 = await doPost(j, 9, "Puesto 9, robótica", "robotica", w9.nombre, ["mandos"]);
   j.check("las pantallas del simulador del brazo se encienden y el brazo se mueve con cada bloque", c9.armOn && c9.armPlaying, JSON.stringify({ armOn: c9.armOn, armPlaying: c9.armPlaying }));
 
 
   // 8. Post 8: the Dragon simulator (David), then the hand practices.
-  await onShift(j, 8, "david");
+  const w8 = await onShift(j, 8);
   await goPost(j, 8, "Simuladores");
-  const c8 = await doPost(j, 8, "Puesto 8, simulador de Dragon", "simulador", "David", ["casco-vuelo"]);
+  const c8 = await doPost(j, 8, "Puesto 8, simulador de Dragon", "simulador", w8.nombre, ["casco-vuelo"]);
   j.check("la pantalla del simulador muestra lanzamiento, aborto, acople, fallo y reentrada", ["lanzamiento", "aborto", "acople", "fallo", "reentrada"].every((s) => c8.shows.has(s)), [...c8.shows].join(", "));
   // It starts only while she walks free (aerial-sanctuary.ts): after the post she may still be standing up from it.
   await until(j, (q) => q.mode === "libre", 30000);

@@ -400,3 +400,17 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `codeshipS1.poderosos.superados = new Set([...])`, `irPoderoso(3)`, `poderosos.start(c.p, c.a, body)` con
   `c = poderosos.cerca(body)`, `poderosos.rapido`.
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-08 — T29 nubes (D8, PR #86)
+
+- **Rama / worktree:** `nubes` en `../codeship-nubes`, PR #86 hacia `integracion`, sin fusionar.
+- **Hecho:** módulo `nubes` (datos con fuente y formas puras) y `adapters/three/nubes.ts`: en el 1, estratocúmulos
+  (1 000–1 240 m, sobre el globo de T27 y las alfombras) y altoestratos a la deriva; en el 3, fuera de la montaña,
+  lenticulares, estandarte y orográficas alrededor de la cumbre. Una llamada por santuario ([nubes.md](design/nubes.md)).
+- **Pendiente:** el tiempo no cambia (siempre el mismo cielo: sin días cubiertos, ventisca ni despejados); el 3 no tiene
+  día y noche y sus nubes tampoco; dentro de una nube (en vuelo) no hay niebla de nube; si el globo o el cielo de las
+  alfombras suben de 850 m, `nubes/data/nubes.test.ts` falla a propósito: subir la base de los estratocúmulos (≤ 2 km).
+- **Cómo seguir:** `npx vitest run src/modules/nubes`; en vivo `codeshipS1.world.root.parent.getObjectByName("nubes")`
+  (y en el 3 `codeshipS3.rig.parent`), `codeshipS1.setHour(h)`.
+- **Procesos:** ninguno corriendo.
+

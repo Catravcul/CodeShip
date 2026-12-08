@@ -208,7 +208,9 @@ export function buildGiantTrees(trees: readonly PlacedTree[]): GiantTrees {
   const g = new GiantTrees();
   g.name = "arboles-colosales";
   const map = barkTexture();
-  const woodMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, ...(map ? { map } : {}) });
+  // Lambert, not PBR (T32): the trunks fill the screen from the lake, and a rough grey bark (roughness 0,92, no metal,
+  // no environment map) looks the same; its fragments cost ~13 % of the frame less (SwiftShader, at the tree's foot).
+  const woodMat = new THREE.MeshLambertMaterial({ vertexColors: true, ...(map ? { map } : {}) });
   const leafMat = new THREE.MeshLambertMaterial({ vertexColors: false });
   const flowerMat = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x2a1020 });
   const leafBox = new THREE.BoxGeometry(1, 1, 1);

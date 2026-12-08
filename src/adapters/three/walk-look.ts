@@ -73,10 +73,10 @@ export class UnderwaterView {
     this.apply();
   }
 
-  /** The sky changed (day and night): over water it shows as it is, through clear water tinted. */
-  setSky(color: number): void {
-    if (color === this.sky.color) return;
-    this.sky = { ...this.sky, color, bg: color };
+  /** The sky changed (day and night, or another place with its own fog's reach): over water it shows as it is, through clear water tinted. */
+  setSky(color: number, near = this.sky.near, far = this.sky.far): void {
+    if (color === this.sky.color && near === this.sky.near && far === this.sky.far) return;
+    this.sky = { ...this.sky, color, bg: color, near, far };
     this.apply();
   }
 

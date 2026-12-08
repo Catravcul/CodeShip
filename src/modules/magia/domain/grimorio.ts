@@ -12,6 +12,8 @@
  * Puro y determinista: el tiempo lo pasa `tick`.
  */
 
+import type { EfectoDuelo, EfectoMundo } from "./efectos";
+
 /** Un hechizo del grimorio. */
 export interface Hechizo {
   readonly id: string;
@@ -33,6 +35,10 @@ export interface Hechizo {
   readonly realidad: "ficcion";
   /** De dónde sale (Cold Sanctuary, la especie). */
   readonly inspiracion: string;
+  /** T31: lo que hace en el mundo (domain/efectos.ts); sin él, solo se ve. */
+  readonly mundo?: EfectoMundo;
+  /** T31: lo que hace en el duelo amistoso (duelo-amistoso/domain/duelo.ts `hechizo`). */
+  readonly duelo?: EfectoDuelo;
 }
 
 /** La reserva de energía mágica (nuestra). */
@@ -93,11 +99,19 @@ export class Grimorio {
     return this.catalogo.filter((h) => this.sabe.has(h.id));
   }
 
-  /** Pasa el tiempo: se recupera la energía y se enfrían los hechizos. */
-  tick(dt: number): void {
+  /**
+   * Pasa el tiempo: se recupera la energía y se enfrían los hechizos. `ritmo` (T31): lo que el cuerpo deja recuperar
+   * (`ritmoDelCuerpo`: bien comida, más deprisa; con hambre, más despacio); 1 si falta.
+   */
+  tick(dt: number, ritmo = 1): void {
     if (!(dt > 0)) return;
     this.reloj += dt;
-    this.energia = clamp01(this.energia + dt * RESERVA.recuperaPorS);
+    this.energia = clamp01(this.energia + dt * RESERVA.recuperaPorS * Math.max(0, ritmo));
+  }
+
+  /** T31: recupera de golpe `f` de energía mágica (comer, un hechizo que la da). */
+  recargar(f: number): void {
+    if (f > 0) this.energia = clamp01(this.energia + f);
   }
 
   /** Segundos que le faltan para enfriarse (0: listo). */
@@ -148,6 +162,16 @@ export class Grimorio {
     const conocidos = (o.conocidos ?? []).filter((x): x is string => typeof x === "string");
     return new Grimorio(catalogo, { conocidos, ...(typeof o.energia === "number" ? { energia: o.energia } : {}) });
   }
+}
+
+/**
+ * T31: la energía mágica sale del cuerpo (Cold Sanctuary, `magic-metabolism-progression.md`: comer llena la reserva):
+ * el ritmo al que se recupera según lo saciada que está (0–1,2; `CrewMember.satiety`): con el estómago vacío, a un
+ * cuarto; bien comida (1), al doble. Nuestro.
+ */
+export function ritmoDelCuerpo(saciedad: number): number {
+  const s = Math.min(1.2, Math.max(0, saciedad));
+  return 0.25 + 1.75 * Math.min(1, s);
 }
 
 /** Por qué no, en palabras. */

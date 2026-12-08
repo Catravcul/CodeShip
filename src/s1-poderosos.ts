@@ -8,6 +8,8 @@ import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
 import { aEl, cuidar, dueloDe, GUSTA, progresoPoderosos, puedeJugar, puertaTexto, trasDuelo, type Puerta } from "@modules/sanctuary-one/application/poderosos";
 import type { Accion } from "@modules/duelo-amistoso/domain/duelo";
 import { DueloGrupo } from "@modules/duelo-amistoso/domain/grupo";
+import type { EfectoDuelo } from "@modules/magia/domain/efectos";
+import type { PadGrimorio } from "./ui/game-pad";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { poseAccion } from "@modules/fauna/data/morfologia/conductas-poses";
 import type { Accion as AccionMorf } from "@modules/fauna/data/morfologia/conductas";
@@ -108,6 +110,8 @@ export class PoderososPlay {
       readonly mark: () => void;
       /** It teaches her its spell (the grimorio, T23): its name, if she did not know it. */
       readonly aprender: (quien: string) => string | undefined;
+      /** T31: her grimorio on the duel's pad; each spell's duel effect goes to `aplicar`. */
+      readonly grimorio?: (aplicar: (ef: EfectoDuelo, h: { readonly nombre: string }) => void) => PadGrimorio;
     },
   ) {
     this.view = new DueloView(root);
@@ -236,6 +240,7 @@ export class PoderososPlay {
         ...DUELO_PAD.map((q) => ({ letter: q.letter, label: q.label, aria: q.aria, key: q.key, run: (on: boolean) => on && this.act(q.a) })),
         ...(k > 1 ? [{ ...FOCO_PAD, run: (on: boolean) => on && this.cambiaFoco() }] : []),
       ],
+      ...(this.deps.grimorio ? { grimorio: this.deps.grimorio((ef, h) => void this.hechizo(ef, h.nombre)) } : {}),
     });
     const quien = k > 1 ? `${cap(p.el)} (${k}) entra entera en el juego: atacan a la vez` : `${cap(p.el)} juega con toda su fuerza`;
     this.deps.say(`${quien}: bloquea, esquiva o recibe; entre ataques, cariño${k > 1 ? " (ZL: a quién)" : ""}. Le gusta ${GUSTA[p.gusta.respuesta]}; su premio: ${p.premio.que}`, 6);
@@ -265,6 +270,22 @@ export class PoderososPlay {
     if (r.como === "premio" && m.d.foco !== undefined) this.doing(m.js[m.d.foco]!, m.p.gestos.premio, 1.6);
     // The ones whose attack she answered lunge in.
     if (r.ataque) for (const x of before) if (!m.d.miembros[x.k]!.ataque) this.hit(m, x.k, r.como);
+    if (m.d.resultado) this.over(m);
+    return r.como;
+  }
+
+  /** T31: a spell of hers in the duel (duelo-amistoso/domain/grupo.ts `hechizo`): to her pick (ZL) or who needs it. */
+  hechizo(ef: EfectoDuelo, nombre?: string): string | undefined {
+    const m = this.duelo;
+    if (!m || m.done) return undefined;
+    const before = m.d.ataques;
+    const r = m.d.hechizo(ef, m.foco, nombre);
+    if (ef === "esquiva" && before.length) {
+      m.dodge = before[0]!.def.lado === "izquierda" ? 1 : -1;
+      m.dodgeT = 0.7;
+      this.avatar.pose("lunge");
+      for (const x of before) if (!m.d.miembros[x.k]!.ataque) this.hit(m, x.k, "esquivado");
+    } else if (r.como === "hechizo") this.avatar.pose("arms-up");
     if (m.d.resultado) this.over(m);
     return r.como;
   }

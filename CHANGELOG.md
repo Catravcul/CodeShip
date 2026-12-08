@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-08
 
+- **Los hechizos hacen algo (T31, D10) y los elementales fuego, agua, aire y tierra (D7)**: cada hechizo del grimorio tiene
+  su efecto en el mundo (revelar con un haz de luz a integrantes y animales, medir el aire con la atmósfera estándar real,
+  el rumbo de la danza, cuidar el cuerpo, andar o nadar más deprisa) y en el duelo amistoso (presagio, escudo, esquiva,
+  calma, vínculo, descarga, aliento; el grimorio en el mando del duelo, en los santuarios 1 y 3); la energía mágica se
+  recupera al ritmo de lo saciada que está; los cuatro elementales, solo en el aire sobre el mar, con la API para que T26
+  los lance y enseñe cualquier integrante ([grimorio.md](docs/design/grimorio.md), [duelo-amistoso.md](docs/design/duelo-amistoso.md)).
 - **Mando: las dos filas con la misma separación (T33, D12)**: la cruceta y A X Y B se juntan como la fila de arriba
   (≈3,6 px entre vecinos, antes 8,6) y ▼ y B se apartan del centro (a 375 px, de 5 px a 16 px entre ellos); los ángulos
   los calcula `ui/pad-layout.ts` y una prueba mide huecos y solapes de 375 px a escritorio, también en 0 g; el mando

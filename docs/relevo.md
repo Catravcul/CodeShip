@@ -448,9 +448,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   a un momento del viaje (desfase + periodo × n + retraso + duración).
 - **Procesos:** ninguno corriendo.
 
-## Relevo 2026-12-08 — T26 maestros-libres (D1 y D7)
+## Relevo 2026-12-08 — T26 maestros-libres (D1 y D7, PR #89)
 
-- **Rama / worktree:** `maestros-libres` en `../codeship-maestros-libres`, PR hacia `integracion`, sin fusionar.
+- **Rama / worktree:** `maestros-libres` en `../codeship-maestros-libres`, PR #89 hacia `integracion`, sin fusionar.
 - **Hecho:** fuera de la montaña los maestros son insectos (hechizo de forma humana que deshacen en la compuerta);
   tiempo libre 20–21:30 fuera (vuelan, exploran, juegan con los animales); clase de elementales 16–18 sobre el mar con
   cuatro integrantes del día (insectos y personas) que se los enseñan a ella (`s3-clase.ts`); los puestos rotan cada día

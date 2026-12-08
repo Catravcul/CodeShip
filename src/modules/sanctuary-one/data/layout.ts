@@ -11,6 +11,7 @@ import { EGG } from "../domain/pulpo";
 import { RING } from "./floors/kit";
 import { bedTip, orchardTip } from "./floors/puntas";
 import { DRIFT, landscape } from "./paisaje";
+import { BERGS, bergDwellers, bergSolids } from "./iceberg";
 import { model, type ModelDef, type Part } from "./catalog";
 import { OVERRIDES, resolve, spacing, type Overrides } from "./overrides";
 import { GROUPS, plan, split } from "../domain/population";
@@ -965,26 +966,23 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
     });
   }
 
-  // The landscape: wild caps, tundra and icebergs (paisaje.ts). Icebergs float at the water line and stand as solids.
+  // The landscape: wild caps, tundra and icebergs (paisaje.ts). Icebergs float at the water line; their walls are solids
+  // and the grounded one's ice foot, ramp and top are floors (its model's decks). D9: who lives on them (iceberg.ts).
   let drifting: S1Layout["drift"];
   for (const it of landscape()) {
     const y = it.sea ? WATER_Y : 0;
     const at = b.instances.length;
-    place(b, it.model, it.x, y, it.z, it.rot, it.sea ? "mar" : "paisaje", {}, 1, it.name, !it.sea);
-    if (it.model === "iceberg-deriva") drifting = { index: at, visitors: [], a: DRIFT.a, b: DRIFT.b };
-    if (it.sea) {
-      const d = model(it.model);
-      // (The drifting one moves: its solid goes with it, added round her by the scene, sanctuary-one.ts near.)
-      if (it.model !== "iceberg-deriva") b.solids.push({ x0: it.x - d.size.x / 2, x1: it.x + d.size.x / 2, z0: it.z - d.size.z / 2, z1: it.z + d.size.z / 2, y0: -40, y1: y + d.size.y });
-      // Its visitors (IcebergVisitor: 4 seals and 4 penguins, adults, swimming off its ledge).
-      const seals = 2;
-      const penguins = 2;
-      for (const [id, n, dz] of [["foca", seals, 0], ["pinguino", penguins, 4]] as const)
-        for (let i = 0; i < n; i++) {
-          const a = model(id);
-          if (drifting && it.model === "iceberg-deriva") (drifting.visitors as number[]).push(b.instances.length);
-          place(b, id, it.x - d.size.x / 2 - 12 - 6 + i * 4, WATER_Y - a.size.y * 0.4, it.z + dz, Math.PI / 2, "mar", {}, 1, `${id === "foca" ? "Foca" : "Pingüino"} del ${it.name?.toLowerCase()}`, false);
-        }
+    const berg = BERGS.find((s) => s.id === it.model);
+    place(b, it.model, it.x, y, it.z, it.rot, berg?.walkable ? `iceberg:${berg.id}` : it.sea ? "mar" : "paisaje", {}, 1, it.name, !it.sea);
+    if (!berg) continue;
+    const pose = { x: it.x, z: it.z, rot: it.rot };
+    // The drifting one moves: its solid goes with it (the scene adds it round her, sanctuary-one.ts near), and so do its dwellers.
+    if (berg.walkable) b.solids.push(...bergSolids(berg, pose, y));
+    else drifting = { index: at, visitors: [], a: DRIFT.a, b: DRIFT.b };
+    for (const a of bergDwellers(berg, pose)) {
+      if (!berg.walkable) (drifting!.visitors as number[]).push(b.instances.length);
+      place(b, a.model, a.x, a.y, a.z, a.rot, a.area, {}, 1, a.name, false);
+      if (a.wander) wanders(b, a.model, a.wander);
     }
   }
 

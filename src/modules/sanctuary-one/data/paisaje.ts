@@ -1,9 +1,11 @@
 import { LOBES, TOWERS, isLand, onMovedCap } from "./site";
+import { DERIVA, VARADO, bergAt, clearRadius } from "./iceberg";
 
 /**
  * The landscape of sanctuary 1, placed on the plan (y = 0 on the ice; icebergs on the water): Cold Sanctuary's wild
  * caps (WildCaps.cs WildLobe: in each «Bosque» lobe a pressure ridge with its snowdrift, a rock outcrop with its wind
- * scour and lichen, and a haul-out on the shore), the tundra's plants on the land island, and the two icebergs.
+ * scour and lichen, and a haul-out on the shore), the tundra's plants on the land island, and the two tabular icebergs
+ * (data/iceberg.ts).
  * Deterministic (a fixed seed per lobe), and clear of the trunks' feet (36 m, TrunkMargin).
  */
 export interface LandItem {
@@ -131,11 +133,25 @@ export function landscape(): LandItem[] {
     if (!LOBES.some((l) => isLand(l) && Math.hypot(x - l.x, z - l.z) < l.r * 0.92)) continue;
     out.push({ model: "abedul-isla", x, z, rot: k * 0.7, ...(n++ === 0 ? { name: "Abedules de la isla" } : {}) });
   }
-  out.push({ model: "iceberg-varado", x: -560, z: -560, rot: 0, name: "Iceberg varado", sea: true });
-  out.push({ model: "iceberg-deriva", x: 640, z: 220, rot: 0, name: "Iceberg a la deriva", sea: true });
+  // The two tabular icebergs (data/iceberg.ts, D9): out beyond the trees and the caps, their ice foot towards them.
+  const v = bergAt(VARADO, VARADO_DEG);
+  out.push({ model: VARADO.id, x: v.x, z: v.z, rot: v.rot, name: VARADO.name, sea: true });
+  out.push({ model: DERIVA.id, x: DRIFT.a.x, z: DRIFT.a.z, rot: DRIFT.rot, name: DERIVA.name, sea: true });
   return out;
 }
 
-/** The drifting iceberg's path (Icebergs.cs driftA → driftB): it ends up near the nuclear site. */
-// Out beyond the trees' ring (site.ts TREE_RING_R), since the map in rings (2026-11-21).
-export const DRIFT = { a: { x: 640, z: 220 }, b: { x: 620, z: -300 } } as const;
+/** Where the grounded one stands (Cold Sanctuary's Iceberg_varado at (−500, −500): south-west). */
+const VARADO_DEG = 225;
+
+/**
+ * The drifting iceberg's path (Icebergs.cs driftA (540, 200) → driftB (520, −260), east of the sanctuary): from 19° to
+ * −26°, far enough out that the straight path between them (its chord) stays clear of every trunk and cap. Relative to
+ * the trees and the caps (iceberg.ts clearRadius), so when the island and the caps move (T27) it follows them.
+ */
+export const DRIFT = (() => {
+  const half = (19 + 26) / 2;
+  const r = clearRadius(DERIVA) / Math.cos((half * Math.PI) / 180);
+  const a = bergAt(DERIVA, 19, r);
+  const b = bergAt(DERIVA, -26, r);
+  return { a: { x: a.x, z: a.z }, b: { x: b.x, z: b.z }, rot: a.rot } as const;
+})();

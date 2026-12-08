@@ -42,7 +42,9 @@ Lo del microcosmos de Platón, sacado a piezas compartidas (dominio puro con pru
 
 El mando compartido (`ui/action-pad.ts`): un botón de mantener (A «Subir» y X «Bajar» al volar, el zoom de la cruceta)
 toma el estilo activo naranja mientras se mantiene, como un interruptor encendido (Berón, ronda 5). «−» abre el **Mapa**
-(antes «Áreas»: [areas.md](areas.md)); con Correr o en vuelo, ◀ ▶ son las marchas ([gravedad-s3.md](gravedad-s3.md)).
+(antes «Áreas»: [areas.md](areas.md)); con Correr o en vuelo, L y R son las marchas ([gravedad-s3.md](gravedad-s3.md)).
+Dónde va cada botón: [ux-acciones.md](ux-acciones.md) («Los botones orbitan los joysticks»; D12: todas las filas con el
+hueco de la de arriba, `ui/pad-layout.ts`).
 
 Tareas = la jornada; Misiones = la historia (Berón). Dónde se usa:
 

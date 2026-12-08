@@ -72,7 +72,7 @@ import { GamePad } from "./ui/game-pad";
 import { gearMoves, runButton, showGears } from "./ui/gear-pad";
 import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
 import { ACCELERATE_X, SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
-import { GrimorioJugadora } from "./grimorio-jugadora";
+import { GrimorioJugadora, marDeMundo } from "./grimorio-jugadora";
 import { chooseReto, offerReto } from "./ui/interaction";
 import { PoderososPlay } from "./s1-poderosos";
 import { hechizoQueEnsena } from "@modules/magia/data/hechizos";
@@ -411,6 +411,8 @@ const poderosos = new PoderososPlay(root, scene, world.animals, wild, avatar, ri
     GamePad.refreshGrimorio();
     return h.nombre;
   },
+  // T31: her spells play in the duel too.
+  grimorio: (aplicar) => grimorio.padDuelo(aplicar),
 });
 const myCarpet = carpetMesh(0x2f7f8f);
 rig.add(myCarpet);
@@ -1343,7 +1345,37 @@ const settingsPanel = new SettingsPanel(root);
 settingsPanel.addRow({ id: "s1-inicio", label: "Pantalla de inicio", help: "Vuelve a la pantalla de inicio para elegir otro santuario o partida (el santuario 1 empieza de nuevo al volver)", value: () => "Ir", next: () => location.reload() });
 settingsPanel.onClose = () => avatar.pose("stand");
 /** Her grimorio (T23): in sanctuary 1 she does not grow (`estrecho`); the powerful ones teach her their spells (T22). */
-const grimorio = new GrimorioJugadora(scene, { say, estrecho: () => true, libre: () => !challenge && !poderosos.active }, (playSession().resume?.state as TerrestreState | undefined)?.grimorio);
+const grimorio = new GrimorioJugadora(
+  scene,
+  {
+    say,
+    estrecho: () => true,
+    libre: () => !challenge && !poderosos.active,
+    // T31 (D10, the spells do something): the staff and the animals round her, her mission, her body and the sea.
+    seres: () => [
+      ...people.map((q) => ({ x: q.g.position.x, y: q.g.position.y, z: q.g.position.z, nombre: q.name, clase: "persona" as const })),
+      ...world.animals.flatMap((a) => {
+        const n = wild.get(a.it);
+        return n ? [{ x: n.x, y: n.y, z: n.z, nombre: (a.it.name ?? a.it.model).replace(/ \d+$/, ""), clase: "animal" as const }] : [];
+      }),
+    ],
+    rumbo: () => {
+      const cur = pasoActual(INICIACION, iniciacion);
+      if (cur) {
+        const w = iniciacionCosa(cur);
+        return w ? { x: w.it.x, y: w.it.y, z: w.it.z, nombre: cur.title } : undefined;
+      }
+      const ms = activeMission();
+      const at = ms && missionAt.get(ms.id);
+      return ms && at ? { x: at.it.x, y: at.it.y, z: at.it.z, nombre: ms.title } : undefined;
+    },
+    cuerpo: domenica,
+    nivelDelMar: WATER_Y,
+    mar: () => marDeMundo(near, WATER_Y),
+    mirada: () => ({ rumbo: yaw, inclinacion: pitch }),
+  },
+  (playSession().resume?.state as TerrestreState | undefined)?.grimorio,
+);
 grimorio.g.alAprender = () => autoSave.mark("reto");
 const padSetup: Parameters<typeof GamePad.use>[2] = {
   // The left Joy-Con's D-pad: ↑ / ↓ zoom (Berón: «los de zoom podrían ser los de la izquierda»).
@@ -1425,7 +1457,7 @@ function frameFree(dt: number): void {
   }
   if (frameAuto(dt)) return;
   const mv = walker.move();
-  body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear });
+  body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
   syncRunButton();
   if (crownPlay.tryEnter(body, mv.forward !== 0 || mv.right !== 0)) say("¡Al tobogán!", 1.5);
 }
@@ -1601,5 +1633,5 @@ setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
 document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
 window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get pulpos() { return pulpos; }, set pulpos(v: readonly PulpoMiembro[]) { pulpos = v; }, pulpoAqui, octopuses, get anaconda() { return anaconda; }, set anaconda(v: AnacondaEstado) { anaconda = v; }, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get pulpos() { return pulpos; }, set pulpos(v: readonly PulpoMiembro[]) { pulpos = v; }, pulpoAqui, octopuses, get anaconda() { return anaconda; }, set anaconda(v: AnacondaEstado) { anaconda = v; }, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

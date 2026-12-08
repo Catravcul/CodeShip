@@ -64,17 +64,17 @@ export const CLOUD_KINDS: Readonly<Record<string, CloudKind>> = {
 };
 
 /**
- * SANCTUARY 1, ANTARCTICA (real scale, 1 m = 1 m): broken stratocumulus at 650–950 m and, above, a few sheets of
+ * SANCTUARY 1, ANTARCTICA (real scale, 1 m = 1 m): broken stratocumulus at 1 000–1 240 m and, above, a few sheets of
  * altostratus at 2.2–2.5 km, in a tile of 6 km that repeats round her (the camera sees 5 km), drifting with the wind.
- * Over everything she reaches: the trees' crowns (~130 m) and the map's view (420 m, tools/rendimiento-s1.mjs).
+ * Over everything she reaches: the globe (656 m since T27) and the carpets' sky way over it (665 m), the trees' crowns
+ * and the map's view (420 m, tools/rendimiento-s1.mjs): `nubes.test.ts` checks it against the globe as built.
  */
 export const ANTARTIDA = {
   seed: 1911,
-  clearAbove: 420,
   /** Where the wind takes the clouds, m/s (the coast's easterlies, ours as a drift: the clouds move slowly across). */
   drift: { x: -4, z: 1.5 } as Wind,
   layers: [
-    { kind: "estratocumulo", count: 22, half: 3000, base: 650, thick: 240, width: [450, 800], puffs: [5, 7], shade: [0.72, 1] },
+    { kind: "estratocumulo", count: 22, half: 3000, base: 1000, thick: 240, width: [450, 800], puffs: [5, 7], shade: [0.72, 1] },
     { kind: "altoestrato", count: 6, half: 3000, base: 2200, thick: 260, width: [1100, 1600], puffs: [2, 3], shade: [0.8, 0.9] },
   ] as readonly CellLayer[],
 } as const;

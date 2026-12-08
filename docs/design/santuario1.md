@@ -367,7 +367,7 @@ Desde T27 (2026-12-08) cada casquete está agrandado y puesto en un anillo alred
 
 ## Nubes (D8, 2026-12-08)
 
-Berón: «nubes en los santuarios 1 y 3». Estratocúmulos (capa rota a 650–890 m) y altoestratos (láminas a 2,2–2,5 km),
+Berón: «nubes en los santuarios 1 y 3». Estratocúmulos (capa rota a 1 000–1 240 m) y altoestratos (láminas a 2,2–2,5 km),
 las nubes reales de la costa antártica, a la deriva, teñidas por el día y la noche; una llamada de dibujo y ~20 000
 triángulos. Detalle, fuentes y coste: [nubes.md](nubes.md).
 

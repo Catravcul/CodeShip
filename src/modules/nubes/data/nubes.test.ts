@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CLOUD_KINDS, ETAGES_POLAR_M, KARAKORUM, ANTARTIDA, cieloAntartida, cieloKarakorum } from "./nubes";
 import { puffCount } from "../domain/nubes";
+import { GLOBE } from "@modules/sanctuary-one/data/globo";
 
 describe("the cloud kinds: real, each with its source", () => {
   it("every kind has a name, a reality and a source with a link", () => {
@@ -24,9 +25,9 @@ describe("sanctuary 1, Antarctica: stratocumulus under altostratus, at the polar
       expect(L.base + L.thick).toBeLessThanOrEqual(e.max);
     }
   });
-  it("keeps the low clouds above the tallest thing she can reach (the map's view from 420 m, the trees' crowns)", () => {
-    for (const L of ANTARTIDA.layers) expect(L.base).toBeGreaterThan(ANTARTIDA.clearAbove);
-    expect(ANTARTIDA.clearAbove).toBeGreaterThanOrEqual(420);
+  it("keeps the low clouds well above the tallest thing she reaches: the globe and the carpets' sky way over it", () => {
+    // The carpets fly a few metres over the globe's top (alfombras.ts skyOf); the map's view is at 420 m.
+    for (const L of ANTARTIDA.layers) expect(L.base).toBeGreaterThan(Math.max(420, GLOBE.topY) + 150);
   });
   it("is cheap: one instance per puff, at most 160", () => {
     expect(puffCount(sky)).toBeLessThanOrEqual(160);

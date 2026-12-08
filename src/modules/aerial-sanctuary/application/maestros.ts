@@ -403,7 +403,8 @@ export class Maestros {
     }
     // Explora: de un sitio de la montaña a otro, andando un rato en cada uno.
     const S = F.sitios;
-    const k0 = Math.floor(h01(id, 7) * S.length);
+    // Cada uno empieza en otro sitio (repartidos por el orden de los maestros).
+    const k0 = (Math.max(0, this.plan.puestos.indexOf(p)) * 5) % S.length;
     const R = Math.max(3, p.est * 0.8);
     const sitio = (j: number) => S[(((k0 + j) % S.length) + S.length) % S.length]!;
     const mov = (e: number): Mov => {

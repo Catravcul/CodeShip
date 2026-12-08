@@ -5,6 +5,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-08
 
+- **Los maestros, libres fuera de la montaña (T26, D1 y D7)**: su forma humana es un hechizo que deshacen al salir por una
+  compuerta: fuera son insectos (su forma de especie, a su tamaño); de 20 a 21:30 vuelan alrededor de la cumbre, exploran
+  la ladera o juegan con los animales; de 16 a 18 cuatro integrantes del día, insectos y personas, enseñan fuego, agua,
+  aire y tierra a los recién llegados en el aire sobre el mar (a ella, si va). Todos hacen todo: las personas ya no son
+  ayudantes y los puestos rotan cada día. En la nave solo quedan los maestros (sin la cadena de insectos ni las larvas) y
+  los lejanos se mueven cada 2–4 fotogramas: `biome.update` de 4,8 a 2,3 ms en la isla ([maestros-s3.md](docs/design/maestros-s3.md),
+  [santuario3-iniciacion.md](docs/design/santuario3-iniciacion.md), [santuario3-puestos.md](docs/design/santuario3-puestos.md)).
 - **El santuario 3 ya no se ve borroso (T32, D11)**: la resolución dinámica baja solo por debajo de 22 fps, nunca de la
   mitad de los píxeles del iPhone, y vuelve a la nitidez si bajar no gana tiempo; profundidad invertida en vez de la
   logarítmica (la GPU del iPhone vuelve a descartar lo tapado), madera de los árboles más barata y la niebla de la nave del

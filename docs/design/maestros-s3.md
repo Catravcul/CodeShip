@@ -65,6 +65,9 @@ tarde a todo, guiando el yoga o a su rama de noche (PX-51, 2026-12-07).
 > Berón, 2026-12-08: «en el santuario 3 solo existen los insectos gigantes maestros. Tienen forma humana por un hechizo
 > que desactivan al salir de la montaña. En su tiempo libre salen a volar, explorar y jugar con los animales».
 
+![La cucaracha, en su forma de insecto, juega sobre la ladera en su tiempo libre](../screenshots/s3t26-maestro-insecto-fuera.jpg)
+![La langosta enseña el aire a los recién llegados sobre el mar: su torbellino](../screenshots/s3t26-clase-elementales.jpg)
+
 **Su forma humana es un hechizo** (`FORMA_HUMANA`, ficción): dentro de la montaña son insecto-humanos (erguidos, con
 brazos y manos); para salir vuelan a la compuerta más cerca (deprisa, ≥ 45 m/s), cruzan su túnel (3 s, no se les ve) y,
 delante de la cara de la montaña, **deshacen el hechizo** (su anillo de luz, 1,5 s: a la mitad cambian) y quedan con la
@@ -104,6 +107,19 @@ yoga, en la misma partida:
 | --- | --- | --- | --- | --- |
 | Antes (la cadena de insectos) | 2,34–2,38 | 90 | 563 000 | 0,4–1,0 ms |
 | Con los maestros | 2,44–2,59 | 70 | 556 000 | 5,4–6,0 ms |
+
+**T26 (D7 y lo que propuso T32)**: los lejanos se mueven y se redibujan menos (`cadaCuantosFotogramas`: si el más
+cercano a la cámara, descontada su talla, está a menos de 60 m, cada fotograma; a menos de 250 m, cada 2; si no, cada 4;
+entretanto quedan donde estaban, y el paso siguiente lleva el tiempo saltado: `maestros.test.ts`). Al saltar el reloj
+(dormir, la hora de una prueba) cada uno aparece donde le pone su jornada (`saltar`). Con eso y sin la cadena de insectos
+ni las larvas, medido en la nave a las 13:00 (SwiftShader, iPhone 13 a 1×; `integracion` antes de T26 → con T26):
+
+| Vista | Llamadas | Mallas en la nave (visibles) | Instancias | Triángulos | `biome.update` |
+| --- | --- | --- | --- | --- | --- |
+| Isla (estación) | 132 → 128 | 239 → 198 (197 → 193) | 38 560 → 38 365 | 597 900 → 595 600 | 4,8 → 2,3 ms |
+| Lago | 73 → 70 | 239 → 200 (197 → 193) | 38 553 → 38 239 | 163 000 → 159 700 | 3,9 → 0,9 ms |
+
+Fuera, con los 17 en su tiempo libre alrededor de la montaña: 94 llamadas mirando a uno de cerca.
 
 ## Pruebas
 

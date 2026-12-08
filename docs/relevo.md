@@ -447,3 +447,20 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   en vivo `codeshipS1.viajes` (el plan de cada animal) y `codeshipS1.wild.get(it).label`; `codeshipS1.wildT = …` salta
   a un momento del viaje (desfase + periodo × n + retraso + duración).
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-08 — T26 maestros-libres (D1 y D7)
+
+- **Rama / worktree:** `maestros-libres` en `../codeship-maestros-libres`, PR hacia `integracion`, sin fusionar.
+- **Hecho:** fuera de la montaña los maestros son insectos (hechizo de forma humana que deshacen en la compuerta);
+  tiempo libre 20–21:30 fuera (vuelan, exploran, juegan con los animales); clase de elementales 16–18 sobre el mar con
+  cuatro integrantes del día (insectos y personas) que se los enseñan a ella (`s3-clase.ts`); los puestos rotan cada día
+  (`application/rotacion.ts`) y las personas son iguales, no ayudantes; sin la cadena de insectos ni las larvas en la nave;
+  los maestros lejanos se mueven cada 2–4 fotogramas (lo de T32) y se colocan al saltar el reloj.
+- **Pendiente:** los del glaciar (puestos 6, 11 y 12) no se dibujan allí ni de camino; la fauna de la montaña no
+  reacciona a quien juega con ella; las personas de la clase vuelan derecho (sin esquivar nada) y sin hechizo propio en su
+  grimorio; T28: el `Ecosystem` del 3 (`application/biome-life.ts`) aún no recibe la defensa de las madres
+  (`fauna/domain/defensa.ts`), es una línea; no se corrieron en local PX-47 y PX-51 (cambiados para la rotación y D7: los
+  correrá el CI).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/application`; en vivo `codeshipS3.setHour(20.02)` (salen)
+  o `setHour(16.01)` y `codeshipS3.clase.estado()`; `codeshipS3.turnoHoy(post, h)`, `codeshipS3.dia`.
+- **Procesos:** ninguno corriendo.

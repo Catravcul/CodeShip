@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-08
 
+- **El santuario 3 ya no se ve borroso (T32, D11)**: la resolución dinámica baja solo por debajo de 22 fps, nunca de la
+  mitad de los píxeles del iPhone, y vuelve a la nitidez si bajar no gana tiempo; profundidad invertida en vez de la
+  logarítmica (la GPU del iPhone vuelve a descartar lo tapado), madera de los árboles más barata y la niebla de la nave del
+  oscuro del espacio; tabla de qué cuesta cada parte (árboles la mitad, maestros la CPU) en
+  [rendimiento-nave.md](docs/design/rendimiento-nave.md).
 - **La pirámide del santuario 3 es el espacio (T24, D2)**: sin paneles ni respiraderos; muros, techo y el fondo del lago
   son espacio (la Vía Láctea centrada en el Sol, Sagitario A\* al norte, oscuridad con estrellas bajo el agua clara); los
   murales de las siete culturas son ocho planetas redondos, en escala comprimida y al menos el doble que antes, que

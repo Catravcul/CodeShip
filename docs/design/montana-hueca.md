@@ -57,7 +57,9 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   sus edificios, y se dibuja como ese mar.
 - **Luz**: ambiental, la misma de arriba y de abajo (hemisférica casi blanca ×2,4 con el suelo casi del mismo color, sol
   casi apagado), sin focos a la vista ni sombras, también bajo el agua (Berón: «luz siendo emitida de todas direcciones…
-  no es visible que haya emisión de luz pero se ve todo claro»); niebla del color de los muros de 900 a 3600 m.
+  no es visible que haya emisión de luz pero se ve todo claro»); niebla y fondo del oscuro del espacio (`HALL_SKY`
+  0x0a0d1c, de 1200 a 4800 m; T32, 2026-12-08: la crema aclaraba lo lejano sobre el espacio oscuro de T24): por debajo
+  de 1,2 km no cambia nada; los pisos del muro de enfrente se hunden un poco en lo oscuro.
 - **Agua clara sobre el espacio**: el lago se dibuja con el mar del santuario 1 en modo claro (`buildS1Scene` `sea.clear`):
   desde arriba se ve **el fondo, que es espacio** (D2: «el suelo de la pirámide también es espacio, con estrellas y
   oscuridad»: oscuro, con nebulosas tenues y estrellas) y las larvas; bajo el agua, la vista «claro». El agua no se toca

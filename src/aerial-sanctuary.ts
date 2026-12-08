@@ -63,7 +63,7 @@ import { buildMountain, isClearWater } from "./adapters/three/s3-mountain";
 import { buildS1Scene } from "./adapters/three/s1-models";
 import { buildGiantTrees } from "./adapters/three/s3-giant-trees";
 import { warmUp } from "./adapters/three/precalentar";
-import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
+import { DynamicResolution, depthOptions } from "./adapters/three/resolucion-dinamica";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
 import { CarpetStations } from "./ui/carpet-stations";
 import { carpetTravel } from "./ui/carpet-travel";
@@ -129,9 +129,9 @@ const crafts: Readonly<Record<Craft, CraftSpec>> = { helicoptero: CRAFT.helicopt
 const pads = L.islands.map((i) => i.pad);
 
 // --- The scene ------------------------------------------------------------------------------------------------------
-const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, ...depthOptions(new URLSearchParams(location.search).get("profundidad")) });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
-/** Fewer pixels before fewer frames on a phone that cannot keep up (resolucion-dinamica.ts, T17). */
+/** Fewer pixels only when the phone cannot keep up and fewer pixels pay (resolucion-dinamica.ts, T17, T32). */
 const dynRes = new DynamicResolution(renderer);
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.domElement.className = "s3-canvas";
@@ -187,12 +187,20 @@ function showPlace(p: "fuera" | "dentro"): void {
   outside.visible = p === "fuera";
   const c = p === "dentro" ? HALL_SKY : SKY;
   scene.background = new THREE.Color(c);
-  scene.fog = p === "dentro" ? new THREE.Fog(HALL_SKY, 900, 3600) : new THREE.Fog(SKY, 900, 5200);
+  scene.fog = p === "dentro" ? new THREE.Fog(HALL_SKY, HALL_FOG.near, HALL_FOG.far) : new THREE.Fog(SKY, 900, 5200);
   // The scene change: the loading screen for a moment (ui/loading-screen.ts), gone after the first frames there.
   showLoading("aereo", root);
   placeShown = 2;
+  // Its geometry and textures going up to the GPU are not its cost: the dynamic resolution does not count them (T32).
+  dynRes.pause(performance.now());
 }
-const HALL_SKY = 0xf3ead8;
+/**
+ * The hall's fog and background: the dark of space (T32, 2026-12-08), no longer cream: since T24 the hall is space (its
+ * sky, the lake's bed), and a cream fog lit up what is far against the dark. Far things (the far walls' floors, ~1–2 km)
+ * sink a little into the dark; under 1,2 km nothing changes.
+ */
+const HALL_SKY = 0x0a0d1c;
+const HALL_FOG = { near: 1200, far: 4800 } as const;
 
 const avatar = personFigure("Doménica");
 avatar.root.scale.setScalar(0.92);
@@ -2150,7 +2158,9 @@ function lightHollow(): void {
   hemi.color.set(inside ? 0xfffcf4 : 0xdff2ff);
   hemi.groundColor.set(inside ? 0xf4efe4 : 0x5d6b4f);
   sun.intensity = inside ? 0.15 : 1.7;
-  underwater.setSky(inside ? HALL_SKY : SKY);
+  // The fog's reach too: the hall's (HALL_FOG) or the islands' (T32: before, the hall's was lost here).
+  if (inside) underwater.setSky(HALL_SKY, HALL_FOG.near, HALL_FOG.far);
+  else underwater.setSky(SKY, 900, 5200);
 }
 
 function updateBar(): void {
@@ -2283,6 +2293,7 @@ function frame(now: number): void {
   if (firstFrame) {
     firstFrame = false;
     performance.mark("codeship-primer-fotograma"); doneLoading(); // its loading screen goes (ui/loading-screen.ts)
+    dynRes.pause(now, 5);
   }
   if (!leaving) requestAnimationFrame(frame);
 }
@@ -2296,13 +2307,15 @@ window.addEventListener("keydown", (e) => {
 });
 say("Campus de la montaña: empieza la iniciación. Muévete con el joystick; las misiones están en «+» del mando y la flecha te guía", 6);
 // The hall's shaders, made behind the loading screen (precalentar.ts, T17).
-void warmUp(renderer, inside, camera, [hemi, sun], new THREE.Fog(HALL_SKY, 900, 3600));
+void warmUp(renderer, inside, camera, [hemi, sun], new THREE.Fog(HALL_SKY, HALL_FOG.near, HALL_FOG.far));
 requestAnimationFrame(frame);
 
 // Test hook for the experience suite (only in dev builds or with `?prueba`) (tools/experiencia/s3-recorrido.mjs) and the QA cases.
 if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   layout: L,
   renderer,
+  scene,
+  dynRes,
   camera,
   rig,
   tasks,

@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-08
 
+- **Domenica se ve en los duelos en el agua (T34, D10)**: con la ballena, la morsa nadando y las orcas, la cámara va bajo
+  la superficie, detrás de su hombro y algo por debajo, y la deja entera entre el panel y el aviso del ataque (antes, a
+  20–30 m sobre el agua, era un punto bajo la superficie); ellos nadan con el lomo fuera, como ella con la cabeza; ella
+  flota entre respuesta y respuesta, y la cámara girada ni la pierde ni se mete en una aleta
+  ([duelo-amistoso.md](docs/design/duelo-amistoso.md) §En el agua; [antes y después](docs/screenshots/s1t34-duelo-agua.jpg)).
 - **La pirámide del santuario 3 es el espacio (T24, D2)**: sin paneles ni respiraderos; muros, techo y el fondo del lago
   son espacio (la Vía Láctea centrada en el Sol, Sagitario A\* al norte, oscuridad con estrellas bajo el agua clara); los
   murales de las siete culturas son ocho planetas redondos, en escala comprimida y al menos el doble que antes, que

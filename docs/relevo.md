@@ -377,3 +377,15 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   en vivo `codeshipS3.placeAt("entrenamiento:isla:estacion")`, `putAt(9000, 0, 8900)`, `look(3.14, 1.3)` (el Sol);
   `node tools/rendimiento-nave.mjs --url http://localhost:<puerto>/`.
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-08 — T34 duelo-agua (D10, PR #84)
+
+- **Hecho:** en el agua (ballena, morsa nadando, orcas) la cámara del duelo va bajo la superficie, detrás de su hombro,
+  con ella entera entre el panel y el aviso; ellos nadan con el lomo fuera; ella flota entre respuestas
+  (`duelo-amistoso/domain/encuadre.ts`, `src/s1-poderosos.ts`, `waterView()` y la dependencia `agua` en `sanctuary-one.ts`).
+- **Pendiente:** en el hielo el aviso del ataque (42 % del alto) también puede taparle el cuerpo (no se tocó esa cámara);
+  con la cámara girada hacia arriba, el panel le roza la cabeza.
+- **Cómo seguir:** `npx vitest run src/modules/duelo-amistoso/domain/encuadre.test.ts`; en vivo
+  `codeshipS1.poderosos.superados = new Set([...])`, `irPoderoso(3)`, `poderosos.start(c.p, c.a, body)` con
+  `c = poderosos.cerca(body)`, `poderosos.rapido`.
+- **Procesos:** ninguno corriendo.

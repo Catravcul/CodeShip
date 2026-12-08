@@ -44,6 +44,7 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
 | Helipuerto del campus | Fuera, en la explanada de la compuerta sur | 2026-11-28 | inventario §1; PX-46 |
 | Montaña maciza | Desde fuera no tiene túneles ni cuevas: solo los portales de las compuertas | 2026-11-28; 2026-12-07 | `montana.test.ts` |
 | **Explanada despejada** | Donde empieza el juego (helipuerto), en los umbrales de las compuertas y en sus senderos, ni piedras ni hierba (`keptClear`) | 2026-12-07 «veo muchas piedras y hierba» | inventario §1, `mountain.test.ts` |
+| **Nubes del Karakórum** (D8, T29) | Fuera, alrededor de la cumbre de la Isla de las alturas: lenticulares apiladas sobre ella, la nube estandarte al este (sotavento) y cúmulos orográficos en la ladera oeste (barlovento); reales, con fuente; una llamada de dibujo. **Dentro de la nave no hay nubes** (es el espacio) | 2026-12-08 «nubes en los santuarios 1 y 3» | `nubes/data/nubes.test.ts`; [nubes.md](nubes.md) |
 
 ## §2 Compuertas (regla E14)
 

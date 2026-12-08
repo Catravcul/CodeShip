@@ -360,6 +360,17 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Cómo seguir:** `npx vitest run src/modules/sanctuary-one/data/iceberg.test.ts`; en vivo
   `codeshipS1.L.instances.filter(i => i.model.startsWith("iceberg"))` y `codeshipS1.body = {...}` en su cima (y = 31,75).
 
+## Relevo 2026-12-08 — T27 globo-isla-s1 (PR #85)
+
+- **Para Berón:** elegir la forma del globo (`GLOBO_FORMA` en `sanctuary-one/data/globo.ts`; capturas
+  `docs/screenshots/s1-globo-forma-{globo,pulpo,medusa}.jpg`) y si «al doble» es de ancho (hecho, 560 m) o de volumen
+  (`GLOBE_ESCALA = 1.26`). Las formas pulpo y medusa tardan ~1 s en construirse (solo si se eligen).
+- **Para T28:** `ANILLO_ANACONDA` (radio 314 m, 44 m de agua libre) es el círculo de los viajes; el lomo de la anaconda
+  aún no se pisa (no hay sólidos que la sigan: el puente es solo visual).
+- **Sueltos:** la anaconda no está en `MORFOLOGIAS` (la galería y `morfologia.test.ts` tratarían «serpiente» como
+  vertebrado con patas; hay que darle su rama en `gestos.ts`); el pulpo miembro duerme junto al huevo y se solapa con él
+  cuando el huevo está; la altura a la que flota el pulpo (`WATER_Y − 1,45 × manto`) queda bajo el fondo del mar (40 m).
+
 ## Relevo 2026-12-08 — T24 piramide-espacio
 
 - **Rama / worktree:** `piramide-espacio` en `../codeship-piramide-espacio`, PR #83 hacia `integracion`, sin fusionar.
@@ -377,3 +388,29 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   en vivo `codeshipS3.placeAt("entrenamiento:isla:estacion")`, `putAt(9000, 0, 8900)`, `look(3.14, 1.3)` (el Sol);
   `node tools/rendimiento-nave.mjs --url http://localhost:<puerto>/`.
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-08 — T34 duelo-agua (D10, PR #84)
+
+- **Hecho:** en el agua (ballena, morsa nadando, orcas) la cámara del duelo va bajo la superficie, detrás de su hombro,
+  con ella entera entre el panel y el aviso; ellos nadan con el lomo fuera; ella flota entre respuestas
+  (`duelo-amistoso/domain/encuadre.ts`, `src/s1-poderosos.ts`, `waterView()` y la dependencia `agua` en `sanctuary-one.ts`).
+- **Pendiente:** en el hielo el aviso del ataque (42 % del alto) también puede taparle el cuerpo (no se tocó esa cámara);
+  con la cámara girada hacia arriba, el panel le roza la cabeza.
+- **Cómo seguir:** `npx vitest run src/modules/duelo-amistoso/domain/encuadre.test.ts`; en vivo
+  `codeshipS1.poderosos.superados = new Set([...])`, `irPoderoso(3)`, `poderosos.start(c.p, c.a, body)` con
+  `c = poderosos.cerca(body)`, `poderosos.rapido`.
+- **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-08 — T29 nubes (D8, PR #86)
+
+- **Rama / worktree:** `nubes` en `../codeship-nubes`, PR #86 hacia `integracion`, sin fusionar.
+- **Hecho:** módulo `nubes` (datos con fuente y formas puras) y `adapters/three/nubes.ts`: en el 1, estratocúmulos
+  (1 000–1 240 m, sobre el globo de T27 y las alfombras) y altoestratos a la deriva; en el 3, fuera de la montaña,
+  lenticulares, estandarte y orográficas alrededor de la cumbre. Una llamada por santuario ([nubes.md](design/nubes.md)).
+- **Pendiente:** el tiempo no cambia (siempre el mismo cielo: sin días cubiertos, ventisca ni despejados); el 3 no tiene
+  día y noche y sus nubes tampoco; dentro de una nube (en vuelo) no hay niebla de nube; si el globo o el cielo de las
+  alfombras suben de 850 m, `nubes/data/nubes.test.ts` falla a propósito: subir la base de los estratocúmulos (≤ 2 km).
+- **Cómo seguir:** `npx vitest run src/modules/nubes`; en vivo `codeshipS1.world.root.parent.getObjectByName("nubes")`
+  (y en el 3 `codeshipS3.rig.parent`), `codeshipS1.setHour(h)`.
+- **Procesos:** ninguno corriendo.
+

@@ -10,6 +10,24 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   logarítmica (la GPU del iPhone vuelve a descartar lo tapado), madera de los árboles más barata y la niebla de la nave del
   oscuro del espacio; tabla de qué cuesta cada parte (árboles la mitad, maestros la CPU) en
   [rendimiento-nave.md](docs/design/rendimiento-nave.md).
+- **Nubes en los santuarios 1 y 3 (T29, D8)**: en el 1, estratocúmulos y altoestratos antárticos a la deriva, que el día,
+  el atardecer y la noche tiñen; en el 3, fuera de la montaña, lenticulares apiladas sobre la cumbre, la nube estandarte
+  a sotavento y cúmulos orográficos en la ladera oeste (viento del oeste del Karakórum); reales y con fuente, una llamada
+  de dibujo por santuario, sin transparencias ([nubes.md](docs/design/nubes.md);
+  [santuario 1](docs/screenshots/s1t29-nubes-antartida.jpg), [santuario 3](docs/screenshots/s3t29-nubes-karakorum.jpg)).
+- **El globo del santuario 1 al doble, con forma de globo (o de pulpo o medusa), casquetes más grandes y la anaconda
+  (T27, D4 y D5)**: el globo pasa de 280 a 560 m de ancho con píxeles de 16 m (cuesta lo mismo de dibujar; el cielo de las
+  alfombras sube a 665 m) y tres formas a elegir por un dato (globo por defecto); la isla y los casquetes, agrandados y
+  puestos en un anillo con la orilla a 290 m, cerca de los árboles; el camino de la anaconda alrededor de ellos, como dato
+  para T28; el pulpo duerme en el globo y entra y sale por su nudo estrujándose; al salir cae del cielo un huevo y nace
+  una anaconda verde (librería de morfología) que crece a escala, nada alrededor de los casquetes con el lomo fuera como un
+  puente y se asoma al globo, donde ya solo le cabe la cabeza ([santuario1.md](docs/design/santuario1.md),
+  [pulpo-gigante.md](docs/design/pulpo-gigante.md)).
+- **Domenica se ve en los duelos en el agua (T34, D10)**: con la ballena, la morsa nadando y las orcas, la cámara va bajo
+  la superficie, detrás de su hombro y algo por debajo, y la deja entera entre el panel y el aviso del ataque (antes, a
+  20–30 m sobre el agua, era un punto bajo la superficie); ellos nadan con el lomo fuera, como ella con la cabeza; ella
+  flota entre respuesta y respuesta, y la cámara girada ni la pierde ni se mete en una aleta
+  ([duelo-amistoso.md](docs/design/duelo-amistoso.md) §En el agua; [antes y después](docs/screenshots/s1t34-duelo-agua.jpg)).
 - **La pirámide del santuario 3 es el espacio (T24, D2)**: sin paneles ni respiraderos; muros, techo y el fondo del lago
   son espacio (la Vía Láctea centrada en el Sol, Sagitario A\* al norte, oscuridad con estrellas bajo el agua clara); los
   murales de las siete culturas son ocho planetas redondos, en escala comprimida y al menos el doble que antes, que
@@ -180,8 +198,6 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 - **Platón compañero**: en la Academia la historia es su vida; Doménica pregunta y él responde haciéndolo. Al acabar,
   **la República**: Calípolis, nuevo microcosmos con su ciudad, sus clases, su crianza común y su caverna
   ([microcosmos.md](docs/design/microcosmos.md)).
-## 2026-11-29
-
 - **Santuario 3, las larvas del lago en lechos** (PX-51): viven juntas en cuatro lechos del fondo con todas sus especies, en lugar de sueltas por todo el anillo (al bucear se veía una sola); PX-51 rodea el mostrador de la cocina del concentrado para llegar al tablón del criadero, y los recorridos escriben en el registro el presupuesto que hace fallar uno ([larvas-lago.md](docs/design/larvas-lago.md)).
 - **Santuario 3, recorridos del CI al día** (PX-45, PX-49, PX-51): ya no cae al lago atravesando un piso al rozar la esquina de un mueble (`free-walk.ts`, solo se cae desde un borde); en la cubierta negra de un árbol colosal el cartel dice «Base de …»; los edificios del santuario 1 de la nave se dibujan cocidos por edificio y material (de 662 a ~400 llamadas de dibujo en una sala); los recorridos miden la velocidad con el reloj del juego, van al lago desde la orilla de la isla y miden los insectos por su copia ([montana-hueca.md](docs/design/montana-hueca.md), [edificios-y-pisos.md](docs/design/edificios-y-pisos.md) E13).
 

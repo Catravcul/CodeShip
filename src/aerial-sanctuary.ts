@@ -60,6 +60,7 @@ import { playSession, savedGames } from "./adapters/storage/saved-games";
 import { bird, buildBlocks, buildFloors, buildProps, buildSea, buildWater, carpet, helicopter } from "./adapters/three/aerial-models";
 import { buildFixtures } from "./adapters/three/s3-fixtures";
 import { buildMountain, isClearWater } from "./adapters/three/s3-mountain";
+import { nubesS3 } from "./adapters/three/nubes";
 import { buildS1Scene } from "./adapters/three/s1-models";
 import { buildGiantTrees } from "./adapters/three/s3-giant-trees";
 import { warmUp } from "./adapters/three/precalentar";
@@ -175,6 +176,8 @@ inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLL
 // The colossal trees, columns up to the roof (s3-giant-trees.ts): bark over their trunks, roots and crowns.
 const giantTrees = buildGiantTrees(L.hollow.trees);
 inside.add(giantTrees);
+// The Karakoram's clouds round the island's summit (D8): outside only, inside the mountain is space (nubes.ts).
+outside.add(nubesS3().mesh);
 const parts = buildProps(L);
 for (const o of [...parts.root.children]) (inHall(o.position.x, o.position.z) ? inside : outside).add(o);
 /** Where she is drawn: «fuera» (the islands) or «dentro» (the hall). */

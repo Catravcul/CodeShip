@@ -15,6 +15,9 @@ describe("sanctuary 1's saved state (level 1)", () => {
     expect(checkTerrestreState({ ...ok, hour: 24 })).toBe("sin día ni hora");
     expect(checkTerrestreState({ ...ok, at: { x: 0, y: 0, z: 0 } })).toBe("sin el sitio de Doménica");
     expect(checkTerrestreState({ ...ok, member: 3 })).toBe("necesidades ilegibles");
+    expect(checkTerrestreState({ ...ok, anaconda: { huevo: { k: 0.4, seg: 30 } } })).toBeUndefined();
+    expect(checkTerrestreState({ ...ok, anaconda: { nacida: 3.5 } })).toBeUndefined();
+    expect(checkTerrestreState({ ...ok, anaconda: { huevo: { k: "x" } } })).toBe("anaconda ilegible");
   });
 
   it("her needs come back as they were saved (hunger, company, strength)", () => {

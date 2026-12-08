@@ -20,7 +20,7 @@ import { FiguraMorfologica } from "./morfologia";
 /** Where the newborn hands over to the sea's octopuses (s1-pulpo.ts): its mouth, just under the sea, under the nozzle. */
 export const NACE = { x: GLOBE.x, y: WATER_Y - 8, z: GLOBE.z } as const;
 /** The nozzle's narrow neck starts here (data/globo.ts: ~135 m across from 40 to 64 m). */
-const NOZZLE_Y = 62;
+const NOZZLE_Y = GLOBE.neckTop - 2;
 /** Margin inside the chorion (share of its half length). */
 const MARGIN = 0.03;
 
@@ -235,6 +235,10 @@ export class HuevoPulpo {
     const seaRel = NACE.y - this.g.position.y;
     const mouth = p.down <= 0 ? mouthIn - outBy * p.out : p.nozzle <= 0 ? mouthOut + (nozzleRel - mouthOut) * p.down : nozzleRel + (seaRel - nozzleRel) * p.nozzle;
     this.whole.position.set(0, mouth - mouthIn, 0);
+    // Into the nozzle it squeezes (T27: the doubled globe's knot is 36 m; only its beak is hard), as the sea's octopus does.
+    const squeeze = Math.min(1, GLOBE.neckWide / (0.45 * this.u));
+    const s = 1 - (1 - squeeze) * Math.max(0, Math.min(1, (p.down - 0.75) / 0.25));
+    this.whole.scale.set(s, 1, s);
     this.whole.visible = p.nozzle < 1;
     // The chorion: whole until hatching, then the empty shell fades; a new egg fades in.
     this.shellM.opacity = 0.16 * p.chorion * appear;

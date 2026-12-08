@@ -24,6 +24,8 @@ export interface TerrestreState {
   /** The octopus egg's clock and the giant octopuses born of it (domain/pulpo-miembro.ts). */
   readonly pulpoK?: number;
   readonly pulpos?: readonly { readonly n: number; readonly nacido: number; readonly lecciones: readonly string[] }[];
+  /** The anaconda (T27, sanctuary-one/domain/anaconda.ts): her egg while there is one, her day of birth once born. */
+  readonly anaconda?: { readonly huevo?: { readonly k: number; readonly seg: number }; readonly nacida?: number };
   /** The powerful ones she has surpassed in the friendly duel (T22, sanctuary-one/data/poderosos.ts). Missing: none. */
   readonly poderosos?: readonly string[];
   /** Her bond with each of them (0–1; caring for them and playing). Missing: none yet. */
@@ -56,6 +58,7 @@ export function checkTerrestreState(s: unknown): string | undefined {
   if (s.iniciacion !== undefined && (!Array.isArray(s.iniciacion) || s.iniciacion.some((x) => typeof x !== "string"))) return "iniciación ilegible";
   if (s.pulpoK !== undefined && !num(s.pulpoK)) return "huevo de pulpo ilegible";
   if (s.pulpos !== undefined && (!Array.isArray(s.pulpos) || s.pulpos.some((p) => !isRecord(p) || !num(p.n) || !num(p.nacido) || !Array.isArray(p.lecciones)))) return "pulpos ilegibles";
+  if (s.anaconda !== undefined && (!isRecord(s.anaconda) || (s.anaconda.nacida !== undefined && !num(s.anaconda.nacida)) || (s.anaconda.huevo !== undefined && (!isRecord(s.anaconda.huevo) || !num(s.anaconda.huevo.k) || !num(s.anaconda.huevo.seg))))) return "anaconda ilegible";
   if (s.poderosos !== undefined && (!Array.isArray(s.poderosos) || s.poderosos.some((x) => typeof x !== "string"))) return "poderosos ilegibles";
   if (s.vinculos !== undefined && (!isRecord(s.vinculos) || Object.values(s.vinculos).some((v) => !num(v)))) return "vínculos ilegibles";
   if (s.grimorio !== undefined && !Grimorio.legible(s.grimorio)) return "grimorio ilegible";

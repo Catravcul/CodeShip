@@ -431,7 +431,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   http://localhost:<puerto>/ --partes` (o `--ab`, `--pr 1`, `--profundidad log`).
 - **Procesos:** ninguno corriendo.
 
-## Relevo 2026-12-08 — T28 viajes-fauna-s1 (D6, D10)
+## Relevo 2026-12-08 — T28 viajes-fauna-s1 (D6, D10, PR #88)
 
 - **Hecho:** viajes de los marinos por el gran círculo (respirar, bucear, saltar), de los terrestres a la cima de los
   árboles con su comida favorita, rutinas del iceberg varado, madres que defienden (en `fauna`, opcional), acciones de

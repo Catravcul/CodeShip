@@ -61,17 +61,35 @@ export const LOBES_CS: readonly Lobe[] = [
  * the whales' sea (open water, no ice), round it the caps and the land, each moved as a whole (its lobes, nests and all
  * keep their places on it), and the tree-buildings on their own bases out at the edge.
  */
-export const SEA = { x: 0, z: 0, r: 120 } as const;
-/** How far each cap moved from Cold Sanctuary's place (Sur and the island go together: they touch). */
-export const CAP_MOVES: Readonly<Record<string, { readonly x: number; readonly z: number }>> = {
-  Norte: { x: -44, z: 74 },
-  Centro: { x: 209, z: -39 },
-  BosqueOeste: { x: -27, z: 1 },
-  BosqueNorte: { x: 43, z: -30 },
-  Sur: { x: -3, z: -72 },
-  Isla: { x: -3, z: -72 },
-  Este: { x: 0, z: 0 },
+export const SEA = { x: 0, z: 0, r: 100 } as const;
+/**
+ * The caps on their ring (T27, Berón 2026-12-08, D4 and D6: «el globo de agua se agranda… para ello la isla y los
+ * casquetes se acercan a los edificios-árbol… la isla y los casquetes deben ser más grandes, si no, ¿cómo realizarán los
+ * animales sus largos viajes naturales?»). Each cap is Cold Sanctuary's lobes about their centre, grown by its scale
+ * (`CAP_SCALE`: the ice 1,3 times across, 1,69 times the area; the land, already the biggest, 1,1), turned `rot` degrees
+ * so its long side runs along the ring, and laid on the ring at the angle `a` (degrees, from +x towards +z): its offsets
+ * along the ring follow the ring's curve, and its outer shore reaches `CAPS_OUT` from the sea's centre, just inside the
+ * anaconda's way (`ANILLO_ANACONDA`). Sur and the island go side by side (they touch); the rest leave narrow channels
+ * between them, which the anaconda's back bridges. Ours (the shapes are Cold Sanctuary's).
+ */
+export const CAPS_OUT = 290;
+export const CAP_SCALE = { hielo: 1.3, tierra: 1.1 } as const;
+export const CAP_RING: Readonly<Record<string, { readonly rot: number; readonly a: number }>> = {
+  Centro: { rot: 15, a: -14.3 },
+  BosqueNorte: { rot: 10, a: 34.8 },
+  Norte: { rot: 165, a: 91.9 },
+  BosqueOeste: { rot: 75, a: 147.7 },
+  Isla: { rot: 5, a: 212.5 },
+  Sur: { rot: 15, a: 291.6 },
+  Este: { rot: 0, a: 0 },
 };
+/**
+ * The anaconda's way (T27, D5 and D6): the circle round the island and the caps, out beyond their shores and inside the
+ * trees' bases, where the anaconda swims with its back out of the water «como un puente que va de un casquete a otro»,
+ * and where the sea animals go on their long journeys (T28). Its centre line `r` and its width of free water `ancho`
+ * (no cap and no tree base in it), m.
+ */
+export const ANILLO_ANACONDA = { x: 0, z: 0, r: 314, ancho: 40 } as const;
 /**
  * A tree's base at sea (Berón 2026-11-21, ours): square like its trunk (Berón 2026-11-22: «las bases de los edificios
  * árbol no deben ser circulares»), 10 m to walk round the trunk, and its hull's depth under the deck, m.
@@ -84,9 +102,40 @@ export const BASE = { walk: 10, hull: 3 } as const;
  */
 export const TREE_RING_R: Readonly<Record<string, number>> = { servicios: 371, entrenamiento: 388, ciencias: 408, produccion: 435, campos: 414, residencia: 379 };
 
+const capScale = (cap: string): number => (cap === "Sur" || cap === "Isla" ? CAP_SCALE.tierra : CAP_SCALE.hielo);
+/** A cap's frame on the ring: its Cold Sanctuary centre (by area), scale, turn, and the radius of its centre. */
+const CAP_FRAME: ReadonlyMap<string, { cx: number; cz: number; s: number; cos: number; sin: number; a: number; R: number }> = (() => {
+  const out = new Map<string, { cx: number; cz: number; s: number; cos: number; sin: number; a: number; R: number }>();
+  for (const cap of new Set(LOBES_CS.map((l) => l.name.split(":")[0]!))) {
+    const ls = LOBES_CS.filter((l) => l.name.startsWith(`${cap}:`) && l.r > 0);
+    const w = ls.reduce((s, l) => s + l.r * l.r, 0) || 1;
+    const cx = ls.reduce((s, l) => s + l.x * l.r * l.r, 0) / w;
+    const cz = ls.reduce((s, l) => s + l.z * l.r * l.r, 0) / w;
+    const s = capScale(cap);
+    const ring = CAP_RING[cap] ?? { rot: 0, a: 0 };
+    const th = (ring.rot * Math.PI) / 180;
+    const cos = Math.cos(th);
+    const sin = Math.sin(th);
+    // Its outer shore at CAPS_OUT: the centre's radius less the farthest lobe's reach outwards.
+    const out1 = Math.max(0, ...ls.map((l) => ((l.x - cx) * sin + (l.z - cz) * cos) * s + l.r * s));
+    out.set(cap, { cx, cz, s, cos, sin, a: (ring.a * Math.PI) / 180, R: CAPS_OUT - out1 });
+  }
+  return out;
+})();
+/** A point of Cold Sanctuary's map on the cap `cap`, where it is here (scaled, turned and laid on the ring). */
+function onRing(cap: string, x: number, z: number): { x: number; z: number } {
+  const f = CAP_FRAME.get(cap)!;
+  const dx = (x - f.cx) * f.s;
+  const dz = (z - f.cz) * f.s;
+  const u = dx * f.cos - dz * f.sin;
+  const v = dx * f.sin + dz * f.cos;
+  const an = f.a + u / f.R;
+  return { x: SEA.x + Math.cos(an) * (f.R + v), z: SEA.z + Math.sin(an) * (f.R + v) };
+}
+
 export const LOBES: readonly Lobe[] = LOBES_CS.map((l) => {
-  const m = CAP_MOVES[l.name.split(":")[0]!] ?? { x: 0, z: 0 };
-  return { ...l, x: l.x + m.x, z: l.z + m.z };
+  const cap = l.name.split(":")[0]!;
+  return l.r > 0 ? { ...l, ...onRing(cap, l.x, l.z), r: l.r * capScale(cap) } : l;
 });
 
 /** A point of Cold Sanctuary's map moved with the cap it is on (or the nearest one): nests, groves, colonies. */
@@ -101,8 +150,7 @@ export function onMovedCap(x: number, z: number): { x: number; z: number } {
       best = l;
     }
   }
-  const m = CAP_MOVES[best.name.split(":")[0]!] ?? { x: 0, z: 0 };
-  return { x: x + m.x, z: z + m.z };
+  return onRing(best.name.split(":")[0]!, x, z);
 }
 export const LOBES_SOURCE = S.csLandscape;
 
@@ -481,12 +529,13 @@ export const LOBO_SOLITARIO: Nest = { ...land("Wolf", -150, -175, 14), fijo: 1 }
 export const NESTS: readonly Nest[] = [
   land("Bear", -180 + 19, -140, 12),
   // Whales: one family round the sea, the other up in the globe over the embryo (Berón: «podría contener toda la vida
-  // marina en su interior»; data/globo.ts).
+  // marina en su interior»; data/globo.ts). Its `y` only says «up in the globe»: layout.ts puts it at GLOBE.ballenasY,
+  // over the egg whatever the globe's shape (T27).
   sea("Whale", 0, 0, 80),
   sea("Seal", 20, 100, 8),
   sea("Seal", 140, 100, 8),
   sea("Seal", 260, 100, 8),
-  sea("Whale", 0, 0, 80, 275),
+  sea("Whale", 0, 0, 80, 595),
   land("Penguin", 60, -22, 6),
   land("Penguin", 66, -19, 6),
   sea("Orca", 140, 80, 25),

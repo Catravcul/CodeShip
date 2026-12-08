@@ -1,5 +1,8 @@
 import * as THREE from "three";
 import { pose, type Pose } from "@modules/fauna/data/morfologia/gestos";
+import { esGesto, gestoDeAccion, poseAccion } from "@modules/fauna/data/morfologia/conductas-poses";
+import type { AccionExtra } from "@modules/fauna/data/morfologia/conductas";
+import type { AccionEscena } from "@modules/fauna/domain/gesto-conducta";
 import type { GestoId, Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { AnimalHerd, type HerdModel } from "./animal-bodies";
 
@@ -133,8 +136,8 @@ export class PoolMorfologico {
     this.cache.clear();
   }
 
-  /** ¿Se dibuja con su esqueleto? Si cabe y está cerca, pone sus bloques y dice que sí. */
-  poner(m: Morfologia, x: number, y: number, z: number, yaw: number, largo: number, g: GestoId, fase: number, tempo: number): boolean {
+  /** ¿Está cerca y cabe uno más? (cuenta lo que se pide, para acortar la distancia si piden demasiados). */
+  private cabe(x: number, y: number, z: number, largo: number): boolean {
     const c = this.cam;
     if (!c || largo <= 0 || this.apagado) return false;
     const r = cercaM(largo) * this.k;
@@ -143,7 +146,28 @@ export class PoolMorfologico {
     const dz = z - c.z;
     if (dx * dx + dy * dy + dz * dz > r * r) return false;
     this.pedidos++;
-    if (this.animales >= MAX_CERCA) return false;
+    return this.animales < MAX_CERCA;
+  }
+
+  /**
+   * T28: un animal haciendo una acción de las conductas de la galería (`conductas-poses.ts`: amenazar, embestir,
+   * saltar fuera del agua, dar coletazos, escupir aceite…), `tA` segundos después de empezarla. Como `poner`: solo
+   * cerca y si cabe. Las poses se guardan por especie, acción e instante redondeado (8 por segundo; las que se repiten,
+   * en un ciclo de 10 s). Al saltar, la altura la pone la escena (su arco), no la pose.
+   */
+  ponerAccion(m: Morfologia, a: AccionExtra, tA: number, fase: number, x: number, y: number, z: number, yaw: number, largo: number): boolean {
+    if (!this.cabe(x, y, z, largo)) return false;
+    const unaVez = a === "saltar" || a === "abalanzarse";
+    const q = unaVez ? Math.round(Math.min(Math.max(0, tA), 3) * 8) : Math.round(((Math.max(0, tA) + (fase % FASES) * 0.61) % 10) * 8);
+    return this.ponerPose(m, `${m.id}|${a}|${q}`, () => {
+      const p = poseAccion(m, a, q / 8);
+      return a === "saltar" ? { ...p, cuerpo: { ...p.cuerpo, y: 0 } } : p;
+    }, x, y, z, yaw, largo);
+  }
+
+  /** ¿Se dibuja con su esqueleto? Si cabe y está cerca, pone sus bloques y dice que sí. */
+  poner(m: Morfologia, x: number, y: number, z: number, yaw: number, largo: number, g: GestoId, fase: number, tempo: number): boolean {
+    if (!this.cabe(x, y, z, largo)) return false;
     const e = esqueleto(m);
     const alas = e.nAlas;
     if (this.nO + e.n - alas > this.opacos.instanceMatrix.count || this.nA + alas > this.alas.instanceMatrix.count) return false;
@@ -263,14 +287,17 @@ export class RebanoMorfologico extends AnimalHerd {
   /** Se posa cada copia cercana en cada fotograma (el pool se rehace en cada uno: una copia sin posar no se vería). */
   readonly siempre = true;
 
-  override pose(i: number, x: number, y: number, z: number, yaw: number, t: number, moving: boolean, scale = 1, gesto?: GestoId): void {
+  /** `gesto`: un gesto o (T28) una acción de la galería, hecha desde hace `tAccion` s. */
+  override pose(i: number, x: number, y: number, z: number, yaw: number, t: number, moving: boolean, scale = 1, gesto?: GestoId | AccionEscena, tAccion = 0): void {
     const g = gesto ?? (moving ? "andar" : "calma");
     // El largo L: el mayor del modelo (en los pingüinos, erguidos, es el alto); la variante por su tamaño (T19b).
-    if (this.pool.poner(this.variante?.(scale) ?? this.m, x, y, z, yaw, Math.max(this.d.size.z, this.d.size.y) * scale, g, i, this.tempo)) {
+    const m = this.variante?.(scale) ?? this.m;
+    const largo = Math.max(this.d.size.z, this.d.size.y) * scale;
+    if (esGesto(g) ? this.pool.poner(m, x, y, z, yaw, largo, g, i, this.tempo) : this.pool.ponerAccion(m, g, tAccion, i, x, y, z, yaw, largo)) {
       this.hide(i);
       return;
     }
-    super.pose(i, x, y, z, yaw, t, moving, scale, gesto);
+    super.pose(i, x, y, z, yaw, t, moving, scale, gestoDeAccion(g));
   }
 }
 

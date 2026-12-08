@@ -3,6 +3,8 @@ import { buildS1Layout } from "../data/layout";
 import { LIFE_CYCLES } from "../data/ciclos-de-vida";
 import { lifespan, nextBirth } from "../domain/life-cycle";
 import { Wildlife } from "./wildlife";
+import { planViajes } from "../data/viajes";
+import { respirar } from "../domain/viajes";
 
 const L = buildS1Layout();
 const animals = L.instances.filter((i) => i.wander && !i.wander.climb && i.life);
@@ -106,5 +108,94 @@ describe("the food chain of sanctuary 1", () => {
     expect(m.female.life!.species).toBe(m.male.life!.species);
     expect(w.sexOf(m.female)).toBe("hembra");
     expect(w.sexOf(m.male)).toBe("macho");
+  });
+});
+
+describe("T28: los viajes y las madres que defienden (D6, D10)", () => {
+  const P = planViajes(L.instances, L.towers);
+  const at = (w: Wildlife, t: number, day = 0, player?: { x: number; z: number }) => {
+    for (let k = 0; k < 6; k++) w.step(0.1, t + k * 0.1, day, player);
+  };
+
+  it("una familia de renos viaja a un árbol, sube por su tronco y come liquen en la cima; la cría va detrás de su madre", () => {
+    const calf = animals.find((i) => i.life!.species === "Reindeer" && i.life!.mother !== undefined)!;
+    const mom = L.instances[calf.life!.mother!]!;
+    const p = P.get(mom)!;
+    const w = new Wildlife(L.instances, animals, 320, P);
+    const r = p.rutas[0]!;
+    const t0 = p.horario.desfaseS + p.horario.cadaS * 2;
+    at(w, t0 + p.retraso + r.duracion * 0.3, 1);
+    expect(w.get(mom)!.label).toMatch(/viaja por los casquetes|cruza a nado/);
+    expect(w.get(mom)!.viaje?.fase).toBe("ida");
+    at(w, t0 + p.retraso + r.duracion + 30, 1);
+    const top = w.get(mom)!;
+    expect(top.label).toMatch(/come liquen de reno \(Cladonia\) en la cima de .*: su comida favorita/);
+    expect(top.y).toBeGreaterThan(60);
+    expect(top.haciendo).toBe("comer-favorita");
+    const c = w.get(calf)!;
+    if (c.scale > 0) expect(c.viaje).toBeDefined();
+    // Back home after the journey.
+    at(w, t0 + p.retraso + 2 * r.duracion + p.horario.estanciaS + 200, 1);
+    expect(w.get(mom)!.viaje).toBeUndefined();
+  });
+
+  it("una ballena en el gran círculo bucea, sale a respirar y, cuando le toca, salta fuera del agua", () => {
+    const whale = animals.find((i) => i.life!.species === "Whale" && i.area === "mar" && i.life!.mother === undefined)!;
+    const p = P.get(whale)!;
+    const w = new Wildlife(L.instances, animals, 320, P);
+    const t0 = p.horario.desfaseS + p.horario.cadaS + p.retraso;
+    const fases = new Set<string>();
+    for (let t = t0 + 200; t < t0 + 700; t += 5) {
+      w.step(0.1, t, 1);
+      expect(w.get(whale)!.viaje?.fase).toBe("ida");
+      fases.add(w.get(whale)!.respira!);
+    }
+    expect(fases).toEqual(new Set(["buceo", "respira"]));
+    // A moment of a jump (its breathing is a pure function of time): its middle well over the water.
+    const id = L.instances.indexOf(whale);
+    let tj = t0 + 100;
+    while (respirar(p.buceo!, tj, id).fase !== "salta" || respirar(p.buceo!, tj, id).salto < 0.9) tj += 0.25;
+    for (let t = tj - 1; t <= tj; t += 0.25) w.step(0.25, t, 1);
+    expect(w.get(whale)!.label).toMatch(/salta fuera del agua/);
+    expect(w.get(whale)!.haciendo).toBe("saltar");
+    expect(w.get(whale)!.y).toBeGreaterThan(2);
+  });
+
+  it("la osa se planta entre su osezno y Doménica cuando se acerca; el osezno se esconde detrás", () => {
+    const cub = animals.find((i) => i.life!.species === "Bear" && i.life!.mother !== undefined)!;
+    const mom = L.instances[cub.life!.mother!]!;
+    const w = new Wildlife(L.instances, animals, 320);
+    at(w, 1, 0);
+    const c = w.get(cub)!;
+    expect(c.scale, "el osezno ha nacido").toBeGreaterThan(0);
+    at(w, 2, 0, { x: c.x + 8, z: c.z });
+    expect(w.get(mom)!.label).toMatch(/se planta delante de sus oseznos/);
+    expect(w.get(mom)!.haciendo).toBe("defender");
+    expect(w.get(cub)!.label).toMatch(/se esconde detrás de su madre/);
+    // Two seconds on she stands between them: nearer Doménica than her cub is.
+    at(w, 3, 0, { x: c.x + 8, z: c.z });
+    at(w, 4, 0, { x: c.x + 8, z: c.z });
+    const m = w.get(mom)!;
+    const y = w.get(cub)!;
+    expect(Math.hypot(m.x - (c.x + 8), m.z - c.z)).toBeLessThan(Math.hypot(y.x - (c.x + 8), y.z - c.z));
+    // Facing her.
+    const toHer = Math.atan2(c.x + 8 - m.x, c.z - m.z);
+    expect(Math.cos(m.yaw - toHer)).toBeGreaterThan(0.9);
+  });
+});
+
+describe("T28: un viaje cortado por un salto del reloj", () => {
+  it("si el reloj salta y el viaje ya no toca, vuelve a casa al momento (no anda por el aire desde la cima)", () => {
+    const P = planViajes(L.instances, L.towers);
+    const bear = animals.find((i) => i.life!.species === "Bear" && i.life!.mother === undefined)!;
+    const p = P.get(bear)!;
+    const w = new Wildlife(L.instances, animals, 320, P);
+    const top = p.horario.desfaseS + p.horario.cadaS + p.retraso + p.rutas[1]!.duracion + 30;
+    w.step(0.1, top, 1);
+    expect(w.get(bear)!.y).toBeGreaterThan(60);
+    w.step(0.1, p.horario.desfaseS + p.horario.cadaS * 3 - 30, 1);
+    expect(w.get(bear)!.viaje).toBeUndefined();
+    expect(w.get(bear)!.y).toBeCloseTo(bear.y);
+    expect(Math.hypot(w.get(bear)!.x - bear.wander!.x, w.get(bear)!.z - bear.wander!.z)).toBeLessThan(bear.wander!.r + 60);
   });
 });

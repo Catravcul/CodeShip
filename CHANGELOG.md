@@ -5,6 +5,10 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-07
 
+- **Recorridos del santuario 3 al día (PX-47, PX-49, PX-51)**: siguen a T8/T16/T21: el puesto lo dirige su encargado con
+  la entrenadora de ayudante, «Raíz de Entrenamiento», la etiqueta nueva de la celda y la abeja miembro, el yoga de los
+  maestros a las 7 y el acople sin doble toque; y un arreglo: un maestro que tardaría más de 10 s andando vuela (la
+  mosca de la fruta llegaba tarde al yoga y a su rama) ([testing.md](docs/testing.md), [maestros-s3.md](docs/design/maestros-s3.md)).
 - **Los poderosos del santuario 1 (T22)**: duelos amistosos «como con un gatito» con el lobo solitario, el oso polar, la
   morsa, la ballena jorobada, la manada de lobos (6) y la manada de orcas (5, atacan a la vez: la ola), de menos a más
   poderoso (el poder de Cold Sanctuary con sus aliados); solo juegan relajados o con vínculo (cuidarles con su comida

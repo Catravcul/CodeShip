@@ -164,6 +164,8 @@ interface Estado {
 export const MAGIA_S = TALLA.duracionS;
 /** A talla humana anda como una persona y vuela despacio (m/s; nuestro). */
 const CHICO = { anda: 1.3, vuela: 3 } as const;
+/** Lo más que anda de una vez entre sus sitios de la escuela (s); más lejos, vuela (en desarrollo: nuestro). */
+const ANDAR_MAX_S = 10;
 
 /** Lo que la abeja aprende ahora (su lección pendiente), si hay una abeja despierta aprendiendo. */
 export interface Alumna {
@@ -284,7 +286,7 @@ export class Maestros {
     const vuela = (x: P3, y: P3): Tramo => ({ modo: "vuela", a: x, b: y, dur: Math.max(2, Math.hypot(y.x - x.x, y.y - x.y, y.z - x.z) / v.vuela) });
     const patio = { x: p.patio.x, y: P.y, z: p.patio.z };
     const enCalle = (q: P3) => q.x >= p.calle.x0 && q.x <= p.calle.x1 && q.z >= P.tarima.z0 && q.z <= P.tarima.z1;
-    const porTierra = (x: P3, y: P3): Tramo[] => {
+    const aPie = (x: P3, y: P3): Tramo[] => {
       if (enCalle(x) && enCalle(y)) return anda([x, y]);
       const fx = { x: x.x, y: enCalle(x) ? P.y : x.y, z: P.frente };
       const fy = { x: y.x, y: enCalle(y) ? P.y : y.y, z: P.frente };
@@ -297,6 +299,12 @@ export class Maestros {
       else pts.push(fy);
       pts.push(y);
       return anda(pts);
+    };
+    // Andando a su paso, el pequeño (la mosca, 1,2 m) tardaría más que la clase en cruzar una escuela medida para la
+    // mantis (30 m): si a pie es más que un rato, vuela (PX-51, CI 47889530684).
+    const porTierra = (x: P3, y: P3): Tramo[] => {
+      const r = aPie(x, y);
+      return r.reduce((t, q) => t + q.dur, 0) > ANDAR_MAX_S ? [vuela(x, y)] : r;
     };
     // A talla humana, entre la entrada y su sitio: el primer tramo volando (de la entrada, en el aire, al borde del
     // piso), el resto andando por su camino (T23: así no atraviesa muros, puertas ni muebles).

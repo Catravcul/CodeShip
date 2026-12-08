@@ -263,7 +263,8 @@ export async function s3Iniciacion2(j) {
   await p.evaluate(() => window.codeshipS3.setHour(11.3));
   await j.showPanel(".s3-ui .cm-why");
   const lunch = await p.evaluate(() => ({ who: window.codeshipS3.trainerOf(6) ?? null, card: document.querySelector(".s3-ui .cab-machine:not(.hidden) .cm-why")?.textContent ?? "", off: !!document.querySelector('.s3-ui .cab-machine:not(.hidden) [data-act="reto"][disabled]') }));
-  j.check("a la hora de comer el puesto 6 espera: la tarjeta dice que el siguiente turno empieza a las 12:00, con Malena", lunch.who === null && lunch.off && /el siguiente empieza a las 12:00, con Malena/.test(lunch.card), JSON.stringify(lunch));
+  // Since T21 the post is run by its insect in charge, with the trainer as helper: «con la mosca (ayuda Malena)».
+  j.check("a la hora de comer el puesto 6 espera: la tarjeta dice que el siguiente turno empieza a las 12:00, con su encargado y Malena", lunch.who === null && lunch.off && /el siguiente empieza a las 12:00, con [^.]*Malena/.test(lunch.card), JSON.stringify(lunch));
   await capture(j, "pausa", "Puesto 6 a la hora de comer");
   // 5. After lunch, post 11: meteorites on the blue ice (Amykhuz).
   await onShift(j, 11, "amykhuz");
@@ -291,8 +292,10 @@ export async function s3Iniciacion2(j) {
   await until(j, (q) => q.mode === "libre", 30000);
   const dockOn = () => p.waitForFunction(() => !!window.codeshipS3.sims.dock, null, { timeout: 20000 }).then(() => true, () => false);
   let started = false;
+  // `tap` reaches it as a player does: the orange button, then its option in the choice of challenge. No `showPanel`
+  // first: since T21 the card also has «Duelo amistoso», so `showPanel` itself would go through the choice and start
+  // the practice, and the tap after it found the button gone under the simulator (PX-47, CI run 47889530684).
   for (let k = 0; k < 2 && !started; k++) {
-    await j.showPanel('.s3-ui .cm-acts [data-act="sim:acople"]');
     await j.tap('.s3-ui .cm-acts [data-act="sim:acople"]', "Practicar el acople");
     started = await dockOn();
   }

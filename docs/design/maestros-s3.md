@@ -55,7 +55,9 @@ en el glaciar, a los que van volando.
 
 **Se mueven de verdad** (`application/maestros.ts`): andando por la escuela a la velocidad de su zancada
 (`velocidadAndar`: el pie que pisa no resbala), por la fila de delante para cambiar de calle y por el pasillo hasta el
-posadero; entre la escuela y las ramas, volando en arco (despegan y aterrizan en su patio).
+posadero; entre la escuela y las ramas, volando en arco (despegan y aterrizan en su patio). Si a pie tardaría más de
+10 s (`ANDAR_MAX_S`: la mosca de la fruta, 1,2 m, en una escuela medida para la mantis de 30 m), vuela: antes llegaba
+tarde a todo, guiando el yoga o a su rama de noche (PX-51, 2026-12-07).
 
 ## La escuela (`escuelaPlan`, `buildEscuela`)
 

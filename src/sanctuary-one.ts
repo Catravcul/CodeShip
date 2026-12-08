@@ -401,7 +401,10 @@ scene.add(rig);
 // The powerful ones (T22, s1-poderosos.ts): the friendly duel with the bear, the walrus, the whales, the wolves and the orcas.
 const poderosos = new PoderososPlay(root, scene, world.animals, wild, avatar, rig, {
   say: (t, sec) => say(t, sec),
-  waterTop: (x, y, z) => (body.motion === "agua" ? waterAt(near(x, z), x, y, z)?.yTop : undefined),
+  agua: (x, y, z) => {
+    const w = body.motion === "agua" ? waterAt(near(x, z), x, y, z) : undefined;
+    return w && { top: w.yTop, bottom: w.yBottom };
+  },
   zoom: (dir) => walker.holdZoom(dir),
   backToPad: () => GamePad.use(root, "santuario-1", padSetup),
   mark: () => autoSave.mark("reto"),
@@ -1464,8 +1467,8 @@ function frameFree(dt: number): void {
 
 function updateCamera(dt: number): void {
   const look = walker.look(dt);
-  // In the friendly duel: side on to her and them (s1-poderosos.ts).
-  if (poderosos.camera(camera, look.yaw, look.pitch)) return;
+  // In the friendly duel: side on to her and them (s1-poderosos.ts); in the water, under it, so the water's look too (T34).
+  if (poderosos.camera(camera, look.yaw, look.pitch)) return waterView();
   yaw += look.yaw;
   pitch = Math.max(-1.3, Math.min(1.3, pitch + look.pitch));
   const jump = walk.jump;
@@ -1499,18 +1502,22 @@ function updateCamera(dt: number): void {
     rig.visible = false;
   }
   myCarpet.visible = flying;
-  const cw = waterAt(near(camera.position.x, camera.position.z), camera.position.x, camera.position.y, camera.position.z);
-  // Under water: the trees' clear water; the globe's and the sea's darker with depth (walk-look.ts UnderwaterView).
-  const under = !!cw && camera.position.y < cw.yTop && camera.position.y > cw.yBottom;
-  const globe = under && cw!.area === AQUARIUM_AREA;
-  const depth = globe ? globeDepth(camera.position.x, camera.position.y, camera.position.z) : WATER_Y - camera.position.y;
-  underwater.set(under && (globe ? "globo" : treeWater(cw!.area) ? "claro" : "oceano"), depth);
+  waterView();
   avatar.wearMask(body.motion === "agua");
   poseOnFoot(avatar, walk, { body, moving, sprinting, lotus: flying || settingsPanel.visible || crownPlay.riding, clock: wildT }, dt);
   // Her clothes: at work or training time, those of the floor she is on (Berón 2026-11-24: «la ropa específica para la
   // tarea laboral que indique su horario»); her own otherwise.
   const block = activityAt(hour);
   avatar.wear(block === "tareas" || block === "entrenamiento" ? workOutfit(areaById.get(body.area.split(":").slice(0, 2).join(":"))?.furnish ?? areaById.get(body.area)?.furnish) : undefined);
+}
+
+/** Under water: the trees' clear water; the globe's and the sea's darker with depth (walk-look.ts UnderwaterView). */
+function waterView(): void {
+  const cw = waterAt(near(camera.position.x, camera.position.z), camera.position.x, camera.position.y, camera.position.z);
+  const under = !!cw && camera.position.y < cw.yTop && camera.position.y > cw.yBottom;
+  const globe = under && cw!.area === AQUARIUM_AREA;
+  const depth = globe ? globeDepth(camera.position.x, camera.position.y, camera.position.z) : WATER_Y - camera.position.y;
+  underwater.set(under && (globe ? "globo" : treeWater(cw!.area) ? "claro" : "oceano"), depth);
 }
 
 let last = performance.now();

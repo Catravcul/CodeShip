@@ -13,6 +13,16 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   una anaconda verde (librería de morfología) que crece a escala, nada alrededor de los casquetes con el lomo fuera como un
   puente y se asoma al globo, donde ya solo le cabe la cabeza ([santuario1.md](docs/design/santuario1.md),
   [pulpo-gigante.md](docs/design/pulpo-gigante.md)).
+- **Domenica se ve en los duelos en el agua (T34, D10)**: con la ballena, la morsa nadando y las orcas, la cámara va bajo
+  la superficie, detrás de su hombro y algo por debajo, y la deja entera entre el panel y el aviso del ataque (antes, a
+  20–30 m sobre el agua, era un punto bajo la superficie); ellos nadan con el lomo fuera, como ella con la cabeza; ella
+  flota entre respuesta y respuesta, y la cámara girada ni la pierde ni se mete en una aleta
+  ([duelo-amistoso.md](docs/design/duelo-amistoso.md) §En el agua; [antes y después](docs/screenshots/s1t34-duelo-agua.jpg)).
+- **La pirámide del santuario 3 es el espacio (T24, D2)**: sin paneles ni respiraderos; muros, techo y el fondo del lago
+  son espacio (la Vía Láctea centrada en el Sol, Sagitario A\* al norte, oscuridad con estrellas bajo el agua clara); los
+  murales de las siete culturas son ocho planetas redondos, en escala comprimida y al menos el doble que antes, que
+  orbitan la cima, y en ella el Sol con «Cristo cura a la gente» (composición nuestra); se retiran las ventanas de los
+  cuatro sistemas; 5–7 llamadas de dibujo menos ([montana-hueca.md](docs/design/montana-hueca.md)).
 - **Los hechizos hacen algo (T31, D10) y los elementales fuego, agua, aire y tierra (D7)**: cada hechizo del grimorio tiene
   su efecto en el mundo (revelar con un haz de luz a integrantes y animales, medir el aire con la atmósfera estándar real,
   el rumbo de la danza, cuidar el cuerpo, andar o nadar más deprisa) y en el duelo amistoso (presagio, escudo, esquiva,
@@ -178,8 +188,6 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 - **Platón compañero**: en la Academia la historia es su vida; Doménica pregunta y él responde haciéndolo. Al acabar,
   **la República**: Calípolis, nuevo microcosmos con su ciudad, sus clases, su crianza común y su caverna
   ([microcosmos.md](docs/design/microcosmos.md)).
-## 2026-11-29
-
 - **Santuario 3, las larvas del lago en lechos** (PX-51): viven juntas en cuatro lechos del fondo con todas sus especies, en lugar de sueltas por todo el anillo (al bucear se veía una sola); PX-51 rodea el mostrador de la cocina del concentrado para llegar al tablón del criadero, y los recorridos escriben en el registro el presupuesto que hace fallar uno ([larvas-lago.md](docs/design/larvas-lago.md)).
 - **Santuario 3, recorridos del CI al día** (PX-45, PX-49, PX-51): ya no cae al lago atravesando un piso al rozar la esquina de un mueble (`free-walk.ts`, solo se cae desde un borde); en la cubierta negra de un árbol colosal el cartel dice «Base de …»; los edificios del santuario 1 de la nave se dibujan cocidos por edificio y material (de 662 a ~400 llamadas de dibujo en una sala); los recorridos miden la velocidad con el reloj del juego, van al lago desde la orilla de la isla y miden los insectos por su copia ([montana-hueca.md](docs/design/montana-hueca.md), [edificios-y-pisos.md](docs/design/edificios-y-pisos.md) E13).
 

@@ -371,3 +371,32 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   vertebrado con patas; hay que darle su rama en `gestos.ts`); el pulpo miembro duerme junto al huevo y se solapa con él
   cuando el huevo está; la altura a la que flota el pulpo (`WATER_Y − 1,45 × manto`) queda bajo el fondo del mar (40 m).
 
+## Relevo 2026-12-08 — T24 piramide-espacio
+
+- **Rama / worktree:** `piramide-espacio` en `../codeship-piramide-espacio`, PR #83 hacia `integracion`, sin fusionar.
+- **Hecho:** D2: sin paneles; un solo cielo del pie de los muros al vértice y en el fondo del lago (Vía Láctea centrada
+  en el Sol, Sagitario A\* al norte, oscuridad con estrellas); ocho murales-planeta (`muralDiscs`, discos vistos desde la
+  isla) y el Sol con «Cristo cura a la gente» en la cima; retiradas las ventanas de los cuatro sistemas de T16. Docs:
+  [montana-hueca.md](design/montana-hueca.md), [santuario3-estructura.md](design/santuario3-estructura.md) §3 y §11.
+- **Pendiente:** la pintura del Sol es composición nuestra (ficción): la red de la sesión no llega a Wikimedia; si Berón
+  quiere la real, Carl Bloch «Cristo sana al enfermo en Betesda» (1883, dominio público) se recorta en tondo en
+  `drawSun`; preguntar a Berón si quiere de vuelta los sistemas vecinos (Alfa Centauri, Barnard, Épsilon Eridani) en otro
+  sitio; la niebla de la nave sigue color crema (`HALL_SKY` en `aerial-sanctuary.ts`, no tocado: lo lejano se aclara
+  sobre el espacio oscuro) y la vista bajo el agua usa ese color: decidir con T32; los anillos cian de las estaciones de
+  alfombras (`estacion-viva-*`) cruzan la pantalla cuando la cámara está pegada a ellas y ahora destacan sobre el oscuro.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/muros-nave.test.ts src/modules/aerial-sanctuary/data/cielo-nave.test.ts src/adapters/three/s3-mountain.test.ts`;
+  en vivo `codeshipS3.placeAt("entrenamiento:isla:estacion")`, `putAt(9000, 0, 8900)`, `look(3.14, 1.3)` (el Sol);
+  `node tools/rendimiento-nave.mjs --url http://localhost:<puerto>/`.
+- **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-08 — T34 duelo-agua (D10, PR #84)
+
+- **Hecho:** en el agua (ballena, morsa nadando, orcas) la cámara del duelo va bajo la superficie, detrás de su hombro,
+  con ella entera entre el panel y el aviso; ellos nadan con el lomo fuera; ella flota entre respuestas
+  (`duelo-amistoso/domain/encuadre.ts`, `src/s1-poderosos.ts`, `waterView()` y la dependencia `agua` en `sanctuary-one.ts`).
+- **Pendiente:** en el hielo el aviso del ataque (42 % del alto) también puede taparle el cuerpo (no se tocó esa cámara);
+  con la cámara girada hacia arriba, el panel le roza la cabeza.
+- **Cómo seguir:** `npx vitest run src/modules/duelo-amistoso/domain/encuadre.test.ts`; en vivo
+  `codeshipS1.poderosos.superados = new Set([...])`, `irPoderoso(3)`, `poderosos.start(c.p, c.a, body)` con
+  `c = poderosos.cerca(body)`, `poderosos.rapido`.
+- **Procesos:** ninguno corriendo.

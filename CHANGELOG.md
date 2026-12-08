@@ -5,6 +5,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-08
 
+- **El globo del santuario 1 al doble, con forma de globo (o de pulpo o medusa), casquetes más grandes y la anaconda
+  (T27, D4 y D5)**: el globo pasa de 280 a 560 m de ancho con píxeles de 16 m (cuesta lo mismo de dibujar; el cielo de las
+  alfombras sube a 665 m) y tres formas a elegir por un dato (globo por defecto); la isla y los casquetes, agrandados y
+  puestos en un anillo con la orilla a 290 m, cerca de los árboles; el camino de la anaconda alrededor de ellos, como dato
+  para T28; el pulpo duerme en el globo y entra y sale por su nudo estrujándose; al salir cae del cielo un huevo y nace
+  una anaconda verde (librería de morfología) que crece a escala, nada alrededor de los casquetes con el lomo fuera como un
+  puente y se asoma al globo, donde ya solo le cabe la cabeza ([santuario1.md](docs/design/santuario1.md),
+  [pulpo-gigante.md](docs/design/pulpo-gigante.md)).
 - **Los hechizos hacen algo (T31, D10) y los elementales fuego, agua, aire y tierra (D7)**: cada hechizo del grimorio tiene
   su efecto en el mundo (revelar con un haz de luz a integrantes y animales, medir el aire con la atmósfera estándar real,
   el rumbo de la danza, cuidar el cuerpo, andar o nadar más deprisa) y en el duelo amistoso (presagio, escudo, esquiva,

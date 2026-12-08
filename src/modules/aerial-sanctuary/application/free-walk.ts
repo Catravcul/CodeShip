@@ -40,6 +40,8 @@ export interface WalkInput {
   readonly run: boolean;
   /** Running on foot: the gear (x1 the sprint; domain/gears.ts), 1 if absent. The water has its own (`swimGear`). */
   readonly gear?: number;
+  /** T31: a spell on her body (magia/domain/efectos.ts `EfectosActivos`): her pace this many times, 1 if absent. */
+  readonly boost?: number;
 }
 
 /** Climbing up: hands first, then she pulls herself up, s. */
@@ -254,7 +256,7 @@ export class FreeWalk {
   move(dt: number, b: Body, i: WalkInput): Body {
     if (!i.forward && !i.right) return b;
     const swim = b.motion === "agua";
-    const speed = (swim ? (i.run ? (this.speeds.swimRun ?? this.speeds.swim * ACCELERATE_X) : this.speeds.swim) * this.swimGear * (this.speeds.current?.(b.area) ?? 1) : i.run ? (this.speeds.run ?? SPRINT_MS) * (i.gear ?? this.gear) : this.speeds.walk) * dt;
+    const speed = (swim ? (i.run ? (this.speeds.swimRun ?? this.speeds.swim * ACCELERATE_X) : this.speeds.swim) * this.swimGear * (this.speeds.current?.(b.area) ?? 1) : i.run ? (this.speeds.run ?? SPRINT_MS) * (i.gear ?? this.gear) : this.speeds.walk) * (i.boost ?? 1) * dt;
     // Swimming, looking up or down tilts her way: less of it ahead, the rest up or down (Berón 2026-11-22: «en el globo
     // de agua no puedo nadar»: straight up she went as fast ahead as up, and out of the nozzle's side).
     const ahead = swim ? Math.cos(i.pitch) : 1;

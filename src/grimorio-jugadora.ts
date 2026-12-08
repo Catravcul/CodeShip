@@ -1,19 +1,37 @@
 import type * as THREE from "three";
-import { Grimorio, NO_SE_PUEDE } from "@modules/magia/domain/grimorio";
+import { Grimorio, NO_SE_PUEDE, ritmoDelCuerpo, type Hechizo } from "@modules/magia/domain/grimorio";
 import { HECHIZOS, TALLA } from "@modules/magia/data/hechizos";
-import { HechizoEfectos } from "./adapters/three/hechizo-efecto";
+import { AIRE_FUENTE, EFECTO_DUELO_TEXTO, EfectosActivos, aireA, revelados, type Cuida, type EfectoDuelo, type Ser } from "@modules/magia/domain/efectos";
+import { NO_SEGURO_TEXTO, type Lanzador, type Mar } from "@modules/magia/domain/elementales";
+import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
+import { HechizoEfectos, colorHechizo } from "./adapters/three/hechizo-efecto";
+import { HechizoMarcas } from "./adapters/three/hechizo-marcas";
+import { ElementalesVista } from "./adapters/three/elementales";
 import type { PadGrimorio } from "./ui/game-pad";
 
 /**
- * EL GRIMORIO DE LA JUGADORA en un santuario (T23; docs/design/grimorio.md): sus hechizos (magia/domain/grimorio.ts),
- * el mando que los lanza (`pad`, para `GamePad.use`), el efecto de cada uno alrededor de ella mientras dura su
- * animación, y su **talla**: con el hechizo de talla crece a la de los insectos medianos (×`GRANDE`, unos 4 m: la de la
- * hormiga o la abeja) donde cabe, y vuelve a la suya al lanzarlo otra vez o, sola, al entrar en un área humana (una sala,
- * un piso) o bajo algo más bajo que ella: lo mismo que hacen los insectos encargados al entrar en sus puestos. Ficción.
+ * EL GRIMORIO DE LA JUGADORA en un santuario (T23 y T31; docs/design/grimorio.md): sus hechizos (magia/domain/grimorio.ts),
+ * el mando que los lanza (`pad`, para `GamePad.use`; en el duelo amistoso, `padDuelo`), el efecto de cada uno alrededor
+ * de ella mientras dura su animación y **lo que hace** (T31, D10: magia/domain/efectos.ts): revelar a los seres de
+ * alrededor con un haz de luz, medir el aire, el rumbo de la danza hacia su misión, cuidar su cuerpo, andar o nadar más
+ * deprisa un rato, su **talla** (crece a la de los insectos medianos, ×`GRANDE`, donde cabe, y vuelve a la suya al
+ * lanzarlo otra vez o, sola, al entrar en un área humana) y los **elementales** (en el aire, sobre el mar). Su energía
+ * mágica se recupera al ritmo que deja su cuerpo (lo saciada que está). Ficción.
  */
 export const GRANDE = 2.5;
 /** Su estatura, m (la figura de Doménica). */
 const ALTO_M = 1.6;
+
+/** Lo que el cuerpo de ella deja hacer a los hechizos de cuidar (crew/domain/crew-member.ts `CrewMember`). */
+export interface CuerpoQueCuida {
+  readonly satiety: number;
+  readonly loneliness: number;
+  readonly stress: number;
+  readonly fitness: number;
+  rest(): void;
+  keepCompany(amount: number): void;
+  train(of: number): void;
+}
 
 export interface GrimorioEntorno {
   /** Lo que dice en pantalla. */
@@ -22,16 +40,40 @@ export interface GrimorioEntorno {
   estrecho(alto: number): boolean;
   /** ¿Puede lanzar ahora (andando, sin reto ni viaje)? */
   libre(): boolean;
+  /** T31: los seres de alrededor (integrantes y animales), para los hechizos de revelar. */
+  seres?(): readonly Ser[];
+  /** T31: a dónde va su misión ahora, para el rumbo de la danza. */
+  rumbo?(): { readonly x: number; readonly y: number; readonly z: number; readonly nombre: string } | undefined;
+  /** T31: su cuerpo, para cuidarlo y para el ritmo de su energía mágica. */
+  cuerpo?: CuerpoQueCuida;
+  /** T31: la altura del mar aquí (para medir el aire), m. */
+  readonly nivelDelMar?: number;
+  /** T31: el mar de la escena (los elementales solo se lanzan sobre él). Sin él, aquí no se lanzan. */
+  mar?(): Mar | undefined;
+  /** T31: hacia dónde mira (la cámara): adelante (−sin, −cos) y arriba. */
+  mirada?(): { readonly rumbo: number; readonly inclinacion: number };
 }
+
+const pct = (v: number) => `${Math.round(v * 100)} %`;
+const coma = (v: number, d = 0) => v.toFixed(d).replace(".", ",");
+const distancia = (d: number) => (d < 1000 ? `${Math.round(d)} m` : `${coma(d / 1000, 1)} km`);
 
 export class GrimorioJugadora {
   readonly g: Grimorio;
   readonly efectos: HechizoEfectos;
+  /** T31: los efectos que duran (su paso, su nado, lo que revela, el rumbo). */
+  readonly activos = new EfectosActivos();
+  readonly marcas: HechizoMarcas;
+  readonly elementales: ElementalesVista;
   /** Su talla ahora (1 la suya; `GRANDE` crecida) y la que busca. */
   talla = 1;
   private objetivo = 1;
   private lanzando: { id: string; t: number; dur: number; from: number } | undefined;
   private mira = 0;
+  private reloj = 0;
+  private visto: { s: Ser & { d: number }; col: number }[] = [];
+  private miraSeres = 0;
+  private pies = { x: 0, y: 0, z: 0 };
 
   constructor(
     scene: THREE.Object3D,
@@ -40,6 +82,16 @@ export class GrimorioJugadora {
   ) {
     this.g = Grimorio.restore(guardado, HECHIZOS);
     this.efectos = new HechizoEfectos(scene);
+    this.marcas = new HechizoMarcas(scene);
+    this.elementales = new ElementalesVista(scene);
+  }
+
+  /** T31: lo que se multiplica su paso andando y su nado (para `FreeWalk.move`, `boost`). */
+  get paso(): number {
+    return this.activos.paso;
+  }
+  get nado(): number {
+    return this.activos.nado;
   }
 
   /** Lanza un hechizo (desde el mando o una prueba): true si se lanzó. */
@@ -54,17 +106,105 @@ export class GrimorioJugadora {
       this.e.say(`«${h.nombre}»: aquí no cabes a la talla de los insectos (un área humana o algo encima); sal a un sitio abierto`, 4);
       return false;
     }
+    if (h.mundo?.tipo === "elemental") return this.elemental(h);
     const r = this.g.lanzar(id);
     if (!r.ok) {
       this.e.say(`«${h.nombre}»: ${NO_SE_PUEDE[r.por]}${r.por === "enfriandose" ? ` (${Math.ceil(this.g.falta(id))} s)` : ""}`, 2.5);
       return false;
     }
     this.empezar(id, h.duracionS);
-    if (id === TALLA.id) {
-      this.objetivo = this.objetivo === 1 ? GRANDE : 1;
-      this.e.say(this.objetivo > 1 ? `«Talla»: creces a la talla de los insectos (×${String(GRANDE).replace(".", ",")}, unos ${(ALTO_M * GRANDE).toFixed(0)} m)` : "«Talla»: vuelves a tu tamaño", 3);
-    } else this.e.say(`«${h.nombre}»: ${h.efecto}`, 4);
+    this.e.say(this.efectoMundo(h), 5);
     return true;
+  }
+
+  /** Lo que hace en el mundo (T31) y lo que dice. */
+  private efectoMundo(h: Hechizo): string {
+    const m = h.mundo;
+    const N = `«${h.nombre}»`;
+    if (!m) return `${N}: ${h.efecto}`;
+    if (m.tipo === "talla") {
+      this.objetivo = this.objetivo === 1 ? GRANDE : 1;
+      return this.objetivo > 1 ? `${N}: creces a la talla de los insectos (×${coma(GRANDE, 1)}, unos ${(ALTO_M * GRANDE).toFixed(0)} m)` : `${N}: vuelves a tu tamaño`;
+    }
+    this.activos.poner(h.id, m);
+    if (m.tipo === "revelar") {
+      this.miraSeres = 0;
+      const vs = revelados(this.e.seres?.() ?? [], this.pies, m.que, m.radioM);
+      const [uno, varios] = m.que === "personas" ? ["integrante", "integrantes"] : m.que === "animales" ? ["animal", "animales"] : ["ser", "seres"];
+      const cerca = vs[0];
+      return cerca
+        ? `${N}: ${vs.length} ${vs.length === 1 ? uno : varios} a menos de ${distancia(m.radioM)}, marcados con luz ${m.segundos} s; el más cercano, ${cerca.nombre}, a ${distancia(cerca.d)}`
+        : `${N}: no hay ${varios} a menos de ${distancia(m.radioM)}`;
+    }
+    if (m.tipo === "medir") {
+      const alt = this.pies.y + ALTO_M - (this.e.nivelDelMar ?? 0);
+      const a = aireA(alt);
+      return `${N}: a ${Math.round(alt)} m sobre el mar el aire está a ${coma(a.kPa, 1)} kPa: respiras como con un ${coma(a.oxigenoComoMar, 1)} % de oxígeno al nivel del mar (allí, el 20,95 %). Fuente: ${AIRE_FUENTE}`;
+    }
+    if (m.tipo === "rumbo") {
+      const r = this.e.rumbo?.();
+      if (!r) return `${N}: ahora no tienes misión a la que ir`;
+      return `${N}: ${r.nombre}, a ${distancia(Math.hypot(r.x - this.pies.x, r.z - this.pies.z))}: sigue las chispas (${m.segundos} s)`;
+    }
+    if (m.tipo === "cuidar") return `${N}: ${this.cuidar(m.que)}`;
+    if (m.tipo === "cuerpo") {
+      const que = [m.paso ? `andas ×${coma(m.paso, 1)}` : "", m.nado ? `nadas ×${coma(m.nado, 1)}` : ""].filter(Boolean).join(" y ");
+      return `${N}: ${que} durante ${m.segundos} s`;
+    }
+    return `${N}: ${h.efecto}`;
+  }
+
+  /** Cuida su cuerpo (crew-member) y dice cuánto. */
+  private cuidar(que: Cuida): string {
+    const c = this.e.cuerpo;
+    if (!c) return "aquí no notas nada";
+    if (que === "calma") {
+      const s = c.stress;
+      c.rest();
+      return `te calmas: estrés ${pct(s)} → ${pct(c.stress)}`;
+    }
+    if (que === "compania") {
+      const s = c.loneliness;
+      c.keepCompany(0.2);
+      return `te sientes acompañada: soledad ${pct(s)} → ${pct(c.loneliness)}`;
+    }
+    const f = c.fitness;
+    c.train(3);
+    return `tu cuerpo se fortalece: forma ${pct(f)} → ${pct(c.fitness)}`;
+  }
+
+  /** T31: un elemental desde sus manos hacia donde mira, solo en el aire sobre el mar. */
+  private elemental(h: Hechizo): boolean {
+    if (h.mundo?.tipo !== "elemental") return false;
+    const mar = this.e.mar?.();
+    if (!mar) {
+      this.e.say(`«${h.nombre}»: aquí no se lanzan los elementales; solo en el aire, sobre el mar`, 3);
+      return false;
+    }
+    const r = this.elementales.lanzar(this.lanzador(), h.mundo.elemento, { mar, grimorio: this.g });
+    if (!r.ok) {
+      const por = r.por in NO_SEGURO_TEXTO ? NO_SEGURO_TEXTO[r.por as keyof typeof NO_SEGURO_TEXTO] : NO_SE_PUEDE[r.por as keyof typeof NO_SE_PUEDE];
+      this.e.say(`«${h.nombre}»: ${por}${r.por === "enfriandose" ? ` (${Math.ceil(this.g.falta(h.id))} s)` : ""}`, 3);
+      return false;
+    }
+    this.empezar(h.id, h.duracionS);
+    this.e.say(`«${h.nombre}»: ${r.vivo.def.como}`, 3);
+    return true;
+  }
+
+  /** Ella como lanzadora: sus manos (a la altura de los hombros, delante) y hacia donde mira. */
+  lanzador(): Lanzador {
+    const m = this.e.mirada?.() ?? { rumbo: 0, inclinacion: 0 };
+    const k = Math.max(this.talla, 1);
+    // Delante y algo a su derecha, para que se vea nacer por encima de su hombro.
+    const fx = -Math.sin(m.rumbo);
+    const fz = -Math.cos(m.rumbo);
+    return {
+      id: "domenica",
+      desde: { x: this.pies.x + (fx * 1.2 - fz * 0.7) * k, y: this.pies.y + ALTO_M * 0.9 * k, z: this.pies.z + (fz * 1.2 + fx * 0.7) * k },
+      rumbo: m.rumbo,
+      inclinacion: Math.max(-0.5, Math.min(0.6, m.inclinacion)),
+    };
   }
 
   private empezar(id: string, dur: number): void {
@@ -82,9 +222,40 @@ export class GrimorioJugadora {
     };
   }
 
-  /** Cada fotograma: pasa el tiempo, anima su talla y el efecto alrededor de ella (sus pies en `p`). */
+  /**
+   * T31: el grimorio en el duelo amistoso: el mismo mando, pero cada hechizo hace lo suyo en el duelo (`Hechizo.duelo`,
+   * duelo-amistoso/domain/duelo.ts `hechizo`), con su efecto alrededor de ella; lo paga la energía mágica. `aplicar`
+   * lo lleva al duelo.
+   */
+  padDuelo(aplicar: (ef: EfectoDuelo, h: Hechizo) => void): PadGrimorio {
+    return {
+      ...this.pad(),
+      lanzar: (id) => void this.lanzarEnDuelo(id, aplicar),
+      abierto: (on) => this.e.say(on ? "Grimorio: tus hechizos también juegan (ves venir, escudo, esquivar, calma…)" : "Mando: vuelven tus respuestas", 2),
+    };
+  }
+
+  /** Lanza un hechizo en el duelo: true si se lanzó. */
+  lanzarEnDuelo(id: string, aplicar: (ef: EfectoDuelo, h: Hechizo) => void): boolean {
+    const h = this.g.def(id);
+    if (!h?.duelo) return false;
+    const r = this.g.lanzar(id);
+    if (!r.ok) {
+      this.e.say(`«${h.nombre}»: ${NO_SE_PUEDE[r.por]}${r.por === "enfriandose" ? ` (${Math.ceil(this.g.falta(id))} s)` : ""}`, 2);
+      return false;
+    }
+    this.empezar(id, h.duracionS);
+    aplicar(h.duelo, h);
+    this.e.say(`«${h.nombre}»: ${EFECTO_DUELO_TEXTO[h.duelo]}`, 3);
+    return true;
+  }
+
+  /** Cada fotograma: pasa el tiempo, anima su talla, el efecto alrededor de ella (sus pies en `p`), lo que revela y los elementales. */
   frame(dt: number, p: { x: number; y: number; z: number }): void {
-    this.g.tick(dt);
+    this.reloj += dt;
+    this.pies = { x: p.x, y: p.y, z: p.z };
+    this.g.tick(dt, this.e.cuerpo ? ritmoDelCuerpo(this.e.cuerpo.satiety) : 1);
+    this.activos.tick(dt);
     // Crecida y en un sitio estrecho: el hechizo la devuelve sola a su tamaño (sin coste), como a los insectos.
     if (this.objetivo > 1 && (this.mira -= dt) <= 0) {
       this.mira = 0.25;
@@ -105,10 +276,57 @@ export class GrimorioJugadora {
     }
     if (!this.lanzando) this.talla = this.objetivo;
     this.efectos.terminar();
+    this.frameMarcas(dt, p);
+    this.elementales.update(dt);
+  }
+
+  /** Lo que revela y el rumbo (los seres se buscan cuatro veces por segundo; las marcas, cada fotograma). */
+  private frameMarcas(dt: number, p: { x: number; y: number; z: number }): void {
+    this.marcas.empezar();
+    const rv = this.activos.revela;
+    if (rv.length && this.e.seres && (this.miraSeres -= dt) <= 0) {
+      this.miraSeres = 0.25;
+      const todos = this.e.seres();
+      const vistos = new Map<Ser, { s: Ser & { d: number }; col: number }>();
+      for (const r of rv) for (const s of revelados(todos, p, r.que, r.radioM)) if (!vistos.has(s)) vistos.set(s, { s, col: colorHechizo(r.id) });
+      this.visto = [...vistos.values()].sort((a, b) => a.s.d - b.s.d);
+    }
+    if (!rv.length) this.visto = [];
+    // A los de su lado (a menos de 2 m) no: su haz le taparía la vista.
+    for (const v of this.visto) if (v.s.d > 2) this.marcas.marcar(v.s, v.col, v.s.d, this.reloj);
+    const to = this.activos.rumbo ? this.e.rumbo?.() : undefined;
+    if (to) this.marcas.rumboA(p, to, this.reloj);
+    this.marcas.terminar();
   }
 
   /** Aprende un hechizo (el que le enseña un insecto al vincularse); true si es nuevo. */
   aprender(id: string): boolean {
     return this.g.aprender(id);
   }
+
+  /** T31, prueba: los seres que marca ahora. */
+  get revelando(): readonly { readonly nombre: string; readonly d: number }[] {
+    return this.visto.map((v) => ({ nombre: v.s.nombre, d: v.s.d }));
+  }
+}
+
+/**
+ * T31: el mar de una escena andable (aerial-sanctuary/domain/walk.ts) para los elementales: donde no hay nada sólido
+ * (suelo, piso, sólido, terreno) a la altura del mar o por encima, hay mar a `aguaY`; lo sólido de debajo de cada punto,
+ * lo más alto de ello (o el fondo, `aguaY − 30`). `fuera(x, z)`: además, lo que no es mar (el interior de una montaña).
+ */
+export function marDeMundo(mundo: (x: number, z: number) => WalkWorld, aguaY: number, fuera?: (x: number, z: number) => boolean): Mar {
+  const dentro = (r: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
+  const suelo = (x: number, z: number): number => {
+    const w = mundo(x, z);
+    let y = aguaY - 30;
+    for (const f of w.floors) if (dentro(f, x, z)) y = Math.max(y, f.y);
+    for (const s of w.solids) if (dentro(s, x, z)) y = Math.max(y, s.y1);
+    for (const g of w.grounds ?? []) if (dentro(g, x, z)) y = Math.max(y, g.heightAt(x, z) ?? y);
+    return y;
+  };
+  return {
+    suelo,
+    agua: (x, z) => (fuera?.(x, z) || suelo(x, z) > aguaY - 0.5 ? undefined : aguaY),
+  };
 }

@@ -335,6 +335,19 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - No hay worktrees ni agentes; `integracion` limpia.
 - Antes de T25, preguntar a Berón la altura del panal (D3).
 
+## Relevo 2026-12-08 — T31 hechizos-efecto (PR #81)
+
+- **Rama / worktree:** `hechizos-efecto` en `../codeship-hechizos-efecto`, PR #81 hacia `integracion`, sin fusionar.
+- **Hecho:** cada hechizo hace algo en el mundo y en el duelo; los elementales fuego, agua, aire y tierra (solo en el aire
+  sobre el mar) con la API para T26 ([grimorio.md](design/grimorio.md) §Elementales); energía mágica al ritmo de la saciedad.
+- **Pendiente:** T26 usa la API para que los maestros enseñen los elementales sobre el mar; no se miró en vivo el duelo del
+  santuario 3 con hechizos (sí el del 1); con el grimorio abierto en el duelo, las defensas quedan bajo los hechizos; los
+  hechizos aún no ayudan en el reto de su puesto; un elemental no toca nada (solo se ve).
+- **Cómo seguir:** `npx vitest run src/modules/magia src/modules/duelo-amistoso`; en vivo `codeshipS3.grimorio.aprender("fuego")`,
+  `lanzar("centinela")`, `revelando`, `elementales`, `marEn(x, z)`, `recargar()`; volar sobre el mar: `putAt(x, -0.6, z)`,
+  `gravity(true)`, `grav.takeOff(body, yaw)` y A mantenida; en el 1, `codeshipS1.irPoderoso(1)` y `poderosos.start(...)`.
+- **Procesos:** ninguno corriendo.
+
 ## Relevo 2026-12-08 — T30 iceberg-s1 (D9)
 
 - **Hecho:** `data/iceberg.ts` (modelo tabular real, cubiertas, paredes, posición relativa y fauna) y su prueba; los dos

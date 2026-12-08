@@ -98,3 +98,18 @@ describe("el grimorio (Cold Sanctuary: «tengo la parte ∨ Grimoire.Knows(id)»
     expect(vistos).toEqual(["talla"]);
   });
 });
+
+describe("la energía mágica desde el cuerpo (T31)", () => {
+  it("se recupera al ritmo que deja el cuerpo, y se recarga de golpe", async () => {
+    const { ritmoDelCuerpo } = await import("./grimorio");
+    const a = new Grimorio(CAT, { energia: 0 });
+    const b = new Grimorio(CAT, { energia: 0 });
+    a.tick(10, ritmoDelCuerpo(0));
+    b.tick(10, ritmoDelCuerpo(1));
+    expect(a.energia).toBeCloseTo(10 * RESERVA.recuperaPorS * 0.25);
+    expect(b.energia).toBeCloseTo(10 * RESERVA.recuperaPorS * 2);
+    expect(ritmoDelCuerpo(1.2)).toBe(2);
+    b.recargar(2);
+    expect(b.energia).toBe(1);
+  });
+});

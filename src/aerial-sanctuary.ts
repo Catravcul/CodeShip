@@ -24,6 +24,7 @@ import { ENCARGADOS, Nombre, RECEPCION, aNombre, encargadoById, encargadosDePues
 import { encargadoDe, dueloEn, papelDe, progresoInsectos } from "@modules/aerial-sanctuary/application/encargados";
 import { dueloDe } from "@modules/aerial-sanctuary/data/duelos-insectos";
 import { DueloAmistoso, type Accion } from "@modules/duelo-amistoso/domain/duelo";
+import type { EfectoDuelo } from "@modules/magia/domain/efectos";
 import { DueloView } from "./ui/duelo-view";
 import type { SitioPuesto } from "@modules/aerial-sanctuary/application/maestros";
 import { sitioDePuesto } from "@modules/aerial-sanctuary/application/sitio-puesto";
@@ -77,7 +78,7 @@ import { MicroHost } from "./micro-host";
 import { ICON } from "./ui/icons";
 import { MachinePanel } from "./ui/machine-panel";
 import { GamePad } from "./ui/game-pad";
-import { GrimorioJugadora } from "./grimorio-jugadora";
+import { GrimorioJugadora, marDeMundo } from "./grimorio-jugadora";
 import { gearMoves, runButton, showGears } from "./ui/gear-pad";
 import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
 import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
@@ -999,7 +1000,22 @@ function startDuelo(m: MachineDef): void {
   GamePad.use(root, "duelo-amistoso", {
     zoom: (dir) => walker.holdZoom(dir),
     moves: DUELO_PAD.map((b) => ({ letter: b.letter, label: b.label, aria: b.aria, key: b.key, run: (on: boolean) => on && duelAct(b.a) })),
+    // T31: her spells play too (magia/domain/efectos.ts EfectoDuelo), paid with her magic energy.
+    grimorio: grimorio.padDuelo((ef, h) => duelSpell(ef, h.nombre)),
   });
+}
+/** T31: a spell in the duel (duelo-amistoso/domain/duelo.ts `hechizo`): its effect, and her dodge if it dodged for her. */
+function duelSpell(ef: EfectoDuelo, nombre: string): void {
+  if (mode.kind !== "duelo" || mode.done) return;
+  const had = mode.d.ataque;
+  mode.d.hechizo(ef, nombre);
+  if (had && mode.d.ultimo?.como === "esquivado") {
+    mode.dodge = had.def.lado === "izquierda" ? 1 : -1;
+    mode.dodgeT = 0.7;
+    avatar.pose("lunge");
+    duelHit(mode, "esquivado");
+  } else avatar.pose("arms-up");
+  if (mode.d.resultado) duelOver(mode);
 }
 function duelAct(a: Accion): void {
   if (mode.kind !== "duelo" || mode.done) return;
@@ -1561,7 +1577,33 @@ function estrecho(alto: number): boolean {
   const over = (q: { x0: number; x1: number; z0: number; z1: number }) => body.x > q.x0 - r && body.x < q.x1 + r && body.z > q.z0 - r && body.z < q.z1 + r;
   return w.solids.some((q) => q.y0 > body.y + 1.7 && q.y0 < body.y + alto && over(q)) || w.floors.some((f) => f.y > body.y + 1.7 && f.y < body.y + alto + 0.3 && over(f));
 }
-const grimorio = new GrimorioJugadora(scene, { say, estrecho, libre: () => mode.kind === "libre" && !duel.visible }, (playSession().resume?.state as AerialState | undefined)?.grimorio);
+const grimorio = new GrimorioJugadora(
+  scene,
+  {
+    say,
+    estrecho,
+    libre: () => mode.kind === "libre" && !duel.visible,
+    // T31 (D10, the spells do something): who is round her (the trainers, the giant insects, the mountain's animals),
+    // her mission, her body, the sea (the elementals, only in the air over the sea: D7) and where she looks.
+    seres: () => [
+      ...crowd.positions().map((q) => ({ x: q.x, y: q.y, z: q.z, nombre: trainerById(q.id).name, clase: "persona" as const })),
+      ...biome.maestros.last.filter((h) => !h.oculto).map((h) => ({ x: h.x, y: h.y, z: h.z, nombre: Nombre(encargadoById(h.id)!), clase: "persona" as const })),
+      ...(inHall(body.x, body.z) ? [] : biome.real.poses().filter((q) => !q.hidden).map((q) => ({ x: q.x, y: q.y, z: q.z, nombre: q.label.split(":")[0]!.split(",")[0]!, clase: "animal" as const }))),
+    ],
+    rumbo: () => {
+      const t = tasks[missionStep()];
+      const m = t && machineOfTask(t);
+      // In the other place (the hall or outside), to the gate on the way (as the mission's arrow).
+      const w = m && wayTo(m);
+      return m && w ? { x: w.x, y: w === m ? m.y : body.y, z: w.z, nombre: w === m ? t.title : `${t.title} (por la compuerta)` } : undefined;
+    },
+    cuerpo: domenica,
+    nivelDelMar: SEA_Y,
+    mar: () => (inHall(body.x, body.z) ? undefined : marDeMundo((x, z) => worldAt(x, z), SEA_Y, inHall)),
+    mirada: () => ({ rumbo: yaw, inclinacion: pitch }),
+  },
+  (playSession().resume?.state as AerialState | undefined)?.grimorio,
+);
 // In sanctuary 3 there is magic (Berón 14:57): the reception teaches her the spell of size; each insect bonded, its own.
 grimorio.aprender("talla");
 grimorio.g.alAprender = () => autoSave.mark("reto");
@@ -1856,7 +1898,7 @@ function frameFree(dt: number): void {
   }
   const mv = walker.move();
   const before = body;
-  body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear });
+  body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
   // With the control on, pushing against a wall she cannot step onto: onto the wall (gravedad-s3.md).
   if (grav.on && (mv.forward || mv.right) && body.motion === "gravedad" && !walk.falling && Math.hypot(body.x - before.x, body.z - before.z) < 0.3 * WALK_MS * dt) {
     const dx = -Math.sin(yaw) * mv.forward + Math.cos(yaw) * mv.right;
@@ -2333,6 +2375,27 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
       return grimorio.talla;
     },
     lanzar: (id: string) => grimorio.lanzar(id),
+    /** T31: learn one (the elementals: what T26's masters teach), what it reveals now, her pace and the elementals in the air. */
+    aprender: (id: string) => {
+      const r = grimorio.aprender(id);
+      GamePad.refreshGrimorio();
+      return r;
+    },
+    get revelando() {
+      return grimorio.revelando;
+    },
+    get paso() {
+      return { paso: grimorio.paso, nado: grimorio.nado, activos: grimorio.activos.lista };
+    },
+    get elementales() {
+      return grimorio.elementales.vivos.map((v) => ({ elemento: v.elemento, fase: v.fase, pos: v.pos, caida: v.caida }));
+    },
+    /** Fill her magic energy (live checks). */
+    recargar: () => grimorio.g.recargar(1),
+    /** The sea under (x, z) for the elementals (its height, or undefined on land). */
+    marEn: (x: number, z: number) => marDeMundo((qx, qz) => worldAt(qx, qz), SEA_Y, inHall).agua(x, z),
+    /** In the duel: cast a spell there (as the pad does). */
+    duelo: (id: string) => grimorio.lanzarEnDuelo(id, (ef, h) => duelSpell(ef, h.nombre)),
     abrir: (on: boolean) => GamePad.grimorio(on),
     get abierto() {
       return GamePad.grimorioOpen;

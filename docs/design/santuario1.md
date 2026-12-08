@@ -300,6 +300,56 @@ solitario, el oso polar, la morsa, la ballena jorobada, la manada de lobos y la 
 superar a la manada de orcas abre el santuario 2. «Animales por persona» pasa a 5 para manadas de tamaño real. Hecho
 (T22): [duelo-amistoso.md](duelo-amistoso.md) §Santuario 1.
 
+### Lista del 2026-12-08: el globo al doble, la isla y los casquetes, la anaconda (T27)
+
+Decisiones D4 y D5 de [plan-2026-12-08.md](../plan-2026-12-08.md): «El globo de agua del santuario 1 se agranda (¿al
+doble?) acercando la isla y los casquetes a los edificios-árbol. Que tenga forma de globo y no de esfera, o de animal
+marino (pulpo o medusa): enséñame variantes antes de cerrar.» «El pulpo entra, sale y duerme en el globo. Cuando sale,
+cae del cielo un huevo que se queda en el globo: nace una anaconda.» Y de D6, que la isla y los casquetes sean más
+grandes para los viajes largos de los animales.
+
+- **Isla y casquetes** (`data/site.ts`: `CAPS_OUT`, `CAP_SCALE`, `CAP_RING`): cada casquete es el de Cold Sanctuary
+  agrandado (el hielo 1,3 veces de ancho, 1,69 de área; la tierra, que ya era la mayor, 1,1), girado para que su lado
+  largo vaya a lo largo del anillo y puesto en él con su orilla de fuera a 290 m del centro: cerca de los árboles (sus
+  pisos empiezan a 312–373 m) y sin pasar bajo ellos. El Sur y la isla, juntos; entre los demás, canales estrechos.
+  Nidos, arboledas, colonias y paisaje van con su casquete (`onMovedCap`). El mar del centro mide ahora 100 m de radio
+  como mínimo (la isla entra hasta 104 m).
+- **El camino de la anaconda** (`ANILLO_ANACONDA`: centro, radio 314 m, 44 m de agua libre): el círculo alrededor de la
+  isla y los casquetes, que roza la orilla de fuera de todos (el puente) y pasa por dentro de las bases de los árboles.
+  Es dato para T28: los animales marinos viajan por él.
+- **El globo, el doble de ancho** (`data/globo.ts`, `GLOBE_ESCALA = 2`): de 280 a 560 m, con sus píxeles también al
+  doble (celdas y capas de 16 m) para que cueste lo mismo: 5 825 caras (antes 7 417) y 778 cajas de agua en todo el
+  santuario (antes 942). Su pie sigue siendo 6/10 del mar entre casquetes; se estrecha hasta un **nudo** de cuatro celdas
+  (36 m) y encima se levanta el cuerpo, de 656 m de alto. Lo que cuesta de verdad: **el cielo de las alfombras sube de
+  337 a 665 m** (vuelan por encima del globo: viajes más largos), el huevo del pulpo y el pulpo crecen con él (el huevo
+  sigue siendo medio globo), y los árboles se ven pequeños a su lado. Si se quiere el doble de volumen y no de ancho,
+  basta `GLOBE_ESCALA = 1,26`.
+- **Tres formas** (`GLOBO_FORMA`, por defecto `"globo"`; `cuerpoGlobo`): un globo de fiesta (se abre despacio desde el
+  nudo y es más ancho por arriba), un pulpo (manto, cabeza con sus ojos y ocho brazos con las puntas hacia arriba) y una
+  medusa (campana, cuatro brazos orales con volantes y dieciséis tentáculos). Las tres son de una pieza desde el mar,
+  no tocan los árboles y dejan sitio al huevo y a las ballenas (`mapa.test.ts`). Para Berón:
+
+  | Globo (por defecto) | Pulpo | Medusa |
+  | --- | --- | --- |
+  | ![globo](../screenshots/s1-globo-forma-globo.jpg) | ![pulpo](../screenshots/s1-globo-forma-pulpo.jpg) | ![medusa](../screenshots/s1-globo-forma-medusa.jpg) |
+
+- **El pulpo entra, sale y duerme en el globo** ([pulpo-gigante.md](pulpo-gigante.md)): entra y sale solo por la boquilla.
+- **La anaconda** (`domain/anaconda.ts`, dibujo `adapters/three/s1-anaconda.ts`, cuerpo de la librería de morfología
+  `fauna/data/morfologia/anaconda.ts`): cuando un pulpo sale del globo cae un huevo del cielo (uno solo), entra por arriba,
+  se frena en el agua y se queda flotando bajo el huevo del pulpo; dentro, la cría enroscada crece en los minutos del
+  ajuste «Huevo de pulpo» (los ~7 meses reales de gestación) y nace rompiendo su membrana: baja por la boquilla, la
+  cabeza primero, y sale a su anillo. Real (*Eunectes murinus*, ADW y Wikipedia): nace de ~70 cm y 200 g, las hembras
+  miden ~4,6 m (la mayor verificada 5,21 m), madura a los 3–4 años, ojos y narinas arriba de la cabeza, verde oliva con
+  manchas negras, vientre amarillo, franjas naranja y negra tras el ojo. Ficción: el huevo (la anaconda real es
+  ovovivípara) y su tamaño, ~200 veces el real: adulta mide ~970 m y 44 m de grueso, más que la boquilla, así que **solo
+  le caben la cabeza y el cuello** (se asoma hasta 158 m de alto, 94 m dentro del globo) y casi media vuelta de su anillo.
+  Un día del santuario es un mes suyo. Su jornada: nada alrededor de la isla y los casquetes con el lomo fuera del agua
+  (35 % de su grosor), toma el sol quieta de 6 a 10 (el puente entre casquetes) y de 12 a 14 se asoma al globo y sale
+  reculando por el mismo camino (las serpientes salen así de los agujeros; su cuerpo no tiene que cruzarse en la
+  boquilla). Se guarda en la partida (`anaconda` en `terrestre-state.ts`).
+
+  ![El huevo con la cría enroscada, el nacimiento por la boquilla, la adulta en su anillo y asomándose al globo](../screenshots/s1-anaconda-t27.jpg)
+
 ## Casquetes
 
 Los casquetes son la distribución de Cold Sanctuary (`PolarLandscapeBuilder.Islands`: círculos que se solapan, ficción
@@ -313,6 +363,7 @@ del juego): hielo flotante en una laguna con edificios encima. Lo que no era rea
 | — | Donde el hielo fijo toca la costa, la marea lo rompe en una grieta paralela a ella (*tide crack*, WMO Sea-Ice Nomenclature) | Grieta de marea donde un casquete toca la isla de tierra |
 
 Siguen siendo ficción, y así se marcan: que haya edificios sobre hielo flotante y la forma de círculos de los casquetes.
+Desde T27 (2026-12-08) cada casquete está agrandado y puesto en un anillo alrededor del mar (ver la lista de ese día).
 
 ## Nubes (D8, 2026-12-08)
 

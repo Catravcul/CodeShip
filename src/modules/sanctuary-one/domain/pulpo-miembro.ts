@@ -35,19 +35,19 @@ export type TramoPulpo = Tramo<TareaPulpo>;
 
 /** While it learns, a baby's day: sleep, lessons and play, sleep (supuesto). */
 export const DIA_BEBE: readonly TramoPulpo[] = [
-  { desde: 0, que: "dormir", label: "Duerme en su guarida, bajo el globo" },
+  { desde: 0, que: "dormir", label: "Duerme en el globo, enroscado" },
   { desde: 8, que: "aprender", label: "Aprende y juega junto al globo" },
-  { desde: 20, que: "dormir", label: "Duerme en su guarida, bajo el globo" },
+  { desde: 20, que: "dormir", label: "Duerme en el globo, enroscado" },
 ];
 /** Once it knows all, its own jornada (Berón 2026-11-29; the hours: supuesto). */
 export const JORNADA_PULPO: readonly TramoPulpo[] = [
-  { desde: 0, que: "dormir", label: "Duerme en su guarida, bajo el globo" },
+  { desde: 0, que: "dormir", label: "Duerme en el globo, enroscado" },
   { desde: 6, que: "guardia", label: "Hace guardia: recorre el mar entre los casquetes" },
   { desde: 9, que: "alimentar", label: "Da de comer a los depredadores del mar (orcas y focas)" },
   { desde: 11, que: "comer", label: "Come y descansa" },
   { desde: 13, que: "revisar", label: "Revisa y repara los edificios-árbol" },
   { desde: 17, que: "guardia", label: "Hace guardia" },
-  { desde: 20, que: "dormir", label: "Duerme en su guarida" },
+  { desde: 20, que: "dormir", label: "Duerme en el globo, enroscado" },
 ];
 
 /** What it does at an hour (its jornada once it knows all; a baby's day before). */
@@ -55,3 +55,37 @@ export const tramoPulpo = (p: PulpoMiembro, lecciones: readonly { readonly id: s
 
 /** While it checks the tree-buildings, which one at this hour: the four hours shared out among them. */
 export const arbolDeTurno = (hour: number, n: number, tramo = JORNADA_PULPO.find((t) => t.que === "revisar")!, hasta = 17): number => turnoEn(hour, tramo.desde, hasta, n);
+
+/**
+ * The globe, for its comings and goings (T27, Berón 2026-12-08, D5: «el pulpo duerme en el globo y entra y sale de
+ * él»): its axis on the plan, the top of its nozzle and how far out its body reaches, m.
+ */
+export interface GloboPaso {
+  readonly x: number;
+  readonly z: number;
+  readonly neckTop: number;
+  readonly r: number;
+}
+export interface Punto {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+}
+
+/** In the globe: above the sea and within its body's reach of the axis (the trees' trunks stand farther out). */
+export const enGlobo = (p: Punto, g: GloboPaso): boolean => p.y > 2 && Math.hypot(p.x - g.x, p.z - g.z) < g.r;
+
+/**
+ * Its way from one point to another: into or out of the globe it goes through the nozzle (the only way: an octopus
+ * squeezes through any hole wider than its beak), down in the sea under it (at `bajo`, m) and up its axis, or the
+ * reverse; otherwise straight there. The points to swim to, in order (the last is `hasta`).
+ */
+export function rutaGlobo(desde: Punto, hasta: Punto, g: GloboPaso, bajo: number): Punto[] {
+  const a = enGlobo(desde, g);
+  const b = enGlobo(hasta, g);
+  const mar = { x: g.x, y: bajo, z: g.z };
+  const boca = { x: g.x, y: g.neckTop, z: g.z };
+  if (!a && b) return [mar, boca, hasta];
+  if (a && !b) return [boca, mar, hasta];
+  return [hasta];
+}

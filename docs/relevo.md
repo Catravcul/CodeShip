@@ -401,6 +401,36 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `c = poderosos.cerca(body)`, `poderosos.rapido`.
 - **Procesos:** ninguno corriendo.
 
+## Relevo 2026-12-08 — T29 nubes (D8, PR #86)
+
+- **Rama / worktree:** `nubes` en `../codeship-nubes`, PR #86 hacia `integracion`, sin fusionar.
+- **Hecho:** módulo `nubes` (datos con fuente y formas puras) y `adapters/three/nubes.ts`: en el 1, estratocúmulos
+  (1 000–1 240 m, sobre el globo de T27 y las alfombras) y altoestratos a la deriva; en el 3, fuera de la montaña,
+  lenticulares, estandarte y orográficas alrededor de la cumbre. Una llamada por santuario ([nubes.md](design/nubes.md)).
+- **Pendiente:** el tiempo no cambia (siempre el mismo cielo: sin días cubiertos, ventisca ni despejados); el 3 no tiene
+  día y noche y sus nubes tampoco; dentro de una nube (en vuelo) no hay niebla de nube; si el globo o el cielo de las
+  alfombras suben de 850 m, `nubes/data/nubes.test.ts` falla a propósito: subir la base de los estratocúmulos (≤ 2 km).
+- **Cómo seguir:** `npx vitest run src/modules/nubes`; en vivo `codeshipS1.world.root.parent.getObjectByName("nubes")`
+  (y en el 3 `codeshipS3.rig.parent`), `codeshipS1.setHour(h)`.
+- **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-08 — T32 rendimiento-s3 (D11, PR #87)
+
+- **Rama / worktree:** `rendimiento-s3` en `../codeship-rendimiento-s3`, PR #87 hacia `integracion`, sin fusionar.
+- **Hecho:** tabla de qué cuesta cada parte de la nave y por qué se veía borroso
+  ([rendimiento-nave.md](design/rendimiento-nave.md) §T32); resolución dinámica rehecha (baja solo sobre 45 ms, nunca bajo
+  1,5, cada bajada a prueba, sin contar los cambios de escena); profundidad invertida con caída en la logarítmica; madera
+  de los árboles en Lambert; niebla de la nave del oscuro del espacio (1200–4800 m), y `UnderwaterView.setSky` con el
+  alcance de la niebla (cambio mínimo en `walk-look.ts`).
+- **Pendiente:** probar en el iPhone de Berón (`?prueba`: `codeshipS3.dynRes.pixelRatio`,
+  `codeshipS3.renderer.capabilities.reversedDepthBuffer`; si viera parpadeos lejanos, `?profundidad=log`); los maestros
+  cuestan 3–12 ms de CPU por fotograma (`s3-maestros.ts`, de T26: actualizar los lejanos cada 2–4 fotogramas); las hojas de
+  los árboles como impostor si aún hiciera falta; los santuarios 1 (`sanctuary-one.ts`) y `main.ts` siguen con la
+  logarítmica: se les puede pasar `depthOptions`; las bandas cian que cruzan la pantalla en la nave (ya avisadas en T24).
+- **Cómo seguir:** `npx vitest run src/adapters/three/rendimiento-nave.test.ts`; `node tools/rendimiento-nave.mjs --url
+  http://localhost:<puerto>/ --partes` (o `--ab`, `--pr 1`, `--profundidad log`).
+- **Procesos:** ninguno corriendo.
+
 ## Relevo 2026-12-08 — T28 viajes-fauna-s1 (D6, D10)
 
 - **Hecho:** viajes de los marinos por el gran círculo (respirar, bucear, saltar), de los terrestres a la cima de los

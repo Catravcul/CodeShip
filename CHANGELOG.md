@@ -5,6 +5,16 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-08
 
+- **El santuario 3 ya no se ve borroso (T32, D11)**: la resolución dinámica baja solo por debajo de 22 fps, nunca de la
+  mitad de los píxeles del iPhone, y vuelve a la nitidez si bajar no gana tiempo; profundidad invertida en vez de la
+  logarítmica (la GPU del iPhone vuelve a descartar lo tapado), madera de los árboles más barata y la niebla de la nave del
+  oscuro del espacio; tabla de qué cuesta cada parte (árboles la mitad, maestros la CPU) en
+  [rendimiento-nave.md](docs/design/rendimiento-nave.md).
+- **Nubes en los santuarios 1 y 3 (T29, D8)**: en el 1, estratocúmulos y altoestratos antárticos a la deriva, que el día,
+  el atardecer y la noche tiñen; en el 3, fuera de la montaña, lenticulares apiladas sobre la cumbre, la nube estandarte
+  a sotavento y cúmulos orográficos en la ladera oeste (viento del oeste del Karakórum); reales y con fuente, una llamada
+  de dibujo por santuario, sin transparencias ([nubes.md](docs/design/nubes.md);
+  [santuario 1](docs/screenshots/s1t29-nubes-antartida.jpg), [santuario 3](docs/screenshots/s3t29-nubes-karakorum.jpg)).
 - **Los animales del santuario 1 viajan y las madres defienden a sus crías (T28, D6 y D10)**: las ballenas, orcas,
   delfines, focas y morsas salen de su mar y del globo (por su boquilla) a dar la vuelta al gran círculo de la anaconda,
   buceando y saliendo a respirar como las reales, y la ballena, la orca, el delfín y el pingüino saltan; las familias de

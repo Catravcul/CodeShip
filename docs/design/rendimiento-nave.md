@@ -7,10 +7,14 @@ de cerca y se dejó un presupuesto para que no vuelva a subir. No se pierde nada
 
 ## Cómo se mide
 
-`node tools/rendimiento-nave.mjs [--url …] [--shots]` (sobre el build: `npx vite build --base=./ && npx vite preview
---port 4173`): iPhone 13 emulado, cuatro vistas fijas de la nave y, en cada una, llamadas de dibujo, triángulos,
-programas, texturas, fps y el tiempo de CPU por fotograma de `renderer.render`, de la fauna (`biome.update`) y de los
-entrenadores. **Falla si alguna vista pasa de 400 llamadas o de 1 000 000 de triángulos** (el presupuesto de la nave,
+`node tools/rendimiento-nave.mjs [--url …] [--shots] [--partes] [--ab] [--pr 1] [--profundidad log]` (sobre el build:
+`npx vite build --base=./ && npx vite preview --port 4173`): iPhone 13 emulado, cuatro vistas fijas de la nave y, en cada
+una, llamadas de dibujo, triángulos, programas, texturas, fps, la CPU del hilo principal por fotograma y la de sus partes
+(`renderer.render`, la fauna, los maestros, la cadena de insectos naturales, los entrenadores) y el tiempo de GPU de un
+fotograma (consulta de tiempo `EXT_disjoint_timer_query_webgl2`). `--partes` esconde cada parte por separado (isla,
+humanos, árboles, maestros) y da lo que ahorra; `--ab` compara, intercalando un render de cada uno ronda tras ronda (la
+carga de la máquina pesa igual en todos), cada parte escondida, `pixelRatio` 1,5 y 1 y la profundidad logarítmica de
+antes (`?profundidad=log`, en otra página). **Falla si alguna vista pasa de 400 llamadas o de 1 000 000 de triángulos** (el presupuesto de la nave,
 más estricto que el general de 600 y 2 000 k de [testing.md](../testing.md)). Además, `rendimiento-nave.test.ts` pide que
 los siete árboles colosales vistos de lejos quepan en 550 000 triángulos (hoy ~490 000).
 
@@ -64,7 +68,7 @@ el muelle), entrenadores < 1 ms. Carga: `floorWay` (los caminos de los pisos del
 5. **Resolución dinámica** (`resolucion-dinamica.ts`): si la media pasa de 40 ms (< 25 fps) dos segundos, el `pixelRatio`
    baja un paso (2 → 1,75 → 1,5 → 1,25 → 1); si va por debajo de 22 ms seis segundos, sube, pero no a uno que fue lento
    en el último minuto. Apagada con GPU por software (SwiftShader), para que las capturas de los recorridos no cambien.
-   El `pixelRatio` ya estaba limitado a 2.
+   El `pixelRatio` ya estaba limitado a 2. **Rehecha en T32** (abajo): dejaba el 3 borroso.
 
 ## Antes y después
 
@@ -83,12 +87,7 @@ después a la derecha](../screenshots/s3t17-muelle-antes-despues.jpg) (las banda
 
 ## Lo que no se hizo (recomendaciones)
 
-- **Búfer de profundidad logarítmico** (`logarithmicDepthBuffer: true`): cada fragmento escribe su profundidad, y en la
-  GPU de Apple (TBDR) eso apaga el descarte de lo tapado antes de sombrear (HSR): con los 19 000 bloques de hojas
-  solapados, es probablemente lo que más cuesta en un iPhone. En SwiftShader no se nota (allí manda el número de
-  vértices). El cambio limpio es profundidad invertida (`reversedDepthBuffer`, EXT_clip_control) con un búfer de
-  profundidad flotante (render target + copia); sin búfer flotante, invertir no da precisión y saldrían parpadeos a lo
-  lejos. Probar en el teléfono de Berón antes.
+- ~~**Búfer de profundidad logarítmico**~~: hecho en T32 (profundidad invertida donde hay `EXT_clip_control`, abajo).
 - **Hojas de los árboles** (228 000 triángulos): de lejos, menos bloques y más grandes cambia la silueta; mejor un
   impostor (una imagen por árbol y ángulo) a más de ~500 m, si hace falta.
 - **Para T11 (fauna)**: `biome.update` llega a 11 ms por fotograma en el muelle sur (de 1 a 4 en el resto): actualizar
@@ -104,3 +103,72 @@ después a la derecha](../screenshots/s3t17-muelle-antes-despues.jpg) (las banda
   (~2 s), las sendas de la montaña (~2 s) y la muestra del terreno de la isla de las alturas (~3 s) son lo siguiente.
 - **Al entrar**: aún se suben las geometrías y texturas de la nave en su primer fotograma (tras la pantalla de cambio de
   escena); se podría repartir en los primeros segundos fuera.
+
+## T32 (2026-12-08): por qué se veía borroso y qué cuesta cada parte
+
+Berón (D11): «el santuario 3 se ve borroso por la resolución dinámica. Mide con números qué cuesta: isla, humanos,
+árboles, maestros y logarithmicDepthBuffer»; «¿subiría si retiramos la isla de dentro de la pirámide?, ¿y si retiramos
+algún humano?».
+
+**Por qué borroso.** La regla de T17 bajaba el `pixelRatio` hasta 1 (un tercio de los píxeles del iPhone, que tiene 3)
+con dos segundos por encima de 40 ms, y solo volvía a subir con seis seguidos por debajo de 22 ms (45 fps). Al entrar en
+la nave los primeros segundos suben al teléfono la geometría y las texturas (fotogramas de 50–200 ms, que contaban): bajaba
+ahí y, con el teléfono a 25–40 fps, ya no subía nunca. Además bajaba aunque la lentitud fuera de CPU (la fauna, las
+llamadas), donde menos píxeles no ganan nada y solo emborronan.
+
+**Qué cuesta cada parte** (`--partes` y `--ab`, iPhone 13 emulado, `pixelRatio` 2, las cuatro vistas; la nave entera
+dibuja 122–290 llamadas y 603 000–932 000 triángulos):
+
+| Parte | Llamadas | Triángulos | GPU (SwiftShader) | CPU propia por fotograma |
+| --- | --- | --- | --- | --- |
+| **Árboles colosales** | 15–22 | **333 000–493 000** (53–66 %) | **−37 a −62 %** escondidos (salvo desde la isla, −7 a −13 %) | — (su LOD < 0,1 ms) |
+| Isla (hierba y plantas del Carbonífero) | 9–18 | 13 000–50 000 | −27 a −51 % **desde la isla** (plantas que llenan la pantalla); de lejos, dentro del ruido | — |
+| Humanos (16 entrenadores, ~21 mallas cada uno cerca) | 2–20 | 10 000–47 000 | dentro del ruido (≤ 15 %) | 0,2–0,6 ms |
+| **Maestros** | 3–4 | 24 000 | dentro del ruido | **3–12 ms** (`maestros.update`: lo más caro de la CPU tras el render) |
+| Insectos naturales (cadena de la nave, T26 los quita) | 0 (no se dibujan con maestros) | 0 | 0 | 0,2–0,6 ms (`life.tick`) |
+| `logarithmicDepthBuffer` | 0 | 0 | dentro del ruido en SwiftShader | — |
+| `pixelRatio` 2 → 1,5 / → 1 | 0 | 0 | −19 a −36 % / −49 a −62 % | — |
+
+CPU del hilo principal por fotograma, todo junto: 7–24 ms (`renderer.render` 4–10, fauna 3–12, casi toda de los
+maestros). Madera de los árboles en PBR (`MeshStandardMaterial`): desde el pie de un árbol, ~37 % del tiempo de GPU; en
+Lambert, 13 % menos del fotograma.
+
+**Qué números fiar.** Las llamadas y los triángulos son los del teléfono (fiables). Los tiempos son de SwiftShader (GPU por
+software en una máquina de 2 núcleos compartida con otros agentes): solo relativos, con ±20–30 % de ruido entre rondas;
+fiables solo los efectos grandes y repetidos en dos tandas (árboles, `pixelRatio`, la isla vista de cerca, la CPU de los
+maestros). La profundidad logarítmica no se puede medir aquí: SwiftShader no tiene el descarte de lo tapado (HSR) de la
+GPU de Apple, que es lo que apaga escribir la profundidad en cada píxel; en el iPhone es probablemente lo que más cuesta
+con las hojas solapadas.
+
+**Respuestas.** ¿Qué afecta tanto? Los árboles colosales (la mitad o más de la GPU y de los triángulos) y, en la CPU, los
+maestros; el `logarithmicDepthBuffer`, en el iPhone. ¿Subiría quitando la isla? Solo mirando a la isla (sus plantas de cerca):
+de lejos casi nada (≤ 18 llamadas, ≤ 50 000 triángulos). ¿Y quitando humanos? Poco: cada uno son ~21 llamadas de cerca y una
+de lejos, < 1 ms de CPU entre todos; no compensa quitarlos.
+
+**Qué se cambió** (sin quitar nada de la nave):
+
+1. **Resolución dinámica** (`resolucion-dinamica.ts`, `stepResolution`): baja solo por encima de **45 ms** (< 22 fps),
+   **nunca por debajo de 1,5** (la mitad de los píxeles del iPhone, no un tercio), y cada bajada es **una prueba**: si la
+   siguiente ventana no gana un 10 %, la lentitud no eran los píxeles, vuelve a la nitidez y no lo intenta en un minuto.
+   Sube con seis segundos por debajo de 30 ms (antes 22). Los segundos tras un cambio de escena y los primeros 5 tras la
+   carga no cuentan (`DynamicResolution.pause`).
+2. **Profundidad invertida** (`depthOptions`: `reversedDepthBuffer` con `EXT_clip_control`, Safari 17.4+ en iOS y Chrome
+   122+): no escribe la profundidad en cada píxel, así la GPU de Apple vuelve a descartar lo tapado antes de sombrearlo; sin
+   la extensión three.js cae en la logarítmica de antes. En el iPhone el búfer de profundidad de WebGL es flotante (Metal
+   no tiene 24 bits en iOS), y la invertida da precisión de sobra a lo lejos; en SwiftShader las capturas son iguales (sin
+   parpadeos). `?profundidad=log` en una página de prueba deja la de antes para comparar.
+3. **Madera de los árboles en Lambert** (`s3-giant-trees.ts`): corteza gris rugosa sin metal ni mapa de entorno, se ve
+   igual; −13 % del fotograma desde el pie de un árbol (SwiftShader).
+4. **Niebla de la nave del oscuro del espacio** (`HALL_SKY` 0x0a0d1c, de 1200 a 4800 m; antes crema de 900 a 3600 m, que
+   aclaraba lo lejano sobre el espacio de T24); y el alcance de la niebla ya no se pierde al pasar por el agua
+   (`UnderwaterView.setSky` lleva el alcance: antes la nave se quedaba con 900–5200 m de fuera).
+
+Nitidez: [antes con `pixelRatio` 1 (al bajar) y ahora con 2](../screenshots/s3t32-nitidez-antes-despues.jpg), muelle sur.
+
+**Lo que queda** (recomendaciones):
+
+- **Maestros** (T26, su archivo `s3-maestros.ts`): 3–12 ms de CPU por fotograma: actualizar los lejanos (> 150 m) uno de
+  cada 2–4 fotogramas; con los insectos naturales fuera se ahorran además 0,2–0,6 ms.
+- **Árboles**: siguen siendo la mitad de la GPU; las hojas (228 000 triángulos) a más de ~500 m como impostor, si el
+  teléfono lo pide tras estos cambios.
+- **Medir en el iPhone de Berón** con `?prueba`: `codeshipS3.dynRes.pixelRatio` y `codeshipS3.renderer.capabilities.reversedDepthBuffer`.

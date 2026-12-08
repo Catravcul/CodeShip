@@ -3,6 +3,13 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-08
+
+- **Mando: las dos filas con la misma separación (T33, D12)**: la cruceta y A X Y B se juntan como la fila de arriba
+  (≈3,6 px entre vecinos, antes 8,6) y ▼ y B se apartan del centro (a 375 px, de 5 px a 16 px entre ellos); los ángulos
+  los calcula `ui/pad-layout.ts` y una prueba mide huecos y solapes de 375 px a escritorio, también en 0 g; el mando
+  nuevo, visto en el espacio ([ux-acciones.md](docs/design/ux-acciones.md)).
+
 ## 2026-12-07
 
 - **Recorridos del santuario 3 al día (PX-47, PX-49, PX-51)**: siguen a T8/T16/T21: el puesto lo dirige su encargado con

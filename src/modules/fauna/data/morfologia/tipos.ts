@@ -34,7 +34,8 @@ export type V3 = readonly [number, number, number];
 /** «insecto-humano»: un insecto erguido sobre su último par de patas, con las otras como brazos (`insecto-humano.ts`). */
 /** «cefalopodo»: un pulpo, sin huesos: manto, cabeza y ocho brazos de segmentos blandos (`pulpo.ts`). */
 /** «insecto-fase»: la larva, la pupa o la ninfa de un insecto de la nave (`insecto-fases.ts`); su adulto, en `fase.de`. */
-export type Plan = "insecto" | "cetaceo" | "pinnipedo" | "cuadrupedo" | "ave" | "insecto-humano" | "cefalopodo" | "insecto-fase";
+/** «serpiente»: la anaconda del santuario 1 (`anaconda.ts`, T27): cabeza y una columna de vértebras en cadena, sin patas. */
+export type Plan = "insecto" | "cetaceo" | "pinnipedo" | "cuadrupedo" | "ave" | "insecto-humano" | "cefalopodo" | "insecto-fase" | "serpiente";
 
 /**
  * Qué es cada hueso (los gestos mueven por papel, y las pruebas cuentan las piezas). Insectos: los segmentos del eje,

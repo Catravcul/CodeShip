@@ -11,6 +11,7 @@ import { EGG } from "../domain/pulpo";
 import { RING } from "./floors/kit";
 import { bedTip, orchardTip } from "./floors/puntas";
 import { DRIFT, landscape } from "./paisaje";
+import { BERGS, bergDwellers, bergSolids } from "./iceberg";
 import { model, type ModelDef, type Part } from "./catalog";
 import { OVERRIDES, resolve, spacing, type Overrides } from "./overrides";
 import { GROUPS, plan, split } from "../domain/population";
@@ -856,6 +857,15 @@ export function embryoBox(): Solid {
   return { x0: GLOBE.x - w, x1: GLOBE.x + w, z0: GLOBE.z - w, z1: GLOBE.z + w, y0: GLOBE.bellyY - h, y1: GLOBE.bellyY + h };
 }
 
+/** How far out from the globe's axis its water reaches at height y, all four ways, m. */
+function globeReach(y: number): number {
+  const G = GLOBE;
+  const inside = (x: number, z: number) => (globeTopAt(x, z) ?? -Infinity) > y + 3 && G.layers.some((l) => l.y0 <= y && l.y1 > y && l.cells.has(globeCell(x, z).join(",")));
+  let r = 0;
+  for (let d = 4; d < 400; d += 4) if ([0, 1, 2, 3].every((k) => inside(G.x + Math.cos((k * Math.PI) / 2) * d, G.z + Math.sin((k * Math.PI) / 2) * d))) r = d;
+  return r;
+}
+
 /**
  * The whales' globe (data/globo.ts): its water layer by layer (boxes of its cells; one swims in it like in a trunk,
  * up from the sea), the embryo in its belly, its area, and who lives up there besides its whales (NESTS): a pod of
@@ -864,14 +874,9 @@ export function embryoBox(): Solid {
 function aquarium(b: Built): void {
   const G = GLOBE;
   for (const l of G.layers) layerBoxes(l).forEach((q, n) => b.waters.push({ id: `${AQUARIUM_AREA}-${l.y0}-${n}`, ...q, yBottom: l.y0, yTop: l.y1, area: AQUARIUM_AREA }));
-  b.areas.push({ id: AQUARIUM_AREA, label: "El globo de las ballenas", desc: `Una masa de agua que nace del mar entre los casquetes (6/10 de él), se estrecha en su boquilla y se abre hasta ${Math.round(G.topY)} m de alto, más ancha que el mar, con un huevo de pulpo a punto de eclosionar en su vientre: donde viven las ballenas, los delfines y las focas`, x: G.x, y: G.bellyY, z: G.z, detail: "completo" });
+  b.areas.push({ id: AQUARIUM_AREA, label: "El globo de las ballenas", desc: `Una masa de agua que nace del mar entre los casquetes (6/10 de él), se estrecha en su boquilla y se abre ${G.forma === "globo" ? "en un globo" : G.forma === "pulpo" ? "en un pulpo" : "en una medusa"} de ${Math.round(G.topY)} m de alto, con un huevo de pulpo a punto de eclosionar en su vientre: donde viven las ballenas, los delfines y las focas`, x: G.x, y: G.bellyY, z: G.z, detail: "completo" });
   const e = embryoBox();
-  const inside = (x: number, y: number, z: number) => (globeTopAt(x, z) ?? -Infinity) > y + 3 && G.layers.some((l) => l.y0 <= y && l.y1 > y && l.cells.has(globeCell(x, z).join(",")));
-  const reachAt = (y: number) => {
-    let r = 0;
-    for (let d = 4; d < 400; d += 4) if ([0, 1, 2, 3].every((k) => inside(G.x + Math.cos((k * Math.PI) / 2) * d, y, G.z + Math.sin((k * Math.PI) / 2) * d))) r = d;
-    return r;
-  };
+  const reachAt = globeReach;
   const podY = Math.max(G.layers[0]!.y1, e.y0 - 20);
   const podR = reachAt(podY) * 0.6;
   for (let i = 0; i < 8; i++) {
@@ -961,26 +966,23 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
     });
   }
 
-  // The landscape: wild caps, tundra and icebergs (paisaje.ts). Icebergs float at the water line and stand as solids.
+  // The landscape: wild caps, tundra and icebergs (paisaje.ts). Icebergs float at the water line; their walls are solids
+  // and the grounded one's ice foot, ramp and top are floors (its model's decks). D9: who lives on them (iceberg.ts).
   let drifting: S1Layout["drift"];
   for (const it of landscape()) {
     const y = it.sea ? WATER_Y : 0;
     const at = b.instances.length;
-    place(b, it.model, it.x, y, it.z, it.rot, it.sea ? "mar" : "paisaje", {}, 1, it.name, !it.sea);
-    if (it.model === "iceberg-deriva") drifting = { index: at, visitors: [], a: DRIFT.a, b: DRIFT.b };
-    if (it.sea) {
-      const d = model(it.model);
-      // (The drifting one moves: its solid goes with it, added round her by the scene, sanctuary-one.ts near.)
-      if (it.model !== "iceberg-deriva") b.solids.push({ x0: it.x - d.size.x / 2, x1: it.x + d.size.x / 2, z0: it.z - d.size.z / 2, z1: it.z + d.size.z / 2, y0: -40, y1: y + d.size.y });
-      // Its visitors (IcebergVisitor: 4 seals and 4 penguins, adults, swimming off its ledge).
-      const seals = 2;
-      const penguins = 2;
-      for (const [id, n, dz] of [["foca", seals, 0], ["pinguino", penguins, 4]] as const)
-        for (let i = 0; i < n; i++) {
-          const a = model(id);
-          if (drifting && it.model === "iceberg-deriva") (drifting.visitors as number[]).push(b.instances.length);
-          place(b, id, it.x - d.size.x / 2 - 12 - 6 + i * 4, WATER_Y - a.size.y * 0.4, it.z + dz, Math.PI / 2, "mar", {}, 1, `${id === "foca" ? "Foca" : "Pingüino"} del ${it.name?.toLowerCase()}`, false);
-        }
+    const berg = BERGS.find((s) => s.id === it.model);
+    place(b, it.model, it.x, y, it.z, it.rot, berg?.walkable ? `iceberg:${berg.id}` : it.sea ? "mar" : "paisaje", {}, 1, it.name, !it.sea);
+    if (!berg) continue;
+    const pose = { x: it.x, z: it.z, rot: it.rot };
+    // The drifting one moves: its solid goes with it (the scene adds it round her, sanctuary-one.ts near), and so do its dwellers.
+    if (berg.walkable) b.solids.push(...bergSolids(berg, pose, y));
+    else drifting = { index: at, visitors: [], a: DRIFT.a, b: DRIFT.b };
+    for (const a of bergDwellers(berg, pose)) {
+      if (!berg.walkable) (drifting!.visitors as number[]).push(b.instances.length);
+      place(b, a.model, a.x, a.y, a.z, a.rot, a.area, {}, 1, a.name, false);
+      if (a.wander) wanders(b, a.model, a.wander);
     }
   }
 
@@ -996,12 +998,17 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
     const d = model(id);
     const first = b.instances.length;
     for (let i = 0; i < qty; i++) {
-      const p = scatter(i, n.radius);
       const life = lifeOf(n.species, i, qty, first);
-      const y = n.y ?? (n.marine ? (d.shape === "cetaceo" ? WATER_Y - d.size.y * life.scale * 0.55 : WATER_Y - d.size.y * life.scale * 0.4) : 0);
-      place(b, id, n.x + p.x, y, n.z + p.z, i * 1.7, n.y !== undefined ? AQUARIUM_AREA : n.marine ? "mar" : "fauna", {}, 1, life.name, false);
+      // Up in the globe: over the egg, as wide as its water lets them (T27: its shape is a choice, globo.ts).
+      const up = n.y !== undefined;
+      const y = up ? GLOBE.ballenasY : n.marine ? (d.shape === "cetaceo" ? WATER_Y - d.size.y * life.scale * 0.55 : WATER_Y - d.size.y * life.scale * 0.4) : 0;
+      const nr = up ? Math.min(n.radius, globeReach(GLOBE.ballenasY) * 0.5) : n.radius;
+      const nx = up ? GLOBE.x : n.x;
+      const nz = up ? GLOBE.z : n.z;
+      const q = scatter(i, nr);
+      place(b, id, nx + q.x, y, nz + q.z, i * 1.7, up ? AQUARIUM_AREA : n.marine ? "mar" : "fauna", {}, 1, life.name, false);
       aged(b, id, life);
-      wanders(b, id, { x: n.x, z: n.z, r: n.radius, speed: (SPEED[d.shape] ?? 0.8) * Math.sqrt(life.scale), seed: b.instances.length * 31 + 7 });
+      wanders(b, id, { x: nx, z: nz, r: nr, speed: (SPEED[d.shape] ?? 0.8) * Math.sqrt(life.scale), seed: b.instances.length * 31 + 7 });
     }
   }
   // Snow petrels: one colony (no nest in Cold Sanctuary's list: it is ours) on the wild northern cap.

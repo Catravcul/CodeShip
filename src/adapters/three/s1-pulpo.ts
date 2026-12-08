@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { S1Layout } from "@modules/sanctuary-one/data/layout";
 import { GLOBE } from "@modules/sanctuary-one/data/globo";
 import { SEA, WATER_Y } from "@modules/sanctuary-one/data/site";
-import { arbolDeTurno, edad, tramoPulpo, type PulpoMiembro, type TareaPulpo } from "@modules/sanctuary-one/domain/pulpo-miembro";
+import { arbolDeTurno, edad, enGlobo, rutaGlobo, tramoPulpo, type Punto, type PulpoMiembro, type TareaPulpo } from "@modules/sanctuary-one/domain/pulpo-miembro";
 import { LECCIONES, type Leccion } from "@modules/sanctuary-one/data/pulpo-lecciones";
 import { ML_NEWBORN } from "@modules/sanctuary-one/domain/pulpo";
 import { esqueletoPulpo, mezclar, posePulpo, proporciones, PULPO, type Brazos } from "@modules/fauna/data/morfologia/pulpo";
@@ -42,13 +42,21 @@ interface Vivo {
   rest: number;
   /** The age (days) its proportions were last made for. */
   dias: number;
+  /** Its way into or out of the globe, through the nozzle (domain/pulpo-miembro.ts `rutaGlobo`), and whether it is in it. */
+  ruta: Punto[];
+  dentro: boolean;
 }
+
+/** The globe for its comings and goings (T27): the axis, the nozzle's top and the body's reach. */
+const PASO_GLOBO = { x: GLOBE.x, z: GLOBE.z, neckTop: GLOBE.neckTop, r: GLOBE.across / 2 + 20 };
 
 /** Its mantle length (m) at an age (days). */
 export const mantoM = (dias: number): number => GLOBE.embryo * ML_NEWBORN * proporciones(dias).ml;
 
 export class PulpoVivos {
   private readonly vivos = new Map<number, Vivo>();
+  /** Called when one leaves the globe (its number): then an egg falls from the sky (T27, D5; domain/anaconda.ts). */
+  alSalir?: (n: number) => void;
   /** How near one must come to teach it (m): about its arms' reach as a juvenile, two thirds of the globe. */
   readonly span = GLOBE.across * 0.66;
 
@@ -66,7 +74,8 @@ export class PulpoVivos {
     const near = { x: GLOBE.x + this.span * 0.45, z: GLOBE.z + this.span * 0.1 };
     switch (t.que) {
       case "dormir":
-        return { x: GLOBE.x, y: WATER_Y - 3 * ml, z: GLOBE.z, que: t.que };
+        // In the globe (T27, D5), beside the egg in its belly, curled up.
+        return { x: GLOBE.x + GLOBE.across * 0.2, y: GLOBE.bellyY, z: GLOBE.z, que: t.que };
       case "aprender":
       case "comer":
         return { ...near, y: hover, que: t.que };
@@ -118,13 +127,23 @@ export class PulpoVivos {
         v.dias = dias;
       }
       const want = this.donde(m, hour, dias);
-      const to = new THREE.Vector3(want.x, want.y, want.z);
+      const dentro = enGlobo(v.at, PASO_GLOBO);
+      // Into or out of the globe only through its nozzle (T27).
+      if (!v.ruta.length && enGlobo(want, PASO_GLOBO) !== dentro) v.ruta = rutaGlobo(v.at, want, PASO_GLOBO, Math.max(-30, WATER_Y - mantoM(dias))).slice(0, -1);
+      const goal = v.ruta[0] ?? want;
+      const to = new THREE.Vector3(goal.x, goal.y, goal.z);
       const d = to.clone().sub(v.at);
       const dist = d.length();
+      if (v.ruta.length && dist < 3) v.ruta.shift();
       // It swims fast (it is huge): up to 25 m/s; far behind (a jump of hours), it is simply there.
-      const moving = dist > 2 && dist <= 600;
-      if (dist > 600) v.at.copy(to);
-      else if (dist > 0.5) v.at.addScaledVector(d.clone().normalize(), Math.min(dist, 25 * dt));
+      const moving = dist > 2 && dist <= 900;
+      if (dist > 900) {
+        v.at.set(want.x, want.y, want.z);
+        v.ruta = [];
+      } else if (dist > 0.5) v.at.addScaledVector(d.clone().normalize(), Math.min(dist, 25 * dt));
+      const ahora = enGlobo(v.at, PASO_GLOBO);
+      if (v.dentro && !ahora) this.alSalir?.(m.n);
+      v.dentro = ahora;
       // Mantle first along its way; upright (or as its task wants) once there.
       if (moving) {
         const wantYaw = Math.atan2(d.x, d.z);
@@ -137,7 +156,12 @@ export class PulpoVivos {
       const fig = v.fig;
       fig.root.position.copy(v.at);
       fig.root.rotation.set(v.pitch, v.yaw, 0);
-      fig.root.scale.setScalar(mantoM(dias));
+      // Through the nozzle it squeezes (only its beak is hard): narrower while it passes.
+      const ml = mantoM(dias);
+      const ancho = proporciones(dias).cabeza * ml * 1.2;
+      const enBoca = Math.hypot(v.at.x - GLOBE.x, v.at.z - GLOBE.z) < GLOBE.neckWide && v.at.y > -ml && v.at.y < GLOBE.neckTop + ml * 0.5;
+      const aprieta = enBoca ? Math.min(1, GLOBE.neckWide / ancho) : 1;
+      fig.root.scale.set(ml * aprieta, ml, ml * aprieta);
       const lesson = teaching?.n === m.n ? teaching.leccion : undefined;
       this.animate(v, t, want.que, lesson);
     }
@@ -173,6 +197,6 @@ export class PulpoVivos {
     ink.position.set(0, 1.3, -0.8);
     ink.visible = false;
     fig.root.add(ink);
-    return { fig, skin, ink, at: new THREE.Vector3(), yaw: 0, pitch: Math.PI, rest: 0, dias: Number.NaN };
+    return { fig, skin, ink, at: new THREE.Vector3(), yaw: 0, pitch: Math.PI, rest: 0, dias: Number.NaN, ruta: [], dentro: false };
   }
 }

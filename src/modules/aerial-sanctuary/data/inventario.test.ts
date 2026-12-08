@@ -34,8 +34,8 @@ import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { STORY_ROUTE } from "@modules/story/data/ruta";
 import { FLY_GEARS, GRAVITY_CONTROL } from "../domain/gravity-control";
-import { CULTURES, MURAL_SCENES, OLYMPIANS, SKY_FROM_Y, WALL_ART, wallArt } from "./muros-nave";
-import { ASTEROIDS, PLANETS, SKY, facePoint, domePoint, galaxyDome, milkyWay, skyCharts, solarChart } from "./cielo-nave";
+import { CULTURES, MURAL_PLANETS, MURAL_SCENES, OLYMPIANS, SUN_MURAL, muralDiscs } from "./muros-nave";
+import { SGR_A, SKY, galaxyDome, milkyWay } from "./cielo-nave";
 
 /**
  * THE INVENTORY OF SANCTUARY 3 (docs/design/santuario3-estructura.md; Berón 2026-11-28: «utilízalo para detallar en docs
@@ -72,7 +72,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
   });
 
-  it("§3 La nave: otra escena, excavada 40 m bajo el mar, con techo de pirámide que acaba en punta, paneles grandes, jeroglíficos, olímpicos, el rollo de Qingming y sobre las pinturas la Vía Láctea continua hasta Sagitario A* en la punta, con un sistema en cada cara", () => {
+  it("§3 La nave: otra escena, excavada 40 m bajo el mar, con techo de pirámide que acaba en punta; toda ella es el espacio: murales redondos como planetas (jeroglíficos, olímpicos, el rollo de Qingming…) que orbitan el Sol de la cima, sobre la Vía Láctea centrada en el Sol, y el suelo de estrellas", () => {
     expect(NAVE.bottomY).toBe(-40);
     expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
     expect((NAVE.apexY - NAVE.wallTopY) / NAVE.half).toBeCloseTo(CORE_DEF.height / CORE_DEF.half, 2);
@@ -84,35 +84,28 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(L.blocks.some((k) => k.look === "hierba" && inHall(k.x0, k.z0))).toBe(true);
     expect(L.blocks.some((k) => k.look === "tierra" && inHall(k.x0, k.z0))).toBe(false);
     expect(plan.stations.some((s) => s.id === "entrenamiento:isla:alfombras" && s.reach === "santuario")).toBe(true);
-    // The walls: big station panels; murals of seven cultures in three registers (Berón 2026-12-07: the Inca «tablas»
-    // replaced by real paintings, the Qingming scroll); a star system on each face of the roof, the solar one on the north
-    // (2026-12-07 «volvemos a tener el sistema sobre una pared como antes»), and the Milky Way with Sgr A* at the apex.
-    expect(WALL_ART.panelM).toBeGreaterThanOrEqual(40);
-    expect(WALL_ART.rows.length).toBeGreaterThanOrEqual(3);
-    const art = wallArt();
+    // D2 (2026-12-08) «La pirámide del santuario 3 es el espacio»: no panels; the murals of seven cultures, round as
+    // planets, orbit the apex, where the Sun's mural is (Christ healing people); the Milky Way, centred on the Sun, with
+    // Sagittarius A* towards the north face; the walls' foot and the lake's bed, space too.
     expect(Object.keys(CULTURES).sort()).toEqual(["ajanta", "dunhuang", "egipcio", "griego", "maya", "song", "teotihuacan"]);
-    expect(art.plaques.filter((p) => p.kind === "egipcio").length).toBeGreaterThanOrEqual(9);
-    const shown = art.plaques.flatMap((p) => p.content);
+    expect(MURAL_PLANETS.map((p) => p.id)).toEqual(["mercurio", "venus", "tierra", "marte", "jupiter", "saturno", "urano", "neptuno"]);
+    const shown = MURAL_PLANETS.flatMap((p) => p.scenes);
     for (const s of MURAL_SCENES) expect(shown, s.id).toContain(s.id);
+    expect(MURAL_PLANETS.find((p) => p.kind === "egipcio")!.scenes.length).toBeGreaterThanOrEqual(12);
     const gods = MURAL_SCENES.flatMap((s) => s.figures).filter((f) => OLYMPIANS.some((o) => o.id === f));
     expect(gods.length).toBe(OLYMPIANS.length);
-    expect(art.cornice.length).toBeGreaterThanOrEqual(4);
-    const sol = solarChart();
-    expect(sol.face).toBe(2);
-    expect(sol.bodies.filter((b) => b.kind === "planeta").length).toBe(PLANETS.length);
-    expect(sol.bodies.filter((b) => b.kind === "asteroide").length).toBe(ASTEROIDS.length);
-    expect(skyCharts().map((c) => c.id).sort()).toEqual(["alfa-centauri", "barnard", "epsilon-eridani", "sistema-solar"]);
+    const discs = muralDiscs();
+    const sunDisc = discs.find((d) => d.id === "sol")!;
+    expect(sunDisc.thetaDeg).toBe(0);
+    expect(Math.max(...discs.filter((d) => d !== sunDisc).map((d) => d.rhoDeg))).toBeLessThan(sunDisc.rhoDeg);
+    expect(SUN_MURAL.painting.title).toMatch(/Cristo/);
     const mw = milkyWay();
     expect(mw.sgrA).toMatchObject({ x: 0, y: 0 });
     expect(mw.arms.some((a) => a.id === "orion")).toBe(true);
-    // 2026-12-07 13:15 «la zona baja de la pirámide con las pinturas y sobre las pinturas la recreación de la vía láctea»:
-    // one sky from the murals' cornice to the apex, the solar system right where the Sun is in it.
-    expect(SKY.fromY).toBe(SKY_FROM_Y);
-    expect(SKY_FROM_Y).toBe(WALL_ART.register.y1 + WALL_ART.cornice.h);
-    const sun = galaxyDome(mw.sun);
-    const win = domePoint(facePoint(sol.face, 0, SKY.window.s));
-    expect(Math.hypot(sun.x - win.x, sun.y - win.y)).toBeLessThan(1e-9);
-    expect(solarChart().pointers.length).toBe(3);
+    expect(Math.hypot(galaxyDome(mw.sun).x, galaxyDome(mw.sun).y)).toBeLessThan(1e-9);
+    expect(SGR_A.chartDeg).toBeGreaterThan(sunDisc.rhoDeg);
+    expect(SKY.fromY).toBe(NAVE.bottomY);
+    expect(SKY.floorY).toBe(HOLLOW.floorY);
   });
 
   it("§4 Edificios: los del santuario 1 y los dos de entrenamiento son árboles colosales (glicinias de bloques girados cuyas ramas llegan a 8 m del techo, con racimos rosas); sus pisos y su cima nacen de los muros", () => {
@@ -269,11 +262,15 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(entrenadorasDelDia(1)[0]!.shift).not.toEqual(entrenadorasDelDia(0)[0]!.shift);
   });
 
-  it("§11 Retirado a petición de Berón: la Starship, el andén de los muros, el muelle de la pupa, las ramas de los árboles colosales, la residencia del muro, el criadero de la isla, los gigantes del Carbonífero, los discos del cielo, los paneles con respiraderos sobre las pinturas, la celda colgada de la punta y (D7) los insectos de la nave que no son maestros y las larvas del lago", () => {
+  it("§11 Retirado a petición de Berón: la Starship, el andén de los muros, el muelle de la pupa, las ramas de los árboles colosales, la residencia del muro, el criadero de la isla, los gigantes del Carbonífero, los discos del cielo, los paneles con respiraderos (sobre las pinturas y, con D2, entre ellas), los murales rectangulares y su greca, las ventanas de los cuatro sistemas, el fondo de arena, la celda colgada de la punta y (D7) los insectos de la nave que no son maestros y las larvas del lago", () => {
     // 2026-12-07 13:15: the discs («se ven aislados») and the vent panels over the murals («se quitarán») give way to one
     // sky (the walls' panels stop at SKY.fromY: adapters/three/s3-mountain.test.ts); the cell leaves the apex.
     expect("disc" in SKY).toBe(false);
-    expect(SKY.fromY).toBeLessThan(NAVE.wallTopY);
+    // D2 (2026-12-08) «Quita las paredes con respiraderos que hay entre los murales… El suelo de la pirámide también es
+    // espacio»: no panels at all (the sky from the walls' foot), no registers nor cornice, no systems' windows (the
+    // planets' murals are the solar system now), no sand on the lake's bed (adapters/three/s3-mountain.test.ts).
+    expect(SKY.fromY).toBe(NAVE.bottomY);
+    expect("window" in SKY).toBe(false);
     expect(plan.pupa.cell.top).toBeLessThan(NAVE.apexY - 300);
     expect(L.areas.some((a) => /starship/i.test(a.id))).toBe(false);
     // 2026-11-28: «he visto que quedó en anillos de tierra en el borde la pirámide, quitarlo».

@@ -6,9 +6,11 @@ import { advance as advanceEgg, eggSolid, LIFE as EGG_LIFE, nextEggIn, stageAt a
 import { aprender, etapa, sabeTodo, siguienteLeccion, tramoPulpo, vivo, type PulpoMiembro } from "@modules/sanctuary-one/domain/pulpo-miembro";
 import { LECCIONES, type Leccion } from "@modules/sanctuary-one/data/pulpo-lecciones";
 import { PulpoVivos } from "./adapters/three/s1-pulpo";
+import { AnacondaVista, REPOSO_HUEVO } from "./adapters/three/s1-anaconda";
+import { avanzar as avanzarAnaconda, etapaHuevo, soltarHuevo, tramoAnaconda, type AnacondaEstado } from "@modules/sanctuary-one/domain/anaconda";
 import { workOutfit } from "@modules/sanctuary-one/domain/ropa";
 import { AQUARIUM_AREA, buildS1Layout, embryoBox, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
-import { globeDepth } from "@modules/sanctuary-one/data/globo";
+import { GLOBE, globeDepth } from "@modules/sanctuary-one/data/globo";
 import { carpetRoute, type CarpetStation } from "@modules/sanctuary-one/data/alfombras";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
@@ -34,6 +36,7 @@ import { ICON } from "./ui/icons";
 import { AreasWindow } from "./ui/areas-window";
 import { settings } from "./ui/settings-store";
 import { DayNight } from "./adapters/three/day-night";
+import { nubesS1 } from "./adapters/three/nubes";
 import { woodGridMetres } from "@modules/settings/domain/settings";
 import { wholePlace } from "./ui/task-settings";
 import type { AreaMap, AreaNode } from "@modules/tasks/application/areas";
@@ -128,6 +131,9 @@ scene.add(sun);
 const underwater = new UnderwaterView(scene);
 /** Day and night: the sun's arc, the sky, the stars and the moon (adapters/three/day-night.ts). */
 const dayNight = new DayNight(scene, hemi, sun);
+/** The clouds of Antarctica (D8): one draw call (adapters/three/nubes.ts, docs/design/nubes.md). */
+const nubes = nubesS1();
+scene.add(nubes.mesh);
 const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 5000);
 const BASE_FOV = camera.fov;
 camera.rotation.order = "YXZ";
@@ -399,7 +405,10 @@ scene.add(rig);
 // The powerful ones (T22, s1-poderosos.ts): the friendly duel with the bear, the walrus, the whales, the wolves and the orcas.
 const poderosos = new PoderososPlay(root, scene, world.animals, wild, avatar, rig, {
   say: (t, sec) => say(t, sec),
-  waterTop: (x, y, z) => (body.motion === "agua" ? waterAt(near(x, z), x, y, z)?.yTop : undefined),
+  agua: (x, y, z) => {
+    const w = body.motion === "agua" ? waterAt(near(x, z), x, y, z) : undefined;
+    return w && { top: w.yTop, bottom: w.yBottom };
+  },
   zoom: (dir) => walker.holdZoom(dir),
   backToPad: () => GamePad.use(root, "santuario-1", padSetup),
   mark: () => autoSave.mark("reto"),
@@ -857,6 +866,17 @@ let warLabel: string | undefined;
 let pulpos: readonly PulpoMiembro[] = [];
 let teaching: { n: number; leccion: Leccion } | undefined;
 const octopuses = new PulpoVivos(world.root, L);
+/**
+ * The anaconda (T27, Berón 2026-12-08, D5): when an octopus leaves the globe an egg falls from the sky into it (one only),
+ * develops in the setting's minutes and hatches; she swims round the caps (domain/anaconda.ts, s1-anaconda.ts).
+ */
+let anaconda: AnacondaEstado = {};
+const anacondaVista = new AnacondaVista(world.root);
+octopuses.alSalir = (n) => {
+  const antes = anaconda;
+  anaconda = soltarHuevo(anaconda);
+  if (anaconda !== antes) say(`El pulpo n.º ${n} ha salido del globo y ha caído un huevo del cielo: se queda flotando en el globo. Dentro crece una anaconda`, 9);
+};
 /** The octopus she is near (within its arms' reach and a bit), if any. */
 function pulpoCerca(): { p: PulpoMiembro; d: number } | undefined {
   let best: { p: PulpoMiembro; d: number } | undefined;
@@ -867,6 +887,13 @@ function pulpoCerca(): { p: PulpoMiembro; d: number } | undefined {
     if (d < octopuses.span * 0.6 + 40 && (!best || d < best.d)) best = { p, d };
   }
   return best;
+}
+/** The anaconda's line in the HUD when she is near (her head within 300 m). */
+function anacondaLine(): string {
+  const c = anacondaVista.cabeza;
+  if (!c || Math.hypot(c.x - body.x, c.z - body.z) > 300) return "";
+  const t = anacondaVista.tam;
+  return ` · Anaconda (${t.real.toFixed(1).replace(".", ",")} m reales, ${Math.round(t.largo)} m aquí): ${tramoAnaconda(hour).label}`;
 }
 function pulpoLine(): string {
   const c = pulpoCerca();
@@ -1444,8 +1471,8 @@ function frameFree(dt: number): void {
 
 function updateCamera(dt: number): void {
   const look = walker.look(dt);
-  // In the friendly duel: side on to her and them (s1-poderosos.ts).
-  if (poderosos.camera(camera, look.yaw, look.pitch)) return;
+  // In the friendly duel: side on to her and them (s1-poderosos.ts); in the water, under it, so the water's look too (T34).
+  if (poderosos.camera(camera, look.yaw, look.pitch)) return waterView();
   yaw += look.yaw;
   pitch = Math.max(-1.3, Math.min(1.3, pitch + look.pitch));
   const jump = walk.jump;
@@ -1479,18 +1506,22 @@ function updateCamera(dt: number): void {
     rig.visible = false;
   }
   myCarpet.visible = flying;
-  const cw = waterAt(near(camera.position.x, camera.position.z), camera.position.x, camera.position.y, camera.position.z);
-  // Under water: the trees' clear water; the globe's and the sea's darker with depth (walk-look.ts UnderwaterView).
-  const under = !!cw && camera.position.y < cw.yTop && camera.position.y > cw.yBottom;
-  const globe = under && cw!.area === AQUARIUM_AREA;
-  const depth = globe ? globeDepth(camera.position.x, camera.position.y, camera.position.z) : WATER_Y - camera.position.y;
-  underwater.set(under && (globe ? "globo" : treeWater(cw!.area) ? "claro" : "oceano"), depth);
+  waterView();
   avatar.wearMask(body.motion === "agua");
   poseOnFoot(avatar, walk, { body, moving, sprinting, lotus: flying || settingsPanel.visible || crownPlay.riding, clock: wildT }, dt);
   // Her clothes: at work or training time, those of the floor she is on (Berón 2026-11-24: «la ropa específica para la
   // tarea laboral que indique su horario»); her own otherwise.
   const block = activityAt(hour);
   avatar.wear(block === "tareas" || block === "entrenamiento" ? workOutfit(areaById.get(body.area.split(":").slice(0, 2).join(":"))?.furnish ?? areaById.get(body.area)?.furnish) : undefined);
+}
+
+/** Under water: the trees' clear water; the globe's and the sea's darker with depth (walk-look.ts UnderwaterView). */
+function waterView(): void {
+  const cw = waterAt(near(camera.position.x, camera.position.z), camera.position.x, camera.position.y, camera.position.z);
+  const under = !!cw && camera.position.y < cw.yTop && camera.position.y > cw.yBottom;
+  const globe = under && cw!.area === AQUARIUM_AREA;
+  const depth = globe ? globeDepth(camera.position.x, camera.position.y, camera.position.z) : WATER_Y - camera.position.y;
+  underwater.set(under && (globe ? "globo" : treeWater(cw!.area) ? "claro" : "oceano"), depth);
 }
 
 let last = performance.now();
@@ -1528,6 +1559,7 @@ function frame(now: number): void {
   }
   hour = next % 24;
   dayNight.update(hour, camera);
+  nubes.update(dt, camera, hemi.intensity / 1.4);
   underwater.setSky(dayNight.sky);
   movePeople(dt);
   moveAnimals(dt);
@@ -1549,9 +1581,13 @@ function frame(now: number): void {
     say(`Ha nacido el pulpo gigante n.º ${n}: ha salido del globo al mar. Es un bebé: enséñale a hablar, a dibujar y a usar sus brazos`, 9);
   }
   octopuses.update(dt, performance.now() / 1000, pulpos.filter((q) => vivo(q, day + hour / 24)), hour, day + hour / 24, teaching);
+  const sinNacer = anaconda.nacida === undefined;
+  anaconda = avanzarAnaconda(anaconda, dt, Number(settings.value.pulpoMinutes), day + hour / 24, GLOBE.topY, REPOSO_HUEVO);
+  if (sinNacer && anaconda.nacida !== undefined) say("Ha nacido la anaconda: ha roto su membrana y sale del globo por la boquilla. Nadará alrededor de la isla y los casquetes", 9);
+  anacondaVista.update(dt, performance.now() / 1000, anaconda, day + hour / 24, hour);
   // In the globe, the octopus egg's stage (domain/pulpo.ts).
   const wait = nextEggIn(PULPO.k, Number(settings.value.pulpoMinutes));
-  const egg = (body.area === AQUARIUM_AREA ? ` · ${wait !== undefined ? `Globo vacío: el siguiente huevo en ${Math.ceil(wait / 60)} min` : `${PULPO.k < 1 ? "Huevo de pulpo" : "Pulpo"}: ${eggStage(PULPO.k).label}`}` : "") + pulpoLine() + crownPlay.frame(dt, body);
+  const egg = (body.area === AQUARIUM_AREA ? ` · ${wait !== undefined ? `Globo vacío: el siguiente huevo en ${Math.ceil(wait / 60)} min` : `${PULPO.k < 1 ? "Huevo de pulpo" : "Pulpo"}: ${eggStage(PULPO.k).label}`}${anaconda.huevo ? ` · Huevo de anaconda: ${etapaHuevo(anaconda.huevo.k).label}` : ""}` : "") + anacondaLine() + pulpoLine() + crownPlay.frame(dt, body);
   const where = `Santuario 1 · ${clock} · ${a ? (a.building && !a.label.includes(a.building) ? `${a.building} · ${a.label}` : a.label) : flying ? "Volando en alfombra" : body.motion === "agua" ? "En el agua" : "Hielo"}${egg}`;
   if (whereEl.textContent !== where) whereEl.textContent = where;
   // The sheet changes (HUD or panel view, a longer question): the stage follows the room it leaves.
@@ -1587,6 +1623,7 @@ if (session.resume) {
   iniciacion = new Set(st.iniciacion ?? INICIACION.map((q) => q.id));
   if (st.pulpoK !== undefined) PULPO.k = st.pulpoK;
   pulpos = st.pulpos ?? [];
+  anaconda = st.anaconda ?? {};
   poderosos.superados = new Set(st.poderosos ?? []);
   poderosos.vinculos = new Map(Object.entries(st.vinculos ?? {}));
   // Games saved before the grimorio held them: the spells of the powerful ones already bonded.
@@ -1599,7 +1636,7 @@ if (session.resume) {
 function saveNow(): boolean {
   autoSave.saved(performance.now() / 1000);
   if (!slot || micro) return false;
-  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() }, iniciacion: [...iniciacion], pulpoK: PULPO.k, pulpos, poderosos: [...poderosos.superados], vinculos: Object.fromEntries(poderosos.vinculos), grimorio: grimorio.g.snapshot() };
+  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() }, iniciacion: [...iniciacion], pulpoK: PULPO.k, pulpos, anaconda, poderosos: [...poderosos.superados], vinculos: Object.fromEntries(poderosos.vinculos), grimorio: grimorio.g.snapshot() };
   const r = book.save(slot, { level: TERRESTRE_LEVEL, boardDay: day, summary: { vehicle: "Santuario 1", place: areaById.get(body.area)?.label ?? "Hielo" }, state });
   return r.ok;
 }
@@ -1608,5 +1645,5 @@ setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
 document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
 window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get pulpos() { return pulpos; }, set pulpos(v: readonly PulpoMiembro[]) { pulpos = v; }, pulpoAqui, octopuses, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get pulpos() { return pulpos; }, set pulpos(v: readonly PulpoMiembro[]) { pulpos = v; }, pulpoAqui, octopuses, get anaconda() { return anaconda; }, set anaconda(v: AnacondaEstado) { anaconda = v; }, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

@@ -348,3 +348,86 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `gravity(true)`, `grav.takeOff(body, yaw)` y A mantenida; en el 1, `codeshipS1.irPoderoso(1)` y `poderosos.start(...)`.
 - **Procesos:** ninguno corriendo.
 
+## Relevo 2026-12-08 — T30 iceberg-s1 (D9)
+
+- **Hecho:** `data/iceberg.ts` (modelo tabular real, cubiertas, paredes, posición relativa y fauna) y su prueba; los dos
+  icebergs en `paisaje.ts`, su dibujo en `models/paisaje.ts` y un bloque pequeño en `layout.ts` (paredes, visitantes y
+  habitantes). No toqué `site.ts`, `globo.ts`, `s1-pulpo.ts` ni la fauna de los nidos.
+- **Pendiente:** el de la deriva no se pisa (haría falta mover sus suelos con él en `sanctuary-one.ts`, como `bergSolid`);
+  los habitantes no tienen rutinas (subir y bajar la rampa, tirarse al agua, pescar alrededor): para T28; falta una foca
+  cangrejera en el catálogo (se usa la de Weddell); el iceberg no tiene entrada en la ventana de Mapa (se llega nadando,
+  ~400 m desde la isla).
+- **Cómo seguir:** `npx vitest run src/modules/sanctuary-one/data/iceberg.test.ts`; en vivo
+  `codeshipS1.L.instances.filter(i => i.model.startsWith("iceberg"))` y `codeshipS1.body = {...}` en su cima (y = 31,75).
+
+## Relevo 2026-12-08 — T27 globo-isla-s1 (PR #85)
+
+- **Para Berón:** elegir la forma del globo (`GLOBO_FORMA` en `sanctuary-one/data/globo.ts`; capturas
+  `docs/screenshots/s1-globo-forma-{globo,pulpo,medusa}.jpg`) y si «al doble» es de ancho (hecho, 560 m) o de volumen
+  (`GLOBE_ESCALA = 1.26`). Las formas pulpo y medusa tardan ~1 s en construirse (solo si se eligen).
+- **Para T28:** `ANILLO_ANACONDA` (radio 314 m, 44 m de agua libre) es el círculo de los viajes; el lomo de la anaconda
+  aún no se pisa (no hay sólidos que la sigan: el puente es solo visual).
+- **Sueltos:** la anaconda no está en `MORFOLOGIAS` (la galería y `morfologia.test.ts` tratarían «serpiente» como
+  vertebrado con patas; hay que darle su rama en `gestos.ts`); el pulpo miembro duerme junto al huevo y se solapa con él
+  cuando el huevo está; la altura a la que flota el pulpo (`WATER_Y − 1,45 × manto`) queda bajo el fondo del mar (40 m).
+
+## Relevo 2026-12-08 — T24 piramide-espacio
+
+- **Rama / worktree:** `piramide-espacio` en `../codeship-piramide-espacio`, PR #83 hacia `integracion`, sin fusionar.
+- **Hecho:** D2: sin paneles; un solo cielo del pie de los muros al vértice y en el fondo del lago (Vía Láctea centrada
+  en el Sol, Sagitario A\* al norte, oscuridad con estrellas); ocho murales-planeta (`muralDiscs`, discos vistos desde la
+  isla) y el Sol con «Cristo cura a la gente» en la cima; retiradas las ventanas de los cuatro sistemas de T16. Docs:
+  [montana-hueca.md](design/montana-hueca.md), [santuario3-estructura.md](design/santuario3-estructura.md) §3 y §11.
+- **Pendiente:** la pintura del Sol es composición nuestra (ficción): la red de la sesión no llega a Wikimedia; si Berón
+  quiere la real, Carl Bloch «Cristo sana al enfermo en Betesda» (1883, dominio público) se recorta en tondo en
+  `drawSun`; preguntar a Berón si quiere de vuelta los sistemas vecinos (Alfa Centauri, Barnard, Épsilon Eridani) en otro
+  sitio; la niebla de la nave sigue color crema (`HALL_SKY` en `aerial-sanctuary.ts`, no tocado: lo lejano se aclara
+  sobre el espacio oscuro) y la vista bajo el agua usa ese color: decidir con T32; los anillos cian de las estaciones de
+  alfombras (`estacion-viva-*`) cruzan la pantalla cuando la cámara está pegada a ellas y ahora destacan sobre el oscuro.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/muros-nave.test.ts src/modules/aerial-sanctuary/data/cielo-nave.test.ts src/adapters/three/s3-mountain.test.ts`;
+  en vivo `codeshipS3.placeAt("entrenamiento:isla:estacion")`, `putAt(9000, 0, 8900)`, `look(3.14, 1.3)` (el Sol);
+  `node tools/rendimiento-nave.mjs --url http://localhost:<puerto>/`.
+- **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-08 — T34 duelo-agua (D10, PR #84)
+
+- **Hecho:** en el agua (ballena, morsa nadando, orcas) la cámara del duelo va bajo la superficie, detrás de su hombro,
+  con ella entera entre el panel y el aviso; ellos nadan con el lomo fuera; ella flota entre respuestas
+  (`duelo-amistoso/domain/encuadre.ts`, `src/s1-poderosos.ts`, `waterView()` y la dependencia `agua` en `sanctuary-one.ts`).
+- **Pendiente:** en el hielo el aviso del ataque (42 % del alto) también puede taparle el cuerpo (no se tocó esa cámara);
+  con la cámara girada hacia arriba, el panel le roza la cabeza.
+- **Cómo seguir:** `npx vitest run src/modules/duelo-amistoso/domain/encuadre.test.ts`; en vivo
+  `codeshipS1.poderosos.superados = new Set([...])`, `irPoderoso(3)`, `poderosos.start(c.p, c.a, body)` con
+  `c = poderosos.cerca(body)`, `poderosos.rapido`.
+- **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-08 — T29 nubes (D8, PR #86)
+
+- **Rama / worktree:** `nubes` en `../codeship-nubes`, PR #86 hacia `integracion`, sin fusionar.
+- **Hecho:** módulo `nubes` (datos con fuente y formas puras) y `adapters/three/nubes.ts`: en el 1, estratocúmulos
+  (1 000–1 240 m, sobre el globo de T27 y las alfombras) y altoestratos a la deriva; en el 3, fuera de la montaña,
+  lenticulares, estandarte y orográficas alrededor de la cumbre. Una llamada por santuario ([nubes.md](design/nubes.md)).
+- **Pendiente:** el tiempo no cambia (siempre el mismo cielo: sin días cubiertos, ventisca ni despejados); el 3 no tiene
+  día y noche y sus nubes tampoco; dentro de una nube (en vuelo) no hay niebla de nube; si el globo o el cielo de las
+  alfombras suben de 850 m, `nubes/data/nubes.test.ts` falla a propósito: subir la base de los estratocúmulos (≤ 2 km).
+- **Cómo seguir:** `npx vitest run src/modules/nubes`; en vivo `codeshipS1.world.root.parent.getObjectByName("nubes")`
+  (y en el 3 `codeshipS3.rig.parent`), `codeshipS1.setHour(h)`.
+- **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-08 — T32 rendimiento-s3 (D11, PR #87)
+
+- **Rama / worktree:** `rendimiento-s3` en `../codeship-rendimiento-s3`, PR #87 hacia `integracion`, sin fusionar.
+- **Hecho:** tabla de qué cuesta cada parte de la nave y por qué se veía borroso
+  ([rendimiento-nave.md](design/rendimiento-nave.md) §T32); resolución dinámica rehecha (baja solo sobre 45 ms, nunca bajo
+  1,5, cada bajada a prueba, sin contar los cambios de escena); profundidad invertida con caída en la logarítmica; madera
+  de los árboles en Lambert; niebla de la nave del oscuro del espacio (1200–4800 m), y `UnderwaterView.setSky` con el
+  alcance de la niebla (cambio mínimo en `walk-look.ts`).
+- **Pendiente:** probar en el iPhone de Berón (`?prueba`: `codeshipS3.dynRes.pixelRatio`,
+  `codeshipS3.renderer.capabilities.reversedDepthBuffer`; si viera parpadeos lejanos, `?profundidad=log`); los maestros
+  cuestan 3–12 ms de CPU por fotograma (`s3-maestros.ts`, de T26: actualizar los lejanos cada 2–4 fotogramas); las hojas de
+  los árboles como impostor si aún hiciera falta; los santuarios 1 (`sanctuary-one.ts`) y `main.ts` siguen con la
+  logarítmica: se les puede pasar `depthOptions`; las bandas cian que cruzan la pantalla en la nave (ya avisadas en T24).
+- **Cómo seguir:** `npx vitest run src/adapters/three/rendimiento-nave.test.ts`; `node tools/rendimiento-nave.mjs --url
+  http://localhost:<puerto>/ --partes` (o `--ab`, `--pr 1`, `--profundidad log`).
+- **Procesos:** ninguno corriendo.
+

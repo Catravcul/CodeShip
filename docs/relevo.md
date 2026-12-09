@@ -663,9 +663,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `look(2.27, 0.95)` (Sagitario A\* y las constelaciones); un mural de cerca: `putAt(9200, -350, 9050)`, `look(-2.34, -0.73)` (la Tierra).
 - **Procesos:** ninguno corriendo (vite 5218 parado).
 
-## Relevo 2026-12-09 — T43 centro-despejado (D32, D33, D34, PR #PRNUM)
+## Relevo 2026-12-09 — T43 centro-despejado (D32, D33, D34, PR #101)
 
-- **Rama / worktree:** `centro-despejado` en `../codeship-centro-despejado`, PR #PRNUM hacia `integracion`, sin fusionar
+- **Rama / worktree:** `centro-despejado` en `../codeship-centro-despejado`, PR #101 hacia `integracion`, sin fusionar
   (lleva fusionada `integracion` con T40 y T42).
 - **Hecho:** D32: los cedros sin placas del follaje; cada rama un solo bloque con dos ramillas finas (`CEDRO.twigs`,
   `kind: "ramilla"`, dibujadas sin sus dos tapas); los brazos en bloques algo más largos. Desde abajo la madera tapa

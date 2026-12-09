@@ -5,14 +5,15 @@ import { FreeWalk } from "../application/free-walk";
 import type { Body } from "../domain/walk";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import { HOLLOW, NAVE, ceilingAt, floorAt, inHollow, lakeWaters } from "./montana";
-import { FACE_SLANT, facePoint } from "./cielo-nave";
-import { LOWER_HALF, NADIR, SGR_A_NADIR, lowerFacePoint, lowerWallPoint, nadirPoint } from "./rombo";
-import { hallHit } from "./muros-nave";
+import { FACE_SLANT, SGR_A, facePoint } from "./cielo-nave";
+import { LOWER_HALF, NADIR, lowerFacePoint, lowerWallPoint, nadirPoint } from "./rombo";
+import { hallHit, muralDiscs, muralPoint } from "./muros-nave";
 
 /**
  * D17 (Berón 2026-12-09): «reemplaza la pirámide por un rombo… ahora pasará a tener también una [punta] igual hacia
  * abajo… mientras una punta tiene el sol mural de centro, la otra punta tendrá a Sagitario A*»; «quiero dar la impresión
- * de que dentro de la pirámide no hay un arriba ni abajo». D23: la mitad de abajo es agua transparente.
+ * de que dentro de la pirámide no hay un arriba ni abajo». D23: la mitad de abajo es agua transparente. D31: «cambia de
+ * lado Sagitario A* con la Vía Láctea… el sistema solar usaría la punta baja para poner el Sol».
  */
 describe("la nave es un rombo: la mitad de abajo, espejo de la de arriba (D17)", () => {
   it("el suelo es el techo reflejado en la superficie del lago: muros hasta −200 m y caras a ~52° hasta la punta de abajo", () => {
@@ -63,12 +64,14 @@ describe("la nave es un rombo: la mitad de abajo, espejo de la de arriba (D17)",
   });
 });
 
-describe("Sagitario A* en la punta de abajo, frente al Sol de la de arriba (D17)", () => {
-  it("está en el eje, en la punta de abajo", () => {
-    expect(SGR_A_NADIR.x).toBe(HOLLOW.x);
-    expect(SGR_A_NADIR.z).toBe(HOLLOW.z);
-    expect(SGR_A_NADIR.y).toBe(NAVE.nadirY);
-    expect(SGR_A_NADIR.source).toMatch(/GRAVITY/);
+describe("el Sol en la punta de abajo, frente a Sagitario A* en la de arriba (D17, cambiados de punta con D31)", () => {
+  it("el mural del Sol en el eje, en la punta de abajo; Sagitario A* en la de arriba", () => {
+    const sun = muralPoint(muralDiscs().find((d) => d.id === "sol")!, 0, 0);
+    expect(sun.x).toBeCloseTo(HOLLOW.x, 6);
+    expect(sun.z).toBeCloseTo(HOLLOW.z, 6);
+    expect(sun.y).toBeLessThan(NAVE.nadirY + 3);
+    expect(SGR_A).toMatchObject({ x: HOLLOW.x, y: NAVE.apexY, z: HOLLOW.z });
+    expect(SGR_A.source).toMatch(/GRAVITY/);
   });
 
   it("el mapa de abajo se mira desde el centro del lago: la punta en su centro, las caras dentro y los muros fuera (en lo oscuro)", () => {

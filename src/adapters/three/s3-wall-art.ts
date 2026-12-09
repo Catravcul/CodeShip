@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import { GATE_TUNNEL, HOLLOW, NAVE, gateAlongWall } from "@modules/aerial-sanctuary/data/montana";
 import { GATE_H_M, GATE_HALF_M, gates } from "@modules/aerial-sanctuary/data/bioma-island";
-import { DOME, DOME_PER_LY, FACE_SLANT, MILKY, SKY, domePoint, facePoint, galaxyDome, milkyWay, type ChartPoint } from "@modules/aerial-sanctuary/data/cielo-nave";
+import { DOME, DOME_PER_LY, FACE_SLANT, MILKY, SGR_A, SKY, domePoint, facePoint, galaxyDome, milkyWay, type ChartPoint } from "@modules/aerial-sanctuary/data/cielo-nave";
 import {
   CULTURES,
   EGYPT_GODS,
   GLYPH_PHRASES,
+  MURAL_FRAME,
   MURAL_SCENES,
   OLYMPIANS,
   hallHit,
@@ -20,14 +21,15 @@ import {
   type MuralScene,
   type Olympian,
 } from "@modules/aerial-sanctuary/data/muros-nave";
-import { CONSTELLATION_PULL_M, SKY_STARS, constellationPaths, nadirWorld, skyChart } from "@modules/aerial-sanctuary/data/constelaciones";
+import { CONSTELLATIONS, CONSTELLATION_PULL_M, SKY_STARS, apexWorld, constellationLabel, constellationPaths, skyChart } from "@modules/aerial-sanctuary/data/constelaciones";
 import { drawSunStory } from "./s3-sol-historias";
 
 /**
  * The art of the hall, which is all space (D2; data/muros-nave.ts, data/cielo-nave.ts, docs/design/montana-hueca.md):
- * the murals of seven cultures, round as planets, orbiting the apex where the Sun's mural is (buildMurals: one atlas, one
- * mesh); and the sky behind them from the walls' foot to the apex and the lake's bed (buildSky): the Milky Way on one
- * canvas, the stars as points. Four draw calls for all of it; no external image.
+ * the murals of seven cultures, round as planets, orbiting the lower point under the lake, where the Sun's mural is (D31;
+ * buildMurals: one atlas, one mesh); and the upper half's sky from the lake's surface to the apex (buildSky): the Milky
+ * Way centred on Sagittarius A* at the apex, with the constellations round it, on one canvas, the stars as points. Four
+ * draw calls for all of it; no external image.
  *
  * Each figure is drawn in its own unit box (`fig`): 100 units tall, feet at 0, facing +x, so one drawing serves both
  * directions and every size; each scene at its own size (160 px tall), then laid on its planet's band.
@@ -1833,116 +1835,85 @@ function saturnRings(g: G, cx: number, cy: number, R: number, outer: number, fro
   g.restore();
 }
 
+/** The murals' one ground (D31, data/muros-nave.ts MURAL_FRAME) as an rgb triple for rgba(). */
+const FRAME_RGB = (() => {
+  const n = parseInt(MURAL_FRAME.hex.slice(1), 16);
+  return `${(n >> 16) & 255},${(n >> 8) & 255},${n & 255}`;
+})();
+
 /**
- * A planet's mural in its cell, with no rim (D16: «lo único importante es el mural, la forma de planetas solo se la damos
- * para que encaje mejor en el espacio exterior»): its body with the culture's scenes in bands (as a gas giant's), top and
- * bottom caps of the planet's own colour with its name and the culture's, a little of the Sun's light from the top
- * (towards the apex), and Saturn's rings.
+ * A mural's bands in its disc (clipped to it): `rows` bands between the caps at ±`cap` radii, each with its scenes side
+ * by side, the seams and belts and the caps of the one neutral ground (D31), and its two lines of writing on the caps.
  */
-function drawPlanet(g: G, cx: number, cy: number, R: number, d: MuralDisc) {
-  const col = hex(d.colour);
-  const rgb = `${(d.colour >> 16) & 255},${(d.colour >> 8) & 255},${d.colour & 255}`;
-  if (d.sx > 1) saturnRings(g, cx, cy, R, d.sx * 0.98, false);
+function bandedDisc(g: G, cx: number, cy: number, R: number, cap: number, rows: number, sceneIds: (k: number) => string[], draw: (id: string, x: number, y: number, w: number, h: number) => void, top: string, bottom: string, topPx: number, bottomPx: number, belt: number) {
   g.save();
   g.beginPath();
   g.arc(cx, cy, R, 0, Math.PI * 2);
   g.clip();
-  disc(g, cx, cy, R, col);
-  // The bands: the scenes, one a band (or two: Jupiter's twelve, the small planets' six), between the caps.
-  const cap = 0.8;
-  const per = d.perBand;
-  const rows = Math.ceil(d.scenes.length / per);
+  disc(g, cx, cy, R, MURAL_FRAME.hex);
   const hr = (2 * cap * R) / rows;
+  const seam = `rgba(${FRAME_RGB},1)`;
   for (let k = 0; k < rows; k++) {
     const y = cy - cap * R + k * hr;
     const ym = y + hr / 2 - cy;
     const w = 2 * Math.sqrt(R * R - ym * ym);
-    const ids = d.scenes.slice(k * per, k * per + per);
+    const ids = sceneIds(k);
     ids.forEach((id, i) => {
-      const sc = MURAL_SCENES.find((s) => s.id === id)!;
       const sw = w / ids.length;
       const x = cx - w / 2 + i * sw;
-      g.drawImage(sceneCanvas(sc, (SCENE_H * sw) / hr), x, y, sw, hr);
-      if (i > 0) box(g, x - 1.5, y, x + 1.5, y + hr, `rgba(${rgb},0.95)`);
+      draw(id, x, y, sw, hr);
+      if (i > 0) box(g, x - belt * 0.6, y, x + belt * 0.6, y + hr, seam);
     });
-    // A belt of the planet's colour between bands.
-    box(g, cx - R, y - 2, cx + R, y + 2, `rgba(${rgb},0.95)`);
+    // A belt of the ground between bands.
+    box(g, cx - R, y - belt, cx + R, y + belt, seam);
   }
-  box(g, cx - R, cy + cap * R - 2, cx + R, cy + cap * R + 2, `rgba(${rgb},0.95)`);
-  // The caps, darker towards the poles, with the names.
-  for (const s of [-1, 1]) {
-    const y0 = cy + s * cap * R;
-    const grad = g.createLinearGradient(0, y0, 0, cy + s * R);
-    grad.addColorStop(0, col);
-    grad.addColorStop(1, `rgba(${rgb},0.75)`);
-    g.fillStyle = grad;
-    g.fillRect(cx - R, Math.min(y0, cy + s * R), 2 * R, (1 - cap) * R);
-  }
-  const yName = cap + (1 - cap) * 0.42;
+  box(g, cx - R, cy + cap * R - belt, cx + R, cy + cap * R + belt, seam);
+  const yName = cap + (1 - cap) * 0.43;
   const chord = 2 * Math.sqrt(1 - yName * yName) * R * 0.92;
-  fitText(g, d.name.toUpperCase(), cx, cy - yName * R, R * 0.1, chord, "#fffaf0");
-  fitText(g, cultureName(d), cx, cy + yName * R, R * 0.085, chord, "#fffaf0");
-  // The Sun's light from the top (the apex), a little; no darker limb (D16: no rim).
-  const sun = g.createLinearGradient(0, cy - R, 0, cy + R);
-  sun.addColorStop(0, "rgba(255,240,205,0.12)");
-  sun.addColorStop(0.6, "rgba(0,0,0,0)");
-  sun.addColorStop(1, "rgba(0,0,10,0.12)");
-  g.fillStyle = sun;
-  g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  const shade = "rgba(0,0,0,0.5)";
+  fitText(g, top, cx, cy - yName * R, R * topPx, chord, MURAL_FRAME.ink, shade);
+  fitText(g, bottom, cx, cy + yName * R, R * bottomPx, chord, MURAL_FRAME.ink, shade);
   g.restore();
+}
+
+/**
+ * A planet's mural in its cell, with no rim (D16: «lo único importante es el mural, la forma de planetas solo se la damos
+ * para que encaje mejor en el espacio exterior»): its body with the culture's scenes in bands (as a gas giant's), on the
+ * one neutral ground of all the murals (D31: «quitarles el color de fondo»), its name and the culture's on the caps, and
+ * Saturn's rings (D31: «los anillos se pueden quedar porque son un distintivo del planeta»).
+ */
+function drawPlanet(g: G, cx: number, cy: number, R: number, d: MuralDisc) {
+  if (d.sx > 1) saturnRings(g, cx, cy, R, d.sx * 0.98, false);
+  const per = d.perBand;
+  const rows = Math.ceil(d.scenes.length / per);
+  bandedDisc(
+    g, cx, cy, R, 0.8, rows,
+    (k) => d.scenes.slice(k * per, k * per + per),
+    (id, x, y, w, h) => g.drawImage(sceneCanvas(MURAL_SCENES.find((s) => s.id === id)!, (SCENE_H * w) / h), x, y, w, h),
+    d.name.toUpperCase(), cultureName(d), 0.1, 0.085, 2,
+  );
   if (d.sx > 1) saturnRings(g, cx, cy, R, d.sx * 0.98, true);
 }
 
 /**
- * The Sun's mural (D15): out of the scale's rule, half what it was; no corona and no frame (D16: «no deben tener borde»).
- * Its face burns with granules, and over it the stories in bands as Jupiter's (data/muros-nave.ts SUN_STORIES: the
- * Samaritan and Zacchaeus share one), drawn by s3-sol-historias.ts, between two caps with its name and what it is.
+ * The Sun's mural (D15): out of the scale's rule, half what it was; no corona and no frame (D16: «no deben tener borde»);
+ * since D31 on the same neutral ground as the planets (no photosphere behind its stories). The stories in bands as
+ * Jupiter's (data/muros-nave.ts SUN_STORIES: the Samaritan and Zacchaeus share one), drawn by s3-sol-historias.ts,
+ * between two caps with its name and what it is.
  */
 function drawSun(g: G, cx: number, cy: number, R: number) {
-  g.save();
-  g.beginPath();
-  g.arc(cx, cy, R, 0, Math.PI * 2);
-  g.clip();
-  const face = g.createRadialGradient(cx, cy, R * 0.3, cx, cy, R);
-  face.addColorStop(0, "#fff3c4");
-  face.addColorStop(0.6, "#ffd25a");
-  face.addColorStop(1, "#f7a42a");
-  g.fillStyle = face;
-  g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-  // Granules on the face (as the photosphere's).
-  const r = rng(109);
-  for (let i = 0; i < 900; i++) {
-    const a = r() * Math.PI * 2;
-    const d = Math.sqrt(r()) * R;
-    blob(g, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 3 + r() * 5, r() < 0.5 ? "255,250,215" : "214,110,20", 0.28);
-  }
-  const cap = 0.84;
   const rows = 1 + Math.max(...SUN_STORIES.map((s) => s.band));
-  const hr = (2 * cap * R) / rows;
-  for (let k = 0; k < rows; k++) {
-    const y = cy - cap * R + k * hr;
-    const ym = y + hr / 2 - cy;
-    const w = 2 * Math.sqrt(R * R - ym * ym);
-    const ids = SUN_STORIES.filter((s) => s.band === k).map((s) => s.id);
-    ids.forEach((id, i) => {
-      const sw = w / ids.length;
-      const x = cx - w / 2 + i * sw;
-      drawSunStory(g, id, x, y, sw, hr);
-      if (i > 0) box(g, x - 2, y, x + 2, y + hr, "rgba(255,200,90,0.95)");
-    });
-    box(g, cx - R, y - 2.5, cx + R, y + 2.5, "rgba(255,200,90,0.95)");
-  }
-  box(g, cx - R, cy + cap * R - 2.5, cx + R, cy + cap * R + 2.5, "rgba(255,200,90,0.95)");
-  const yName = cap + (1 - cap) * 0.45;
-  const chord = 2 * Math.sqrt(1 - yName * yName) * R * 0.92;
-  fitText(g, "EL SOL", cx, cy - yName * R, R * 0.07, chord, "#fffaf0", "rgba(120,50,0,0.6)");
-  fitText(g, "Jesús de Nazaret · composición nuestra (ficción)", cx, cy + yName * R, R * 0.045, chord, "#fffaf0", "rgba(120,50,0,0.6)");
-  g.restore();
+  bandedDisc(
+    g, cx, cy, R, 0.84, rows,
+    (k) => SUN_STORIES.filter((s) => s.band === k).map((s) => s.id),
+    (id, x, y, w, h) => drawSunStory(g, id, x, y, w, h),
+    "EL SOL", "Jesús de Nazaret · composición nuestra (ficción)", 0.07, 0.045, 2.5,
+  );
 }
 
 /**
- * The murals (null without a canvas: tests, the server): the Sun at the apex and the eight planets, each a disc as seen
- * from the island (data/muros-nave.ts muralPoint), drawn on ONE atlas and built as ONE mesh (one draw call), in front of
+ * The murals (null without a canvas: tests, the server): the Sun at the lower point and the eight planets round it under
+ * the lake (D31), each a disc as seen from the middle of the lake's surface (data/muros-nave.ts muralPoint), drawn on ONE atlas and built as ONE mesh (one draw call), in front of
  * the sky. Unlit, as the sky: they shine by themselves in the dark.
  */
 export function buildMurals(): THREE.Mesh | null {
@@ -2019,9 +1990,9 @@ function inGateMouth(p: { x: number; y: number; z: number }): boolean {
 }
 
 /**
- * The threads (D17): each planet's orbit, a fine faint line round the Sun's axis on the walls and faces, above and under
- * the lake (data/muros-nave.ts orbitPoints), and the constellations' figures round Sagittarius A* at the lower point
- * (data/constelaciones.ts). ONE line mesh (one draw call), 1 px, added light: behind the murals, over the sky.
+ * The threads (D17): each planet's orbit, a fine faint line round the Sun's axis on the lower walls and faces, under the
+ * lake (data/muros-nave.ts orbitPoints), and the constellations' figures round Sagittarius A* at the apex (D31,
+ * data/constelaciones.ts). ONE line mesh (one draw call), 1 px, added light: behind the murals, over the sky.
  */
 export function buildThreads(orbitSegs = 192): THREE.LineSegments {
   const pos: number[] = [];
@@ -2037,7 +2008,7 @@ export function buildThreads(orbitSegs = 192): THREE.LineSegments {
     for (let i = 0; i < ring.length; i++) seg(ring[i]!, ring[(i + 1) % ring.length]!, ORBIT_RGB);
   }
   for (const path of constellationPaths()) {
-    const pts = path.pts.map((c) => nadirWorld(c));
+    const pts = path.pts.map((c) => apexWorld(c));
     for (let i = 0; i + 1 < pts.length; i++) seg(pts[i]!, pts[i + 1]!, FIGURE_RGB);
   }
   const geo = new THREE.BufferGeometry();
@@ -2059,7 +2030,7 @@ function buildConstellationStars(): THREE.Points | null {
   const col: number[] = [];
   const c = new THREE.Color();
   for (const s of SKY_STARS) {
-    const p = nadirWorld(skyChart(s.raDeg, s.decDeg), CONSTELLATION_PULL_M + 0.3);
+    const p = apexWorld(skyChart(s.raDeg, s.decDeg), CONSTELLATION_PULL_M + 0.3);
     pos.push(p.x, p.y, p.z);
     // Magnitude 1 full, 5,5 a fifth; a little warmer for Antares.
     const k = Math.max(0.22, Math.min(1, 1 - (s.mag - 1) / 5.6));
@@ -2074,22 +2045,10 @@ function buildConstellationStars(): THREE.Points | null {
   return pts;
 }
 
-// ─── The sky: all the hall is space (data/cielo-nave.ts, D2): the Milky Way centred on the Sun, the dark under it ───
+// ─── The sky: all the hall is space (data/cielo-nave.ts, D2): the Milky Way centred on Sagittarius A* (D31), the dark under it ───
 
 /** The sky's chart (data/cielo-nave.ts DOME) on one canvas: 2048 px for its 160° (~12,8 px a degree). */
 const DOME_PX = 2048;
-const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
-
-function label(g: G, text: string, x: number, y: number, px: number, colour = "#f4efe2", align: CanvasTextAlign = "left") {
-  g.font = `600 ${px}px system-ui, sans-serif`;
-  g.textAlign = align;
-  g.textBaseline = "middle";
-  g.lineWidth = Math.max(2, px / 5);
-  g.strokeStyle = "rgba(5,10,25,0.9)";
-  g.strokeText(text, x, y);
-  g.fillStyle = colour;
-  g.fillText(text, x, y);
-}
 
 /** A soft round glow (a radial gradient to nothing). */
 function puff(g: G, x: number, y: number, r: number, colour: string, mid?: string) {
@@ -2136,21 +2095,15 @@ function armSamples(pts: readonly ChartPoint[], step: number): ChartPoint[] {
 /** How wide an arm is drawn, ly (ours: the major arms ~3000 ly of stars, the minor ones narrower). */
 const armWidth = (id: string, major: boolean) => (major ? 3000 : id === "orion" ? 1300 : 2200);
 
-/** The murals' middles on the sky's chart (where the arms' names are not written). */
-const muralCentres = () =>
-  muralDiscs().map((d) => ({ x: (d.thetaDeg / DOME.thetaMaxDeg) * Math.cos((d.phiDeg * Math.PI) / 180), y: (d.thetaDeg / DOME.thetaMaxDeg) * Math.sin((d.phiDeg * Math.PI) / 180), r: d.rhoDeg / DOME.thetaMaxDeg }));
-
-/** Where the chart is plain space (past its edge, and the lake's bed): a corner of the galaxy's canvas, outside its disc. */
-const SPACE_PATCH = { u0: 0.015, u1: 0.105 } as const;
-/** Past this radius the chart fades to the dark of space (the walls' low part, under the water). */
+/** Past this radius the chart fades to the dark of space (the walls' low part). */
 const CHART_FADE = 0.88;
 
 /**
- * The Milky Way face on over the whole sky's chart (x east, y north; its middle the apex, where the Sun is: galaxyDome):
- * the disc's glow, the arms of stars with their dust lanes on their inner side, pink nebulae and blue clusters, the bar
- * and the bulge, the globular clusters of the halo, the field stars; Sagittarius A* towards the north face as the EHT saw
- * it. Towards the chart's edge it fades into the dark (the walls' low part); in a corner, outside the chart, the dark of
- * space with faint nebulae for the lake's bed (SPACE_PATCH). Drawn once.
+ * The Milky Way face on over the whole sky's chart (x east, y north; its middle the apex, where Sagittarius A* is since
+ * D31: galaxyDome): the disc's glow, the arms of stars with their dust lanes on their inner side, pink nebulae and blue
+ * clusters, the bar and the bulge, the globular clusters of the halo, the field stars; Sagittarius A* in the middle as
+ * the EHT saw it, the constellations' names round it (their lines and stars are drawn in front: buildThreads), and the
+ * Sun's place on the north face. Towards the chart's edge it fades into the dark (the walls' low part). Drawn once.
  */
 function drawGalaxy(g: G) {
   const S = DOME_PX;
@@ -2169,8 +2122,8 @@ function drawGalaxy(g: G) {
   const R = (MILKY.diameterLy / 2) * k;
   g.globalCompositeOperation = "lighter";
   const glow = g.createRadialGradient(GX, GY, 0, GX, GY, R * 1.08);
-  glow.addColorStop(0, "rgba(255,222,170,0.5)");
-  glow.addColorStop(0.12, "rgba(235,200,160,0.26)");
+  glow.addColorStop(0, "rgba(255,222,170,0.42)");
+  glow.addColorStop(0.12, "rgba(235,200,160,0.22)");
   glow.addColorStop(0.35, "rgba(130,150,210,0.12)");
   glow.addColorStop(0.75, "rgba(70,85,140,0.05)");
   glow.addColorStop(1, "rgba(0,0,0,0)");
@@ -2184,12 +2137,13 @@ function drawGalaxy(g: G) {
   }
   // The arms: a soft glow, then their stars; the dust on their inner side; nebulae and young clusters along them.
   const samples = m.arms.map((a) => ({ a, w: armWidth(a.id, a.major), pts: armSamples(a.pts, 500) }));
-  // Their glow: the arm stroked wide and faint, then narrower, so it fades softly to the sides.
+  // Their glow: the arm stroked wide and faint, then narrower, so it fades softly to the sides (D31: «hace más vistosa
+  // una onda»: brighter than when the map was centred on the Sun).
   g.lineCap = "round";
   g.lineJoin = "round";
   for (const { a, w } of samples)
     for (let f = 2.8; f > 0.25; f *= 0.82) {
-      g.strokeStyle = a.major ? "rgba(165,185,255,0.036)" : "rgba(200,180,245,0.03)";
+      g.strokeStyle = a.major ? "rgba(165,185,255,0.05)" : "rgba(200,180,245,0.042)";
       g.lineWidth = w * f * k;
       g.beginPath();
       a.pts.forEach((p, i) => (i ? g.lineTo(X(p), Y(p)) : g.moveTo(X(p), Y(p))));
@@ -2220,16 +2174,16 @@ function drawGalaxy(g: G) {
         for (let j = 0; j < 5; j++) blob(g, x + gauss(r) * 3, y + gauss(r) * 3, 1.8, "190,215,255", 0.9);
       }
     });
-  // The bar and the bulge (warm, old stars).
+  // The bar and the bulge (warm, old stars), softer than before D31 so the constellations' lines show over them.
   const [b0, b1] = m.bar;
   const barA = Math.atan2(Y(b1) - Y(b0), X(b1) - X(b0));
   g.save();
   g.translate(GX, GY);
   g.rotate(barA);
   g.scale(1, 0.38);
-  puff(g, 0, 0, Math.hypot(b1.x - b0.x, b1.y - b0.y) * 0.62 * k, "rgba(255,225,170,0.7)", "rgba(255,205,150,0.35)");
+  puff(g, 0, 0, Math.hypot(b1.x - b0.x, b1.y - b0.y) * 0.62 * k, "rgba(255,225,170,0.5)", "rgba(255,205,150,0.25)");
   g.restore();
-  puff(g, GX, GY, 7000 * k, "rgba(255,240,210,0.95)", "rgba(255,215,160,0.5)");
+  puff(g, GX, GY, 7000 * k, "rgba(255,240,210,0.7)", "rgba(255,215,160,0.35)");
   // The halo's globular clusters: old, round, yellowish.
   for (let i = 0; i < 70; i++) {
     const d = (0.1 + 0.95 * Math.sqrt(r())) * R;
@@ -2240,61 +2194,93 @@ function drawGalaxy(g: G) {
     disc(g, x, y, 0.9, "rgba(255,245,220,0.95)");
   }
   g.globalCompositeOperation = "source-over";
-  // Sagittarius A* is no longer drawn here: it is at the rhombus' lower point (D17, T35: s3-rombo.ts); the bulge's glow
-  // stays, as the galaxy's middle.
-  // Words, each turned to be read from the island looking towards it (its top towards the apex).
-  const word = (text: string, p: ChartPoint, px: number, colour: string) => {
-    const x = C + p.x * C;
-    const y = C - p.y * C;
+  // Sagittarius A* at the apex (D31), as the EHT saw it (2022), out of scale: a black shadow in an orange ring with
+  // three bright knots, in a dark round it.
+  const Rs = (SGR_A.drawnDeg / DOME.thetaMaxDeg) * C;
+  disc(g, GX, GY, Rs * 1.55, "#07030a");
+  const ring = g.createRadialGradient(GX, GY, Rs * 0.55, GX, GY, Rs * 1.3);
+  ring.addColorStop(0, "rgba(0,0,0,0)");
+  ring.addColorStop(0.35, "#c2410c");
+  ring.addColorStop(0.6, "#fb923c");
+  ring.addColorStop(1, "rgba(120,30,0,0)");
+  g.fillStyle = ring;
+  g.beginPath();
+  g.arc(GX, GY, Rs * 1.3, 0, Math.PI * 2);
+  g.fill();
+  g.globalCompositeOperation = "lighter";
+  for (const a of [0.6, 2.5, 4.4]) puff(g, GX + Math.cos(a) * Rs * 0.92, GY - Math.sin(a) * Rs * 0.92, Rs * 0.3, "rgba(255,225,160,0.85)", "rgba(255,190,110,0.4)");
+  g.globalCompositeOperation = "source-over";
+  disc(g, GX, GY, Rs * 0.5, "#000");
+  // Words, each turned to be read from the south gates (where everyone comes in; T24 turned them to the island, gone
+  // with D18): its top where the sky rises in their view there (the elevation seen from the middle gate grows fastest).
+  const gate = new THREE.Vector3(HOLLOW.x, 2, HOLLOW.z - NAVE.half + 2);
+  const elevation = (p: ChartPoint) => {
+    const w = skyHit(p);
+    return Math.atan2(w.y - gate.y, Math.hypot(w.x - gate.x, w.z - gate.z));
+  };
+  const word = (text: string, p: ChartPoint, px: number, colour: string, weight = 600, italic = false) => {
+    const e = 0.004;
+    const gx = elevation({ x: p.x + e, y: p.y }) - elevation({ x: p.x - e, y: p.y });
+    const gy = elevation({ x: p.x, y: p.y + e }) - elevation({ x: p.x, y: p.y - e });
     g.save();
-    g.translate(x, y);
-    g.rotate(Math.atan2(-(x - C), y - C));
-    label(g, text, 0, 0, px, colour, "center");
+    g.translate(C + p.x * C, C - p.y * C);
+    // The canvas is north up (chart +y up); the text's top along the chart's (gx, gy).
+    g.rotate(Math.atan2(gx, gy));
+    g.font = `${italic ? "italic " : ""}${weight} ${px}px system-ui, sans-serif`;
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.lineWidth = Math.max(2, px / 5);
+    g.strokeStyle = "rgba(5,10,25,0.85)";
+    g.strokeText(text, 0, 0);
+    g.fillStyle = colour;
+    g.fillText(text, 0, 0);
     g.restore();
   };
-  // The galaxy's name and the arms' names where they are farthest from the murals (the Orion Spur's would be under the
-  // Sun's mural).
-  const murals = muralCentres();
-  const clear = (p: ChartPoint) => Math.min(...murals.map((w) => Math.hypot(w.x - p.x, w.y - p.y) - w.r));
+  // Its name over it in the gates' view (the chart's south: the Teapot of Sagittarius crowds its north here).
+  const under = (deg: number) => ({ x: 0, y: -deg / DOME.thetaMaxDeg });
+  word("Sagitario A*", under(SGR_A.drawnDeg * 1.55 + 3.4), 26, "#ffd9a0");
+  word("4,3 millones de soles · el centro de la Vía Láctea", under(SGR_A.drawnDeg * 1.55 + 1.4), 15, "#e8cfa8", 500);
+  // The constellations' names, small and faint, as on the IAU's charts (D17).
+  const labels = CONSTELLATIONS.map((c) => constellationLabel(c));
+  CONSTELLATIONS.forEach((c, i) => word(c.name.toUpperCase(), labels[i]!, 17, "rgba(170,195,245,0.85)", 500, true));
+  // The Sun's place in the galaxy (D31: the solar system's murals are under the lake): a small warm dot in the Orion Spur.
+  const sun = galaxyDome(m.sun);
+  const sx = C + sun.x * C;
+  const sy = C - sun.y * C;
+  g.globalCompositeOperation = "lighter";
+  puff(g, sx, sy, 14, "rgba(255,225,150,0.9)", "rgba(255,200,110,0.4)");
+  g.globalCompositeOperation = "source-over";
+  disc(g, sx, sy, 3, "#fff4d0");
+  word("el Sol · estamos aquí, a 27 000 años luz del centro", { x: sun.x, y: sun.y - 0.03 }, 17, "#ffe7b0");
+  // The galaxy's name and the arms' names where they are farthest from the other words.
+  const placed: ChartPoint[] = [sun, ...labels, { x: 0, y: 0 }];
+  const clear = (p: ChartPoint) => Math.min(...placed.map((w) => Math.hypot(w.x - p.x, w.y - p.y)));
   const spot = (pts: readonly ChartPoint[]) => {
     let best = pts[0]!;
     let far = -Infinity;
     for (const p of pts) {
       const rr = Math.hypot(p.x, p.y);
-      if (rr < 0.36 || rr > 0.8 || clear(p) < far) continue;
+      if (rr < 0.4 || rr > 0.8 || clear(p) < far) continue;
       far = clear(p);
       best = p;
     }
+    placed.push(best);
     return best;
   };
-  const around = Array.from({ length: 72 }, (_, i) => ({ x: Math.cos((i * Math.PI) / 36) * 0.76, y: Math.sin((i * Math.PI) / 36) * 0.76 }));
+  const around = Array.from({ length: 72 }, (_, i) => ({ x: Math.cos((i * Math.PI) / 36) * 0.78, y: Math.sin((i * Math.PI) / 36) * 0.78 }));
   const t = spot(around);
-  word("Vía Láctea", t, 30, "#ffe9a8");
-  word("100 000 años luz de lado a lado", { x: t.x * 0.95, y: t.y * 0.95 }, 17, "#e8dcc0");
+  word("Vía Láctea", t, 34, "#ffe9a8");
+  word("100 000 años luz de lado a lado", { x: t.x * 0.955, y: t.y * 0.955 }, 18, "#e8dcc0");
   for (const { a } of samples) {
     if (a.id === "orion") continue;
     word(`Brazo de ${a.name}`, spot(a.pts.map(galaxyDome)), a.major ? 24 : 20, a.major ? "#dfe6ff" : "#f0d4e4");
   }
-  // The chart's edge fades into the dark of space (the walls' low part, under the water: past it, uv is held at its rim).
+  // The chart's edge fades into the dark of space (the walls' low part: past it, uv is held at its rim).
   const fade = g.createRadialGradient(C, C, CHART_FADE * C, C, C, C);
   fade.addColorStop(0, "rgba(2,4,12,0)");
   fade.addColorStop(1, "rgba(2,4,12,1)");
   g.fillStyle = fade;
   g.fillRect(0, 0, S, S);
-  // The lake's bed: dark, with faint far nebulae (its stars are points: buildStars).
-  const p0 = SPACE_PATCH.u0 * S;
-  const pw = (SPACE_PATCH.u1 - SPACE_PATCH.u0) * S;
-  const py = S - SPACE_PATCH.u1 * S;
-  box(g, p0 - 4, py - 4, p0 + pw + 4, py + pw + 4, "#02040c");
-  g.save();
-  g.beginPath();
-  g.rect(p0, py, pw, pw);
-  g.clip();
-  g.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 30; i++) blob(g, p0 + r() * pw, py + r() * pw, pw * (0.08 + r() * 0.2), i % 3 ? "90,60,160" : "40,110,150", 0.3 + r() * 0.25);
-  for (let i = 0; i < 260; i++) disc(g, p0 + r() * pw, py + r() * pw, 0.5 + r() * 0.5, `rgba(220,228,255,${0.15 + r() * 0.3})`);
-  g.globalCompositeOperation = "source-over";
-  g.restore();
 }
 
 /** A gate's opening in the south wall, along it (u from its first corner) and its top, m. */
@@ -2314,7 +2300,7 @@ const wallRows = () => [...new Set([SKY.fromY, 0, GATE_H_M + GATE_TUNNEL.value.c
  * The sky's surface, with no texture (it builds without a canvas): the walls from their foot (under the lake; open where
  * the gates' tunnels come through the south one) and the four faces to the apex, as one geometry whose uv is the sky's
  * chart (data/cielo-nave.ts domePoint, held at its rim past its edge, where it is dark), tessellated finely enough for the
- * chart's curve (40 rows a face); and the lake's bed, on the canvas's corner of plain space (SPACE_PATCH).
+ * chart's curve (40 rows a face).
  */
 export function skySurface(rows = 40): THREE.BufferGeometry {
   const pos: number[] = [];

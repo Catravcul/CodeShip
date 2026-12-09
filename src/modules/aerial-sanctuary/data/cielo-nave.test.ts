@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HOLLOW, NAVE } from "./montana";
-import { muralCoords, muralDiscs } from "./muros-nave";
-import { DOME, MILKY, SGR_A, SKY, domePoint, facePoint, galaxyDome, milkyWay, roofFace } from "./cielo-nave";
+import { muralDiscs, muralPoint } from "./muros-nave";
+import { DOME, GALAXY_ON_SKY, MILKY, SGR_A, SKY, domePoint, facePoint, galaxyDome, milkyWay, roofFace } from "./cielo-nave";
 
 const dist = (a: { x: number; y: number }, b: { x: number; y: number } = { x: 0, y: 0 }) => Math.hypot(a.x - b.x, a.y - b.y);
 /** The direction from the island of a point of the chart. */
@@ -55,23 +55,27 @@ describe("Toda la nave es el espacio: un solo cielo del pie de los muros al vér
     expect(DOME.thetaMaxDeg).toBeLessThanOrEqual(90);
   });
 
-  it("la Vía Láctea, un mapa centrado en el Sol: el Sol en el vértice, bajo el mural del Sol; su centro hacia la cara norte (Sagitario A* se dibuja en la punta de abajo: D17)", () => {
+  it("D31: la Vía Láctea, un mapa centrado en Sagitario A* en el vértice; el sitio del Sol hacia la cara norte; ningún mural en el techo", () => {
     const m = milkyWay();
-    expect(len(galaxyDome(m.sun))).toBeLessThan(1e-9);
-    const sgr = galaxyDome(m.sgrA);
-    expect(len(sgr) * DOME.thetaMaxDeg).toBeCloseTo(SGR_A.chartDeg, 6);
-    expect(roofFace(sgr.x, sgr.y)).toBe(2);
-    // No mural covers it (with room for its ring and its name).
-    for (const d of muralDiscs()) expect(muralCoords(d, chartDir(sgr)).r, d.id).toBeGreaterThan(1 + 4 / d.rhoDeg);
-    // The rim on the far side (the south) falls on the roof; the near side's runs off the chart (past the north wall).
-    const south = len(galaxyDome({ x: 0, y: -MILKY.diameterLy / 2 + 2 * MILKY.sunLy }));
-    expect(south).toBeLessThan(len(galaxyDome({ x: 0, y: -MILKY.diameterLy / 2 })));
-    expect(len(galaxyDome({ x: 0, y: MILKY.sunLy + MILKY.diameterLy / 2 }))).toBeLessThan(1);
-    // Half a turn, not a mirror: the arms still trail (clockwise seen from under the north galactic pole).
+    expect(len(galaxyDome(m.sgrA))).toBeLessThan(1e-9);
+    expect(SGR_A).toMatchObject({ x: HOLLOW.x, y: NAVE.apexY, z: HOLLOW.z });
+    expect(len(domePoint(SGR_A))).toBeLessThan(1e-9);
+    // Its rim on the faces, inside the chart (not faded into the walls' dark), all round.
+    expect(len(galaxyDome({ x: MILKY.diameterLy / 2, y: 0 })) * DOME.thetaMaxDeg).toBeCloseTo(GALAXY_ON_SKY.rimDeg, 6);
+    expect(GALAXY_ON_SKY.rimDeg).toBeGreaterThan(55);
+    expect(GALAXY_ON_SKY.rimDeg).toBeLessThan(72);
+    // The Sun's place, 27 000 ly out, towards the north face (in front of whoever comes in by the south gates).
+    const sun = galaxyDome(m.sun);
+    expect(roofFace(sun.x, sun.y)).toBe(2);
+    // Off the north–south axis, so the bee's cell on the axis does not hide it from the south gates.
+    expect(Math.abs(sun.x)).toBeGreaterThan(0.1);
+    expect(len(sun) * DOME.thetaMaxDeg).toBeCloseTo((GALAXY_ON_SKY.rimDeg * MILKY.sunLy) / (MILKY.diameterLy / 2), 6);
+    // No mural over the galaxy: the solar system is under the lake (D31).
+    for (const d of muralDiscs()) expect(muralPoint(d, 0, 0).y, d.id).toBeLessThan(NAVE.waistY);
+    // No mirror: the arms still trail (clockwise seen from under the north galactic pole).
     const a = galaxyDome({ x: 1000, y: 0 });
     const b = galaxyDome({ x: 0, y: 1000 });
-    const o = galaxyDome({ x: 0, y: 0 });
-    expect((a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x)).toBeGreaterThan(0);
+    expect(a.x * b.y - a.y * b.x).toBeGreaterThan(0);
   });
 });
 

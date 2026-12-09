@@ -1,20 +1,20 @@
 import * as THREE from "three";
 import { HOLLOW, NAVE } from "@modules/aerial-sanctuary/data/montana";
-import { LOWER_HALF, NADIR, SGR_A_NADIR, lowerFacePoint, lowerWallPoint, nadirPoint } from "@modules/aerial-sanctuary/data/rombo";
+import { LOWER_HALF, lowerFacePoint, lowerWallPoint, nadirPoint } from "@modules/aerial-sanctuary/data/rombo";
 import type { ChartPoint } from "@modules/aerial-sanctuary/data/cielo-nave";
-import { CONSTELLATIONS, constellationLabel } from "@modules/aerial-sanctuary/data/constelaciones";
 
 /**
- * THE RHOMBUS' LOWER HALF, drawn (D17, D23; data/rombo.ts; docs/design/montana-hueca.md «El rombo»): under the clear
- * lake, the four lower walls (0 to −200 m) and the four lower faces down to the nadir, all of it space, with
- * Sagittarius A* at its point, facing the Sun's mural at the apex. One surface whose uv is the lower chart (nadirPoint,
- * held at its rim past its edge, where it is dark), one canvas, and two point clouds of stars: three draw calls, unlit
- * and unfogged (it is space: seen through the water too). The murals of the lower walls are T36's (data/muros-nave.ts
- * `muralPoint` reaches them).
+ * THE RHOMBUS' LOWER HALF, drawn (D17, D23, D31; data/rombo.ts; docs/design/montana-hueca.md «El rombo»): under the
+ * clear lake, the four lower walls (0 to −200 m) and the four lower faces down to the nadir, all of it space: a night
+ * (D31: «lo más colorido bajo el agua, para dar un ambiente de noche») for the solar system, whose murals orbit the
+ * Sun's at its point (data/muros-nave.ts, adapters/three/s3-wall-art.ts). One surface whose uv is the lower chart
+ * (nadirPoint, held at its rim past its edge), one canvas, and two point clouds of stars: three draw calls, unlit and
+ * unfogged (it is space: seen through the water too). Sagittarius A* and the constellations were here until D31; now
+ * at the apex (s3-wall-art.ts drawGalaxy).
  */
 
-/** The lower chart's canvas, px (ours: ~9.6 px a degree, for the constellations' names round Sagittarius A*; the stars are points). */
-export const NADIR_PX = 1536;
+/** The lower chart's canvas, px (ours: only soft nebulae and a grain of stars; the sharp stars are points). */
+export const NADIR_PX = 1024;
 /** Past this radius the chart fades to the dark of space (the lower walls), as the upper one (s3-wall-art.ts). */
 const CHART_FADE = 0.86;
 
@@ -105,73 +105,24 @@ function dot(g: G, x: number, y: number, r: number, colour: string): void {
 }
 
 /**
- * The lower chart: the dark of space, faint far nebulae, the warm glow of the galaxy's bulge round its middle and, at
- * the nadir, Sagittarius A* as the EHT saw it (a black shadow in an orange ring with three bright knots, 2022), its name
- * under it, read from the gates. Towards the chart's edge, the dark (the lower walls). Drawn once.
+ * The lower chart, a night of space (D31): deep dark blue, faint far nebulae (violet and blue) and a grain of unresolved
+ * stars; nothing bright, so the murals of the solar system stand out in it. Towards the chart's edge, the dark (the lower
+ * walls). Drawn once.
  */
 function drawNadir(g: G): void {
   const S = NADIR_PX;
   const C = S / 2;
-  const at = (c: ChartPoint) => {
-    const t = nadirUv(c);
-    return { x: t.u * S, y: (1 - t.v) * S };
-  };
   const r = rng(2208);
-  g.fillStyle = "#02040c";
+  g.fillStyle = "#03061a";
   g.fillRect(0, 0, S, S);
   g.globalCompositeOperation = "lighter";
-  // Far nebulae, violet and blue, and a grain of unresolved stars (the sharp ones are points).
-  for (let i = 0; i < 40; i++) glow(g, r() * S, r() * S, S * (0.04 + r() * 0.1), `rgba(${i % 3 ? "90,60,160" : "40,110,150"},0.22)`, `rgba(${i % 3 ? "70,50,130" : "30,90,130"},0.08)`);
-  for (let i = 0; i < 3500; i++) dot(g, r() * S, r() * S, 0.5 + r() * 0.6, `rgba(${r() < 0.3 ? "255,230,200" : "220,228,255"},${0.12 + r() * 0.3})`);
-  // The bulge: old warm stars thick round the galaxy's middle (an exponential glow, ours).
-  const o = at({ x: 0, y: 0 });
-  glow(g, o.x, o.y, 0.5 * C, "rgba(255,222,170,0.55)", "rgba(235,200,160,0.18)");
-  for (let i = 0; i < 2500; i++) {
-    const d = Math.min(0.6, -0.12 * Math.log(Math.max(1e-6, r()))) * C;
-    const a = r() * Math.PI * 2;
-    dot(g, o.x + Math.cos(a) * d, o.y + Math.sin(a) * d, 0.6 + r() * 0.8, `rgba(255,${200 + Math.floor(r() * 40)},${150 + Math.floor(r() * 60)},${0.2 + r() * 0.4})`);
-  }
+  for (let i = 0; i < 34; i++) glow(g, r() * S, r() * S, S * (0.05 + r() * 0.12), `rgba(${i % 3 ? "70,50,140" : "30,80,140"},0.2)`, `rgba(${i % 3 ? "55,40,115" : "25,65,120"},0.07)`);
+  for (let i = 0; i < 2600; i++) dot(g, r() * S, r() * S, 0.45 + r() * 0.5, `rgba(${r() < 0.3 ? "255,230,200" : "220,228,255"},${0.1 + r() * 0.28})`);
   g.globalCompositeOperation = "source-over";
-  // Sagittarius A* (EHT, 2022), out of scale.
-  const Rs = (SGR_A_NADIR.drawnDeg / NADIR.thetaMaxDeg) * C;
-  dot(g, o.x, o.y, Rs * 1.55, "#07030a");
-  const ring = g.createRadialGradient(o.x, o.y, Rs * 0.55, o.x, o.y, Rs * 1.3);
-  ring.addColorStop(0, "rgba(0,0,0,0)");
-  ring.addColorStop(0.35, "#c2410c");
-  ring.addColorStop(0.6, "#fb923c");
-  ring.addColorStop(1, "rgba(120,30,0,0)");
-  g.fillStyle = ring;
-  g.beginPath();
-  g.arc(o.x, o.y, Rs * 1.3, 0, Math.PI * 2);
-  g.fill();
-  for (const a of [0.6, 2.5, 4.4]) glow(g, o.x + Math.cos(a) * Rs * 0.92, o.y - Math.sin(a) * Rs * 0.92, Rs * 0.3, "rgba(255,225,160,0.85)", "rgba(255,190,110,0.4)");
-  dot(g, o.x, o.y, Rs * 0.5, "#000");
-  // Its name over it (the north side: the constellations' figures crowd its south, and seen from the gates the near side
-  // is stretched), upright for whoever looks down from the south.
-  const px = S / 1024;
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  g.shadowColor = "rgba(0,0,0,0.9)";
-  g.shadowBlur = 6;
-  g.fillStyle = "#ffd9a0";
-  g.font = `600 ${Math.round(20 * px)}px sans-serif`;
-  g.fillText("Sagitario A*", o.x, o.y - Rs * 1.6 - 14 * px);
-  g.fillStyle = "#e8cfa8";
-  g.font = `${Math.round(11 * px)}px sans-serif`;
-  g.fillText("4,3 millones de soles · el centro de la Vía Láctea", o.x, o.y - Rs * 1.6 - 34 * px);
-  // The constellations round it (D17, data/constelaciones.ts): their names small and faint, as on the IAU's charts; their
-  // lines and stars are drawn in front (s3-wall-art.ts buildThreads), so they stay sharp.
-  g.fillStyle = "rgba(160,185,235,0.75)";
-  g.font = `italic ${Math.round(13 * px)}px sans-serif`;
-  for (const c of CONSTELLATIONS) {
-    const q = at(constellationLabel(c));
-    g.fillText(c.name.toUpperCase(), q.x, q.y);
-  }
-  g.shadowBlur = 0;
   // The chart's edge fades into the dark of space (the lower walls: past it, uv is held at its rim).
   const fade = g.createRadialGradient(C, C, CHART_FADE * C, C, C, C);
-  fade.addColorStop(0, "rgba(2,4,12,0)");
-  fade.addColorStop(1, "rgba(2,4,12,1)");
+  fade.addColorStop(0, "rgba(3,6,26,0)");
+  fade.addColorStop(1, "rgba(3,6,26,1)");
   g.fillStyle = fade;
   g.fillRect(0, 0, S, S);
 }
@@ -222,7 +173,7 @@ export function buildLowerHalf(): THREE.Group | null {
   const group = new THREE.Group();
   group.name = "nave-rombo-abajo";
   const surface = new THREE.Mesh(lowerSurface(), new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, fog: false }));
-  surface.name = "nave-abajo-sagitario";
+  surface.name = "nave-abajo-noche";
   group.add(surface);
   const r = rng(1977);
   const tints = [0xcfdcff, 0xf4f6ff, 0xfff1dc, 0xffd9b0, 0xaec6ff];

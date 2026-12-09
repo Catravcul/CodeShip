@@ -1,21 +1,22 @@
 import { hallHit, type Vec } from "./muros-nave";
-import { NADIR, SGR_A_NADIR } from "./rombo";
-import type { ChartPoint } from "./cielo-nave";
+import { DOME, SGR_A, type ChartPoint } from "./cielo-nave";
 
 /**
- * THE CONSTELLATIONS ROUND SAGITTARIUS A* (D17, Berón 2026-12-09: «¿sería recomendable unir los puntos de las
+ * THE CONSTELLATIONS ROUND SAGITTARIUS A* (D17, D31, Berón 2026-12-09: «¿sería recomendable unir los puntos de las
  * constelaciones con una línea para dibujarlos? O hay mejor manera de hacerlos visibles? En mi mente rodearían a
  * Sagitario A*»; answered: thin faint lines with the name small, as the IAU's figures; round Sagittarius A* are truly
  * Sagittarius, Scorpius and Ophiuchus).
  *
  * REAL: the stars (Hipparcos positions, J2000, and magnitudes), the figures that join them (Stellarium's «modern» sky
  * culture, after the IAU's constellations; Serpens: only its tail, Serpens Cauda, the half by the galaxy's centre) and
- * where Sagittarius A* is among them. OURS: how they are laid on the lower half (data/rombo.ts): the sky round
- * Sagittarius A* as seen from the Earth (north up, east to the left), centred on the nadir, where its image is, angles
- * from it CONSTELLATION_SCALE times the real ones (so the Teapot's spout clears its drawing), on the same chart as the
- * lower sky (NADIR, azimuthal equidistant from the middle of the lake's surface): the sky's north towards the north
- * wall, its east towards the east one. Drawn by adapters/three/s3-wall-art.ts (the lines, with the planets' orbits, one
- * draw call; the stars, one) and the names on the lower chart (adapters/three/s3-rombo.ts).
+ * where Sagittarius A* is among them. OURS: how they are laid on the upper faces (D31, Berón 2026-12-09: «cambia de lado
+ * Sagitario A* con la Vía Láctea… queda mejor en el techo»; T36 had them round the lower point): the sky round
+ * Sagittarius A* as seen from the Earth (north up, east to the left) for whoever comes in by the south gates and looks
+ * up, centred on the apex, where its image is, angles from it CONSTELLATION_SCALE times the real ones (so the Teapot's
+ * spout clears its drawing), on the same chart as the upper sky (data/cielo-nave.ts DOME, azimuthal equidistant from the
+ * middle of the lake's surface): the sky's north towards the south face (the gates', the top of their view of the
+ * apex), its east towards the east one. Drawn by adapters/three/s3-wall-art.ts (the lines, with the planets' orbits, one
+ * draw call; the stars, one; the names on the upper chart).
  */
 
 /** Sagittarius A* on the sky (ICRS, J2000). REAL. */
@@ -25,10 +26,10 @@ export const SGR_A_SKY = {
   source: "SIMBAD, Sgr A* (ICRS 17h45m40,04s −29°00′28,2″; Reid y Brunthaler 2004, ApJ 616, 872)",
 } as const;
 
-/** The angles round Sagittarius A* on the lower chart, times the real ones (ours: 1 would be the sky's own size). */
+/** The angles round Sagittarius A* on the upper chart, times the real ones (ours: 1 would be the sky's own size). */
 export const CONSTELLATION_SCALE = 1.3;
 
-/** How far in front of the lower faces the figures run, m (as the orbits: data/muros-nave.ts MURAL_SCALE.orbitPullM). */
+/** How far in front of the upper faces the figures run, m (as the orbits: data/muros-nave.ts MURAL_SCALE.orbitPullM). */
 export const CONSTELLATION_PULL_M = 0.9;
 
 export const CONSTELLATION_SOURCE =
@@ -155,10 +156,11 @@ export function fromSgrDeg(raDeg: number, decDeg: number): number {
 }
 
 /**
- * Where a point of the sky falls on the lower chart (data/rombo.ts NADIR: |c| = its angle from the nadir over
+ * Where a point of the sky falls on the upper chart (data/cielo-nave.ts DOME: |c| = its angle from the apex over
  * thetaMaxDeg, x towards the east wall, y towards the north one): azimuthal equidistant round Sagittarius A*, its
- * distance CONSTELLATION_SCALE times the real one, the sky's north to the chart's north and its east to the chart's
- * east (as seen from the Earth: looking down from the south, the east falls to the left).
+ * distance CONSTELLATION_SCALE times the real one, the sky's north to the chart's south and its east to the chart's east.
+ * Seen from the south gates looking up (the top of the view towards the south face, the east wall to the left), as on
+ * the Earth: north up, east to the left, never mirrored.
  */
 export function skyChart(raDeg: number, decDeg: number): ChartPoint {
   const d0 = SGR_A_SKY.decDeg * RAD;
@@ -167,21 +169,21 @@ export function skyChart(raDeg: number, decDeg: number): ChartPoint {
   const rho = fromSgrDeg(raDeg, decDeg);
   // Position angle, from the north through the east.
   const pa = Math.atan2(Math.sin(dra) * Math.cos(d), Math.cos(d0) * Math.sin(d) - Math.sin(d0) * Math.cos(d) * Math.cos(dra));
-  const r = (CONSTELLATION_SCALE * rho) / NADIR.thetaMaxDeg;
-  return { x: r * Math.sin(pa), y: r * Math.cos(pa) };
+  const r = (CONSTELLATION_SCALE * rho) / DOME.thetaMaxDeg;
+  return { x: r * Math.sin(pa), y: -r * Math.cos(pa) };
 }
 
-/** The direction from the lower chart's eye (NADIR.eye) of a chart point. */
-export function nadirDir(c: ChartPoint): Vec {
+/** The direction from the upper chart's eye (DOME.eye) of a chart point. */
+export function apexDir(c: ChartPoint): Vec {
   const r = Math.hypot(c.x, c.y);
-  const th = r * NADIR.thetaMaxDeg * RAD;
-  if (r < 1e-12) return { x: 0, y: -1, z: 0 };
-  return { x: (Math.sin(th) * c.x) / r, y: -Math.cos(th), z: (Math.sin(th) * c.y) / r };
+  const th = r * DOME.thetaMaxDeg * RAD;
+  if (r < 1e-12) return { x: 0, y: 1, z: 0 };
+  return { x: (Math.sin(th) * c.x) / r, y: Math.cos(th), z: (Math.sin(th) * c.y) / r };
 }
 
-/** The world point of a chart point on the lower half (its faces or walls), CONSTELLATION_PULL_M in front of them. */
-export function nadirWorld(c: ChartPoint, pull = CONSTELLATION_PULL_M): Vec {
-  const n = nadirDir(c);
+/** The world point of a chart point on the upper half (its faces or walls), CONSTELLATION_PULL_M in front of them. */
+export function apexWorld(c: ChartPoint, pull = CONSTELLATION_PULL_M): Vec {
+  const n = apexDir(c);
   const h = hallHit(n);
   return { x: h.x - n.x * pull, y: h.y - n.y * pull, z: h.z - n.z * pull };
 }
@@ -194,7 +196,7 @@ export const skyStar = (hip: number): SkyStar => {
   return s;
 };
 
-/** A great circle's points between two stars, every `stepDeg` or less, on the lower chart. */
+/** A great circle's points between two stars, every `stepDeg` or less, on the upper chart. */
 function arc(a: SkyStar, b: SkyStar, stepDeg: number): ChartPoint[] {
   const p = unitOf(a.raDeg, a.decDeg);
   const q = unitOf(b.raDeg, b.decDeg);
@@ -237,5 +239,5 @@ export function constellationLabel(c: Constellation): ChartPoint {
   return { x: m.x + (m.x / r) * LABEL_OUT, y: m.y + (m.y / r) * LABEL_OUT };
 }
 
-/** Sagittarius A*'s drawing on the lower chart reaches this far from the nadir, degrees (its dark round it: s3-rombo.ts). */
-export const SGR_A_DRAWN_REACH_DEG = SGR_A_NADIR.drawnDeg * 1.55;
+/** Sagittarius A*'s drawing on the upper chart reaches this far from the apex, degrees (its dark round it: s3-wall-art.ts). */
+export const SGR_A_DRAWN_REACH_DEG = SGR_A.drawnDeg * 1.55;

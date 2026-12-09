@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-09
 
+- **El cielo de la nave, invertido (T42, D31)**: arriba, Sagitario A\* en la punta con la Vía Láctea centrada en él
+  (su onda de brazos por las cuatro caras, el sitio del Sol marcado en la cara norte) y las constelaciones a su
+  alrededor; abajo, bajo el agua, el Sol con sus historias en la punta de abajo y los ocho planetas con sus órbitas de
+  hilo, sobre una noche de estrellas. Los murales sin color propio: todos sobre un mismo gris piedra (#7d7870, elegido en
+  vivo frente a carbón y marfil); Saturno conserva sus anillos. El agua del lago, una película más fina y oscura para que
+  la noche siga oscura y los murales no pierdan su color. Las palabras del cielo se leen desde las compuertas.
 - **CI de PX-46 y PX-51**: el orrery de luz de una estación de alfombras se apaga mientras ella la pisa (le giraba
   alrededor de la cabeza y tapaba el panal desde la estación de la compuerta sur; `santuario1.md` #59); el aterrizaje a
   mano de PX-46 frena según dónde se pararía (se pasaba 800 m del campus) y solo corrige con el cíclico fuera de los 8 m

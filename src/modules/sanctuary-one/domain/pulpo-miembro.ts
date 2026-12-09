@@ -80,15 +80,32 @@ export const enGlobo = (p: Punto, g: Pick<GloboPaso, "x" | "z" | "r">): boolean 
 /**
  * Its body upright (mantle up), from swimming by jet to asleep and back, in mantle lengths of its age from its mouth:
  * bands of height (`desde`…`hasta`) and the farthest any part of it gets from its axis there (`r`). Measured on the
- * morphology library's figure (fauna/data/morfologia/pulpo.ts) in every blend from «chorro» to «dormir» (each 0,05), with 0,02–0,05
- * to spare; adapters/three/s1-pulpo.test.ts checks it against the figure. By jet its arms hang straight under it (a
- * column 0,48 wide, 2,96 down); asleep they curl under it into a disk 1,32 wide (−1,77 … −1,25), its mantle above.
+ * morphology library's figure (fauna/data/morfologia/pulpo.ts) in every step of `enroscarse` from «chorro» to
+ * `dormidoEnAgua` (each 0,05), with ~0,03 to spare; adapters/three/s1-pulpo.test.ts checks it against the figure. By jet
+ * its arms hang straight under it (a column 0,48 wide, 3 down); it rolls them up from the tips while they hang (wider
+ * low down), then gathers the coils under it: asleep (T40) it is a ball 2,1 mantles high (−0,78 … 1,33) and 1,4 wide.
  */
 export const ENVOLTURA: readonly { readonly desde: number; readonly hasta: number; readonly r: number }[] = [
-  { desde: -3.02, hasta: -2.5, r: 1.15 },
-  { desde: -2.5, hasta: -1.2, r: 1.37 },
-  { desde: -1.2, hasta: 1.45, r: 0.47 },
+  { desde: -3.02, hasta: -2.1, r: 0.51 },
+  { desde: -2.1, hasta: -1.6, r: 0.54 },
+  { desde: -1.6, hasta: -1.3, r: 0.64 },
+  { desde: -1.3, hasta: -1.2, r: 0.65 },
+  { desde: -1.2, hasta: -1.1, r: 0.67 },
+  { desde: -1.1, hasta: -1.0, r: 0.71 },
+  { desde: -1.0, hasta: -0.8, r: 0.76 },
+  { desde: -0.8, hasta: -0.5, r: 0.82 },
+  { desde: -0.5, hasta: -0.3, r: 0.85 },
+  { desde: -0.3, hasta: -0.1, r: 0.8 },
+  { desde: -0.1, hasta: 0.1, r: 0.68 },
+  { desde: 0.1, hasta: 0.4, r: 0.35 },
+  { desde: 0.4, hasta: 0.6, r: 0.4 },
+  { desde: 0.6, hasta: 1.0, r: 0.46 },
+  { desde: 1.0, hasta: 1.2, r: 0.44 },
+  { desde: 1.2, hasta: 1.3, r: 0.4 },
+  { desde: 1.3, hasta: 1.4, r: 0.29 },
 ];
+/** Asleep (T40, `dormidoEnAgua`): its height from its mouth (lowest coil … mantle top) and its widest, in mantle lengths. */
+export const DORMIDO_BOLA = { desde: -0.78, hasta: 1.33, r: 0.71 } as const;
 /** By jet, along its axis: the mantle ahead of its mouth, the arms behind, and its girth (radius), in mantle lengths. */
 export const ENVOLTURA_CHORRO = { delante: 1.4, detras: 3.02, r: 0.5 } as const;
 

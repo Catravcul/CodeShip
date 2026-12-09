@@ -261,6 +261,52 @@ export function mezclar(a: Pose, b: Pose, w: number): Pose {
   return { giro, escala, cuerpo: w < 0.5 ? a.cuerpo : b.cuerpo };
 }
 
+/**
+ * Dormido en el agua, flotando (el gigante del globo del santuario 1; T40, Berón 2026-12-09, D28: «dormido real,
+ * enroscado»). Real: el pulpo dormido se enrosca, palidece y apenas se mueve salvo las puntas de los brazos (Medeiros et
+ * al. 2021, iScience 24: 102223, en Octopus insularis; Meisel et al. 2011, Vie et Milieu 61: 185, en O. vulgaris). Aquí
+ * los brazos salen hacia abajo bajo el cuerpo y se enroscan en espiral, cada tramo más que el anterior (la punta, la más
+ * enrollada: casi una vuelta y media), con las ventosas hacia fuera (supuesto, por fotos); el manto, sobre ellos. Queda
+ * en una bola de ~2,1 mantos de alto y 1,4 de ancho (data/globo.ts la pone en el centro de la esfera). La galería usa su propio enroscado, tumbado en la cueva
+ * (conductas-poses.ts).
+ */
+export const DORMIDO = { base: 1, rizo: [-1.3, -1.4] as const } as const;
+export function dormidoEnAgua(t: number): Pose {
+  const p = posePulpo({ brazos: "dormir", t, respira: 0.4, onda: 0.2 });
+  const giro: Record<string, V3> = { ...p.giro };
+  for (const b of BRAZOS)
+    for (let j = 0; j < SEGMENTOS; j++) {
+      const k = (j - 1) / (SEGMENTOS - 2);
+      // Solo las puntas se mueven un poco.
+      const punta = j >= SEGMENTOS - 2 ? 0.02 * Math.sin(t * 0.9 + b.a * 3 + j) : 0;
+      giro[`${b.id}-${j}`] = [j === 0 ? DORMIDO.base : DORMIDO.rizo[0] + (DORMIDO.rizo[1] - DORMIDO.rizo[0]) * k + punta, 0, 0];
+    }
+  return { ...p, giro };
+}
+
+/**
+ * De nadar a chorro (`a`, los brazos colgando detrás) a dormido (`b`, `dormidoEnAgua`), sin barrer el agua de alrededor
+ * (T40: en la esfera del globo, con los brazos aún en la boquilla, una mezcla directa los abría como un paraguas fuera
+ * del agua): hasta 0,6 enrolla los brazos desde la punta, colgando (cada tramo a su turno, de la punta a la base); de 0,6
+ * a 1 los recoge bajo el cuerpo y pasa todo lo demás (la base de los brazos, el manto). Al revés al despertar.
+ */
+export function enroscarse(a: Pose, b: Pose, w: number): Pose {
+  const x = Math.max(0, Math.min(1, w));
+  const rueda = Math.min(1, x / 0.6);
+  const recoge = Math.max(0, (x - 0.6) / 0.4);
+  const out = mezclar(a, b, recoge);
+  const giro: Record<string, V3> = { ...out.giro };
+  for (const br of BRAZOS)
+    for (let j = 1; j < SEGMENTOS; j++) {
+      const id = `${br.id}-${j}`;
+      const f = Math.max(0, Math.min(1, rueda * (SEGMENTOS - 1) - (SEGMENTOS - 1 - j)));
+      const p = a.giro[id] ?? [0, 0, 0];
+      const q = b.giro[id] ?? [0, 0, 0];
+      giro[id] = f >= 1 ? q : f <= 0 ? p : [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f];
+    }
+  return { ...out, giro };
+}
+
 /** Los gestos de la librería con su pose de pulpo (la galería y la prueba de rangos). */
 export function gestoPulpo(g: GestoId, t: number): { pose: Pose; cuerpo: Pose["cuerpo"] } {
   switch (g) {

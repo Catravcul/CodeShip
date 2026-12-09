@@ -5,6 +5,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-09
 
+- **El globo vuelve a ser esfera; la anaconda al frente, sumergida y pisable (T40, D28–D30)**: el globo del 1 es una
+  esfera de 560 m (el doble de ancho que antes de T27), a más de 40 m de cualquier edificio-árbol; el pulpo duerme
+  enroscado de verdad (~340 × 230 m) y se enrosca sin sacar nada del agua; en el globo hay uno solo a la vez (la
+  anaconda, el pulpo dormido o el huevo de pulpo, que espera al globo libre); la anaconda (3,6 km, 160 m de grueso, la
+  cabeza como la del pulpo) asoma la cabeza a nivel con el cuello en S, como una serpiente que baila, duerme de noche con
+  la cabeza en la orilla de la isla y va sumergida con 20 cm de lomo fuera, que se pisa, se cruza y la lleva al nadar
+  (su anillo, 4 m más ancho). `santuario1.md`, `pulpo-gigante.md`.
 - **El cielo de la nave, invertido (T42, D31)**: arriba, Sagitario A\* en la punta con la Vía Láctea centrada en él
   (su onda de brazos por las cuatro caras, el sitio del Sol marcado en la cara norte) y las constelaciones a su
   alrededor; abajo, bajo el agua, el Sol con sus historias en la punta de abajo y los ocho planetas con sus órbitas de

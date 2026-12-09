@@ -499,6 +499,25 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 
 
+## Relevo 2026-12-09 — T40 anaconda-esfera (D28–D30, PR #100)
+
+- **Hecho:** globo esfera de 560 m (`ESFERA`, `cuerpoEsfera`; boquilla `NECK_R` 0,7 mantos), sin tocar los árboles
+  (`mapa.test.ts`, también con escala 1,5); pulpo dormido enroscado (`dormidoEnAgua`, `enroscarse` en la librería;
+  `ENVOLTURA` y `DORMIDO_BOLA` nuevas); uno a la vez en el globo (`puedeEntrar`; el huevo espera con `advance(…, libre)`;
+  el huevo cuelga solo en el centro); la anaconda a escala de la cabeza del pulpo (3,6 km, 160 m), cabeza a nivel con el
+  cuello en S (`asomarse`, por el canal más ancho), duerme con la cabeza en la isla (`aOrilla`), cuerpo en tubo sumergido
+  con 20 cm de lomo (`LOMO`) que es suelo (`lomoPisos`, área «anaconda») y la lleva al nadar (`llevar`); anillo r 318 y
+  44 m. Detalle: [santuario1.md](design/santuario1.md) (lista del 2026-12-09, tarde).
+- **Para T41:** los marinos del globo siguen (`NESTS` con `y`, `aquarium()` en `layout.ts`, `GLOBE.ballenasY` sobre el
+  huevo); al sacarlos, los tests de `mapa.test.ts` que los piden en el globo se cambian. `ANILLO_ANACONDA` es ahora 318 m.
+- **Sueltos:** la cabeza de la anaconda es la caja de la librería; al subir por la boquilla la cabeza se inclina hasta
+  caber (en la esfera, a nivel); dibujarla cuesta ~2 ms por fotograma en node (un tubo de 7 000 vértices con normales);
+  el campo `anaconda` de la partida sigue sin usarse.
+- **Cómo seguir:** `npx vitest run src/modules/sanctuary-one src/adapters/three/s1-anaconda.test.ts src/adapters/three/s1-pulpo.test.ts`.
+  En vivo: `codeshipS1.pulpo.k = 1.2` (globo vacío), `setHour(12)` y `codeshipS1.anacondaVista.estado` («asomada»);
+  `lomoAhora[i]` da puntos de su lomo para poner a Domenica (`area: "anaconda"`).
+- **Procesos:** ninguno corriendo.
+
 ## Relevo 2026-12-09 — T39 globo-cabeza-pulpo (D25–D27, PR #92)
 
 - **Hecho:** el globo del 1 es una cabeza de pulpo sin brazos (`cuerpoCabeza`, `CABEZA`; se quitaron las formas de

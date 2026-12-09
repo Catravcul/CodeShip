@@ -66,7 +66,7 @@ export const CLOUD_KINDS: Readonly<Record<string, CloudKind>> = {
 /**
  * SANCTUARY 1, ANTARCTICA (real scale, 1 m = 1 m): broken stratocumulus at 1 150–1 390 m and, above, a few sheets of
  * altostratus at 2.2–2.5 km, in a tile of 6 km that repeats round her (the camera sees 5 km), drifting with the wind.
- * Over everything she reaches: the globe (944 m since T39, the octopus' head) and the carpets' sky way over it, the trees' crowns
+ * Over everything she reaches: the globe (624 m since T40, a sphere; 944 m in T39) and the carpets' sky way over it, the trees' crowns
  * and the map's view (420 m, tools/rendimiento-s1.mjs): `nubes.test.ts` checks it against the globe as built.
  */
 export const ANTARTIDA = {

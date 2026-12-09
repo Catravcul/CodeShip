@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contar, DIAS, esqueletoPulpo, largoRecto, posePulpo, proporciones, PULPO, SEGMENTOS } from "./pulpo";
+import { contar, DIAS, dormidoEnAgua, enroscarse, esqueletoPulpo, largoRecto, posePulpo, proporciones, PULPO, SEGMENTOS } from "./pulpo";
 import { morfologia } from "./index";
 
 describe("el pulpo en la librería de morfología (T12)", () => {
@@ -53,5 +53,37 @@ describe("el pulpo en la librería de morfología (T12)", () => {
     expect(p.giro["brazo-der-2-0"]![0]).toBeLessThan(-0.3);
     // Y los siguientes se curvan hacia arriba (giro x negativo).
     for (let j = 1; j < SEGMENTOS; j++) expect(p.giro[`brazo-der-2-${j}`]![0]).toBeLessThan(0);
+  });
+
+  it("dormido en el agua (T40, D28: «dormido real, enroscado»): pálido y quieto, los brazos recogidos bajo el cuerpo y enroscados en espiral, más en la punta", () => {
+    const p = dormidoEnAgua(0);
+    for (let j = 2; j < SEGMENTOS; j++) {
+      const a = p.giro[`brazo-der-2-${j}`]![0];
+      const b = p.giro[`brazo-der-2-${j - 1}`]![0];
+      expect(Math.abs(a)).toBeGreaterThan(0.7);
+      expect(Math.abs(a)).toBeGreaterThanOrEqual(Math.abs(b) - 0.05);
+    }
+    // Quieto: apenas se mueven las puntas (Medeiros et al. 2021).
+    const q = dormidoEnAgua(1.7);
+    expect(Math.abs(q.giro["brazo-der-2-3"]![0] - p.giro["brazo-der-2-3"]![0])).toBeLessThan(0.05);
+  });
+
+  it("se enrosca sin barrer el agua de alrededor: primero enrolla los brazos desde la punta, colgando; luego los recoge bajo el cuerpo", () => {
+    const jet = posePulpo({ brazos: "chorro", t: 0, chorro: 1, respira: 1, onda: 1 });
+    const dor = dormidoEnAgua(0);
+    const id = (j: number) => `brazo-izq-3-${j}`;
+    expect(enroscarse(jet, dor, 0).giro[id(5)]).toEqual(jet.giro[id(5)]);
+    expect(enroscarse(jet, dor, 1).giro[id(5)]).toEqual(dor.giro[id(5)]);
+    // A medias: la punta ya enrollada, la base todavía colgando como a chorro.
+    const mitad = enroscarse(jet, dor, 0.3);
+    expect(mitad.giro[id(SEGMENTOS - 1)]).toEqual(dor.giro[id(SEGMENTOS - 1)]);
+    expect(mitad.giro[id(1)]).toEqual(jet.giro[id(1)]);
+    expect(mitad.giro[id(0)]).toEqual(jet.giro[id(0)]);
+    // Sin saltos.
+    for (let w = 0; w < 1; w += 0.01) {
+      const a = enroscarse(jet, dor, w).giro;
+      const b = enroscarse(jet, dor, w + 0.01).giro;
+      for (const k of Object.keys(a)) expect(Math.abs(a[k]![0] - b[k]![0]), `${k} ${w}`).toBeLessThan(0.2);
+    }
   });
 });

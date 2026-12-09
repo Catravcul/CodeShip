@@ -6,7 +6,7 @@ import { WATER_Y } from "@modules/sanctuary-one/data/site";
 import { LECCIONES } from "@modules/sanctuary-one/data/pulpo-lecciones";
 import { ENVOLTURA } from "@modules/sanctuary-one/domain/pulpo-miembro";
 import { ML_ADULTO } from "@modules/sanctuary-one/domain/pulpo";
-import { PULPO, esqueletoPulpo, mezclar, posePulpo, proporciones } from "@modules/fauna/data/morfologia/pulpo";
+import { PULPO, dormidoEnAgua, enroscarse, esqueletoPulpo, posePulpo, proporciones } from "@modules/fauna/data/morfologia/pulpo";
 import { FiguraMorfologica } from "./morfologia";
 import { PulpoVivos } from "./s1-pulpo";
 
@@ -31,13 +31,13 @@ function vertices(fig: FiguraMorfologica): THREE.Vector3[] {
 }
 
 describe("el pulpo adulto entra, duerme y sale del globo sin nada fuera del agua (T39, D25)", () => {
-  it("su envoltura de pie (de a chorro a dormido, en cada mezcla) contiene la figura", () => {
+  it("su envoltura de pie (de a chorro a dormido enroscado, en cada paso de enroscarse) contiene la figura", () => {
     const fig = new FiguraMorfologica(PULPO);
     fig.root.scale.setScalar(1);
     fig.remodelar(esqueletoPulpo(proporciones(330)));
     for (const t of [0, 0.9, 1.8, 2.7])
-      for (const w of [0, 0.2, 0.4, 0.6, 0.8, 1]) {
-        fig.aplicar(mezclar(posePulpo({ brazos: "chorro", t, chorro: 1, respira: 1, onda: 1 }), posePulpo({ brazos: "dormir", t, respira: 1, onda: 0.3 }), w));
+      for (const w of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]) {
+        fig.aplicar(enroscarse(posePulpo({ brazos: "chorro", t, chorro: 1, respira: 1, onda: 1 }), dormidoEnAgua(t), w));
         for (const v of vertices(fig)) {
           const b = ENVOLTURA.find((q) => v.y >= q.desde && v.y <= q.hasta);
           expect(b, `t ${t} w ${w} y ${v.y.toFixed(2)}`).toBeDefined();

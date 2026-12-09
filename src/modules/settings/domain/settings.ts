@@ -77,6 +77,12 @@ export interface GameSettings {
   readonly insectsPerPerson: InsectsPerPerson;
   readonly pulpoMinutes: PulpoMinutes;
   readonly abejaMinutes: AbejaMinutes;
+  /**
+   * D35 (Berón 2026-12-09: «actívame el grimorio magnate… lo puedes crear como un ajuste de la página portada»): su
+   * grimorio tiene todos los hechizos que existen, en todos los santuarios y en el espacio (magia/domain/grimorio.ts).
+   * Al momento; una partida cargada no lo cambia (es de la portada).
+   */
+  readonly grimorioMagnate: boolean;
 }
 
 export const CHALLENGE_VIEWS: readonly ChallengeView[] = ["panel", "hud"];
@@ -106,6 +112,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   insectsPerPerson: "1",
   pulpoMinutes: "3",
   abejaMinutes: "3",
+  grimorioMagnate: false,
 };
 
 /**
@@ -169,5 +176,6 @@ export function parseSettings(raw: string | null, env: { touchCapable: boolean; 
     insectsPerPerson: oneOf(o?.insectsPerPerson, INSECTS_PER_PERSON, DEFAULT_SETTINGS.insectsPerPerson),
     pulpoMinutes: oneOf(o?.pulpoMinutes, PULPO_MINUTES, DEFAULT_SETTINGS.pulpoMinutes),
     abejaMinutes: oneOf(o?.abejaMinutes, ABEJA_MINUTES, DEFAULT_SETTINGS.abejaMinutes),
+    grimorioMagnate: bool(o?.grimorioMagnate, DEFAULT_SETTINGS.grimorioMagnate),
   };
 }

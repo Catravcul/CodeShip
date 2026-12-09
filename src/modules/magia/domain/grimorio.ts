@@ -63,6 +63,12 @@ export class Grimorio {
   private reloj = 0;
   private readonly listoEn = new Map<string, number>();
   energia = 1;
+  /**
+   * D35, el grimorio magnate (Berón 2026-12-09; Cold Sanctuary: la Magnate «conoce todos los hechizos»): con él conoce
+   * todo hechizo del catálogo sin aprenderlo, en todos los santuarios. Sigue pagando la energía y el enfriamiento de cada
+   * uno. No se guarda en la partida (es un ajuste de la portada): al quitarlo vuelve a lo que aprendió.
+   */
+  magnate = false;
   /** Se llama al aprender un hechizo nuevo (guardar la partida, avisar). */
   alAprender?: (h: Hechizo) => void;
 
@@ -81,6 +87,7 @@ export class Grimorio {
   /** Lo conoce: lo aprendió, o tiene la parte del cuerpo que lo da. */
   conoce(id: string, partes: readonly string[] = []): boolean {
     if (this.sabe.has(id)) return true;
+    if (this.magnate) return !!this.def(id);
     const c = this.def(id)?.cuerpo;
     return !!c && partes.includes(c);
   }
@@ -94,8 +101,13 @@ export class Grimorio {
     return true;
   }
 
-  /** Los aprendidos, en el orden del catálogo. */
+  /** Los aprendidos (con el grimorio magnate, todos), en el orden del catálogo. */
   get conocidos(): Hechizo[] {
+    return this.magnate ? [...this.catalogo] : this.aprendidos;
+  }
+
+  /** Los que aprendió de verdad (lo que se guarda), en el orden del catálogo. */
+  get aprendidos(): Hechizo[] {
     return this.catalogo.filter((h) => this.sabe.has(h.id));
   }
 
@@ -145,7 +157,7 @@ export class Grimorio {
   }
 
   snapshot(): GrimorioGuardado {
-    return { conocidos: this.conocidos.map((h) => h.id), energia: +this.energia.toFixed(4) };
+    return { conocidos: this.aprendidos.map((h) => h.id), energia: +this.energia.toFixed(4) };
   }
 
   /** ¿Se puede leer como un grimorio guardado? */

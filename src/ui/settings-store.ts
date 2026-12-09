@@ -65,7 +65,8 @@ class SettingsStore {
   load(raw: string): void {
     const first = this.s.firstInputSeen;
     const next = parseSettings(raw, { touchCapable: touchCapable() });
-    this.s = { ...next, firstInputSeen: first || next.firstInputSeen };
+    // The grimorio magnate (D35) is the start screen's: a loaded game does not change it.
+    this.s = { ...next, firstInputSeen: first || next.firstInputSeen, grimorioMagnate: this.s.grimorioMagnate };
     setCompactUi(this.s.challengeView === "hud");
     storage.set(KEY, serializeSettings(this.s));
     this.apply();

@@ -76,6 +76,8 @@ import { gearMoves, runButton, showGears } from "./ui/gear-pad";
 import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
 import { ACCELERATE_X, SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { GrimorioJugadora, marDeMundo } from "./grimorio-jugadora";
+import { GRAVITY_CONTROL, GravityControl, gravWorld } from "@modules/aerial-sanctuary/domain/gravity-control";
+import { alLanzarVolar, aterrizado, type AccionVolar } from "@modules/magia/domain/vuelo";
 import { chooseReto, offerReto } from "./ui/interaction";
 import { PoderososPlay } from "./s1-poderosos";
 import { hechizoQueEnsena } from "@modules/magia/data/hechizos";
@@ -1388,6 +1390,9 @@ const grimorio = new GrimorioJugadora(
     nivelDelMar: WATER_Y,
     mar: () => marDeMundo(near, WATER_Y),
     mirada: () => ({ rumbo: yaw, inclinacion: pitch }),
+    // T45 (D35): «Volar» with the gravity control (as in sanctuary 3), and the grimorio magnate of the start screen.
+    volar: { accion: () => volarAqui.accion(), hacer: (a) => volarAqui.hacer(a) },
+    magnate: () => settings.value.grimorioMagnate,
   },
   (playSession().resume?.state as TerrestreState | undefined)?.grimorio,
 );
@@ -1408,12 +1413,16 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
   },
   paused: () => !!challenge,
   moves: [
-    { letter: "X", label: "Trepar", key: "KeyC", run: () => walk.startClimb(body, yaw) || say("Nada que trepar delante (hasta 2,6 m)", 2) },
+    // Flying (the spell «Volar», T45), X held goes down and A held goes up; with the control on, A takes off again.
+    { letter: "X", label: "Trepar", key: "KeyC", run: (on) => (grav.state === "vuelo" ? void (gravDown = on) : on && grav.state === "suelo" && (walk.startClimb(body, yaw) || say("Nada que trepar delante (hasta 2,6 m)", 2))) },
     {
       letter: "A",
       label: "Saltar",
       key: "Space",
-      run: () => {
+      run: (on) => {
+        if (grav.state === "vuelo") return void (gravUp = on);
+        if (!on) return;
+        if (grav.on && grav.takeOff(body, yaw)) return void refreshFlyPad();
         const mv = walker.move();
         walk.startJump(body, mv.forward !== 0 || mv.right !== 0, pad.isOn("B"));
       },
@@ -1422,6 +1431,12 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
     // ui/gear-pad.ts). In the water B is «Acelerar» (a fast crawl, Berón 2026-12-07); the water has its own gears (18:02).
     { ...runButton("suelo"), run: (on) => showRunGears(on) },
     ...gearMoves((dir) => {
+      if (grav.state === "vuelo") {
+        const was = grav.gear;
+        if (grav.shiftGear(dir) !== was) say(`Marcha x${grav.gear}: ${(GRAVITY_CONTROL.flyMs * grav.gear * (pad.isOn("B") ? ACCELERATE_X : 1)).toFixed(0)} m/s volando`, 2);
+        flyPadKey = "";
+        return refreshFlyPad();
+      }
       if (body.motion === "agua") {
         const was = walk.swimGear;
         if (walk.shiftSwimGear(dir) !== was) say(`Marcha x${walk.swimGear}: ${(SWIM_MS * (pad.isOn("B") ? ACCELERATE_X : 1) * walk.swimGear).toFixed(1).replace(".", ",")} m/s nadando`, 2);
@@ -1454,6 +1469,125 @@ function syncRunButton(): void {
 }
 let climbCheck = 0;
 
+// --- T45 (D35): flying is a spell («Volar»), here with the grimorio magnate: sanctuary 3's gravity control -------------
+/** The walk world round a point at its height (the gravity control asks at her height, not the frame's). */
+const nearAt = (x: number, z: number, y: number) => {
+  const w = walkIndex.near(x, z, y);
+  const extra = [bergSolid, eggSolid(PULPO.k) ? EGG_BOX : undefined].filter((q): q is NonNullable<typeof q> => !!q && close(q, x, z));
+  return extra.length ? { ...w, solids: [...w.solids, ...extra] } : w;
+};
+const grav = new GravityControl((p) => gravWorld(nearAt(p.x, p.z, p.y)), WALK_MS);
+const shownQ = new THREE.Quaternion();
+const gravQ = new THREE.Quaternion();
+const IDENTITY_Q = new THREE.Quaternion();
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+let gravUp = false;
+let gravDown = false;
+let aterrizando = false;
+/** Back to walking: the camera's and her body's yaws in the world (as in sanctuary 3). */
+function handBack(): void {
+  const before = yaw;
+  const r = grav.handBack(yaw);
+  yaw = r.yaw;
+  walk.facing = r.facing;
+  shownQ.multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, before - yaw));
+}
+/** The control on or off: off on a wall or in the air, she falls. */
+function setGravity(on: boolean): void {
+  grav.toggle(on);
+  if (!on) {
+    aterrizando = false;
+    if (grav.state !== "suelo") {
+      const top = grav.standingFloor(body.area);
+      if (top) walk.climbed.push(top);
+      handBack();
+      body = walk.fallFrom(body);
+    }
+  }
+  refreshFlyPad();
+}
+const volarAqui = {
+  accion: () => alLanzarVolar({ on: grav.on, estado: grav.state }),
+  hacer: (a: AccionVolar): string | undefined => {
+    if (a === "despegar") {
+      if (crownPlay.riding || auto) return "ahora no puedes despegar";
+      setGravity(true);
+      if (grav.takeOff(body, yaw)) return void refreshFlyPad();
+      setGravity(false);
+      return "aquí no puedes despegar";
+    }
+    if (a === "apagar") return void setGravity(false);
+    aterrizando = true;
+    if (grav.state === "pared") grav.takeOff(body, yaw);
+    return void refreshFlyPad();
+  },
+};
+/** A frame on a wall or in the air (domain/gravity-control.ts); landing, straight down until she stands. */
+function frameGrav(dt: number): void {
+  const mv = walker.move();
+  if (aterrizando && grav.state === "pared") grav.takeOff(body, yaw);
+  const r = grav.step(dt, { forward: mv.forward, right: mv.right, yaw, up: gravUp && !aterrizando, down: gravDown || aterrizando, fast: pad.isOn("B") });
+  if (r.walk) {
+    handBack();
+    body = { ...r.walk.body, area: r.walk.body.area || body.area };
+    if (aterrizado({ aterrizando, estado: grav.state })) {
+      setGravity(false);
+      say("Has aterrizado: tu control gravitatorio se apaga", 3);
+    }
+    return refreshFlyPad();
+  }
+  body = { x: r.at.x, y: r.at.y, z: r.at.z, motion: "gravedad", area: body.area };
+}
+let flyPadKey = "";
+/** A, X and B in the air: «Subir», «Bajar» (held), «Acelerar», and the flying gear on L and R; on foot, as always. */
+function refreshFlyPad(): void {
+  const air = grav.state === "vuelo";
+  const k = `${grav.on}|${air}|${grav.gear}|${body.motion}`;
+  if (k === flyPadKey) return;
+  flyPadKey = k;
+  if (air) {
+    pad.setButton("A", { letter: "A", label: "Subir", hold: true, key: "Space" });
+    pad.setButton("X", { letter: "X", label: "Bajar", hold: true, key: "KeyC" });
+    pad.enable("X", true);
+    pad.setButton("B", runButton("aire"));
+    showGears(pad, (t) => walker.moveTag(t), grav.gear, "vuelo");
+    return;
+  }
+  gravUp = gravDown = false;
+  pad.setButton("A", { letter: "A", label: grav.on ? "Volar" : "Saltar", key: "Space" });
+  pad.setButton("X", { letter: "X", label: "Trepar", key: "KeyC" });
+  runMedium = body.motion === "agua" ? "agua" : "suelo";
+  pad.setButton("B", runButton(runMedium));
+  showRunGears(pad.isOn("B"));
+}
+/** On a wall or flying (and while her frame eases back): her and the camera in her frame (as sanctuary 3's frameCamera). */
+function frameGravCamera(dt: number, moving: boolean): void {
+  const P = new THREE.Vector3(body.x, body.y, body.z);
+  const face = thirdPerson ? (grav.state === "suelo" ? walk.facing : grav.facing) : yaw;
+  rig.position.copy(P);
+  rig.rotation.set(0, 0, 0);
+  rig.quaternion.copy(shownQ).multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, face + Math.PI));
+  if (thirdPerson) {
+    const d = camDist;
+    const off = new THREE.Vector3(Math.sin(yaw) * d * Math.cos(pitch), EYE_M + 0.4 - Math.sin(pitch) * d, Math.cos(yaw) * d * Math.cos(pitch)).applyQuaternion(shownQ);
+    camera.position.copy(P).add(off);
+    camera.up.copy(Y_AXIS).applyQuaternion(shownQ);
+    camera.lookAt(new THREE.Vector3(0, EYE_M - 0.2, 0).applyQuaternion(shownQ).add(P));
+    camera.up.set(0, 1, 0);
+    rig.visible = true;
+  } else {
+    camera.position.copy(P).add(new THREE.Vector3(0, EYE_M, 0).applyQuaternion(shownQ));
+    camera.quaternion.copy(shownQ).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, "YXZ")));
+    rig.visible = false;
+  }
+  myCarpet.visible = false;
+  waterView();
+  avatar.wearMask(false);
+  const v = grav.v;
+  const fly = grav.state === "vuelo" ? { climb: Math.atan2(v.y, Math.hypot(v.x, v.z)), superhero: grav.gear >= 6 } : undefined;
+  poseOnFoot(avatar, walk, { body, moving: fly ? Math.hypot(v.x, v.y, v.z) > 0.8 : moving, sprinting: false, lotus: settingsPanel.visible, clock: wildT, flying: fly }, dt);
+}
+
 function frameFree(dt: number): void {
   if (challenge || settingsPanel.visible || poderosos.active) return;
   // Down a slide: gravity along its tube, nothing else moves her (s1-castillos.ts).
@@ -1463,6 +1597,9 @@ function frameFree(dt: number): void {
     walk.facing = rode.yaw;
     return;
   }
+  // T45: moved by something else while on a wall or flying (a teleport, «Ir»): walking again there.
+  if (grav.state !== "suelo" && Math.hypot(grav.at.x - body.x, grav.at.y - body.y, grav.at.z - body.z) > 2) handBack();
+  if (grav.state !== "suelo") return frameGrav(dt);
   const c = walk.carry(dt, body);
   body = c.body;
   if (c.busy) return;
@@ -1477,7 +1614,14 @@ function frameFree(dt: number): void {
   }
   if (frameAuto(dt)) return;
   const mv = walker.move();
+  const before = body;
   body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
+  // T45: with the control on, pushing against a wall she cannot step onto: onto the wall (gravedad-s3.md).
+  if (grav.on && (mv.forward || mv.right) && body.motion === "gravedad" && !walk.falling && Math.hypot(body.x - before.x, body.z - before.z) < 0.3 * WALK_MS * dt) {
+    const dx = -Math.sin(yaw) * mv.forward + Math.cos(yaw) * mv.right;
+    const dz = -Math.cos(yaw) * mv.forward - Math.sin(yaw) * mv.right;
+    if (grav.attachAhead(body, Math.atan2(-dx, -dz))) body = { ...body, x: grav.at.x, y: grav.at.y, z: grav.at.z };
+  }
   syncRunButton();
   if (crownPlay.tryEnter(body, mv.forward !== 0 || mv.right !== 0)) say("¡Al tobogán!", 1.5);
 }
@@ -1490,6 +1634,10 @@ function updateCamera(dt: number): void {
   pitch = Math.max(-1.3, Math.min(1.3, pitch + look.pitch));
   const jump = walk.jump;
   const moving = !!auto || walker.move().forward !== 0 || walker.move().right !== 0;
+  // T45: on a wall or flying with the spell «Volar», the camera in her frame (eased back when she lands).
+  gravQ.set(grav.q.x, grav.q.y, grav.q.z, grav.q.w);
+  shownQ.slerp(gravQ, Math.min(1, 5 * dt));
+  if (grav.state !== "suelo" || shownQ.angleTo(IDENTITY_Q) > 0.01) return frameGravCamera(dt, moving);
   const sprinting = !jump && moving && !auto && pad.isOn("B") && body.motion === "gravedad" && !flying;
   // Felt in first person too: the head drops in the crouch and the landing, bobs with each sprint stride, and the view widens at speed.
   const { hop, dip, fov: wide } = walk.feel(sprinting);
@@ -1658,5 +1806,5 @@ setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
 document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
 window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get pulpos() { return pulpos; }, set pulpos(v: readonly PulpoMiembro[]) { pulpos = v; }, pulpoAqui, octopuses, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get pulpos() { return pulpos; }, set pulpos(v: readonly PulpoMiembro[]) { pulpos = v; }, pulpoAqui, octopuses, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, grav, missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

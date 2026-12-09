@@ -13,6 +13,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   mirador del borde del túnel sur. Los maestros dan sus clases en el piso de clase (el aula del campus, en la cima de
   Ciencias) a talla humana con su hechizo, como en sus puestos; comen, entrenan y hacen el yoga en sus ramas, y enseñan
   a la abeja junto a su tronco.
+- **Grimorio magnate y volar como hechizo** (T45, D35): un ajuste de la portada, «Grimorio magnate», da a su grimorio
+  los 29 hechizos que existen (como la Magnate de Cold Sanctuary, que los conoce todos) en los santuarios 1 y 3 y en las
+  naves; uno nuevo entra solo (`hechizos.test.ts`). **Volar** es un hechizo del grimorio: lanzarlo despega con el control
+  gravitatorio y otra vez aterriza; fuera el ZR «Gravedad» del 3; en el 1 también se vuela con el magnate
+  ([grimorio.md](docs/design/grimorio.md)).
 - **El globo vuelve a ser esfera; la anaconda al frente, sumergida y pisable (T40, D28–D30)**: el globo del 1 es una
   esfera de 560 m (el doble de ancho que antes de T27), a más de 40 m de cualquier edificio-árbol; el pulpo duerme
   enroscado de verdad (~340 × 230 m) y se enrosca sin sacar nada del agua; en el globo hay uno solo a la vez (la

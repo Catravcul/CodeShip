@@ -1,6 +1,7 @@
 import { REAL_ONLY } from "@core/realism";
 import type { GameSettings, StartCamera } from "@modules/settings/domain/settings";
 import { START_CAMERAS, ANIMALS_PER_PERSON, INSECTS_PER_PERSON, PULPO_MINUTES, ABEJA_MINUTES, WOOD_GRIDS } from "@modules/settings/domain/settings";
+import { MAGNATE_TEXT } from "@modules/magia/data/hechizos";
 import { settings } from "./settings-store";
 import "./settings.css";
 
@@ -34,6 +35,7 @@ declare const __BUILD_LABEL__: string | undefined;
 export const BUILD_LABEL = typeof __BUILD_LABEL__ === "string" ? __BUILD_LABEL__ : "desarrollo";
 
 const yes = (b: boolean) => (b ? "Sí" : "No");
+
 const ROWS: readonly Row[] = [
   { key: "names", label: "Nombres", help: "Nombres del Sol, los planetas y los asteroides sobre la vista de vuelo", value: (s) => yes(s.names), next: (s) => !s.names },
   { key: "keyboardHelp", label: "Ayuda de teclado", help: "Las teclas de cada acción («K desacopla») y la tarjeta de controles", value: (s) => yes(s.keyboardHelp), next: (s) => !s.keyboardHelp },
@@ -88,6 +90,13 @@ const ROWS: readonly Row[] = [
     help: "Santuario 3: cuánto tarda la abeja de la pupa, en el centro de la pirámide, en pasar de huevo a adulta (19 días reales), por sus fases. Para verlo, 1 o 3 minutos; despacio, 2 horas",
     value: (s) => (s.abejaMinutes === "120" ? "2 horas" : `${s.abejaMinutes} min`),
     next: (s) => ABEJA_MINUTES[(ABEJA_MINUTES.indexOf(s.abejaMinutes) + 1) % ABEJA_MINUTES.length]!,
+  },
+  {
+    key: "grimorioMagnate",
+    label: "Grimorio magnate",
+    help: MAGNATE_TEXT,
+    value: (s) => yes(s.grimorioMagnate),
+    next: (s) => !s.grimorioMagnate,
   },
   { key: "sound", label: "Sonido", help: "Alarmas de embestida e impactos", value: (s) => yes(s.sound), next: (s) => !s.sound },
 ];

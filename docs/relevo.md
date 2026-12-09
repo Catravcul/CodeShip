@@ -621,9 +621,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `abeja.abejas = [{ n: 1, nacido: 0, lecciones: [] }]` con `setHour(23)` (duerme en el panal) o `setHour(13)` (en el cedro).
 - **Procesos:** ninguno corriendo (vite 5216 parado).
 
-## Relevo 2026-12-09 — T45 grimorio-magnate (D35, PR #PRNUM)
+## Relevo 2026-12-09 — T45 grimorio-magnate (D35, PR #98)
 
-- **Rama / worktree:** `grimorio-magnate` en `../codeship-grimorio-magnate`, PR #PRNUM hacia `integracion`, sin fusionar.
+- **Rama / worktree:** `grimorio-magnate` en `../codeship-grimorio-magnate`, PR #98 hacia `integracion`, sin fusionar.
 - **Fuente:** Cold Sanctuary no dice literalmente «todo hechizo que exista está en su grimorio», pero sí que la Magnate
   «conoce todos los hechizos» (`jornada-y-rotacion.md`), «lo sabe todo» (`grimorio-y-marchas.md`, J31) y que el Grimorio
   muestra «todos los hechizos existentes» (`mandos-tactiles.md` §5); volar: «moverse = piernas o levitación». Citado en

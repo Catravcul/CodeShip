@@ -328,6 +328,23 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   del repo, un puerto de vite por agente; al fusionar, `CHANGELOG` y plan se resuelven quedándose con ambos lados y una sola
   sección del día.
 
+## Relevo 2026-12-09 22:55 — sesión principal: plan de la tarde hecho (T40–T45)
+
+- **Estado:** [plan-2026-12-09b.md](plan-2026-12-09b.md) entero en 🟩 (PR #98–#103); antes, los del 2026-12-09
+  (PR #91–#96) y 2026-12-08 (PR #80–#89). Sin worktrees ni agentes; `integracion` limpia. Los relevos de cada tarea
+  (más abajo) dicen lo que les queda.
+- **Esperando a Berón:** ¿agrandar el aula del campus (14–17 maestros apretados)?; ¿yoga, comida y entrenamiento de los
+  maestros a pisos (sala de yoga, restaurante, gimnasio) en vez de las ramas?; ¿quién enseña a volar en el 1 sin el
+  grimorio magnate?; ¿le gusta el gris piedra (#7d7870) de los murales y quiere los planetas más cerca de la superficie
+  (hoy a 43–110 m bajo el agua)?; ¿1,5 m es «pequeña» para la abeja en forma humana?; ¿la abeja sale de la montaña en su
+  tiempo libre como los maestros?; probar T32 en su iPhone (`?prueba`).
+- **Sueltos:** los animales suben el tronco en horizontal (las figuras no se inclinan); la cabeza de la anaconda es una
+  caja de la librería; `GLOBE.ballenasY` sin uso; PX-51 tuvo una vez «15 de 17 maestros dibujados» (intermitente).
+- **Ojo:** el CI tarda 4–5 h; correr en local los recorridos tocados (`EXPERIENCIA_SIN_REGISTRO=1 node
+  tools/experiencia/run.mjs PX-nn` tras `npx vite build`; si falta el Chromium de Playwright, enlazar
+  `/usr/bin/google-chrome` en la ruta que pide). Tras un merge GitHub puede tardar segundos en dejar fusionar (405).
+- **Procesos:** ninguno corriendo.
+
 ## Relevo 2026-12-09 10:30 — sesión principal: plan del 2026-12-09 hecho (T25, T35–T39)
 
 - **Seguir por aquí (18:40):** [plan-2026-12-09b.md](plan-2026-12-09b.md) (D28–D35, T40–T45); Berón respondió las preguntas de abajo.

@@ -65,8 +65,8 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   columna (`PANEL_M`), si algún árbol los necesita.
 - **Un rombo** (D17, T35): bajo la superficie del lago (la cintura, `NAVE.waistY` 0) la mitad de arriba se refleja: muros
   hasta −200 m (`wallFootY`) y caras a ~52° hasta la **punta de abajo** a −1025 m (`nadirY`, `floorAt`). Antes (hasta el
-  2026-12-08), excavada 40 m bajo el mar con un fondo de roca (`bottomY` −40): los árboles colosales siguen naciendo de
-  ese fondo viejo hasta T37.
+  2026-12-08), excavada 40 m bajo el mar con un fondo de roca (`bottomY` −40), del que nacían los árboles colosales
+  hasta T37 (ahora salen del agua y sus raíces bajan por la mitad de abajo).
 - **Luz**: ambiental, la misma de arriba y de abajo (hemisférica casi blanca ×2,4 con el suelo casi del mismo color, sol
   casi apagado), sin focos a la vista ni sombras, también bajo el agua (Berón: «luz siendo emitida de todas direcciones…
   no es visible que haya emisión de luz pero se ve todo claro»); niebla y fondo del oscuro del espacio (`HALL_SKY`
@@ -368,21 +368,48 @@ El hielo al pie de cada tronco (`<torre>:tronco` en el santuario 1) y su cubiert
 raíz en el lago, `entrenamiento:<torre>:pie` («Raíz de …»), y así lo dice el cartel (`montana.test.ts`). Los servicios del campus (Clínica, Laboratorio…) llevan
 a su piso del santuario 1, y el cartel dice el nombre de ese piso (Hospital, Laboratorios…); la residencia está en el muro norte.
 
-**Árboles colosales: glicinias rehechas de cero** (Berón 2026-12-07: «parecen ciempiés… columnas sin variación en el
-ancho del tronco… quizás sale mejor rehacerlos de cero»; antes, 2026-11-28, «árboles colosales que sirven de columnas»):
-los siete árboles (los cinco del santuario 1 y los dos del entrenamiento, `TRAINING_TOWERS`) son **árboles, no
-edificios** (`FloorPlacer.bare` en `buildTowers`): sin tronco de agua, acrílico, puertas, máscaras, fotobiorreactores,
-armazón ni base negra. Cada uno es una glicinia (`data/arboles-colosales.ts`, referencia en
-[../research/glicinia.md](../research/glicinia.md)) hecha de **bloques de distintos tamaños, cada uno girado** (como el
-`CubeTree.cs` de Cold Sanctuary): tres tallos enroscados en sentido horario que se ensanchan hasta ×1,8 en el fondo del
-lago, horquilla al 22 % de la altura, **seis brazos** gruesos (regla de Leonardo) que suben en pisos, el primero hasta
-**8 m del techo** y los demás más bajos, y se arquean y caen; de ellos ramas y ramillas colgantes con mucho follaje y
-**racimos rosas** ('Honbeni'). La copa no baja del camino de las alfombras (170 m) ni se acerca a los pisos de los
-muros ni a la de su vecino (`CROWN_REACH`, `colossalTrees`). Lo que estorba (tallos y brazos) entra en el mundo como
-sólidos; las alfombras los rodean (`carpetRoute`). Su estación del pie está en una **raíz** a ras del agua («Raíz de …»).
-Las ramas dan las **perchas** y los sitios de nido de los insectos (`plantas-nave.ts` `branchPerches`, `branchPerchOf`,
-`nestSites`; `perchOf` las usa cuando una rama está más cerca que una planta). Dibujo: `adapters/three/s3-giant-trees.ts`
-(tres mallas por árbol: madera juntada, hojas y racimos instanciados).
+**Árboles colosales: cedros del Líbano** (T37, D19 y D24, Berón 2026-12-09: «buscaba árboles con ramas muy grandes y
+horizontales para que den la impresión de que dibujan las nubes del cielo… los insectos gigantes posados sobre las
+ramas… ¿a menos que quitemos hojas y flores?… ¿quizás deberían ser negros? ¿plateados? Y con largas raíces que parezcan
+más bien árboles invertidos… en la mitad del radio de la base»; D24: «el cedro»; antes, del 2026-12-07 al 2026-12-09,
+glicinias de racimos rosas, [../research/glicinia.md](../research/glicinia.md)). Los siete árboles (los cinco del
+santuario 1 y los dos del entrenamiento, `TRAINING_TOWERS`) son **árboles, no edificios** (`FloorPlacer.bare` en
+`buildTowers`).
+
+- **Dónde**: a la **mitad del radio de la base** (`TREE_RADIUS_M`, 320 m del centro; antes, 370–445 m), cada uno en su
+  rumbo (`TREE_SPOTS`, en el orden de antes) y con un hueco al sur: las líneas de las tres compuertas al centro a 90 m (el
+  panal de T25) no tocan ningún tronco ni rama (`montana.test.ts`; antes el de Ciencias tapaba la de la sureste). Las
+  copas empiezan a 215 m, por encima de esa línea y del paso de las alfombras (170 m).
+- **La forma, la del cedro real** (`data/arboles-colosales.ts` `CEDRO`, con fuentes: Wikipedia «Cedrus libani», tras
+  Farjon 2010): tronco columnar y macizo (2,5 m por 40 m del real: 6,25 % de la altura), acampanado a ras del agua, que
+  a media altura se abre en **tres guías erguidas** (los viejos a cielo abierto); **cinco pisos de brazos horizontales**
+  (cinco por piso, girados de piso a piso), planos tras su primer tramo (≤ 12°), con sus ramas en el mismo plano; **copa
+  tabular** de adulto: el piso de arriba casi tan ancho como el de abajo hacia el centro, donde el techo lo deja; las
+  guías llegan a **8 m del techo**. Bloques de distintos tamaños, cada uno girado (como el `CubeTree.cs` de Cold
+  Sanctuary).
+- **Sin hojas ni flores**: el follaje solo se sugiere con **una placa plana por rama** (~180 por árbol), verde glauco
+  plateado (las agujas reales van de verde claro a verde glauco): vistas desde abajo contra el espacio oscuro son las
+  nubes que dibujan las ramas. Sin ellas, los brazos desnudos no se leían como cedro.
+- **Color: madera negra con reflejos plateados** (`s3-giant-trees.ts` `WOOD_SHADES`): la corteza real es gris oscura a
+  pardo negruzca; cada cara de un bloque toma su tono de hacia dónde mira (arriba, plata; a los lados, la corteza
+  oscura; debajo, casi negro), en Lambert, sin reflejos calculados. Se probó todo plateado (en vivo): madera y placas se
+  funden en una masa gris y se pierden los pisos; el negro se recorta sobre el espacio y los murales.
+- **Raíces: un árbol invertido** (`CEDRO.roots`): bajo el agua transparente, la raíz principal baja hasta ~0,75 de la
+  altura (−400 a −460 m) y de ella salen **cuatro pisos de raíces largas y horizontales** (cinco por piso, con raíces
+  laterales), el espejo aproximado de la copa, sin pasar de las caras de abajo. Ficción (D19).
+- **Lo que cuelga de cada árbol**: sus sólidos (el tronco y la raíz principal, también bajo el agua: se nada
+  alrededor), su **estación del pie** sobre una raíz a ras del agua («Raíz de …», `entrenamiento:<torre>:pie`), con la que
+  se vuela a cualquier estación (los pisos del muro de su edificio la tienen enlazada: las alfombras siguen llegando a
+  sus puestos), y las **perchas** y nidos: cada brazo ancho y plano da una percha cada 8 m donde ninguna placa la toca
+  ni la tapa (`CEDRO.perch`, ~95–115 por árbol, ~740 en los siete; `plantas-nave.ts` `branchPerches`, `branchPerchOf`, `nestSites`): los
+  maestros descansan y duermen **posados en las ramas** de los cedros cercanos a su escuela (`perchasDe`), y las sociales
+  en nidos bajo los brazos. Los pisos y la cima siguen en los muros (no dependen del sitio del árbol).
+- **La abeja** (T38, D20) reposa agarrada al tronco del cedro más cercano al centro (`troncoDeReposo` en
+  `src/s3-abeja.ts`, sin cambios: usa `split` y `trunkWidth` del cedro), a ras del agua, cabeza arriba.
+- **Coste** (T37, [rendimiento-nave.md](rendimiento-nave.md) §T37): ~9 500 triángulos por árbol (madera ~7 300, placas
+  ~2 200) y dos llamadas de dibujo; antes, las glicinias costaban 333 000–493 000 triángulos y 15–22 llamadas.
+
+![Un cedro entero y sus raíces bajo el agua transparente](../screenshots/s3t37-cedro-raices.png) ![La mantis maestra posada en un brazo de un cedro](../screenshots/s3t37-maestro-rama.png) ![Desde la compuerta sur hacia el centro](../screenshots/s3t37-entrada.png)
 
 **Los pisos nacen de los muros** (`data/pisos-pared.ts`; regla E2 en el santuario 3): `buildTowers` acepta un colocador
 (`FloorPlacer`) que pone cada piso, en vez de en la cara de su tronco, en la del muro: su centro, su altura y el lado al

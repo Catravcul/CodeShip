@@ -180,3 +180,24 @@ Medido con `tools/rendimiento-nave.mjs` (sus vistas «isla» y «muelle-sur» pa
 En la escena de dentro, 198 → 197 mallas y 1,60 M → 1,16 M triángulos: se van las plantas del Carbonífero (~440 k), la
 hierba de la isla y los muelles; la mitad de abajo del rombo cuesta 3 llamadas, ~5 700 triángulos y un lienzo de 1024²
 (`adapters/three/s3-rombo.ts`). Detalle: [montana-hueca.md](montana-hueca.md) «Rendimiento».
+
+## T37 (2026-12-09): los cedros, sin hojas ni flores
+
+Los árboles colosales pasan de glicinias (madera, ~19 000 bloques de hojas y ~16 600 racimos con nivel de detalle) a
+cedros del Líbano ([montana-hueca.md](montana-hueca.md)): por árbol, ~610 bloques de madera fundidos en una malla y
+~180 placas planas del follaje instanciadas, **dos llamadas y ~9 500 triángulos**; los siete, ~67 000 (prueba:
+`rendimiento-nave.test.ts`, < 150 000 y 2 llamadas por árbol). Ya no hay racimos que reordenar al mover la cámara
+(`GiantTrees.update` retirado). La vista «arbol» de `tools/rendimiento-nave.mjs` sigue al cedro de Ciencias en su sitio
+nuevo (a 320 m del centro).
+
+Medido con `tools/rendimiento-nave.mjs --partes` (SwiftShader, pixelRatio 2), antes → después:
+
+| Vista | Llamadas | Triángulos | Los árboles: llamadas | Los árboles: triángulos | GPU ms |
+| --- | --- | --- | --- | --- | --- |
+| centro | 66 → 67 | 401 k → 225 k | 8 → 9 | 235 k → 58 k | 194 → 170 |
+| borde-tunel | 246 → 254 | 748 k → 340 k | 21 → 13 | 489 k → 67 k | 346 → 298 |
+| arbol (otro sitio) | 123 → 35 | 739 k → 142 k | 22 → 8 | 489 k → 44 k | 445 → 124 |
+| piso-muro | 287 → 293 | 934 k → 515 k | 19 → 15 | 488 k → 67 k | 375 → 331 |
+
+Los árboles pasan de la mitad o más de los triángulos de cada vista a ~13–30 %. Las llamadas de la escena suben un poco
+en dos vistas porque, más cerca del centro, entran más cosas en pantalla a la vez (tarima, pisos de enfrente).

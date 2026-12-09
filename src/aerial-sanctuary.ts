@@ -176,7 +176,7 @@ outside.add(buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina"))), b
 inside.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
 // Sanctuary 1's buildings, drawn by sanctuary 1's own code (its lake is its sea round them).
 inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true }, merge: true }).root);
-// The colossal trees, columns up to the roof (s3-giant-trees.ts): bark over their trunks, roots and crowns.
+// The colossal trees, cedars of Lebanon up to near the roof, their roots in the clear lake (s3-giant-trees.ts).
 const giantTrees = buildGiantTrees(L.hollow.trees);
 inside.add(giantTrees);
 // The Karakoram's clouds round the island's summit (D8): outside only, inside the mountain is space (nubes.ts).
@@ -2367,7 +2367,6 @@ function frame(now: number): void {
   }
   const due = autoSave.due(clock);
   if (due) saveNow(due);
-  if (place === "dentro") giantTrees.update(camera.position);
   crowd.lod(camera.position, (x, z) => inHall(x, z) === (place === "dentro"));
   renderer.render(scene, camera);
   if (frameStats) {

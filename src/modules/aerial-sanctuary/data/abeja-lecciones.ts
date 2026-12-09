@@ -99,15 +99,15 @@ export const LECCIONES_ABEJA: readonly LeccionAbeja[] = [
   },
   {
     id: "abe-flor",
-    icon: "🌸",
+    icon: "🌲",
     area: "dibujar",
     muestra: "vuelo",
-    procedure: P("abe-flor", "Dibujar lo que ve: una glicinia", "Desde la punta se ven los racimos rosas de los árboles colosales: que dibuje uno", [
-      "miráis juntas un racimo de glicinia",
-      "lo dibuja con un tallo y muchas flores colgando",
+    procedure: P("abe-flor", "Dibujar lo que ve: un cedro", "Desde la punta se ven los pisos de ramas de los cedros colosales: que dibuje uno", [
+      "miráis juntas un cedro colosal",
+      "lo dibuja con un tronco y sus ramas en pisos",
       "le preguntas qué es cada parte",
-      "añade las hojas y su nombre",
-    ], ["le dibujas tú el racimo", "le dices que no se parece"], "Lowenfeld y Brittain 1987 (preesquema: dibujar lo que se conoce, 4–7 años)"),
+      "añade sus raíces bajo el agua y su nombre",
+    ], ["le dibujas tú el cedro", "le dices que no se parece"], "Lowenfeld y Brittain 1987 (preesquema: dibujar lo que se conoce, 4–7 años)"),
   },
   {
     id: "abe-danza",

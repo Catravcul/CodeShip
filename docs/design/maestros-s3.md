@@ -43,7 +43,7 @@ en el glaciar, a los que van volando.
 
 | Hora | Qué | Dónde y cómo |
 | --- | --- | --- |
-| 22–6 | dormir | acurrucado en su rama de una glicinia (`branchPerchOf`); las sociales (abeja, abejorro, avispón, hormiga), dentro de un nido colgado bajo una horquilla (`nestSites`), dibujado de cera, papel o agujas |
+| 22–6 | dormir | acurrucado en su rama de un cedro (`branchPerchOf`); las sociales (abeja, abejorro, avispón, hormiga), dentro de un nido colgado bajo una horquilla (`nestSites`), dibujado de cera, papel o agujas |
 | 6 | desayuno | sentado en su taburete, a su mesa (tarea `sentado-comer`) |
 | 7 y 18 | yoga | en su esterilla, todos a la vez (la misma serie: cuello, hombros, Tadasana, Vrksasana, Virabhadrasana I, Balasana); el **guía del día** (por turnos) delante, mirando a la clase |
 | 8 y 14 | entrenar | en su patio: levanta su carga (`coger`) 20 s y hace el guerrero 22 s (el entrenamiento de la jornada de los miembros) |
@@ -134,6 +134,6 @@ jornada, el yoga sincronizado con su guía, andar a la velocidad de la zancada, 
 - Los del glaciar (puestos 6, 11 y 12) salen por la compuerta y no se les dibuja allí (ni en el camino).
 - Alumnos humanos (Doménica y las entrenadoras) en la clase de yoga; el pulpo aprende en el santuario 1 (sus maestros
   solo preparan allí sus lecciones).
-- Al volar atraviesan las hojas de las glicinias (no hay choques); el ajuste «Insectos gigantes por persona» no cambia el
+- Al volar atraviesan las placas del follaje de los cedros (no hay choques); el ajuste «Insectos gigantes por persona» no cambia el
   número de maestros (uno por especie).
 - La Vrksasana de los de caderas anchas (escarabajos, abejorro) no llega del todo al muslo: el pie queda más abajo.

@@ -59,7 +59,7 @@ export const NAVE = {
   nadirY: -(200 + Math.round((INNER_HALF * CORE_DEF.height) / CORE_DEF.half)),
   /**
    * Its lowest point: the nadir (before D17, a rock floor 40 m under the sea: «el interior baja más del nivel del mar,
-   * como si se hubiera excavado»; the colossal trees still stand on that old bed, −40 m, until T37), m.
+   * como si se hubiera excavado»; the colossal trees stood on that old bed, −40 m, until T37), m.
    */
   bottomY: -(200 + Math.round((INNER_HALF * CORE_DEF.height) / CORE_DEF.half)),
   /** The carpets' sky way, over every building and the pupa, under the roof (montana.test.ts checks both), m. */
@@ -181,13 +181,11 @@ export interface TrainingTowerDef {
   readonly id: string;
   readonly building: string;
   readonly desc: string;
-  /** From the hall's middle, m (in the gap of sanctuary 1's ring, west). */
-  readonly at: { readonly x: number; readonly z: number };
-  readonly quarter: number;
+    readonly quarter: number;
 }
 export const TRAINING_TOWERS: readonly TrainingTowerDef[] = [
-  { id: "astronautas", building: "Entrenamiento de astronautas", desc: "El árbol del entrenamiento de astronautas: sus salas, en el piso especial del muro norte", at: { x: -390, z: 215 }, quarter: 0 },
-  { id: "astronautas-salas", building: "Simuladores y control", desc: "El árbol de los simuladores y el control: sus salas, en el piso especial del muro norte", at: { x: -420, z: -105 }, quarter: 1 },
+  { id: "astronautas", building: "Entrenamiento de astronautas", desc: "El árbol del entrenamiento de astronautas: sus salas, en el piso especial del muro norte", quarter: 0 },
+  { id: "astronautas-salas", building: "Simuladores y control", desc: "El árbol de los simuladores y el control: sus salas, en el piso especial del muro norte", quarter: 1 },
 ];
 /**
  * THE SPECIAL FLOOR OF THE TRAINING (Berón 2026-11-28: «la idea era que los pisos especiales se creasen como pisos
@@ -229,11 +227,28 @@ export const SPECIAL = { gap: 3, back: 4, end: 3, front: 6 } as const;
  * the walls (their deepest, with its ring and landings, is under 80 m) by a margin (ours).
  */
 export const CROWN_REACH = { wallsM: NAVE.half - 95, neighbourGapM: 12, maxM: 200 } as const;
+/**
+ * WHERE THE CEDARS STAND (T37, D19: «sin isla los árboles colosales pueden acercarse más al centro… la idea imagino que
+ * sería que estén en la mitad del radio de la base»): each tree of a building at half the base's radius from the middle
+ * (`TREE_RADIUS_M`), at its azimuth (degrees from east towards north, +z), round the middle in the order they stood
+ * before, with a gap to the south: the lines from the three gates to the comb at the middle stay clear of every trunk
+ * (T35: from the south-east gate, Ciencias' trunk stood in the way). Before (until 2026-12-09), at sanctuary 1's
+ * distances, 370–445 m.
+ */
+export const TREE_RADIUS_M = NAVE.half / 2;
+export const TREE_SPOTS: Readonly<Record<string, number>> = { campos: -13, entrenamiento: 39, servicios: 90, astronautas: 141, "astronautas-salas": 193, produccion: 244, ciencias: 296 };
+/** Where a tree of a building stands in the hall (world x, z). */
+export function treeSpot(id: string): { x: number; z: number } {
+  const az = TREE_SPOTS[id];
+  if (az === undefined) throw new Error(`árbol colosal sin sitio: ${id}`);
+  const a = (az * Math.PI) / 180;
+  return { x: NAVE.x + TREE_RADIUS_M * Math.cos(a), z: NAVE.z + TREE_RADIUS_M * Math.sin(a) };
+}
 let hallTrees: readonly ColossalTree[] | undefined;
 /**
- * THE COLOSSAL TREES (Berón 2026-12-07, rebuilt from scratch as wisterias: data/arboles-colosales.ts): one where each of
- * sanctuary 1's and the training's buildings stands, its arms up to 8 m under the roof, its crown kept off the walls'
- * floors and off its neighbours'. The same every time (computed once).
+ * THE COLOSSAL TREES: cedars of Lebanon (T37, D19, D24: data/arboles-colosales.ts; before, wisterias): one for each of
+ * sanctuary 1's and the training's buildings (`TREE_SPOTS`), its leaders up to 8 m under the roof, its crown kept off the
+ * walls' floors and off its neighbours', its roots down into the clear lower half. The same every time (computed once).
  */
 export function colossalTrees(): readonly ColossalTree[] {
   if (hallTrees) return hallTrees;
@@ -253,7 +268,7 @@ export function colossalTrees(): readonly ColossalTree[] {
       }
       return m;
     };
-    return colossalTree({ id: t.id, x: t.x, z: t.z }, { roof: ceilingAt, room, toward: Math.atan2(HOLLOW.z - t.z, HOLLOW.x - t.x), sky: NAVE.skyY });
+    return colossalTree({ id: t.id, x: t.x, z: t.z }, { roof: ceilingAt, floor: floorAt, room, toward: Math.atan2(HOLLOW.z - t.z, HOLLOW.x - t.x), sky: NAVE.skyY });
   });
   return hallTrees;
 }
@@ -436,12 +451,11 @@ export const gateAlongWall = (gx: number): number => HOLLOW.x + ((gx - CORE_DEF.
 export function naveTowers(): TowerSpec[] {
   const template = TOWERS[0]!;
   return [
-    ...TOWERS.map((t) => ({ ...t, x: NAVE.x + t.x, z: NAVE.z + t.z })),
+    ...TOWERS.map((t) => ({ ...t, ...treeSpot(t.id) })),
     ...TRAINING_TOWERS.map((t): TowerSpec => ({
       id: t.id,
       building: t.building,
-      x: NAVE.x + t.at.x,
-      z: NAVE.z + t.at.z,
+      ...treeSpot(t.id),
       size: { x: 40, z: 40 },
       quarter: t.quarter,
       firstY: template.firstY,
@@ -491,7 +505,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // the training ones. Every tree is a colossal column up to the roof (Berón 2026-11-28: «los edificios vuelven a
   // reemplazarse por árboles colosales que sirven de columnas»): its trunk to the roof's lowest point over it.
   const specs = naveTowers();
-  // Each is a colossal wisteria (data/arboles-colosales.ts): a tree, not a building (FloorPlacer.bare).
+  // Each is a colossal cedar (data/arboles-colosales.ts): a tree, not a building (FloorPlacer.bare).
   const grown = new Map(colossalTrees().map((c) => [c.id, c]));
   const TL = buildTowers(specs, k, undefined, { sky: N.skyY, placer: { ...wallPlacer(H.x, H.z, k), bare: (t) => grown.get(t.id) } });
   // The cría floor becomes the giant insects' breeding floor (data/criadero.ts): the same plan, its pieces swapped.

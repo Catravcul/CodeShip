@@ -1,53 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { BiomeLife, hallGeo, carbonHallGeo } from "./biome-life";
-import { airBiome, naveBiome } from "../data/bioma";
+import { BiomeLife, HALL_RING, hallGeo, carbonHallGeo } from "./biome-life";
+import { naveVida } from "../data/bioma";
 import { REAL_BIOME } from "../data/bioma-real";
 import { BIOME_ZONES } from "../data/bioma-island";
-import { HOLLOW, onIsle, onShore, hollowPlan } from "../data/montana";
-import { buildLayout } from "../data/layout";
-import { FLIGHT } from "./biome-life";
-import { navePlants, perchOf, plantKeepOut } from "../data/plantas-nave";
+import { HOLLOW, onShore } from "../data/montana";
 
-describe("los insectos gigantes dentro de la montaña, en la isla central de la nave (montana-hueca.md)", () => {
-  it("cada casa de cada hábitat está en la isla central (nunca en el andén de los muros), y cada zona en la dirección de la suya en la isla de fuera", () => {
+const inRing = (x: number, z: number) => {
+  const d = Math.hypot(x - HOLLOW.x, z - HOLLOW.z);
+  return d >= HALL_RING.inner && d <= HALL_RING.outer;
+};
+
+describe("el marco de los insectos gigantes dentro de la montaña: el anillo donde estaba la isla (sin isla desde D18; montana-hueca.md)", () => {
+  it("cada casa de cada hábitat está en el anillo del centro (nunca en la franja de los muros), y cada zona en la dirección de la suya en la isla de fuera", () => {
     const g = hallGeo();
     for (const z of BIOME_ZONES) {
       const c = g.zone(z.id);
-      expect(onIsle(c.x, c.z), z.id).toBe(true);
+      expect(inRing(c.x, c.z), z.id).toBe(true);
       for (let s = 0; s < 20; s++) {
         const h = g.home(z.id, s);
-        expect(onIsle(h.x, h.z), `${z.id} ${s}`).toBe(true);
+        expect(inRing(h.x, h.z), `${z.id} ${s}`).toBe(true);
         expect(onShore(h.x, h.z), `${z.id} ${s}`).toBe(false);
       }
     }
     const f = carbonHallGeo().zone("bosque-carbonifero");
-    expect(onIsle(f.x, f.z)).toBe(true);
+    expect(inRing(f.x, f.z)).toBe(true);
   });
 
-  it("la cadena de los insectos vive y se mueve por la isla central", () => {
-    const life = new BiomeLife(hallGeo(), 1, airBiome(4));
-    for (let i = 0; i < 40; i++) life.tick(0.25, i * 0.01, i * 0.25, 12, { x: 0, z: 0 }, false);
-    const shown = life.poses().filter((p) => !p.hidden);
-    expect(shown.length).toBeGreaterThan(10);
-    for (const p of shown) if (!p.flying) expect(onIsle(p.x, p.z), p.species).toBe(true);
-  });
-});
-
-describe("se ven: volando o posados en las plantas de la isla (Berón 2026-11-28: «¿dónde están?»)", () => {
-  const L = buildLayout(1);
-  const pupa = hollowPlan(L).pupa;
-  const plants = navePlants(pupa, plantKeepOut(L.world.floors, pupa.gallery), carbonHallGeo().zone("bosque-carbonifero"));
-  it("en noviembre la mayoría está fuera y despierta (el calendario de la nave), y de noche los voladores duermen en la copa de una planta", () => {
-    const life = new BiomeLife(hallGeo(), 1, naveBiome(4));
-    life.perch = (x, z, seed) => perchOf(plants, x, z, seed);
-    for (let i = 0; i < 40; i++) life.tick(0.25, i * 0.001, i * 0.25, 12, { x: HOLLOW.x, z: HOLLOW.z }, false);
-    const day = life.poses();
-    expect(day.filter((p) => !p.hidden).length / day.length).toBeGreaterThan(0.7);
-    for (let i = 0; i < 80; i++) life.tick(0.25, 0.05 + i * 0.001, 20 + i * 0.25, 23, { x: HOLLOW.x, z: HOLLOW.z }, false);
-    const fliers = life.poses().filter((p) => !p.hidden && FLIGHT[p.species] && p.stage !== "cria" && p.stage !== "joven");
-    expect(fliers.length).toBeGreaterThan(5);
-    const up = fliers.filter((p) => p.y > 4 && /posad/.test(p.label));
-    expect(up.length / fliers.length).toBeGreaterThan(0.8);
+  it("D7: en la nave la cadena solo cuenta sus plantas (el censo del criadero); ningún animal suyo", () => {
+    const life = new BiomeLife(hallGeo(), 1, naveVida(4));
+    expect(life.state.def.species.length).toBeGreaterThan(0);
+    expect(life.state.def.species.every((q) => q.kind === "planta")).toBe(true);
   });
 });
 

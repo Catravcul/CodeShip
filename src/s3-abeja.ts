@@ -5,7 +5,7 @@ import { advanceBee, beeLanded, nextBeeEggIn } from "@modules/aerial-sanctuary/d
 import { maestroDeLeccion } from "@modules/aerial-sanctuary/data/maestros";
 import { aprender, etapaAbeja, sabeTodo, siguienteLeccion, tramoAbeja, troncoDeReposo, vivaAbeja, type AbejaMiembro } from "@modules/aerial-sanctuary/domain/abeja-miembro";
 import { colossalTrees } from "@modules/aerial-sanctuary/data/montana";
-import type { PosaderoVertical } from "@modules/fauna/domain/posadero";
+import { poseEnPosadero, type PosaderoVertical } from "@modules/fauna/domain/posadero";
 import { LECCIONES_ABEJA, type LeccionAbeja } from "@modules/aerial-sanctuary/data/abeja-lecciones";
 import { procedureReto } from "@modules/sanctuary-one/application/challenges";
 import type { Chore } from "@modules/chores/domain/chore";
@@ -46,13 +46,17 @@ export class S3Abeja {
 
   constructor(hall: THREE.Object3D, ui: HTMLElement, L: S3Layout) {
     this.plan = pupaOfArea(L.areas.find((a) => a.id === PUPA_AREA)!);
-    this.cellView = new BeePupaView(this.plan);
-    hall.add(this.cellView.root);
     // T38 (D20): she rests clinging to the trunk of the colossal tree nearest the middle, never on the ground (T37 and
     // T25 will give the new trees' trunk and the comb: domain/abeja-miembro.ts troncoDeReposo).
     let tronco: PosaderoVertical | undefined | null = null;
     const P = this.plan;
     const suTronco = () => (tronco === null ? (tronco = troncoDeReposo(colossalTrees(), P, P.galleryY, P.cell.beeLength)) : tronco);
+    // T35 (no island, D18): born, she flies down from her cell straight to that trunk.
+    this.cellView = new BeePupaView(this.plan, () => {
+      const t = suTronco();
+      return t ? poseEnPosadero(t) : undefined;
+    });
+    hall.add(this.cellView.root);
     this.vivas = new AbejasVivas(this.plan, () => L.hollow.trees, () => L.hollow.gates.map((g) => g.in), suTronco);
     hall.add(this.vivas.root);
     this.tag = document.createElement("div");
@@ -85,7 +89,7 @@ export class S3Abeja {
     if (beeLanded(before, this.k)) {
       const n = this.abejas.length + 1;
       this.abejas = [...this.abejas, { n, nacido: days, lecciones: [] }];
-      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ha salido de su celda, que flota en el centro de la pirámide, y ha bajado a la isla y se agarra al tronco de un árbol colosal. Es un bebé: enséñale a hablar, a dibujar y sus tareas de abeja`, 9);
+      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ha salido de su celda, que flota en el centro de la pirámide, y ha bajado a agarrarse al tronco de un árbol colosal. Es un bebé: enséñale a hablar, a dibujar y sus tareas de abeja`, 9);
     }
     const t = performance.now() / 1000;
     const look = this.cellView.update(this.k, t);

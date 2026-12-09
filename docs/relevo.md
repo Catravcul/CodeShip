@@ -498,3 +498,36 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `codeshipS3.setHour(13)` (o 23).
 - **Procesos:** ninguno corriendo.
 
+
+## Relevo 2026-12-09 — T35 rombo-s3 (D17, D18, D14, D23, PR #PRNUM)
+
+- **Rama / worktree:** `rombo-s3` en `../codeship-rombo-s3`, PR #PRNUM hacia `integracion`, sin fusionar.
+- **Hecho:** la nave del 3 es un rombo: bajo la superficie del lago (que no se movió) la mitad de arriba reflejada,
+  muros hasta −200 m y caras hasta la punta de abajo (−1025 m), toda de agua transparente (`lakeWaters`: capas que no
+  salen de las caras; `walk.ts` baja de una capa a otra) con su cielo propio y **Sagitario A\*** en la punta
+  (`data/rombo.ts`, `adapters/three/s3-rombo.ts`); el de arriba ya no lo dibuja en la cara norte y empieza en la
+  superficie. **Los «puentes»** eran los muelles de 48 × 34 m que salían de cada túnel hacia la isla (capturas desde la
+  entrada): retirados; cada túnel acaba en un borde de 1,2 m sobre el lago con su estación de alfombras. **Sin isla**:
+  se retiraron su hierba, su estación, sus ~410 plantas del Carbonífero y el bosque en Áreas; el posadero de la abeja,
+  las tablas a su alrededor y la escuela de los maestros flotan como una tarima de madera en el centro (`CENTRE_DECK`,
+  con su estación al sur). La bajada de la abeja al nacer acaba en su tronco (lo pedido tras T38).
+- **Sin sitio todavía:** las plantas del Carbonífero (podrían ir en los cedros de T37 o en pisos de los muros; sus
+  especies siguen en `NAVE_TREES`, y `CarbonScene` las dibuja si se le dan sitios); el censo de la nave cuenta plantas
+  que no se dibujan (`naveVida`, su marco `HALL_RING` es el anillo donde estaba la isla); las larvas (no se dibujan desde
+  D7) guardan su lecho en el fondo viejo (−40 m); la escuela y el posadero podrían pasar a un piso del muro si Berón no
+  quiere ninguna tarima en el centro.
+- **Para T36:** `lowerFacePoint`, `lowerWallPoint`, `nadirPoint`/`nadirUv`, `SGR_A_NADIR` (data/rombo.ts); `hallHit`
+  llega a la mitad de abajo, así que `muralDiscs` con `thetaDeg` > 90° se pintan en las paredes de abajo con
+  `muralPoint`; el lienzo de abajo (1024²) se pinta en `s3-rombo.ts` `drawNadir`.
+- **Para T37:** los árboles siguen naciendo del fondo viejo (`arboles-colosales.ts` `BED` −40): sus raíces se ven
+  flotando en el agua; desde la compuerta **sureste** el tronco de Ciencias (≈ (65, −440) del centro) tapa la línea al
+  centro a 90 m (desde la sur y la suroeste está libre).
+- **Para T25:** el panal a 90 m en el centro se verá desde la compuerta sur sin nada delante (comprobado con los sólidos);
+  el posadero queda en la tarima del centro (`pupaOfArea`), y `bajadaAbeja(p, f, fin)` acepta el fin.
+- **Visto en vivo:** las «bandas cian» de las estaciones son los anillos del planetario de la estación viva
+  (`adapters/three/carpet-stations.ts`, toros `0x7fe8ff` a la altura de los ojos): al pisar una estación cruzan la
+  pantalla; no es de esta tarea.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary src/adapters/three/s3-rombo.test.ts`;
+  `node tools/rendimiento-nave.mjs --url http://localhost:<puerto>/` (vistas «centro» y «borde-tunel»); en vivo
+  `codeshipS3.putAt(9000, 0, 8361)` y `codeshipS3.look(3.14, -0.9)` (Sagitario A\* desde el borde del túnel sur).
+- **Procesos:** ninguno corriendo.

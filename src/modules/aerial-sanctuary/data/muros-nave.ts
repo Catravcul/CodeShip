@@ -1,4 +1,4 @@
-import { HOLLOW, ISLE, NAVE, ceilingAt } from "./montana";
+import { HOLLOW, NAVE, ceilingAt, floorAt } from "./montana";
 
 /**
  * THE ART ON THE HALL'S WALLS (docs/design/montana-hueca.md «Muros: murales en registros»; the roof's sky: cielo-nave.ts).
@@ -277,7 +277,7 @@ export interface Vec {
  * spread round the four sides, none touching another, Sagittarius A* (on the north face) left clear; where each stands
  * on its orbit is ours (the real places on the game's date would crowd them on one side).
  */
-export const MURAL_EYE: Vec = { x: HOLLOW.x, y: ISLE.y, z: HOLLOW.z };
+export const MURAL_EYE: Vec = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z };
 
 export const MURAL_SCALE = {
   /** The exponent of the compressed scale (1 would be the real one). */
@@ -415,7 +415,7 @@ export function muralCoords(d: MuralDisc, q: Vec): { u: number; v: number; r: nu
   return { u, v, r: Math.hypot(u / d.sx, v / d.sy) };
 }
 
-/** Where a ray from the eye meets the hall's walls or roof (or its floor). */
+/** Where a ray from the eye meets the hall's walls or roof, or the lower half's walls and faces (D17, T35). */
 export function hallHit(dir: Vec): Vec {
   const n = unit(dir);
   const E = MURAL_EYE;
@@ -423,7 +423,7 @@ export function hallHit(dir: Vec): Vec {
     const x = E.x + n.x * t;
     const y = E.y + n.y * t;
     const z = E.z + n.z * t;
-    return Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z)) < NAVE.half && y < ceilingAt(x, z) && y > NAVE.bottomY;
+    return Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z)) < NAVE.half && y < ceilingAt(x, z) && y > floorAt(x, z);
   };
   let lo = 0;
   let hi = 4 * NAVE.apexY;

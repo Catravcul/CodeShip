@@ -9,12 +9,11 @@ import { INNER_HALF } from "./bioma-island";
  * THE BEE'S CELL AND HER PERCH (Berón 2026-11-26; 2026-12-07: «que se cree en una celda de miel en la punta de la
  * pirámide y que salga desde allí hacia abajo… que luego sea miembro del santuario»; 13:15: «la abeja ya no va en la
  * punta y pasa a estar en el centro vertical de la pirámide, flotando»; docs/design/pupa-abeja.md). A giant worker cell
- * of wax floats on the hollow pyramid's axis, halfway between the island and the apex, mouth down, under Sagittarius A*
- * drawn at the apex (data/cielo-nave.ts): inside it a worker of the Asian honeybee (Apis cerana) lives her real
- * development (domain/abeja.ts), chews out through its cap and flies down to her PERCH, a wooden tarima (data/fixtures.ts
- * TARIMA) at the middle of the island (data/montana.ts ISLE), where she learns and rests as a member of the sanctuary
- * (domain/abeja-miembro.ts). Round the perch, the garden of tree ferns on the island's grass. One walks to the perch
- * across the island and looks up to the cell.
+ * of wax floats on the hollow pyramid's axis, halfway between the lake and the apex, mouth down, in front of the Sun's
+ * mural: inside it a worker of the Asian honeybee (Apis cerana) lives her real development (domain/abeja.ts), chews out
+ * through its cap and flies down to the trunk she rests on (T38; `bajadaAbeja` with its end). Her PERCH, a wooden tarima
+ * (data/fixtures.ts TARIMA) at the hall's middle, where the maestros teach her, is now on a deck floating on the lake
+ * with boards round it (T35: no island, D18; data/montana.ts CENTRE_DECK). One flies there by carpet and looks up to the cell.
  *
  * The cell keeps the size it had under the apex (PUPA_RULES.r, with the proportions of a real worker cell, ~4,5 mm wide,
  * ~11 mm deep: CELL), and its bee is as long as that makes her (ficción, like the octopus's egg of sanctuary 1's globe);
@@ -43,8 +42,10 @@ export const PUPA_RULES = {
    */
   island: 16,
 } as const;
-/** The garden round the pupa (the island's grass, with the tree ferns). */
+/** The boards round the perch (the island's grass with the tree ferns before D18, T35). */
 export const PUPA_GARDEN_AREA = `${PUPA_AREA}-jardin`;
+/** How deep the floating deck's boards are under its walking face (ours), m. */
+export const DECK_M = 0.6;
 
 /** The cell floating at the pyramid's middle (its mouth down): where it is and its size. */
 export interface CeldaPlan {
@@ -98,18 +99,20 @@ export function celdaPlan(): CeldaPlan {
 }
 
 /**
- * Her way down at `f` (0 just under the cell's mouth … 1 standing on her perch): her middle, world m, and her heading
- * round it. A wide spiral round the hall's axis, swinging out past the cell and in again over the perch (the colossal
- * trees stay farther out: the test measures it).
+ * Her way down at `f` (0 just under the cell's mouth … 1 at its end): her middle, world m, and her heading round it. A
+ * wide spiral round the hall's axis, swinging out past the cell and in again over the perch (the colossal trees stay
+ * farther out: the test measures it); or, given `fin` (T35: with no island she rests clinging to a trunk, T38), drifting
+ * towards it as it goes down, to end there.
  */
-export function bajadaAbeja(p: Pick<PupaPlan, "x" | "z" | "galleryY" | "cell">, f: number): { x: number; y: number; z: number; ang: number } {
+export function bajadaAbeja(p: Pick<PupaPlan, "x" | "z" | "galleryY" | "cell">, f: number, fin?: { readonly x: number; readonly y: number; readonly z: number }): { x: number; y: number; z: number; ang: number } {
   const C = p.cell;
   const L = C.beeLength;
   const y0 = C.top - (CELL.depth + 0.6) * L;
-  const y1 = p.galleryY + 0.2 * L;
+  const end = fin ?? { x: p.x, y: p.galleryY + 0.2 * L, z: p.z };
   const ang = f * PUPA_RULES.turns * Math.PI * 2;
   const R = Math.sin(Math.PI * f) * (C.r + PUPA_RULES.swing * L);
-  return { x: p.x + Math.sin(ang) * R, y: y0 + (y1 - y0) * f, z: p.z + Math.cos(ang) * R, ang };
+  const k = f * f;
+  return { x: p.x + (end.x - p.x) * k + Math.sin(ang) * R, y: y0 + (end.y - y0) * f, z: p.z + (end.z - p.z) * k + Math.cos(ang) * R, ang };
 }
 
 /** The perch at the hollow's middle in the room `obstacles` leave it, and the cell over it. */
@@ -144,32 +147,31 @@ export function buildPupa(b: HollowBuilder): PupaPlan {
   const ground = GIANT.deckY;
   // The cell, floating (drawn by the scene: adapters/three/s3-bee-pupa.ts).
   b.block("oculto", pupaSolid(p));
-  // The perch: one tarima over the grass.
+  // The perch: one tarima over the deck (T35: no island under it, D18; the deck floats on the lake).
   b.floor(PUPA_AREA, p.galleryY, g);
-  b.block("tarima", { ...g, y0: ground, y1: p.galleryY - 0.02 }, false);
-  b.block("hierba", { ...g, y0: HOLLOW.floorY, y1: ground - 0.02 }, false);
-  // The garden round it: the island's grass from the perch's edge out (the tree ferns stand on it: data/plantas-nave.ts).
+  b.block("tarima", { ...g, y0: ground - DECK_M, y1: p.galleryY - 0.02 }, false);
+  // The boards round it (the island's grass and its tree ferns before D18).
   const I = p.island;
   for (const r of [{ ...I, z1: g.z0 }, { ...I, z0: g.z1 }, { x0: I.x0, x1: g.x0, z0: g.z0, z1: g.z1 }, { x0: g.x1, x1: I.x1, z0: g.z0, z1: g.z1 }]) {
     b.floor(PUPA_GARDEN_AREA, ground, r);
-    b.block("hierba", { ...r, y0: HOLLOW.floorY, y1: ground - 0.02 }, false);
+    b.block("tarima", { ...r, y0: ground - DECK_M, y1: ground - 0.26 }, false);
   }
-  b.area({ id: PUPA_GARDEN_AREA, island: "entrenamiento", label: "Jardín de helechos de la abeja", desc: "La hierba de la isla alrededor del posadero de la abeja, con helechos arborescentes (Psaronius) y calamites del Carbonífero a su tamaño real: donde se posan los insectos gigantes", reality: "ficcion", centre: { x: p.x, y: ground + 1, z: p.z }, half: { x: (I.x1 - I.x0) / 2, y: 1, z: (I.z1 - I.z0) / 2 }, point: PUPA_POINT, floorY: ground });
-  // The lookout: on the perch's south edge, facing the island's carpet station (data/montana.ts joins it).
+  b.area({ id: PUPA_GARDEN_AREA, island: "entrenamiento", label: "Tarima de la abeja", desc: "La tarima de madera alrededor del posadero de la abeja, flotando en el centro del lago (sin isla desde el 2026-12-09): de ella sale la estación de alfombras del centro y, al norte, el pasillo a la escuela de los maestros", reality: "ficcion", centre: { x: p.x, y: ground + 1, z: p.z }, half: { x: (I.x1 - I.x0) / 2, y: 1, z: (I.z1 - I.z0) / 2 }, point: PUPA_POINT, floorY: ground });
+  // The lookout: on the perch's south edge, facing the deck's carpet station (data/montana.ts joins it).
   b.point(PUPA_POINT, p.x, p.galleryY, g.z0 + 1);
   const c = p.cell;
   b.area({
     id: PUPA_AREA,
     island: "entrenamiento",
     label: "La abeja: su posadero y su celda",
-    desc: `En el centro de la isla, el posadero de la abeja gigante, una tarima de madera donde aprende y descansa. Arriba, flotando en el centro de la pirámide a ${Math.round(c.midY)} m, su celda de cera de ${Math.round(c.h)} m con la boca hacia abajo, donde nace una obrera de abeja asiática (Apis cerana) por sus etapas reales: huevo, larva, prepupa, pupa y adulta; al nacer roe el opérculo, sale por abajo y baja volando. Se llega andando por la isla desde su estación de alfombras`,
+    desc: `En el centro del lago, el posadero de la abeja gigante, una tarima de madera donde aprenden con sus maestros. Arriba, flotando en el centro de la pirámide a ${Math.round(c.midY)} m, su celda de cera de ${Math.round(c.h)} m con la boca hacia abajo, donde nace una obrera de abeja asiática (Apis cerana) por sus etapas reales: huevo, larva, prepupa, pupa y adulta; al nacer roe el opérculo, sale por abajo y baja volando a agarrarse al tronco de un árbol colosal. Se llega con la alfombra a la tarima del centro`,
     reality: "ficcion",
     centre: { x: p.x, y: p.galleryY + 2, z: p.z },
     half: { x: g.x1 - p.x, y: 2, z: g.z1 - p.z },
     point: PUPA_POINT,
     floorY: p.galleryY,
   });
-  b.walkCheck({ id: "La abeja: de la hierba de la isla a su posadero", pts: [{ x: p.x, y: ground, z: I.z0 - 6 }, { x: p.x, y: ground, z: g.z0 - 1.5 }, { x: p.x, y: p.galleryY, z: g.z0 + 1 }] });
+  b.walkCheck({ id: "La abeja: de la tarima del centro a su posadero", pts: [{ x: p.x, y: ground, z: I.z0 - 3 }, { x: p.x, y: ground, z: g.z0 - 1.5 }, { x: p.x, y: p.galleryY, z: g.z0 + 1 }] });
   return p;
 }
 

@@ -18,6 +18,16 @@
 > paredes como planetas orbitando la cima. En la cima va el mural más grande: el Sol, con Cristo curando a la gente. El
 > suelo de la pirámide también es espacio, con estrellas y oscuridad.»
 
+> **v7 (2026-12-09, D17, D18, D14, D23; T35)**: **la nave es un rombo**: la pirámide y su espejo bajo el lago, con la
+> punta de abajo donde está **Sagitario A\***; la mitad de abajo es **agua transparente**; **sin isla** (el posadero de la
+> abeja y la escuela de los maestros flotan en una tarima de madera en el centro) y **sin muelles**: las alfombras, al
+> borde de cada túnel. Berón: «reemplaza la pirámide por un rombo, la pirámide tiene una sola punta vertical, ¿no? Ahora
+> pasará a tener también una igual hacia abajo… Y así mientras una punta tiene el sol mural de centro, la otra punta
+> tendrá a Sagitario A*»; «quiero dar la impresión de que dentro de la pirámide no hay un arriba ni abajo»; «quita la isla
+> de modo que es más fácil ver las paredes y punta de abajo»; «se deben quitar los puentes, las alfombras voladoras pueden
+> ir al borde del túnel»; «agua transparente, es importante porque una regla de los sanctuarys es que sean
+> autosustentables». Ver «El rombo: la mitad de abajo».
+
 > «Los edificios de sanctuary3 no veo que se parezcan a los de coldsanctuary1… tomar los de sanctuary1 y migrarlos tal
 > cual dentro de la montaña, y luego… agregar los pisos especiales de sanctuary3… los de entrenamiento para ser
 > astronauta… el interior baja más del nivel del mar, como si se hubiera excavado… más ancho para que exista mayor
@@ -53,29 +63,64 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   la cima» y «El cielo: toda la nave es el espacio». Antes (2026-11-28 a 2026-12-07) los muros llevaban paneles de
   estación de 40 m con asideros y rejillas (Berón: «este es un entorno artificial…»); solo quedan en los collares de
   columna (`PANEL_M`), si algún árbol los necesita.
-- **Excavada 40 m bajo el mar** (`bottomY` −40): el lago (`lago-montana`) es tan hondo como el mar del santuario 1 bajo
-  sus edificios, y se dibuja como ese mar.
+- **Un rombo** (D17, T35): bajo la superficie del lago (la cintura, `NAVE.waistY` 0) la mitad de arriba se refleja: muros
+  hasta −200 m (`wallFootY`) y caras a ~52° hasta la **punta de abajo** a −1025 m (`nadirY`, `floorAt`). Antes (hasta el
+  2026-12-08), excavada 40 m bajo el mar con un fondo de roca (`bottomY` −40): los árboles colosales siguen naciendo de
+  ese fondo viejo hasta T37.
 - **Luz**: ambiental, la misma de arriba y de abajo (hemisférica casi blanca ×2,4 con el suelo casi del mismo color, sol
   casi apagado), sin focos a la vista ni sombras, también bajo el agua (Berón: «luz siendo emitida de todas direcciones…
   no es visible que haya emisión de luz pero se ve todo claro»); niebla y fondo del oscuro del espacio (`HALL_SKY`
   0x0a0d1c, de 1200 a 4800 m; T32, 2026-12-08: la crema aclaraba lo lejano sobre el espacio oscuro de T24): por debajo
   de 1,2 km no cambia nada; los pisos del muro de enfrente se hunden un poco en lo oscuro.
-- **Agua clara sobre el espacio**: el lago se dibuja con el mar del santuario 1 en modo claro (`buildS1Scene` `sea.clear`):
+- **Agua transparente: toda la mitad de abajo** (D23): el lago (`lakeWaters`: una caja entre los muros de abajo y capas
+  de 20 m cada una tan ancha como las caras en su fondo, `lago-montana:<n>`, hasta cerca de la punta) se nada entero; quien
+  baja nadando encuentra las caras como escalones y nunca sale de ellas, y vuelve a subir al borde de su túnel
+  (`rombo.test.ts`; `walk.ts` elige la capa que contiene su profundidad). Se dibuja con el mar claro del santuario 1.
+- **Agua clara sobre el espacio** (antes de D17): el lago se dibuja con el mar del santuario 1 en modo claro (`buildS1Scene` `sea.clear`):
   desde arriba se ve **el fondo, que es espacio** (D2: «el suelo de la pirámide también es espacio, con estrellas y
   oscuridad»: oscuro, con nebulosas tenues y estrellas) y las larvas; bajo el agua, la vista «claro». El agua no se toca
   (sigue siendo agua, con su superficie y sus ondas, y se bucea igual) y la isla sigue de hierba: solo el fondo bajo el
   agua y los muros bajo ella pasan a ser espacio, así el lago se ve como agua oscura y clara sobre las estrellas. Antes,
   fondo de arena.
 - **Centro libre** (`CENTRE_FREE_M` 45 m, E16): ahí está la pupa de la abeja ([pupa-abeja.md](pupa-abeja.md)).
-- **Al pie de los muros, agua** (`SHORE`, la franja de 600 m del centro al muro): el andén de roca se retiró (2026-11-28,
+- **Al pie de los muros, agua** (`SHORE`, la franja de 600 m del centro al muro; sin muelles desde D14): el andén de roca se retiró (2026-11-28,
   «he visto que quedó en anillos de tierra en el borde la pirámide, quitarlo»); solo los muelles de las compuertas. Sin
   fauna ni plantas.
-- **Isla central** (`ISLE`, área `entrenamiento:isla`): una isla artificial redonda de 280 m de radio alrededor de la
+- **Tarima del centro** (`CENTRE_DECK`, D18, T35): sin isla; lo imprescindible que vivía en ella flota en el lago como
+  una tarima de madera: el posadero de la abeja, las tablas a su alrededor (antes su jardín de hierba) y la escuela de los
+  maestros con su pasillo (~210 × 200 m), con su estación de alfombras en el borde sur (vuela a cualquier estación).
+  Retirado con la isla: su hierba, las ~410 plantas del Carbonífero y su bosque en Áreas, y su estación.
+- **Retirado (D18): Isla central** (`ISLE`, área `entrenamiento:isla`): una isla artificial redonda de 280 m de radio alrededor de la
   pupa, al nivel del lago, hecha de franjas de **hierba** de 8 m (2026-11-28: «debería ser de hierba no?»): el suelo de los insectos gigantes con sus colonias, las
   plantas en seis anillos, el bosque del Carbonífero más espeso y el criadero ([santuario3-estructura.md](santuario3-estructura.md)
   §9–§10); su estación de alfombras en la orilla sur. El lago queda como un anillo claro entre la isla y los árboles
   (las larvas, en él). Islas así no existen dentro de montañas: es ficción, como la nave.
-- **Caídas**: dentro, sin límite (`dropLimit`): de un piso se cae al de abajo o al agua (`caidas.test.ts`); fuera, 10 m.
+- **Caídas**: dentro, sin límite (`dropLimit`, `inHollow` hasta las caras de abajo): de un piso se cae al de abajo o al
+  agua (`caidas.test.ts`), y del borde de un túnel al lago (`rombo.test.ts`); fuera, 10 m.
+
+## El rombo: la mitad de abajo (D17, D23; T35, 2026-12-09)
+
+Datos en `data/rombo.ts` (puro), dibujo en `adapters/three/s3-rombo.ts` `buildLowerHalf` (en `buildMountain`).
+
+- **Su forma**: la de arriba reflejada en la superficie del lago (`mirrorY`): cuatro muros de 0 a −200 m y cuatro caras
+  hasta la punta de abajo (−1025 m). `floorAt(x, z)` = −`ceilingAt(x, z)`.
+- **Es espacio**: un lienzo propio (`NADIR`, `nadirPoint`: la misma proyección de planetario que la de arriba, `DOME`,
+  vuelta hacia la punta de abajo desde el centro de la superficie): oscuridad con nebulosas lejanas, el brillo cálido del
+  bulbo de la galaxia y, en la punta, **Sagitario A\*** como lo vio el EHT (2022; `SGR_A_NADIR`, fuera de escala, 9° de
+  radio) con su nombre debajo, legible desde las compuertas; los muros de abajo quedan fuera del lienzo, en lo oscuro.
+  Encima, 7 450 estrellas como puntos. Se ve a través del agua (sin niebla: es el espacio).
+- **Sagitario A\* deja la cara norte** (donde lo puso T24): arriba queda la Vía Láctea centrada en el Sol con el brillo de
+  su bulbo, sin el agujero negro; el cielo de arriba empieza en la superficie del lago (`SKY.fromY` = 0) y ya no hay fondo.
+- **Para T36** (murales en las paredes de abajo, constelaciones alrededor de Sagitario A\*): `lowerFacePoint(cara, u, s)`
+  y `lowerWallPoint(muro, u, y)` dan el punto del mundo de cada cara y muro de abajo (las mismas coordenadas que
+  `facePoint` y `wallPoint`); `hallHit` (data/muros-nave.ts) llega a la mitad de abajo, así que un disco de `muralDiscs`
+  a más de 90° del cénit se pinta allí con `muralPoint`; y el lienzo de abajo se pone con `nadirPoint` / `nadirUv`
+  (s3-rombo.ts: este a la izquierda, norte arriba, para leerse mirando abajo desde el sur).
+- **Coste** (T35, `tools/rendimiento-nave.mjs` en vivo, iPhone 13 emulado): 3 llamadas (la superficie y dos nubes de
+  puntos), ~5 700 triángulos (36 filas por cara), un lienzo de 1024². Ver «Rendimiento» abajo.
+
+![Desde el borde del túnel sur: sin muelle ni isla, el lago transparente sobre la mitad de abajo](../screenshots/s3t35-entrada.png)
+![La mitad de abajo a través del agua: Sagitario A* en la punta](../screenshots/s3t35-sagitario-abajo.png)
 
 ## Los murales: planetas que orbitan el Sol de la cima (D2, 2026-12-08; antes, registros en los muros)
 
@@ -170,7 +215,7 @@ Lo que pintan (las mismas escenas reales, cada una una vez):
 Datos en `data/cielo-nave.ts` (cada uno con fuente y etiqueta real / en desarrollo), dibujo en `s3-wall-art.ts`
 `buildSky`; investigación en [cielo-nave-y-pinturas.md](../research/cielo-nave-y-pinturas.md).
 
-- **Un solo cielo desde el pie de los muros** (`SKY.fromY` = `NAVE.bottomY`, −40 m, bajo el agua) por los muros y las
+- **Un solo cielo desde la superficie del lago** (`SKY.fromY` = `NAVE.waistY`, 0 m, desde T35; antes −40 m, bajo el agua) por los muros y las
   cuatro caras hasta el vértice, **y el fondo del lago** (`SKY.floorY`): una sola malla con un lienzo. Los muros se abren
   donde los túneles de las compuertas los cruzan. Sin paneles ni respiraderos (D2).
 - **Cómo se proyecta** (`DOME`, `domePoint`): como la cúpula de un planetario, una proyección **azimutal equidistante
@@ -193,7 +238,7 @@ Datos en `data/cielo-nave.ts` (cada uno con fuente y etiqueta real / en desarrol
 - **Las estrellas nítidas** son puntos (`THREE.Points`: 21 000 tenues y 1 500 brillantes; la mitad de las de arriba a lo
   largo de los brazos, y 9 000 + 600 en la parte baja de los muros y en el fondo del lago), del tamaño de un píxel o
   cuatro se mire de cerca o de lejos.
-- **El suelo (el fondo del lago)**: el espacio oscuro con nebulosas tenues (violeta y azul) en un rincón del lienzo de la
+- **Retirado con D17 (T35): el suelo (el fondo del lago)**: el espacio oscuro con nebulosas tenues (violeta y azul) en un rincón del lienzo de la
   galaxia que queda fuera del mapa (`SPACE_PATCH`), y sus estrellas como puntos a 0,6 m del fondo; se ve a través del
   agua clara. La isla y el agua no cambian.
 - **Retirado con D2**: las cuatro ventanas de T16 (el sistema solar con sus órbitas de JPL y los asteroides del santuario
@@ -204,6 +249,14 @@ Datos en `data/cielo-nave.ts` (cada uno con fuente y etiqueta real / en desarrol
   ([pupa-abeja.md](pupa-abeja.md); su panal, D3, es otra tarea).
 
 **Rendimiento de toda la nave** (árboles, entrenadores, presupuesto de 400 llamadas y 1 000 k triángulos, `tools/rendimiento-nave.mjs`): [rendimiento-nave.md](rendimiento-nave.md).
+
+**Rendimiento** (T35, 2026-12-09, `tools/rendimiento-nave.mjs` en vivo, iPhone 13 emulado, SwiftShader, antes → después;
+las vistas «isla» y «muelle-sur» pasan a «centro» —la estación de la tarima del centro— y «borde-tunel»): llamadas de
+dibujo isla 130 → centro 66, muelle sur 252 → borde del túnel 246, árbol 122 → 122, piso del muro 289 → 284; triángulos
+598 k → 401 k, 780 k → 748 k, 745 k → 739 k, 932 k → 924 k. En toda la escena de dentro: **198 → 197 mallas** y
+**1,60 M → 1,16 M triángulos** (se van las ~410 plantas del Carbonífero, 12 mallas y ~440 k triángulos, la hierba y los
+muelles; entran las 3 de la mitad de abajo, ~5 700 triángulos, y su lienzo de 1024²). GPU (SwiftShader, solo para
+comparar consigo mismo) 471 → 243, 397 → 352, 556 → 431 y 411 → 355 ms.
 
 **Rendimiento** (T24, medido con `tools/rendimiento-nave.mjs` en vivo, iPhone 13 emulado, antes → después): **5–7
 llamadas de dibujo menos** en cada vista (isla 140 → 134, muelle sur 260 → 253, árbol 128 → 122, piso del muro 295 →
@@ -336,12 +389,15 @@ tronco del santuario 1 (`GATE_PASSAGE`, de `LARGEST_S3_ANIMAL`).
   **maciza**: sin cuevas ni túneles a la vista.
 - **Dentro, el túnel** (`montana.ts` `GATE_TUNNEL`): tras la hoja, un túnel recto de **48 m** del ancho y alto de la
   compuerta (40 × 13,8 m), cajón de hormigón con un marco cada 8 m y **tres filas de luces** en el techo, que sale por
-  el **muro sur de la nave** (abierto ahí: `gateAlongWall`) a su muelle con estación de alfombras. «Salir» está junto a
+  el **muro sur de la nave** (abierto ahí: `gateAlongWall`) y acaba en un **borde** 1,2 m sobre el lago (`LIP_M`), sin
+  muelle (D14, T35: «se deben quitar los puentes»; los muelles de 48 × 34 m que salían de cada túnel hacia la isla eran
+  los «puentes»), con su **estación de alfombras en el borde** (`…:tunel:alfombras`). Del borde se cae al agua y desde el
+  agua se trepa a él (`rombo.test.ts`). «Salir» está junto a
   la hoja, al fondo sur del túnel. Áreas: «Túnel de la compuerta …» (`entrenamiento:compuerta-<id>:tunel`).
 - **Por qué sigue la pantalla de carga**: la nave es otra escena (más ancha que la montaña, en `NAVE`), así que el túnel
   está en la escena de dentro (`NAVE.sceneHalf`: 60 m más allá de los muros, lo que `aerial-sanctuary.ts` `inHall` dibuja
   como dentro) y el cambio de escena ocurre en la hoja, como hasta ahora: «Entrar» la pone al pie del túnel, mirando a la
-  nave, y anda (o «Ir») hasta el muelle. En el grafo, los dos lados de la hoja son un paso con `gate` (coste 20).
+  nave, y anda (o «Ir») hasta su borde. En el grafo, los dos lados de la hoja son un paso con `gate` (coste 20).
 - **Explanada despejada** (`MountainDef.clear`, `keptClear`): donde empieza el juego (el helipuerto, en la explanada de
   la compuerta sur) caían la pedrera de las pikas (sus piedras sueltas) y la hierba y los cojines de la pradera alpina
   (a 4 500 m reales). Ni plantas ni piedras en la explanada (28 m alrededor), en el umbral y el portal de cada compuerta
@@ -352,13 +408,14 @@ aire», «tras cada compuerta, un túnel andable y con su luz»), inventario §1
 
 ![El portal de la compuerta sur](../screenshots/s3t-portal-sur-movil.png) ![La compuerta sureste a ras del suelo](../screenshots/s3t-portal-sureste-movil.png)
 ![El helipuerto despejado](../screenshots/s3t-helipuerto-despejado-movil.png) ![El túnel hacia la nave](../screenshots/s3t-tunel-movil.png)
+![La estación de alfombras al borde del túnel sur (T35)](../screenshots/s3t35-alfombras-borde-tunel.png)
 
 ## Alfombras: dos tipos
 
 El mismo código del santuario 1 (`carpetRoute`, `ui/carpet-stations.ts`, `adapters/three/carpet-stations.ts`).
 
 - **De un piso**: el botón «Volar» abre la ventana de alfombras con las estaciones **de su edificio** (pisos, pie, copa).
-- **Entre edificios** (las de los muelles de las compuertas, los pies y las copas, `reach: "santuario"`):
+- **Entre edificios** (las del borde de cada túnel, la de la tarima del centro, los pies y las copas, `reach: "santuario"`):
   «Volar» abre **Áreas de la nave, con sus filtros** (categorías, edificio y piso) y vuela **directo** a la estación de lo
   elegido, y de ahí andando; nunca saltos encadenados a la vista (`frameRoute` vuela de una vez una serie de estaciones).
   Si una columna está en medio, rodean por uno o dos puntos junto a ella (a 26, 50 o 90 m de su eje).
@@ -370,7 +427,8 @@ El mismo código del santuario 1 (`carpetRoute`, `ui/carpet-stations.ts`, `adapt
 
 ## Fauna dentro y fuera
 
-- **Dentro** (en la isla central y sobre ella): los insectos gigantes de Gilgit-Baltistán ×400 (`airBiome`, geometría
+- **Dentro** (T35: sin isla; desde D7 solo los maestros, con su escuela en la tarima del centro y sus ramas en los árboles
+  colosales; lo de abajo es historia): los insectos gigantes de Gilgit-Baltistán ×400 (`airBiome`, geometría
   `hallGeo`: cada zona de la isla de fuera es el tramo del anillo de la isla central en su dirección), el bosque del
   Carbonífero con sus gigantes ([carbonifero.md](carbonifero.md)), las larvas en el lago alrededor de la isla
   ([larvas-lago.md](larvas-lago.md)) y la pupa en su centro. Las colonias (colmenas, nidos, hormigueros y sus obreras) en

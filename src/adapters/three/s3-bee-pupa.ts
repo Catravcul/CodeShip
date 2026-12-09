@@ -42,7 +42,11 @@ export class BeePupaView {
   /** The adult's length here, m (the cell's depth over CELL.depth). */
   private readonly L: number;
 
-  constructor(private readonly p: PupaPlan) {
+  /** `fin`: where her way down ends (T35: the trunk she rests on, T38; without it, her perch). */
+  constructor(
+    private readonly p: PupaPlan,
+    private readonly fin: () => { readonly x: number; readonly y: number; readonly z: number } | undefined = () => undefined,
+  ) {
     this.L = p.cell.beeLength;
     this.root.name = "pupa-abeja";
     const L = this.L;
@@ -224,12 +228,12 @@ export class BeePupaView {
   }
 
   /**
-   * Her frame flying down (0 under the cell's mouth, head down … 1 standing on her perch): her way (data/pupa-abeja.ts
+   * Her frame flying down (0 under the cell's mouth, head down … 1 at its end: her trunk, or her perch): her way (data/pupa-abeja.ts
    * bajadaAbeja, clear of the colossal trees), levelling out as she leaves the cell, her body's centre at her middle.
    */
   private flight(f: number): THREE.Matrix4 {
     const L = this.L;
-    const w = bajadaAbeja(this.p, f);
+    const w = bajadaAbeja(this.p, f, this.fin());
     const yaw = w.ang + Math.PI / 2;
     const level = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0));
     const down = level.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));

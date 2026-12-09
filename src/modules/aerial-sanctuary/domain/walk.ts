@@ -169,7 +169,11 @@ function settle(w: WalkWorld, b: Body, x: number, y: number, z: number, extra: r
   // Swimming: out onto a floor near her (a quay at the surface, a doorway at her height), or on in the water.
   const out = allFloors(w, x, z, extra).filter((f) => inside(f, x, z) && f.y <= y + SWIM_DEPTH_M + 0.7 && f.y >= y - OUT_FROM_ABOVE_M && !inOpen(w, x, f.y, z)).sort((a, c) => c.y - a.y)[0];
   if (out && !blocked(w, x, out.y, z)) return { x, y: out.y, z, motion: "gravedad", area: out.area };
-  const v = w.waters.filter((q) => inside(q, x, z) && y >= q.yBottom - STEP_M && y <= q.yTop + STEP_M).sort((a, c) => c.yTop - a.yTop)[0];
+  // The water that holds her depth first (in a water of stacked layers, the one under the boundary she is going down
+  // past: the rhombus' lake, D17), else the highest within a step.
+  const v = w.waters
+    .filter((q) => inside(q, x, z) && y >= q.yBottom - STEP_M && y <= q.yTop + STEP_M)
+    .sort((a, c) => Number(c.yBottom <= y) - Number(a.yBottom <= y) || c.yTop - a.yTop)[0];
   if (!v) return undefined;
   const sy = swimY(v, y, surfaceAbove(w, v, x, z));
   // Lying in the water she fits where standing she would not (the top of a doorway).

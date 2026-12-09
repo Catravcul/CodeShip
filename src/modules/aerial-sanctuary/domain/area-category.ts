@@ -12,8 +12,9 @@ export function s3AreaCategory(a: Pick<AreaDef, "id" | "label" | "island"> & Par
   if (/^(Tronco de agua|Techo) \(/.test(a.label)) return "Troncos";
   if (/, nivel \d+\)$/.test(a.label)) return "Pisos";
   // Inside the mountain (montana-hueca.md): the tree-buildings' bases, floors, rings and crowns are Pisos; the gates,
-  // the lake, the shore and the hall, Exterior; the rooms on the floors (they name their building), Instalaciones.
-  if (/^entrenamiento:(compuerta-[a-z]+(:muelle|:tunel)?|lago|orilla|montana)$/.test(a.id)) return "Exterior";
+  // the lake, the shore, the hall and the deck at its middle, Exterior; the rooms on the floors (they name their
+  // building), Instalaciones.
+  if (/^entrenamiento:(compuerta-[a-z]+(:tunel)?|lago|orilla|montana|centro)$/.test(a.id)) return "Exterior";
   if (a.tower && (!a.id.startsWith("entrenamiento:") || /^entrenamiento:[a-z-]+:pie$/.test(a.id))) return "Pisos";
   if (a.tower && /^entrenamiento:piso-\d+$/.test(a.id)) return "Pisos";
   if (a.island === "entrenamiento" && a.id !== "entrenamiento:isla" && a.id !== "entrenamiento:helipuerto") return "Instalaciones";

@@ -172,3 +172,11 @@ Nitidez: [antes con `pixelRatio` 1 (al bajar) y ahora con 2](../screenshots/s3t3
 - **Árboles**: siguen siendo la mitad de la GPU; las hojas (228 000 triángulos) a más de ~500 m como impostor, si el
   teléfono lo pide tras estos cambios.
 - **Medir en el iPhone de Berón** con `?prueba`: `codeshipS3.dynRes.pixelRatio` y `codeshipS3.renderer.capabilities.reversedDepthBuffer`.
+
+## T35 (2026-12-09): el rombo, sin isla ni muelles
+
+Medido con `tools/rendimiento-nave.mjs` (sus vistas «isla» y «muelle-sur» pasan a «centro» y «borde-tunel»): llamadas
+130 → 66, 252 → 246, 122 → 122 y 289 → 284; triángulos 598 k → 401 k, 780 k → 748 k, 745 k → 739 k y 932 k → 924 k.
+En la escena de dentro, 198 → 197 mallas y 1,60 M → 1,16 M triángulos: se van las plantas del Carbonífero (~440 k), la
+hierba de la isla y los muelles; la mitad de abajo del rombo cuesta 3 llamadas, ~5 700 triángulos y un lienzo de 1024²
+(`adapters/three/s3-rombo.ts`). Detalle: [montana-hueca.md](montana-hueca.md) «Rendimiento».

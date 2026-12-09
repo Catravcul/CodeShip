@@ -3,7 +3,7 @@
 // hall and, at four fixed views, counts the draw calls, triangles, shader programs and textures, the frames per second,
 // the CPU time of the frame's parts (render, fauna, the trainers) and the GPU time of a frame (a timer query, where the
 // browser has one). With --shots it also saves a picture of each view.
-// --partes: at each view, each part hidden by itself (the island, the trainers, the colossal trees, the maestros) and
+// --partes: at each view, each part hidden by itself (the deck at the middle, the trainers, the colossal trees, the maestros) and
 // what that saves, and the CPU of the hall's natural insects' chain (T32, D11).
 // --ab: each part hidden, pixel ratios 1,5 and 1 and the old logarithmic depth buffer against the view as it is, GPU and
 // render CPU interleaved (the machine's load weighs the same on all). --pr <n>: the pixel ratio drawn (2 by default, the
@@ -27,14 +27,15 @@ const MAX_TRIANGLES = 1_000_000;
 
 /** Where she stands and where she looks (yaw, or a world point [x, z] to look at). */
 const VIEWS = [
-  { name: "isla", at: "entrenamiento:isla:estacion", yaw: 3.14, pitch: 0.15 },
-  { name: "muelle-sur", at: "entrenamiento:compuerta-sur:muelle:estacion", yaw: 3.14, pitch: 0.12 },
+  // T35 (D18, D14): no island nor docks; the deck at the middle and the south tunnel's edge stand where they were seen from.
+  { name: "centro", at: "entrenamiento:centro:estacion", yaw: 3.14, pitch: 0.15 },
+  { name: "borde-tunel", at: "entrenamiento:compuerta-sur:tunel:estacion", yaw: 3.14, pitch: 0.12 },
   { name: "arbol", put: [9071, 0, 8545], yaw: [9071, 8598], pitch: 0.55 },
   { name: "piso-muro", at: "campos:piso-1:estacion", yaw: [9000, 9000], pitch: 0.1 },
 ].filter((v) => !only || v.name === only);
 
 /** The parts hidden one at a time (--partes). */
-const PARTS = ["isla", "humanos", "arboles", "maestros"];
+const PARTS = ["centro", "humanos", "arboles", "maestros"];
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROME ?? "/usr/bin/google-chrome",
@@ -132,7 +133,7 @@ await page.evaluate((pr) => {
   wrap("maestros", c.biome.maestros, "update", "maestros");
   wrap("abeja", c.abeja, "update");
   wrap("entrenadores", c.crowd, "update", "humanos");
-  // The parts: what to hide for each (the island: its grass and its plants; the trainers; the colossal trees; the maestros).
+  // The parts: what to hide for each (the deck at the middle; the trainers; the colossal trees; the maestros).
   let scene = c.rig;
   while (scene.parent) scene = scene.parent;
   const inside = scene.children.find((o) => o.name === "dentro");
@@ -146,11 +147,12 @@ await page.evaluate((pr) => {
     const g = o.geometry;
     if (!g.boundingSphere) g.computeBoundingSphere();
     const s = g.boundingSphere.clone().applyMatrix4(o.matrixWorld);
-    // The island's ground (its grass, the pupa's dais): round the middle, at the lake (data/montana.ts ISLE, r 280 m).
+    // The deck at the middle (the bee's perch, its boards, the maestros' school: data/montana.ts CENTRE_DECK; the island's
+    // grass before T35), at the lake.
     if (Math.hypot(s.center.x - 9000, s.center.z - 9000) < 120 && s.radius > 30 && s.radius < 300 && Math.abs(s.center.y) < 30) isle.push(o);
   });
   const find = (n) => inside.getObjectByName(n);
-  window.__parts = { isla: isle, humanos: [c.crowd.root], arboles: [find("arboles-colosales")], maestros: [find("maestros")] };
+  window.__parts = { centro: isle, humanos: [c.crowd.root], arboles: [find("arboles-colosales")], maestros: [find("maestros")] };
   window.__hide = (part, on) => {
     for (const o of window.__parts[part] ?? []) {
       // The trees' own LOD sets their parts' visibility every frame: hide the root of each.

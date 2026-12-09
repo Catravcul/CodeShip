@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { GIANT, HOLLOW, ISLE, NAVE, colossalTrees } from "./montana";
+import { CENTRE_DECK, GIANT, HOLLOW, NAVE, colossalTrees } from "./montana";
 import { blockCorners } from "./arboles-colosales";
 import { CELL } from "../domain/abeja";
 import { PUPA_AREA, PUPA_POINT, PUPA_RULES, bajadaAbeja, celdaPlan, hollowObstacles, pupaOfArea, pupaPlan, pupaSolid } from "./pupa-abeja";
@@ -24,7 +24,7 @@ const L = buildLayout(1.5);
 const area = L.areas.find((a) => a.id === PUPA_AREA)!;
 const p = pupaOfArea(area);
 
-describe("la celda de la abeja flotando en el centro de la pirámide y su posadero en la isla (pupa-abeja.md)", () => {
+describe("la celda de la abeja flotando en el centro de la pirámide y su posadero en la tarima del centro, sin isla (pupa-abeja.md, D18)", () => {
   it("la celda flota en el eje, a media altura entre el suelo y el vértice, sin colgar de nada, con las proporciones de una celda de obrera", () => {
     // Berón 2026-12-07 13:15: «la abeja ya no va en la punta y pasa a estar en el centro vertical de la pirámide, flotando».
     const c = p.cell;
@@ -42,7 +42,7 @@ describe("la celda de la abeja flotando en el centro de la pirámide y su posade
     expect(celdaPlan()).toEqual(c);
   });
 
-  it("ni la celda ni su bajada al posadero tocan los árboles colosales (troncos, ramas, hojas, racimos) ni la isla", () => {
+  it("ni la celda ni su bajada al posadero tocan los árboles colosales (troncos, ramas, hojas, racimos) ni la tarima", () => {
     const c = p.cell;
     const L = c.beeLength;
     const clear = PUPA_RULES.treeClear;
@@ -64,7 +64,7 @@ describe("la celda de la abeja flotando en el centro de la pirámide y su posade
       const b = bajadaAbeja(p, f);
       expect(b.y, `f ${f}`).toBeLessThanOrEqual(c.top - c.h);
       // Level from the cell's mouth on (s3-bee-pupa.ts): her legs ~0,15 of her length under her middle.
-      expect(b.y - 0.15 * L, `f ${f}`).toBeGreaterThan(ISLE.y);
+      expect(b.y - 0.15 * L, `f ${f}`).toBeGreaterThan(GIANT.deckY);
       let near = Infinity;
       for (const q of pts) near = Math.min(near, Math.hypot(q.x - b.x, q.y - b.y, q.z - b.z) - q.pad);
       expect(near - 0.6 * L, `f ${f}`).toBeGreaterThan(clear);
@@ -73,7 +73,17 @@ describe("la celda de la abeja flotando en el centro de la pirámide y su posade
     expect(Math.hypot(end.x - p.x, end.z - p.z)).toBeLessThan(1e-6);
   });
 
-  it("el posadero está en el centro de la isla, bajo la celda, y no toca nada del campus", () => {
+  it("sin isla (D18, T35), su bajada puede acabar agarrada al tronco donde reposa (T38): de la boca de la celda a ese punto, siempre bajando", () => {
+    const fin = { x: HOLLOW.x + 120, y: 60, z: HOLLOW.z - 200 };
+    expect(bajadaAbeja(p, 0, fin)).toEqual(bajadaAbeja(p, 0));
+    const end = bajadaAbeja(p, 1, fin);
+    expect(end.x).toBeCloseTo(fin.x, 6);
+    expect(end.y).toBeCloseTo(fin.y, 6);
+    expect(end.z).toBeCloseTo(fin.z, 6);
+    for (let i = 1; i <= 50; i++) expect(bajadaAbeja(p, i / 50, fin).y).toBeLessThan(bajadaAbeja(p, (i - 1) / 50, fin).y);
+  });
+
+  it("el posadero está en el centro del lago, bajo la celda, y no toca nada del campus", () => {
     expect(p.x).toBeCloseTo(HOLLOW.x, 6);
     expect(p.z).toBeCloseTo(HOLLOW.z, 6);
     const s = pupaSolid(p);
@@ -91,20 +101,20 @@ describe("la celda de la abeja flotando en el centro de la pirámide y su posade
     for (const t of L.hollow.trees) expect(Math.hypot(t.x - p.x, t.z - p.z), t.def.id).toBeGreaterThan(g.x1 - p.x);
   });
 
-  it("se sube andando de la hierba de la isla a su galería (una tarima), y el «Ir» de Áreas la encuentra", () => {
+  it("se sube andando de la tarima del centro a su galería, y el «Ir» de Áreas la encuentra", () => {
     const pier = L.walkChecks.find((c) => c.id.startsWith("La abeja"))!;
     let b = placeAt(L.world, pier.pts[0]!.x, pier.pts[0]!.y, pier.pts[0]!.z)!;
     expect(b).toBeDefined();
     for (const q of pier.pts.slice(1)) b = walk(L.world, b, q);
     expect(b.area).toBe(PUPA_AREA);
-    // From the island's carpet station, the way graph reaches the lookout; no pier of its own (Berón 2026-11-28).
-    expect(shortestWay(L.graph, "entrenamiento:isla:estacion", PUPA_POINT)).toBeDefined();
+    // From the deck's carpet station, the way graph reaches the lookout; no pier of its own (Berón 2026-11-28).
+    expect(shortestWay(L.graph, `${CENTRE_DECK.area}:estacion`, PUPA_POINT)).toBeDefined();
     expect(L.graph.points.some((q) => q.id.startsWith(`${PUPA_AREA}:muelle`))).toBe(false);
     expect(area.point).toBe(PUPA_POINT);
   });
 
-  it("el camino del grafo desde la estación de la isla hasta el mirador se anda entero sin caer al lago", () => {
-    const way = shortestWay(L.graph, "entrenamiento:isla:estacion", PUPA_POINT)!;
+  it("el camino del grafo desde la estación del centro hasta el mirador se anda entero sin caer al lago", () => {
+    const way = shortestWay(L.graph, `${CENTRE_DECK.area}:estacion`, PUPA_POINT)!;
     expect(way.length).toBeGreaterThanOrEqual(2);
     let b = placeAt(L.world, way[0]!.x, way[0]!.y, way[0]!.z)!;
     for (const q of way.slice(1)) {
@@ -115,9 +125,9 @@ describe("la celda de la abeja flotando en el centro de la pirámide y su posade
     expect(b.area).toBe(PUPA_AREA);
   });
 
-  it("«Ir» andando desde la estación de la isla (el juego, k = 1): cada paso del camino sobre suelo, nunca en el lago", () => {
+  it("«Ir» andando desde la estación del centro (el juego, k = 1): cada paso del camino sobre suelo, nunca en el lago", () => {
     const G = buildLayout(1);
-    const way = shortestWay(G.graph, "entrenamiento:isla:estacion", PUPA_POINT)!;
+    const way = shortestWay(G.graph, `${CENTRE_DECK.area}:estacion`, PUPA_POINT)!;
     expect(way.slice(1).every((q) => !q.carpet && !q.gate), way.map((q) => q.id).join(" → ")).toBe(true);
     for (let i = 1; i < way.length; i++) {
       const a = way[i - 1]!;

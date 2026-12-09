@@ -27,14 +27,13 @@ const area = L.areas.find((a) => a.id === PUPA_AREA)!;
 const p = pupaOfArea(area);
 const P = p.panal;
 const trees = colossalTrees();
-/** Every point of the colossal trees (wood corners, leaves, racemes) with how far its mass reaches round it. */
+/** Every point of the colossal trees (wood corners, foliage) with how far its mass reaches round it. */
 const treePts = (only?: string) => {
   const pts: { x: number; y: number; z: number; pad: number }[] = [];
   for (const t of trees) {
     if (only !== undefined && t.id !== only) continue;
     for (const b of t.wood) for (const q of blockCorners(b)) pts.push({ ...q, pad: 0 });
     for (const f of t.leaves) pts.push({ ...f.c, pad: Math.max(f.size.w, f.size.h, f.size.d) / 2 });
-    for (const r of t.racemes) pts.push({ ...r.p, pad: 0 }, { x: r.p.x, y: r.p.y - r.len, z: r.p.z, pad: r.w / 2 });
   }
   return pts;
 };
@@ -134,7 +133,7 @@ describe("el panal de la abeja: un panal real de cera, semitransparente, a 90 m 
     expect(box.y0 - GIANT.deckY).toBeGreaterThan(20);
   });
 
-  it("se ve desde la entrada: desde el borde del túnel de la compuerta sur (la principal), la celda de cría y casi todo el panal; desde cada compuerta, buena parte de su cara", () => {
+  it("se ve desde la entrada: desde el borde del túnel de cada compuerta, la celda de cría y casi toda su cara", () => {
     const tree = trees.flatMap((t) => t.wood.map(blockFrame).map((f, i) => ({ f, b: t.wood[i]! })));
     const isTreeSolid = new Set(trees.flatMap((t) => t.solids.map((s) => JSON.stringify(s))));
     const solids = L.world.solids.filter((s) => !isTreeSolid.has(JSON.stringify(s)) && !(s.x0 === P.caja.x0 && s.x1 === P.caja.x1 && s.y0 === P.caja.y0));
@@ -163,12 +162,11 @@ describe("el panal de la abeja: un panal real de cera, semitransparente, a 90 m 
       const eye = { x: g.in.x, y: 1.6, z: HOLLOW.z - 640 + 1 };
       const vis = mouths.filter((m) => !blocked(eye, m.at));
       seen[g.id] = vis.length / mouths.length;
-      if (g.id === "sur") expect(vis.some((m) => m.c.contenido === "cria"), "la celda de cría desde la compuerta sur").toBe(true);
+      expect(vis.some((m) => m.c.contenido === "cria"), `la celda de cría desde la compuerta ${g.id}`).toBe(true);
     }
-    expect(seen.sur, JSON.stringify(seen)).toBeGreaterThan(0.9);
-    // From the south-east gate, the trunk of the tree in front (≈ (71, −402) from the middle until T37) hides half of it
-    // (2026-12-09: 47 %; south and south-west: all).
-    for (const g of L.hollow.gates) expect(seen[g.id], `${g.id}: ${JSON.stringify(seen)}`).toBeGreaterThan(0.4);
+    // 2026-12-09, with T37's cedars (their gap to the south): all of it from each gate (before them, from the south-east
+    // the trunk of the tree of Ciencias hid half of it).
+    for (const g of L.hollow.gates) expect(seen[g.id], `${g.id}: ${JSON.stringify(seen)}`).toBeGreaterThan(0.9);
   }, 60000);
 
   it("ni el panal ni el vuelo de la recién nacida a su tronco tocan los árboles colosales; sale por la boca de su celda, rodea el panal y acaba agarrada al tronco, siempre bajando", () => {
@@ -208,8 +206,9 @@ describe("el panal de la abeja: un panal real de cera, semitransparente, a 90 m 
       let near = Infinity;
       for (const q of others) near = Math.min(near, Math.hypot(q.x - b.x, q.y - b.y, q.z - b.z) - q.pad);
       expect(near - 0.6 * Lb, `f ${f}`).toBeGreaterThan(clear);
-      // And her middle never inside the wood of her own tree before she lands on its bark.
-      if (f < 0.97)
+      // And her middle never inside the wood of her own tree until her last stretch to its bark (its blocks' corners
+      // stand a little proud of the bark she clings to: troncoDeReposo uses the trunk's width).
+      if (f < 0.9)
         for (const { f: F, b: w } of ownWood) {
           const d = { x: b.x - F.c.x, y: b.y - F.c.y, z: b.z - F.c.z };
           const dot = (a: { x: number; y: number; z: number }) => d.x * a.x + d.y * a.y + d.z * a.z;

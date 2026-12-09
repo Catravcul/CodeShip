@@ -22,8 +22,8 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
 │  plataforma de tripulación, glaciar           │  en molinete), la cima de Ciencias con los castillos (oeste: la
 └─ Isla de las alturas (montaña maciza):        │  residencia, donde se duerme) y el piso especial (norte, oeste)
    flora y fauna reales a tamaño real,          ├─ Al pie de los muros, agua (sin fauna)
-   cabaña con censo y mesa de campo,            ├─ 7 árboles colosales (5 del santuario 1 + 2 de entrenamiento): glicinias
-   3 compuertas-portal, cara sur ── «Entrar» ──►│  de bloques girados, ramas a 8 m del techo, racimos rosas
+   cabaña con censo y mesa de campo,            ├─ 7 árboles colosales (5 del santuario 1 + 2 de entrenamiento): cedros
+   3 compuertas-portal, cara sur ── «Entrar» ──►│  a 320 m del centro, pisos de ramas, negros, raíces en el lago
                                                 ├─ Lago: toda la mitad de abajo, agua transparente (D23)
                                                 ├─ Túneles (48 m, con luces) de las 3 compuertas («Salir»), sin muelle: estación de alfombras al borde (D14)
                                                 └─ Sin isla (D18): una tarima de madera flota en el centro con el posadero
@@ -62,9 +62,10 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 | Otra escena | Solo se dibuja donde está ella (`aerial-sanctuary.ts` `showPlace`) | 2026-11-28 | `montana.test.ts` |
 | Tamaño | 1280 m de lado (`INNER_HALF`); el lago a nivel del mar, en la cintura del rombo | 2026-11-28 «más ancho»; 2026-12-09 D17 | inventario §3 |
 | **Un rombo: pirámide en punta y su espejo abajo** (D17, T35) | Muros hasta 200 m; caras a ~52° (como la pirámide de fuera) hasta el vértice a ~1025 m (`NAVE.apexY`); bajo la superficie del lago, lo mismo reflejado: muros hasta −200 m y caras hasta la **punta de abajo** a −1025 m (`NAVE.nadirY`, `floorAt`), con **Sagitario A\*** en ella frente al Sol de arriba (`data/rombo.ts` `SGR_A_NADIR`, dibujo `adapters/three/s3-rombo.ts`); la geometría de las paredes de abajo, expuesta para los murales de T36 (`lowerFacePoint`, `lowerWallPoint`, `nadirPoint`; `hallHit` llega abajo) | 2026-11-28 «no veo que su cima sea una punta»; 2026-12-09 «reemplaza la pirámide por un rombo… la otra punta tendrá a Sagitario A*» | inventario §3, `montana.test.ts`, `rombo.test.ts`, `s3-rombo.test.ts`; captura `s3t35-sagitario-abajo.png` |
+| **Las constelaciones alrededor de Sagitario A\*** (D17, T36) | En las caras de abajo, las reales de esa zona del cielo: Sagitario, Escorpio, Ofiuco, la cola de la Serpiente, el Escudo, la Corona Austral y el Altar (71 estrellas de Hipparcos, figuras de Stellarium/IAU), unidas por líneas finas y tenues con su nombre pequeño, como se ven desde la Tierra, ángulos ×1,3 (`data/constelaciones.ts`) | 2026-12-09 «¿unir los puntos de las constelaciones con una línea…? En mi mente rodearían a Sagitario A\*» | inventario §3, `constelaciones.test.ts`; captura `s3t36-sagitario-constelaciones.png` |
 | **Toda la nave es el espacio** (D2, 2026-12-08, T24) | Sin paneles de estación: **un solo cielo del pie de los muros (−40 m) al vértice y en el fondo del lago** (`data/cielo-nave.ts` `SKY`, `adapters/three/s3-wall-art.ts` `buildSky`), abierto donde pasan los túneles de las compuertas: la **Vía Láctea como un mapa centrado en el Sol** (el Sol en el vértice, tras el mural del Sol; proyección desde el centro de la isla, `DOME`; barra, bulbo, brazos mayores y menores con su polvo, nebulosas, cúmulos, el de Orión), **Sagitario A\*** como la imagen del EHT hacia la cara norte a 42° del cénit, a la vista; bajo el borde del mapa (parte baja de los muros, bajo el agua) y en el fondo, **oscuridad con estrellas** (puntos) y nebulosas tenues | 2026-12-08 «La pirámide del santuario 3 es el espacio. Quita las paredes con respiraderos que hay entre los murales… El suelo de la pirámide también es espacio, con estrellas y oscuridad»; 2026-12-07 «¿Qué hay en su centro? ¿Un agujero negro?…» | inventario §3, `cielo-nave.test.ts`, `s3-mountain.test.ts`; capturas `s3t24-suelo-espacio.png` |
-| **Murales redondos como planetas que orbitan la cima** (D2, T24) | Un mural por planeta (`data/muros-nave.ts` `MURAL_PLANETS`, `muralDiscs`), disco visto desde la isla, cada uno más lejos del vértice que el anterior, por las cuatro paredes, sin tocarse, sobre los pisos de los muros; tamaño en escala comprimida (radio ∝ diámetro^0,15), todos ≥ 2 veces un mural de antes (160 × 120 m). Cada uno lleva una cultura en bandas (las 48 escenas reales, cada una una vez): **Júpiter Egipto** (12, humanos y dioses con cabeza de animal, jeroglíficos de Gardiner), **Saturno** los 12 olímpicos del friso este (con anillos) y **Mercurio** la procesión del Partenón, **Tierra** el rollo de Qingming entero (sustituye a los incas, 2026-12-07), **Marte** Teotihuacan, **Venus** Ajanta, **Urano** Dunhuang, **Neptuno** Bonampak | 2026-12-08 «Los murales son redondos como planetas, al menos el doble de grandes que ahora, cada uno de su tamaño según la escala entre planetas (comprimida) y repartidos por las paredes como planetas orbitando la cima»; 2026-11-28 «geroglíficos… gigantes», «sus dioses olímpicos»; 2026-12-07 «se puede reemplazar por pinturas de otra civilización» | inventario §3, `muros-nave.test.ts`; captura `s3t24-murales-planeta.png` |
-| **El Sol en la cima, con Cristo curando a la gente** (D2, T24) | El mural más grande (49° desde la isla), envolviendo el vértice: corona, fotosfera y un tondo con «Cristo cura a la gente» en el estanque de Betesda (`SUN_MURAL`): **ficción, composición nuestra** (Mt 4:23–24, Jn 5:1–9; referencias Bloch 1883 y Rembrandt c. 1648, dominio público); su parte de arriba al sur, derecho para quien entra | 2026-12-08 «En la cima va el mural más grande: el Sol, con Cristo curando a la gente» | inventario §3, `muros-nave.test.ts`; captura `s3t24-sol-cima.png` |
+| **Murales redondos como planetas, a escala, que orbitan el Sol de arriba abajo** (D2, T24; D15–D17, T36) | Un mural por planeta (`data/muros-nave.ts` `MURAL_PLANETS`, `muralDiscs`), disco visto desde el centro del lago, **sin borde** (D16); **a escala** (radio ∝ diámetro^0,5: Mercurio 9° de diámetro, Júpiter 49°, D15); cada uno más lejos del Sol que el anterior por las cuatro paredes, **arriba, hasta el lago (Júpiter, Saturno cruza la superficie) y debajo (Urano, Neptuno, vistos a través del agua)**; su **órbita, un hilo** fino (`orbitPoints`); sin tocarse ni tapar los túneles. Cada uno lleva una cultura en bandas (las 48 escenas reales, cada una una vez): **Júpiter Egipto** (12, humanos y dioses con cabeza de animal, jeroglíficos de Gardiner), **Saturno** los 12 olímpicos del friso este (con anillos) y **Mercurio** la procesión del Partenón, **Tierra** el rollo de Qingming entero, **Marte** Teotihuacan, **Venus** Ajanta, **Urano** Dunhuang, **Neptuno** Bonampak | 2026-12-08 «Los murales son redondos como planetas… repartidos por las paredes como planetas orbitando la cima»; 2026-12-09 «Mercurio es extremadamente grande junto a Júpiter», «no deben tener borde… pueden bajar hasta el suelo», «un hilo solo para ver las órbitas» | inventario §3, `muros-nave.test.ts`; capturas `s3t36-planetas-orbitas.png`, `s3t24-murales-planeta.png` |
+| **El Sol en la cima, con las historias de Jesús** (D2, T24; D15, T36) | Fuera de la regla: **la mitad que antes** (24,5° desde el centro), sin corona ni marco; en cuatro bandas como Júpiter (`SUN_STORIES`): **Cristo cura a la gente** (Jn 5), **el buen samaritano** (Lc 10) y **Zaqueo** (Lc 19), **«el que esté libre de pecado…»** (Jn 8: Jesús protege a la mujer; la tradición popular la une a María Magdalena) y **Jesús cuenta la parábola del sembrador** (Mt 13): **ficción, composición nuestra** con pinturas de dominio público de referencia (Bloch, Van Gogh, Tissot, Polénov, Millet). La meta del santuario, de Berón: «que protejan y cuiden y nutran a las mujeres, hombres, animales, insectos, agua, ciencia y plantas» | 2026-12-08 «el Sol, con Cristo curando a la gente»; 2026-12-09 «quizás la mitad… varias historias por fila» | inventario §3, `muros-nave.test.ts`; captura `s3t36-sol-historias.png` |
 | **Luz ambiental** | La misma de arriba y de abajo (hemisférica casi blanca ×2,4, sol casi apagado), sin focos visibles ni sombras, también bajo el agua (`lightHollow`) | 2026-11-28 «luz de todas direcciones… se ve todo claro» | revisión en vivo |
 | **Agua transparente: toda la mitad de abajo** (D23, T35) | El lago llena la mitad de abajo (`lakeWaters`: capas que no salen de las caras) y se ve a través: sus muros y caras de espacio, su punta con Sagitario A\*; se nada hasta abajo y se vuelve al borde del túnel; bajo el agua la vista «claro» (`buildS1Scene` `sea.clear`) | 2026-11-28 «se supone que sería transparente»; 2026-12-09 «agua transparente… una regla de los sanctuarys es que sean autosustentables» | `rombo.test.ts`, `walk.test.ts`; PX-51 |
 | **Tarima del centro** (`CENTRE_DECK`, `entrenamiento:centro`; T35) | Sin isla (D18): una tarima de madera que flota en el centro con el posadero de la abeja, las tablas a su alrededor y la escuela de los maestros con su pasillo; su estación de alfombras en el borde sur (vuela a cualquier estación). La isla de hierba, sus plantas y su estación: §11 | 2026-12-09 «quita la isla de modo que es más fácil ver las paredes y punta de abajo» | inventario §3, §7; `montana.test.ts`, `pupa-abeja.test.ts` |
@@ -72,16 +73,16 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 
 ## §4 Árboles colosales y pisos de los muros
 
-- **Siete árboles colosales: glicinias rehechas de cero** (2026-12-07 «parecen ciempiés… columnas sin variación en el
-  ancho del tronco y todas las ramas parecen secundarias… quizás sale mejor rehacerlos de cero»): los cinco del
-  santuario 1 (Servicios, Entrenamiento, Ciencias, Producción, Árbol de los Campos) a sus distancias del centro y los dos
-  del entrenamiento (`TRAINING_TOWERS`), cada uno un **árbol y no un edificio** (`FloorPlacer.bare`): una glicinia de
-  **bloques de distintos tamaños, cada uno girado** (como en Unity), con tres tallos enroscados que se ensanchan hasta
-  ×1,8 en el fondo del lago, seis brazos gruesos que suben en pisos y caen, el más alto con sus **ramas a 8 m del techo**
-  (no el tronco, que acaba al 22 %), mucho follaje y **racimos rosas**; nacen de la tierra bajo el agua, con raíces en el
-  fondo y su **estación del pie sobre una raíz** («Raíz de …»). Datos: `data/arboles-colosales.ts` (`GLICINIA`, con
-  fuentes) y `montana.ts` `colossalTrees`; dibujo: `adapters/three/s3-giant-trees.ts`; investigación:
-  [glicinia.md](../research/glicinia.md). Prueba: inventario §4, `arboles-colosales.test.ts`, `montana.test.ts`.
+- **Siete árboles colosales: cedros del Líbano** (T37, D19, D24, 2026-12-09; antes glicinias): los cinco del santuario 1
+  (Servicios, Entrenamiento, Ciencias, Producción, Árbol de los Campos) y los dos del entrenamiento (`TRAINING_TOWERS`),
+  a la **mitad del radio de la base** (320 m, `TREE_SPOTS`) con un hueco al sur que deja ver el centro desde las
+  compuertas, cada uno un **árbol y no un edificio** (`FloorPlacer.bare`): tronco columnar de bloques girados que se abre
+  en tres guías hasta **8 m del techo**, cinco **pisos de brazos horizontales** y copa tabular, **sin hojas ni flores**
+  (una placa plana del follaje por rama), **madera negra con reflejos plateados** y **raíces largas** bajo el agua
+  transparente, como un árbol invertido; su **estación del pie sobre una raíz** («Raíz de …») y las perchas de los
+  maestros en sus brazos. Datos: `data/arboles-colosales.ts` (`CEDRO`, con fuentes) y `montana.ts` `colossalTrees`;
+  dibujo: `adapters/three/s3-giant-trees.ts`; detalle en [montana-hueca.md](montana-hueca.md). Prueba: inventario §4,
+  `arboles-colosales.test.ts`, `montana.test.ts` (la vista de las compuertas al centro).
 - **Los pisos nacen de los muros** (2026-11-28 «los pisos se deben pasar a nacer directamente de las paredes de la
   pirámide… los pisos se mantienen y también las reglas de separación»; `data/pisos-pared.ts`): cada piso del santuario 1,
   tal cual (plano, muebles, anillo, tornapuntas, estación de alfombras), sale del muro como salía de la cara del tronco,
@@ -119,8 +120,8 @@ Detalle de las salas: [santuario3-detalle.md](santuario3-detalle.md) (PX-49), [s
 dentro»; D13, 2026-12-09: «el panal puede ir a 90m supongo, lo que quiero es que sea visible desde la entrada»; T25): un
 panal real de cera semitransparente, de dos caras (19 celdas hexagonales en cada una, con dos paredes verticales y
 subidas 13°; miel operculada arriba, un anillo de polen y celdas limpias alrededor de la cría), **flota en el eje de la
-nave con su celda de cría a 90 m** sobre el lago y **su cara sur hacia las compuertas**: se ve desde el borde del túnel
-de la sur y de la suroeste (desde la sureste, el tronco de Ciencias tapa la mitad hasta que T37 mueva los árboles). En
+nave con su celda de cría a 90 m** sobre el lago y **su cara sur hacia las compuertas**: se ve entero desde el borde del túnel
+de cada compuerta (con los cedros de T37). En
 esa celda vive una obrera de *Apis cerana* sus 19 días reales; al nacer sale por la boca, rodea el panal y va al tronco
 donde reposa agarrada (T38, D20: `bajadaAbeja` con su fin); duerme agarrada a la cara del panal. **El posadero**: en el
 centro libre (45 m, E16), una **tarima** de 0,18 m sobre la **tarima del centro** que flota en el lago, bajo el panal (sin
@@ -166,9 +167,10 @@ espacio para posarse»; «en el centro existe una isla con toda la flora y fauna
 los cuatro lados de la isla con ≥ 15 % cada uno; el bosque con ≥ 40 árboles en 120 m), inventario §9.
 
 **Las ramas de los árboles colosales** (2026-12-07 «tendrán suficiente área en sus ramas para todos los insectos
-(posarse, hacer nidos)»): cada brazo y rama de ≥ 2,4 m de ancho y ≤ 35° de pendiente da una percha cada 6 m
-(`plantas-nave.ts` `branchPerches`, ~650 en los siete árboles, más de 4 por insecto del ajuste más alto), y bajo cada
-horquilla de un brazo grueso hay un sitio para un nido colgado (`nestSites`). `branchPerchOf(x, z, semilla)` da una de
+(posarse, hacer nidos)»; D19, 2026-12-09: «los insectos gigantes posados sobre las ramas»): cada brazo de los cedros de
+≥ 2,4 m de ancho y ≤ 35° de pendiente da una percha cada 8 m donde no la toca ni la tapa una placa del follaje
+(`plantas-nave.ts` `branchPerches`, ~740 en los siete árboles), y bajo los brazos gruesos, donde nace una rama, hay
+sitios para nidos colgados (`nestSites`, ~400). `branchPerchOf(x, z, semilla)` da una de
 las más cercanas a un hogar (repartidas por la semilla); `perchOf` la da cuando una rama está más cerca que cualquier
 planta. Las plantas del Carbonífero **se quedan** (perchas bajas cerca de los que viven en el suelo, pedidas el 2026-11-28).
 

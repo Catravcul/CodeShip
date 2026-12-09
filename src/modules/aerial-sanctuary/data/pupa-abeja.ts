@@ -302,13 +302,14 @@ function wayAt(p: Pick<PupaPlan, "panal" | "cell">, f: number, fin?: { readonly 
   const r0 = Math.hypot(s.x - P.x, s.z - P.z);
   const r1 = Math.hypot(end.x - P.x, end.z - P.z);
   const k = smooth(f);
-  const th = th0 + d * k;
+  // Round first (her bearing settles by 0,85), then straight out to her trunk's face, towards the middle.
+  const th = th0 + d * smooth(Math.min(1, f / 0.85));
   const c = Math.cos(th);
   const n = Math.sin(th);
   const rect = Math.min(Math.abs(c) > 1e-9 ? ax / Math.abs(c) : Infinity, Math.abs(n) > 1e-9 ? az / Math.abs(n) : Infinity);
   // Out of the cell she first flies on straight away from the comb (south), then turns round it.
-  const away = 0.8 * L * Math.sin(Math.PI * Math.min(1, f / 0.4));
-  const rr = Math.max(r0 + (r1 - r0) * k, rect) + away;
+  const away = 0.4 * L * Math.sin(Math.PI * Math.min(1, f / 0.3));
+  const rr = Math.max(r0 + (r1 - r0) * k * k, rect) + away;
   let x = P.x + c * rr;
   let z = P.z + n * rr;
   // Its end may be on the comb itself (her face, with no trunk): the last stretch straight in to it.

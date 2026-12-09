@@ -554,3 +554,46 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `node tools/rendimiento-nave.mjs --url http://localhost:<puerto>/` (vistas «centro» y «borde-tunel»); en vivo
   `codeshipS3.putAt(9000, 0, 8361)` y `codeshipS3.look(3.14, -0.9)` (Sagitario A\* desde el borde del túnel sur).
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-09 — T36 murales-sol (D15–D17, PR #94)
+
+- **Rama / worktree:** `murales-sol` en `../codeship-murales-sol`, PR #94 hacia `integracion`, sin fusionar.
+- **Hecho:** planetas a escala ^0,5 (Mercurio 9°, Júpiter 49° de diámetro desde el centro), sin borde, en órbitas de 22°
+  a 120° del vértice (Saturno cruza el lago, Urano y Neptuno debajo) con su hilo (`orbitPoints`); el Sol a la mitad con
+  cinco historias en cuatro bandas (`SUN_STORIES`, dibujo `adapters/three/s3-sol-historias.ts`); las constelaciones
+  reales alrededor de Sagitario A\* (`data/constelaciones.ts`; líneas y órbitas en una malla, estrellas en una nube, nombres
+  en el lienzo de abajo). Cambio mínimo en `data/rombo.ts` (`SGR_A_NADIR.drawnDeg` 9 → 3,6) y en `s3-rombo.ts` (lienzo
+  1536², nombres, renderOrder de sus estrellas). Orden de dibujo: estrellas −3, hilos −2, murales −1, agua 0.
+- **Pendiente / preguntar a Berón:** si quiere sin anillos a Saturno («sin aro»: se dejaron por ser su forma); las
+  pinturas reales de dominio público (Bloch, Van Gogh, Tissot, Polénov, Millet) si algún día la red llega a Wikimedia;
+  Sagitario A\* a 3,6° se ve algo grumoso (la malla de abajo tiene 36 filas por cara: más filas cerca de la punta lo
+  afinarían). Las bandas cian de las estaciones (no es de esta tarea) siguen cruzando la vista desde los bordes de túnel.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/muros-nave.test.ts src/modules/aerial-sanctuary/data/constelaciones.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts`;
+  en vivo `codeshipS3.putAt(9000, 0, 8900)`, `look(3.14, 1.35)` (el Sol); `putAt(9000, 0, 8361)`, `look(3.14, -0.9)`
+  (Sagitario A\* y las constelaciones); en horizontal `putAt(9150, 0, 9000)`, `look(1.45, 0)` (Saturno y las órbitas).
+- **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-09 — T37 arboles-s3 (D19, D20, D24, PR #95)
+
+- **Rama / worktree:** `arboles-s3` en `../codeship-arboles-s3`, PR #95 hacia `integracion`, sin fusionar.
+- **Hecho:** los siete árboles colosales son cedros del Líbano (`data/arboles-colosales.ts` `CEDRO`, con fuentes; antes
+  `GLICINIA`): a 320 m del centro (`montana.ts` `TREE_SPOTS`, `treeSpot`, `TREE_RADIUS_M`; `TRAINING_TOWERS` ya no
+  lleva `at`), con un hueco al sur; tronco con tres guías hasta 8 m del techo, cinco pisos de brazos horizontales, una
+  placa plana del follaje por rama, raíces largas bajo el agua (raíz principal sólida). Se dibujan en negro con reflejos
+  plateados por cara (`s3-giant-trees.ts`, `WOOD_SHADES`; se probó todo plata en vivo y se descartó). Las perchas están en
+  lo desnudo de los brazos y los nidos, bajo ellos. Coste: de 333–493 k triángulos a ~67 k (rendimiento-nave.md §T37).
+- **Cambios mínimos fuera de lo mío:** `aerial-sanctuary.ts` (quitada la llamada a `giantTrees.update`, ya no hay
+  racimos), `tools/rendimiento-nave.mjs` (vista «arbol» en el cedro de Ciencias nuevo), textos de glicinia en
+  `maestros.ts` (data y application) y en la lección `abe-flor` (`abeja-lecciones.ts`: dibujar un cedro),
+  `pupa-abeja.test.ts` (ver abajo). `src/s3-abeja.ts` no se tocó: `troncoDeReposo` funciona con los cedros.
+- **Para T25:** la bajada de la abeja desde la celda de hoy (a 558 m) pasa por la altura de las copas (desde 215 m hasta
+  r = 120 m del centro). En `pupa-abeja.test.ts`, la bajada solo se comprueba contra los troncos. Con el panal a 90 m,
+  bajo todas las copas, hay que volver a comprobarla contra los árboles enteros (`pts` en vez de `trunks`).
+- **Para Berón:** los cedros no tienen flores. La abeja todavía «poliniza las glicinias» en su jornada
+  (`domain/abeja-miembro.ts`, «polinizar»), en la lección `abe-polinizar` y en pupa-abeja.md. Hay que decidir qué
+  poliniza ahora (en la nave ya no hay flores). Pueden ir en los cedros las plantas del Carbonífero (lo que propuso T35).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/arboles-colosales.test.ts
+  src/modules/aerial-sanctuary/data/montana.test.ts src/adapters/three/rendimiento-nave.test.ts`; en vivo, la abeja en
+  el tronco: `codeshipS3.abeja.abejas = [{ n: 1, nacido: 0, lecciones: [] }]` y `setHour(13)`; los maestros posados:
+  `setHour(21.75)`.
+- **Procesos:** ninguno corriendo.

@@ -34,8 +34,8 @@ en *A. mellifera* (Winston 1987, *The Biology of the Honey Bee*); en *A. cerana*
    operculada al día 8 (su opérculo es translúcido para ver la pupa); la pupa tumbada con la cabeza hacia el opérculo.
 2. **Emergencia**: roe el opérculo desde dentro (real, Winston 1987), **sale por la boca** a lo largo de su eje (hacia
    el sur), sigue un poco hacia fuera y **rodea el panal** a media abeja de su caja (en planta) hasta el **tronco** donde
-   reposa (T38, D20; `bajadaAbeja` con su fin), siempre bajando y a más de 40 m de aire de troncos, ramas, hojas y
-   racimos de los demás árboles colosales (`PUPA_RULES.treeClear`, prueba). Sin árboles, acaba en la cara del panal, donde
+   reposa (T38, D20; `bajadaAbeja` con su fin), siempre bajando y a más de 40 m de aire de troncos, brazos y follaje de
+   los demás árboles colosales (los cedros de T37) (`PUPA_RULES.treeClear`, prueba). Sin árboles, acaba en la cara del panal, donde
    duerme. Una obrera recién nacida no vuela hasta sus vuelos de orientación: ficción.
 3. Al posarse es **miembro del santuario** (aviso «Ha nacido la abeja gigante n.º 1…»). La celda queda **vacía una hora
    real** y la reina pone otro huevo (como el globo del pulpo); la etiqueta dice cuánto falta.
@@ -105,9 +105,9 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
   (Kirk 2006, *A Colour Guide to Pollen Loads of the Honey Bee*); arriba y fuera, **miel operculada** con cera blanca. En la
   cara norte, lo mismo con una celda limpia en el centro.
 - **Visible desde la entrada** (D13; prueba con los sólidos y la madera de los árboles, rayo desde los ojos al borde de
-  cada túnel hasta la boca de cada celda de la cara sur): desde la **compuerta sur, el 100 %** de la cara con la celda de
-  cría; desde la **suroeste, el 100 %**; desde la **sureste, el 47 %**: el tronco del árbol de Ciencias (≈ (71, −402) del
-  centro) tapa la mitad, la celda de cría incluida. T37 mueve los árboles: si sigue tapando, se dirá ahí.
+  cada túnel hasta la boca de cada celda de la cara sur): con los cedros de T37 (a 320 m, con su hueco al sur), **desde
+  las tres compuertas se ve el 100 %** de la cara, con la celda de cría. (Con los árboles de antes, desde la sureste el
+  tronco del árbol de Ciencias tapaba la mitad.)
 - **Aire alrededor**: nada del campus, de la tarima ni de la escuela de los maestros a menos de 8 m de su caja; su borde
   de abajo a 27 m sobre la tarima (lo más alto de la escuela debajo, 15 m); los árboles colosales a más de 40 m (prueba).
 - **El posadero**: una tarima en el centro de la tarima del centro, bajo el panal, tan ancha como la postura de sus patas
@@ -214,8 +214,8 @@ primera lección. Capturas arriba.
 **2026-12-09 (T25)**: la celda pasa a ser **un panal real de cera semitransparente**: dos caras de celdas hexagonales
 (19 en cada una) con la miel operculada arriba, un anillo de polen de colores y, en el centro de la cara que mira a las
 compuertas, **la celda de cría a 90 m** sobre el lago, con la abeja dentro (huevo, larva, pupa y adulta; su opérculo
-deja verla). Se ve al salir del túnel de la compuerta sur y de la suroeste; desde la sureste, el tronco del árbol de
-Ciencias tapa la mitad (T37 está moviendo los árboles). Al nacer sale por la boca de su celda, rodea el panal y va a
+deja verla). Se ve entero al salir del túnel de cualquiera de las tres compuertas (con los cedros nuevos de T37, que
+dejan libre el sur). Al nacer sale por la boca de su celda, rodea el panal y va a
 agarrarse al tronco del árbol colosal más cercano; de noche duerme agarrada a la cara del panal, junto a su celda, y
 cuando vuela entre el tronco y el panal lo rodea. Capturas arriba.
 

@@ -3,6 +3,10 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-09
+
+- **Recorrido PX-48**: la tarjeta del puesto 13 acepta a quien lo dirija hoy (los puestos rotan desde T26).
+
 ## 2026-12-08
 
 - **Los maestros, libres fuera de la montaña (T26, D1 y D7)**: su forma humana es un hechizo que deshacen al salir por una

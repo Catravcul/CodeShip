@@ -96,10 +96,11 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
 - **Al pie de los muros, agua** (`SHORE`, la franja de 600 m del centro al muro; sin muelles desde D14): el andén de roca se retiró (2026-11-28,
   «he visto que quedó en anillos de tierra en el borde la pirámide, quitarlo»); solo los muelles de las compuertas. Sin
   fauna ni plantas.
-- **Tarima del centro** (`CENTRE_DECK`, D18, T35): sin isla; lo imprescindible que vivía en ella flota en el lago como
-  una tarima de madera: el posadero de la abeja, las tablas a su alrededor (antes su jardín de hierba) y la escuela de los
-  maestros con su pasillo (~210 × 200 m), con su estación de alfombras en el borde sur (vuela a cualquier estación).
-  Retirado con la isla: su hierba, las ~410 plantas del Carbonífero y su bosque en Áreas, y su estación.
+- **El centro, despejado** (D34, T43; Berón 2026-12-09: «no recuerdo haber pedido que den clases en una tarima de la
+  isla; se supone que ya tenemos un piso de clase»): sin isla (D18) ni la tarima de madera que T35 dejó flotando en su
+  lugar (el posadero de la abeja, sus tablas y la escuela de los maestros, ~210 × 200 m, con su estación de alfombras).
+  Bajo el panal, solo el lago. Su área del Mapa es la del panal, y su «Ir» lleva al mirador del borde del túnel sur
+  (`PUPA_POINT`). Los maestros dan clase en el aula del campus (cima de Ciencias) y viven en las ramas de los cedros.
 - **Retirado (D18): Isla central** (`ISLE`, área `entrenamiento:isla`): una isla artificial redonda de 280 m de radio alrededor de la
   pupa, al nivel del lago, hecha de franjas de **hierba** de 8 m (2026-11-28: «debería ser de hierba no?»): el suelo de los insectos gigantes con sus colonias, las
   plantas en seis anillos, el bosque del Carbonífero más espeso y el criadero ([santuario3-estructura.md](santuario3-estructura.md)
@@ -444,29 +445,33 @@ santuario 1 y los dos del entrenamiento, `TRAINING_TOWERS`) son **árboles, no e
   tabular** de adulto: el piso de arriba casi tan ancho como el de abajo hacia el centro, donde el techo lo deja; las
   guías llegan a **8 m del techo**. Bloques de distintos tamaños, cada uno girado (como el `CubeTree.cs` de Cold
   Sanctuary).
-- **Sin hojas ni flores**: el follaje solo se sugiere con **una placa plana por rama** (~180 por árbol), verde glauco
-  plateado (las agujas reales van de verde claro a verde glauco): vistas desde abajo contra el espacio oscuro son las
-  nubes que dibujan las ramas. Sin ellas, los brazos desnudos no se leían como cedro.
+- **Sin hojas ni flores, desnudos** (D32, T43; Berón 2026-12-09: «parece que los árboles tienen hojas, quítalas, pues
+  cubren mucho la vista; debemos ser capaces de ver árboles con muchas ramas y a la vez que dejen espacio para ver a
+  través de ellos»): fuera las placas planas del follaje de T37 (una por rama, plateadas). En su lugar, las **ramas de
+  segundo orden** del cedro real, densas y en un plano horizontal: cada rama (ahora un solo bloque) lleva **dos ramillas**
+  finas (0,7 m) a ~50° hacia delante, alternas (`CEDRO.twigs`), y los brazos van en bloques algo más largos. Desde abajo,
+  la madera de la copa tapa ~37 % de su planta (con las placas, ~76 %): se ve el cielo y los murales entre las ramas.
 - **Color: madera negra con reflejos plateados** (`s3-giant-trees.ts` `WOOD_SHADES`): la corteza real es gris oscura a
   pardo negruzca; cada cara de un bloque toma su tono de hacia dónde mira (arriba, plata; a los lados, la corteza
-  oscura; debajo, casi negro), en Lambert, sin reflejos calculados. Se probó todo plateado (en vivo): madera y placas se
-  funden en una masa gris y se pierden los pisos; el negro se recorta sobre el espacio y los murales.
+  oscura; debajo, casi negro), en Lambert, sin reflejos calculados. Se probó todo plateado (en vivo, T37): se fundía en
+  una masa gris y se perdían los pisos; el negro se recorta sobre el espacio y los murales.
 - **Raíces: un árbol invertido** (`CEDRO.roots`): bajo el agua transparente, la raíz principal baja hasta ~0,75 de la
   altura (−400 a −460 m) y de ella salen **cuatro pisos de raíces largas y horizontales** (cinco por piso, con raíces
   laterales), el espejo aproximado de la copa, sin pasar de las caras de abajo. Ficción (D19).
 - **Lo que cuelga de cada árbol**: sus sólidos (el tronco y la raíz principal, también bajo el agua: se nada
   alrededor), su **estación del pie** sobre una raíz a ras del agua («Raíz de …», `entrenamiento:<torre>:pie`), con la que
   se vuela a cualquier estación (los pisos del muro de su edificio la tienen enlazada: las alfombras siguen llegando a
-  sus puestos), y las **perchas** y nidos: cada brazo ancho y plano da una percha cada 8 m donde ninguna placa la toca
-  ni la tapa (`CEDRO.perch`, ~95–115 por árbol, ~740 en los siete; `plantas-nave.ts` `branchPerches`, `branchPerchOf`, `nestSites`): los
-  maestros descansan y duermen **posados en las ramas** de los cedros cercanos a su escuela (`perchasDe`), y las sociales
-  en nidos bajo los brazos. Los pisos y la cima siguen en los muros (no dependen del sitio del árbol).
+  sus puestos), y las **perchas** y nidos: cada brazo ancho y plano da una percha cada 8 m donde no pasa una rama o
+  ramilla por encima (`CEDRO.perch`, ~2 300 en los siete desde T43; `plantas-nave.ts` `branchPerches`, `branchPerchOf`,
+  `nestSites`): los maestros viven **en las ramas** de los cedros (cada uno hacia su lado de la nave: `perchasDe`):
+  duermen, comen, entrenan, hacen el yoga y descansan en ellas, y las sociales duermen en nidos bajo los brazos. Los pisos y la cima siguen en los muros (no dependen del sitio del árbol).
 - **La abeja** (T38, D20) reposa agarrada al tronco del cedro más cercano al centro (`troncoDeReposo` en
   `src/s3-abeja.ts`, sin cambios: usa `split` y `trunkWidth` del cedro), a ras del agua, cabeza arriba.
-- **Coste** (T37, [rendimiento-nave.md](rendimiento-nave.md) §T37): ~9 500 triángulos por árbol (madera ~7 300, placas
-  ~2 200) y dos llamadas de dibujo; antes, las glicinias costaban 333 000–493 000 triángulos y 15–22 llamadas.
+- **Coste** ([rendimiento-nave.md](rendimiento-nave.md) §T43): ~8 400 triángulos por árbol (las ramillas sin sus dos
+  tapas) y una llamada de dibujo: los siete, 58 600 triángulos y 7 llamadas (con las placas de T37, 66 800 y 14; antes,
+  las glicinias, 333 000–493 000 y 15–22).
 
-![Un cedro entero y sus raíces bajo el agua transparente](../screenshots/s3t37-cedro-raices.png) ![La mantis maestra posada en un brazo de un cedro](../screenshots/s3t37-maestro-rama.png) ![Desde la compuerta sur hacia el centro](../screenshots/s3t37-entrada.png)
+![Un cedro sin hojas (D32): muchas ramas, y se ve a través](../screenshots/s3t43-cedro-sin-hojas.png) ![Un cedro entero y sus raíces bajo el agua transparente](../screenshots/s3t37-cedro-raices.png) ![La mantis maestra posada en un brazo de un cedro](../screenshots/s3t37-maestro-rama.png) ![Desde la compuerta sur hacia el centro](../screenshots/s3t37-entrada.png)
 
 **Los pisos nacen de los muros** (`data/pisos-pared.ts`; regla E2 en el santuario 3): `buildTowers` acepta un colocador
 (`FloorPlacer`) que pone cada piso, en vez de en la cara de su tronco, en la del muro: su centro, su altura y el lado al
@@ -574,8 +579,8 @@ El mismo código del santuario 1 (`carpetRoute`, `ui/carpet-stations.ts`, `adapt
 
 ## Fauna dentro y fuera
 
-- **Dentro** (T35: sin isla; desde D7 solo los maestros, con su escuela en la tarima del centro y sus ramas en los árboles
-  colosales; lo de abajo es historia): los insectos gigantes de Gilgit-Baltistán ×400 (`airBiome`, geometría
+- **Dentro** (T35: sin isla; desde D7 solo los maestros, que desde D34 viven en las ramas de los árboles colosales y dan
+  clase en el aula del campus; sin la flora del Carbonífero desde D33; lo de abajo es historia): los insectos gigantes de Gilgit-Baltistán ×400 (`airBiome`, geometría
   `hallGeo`: cada zona de la isla de fuera es el tramo del anillo de la isla central en su dirección), el bosque del
   Carbonífero con sus gigantes ([carbonifero.md](carbonifero.md)), las larvas en el lago alrededor de la isla
   ([larvas-lago.md](larvas-lago.md)) y la pupa en su centro. Las colonias (colmenas, nidos, hormigueros y sus obreras) en

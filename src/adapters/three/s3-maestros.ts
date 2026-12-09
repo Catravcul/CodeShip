@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { EscuelaPlan, Puesto } from "@modules/aerial-sanctuary/data/maestros";
+import type { MaestrosPlan } from "@modules/aerial-sanctuary/data/maestros";
 import { Maestros, cadaCuantosFotogramas, type Alumna, type Hace, type Perchas } from "@modules/aerial-sanctuary/application/maestros";
 import { poseTarea, type TareaId } from "@modules/fauna/data/morfologia/insecto-humano-tareas";
 import { PoolMorfologico } from "./morfologia-instancias";
@@ -9,9 +9,9 @@ import { pose } from "@modules/fauna/data/morfologia/gestos";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 
 /**
- * LOS MAESTROS Y SU ESCUELA EN LA NAVE (T11, docs/design/maestros-s3.md). La escuela: sus muebles a la medida de cada
- * maestro (esterilla, mesa y taburete con sus patas, pizarra en su caballete, la carga de entrenar) en una sola malla
- * instanciada (una llamada). Los maestros: insecto-humanos con su esqueleto de bloques (morfologia-instancias.ts), en dos
+ * LOS MAESTROS EN LA NAVE (T11, docs/design/maestros-s3.md). Sin escuela desde D34 (T43: sin tarima en el centro; viven
+ * en las ramas de los cedros y dan clase en el aula del campus): los nidos de las sociales, colgados bajo sus horquillas,
+ * en una sola malla instanciada (una llamada). Los maestros: insecto-humanos con su esqueleto de bloques (morfologia-instancias.ts), en dos
  * mallas instanciadas para todos; cada pose (tarea e instante redondeado) se calcula una vez y se guarda, y a lo sumo
  * `NUEVAS` nuevas por fotograma (los demás repiten la suya: el móvil no se para).
  * D7: fuera de la montaña (su tiempo libre, la clase de elementales sobre el mar) se dibujan con las islas, con la forma
@@ -54,7 +54,7 @@ export class S3Maestros {
   /** Lo más cerca de la cámara que se dibujó uno (m, sin su talla). */
   private cercaCam = 0;
 
-  constructor(parent: THREE.Object3D, ui: HTMLElement, readonly plan: EscuelaPlan, perchas: Map<string, Perchas>, islas: THREE.Object3D = parent) {
+  constructor(parent: THREE.Object3D, ui: HTMLElement, readonly plan: MaestrosPlan, perchas: Map<string, Perchas>, islas: THREE.Object3D = parent) {
     this.root.name = "maestros";
     this.vida = new Maestros(plan, perchas);
     let opacos = 0;
@@ -65,7 +65,7 @@ export class S3Maestros {
       opacos += p.m.esqueleto.length - n;
     }
     this.pool = new PoolMorfologico("maestros", opacos + 8, alas + 8);
-    this.root.add(this.pool.opacos, this.pool.alas, escuela(plan, perchas));
+    this.root.add(this.pool.opacos, this.pool.alas, nidos(plan, perchas));
     parent.add(this.root);
     this.efectos = new HechizoEfectos(this.root);
     // Fuera: la forma de su especie (más bloques que la humana no tiene: sin brazos ni manos).
@@ -159,47 +159,10 @@ export class S3Maestros {
   }
 }
 
-/** Los muebles de la escuela, a la medida de cada maestro: una malla instanciada con su color por instancia. */
-function escuela(P: EscuelaPlan, perchas: Map<string, Perchas>): THREE.InstancedMesh {
+/** Los nidos de las sociales: una malla instanciada con su color por instancia. */
+function nidos(P: MaestrosPlan, perchas: Map<string, Perchas>): THREE.InstancedMesh {
   const cajas: { x: number; y: number; z: number; w: number; h: number; d: number; c: number }[] = [];
   const caja = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number, c: number) => cajas.push({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: (z0 + z1) / 2, w: x1 - x0, h: y1 - y0, d: z1 - z0, c });
-  const y = P.y;
-  const MADERA = 0x9a6b3f;
-  const OSCURA = 0x5b3a22;
-  const patas = (r: { x0: number; x1: number; z0: number; z1: number }, alto: number, g: number, c: number) => {
-    for (const [px, pz] of [[r.x0, r.z0], [r.x1 - g, r.z0], [r.x0, r.z1 - g], [r.x1 - g, r.z1 - g]]) caja(px!, px! + g, y, y + alto, pz!, pz! + g, c);
-  };
-  const colores = [0x7a5cc8, 0x3f9b8a, 0xc8655a, 0x5a86c8, 0xc8a23f, 0x8ab85a];
-  P.puestos.forEach((p: Puesto, i) => {
-    const k = p.k;
-    // La esterilla (6 mm a escala, a lo sumo 12 cm), de color.
-    const E = p.esterilla;
-    caja(E.x0, E.x1, y, y + Math.min(0.12, 0.006 * k + 0.02), E.z0, E.z1, colores[i % colores.length]!);
-    // La mesa: su tablero y cuatro patas.
-    const M = p.mesa;
-    const tab = 0.04 * k;
-    caja(M.x0, M.x1, y + M.alto - tab, y + M.alto, M.z0, M.z1, MADERA);
-    patas(M, M.alto - tab, 0.05 * k, OSCURA);
-    // Un plato con su comida sobre la mesa.
-    caja((M.x0 + M.x1) / 2 - 0.12 * k, (M.x0 + M.x1) / 2 + 0.12 * k, y + M.alto, y + M.alto + 0.02 * k, (M.z0 + M.z1) / 2 - 0.12 * k, (M.z0 + M.z1) / 2 + 0.12 * k, 0xf2efe6);
-    caja((M.x0 + M.x1) / 2 - 0.07 * k, (M.x0 + M.x1) / 2 + 0.07 * k, y + M.alto + 0.02 * k, y + M.alto + 0.05 * k, (M.z0 + M.z1) / 2 - 0.07 * k, (M.z0 + M.z1) / 2 + 0.07 * k, 0xe0a030);
-    // El taburete: su asiento y cuatro patas.
-    const T = p.taburete;
-    caja(T.x0, T.x1, y + T.alto - 0.04 * k, y + T.alto, T.z0, T.z1, MADERA);
-    patas(T, T.alto - 0.04 * k, 0.04 * k, OSCURA);
-    // La pizarra en su caballete: el marco, la pizarra verde y dos patas.
-    const Z = p.pizarra;
-    const w = Z.ancho / 2;
-    caja(Z.x - w - 0.04 * k, Z.x + w + 0.04 * k, Z.y0 - 0.04 * k, Z.y0 + Z.alto + 0.04 * k, Z.z, Z.z + Z.grueso, OSCURA);
-    caja(Z.x - w, Z.x + w, Z.y0, Z.y0 + Z.alto, Z.z - 0.01 * k, Z.z, 0x2f5a46);
-    // Lo escrito: tres renglones de tiza.
-    for (let r = 0; r < 3; r++) caja(Z.x - w * 0.8, Z.x + w * (0.2 + 0.2 * r), Z.y0 + Z.alto * (0.7 - 0.2 * r), Z.y0 + Z.alto * (0.7 - 0.2 * r) + 0.02 * k, Z.z - 0.015 * k, Z.z - 0.01 * k, 0xeeeeea);
-    for (const sx of [-1, 1]) caja(Z.x + sx * w - 0.03 * k, Z.x + sx * w + 0.03 * k, y, Z.y0, Z.z, Z.z + Z.grueso, OSCURA);
-    // La carga de entrenar: una pesa rusa (cuerpo y asa).
-    const C = p.carga;
-    caja(C.x - C.lado / 2, C.x + C.lado / 2, y, y + C.lado, C.z - C.lado / 2, C.z + C.lado / 2, 0x3a3d42);
-    caja(C.x - C.lado * 0.3, C.x + C.lado * 0.3, y + C.lado, y + C.lado * 1.3, C.z - C.lado * 0.08, C.z + C.lado * 0.08, 0x6a6e75);
-  });
   // Los nidos de las sociales, colgados bajo su horquilla: un capullo de cera (abejas), de papel (avispón) o de agujas
   // y tierra (hormiga), de su tamaño, donde duermen acurrucadas (application/maestros.ts).
   const NIDO: Record<string, number> = { abeja: 0xd9b25a, abejorro: 0xc9a050, avispon: 0xb8ab94, hormiga: 0x8a6a40 };
@@ -217,7 +180,7 @@ function escuela(P: EscuelaPlan, perchas: Map<string, Perchas>): THREE.Instanced
     });
   }
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }), cajas.length);
-  mesh.name = "escuela-maestros";
+  mesh.name = "nidos-maestros";
   const m4 = new THREE.Matrix4();
   const col = new THREE.Color();
   cajas.forEach((b, i) => {

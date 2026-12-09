@@ -685,3 +685,36 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   en vivo `codeshipS3.putAt(9000, 0, 8361)`, `look(3.14, -0.8)` (el sistema solar abajo) y `putAt(9230, 0, 8810)`,
   `look(2.27, 0.95)` (Sagitario A\* y las constelaciones); un mural de cerca: `putAt(9200, -350, 9050)`, `look(-2.34, -0.73)` (la Tierra).
 - **Procesos:** ninguno corriendo (vite 5218 parado).
+
+## Relevo 2026-12-09 — T43 centro-despejado (D32, D33, D34, PR #101)
+
+- **Rama / worktree:** `centro-despejado` en `../codeship-centro-despejado`, PR #101 hacia `integracion`, sin fusionar
+  (lleva fusionada `integracion` con T40 y T42).
+- **Hecho:** D32: los cedros sin placas del follaje; cada rama un solo bloque con dos ramillas finas (`CEDRO.twigs`,
+  `kind: "ramilla"`, dibujadas sin sus dos tapas); los brazos en bloques algo más largos. Desde abajo la madera tapa
+  ~37 % de la copa (con placas ~76 %); 58 600 triángulos y 7 llamadas los siete (antes 66 800 y 14). Las perchas: donde
+  no pasa una rama o ramilla por encima (~2 300; antes ~740). D33: fuera de `s3-biome.ts` la escena `CarbonScene`, la
+  cadena del Carbonífero y la de las plantas de la nave (`life`): el tablón del criadero cuenta solo a los maestros (su
+  fecha, la de la estación de la nave); la mesa de campo lee la cadena real de fuera (daba lo mismo: todo cerrado). Sus
+  datos siguen (`carbonifero.ts`, `plantas-nave.ts`, `naveVida`, `carbonBiome`). D34: fuera la tarima del centro, su
+  estación, el posadero, sus tablas y la escuela (`CENTRE_DECK`, `PUPA_GARDEN_AREA`, `escuelaPlan`, `buildEscuela`).
+  `PUPA_AREA` queda como el área del panal (centrada en él; `pupaOfArea` y `PupaPlan` sin cambios de forma, para
+  `s3-abeja.ts`) y su punto `PUPA_POINT` es el mirador del borde del túnel sur.
+- **El piso de clase existe:** el aula del campus (`entrenamiento:aulas`, `CAMPUS_IN_S1.aulas`), en la cima de Ciencias
+  (el piso de los castillos, muro oeste, 30 m). `application/sitio-aula.ts` da a cada maestro un sitio libre del aula y su
+  camino a talla humana (vuelan a la estación de la cima, se encogen y entran, como en su puesto). En la jornada
+  (`application/maestros.ts`): clase y «sin turno» en el aula; comer, entrenar y yoga en su rama (a su tamaño, siempre
+  volando: ya no andan); enseñan a la abeja junto a su tronco (`MaestrosPlan.abeja`, de `troncoDeReposo` en `s3-biome.ts`).
+- **Para Berón:** si quiere también el yoga, las comidas o el entrenamiento de los maestros en pisos (sala de yoga,
+  restaurante, gimnasio) en vez de en sus ramas. El aula es pequeña: 17 a talla humana caben de pie a 1,1 m, apretados.
+- **Para T44:** la abeja no depende de ninguna tarima: nace del panal y va al tronco (`bajadaAbeja`, sin tocar). Su
+  etiqueta de etapa sale cerca del panal (`s3-abeja.ts` `underCell`) o nadando bajo él; ya no hay posadero donde estar.
+  El maestro de su lección se cierne ante ella en su tronco (`Maestros.clase`); si T44 quita las lecciones, eso se va.
+  `PupaPlan.gallery/galleryY/island` son ya solo una huella (el centro y el nivel del lago).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/arboles-colosales.test.ts
+  src/modules/aerial-sanctuary/application/sitio-aula.test.ts src/modules/aerial-sanctuary/application/maestros.test.ts
+  src/modules/aerial-sanctuary/data/pupa-abeja.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts
+  src/adapters/three/rendimiento-nave.test.ts`; PX-51; en vivo `codeshipS3.placeAt("entrenamiento:pupa:mirador")`,
+  `look(3.14, 0.25)` (el centro desde la entrada); `putAt(9000, 0, 8600)`, `look(-2.2, 0.6)` (un cedro desde el lago);
+  `setHour(16.2)` y, al minuto, el aula (`entrenamiento:aulas`).
+- **Procesos:** ninguno corriendo (vite 5219 parado).

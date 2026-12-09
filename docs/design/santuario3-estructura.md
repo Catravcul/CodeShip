@@ -23,13 +23,13 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
 └─ Isla de las alturas (montaña maciza):        │  residencia, donde se duerme) y el piso especial (norte, oeste)
    flora y fauna reales a tamaño real,          ├─ Al pie de los muros, agua (sin fauna)
    cabaña con censo y mesa de campo,            ├─ 7 árboles colosales (5 del santuario 1 + 2 de entrenamiento): cedros
-   3 compuertas-portal, cara sur ── «Entrar» ──►│  a 320 m del centro, pisos de ramas, negros, raíces en el lago
+   3 compuertas-portal, cara sur ── «Entrar» ──►│  a 320 m del centro, pisos de ramas sin hojas (D32), negros, raíces en el lago
                                                 ├─ Lago: toda la mitad de abajo, agua transparente (D23)
                                                 ├─ Túneles (48 m, con luces) de las 3 compuertas («Salir»), sin muelle: estación de alfombras al borde (D14)
-                                                └─ Sin isla (D18): una tarima de madera flota en el centro con el posadero
-                                                   de la abeja (centro libre, 45 m) y, al norte, la Escuela de los maestros (los
-                                                   insectos gigantes, encargados de los puestos); su estación de alfombras al sur;
-                                                   encima, su panal flota en el eje a 90 m, de cara a las compuertas
+                                                └─ Sin isla (D18) ni tarima (D34): en el centro, solo el lago; encima, el panal
+                                                   de la abeja flota en el eje a 90 m, de cara a las compuertas. Los maestros
+                                                   viven en las ramas de los cedros y dan clase en el aula del campus (cima de
+                                                   Ciencias), a talla humana
 ```
 
 ## §1 Fuera: islas y la montaña
@@ -68,7 +68,7 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 | **El Sol en la punta de abajo, con las historias de Jesús** (D2, T24; D15, T36; D31, T42) | En la punta de abajo, bajo el agua (D31; hasta T36 en la cima). Fuera de la regla: **la mitad que antes** (24,5° desde el centro), sin corona ni marco, sobre el fondo común; en cuatro bandas como Júpiter (`SUN_STORIES`): **Cristo cura a la gente** (Jn 5), **el buen samaritano** (Lc 10) y **Zaqueo** (Lc 19), **«el que esté libre de pecado…»** (Jn 8: Jesús protege a la mujer; la tradición popular la une a María Magdalena) y **Jesús cuenta la parábola del sembrador** (Mt 13): **ficción, composición nuestra** con pinturas de dominio público de referencia (Bloch, Van Gogh, Tissot, Polénov, Millet). La meta del santuario, de Berón: «que protejan y cuiden y nutran a las mujeres, hombres, animales, insectos, agua, ciencia y plantas» | 2026-12-08 «el Sol, con Cristo curando a la gente»; 2026-12-09 «quizás la mitad… varias historias por fila» | inventario §3, `muros-nave.test.ts`; captura `s3t36-sol-historias.png` |
 | **Luz ambiental** | La misma de arriba y de abajo (hemisférica casi blanca ×2,4, sol casi apagado), sin focos visibles ni sombras, también bajo el agua (`lightHollow`) | 2026-11-28 «luz de todas direcciones… se ve todo claro» | revisión en vivo |
 | **Agua transparente: toda la mitad de abajo** (D23, T35) | El lago llena la mitad de abajo (`lakeWaters`: capas que no salen de las caras) y se ve a través: sus muros y caras de espacio, su punta con el Sol (D31); se nada hasta abajo y se vuelve al borde del túnel; bajo el agua la vista «claro» (`buildS1Scene` `sea.clear`: desde D31 una película verde azulada oscura y fina, 0x3d8fa6 al 16 %, para que la noche siga oscura y los murales no pierdan su color) | 2026-11-28 «se supone que sería transparente»; 2026-12-09 «agua transparente… una regla de los sanctuarys es que sean autosustentables» | `rombo.test.ts`, `walk.test.ts`; PX-51 |
-| **Tarima del centro** (`CENTRE_DECK`, `entrenamiento:centro`; T35) | Sin isla (D18): una tarima de madera que flota en el centro con el posadero de la abeja, las tablas a su alrededor y la escuela de los maestros con su pasillo; su estación de alfombras en el borde sur (vuela a cualquier estación). La isla de hierba, sus plantas y su estación: §11 | 2026-12-09 «quita la isla de modo que es más fácil ver las paredes y punta de abajo» | inventario §3, §7; `montana.test.ts`, `pupa-abeja.test.ts` |
+| **El centro, despejado** (D18, T35; D34, T43) | Sin isla ni tarima: bajo el panal, solo el lago transparente. La isla de hierba con sus plantas y su estación, y la tarima del centro de T35 con su estación, el posadero de la abeja y la escuela de los maestros: §11 | 2026-12-09 «quita la isla…»; «no recuerdo haber pedido que den clases en una tarima de la isla; se supone que ya tenemos un piso de clase» | inventario §3, §7, §11; `montana.test.ts`, `pupa-abeja.test.ts` |
 | Caídas | Dentro, sin límite (de un piso al de abajo o al agua; del borde de un túnel al lago) | 2026-11-26 E13 | `caidas.test.ts`, `rombo.test.ts` |
 
 ## §4 Árboles colosales y pisos de los muros
@@ -77,8 +77,10 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
   (Servicios, Entrenamiento, Ciencias, Producción, Árbol de los Campos) y los dos del entrenamiento (`TRAINING_TOWERS`),
   a la **mitad del radio de la base** (320 m, `TREE_SPOTS`) con un hueco al sur que deja ver el centro desde las
   compuertas, cada uno un **árbol y no un edificio** (`FloorPlacer.bare`): tronco columnar de bloques girados que se abre
-  en tres guías hasta **8 m del techo**, cinco **pisos de brazos horizontales** y copa tabular, **sin hojas ni flores**
-  (una placa plana del follaje por rama), **madera negra con reflejos plateados** y **raíces largas** bajo el agua
+  en tres guías hasta **8 m del techo**, cinco **pisos de brazos horizontales** y copa tabular, **sin hojas ni flores ni
+  placas del follaje** (D32, T43: «quítalas, pues cubren mucho la vista… árboles con muchas ramas y a la vez que dejen
+  espacio para ver a través»: en cada rama, ramillas finas en su plano; desde abajo la madera tapa ~37 % de la copa, con
+  las placas ~76 %), **madera negra con reflejos plateados** y **raíces largas** bajo el agua
   transparente, como un árbol invertido; su **estación del pie sobre una raíz** («Raíz de …») y las perchas de los
   maestros en sus brazos. Datos: `data/arboles-colosales.ts` (`CEDRO`, con fuentes) y `montana.ts` `colossalTrees`;
   dibujo: `adapters/three/s3-giant-trees.ts`; detalle en [montana-hueca.md](montana-hueca.md). Prueba: inventario §4,
@@ -110,7 +112,7 @@ Detalle de las salas: [santuario3-detalle.md](santuario3-detalle.md) (PX-49), [s
 
 - **De un piso** (también los de los muros y el piso especial): «Volar» a las estaciones de su edificio, la del pie de su
   árbol incluida.
-- **Entre edificios** (el borde de cada túnel de las compuertas, pies, la cima de Ciencias con la residencia, la tarima del centro; T35): «Volar» abre Áreas de la nave con sus filtros y vuela
+- **Entre edificios** (el borde de cada túnel de las compuertas, pies, la cima de Ciencias con la residencia; la de la tarima del centro se fue con ella, D34): «Volar» abre Áreas de la nave con sus filtros y vuela
   **directo**; rodean las columnas (`carpetRoute`, desvío por uno o dos puntos junto a ellas).
 - Prueba: inventario §6, `montana.test.ts` («cada vuelo… sin tocar nada ni el techo»). Coste: [montana-hueca.md](montana-hueca.md).
 
@@ -123,10 +125,9 @@ subidas 13°; miel operculada arriba, un anillo de polen y celdas limpias alrede
 nave con su celda de cría a 90 m** sobre el lago y **su cara sur hacia las compuertas**: se ve entero desde el borde del túnel
 de cada compuerta (con los cedros de T37). En
 esa celda vive una obrera de *Apis cerana* sus 19 días reales; al nacer sale por la boca, rodea el panal y va al tronco
-donde reposa agarrada (T38, D20: `bajadaAbeja` con su fin); duerme agarrada a la cara del panal. **El posadero**: en el
-centro libre (45 m, E16), una **tarima** de 0,18 m sobre la **tarima del centro** que flota en el lago, bajo el panal (sin
-isla desde T35, D18; alrededor, tablas, `PUPA_GARDEN_AREA`); allí le enseñan sus maestros; se llega con la alfombra de
-la tarima del centro y andando (con «Ir»).
+donde reposa agarrada (T38, D20: `bajadaAbeja` con su fin); duerme agarrada a la cara del panal. **Sin posadero ni tarima
+debajo** (D34, T43): bajo el panal, el lago; su área del Mapa es la del panal y su «Ir» lleva al **mirador**, el borde del
+túnel de la compuerta sur (`PUPA_POINT`); sus maestros le enseñan junto a su tronco, cerniéndose ante ella.
 **La abeja, miembro del santuario** como el pulpo del 1: su vida de obrera, 12 lecciones (botón «Enseñar a la abeja…»)
 y su jornada (vigilar, polinizar los árboles colosales, llevar cargas, bailar); se guarda en la partida. Ajuste «Duración
 del desarrollo de la abeja».
@@ -147,8 +148,10 @@ del santuario 1): por eso esta lista. Prueba: inventario §8, `larvas-lago.test.
 
 ## §9 Plantas: una percha para cada insecto
 
-**Retiradas con la isla (T35, D18, §11)**: estaban sobre su tierra; sus especies quedan en `data/plantas-nave.ts`
-(`NAVE_TREES`) y el sitio donde podrían volver (los cedros de T37, pisos de los muros), en el relevo. Desde D7 los únicos
+**Retiradas con la isla (T35, D18, §11)** y **la flora del Carbonífero, en espera de Berón** (D33, 2026-12-09: «no vamos
+a incorporar la flora carbonífera hasta próximo aviso»): solo sus datos (`data/plantas-nave.ts` `NAVE_TREES`,
+`data/carbonifero.ts`); ni en la escena ni en el censo de la nave (T43 quitó su escena y su cadena, y las plantas que el
+censo contaba sin dibujarse). Desde D7 los únicos
 insectos gigantes de la nave son los maestros, que se posan y duermen en las ramas de los árboles colosales (abajo,
 «Las ramas…»). Lo que había:
 
@@ -168,18 +171,18 @@ los cuatro lados de la isla con ≥ 15 % cada uno; el bosque con ≥ 40 árboles
 
 **Las ramas de los árboles colosales** (2026-12-07 «tendrán suficiente área en sus ramas para todos los insectos
 (posarse, hacer nidos)»; D19, 2026-12-09: «los insectos gigantes posados sobre las ramas»): cada brazo de los cedros de
-≥ 2,4 m de ancho y ≤ 35° de pendiente da una percha cada 8 m donde no la toca ni la tapa una placa del follaje
-(`plantas-nave.ts` `branchPerches`, ~740 en los siete árboles), y bajo los brazos gruesos, donde nace una rama, hay
+≥ 2,4 m de ancho y ≤ 35° de pendiente da una percha cada 8 m donde no pasa una rama o ramilla por encima
+(`plantas-nave.ts` `branchPerches`, ~2 300 en los siete árboles desde que no hay placas, T43), y bajo los brazos gruesos, donde nace una rama, hay
 sitios para nidos colgados (`nestSites`, ~400). `branchPerchOf(x, z, semilla)` da una de
 las más cercanas a un hogar (repartidas por la semilla); `perchOf` la da cuando una rama está más cerca que cualquier
-planta. Las plantas del Carbonífero **se quedan** (perchas bajas cerca de los que viven en el suelo, pedidas el 2026-11-28).
+planta. (Las plantas del Carbonífero, que se quedaban como perchas bajas, esperan desde D33.)
 
 ## §10 Fauna
 
 | Dónde | Qué | Prueba |
 |---|---|---|
-| Dentro (sin isla desde T35: su escuela en la tarima del centro, sus ramas en los árboles colosales) | **Solo los maestros** (D7, 2026-12-08 «en el santuario 3 solo existen los insectos gigantes maestros»): uno por insecto gigante real de Gilgit-Baltistán ×400 (los datos de la especie siguen en `data/bioma.ts`); de su cadena solo quedan las plantas (`naveVida`, para el censo) | inventario §10, §11; PX-51 |
-| **Los maestros** (T11, 2026-12-07 «son artificiales con inteligencia humana… son los maestros de sanctuary3») | Los 17 insectos gigantes, insecto-humanos artificiales, uno por especie: su materia (todas las lecciones del pulpo y la abeja tienen maestro), su **jornada** (duermen en las glicinias o en un nido colgado, desayunan, comen y cenan sentados, entrenan, yoga con el guía del día, preparan lecciones en su pizarra, enseñan a la abeja en su posadero, descansan en su rama), andando a la velocidad de su zancada y volando a las ramas; la **Escuela de los maestros**, al norte del posadero: una calle por maestro a su medida (esterilla, patio con su carga, mesa, taburete, pizarra) y un pasillo libre hasta el posadero ([maestros-s3.md](maestros-s3.md)) | inventario §10b, `maestros.test.ts`; PX-51 |
+| Dentro (sin isla ni tarima: viven en las ramas de los árboles colosales y dan clase en el aula del campus, D34) | **Solo los maestros** (D7, 2026-12-08 «en el santuario 3 solo existen los insectos gigantes maestros»): uno por insecto gigante real de Gilgit-Baltistán ×400 (los datos de la especie siguen en `data/bioma.ts`); de su cadena solo quedan las plantas (`naveVida`, para el censo) | inventario §10, §11; PX-51 |
+| **Los maestros** (T11, 2026-12-07 «son artificiales con inteligencia humana… son los maestros de sanctuary3») | Los 17 insectos gigantes, insecto-humanos artificiales, uno por especie: su materia (todas las lecciones del pulpo y la abeja tienen maestro), su **jornada** (duermen en su rama del cedro o en un nido colgado; desayunan, comen y cenan sentados en su rama, entrenan y hacen el yoga de pie en ella, todos a la vez con el guía del día; descansan en ella), volando de un sitio a otro; **sus clases, en el piso de clase** (D34, T43: el aula del campus en la cima de Ciencias, a talla humana con su hechizo como en su puesto: `application/sitio-aula.ts`); enseñan a la abeja junto a su tronco. Sin escuela propia ([maestros-s3.md](maestros-s3.md)) | inventario §10b, `maestros.test.ts`, `sitio-aula.test.ts`; PX-51 |
 | **Fuera de la montaña son insectos** (D7, 2026-12-08 «tienen forma humana por un hechizo que desactivan al salir de la montaña… en su tiempo libre salen a volar, explorar y jugar con los animales… con los recién llegados… a enseñarles hechizos en el aire, sobre el mar») | Salen por una compuerta, deshacen su **hechizo de forma humana** fuera y quedan con la forma de su especie; su **tiempo libre** (20–21:30) fuera: vuelan alrededor de la cumbre, exploran la ladera a pie o juegan con un animal; la **clase de elementales** (16–18): cuatro integrantes del día (insectos y personas) enseñan fuego, agua, aire y tierra a los recién llegados en el aire sobre el mar ([maestros-s3.md](maestros-s3.md) «Fuera de la montaña», [santuario3-iniciacion.md](santuario3-iniciacion.md) «La clase de elementales») | inventario §10d, `maestros.test.ts`, `clase-elementales.test.ts` |
 | **Los encargados** (T21, 2026-12-07 14:57 «son los encargados del sanctuary3 solo por debajo de la magnate… los humanos deben superar a los insectos gigantes»; 16:30 «en el duelo el jugador debe poder bloquear, esquivar y recibir los ataques/hechizos y responder de forma amigable») | Los mismos 17, **animales mágicos** con categoría de humano, hechicero y miembro: cada uno dirige un puesto del entrenamiento de astronauta (o dos) en los bloques de tareas, encogido a talla humana con su hechizo, junto a una persona de turno **igual que él** (D1: no ayudantes), y **los puestos rotan cada día** (`application/rotacion.ts`); inician a los nuevos (recepción del avispón); se les supera en un **duelo amistoso** en su puesto, y con los 17 se abre el santuario 4 («Insectos superados n/17», guardado en la partida) ([santuario3-puestos.md](santuario3-puestos.md) «Encargados», [duelo-amistoso.md](duelo-amistoso.md)) | inventario §10c, `encargados.test.ts`, `duelos-insectos.test.ts`, `duelo.test.ts`, `aerial-state.test.ts`, `level.test.ts` |
 | Fuera | Fauna y flora reales a tamaño real (§1) | §1 |
@@ -213,7 +216,10 @@ las aves suben en las térmicas, planean y se posan con las alas plegadas. Los �
 
 | Qué | Cuándo y cita | Prueba de que no vuelve |
 |---|---|---|
-| **La isla central** (`ISLE`, `entrenamiento:isla`: 560 m de hierba) con su estación de alfombras, sus ~410 plantas del Carbonífero (anillos, bosque y jardín de helechos de la pupa) y el bosque en Áreas: lo imprescindible (el posadero de la abeja y la escuela de los maestros) flota en la tarima del centro (§3) | 2026-12-09 (D18) «quita la isla de modo que es más fácil ver las paredes y punta de abajo» | inventario §3, §9, §11; `plantas-nave.test.ts` |
+| **La isla central** (`ISLE`, `entrenamiento:isla`: 560 m de hierba) con su estación de alfombras, sus ~410 plantas del Carbonífero (anillos, bosque y jardín de helechos de la pupa) y el bosque en Áreas | 2026-12-09 (D18) «quita la isla de modo que es más fácil ver las paredes y punta de abajo» | inventario §3, §9, §11; `plantas-nave.test.ts` |
+| **La tarima del centro** (T35: `CENTRE_DECK`, `entrenamiento:centro`, ~210 × 200 m) con su estación de alfombras, el posadero de la abeja con sus tablas (`PUPA_GARDEN_AREA`) y la **Escuela de los maestros** (`entrenamiento:maestros`: una calle por maestro con esterilla, carga, mesa, taburete y pizarra): las clases pasan al aula del campus, el resto de su jornada a sus ramas (§10) | 2026-12-09 (D34) «los insectos maestros: no recuerdo haber pedido que den clases en una tarima de la isla; se supone que ya tenemos un piso de clase» | inventario §3, §7, §10b, §11; `pupa-abeja.test.ts`, `maestros.test.ts` |
+| **Las placas del follaje** de los cedros (una por rama, plateadas, T37) | 2026-12-09 (D32) «parece que los árboles tienen hojas, quítalas, pues cubren mucho la vista» | inventario §4; `arboles-colosales.test.ts` |
+| **La flora del Carbonífero** en la nave (su escena y su cadena, y las plantas del censo de la nave que no se dibujaban): en espera, solo sus datos (§9) | 2026-12-09 (D33) «no vamos a incorporar la flora carbonífera hasta próximo aviso» | inventario §9; PX-51 |
 | **Los muelles de los túneles** («puentes»: 48 × 34 m de cada túnel hacia la isla); sus estaciones de alfombras pasan al borde de cada túnel | 2026-12-09 (D14) «se deben quitar los puentes, las alfombras voladoras pueden ir al borde del túnel» | inventario §2, §11; `montana.test.ts` |
 | El fondo del lago a −40 m (pasa a ser la mitad de abajo del rombo, agua transparente) y Sagitario A\* en la cara norte (pasa a la punta de abajo) | 2026-12-09 (D17, D23) «la otra punta tendrá a Sagitario A*» | inventario §3, `cielo-nave.test.ts`, `rombo.test.ts` |
 | Sagitario A\* y las constelaciones en la punta de abajo (pasan a la de arriba) y el Sol y los planetas arriba (pasan bajo el agua); el color propio de cada mural (planetas y la fotosfera del Sol: un gris común) | 2026-12-09 (D31) «cambia de lado Sagitario A* con la Vía Láctea…», «debes quitarles el color de fondo» | inventario §3, `muros-nave.test.ts`, `cielo-nave.test.ts`, `constelaciones.test.ts` |
@@ -270,5 +276,7 @@ portal). Al fusionarlas, añadir aquí sus elementos y sus comprobaciones.
 ![Paneles de estación en los muros](../screenshots/s3m-paneles-movil.png) ![El techo acaba en punta; columnas hasta él](../screenshots/s3m-punta-movil.png) ![El lago claro: una larva en el fondo](../screenshots/s3m-lago-claro-movil.png)
 
 ![La pupa sobre su tarima en la isla de hierba](../screenshots/s3i2-isla-pupa-movil.png) ![Un árbol colosal rehecho como glicinia de bloques girados (2026-12-07)](../screenshots/s3t7-glicinia-movil.png) ![El piso de los castillos con su losa y su plaza, en el muro oeste](../screenshots/s3i2-castillos-movil.png) ![Durmiendo en un aposento de los castillos](../screenshots/s3i2-durmiendo-castillos-movil.png)
+
+![Los cedros sin hojas (D32): muchas ramas y se ve a través](../screenshots/s3t43-cedro-sin-hojas.png) ![El centro despejado desde la entrada (D34)](../screenshots/s3t43-centro-despejado.png)
 
 ![Antes: columna con ramas pequeñas](../screenshots/s3t7-antes-movil.png) ![La estación del pie sobre una raíz](../screenshots/s3t7-raiz-movil.png) ![La copa: brazos, ramas colgantes y racimos rosas](../screenshots/s3t7-copa-movil.png) ![El Árbol de los Campos](../screenshots/s3t7-glicinia-campos-movil.png)

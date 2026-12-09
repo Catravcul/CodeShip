@@ -12,6 +12,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   maestros descansan posados en sus brazos, la abeja se agarra a su tronco y las estaciones del pie siguen en su raíz.
   Cuestan ~67 000 triángulos en vez de 333 000–493 000 ([montana-hueca.md](docs/design/montana-hueca.md),
   [rendimiento-nave.md](docs/design/rendimiento-nave.md) §T37).
+- **Murales a escala, el Sol con las historias de Jesús, órbitas y constelaciones (T36, D15–D17)**: los planetas a
+  escala de raíz cuadrada (Mercurio 9° junto a Júpiter 49°; antes al 60 %), sin borde, orbitando el Sol de arriba abajo:
+  Saturno cruza el lago, Urano y Neptuno bajo el agua; cada órbita, un hilo fino. El Sol, la mitad, con cuatro bandas:
+  Cristo cura (Jn 5), el buen samaritano (Lc 10) y Zaqueo (Lc 19), «el que esté libre de pecado» (Jn 8) y la parábola del
+  sembrador (Mt 13) (composición nuestra). Alrededor de Sagitario A\* las constelaciones reales (Sagitario, Escorpio,
+  Ofiuco y vecinas, Hipparcos y Stellarium) con líneas tenues y su nombre. +2–3 llamadas.
 - **El globo del 1, cabeza de pulpo, y el pulpo adulto entero en el agua (T39, D25–D27)**: una sola forma, la cabeza de un
   pulpo sin brazos (944 m de alto, ~690 de ancho, boquilla de ~200 m), hecha para el pulpo adulto: duerme entero dentro
   y entra y sale solo por el eje, de pie, girando hondo bajo la boquilla (antes sus brazos salían del agua al bajar al

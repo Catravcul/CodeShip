@@ -35,7 +35,8 @@ import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { STORY_ROUTE } from "@modules/story/data/ruta";
 import { FLY_GEARS, GRAVITY_CONTROL } from "../domain/gravity-control";
-import { CULTURES, MURAL_PLANETS, MURAL_SCENES, OLYMPIANS, SUN_MURAL, muralDiscs } from "./muros-nave";
+import { CULTURES, MURAL_PLANETS, MURAL_SCENES, OLYMPIANS, SUN_MURAL, SUN_STORIES, muralDiscs, orbitPoints } from "./muros-nave";
+import { CONSTELLATIONS } from "./constelaciones";
 import { SGR_A, SKY, galaxyDome, milkyWay } from "./cielo-nave";
 
 /**
@@ -102,8 +103,17 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     const discs = muralDiscs();
     const sunDisc = discs.find((d) => d.id === "sol")!;
     expect(sunDisc.thetaDeg).toBe(0);
-    expect(Math.max(...discs.filter((d) => d !== sunDisc).map((d) => d.rhoDeg))).toBeLessThan(sunDisc.rhoDeg);
-    expect(SUN_MURAL.painting.title).toMatch(/Cristo/);
+    // D15 (2026-12-09): the planets to scale (Mercury small by Jupiter); the Sun out of the rule, half what it was, with
+    // the stories of Jesus in bands; D16–D17: down to the lake and under it, their orbits as threads, and the real
+    // constellations round Sagittarius A*.
+    const rho = (id: string) => discs.find((d) => d.id === id)!.rhoDeg;
+    expect(rho("mercurio") / rho("jupiter")).toBeLessThan(0.25);
+    expect(sunDisc.rhoDeg).toBeCloseTo(SUN_MURAL.beforeDeg / 2, 6);
+    expect(SUN_STORIES.map((s) => s.id)).toEqual(["betesda", "samaritano", "zaqueo", "adultera", "sembrador"]);
+    expect(SUN_STORIES[0]!.title).toMatch(/Cristo/);
+    expect(discs.some((d) => d.thetaDeg > 100)).toBe(true);
+    expect(orbitPoints(discs[1]!.thetaDeg, 8)).toHaveLength(8);
+    expect(CONSTELLATIONS.map((c) => c.id)).toEqual(expect.arrayContaining(["sagitario", "escorpio", "ofiuco"]));
     const mw = milkyWay();
     expect(mw.sgrA).toMatchObject({ x: 0, y: 0 });
     expect(mw.arms.some((a) => a.id === "orion")).toBe(true);

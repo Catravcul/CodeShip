@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { MaestrosPlan } from "@modules/aerial-sanctuary/data/maestros";
-import { Maestros, cadaCuantosFotogramas, type Alumna, type Hace, type Perchas } from "@modules/aerial-sanctuary/application/maestros";
+import { Maestros, cadaCuantosFotogramas, type Hace, type Perchas } from "@modules/aerial-sanctuary/application/maestros";
 import { poseTarea, type TareaId } from "@modules/fauna/data/morfologia/insecto-humano-tareas";
 import { PoolMorfologico } from "./morfologia-instancias";
 import { HechizoEfectos } from "./hechizo-efecto";
@@ -33,8 +33,6 @@ export class S3Maestros {
   alLanzar?: (h: Hace) => void;
   /** Apagado: no se mueven ni se dibujan (para medir antes y después). */
   on = true;
-  /** La lección pendiente de la abeja que aprende (aerial-sanctuary.ts lo engancha a s3-abeja.ts). */
-  alumna?: () => Alumna | undefined;
   /** Lo que hizo cada uno en el último fotograma (las pruebas en vivo y la etiqueta). */
   last: Hace[] = [];
   /** El encargado prestado al escenario de un reto (s3-encargado-figura.ts lo dibuja): aquí no se dibuja. */
@@ -108,7 +106,7 @@ export class S3Maestros {
     this.saltados = 0;
     dt = this.dt;
     this.dt = 0;
-    this.last = this.vida.paso(dt, hour, day, this.alumna?.());
+    this.last = this.vida.paso(dt, hour, day);
     for (const h of this.last) if (h.lanza) this.alLanzar?.(h);
     const pool = dentro ? this.pool : this.poolFuera;
     const efectos = dentro ? this.efectos : this.efectosFuera;

@@ -26,9 +26,12 @@ export interface AerialState {
   readonly posts?: readonly number[];
   /** Her needs (crew/domain/crew-member.ts `snapshot`, as in level 6; Berón 2026-11-28). Missing: a new game's. */
   readonly member?: unknown;
-  /** The bee's cell clock and the giant bees born of it (domain/abeja-miembro.ts), as sanctuary 1 keeps its octopuses. */
+  /**
+   * The bee's cell clock and the giant bees born of it (domain/abeja-miembro.ts), as sanctuary 1 keeps its octopuses.
+   * `lecciones`: only in saves from before D34 (T44: she is born knowing all; it is read and dropped).
+   */
   readonly abejaK?: number;
-  readonly abejas?: readonly { readonly n: number; readonly nacido: number; readonly lecciones: readonly string[] }[];
+  readonly abejas?: readonly { readonly n: number; readonly nacido: number; readonly lecciones?: readonly string[] }[];
   /** The giant insects she has surpassed (passed each one's exam at its post; T21). Missing: none yet. */
   readonly insectos?: readonly string[];
   /** Her grimorio (T23, magia/domain/grimorio.ts `snapshot`): the spells she knows and her magic energy. Missing: a new one. */
@@ -59,7 +62,7 @@ export function checkAerialState(s: unknown): string | undefined {
   if (s.posts !== undefined && !(Array.isArray(s.posts) && s.posts.every((n) => Number.isInteger(n) && n >= 1 && n <= 13))) return "puestos ilegibles";
   if (s.member !== undefined && !isRecord(s.member)) return "necesidades ilegibles";
   if (s.abejaK !== undefined && !num(s.abejaK)) return "celda de la abeja ilegible";
-  if (s.abejas !== undefined && (!Array.isArray(s.abejas) || s.abejas.some((a) => !isRecord(a) || !num(a.n) || !num(a.nacido) || !Array.isArray(a.lecciones) || a.lecciones.some((x) => typeof x !== "string")))) return "abejas ilegibles";
+  if (s.abejas !== undefined && (!Array.isArray(s.abejas) || s.abejas.some((a) => !isRecord(a) || !num(a.n) || !num(a.nacido) || (a.lecciones !== undefined && (!Array.isArray(a.lecciones) || a.lecciones.some((x) => typeof x !== "string")))))) return "abejas ilegibles";
   if (s.insectos !== undefined && !(Array.isArray(s.insectos) && s.insectos.every((x) => typeof x === "string"))) return "insectos superados ilegibles";
   if (s.grimorio !== undefined && !Grimorio.legible(s.grimorio)) return "grimorio ilegible";
   return undefined;

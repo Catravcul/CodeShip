@@ -25,7 +25,8 @@ import { CATEGORIA_ENCARGADO, ENCARGADOS, encargadosDePuesto } from "./encargado
 import { DUELOS_INSECTOS } from "./duelos-insectos";
 import { POSTS } from "../application/initiation";
 import { INSECTOS_A_SUPERAR } from "@modules/saves/domain/aerial-state";
-import { LECCIONES_ABEJA } from "./abeja-lecciones";
+import { FORMA_ABEJA, HECHIZOS_ABEJA, JORNADA_ABEJA, NIVEL_ABEJA } from "../domain/abeja-miembro";
+import { aulaDeAbeja } from "../application/abeja-jornada";
 import { NAVE_TREES, branchPerches } from "./plantas-nave";
 import { HALL_RING, carbonHallGeo, hallGeo } from "../application/biome-life";
 import { TRAINERS } from "./trainers";
@@ -196,6 +197,18 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(shortestWay(L.graph, "entrenamiento:compuerta-sur:tunel:estacion", PUPA_POINT)).toBeDefined();
   });
 
+  it("§7b La abeja nace hechicera de nivel 3 (D34): sabe los hechizos del 3 sin lecciones; en las clases y los pisos, en su forma humana pequeña, con su sitio en el aula", () => {
+    // 2026-12-09 (D34): «la abeja ya nace como una hechicera nivel 3… puede transformarse en su forma humana pequeña y
+    // entrar en las clases y demás pisos, y cumple una jornada; no hace falta que nadie le enseñe».
+    expect(NIVEL_ABEJA).toBe(3);
+    expect(HECHIZOS_ABEJA.map((h) => h.id)).toContain(FORMA_HUMANA.id);
+    expect(HECHIZOS_ABEJA.length).toBeGreaterThanOrEqual(24);
+    const humana = JORNADA_ABEJA.filter((t) => FORMA_ABEJA[t.que] === "humana").map((t) => t.que);
+    expect(new Set(humana)).toEqual(new Set(["puesto", "clase"]));
+    expect(aulaDeAbeja(L, 1)).toBeDefined();
+    for (const m of MAESTROS) for (const l of m.lecciones) expect(l).not.toMatch(/^abe-/);
+  });
+
   it("§8 El lago: los datos de sus larvas (4 especies reales con su ciclo) siguen, en el fondo bajo el agua; desde D7 no se dibujan (§11)", () => {
     expect(LAKE_LARVAE.map((s) => s.id).sort()).toEqual(["efimera", "libelula", "quironomido", "tricoptero"].sort());
     const lake = naveLake(plan.pupa, plan.trees, []);
@@ -243,7 +256,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
   it("§10b Los maestros: los insectos gigantes son insecto-humanos artificiales con su jornada; viven en las ramas y dan clase en el piso de clase (el aula del campus), sin escuela en el centro (D34)", () => {
     // 2026-12-07: «son artificiales con inteligencia humana, ya saben lo que se le enseñará al pulpo, y son los maestros».
     expect(MAESTROS.length).toBe(airBiome(1).species.filter((s) => s.kind === "animal").length);
-    for (const l of LECCIONES_ABEJA) expect(maestroDeLeccion(l.id), l.id).toBeDefined();
+    for (const m of MAESTROS) for (const l of m.lecciones) expect(maestroDeLeccion(l)?.id, l).toBe(m.id);
     for (const q of ["dormir", "desayuno", "entrenar", "yoga", "clase", "comida", "descanso", "cena", "libre"]) expect(JORNADA_MAESTRO.some((t) => t.que === q), q).toBe(true);
     // D34 (2026-12-09) «se supone que ya tenemos un piso de clase»: their classes in the campus's classroom, at human size.
     expect(area("entrenamiento:maestros")).toBeUndefined();

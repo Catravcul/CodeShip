@@ -1,17 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { Maestros, MAGIA_S, cadaCuantosFotogramas, perchasDe, yogaEn, SERIE_YOGA, type Fuera, type Hace, type SitioPuesto } from "./maestros";
-import { FORMA_HUMANA, MAESTROS, TALLA_PUESTO, maestrosPlan, guiaDelDia, libreDe, maestroDeLeccion, type JuntoAbeja } from "../data/maestros";
+import { FORMA_HUMANA, MAESTROS, TALLA_PUESTO, maestrosPlan, guiaDelDia, libreDe, maestroDeLeccion } from "../data/maestros";
 import { profesoresDelDia, sitioEnClase } from "./clase-elementales";
-import { LECCIONES_ABEJA } from "../data/abeja-lecciones";
 import { LECCIONES as LECCIONES_PULPO } from "@modules/sanctuary-one/data/pulpo-lecciones";
 import { S3_PER_HUMAN } from "../data/bioma";
 
 // La Vrksasana y las morfologías se calculan una vez (≈ 2 s en total).
 vi.setConfig({ testTimeout: 30000 });
 
-/** La abeja que aprende, agarrada al tronco de su cedro (de prueba): su corteza mira al +z. */
-const JUNTO: JuntoAbeja = { x: 9000, y: 30, z: 8700, nx: 0, nz: 1, largo: 10 };
-const plan = maestrosPlan(JUNTO);
+const plan = maestrosPlan();
 const perchas = perchasDe(plan);
 const nuevo = () => new Maestros(plan, perchas);
 const dist = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -22,8 +19,9 @@ describe("los maestros del santuario 3: quiénes son y qué enseñan", () => {
     for (const m of MAESTROS) expect(m.porque.length, m.id).toBeGreaterThan(10);
   });
 
-  it("ya saben lo que se le enseña al pulpo y a la abeja: cada lección tiene su maestro", () => {
-    for (const l of [...LECCIONES_PULPO, ...LECCIONES_ABEJA]) expect(maestroDeLeccion(l.id), l.id).toBeDefined();
+  it("ya saben lo que se le enseña al pulpo: cada lección tiene su maestro; a la abeja, nada (D34: nace sabiéndolo todo)", () => {
+    for (const l of LECCIONES_PULPO) expect(maestroDeLeccion(l.id), l.id).toBeDefined();
+    for (const m of MAESTROS) for (const l of m.lecciones) expect(l, m.id).toMatch(/^pul-/);
   });
 });
 
@@ -118,18 +116,10 @@ describe("su jornada", () => {
     expect(h.tarea).toBe("sentado-comer");
   });
 
-  it("el maestro de la lección pendiente de la abeja va a enseñarle junto a su tronco (sin posadero: D34); sin aula, los demás preparan en su rama", () => {
+  it("D34 (T44): nadie enseña a la abeja; sin aula, preparan en su rama las lecciones del pulpo", () => {
     const M = nuevo();
-    const hs = M.paso(0.1, 16.5, 0, { leccion: "abe-danza" });
-    const a = hs.find((h) => h.id === "abeja")!;
-    const est = M.puesto("abeja").est;
-    const d = JUNTO.largo * 0.6 + est * 0.5;
-    expect(dist(a, { x: JUNTO.x + JUNTO.nx * d, z: JUNTO.z + JUNTO.nz * d })).toBeLessThan(1e-6);
-    expect(a.y).toBeCloseTo(JUNTO.y, 6);
-    expect(a.tarea).toBe("volar");
-    expect(a.label).toMatch(/enseña a la abeja/);
-    // Mirando a ella.
-    expect(Math.cos(a.yaw)).toBeLessThan(-0.99);
+    const hs = M.paso(0.1, 16.5, 0);
+    for (const h of hs) expect(h.label, h.id).not.toMatch(/enseña a la abeja|la abeja/);
     const m = hs.find((h) => h.id === "mantis")!;
     expect(m.tarea).toBe("senalar");
     expect(dist(m, rama("mantis"))).toBeLessThan(1e-6);
@@ -415,7 +405,7 @@ describe("D7: fuera de la montaña son insectos (tiempo libre y la clase de elem
       expect(h.label).toMatch(/enseña .* a los recién llegados, en el aire sobre el mar/);
       expect([...(lanzados.get(q.quien.id) ?? [])]).toEqual([q.elemento]);
     }
-    // Los demás, en la nave: en su pizarra o con la abeja.
+    // Los demás, en la nave: en su pizarra.
     for (const h of hs.filter((x) => !profs.some((q) => q.quien.id === x.id))) {
       expect(h.fuera, h.id).toBe(false);
       expect(h.lanza).toBeUndefined();

@@ -3,7 +3,7 @@ import { asiento, velocidadAndar, type TareaId } from "@modules/fauna/data/morfo
 import { TALLA } from "@modules/magia/data/hechizos";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import type { Elemento } from "@modules/magia/domain/elementales";
-import { FORMA_HUMANA, JORNADA_MAESTRO, LIBRE_TEXTO, TALLA_PUESTO, guiaDelDia, libreDe, maestroDeLeccion, type MaestrosPlan, type Libre, type Puesto, type QueHaceMaestro } from "../data/maestros";
+import { FORMA_HUMANA, JORNADA_MAESTRO, LIBRE_TEXTO, TALLA_PUESTO, guiaDelDia, libreDe, type MaestrosPlan, type Libre, type Puesto, type QueHaceMaestro } from "../data/maestros";
 import { HOLLOW } from "../data/montana";
 import { taskBlock } from "../domain/roster";
 import { encargadoDelDia } from "./rotacion";
@@ -15,8 +15,8 @@ import { branchPerchOf, nestSites } from "../data/plantas-nave";
  * sitio y su tarea: duerme en su rama (las sociales, en un nido bajo una horquilla), desayuna, come y cena sentado en
  * ella, entrena y hace el yoga de pie en ella (todos a la vez, con el guía del día), descansa sentado en ella. D34 (T43:
  * sin escuela ni tarima en el centro; Berón: «se supone que ya tenemos un piso de clase»): prepara las lecciones del pulpo
- * y la abeja en el aula del campus, a talla humana como en su puesto (`aulaEn`, application/sitio-aula.ts), y enseña a la
- * abeja junto al tronco donde ella está, si le toca su lección. T21: en los bloques de tareas cada uno va a su PUESTO del entrenamiento de astronauta
+ * en el aula del campus, a talla humana como en su puesto (`aulaEn`, application/sitio-aula.ts). La abeja ya no aprende de
+ * ellos (D34, T44: nace hechicera de nivel 3; su jornada, application/abeja-jornada.ts). T21: en los bloques de tareas cada uno va a su PUESTO del entrenamiento de astronauta
  * (data/encargados.ts): vuela a la entrada del piso, se encoge con su hechizo a la talla humana (`TALLA_PUESTO`) y queda
  * en su sitio de la sala; al acabar vuelve a crecer allí y se va volando. Los puestos fuera de la nave (el glaciar): sale
  * volando por el muro y no se le ve en la nave. A su tamaño, de un sitio a otro VUELA en arco (no hay escuela por la que
@@ -264,11 +264,6 @@ export function cadaCuantosFotogramas(d: number): 1 | 2 | 4 {
   return d < MAESTROS_LOD.cercaM ? 1 : d < MAESTROS_LOD.medioM ? 2 : 4;
 }
 
-/** Lo que la abeja aprende ahora (su lección pendiente), si hay una abeja despierta aprendiendo (está en su tronco: `plan.abeja`). */
-export interface Alumna {
-  readonly leccion: string;
-}
-
 /** Los maestros de la nave, con su jornada: `paso` cada fotograma. */
 export class Maestros {
   private readonly st = new Map<string, Estado>();
@@ -306,7 +301,7 @@ export class Maestros {
   }
 
   /** Dónde y qué, para un maestro a una hora (sin el viaje). */
-  private meta(p: Puesto, hour: number, day: number, alumna: Alumna | undefined): Meta {
+  private meta(p: Puesto, hour: number, day: number): Meta {
     const P = this.plan;
     const tr = tramoEn(JORNADA_MAESTRO, hour);
     const per = this.perchas.get(p.def.id)!;
@@ -351,8 +346,8 @@ export class Maestros {
           if (sit.fuera) return { key, at: sit.entrada, yaw: 0, rama: false, post, entrada: sit.entrada, oculto: true, label: `${de}: dirige el puesto ${post}, fuera de la nave`, tarea: fijo("tadasana") };
           return { key, at: sit.spot, yaw: sit.yaw, rama: false, post, sala: `su puesto ${post}`, entrada: sit.entrada, ...(sit.via ? { via: sit.via } : {}), ...(sit.talla ? { talla: sit.talla } : {}), label: `${de}: encargado del puesto ${post}`, tarea: fijo("senalar") };
         }
-        // Sin puesto en este bloque: prepara sus lecciones (o enseña a la abeja), como en la clase.
-        return this.clase(p, alumna, de);
+        // Sin puesto en este bloque: prepara sus lecciones, como en la clase.
+        return this.clase(p, de);
       }
       case "clase": {
         // D7: si hoy le toca, enseña su elemental a los recién llegados en el aire, sobre el mar.
@@ -363,28 +358,18 @@ export class Maestros {
           const mov = (e: number): Mov => ({ x: s.at.x, y: s.at.y + Math.sin(e * 0.9 + prof.slot) * 0.6, z: s.at.z, yaw: s.yaw, tarea: "volar", gesto: "cernirse", tt: e });
           return { key: `elementales|${prof.slot}|${Math.floor(day)}`, at: s.at, yaw: s.yaw, rama: true, fuera: true, label: `${de}: enseña ${nombre} a los recién llegados, en el aire sobre el mar`, tarea: fijo("volar"), mueve: (_e, c) => mov(c), ensena: { elemento: prof.elemento, slot: prof.slot } };
         }
-        return this.clase(p, alumna, de);
+        return this.clase(p, de);
       }
     }
   }
 
-  /**
-   * Preparar las lecciones (D34, T43): enseña a la abeja junto a su tronco si le toca su lección; si no, va al aula (el
-   * piso de clase) a talla humana; sin aula, prepara en su rama.
-   */
-  private clase(p: Puesto, alumna: Alumna | undefined, de: string): Meta {
+  /** Preparar las lecciones (D34, T43): va al aula (el piso de clase) a talla humana; sin aula, prepara en su rama. */
+  private clase(p: Puesto, de: string): Meta {
     const fijo = (t: TareaId) => (e: number) => ({ tarea: t, tt: e });
-    const m = alumna ? maestroDeLeccion(alumna.leccion) : undefined;
-    const A = this.plan.abeja;
-    if (A && m?.id === p.def.id) {
-      // Cerniéndose delante de ella, mirándola.
-      const d = A.largo * 0.6 + p.est * 0.5;
-      return { key: "alumna", at: { x: A.x + A.nx * d, y: A.y, z: A.z + A.nz * d }, yaw: Math.atan2(-A.nx, -A.nz), rama: true, label: `${de}: enseña a la abeja junto a su tronco (${alumna!.leccion})`, tarea: fijo("volar") };
-    }
     const sit = this.aulaEn?.(p.def.id);
-    if (sit) return { key: "aula", at: sit.spot, yaw: sit.yaw, rama: false, sala: "el aula", entrada: sit.entrada, ...(sit.via ? { via: sit.via } : {}), ...(sit.talla ? { talla: sit.talla } : {}), label: `${de}: en el aula del campus (el piso de clase), a talla humana, prepara las lecciones del pulpo y la abeja`, tarea: fijo("senalar") };
+    if (sit) return { key: "aula", at: sit.spot, yaw: sit.yaw, rama: false, sala: "el aula", entrada: sit.entrada, ...(sit.via ? { via: sit.via } : {}), ...(sit.talla ? { talla: sit.talla } : {}), label: `${de}: en el aula del campus (el piso de clase), a talla humana, prepara las lecciones del pulpo`, tarea: fijo("senalar") };
     const r = this.perchas.get(p.def.id)!.rama;
-    return { key: `prepara|${r.x}|${r.z}`, at: r, yaw: 0, rama: true, label: `${de}: prepara en su rama las lecciones del pulpo y la abeja`, tarea: fijo("senalar") };
+    return { key: `prepara|${r.x}|${r.z}`, at: r, yaw: 0, rama: true, label: `${de}: prepara en su rama las lecciones del pulpo`, tarea: fijo("senalar") };
   }
 
   /** D7: su tiempo libre fuera de la montaña, en su forma de insecto: vuela, explora o juega con los animales. */
@@ -558,16 +543,13 @@ export class Maestros {
     return [...pre, vuela(a, m.at)];
   }
 
-  /**
-   * Un paso de `dt` s a la hora `hour` del día `day` (el reloj del santuario). `alumna`: la lección pendiente de la
-   * abeja que aprende, si la hay (su maestro va a enseñarle en las horas de clase).
-   */
-  paso(dt: number, hour: number, day: number, alumna?: Alumna): Hace[] {
+  /** Un paso de `dt` s a la hora `hour` del día `day` (el reloj del santuario). */
+  paso(dt: number, hour: number, day: number): Hace[] {
     const tr = tramoEn(JORNADA_MAESTRO, hour);
     // El reloj de la clase de yoga, el mismo para todos: los segundos desde que empezó su tramo.
     const clase = ((((hour - tr.desde) % 24) + 24) % 24) * this.segHora;
     return this.plan.puestos.map((p) => {
-      const m = this.meta(p, hour, day, alumna);
+      const m = this.meta(p, hour, day);
       let s = this.st.get(p.def.id);
       if (!s) {
         // Al empezar, ya en su sitio (fuera, con la forma de su especie).
@@ -656,7 +638,7 @@ export class Maestros {
         if (D > 0.05) s.yaw = Math.atan2(t.b.x - t.a.x, t.b.z - t.a.z);
         const vuela = t.modo === "vuela";
         const sale = m.fuera && !t.fuera;
-        const verbo = t.chico !== undefined ? (!t.sale ? `entra a talla humana en ${m.sala ?? "su puesto"}` : "sale de su puesto a talla humana") : vuela ? (sale ? "vuela a una compuerta para salir de la montaña" : t.fuera && !m.fuera ? "vuelve volando a la montaña" : m.ensena ? "vuela con los recién llegados a la clase sobre el mar" : m.fuera ? "vuela por fuera de la montaña" : m.entrada ? (m.post !== undefined ? `vuela a su puesto ${m.post}` : "vuela al aula, el piso de clase") : m.key === "alumna" ? "vuela a enseñar a la abeja" : "vuela a su rama") : "anda a su sitio";
+        const verbo = t.chico !== undefined ? (!t.sale ? `entra a talla humana en ${m.sala ?? "su puesto"}` : "sale de su puesto a talla humana") : vuela ? (sale ? "vuela a una compuerta para salir de la montaña" : t.fuera && !m.fuera ? "vuelve volando a la montaña" : m.ensena ? "vuela con los recién llegados a la clase sobre el mar" : m.fuera ? "vuela por fuera de la montaña" : m.entrada ? (m.post !== undefined ? `vuela a su puesto ${m.post}` : "vuela al aula, el piso de clase") : "vuela a su rama") : "anda a su sitio";
         // Andando, el reloj de la marcha es el del tramo: la zancada y lo que avanza van juntos.
         return { ...comun, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, tarea: vuela ? "volar" : "andar-erguido", tt: s.e, label: `${quien}: ${verbo}`, anda: !vuela, vuela, talla: t.chico ?? p.est, oculto: false, fuera: !!t.fuera, forma: s.forma, ...(s.forma === "insecto" ? { gesto: vuela ? "volar" : "andar" } : {}) };
       }

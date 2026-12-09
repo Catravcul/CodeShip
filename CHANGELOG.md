@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-09
 
+- **La abeja hechicera de nivel 3 (T44, D34)**: la abeja colosal nace sabiendo todas las tareas y los 24 hechizos del
+  santuario 3 (su grimorio, del catálogo común; la forma humana de los maestros pasa a ser un hechizo del catálogo: 30 en
+  el magnate); sin lecciones (fuera `abeja-lecciones.ts`, el botón «Enseñar a la abeja…» y el maestro ante su tronco).
+  Cumple una jornada de integrante: como abeja duerme en su panal, come y descansa en su cedro, vigila, carga y baila; en
+  sus puestos (rotan) y en la clase del aula, vuela delante del piso, lanza la forma humana, se hace pequeña (1,5 m) y
+  entra andando. Junto a ella, el botón naranja abre su tarjeta con su grimorio. [pupa-abeja.md](docs/design/pupa-abeja.md)
 - **Centro despejado (T43, D32–D34)**: los cedros de la nave, sin las placas del follaje: muchas ramas con ramillas
   finas en sus pisos, que dejan ver el cielo y los murales a través (la madera tapa ~37 % de la copa desde abajo; antes
   ~76 %; 58 600 triángulos y 7 llamadas los siete, antes 66 800 y 14). Sin flora del Carbonífero (en espera de Berón):

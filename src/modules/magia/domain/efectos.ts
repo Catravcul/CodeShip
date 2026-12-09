@@ -31,7 +31,9 @@ export type EfectoMundo =
   /** Un elemental (domain/elementales.ts): solo en el aire, sobre el mar. */
   | { readonly tipo: "elemental"; readonly elemento: Elemento }
   /** T45 (D35): volar con el control gravitatorio: despegar, y otra vez, aterrizar (domain/vuelo.ts). */
-  | { readonly tipo: "volar" };
+  | { readonly tipo: "volar" }
+  /** T44 (D7, D34): un insecto gigante toma la forma humana o la deshace; en quien ya es humana no cambia nada. */
+  | { readonly tipo: "forma" };
 
 /**
  * Lo que hace un hechizo en el duelo amistoso (duelo-amistoso/domain/duelo.ts `hechizo`): se lanza en cualquier

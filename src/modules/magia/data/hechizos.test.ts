@@ -110,11 +110,19 @@ describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
     expect(fuera).toEqual([]);
   });
 
-  it("el grimorio magnate los tiene todos (29 hoy)", async () => {
+  it("T44: la forma humana de los maestros (D7) es un hechizo del catálogo, del santuario 3; la saben los maestros y la abeja hechicera", async () => {
+    const { FORMA_HUMANA } = await import("./hechizos");
+    expect(HECHIZOS).toContain(FORMA_HUMANA);
+    expect(FORMA_HUMANA.id).toBe("forma-humana");
+    expect(FORMA_HUMANA.santuario).toBe(3);
+    expect(FORMA_HUMANA.duracionS).toBe(1.5);
+  });
+
+  it("el grimorio magnate los tiene todos (30 hoy)", async () => {
     const { Grimorio } = await import("../domain/grimorio");
     const g = new Grimorio(HECHIZOS);
     g.magnate = true;
     expect(g.conocidos).toEqual([...HECHIZOS]);
-    expect(HECHIZOS.length).toBe(29);
+    expect(HECHIZOS.length).toBe(30);
   });
 });

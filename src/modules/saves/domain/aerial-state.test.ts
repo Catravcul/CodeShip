@@ -22,6 +22,9 @@ describe("the aerial sanctuary's saved state (level 3)", () => {
     expect(checkAerialState({ ...ok, member: "x" })).toBe("necesidades ilegibles");
     // The bee's cell and the giant bees born of it (as sanctuary 1's octopuses).
     expect(checkAerialState({ ...ok, abejaK: 0.4, abejas: [{ n: 1, nacido: 2.5, lecciones: ["abe-balbuceo"] }] })).toBeUndefined();
+    // D34 (T44): sin lecciones; una partida de antes, con ellas, se sigue leyendo.
+    expect(checkAerialState({ ...ok, abejaK: 0.4, abejas: [{ n: 1, nacido: 2.5 }] })).toBeUndefined();
+    expect(checkAerialState({ ...ok, abejas: [{ n: 1, nacido: 2.5, lecciones: [3] }] })).toBe("abejas ilegibles");
     expect(checkAerialState({ ...ok, abejaK: "x" })).toBe("celda de la abeja ilegible");
     expect(checkAerialState({ ...ok, abejas: [{ n: 1, lecciones: [] }] })).toBe("abejas ilegibles");
   });

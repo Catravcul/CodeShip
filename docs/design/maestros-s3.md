@@ -12,7 +12,7 @@ Desde D7 son los únicos insectos de la nave: la cadena de insectos gigantes de 
 para el censo del criadero).
 
 **Qué enseñan** (`data/maestros.ts` `MAESTROS`, cada materia con la fuente de lo que su especie hace de verdad): todos el
-yoga, por turnos, y cada uno lo suyo. Todas las lecciones del pulpo y de la abeja tienen su maestro (`maestroDeLeccion`):
+yoga, por turnos, y cada uno lo suyo. Todas las lecciones del pulpo tienen su maestro (`maestroDeLeccion`; la abeja colosal ya no tiene lecciones: nace hechicera de nivel 3, D34, T44, [pupa-abeja.md](pupa-abeja.md)):
 
 | Maestro | Materia | Lecciones |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ yoga, por turnos, y cada uno lo suyo. Todas las lecciones del pulpo y de la abej
 **Desde T21** (Berón 14:57: «son los encargados del sanctuary3… realizan jornadas») sus horas de trabajo son las de la
 jornada de los miembros (la de las entrenadoras): en los bloques de tareas cada uno está en **su puesto** del entrenamiento
 de astronauta ([santuario3-puestos.md](santuario3-puestos.md) «Encargados»); quien no tiene turno en ese bloque prepara
-lecciones o enseña a la abeja. Los puestos están en el piso del entrenamiento del muro norte y en el glaciar, a los que
+lecciones. Los puestos están en el piso del entrenamiento del muro norte y en el glaciar, a los que
 van volando.
 
 **Sin escuela desde D34** (T43; Berón 2026-12-09: «los insectos maestros: no recuerdo haber pedido que den clases en una
@@ -46,8 +46,8 @@ esterilla, carga, mesa, taburete y pizarra) se fue con la tarima del centro. **S
 aula del campus (`CAMPUS_IN_S1.aulas`, el aula de la cima de Ciencias, la del santuario 1, nacida del muro oeste a 30 m;
 `application/sitio-aula.ts`): como en su puesto, vuelan a la estación de la cima, se encogen a la talla humana con su
 hechizo y entran andando por los caminos del piso hasta un sitio libre del aula, mirando a la pizarra. **Lo demás de su
-jornada, en su rama** (a su tamaño): comen sentados en ella, entrenan y hacen el yoga de pie en ella. Enseñan a la abeja
-**junto a su tronco**, cerniéndose ante ella (`MaestrosPlan.abeja`, de `troncoDeReposo`). Pendiente de Berón: si quiere
+jornada, en su rama** (a su tamaño): comen sentados en ella, entrenan y hacen el yoga de pie en ella. Ya no enseñan a la abeja
+(D34, T44: nace sabiéndolo todo; antes, junto a su tronco, `MaestrosPlan.abeja`). Pendiente de Berón: si quiere
 también el yoga, las comidas o el entrenamiento en pisos (la sala de yoga, el restaurante, el gimnasio).
 
 | Hora | Qué | Dónde y cómo |
@@ -56,9 +56,9 @@ también el yoga, las comidas o el entrenamiento en pisos (la sala de yoga, el r
 | 6 | desayuno | sentado en su rama, las piernas colgando (tarea `sentado-comer`) |
 | 7 y 18 | yoga | de pie en su rama, todos a la vez (la misma serie: cuello, hombros, Tadasana, Vrksasana, Virabhadrasana I, Balasana), con el **guía del día** (por turnos) |
 | 8 y 14 | entrenar | en su rama: se agacha (`coger`) 20 s y hace el guerrero 22 s (el entrenamiento de la jornada de los miembros) |
-| 9–11, 12–14 y 15–16 | puesto | vuela a la entrada del piso del entrenamiento, se encoge a talla humana con su hechizo y dirige su puesto en su sala; sin turno en ese bloque, prepara lecciones en el aula (o enseña a la abeja) |
+| 9–11, 12–14 y 15–16 | puesto | vuela a la entrada del piso del entrenamiento, se encoge a talla humana con su hechizo y dirige su puesto en su sala; sin turno en ese bloque, prepara lecciones en el aula |
 | 11 | comida | sentado en su rama |
-| 16–18 | clase | **en el aula del campus (el piso de clase), a talla humana**, prepara las lecciones del pulpo y la abeja; **el maestro de la lección pendiente de la abeja** va a enseñarle junto a su tronco; **si hoy le toca (D7), sale a enseñar su elemental a los recién llegados sobre el mar** ([santuario3-iniciacion.md](santuario3-iniciacion.md) «La clase de elementales») |
+| 16–18 | clase | **en el aula del campus (el piso de clase), a talla humana**, prepara las lecciones del pulpo, con la abeja hechicera en su forma humana pequeña (un día les enseña un hechizo y otro es alumna: T44); **si hoy le toca (D7), sale a enseñar su elemental a los recién llegados sobre el mar** ([santuario3-iniciacion.md](santuario3-iniciacion.md) «La clase de elementales») |
 | 19 | cena | sentado en su rama |
 | 20–21:30 | libre | **fuera de la montaña, en su forma de insecto** (D7): vuela alrededor de la montaña, la explora a pie o juega con sus animales (abajo) |
 | 21:30 | descanso | vuelve, y sentado en su rama con las piernas colgando |
@@ -128,7 +128,7 @@ Fuera, con los 17 en su tiempo libre alrededor de la montaña: 94 llamadas miran
 ## Pruebas
 
 `application/maestros.test.ts` (materias y lecciones, sin escuela, perchas y nidos, la jornada en sus ramas, el yoga
-sincronizado, a su tamaño siempre volando, el aula a talla humana, enseñar a la abeja junto a su tronco),
+sincronizado, a su tamaño siempre volando, el aula a talla humana),
 `application/sitio-aula.test.ts` (un sitio libre para cada uno en el aula y su camino sin atravesar nada),
 `fauna/data/morfologia/insecto-humano.test.ts` (las tareas nuevas, la Vrksasana, la cola recta, la velocidad), inventario
 §10b; recorrido PX-51.

@@ -171,14 +171,16 @@ const conductasVisibles = (id: string): readonly Conducta[] => conductasDe(id).f
 const li = (et: string, que: string, txt: string): string => `<li><span class="mg-e ${et}">${et}</span><b>${que}</b> — ${txt}</li>`;
 
 /** Encuadra la cámara para ver entera una caja (centro y radio). */
-function encuadrar(centro: THREE.Vector3, radio: number, agua = false): void {
+function encuadrar(centro: THREE.Vector3, radio: number, agua = false, pared = false): void {
   const fov = (camera.fov * Math.PI) / 180;
   const fovH = 2 * Math.atan(Math.tan(fov / 2) * camera.aspect);
   const r = radio / Math.sin(Math.min(fov, fovH) / 2);
   rMax = Math.max(12, r * 2);
   orb.r = Math.min(rMax, Math.max(1.2, r * 0.9));
   // Bajo el agua se mira más de lado, para ver a través de la superficie.
-  orb.ph = agua ? 1.42 : 1.1;
+  orb.ph = agua ? 1.42 : pared ? 1.4 : 1.1;
+  // T38: en una pared (el panal, un tronco), de frente a ella, un poco de lado.
+  if (pared) orb.th = 0.35;
   mira.copy(centro);
   const sombra = Math.max(3, radio * 1.3);
   Object.assign(sol.shadow.camera, { left: -sombra, right: sombra, top: sombra, bottom: -sombra, far: sombra * 6 });
@@ -283,7 +285,7 @@ function mostrar(): void {
     scene.add(escena.root);
     momento = escena.actualizar(pausa ?? reloj.getElapsedTime()) ?? "";
     const e = escena.encuadre();
-    encuadrar(e.centro, e.radio, cond.superficie !== undefined && cond.medio !== "roca");
+    encuadrar(e.centro, e.radio, cond.superficie !== undefined && cond.medio !== "roca", !!cond.pared);
   } else {
     // Del tamaño que se ve entero: el cuerpo, 2 m (las alas de la mariposa y la aleta de la orca, por encima).
     fig = new FiguraMorfologica(m, { escala: 2 / m.largo.valor });

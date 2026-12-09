@@ -478,3 +478,23 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/application`; en vivo `codeshipS3.setHour(20.02)` (salen)
   o `setHour(16.01)` y `codeshipS3.clase.estado()`; `codeshipS3.turnoHoy(post, h)`, `codeshipS3.dia`.
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-09 — T38 conductas-fieles (D20–D22, PR #91)
+
+- **Hecho:** la abeja gigante ya no reposa en el suelo: duerme en la pared de su celda y descansa, aprende, come y baila
+  en el tronco del árbol colosal más cercano al centro, cabeza arriba (`fauna/domain/posadero.ts`, `SITIO_ABEJA`,
+  `troncoDeReposo`, `paredDeCelda`). Las escenas de la colmena están en el panal vertical (`Conducta.pared`). Hay
+  conductas nuevas: el enjambre en el tronco y el reposo de la mosca. La anaconda y el malamute tienen su librería y sus
+  conductas. La prueba `especies-en-escena.test.ts` y la regla de reglas.md §1.8 están hechas. La tabla de auditoría
+  está en [morfologia.md](design/morfologia.md) §T38.
+- **Pendiente:** T37 y T25 deben pasar a `AbejasVivas` el `PosaderoVertical` de los árboles nuevos y del panal (cuarto
+  argumento; hoy lo calcula `troncoDeReposo(colossalTrees(), …)` en `src/s3-abeja.ts`). La bajada del nacimiento aún
+  acaba en la tarima, y el aviso del nacimiento dice ya que se agarra al tronco. También quedan pendientes el reposo
+  nocturno de la langosta, el nido alto del avispón y los supuestos de T20 (tabla). En la galería, el ave de la
+  emboscada de la anaconda queda tapada por la espiral.
+- **Cómo seguir:** `npx vitest run src/modules/fauna src/modules/aerial-sanctuary/domain/abeja-miembro.test.ts`. Para
+  verlo en vivo: `?morfologia=abeja&conducta=enjambre`, `?morfologia=anaconda&conducta=bola`. En la nave:
+  `codeshipS3.placeAt("entrenamiento:pupa:mirador")`, luego `codeshipS3.abeja.abejas = [{ n: 1, nacido: 0, lecciones: [] }]` y
+  `codeshipS3.setHour(13)` (o 23).
+- **Procesos:** ninguno corriendo.
+

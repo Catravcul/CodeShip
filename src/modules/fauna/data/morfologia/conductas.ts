@@ -193,7 +193,7 @@ export interface Actor {
 }
 
 /** Dónde pasa: decide el suelo y el agua de la escena. */
-export type Medio = "tierra" | "hielo" | "nieve" | "agua" | "bajo-hielo" | "roca" | "flores" | "colmena" | "hojarasca";
+export type Medio = "tierra" | "hielo" | "nieve" | "agua" | "bajo-hielo" | "roca" | "flores" | "colmena" | "hojarasca" | "tronco";
 
 export interface Momento {
   readonly t: number;
@@ -214,6 +214,12 @@ export interface Conducta {
   readonly medio: Medio;
   /** Altura de la superficie del agua (largos), si la escena es acuática o tiene agua. */
   readonly superficie?: number;
+  /**
+   * T38: pasa en una superficie VERTICAL (el panal de la abeja, un tronco, una pared): el suelo de la escena se pone de
+   * pie, su +z hacia arriba, y quien está en él se agarra a ella con la cabeza hacia +z (arriba) y el dorso hacia fuera.
+   * Real: el panal cuelga vertical y la danza se orienta con la vertical (von Frisch 1967).
+   */
+  readonly pared?: boolean;
   /** Segundos; luego se repite. */
   readonly duracion: number;
   readonly reparto: readonly Actor[];

@@ -1,4 +1,5 @@
 import type { GestoId, Hueso, Morfologia, V3 } from "./tipos";
+import { gestoSerpiente } from "./serpiente";
 import { TAREA_DE_GESTO, poseTarea } from "./insecto-humano-tareas";
 import { gestoPulpo } from "./pulpo";
 import { CERCANO, gestosMas } from "./gestos-mas";
@@ -62,6 +63,12 @@ export function pose(m: Morfologia, pedido: GestoId, t: number, tempo = 1): Pose
     const p = gestoPulpo(g, tt);
     for (const [id, d] of Object.entries(p.pose.giro)) giro[id] = [d[0], d[1], d[2]];
     Object.assign(escala, p.pose.escala);
+    Object.assign(cuerpo, p.cuerpo);
+  } else if (m.plan === "serpiente") {
+    // La anaconda (serpiente.ts, T38): la cadena de tramos ondula, se enrosca y alza la cabeza.
+    const p = gestoSerpiente(g, tt, m.movimiento.pasoHz?.valor);
+    for (const [id, d] of Object.entries(p.giro)) giro[id] = [d[0], d[1], d[2]];
+    Object.assign(escala, p.escala);
     Object.assign(cuerpo, p.cuerpo);
   } else gestosMas(m, g, tt, { put, rol, escala, cuerpo, by }, () => vertebrado(m, g, tt, put, rol, escala, cuerpo, by));
   // Nada sale de su rango; lo que no tiene rango no se mueve.

@@ -8,7 +8,8 @@ import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
 import { model } from "@modules/sanctuary-one/data/catalog";
 
 const insectos = MORFOLOGIAS.filter((m) => m.plan === "insecto");
-const vertebrados = MORFOLOGIAS.filter((m) => m.plan !== "insecto" && m.plan !== "cefalopodo" && m.plan !== "insecto-fase");
+/** Los de cuatro patas o aletas (la serpiente, sin patas ni párpados, tiene su prueba: conductas.test.ts T38). */
+const vertebrados = MORFOLOGIAS.filter((m) => m.plan !== "insecto" && m.plan !== "cefalopodo" && m.plan !== "insecto-fase" && m.plan !== "serpiente");
 /** Las pupas no comen ni andan (insecto-fases.ts, con su propia prueba). */
 const comen = MORFOLOGIAS.filter((m) => m.fase?.etapa !== "pupa");
 const n = (m: Morfologia, rol: Rol): number => m.esqueleto.filter((h) => h.rol === rol).length;
@@ -32,8 +33,10 @@ describe("la librería de morfología", () => {
   });
 
   it("tiene al menos cuatro animales del santuario 1, del largo de su modelo", () => {
-    // El pulpo no está en el catálogo: nace en el globo y lo dibuja s1-pulpo.ts a su tamaño (pulpo.test.ts).
-    const s1 = MORFOLOGIAS.filter((m) => m.santuario === 1 && m.id !== "pulpo");
+    // El pulpo y la anaconda no están en el catálogo: nacen en el globo y los dibujan s1-pulpo.ts y s1-anaconda.ts a su
+    // tamaño (pulpo.test.ts, anaconda.test.ts).
+    // El malamute (T38) tampoco: en el catálogo está su cachorro (`cachorro-malamute`), no el adulto.
+    const s1 = MORFOLOGIAS.filter((m) => m.santuario === 1 && m.id !== "pulpo" && m.id !== "anaconda" && m.id !== "malamute");
     expect(s1.length).toBeGreaterThanOrEqual(4);
     for (const m of s1) expect(m.largo.valor, m.id).toBeCloseTo(Math.max(model(m.id).size.z, model(m.id).size.y), 3);
   });

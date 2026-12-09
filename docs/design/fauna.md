@@ -62,5 +62,13 @@ prueba comprueba que la conducta existe y que alguien de su especie hace esa acc
 (`morfologia-instancias.ts` `ponerAccion`) guarda esas poses por especie, acción e instante; lejos, la figura simple
 hace el gesto del que parte la acción (`gestoDeAccion`).
 
+## Dónde reposa cada especie (T38, 2026-12-09)
+
+`domain/posadero.ts`: las especies que no reposan en el suelo (`REPOSO`: la abeja y la mosca, en superficies
+verticales, con fuente) y cómo se posa una figura en una superficie vertical (`PosaderoVertical`, `posaderoEnTronco`,
+`posaderoEnPrisma`, `poseEnPosadero`: de cara a ella, cabeza arriba, el dorso fuera). Lo usa la abeja gigante del
+santuario 3 (D20: «era muy raro verla en tierra firme»; [pupa-abeja.md](pupa-abeja.md)). Y la regla del catálogo propio
+obligatorio (D22, reglas.md §1.8): [morfologia.md](morfologia.md) §T38.
+
 **Pendiente:** cuidar a otros (`tend`), percepción por sentidos y legibilidad, plantas como
 comida contable (el 3 con su bioma); pasar defensas al santuario 3.

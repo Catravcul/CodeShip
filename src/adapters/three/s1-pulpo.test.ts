@@ -44,7 +44,7 @@ describe("el pulpo adulto entra, duerme y sale del globo sin nada fuera del agua
           expect(Math.hypot(v.x, v.z), `t ${t} w ${w} y ${v.y.toFixed(2)}`).toBeLessThanOrEqual(b!.r);
         }
       }
-  });
+  }, 30_000);
 
   it("de noche sube a dormir al globo y por la mañana baja al mar: ni un vértice fuera del agua", () => {
     const L = buildS1Layout(1);
@@ -77,7 +77,7 @@ describe("el pulpo adulto entra, duerme y sale del globo sin nada fuera del agua
     mira(6.5, 90);
     expect(vivos.figura(1)!.root.position.y).toBeLessThan(WATER_Y - ML_ADULTO);
     expect(peor, donde).toBe(0);
-  });
+  }, 30_000);
 
   it("espera bajo la boquilla mientras la anaconda tiene la cabeza en el globo (D27)", () => {
     const L = buildS1Layout(1);

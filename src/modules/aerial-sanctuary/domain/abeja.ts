@@ -26,10 +26,10 @@
  * cell's axis, head to the cap (the prepupa), and the pupa forms inside it (Winston 1987, cap. 4).
  *
  * Born (Berón 2026-12-07: «que se cree en una celda de miel en la punta de la pirámide y que salga desde allí hacia
- * abajo… que luego sea miembro del santuario»): the cell hangs under the pyramid's apex with its mouth down (as a real
- * queen cell hangs; a worker's lies nearly level: licencia), the adult chews through the cap from inside (real, Winston
- * 1987), crawls out downwards and flies down to her perch on the island (a fresh worker flies only after a few days:
- * ficción), where she lives on as a member (domain/abeja-miembro.ts). The cell stays empty for an hour of real time
+ * abajo… que luego sea miembro del santuario»; T25, D3: «un panal real»): the cell is in a comb floating at the hall's
+ * middle, lying nearly level and tilted up ~13° as a real worker cell (data/pupa-abeja.ts), the adult chews through the
+ * cap from inside (real, Winston 1987), crawls out and flies round the comb to the trunk she rests on (a fresh worker
+ * flies only after a few days: ficción), where she lives on as a member (domain/abeja-miembro.ts). The cell stays empty for an hour of real time
  * and the queen lays again, as the octopus's globe (sanctuary-one/domain/pulpo.ts).
  */
 import { advanceCycle, ramp, smooth, stageIn, type EmbryoStage } from "@modules/fauna/domain/globe-embryo";
@@ -66,13 +66,12 @@ export const BEE_STAGES: readonly BeeStage[] = (
   { day: 14, phase: "pupa", label: "Los ojos, morados; después pardos" },
   { day: 16, phase: "pupa", label: "La cutícula se oscurece: primero el tórax, después la cabeza y el abdomen" },
   { day: 18, phase: "pupa", label: "Última muda: la abeja adulta, aún dentro de la celda" },
-  { day: 19, phase: "adulta", label: "Emergencia: roe el opérculo desde dentro y sale de la celda por abajo" },
+  { day: 19, phase: "adulta", label: "Emergencia: roe el opérculo desde dentro y sale de la celda" },
   ] as const satisfies readonly Omit<BeeStage, "at">[]
 ).map((s) => ({ ...s, at: D(s.day) }));
 
 /**
- * After emerging (k from 1): she crawls out of the cell downwards (→ out), flies down from the apex to her perch on
- * the island (→ landed) and lives on as a member; the cell stays empty NEXT_EGG_MINUTES of real time, then a new egg.
+ * After emerging (k from 1): she crawls out of the cell (→ out), flies round her comb to her trunk (→ landed) and lives on as a member; the cell stays empty NEXT_EGG_MINUTES of real time, then a new egg.
  */
 export const BEE_LIFE = { out: 1.03, landed: 1.12 } as const;
 /** Real minutes the cell stays empty before the queen lays again (as the octopus's globe). */
@@ -83,7 +82,7 @@ export const beeLifeShare = (minutes: number): number => BEE_LIFE.landed - 1 + N
 export const FLY_SHARE = BEE_LIFE.landed - 1;
 /** After emerging, what the cell shows. */
 export const BEE_AFTER: readonly BeeStage[] = [
-  { at: BEE_LIFE.out, day: BEE_LIFE.out * BEE_TOTAL_DAYS, phase: "adulta", label: "Baja volando desde el centro de la pirámide hasta su posadero en la isla" },
+  { at: BEE_LIFE.out, day: BEE_LIFE.out * BEE_TOTAL_DAYS, phase: "adulta", label: "Sale volando de su panal y va a agarrarse al tronco de un árbol colosal" },
   { at: BEE_LIFE.landed, day: BEE_LIFE.landed * BEE_TOTAL_DAYS, phase: "adulta", label: "La celda, vacía: la reina pondrá otro huevo dentro de una hora" },
 ];
 
@@ -138,9 +137,9 @@ export interface BeeLook {
   readonly body: number;
   /** The wings: 0 folded pads … 1 spread (the adult). */
   readonly wings: number;
-  /** Out of the cell: 0 inside … 1 out of its mouth, under it (crawling out downwards). */
+  /** Out of the cell: 0 inside … 1 out of its mouth (crawling out along its axis). */
   readonly out: number;
-  /** The flight down: 0 under the cell … 1 landed on her perch on the island. */
+  /** The flight: 0 out of the cell's mouth … 1 landed on her trunk (or, with none, on her comb). */
   readonly fly: number;
 }
 

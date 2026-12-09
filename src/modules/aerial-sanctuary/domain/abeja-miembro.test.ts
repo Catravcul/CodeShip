@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DIA_CRIA_ABEJA, paredDeCelda, troncoDeReposo, ETAPAS_ABEJA, JORNADA_ABEJA, SITIO_ABEJA, VIDA_ABEJA, arbolDePolinizar, etapaAbeja, tamanoAbeja, tramoAbeja, vivaAbeja, type AbejaMiembro } from "./abeja-miembro";
+import { DIA_CRIA_ABEJA, paredDePanal, troncoDeReposo, ETAPAS_ABEJA, JORNADA_ABEJA, SITIO_ABEJA, VIDA_ABEJA, arbolDePolinizar, etapaAbeja, tamanoAbeja, tramoAbeja, vivaAbeja, type AbejaMiembro } from "./abeja-miembro";
 
 const L = [{ id: "a" }, { id: "b" }];
 const nacida: AbejaMiembro = { n: 1, nacido: 3.5, lecciones: [] };
@@ -73,14 +73,24 @@ describe("la abeja gigante, miembro del santuario (Berón 2026-12-07)", () => {
     expect(troncoDeReposo([], { x: 0, z: 0 }, 0, 86)).toBeUndefined();
   });
 
-  it("duerme en la pared de su celda, a media altura, cada abeja en su cara", () => {
-    const cell = { x: 10, z: 20, top: 558, h: 91, r: 21 };
-    const a = paredDeCelda(cell, 1);
-    const b = paredDeCelda(cell, 2);
-    expect(a.y).toBeCloseTo(558 - 45.5, 9);
-    expect(Math.hypot(a.x - 10, a.z - 20)).toBeCloseTo(21, 9);
-    // The first faces south (−z), towards the lookout; the next, another face.
+  it("duerme en la cara de su panal (T25, D3), agarrada a los bordes de las celdas, cabeza arriba: las dos primeras en la cara sur (la de la entrada), a los lados de la celda de cría; las siguientes en la cara norte", () => {
+    // A comb at (10, 90, 20), its mouths 92 m out of its midrib, cells 36 m apart.
+    const panal = { x: 10, y: 90, z: 20, grosor: 92, paso: 36 };
+    const a = paredDePanal(panal, 1);
+    const b = paredDePanal(panal, 2);
+    const c = paredDePanal(panal, 3);
+    // South face (−z), its normal out of the comb; on each side of the brood cell, two cells off (not covering it).
     expect(a.nz).toBeCloseTo(-1, 9);
-    expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(10);
+    expect(a.z).toBeCloseTo(20 - 92, 9);
+    expect(b.nz).toBeCloseTo(-1, 9);
+    expect(Math.abs(a.x - 10)).toBeCloseTo(72, 9);
+    expect(Math.sign(a.x - 10)).toBe(-Math.sign(b.x - 10));
+    expect(c.nz).toBeCloseTo(1, 9);
+    expect(c.z).toBeCloseTo(20 + 92, 9);
+    expect(a.superficie).toBe("panal");
+    expect(a.y).toBe(90);
+    // No two of the first eight on the same spot.
+    const sitios = Array.from({ length: 8 }, (_, i) => paredDePanal(panal, i + 1));
+    for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) expect(Math.hypot(sitios[i]!.x - sitios[j]!.x, sitios[i]!.z - sitios[j]!.z), `${i + 1}/${j + 1}`).toBeGreaterThan(10);
   });
 });

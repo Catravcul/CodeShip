@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-09
 
+- **El panal de la abeja (T25, D3, D13, D20)**: la celda suelta que flotaba a ~512 m pasa a ser un panal real de cera
+  semitransparente, de dos caras (38 celdas hexagonales de obrera, con dos paredes verticales y subidas 13°; miel
+  operculada, polen y celdas limpias alrededor de la cría), con su celda de cría a 90 m sobre el lago y la cara hacia
+  las compuertas: se ve al salir del túnel sur y del suroeste (del sureste, el tronco de Ciencias tapa la mitad). La pupa
+  se ve dentro. Al nacer, la abeja rodea el panal y se agarra al tronco del árbol más cercano; duerme agarrada a la cara
+  del panal y, volando, lo rodea. Cinco llamadas de dibujo, como antes ([pupa-abeja.md](docs/design/pupa-abeja.md)).
 - **El globo del 1, cabeza de pulpo, y el pulpo adulto entero en el agua (T39, D25–D27)**: una sola forma, la cabeza de un
   pulpo sin brazos (944 m de alto, ~690 de ancho, boquilla de ~200 m), hecha para el pulpo adulto: duerme entero dentro
   y entra y sale solo por el eje, de pie, girando hondo bajo la boquilla (antes sus brazos salían del agua al bajar al

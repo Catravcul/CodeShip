@@ -75,7 +75,7 @@ describe("la abeja de la pupa del centro de la pirámide (Apis cerana)", () => {
     expect(beeAt(18.99 / 19).wings).toBe(0);
   });
 
-  it("su reloj recorre el desarrollo en los minutos del ajuste; nacida, sale por abajo, baja volando y la celda queda vacía una hora", () => {
+  it("su reloj recorre el desarrollo en los minutos del ajuste; nacida, sale de su celda, vuela a su tronco y la celda queda vacía una hora", () => {
     let k = 0;
     for (let s = 0; s < 179; s++) k = advanceBee(k, 1, 3);
     expect(k).toBeGreaterThan(0.99);

@@ -24,8 +24,9 @@ export interface AbejaState {
 
 /**
  * Sanctuary 3's giant bee (docs/design/pupa-abeja.md; Berón 2026-12-07: «la abeja gigante debe seguir la lógica del
- * pulpo»), wired with one line each into aerial-sanctuary.ts as sanctuary 1 wires its octopus: the cell floating at the
- * pyramid's middle and its clock (domain/abeja.ts, drawn by s3-bee-pupa.ts); each bee born of it, once landed on her perch,
+ * pulpo»), wired with one line each into aerial-sanctuary.ts as sanctuary 1 wires its octopus: the comb floating at the
+ * hall's middle, 90 m over the lake (T25, D3, D13), and its brood cell's clock (domain/abeja.ts, drawn by
+ * s3-bee-pupa.ts); each bee born of it, once landed on her trunk,
  * a member of the sanctuary (domain/abeja-miembro.ts, drawn by s3-abeja.ts) who learns on her perch with the orange
  * «Enseñar a la abeja…» button (data/abeja-lecciones.ts) and then has her own jornada.
  */
@@ -33,7 +34,7 @@ export class S3Abeja {
   readonly cellView: BeePupaView;
   readonly vivas: AbejasVivas;
   readonly plan: PupaPlan;
-  /** The cell's clock: 0 laid … 1 emerging … landed on her perch (domain/abeja.ts BEE_LIFE). */
+  /** The brood cell's clock: 0 laid … 1 emerging … landed on her trunk (domain/abeja.ts BEE_LIFE). */
   k = 0;
   abejas: readonly AbejaMiembro[] = [];
   teaching?: { n: number; leccion: LeccionAbeja };
@@ -46,12 +47,12 @@ export class S3Abeja {
 
   constructor(hall: THREE.Object3D, ui: HTMLElement, L: S3Layout) {
     this.plan = pupaOfArea(L.areas.find((a) => a.id === PUPA_AREA)!);
-    // T38 (D20): she rests clinging to the trunk of the colossal tree nearest the middle, never on the ground (T37 and
-    // T25 will give the new trees' trunk and the comb: domain/abeja-miembro.ts troncoDeReposo).
+    // T38 (D20): she rests clinging to the trunk of the colossal tree nearest the middle, never on the ground; she sleeps
+    // on her comb (T25: adapters/three/s3-abeja.ts; domain/abeja-miembro.ts troncoDeReposo, paredDePanal).
     let tronco: PosaderoVertical | undefined | null = null;
     const P = this.plan;
     const suTronco = () => (tronco === null ? (tronco = troncoDeReposo(colossalTrees(), P, P.galleryY, P.cell.beeLength)) : tronco);
-    // T35 (no island, D18): born, she flies down from her cell straight to that trunk.
+    // T35 (no island, D18): born, she flies out of her cell, round her comb, to that trunk (T25).
     this.cellView = new BeePupaView(this.plan, () => {
       const t = suTronco();
       return t ? poseEnPosadero(t) : undefined;
@@ -89,7 +90,7 @@ export class S3Abeja {
     if (beeLanded(before, this.k)) {
       const n = this.abejas.length + 1;
       this.abejas = [...this.abejas, { n, nacido: days, lecciones: [] }];
-      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ha salido de su celda, que flota en el centro de la pirámide, y ha bajado a agarrarse al tronco de un árbol colosal. Es un bebé: enséñale a hablar, a dibujar y sus tareas de abeja`, 9);
+      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ha salido de su celda del panal que flota en el centro de la nave y ha volado a agarrarse al tronco de un árbol colosal. Es un bebé: enséñale a hablar, a dibujar y sus tareas de abeja`, 9);
     }
     const t = performance.now() / 1000;
     const look = this.cellView.update(this.k, t);
@@ -102,14 +103,15 @@ export class S3Abeja {
       const d = Math.hypot(w.x - body.x, w.y - body.y, w.z - body.z);
       if (d < this.vivas.largo * 1.5 && (!this.near || d < this.near.d)) this.near = { a, d };
     }
-    // On the perch or looking up from the island under the cell: the cell's stage and the bee by her.
+    // On the perch under the comb or near it: the brood cell's stage and the bee by her.
     const P = this.plan;
     const g = P.gallery;
     const by = body.area === PUPA_AREA || (body.x > g.x0 - 12 && body.x < g.x1 + 12 && body.z > g.z0 - 12 && body.z < g.z1 + 12);
     const C = camera.position;
-    const underCell = Math.hypot(C.x - P.cell.x, C.z - P.cell.z) < 3 * P.cell.r && C.y > P.cell.top - 4 * P.cell.h;
+    const B = P.panal.caja;
+    const underCell = Math.hypot(Math.max(B.x0 - C.x, 0, C.x - B.x1), Math.max(B.y0 - C.y, 0, C.y - B.y1), Math.max(B.z0 - C.z, 0, C.z - B.z1)) < 2 * P.cell.beeLength;
     const wait = nextBeeEggIn(this.k, minutes);
-    const cell = by || underCell ? (wait !== undefined ? `Celda de la abeja · vacía: otro huevo en ${Math.ceil(wait / 60)} min` : `Celda de la abeja, flotando en el centro de la pirámide · ${look.stage.label}`) : "";
+    const cell = by || underCell ? (wait !== undefined ? `Celda de la abeja · vacía: otro huevo en ${Math.ceil(wait / 60)} min` : `Celda de la abeja, en su panal a ${Math.round(P.cell.midY)} m · ${look.stage.label}`) : "";
     const text = [cell, this.near ? this.line(this.near.a) : ""].filter(Boolean).join(" · ");
     if (this.tag.textContent !== text) this.tag.textContent = text;
     this.tag.classList.toggle("hidden", !text);

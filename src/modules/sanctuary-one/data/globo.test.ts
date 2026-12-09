@@ -1,15 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { ANILLO_ANACONDA, WATER_Y } from "./site";
-import { CABEZA, GLOBE, GLOBE_CELL, NECK_R } from "./globo";
+import { ESFERA, GLOBE, GLOBE_CELL, NECK_R } from "./globo";
 import { EGG, ML_ADULTO, RECIEN_NACIDO_M } from "../domain/pulpo";
-import { ENVOLTURA, ENVOLTURA_CHORRO, hondo, inclinacion } from "../domain/pulpo-miembro";
-import { asomaHasta, entrada, escalaAnaconda, grosorEn, tamanoAnaconda } from "../domain/anaconda";
+import { DORMIDO_BOLA, ENVOLTURA, ENVOLTURA_CHORRO, hondo, inclinacion } from "../domain/pulpo-miembro";
+import { LOMO, asomaHasta, asomarse, escalaAnaconda, grosorEn, tamanoAnaconda } from "../domain/anaconda";
+import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
 
 /**
  * T39 (Berón 2026-12-09, D25: «lo más importante es que el pulpo adulto pueda entrar entero y también la cabeza de la
- * anaconda»; «ahora el pulpo tiene partes fuera del agua cuando baja al mar»): the globe, an octopus' head, holds the
- * grown octopus whole asleep, lets it up and down its nozzle and out to the sea with nothing of it out of the water, and
- * has room for the anaconda's head in its middle. With the real sizes of the scene (the grown octopus' mantle, ~161 m).
+ * anaconda»; «ahora el pulpo tiene partes fuera del agua cuando baja al mar») and T40 (D29: «vuelve a cuando era una
+ * esfera… solo pedí duplicar su ancho»): the globe, a sphere of 560 m, holds the grown octopus asleep and curled, lets
+ * it up and down its nozzle and out to the sea with nothing of it out of the water, and has room for the anaconda's head,
+ * level, in its middle. With the real sizes of the scene (the grown octopus' mantle, ~161 m).
  */
 const U = ML_ADULTO;
 /** In the water: the sea (under its surface) or a cell of the globe. */
@@ -39,16 +41,25 @@ function cuerpoChorro(p: { x: number; y: number; z: number }, pitch: number, yaw
 }
 const fuera = (pts: readonly (readonly [number, number, number])[]) => pts.filter(([x, y, z]) => !wet(x, y, z));
 
-describe("el globo cabeza de pulpo: el pulpo adulto entero y la cabeza de la anaconda (T39, D25–D27)", () => {
-  it("con los tamaños reales del juego: el pulpo adulto mide ~161 m de manto, ~690 m a chorro y ~425 m de ancho dormido", () => {
+describe("el globo esfera: el pulpo adulto dormido, enroscado, y la cabeza de la anaconda (T39, T40: D25–D29)", () => {
+  it("con los tamaños reales del juego: el pulpo adulto mide ~161 m de manto, ~690 m a chorro y ~230 m de ancho dormido (~270 al enroscarse)", () => {
     expect(U).toBeGreaterThan(155);
     expect((ENVOLTURA_CHORRO.delante + ENVOLTURA_CHORRO.detras) * U).toBeGreaterThan(690);
-    expect(2 * Math.max(...ENVOLTURA.map((b) => b.r)) * U).toBeGreaterThan(425);
+    expect(2 * Math.max(...ENVOLTURA.map((b) => b.r)) * U).toBeGreaterThan(265);
   });
 
-  it("duerme entero dentro, en el eje: los brazos enroscados en la cabeza del globo y el manto en su manto, también al acomodarse", () => {
+  it("duerme entero dentro, en el eje, enroscado (~340 m de alto y ~230 de ancho en una esfera de 560): también al enroscarse, con los brazos aún en la boquilla", () => {
     const pts = cuerpoDePie(GLOBE.x, GLOBE.duermeY, GLOBE.z);
-    expect(fuera(pts).slice(0, 3)).toEqual([]);
+    expect(fuera(pts).slice(0, 3).map(([x, y, z]) => [Math.round(Math.hypot(x - GLOBE.x, z - GLOBE.z)), Math.round(y - GLOBE.centroY)])).toEqual([]);
+    const alto = (DORMIDO_BOLA.hasta - DORMIDO_BOLA.desde) * U;
+    const ancho = 2 * DORMIDO_BOLA.r * U;
+    expect(alto).toBeLessThan(345);
+    expect(ancho).toBeLessThan(235);
+    expect(2 * ESFERA.r).toBe(560);
+    // Curled, its ball (its lowest coil … the top of its mantle) is inside the sphere's height, with room (the figure
+    // itself, vertex by vertex, in adapters/three/s1-pulpo.test.ts).
+    expect(GLOBE.duermeY + DORMIDO_BOLA.hasta * U).toBeLessThan(GLOBE.topY - 20);
+    expect(GLOBE.duermeY + DORMIDO_BOLA.desde * U).toBeGreaterThan(GLOBE.centroY - ESFERA.r + 100);
   });
 
   it("la boquilla es más ancha que él a chorro y que el cuello de la anaconda: sube y baja sin estrujarse", () => {
@@ -81,26 +92,25 @@ describe("el globo cabeza de pulpo: el pulpo adulto entero y la cabeza de la ana
     expect(flota + ENVOLTURA_CHORRO.delante * U).toBeLessThan(WATER_Y);
   });
 
-  it("el huevo de pulpo cuelga dentro, junto al manto del pulpo dormido y por encima de sus brazos, sin tocarlo", () => {
+  it("el huevo de pulpo cuelga dentro, en el centro, solo (T40: nunca a la vez que el pulpo ni que la anaconda)", () => {
     const h = GLOBE.huevo;
     const A = (RECIEN_NACIDO_M * EGG.length) / 2;
     const B = (RECIEN_NACIDO_M * EGG.width) / 2;
     const pts: (readonly [number, number, number])[] = [];
     for (let y = -A; y <= A + 0.17 * RECIEN_NACIDO_M; y += 4) pts.push(...anillo(h.x, h.y + y, h.z, B * Math.sqrt(Math.max(0, 1 - (Math.min(A, Math.abs(y)) / A) ** 2))));
     expect(fuera(pts).slice(0, 3)).toEqual([]);
-    expect(Math.hypot(h.x - GLOBE.x, h.z - GLOBE.z) - B).toBeGreaterThan(0.47 * U);
-    expect(h.y - A).toBeGreaterThan(GLOBE.duermeY - 1.2 * U);
+    expect(Math.hypot(h.x - GLOBE.x, h.z - GLOBE.z)).toBeLessThan(1);
+    // Egg and curled octopus together would not fit: the rule (domain/anaconda.ts puedeEntrar) keeps them apart.
+    expect(2 * A + 0.17 * RECIEN_NACIDO_M + (DORMIDO_BOLA.hasta - DORMIDO_BOLA.desde) * U).toBeGreaterThan(2 * ESFERA.r);
   });
 
-  it("la anaconda (su cabeza tan ancha como el manto de él o más) sube la cabeza hasta el centro del globo por la boquilla, sin salirse", () => {
-    const esc = escalaAnaconda(0.6 * U);
+  it("la anaconda (su cabeza tan ancha como la de él) sube el cuello por la boquilla y asoma la cabeza a nivel en el centro, sin salirse del agua", () => {
+    const esc = escalaAnaconda(proporciones(DIAS.adulto).cabeza * U);
     const t = tamanoAnaconda(esc);
-    const y = WATER_Y - 0.15 * t.grosor;
-    const a = Math.atan2(GLOBE.z - ANILLO_ANACONDA.z, GLOBE.x - ANILLO_ANACONDA.x);
-    const camino = entrada(a, ANILLO_ANACONDA, GLOBE, y, GLOBE.centroY, 2, t.grosor * 0.5);
-    // How far in she goes: all the way to the middle (her body is not thicker than the nozzle up to there).
-    let largo = 0;
-    for (let i = 1; i < camino.length; i++) largo += Math.hypot(camino[i]!.x - camino[i - 1]!.x, camino[i]!.y - camino[i - 1]!.y, camino[i]!.z - camino[i - 1]!.z);
+    const y = WATER_Y + LOMO;
+    const a = Math.atan2(GLOBE.z, GLOBE.x) + 0.3;
+    const camino = asomarse(a, { x: 0, z: 0, r: 318 }, GLOBE, y, GLOBE.centroY, t.cabezaLargo, 2);
+    // What of her is over the sea fits through the nozzle (her girth there is less than its width).
     const dentro = camino.filter((p) => p.y > WATER_Y);
     expect(asomaHasta(GLOBE.neckWide, esc)).toBeGreaterThan(dentro.length * 2);
     // Every bit of her over the sea is in the globe's water: her head in the middle and her neck down the nozzle.
@@ -110,14 +120,9 @@ describe("el globo cabeza de pulpo: el pulpo adulto entero y la cabeza de la ana
       s += 2;
       if (p.y <= WATER_Y + 1) break;
       const r = (grosorEn(s / t.largo) * t.grosor) / 2;
-      expect(fuera(anillo(p.x, p.y, p.z, r, 12)).slice(0, 2), `${Math.round(p.y)} r ${Math.round(r)}`).toEqual([]);
+      // Her back's line, her body under it (level) or round it (upright): a ring and the point under it.
+      expect(fuera([...anillo(p.x, p.y - r, p.z, r, 12), [p.x, p.y - 2 * r, p.z]]).slice(0, 2), `${Math.round(p.y)} r ${Math.round(r)}`).toEqual([]);
     }
-    expect(largo).toBeGreaterThan(GLOBE.centroY);
-    expect(GLOBE.centroY).toBeGreaterThan(GLOBE.neckTop + t.cabezaLargo);
-  });
-
-  it("es una cabeza de pulpo, sin brazos: una cabeza ancha con dos ojos y el manto encima, más alto que ancho", () => {
-    expect(CABEZA.manto.ry).toBeGreaterThan(CABEZA.cabeza.ry);
-    expect(GLOBE.topY - GLOBE.neckTop).toBeGreaterThan(GLOBE.across);
+    expect(camino[camino.length - 1]!.y).toBeCloseTo(GLOBE.centroY, 0);
   });
 });

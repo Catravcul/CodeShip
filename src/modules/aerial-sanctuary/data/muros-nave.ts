@@ -13,7 +13,8 @@ import { HOLLOW, NAVE, ceilingAt, floorAt } from "./montana";
  * relevantes del mundo que nos adentren en civilizaciones que existan o hayan existido».
  *
  * The composition (nuestro; D2, 2026-12-08, «la pirámide del santuario 3 es el espacio»): no station panels any more;
- * the murals are round, one a planet (MURAL_PLANETS, muralDiscs), orbiting the apex, where the Sun's mural is. Each
+ * the murals are round, one a planet (MURAL_PLANETS, muralDiscs), orbiting the lower point, where the Sun's mural is
+ * since D31 (2026-12-09; the apex until then), all under the clear lake, on one neutral ground (MURAL_FRAME). Each
  * planet carries the scenes of one culture in bands, as a gas giant's: Egypt (twelve scenes of real tombs and papyri) on
  * Jupiter; the Parthenon's frieze on Saturn (the gods) and Mercury (the procession); the Qingming scroll, whole and in its
  * order, on the Earth (it replaced the Inca masonry and tocapus, which were not paintings,
@@ -277,17 +278,22 @@ export interface Vec {
  * D17: «Los murales no parecen tener sus órbitas dibujadas, imagino que sería un hilo solo para ver las órbitas; ahora
  * que tienes también las paredes que van hacia la punta de abajo puedes distribuirlos mejor».
  *
- * The composition (nuestro): eight round murals, one a planet, and the Sun at the apex. Each is a disc as seen from the
+ * D31 (2026-12-09): «el sistema solar usaría la punta baja para poner el Sol, pues me da la impresión de que quedará
+ * bien tener lo más colorido bajo el agua, para dar un ambiente de noche; pero debes quitarles el color de fondo: que
+ * todos los marcos lleven un mismo color neutro con sus imágenes o que las resalte; los anillos se pueden quedar porque
+ * son un distintivo del planeta».
+ *
+ * The composition (nuestro): eight round murals, one a planet, and the Sun at the lower point (D31). Each is a disc as seen from the
  * middle of the lake's surface (MURAL_EYE, the eye of the sky's charts too: data/cielo-nave.ts DOME, data/rombo.ts
  * NADIR), so from there they are round wherever they fall (a wall, a face, above or under the lake); painted
  * MURAL_SCALE.pullM in front of the sky, with no rim (D16). Sizes (D15): a disc's angular radius grows with the real
  * diameter to the power k (0.5, the square root): Mercury is under a fifth of Jupiter (to scale, 1/29; T24's 0.15 left it
- * at 60 %). The Sun is out of the rule: half what it was (to scale it would be ten Jupiters). Orbits (D16, D17): each
- * planet on a circle round the axis through the Sun (and Sagittarius A* at the lower point), farther from the Sun than
- * the one before: the inner ones on the upper faces, Jupiter and Saturn down to the lake, Uranus and Neptune under it,
- * on the lower walls and faces (seen through the clear water). None touches another, covers a gate's mouth, the
- * galaxy's middle on the north face or the constellations round Sagittarius A* (data/constelaciones.ts); where each
- * stands on its orbit is ours (the real places on the game's date would crowd them on one side).
+ * at 60 %). The Sun is out of the rule: half what it was (to scale it would be ten Jupiters). Orbits (D16, D17, D31):
+ * each planet on a circle round the axis through the Sun (at the lower point) and Sagittarius A* (at the apex), farther
+ * from the Sun than the one before, all of them under the lake: the inner ones on the lower faces round the Sun, the
+ * giants out to the lower walls, their tops a few metres under the surface (seen through the clear water). None touches
+ * another or covers a gate's mouth; where each stands on its orbit is ours (the real places on the game's date would
+ * crowd them on one side).
  */
 export const MURAL_EYE: Vec = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z };
 
@@ -302,19 +308,21 @@ export const MURAL_SCALE = {
   orbitPullM: 0.9,
 } as const;
 
-/** A planet's mural: the planet (its real diameter, Earth = 1, and colour) and the culture painted on it. */
+/** A planet's mural: the planet (its real diameter, Earth = 1) and the culture painted on it. */
 export interface MuralBody {
   readonly id: string;
   readonly name: string;
   /** Real diameter, Earth = 1 (NASA). */
   readonly diameter: number;
-  readonly colour: number;
   readonly kind: ArtKind;
   /** Its scenes (MURAL_SCENES ids), a band each (or `perBand` a band), top first. */
   readonly scenes: readonly string[];
   /** Scenes side by side in a band: Jupiter's twelve, and the six of the small ones (so their bands stay tall enough to read). */
   readonly perBand?: 2;
-  /** Where it stands: degrees from the apex as seen from MURAL_EYE (its orbit), and its bearing (0 east, 90 north). Ours. */
+  /**
+   * Where it stands: degrees from the apex as seen from MURAL_EYE (its orbit: 180° − its angle from the Sun, at the lower
+   * point since D31), and its bearing (0 east, 90 north). Ours.
+   */
   readonly thetaDeg: number;
   readonly phiDeg: number;
   /** Saturn: its rings, as wide as this many radii. */
@@ -328,20 +336,32 @@ const scenesOf = (kind: ArtKind, ids?: readonly string[]) => (ids ?? MURAL_SCENE
 /**
  * The planets in their order from the Sun, each with its culture: Egypt (twelve scenes) on Jupiter, the biggest; the
  * Parthenon's frieze on Saturn (the twelve gods, with its rings) and Mercury (the procession: Hermes leads it); the
- * Qingming scroll, a city's daily life, on the Earth; Teotihuacan's red on Mars; Ajanta on Venus; Dunhuang's
- * blue-green on Uranus; Bonampak's blue on Neptune. Their orbits (thetaDeg) from the Sun's edge (12°) down past the lake
- * (90°) towards Sagittarius A* (180°).
+ * Qingming scroll, a city's daily life, on the Earth; Teotihuacan on Mars; Ajanta on Venus; Dunhuang on Uranus; Bonampak
+ * on Neptune. Their orbits (180° − thetaDeg from the Sun at the lower point, D31) from the Sun's edge (12°) out to the
+ * lower walls (the lake's surface is 90° away): the giants share the outer ring, on opposite sides.
  */
 export const MURAL_PLANETS: readonly MuralBody[] = [
-  { id: "mercurio", name: "Mercurio", diameter: 0.383, colour: 0x9c9a96, kind: "griego", scenes: ["doncellas", "jinetes", "sacrificio"], thetaDeg: 22, phiDeg: 200 },
-  { id: "venus", name: "Venus", diameter: 0.949, colour: 0xe2c37a, kind: "ajanta", scenes: scenesOf("ajanta"), perBand: 2, thetaDeg: 33, phiDeg: 315 },
-  { id: "tierra", name: "Tierra", diameter: 1, colour: 0x4f8ae0, kind: "song", scenes: scenesOf("song"), perBand: 2, thetaDeg: 44, phiDeg: 150 },
-  { id: "marte", name: "Marte", diameter: 0.532, colour: 0xd0603a, kind: "teotihuacan", scenes: scenesOf("teotihuacan"), perBand: 2, thetaDeg: 55, phiDeg: 250 },
-  { id: "jupiter", name: "Júpiter", diameter: 11.21, colour: 0xd3a06c, kind: "egipcio", scenes: scenesOf("egipcio"), perBand: 2, thetaDeg: 66, phiDeg: 30 },
-  { id: "saturno", name: "Saturno", diameter: 9.45, colour: 0xe0c98a, kind: "griego", scenes: ["dioses-izquierda", "dioses-centro", "dioses-derecha"], thetaDeg: 88, phiDeg: 190, ring: 1.45 },
-  { id: "urano", name: "Urano", diameter: 4.01, colour: 0x9bd3dc, kind: "dunhuang", scenes: scenesOf("dunhuang"), thetaDeg: 106, phiDeg: 110 },
-  { id: "neptuno", name: "Neptuno", diameter: 3.88, colour: 0x5a7ae6, kind: "maya", scenes: scenesOf("maya"), thetaDeg: 120, phiDeg: 290 },
+  { id: "mercurio", name: "Mercurio", diameter: 0.383, kind: "griego", scenes: ["doncellas", "jinetes", "sacrificio"], thetaDeg: 160, phiDeg: 160 },
+  { id: "venus", name: "Venus", diameter: 0.949, kind: "ajanta", scenes: scenesOf("ajanta"), perBand: 2, thetaDeg: 152, phiDeg: 300 },
+  { id: "tierra", name: "Tierra", diameter: 1, kind: "song", scenes: scenesOf("song"), perBand: 2, thetaDeg: 143, phiDeg: 30 },
+  { id: "marte", name: "Marte", diameter: 0.532, kind: "teotihuacan", scenes: scenesOf("teotihuacan"), perBand: 2, thetaDeg: 135, phiDeg: 250 },
+  { id: "jupiter", name: "Júpiter", diameter: 11.21, kind: "egipcio", scenes: scenesOf("egipcio"), perBand: 2, thetaDeg: 124, phiDeg: 90 },
+  { id: "saturno", name: "Saturno", diameter: 9.45, kind: "griego", scenes: ["dioses-izquierda", "dioses-centro", "dioses-derecha"], thetaDeg: 118, phiDeg: 200, ring: 1.45 },
+  { id: "urano", name: "Urano", diameter: 4.01, kind: "dunhuang", scenes: scenesOf("dunhuang"), thetaDeg: 110, phiDeg: 330 },
+  { id: "neptuno", name: "Neptuno", diameter: 3.88, kind: "maya", scenes: scenesOf("maya"), thetaDeg: 108, phiDeg: 15 },
 ];
+
+/**
+ * THE MURALS' ONE GROUND (D31, Berón 2026-12-09: «debes quitarles el color de fondo: que todos los marcos lleven un mismo
+ * color neutro con sus imágenes o que las resalte»): the caps with the names, the belts between bands and the seams
+ * between scenes, the same on the Sun and on every planet, instead of each one's own colour. Nuestro: chosen in live
+ * view (docs/design/montana-hueca.md «Los murales»). `ink`: the names' colour on it.
+ */
+export const MURAL_FRAME = {
+  hex: "#7d7870",
+  ink: "#fbf7ef",
+  why: "gris piedra, a medio tono y casi sin color: separa las escenas claras (el crema de Egipto, la seda de Qingming, las historias del Sol) y las oscuras o azules (el Partenón, Bonampak) mejor que un marfil, que se fundía con las claras, o un carbón, que se fundía con el espacio y borraba la forma redonda; probados los tres en vivo (T42)",
+} as const;
 
 /**
  * The sanctuary's goal, in Berón's words (2026-12-09, D15): what the Sun's stories are there for.
@@ -418,15 +438,14 @@ export const SUN_STORIES: readonly SunStory[] = [
 ];
 
 /**
- * The Sun's mural at the apex (D15: out of the scale's rule, half the size it had, T24's `beforeDeg`), with the stories
- * in bands. FICCIÓN: our own composition after the Gospels (SUN_STORIES); no real painting could be brought in here (a
+ * The Sun's mural at the lower point (D31; at the apex until then; D15: out of the scale's rule, half the size it had,
+ * T24's `beforeDeg`), with the stories in bands. FICCIÓN: our own composition after the Gospels (SUN_STORIES); no real painting could be brought in here (a
  * public-domain one of each `reference` can take its place with its source).
  */
 export const SUN_MURAL = {
   id: "sol",
   name: "El Sol",
   diameter: 109.2,
-  colour: 0xffc860,
   /** Its angular radius under T24 (Mercury's 10.5° × (109.2 / 0.383)^0.15), degrees. */
   beforeDeg: 10.5 * (109.2 / 0.383) ** 0.15,
   /** D15: «quizás la mitad». */
@@ -447,7 +466,6 @@ export interface MuralDisc {
   readonly rhoDeg: number;
   readonly sx: number;
   readonly sy: number;
-  readonly colour: number;
   readonly kind?: ArtKind;
   readonly scenes: readonly string[];
   /** Scenes a band (1 or 2). */
@@ -457,11 +475,11 @@ export interface MuralDisc {
 /** A planet's angular radius, degrees: Mercury's times (diameter / Mercury's)^k. */
 export const muralRadiusDeg = (diameter: number) => MURAL_SCALE.mercuryDeg * (diameter / MURAL_PLANETS[0]!.diameter) ** MURAL_SCALE.k;
 
-/** The Sun (out of the rule: SUN_MURAL.shrink of what it was) and the eight planets. */
+/** The Sun at the lower point (D31; out of the rule: SUN_MURAL.shrink of what it was) and the eight planets. */
 export function muralDiscs(): MuralDisc[] {
   return [
-    { id: SUN_MURAL.id, name: SUN_MURAL.name, thetaDeg: 0, phiDeg: 90, rhoDeg: SUN_MURAL.beforeDeg * SUN_MURAL.shrink, sx: 1, sy: 1, colour: SUN_MURAL.colour, scenes: SUN_STORIES.map((s) => s.id), perBand: 2 },
-    ...MURAL_PLANETS.map((p): MuralDisc => ({ id: p.id, name: p.name, thetaDeg: p.thetaDeg, phiDeg: p.phiDeg, rhoDeg: muralRadiusDeg(p.diameter), sx: p.ring ?? 1, sy: 1, colour: p.colour, kind: p.kind, scenes: p.scenes, perBand: p.perBand ?? 1 })),
+    { id: SUN_MURAL.id, name: SUN_MURAL.name, thetaDeg: 180, phiDeg: 90, rhoDeg: SUN_MURAL.beforeDeg * SUN_MURAL.shrink, sx: 1, sy: 1, scenes: SUN_STORIES.map((s) => s.id), perBand: 2 },
+    ...MURAL_PLANETS.map((p): MuralDisc => ({ id: p.id, name: p.name, thetaDeg: p.thetaDeg, phiDeg: p.phiDeg, rhoDeg: muralRadiusDeg(p.diameter), sx: p.ring ?? 1, sy: 1, kind: p.kind, scenes: p.scenes, perBand: p.perBand ?? 1 })),
   ];
 }
 
@@ -474,15 +492,17 @@ const unit = (a: Vec): Vec => {
 };
 
 /**
- * A disc's frame: its middle's direction, and up (towards the apex) and right as seen from the eye. The Sun, at the apex:
- * its top towards the south, as seen by whoever comes in by the south gates and looks up (facing north, the screen's top
- * goes past the apex, south).
+ * A disc's frame: its middle's direction, and up (towards the apex) and right as seen from the eye. A disc on an axis
+ * point: at the apex, its top towards the south, as seen by whoever comes in by the south gates and looks up (facing
+ * north, the screen's top goes past the apex, south); at the lower point (the Sun since D31), its top towards the north,
+ * as seen by them looking down (the screen's top goes ahead, north). The planets under the lake, their top towards the
+ * lake's surface: upright for whoever looks down at them from across the hall.
  */
 function frame(d: MuralDisc): { c: Vec; up: Vec; right: Vec } {
   const t = d.thetaDeg * RAD;
   const f = d.phiDeg * RAD;
   const c: Vec = { x: Math.sin(t) * Math.cos(f), y: Math.cos(t), z: Math.sin(t) * Math.sin(f) };
-  const up = t < 1e-9 ? { x: 0, y: 0, z: -1 } : unit({ x: -c.x * c.y, y: 1 - c.y * c.y, z: -c.z * c.y });
+  const up = t < 1e-9 ? { x: 0, y: 0, z: -1 } : Math.PI - t < 1e-9 ? { x: 0, y: 0, z: 1 } : unit({ x: -c.x * c.y, y: 1 - c.y * c.y, z: -c.z * c.y });
   return { c, up, right: cross(c, up) };
 }
 
@@ -541,7 +561,7 @@ export function muralPoint(d: MuralDisc, u: number, v: number): Vec {
 
 /**
  * A planet's orbit (D17: «un hilo solo para ver las órbitas»): the circle `thetaDeg` from the apex round the axis through
- * the Sun and Sagittarius A*, as seen from MURAL_EYE, on the hall's walls, faces or the lower half's, MURAL_SCALE.orbitPullM
+ * Sagittarius A* (the apex) and the Sun (the lower point, D31), as seen from MURAL_EYE, on the hall's walls, faces or the lower half's, MURAL_SCALE.orbitPullM
  * in front of them: `n` points, a closed loop (from the east, counter-clockwise seen from above).
  */
 export function orbitPoints(thetaDeg: number, n: number): Vec[] {

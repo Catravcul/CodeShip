@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOLLOW, NAVE, floorAt } from "./montana";
+import { HOLLOW, NAVE, ceilingAt } from "./montana";
 import {
   CONSTELLATIONS,
   CONSTELLATION_SCALE,
@@ -9,16 +9,16 @@ import {
   SKY_STARS,
   constellationLabel,
   constellationPaths,
+  apexDir,
+  apexWorld,
   fromSgrDeg,
-  nadirDir,
-  nadirWorld,
   skyChart,
   skyStar,
 } from "./constelaciones";
 import { muralCoords, muralDiscs } from "./muros-nave";
-import { NADIR, nadirPoint } from "./rombo";
+import { DOME, domePoint } from "./cielo-nave";
 
-const deg = (c: { x: number; y: number }) => Math.hypot(c.x, c.y) * NADIR.thetaMaxDeg;
+const deg = (c: { x: number; y: number }) => Math.hypot(c.x, c.y) * DOME.thetaMaxDeg;
 const chartOf = (hip: number) => {
   const s = skyStar(hip);
   return skyChart(s.raDeg, s.decDeg);
@@ -26,7 +26,7 @@ const chartOf = (hip: number) => {
 /** The arrow's tip of Sagittarius (3 Sgr): it points at Sagittarius A* and lies under its drawing. */
 const ARROW_TIP = 87072;
 
-describe("D17: las constelaciones reales alrededor de Sagitario A*, en la punta de abajo", () => {
+describe("D17, D31: las constelaciones reales alrededor de Sagitario A*, en la punta de arriba", () => {
   it("Sagitario, Escorpio y Ofiuco, y sus vecinas, con sus estrellas unidas por líneas (Stellarium, IAU, Hipparcos)", () => {
     const ids = CONSTELLATIONS.map((c) => c.id);
     for (const id of ["sagitario", "escorpio", "ofiuco"]) expect(ids).toContain(id);
@@ -51,11 +51,16 @@ describe("D17: las constelaciones reales alrededor de Sagitario A*, en la punta 
     expect(fromSgrDeg(alnasl.raDeg, alnasl.decDeg)).toBeLessThan(5);
   });
 
-  it("rodean a Sagitario A*: Sagitario al este, Escorpio al oeste, Ofiuco al norte (como se ven desde la Tierra)", () => {
+  it("rodean a Sagitario A*: Sagitario al este, Escorpio al oeste, Ofiuco al norte, como se ven desde la Tierra mirando arriba desde las compuertas (el cielo norte hacia la cara sur, arriba en su vista)", () => {
     const at = (id: string) => constellationLabel(CONSTELLATIONS.find((c) => c.id === id)!);
     expect(at("sagitario").x).toBeGreaterThan(0);
     expect(at("escorpio").x).toBeLessThan(0);
-    expect(at("ofiuco").y).toBeGreaterThan(0);
+    expect(at("ofiuco").y).toBeLessThan(0);
+    // Not mirrored: the chart reads unmirrored from under it (data/cielo-nave.ts DOME), and on the Earth's sky, looking
+    // up, the east is a quarter turn counter-clockwise from the north (north up, east left): the same turn here.
+    const n = skyChart(SGR_A_SKY.raDeg, SGR_A_SKY.decDeg + 5);
+    const e = skyChart(SGR_A_SKY.raDeg + 5, SGR_A_SKY.decDeg);
+    expect(n.x * e.y - n.y * e.x).toBeGreaterThan(0);
     // Round it on every side: the figures' middles in all four quarters.
     const quarters = new Set(CONSTELLATIONS.map((c) => {
       const p = constellationLabel(c);
@@ -67,28 +72,28 @@ describe("D17: las constelaciones reales alrededor de Sagitario A*, en la punta 
     expect(deg(chartOf(80763))).toBeCloseTo(CONSTELLATION_SCALE * fromSgrDeg(s.raDeg, s.decDeg), 6);
   });
 
-  it("todas en las caras de abajo, en la parte clara del lienzo, y ninguna bajo el dibujo de Sagitario A* (salvo la punta de la flecha, que lo señala)", () => {
+  it("todas en las caras de arriba, dentro de la Vía Láctea del lienzo, y ninguna bajo el dibujo de Sagitario A* (salvo la punta de la flecha, que lo señala)", () => {
     for (const s of SKY_STARS) {
       const c = chartOf(s.hip);
       expect(Math.hypot(c.x, c.y), s.name).toBeLessThan(0.82);
       if (s.hip !== ARROW_TIP) expect(deg(c), s.name).toBeGreaterThan(SGR_A_DRAWN_REACH_DEG);
-      const p = nadirWorld(c);
-      expect(p.y, s.name).toBeLessThan(NAVE.wallFootY);
-      expect(Math.abs(p.y - floorAt(p.x, p.z)), s.name).toBeLessThan(2);
-      // The lower sky's canvas puts it where the line is.
-      const back = nadirPoint(p);
+      const p = apexWorld(c);
+      expect(p.y, s.name).toBeGreaterThan(NAVE.wallTopY);
+      expect(Math.abs(p.y - ceilingAt(p.x, p.z)), s.name).toBeLessThan(2);
+      // The upper sky's canvas puts it where the line is.
+      const back = domePoint(p);
       expect(back.x, s.name).toBeCloseTo(c.x, 2);
       expect(back.y, s.name).toBeCloseTo(c.y, 2);
     }
     expect(deg(chartOf(ARROW_TIP))).toBeLessThan(SGR_A_DRAWN_REACH_DEG);
-    const d = nadirDir({ x: 0, y: 0 });
-    expect(d).toEqual({ x: 0, y: -1, z: 0 });
-    expect(nadirWorld({ x: 0, y: 0 }, 0)).toMatchObject({ x: expect.closeTo(HOLLOW.x, 3), z: expect.closeTo(HOLLOW.z, 3) });
+    const d = apexDir({ x: 0, y: 0 });
+    expect(d).toEqual({ x: 0, y: 1, z: 0 });
+    expect(apexWorld({ x: 0, y: 0 }, 0)).toMatchObject({ x: expect.closeTo(HOLLOW.x, 3), y: expect.closeTo(NAVE.apexY, 1), z: expect.closeTo(HOLLOW.z, 3) });
   });
 
   it("ningún planeta tapa una estrella de las constelaciones", () => {
     for (const s of SKY_STARS)
-      for (const m of muralDiscs()) expect(muralCoords(m, nadirDir(chartOf(s.hip))).r, `${m.id} tapa ${s.name || s.hip}`).toBeGreaterThan(1.05);
+      for (const m of muralDiscs()) expect(muralCoords(m, apexDir(chartOf(s.hip))).r, `${m.id} tapa ${s.name || s.hip}`).toBeGreaterThan(1.05);
   });
 
   it("baratas: menos de 1 000 tramos de línea", () => {

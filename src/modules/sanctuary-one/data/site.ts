@@ -87,9 +87,11 @@ export const CAP_RING: Readonly<Record<string, { readonly rot: number; readonly 
  * The anaconda's way (T27, D5 and D6): the circle round the island and the caps, out beyond their shores and inside the
  * trees' bases, where the anaconda swims with its back out of the water «como un puente que va de un casquete a otro»,
  * and where the sea animals go on their long journeys (T28). Its centre line `r` and its width of free water `ancho`
- * (no cap and no tree base in it), m.
+ * (no cap and no tree base in it), m. T40 (D30: her body under the water, 160 m thick): 4 m wider and 4 m further out
+ * (it was r 314, 40 wide), so that her body, 43 m wide at the depth of the ice, the land and the trees' hulls (3 m), runs
+ * between the caps' plates (out to 295,3 m) and the trees' bases (from 341,1 m) without touching them (mapa.test.ts).
  */
-export const ANILLO_ANACONDA = { x: 0, z: 0, r: 314, ancho: 40 } as const;
+export const ANILLO_ANACONDA = { x: 0, z: 0, r: 318, ancho: 44 } as const;
 /**
  * A tree's base at sea (Berón 2026-11-21, ours): square like its trunk (Berón 2026-11-22: «las bases de los edificios
  * árbol no deben ser circulares»), 10 m to walk round the trunk, and its hull's depth under the deck, m.

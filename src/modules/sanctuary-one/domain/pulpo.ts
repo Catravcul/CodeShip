@@ -151,9 +151,15 @@ export function pulpoAt(k: number): PulpoLook {
 /** The egg is a solid one bumps into only while it is whole (before hatching): no invisible box once it has hatched. */
 export const eggSolid = (k: number): boolean => k < 1;
 
-/** The clock of the egg: advances by real seconds (the setting's minutes to hatching), then out and an hour empty, then a new egg. */
-export function advance(k: number, dtSeconds: number, minutes: number): number {
-  return advanceCycle(k, dtSeconds, minutes, lifeShare(minutes));
+/**
+ * The clock of the egg: advances by real seconds (the setting's minutes to hatching), then out and an hour empty, then a
+ * new egg, but only into a free globe (`libre`; T40, D28: one tenant at a time, domain/anaconda.ts `puedeEntrar`): while
+ * the anaconda or the octopus is in it, the new egg waits.
+ */
+export function advance(k: number, dtSeconds: number, minutes: number, libre = true): number {
+  const tail = lifeShare(minutes);
+  const next = advanceCycle(k, dtSeconds, minutes, tail);
+  return next < k && !libre ? 1 + tail : next;
 }
 
 /** Seconds until the next egg, while the globe is empty (undefined otherwise). */

@@ -76,11 +76,14 @@ describe("el pulpo entra, sale y duerme en el globo, entero bajo el agua (T27, D
       expect(p).toBeLessThanOrEqual(Math.PI / 2 + 1e-9);
     }
   });
-  it("su cuerpo, de pie, cabe en una columna de 0,5 mantos de radio a chorro, y dormido en un disco de brazos de 1,4 mantos bajo la boca", () => {
+  it("su cuerpo, de pie, cabe en una columna de 0,5 mantos de radio a chorro, y dormido enroscado en una bola de ~0,7 mantos de radio bajo la boca (T40)", () => {
     const ancho = (y: number) => Math.max(...ENVOLTURA.filter((b) => y >= b.desde && y <= b.hasta).map((b) => b.r));
-    expect(ancho(0)).toBeLessThanOrEqual(0.5);
+    expect(ancho(0.5)).toBeLessThanOrEqual(0.5);
     expect(ancho(1.3)).toBeLessThanOrEqual(0.5);
-    expect(ancho(-1.8)).toBeGreaterThan(1.3);
+    expect(ancho(-0.5)).toBeGreaterThan(0.7);
+    expect(ancho(-0.5)).toBeLessThan(0.9);
+    // Rolling up from the tips, its arms stay near the axis low down (the nozzle), wider only near its mouth.
+    expect(ancho(-2.5)).toBeLessThan(0.55);
     expect(Math.min(...ENVOLTURA.map((b) => b.desde))).toBeLessThanOrEqual(-ENVOLTURA_CHORRO.detras);
     expect(Math.max(...ENVOLTURA.map((b) => b.hasta))).toBeGreaterThanOrEqual(ENVOLTURA_CHORRO.delante);
   });

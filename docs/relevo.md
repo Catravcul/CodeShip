@@ -499,6 +499,25 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 
 
+## Relevo 2026-12-09 — T40 anaconda-esfera (D28–D30, PR #100)
+
+- **Hecho:** globo esfera de 560 m (`ESFERA`, `cuerpoEsfera`; boquilla `NECK_R` 0,7 mantos), sin tocar los árboles
+  (`mapa.test.ts`, también con escala 1,5); pulpo dormido enroscado (`dormidoEnAgua`, `enroscarse` en la librería;
+  `ENVOLTURA` y `DORMIDO_BOLA` nuevas); uno a la vez en el globo (`puedeEntrar`; el huevo espera con `advance(…, libre)`;
+  el huevo cuelga solo en el centro); la anaconda a escala de la cabeza del pulpo (3,6 km, 160 m), cabeza a nivel con el
+  cuello en S (`asomarse`, por el canal más ancho), duerme con la cabeza en la isla (`aOrilla`), cuerpo en tubo sumergido
+  con 20 cm de lomo (`LOMO`) que es suelo (`lomoPisos`, área «anaconda») y la lleva al nadar (`llevar`); anillo r 318 y
+  44 m. Detalle: [santuario1.md](design/santuario1.md) (lista del 2026-12-09, tarde).
+- **Para T41:** los marinos del globo siguen (`NESTS` con `y`, `aquarium()` en `layout.ts`, `GLOBE.ballenasY` sobre el
+  huevo); al sacarlos, los tests de `mapa.test.ts` que los piden en el globo se cambian. `ANILLO_ANACONDA` es ahora 318 m.
+- **Sueltos:** la cabeza de la anaconda es la caja de la librería; al subir por la boquilla la cabeza se inclina hasta
+  caber (en la esfera, a nivel); dibujarla cuesta ~2 ms por fotograma en node (un tubo de 7 000 vértices con normales);
+  el campo `anaconda` de la partida sigue sin usarse.
+- **Cómo seguir:** `npx vitest run src/modules/sanctuary-one src/adapters/three/s1-anaconda.test.ts src/adapters/three/s1-pulpo.test.ts`.
+  En vivo: `codeshipS1.pulpo.k = 1.2` (globo vacío), `setHour(12)` y `codeshipS1.anacondaVista.estado` («asomada»);
+  `lomoAhora[i]` da puntos de su lomo para poner a Domenica (`area: "anaconda"`).
+- **Procesos:** ninguno corriendo.
+
 ## Relevo 2026-12-09 — T39 globo-cabeza-pulpo (D25–D27, PR #92)
 
 - **Hecho:** el globo del 1 es una cabeza de pulpo sin brazos (`cuerpoCabeza`, `CABEZA`; se quitaron las formas de
@@ -643,3 +662,26 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   portada, `codeshipS3.grimorio.lanzar("volar")` / `codeshipS3.grav`, `codeshipS1.grimorio.lanzar("volar")` /
   `codeshipS1.grav`; en el espacio `codeship.cabin.enter("acople")` y H.
 - **Procesos:** ninguno corriendo (vite 5220 parado).
+
+## Relevo 2026-12-09 — T42 cielo-invertido (D31, PR #99)
+
+- **Rama / worktree:** `cielo-invertido` en `../codeship-cielo-invertido`, PR #99 hacia `integracion`, sin fusionar.
+- **Hecho:** el cielo de la nave invertido. Arriba: la Vía Láctea centrada en **Sagitario A\*** en el vértice
+  (`data/cielo-nave.ts` `SGR_A` con su sitio, `GALAXY_ON_SKY`: borde a 68°, girada 25° para que la celda de la abeja no
+  tape el sitio del Sol desde las compuertas), las **constelaciones** en las caras de arriba (`skyChart`, `apexDir`,
+  `apexWorld`: norte del cielo hacia la cara sur, sin espejo para quien mira arriba desde las compuertas; nombres en el
+  lienzo de la galaxia). Abajo: **el Sol** en la punta (`thetaDeg` 180, su arriba al norte) y los ocho planetas bajo el
+  agua (`MURAL_PLANETS` 160°…108°), sobre una noche (`s3-rombo.ts` `drawNadir`, lienzo 1536² → 1024²). Sin
+  `SGR_A_NADIR`. Murales sin `colour`: un mismo **gris piedra** `MURAL_FRAME` (#7d7870; probados carbón #2b2a28 y marfil
+  #e6e0d4). Cambio mínimo fuera de mis archivos: `s1-models.ts`, la película del agua clara (0x7fd0de 22 % → 0x3d8fa6
+  16 %: solo la usa la nave). Las palabras del cielo se giran para leerse desde la compuerta sur del medio.
+- **Visto en vivo:** desde el borde del túnel sur, mirando abajo, el Sol y Júpiter (al norte) se leen bien a través del
+  agua; arriba, Sagitario A\* y la onda de brazos se ven, pero **las hojas de los cedros tapan mucho el vértice** (lo quita
+  T43); el sitio del Sol y su rótulo quedaban tras la celda de la abeja: por eso el giro de 25°.
+- **Pendiente / preguntar a Berón:** si quiere los planetas más arriba (ahora sus bordes quedan de 43 a 110 m bajo la
+  superficie) o más juntos alrededor del Sol; si el gris le gusta o prefiere otro tono; Sagitario A\* sigue fuera de
+  escala (3,6°).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/muros-nave.test.ts src/modules/aerial-sanctuary/data/constelaciones.test.ts src/modules/aerial-sanctuary/data/cielo-nave.test.ts src/modules/aerial-sanctuary/data/rombo.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts src/adapters/three/s3-rombo.test.ts`;
+  en vivo `codeshipS3.putAt(9000, 0, 8361)`, `look(3.14, -0.8)` (el sistema solar abajo) y `putAt(9230, 0, 8810)`,
+  `look(2.27, 0.95)` (Sagitario A\* y las constelaciones); un mural de cerca: `putAt(9200, -350, 9050)`, `look(-2.34, -0.73)` (la Tierra).
+- **Procesos:** ninguno corriendo (vite 5218 parado).

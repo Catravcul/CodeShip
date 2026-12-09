@@ -28,6 +28,16 @@
 > ir al borde del túnel»; «agua transparente, es importante porque una regla de los sanctuarys es que sean
 > autosustentables». Ver «El rombo: la mitad de abajo».
 
+> **v8 (2026-12-09, D31; T42)**: **el cielo se invierte**: arriba, **Sagitario A\*** en la punta con la **Vía Láctea**
+> centrada en él (su onda de brazos por las cuatro caras) y las **constelaciones** a su alrededor; abajo, bajo el agua,
+> **el Sol** en la punta de abajo y **los planetas** con sus órbitas de hilo, en una noche de estrellas; los murales sin
+> color de fondo propio: todos sobre **un mismo gris piedra** (`MURAL_FRAME`); los anillos de Saturno se quedan. Berón:
+> «cambia de lado Sagitario A* con la Vía Láctea, pues hace más vistosa una onda, por lo que creo que queda mejor en el
+> techo; entonces el sistema solar usaría la punta baja para poner el Sol, pues me da la impresión de que quedará bien
+> tener lo más colorido bajo el agua, para dar un ambiente de noche»; «debes quitarles el color de fondo: que todos los
+> marcos lleven un mismo color neutro con sus imágenes o que las resalte»; «los anillos se pueden quedar porque son un
+> distintivo del planeta».
+
 > «Los edificios de sanctuary3 no veo que se parezcan a los de coldsanctuary1… tomar los de sanctuary1 y migrarlos tal
 > cual dentro de la montaña, y luego… agregar los pisos especiales de sanctuary3… los de entrenamiento para ser
 > astronauta… el interior baja más del nivel del mar, como si se hubiera excavado… más ancho para que exista mayor
@@ -98,41 +108,41 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
 - **Caídas**: dentro, sin límite (`dropLimit`, `inHollow` hasta las caras de abajo): de un piso se cae al de abajo o al
   agua (`caidas.test.ts`), y del borde de un túnel al lago (`rombo.test.ts`); fuera, 10 m.
 
-## El rombo: la mitad de abajo (D17, D23; T35, 2026-12-09)
+## El rombo: la mitad de abajo (D17, D23; T35, 2026-12-09; D31, T42)
 
 Datos en `data/rombo.ts` (puro), dibujo en `adapters/three/s3-rombo.ts` `buildLowerHalf` (en `buildMountain`).
 
 - **Su forma**: la de arriba reflejada en la superficie del lago (`mirrorY`): cuatro muros de 0 a −200 m y cuatro caras
   hasta la punta de abajo (−1025 m). `floorAt(x, z)` = −`ceilingAt(x, z)`.
-- **Es espacio**: un lienzo propio (`NADIR`, `nadirPoint`: la misma proyección de planetario que la de arriba, `DOME`,
-  vuelta hacia la punta de abajo desde el centro de la superficie): oscuridad con nebulosas lejanas, el brillo cálido del
-  bulbo de la galaxia y, en la punta, **Sagitario A\*** como lo vio el EHT (2022; `SGR_A_NADIR`, fuera de escala, 9° de
-  radio) con su nombre debajo, legible desde las compuertas; los muros de abajo quedan fuera del lienzo, en lo oscuro.
-  Encima, 7 450 estrellas como puntos. Se ve a través del agua (sin niebla: es el espacio).
-- **Sagitario A\* deja la cara norte** (donde lo puso T24): arriba queda la Vía Láctea centrada en el Sol con el brillo de
-  su bulbo, sin el agujero negro; el cielo de arriba empieza en la superficie del lago (`SKY.fromY` = 0) y ya no hay fondo.
-- **Las constelaciones alrededor de Sagitario A\*** (D17, T36; `data/constelaciones.ts`): las de verdad de esa zona del
-  cielo, **Sagitario** (la Tetera, con la flecha que apunta al centro de la galaxia), **Escorpio** (con Antares, rojiza),
-  **Ofiuco**, la cola de la **Serpiente**, el **Escudo**, la **Corona Austral** y el **Altar**: 71 estrellas en su sitio
-  (Hipparcos, J2000; su brillo por su magnitud) unidas por líneas finas y tenues (las figuras de Stellarium «moderna», según
-  las de la IAU) y su nombre pequeño en cursiva. Como se ven desde la Tierra (norte hacia el muro norte, este a la
-  izquierda mirando abajo desde el sur): Sagitario al este, Escorpio al oeste, Ofiuco al norte. Centradas en Sagitario A\*
-  (SIMBAD) con los ángulos del cielo ×1,3 (nuestro: así el pico de la Tetera, a 4,6° de verdad, queda fuera de su dibujo).
-  Las líneas, con las órbitas, en una sola malla de líneas; las estrellas, una nube de puntos; los nombres, en el lienzo
-  de abajo (ahora de 1536²). Sagitario A\* se dibuja más pequeño (3,6° de radio; T35, 9°) y su nombre pasa encima (al
-  norte).
-- **Para T36** (murales en las paredes de abajo, constelaciones alrededor de Sagitario A\*; hecho): `lowerFacePoint(cara, u, s)`
-  y `lowerWallPoint(muro, u, y)` dan el punto del mundo de cada cara y muro de abajo (las mismas coordenadas que
-  `facePoint` y `wallPoint`); `hallHit` (data/muros-nave.ts) llega a la mitad de abajo, así que un disco de `muralDiscs`
-  a más de 90° del cénit se pinta allí con `muralPoint`; y el lienzo de abajo se pone con `nadirPoint` / `nadirUv`
-  (s3-rombo.ts: este a la izquierda, norte arriba, para leerse mirando abajo desde el sur).
+- **Es espacio, de noche** (D31): un lienzo propio de 1024² (`NADIR`, `nadirPoint`: la misma proyección de planetario que
+  la de arriba, `DOME`, vuelta hacia la punta de abajo desde el centro de la superficie): azul muy oscuro con nebulosas
+  lejanas tenues y un grano de estrellas, nada brillante, para que resalte el sistema solar; los muros de abajo quedan
+  fuera del lienzo, en lo oscuro. Encima, 7 450 estrellas como puntos. Se ve a través del agua (sin niebla: es el
+  espacio).
+- **El sistema solar bajo el agua** (D31): **el Sol en la punta de abajo** y los ocho planetas orbitándolo por las caras
+  y los muros de abajo, todos bajo la superficie (ver «Los murales»). Desde las compuertas se ven mirando abajo, a través
+  del lago.
+- **El agua, una película fina y oscura** (D31, en vivo): la superficie clara (`s1-models.ts`, `sea.clear`) pasa de
+  cian claro 0x7fd0de al 22 % a verde azulado oscuro 0x3d8fa6 al 16 %: la noche sigue oscura (el fondo, medido en la
+  captura, de (30, 49, 67) a (14, 30, 50)) y los murales pierden ~1/5 de su saturación en vez de ~1/3 (el Sol: 0,37 sin
+  agua, 0,26 antes, 0,30 ahora). Sigue leyéndose como agua.
+- **Antes (T35–T36): Sagitario A\* en la punta de abajo**, con el brillo del bulbo de la galaxia y las constelaciones
+  a su alrededor; con D31 pasaron arriba (ver «El cielo»).
+- **Para los murales de abajo**: `lowerFacePoint(cara, u, s)` y `lowerWallPoint(muro, u, y)` dan el punto del mundo de
+  cada cara y muro de abajo (las mismas coordenadas que `facePoint` y `wallPoint`); `hallHit` (data/muros-nave.ts) llega
+  a la mitad de abajo, así que un disco de `muralDiscs` a más de 90° del cénit se pinta allí con `muralPoint`; y el
+  lienzo de abajo se pone con `nadirPoint` / `nadirUv` (s3-rombo.ts: este a la izquierda, norte arriba, para leerse
+  mirando abajo desde el sur).
 - **Coste** (T35, `tools/rendimiento-nave.mjs` en vivo, iPhone 13 emulado): 3 llamadas (la superficie y dos nubes de
-  puntos), ~5 700 triángulos (36 filas por cara), un lienzo de 1024². Ver «Rendimiento» abajo.
+  puntos), ~5 700 triángulos (36 filas por cara), un lienzo de 1024² (T36 lo subió a 1536² para los nombres de las
+  constelaciones; T42 lo vuelve a 1024²). Ver «Rendimiento» abajo.
 
 ![Desde el borde del túnel sur: sin muelle ni isla, el lago transparente sobre la mitad de abajo](../screenshots/s3t35-entrada.png)
-![La mitad de abajo a través del agua: Sagitario A* en la punta](../screenshots/s3t35-sagitario-abajo.png)
+![D31 (T42): desde el borde del túnel sur, el sistema solar bajo el agua: el Sol en la punta de abajo, Júpiter (Egipto) al norte, Marte y Mercurio cerca, las órbitas de hilo](../screenshots/s3t42-abajo-sistema-solar.png)
 
-## Los murales: planetas que orbitan el Sol de la cima (D2, 2026-12-08; antes, registros en los muros)
+Antes (T35): ![La mitad de abajo a través del agua: Sagitario A* en la punta](../screenshots/s3t35-sagitario-abajo.png)
+
+## Los murales: planetas que orbitan el Sol de la punta de abajo, bajo el agua (D2, 2026-12-08; D31, 2026-12-09; antes, registros en los muros)
 
 > «podemos usar algunas áreas de las paredes de la pirámide con geroglíficos… geroglíficos gigantes para ser visibles a
 > la distancia, también se pueden colocar pinturas o florituras griegas… sus dioses olímpicos» (Berón, 2026-11-28)
@@ -153,43 +163,58 @@ Datos en `data/rombo.ts` (puro), dibujo en `adapters/three/s3-rombo.ts` `buildLo
 > el mural… además pueden bajar hasta el suelo, quiero dar la impresión de que dentro de la pirámide no hay un arriba ni
 > abajo» (D16); «Los murales no parecen tener sus órbitas dibujadas, imagino que sería un hilo solo para ver las órbitas;
 > ahora que tienes también las paredes que van hacia la punta de abajo puedes distribuirlos mejor» (D17) (Berón, 2026-12-09)
+>
+> «el sistema solar usaría la punta baja para poner el Sol, pues me da la impresión de que quedará bien tener lo más
+> colorido bajo el agua, para dar un ambiente de noche; pero debes quitarles el color de fondo: que todos los marcos lleven
+> un mismo color neutro con sus imágenes o que las resalte; los anillos se pueden quedar porque son un distintivo del
+> planeta» (D31, Berón, 2026-12-09)
 
 **La meta del santuario** (Berón, 2026-12-09, D15; `SANCTUARY_GOAL`): «el santuario tiene como meta ilustrar a los
 jugadores para que protejan y cuiden y nutran a las mujeres, hombres, animales, insectos, agua, ciencia y plantas». Las
 historias del Sol están ahí para eso.
 
 **Composición** (nuestra; datos en `data/muros-nave.ts`, dibujo en `adapters/three/s3-wall-art.ts` `buildMurals` y las
-historias del Sol en `adapters/three/s3-sol-historias.ts`; T36, 2026-12-09):
+historias del Sol en `adapters/three/s3-sol-historias.ts`; T36 y T42, 2026-12-09):
 
-- **Un mural por planeta y el Sol en la cima** (`MURAL_PLANETS`, `SUN_MURAL`, `muralDiscs`): cada mural es un **disco
+- **Un mural por planeta y el Sol en la punta de abajo** (D31; hasta T36, en la cima) (`MURAL_PLANETS`, `SUN_MURAL`, `muralDiscs`): cada mural es un **disco
   visto desde el centro de la superficie del lago** (`MURAL_EYE`, el mismo ojo que los dos cielos): desde allí es redondo
   caiga donde caiga (un muro, una cara, arriba o bajo el lago), pintado 1,5 m delante del cielo (`muralPoint`, `hallHit`).
   **Sin borde** (D16): ni halo, ni corona, ni limbo oscuro, ni marco del tondo; solo el mural en su disco (Saturno
-  conserva sus anillos: son su forma).
+  conserva sus anillos: son su forma, D31 «un distintivo del planeta»).
+- **Un mismo fondo neutro para todos** (D31, `MURAL_FRAME`): sin el color propio de cada planeta ni la fotosfera del
+  Sol; los casquetes con los nombres, los cinturones entre bandas y las separaciones entre escenas, de **gris piedra
+  #7d7870** (letras #fbf7ef). Probados en vivo tres tonos (capturas en T42): **carbón #2b2a28** (las escenas resaltan,
+  pero el disco se funde con el espacio y de lejos pierde su forma redonda: el Sol desde las compuertas parecía sin
+  casquetes), **gris piedra #7d7870** (elegido: a medio tono, separa igual de bien las escenas claras —el crema de
+  Egipto, la seda de Qingming, las historias del Sol— y las azules —el Partenón, Bonampak— y el disco se lee redondo sobre
+  la noche) y **marfil #e6e0d4** (se funde con las escenas claras y deslumbra sobre el oscuro).
 - **A escala entre planetas** (D15, `MURAL_SCALE`): radio angular = el de Mercurio (4,5°) × (diámetro / el de
   Mercurio)^0,5 (la raíz cuadrada; T24 usaba 0,15 y Mercurio quedaba al 60 % de Júpiter). Diámetros vistos desde el
   centro: **Mercurio 9,0°**, Marte 10,6°, Venus 14,2°, Tierra 14,5°, Neptuno 28,6°, Urano 29,1°, Saturno 44,7° (con
   anillos 65° de ancho), **Júpiter 48,7°**: Mercurio es el 18 % de Júpiter (a escala, 3,4 %). Los de seis escenas pequeños
   (Venus, Tierra, Marte) las ponen de dos en dos por banda, como Júpiter, para que cada banda pase de 25 m de alto.
 - **El Sol, fuera de la regla** (D15): **la mitad que antes** (24,5° de diámetro; T24, 49°; a escala serían diez
-  Júpiter), más pequeño que Júpiter. En la cima, con su parte de arriba al sur (derecho para quien entra por las
-  compuertas y mira arriba).
-- **Orbitan el Sol de arriba abajo** (D16, D17): cada planeta en un círculo alrededor del eje que va del Sol a
-  Sagitario A\*, a `thetaDeg` del vértice, cada uno más lejos que el anterior: Mercurio 22°, Venus 33°, Tierra 44°, Marte
-  55°, Júpiter 66° (baja hasta el lago), **Saturno 88° (cruza la superficie: la mitad bajo el agua)**, **Urano 106° y
-  Neptuno 120°: bajo el lago**, en los muros y las caras de abajo, vistos a través del agua transparente. Repartidos por
-  las cuatro paredes; ninguno toca a otro, tapa la boca de un túnel, esconde su centro tras un piso del muro, tapa el
-  centro de la galaxia pintado en la cara norte ni una estrella de las constelaciones de abajo (pruebas). Dónde está cada
-  uno en su órbita es nuestro.
+  Júpiter), más pequeño que Júpiter. En la punta de abajo (D31), con su parte de arriba al norte (derecho para quien
+  entra por las compuertas y mira abajo); hasta T36, en la cima con su arriba al sur.
+- **Orbitan el Sol de la punta de abajo, todos bajo el agua** (D16, D17, D31): cada planeta en un círculo alrededor del
+  eje que va del Sol (abajo) a Sagitario A\* (arriba), cada uno más lejos del Sol que el anterior; desde el Sol:
+  Mercurio 20°, Venus 28°, Tierra 37°, Marte 45°, **Júpiter 56°, Saturno 62°, Urano 70° y Neptuno 72°** (`thetaDeg`
+  180° menos eso: 160° … 108° del vértice). Los de dentro en las caras de abajo alrededor del Sol; los gigantes comparten
+  el anillo de fuera, en lados opuestos, hasta los muros de abajo, con su borde de arriba a 40–110 m bajo la superficie
+  (lo más alto, Neptuno, a −43 m). Júpiter al norte (de frente a quien entra por las compuertas), Saturno al oeste, Urano
+  y Neptuno al este, Marte al sur. Repartidos por las cuatro paredes; ninguno toca a otro (el más justo, Mercurio, con
+  1,26 radios de holgura) ni tapa la boca de un túnel (pruebas). Dónde está cada uno en su órbita es nuestro. Encima ya
+  no queda ninguno: el techo es de la Vía Láctea.
 - **Las órbitas, un hilo** (D17, `orbitPoints`): cada una, una línea fina y tenue (1 px, gris cálido, luz sumada) sobre
-  los muros y las caras, 0,9 m delante del cielo, por detrás de los murales; no cruza la boca de los túneles.
+  los muros y las caras de abajo, 0,9 m delante del cielo, por detrás de los murales.
 - **Cada planeta, una cultura en bandas** (como las de un gigante gaseoso): las escenas de arriba abajo, una por banda
-  (Júpiter, Venus, Tierra y Marte, dos por banda), entre dos casquetes del color del planeta con su nombre arriba y la
-  cultura abajo. **Júpiter** Egipto (las 12 escenas), **Saturno** Grecia: los doce dioses del friso este (con sus anillos:
+  (Júpiter, Venus, Tierra y Marte, dos por banda), entre dos casquetes del fondo común con su nombre arriba y la
+  cultura abajo (hasta T36, del color del planeta). **Júpiter** Egipto (las 12 escenas), **Saturno** Grecia: los doce dioses del friso este (con sus anillos:
   C, B, la división de Cassini y A), **Mercurio** Grecia: la procesión (Hermes la encabeza), **Tierra** el rollo de
-  Qingming (la vida de una ciudad, entero y en su orden), **Marte** Teotihuacan (su rojo), **Venus** Ajanta, **Urano**
-  Dunhuang (su verde azulado), **Neptuno** Bonampak (su azul).
-- **El Sol: las historias de Jesús en cuatro bandas** (D15, `SUN_STORIES`), sobre la fotosfera con sus gránulos, entre
+  Qingming (la vida de una ciudad, entero y en su orden), **Marte** Teotihuacan, **Venus** Ajanta, **Urano**
+  Dunhuang, **Neptuno** Bonampak.
+- **El Sol: las historias de Jesús en cuatro bandas** (D15, `SUN_STORIES`), sobre el fondo común (D31; hasta T36, la
+  fotosfera con sus gránulos), entre
   «EL SOL» y «Jesús de Nazaret · composición nuestra (ficción)»; cada escena lleva su nombre y su pasaje al pie.
   **Ficción: composición nuestra** según el texto, con las pinturas de dominio público de referencia (no se pudo traer
   ninguna: la red de la sesión no llega a Wikimedia; cualquiera puede sustituir a su escena con su fuente):
@@ -248,7 +273,7 @@ Lo que pintan (las mismas escenas reales, cada una una vez):
   enseñando, los jatakas de Chaddanta y Mahajanaka, apsaras) y Dunhuang (feitian con sus cintas, los mil budas, el ciervo
   de nueve colores, el sermón, la bailarina con la pipa a la espalda).
 
-## El cielo: toda la nave es el espacio (D2, 2026-12-08; antes, la Vía Láctea de las pinturas al vértice, 2026-12-07)
+## El cielo: toda la nave es el espacio (D2, 2026-12-08; D31, 2026-12-09; antes, la Vía Láctea de las pinturas al vértice, 2026-12-07)
 
 > «el sistema solar no es visible, ¿qué tal si volvemos a tener el sistema sobre una pared como antes? Y en las otras
 > paredes creamos otros sistemas cercanos; tengo entendido que el sistema solar pertenece a otro más grande, ¿quizás es
@@ -259,32 +284,50 @@ Lo que pintan (las mismas escenas reales, cada una una vez):
 > con lo cual se ven aislados en lugar de parte de un todo, pero se ven mejor que los paneles con respiraderos que
 > conforman los espacios vacíos de la pirámide, por lo cual se quitarán y así tendremos la zona baja de la pirámide con
 > las pinturas y sobre las pinturas la recreación de la vía láctea» (Berón, 2026-12-07 13:15, T16)
+>
+> «cambia de lado Sagitario A* con la Vía Láctea, pues hace más vistosa una onda, por lo que creo que queda mejor en el
+> techo» (Berón, 2026-12-09 18:19, D31)
 
 Datos en `data/cielo-nave.ts` (cada uno con fuente y etiqueta real / en desarrollo), dibujo en `s3-wall-art.ts`
 `buildSky`; investigación en [cielo-nave-y-pinturas.md](../research/cielo-nave-y-pinturas.md).
 
 - **Un solo cielo desde la superficie del lago** (`SKY.fromY` = `NAVE.waistY`, 0 m, desde T35; antes −40 m, bajo el agua) por los muros y las
-  cuatro caras hasta el vértice, **y el fondo del lago** (`SKY.floorY`): una sola malla con un lienzo. Los muros se abren
+  cuatro caras hasta el vértice (sin fondo del lago desde T35): una sola malla con un lienzo. Los muros se abren
   donde los túneles de las compuertas los cruzan. Sin paneles ni respiraderos (D2).
 - **Cómo se proyecta** (`DOME`, `domePoint`): como la cúpula de un planetario, una proyección **azimutal equidistante
-  desde el centro de la isla**: cada punto del cielo va al lienzo según su ángulo desde el cénit (hasta 80°) y su rumbo.
-  Así el cielo se lee entero y sin deformar desde la isla, y los brazos **pasan de una cara a la siguiente sin
+  desde el centro de la superficie del lago** (donde estaba la isla): cada punto del cielo va al lienzo según su ángulo
+  desde el cénit (hasta 80°) y su rumbo. Así el cielo se lee entero y sin deformar desde allí, y los brazos **pasan de una cara a la siguiente sin
   costura**. Vista desde abajo con el muro norte arriba, el muro este (x+) queda a la derecha: el mundo es dextrógiro con
   y arriba, así que la brújula de la nave es la de un espejo; el lienzo se dibuja con x a la derecha y norte arriba y se
   lee sin espejo. Pasados los 80° (la parte baja de los muros, bajo el agua) el mapa se funde con la **oscuridad del
   espacio** (el lienzo se oscurece de 0,88 a 1 y ahí se queda).
-- **La Vía Láctea, un mapa centrado en el Sol** (`milkyWay`, `MILKY`, `galaxyDome`, en años luz, vista desde el polo
-  norte galáctico: gira en sentido horario y sus brazos van detrás): **el Sol en el vértice, detrás del mural del Sol**;
-  el mapa gira media vuelta (un giro, no un espejo) para que **Sagitario A\*** (4,3 millones de masas solares, como la
-  imagen del EHT de 2022, fuera de escala: 3,4°) quede en la **cara norte, a 42° del cénit** (`SGR_A.chartDeg`), delante
-  de quien entra por las compuertas y sin mural que lo tape. A esa escala el borde de la galaxia cae a 36° hacia el sur
-  y por el norte se sale del mapa (la mitad lejana de la galaxia, tras Sagitario A\*). El bulbo y la barra, los brazos
-  mayores (Escudo-Centauro, Perseo) y menores (Norma, Sagitario) en espirales de 12°, el brazo de Orión (bajo el Sol);
-  polvo oscuro por el lado interior de cada brazo, nubes de estrellas, nebulosas rosas (regiones HII) con cúmulos azules
-  jóvenes, cúmulos globulares en el halo y un grano de estrellas. Los nombres de los brazos y de la galaxia, donde menos
-  murales hay.
+- **La Vía Láctea, un mapa centrado en Sagitario A\* en el vértice** (D31; `milkyWay`, `MILKY`, `galaxyDome`,
+  `GALAXY_ON_SKY`, en años luz, vista desde el polo norte galáctico: gira en sentido horario y sus brazos van detrás):
+  entera, su borde a **68° del vértice** (`rimDeg`: llena las cuatro caras hasta cerca de los muros), así que su onda de
+  brazos baja por todas las caras desde la punta. En el centro, **Sagitario A\*** (`SGR_A`: 4,3 millones de masas
+  solares, como la imagen del EHT de 2022, fuera de escala: 3,6° de radio) con su nombre y «4,3 millones de soles · el
+  centro de la Vía Láctea», y a su alrededor **las constelaciones** (ver abajo). **El sitio del Sol**, a 27 000 años luz
+  (37° del vértice, en la cara norte, de frente a las compuertas; el mapa gira 25° para que la celda de la abeja, en el
+  eje, no lo tape desde ellas): un punto cálido con «el Sol · estamos aquí, a 27 000 años luz del centro». El bulbo y la
+  barra (más suaves que antes, para que se vean las líneas de las constelaciones encima), los brazos mayores
+  (Escudo-Centauro, Perseo) y menores (Norma, Sagitario) en espirales de 12° (su brillo un poco más fuerte, D31 «hace más
+  vistosa una onda»), el brazo de Orión con el Sol; polvo oscuro por el lado interior de cada brazo, nubes de estrellas,
+  nebulosas rosas (regiones HII) con cúmulos azules jóvenes, cúmulos globulares en el halo y un grano de estrellas. Los
+  nombres de los brazos y de la galaxia, lejos de los otros nombres. **Todas las palabras del cielo, giradas para leerse
+  desde las compuertas sur** (por donde se entra; T24 las giraba hacia la isla, que ya no está): su parte de arriba hacia
+  donde el cielo sube en su vista (la elevación vista desde la compuerta del medio). Antes (T24–T36) el mapa estaba
+  centrado en el Sol, en el vértice tras su mural, y Sagitario A\* en la cara norte (T24) o en la punta de abajo (T35–T36).
+- **Las constelaciones alrededor de Sagitario A\*, en la punta de arriba** (D17, T36; D31, T42; `data/constelaciones.ts`):
+  las de verdad de esa zona del cielo, **Sagitario** (la Tetera, con la flecha que apunta al centro de la galaxia),
+  **Escorpio** (con Antares, rojiza), **Ofiuco**, la cola de la **Serpiente**, el **Escudo**, la **Corona Austral** y el
+  **Altar**: 71 estrellas en su sitio (Hipparcos, J2000; su brillo por su magnitud) unidas por líneas finas y tenues (las
+  figuras de Stellarium «moderna», según las de la IAU) y su nombre pequeño en cursiva. Como se ven desde la Tierra para
+  quien entra por las compuertas y mira arriba (norte arriba en su vista, que es hacia la cara sur, y este a la
+  izquierda, hacia el muro este): sin espejo. Centradas en Sagitario A\* (SIMBAD) con los ángulos del cielo ×1,3 (nuestro:
+  así el pico de la Tetera, a 4,6° de verdad, queda fuera de su dibujo). Las líneas, con las órbitas, en una sola malla de
+  líneas; las estrellas, una nube de puntos; los nombres, en el lienzo de la galaxia (2048²).
 - **Las estrellas nítidas** son puntos (`THREE.Points`: 21 000 tenues y 1 500 brillantes; la mitad de las de arriba a lo
-  largo de los brazos, y 9 000 + 600 en la parte baja de los muros y en el fondo del lago), del tamaño de un píxel o
+  largo de los brazos, y 9 000 + 600 en la parte baja de los muros), del tamaño de un píxel o
   cuatro se mire de cerca o de lejos.
 - **Retirado con D17 (T35): el suelo (el fondo del lago)**: el espacio oscuro con nebulosas tenues (violeta y azul) en un rincón del lienzo de la
   galaxia que queda fuera del mapa (`SPACE_PATCH`), y sus estrellas como puntos a 0,6 m del fondo; se ve a través del
@@ -293,8 +336,17 @@ Datos en `data/cielo-nave.ts` (cada uno con fuente y etiqueta real / en desarrol
   6, Alfa Centauri, Barnard y Épsilon Eridani, con las flechas a los vecinos): los murales de los planetas son ahora el
   sistema solar y las tapaban. Sus datos y fuentes siguen en [cielo-nave-y-pinturas.md](../research/cielo-nave-y-pinturas.md)
   y en el historial (`git show 66267d0e:src/modules/aerial-sanctuary/data/cielo-nave.ts`).
-- La celda de la abeja flota en el eje a media altura: desde la isla queda delante del mural del Sol
-  ([pupa-abeja.md](pupa-abeja.md); su panal, D3, es otra tarea).
+- La celda de la abeja flota en el eje a media altura: desde el centro queda delante de Sagitario A\*
+  ([pupa-abeja.md](pupa-abeja.md); su panal, D3).
+
+**Rendimiento** (T42, D31, 2026-12-09, `tools/rendimiento-nave.mjs` en vivo, iPhone 13 emulado, antes → después): **las
+mismas mallas** (nada se añade: las líneas y las estrellas de las constelaciones van a la punta de arriba en las mismas
+dos); llamadas de dibujo centro 68 → 69, borde del túnel 252 → 252, árbol 36 → 37, piso del muro 287 → 287 (el +1 de dos
+vistas: la nube de estrellas de las constelaciones, ahora arriba, cae en su campo de vista); triángulos 228 k → 228 k,
+344 k → 344 k, 140 k → 140 k, 508 k → 508 k; programas y texturas iguales. **Menos memoria**: el lienzo de abajo vuelve de
+1536² a 1024² (−1,3 Mpx); el de arriba y el atlas no cambian. Menos trabajo al cargar: sin los 900 gránulos del Sol ni el
+bulbo de abajo. Los tiempos de CPU y GPU no se comparan: la máquina estaba cargada por otros agentes (la fauna, que no se
+tocó, también duplicó su tiempo).
 
 **Rendimiento** (T36, 2026-12-09, `tools/rendimiento-nave.mjs` en vivo, iPhone 13 emulado, antes → después): llamadas
 de dibujo centro 66 → 68, borde del túnel 246 → 248, árbol 122 → 123, piso del muro 284 → 287 (+1 la malla de líneas de
@@ -324,18 +376,23 @@ cielo 6 400 en las caras + ~2 900 en los muros (filas para la curva y los huecos
 fondo; puntos 22 500 (antes 12 900). Texturas: el atlas de los murales 3072 × 1536 (4,7 Mpx; antes 3840 × 1312, 5 Mpx)
 y el lienzo de la galaxia 2048²; se quita el atlas de los sistemas (2048², 4,2 Mpx). Se dibuja una vez al cargar la nave.
 
-Prueba: `data/muros-nave.test.ts` (un mural por planeta en su orden; el Sol en la cima, fuera de la regla, la mitad que
-antes y con sus cinco historias en bandas con su pasaje; la escala ^0,5, Mercurio por debajo de un cuarto de Júpiter y
-todos legibles; orbitan el Sol por las cuatro paredes, arriba, hasta el lago y debajo; no se tocan; no tapan los túneles
-ni se esconden tras un piso; sus órbitas sobre las paredes; todas las escenas, cada una una vez y en su cultura),
-`data/constelaciones.test.ts` (las constelaciones reales alrededor de Sagitario A\*, en su sitio, en las caras de abajo,
-sin planetas encima), `data/cielo-nave.test.ts`
-(el cielo desde el pie de los muros y en el fondo; una sola proyección sin pliegues; la Vía Láctea centrada en el Sol,
-Sagitario A\* hacia la cara norte y a la vista, media vuelta sin espejo; los brazos),
+Prueba: `data/muros-nave.test.ts` (un mural por planeta en su orden; el Sol en la punta de abajo, fuera de la regla, la
+mitad que antes y con sus cinco historias en bandas con su pasaje; la escala ^0,5, Mercurio por debajo de un cuarto de
+Júpiter y todos legibles; orbitan el Sol por las cuatro paredes, todos y sus órbitas bajo el agua, hasta las caras de
+abajo; sin color de fondo propio, un mismo fondo neutro, los anillos de Saturno; no se tocan; no tapan los túneles ni se
+esconden tras un piso; sus órbitas sobre las paredes; todas las escenas, cada una una vez y en su cultura),
+`data/constelaciones.test.ts` (las constelaciones reales alrededor de Sagitario A\*, en su sitio, en las caras de arriba,
+sin espejo, sin planetas encima), `data/cielo-nave.test.ts`
+(el cielo desde la superficie del lago; una sola proyección sin pliegues; la Vía Láctea centrada en Sagitario A\* en el
+vértice, el sitio del Sol en la cara norte y fuera del eje, ningún mural en el techo, sin espejo; los brazos),
+`data/rombo.test.ts` (el Sol en la punta de abajo, Sagitario A\* en la de arriba),
 `adapters/three/s3-mountain.test.ts` (ni paneles ni arena; la superficie del cielo cubre muros, caras y fondo, abierta en
 las compuertas), inventario §3 y §11.
 
-![El Sol (T36): las historias de Jesús en cuatro bandas, sin borde](../screenshots/s3t36-sol-historias.png)
+![D31 (T42): Sagitario A* en la punta de arriba, la Vía Láctea centrada en él y las constelaciones (Escorpio) a su alrededor](../screenshots/s3t42-arriba-sagitario.png)
+![D31 (T42): un mural de cerca, la Tierra (el rollo de Qingming) sobre el gris piedra común, bajo el agua](../screenshots/s3t42-mural-fondo-neutro.png)
+
+Antes (T36): ![El Sol (T36): las historias de Jesús en cuatro bandas, sin borde](../screenshots/s3t36-sol-historias.png)
 ![Saturno cruza la superficie del lago; las órbitas como hilos arriba y abajo; Urano bajo el agua (T36)](../screenshots/s3t36-planetas-orbitas.png)
 ![Sagitario A* en la punta de abajo con las constelaciones a su alrededor (T36)](../screenshots/s3t36-sagitario-constelaciones.png)
 

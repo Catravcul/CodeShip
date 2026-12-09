@@ -573,9 +573,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   (Sagitario A\* y las constelaciones); en horizontal `putAt(9150, 0, 9000)`, `look(1.45, 0)` (Saturno y las órbitas).
 - **Procesos:** ninguno corriendo.
 
-## Relevo 2026-12-09 — T37 arboles-s3 (D19, D20, D24)
+## Relevo 2026-12-09 — T37 arboles-s3 (D19, D20, D24, PR #95)
 
-- **Rama / worktree:** `arboles-s3` en `../codeship-arboles-s3`, PR hacia `integracion`, sin fusionar.
+- **Rama / worktree:** `arboles-s3` en `../codeship-arboles-s3`, PR #95 hacia `integracion`, sin fusionar.
 - **Hecho:** los siete árboles colosales son cedros del Líbano (`data/arboles-colosales.ts` `CEDRO`, con fuentes; antes
   `GLICINIA`): a 320 m del centro (`montana.ts` `TREE_SPOTS`, `treeSpot`, `TREE_RADIUS_M`; `TRAINING_TOWERS` ya no
   lleva `at`), con un hueco al sur; tronco con tres guías hasta 8 m del techo, cinco pisos de brazos horizontales, una

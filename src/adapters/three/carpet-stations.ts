@@ -8,6 +8,8 @@ const ALIVE = 8;
 const RUG = { w: 1.5, l: 2.6, over: 0.11, wave: 0.045 } as const;
 /** The orrery over the pad (Berón 2026-11-20: «que baje la mitad… lo mismo para el orrery»), m. */
 const ORRERY_Y = 1.7;
+/** Within this of a station's centre she is on its pad (its berths reach 1,6 m + half a carpet aside), m. */
+const ON_PAD_M = 3;
 const RUG_COLORS = [0x9a3b3b, 0x2f7f8f, 0x7a5a9a, 0xb07a2a] as const;
 
 /**
@@ -118,6 +120,10 @@ export class CarpetStationsView {
     }
     for (const [i, s] of this.slots.entries()) {
       if (!s.g.visible) continue;
+      // On the pad itself the orrery would turn round her head (1,7 m, her eyes' height) and hide what she looks at
+      // (PX-51 on CI run 48259326472: the bee's comb from the south gate's station): it marks the station from afar.
+      const st = s.at;
+      s.orrery.visible = !st || Math.hypot(st.x - x, st.z - z) > ON_PAD_M || Math.abs(st.y - y) > 2;
       s.orrery.position.y = ORRERY_Y + Math.sin(t * 1.3 + i) * 0.15;
       s.orrery.rotation.y = t * 0.6;
       s.moon.position.set(Math.cos(t * 1.7) * 1.15, Math.sin(t * 1.7) * 0.35, Math.sin(t * 1.7) * 1.15);

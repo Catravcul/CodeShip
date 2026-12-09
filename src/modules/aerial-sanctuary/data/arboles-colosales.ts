@@ -12,8 +12,10 @@ import { hash01 } from "@modules/fauna/domain/roam";
  * and in a horizontal plane; the crown conical when young and broad and flat-topped (tabular) when old, the old open-grown
  * trees split into several large erect leaders; the bark dark grey to blackish brown; the needles light green to
  * glaucous green. Pure: each tree as blocks of wood (each a box turned along its stretch and about its own axis, as Cold
- * Sanctuary's CubeTree.cs), a few flat plates hinting the foliage (no leaves, no flowers), the perches and nest sites its
- * limbs give the giant insects, the solids that stand in the way (its trunk, over and under the water) and the root under
+ * Sanctuary's CubeTree.cs), bare (no leaves, no flowers: D32, Berón 2026-12-09: «parece que los árboles tienen hojas,
+ * quítalas, pues cubren mucho la vista; debemos ser capaces de ver árboles con muchas ramas y a la vez que dejen espacio
+ * para ver a través de ellos»; the flat plates of T37 are gone), many fine twigs in its level tiers, the perches and nest
+ * sites its limbs give the giant insects, the solids that stand in the way (its trunk, over and under the water) and the root under
  * its carpet station. Under the lake, long roots: the crown mirrored, an inverted tree. FICCIÓN at its size; its
  * proportions, from the real one.
  */
@@ -38,8 +40,11 @@ export const CEDRO = {
   maxReach: fact(200, "ficcion", "nuestro"),
   /** The bark: dark grey to blackish (the real), with silver glints where it faces the light (ours, D19 «¿negros? ¿plateados?»). */
   bark: fact("gris oscuro a pardo negruzco", "real", "Wikipedia, «Cedrus libani»: corteza gris oscura a pardo negruzca, áspera y escamosa"),
-  /** The foliage, hinted by one flat plate on each branch (ours), glaucous to silver (the real needles: light to glaucous green). */
-  plates: fact({ from: 0.1, len: 0.9, wide: 0.8 }, "ficcion", "nuestro: placas planas del follaje (Wikipedia: agujas de verde claro a verde glauco, en ramas en un plano horizontal)"),
+  /**
+   * Bare (D32): no foliage. Its second-order branches, dense and in a horizontal plane (the real), as fine twigs off each
+   * branch: `per` of them, alternating sides, `angDeg` forward of square, `len` of the branch long, `w` m wide (ours).
+   */
+  twigs: fact({ per: 2, angDeg: 50, len: 0.5, w: 0.7 }, "ficcion", "nuestro; Wikipedia, «Cedrus libani»: las ramas de segundo orden, densas, en un plano horizontal; sin hojas (D32, Berón 2026-12-09: «quítalas… que dejen espacio para ver a través»)"),
   /** The roots under the lake: an inverted tree, its depth a share of the height, its tiers and limbs, its reach the crown's. */
   roots: fact({ depth: 0.75, tiers: 4, limbs: 5, reach: 0.95 }, "ficcion", "Berón 2026-12-09 (D19): «largas raíces que parezcan más bien árboles invertidos»"),
   /** A perch: a stretch of limb on which a giant insect stands, and the room it needs over it (ours). */
@@ -51,7 +56,7 @@ export interface V3 {
   readonly y: number;
   readonly z: number;
 }
-export type WoodKind = "raiz" | "tallo" | "brazo" | "rama";
+export type WoodKind = "raiz" | "tallo" | "brazo" | "rama" | "ramilla";
 /** A block of wood: a box from `a` to `b` (its axis), `w` × `d` across, turned `turn` rad about its axis. */
 export interface WoodBlock {
   readonly kind: WoodKind;
@@ -62,14 +67,6 @@ export interface WoodBlock {
   readonly w: number;
   readonly d: number;
   readonly turn: number;
-}
-/** A flat plate of foliage: a thin block (`w` along its branch, `d` across, `h` thick) turned `yaw`; `tone` 0–4. */
-export interface LeafBlock {
-  readonly c: V3;
-  readonly size: { readonly w: number; readonly h: number; readonly d: number };
-  readonly yaw: number;
-  readonly tilt: number;
-  readonly tone: number;
 }
 /** Where a giant insect perches: the top of a limb, its width and slope. */
 export interface BranchPerch {
@@ -97,8 +94,6 @@ export interface ColossalTree {
   /** The highest point of its trunk and leaders. */
   readonly trunkTop: number;
   readonly wood: readonly WoodBlock[];
-  /** The flat plates of its foliage. */
-  readonly leaves: readonly LeafBlock[];
   readonly perches: readonly BranchPerch[];
   readonly nests: readonly NestSite[];
   /** What stands in the way (walking, swimming, the carpets): each block of its trunk and taproot as its box. */
@@ -242,7 +237,6 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
       return { x: at.x + Math.cos(lean) * k, y, z: at.z + Math.sin(lean) * k };
     };
     const wood: WoodBlock[] = [];
-    const leaves: LeafBlock[] = [];
     const perches: BranchPerch[] = [];
     const nests: NestSite[] = [];
     /** A chain of blocks along a polyline, each its width at its middle; each a little longer (they join). */
@@ -314,14 +308,14 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
       return ps.at(-1)!;
     };
     const trunkTop = Math.max(...wood.flatMap((b) => blockCorners(b).map((p) => p.y)));
-    if (!whole) return { wood, leaves, perches, nests, trunkTop, split, trunkWidth, axis };
+    if (!whole) return { wood, perches, nests, trunkTop, split, trunkWidth, axis };
 
     // ── The crown: tiers of horizontal limbs, each a whorl, turned from tier to tier; branches flat beside them ──
     const T = C.tiers.value;
     const yLow = Math.max(hall.sky + 45, C.crownFrom.value * H);
     const yHigh = H - 0.03 * H;
     const P = C.perch.value;
-    const plate = C.plates.value;
+    const TW = C.twigs.value;
     const limbsOf: { blocks: (WoodBlock & { u0: number; u1: number })[]; az: number }[] = [];
     for (let i = 0; i < T; i++) {
       const s = seq(`piso:${i}`);
@@ -345,21 +339,25 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
         const Pt = (u: number, up: number, sd: number) => add(add({ ...src, y: y + up }, d, u * L), side, sd * wander);
         const pts = clipped([Pt(0, 0, 0), Pt(0.2, rise, 0.3), Pt(0.55, rise + 0.012 * L, 1), Pt(1, rise + 0.03 * L, 0.4)], (u) => w0 + (w1 - w0) * u);
         if (pts.length < 6) continue;
-        limbsOf.push({ blocks: chain("brazo", `brazo-${i}-${j}`, pts, (u) => w0 + (w1 - w0) * u, [12, 20], az), az });
+        limbsOf.push({ blocks: chain("brazo", `brazo-${i}-${j}`, pts, (u) => w0 + (w1 - w0) * u, [18, 28], az), az });
       }
     }
-    // Branches off each limb, alternating sides, level, in the limb's plane; a plate of foliage on each.
-    const plateOn = (from: V3, az: number, bl: number, bw: number, s: { R: (a: number, b: number) => number }) => {
-      const dir = { x: Math.cos(az), y: 0, z: Math.sin(az) };
-      const w = plate.len * bl;
-      const dd = plate.wide * bl * s.R(0.9, 1.1);
-      if (Math.min(w, dd) < 6) return;
-      const h = 0.08 * Math.min(w, dd);
-      const c = add({ ...from, y: from.y + bw / 2 + h / 2 + 0.4 }, dir, (plate.from + plate.len / 2) * bl);
-      const side = { x: -dir.z, y: 0, z: dir.x };
-      const corners = [-1, 1].flatMap((a) => [-1, 1].map((b) => add(add(c, dir, (a * w) / 2), side, (b * dd) / 2)));
-      if (!inRoom(c, 2) || corners.some((q) => hall.roof(q.x, q.z) - (c.y + h) < gap + 2)) return;
-      leaves.push({ c, size: { w, h, d: dd }, yaw: -az, tilt: 0, tone: Math.floor(s.R(0, 5)) });
+    // Branches off each limb, alternating sides, level, in the limb's plane (one block each); fine twigs off each (D32:
+    // bare, many branches with room to see through them).
+    const twigsOff = (from: V3, az: number, bl: number, key: string, s: { r: () => number; R: (a: number, b: number) => number }) => {
+      let sd = s.r() < 0.5 ? 1 : -1;
+      for (let k = 0; k < TW.per; k++) {
+        const u = (k + 1) / (TW.per + 1);
+        const p = add(from, { x: Math.cos(az), y: 0, z: Math.sin(az) }, u * bl);
+        const a2 = az + sd * ((TW.angDeg * Math.PI) / 180) * s.R(0.85, 1.15);
+        sd = -sd;
+        const tl = TW.len * bl * (1 - 0.35 * u) * s.R(0.85, 1.1);
+        if (tl < 7) continue;
+        const q = clipped([p, add(add(p, { x: Math.cos(a2), y: 0, z: Math.sin(a2) }, tl), { x: 0, y: 1, z: 0 }, 0.015 * tl)], () => TW.w);
+        if (q.length < 3) continue;
+        const got = len(sub(q.at(-1)!, p));
+        chain("ramilla", `${key}-${k}`, [p, q.at(-1)!], () => TW.w, [got, got + 0.01], a2);
+      }
     };
     limbsOf.forEach(({ blocks, az: azL }, n) => {
       const s = seq(`ramas:${n}`);
@@ -380,13 +378,11 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
         if (pts.length < 3) continue;
         const end = pts.at(-1)!;
         const got = Math.hypot(end.x - from.x, end.z - from.z);
-        chain("rama", `rama-${n}-${Math.round(at0)}`, [from, add(from, sub(end, from), 0.5), end], (u) => bw * (1 - 0.4 * u), [got / 2, got / 2 + 0.01], az);
-        plateOn(from, az, got, bw, s);
+        const id = `rama-${n}-${Math.round(at0)}`;
+        chain("rama", id, [from, end], () => bw * 0.8, [got, got + 0.01], az);
+        twigsOff(from, az, got, `ramilla-${n}-${Math.round(at0)}`, s);
         if (b.w > 4 && s.r() < 0.45) nests.push({ tree: at.id, x: from.x, y: from.y - b.w / 2 - b.d * 0.2 - 2, z: from.z });
       }
-      // A plate on its tip, along it.
-      const tip = blocks.at(-1)!;
-      plateOn(add(tip.b, sub(tip.a, tip.b), 0.5), azL, Math.min(50, 0.3 * total), tip.w, s);
     });
 
     // ── Under the water: the taproot and tiers of long level roots, the crown mirrored (D19, «árboles invertidos») ──
@@ -429,13 +425,19 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
       }
     }
 
-    // ── Perches: the top of every limb wide and level enough, every CEDRO.perch.everyM m, none under a plate ──
+    // ── Perches: the top of every limb wide and level enough, every CEDRO.perch.everyM m, none where a branch or twig
+    // crosses over it (in its headroom) ──
+    const over = wood.filter((b) => b.kind === "rama" || b.kind === "ramilla");
     const covered = (p: V3) =>
-      leaves.some((l) => {
-        if (l.c.y + l.size.h / 2 < p.y - 1 || l.c.y - p.y > P.headroomM) return false;
-        const dx = p.x - l.c.x;
-        const dz = p.z - l.c.z;
-        return Math.abs(dx * Math.cos(l.yaw) - dz * Math.sin(l.yaw)) < l.size.w / 2 + 1 && Math.abs(dx * Math.sin(l.yaw) + dz * Math.cos(l.yaw)) < l.size.d / 2 + 1;
+      over.some((b) => {
+        const f = blockFrame(b);
+        if (f.c.y - p.y < 0.5 || f.c.y - p.y > P.headroomM) return false;
+        const dx = p.x - f.c.x;
+        const dz = p.z - f.c.z;
+        const h = Math.hypot(f.ay.x, f.ay.z) || 1;
+        const along = (dx * f.ay.x + dz * f.ay.z) / h;
+        const across = (-dx * f.ay.z + dz * f.ay.x) / h;
+        return Math.abs(along) < (f.len * h) / 2 + 1 && Math.abs(across) < b.w / 2 + 1;
       });
     for (const b of wood) {
       if (b.kind !== "brazo") continue;
@@ -450,7 +452,7 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
         if (!covered(top)) perches.push({ tree: at.id, ...top, width, slopeDeg: slope });
       }
     }
-    return { wood, leaves, perches, nests, trunkTop, split, trunkWidth, axis };
+    return { wood, perches, nests, trunkTop, split, trunkWidth, axis };
   };
 
   // Its height: the leaders' tips CEDRO.roofGap under the roof (a few steps: the gap falls as the tree grows).
@@ -507,7 +509,6 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
     split: t.split,
     trunkTop: t.trunkTop,
     wood: [...t.wood, footRoot],
-    leaves: t.leaves,
     perches: t.perches,
     nests: t.nests,
     solids,

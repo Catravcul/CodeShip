@@ -12,6 +12,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   su tronco hasta la cima bajo el agua, donde está su mejor comida real (kril, austromerluza, calamares y peces, peces
   de plata, almejas), y vuelven por el mismo camino; bucean, salen a respirar y saltan como las reales, y arriba respiran
   bajo el techo. Caben todos en el tronco de 30 m (la jorobada, de 15 m, con 7 m de margen). `santuario1.md`, `fauna.md`.
+- **Centro despejado (T43, D32–D34)**: los cedros de la nave, sin las placas del follaje: muchas ramas con ramillas
+  finas en sus pisos, que dejan ver el cielo y los murales a través (la madera tapa ~37 % de la copa desde abajo; antes
+  ~76 %; 58 600 triángulos y 7 llamadas los siete, antes 66 800 y 14). Sin flora del Carbonífero (en espera de Berón):
+  fuera su escena, su cadena y las plantas que el censo de la nave contaba sin dibujarse; el tablón cuenta solo a los
+  maestros. Sin la tarima del centro (~210 × 200 m) ni su estación: bajo el panal, el lago; «Ir» a la abeja lleva al
+  mirador del borde del túnel sur. Los maestros dan sus clases en el piso de clase (el aula del campus, en la cima de
+  Ciencias) a talla humana con su hechizo, como en sus puestos; comen, entrenan y hacen el yoga en sus ramas, y enseñan
+  a la abeja junto a su tronco.
 - **Grimorio magnate y volar como hechizo** (T45, D35): un ajuste de la portada, «Grimorio magnate», da a su grimorio
   los 29 hechizos que existen (como la Magnate de Cold Sanctuary, que los conoce todos) en los santuarios 1 y 3 y en las
   naves; uno nuevo entra solo (`hechizos.test.ts`). **Volar** es un hechizo del grimorio: lanzarlo despega con el control

@@ -1,5 +1,10 @@
 # El bosque del Carbonífero y sus insectos gigantes (santuario 3)
 
+> **2026-12-09 (D33, T43): en espera de Berón** («no vamos a incorporar la flora carbonífera hasta próximo aviso»). Su
+> flora, retirada de la escena con la isla (T35), sale también de la nave del todo: ni su escena (`s3-carbon.ts` ya no se
+> monta), ni su cadena, ni el censo de la nave. Quedan sus datos (`data/carbonifero.ts`, `data/plantas-nave.ts`
+> `NAVE_TREES`) para cuando avise. Lo de abajo es historia.
+
 > **2026-11-28 (v6)**: **sus gigantes se retiraron** (Berón: «no es necesario traer los del carbonífero porque… median
 > menos de un metro»): Arthropleura, la cucaracha primitiva, Mazothairos, Meganeura, Meganeuropsis y los insectos
 > pequeños del bosque ya no están (lista de retirados: [santuario3-estructura.md](santuario3-estructura.md) §11). Queda su

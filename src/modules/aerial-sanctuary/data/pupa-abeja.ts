@@ -18,8 +18,10 @@ import type { PosaderoVertical } from "@modules/fauna/domain/posadero";
  * of the Asian honeybee (Apis cerana) lives her real development in it (domain/abeja.ts), chews out through its cap and
  * flies round the comb to the trunk she rests on (T38; `bajadaAbeja` with its end). The rest of its cells keep what a
  * real brood comb keeps round its brood: cleaned cells, a ring of pollen and capped honey above and out (Camazine 1991).
- * Her PERCH, a wooden tarima (data/fixtures.ts TARIMA) at the hall's middle, where the maestros teach her, is on a deck
- * floating on the lake (T35: no island, D18; data/montana.ts CENTRE_DECK), under the comb.
+ * No perch nor deck under it since D34 (T43; Berón 2026-12-09: «no recuerdo haber pedido que den clases en una tarima de
+ * la isla»): under the comb, only the lake. Her plan keeps the middle on the lake's level (`gallery`, `galleryY`: the
+ * footprint the perch had), for the trunk she rests on (domain/abeja-miembro.ts troncoDeReposo); its area in the Map is
+ * the comb's, and its «Ir» takes her to the lookout at the south tunnel's edge, facing it.
  *
  * The cells keep the size the cell had under the apex (PUPA_RULES.r, with the proportions of a real worker cell, ~4,5 mm
  * wide, ~11 mm deep: CELL), and the bee is as long as that makes her (ficción, like the octopus's egg of sanctuary 1's
@@ -95,10 +97,6 @@ export interface PanalPlan {
   readonly caja: Box;
 }
 
-/** The boards round the perch (the island's grass with the tree ferns before D18, T35). */
-export const PUPA_GARDEN_AREA = `${PUPA_AREA}-jardin`;
-/** How deep the floating deck's boards are under its walking face (ours), m. */
-export const DECK_M = 0.6;
 
 /** The brood cell, in the middle of the comb's south face: where it is and its size. */
 export interface CeldaPlan {
@@ -119,13 +117,13 @@ export interface CeldaPlan {
 }
 
 export interface PupaPlan {
-  /** The perch's middle on the plan, world m (under the cell). */
+  /** The middle on the plan, world m (under the cell). */
   readonly x: number;
   readonly z: number;
-  /** The perch's square (a tarima on the island), its walking face. */
+  /** The square her perch had (her stance) on the lake's level, and that level (no perch since D34: a footprint). */
   readonly gallery: Rect;
   readonly galleryY: number;
-  /** The garden round the perch (its outer square), on the island's grass. */
+  /** Round it, the square its boards had (a footprint). */
   readonly island: Rect;
   /** The brood cell, and the comb it is in, floating over it. */
   readonly cell: CeldaPlan;
@@ -343,42 +341,29 @@ export function pupaOfArea(a: Pick<AreaDef, "centre" | "half" | "floorY">): Pupa
 }
 
 /**
- * Builds the comb and the perch into the hollow (data/montana.ts calls it once the campus stands, before the deck and the
- * carpets' flights): the comb as a solid (one flying stops at it; the carpets go round it), the perch as a tarima, the
- * boards round it, the lookout (the deck's way leads to it: data/montana.ts), its area and a walk check.
+ * Builds the comb into the hollow (data/montana.ts calls it once the campus and the gates stand, before the carpets'
+ * flights): the comb as a solid (one flying stops at it; the carpets go round it), its area in the Map and its lookout,
+ * at the south tunnel's edge facing it (D34: no perch nor deck under it).
  */
-export function buildPupa(b: HollowBuilder): PupaPlan {
+export function buildPupa(b: HollowBuilder, lookout: { readonly x: number; readonly y: number; readonly z: number; readonly from: string }): PupaPlan {
   const p = pupaPlan(hollowObstacles(b));
-  const g = p.gallery;
-  const ground = GIANT.deckY;
   // The comb, floating (drawn by the scene: adapters/three/s3-bee-pupa.ts).
   b.block("oculto", pupaSolid(p));
-  // The perch: one tarima over the deck (T35: no island under it, D18; the deck floats on the lake).
-  b.floor(PUPA_AREA, p.galleryY, g);
-  b.block("tarima", { ...g, y0: ground - DECK_M, y1: p.galleryY - 0.02 }, false);
-  // The boards round it (the island's grass and its tree ferns before D18).
-  const I = p.island;
-  for (const r of [{ ...I, z1: g.z0 }, { ...I, z0: g.z1 }, { x0: I.x0, x1: g.x0, z0: g.z0, z1: g.z1 }, { x0: g.x1, x1: I.x1, z0: g.z0, z1: g.z1 }]) {
-    b.floor(PUPA_GARDEN_AREA, ground, r);
-    b.block("tarima", { ...r, y0: ground - DECK_M, y1: ground - 0.26 }, false);
-  }
-  b.area({ id: PUPA_GARDEN_AREA, island: "entrenamiento", label: "Tarima de la abeja", desc: "La tarima de madera alrededor del posadero de la abeja, flotando en el centro del lago (sin isla desde el 2026-12-09): de ella sale la estación de alfombras del centro y, al norte, el pasillo a la escuela de los maestros", reality: "ficcion", centre: { x: p.x, y: ground + 1, z: p.z }, half: { x: (I.x1 - I.x0) / 2, y: 1, z: (I.z1 - I.z0) / 2 }, point: PUPA_POINT, floorY: ground });
-  // The lookout: on the perch's south edge, facing the deck's carpet station (data/montana.ts joins it).
-  b.point(PUPA_POINT, p.x, p.galleryY, g.z0 + 1);
+  b.point(PUPA_POINT, lookout.x, lookout.y, lookout.z);
+  b.link(lookout.from, PUPA_POINT);
   const c = p.cell;
   const P = p.panal;
   b.area({
     id: PUPA_AREA,
     island: "entrenamiento",
-    label: "La abeja: su posadero y su panal",
-    desc: `En el centro del lago, el posadero de la abeja gigante, una tarima de madera donde aprenden con sus maestros. Encima, flotando a ${Math.round(c.midY - GIANT.deckY)} m, su panal de cera semitransparente (${P.celdas.length} celdas hexagonales de ${Math.round(P.ancho)} m en sus dos caras, con polen y miel operculada), con la cara hacia las compuertas: en el centro de esa cara, su celda de cría, donde nace una obrera de abeja asiática (Apis cerana) por sus etapas reales: huevo, larva, prepupa, pupa y adulta; al nacer roe el opérculo, sale volando, rodea el panal y va a agarrarse al tronco de un árbol colosal. Se llega con la alfombra a la tarima del centro`,
+    label: "La abeja: su panal",
+    desc: `Flotando en el centro de la nave, a ${Math.round(c.midY - GIANT.deckY)} m sobre el lago, el panal de cera semitransparente de la abeja gigante (${P.celdas.length} celdas hexagonales de ${Math.round(P.ancho)} m en sus dos caras, con polen y miel operculada), con la cara hacia las compuertas: en el centro de esa cara, su celda de cría, donde nace una obrera de abeja asiática (Apis cerana) por sus etapas reales: huevo, larva, prepupa, pupa y adulta; al nacer roe el opérculo, sale volando, rodea el panal y va a agarrarse al tronco de un árbol colosal. Se ve entero desde el borde del túnel de cada compuerta`,
     reality: "ficcion",
-    centre: { x: p.x, y: p.galleryY + 2, z: p.z },
-    half: { x: g.x1 - p.x, y: 2, z: g.z1 - p.z },
+    centre: { x: p.x, y: c.midY, z: p.z },
+    half: { x: p.gallery.x1 - p.x, y: 2, z: p.gallery.z1 - p.z },
     point: PUPA_POINT,
     floorY: p.galleryY,
   });
-  b.walkCheck({ id: "La abeja: de la tarima del centro a su posadero", pts: [{ x: p.x, y: ground, z: I.z0 - 3 }, { x: p.x, y: ground, z: g.z0 - 1.5 }, { x: p.x, y: p.galleryY, z: g.z0 + 1 }] });
   return p;
 }
 

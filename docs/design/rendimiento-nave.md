@@ -201,3 +201,22 @@ Medido con `tools/rendimiento-nave.mjs --partes` (SwiftShader, pixelRatio 2), an
 
 Los árboles pasan de la mitad o más de los triángulos de cada vista a ~13–30 %. Las llamadas de la escena suben un poco
 en dos vistas porque, más cerca del centro, entran más cosas en pantalla a la vez (tarima, pisos de enfrente).
+
+## T43 (2026-12-09): cedros sin placas, sin tarima ni Carbonífero
+
+D32 quita las placas del follaje de los cedros y pone dos ramillas finas por rama (cada rama, un solo bloque; los brazos,
+en bloques algo más largos; las ramillas, sin sus dos tapas: 8 triángulos). Los siete: **58 600 triángulos y 7 llamadas**
+(antes 66 800 y 14; prueba: `rendimiento-nave.test.ts`, < 67 000 y una llamada por árbol). D33 quita la escena del
+Carbonífero (vacía desde T35) y su cadena, y la de las plantas de la nave que solo contaba el censo; D34, la tarima del
+centro con su escuela y sus muebles (una malla instanciada; queda la de los nidos). La vista «centro» de
+`tools/rendimiento-nave.mjs` pasa de la estación de la tarima al lago bajo el panal (no se compara).
+
+Medido con `tools/rendimiento-nave.mjs` (SwiftShader, pixelRatio 2), antes → después:
+
+| Vista | Llamadas | Triángulos | CPU ms | GPU ms |
+| --- | --- | --- | --- | --- |
+| borde-tunel | 252 → 234 | 344 k → 334 k | 12,3 → 9,4 | 448 → 297 |
+| arbol | 36 → 33 | 140 k → 134 k | 7,6 → 7,4 | 198 → 159 |
+| piso-muro | 287 → 275 | 508 k → 495 k | 12,4 → 17,9 | 298 → 458 |
+
+(Los tiempos de SwiftShader varían mucho de una pasada a otra; las llamadas y los triángulos son los del móvil.)

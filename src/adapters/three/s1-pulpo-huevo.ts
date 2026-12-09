@@ -19,7 +19,7 @@ import { FiguraMorfologica } from "./morfologia";
 
 /** Where the newborn hands over to the sea's octopuses (s1-pulpo.ts): its mouth, just under the sea, under the nozzle. */
 export const NACE = { x: GLOBE.x, y: WATER_Y - 8, z: GLOBE.z } as const;
-/** The nozzle's narrow neck starts here (data/globo.ts: ~135 m across from 40 to 64 m). */
+/** The nozzle's top (data/globo.ts: since T39 ~200 m across, wider than the grown octopus). */
 const NOZZLE_Y = GLOBE.neckTop - 2;
 /** Margin inside the chorion (share of its half length). */
 const MARGIN = 0.03;
@@ -87,7 +87,7 @@ export class HuevoPulpo {
   private readonly mm = new THREE.Matrix4();
   private readonly v = new THREE.Vector3();
 
-  constructor(at: { x: number; y: number; z: number } = { x: GLOBE.x, y: GLOBE.bellyY, z: GLOBE.z }) {
+  constructor(at: { x: number; y: number; z: number } = GLOBE.huevo) {
     this.g.name = "embrion";
     this.g.position.set(at.x, at.y, at.z);
     const M = (o: THREE.MeshStandardMaterialParameters): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ roughness: 0.45, transparent: true, ...o });
@@ -234,8 +234,10 @@ export class HuevoPulpo {
     const nozzleRel = NOZZLE_Y - this.g.position.y;
     const seaRel = NACE.y - this.g.position.y;
     const mouth = p.down <= 0 ? mouthIn - outBy * p.out : p.nozzle <= 0 ? mouthOut + (nozzleRel - mouthOut) * p.down : nozzleRel + (seaRel - nozzleRel) * p.nozzle;
-    this.whole.position.set(0, mouth - mouthIn, 0);
-    // Into the nozzle it squeezes (T27: the doubled globe's knot is 36 m; only its beak is hard), as the sea's octopus does.
+    // From the egg (beside where the grown octopus sleeps, T39) over to the nozzle's axis as it swims down to it.
+    const toAxis = p.down * p.down * (3 - 2 * p.down);
+    this.whole.position.set((GLOBE.x - this.g.position.x) * toAxis, mouth - mouthIn, (GLOBE.z - this.g.position.z) * toAxis);
+    // Into the nozzle it would squeeze (only its beak is hard); since T39 the nozzle is wider than it, so it does not.
     const squeeze = Math.min(1, GLOBE.neckWide / (0.45 * this.u));
     const s = 1 - (1 - squeeze) * Math.max(0, Math.min(1, (p.down - 0.75) / 0.25));
     this.whole.scale.set(s, 1, s);

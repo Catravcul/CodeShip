@@ -1,5 +1,6 @@
 import { LOBES, SEA, WATER_Y, lobeRadius } from "./site";
-import { EGG, PULPO_SIZE } from "../domain/pulpo";
+import { EGG, ML_ADULTO, RECIEN_NACIDO_M } from "../domain/pulpo";
+import { ENVOLTURA_CHORRO } from "../domain/pulpo-miembro";
 
 /**
  * The whales' globe (Berón 2026-11-22: «el 62 % era sobre el espacio total disponible… el espacio entre casquetes e
@@ -10,33 +11,40 @@ import { EGG, PULPO_SIZE } from "../domain/pulpo";
  *
  * Ours, built from the map: the open sea between the caps and the islands (its shape on a grid of GLOBE_CELL m), and a
  * body of water that rises out of it in layers of GLOBE_LAYER m, each layer that sea's own shape grown or shrunk by the
- * same distance all round: at the water it covers 6/10 of the sea, narrows to its nozzle, and on it stands its body (T27:
- * a balloon, an octopus or a jellyfish, `cuerpoGlobo`). Pixelated: whole cells. It is one with the sea under it.
+ * same distance all round: at the water it covers 6/10 of the sea, narrows to its nozzle, and on it stands its body (an
+ * octopus' head since T39, `cuerpoCabeza`). Pixelated: whole cells. It is one with the sea under it.
  */
 /**
- * T27 (Berón 2026-12-08, D4: «el globo de agua del santuario 1 se agranda (¿al doble?)… que tenga forma de globo y no
- * de esfera, o de animal marino (pulpo o medusa): enséñame variantes antes de cerrar»). Twice as wide as the sphere of
- * 2026-11-22 (280 → 560 m across), its pixels twice as big too (cells and layers of 16 m), so it costs the phone what it
- * did: the same faces and water boxes. `GLOBO_FORMA` picks its shape: a balloon (the default), an octopus or a jellyfish.
+ * T27 (Berón 2026-12-08, D4) made it twice as wide, with three shapes to choose from (a balloon, an octopus, a
+ * jellyfish). T39 (Berón 2026-12-09, D25: «el chiste de pedir el ancho era que el pulpo pudiera subir y bajar sin
+ * problema al globo… el globo de agua se ve muy triangular, no parece real… me gustó la cabeza de pulpo: sin cuerpo,
+ * solo la cabeza, úsala, y recuerda que lo más importante es que el pulpo adulto pueda entrar entero y también la
+ * cabeza de la anaconda»): one shape, an octopus' head (its mantle over its head with two eyes, no arms), sized from the
+ * grown octopus (`ML_ADULTO`, ~161 m of mantle) so that it sleeps in it whole, gets in and out of it whole up and down
+ * its nozzle, and the anaconda's head reaches its middle. Its pixels: cells and layers of 16 m.
  */
-export const GLOBE_ESCALA = 2;
-export type FormaGlobo = "globo" | "pulpo" | "medusa";
-export const FORMAS_GLOBO: readonly FormaGlobo[] = ["globo", "pulpo", "medusa"];
-export const GLOBO_FORMA: FormaGlobo = "globo";
-export const GLOBE_CELL = 8 * GLOBE_ESCALA;
-export const GLOBE_LAYER = 8 * GLOBE_ESCALA;
+export const GLOBE_CELL = 16;
+export const GLOBE_LAYER = 16;
 /** Its foot under the sea surface, m. */
 export const GLOBE_FOOT_Y = -GLOBE_LAYER;
 /** Its foot (6/10 of the sea at the water) narrowing to the nozzle by this height, m. */
 export const NECK_Y = 48;
+/** The grown octopus' mantle length, the measure of the head (m). */
+const U = ML_ADULTO;
 /**
- * The nozzle, the balloon's knot: about 32 m across (four cells), m. Through it go the dolphins and the seals, the octopus
- * (only its beak is hard: it squeezes through any hole wider than that) and the anaconda's head, never its body once grown
- * (domain/anaconda.ts).
+ * The nozzle's radius (m): wider than the grown octopus by jet (its body a column 0,5 of its mantle wide,
+ * `ENVOLTURA_CHORRO`) and than the anaconda's neck, so both go up and down it without squeezing (D25).
  */
-export const NECK_CELLS = 4;
-/** The body's radius (half its width), m: the sphere of 2026-11-22 (140 m) times the scale. */
-export const BODY_R = 140 * GLOBE_ESCALA;
+export const NECK_R = 0.62 * U;
+/**
+ * The head (ficción, ours; proportions after a real octopus' head and mantle, in the grown octopus' mantle lengths):
+ * the head, wide and low, with its two eyes bulging at its sides; on it the mantle, taller, leaning back a little.
+ */
+export const CABEZA = {
+  cabeza: { rx: 1.85 * U, ry: 1.3 * U },
+  ojo: { r: 0.55 * U, fuera: 1.6 * U, alto: 0.35 * U, delante: 0.55 * U },
+  manto: { rx: 2.1 * U, ry: 2.3 * U, sobre: 1.95 * U, atras: 0.35 },
+} as const;
 /** How close the sea's shape comes to a cap, m (its water never touches the ice). */
 const SHORE = 6;
 /** How far out the sea between the caps reaches at most from its centre, m (beyond, the gaps lead out to the ocean). */
@@ -50,24 +58,28 @@ export interface GlobeLayer {
 }
 
 export interface Globe {
-  readonly forma: FormaGlobo;
   /** The sea between the caps: its cells and area (m²). */
   readonly sea: ReadonlySet<string>;
   readonly seaArea: number;
   readonly layers: readonly GlobeLayer[];
   readonly topY: number;
-  /** Its belly: the middle of the room where the egg hangs (the balloon's widest, the octopus' mantle, the jellyfish's bell), and the centre of its foot on the plan. */
-  readonly bellyY: number;
+  /** The centre of its foot on the plan (the deepest cells of the sea): its axis. */
   readonly x: number;
   readonly z: number;
-  /** The room's width at the belly (the egg is half of it), m. */
+  /** Its widest, m. */
   readonly across: number;
-  /** The octopus hatchling's length (0,4 of `across`, so the egg is half of it: domain/pulpo.ts PULPO_SIZE), m. */
+  /** The octopus hatchling's length (domain/pulpo.ts RECIEN_NACIDO_M), m. */
   readonly embryo: number;
-  /** The top of the nozzle (where the body begins) and its width (of a circle as big as its cells), m. */
+  /** The top of the nozzle (where the head begins) and its width, m. */
   readonly neckTop: number;
   readonly neckWide: number;
-  /** Where its whales swim: halfway between the egg's top and its own, m (layout.ts puts the globe's nests there). */
+  /** Where the grown octopus sleeps: its mouth on the axis, its arms curled under it in the head, its mantle up in the globe's (D27), m. */
+  readonly duermeY: number;
+  /** Its middle, on the axis, where the anaconda rests her head when the octopus is not there (D27), m. */
+  readonly centroY: number;
+  /** Where the octopus egg hangs (its centre): beside the sleeping octopus' mantle, above its arms, m. */
+  readonly huevo: { readonly x: number; readonly y: number; readonly z: number };
+  /** Where its whales swim: over the sleeping octopus, m (layout.ts puts the globe's nests there). */
   readonly ballenasY: number;
 }
 
@@ -86,131 +98,39 @@ function reachAt(a: number): number {
   return SEA_REACH;
 }
 
-/** The distance from a point to a segment, in 3D. */
-function segDist(p: readonly number[], a: readonly number[], b: readonly number[]): number {
-  const ab = [b[0]! - a[0]!, b[1]! - a[1]!, b[2]! - a[2]!];
-  const ap = [p[0]! - a[0]!, p[1]! - a[1]!, p[2]! - a[2]!];
-  const l2 = ab[0]! ** 2 + ab[1]! ** 2 + ab[2]! ** 2 || 1;
-  const t = Math.max(0, Math.min(1, (ap[0]! * ab[0]! + ap[1]! * ab[1]! + ap[2]! * ab[2]!) / l2));
-  return Math.hypot(ap[0]! - ab[0]! * t, ap[1]! - ab[1]! * t, ap[2]! - ab[2]! * t);
-}
-
-/**
- * A body of water shaped like a creature: whether a point (dx, dz from its axis, at height y) is in it, how high it
- * goes, and its room (belly height and width) for the egg. Each tube is a run of points with their thickness.
- */
+/** The head's water: whether a point (dx, dz from its axis, at height y) is in it, and its heights (m). */
 export interface Cuerpo {
   readonly dentro: (dx: number, y: number, dz: number) => boolean;
   readonly top: number;
-  /** The nozzle's column goes up to here (the body's mouth or knot). */
+  /** The nozzle's column goes up to here (the head's bottom). */
   readonly cuello: number;
-  readonly bellyY: number;
+  /** The head's centre (the octopus' curled arms) and the mantle's, m. */
+  readonly cabezaY: number;
+  readonly mantoY: number;
   readonly across: number;
 }
 
-/** The three shapes (ours, D4), all as wide as `BODY_R` × 2 and standing on the nozzle at `NECK_Y`. */
-export function cuerpoGlobo(forma: FormaGlobo, R = BODY_R, base = NECK_Y): Cuerpo {
-  const ell = (dx: number, dy: number, dz: number, rx: number, ry: number) => (dx / rx) ** 2 + (dy / ry) ** 2 + (dz / rx) ** 2 <= 1;
-  switch (forma) {
-    case "globo": {
-      // A party balloon: from the knot it opens slowly, like the neck of a balloon, to its widest at 58 % of its height,
-      // then closes in a round top; a little taller than wide (2,15 radii).
-      const H = 2.15 * R;
-      const sw = 0.58;
-      const knot = GLOBE_CELL;
-      const rAt = (y: number) => {
-        const s = (y - base) / H;
-        if (s < 0 || s > 1) return 0;
-        if (s < sw) return knot + (R - knot) * Math.sin((Math.PI / 2) * (s / sw)) ** 1.6;
-        return R * Math.sqrt(Math.max(0, 1 - ((s - sw) / (1 - sw)) ** 2));
-      };
-      return { dentro: (dx, y, dz) => Math.hypot(dx, dz) <= rAt(y), top: base + H, cuello: base + GLOBE_LAYER, bellyY: base + sw * H, across: 2 * R * 0.98 };
-    }
-    case "medusa": {
-      // A jellyfish: the bell (a dome 0,8 radii high, its rim a little flared) high up; under it four frilled oral arms
-      // round the nozzle's column (the manubrium), and sixteen thin tentacles hanging from the rim.
-      const rim = base + R;
-      const hb = 0.8 * R;
-      const tubes: { pts: number[][]; th: number }[] = [];
-      for (let k = 0; k < 4; k++) {
-        const a = Math.PI / 4 + (k * Math.PI) / 2;
-        const pts: number[][] = [];
-        for (let n = 0; n <= 10; n++) {
-          const y = rim - ((rim - base) * n) / 10;
-          const rho = 0.14 * R + 0.12 * R * (n / 10) + 0.03 * R * Math.sin(n * 1.3 + k);
-          pts.push([Math.cos(a + 0.12 * Math.sin(n * 0.8 + k)) * rho, y, Math.sin(a + 0.12 * Math.sin(n * 0.8 + k)) * rho]);
-        }
-        tubes.push({ pts, th: 0.09 * R });
-      }
-      for (let k = 0; k < 16; k++) {
-        const a = (k * Math.PI) / 8 + Math.PI / 16;
-        const pts: number[][] = [];
-        const len = (0.7 + 0.25 * ((k * 7) % 3)) * R;
-        for (let n = 0; n <= 8; n++) {
-          const y = rim + 0.02 * R - (len * n) / 8;
-          const rho = 0.9 * R + 0.06 * R * Math.sin(n * 0.9 + k);
-          pts.push([Math.cos(a) * rho, y, Math.sin(a) * rho]);
-        }
-        tubes.push({ pts, th: GLOBE_CELL * 0.75 });
-      }
-      const bell = (dx: number, y: number, dz: number) => {
-        const h = (y - rim) / hb;
-        if (h < 0 || h > 1) return false;
-        const flare = 1 + 0.06 * (1 - h) ** 4;
-        return Math.hypot(dx, dz) <= R * flare * Math.sqrt(1 - h * h);
-      };
-      return {
-        dentro: (dx, y, dz) => bell(dx, y, dz) || tubes.some((t) => inTube(t, dx, y, dz)),
-        top: rim + hb,
-        cuello: rim + GLOBE_LAYER,
-        bellyY: rim + 0.42 * hb,
-        across: 1.6 * hb,
-      };
-    }
-    case "pulpo": {
-      // An octopus: the mantle (a tall ellipsoid) over the head with its two eyes, and eight arms from the mouth, out
-      // and down and their tips curling up (never hanging), the nozzle's column up to the mouth.
-      const mouth = base + 0.65 * R;
-      const head = { y: mouth + 0.28 * R, rx: 0.5 * R, ry: 0.3 * R };
-      const mantle = { y: head.y + 0.24 * R + 0.62 * R * 0.75, rx: 0.55 * R, ry: 0.62 * R };
-      const eyes = [-1, 1].map((s) => [Math.sin(s * 0.9) * head.rx * 0.95, head.y + 0.12 * R, Math.cos(s * 0.9) * head.rx * 0.95]);
-      const tubes: { pts: number[][]; th: number; thin: number }[] = [];
-      for (let k = 0; k < 8; k++) {
-        const a = ((k + 0.5) * Math.PI) / 4;
-        const pts: number[][] = [];
-        for (let n = 0; n <= 12; n++) {
-          const u = n / 12;
-          const rho = 0.3 * R + 0.68 * R * u;
-          const y = mouth - 0.6 * R * Math.sin((Math.PI / 2) * Math.min(1, u / 0.75)) + 0.28 * R * Math.max(0, (u - 0.75) / 0.25) ** 2;
-          const sway = 0.15 * Math.sin(u * 3 + k);
-          pts.push([Math.cos(a + sway) * rho, y, Math.sin(a + sway) * rho]);
-        }
-        tubes.push({ pts, th: 0.15 * R, thin: 0.75 });
-      }
-      return {
-        dentro: (dx, y, dz) =>
-          ell(dx, y - mantle.y, dz, mantle.rx, mantle.ry) ||
-          ell(dx, y - head.y, dz, head.rx, head.ry) ||
-          eyes.some((e) => Math.hypot(dx - e[0]!, y - e[1]!, dz - e[2]!) <= 0.13 * R) ||
-          tubes.some((t) => inTube(t, dx, y, dz)),
-        top: mantle.y + mantle.ry,
-        cuello: mouth + GLOBE_LAYER,
-        bellyY: mantle.y,
-        across: 2 * mantle.rx * 1.1,
-      };
-    }
-  }
-}
-
-/** In a tube (its points, thickness `th` at the start, `thin` less by the end; never thinner than a cell). */
-function inTube(t: { pts: number[][]; th: number; thin?: number }, dx: number, y: number, dz: number): boolean {
-  const p = [dx, y, dz];
-  const n = t.pts.length - 1;
-  for (let k = 0; k < n; k++) {
-    const th = Math.max(GLOBE_CELL * 0.75, t.th * (1 - (t.thin ?? 0) * (k / n)));
-    if (segDist(p, t.pts[k]!, t.pts[k + 1]!) <= th) return true;
-  }
-  return false;
+/** An octopus' head on the nozzle at `base` (no arms, D25): `CABEZA`, in metres. */
+export function cuerpoCabeza(base = NECK_Y): Cuerpo {
+  const { cabeza, ojo, manto } = CABEZA;
+  const cuello = base + GLOBE_LAYER;
+  const hy = cuello + cabeza.ry;
+  const my = hy + manto.sobre;
+  const c = Math.cos(manto.atras);
+  const sn = Math.sin(manto.atras);
+  const ojos = [-1, 1].map((s) => [s * ojo.fuera, hy + ojo.alto, ojo.delante] as const);
+  const dentro = (dx: number, y: number, dz: number): boolean => {
+    // The nozzle's column goes on up into the head, as wide (no step where the head begins).
+    if (y >= base && y <= hy && Math.hypot(dx, dz) <= NECK_R) return true;
+    if ((dx / cabeza.rx) ** 2 + ((y - hy) / cabeza.ry) ** 2 + (dz / cabeza.rx) ** 2 <= 1) return true;
+    // The mantle, leaning back (its top towards −z) about its centre.
+    const ly = (y - my) * c - dz * sn;
+    const lz = (y - my) * sn + dz * c;
+    if ((dx / manto.rx) ** 2 + (ly / manto.ry) ** 2 + (lz / manto.rx) ** 2 <= 1) return true;
+    return ojos.some((e) => Math.hypot(dx - e[0], y - e[1], dz - e[2]) <= ojo.r);
+  };
+  const top = my + Math.hypot(manto.ry * c, manto.rx * sn);
+  return { dentro, top, cuello, cabezaY: hy, mantoY: my, across: 2 * Math.max(cabeza.rx, ojo.fuera + ojo.r, manto.rx) };
 }
 
 /** The share of the sea held by the foot and nozzle at height y (6/10 at the water, eased down to the nozzle's cells). */
@@ -221,7 +141,10 @@ function footShare(y: number, seaCells: number): number {
   return neck + (0.6 - neck) * (0.5 + 0.5 * Math.cos((Math.PI * y) / NECK_Y));
 }
 
-export function buildGlobe(forma: FormaGlobo = GLOBO_FORMA): Globe {
+/** The nozzle's cells: as many as a circle of `NECK_R`. */
+const NECK_CELLS = Math.round((Math.PI * NECK_R * NECK_R) / (GLOBE_CELL * GLOBE_CELL));
+
+export function buildGlobe(): Globe {
   // The sea between the caps: star-shaped from its centre, each direction out to the first cap (a little eased so a
   // gap between two caps does not cut a channel out to the ocean).
   const N = 360;
@@ -269,8 +192,8 @@ export function buildGlobe(forma: FormaGlobo = GLOBO_FORMA): Globe {
     const ranked = t <= 0 ? sorted : [...dist.entries()].map(([k, d]) => [k, score(k, d)] as const).sort((p, q) => q[1] - p[1]);
     return new Set(ranked.slice(0, Math.max(1, Math.round(share * seaCells))).map(([k]) => k));
   };
-  const body = cuerpoGlobo(forma);
-  const R = Math.ceil(BODY_R / GLOBE_CELL) + 2;
+  const body = cuerpoCabeza();
+  const R = Math.ceil(body.across / 2 / GLOBE_CELL) + 2;
   const [ci, cj] = [Math.floor(x / GLOBE_CELL), Math.floor(z / GLOBE_CELL)];
   const layers: GlobeLayer[] = [];
   let top = 0;
@@ -283,25 +206,31 @@ export function buildGlobe(forma: FormaGlobo = GLOBO_FORMA): Globe {
     layers.push({ y0, y1: y0 + GLOBE_LAYER, cells });
     top = y0 + GLOBE_LAYER;
   }
-  const across = body.across;
+  // The sleeping octopus: its curled arms (1,2–2,5 mantles under its mouth, domain/pulpo-miembro.ts ENVOLTURA) round
+  // the head's centre, where it is widest; its mantle up in the globe's.
+  const duermeY = body.cabezaY + 2.1 * U;
+  // The egg: beside the sleeping octopus' mantle (0,47 of a mantle wide), clear of it and above its curled arms.
+  const eggR = (RECIEN_NACIDO_M * EGG.width) / 2;
+  const huevo = { x: x + 0.47 * U + eggR + 0.15 * U, y: duermeY - 0.3 * U, z };
   return {
-    forma,
     sea,
     seaArea: seaCells * GLOBE_CELL * GLOBE_CELL,
     layers,
     topY: top,
-    bellyY: body.bellyY,
     x,
     z,
-    across,
-    embryo: across * PULPO_SIZE.hatchling,
+    across: body.across,
+    embryo: RECIEN_NACIDO_M,
     neckTop: body.cuello,
     neckWide: 2 * Math.sqrt((NECK_CELLS * GLOBE_CELL * GLOBE_CELL) / Math.PI),
-    ballenasY: (body.bellyY + (across * PULPO_SIZE.hatchling * EGG.length) / 2 + top) / 2,
+    duermeY,
+    centroY: (body.cuello + top) / 2,
+    huevo,
+    ballenasY: (duermeY + ENVOLTURA_CHORRO.delante * U + top) / 2,
   };
 }
 
-export const GLOBE: Globe = buildGlobe(GLOBO_FORMA);
+export const GLOBE: Globe = buildGlobe();
 
 /** The cell (i, j) of a point on the plan. */
 export const globeCell = (x: number, z: number): [number, number] => [Math.floor(x / GLOBE_CELL), Math.floor(z / GLOBE_CELL)];
@@ -328,7 +257,7 @@ export function globeDepth(x: number, y: number, z: number): number {
   if (!l || top === undefined) return 0;
   const [i, j] = globeCell(x, z);
   // The nearest cell of this layer that is not water, ring by ring (at most the body's half-width out).
-  const most = Math.ceil(BODY_R / GLOBE_CELL) + 1;
+  const most = Math.ceil(GLOBE.across / 2 / GLOBE_CELL) + 1;
   let side = most * GLOBE_CELL;
   for (let r = 1; r <= most && side === most * GLOBE_CELL; r++)
     for (let a = -r; a <= r; a++)

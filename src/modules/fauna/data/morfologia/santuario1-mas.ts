@@ -113,6 +113,41 @@ const lobo = cuadrupedo({
   ],
 });
 
+// ── Malamute de Alaska (T38: el cachorro del piso de cría, D22) ─────────────────────────────────────────────────────
+
+const AKC = "AKC, Alaskan Malamute breed standard, https://www.akc.org/dog-breeds/alaskan-malamute/";
+const malamute = cuadrupedo({
+  id: "malamute", nombre: "Malamute de Alaska", latin: "Canis lupus familiaris", donde: "el piso de cría (su cachorro)",
+  largo: dato(1.05, supuesto(`nuestro, de ${AKC}: alzada de 58–64 cm y el cuerpo algo más largo que alto`)),
+  cabeza: { craneo: { l: 0.12, w: 0.115, h: 0.1 }, hocico: { l: 0.085, w: 0.065, h: 0.055 }, mandibula: { l: 0.16, w: 0.06, h: 0.028 }, ojo: 0.018, ojoEn: [0.78, 0.3, 0.78], orejas: { tam: [0.038, 0.045, 0.012] } },
+  cuello: { l: 0.13, w: 0.12, h: 0.13 }, cuelloAlza: 0.5,
+  toracica: { l: 0.28, w: 0.18, h: 0.24 }, lumbar: { l: 0.2, w: 0.15, h: 0.18 }, pelvis: { l: 0.1, w: 0.15, h: 0.17 },
+  cola: [{ l: 0.1, w: 0.07, h: 0.07 }, { l: 0.1, w: 0.08, h: 0.08 }, { l: 0.08, w: 0.07, h: 0.07 }],
+  delanteras: [0.13, 0.14, 0.14, 0.1], traseras: [0.16, 0.18, 0.15], grosorPata: 0.045, plantigrado: false, colaReposo: 0.5,
+  adornos: [
+    { id: "oreja-dentro", padre: "oreja-{l}", en: [0, 0.022, 0.006], tam: [0.024, 0.03, 0.002], color: "dentro", espejo: true },
+    // El antifaz y el capuchón oscuros sobre la cara blanca (real: el «cap» y la máscara del estándar).
+    { id: "capucha", padre: "craneo", en: [0, 0.05, 0.04], tam: [0.118, 0.02, 0.1], color: "pelo" },
+    { id: "gorguera", padre: "cuello", en: [0, -0.01, 0.1], tam: [0.14, 0.15, 0.08], color: "pecho" },
+    { id: "labio", padre: "mandibula", en: [0, 0.012, 0.09], tam: [0.062, 0.006, 0.14], color: "nariz" },
+    ...garras("mano", 0.1, 0.014, 0.035), ...garras("pie", 0.15, 0.014, 0.035),
+  ],
+  paleta: { pelo: 0x6e6a66, cabeza: 0xeeece6, pecho: 0xf0eee8, pies: 0xeae6de, hocico: 0xf2f0ea, nariz: 0x1a1a1a, mandibula: 0xf0ede6, ojo: 0x4a3220, parpado: 0x2a2420, garras: 0x3a3430, dientes: 0xf4f0e6, dentro: 0xd8c0b8, ...COMUN },
+  movimiento: mov(
+    TIERRA, [1.4, supuesto("nuestro: trotando")],
+    ["trote incansable de perro de trineo, digitígrado; la cola en penacho sobre el lomo", real(AKC)],
+    ["come carne y pienso; como el lobo, traga deprisa y mastica poco", supuesto("nuestro, como el lobo (Serpell 2017, The Domestic Dog)")],
+  ),
+  medidas: [
+    med("alzada de 64 cm el macho y 58 cm la hembra; 39 y 34 kg", real(AKC)),
+    med("orejas triangulares y erguidas; cola de pelo largo llevada sobre el lomo «como un penacho que ondea»", real(AKC)),
+    med("capa gris (de clara a casi negra) con la cara, el pecho, las patas y el vientre blancos, y el capuchón o la máscara oscuros", real(AKC)),
+    med("digitígrado: escápula, húmero, radio y cúbito, mano sobre los dedos; fémur, tibia y peroné, pie", DIGITIGRADO),
+    med("columna en bloques; cara de cubos con ojos castaños y párpados de borde negro", BLOQUES),
+    med("proporciones del cuerpo, del lobo con el pecho más ancho", PROP),
+  ],
+});
+
 // ── Zorro ártico ──────────────────────────────────────────────────────────────────────────────────────────────────
 
 const zorro = cuadrupedo({
@@ -362,4 +397,4 @@ const emperador = pinguino({
   ],
 });
 
-export const ANIMALES_S1_MAS: readonly Morfologia[] = [morsa, lobo, zorro, liebre, reno, buey, adelia, emperador];
+export const ANIMALES_S1_MAS: readonly Morfologia[] = [morsa, lobo, zorro, liebre, reno, buey, adelia, emperador, malamute];

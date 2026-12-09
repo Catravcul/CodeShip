@@ -29,6 +29,11 @@ interface FormaMalla {
 
 export class EscenaConducta {
   readonly root = new THREE.Group();
+  /**
+   * Donde están el reparto y el medio: el mismo marco que `root`, o, si la conducta pasa en una pared (T38, el panal
+   * vertical de la abeja, un tronco), de pie: su +z hacia arriba y su +y (lo que era arriba) hacia la cámara (+z).
+   */
+  private readonly plano = new THREE.Group();
   private readonly reparto: EnEscena[] = [];
   private readonly base: Morfologia;
   /** La caja de toda la escena (para encuadrar la cámara), en unidades de la escena. */
@@ -40,11 +45,13 @@ export class EscenaConducta {
     readonly u: number,
   ) {
     this.root.name = `conducta-${c.especie}-${c.id}`;
+    this.plano.name = c.pared ? "pared" : "suelo";
+    this.root.add(this.plano);
     this.base = morfologia(c.especie)!;
     for (const a of c.reparto) {
       const nodo = new THREE.Group();
       nodo.name = a.id;
-      this.root.add(nodo);
+      this.plano.add(nodo);
       if (a.forma) {
         const mide = a.mide ?? 1;
         const f = formaMalla(a.forma, a.color);
@@ -73,12 +80,15 @@ export class EscenaConducta {
         }
     }
     if (this.caja.isEmpty()) this.caja.set(new THREE.Vector3(-u, 0, -u), new THREE.Vector3(u, u, u));
-    this.root.add(medio(c, this.caja, u));
+    this.plano.add(medio(c, this.caja, u));
+    if (c.pared) this.plano.rotation.set(-Math.PI / 2, Math.PI, 0, "YXZ");
   }
 
   /** Pone a cada uno en su instante `t` (s); devuelve el rótulo del momento. */
   actualizar(t: number): string | undefined {
     const c = this.c;
+    // En la pared, se asienta en su marco (como en el suelo) y luego se pone de pie.
+    if (c.pared) this.plano.rotation.set(0, 0, 0);
     for (const x of this.reparto) {
       const e = estadoActor(x.a, t, c.duracion);
       x.nodo.visible = e.visible;
@@ -101,13 +111,14 @@ export class EscenaConducta {
         }
       }
     }
+    if (c.pared) this.plano.rotation.set(-Math.PI / 2, Math.PI, 0, "YXZ");
     return momentoEn(c, t);
   }
 
-  /** El centro y el radio de lo que hay que ver. */
+  /** El centro y el radio de lo que hay que ver (de pie, si es una pared). */
   encuadre(): { centro: THREE.Vector3; radio: number } {
     const s = this.caja.getBoundingSphere(new THREE.Sphere());
-    return { centro: s.center, radio: s.radius };
+    return { centro: s.center.applyEuler(this.plano.rotation), radio: s.radius };
   }
 
   dispose(): void {
@@ -136,6 +147,7 @@ const SUELO: Readonly<Record<Medio, number>> = {
   flores: 0x4a7a3a,
   colmena: 0xc8962e,
   hojarasca: 0x6a4a2a,
+  tronco: 0x5a4632,
 };
 
 function mat(color: number, o: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial {
@@ -182,6 +194,19 @@ function medio(c: Conducta, caja: THREE.Box3, u: number): THREE.Group {
         h.userData.propia = false;
         g.add(h);
       }
+  }
+  if (c.medio === "tronco") {
+    // La corteza: surcos a lo largo del tronco (su +z, que en la pared es arriba).
+    const surco = new THREE.BoxGeometry(0.06 * u, 0.03 * u, 2 * r * 0.9);
+    const m = mat(0x3a2c1e);
+    for (let i = -8; i <= 8; i++) {
+      const h = malla(surco, m);
+      const x = (i / 8) * r * 0.85;
+      h.scale.z = Math.sqrt(Math.max(0.05, 1 - (x / r) ** 2));
+      h.position.set(cx + x, 0.01 * u, cz);
+      h.castShadow = false;
+      g.add(h);
+    }
   }
   // El agua como volumen azulado: lo que está sumergido se ve teñido, lo que asoma no.
   const volumen = (y0: number, y1: number): THREE.Mesh => {

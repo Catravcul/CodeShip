@@ -30,6 +30,8 @@ interface MetaSpec {
   readonly sustrato?: readonly Actor[];
   /** Agua: la larva o la ninfa vive debajo de la superficie (la libélula). */
   readonly superficie?: number;
+  /** T38: en el panal vertical (la abeja). */
+  readonly pared?: boolean;
   readonly textos: readonly [string, string, string, string?];
 }
 
@@ -69,7 +71,7 @@ function metamorfosis(m: MetaSpec): Conducta {
   const minimas = r.some((x) => x.forma && ["larva", "oruga", "ninfa", "pupa", "crisalida"].includes(x.forma));
   return {
     id: "metamorfosis", especie: m.especie, categoria: "metamorfosis", tambien: ["nacimiento"], nombre: m.completa ? "Metamorfosis completa" : "Metamorfosis incompleta",
-    describe: m.describe, fuente: m.fuente, medio: m.medio, ...(S !== undefined ? { superficie: S } : {}), duracion: 16, reparto: r,
+    describe: m.describe, fuente: m.fuente, medio: m.medio, ...(S !== undefined ? { superficie: S } : {}), ...(m.pared ? { pared: true } : {}), duracion: 16, reparto: r,
     momentos: momentos([[0, a], [3.5, b], [m.completa ? 8.5 : 6, c], ...(d ? ([[12.3, d]] as const) : [])]),
     ...(minimas ? { pendiente: FASES } : {}),
   };
@@ -82,8 +84,8 @@ const flor = (id: string, en: [number, number, number], mide = 2.2, color = 0xf2
 const ABEJA: Conducta[] = [
   {
     id: "danza", especie: "abeja", categoria: "social", nombre: "La danza del contoneo",
-    describe: "Una pecoreadora que ha encontrado flores baila sobre el panal: corre en línea recta contoneando el abdomen y vuelve en semicírculo, alternando lados. El ángulo de la carrera con la vertical es el de la flor con el sol; su duración, la distancia. Las otras la siguen con las antenas.",
-    fuente: real(`${W("Waggle_dance")} (von Frisch; también en Apis cerana)`), medio: "colmena", duracion: 12,
+    describe: "Una pecoreadora que ha encontrado flores baila sobre el panal, que es vertical: corre en línea recta contoneando el abdomen y vuelve en semicírculo, alternando lados. El ángulo de la carrera con la vertical es el de la flor con el sol; su duración, la distancia. Las otras la siguen con las antenas.",
+    fuente: real(`${W("Waggle_dance")} (von Frisch; también en Apis cerana)`), medio: "colmena", pared: true, duracion: 12,
     reparto: [
       actor("bailarina", "adulto", [0, 1.5, 3, 4.5, 6, 7.5, 9, 10.5].flatMap((t, k) => {
         const lado = k % 2 ? 1 : -1;
@@ -97,7 +99,7 @@ const ABEJA: Conducta[] = [
   {
     id: "celdas", especie: "abeja", categoria: "nido", tambien: ["social"], nombre: "Construyen las celdas",
     describe: "Las obreras jóvenes segregan escamas de cera por las glándulas del abdomen, las mastican y levantan celdas hexagonales de paredes finísimas, unas junto a otras, colgando del techo.",
-    fuente: real(`${W("Honeycomb")}; ${W("Beeswax")}`), medio: "colmena", duracion: 12,
+    fuente: real(`${W("Honeycomb")}; ${W("Beeswax")}`), medio: "colmena", pared: true, duracion: 12,
     reparto: [
       ...grupo("obrera", "grupo", 3, (i) => [p(0, "morder", [(i - 1) * 1.1, 0, 0.9], PI), p(4 + i, "acicalar"), p(6 + i, "morder", [(i - 1) * 1.1, 0, 0.8])]),
       ...[-1, 0, 1].map((x, i) => cosa(`celda-${i + 1}`, "nido", "celda", 0.5, [p(0, "quieto", [x * 1.1, 0, -0.1], 0, { escala: 0.2 }), p(10, undefined, undefined, undefined, { escala: 1 })])),
@@ -107,7 +109,7 @@ const ABEJA: Conducta[] = [
   {
     id: "nodriza", especie: "abeja", categoria: "crianza", tambien: ["social"], nombre: "Las nodrizas ceban a las larvas",
     describe: "Las obreras nodrizas visitan cada larva cientos de veces al día y le dan jalea de sus glándulas; a la que será reina la ceban solo de jalea real.",
-    fuente: real(`${W("Honey_bee")}; ${W("Royal_jelly")}`), medio: "colmena", duracion: 10,
+    fuente: real(`${W("Honey_bee")}; ${W("Royal_jelly")}`), medio: "colmena", pared: true, duracion: 10,
     reparto: [
       actor("nodriza", "adulto", [p(0, "andar", [-1.6, 0, 0], PI / 2), p(2, "comer", [-0.7, 0, 0], PI / 2), p(5, "andar", [0, 0, 0.6], PI / 2), p(6.5, "comer", [0.6, 0, 0.6], PI / 2)]),
       cosa("celda-1", "nido", "celda", 0.7, fijo([0, 0, 0])),
@@ -119,7 +121,7 @@ const ABEJA: Conducta[] = [
   {
     id: "bola-calor", especie: "abeja", categoria: "defensa", tambien: ["social"], nombre: "Bola de calor contra el avispón",
     describe: "Cuando un avispón asiático acecha la entrada, las guardianas agitan el abdomen en ola; si se posa, decenas de obreras lo envuelven en una bola y calientan los músculos del vuelo hasta 45–46 °C: el avispón muere de calor y de CO₂, las abejas aguantan.",
-    fuente: real(`Tan et al. 2010, Journal of Insect Science 10: 142 («Wasp hawking induces endothermic heat production in guard bees»); ${W("Asian_hornet")}`), medio: "colmena", duracion: 12,
+    fuente: real(`Tan et al. 2010, Journal of Insect Science 10: 142 («Wasp hawking induces endothermic heat production in guard bees»); ${W("Asian_hornet")}`), medio: "colmena", pared: true, duracion: 12,
     reparto: [
       actor("avispon", "depredador", [p(0, "volar", [0, 0.5, 3.5], PI), p(3, undefined, [0, 0.4, 1.4]), p(4.5, "alerta", [0, 0, 0.6]), p(6, "quieto")], { especie: "avispon" }),
       ...grupo("guardiana", "grupo", 7, (i) => {
@@ -138,7 +140,7 @@ const ABEJA: Conducta[] = [
   {
     id: "puesta", especie: "abeja", categoria: "reproduccion", nombre: "La reina pone en las celdas",
     describe: "La reina recorre el panal, mete la cabeza en cada celda para comprobar que está limpia y pone un huevo en el fondo; las obreras la rodean, la limpian y la alimentan (su corte).",
-    fuente: real(W("Queen_bee")), medio: "colmena", duracion: 12,
+    fuente: real(W("Queen_bee")), medio: "colmena", pared: true, duracion: 12,
     reparto: [
       actor("reina", "madre", [p(0, "andar", [-1.2, 0, 0], PI / 2), p(2, "comer", [-0.6, 0, 0]), p(3.5, "poner", [-0.4, 0, 0]), p(6, "andar", [0.6, 0, 0]), p(8, "poner", [0.8, 0, 0])], { mide: 1.5, nombre: "reina (más larga)" }),
       ...grupo("corte", "grupo", 3, (i) => [p(0, "acicalar", [-1.5 + i * 0.4, 0, 1.0 - i * 0.1], PI), p(6, "andar", [0.4 + i * 0.3, 0, 1.0], PI)]),
@@ -148,15 +150,34 @@ const ABEJA: Conducta[] = [
     ],
   },
   metamorfosis({
-    especie: "abeja", completa: true, medio: "colmena", describe: "En su celda: huevo (3 días), larva que las nodrizas ceban (6 días), la celda se opercula con cera y dentro hila su capullo y es pupa; la obrera sale a los ~20 días mordiendo el opérculo.",
+    especie: "abeja", completa: true, medio: "colmena", pared: true, describe: "En su celda: huevo (3 días), larva que las nodrizas ceban (6 días), la celda se opercula con cera y dentro hila su capullo y es pupa; la obrera sale a los ~20 días mordiendo el opérculo.",
     fuente: real(`${W("Honey_bee_life_cycle")}; Apis cerana, desarrollo de la obrera ~19–20 días`), sustrato: [cosa("celda", "nido", "celda", 0.9, fijo([0, -0.02, 0]))], colorLarva: 0xf5f0e0, mideLarva: 0.6,
     textos: ["Huevo en el fondo de la celda (3 días)", "Larva: la ceban las nodrizas (6 días)", "Celda cerrada: pupa (unos 11 días)", "Sale la obrera"],
   }),
   {
     id: "dormir", especie: "abeja", categoria: "sueno", nombre: "Duerme en el panal",
-    describe: "De noche las obreras duermen: bajan las antenas, se les doblan las patas y el cuerpo baja; las más viejas duermen más y a veces dentro de una celda vacía.",
-    fuente: real("Kaiser 1988, Journal of Comparative Physiology A 163: 565 (el sueño de la abeja melífera)"), medio: "colmena", duracion: 10,
-    reparto: grupo("obrera", "grupo", 3, (i) => [p(0, "dormir", [(i - 1) * 1.2, 0, (i % 2) * 0.5], i * 0.5)]),
+    describe: "De noche las obreras duermen sobre el panal vertical: las viejas fuera de las celdas, colgadas a lo largo de la vertical con la cabeza arriba, las antenas caídas e inmóviles y las patas dobladas; las jóvenes, dentro de una celda vacía, con el abdomen asomando. Nunca en el suelo.",
+    fuente: real("Klein et al. 2014, PLoS ONE 9: e102316 (dónde duermen las obreras en el nido); Kaiser 1988, Journal of Comparative Physiology A 163: 565 (el sueño de la abeja melífera)"), medio: "colmena", pared: true, duracion: 10,
+    reparto: [
+      ...grupo("obrera", "grupo", 3, (i) => [p(0, "dormir", [(i - 1) * 1.3, 0, (i % 2) * 0.6 - 0.3], (i - 1) * 0.12)]),
+      cosa("celda", "nido", "celda", 0.7, fijo([0, 0, 1.4])),
+      actor("joven", "grupo", [p(0, "dormir", [0, 0.3, 1.4], 0, { pitch: PI / 2 })], { nombre: "obrera joven, de cabeza dentro de una celda" }),
+    ],
+    momentos: momentos([[0, "Duermen colgadas del panal, cabeza arriba"], [5, "La joven, dentro de una celda vacía"]]),
+  },
+  {
+    id: "enjambre", especie: "abeja", categoria: "social", tambien: ["nido", "reproduccion"], nombre: "El enjambre en el tronco",
+    describe: "Cuando la colonia se divide, la reina vieja sale con miles de obreras y el enjambre se cuelga de una rama o de un tronco, apiñado y cabeza arriba, horas o días; las exploradoras buscan un hueco y, de vuelta, bailan sobre el propio enjambre dónde está; cuando se ponen de acuerdo, vuela entero a su casa nueva. Apis cerana enjambra y se muda a menudo.",
+    fuente: real("Seeley 2010, Honeybee Democracy (Princeton): el enjambre colgado y las exploradoras que bailan sobre él; Oldroyd y Wongsiri 2006, Asian Honey Bees (Harvard): A. cerana anida en huecos de árboles y enjambra y se muda con frecuencia"), medio: "tronco", pared: true, duracion: 14,
+    reparto: [
+      ...grupo("obrera", "grupo", 11, (i) => {
+        const a = i * 2.4;
+        const r = 0.35 + 0.22 * Math.sqrt(i);
+        return [p(0, i % 4 === 1 ? "vibrar" : "calma", [Math.sin(a) * r * 1.2, 0.08 * (i % 3), Math.cos(a) * r * 1.6], (i % 5 - 2) * 0.15)];
+      }),
+      actor("exploradora", "adulto", [p(0, "volar", [3, 0.8, 3], -2.2), p(3, undefined, [1.1, 0.25, 1.2], -2.6), p(4.5, "danzar", [0.9, 0.3, 0.2], 0), p(9, "volar", [-1, 0.9, 3.4], -0.5), p(13, undefined, [-3, 1.4, 4.2])], { nombre: "exploradora que vuelve y baila" }),
+    ],
+    momentos: momentos([[0, "Colgadas del tronco, apiñadas y cabeza arriba"], [4.5, "La exploradora baila sobre el enjambre dónde hay un hueco"], [9, "Vuelve a buscar"]]),
   },
 ];
 
@@ -378,6 +399,13 @@ const MOSCA: Conducta[] = [
   { id: "puesta", especie: "mosca", categoria: "reproduccion", nombre: "Pone en el estiércol", describe: "La hembra pone lotes de unos 100 huevos en estiércol o materia que se pudre, donde comerán las larvas.", fuente: real(W("Housefly")), medio: "tierra", duracion: 10, reparto: [actor("hembra", "madre", [p(0, "volar", [-2, 1.2, -1], 0.8), p(3, "andar", [0, 0.3, 0]), p(4.5, "poner")]), cosa("estiercol", "nido", "estiercol", 3, fijo([0, 0, 0])), cosa("huevos", "huevo", "huevos", 0.4, [p(0, "quieto", [0, 0.35, -0.4], 0, { visible: false }), p(7, undefined, undefined, undefined, { visible: true })])] },
   { id: "comer", especie: "mosca", categoria: "alimentacion", nombre: "Disuelve y lame", describe: "No puede masticar: echa saliva sobre la comida sólida para disolverla y la sorbe con el labelo, una esponja con canales.", fuente: real(W("Housefly")), medio: "tierra", duracion: 8, reparto: [actor("mosca", "adulto", [p(0, "comer", [0, 0, 0], 0)]), cosa("fruta", "planta", "fruta", 1, fijo([0, 0, 0.8]))] },
   { id: "acicalar", especie: "mosca", categoria: "sueno", tambien: ["defensa"], nombre: "Se limpia", describe: "Se frota las patas delanteras entre sí y por la cabeza y los ojos, y las traseras por las alas: mantiene limpios los sensores del gusto de las patas.", fuente: real(W("Housefly")), medio: "tierra", duracion: 8, reparto: [actor("mosca", "adulto", [p(0, "acicalar", [0, 0, 0], 0.5)])] },
+  {
+    id: "reposo", especie: "mosca", categoria: "sueno", nombre: "Reposa de noche en lo vertical",
+    describe: "De noche y con frío deja de volar y reposa quieta, con las alas plegadas sobre el abdomen, en superficies verticales y techos (postes, paredes, cables, ramas), por encima del suelo; de día, al sol, en las mismas superficies.",
+    fuente: real("Keiding 1986, The house-fly: biology and control (OMS, WHO/VBC/86.937): lugares de reposo nocturno en techos, paredes, postes, cables y vegetación"), medio: "tronco", pared: true, duracion: 10,
+    reparto: grupo("mosca", "adulto", 3, (i) => [p(0, "volar", [2.5 - i, 0.8, 3 - i * 0.4], PI + 0.5), p(2 + i, "calma", [(i - 1) * 1.4, 0, (i - 1) * 0.9], [0.4, PI, -0.9][i]!), p(5 + i, "dormir")]),
+    momentos: momentos([[0, "Anochece: se posan en el poste"], [5, "Reposan quietas, por encima del suelo"]]),
+  },
   { id: "huida", especie: "mosca", categoria: "defensa", nombre: "Huye antes del golpe", describe: "Ve venir la amenaza y en menos de 200 ms coloca las patas para saltar en la dirección contraria y despegar.", fuente: real("Card y Dickinson 2008, Current Biology 18: 1300 (la huida de la mosca)"), medio: "tierra", duracion: 8, reparto: [actor("mosca", "adulto", [p(0, "calma", [0, 0, 0], 0), p(2.5, "alerta"), p(3, "volar", [0, 1, -1.5], PI), p(5, undefined, [0, 1.5, -3])])] },
   metamorfosis({ especie: "mosca", completa: true, medio: "tierra", describe: "Huevo (menos de un día), larva o cresa que come en el estiércol y muda dos veces (una semana), pupa dentro de la última piel endurecida (pupario); el adulto sale empujando con una bolsa de la cabeza.", fuente: real(W("Housefly")), sustrato: [cosa("estiercol", "nido", "estiercol", 2.5, fijo([0, -0.05, -1.5]))], colorLarva: 0xf5f0e0, colorPupa: 0x7a3a20, textos: ["Huevo", "La cresa come y crece", "Pupa en su pupario", "Sale la mosca"] }),
 ];

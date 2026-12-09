@@ -26,6 +26,7 @@ para recrear sus huesos; igual que con los humanos, su fase 2 sería recrearlos 
 | `…/insecto-fases.ts` | (T19a) las 13 larvas, 13 pupas y 4 ninfas de los insectos de la nave; `faseDe`, `cicloDe`, `gestoFase` |
 | `…/gestos.ts` | `pose(m, gesto, t)`: andar, volar, nadar, comer, alerta, calma; `gestoDe` (el más cercano que tenga) |
 | `…/index.ts` | `MORFOLOGIAS`, `morfologia(id)`, `PENDIENTES` |
+| `…/anaconda.ts`, `…/serpiente.ts` | (T27, T38) la anaconda verde (plan «serpiente»: la cabeza y 40 tramos) y sus gestos |
 | `…/morfologia.test.ts` | la prueba de la librería (abajo) |
 | `src/adapters/three/morfologia.ts` | `FiguraMorfologica`: dibuja y anima cualquier especie (un nodo por hueso con su bloque) |
 | `src/adapters/three/morfologia-instancias.ts` | en las escenas (T9b): `PoolMorfologico` (los bloques cercanos de una escena, instanciados) y `RebanoMorfologico` (cerca el esqueleto, lejos la figura simple) |
@@ -365,6 +366,8 @@ serían animaciones que incorporarían a más individuos, ¿no?».
 | `…/morfologia/conductas.ts` | el modelo: `Categoria` (crianza, defensa, caza, social, puesta y parto, sueño, nido y refugio, nacimiento, metamorfosis, alimentación), `Conducta` (descripción, fuente con etiqueta, medio, duración, momentos que se narran), `Actor` (papel, especie de la librería o `Forma` simple, tamaño), `Paso` (acción, sitio, rumbo, cabeceo, escala, visible) y `estadoActor` (interpola) |
 | `…/conductas-s1.ts`, `…/conductas-insectos.ts` | los datos: 43 conductas del santuario 1 y el pulpo, 92 de los 17 insectos |
 | `…/conductas-s1-mas.ts`, `…/conductas-s3-mamiferos.ts`, `…/conductas-s3-aves.ts` | T20: 48 de los ocho de T19a, 41 de los mamíferos y 52 de las aves de T19b |
+| `…/conductas-anaconda.ts`, `…/conductas-malamute.ts`, `…/serpiente.ts` | T38: las seis de la anaconda y las seis del malamute; los gestos y las acciones de la serpiente |
+| `…/especies-en-escena.test.ts` | T38 (D22): toda especie de una escena, con su catálogo propio |
 | `…/conductas-catalogo.ts` | `CONDUCTAS`, `conductasDe`, `conductaDe`, `enCategoria` (T20 añade aquí una línea por archivo nuevo) |
 | `…/conductas-poses.ts` | `poseAccion`: los gestos y las acciones nuevas (dormir, tumbado, mamar, excavar, morder, erguido, luchar, saltar, coletazo, danzar, vibrar, poner, acicalar, incubar, escupir, amenaza, quieto; y de T20, embestir y abalanzarse), dentro de los rangos |
 | `src/adapters/three/morfologia-escena.ts` | `EscenaConducta`: todo el reparto, su medio y la secuencia |
@@ -479,6 +482,62 @@ tres conductas de defensa nuevas, reales y con fuente: la jorobada que **defiend
 largos en el suelo, espalda algo encorvada) y golpea con las manos (`conductas-poses.ts`, `erguido`/`luchar`). Las
 **hembras de las cabras** (íbice, markhor, bharal) tienen como suyas las conductas en las que son la madre (el parto,
 el cabrito en el risco, las madres junto a los riscos): `conductasDe("ibice-hembra")`.
+
+### Conductas fieles y catálogo obligatorio (T38, 2026-12-09)
+
+Berón, D21: «se pidió investigar comportamientos para completar nuestro catálogo animal; si no se ha hecho o queda por
+pulir, ponte con ello»; D22: «la anaconda y cada animal que se vaya a agregar debe cumplir con su catálogo propio
+obligatorio»; D20: «la abeja colosal se debería parar sobre el tronco de estos árboles, era muy raro verla en tierra
+firme, parece un fallo de comportamiento».
+
+![La anaconda: la bola de apareamiento, la constricción y el parto de crías vivas](../screenshots/t38-anaconda.jpg)
+![Corregido: la danza y el sueño de la abeja, ahora en el panal vertical, cabeza arriba](../screenshots/t38-abeja-panal-vertical.jpg)
+![La abeja en reposo: el enjambre colgado de un tronco (galería), y en la nave agarrada al tronco de un árbol colosal y dormida en la pared de su celda](../screenshots/t38-abeja-reposo.jpg)
+
+**La auditoría.** Cada especie que sale en una escena, contra su etograma real (la fuente de cada conducta está en su
+ficha de la galería). «Fiel» quiere decir que lo que hace, el orden y la postura coinciden con la literatura que cita.
+
+| Especie (dónde sale) | Qué faltaba o estaba mal | Qué se hizo | Pendiente |
+| --- | --- | --- | --- |
+| Abeja (nave del 3; la gigante) | **Todo lo de la colmena pasaba en un suelo horizontal**: el panal es vertical, la danza se orienta con la vertical (von Frisch 1967) y las obreras duermen en él colgadas a lo largo de la vertical (Klein et al. 2014). Faltaba su reposo fuera del nido. En el juego, la gigante **aprendía, comía y bailaba en la tarima del suelo** y dormía flotando bajo su celda | Escenas en **pared** (`Conducta.pared`): danza, celdas, nodrizas, bola de calor, puesta, metamorfosis y sueño, cabeza arriba (la joven, de cabeza dentro de una celda); conducta nueva **«El enjambre en el tronco»** (Seeley 2010; *A. cerana* enjambra y se muda: Oldroyd y Wongsiri 2006). En el juego, abajo | Colocarla en el tronco de los árboles nuevos y en el panal (T37, T25); la bajada del nacimiento aún acaba en la tarima |
+| Mosca común (nave del 3, criadero) | «Se limpia» contaba como su sueño; no tenía su reposo real | **«Reposa de noche en lo vertical»** (Keiding 1986, OMS): techos, paredes, postes | Acicalarse sigue en la categoría «sueño» (no hay categoría de aseo) |
+| Anaconda (santuario 1, globo y mar) | **Fuera de la librería y de la galería** (sin gestos de serpiente) | En `MORFOLOGIAS`; gestos de serpiente (`serpiente.ts`: ondulación lateral, reptar, comer, alerta con la lengua, enroscada en espiral); **seis conductas** reales (ADW; Rivas y Burghardt 2005): bola de apareamiento, parto de crías vivas en agua somera (vivípara, sin cuidado), caza al acecho con constricción, defensa en bola con almizcle, letargo en el barro, la hembra que se come a un macho. Sin párpados (duerme con los ojos abiertos) | — (su tamaño del juego, D26, es de T39) |
+| Malamute (santuario 1, su cachorro en el piso de cría) | **Ninguna entrada**: salía en escena sin morfología ni conductas | Morfología (`santuario1-mas.ts`, AKC: alzada, orejas, cola en penacho, capa) y **seis conductas**: la reverencia del juego (Bekoff 1977), el aullido sin ladrido (AKC), el parto (Scott y Fuller 1965), el destete regurgitando (Malm y Jensen 1993), dormir enroscado (supuesto), cavar (AKC) | Su largo es supuesto (el estándar da la alzada) |
+| Langosta, avispón | Sin su reposo (la langosta duerme subida a las plantas; el avispón, en su nido de papel, casi siempre en lo alto de un árbol: Monceau et al. 2014); «a veces en lo alto de un árbol» se queda corto | — | Pendiente: reposo nocturno de la langosta y el nido alto del avispón |
+| Las otras 15 de la nave (abejorro, Apolo, Drosophila, cucaracha, enterrador, pelotero, mariquita, crisopa, sírfido, hormiga, mosca ladrona, libélula, mantis) | Revisadas: fieles a su fuente (la libélula *Pantala* se cuelga casi vertical para descansar; el abejorro macho duerme agarrado a una flor; la mantis come al macho solo a veces) | — | — |
+| Oso polar, foca de Weddell, orca, ballena, delfín, petrel, pulpo | Revisadas: fieles (la caza al acecho en el agujero, la ola de las orcas, la red de burbujas, el sueño con medio cerebro, el aceite del petrel, el pulpo madre) | — | El delfín mular no es antártico (lo es su escena de Cold Sanctuary) |
+| Los de los icebergs (Adelia, emperador, petrel, foca) | Revisadas: fieles (el robo de piedras, la guardería, el borde del hielo con la foca leopardo, el huevo sobre los pies) | — | — |
+| Morsa, lobo y zorro árticos, liebre, reno, buey almizclero | Revisadas: fieles (la liebre que boxea es la hembra que rechaza al macho; el círculo de los bueyes) | — | Reno: la defensa contra los lobos y el abrigo y el rumiar del buey siguen como supuesto |
+| Los 18 de fuera del 3 (y las hembras de las cabras) | Revisadas: fieles a sus fuentes | — | Los supuestos que ya decía T20 (alarma y sueño de la pika, la ardilla, el vuelo en pareja del quebrantahuesos, el dormidero del buitre…) |
+
+**La abeja no se posa en el suelo (D20).** La causa: en su jornada (`aerial-sanctuary/domain/abeja-miembro.ts`),
+aprender, comer y bailar la llevaban a `reposo()` de `adapters/three/s3-abeja.ts`, un punto **en la tarima del suelo de
+la isla**, junto al mirador, con el cuerpo horizontal (la postura de estar de pie); y dormir la dejaba flotando bajo la
+boca de su celda. Ahora:
+
+- `fauna/domain/posadero.ts` (compartido, con su prueba): `REPOSO` (dónde reposa cada especie que no lo hace en el suelo:
+  la abeja y la mosca, en vertical, con fuente), `PosaderoVertical` (un punto de una superficie vertical y su normal
+  hacia fuera: tronco, panal o roca), `posaderoEnTronco` (la corteza de un tronco a una altura, del lado que mira a un
+  punto), `posaderoEnPrisma` (la cara de una celda de cera) y `poseEnPosadero` (la raíz de la figura y su Euler «YXZ»:
+  de cara a la superficie, cabeza arriba, el dorso fuera).
+- `abeja-miembro.ts`: `SITIO_ABEJA` (dónde pasa cada tarea, con fuente: panal, tronco o aire; nunca el suelo, lo
+  prueba), `troncoDeReposo` (provisional: el árbol colosal más cercano al centro, en su lado hacia el centro, el abdomen
+  sobre el suelo y la cabeza bajo la horquilla) y `paredDeCelda` (dormida en la pared de su celda, cada abeja en su cara).
+- `s3-abeja.ts` recibe el tronco (`src/s3-abeja.ts` le pasa el de `troncoDeReposo(colossalTrees(), …)`) y se gira al
+  llegar (cabeceo −90°); la danza contonea sobre el eje del dorso, como en el panal.
+- **Para T37 y T25**: den a `AbejasVivas` otro `PosaderoVertical` (el tronco de los árboles nuevos, la pared del panal)
+  como cuarto argumento; la celda y la tarima no se tocaron.
+
+**La pared en la galería.** `Conducta.pared` pone de pie el suelo de la escena (`morfologia-escena.ts`: el reparto y el
+medio en un plano girado; se asienta en su marco y luego se gira) y la cámara la mira de frente; medio nuevo `tronco`
+(corteza con surcos).
+
+**El catálogo obligatorio (D22, reglas.md §1.8).** `especies-en-escena.test.ts` reúne cada especie que sale en una
+escena (los animales del catálogo del 1 y sus crías, `CRIA_DE`; los colosales del globo, `COLOSALES_S1`; los poderosos;
+los de los icebergs; los insectos de la nave, la fauna de fuera y la del Carbonífero del 3; sus maestros y encargados;
+las larvas del lago si se dibujan) y falla si alguna no tiene su morfología y cinco conductas o más de cuatro
+categorías o más; y lo mismo para toda especie de la librería (salvo las fases y las hembras, que tienen las suyas por
+la madre). Un animal nuevo no pasa sin su catálogo; una cría nueva del catálogo, sin decir de qué especie es.
 
 ## Para T10
 

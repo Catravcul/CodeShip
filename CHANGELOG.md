@@ -11,6 +11,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   mar). La anaconda ya estaba (sin huevo ni nacimiento), con la cabeza de 101 m (el manto de él, 96 m): la asoma al centro
   del globo cuando el pulpo no está y la saca al verlo venir a dormir ([santuario1.md](docs/design/santuario1.md),
   [pulpo-gigante.md](docs/design/pulpo-gigante.md)).
+- **Conductas fieles y catálogo obligatorio (T38, D20–D22)**: la abeja gigante ya no reposa en el suelo (duerme en la pared
+  de su celda, descansa y baila agarrada al tronco de un árbol colosal, cabeza arriba); en la galería, lo de la colmena
+  pasa en el panal vertical y hay enjambre en el tronco y reposo de la mosca; la anaconda y el malamute entran en la
+  librería y la galería con seis conductas cada uno; una prueba obliga a toda especie de una escena a tener su catálogo
+  ([morfologia.md](docs/design/morfologia.md) §T38, reglas.md §1.8).
 - **Recorrido PX-48**: la tarjeta del puesto 13 acepta a quien lo dirija hoy (los puestos rotan desde T26).
 
 ## 2026-12-08

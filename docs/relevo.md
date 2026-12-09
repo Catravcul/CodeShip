@@ -739,9 +739,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `setHour(16.2)` y, al minuto, el aula (`entrenamiento:aulas`).
 - **Procesos:** ninguno corriendo (vite 5219 parado).
 
-## Relevo 2026-12-09 — T44 abeja-hechicera (D34, PR #NN)
+## Relevo 2026-12-09 — T44 abeja-hechicera (D34, PR #103)
 
-- **Rama / worktree:** `abeja-hechicera` en `../codeship-abeja-hechicera`, PR #NN hacia `integracion`, sin fusionar.
+- **Rama / worktree:** `abeja-hechicera` en `../codeship-abeja-hechicera`, PR #103 hacia `integracion`, sin fusionar.
 - **Hecho:** la abeja colosal nace hechicera de nivel 3 (`domain/abeja-miembro.ts`: `NIVEL_ABEJA`, `HECHIZOS_ABEJA` =
   los de `santuario: 3` del catálogo, 24; `grimorioDeAbeja`). La forma humana de los maestros (D7) es ya un hechizo del
   catálogo (`magia/data/hechizos.ts` `FORMA_HUMANA`, efecto `forma`; `data/maestros.ts` lo reexporta; magnate: 30). Fuera
@@ -757,6 +757,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `grimorio-jugadora.ts` (una línea), `ui/spell-icons.ts` (su icono), `ui/aerial.css`, `application/maestros.ts`,
   `data/maestros.ts`, `s3-maestros.ts`, `s3-biome.ts`, `aerial-sanctuary.ts` (sin `alumna`; `abeja.saltar()` al saltar la
   hora), `saves/domain/aerial-state.ts`, inventario §7b, PX-51 (`s3-bioma.mjs`, `presupuestos.mjs`, `casos.md`).
+- **PX-51:** 1/1 en local (la primera vez falló «los 17… dibujados» con 15 de 17: intermitente, no tocado; al repetir, bien).
 - **Para Berón:** ¿1,5 m le parece «pequeña»? En el aula, entre 17 maestros a 1,85 m, cuesta verla. Hoy no lanza sus
   hechizos (salvo el de forma humana) ni sale de la montaña en su tiempo libre como los maestros.
 - **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/domain/abeja-miembro.test.ts

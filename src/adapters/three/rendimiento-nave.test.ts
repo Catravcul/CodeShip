@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { colossalTrees } from "@modules/aerial-sanctuary/data/montana";
-import { buildGiantTrees, racemeFarGeometry, racemeGeometry, RACEME_NEAR_M } from "./s3-giant-trees";
+import { buildGiantTrees, woodOf } from "./s3-giant-trees";
 import { bakeFigure, FarFigure, FIGURE_FAR_M } from "./figura-lejana";
 import { depthOptions, initialResolution, RESOLUTION_RULE, stepResolution } from "./resolucion-dinamica";
 import { CubeFigure } from "./interior/figure";
@@ -9,56 +9,34 @@ import { CubeFigure } from "./interior/figure";
 /** T17 (docs/design/rendimiento-nave.md): what the hall draws less of, and that it still draws all of it. */
 const tris = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position!.count) / 3;
 
-describe("los racimos de las glicinias: enteros cerca, un bloque lejos", () => {
-  it("un racimo cerca son sus tres bloques sin las dos tapas tapadas (32 triángulos); lejos, un bloque (12)", () => {
-    expect(tris(racemeGeometry())).toBe(32);
-    expect(tris(racemeFarGeometry())).toBe(12);
-  });
-  it("el bloque lejano ocupa lo mismo: de la rama a la punta y del ancho de arriba", () => {
-    const n = racemeGeometry();
-    const f = racemeFarGeometry();
-    n.computeBoundingBox();
-    f.computeBoundingBox();
-    expect(f.boundingBox!.max.y).toBeCloseTo(n.boundingBox!.max.y, 5);
-    expect(f.boundingBox!.min.y).toBeCloseTo(n.boundingBox!.min.y, 5);
-    expect(f.boundingBox!.max.x).toBeLessThanOrEqual(n.boundingBox!.max.x + 1e-6);
-    expect(f.boundingBox!.max.x).toBeGreaterThan(0.45);
-  });
-  it("cada racimo se dibuja una vez, cerca o lejos según la cámara, y ninguno se pierde", () => {
+describe("presupuesto de los árboles colosales (T37: cedros sin hojas ni flores; que no vuelva a subir)", () => {
+  it("los siete, enteros (madera y placas del follaje), en menos de 150 000 triángulos y dos llamadas de dibujo cada uno (antes, glicinias: 333 000–493 000 y 15–22)", () => {
     const def = colossalTrees();
     const g = buildGiantTrees(def.map((t) => ({ def: { id: t.id, label: t.id }, x: 0, z: 0, top: 0 })));
-    expect(g.lods.length).toBe(def.length);
-    const t0 = def[0]!;
-    const cam = new THREE.Vector3(t0.racemes[0]!.p.x + 30, t0.racemes[0]!.p.y, t0.racemes[0]!.p.z);
-    g.update(cam);
-    g.lods.forEach((l, i) => {
-      expect(l.near.count + l.far.count).toBe(def[i]!.racemes.length);
-      const m = new THREE.Matrix4();
-      const p = new THREE.Vector3();
-      for (let k = 0; k < l.near.count; k++) {
-        l.near.getMatrixAt(k, m);
-        expect(p.setFromMatrixPosition(m).distanceTo(cam)).toBeLessThan(RACEME_NEAR_M + 20);
-      }
-    });
-    expect(g.lods[0]!.near.count).toBeGreaterThan(0);
-    // Far off, every raceme is the simple block.
-    g.update(new THREE.Vector3(1e5, 0, 1e5));
-    for (const l of g.lods) expect(l.near.count).toBe(0);
-  });
-});
-
-describe("presupuesto de los árboles colosales (que no vuelva a subir)", () => {
-  it("vistos de lejos (madera, hojas y racimos simples), los siete caben en 550 000 triángulos (hoy ~490 000)", () => {
-    const def = colossalTrees();
-    const g = buildGiantTrees(def.map((t) => ({ def: { id: t.id, label: t.id }, x: 0, z: 0, top: 0 })));
-    g.update(new THREE.Vector3(1e5, 0, 1e5));
     let n = 0;
+    let calls = 0;
     g.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
+      calls++;
       n += tris(m.geometry) * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1);
     });
-    expect(n).toBeLessThan(550_000);
+    expect(n).toBeLessThan(150_000);
+    expect(calls).toBe(2 * def.length);
+  });
+  it("la madera, negra con reflejos plateados: arriba plata, a los lados la corteza oscura, debajo casi negro", () => {
+    const geo = woodOf(colossalTrees()[0]!);
+    const n = geo.attributes.normal!;
+    const c = geo.attributes.color!;
+    const lum = (i: number) => 0.3 * c.getX(i) + 0.6 * c.getY(i) + 0.1 * c.getZ(i);
+    let upL = 0;
+    let sideL = 0;
+    for (let i = 0; i < n.count; i++) {
+      if (n.getY(i) > 0.95) upL = Math.max(upL, lum(i));
+      if (Math.abs(n.getY(i)) < 0.05) sideL = Math.max(sideL, lum(i));
+    }
+    expect(upL).toBeGreaterThan(0.3);
+    expect(sideL).toBeLessThan(0.05);
   });
 });
 

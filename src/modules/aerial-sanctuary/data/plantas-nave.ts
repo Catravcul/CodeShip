@@ -24,9 +24,9 @@ export interface NavePlant {
 
 /**
  * THE PERCHES ON THE COLOSSAL TREES' BRANCHES (Berón 2026-12-07: «cuando se hagan a detalle tendrán suficiente área en
- * sus ramas para todos los insectos (posarse, hacer nidos)»): the top of every arm and branch of the hall's wisterias
- * wide and flat enough for a giant insect's feet (data/arboles-colosales.ts GLICINIA.perch), and the nest sites under
- * their forks, for the fauna (T2) and the insects' days (T11).
+ * sus ramas para todos los insectos (posarse, hacer nidos)»; D19: «los insectos gigantes posados sobre las ramas»): the
+ * top of every limb of the hall's cedars wide and level enough for a giant insect's feet, with room over it
+ * (data/arboles-colosales.ts CEDRO.perch), and the nest sites under the limbs, for the maestros' days (T11, T26).
  */
 let perchesCache: readonly BranchPerch[] | undefined;
 export const branchPerches = (): readonly BranchPerch[] => (perchesCache ??= colossalTrees().flatMap((t) => t.perches));

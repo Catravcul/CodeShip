@@ -554,3 +554,28 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `node tools/rendimiento-nave.mjs --url http://localhost:<puerto>/` (vistas «centro» y «borde-tunel»); en vivo
   `codeshipS3.putAt(9000, 0, 8361)` y `codeshipS3.look(3.14, -0.9)` (Sagitario A\* desde el borde del túnel sur).
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-09 — T37 arboles-s3 (D19, D20, D24)
+
+- **Rama / worktree:** `arboles-s3` en `../codeship-arboles-s3`, PR hacia `integracion`, sin fusionar.
+- **Hecho:** los siete árboles colosales son cedros del Líbano (`data/arboles-colosales.ts` `CEDRO`, con fuentes; antes
+  `GLICINIA`): a 320 m del centro (`montana.ts` `TREE_SPOTS`, `treeSpot`, `TREE_RADIUS_M`; `TRAINING_TOWERS` ya no
+  lleva `at`), con un hueco al sur; tronco con tres guías hasta 8 m del techo, cinco pisos de brazos horizontales, una
+  placa plana del follaje por rama, raíces largas bajo el agua (raíz principal sólida). Se dibujan en negro con reflejos
+  plateados por cara (`s3-giant-trees.ts`, `WOOD_SHADES`; se probó todo plata en vivo y se descartó). Las perchas están en
+  lo desnudo de los brazos y los nidos, bajo ellos. Coste: de 333–493 k triángulos a ~67 k (rendimiento-nave.md §T37).
+- **Cambios mínimos fuera de lo mío:** `aerial-sanctuary.ts` (quitada la llamada a `giantTrees.update`, ya no hay
+  racimos), `tools/rendimiento-nave.mjs` (vista «arbol» en el cedro de Ciencias nuevo), textos de glicinia en
+  `maestros.ts` (data y application) y en la lección `abe-flor` (`abeja-lecciones.ts`: dibujar un cedro),
+  `pupa-abeja.test.ts` (ver abajo). `src/s3-abeja.ts` no se tocó: `troncoDeReposo` funciona con los cedros.
+- **Para T25:** la bajada de la abeja desde la celda de hoy (a 558 m) pasa por la altura de las copas (desde 215 m hasta
+  r = 120 m del centro). En `pupa-abeja.test.ts`, la bajada solo se comprueba contra los troncos. Con el panal a 90 m,
+  bajo todas las copas, hay que volver a comprobarla contra los árboles enteros (`pts` en vez de `trunks`).
+- **Para Berón:** los cedros no tienen flores. La abeja todavía «poliniza las glicinias» en su jornada
+  (`domain/abeja-miembro.ts`, «polinizar»), en la lección `abe-polinizar` y en pupa-abeja.md. Hay que decidir qué
+  poliniza ahora (en la nave ya no hay flores). Pueden ir en los cedros las plantas del Carbonífero (lo que propuso T35).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/arboles-colosales.test.ts
+  src/modules/aerial-sanctuary/data/montana.test.ts src/adapters/three/rendimiento-nave.test.ts`; en vivo, la abeja en
+  el tronco: `codeshipS3.abeja.abejas = [{ n: 1, nacido: 0, lecciones: [] }]` y `setHour(13)`; los maestros posados:
+  `setHour(21.75)`.
+- **Procesos:** ninguno corriendo.

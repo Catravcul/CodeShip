@@ -306,7 +306,7 @@ export class Maestros {
         const c = per.cama;
         // En el nido, acurrucado dentro, colgado bajo la horquilla.
         const at = c.nido ? { x: c.x, y: c.y - p.est * 0.55, z: c.z } : c;
-        return { key: `dormir|${c.x}|${c.z}`, at, yaw: 0, rama: true, label: `${de}: ${c.nido ? "duerme en un nido colgado bajo una horquilla de la glicinia" : tr.label}`, tarea: fijo("dormir") };
+        return { key: `dormir|${c.x}|${c.z}`, at, yaw: 0, rama: true, label: `${de}: ${c.nido ? "duerme en un nido colgado bajo un brazo del cedro" : tr.label}`, tarea: fijo("dormir") };
       }
       case "libre":
         if (this.fuera) return this.libre(p, day, de);

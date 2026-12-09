@@ -22,8 +22,8 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
 │  plataforma de tripulación, glaciar           │  en molinete), la cima de Ciencias con los castillos (oeste: la
 └─ Isla de las alturas (montaña maciza):        │  residencia, donde se duerme) y el piso especial (norte, oeste)
    flora y fauna reales a tamaño real,          ├─ Al pie de los muros, agua (sin fauna)
-   cabaña con censo y mesa de campo,            ├─ 7 árboles colosales (5 del santuario 1 + 2 de entrenamiento): glicinias
-   3 compuertas-portal, cara sur ── «Entrar» ──►│  de bloques girados, ramas a 8 m del techo, racimos rosas
+   cabaña con censo y mesa de campo,            ├─ 7 árboles colosales (5 del santuario 1 + 2 de entrenamiento): cedros
+   3 compuertas-portal, cara sur ── «Entrar» ──►│  a 320 m del centro, pisos de ramas, negros, raíces en el lago
                                                 ├─ Lago: toda la mitad de abajo, agua transparente (D23)
                                                 ├─ Túneles (48 m, con luces) de las 3 compuertas («Salir»), sin muelle: estación de alfombras al borde (D14)
                                                 └─ Sin isla (D18): una tarima de madera flota en el centro con el posadero
@@ -72,16 +72,16 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 
 ## §4 Árboles colosales y pisos de los muros
 
-- **Siete árboles colosales: glicinias rehechas de cero** (2026-12-07 «parecen ciempiés… columnas sin variación en el
-  ancho del tronco y todas las ramas parecen secundarias… quizás sale mejor rehacerlos de cero»): los cinco del
-  santuario 1 (Servicios, Entrenamiento, Ciencias, Producción, Árbol de los Campos) a sus distancias del centro y los dos
-  del entrenamiento (`TRAINING_TOWERS`), cada uno un **árbol y no un edificio** (`FloorPlacer.bare`): una glicinia de
-  **bloques de distintos tamaños, cada uno girado** (como en Unity), con tres tallos enroscados que se ensanchan hasta
-  ×1,8 en el fondo del lago, seis brazos gruesos que suben en pisos y caen, el más alto con sus **ramas a 8 m del techo**
-  (no el tronco, que acaba al 22 %), mucho follaje y **racimos rosas**; nacen de la tierra bajo el agua, con raíces en el
-  fondo y su **estación del pie sobre una raíz** («Raíz de …»). Datos: `data/arboles-colosales.ts` (`GLICINIA`, con
-  fuentes) y `montana.ts` `colossalTrees`; dibujo: `adapters/three/s3-giant-trees.ts`; investigación:
-  [glicinia.md](../research/glicinia.md). Prueba: inventario §4, `arboles-colosales.test.ts`, `montana.test.ts`.
+- **Siete árboles colosales: cedros del Líbano** (T37, D19, D24, 2026-12-09; antes glicinias): los cinco del santuario 1
+  (Servicios, Entrenamiento, Ciencias, Producción, Árbol de los Campos) y los dos del entrenamiento (`TRAINING_TOWERS`),
+  a la **mitad del radio de la base** (320 m, `TREE_SPOTS`) con un hueco al sur que deja ver el centro desde las
+  compuertas, cada uno un **árbol y no un edificio** (`FloorPlacer.bare`): tronco columnar de bloques girados que se abre
+  en tres guías hasta **8 m del techo**, cinco **pisos de brazos horizontales** y copa tabular, **sin hojas ni flores**
+  (una placa plana del follaje por rama), **madera negra con reflejos plateados** y **raíces largas** bajo el agua
+  transparente, como un árbol invertido; su **estación del pie sobre una raíz** («Raíz de …») y las perchas de los
+  maestros en sus brazos. Datos: `data/arboles-colosales.ts` (`CEDRO`, con fuentes) y `montana.ts` `colossalTrees`;
+  dibujo: `adapters/three/s3-giant-trees.ts`; detalle en [montana-hueca.md](montana-hueca.md). Prueba: inventario §4,
+  `arboles-colosales.test.ts`, `montana.test.ts` (la vista de las compuertas al centro).
 - **Los pisos nacen de los muros** (2026-11-28 «los pisos se deben pasar a nacer directamente de las paredes de la
   pirámide… los pisos se mantienen y también las reglas de separación»; `data/pisos-pared.ts`): cada piso del santuario 1,
   tal cual (plano, muebles, anillo, tornapuntas, estación de alfombras), sale del muro como salía de la cara del tronco,
@@ -163,9 +163,10 @@ espacio para posarse»; «en el centro existe una isla con toda la flora y fauna
 los cuatro lados de la isla con ≥ 15 % cada uno; el bosque con ≥ 40 árboles en 120 m), inventario §9.
 
 **Las ramas de los árboles colosales** (2026-12-07 «tendrán suficiente área en sus ramas para todos los insectos
-(posarse, hacer nidos)»): cada brazo y rama de ≥ 2,4 m de ancho y ≤ 35° de pendiente da una percha cada 6 m
-(`plantas-nave.ts` `branchPerches`, ~650 en los siete árboles, más de 4 por insecto del ajuste más alto), y bajo cada
-horquilla de un brazo grueso hay un sitio para un nido colgado (`nestSites`). `branchPerchOf(x, z, semilla)` da una de
+(posarse, hacer nidos)»; D19, 2026-12-09: «los insectos gigantes posados sobre las ramas»): cada brazo de los cedros de
+≥ 2,4 m de ancho y ≤ 35° de pendiente da una percha cada 8 m donde no la toca ni la tapa una placa del follaje
+(`plantas-nave.ts` `branchPerches`, ~740 en los siete árboles), y bajo los brazos gruesos, donde nace una rama, hay
+sitios para nidos colgados (`nestSites`, ~400). `branchPerchOf(x, z, semilla)` da una de
 las más cercanas a un hogar (repartidas por la semilla); `perchOf` la da cuando una rama está más cerca que cualquier
 planta. Las plantas del Carbonífero **se quedan** (perchas bajas cerca de los que viven en el suelo, pedidas el 2026-11-28).
 

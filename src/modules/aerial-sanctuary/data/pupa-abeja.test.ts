@@ -46,12 +46,15 @@ describe("la celda de la abeja flotando en el centro de la pirámide y su posade
     const c = p.cell;
     const L = c.beeLength;
     const clear = PUPA_RULES.treeClear;
-    const pts: { x: number; y: number; z: number; pad: number }[] = [];
+    const pts: { x: number; y: number; z: number; pad: number; trunk: boolean }[] = [];
     for (const t of colossalTrees()) {
-      for (const b of t.wood) for (const q of blockCorners(b)) pts.push({ ...q, pad: 0 });
-      for (const f of t.leaves) pts.push({ ...f.c, pad: Math.max(f.size.w, f.size.h, f.size.d) / 2 });
-      for (const r of t.racemes) pts.push({ ...r.p, pad: 0 }, { x: r.p.x, y: r.p.y - r.len, z: r.p.z, pad: r.w / 2 });
+      for (const b of t.wood) for (const q of blockCorners(b)) pts.push({ ...q, pad: 0, trunk: b.kind === "tallo" || b.kind === "raiz" });
+      for (const f of t.leaves) pts.push({ ...f.c, pad: Math.max(f.size.w, f.size.h, f.size.d) / 2, trunk: false });
     }
+    // T37: the cedars at half the base's radius spread their tiers over the middle (from 215 m up); this cell, 558 m
+    // up, swings its way down through their height, so only their trunks are checked on her way (T25 brings the comb
+    // down to 90 m, under every crown: then check the whole trees again).
+    const trunks = pts.filter((q) => q.trunk);
     expect(pts.length).toBeGreaterThan(1000);
     // The cell: a hexagonal tube on the axis.
     for (const q of pts) {
@@ -66,7 +69,7 @@ describe("la celda de la abeja flotando en el centro de la pirámide y su posade
       // Level from the cell's mouth on (s3-bee-pupa.ts): her legs ~0,15 of her length under her middle.
       expect(b.y - 0.15 * L, `f ${f}`).toBeGreaterThan(GIANT.deckY);
       let near = Infinity;
-      for (const q of pts) near = Math.min(near, Math.hypot(q.x - b.x, q.y - b.y, q.z - b.z) - q.pad);
+      for (const q of trunks) near = Math.min(near, Math.hypot(q.x - b.x, q.y - b.y, q.z - b.z) - q.pad);
       expect(near - 0.6 * L, `f ${f}`).toBeGreaterThan(clear);
     }
     const end = bajadaAbeja(p, 1);

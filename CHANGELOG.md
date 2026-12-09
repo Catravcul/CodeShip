@@ -5,6 +5,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-09
 
+- **Los árboles colosales del 3 son cedros del Líbano (T37, D19, D20, D24)**: a la mitad del radio de la base (320 m del
+  centro), con un hueco al sur para ver el centro desde las compuertas; tronco macizo que se abre en tres guías hasta 8 m
+  del techo, cinco pisos de brazos horizontales y copa tabular, sin hojas ni flores (una placa plana del follaje por
+  rama), madera negra con reflejos plateados y raíces largas bajo el agua transparente, como un árbol invertido. Los
+  maestros descansan posados en sus brazos, la abeja se agarra a su tronco y las estaciones del pie siguen en su raíz.
+  Cuestan ~67 000 triángulos en vez de 333 000–493 000 ([montana-hueca.md](docs/design/montana-hueca.md),
+  [rendimiento-nave.md](docs/design/rendimiento-nave.md) §T37).
 - **El globo del 1, cabeza de pulpo, y el pulpo adulto entero en el agua (T39, D25–D27)**: una sola forma, la cabeza de un
   pulpo sin brazos (944 m de alto, ~690 de ancho, boquilla de ~200 m), hecha para el pulpo adulto: duerme entero dentro
   y entra y sale solo por el eje, de pie, girando hondo bajo la boquilla (antes sus brazos salían del agua al bajar al

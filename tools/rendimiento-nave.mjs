@@ -30,7 +30,8 @@ const VIEWS = [
   // T35 (D18, D14): no island nor docks; the deck at the middle and the south tunnel's edge stand where they were seen from.
   { name: "centro", at: "entrenamiento:centro:estacion", yaw: 3.14, pitch: 0.15 },
   { name: "borde-tunel", at: "entrenamiento:compuerta-sur:tunel:estacion", yaw: 3.14, pitch: 0.12 },
-  { name: "arbol", put: [9071, 0, 8545], yaw: [9071, 8598], pitch: 0.55 },
+  // T37: Ciencias' cedar at half the base's radius (data/montana.ts TREE_SPOTS), from its root at the water.
+  { name: "arbol", put: [9126, 0, 8742], yaw: [9140, 8712], pitch: 0.55 },
   { name: "piso-muro", at: "campos:piso-1:estacion", yaw: [9000, 9000], pitch: 0.1 },
 ].filter((v) => !only || v.name === only);
 

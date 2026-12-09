@@ -11,6 +11,7 @@ import { NEEDED as S1_DOOR, PASSAGE } from "@modules/sanctuary-one/data/paso";
 import { placeAt, step } from "../domain/walk";
 import { shortestWay } from "../domain/route";
 import { pupaSolid } from "./pupa-abeja";
+import { blockCorners, blockFrame } from "./arboles-colosales";
 
 for (const k of [1, 1.5]) {
   describe(`La nave dentro de la montaña a escala ${k} (montana-hueca.md)`, () => {
@@ -117,13 +118,12 @@ for (const k of [1, 1.5]) {
       }
     });
 
-    it("los edificios del santuario 1 están tal cual: los mismos pisos, a sus mismas distancias del centro", () => {
+    it("los edificios del santuario 1 están tal cual (los mismos pisos), y sus árboles a la mitad del radio de la base (D19)", () => {
       const s1 = buildTowers(TOWERS, k);
       for (const t of TOWERS) {
         const here = plan.s1.towers.find((q) => q.id === t.id)!;
         const there = s1.towers.find((q) => q.id === t.id)!;
-        expect(here.x - HOLLOW.x).toBeCloseTo(there.x, 6);
-        expect(here.z - HOLLOW.z).toBeCloseTo(there.z, 6);
+        expect(Math.hypot(here.x - HOLLOW.x, here.z - HOLLOW.z), t.id).toBeCloseTo(NAVE.half / 2, 6);
         expect(here.floors.length).toBe(there.floors.length);
         expect(here.rootHeight).toBeCloseTo(there.rootHeight, 6);
         expect(!!here.cima).toBe(!!there.cima);
@@ -242,7 +242,34 @@ for (const k of [1, 1.5]) {
       expect(Math.atan(slope) * 180 / Math.PI).toBeGreaterThan(45);
     });
 
-    it("todos los edificios son árboles colosales, glicinias que llegan con sus ramas a 8 m del techo (su cima, en un muro), sin nada de árbol-edificio", () => {
+    it("desde cada compuerta se ve el centro a 90 m (el panal) sin un tronco ni una rama delante (T35 avisó: el de Ciencias lo tapaba)", () => {
+      const inBlock = (b: ReturnType<typeof colossalTrees>[number]["wood"][number], p: { x: number; y: number; z: number }) => {
+        const f = blockFrame(b);
+        const d = { x: p.x - f.c.x, y: p.y - f.c.y, z: p.z - f.c.z };
+        const dot = (u: { x: number; y: number; z: number }) => d.x * u.x + d.y * u.y + d.z * u.z;
+        return Math.abs(dot(f.ay)) < f.len / 2 && Math.abs(dot(f.ax)) < b.w / 2 && Math.abs(dot(f.az)) < b.d / 2;
+      };
+      const eye = { x: HOLLOW.x, y: 90, z: HOLLOW.z };
+      // Only the blocks that come down to the line's height (the crowns are far over it: checked by the plates' and limbs' heights).
+      const low = colossalTrees().flatMap((t) => t.wood.filter((b) => Math.min(...blockCorners(b).map((q) => q.y)) < eye.y + 5).map((b) => ({ t: t.id, b })));
+      for (const t of colossalTrees()) {
+        for (const l of t.leaves) expect(l.c.y - l.size.h, `placa de ${t.id}`).toBeGreaterThan(eye.y);
+        for (const b of t.wood) if (b.kind === "brazo" || b.kind === "rama") expect(Math.min(b.a.y, b.b.y), `${t.id} ${b.chain}`).toBeGreaterThan(eye.y + 20);
+      }
+      for (const g of plan.gates) {
+        const from = { x: g.in.x, y: g.in.y + 1.7, z: g.in.z };
+        const n = Math.ceil(Math.hypot(eye.x - from.x, eye.z - from.z));
+        const hits: string[] = [];
+        for (const { t, b } of low)
+          for (let i = 0; i <= n; i += 2) {
+            const u = i / n;
+            if (inBlock(b, { x: from.x + (eye.x - from.x) * u, y: from.y + (eye.y - from.y) * u, z: from.z + (eye.z - from.z) * u })) hits.push(`${t} ${b.chain}`);
+          }
+        expect(hits, `${g.id} → centro`).toEqual([]);
+      }
+    });
+
+    it("todos los edificios son árboles colosales, cedros cuyas guías llegan a 8 m del techo (su cima, en un muro), sin nada de árbol-edificio", () => {
       const s1 = buildTowers(TOWERS, k);
       const grown = colossalTrees();
       for (const t of plan.s1.towers) {

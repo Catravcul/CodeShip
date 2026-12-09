@@ -10,6 +10,7 @@ import { model } from "../data/catalog";
 import type { Instance } from "../data/layout";
 import { WATER_Y } from "../data/site";
 import { DEFENSAS_S1, type PlanViaje } from "../data/viajes";
+import { TRUNK_HALF } from "../data/paso";
 import { enViaje, respirar, type FaseRespira, type FaseViaje, type ModoTramo } from "../domain/viajes";
 
 /**
@@ -211,8 +212,9 @@ export class Wildlife {
     }
     const age = day - l.born;
     const scale = (this.base.get(it) ?? 1) * sizeAt(age, c);
-    // In the sea it floats as deep as its size (layout.ts set its depth for its first size).
-    if (it.area === "mar") a.y = WATER_Y + ((it.y - WATER_Y) * scale) / (it.scale ?? 1);
+    // In the sea it floats as deep as its size (layout.ts set its depth for its first size); not on a journey (T41: up a
+    // trunk it is where its way says).
+    if (it.area === "mar" && !a.viaje) a.y = WATER_Y + ((it.y - WATER_Y) * scale) / (it.scale ?? 1);
     a.scale = scale;
     a.stage = stageOf(age, c);
     a.label = `${c.label}, ${ageLabel(age, c)}`;
@@ -290,8 +292,8 @@ export class Wildlife {
     }
     const doing = i?.doing && i.doing !== "habito" ? i.doing : act.mode;
     this.doing(a, doing, dt);
-    a.nada = it.area === "mar" || it.area === "mar:globo";
-    // At home in the sea it dives and comes up to breathe too (not up in the globe).
+    a.nada = it.area === "mar";
+    // At home in the sea it dives and comes up to breathe too.
     const plan = this.viajes.get(it);
     if (plan?.buceo && it.area === "mar") {
       const r = respirar(plan.buceo, t, this.ids.get(it)!);
@@ -334,9 +336,12 @@ export class Wildlife {
     let y = v.y;
     let label: string;
     let haciendo = v.fase === "estancia" ? "comer-favorita" : v.modo === "subir" ? "subir" : "viajar";
+    /** T41: how far round the food it eats in a trunk's top (0: over or under the leader). */
+    let corro = 0;
     a.respira = undefined;
     a.nada = v.modo === "nadar" || v.modo === "subir";
     a.vuela = v.modo === "volar";
+    const top = plan.superficie?.[k];
     if (plan.buceo && v.modo === "nadar" && v.y <= WATER_Y) {
       // Under way in the sea: its cruising depth, up to breathe, and now and then a jump.
       const r = respirar(plan.buceo, t, this.ids.get(it)!);
@@ -345,14 +350,30 @@ export class Wildlife {
       y = surf + (deep - surf) * r.hondo + r.salto * plan.buceo.saltoL * d.z * a.scale;
       a.respira = r.fase;
       if (r.fase === "salta") haciendo = "saltar";
-      label = r.fase === "salta" ? "salta fuera del agua" : r.fase === "respira" ? "sale a respirar" : plan.tipo === "iceberg" ? "nada y pesca junto al iceberg" : "recorre el gran círculo alrededor de la isla y los casquetes";
+      const paseo = v.fase === "vuelta" ? `vuelve a casa por las orillas desde ${destino}` : `se pasea por las orillas de los casquetes y la isla hacia ${destino}`;
+      label = r.fase === "salta" ? "salta fuera del agua" : r.fase === "respira" ? "sale a respirar" : plan.tipo === "iceberg" ? "nada y pesca junto al iceberg" : paseo;
       if (r.fase === "salta") {
         // The jump's own clock (a pure function of time), so its pose matches its height.
         a.haciendo = "saltar";
         a.enAccion = r.en;
       }
+    } else if (plan.tipo === "mar" && v.fase === "estancia" && plan.buceo && top !== undefined) {
+      // T41: at the top under the water, eating its best food; up to the surface under the roof to breathe (no jumping
+      // under a roof). The family round the food at its level where the trunk holds them (`corro`), else one over and
+      // one under the leader, a body's height and a little apart (the humpbacks: 15 m in a trunk 30 m across).
+      const r = respirar(plan.buceo, t, this.ids.get(it)!);
+      const surf = top - d.y * a.scale * 0.45;
+      const eje = plan.ejes?.[k];
+      const L2 = (d.z * a.scale) / 2;
+      const libre = eje ? TRUNK_HALF - 1 - L2 - Math.hypot(v.x - eje.x, v.z - eje.z) : 0;
+      corro = plan.puesto > 0 && libre >= L2 * 0.6 ? Math.min(L2 + 1, libre) : 0;
+      const piso = Math.ceil(plan.puesto / 2) * (plan.puesto % 2 ? 1 : -1);
+      const eat = Math.min(surf, v.y + (corro > 0 ? (plan.puesto % 2 ? 0.4 : -0.4) : piso * (d.y * a.scale + 0.6)));
+      y = surf + (eat - surf) * (r.fase === "buceo" ? r.hondo : 0);
+      a.respira = r.fase === "salta" ? "respira" : r.fase;
+      label = r.fase === "buceo" && r.hondo > 0.5 ? `come ${plan.comida?.que ?? "su comida"} en la cima de ${destino}, bajo el agua: su mejor comida` : `sale a respirar bajo el techo de ${destino}`;
     } else if (plan.tipo === "mar") {
-      label = v.y > WATER_Y ? "sale del globo por su boquilla, hacia el gran círculo" : "recorre el gran círculo alrededor de la isla y los casquetes";
+      label = v.fase === "vuelta" ? `baja por el agua del tronco de ${destino}` : `sube por el agua del tronco de ${destino} hasta la cima`;
     } else if (v.modo === "nadar" && v.y <= 0) {
       // A land animal across a channel: swimming, its back at the surface.
       y = WATER_Y - d.y * a.scale * 0.55;
@@ -370,9 +391,10 @@ export class Wildlife {
     // Round the food, each of the family at its own place (the leader at it, the rest in a ring a body away).
     let gx = v.x;
     let gz = v.z;
-    if (v.fase === "estancia" && plan.puesto > 0) {
+    if (v.fase === "estancia" && plan.puesto > 0 && (plan.tipo !== "mar" || corro > 0)) {
       const ang = plan.puesto * 2.4;
-      const r = Math.max(0.8, d.z * a.scale) * (0.9 + 0.25 * (plan.puesto % 3));
+      // In a trunk's top (T41), as far round as the trunk holds them.
+      const r = plan.tipo === "mar" ? corro : Math.max(0.8, d.z * a.scale) * (0.9 + 0.25 * (plan.puesto % 3));
       gx += Math.cos(ang) * r;
       gz += Math.sin(ang) * r;
     }

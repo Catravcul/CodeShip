@@ -5,6 +5,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-09
 
+- **Los marinos fuera del globo, por las orillas y a la cima bajo el agua (T41, D29)**: ningún animal vive ya en el globo
+  (es solo del pulpo, de su huevo y de la cabeza de la anaconda). Ballenas, orcas, delfines, focas y morsas viven junto a
+  las orillas de dentro de los casquetes y la isla, fuera del pie del globo; una vez al día se pasean por la orilla de
+  dentro, salen por un canal, siguen la orilla de fuera, pasan bajo el casco de un edificio-árbol y suben por el agua de
+  su tronco hasta la cima bajo el agua, donde está su mejor comida real (kril, austromerluza, calamares y peces, peces
+  de plata, almejas), y vuelven por el mismo camino; bucean, salen a respirar y saltan como las reales, y arriba respiran
+  bajo el techo. Caben todos en el tronco de 30 m (la jorobada, de 15 m, con 7 m de margen). `santuario1.md`, `fauna.md`.
 - **Grimorio magnate y volar como hechizo** (T45, D35): un ajuste de la portada, «Grimorio magnate», da a su grimorio
   los 29 hechizos que existen (como la Magnate de Cold Sanctuary, que los conoce todos) en los santuarios 1 y 3 y en las
   naves; uno nuevo entra solo (`hechizos.test.ts`). **Volar** es un hechizo del grimorio: lanzarlo despega con el control

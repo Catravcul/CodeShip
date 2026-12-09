@@ -139,15 +139,16 @@ describe("T28: los viajes y las madres que defienden (D6, D10)", () => {
     expect(w.get(mom)!.viaje).toBeUndefined();
   });
 
-  it("una ballena en el gran círculo bucea, sale a respirar y, cuando le toca, salta fuera del agua", () => {
+  it("una ballena se pasea por las orillas: bucea, sale a respirar y, cuando le toca, salta fuera del agua", () => {
     const whale = animals.find((i) => i.life!.species === "Whale" && i.area === "mar" && i.life!.mother === undefined)!;
     const p = P.get(whale)!;
     const w = new Wildlife(L.instances, animals, 320, P);
     const t0 = p.horario.desfaseS + p.horario.cadaS + p.retraso;
     const fases = new Set<string>();
-    for (let t = t0 + 200; t < t0 + 700; t += 5) {
+    for (let t = t0 + 100; t < t0 + 400; t += 5) {
       w.step(0.1, t, 1);
       expect(w.get(whale)!.viaje?.fase).toBe("ida");
+      expect(w.get(whale)!.label).toMatch(/se pasea por las orillas de los casquetes y la isla|sale a respirar|salta/);
       fases.add(w.get(whale)!.respira!);
     }
     expect(fases).toEqual(new Set(["buceo", "respira"]));
@@ -159,6 +160,37 @@ describe("T28: los viajes y las madres que defienden (D6, D10)", () => {
     expect(w.get(whale)!.label).toMatch(/salta fuera del agua/);
     expect(w.get(whale)!.haciendo).toBe("saltar");
     expect(w.get(whale)!.y).toBeGreaterThan(2);
+  });
+
+  it("T41: una orca sube por el agua del tronco y come austromerluza en la cima bajo el agua; sale a respirar bajo el techo y allí nunca salta", () => {
+    const orca = animals.find((i) => i.life!.species === "Orca" && i.life!.mother === undefined)!;
+    const p = P.get(orca)!;
+    const r = p.rutas[0]!;
+    const t0 = p.horario.desfaseS + p.horario.cadaS * 2 + p.retraso;
+    const w = new Wildlife(L.instances, animals, 320, P);
+    // Up the trunk.
+    const k = r.t.findIndex((_, i) => r.puntos[i]!.modo === "subir" && r.puntos[i]!.y > 20);
+    at(w, t0 + r.t[k]! - 5, 1);
+    expect(w.get(orca)!.label).toMatch(/sube por el agua del tronco de .* hasta la cima/);
+    expect(w.get(orca)!.nada).toBe(true);
+    // At the top: under the water, eating, or up at the surface under the roof to breathe; never higher.
+    const top = p.superficie![0]!;
+    const seen = new Set<string>();
+    for (let s = 5; s < p.horario.estanciaS; s += 4) {
+      at(w, t0 + r.duracion + s, 1);
+      const a = w.get(orca)!;
+      expect(a.viaje?.fase).toBe("estancia");
+      expect(a.y, a.label).toBeLessThan(top);
+      expect(a.y, a.label).toBeGreaterThan(top - 15);
+      expect(a.haciendo).not.toBe("saltar");
+      seen.add(a.label.replace(/^[^:]*: /, ""));
+    }
+    expect([...seen].some((l) => /^come austromerluza antártica en la cima de .*, bajo el agua: su mejor comida/.test(l)), [...seen].join(" | ")).toBe(true);
+    expect([...seen].some((l) => /^sale a respirar bajo el techo de /.test(l)), [...seen].join(" | ")).toBe(true);
+    // And home again, by the shore.
+    at(w, t0 + 2 * r.duracion + p.horario.estanciaS + 200, 1);
+    expect(w.get(orca)!.viaje).toBeUndefined();
+    expect(w.get(orca)!.y).toBeLessThan(0);
   });
 
   it("la osa se planta entre su osezno y Doménica cuando se acerca; el osezno se esconde detrás", () => {

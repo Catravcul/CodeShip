@@ -62,6 +62,16 @@ prueba comprueba que la conducta existe y que alguien de su especie hace esa acc
 (`morfologia-instancias.ts` `ponerAccion`) guarda esas poses por especie, acción e instante; lejos, la figura simple
 hace el gesto del que parte la acción (`gestoDeAccion`).
 
+## Los marinos, por las orillas y a la cima bajo el agua (T41, 2026-12-09)
+
+Berón (D29): «quitases a los animales marinos del globo de agua y en su lugar se paseen por las orillas de los casquetes
+e islas y que suban por el edificio-casa para llegar a la cima bajo el agua, donde se colocaría su mejor comida». Es del
+santuario 1 (`sanctuary-one/data/viajes.ts`, `application/wildlife.ts`); la fauna compartida no cambia. Detalle, medidas
+y capturas: [santuario1.md](santuario1.md) §Lista del 2026-12-09 (noche). La mejor comida de cada marino (`COMIDA_MARINA`,
+real): la jorobada, kril antártico (Nowacek et al. 2011); la orca, austromerluza antártica (orcas del tipo C, Pitman &
+Ensor 2003); el delfín mular, peces y calamares (ADW); la foca de Weddell, peces de plata (Plötz 1986); la morsa,
+almejas (Fay 1982).
+
 ## Dónde reposa cada especie (T38, 2026-12-09)
 
 `domain/posadero.ts`: las especies que no reposan en el suelo (`REPOSO`: la abeja y la mosca, en superficies

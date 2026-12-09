@@ -76,4 +76,14 @@ describe("el huevo de pulpo se desarrolla hasta nacer (Berón 2026-11-24; rehech
     expect(k).toBeLessThan(0.1);
     expect((lifeShare(3) - (LIFE.gone - 1)) * 3).toBeCloseTo(NEXT_EGG_MINUTES, 6);
   });
+  it("un huevo nuevo solo entra en el globo vacío (T40, D28): si la anaconda o el pulpo están dentro, espera a que salgan", () => {
+    let k = 1.09;
+    for (let s = 0; s < 3700; s++) k = advance(k, 1, 1, false);
+    expect(k).toBeGreaterThan(LIFE.gone);
+    expect(nextEggIn(k, 1)).toBe(0);
+    k = advance(k, 1, 1, true);
+    expect(k).toBeLessThan(0.1);
+    // An egg already laid goes on developing whoever comes (nobody does: domain/anaconda.ts puedeEntrar).
+    expect(advance(0.5, 1, 1, false)).toBeGreaterThan(0.5);
+  });
 });

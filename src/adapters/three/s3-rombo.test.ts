@@ -27,7 +27,7 @@ describe("la mitad de abajo del rombo, dibujada (D17, T35)", () => {
       expect(uv.getY(i)).toBeLessThanOrEqual(1);
     }
   });
-  it("Sagitario A* en el centro del lienzo; el norte arriba y el este a la izquierda (se lee mirando abajo desde las compuertas)", () => {
+  it("la punta de abajo en el centro del lienzo; el norte arriba y el este a la izquierda (se lee mirando abajo desde las compuertas)", () => {
     expect(nadirUv({ x: 0, y: 0 })).toEqual({ u: 0.5, v: 0.5 });
     expect(nadirUv({ x: 0, y: 0.5 }).v).toBeGreaterThan(0.5);
     expect(nadirUv({ x: 0.5, y: 0 }).u).toBeLessThan(0.5);

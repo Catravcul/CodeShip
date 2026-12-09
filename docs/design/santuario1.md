@@ -405,6 +405,57 @@ hacia el centro del globo cuando el pulpo no está, el pulpo solo irá para dorm
   | --- | --- | --- |
   | ![duerme](../screenshots/s1-globo-t39-pulpo-duerme.jpg) | ![anaconda](../screenshots/s1-globo-t39-anaconda.jpg) | ![baja](../screenshots/s1-globo-t39-pulpo-baja.jpg) |
 
+### Lista del 2026-12-09 (tarde): el globo vuelve a ser esfera; la anaconda al frente, sumergida y pisable (T40)
+
+Decisiones D28–D30 de [plan-2026-12-09b.md](../plan-2026-12-09b.md): «la anaconda no debe mirar para arriba sino al
+frente, se podría poner como una serpiente que baila… la regla es que no están al mismo tiempo, uno debe salir para que
+entre el otro… quizás debe dormir con la cabeza reposada sobre algo: ¿sobre un iceberg? ¿O sobre la isla?»; «el globo de
+agua parece llegar a tocar los edificios-árbol… vuelve a cuando era una esfera; con que entre la cabeza de la anaconda es
+suficiente»; «el cuerpo de la anaconda se debe mantener sumergido, con solo centímetros sobre el agua, de modo que deja
+ver su cuerpo y pasar sobre él o montarlo».
+
+- **El globo, una esfera de 560 m** (`ESFERA`, `cuerpoEsfera` en `data/globo.ts`): el doble de ancho de la de antes de
+  T27 (radio 140 → 280 m), apoyada en la boquilla (radio 112 m, `NECK_R` = 0,7 mantos del pulpo); arriba a 624 m (antes
+  944). No toca los árboles: entre la esfera y cualquier parte de un edificio-árbol (tronco, pisos, anillos, puntas,
+  armazón, tornapuntas, cima) hay más de 40 m de aire, también con «Escala de interiores» 1,5 (`mapa.test.ts`): a la
+  altura de los pisos la esfera aún es estrecha y su parte ancha queda muy por encima de las copas (128 m).
+- **El pulpo dormido, enroscado de verdad** (`dormidoEnAgua`, `enroscarse` en `fauna/data/morfologia/pulpo.ts`): pálido
+  y quieto, los brazos recogidos bajo el cuerpo y enrollados en espiral (casi vuelta y media, las ventosas hacia fuera;
+  real: Medeiros et al. 2021, iScience; Meisel et al. 2011, Vie et Milieu). Bola de **~340 m de alto y ~230 de ancho**
+  (antes dormía colgando los brazos, ~690 m), con la boca 16 m sobre el centro de la esfera. Para no barrer el agua al
+  enroscarse con los brazos aún en la boquilla, primero los enrolla desde la punta, colgando, y luego los recoge; al
+  despertar, al revés. Sigue entrando y saliendo por el eje, de pie, desde lo hondo (T39). Pruebas: `globo.test.ts`
+  (con los tamaños reales) y `s1-pulpo.test.ts` (la figura en un día entero: ni un vértice fuera del agua).
+- **De uno en uno** (`puedeEntrar` en `domain/anaconda.ts`; `advance(…, libre)` en `domain/pulpo.ts`): en el globo está
+  la anaconda, o el pulpo dormido, o el huevo de pulpo (con su cría saliendo), nunca dos. El huevo ya no cuelga junto al
+  pulpo: no caben juntos (huevo con pedúnculo ~300 m + pulpo enroscado ~340 m > 560 m); cuelga solo en el centro de la
+  esfera. Un huevo nuevo espera a que el globo quede libre (en la práctica, por la mañana al salir el pulpo); mientras
+  hay huevo, la anaconda nada fuera («Hay un huevo de pulpo en el globo: espera fuera…») y el pulpo que viene a dormir
+  espera bajo la boquilla. Prueba: tres días seguidos de los tres a la vez (`anaconda.test.ts`).
+- **La anaconda mira al frente, como una serpiente que baila** (`asomarse`): entra por el canal más ancho entre los
+  casquetes, sube el cuello por la boquilla, lo arquea hacia atrás y lo dobla hacia delante: la cabeza, a nivel en el
+  centro de la esfera, con un leve vaivén de lado a lado. Solo en la boquilla estrecha inclina la cabeza lo justo para
+  caber; ya en la esfera nunca mira arriba (`s1-anaconda.test.ts`).
+- **Su escala**: la cabeza tan ancha como la del pulpo (80 m; T39 la medía contra su manto, 96 m): **3,6 km de largo y
+  160 m de grueso**, cabeza de 100 m de largo.
+- **Sumergida, pisable y montable** (`LOMO`, `lomoPisos`, `llevar`): todo el cuerpo bajo el agua salvo 20 cm del lomo,
+  una franja de ~11 m de ancho con sus manchas negras; de la cabeza asoman los ojos y las narinas (real). El cuerpo es un
+  tubo liso (la cabeza sigue siendo la de la librería). El lomo es suelo: se sube desde el agua o el hielo, se cruza
+  andando de un casquete a otro y, si nada, la lleva consigo. Para que su cuerpo de 160 m quepa sin tocar casquetes,
+  isla ni bases de árboles, **el anillo se ensancha 4 m y se aleja 4 m** (`ANILLO_ANACONDA`: radio 314 → 318, 40 → 44
+  m): a 3 m de hondo (lo que calan el hielo, la tierra y los cascos de las bases) mide 43 m de ancho y el agua libre va de
+  295,3 a 341,1 m (`mapa.test.ts`).
+- **Duerme con la cabeza en la orilla de la isla** (`aOrilla`): de 21 a 6 h, el cuerpo en el agua y la barbilla sobre la
+  tierra de la isla (Bahía). Real: «usually found near the water's edge or submerged» (Rivas 2001), «lay in shallow
+  waters» (Pope 1969), esperando con el hocico fuera (Murphy 1997), en Sahibdeen 2011 (UWI); más activa al atardecer (ADW):
+  de 18 a 21 nada alrededor de la isla y los casquetes; de 6 a 18, la cabeza en el globo si está libre.
+- **Queda**: los marinos (ballenas, delfines y focas) siguen viviendo en el globo: los saca T41. La cabeza de la
+  anaconda es la caja de la librería (se ve cuadrada de cerca).
+
+  | La esfera junto a los edificios-árbol | La anaconda, cabeza al frente en el globo | Andando sobre su lomo | El pulpo dormido, enroscado |
+  | --- | --- | --- | --- |
+  | ![esfera](../screenshots/s1-t40-esfera-arboles.jpg) | ![anaconda](../screenshots/s1-t40-anaconda-cabeza-globo.jpg) | ![lomo](../screenshots/s1-t40-andando-lomo-anaconda.jpg) | ![pulpo](../screenshots/s1-t40-pulpo-enroscado.jpg) |
+
 ### Lista del 2026-12-08: los viajes de los animales y las madres que defienden (T28)
 
 Decisiones D6 y D10 de [plan-2026-12-08.md](../plan-2026-12-08.md): «los animales marinos salen del globo (antes se

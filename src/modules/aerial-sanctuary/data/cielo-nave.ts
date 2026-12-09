@@ -16,13 +16,17 @@ import { MURAL_EYE } from "./muros-nave";
  * murales… En la cima va el mural más grande: el Sol… El suelo de la pirámide también es espacio, con estrellas y
  * oscuridad»; «damos la impresión de que estamos dentro del espacio exterior».
  *
- * The composition (nuestro): the whole hall is space. ONE sky from the walls' foot (under the lake) up the walls and the
- * four faces to the apex, and the lake's bed too: the Milky Way as a map seen face on from the island (DOME: one
- * projection from the island's middle, so the arms run on from one face to the next with no frame), centred on the Sun,
- * which is at the apex under the Sun's mural (data/muros-nave.ts); Sagittarius A*, the galaxy's centre, 27 000 años luz
- * away towards the north face. Past the chart's edge (the walls' low part, under the water and the bed) the dark of space
- * with stars. The planets' murals orbit the apex over it. The four star systems' windows of T16 (the solar system,
- * Alpha Centauri, Barnard, Epsilon Eridani) were retired: the planets' murals are now the solar system and covered them.
+ * D31 (2026-12-09): «cambia de lado Sagitario A* con la Vía Láctea, pues hace más vistosa una onda, por lo que creo que
+ * queda mejor en el techo; entonces el sistema solar usaría la punta baja para poner el Sol, pues me da la impresión de
+ * que quedará bien tener lo más colorido bajo el agua, para dar un ambiente de noche».
+ *
+ * The composition (nuestro): the whole hall is space. The upper half's sky, from the lake's surface up the walls and the
+ * four faces to the apex: the Milky Way as a map seen face on from the middle of the lake's surface (DOME: one projection,
+ * so the arms run on from one face to the next with no frame), centred on Sagittarius A*, the galaxy's centre, at the
+ * apex (D31), with the real constellations round it (data/constelaciones.ts); the Sun's place in it, 27 000 años luz
+ * towards the north face, marked small. Past the chart's edge (the walls' low part) the dark of space with stars. The
+ * solar system (the Sun's and the planets' murals, data/muros-nave.ts) is under the lake since D31, on the lower half
+ * (data/rombo.ts), its night sky. The four star systems' windows of T16 were retired with D2.
  */
 
 export type Reality = "real" | "en desarrollo";
@@ -31,8 +35,8 @@ export type Reality = "real" | "en desarrollo";
 export const SKY = {
   /**
    * Where this sky starts on the walls: the lake's surface, the rhombus' waist (D17, T35). Under it, the lower half's
-   * own sky (data/rombo.ts, adapters/three/s3-rombo.ts), with Sagittarius A* at its point; no lake's bed any more (before
-   * D17 the sky went down the walls to −40 m and over the bed, «con estrellas y oscuridad»).
+   * own sky (data/rombo.ts, adapters/three/s3-rombo.ts), a night with the Sun's mural at its point (D31); no lake's bed
+   * any more (before D17 the sky went down the walls to −40 m and over the bed, «con estrellas y oscuridad»).
    */
   fromY: NAVE.waistY,
 } as const;
@@ -102,16 +106,16 @@ export interface ChartPoint {
   readonly y: number;
 }
 
-// ─── The Milky Way over the whole sky, centred on the Sun (at the apex) ───
+// ─── The Milky Way over the whole sky, centred on Sagittarius A* (at the apex, D31) ───
 
 /**
  * REAL: ~100 000 ly across (NASA Imagine the Universe); the Sun ~27 000 ly from the centre (GRAVITY 2022, R₀ = 8277 pc);
  * two major arms (Scutum-Centaurus, Perseus) from the ends of a central bar, two minor (Norma, Sagittarius), the Sun in
  * the Orion Spur between Perseus and Sagittarius, ~10 000 ly long (NASA/JPL PIA10748, 2008; OpenStax Astronomy 25.2).
  * The drawing (nuestro): logarithmic spirals of 12° fitted to those distances, seen face on from the north galactic pole
- * (it turns clockwise, its arms trailing), in light-years from Sagittarius A*. On the sky (galaxyDome): centred on the
- * Sun, turned half a turn so that Sagittarius A* falls on the north face (in front of whoever comes in by the south
- * gates), SGR_A.chartDeg from the apex.
+ * (it turns clockwise, its arms trailing), in light-years from Sagittarius A*. On the sky (galaxyDome): centred on
+ * Sagittarius A* at the apex, its rim GALAXY_ON_SKY.rimDeg from it, the Sun's place towards the north face (in front of
+ * whoever comes in by the south gates).
  */
 export const MILKY = {
   diameterLy: 100_000,
@@ -125,19 +129,32 @@ export const MILKY = {
     "NASA/JPL-Caltech PIA10748 (2008); OpenStax Astronomy 2e, 25.2; NASA Imagine the Universe, «The Milky Way Galaxy»; GRAVITY Collaboration 2022, A&A 657 L12",
 } as const;
 
+/**
+ * SAGITTARIUS A* at the apex (D31; T35–T36 had it at the lower point, T24 on the north face): the galaxy's centre as the
+ * EHT saw it (2022), out of scale (its shadow is ~50 microarcseconds across), in the middle of the Milky Way's map and of
+ * the constellations round it. Real: its mass and image; its place here, ours.
+ */
 export const SGR_A = {
   massSun: 4.3e6,
-  /** Drawn radius on the sky's chart, degrees (its shadow is ~50 microarcseconds across: out of scale). */
-  drawnDeg: 3.4,
+  /** Where it is: the apex. */
+  x: HOLLOW.x,
+  y: NAVE.apexY,
+  z: HOLLOW.z,
   /**
-   * Where the galaxy's centre falls on the upper chart, degrees from the apex, towards the north face (it sets the
-   * map's scale: DOME_PER_LY). Its image is no longer drawn there: Sagittarius A* is at the lower point (D17,
-   * data/rombo.ts SGR_A_NADIR); the bulge's glow stays, as the galaxy's middle.
+   * Its drawn radius on the upper chart, degrees from the apex (ours: read from the gates; the Teapot's spout of
+   * Sagittarius just clears it: data/constelaciones.ts).
    */
-  chartDeg: 42,
+  drawnDeg: 3.6,
   source: "GRAVITY Collaboration 2022, A&A 657 L12 (4,30 millones de masas solares); Event Horizon Telescope, 12-05-2022 (ESO eso2208, https://eso.org/public/news/eso2208)",
   label: "real" as Reality,
 } as const;
+
+/**
+ * The galaxy on the upper chart (nuestro): its rim this far from the apex, degrees (the faces' foot is at ~73° to ~79°);
+ * turned this much (counter-clockwise on the chart, a turn and no mirror) so that the Sun's place, on the north face,
+ * is not hidden behind what stands on the axis (the bee's cell) seen from the south gates.
+ */
+export const GALAXY_ON_SKY = { rimDeg: 68, turnDeg: -25 } as const;
 
 export interface MilkyArm {
   readonly id: string;
@@ -198,14 +215,16 @@ export function milkyWay(): MilkyWay {
   };
 }
 
-/** The sky's chart per light-year of the galaxy: Sagittarius A* SGR_A.chartDeg from the apex. */
-export const DOME_PER_LY = SGR_A.chartDeg / DOME.thetaMaxDeg / MILKY.sunLy;
+/** The sky's chart per light-year of the galaxy: its rim GALAXY_ON_SKY.rimDeg from the apex. */
+export const DOME_PER_LY = GALAXY_ON_SKY.rimDeg / DOME.thetaMaxDeg / (MILKY.diameterLy / 2);
 
-/** The Sun in the galaxy, ly from Sagittarius A* (as milkyWay: towards +y). */
-const SUN_LY: ChartPoint = { x: 0, y: MILKY.sunLy };
-
+const TURN = (GALAXY_ON_SKY.turnDeg * Math.PI) / 180;
 /**
- * Where a point of the galaxy (ly from Sagittarius A*, as milkyWay) falls on the sky's chart: the Sun at the apex, the
- * map turned half a turn (a turn, not a mirror: the arms still trail) so that Sagittarius A* is towards the north.
+ * Where a point of the galaxy (ly from Sagittarius A*, as milkyWay) falls on the sky's chart: Sagittarius A* at the
+ * apex, the Sun's place towards the north (+y, as milkyWay draws it), turned GALAXY_ON_SKY.turnDeg (a turn, not a mirror:
+ * the arms still trail).
  */
-export const galaxyDome = (p: ChartPoint): ChartPoint => ({ x: (SUN_LY.x - p.x) * DOME_PER_LY, y: (SUN_LY.y - p.y) * DOME_PER_LY });
+export const galaxyDome = (p: ChartPoint): ChartPoint => ({
+  x: (p.x * Math.cos(TURN) - p.y * Math.sin(TURN)) * DOME_PER_LY,
+  y: (p.x * Math.sin(TURN) + p.y * Math.cos(TURN)) * DOME_PER_LY,
+});

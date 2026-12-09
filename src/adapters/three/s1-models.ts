@@ -470,8 +470,10 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
   // (Berón 2026-11-20: «en primera persona… oculta el agua»).
   const seaAt = o.sea ?? { x: 0, z: 0, size: 9000 };
   // A clear lake (sanctuary 3's hall, Berón 2026-11-28: «se supone que sería transparente, pues este es un entorno
-  // artificial»): see-through, its sandy bed and its larvae show from above.
-  const seaMat = "clear" in seaAt && seaAt.clear ? new THREE.MeshLambertMaterial({ color: 0x7fd0de, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.FrontSide }) : new THREE.MeshLambertMaterial({ color: 0x1d4f6b, side: THREE.FrontSide });
+  // artificial»): see-through, the rhombus' lower half shows from above. A dark teal film, thin (D31, T42: the solar
+  // system's murals under it, «para dar un ambiente de noche»: the night stays dark and their colours lose ~1/5 of their
+  // saturation, against ~1/3 with the light cyan 0x7fd0de at 0,22 it had).
+  const seaMat = "clear" in seaAt && seaAt.clear ? new THREE.MeshLambertMaterial({ color: 0x3d8fa6, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.FrontSide }) : new THREE.MeshLambertMaterial({ color: 0x1d4f6b, side: THREE.FrontSide });
   const sea = new THREE.Mesh(new THREE.PlaneGeometry(seaAt.size, seaAt.size), seaMat);
   sea.rotation.x = -Math.PI / 2;
   sea.position.set(seaAt.x, WATER_Y, seaAt.z);

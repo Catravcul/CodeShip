@@ -234,7 +234,7 @@ export class HuevoPulpo {
     const nozzleRel = NOZZLE_Y - this.g.position.y;
     const seaRel = NACE.y - this.g.position.y;
     const mouth = p.down <= 0 ? mouthIn - outBy * p.out : p.nozzle <= 0 ? mouthOut + (nozzleRel - mouthOut) * p.down : nozzleRel + (seaRel - nozzleRel) * p.nozzle;
-    // From the egg (beside where the grown octopus sleeps, T39) over to the nozzle's axis as it swims down to it.
+    // From the egg (on the axis since T40; beside the octopus' bed in T39) over to the nozzle's axis as it swims down to it.
     const toAxis = p.down * p.down * (3 - 2 * p.down);
     this.whole.position.set((GLOBE.x - this.g.position.x) * toAxis, mouth - mouthIn, (GLOBE.z - this.g.position.z) * toAxis);
     // Into the nozzle it would squeeze (only its beak is hard); since T39 the nozzle is wider than it, so it does not.

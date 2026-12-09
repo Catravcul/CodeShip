@@ -27,7 +27,6 @@ import { POSTS } from "../application/initiation";
 import { INSECTOS_A_SUPERAR } from "@modules/saves/domain/aerial-state";
 import { LECCIONES_ABEJA } from "./abeja-lecciones";
 import { NAVE_TREES, branchPerches } from "./plantas-nave";
-import { SGR_A_NADIR } from "./rombo";
 import { HALL_RING, carbonHallGeo, hallGeo } from "../application/biome-life";
 import { TRAINERS } from "./trainers";
 import { GEARS } from "../domain/gears";
@@ -36,7 +35,7 @@ import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { STORY_ROUTE } from "@modules/story/data/ruta";
 import { FLY_GEARS, GRAVITY_CONTROL } from "../domain/gravity-control";
-import { CULTURES, MURAL_PLANETS, MURAL_SCENES, OLYMPIANS, SUN_MURAL, SUN_STORIES, muralDiscs, orbitPoints } from "./muros-nave";
+import { CULTURES, MURAL_FRAME, MURAL_PLANETS, MURAL_SCENES, OLYMPIANS, SUN_MURAL, SUN_STORIES, muralDiscs, orbitPoints } from "./muros-nave";
 import { CONSTELLATIONS } from "./constelaciones";
 import { SGR_A, SKY, galaxyDome, milkyWay } from "./cielo-nave";
 
@@ -75,7 +74,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
   });
 
-  it("§3 La nave: otra escena, un rombo (D17): techo de pirámide que acaba en punta y su espejo bajo el lago de agua transparente (D23), sin isla (D18); toda ella es el espacio: murales redondos como planetas (jeroglíficos, olímpicos, el rollo de Qingming…) que orbitan el Sol de la cima, sobre la Vía Láctea centrada en el Sol, y Sagitario A* en la punta de abajo", () => {
+  it("§3 La nave: otra escena, un rombo (D17): techo de pirámide que acaba en punta y su espejo bajo el lago de agua transparente (D23), sin isla (D18); toda ella es el espacio: murales redondos como planetas (jeroglíficos, olímpicos, el rollo de Qingming…) que orbitan el Sol de la punta de abajo bajo el agua (D31), y en el techo la Vía Láctea centrada en Sagitario A*, en la punta de arriba, con las constelaciones", () => {
     expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
     expect((NAVE.apexY - NAVE.wallTopY) / NAVE.half).toBeCloseTo(CORE_DEF.height / CORE_DEF.half, 2);
     // D17 «una igual hacia abajo»: the lower half mirrors the upper one, its point at the nadir.
@@ -90,8 +89,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(area("entrenamiento:isla")).toBeUndefined();
     expect(L.blocks.some((k) => (k.look === "hierba" || k.look === "tierra") && inHall(k.x0, k.z0))).toBe(false);
     expect(area("entrenamiento:centro")).toBeUndefined();
-    // D17: Sagittarius A* at the lower point, facing the Sun at the apex.
-    expect(SGR_A_NADIR).toMatchObject({ x: HOLLOW.x, y: NAVE.nadirY, z: HOLLOW.z });
+    // D17, D31: Sagittarius A* at the apex, facing the Sun at the lower point.
+    expect(SGR_A).toMatchObject({ x: HOLLOW.x, y: NAVE.apexY, z: HOLLOW.z });
     // D2 (2026-12-08) «La pirámide del santuario 3 es el espacio»: no panels; the murals of seven cultures, round as
     // planets, orbit the apex, where the Sun's mural is (Christ healing people); the Milky Way, centred on the Sun, with
     // Sagittarius A* towards the north face; the walls' foot and the lake's bed, space too.
@@ -104,7 +103,10 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(gods.length).toBe(OLYMPIANS.length);
     const discs = muralDiscs();
     const sunDisc = discs.find((d) => d.id === "sol")!;
-    expect(sunDisc.thetaDeg).toBe(0);
+    // D31: the solar system under the lake, the Sun at the lower point; the murals share one neutral ground.
+    expect(sunDisc.thetaDeg).toBe(180);
+    for (const d of discs) expect(d.thetaDeg, d.id).toBeGreaterThan(90);
+    expect(MURAL_FRAME.hex).toMatch(/^#[0-9a-f]{6}$/);
     // D15 (2026-12-09): the planets to scale (Mercury small by Jupiter); the Sun out of the rule, half what it was, with
     // the stories of Jesus in bands; D16–D17: down to the lake and under it, their orbits as threads, and the real
     // constellations round Sagittarius A*.
@@ -113,14 +115,12 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(sunDisc.rhoDeg).toBeCloseTo(SUN_MURAL.beforeDeg / 2, 6);
     expect(SUN_STORIES.map((s) => s.id)).toEqual(["betesda", "samaritano", "zaqueo", "adultera", "sembrador"]);
     expect(SUN_STORIES[0]!.title).toMatch(/Cristo/);
-    expect(discs.some((d) => d.thetaDeg > 100)).toBe(true);
     expect(orbitPoints(discs[1]!.thetaDeg, 8)).toHaveLength(8);
     expect(CONSTELLATIONS.map((c) => c.id)).toEqual(expect.arrayContaining(["sagitario", "escorpio", "ofiuco"]));
     const mw = milkyWay();
     expect(mw.sgrA).toMatchObject({ x: 0, y: 0 });
     expect(mw.arms.some((a) => a.id === "orion")).toBe(true);
-    expect(Math.hypot(galaxyDome(mw.sun).x, galaxyDome(mw.sun).y)).toBeLessThan(1e-9);
-    expect(SGR_A.chartDeg).toBeGreaterThan(sunDisc.rhoDeg);
+    expect(Math.hypot(galaxyDome(mw.sgrA).x, galaxyDome(mw.sgrA).y)).toBeLessThan(1e-9);
     expect(SKY.fromY).toBe(NAVE.waistY);
   });
 

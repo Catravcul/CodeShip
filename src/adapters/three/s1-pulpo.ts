@@ -6,7 +6,7 @@ import { arbolDeTurno, edad, enGlobo, hondo, inclinacion, meta, rutaGlobo, tramo
 import { LECCIONES, type Leccion } from "@modules/sanctuary-one/data/pulpo-lecciones";
 import { mantoM } from "@modules/sanctuary-one/domain/pulpo";
 import type { PulpoCerca } from "@modules/sanctuary-one/domain/anaconda";
-import { esqueletoPulpo, mezclar, posePulpo, proporciones, PULPO, type Brazos } from "@modules/fauna/data/morfologia/pulpo";
+import { dormidoEnAgua, enroscarse, esqueletoPulpo, mezclar, posePulpo, proporciones, PULPO, type Brazos } from "@modules/fauna/data/morfologia/pulpo";
 import { FiguraMorfologica } from "./morfologia";
 import { NACE } from "./s1-pulpo-huevo";
 
@@ -25,7 +25,7 @@ import { NACE } from "./s1-pulpo-huevo";
  * watch, its ink while it draws or warns.
  *
  * T39 (Berón 2026-12-09, D25: «el pulpo tiene partes fuera del agua cuando baja al mar»; D27: «el pulpo solo irá para
- * dormir»): it sleeps on the globe's axis, its arms curled in the globe's head; it goes up and down the axis upright,
+ * dormir»): it sleeps on the globe's axis, curled up in a ball in the sphere (T40, D28-D29: `dormidoEnAgua`); it goes up and down the axis upright,
  * from deep under the nozzle, where it turns (`rutaGlobo`, `hondo`); and it waits there while the anaconda takes her
  * head out of the globe (`meta`). Nothing of it leaves the water (s1-pulpo.test.ts).
  */
@@ -206,7 +206,10 @@ export class PulpoVivos {
     const brazos: Brazos = que === "dormir" || v.dentro ? "dormir" : que === "revisar" || show === "fuera" ? "trepar" : "flotar";
     const trabaja = show === "brazo" || show === "tinta" || que === "revisar" || que === "alimentar";
     const jet = posePulpo({ brazos: "chorro", t, chorro: 1, respira: 1, onda: 1 });
-    const rest = posePulpo({ brazos, t, respira: 1, trabaja, onda: que === "dormir" ? 0.3 : 1 });
+    // Asleep (T40, D28: «dormido real, enroscado»): it rolls its arms up from the tips while they still hang in the
+    // nozzle, then gathers the coils under it (`enroscarse`), so they never sweep out of the water.
+    if (brazos === "dormir") return v.fig.aplicar(enroscarse(jet, dormidoEnAgua(t), v.rest));
+    const rest = posePulpo({ brazos, t, respira: 1, trabaja, onda: 1 });
     v.fig.aplicar(mezclar(jet, rest, v.rest));
   }
 

@@ -80,4 +80,10 @@ describe("general settings (docs/design/habitaculo.md §Ajustes)", () => {
     expect(parseSettings(JSON.stringify({ insectsPerPerson: "9" }), { touchCapable: true }).insectsPerPerson).toBe("1");
     expect(parseSettings(null, { touchCapable: true }).insectsPerPerson).toBe("1");
   });
+  it("el grimorio magnate (D35): apagado por defecto, se guarda encendido y lo que no es sí/no vuelve a apagado", () => {
+    expect(DEFAULT_SETTINGS.grimorioMagnate).toBe(false);
+    const on = changeSetting(DEFAULT_SETTINGS, "grimorioMagnate", true);
+    expect(parseSettings(serializeSettings(on), { touchCapable: true }).grimorioMagnate).toBe(true);
+    expect(parseSettings(JSON.stringify({ grimorioMagnate: "si" }), { touchCapable: true }).grimorioMagnate).toBe(false);
+  });
 });

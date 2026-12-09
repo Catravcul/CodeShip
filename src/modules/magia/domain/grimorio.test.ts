@@ -113,3 +113,37 @@ describe("la energía mágica desde el cuerpo (T31)", () => {
     expect(b.energia).toBe(1);
   });
 });
+
+describe("el grimorio magnate (D35: «todo hechizo que se cree o exista debe estar disponible en su grimorio»)", () => {
+  it("con él, conoce todos los hechizos del catálogo, en su orden, sin aprenderlos", () => {
+    const g = new Grimorio(CAT, { conocidos: ["centinela"] });
+    g.magnate = true;
+    for (const h of CAT) expect(g.conoce(h.id), h.id).toBe(true);
+    expect(g.conocidos.map((h) => h.id)).toEqual(CAT.map((h) => h.id));
+    expect(g.porQueNo("talla")).toBeUndefined();
+    expect(g.lanzar("ver").ok).toBe(true);
+    expect(g.conoce("no-existe")).toBe(false);
+  });
+  it("sigue pagando su energía y su enfriamiento (lo que cada hechizo exige)", () => {
+    const g = new Grimorio(CAT, { energia: 0.25 });
+    g.magnate = true;
+    expect(g.lanzar("talla").ok).toBe(true);
+    expect(g.porQueNo("talla")).toBe("enfriandose");
+    expect(g.porQueNo("centinela")).toBe("sin-energia");
+  });
+  it("la partida guarda solo lo aprendido: al quitarlo vuelve a sus hechizos", () => {
+    const g = new Grimorio(CAT, { conocidos: ["centinela"] });
+    g.magnate = true;
+    expect(g.snapshot().conocidos).toEqual(["centinela"]);
+    g.magnate = false;
+    expect(g.conocidos.map((h) => h.id)).toEqual(["centinela"]);
+    expect(g.conoce("talla")).toBe(false);
+  });
+  it("aprender con él sigue guardando el hechizo (para cuando se quite)", () => {
+    const g = new Grimorio(CAT);
+    g.magnate = true;
+    expect(g.aprender("talla")).toBe(true);
+    g.magnate = false;
+    expect(g.conoce("talla")).toBe(true);
+  });
+});

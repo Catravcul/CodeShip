@@ -29,7 +29,9 @@ export type EfectoMundo =
   /** Su cuerpo, durante `segundos`: anda (`paso`) o nada (`nado`) más deprisa. */
   | { readonly tipo: "cuerpo"; readonly paso?: number; readonly nado?: number; readonly segundos: number }
   /** Un elemental (domain/elementales.ts): solo en el aire, sobre el mar. */
-  | { readonly tipo: "elemental"; readonly elemento: Elemento };
+  | { readonly tipo: "elemental"; readonly elemento: Elemento }
+  /** T45 (D35): volar con el control gravitatorio: despegar, y otra vez, aterrizar (domain/vuelo.ts). */
+  | { readonly tipo: "volar" };
 
 /**
  * Lo que hace un hechizo en el duelo amistoso (duelo-amistoso/domain/duelo.ts `hechizo`): se lanza en cualquier

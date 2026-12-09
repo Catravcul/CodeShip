@@ -26,6 +26,26 @@ export const TALLA: Hechizo = {
   duelo: "escudo",
 };
 
+/**
+ * T45 (Berón 2026-12-09, D35: «Volar es un hechizo… se debe lanzar desde el grimorio»): el control gravitatorio de los
+ * humanos del santuario 3 (docs/design/gravedad-s3.md) como hechizo. Lo enseña la recepción del 3 al llegar, con la
+ * talla; con el grimorio magnate se tiene en todas partes. Cold Sanctuary: «moverse = piernas o levitación».
+ */
+export const VOLAR: Hechizo = {
+  id: "volar",
+  nombre: "Volar",
+  efecto: "enciende tu control gravitatorio y despegas (A sube, X baja; andas por paredes y techos); lánzalo otra vez para aterrizar",
+  coste: 0.15,
+  enfriamientoS: 2,
+  duracionS: 1,
+  santuario: 3,
+  realidad: "ficcion",
+  inspiracion: `${CS}; capabilities-and-embodiment.md: «moverse = piernas o levitación»; el control gravitatorio del santuario 3 (Berón 2026-11-28)`,
+  mundo: { tipo: "volar" },
+  // Alzar el vuelo aparta del golpe.
+  duelo: "esquiva",
+};
+
 // T31: lo que hace cada uno (domain/efectos.ts). Los segundos y los multiplicadores, nuestros.
 const revelar = (que: "personas" | "animales" | "seres", radioM: number, segundos = 15): EfectoMundo => ({ tipo: "revelar", que, radioM, segundos });
 const cuerpo = (paso: number, nado: number, segundos = 20): EfectoMundo => ({ tipo: "cuerpo", ...(paso > 1 ? { paso } : {}), ...(nado > 1 ? { nado } : {}), segundos });
@@ -114,8 +134,19 @@ export const HECHIZOS_ELEMENTALES: readonly Hechizo[] = ELEMENTOS.map((e) => ({
   duelo: DUELO_ELEMENTAL[e],
 }));
 
-/** Todos los hechizos del juego: la talla primero, luego los de los insectos, los de los poderosos del santuario 1 y los elementales. */
-export const HECHIZOS: readonly Hechizo[] = [TALLA, ...HECHIZOS_INSECTOS, ...HECHIZOS_PODEROSOS_S1, ...HECHIZOS_ELEMENTALES];
+/**
+ * Todos los hechizos del juego: la talla y volar primero, luego los de los insectos, los de los poderosos del santuario 1
+ * y los elementales. Es el grimorio magnate (D35): un hechizo nuevo se añade aquí y entra solo en él
+ * (hechizos.test.ts comprueba que ninguno queda fuera).
+ */
+export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, ...HECHIZOS_INSECTOS, ...HECHIZOS_PODEROSOS_S1, ...HECHIZOS_ELEMENTALES];
+
+/**
+ * D35: lo que hace el grimorio magnate, en palabras (corto en la portada; entero en los ajustes generales). Cold
+ * Sanctuary: la Magnate «conoce todos los hechizos» (docs/sistemas/jornada-y-rotacion.md).
+ */
+export const MAGNATE_CORTO = `Como la Magnate: tu grimorio tiene los ${HECHIZOS.length} hechizos que existen, volar incluido, en todos los santuarios y en el espacio`;
+export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen (la talla, volar, los de los insectos, los de los poderosos y los elementales), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía, enfriamiento; los elementales, solo sobre el mar`;
 
 /** El hechizo que enseña un ser (el de un insecto encargado). */
 export const hechizoQueEnsena = (quien: string): Hechizo | undefined => HECHIZOS.find((h) => h.ensena === quien);

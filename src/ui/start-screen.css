@@ -31,3 +31,12 @@
 .start-screen .ss-gallery { display: flex; align-items: center; justify-content: center; min-height: 44px; margin-top: 10px; font-weight: 700; color: #001018; background: #7fdcff; border-radius: 10px; text-decoration: none; }
 .start-screen .ss-gallery:focus-visible { outline: 2px solid #9fe8c4; outline-offset: 2px; }
 .start-screen .ss-gallery-help { display: block; margin-top: 4px; font-size: 11px; color: #9fc6d6; opacity: 0.8; }
+/* D35: the grimorio magnate's switch (settings-magnate.ts), like a row of the general settings. */
+.start-screen .ss-magnate { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 52px; margin-top: 6px; padding: 8px 12px; font: inherit; text-align: left; color: #e8e4ff; background: #b57cff1f; border: 1px solid #b57cff77; border-radius: 12px; }
+.start-screen .ss-magnate span { display: flex; flex-direction: column; gap: 2px; }
+.start-screen .ss-magnate b { font-size: 14px; color: #fff; }
+.start-screen .ss-magnate small { font-size: 11px; color: #c9bfe8; }
+.start-screen .ss-magnate em { font-style: normal; font-weight: 700; color: #7dffb0; white-space: nowrap; }
+.start-screen .ss-magnate em.off { color: #ffb347; }
+.start-screen .ss-magnate[aria-checked="true"] { border-color: #b57cff; background: #b57cff33; }
+.start-screen .ss-magnate:focus-visible { outline: 2px solid #7fdcff; outline-offset: 2px; }

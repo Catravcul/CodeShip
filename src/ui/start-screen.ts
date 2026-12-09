@@ -3,6 +3,7 @@ import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import type { SlotNotice } from "@modules/saves/application/save-book";
 import { MapWindow, markPicked, optionsHtml, type MapOption } from "./map-window";
 import { MapSelection, nearestPick, orbitProjector, type MapPoint } from "./map-window-model";
+import { magnateOn, magnateRowHtml, setMagnate } from "./settings-magnate";
 import "./start-screen.css";
 
 interface Box {
@@ -78,7 +79,7 @@ export class StartScreen {
       },
       view: { yaw: 0.5, elevation: 0.32, zoom: 1 },
       limits: { turnPerPx: 0.01, minElevation: 0.05, minZoom: 0.6, maxZoom: 4 },
-      side: `<div class="nav-card ss-side"><p class="ss-intro">Elige santuario. Cuanto más hondo, más peligro.</p><div class="mw-list ss-list"></div><p class="ss-src">Del 1 al 5, los santuarios de Cold Sanctuary (docs/world-topology-and-planes.md §3); el 6 es de Codeship. Mundos de ficción.</p><a class="ss-gallery" href="?morfologia">Galería de animales e insectos</a><small class="ss-gallery-help">Cada especie con sus huesos, gestos e insecto-humanos (docs/design/morfologia.md).</small></div>`,
+      side: `<div class="nav-card ss-side"><p class="ss-intro">Elige santuario. Cuanto más hondo, más peligro.</p><div class="mw-list ss-list"></div><div class="ss-magnate-box">${magnateRowHtml()}</div><p class="ss-src">Del 1 al 5, los santuarios de Cold Sanctuary (docs/world-topology-and-planes.md §3); el 6 es de Codeship. Mundos de ficción.</p><a class="ss-gallery" href="?morfologia">Galería de animales e insectos</a><small class="ss-gallery-help">Cada especie con sus huesos, gestos e insecto-humanos (docs/design/morfologia.md).</small></div>`,
       draw: (g, w, h) => this.draw(g, w, h),
       tap: (x, y) => {
         const hit = nearestPick(this.screen, x, y, 32);
@@ -183,6 +184,14 @@ export class StartScreen {
 
   private onClick(t: HTMLElement): void {
     if (this.win.settingsShown) return this.onSavesClick(t);
+    // D35: the grimorio magnate, a setting of the start screen (kept in this browser; every sanctuary and space read it).
+    if (t.closest("[data-magnate]")) {
+      setMagnate(!magnateOn());
+      const box = this.win.el.querySelector(".ss-magnate-box");
+      if (box) box.innerHTML = magnateRowHtml();
+      box?.querySelector<HTMLElement>("[data-magnate]")?.focus({ preventScroll: true });
+      return;
+    }
     const pick = t.closest<HTMLElement>("[data-pick]");
     if (pick) {
       if (this.sel.pick(pick.dataset.pick)) this.mark(false);

@@ -55,3 +55,66 @@ describe("lo que hace cada hechizo (T31, D10: «los hechizos deben tener efecto�
     for (const h of HECHIZOS_ELEMENTALES) expect(h.ensena).toBeUndefined();
   });
 });
+
+describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
+  it("volar es un hechizo del catálogo, con su efecto de despegar y aterrizar", async () => {
+    const { VOLAR } = await import("./hechizos");
+    expect(HECHIZOS).toContain(VOLAR);
+    expect(VOLAR.mundo).toEqual({ tipo: "volar" });
+    expect(VOLAR.inspiracion).toMatch(/levitación/);
+  });
+
+  it("todo hechizo que exporta el catálogo, suelto o en lista, está en HECHIZOS (uno nuevo entra solo)", async () => {
+    const mod = (await import("./hechizos")) as Record<string, unknown>;
+    const esHechizo = (v: unknown): v is { id: string } => !!v && typeof v === "object" && typeof (v as { id?: unknown }).id === "string" && "coste" in (v as object);
+    const ids = new Set(HECHIZOS.map((h) => h.id));
+    let vistos = 0;
+    for (const [k, v] of Object.entries(mod)) {
+      for (const h of Array.isArray(v) ? v : [v]) {
+        if (!esHechizo(h)) continue;
+        vistos++;
+        expect(ids.has(h.id), `${k}: ${h.id}`).toBe(true);
+      }
+    }
+    expect(vistos).toBeGreaterThanOrEqual(HECHIZOS.length);
+  });
+
+  it("los de los 17 insectos encargados, los 6 poderosos y los cuatro elementales están todos", async () => {
+    const { ENCARGADOS } = await import("@modules/aerial-sanctuary/data/encargados");
+    const { PODEROSOS } = await import("@modules/sanctuary-one/data/poderosos");
+    const { ELEMENTOS, ELEMENTALES } = await import("../domain/elementales");
+    const ids = new Set(HECHIZOS.map((h) => h.id));
+    for (const e of ENCARGADOS) expect(ids.has(e.hechizo.id), e.id).toBe(true);
+    for (const p of PODEROSOS) expect(hechizoQueEnsena(p.id), p.id).toBeDefined();
+    for (const e of ELEMENTOS) expect(ids.has(ELEMENTALES[e].hechizo), e).toBe(true);
+  });
+
+  it("ningún hechizo se define fuera del catálogo (src/modules/magia/data/hechizos.ts)", async () => {
+    type Fs = { readdirSync(d: string): string[]; readFileSync(p: string, e: string): string; statSync(p: string): { isDirectory(): boolean } };
+    // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
+    const { readdirSync, readFileSync, statSync } = (await import("node:fs")) as Fs;
+    const join = (...p: string[]) => p.join("/");
+    const cwd = (globalThis as unknown as { process: { cwd(): string } }).process.cwd();
+    const fuera: string[] = [];
+    const recorre = (dir: string): void => {
+      for (const n of readdirSync(dir)) {
+        const p = join(dir, n);
+        if (statSync(p).isDirectory()) recorre(p);
+        else if (/\.ts$/.test(n) && !/\.test\.ts$/.test(n) && !p.endsWith("magia/data/hechizos.ts")) {
+          const t = readFileSync(p, "utf8");
+          if (/:\s*(readonly\s+)?Hechizo(\[\])?\s*=|as\s+Hechizo\b|satisfies\s+Hechizo\b/.test(t)) fuera.push(p);
+        }
+      }
+    };
+    recorre(join(cwd, "src"));
+    expect(fuera).toEqual([]);
+  });
+
+  it("el grimorio magnate los tiene todos (29 hoy)", async () => {
+    const { Grimorio } = await import("../domain/grimorio");
+    const g = new Grimorio(HECHIZOS);
+    g.magnate = true;
+    expect(g.conocidos).toEqual([...HECHIZOS]);
+    expect(HECHIZOS.length).toBe(29);
+  });
+});

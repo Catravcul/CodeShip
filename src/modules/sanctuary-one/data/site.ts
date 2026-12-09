@@ -175,6 +175,34 @@ export function lobeRadius(l: Lobe, i: number, x: number, z: number): number {
   return l.r * (1 + 0.06 * Math.sin(a * 5 + i) + 0.03 * Math.sin(a * 11 + 2 * i));
 }
 
+/** Whether (x, z) is on a cap's ice or the island's land. */
+export const onLand = (x: number, z: number): boolean => LOBES.some((l, i) => l.r > 0 && Math.hypot(x - l.x, z - l.z) < lobeRadius(l, i, x, z));
+
+/**
+ * The shores along the ray at `deg` degrees from the sea's centre (T41, Berón 2026-12-09, D29: «que se paseen por las
+ * orillas de los casquetes e islas»): the inner one (the first ice or land, facing the middle sea) and the outer one
+ * (the last, facing the anaconda's ring), m from the centre; undefined over a channel. To the metre.
+ */
+export function orillas(deg: number): { readonly dentro: number; readonly fuera: number } | undefined {
+  const c = Math.cos((deg * Math.PI) / 180);
+  const s = Math.sin((deg * Math.PI) / 180);
+  let dentro = -1;
+  let fuera = -1;
+  for (let d = 0; d <= ANILLO_ANACONDA.r; d += 1) {
+    if (!onLand(SEA.x + c * d, SEA.z + s * d)) continue;
+    if (dentro < 0) dentro = d;
+    fuera = d;
+  }
+  return dentro < 0 ? undefined : { dentro, fuera };
+}
+
+/** A point in the water `off` m off the inner shore along the ray at `deg` (towards the middle sea). */
+export function junto(deg: number, off: number): { x: number; z: number } {
+  const o = orillas(deg)!;
+  const r = o.dentro - off;
+  return { x: SEA.x + r * Math.cos((deg * Math.PI) / 180), z: SEA.z + r * Math.sin((deg * Math.PI) / 180) };
+}
+
 /** The caps' map is [−HALF, HALF] on both axes (the trees stand out beyond it); the water shows 25 cm under the ice's edge. */
 export const MAP_HALF = 400;
 export const WATER_Y = -0.25;
@@ -509,8 +537,7 @@ export const REORGANIZACION: readonly string[] = APLICADO.hecho;
 
 /**
  * The wild families (BuildWildlifePopulation): species, nest and spread. The land ones where Cold Sanctuary has them, on
- * their moved caps; the marine ones in the whales' sea and up in the globe (`y`: their swimming height, else the
- * sea's surface).
+ * their moved caps; the marine ones in the sea by the caps' and the island's inner shores (T41).
  */
 export interface Nest {
   readonly species: string;
@@ -518,31 +545,40 @@ export interface Nest {
   readonly z: number;
   readonly radius: number;
   readonly marine: boolean;
-  readonly y?: number;
   /** T22: how many live here whatever the plan gives (the lone wolf, ours); it is not one of its species' families. */
   readonly fijo?: number;
 }
 
 const EMPEROR = onMovedCap(50, -55);
 const land = (species: string, x: number, z: number, radius: number): Nest => ({ species, ...onMovedCap(x, z), radius, marine: false });
-const sea = (species: string, deg: number, at: number, radius: number, y?: number): Nest => ({ species, x: SEA.x + at * Math.cos((deg * Math.PI) / 180), z: SEA.z + at * Math.sin((deg * Math.PI) / 180), radius, marine: true, ...(y !== undefined ? { y } : {}) });
+/**
+ * A marine family by the shore (T41, Berón 2026-12-09, D29: «quitases a los animales marinos del globo de agua y en su
+ * lugar se paseen por las orillas de los casquetes e islas»): `off` m off the inner shore at `deg`, in the water
+ * between the caps and the globe's foot (the globe's nozzle stands on the middle of the sea: whoever came up to breathe
+ * or jumped there would be in it). Ours: where and how far; the test checks neither the ice nor the globe is in reach.
+ */
+const shore = (species: string, deg: number, off: number, radius: number): Nest => ({ species, ...junto(deg, off), radius, marine: true });
 /** The lone wolf's territory (ours), on the land cap between the reindeer and the musk oxen. */
 export const LOBO_SOLITARIO: Nest = { ...land("Wolf", -150, -175, 14), fijo: 1 };
+/** The pods of bottlenose dolphins (no life cycle; ours), by the inner shores too: at `deg`, `n` of them. */
+export const DELFINES: readonly { readonly deg: number; readonly off: number; readonly n: number; readonly name: string }[] = [
+  { deg: 0, off: 20, n: 8, name: "Delfín de la orilla Este" },
+  { deg: 240, off: 32, n: 6, name: "Delfín de la orilla de la isla" },
+];
 export const NESTS: readonly Nest[] = [
   land("Bear", -180 + 19, -140, 12),
-  // Whales: one family round the sea, the other up in the globe over the embryo (Berón: «podría contener toda la vida
-  // marina en su interior»; data/globo.ts). Its `y` only says «up in the globe»: layout.ts puts it at GLOBE.ballenasY,
-  // over the egg whatever the globe's shape (T27).
-  sea("Whale", 0, 0, 80),
-  sea("Seal", 20, 100, 8),
-  sea("Seal", 140, 100, 8),
-  sea("Seal", 260, 100, 8),
-  sea("Whale", 0, 0, 80, 595),
+  // Whales: two families, by the shores of Norte and Sur where the water before the caps is widest (T41: none lives in
+  // the globe any more).
+  shore("Whale", 120, 30, 10),
+  shore("Seal", 20, 12, 6),
+  shore("Seal", 180, 12, 6),
+  shore("Seal", 300, 12, 6),
+  shore("Whale", 275, 60, 10),
   land("Penguin", 60, -22, 6),
   land("Penguin", 66, -19, 6),
-  sea("Orca", 140, 80, 25),
-  sea("Walrus", 80, 104, 8),
-  sea("Walrus", 320, 104, 8),
+  shore("Orca", 285, 30, 12),
+  shore("Walrus", 60, 20, 6),
+  shore("Walrus", 330, 14, 6),
   { species: "EmperorPenguin", x: EMPEROR.x - 3, z: EMPEROR.z + 2, radius: 5, marine: false },
   { species: "EmperorPenguin", x: EMPEROR.x + 3, z: EMPEROR.z - 2, radius: 5, marine: false },
   land("Reindeer", -100, -148, 10),

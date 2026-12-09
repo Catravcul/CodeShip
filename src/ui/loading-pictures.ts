@@ -16,7 +16,7 @@ export interface LoadingPicture {
 
 /** Sanctuary 1: its ice caps and sea, the trees with their floors, the whales' globe with the octopus egg, a carpet crossing. */
 const SANTUARIO_1 = `
-<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1: árboles con pisos sobre el mar entre los casquetes de hielo, y el globo de las ballenas">
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1: árboles con pisos sobre el mar entre los casquetes de hielo, y el globo de agua">
   <defs>
     <linearGradient id="ld-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a2e"/><stop offset="0.7" stop-color="#1d4a6e"/><stop offset="1" stop-color="#5f9cc0"/></linearGradient>
     <linearGradient id="ld-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6f9e"/><stop offset="1" stop-color="#0b2f4a"/></linearGradient>

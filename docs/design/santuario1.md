@@ -449,12 +449,63 @@ ver su cuerpo y pasar sobre él o montarlo».
   tierra de la isla (Bahía). Real: «usually found near the water's edge or submerged» (Rivas 2001), «lay in shallow
   waters» (Pope 1969), esperando con el hocico fuera (Murphy 1997), en Sahibdeen 2011 (UWI); más activa al atardecer (ADW):
   de 18 a 21 nada alrededor de la isla y los casquetes; de 6 a 18, la cabeza en el globo si está libre.
-- **Queda**: los marinos (ballenas, delfines y focas) siguen viviendo en el globo: los saca T41. La cabeza de la
-  anaconda es la caja de la librería (se ve cuadrada de cerca).
+- **Queda**: ~~los marinos (ballenas, delfines y focas) siguen viviendo en el globo~~ (hecho en T41, abajo). La cabeza
+  de la anaconda es la caja de la librería (se ve cuadrada de cerca).
 
   | La esfera junto a los edificios-árbol | La anaconda, cabeza al frente en el globo | Andando sobre su lomo | El pulpo dormido, enroscado |
   | --- | --- | --- | --- |
   | ![esfera](../screenshots/s1-t40-esfera-arboles.jpg) | ![anaconda](../screenshots/s1-t40-anaconda-cabeza-globo.jpg) | ![lomo](../screenshots/s1-t40-andando-lomo-anaconda.jpg) | ![pulpo](../screenshots/s1-t40-pulpo-enroscado.jpg) |
+
+### Lista del 2026-12-09 (noche): los marinos fuera del globo, por las orillas y a la cima bajo el agua (T41)
+
+Decisión D29 de [plan-2026-12-09b.md](../plan-2026-12-09b.md): «quitases a los animales marinos del globo de agua y en su
+lugar se paseen por las orillas de los casquetes e islas y que suban por el edificio-casa para llegar a la cima bajo el
+agua, donde se colocaría su mejor comida». Y D6 (2026-12-08): salen a respirar y saltan. Código: `data/site.ts` (`NESTS`,
+`DELFINES`, `orillas`, `junto`), `data/layout.ts` (`aquarium` ya sin animales, `dolphins`), `data/viajes.ts`
+(`rutaOrillas`, `COMIDA_MARINA`, `ORILLA_M`, `CIMA_AGUA`, `sitioCimaMar`) y `application/wildlife.ts` (la cima).
+
+- **El globo, sin animales**: se fueron la familia de ballenas de arriba, los 8 delfines de su vientre y los 2 delfines
+  y 2 focas que subían y bajaban por su boquilla. Queda solo para el pulpo dormido, su huevo o la cabeza de la anaconda,
+  de uno en uno (T40). Se llama «El globo de agua». Prueba: `mapa.test.ts` (ningún animal en su área ni en su agua).
+- **Dónde viven ahora**: en el mar junto a la **orilla de dentro** de los casquetes y la isla (la que mira al mar del
+  centro), en la franja de agua entre el hielo y el pie del globo (su boquilla, de 112 m de radio, cubre casi todo el mar
+  del centro: quien saliera a respirar o saltara allí estaría dentro del globo). Cada familia a su distancia del hielo
+  (ballenas 30–60 m, orca 30, delfines 20–32, focas 12, morsas 14–20; nuestro): las jorobadas junto a Norte (120°) y Sur
+  (275°), la orca junto a Sur (285°, cerca de una familia de focas, a la que caza), dos manadas de delfines (Este e isla),
+  tres familias de focas y dos de morsas. Prueba: su territorio y su cuerpo, ni en el hielo ni bajo el pie del globo.
+- **Su paseo diario por las orillas** (`rutaOrillas`): una vez al día del santuario, cada familia va a uno de dos
+  edificios-árbol (a unos 70° de su casa, por turnos, como los terrestres): sigue la **orilla de dentro** a una distancia
+  fija del hielo (`ORILLA_M`: ballena 24 m, orca 16, delfín 12, foca y morsa 6; sortea los salientes de la orilla dos
+  grados a cada lado), sale por el canal abierto más cercano al árbol, sigue la **orilla de fuera** hasta el ángulo del
+  árbol, va hasta su base, baja bajo el casco (a −10 m: el casco cala 3 m), sube por el eje del tronco y llega a su sitio
+  en la cima bajo el agua. Come cuatro minutos y vuelve por el mismo camino. En el mar bucea, sale a respirar y salta
+  como antes (T28: `BUCEO`, con sus tiempos reales). Al menos el 60 % de su camino por el mar va a menos de 40 m del
+  hielo; ni un metro por el hielo ni por el globo (`viajes.test.ts`, metro a metro).
+- **La cima bajo el agua** (`CIMA_AGUA`): el agua del tronco llega a medio metro del techo (`layout.ts`, desde T28), así
+  que la cima de cada edificio-árbol ya era agua: una sala de 30 × 30 m bajo el techo (y bajo la cima de castillos donde
+  la hay). No hizo falta construir nada. Su mejor comida flota a 7 m bajo la superficie, bajo el vientre de quien la come
+  (agua mágica, como el resto del árbol): un enjambre de kril, una red de austromerluzas, calamares y peces, un banco de
+  peces de plata, una red de almejas (modelos `comida-*` nuevos del grupo `comida-favorita`, con su fuente). Un sitio
+  por especie que va a ese árbol (`sitioCimaMar`). Sube a respirar a la superficie, en el palmo de aire bajo el techo
+  (real: la ballena respira con solo el espiráculo fuera); allí no salta. La familia come en corro alrededor de la comida
+  si cabe en el tronco; si no (las jorobadas), una encima y otra debajo de la madre.
+- **Qué come cada uno** (`COMIDA_MARINA`, real): la jorobada, **kril antártico** (las del Antártico comen casi solo
+  *Euphausia superba*: Nowacek et al. 2011, PLoS ONE 6:e19173); la orca, **austromerluza antártica** (*Dissostichus
+  mawsoni*, la de las orcas del tipo C: Pitman & Ensor 2003, J Cetacean Res Manage 5:131); el delfín mular, **peces y
+  calamares** (ADW, *Tursiops truncatus*); la foca de Weddell, **peces de plata** (*Pleuragramma antarcticum*, su presa
+  principal en verano: Plötz 1986, Polar Biol 6:97); la morsa, **almejas** (*Mya*, *Serripes*, *Macoma*: Fay 1982).
+- **Quién cabe por el tronco**: todos. El tronco mide 30 m de lado (`TRUNK_HALF`, hecho para el submarino); la jorobada
+  adulta, la mayor (15 m de largo, 3 de grueso), sube por su eje con 7,5 m libres a cada lado y entra por debajo del casco,
+  donde el mar tiene 28 m bajo la raíz para girar. La prueba lo mide para cada familia: su cuerpo dentro del tronco en
+  cada metro por encima de la raíz. Una jorobada de récord (17 m) también cabría. Lo que no cabe es un corro de jorobadas:
+  comen una encima de otra.
+- **Queda**: los marinos suben por el tronco en horizontal (las figuras no se inclinan: haría falta cabeceo en el dibujo);
+  en la orilla de fuera pasan junto al costado sumergido de la anaconda (su cuerpo de 160 m ocupa el anillo); los
+  pingüinos y las focas que suben y bajan por cada tronco (de antes) siguen igual.
+
+  | Una jorobada salta en la orilla de fuera de la isla | Las orcas comen austromerluza en la cima, bajo el agua | Las jorobadas comen kril bajo el techo del tronco |
+  | --- | --- | --- |
+  | ![salto](../screenshots/s1-t41-ballena-salta-orilla.jpg) | ![orcas](../screenshots/s1-t41-orcas-cima-bajo-agua.jpg) | ![ballenas](../screenshots/s1-t41-ballenas-kril-cima.jpg) |
 
 ### Lista del 2026-12-08: los viajes de los animales y las madres que defienden (T28)
 
@@ -467,7 +518,7 @@ especial que es su favorita y les mantiene muy saludables». «Que las madres de
 bucear y respirar), `data/viajes.ts` (los datos con fuente y los caminos), `application/wildlife.ts` (los mueve),
 `data/conductas-escena.ts` (las acciones de la galería en escena) y la defensa en `fauna` ([fauna.md](fauna.md)).
 
-- **Los marinos dan la vuelta al gran círculo**: cada familia de ballenas, orcas, delfines, focas y morsas sale una vez
+- **Los marinos dan la vuelta al gran círculo** (desde T41 ya no: van por las orillas a la cima bajo el agua, ver la lista del 2026-12-09, noche): cada familia de ballenas, orcas, delfines, focas y morsas sale una vez
   por día del santuario (una hora) de su casa (el mar del centro o el globo: baja por el eje de su boquilla), sale por
   el canal abierto más cercano entre los casquetes (`CANALES`: 13,5°, 57,5°, 123° y 315,5°, calculados), da una vuelta
   entera al anillo de la anaconda (`ANILLO_ANACONDA`, unos 2 km, la mitad en un sentido y la mitad en el otro) y vuelve.

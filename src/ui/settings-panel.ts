@@ -80,7 +80,7 @@ const ROWS: readonly Row[] = [
   {
     key: "pulpoMinutes",
     label: "Huevo de pulpo",
-    help: "Santuario 1: cuánto tarda en nacer el pulpo del globo de las ballenas, pasando por sus estadios. Para verlo, 1 o 3 minutos; como sería en el juego, 2 horas",
+    help: "Santuario 1: cuánto tarda en nacer el pulpo del globo de agua, pasando por sus estadios. Para verlo, 1 o 3 minutos; como sería en el juego, 2 horas",
     value: (s) => (s.pulpoMinutes === "120" ? "2 horas" : `${s.pulpoMinutes} min`),
     next: (s) => PULPO_MINUTES[(PULPO_MINUTES.indexOf(s.pulpoMinutes) + 1) % PULPO_MINUTES.length]!,
   },

@@ -165,6 +165,7 @@ import { BridgeRoom } from "./bridge";
 import { flightDeckSeats } from "./flight-deck-seats";
 import { DockCamera } from "./ui/dock-camera";
 import { settings } from "./ui/settings-store";
+import { GrimorioJugadora } from "./grimorio-jugadora";
 import { SettingsPanel } from "./ui/settings-panel";
 import { GamePad } from "./ui/game-pad";
 import { TaskBoard } from "./ui/task-board";
@@ -1533,14 +1534,40 @@ const areasWindow = new AreasWindow(root, {
 RootMenu.global({ className: "areas-btn", icon: ICON.areas, label: "Mapa", window: "areas", order: 2, pad: true }, () => areasWindow.open()).show(true);
 // The Switch pad of every scene she moves in (the Starship's decks, the station, the LM's cabin: ui/game-pad.ts): «−»
 // opens Áreas and home the general settings, as in the sanctuaries; each scene adds its zoom, Tareas («+») and Vista.
-GamePad.share({
-  areas: () => areasWindow.open(),
-  home: () => {
-    if (settingsPanel.visible) return settingsPanel.close();
-    settingsFrom = "mando";
-    settingsPanel.open("Botón de inicio del mando");
-  },
+/**
+ * T45 (D35): the grimorio magnate in space too. With the start screen's setting, the pad of every scene she moves in
+ * (the Starship's decks, the station, the LM's cabin) has her grimorio with every spell that exists; each still asks for
+ * its own: no sea for the elementals, no room to grow in a ship, and in zero g she already floats («Volar»). Without it
+ * the ships have no grimorio (grimorio.md). Its effects are said, not drawn (each room is its own scene).
+ */
+const sayEspacio = (t: string, sec = 4): void => {
+  if (cabin.active) cabin.say(t, sec);
+  else if (bridge.active) bridge.say(t, sec);
+  else if (starship?.active) starship.say(t, sec);
+  else if (stationInside.active) stationInside.say(t, sec);
+  else flash(t, sec);
+};
+const grimorioEspacio = new GrimorioJugadora(new THREE.Group(), {
+  say: sayEspacio,
+  estrecho: () => true,
+  libre: () => true,
+  sinVuelo: "en ingravidez ya flotas: aquí no hace falta volar",
+  magnate: () => settings.value.grimorioMagnate,
 });
+function sharePad(): void {
+  GamePad.share({
+    areas: () => areasWindow.open(),
+    home: () => {
+      if (settingsPanel.visible) return settingsPanel.close();
+      settingsFrom = "mando";
+      settingsPanel.open("Botón de inicio del mando");
+    },
+    ...(settings.value.grimorioMagnate ? { grimorio: grimorioEspacio.pad() } : {}),
+  });
+}
+sharePad();
+// Switched in the general settings: the next scene she enters takes the pad with it (or without it).
+settings.onChange(() => sharePad());
 // «Panel»: the card of the machine or area she is at shows only from the menu (reglas.md §5.8).
 const machinePanel = new MachinePanel(root);
 
@@ -1683,6 +1710,7 @@ let firstFrame = true;
 renderer.setAnimationLoop((now) => {
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
+  grimorioEspacio.frame(dt, { x: 0, y: 0, z: 0 });
   if (firstFrame) {
     // Load time to the first interactive frame (read by the experience suite).
     firstFrame = false;

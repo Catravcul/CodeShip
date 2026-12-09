@@ -620,3 +620,26 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `codeshipS3.abeja.k = 13 / 19` (pupa), `putAt(9000, 0, 8361)` y mirar al centro (el panal desde el túnel sur);
   `abeja.abejas = [{ n: 1, nacido: 0, lecciones: [] }]` con `setHour(23)` (duerme en el panal) o `setHour(13)` (en el cedro).
 - **Procesos:** ninguno corriendo (vite 5216 parado).
+
+## Relevo 2026-12-09 — T45 grimorio-magnate (D35, PR #PRNUM)
+
+- **Rama / worktree:** `grimorio-magnate` en `../codeship-grimorio-magnate`, PR #PRNUM hacia `integracion`, sin fusionar.
+- **Fuente:** Cold Sanctuary no dice literalmente «todo hechizo que exista está en su grimorio», pero sí que la Magnate
+  «conoce todos los hechizos» (`jornada-y-rotacion.md`), «lo sabe todo» (`grimorio-y-marchas.md`, J31) y que el Grimorio
+  muestra «todos los hechizos existentes» (`mandos-tactiles.md` §5); volar: «moverse = piernas o levitación». Citado en
+  [grimorio.md](design/grimorio.md) §El grimorio magnate.
+- **Hecho:** `Grimorio.magnate` (conoce todo el catálogo; la partida guarda solo lo aprendido); el ajuste en la portada
+  (`ui/settings-magnate.ts`, debajo de las tarjetas) y en los ajustes generales (`GameSettings.grimorioMagnate`; una
+  partida cargada no lo cambia: `withMagnate` en `boot.ts`, `SettingsStore.load`). 29 hechizos; `hechizos.test.ts`
+  prueba que ninguno queda fuera del catálogo. **Volar** (`VOLAR`, `magia/domain/vuelo.ts`): despega / aterriza / apaga
+  el control gravitatorio; fuera ZR «Gravedad» del 3; la recepción del 3 lo enseña con la talla. En el 1 se vuela con el
+  magnate (el mismo `GravityControl`, bloque «T45» de `sanctuary-one.ts`); en las naves el grimorio sale solo con el
+  magnate (`GamePad.share` en `main.ts`; Volar: «en ingravidez ya flotas»).
+- **Cambios mínimos fuera de lo mío:** `boot.ts` (una línea), `main.ts` (el grimorio del espacio), `sanctuary-one.ts`
+  (vuelo y magnate), `settings/domain/settings.ts` (el campo), `start-screen.ts/.css` (el interruptor).
+- **Para Berón:** ¿quién enseña a volar en el 1 (hoy solo con el magnate)? ¿Lo enseña la recepción del 3 o mejor el
+  puesto 6 (vuelo parabólico)? Los hechizos de los poderosos y los elementales llevan una estrella de icono.
+- **Cómo seguir:** `npx vitest run src/modules/magia src/modules/settings`; en vivo, el interruptor `.ss-magnate` de la
+  portada, `codeshipS3.grimorio.lanzar("volar")` / `codeshipS3.grav`, `codeshipS1.grimorio.lanzar("volar")` /
+  `codeshipS1.grav`; en el espacio `codeship.cabin.enter("acople")` y H.
+- **Procesos:** ninguno corriendo (vite 5220 parado).

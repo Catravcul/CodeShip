@@ -3,6 +3,7 @@ import { Grimorio, NO_SE_PUEDE, ritmoDelCuerpo, type Hechizo } from "@modules/ma
 import { HECHIZOS, TALLA } from "@modules/magia/data/hechizos";
 import { AIRE_FUENTE, EFECTO_DUELO_TEXTO, EfectosActivos, aireA, revelados, type Cuida, type EfectoDuelo, type Ser } from "@modules/magia/domain/efectos";
 import { NO_SEGURO_TEXTO, type Lanzador, type Mar } from "@modules/magia/domain/elementales";
+import type { AccionVolar } from "@modules/magia/domain/vuelo";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { HechizoEfectos, colorHechizo } from "./adapters/three/hechizo-efecto";
 import { HechizoMarcas } from "./adapters/three/hechizo-marcas";
@@ -52,6 +53,14 @@ export interface GrimorioEntorno {
   mar?(): Mar | undefined;
   /** T31: hacia dónde mira (la cámara): adelante (−sin, −cos) y arriba. */
   mirada?(): { readonly rumbo: number; readonly inclinacion: number };
+  /**
+   * T45 (D35): volar con el control gravitatorio de la escena. `accion`, lo que haría lanzarlo ahora
+   * (magia/domain/vuelo.ts); `hacer`, hacerlo (un texto si no se puede). Sin él, aquí no se vuela (`sinVuelo` dice por qué).
+   */
+  volar?: { accion(): AccionVolar; hacer(a: AccionVolar): string | undefined };
+  readonly sinVuelo?: string;
+  /** T45 (D35): ¿el grimorio magnate está puesto (el ajuste de la portada)? Se mira cada fotograma. */
+  magnate?(): boolean;
 }
 
 const pct = (v: number) => `${Math.round(v * 100)} %`;
@@ -81,6 +90,7 @@ export class GrimorioJugadora {
     guardado?: unknown,
   ) {
     this.g = Grimorio.restore(guardado, HECHIZOS);
+    this.g.magnate = e.magnate?.() ?? false;
     this.efectos = new HechizoEfectos(scene);
     this.marcas = new HechizoMarcas(scene);
     this.elementales = new ElementalesVista(scene);
@@ -107,6 +117,7 @@ export class GrimorioJugadora {
       return false;
     }
     if (h.mundo?.tipo === "elemental") return this.elemental(h);
+    if (h.mundo?.tipo === "volar") return this.volar(h);
     const r = this.g.lanzar(id);
     if (!r.ok) {
       this.e.say(`«${h.nombre}»: ${NO_SE_PUEDE[r.por]}${r.por === "enfriandose" ? ` (${Math.ceil(this.g.falta(id))} s)` : ""}`, 2.5);
@@ -192,6 +203,42 @@ export class GrimorioJugadora {
     return true;
   }
 
+  /**
+   * T45 (D35): volar. Despegar paga su energía y se enfría; aterrizar o apagarlo no cuesta nada (que nunca se quede
+   * en el aire sin energía para bajar).
+   */
+  private volar(h: Hechizo): boolean {
+    const v = this.e.volar;
+    if (!v) {
+      this.e.say(`«${h.nombre}»: ${this.e.sinVuelo ?? "aquí no se vuela"}`, 3);
+      return false;
+    }
+    const a = v.accion();
+    if (a === "despegar") {
+      const por = this.g.porQueNo(h.id);
+      if (por) {
+        this.e.say(`«${h.nombre}»: ${NO_SE_PUEDE[por]}${por === "enfriandose" ? ` (${Math.ceil(this.g.falta(h.id))} s)` : ""}`, 2.5);
+        return false;
+      }
+    }
+    const no = v.hacer(a);
+    if (no) {
+      this.e.say(`«${h.nombre}»: ${no}`, 3);
+      return false;
+    }
+    if (a === "despegar") this.g.lanzar(h.id);
+    this.empezar(h.id, h.duracionS);
+    this.e.say(
+      a === "despegar"
+        ? `«${h.nombre}»: en vuelo. A sube, X baja, B acelera, L y R la marcha; acércate a una pared o un techo para posarte. Lánzalo otra vez para aterrizar`
+        : a === "aterrizar"
+          ? `«${h.nombre}»: bajas hasta posarte; allí se apaga tu control gravitatorio`
+          : `«${h.nombre}»: control gravitatorio apagado; vuelve la gravedad de siempre`,
+      4,
+    );
+    return true;
+  }
+
   /** Ella como lanzadora: sus manos (a la altura de los hombros, delante) y hacia donde mira. */
   lanzador(): Lanzador {
     const m = this.e.mirada?.() ?? { rumbo: 0, inclinacion: 0 };
@@ -218,7 +265,17 @@ export class GrimorioJugadora {
       estado: (id) => ({ fraccion: this.g.fraccion(id), falta: this.g.falta(id), listo: !this.g.porQueNo(id) }),
       energia: () => this.g.energia,
       lanzar: (id) => void this.lanzar(id),
-      abierto: (on) => this.e.say(on ? (this.g.conocidos.length ? "Grimorio: tus hechizos, a la derecha" : "Grimorio vacío: aún no conoces hechizos") : "Mando: vuelven tus botones", 2),
+      abierto: (on) =>
+        this.e.say(
+          on
+            ? this.g.magnate
+              ? `Grimorio magnate: los ${this.g.conocidos.length} hechizos que existen, a la derecha (◀ ▶ pasan la página)`
+              : this.g.conocidos.length
+                ? "Grimorio: tus hechizos, a la derecha"
+                : "Grimorio vacío: aún no conoces hechizos"
+            : "Mando: vuelven tus botones",
+          2.5,
+        ),
     };
   }
 
@@ -254,6 +311,7 @@ export class GrimorioJugadora {
   frame(dt: number, p: { x: number; y: number; z: number }): void {
     this.reloj += dt;
     this.pies = { x: p.x, y: p.y, z: p.z };
+    this.g.magnate = this.e.magnate?.() ?? false;
     this.g.tick(dt, this.e.cuerpo ? ritmoDelCuerpo(this.e.cuerpo.satiety) : 1);
     this.activos.tick(dt);
     // Crecida y en un sitio estrecho: el hechizo la devuelve sola a su tamaño (sin coste), como a los insectos.

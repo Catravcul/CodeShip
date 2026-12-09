@@ -24,7 +24,7 @@ marchas; el avispón crece con su hechizo de talla al salir de su puesto](../scr
   energía), `lanzar`, `falta`/`fraccion` (el enfriamiento), `snapshot`/`restore`/`legible` (la partida). Puro y
   determinista; pruebas en `grimorio.test.ts`.
 - `domain/talla.ts`: el hechizo de talla como regla (abajo).
-- `data/hechizos.ts` (`HECHIZOS`): la **Talla** y los **17 hechizos de los insectos encargados** (T21; antes sueltos en
+- `data/hechizos.ts` (`HECHIZOS`): la **Talla**, **Volar** (T45) y los **17 hechizos de los insectos encargados** (T21; antes sueltos en
   `aerial-sanctuary/data/encargados.ts`, que ahora los toma de aquí con `hechizoQueEnsena`). Cada uno con id, nombre,
   efecto, coste, enfriamiento, animación, quién lo enseña, santuario e inspiración. El duelo amistoso
   ([duelo-amistoso.md](duelo-amistoso.md)) usa el de cada insecto como su ataque de hechizo, sin cambiar su interfaz.
@@ -32,6 +32,7 @@ marchas; el avispón crece con su hechizo de talla al salir de su puesto](../scr
 | Hechizo | Coste | Enfriamiento | Animación | Lo enseña |
 | --- | --- | --- | --- | --- |
 | Talla | 0,25 | 8 s | 1,5 s | la recepción del santuario 3 (ella lo sabe al llegar) |
+| Volar (T45) | 0,15 al despegar (aterrizar, gratis) | 2 s | 1 s | la recepción del santuario 3, con la talla (los humanos del 3 vuelan) |
 | Los 17 de los insectos (Centinela, Resorte, Brazo raptor…; la tabla de [santuario3-puestos.md](santuario3-puestos.md) «Encargados») | 0,3 | 20 s | 1,2 s | cada insecto, al quedar vinculado en su duelo |
 
 ## El hechizo de talla
@@ -69,8 +70,8 @@ En el mando compartido ([ux-acciones.md](ux-acciones.md) «El grimorio», [regla
 abajo en el centro, entre los dos joysticks, tecla **H**. Abierto, los ocho botones de la derecha son los hechizos que
 conoce (icono, nombre, enfriamiento con los segundos, tecla 1–8; ◀ ▶ pasan la página si hay más de ocho); los joysticks
 siguen moviéndola y mirando, y la izquierda sigue igual. Lo tiene quien pasa `grimorio` a `GamePad.use`: los santuarios
-3 (con sus hechizos) y 1 (aún vacío: «Grimorio vacío: aún no conoces hechizos»); el duelo, el microcosmos y las naves
-no. Se cierra solo al cambiar de escena (un duelo, un reto, salir).
+3 (con sus hechizos) y 1 (los de los poderosos; vacío: «Grimorio vacío: aún no conoces hechizos»); con el grimorio
+magnate también las salas a pie de las naves (T45, `GamePad.share` en `main.ts`); el microcosmos no. Se cierra solo al cambiar de escena (un duelo, un reto, salir).
 
 **Lanzar** un hechizo enseña su efecto alrededor de ella y **hace lo suyo** en el mundo o en el duelo (abajo, T31).
 
@@ -95,6 +96,7 @@ verdad la especie que lo enseña. Ficción (los números, nuestros), salvo lo qu
 | cuerpo | 15–20 s andando o nadando más deprisa (`FreeWalk.move` `boost`; el mayor de los activos, no se multiplican) | Resorte (andar ×1,6), Viento en los cercos (×1,3), Halterio (×1,4 y nadar ×1,2), Seis manos (×1,3 y ×1,3), Hilo de seda (nadar ×1,5), Chorro de ninfa (×2), Cernirse (×1,6) |
 | talla | crecer o volver a su tamaño (arriba) | Talla |
 | elemental | un elemental, solo en el aire sobre el mar (abajo) | Fuego, Agua, Aire, Tierra |
+| volar | enciende el control gravitatorio y despega; otra vez, aterriza (abajo, T45) | Volar |
 
 **En el duelo amistoso** ([duelo-amistoso.md](duelo-amistoso.md) §Hechizos): el mismo conmutador del grimorio en el mando
 del duelo (`GrimorioJugadora.padDuelo`); cada hechizo, una respuesta mágica que se lanza en cualquier momento, también con
@@ -104,7 +106,7 @@ un ataque en el aire, y que paga la energía mágica:
 | --- | --- |
 | presagio (los tres siguientes ataques avisan ×1,6; el que carga, +60 % de su aviso) | Lectura del cuerpo, Rumbo de la danza, Centinela, Viento en los cercos, Rastro, Bigotes de morsa, Eco de orca |
 | escudo (los dos siguientes golpes que entran, al 25 %) | Talla, Pelo de abejorro, Fuerza de escarabajo, Halterio, Tierra |
-| esquiva (aparta el ataque que viene, o el siguiente que llegue sin respuesta) | Resorte, Chorro de ninfa, Cernirse, Aire |
+| esquiva (aparta el ataque que viene, o el siguiente que llegue sin respuesta) | Resorte, Chorro de ninfa, Cernirse, Aire, Volar |
 | calma (excitación −0,3, frustración −0,25) | Abrigo del grupo, Hilo de seda, Olfato del oso, Agua |
 | vínculo (+0,15) | Cuerda de hormigas, Canto lejano, Aullido de la manada |
 | descarga (un juego de luz que caza: el doble de un juego) | Brazo raptor, Seis manos, Fuego |
@@ -153,6 +155,57 @@ ensenar(grimorioDelMaestro, grimorioDelAlumno, "tierra");  // "aprendido" | "ya-
 `elementales.vivos` da los que están en el aire (`ElementalVivo`: `fase` nace/vuela/abierto/fin, `pos`, `radio`, `caida`).
 Para que la jugadora los aprenda: `grimorio.aprender("fuego")` (en el santuario 3, `codeshipS3.grimorio.aprender`).
 
+## El grimorio magnate (T45, D35)
+
+> «Actívame el grimorio magnate; me parece que está escrito en los docs de Cold Sanctuary que todo hechizo que se cree o
+> exista debe estar disponible en su grimorio (de modo que yo también los tendría; lo puedes crear como un ajuste de la
+> página portada) en todos los santuarios, para poder usar todos los hechizos. Volar es un hechizo: ahora mismo parece un
+> mando específico del santuario 3 y no es así, se debe lanzar desde el grimorio.» (Berón, 2026-12-09 18:19)
+
+![El ajuste «Grimorio magnate» en la portada](../screenshots/t45-portada-magnate.jpg)
+![Las cuatro páginas del grimorio magnate abierto en el santuario 3: los 29 hechizos](../screenshots/t45-grimorio-magnate.jpg)
+![Volando en el santuario 3 tras lanzar «Volar» (x6, A «Subir», X «Bajar»; ZR ya apagado)](../screenshots/t45-volar-hechizo.jpg)
+
+**Lo que dice Cold Sanctuary** (`videnacry/Cold-Sanctuary`, leído el 2026-12-09; no hay una frase literal «todo hechizo
+que exista está en su grimorio», pero sí lo mismo por partes):
+
+| Fuente | Qué dice |
+| --- | --- |
+| `docs/sistemas/jornada-y-rotacion.md` §Jornada | «la **Magnate** (que conoce todos los hechizos, también teletransportarse) aparece de pronto delante de él» |
+| `docs/sistemas/grimorio-y-marchas.md` §Pendiente | quién enseña la talla: «de quien la sepa (la Magnate lo sabe todo)» |
+| `docs/reglas/manual-de-diseno.md` J31 | «todos acaban sabiéndolo todo, y mientras tanto la obligatoria la cubre la Magnate, que lo sabe todo» |
+| `docs/sistemas/mandos-tactiles.md` §5 | Berón, 2026-11-20: «agregamos el botón de grimorio, debe mostrar una modal con **todos los hechizos existentes**» (los no aprendidos, apagados) |
+| `docs/sistemas/capabilities-and-embodiment.md` | «moverse = piernas **o levitación**»: cada hechizo con su vía del cuerpo o del grimorio (volar, la mágica) |
+| `docs/personajes/magnate.md` §4 | sus hechizos son supremos; estado «infinito» |
+
+**Qué hace** (ficción): un ajuste de la **portada** («Grimorio magnate», debajo de las tarjetas de los santuarios;
+`ui/settings-magnate.ts`), guardado en este navegador (`GameSettings.grimorioMagnate`, también en los ajustes generales).
+Con él, el grimorio de la jugadora (`Grimorio.magnate`) **conoce todo hechizo del catálogo** sin aprenderlo, en todos
+los santuarios y en el espacio. Cada hechizo sigue pidiendo lo suyo: energía y enfriamiento; los elementales, solo en el
+aire sobre el mar; la talla, donde cabe (en el 1 y en las naves, nunca); volar, donde hay control gravitatorio (en el 1 y
+el 3; en el espacio ya flota). La partida guarda solo lo aprendido: al quitarlo vuelve a sus hechizos. Una partida
+cargada no cambia el ajuste (`withMagnate` en `boot.ts`, `SettingsStore.load`).
+
+**Todo hechizo nuevo entra solo**: el grimorio magnate es el catálogo entero (`HECHIZOS`), hoy **29**: Talla, Volar, los
+17 de los insectos, los 6 de los poderosos y los 4 elementales. `hechizos.test.ts` lo garantiza: todo hechizo que exporta
+el catálogo (suelto o en lista) está en `HECHIZOS`, los de los encargados, los poderosos y los elementales también, y
+**ningún archivo de `src` define un `Hechizo` fuera de `magia/data/hechizos.ts`**.
+
+En el espacio (`main.ts`) el grimorio solo sale con el magnate (las naves no tienen magia); sus efectos se dicen, no se
+dibujan (cada sala es su propia escena).
+
+## Volar (T45)
+
+`magia/domain/vuelo.ts` (`alLanzarVolar`, `aterrizado`, con pruebas): sin el control, lanzarlo **despega** (enciende el
+control gravitatorio y sale hacia arriba, del suelo o del agua); volando o en una pared, **aterriza** (baja recto, se
+suelta de las paredes, y al posarse en un suelo o en el agua se apaga solo: «Has aterrizado»); posada con el control
+encendido, lo **apaga**. Mientras está encendido todo es como en [gravedad-s3.md](gravedad-s3.md): A despega otra vez,
+A/X suben y bajan, B acelera, L/R la marcha, y andando contra una pared sube por ella. Se quitó el botón ZR «Gravedad»
+del mando del 3 (su hueco queda apagado; la disposición del mando no cambia). **Quién vuela**: en el 3, ella desde la
+recepción (los humanos del 3 vuelan con su control gravitatorio; también una partida vieja lo aprende al cargarse); en el
+1, solo con el grimorio magnate (allí nadie lo enseña aún); sin el hechizo, nadie vuela por su cuenta. Las alfombras y
+los helicópteros siguen siendo transporte, no hechizo. Ningún recorrido PX usaba el ZR.
+
 ## Se guarda
 
 En la partida del santuario 3 (`AerialState.grimorio`, `saves/domain/aerial-state.ts`): los hechizos que conoce y su
@@ -167,5 +220,8 @@ energía. Una partida de antes del grimorio aprende al cargarse los hechizos de 
 - La energía mágica en julios y elementos, como en Cold Sanctuary (hoy, una reserva de 0 a 1 que llena el tiempo al ritmo
   de lo saciada que está).
 - Que un elemental toque algo (encender, apagar, mover): hoy solo se ve, y solo sobre el mar.
-- Un grimorio común a todas las partidas de los santuarios (hoy, el de cada nivel).
+- Un grimorio común a todas las partidas de los santuarios (hoy, el de cada nivel; el magnate es común a todos).
+- Iconos propios de los hechizos de los poderosos y los elementales (hoy, una estrella).
+- En el 1, que alguien enseñe a volar (hoy, solo con el grimorio magnate); ¿o se aprende en el 3 con el puesto 6, el
+  vuelo parabólico?
 - La talla de la jugadora: su paso y sus choques a su nueva talla.

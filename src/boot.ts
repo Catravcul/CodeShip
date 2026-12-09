@@ -6,6 +6,7 @@ import { AERIAL_LEVEL, aerialOpens } from "@modules/saves/domain/aerial-state";
 import { TERRESTRE_LEVEL, terrestreOpens } from "@modules/saves/domain/terrestre-state";
 import { showLoading } from "./ui/loading-screen";
 import { StartScreen } from "./ui/start-screen";
+import { withMagnate } from "./ui/settings-magnate";
 
 /**
  * The page's entry: the start screen first, on every load (Berón, 2026-11-18; docs/design/santuario3-iniciacion.md
@@ -22,7 +23,8 @@ function restoreSettings(slot: SaveSlot): void {
   if (!isRecord(s)) return;
   try {
     if (typeof s.ajustes === "string") {
-      localStorage.setItem("codeship.ajustes", s.ajustes);
+      // The grimorio magnate is the start screen's (D35): the kept game's settings do not change it.
+      localStorage.setItem("codeship.ajustes", withMagnate(s.ajustes));
       // The challenge view (HUD or panel) keeps its own key too (duel-view.ts).
       const view = (JSON.parse(s.ajustes) as { challengeView?: unknown }).challengeView;
       if (view === "hud" || view === "panel") localStorage.setItem("codeship.retos-ui", view === "hud" ? "compacta" : "panel");

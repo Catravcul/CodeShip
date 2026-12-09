@@ -83,6 +83,7 @@ import { ICON } from "./ui/icons";
 import { MachinePanel } from "./ui/machine-panel";
 import { GamePad } from "./ui/game-pad";
 import { GrimorioJugadora, marDeMundo } from "./grimorio-jugadora";
+import { alLanzarVolar, aterrizado, type AccionVolar } from "@modules/magia/domain/vuelo";
 import { gearMoves, runButton, showGears } from "./ui/gear-pad";
 import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
 import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
@@ -1682,11 +1683,16 @@ const grimorio = new GrimorioJugadora(
     nivelDelMar: SEA_Y,
     mar: () => (inHall(body.x, body.z) ? undefined : marDeMundo((x, z) => worldAt(x, z), SEA_Y, inHall)),
     mirada: () => ({ rumbo: yaw, inclinacion: pitch }),
+    // T45 (D35): flying is a spell («Volar»), with the gravity control of this scene; and the grimorio magnate.
+    volar: { accion: () => volarAqui.accion(), hacer: (a) => volarAqui.hacer(a) },
+    magnate: () => settings.value.grimorioMagnate,
   },
   (playSession().resume?.state as AerialState | undefined)?.grimorio,
 );
-// In sanctuary 3 there is magic (Berón 14:57): the reception teaches her the spell of size; each insect bonded, its own.
+// In sanctuary 3 there is magic (Berón 14:57): the reception teaches her the spell of size and to fly (T45, D35: the
+// humans of sanctuary 3 fly with their gravity control, now a spell); each insect bonded, its own.
 grimorio.aprender("talla");
+grimorio.aprender("volar");
 grimorio.g.alAprender = () => autoSave.mark("reto");
 
 // --- The Switch controls (ui/game-pad.ts): the same as sanctuary 1; «+» is Misiones (Tareas stays in the menu) ------
@@ -1723,25 +1729,47 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
     { ...runButton("suelo"), run: () => refreshPad() },
     // Flying or running, ◀ ▶ change the gear (x1, x3, x6, x9: gravedad-s3.md, ui/gear-pad.ts); else they are free.
     ...gearMoves((dir) => shiftGear(dir)),
-    { letter: "ZR", label: "Gravedad", aria: "Control gravitatorio: andar por paredes y techos, y volar", toggle: true, key: "KeyG", run: (on) => setGravity(on) },
+    // T45 (D35): no ZR «Gravedad» any more: flying is a spell, cast from the grimorio («Volar»).
   ],
 };
 const pad = GamePad.use(root, "santuario-3", padSetup);
 let climbCheck = 0;
 
-/** The gravity control on or off (ZR): off on a wall or in the air, she falls. */
-function setGravity(on: boolean): void {
+/**
+ * The gravity control on or off (the spell «Volar», T45; the tests' `gravity`): off on a wall or in the air, she falls.
+ * `quiet`: the spell says it itself.
+ */
+function setGravity(on: boolean, quiet = false): void {
   grav.toggle(on);
-  pad.set("ZR", on);
+  if (!on) aterrizando = false;
   if (!on && grav.state !== "suelo") {
     const top = grav.standingFloor(body.area);
     if (top) walk.climbed.push(top);
     handBack();
     body = walk.fallFrom(body);
-    say("Control gravitatorio apagado: la gravedad vuelve y cae", 3);
-  } else say(on ? "Control gravitatorio: anda contra una pared para subir por ella; A despega y vuela" : "Control gravitatorio apagado", 4);
+    if (!quiet) say("Control gravitatorio apagado: la gravedad vuelve y cae", 3);
+  } else if (!quiet) say(on ? "Control gravitatorio: anda contra una pared para subir por ella; A despega y vuela" : "Control gravitatorio apagado", 4);
   refreshPad();
 }
+/** Landing (the spell «Volar» cast again in the air or on a wall): down until she stands, then the control goes off. */
+let aterrizando = false;
+/** T45 (D35): the spell «Volar» in this scene (magia/domain/vuelo.ts): take off, land or switch the control off. */
+const volarAqui = {
+  accion: () => alLanzarVolar({ on: grav.on, estado: grav.state }),
+  hacer: (a: AccionVolar): string | undefined => {
+    if (a === "despegar") {
+      setGravity(true, true);
+      if (grav.takeOff(body, yaw)) return void refreshPad();
+      setGravity(false, true);
+      return "aquí no puedes despegar";
+    }
+    if (a === "apagar") return void setGravity(false, true);
+    aterrizando = true;
+    if (grav.state === "pared") grav.takeOff(body, yaw);
+    refreshPad();
+    return undefined;
+  },
+};
 /** Flying or running: one gear up or down (◀ ▶), shown over the moving stick (the same ladder: domain/gears.ts). */
 function shiftGear(dir: 1 | -1): void {
   if (grav.state === "vuelo") {
@@ -2004,10 +2032,16 @@ function frameFree(dt: number): void {
 /** A frame on a wall or in the air, with the gravity control (domain/gravity-control.ts). */
 function frameGrav(dt: number): void {
   const mv = walker.move();
-  const r = grav.step(dt, { forward: mv.forward, right: mv.right, yaw, up: gravUp, down: gravDown, fast: pad.isOn("B") });
+  // Landing (T45): straight down, pushed off a wall she lands on, until she stands (then the control goes off).
+  if (aterrizando && grav.state === "pared") grav.takeOff(body, yaw);
+  const r = grav.step(dt, { forward: mv.forward, right: mv.right, yaw, up: gravUp && !aterrizando, down: gravDown || aterrizando, fast: pad.isOn("B") });
   if (r.walk) {
     handBack();
     body = { ...r.walk.body, area: r.walk.body.area || body.area };
+    if (aterrizado({ aterrizando, estado: grav.state })) {
+      setGravity(false, true);
+      say("Has aterrizado: tu control gravitatorio se apaga", 3);
+    }
     return;
   }
   body = { x: r.at.x, y: r.at.y, z: r.at.z, motion: "gravedad", area: body.area };

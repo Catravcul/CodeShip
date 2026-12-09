@@ -10,6 +10,15 @@
 Todo esto es **ficción** (la habilidad de los humanos del santuario 3). Es una sola habilidad, el **control
 gravitatorio**, y volar es un subproducto de ella.
 
+**Volar es un hechizo (T45, D35, 2026-12-09)**: «Volar es un hechizo: ahora mismo parece un mando específico del
+santuario 3 y no es así, se debe lanzar desde el grimorio». Ya no hay ZR «Gravedad»: el control se enciende con el
+hechizo **«Volar»** del grimorio ([grimorio.md](grimorio.md) §Volar; `magia/domain/vuelo.ts`): lanzarlo lo enciende y
+despega; mientras está encendido, A vuelve a despegar y anda por paredes y techos como antes; **lanzarlo otra vez
+aterriza** (en el aire o en una pared, baja recto hasta posarse y allí se apaga; posada, lo apaga). Despegar cuesta 0,15
+de energía mágica; aterrizar no cuesta nada. En el 3 lo enseña la recepción al llegar (con la talla); en el santuario 1
+se vuela igual con el grimorio magnate (el mismo `GravityControl` sobre su mundo, sin techo); en el espacio, en 0 g, no
+hace falta. Las alfombras siguen siendo transporte, no hechizo. Abajo, donde dice «ZR», léase «el hechizo Volar».
+
 Código: `src/modules/aerial-sanctuary/domain/gravity-control.ts` (reglas puras, con pruebas en
 `gravity-control.test.ts`), `application/free-walk.ts` (`fallFrom`: soltarse en el aire), la escena en
 `src/aerial-sanctuary.ts` (`grav`, `frameGrav`, `frameCamera`, `setGravity`, `refreshPad`). La residencia: el piso de
@@ -19,8 +28,8 @@ los castillos (`data/campus.ts` `CAMPUS_IN_S1`, `data/pisos-pared.ts` `WALL_CROW
 
 | Estado | Cómo se entra | Qué hace el joystick y el mando |
 | --- | --- | --- |
-| **Apagado** (gravedad real) | ZR apagado | Andar, correr, saltar, trepar y nadar como siempre (`free-walk.ts`). Si se apaga en una pared o en el aire, **cae** al suelo o al agua de debajo |
-| **Suelo** (encendido, sobre un suelo o en el agua) | ZR «Gravedad» (tecla G) | Igual que apagado, pero **A dice «Volar»** y despega; andando contra algo más alto que un escalón, **sube a su cara**. **Desde el agua** (nadando o buceando, Berón 2026-12-07: «no se puede pasar a volar desde el nado») A despega igual: sube en vertical hasta tener los pies sobre la superficie y el agua no la vuelve a coger mientras sale (`takeOff`, `emergeTo`) |
+| **Apagado** (gravedad real) | Sin lanzar «Volar» | Andar, correr, saltar, trepar y nadar como siempre (`free-walk.ts`). Si se apaga en una pared o en el aire, **cae** al suelo o al agua de debajo |
+| **Suelo** (encendido, sobre un suelo o en el agua) | El hechizo «Volar» del grimorio (T45: despega al lanzarlo; posada, sigue encendido) | Igual que apagado, pero **A dice «Volar»** y despega; andando contra algo más alto que un escalón, **sube a su cara**. **Desde el agua** (nadando o buceando, Berón 2026-12-07: «no se puede pasar a volar desde el nado») A despega igual: sube en vertical hasta tener los pies sobre la superficie y el agua no la vuelve a coger mientras sale (`takeOff`, `emergeTo`) |
 | **Pared** (en una pared, un techo, la cara de un mueble) | Andar contra ella, o volar hasta ella | Su **abajo es la normal de esa superficie**: cuerpo, cámara y joystick giran con ella (transición suave, ~0,3 s). Anda por ella a su paso, sube y baja escalones de 0,6 m, pasa a lo que se cruza (pared → techo) y rodea los cantos de una caja; A la suelta (vuela) |
 | **Vuelo** | A desde el suelo o la pared; salir por el borde de una superficie | El joystick la lleva en horizontal hacia donde mira; **A (mantener) sube, X (mantener) baja**; **B «Acelerar»** (interruptor, como Correr en el suelo) multiplica la marcha por ~2,2; **L y R bajan y suben la marcha** (x1, x3, x6, x9; antes ◀ ▶). Se posa en la primera superficie que toca: en un suelo vuelve a andar; en una pared o un techo, a «Pared»; en el agua, nada |
 

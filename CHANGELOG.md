@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-09
 
+- **Grimorio magnate y volar como hechizo** (T45, D35): un ajuste de la portada, «Grimorio magnate», da a su grimorio
+  los 29 hechizos que existen (como la Magnate de Cold Sanctuary, que los conoce todos) en los santuarios 1 y 3 y en las
+  naves; uno nuevo entra solo (`hechizos.test.ts`). **Volar** es un hechizo del grimorio: lanzarlo despega con el control
+  gravitatorio y otra vez aterriza; fuera el ZR «Gravedad» del 3; en el 1 también se vuela con el magnate
+  ([grimorio.md](docs/design/grimorio.md)).
 - **CI de PX-46 y PX-51**: el orrery de luz de una estación de alfombras se apaga mientras ella la pisa (le giraba
   alrededor de la cabeza y tapaba el panal desde la estación de la compuerta sur; `santuario1.md` #59); el aterrizaje a
   mano de PX-46 frena según dónde se pararía (se pasaba 800 m del campus) y solo corrige con el cíclico fuera de los 8 m

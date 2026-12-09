@@ -8,6 +8,8 @@ const svg = (body: string) => `<svg viewBox="0 0 24 24" width="24" height="24" f
 export const SPELL_ICON: Readonly<Record<string, string>> = {
   /** A big figure and a small one, with an arrow between. */
   talla: svg('<circle cx="7" cy="5" r="2.2"/><path d="M7 8v8M4 11h6M5 21l2-5 2 5"/><circle cx="18" cy="13" r="1.4"/><path d="M18 15v4M16.5 21l1.5-2 1.5 2"/><path d="M11 9l4 3M15 9v3h-3"/>'),
+  /** T45: a figure flying up, with the lines of the air under her (the gravity control). */
+  volar: svg('<circle cx="15" cy="5" r="2"/><path d="M14 8l-4 6M10 14l-3 2M12 11l4 2M10 14l2 4"/><path d="M3 20h5M5 17h3M14 21h6"/>'),
   /** A heart line (the body read at a glance). */
   "lectura-del-cuerpo": svg('<path d="M2 12h4l2-5 3 10 2-6 2 3h7"/>'),
   /** A spring. */

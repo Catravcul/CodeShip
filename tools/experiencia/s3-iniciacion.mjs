@@ -323,14 +323,20 @@ export async function s3Iniciacion(j) {
     const wantYaw = d <= 32 && high ? 0 : Math.abs(r) < 0.12 ? 0 : r > 0 ? 1 : -1;
     if (yawAsk < wantYaw) await tapPad("Pedal izquierdo: morro a la izquierda");
     else if (yawAsk > wantYaw) await tapPad("Pedal derecho: morro a la derecha");
-    const fwdWant = Math.abs(r) > 0.45 || (!high && d > 8) ? 0 : d > 600 ? 8 : d > 250 ? 3 : d > 32 ? 1 : 0;
+    // The cyclic's speed by where she would stop: the rotor lags (3 s) and each tap is one step a turn of this loop
+    // (≈ 1 s on a phone), so from 8 steps (78 m/s) she flies ~1 km before hovering. Judged by the bare distance she
+    // overshot the campus by 800 m and spent the 7 minutes coming back (CI run 48259326472, 115 m short).
+    const dStop = d - Math.max(0, h.vFwd) * (3.5 + 1.2 * Math.max(0, h.ask.fwd));
+    const fwdWant = Math.abs(r) > 0.45 || (!high && d > 8) ? 0 : dStop > 600 ? 8 : dStop > 250 ? 3 : dStop > 32 ? 1 : 0;
     const fwdNow = h.ask.fwd;
     if (fwdNow < fwdWant) await tapPad("Cíclico adelante");
     else if (fwdNow > fwdWant) await tapPad("Cíclico atrás");
     // Hovering short of the pad: a nudge of cyclic, then level it again (a pilot's small corrections).
     // At any height clear of what stands round the deck (≥ 4 m over it): low down, a nudge is quicker than climbing back
     // up to come round again (CI run 46117242755 hovered 9 m off the centre, going up and down, until the time ran out).
-    if (h.y > dest.y + 4 && d > 6 && d <= 32 && !(h.ask.up < 0 && d < 9.5) && Math.hypot(h.vFwd, h.vSide) < 0.8 && h.ask.fwd === 0 && h.ask.side === 0) {
+    // Only outside the 8 m where the collective takes her down (below): nudging from 6 m held her at 7–8 m from the
+    // centre, never coming down, until the time ran out (a local run of CI run 48259326472's fix).
+    if (h.y > dest.y + 4 && d >= 8 && d <= 32 && !(h.ask.up < 0 && d < 9.5) && Math.hypot(h.vFwd, h.vSide) < 0.8 && h.ask.fwd === 0 && h.ask.side === 0) {
       // The pad ahead (+) or behind, and to her left (+) or right: a nudge along the longer of the two.
       const ahead = d * Math.cos(r);
       const left = d * Math.sin(r);

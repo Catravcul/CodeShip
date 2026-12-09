@@ -5,6 +5,10 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-09
 
+- **CI de PX-46 y PX-51**: el orrery de luz de una estación de alfombras se apaga mientras ella la pisa (le giraba
+  alrededor de la cabeza y tapaba el panal desde la estación de la compuerta sur; `santuario1.md` #59); el aterrizaje a
+  mano de PX-46 frena según dónde se pararía (se pasaba 800 m del campus) y solo corrige con el cíclico fuera de los 8 m
+  donde ya baja (se quedaba a 7–8 m sin bajar).
 - **El panal de la abeja (T25, D3, D13, D20)**: la celda suelta que flotaba a ~512 m pasa a ser un panal real de cera
   semitransparente, de dos caras (38 celdas hexagonales de obrera, con dos paredes verticales y subidas 13°; miel
   operculada, polen y celdas limpias alrededor de la cría), con su celda de cría a 90 m sobre el lago y la cara hacia

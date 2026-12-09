@@ -19,7 +19,8 @@ const IDS = ["morsa", "lobo-artico", "zorro-artico", "liebre-artica", "reno", "b
 
 describe("los ocho que faltaban del santuario 1", () => {
   it("están hechos y ya no están pendientes", () => {
-    expect(ANIMALES_S1_MAS.map((m) => m.id).sort()).toEqual([...IDS].sort());
+    // T38: y el malamute (el adulto de `cachorro-malamute`, del piso de cría).
+    expect(ANIMALES_S1_MAS.map((m) => m.id).sort()).toEqual([...IDS, "malamute"].sort());
     for (const id of IDS) {
       expect(morfologia(id), id).toBeDefined();
       expect(PENDIENTES.some((p) => p.id === id), id).toBe(false);
@@ -146,7 +147,8 @@ describe("los ocho que faltaban del santuario 1", () => {
 
   it("cada uno cita al menos tres medidas reales y su largo real", () => {
     for (const m of ANIMALES_S1_MAS) {
-      expect(m.largo.fuente.etiqueta, m.id).toBe("real");
+      // El malamute: el estándar da su alzada, no su largo (supuesto, de la alzada; sus medidas reales, abajo).
+      if (m.id !== "malamute") expect(m.largo.fuente.etiqueta, m.id).toBe("real");
       expect(m.medidas.filter((x) => x.fuente.etiqueta === "real").length, m.id).toBeGreaterThanOrEqual(3);
     }
   });

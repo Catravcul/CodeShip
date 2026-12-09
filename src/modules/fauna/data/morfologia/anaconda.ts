@@ -137,7 +137,7 @@ export const ANACONDA: Morfologia = {
   esqueleto: esqueletoAnaconda(proporcionesAnaconda(LARGO_ADULTA)),
   paleta: { piel: 0x5b6b2e, mancha: 0x16170f, vientre: 0xc9b54a, naranja: 0xd9892b, ojo: 0xb89a3c, pupila: 0x0a0a0a, lengua: 0x2a2730 },
   movimiento: {
-    gestos: ["nadar", "comer", "alerta", "calma"],
+    gestos: ["nadar", "andar", "comer", "alerta", "calma"],
     pasoHz: dato(0.25, supuesto("nuestro: ondas laterales por segundo al nadar, ralentizadas para verse")),
     marcha: dato("nada ondulando de lado, con los ojos y las narinas fuera del agua; en tierra repta despacio", real(ADW)),
     come: dato("acecha en el agua, muerde y se enrolla en la presa (constricción) y la traga entera", real(ADW)),

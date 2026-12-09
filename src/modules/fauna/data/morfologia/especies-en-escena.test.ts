@@ -1,0 +1,94 @@
+import { describe, expect, it } from "vitest";
+import { MORFOLOGIAS, morfologia } from "./index";
+import { conductasDe } from "./conductas-catalogo";
+import { SPECIES } from "@modules/aerial-sanctuary/data/bioma";
+import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
+import { CARBON_SPECIES } from "@modules/aerial-sanctuary/data/carbonifero";
+import { LAKE_LARVAE, LARVAS_EN_LA_NAVE } from "@modules/aerial-sanctuary/data/larvas-lago";
+import { MAESTROS } from "@modules/aerial-sanctuary/data/maestros";
+import { ENCARGADOS } from "@modules/aerial-sanctuary/data/encargados";
+import { MODELS } from "@modules/sanctuary-one/data/catalog";
+import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
+import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
+
+/**
+ * EL CATÁLOGO PROPIO OBLIGATORIO (T38; Berón 2026-12-09, D22: «la anaconda y cada animal que se vaya a agregar debe
+ * cumplir con su catálogo propio obligatorio»; reglas.md §1.8). Toda especie que aparece en una escena de los
+ * santuarios —sus animales de catálogo (y sus crías), los colosales del globo, los de los icebergs, los poderosos, la
+ * fauna de fuera y los insectos de la nave del 3, sus maestros y encargados— tiene su entrada en la librería de
+ * morfología y sus conductas en la galería: cinco o más, de cuatro categorías o más, cada una con su fuente (la que
+ * comprueba `conductas.test.ts`).
+ */
+
+/** Las crías del catálogo del santuario 1 (`models/servicios.ts`, el piso de cría): de qué especie son. */
+const CRIA_DE: Readonly<Record<string, string>> = {
+  osezno: "oso-polar",
+  "cria-foca": "foca",
+  "polluelo-pinguino": "pinguino",
+  "cachorro-malamute": "malamute",
+};
+
+/**
+ * Los colosales del globo del santuario 1 (Berón, D5): el pulpo (`s1-pulpo.ts`) y la anaconda (`s1-anaconda.ts`), que
+ * no son modelos del catálogo. Un colosal nuevo se añade aquí.
+ */
+const COLOSALES_S1 = ["pulpo", "anaconda"];
+
+/** Cada especie que sale en una escena, con dónde sale (para el mensaje). */
+function especiesEnEscena(): Map<string, string> {
+  const out = new Map<string, string>();
+  const add = (id: string, donde: string) => {
+    if (!out.has(id)) out.set(id, donde);
+  };
+  for (const m of MODELS.filter((x) => x.category === "animal")) add(CRIA_DE[m.id] ?? m.id, `santuario 1, catálogo: ${m.id}`);
+  for (const id of Object.values(SPECIES_MODEL)) add(id, "santuario 1, fauna (y los icebergs)");
+  for (const id of COLOSALES_S1) add(id, "santuario 1, el globo y el mar");
+  for (const p of PODEROSOS) add(p.morf, `santuario 1, poderoso: ${p.id}`);
+  for (const s of SPECIES.filter((x) => x.kind === "animal")) add(s.id, "santuario 3, la nave");
+  for (const s of REAL_SPECIES.filter((x) => x.kind === "animal")) add(s.id, "santuario 3, fuera");
+  for (const s of CARBON_SPECIES.filter((x) => x.kind === "animal")) add(s.id, "santuario 3, el Carbonífero");
+  if (LARVAS_EN_LA_NAVE) for (const l of LAKE_LARVAE) add(l.id, "santuario 3, el lago");
+  for (const m of MAESTROS) add(m.id, "santuario 3, maestro");
+  for (const e of ENCARGADOS) add(e.id, "santuario 3, encargado");
+  return out;
+}
+
+const cumple = (id: string): string[] => {
+  const fallos: string[] = [];
+  if (!morfologia(id)) fallos.push("no está en la librería de morfología");
+  const cs = conductasDe(id);
+  if (cs.length < 5) fallos.push(`tiene ${cs.length} conductas (mínimo 5)`);
+  const cats = new Set(cs.map((c) => c.categoria)).size;
+  if (cats < 4) fallos.push(`de ${cats} categorías (mínimo 4)`);
+  return fallos;
+};
+
+describe("D22: toda especie que aparece en una escena tiene su catálogo propio", () => {
+  it("cada una, con su morfología y cinco conductas o más de cuatro categorías o más", () => {
+    const fallos: string[] = [];
+    const todas = especiesEnEscena();
+    for (const [id, donde] of todas) {
+      const f = cumple(id);
+      if (f.length) fallos.push(`${id} (${donde}): ${f.join(", ")}`);
+    }
+    expect(fallos, fallos.join("\n")).toEqual([]);
+    // Lo que se mira de verdad: los dos santuarios, sus colosales y sus insectos.
+    for (const id of ["anaconda", "pulpo", "abeja", "oso-polar", "pinguino", "petrel-niveo", "ibice", "malamute"]) expect(todas.has(id), id).toBe(true);
+  });
+
+  it("las hembras con figura propia (las cabras del 3) están en la librería y tienen sus conductas", () => {
+    for (const s of REAL_SPECIES.filter((x) => x.kind === "animal" && x.male !== undefined && x.male !== 1)) {
+      const h = `${s.id}-hembra`;
+      if (!morfologia(h)) continue;
+      expect(conductasDe(h).length, h).toBeGreaterThan(0);
+    }
+  });
+
+  it("y toda especie de la librería (salvo las fases de los insectos y las hembras) cumple lo mismo: nadie queda a medias", () => {
+    const fallos = MORFOLOGIAS.filter((m) => m.plan !== "insecto-fase" && m.plan !== "insecto-humano" && !m.id.endsWith("-hembra"))
+      .map((m) => [m.id, cumple(m.id)] as const)
+      .filter(([, f]) => f.length)
+      .map(([id, f]) => `${id}: ${f.join(", ")}`);
+    expect(fallos, fallos.join("\n")).toEqual([]);
+  });
+});

@@ -39,7 +39,7 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
   pulpo. **No crece**: un insecto sale de su última muda con su tamaño (real).
 - **Su tamaño**: el de su celda (radio de 21 m, el que tenía bajo el vértice; 91 m de hondo): **~86 m** (×8 000 aprox.;
   ficción).
-- **Aprende como un bebé humano**, junto a su posadero, en 12 lecciones (botón naranja «Enseñar a la abeja…» cuando no
+- **Aprende como un bebé humano**, agarrada al tronco de un árbol colosal (T38; antes, en su posadero), en 12 lecciones (botón naranja «Enseñar a la abeja…» cuando no
   duerme), en orden: **hablar** (CDC: balbuceo, primeras palabras, dos palabras, conversar; su voz, vibrando las alas:
   las abejas se hablan con vibraciones, Nieh 1993), **dibujar** (Lowenfeld; Gesell: garabatos volando con polen, formas
   —las abejas aprenden la simetría, Giurfa et al. 1996—, una glicinia) y su **entrenamiento**: la danza del meneo (von
@@ -47,10 +47,17 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
   floral (Chittka et al. 1999), llevar cargas (Winston 1987) y vigilar avisando sin picar (el «te he visto» de *A.
   cerana* ante el avispón: Tan et al. 2012). Mientras aprende lo muestra: alerta al hablar, vuela en bucles al dibujar,
   menea el cuerpo al bailar, lleva la cesta, liba.
-- **Su jornada** cuando sabe todo (horas: supuesto; tareas de su tamaño): duerme agarrada bajo su celda, en el centro de la pirámide
-  (las abejas duermen de noche: Kaiser 1988); vigila la nave en círculos bajo el techo; **poliniza las glicinias de los
-  árboles colosales**, árbol a árbol; come y descansa junto a su posadero; **lleva cargas** entre el posadero y los
-  muelles de la orilla; **baila** para decir a los insectos dónde hay flores; vigila otra vez.
+- **Su jornada** cuando sabe todo (horas: supuesto; tareas de su tamaño): duerme agarrada a la pared de su celda de cera, en el
+  centro de la pirámide (las abejas duermen de noche en el panal, colgadas a lo largo de la vertical: Kaiser 1988; Klein
+  et al. 2014); vigila la nave en círculos bajo el techo; **poliniza las glicinias de los árboles colosales**, árbol a
+  árbol; descansa **agarrada al tronco de un árbol colosal**, cabeza arriba, y lame la mielada de su corteza; **lleva
+  cargas** entre los árboles y los muelles de la orilla; **baila en el tronco** (una superficie vertical, como el panal:
+  von Frisch 1967) para decir a los insectos dónde hay flores; vigila otra vez.
+- **Nunca reposa en el suelo** (T38, Berón 2026-12-09, D20: «era muy raro verla en tierra firme, parece un fallo de
+  comportamiento»). Antes aprendía, comía y bailaba en la tarima de la isla, de pie como en el suelo. Ahora cada tarea
+  tiene su sitio (`SITIO_ABEJA`: panal, tronco o aire, con fuente) y se posa con `fauna/domain/posadero.ts`
+  (`PosaderoVertical`, `poseEnPosadero`); el tronco es, por ahora, el del árbol colosal más cercano al centro
+  (`troncoDeReposo`). T37 y T25 le darán el de los árboles nuevos y el panal ([morfologia.md](morfologia.md) §T38).
 - **Se guarda** en la partida del santuario 3 (`abejaK`, `abejas`: `saves/domain/aerial-state.ts`), como los pulpos.
 - Dibujada con la abeja de la librería de morfología (`fauna/data/morfologia`, *Apis cerana*) a su tamaño, con sus gestos.
 

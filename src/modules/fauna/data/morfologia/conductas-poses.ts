@@ -1,5 +1,6 @@
 import { pose, gestoDe, type Pose } from "./gestos";
 import { posePulpo } from "./pulpo";
+import { accionSerpiente } from "./serpiente";
 import { GESTO_NOMBRE, type GestoId, type Hueso, type Morfologia, type V3 } from "./tipos";
 import type { Accion, AccionExtra } from "./conductas";
 
@@ -67,6 +68,7 @@ export function poseAccion(m: Morfologia, a: Accion, t: number): Pose {
   if (esGesto(a)) return pose(m, a, t);
   if (!esExtra(a)) return pose(m, "calma", t);
   if (m.plan === "cefalopodo") return enRango(m, pulpo(a, t));
+  if (m.plan === "serpiente") return enRango(m, accionSerpiente(a, t));
   const base = pose(m, gestoDe(m, BASE[a]), t);
   const by = new Map(m.esqueleto.map((h) => [h.id, h]));
   const giro: Record<string, [number, number, number]> = {};

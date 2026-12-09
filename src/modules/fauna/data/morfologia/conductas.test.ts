@@ -4,6 +4,7 @@ import { CONDUCTAS, conductaDe, conductasDe, enCategoria } from "./conductas-cat
 import { ACCIONES_EXTRA, ACCIONES_FORMA, CATEGORIAS, PAPELES_ESPECIE, estadoActor, momentoEn, p, type Actor, type Conducta, type Papel } from "./conductas";
 import { poseAccion } from "./conductas-poses";
 import { GESTO_NOMBRE } from "./tipos";
+import { REPOSO } from "@modules/fauna/domain/posadero";
 
 /** Las especies de la librería cuando se hizo T18; las de T19a/b tendrán sus conductas en T20. */
 const T18 = ["abeja", "abejorro", "avispon", "mariposa", "saltamontes", "drosophila", "mosca", "cucaracha", "carronero", "pelotero", "mariquita", "crisopa", "sirfido", "hormiga", "asilido", "libelula", "mantis", "ballena", "orca", "delfin", "foca", "oso-polar", "petrel-niveo", "pulpo"];
@@ -263,5 +264,51 @@ describe("T28: las hembras de las cabras tienen sus conductas", () => {
       for (const c of xs) expect(c.reparto.some((a) => a.especie === h && (a.papel === "madre" || a.papel === "adulto")), `${h}: ${c.id}`).toBe(true);
     }
     expect(conductasDe("ibice-hembra").map((c) => c.id)).toContain("parto");
+  });
+});
+
+describe("T38: conductas fieles (D20, D21, D22)", () => {
+  it("la abeja vive en el panal vertical: lo de la colmena pasa en una pared, y nunca duerme ni reposa en el suelo (D20)", () => {
+    const cs = conductasDe("abeja");
+    for (const c of cs.filter((x) => x.medio === "colmena")) expect(c.pared, `abeja/${c.id}`).toBe(true);
+    for (const c of cs.filter((x) => x.categoria === "sueno")) expect(c.pared, `abeja/${c.id}`).toBe(true);
+    // The swarm hangs from a trunk (Seeley 2010); the dance tells the angle to the vertical (von Frisch 1967).
+    const e = conductaDe("abeja", "enjambre")!;
+    expect(e.medio).toBe("tronco");
+    expect(e.pared).toBe(true);
+    expect(e.reparto.filter((a) => a.papel === "grupo").length).toBeGreaterThanOrEqual(8);
+    expect(e.reparto.some((a) => a.pasos.some((ps) => ps.hace === "danzar"))).toBe(true);
+    expect(conductaDe("abeja", "danza")!.describe).toMatch(/vertical/);
+  });
+
+  it("cada especie que reposa en lo vertical (fauna/domain/posadero.ts REPOSO) tiene su descanso en una pared", () => {
+    for (const r of REPOSO.filter((x) => x.superficie === "vertical")) {
+      const sueno = conductasDe(r.especie).filter((c) => c.categoria === "sueno" && c.pared);
+      expect(sueno.length, r.especie).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("la anaconda (D22) está en la librería y en la galería: cinco conductas o más, de cuatro categorías o más, con fuente", () => {
+    expect(morfologia("anaconda")).toBeDefined();
+    const cs = conductasDe("anaconda");
+    expect(cs.length).toBeGreaterThanOrEqual(5);
+    expect(new Set(cs.map((c) => c.categoria)).size).toBeGreaterThanOrEqual(4);
+    // Lo suyo (ADW): la bola de apareamiento, el parto de crías vivas en el agua somera, la emboscada y la constricción,
+    // la defensa enroscada, el letargo en el barro.
+    for (const id of ["bola", "parto", "emboscada", "defensa", "barro"]) expect(conductaDe("anaconda", id), id).toBeDefined();
+    expect(conductaDe("anaconda", "bola")!.reparto.filter((a) => a.papel === "pareja" || a.papel === "grupo").length).toBeGreaterThanOrEqual(4);
+    expect(conductaDe("anaconda", "parto")!.reparto.filter((a) => a.papel === "cria").length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("la serpiente: sin párpados (duerme con los ojos abiertos), ondula al nadar, se enrosca al constreñir y alza la cabeza en alerta", () => {
+    const m = morfologia("anaconda")!;
+    expect(m.esqueleto.some((h) => h.rol === "parpado")).toBe(false);
+    const a = poseAccion(m, "nadar", 0.3).giro["columna-20"]![1];
+    const b = poseAccion(m, "nadar", 0.8).giro["columna-20"]![1];
+    expect(Math.abs(a - b)).toBeGreaterThan(0.02);
+    const enrosca = poseAccion(m, "luchar", 1).giro;
+    const curva = Object.entries(enrosca).filter(([id]) => /^(columna|cola)-/.test(id)).reduce((t, [, d]) => t + Math.abs(d[1]), 0);
+    expect(curva).toBeGreaterThan(2 * Math.PI);
+    expect(poseAccion(m, "alerta", 0.5).cuerpo.pitch).toBeLessThan(-0.2);
   });
 });

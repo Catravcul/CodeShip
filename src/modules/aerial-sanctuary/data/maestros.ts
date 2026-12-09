@@ -1,12 +1,8 @@
-import type { Rect } from "../domain/walk";
-import type { AreaDef } from "./layout";
 import type { Tramo } from "@modules/fauna/domain/miembro-animal";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { bloquesMundo, estatura, insectoHumano, marcos } from "@modules/fauna/data/morfologia/insecto-humano";
-import { asiento } from "@modules/fauna/data/morfologia/insecto-humano-tareas";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { INSECT_LENGTH, INSECT_SCALE } from "./bioma";
-import { TARIMA } from "./fixtures";
 import { fact } from "./sources";
 import { TALLA_HUMANA, type Proporcion } from "@modules/magia/domain/talla";
 
@@ -18,9 +14,10 @@ import { TALLA_HUMANA, type Proporcion } from "@modules/magia/domain/talla";
  * (fauna/data/morfologia/insecto-humano.ts) que enseña. Lo real: cada materia sale de lo que su especie hace de verdad
  * (con su fuente), las posturas de yoga (Iyengar 1966) y los muebles a la medida humana escalados a su estatura.
  *
- * Su escuela está en la tarima que flota en el centro del lago (sin isla desde T35, D18), al norte del posadero de la abeja: una tarima con una calle por maestro, de
- * ancho y fondo a su tamaño (`escuelaPlan`), y un pasillo libre hasta el posadero, donde enseñan a la abeja. Descansan y
- * duermen en las ramas de los árboles colosales (las sociales, en los nidos bajo sus horquillas: plantas-nave.ts).
+ * Sin escuela propia desde D34 (T43; antes, una tarima en el centro del lago): viven en las ramas de los cedros (comen,
+ * entrenan, hacen yoga, descansan y duermen en ellas; las sociales duermen en los nidos bajo sus horquillas:
+ * plantas-nave.ts), dan sus clases en el piso de clase del campus, a talla humana (application/sitio-aula.ts), y enseñan a
+ * la abeja junto a su tronco (`maestrosPlan`).
  * Docs: docs/design/maestros-s3.md.
  */
 
@@ -83,17 +80,17 @@ export type QueHaceMaestro = "dormir" | "desayuno" | "entrenar" | "yoga" | "clas
  */
 export const JORNADA_MAESTRO: readonly Tramo<QueHaceMaestro>[] = [
   { desde: 0, que: "dormir", label: "duerme en su rama del cedro" },
-  { desde: 6, que: "desayuno", label: "desayuna sentado a su mesa de la escuela" },
-  { desde: 7, que: "yoga", label: "clase de yoga en su esterilla" },
-  { desde: 8, que: "entrenar", label: "entrena: levanta su carga y hace el guerrero" },
+  { desde: 6, que: "desayuno", label: "desayuna sentado en su rama" },
+  { desde: 7, que: "yoga", label: "yoga en su rama, todos a la vez" },
+  { desde: 8, que: "entrenar", label: "entrena en su rama: se agacha, se levanta y hace el guerrero" },
   { desde: 9, que: "puesto", label: "dirige su puesto del entrenamiento de astronauta" },
-  { desde: 11, que: "comida", label: "come sentado a su mesa" },
+  { desde: 11, que: "comida", label: "come sentado en su rama" },
   { desde: 12, que: "puesto", label: "dirige su puesto del entrenamiento de astronauta" },
-  { desde: 14, que: "entrenar", label: "entrena: levanta su carga y hace el guerrero" },
+  { desde: 14, que: "entrenar", label: "entrena en su rama: se agacha, se levanta y hace el guerrero" },
   { desde: 15, que: "puesto", label: "dirige su puesto del entrenamiento de astronauta" },
-  { desde: 16, que: "clase", label: "prepara en su pizarra las lecciones del pulpo y la abeja" },
-  { desde: 18, que: "yoga", label: "yoga de la tarde en su esterilla" },
-  { desde: 19, que: "cena", label: "cena sentado a su mesa" },
+  { desde: 16, que: "clase", label: "en el aula (el piso de clase), a talla humana, prepara las lecciones del pulpo y la abeja" },
+  { desde: 18, que: "yoga", label: "yoga de la tarde en su rama" },
+  { desde: 19, que: "cena", label: "cena sentado en su rama" },
   { desde: 20, que: "libre", label: "tiempo libre fuera de la montaña" },
   { desde: 21.5, que: "descanso", label: "descansa sentado en su rama" },
   { desde: 22, que: "dormir", label: "duerme en su rama del cedro" },
@@ -140,29 +137,7 @@ export const libreDe = (id: string, day: number): Libre => {
 /** El maestro que guía el yoga el día `day` (por turnos). */
 export const guiaDelDia = (day: number): MaestroDef => MAESTROS[((Math.floor(day) % MAESTROS.length) + MAESTROS.length) % MAESTROS.length]!;
 
-/**
- * LA MEDIDA HUMANA de los muebles, escalada a cada maestro por su estatura / 1,7 m (nuestro). Real: la esterilla de
- * yoga de 183 × 61 cm (la medida corriente), el asiento a la altura de su muslo sentado (como una silla de 45 cm) y la
- * mesa 29 cm por encima (una de 74 cm).
- */
-export const MEDIDA = {
-  humano: 1.7,
-  esterilla: { largo: 1.83, ancho: 0.61, grueso: 0.006 },
-  mesa: { ancho: 1.2, fondo: 0.6, sobreAsiento: 0.29 },
-  taburete: { lado: 0.4 },
-  pizarra: { ancho: 1.2, alto: 1.0, desde: 0.9, grueso: 0.05 },
-  carga: { lado: 0.3 },
-} as const;
-export const MEDIDA_FUENTE = fact(1.83, "real", "esterilla de yoga corriente de 183 × 61 cm; silla de 45 cm y mesa de 74 cm (escaladas a cada maestro: nuestro)");
-
-/**
- * LAS REGLAS DE LA ESCUELA (nuestro; reglas.md §2.5, «al menos 2 m entre elementos», escalado a gigantes): entre dos
- * calles, al menos 2 m o un tercio de la estatura del mayor de los dos; el pasillo hasta el posadero, tan ancho como el
- * maestro más ancho y 2 m a cada lado; delante de las esterillas, un paso de un tercio del mayor.
- */
-export const ESCUELA = { pasoMin: 2, pasoEst: 1 / 3, anchoEst: 0.5, margen: 4, frenteGarden: 4 } as const;
-
-/** Un maestro, su tamaño y su calle de la escuela (m, en el mundo). Todos miran al sur, al posadero de la abeja. */
+/** Un maestro y su tamaño (m, en el mundo). */
 export interface Puesto {
   readonly def: MaestroDef;
   /** Su morfología de insecto-humano y cuántos metros mide un L de ella. */
@@ -171,38 +146,35 @@ export interface Puesto {
   /** Su estatura (m) y su escala humana (estatura / 1,7 m). */
   readonly est: number;
   readonly k: number;
-  /** Su calle (la tarima entera de norte a sur, de su ancho). */
-  readonly calle: Rect;
+}
+
+/**
+ * Junto a quién enseñan a la abeja (D34, T43: sin posadero en el centro): donde ella se agarra al tronco de su cedro
+ * (domain/abeja-miembro.ts troncoDeReposo), la normal de la corteza y lo que ella mide.
+ */
+export interface JuntoAbeja {
   readonly x: number;
-  readonly esterilla: Rect;
-  /** Donde aterriza y despega, y entrena con su carga (entre la esterilla y la mesa). */
-  readonly patio: { readonly x: number; readonly z: number };
-  readonly carga: { readonly x: number; readonly z: number; readonly lado: number };
-  readonly mesa: Rect & { readonly alto: number };
-  readonly taburete: Rect & { readonly alto: number };
-  /** Dónde queda su cuerpo sentado a la mesa (mirando al sur, los muslos sobre el taburete). */
-  readonly sentado: { readonly x: number; readonly z: number };
-  readonly pizarra: { readonly x: number; readonly z: number; readonly ancho: number; readonly alto: number; readonly y0: number; readonly grueso: number };
-  /** Ante su pizarra, mirándola (al norte). */
-  readonly ante: { readonly x: number; readonly z: number };
-}
-
-export interface EscuelaPlan {
-  readonly puestos: readonly Puesto[];
-  /** La tarima de la escuela y su altura. */
-  readonly tarima: Rect;
   readonly y: number;
-  /** El pasillo libre desde la escuela hasta el posadero (sin plantas). */
-  readonly pasillo: Rect;
-  /** La fila de delante (z) por donde se va de una calle a otra. */
-  readonly frente: number;
-  /** Donde el guía del yoga se pone, mirando a la clase (al norte), y donde se enseña a la abeja (mirando al sur). */
-  readonly guia: { readonly x: number; readonly z: number };
-  readonly alumna: { readonly x: number; readonly z: number; readonly y: number };
+  readonly z: number;
+  readonly nx: number;
+  readonly nz: number;
+  readonly largo: number;
 }
 
-export const ESCUELA_AREA = "entrenamiento:maestros";
-export const ESCUELA_POINT = `${ESCUELA_AREA}:frente`;
+/**
+ * LOS MAESTROS EN LA NAVE (D34, T43; Berón 2026-12-09: «no recuerdo haber pedido que den clases en una tarima de la isla;
+ * se supone que ya tenemos un piso de clase»): sin escuela propia. Viven en las ramas de los cedros (comen, entrenan y
+ * hacen yoga en su rama, a su tamaño), dan clase en el piso de clase a talla humana (application/sitio-aula.ts) y enseñan
+ * a la abeja junto a su tronco (`abeja`).
+ */
+export interface MaestrosPlan {
+  readonly puestos: readonly Puesto[];
+  /** Donde está la abeja que aprende (en su tronco), si la hay. */
+  readonly abeja?: JuntoAbeja;
+}
+
+/** La estatura humana con que se mide su escala humana (estatura / 1,7 m; nuestro). */
+const HUMANO_M = 1.7;
 
 const MORF = new Map<string, { m: Morfologia; est: number; escala: number }>();
 /** La morfología de insecto-humano de una especie, su escala (m por L) y su estatura (m). Una vez por especie. */
@@ -217,119 +189,11 @@ export function maestroMorf(id: string): { m: Morfologia; est: number; escala: n
   return r;
 }
 
-let PLAN: { key: string; plan: EscuelaPlan } | undefined;
-/**
- * La escuela al norte del posadero (`posadero`: su tarima; `jardin`: el jardín de helechos alrededor): una calle por
- * maestro, los menores junto al pasillo del medio y los mayores a los lados (oeste, este, oeste…); en cada calle, de
- * sur a norte: la esterilla, el patio con su carga, la mesa, el taburete y la pizarra, todo a su medida.
- */
-export function escuelaPlan(posadero: Rect, jardin: Rect, galleryY: number): EscuelaPlan {
-  const key = `${posadero.x0},${posadero.z1},${jardin.z1}`;
-  if (PLAN?.key === key) return PLAN.plan;
-  const E = ESCUELA;
-  const T = MEDIDA;
-  const cx = (posadero.x0 + posadero.x1) / 2;
-  const datos = MAESTROS.map((def) => ({ def, ...maestroMorf(def.id) }));
-  const mayor = Math.max(...datos.map((d) => d.est));
-  const pasilloAncho = mayor * E.anchoEst + 2 * E.margen;
-  const frente0 = jardin.z1 + E.frenteGarden;
-  const aisle = mayor * E.pasoEst;
-  const zEst = frente0 + aisle;
-  const y = TARIMA.rise;
-  const orden = [...datos].sort((a, b) => a.est - b.est);
-  let oeste = cx - pasilloAncho / 2;
-  let este = cx + pasilloAncho / 2;
-  let fondo = zEst;
-  const puestos: Puesto[] = orden.map((d, i) => {
-    const k = d.est / T.humano;
-    const paso = Math.max(E.pasoMin, d.est * E.pasoEst);
-    const ancho = Math.max(T.mesa.ancho * k, T.pizarra.ancho * k, d.est * E.anchoEst) + paso;
-    const alEste = i % 2 === 1;
-    const x0 = alEste ? este : oeste - ancho;
-    if (alEste) este += ancho;
-    else oeste -= ancho;
-    const x = x0 + ancho / 2;
-    // De sur a norte.
-    let z = zEst;
-    const esterilla = { x0: x - (T.esterilla.ancho * k) / 2, x1: x + (T.esterilla.ancho * k) / 2, z0: z, z1: z + T.esterilla.largo * k };
-    z = esterilla.z1 + d.est * 0.5;
-    const patio = { x, z: (esterilla.z1 + z) / 2 };
-    const carga = { x: x + ancho * 0.3, z: patio.z, lado: T.carga.lado * k };
-    const as = asiento(d.m);
-    const alto = as.y * d.escala;
-    const mesa = { x0: x - (T.mesa.ancho * k) / 2, x1: x + (T.mesa.ancho * k) / 2, z0: z, z1: z + T.mesa.fondo * k, alto: alto + T.mesa.sobreAsiento * k };
-    // El taburete bajo sus muslos: sentado mirando al sur, los muslos quedan `as.z` al sur de su cuerpo.
-    const tz = mesa.z1 + (T.taburete.lado * k) / 2 + 0.05 * k;
-    const taburete = { x0: x - (T.taburete.lado * k) / 2, x1: x + (T.taburete.lado * k) / 2, z0: tz - (T.taburete.lado * k) / 2, z1: tz + (T.taburete.lado * k) / 2, alto };
-    const sentado = { x, z: tz + as.z * d.escala };
-    z = Math.max(taburete.z1, sentado.z) + d.est * 0.45;
-    const ante = { x, z };
-    const pizarra = { x, z: z + d.est * 0.3, ancho: T.pizarra.ancho * k, alto: T.pizarra.alto * k, y0: y + T.pizarra.desde * k, grueso: T.pizarra.grueso * k };
-    fondo = Math.max(fondo, pizarra.z + paso);
-    return { def: d.def, m: d.m, escala: d.escala, est: d.est, k, calle: { x0, x1: x0 + ancho, z0: frente0, z1: 0 }, x, esterilla, patio, carga, mesa, taburete, sentado, pizarra, ante };
+/** Los 17 maestros con su tamaño (en el orden de MAESTROS) y, si la hay, la abeja junto a la que enseñan. */
+export function maestrosPlan(abeja?: JuntoAbeja): MaestrosPlan {
+  const puestos = MAESTROS.map((def) => {
+    const d = maestroMorf(def.id);
+    return { def, m: d.m, escala: d.escala, est: d.est, k: d.est / HUMANO_M };
   });
-  const tarima = { x0: oeste, x1: este, z0: frente0, z1: fondo };
-  const listos = puestos.map((p) => ({ ...p, calle: { ...p.calle, z1: fondo } }));
-  // El orden de MAESTROS (el de los datos), no el de las calles.
-  const porId = new Map(listos.map((p) => [p.def.id, p]));
-  const plan: EscuelaPlan = {
-    puestos: MAESTROS.map((d) => porId.get(d.id)!),
-    tarima,
-    y,
-    pasillo: { x0: cx - pasilloAncho / 2, x1: cx + pasilloAncho / 2, z0: posadero.z1, z1: frente0 },
-    frente: frente0 + aisle / 2,
-    guia: { x: cx, z: frente0 - mayor * 0.2 },
-    alumna: { x: cx, z: posadero.z1 - 2, y: galleryY },
-  };
-  PLAN = { key, plan };
-  return plan;
-}
-
-/** Lo que la escuela pone en la nave (data/montana.ts la llama tras la isla). */
-export interface EscuelaBuilder {
-  floor(area: string, y: number, r: Rect, id?: string): void;
-  block(look: string, s: Rect & { y0: number; y1: number }, solid?: boolean): void;
-  solid(s: Rect & { y0: number; y1: number }): void;
-  point(id: string, x: number, y: number, z: number): string;
-  link(...ids: string[]): void;
-  area(a: AreaDef): void;
-  walkCheck(c: { id: string; pts: readonly { x: number; y: number; z: number }[] }): void;
-}
-
-/**
- * La escuela en la nave: su tarima (madera, 0,18 m: data/fixtures.ts TARIMA), el pasillo hasta el posadero (hierba sin
- * plantas), las mesas, taburetes y pizarras como sólidos (las esterillas y las cargas se pisan), su área en el Mapa y su
- * punto; y la comprobación de que se llega andando desde el jardín.
- */
-export function buildEscuela(b: EscuelaBuilder, posadero: Rect, jardin: Rect, galleryY: number, linkTo: string): EscuelaPlan {
-  const P = escuelaPlan(posadero, jardin, galleryY);
-  const T = P.tarima;
-  b.floor(ESCUELA_AREA, P.y, T);
-  // T35 (sin isla, D18): la tarima flota en el lago con el posadero de la abeja (data/montana.ts CENTRE_DECK).
-  b.block("tarima", { ...T, y0: -0.6, y1: P.y - 0.02 }, false);
-  // El pasillo hasta el posadero: tablas de la misma tarima, a ras de la del posadero (antes, hierba de la isla).
-  b.floor(ESCUELA_AREA, 0, P.pasillo, `${ESCUELA_AREA}:pasillo`);
-  b.block("tarima", { ...P.pasillo, y0: -0.6, y1: -0.26 }, false);
-  for (const p of P.puestos) {
-    b.solid({ ...p.mesa, y0: P.y, y1: P.y + p.mesa.alto });
-    b.solid({ ...p.taburete, y0: P.y, y1: P.y + p.taburete.alto });
-    const w = p.pizarra.ancho / 2;
-    b.solid({ x0: p.pizarra.x - w, x1: p.pizarra.x + w, z0: p.pizarra.z - p.pizarra.grueso / 2, z1: p.pizarra.z + p.pizarra.grueso / 2, y0: P.y, y1: p.pizarra.y0 + p.pizarra.alto });
-  }
-  const cx = (T.x0 + T.x1) / 2;
-  const pt = b.point(ESCUELA_POINT, cx, P.y, T.z0 + 1);
-  b.link(pt, linkTo);
-  b.area({
-    id: ESCUELA_AREA,
-    island: "entrenamiento",
-    label: "Escuela de los maestros",
-    desc: `La escuela de los ${MAESTROS.length} maestros del santuario: insectos gigantes artificiales con inteligencia humana, que ya saben lo que se enseña al pulpo y a la abeja. Cada uno tiene su calle a su medida (esterilla de yoga, patio con su carga, mesa, taburete y pizarra) y todos miran al posadero de la abeja, su alumna; un pasillo libre lleva hasta él`,
-    reality: "ficcion",
-    centre: { x: cx, y: P.y + 1, z: (T.z0 + T.z1) / 2 },
-    half: { x: (T.x1 - T.x0) / 2, y: 1, z: (T.z1 - T.z0) / 2 },
-    point: pt,
-    floorY: P.y,
-  });
-  b.walkCheck({ id: "La escuela de los maestros: de la tarima de la abeja a la suya", pts: [{ x: cx, y: 0, z: P.pasillo.z0 + 2 }, { x: cx, y: 0, z: T.z0 - 1 }, { x: cx, y: P.y, z: T.z0 + 1 }] });
-  return P;
+  return { puestos, ...(abeja ? { abeja } : {}) };
 }

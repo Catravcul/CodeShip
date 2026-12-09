@@ -4,10 +4,12 @@
 // scene, through its gates: montana-hueca.md) live its giant insects of Gilgit-Baltistán (×400), and the hall holds at its
 // middle the bee's comb (Berón 2026-11-26: it took the cloud globe's place; T25, D3 and D13, 2026-12-09: a real comb of
 // translucent wax floating 90 m over the lake, seen from the gates), whose brood cell holds an Asian honeybee living its
-// metamorphosis, her perch on the wooden deck that floats at the hall's middle (D7, 2026-12-08: the
-// hall's only giant insects are its maestros: no chain of insects, no larvae in its lake; T35, 2026-12-09: the hall is a
-// rhombus, its lower half of clear water with Sagittarius A* at its point, no island, so no Carboniferous forest). On the breeding floor (sanctuary 1's cría floor adapted: baits, the concentrate's kitchen, the
-// education pen), the census board counts the maestros and the plants; at the research hut the orange button opens its
+// metamorphosis, nothing under it but the lake (D7, 2026-12-08: the hall's only giant insects are its maestros: no chain
+// of insects, no larvae in its lake; T35, 2026-12-09: the hall is a rhombus, its lower half of clear water with
+// Sagittarius A* at its point, no island; T43, D32–D34: bare cedars, no Carboniferous flora, no deck at the middle: the
+// maestros live on the branches and give their classes in the campus's classroom, at human size). On the breeding floor
+// (sanctuary 1's cría floor adapted: baits, the concentrate's kitchen, the education pen), the census board counts the
+// maestros, and only them; at the research hut the orange button opens its
 // census of the real fauna outside, and the field table offers the field methods (hive
 // inspection, butterfly transect, pitfall traps): she does one. The draw calls stay ≤ 600. Captures in
 // docs/screenshots/s3b-<sitio>-movil.png.
@@ -104,70 +106,48 @@ export async function s3Bioma(j) {
   j.check("desde el borde del túnel de la compuerta sur se ve el panal, con la celda de cría delante (D13)", went && seen.body.area?.startsWith("entrenamiento:compuerta-sur") && seen.on && seen.names.some((n) => /^panal-|^pupa-abeja/.test(n)), JSON.stringify(seen));
   await capture(j, "panal-entrada", "El panal desde la compuerta sur");
 
-  // ── The bee's comb at the hall's middle: «Ir» from Áreas to her perch on the deck under it.
-  went = await goArea(j, "entrenamiento:pupa", "La abeja: su posadero y su panal");
+  // ── The bee's comb at the hall's middle: «Ir» from the Map takes her to its lookout, the south tunnel's edge (D34: no
+  // deck nor perch under it).
+  went = await goArea(j, "entrenamiento:pupa", "La abeja: su panal");
+  const mirador = await p.evaluate(() => ({ body: window.codeshipS3.body, pt: window.codeshipS3.layout.graph.points.find((q) => q.id === "entrenamiento:pupa:mirador") }));
+  j.check("«Ir» la lleva al mirador del panal: el borde del túnel de la compuerta sur", went && Math.hypot(mirador.body.x - mirador.pt.x, mirador.body.z - mirador.pt.z) < 2 && mirador.body.motion !== "agua", JSON.stringify(mirador));
+  // Swimming in the lake under the comb: the young larva curled on the cell's bottom (day ~4 of 19), up in its brood cell.
   const P = await p.evaluate(() => window.codeshipS3.biome.pupaAt);
-  j.check("«Ir» la lleva al mirador de la pupa, en el centro de la pirámide", went && (await p.evaluate(() => window.codeshipS3.body.area)) === "entrenamiento:pupa", await p.evaluate(() => JSON.stringify(window.codeshipS3.body)));
-  await walkTo(j, P.x, P.gallery.z0 + 1.5, 1);
-  await lookAt(j, P.x, P.z);
-  // On the perch: the young larva curled on the cell's bottom (day ~4 of 19), up in the comb's brood cell (T25).
+  await p.evaluate(([x, z]) => window.codeshipS3.putAt(x, 0, z), [P.x, P.z - 60]);
   await p.evaluate(() => (window.codeshipS3.abeja.k = 0.22));
-  await tilt(j, 1.3);
-  await p.waitForTimeout(1200);
+  await lookAt(j, P.x, P.z);
+  await tilt(j, 1.0);
+  await p.waitForTimeout(1500);
   let tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
-  j.check("junto a la pupa, la etiqueta dice la etapa de la abeja: la larva en el fondo de la celda", /Celda de la abeja, [^·]+ · .*[Ll]arva/.test(tag), tag);
+  j.check("bajo el panal, la etiqueta dice la etapa de la abeja: la larva en el fondo de la celda", /Celda de la abeja, [^·]+ · .*[Ll]arva/.test(tag), tag);
+  const bajo = await p.evaluate(() => {
+    const c = window.codeshipS3;
+    const P = c.biome.pupaAt;
+    return c.layout.world.floors.filter((f) => Math.hypot((f.x0 + f.x1) / 2 - P.x, (f.z0 + f.z1) / 2 - P.z) < 200 && Math.abs(f.y) < 5).map((f) => f.area);
+  });
+  j.check("D34: bajo el panal no hay tarima ni posadero ni escuela: solo el lago", bajo.length === 0, bajo.join(", "));
   maxCalls = Math.max(maxCalls, await p.evaluate(() => window.__codeshipFrame?.calls ?? 0));
   await capture(j, "pupa-larva", "La pupa: la larva");
-
-  // Walking as a player: from the deck's carpet station across its boards to the pupa's tarima (no island since D18),
-  // «Ir» with «Viaje: el camino real» in the gear (the game's own route); never into the lake on the way.
-  const foot = "entrenamiento:centro";
-  went = await goArea(j, foot, "Tarima del centro");
-  await j.tap(".s3-tasks", "Tareas");
-  await j.taskSettings({ travel: "viaje" });
-  await j.tap(".task-board .tb-close, .task-board [aria-label='Cerrar tareas']", "Cerrar tareas").catch(() => {});
-  await j.tap(".areas-btn", "Mapa");
-  await j.tap('.areas-window [data-pick="entrenamiento:pupa"]', "La pupa en el mapa");
-  went = (await j.tap('.areas-window [data-area="entrenamiento:pupa"]', "Ir: la pupa, andando")) && went;
-  const pierEnd = await p.evaluate(() => window.codeshipS3.layout.graph.points.find((q) => q.id === "entrenamiento:centro:estacion"));
-  let wet = "";
-  let shotPier = false;
-  for (let i = 0; i < 400; i++) {
-    const s = await p.evaluate(() => ({ mode: window.codeshipS3.mode, body: window.codeshipS3.body }));
-    if (s.body.motion === "agua" && !wet) wet = JSON.stringify(s.body);
-    if (s.mode !== "ruta") break;
-    // On the way across the deck: the comb floating over it, the pupa inside its brood cell.
-    if (!shotPier && Math.hypot(s.body.x - pierEnd.x, s.body.z - pierEnd.z) > 8) {
-      shotPier = true;
-      await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
-      await p.waitForTimeout(800);
-      j.check("desde la tarima del centro se ve el panal flotando sobre ella, con la pupa dentro de su celda de cría", await p.evaluate(() => window.codeshipS3.abeja.cellView.root.visible && window.codeshipS3.abeja.cellView.bee.count > 10 && !!window.codeshipS3.abeja.cellView.root.getObjectByName("panal-paredes")));
-      await capture(j, "pupa", "La pupa de la abeja desde la tarima del centro");
-    }
-    await p.waitForTimeout(1500);
-  }
-  const atPupa = await p.evaluate(() => window.codeshipS3.body);
-  j.check("con «Ir» andando desde la estación de la tarima del centro llega a la pupa por sus tablas, sin caer al lago", went && atPupa.area === "entrenamiento:pupa" && !wet, `${foot}; ${JSON.stringify(atPupa)}${wet ? `; cayó al agua en ${wet}` : ""}`);
+  await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
+  await p.waitForTimeout(800);
+  j.check("desde el lago se ve el panal flotando, con la pupa dentro de su celda de cría", await p.evaluate(() => window.codeshipS3.abeja.cellView.root.visible && window.codeshipS3.abeja.cellView.bee.count > 10 && !!window.codeshipS3.abeja.cellView.root.getObjectByName("panal-paredes")));
+  await capture(j, "pupa", "La pupa de la abeja desde el lago");
   tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
-  // (The bee goes on with its clock while she walks: by now a pupa, or out of the cell and a member, T8: «Abeja n.º 1:
-  // Recién nacida…», while the cell waits for its next egg.)
-  j.check("en la galería, la etiqueta dice la etapa de la abeja", /Celda de la abeja, [^·]+ · \S|Abeja n\.º \d+: \S/.test(tag), tag);
-  await j.tap(".s3-tasks", "Tareas");
-  await j.taskSettings({ travel: "teletransporte" });
-  await j.tap(".task-board .tb-close, .task-board [aria-label='Cerrar tareas']", "Cerrar tareas").catch(() => {});
+  j.check("bajo el panal, la etiqueta sigue la etapa de la abeja", /Celda de la abeja, [^·]+ · \S|Abeja n\.º \d+: \S/.test(tag), tag);
+  const foot = "entrenamiento:pupa";
 
   // EXPERIENCIA_TRAMO=pupa-tablones: only the pupa and the two census boards (a short run while they change).
   const only = process.env.EXPERIENCIA_TRAMO === "pupa-tablones";
   if (!only) {
   // ── D7 (Berón 2026-12-08: «en el santuario 3 solo existen los insectos gigantes maestros»): no other insects in the
   // hall: neither the giant insects' chain (drawn before when the maestros were off) nor the lake's larvae.
-  await goArea(j, foot, "Tarima del centro");
+  await goArea(j, foot, "La abeja: su panal");
   const solo = await p.evaluate(() => {
     const c = window.codeshipS3;
     const nave = c.biome.maestros.root.parent;
-    return { larvas: c.biome.carbonView.lastLarvae.length, cadena: !!nave.getObjectByName("insectos-gigantes"), animales: c.biome.life.state.def.species.filter((q) => q.kind !== "planta").length };
+    return { carbonifero: !!nave.getObjectByName("carbonifero"), cadena: !!nave.getObjectByName("insectos-gigantes"), vida: "life" in c.biome || "carbon" in c.biome };
   });
-  j.check("D7: en la nave solo viven los maestros: ni la cadena de insectos gigantes ni larvas en el lago", solo.larvas === 0 && !solo.cadena && solo.animales === 0, JSON.stringify(solo));
+  j.check("D7 y D33: en la nave solo viven los maestros: ni la cadena de insectos gigantes, ni larvas, ni la flora del Carbonífero", !solo.carbonifero && !solo.cadena && !solo.vida, JSON.stringify(solo));
 
   }
   // ── The breeding room inside the mountain: its census board (D7: the maestros, the plants and the Carboniferous).
@@ -200,7 +180,7 @@ export async function s3Bioma(j) {
   j.check("en el criadero de la nave está el tablón del censo de dentro", went && nearHall, await p.evaluate(() => JSON.stringify({ body: window.codeshipS3.body, board: window.codeshipS3.biome.hallBoard })));
   await j.showPanel(".s3-censo");
   c = await card();
-  j.check("D7: el tablón del criadero cuenta a los 17 maestros (los únicos insectos gigantes de la nave) y qué hacen, sin la cadena de insectos ni las larvas", c.open && /Censo de la nave/.test(c.text) && c.rows.filter((r) => r.id.startsWith("maestro-")).length === 17 && !row("mosca") && !row("cucaracha") && !row("meganeuropsis") && !c.rows.some((r) => r.id.startsWith("larva-")), `${c.rows.length} filas: ${c.rows.map((r) => r.id).join(", ")}`);
+  j.check("D7 y D33: el tablón del criadero cuenta a los 17 maestros (los únicos de la nave) y qué hacen, sin la cadena de insectos, las larvas, plantas que no se ven ni el Carbonífero", c.open && /Censo de la nave/.test(c.text) && c.rows.filter((r) => r.id.startsWith("maestro-")).length === 17 && c.rows.every((r) => r.id.startsWith("maestro-")) && !/Carbonífero/.test(c.text), `${c.rows.length} filas: ${c.rows.map((r) => r.id).join(", ")}`);
   j.check("cada maestro dice qué hace ahora", /maestr[oa] de/.test(row("maestro-abeja")), row("maestro-abeja"));
   const floor = await p.evaluate(() => [...new Set(window.codeshipS3.layout.hollow.s1.instances.filter((q) => q.area === "servicios:piso-4").map((q) => q.model))]);
   j.check("el criadero es el piso de cría del santuario 1 adaptado: cebos, cocina del concentrado, recinto de la educación y gigantes que llegan; ni oseznos ni focas", ["criadero-recinto-nectar", "criadero-cocina-concentrado", "criadero-recinto-educacion", "abeja", "mosca"].every((m) => floor.includes(m)) && !floor.includes("osezno") && !floor.includes("cria-foca"), floor.join(", "));
@@ -264,21 +244,19 @@ export async function s3Bioma(j) {
     await j.tap(".reto-picker .rp-close, .reto-picker [aria-label='Cerrar']", "Cerrar la mesa de campo").catch(() => {});
   }
 
-  // ── T35 (D17, D18, D23): no island nor Carboniferous forest; under the clear lake, the rhombus' lower half with
-  // Sagittarius A* at its point. Then to the maestros' school, on the deck at the middle.
+  // ── T35 (D17, D18, D23): no island; under the clear lake, the rhombus' lower half with Sagittarius A* at its point.
+  // D33: no Carboniferous forest. D32: the cedars bare, no foliage plates.
   const rombo = await p.evaluate(() => {
     const c = window.codeshipS3;
     let scene = c.rig;
     while (scene.parent) scene = scene.parent;
     const low = scene.getObjectByName("nave-rombo-abajo");
-    return { abajo: !!low && low.children.length >= 3, bosque: c.layout.areas.some((a) => a.id === "entrenamiento:bosque-carbonifero"), isla: c.layout.areas.some((a) => a.id === "entrenamiento:isla"), arboles: c.biome.carbonView.trees.length };
+    return { abajo: !!low && low.children.length >= 3, bosque: c.layout.areas.some((a) => a.id === "entrenamiento:bosque-carbonifero"), isla: c.layout.areas.some((a) => a.id === "entrenamiento:isla"), carbonifero: !!scene.getObjectByName("carbonifero"), follaje: !!scene.getObjectByName("arbol-follaje") };
   });
-  j.check("la nave es un rombo: su mitad de abajo, bajo el agua clara, con Sagitario A*; sin isla ni bosque del Carbonífero", rombo.abajo && !rombo.bosque && !rombo.isla && rombo.arboles === 0, JSON.stringify(rombo));
-  went = await goArea(j, "entrenamiento:maestros", "Escuela de los maestros");
-  j.check("«Ir» la lleva a la escuela de los maestros, en la tarima del centro", went, await p.evaluate(() => window.codeshipS3.body.area));
-  // The giant insects of the hall are its MAESTROS (T11, data/maestros.ts): insect-humans with their jornada and school.
-  // Their yoga is at 7 since T21 (data/maestros.ts JORNADA_MAESTRO: at 9 they fly to the posts they run); they may still
-  // be flying to their mats when the clock jumps.
+  j.check("la nave es un rombo: su mitad de abajo, bajo el agua clara, con Sagitario A*; sin isla, sin bosque del Carbonífero (D33) y cedros sin placas del follaje (D32)", rombo.abajo && !rombo.bosque && !rombo.isla && !rombo.carbonifero && !rombo.follaje, JSON.stringify(rombo));
+  // The giant insects of the hall are its MAESTROS (T11, data/maestros.ts): insect-humans with their jornada. D34: no
+  // school; their yoga at 7, each standing on his branch of a cedar.
+  await goArea(j, "entrenamiento:compuerta-sur:tunel", "Túnel de la compuerta sur");
   await p.evaluate(() => window.codeshipS3.setHour(7.1));
   const yoga = (t) => /cuello|hombros|asana|tadasana/.test(t);
   let ms;
@@ -287,20 +265,37 @@ export async function s3Bioma(j) {
     await p.waitForTimeout(k ? 1000 : 1500);
     ms = await p.evaluate(() => {
       const m = window.codeshipS3.biome.maestros;
-      return { n: m.last.length, drawn: m.pool.cerca, tareas: [...new Set(m.last.map((h) => h.tarea))], fuera: m.last.filter((h) => !/cuello|hombros|asana|tadasana/.test(h.tarea)).map((h) => `${h.label} (${Math.round(h.x)}, ${Math.round(h.y)}, ${Math.round(h.z)})`), mantis: m.vida.puesto("mantis").est, mosca: m.vida.puesto("drosophila").est, calls: window.__codeshipFrame?.calls ?? 0 };
+      return { n: m.last.length, drawn: m.pool.cerca, tareas: [...new Set(m.last.map((h) => h.tarea))], alto: m.last.filter((h) => h.y > 100).length, fuera: m.last.filter((h) => !/cuello|hombros|asana|tadasana/.test(h.tarea)).map((h) => `${h.label} (${Math.round(h.x)}, ${Math.round(h.y)}, ${Math.round(h.z)})`), mantis: m.vida.puesto("mantis").est, mosca: m.vida.puesto("drosophila").est, calls: window.__codeshipFrame?.calls ?? 0 };
     });
     if (ms.n === 17 && ms.tareas.every(yoga)) break;
   }
   maxCalls = Math.max(maxCalls, ms.calls);
-  j.check("los 17 insectos gigantes de la nave son maestros insecto-humanos, dibujados con su esqueleto, en su clase de yoga", ms.n === 17 && ms.drawn === 17 && ms.tareas.every(yoga), JSON.stringify(ms));
+  j.check("los 17 insectos gigantes de la nave son maestros insecto-humanos, dibujados con su esqueleto, en su yoga de pie en las ramas de los cedros (D34: sin escuela)", ms.n === 17 && ms.drawn === 17 && ms.tareas.every(yoga) && ms.alto === 17, JSON.stringify(ms));
   j.check("a su tamaño ×400: la mosca de la fruta de pie ≈ 1,2 m, la mantis ≈ 30 m", ms.mosca > 1 && ms.mosca < 1.6 && ms.mantis > 25, JSON.stringify(ms));
-  const maestro = await p.evaluate(() => {
+  // D34: their classes in the class floor, the campus's classroom on the crown of Ciencias, at human size.
+  await p.evaluate(() => window.codeshipS3.setHour(16.2));
+  let enAula = 0;
+  let aula;
+  for (let k = 0; k < 120 && enAula < 10; k++) {
+    await p.waitForTimeout(1000);
+    aula = await p.evaluate(() => {
+      const c = window.codeshipS3;
+      const A = c.layout.areas.find((a) => a.id === "entrenamiento:aulas");
+      const hs = c.biome.maestros.last;
+      return { en: hs.filter((h) => /aula/.test(h.label) && h.talla < 2 && Math.hypot(h.x - A.centre.x, h.z - A.centre.z) < 9 && Math.abs(h.y - A.floorY) < 0.5).length, fuera: hs.filter((h) => !/aula/.test(h.label)).map((h) => h.label) };
+    });
+    enAula = aula.en;
+  }
+  j.check("D34: en la hora de clase, los maestros van al aula del campus (el piso de clase) a talla humana", enAula >= 10, JSON.stringify(aula));
+  await goArea(j, "entrenamiento:aulas", "Aulas");
+  // In the classroom, by its blackboard, looking at them (the classroom is small: they stand close).
+  await p.evaluate(() => {
     const c = window.codeshipS3;
-    const b = c.body;
-    return c.biome.maestros.last.slice().sort((x, y) => Math.hypot(x.x - b.x, x.z - b.z) - Math.hypot(y.x - b.x, y.z - b.z))[0];
+    const A = c.layout.areas.find((a) => a.id === "entrenamiento:aulas");
+    c.putAt(A.centre.x, A.floorY, A.centre.z);
+    c.look(2.74, -0.35);
   });
-  if (maestro) await lookAt(j, maestro.x, maestro.z);
-  await capture(j, "insectos-isla", "Los maestros en su escuela, en la tarima del centro");
+  await capture(j, "maestros-aula", "Los maestros en el aula, a talla humana");
   // At night they sleep on the colossal trees' branches (the social ones in a nest under a fork).
   await p.evaluate(() => window.codeshipS3.setHour(23));
   let perched = 0;
@@ -310,7 +305,7 @@ export async function s3Bioma(j) {
   }
   const awake = await p.evaluate(() => window.codeshipS3.biome.maestros.last.filter((h) => !(h.tarea === "dormir" && h.y > 100)).map((h) => `${h.label} (${Math.round(h.x)}, ${Math.round(h.y)}, ${Math.round(h.z)})`));
   j.check("de noche los maestros duermen en las ramas de los árboles colosales (las sociales, en su nido)", perched === 17, `${perched}${awake.length ? `; ${awake.join("; ")}` : ""}`);
-  await capture(j, "insectos-posados", "Los maestros duermen en las glicinias");
+  await capture(j, "insectos-posados", "Los maestros duermen en las ramas de los cedros");
   await p.evaluate(() => {
     window.codeshipS3.setHour(12);
     window.codeshipS3.biome.skip(15.8);

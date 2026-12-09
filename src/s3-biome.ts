@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { BIOME_ISLAND } from "@modules/aerial-sanctuary/data/bioma-island";
-import { BiomeLife, biomeGeo, carbonHallGeo, hallGeo } from "@modules/aerial-sanctuary/application/biome-life";
+import { BiomeLife, biomeGeo } from "@modules/aerial-sanctuary/application/biome-life";
 import { REAL_BIOME } from "@modules/aerial-sanctuary/data/bioma-real";
 import { census, count, mass, dateLabel, monthOfDay, type CensusRow } from "@modules/aerial-sanctuary/domain/bioma";
 import type { BiomeDef, SwarmSpec } from "@modules/aerial-sanctuary/data/bioma";
@@ -16,21 +16,18 @@ import { fieldAct, fieldJobs, type FieldJob } from "@modules/aerial-sanctuary/ap
 import { focusReto, sheetLens } from "./adapters/three/interior/reto-focus";
 import { chooseReto, offerReto } from "./ui/interaction";
 import { RetoPicker } from "./ui/reto-picker";
-import { carbonBiome, naveVida } from "@modules/aerial-sanctuary/data/bioma";
-import { CARBON_CHAIN, CARBON_ZONE } from "@modules/aerial-sanctuary/data/carbonifero";
+import { NAVE_SEASON } from "@modules/aerial-sanctuary/data/bioma";
 import type { AreaDef } from "@modules/aerial-sanctuary/data/layout";
 import type { WayPoint } from "@modules/aerial-sanctuary/domain/route";
 import { heightAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { MOUNTAIN, beltAt } from "@modules/aerial-sanctuary/data/bioma-island";
-import { CENTRE_DECK, inHollow } from "@modules/aerial-sanctuary/data/montana";
-import type { NavePlant } from "@modules/aerial-sanctuary/data/plantas-nave";
-import { CarbonScene } from "./adapters/three/s3-carbon";
+import { colossalTrees, inHollow } from "@modules/aerial-sanctuary/data/montana";
 import { CENSUS_BOARD } from "@modules/aerial-sanctuary/data/campus-fixtures";
-import { LARVAS_EN_LA_NAVE, naveLake } from "@modules/aerial-sanctuary/data/larvas-lago";
 import { PUPA_AREA, pupaOfArea, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
-import { settings } from "./ui/settings-store";
-import { escuelaPlan } from "@modules/aerial-sanctuary/data/maestros";
+import { maestrosPlan } from "@modules/aerial-sanctuary/data/maestros";
 import { perchasDe } from "@modules/aerial-sanctuary/application/maestros";
+import { sitiosEnAula } from "@modules/aerial-sanctuary/application/sitio-aula";
+import { troncoDeReposo } from "@modules/aerial-sanctuary/domain/abeja-miembro";
 import { diaDelReloj } from "@modules/aerial-sanctuary/application/rotacion";
 import { S3Maestros } from "./adapters/three/s3-maestros";
 
@@ -43,12 +40,6 @@ type OpenChallenge = (chore: Chore, beat: (index: number, part: number) => void,
  * its card shows only through the orange button when she stands at the board (reglas.md §5.8), like any machine's.
  */
 export class S3Biome {
-  /**
-   * The hall's plants of the giant insects' chain (data/bioma.ts naveBiome), for the breeding room's census. D7 (Berón
-   * 2026-12-08: «en el santuario 3 solo existen los insectos gigantes maestros»): the chain's insects are gone from the
-   * hall (no other insects are seen or counted there): only its plants live on; the maestros are its giant insects.
-   */
-  readonly life: BiomeLife;
   /** The mountain's real fauna outside, at real size (data/bioma-real.ts), drawn with the mountain and its flora. */
   readonly real: BiomeLife;
   readonly view: BiomeScene;
@@ -80,17 +71,13 @@ export class S3Biome {
   working?: string;
   readonly notebook: { when: string; text: string }[] = [];
 
-  /** The bee's perch at the hollow's middle (data/pupa-abeja.ts; the bee and her cell: s3-abeja.ts). */
+  /** The bee's comb at the hollow's middle (data/pupa-abeja.ts; the bee and her cell: s3-abeja.ts). */
   readonly pupaAt: PupaPlan;
-  /** The Carboniferous forest at the pyramid's foot (data/carbonifero.ts) and the lake's larvae (data/larvas-lago.ts). */
-  readonly carbon: BiomeLife;
-  readonly carbonView: CarbonScene;
-  /** Every plant of the hall, as the scene draws them: none since T35 (they stood on the island, D18). */
-  readonly plants: readonly NavePlant[];
   /**
    * The hall's giant insects as MAESTROS (T11, Berón 2026-12-07: «son artificiales con inteligencia humana… son los
-   * maestros de sanctuary3»): insect-humans with their jornada and their school (data/maestros.ts). While they are on,
-   * the chain's insects of the hall are not drawn (it still lives: the breeding room's census counts it).
+   * maestros de sanctuary3»): insect-humans with their jornada (data/maestros.ts). Nothing else lives in the hall: no
+   * plants (T35, D18), no Carboniferous flora (D33, Berón 2026-12-09: «no vamos a incorporar la flora carbonífera hasta
+   * próximo aviso»: its data waits, data/carbonifero.ts, data/plantas-nave.ts), no larvae (D7).
    */
   readonly maestros: S3Maestros;
   /** The points this adds to the way graph (the forest's: aerial-sanctuary.ts puts them in its map, one line). */
@@ -102,24 +89,16 @@ export class S3Biome {
     this.real = new BiomeLife(biomeGeo(L.k), 5, REAL_BIOME);
     this.view = new BiomeScene(L.k, REAL_BIOME);
     scene.add(this.view.root);
-    // Inside, the plants of the giant insects' chain, on the hall's own season (data/bioma.ts NAVE_SEASON: late May when
-    // she arrives in November). D7: without its insects (before, the chain's insects, ×400, drawn when the maestros were off).
-    this.life = new BiomeLife(hallGeo(), 1, naveVida(Number(settings.value.insectsPerPerson)));
-    // The bee's perch: built into the hollow with the campus (data/montana.ts); read here from its area.
+    // The bee's comb: built into the hollow with the campus (data/montana.ts); read here from its area.
     this.pupaAt = pupaOfArea(L.areas.find((a) => a.id === PUPA_AREA)!);
-    // The Carboniferous giants (their own chain, the same rule of animals per person) and the larvae of the lake.
-    this.carbon = new BiomeLife(carbonHallGeo(), 7, carbonBiome(Number(settings.value.insectsPerPerson)));
     const P = this.pupaAt;
-    // No plants in the hall (T35: they stood on the island, retired with D18; data/plantas-nave.ts), so no Carboniferous
-    // forest nor its place in Áreas. D7: no larvae in the lake (they were the island's insects': only the maestros live here).
-    this.plants = [];
-    const deck = L.graph.points.find((q) => q.id === `${CENTRE_DECK.area}:estacion`);
-    this.carbonView = new CarbonScene(this.carbon.state.def, naveLake(P, L.hollow.trees, [], deck), { larvae: LARVAS_EN_LA_NAVE, spots: () => [] });
-    hall.add(this.carbonView.root);
-    // The maestros and their school, north of the bee's perch on the deck at the middle (data/maestros.ts), resting on
-    // the colossal trees' branches; out of the mountain (D7), with the islands, in their insect form.
-    const plan = escuelaPlan(P.gallery, P.island, P.galleryY);
+    // The maestros, resting on the colossal trees' branches; their classes in the class floor (D34: application/
+    // sitio-aula.ts); they teach the bee by the trunk she clings to; out of the mountain (D7), with the islands.
+    const tronco = troncoDeReposo(colossalTrees(), P, P.galleryY, P.cell.beeLength);
+    const plan = maestrosPlan(tronco && { x: tronco.x, y: tronco.y, z: tronco.z, nx: tronco.nx, nz: tronco.nz, largo: P.cell.beeLength });
     this.maestros = new S3Maestros(hall, ui, plan, perchasDe(plan), scene);
+    let aula: ReturnType<typeof sitiosEnAula> | undefined;
+    this.maestros.vida.aulaEn = (id) => (aula ??= sitiosEnAula(L, plan.puestos.map((p) => p.def.id))).get(id);
     this.points = [];
     const p = L.graph.points.find((q) => q.id === "bioma:estacion:censo")!;
     this.board = { x: p.x, y: p.y, z: p.z };
@@ -164,7 +143,7 @@ export class S3Biome {
         this.working = undefined;
         this.cardKey = "";
         if (!ok) return;
-        const when = dateLabel(this.life.state.day);
+        const when = dateLabel(this.real.state.day);
         const n = count(job.total ?? 0);
         const text = r.procedure === "s3-colmenas-cerana" ? `Colmenas revisadas: ${n} colonias de abeja asiática` : r.procedure === "s3-transecto-mariposas" ? `Transecto de mariposas: ${n} apolos del Himalaya` : `Trampas de caída: ${n} escarabajos`;
         this.notebook.unshift({ when, text });
@@ -187,7 +166,7 @@ export class S3Biome {
    */
   offer(): boolean {
     if (!this.nearDesk) return false;
-    const st = this.life.state;
+    const st = this.real.state;
     offerReto("Mesa de campo", () =>
       // The jobs as they are now: each asks for the island's total at this moment.
       chooseReto(this.picker, "Mesa de campo", (this.jobs = fieldJobs(st)).map((j, i) => ({ title: j.reto.chore.title, detail: `${j.reto.chore.exercises.length} pasos · ${j.reto.chore.scenario}`, ...(j.open ? {} : { locked: j.why ?? "Fuera de su época" }), run: () => this.start(i) }))),
@@ -214,8 +193,6 @@ export class S3Biome {
     const far = Math.hypot(camera.position.x - C.x, camera.position.z - C.z);
     // Only the place she is in is drawn (aerial-sanctuary.ts showPlace): the other's animals are not posed, their chain lives on.
     this.real.tick(dt, this.days(boardDays), t, hour, body, onStage, !inside && far < 1600);
-    this.life.tick(dt, this.days(boardDays), t, hour, body, false, false);
-    this.carbon.tick(dt, this.days(boardDays), t, hour, body, inside, inside);
     // The mountain is seen from every island; its life is posed only from nearby (mobile budget): the chain lives on.
     if (!inside && far < 1600) {
       const rows = census(this.real.state);
@@ -225,7 +202,6 @@ export class S3Biome {
     }
     // The maestros, the hall's only giant insects (D7): their day goes on wherever she is; drawn where she is.
     this.maestros.update(dt, hour, diaDelReloj(boardDays), camera.position, body, inside);
-    if (inside) this.carbonView.update(t, this.carbon.poses(), this.carbon.state.day + this.carbon.state.def.startDayOfYear, camera.position);
     const by = (q: { x: number; y: number; z: number } | undefined, r: number) => !!q && Math.hypot(body.x - q.x, body.z - q.z) < r && Math.abs(body.y - q.y) < 1;
     // The hall's hangs on the wall over the insectaries: read from a step farther.
     this.at = this.working ? "" : onStage && by(this.board, 2.4) ? "fuera" : inside && by(this.hallBoard, 3.2) ? "nave" : "";
@@ -236,7 +212,7 @@ export class S3Biome {
   }
 
   private renderCard(): void {
-    const st = this.at === "nave" ? this.life.state : this.real.state;
+    const st = this.real.state;
     const key = this.near ? `${this.at}|${Math.floor(st.day * 2)}|${st.events.length}|${st.events.at(-1)?.text}|${this.notebook.length}` : "";
     if (key === this.cardKey) return;
     this.cardKey = key;
@@ -249,10 +225,11 @@ export class S3Biome {
       this.card.innerHTML = censusHtml(st.def, census(st), events, dateLabel(st.day, start), monthOfDay(st.day, start), {}, this.notebook, undefined, LOOK.fuera);
       return;
     }
-    // The breeding room's (D7): the maestros, the hall's only giant insects, what each does now; the plants and the
-    // Carboniferous forest.
+    // The breeding room's (D7): the maestros, the hall's only giant insects, what each does now; nothing else lives in
+    // the hall (no plants since T35; the Carboniferous flora waits, D33). Its date on the hall's own season (NAVE_SEASON).
     const maestros = this.maestros.last.map((h) => ({ id: h.id, text: h.label }));
-    this.card.innerHTML = censusHtml(st.def, census(st), events, dateLabel(st.day, start), monthOfDay(st.day, start), {}, undefined, { title: "Bosque del Carbonífero (en la orilla de la nave, a tamaño real)", def: this.carbon.state.def, rows: census(this.carbon.state), chain: CARBON_CHAIN }, { ...LOOK.nave, maestros });
+    const nave = (start + NAVE_SEASON.value) % 365;
+    this.card.innerHTML = censusHtml(st.def, [], [], dateLabel(st.day, nave), monthOfDay(st.day, nave), {}, undefined, undefined, { ...LOOK.nave, maestros });
   }
 }
 
@@ -268,7 +245,7 @@ export interface CensusLook {
 }
 export const LOOK = {
   fuera: { title: "Censo de la montaña", where: "Estación de investigación", animals: "Fauna real de la montaña (a tamaño real)", small: "Los pequeños", plants: "Plantas, de la estepa a las nieves" },
-  nave: { title: "Censo de la nave", where: "Criadero de insectos gigantes, dentro de la montaña", animals: "Animales", small: "Los pequeños", plants: "Plantas de la orilla" },
+  nave: { title: "Censo de la nave", where: "Criadero de insectos gigantes, dentro de la montaña", animals: "Animales", small: "Los pequeños", plants: "Plantas" },
 } as const satisfies Record<string, CensusLook>;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -307,6 +284,6 @@ export function censusHtml(def: BiomeDef, rows: readonly CensusRow[], events: re
 <div class="cz-body">${maestros}${group(look.animals, "animal")}${group(look.small, "banco")}${group(look.plants, "planta")}
 ${more ? `<h4>${esc(more.title)}</h4><ul class="cz-list">${more.rows.filter((r) => r.kind !== "planta").map(row).join("")}</ul><p class="cz-note"><small>${more.chain.map(esc).join(". ")}.</small></p>` : ""}
 ${notebook ? `<h4>Cuaderno de campo (la mesa de campo)</h4><ul class="cz-events cz-notebook">${notebook.map((e) => `<li><small>${esc(e.when)}</small> ${esc(e.text)}</li>`).join("") || "<li>Aún nada anotado: las colmenas, el transecto de mariposas y las trampas se hacen en la mesa</li>"}</ul>` : ""}
-<h4>Últimos sucesos</h4><ul class="cz-events">${events.map((e) => `<li><small>${esc(e.when)}</small> ${esc(e.text)}</li>`).join("") || "<li>Aún nada</li>"}</ul>
+${look.maestros && !events.length ? "" : `<h4>Últimos sucesos</h4><ul class="cz-events">${events.map((e) => `<li><small>${esc(e.when)}</small> ${esc(e.text)}</li>`).join("") || "<li>Aún nada</li>"}</ul>`}
 <p class="cz-note"><small>Un año de la montaña dura 28 días de juego (Cold Sanctuary): cada día de juego son unos 13 días de vida.</small></p></div>`;
 }

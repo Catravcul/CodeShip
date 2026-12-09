@@ -3,7 +3,7 @@ import { buildLayout, roomSize as sizeOf } from "./layout";
 import { carpetRoute, Grid, obstaclesOf, STATION_PAD } from "@modules/sanctuary-one/data/alfombras";
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
 import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
-import { CENTRE_DECK, CENTRE_FREE_M, GATE_TUNNEL, LIP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, colossalTrees, flightTouches, flightWorld, hollowPlan, specialFloorPlan } from "./montana";
+import { CENTRE_FREE_M, GATE_TUNNEL, LIP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, colossalTrees, flightTouches, flightWorld, hollowPlan, specialFloorPlan } from "./montana";
 import { BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { heightAt } from "../domain/mountain";
 import { CAMPUS_IN_S1 } from "./campus";
@@ -187,8 +187,8 @@ for (const k of [1, 1.5]) {
     });
 
     it("el centro de la nave queda libre para la pupa: ningún piso, tronco ni estación en su radio salvo la propia pupa", () => {
-      // The deck round the bee's perch floats at the lake's level, not a building (E16; no island since D18).
-      const pupa = (area: string) => area === "entrenamiento:pupa" || area.startsWith("entrenamiento:pupa-") || area === CENTRE_DECK.area || area === "entrenamiento:maestros";
+      // No deck since D34 (T43): only the comb floats there.
+      const pupa = (area: string) => area === "entrenamiento:pupa";
       const near = (r: { x0: number; x1: number; z0: number; z1: number }) => Math.hypot(Math.max(r.x0 - HOLLOW.x, 0, HOLLOW.x - r.x1), Math.max(r.z0 - HOLLOW.z, 0, HOLLOW.z - r.z1)) < CENTRE_FREE_M;
       const inside = (y0: number, y1: number) => y1 > HOLLOW.lakeTop - 1 && y0 < HOLLOW_INSIDE.apexY;
       const huge = (r: { x0: number; x1: number }) => r.x1 - r.x0 > 2 * NAVE.half;
@@ -250,11 +250,10 @@ for (const k of [1, 1.5]) {
         return Math.abs(dot(f.ay)) < f.len / 2 && Math.abs(dot(f.ax)) < b.w / 2 && Math.abs(dot(f.az)) < b.d / 2;
       };
       const eye = { x: HOLLOW.x, y: 90, z: HOLLOW.z };
-      // Only the blocks that come down to the line's height (the crowns are far over it: checked by the plates' and limbs' heights).
+      // Only the blocks that come down to the line's height (the crowns are far over it: checked by the limbs', branches' and twigs' heights).
       const low = colossalTrees().flatMap((t) => t.wood.filter((b) => Math.min(...blockCorners(b).map((q) => q.y)) < eye.y + 5).map((b) => ({ t: t.id, b })));
       for (const t of colossalTrees()) {
-        for (const l of t.leaves) expect(l.c.y - l.size.h, `placa de ${t.id}`).toBeGreaterThan(eye.y);
-        for (const b of t.wood) if (b.kind === "brazo" || b.kind === "rama") expect(Math.min(b.a.y, b.b.y), `${t.id} ${b.chain}`).toBeGreaterThan(eye.y + 20);
+        for (const b of t.wood) if (b.kind === "brazo" || b.kind === "rama" || b.kind === "ramilla") expect(Math.min(b.a.y, b.b.y), `${t.id} ${b.chain}`).toBeGreaterThan(eye.y + 20);
       }
       for (const g of plan.gates) {
         const from = { x: g.in.x, y: g.in.y + 1.7, z: g.in.z };

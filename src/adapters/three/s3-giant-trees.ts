@@ -5,10 +5,10 @@ import { colossalTrees } from "@modules/aerial-sanctuary/data/montana";
 import { blockFrame, type ColossalTree } from "@modules/aerial-sanctuary/data/arboles-colosales";
 
 /**
- * THE COLOSSAL TREES OF THE HALL, DRAWN: cedars of Lebanon (T37, D19, D24; data/arboles-colosales.ts). Each tree is two
- * meshes: its wood (every block of its trunk, leaders, limbs, branches and roots, merged) and the flat plates hinting its
- * foliage (instanced). No leaves nor flowers (D19: «¿a menos que quitemos hojas y flores?»). Per tree, so a tree off
- * screen is not drawn.
+ * THE COLOSSAL TREES OF THE HALL, DRAWN: cedars of Lebanon (T37, D19, D24; data/arboles-colosales.ts). Each tree is one
+ * mesh: its wood (every block of its trunk, leaders, limbs, branches, twigs and roots, merged). Bare (D32, Berón
+ * 2026-12-09: «quítalas, pues cubren mucho la vista»: the flat plates of T37 that hinted the foliage are gone; fine twigs
+ * in the tiers instead, with room to see through). Per tree, so a tree off screen is not drawn.
  *
  * Its colour (D19: «¿quizás deberían ser negros? ¿plateados?»): black wood with silver glints. The real bark is dark
  * grey to blackish (CEDRO.bark); every face of a block takes its shade from where it faces: up, silver (as if it caught
@@ -72,14 +72,8 @@ function barkTexture(): THREE.Texture | undefined {
 
 /** The wood's shades by where a face looks: up (silver glint), the sides (the dark bark), down (near black). */
 export const WOOD_SHADES = { arriba: 0x9aa4b0, lado: 0x2e2d31, abajo: 0x151517 } as const;
-/** The foliage plates: glaucous silvers. */
-const PLATES = [0x9fb0b4, 0x8ea3a6, 0xb4c2c6, 0x7f9497, 0xa8b8bd];
 
 const m4 = new THREE.Matrix4();
-const q = new THREE.Quaternion();
-const e = new THREE.Euler();
-const v = new THREE.Vector3();
-const sc = new THREE.Vector3();
 
 /** One tree's wood: every block a box from its frame (data/arboles-colosales.ts blockFrame), merged, each face its shade. */
 export function woodOf(t: ColossalTree): THREE.BufferGeometry {
@@ -90,7 +84,18 @@ export function woodOf(t: ColossalTree): THREE.BufferGeometry {
   const geos: THREE.BufferGeometry[] = [];
   for (const b of t.wood) {
     const f = blockFrame(b);
-    const g = new THREE.BoxGeometry(b.w, f.len, b.d).toNonIndexed();
+    let g = new THREE.BoxGeometry(b.w, f.len, b.d).toNonIndexed();
+    // A twig's two end caps (a few cm² each, never seen) are left out: 8 triangles instead of 12 (D32: no more than the plates cost).
+    if (b.kind === "ramilla") {
+      const cut = new THREE.BufferGeometry();
+      for (const k of ["position", "normal", "uv"] as const) {
+        const a = g.attributes[k]!;
+        const keep = new Float32Array([...a.array.slice(0, 12 * a.itemSize), ...a.array.slice(24 * a.itemSize)]);
+        cut.setAttribute(k, new THREE.BufferAttribute(keep, a.itemSize));
+      }
+      g.dispose();
+      g = cut;
+    }
     // The bark laid by world size: 3 m across, 6 m along.
     const uv = g.attributes.uv!;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * Math.max(b.w, b.d)) / 3, (uv.getY(i) * f.len) / 6);
@@ -113,14 +118,12 @@ export function woodOf(t: ColossalTree): THREE.BufferGeometry {
   return out;
 }
 
-/** All the colossal trees of the hall (the cedars of data/montana.ts colossalTrees), two meshes each. */
+/** All the colossal trees of the hall (the cedars of data/montana.ts colossalTrees), one mesh each. */
 export function buildGiantTrees(trees: readonly PlacedTree[]): THREE.Group {
   const g = new THREE.Group();
   g.name = "arboles-colosales";
   const map = barkTexture();
   const woodMat = new THREE.MeshLambertMaterial({ vertexColors: true, ...(map ? { map } : {}) });
-  const plateMat = new THREE.MeshLambertMaterial({ vertexColors: false });
-  const plateBox = new THREE.BoxGeometry(1, 1, 1);
   const ids = new Set(trees.map((t) => t.def.id));
   for (const t of colossalTrees()) {
     if (!ids.has(t.id)) continue;
@@ -128,18 +131,7 @@ export function buildGiantTrees(trees: readonly PlacedTree[]): THREE.Group {
     tree.name = `arbol-colosal:${t.id}`;
     const wood = new THREE.Mesh(woodOf(t), woodMat);
     wood.name = "arbol-madera";
-    const plates = new THREE.InstancedMesh(plateBox, plateMat, t.leaves.length);
-    t.leaves.forEach((l, i) => {
-      q.setFromEuler(e.set(l.tilt, l.yaw, 0));
-      plates.setMatrixAt(i, m4.compose(v.set(l.c.x, l.c.y, l.c.z), q, sc.set(l.size.w, l.size.h, l.size.d)));
-      plates.setColorAt(i, new THREE.Color(PLATES[l.tone % PLATES.length]!));
-    });
-    plates.name = "arbol-follaje";
-    plates.instanceMatrix.needsUpdate = true;
-    if (plates.instanceColor) plates.instanceColor.needsUpdate = true;
-    plates.computeBoundingSphere();
-    plates.computeBoundingBox();
-    tree.add(wood, plates);
+    tree.add(wood);
     g.add(tree);
   }
   return g;

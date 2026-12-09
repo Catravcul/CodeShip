@@ -5,6 +5,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-09
 
+- **Centro despejado (T43, D32–D34)**: los cedros de la nave, sin las placas del follaje: muchas ramas con ramillas
+  finas en sus pisos, que dejan ver el cielo y los murales a través (la madera tapa ~37 % de la copa desde abajo; antes
+  ~76 %; 58 600 triángulos y 7 llamadas los siete, antes 66 800 y 14). Sin flora del Carbonífero (en espera de Berón):
+  fuera su escena, su cadena y las plantas que el censo de la nave contaba sin dibujarse; el tablón cuenta solo a los
+  maestros. Sin la tarima del centro (~210 × 200 m) ni su estación: bajo el panal, el lago; «Ir» a la abeja lleva al
+  mirador del borde del túnel sur. Los maestros dan sus clases en el piso de clase (el aula del campus, en la cima de
+  Ciencias) a talla humana con su hechizo, como en sus puestos; comen, entrenan y hacen el yoga en sus ramas, y enseñan
+  a la abeja junto a su tronco.
 - **CI de PX-46 y PX-51**: el orrery de luz de una estación de alfombras se apaga mientras ella la pisa (le giraba
   alrededor de la cabeza y tapaba el panal desde la estación de la compuerta sur; `santuario1.md` #59); el aterrizaje a
   mano de PX-46 frena según dónde se pararía (se pasaba 800 m del campus) y solo corrige con el cíclico fuera de los 8 m

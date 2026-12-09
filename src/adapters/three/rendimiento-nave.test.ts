@@ -9,8 +9,8 @@ import { CubeFigure } from "./interior/figure";
 /** T17 (docs/design/rendimiento-nave.md): what the hall draws less of, and that it still draws all of it. */
 const tris = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position!.count) / 3;
 
-describe("presupuesto de los árboles colosales (T37: cedros sin hojas ni flores; que no vuelva a subir)", () => {
-  it("los siete, enteros (madera y placas del follaje), en menos de 150 000 triángulos y dos llamadas de dibujo cada uno (antes, glicinias: 333 000–493 000 y 15–22)", () => {
+describe("presupuesto de los árboles colosales (T37: cedros; D32, T43: sin placas del follaje; que no vuelva a subir)", () => {
+  it("los siete, enteros (madera, ramas y ramillas), en menos de 67 000 triángulos (con las placas de T37, 66 800) y una llamada de dibujo cada uno (antes, glicinias: 333 000–493 000 y 15–22)", () => {
     const def = colossalTrees();
     const g = buildGiantTrees(def.map((t) => ({ def: { id: t.id, label: t.id }, x: 0, z: 0, top: 0 })));
     let n = 0;
@@ -21,8 +21,8 @@ describe("presupuesto de los árboles colosales (T37: cedros sin hojas ni flores
       calls++;
       n += tris(m.geometry) * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1);
     });
-    expect(n).toBeLessThan(150_000);
-    expect(calls).toBe(2 * def.length);
+    expect(n).toBeLessThan(67_000);
+    expect(calls).toBe(def.length);
   });
   it("la madera, negra con reflejos plateados: arriba plata, a los lados la corteza oscura, debajo casi negro", () => {
     const geo = woodOf(colossalTrees()[0]!);

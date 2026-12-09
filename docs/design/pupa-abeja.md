@@ -72,8 +72,8 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
   sean los árboles (`troncoDeReposo`; T37 los cambia), y el panal es el de T25 (`paredDePanal`; [morfologia.md](morfologia.md) §T38).
   Volando entre uno y otro, **rodea el panal** en vez de atravesarlo (`rodeoPanal`).
 - **Sin isla** (T35, D18): al nacer sale de su celda del panal, lo rodea y va hasta ese tronco (`bajadaAbeja` con su fin,
-  `BeePupaView`); su posadero (donde le enseñan los maestros) sigue en el centro, ahora sobre la tarima de madera que
-  flota en el lago con la escuela (`CENTRE_DECK`; antes, la hierba de la isla y su jardín de helechos).
+  `BeePupaView`). Sin tarima desde D34 (T43): su posadero y la escuela que flotaban en el centro se quitaron; sus
+  maestros le enseñan junto a su tronco.
 - **Se guarda** en la partida del santuario 3 (`abejaK`, `abejas`: `saves/domain/aerial-state.ts`), como los pulpos.
 - Dibujada con la abeja de la librería de morfología (`fauna/data/morfologia`, *Apis cerana*) a su tamaño, con sus gestos.
 
@@ -86,14 +86,14 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
 | `aerial-sanctuary/domain/abeja.ts` | El desarrollo: 18 etapas con su día, `beeAt(k)` (todo continuo), la salida y la bajada (`BEE_LIFE`), la hora vacía, `advanceBee`, `CELL` |
 | `aerial-sanctuary/domain/abeja-miembro.ts` | Su vida de obrera, su día de cría y su jornada |
 | `aerial-sanctuary/data/abeja-lecciones.ts` | Sus 12 lecciones con fuente |
-| `aerial-sanctuary/data/pupa-abeja.ts` | `PANAL` y `panalPlan` (el panal: sus celdas, lo que guarda cada una, su caja), `celdaPlan` (su celda de cría), `bajadaAbeja` (su vuelo al nacer, alrededor del panal hasta su tronco), `suenoEnPanal` (dónde duerme), `rodeoPanal` (por dónde vuela una abeja miembro para no atravesarlo), `pupaPlan` (el posadero), `buildPupa` (el sólido del panal, la tarima, las tablas, el área y su punto) |
+| `aerial-sanctuary/data/pupa-abeja.ts` | `PANAL` y `panalPlan` (el panal: sus celdas, lo que guarda cada una, su caja), `celdaPlan` (su celda de cría), `bajadaAbeja` (su vuelo al nacer, alrededor del panal hasta su tronco), `suenoEnPanal` (dónde duerme), `rodeoPanal` (por dónde vuela una abeja miembro para no atravesarlo), `pupaPlan` (el centro y el nivel del lago, para su tronco), `buildPupa` (el sólido del panal, su área y su mirador en el borde del túnel sur) |
 | `adapters/three/s3-bee-pupa.ts` | El panal flotando (paredes translúcidas, bordes, miel, polen, opérculos y fondos: tres mallas instanciadas) y la abeja de cajas en su celda de cría, saliendo y volando |
 | `adapters/three/s3-abeja.ts` | Las abejas miembro y su jornada (dónde está cada hora; rodean el panal) |
 | `src/s3-abeja.ts` | El reloj de la celda, los nacimientos, la etiqueta, el botón de las lecciones y lo que se guarda |
 
 ## Dónde y de qué tamaño
 
-- **El panal** (T25; `panalPlan`): en el eje de la nave, sobre la tarima del centro, **la mitad de su celda de cría a
+- **El panal** (T25; `panalPlan`): en el eje de la nave, sobre el lago, **la mitad de su celda de cría a
   90 m** sobre el lago (D13). Un panal real (Hepburn 1986, *Honeybees and Wax*; Winston 1987): una lámina vertical de
   cera, el **septo** (1 m, supuesto), con celdas a los dos lados; cada celda un **hexágono con dos paredes verticales**,
   tumbada y **subida 13°** (su boca más alta que su fondo; base y boca en los planos verticales del panal), del tamaño de
@@ -108,11 +108,13 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
   cada túnel hasta la boca de cada celda de la cara sur): con los cedros de T37 (a 320 m, con su hueco al sur), **desde
   las tres compuertas se ve el 100 %** de la cara, con la celda de cría. (Con los árboles de antes, desde la sureste el
   tronco del árbol de Ciencias tapaba la mitad.)
-- **Aire alrededor**: nada del campus, de la tarima ni de la escuela de los maestros a menos de 8 m de su caja; su borde
-  de abajo a 27 m sobre la tarima (lo más alto de la escuela debajo, 15 m); los árboles colosales a más de 40 m (prueba).
-- **El posadero**: una tarima en el centro de la tarima del centro, bajo el panal, tan ancha como la postura de sus patas
-  (0,3 de su largo de medio ancho) sin acercarse al campus; se llega andando desde la estación de alfombras del centro.
-  Área «La abeja: su posadero y su panal» (punto `entrenamiento:pupa:mirador`), y sus tablas alrededor.
+- **Aire alrededor**: nada del campus a menos de 8 m de su caja; su borde de abajo a 27 m sobre el lago; los árboles
+  colosales a más de 40 m (prueba).
+- **Sin posadero ni tarima debajo** (D34, T43; Berón 2026-12-09: «no recuerdo haber pedido que den clases en una tarima
+  de la isla»): bajo el panal, el lago. `pupaPlan` guarda el centro y el nivel del lago (`gallery`, `galleryY`: la huella
+  que tenía el posadero) para su tronco (`troncoDeReposo`). Área «La abeja: su panal» (centrada en él); su punto
+  `entrenamiento:pupa:mirador` está en el borde del túnel de la compuerta sur, de cara al panal. Sus maestros le enseñan
+  junto a su tronco (maestros-s3.md).
 - **Coste** (`s3-bee-pupa.ts`): **5 llamadas de dibujo y ~4 400 triángulos**, lo mismo que la celda sola de antes. Las
   paredes y fondos de las 38 celdas son **una malla instanciada** de un tubo hexagonal (cizallado para la inclinación) de
   cera translúcida: mezcla alfa sin escribir profundidad y **solo la cara de delante**, así cada pared que comparten dos

@@ -74,14 +74,39 @@ describe("árboles colosales: cedros del Líbano de bloques girados (T37, D19, D
     for (const b of roots.filter((q) => q.chain.startsWith("raiz-brazo"))) expect(slopeDeg(b), b.chain).toBeLessThanOrEqual(CEDRO.levelDeg.value + 10);
   });
 
-  it("sin hojas ni flores: solo placas planas del follaje sobre las ramas, pocas (una por rama)", () => {
-    expect(t.leaves.length).toBeGreaterThan(50);
-    expect(t.leaves.length).toBeLessThanOrEqual(crown.filter((b) => b.kind === "rama").length + 60);
-    for (const l of t.leaves) {
-      expect(l.size.h).toBeLessThan(0.15 * Math.min(l.size.w, l.size.d));
-      expect(Math.abs(l.tilt)).toBeLessThan(0.05);
-      expect(l.c.y).toBeGreaterThan(SKY + 20);
+  it("sin hojas ni flores ni placas del follaje (D32): ramillas finas y planas en los pisos, más de una y media por rama", () => {
+    expect("leaves" in t).toBe(false);
+    const ramas = crown.filter((b) => b.kind === "rama");
+    const ramillas = crown.filter((b) => b.kind === "ramilla");
+    expect(ramillas.length).toBeGreaterThanOrEqual(1.5 * ramas.length);
+    for (const b of ramillas) {
+      expect(Math.max(b.w, b.d)).toBeLessThanOrEqual(1);
+      expect(slopeDeg(b), b.chain).toBeLessThanOrEqual(CEDRO.levelDeg.value);
+      for (const p of blockCorners(b)) expect(p.y, b.chain).toBeGreaterThan(SKY + 20);
     }
+  });
+
+  it("deja ver a través (D32): desde abajo, la madera de la copa tapa menos de la mitad de su planta (con las placas de T37, ~76 %)", () => {
+    const blocks = crown.filter((b) => b.kind === "brazo" || b.kind === "rama" || b.kind === "ramilla");
+    const R = 150;
+    let hit = 0;
+    let n = 0;
+    for (let x = -R; x <= R; x += 3)
+      for (let z = -R; z <= R; z += 3) {
+        if (Math.hypot(x, z) > R || Math.hypot(x, z) < 12) continue;
+        n++;
+        const px = t.x + x;
+        const pz = t.z + z;
+        const covered = blocks.some((b) => {
+          const f = blockFrame(b);
+          const h = Math.hypot(f.ay.x, f.ay.z) || 1;
+          const dx = px - f.c.x;
+          const dz = pz - f.c.z;
+          return Math.abs((dx * f.ay.x + dz * f.ay.z) / h) < (f.len * h) / 2 && Math.abs((-dx * f.ay.z + dz * f.ay.x) / h) < Math.max(b.w, b.d) / 2;
+        });
+        if (covered) hit++;
+      }
+    expect(hit / n).toBeLessThan(0.5);
   });
 
   it("barato: menos de 1 400 bloques de madera por árbol", () => {
@@ -90,23 +115,25 @@ describe("árboles colosales: cedros del Líbano de bloques girados (T37, D19, D
 
   it("no pasa de su sitio: ningún bloque más lejos del eje que lo que le deja la nave", () => {
     const small = tree(-250, -200, 90);
-    for (const b of [...small.wood, ...small.leaves.map((l) => ({ a: l.c, b: l.c }))])
+    for (const b of small.wood)
       for (const p of [b.a, b.b]) expect(Math.hypot(p.x + 250, p.z + 200)).toBeLessThan(90 + 12);
   });
 
-  it("perchas sobre los brazos para los maestros (ni tapada ni rozada por una placa: en lo desnudo del brazo) y nidos colgados bajo ellos", () => {
+  it("perchas sobre los brazos para los maestros (sin rama ni ramilla encima: en lo desnudo del brazo) y nidos colgados bajo ellos", () => {
     expect(t.perches.length).toBeGreaterThan(100);
+    const over = t.wood.filter((b) => b.kind === "rama" || b.kind === "ramilla");
     for (const p of t.perches) {
       expect(p.width).toBeGreaterThanOrEqual(CEDRO.perch.value.minWidth);
       expect(p.slopeDeg).toBeLessThanOrEqual(CEDRO.perch.value.maxSlopeDeg);
       expect(p.y).toBeGreaterThan(SKY + 20);
-      for (const l of t.leaves) {
-        const over = l.c.y + l.size.h / 2 >= p.y - 1 && l.c.y - p.y <= CEDRO.perch.value.headroomM;
-        const dx = p.x - l.c.x;
-        const dz = p.z - l.c.z;
-        const u = Math.abs(dx * Math.cos(l.yaw) - dz * Math.sin(l.yaw));
-        const v = Math.abs(dx * Math.sin(l.yaw) + dz * Math.cos(l.yaw));
-        expect(over && u < l.size.w / 2 + 1 && v < l.size.d / 2 + 1, `percha (${p.x.toFixed(0)}, ${p.y.toFixed(0)}, ${p.z.toFixed(0)})`).toBe(false);
+      for (const b of over) {
+        const f = blockFrame(b);
+        if (f.c.y - p.y < 0.5 || f.c.y - p.y > CEDRO.perch.value.headroomM) continue;
+        const h = Math.hypot(f.ay.x, f.ay.z) || 1;
+        const dx = p.x - f.c.x;
+        const dz = p.z - f.c.z;
+        const inside = Math.abs((dx * f.ay.x + dz * f.ay.z) / h) < (f.len * h) / 2 + 1 && Math.abs((-dx * f.ay.z + dz * f.ay.x) / h) < b.w / 2 + 1;
+        expect(inside, `percha (${p.x.toFixed(0)}, ${p.y.toFixed(0)}, ${p.z.toFixed(0)}) bajo ${b.chain}`).toBe(false);
       }
     }
     expect(t.nests.length).toBeGreaterThanOrEqual(CEDRO.tiers.value * 2);

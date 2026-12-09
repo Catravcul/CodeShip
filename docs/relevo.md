@@ -499,9 +499,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 
 
-## Relevo 2026-12-09 — T35 rombo-s3 (D17, D18, D14, D23, PR #PRNUM)
+## Relevo 2026-12-09 — T35 rombo-s3 (D17, D18, D14, D23, PR #93)
 
-- **Rama / worktree:** `rombo-s3` en `../codeship-rombo-s3`, PR #PRNUM hacia `integracion`, sin fusionar.
+- **Rama / worktree:** `rombo-s3` en `../codeship-rombo-s3`, PR #93 hacia `integracion`, sin fusionar.
 - **Hecho:** la nave del 3 es un rombo: bajo la superficie del lago (que no se movió) la mitad de arriba reflejada,
   muros hasta −200 m y caras hasta la punta de abajo (−1025 m), toda de agua transparente (`lakeWaters`: capas que no
   salen de las caras; `walk.ts` baja de una capa a otra) con su cielo propio y **Sagitario A\*** en la punta

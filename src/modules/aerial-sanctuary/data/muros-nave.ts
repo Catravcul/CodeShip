@@ -269,23 +269,37 @@ export interface Vec {
  * cada uno de su tamaño según la escala entre planetas (comprimida) y repartidos por las paredes como planetas orbitando
  * la cima. En la cima va el mural más grande: el Sol, con Cristo curando a la gente.»
  *
- * The composition (nuestro): eight round murals, one a planet, and the Sun wrapping the apex. Each is a disc as seen
- * from the island's middle (MURAL_EYE, the eye of the sky's chart too: data/cielo-nave.ts DOME), so from the island they
- * are round wherever they fall (a wall, a face or both); painted on the hall's walls and roof, MURAL_SCALE.pullM in
- * front of the sky. Sizes: a disc's angular radius grows with the real diameter to the power k (0.15): Jupiter is 1.7
- * Mercuries (to scale, 29), the Sun 2.3 (to scale, 285). Orbits: each planet farther from the apex than the one before,
- * spread round the four sides, none touching another, Sagittarius A* (on the north face) left clear; where each stands
- * on its orbit is ours (the real places on the game's date would crowd them on one side).
+ * D15 (2026-12-09): «los planetas y sol no parecen escalados, me da la impresión de que Mercurio es extremadamente grande
+ * junto a Júpiter… El sol puede quedar fuera de la regla para ser más pequeño, quizás la mitad, y en lugar de una sola
+ * imagen hará como Júpiter para mostrar varias historias por fila». D16: «los planetas y sol no deben tener borde, lo
+ * único importante es el mural, la forma de planetas solo se la damos para que encaje mejor en el espacio exterior;
+ * además pueden bajar hasta el suelo, quiero dar la impresión de que dentro de la pirámide no hay un arriba ni abajo».
+ * D17: «Los murales no parecen tener sus órbitas dibujadas, imagino que sería un hilo solo para ver las órbitas; ahora
+ * que tienes también las paredes que van hacia la punta de abajo puedes distribuirlos mejor».
+ *
+ * The composition (nuestro): eight round murals, one a planet, and the Sun at the apex. Each is a disc as seen from the
+ * middle of the lake's surface (MURAL_EYE, the eye of the sky's charts too: data/cielo-nave.ts DOME, data/rombo.ts
+ * NADIR), so from there they are round wherever they fall (a wall, a face, above or under the lake); painted
+ * MURAL_SCALE.pullM in front of the sky, with no rim (D16). Sizes (D15): a disc's angular radius grows with the real
+ * diameter to the power k (0.5, the square root): Mercury is under a fifth of Jupiter (to scale, 1/29; T24's 0.15 left it
+ * at 60 %). The Sun is out of the rule: half what it was (to scale it would be ten Jupiters). Orbits (D16, D17): each
+ * planet on a circle round the axis through the Sun (and Sagittarius A* at the lower point), farther from the Sun than
+ * the one before: the inner ones on the upper faces, Jupiter and Saturn down to the lake, Uranus and Neptune under it,
+ * on the lower walls and faces (seen through the clear water). None touches another, covers a gate's mouth, the
+ * galaxy's middle on the north face or the constellations round Sagittarius A* (data/constelaciones.ts); where each
+ * stands on its orbit is ours (the real places on the game's date would crowd them on one side).
  */
 export const MURAL_EYE: Vec = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z };
 
 export const MURAL_SCALE = {
-  /** The exponent of the compressed scale (1 would be the real one). */
-  k: 0.15,
-  /** Mercury's angular radius from the island, degrees: its disc is ~2.5 times a mural of before (160 × 120 m). */
-  mercuryDeg: 10.5,
+  /** The exponent of the scale between planets (1 would be the real one; D15: the square root). */
+  k: 0.5,
+  /** Mercury's angular radius from MURAL_EYE, degrees (~9° across: over 100 m on the roof, its three bands read). */
+  mercuryDeg: 4.5,
   /** How far in front of the walls and the roof the murals are painted, m (over the sky, data/cielo-nave.ts). */
   pullM: 1.5,
+  /** How far in front of them the orbits' threads run, m (behind the murals, over the sky's stars). */
+  orbitPullM: 0.9,
 } as const;
 
 /** A planet's mural: the planet (its real diameter, Earth = 1, and colour) and the culture painted on it. */
@@ -296,9 +310,11 @@ export interface MuralBody {
   readonly diameter: number;
   readonly colour: number;
   readonly kind: ArtKind;
-  /** Its scenes (MURAL_SCENES ids), a band each (Jupiter: two a band), top first. */
+  /** Its scenes (MURAL_SCENES ids), a band each (or `perBand` a band), top first. */
   readonly scenes: readonly string[];
-  /** Where it stands: degrees from the apex as seen from the island, and its bearing (0 east, 90 north). Ours. */
+  /** Scenes side by side in a band: Jupiter's twelve, and the six of the small ones (so their bands stay tall enough to read). */
+  readonly perBand?: 2;
+  /** Where it stands: degrees from the apex as seen from MURAL_EYE (its orbit), and its bearing (0 east, 90 north). Ours. */
   readonly thetaDeg: number;
   readonly phiDeg: number;
   /** Saturn: its rings, as wide as this many radii. */
@@ -313,34 +329,112 @@ const scenesOf = (kind: ArtKind, ids?: readonly string[]) => (ids ?? MURAL_SCENE
  * The planets in their order from the Sun, each with its culture: Egypt (twelve scenes) on Jupiter, the biggest; the
  * Parthenon's frieze on Saturn (the twelve gods, with its rings) and Mercury (the procession: Hermes leads it); the
  * Qingming scroll, a city's daily life, on the Earth; Teotihuacan's red on Mars; Ajanta on Venus; Dunhuang's
- * blue-green on Uranus; Bonampak's blue on Neptune.
+ * blue-green on Uranus; Bonampak's blue on Neptune. Their orbits (thetaDeg) from the Sun's edge (12°) down past the lake
+ * (90°) towards Sagittarius A* (180°).
  */
 export const MURAL_PLANETS: readonly MuralBody[] = [
-  { id: "mercurio", name: "Mercurio", diameter: 0.383, colour: 0x9c9a96, kind: "griego", scenes: ["doncellas", "jinetes", "sacrificio"], thetaDeg: 39.7, phiDeg: 16.7 },
-  { id: "venus", name: "Venus", diameter: 0.949, colour: 0xe2c37a, kind: "ajanta", scenes: scenesOf("ajanta"), thetaDeg: 43.5, phiDeg: 294.9 },
-  { id: "tierra", name: "Tierra", diameter: 1, colour: 0x4f8ae0, kind: "song", scenes: scenesOf("song"), thetaDeg: 47.3, phiDeg: 196.8 },
-  { id: "marte", name: "Marte", diameter: 0.532, colour: 0xd0603a, kind: "teotihuacan", scenes: scenesOf("teotihuacan"), thetaDeg: 51, phiDeg: 112.9 },
-  { id: "jupiter", name: "Júpiter", diameter: 11.21, colour: 0xd3a06c, kind: "egipcio", scenes: scenesOf("egipcio"), thetaDeg: 54.8, phiDeg: 59.4 },
-  { id: "saturno", name: "Saturno", diameter: 9.45, colour: 0xe0c98a, kind: "griego", scenes: ["dioses-izquierda", "dioses-centro", "dioses-derecha"], thetaDeg: 58.5, phiDeg: 243.6, ring: 1.45 },
-  { id: "urano", name: "Urano", diameter: 4.01, colour: 0x9bd3dc, kind: "dunhuang", scenes: scenesOf("dunhuang"), thetaDeg: 62.2, phiDeg: 338 },
-  { id: "neptuno", name: "Neptuno", diameter: 3.88, colour: 0x5a7ae6, kind: "maya", scenes: scenesOf("maya"), thetaDeg: 66.3, phiDeg: 145.9 },
+  { id: "mercurio", name: "Mercurio", diameter: 0.383, colour: 0x9c9a96, kind: "griego", scenes: ["doncellas", "jinetes", "sacrificio"], thetaDeg: 22, phiDeg: 200 },
+  { id: "venus", name: "Venus", diameter: 0.949, colour: 0xe2c37a, kind: "ajanta", scenes: scenesOf("ajanta"), perBand: 2, thetaDeg: 33, phiDeg: 315 },
+  { id: "tierra", name: "Tierra", diameter: 1, colour: 0x4f8ae0, kind: "song", scenes: scenesOf("song"), perBand: 2, thetaDeg: 44, phiDeg: 150 },
+  { id: "marte", name: "Marte", diameter: 0.532, colour: 0xd0603a, kind: "teotihuacan", scenes: scenesOf("teotihuacan"), perBand: 2, thetaDeg: 55, phiDeg: 250 },
+  { id: "jupiter", name: "Júpiter", diameter: 11.21, colour: 0xd3a06c, kind: "egipcio", scenes: scenesOf("egipcio"), perBand: 2, thetaDeg: 66, phiDeg: 30 },
+  { id: "saturno", name: "Saturno", diameter: 9.45, colour: 0xe0c98a, kind: "griego", scenes: ["dioses-izquierda", "dioses-centro", "dioses-derecha"], thetaDeg: 88, phiDeg: 190, ring: 1.45 },
+  { id: "urano", name: "Urano", diameter: 4.01, colour: 0x9bd3dc, kind: "dunhuang", scenes: scenesOf("dunhuang"), thetaDeg: 106, phiDeg: 110 },
+  { id: "neptuno", name: "Neptuno", diameter: 3.88, colour: 0x5a7ae6, kind: "maya", scenes: scenesOf("maya"), thetaDeg: 120, phiDeg: 290 },
 ];
 
 /**
- * The Sun's mural at the apex, the biggest. FICCIÓN: our own composition after the Gospels' healings (Mt 4:23–24; Jn
- * 5:1–9, the pool of Bethesda) and the way painters have shown them; no real painting could be brought in here (Berón
- * asked for one: a public-domain one, as Carl Bloch's, can take its place with its source).
+ * The sanctuary's goal, in Berón's words (2026-12-09, D15): what the Sun's stories are there for.
+ */
+export const SANCTUARY_GOAL =
+  "el santuario tiene como meta ilustrar a los jugadores para que protejan y cuiden y nutran a las mujeres, hombres, animales, insectos, agua, ciencia y plantas";
+
+/** One of the Sun's stories: a scene of the Gospels, a band of the Sun (two may share one, as Jupiter's). FICCIÓN. */
+export interface SunStory {
+  readonly id: string;
+  readonly title: string;
+  /** The Gospel passage it follows. */
+  readonly source: string;
+  /** Why it is here (Berón's words, D15) and what it shows. */
+  readonly why: string;
+  /** Public-domain paintings of the same scene our drawing follows (none could be brought in: the session's net). */
+  readonly reference: string;
+  /** Its band, top (0) first. */
+  readonly band: number;
+  readonly label: "ficción";
+}
+
+/**
+ * The Sun's stories (D15), our own drawing after the Gospels, a band each (the good Samaritan and Zacchaeus share one,
+ * as Jupiter's two a band): Christ healing (the one T24 painted), the two that open someone's eyes (to a people held
+ * as enemies; to stop stealing), the woman Jesus protects from stoning, and Jesus telling the crowd a parable.
+ */
+export const SUN_STORIES: readonly SunStory[] = [
+  {
+    id: "betesda",
+    title: "Cristo cura a la gente",
+    source: "Juan 5:1–9 (el estanque de Betesda: «Levántate, toma tu camilla y anda»); Mateo 4:23–24",
+    why: "Berón: «Cristo curando a la gente (la de ahora)»: cuidar al enfermo y al que nadie ayuda a llegar al agua",
+    reference: "Carl Bloch, «Cristo sana al enfermo en Betesda» (1883, BYU Museum of Art, dominio público); Rembrandt, «La hoja de los cien florines» (c. 1648, Rijksmuseum, dominio público)",
+    band: 0,
+    label: "ficción",
+  },
+  {
+    id: "samaritano",
+    title: "El buen samaritano",
+    source: "Lucas 10:25–37 («¿Quién es mi prójimo?»)",
+    why: "Berón: «abre los ojos de una persona para dejar a un lado su agresividad hacia otras razas»: un samaritano, de un pueblo despreciado por los judíos, cuida al herido que el sacerdote y el levita dejaron; el prójimo es cualquiera",
+    reference: "Vincent van Gogh, «El buen samaritano (según Delacroix)» (1890, Kröller-Müller, dominio público); Eugène Delacroix, «El buen samaritano» (1849, dominio público)",
+    band: 1,
+    label: "ficción",
+  },
+  {
+    id: "zaqueo",
+    title: "Zaqueo",
+    source: "Lucas 19:1–10 («la mitad de mis bienes doy a los pobres, y si en algo he defraudado a alguno, se lo devuelvo cuadruplicado»)",
+    why: "Berón: «o a dejar de robar»: el jefe de los recaudadores sube a un sicómoro para ver a Jesús, que se aloja en su casa; Zaqueo devuelve lo robado",
+    reference: "James Tissot, «Zaqueo en el sicómoro esperando el paso de Jesús» (1886–1894, Brooklyn Museum, dominio público)",
+    band: 1,
+    label: "ficción",
+  },
+  {
+    id: "adultera",
+    title: "«El que esté libre de pecado, que tire la primera piedra»",
+    source: "Juan 8:1–11",
+    why: "Berón: «cómo protegió a María Magdalena, dando a entender que todas las mujeres que no son asesinas merecen ser cuidadas y protegidas»: Jesús se pone delante de la mujer que iban a apedrear, escribe en el suelo y los hombres se van soltando las piedras. El Evangelio no la nombra; la tradición popular la identifica con María Magdalena",
+    reference: "Vasili Polénov, «Cristo y la pecadora» (1888, Museo Ruso, dominio público); Rembrandt, «Cristo y la mujer adúltera» (1644, National Gallery, dominio público)",
+    band: 2,
+    label: "ficción",
+  },
+  {
+    id: "sembrador",
+    title: "Jesús cuenta la parábola del sembrador",
+    source: "Mateo 13:1–9 (desde una barca, a la gente en la orilla) y 13:34 («todo esto habló Jesús por parábolas a la gente»)",
+    why: "Berón: «Jesús contando sus fábulas, pues me parece haber oído que así hablaba»: sí, hablaba en parábolas; la del sembrador se ve: la semilla en el camino (los pájaros), en las piedras, entre espinos y en buena tierra",
+    reference: "James Tissot, «Jesús enseña a la gente junto al mar» (1886–1894, Brooklyn Museum, dominio público); Jean-François Millet, «El sembrador» (1850, MFA Boston, dominio público)",
+    band: 3,
+    label: "ficción",
+  },
+];
+
+/**
+ * The Sun's mural at the apex (D15: out of the scale's rule, half the size it had, T24's `beforeDeg`), with the stories
+ * in bands. FICCIÓN: our own composition after the Gospels (SUN_STORIES); no real painting could be brought in here (a
+ * public-domain one of each `reference` can take its place with its source).
  */
 export const SUN_MURAL = {
   id: "sol",
   name: "El Sol",
   diameter: 109.2,
   colour: 0xffc860,
+  /** Its angular radius under T24 (Mercury's 10.5° × (109.2 / 0.383)^0.15), degrees. */
+  beforeDeg: 10.5 * (109.2 / 0.383) ** 0.15,
+  /** D15: «quizás la mitad». */
+  shrink: 0.5,
   painting: {
-    title: "Cristo cura a la gente",
+    title: "Las historias de Jesús: curar, abrir los ojos, proteger a la mujer y contar parábolas",
     label: "ficción" as const,
-    source:
-      "Composición nuestra según Mateo 4:23–24 y Juan 5:1–9 (el estanque de Betesda); referencias de pintura: Carl Bloch, «Cristo sana al enfermo en Betesda» (1883, dominio público, BYU Museum of Art) y Rembrandt, «La hoja de los cien florines» (c. 1648, dominio público, Rijksmuseum)",
+    source: "Composición nuestra según los Evangelios (SUN_STORIES: Juan 5, Lucas 10, Lucas 19, Juan 8, Mateo 13)",
   },
 } as const;
 
@@ -356,16 +450,18 @@ export interface MuralDisc {
   readonly colour: number;
   readonly kind?: ArtKind;
   readonly scenes: readonly string[];
+  /** Scenes a band (1 or 2). */
+  readonly perBand: number;
 }
 
-/** A body's angular radius, degrees: Mercury's times (diameter / Mercury's)^k. */
+/** A planet's angular radius, degrees: Mercury's times (diameter / Mercury's)^k. */
 export const muralRadiusDeg = (diameter: number) => MURAL_SCALE.mercuryDeg * (diameter / MURAL_PLANETS[0]!.diameter) ** MURAL_SCALE.k;
 
-/** The Sun and the eight planets. */
+/** The Sun (out of the rule: SUN_MURAL.shrink of what it was) and the eight planets. */
 export function muralDiscs(): MuralDisc[] {
   return [
-    { id: SUN_MURAL.id, name: SUN_MURAL.name, thetaDeg: 0, phiDeg: 90, rhoDeg: muralRadiusDeg(SUN_MURAL.diameter), sx: 1, sy: 1, colour: SUN_MURAL.colour, scenes: [] },
-    ...MURAL_PLANETS.map((p): MuralDisc => ({ id: p.id, name: p.name, thetaDeg: p.thetaDeg, phiDeg: p.phiDeg, rhoDeg: muralRadiusDeg(p.diameter), sx: p.ring ?? 1, sy: 1, colour: p.colour, kind: p.kind, scenes: p.scenes })),
+    { id: SUN_MURAL.id, name: SUN_MURAL.name, thetaDeg: 0, phiDeg: 90, rhoDeg: SUN_MURAL.beforeDeg * SUN_MURAL.shrink, sx: 1, sy: 1, colour: SUN_MURAL.colour, scenes: SUN_STORIES.map((s) => s.id), perBand: 2 },
+    ...MURAL_PLANETS.map((p): MuralDisc => ({ id: p.id, name: p.name, thetaDeg: p.thetaDeg, phiDeg: p.phiDeg, rhoDeg: muralRadiusDeg(p.diameter), sx: p.ring ?? 1, sy: 1, colour: p.colour, kind: p.kind, scenes: p.scenes, perBand: p.perBand ?? 1 })),
   ];
 }
 
@@ -441,6 +537,22 @@ export function muralPoint(d: MuralDisc, u: number, v: number): Vec {
   const h = hallHit(n);
   const k = MURAL_SCALE.pullM;
   return { x: h.x - n.x * k, y: h.y - n.y * k, z: h.z - n.z * k };
+}
+
+/**
+ * A planet's orbit (D17: «un hilo solo para ver las órbitas»): the circle `thetaDeg` from the apex round the axis through
+ * the Sun and Sagittarius A*, as seen from MURAL_EYE, on the hall's walls, faces or the lower half's, MURAL_SCALE.orbitPullM
+ * in front of them: `n` points, a closed loop (from the east, counter-clockwise seen from above).
+ */
+export function orbitPoints(thetaDeg: number, n: number): Vec[] {
+  const t = thetaDeg * RAD;
+  const k = MURAL_SCALE.orbitPullM;
+  return Array.from({ length: n }, (_, i) => {
+    const f = (i * 2 * Math.PI) / n;
+    const d: Vec = { x: Math.sin(t) * Math.cos(f), y: Math.cos(t), z: Math.sin(t) * Math.sin(f) };
+    const h = hallHit(d);
+    return { x: h.x - d.x * k, y: h.y - d.y * k, z: h.z - d.z * k };
+  });
 }
 
 /** A rectangle on a wall: `u` m along it from its first corner (as the hall's walls are drawn), `y` m over the sea. */

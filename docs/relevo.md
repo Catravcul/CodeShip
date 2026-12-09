@@ -621,9 +621,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `abeja.abejas = [{ n: 1, nacido: 0, lecciones: [] }]` con `setHour(23)` (duerme en el panal) o `setHour(13)` (en el cedro).
 - **Procesos:** ninguno corriendo (vite 5216 parado).
 
-## Relevo 2026-12-09 — T42 cielo-invertido (D31, PR #PRN)
+## Relevo 2026-12-09 — T42 cielo-invertido (D31, PR #99)
 
-- **Rama / worktree:** `cielo-invertido` en `../codeship-cielo-invertido`, PR #PRN hacia `integracion`, sin fusionar.
+- **Rama / worktree:** `cielo-invertido` en `../codeship-cielo-invertido`, PR #99 hacia `integracion`, sin fusionar.
 - **Hecho:** el cielo de la nave invertido. Arriba: la Vía Láctea centrada en **Sagitario A\*** en el vértice
   (`data/cielo-nave.ts` `SGR_A` con su sitio, `GALAXY_ON_SKY`: borde a 68°, girada 25° para que la celda de la abeja no
   tape el sitio del Sol desde las compuertas), las **constelaciones** en las caras de arriba (`skyChart`, `apexDir`,

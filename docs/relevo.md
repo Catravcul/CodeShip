@@ -330,6 +330,8 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 
 ## Relevo 2026-12-09 10:30 — sesión principal: plan del 2026-12-09 hecho (T25, T35–T39)
 
+- **Seguir por aquí (18:40):** [plan-2026-12-09b.md](plan-2026-12-09b.md) (D28–D35, T40–T45); Berón respondió las preguntas de abajo.
+
 - **Estado:** [plan-2026-12-09.md](plan-2026-12-09.md) entero en 🟩 (PR #91–#96); el del 2026-12-08 también (PR #80–#89).
   No hay worktrees ni agentes; `integracion` limpia. Los relevos de cada tarea (más abajo) dicen lo que les queda.
 - **Esperando a Berón:** ¿quitar los anillos de Saturno («sin borde», T36)?; ¿la tarima flotante del centro (escuela de

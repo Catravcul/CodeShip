@@ -330,6 +330,8 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 
 ## Relevo 2026-12-09 02:30 — sesión principal: plan del 2026-12-08 hecho salvo T25
 
+- **Seguir por aquí (06:40):** [plan-2026-12-09.md](plan-2026-12-09.md) (D13–D22, T35–T38 y T25).
+
 - **Estado:** [plan-2026-12-08.md](plan-2026-12-08.md): T24 y T26–T34 en 🟩 (PR #80–#89). No hay worktrees ni agentes;
   `integracion` limpia. Los relevos de cada tarea (más abajo) dicen lo que les queda.
 - **Esperando a Berón:** altura del panal (D3) antes de lanzar T25 (a 185 m como el globo del 1, en el suelo de la isla

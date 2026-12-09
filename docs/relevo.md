@@ -328,25 +328,23 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   del repo, un puerto de vite por agente; al fusionar, `CHANGELOG` y plan se resuelven quedándose con ambos lados y una sola
   sección del día.
 
-## Relevo 2026-12-09 02:30 — sesión principal: plan del 2026-12-08 hecho salvo T25
+## Relevo 2026-12-09 10:30 — sesión principal: plan del 2026-12-09 hecho (T25, T35–T39)
 
-- **Seguir por aquí (06:40):** [plan-2026-12-09.md](plan-2026-12-09.md) (D13–D22, T35–T38 y T25).
-
-- **Estado:** [plan-2026-12-08.md](plan-2026-12-08.md): T24 y T26–T34 en 🟩 (PR #80–#89). No hay worktrees ni agentes;
-  `integracion` limpia. Los relevos de cada tarea (más abajo) dicen lo que les queda.
-- **Esperando a Berón:** altura del panal (D3) antes de lanzar T25 (a 185 m como el globo del 1, en el suelo de la isla
-  o bajo el Sol de la cima); forma del globo del 1 (`GLOBO_FORMA`: globo, por defecto, pulpo o medusa) y si lo quiere al
-  doble de ancho (como está) o de volumen (`GLOBE_ESCALA = 1.26`); la pintura real de Bloch (1883) en el Sol en vez de la
-  composición propia; si vuelven las ventanas a sistemas vecinos que quitó T24; probar T32 en su iPhone (`?prueba`;
-  `?profundidad=log` si parpadea lo lejano).
-- **Sueltos para el próximo plan:** defensa de las madres en el `Ecosystem` del 3 (una línea en `biome-life.ts`); el
-  lomo de la anaconda pisable y la anaconda en la galería; trampilla en el techo de los edificios-árbol; los elementales
-  no tocan nada; en el duelo con el grimorio abierto las defensas quedan debajo; profundidad invertida en el 1 y
-  `main.ts`; bandas cian en las estaciones de la nave; el tiempo (nubes) no cambia; el iceberg a la deriva no se pisa.
-- **Ojo:** el CI tarda 4–5 h (todos los recorridos) y en `integracion` ya fallaba antes de hoy: para una tarea, correr en
-  local sus recorridos con `EXPERIENCIA_SIN_REGISTRO=1 node tools/experiencia/run.mjs PX-nn` (tras `npx vite build`); si
-  Playwright no tiene su Chromium, enlazar `/usr/bin/google-chrome` en la ruta que pide. Tras un merge, GitHub puede tardar
-  unos segundos en decir que el PR se puede fusionar (405 «merge conflicts»): reintentar.
+- **Estado:** [plan-2026-12-09.md](plan-2026-12-09.md) entero en 🟩 (PR #91–#96); el del 2026-12-08 también (PR #80–#89).
+  No hay worktrees ni agentes; `integracion` limpia. Los relevos de cada tarea (más abajo) dicen lo que les queda.
+- **Esperando a Berón:** ¿quitar los anillos de Saturno («sin borde», T36)?; ¿la tarima flotante del centro (escuela de
+  los maestros y posadero, T35) se queda o la escuela pasa a un piso de los muros?; ¿dónde van las plantas del
+  Carbonífero (ramas de los cedros, pisos de los muros o fuera)?; ¿qué poliniza la abeja ahora que los cedros no tienen
+  flores (flores en los pisos, resina de cedro para propóleo, o salir fuera)?; la anaconda a escala del pulpo mide 202 m de
+  grueso y no cabe en su anillo de 44 m (ensanchar el anillo, hacerla más fina o cabeza = la del pulpo y anillo algo más
+  ancho); probar T32 en su iPhone (`?prueba`, `?profundidad=log`).
+- **Sueltos:** los del relevo de 02:30 (más abajo, en cada tarea) y: Sagitario A* a 3,6° algo grumoso; pinturas reales del
+  Sol cuando la red llegue a Wikimedia; reposo nocturno de la langosta y nido del avispón; la danza de la abeja en la cara
+  del panal; el censo de la nave cuenta plantas que ya no se dibujan.
+- **Ojo:** el CI tarda 4–5 h y en `integracion` ya fallaba antes: correr en local los recorridos tocados
+  (`EXPERIENCIA_SIN_REGISTRO=1 node tools/experiencia/run.mjs PX-nn` tras `npx vite build`; si falta el Chromium de
+  Playwright, enlazar `/usr/bin/google-chrome` en la ruta que pide). Tras un merge GitHub puede tardar unos segundos en
+  dejar fusionar (405): reintentar.
 - **Procesos:** ninguno corriendo.
 
 ## Relevo 2026-12-08 — T31 hechizos-efecto (PR #81)

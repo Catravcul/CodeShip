@@ -173,13 +173,14 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(plan.stations.filter((s) => s.kind === "piso").length).toBeGreaterThan(20);
   });
 
-  it("§7 La abeja: su celda flotando en el centro vertical de la pirámide y su posadero en el centro libre, sobre la tarima que flota en el lago (sin isla: D18)", () => {
-    // 2026-12-07 «que se cree en una celda de miel… y que salga desde allí hacia abajo»; 13:15 «la abeja ya no va en la
-    // punta y pasa a estar en el centro vertical de la pirámide, flotando».
-    const c = plan.pupa.cell;
-    expect(Math.hypot(c.x - HOLLOW.x, c.z - HOLLOW.z)).toBeLessThan(1e-6);
-    expect(c.midY).toBeCloseTo((GIANT.deckY + NAVE.apexY) / 2, 0);
-    expect(c.top - c.h).toBeGreaterThan(NAVE.skyY);
+  it("§7 La abeja: su panal semitransparente flotando a 90 m en el centro de la nave (D3, D13), con su celda de cría de cara a las compuertas, y su posadero en el centro libre, sobre la tarima que flota en el lago (sin isla: D18)", () => {
+    // 2026-12-08 (D3) «la celda de la abeja pasa a ser un panal real, semitransparente para ver el desarrollo dentro»;
+    // 2026-12-09 (D13) «el panal puede ir a 90m supongo, lo que quiero es que sea visible desde la entrada».
+    const P = plan.pupa.panal;
+    expect(Math.hypot(P.x - HOLLOW.x, P.z - HOLLOW.z)).toBeLessThan(1e-6);
+    expect(plan.pupa.cell.midY - GIANT.deckY).toBeCloseTo(90, 6);
+    expect(P.celdas.filter((c) => c.contenido === "cria").map((c) => c.cara)).toEqual([-1]);
+    expect(P.caja.y0 - GIANT.deckY).toBeGreaterThan(20);
     const p = area(PUPA_AREA)!;
     expect(Math.hypot(p.centre.x - HOLLOW.x, p.centre.z - HOLLOW.z)).toBeLessThan(1);
     expect(area(PUPA_GARDEN_AREA)).toBeDefined();
@@ -277,7 +278,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // planets' murals are the solar system now), no sand on the lake's bed (adapters/three/s3-mountain.test.ts).
     expect(SKY.fromY).toBe(NAVE.waistY);
     expect("window" in SKY).toBe(false);
-    expect(plan.pupa.cell.top).toBeLessThan(NAVE.apexY - 300);
+    expect(plan.pupa.panal.caja.y1).toBeLessThan(NAVE.apexY - 300);
     expect(L.areas.some((a) => /starship/i.test(a.id))).toBe(false);
     // 2026-11-28: «he visto que quedó en anillos de tierra en el borde la pirámide, quitarlo».
     expect(L.world.floors.some((f) => f.area === "entrenamiento:orilla")).toBe(false);

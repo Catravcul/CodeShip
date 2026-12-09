@@ -2,8 +2,9 @@
 // carbonifero.md), on an iPhone 13 with visible taps only. The «Isla de las alturas» is a mountain of the Karakoram from
 // the river to the snows with its real fauna (Khunjerab: ibex, markhor, snow leopard…); inside the mountain (another
 // scene, through its gates: montana-hueca.md) live its giant insects of Gilgit-Baltistán (×400), and the hall holds at its
-// middle the bee's pupa (Berón 2026-11-26: it takes the cloud globe's place), a translucent wax cell where an Asian
-// honeybee lives its metamorphosis, its perch on the wooden deck that floats at the hall's middle (D7, 2026-12-08: the
+// middle the bee's comb (Berón 2026-11-26: it took the cloud globe's place; T25, D3 and D13, 2026-12-09: a real comb of
+// translucent wax floating 90 m over the lake, seen from the gates), whose brood cell holds an Asian honeybee living its
+// metamorphosis, her perch on the wooden deck that floats at the hall's middle (D7, 2026-12-08: the
 // hall's only giant insects are its maestros: no chain of insects, no larvae in its lake; T35, 2026-12-09: the hall is a
 // rhombus, its lower half of clear water with Sagittarius A* at its point, no island, so no Carboniferous forest). On the breeding floor (sanctuary 1's cría floor adapted: baits, the concentrate's kitchen, the
 // education pen), the census board counts the maestros and the plants; at the research hut the orange button opens its
@@ -80,13 +81,36 @@ export async function s3Bioma(j) {
   j.check("Áreas tiene la pupa de la abeja en la montaña hueca, y ya no el globo de nubes", !!isl.pupa && !isl.globe, JSON.stringify(isl.pupa?.label));
 
   let maxCalls = 0;
-  // ── The bee's pupa at the hollow pyramid's middle: «Ir» from Áreas, then walked from a tree's foot along the pier.
-  let went = await goArea(j, "entrenamiento:pupa", "La abeja: su posadero y su celda");
+  // ── The bee's comb seen from the entrance (D13, Berón 2026-12-09: «lo que quiero es que sea visible desde la entrada»):
+  // «Ir» to the south gate's tunnel, out to its edge over the lake (as «Ir» walks), looking at the hall's middle.
+  let went = await goArea(j, "entrenamiento:compuerta-sur:tunel", "Túnel de la compuerta sur");
+  await p.evaluate(() => window.codeshipS3.walkTo("entrenamiento:compuerta-sur:tunel:estacion"));
+  for (let i = 0; i < 60 && (await p.evaluate(() => window.codeshipS3.mode)) !== "libre"; i++) await p.waitForTimeout(500);
+  await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
+  const mid = await p.evaluate(() => ({ x: window.codeshipS3.abeja.plan.panal.x, z: window.codeshipS3.abeja.plan.panal.z }));
+  await lookAt(j, mid.x, mid.z);
+  await tilt(j, 0.3);
+  await p.waitForTimeout(1200);
+  const seen = await p.evaluate(() => {
+    const c = window.codeshipS3;
+    const C = c.abeja.plan.cell;
+    // The brood cell's mouth, on the screen, and what is drawn there.
+    const v = new c.camera.position.constructor(C.x, C.y + C.h * Math.tan(C.tilt), C.z - C.h).project(c.camera);
+    const px = ((v.x + 1) / 2) * window.innerWidth;
+    const py = ((1 - v.y) / 2) * window.innerHeight;
+    const on = Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1;
+    return { on, px: Math.round(px), py: Math.round(py), names: on ? c.pick(px, py).names : [], body: c.body };
+  });
+  j.check("desde el borde del túnel de la compuerta sur se ve el panal, con la celda de cría delante (D13)", went && seen.body.area?.startsWith("entrenamiento:compuerta-sur") && seen.on && seen.names.some((n) => /^panal-|^pupa-abeja/.test(n)), JSON.stringify(seen));
+  await capture(j, "panal-entrada", "El panal desde la compuerta sur");
+
+  // ── The bee's comb at the hall's middle: «Ir» from Áreas to her perch on the deck under it.
+  went = await goArea(j, "entrenamiento:pupa", "La abeja: su posadero y su panal");
   const P = await p.evaluate(() => window.codeshipS3.biome.pupaAt);
   j.check("«Ir» la lleva al mirador de la pupa, en el centro de la pirámide", went && (await p.evaluate(() => window.codeshipS3.body.area)) === "entrenamiento:pupa", await p.evaluate(() => JSON.stringify(window.codeshipS3.body)));
   await walkTo(j, P.x, P.gallery.z0 + 1.5, 1);
   await lookAt(j, P.x, P.z);
-  // On the perch: the young larva curled on the cell's bottom (day ~4 of 19), up in the cell under the apex (T8).
+  // On the perch: the young larva curled on the cell's bottom (day ~4 of 19), up in the comb's brood cell (T25).
   await p.evaluate(() => (window.codeshipS3.abeja.k = 0.22));
   await tilt(j, 1.3);
   await p.waitForTimeout(1200);
@@ -112,12 +136,12 @@ export async function s3Bioma(j) {
     const s = await p.evaluate(() => ({ mode: window.codeshipS3.mode, body: window.codeshipS3.body }));
     if (s.body.motion === "agua" && !wet) wet = JSON.stringify(s.body);
     if (s.mode !== "ruta") break;
-    // On the way across the deck: the cell floating over it, the pupa inside it.
+    // On the way across the deck: the comb floating over it, the pupa inside its brood cell.
     if (!shotPier && Math.hypot(s.body.x - pierEnd.x, s.body.z - pierEnd.z) > 8) {
       shotPier = true;
       await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
       await p.waitForTimeout(800);
-      j.check("desde la tarima del centro se ve la celda flotando sobre ella, con la pupa dentro", await p.evaluate(() => window.codeshipS3.abeja.cellView.root.visible && window.codeshipS3.abeja.cellView.bee.count > 10));
+      j.check("desde la tarima del centro se ve el panal flotando sobre ella, con la pupa dentro de su celda de cría", await p.evaluate(() => window.codeshipS3.abeja.cellView.root.visible && window.codeshipS3.abeja.cellView.bee.count > 10 && !!window.codeshipS3.abeja.cellView.root.getObjectByName("panal-paredes")));
       await capture(j, "pupa", "La pupa de la abeja desde la tarima del centro");
     }
     await p.waitForTimeout(1500);

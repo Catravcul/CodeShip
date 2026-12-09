@@ -1,7 +1,7 @@
 /**
  * THE GIANT BEE AS A MEMBER OF SANCTUARY 3 (Berón 2026-12-07: «la abeja gigante debe seguir la lógica del pulpo… que
- * luego sea miembro del santuario, entrenado para realizar tareas adecuadas a su tamaño»). Born in her cell under the
- * pyramid's apex (domain/abeja.ts), she flies down to her perch on the island and lives on as the octopus of sanctuary 1
+ * luego sea miembro del santuario, entrenado para realizar tareas adecuadas a su tamaño»). Born in her cell of the comb
+ * floating at the hall's middle (domain/abeja.ts; T25), she flies to her trunk and lives on as the octopus of sanctuary 1
  * (sanctuary-one/domain/pulpo-miembro.ts): what they share is fauna/domain/miembro-animal.ts. Pure.
  *
  * Her life, real (a worker of Apis; A. cerana's as A. mellifera's: Oldroyd y Wongsiri 2006, Asian Honey Bees): her
@@ -14,7 +14,7 @@
  *
  * Her human intelligence is ficción, as the octopus's; her lessons, data/abeja-lecciones.ts.
  */
-import { posaderoEnPrisma, posaderoEnTronco, type PosaderoVertical } from "@modules/fauna/domain/posadero";
+import { posaderoEnTronco, type PosaderoVertical } from "@modules/fauna/domain/posadero";
 import { etapaEn, tamanoEn, tramoMiembro, turnoEn, vivoEn, type EtapaVida, type MiembroAnimal, type Tramo } from "@modules/fauna/domain/miembro-animal";
 
 export type AbejaMiembro = MiembroAnimal;
@@ -46,9 +46,9 @@ export type TramoAbeja = Tramo<TareaAbeja>;
  * head up (T38, D20: never on the ground; fauna/domain/posadero.ts).
  */
 export const DIA_CRIA_ABEJA: readonly TramoAbeja[] = [
-  { desde: 0, que: "dormir", label: "Duerme agarrada a la pared de su celda de cera, en el centro de la pirámide" },
+  { desde: 0, que: "dormir", label: "Duerme agarrada a su panal de cera, en el centro de la nave" },
   { desde: 8, que: "aprender", label: "Aprende y juega agarrada al tronco de un árbol colosal" },
-  { desde: 20, que: "dormir", label: "Duerme agarrada a la pared de su celda de cera, en el centro de la pirámide" },
+  { desde: 20, que: "dormir", label: "Duerme agarrada a su panal de cera, en el centro de la nave" },
 ];
 
 /**
@@ -57,14 +57,14 @@ export const DIA_CRIA_ABEJA: readonly TramoAbeja[] = [
  * as a worker carries nectar and pollen; guards and warns; dances to tell the giant insects where the flowers are.
  */
 export const JORNADA_ABEJA: readonly TramoAbeja[] = [
-  { desde: 0, que: "dormir", label: "Duerme agarrada a la pared de su celda de cera, en el centro de la pirámide" },
+  { desde: 0, que: "dormir", label: "Duerme agarrada a su panal de cera, en el centro de la nave" },
   { desde: 6, que: "vigilar", label: "Vigila la nave: vuela en círculos bajo el techo" },
   { desde: 8, que: "polinizar", label: "Poliniza las glicinias de los árboles colosales, árbol a árbol" },
   { desde: 12, que: "comer", label: "Descansa agarrada al tronco de un árbol colosal y lame la mielada de su corteza" },
   { desde: 13, que: "cargar", label: "Lleva cargas entre los árboles colosales y las bocas de los túneles" },
   { desde: 17, que: "bailar", label: "Baila en el tronco de un árbol colosal: dice a los insectos dónde hay flores" },
   { desde: 18, que: "vigilar", label: "Vigila la nave" },
-  { desde: 20, que: "dormir", label: "Duerme agarrada a la pared de su celda de cera, en el centro de la pirámide" },
+  { desde: 20, que: "dormir", label: "Duerme agarrada a su panal de cera, en el centro de la nave" },
 ];
 
 /**
@@ -86,8 +86,8 @@ export const SITIO_ABEJA: Readonly<Record<TareaAbeja, { readonly donde: DondeAbe
 };
 
 /**
- * Her trunk (provisional until T37 and T25 place her on the new trees): the colossal tree nearest the hall's middle, on
- * its side towards the middle (one on the island sees her), her feet `0,7 L` over the ground so her abdomen is clear of
+ * Her trunk: the colossal tree nearest the hall's middle (whatever trees stand there: T37's), on its side towards the
+ * middle (towards her comb), her feet `0,7 L` over the ground so her abdomen is clear of
  * it, and her head under the trunk's fork. Undefined with no trees.
  */
 export function troncoDeReposo(
@@ -104,11 +104,18 @@ export function troncoDeReposo(
 }
 
 /**
- * Asleep: on her cell's wax wall, halfway down it, each bee on her own face (`n`), the first facing south (the island's
- * lookout). `r` is the hexagon's corner radius: she clings at that distance so her feet never sink into the wax.
+ * Asleep (T25, D3: her cell is now a real comb): clinging head up to the comb's face, on its cells' rims (an old worker
+ * sleeps on the comb, out of the cells, hanging along the vertical: Klein et al. 2014). `grosor` is how far the faces
+ * (the cells' mouths) are from the midrib, `paso` the cells' spacing, `y` the height of her feet. The first two on the
+ * south face (the one seen from the entrance), two cells to each side of the brood cell (never over it); the next two on
+ * the north face; more bees, farther out or nearer in on the same faces.
  */
-export function paredDeCelda(cell: { readonly x: number; readonly z: number; readonly top: number; readonly h: number; readonly r: number }, n: number): PosaderoVertical {
-  return posaderoEnPrisma({ x: cell.x, z: cell.z, apotema: cell.r, lados: 6, giro: -Math.PI / 2 }, cell.top - cell.h / 2, -Math.PI / 2 + (n - 1) * (Math.PI / 3));
+export function paredDePanal(panal: { readonly x: number; readonly y: number; readonly z: number; readonly grosor: number; readonly paso: number }, n: number): PosaderoVertical {
+  const i = Math.max(0, Math.round(n) - 1);
+  const nz = i % 4 < 2 ? -1 : 1;
+  const lado = i % 2 === 0 ? 1 : -1;
+  const pasos = [2, 3, 1][Math.floor(i / 4) % 3]!;
+  return { x: panal.x + lado * pasos * panal.paso, y: panal.y, z: panal.z + nz * panal.grosor, nx: 0, nz, superficie: "panal" };
 }
 
 /** What she does at an hour (her jornada once she knows all; a young bee's day before). */

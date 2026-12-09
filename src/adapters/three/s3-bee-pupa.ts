@@ -1,18 +1,33 @@
 import * as THREE from "three";
 import { BEE_EGG, BEE_LIFE, CELL, LARVA, beeAt, larvaShape, type BeeLook } from "@modules/aerial-sanctuary/domain/abeja";
-import { bajadaAbeja, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
+import { PANAL, bajadaAbeja, type PanalPlan, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 
 /**
- * The bee's cell drawn (docs/design/pupa-abeja.md): at the hollow pyramid's middle, on its axis, a giant worker cell of
- * wax floats (rising and sinking a little), mouth down, translucent (its six walls a clear tube with their edges drawn), with the Asian
- * honeybee worker inside from egg to adult (domain/abeja.ts): egg, embryo, larva, prepupa, pupa, adult, every part a
- * box of one instanced mesh (one draw call), posed each frame from the look of that moment; its wax cap seals it from
- * day 8, and the adult chews through it, crawls out downwards and flies down to her perch on the island, where she
- * lives on as a member (s3-abeja.ts draws her from then). About five draw calls.
+ * The bee's comb drawn (docs/design/pupa-abeja.md; T25, D3: «un panal real, semitransparente para ver el desarrollo
+ * dentro»): at the hall's middle, 90 m over the lake (D13), a comb of wax floats (rising and sinking a little), its two
+ * faces of hexagonal cells (two vertical walls, tilted up 13°: data/pupa-abeja.ts), its south face to the gates. In the
+ * middle of that face, the brood cell, with the Asian honeybee worker inside from egg to adult (domain/abeja.ts): egg,
+ * embryo, larva, prepupa, pupa, adult, every part a box of one instanced mesh, posed each frame from the look of that
+ * moment; its wax cap seals it from day 8 (translucent, so she shows through), and the adult chews through it, crawls
+ * out and flies round the comb to her trunk, where she lives on as a member (s3-abeja.ts draws her from then).
+ *
+ * Cheap (5 draw calls, ~4 400 triangles): every cell's walls and base are ONE instanced mesh of a sheared hexagonal tube,
+ * translucent wax (blended, no depth writes, front faces only: each wall two cells share is drawn once, from the side
+ * one sees it; no sorting, all one colour); the cells' rims (opaque, so the lattice reads from the gates), and what the
+ * cells keep (honey, pollen, the honey's white caps) with their opaque bottoms (but the brood cell's column, seen
+ * through) are two more opaque instanced meshes; then the bee and her cap.
  */
 /** How it floats: up and down by this much, m, once every this many seconds (ours). */
 const FLOAT = { m: 1.2, s: 14 };
 const BEE_BOXES = 96;
+/** The wax (fresh comb is pale yellow; it darkens with use: Hepburn 1986), its rims, honey, its caps (Winston 1987). */
+const WAX = { pared: 0xe6c470, borde: 0xd2a650, fondo: 0xc89a48, miel: 0xc8841a, tapa: 0xf2e8c8, opacidad: 0.3 } as const;
+/** A cell's base, m thick (drawn opaque on the midrib). */
+const BASE_M = 0.6;
+/** A rim's width inside its cell and its depth, m (a cell's rim is thickened wax, its «coping»: Hepburn 1986; ours). */
+const RIM = { ancho: 2.2, hondo: 3 } as const;
+/** How full: honey to near the mouth, pollen packed in the bottom third (Winston 1987); the honey's cap, m thick. */
+const FILL = { miel: 0.9, polen: 0.35, tapa: 1.2 } as const;
 
 /** Eye colour of the pupa, by stage (white, pink, purple, brown: Jay 1962). */
 const EYE = [0xf2eee4, 0xe8a8b8, 0x8a4a8a, 0x4a2a1a].map((c) => new THREE.Color(c));
@@ -24,13 +39,73 @@ const Z = new THREE.Vector3(0, 0, 1);
 const AX = new THREE.Vector3();
 const AY = new THREE.Vector3();
 
+/** The corners of a hexagon of corner radius 1 with a corner up (so two of its walls are vertical). */
+const HEX = Array.from({ length: 6 }, (_, k) => [Math.cos(Math.PI / 2 + (k * Math.PI) / 3), Math.sin(Math.PI / 2 + (k * Math.PI) / 3)] as const);
+
+/** Flat triangles (each with its own normal) from a list of quads/triangles of [x, y, z] points, wound counter-clockwise. */
+function flat(polys: readonly (readonly (readonly [number, number, number])[])[]): THREE.BufferGeometry {
+  const pos: number[] = [];
+  for (const p of polys) for (let i = 1; i + 1 < p.length; i++) pos.push(...p[0]!, ...p[i]!, ...p[i + 1]!);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+/** A cell's six walls (normals out) and its base (normal in, towards its mouth): radius 1, from its base (z 0) to its mouth (z 1). */
+export function cellTube(): THREE.BufferGeometry {
+  const polys: [number, number, number][][] = [];
+  for (let k = 0; k < 6; k++) {
+    const [ax, ay] = HEX[k]!;
+    const [bx, by] = HEX[(k + 1) % 6]!;
+    polys.push([[ax, ay, 0], [bx, by, 0], [bx, by, 1], [ax, ay, 1]]);
+  }
+  polys.push(HEX.map(([x, y]) => [x, y, 0] as [number, number, number]));
+  return flat(polys);
+}
+/** A rim at the mouth: the front of a ring from radius 1 in by `w`, `d` deep (both shares of the cell), and its inner side. */
+export function rimRing(w: number, d: number): THREE.BufferGeometry {
+  const polys: [number, number, number][][] = [];
+  const i = 1 - w;
+  for (let k = 0; k < 6; k++) {
+    const [ax, ay] = HEX[k]!;
+    const [bx, by] = HEX[(k + 1) % 6]!;
+    polys.push([[ax, ay, 1], [bx, by, 1], [bx * i, by * i, 1], [ax * i, ay * i, 1]]);
+    polys.push([[ax * i, ay * i, 1 - d], [ax * i, ay * i, 1], [bx * i, by * i, 1], [bx * i, by * i, 1 - d]]);
+  }
+  return flat(polys);
+}
+/** A closed hexagonal prism, radius 1, z 0 to 1 (honey, pollen, caps). */
+export function hexPrism(): THREE.BufferGeometry {
+  const polys: [number, number, number][][] = [];
+  for (let k = 0; k < 6; k++) {
+    const [ax, ay] = HEX[k]!;
+    const [bx, by] = HEX[(k + 1) % 6]!;
+    polys.push([[ax, ay, 0], [bx, by, 0], [bx, by, 1], [ax, ay, 1]]);
+  }
+  polys.push(HEX.map(([x, y]) => [x, y, 1] as [number, number, number]));
+  polys.push([...HEX].reverse().map(([x, y]) => [x, y, 0] as [number, number, number]));
+  return flat(polys);
+}
+
+/**
+ * A cell's frame in the comb: its base's middle on the midrib, its axis (+z) to its mouth (south or north), tilted up by
+ * shearing (its base and mouth stay in the comb's vertical planes, as in a real comb), in world m.
+ */
+export function cellFrame(P: PanalPlan, c: { readonly cara: -1 | 1; readonly x: number; readonly y: number }, out = new THREE.Matrix4()): THREE.Matrix4 {
+  const lift = P.h * Math.tan(P.tilt);
+  const T = new THREE.Matrix4().makeTranslation(c.x, c.y - lift / 2, P.z + (c.cara * PANAL.septo) / 2);
+  const R = new THREE.Matrix4().makeRotationY(c.cara < 0 ? Math.PI : 0);
+  const S = new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, Math.tan(P.tilt), 0, 0, 0, 1, 0, 0, 0, 0, 1);
+  return out.multiplyMatrices(T, R).multiply(S);
+}
+
 export class BeePupaView {
   readonly root = new THREE.Group();
   private readonly bee: THREE.InstancedMesh;
   private readonly cap: THREE.Mesh;
   private n = 0;
-  /** The cell's frame: its bottom's middle (up, under the stalk), axis +z to its mouth (down), in world m. */
-  private readonly cell = new THREE.Matrix4();
+  /** The brood cell's frame (sheared with the comb's tilt): its base's middle, axis +z to its mouth, in world m. */
+  readonly cell = new THREE.Matrix4();
   private readonly M = new THREE.Matrix4();
   private readonly P = new THREE.Matrix4();
   private readonly R = new THREE.Matrix4();
@@ -42,42 +117,63 @@ export class BeePupaView {
   /** The adult's length here, m (the cell's depth over CELL.depth). */
   private readonly L: number;
 
-  /** `fin`: where her way down ends (T35: the trunk she rests on, T38; without it, her perch). */
+  /** `fin`: where her way out ends (T35: the trunk she rests on, T38; without it, her comb's face). */
   constructor(
     private readonly p: PupaPlan,
     private readonly fin: () => { readonly x: number; readonly y: number; readonly z: number } | undefined = () => undefined,
   ) {
     this.L = p.cell.beeLength;
     this.root.name = "pupa-abeja";
-    const L = this.L;
-    const w = CELL.width * L;
-    const d = CELL.depth * L;
-    const r = w / Math.sqrt(3);
-    // The cell hangs: its axis (+z in its frame) down, its bottom up under the stalk, its mouth down.
-    const C = p.cell;
-    this.e.set(Math.PI / 2, 0, 0);
-    this.q.setFromEuler(this.e);
-    this.cell.compose(new THREE.Vector3(C.x, C.top, C.z), this.q, new THREE.Vector3(1, 1, 1));
-    const tube = new THREE.CylinderGeometry(r, r, d, 6, 1, true).rotateX(Math.PI / 2).rotateZ(Math.PI / 6).translate(0, 0, d / 2);
-    const own = new THREE.Mesh(tube, new THREE.MeshStandardMaterial({ color: 0xd89a30, roughness: 0.4, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false }));
-    own.applyMatrix4(this.cell);
-    own.name = "pupa-abeja-celda";
-    own.renderOrder = 4;
-    this.root.add(own);
-    const edges = new THREE.LineSegments(new THREE.EdgesGeometry(tube), new THREE.LineBasicMaterial({ color: 0xa07a28 }));
-    edges.applyMatrix4(this.cell);
-    edges.name = "pupa-abeja-aristas";
-    this.root.add(edges);
-    // The cell's floor (the rhombi of a real cell: flat here) closing its top; nothing holds it: it floats.
-    const wax = new THREE.MeshStandardMaterial({ color: 0xc89a40, roughness: 0.7, flatShading: true });
-    const floor = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.6, 6).rotateY(Math.PI / 6), wax);
-    floor.position.set(C.x, C.top + 0.3, C.z);
-    floor.name = "pupa-abeja-fondo";
-    this.root.add(floor);
+    const Pn = p.panal;
+    const cells = Pn.celdas;
+    const scale = (sx: number, sy: number, sz: number) => new THREE.Matrix4().makeScale(sx, sy, sz);
+    const at = (z: number) => new THREE.Matrix4().makeTranslation(0, 0, z);
+    const F = new THREE.Matrix4();
+    // Every cell's walls and base: one translucent instanced mesh.
+    const walls = new THREE.InstancedMesh(cellTube(), new THREE.MeshStandardMaterial({ color: WAX.pared, roughness: 0.45, transparent: true, opacity: WAX.opacidad, depthWrite: false }), cells.length);
+    walls.name = "panal-paredes";
+    walls.renderOrder = 4;
+    // Their rims, opaque: the lattice one sees from the gates.
+    const rims = new THREE.InstancedMesh(rimRing(RIM.ancho / Pn.r, RIM.hondo / Pn.h), new THREE.MeshStandardMaterial({ color: WAX.borde, roughness: 0.7 }), cells.length);
+    rims.name = "panal-bordes";
+    cells.forEach((c, i) => {
+      cellFrame(Pn, c, F);
+      walls.setMatrixAt(i, this.M.multiplyMatrices(F, scale(Pn.r, Pn.r, Pn.h)));
+      rims.setMatrixAt(i, this.M.multiplyMatrices(F, scale(Pn.r, Pn.r, Pn.h)));
+    });
+    // What they keep: honey and its white caps, pollen of its colours (the brood cell and the cleaned ones, nothing);
+    // and their bases, opaque wax (one sees a cell's bottom, not through it), but for the brood cell and the one behind
+    // it: through those two the bee shows from either face.
+    const fill: { m: THREE.Matrix4; color: number }[] = [];
+    const brood = cells.find((c) => c.contenido === "cria")!;
+    for (const c of cells) {
+      cellFrame(Pn, c, F);
+      const ri = Pn.r - RIM.ancho;
+      if (c.x !== brood.x || c.y !== brood.y) fill.push({ m: F.clone().multiply(scale(Pn.r, Pn.r, BASE_M)), color: WAX.fondo });
+      if (c.contenido === "miel") fill.push({ m: F.clone().multiply(scale(ri, ri, FILL.miel * Pn.h)), color: WAX.miel });
+      if (c.contenido === "polen") fill.push({ m: F.clone().multiply(scale(ri, ri, FILL.polen * Pn.h)), color: PANAL.polen[c.polen ?? 0]! });
+      if (c.operculada) fill.push({ m: F.clone().multiply(at(Pn.h - RIM.hondo - FILL.tapa)).multiply(scale(ri, ri, FILL.tapa)), color: WAX.tapa });
+    }
+    const keep = new THREE.InstancedMesh(hexPrism(), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }), Math.max(1, fill.length));
+    keep.name = "panal-contenido";
+    fill.forEach((f, i) => {
+      keep.setMatrixAt(i, f.m);
+      keep.setColorAt(i, this.c.set(f.color));
+    });
+    keep.count = fill.length;
+    for (const m of [walls, rims, keep]) {
+      m.instanceMatrix.needsUpdate = true;
+      this.root.add(m);
+    }
+    // The brood cell (the middle of the south face).
+    cellFrame(Pn, brood, this.cell);
+    const r = (CELL.width * this.L) / Math.sqrt(3);
     // The wax cap (slightly domed in a worker's cell: a flat hexagon here), translucent so the pupa shows through.
-    this.cap = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1.2, 6).rotateX(Math.PI / 2).rotateZ(Math.PI / 6), new THREE.MeshStandardMaterial({ color: 0xd8b058, roughness: 0.8, transparent: true, opacity: 0.55, depthWrite: false }));
+    const capGeo = hexPrism().translate(0, 0, -0.5).scale(r - RIM.ancho, r - RIM.ancho, 1.2);
+    this.cap = new THREE.Mesh(capGeo, new THREE.MeshStandardMaterial({ color: 0xd8b058, roughness: 0.8, transparent: true, opacity: 0.5, depthWrite: false }));
     this.cap.name = "pupa-abeja-operculo";
     this.cap.matrixAutoUpdate = false;
+    this.cap.renderOrder = 5;
     this.root.add(this.cap);
     // The bee (egg, larva, pupa, adult): boxes posed each frame.
     this.bee = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75 }), BEE_BOXES);
@@ -121,7 +217,7 @@ export class BeePupaView {
     this.n = 0;
     // Floating (the bee flying down rises and sinks with it: never more than FLOAT.m off her way).
     this.root.position.y = FLOAT.m * Math.sin((2 * Math.PI * t) / FLOAT.s);
-    // Landed on her perch, she is a member (s3-abeja.ts draws her): the cell is empty until the next egg.
+    // Landed on her trunk, she is a member (s3-abeja.ts draws her): the cell is empty until the next egg.
     if (k >= BEE_LIFE.landed) {
       this.cap.visible = false;
       this.bee.count = 0;
@@ -183,7 +279,7 @@ export class BeePupaView {
     // The cap.
     const cap = p.cap;
     this.cap.visible = cap > 0.01;
-    if (this.cap.visible) this.cap.matrix.multiplyMatrices(F, new THREE.Matrix4().compose(this.v.set(0, 0, CELL.depth * this.L), this.q.identity(), this.s.set(cap, cap, 1)));
+    if (this.cap.visible) this.cap.matrix.multiplyMatrices(F, new THREE.Matrix4().compose(this.v.set(0, 0, CELL.depth * this.L - RIM.hondo / 2), this.q.identity(), this.s.set(cap, cap, 1)));
     this.bee.count = this.n;
     this.bee.instanceMatrix.needsUpdate = true;
     if (this.bee.instanceColor) this.bee.instanceColor.needsUpdate = true;
@@ -192,7 +288,7 @@ export class BeePupaView {
 
   private drawBee(p: BeeLook, t: number): void {
     const k = p.bee;
-    // In the cell (its head at the cap), crawling out of its mouth downwards, or flying down to her perch.
+    // In the cell (its head at the cap), crawling out of its mouth, or flying round the comb to her trunk.
     let frame = this.cell;
     if (p.out > 0 && p.fly <= 0) frame = new THREE.Matrix4().multiplyMatrices(this.cell, new THREE.Matrix4().makeTranslation(0, 0, p.out * (CELL.depth + 0.1) * this.L));
     else if (p.fly > 0) frame = this.flight(p.fly);
@@ -228,16 +324,17 @@ export class BeePupaView {
   }
 
   /**
-   * Her frame flying down (0 under the cell's mouth, head down … 1 at its end: her trunk, or her perch): her way (data/pupa-abeja.ts
-   * bajadaAbeja, clear of the colossal trees), levelling out as she leaves the cell, her body's centre at her middle.
+   * Her frame flying (0 just out of the cell's mouth, head along its axis … 1 at its end: her trunk, or her comb's face):
+   * her way (data/pupa-abeja.ts bajadaAbeja, round the comb, clear of the colossal trees), levelling out as she leaves
+   * the cell, her body's centre at her middle.
    */
   private flight(f: number): THREE.Matrix4 {
     const L = this.L;
     const w = bajadaAbeja(this.p, f, this.fin());
-    const yaw = w.ang + Math.PI / 2;
-    const level = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0));
-    const down = level.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));
-    const q = down.slerp(level, Math.min(1, f / 0.08));
+    const level = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, w.ang, 0));
+    const C = this.p.cell;
+    const out = new THREE.Quaternion().setFromEuler(new THREE.Euler(-C.tilt, C.nz < 0 ? Math.PI : 0, 0, "YXZ"));
+    const q = out.slerp(level, Math.min(1, f / 0.08));
     return new THREE.Matrix4().compose(new THREE.Vector3(w.x, w.y, w.z), q, new THREE.Vector3(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(0, 0, -0.5 * L));
   }
 

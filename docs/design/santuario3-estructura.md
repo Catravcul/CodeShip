@@ -29,7 +29,7 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
                                                 └─ Sin isla (D18): una tarima de madera flota en el centro con el posadero
                                                    de la abeja (centro libre, 45 m) y, al norte, la Escuela de los maestros (los
                                                    insectos gigantes, encargados de los puestos); su estación de alfombras al sur;
-                                                   su celda flota en el eje, delante del Sol de la cima
+                                                   encima, su panal flota en el eje a 90 m, de cara a las compuertas
 ```
 
 ## §1 Fuera: islas y la montaña
@@ -114,16 +114,19 @@ Detalle de las salas: [santuario3-detalle.md](santuario3-detalle.md) (PX-49), [s
   **directo**; rodean las columnas (`carpetRoute`, desvío por uno o dos puntos junto a ellas).
 - Prueba: inventario §6, `montana.test.ts` («cada vuelo… sin tocar nada ni el techo»). Coste: [montana-hueca.md](montana-hueca.md).
 
-## §7 La abeja: su celda flotando en el centro de la pirámide y su posadero
+## §7 La abeja: su panal flotando a 90 m en el centro de la nave y su posadero
 
-**La celda** (2026-12-07 «que se cree en una celda de miel… y que salga desde allí hacia abajo»; 13:15 «la abeja ya no
-va en la punta y pasa a estar en el centro vertical de la pirámide, flotando»): de cera translúcida, **flota en el eje
-de la nave a media altura entre el lago y el vértice** (~512 m; sube y baja 1,2 m), boca abajo, delante del Sol de la
-cima, sin nada que la sostenga, con una obrera de *Apis cerana* en sus 19 días reales; al nacer sale por abajo y baja
-en espiral hasta el tronco donde reposa agarrada (T38; desde T35 su bajada acaba allí: `bajadaAbeja` con su fin). **El
-posadero**: en el centro libre (45 m, E16), una **tarima** de 0,18 m sobre la **tarima del centro** que flota en el lago
-(sin isla desde T35, D18; alrededor, tablas en vez del jardín de helechos, `PUPA_GARDEN_AREA`); allí le enseñan sus
-maestros; se llega con la alfombra de la tarima del centro y andando (con «Ir»).
+**El panal** (D3, 2026-12-08: «la celda de la abeja pasa a ser un panal real, semitransparente para ver el desarrollo
+dentro»; D13, 2026-12-09: «el panal puede ir a 90m supongo, lo que quiero es que sea visible desde la entrada»; T25): un
+panal real de cera semitransparente, de dos caras (19 celdas hexagonales en cada una, con dos paredes verticales y
+subidas 13°; miel operculada arriba, un anillo de polen y celdas limpias alrededor de la cría), **flota en el eje de la
+nave con su celda de cría a 90 m** sobre el lago y **su cara sur hacia las compuertas**: se ve entero desde el borde del túnel
+de cada compuerta (con los cedros de T37). En
+esa celda vive una obrera de *Apis cerana* sus 19 días reales; al nacer sale por la boca, rodea el panal y va al tronco
+donde reposa agarrada (T38, D20: `bajadaAbeja` con su fin); duerme agarrada a la cara del panal. **El posadero**: en el
+centro libre (45 m, E16), una **tarima** de 0,18 m sobre la **tarima del centro** que flota en el lago, bajo el panal (sin
+isla desde T35, D18; alrededor, tablas, `PUPA_GARDEN_AREA`); allí le enseñan sus maestros; se llega con la alfombra de
+la tarima del centro y andando (con «Ir»).
 **La abeja, miembro del santuario** como el pulpo del 1: su vida de obrera, 12 lecciones (botón «Enseñar a la abeja…»)
 y su jornada (vigilar, polinizar los árboles colosales, llevar cargas, bailar); se guarda en la partida. Ajuste «Duración
 del desarrollo de la abeja».
@@ -232,6 +235,7 @@ las aves suben en las térmicas, planean y se posan con las alas plegadas. Los �
 | Los discos oscuros de T5 (un círculo de 680 m con marco dorado por cara, y la gorra de la Vía Láctea en la punta): los sustituye un solo cielo con los sistemas dibujados sobre él | 2026-12-07 13:15 «parece que has creado paneles circulares con cada sistema con lo cual se ven aislados en lugar de parte de un todo» | inventario §11 (`SKY` sin `disc`), `cielo-nave.test.ts` |
 | Los paneles de estación (con asideros y respiraderos) por encima de las pinturas: la franja alta de los muros y las cuatro caras del techo; pasan a ser cielo | 2026-12-07 13:15 «los paneles con respiraderos que conforman los espacios vacíos de la pirámide… se quitarán» | inventario §11, `s3-mountain.test.ts` |
 | La celda de la abeja colgada bajo el vértice con su pedúnculo de cera: flota en el centro vertical de la pirámide | 2026-12-07 13:15 «la abeja ya no va en la punta y pasa a estar en el centro vertical de la pirámide, flotando» | inventario §7, §11; `pupa-abeja.test.ts` |
+| La celda suelta de la abeja flotando a media altura (~512 m), boca abajo: pasa a ser un panal real a 90 m, de cara a las compuertas (T25) | 2026-12-08 (D3) «un panal real, semitransparente»; 2026-12-09 (D13) «el panal puede ir a 90m… que sea visible desde la entrada» | inventario §7, §11; `pupa-abeja.test.ts` |
 | Las paredes de estación con respiraderos **entre y bajo los murales** (todos los paneles de los muros) | 2026-12-08 (D2) «Quita las paredes con respiraderos que hay entre los murales» | inventario §11 (`SKY.fromY` = pie de los muros), `s3-mountain.test.ts` |
 | Los 48 registros rectangulares de los murales (4 por muro, 160 × 120 m) y la greca de la cornisa: sus escenas pasan a los murales-planeta | 2026-12-08 (D2) «Los murales son redondos como planetas» | inventario §3, `muros-nave.test.ts` |
 | Las cuatro ventanas de sistemas de T16 (sistema solar con órbitas de JPL y asteroides del santuario 6, Alfa Centauri, Barnard, Épsilon Eridani y las flechas a los vecinos) y Sagitario A\* en el vértice (pasa a la cara norte: el vértice es el Sol) | 2026-12-08 (D2) «En la cima va el mural más grande: el Sol»: los murales de los planetas son el sistema solar y las tapaban | inventario §11 (`SKY` sin `window`), `cielo-nave.test.ts` |

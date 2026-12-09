@@ -1,5 +1,14 @@
-# La abeja gigante del santuario 3: su celda flotando en el centro de la pirámide y su vida de miembro
+# La abeja gigante del santuario 3: su panal flotando en el centro de la nave y su vida de miembro
 
+> **2026-12-09 (T25)**: Berón (D3, 2026-12-08): «la celda de la abeja pasa a ser un panal real, semitransparente para ver
+> el desarrollo dentro»; (D13) «el panal puede ir a 90m supongo, lo que quiero es que sea visible desde la entrada»; (D20)
+> «la abeja colosal se debería parar sobre el tronco de estos árboles». La celda suelta pasa a ser **un panal de cera de
+> dos caras** que flota en el eje de la nave con **su celda de cría a 90 m** sobre el lago y **su cara hacia las
+> compuertas**: se ve al salir de cualquier túnel. Celdas hexagonales reales (dos paredes verticales, subidas 13°), de
+> cera semitransparente, con la miel operculada, el polen y celdas limpias alrededor de la cría; la pupa se ve dentro. Al
+> nacer sale por la boca de su celda, rodea el panal y va a agarrarse al tronco del árbol colosal más cercano; duerme
+> agarrada a la cara del panal. Antes (abajo) la celda flotaba a media altura (~512 m), boca abajo.
+>
 > **2026-12-07 13:15 (T16)**: Berón: «la abeja ya no va en la punta y pasa a estar en el centro vertical de la pirámide,
 > flotando». La celda deja el vértice (y su pedúnculo de cera): **flota en el eje de la nave, a media altura entre la
 > isla y el vértice** (~512 m), boca abajo, delante de Sagitario A\* visto desde la isla; sube y baja 1,2 m cada 14 s.
@@ -10,7 +19,9 @@
 > (bajo Sagitario A\*, en los 30 m que deja el cielo: `SKY.apexFreeM`), y en el centro de la isla queda su **posadero**.
 > Antes: la pupa en el centro de la nave excavada (2026-11-28), sustituta del globo de nubes (2026-11-26).
 
-![La celda vista desde abajo, volando: la pupa dentro](../screenshots/s3c-abeja-celda-movil.png) ![La abeja n.º 1 junto a su posadero, con «Enseñar a la abeja»](../screenshots/s3c-abeja-miembro-movil.png)
+![El panal visto desde el borde del túnel de la compuerta sur (T25)](../screenshots/s3t25-panal-desde-compuerta-sur.png) ![De cerca: la pupa de ojos rosados en su celda de cría, la miel operculada arriba](../screenshots/s3t25-panal-pupa-cerca.png) ![La abeja n.º 1 dormida, agarrada a la cara del panal junto a la celda de cría](../screenshots/s3t25-abeja-durmiendo-panal.png)
+
+Antes: ![La celda vista desde abajo, volando: la pupa dentro](../screenshots/s3c-abeja-celda-movil.png) ![La abeja n.º 1 junto a su posadero, con «Enseñar a la abeja»](../screenshots/s3c-abeja-miembro-movil.png)
 
 ## Cómo nace (real, acelerado como el huevo del pulpo)
 
@@ -18,13 +29,14 @@ Una obrera de *Apis* pasa **3 días de huevo, ~6 de larva abierta y ~12 en la ce
 en *A. mellifera* (Winston 1987, *The Biology of the Honey Bee*); en *A. cerana*, 19–20 (Oldroyd y Wongsiri 2006). Aquí
 3 + 5 + 11 = 19 días (detalle por etapa más abajo), en los minutos del ajuste «Duración del desarrollo de la abeja».
 
-1. **La celda flota en el centro de la pirámide**, con la boca hacia abajo (como cuelga una celda real de reina; las de
-   obrera están casi tumbadas: licencia; que flote, ficción). El huevo pegado al fondo, arriba; la larva en C en
-   el fondo; operculada al día 8; la pupa con la cabeza hacia el opérculo, abajo.
-2. **Emergencia**: roe el opérculo desde dentro (real, Winston 1987), **sale por abajo** y **baja volando** en espiral
-   hasta su posadero de la isla (una obrera recién nacida no vuela hasta sus vuelos de orientación: ficción): 1,5 vueltas
-   que se abren hasta ~190 m del eje y se cierran sobre el posadero (`bajadaAbeja`), siempre a más de 40 m de aire de
-   troncos, ramas, hojas y racimos de los árboles colosales (`PUPA_RULES.treeClear`, prueba).
+1. **Su celda de cría está en el centro de la cara sur del panal** (T25), tumbada y subida 13° como una celda real de
+   obrera (que el panal flote: ficción). El huevo de pie en el fondo, sobre el septo; la larva en C en el fondo;
+   operculada al día 8 (su opérculo es translúcido para ver la pupa); la pupa tumbada con la cabeza hacia el opérculo.
+2. **Emergencia**: roe el opérculo desde dentro (real, Winston 1987), **sale por la boca** a lo largo de su eje (hacia
+   el sur), sigue un poco hacia fuera y **rodea el panal** a media abeja de su caja (en planta) hasta el **tronco** donde
+   reposa (T38, D20; `bajadaAbeja` con su fin), siempre bajando y a más de 40 m de aire de troncos, brazos y follaje de
+   los demás árboles colosales (los cedros de T37) (`PUPA_RULES.treeClear`, prueba). Sin árboles, acaba en la cara del panal, donde
+   duerme. Una obrera recién nacida no vuela hasta sus vuelos de orientación: ficción.
 3. Al posarse es **miembro del santuario** (aviso «Ha nacido la abeja gigante n.º 1…»). La celda queda **vacía una hora
    real** y la reina pone otro huevo (como el globo del pulpo); la etiqueta dice cuánto falta.
 
@@ -37,7 +49,7 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
   recién nacida (limpia celdas, días 0–3), nodriza (3–12), constructora (12–18), guardiana (18–21) y pecoreadora (21–).
   Vive **140 días**, lo de una obrera de invierno (las de verano, 5–6 semanas): miembro, toma el extremo largo como el
   pulpo. **No crece**: un insecto sale de su última muda con su tamaño (real).
-- **Su tamaño**: el de su celda (radio de 21 m, el que tenía bajo el vértice; 91 m de hondo): **~86 m** (×8 000 aprox.;
+- **Su tamaño**: el de su celda (radio de 21 m, el que tenía bajo el vértice; 91 m de hondo; las celdas del panal, iguales): **~86 m** (×8 000 aprox.;
   ficción).
 - **Aprende como un bebé humano**, agarrada al tronco de un árbol colosal (T38; antes, en su posadero), en 12 lecciones (botón naranja «Enseñar a la abeja…» cuando no
   duerme), en orden: **hablar** (CDC: balbuceo, primeras palabras, dos palabras, conversar; su voz, vibrando las alas:
@@ -47,8 +59,8 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
   floral (Chittka et al. 1999), llevar cargas (Winston 1987) y vigilar avisando sin picar (el «te he visto» de *A.
   cerana* ante el avispón: Tan et al. 2012). Mientras aprende lo muestra: alerta al hablar, vuela en bucles al dibujar,
   menea el cuerpo al bailar, lleva la cesta, liba.
-- **Su jornada** cuando sabe todo (horas: supuesto; tareas de su tamaño): duerme agarrada a la pared de su celda de cera, en el
-  centro de la pirámide (las abejas duermen de noche en el panal, colgadas a lo largo de la vertical: Kaiser 1988; Klein
+- **Su jornada** cuando sabe todo (horas: supuesto; tareas de su tamaño): duerme agarrada a la cara de su panal, cabeza arriba,
+  junto a la celda de cría (T25, `suenoEnPanal`: las dos primeras en la cara sur, las siguientes en la norte; las abejas duermen de noche en el panal, colgadas a lo largo de la vertical: Kaiser 1988; Klein
   et al. 2014); vigila la nave en círculos bajo el techo; **poliniza las glicinias de los árboles colosales**, árbol a
   árbol; descansa **agarrada al tronco de un árbol colosal**, cabeza arriba, y lame la mielada de su corteza; **lleva
   cargas** entre los árboles y los muelles de la orilla; **baila en el tronco** (una superficie vertical, como el panal:
@@ -56,9 +68,10 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
 - **Nunca reposa en el suelo** (T38, Berón 2026-12-09, D20: «era muy raro verla en tierra firme, parece un fallo de
   comportamiento»). Antes aprendía, comía y bailaba en la tarima de la isla, de pie como en el suelo. Ahora cada tarea
   tiene su sitio (`SITIO_ABEJA`: panal, tronco o aire, con fuente) y se posa con `fauna/domain/posadero.ts`
-  (`PosaderoVertical`, `poseEnPosadero`); el tronco es, por ahora, el del árbol colosal más cercano al centro
-  (`troncoDeReposo`). T37 y T25 le darán el de los árboles nuevos y el panal ([morfologia.md](morfologia.md) §T38).
-- **Sin isla** (T35, D18): al nacer baja de su celda en espiral directamente hasta ese tronco (`bajadaAbeja` con su fin,
+  (`PosaderoVertical`, `poseEnPosadero`); el tronco es el del árbol colosal más cercano al centro, sean cuales
+  sean los árboles (`troncoDeReposo`; T37 los cambia), y el panal es el de T25 (`paredDePanal`; [morfologia.md](morfologia.md) §T38).
+  Volando entre uno y otro, **rodea el panal** en vez de atravesarlo (`rodeoPanal`).
+- **Sin isla** (T35, D18): al nacer sale de su celda del panal, lo rodea y va hasta ese tronco (`bajadaAbeja` con su fin,
   `BeePupaView`); su posadero (donde le enseñan los maestros) sigue en el centro, ahora sobre la tarima de madera que
   flota en el lago con la escuela (`CENTRE_DECK`; antes, la hierba de la isla y su jardín de helechos).
 - **Se guarda** en la partida del santuario 3 (`abejaK`, `abejas`: `saves/domain/aerial-state.ts`), como los pulpos.
@@ -73,21 +86,40 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
 | `aerial-sanctuary/domain/abeja.ts` | El desarrollo: 18 etapas con su día, `beeAt(k)` (todo continuo), la salida y la bajada (`BEE_LIFE`), la hora vacía, `advanceBee`, `CELL` |
 | `aerial-sanctuary/domain/abeja-miembro.ts` | Su vida de obrera, su día de cría y su jornada |
 | `aerial-sanctuary/data/abeja-lecciones.ts` | Sus 12 lecciones con fuente |
-| `aerial-sanctuary/data/pupa-abeja.ts` | `celdaPlan` (la celda en el eje a media altura), `bajadaAbeja` (su camino hasta el posadero), `pupaPlan` (el posadero), `buildPupa` (el sólido de la celda, la tarima, el jardín, el área y su punto) |
-| `adapters/three/s3-bee-pupa.ts` | La celda flotando (translúcida, su fondo, el opérculo) y la abeja de cajas dentro, saliendo y bajando |
-| `adapters/three/s3-abeja.ts` | Las abejas miembro y su jornada (dónde está cada hora) |
+| `aerial-sanctuary/data/pupa-abeja.ts` | `PANAL` y `panalPlan` (el panal: sus celdas, lo que guarda cada una, su caja), `celdaPlan` (su celda de cría), `bajadaAbeja` (su vuelo al nacer, alrededor del panal hasta su tronco), `suenoEnPanal` (dónde duerme), `rodeoPanal` (por dónde vuela una abeja miembro para no atravesarlo), `pupaPlan` (el posadero), `buildPupa` (el sólido del panal, la tarima, las tablas, el área y su punto) |
+| `adapters/three/s3-bee-pupa.ts` | El panal flotando (paredes translúcidas, bordes, miel, polen, opérculos y fondos: tres mallas instanciadas) y la abeja de cajas en su celda de cría, saliendo y volando |
+| `adapters/three/s3-abeja.ts` | Las abejas miembro y su jornada (dónde está cada hora; rodean el panal) |
 | `src/s3-abeja.ts` | El reloj de la celda, los nacimientos, la etiqueta, el botón de las lecciones y lo que se guarda |
 
 ## Dónde y de qué tamaño
 
-- **La celda**: en el eje de la nave, su centro a media altura entre la isla y el vértice (`celdaPlan().midY`, 512,5 m;
-  de 467 a 558 m), su radio 21 m (`PUPA_RULES.r`, el que tenía bajo el vértice), sus proporciones las de una celda real de
-  obrera (ancho 0,42 y hondo 1,05 de la abeja). Nada la sostiene. Es un sólido (quien vuela se para en ella). Las ramas
-  más cercanas de los árboles colosales a esa altura están a ~180 m del eje: la prueba exige 40 m de aire. Se ve desde la
-  isla mirando arriba, delante del centro de la galaxia.
-- **El posadero**: una tarima en el centro de la isla, tan ancha como la postura de sus patas (0,3 de su largo de medio
-  ancho) sin acercarse al campus; se llega andando por la isla desde su estación de alfombras. Área «La abeja: su
-  posadero y su celda» (punto `entrenamiento:pupa:mirador`), y su jardín de helechos alrededor.
+- **El panal** (T25; `panalPlan`): en el eje de la nave, sobre la tarima del centro, **la mitad de su celda de cría a
+  90 m** sobre el lago (D13). Un panal real (Hepburn 1986, *Honeybees and Wax*; Winston 1987): una lámina vertical de
+  cera, el **septo** (1 m, supuesto), con celdas a los dos lados; cada celda un **hexágono con dos paredes verticales**,
+  tumbada y **subida 13°** (su boca más alta que su fondo; base y boca en los planos verticales del panal), del tamaño de
+  la de antes (radio 21 m, `PUPA_RULES.r`; ancho 0,42 y hondo 1,05 de la abeja: 36 × 91 m). Filas de **6, 7 y 6** celdas
+  en cada cara (38 en total): **255 m de ancho, 126 m de alto (de 27 a 153 m) y 183 m de grueso**. Su cara sur mira a
+  las compuertas. Nada lo sostiene (ficción); es un sólido (su caja: quien vuela se para en él; las alfombras lo rodean).
+- **Lo que guarda cada celda** (real: Camazine 1991, Behav. Ecol. Sociobiol. 28: 61–76; Winston 1987): la cría en el
+  centro de la cara sur; a su lado, celdas limpias (donde la reina pondrá); alrededor, un anillo de **polen** de colores
+  (Kirk 2006, *A Colour Guide to Pollen Loads of the Honey Bee*); arriba y fuera, **miel operculada** con cera blanca. En la
+  cara norte, lo mismo con una celda limpia en el centro.
+- **Visible desde la entrada** (D13; prueba con los sólidos y la madera de los árboles, rayo desde los ojos al borde de
+  cada túnel hasta la boca de cada celda de la cara sur): con los cedros de T37 (a 320 m, con su hueco al sur), **desde
+  las tres compuertas se ve el 100 %** de la cara, con la celda de cría. (Con los árboles de antes, desde la sureste el
+  tronco del árbol de Ciencias tapaba la mitad.)
+- **Aire alrededor**: nada del campus, de la tarima ni de la escuela de los maestros a menos de 8 m de su caja; su borde
+  de abajo a 27 m sobre la tarima (lo más alto de la escuela debajo, 15 m); los árboles colosales a más de 40 m (prueba).
+- **El posadero**: una tarima en el centro de la tarima del centro, bajo el panal, tan ancha como la postura de sus patas
+  (0,3 de su largo de medio ancho) sin acercarse al campus; se llega andando desde la estación de alfombras del centro.
+  Área «La abeja: su posadero y su panal» (punto `entrenamiento:pupa:mirador`), y sus tablas alrededor.
+- **Coste** (`s3-bee-pupa.ts`): **5 llamadas de dibujo y ~4 400 triángulos**, lo mismo que la celda sola de antes. Las
+  paredes y fondos de las 38 celdas son **una malla instanciada** de un tubo hexagonal (cizallado para la inclinación) de
+  cera translúcida: mezcla alfa sin escribir profundidad y **solo la cara de delante**, así cada pared que comparten dos
+  celdas se pinta una vez (desde el lado que se ve), sin ordenar nada (un solo color). Los bordes (opacos: dibujan la
+  retícula que se ve desde lejos) son otra; lo que guardan (miel, polen, opérculos y los fondos opacos de cera, salvo la
+  columna de la celda de cría, que deja ver la pupa desde las dos caras), otra; más la abeja y su opérculo. El único
+  coste que crece es el sobrepintado de la cera translúcida, y solo donde el panal ocupa la pantalla.
 
 ## La especie: *Apis cerana*, la abeja asiática
 
@@ -157,9 +189,12 @@ sin saltos (`abeja.test.ts`). Tras salir, baja volando a su posadero y la celda 
 `fauna/domain/miembro-animal.test.ts` (lo común con el pulpo; las del pulpo siguen igual), `aerial-sanctuary/domain/abeja.test.ts`
 (días, orden de etapas, continuidad, la salida por abajo, la bajada y la hora vacía), `abeja-miembro.test.ts` (sus edades,
 no crece, 140 días, día de cría y jornada, árbol por turnos), `data/abeja-lecciones.test.ts`, `data/pupa-abeja.test.ts`
-(la celda en el eje a media altura sin nada encima; ni ella ni su bajada tocan los árboles colosales ni la isla; el
-posadero sin pisar el campus, se llega andando), `adapters/three/s3-bee-pupa.test.ts` (cada caja dentro de la celda; sale
-por abajo y aterriza en el posadero), inventario §7, `saves/domain/aerial-state.test.ts`. En vivo: PX-51 y la revisión de T8 (2026-12-07, iPhone 13):
+(T25: el panal de dos caras a 90 m, su retícula hexagonal, su caja, lo que guarda cada celda, nada del campus ni de la
+escuela cerca, visible desde cada compuerta, el vuelo al nacer rodeándolo hasta su tronco sin tocar los árboles, sin
+árboles a su cara, y una abeja miembro que lo rodea en vez de atravesarlo; el posadero sin pisar el campus, se llega
+andando), `adapters/three/s3-bee-pupa.test.ts` (cada caja dentro de su celda inclinada; sale por la boca y acaba en su
+sitio; una malla de cera translúcida sin escribir profundidad, ≤ 5 llamadas y < 5 000 triángulos; cada celda de su fondo
+a su boca, con dos paredes verticales), `abeja-miembro.test.ts` (`paredDePanal`: dónde duerme cada una), inventario §7, `saves/domain/aerial-state.test.ts`. En vivo: PX-51 y la revisión de T8 (2026-12-07, iPhone 13):
 la celda desde abajo con la pupa dentro, la salida, la bajada, el aviso del nacimiento, la abeja junto al posadero y su
 primera lección. Capturas arriba.
 
@@ -169,8 +204,20 @@ primera lección. Capturas arriba.
 - Nodrizas que alimentan a la larva y operculan la celda.
 - Que se vea la abeja en cada tarea de cerca (la cesta, la flor) y una cámara que la siga; su figura más detallada con T9b.
 - Más abejas a la vez: hoy nace una por ciclo y todas comparten el mismo posadero.
+- Con el panal real, la danza (von Frisch 1967) podría bailarse en su cara en vez de en el tronco (hoy `SITIO_ABEJA.bailar`
+  es el tronco, T38): a decidir con Berón.
+- El fondo de cada celda real es una pirámide de tres rombos que encaja con tres celdas de la otra cara; aquí es plano y
+  las dos caras están alineadas (licencia).
 
 ## Respuesta a Berón
+
+**2026-12-09 (T25)**: la celda pasa a ser **un panal real de cera semitransparente**: dos caras de celdas hexagonales
+(19 en cada una) con la miel operculada arriba, un anillo de polen de colores y, en el centro de la cara que mira a las
+compuertas, **la celda de cría a 90 m** sobre el lago, con la abeja dentro (huevo, larva, pupa y adulta; su opérculo
+deja verla). Se ve entero al salir del túnel de cualquiera de las tres compuertas (con los cedros nuevos de T37, que
+dejan libre el sur). Al nacer sale por la boca de su celda, rodea el panal y va a
+agarrarse al tronco del árbol colosal más cercano; de noche duerme agarrada a la cara del panal, junto a su celda, y
+cuando vuela entre el tronco y el panal lo rodea. Capturas arriba.
 
 **2026-12-07 13:15 (T16)**: la celda ya no está en la punta: **flota en el centro vertical de la pirámide**, en su eje, a
 ~512 m (la mitad entre la isla y el vértice), meciéndose un poco; desde la isla se ve delante de Sagitario A\*. Al nacer

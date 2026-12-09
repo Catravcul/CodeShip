@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-09
 
+- **El panal de la abeja (T25, D3, D13, D20)**: la celda suelta que flotaba a ~512 m pasa a ser un panal real de cera
+  semitransparente, de dos caras (38 celdas hexagonales de obrera, con dos paredes verticales y subidas 13°; miel
+  operculada, polen y celdas limpias alrededor de la cría), con su celda de cría a 90 m sobre el lago y la cara hacia
+  las compuertas: se ve entero al salir del túnel de cualquiera de las tres compuertas (con los cedros de T37). La pupa
+  se ve dentro. Al nacer, la abeja rodea el panal y se agarra al tronco del árbol más cercano; duerme agarrada a la cara
+  del panal y, volando, lo rodea. Cinco llamadas de dibujo, como antes ([pupa-abeja.md](docs/design/pupa-abeja.md)).
 - **Los árboles colosales del 3 son cedros del Líbano (T37, D19, D20, D24)**: a la mitad del radio de la base (320 m del
   centro), con un hueco al sur para ver el centro desde las compuertas; tronco macizo que se abre en tres guías hasta 8 m
   del techo, cinco pisos de brazos horizontales y copa tabular, sin hojas ni flores (una placa plana del follaje por

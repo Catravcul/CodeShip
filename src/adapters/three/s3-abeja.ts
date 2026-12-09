@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import type { PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
+import { rodeoPanal, suenoEnPanal, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { ceilingAt } from "@modules/aerial-sanctuary/data/montana";
-import { arbolDePolinizar, paredDeCelda, tamanoAbeja, tramoAbeja, type AbejaMiembro, type TareaAbeja } from "@modules/aerial-sanctuary/domain/abeja-miembro";
+import { arbolDePolinizar, tamanoAbeja, tramoAbeja, type AbejaMiembro, type TareaAbeja } from "@modules/aerial-sanctuary/domain/abeja-miembro";
 import { poseEnPosadero, type PosaderoVertical } from "@modules/fauna/domain/posadero";
 import { LECCIONES_ABEJA, type LeccionAbeja } from "@modules/aerial-sanctuary/data/abeja-lecciones";
 import { morfologia } from "@modules/fauna/data/morfologia";
@@ -9,15 +9,16 @@ import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { FiguraMorfologica } from "./morfologia";
 
 /**
- * The giant bees living in sanctuary 3 (domain/abeja-miembro.ts, Berón 2026-12-07): each born in the cell floating at
- * the pyramid's middle, flown down to her perch on the island, learning there, then going about her jornada: asleep clinging under her
- * cell, on watch in circles under the roof, pollinating the colossal trees' flowers one tree after another, carrying
+ * The giant bees living in sanctuary 3 (domain/abeja-miembro.ts, Berón 2026-12-07): each born in the brood cell of the
+ * comb floating at the hall's middle (T25), flown round it to her trunk, learning there, then going about her jornada:
+ * asleep clinging to her comb's face, on watch in circles under the roof, pollinating the colossal trees' flowers one tree after another, carrying
  * loads between her trunk and the shore's docks, dancing on her trunk. Drawn with the morphology library's worker of
  * Apis cerana (fauna/data/morfologia, its blocks and gestures), at her size; her gesture shows what she does.
  *
- * T38 (D20: «era muy raro verla en tierra firme»): she never rests on the ground. Asleep she clings to her cell's wax
- * wall; resting, learning, eating and dancing, to the trunk of a colossal tree (`tronco`, a `PosaderoVertical` the
- * scene gives: T37 and T25 will give the new trees' and the comb's), head up, her back out (fauna/domain/posadero.ts).
+ * T38 (D20: «era muy raro verla en tierra firme»): she never rests on the ground. Asleep she clings to her comb's face
+ * (T25: data/pupa-abeja.ts suenoEnPanal; the first two on its south face, beside the brood cell, seen from the gates);
+ * resting, learning, eating and dancing, to the trunk of a colossal tree (`tronco`, a `PosaderoVertical` the scene
+ * gives: the tree nearest the middle, whichever trees stand there), head up, her back out (fauna/domain/posadero.ts).
  */
 const SPEED = 30;
 const EU = new THREE.Euler();
@@ -52,7 +53,7 @@ export class AbejasVivas {
 
   /**
    * `trees`: where the colossal trees stand (their flowers); `docks`: the shore's docks she carries loads to; `tronco`:
-   * the trunk she clings to when she rests (fauna/domain/posadero.ts; without one, she rests by her perch).
+   * the trunk she clings to when she rests (fauna/domain/posadero.ts; without one, she rests on her comb).
    */
   constructor(
     private readonly P: PupaPlan,
@@ -64,27 +65,21 @@ export class AbejasVivas {
     this.largo = P.cell.beeLength;
   }
 
-  /**
-   * Where she rests: clinging head up to her trunk (D20). With no trunk (none given), as before T38: on her perch,
-   * facing the lookout (south), half her length short of it, her body over the garden.
-   */
-  reposo(): { x: number; y: number; z: number; yaw: number; pitch: number } {
-    const t = this.tronco();
-    if (t) return poseEnPosadero(t);
-    return { x: this.P.x, y: this.P.galleryY, z: this.P.gallery.z0 + 1 + 1.2 * this.largo, yaw: Math.PI, pitch: 0 };
+  /** Where she rests: clinging head up to her trunk (D20); with no trunk (none given), to her comb, where she sleeps. */
+  reposo(n = 1): { x: number; y: number; z: number; yaw: number; pitch: number } {
+    return poseEnPosadero(this.tronco() ?? suenoEnPanal(this.P.panal, n));
   }
 
   /** Where her day takes her at an hour (world point of her feet, her heading). */
   donde(a: AbejaMiembro, hour: number): SitioAbeja {
     const t = tramoAbeja(a, LECCIONES_ABEJA, hour);
     const P = this.P;
-    const C = P.cell;
     const L = this.largo;
-    const rest = this.reposo();
+    const rest = this.reposo(a.n);
     switch (t.que) {
       case "dormir":
-        // Clinging head up to her cell's wax wall, at the pyramid's middle (bees sleep on the comb: Klein et al. 2014).
-        return { ...poseEnPosadero(paredDeCelda(C, a.n)), que: t.que };
+        // Clinging head up to her comb's face, 90 m over the lake (bees sleep on the comb: Klein et al. 2014).
+        return { ...poseEnPosadero(suenoEnPanal(P.panal, a.n)), que: t.que };
       case "aprender":
       case "comer":
       case "bailar":
@@ -137,8 +132,8 @@ export class AbejasVivas {
       const want = this.donde(m, hour);
       if (!v) {
         v = this.build();
-        // Born: she has just landed where her way down ends (s3-bee-pupa.ts brought her down): her trunk (T35), or her perch.
-        const r = this.reposo();
+        // Born: she has just landed where her way out ends (s3-bee-pupa.ts brought her): her trunk (T35), or her comb.
+        const r = this.reposo(m.n);
         v.at.set(r.x, r.y, r.z);
         this.vivas.set(m.n, v);
         this.root.add(v.fig.root);
@@ -147,17 +142,19 @@ export class AbejasVivas {
       const to = new THREE.Vector3(want.x, want.y, want.z);
       // Shown a lesson: flying her drawing in loops over her perch.
       if (lesson?.muestra === "vuelo") to.add(new THREE.Vector3(Math.cos(t * 0.6) * this.largo, this.largo * 0.8, Math.sin(t * 1.2) * this.largo * 0.5));
-      const d = to.clone().sub(v.at);
-      const dist = d.length();
+      // Round her comb, never through it (T25: data/pupa-abeja.ts rodeoPanal).
+      const w = rodeoPanal(this.P.panal, v.at, to, 0.6 * this.largo);
+      const d = new THREE.Vector3(w.x, w.y, w.z).sub(v.at);
+      const dist = to.distanceTo(v.at);
       let moving = false;
       // Far behind (a jump of hours), she is simply there.
       if (dist > 1500) v.at.copy(to);
       else if (dist > 0.5) {
-        v.at.addScaledVector(d.normalize(), Math.min(dist, SPEED * dt));
+        v.at.addScaledVector(d.normalize(), Math.min(d.length() || dist, SPEED * dt));
         if (Math.hypot(d.x, d.z) > 0.1) v.yaw = Math.atan2(d.x, d.z);
         moving = true;
       } else v.yaw = want.yaw;
-      // Level while she flies; turning head up as she lands on her trunk or her cell's wall (within two lengths of it).
+      // Level while she flies; turning head up as she lands on her trunk or her comb (within two lengths of it).
       const pitchTo = dist < 2 * this.largo && !lesson ? want.pitch : 0;
       v.pitch += (pitchTo - v.pitch) * Math.min(1, dt * 2);
       const fig = v.fig;

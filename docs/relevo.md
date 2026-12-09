@@ -597,3 +597,26 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   el tronco: `codeshipS3.abeja.abejas = [{ n: 1, nacido: 0, lecciones: [] }]` y `setHour(13)`; los maestros posados:
   `setHour(21.75)`.
 - **Procesos:** ninguno corriendo.
+
+## Relevo 2026-12-09 — T25 panal-abeja (D3, D13, D20, PR #96)
+
+- **Rama / worktree:** `panal-abeja` en `../codeship-panal-abeja`, PR #96 hacia `integracion`, sin fusionar (ya lleva
+  fusionadas T36 y T37).
+- **Hecho:** la celda suelta pasa a ser un panal real de cera semitransparente (`data/pupa-abeja.ts` `PANAL`, `panalPlan`:
+  38 celdas en dos caras, con dos paredes verticales y subidas 13°; miel, polen y celdas limpias alrededor de la cría).
+  La celda de cría está a 90 m, en el centro de la cara sur. Con los cedros se ve entera desde las tres compuertas
+  (prueba y PX-51). Al nacer, la abeja sale, rodea el panal y va al tronco del cedro más cercano (`bajadaAbeja`: se
+  comprueba otra vez contra los árboles enteros). Duerme en la cara del panal (`paredDePanal`, `suenoEnPanal`). Cuando
+  vuela, lo rodea (`rodeoPanal` en `adapters/three/s3-abeja.ts`). El dibujo (`s3-bee-pupa.ts`) usa 5 llamadas y ~4 400
+  triángulos.
+- **Cambios mínimos fuera de lo mío:** `domain/abeja.ts` (textos de la salida), `inventario.test.ts` §7/§11, PX-51
+  (`s3-bioma.mjs`: el panal desde el borde del túnel sur; `presupuestos.mjs`, `casos.md`).
+- **Para Berón / pendiente:** la abeja «poliniza las glicinias», pero los cedros no tienen flores (lo dejó T37). Su
+  danza podría bailarse en la cara del panal (real, von Frisch) en vez de en el tronco. El fondo de cada celda es plano y
+  las dos caras están alineadas (licencia). En vivo con swiftshader, la abeja miembro tarda mucho en ir del tronco al panal
+  (los fotogramas son lentos; para capturas, poner `vivas.vivas.get(1).at`).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/pupa-abeja.test.ts src/adapters/three/s3-bee-pupa.test.ts
+  src/modules/aerial-sanctuary/domain/abeja-miembro.test.ts`. En vivo: `codeshipS3.placeAt("entrenamiento:pupa:mirador")`,
+  `codeshipS3.abeja.k = 13 / 19` (pupa), `putAt(9000, 0, 8361)` y mirar al centro (el panal desde el túnel sur);
+  `abeja.abejas = [{ n: 1, nacido: 0, lecciones: [] }]` con `setHour(23)` (duerme en el panal) o `setHour(13)` (en el cedro).
+- **Procesos:** ninguno corriendo (vite 5216 parado).

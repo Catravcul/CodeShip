@@ -38,7 +38,7 @@ import { beatsFor } from "@modules/aerial-sanctuary/domain/station-beat";
 import { handHover, handStart, handStep, handTap, type HandControl, type HandState } from "@modules/aerial-sanctuary/domain/hand-flight";
 import { HAND } from "@modules/aerial-sanctuary/data/facts";
 import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
-import { HOLLOW, NAVE, SPECIAL_FLOOR, ceilingAt, dropLimit, flightWorld } from "@modules/aerial-sanctuary/data/montana";
+import { HOLLOW, NAVE, SPECIAL_FLOOR, ceilingAt, dropLimit, flightWorld, isHallLake } from "@modules/aerial-sanctuary/data/montana";
 import { ACCELERATE_X, GRAVITY_CONTROL, GravityControl, gravWorld, type Field } from "@modules/aerial-sanctuary/domain/gravity-control";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
@@ -171,7 +171,7 @@ const s1Waters = new Set(L.hollow.s1.world.waters.map((w) => w.id));
 const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0));
 const floorsIn = L.world.floors.filter((f) => inHall(f.x0, f.z0) && !L.hollow.s1Floors.has(f.id));
 const watersOut = L.world.waters.filter((w) => !inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000);
-const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 < 4000 && !s1Waters.has(w.id) && w.id !== "lago-montana");
+const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 < 4000 && !s1Waters.has(w.id) && !isHallLake(w.id));
 outside.add(buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina"))), buildFloors(floorsOut), buildWater(watersOut), buildBlocks(L.blocks.filter((q) => !inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => !inHall(f.x, f.z))));
 inside.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
 // Sanctuary 1's buildings, drawn by sanctuary 1's own code (its lake is its sea round them).

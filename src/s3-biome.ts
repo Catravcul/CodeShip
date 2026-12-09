@@ -22,8 +22,8 @@ import type { AreaDef } from "@modules/aerial-sanctuary/data/layout";
 import type { WayPoint } from "@modules/aerial-sanctuary/domain/route";
 import { heightAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { MOUNTAIN, beltAt } from "@modules/aerial-sanctuary/data/bioma-island";
-import { inHollow } from "@modules/aerial-sanctuary/data/montana";
-import { navePlants, plantKeepOut, type NavePlant } from "@modules/aerial-sanctuary/data/plantas-nave";
+import { CENTRE_DECK, inHollow } from "@modules/aerial-sanctuary/data/montana";
+import type { NavePlant } from "@modules/aerial-sanctuary/data/plantas-nave";
 import { CarbonScene } from "./adapters/three/s3-carbon";
 import { CENSUS_BOARD } from "@modules/aerial-sanctuary/data/campus-fixtures";
 import { LARVAS_EN_LA_NAVE, naveLake } from "@modules/aerial-sanctuary/data/larvas-lago";
@@ -85,7 +85,7 @@ export class S3Biome {
   /** The Carboniferous forest at the pyramid's foot (data/carbonifero.ts) and the lake's larvae (data/larvas-lago.ts). */
   readonly carbon: BiomeLife;
   readonly carbonView: CarbonScene;
-  /** Every plant of the hall (the insects' perches), as the scene draws them. */
+  /** Every plant of the hall, as the scene draws them: none since T35 (they stood on the island, D18). */
   readonly plants: readonly NavePlant[];
   /**
    * The hall's giant insects as MAESTROS (T11, Berón 2026-12-07: «son artificiales con inteligencia humana… son los
@@ -110,26 +110,17 @@ export class S3Biome {
     // The Carboniferous giants (their own chain, the same rule of animals per person) and the larvae of the lake.
     this.carbon = new BiomeLife(carbonHallGeo(), 7, carbonBiome(Number(settings.value.insectsPerPerson)));
     const P = this.pupaAt;
-    // The plants of the whole hall: three rows along the shore and the pupa's garden of tree ferns (data/plantas-nave.ts).
-    const keep = plantKeepOut(L.world.floors, P.gallery);
-    this.plants = navePlants(P, keep, carbonHallGeo().zone(CARBON_ZONE.value.id));
-    // The Carboniferous forest's trees. D7: no larvae in the lake (they were the island's insects': only the maestros live here).
-    const shore = L.graph.points.find((q) => q.id === "entrenamiento:isla:estacion");
-    this.carbonView = new CarbonScene(this.carbon.state.def, naveLake(P, L.hollow.trees, keep, shore), { larvae: LARVAS_EN_LA_NAVE, spots: (id) => this.plants.filter((q) => q.species === id) });
+    // No plants in the hall (T35: they stood on the island, retired with D18; data/plantas-nave.ts), so no Carboniferous
+    // forest nor its place in Áreas. D7: no larvae in the lake (they were the island's insects': only the maestros live here).
+    this.plants = [];
+    const deck = L.graph.points.find((q) => q.id === `${CENTRE_DECK.area}:estacion`);
+    this.carbonView = new CarbonScene(this.carbon.state.def, naveLake(P, L.hollow.trees, [], deck), { larvae: LARVAS_EN_LA_NAVE, spots: () => [] });
     hall.add(this.carbonView.root);
-    // The maestros and their school, north of the bee's perch (data/maestros.ts), resting on the colossal trees' branches;
-    // out of the mountain (D7), with the islands, in their insect form.
+    // The maestros and their school, north of the bee's perch on the deck at the middle (data/maestros.ts), resting on
+    // the colossal trees' branches; out of the mountain (D7), with the islands, in their insect form.
     const plan = escuelaPlan(P.gallery, P.island, P.galleryY);
     this.maestros = new S3Maestros(hall, ui, plan, perchasDe(plan), scene);
-    // The forest in Áreas (inside the mountain, on the shore): «Ir» takes her to its middle, from the nearest dock.
-    const Z = CARBON_ZONE.value;
-    const zc = carbonHallGeo().zone(Z.id);
-    const fp = { id: `entrenamiento:${Z.id}`, x: zc.x, y: 0, z: zc.z };
-    (L.areas as AreaDef[]).push({ id: `entrenamiento:${Z.id}`, island: "entrenamiento", label: Z.label, desc: Z.desc, reality: Z.reality, centre: { x: fp.x, y: 5, z: fp.z }, half: { x: zc.r, y: 5, z: zc.r }, point: fp.id, floorY: 0 });
-    this.points = [fp];
-    (L.graph.points as WayPoint[]).push(...this.points);
-    const dock = L.hollow.gates.map((g) => g.in).sort((a, b) => Math.hypot(a.x - fp.x, a.z - fp.z) - Math.hypot(b.x - fp.x, b.z - fp.z))[0];
-    if (dock) (L.graph.links as [string, string][]).push([dock.point, fp.id]);
+    this.points = [];
     const p = L.graph.points.find((q) => q.id === "bioma:estacion:censo")!;
     this.board = { x: p.x, y: p.y, z: p.z };
     // On the breeding floor (sanctuary 1's cría floor, its board swapped: data/criadero.ts).

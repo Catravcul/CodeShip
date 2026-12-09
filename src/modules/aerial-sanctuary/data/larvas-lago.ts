@@ -1,6 +1,6 @@
 import type { Rect } from "../domain/walk";
 import type { LakeFrame } from "../domain/larvas-lago";
-import { GIANT, HOLLOW, ISLE } from "./montana";
+import { GIANT, HOLLOW } from "./montana";
 /**
  * THE LARVAE OF THE PYRAMID'S LAKE (Berón 2026-11-26; docs/design/larvas-lago.md): the insects of the island lay
  * their eggs in the clear water of the hollow pyramid's lake, and there their young live their real cycle, seen when
@@ -105,19 +105,21 @@ export const LAKE_LARVAE: readonly LakeLarvaSpec[] = [
 
 /**
  * The lake as the larvae of the hall live in it (montana-hueca.md, santuario3-estructura.md): the ring of clear lake
- * round the island at the middle (data/montana.ts ISLE), from 8 m off its shore to 60 m out, on the bottom 40 m down,
- * clear of the trees' decks and the piers. The scene draws them there (s3-biome.ts) and inventario.test.ts checks
- * they are under water.
+ * round the island that was at the middle (retired with D18, T35: 280 m), from 8 m off its shore to 60 m out, on the old
+ * bottom 40 m down (the lake is the rhombus' whole lower half since D17), clear of the trees' feet. Not drawn since D7
+ * (LARVAS_EN_LA_NAVE); kept with their data.
  */
+/** The lake's old bed, before the rhombus (D17), m. */
+const OLD_BED_Y = -40;
 export function naveLake(pupa: { readonly x: number; readonly z: number; readonly island: Rect }, trees: readonly { readonly x: number; readonly z: number }[], keep: readonly Rect[], shore?: { readonly x: number; readonly z: number }): LakeFrame {
   const D = GIANT.deckHalf + 4;
   return {
     x: pupa.x,
     z: pupa.z,
-    floorY: HOLLOW.floorY,
+    floorY: OLD_BED_Y,
     lakeTop: HOLLOW.lakeTop,
-    r0: ISLE.r + 8,
-    r1: ISLE.r + 60,
+    r0: 288,
+    r1: 340,
     keepOut: [...trees.map((t) => ({ x0: t.x - D, x1: t.x + D, z0: t.z - D, z1: t.z + D })), pupa.island, ...keep],
     // A bed before the island's carpet station: off its shore she dives among them (ours).
     ...(shore ? { bedAt: Math.atan2(shore.z - pupa.z, shore.x - pupa.x) } : {}),

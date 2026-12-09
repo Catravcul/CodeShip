@@ -58,6 +58,9 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
   tiene su sitio (`SITIO_ABEJA`: panal, tronco o aire, con fuente) y se posa con `fauna/domain/posadero.ts`
   (`PosaderoVertical`, `poseEnPosadero`); el tronco es, por ahora, el del árbol colosal más cercano al centro
   (`troncoDeReposo`). T37 y T25 le darán el de los árboles nuevos y el panal ([morfologia.md](morfologia.md) §T38).
+- **Sin isla** (T35, D18): al nacer baja de su celda en espiral directamente hasta ese tronco (`bajadaAbeja` con su fin,
+  `BeePupaView`); su posadero (donde le enseñan los maestros) sigue en el centro, ahora sobre la tarima de madera que
+  flota en el lago con la escuela (`CENTRE_DECK`; antes, la hierba de la isla y su jardín de helechos).
 - **Se guarda** en la partida del santuario 3 (`abejaK`, `abejas`: `saves/domain/aerial-state.ts`), como los pulpos.
 - Dibujada con la abeja de la librería de morfología (`fauna/data/morfologia`, *Apis cerana*) a su tamaño, con sus gestos.
 

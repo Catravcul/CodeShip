@@ -3,7 +3,7 @@ import { Maestros, MAGIA_S, cadaCuantosFotogramas, perchasDe, yogaEn, SERIE_YOGA
 import { ESCUELA, FORMA_HUMANA, MAESTROS, TALLA_PUESTO, escuelaPlan, guiaDelDia, libreDe, maestroDeLeccion } from "../data/maestros";
 import { profesoresDelDia, sitioEnClase } from "./clase-elementales";
 import { pupaPlan, hollowObstacles } from "../data/pupa-abeja";
-import { HOLLOW, ISLE } from "../data/montana";
+import { HOLLOW } from "../data/montana";
 import { LECCIONES_ABEJA } from "../data/abeja-lecciones";
 import { LECCIONES as LECCIONES_PULPO } from "@modules/sanctuary-one/data/pulpo-lecciones";
 import { S3_PER_HUMAN } from "../data/bioma";
@@ -29,12 +29,12 @@ describe("los maestros del santuario 3: quiénes son y qué enseñan", () => {
 });
 
 describe("la escuela, a su medida", () => {
-  it("una calle por maestro, sin solaparse, con paso libre entre ellas, en la isla y fuera del jardín de la abeja", () => {
+  it("una calle por maestro, sin solaparse, con paso libre entre ellas, en la tarima del centro (sin isla: D18) y fuera de la de la abeja", () => {
     const ps = [...plan.puestos].sort((a, b) => a.calle.x0 - b.calle.x0);
     for (let i = 1; i < ps.length; i++) expect(ps[i]!.calle.x0, ps[i]!.def.id).toBeGreaterThanOrEqual(ps[i - 1]!.calle.x1 - 1e-6);
     const T = plan.tarima;
     expect(T.z0).toBeGreaterThan(pupa.island.z1);
-    for (const [x, z] of [[T.x0, T.z0], [T.x1, T.z0], [T.x0, T.z1], [T.x1, T.z1]]) expect(Math.hypot(x! - HOLLOW.x, z! - HOLLOW.z)).toBeLessThan(ISLE.r - 6);
+    for (const [x, z] of [[T.x0, T.z0], [T.x1, T.z0], [T.x0, T.z1], [T.x1, T.z1]]) expect(Math.hypot(x! - HOLLOW.x, z! - HOLLOW.z)).toBeLessThan(220);
     // El pasillo llega del posadero a la escuela y cabe el más ancho.
     expect(plan.pasillo.z0).toBeLessThanOrEqual(pupa.gallery.z1);
     expect(plan.pasillo.z1).toBeGreaterThanOrEqual(T.z0);

@@ -29,10 +29,12 @@ export type Reality = "real" | "en desarrollo";
 
 /** The composition (nuestro). Walls as always: 0 south, 1 east, 2 north, 3 west. */
 export const SKY = {
-  /** Where the sky starts on the walls: their foot, under the lake (no station panels left, D2). */
-  fromY: NAVE.bottomY,
-  /** The lake's bed: space too (stars and dark), seen through the clear water. */
-  floorY: HOLLOW.floorY,
+  /**
+   * Where this sky starts on the walls: the lake's surface, the rhombus' waist (D17, T35). Under it, the lower half's
+   * own sky (data/rombo.ts, adapters/three/s3-rombo.ts), with Sagittarius A* at its point; no lake's bed any more (before
+   * D17 the sky went down the walls to −40 m and over the bed, «con estrellas y oscuridad»).
+   */
+  fromY: NAVE.waistY,
 } as const;
 
 /**
@@ -127,7 +129,11 @@ export const SGR_A = {
   massSun: 4.3e6,
   /** Drawn radius on the sky's chart, degrees (its shadow is ~50 microarcseconds across: out of scale). */
   drawnDeg: 3.4,
-  /** How far from the apex it is drawn, degrees, towards the north face (ours: clear of the planets' murals). */
+  /**
+   * Where the galaxy's centre falls on the upper chart, degrees from the apex, towards the north face (it sets the
+   * map's scale: DOME_PER_LY). Its image is no longer drawn there: Sagittarius A* is at the lower point (D17,
+   * data/rombo.ts SGR_A_NADIR); the bulge's glow stays, as the galaxy's middle.
+   */
   chartDeg: 42,
   source: "GRAVITY Collaboration 2022, A&A 657 L12 (4,30 millones de masas solares); Event Horizon Telescope, 12-05-2022 (ESO eso2208, https://eso.org/public/news/eso2208)",
   label: "real" as Reality,

@@ -137,8 +137,9 @@ export class AbejasVivas {
       const want = this.donde(m, hour);
       if (!v) {
         v = this.build();
-        // Born: she has just landed in the middle of her perch (s3-bee-pupa.ts brought her down).
-        v.at.set(this.P.x, this.P.galleryY, this.P.z);
+        // Born: she has just landed where her way down ends (s3-bee-pupa.ts brought her down): her trunk (T35), or her perch.
+        const r = this.reposo();
+        v.at.set(r.x, r.y, r.z);
         this.vivas.set(m.n, v);
         this.root.add(v.fig.root);
       }

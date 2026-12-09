@@ -69,7 +69,7 @@ describe("larvaeCensus (the hall's census board: the lake's larvae by stage)", (
 });
 
 describe("larvaHome (los lechos del fondo: Berón buceó y vio una sola larva)", () => {
-  // The pyramid's lake as it is (montana.ts ISLE.r 140: the ring 148–200 m), a trunk's deck in it.
+  // A lake ring as the pyramid's was (the island of r 140 m then: the ring 148–200 m), a trunk's deck in it.
   const big: LakeFrame = { x: 0, z: 0, floorY: -24, lakeTop: -20, r0: 148, r1: 200, keepOut: [{ x0: 150, x1: 190, z0: -20, z1: 20 }] };
   it("viven juntas en lechos: junto a cada larva hay otras dos al menos, y de otra especie", () => {
     const homes = LAKE_LARVAE.flatMap((s) => Array.from({ length: s.drawn }, (_, i) => ({ s: s.id, ...larvaHome(s, i, big, s.size.z * 400) })));

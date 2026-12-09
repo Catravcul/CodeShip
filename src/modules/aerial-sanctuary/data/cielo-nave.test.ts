@@ -19,9 +19,9 @@ describe("Toda la nave es el espacio: un solo cielo del pie de los muros al vér
   };
   const len = (p: { x: number; y: number }) => Math.hypot(p.x, p.y);
 
-  it("sin paneles: empieza al pie de los muros, bajo el agua, y el fondo del lago también es espacio", () => {
-    expect(SKY.fromY).toBe(NAVE.bottomY);
-    expect(SKY.floorY).toBe(HOLLOW.floorY);
+  it("sin paneles: empieza en la superficie del lago (la cintura del rombo, D17); bajo ella, el cielo de la mitad de abajo (data/rombo.ts)", () => {
+    expect(SKY.fromY).toBe(NAVE.waistY);
+    expect("floorY" in SKY).toBe(false);
   });
 
   it("una sola proyección desde la isla: el vértice en el centro, cada muro hacia su lado, todo dentro del cielo", () => {
@@ -55,7 +55,7 @@ describe("Toda la nave es el espacio: un solo cielo del pie de los muros al vér
     expect(DOME.thetaMaxDeg).toBeLessThanOrEqual(90);
   });
 
-  it("la Vía Láctea, un mapa centrado en el Sol: el Sol en el vértice, bajo el mural del Sol; Sagitario A* hacia la cara norte, a la vista", () => {
+  it("la Vía Láctea, un mapa centrado en el Sol: el Sol en el vértice, bajo el mural del Sol; su centro hacia la cara norte (Sagitario A* se dibuja en la punta de abajo: D17)", () => {
     const m = milkyWay();
     expect(len(galaxyDome(m.sun))).toBeLessThan(1e-9);
     const sgr = galaxyDome(m.sgrA);

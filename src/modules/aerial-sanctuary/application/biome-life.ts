@@ -11,7 +11,7 @@ import { advance, createBiome, dormantIn, hungerOf, huntKill, lifeStageOf, mate,
 import { heightAt, slopeAt } from "../domain/mountain";
 import { ROUTINES, type Routine } from "../data/bioma-rutinas";
 import { stepRoutine, type RoutineCtx, type RoutineState } from "./biome-routine";
-import { HOLLOW, ISLE, ISLE_BAND, onIsle } from "../data/montana";
+import { HOLLOW } from "../data/montana";
 
 /**
  * THE BIOME LIVING ON SCREEN (docs/design/bioma-s3.md): the food chain of domain/bioma.ts (births, growth, hunger,
@@ -107,16 +107,22 @@ export function biomeGeo(_k = 1, zones: readonly BiomeZone[] = BIOME_ZONES) {
 export type BiomeGeo = ReturnType<typeof biomeGeo>;
 
 /**
- * The frame of the giant insects INSIDE the mountain (montana-hueca.md, Berón 2026-11-28: «en el centro existe una isla
- * con toda la flora y fauna»): the island at the hall's middle (data/montana.ts ISLE), a round plain of earth at the
- * lake's level round the pupa's garden. Each of the outside island's zones is the stretch of the island's ring in its
- * direction from the middle (the river's to the west, the meadow's to the east…), so every species keeps its
- * neighbours; the Carboniferous forest has its own stretch (its zone's direction too).
+ * Where the hall's chain is framed (m from the middle): the ring of the island it lived on (data/montana.ts, retired with
+ * D18). Since D7 none of its insects is drawn or counted in the hall (only its plants live on, as the breeding room's
+ * census numbers), and since T35 there is no island under that ring: the frame is kept for the census, ours.
+ */
+export const HALL_RING = { inner: 55, outer: 274 } as const;
+
+/**
+ * The frame of the giant insects INSIDE the mountain (montana-hueca.md): the ring round the hall's middle where the
+ * island was (HALL_RING; no ground since T35, the lake's level). Each of the outside island's zones is the stretch of
+ * the ring in its direction from the middle (the river's to the west, the meadow's to the east…), so every species keeps
+ * its neighbours; the Carboniferous forest has its own stretch (its zone's direction too).
  */
 export function hallGeo(zones: readonly BiomeZone[] = BIOME_ZONES) {
   const H = HOLLOW;
-  const inner = ISLE_BAND.inner;
-  const outer = ISLE_BAND.outer;
+  const inner = HALL_RING.inner;
+  const outer = HALL_RING.outer;
   const mid = (inner + outer) / 2;
   const band = (outer - inner) / 2 - 4;
   const zone = (id: string) => zones.find((q) => q.id === id) ?? zones[0]!;
@@ -133,13 +139,13 @@ export function hallGeo(zones: readonly BiomeZone[] = BIOME_ZONES) {
     const k = Math.min(outer, Math.max(inner + 2, d)) / (d || 1);
     return { x: H.x + dx * k, z: H.z + dz * k };
   };
-  const ground = (_x: number, _z: number) => ISLE.y;
+  const ground = (_x: number, _z: number) => 0;
   return {
     world: (x: number, z: number) => onRing(x, z),
     local: (x: number, z: number) => ({ x: x - H.x, z: z - H.z }),
     ground,
     steep: (_x: number, _z: number) => 0,
-    isSea: (x: number, z: number) => !onIsle(x, z),
+    isSea: (x: number, z: number) => Math.hypot(x - H.x, z - H.z) >= outer + 5,
     zone(id: string): { x: number; z: number; r: number } {
       const q = zone(id);
       return { ...onRing(q.point.x, q.point.z), r: Math.min(band, q.r) };

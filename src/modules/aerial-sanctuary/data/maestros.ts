@@ -18,7 +18,7 @@ import { TALLA_HUMANA, type Proporcion } from "@modules/magia/domain/talla";
  * (fauna/data/morfologia/insecto-humano.ts) que enseña. Lo real: cada materia sale de lo que su especie hace de verdad
  * (con su fuente), las posturas de yoga (Iyengar 1966) y los muebles a la medida humana escalados a su estatura.
  *
- * Su escuela está en la isla central, al norte del posadero de la abeja: una tarima con una calle por maestro, de
+ * Su escuela está en la tarima que flota en el centro del lago (sin isla desde T35, D18), al norte del posadero de la abeja: una tarima con una calle por maestro, de
  * ancho y fondo a su tamaño (`escuelaPlan`), y un pasillo libre hasta el posadero, donde enseñan a la abeja. Descansan y
  * duermen en las ramas de los árboles colosales (las sociales, en los nidos bajo sus horquillas: plantas-nave.ts).
  * Docs: docs/design/maestros-s3.md.
@@ -305,9 +305,11 @@ export function buildEscuela(b: EscuelaBuilder, posadero: Rect, jardin: Rect, ga
   const P = escuelaPlan(posadero, jardin, galleryY);
   const T = P.tarima;
   b.floor(ESCUELA_AREA, P.y, T);
-  b.block("tarima", { ...T, y0: 0, y1: P.y - 0.02 }, false);
-  // El pasillo es hierba de la isla (su id lo aparta de las plantas: plantas-nave.ts plantKeepOut).
-  b.floor("entrenamiento:isla", 0, P.pasillo, `${ESCUELA_AREA}:pasillo`);
+  // T35 (sin isla, D18): la tarima flota en el lago con el posadero de la abeja (data/montana.ts CENTRE_DECK).
+  b.block("tarima", { ...T, y0: -0.6, y1: P.y - 0.02 }, false);
+  // El pasillo hasta el posadero: tablas de la misma tarima, a ras de la del posadero (antes, hierba de la isla).
+  b.floor(ESCUELA_AREA, 0, P.pasillo, `${ESCUELA_AREA}:pasillo`);
+  b.block("tarima", { ...P.pasillo, y0: -0.6, y1: -0.26 }, false);
   for (const p of P.puestos) {
     b.solid({ ...p.mesa, y0: P.y, y1: P.y + p.mesa.alto });
     b.solid({ ...p.taburete, y0: P.y, y1: P.y + p.taburete.alto });
@@ -328,6 +330,6 @@ export function buildEscuela(b: EscuelaBuilder, posadero: Rect, jardin: Rect, ga
     point: pt,
     floorY: P.y,
   });
-  b.walkCheck({ id: "La escuela de los maestros: del jardín de la abeja a su tarima", pts: [{ x: cx, y: 0, z: P.pasillo.z0 + 2 }, { x: cx, y: 0, z: T.z0 - 1 }, { x: cx, y: P.y, z: T.z0 + 1 }] });
+  b.walkCheck({ id: "La escuela de los maestros: de la tarima de la abeja a la suya", pts: [{ x: cx, y: 0, z: P.pasillo.z0 + 2 }, { x: cx, y: 0, z: T.z0 - 1 }, { x: cx, y: P.y, z: T.z0 + 1 }] });
   return P;
 }

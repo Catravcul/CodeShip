@@ -1,9 +1,10 @@
 import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
-import { ceilingAt } from "@modules/aerial-sanctuary/data/montana";
+import { ceilingAt, isHallLake } from "@modules/aerial-sanctuary/data/montana";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { buildMurals, buildSky } from "./s3-wall-art";
+import { buildLowerHalf } from "./s3-rombo";
 
 /**
  * The hall inside the mountain (docs/design/montana-hueca.md, santuario3-estructura.md), a scene of its own, and all of
@@ -37,8 +38,8 @@ export const MOUNTAIN_LOOKS: Record<string, THREE.Material> = {
   "luz-tunel": mat(0xfff4d6, { emissive: 0xfff0c8, emissiveIntensity: 1.6 }),
 };
 
-/** The lake: clear and light, so the bottom shows through it. */
-export const isClearWater = (id: string) => id === "lago-montana";
+/** The lake (all its layers, the rhombus' lower half): clear and light, so the lower half shows through it (D23). */
+export const isClearWater = (id: string) => isHallLake(id);
 
 /** One panel tile of the columns' collars, m: one big panel (Berón 2026-11-28: «los paneles de las paredes pueden ser más
  * grandes para que la pared no se vea tan cargada»; the walls have none since D2). */
@@ -117,6 +118,10 @@ export function buildMountain(L: S3Layout): THREE.Group {
   // The sky (data/cielo-nave.ts): the Milky Way and the dark of space, from the walls' foot to the apex and on the bed.
   const sky = buildSky();
   if (sky) g.add(sky);
+  // The rhombus' lower half (D17, T35: s3-rombo.ts): its walls and faces of space under the clear lake, Sagittarius A*
+  // at its point.
+  const lower = buildLowerHalf();
+  if (lower) g.add(lower);
   // The murals (data/muros-nave.ts): the planets and the Sun at the apex, over the sky.
   const murals = buildMurals();
   if (murals) g.add(murals);

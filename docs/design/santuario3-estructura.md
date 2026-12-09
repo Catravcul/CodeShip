@@ -16,20 +16,19 @@ Etiquetas: **real** (con fuente), **licencia**, **ficción**, **nuestro**. Las p
 
 ```
 Fuera (escena «fuera»)                          Dentro (escena «dentro», NAVE en (9000, 9000))
-├─ Islas: entrenamiento (helipuerto),           ├─ Muros de paneles ISS (40 m) y techo de pirámide en punta; murales de
-│  lanzadera, parque energético, muelle aéreo,  │  7 culturas, greca; un sistema estelar por cara, Vía Láctea y Sgr A* en la punta
+├─ Islas: entrenamiento (helipuerto),           ├─ Un rombo (D17): pirámide en punta (el Sol) y su espejo bajo el lago
+│  lanzadera, parque energético, muelle aéreo,  │  transparente con la punta abajo (Sagitario A*); todo espacio, murales-planeta
 │                                               ├─ Pisos nacidos de los muros: los 18 del santuario 1 tal cual (2 por nivel,
 │  plataforma de tripulación, glaciar           │  en molinete), la cima de Ciencias con los castillos (oeste: la
 └─ Isla de las alturas (montaña maciza):        │  residencia, donde se duerme) y el piso especial (norte, oeste)
    flora y fauna reales a tamaño real,          ├─ Al pie de los muros, agua (sin fauna)
    cabaña con censo y mesa de campo,            ├─ 7 árboles colosales (5 del santuario 1 + 2 de entrenamiento): glicinias
    3 compuertas-portal, cara sur ── «Entrar» ──►│  de bloques girados, ramas a 8 m del techo, racimos rosas
-                                                ├─ Lago de 40 m, agua clara; larvas en el anillo alrededor de la isla
-                                                ├─ Túneles (48 m, con luces) a los muelles de las 3 compuertas («Salir»), con estación de alfombras
-                                                └─ Isla central (560 m): insectos gigantes y colonias, el bosque del
-                                                   Carbonífero (flora) y las plantas donde se posan; de hierba; en su centro libre
-                                                   (45 m) el posadero de la abeja (tarima) con su jardín de helechos;
-                                                   al norte, la Escuela de los maestros (los insectos gigantes, encargados de los puestos);
+                                                ├─ Lago: toda la mitad de abajo, agua transparente (D23)
+                                                ├─ Túneles (48 m, con luces) de las 3 compuertas («Salir»), sin muelle: estación de alfombras al borde (D14)
+                                                └─ Sin isla (D18): una tarima de madera flota en el centro con el posadero
+                                                   de la abeja (centro libre, 45 m) y, al norte, la Escuela de los maestros (los
+                                                   insectos gigantes, encargados de los puestos); su estación de alfombras al sur;
                                                    su celda flota en el eje, delante del Sol de la cima
 ```
 
@@ -50,7 +49,8 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
 
 Tres compuertas de acero en la cara sur (sur, suroeste, sureste), **a ras del suelo en su portal de hormigón** con la
 montaña amontonada detrás (no en el aire). Fuera, botón naranja **«Entrar»**; dentro, tras cada una, un **túnel de 48 m
-con luces** hasta el muro sur de la nave y su muelle con estación de alfombras; **«Salir»**, junto a la hoja (2026-12-07
+con luces** hasta el muro sur de la nave, que acaba en un **borde sobre el lago con su estación de alfombras** (sin muelle
+desde D14, 2026-12-09: «se deben quitar los puentes, las alfombras voladoras pueden ir al borde del túnel»); **«Salir»**, junto a la hoja (2026-12-07
 «imagino que se las debería crear como túnel que atraviesa la montaña»). Tamaño: el mayor animal + 2 m a cada lado y encima, nunca menos
 que la puerta de un tronco del santuario 1. Al pasar: pantalla de carga y cambio de escena.
 Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compuerta). Detalle: [montana-hueca.md](montana-hueca.md).
@@ -60,15 +60,15 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 | Elemento | Valor | Petición | Prueba |
 |---|---|---|---|
 | Otra escena | Solo se dibuja donde está ella (`aerial-sanctuary.ts` `showPlace`) | 2026-11-28 | `montana.test.ts` |
-| Tamaño | 1280 m de lado (`INNER_HALF`), excavada 40 m bajo el mar | 2026-11-28 «más ancho», «excavado» | inventario §3 |
-| **Techo: pirámide en punta** | Muros hasta 200 m; caras a ~52° (como la pirámide de fuera) hasta el vértice a ~1025 m (`NAVE.apexY`) | 2026-11-28 «no veo que su cima sea una punta» | inventario §3, `montana.test.ts` |
+| Tamaño | 1280 m de lado (`INNER_HALF`); el lago a nivel del mar, en la cintura del rombo | 2026-11-28 «más ancho»; 2026-12-09 D17 | inventario §3 |
+| **Un rombo: pirámide en punta y su espejo abajo** (D17, T35) | Muros hasta 200 m; caras a ~52° (como la pirámide de fuera) hasta el vértice a ~1025 m (`NAVE.apexY`); bajo la superficie del lago, lo mismo reflejado: muros hasta −200 m y caras hasta la **punta de abajo** a −1025 m (`NAVE.nadirY`, `floorAt`), con **Sagitario A\*** en ella frente al Sol de arriba (`data/rombo.ts` `SGR_A_NADIR`, dibujo `adapters/three/s3-rombo.ts`); la geometría de las paredes de abajo, expuesta para los murales de T36 (`lowerFacePoint`, `lowerWallPoint`, `nadirPoint`; `hallHit` llega abajo) | 2026-11-28 «no veo que su cima sea una punta»; 2026-12-09 «reemplaza la pirámide por un rombo… la otra punta tendrá a Sagitario A*» | inventario §3, `montana.test.ts`, `rombo.test.ts`, `s3-rombo.test.ts`; captura `s3t35-sagitario-abajo.png` |
 | **Toda la nave es el espacio** (D2, 2026-12-08, T24) | Sin paneles de estación: **un solo cielo del pie de los muros (−40 m) al vértice y en el fondo del lago** (`data/cielo-nave.ts` `SKY`, `adapters/three/s3-wall-art.ts` `buildSky`), abierto donde pasan los túneles de las compuertas: la **Vía Láctea como un mapa centrado en el Sol** (el Sol en el vértice, tras el mural del Sol; proyección desde el centro de la isla, `DOME`; barra, bulbo, brazos mayores y menores con su polvo, nebulosas, cúmulos, el de Orión), **Sagitario A\*** como la imagen del EHT hacia la cara norte a 42° del cénit, a la vista; bajo el borde del mapa (parte baja de los muros, bajo el agua) y en el fondo, **oscuridad con estrellas** (puntos) y nebulosas tenues | 2026-12-08 «La pirámide del santuario 3 es el espacio. Quita las paredes con respiraderos que hay entre los murales… El suelo de la pirámide también es espacio, con estrellas y oscuridad»; 2026-12-07 «¿Qué hay en su centro? ¿Un agujero negro?…» | inventario §3, `cielo-nave.test.ts`, `s3-mountain.test.ts`; capturas `s3t24-suelo-espacio.png` |
 | **Murales redondos como planetas que orbitan la cima** (D2, T24) | Un mural por planeta (`data/muros-nave.ts` `MURAL_PLANETS`, `muralDiscs`), disco visto desde la isla, cada uno más lejos del vértice que el anterior, por las cuatro paredes, sin tocarse, sobre los pisos de los muros; tamaño en escala comprimida (radio ∝ diámetro^0,15), todos ≥ 2 veces un mural de antes (160 × 120 m). Cada uno lleva una cultura en bandas (las 48 escenas reales, cada una una vez): **Júpiter Egipto** (12, humanos y dioses con cabeza de animal, jeroglíficos de Gardiner), **Saturno** los 12 olímpicos del friso este (con anillos) y **Mercurio** la procesión del Partenón, **Tierra** el rollo de Qingming entero (sustituye a los incas, 2026-12-07), **Marte** Teotihuacan, **Venus** Ajanta, **Urano** Dunhuang, **Neptuno** Bonampak | 2026-12-08 «Los murales son redondos como planetas, al menos el doble de grandes que ahora, cada uno de su tamaño según la escala entre planetas (comprimida) y repartidos por las paredes como planetas orbitando la cima»; 2026-11-28 «geroglíficos… gigantes», «sus dioses olímpicos»; 2026-12-07 «se puede reemplazar por pinturas de otra civilización» | inventario §3, `muros-nave.test.ts`; captura `s3t24-murales-planeta.png` |
 | **El Sol en la cima, con Cristo curando a la gente** (D2, T24) | El mural más grande (49° desde la isla), envolviendo el vértice: corona, fotosfera y un tondo con «Cristo cura a la gente» en el estanque de Betesda (`SUN_MURAL`): **ficción, composición nuestra** (Mt 4:23–24, Jn 5:1–9; referencias Bloch 1883 y Rembrandt c. 1648, dominio público); su parte de arriba al sur, derecho para quien entra | 2026-12-08 «En la cima va el mural más grande: el Sol, con Cristo curando a la gente» | inventario §3, `muros-nave.test.ts`; captura `s3t24-sol-cima.png` |
 | **Luz ambiental** | La misma de arriba y de abajo (hemisférica casi blanca ×2,4, sol casi apagado), sin focos visibles ni sombras, también bajo el agua (`lightHollow`) | 2026-11-28 «luz de todas direcciones… se ve todo claro» | revisión en vivo |
-| **Agua clara** | El lago se ve a través: el fondo (espacio con estrellas, D2; antes arena) y las larvas desde arriba (`buildS1Scene` `sea.clear`) y bajo el agua la vista «claro» | 2026-11-26, 2026-11-28 «se supone que sería transparente» | PX-51 (bucea) |
-| **Isla central** (`ISLE`, `entrenamiento:isla`) | Isla artificial redonda de 280 m de radio alrededor de la pupa, al nivel del lago, **de hierba** (2026-11-28 «debería ser de hierba no?»): toda la fauna y la flora de la nave; estación de alfombras en su orilla sur (vuela a cualquier estación). El lago queda como anillo claro entre la isla y los árboles. **Sigue de hierba** (2026-12-07, decidido en T7 cuando Berón dejó elegir «agua o arena o hierba»): las ramas de los árboles dan dónde posarse y anidar, pero el ciclo de vida de muchos insectos pasa por la tierra: el saltamontes pone en el suelo, el abejorro y la hormiga anidan bajo tierra, el escarabajo pelotero y el carroñero entierran, la cucaracha vive en la hojarasca, la mosca cría en lo que se pudre y la mariposa necesita hierba y flores; el agua (libélula, efímera…) ya la da el lago, y la arena solo serviría a unos pocos | 2026-11-28 «en el centro existe una isla con toda la flora y fauna»; 2026-12-07 | inventario §3, `hall-geo.test.ts` |
-| Caídas | Dentro, sin límite (de un piso al de abajo o al agua) | 2026-11-26 E13 | `caidas.test.ts` |
+| **Agua transparente: toda la mitad de abajo** (D23, T35) | El lago llena la mitad de abajo (`lakeWaters`: capas que no salen de las caras) y se ve a través: sus muros y caras de espacio, su punta con Sagitario A\*; se nada hasta abajo y se vuelve al borde del túnel; bajo el agua la vista «claro» (`buildS1Scene` `sea.clear`) | 2026-11-28 «se supone que sería transparente»; 2026-12-09 «agua transparente… una regla de los sanctuarys es que sean autosustentables» | `rombo.test.ts`, `walk.test.ts`; PX-51 |
+| **Tarima del centro** (`CENTRE_DECK`, `entrenamiento:centro`; T35) | Sin isla (D18): una tarima de madera que flota en el centro con el posadero de la abeja, las tablas a su alrededor y la escuela de los maestros con su pasillo; su estación de alfombras en el borde sur (vuela a cualquier estación). La isla de hierba, sus plantas y su estación: §11 | 2026-12-09 «quita la isla de modo que es más fácil ver las paredes y punta de abajo» | inventario §3, §7; `montana.test.ts`, `pupa-abeja.test.ts` |
+| Caídas | Dentro, sin límite (de un piso al de abajo o al agua; del borde de un túnel al lago) | 2026-11-26 E13 | `caidas.test.ts`, `rombo.test.ts` |
 
 ## §4 Árboles colosales y pisos de los muros
 
@@ -109,7 +109,7 @@ Detalle de las salas: [santuario3-detalle.md](santuario3-detalle.md) (PX-49), [s
 
 - **De un piso** (también los de los muros y el piso especial): «Volar» a las estaciones de su edificio, la del pie de su
   árbol incluida.
-- **Entre edificios** (muelles de las compuertas, pies, la cima de Ciencias con la residencia, la isla central): «Volar» abre Áreas de la nave con sus filtros y vuela
+- **Entre edificios** (el borde de cada túnel de las compuertas, pies, la cima de Ciencias con la residencia, la tarima del centro; T35): «Volar» abre Áreas de la nave con sus filtros y vuela
   **directo**; rodean las columnas (`carpetRoute`, desvío por uno o dos puntos junto a ellas).
 - Prueba: inventario §6, `montana.test.ts` («cada vuelo… sin tocar nada ni el techo»). Coste: [montana-hueca.md](montana-hueca.md).
 
@@ -117,11 +117,12 @@ Detalle de las salas: [santuario3-detalle.md](santuario3-detalle.md) (PX-49), [s
 
 **La celda** (2026-12-07 «que se cree en una celda de miel… y que salga desde allí hacia abajo»; 13:15 «la abeja ya no
 va en la punta y pasa a estar en el centro vertical de la pirámide, flotando»): de cera translúcida, **flota en el eje
-de la nave a media altura entre la isla y el vértice** (~512 m; sube y baja 1,2 m), boca abajo, delante de Sagitario A\*
-visto desde la isla, sin nada que la sostenga, con una obrera de *Apis cerana* en sus 19 días reales; al nacer sale por
-abajo y baja en espiral hasta su posadero, lejos de las ramas de los árboles colosales (≥ 40 m de aire, prueba). **El posadero**: en el
-centro libre de la isla (45 m, E16), una **tarima** de 0,18 m sobre la hierba; se llega andando por la isla desde su
-estación (con «Ir»); alrededor el **jardín de helechos arborescentes** (*Psaronius*) y calamites (`PUPA_GARDEN_AREA`).
+de la nave a media altura entre el lago y el vértice** (~512 m; sube y baja 1,2 m), boca abajo, delante del Sol de la
+cima, sin nada que la sostenga, con una obrera de *Apis cerana* en sus 19 días reales; al nacer sale por abajo y baja
+en espiral hasta el tronco donde reposa agarrada (T38; desde T35 su bajada acaba allí: `bajadaAbeja` con su fin). **El
+posadero**: en el centro libre (45 m, E16), una **tarima** de 0,18 m sobre la **tarima del centro** que flota en el lago
+(sin isla desde T35, D18; alrededor, tablas en vez del jardín de helechos, `PUPA_GARDEN_AREA`); allí le enseñan sus
+maestros; se llega con la alfombra de la tarima del centro y andando (con «Ir»).
 **La abeja, miembro del santuario** como el pulpo del 1: su vida de obrera, 12 lecciones (botón «Enseñar a la abeja…»)
 y su jornada (vigilar, polinizar los árboles colosales, llevar cargas, bailar); se guarda en la partida. Ajuste «Duración
 del desarrollo de la abeja».
@@ -129,6 +130,9 @@ Prueba: inventario §7, `pupa-abeja.test.ts`, `abeja.test.ts`, `abeja-miembro.te
 `s3-bee-pupa.test.ts`, `miembro-animal.test.ts`. Recorrido: PX-51. [pupa-abeja.md](pupa-abeja.md).
 
 ## §8 El lago y sus larvas
+
+**El lago es toda la mitad de abajo del rombo desde T35** (§3, D23). Sus larvas, como sigue (sus datos quedan en el
+fondo viejo, −40 m).
 
 **Retiradas de la vista con D7** (2026-12-08: «en el santuario 3 solo existen los insectos gigantes maestros»; §11): el
 lago sigue claro y sus datos siguen (`LAKE_LARVAE`, `naveLake`), pero no se dibujan (`LARVAS_EN_LA_NAVE = false`). Lo de antes:
@@ -138,6 +142,11 @@ bucear (la etiqueta dice la larva y su etapa). **Se perdieron de vista en la v3*
 del santuario 1): por eso esta lista. Prueba: inventario §8, `larvas-lago.test.ts`. Recorrido: PX-51. [larvas-lago.md](larvas-lago.md).
 
 ## §9 Plantas: una percha para cada insecto
+
+**Retiradas con la isla (T35, D18, §11)**: estaban sobre su tierra; sus especies quedan en `data/plantas-nave.ts`
+(`NAVE_TREES`) y el sitio donde podrían volver (los cedros de T37, pisos de los muros), en el relevo. Desde D7 los únicos
+insectos gigantes de la nave son los maestros, que se posan y duermen en las ramas de los árboles colosales (abajo,
+«Las ramas…»). Lo que había:
 
 Árboles del Carbonífero a tamaño real (*Lepidodendron*, *Sigillaria*, *Calamites*, *Psaronius*, *Cordaites*) **por toda la
 isla central**, no en una esquina (2026-11-28 «es importante que haya suficientes plantas para que todos los insectos gocen de un
@@ -164,7 +173,7 @@ planta. Las plantas del Carbonífero **se quedan** (perchas bajas cerca de los q
 
 | Dónde | Qué | Prueba |
 |---|---|---|
-| Dentro, en la isla central y sobre ella | **Solo los maestros** (D7, 2026-12-08 «en el santuario 3 solo existen los insectos gigantes maestros»): uno por insecto gigante real de Gilgit-Baltistán ×400 (los datos de la especie siguen en `data/bioma.ts`); de su cadena solo quedan las plantas (`naveVida`, para el censo) | inventario §10, §11; PX-51 |
+| Dentro (sin isla desde T35: su escuela en la tarima del centro, sus ramas en los árboles colosales) | **Solo los maestros** (D7, 2026-12-08 «en el santuario 3 solo existen los insectos gigantes maestros»): uno por insecto gigante real de Gilgit-Baltistán ×400 (los datos de la especie siguen en `data/bioma.ts`); de su cadena solo quedan las plantas (`naveVida`, para el censo) | inventario §10, §11; PX-51 |
 | **Los maestros** (T11, 2026-12-07 «son artificiales con inteligencia humana… son los maestros de sanctuary3») | Los 17 insectos gigantes, insecto-humanos artificiales, uno por especie: su materia (todas las lecciones del pulpo y la abeja tienen maestro), su **jornada** (duermen en las glicinias o en un nido colgado, desayunan, comen y cenan sentados, entrenan, yoga con el guía del día, preparan lecciones en su pizarra, enseñan a la abeja en su posadero, descansan en su rama), andando a la velocidad de su zancada y volando a las ramas; la **Escuela de los maestros**, al norte del posadero: una calle por maestro a su medida (esterilla, patio con su carga, mesa, taburete, pizarra) y un pasillo libre hasta el posadero ([maestros-s3.md](maestros-s3.md)) | inventario §10b, `maestros.test.ts`; PX-51 |
 | **Fuera de la montaña son insectos** (D7, 2026-12-08 «tienen forma humana por un hechizo que desactivan al salir de la montaña… en su tiempo libre salen a volar, explorar y jugar con los animales… con los recién llegados… a enseñarles hechizos en el aire, sobre el mar») | Salen por una compuerta, deshacen su **hechizo de forma humana** fuera y quedan con la forma de su especie; su **tiempo libre** (20–21:30) fuera: vuelan alrededor de la cumbre, exploran la ladera a pie o juegan con un animal; la **clase de elementales** (16–18): cuatro integrantes del día (insectos y personas) enseñan fuego, agua, aire y tierra a los recién llegados en el aire sobre el mar ([maestros-s3.md](maestros-s3.md) «Fuera de la montaña», [santuario3-iniciacion.md](santuario3-iniciacion.md) «La clase de elementales») | inventario §10d, `maestros.test.ts`, `clase-elementales.test.ts` |
 | **Los encargados** (T21, 2026-12-07 14:57 «son los encargados del sanctuary3 solo por debajo de la magnate… los humanos deben superar a los insectos gigantes»; 16:30 «en el duelo el jugador debe poder bloquear, esquivar y recibir los ataques/hechizos y responder de forma amigable») | Los mismos 17, **animales mágicos** con categoría de humano, hechicero y miembro: cada uno dirige un puesto del entrenamiento de astronauta (o dos) en los bloques de tareas, encogido a talla humana con su hechizo, junto a una persona de turno **igual que él** (D1: no ayudantes), y **los puestos rotan cada día** (`application/rotacion.ts`); inician a los nuevos (recepción del avispón); se les supera en un **duelo amistoso** en su puesto, y con los 17 se abre el santuario 4 («Insectos superados n/17», guardado en la partida) ([santuario3-puestos.md](santuario3-puestos.md) «Encargados», [duelo-amistoso.md](duelo-amistoso.md)) | inventario §10c, `encargados.test.ts`, `duelos-insectos.test.ts`, `duelo.test.ts`, `aerial-state.test.ts`, `level.test.ts` |
@@ -199,6 +208,9 @@ las aves suben en las térmicas, planean y se posan con las alas plegadas. Los �
 
 | Qué | Cuándo y cita | Prueba de que no vuelve |
 |---|---|---|
+| **La isla central** (`ISLE`, `entrenamiento:isla`: 560 m de hierba) con su estación de alfombras, sus ~410 plantas del Carbonífero (anillos, bosque y jardín de helechos de la pupa) y el bosque en Áreas: lo imprescindible (el posadero de la abeja y la escuela de los maestros) flota en la tarima del centro (§3) | 2026-12-09 (D18) «quita la isla de modo que es más fácil ver las paredes y punta de abajo» | inventario §3, §9, §11; `plantas-nave.test.ts` |
+| **Los muelles de los túneles** («puentes»: 48 × 34 m de cada túnel hacia la isla); sus estaciones de alfombras pasan al borde de cada túnel | 2026-12-09 (D14) «se deben quitar los puentes, las alfombras voladoras pueden ir al borde del túnel» | inventario §2, §11; `montana.test.ts` |
+| El fondo del lago a −40 m (pasa a ser la mitad de abajo del rombo, agua transparente) y Sagitario A\* en la cara norte (pasa a la punta de abajo) | 2026-12-09 (D17, D23) «la otra punta tendrá a Sagitario A*» | inventario §3, `cielo-nave.test.ts`, `rombo.test.ts` |
 | Starship (nodriza) inundada en el lago, con su pasarela, áreas y estación | 2026-11-28 «retira la nodriza» | inventario §11, `montana.test.ts` |
 | Cuevas en la cara sur (sustituidas por compuertas) | 2026-11-28 | `montana.test.ts` |
 | Globo de nubes (sustituido por la pupa) | 2026-11-26 | PX-51 |

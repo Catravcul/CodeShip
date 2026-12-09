@@ -11,6 +11,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   mar). La anaconda ya estaba (sin huevo ni nacimiento), con la cabeza de 101 m (el manto de él, 96 m): la asoma al centro
   del globo cuando el pulpo no está y la saca al verlo venir a dormir ([santuario1.md](docs/design/santuario1.md),
   [pulpo-gigante.md](docs/design/pulpo-gigante.md)).
+- **La nave del santuario 3 es un rombo (T35, D17, D18, D14, D23)**: bajo el lago, ahora de agua transparente, su mitad
+  de abajo (muros y caras de espacio hasta la punta, con Sagitario A\* frente al Sol de arriba); sin isla (el posadero de
+  la abeja y la escuela de los maestros flotan en una tarima de madera en el centro; las plantas del Carbonífero se
+  retiran con ella) y sin muelles: las alfombras, al borde de cada túnel; se nada hasta abajo y se vuelve al túnel
+  ([montana-hueca.md](docs/design/montana-hueca.md) «El rombo»).
 - **Conductas fieles y catálogo obligatorio (T38, D20–D22)**: la abeja gigante ya no reposa en el suelo (duerme en la pared
   de su celda, descansa y baila agarrada al tronco de un árbol colosal, cabeza arriba); en la galería, lo de la colmena
   pasa en el panal vertical y hay enjambre en el tronco y reposo de la mosca; la anaconda y el malamute entran en la

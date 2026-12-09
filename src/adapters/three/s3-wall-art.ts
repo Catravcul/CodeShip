@@ -1,7 +1,7 @@
 import * as THREE from "three";
-import { GATE_TUNNEL, HOLLOW, ISLE, NAVE, gateAlongWall } from "@modules/aerial-sanctuary/data/montana";
+import { GATE_TUNNEL, HOLLOW, NAVE, gateAlongWall } from "@modules/aerial-sanctuary/data/montana";
 import { GATE_H_M, GATE_HALF_M, gates } from "@modules/aerial-sanctuary/data/bioma-island";
-import { DOME, DOME_PER_LY, FACE_SLANT, MILKY, SGR_A, SKY, domePoint, facePoint, galaxyDome, milkyWay, type ChartPoint } from "@modules/aerial-sanctuary/data/cielo-nave";
+import { DOME, DOME_PER_LY, FACE_SLANT, MILKY, SKY, domePoint, facePoint, galaxyDome, milkyWay, type ChartPoint } from "@modules/aerial-sanctuary/data/cielo-nave";
 import {
   CULTURES,
   EGYPT_GODS,
@@ -2303,20 +2303,8 @@ function drawGalaxy(g: G) {
     disc(g, x, y, 0.9, "rgba(255,245,220,0.95)");
   }
   g.globalCompositeOperation = "source-over";
-  // Sagittarius A*: a black shadow in an orange ring with three bright knots (EHT, 2022), out of scale.
-  const Rs = (SGR_A.drawnDeg / DOME.thetaMaxDeg) * C;
-  disc(g, GX, GY, Rs * 1.55, "#07030a");
-  const ring = g.createRadialGradient(GX, GY, Rs * 0.55, GX, GY, Rs * 1.3);
-  ring.addColorStop(0, "rgba(0,0,0,0)");
-  ring.addColorStop(0.35, "#c2410c");
-  ring.addColorStop(0.6, "#fb923c");
-  ring.addColorStop(1, "rgba(120,30,0,0)");
-  g.fillStyle = ring;
-  g.beginPath();
-  g.arc(GX, GY, Rs * 1.3, 0, Math.PI * 2);
-  g.fill();
-  for (const a of [0.6, 2.5, 4.4]) puff(g, GX + Math.cos(a) * Rs * 0.92, GY - Math.sin(a) * Rs * 0.92, Rs * 0.3, "rgba(255,225,160,0.85)", "rgba(255,190,110,0.4)");
-  disc(g, GX, GY, Rs * 0.5, "#000");
+  // Sagittarius A* is no longer drawn here: it is at the rhombus' lower point (D17, T35: s3-rombo.ts); the bulge's glow
+  // stays, as the galaxy's middle.
   // Words, each turned to be read from the island looking towards it (its top towards the apex).
   const word = (text: string, p: ChartPoint, px: number, colour: string) => {
     const x = C + p.x * C;
@@ -2327,12 +2315,6 @@ function drawGalaxy(g: G) {
     label(g, text, 0, 0, px, colour, "center");
     g.restore();
   };
-  // Its name under it (seen from the island, towards the apex) and over it.
-  const sg = galaxyDome(m.sgrA);
-  for (const dir of [1, -1]) {
-    word("Sagitario A*", { x: sg.x, y: sg.y + (dir * (Rs * 1.75 + 14)) / C }, 26, "#ffd9a0");
-    word("4,3 millones de soles", { x: sg.x, y: sg.y + (dir * (Rs * 1.75 + 42)) / C }, 18, "#e8cfa8");
-  }
   // The galaxy's name and the arms' names where they are farthest from the murals (the Orion Spur's would be under the
   // Sun's mural).
   const murals = muralCentres();
@@ -2389,7 +2371,7 @@ function gateHoles(): { u0: number; u1: number; top: number }[] {
 }
 
 /** The heights the walls' sky is cut at: fine where the chart curves (high), coarse under its edge, and the gates' top. */
-const wallRows = () => [...new Set([NAVE.bottomY, 0, GATE_H_M + GATE_TUNNEL.value.clear, 60, 110, 140, 160, 175, 188, NAVE.wallTopY])].sort((a, b) => a - b);
+const wallRows = () => [...new Set([SKY.fromY, 0, GATE_H_M + GATE_TUNNEL.value.clear, 60, 110, 140, 160, 175, 188, NAVE.wallTopY])].sort((a, b) => a - b);
 
 /**
  * The sky's surface, with no texture (it builds without a canvas): the walls from their foot (under the lake; open where
@@ -2446,14 +2428,7 @@ export function skySurface(rows = 40): THREE.BufferGeometry {
       }
     }
   }
-  // The lake's bed (D2: «el suelo de la pirámide también es espacio»), on the corner of plain space.
-  const { u0, u1 } = SPACE_PATCH;
-  const y = SKY.floorY + 0.02;
-  const corner = (sx: number, sz: number) => {
-    pos.push(HOLLOW.x + sx * NAVE.half, y, HOLLOW.z + sz * NAVE.half);
-    uv.push(u0 + ((sx + 1) / 2) * (u1 - u0), u0 + ((sz + 1) / 2) * (u1 - u0));
-  };
-  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]] as const) corner(sx, sz);
+  // No lake's bed since D17 (T35): under the lake's surface, the lower half's own sky (s3-rombo.ts).
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
@@ -2505,20 +2480,11 @@ function buildStars(n: number, bright: number, nLow: number, brightLow: number):
     const a = r() * Math.PI * 2;
     return { x: Math.cos(a) * d, y: Math.sin(a) * d };
   };
-  // Under the chart: the walls from their foot to where the chart fades, and the lake's bed round the island.
+  // Under the chart: the walls from the lake's surface to where the chart fades (T35: the lower half has its own, s3-rombo.ts).
   const low = (): THREE.Vector3 => {
-    const wallArea = 4 * 2 * NAVE.half * 180;
-    const bedArea = (2 * NAVE.half) ** 2 - Math.PI * ISLE.r ** 2;
-    if (r() < wallArea / (wallArea + bedArea)) {
-      const face = Math.floor(r() * 4);
-      const p = V3(wallPoint(face, r() * 2 * NAVE.half, NAVE.bottomY + r() * 180));
-      return p.add(new THREE.Vector3(HOLLOW.x - p.x, 0, HOLLOW.z - p.z).normalize().multiplyScalar(0.6));
-    }
-    for (;;) {
-      const x = (r() * 2 - 1) * NAVE.half;
-      const z = (r() * 2 - 1) * NAVE.half;
-      if (Math.hypot(x, z) > ISLE.r) return new THREE.Vector3(HOLLOW.x + x, SKY.floorY + 0.6, HOLLOW.z + z);
-    }
+    const face = Math.floor(r() * 4);
+    const p = V3(wallPoint(face, r() * 2 * NAVE.half, SKY.fromY + r() * 140));
+    return p.add(new THREE.Vector3(HOLLOW.x - p.x, 0, HOLLOW.z - p.z).normalize().multiplyScalar(0.6));
   };
   const tints = [0xcfdcff, 0xf4f6ff, 0xfff1dc, 0xffd9b0, 0xaec6ff];
   const make = (count: number, countLow: number, size: number, name: string, map: THREE.Texture) => {

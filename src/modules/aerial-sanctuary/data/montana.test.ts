@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout, roomSize as sizeOf } from "./layout";
-import { carpetRoute, Grid, obstaclesOf } from "@modules/sanctuary-one/data/alfombras";
+import { carpetRoute, Grid, obstaclesOf, STATION_PAD } from "@modules/sanctuary-one/data/alfombras";
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
 import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
-import { CENTRE_FREE_M, GATE_TUNNEL, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, colossalTrees, flightTouches, flightWorld, hollowPlan, specialFloorPlan } from "./montana";
+import { CENTRE_DECK, CENTRE_FREE_M, GATE_TUNNEL, LIP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, colossalTrees, flightTouches, flightWorld, hollowPlan, specialFloorPlan } from "./montana";
 import { BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { heightAt } from "../domain/mountain";
 import { CAMPUS_IN_S1 } from "./campus";
@@ -29,12 +29,13 @@ for (const k of [1, 1.5]) {
       expect(L.world.floors.some((f) => f.area.startsWith("base:") || f.area.startsWith("raiz:"))).toBe(false);
     });
 
-    it("es otra escena: más ancha que la montaña, excavada bajo el nivel del mar y lejos de todas las islas", () => {
+    it("es otra escena: más ancha que la montaña, un rombo con su mitad de abajo bajo el lago (D17) y lejos de todas las islas", () => {
       expect(2 * NAVE.half).toBeGreaterThan(2 * CORE_DEF.half);
-      expect(NAVE.bottomY).toBeLessThan(0);
+      expect(NAVE.bottomY).toBe(NAVE.nadirY);
       const lake = L.world.waters.find((w) => w.id === "lago-montana")!;
       expect(lake.yTop).toBe(WATER_Y);
-      expect(lake.yBottom).toBe(NAVE.bottomY);
+      expect(lake.yBottom).toBe(NAVE.wallFootY);
+      expect(Math.min(...L.world.waters.filter((w) => isHallLake(w.id)).map((w) => w.yBottom))).toBeLessThan(NAVE.nadirY + 60);
       for (const i of L.islands) {
         if (i.id === "entrenamiento") continue;
         const d = Math.max(Math.max(i.rect.x0 - HOLLOW.x, HOLLOW.x - i.rect.x1, 0), Math.max(i.rect.z0 - HOLLOW.z, HOLLOW.z - i.rect.z1, 0));
@@ -50,7 +51,7 @@ for (const k of [1, 1.5]) {
       expect(GATE_H_M).toBeGreaterThanOrEqual(S1_DOOR.h);
     });
 
-    it("cada compuerta une su lado de fuera (en la cara sur) con su muelle de dentro, que tiene estación de alfombras", () => {
+    it("cada compuerta une su lado de fuera (en la cara sur) con su túnel de dentro, que tiene estación de alfombras en su borde (D14)", () => {
       expect(plan.gates.length).toBe(gates().length);
       for (const g of plan.gates) {
         const out = L.graph.points.find((p) => p.id === g.out.point)!;
@@ -60,7 +61,7 @@ for (const k of [1, 1.5]) {
         expect(L.graph.links.some(([a, b]) => (a === out.id && b === inn.id) || (a === inn.id && b === out.id))).toBe(true);
         expect(Math.max(Math.abs(inn.x - HOLLOW.x), Math.abs(inn.z - HOLLOW.z))).toBeLessThan(NAVE.sceneHalf);
         expect(Math.hypot(out.x - HOLLOW.x, out.z - HOLLOW.z)).toBeGreaterThan(5000);
-        expect(plan.stations.some((s) => s.id === `entrenamiento:compuerta-${g.id}:muelle:alfombras` && s.reach === "santuario")).toBe(true);
+        expect(plan.stations.some((s) => s.id === `entrenamiento:compuerta-${g.id}:tunel:alfombras` && s.reach === "santuario")).toBe(true);
       }
       // From the helipad outside, «Ir» reaches the hall through the south gate.
       const way = shortestWay(L.graph, L.start, plan.gates[0]!.in.point)!;
@@ -85,19 +86,21 @@ for (const k of [1, 1.5]) {
       }
     });
 
-    it("tras cada compuerta, un túnel andable y con su luz, del paso de la compuerta, hasta su muelle (Berón 2026-12-07)", () => {
+    it("tras cada compuerta, un túnel andable y con su luz, del paso de la compuerta hasta su borde sobre el lago, sin muelle (Berón 2026-12-07; D14)", () => {
       const wallZ = HOLLOW.z - NAVE.half;
       for (const g of plan.gates) {
         const tunnel = L.areas.find((a) => a.id === `entrenamiento:compuerta-${g.id}:tunel`);
         expect(tunnel, g.id).toBeDefined();
         expect(wallZ - g.in.z).toBeGreaterThan(GATE_TUNNEL.value.length - 4);
         expect(Math.max(Math.abs(g.in.x - HOLLOW.x), Math.abs(g.in.z - HOLLOW.z))).toBeLessThan(NAVE.sceneHalf);
-        // Walking north from the leaf she comes out on the dock (the hall's wall is open there).
+        // Walking north from the leaf she comes to its edge over the lake (the hall's wall is open there): no dock, the water.
         let b = placeAt(L.world, g.in.x, g.in.y, g.in.z)!;
         expect(b.area).toBe(tunnel!.id);
         for (let i = 0; i < 200 && b.z < wallZ + 6; i++) b = step(L.world, b, { dx: 0, dz: 0.5 });
         expect(b.z, g.id).toBeGreaterThanOrEqual(wallZ + 6);
-        expect(b.area).toBe(`entrenamiento:compuerta-${g.id}:muelle`);
+        expect(b.motion, g.id).toBe("agua");
+        expect(L.world.floors.some((f) => f.area.endsWith(":muelle") && f.area.startsWith("entrenamiento:compuerta-")), g.id).toBe(false);
+        expect(L.world.floors.filter((f) => f.area === tunnel!.id).every((f) => f.z1 <= wallZ + LIP_M + 1e-6), g.id).toBe(true);
         // Its roof over the passage (E14: the largest animal + 2 m) and its lamps along it.
         const mid = { x: g.in.x, z: (g.in.z + wallZ) / 2 };
         const roof = L.world.solids.find((q) => q.x0 <= mid.x && q.x1 >= mid.x && q.z0 <= mid.z && q.z1 >= mid.z && q.y0 >= GATE_PASSAGE.h && q.y0 < GATE_H_M + 2);
@@ -105,10 +108,12 @@ for (const k of [1, 1.5]) {
         for (const dx of [-GATE_HALF_M - 0.5, GATE_HALF_M + 0.5]) expect(L.world.solids.some((q) => q.x0 <= g.in.x + dx && q.x1 >= g.in.x + dx && q.z0 <= mid.z && q.z1 >= mid.z && q.y0 <= 1 && q.y1 >= GATE_H_M), `${g.id} pared ${dx}`).toBe(true);
         const lamps = L.blocks.filter((q) => q.look === "luz-tunel" && q.x0 >= g.in.x - GATE_HALF_M && q.x1 <= g.in.x + GATE_HALF_M && q.z0 >= g.in.z - 4 && q.z1 <= wallZ);
         expect(lamps.length, g.id).toBeGreaterThanOrEqual(Math.floor(GATE_TUNNEL.value.length / GATE_TUNNEL.value.lampEvery));
-        // «Ir» from the gate goes down the tunnel to the dock's carpet station.
-        const way = shortestWay(L.graph, g.out.point, `entrenamiento:compuerta-${g.id}:muelle:estacion`)!;
+        // «Ir» from the gate goes down the tunnel to the carpet station at its edge.
+        const way = shortestWay(L.graph, g.out.point, `entrenamiento:compuerta-${g.id}:tunel:estacion`)!;
         expect(way.map((p) => p.id)).toContain(g.in.point);
-        expect(way.map((p) => p.id)).toContain(`entrenamiento:compuerta-${g.id}:muelle:entrada`);
+        const pad = way.at(-1)!;
+        expect(wallZ - pad.z).toBeGreaterThan(0);
+        expect(wallZ - pad.z).toBeLessThan(STATION_PAD.z + 2);
       }
     });
 
@@ -182,8 +187,8 @@ for (const k of [1, 1.5]) {
     });
 
     it("el centro de la nave queda libre para la pupa: ningún piso, tronco ni estación en su radio salvo la propia pupa", () => {
-      // The island's ground round the pupa's garden is earth at the lake's level, not a building (E16).
-      const pupa = (area: string) => area === "entrenamiento:pupa" || area.startsWith("entrenamiento:pupa-") || area === "entrenamiento:isla";
+      // The deck round the bee's perch floats at the lake's level, not a building (E16; no island since D18).
+      const pupa = (area: string) => area === "entrenamiento:pupa" || area.startsWith("entrenamiento:pupa-") || area === CENTRE_DECK.area || area === "entrenamiento:maestros";
       const near = (r: { x0: number; x1: number; z0: number; z1: number }) => Math.hypot(Math.max(r.x0 - HOLLOW.x, 0, HOLLOW.x - r.x1), Math.max(r.z0 - HOLLOW.z, 0, HOLLOW.z - r.z1)) < CENTRE_FREE_M;
       const inside = (y0: number, y1: number) => y1 > HOLLOW.lakeTop - 1 && y0 < HOLLOW_INSIDE.apexY;
       const huge = (r: { x0: number; x1: number }) => r.x1 - r.x0 > 2 * NAVE.half;

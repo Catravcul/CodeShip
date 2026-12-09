@@ -61,7 +61,7 @@ export const JORNADA_ABEJA: readonly TramoAbeja[] = [
   { desde: 6, que: "vigilar", label: "Vigila la nave: vuela en círculos bajo el techo" },
   { desde: 8, que: "polinizar", label: "Poliniza las glicinias de los árboles colosales, árbol a árbol" },
   { desde: 12, que: "comer", label: "Descansa agarrada al tronco de un árbol colosal y lame la mielada de su corteza" },
-  { desde: 13, que: "cargar", label: "Lleva cargas entre los árboles colosales y los muelles de la orilla" },
+  { desde: 13, que: "cargar", label: "Lleva cargas entre los árboles colosales y las bocas de los túneles" },
   { desde: 17, que: "bailar", label: "Baila en el tronco de un árbol colosal: dice a los insectos dónde hay flores" },
   { desde: 18, que: "vigilar", label: "Vigila la nave" },
   { desde: 20, que: "dormir", label: "Duerme agarrada a la pared de su celda de cera, en el centro de la pirámide" },

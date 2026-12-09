@@ -3,11 +3,9 @@
 // the river to the snows with its real fauna (Khunjerab: ibex, markhor, snow leopard…); inside the mountain (another
 // scene, through its gates: montana-hueca.md) live its giant insects of Gilgit-Baltistán (×400), and the hall holds at its
 // middle the bee's pupa (Berón 2026-11-26: it takes the cloud globe's place), a translucent wax cell where an Asian
-// honeybee lives its metamorphosis, reached walking along the pier from a tree's foot (D7, 2026-12-08: the hall's only
-// giant insects are its maestros: no chain of insects, no larvae in its lake); at the pyramid's north-east
-// foot, the Carboniferous forest (Lepidodendron, Sigillaria, Calamites, Psaronius, Cordaites; its giants retired
-// 2026-11-28), where the giant insects fly and perch (×400 from their real length; the hall's season is late May when
-// she arrives). On the breeding floor (sanctuary 1's cría floor adapted: baits, the concentrate's kitchen, the
+// honeybee lives its metamorphosis, its perch on the wooden deck that floats at the hall's middle (D7, 2026-12-08: the
+// hall's only giant insects are its maestros: no chain of insects, no larvae in its lake; T35, 2026-12-09: the hall is a
+// rhombus, its lower half of clear water with Sagittarius A* at its point, no island, so no Carboniferous forest). On the breeding floor (sanctuary 1's cría floor adapted: baits, the concentrate's kitchen, the
 // education pen), the census board counts the maestros and the plants; at the research hut the orange button opens its
 // census of the real fauna outside, and the field table offers the field methods (hive
 // inspection, butterfly transect, pitfall traps): she does one. The draw calls stay ≤ 600. Captures in
@@ -97,35 +95,35 @@ export async function s3Bioma(j) {
   maxCalls = Math.max(maxCalls, await p.evaluate(() => window.__codeshipFrame?.calls ?? 0));
   await capture(j, "pupa-larva", "La pupa: la larva");
 
-  // Walking as a player: from the island's carpet station across its grass to the pupa's tarima (no pier: Berón
-  // 2026-11-28), «Ir» with «Viaje: el camino real» in the gear (the game's own route); never into the lake on the way.
-  const foot = "entrenamiento:isla";
-  went = await goArea(j, foot, "Estación de la isla");
+  // Walking as a player: from the deck's carpet station across its boards to the pupa's tarima (no island since D18),
+  // «Ir» with «Viaje: el camino real» in the gear (the game's own route); never into the lake on the way.
+  const foot = "entrenamiento:centro";
+  went = await goArea(j, foot, "Tarima del centro");
   await j.tap(".s3-tasks", "Tareas");
   await j.taskSettings({ travel: "viaje" });
   await j.tap(".task-board .tb-close, .task-board [aria-label='Cerrar tareas']", "Cerrar tareas").catch(() => {});
   await j.tap(".areas-btn", "Mapa");
   await j.tap('.areas-window [data-pick="entrenamiento:pupa"]', "La pupa en el mapa");
   went = (await j.tap('.areas-window [data-area="entrenamiento:pupa"]', "Ir: la pupa, andando")) && went;
-  const pierEnd = await p.evaluate(() => window.codeshipS3.layout.graph.points.find((q) => q.id === "entrenamiento:isla:estacion"));
+  const pierEnd = await p.evaluate(() => window.codeshipS3.layout.graph.points.find((q) => q.id === "entrenamiento:centro:estacion"));
   let wet = "";
   let shotPier = false;
   for (let i = 0; i < 400; i++) {
     const s = await p.evaluate(() => ({ mode: window.codeshipS3.mode, body: window.codeshipS3.body }));
     if (s.body.motion === "agua" && !wet) wet = JSON.stringify(s.body);
     if (s.mode !== "ruta") break;
-    // Halfway across the island: the whole cell standing on its tarima among the trees, the pupa inside it.
-    if (!shotPier && Math.hypot(s.body.x - pierEnd.x, s.body.z - pierEnd.z) > 120) {
+    // On the way across the deck: the cell floating over it, the pupa inside it.
+    if (!shotPier && Math.hypot(s.body.x - pierEnd.x, s.body.z - pierEnd.z) > 8) {
       shotPier = true;
       await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
       await p.waitForTimeout(800);
-      j.check("desde la isla se ve la celda colgada bajo la punta, con la pupa dentro", await p.evaluate(() => window.codeshipS3.abeja.cellView.root.visible && window.codeshipS3.abeja.cellView.bee.count > 10));
-      await capture(j, "pupa", "La pupa de la abeja desde la isla");
+      j.check("desde la tarima del centro se ve la celda flotando sobre ella, con la pupa dentro", await p.evaluate(() => window.codeshipS3.abeja.cellView.root.visible && window.codeshipS3.abeja.cellView.bee.count > 10));
+      await capture(j, "pupa", "La pupa de la abeja desde la tarima del centro");
     }
     await p.waitForTimeout(1500);
   }
   const atPupa = await p.evaluate(() => window.codeshipS3.body);
-  j.check("con «Ir» andando desde la estación de la isla llega a la pupa por la hierba, sin caer al lago", went && atPupa.area === "entrenamiento:pupa" && !wet, `${foot}; ${JSON.stringify(atPupa)}${wet ? `; cayó al agua en ${wet}` : ""}`);
+  j.check("con «Ir» andando desde la estación de la tarima del centro llega a la pupa por sus tablas, sin caer al lago", went && atPupa.area === "entrenamiento:pupa" && !wet, `${foot}; ${JSON.stringify(atPupa)}${wet ? `; cayó al agua en ${wet}` : ""}`);
   tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
   // (The bee goes on with its clock while she walks: by now a pupa, or out of the cell and a member, T8: «Abeja n.º 1:
   // Recién nacida…», while the cell waits for its next egg.)
@@ -139,7 +137,7 @@ export async function s3Bioma(j) {
   if (!only) {
   // ── D7 (Berón 2026-12-08: «en el santuario 3 solo existen los insectos gigantes maestros»): no other insects in the
   // hall: neither the giant insects' chain (drawn before when the maestros were off) nor the lake's larvae.
-  await goArea(j, foot, "Estación de la isla");
+  await goArea(j, foot, "Tarima del centro");
   const solo = await p.evaluate(() => {
     const c = window.codeshipS3;
     const nave = c.biome.maestros.root.parent;
@@ -242,16 +240,18 @@ export async function s3Bioma(j) {
     await j.tap(".reto-picker .rp-close, .reto-picker [aria-label='Cerrar']", "Cerrar la mesa de campo").catch(() => {});
   }
 
-  // ── The Carboniferous forest at the pyramid's north-east foot: its five trees, its giants walking.
-  went = await goArea(j, "entrenamiento:bosque-carbonifero", "Bosque del Carbonífero");
-  j.check("«Ir» la lleva al bosque del Carbonífero, en la isla central de la nave dentro de la montaña", went, await p.evaluate(() => window.codeshipS3.body.area));
-  const forest = await p.evaluate(() => {
+  // ── T35 (D17, D18, D23): no island nor Carboniferous forest; under the clear lake, the rhombus' lower half with
+  // Sagittarius A* at its point. Then to the maestros' school, on the deck at the middle.
+  const rombo = await p.evaluate(() => {
     const c = window.codeshipS3;
-    const b = c.body;
-    const t = c.biome.carbonView.trees.filter((q) => Math.hypot(q.x - b.x, q.z - b.z) < 120);
-    return { kinds: [...new Set(t.map((q) => q.species))], n: t.length };
+    let scene = c.rig;
+    while (scene.parent) scene = scene.parent;
+    const low = scene.getObjectByName("nave-rombo-abajo");
+    return { abajo: !!low && low.children.length >= 3, bosque: c.layout.areas.some((a) => a.id === "entrenamiento:bosque-carbonifero"), isla: c.layout.areas.some((a) => a.id === "entrenamiento:isla"), arboles: c.biome.carbonView.trees.length };
   });
-  j.check("el bosque tiene sus cinco árboles del Carbonífero (Lepidodendron, Sigillaria, Calamites, Psaronius, Cordaites)", forest.kinds.length === 5 && forest.n >= 40, JSON.stringify(forest));
+  j.check("la nave es un rombo: su mitad de abajo, bajo el agua clara, con Sagitario A*; sin isla ni bosque del Carbonífero", rombo.abajo && !rombo.bosque && !rombo.isla && rombo.arboles === 0, JSON.stringify(rombo));
+  went = await goArea(j, "entrenamiento:maestros", "Escuela de los maestros");
+  j.check("«Ir» la lleva a la escuela de los maestros, en la tarima del centro", went, await p.evaluate(() => window.codeshipS3.body.area));
   // The giant insects of the hall are its MAESTROS (T11, data/maestros.ts): insect-humans with their jornada and school.
   // Their yoga is at 7 since T21 (data/maestros.ts JORNADA_MAESTRO: at 9 they fly to the posts they run); they may still
   // be flying to their mats when the clock jumps.
@@ -276,7 +276,7 @@ export async function s3Bioma(j) {
     return c.biome.maestros.last.slice().sort((x, y) => Math.hypot(x.x - b.x, x.z - b.z) - Math.hypot(y.x - b.x, y.z - b.z))[0];
   });
   if (maestro) await lookAt(j, maestro.x, maestro.z);
-  await capture(j, "insectos-isla", "Los maestros en la isla");
+  await capture(j, "insectos-isla", "Los maestros en su escuela, en la tarima del centro");
   // At night they sleep on the colossal trees' branches (the social ones in a nest under a fork).
   await p.evaluate(() => window.codeshipS3.setHour(23));
   let perched = 0;

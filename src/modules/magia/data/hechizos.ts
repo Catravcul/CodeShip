@@ -46,6 +46,27 @@ export const VOLAR: Hechizo = {
   duelo: "esquiva",
 };
 
+/**
+ * T44: el hechizo de forma humana (D7, Berón 2026-12-08: los insectos gigantes «tienen forma humana por un hechizo que
+ * desactivan al salir de la montaña»): dentro de la montaña son insecto-humanos; fuera, insectos. La abeja colosal, que
+ * nace hechicera de nivel 3 (D34), lo usa para hacerse pequeña y entrar en las clases y los pisos. Sin efecto en quien ya
+ * es humana: solo se ve.
+ */
+export const FORMA_HUMANA: Hechizo = {
+  id: "forma-humana",
+  nombre: "Forma humana",
+  efecto: "un insecto gigante toma la forma humana (erguida, con brazos y manos) para vivir y entrar en los pisos de la montaña; fuera la deshace",
+  coste: 0.2,
+  enfriamientoS: 6,
+  duracionS: 1.5,
+  santuario: 3,
+  realidad: "ficcion",
+  inspiracion: `${CS}; D7 de Berón (2026-12-08): los maestros toman forma humana dentro de la montaña; D34 (2026-12-09): la abeja se transforma en su forma humana pequeña`,
+  mundo: { tipo: "forma" },
+  // Cambiar de forma despista al otro.
+  duelo: "esquiva",
+};
+
 // T31: lo que hace cada uno (domain/efectos.ts). Los segundos y los multiplicadores, nuestros.
 const revelar = (que: "personas" | "animales" | "seres", radioM: number, segundos = 15): EfectoMundo => ({ tipo: "revelar", que, radioM, segundos });
 const cuerpo = (paso: number, nado: number, segundos = 20): EfectoMundo => ({ tipo: "cuerpo", ...(paso > 1 ? { paso } : {}), ...(nado > 1 ? { nado } : {}), segundos });
@@ -135,18 +156,18 @@ export const HECHIZOS_ELEMENTALES: readonly Hechizo[] = ELEMENTOS.map((e) => ({
 }));
 
 /**
- * Todos los hechizos del juego: la talla y volar primero, luego los de los insectos, los de los poderosos del santuario 1
+ * Todos los hechizos del juego: la talla, volar y la forma humana primero, luego los de los insectos, los de los poderosos del santuario 1
  * y los elementales. Es el grimorio magnate (D35): un hechizo nuevo se añade aquí y entra solo en él
  * (hechizos.test.ts comprueba que ninguno queda fuera).
  */
-export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, ...HECHIZOS_INSECTOS, ...HECHIZOS_PODEROSOS_S1, ...HECHIZOS_ELEMENTALES];
+export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, FORMA_HUMANA, ...HECHIZOS_INSECTOS, ...HECHIZOS_PODEROSOS_S1, ...HECHIZOS_ELEMENTALES];
 
 /**
  * D35: lo que hace el grimorio magnate, en palabras (corto en la portada; entero en los ajustes generales). Cold
  * Sanctuary: la Magnate «conoce todos los hechizos» (docs/sistemas/jornada-y-rotacion.md).
  */
 export const MAGNATE_CORTO = `Como la Magnate: tu grimorio tiene los ${HECHIZOS.length} hechizos que existen, volar incluido, en todos los santuarios y en el espacio`;
-export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen (la talla, volar, los de los insectos, los de los poderosos y los elementales), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía, enfriamiento; los elementales, solo sobre el mar`;
+export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen (la talla, volar, la forma humana, los de los insectos, los de los poderosos y los elementales), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía, enfriamiento; los elementales, solo sobre el mar`;
 
 /** El hechizo que enseña un ser (el de un insecto encargado). */
 export const hechizoQueEnsena = (quien: string): Hechizo | undefined => HECHIZOS.find((h) => h.ensena === quien);

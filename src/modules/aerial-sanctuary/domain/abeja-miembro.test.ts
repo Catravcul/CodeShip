@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { DIA_CRIA_ABEJA, paredDePanal, troncoDeReposo, ETAPAS_ABEJA, JORNADA_ABEJA, SITIO_ABEJA, VIDA_ABEJA, arbolDePolinizar, etapaAbeja, tamanoAbeja, tramoAbeja, vivaAbeja, type AbejaMiembro } from "./abeja-miembro";
+import { HECHIZOS } from "@modules/magia/data/hechizos";
+import { FORMA_HUMANA } from "../data/maestros";
+import { CLASE_ABEJA, FORMA_ABEJA, HECHIZOS_ABEJA, JORNADA_ABEJA, NIVEL_ABEJA, SITIO_ABEJA, TALLA_ABEJA_HUMANA, claseDeAbeja, grimorioDeAbeja, paredDePanal, puestoDeAbeja, troncoDeReposo, ETAPAS_ABEJA, VIDA_ABEJA, etapaAbeja, tamanoAbeja, tramoAbeja, vivaAbeja, type AbejaMiembro } from "./abeja-miembro";
 
-const L = [{ id: "a" }, { id: "b" }];
-const nacida: AbejaMiembro = { n: 1, nacido: 3.5, lecciones: [] };
-const sabia: AbejaMiembro = { ...nacida, lecciones: ["a", "b"] };
+const nacida: AbejaMiembro = { n: 1, nacido: 3.5 };
 
 describe("la abeja gigante, miembro del santuario (Berón 2026-12-07)", () => {
   it("tiene la vida de una obrera: recién nacida, nodriza, constructora, guardiana y pecoreadora (Seeley 1982)", () => {
@@ -27,33 +27,81 @@ describe("la abeja gigante, miembro del santuario (Berón 2026-12-07)", () => {
     expect(vivaAbeja(nacida, 3.5 + VIDA_ABEJA)).toBe(false);
   });
 
-  it("mientras aprende, su día es de cría; cuando sabe todo, su jornada con tareas de su tamaño", () => {
-    expect(tramoAbeja(nacida, L, 3).que).toBe("dormir");
-    expect(tramoAbeja(nacida, L, 10).que).toBe("aprender");
-    expect(tramoAbeja(sabia, L, 3).que).toBe("dormir");
+  it("D34: nace hechicera de nivel 3: su grimorio tiene al nacer todos los hechizos del santuario 3 del catálogo, sin aprender nada", () => {
+    expect(NIVEL_ABEJA).toBe(3);
+    const del3 = HECHIZOS.filter((h) => h.santuario === 3).map((h) => h.id);
+    expect(HECHIZOS_ABEJA.map((h) => h.id)).toEqual(del3);
+    // Del catálogo, sin copias: la talla, volar, la forma humana, los 17 de los insectos y los 4 elementales.
+    for (const id of ["talla", "volar", FORMA_HUMANA.id, "rumbo-de-la-danza", "centinela", "fuego", "tierra"]) expect(del3, id).toContain(id);
+    expect(HECHIZOS_ABEJA.length).toBe(24);
+    for (const h of HECHIZOS_ABEJA) expect(HECHIZOS).toContain(h);
+    const g = grimorioDeAbeja();
+    expect(g.conocidos.map((h) => h.id)).toEqual(del3);
+    expect(g.magnate).toBe(false);
+    // Ninguno de los de los poderosos del santuario 1.
+    expect(g.conoce("rastro")).toBe(false);
+    expect(g.lanzar(FORMA_HUMANA.id).ok).toBe(true);
+  });
+
+  it("D34: sin lecciones: desde que nace cumple su jornada como un integrante más (dormir, comer, descansar, sus puestos, la clase, vigilar, cargar, bailar)", () => {
     const tareas = new Set(JORNADA_ABEJA.map((t) => t.que));
-    for (const q of ["vigilar", "polinizar", "comer", "cargar", "bailar"] as const) expect(tareas.has(q), q).toBe(true);
-    expect(tramoAbeja(sabia, L, 9).que).toBe("polinizar");
-    expect(tramoAbeja(sabia, L, 14).que).toBe("cargar");
+    for (const q of ["dormir", "comer", "descansar", "puesto", "clase", "vigilar", "cargar", "bailar"] as const) expect(tareas.has(q), q).toBe(true);
+    for (const t of JORNADA_ABEJA) expect(t.label, t.que).not.toMatch(/aprende|lecci/i);
+    // Los bloques de tareas de los integrantes (domain/roster.ts): 9–11, 12–14 y 15–16, en su puesto; la clase, 16–18.
+    expect(tramoAbeja(9.5).que).toBe("puesto");
+    expect(tramoAbeja(12.5).que).toBe("puesto");
+    expect(tramoAbeja(15.5).que).toBe("puesto");
+    expect(tramoAbeja(16.5).que).toBe("clase");
+    expect(tramoAbeja(11.5).que).toBe("comer");
     // Bees sleep at night (Kaiser 1988).
-    expect(tramoAbeja(sabia, L, 23).que).toBe("dormir");
+    expect(tramoAbeja(23).que).toBe("dormir");
+    expect(tramoAbeja(3).que).toBe("dormir");
+    expect(tramoAbeja(27).que).toBe("dormir");
   });
 
-  it("poliniza los árboles colosales por turnos, uno tras otro", () => {
-    const p = JORNADA_ABEJA.find((t) => t.que === "polinizar")!;
-    const next = JORNADA_ABEJA[JORNADA_ABEJA.indexOf(p) + 1]!;
-    const n = 4;
-    const seen = Array.from({ length: 40 }, (_, i) => arbolDePolinizar(p.desde + ((next.desde - p.desde) * (i + 0.5)) / 40, n));
-    expect(new Set(seen).size).toBe(n);
-    expect(seen).toEqual([...seen].sort((a, b) => a - b));
+  it("en las clases y los pisos, en su forma humana pequeña (D34; el hechizo de forma humana de los maestros, D7); fuera de ellos, abeja", () => {
+    for (const t of JORNADA_ABEJA) expect(FORMA_ABEJA[t.que], t.que).toBe(SITIO_ABEJA[t.que].donde === "piso" ? "humana" : "abeja");
+    expect(FORMA_ABEJA.puesto).toBe("humana");
+    expect(FORMA_ABEJA.clase).toBe("humana");
+    expect(FORMA_ABEJA.dormir).toBe("abeja");
+    expect(FORMA_ABEJA.comer).toBe("abeja");
+    expect(FORMA_ABEJA.descansar).toBe("abeja");
+    // Pequeña: más baja que la talla humana de los maestros en sus puestos (1,85 m), y más alta que una niña pequeña.
+    expect(TALLA_ABEJA_HUMANA.value).toBeLessThan(1.85);
+    expect(TALLA_ABEJA_HUMANA.value).toBeGreaterThan(1);
+    expect(TALLA_ABEJA_HUMANA.reality).toBe("ficcion");
   });
 
-  it("nunca reposa en el suelo (D20): duerme en la pared de su celda de cera y descansa, aprende, come y baila en un tronco, cabeza arriba", () => {
-    for (const t of [...DIA_CRIA_ABEJA, ...JORNADA_ABEJA]) {
+  it("D1: sus puestos rotan: cada bloque de tareas, otro; cada día, otros; en pocos días ha llevado todos los de la nave", () => {
+    const posts = [1, 2, 3, 4, 5, 7, 8, 9, 10, 13];
+    const dia0 = [9.5, 12.5, 15.5].map((h) => puestoDeAbeja(0, h, posts));
+    expect(new Set(dia0).size).toBe(3);
+    expect([9.5, 12.5, 15.5].map((h) => puestoDeAbeja(1, h, posts))).not.toEqual(dia0);
+    const vistos = new Set<number>();
+    for (let d = 0; d < posts.length; d++) for (const h of [9.5, 12.5, 15.5]) vistos.add(puestoDeAbeja(d, h, posts)!);
+    expect([...vistos].sort((a, b) => a - b)).toEqual(posts);
+    // Fuera de un bloque de tareas, o sin puestos, ninguno.
+    expect(puestoDeAbeja(0, 11.5, posts)).toBeUndefined();
+    expect(puestoDeAbeja(0, 9.5, [])).toBeUndefined();
+  });
+
+  it("en la clase, un día enseña un hechizo del 3 y otro es alumna; enseña todos por turnos", () => {
+    expect(claseDeAbeja(0).rol).not.toBe(claseDeAbeja(1).rol);
+    const ensenados = new Set<string>();
+    for (let d = 0; d < 2 * HECHIZOS_ABEJA.length; d++) {
+      const c = claseDeAbeja(d);
+      if (c.rol === "ensena") ensenados.add(c.hechizo.id);
+    }
+    expect(ensenados.size).toBe(HECHIZOS_ABEJA.length);
+    expect(CLASE_ABEJA.fuente).toMatch(/D1/);
+  });
+
+  it("nunca se posa en el suelo como abeja (D20): duerme en la cara de su panal y descansa, come y baila en un tronco, cabeza arriba; en los pisos va en su forma humana", () => {
+    for (const t of JORNADA_ABEJA) {
       const s = SITIO_ABEJA[t.que];
       expect(s.donde, t.que).not.toBe("suelo");
       expect(t.label, t.que).not.toMatch(/en la isla|junto a su posadero de la isla/);
-      if (s.donde !== "aire") expect(s.donde, t.que).toMatch(/^(tronco|panal)$/);
+      if (s.donde !== "aire") expect(s.donde, t.que).toMatch(/^(tronco|panal|piso)$/);
     }
     expect(SITIO_ABEJA.dormir.donde).toBe("panal");
     // The waggle dance on a vertical surface: its run's angle to the vertical tells the flowers' (von Frisch 1967).

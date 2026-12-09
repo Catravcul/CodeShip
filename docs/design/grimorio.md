@@ -186,7 +186,7 @@ aire sobre el mar; la talla, donde cabe (en el 1 y en las naves, nunca); volar, 
 el 3; en el espacio ya flota). La partida guarda solo lo aprendido: al quitarlo vuelve a sus hechizos. Una partida
 cargada no cambia el ajuste (`withMagnate` en `boot.ts`, `SettingsStore.load`).
 
-**Todo hechizo nuevo entra solo**: el grimorio magnate es el catálogo entero (`HECHIZOS`), hoy **29**: Talla, Volar, los
+**Todo hechizo nuevo entra solo**: el grimorio magnate es el catálogo entero (`HECHIZOS`), hoy **30**: Talla, Volar, Forma humana (T44), los
 17 de los insectos, los 6 de los poderosos y los 4 elementales. `hechizos.test.ts` lo garantiza: todo hechizo que exporta
 el catálogo (suelto o en lista) está en `HECHIZOS`, los de los encargados, los poderosos y los elementales también, y
 **ningún archivo de `src` define un `Hechizo` fuera de `magia/data/hechizos.ts`**.
@@ -205,6 +205,16 @@ del mando del 3 (su hueco queda apagado; la disposición del mando no cambia). *
 recepción (los humanos del 3 vuelan con su control gravitatorio; también una partida vieja lo aprende al cargarse); en el
 1, solo con el grimorio magnate (allí nadie lo enseña aún); sin el hechizo, nadie vuela por su cuenta. Las alfombras y
 los helicópteros siguen siendo transporte, no hechizo. Ningún recorrido PX usaba el ZR.
+
+## La forma humana (T44) y la abeja hechicera de nivel 3 (D34)
+
+El hechizo con que los insectos gigantes toman forma humana dentro de la montaña (D7; antes un dato suelto en
+`aerial-sanctuary/data/maestros.ts`) es ya un hechizo del catálogo, `FORMA_HUMANA` (santuario 3, 1,5 s; efecto en el mundo
+`forma`: en quien ya es humana no cambia nada y lo dice; en el duelo, esquiva). Lo usan los maestros en las compuertas y
+la abeja colosal para hacerse pequeña y entrar en los pisos. **La abeja nace hechicera de nivel 3** (D34,
+[pupa-abeja.md](pupa-abeja.md)): su grimorio (`grimorioDeAbeja`, `aerial-sanctuary/domain/abeja-miembro.ts`) es este
+catálogo con todos los de `santuario: 3` conocidos (24 hoy: talla, volar, forma humana, los 17 de los insectos y los 4
+elementales), sin copias: uno nuevo del 3 entra solo; sus «niveles» son los santuarios.
 
 ## Se guarda
 

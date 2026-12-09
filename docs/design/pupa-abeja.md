@@ -1,5 +1,16 @@
 # La abeja gigante del santuario 3: su panal flotando en el centro de la nave y su vida de miembro
 
+> **2026-12-09 (T44)**: Berón (D34): «la abeja ya nace como una hechicera nivel 3, de modo que es tan inteligente que
+> puede transformarse en su forma humana pequeña y entrar en las clases y demás pisos, y cumple una jornada; no hace
+> falta que nadie le enseñe a comportarse porque ya nace sabiendo hacer todas las tareas y hechizos del santuario 3».
+> **Sin lecciones** (fuera `data/abeja-lecciones.ts`, el botón «Enseñar a la abeja…» y el maestro que se cernía ante su
+> tronco): al nacer su grimorio tiene **los 24 hechizos del santuario 3** del catálogo y sabe los 13 puestos. **Cumple una
+> jornada** como un integrante más: en sus puestos (rotan, D1) y en la clase del aula del campus, **en su forma humana
+> pequeña** (1,5 m, con el hechizo de forma humana de los maestros, D7); el resto, como abeja: duerme en su panal, come y
+> descansa en el tronco de su cedro, vigila, carga y baila. Más abajo, «La hechicera de nivel 3».
+
+![La abeja n.º 1 en su forma humana pequeña, en el puesto 1 (reconocimiento médico), junto a la entrenadora y el avispón](../screenshots/s3t44-abeja-forma-humana-puesto.png) ![Su tarjeta (botón naranja junto a ella): su grimorio de nivel 3](../screenshots/s3t44-abeja-grimorio-nivel3.png)
+
 > **2026-12-09 (T25)**: Berón (D3, 2026-12-08): «la celda de la abeja pasa a ser un panal real, semitransparente para ver
 > el desarrollo dentro»; (D13) «el panal puede ir a 90m supongo, lo que quiero es que sea visible desde la entrada»; (D20)
 > «la abeja colosal se debería parar sobre el tronco de estos árboles». La celda suelta pasa a ser **un panal de cera de
@@ -40,42 +51,57 @@ en *A. mellifera* (Winston 1987, *The Biology of the Honey Bee*); en *A. cerana*
 3. Al posarse es **miembro del santuario** (aviso «Ha nacido la abeja gigante n.º 1…»). La celda queda **vacía una hora
    real** y la reina pone otro huevo (como el globo del pulpo); la etiqueta dice cuánto falta.
 
-## Miembro del santuario (`domain/abeja-miembro.ts`, `data/abeja-lecciones.ts`, `adapters/three/s3-abeja.ts`)
+## Miembro del santuario (`domain/abeja-miembro.ts`, `application/abeja-jornada.ts`, `adapters/three/s3-abeja.ts`)
 
-Lo común con el pulpo está en `fauna/domain/miembro-animal.ts` (número, nacimiento, edad, etapa, tamaño, vida, lecciones
-en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.ts` lo usa sin cambiar nada del pulpo.
+Lo común con el pulpo (número, nacimiento, edad, etapa, tamaño, vida) está en `fauna/domain/miembro-animal.ts`; la abeja
+ya no usa sus lecciones (D34).
 
 - **Su vida de obrera** (real; un día del santuario es un día suyo), por edades (Seeley 1982; Winston 1987, cap. 6):
   recién nacida (limpia celdas, días 0–3), nodriza (3–12), constructora (12–18), guardiana (18–21) y pecoreadora (21–).
-  Vive **140 días**, lo de una obrera de invierno (las de verano, 5–6 semanas): miembro, toma el extremo largo como el
-  pulpo. **No crece**: un insecto sale de su última muda con su tamaño (real).
-- **Su tamaño**: el de su celda (radio de 21 m, el que tenía bajo el vértice; 91 m de hondo; las celdas del panal, iguales): **~86 m** (×8 000 aprox.;
+  Vive **140 días**, lo de una obrera de invierno (las de verano, 5–6 semanas). **No crece**: un insecto sale de su
+  última muda con su tamaño (real).
+- **Su tamaño**: el de su celda (radio de 21 m; 91 m de hondo; las celdas del panal, iguales): **~86 m** (×8 000 aprox.;
   ficción).
-- **Aprende como un bebé humano**, agarrada al tronco de un árbol colosal (T38; antes, en su posadero), en 12 lecciones (botón naranja «Enseñar a la abeja…» cuando no
-  duerme), en orden: **hablar** (CDC: balbuceo, primeras palabras, dos palabras, conversar; su voz, vibrando las alas:
-  las abejas se hablan con vibraciones, Nieh 1993), **dibujar** (Lowenfeld; Gesell: garabatos volando con polen, formas
-  —las abejas aprenden la simetría, Giurfa et al. 1996—, una glicinia) y su **entrenamiento**: la danza del meneo (von
-  Frisch 1967), contar hasta cuatro y el cero (Dacke y Srinivasan 2008; Howard et al. 2018), polinizar con constancia
-  floral (Chittka et al. 1999), llevar cargas (Winston 1987) y vigilar avisando sin picar (el «te he visto» de *A.
-  cerana* ante el avispón: Tan et al. 2012). Mientras aprende lo muestra: alerta al hablar, vuela en bucles al dibujar,
-  menea el cuerpo al bailar, lleva la cesta, liba.
-- **Su jornada** cuando sabe todo (horas: supuesto; tareas de su tamaño): duerme agarrada a la cara de su panal, cabeza arriba,
-  junto a la celda de cría (T25, `suenoEnPanal`: las dos primeras en la cara sur, las siguientes en la norte; las abejas duermen de noche en el panal, colgadas a lo largo de la vertical: Kaiser 1988; Klein
-  et al. 2014); vigila la nave en círculos bajo el techo; **poliniza las glicinias de los árboles colosales**, árbol a
-  árbol; descansa **agarrada al tronco de un árbol colosal**, cabeza arriba, y lame la mielada de su corteza; **lleva
-  cargas** entre los árboles y los muelles de la orilla; **baila en el tronco** (una superficie vertical, como el panal:
-  von Frisch 1967) para decir a los insectos dónde hay flores; vigila otra vez.
-- **Nunca reposa en el suelo** (T38, Berón 2026-12-09, D20: «era muy raro verla en tierra firme, parece un fallo de
-  comportamiento»). Antes aprendía, comía y bailaba en la tarima de la isla, de pie como en el suelo. Ahora cada tarea
-  tiene su sitio (`SITIO_ABEJA`: panal, tronco o aire, con fuente) y se posa con `fauna/domain/posadero.ts`
-  (`PosaderoVertical`, `poseEnPosadero`); el tronco es el del árbol colosal más cercano al centro, sean cuales
-  sean los árboles (`troncoDeReposo`; T37 los cambia), y el panal es el de T25 (`paredDePanal`; [morfologia.md](morfologia.md) §T38).
-  Volando entre uno y otro, **rodea el panal** en vez de atravesarlo (`rodeoPanal`).
-- **Sin isla** (T35, D18): al nacer sale de su celda del panal, lo rodea y va hasta ese tronco (`bajadaAbeja` con su fin,
-  `BeePupaView`). Sin tarima desde D34 (T43): su posadero y la escuela que flotaban en el centro se quitaron; sus
-  maestros le enseñan junto a su tronco.
-- **Se guarda** en la partida del santuario 3 (`abejaK`, `abejas`: `saves/domain/aerial-state.ts`), como los pulpos.
-- Dibujada con la abeja de la librería de morfología (`fauna/data/morfologia`, *Apis cerana*) a su tamaño, con sus gestos.
+- **Se guarda** en la partida del santuario 3 (`abejaK`, `abejas`: `saves/domain/aerial-state.ts`); las partidas de antes
+  con `lecciones` se siguen leyendo (se descartan).
+- Dibujada con la abeja de la librería de morfología (`fauna/data/morfologia`, *Apis cerana*) a su tamaño, con sus gestos;
+  en su forma humana, la misma abeja como insecto-humano (`insecto-humano.ts`, como los maestros).
+
+### La hechicera de nivel 3 (T44, D34)
+
+- **Nace sabiéndolo todo** (ficción): su grimorio (`grimorioDeAbeja`) es el catálogo común (`magia/data/hechizos.ts`) con
+  **todos los hechizos del santuario 3** conocidos (`HECHIZOS_ABEJA`: los de `santuario: 3`, sin copias): la talla, volar,
+  **la forma humana** (desde T44 un hechizo del catálogo: el de los maestros, D7), los 17 de los insectos y los 4
+  elementales: **24 hoy**; uno nuevo del 3 entra solo. Su nivel (`NIVEL_ABEJA = 3`) es el santuario cuyos hechizos sabe.
+  Sabe además **todas las tareas**: puede llevar cualquiera de los puestos de la nave.
+- **Sin lecciones**: nadie le enseña. Se quitaron sus 12 lecciones, el botón «Enseñar a la abeja…», su «día de cría» y
+  el maestro que se cernía ante su tronco (`MaestrosPlan.abeja`, `Alumna`); las lecciones `abe-*` de los maestros también.
+- **Su forma humana pequeña** (`TALLA_ABEJA_HUMANA`: 1,5 m, nuestro; más baja que los 1,85 m de los maestros en sus
+  puestos: **a confirmar con Berón**): para entrar en un piso vuela como abeja hasta delante de él (`lejosDe`: su entrada,
+  media abeja más afuera y alta sobre el agua, para que su cuerpo no se meta en el piso), lanza el hechizo de forma humana
+  (1,5 s) mientras baja a la entrada encogiéndose, vuela pequeña al borde del piso y anda por sus caminos hasta su sitio;
+  al salir, al revés, y vuelve volando como abeja.
+
+### Su jornada (`JORNADA_ABEJA`; horas: supuesto, sobre la de los integrantes, `domain/roster.ts`)
+
+| Horas | Qué | Dónde y en qué forma |
+| --- | --- | --- |
+| 22–6 | dormir | agarrada a la cara de su panal, cabeza arriba (`suenoEnPanal`; Kaiser 1988, Klein et al. 2014) · abeja |
+| 6–7, 11–12, 19–20 | comer | agarrada al tronco de su cedro, lame la mielada de la corteza (`troncoDeReposo`) · abeja |
+| 7–8, 20–22 | vigilar | en círculos bajo el techo · abeja |
+| 8–9 | bailar | la danza del meneo en el tronco (von Frisch 1967) · abeja |
+| 9–11, 12–14, 15–16 | puesto | **en un puesto del entrenamiento**, junto a la entrenadora y el encargado (`sitioAbejaEnPuesto`: su sitio libre, apartado de ellos y de los sitios de la jugadora); **rotan** (D1, `puestoDeAbeja`: cada bloque otro, cada día los tres siguientes; en 4 días ha llevado los 10 de la nave; los del glaciar quedan fuera) · humana pequeña |
+| 14–15 | cargar | entre su cedro y las bocas de los túneles · abeja |
+| 16–18 | clase | **en el aula del campus** (T43), en su sitio, detrás de los 17 maestros (`aulaDeAbeja`); un día **enseña** uno de sus hechizos (por turnos, todos) y otro es **alumna** (`claseDeAbeja`; D1: todos enseñan) · humana pequeña |
+| 18–19 | descansar | agarrada al tronco de su cedro, cabeza arriba · abeja |
+
+- **Nunca se posa en el suelo como abeja** (T38, D20: `SITIO_ABEJA`: panal, tronco, aire o piso, nunca suelo); en los
+  pisos anda en su forma humana, como los maestros a talla humana. Volando, **rodea el panal** (`rodeoPanal`).
+- Un puesto sin sitio (o del glaciar) no la saca de la nave: descansa en su tronco y lo dice.
+- **Su tarjeta**: junto a ella (a su largo y medio como abeja, a 5 m en su forma humana) la etiqueta dice quién es y qué
+  hace, y el botón naranja abre su tarjeta (`.s3-abeja-card`): su etapa, su forma, qué hace ahora y su grimorio (icono y
+  nombre; lo que hace, al tocarlo).
+- Si el reloj salta (dormir, una prueba) aparece donde le toca (`saltar`).
 
 ## Dónde está el código
 
@@ -84,12 +110,12 @@ en orden, día de cría y jornada, turnos); `sanctuary-one/domain/pulpo-miembro.
 | `fauna/domain/globe-embryo.ts` | Lo común del embrión con el pulpo: etapas, rampas y el reloj por minutos de un ajuste |
 | `fauna/domain/miembro-animal.ts` | Lo común del miembro con el pulpo: edad, etapas, lecciones, día y turnos |
 | `aerial-sanctuary/domain/abeja.ts` | El desarrollo: 18 etapas con su día, `beeAt(k)` (todo continuo), la salida y la bajada (`BEE_LIFE`), la hora vacía, `advanceBee`, `CELL` |
-| `aerial-sanctuary/domain/abeja-miembro.ts` | Su vida de obrera, su día de cría y su jornada |
-| `aerial-sanctuary/data/abeja-lecciones.ts` | Sus 12 lecciones con fuente |
+| `aerial-sanctuary/domain/abeja-miembro.ts` | Su vida de obrera, su grimorio de nivel 3, su forma humana pequeña, su jornada, sus puestos que rotan y su clase |
+| `aerial-sanctuary/application/abeja-jornada.ts` | Dónde está cada hora y en qué forma (`JornadaAbeja`), su sitio en cada puesto y en el aula, el hechizo de forma humana delante de cada piso |
 | `aerial-sanctuary/data/pupa-abeja.ts` | `PANAL` y `panalPlan` (el panal: sus celdas, lo que guarda cada una, su caja), `celdaPlan` (su celda de cría), `bajadaAbeja` (su vuelo al nacer, alrededor del panal hasta su tronco), `suenoEnPanal` (dónde duerme), `rodeoPanal` (por dónde vuela una abeja miembro para no atravesarlo), `pupaPlan` (el centro y el nivel del lago, para su tronco), `buildPupa` (el sólido del panal, su área y su mirador en el borde del túnel sur) |
 | `adapters/three/s3-bee-pupa.ts` | El panal flotando (paredes translúcidas, bordes, miel, polen, opérculos y fondos: tres mallas instanciadas) y la abeja de cajas en su celda de cría, saliendo y volando |
-| `adapters/three/s3-abeja.ts` | Las abejas miembro y su jornada (dónde está cada hora; rodean el panal) |
-| `src/s3-abeja.ts` | El reloj de la celda, los nacimientos, la etiqueta, el botón de las lecciones y lo que se guarda |
+| `adapters/three/s3-abeja.ts` | Las abejas miembro: como abeja o en su forma humana, y el anillo de su hechizo |
+| `src/s3-abeja.ts` | El reloj de la celda, los nacimientos, la etiqueta, su tarjeta con su grimorio y lo que se guarda |
 
 ## Dónde y de qué tamaño
 
@@ -190,7 +216,7 @@ sin saltos (`abeja.test.ts`). Tras salir, baja volando a su posadero y la celda 
 
 `fauna/domain/miembro-animal.test.ts` (lo común con el pulpo; las del pulpo siguen igual), `aerial-sanctuary/domain/abeja.test.ts`
 (días, orden de etapas, continuidad, la salida por abajo, la bajada y la hora vacía), `abeja-miembro.test.ts` (sus edades,
-no crece, 140 días, día de cría y jornada, árbol por turnos), `data/abeja-lecciones.test.ts`, `data/pupa-abeja.test.ts`
+no crece, 140 días; T44: su grimorio de nivel 3, su jornada sin lecciones, su forma humana en los pisos, sus puestos que rotan, su clase), `application/abeja-jornada.test.ts` (T44: vuela, se transforma delante del piso y anda hasta su sitio; sale y vuelve a su tronco; sus sitios libres en cada puesto de la nave y en el aula), `data/pupa-abeja.test.ts`
 (T25: el panal de dos caras a 90 m, su retícula hexagonal, su caja, lo que guarda cada celda, nada del campus ni de la
 escuela cerca, visible desde cada compuerta, el vuelo al nacer rodeándolo hasta su tronco sin tocar los árboles, sin
 árboles a su cara, y una abeja miembro que lo rodea en vez de atravesarlo; el posadero sin pisar el campus, se llega
@@ -202,7 +228,9 @@ primera lección. Capturas arriba.
 
 ## Para después
 
-- Una estación de alfombras propia en el posadero (las estaciones son del hilo de la montaña).
+- T44: que lance sus hechizos de verdad (hoy solo el de forma humana, al entrar y salir de los pisos; en clase «enseña» uno
+  sin lanzarlo); su tiempo libre fuera de la montaña como los maestros (D7); su sitio en el aula solo para las 4 primeras.
+- T44: en el aula se le ve entre 17 maestros a 1,85 m, apretados: cuesta encontrarla (la tarjeta la nombra).
 - Nodrizas que alimentan a la larva y operculan la celda.
 - Que se vea la abeja en cada tarea de cerca (la cesta, la flor) y una cámara que la siga; su figura más detallada con T9b.
 - Más abejas a la vez: hoy nace una por ciclo y todas comparten el mismo posadero.
@@ -212,6 +240,14 @@ primera lección. Capturas arriba.
   las dos caras están alineadas (licencia).
 
 ## Respuesta a Berón
+
+**2026-12-09 (T44)**: la abeja **nace hechicera de nivel 3**: al salir de su celda ya sabe los 24 hechizos del santuario 3
+y todas sus tareas, así que **nadie le da lecciones** (las quité, con el maestro que se le ponía delante en su tronco).
+**Cumple su jornada** como un integrante más: duerme en su panal, come y descansa agarrada a su cedro, vigila, carga y
+baila como abeja; y en las horas de tareas y en la clase vuela hasta el piso, **lanza el hechizo de forma humana de los
+maestros**, se hace **pequeña (1,5 m)** y entra andando: cada bloque a otro puesto (rotan) y por la tarde al aula, donde
+un día enseña un hechizo y otro es alumna. Junto a ella, el botón naranja enseña su grimorio. ¿Te parece bien 1,5 m para
+«pequeña», o la quieres más baja?
 
 **2026-12-09 (T25)**: la celda pasa a ser **un panal real de cera semitransparente**: dos caras de celdas hexagonales
 (19 en cada una) con la miel operculada arriba, un anillo de polen de colores y, en el centro de la cara que mira a las

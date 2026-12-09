@@ -21,13 +21,12 @@ import type { AreaDef } from "@modules/aerial-sanctuary/data/layout";
 import type { WayPoint } from "@modules/aerial-sanctuary/domain/route";
 import { heightAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { MOUNTAIN, beltAt } from "@modules/aerial-sanctuary/data/bioma-island";
-import { colossalTrees, inHollow } from "@modules/aerial-sanctuary/data/montana";
+import { inHollow } from "@modules/aerial-sanctuary/data/montana";
 import { CENSUS_BOARD } from "@modules/aerial-sanctuary/data/campus-fixtures";
 import { PUPA_AREA, pupaOfArea, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { maestrosPlan } from "@modules/aerial-sanctuary/data/maestros";
 import { perchasDe } from "@modules/aerial-sanctuary/application/maestros";
 import { sitiosEnAula } from "@modules/aerial-sanctuary/application/sitio-aula";
-import { troncoDeReposo } from "@modules/aerial-sanctuary/domain/abeja-miembro";
 import { diaDelReloj } from "@modules/aerial-sanctuary/application/rotacion";
 import { S3Maestros } from "./adapters/three/s3-maestros";
 
@@ -91,11 +90,9 @@ export class S3Biome {
     scene.add(this.view.root);
     // The bee's comb: built into the hollow with the campus (data/montana.ts); read here from its area.
     this.pupaAt = pupaOfArea(L.areas.find((a) => a.id === PUPA_AREA)!);
-    const P = this.pupaAt;
     // The maestros, resting on the colossal trees' branches; their classes in the class floor (D34: application/
-    // sitio-aula.ts); they teach the bee by the trunk she clings to; out of the mountain (D7), with the islands.
-    const tronco = troncoDeReposo(colossalTrees(), P, P.galleryY, P.cell.beeLength);
-    const plan = maestrosPlan(tronco && { x: tronco.x, y: tronco.y, z: tronco.z, nx: tronco.nx, nz: tronco.nz, largo: P.cell.beeLength });
+    // sitio-aula.ts); out of the mountain (D7), with the islands. (The bee learns nothing from them: D34, T44.)
+    const plan = maestrosPlan();
     this.maestros = new S3Maestros(hall, ui, plan, perchasDe(plan), scene);
     let aula: ReturnType<typeof sitiosEnAula> | undefined;
     this.maestros.vida.aulaEn = (id) => (aula ??= sitiosEnAula(L, plan.puestos.map((p) => p.def.id))).get(id);

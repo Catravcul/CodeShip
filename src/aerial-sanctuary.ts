@@ -586,11 +586,9 @@ const superados = new Set<string>();
 const biome = new S3Biome(outside, ui, L, inside);
 for (const p of biome.points) byPoint.set(p.id, p);
 biome.wire(openChallenge, say);
-// The giant bee: her cell under the apex and the bees born of it, members of the sanctuary (s3-abeja.ts).
+// The giant bee: her comb at the hall's middle and the bees born of it, sorceresses of level 3 and members (s3-abeja.ts, D34).
 const abeja = new S3Abeja(inside, ui, L);
 abeja.wire(openChallenge, say);
-// The maestros teach the bee her pending lesson at her perch (T11, s3-maestros.ts).
-biome.maestros.alumna = () => abeja.pendiente();
 // T21: the maestros are the posts' encargados; in their task blocks each goes to its post (application/maestros.ts).
 biome.maestros.vida.puestoEn = sitioPuesto;
 // D7: out of the mountain they are insects: their free time outside and the class over the sea (application/maestros.ts Fuera).
@@ -1560,6 +1558,7 @@ card.addEventListener("click", (e) => {
     days += 8 / 24;
     crowd.jumped();
     biome.maestros.vida.saltar();
+    abeja.saltar();
     say(`Ocho horas de sueño: son las ${clockText(hour())}`);
   });
   if (act === "comer" && mode.kind === "libre") return startActo(m, "silla", "sit", 8, "Comiendo", () => say("Comida del día: hecha (dos al día)"));
@@ -2486,6 +2485,7 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
     days += ((((h - hour()) % 24) + 24) % 24) / 24;
     crowd.jumped();
     biome.maestros.vida.saltar();
+    abeja.saltar();
   },
   /** The exercise on the sheet now (the journeys' oracle). */
   get exercise() {

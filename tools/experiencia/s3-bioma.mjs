@@ -7,7 +7,8 @@
 // metamorphosis, nothing under it but the lake (D7, 2026-12-08: the hall's only giant insects are its maestros: no chain
 // of insects, no larvae in its lake; T35, 2026-12-09: the hall is a rhombus, its lower half of clear water with
 // Sagittarius A* at its point, no island; T43, D32–D34: bare cedars, no Carboniferous flora, no deck at the middle: the
-// maestros live on the branches and give their classes in the campus's classroom, at human size). On the breeding floor
+// maestros live on the branches and give their classes in the campus's classroom, at human size; T44, D34: the bee is born
+// a sorceress of level 3 and does her jornada, at the posts in her small human form, her grimorio on her card). On the breeding floor
 // (sanctuary 1's cría floor adapted: baits, the concentrate's kitchen, the education pen), the census board counts the
 // maestros, and only them; at the research hut the orange button opens its
 // census of the real fauna outside, and the field table offers the field methods (hive
@@ -134,6 +135,33 @@ export async function s3Bioma(j) {
   await capture(j, "pupa", "La pupa de la abeja desde el lago");
   tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
   j.check("bajo el panal, la etiqueta sigue la etapa de la abeja", /Celda de la abeja, [^·]+ · \S|Abeja n\.º \d+: \S/.test(tag), tag);
+
+  // ── D34 (T44, Berón 2026-12-09): the bee is born a sorceress of level 3, knowing every task and spell of sanctuary 3,
+  // with no lessons; she does a member's jornada: at a post (they rotate), in her small human form (the maestros' spell
+  // of human form). Near her, the orange button shows her card with her grimorio.
+  await p.evaluate(() => {
+    const c = window.codeshipS3;
+    c.abeja.abejas = [{ n: 1, nacido: 0 }];
+    c.setHour(9.3);
+  });
+  await p.waitForTimeout(1500);
+  const ab = await p.evaluate(() => window.codeshipS3.abeja.vivas.last[0]);
+  j.check("D34: la abeja, hechicera de nivel 3, cumple su jornada sin lecciones: en su puesto, en su forma humana pequeña", ab?.forma === "humana" && ab.que === "puesto" && ab.talla < 1.85 && /puesto \d+/.test(ab.label), JSON.stringify(ab));
+  await p.evaluate(() => {
+    const c = window.codeshipS3;
+    const s = c.abeja.vivas.last[0];
+    c.putAt(s.x + Math.sin(s.yaw) * 3, s.y + 0.05, s.z + Math.cos(s.yaw) * 3);
+    c.look(s.yaw, -0.2);
+  });
+  await p.waitForTimeout(1200);
+  await j.showPanel(".s3-abeja-card");
+  const ac = await p.evaluate(() => {
+    const el = document.querySelector(".s3-abeja-card");
+    return { open: !!el?.checkVisibility() && document.body.classList.contains("panel-on"), text: el?.innerText ?? "", spells: [...(el?.querySelectorAll("li[data-hechizo]") ?? [])].map((li) => li.dataset.hechizo) };
+  });
+  j.check("junto a ella, el botón naranja abre su tarjeta: hechicera de nivel 3 y su grimorio con los hechizos del santuario 3 (la forma humana incluida)", ac.open && /nivel 3/.test(ac.text) && ac.spells.length >= 24 && ac.spells.includes("forma-humana") && ac.spells.includes("fuego"), `${ac.spells.length}: ${ac.text.slice(0, 160)}`);
+  await capture(j, "abeja-hechicera", "La abeja hechicera en su puesto, con su grimorio");
+  await j.tapInteraction("Cerrar la tarjeta de la abeja");
   const foot = "entrenamiento:pupa";
 
   // EXPERIENCIA_TRAMO=pupa-tablones: only the pupa and the two census boards (a short run while they change).

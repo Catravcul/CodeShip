@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-09
 
+- **La abeja hechicera de nivel 3 (T44, D34)**: la abeja colosal nace sabiendo todas las tareas y los 24 hechizos del
+  santuario 3 (su grimorio, del catálogo común; la forma humana de los maestros pasa a ser un hechizo del catálogo: 30 en
+  el magnate); sin lecciones (fuera `abeja-lecciones.ts`, el botón «Enseñar a la abeja…» y el maestro ante su tronco).
+  Cumple una jornada de integrante: como abeja duerme en su panal, come y descansa en su cedro, vigila, carga y baila; en
+  sus puestos (rotan) y en la clase del aula, vuela delante del piso, lanza la forma humana, se hace pequeña (1,5 m) y
+  entra andando. Junto a ella, el botón naranja abre su tarjeta con su grimorio. [pupa-abeja.md](docs/design/pupa-abeja.md)
 - **Los marinos fuera del globo, por las orillas y a la cima bajo el agua (T41, D29)**: ningún animal vive ya en el globo
   (es solo del pulpo, de su huevo y de la cabeza de la anaconda). Ballenas, orcas, delfines, focas y morsas viven junto a
   las orillas de dentro de los casquetes y la isla, fuera del pie del globo; una vez al día se pasean por la orilla de

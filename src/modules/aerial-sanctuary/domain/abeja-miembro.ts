@@ -1,24 +1,35 @@
 /**
  * THE GIANT BEE AS A MEMBER OF SANCTUARY 3 (Berón 2026-12-07: «la abeja gigante debe seguir la lógica del pulpo… que
- * luego sea miembro del santuario, entrenado para realizar tareas adecuadas a su tamaño»). Born in her cell of the comb
- * floating at the hall's middle (domain/abeja.ts; T25), she flies to her trunk and lives on as the octopus of sanctuary 1
- * (sanctuary-one/domain/pulpo-miembro.ts): what they share is fauna/domain/miembro-animal.ts. Pure.
+ * luego sea miembro del santuario»). Born in her cell of the comb floating at the hall's middle (domain/abeja.ts; T25),
+ * she flies to her trunk and lives on as a member. Pure.
+ *
+ * D34 (Berón 2026-12-09): «la abeja ya nace como una hechicera nivel 3, de modo que es tan inteligente que puede
+ * transformarse en su forma humana pequeña y entrar en las clases y demás pisos, y cumple una jornada; no hace falta que
+ * nadie le enseñe a comportarse porque ya nace sabiendo hacer todas las tareas y hechizos del santuario 3». So she has
+ * no lessons (before, 12 lessons taught by the maestros by her trunk): born, her grimorio already holds every spell of
+ * sanctuary 3 in the catalogue (magia/data/hechizos.ts, no copies), she knows every post, and her jornada is a member's
+ * (D1: «todos saben hacer todo»; the posts rotate): in the classes and the floors in her small human form (the maestros'
+ * spell of human form, D7), the rest of her day as a bee, never on the ground (T38, D20).
  *
  * Her life, real (a worker of Apis; A. cerana's as A. mellifera's: Oldroyd y Wongsiri 2006, Asian Honey Bees): her
- * tasks change with her age, «age polyethism» (Seeley 1982, Behav. Ecol. Sociobiol. 11: 287–293; Winston 1987, The
- * Biology of the Honey Bee, cap. 6): she cleans cells the first days, then nurses the brood with the jelly of her
- * glands, then builds comb and stores food (her wax glands), guards the entrance and, from about three weeks, forages
- * outside until she dies. A summer worker lives ~5–6 weeks; a winter worker, which does not forage, up to ~140 days or
- * more (Winston 1987, cap. 6). A member, she takes the long end (as the octopus does). A day of the sanctuary
- * is a day of her life. She does not grow: an insect has its adult size from its last moult (real).
- *
- * Her human intelligence is ficción, as the octopus's; her lessons, data/abeja-lecciones.ts.
+ * stage changes with her age, «age polyethism» (Seeley 1982, Behav. Ecol. Sociobiol. 11: 287–293; Winston 1987, The
+ * Biology of the Honey Bee, cap. 6). A summer worker lives ~5–6 weeks; a winter worker up to ~140 days or more (Winston
+ * 1987, cap. 6). A member, she takes the long end. A day of the sanctuary is a day of her life. She does not grow: an
+ * insect has its adult size from its last moult (real). Her human intelligence and her magic are ficción.
  */
 import { posaderoEnTronco, type PosaderoVertical } from "@modules/fauna/domain/posadero";
-import { etapaEn, tamanoEn, tramoMiembro, turnoEn, vivoEn, type EtapaVida, type MiembroAnimal, type Tramo } from "@modules/fauna/domain/miembro-animal";
+import { etapaEn, tamanoEn, tramoEn, vivoEn, type EtapaVida, type MiembroAnimal, type Tramo } from "@modules/fauna/domain/miembro-animal";
+import { HECHIZOS } from "@modules/magia/data/hechizos";
+import { Grimorio, type Hechizo } from "@modules/magia/domain/grimorio";
+import { taskBlock } from "./roster";
 
-export type AbejaMiembro = MiembroAnimal;
-export { aprender, sabeTodo, siguienteLeccion } from "@modules/fauna/domain/miembro-animal";
+/** A giant bee of the sanctuary: her number (the first born is 1) and when she was born (sanctuary day + hour / 24). */
+export interface AbejaMiembro {
+  readonly n: number;
+  readonly nacido: number;
+}
+/** As fauna/domain/miembro-animal.ts counts a member (she learns no lessons). */
+const miembro = (a: AbejaMiembro): MiembroAnimal => ({ n: a.n, nacido: a.nacido, lecciones: [] });
 
 /** Her stages by age in days (Seeley 1982; Winston 1987, cap. 6; the days, aproximados: they shift with the colony's needs). */
 export const ETAPAS_ABEJA: readonly EtapaVida[] = [
@@ -31,59 +42,106 @@ export const ETAPAS_ABEJA: readonly EtapaVida[] = [
 /** Days she lives: a winter worker's, the long end (Winston 1987: up to ~140 days). */
 export const VIDA_ABEJA = 140;
 
-export const etapaAbeja = (a: AbejaMiembro, ahora: number): EtapaVida => etapaEn(ETAPAS_ABEJA, a, ahora);
+export const etapaAbeja = (a: AbejaMiembro, ahora: number): EtapaVida => etapaEn(ETAPAS_ABEJA, miembro(a), ahora);
 /** Her size as a share of her size at birth: always 1 (no insect grows after its last moult). */
-export const tamanoAbeja = (a: AbejaMiembro, ahora: number): number => tamanoEn(a, ahora, 1, 0);
-export const vivaAbeja = (a: AbejaMiembro, ahora: number): boolean => vivoEn(a, ahora, VIDA_ABEJA);
+export const tamanoAbeja = (a: AbejaMiembro, ahora: number): number => tamanoEn(miembro(a), ahora, 1, 0);
+export const vivaAbeja = (a: AbejaMiembro, ahora: number): boolean => vivoEn(miembro(a), ahora, VIDA_ABEJA);
 
-export type TareaAbeja = "dormir" | "aprender" | "vigilar" | "polinizar" | "comer" | "cargar" | "bailar";
+/**
+ * D34: HECHICERA DE NIVEL 3. Her level is the sanctuary whose spells she was born knowing: all of sanctuary 3's in the
+ * catalogue (the size, flying, the human form, the 17 insects' and the 4 elementals': magia/data/hechizos.ts). A new
+ * spell of sanctuary 3 enters her grimorio by itself.
+ */
+export const NIVEL_ABEJA = 3;
+export const HECHIZOS_ABEJA = HECHIZOS.filter((h) => h.santuario === NIVEL_ABEJA);
+/** Her grimorio as she is born: the whole catalogue, knowing sanctuary 3's (she pays energy and cooldown like anyone). */
+export const grimorioDeAbeja = (): Grimorio => new Grimorio(HECHIZOS, { conocidos: HECHIZOS_ABEJA.map((h) => h.id) });
+
+/**
+ * HER SMALL HUMAN FORM (D34: «puede transformarse en su forma humana pequeña»; ficción): with the maestros' spell of
+ * human form (D7; magia/data/hechizos.ts FORMA_HUMANA) she becomes an insect-human (fauna/data/morfologia/
+ * insecto-humano.ts) this tall, smaller than the maestros at their posts (1,85 m: magia/domain/talla.ts).
+ */
+export const TALLA_ABEJA_HUMANA: { readonly value: number; readonly reality: "ficcion"; readonly source: string } = { value: 1.5, reality: "ficcion", source: "nuestro (T44, D34: «su forma humana pequeña»): más baja que la talla humana de los maestros en sus puestos (1,85 m); a confirmar con Berón" };
+
+export type TareaAbeja = "dormir" | "comer" | "descansar" | "vigilar" | "cargar" | "bailar" | "puesto" | "clase";
 export type TramoAbeja = Tramo<TareaAbeja>;
 
 /**
- * While she learns, a young bee's day (supuesto): she sleeps on the wall of her wax cell at the pyramid's middle (bees
- * sleep still, the antennae down, mostly at night: Kaiser 1988, J. Comp. Physiol. A 163: 565–584; on the comb, hanging
- * along the vertical: Klein et al. 2014, PLoS ONE 9: e102316) and learns clinging to the trunk of a colossal tree,
- * head up (T38, D20: never on the ground; fauna/domain/posadero.ts).
- */
-export const DIA_CRIA_ABEJA: readonly TramoAbeja[] = [
-  { desde: 0, que: "dormir", label: "Duerme agarrada a su panal de cera, en el centro de la nave" },
-  { desde: 8, que: "aprender", label: "Aprende y juega agarrada al tronco de un árbol colosal" },
-  { desde: 20, que: "dormir", label: "Duerme agarrada a su panal de cera, en el centro de la nave" },
-];
-
-/**
- * Once she knows all, her own jornada: the tasks of a worker at her size (Berón 2026-12-07: «tareas adecuadas a su
- * tamaño»; the hours, supuesto). She pollinates the colossal trees' flowers, too high for anyone else; carries loads
- * as a worker carries nectar and pollen; guards and warns; dances to tell the giant insects where the flowers are.
+ * HER JORNADA (D34: «cumple una jornada»; D1: a member like any other). The hours are ours (supuesto) on the members'
+ * working day (domain/roster.ts, Cold Sanctuary's WorkRoster: tasks 9–11, 12–14 and 15–16, lunch 11–12) and the
+ * maestros' class 16–18 (data/maestros.ts): at the posts and in the class, in her small human form, in the floors; the
+ * rest as a bee and at her size: asleep on her comb (bees sleep at night on the comb, hanging along the vertical: Kaiser
+ * 1988, J. Comp. Physiol. A 163; Klein et al. 2014, PLoS ONE 9: e102316), eating and resting clinging to her cedar's
+ * trunk, on watch under the roof, carrying loads, dancing on the trunk.
  */
 export const JORNADA_ABEJA: readonly TramoAbeja[] = [
-  { desde: 0, que: "dormir", label: "Duerme agarrada a su panal de cera, en el centro de la nave" },
-  { desde: 6, que: "vigilar", label: "Vigila la nave: vuela en círculos bajo el techo" },
-  { desde: 8, que: "polinizar", label: "Poliniza las glicinias de los árboles colosales, árbol a árbol" },
-  { desde: 12, que: "comer", label: "Descansa agarrada al tronco de un árbol colosal y lame la mielada de su corteza" },
-  { desde: 13, que: "cargar", label: "Lleva cargas entre los árboles colosales y las bocas de los túneles" },
-  { desde: 17, que: "bailar", label: "Baila en el tronco de un árbol colosal: dice a los insectos dónde hay flores" },
-  { desde: 18, que: "vigilar", label: "Vigila la nave" },
-  { desde: 20, que: "dormir", label: "Duerme agarrada a su panal de cera, en el centro de la nave" },
+  { desde: 0, que: "dormir", label: "duerme agarrada a su panal de cera, en el centro de la nave" },
+  { desde: 6, que: "comer", label: "desayuna agarrada al tronco de su cedro: lame la mielada de la corteza" },
+  { desde: 7, que: "vigilar", label: "vigila la nave: vuela en círculos bajo el techo" },
+  { desde: 8, que: "bailar", label: "baila en el tronco de su cedro: dice a los maestros dónde hay flores" },
+  { desde: 9, que: "puesto", label: "en su forma humana pequeña, en un puesto del entrenamiento" },
+  { desde: 11, que: "comer", label: "come agarrada al tronco de su cedro: la mielada de la corteza" },
+  { desde: 12, que: "puesto", label: "en su forma humana pequeña, en un puesto del entrenamiento" },
+  { desde: 14, que: "cargar", label: "lleva cargas entre su cedro y las bocas de los túneles" },
+  { desde: 15, que: "puesto", label: "en su forma humana pequeña, en un puesto del entrenamiento" },
+  { desde: 16, que: "clase", label: "en su forma humana pequeña, en el aula del campus (el piso de clase)" },
+  { desde: 18, que: "descansar", label: "descansa agarrada al tronco de su cedro, cabeza arriba" },
+  { desde: 19, que: "comer", label: "cena agarrada al tronco de su cedro: la mielada de la corteza" },
+  { desde: 20, que: "vigilar", label: "vigila la nave de noche: vuela en círculos bajo el techo" },
+  { desde: 22, que: "dormir", label: "duerme agarrada a su panal de cera, en el centro de la nave" },
 ];
 
+/** What she does at an hour (any hour: it wraps round 24). */
+export const tramoAbeja = (hour: number): TramoAbeja => tramoEn(JORNADA_ABEJA, hour);
+
 /**
- * WHERE EACH TASK HAPPENS (T38, D20: «era muy raro verla en tierra firme, parece un fallo de comportamiento»). A honey
- * bee does not rest on the ground: she lives on the comb, which hangs vertical, and outside clings to branches and
- * trunks (fauna/domain/posadero.ts REPOSO). Here: asleep on her cell's wall (wax, as the comb); resting, learning,
- * eating and dancing on a colossal tree's trunk, head up; the rest, flying. Where exactly on which trunk is the
- * scene's (T37 and T25 will place her on the new trees and the comb: `PosaderoVertical`).
+ * WHERE EACH TASK HAPPENS (T38, D20: «era muy raro verla en tierra firme, parece un fallo de comportamiento»). As a bee
+ * she never rests on the ground: she lives on the comb, which hangs vertical, and outside clings to branches and trunks
+ * (fauna/domain/posadero.ts REPOSO). In the floors (a post's room, the classroom) she is in her small human form (D34),
+ * walking on their floor as the maestros do at human size.
  */
-export type DondeAbeja = "panal" | "tronco" | "aire" | "suelo";
+export type DondeAbeja = "panal" | "tronco" | "aire" | "piso" | "suelo";
 export const SITIO_ABEJA: Readonly<Record<TareaAbeja, { readonly donde: DondeAbeja; readonly fuente: string }>> = {
   dormir: { donde: "panal", fuente: "Klein et al. 2014, PLoS ONE 9: e102316: las obreras duermen en el panal (las viejas fuera de las celdas, colgando a lo largo de la vertical); Kaiser 1988" },
-  aprender: { donde: "tronco", fuente: "supuesto: aprende quieta y agarrada, como reposa (Seeley 2010: el enjambre se cuelga de ramas y troncos)" },
   comer: { donde: "tronco", fuente: "real: las abejas recogen la mielada de los pulgones de la corteza de los árboles, como Cinara en los pinos (miel de bosque): https://en.wikipedia.org/wiki/Honeydew_(secretion)" },
+  descansar: { donde: "tronco", fuente: "Seeley 2010, Honeybee Democracy: el enjambre reposa colgado de ramas y troncos" },
   bailar: { donde: "tronco", fuente: "von Frisch 1967, The Dance Language and Orientation of Bees: la danza se baila en una superficie vertical (el panal), y el ángulo de la carrera con la vertical es el de las flores con el sol" },
   vigilar: { donde: "aire", fuente: "Winston 1987: las guardianas vigilan y vuelan ante la entrada" },
-  polinizar: { donde: "aire", fuente: "Winston 1987: las pecoreadoras liban en las flores, posadas en ellas" },
   cargar: { donde: "aire", fuente: "Winston 1987: llevan néctar, polen y agua volando" },
+  puesto: { donde: "piso", fuente: "ficción, D34 (Berón 2026-12-09): «puede transformarse en su forma humana pequeña y entrar en las clases y demás pisos»; D1: los puestos rotan" },
+  clase: { donde: "piso", fuente: "ficción, D34: entra en las clases; el piso de clase es el aula del campus (T43, application/sitio-aula.ts)" },
 };
+
+/** Her form at each task: in the floors, human and small (D34); elsewhere, a bee at her size. */
+export const FORMA_ABEJA: Readonly<Record<TareaAbeja, "abeja" | "humana">> = Object.fromEntries(Object.entries(SITIO_ABEJA).map(([k, v]) => [k, v.donde === "piso" ? "humana" : "abeja"])) as Record<TareaAbeja, "abeja" | "humana">;
+
+/**
+ * HER POST (D1: «los puestos rotan en la jornada normal»; application/rotacion.ts rotates the 17 maestros among
+ * themselves): she is one more, with her own turn. In each of the three task blocks of the day (9–11, 12–14, 15–16)
+ * she goes to another of the hall's posts (`posts`: the glacier's are out of the hall), and each day to the next three:
+ * in a few days she has done them all. Undefined outside the task blocks or with no posts.
+ */
+export function puestoDeAbeja(dia: number, hour: number, posts: readonly number[]): number | undefined {
+  const h = ((hour % 24) + 24) % 24;
+  if (!posts.length || !taskBlock(h)) return undefined;
+  const bloque = h < 11 ? 0 : h < 14 ? 1 : 2;
+  const n = posts.length;
+  return posts[(((Math.floor(dia) * 3 + bloque) % n) + n) % n];
+}
+
+/**
+ * HER CLASS (D34: «entrar en las clases»; D1: everyone teaches, spells included): one day she teaches one of her spells
+ * in the classroom, the next she is a pupil with the maestros; she teaches them all by turns.
+ */
+export type ClaseAbeja = { readonly rol: "ensena"; readonly hechizo: Hechizo } | { readonly rol: "alumna" };
+export const CLASE_ABEJA = { fuente: "nuestro (T44): un día enseña y otro aprende, por turnos; D1 (Berón 2026-12-08): todos los integrantes enseñan, también los hechizos" } as const;
+export function claseDeAbeja(dia: number): ClaseAbeja {
+  const d = Math.floor(dia);
+  if (((d % 2) + 2) % 2 === 1) return { rol: "alumna" };
+  const n = HECHIZOS_ABEJA.length;
+  return { rol: "ensena", hechizo: HECHIZOS_ABEJA[(((d / 2) % n) + n) % n]! };
+}
 
 /**
  * Her trunk: the colossal tree nearest the hall's middle (whatever trees stand there: T37's), on its side towards the
@@ -116,13 +174,4 @@ export function paredDePanal(panal: { readonly x: number; readonly y: number; re
   const lado = i % 2 === 0 ? 1 : -1;
   const pasos = [2, 3, 1][Math.floor(i / 4) % 3]!;
   return { x: panal.x + lado * pasos * panal.paso, y: panal.y, z: panal.z + nz * panal.grosor, nx: 0, nz, superficie: "panal" };
-}
-
-/** What she does at an hour (her jornada once she knows all; a young bee's day before). */
-export const tramoAbeja = (a: AbejaMiembro, lecciones: readonly { readonly id: string }[], hour: number): TramoAbeja => tramoMiembro(a, lecciones, DIA_CRIA_ABEJA, JORNADA_ABEJA, hour);
-
-/** While she pollinates, which of `n` trees at this hour: her hours shared out among them. */
-export function arbolDePolinizar(hour: number, n: number): number {
-  const i = JORNADA_ABEJA.findIndex((t) => t.que === "polinizar");
-  return turnoEn(hour, JORNADA_ABEJA[i]!.desde, JORNADA_ABEJA[i + 1]!.desde, n);
 }

@@ -133,6 +133,12 @@ una del glaciar. Un turno de dos bloques en el mismo puesto (las piscinas, el co
 toma se queda en su piscina todo el día. Qué rota y cada cuánto es nuestro (licencia). Misiones dice quién lo dirige hoy;
 la lista de tareas, que rotan.
 
+**La abeja hechicera también** (T44, D34: «cumple una jornada»): nace sabiendo todas las tareas, así que en cada bloque de
+tareas va, en su forma humana pequeña, a otro de los puestos de la nave (`puestoDeAbeja`: cada bloque otro, cada día los
+tres siguientes; los del glaciar no), y se queda junto a la entrenadora y el encargado, en un sitio libre apartado de
+ellos y de los sitios de la jugadora (`sitioAbejaEnPuesto`, `abeja-jornada.test.ts`). Es una integrante más: no quita el
+turno a nadie ([pupa-abeja.md](pupa-abeja.md)).
+
 **A talla humana** (ficción: «en el sanctuary3 ya hay magia»): las salas son a la medida humana, así que al llegar a su
 puesto el encargado lanza su **hechizo de talla** (el del grimorio, T23: [grimorio.md](grimorio.md)) en el aire delante
 del piso del entrenamiento, se le ve encoger con su efecto a la talla que cabe por la puerta y bajo el techo de su sala

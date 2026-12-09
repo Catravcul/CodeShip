@@ -137,6 +137,8 @@ export class GrimorioJugadora {
       this.objetivo = this.objetivo === 1 ? GRANDE : 1;
       return this.objetivo > 1 ? `${N}: creces a la talla de los insectos (×${coma(GRANDE, 1)}, unos ${(ALTO_M * GRANDE).toFixed(0)} m)` : `${N}: vuelves a tu tamaño`;
     }
+    // T44: el hechizo con que los insectos gigantes toman la forma humana; ella ya la tiene.
+    if (m.tipo === "forma") return `${N}: ya tienes forma humana; es el hechizo con que los insectos gigantes toman la tuya para entrar en los pisos`;
     this.activos.poner(h.id, m);
     if (m.tipo === "revelar") {
       this.miraSeres = 0;

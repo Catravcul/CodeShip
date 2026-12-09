@@ -738,3 +738,31 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `look(3.14, 0.25)` (el centro desde la entrada); `putAt(9000, 0, 8600)`, `look(-2.2, 0.6)` (un cedro desde el lago);
   `setHour(16.2)` y, al minuto, el aula (`entrenamiento:aulas`).
 - **Procesos:** ninguno corriendo (vite 5219 parado).
+
+## Relevo 2026-12-09 — T44 abeja-hechicera (D34, PR #103)
+
+- **Rama / worktree:** `abeja-hechicera` en `../codeship-abeja-hechicera`, PR #103 hacia `integracion`, sin fusionar.
+- **Hecho:** la abeja colosal nace hechicera de nivel 3 (`domain/abeja-miembro.ts`: `NIVEL_ABEJA`, `HECHIZOS_ABEJA` =
+  los de `santuario: 3` del catálogo, 24; `grimorioDeAbeja`). La forma humana de los maestros (D7) es ya un hechizo del
+  catálogo (`magia/data/hechizos.ts` `FORMA_HUMANA`, efecto `forma`; `data/maestros.ts` lo reexporta; magnate: 30). Fuera
+  las lecciones (`data/abeja-lecciones.ts`, el botón «Enseñar a la abeja…», `Alumna`, `MaestrosPlan.abeja`, las `abe-*` de
+  `MAESTROS`). Su jornada (`JORNADA_ABEJA`) y dónde está (`application/abeja-jornada.ts` `JornadaAbeja`): como abeja en
+  panal, tronco y aire; en sus puestos (`puestoDeAbeja`, rotan cada bloque y cada día; `sitioAbejaEnPuesto`) y en la clase
+  (`aulaDeAbeja`, detrás de los 17 maestros; `claseDeAbeja`: enseña un hechizo o es alumna), en su forma humana pequeña
+  (`TALLA_ABEJA_HUMANA` 1,5 m): vuela delante del piso (`lejosDe`), lanza la forma humana bajando a la entrada y entra
+  andando; al salir, al revés. Dibujo `adapters/three/s3-abeja.ts` (abeja o insecto-humano, y el anillo del hechizo);
+  tarjeta `.s3-abeja-card` con su grimorio (botón naranja junto a ella, a 5 m en forma humana). Partidas con `lecciones`:
+  se leen y se descartan.
+- **Cambios mínimos fuera de lo mío:** `magia/data/hechizos.ts` (+ test, 30), `magia/domain/efectos.ts` (tipo `forma`),
+  `grimorio-jugadora.ts` (una línea), `ui/spell-icons.ts` (su icono), `ui/aerial.css`, `application/maestros.ts`,
+  `data/maestros.ts`, `s3-maestros.ts`, `s3-biome.ts`, `aerial-sanctuary.ts` (sin `alumna`; `abeja.saltar()` al saltar la
+  hora), `saves/domain/aerial-state.ts`, inventario §7b, PX-51 (`s3-bioma.mjs`, `presupuestos.mjs`, `casos.md`).
+- **PX-51:** 1/1 en local (la primera vez falló «los 17… dibujados» con 15 de 17: intermitente, no tocado; al repetir, bien).
+- **Para Berón:** ¿1,5 m le parece «pequeña»? En el aula, entre 17 maestros a 1,85 m, cuesta verla. Hoy no lanza sus
+  hechizos (salvo el de forma humana) ni sale de la montaña en su tiempo libre como los maestros.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/domain/abeja-miembro.test.ts
+  src/modules/aerial-sanctuary/application/abeja-jornada.test.ts src/modules/aerial-sanctuary/application/maestros.test.ts
+  src/modules/aerial-sanctuary/data/inventario.test.ts src/modules/magia`; en vivo `codeshipS3.abeja.abejas = [{ n: 1, nacido: 0 }]`,
+  `setHour(9.3)` (en su puesto) o `setHour(16.2)` (en el aula), `codeshipS3.abeja.vivas.last`; `putAt` junto a ella y el
+  botón naranja (Y «Abeja»).
+- **Procesos:** ninguno corriendo (vite 5222 parado).

@@ -1,9 +1,10 @@
 import { hash01 } from "@modules/fauna/domain/roam";
 import type { Defensas } from "@modules/fauna/domain/defensa";
 import { viaje, type Horario, type ModoTramo, type PuntoViaje, type Respiracion, type Velocidades, type Viaje } from "../domain/viajes";
-import { ANILLO_ANACONDA, LOBES, WATER_Y, lobeRadius } from "./site";
-import { GLOBE } from "./globo";
-import { AQUARIUM_AREA, type Instance, type TowerShape } from "./layout";
+import { ANILLO_ANACONDA, BASE, WATER_Y, onLand, orillas } from "./site";
+import { TRUNK_ROOT_Y, type Instance, type TowerShape } from "./layout";
+import { TRUNK_HALF } from "./paso";
+import { model } from "./catalog";
 import { landscape } from "./paisaje";
 import { VARADO, tabularBerg, toWorld, type BergPose } from "./iceberg";
 
@@ -11,9 +12,13 @@ import { VARADO, tabularBerg, toWorld, type BergPose } from "./iceberg";
  * THE JOURNEYS OF SANCTUARY 1'S ANIMALS (T28; Berón 2026-12-08, D6 and D10; docs/design/fauna.md §Viajes). The data,
  * each with its source and label (real or supuesto), and the ways (domain/viajes.ts moves along them):
  *
- * - The marine ones leave their home (the sea in the middle or the globe, down its nozzle) through an open channel
- *   between the caps, swim a whole lap of the anaconda's ring (`ANILLO_ANACONDA`, 314 m from the centre, ~2 km round)
- *   and come back: diving and coming up to breathe as their species does, and the ones that do, jumping.
+ * - The marine ones (T41, Berón 2026-12-09, D29: «quitases a los animales marinos del globo de agua y en su lugar se
+ *   paseen por las orillas de los casquetes e islas y que suban por el edificio-casa para llegar a la cima bajo el agua,
+ *   donde se colocaría su mejor comida») live by the caps' inner shores, never in the globe. Their journey: along the
+ *   inner shore, out through an open channel between the caps, along the outer shore, under a tree's base, up its
+ *   trunk's water to its top under the water, where their best food is (real for each species), and back the same
+ *   way: diving and coming up to breathe as their species does (at the top, in the hand of air under the roof), and the
+ *   ones that do, jumping (never under a roof).
  * - The land ones walk across their cap, the island and the next caps (swimming the channels, as all of them really
  *   can), swim to a tree-building's base, swim up its trunk of water (ficción: the sanctuary's magic water, as the
  *   people and the penguins do) and come out on its top, where their favourite food is left for them (real for each
@@ -85,10 +90,52 @@ export const VELOCIDADES: Readonly<Record<string, Velocidades & { readonly fuent
 
 /** How often a family goes, how long it eats up there: once a sanctuary day (an hour), eating four minutes (ours). */
 export const HORARIO_TIERRA = { cadaS: 3600, estanciaS: 240 } as const;
-/** The marine ones go round once a sanctuary day too (ours: «de vez en cuando»). */
-export const HORARIO_MAR = { cadaS: 3600 } as const;
+/** The marine ones go once a sanctuary day too (ours: «de vez en cuando»), and eat four minutes at the top (ours). */
+export const HORARIO_MAR = { cadaS: 3600, estanciaS: 240 } as const;
 /** The grounded iceberg's Adélies dive every quarter of an hour; its seals rest five minutes on the foot (ours). */
 export const HORARIO_ICEBERG = { cadaS: 900, estanciaS: 300 } as const;
+
+// ——— The marine ones: the shores and the top under the water (T41, D29) ———
+
+/**
+ * Each marine species' best food, left at the top of the trees under the water (Berón: «la cima bajo el agua, donde se
+ * colocaría su mejor comida»), real; by the catalogue's model, as `BUCEO`. Heaps of the catalogue (models/paisaje.ts,
+ * group `comida-favorita`), like the land ones' (T28).
+ */
+export const COMIDA_MARINA: Readonly<Record<string, ComidaFavorita>> = {
+  ballena: { que: "kril antártico", modelo: "comida-kril-enjambre", fuente: "real: las jorobadas del Antártico comen casi solo kril, Euphausia superba, y se juntan donde hay enjambres enormes (Nowacek et al. 2011, «Super-aggregations of krill and humpback whales in Wilhelmina Bay», PLoS ONE 6:e19173)" },
+  orca: { que: "austromerluza antártica", modelo: "comida-austromerluza", fuente: "real: las orcas del tipo C del Antártico comen peces, sobre todo austromerluza antártica, Dissostichus mawsoni (Pitman & Ensor 2003, «Three forms of killer whales in Antarctic waters», J Cetacean Res Manage 5:131)" },
+  delfin: { que: "peces y calamares", modelo: "comida-calamar", fuente: `real: el delfín mular come sobre todo peces y también calamares (${ADW("Tursiops truncatus")})` },
+  foca: { que: "peces de plata antárticos", modelo: "comida-banco-plata", fuente: "real: el pez de plata, Pleuragramma antarcticum, es su presa principal en verano (Plötz 1986, «Summer diet of Weddell seals in the eastern and southern Weddell Sea», Polar Biol 6:97)" },
+  morsa: { que: "almejas", modelo: "comida-almejas", fuente: "real: come sobre todo almejas del fondo (Mya, Serripes, Macoma) y les sorbe el pie y los sifones (Fay 1982, North American Fauna 74)" },
+};
+
+/**
+ * How far off the ice each one swims along the shores, m (ours: the small ones close in, the big ones further out,
+ * where it is deeper; the whales and the orcas never closer than a body length and a half).
+ */
+export const ORILLA_M: Readonly<Record<string, number>> = { ballena: 24, orca: 16, delfin: 12, foca: 6, morsa: 6 };
+
+/**
+ * The top under the water (T41): a tree's trunk is water up to half a metre under its roof (layout.ts: `trunkTop`), so
+ * its top is a room of water 30 m across under the roof (and the crown, where there is one). The food hangs `comida` m
+ * under the surface; the feeding zone is the top `honda` m; they breathe at the surface, in the hand of air under the
+ * roof (real: a whale breathes with only its blowhole out). Ours.
+ */
+export const CIMA_AGUA = { bajoTecho: 0.5, comida: 7, honda: 14 } as const;
+
+/** The water's surface at a tree's top (its trunk's water's top). */
+export const superficieCima = (t: TowerShape): number => (t.column ?? t.rootHeight) - CIMA_AGUA.bajoTecho;
+
+/**
+ * Where a marine species eats at a tree's top: its own spot in the top's water, by its place among the tree's marine
+ * visitors (`n`), as far out as its body (`largo`, m) lets it stay inside the trunk. Its food hangs right under it.
+ */
+export function sitioCimaMar(t: TowerShape, i: number, n: number, largo: number): { x: number; y: number; z: number } {
+  const r = n > 1 ? Math.max(0, Math.min(6, TRUNK_HALF - 1 - largo / 2)) : 0;
+  const a = Math.PI / 4 + (i * 2 * Math.PI) / Math.max(1, n);
+  return { x: t.x + Math.cos(a) * r, y: superficieCima(t) - CIMA_AGUA.comida, z: t.z + Math.sin(a) * r };
+}
 
 // ——— Mothers defend their young (D10) ———
 
@@ -126,7 +173,7 @@ export const SIN_DEFENSA = ["ArcticHare", "Reindeer", "Seal", "Orca"] as const;
 
 // ——— The ways ———
 
-const land = (x: number, z: number, m = 0) => LOBES.some((l, i) => l.r > 0 && Math.hypot(x - l.x, z - l.z) < lobeRadius(l, i, x, z) + m);
+const land = onLand;
 const deg = (r: number) => (r * 180) / Math.PI;
 const rad = (d: number) => (d * Math.PI) / 180;
 const norm = (d: number) => ((d % 360) + 360) % 360;
@@ -154,31 +201,77 @@ export const CANALES: readonly number[] = (() => {
 /** The nearest channel to an angle, degrees. */
 const canalDe = (a: number) => CANALES.reduce((b, c) => (Math.abs(turn(a, c)) < Math.abs(turn(a, b)) ? c : b), CANALES[0] ?? 0);
 
+/** The shores every half degree, worked out once (site.ts orillas). */
+const ORILLAS = new Map<number, ReturnType<typeof orillas>>();
+const orillasA = (a: number) => {
+  const k = norm(Math.round(a * 2) / 2);
+  if (!ORILLAS.has(k)) ORILLAS.set(k, orillas(k));
+  return ORILLAS.get(k);
+};
+
 /**
- * A marine family's loop: from its home (in the sea, or up in the globe, down its nozzle's axis first) out through the
- * nearest channel to the ring, a whole lap round it (one way or the other, by `sentido`), and back home. Under way it
- * cruises `hondo` m deep; the breathing brings it up (domain/viajes.ts respirar).
+ * The shore line at angle `a` (degrees): `off` m off the inner shore (inside) or off the outer one (outside), keeping
+ * clear of the shore's bumps two degrees either side; undefined over a channel.
  */
-export function rutaMar(home: { x: number; y: number; z: number }, hondo: number, sentido: 1 | -1, enGlobo: boolean): PuntoViaje[] {
-  const R = ANILLO_ANACONDA;
+function orillaEn(a: number, off: number, fuera: boolean): number | undefined {
+  let r: number | undefined;
+  for (let d = -2; d <= 2; d += 0.5) {
+    const o = orillasA(a + d);
+    if (o) r = r === undefined ? (fuera ? o.fuera : o.dentro) : fuera ? Math.max(r, o.fuera) : Math.min(r, o.dentro);
+  }
+  return r === undefined ? undefined : fuera ? r + off : r - off;
+}
+
+/**
+ * A marine family's way to a tree's top (T41, D29): from its home by the inner shore along it (a body's length off the
+ * ice, `off`) round to the open channel nearest the tree, out along the channel, along the outer shore to the tree's
+ * angle, out to its base, down under its hull to its trunk's root, up the trunk's water and to its spot at the top under
+ * the water (`comer`). Over a channel's mouth it keeps its line across. Under way it cruises `hondo` m deep; the
+ * breathing brings it up (domain/viajes.ts respirar). `alto`: its body's height, to pass under the hull.
+ */
+export function rutaOrillas(home: { x: number; y: number; z: number }, t: TowerShape, comer: { x: number; y: number; z: number }, off: number, hondo: number, alto: number): PuntoViaje[] {
   const y = WATER_Y - hondo;
   const pts: PuntoViaje[] = [{ ...home }];
-  const out = enGlobo ? { x: GLOBE.x, z: GLOBE.z } : home;
-  if (enGlobo) {
-    pts.push({ x: GLOBE.x, y: home.y, z: GLOBE.z, modo: "nadar" });
-    pts.push({ x: GLOBE.x, y, z: GLOBE.z, modo: "nadar" });
+  const a0 = norm(deg(Math.atan2(home.z, home.x)));
+  const aT = anguloDe(t);
+  const c = canalDe(aT);
+  const nadar = (r: number, a: number): PuntoViaje => ({ x: Math.cos(rad(a)) * r, y, z: Math.sin(rad(a)) * r, modo: "nadar" });
+  // Along the inner shore to the channel, the short way round.
+  const giro = turn(a0, c);
+  let lastR = Math.hypot(home.x, home.z);
+  for (let k = 1; k <= Math.ceil(Math.abs(giro)); k++) {
+    const a = a0 + Math.sign(giro) * Math.min(Math.abs(giro), k);
+    lastR = orillaEn(a, off, false) ?? lastR;
+    pts.push(nadar(lastR, a));
   }
-  const c = canalDe(deg(Math.atan2(out.z - R.z, out.x - R.x)));
-  const ray = (r: number, a = c) => ({ x: R.x + r * Math.cos(rad(a)), y, z: R.z + r * Math.sin(rad(a)), modo: "nadar" as ModoTramo });
-  // Into the channel where it is still well inside the caps, out along it to the ring.
-  pts.push(ray(120), ray(R.r));
-  for (let k = 3; k < 360; k += 3) pts.push(ray(R.r, c + sentido * k));
-  pts.push(ray(R.r), ray(120));
-  if (enGlobo) {
-    pts.push({ x: GLOBE.x, y, z: GLOBE.z, modo: "nadar" });
-    pts.push({ x: GLOBE.x, y: home.y, z: GLOBE.z, modo: "nadar" });
+  // Out along the channel to the outer shores' line.
+  const fueraDe = (a: number) => orillaEn(a, off, true);
+  const lado = Math.sign(turn(c, aT)) || 1;
+  let r1 = fueraDe(c + lado * 6) ?? fueraDe(c - lado * 6) ?? ANILLO_ANACONDA.r - ANILLO_ANACONDA.ancho / 2;
+  for (let r = lastR + 4; r < r1; r += 4) pts.push(nadar(r, c));
+  pts.push(nadar(r1, c));
+  // Along the outer shore to the tree's angle.
+  const ida = turn(c, aT);
+  for (let k = 1; k <= Math.ceil(Math.abs(ida)); k++) {
+    const a = c + Math.sign(ida) * Math.min(Math.abs(ida), k);
+    r1 = fueraDe(a) ?? r1;
+    pts.push(nadar(r1, a));
   }
-  pts.push({ ...home, modo: "nadar" });
+  // Out to its base, down under the hull, to the trunk's axis and up its water to the top.
+  const last = pts[pts.length - 1]!;
+  const H = (t.base.x1 - t.base.x0) / 2;
+  const dx = t.x - last.x;
+  const dz = t.z - last.z;
+  const d = Math.hypot(dx, dz);
+  const borde = Math.max(0, d - H * Math.SQRT2 - 6);
+  const n = Math.max(1, Math.ceil(borde / 8));
+  for (let k = 1; k <= n; k++) pts.push({ x: last.x + (dx * borde * k) / (n * d), y, z: last.z + (dz * borde * k) / (n * d), modo: "nadar" });
+  const bajo = Math.min(TRUNK_ROOT_Y + 2, -BASE.hull - alto / 2 - 2);
+  const p = pts[pts.length - 1]!;
+  pts.push({ x: p.x, y: bajo, z: p.z, modo: "subir" });
+  pts.push({ x: t.x, y: bajo, z: t.z, modo: "subir" });
+  pts.push({ x: t.x, y: comer.y - 3, z: t.z, modo: "subir" });
+  pts.push({ ...comer, modo: "subir" });
   return pts;
 }
 
@@ -323,11 +416,16 @@ export interface PlanViaje {
   readonly puesto: number;
   readonly buceo?: BuceoEspecie;
   readonly comida?: ComidaFavorita;
+  /** T41, the marine ones: the water's surface at the top of each way's tree, where they come up to breathe. */
+  readonly superficie?: readonly number[];
+  /** T41: each way's tree's trunk axis (how far round the food the family fits). */
+  readonly ejes?: readonly { readonly x: number; readonly z: number }[];
 }
 
 /** The food left on each tree's top: one heap per species that goes there, at its spot. */
 export function comederos(towers: readonly TowerShape[], animals: readonly Instance[]): { readonly model: string; readonly x: number; readonly y: number; readonly z: number; readonly rot: number; readonly name: string; readonly area: string }[] {
   const visitas = visitantes(towers, animals);
+  const marinos = visitantesMar(towers, animals);
   const out: { model: string; x: number; y: number; z: number; rot: number; name: string; area: string }[] = [];
   for (const t of towers) {
     const sp = visitas.get(t.id) ?? [];
@@ -336,8 +434,44 @@ export function comederos(towers: readonly TowerShape[], animals: readonly Insta
       const p = sitioCima(t, i, sp.length);
       out.push({ model: c.modelo, ...p, rot: i, name: `Comida favorita: ${c.que}`, area: `${t.id}:techo` });
     });
+    // T41: the marine ones' best food, hanging in the water at the top, right under where each eats.
+    const mar = marinos.get(t.id) ?? [];
+    mar.forEach((m, i) => {
+      const c = COMIDA_MARINA[m]!;
+      const p = sitioCimaMar(t, i, mar.length, largoMar(m));
+      // Under its belly: its body's half height and half a metre more, the heap's height under that.
+      const y = p.y - model(m).size.y / 2 - 0.5 - model(c.modelo).size.y;
+      out.push({ model: c.modelo, x: p.x, y, z: p.z, rot: i, name: `Mejor comida de ${model(m).label.toLowerCase()}: ${c.que}`, area: `${t.id}:tronco` });
+    });
   }
   return out;
+}
+
+/** The longest grown body of a marine species, m (the catalogue's model: the families' adults are its size). */
+const largoMar = (m: string) => model(m).size.z;
+
+/** The marine families: by model, home and area (the dolphins' pods too), not the grounded iceberg's. */
+function familiasMar(animals: readonly Instance[]): Map<string, Instance[]> {
+  const mar = new Map<string, Instance[]>();
+  for (const it of animals) {
+    if (!it.wander || it.wander.climb || !COMIDA_MARINA[it.model] || it.area !== "mar" || /iceberg/.test(it.name ?? "")) continue;
+    const k = `${it.model}|${it.wander.x.toFixed(1)}|${it.wander.z.toFixed(1)}`;
+    mar.set(k, [...(mar.get(k) ?? []), it]);
+  }
+  return mar;
+}
+
+/** Each tree's visiting marine species, in a fixed order. */
+function visitantesMar(towers: readonly TowerShape[], animals: readonly Instance[]): Map<string, string[]> {
+  const v = new Map<string, string[]>();
+  for (const [k, xs] of familiasMar(animals))
+    for (const id of torresDe(xs[0]!.wander!, towers)) {
+      const list = v.get(id) ?? [];
+      const m = k.split("|")[0]!;
+      if (!list.includes(m)) v.set(id, [...list, m]);
+    }
+  for (const list of v.values()) list.sort();
+  return v;
 }
 
 /** The land families: by species and nest (the centre of their territory). */
@@ -388,23 +522,27 @@ export function planViajes(instances: readonly Instance[], towers: readonly Towe
     const orden = [...xs].sort((a, b) => (a.life!.mother === undefined ? 0 : 1) - (b.life!.mother === undefined ? 0 : 1));
     orden.forEach((it, i) => plan.set(it, { tipo: "tierra", rutas, destinos: ids.map((id) => byId.get(id)!.building), horario, retraso: (i * 3) / Math.max(0.3, v.andar), puesto: i, comida: COMIDA_FAVORITA[sp]! }));
   }
-  // The marine families (and the dolphins' pods): one loop each, half one way round and half the other.
-  const mar = new Map<string, Instance[]>();
-  for (const it of instances) {
-    if (!it.wander || it.wander.climb || !BUCEO[it.model] || (it.area !== "mar" && it.area !== AQUARIUM_AREA) || /iceberg/.test(it.name ?? "")) continue;
-    const k = `${it.model}|${it.wander.x.toFixed(1)}|${it.wander.z.toFixed(1)}|${it.area}`;
-    mar.set(k, [...(mar.get(k) ?? []), it]);
-  }
-  for (const [k, xs] of mar) {
-    const b = BUCEO[xs[0]!.model]!;
+  // The marine families (and the dolphins' pods, T41): by the shores to two trees' tops under the water, in turns.
+  const visitasMar = visitantesMar(towers, instances);
+  for (const [k, xs] of familiasMar(instances)) {
+    const m = xs[0]!.model;
+    const b = BUCEO[m]!;
     const w = xs[0]!.wander!;
-    const enGlobo = xs[0]!.area === AQUARIUM_AREA;
     const seed = Math.round(Math.abs(w.x * 13 + w.z * 7)) + k.length;
-    const home = { x: w.x, y: enGlobo ? xs[0]!.y : WATER_Y - b.hondoM, z: w.z };
-    const r = viaje(rutaMar(home, b.hondoM, hash01(seed, 1) < 0.5 ? 1 : -1, enGlobo), { andar: b.crucero, nadar: b.crucero, subir: b.crucero, volar: b.crucero });
-    const horario = { cadaS: Math.max(HORARIO_MAR.cadaS, r.duracion + 120), estanciaS: 0, vuelve: false, desfaseS: Math.floor(hash01(seed, 2) * HORARIO_MAR.cadaS) };
+    const home = { x: w.x, y: WATER_Y - b.hondoM, z: w.z };
+    const ids = torresDe(w, towers);
+    const d = model(m).size;
+    const rutas = ids.map((id) => {
+      const t = byId.get(id)!;
+      const list = visitasMar.get(id)!;
+      return viaje(rutaOrillas(home, t, sitioCimaMar(t, list.indexOf(m), list.length, d.z), ORILLA_M[m] ?? 10, b.hondoM, d.y), { andar: b.crucero, nadar: b.crucero, subir: b.crucero, volar: b.crucero });
+    });
+    const largo = Math.max(...rutas.map((r) => r.duracion));
+    const horario = { cadaS: Math.max(HORARIO_MAR.cadaS, 2 * largo + HORARIO_MAR.estanciaS + 120), estanciaS: HORARIO_MAR.estanciaS, vuelve: true, desfaseS: Math.floor(hash01(seed, 2) * HORARIO_MAR.cadaS) };
     const orden = [...xs].sort((a, c) => (a.life?.mother === undefined ? 0 : 1) - (c.life?.mother === undefined ? 0 : 1));
-    orden.forEach((it, i) => plan.set(it, { tipo: "mar", rutas: [r], destinos: ["el gran círculo"], horario, retraso: (i * 8) / b.crucero, puesto: i, buceo: b }));
+    const superficie = ids.map((id) => superficieCima(byId.get(id)!));
+    const ejes = ids.map((id) => ({ x: byId.get(id)!.x, z: byId.get(id)!.z }));
+    orden.forEach((it, i) => plan.set(it, { tipo: "mar", rutas, destinos: ids.map((id) => byId.get(id)!.building), horario, retraso: (i * 8) / b.crucero, puesto: i, buceo: b, comida: COMIDA_MARINA[m]!, superficie, ejes }));
   }
   // The grounded iceberg: its Adélies dive in threes, its seals in the water haul out.
   const at = varadoPose();

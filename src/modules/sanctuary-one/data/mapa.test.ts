@@ -3,6 +3,7 @@ import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
 import { WalkIndex } from "./walk-index";
 import { describe, expect, it } from "vitest";
 import { AQUARIUM_AREA, buildS1Layout, embryoBox } from "./layout";
+import { model } from "./catalog";
 import { ANILLO_ANACONDA, BASE, CAPS_OUT, LOBES, NESTS, SEA, TOWERS, WATER_Y, capOf, lobeRadius } from "./site";
 import { ESFERA, GLOBE, GLOBE_CELL, NECK_R, buildGlobe, cuerpoEsfera, globeDepth, globeTopAt, layerBoxes } from "./globo";
 import { TRUNK_HALF } from "./paso";
@@ -152,11 +153,9 @@ describe("el mapa en anillos", () => {
       const parts = [...t.floors.map((f) => ({ ...f.rect, y0: f.y - 1, y1: f.y + 8 })), ...t.tips.map((f) => ({ ...f.rect, y0: f.y - 1, y1: f.y + 8 })), { ...t.base, y0: -3, y1: t.rootHeight }];
       for (const l of G.layers) for (const b of layerBoxes(l)) for (const p of parts) expect(p.x1 > b.x0 && p.x0 < b.x1 && p.z1 > b.z0 && p.z0 < b.z1 && p.y1 > l.y0 && p.y0 < l.y1, t.id).toBe(false);
     }
-    // The egg hangs in water (globo.test.ts checks it whole); the whales above the sleeping octopus.
+    // The egg hangs in water (globo.test.ts checks it whole).
     const wet = (x: number, y: number, z: number) => G.layers.some((l) => l.y0 <= y && l.y1 > y && l.cells.has(`${Math.floor(x / GLOBE_CELL)},${Math.floor(z / GLOBE_CELL)}`));
     expect(wet(G.huevo.x, G.huevo.y, G.huevo.z)).toBe(true);
-    expect(G.ballenasY).toBeGreaterThan(G.huevo.y + (RECIEN_NACIDO_M * EGG.length) / 2);
-    expect(wet(G.x, G.ballenasY, G.z)).toBe(true);
   });
 
   it("el agua del globo son sus celdas, capa a capa (se nada en ella desde el mar hasta arriba)", () => {
@@ -196,21 +195,15 @@ describe("el mapa en anillos", () => {
     expect(span(300)).toBeGreaterThan(wide);
   });
 
-  it("las ballenas, delfines y focas viven en el mar y en el globo, dentro del agua y sin atravesar el embrión", () => {
-    const e = embryoBox();
-    const up = NESTS.filter((n) => n.y !== undefined);
-    expect(up.some((n) => n.species === "Whale")).toBe(true);
-    expect(GLOBE.ballenasY).toBeGreaterThan(e.y1);
+  it("ningún animal vive en el globo: es solo del pulpo dormido, de su huevo y de la cabeza de la anaconda, de uno en uno (T41, D29)", () => {
     const water = L.world.waters.filter((w) => w.area === AQUARIUM_AREA);
     const wet = (x: number, y: number, z: number) => water.some((w) => w.yBottom <= y && w.yTop > y && x >= w.x0 && x <= w.x1 && z >= w.z0 && z <= w.z1);
-    const inside = L.instances.filter((i) => i.area === AQUARIUM_AREA || (i.y > 5 && NESTS.some((n) => n.y !== undefined && Math.abs(n.y - i.y) < 6)));
-    expect(inside.some((i) => i.model === "ballena")).toBe(true);
-    expect(inside.some((i) => i.model === "delfin")).toBe(true);
-    for (const i of inside) {
-      expect(wet(i.x, i.y, i.z), i.name).toBe(true);
-      expect(i.y > e.y1 || i.y < e.y0 || i.x > e.x1 || i.x < e.x0 || i.z > e.z1 || i.z < e.z0, i.name).toBe(true);
+    const animales = L.instances.filter((i) => model(i.model).category === "animal");
+    expect(animales.length).toBeGreaterThan(50);
+    for (const i of animales) {
+      expect(i.area, i.name).not.toBe(AQUARIUM_AREA);
+      expect(wet(i.x, i.y, i.z), i.name).toBe(false);
     }
-    expect(inside.some((i) => i.wander?.climb && i.wander.climb.y1 > 40)).toBe(true);
   });
   it("la luz del globo entra por su piel: bajo el mar, por la superficie; dentro del globo, por su lado más cercano (Berón 2026-11-22)", () => {
     // In the sea, the deeper the darker, whatever is above (the column of the nozzle does not darken the sea).

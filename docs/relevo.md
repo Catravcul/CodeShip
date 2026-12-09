@@ -499,6 +499,26 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 
 
+## Relevo 2026-12-09 — T41 marinos-orillas (D29, PR #102)
+
+- **Rama / worktree:** `marinos-orillas` en `../codeship-marinos-orillas`, PR #102 hacia `integracion`, sin fusionar.
+- **Hecho:** ningún animal vive en el globo (`aquarium` sin animales; «El globo de agua»); los marinos viven junto a la
+  orilla de dentro (`NESTS` con `shore`, `DELFINES`; `orillas`/`junto` en `site.ts`), fuera del pie del globo; su viaje
+  (`rutaOrillas`): orilla de dentro → canal → orilla de fuera → bajo el casco (−10 m) → eje del tronco → la cima bajo el
+  agua (`CIMA_AGUA`, `sitioCimaMar`), con su mejor comida real (`COMIDA_MARINA`, 5 modelos `comida-*` nuevos); en la
+  cima respiran bajo el techo (`superficie`, `ejes` en `PlanViaje`) y la familia come en corro o una encima de otra.
+  Detalle: [santuario1.md](design/santuario1.md) (lista del 2026-12-09, noche).
+- **Cambios mínimos fuera de lo mío:** dos textos «globo de las ballenas» → «globo de agua» (`ui/settings-panel.ts`,
+  `ui/loading-pictures.ts`). No tocados: `globo.ts` (`GLOBE.ballenasY` queda sin uso), `anaconda.ts`, `s1-pulpo*`.
+- **Sueltos:** las figuras suben el tronco en horizontal (sin cabeceo en `AnimalHerd.pose`/pool); por la orilla de fuera
+  pasan junto al costado sumergido de la anaconda (160 m de grueso, ocupa el anillo); las orcas siguen cazando focas
+  cerca de casa (rangeM 80: la de 285° tiene focas a 300°).
+- **Cómo seguir:** `npx vitest run src/modules/sanctuary-one/data/viajes.test.ts src/modules/sanctuary-one/data/mapa.test.ts src/modules/sanctuary-one/application/wildlife.test.ts`;
+  en vivo, `codeshipS1.viajes` (plan de cada animal: `superficie`, `destinos`) y para ver una cima: `codeshipS1.wildT =
+  desfaseS + cadaS·n + retraso + rutas[0].duracion + 60` y poner a Doménica en el tronco (`area: "<id>:tronco"`,
+  `motion: "agua"`) a la altura de `superficie − 7`.
+- **Procesos:** ninguno corriendo (vite de 5221 parado).
+
 ## Relevo 2026-12-09 — T40 anaconda-esfera (D28–D30, PR #100)
 
 - **Hecho:** globo esfera de 560 m (`ESFERA`, `cuerpoEsfera`; boquilla `NECK_R` 0,7 mantos), sin tocar los árboles

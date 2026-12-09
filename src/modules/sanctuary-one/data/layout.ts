@@ -3,10 +3,10 @@ import { carpetStations, STATION_PAD, type CarpetStation } from "./alfombras";
 import { ORCHARD_BRANCH, TRUNK_HALF } from "./paso";
 import type { Floor, Rect, Solid, Water, WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { wallWithGaps } from "@modules/aerial-sanctuary/domain/walk";
-import { BASE, CAP_NAME, LOBES, MAP_HALF, NESTS, SEA, onMovedCap, SPECIES_MODEL, STAFF, TOWERS, WATER_Y, capOf, isLand, lobeRadius, type TowerSpec } from "./site";
+import { BASE, CAP_NAME, DELFINES, LOBES, MAP_HALF, NESTS, SEA, junto, onMovedCap, SPECIES_MODEL, STAFF, TOWERS, WATER_Y, capOf, isLand, lobeRadius, type TowerSpec } from "./site";
 import { FLOOR_PLANS, type FloorPlan } from "./floors";
 import { FLOOR_SIZE } from "./floors/kit";
-import { GLOBE, globeCell, globeTopAt, layerBoxes } from "./globo";
+import { GLOBE, layerBoxes } from "./globo";
 import { EGG } from "../domain/pulpo";
 import { RING } from "./floors/kit";
 import { bedTip, orchardTip } from "./floors/puntas";
@@ -859,43 +859,27 @@ export function embryoBox(): Solid {
   return { x0: g.x - w, x1: g.x + w, z0: g.z - w, z1: g.z + w, y0: g.y - h, y1: g.y + h };
 }
 
-/** How far out from the globe's axis its water reaches at height y, all four ways, m. */
-function globeReach(y: number): number {
-  const G = GLOBE;
-  const inside = (x: number, z: number) => (globeTopAt(x, z) ?? -Infinity) > y + 3 && G.layers.some((l) => l.y0 <= y && l.y1 > y && l.cells.has(globeCell(x, z).join(",")));
-  let r = 0;
-  for (let d = 4; d < 400; d += 4) if ([0, 1, 2, 3].every((k) => inside(G.x + Math.cos((k * Math.PI) / 2) * d, G.z + Math.sin((k * Math.PI) / 2) * d))) r = d;
-  return r;
-}
-
 /**
- * The whales' globe (data/globo.ts): its water layer by layer (boxes of its cells; one swims in it like in a trunk,
- * up from the sea), the embryo in its belly, its area, and who lives up there besides its whales (NESTS): a pod of
- * dolphins under the embryo, and dolphins and seals going up and down its nozzle between the sea and the belly. Ours.
+ * The globe (data/globo.ts): its water layer by layer (boxes of its cells; one swims in it like in a trunk, up from the
+ * sea) and its area. T41 (Berón 2026-12-09, D29: «quitases a los animales marinos del globo de agua»): no animal lives
+ * in it any more; it is only for the octopus asleep, its egg or the anaconda's head, one at a time (T40). The marine
+ * ones live in the sea by the shores (site.ts NESTS, DELFINES).
  */
 function aquarium(b: Built): void {
   const G = GLOBE;
   for (const l of G.layers) layerBoxes(l).forEach((q, n) => b.waters.push({ id: `${AQUARIUM_AREA}-${l.y0}-${n}`, ...q, yBottom: l.y0, yTop: l.y1, area: AQUARIUM_AREA }));
-  b.areas.push({ id: AQUARIUM_AREA, label: "El globo de las ballenas", desc: `Una masa de agua que nace del mar entre los casquetes (6/10 de él), se estrecha en su boquilla y se abre en una esfera de ${Math.round(2 * G.radio)} m de ancho: de uno en uno, duerme en ella el pulpo gigante, cuelga un huevo de pulpo o asoma la cabeza la anaconda; y viven las ballenas, los delfines y las focas`, x: G.x, y: G.centroY, z: G.z, detail: "completo" });
-  const e = embryoBox();
-  const reachAt = globeReach;
-  const podY = Math.max(G.layers[0]!.y1, e.y0 - 20);
-  const podR = Math.max(16, (reachAt(podY) - Math.hypot(G.huevo.x - G.x, G.huevo.z - G.z)) * 0.6);
-  for (let i = 0; i < 8; i++) {
-    const p = scatter(i, Math.min(30, podR));
-    place(b, "delfin", G.huevo.x + p.x, podY, G.huevo.z + p.z, i * 1.3, AQUARIUM_AREA, {}, 1, `Delfín ${i + 1}`, false);
-    wanders(b, "delfin", { x: G.huevo.x, z: G.huevo.z, r: podR, speed: 2.4, seed: b.instances.length * 13 + i });
-  }
-  // Up and down the nozzle, round its axis.
-  (["delfin", "delfin", "foca", "foca"] as const).forEach((id, i) => {
-    place(b, id, G.x, 2 + i * 10, G.z, i, AQUARIUM_AREA, {}, 1, id === "delfin" ? `Delfín de la boquilla ${i + 1}` : `Foca de la boquilla ${i - 1}`, false);
-    wanders(b, id, { x: G.x, z: G.z, r: 6, speed: id === "delfin" ? 2 : 1.2, seed: b.instances.length * 19 + i, climb: { y0: WATER_Y - 2, y1: e.y0 - 10 } });
-  });
-  // A pod of dolphins round the sea too.
-  for (let i = 0; i < 6; i++) {
-    const p = scatter(i, 30);
-    place(b, "delfin", SEA.x + 60 + p.x, WATER_Y - 0.6, SEA.z + p.z, i, "mar", {}, 1, `Delfín del mar ${i + 1}`, false);
-    wanders(b, "delfin", { x: SEA.x, z: SEA.z, r: 95, speed: 2.4, seed: b.instances.length * 23 + i });
+  b.areas.push({ id: AQUARIUM_AREA, label: "El globo de agua", desc: `Una masa de agua que nace del mar entre los casquetes, se estrecha en su boquilla y se abre en una esfera de ${Math.round(2 * G.radio)} m de ancho: de uno en uno, duerme en ella el pulpo gigante, cuelga un huevo de pulpo o asoma la cabeza la anaconda`, x: G.x, y: G.centroY, z: G.z, detail: "completo" });
+}
+
+/** The dolphins' pods by the inner shores (site.ts DELFINES): at the surface, wandering their stretch of shore. */
+function dolphins(b: Built): void {
+  for (const p of DELFINES) {
+    const c = junto(p.deg, p.off);
+    for (let i = 0; i < p.n; i++) {
+      const q = scatter(i, 6);
+      place(b, "delfin", c.x + q.x, WATER_Y - 0.6, c.z + q.z, i, "mar", {}, 1, `${p.name} ${i + 1}`, false);
+      wanders(b, "delfin", { x: c.x, z: c.z, r: 6, speed: 2.4, seed: b.instances.length * 23 + i });
+    }
   }
 }
 
@@ -953,8 +937,9 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
     const big = ls.reduce((a, l) => (l.r > a.r ? l : a));
     b.areas.push({ id: `${ls.some(isLand) ? "tierra" : "hielo"}:${cap}`, label: CAP_NAME[cap] ?? cap, desc: ls.map((l) => l.name.split(":")[1]!.replace(/_/g, " ")).join(", "), x: big.x, y: 0, z: big.z, detail: "vacio" });
   }
-  b.areas.push({ id: "mar", label: "El mar de las ballenas", desc: "El mar abierto del centro: ballenas, orcas, delfines, focas y morsas", x: SEA.x, y: WATER_Y, z: SEA.z, detail: "completo" });
+  b.areas.push({ id: "mar", label: "El mar de las ballenas", desc: "El mar abierto: bajo el globo en el centro y, junto a las orillas de los casquetes y la isla, ballenas, orcas, delfines, focas y morsas", x: SEA.x, y: WATER_Y, z: SEA.z, detail: "completo" });
   aquarium(b);
+  dolphins(b);
   for (const t of towers) buildTower(b, t, k);
   cutTrunkHoles(b);
   const carpets = stationsOf(b);
@@ -1001,16 +986,11 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
     const first = b.instances.length;
     for (let i = 0; i < qty; i++) {
       const life = lifeOf(n.species, i, qty, first);
-      // Up in the globe: over the egg, as wide as its water lets them (T27: its shape is a choice, globo.ts).
-      const up = n.y !== undefined;
-      const y = up ? GLOBE.ballenasY : n.marine ? (d.shape === "cetaceo" ? WATER_Y - d.size.y * life.scale * 0.55 : WATER_Y - d.size.y * life.scale * 0.4) : 0;
-      const nr = up ? Math.min(n.radius, globeReach(GLOBE.ballenasY) * 0.5) : n.radius;
-      const nx = up ? GLOBE.x : n.x;
-      const nz = up ? GLOBE.z : n.z;
-      const q = scatter(i, nr);
-      place(b, id, nx + q.x, y, nz + q.z, i * 1.7, up ? AQUARIUM_AREA : n.marine ? "mar" : "fauna", {}, 1, life.name, false);
+      const y = n.marine ? (d.shape === "cetaceo" ? WATER_Y - d.size.y * life.scale * 0.55 : WATER_Y - d.size.y * life.scale * 0.4) : 0;
+      const q = scatter(i, n.radius);
+      place(b, id, n.x + q.x, y, n.z + q.z, i * 1.7, n.marine ? "mar" : "fauna", {}, 1, life.name, false);
       aged(b, id, life);
-      wanders(b, id, { x: nx, z: nz, r: nr, speed: (SPEED[d.shape] ?? 0.8) * Math.sqrt(life.scale), seed: b.instances.length * 31 + 7 });
+      wanders(b, id, { x: n.x, z: n.z, r: n.radius, speed: (SPEED[d.shape] ?? 0.8) * Math.sqrt(life.scale), seed: b.instances.length * 31 + 7 });
     }
   }
   // Snow petrels: one colony (no nest in Cold Sanctuary's list: it is ours) on the wild northern cap.

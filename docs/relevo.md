@@ -499,7 +499,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 
 
-## Relevo 2026-12-09 — T40 anaconda-esfera (D28–D30)
+## Relevo 2026-12-09 — T40 anaconda-esfera (D28–D30, PR #100)
 
 - **Hecho:** globo esfera de 560 m (`ESFERA`, `cuerpoEsfera`; boquilla `NECK_R` 0,7 mantos), sin tocar los árboles
   (`mapa.test.ts`, también con escala 1,5); pulpo dormido enroscado (`dormidoEnAgua`, `enroscarse` en la librería;

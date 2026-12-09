@@ -106,7 +106,8 @@ async function post(j, n, title, who, label) {
   await goPost(j, n, title);
   await j.showPanel(".s3-ui .cm-who");
   const card = (await j.texts(".s3-ui .cab-machine:not(.hidden) .cm-who"))[0] ?? "";
-  j.check(`${title}: la tarjeta dice quién da el reto: ${who}, de turno`, new RegExp(`${who}, de turno`).test(card) && !/camino/.test(card), card);
+  // Since T26 (maestros libres) the posts rotate: an insect master and a trainer may lead it today, not always ${who}.
+  j.check(`${title}: la tarjeta dice quién da el reto (${who} u hoy quien rote), de turno`, (new RegExp(`${who}, de turno`).test(card) || /Hoy lo dirigen .+, de turno/.test(card)) && !/camino/.test(card), card);
   await j.tap('.s3-ui .cab-machine:not(.hidden) [data-act="reto"]', `Empezar el reto: ${title}`);
   await watch(p);
   await j.waitDuel();

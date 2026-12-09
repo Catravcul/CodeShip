@@ -499,7 +499,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 
 
-## Relevo 2026-12-09 — T39 globo-cabeza-pulpo (D25–D27, PR #PRNUM)
+## Relevo 2026-12-09 — T39 globo-cabeza-pulpo (D25–D27, PR #92)
 
 - **Hecho:** el globo del 1 es una cabeza de pulpo sin brazos (`cuerpoCabeza`, `CABEZA`; se quitaron las formas de
   T27), hecha para el pulpo adulto, cuyo tamaño ya no depende del globo (`RECIEN_NACIDO_M`, `ML_ADULTO` en

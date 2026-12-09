@@ -7,7 +7,7 @@ Dentro de la pirámide del 3 no hay nubes (es el espacio, D2): solo fuera de la 
 
 | Santuario | Nube | Dónde | Por qué / fuente |
 |---|---|---|---|
-| 1 · Antártida | **Estratocúmulos** | Capa rota a 1 000–1 240 m: 22 celdas de 450–800 m con cielo entre ellas | Las nubes bajas son las más frecuentes en la costa antártica y el océano Austral (Bromwich et al. 2012, *Rev. Geophys.* 50, RG1004); bancos de elementos redondeados con huecos (Atlas Internacional de Nubes de la OMM) |
+| 1 · Antártida | **Estratocúmulos** | Capa rota a 1 150–1 390 m (desde T39, por el globo de 944 m): 22 celdas de 450–800 m con cielo entre ellas | Las nubes bajas son las más frecuentes en la costa antártica y el océano Austral (Bromwich et al. 2012, *Rev. Geophys.* 50, RG1004); bancos de elementos redondeados con huecos (Atlas Internacional de Nubes de la OMM) |
 | 1 · Antártida | **Altoestratos** | 6 láminas gris azuladas de 1,1–1,6 km a 2,2–2,5 km | Nube media de los frentes del océano Austral; en las regiones polares el piso medio va de 2 a 4 km (OMM, «Levels») |
 | 3 · Karakórum | **Lenticulares** (altocúmulos lenticulares) | 3 lentes apiladas sobre la cumbre, algo al este | Ondas de montaña a sotavento: lentes lisas, a veces apiladas, quietas mientras dura el viento (OMM, «Lenticularis», «Orographic influence on the leeward side») |
 | 3 · Karakórum | **Nube estandarte** | Pegada a la cumbre por el este, 300 m a favor del viento, más gruesa cuanto más lejos | Se forma a sotavento de cumbres empinadas (Schween et al. 2007, *ACP* 7, 2047; Voigt y Wirth, Maguncia) |
@@ -20,7 +20,7 @@ Dentro de la pirámide del 3 no hay nubes (es el espacio, D2): solo fuera de la 
 - **Quietas en el 3, a la deriva en el 1**: las del 3 están ancladas a la cumbre (lentes y estandarte no se mueven
   mientras sopla el viento); las del 1 son un mosaico de 6 km que se repite alrededor de ella y deriva a 4 m/s (nuestro).
 - **Sobre todo lo que ella alcanza** en el 1: el globo (656 m desde T27), el cielo de las alfombras sobre él (665 m), las
-  copas y la vista del mapa (420 m): base a 1 000 m (la prueba lo mide contra el globo tal como se construye).
+  copas y la vista del mapa (420 m): base a 1 150 m (T39: el globo cabeza de pulpo mide 944 m) (la prueba lo mide contra el globo tal como se construye).
 
 ## Dibujo (barato)
 

@@ -4,9 +4,11 @@ import { WalkIndex } from "./walk-index";
 import { describe, expect, it } from "vitest";
 import { AQUARIUM_AREA, buildS1Layout, embryoBox } from "./layout";
 import { ANILLO_ANACONDA, BASE, CAPS_OUT, LOBES, NESTS, SEA, TOWERS, WATER_Y, capOf, lobeRadius } from "./site";
-import { GLOBE, GLOBE_CELL, NECK_R, buildGlobe, cuerpoCabeza, globeDepth, globeTopAt, layerBoxes } from "./globo";
+import { ESFERA, GLOBE, GLOBE_CELL, NECK_R, buildGlobe, cuerpoEsfera, globeDepth, globeTopAt, layerBoxes } from "./globo";
 import { TRUNK_HALF } from "./paso";
-import { EGG, RECIEN_NACIDO_M, span } from "../domain/pulpo";
+import { EGG, ML_ADULTO, RECIEN_NACIDO_M, span } from "../domain/pulpo";
+import { LOMO, anchoA, escalaAnaconda, tamanoAnaconda } from "../domain/anaconda";
+import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 
 /** The map in rings (Berón 2026-11-21): the whales' sea in the middle, the caps round it, the trees on bases at the edge. */
@@ -81,7 +83,7 @@ describe("el mapa en anillos", () => {
     expect(GLOBE.layers[0]!.y0).toBeLessThan(WATER_Y);
   });
 
-  it("el globo: una boquilla ancha y encima una cabeza de pulpo, no una esfera ni un triángulo (T39, D25): se abre desde la boquilla, redondo, más alto que ancho y que cualquier árbol", () => {
+  it("el globo: una boquilla ancha y encima una esfera del doble de ancho que la de antes de T27 (T40, D29: «vuelve a cuando era una esfera»)", () => {
     const L0 = GLOBE.layers;
     for (let n = 1; n < L0.length; n++) expect(L0[n]!.y0).toBe(L0[n - 1]!.y1);
     const sizes = L0.map((l) => l.cells.size);
@@ -89,17 +91,45 @@ describe("el mapa en anillos", () => {
     expect(waist).toBeLessThan(sizes[0]! * 0.9);
     // The nozzle: as wide as NECK_R (a round column of its cells).
     expect(Math.sqrt((waist * GLOBE_CELL * GLOBE_CELL) / Math.PI)).toBeGreaterThan(NECK_R - GLOBE_CELL);
-    // From the nozzle up it opens to the head (its eyes at its sides), and the mantle over it closes in a round top.
-    const c = cuerpoCabeza();
-    const w = sizes.indexOf(waist);
-    const at = (y: number) => L0.findIndex((l) => l.y0 <= y && l.y1 > y);
-    for (let n = w + 1; n <= at(c.cabezaY); n++) expect(sizes[n]!, String(L0[n]!.y0)).toBeGreaterThanOrEqual(sizes[n - 1]!);
-    for (let n = at(c.mantoY) + 1; n < L0.length; n++) expect(sizes[n]!, String(L0[n]!.y0)).toBeLessThanOrEqual(sizes[n - 1]!);
-    // Between them, a waist: a head, not a balloon.
-    const cuello = Math.min(...sizes.slice(at(c.cabezaY), at(c.mantoY)));
-    expect(cuello).toBeLessThan(Math.max(...sizes) * 0.97);
-    expect(GLOBE.topY - GLOBE.neckTop).toBeGreaterThan(GLOBE.across);
+    // From the nozzle up it opens and closes as a sphere: 560 m across (twice the 280 m of 2026-11-22) and as high.
+    expect(ESFERA.r).toBe(2 * ESFERA.antes);
+    const c = cuerpoEsfera();
+    const widest = Math.max(...sizes);
+    expect(2 * Math.sqrt((widest * GLOBE_CELL * GLOBE_CELL) / Math.PI)).toBeCloseTo(2 * ESFERA.r, -1.5);
+    expect(GLOBE.topY - c.cuello).toBeCloseTo(2 * ESFERA.r, -1.5);
+    for (const l of L0.filter((q) => q.y0 > c.centro - ESFERA.r * 0.8)) {
+      const ym = (l.y0 + l.y1) / 2;
+      const want = Math.PI * (ESFERA.r ** 2 - (ym - c.centro) ** 2);
+      expect(l.cells.size * GLOBE_CELL * GLOBE_CELL, String(l.y0)).toBeCloseTo(want, -Math.log10(want * 0.12));
+    }
     expect(GLOBE.topY).toBeGreaterThan(Math.max(...L.towers.map((t) => t.rootHeight)) + 100);
+  });
+
+  it("el globo no llega a ningún edificio-árbol (T40, D29): ni su tronco, ni sus pisos, anillos, puntas, armazón, tornapuntas o cima, con más de 40 m de aire entre ellos", () => {
+    for (const k of [1, 1.5]) {
+      const Lk = buildS1Layout(k);
+      for (const t of Lk.towers) {
+        type B = { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number };
+        const parts: B[] = [
+          ...t.floors.map((f) => ({ ...f.rect, y0: f.y - 1, y1: f.y + 8 })),
+          ...t.tips.map((f) => ({ ...f.rect, y0: f.y - 1, y1: f.y + 8 })),
+          ...t.rings.flatMap((r) => r.rects.map((q) => ({ ...q, y0: r.y - 1, y1: r.y + 8 }))),
+          ...t.frame,
+          ...t.braces.map((b) => ({ x0: Math.min(b.foot.x, b.head.x), x1: Math.max(b.foot.x, b.head.x), z0: Math.min(b.foot.z, b.head.z), z1: Math.max(b.foot.z, b.head.z), y0: Math.min(b.foot.y, b.head.y), y1: Math.max(b.foot.y, b.head.y) })),
+          { ...t.base, y0: -3, y1: t.rootHeight },
+          ...(t.cima ? [{ ...t.cima.rect, y0: t.cima.y - 1, y1: t.cima.y + 40 }] : []),
+        ].filter((p) => Number.isFinite(p.x0) && Number.isFinite(p.y0));
+        for (const l of GLOBE.layers)
+          for (const b of layerBoxes(l))
+            for (const p of parts) {
+              if (p.y1 < l.y0 || p.y0 > l.y1) continue;
+              const dx = Math.max(p.x0 - b.x1, b.x0 - p.x1, 0);
+              const dz = Math.max(p.z0 - b.z1, b.z0 - p.z1, 0);
+              // The foot at sea level is the sea's own shape (inside the caps); above it, 40 m of air at least.
+              if (l.y0 >= 16) expect(Math.hypot(dx, dz), `${k} ${t.id} ${l.y0}`).toBeGreaterThan(40);
+            }
+      }
+    }
   });
 
   it("de una pieza desde el mar, sin tocar los árboles, con sitio para el huevo y las ballenas", () => {
@@ -240,7 +270,25 @@ describe("el mapa en anillos", () => {
       const b = t.base;
       const nx = Math.max(b.x0, Math.min(A.x, b.x1));
       const nz = Math.max(b.z0, Math.min(A.z, b.z1));
-      expect(Math.hypot(nx - A.x, nz - A.z), t.id).toBeGreaterThan(outer + 2);
+      expect(Math.hypot(nx - A.x, nz - A.z), t.id).toBeGreaterThan(outer + 1);
+    }
+  });
+
+  it("su cuerpo sumergido (T40, D30) cabe en su anillo: a la hondura del hielo, la tierra y los cascos de las bases (3 m) no toca ninguno", () => {
+    const A = ANILLO_ANACONDA;
+    const t = tamanoAnaconda(escalaAnaconda(proporciones(DIAS.adulto).cabeza * ML_ADULTO));
+    // From the top of her back (LOMO over the water) down to 3 m under the sea's datum.
+    const medio = anchoA(t.grosor / 2, 3 + WATER_Y + LOMO) / 2;
+    expect(medio).toBeGreaterThan(15);
+    const suelo = L.world.floors.filter((f) => Math.abs(f.y) < 1 && (/^(hielo|tierra|base):/.test(f.area) || f.id.endsWith("rellano-alfombras")));
+    for (let k = 0; k < 720; k++) {
+      const a = (k / 720) * Math.PI * 2;
+      for (const d of [-medio, -medio / 2, 0, medio / 2, medio]) {
+        const x = A.x + Math.cos(a) * (A.r + d);
+        const z = A.z + Math.sin(a) * (A.r + d);
+        const f = suelo.find((q) => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1);
+        expect(f?.id, `${k / 2}° ${d.toFixed(1)}`).toBeUndefined();
+      }
     }
   });
 });

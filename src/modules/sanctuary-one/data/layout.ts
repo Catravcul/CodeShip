@@ -848,7 +848,7 @@ function cutTrunkHoles(b: Built): void {
 export const AQUARIUM_AREA = "mar:globo";
 
 /**
- * The octopus egg in the globe (domain/pulpo.ts; since T39 beside the sleeping octopus' mantle, GLOBE.huevo): the box one bumps
+ * The octopus egg in the globe (domain/pulpo.ts; since T40 in the sphere's middle, alone in the globe, GLOBE.huevo): the box one bumps
  * into, swimming, only while the egg is whole (domain/pulpo.ts `eggSolid`; sanctuary-one.ts adds it to the solids round
  * her): once hatched, no invisible box is left (Berón 2026-12-07).
  */
@@ -876,7 +876,7 @@ function globeReach(y: number): number {
 function aquarium(b: Built): void {
   const G = GLOBE;
   for (const l of G.layers) layerBoxes(l).forEach((q, n) => b.waters.push({ id: `${AQUARIUM_AREA}-${l.y0}-${n}`, ...q, yBottom: l.y0, yTop: l.y1, area: AQUARIUM_AREA }));
-  b.areas.push({ id: AQUARIUM_AREA, label: "El globo de las ballenas", desc: `Una masa de agua que nace del mar entre los casquetes (6/10 de él), se estrecha en su boquilla y se abre en una cabeza de pulpo de ${Math.round(G.topY)} m de alto, con un huevo de pulpo a punto de eclosionar: donde duerme el pulpo gigante, asoma la cabeza la anaconda y viven las ballenas, los delfines y las focas`, x: G.x, y: G.centroY, z: G.z, detail: "completo" });
+  b.areas.push({ id: AQUARIUM_AREA, label: "El globo de las ballenas", desc: `Una masa de agua que nace del mar entre los casquetes (6/10 de él), se estrecha en su boquilla y se abre en una esfera de ${Math.round(2 * G.radio)} m de ancho: de uno en uno, duerme en ella el pulpo gigante, cuelga un huevo de pulpo o asoma la cabeza la anaconda; y viven las ballenas, los delfines y las focas`, x: G.x, y: G.centroY, z: G.z, detail: "completo" });
   const e = embryoBox();
   const reachAt = globeReach;
   const podY = Math.max(G.layers[0]!.y1, e.y0 - 20);

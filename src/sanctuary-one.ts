@@ -9,7 +9,7 @@ import { aprender, etapa, sabeTodo, siguienteLeccion, tramoPulpo, vivo, type Pul
 import { LECCIONES, type Leccion } from "@modules/sanctuary-one/data/pulpo-lecciones";
 import { PulpoVivos } from "./adapters/three/s1-pulpo";
 import { AnacondaVista } from "./adapters/three/s1-anaconda";
-import { tramoAnaconda, type PulpoCerca } from "@modules/sanctuary-one/domain/anaconda";
+import { CERCA_GLOBO, tramoAnaconda, type PulpoCerca } from "@modules/sanctuary-one/domain/anaconda";
 import { workOutfit } from "@modules/sanctuary-one/domain/ropa";
 import { AQUARIUM_AREA, buildS1Layout, embryoBox, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
 import { GLOBE, globeDepth } from "@modules/sanctuary-one/data/globo";
@@ -18,7 +18,7 @@ import { CarpetStationsView } from "./adapters/three/carpet-stations";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { CarpetStations } from "./ui/carpet-stations";
 import { personRule } from "@modules/sanctuary-one/data/overrides";
-import { blocked, placeAt, waterAt, type Body } from "@modules/aerial-sanctuary/domain/walk";
+import { blocked, placeAt, waterAt, type Body, type Floor } from "@modules/aerial-sanctuary/domain/walk";
 import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
 import { S1_DAY_REAL_S, S1_START_HOUR, activityAt, along, drift, flightSpeed, hash01, route, shuttle, wanderAt, type Activity, type Route } from "@modules/sanctuary-one/domain/motion";
 import { Wildlife } from "@modules/sanctuary-one/application/wildlife";
@@ -110,10 +110,13 @@ let nearY: number | undefined;
 /** The octopus egg's solid: only while the egg is whole (T12: no invisible box once it has hatched). */
 const EGG_BOX = embryoBox();
 const close = (s: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number) => x > s.x0 - 64 && x < s.x1 + 64 && z > s.z0 - 64 && z < s.z1 + 64;
+/** The anaconda's back round a point, as floors (T40, D30: one walks and rides on it); set once she is made. */
+let anacondaPisos: (x: number, z: number) => Floor[] = () => [];
 const near = (x: number, z: number) => {
   const w = walkIndex.near(x, z, nearY);
   const extra = [bergSolid, eggSolid(PULPO.k) ? EGG_BOX : undefined].filter((s): s is NonNullable<typeof s> => !!s && close(s, x, z));
-  return extra.length ? { ...w, solids: [...w.solids, ...extra] } : w;
+  const lomo = anacondaPisos(x, z);
+  return extra.length || lomo.length ? { ...w, solids: extra.length ? [...w.solids, ...extra] : w.solids, floors: lomo.length ? [...w.floors, ...lomo] : w.floors } : w;
 };
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
@@ -878,7 +881,10 @@ const octopuses = new PulpoVivos(world.root, L);
  * (domain/anaconda.ts, s1-anaconda.ts).
  */
 const anacondaVista = new AnacondaVista(world.root);
+anacondaPisos = (x, z) => anacondaVista.pisos(x, z);
 let pulposCerca: PulpoCerca[] = [];
+/** An octopus egg (or its newborn leaving) is in the globe: nobody else goes in (T40, D28). */
+const huevoEnGlobo = (): boolean => PULPO.k < EGG_LIFE.gone;
 /** The octopus she is near (within its arms' reach and a bit), if any. */
 function pulpoCerca(): { p: PulpoMiembro; d: number } | undefined {
   let best: { p: PulpoMiembro; d: number } | undefined;
@@ -895,7 +901,7 @@ function anacondaLine(): string {
   const c = anacondaVista.cabeza;
   if (!c || Math.hypot(c.x - body.x, c.z - body.z) > 300) return "";
   const t = anacondaVista.tam;
-  return ` · Anaconda (${t.real.toFixed(1).replace(".", ",")} m reales, ${Math.round(t.largo)} m aquí): ${tramoAnaconda(hour, pulposCerca).label}`;
+  return ` · Anaconda (${t.real.toFixed(1).replace(".", ",")} m reales, ${Math.round(t.largo)} m aquí): ${tramoAnaconda(hour, pulposCerca, huevoEnGlobo()).label}`;
 }
 function pulpoLine(): string {
   const c = pulpoCerca();
@@ -1460,6 +1466,11 @@ function frameFree(dt: number): void {
   const c = walk.carry(dt, body);
   body = c.body;
   if (c.busy) return;
+  // Standing on the anaconda's back, she rides her (T40, D30).
+  if (body.motion === "gravedad" && body.area === "anaconda") {
+    const d = anacondaVista.lleva(body.x, body.z);
+    body = { ...body, x: body.x + d.x, z: body.z + d.z };
+  }
   if ((climbCheck -= dt) <= 0) {
     climbCheck = 0.3;
     pad.enable("X", !!walk.climbAhead(body, yaw));
@@ -1575,7 +1586,9 @@ function frame(now: number): void {
   const hh = Math.floor(hour);
   const clock = `${hh}:${String(Math.floor((hour - hh) * 60)).padStart(2, "0")}`;
   const eggBefore = PULPO.k;
-  PULPO.k = advanceEgg(PULPO.k, dt, Number(settings.value.pulpoMinutes));
+  // A new egg only into a free globe: not while the anaconda's head or a sleeping octopus is in it (T40, D28).
+  const pulpoAlGlobo = pulposCerca.some((q) => q.dentro || (q.aDormir && q.distancia < CERCA_GLOBO));
+  PULPO.k = advanceEgg(PULPO.k, dt, Number(settings.value.pulpoMinutes), anacondaVista.libre && !pulpoAlGlobo);
   // Out of the globe, into the sea: a new member of the sanctuary (Berón 2026-11-29).
   if (eggBefore < EGG_LIFE.gone && PULPO.k >= EGG_LIFE.gone) {
     const n = pulpos.length + 1;
@@ -1583,12 +1596,12 @@ function frame(now: number): void {
     say(`Ha nacido el pulpo gigante n.º ${n}: ha salido del globo al mar. Es un bebé: enséñale a hablar, a dibujar y a usar sus brazos`, 9);
   }
   const vivos = pulpos.filter((q) => vivo(q, day + hour / 24));
-  octopuses.update(dt, performance.now() / 1000, vivos, hour, day + hour / 24, teaching, anacondaVista.libre);
+  octopuses.update(dt, performance.now() / 1000, vivos, hour, day + hour / 24, teaching, anacondaVista.libre && !huevoEnGlobo());
   pulposCerca = octopuses.cerca(vivos, hour);
-  anacondaVista.update(dt, performance.now() / 1000, hour, pulposCerca);
+  anacondaVista.update(dt, performance.now() / 1000, hour, pulposCerca, huevoEnGlobo());
   // In the globe, the octopus egg's stage (domain/pulpo.ts).
   const wait = nextEggIn(PULPO.k, Number(settings.value.pulpoMinutes));
-  const egg = (body.area === AQUARIUM_AREA ? ` · ${wait !== undefined ? `Globo vacío: el siguiente huevo en ${Math.ceil(wait / 60)} min` : `${PULPO.k < 1 ? "Huevo de pulpo" : "Pulpo"}: ${eggStage(PULPO.k).label}`}` : "") + anacondaLine() + pulpoLine() + crownPlay.frame(dt, body);
+  const egg = (body.area === AQUARIUM_AREA ? ` · ${wait !== undefined ? (wait > 0 ? `Globo vacío: el siguiente huevo en ${Math.ceil(wait / 60)} min` : "El siguiente huevo espera a que el globo quede libre") : `${PULPO.k < 1 ? "Huevo de pulpo" : "Pulpo"}: ${eggStage(PULPO.k).label}`}` : "") + anacondaLine() + pulpoLine() + crownPlay.frame(dt, body);
   const where = `Santuario 1 · ${clock} · ${a ? (a.building && !a.label.includes(a.building) ? `${a.building} · ${a.label}` : a.label) : flying ? "Volando en alfombra" : body.motion === "agua" ? "En el agua" : "Hielo"}${egg}`;
   if (whereEl.textContent !== where) whereEl.textContent = where;
   // The sheet changes (HUD or panel view, a longer question): the stage follows the room it leaves.

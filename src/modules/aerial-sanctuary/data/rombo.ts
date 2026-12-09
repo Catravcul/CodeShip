@@ -81,8 +81,11 @@ export const SGR_A_NADIR = {
   x: HOLLOW.x,
   y: NAVE.nadirY,
   z: HOLLOW.z,
-  /** Its drawn radius on the lower chart, degrees from the nadir (ours: big enough to be read from the surface). */
-  drawnDeg: 9,
+  /**
+   * Its drawn radius on the lower chart, degrees from the nadir (ours: read from the surface; 9° until T36, which left
+   * room for the Teapot's spout of Sagittarius round it: data/constelaciones.ts).
+   */
+  drawnDeg: 3.6,
   massSun: SGR_A.massSun,
   source: SGR_A.source,
   label: SGR_A.label,

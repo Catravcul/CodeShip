@@ -111,7 +111,17 @@ Datos en `data/rombo.ts` (puro), dibujo en `adapters/three/s3-rombo.ts` `buildLo
   Encima, 7 450 estrellas como puntos. Se ve a través del agua (sin niebla: es el espacio).
 - **Sagitario A\* deja la cara norte** (donde lo puso T24): arriba queda la Vía Láctea centrada en el Sol con el brillo de
   su bulbo, sin el agujero negro; el cielo de arriba empieza en la superficie del lago (`SKY.fromY` = 0) y ya no hay fondo.
-- **Para T36** (murales en las paredes de abajo, constelaciones alrededor de Sagitario A\*): `lowerFacePoint(cara, u, s)`
+- **Las constelaciones alrededor de Sagitario A\*** (D17, T36; `data/constelaciones.ts`): las de verdad de esa zona del
+  cielo, **Sagitario** (la Tetera, con la flecha que apunta al centro de la galaxia), **Escorpio** (con Antares, rojiza),
+  **Ofiuco**, la cola de la **Serpiente**, el **Escudo**, la **Corona Austral** y el **Altar**: 71 estrellas en su sitio
+  (Hipparcos, J2000; su brillo por su magnitud) unidas por líneas finas y tenues (las figuras de Stellarium «moderna», según
+  las de la IAU) y su nombre pequeño en cursiva. Como se ven desde la Tierra (norte hacia el muro norte, este a la
+  izquierda mirando abajo desde el sur): Sagitario al este, Escorpio al oeste, Ofiuco al norte. Centradas en Sagitario A\*
+  (SIMBAD) con los ángulos del cielo ×1,3 (nuestro: así el pico de la Tetera, a 4,6° de verdad, queda fuera de su dibujo).
+  Las líneas, con las órbitas, en una sola malla de líneas; las estrellas, una nube de puntos; los nombres, en el lienzo
+  de abajo (ahora de 1536²). Sagitario A\* se dibuja más pequeño (3,6° de radio; T35, 9°) y su nombre pasa encima (al
+  norte).
+- **Para T36** (murales en las paredes de abajo, constelaciones alrededor de Sagitario A\*; hecho): `lowerFacePoint(cara, u, s)`
   y `lowerWallPoint(muro, u, y)` dan el punto del mundo de cada cara y muro de abajo (las mismas coordenadas que
   `facePoint` y `wallPoint`); `hallHit` (data/muros-nave.ts) llega a la mitad de abajo, así que un disco de `muralDiscs`
   a más de 90° del cénit se pinta allí con `muralPoint`; y el lienzo de abajo se pone con `nadirPoint` / `nadirUv`
@@ -137,33 +147,71 @@ Datos en `data/rombo.ts` (puro), dibujo en `adapters/three/s3-rombo.ts` `buildLo
 > pinturas, se puede reemplazar por pinturas de otra civilización, ¿quizás persas? ¿chinas? ¿japonesas? Lo importante es
 > mostrar pinturas relevantes del mundo que nos adentren en civilizaciones que existan o hayan existido» (Berón, 2026-12-07)
 
-**Composición** (nuestra; datos en `data/muros-nave.ts`, dibujo en `adapters/three/s3-wall-art.ts` `buildMurals`):
+> «los planetas y sol no parecen escalados, me da la impresión de que Mercurio es extremadamente grande junto a Júpiter…
+> El sol puede quedar fuera de la regla para ser más pequeño, quizás la mitad, y en lugar de una sola imagen hará como
+> Júpiter para mostrar varias historias por fila» (D15); «los planetas y sol no deben tener borde, lo único importante es
+> el mural… además pueden bajar hasta el suelo, quiero dar la impresión de que dentro de la pirámide no hay un arriba ni
+> abajo» (D16); «Los murales no parecen tener sus órbitas dibujadas, imagino que sería un hilo solo para ver las órbitas;
+> ahora que tienes también las paredes que van hacia la punta de abajo puedes distribuirlos mejor» (D17) (Berón, 2026-12-09)
+
+**La meta del santuario** (Berón, 2026-12-09, D15; `SANCTUARY_GOAL`): «el santuario tiene como meta ilustrar a los
+jugadores para que protejan y cuiden y nutran a las mujeres, hombres, animales, insectos, agua, ciencia y plantas». Las
+historias del Sol están ahí para eso.
+
+**Composición** (nuestra; datos en `data/muros-nave.ts`, dibujo en `adapters/three/s3-wall-art.ts` `buildMurals` y las
+historias del Sol en `adapters/three/s3-sol-historias.ts`; T36, 2026-12-09):
 
 - **Un mural por planeta y el Sol en la cima** (`MURAL_PLANETS`, `SUN_MURAL`, `muralDiscs`): cada mural es un **disco
-  visto desde el centro de la isla** (`MURAL_EYE`, el mismo ojo que el cielo): desde la isla es redondo caiga donde caiga
-  (en un muro, una cara o entre dos), pintado 1,5 m delante del cielo (`muralPoint`, `hallHit`). Los ocho planetas en su
-  orden, **cada uno más lejos del vértice que el anterior** (Mercurio a 40°, Neptuno a 66° del cénit), repartidos por las
-  cuatro paredes; dónde está cada uno en su órbita es nuestro (las posiciones reales de la fecha del juego los
-  amontonarían) y ninguno toca a otro ni tapa Sagitario A*.
-- **Tamaños en escala comprimida** (`MURAL_SCALE`): radio angular = el de Mercurio (10,5°) × (diámetro / el de
-  Mercurio)^0,15. Júpiter es 1,7 Mercurios (a escala, 29) y el Sol 2,3 (a escala, 285): «en honor a la escala entre
-  planetas aunque no la real porque es demasiada». **Todos al menos el doble** que un mural de antes (160 × 120 m =
-  19 200 m²): Mercurio ~49 000 m², Júpiter ~162 000 m² (prueba). Por encima de todo lo que nace de los muros (los pisos
-  llegan a 64 m; el borde más bajo de un mural, a 119 m).
+  visto desde el centro de la superficie del lago** (`MURAL_EYE`, el mismo ojo que los dos cielos): desde allí es redondo
+  caiga donde caiga (un muro, una cara, arriba o bajo el lago), pintado 1,5 m delante del cielo (`muralPoint`, `hallHit`).
+  **Sin borde** (D16): ni halo, ni corona, ni limbo oscuro, ni marco del tondo; solo el mural en su disco (Saturno
+  conserva sus anillos: son su forma).
+- **A escala entre planetas** (D15, `MURAL_SCALE`): radio angular = el de Mercurio (4,5°) × (diámetro / el de
+  Mercurio)^0,5 (la raíz cuadrada; T24 usaba 0,15 y Mercurio quedaba al 60 % de Júpiter). Diámetros vistos desde el
+  centro: **Mercurio 9,0°**, Marte 10,6°, Venus 14,2°, Tierra 14,5°, Neptuno 28,6°, Urano 29,1°, Saturno 44,7° (con
+  anillos 65° de ancho), **Júpiter 48,7°**: Mercurio es el 18 % de Júpiter (a escala, 3,4 %). Los de seis escenas pequeños
+  (Venus, Tierra, Marte) las ponen de dos en dos por banda, como Júpiter, para que cada banda pase de 25 m de alto.
+- **El Sol, fuera de la regla** (D15): **la mitad que antes** (24,5° de diámetro; T24, 49°; a escala serían diez
+  Júpiter), más pequeño que Júpiter. En la cima, con su parte de arriba al sur (derecho para quien entra por las
+  compuertas y mira arriba).
+- **Orbitan el Sol de arriba abajo** (D16, D17): cada planeta en un círculo alrededor del eje que va del Sol a
+  Sagitario A\*, a `thetaDeg` del vértice, cada uno más lejos que el anterior: Mercurio 22°, Venus 33°, Tierra 44°, Marte
+  55°, Júpiter 66° (baja hasta el lago), **Saturno 88° (cruza la superficie: la mitad bajo el agua)**, **Urano 106° y
+  Neptuno 120°: bajo el lago**, en los muros y las caras de abajo, vistos a través del agua transparente. Repartidos por
+  las cuatro paredes; ninguno toca a otro, tapa la boca de un túnel, esconde su centro tras un piso del muro, tapa el
+  centro de la galaxia pintado en la cara norte ni una estrella de las constelaciones de abajo (pruebas). Dónde está cada
+  uno en su órbita es nuestro.
+- **Las órbitas, un hilo** (D17, `orbitPoints`): cada una, una línea fina y tenue (1 px, gris cálido, luz sumada) sobre
+  los muros y las caras, 0,9 m delante del cielo, por detrás de los murales; no cruza la boca de los túneles.
 - **Cada planeta, una cultura en bandas** (como las de un gigante gaseoso): las escenas de arriba abajo, una por banda
-  (Júpiter, dos por banda), entre dos casquetes del color del planeta con su nombre arriba y la cultura abajo; la luz del
-  Sol desde arriba (hacia la cima) y el limbo más oscuro. **Júpiter** Egipto (las 12 escenas), **Saturno** Grecia: los
-  doce dioses del friso este (con sus anillos: C, B, la división de Cassini y A), **Mercurio** Grecia: la procesión
-  (Hermes la encabeza), **Tierra** el rollo de Qingming (la vida de una ciudad, entero y en su orden), **Marte**
-  Teotihuacan (su rojo), **Venus** Ajanta, **Urano** Dunhuang (su verde azulado), **Neptuno** Bonampak (su azul).
-- **El Sol en la cima, el más grande** (49° de diámetro desde la isla, envuelve el vértice por las cuatro caras): corona,
-  fotosfera con gránulos y en medio un tondo con **«Cristo cura a la gente»**: en el pórtico del estanque de Betesda
-  (Juan 5), Cristo de blanco con manto rojo y aureola tiende la mano al hombre de la camilla; alrededor, un ciego con
-  bastón guiado por un niño, una madre de rodillas con su hijo enfermo, una mujer que reza y un curado que alza su
-  muleta. **Ficción: composición nuestra** (Mt 4:23–24, Jn 5:1–9); referencias de pintura: Carl Bloch, «Cristo sana al
-  enfermo en Betesda» (1883, dominio público) y Rembrandt, «La hoja de los cien florines» (c. 1648, dominio público). No
-  se pudo traer la pintura real (la red de la sesión no llega a Wikimedia): puede sustituir a la composición con su
-  fuente. Su parte de arriba mira al sur: quien entra por las compuertas y mira arriba lo ve derecho.
+  (Júpiter, Venus, Tierra y Marte, dos por banda), entre dos casquetes del color del planeta con su nombre arriba y la
+  cultura abajo. **Júpiter** Egipto (las 12 escenas), **Saturno** Grecia: los doce dioses del friso este (con sus anillos:
+  C, B, la división de Cassini y A), **Mercurio** Grecia: la procesión (Hermes la encabeza), **Tierra** el rollo de
+  Qingming (la vida de una ciudad, entero y en su orden), **Marte** Teotihuacan (su rojo), **Venus** Ajanta, **Urano**
+  Dunhuang (su verde azulado), **Neptuno** Bonampak (su azul).
+- **El Sol: las historias de Jesús en cuatro bandas** (D15, `SUN_STORIES`), sobre la fotosfera con sus gránulos, entre
+  «EL SOL» y «Jesús de Nazaret · composición nuestra (ficción)»; cada escena lleva su nombre y su pasaje al pie.
+  **Ficción: composición nuestra** según el texto, con las pinturas de dominio público de referencia (no se pudo traer
+  ninguna: la red de la sesión no llega a Wikimedia; cualquiera puede sustituir a su escena con su fuente):
+  1. **Cristo cura a la gente** (Juan 5:1–9, el estanque de Betesda; Mt 4:23–24): Cristo tiende la mano al hombre de la
+     camilla; el ciego con su bastón guiado por un niño, la madre de rodillas con su hijo, una mujer que reza y el curado
+     que alza su muleta. Ref.: Carl Bloch, «Cristo sana al enfermo en Betesda» (1883); Rembrandt, «La hoja de los cien
+     florines» (c. 1648).
+  2. **El buen samaritano** (Lucas 10:25–37) y **Zaqueo** (Lucas 19:1–10), en la misma banda: «abre los ojos de una
+     persona para dejar a un lado su agresividad hacia otras razas o a dejar de robar». El samaritano, de un pueblo
+     despreciado por los judíos, se arrodilla y echa aceite en las heridas del hombre que el sacerdote y el levita dejaron
+     (se alejan por el camino), con su asno; Zaqueo, el recaudador, en el sicómoro, Jesús lo llama, y a sus pies las
+     monedas que devolverá «cuadruplicado». Ref.: Van Gogh, «El buen samaritano (según Delacroix)» (1890); James Tissot,
+     «Zaqueo en el sicómoro» (1886–1894).
+  3. **«El que esté libre de pecado, que tire la primera piedra»** (Juan 8:1–11): Jesús, agachado entre la mujer y los
+     hombres, escribe en el suelo; ella, detrás de él, y otra mujer la cubre con su manto; los hombres sueltan las piedras
+     y se van (uno aún la tiene en alto). Con el sentido de Berón: «todas las mujeres que no son asesinas merecen ser
+     cuidadas y protegidas». El Evangelio no la nombra; la tradición popular la identifica con María Magdalena. Ref.:
+     Vasili Polénov, «Cristo y la pecadora» (1888); Rembrandt, «Cristo y la mujer adúltera» (1644).
+  4. **Jesús cuenta la parábola del sembrador** (Mateo 13:1–9; 13:34 «todo esto habló Jesús por parábolas a la gente»):
+     sentado en una barca, la gente sentada en la orilla; a la derecha lo que cuenta: el sembrador esparce la semilla, los
+     pájaros se la comen en el camino, en las piedras se seca, los espinos la ahogan y en buena tierra da trigo. Ref.:
+     James Tissot, «Jesús enseña a la gente junto al mar» (1886–1894); Jean-François Millet, «El sembrador» (1850).
 - **Retirado con D2**: los 48 registros rectangulares de 160 × 120 m en los muros, la greca de la cornisa (queda en las
   pinturas griegas) y las paredes de estación entre ellos.
 
@@ -248,6 +296,14 @@ Datos en `data/cielo-nave.ts` (cada uno con fuente y etiqueta real / en desarrol
 - La celda de la abeja flota en el eje a media altura: desde la isla queda delante del mural del Sol
   ([pupa-abeja.md](pupa-abeja.md); su panal, D3, es otra tarea).
 
+**Rendimiento** (T36, 2026-12-09, `tools/rendimiento-nave.mjs` en vivo, iPhone 13 emulado, antes → después): llamadas
+de dibujo centro 66 → 68, borde del túnel 246 → 248, árbol 122 → 123, piso del muro 284 → 287 (+1 la malla de líneas de
+las órbitas y las constelaciones, +1 la nube de sus estrellas); triángulos 401 k → 403 k, 748 k → 750 k, 739 k → 741 k,
+924 k → 926 k (los murales pasan de ~8 000 a ~10 000: más finos los grandes para seguir los pliegues); programas +1 (el
+de las líneas), texturas +1 (el punto de las estrellas). Lienzo de abajo 1024² → 1536² (+1,3 Mpx); el atlas de los murales
+no cambia (3072 × 1536). Líneas: 8 órbitas × 192 tramos + ~250 de las figuras. Las estrellas del cielo se dibujan antes que
+los murales y los murales antes que el agua del lago, para que su tinte caiga sobre los de abajo.
+
 **Rendimiento de toda la nave** (árboles, entrenadores, presupuesto de 400 llamadas y 1 000 k triángulos, `tools/rendimiento-nave.mjs`): [rendimiento-nave.md](rendimiento-nave.md).
 
 **Rendimiento** (T35, 2026-12-09, `tools/rendimiento-nave.mjs` en vivo, iPhone 13 emulado, SwiftShader, antes → después;
@@ -268,15 +324,22 @@ cielo 6 400 en las caras + ~2 900 en los muros (filas para la curva y los huecos
 fondo; puntos 22 500 (antes 12 900). Texturas: el atlas de los murales 3072 × 1536 (4,7 Mpx; antes 3840 × 1312, 5 Mpx)
 y el lienzo de la galaxia 2048²; se quita el atlas de los sistemas (2048², 4,2 Mpx). Se dibuja una vez al cargar la nave.
 
-Prueba: `data/muros-nave.test.ts` (un mural por planeta en su orden y el Sol en la cima, el más grande; tamaños en la
-escala comprimida; cada uno al menos el doble que antes; orbitan la cima por las cuatro paredes; no se tocan; por encima
-de los pisos de los muros y pegados a la nave; todas las escenas, cada una una vez y en su cultura), `data/cielo-nave.test.ts`
+Prueba: `data/muros-nave.test.ts` (un mural por planeta en su orden; el Sol en la cima, fuera de la regla, la mitad que
+antes y con sus cinco historias en bandas con su pasaje; la escala ^0,5, Mercurio por debajo de un cuarto de Júpiter y
+todos legibles; orbitan el Sol por las cuatro paredes, arriba, hasta el lago y debajo; no se tocan; no tapan los túneles
+ni se esconden tras un piso; sus órbitas sobre las paredes; todas las escenas, cada una una vez y en su cultura),
+`data/constelaciones.test.ts` (las constelaciones reales alrededor de Sagitario A\*, en su sitio, en las caras de abajo,
+sin planetas encima), `data/cielo-nave.test.ts`
 (el cielo desde el pie de los muros y en el fondo; una sola proyección sin pliegues; la Vía Láctea centrada en el Sol,
 Sagitario A\* hacia la cara norte y a la vista, media vuelta sin espejo; los brazos),
 `adapters/three/s3-mountain.test.ts` (ni paneles ni arena; la superficie del cielo cubre muros, caras y fondo, abierta en
 las compuertas), inventario §3 y §11.
 
-![El Sol en la cima, con «Cristo cura a la gente» (composición nuestra), visto desde la isla](../screenshots/s3t24-sol-cima.png) ![Murales planeta: Mercurio (Grecia, la procesión) y Júpiter (Egipto), con el borde del Sol arriba](../screenshots/s3t24-murales-planeta.png)
+![El Sol (T36): las historias de Jesús en cuatro bandas, sin borde](../screenshots/s3t36-sol-historias.png)
+![Saturno cruza la superficie del lago; las órbitas como hilos arriba y abajo; Urano bajo el agua (T36)](../screenshots/s3t36-planetas-orbitas.png)
+![Sagitario A* en la punta de abajo con las constelaciones a su alrededor (T36)](../screenshots/s3t36-sagitario-constelaciones.png)
+
+Antes (T24): ![El Sol en la cima, con «Cristo cura a la gente» (composición nuestra), visto desde la isla](../screenshots/s3t24-sol-cima.png) ![Murales planeta: Mercurio (Grecia, la procesión) y Júpiter (Egipto), con el borde del Sol arriba](../screenshots/s3t24-murales-planeta.png)
 
 ![El fondo del lago es espacio: estrellas y oscuridad bajo el agua clara](../screenshots/s3t24-suelo-espacio.png)
 

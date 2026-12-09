@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { HOLLOW, NAVE } from "@modules/aerial-sanctuary/data/montana";
 import { LOWER_HALF, NADIR, SGR_A_NADIR, lowerFacePoint, lowerWallPoint, nadirPoint } from "@modules/aerial-sanctuary/data/rombo";
 import type { ChartPoint } from "@modules/aerial-sanctuary/data/cielo-nave";
+import { CONSTELLATIONS, constellationLabel } from "@modules/aerial-sanctuary/data/constelaciones";
 
 /**
  * THE RHOMBUS' LOWER HALF, drawn (D17, D23; data/rombo.ts; docs/design/montana-hueca.md «El rombo»): under the clear
@@ -12,8 +13,8 @@ import type { ChartPoint } from "@modules/aerial-sanctuary/data/cielo-nave";
  * `muralPoint` reaches them).
  */
 
-/** The lower chart's canvas, px (ours: Sagittarius A* ~60 px wide; the stars are points). */
-export const NADIR_PX = 1024;
+/** The lower chart's canvas, px (ours: ~9.6 px a degree, for the constellations' names round Sagittarius A*; the stars are points). */
+export const NADIR_PX = 1536;
 /** Past this radius the chart fades to the dark of space (the lower walls), as the upper one (s3-wall-art.ts). */
 const CHART_FADE = 0.86;
 
@@ -145,17 +146,27 @@ function drawNadir(g: G): void {
   g.fill();
   for (const a of [0.6, 2.5, 4.4]) glow(g, o.x + Math.cos(a) * Rs * 0.92, o.y - Math.sin(a) * Rs * 0.92, Rs * 0.3, "rgba(255,225,160,0.85)", "rgba(255,190,110,0.4)");
   dot(g, o.x, o.y, Rs * 0.5, "#000");
-  // Its name under it (the south side, towards the gates), upright for whoever looks down from there.
+  // Its name over it (the north side: the constellations' figures crowd its south, and seen from the gates the near side
+  // is stretched), upright for whoever looks down from the south.
+  const px = S / 1024;
   g.textAlign = "center";
   g.textBaseline = "middle";
   g.shadowColor = "rgba(0,0,0,0.9)";
   g.shadowBlur = 6;
   g.fillStyle = "#ffd9a0";
-  g.font = "600 30px sans-serif";
-  g.fillText("Sagitario A*", o.x, o.y + Rs * 1.75 + 22);
+  g.font = `600 ${Math.round(20 * px)}px sans-serif`;
+  g.fillText("Sagitario A*", o.x, o.y - Rs * 1.6 - 14 * px);
   g.fillStyle = "#e8cfa8";
-  g.font = "20px sans-serif";
-  g.fillText("4,3 millones de soles · el centro de la Vía Láctea", o.x, o.y + Rs * 1.75 + 54);
+  g.font = `${Math.round(11 * px)}px sans-serif`;
+  g.fillText("4,3 millones de soles · el centro de la Vía Láctea", o.x, o.y - Rs * 1.6 - 34 * px);
+  // The constellations round it (D17, data/constelaciones.ts): their names small and faint, as on the IAU's charts; their
+  // lines and stars are drawn in front (s3-wall-art.ts buildThreads), so they stay sharp.
+  g.fillStyle = "rgba(160,185,235,0.75)";
+  g.font = `italic ${Math.round(13 * px)}px sans-serif`;
+  for (const c of CONSTELLATIONS) {
+    const q = at(constellationLabel(c));
+    g.fillText(c.name.toUpperCase(), q.x, q.y);
+  }
   g.shadowBlur = 0;
   // The chart's edge fades into the dark of space (the lower walls: past it, uv is held at its rim).
   const fade = g.createRadialGradient(C, C, CHART_FADE * C, C, C, C);
@@ -228,6 +239,8 @@ export function buildLowerHalf(): THREE.Group | null {
     geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
     const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size, sizeAttenuation: false, vertexColors: true, map: sprite, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
     pts.name = name;
+    // Before the murals and the threads that go over them (T36), and the lake's water after.
+    pts.renderOrder = -3;
     group.add(pts);
   }
   return group;

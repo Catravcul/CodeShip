@@ -9,8 +9,10 @@ import {
   MURAL_SCENES,
   OLYMPIANS,
   hallHit,
+  SUN_STORIES,
   muralDiscs,
   muralPoint,
+  orbitPoints,
   wallPoint,
   type ArtKind,
   type EgyptGod,
@@ -18,6 +20,8 @@ import {
   type MuralScene,
   type Olympian,
 } from "@modules/aerial-sanctuary/data/muros-nave";
+import { CONSTELLATION_PULL_M, SKY_STARS, constellationPaths, nadirWorld, skyChart } from "@modules/aerial-sanctuary/data/constelaciones";
+import { drawSunStory } from "./s3-sol-historias";
 
 /**
  * The art of the hall, which is all space (D2; data/muros-nave.ts, data/cielo-nave.ts, docs/design/montana-hueca.md):
@@ -1776,10 +1780,10 @@ function atlasCell(id: string): { x: number; y: number; s: number } {
   if (b >= 0) return { x: b * 1024, y: 0, s: 1024 };
   return { x: SMALL.indexOf(id) * 512, y: 1024, s: 512 };
 }
-/** How far a disc's mesh reaches past its body (its glow), in body radii. */
-const GLOW = 1.06;
+/** How far a disc's mesh reaches past its body, in body radii: just its painted edge's soft pixel (D16: no rim, no glow). */
+const EDGE = 1.015;
 /** Its cell's half spans this many body radii (Saturn: its rings). */
-const cellReach = (d: MuralDisc) => GLOW * Math.max(d.sx, d.sy);
+const cellReach = (d: MuralDisc) => EDGE * Math.max(d.sx, d.sy);
 
 /** A culture's name as written on its planet. */
 const cultureName = (d: MuralDisc) =>
@@ -1830,29 +1834,23 @@ function saturnRings(g: G, cx: number, cy: number, R: number, outer: number, fro
 }
 
 /**
- * A planet's mural in its cell: its glow, its body with the culture's scenes in bands (as a gas giant's), top and bottom
- * caps of the planet's own colour with its name and the culture's, the Sun's light from the top (towards the apex), and
- * Saturn's rings.
+ * A planet's mural in its cell, with no rim (D16: «lo único importante es el mural, la forma de planetas solo se la damos
+ * para que encaje mejor en el espacio exterior»): its body with the culture's scenes in bands (as a gas giant's), top and
+ * bottom caps of the planet's own colour with its name and the culture's, a little of the Sun's light from the top
+ * (towards the apex), and Saturn's rings.
  */
 function drawPlanet(g: G, cx: number, cy: number, R: number, d: MuralDisc) {
   const col = hex(d.colour);
   const rgb = `${(d.colour >> 16) & 255},${(d.colour >> 8) & 255},${d.colour & 255}`;
-  const glow = g.createRadialGradient(cx, cy, R * 0.96, cx, cy, R * GLOW);
-  glow.addColorStop(0, `rgba(${rgb},0.7)`);
-  glow.addColorStop(1, `rgba(${rgb},0)`);
-  g.fillStyle = glow;
-  g.beginPath();
-  g.arc(cx, cy, R * GLOW, 0, Math.PI * 2);
-  g.fill();
   if (d.sx > 1) saturnRings(g, cx, cy, R, d.sx * 0.98, false);
   g.save();
   g.beginPath();
   g.arc(cx, cy, R, 0, Math.PI * 2);
   g.clip();
   disc(g, cx, cy, R, col);
-  // The bands: the scenes, one a band (Jupiter's twelve, two a band), between the caps.
+  // The bands: the scenes, one a band (or two: Jupiter's twelve, the small planets' six), between the caps.
   const cap = 0.8;
-  const per = d.scenes.length > 6 ? 2 : 1;
+  const per = d.perBand;
   const rows = Math.ceil(d.scenes.length / per);
   const hr = (2 * cap * R) / rows;
   for (let k = 0; k < rows; k++) {
@@ -1884,197 +1882,62 @@ function drawPlanet(g: G, cx: number, cy: number, R: number, d: MuralDisc) {
   const chord = 2 * Math.sqrt(1 - yName * yName) * R * 0.92;
   fitText(g, d.name.toUpperCase(), cx, cy - yName * R, R * 0.1, chord, "#fffaf0");
   fitText(g, cultureName(d), cx, cy + yName * R, R * 0.085, chord, "#fffaf0");
-  // The Sun's light from the top (the apex), the night towards the bottom; the limb darker.
+  // The Sun's light from the top (the apex), a little; no darker limb (D16: no rim).
   const sun = g.createLinearGradient(0, cy - R, 0, cy + R);
-  sun.addColorStop(0, "rgba(255,240,205,0.14)");
-  sun.addColorStop(0.55, "rgba(0,0,0,0)");
-  sun.addColorStop(1, "rgba(0,0,10,0.3)");
+  sun.addColorStop(0, "rgba(255,240,205,0.12)");
+  sun.addColorStop(0.6, "rgba(0,0,0,0)");
+  sun.addColorStop(1, "rgba(0,0,10,0.12)");
   g.fillStyle = sun;
-  g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
-  const limb = g.createRadialGradient(cx, cy, R * 0.72, cx, cy, R);
-  limb.addColorStop(0, "rgba(0,0,0,0)");
-  limb.addColorStop(1, "rgba(0,0,12,0.38)");
-  g.fillStyle = limb;
   g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
   g.restore();
   if (d.sx > 1) saturnRings(g, cx, cy, R, d.sx * 0.98, true);
 }
 
-// The healing (composición nuestra, ficción: data/muros-nave.ts SUN_MURAL): figures in robes, 100 units tall, feet at 0.
-interface Robed {
-  robe: string;
-  mantle?: string;
-  skin: string;
-  hair: string;
-  veil?: string;
-  beard?: boolean;
-  halo?: boolean;
-  pose: "pie" | "rodillas";
-  arm: "tiende" | "pecho" | "reza" | "alza" | "baston" | "abraza";
-}
-function robed(g: G, p: Robed) {
-  const ink = "rgba(60,36,20,0.85)";
-  const kneel = p.pose === "rodillas";
-  const sh = kneel ? -58 : -78;
-  const hem = kneel ? -2 : -2;
-  const head = sh - 11;
-  if (p.halo) {
-    puff(g, 0, head, 40, "rgba(255,250,215,0.95)", "rgba(255,226,140,0.55)");
-    g.strokeStyle = "#e9b84a";
-    g.lineWidth = 2.4;
-    g.beginPath();
-    g.arc(0, head, 15, 0, Math.PI * 2);
-    g.stroke();
-  }
-  // The robe: from the shoulders to the hem; kneeling, folded under at the knees.
-  const robePts: Pt[] = kneel
-    ? [[-10, sh], [10, sh], [14, -26], [26, -8], [26, hem], [-16, hem], [-14, -26]]
-    : [[-11, sh], [11, sh], [17, hem], [-17, hem]];
-  poly(g, robePts, p.robe, ink, 1.2);
-  line(g, [[0, sh + 4], [kneel ? 4 : 1, hem]], 1, "rgba(0,0,0,0.12)");
-  line(g, [[-5, sh + 8], [-9, hem]], 1, "rgba(0,0,0,0.1)");
-  if (p.mantle) poly(g, [[-11, sh], [4, sh - 1], [-2, sh + 26], [-14, kneel ? hem : -18], [-16, kneel ? hem : -20]], p.mantle, ink, 1);
-  // Arms.
-  const A = (pts: Pt[]) => {
-    line(g, [[8, sh + 3], ...pts], 6.5, ink);
-    line(g, [[8, sh + 3], ...pts], 5, p.robe);
-    const [hx, hy] = pts[pts.length - 1]!;
-    disc(g, hx, hy, 3, p.skin);
-  };
-  switch (p.arm) {
-    case "tiende":
-      A([[18, sh + 14], [30, sh + 30]]);
-      break;
-    case "pecho":
-      A([[12, sh + 16], [4, sh + 12]]);
-      break;
-    case "reza":
-      A([[14, sh + 10], [16, sh]]);
-      break;
-    case "alza":
-      A([[16, sh - 8], [20, sh - 26]]);
-      line(g, [[20, sh - 26], [26, sh - 60]], 2.5, "#7a5230");
-      break;
-    case "baston":
-      A([[16, sh + 14], [18, sh + 22]]);
-      line(g, [[18, sh - 6], [24, 0]], 2.2, "#6a4a2a");
-      break;
-    case "abraza":
-      A([[14, sh + 18], [2, sh + 22]]);
-      break;
-  }
-  // Head: hair, face, beard, veil.
-  if (p.veil) poly(g, [[-9, head - 9], [7, head - 10], [10, head + 2], [8, sh + 14], [-12, sh + 16], [-12, head]], p.veil, ink, 1);
-  ell(g, 1, head, 7, 8.5, p.skin);
-  if (!p.veil) {
-    poly(g, [[-7, head - 2], [-6, head - 9], [2, head - 10], [8, head - 5], [6, head - 7], [0, head - 6], [-4, head + 2], [-4, sh + 2], [-8, sh + 2]], p.hair);
-  }
-  if (p.beard) poly(g, [[-2, head + 4], [7, head + 3], [5, head + 10], [0, head + 11]], p.hair);
-  disc(g, 5, head - 1, 0.9, "#3a2414");
-}
-
-/** The healing in the Sun's tondo: at the pool of Bethesda, Christ reaches out to a man on his mat; round them the sick and the healed. */
-function drawHealing(g: G, cx: number, cy: number, T: number) {
+/**
+ * The Sun's mural (D15): out of the scale's rule, half what it was; no corona and no frame (D16: «no deben tener borde»).
+ * Its face burns with granules, and over it the stories in bands as Jupiter's (data/muros-nave.ts SUN_STORIES: the
+ * Samaritan and Zacchaeus share one), drawn by s3-sol-historias.ts, between two caps with its name and what it is.
+ */
+function drawSun(g: G, cx: number, cy: number, R: number) {
   g.save();
   g.beginPath();
-  g.arc(cx, cy, T, 0, Math.PI * 2);
-  g.clip();
-  // Gold light, the porch's floor and the pool.
-  const sky = g.createLinearGradient(0, cy - T, 0, cy + T);
-  sky.addColorStop(0, "#ffe9b0");
-  sky.addColorStop(0.5, "#f6cf86");
-  sky.addColorStop(0.62, "#d9aa6c");
-  sky.addColorStop(1, "#b88454");
-  g.fillStyle = sky;
-  g.fillRect(cx - T, cy - T, 2 * T, 2 * T);
-  // The porch: two columns each side, and their architrave.
-  for (const s of [-1, 1])
-    for (const k of [0.62, 0.86]) {
-      const x = cx + s * k * T;
-      box(g, x - 0.045 * T, cy - 0.78 * T, x + 0.045 * T, cy + 0.2 * T, "#efe0bf");
-      box(g, x - 0.06 * T, cy - 0.8 * T, x + 0.06 * T, cy - 0.74 * T, "#e2cfa6");
-      box(g, x - 0.012 * T, cy - 0.74 * T, x + 0.004 * T, cy + 0.2 * T, "rgba(150,110,60,0.25)");
-    }
-  box(g, cx - T, cy - 0.86 * T, cx + T, cy - 0.78 * T, "#e8d6ae");
-  // The pool at the bottom: water with its steps.
-  box(g, cx - T, cy + 0.2 * T, cx + T, cy + 0.24 * T, "#a77a4a");
-  const water = g.createLinearGradient(0, cy + 0.56 * T, 0, cy + T);
-  water.addColorStop(0, "#5fa3a8");
-  water.addColorStop(1, "#2f6f7e");
-  g.fillStyle = water;
-  g.fillRect(cx - T, cy + 0.56 * T, 2 * T, 0.44 * T);
-  box(g, cx - T, cy + 0.52 * T, cx + T, cy + 0.56 * T, "#c69d68");
-  for (let i = 0; i < 9; i++) line(g, [[cx - 0.8 * T + i * 0.2 * T, cy + 0.68 * T + (i % 3) * 0.08 * T], [cx - 0.72 * T + i * 0.2 * T, cy + 0.68 * T + (i % 3) * 0.08 * T]], 2, "rgba(255,255,255,0.35)");
-  // Light from Christ.
-  puff(g, cx - 0.05 * T, cy - 0.3 * T, 0.75 * T, "rgba(255,252,230,0.9)", "rgba(255,236,170,0.45)");
-  const base = cy + 0.46 * T;
-  const H = 0.95 * T;
-  const skin = "#e8b98e";
-  const dark = "#c48a5e";
-  // Behind: a healed man raises his crutch; a woman kneels and prays.
-  fig(g, cx + 0.56 * T, cy + 0.2 * T, H * 0.62, -1, () => robed(g, { robe: "#8a9a6a", skin: dark, hair: "#3a2a1a", beard: true, pose: "pie", arm: "alza" }));
-  fig(g, cx + 0.36 * T, cy + 0.3 * T, H * 0.66, -1, () => robed(g, { robe: "#b0563c", skin, hair: "#3a2414", veil: "#e9dcc0", pose: "rodillas", arm: "reza" }));
-  // Left: a blind elder with his staff led by a child; a mother kneels with her sick child.
-  fig(g, cx - 0.72 * T, base - 0.04 * T, H * 0.82, 1, () => robed(g, { robe: "#7d6a8e", skin: dark, hair: "#d8d2c6", beard: true, pose: "pie", arm: "baston" }));
-  fig(g, cx - 0.56 * T, base, H * 0.5, 1, () => robed(g, { robe: "#c9894a", skin, hair: "#2a1a10", pose: "pie", arm: "tiende" }));
-  fig(g, cx - 0.36 * T, base + 0.02 * T, H * 0.78, 1, () => robed(g, { robe: "#4f6f9a", skin, hair: "#2a1a10", veil: "#d8c9a6", pose: "rodillas", arm: "abraza" }));
-  ell(g, cx - 0.3 * T, base - 0.3 * T, 0.05 * T, 0.08 * T, "#efe6d4");
-  disc(g, cx - 0.28 * T, base - 0.4 * T, 0.03 * T, skin);
-  // The man on his mat (Jn 5:8 «Levántate, toma tu camilla y anda»), raising himself towards Christ.
-  const mx = cx + 0.22 * T;
-  const my = base + 0.02 * T;
-  poly(g, [[mx - 0.2 * T, my], [mx + 0.48 * T, my], [mx + 0.44 * T, my - 0.04 * T], [mx - 0.16 * T, my - 0.04 * T]], "#8a5a34", "rgba(60,36,20,0.8)", 1.2);
-  poly(g, [[mx - 0.12 * T, my - 0.04 * T], [mx + 0.4 * T, my - 0.05 * T], [mx + 0.38 * T, my - 0.13 * T], [mx + 0.06 * T, my - 0.15 * T], [mx - 0.04 * T, my - 0.26 * T], [mx - 0.14 * T, my - 0.22 * T]], "#ece4d2", "rgba(60,36,20,0.8)", 1.2);
-  line(g, [[mx - 0.02 * T, my - 0.2 * T], [mx + 0.02 * T, my - 0.08 * T]], 0.03 * T, skin);
-  ell(g, mx - 0.1 * T, my - 0.31 * T, 0.05 * T, 0.058 * T, skin);
-  poly(g, [[mx - 0.15 * T, my - 0.33 * T], [mx - 0.08 * T, my - 0.37 * T], [mx - 0.04 * T, my - 0.34 * T], [mx - 0.12 * T, my - 0.3 * T]], "#4a3222");
-  line(g, [[mx - 0.12 * T, my - 0.22 * T], [mx - 0.22 * T, my - 0.3 * T]], 0.028 * T, skin);
-  // Christ: white robe and red mantle, his hand over the man.
-  fig(g, cx - 0.08 * T, base - 0.02 * T, H * 1.02, 1, () => robed(g, { robe: "#fbf7ee", mantle: "#b4322a", skin, hair: "#5a3a22", beard: true, halo: true, pose: "pie", arm: "tiende" }));
-  g.restore();
-  // The tondo's golden frame.
-  g.strokeStyle = "#c98a1c";
-  g.lineWidth = 0.025 * T;
-  g.beginPath();
-  g.arc(cx, cy, T, 0, Math.PI * 2);
-  g.stroke();
-}
-
-/** The Sun's mural: its corona, its burning face, and in its middle the healing (a tondo), with its title. */
-function drawSun(g: G, cx: number, cy: number, R: number) {
-  const corona = g.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * GLOW);
-  corona.addColorStop(0, "rgba(255,214,120,0.95)");
-  corona.addColorStop(1, "rgba(255,170,60,0)");
-  g.fillStyle = corona;
-  g.beginPath();
-  g.arc(cx, cy, R * GLOW, 0, Math.PI * 2);
-  g.fill();
-  const face = g.createRadialGradient(cx, cy, R * 0.5, cx, cy, R);
-  face.addColorStop(0, "#fff3c4");
-  face.addColorStop(0.55, "#ffd25a");
-  face.addColorStop(0.85, "#f7a42a");
-  face.addColorStop(1, "#e2761a");
-  g.fillStyle = face;
-  g.beginPath();
   g.arc(cx, cy, R, 0, Math.PI * 2);
-  g.fill();
+  g.clip();
+  const face = g.createRadialGradient(cx, cy, R * 0.3, cx, cy, R);
+  face.addColorStop(0, "#fff3c4");
+  face.addColorStop(0.6, "#ffd25a");
+  face.addColorStop(1, "#f7a42a");
+  g.fillStyle = face;
+  g.fillRect(cx - R, cy - R, 2 * R, 2 * R);
   // Granules on the face (as the photosphere's).
   const r = rng(109);
-  g.save();
-  g.beginPath();
-  g.arc(cx, cy, R, 0, Math.PI * 2);
-  g.clip();
   for (let i = 0; i < 900; i++) {
     const a = r() * Math.PI * 2;
     const d = Math.sqrt(r()) * R;
     blob(g, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 3 + r() * 5, r() < 0.5 ? "255,250,215" : "214,110,20", 0.28);
   }
+  const cap = 0.84;
+  const rows = 1 + Math.max(...SUN_STORIES.map((s) => s.band));
+  const hr = (2 * cap * R) / rows;
+  for (let k = 0; k < rows; k++) {
+    const y = cy - cap * R + k * hr;
+    const ym = y + hr / 2 - cy;
+    const w = 2 * Math.sqrt(R * R - ym * ym);
+    const ids = SUN_STORIES.filter((s) => s.band === k).map((s) => s.id);
+    ids.forEach((id, i) => {
+      const sw = w / ids.length;
+      const x = cx - w / 2 + i * sw;
+      drawSunStory(g, id, x, y, sw, hr);
+      if (i > 0) box(g, x - 2, y, x + 2, y + hr, "rgba(255,200,90,0.95)");
+    });
+    box(g, cx - R, y - 2.5, cx + R, y + 2.5, "rgba(255,200,90,0.95)");
+  }
+  box(g, cx - R, cy + cap * R - 2.5, cx + R, cy + cap * R + 2.5, "rgba(255,200,90,0.95)");
+  const yName = cap + (1 - cap) * 0.45;
+  const chord = 2 * Math.sqrt(1 - yName * yName) * R * 0.92;
+  fitText(g, "EL SOL", cx, cy - yName * R, R * 0.07, chord, "#fffaf0", "rgba(120,50,0,0.6)");
+  fitText(g, "Jesús de Nazaret · composición nuestra (ficción)", cx, cy + yName * R, R * 0.045, chord, "#fffaf0", "rgba(120,50,0,0.6)");
   g.restore();
-  const T = R * 0.79;
-  drawHealing(g, cx, cy, T);
-  fitText(g, "EL SOL", cx, cy - R * 0.895, R * 0.075, R * 0.8, "#fffaf0", "rgba(120,50,0,0.6)");
-  fitText(g, "Cristo cura a la gente", cx, cy + R * 0.86, R * 0.05, R * 0.95, "#fffaf0", "rgba(120,50,0,0.6)");
-  fitText(g, "composición nuestra (ficción)", cx, cy + R * 0.93, R * 0.032, R * 0.7, "#fff1d0", "rgba(120,50,0,0.6)");
 }
 
 /**
@@ -2101,14 +1964,15 @@ export function buildMurals(): THREE.Mesh | null {
     const cy = cell.y + H;
     if (d.id === "sol") drawSun(g, cx, cy, R);
     else drawPlanet(g, cx, cy, R, d);
-    // Its mesh: rings round its middle, out to its glow (Saturn: an ellipse, for its rings).
-    const rings = d.id === "sol" ? 16 : 10;
-    const segs = d.id === "sol" ? 64 : 40;
+    // Its mesh: rings round its middle, out to its painted edge (Saturn: an ellipse, for its rings); finer the bigger it
+    // is, to follow the hall's folds (a wall and a face, or the lake's line).
+    const rings = d.rhoDeg > 12 ? 14 : 9;
+    const segs = d.rhoDeg > 12 ? 56 : 36;
     const at = (u: number, v: number) => M.vert(muralPoint(d, u, v), (cx + (u / E) * H) / ATLAS.w, 1 - (cy - (v / E) * H) / ATLAS.h);
     const mid = at(0, 0);
     let last: number[] = [];
     for (let i = 1; i <= rings; i++) {
-      const f = (i / rings) * GLOW;
+      const f = (i / rings) * EDGE;
       const ring = Array.from({ length: segs }, (_, j) => {
         const a = (j * 2 * Math.PI) / segs;
         return at(Math.sin(a) * f * d.sx, Math.cos(a) * f * d.sy);
@@ -2133,8 +1997,81 @@ export function buildMurals(): THREE.Mesh | null {
   m.forceSinglePass = true;
   const mesh = new THREE.Mesh(M.geometry(), m);
   mesh.name = "nave-murales-planetas";
-  mesh.renderOrder = 1;
+  // Before the lake's clear water (its tint goes over the murals under it) and after the threads behind them; the
+  // sky's stars come after and stay behind them by depth.
+  mesh.renderOrder = -1;
+  const threads = buildThreads();
+  threads.renderOrder = -2;
+  mesh.add(threads);
+  const stars = buildConstellationStars();
+  if (stars) {
+    stars.renderOrder = -2;
+    mesh.add(stars);
+  }
   return mesh;
+}
+
+/** Whether a point is in a gate's mouth on the south wall (a thread there would hang across the tunnel). */
+function inGateMouth(p: { x: number; y: number; z: number }): boolean {
+  const top = GATE_H_M + GATE_TUNNEL.value.clear;
+  if (p.z > HOLLOW.z - NAVE.half + 3 || p.y < -1 || p.y > top + 2) return false;
+  return gates().some((q) => Math.abs(p.x - gateAlongWall(q.x)) < GATE_HALF_M + 2);
+}
+
+/**
+ * The threads (D17): each planet's orbit, a fine faint line round the Sun's axis on the walls and faces, above and under
+ * the lake (data/muros-nave.ts orbitPoints), and the constellations' figures round Sagittarius A* at the lower point
+ * (data/constelaciones.ts). ONE line mesh (one draw call), 1 px, added light: behind the murals, over the sky.
+ */
+export function buildThreads(orbitSegs = 192): THREE.LineSegments {
+  const pos: number[] = [];
+  const col: number[] = [];
+  const seg = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }, c: readonly [number, number, number]) => {
+    if (inGateMouth(a) || inGateMouth(b)) return;
+    pos.push(a.x, a.y, a.z, b.x, b.y, b.z);
+    col.push(...c, ...c);
+  };
+  for (const d of muralDiscs()) {
+    if (d.id === "sol") continue;
+    const ring = orbitPoints(d.thetaDeg, orbitSegs);
+    for (let i = 0; i < ring.length; i++) seg(ring[i]!, ring[(i + 1) % ring.length]!, ORBIT_RGB);
+  }
+  for (const path of constellationPaths()) {
+    const pts = path.pts.map((c) => nadirWorld(c));
+    for (let i = 0; i + 1 < pts.length; i++) seg(pts[i]!, pts[i + 1]!, FIGURE_RGB);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  const lines = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+  lines.name = "nave-orbitas-constelaciones";
+  return lines;
+}
+/** The orbits' thread: a faint warm grey (added light over the dark). */
+const ORBIT_RGB = [0.34, 0.31, 0.26] as const;
+/** The figures' lines: a faint blue, as the IAU's and the planetariums' charts. */
+const FIGURE_RGB = [0.22, 0.34, 0.55] as const;
+
+/** The constellations' stars as points (one draw call), brighter the brighter they are (their V magnitude). */
+function buildConstellationStars(): THREE.Points | null {
+  if (typeof document === "undefined") return null;
+  const pos: number[] = [];
+  const col: number[] = [];
+  const c = new THREE.Color();
+  for (const s of SKY_STARS) {
+    const p = nadirWorld(skyChart(s.raDeg, s.decDeg), CONSTELLATION_PULL_M + 0.3);
+    pos.push(p.x, p.y, p.z);
+    // Magnitude 1 full, 5,5 a fifth; a little warmer for Antares.
+    const k = Math.max(0.22, Math.min(1, 1 - (s.mag - 1) / 5.6));
+    c.setHex(s.name.includes("Antares") ? 0xffb27a : 0xe8efff).multiplyScalar(k);
+    col.push(c.r, c.g, c.b);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 6, sizeAttenuation: false, vertexColors: true, map: dotTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  pts.name = "nave-constelaciones-estrellas";
+  return pts;
 }
 
 // ─── The sky: all the hall is space (data/cielo-nave.ts, D2): the Milky Way centred on the Sun, the dark under it ───
@@ -2528,6 +2465,10 @@ export function buildSky(): THREE.Group | null {
   const surface = new THREE.Mesh(skySurface(), new THREE.MeshBasicMaterial({ map: gt, side: THREE.DoubleSide, fog: false }));
   surface.name = "nave-cielo-via-lactea";
   group.add(surface);
-  for (const p of buildStars(12000, 900, 9000, 600)) group.add(p);
+  // The stars first of all that is added (T36): the murals and the threads go over them, the lake's water after.
+  for (const p of buildStars(12000, 900, 9000, 600)) {
+    p.renderOrder = -3;
+    group.add(p);
+  }
   return group;
 }

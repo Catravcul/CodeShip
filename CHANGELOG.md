@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-09
 
+- **El globo del 1, cabeza de pulpo, y el pulpo adulto entero en el agua (T39, D25–D27)**: una sola forma, la cabeza de un
+  pulpo sin brazos (944 m de alto, ~690 de ancho, boquilla de ~200 m), hecha para el pulpo adulto: duerme entero dentro
+  y entra y sale solo por el eje, de pie, girando hondo bajo la boquilla (antes sus brazos salían del agua al bajar al
+  mar). La anaconda ya estaba (sin huevo ni nacimiento), con la cabeza de 101 m (el manto de él, 96 m): la asoma al centro
+  del globo cuando el pulpo no está y la saca al verlo venir a dormir ([santuario1.md](docs/design/santuario1.md),
+  [pulpo-gigante.md](docs/design/pulpo-gigante.md)).
 - **La nave del santuario 3 es un rombo (T35, D17, D18, D14, D23)**: bajo el lago, ahora de agua transparente, su mitad
   de abajo (muros y caras de espacio hasta la punta, con Sagitario A\* frente al Sol de arriba); sin isla (el posadero de
   la abeja y la escuela de los maestros flotan en una tarima de madera en el centro; las plantas del Carbonífero se

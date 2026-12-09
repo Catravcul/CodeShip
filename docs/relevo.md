@@ -499,6 +499,29 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 
 
+## Relevo 2026-12-09 — T39 globo-cabeza-pulpo (D25–D27, PR #92)
+
+- **Hecho:** el globo del 1 es una cabeza de pulpo sin brazos (`cuerpoCabeza`, `CABEZA`; se quitaron las formas de
+  T27), hecha para el pulpo adulto, cuyo tamaño ya no depende del globo (`RECIEN_NACIDO_M`, `ML_ADULTO` en
+  `domain/pulpo.ts`). Mide 944 m de alto y ~690 de ancho, con una boquilla de ~200 m. El pulpo duerme en el eje y entra
+  y sale de pie por el eje desde un punto hondo (`hondo`, `inclinacion`, `rutaGlobo`, `meta`). La anaconda ya existe
+  adulta, sin huevo, con la cabeza de 101 m, y la asoma al centro del globo cuando el pulpo no está (`tramoAnaconda`).
+  Pruebas: `data/globo.test.ts` y `adapters/three/s1-pulpo.test.ts`, con un día entero en la escena sin un vértice fuera
+  del agua. En vivo, con Playwright, tampoco salió ninguno.
+- **Para Berón:** la anaconda a escala contra el pulpo mide 4,5 km de largo y 202 m de grueso. No cabe en su anillo
+  (radio 314 m, 44 m libres): tapa la orilla de fuera de los casquetes y de la isla y llega a las bases de los árboles.
+  Hay que decidir: o un anillo más ancho (`site.ts`), o una anaconda más fina para su cabeza, o comparar las cabezas con
+  otra medida. El cielo de las alfombras sube a ~950 m.
+- **Sueltos:**
+  - Ver al pulpo bajo el mar desde fuera es difícil, porque el mar se ve opaco desde arriba.
+  - Varios pulpos adultos a la vez no caben dormidos en el globo: hoy duermen todos en el mismo sitio del eje. Cada
+    huevo da otro miembro.
+  - La partida conserva un campo `anaconda` que ya no se usa (`terrestre-state.ts`).
+  - Cambios mínimos fuera de lo mío: `alfombras.ts` (`span`, con el mismo resultado y 5 veces más rápido) y
+    `nubes.ts` (la base de los estratocúmulos, a 1 150 m).
+- **Cómo seguir:** `npx vitest run src/modules/sanctuary-one src/adapters/three/s1-pulpo.test.ts`. En vivo:
+  `codeshipS1.pulpos = [{ n: 1, nacido: codeshipS1.day - 330, lecciones: [] }]`, luego `codeshipS1.setHour(12)`
+  (anaconda), `setHour(21)` (sube a dormir) y `setHour(8.5)` (baja al mar).
 ## Relevo 2026-12-09 — T35 rombo-s3 (D17, D18, D14, D23, PR #93)
 
 - **Rama / worktree:** `rombo-s3` en `../codeship-rombo-s3`, PR #93 hacia `integracion`, sin fusionar.

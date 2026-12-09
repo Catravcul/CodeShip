@@ -17,7 +17,7 @@
  * of its mantle) that grow after birth, never before; nothing shrinks.
  *
  * Here, after hatching, the paralarva swims down mantle first (by jet, its arms behind) to the globe's nozzle and through
- * it into the sea (it fits easily: the nozzle is three times its width), where it lives on as a member (pulpo-miembro.ts,
+ * it into the sea (it fits easily: since T39 the nozzle is wider than the grown octopus), where it lives on as a member (pulpo-miembro.ts,
  * drawn the same by adapters/three/s1-pulpo.ts). The globe stays empty an hour of real time, then a new egg.
  */
 import { advanceCycle, ramp, smooth, stageIn, type EmbryoStage } from "@modules/fauna/domain/globe-embryo";
@@ -61,11 +61,13 @@ export const lifeShare = (minutes: number): number => LIFE.gone - 1 + NEXT_EGG_M
 export const LIFE_SHARE = LIFE.gone - 1;
 
 /**
- * Its size in the globe (ficción, Berón 2026-11-22 and 2026-12-07: «que el huevo sea lo suficientemente grande»): the
- * newborn's length, straight with its arms together (mantle, head and arms), is 0,4 of the globe across; the egg, 1,25
- * newborns long as in reality, is half the globe. Everything else is the real octopus' proportions at its age.
+ * Its size (ficción, Berón 2026-11-22 and 2026-12-07: «que el huevo sea lo suficientemente grande»): the newborn's
+ * length, straight with its arms together (mantle, head and arms), in metres. It was 0,4 of the T27 globe across (548,8
+ * m); since T39 (Berón 2026-12-09, D25: «lo más importante es que el pulpo adulto pueda entrar entero») it is the other
+ * way round: the octopus keeps that size and the globe is made to hold it (data/globo.ts). Everything else is the real
+ * octopus' proportions at its age.
  */
-export const PULPO_SIZE = { hatchling: 0.4 } as const;
+export const RECIEN_NACIDO_M = 0.4 * 548.8;
 
 /**
  * The egg (chorion), in newborn lengths: 1,25 long as in reality (~2,5 mm for a ~2 mm newborn); 0,6 wide, a little
@@ -75,6 +77,9 @@ export const EGG = { length: 1.25, width: 0.6 } as const;
 
 /** The newborn's mantle length in newborn lengths (its proportions at day 0: the morphology library). */
 export const ML_NEWBORN = 1 / largoRecto(proporciones(0));
+/** Its mantle length (m) at an age (days): ~134 m at birth, ~161 m grown up (`ML_ADULTO`). */
+export const mantoM = (dias: number): number => RECIEN_NACIDO_M * ML_NEWBORN * proporciones(dias).ml;
+export const ML_ADULTO = mantoM(DIAS.adulto);
 
 /** What to draw at a moment: sizes in newborn lengths, angles in radians. */
 export interface PulpoLook {
@@ -157,10 +162,10 @@ export function nextEggIn(k: number, minutes: number): number | undefined {
 }
 
 /**
- * Its span with its arms open (hovering), in globe diameters, at `dias` from hatching: small at birth (short arms), it
- * reaches two thirds of the globe (Berón 2026-11-28) as a juvenile, when its arms have grown (real allometry).
+ * Its span with its arms open (hovering), m, at `dias` from hatching: small at birth (short arms), it reaches two thirds
+ * of the T27 globe (366 m; Berón 2026-11-28) as a juvenile, when its arms have grown (real allometry).
  */
 export function span(dias: number): number {
   const p = proporciones(dias);
-  return 2 * (p.cabeza * 0.22 + p.brazo * 0.85) * p.ml * ML_NEWBORN * PULPO_SIZE.hatchling;
+  return 2 * (p.cabeza * 0.22 + p.brazo * 0.85) * p.ml * ML_NEWBORN * RECIEN_NACIDO_M;
 }

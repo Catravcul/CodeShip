@@ -116,11 +116,24 @@ export function touches(g: Grid, x: number, y: number, z: number, skip?: (b: Box
 /** How far down and up from `y` a column is clear (every metre), `undefined` if not at `y` itself. */
 function span(g: Grid, x: number, z: number, y: number, floor: number, top: number): { lo: number; hi: number } | undefined {
   if (touches(g, x, y, z)) return undefined;
-  let lo = y;
-  while (lo - 1 >= floor && !touches(g, x, lo - 1, z)) lo -= 1;
-  let hi = y;
-  while (hi + 1 <= top && !touches(g, x, hi + 1, z)) hi += 1;
-  return { lo, hi };
+  // The same as stepping a metre at a time (T39: the taller globe made that slow), from the boxes over this point:
+  // each blocks the steps inside its open band (y0 − clear, y1 + clear).
+  let up = Math.floor(top - y);
+  let down = Math.floor(y - floor);
+  for (const b of g.at(x, z)) {
+    if (!inRect(b, x, z, CARPET_CLEAR_M)) continue;
+    const a = b.y0 - CARPET_CLEAR_M;
+    const c = b.y1 + CARPET_CLEAR_M;
+    if (a >= y) {
+      const k = Math.floor(a - y) + 1;
+      if (y + k < c) up = Math.min(up, k - 1);
+    }
+    if (c <= y) {
+      const k = Math.floor(y - c) + 1;
+      if (y - k > a) down = Math.min(down, k - 1);
+    }
+  }
+  return { lo: y - Math.max(0, down), hi: y + Math.max(0, up) };
 }
 
 /**

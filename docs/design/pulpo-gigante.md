@@ -28,12 +28,13 @@ Investigación con fuentes: [research/pulpo-desarrollo.md](../research/pulpo-des
 - **Nada encoge**: nace con los brazos cortos (un tercio del manto, 3 ventosas), que crecen después, en el mar; el manto
   crece un 20 % hasta adulto (ficción) y los brazos hasta tres veces el manto (real). Con los brazos crecidos, de joven
   (hacia los 80 días), abarca **dos tercios del globo** (el 66 % de Berón, 2026-11-28), no de recién nacido.
-- **Ficción:** el tamaño (el recién nacido, 0,4 del globo; el huevo, medio globo) y el huevo algo más ancho que el real.
-  Desde T27 el globo es el doble de ancho (560 m) y el pulpo y su huevo crecen con él; en las formas de pulpo y medusa
-  el «vientre» es el manto o la campana (`GLOBE.across`).
-- **Sale por abajo**: baja a chorro, el manto delante y los brazos detrás, hasta la boquilla y por ella al mar (le sobra
-  sitio: solo el pico es duro; desde T27 la boquilla es el nudo del globo, de 36 m, y él se estruja al pasar). Acaba con la boca bajo la boquilla (`NACE`),
-  donde lo recoge el pulpo del mar en la misma postura y tamaño.
+- **Ficción:** el tamaño (el recién nacido mide 219,5 m, `RECIEN_NACIDO_M`: era 0,4 del globo de T27; el huevo, 274 m)
+  y el huevo algo más ancho que el real. Desde T39 el pulpo ya no depende del globo: el globo se hace para el pulpo
+  adulto (manto de ~161 m, `ML_ADULTO`; [santuario1.md](santuario1.md), lista del 2026-12-09). El huevo cuelga junto al
+  sitio donde duerme el pulpo, por encima de sus brazos (`GLOBE.huevo`).
+- **Sale por abajo**: baja a chorro, el manto delante y los brazos detrás, hacia el eje de la boquilla y por ella al mar
+  (desde T39 la boquilla mide ~200 m, más que él: no se estruja). Acaba con la boca bajo la boquilla (`NACE`), donde lo
+  recoge el pulpo del mar en la misma postura y tamaño, que sigue bajando por el eje hasta lo hondo antes de girar.
 - **Sin caja invisible**: el huevo es sólido solo mientras está entero (`eggSolid`; `sanctuary-one.ts` lo añade a los
   sólidos cercanos); al nacer el corion vacío se desvanece y no queda nada con que chocar.
 - **El globo queda vacío una hora real** y luego aparece otro huevo; el HUD del globo dice cuánto falta.
@@ -59,11 +60,16 @@ Lo común con la abeja gigante del santuario 3 (2026-12-07, [pupa-abeja.md](pupa
     brazo una tarea (dos tercios de sus neuronas están en los brazos), salir del agua y volver, tinta y chorro para
     avisar del peligro.
   Mientras aprende responde a su modo: sus colores mientras habla, su tinta mientras dibuja, un brazo trabajando.
-- **Duerme en el globo** (T27, Berón 2026-12-08, D5: «el pulpo duerme en el globo y entra y sale de él»): de bebé y de
-  mayor duerme enroscado en el vientre del globo, junto al huevo. **Entra y sale solo por la boquilla**
-  (`rutaGlobo` en `pulpo-miembro.ts`): baja al mar bajo ella y sube por su eje, o al revés; al pasar se **estruja**
-  (`s1-pulpo.ts`: real, un pulpo pasa por cualquier agujero más ancho que su pico). **Cuando sale, cae del cielo un
-  huevo** que se queda en el globo: la anaconda ([santuario1.md](santuario1.md), lista del 2026-12-08).
+- **Duerme en el globo, y solo va a él para dormir** (T27, D5; T39, Berón 2026-12-09, D25 y D27): duerme en el eje
+  (`GLOBE.duermeY`), los brazos enroscados en la cabeza del globo y el manto en el manto del globo, **entero dentro**.
+  **Entra y sale solo por el eje, de pie** (`rutaGlobo`, `hondo`, `inclinacion` en `pulpo-miembro.ts`): desde un punto
+  hondo bajo la boquilla (2 mantos bajo el mar), donde gira sin que asome nada; sube a chorro con el manto arriba y baja
+  hundiéndose con los brazos recogidos; nunca va cabeza abajo, así que los brazos nunca quedan por encima de su boca; en el
+  globo siempre está enroscado. Antes (T27) entraba en diagonal y giraba a 30 m de hondo: sus brazos de ~480 m barrían el
+  aire. **Espera bajo la boquilla** si la anaconda tiene la cabeza en el globo (`meta`): ella la saca al verlo llegar
+  (D27). Ya no cae ningún huevo del cielo al salir: la anaconda estaba antes (D26). Pruebas: `pulpo-miembro.test.ts`,
+  `data/globo.test.ts` (los tamaños reales) y `adapters/three/s1-pulpo.test.ts` (la figura en un día entero: ni un
+  vértice fuera del agua).
 - **Su jornada** cuando sabe todo (horas: supuesto): duerme en el globo; guardia por el mar entre los
   casquetes (moteado); da de comer a los depredadores del mar (orcas y focas); come y descansa; **revisa y repara los
   edificios-árbol**, fuera del agua, en sus troncos, uno tras otro; otra guardia.

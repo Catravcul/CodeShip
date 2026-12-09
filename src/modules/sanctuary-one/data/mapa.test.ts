@@ -4,9 +4,9 @@ import { WalkIndex } from "./walk-index";
 import { describe, expect, it } from "vitest";
 import { AQUARIUM_AREA, buildS1Layout, embryoBox } from "./layout";
 import { ANILLO_ANACONDA, BASE, CAPS_OUT, LOBES, NESTS, SEA, TOWERS, WATER_Y, capOf, lobeRadius } from "./site";
-import { BODY_R, FORMAS_GLOBO, GLOBE, GLOBE_CELL, GLOBE_ESCALA, buildGlobe, globeDepth, globeTopAt, layerBoxes } from "./globo";
+import { GLOBE, GLOBE_CELL, NECK_R, buildGlobe, cuerpoCabeza, globeDepth, globeTopAt, layerBoxes } from "./globo";
 import { TRUNK_HALF } from "./paso";
-import { EGG, span } from "../domain/pulpo";
+import { EGG, RECIEN_NACIDO_M, span } from "../domain/pulpo";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 
 /** The map in rings (Berón 2026-11-21): the whales' sea in the middle, the caps round it, the trees on bases at the edge. */
@@ -81,71 +81,53 @@ describe("el mapa en anillos", () => {
     expect(GLOBE.layers[0]!.y0).toBeLessThan(WATER_Y);
   });
 
-  it("el globo: un nudo (la boquilla) y encima un globo, no una esfera (T27, D4): se abre desde el nudo hasta su parte más ancha, más alto que ancho y que cualquier árbol", () => {
-    expect(GLOBE.forma).toBe("globo");
+  it("el globo: una boquilla ancha y encima una cabeza de pulpo, no una esfera ni un triángulo (T39, D25): se abre desde la boquilla, redondo, más alto que ancho y que cualquier árbol", () => {
     const L0 = GLOBE.layers;
     for (let n = 1; n < L0.length; n++) expect(L0[n]!.y0).toBe(L0[n - 1]!.y1);
     const sizes = L0.map((l) => l.cells.size);
     const waist = Math.min(...sizes.slice(0, 10));
-    expect(waist).toBeLessThan(sizes[0]! * 0.6);
-    // From the knot up it keeps opening to the belly, slowly at first (the balloon's neck).
+    expect(waist).toBeLessThan(sizes[0]! * 0.9);
+    // The nozzle: as wide as NECK_R (a round column of its cells).
+    expect(Math.sqrt((waist * GLOBE_CELL * GLOBE_CELL) / Math.PI)).toBeGreaterThan(NECK_R - GLOBE_CELL);
+    // From the nozzle up it opens to the head (its eyes at its sides), and the mantle over it closes in a round top.
+    const c = cuerpoCabeza();
     const w = sizes.indexOf(waist);
-    const belly = sizes.indexOf(Math.max(...sizes));
-    for (let n = w + 1; n <= belly; n++) {
-      expect(sizes[n]!, String(L0[n]!.y0)).toBeGreaterThanOrEqual(sizes[n - 1]!);
-      expect(sizes[n]! / sizes[n - 1]!, String(L0[n]!.y0)).toBeLessThan(2.2);
-    }
-    // Round: its belly's cells within its circle (a cell's diagonal of play); its widest above the middle of its height.
-    const bl = L0[belly]!;
-    const R = Math.sqrt((bl.cells.size * GLOBE_CELL * GLOBE_CELL) / Math.PI);
-    for (const k of bl.cells) {
-      const [i, j] = k.split(",").map(Number) as [number, number];
-      expect(Math.hypot((i + 0.5) * GLOBE_CELL - GLOBE.x, (j + 0.5) * GLOBE_CELL - GLOBE.z)).toBeLessThan(R + GLOBE_CELL * 1.5);
-    }
-    expect(R).toBeGreaterThan(0.95 * BODY_R);
-    expect(bl.y0).toBeGreaterThan((GLOBE.neckTop + GLOBE.topY) / 2);
-    expect(GLOBE.topY - GLOBE.neckTop).toBeGreaterThan(2 * R);
-    expect(GLOBE.topY).toBeGreaterThan(Math.max(...L.towers.map((t) => t.rootHeight)));
+    const at = (y: number) => L0.findIndex((l) => l.y0 <= y && l.y1 > y);
+    for (let n = w + 1; n <= at(c.cabezaY); n++) expect(sizes[n]!, String(L0[n]!.y0)).toBeGreaterThanOrEqual(sizes[n - 1]!);
+    for (let n = at(c.mantoY) + 1; n < L0.length; n++) expect(sizes[n]!, String(L0[n]!.y0)).toBeLessThanOrEqual(sizes[n - 1]!);
+    // Between them, a waist: a head, not a balloon.
+    const cuello = Math.min(...sizes.slice(at(c.cabezaY), at(c.mantoY)));
+    expect(cuello).toBeLessThan(Math.max(...sizes) * 0.97);
+    expect(GLOBE.topY - GLOBE.neckTop).toBeGreaterThan(GLOBE.across);
+    expect(GLOBE.topY).toBeGreaterThan(Math.max(...L.towers.map((t) => t.rootHeight)) + 100);
   });
 
-  it("el globo es el doble de ancho que el de 2026-11-22 (280 → 560 m) y sus píxeles también, así que cuesta lo mismo de dibujar (D4)", () => {
-    expect(GLOBE_ESCALA).toBe(2);
-    expect(GLOBE.across).toBeGreaterThan(0.95 * 280 * GLOBE_ESCALA);
-    expect(GLOBE_CELL).toBe(16);
+  it("de una pieza desde el mar, sin tocar los árboles, con sitio para el huevo y las ballenas", () => {
+    const G = buildGlobe();
+    // One piece: every cell reached from the foot through its sides or the layer under or over it.
+    const all = new Set<string>();
+    G.layers.forEach((l, n) => l.cells.forEach((c) => all.add(`${n},${c}`)));
+    const seen = new Set<string>();
+    const todo = [...G.layers[0]!.cells].map((c) => `0,${c}`);
+    while (todo.length) {
+      const k = todo.pop()!;
+      if (seen.has(k) || !all.has(k)) continue;
+      seen.add(k);
+      const [n, i, j] = k.split(",").map(Number) as [number, number, number];
+      todo.push(`${n + 1},${i},${j}`, `${n - 1},${i},${j}`, `${n},${i + 1},${j}`, `${n},${i - 1},${j}`, `${n},${i},${j + 1}`, `${n},${i},${j - 1}`);
+    }
+    expect(seen.size).toBe(all.size);
+    // Never in a tree's floors, tips or base.
+    for (const t of L.towers) {
+      const parts = [...t.floors.map((f) => ({ ...f.rect, y0: f.y - 1, y1: f.y + 8 })), ...t.tips.map((f) => ({ ...f.rect, y0: f.y - 1, y1: f.y + 8 })), { ...t.base, y0: -3, y1: t.rootHeight }];
+      for (const l of G.layers) for (const b of layerBoxes(l)) for (const p of parts) expect(p.x1 > b.x0 && p.x0 < b.x1 && p.z1 > b.z0 && p.z0 < b.z1 && p.y1 > l.y0 && p.y0 < l.y1, t.id).toBe(false);
+    }
+    // The egg hangs in water (globo.test.ts checks it whole); the whales above the sleeping octopus.
+    const wet = (x: number, y: number, z: number) => G.layers.some((l) => l.y0 <= y && l.y1 > y && l.cells.has(`${Math.floor(x / GLOBE_CELL)},${Math.floor(z / GLOBE_CELL)}`));
+    expect(wet(G.huevo.x, G.huevo.y, G.huevo.z)).toBe(true);
+    expect(G.ballenasY).toBeGreaterThan(G.huevo.y + (RECIEN_NACIDO_M * EGG.length) / 2);
+    expect(wet(G.x, G.ballenasY, G.z)).toBe(true);
   });
-
-  for (const forma of FORMAS_GLOBO)
-    it(`la variante «${forma}»: de una pieza desde el mar, más alta que los árboles, sin tocarlos, con sitio para el huevo y las ballenas`, () => {
-      const G = buildGlobe(forma);
-      // One piece: every cell reached from the foot through its sides or the layer under or over it.
-      const all = new Set<string>();
-      G.layers.forEach((l, n) => l.cells.forEach((c) => all.add(`${n},${c}`)));
-      const seen = new Set<string>();
-      const todo = [...G.layers[0]!.cells].map((c) => `0,${c}`);
-      while (todo.length) {
-        const k = todo.pop()!;
-        if (seen.has(k) || !all.has(k)) continue;
-        seen.add(k);
-        const [n, i, j] = k.split(",").map(Number) as [number, number, number];
-        todo.push(`${n + 1},${i},${j}`, `${n - 1},${i},${j}`, `${n},${i + 1},${j}`, `${n},${i - 1},${j}`, `${n},${i},${j + 1}`, `${n},${i},${j - 1}`);
-      }
-      expect(seen.size, forma).toBe(all.size);
-      expect(G.topY).toBeGreaterThan(Math.max(...L.towers.map((t) => t.rootHeight)) + 100);
-      // Never in a tree's floors, tips or base.
-      for (const t of L.towers) {
-        const parts = [...t.floors.map((f) => ({ ...f.rect, y0: f.y - 1, y1: f.y + 8 })), ...t.tips.map((f) => ({ ...f.rect, y0: f.y - 1, y1: f.y + 8 })), { ...t.base, y0: -3, y1: t.rootHeight }];
-        for (const l of G.layers)
-          for (const b of layerBoxes(l)) for (const p of parts) expect(p.x1 > b.x0 && p.x0 < b.x1 && p.z1 > b.z0 && p.z0 < b.z1 && p.y1 > l.y0 && p.y0 < l.y1, `${forma} ${t.id}`).toBe(false);
-      }
-      // The egg hangs in water: its axis, top to bottom, and its sides at the belly.
-      const wet = (x: number, y: number, z: number) => G.layers.some((l) => l.y0 <= y && l.y1 > y && l.cells.has(`${Math.floor(x / GLOBE_CELL)},${Math.floor(z / GLOBE_CELL)}`));
-      const h = (G.embryo * EGG.length) / 2;
-      const w = (G.embryo * EGG.width) / 2;
-      for (let y = G.bellyY - h; y <= G.bellyY + h; y += 4) expect(wet(G.x, y, G.z), `${forma} ${y}`).toBe(true);
-      for (const [dx, dz] of [[w, 0], [-w, 0], [0, w], [0, -w]] as const) expect(wet(G.x + dx, G.bellyY, G.z + dz), forma).toBe(true);
-      expect(G.ballenasY).toBeGreaterThan(G.bellyY + h);
-      expect(wet(G.x, G.ballenasY, G.z), forma).toBe(true);
-    });
 
   it("el agua del globo son sus celdas, capa a capa (se nada en ella desde el mar hasta arriba)", () => {
     const water = L.world.waters.filter((w) => w.area === AQUARIUM_AREA);
@@ -168,22 +150,20 @@ describe("el mapa en anillos", () => {
     }
   });
 
-  it("el embrión: agrandado para que el huevo sea medio globo, en su vientre; no es un sólido fijo (sanctuary-one.ts lo añade solo mientras el huevo está entero, T12); las alfombras vuelan por encima del globo", () => {
+  it("el embrión, en su huevo junto a donde duerme el pulpo; no es un sólido fijo (sanctuary-one.ts lo añade solo mientras el huevo está entero, T12); las alfombras vuelan por encima del globo", () => {
     const e = embryoBox();
-    expect((e.y0 + e.y1) / 2).toBeCloseTo(GLOBE.bellyY);
+    expect((e.y0 + e.y1) / 2).toBeCloseTo(GLOBE.huevo.y);
+    expect((e.x0 + e.x1) / 2).toBeCloseTo(GLOBE.huevo.x);
     expect(L.world.solids.some((q) => q.x0 === e.x0 && q.y0 === e.y0 && q.z1 === e.z1)).toBe(false);
-    const widest = Math.max(...GLOBE.layers.map((l) => l.cells.size)) * GLOBE_CELL * GLOBE_CELL;
-    expect(GLOBE.embryo).toBeCloseTo(GLOBE.across * 0.4);
-    expect(GLOBE.across / (2 * Math.sqrt(widest / Math.PI))).toBeGreaterThan(0.95);
+    expect(GLOBE.embryo).toBeCloseTo(RECIEN_NACIDO_M);
     for (const s of L.carpets) expect(s.lane.hi, s.id).toBeGreaterThan(GLOBE.topY);
   });
 
-  it("el pulpo joven, con los brazos ya crecidos, llega al 66 % del diámetro del globo (Berón 2026-11-28; T12)", () => {
-    // In the globe it is a newborn with short arms: it fits in the water at the belly.
-    const layer = GLOBE.layers.find((l) => l.y0 <= GLOBE.bellyY && l.y1 > GLOBE.bellyY)!;
+  it("el pulpo recién nacido, con los brazos cortos, cabe holgado en el globo; de adulto lo llena de brazos (T12; T39)", () => {
+    const layer = GLOBE.layers.find((l) => l.y0 <= GLOBE.huevo.y && l.y1 > GLOBE.huevo.y)!;
     const wide = 2 * Math.sqrt((layer.cells.size * GLOBE_CELL * GLOBE_CELL) / Math.PI);
-    expect(span(0) * GLOBE.across).toBeLessThan(wide);
-    expect(span(200)).toBeGreaterThan(0.66);
+    expect(span(0)).toBeLessThan(wide / 2);
+    expect(span(300)).toBeGreaterThan(wide);
   });
 
   it("las ballenas, delfines y focas viven en el mar y en el globo, dentro del agua y sin atravesar el embrión", () => {
@@ -198,7 +178,7 @@ describe("el mapa en anillos", () => {
     expect(inside.some((i) => i.model === "delfin")).toBe(true);
     for (const i of inside) {
       expect(wet(i.x, i.y, i.z), i.name).toBe(true);
-      expect(i.y > e.y1 || i.y < e.y0 || Math.abs(i.x - GLOBE.x) > e.x1 - GLOBE.x, i.name).toBe(true);
+      expect(i.y > e.y1 || i.y < e.y0 || i.x > e.x1 || i.x < e.x0 || i.z > e.z1 || i.z < e.z0, i.name).toBe(true);
     }
     expect(inside.some((i) => i.wander?.climb && i.wander.climb.y1 > 40)).toBe(true);
   });
@@ -208,7 +188,7 @@ describe("el mapa en anillos", () => {
     expect(globeDepth(GLOBE.x, -12, GLOBE.z)).toBeGreaterThan(globeDepth(GLOBE.x, -3, GLOBE.z));
     // In the belly, never deeper than its half-width: the sky lights it from the side.
     const half = Math.sqrt((GLOBE.layers.reduce((n, l) => Math.max(n, l.cells.size), 0) * GLOBE_CELL * GLOBE_CELL) / Math.PI);
-    const d = globeDepth(GLOBE.x, GLOBE.bellyY, GLOBE.z);
+    const d = globeDepth(GLOBE.x, GLOBE.centroY, GLOBE.z);
     expect(d).toBeGreaterThan(20);
     expect(d).toBeLessThanOrEqual(half + GLOBE_CELL);
     // Near its top, shallow.

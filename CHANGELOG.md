@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-09
 
+- **El globo del 1, cabeza de pulpo, y el pulpo adulto entero en el agua (T39, D25–D27)**: una sola forma, la cabeza de un
+  pulpo sin brazos (944 m de alto, ~690 de ancho, boquilla de ~200 m), hecha para el pulpo adulto: duerme entero dentro
+  y entra y sale solo por el eje, de pie, girando hondo bajo la boquilla (antes sus brazos salían del agua al bajar al
+  mar). La anaconda ya estaba (sin huevo ni nacimiento), con la cabeza de 101 m (el manto de él, 96 m): la asoma al centro
+  del globo cuando el pulpo no está y la saca al verlo venir a dormir ([santuario1.md](docs/design/santuario1.md),
+  [pulpo-gigante.md](docs/design/pulpo-gigante.md)).
 - **Recorrido PX-48**: la tarjeta del puesto 13 acepta a quien lo dirija hoy (los puestos rotan desde T26).
 
 ## 2026-12-08

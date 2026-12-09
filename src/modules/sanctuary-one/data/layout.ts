@@ -848,14 +848,15 @@ function cutTrunkHoles(b: Built): void {
 export const AQUARIUM_AREA = "mar:globo";
 
 /**
- * The octopus egg in the globe's belly (domain/pulpo.ts; the egg half the globe across, GLOBE.embryo): the box one bumps
+ * The octopus egg in the globe (domain/pulpo.ts; since T39 beside the sleeping octopus' mantle, GLOBE.huevo): the box one bumps
  * into, swimming, only while the egg is whole (domain/pulpo.ts `eggSolid`; sanctuary-one.ts adds it to the solids round
  * her): once hatched, no invisible box is left (Berón 2026-12-07).
  */
 export function embryoBox(): Solid {
   const w = (GLOBE.embryo * EGG.width) / 2;
   const h = (GLOBE.embryo * EGG.length) / 2;
-  return { x0: GLOBE.x - w, x1: GLOBE.x + w, z0: GLOBE.z - w, z1: GLOBE.z + w, y0: GLOBE.bellyY - h, y1: GLOBE.bellyY + h };
+  const g = GLOBE.huevo;
+  return { x0: g.x - w, x1: g.x + w, z0: g.z - w, z1: g.z + w, y0: g.y - h, y1: g.y + h };
 }
 
 /** How far out from the globe's axis its water reaches at height y, all four ways, m. */
@@ -875,15 +876,15 @@ function globeReach(y: number): number {
 function aquarium(b: Built): void {
   const G = GLOBE;
   for (const l of G.layers) layerBoxes(l).forEach((q, n) => b.waters.push({ id: `${AQUARIUM_AREA}-${l.y0}-${n}`, ...q, yBottom: l.y0, yTop: l.y1, area: AQUARIUM_AREA }));
-  b.areas.push({ id: AQUARIUM_AREA, label: "El globo de las ballenas", desc: `Una masa de agua que nace del mar entre los casquetes (6/10 de él), se estrecha en su boquilla y se abre ${G.forma === "globo" ? "en un globo" : G.forma === "pulpo" ? "en un pulpo" : "en una medusa"} de ${Math.round(G.topY)} m de alto, con un huevo de pulpo a punto de eclosionar en su vientre: donde viven las ballenas, los delfines y las focas`, x: G.x, y: G.bellyY, z: G.z, detail: "completo" });
+  b.areas.push({ id: AQUARIUM_AREA, label: "El globo de las ballenas", desc: `Una masa de agua que nace del mar entre los casquetes (6/10 de él), se estrecha en su boquilla y se abre en una cabeza de pulpo de ${Math.round(G.topY)} m de alto, con un huevo de pulpo a punto de eclosionar: donde duerme el pulpo gigante, asoma la cabeza la anaconda y viven las ballenas, los delfines y las focas`, x: G.x, y: G.centroY, z: G.z, detail: "completo" });
   const e = embryoBox();
   const reachAt = globeReach;
   const podY = Math.max(G.layers[0]!.y1, e.y0 - 20);
-  const podR = reachAt(podY) * 0.6;
+  const podR = Math.max(16, (reachAt(podY) - Math.hypot(G.huevo.x - G.x, G.huevo.z - G.z)) * 0.6);
   for (let i = 0; i < 8; i++) {
     const p = scatter(i, Math.min(30, podR));
-    place(b, "delfin", G.x + p.x, podY, G.z + p.z, i * 1.3, AQUARIUM_AREA, {}, 1, `Delfín ${i + 1}`, false);
-    wanders(b, "delfin", { x: G.x, z: G.z, r: podR, speed: 2.4, seed: b.instances.length * 13 + i });
+    place(b, "delfin", G.huevo.x + p.x, podY, G.huevo.z + p.z, i * 1.3, AQUARIUM_AREA, {}, 1, `Delfín ${i + 1}`, false);
+    wanders(b, "delfin", { x: G.huevo.x, z: G.huevo.z, r: podR, speed: 2.4, seed: b.instances.length * 13 + i });
   }
   // Up and down the nozzle, round its axis.
   (["delfin", "delfin", "foca", "foca"] as const).forEach((id, i) => {

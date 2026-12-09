@@ -57,14 +57,16 @@ export const tramoPulpo = (p: PulpoMiembro, lecciones: readonly { readonly id: s
 export const arbolDeTurno = (hour: number, n: number, tramo = JORNADA_PULPO.find((t) => t.que === "revisar")!, hasta = 17): number => turnoEn(hour, tramo.desde, hasta, n);
 
 /**
- * The globe, for its comings and goings (T27, Berón 2026-12-08, D5: «el pulpo duerme en el globo y entra y sale de
- * él»): its axis on the plan, the top of its nozzle and how far out its body reaches, m.
+ * The globe, for its comings and goings (T27, D5: «el pulpo duerme en el globo y entra y sale de él»; T39, D25: «el
+ * chiste de pedir el ancho era que el pulpo pudiera subir y bajar sin problema al globo… ahora el pulpo tiene partes
+ * fuera del agua cuando baja al mar»): its axis on the plan, how far out its body reaches, and the point deep under
+ * the nozzle where it turns (`abajo`, its height, m: `hondo`).
  */
 export interface GloboPaso {
   readonly x: number;
   readonly z: number;
-  readonly neckTop: number;
   readonly r: number;
+  readonly abajo: number;
 }
 export interface Punto {
   readonly x: number;
@@ -73,19 +75,60 @@ export interface Punto {
 }
 
 /** In the globe: above the sea and within its body's reach of the axis (the trees' trunks stand farther out). */
-export const enGlobo = (p: Punto, g: GloboPaso): boolean => p.y > 2 && Math.hypot(p.x - g.x, p.z - g.z) < g.r;
+export const enGlobo = (p: Punto, g: Pick<GloboPaso, "x" | "z" | "r">): boolean => p.y > 2 && Math.hypot(p.x - g.x, p.z - g.z) < g.r;
 
 /**
- * Its way from one point to another: into or out of the globe it goes through the nozzle (the only way: an octopus
- * squeezes through any hole wider than its beak), down in the sea under it (at `bajo`, m) and up its axis, or the
- * reverse; otherwise straight there. The points to swim to, in order (the last is `hasta`).
+ * Its body upright (mantle up), from swimming by jet to asleep and back, in mantle lengths of its age from its mouth:
+ * bands of height (`desde`…`hasta`) and the farthest any part of it gets from its axis there (`r`). Measured on the
+ * morphology library's figure (fauna/data/morfologia/pulpo.ts) in every blend from «chorro» to «dormir» (each 0,05), with 0,02–0,05
+ * to spare; adapters/three/s1-pulpo.test.ts checks it against the figure. By jet its arms hang straight under it (a
+ * column 0,48 wide, 2,96 down); asleep they curl under it into a disk 1,32 wide (−1,77 … −1,25), its mantle above.
  */
-export function rutaGlobo(desde: Punto, hasta: Punto, g: GloboPaso, bajo: number): Punto[] {
+export const ENVOLTURA: readonly { readonly desde: number; readonly hasta: number; readonly r: number }[] = [
+  { desde: -3.02, hasta: -2.5, r: 1.15 },
+  { desde: -2.5, hasta: -1.2, r: 1.37 },
+  { desde: -1.2, hasta: 1.45, r: 0.47 },
+];
+/** By jet, along its axis: the mantle ahead of its mouth, the arms behind, and its girth (radius), in mantle lengths. */
+export const ENVOLTURA_CHORRO = { delante: 1.4, detras: 3.02, r: 0.5 } as const;
+
+/**
+ * How deep under the surface `agua` it turns on its way in or out (m): there, whichever way it points, its mantle (and
+ * its girth) stays under the water, and its arms are always behind and below (`inclinacion`).
+ */
+export const hondo = (ml: number, agua: number): number => agua - (ENVOLTURA_CHORRO.delante + ENVOLTURA_CHORRO.r + 0.1) * ml;
+
+/**
+ * Its pitch for a way (dx, dy, dz): 0 upright … π/2 level, mantle first. Going mostly up or down it stays upright (it
+ * rises by jet mantle first and sinks arms first, gathered), so it never turns over in the globe's column; going along
+ * it leans mantle first, but never head down: its arms, behind, never rise above its mouth. Only one already head down
+ * (`actual` > π/2: the newborn diving out of the nozzle, mantle first, its short arms up the nozzle's column) goes on
+ * straight down so, and turns over deep under it.
+ */
+export function inclinacion(dx: number, dy: number, dz: number, actual = 0): number {
+  const d = Math.hypot(dx, dy, dz);
+  if (d < 1e-9) return actual;
+  if (Math.abs(dy) / d >= 0.6) return dy < 0 && actual > Math.PI / 2 ? Math.PI : 0;
+  return Math.min(Math.PI / 2, Math.acos(dy / d));
+}
+
+/**
+ * Its way from one point to another (the points to swim to, in order; the last is `hasta`): into or out of the globe
+ * only up or down its axis, straight, from deep under the nozzle (`g.abajo`), so its arms hang in the column and it
+ * turns where nothing of it reaches the surface; otherwise straight there.
+ */
+export function rutaGlobo(desde: Punto, hasta: Punto, g: GloboPaso): Punto[] {
   const a = enGlobo(desde, g);
   const b = enGlobo(hasta, g);
-  const mar = { x: g.x, y: bajo, z: g.z };
-  const boca = { x: g.x, y: g.neckTop, z: g.z };
-  if (!a && b) return [mar, boca, hasta];
-  if (a && !b) return [boca, mar, hasta];
-  return [hasta];
+  if (a === b) return [hasta];
+  // Already under the nozzle on its axis (at the bottom or on its way up): straight up.
+  if (b && Math.hypot(desde.x - g.x, desde.z - g.z) < 3 && desde.y <= 2) return [hasta];
+  return [{ x: g.x, y: g.abajo, z: g.z }, hasta];
+}
+
+/** Where to swim now along `ruta`: its next point, unless that is up in the globe and the globe is not free (D27: it waits deep under the nozzle while the anaconda takes her head out). */
+export function meta(ruta: readonly Punto[], g: GloboPaso, libre: boolean): Punto | undefined {
+  const p = ruta[0];
+  if (!p || libre || !enGlobo(p, g)) return p;
+  return { x: g.x, y: g.abajo, z: g.z };
 }

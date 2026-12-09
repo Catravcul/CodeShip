@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
-import { advance, EGG, eggSolid, kDe, LIFE, LIFE_SHARE, lifeShare, NEXT_EGG_MINUTES, nextEggIn, PULPO_SIZE, pulpoAt, span, stageAt, STAGES } from "./pulpo";
+import { advance, EGG, eggSolid, kDe, LIFE, LIFE_SHARE, lifeShare, NEXT_EGG_MINUTES, nextEggIn, RECIEN_NACIDO_M, ML_ADULTO, mantoM, pulpoAt, span, stageAt, STAGES } from "./pulpo";
 
 describe("el huevo de pulpo se desarrolla hasta nacer (Berón 2026-11-24; rehecho en T12)", () => {
   it("pasa por sus estadios en orden, de la segmentación a la eclosión, en el mes real a 19 °C", () => {
@@ -45,18 +45,22 @@ describe("el huevo de pulpo se desarrolla hasta nacer (Berón 2026-11-24; rehech
     expect(pulpoAt(LIFE.gone).nozzle).toBe(1);
     expect(stageAt(1.05).label).toMatch(/boquilla/);
   });
-  it("el huevo es medio globo y más largo que el recién nacido; tras nacer no queda ninguna caja sólida", () => {
-    expect(EGG.length * PULPO_SIZE.hatchling).toBeCloseTo(0.5, 6);
+  it("su tamaño no depende del globo (T39): el recién nacido mide lo que medía (0,4 del globo de T27, 548,8 m) y de adulto el manto, ~161 m; el huevo es más largo que el recién nacido; tras nacer no queda ninguna caja sólida", () => {
+    expect(RECIEN_NACIDO_M).toBeCloseTo(219.52, 2);
+    expect(ML_ADULTO).toBeCloseTo(160.6, 0);
+    expect(mantoM(0)).toBeLessThan(ML_ADULTO);
+    expect(EGG.length * RECIEN_NACIDO_M).toBeCloseTo(274.4, 0);
     expect(EGG.length).toBeGreaterThan(1);
     expect(eggSolid(0.5)).toBe(true);
     expect(eggSolid(0.999)).toBe(true);
     expect(eggSolid(1)).toBe(false);
     expect(eggSolid(LIFE.gone + 0.5)).toBe(false);
   });
-  it("con los brazos crecidos llega a dos tercios del globo de joven (Berón 2026-11-28), no de recién nacido", () => {
-    expect(span(0)).toBeLessThan(0.25);
-    expect(span(DIAS.adulto)).toBeGreaterThan(0.66);
-    const llega = Array.from({ length: 300 }, (_, d) => d).find((d) => span(d) >= 0.66)!;
+  it("con los brazos crecidos llega a dos tercios del globo de T27 (366 m) de joven (Berón 2026-11-28), no de recién nacido", () => {
+    const dosTercios = 0.66 * 548.8;
+    expect(span(0)).toBeLessThan(0.25 * 548.8);
+    expect(span(DIAS.adulto)).toBeGreaterThan(dosTercios);
+    const llega = Array.from({ length: 300 }, (_, d) => d).find((d) => span(d) >= dosTercios)!;
     expect(llega).toBeGreaterThan(DIAS.asienta);
     expect(llega).toBeLessThan(DIAS.adulto);
     for (let d = 0; d < 540; d++) expect(span(d + 1)).toBeGreaterThanOrEqual(span(d));

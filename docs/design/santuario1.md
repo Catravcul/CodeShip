@@ -324,7 +324,7 @@ grandes para los viajes largos de los animales.
   337 a 665 m** (vuelan por encima del globo: viajes más largos), el huevo del pulpo y el pulpo crecen con él (el huevo
   sigue siendo medio globo), y los árboles se ven pequeños a su lado. Si se quiere el doble de volumen y no de ancho,
   basta `GLOBE_ESCALA = 1,26`.
-- **Tres formas** (`GLOBO_FORMA`, por defecto `"globo"`; `cuerpoGlobo`): un globo de fiesta (se abre despacio desde el
+- **Tres formas** (desde T39 solo la cabeza de pulpo, ver abajo; entonces `GLOBO_FORMA`, por defecto `"globo"`): un globo de fiesta (se abre despacio desde el
   nudo y es más ancho por arriba), un pulpo (manto, cabeza con sus ojos y ocho brazos con las puntas hacia arriba) y una
   medusa (campana, cuatro brazos orales con volantes y dieciséis tentáculos). Las tres son de una pieza desde el mar,
   no tocan los árboles y dejan sitio al huevo y a las ballenas (`mapa.test.ts`). Para Berón:
@@ -334,7 +334,7 @@ grandes para los viajes largos de los animales.
   | ![globo](../screenshots/s1-globo-forma-globo.jpg) | ![pulpo](../screenshots/s1-globo-forma-pulpo.jpg) | ![medusa](../screenshots/s1-globo-forma-medusa.jpg) |
 
 - **El pulpo entra, sale y duerme en el globo** ([pulpo-gigante.md](pulpo-gigante.md)): entra y sale solo por la boquilla.
-- **La anaconda** (`domain/anaconda.ts`, dibujo `adapters/three/s1-anaconda.ts`, cuerpo de la librería de morfología
+- **La anaconda** (desde T39 sin huevo ni nacimiento, ver abajo; `domain/anaconda.ts`, dibujo `adapters/three/s1-anaconda.ts`, cuerpo de la librería de morfología
   `fauna/data/morfologia/anaconda.ts`): cuando un pulpo sale del globo cae un huevo del cielo (uno solo), entra por arriba,
   se frena en el agua y se queda flotando bajo el huevo del pulpo; dentro, la cría enroscada crece en los minutos del
   ajuste «Huevo de pulpo» (los ~7 meses reales de gestación) y nace rompiendo su membrana: baja por la boquilla, la
@@ -349,6 +349,61 @@ grandes para los viajes largos de los animales.
   boquilla). Se guarda en la partida (`anaconda` en `terrestre-state.ts`).
 
   ![El huevo con la cría enroscada, el nacimiento por la boquilla, la adulta en su anillo y asomándose al globo](../screenshots/s1-anaconda-t27.jpg)
+
+### Lista del 2026-12-09: el globo cabeza de pulpo y la anaconda que ya estaba (T39)
+
+Decisiones D25–D27 de [plan-2026-12-09.md](../plan-2026-12-09.md): «el chiste de pedir el ancho era que el pulpo
+pudiera subir y bajar sin problema al globo… ahora el pulpo tiene partes fuera del agua cuando baja al mar»; «el globo de
+agua se ve muy triangular… me gustó la cabeza de pulpo: sin cuerpo, solo la cabeza, úsala, y recuerda que lo más
+importante es que el pulpo adulto pueda entrar entero y también la cabeza de la anaconda»; «la anaconda la haremos
+preexistente al pulpo, no tiene nacimiento… su cabeza tan grande como la del pulpo o más»; «la anaconda subirá su cabeza
+hacia el centro del globo cuando el pulpo no está, el pulpo solo irá para dormir… viéndolo cerca sale del globo».
+
+- **Dónde se salía el pulpo** (medido con Playwright: vértices de su figura fuera del agua): el pulpo adulto mide ~161 m
+  de manto y ~690 m a chorro (brazos de 3 mantos) y su tamaño dependía del ancho del globo. Dormido junto al huevo (a
+  110 m del eje) y subiendo en diagonal le sobresalían los brazos por los lados del globo, que se estrechaba hacia el
+  nudo de 36 m (el «triángulo»); al llegar al mar giraba a 30 m de hondo con el cuerpo rígido: sus brazos, detrás,
+  barrían el aire por encima del mar (hasta 3 500 de 8 700 vértices fuera).
+- **El arreglo, en la causa**: el pulpo ya no depende del globo (`RECIEN_NACIDO_M`, el tamaño que tenía) y el globo se
+  hace para él. Entra y sale **solo por el eje y de pie** (sube a chorro con el manto arriba; baja hundiéndose con los
+  brazos recogidos debajo) desde un punto hondo bajo la boquilla (`hondo`: 2 mantos bajo el mar, ~321 m), donde gira sin
+  que asome nada; nunca va cabeza abajo (`inclinacion`: los brazos nunca por encima de la boca); duerme en el eje
+  (`GLOBE.duermeY`), los brazos enroscados en la cabeza del globo y el manto en su manto; dentro del globo siempre
+  enroscado. La boquilla mide ~200 m (`NECK_R`, más que él a chorro, 0,5 mantos de radio, y que el cuello de la
+  anaconda): ya no se estruja. Prueba de dominio con los tamaños reales: `data/globo.test.ts` (dormido, subiendo,
+  girando abajo, saliendo al mar en todas direcciones, el huevo, la cabeza de la anaconda); con la figura real:
+  `adapters/three/s1-pulpo.test.ts` (su envoltura y un día entero en la escena: ni un vértice fuera del agua).
+- **La forma** (`cuerpoCabeza`, `CABEZA` en `data/globo.ts`; la única: se quitaron el globo de fiesta, el pulpo con
+  brazos y la medusa de T27): una cabeza ancha con dos ojos saliendo por los lados y encima el manto, más grande y algo
+  echado hacia atrás, sobre la boquilla. Medidas en mantos del pulpo adulto.
+- **Cuánto crece y qué cuesta**: de 656 a **944 m de alto** (+44 %) y de ~550 a **~690 m de ancho** (con los ojos;
+  +25 %). No toca los árboles: por debajo de sus copas (128 m) la cabeza tiene a lo sumo ~260 m de radio y los pisos más
+  cercanos están a 273 m del eje; la parte ancha queda por encima (`mapa.test.ts`). Cuesta: el cielo de las alfombras
+  sube con él (vuelan por encima: de ~665 a ~950 m, viajes más largos); 9 400 caras de piel (antes 5 800; tope 15 000) y
+  1 350 cajas de agua (antes 780; tope 2 000). `site.ts` no cambia. (El cálculo de los huecos de las alfombras, que con
+  el globo más alto tardaba el doble, se hace ahora caja a caja: el mismo resultado, 5 veces más rápido.)
+- **El huevo de pulpo** (el de T12, que sigue) cuelga junto al manto del pulpo dormido, por encima de sus brazos, y el
+  recién nacido baja nadando hasta el eje de la boquilla.
+- **La anaconda, preexistente** (`domain/anaconda.ts`, dibujo `s1-anaconda.ts`): sin huevo ni nacimiento; adulta desde el
+  principio (4,6 m reales). **A escala contra el pulpo** (`escalaAnaconda`): su cabeza mide **101 m de ancho** y 126 de
+  largo, 1,05 veces el ancho del manto de él (96 m; su cabeza, 80 m). Con las proporciones reales de la librería eso la
+  hace de **~4,5 km de largo y 202 m de grosor** (T27: 970 m y 42 m, cabeza de 21 m). Sigue nadando por
+  `ANILLO_ANACONDA` con el lomo fuera (35 %), como un puente; ver «Queda» abajo.
+- **Quién usa el globo (D27)** (`tramoAnaconda`, `usoGlobo`; `meta` en `pulpo-miembro.ts`): de 0 a 6 ella nada alrededor
+  (caza de noche, ADW); el resto del día, si no hay pulpo, sube la cabeza por la boquilla hasta el centro del globo
+  (`GLOBE.centroY`) con el cuerpo quieto alrededor. El pulpo va al globo solo a dormir; cuando uno que va a dormir está a
+  menos de 1,2 km (o dentro), ella saca la cabeza reculando por donde entró, y él espera abajo, bajo la boquilla, hasta que
+  el globo está libre; cuando él sale por la mañana, ella vuelve a asomarla. Pruebas: `anaconda.test.ts`,
+  `pulpo-miembro.test.ts`.
+- **Queda (para Berón)**: con la cabeza tan grande como la del pulpo, su cuerpo (202 m de grueso, 4,5 km) no cabe en su
+  anillo (radio 314 m, 44 m de agua libre): cubre la orilla de fuera de los casquetes y de la isla y llega a las bases de
+  los árboles, y da ~2,3 vueltas sobre sí misma (se ve como un anillo verde ancho). Opciones: un anillo más ancho (mover
+  casquetes o árboles, `site.ts`), o una anaconda más fina para su cabeza (fuera de las proporciones reales), o medir «su
+  cabeza como la de él» con otra medida.
+
+  | El pulpo adulto dormido, entero dentro | La anaconda, con la cabeza en el centro | El pulpo bajando al mar por el eje |
+  | --- | --- | --- |
+  | ![duerme](../screenshots/s1-globo-t39-pulpo-duerme.jpg) | ![anaconda](../screenshots/s1-globo-t39-anaconda.jpg) | ![baja](../screenshots/s1-globo-t39-pulpo-baja.jpg) |
 
 ### Lista del 2026-12-08: los viajes de los animales y las madres que defienden (T28)
 

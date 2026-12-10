@@ -840,3 +840,27 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `santuario3-estructura.md`.
 - **Pendiente:** nada de T49. Las capturas de T44 en `pupa-abeja.md` siguen enseñando 1,5 m (marcadas así).
 - **Procesos:** ninguno corriendo (vite 5226 parado).
+
+## Relevo 2026-12-10 — T55 mando-hechizos (D50, PR #108)
+
+- **Rama / worktree:** `mando-hechizos` en `../codeship-mando-hechizos`, PR #108 hacia `integracion`, sin fusionar.
+- **Hecho:** el conmutador entre los joysticks (H) cambia entre «Mover» y «Hechizos» (`ui/game-pad.ts`,
+  `body.in-grimorio`); en hechizos se ocultan joysticks, anillos y la cruceta de 0 g y el área del mando se llena de
+  hechizos (`ui/spell-pad.ts` + `spell-pad.css`): 22 de pie (375–414 px), 32 tumbado/escritorio (`spellLayout` en
+  `ui/pad-layout.ts`, con pruebas de solapes y bordes), de abajo arriba; «Más» si no caben. Filtros Todos · Estado ·
+  Mundo · Cuerpo · Elementos y páginas en `ui/spell-pad-model.ts` (puro, con pruebas; ahí también `PadGrimorio` y
+  `PadOpcion`). Selector para un hechizo con `opciones` (elige con `elegir`, o `lanzar(id, opcion)`). Los de estado,
+  dorados mientras `activo`. Fuera `ActionPad.overlay`/`cooldown`. Iconos de los 6 poderosos y los 4 elementales.
+- **Cambios mínimos fuera de lo mío:** `src/grimorio-jugadora.ts` (`activo` en `pad()`: talla crecida, volando; textos
+  del modo), `ui/spell-icons.ts`, `reglas.md` §5.1, `grimorio.md` §El conmutador, `architecture.md`, PX-52.
+- **Pendiente (T54):** al fusionar T54, en el conflicto de `grimorio-jugadora.ts` quedarse con su `PadGrimorioEstado`
+  (`activo`, `opciones`, `elegir`) y comprobar que `pad()` los pasa; el Cambio de forma abrirá el selector del mando
+  (no el `SelectorFormas` de T54) mientras se está en el modo hechizos; rehacer
+  `docs/screenshots/t55-mando-filtro-selector.jpg` con el selector abierto y su pie en `ux-acciones.md`. Revisar si
+  T54 deja de cerrar el modo al despegar (hoy `GamePad.grimorio(false)` en `volarAqui`).
+- **Para Berón:** ¿le basta el botón «Hechizos»/«Mover» o prefiere también un gesto? Con pocos hechizos queda hueco entre
+  los filtros y los botones (los filtros no se mueven para no saltar bajo el dedo).
+- **Cómo seguir:** `npx vitest run src/ui/pad-layout.test.ts src/ui/spell-pad-model.test.ts`; en vivo el ajuste
+  magnate de la portada, `.ap-toggle`, `.hz-f[data-v=estado]`, `.hz-btn[data-v=talla]`; PX-52
+  (`EXPERIENCIA_SIN_REGISTRO=1 node tools/experiencia/run.mjs PX-52` tras `npx vite build`).
+- **Procesos:** ninguno corriendo (vite 5229 parado).

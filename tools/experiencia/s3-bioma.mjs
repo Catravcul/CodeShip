@@ -272,16 +272,30 @@ export async function s3Bioma(j) {
     await j.tap(".reto-picker .rp-close, .reto-picker [aria-label='Cerrar']", "Cerrar la mesa de campo").catch(() => {});
   }
 
-  // ── T35 (D17, D18, D23): no island; under the clear lake, the rhombus' lower half with Sagittarius A* at its point.
-  // D33: no Carboniferous forest. D32: the cedars bare, no foliage plates.
-  const rombo = await p.evaluate(() => {
+  // ── D36 (T46): the hall is a sphere: under the clear lake its lower half (the Sun's night), over it the upper one with
+  // Sagittarius A*, both round the lake's middle. T35 (D18): no island. D33: no Carboniferous forest. D32: the cedars bare.
+  const esfera = await p.evaluate(() => {
     const c = window.codeshipS3;
     let scene = c.rig;
     while (scene.parent) scene = scene.parent;
-    const low = scene.getObjectByName("nave-rombo-abajo");
-    return { abajo: !!low && low.children.length >= 3, bosque: c.layout.areas.some((a) => a.id === "entrenamiento:bosque-carbonifero"), isla: c.layout.areas.some((a) => a.id === "entrenamiento:isla"), carbonifero: !!scene.getObjectByName("carbonifero"), follaje: !!scene.getObjectByName("arbol-follaje") };
+    const low = scene.getObjectByName("nave-esfera-abajo");
+    const sky = scene.getObjectByName("nave-cielo-via-lactea");
+    const radius = (o) => {
+      if (!o) return [0, 0];
+      const p = o.geometry.getAttribute("position");
+      let lo = Infinity;
+      let hi = -Infinity;
+      for (let i = 0; i < p.count; i += 97) {
+        const r = Math.hypot(p.getX(i) - 9000, p.getY(i), p.getZ(i) - 9000);
+        lo = Math.min(lo, r);
+        hi = Math.max(hi, r);
+      }
+      return [lo, hi];
+    };
+    return { abajo: !!low && low.children.length >= 3, arriba: radius(sky), suelo: radius(low?.getObjectByName("nave-abajo-noche")), bosque: c.layout.areas.some((a) => a.id === "entrenamiento:bosque-carbonifero"), isla: c.layout.areas.some((a) => a.id === "entrenamiento:isla"), carbonifero: !!scene.getObjectByName("carbonifero"), follaje: !!scene.getObjectByName("arbol-follaje") };
   });
-  j.check("la nave es un rombo: su mitad de abajo, bajo el agua clara, con Sagitario A*; sin isla, sin bosque del Carbonífero (D33) y cedros sin placas del follaje (D32)", rombo.abajo && !rombo.bosque && !rombo.isla && !rombo.carbonifero && !rombo.follaje, JSON.stringify(rombo));
+  const round = (r) => r[0] > 1025 && r[1] < 1028;
+  j.check("la nave es una esfera (D36): su mitad de abajo, bajo el agua clara, y la de arriba con Sagitario A*, a 1025 m del centro; sin isla, sin bosque del Carbonífero (D33) y cedros sin placas del follaje (D32)", esfera.abajo && round(esfera.arriba) && round(esfera.suelo) && !esfera.bosque && !esfera.isla && !esfera.carbonifero && !esfera.follaje, JSON.stringify(esfera));
   // The giant insects of the hall are its MAESTROS (T11, data/maestros.ts): insect-humans with their jornada. D34: no
   // school; their yoga at 7, each standing on his branch of a cedar.
   await goArea(j, "entrenamiento:compuerta-sur:tunel", "Túnel de la compuerta sur");

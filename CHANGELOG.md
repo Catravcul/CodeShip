@@ -5,6 +5,10 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-10
 
+- **La nave del santuario 3 es una esfera (D36, T46)**: 1025 m de radio (el de las puntas del rombo: cabe entero), con el
+  lago en su ecuador; arriba Sagitario A\* y la Vía Láctea, abajo, bajo el agua transparente, el Sol y los planetas; los
+  pisos nacen de su pared centrados en cada lado y apilados, con repisas de piedra; las compuertas, juntas en el sur; los
+  cedros a 512,5 m ([montana-hueca.md](docs/design/montana-hueca.md) «La esfera»; `data/esfera.ts`, `s3-esfera.ts`).
 - **Sin saltos al subir la tarima y maestros vistos desde el túnel (PX-45, PX-51)**: andando (ruta o joystick) sube y baja
   la tarima de 0,18 m (E18) a 1,5 m/s, sin teletransporte vertical (`easeStep`, `domain/walk.ts`); los maestros se dibujan
   con la escena que se ve (la nave también desde los túneles de sus compuertas, `inHallScene`), no solo sobre su suelo.

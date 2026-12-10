@@ -144,12 +144,16 @@ export function floorWay(floors: readonly Rect[], things: readonly Rect[], from:
     if (q === start) break;
   }
   const pt = (q: number): P => ({ x: cx(Math.floor(q / nz)), z: cz(q % nz) });
-  // Line of sight over open cells (every quarter cell), to keep only the corners.
+  // Line of sight over open cells (every quarter cell), to keep only the corners; and clear of the things themselves by
+  // the body (a cell is open by its middle: a stretch could pass a quarter of a cell nearer a thing).
+  const near = things.filter((t) => t.x1 + r > x0 && t.z1 + r > z0 && t.x0 - r < x0 + nx * c && t.z0 - r < z0 + nz * c);
   const clear = (a: P, b: P) => {
     const n = Math.max(1, Math.ceil((Math.hypot(b.x - a.x, b.z - a.z) / c) * 4));
     for (let j = 0; j <= n; j++) {
-      const { i, k } = cellOf({ x: a.x + ((b.x - a.x) * j) / n, z: a.z + ((b.z - a.z) * j) / n });
+      const p = { x: a.x + ((b.x - a.x) * j) / n, z: a.z + ((b.z - a.z) * j) / n };
+      const { i, k } = cellOf(p);
       if (!open[i * nz + k]) return false;
+      if (near.some((t) => p.x > t.x0 - r && p.x < t.x1 + r && p.z > t.z0 - r && p.z < t.z1 + r)) return false;
     }
     return true;
   };

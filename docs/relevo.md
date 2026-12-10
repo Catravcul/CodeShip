@@ -879,11 +879,12 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   dorados mientras `activo`. Fuera `ActionPad.overlay`/`cooldown`. Iconos de los 6 poderosos y los 4 elementales.
 - **Cambios mínimos fuera de lo mío:** `src/grimorio-jugadora.ts` (`activo` en `pad()`: talla crecida, volando; textos
   del modo), `ui/spell-icons.ts`, `reglas.md` §5.1, `grimorio.md` §El conmutador, `architecture.md`, PX-52.
-- **Pendiente (T54):** al fusionar T54, en el conflicto de `grimorio-jugadora.ts` quedarse con su `PadGrimorioEstado`
-  (`activo`, `opciones`, `elegir`) y comprobar que `pad()` los pasa; el Cambio de forma abrirá el selector del mando
-  (no el `SelectorFormas` de T54) mientras se está en el modo hechizos; rehacer
-  `docs/screenshots/t55-mando-filtro-selector.jpg` con el selector abierto y su pie en `ux-acciones.md`. Revisar si
-  T54 deja de cerrar el modo al despegar (hoy `GamePad.grimorio(false)` en `volarAqui`).
+- **T54 enganchado (fusión de `integracion` tras el PR #109):** `pad()` de `grimorio-jugadora.ts` es el
+  `PadGrimorioEstado` de T54 con dos retoques: los activos conservan su hechizo (`{ ...h, nombre: «✓ …» }`, para que no
+  cambien de filtro) y `opciones` da los colores de cada forma (`colores`) y nada en las naves. El Cambio de forma abre
+  el selector del mando (encima de los filtros; `ui/selector-formas.ts` queda para `lanzar` sin el mando). Al despegar
+  desde el modo hechizos se vuelve a «Mover» (comentario al día en `volarAqui` del 1 y del 3). PX-52 juega el selector
+  del mando; 1/1 en local, PX-44 1/1.
 - **Para Berón:** ¿le basta el botón «Hechizos»/«Mover» o prefiere también un gesto? Con pocos hechizos queda hueco entre
   los filtros y los botones (los filtros no se mueven para no saltar bajo el dedo).
 - **Cómo seguir:** `npx vitest run src/ui/pad-layout.test.ts src/ui/spell-pad-model.test.ts`; en vivo el ajuste

@@ -116,9 +116,9 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
 | --- | --- | --- | --- |
 | Cruceta ↑ / ↓ | Acercar / Alejar | Acercar / Alejar | Acercar / Alejar |
 | B | Correr (sprint); en el agua, **Acelerar** (crol rápido) | Correr; en el agua y volando, **Acelerar** | apagado |
-| A | Saltar; con el hechizo «Volar» (grimorio magnate), como en el 3 | Saltar; con el control gravitatorio (hechizo «Volar»), **Volar** (despega del suelo, del agua o de una pared); volando, **Subir** (mantener) | apagado |
+| A | Saltar; volando (hechizo «Volar», grimorio magnate), **Subir** (mantener), como en el 3 | Saltar; volando (hechizo «Volar», T48: despega al lanzarlo), **Subir** (mantener) | apagado |
 | X | Trepar; volando, **Bajar** | Trepar; volando, **Bajar** (mantener) | apagado |
-| ZR | apagado | apagado (T45, D35: el control gravitatorio ya no es un botón; se enciende con el hechizo «Volar» del grimorio, [gravedad-s3.md](gravedad-s3.md)) | apagado |
+| ZR | libre; volando, **Posarse** (tecla F), como en el 3 | libre; volando, **Posarse** (tecla F: baja hasta tocar el suelo o el agua; T48, D40: sin control gravitatorio, [grimorio.md](grimorio.md) §Volar) | apagado |
 | L / R | **Marcha − / +** corriendo y nadando (y buceando), teclas `[` `]` | **Marcha − / +** corriendo, nadando y volando | apagados |
 | Y, ZL, ← → | apagados | apagados | apagados |
 | Grimorio (entre los joysticks, tecla H) | el grimorio: los hechizos de los poderosos; con el grimorio magnate, todos | el grimorio: la derecha pasa a ser los hechizos (con el magnate, todos) | solo con el grimorio magnate (T45): todos los hechizos |

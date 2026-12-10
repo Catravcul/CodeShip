@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ELEMENTALES, ELEMENTOS, ElementalVivo, adelante, destino, ensenar, seguro, type Lanzador, type Mar } from "./elementales";
+import { ELEMENTALES, ELEMENTOS, ElementalVivo, adelante, destino, ensenar, sobreElMar, trayecto, type Lanzador, type Mar } from "./elementales";
 import { Grimorio } from "./grimorio";
 import { HECHIZOS } from "../data/hechizos";
 
@@ -8,7 +8,7 @@ const MAR: Mar = { agua: (_x, z) => (z > 100 ? 0 : undefined), suelo: (_x, z) =>
 /** Adelante es (−sin rumbo, −cos rumbo): rumbo π mira a +z (mar adentro). */
 const L = (y: number, z = 150, rumbo = Math.PI): Lanzador => ({ id: "domenica", desde: { x: 0, y, z }, rumbo });
 
-describe("los elementales (T31; D7: en el aire, sobre el mar)", () => {
+describe("los elementales (T31; D38: se lanzan en cualquier sitio; D7: los maestros los enseñan sobre el mar)", () => {
   it("son cuatro, cada uno con su hechizo en el grimorio", () => {
     expect(ELEMENTOS).toEqual(["fuego", "agua", "aire", "tierra"]);
     for (const e of ELEMENTOS) {
@@ -24,15 +24,56 @@ describe("los elementales (T31; D7: en el aire, sobre el mar)", () => {
     expect(destino(L(20), "fuego").z).toBeCloseTo(150 + ELEMENTALES.fuego.alcanceM);
   });
 
-  it("se lanza en el aire sobre el mar; no sobre tierra, ni pegado al agua, ni hacia la montaña", () => {
-    for (const e of ELEMENTOS) expect(seguro(L(20), e, MAR), e).toEqual({ ok: true });
-    expect(seguro(L(20, 50), "fuego", MAR)).toEqual({ ok: false, por: "no-sobre-el-mar" });
-    expect(seguro(L(1.5), "agua", MAR)).toEqual({ ok: false, por: "muy-bajo" });
+  it("los maestros los enseñan en el aire sobre el mar (su costumbre, D7): no sobre tierra, ni pegado al agua, ni hacia la montaña", () => {
+    for (const e of ELEMENTOS) expect(sobreElMar(L(20), e, MAR), e).toEqual({ ok: true });
+    expect(sobreElMar(L(20, 50), "fuego", MAR)).toEqual({ ok: false, por: "no-sobre-el-mar" });
+    expect(sobreElMar(L(1.5), "agua", MAR)).toEqual({ ok: false, por: "muy-bajo" });
     // Desde el mar hacia la montaña (rumbo 0 mira a −z): su camino entra en tierra.
-    expect(seguro(L(20, 120, 0), "fuego", MAR).ok).toBe(false);
+    expect(sobreElMar(L(20, 120, 0), "fuego", MAR).ok).toBe(false);
     // Un islote bajo el camino: demasiado cerca.
     const islote: Mar = { agua: MAR.agua, suelo: (x, z) => (z > 160 && z < 170 ? 15 : MAR.suelo(x, z)) };
-    expect(seguro(L(20), "fuego", islote)).toEqual({ ok: false, por: "cerca-de-tierra" });
+    expect(sobreElMar(L(20), "fuego", islote)).toEqual({ ok: false, por: "cerca-de-tierra" });
+  });
+
+  it("D38: en cualquier sitio; sin nada delante vuela hasta su alcance y se abre allí", () => {
+    // De pie en tierra (la montaña a 300 m: ella encima, a 302), mirando al norte por encima de la ladera.
+    const llano: Mar = { agua: () => undefined, suelo: () => 0 };
+    const t = trayecto(L(1.5, 0, 0), "fuego", llano);
+    expect(t.choca).toBe(false);
+    expect(t.hasta.z).toBeCloseTo(-ELEMENTALES.fuego.alcanceM);
+    expect(t.bajo).toBe(0);
+  });
+
+  it("D38: contra una pared o el suelo se abre donde la toca, sin atravesarla", () => {
+    // Una pared de 10 m en z ∈ [−12, −10] delante de ella (rumbo 0 mira a −z).
+    const pared: Mar = { agua: () => undefined, suelo: (_x, z, y) => (z <= -10 && z >= -12 && (y === undefined || y >= -1) ? 10 : 0) };
+    for (const e of ELEMENTOS) {
+      const t = trayecto(L(1.5, 0, 0), e, pared);
+      expect(t.choca, e).toBe(true);
+      expect(t.hasta.z, e).toBeGreaterThan(-10);
+      expect(t.hasta.z, e).toBeLessThan(-10 + ELEMENTALES[e].radioM + 1);
+    }
+    // Mirando abajo, al suelo: se abre sobre él, sin enterrarse (su centro a su radio o más del suelo).
+    for (const e of ELEMENTOS) {
+      const t = trayecto({ ...L(1.5, 0, 0), inclinacion: -0.5 }, e, pared);
+      expect(t.choca, e).toBe(true);
+      expect(t.hasta.y, e).toBeGreaterThanOrEqual(ELEMENTALES[e].radioM - 1e-9);
+    }
+  });
+
+  it("D38: la roca y la lluvia caen al suelo (no lo atraviesan) o al agua", () => {
+    const llano: Mar = { agua: () => undefined, suelo: () => 0 };
+    const roca = new ElementalVivo(L(20, 0, 0), "tierra", llano);
+    for (let i = 0; i < 400; i++) roca.tick(0.02);
+    expect(roca.caida).toBeCloseTo(20 - ELEMENTALES.tierra.restoM, 5);
+    expect(roca.hasta.y - roca.caida - ELEMENTALES.tierra.restoM).toBeGreaterThanOrEqual(-1e-9);
+    // Abierta a ras de suelo, la roca queda apoyada encima, no medio enterrada.
+    const baja = new ElementalVivo({ ...L(1.5, 0, 0), inclinacion: -0.3 }, "tierra", llano);
+    for (let i = 0; i < 400; i++) baja.tick(0.02);
+    expect(baja.hasta.y - baja.caida - ELEMENTALES.tierra.restoM).toBeCloseTo(0, 5);
+    const lluvia = new ElementalVivo(L(20, 0, 0), "agua", llano);
+    for (let i = 0; i < 400; i++) lluvia.tick(0.02);
+    expect(lluvia.caida).toBeCloseTo(20, 5);
   });
 
   it("nace en las manos, vuela a su destino, se abre y se acaba", () => {
@@ -49,11 +90,11 @@ describe("los elementales (T31; D7: en el aire, sobre el mar)", () => {
     expect(v.acabado).toBe(true);
   });
 
-  it("la roca de tierra cae al abrirse hasta el agua, no más", () => {
-    const v = new ElementalVivo(L(20), "tierra", 0);
+  it("la roca de tierra cae al abrirse hasta el agua (flota su radio sobre ella), no más; el fuego no cae", () => {
+    const v = new ElementalVivo(L(20), "tierra", MAR);
     for (let i = 0; i < 400; i++) v.tick(0.02);
-    expect(v.caida).toBeCloseTo(20, 5);
-    const f = new ElementalVivo(L(20), "fuego", 0);
+    expect(v.caida).toBeCloseTo(20 - ELEMENTALES.tierra.restoM, 5);
+    const f = new ElementalVivo(L(20), "fuego", MAR);
     for (let i = 0; i < 400; i++) f.tick(0.02);
     expect(f.caida).toBe(0);
   });

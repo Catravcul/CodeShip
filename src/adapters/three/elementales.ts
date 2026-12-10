@@ -1,15 +1,16 @@
 import * as THREE from "three";
-import { ElementalVivo, seguro, type Elemento, type Lanzador, type Mar, type NoSeguro } from "@modules/magia/domain/elementales";
+import { ElementalVivo, type Elemento, type Lanzador, type Mar } from "@modules/magia/domain/elementales";
 import type { Grimorio, NoSePuede } from "@modules/magia/domain/grimorio";
 import { chispaTextura } from "./hechizo-marcas";
 
 /**
  * LOS ELEMENTALES EN LA ESCENA (T31; magia/domain/elementales.ts; docs/design/grimorio.md §Elementales). Cualquier
- * integrante los lanza (D1: humano o insecto, la jugadora o un maestro): `lanzar(quien, elemento, { mar, grimorio })`
- * comprueba que es en el aire sobre el mar (si se da `mar`), lo paga con su grimorio (si se da) y lo dibuja hasta que
- * acaba; `update(dt)` cada fotograma. El fuego, una bola que arde y se abre en llamarada; el agua, una esfera que se
- * deshace en lluvia que cae al mar; el aire, un remolino que se abre en torbellino; la tierra, una roca que se forma en
- * las manos y cae al mar. Materiales y geometrías compartidos; cada uno, su grupo y sus partículas.
+ * integrante los lanza (D1: humano o insecto, la jugadora o un maestro), en cualquier sitio (D38):
+ * `lanzar(quien, elemento, { mar, grimorio })` lo paga con su grimorio (si se da) y lo dibuja hasta que acaba, abriéndose
+ * en lo primero que toca del mundo `mar` (su agua y lo sólido; si se da); `update(dt)` cada fotograma. El fuego, una bola
+ * que arde y se abre en llamarada; el agua, una esfera que se deshace en lluvia que cae al suelo o al agua; el aire, un
+ * remolino que se abre en torbellino; la tierra, una roca que se forma en las manos y cae hasta quedarse sobre el suelo o
+ * el agua. Materiales y geometrías compartidos; cada uno, su grupo y sus partículas.
  */
 const PARTICULAS = 48;
 /** Los que vuelan a la vez como mucho (los más viejos dejan sitio). */
@@ -24,7 +25,7 @@ interface Dibujo {
   readonly semilla: Float32Array;
 }
 
-export type LanzaElemental = { readonly ok: true; readonly vivo: ElementalVivo } | { readonly ok: false; readonly por: NoSeguro | NoSePuede };
+export type LanzaElemental = { readonly ok: true; readonly vivo: ElementalVivo } | { readonly ok: false; readonly por: NoSePuede };
 
 let compartido: { esfera: THREE.SphereGeometry; roca: THREE.IcosahedronGeometry; anillo: THREE.TorusGeometry } | undefined;
 const geos = () =>
@@ -50,16 +51,12 @@ export class ElementalesVista {
   }
 
   /**
-   * Lanza un elemental desde `quien` (sus manos y hacia dónde mira). Con `mar`, solo si es seguro (en el aire, sobre el
-   * mar, lejos de la tierra: D7); con `grimorio`, si lo conoce, está frío y le queda energía (y lo paga). Si no, nada.
+   * Lanza un elemental desde `quien` (sus manos y hacia dónde mira), en cualquier sitio (D38); con `mar` (el mundo: su
+   * agua y lo sólido), se abre en lo primero que toca y lo que cae se queda sobre el suelo o el agua; con `grimorio`,
+   * si lo conoce, está frío y le queda energía (y lo paga). Si no, nada.
    */
   lanzar(quien: Lanzador, e: Elemento, o: { readonly mar?: Mar; readonly grimorio?: Grimorio } = {}): LanzaElemental {
-    if (o.mar) {
-      const s = seguro(quien, e, o.mar);
-      if (!s.ok) return s;
-    }
-    let vivo = new ElementalVivo(quien, e);
-    if (o.mar) vivo = new ElementalVivo(quien, e, o.mar.agua(vivo.hasta.x, vivo.hasta.z));
+    const vivo = new ElementalVivo(quien, e, o.mar);
     if (o.grimorio) {
       const r = o.grimorio.lanzar(vivo.def.hechizo);
       if (!r.ok) return r;
@@ -133,7 +130,7 @@ export class ElementalesVista {
     // El núcleo: se forma, vuela y, abierto, se deshace (la roca no: cae entera al mar).
     if (e === "tierra") {
       d.nucleo.visible = true;
-      d.nucleo.scale.setScalar(abierto ? v.def.abiertoRadioM * 0.6 : r);
+      d.nucleo.scale.setScalar(abierto ? v.def.restoM : r);
       d.nucleo.position.y = -v.caida;
       d.nucleo.rotation.set(t * 1.3, t * 0.9, 0);
     } else {
@@ -164,10 +161,10 @@ export class ElementalesVista {
         z = Math.sin(ang) * rr;
         y = (c - 0.5) * r * (abierto ? 3 : 1.2);
       } else if (e === "agua" && abierto) {
-        // La lluvia: cae de donde se abrió hacia el mar.
+        // La lluvia: cae de donde se abrió hasta el suelo o el agua de debajo (D38), sin atravesarlos.
         x = Math.cos(a) * r * b;
         z = Math.sin(a) * r * b;
-        y = -((c * 3 + u * 9) % 1) * Math.max(4, v.caida + 2);
+        y = -((c * 3 + u * 9) % 1) * Math.max(0, Math.min(Math.max(4, v.caida + 2), v.caidaMax));
       } else if (abierto) {
         // La llamarada o el polvo: hacia fuera.
         const k = r * (0.3 + b) * Math.min(1, u * 3);

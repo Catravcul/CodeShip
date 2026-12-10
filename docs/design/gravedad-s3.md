@@ -1,50 +1,47 @@
-# Santuario 3: el control gravitatorio (vuelo y caminar por paredes)
+# Santuario 3: volar (antes, el control gravitatorio)
 
-> «En sanctuary3 los humanos pueden volar, podrías crear el sistema de vuelo? […] dentro de la pirámide se supone que al
-> poder volar los humanos sería posible crear las construcciones en las paredes, podríamos probar con el piso gigante de
-> residencia, así ese edificio podría llegar al techo y podríamos probar de ocupar las camas para dormir, además de volar
-> los humanos tienen una habilidad que da la impresión de que juegan con la gravedad por eso pueden caminar sobre las
-> paredes y así podrán usar la residencia, quizás la misma habilidad de volar podría ser un subproducto de su control
-> gravitatorio» (Berón, 2026-11-28)
+> «vamos a quitar el cambio de gravedad, nos quedamos con un volar más normal y fácil de usar» (Berón, 2026-12-10, D40)
 
-Todo esto es **ficción** (la habilidad de los humanos del santuario 3). Es una sola habilidad, el **control
-gravitatorio**, y volar es un subproducto de ella.
+Todo esto es **ficción** (los humanos del santuario 3 vuelan). Desde T48 (D40) **volar es un vuelo sencillo**, sin cambio
+de gravedad: el hechizo «Volar» del grimorio despega; en el aire el joystick «Moverse» la lleva, **A mantenido sube, X
+mantenido baja**, ZR «Posarse» la baja hasta tocar; se posa al tocar un suelo, lo alto de algo o el agua. Todo el detalle
+(mando, despegue, posarse, por qué A/X): [grimorio.md](grimorio.md) §Volar. Código: `aerial-sanctuary/domain/vuelo-libre.ts`
+(`VueloLibre`, `VUELO`, `FLY_GEARS`; pruebas en `vuelo-libre.test.ts`), `magia/domain/vuelo.ts` (`alLanzarVolar`,
+`MANDO_VUELO`), y en las escenas `vuelo`, `frameFly`, `endFlight`, `refreshPad` (3) / `refreshFlyPad` (1). Igual en los
+santuarios 1 y 3.
 
-**Volar es un hechizo (T45, D35, 2026-12-09)**: «Volar es un hechizo: ahora mismo parece un mando específico del
-santuario 3 y no es así, se debe lanzar desde el grimorio». Ya no hay ZR «Gravedad»: el control se enciende con el
-hechizo **«Volar»** del grimorio ([grimorio.md](grimorio.md) §Volar; `magia/domain/vuelo.ts`): lanzarlo lo enciende y
-despega; mientras está encendido, A vuelve a despegar y anda por paredes y techos como antes; **lanzarlo otra vez
-aterriza** (en el aire o en una pared, baja recto hasta posarse y allí se apaga; posada, lo apaga). Despegar cuesta 0,15
-de energía mágica; aterrizar no cuesta nada. En el 3 lo enseña la recepción al llegar (con la talla); en el santuario 1
-se vuela igual con el grimorio magnate (el mismo `GravityControl` sobre su mundo, sin techo); en el espacio, en 0 g, no
-hace falta. Las alfombras siguen siendo transporte, no hechizo. Abajo, donde dice «ZR», léase «el hechizo Volar».
+## Quitado (T48, D40): el control gravitatorio
 
-Código: `src/modules/aerial-sanctuary/domain/gravity-control.ts` (reglas puras, con pruebas en
-`gravity-control.test.ts`), `application/free-walk.ts` (`fallFrom`: soltarse en el aire), la escena en
-`src/aerial-sanctuary.ts` (`grav`, `frameGrav`, `frameCamera`, `setGravity`, `refreshPad`). La residencia: el piso de
-los castillos (`data/campus.ts` `CAMPUS_IN_S1`, `data/pisos-pared.ts` `WALL_CROWNS`).
+El **control gravitatorio** (Berón, 2026-11-28: «los humanos tienen una habilidad que da la impresión de que juegan con
+la gravedad por eso pueden caminar sobre las paredes… quizás la misma habilidad de volar podría ser un subproducto de su
+control gravitatorio»; `domain/gravity-control.ts`, retirado) hacía tres cosas; ahora:
+
+| Lo que hacía | Ahora |
+| --- | --- |
+| Volar (subproducto del control) | El vuelo sencillo de arriba (`VueloLibre`): mismas velocidades, marchas, Acelerar, despegue desde el agua y animación; sin marco girado |
+| Andar por paredes y techos (su abajo pasaba a ser la normal de la superficie, cámara y joystick con ella) | **Quitado**. Contra una pared o bajo el techo de la nave, volando, se para y se desliza a lo largo |
+| Llegar a la residencia del muro norte y dormir en sus camas de pared | Ya estaba retirada (2026-11-28): se duerme en el piso de los castillos (la cima de Ciencias), al que se llega con su alfombra, andando o volando. Las máquinas de pared (`MachineDef.up`, `seat.up` en `data/layout.ts`) siguen en el tipo, sin ninguna hoy |
+
+**No se usaba para nada más**: las salas de gravedad del 3 (la centrífuga, el vuelo parabólico del Il-76 del puesto 6, la
+cámara hipobárica) son retos con su propia animación y no tocaban el control; las entrenadoras vuelan entre
+estaciones con su propio código (`adapters/three/s3-trainers.ts`, a la marcha x6 de `VUELO.flyMs`); las alfombras y el
+helicóptero son transporte. Ningún recorrido PX lo usaba; PX-52 prueba el vuelo nuevo.
 
 ## Qué hace
 
 | Estado | Cómo se entra | Qué hace el joystick y el mando |
 | --- | --- | --- |
-| **Apagado** (gravedad real) | Sin lanzar «Volar» | Andar, correr, saltar, trepar y nadar como siempre (`free-walk.ts`). Si se apaga en una pared o en el aire, **cae** al suelo o al agua de debajo |
-| **Suelo** (encendido, sobre un suelo o en el agua) | El hechizo «Volar» del grimorio (T45: despega al lanzarlo; posada, sigue encendido) | Igual que apagado, pero **A dice «Volar»** y despega; andando contra algo más alto que un escalón, **sube a su cara**. **Desde el agua** (nadando o buceando, Berón 2026-12-07: «no se puede pasar a volar desde el nado») A despega igual: sube en vertical hasta tener los pies sobre la superficie y el agua no la vuelve a coger mientras sale (`takeOff`, `emergeTo`) |
-| **Pared** (en una pared, un techo, la cara de un mueble) | Andar contra ella, o volar hasta ella | Su **abajo es la normal de esa superficie**: cuerpo, cámara y joystick giran con ella (transición suave, ~0,3 s). Anda por ella a su paso, sube y baja escalones de 0,6 m, pasa a lo que se cruza (pared → techo) y rodea los cantos de una caja; A la suelta (vuela) |
-| **Vuelo** | A desde el suelo o la pared; salir por el borde de una superficie | El joystick la lleva en horizontal hacia donde mira; **A (mantener) sube, X (mantener) baja**; **B «Acelerar»** (interruptor, como Correr en el suelo) multiplica la marcha por ~2,2; **L y R bajan y suben la marcha** (x1, x3, x6, x9; antes ◀ ▶). Se posa en la primera superficie que toca: en un suelo vuelve a andar; en una pared o un techo, a «Pared»; en el agua, nada |
+| **En el suelo o nadando** | Sin volar, o al posarse | Andar, correr, saltar, trepar y nadar como siempre (`free-walk.ts`): A «Saltar», X «Trepar», ZR libre |
+| **Vuelo** | El hechizo «Volar» del grimorio (sube sola ~2 m; del agua, sale de ella primero) | El joystick la lleva en horizontal hacia donde mira la cámara; **A (mantener) sube, X (mantener) baja**; **B «Acelerar»** multiplica la marcha por ~2,2; **L y R** la marcha (x1, x3, x6, x9); **ZR «Posarse»** (o «Volar» otra vez) baja recta hasta tocar. Se posa en el primer suelo, terreno, tapa de algo o agua que toca; las paredes y el techo la paran |
 
 Velocidades (ficción, razonables): en marcha x1, 8 m/s en horizontal (un ciclista rápido), 5 m/s subiendo o bajando (un
-ascensor rápido), aceleración 3 m/s² (≈ 0,3 g; un ascensor arranca a 1–1,5). En la pared anda a su paso de siempre
-(1,4 m/s). `GRAVITY_CONTROL` en el dominio.
+ascensor rápido), aceleración 3 m/s² (≈ 0,3 g; un ascensor arranca a 1–1,5). `VUELO` en el dominio.
 
 **Acelerar** (B, Berón 2026-12-07: «le falta su versión de correr… ¿o lo llamamos acelerar?»): el mismo interruptor que
-Correr, con nombre propio al nadar y al volar (en natación se dice esprintar; «Acelerar» vale para los dos). Nadando es
-el **crol rápido**: 0,9 → 2,0 m/s (real: ~2 min por 100 m de un nadador medio; el récord de 100 m libres es 51,68 s en
-mujeres, 1,93 m/s, y 46,40 s en hombres, 2,16 m/s). El factor (2,0 / 0,9 ≈ 2,2, `ACCELERATE_X` en
-`sanctuary-one/domain/effort.ts`) multiplica también el vuelo de la marcha en que va (x1: 8 → ~18 m/s; ficción) y su
-aceleración; en el agua no hay marchas. Al pasar del suelo al agua o al aire el botón cambia de nombre y sigue encendido
-o apagado como estaba. Por eso **bajar** pasó de B a **X** (mantener; en el suelo X sigue siendo Trepar): A «Subir» y X
-«Bajar» quedan juntos en el anillo del joystick «Mirar».
+Correr, con nombre propio al nadar y al volar. Nadando es el **crol rápido**: 0,9 → 2,0 m/s (real: ~2 min por 100 m de un
+nadador medio; el récord de 100 m libres es 51,68 s en mujeres, 1,93 m/s, y 46,40 s en hombres, 2,16 m/s). El factor
+(2,0 / 0,9 ≈ 2,2, `ACCELERATE_X` en `sanctuary-one/domain/effort.ts`) multiplica también el vuelo de la marcha en que va
+(x1: 8 → ~18 m/s; ficción) y su aceleración; en el agua no hay marchas propias del vuelo.
 
 ### Marchas (x1, x3, x6, x9)
 
@@ -55,9 +52,9 @@ o apagado como estaba. Por eso **bajar** pasó de B a **X** (mantener; en el sue
   T23 las marchas van en **L «Marcha −» y R «Marcha +»**, en el anillo de fuera de «Mirar» (antes ◀ ▶ de la cruceta,
   junto a «Moverse»): el pulgar derecho cambia de marcha mientras el izquierdo la mueve ([ux-acciones.md](ux-acciones.md)).
 - **Mientras vuela**, L y R del mando compartido (`ui/game-pad.ts`; teclas `[` y `]`) bajan y suben la marcha
-  (`FLY_GEARS`, `GravityControl.shiftGear`): se para en x1 y en x9, no da la vuelta. La marcha se ve **sobre el joystick
+  (`FLY_GEARS`, `VueloLibre.shiftGear`): se para en x1 y en x9, no da la vuelta. La marcha se ve **sobre el joystick
   «Moverse»** (`VirtualStick.tag`, arriba dentro de su aro, letra pequeña sin fondo, como el HUD de esquina) y en la
-  línea de lugar («Volando x3»). Al posarse o apagar el control las flechas quedan libres y la etiqueta desaparece; la
+  línea de lugar («Volando x3»). Al posarse las flechas quedan libres y la etiqueta desaparece; la
   marcha **se recuerda** para el siguiente vuelo (en la sesión; no se guarda en la partida).
 - **También al correr** (Berón, ronda 5: «las velocidades también se deben agregar a correr»): con **B «Correr»**
   encendido en el suelo, ◀ ▶ cambian la marcha de carrera y «x3» sale sobre el joystick; al apagar Correr las flechas
@@ -79,7 +76,7 @@ o apagado como estaba. Por eso **bajar** pasó de B a **X** (mantener; en el sue
   0,4 s: de x9 a parada en ~0,8 s (~25 m); de x9 a x1 en ~0,9 s. Así x9 se controla dentro de la nave.
 - **Sin atravesar paredes**: cada cuadro de vuelo se corta en subpasos de ≤ 2 m (`subStepM`) y cada uno pide el mundo
   del `WalkIndex` de donde está entonces (sus celdas de 32 m y su franja de alturas): a 72 m/s con un cuadro de 0,25 s
-  (18 m) no se salta la pared (prueba «en x9, con cuadros largos…»).
+  (18 m) no se salta la pared (prueba «en x9, con cuadros largos…» de `vuelo-libre.test.ts`).
 
 ### Animación del vuelo
 
@@ -95,53 +92,25 @@ mantenerse en el agua.
 
 ## Cómo funciona (para no perderlo al cambiar cosas)
 
-- **El mismo mundo de caminar**: las colisiones usan el `WalkIndex` de siempre (`worldAt`). Cada sólido es una caja con
-  seis caras que se pueden pisar; cada suelo, una losa fina (se puede andar por debajo); el terreno de la montaña
-  (`grounds`) y **el techo de la nave** (`ceilingAt`, un campo de alturas que se pisa por debajo) son campos de alturas.
-  Si el techo cambia de forma (la cima en punta), el control lo sigue: su normal se calcula del campo.
-- **Su marco** (`q`, un cuaternión): el yaw y el pitch de la cámara son suyos, dentro de ese marco. Al pasar de una
-  superficie a otra el marco gira **el camino más corto** (así, mirando a la pared al subirse, se mira hacia arriba por
-  ella). La escena dibuja el marco con una transición suave (`shownQ`, slerp) y, al volver a andar, devuelve el yaw del
-  mundo (`handBack`) sin salto de cámara.
-- **En un suelo de verdad** (un suelo del mundo de caminar, el terreno andable) siempre manda `free-walk.ts`: el control
-  solo lleva las otras caras y el aire. Encima de un sólido que no es suelo (una litera, el canto de una habitación) el
-  control la sigue sosteniendo; si se apaga ahí, esa cara pasa a ser un suelo (`standingFloor`, como al trepar).
-- **Un viaje la suelta**: una ruta, un ascensor, una alfombra o un vuelo la devuelven a andar antes de moverla; si algo
-  la mueve lejos (teletransporte, compuerta, partida) también.
-- **Las máquinas de una pared** (`MachineDef.up`) se alcanzan en 3D; su asiento (`seat.up`) se dibuja en el marco de la
-  pared (dormir tumbada en la litera de la pared).
-- Idea tomada de Cold Sanctuary, `Assets/Scripts/Avatar/SurfaceWalker.cs` (docs/sistemas/magic-plane-and-meditation.md
-  §4: «gravedad relativa a la normal de la superficie: suelo, pared y techo son el mismo código», con su sonda delante
-  para pasar a la pared y su modo de vuelo con subir y bajar).
+- **El mismo mundo de caminar**: las colisiones usan el `WalkIndex` de siempre (`worldAt`). Cada sólido es una caja, cada
+  suelo una losa fina (se puede volar por debajo); el terreno de la montaña (`grounds`) y **el techo de la nave**
+  (`ceilingAt`, un campo de alturas que no se cruza) son campos de alturas (`mundoVuelo`).
+- **Posarse**: lo que toca con la cara hacia arriba (normal con y > 0,7) la posa: un suelo o el terreno, a andar; la tapa
+  de un sólido, también, y esa tapa pasa a ser un suelo (`walk.climbed`, como lo que se trepa). El agua: a nadar.
+- **Paredes y techo**: le quitan la parte de la velocidad que va contra ellos (se desliza), y lo que queda del cuadro va a
+  la velocidad nueva (el cuadro se cuenta en tiempo, no en metros).
+- **Un viaje la posa**: una ruta, un ascensor, una alfombra o algo que la mueve lejos (teletransporte, compuerta,
+  partida) acaba el vuelo (`endFlight`).
+- Idea de partida (2026-11-28) tomada de Cold Sanctuary, `Assets/Scripts/Avatar/SurfaceWalker.cs` («gravedad relativa a la
+  normal de la superficie»); de ella queda solo su modo de vuelo con subir y bajar.
 
-## La residencia (retirada del muro norte, 2026-11-28)
+## Revisado en vivo (iPhone 13, 2026-12-10, T48)
 
-La residencia fue un piso gigante en el muro norte (regla E17), del andén al techo. Berón (2026-11-28): «la residencia
-anclada en la pared se puede quitar porque ahora tenemos el piso de los castillos de dormir naciendo de la pared». Hoy
-se duerme en el **piso de los castillos** (la cima de Ciencias del santuario 1 entera, nacida del muro oeste a 30 m,
-[montana-hueca.md](montana-hueca.md)): «Tu cama» en un aposento libre → «Dormir 8 horas» (+8 h), y «Preparar el
-descanso» (el reto de la rutina de sueño) en otro aposento (`CAMPUS_IN_S1.residencia`). Se llega con su alfombra
-(«Copa» de Ciencias, entre edificios), andando, o volando con el control gravitatorio. El control sigue sirviendo para
-andar por cualquier muro y techo.
-
-
-## Revisado en vivo (iPhone 13, 2026-11-28)
-
-Desde la estación del pie: ZR enciende el control (A pasa a «Volar»), A despega, A mantenido sube, adelante hasta el
-muro (se posa: su arriba es la normal del muro), anda por el muro por el pasillo, baja bajo su habitación, entra por su
-lado abierto, Y «Tu cama» → «Dormir 8 horas» (de las 9:51 a las 18:03) y, apagando ZR en la pared, cae al lago al pie
-del muro. Sin errores.
-
-Marchas y animación (iPhone 13, 2026-11-28): desde la estación del pie, ZR, A, A mantenido sube a 10 m; ◀ ▶ aparecen
-como «Marcha − / +» y «x1» sobre el joystick; adelante en x1 a 7 m/s nadando en el aire, `]` `]` a x6 (43 m/s, brazos
-adelante), `]` a x9 (64 m/s a 1,5 s), al soltar frena a 17 m/s en 0,4 s y para; en x9 hacia el muro norte se posa en él
-sin atravesarlo. Sin errores.
+Al pie de Ciencias dentro de la montaña: «Volar» desde el grimorio la sube a ~2 m y cierra el grimorio; A mantenido sube
+(2 → 7 m), el joystick la lleva 8 m, X baja y se posa sola en lo que toca debajo; ZR la posa. En el santuario 1 (con el
+grimorio magnate) igual: despega, sube, avanza y F/ZR la posa en el suelo. Sin errores. PX-52.
 
 ## Pendiente
 
-- Las entrenadoras y los demás humanos todavía no usan el control (no duermen en la residencia: su jornada no tiene
-  noche, `domain/roster.ts`). Siguiente paso: una parte «noche» en su jornada que las lleve volando a una habitación.
-- Sin recorrido PX propio todavía; PX-49 mira la residencia (el piso de los castillos).
-- Al pie de los muros hay agua (el andén se retiró): al bajar andando por un muro hasta abajo se cae al lago y se nada.
-- Los pisos del santuario 1 y el piso especial del entrenamiento también nacen de los muros (horizontales, [montana-hueca.md](montana-hueca.md)): se llega a ellos con la alfombra de su edificio o volando con el control.
-
+- Las entrenadoras y los demás humanos aún no vuelan con el hechizo (vuelan entre estaciones con su propio código).
+- Al pie de los muros hay agua (el andén se retiró): volando hacia abajo junto a un muro se acaba nadando.

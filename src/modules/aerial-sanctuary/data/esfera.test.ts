@@ -20,6 +20,8 @@ describe("la nave es una esfera con el lago en su ecuador (D36)", () => {
     expect(ESFERA.r).toBe(RHOMBUS.point);
     expect(ESFERA.r).toBe(1025);
     expect(ESFERA.centre).toEqual({ x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z });
+    expect(ESFERA.waterY).toBe(HOLLOW.lakeTop);
+    expect(Math.abs(ESFERA.waterY - ESFERA.centre.y)).toBeLessThan(1);
     const z = sizes();
     expect(z.rhombusApex).toBeLessThanOrEqual(z.sphere);
     expect(z.rhombusCorner).toBeLessThan(z.sphere);

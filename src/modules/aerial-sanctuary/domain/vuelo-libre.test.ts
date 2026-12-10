@@ -1,0 +1,191 @@
+import { describe, expect, it } from "vitest";
+import { ACCELERATE_X, FLY_GEARS, VUELO, VueloLibre, mundoVuelo, type Field, type VueloInput } from "./vuelo-libre";
+import type { Body, WalkWorld } from "./walk";
+
+/**
+ * La sala de las pruebas del vuelo: un suelo a 0 (x −50..29, z −50..50), una pared a lo largo de z = −20 (su cara hacia
+ * +z) hasta 30 m, una caja baja sobre el suelo y un techo a 40 m; una piscina en x 30..40.
+ */
+const W: WalkWorld = {
+  floors: [{ id: "suelo", x0: -50, x1: 29, z0: -50, z1: 50, y: 0, area: "suelo" }],
+  waters: [{ id: "piscina", x0: 30, x1: 40, z0: 0, z1: 10, yBottom: -4, yTop: 0, area: "piscina" }],
+  solids: [
+    { x0: -50, x1: 50, z0: -24, z1: -20, y0: -1, y1: 30 },
+    { x0: 10, x1: 14, z0: 10, z1: 14, y0: 0, y1: 3 },
+  ],
+};
+const ROOF: Field = { id: "techo", sign: -1, heightAt: () => 40 };
+const world = () => mundoVuelo(W, ROOF);
+const vacio = () => mundoVuelo({ floors: [], waters: [], solids: [] });
+const at = (x: number, y: number, z: number): Body => ({ x, y, z, motion: "gravedad", area: "suelo" });
+const still: VueloInput = { forward: 0, right: 0, yaw: 0, up: false, down: false };
+const ahead: VueloInput = { ...still, forward: 1 };
+const run = (g: VueloLibre, s: number, i: VueloInput) => {
+  let last;
+  for (let t = 0; t < s; t += 0.05) {
+    last = g.step(0.05, i);
+    if (last.walk) return last;
+  }
+  return last;
+};
+
+describe("volar sin cambio de gravedad (D40: «nos quedamos con un volar más normal y fácil de usar»)", () => {
+  it("despegar la sube sola unos metros y allí se queda flotando, sin tocar nada", () => {
+    const g = new VueloLibre(world);
+    expect(g.state).toBe("suelo");
+    expect(g.takeOff(at(0, 0, 0), 0)).toBe(true);
+    expect(g.state).toBe("vuelo");
+    const r = run(g, 3, still);
+    expect(r?.walk).toBeUndefined();
+    expect(g.at.y).toBeGreaterThanOrEqual(VUELO.despegueM - 0.05);
+    expect(g.at.y).toBeLessThan(VUELO.despegueM + 1);
+    // Quieta, se queda donde está.
+    const y = g.at.y;
+    run(g, 2, still);
+    expect(g.at.y).toBeCloseTo(y, 1);
+  });
+
+  it("volando ya no despega otra vez", () => {
+    const g = new VueloLibre(world);
+    g.takeOff(at(0, 0, 0), 0);
+    expect(g.takeOff(at(0, 0, 0), 0)).toBe(false);
+  });
+
+  it("A sube, X baja y el joystick la lleva en horizontal hacia donde mira la cámara", () => {
+    const g = new VueloLibre(world);
+    g.takeOff(at(0, 0, 0), 0);
+    run(g, 3, { ...still, up: true });
+    expect(g.at.y).toBeGreaterThan(8);
+    const y = g.at.y;
+    run(g, 2, { ...still, down: true });
+    expect(g.at.y).toBeLessThan(y);
+    const z = g.at.z;
+    run(g, 1, { ...ahead, yaw: Math.PI });
+    expect(g.at.z).toBeGreaterThan(z + 1);
+  });
+
+  it("contra una pared no se pega a ella ni la atraviesa: se queda delante y se desliza a lo largo", () => {
+    const g = new VueloLibre(world);
+    g.takeOff(at(0, 0, 0), 0);
+    run(g, 2, { ...still, up: true });
+    const r = run(g, 8, ahead);
+    expect(r?.walk).toBeUndefined();
+    expect(g.state).toBe("vuelo");
+    expect(g.at.z).toBeGreaterThan(-20);
+    expect(g.at.z).toBeLessThan(-20 + VUELO.radiusM + 0.2);
+    // En diagonal contra ella, sigue a lo largo de la pared.
+    const x = g.at.x;
+    run(g, 2, { ...still, forward: 1, right: 1 });
+    expect(g.at.x).toBeGreaterThan(x + 2);
+    expect(g.at.z).toBeGreaterThan(-20);
+  });
+
+  it("bajo el techo no lo atraviesa", () => {
+    const g = new VueloLibre(world);
+    g.takeOff(at(0, 0, 0), 0);
+    run(g, 20, { ...still, up: true });
+    expect(g.state).toBe("vuelo");
+    expect(g.at.y + VUELO.midM).toBeLessThan(40);
+  });
+
+  it("al tocar el suelo se posa y vuelve a andar (el vuelo se acaba)", () => {
+    const g = new VueloLibre(world);
+    g.takeOff(at(0, 0, 0), 0.3);
+    run(g, 1, { ...still, up: true });
+    const r = run(g, 10, { ...still, down: true });
+    expect(r?.walk?.body).toMatchObject({ motion: "gravedad", y: 0, area: "suelo" });
+    expect(g.state).toBe("suelo");
+  });
+
+  it("se posa encima de una caja: su tapa es un suelo para andar (como lo que se trepa)", () => {
+    const g = new VueloLibre(world);
+    g.takeOff(at(12, 0, 16), 0);
+    run(g, 2.5, { ...still, up: true });
+    run(g, 1, ahead);
+    const r = run(g, 10, { ...still, down: true });
+    expect(g.state).toBe("suelo");
+    expect(r?.walk?.body.y).toBeCloseTo(3, 6);
+    expect(r?.walk?.floor).toMatchObject({ y: 3, x0: 10, x1: 14 });
+  });
+
+  it("volando al agua, nada", () => {
+    const g = new VueloLibre(world);
+    g.takeOff(at(35, 0, 5), 0);
+    const r = run(g, 6, { ...still, down: true });
+    expect(r?.walk?.body).toMatchObject({ motion: "agua", area: "piscina" });
+  });
+
+  it("parar (un viaje, una compuerta) la deja en el suelo, quieta", () => {
+    const g = new VueloLibre(world);
+    g.takeOff(at(0, 0, 0), 0);
+    run(g, 1, ahead);
+    g.stop();
+    expect(g.state).toBe("suelo");
+    expect(g.v).toEqual({ x: 0, y: 0, z: 0 });
+  });
+});
+
+describe("marchas de vuelo (x1, x3, x6, x9; Berón 2026-11-28)", () => {
+  it("las marchas suben y bajan sin dar la vuelta y se recuerdan para el siguiente vuelo", () => {
+    expect(FLY_GEARS).toEqual([1, 3, 6, 9]);
+    const g = new VueloLibre(world);
+    expect(g.gear).toBe(1);
+    expect(g.shiftGear(-1)).toBe(1);
+    expect([g.shiftGear(1), g.shiftGear(1), g.shiftGear(1), g.shiftGear(1)]).toEqual([3, 6, 9, 9]);
+    expect(g.shiftGear(-1)).toBe(6);
+    g.takeOff(at(0, 0, 0), 0);
+    g.stop();
+    expect(g.gear).toBe(6);
+  });
+
+  it("en x9 llega a 72 m/s en horizontal en unos 3 s, y al soltar el joystick frena en poco más de 1 s", () => {
+    const open = new VueloLibre(vacio);
+    for (let k = 0; k < 3; k++) open.shiftGear(1);
+    open.takeOff(at(0, 100, 0), 0);
+    run(open, 3, ahead);
+    expect(Math.hypot(open.v.x, open.v.z)).toBeCloseTo(VUELO.flyMs * 9, 0);
+    run(open, 1.3, still);
+    expect(Math.hypot(open.v.x, open.v.y, open.v.z)).toBeLessThan(0.5);
+  });
+
+  it("en x9, con cuadros largos y un mundo que solo ve lo cercano (WalkIndex), no atraviesa la pared", () => {
+    const near = (p: { x: number; y: number; z: number }): WalkWorld => ({ floors: [], waters: [], solids: W.solids.filter((s) => p.z - s.z1 < 6 && s.z0 - p.z < 6) });
+    const g = new VueloLibre((p) => mundoVuelo(near(p)));
+    for (let k = 0; k < 3; k++) g.shiftGear(1);
+    g.takeOff(at(0, 10, 40), 0);
+    for (let t = 0; t < 6; t += 0.25) g.step(0.25, ahead);
+    expect(g.state).toBe("vuelo");
+    expect(g.at.z).toBeGreaterThan(-20);
+  });
+
+  it("Acelerar multiplica la velocidad del vuelo (y la de la marcha) por el factor del crol rápido", () => {
+    expect(ACCELERATE_X).toBeCloseTo(2 / 0.9, 6);
+    const open = new VueloLibre(vacio);
+    open.takeOff(at(0, 100, 0), 0);
+    run(open, 5, { ...ahead, fast: true });
+    expect(Math.hypot(open.v.x, open.v.z)).toBeCloseTo(VUELO.flyMs * ACCELERATE_X, 0);
+    run(open, 2, ahead);
+    expect(Math.hypot(open.v.x, open.v.z)).toBeCloseTo(VUELO.flyMs, 0);
+  });
+});
+
+describe("del agua al vuelo (Berón 2026-12-07: «no se puede pasar a volar desde el nado»)", () => {
+  const swimming = (x: number, y: number, z: number): Body => ({ x, y, z, motion: "agua", area: "piscina" });
+
+  it("nadando en la superficie, despega: sale del agua y sigue volando", () => {
+    const g = new VueloLibre(world);
+    expect(g.takeOff(swimming(35, -1.45, 5), 0)).toBe(true);
+    const r = run(g, 1.5, still);
+    expect(r?.walk).toBeUndefined();
+    expect(g.state).toBe("vuelo");
+    expect(g.at.y).toBeGreaterThanOrEqual(0);
+  });
+
+  it("buceando en el fondo, despega: sube hasta salir del agua sin que el agua la vuelva a coger", () => {
+    const g = new VueloLibre(world);
+    expect(g.takeOff(swimming(35, -4, 5), 0)).toBe(true);
+    const r = run(g, 3, ahead);
+    expect(r?.walk).toBeUndefined();
+    expect(g.at.y).toBeGreaterThanOrEqual(0);
+  });
+});

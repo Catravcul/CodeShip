@@ -518,6 +518,23 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 
 
+## Relevo 2026-12-10 — T47 anaconda-arboles (D37, PR #105)
+
+- **Rama / worktree:** `anaconda-arboles` en `../codeship-anaconda-arboles`, PR #105 hacia `integracion`, sin fusionar.
+- **Hecho:** recorrido `RECORRIDO_ANACONDA` (r 880 m, por fuera de árboles e icebergs; `ANILLO_ANACONDA` sigue para los
+  marinos); entra al globo y a la isla por radios libres (`holguraRadio`, `radioLibre`) con giros redondos (`giroDentro`,
+  codo del canal en `entrada`); cuerpo visible bajo el agua (`bajoElAgua`: profundidad de la superficie, tinte y niebla
+  del mar; dibujo real `DIBUJO` en el sombreador; un lado del anillo en la línea de flotación, `LADO_GRADOS`); cuello sin
+  pliegues (marcos llevados desde la cola, centro a distancia fija bajo el lomo, `EJE`, `DOBLEZ`, `CURVA`, vaivén de lado
+  fijo, cabeza a nivel bajo la esfera). Detalle: [santuario1.md](design/santuario1.md) (lista del 2026-12-10).
+- **Sueltos:** a 880 m la niebla (250–1 400 m) la apaga vista desde los casquetes; punteado leve en el costado sumergido
+  lejos y rasante; tarda hasta ~5 min en llegar al canal o a la isla; la cabeza sigue siendo la caja de la librería; en
+  vivo, a las 12 el huevo del pulpo puede estar en el globo y entonces ella espera fuera (correcto, D28).
+- **Cómo seguir:** `npx vitest run src/modules/sanctuary-one src/adapters/three/s1-anaconda.test.ts`. En vivo:
+  `codeshipS1.pulpo.k = 1.2`, `setHour(12)` y adelantarla con `codeshipS1.anacondaVista.update(0.2, t, 12, [], false)` en
+  bucle hasta `estado === "asomada"`; `lomoAhora[700]` da un punto de su lomo para poner la cámara.
+- **Procesos:** ninguno corriendo (vite de 5224 parado).
+
 ## Relevo 2026-12-09 — T41 marinos-orillas (D29, PR #102)
 
 - **Rama / worktree:** `marinos-orillas` en `../codeship-marinos-orillas`, PR #102 hacia `integracion`, sin fusionar.
@@ -785,3 +802,30 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `setHour(9.3)` (en su puesto) o `setHour(16.2)` (en el aula), `codeshipS3.abeja.vivas.last`; `putAt` junto a ella y el
   botón naranja (Y «Abeja»).
 - **Procesos:** ninguno corriendo (vite 5222 parado).
+
+## Relevo 2026-12-10 — T48 hechizos-libres (D38, D39, D40, PR #106)
+
+- **Rama / worktree:** `hechizos-libres` en `../codeship-hechizos-libres`, PR #106 hacia `integracion`, sin fusionar.
+- **Hecho:** D38: elementales en cualquier sitio (`magia/domain/elementales.ts` `trayecto`: se abren en lo primero que
+  tocan, por encima; la roca, `restoM` 1,5 m, y la lluvia quedan sobre el suelo o el agua; `marDeMundo.suelo(x, z, y)`
+  mira lo que empieza a esa altura o debajo; dentro de la nave, el agua de sus volúmenes); `seguro` → `sobreElMar`, solo
+  la clase de los maestros (`clase-elementales.ts`). D39: «Seis manos» = efecto `manos` (30 s): brazos de luz
+  (`adapters/three/brazos-de-luz.ts`), trepar 5,2 m ×2 (`climbTarget(…, maxM)`, `FreeWalk.startClimb(b, yaw, {maxM,
+  rapidez})`), en el duelo `DueloAmistoso` `manos` (3 ataques parados y jugados; acariciar con un ataque en el aire;
+  grupo: todos); aro a los pies de los hechizos de cuerpo (`HechizoEfectos.aura`); tabla de lo que se ve en grimorio.md.
+  D40: fuera `gravity-control.ts`; `aerial-sanctuary/domain/vuelo-libre.ts` (`VueloLibre`, `VUELO`, `FLY_GEARS`),
+  `magia/domain/vuelo.ts` (`alLanzarVolar({volando})`, `MANDO_VUELO`): despega ~2 m, A sube, X baja, ZR «Posarse»
+  (tecla F), igual en el 1 y el 3 (`vuelo`, `frameFly`, `endFlight`). PX-52 `hechizos` nuevo (1/1 en local, sin registrar).
+- **Cambios mínimos fuera de lo mío:** `duelo-amistoso` (`duelo.ts`, `grupo.ts`), `sanctuary-one/domain/climb.ts`,
+  `aerial-sanctuary/application/free-walk.ts`, `clase-elementales.ts` (+ tests), `s3-trainers.ts` e inventario §13
+  (`VUELO.flyMs`), `santuario3-estructura.md` (fila de volar), `ux-acciones.md` (A y ZR).
+- **Para Berón:** ¿le gustan A/X para subir y bajar y ZR para posarse, o prefiere otra cosa? ¿El color de los brazos de
+  luz? «Aire de las cumbres» y los de cuidar siguen siendo solo texto: ¿un indicador visible?
+- **Pendiente:** en el duelo del 1 los brazos quedan detrás del aviso del ataque (se ven poco); los brazos miran hacia
+  donde mira su cuerpo (`walk.facing`), no siempre hacia la criatura; las entrenadoras no usan el hechizo de volar.
+- **Cómo seguir:** `npx vitest run src/modules/magia src/modules/duelo-amistoso src/modules/aerial-sanctuary/domain/vuelo-libre.test.ts
+  src/modules/aerial-sanctuary/application/free-walk.test.ts src/modules/sanctuary-one/domain/climb.test.ts`; en vivo
+  `codeshipS3.placeAt("ciencias:tronco:estacion")`, `codeshipS3.grimorio.aprender("seis-manos")`, `.lanzar("volar")`,
+  `flyKeys(up, down)`, `vuelo`, `grimorio.manos`, `grimorio.sueloEn(x, z, y)`; en el 1 `codeshipS1.grimorio`, `vuelo`,
+  `flyKeys`; PX-52 (`EXPERIENCIA_SIN_REGISTRO=1 node tools/experiencia/run.mjs PX-52` tras `npx vite build`).
+- **Procesos:** ninguno corriendo (vite 5225 parado).

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { describe, expect, it } from "vitest";
 import { GLOBE, GLOBE_CELL } from "@modules/sanctuary-one/data/globo";
-import { LOBES, WATER_Y, lobeRadius } from "@modules/sanctuary-one/data/site";
+import { LOBES, RECORRIDO_ANACONDA, TOWERS, WATER_Y, lobeRadius } from "@modules/sanctuary-one/data/site";
 import { LOMO } from "@modules/sanctuary-one/domain/anaconda";
 import { AnacondaVista } from "./s1-anaconda";
 
@@ -97,5 +97,69 @@ describe("la anaconda en la escena (T40)", () => {
     a.update(0.1, 5.1, 19, []);
     const d = a.lleva(antes.x, antes.z);
     expect(Math.hypot(d.x, d.z)).toBeGreaterThan(1);
+  });
+
+  it("T47 (D37): nada alrededor de los edificios-árbol, sin morderse la cola, y de su círculo va al globo y a la isla sin pasar por las bases de los árboles", { timeout: 120000 }, () => {
+    const a = new AnacondaVista(new THREE.Group());
+    corre(a, 19, 5);
+    const R = RECORRIDO_ANACONDA;
+    const lomo = a.lomoAhora;
+    // On her circle, round the trees, her head and her tail far apart (more than a quarter of the circle between them).
+    for (const p of lomo) expect(Math.abs(Math.hypot(p.x - R.x, p.z - R.z) - R.r)).toBeLessThan(1);
+    const cola = lomo[lomo.length - 1]!;
+    expect(Math.hypot(a.cabeza.x - cola.x, a.cabeza.z - cola.z)).toBeGreaterThan(R.r * 1.4);
+    const lejos = (q: AnacondaVista) => {
+      for (const p of q.lomoAhora) for (const t of TOWERS) expect(Math.hypot(p.x - t.x, p.z - t.z), t.id).toBeGreaterThan(60);
+    };
+    corre(a, 12, 600, false, (q) => q.estado === "asomada");
+    expect(a.estado).toBe("asomada");
+    lejos(a);
+    const b = new AnacondaVista(new THREE.Group());
+    corre(b, 23, 600, false, (q) => q.estado === "dormida");
+    expect(b.estado).toBe("dormida");
+    lejos(b);
+  });
+
+  it("T47 (D37): su cuello se ve siempre igual: ningún anillo de su cuerpo da media vuelta respecto al anterior (se estrujaba al subir al globo)", { timeout: 120000 }, () => {
+    const root = new THREE.Group();
+    const a = new AnacondaVista(root);
+    const tubo = root.getObjectByName("anaconda-cuerpo") as THREE.Mesh;
+    const lados = 18;
+    let visto = 0;
+    for (let s = 0; s < 600 && visto < 40; s += 0.2) {
+      a.update(0.2, s, 12, [], false);
+      if (a.estado !== "entra" && a.estado !== "asomada") continue;
+      if (Math.round(s * 5) % 25 !== 0 && a.estado === "entra") continue;
+      visto++;
+      const p = tubo.geometry.attributes["position"] as THREE.BufferAttribute;
+      const n = p.count / lados;
+      let peor = 0;
+      let pliegue = Infinity;
+      const centro = (i: number) => {
+        const c = [0, 0, 0];
+        for (let k = 0; k < lados; k++) for (let j = 0; j < 3; j++) c[j]! += p.getComponent(i * lados + k, j) / lados;
+        return c;
+      };
+      let c0 = centro(0);
+      for (let i = 0; i < n - 2; i++) {
+        const c1 = centro(i + 1);
+        const dc = [c0[0]! - c1[0]!, c0[1]! - c1[1]!, c0[2]! - c1[2]!];
+        const ldc = Math.hypot(dc[0]!, dc[1]!, dc[2]!) || 1;
+        for (let k = 0; k < lados; k++) {
+          const o = i * lados + k;
+          const q = o + lados;
+          const d = [p.getX(o) - p.getX(q), p.getY(o) - p.getY(q), p.getZ(o) - p.getZ(q)];
+          peor = Math.max(peor, Math.hypot(d[0]!, d[1]!, d[2]!));
+          // How far each point of her skin goes on along her from one ring to the next (it folds back where negative).
+          pliegue = Math.min(pliegue, (d[0]! * dc[0]! + d[1]! * dc[1]! + d[2]! * dc[2]!) / ldc);
+        }
+        c0 = c1;
+      }
+      // Rings 8 m apart along her back: on the outside of the turn up (her belly, round her back's turn) up to ~5 times
+      // that, never her whole width (half a turn); and never folding back on the inside.
+      expect(peor, `${a.estado} ${s.toFixed(1)}`).toBeLessThan(45);
+      expect(pliegue, `${a.estado} ${s.toFixed(1)}`).toBeGreaterThan(0.5);
+    }
+    expect(visto).toBeGreaterThan(5);
   });
 });

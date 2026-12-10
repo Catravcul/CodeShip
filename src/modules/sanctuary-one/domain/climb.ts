@@ -21,8 +21,11 @@ export interface Climb {
   readonly over?: number;
 }
 
-/** What she climbs onto facing `yaw` (forward is (−sin yaw, −cos yaw)), if anything. */
-export function climbTarget(w: WalkWorld, b: Body, yaw: number, extra: readonly Floor[] = []): Climb | undefined {
+/**
+ * What she climbs onto facing `yaw` (forward is (−sin yaw, −cos yaw)), if anything; up to `maxM` over her feet (the
+ * spell «Seis manos», T48: more hands, higher holds).
+ */
+export function climbTarget(w: WalkWorld, b: Body, yaw: number, extra: readonly Floor[] = [], maxM = CLIMB_MAX_M): Climb | undefined {
   if (b.motion !== "gravedad") return undefined;
   const fx = -Math.sin(yaw);
   const fz = -Math.cos(yaw);
@@ -31,9 +34,9 @@ export function climbTarget(w: WalkWorld, b: Body, yaw: number, extra: readonly 
     const x = b.x + fx * d;
     const z = b.z + fz * d;
     for (const s of w.solids)
-      if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && s.y1 > b.y + STEP_M && s.y1 <= b.y + CLIMB_MAX_M) tops.push({ y: s.y1, floor: { id: `trepar:${s.x0.toFixed(2)},${s.z0.toFixed(2)},${s.y1.toFixed(2)}`, x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1, y: s.y1, area: b.area } });
+      if (x > s.x0 && x < s.x1 && z > s.z0 && z < s.z1 && s.y1 > b.y + STEP_M && s.y1 <= b.y + maxM) tops.push({ y: s.y1, floor: { id: `trepar:${s.x0.toFixed(2)},${s.z0.toFixed(2)},${s.y1.toFixed(2)}`, x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1, y: s.y1, area: b.area } });
     for (const f of [...w.floors, ...extra]) {
-      if (x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1 && f.y > b.y + STEP_M && f.y <= b.y + CLIMB_MAX_M) tops.push({ y: f.y, floor: f });
+      if (x > f.x0 && x < f.x1 && z > f.z0 && z < f.z1 && f.y > b.y + STEP_M && f.y <= b.y + maxM) tops.push({ y: f.y, floor: f });
       // A ladder: from where it stands (its rungs within reach), up to the floor it leads to.
       const l = f.ladder;
       if (l && x > l.x0 - 0.3 && x < l.x1 + 0.3 && z > l.z0 - 0.3 && z < l.z1 + 0.3 && f.y > b.y + CLIMB_MAX_M && f.y <= b.y + LADDER_MAX_M) tops.push({ y: f.y, floor: f });

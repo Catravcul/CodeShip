@@ -87,6 +87,36 @@ export class HechizoEfectos {
     pos.needsUpdate = true;
   }
 
+  /**
+   * T48: un hechizo que dura sobre su cuerpo (andar o nadar más deprisa): mientras dura, un aro del color del hechizo
+   * gira a sus pies y unas chispas le suben por las piernas, para que se vea que lo lleva (`queda`: los segundos que
+   * le quedan; se apaga en el último).
+   */
+  aura(id: string, p: { x: number; y: number; z: number }, alto: number, t: number, queda: number): void {
+    const e = this.pool.find((q) => !q.usado) ?? (this.pool.length < MAX ? this.nuevo() : undefined);
+    if (!e) return;
+    e.usado = true;
+    e.g.visible = true;
+    e.g.position.set(p.x, p.y, p.z);
+    const col = colorHechizo(id);
+    (e.anillo.material as THREE.MeshBasicMaterial).color.setHex(col);
+    (e.chispas.material as THREE.PointsMaterial).color.setHex(col);
+    const fade = Math.min(1, Math.max(0, queda));
+    const r = Math.max(0.45, alto * 0.32);
+    e.anillo.position.y = 0.06 + 0.04 * Math.sin(t * 4);
+    e.anillo.scale.setScalar(r * (1 + 0.08 * Math.sin(t * 6)));
+    (e.anillo.material as THREE.MeshBasicMaterial).opacity = 0.7 * fade;
+    (e.chispas.material as THREE.PointsMaterial).opacity = 0.8 * fade;
+    (e.chispas.material as THREE.PointsMaterial).size = Math.max(0.07, alto * 0.04);
+    const pos = e.chispas.geometry.getAttribute("position") as THREE.BufferAttribute;
+    for (let i = 0; i < CHISPAS; i++) {
+      const f = i / CHISPAS;
+      const a = f * Math.PI * 2 + t * 2.5;
+      pos.setXYZ(i, Math.cos(a) * r * 0.8, alto * 0.55 * ((f * 3 + t * 0.8) % 1), Math.sin(a) * r * 0.8);
+    }
+    pos.needsUpdate = true;
+  }
+
   /** Al acabar el fotograma: se esconden los que no se pusieron. */
   terminar(): void {
     for (const e of this.pool) if (!e.usado) e.g.visible = false;

@@ -37,6 +37,17 @@ describe("los efectos de los hechizos en el mundo (T31)", () => {
     expect(duracionDe({ tipo: "talla" })).toBe(0);
   });
 
+  it("seis manos (D39): sus brazos de luz duran y dicen hasta dónde y cuánto más deprisa trepa", () => {
+    const e = new EfectosActivos();
+    expect(e.manos).toBeUndefined();
+    e.poner("seis-manos", { tipo: "manos", brazos: 4, trepaM: 5.2, trepaX: 2, segundos: 30 });
+    expect(e.manos).toMatchObject({ brazos: 4, trepaM: 5.2, trepaX: 2, queda: 30 });
+    e.tick(29);
+    expect(e.manos?.queda).toBeCloseTo(1);
+    e.tick(1.5);
+    expect(e.manos).toBeUndefined();
+  });
+
   it("revelados: los de su clase dentro del radio, del más cercano al más lejano", () => {
     const S: Ser[] = [
       { x: 50, y: 0, z: 0, nombre: "oso", clase: "animal" },

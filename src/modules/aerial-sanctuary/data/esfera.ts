@@ -25,10 +25,15 @@ export interface Vec {
   readonly z: number;
 }
 
-/** The sphere: its middle (the lake's surface at the hall's middle) and its radius, m. */
+/**
+ * The sphere, as data for whoever builds in it (D36; the next tasks put their floors and statues round its middle): its
+ * middle (the hall's middle at the equator), its radius and the lake's surface (its water fills what is under it), m.
+ */
 export const ESFERA = {
   centre: { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z },
   r: NAVE.r,
+  /** The lake's surface (sanctuary 1's sea level, a hand under the equator): under it, the clear water of the lower half. */
+  waterY: HOLLOW.lakeTop,
   source: "nuestro (D36, Berón 2026-12-10): el radio de las puntas del rombo (200 m de muros + 640 m × 335/260 de caras), para que quepa todo lo que tenía",
 } as const;
 

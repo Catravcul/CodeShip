@@ -2,13 +2,15 @@ import type { Body } from "@modules/aerial-sanctuary/domain/walk";
 import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
 import { WalkIndex } from "./walk-index";
 import { describe, expect, it } from "vitest";
-import { AQUARIUM_AREA, buildS1Layout, embryoBox } from "./layout";
+import { AQUARIUM_AREA, TRUNK_ROOT_Y, buildS1Layout, embryoBox } from "./layout";
 import { model } from "./catalog";
-import { ANILLO_ANACONDA, BASE, CAPS_OUT, LOBES, NESTS, SEA, TOWERS, WATER_Y, capOf, lobeRadius } from "./site";
+import { ANILLO_ANACONDA, BASE, CAPS_OUT, LOBES, NESTS, RECORRIDO_ANACONDA, SEA, TOWERS, WATER_Y, capOf, lobeRadius } from "./site";
+import { DERIVA, VARADO, bergSolids } from "./iceberg";
+import { DRIFT } from "./paisaje";
 import { ESFERA, GLOBE, GLOBE_CELL, NECK_R, buildGlobe, cuerpoEsfera, globeDepth, globeTopAt, layerBoxes } from "./globo";
 import { TRUNK_HALF } from "./paso";
 import { EGG, ML_ADULTO, RECIEN_NACIDO_M, span } from "../domain/pulpo";
-import { LOMO, anchoA, escalaAnaconda, tamanoAnaconda } from "../domain/anaconda";
+import { LOMO, anchoA, cabeHolgada, escalaAnaconda, tamanoAnaconda } from "../domain/anaconda";
 import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 
@@ -267,21 +269,28 @@ describe("el mapa en anillos", () => {
     }
   });
 
-  it("su cuerpo sumergido (T40, D30) cabe en su anillo: a la hondura del hielo, la tierra y los cascos de las bases (3 m) no toca ninguno", () => {
-    const A = ANILLO_ANACONDA;
+  it("su recorrido (T47, D37): un círculo por fuera de los edificios-árbol y los icebergs donde su cuerpo sumergido no toca nada y su largo cabe holgado (no se muerde la cola)", () => {
+    const R = RECORRIDO_ANACONDA;
     const t = tamanoAnaconda(escalaAnaconda(proporciones(DIAS.adulto).cabeza * ML_ADULTO));
-    // From the top of her back (LOMO over the water) down to 3 m under the sea's datum.
-    const medio = anchoA(t.grosor / 2, 3 + WATER_Y + LOMO) / 2;
-    expect(medio).toBeGreaterThan(15);
-    const suelo = L.world.floors.filter((f) => Math.abs(f.y) < 1 && (/^(hielo|tierra|base):/.test(f.area) || f.id.endsWith("rellano-alfombras")));
-    for (let k = 0; k < 720; k++) {
-      const a = (k / 720) * Math.PI * 2;
-      for (const d of [-medio, -medio / 2, 0, medio / 2, medio]) {
-        const x = A.x + Math.cos(a) * (A.r + d);
-        const z = A.z + Math.sin(a) * (A.r + d);
-        const f = suelo.find((q) => x > q.x0 && x < q.x1 && z > q.z0 && z < q.z1);
-        expect(f?.id, `${k / 2}° ${d.toFixed(1)}`).toBeUndefined();
-      }
+    expect(cabeHolgada(t.largo, R.r)).toBe(true);
+    // Her old ring was too short for her: 1,8 laps.
+    expect(cabeHolgada(t.largo, ANILLO_ANACONDA.r)).toBe(false);
+    // Her half-width at a depth under the top of her back (LOMO over the water).
+    const medio = (hondo: number) => anchoA(t.grosor / 2, hondo + WATER_Y + LOMO) / 2;
+    for (const esc of [1, 1.5]) {
+      const M = esc === 1 ? L : buildS1Layout(esc);
+      const pts: { x: number; z: number; hondo: number; que: string }[] = [];
+      const rect = (r: { x0: number; x1: number; z0: number; z1: number }, hondo: number, que: string) => {
+        for (let x = r.x0; x <= r.x1 + 1e-6; x += Math.max(1, (r.x1 - r.x0) / 20)) for (let z = r.z0; z <= r.z1 + 1e-6; z += Math.max(1, (r.z1 - r.z0) / 20)) pts.push({ x, z, hondo, que });
+      };
+      // Whatever stands in the sea: the trees' bases (their hulls, 3 m), their trunks (down to TRUNK_ROOT_Y), the icebergs (their keels, the drifting one all along its way).
+      for (const f of M.world.floors) if (Math.abs(f.y) < 1 && !/^(hielo|tierra):/.test(f.area)) rect(f, f.area.startsWith("iceberg") ? VARADO.keel : BASE.hull, f.id);
+      for (const tw of M.towers) rect({ x0: tw.x - TRUNK_HALF - 2, x1: tw.x + TRUNK_HALF + 2, z0: tw.z - TRUNK_HALF - 2, z1: tw.z + TRUNK_HALF + 2 }, -TRUNK_ROOT_Y, `tronco ${tw.id}`);
+      const v = M.instances.find((q) => q.model === VARADO.id)!;
+      for (const b of bergSolids(VARADO, { x: v.x, z: v.z, rot: v.rot }, 0)) rect(b, VARADO.keel, VARADO.id);
+      for (let k = 0; k <= 10; k++) for (const b of bergSolids(DERIVA, { x: DRIFT.a.x + ((DRIFT.b.x - DRIFT.a.x) * k) / 10, z: DRIFT.a.z + ((DRIFT.b.z - DRIFT.a.z) * k) / 10, rot: DRIFT.rot }, 0)) rect(b, DERIVA.keel, DERIVA.id);
+      expect(pts.length).toBeGreaterThan(1000);
+      for (const p of pts) expect(Math.abs(Math.hypot(p.x - R.x, p.z - R.z) - R.r) - medio(p.hondo), `${esc} ${p.que}`).toBeGreaterThan(30);
     }
   });
 });

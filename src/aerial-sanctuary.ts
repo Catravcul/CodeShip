@@ -39,7 +39,7 @@ import { handHover, handStart, handStep, handTap, type HandControl, type HandSta
 import { HAND } from "@modules/aerial-sanctuary/data/facts";
 import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
 import { HOLLOW, NAVE, SPECIAL_FLOOR, ceilingAt, dropLimit, flightWorld, inHallScene, isHallLake } from "@modules/aerial-sanctuary/data/montana";
-import { ACCELERATE_X, GRAVITY_CONTROL, GravityControl, gravWorld, type Field } from "@modules/aerial-sanctuary/domain/gravity-control";
+import { ACCELERATE_X, VUELO, VueloLibre, mundoVuelo, type Field } from "@modules/aerial-sanctuary/domain/vuelo-libre";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
@@ -83,7 +83,7 @@ import { ICON } from "./ui/icons";
 import { MachinePanel } from "./ui/machine-panel";
 import { GamePad } from "./ui/game-pad";
 import { GrimorioJugadora, marDeMundo } from "./grimorio-jugadora";
-import { alLanzarVolar, aterrizado, type AccionVolar } from "@modules/magia/domain/vuelo";
+import { MANDO_VUELO, alLanzarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
 import { gearMoves, runButton, showGears } from "./ui/gear-pad";
 import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
 import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
@@ -278,25 +278,25 @@ const WALK_MS = 1.4;
 const SWIM_MS = 0.9;
 const walk = new FreeWalk((x, z) => worldAt(x, z), { walk: WALK_MS, swim: SWIM_MS, maxDrop: dropLimit }, Math.PI);
 /**
- * THE GRAVITY CONTROL (docs/design/gravedad-s3.md; ficción): ZR switches it on; then she walks onto any wall or ceiling
- * (her up turns to its normal), takes off with A and flies (A up, B down), and lands on whatever she meets; switched
- * off on a wall or in the air, she falls. The same walk world (WalkIndex), and the hall's roof to stand under.
+ * FLYING, the spell «Volar» (T45, T48; Berón 2026-12-10, D40: «vamos a quitar el cambio de gravedad, nos quedamos con
+ * un volar más normal y fácil de usar»; docs/design/grimorio.md §Volar; ficción): cast, she takes off; in the air the
+ * stick carries her, A held up, X held down, ZR lands her; she lands on whatever floor, top or water she touches. No
+ * walls or ceilings to walk on any more. The same walk world (WalkIndex), and the hall's roof to stay under.
  */
 const ROOF: Field = { id: "techo-nave", sign: -1, heightAt: (x, z) => (inHall(x, z) ? ceilingAt(x, z) : undefined) };
-const grav = new GravityControl((p) => gravWorld(worldAt(p.x, p.z, p.y), inHall(p.x, p.z) ? ROOF : undefined), WALK_MS);
-/** Her frame as drawn, eased towards the control's (Berón's brief: «transición suave»). */
-const shownQ = new THREE.Quaternion();
-const gravQ = new THREE.Quaternion();
+const vuelo = new VueloLibre((p) => mundoVuelo(worldAt(p.x, p.z, p.y), inHall(p.x, p.z) ? ROOF : undefined));
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
-let gravUp = false;
-let gravDown = false;
-/** Back to walking: the camera's and her body's yaws in the world, and the drawn frame kept where it was. */
-function handBack(): void {
-  const before = yaw;
-  const r = grav.handBack(yaw);
-  yaw = r.yaw;
-  walk.facing = r.facing;
-  shownQ.multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, before - yaw));
+let flyUp = false;
+let flyDown = false;
+/** Landing (the spell «Volar» cast again in the air, or ZR «Posarse»): down until she touches a floor or the water. */
+let aterrizando = false;
+/** Back on her feet where she is (landed, or a route, a gate, a teleport moved her): the flight is over. */
+function endFlight(): void {
+  if (vuelo.flying) walk.facing = vuelo.facing;
+  vuelo.stop();
+  aterrizando = false;
+  flyUp = flyDown = false;
+  refreshPad();
 }
 let thirdPerson = settings.value.walkView === "tercera";
 let clock = 0;
@@ -1140,7 +1140,8 @@ function endDuelo(text?: string): void {
   cardKey = "";
   avatar.pose("stand");
   GamePad.use(root, "santuario-3", padSetup);
-  gravPadKey = "";
+  flyPadKey = "";
+  refreshPad();
   if (text) say(text, 4);
 }
 /** Each frame of the duel: its clock, the attack it winds up and her dodge, the two of them face to face. */
@@ -1611,7 +1612,7 @@ const microHost = new MicroHost({
 });
 /** The tank at hand, when she is free on her feet on its floor. */
 function tankAtHand(): number | undefined {
-  if (mode.kind !== "libre" || grav.state !== "suelo" || duel.visible) return undefined;
+  if (mode.kind !== "libre" || vuelo.flying || duel.visible) return undefined;
   return simTanks.nearest(body.x, body.z, MICRO_REACH_M, body.y);
 }
 /** At the tank: its list of microcosms on the orange button (the same as sanctuary 1's machine). */
@@ -1648,7 +1649,7 @@ function backFromMicro(): void {
 // --- The grimorio (T23, grimorio-jugadora.ts; docs/design/grimorio.md): her spells, on the pad's switch ---------------
 /** A human area (a room, a floor) or something above her lower than `alto`: she does not grow there (her spell of size). */
 function estrecho(alto: number): boolean {
-  if (grav.state !== "suelo" || body.motion === "agua") return true;
+  if (vuelo.flying || body.motion === "agua") return true;
   // A room (the training's and the campus's: their door and height are human, layout.ts roomDoor) or the training floor.
   const a = body.area ?? "";
   if (a === SPECIAL_FLOOR.id || (a.startsWith("entrenamiento:") && roomDoor(a.slice("entrenamiento:".length)))) return true;
@@ -1680,7 +1681,10 @@ const grimorio = new GrimorioJugadora(
     },
     cuerpo: domenica,
     nivelDelMar: SEA_Y,
-    mar: () => (inHall(body.x, body.z) ? undefined : marDeMundo((x, z) => worldAt(x, z), SEA_Y, inHall)),
+    // T48 (D38): the elementals are cast anywhere, inside the mountain too: the world they touch and fall onto.
+    mar: () => marDeMundo((x, z) => worldAt(x, z), SEA_Y, inHall),
+    cuerpoMira: () => walk.facing,
+    trepando: () => walk.climbing,
     mirada: () => ({ rumbo: yaw, inclinacion: pitch }),
     // T45 (D35): flying is a spell («Volar»), with the gravity control of this scene; and the grimorio magnate.
     volar: { accion: () => volarAqui.accion(), hacer: (a) => volarAqui.hacer(a) },
@@ -1709,17 +1713,16 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
   // During a post's challenge or a ride only the zoom answers (the pad hides on the sheet, the flights and the trips).
   paused: () => mode.kind !== "libre" || duel.visible,
   moves: [
-    // Flying, X held goes down (B is Acelerar, as on foot: Berón 2026-12-07); else it climbs.
-    { letter: "X", label: "Trepar", key: "KeyC", run: (on) => (grav.state === "vuelo" ? void (gravDown = on) : on && grav.state === "suelo" && (walk.startClimb(body, yaw) || say("Nada que trepar delante (hasta 2,6 m)", 2))) },
+    // Flying, X held goes down (B is Acelerar, as on foot: Berón 2026-12-07); else it climbs (higher with «Seis manos»).
+    { letter: "X", label: "Trepar", key: "KeyC", run: (on) => (vuelo.flying ? void (flyDown = on) : on && (walk.startClimb(body, yaw, grimorio.trepa) || say(`Nada que trepar delante (hasta ${(grimorio.trepa?.maxM ?? 2.6).toFixed(1).replace(".", ",")} m)`, 2))) },
     {
       letter: "A",
       label: "Saltar",
       key: "Space",
       run: (on) => {
-        // Flying, A held goes up; with the control on, A takes off (from a floor, the water or a wall); else it jumps.
-        if (grav.state === "vuelo") return void (gravUp = on);
+        // Flying, A held goes up; else it jumps.
+        if (vuelo.flying) return void (flyUp = on);
         if (!on) return;
-        if (grav.on && grav.takeOff(body, yaw)) return void say("En vuelo: A sube, X baja, B acelera; acércate a una pared o un techo para posarte", 4);
         const mv = walker.move();
         walk.startJump(body, mv.forward !== 0 || mv.right !== 0, pad.isOn("B"));
       },
@@ -1728,53 +1731,35 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
     { ...runButton("suelo"), run: () => refreshPad() },
     // Flying or running, ◀ ▶ change the gear (x1, x3, x6, x9: gravedad-s3.md, ui/gear-pad.ts); else they are free.
     ...gearMoves((dir) => shiftGear(dir)),
-    // T45 (D35): no ZR «Gravedad» any more: flying is a spell, cast from the grimorio («Volar»).
+    // T48 (D40): flying, ZR «Posarse» lands her (down until she touches); on her feet it is free.
+    { letter: "ZR", ...MANDO_VUELO.ZR, key: "KeyF", run: (on) => on && vuelo.flying && volarAqui.hacer("aterrizar") },
   ],
 };
 const pad = GamePad.use(root, "santuario-3", padSetup);
 let climbCheck = 0;
 
-/**
- * The gravity control on or off (the spell «Volar», T45; the tests' `gravity`): off on a wall or in the air, she falls.
- * `quiet`: the spell says it itself.
- */
-function setGravity(on: boolean, quiet = false): void {
-  grav.toggle(on);
-  if (!on) aterrizando = false;
-  if (!on && grav.state !== "suelo") {
-    const top = grav.standingFloor(body.area);
-    if (top) walk.climbed.push(top);
-    handBack();
-    body = walk.fallFrom(body);
-    if (!quiet) say("Control gravitatorio apagado: la gravedad vuelve y cae", 3);
-  } else if (!quiet) say(on ? "Control gravitatorio: anda contra una pared para subir por ella; A despega y vuela" : "Control gravitatorio apagado", 4);
-  refreshPad();
-}
-/** Landing (the spell «Volar» cast again in the air or on a wall): down until she stands, then the control goes off. */
-let aterrizando = false;
-/** T45 (D35): the spell «Volar» in this scene (magia/domain/vuelo.ts): take off, land or switch the control off. */
+/** T45 (D35), T48 (D40): the spell «Volar» in this scene (magia/domain/vuelo.ts): take off, or land. */
 const volarAqui = {
-  accion: () => alLanzarVolar({ on: grav.on, estado: grav.state }),
+  accion: () => alLanzarVolar({ volando: vuelo.flying }),
   hacer: (a: AccionVolar): string | undefined => {
     if (a === "despegar") {
-      setGravity(true, true);
-      if (grav.takeOff(body, yaw)) return void refreshPad();
-      setGravity(false, true);
-      return "aquí no puedes despegar";
+      if (!vuelo.takeOff(body, yaw)) return "aquí no puedes despegar";
+      walk.facing = yaw;
+      // The grimorio closes by itself: A «Subir» and X «Bajar» are where the spells were.
+      GamePad.grimorio(false);
+      return void refreshPad();
     }
-    if (a === "apagar") return void setGravity(false, true);
     aterrizando = true;
-    if (grav.state === "pared") grav.takeOff(body, yaw);
     refreshPad();
     return undefined;
   },
 };
 /** Flying or running: one gear up or down (◀ ▶), shown over the moving stick (the same ladder: domain/gears.ts). */
 function shiftGear(dir: 1 | -1): void {
-  if (grav.state === "vuelo") {
-    const was = grav.gear;
+  if (vuelo.flying) {
+    const was = vuelo.gear;
     const fast = pad.isOn("B") ? ACCELERATE_X : 1;
-    if (grav.shiftGear(dir) !== was) say(`Marcha x${grav.gear}: ${(GRAVITY_CONTROL.flyMs * grav.gear * fast).toFixed(0)} m/s${fast > 1 ? " acelerando" : ""}`, 2);
+    if (vuelo.shiftGear(dir) !== was) say(`Marcha x${vuelo.gear}: ${(VUELO.flyMs * vuelo.gear * fast).toFixed(0)} m/s${fast > 1 ? " acelerando" : ""}`, 2);
   } else if (body.motion === "agua") {
     // Swimming or diving: her own gears (Berón 2026-12-07 18:02), the swim or the fast crawl × the gear.
     const was = walk.swimGear;
@@ -1783,31 +1768,34 @@ function shiftGear(dir: 1 | -1): void {
     const was = walk.gear;
     if (walk.shiftGear(dir) !== was) say(`Marcha x${walk.gear}: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo`, 2);
   } else return;
-  gravPadKey = "";
+  flyPadKey = "";
   refreshPad();
 }
 /**
- * A, X and B change with the control and the medium: «Volar» on the ground or in the water; in the air, held, A
- * «Subir» and X «Bajar», and ◀ ▶ the gear, shown over the moving stick. B is the run toggle everywhere: «Correr» on
- * foot, «Acelerar» swimming and flying (Berón 2026-12-07), lit as it was. Landed, the arrows are free again unless she
- * runs (the gear is kept for the next flight).
+ * A, X, B and ZR change in the air (T48, D40; magia/domain/vuelo.ts `MANDO_VUELO`): held, A «Subir» and X «Bajar», ZR
+ * «Posarse», and L/R the gear, shown over the moving stick. B is the run toggle everywhere: «Correr» on foot,
+ * «Acelerar» swimming and flying (Berón 2026-12-07), lit as it was. On her feet, A «Saltar», X «Trepar», ZR free, and
+ * L/R free again unless she runs or swims (the flying gear is kept for the next flight).
  */
-let gravPadKey = "";
+let flyPadKey = "";
 function refreshPad(): void {
-  const flying = grav.state === "vuelo";
-  const k = `${grav.on}|${flying}|${grav.gear}|${pad.isOn("B")}|${walk.gear}|${walk.swimGear}|${body.motion}`;
-  if (k === gravPadKey) return;
-  gravPadKey = k;
+  const flying = vuelo.flying;
+  const k = `${flying}|${aterrizando}|${vuelo.gear}|${pad.isOn("B")}|${walk.gear}|${walk.swimGear}|${body.motion}`;
+  if (k === flyPadKey) return;
+  flyPadKey = k;
   if (flying) {
-    pad.setButton("A", { letter: "A", label: "Subir", hold: true, key: "Space" });
-    pad.setButton("X", { letter: "X", label: "Bajar", hold: true, key: "KeyC" });
+    pad.setButton("A", { letter: "A", ...MANDO_VUELO.A, key: "Space" });
+    pad.setButton("X", { letter: "X", ...MANDO_VUELO.X, key: "KeyC" });
+    pad.setButton("ZR", { letter: "ZR", ...MANDO_VUELO.ZR, key: "KeyF" });
     pad.enable("X", true);
+    pad.enable("ZR", !aterrizando);
     pad.setButton("B", runButton("aire"));
-    showGears(pad, (t) => walker.moveTag(t), grav.gear, "vuelo");
+    showGears(pad, (t) => walker.moveTag(t), vuelo.gear, "vuelo");
   } else {
-    gravUp = gravDown = false;
-    pad.setButton("A", { letter: "A", label: grav.on ? "Volar" : "Saltar", key: "Space" });
+    flyUp = flyDown = false;
+    pad.setButton("A", { letter: "A", label: "Saltar", key: "Space" });
     pad.setButton("X", { letter: "X", label: "Trepar", key: "KeyC" });
+    pad.setButton("ZR", undefined);
     pad.setButton("B", runButton(body.motion === "agua" ? "agua" : "suelo"));
     // Swimming, always its gears (Berón 18:02); running (Correr on), the sprint's; walking, L and R are free.
     if (body.motion === "agua") showGears(pad, (t) => walker.moveTag(t), walk.swimGear, "nado");
@@ -2010,44 +1998,36 @@ function frameFlight(dt: number, m: Extract<Mode, { kind: "vuelo" }>): void {
 }
 
 function frameFree(dt: number): void {
-  // Moved by something else (a teleport, a gate, a saved game) while on a wall or flying: walking again there.
-  if (grav.state !== "suelo" && Math.hypot(grav.at.x - body.x, grav.at.y - body.y, grav.at.z - body.z) > 2) handBack();
-  if (grav.state !== "suelo") return frameGrav(dt);
+  // Moved by something else (a teleport, a gate, a saved game) while flying: on her feet there.
+  if (vuelo.flying && Math.hypot(vuelo.at.x - body.x, vuelo.at.y - body.y, vuelo.at.z - body.z) > 2) endFlight();
+  if (vuelo.flying) return frameFly(dt);
   const c = walk.carry(dt, body);
   body = c.body;
   if (c.busy) return;
   if ((climbCheck -= dt) <= 0) {
     climbCheck = 0.3;
-    pad.enable("X", !!walk.climbAhead(body, yaw));
+    pad.enable("X", !!walk.climbAhead(body, yaw, grimorio.trepa?.maxM));
   }
   const mv = walker.move();
   const before = body;
   body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
   if (!walk.falling && !walk.climbing && walk.jumpClock < 0) body = easeStep(before, body, dt);
-  // With the control on, pushing against a wall she cannot step onto: onto the wall (gravedad-s3.md).
-  if (grav.on && (mv.forward || mv.right) && body.motion === "gravedad" && !walk.falling && Math.hypot(body.x - before.x, body.z - before.z) < 0.3 * WALK_MS * dt) {
-    const dx = -Math.sin(yaw) * mv.forward + Math.cos(yaw) * mv.right;
-    const dz = -Math.cos(yaw) * mv.forward - Math.sin(yaw) * mv.right;
-    if (grav.attachAhead(body, Math.atan2(-dx, -dz))) body = { ...body, x: grav.at.x, y: grav.at.y, z: grav.at.z };
-  }
 }
 
-/** A frame on a wall or in the air, with the gravity control (domain/gravity-control.ts). */
-function frameGrav(dt: number): void {
+/** A frame in the air (T48, aerial-sanctuary/domain/vuelo-libre.ts); landing, straight down until she touches. */
+function frameFly(dt: number): void {
   const mv = walker.move();
-  // Landing (T45): straight down, pushed off a wall she lands on, until she stands (then the control goes off).
-  if (aterrizando && grav.state === "pared") grav.takeOff(body, yaw);
-  const r = grav.step(dt, { forward: mv.forward, right: mv.right, yaw, up: gravUp && !aterrizando, down: gravDown || aterrizando, fast: pad.isOn("B") });
+  const r = vuelo.step(dt, { forward: aterrizando ? 0 : mv.forward, right: aterrizando ? 0 : mv.right, yaw, up: flyUp && !aterrizando, down: flyDown || aterrizando, fast: pad.isOn("B") });
   if (r.walk) {
-    handBack();
+    // Touched down: on the top of something (a box, a bed) it is a floor to walk on, as what she climbs.
+    if (r.walk.floor) walk.climbed.push({ ...r.walk.floor, area: body.area });
     body = { ...r.walk.body, area: r.walk.body.area || body.area };
-    if (aterrizado({ aterrizando, estado: grav.state })) {
-      setGravity(false, true);
-      say("Has aterrizado: tu control gravitatorio se apaga", 3);
-    }
+    endFlight();
+    say(body.motion === "agua" ? "Al agua: nadas" : "Te posas", 2);
     return;
   }
   body = { x: r.at.x, y: r.at.y, z: r.at.z, motion: "gravedad", area: body.area };
+  walk.facing = vuelo.facing;
 }
 
 function frameBirds(dt: number): void {
@@ -2165,7 +2145,7 @@ function updateCamera(dt: number): void {
   }
   const free = mode.kind === "libre";
   const moving = mode.kind === "ruta" || walker.move().forward !== 0 || walker.move().right !== 0;
-  const sprinting = free && !walk.jump && moving && pad.isOn("B") && body.motion === "gravedad";
+  const sprinting = free && !vuelo.flying && !walk.jump && moving && pad.isOn("B") && body.motion === "gravedad";
   // Felt as in sanctuary 1: the jump lifts her, the head dips in the crouch and bobs at a sprint, the view widens.
   const { hop, dip, fov: wide } = walk.feel(sprinting);
   const fov = BASE_FOV + wide;
@@ -2205,9 +2185,6 @@ function updateCamera(dt: number): void {
     rig.visible = isRug;
     return;
   }
-  gravQ.set(grav.q.x, grav.q.y, grav.q.z, grav.q.w);
-  shownQ.slerp(gravQ, Math.min(1, 5 * dt));
-  if (free && (grav.state !== "suelo" || shownQ.angleTo(IDENTITY_Q) > 0.01)) return frameCamera(dt, moving);
   // Her size (her spell of size, T23): the eye and the camera's distance grow with her.
   const T = grimorio.talla;
   const eye = body.y + hop + EYE_M * T + dip;
@@ -2225,37 +2202,11 @@ function updateCamera(dt: number): void {
   const cw = waterAt(worldAt(camera.position.x, camera.position.z, camera.position.y), camera.position.x, camera.position.y, camera.position.z);
   underwater.set(!!cw && camera.position.y < cw.yTop && camera.position.y > cw.yBottom && (isClearWater(cw.id) ? "claro" : true));
   avatar.wearMask(body.motion === "agua");
-  poseOnFoot(avatar, walk, { body, moving, sprinting, lotus: settingsPanel.visible, clock }, dt);
-}
-
-const IDENTITY_Q = new THREE.Quaternion();
-/** On a wall, under a roof or flying (and while her frame eases back): her and the camera in her frame. */
-function frameCamera(dt: number, moving: boolean): void {
-  const P = new THREE.Vector3(body.x, body.y, body.z);
-  const face = thirdPerson ? (grav.state === "suelo" ? walk.facing : grav.facing) : yaw;
-  rig.position.copy(P);
-  rig.quaternion.copy(shownQ).multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, face + Math.PI));
-  if (thirdPerson) {
-    const d = 3.6;
-    const off = new THREE.Vector3(Math.sin(yaw) * d * Math.cos(pitch), EYE_M + 0.4 - Math.sin(pitch) * d, Math.cos(yaw) * d * Math.cos(pitch)).applyQuaternion(shownQ);
-    camera.position.copy(P).add(off);
-    camera.up.copy(Y_AXIS).applyQuaternion(shownQ);
-    camera.lookAt(new THREE.Vector3(0, EYE_M - 0.2, 0).applyQuaternion(shownQ).add(P));
-    camera.up.set(0, 1, 0);
-    rig.visible = true;
-  } else {
-    camera.position.copy(P).add(new THREE.Vector3(0, EYE_M, 0).applyQuaternion(shownQ));
-    camera.quaternion.copy(shownQ).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, "YXZ")));
-    rig.visible = false;
-  }
-  underwater.set(false);
-  avatar.wearMask(false);
-  // Flying she swims through the air (CubeFigure.fly), laid along her way, arms ahead in x6 and x9; still, she floats
-  // upright; on a wall she walks as on a floor.
-  const v = grav.v;
-  const flying = grav.state === "vuelo" ? { climb: Math.atan2(v.y, Math.hypot(v.x, v.z)), superhero: grav.gear >= 6 } : undefined;
-  const going = flying ? Math.hypot(v.x, v.y, v.z) > 0.8 : moving;
-  poseOnFoot(avatar, walk, { body, moving: going, sprinting: false, lotus: settingsPanel.visible, clock, flying }, dt);
+  // Flying (T48) she swims through the air (CubeFigure.fly), laid along her way, arms ahead in x6 and x9; still, she
+  // floats upright.
+  const v = vuelo.v;
+  const flying = free && vuelo.flying ? { climb: Math.atan2(v.y, Math.hypot(v.x, v.z)), superhero: vuelo.gear >= 6 } : undefined;
+  poseOnFoot(avatar, walk, { body, moving: flying ? Math.hypot(v.x, v.y, v.z) > 0.8 : moving, sprinting, lotus: settingsPanel.visible, clock, flying }, dt);
 }
 
 /** The fixed eye of the open post's stage (inside the hypobaric chamber), if it has one. */
@@ -2339,7 +2290,7 @@ function frame(now: number): void {
   clock += dt;
   days += dt * BOARD_DAYS_PER_REAL_S;
   // A journey (a route, a lift, a carpet, a flight) takes her off a wall or out of the air: walking again first.
-  if (mode.kind !== "libre" && mode.kind !== "acto" && mode.kind !== "reto" && grav.state !== "suelo") handBack();
+  if (mode.kind !== "libre" && mode.kind !== "acto" && mode.kind !== "reto" && vuelo.flying) endFlight();
   refreshPad();
   domenica.tick(dt * BOARD_DAYS_PER_REAL_S, 0.5, 1);
   const m = mode;
@@ -2392,7 +2343,7 @@ function frame(now: number): void {
   sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
   const area = L.areas.find((a) => a.id === body.area)?.label;
   const flying = mode.kind === "vuelo" || (mode.kind === "mano" && !mode.s.onGround);
-  const where = `${clockText(hour())} · ${grav.on ? (grav.state === "vuelo" ? `Volando x${grav.gear} · ` : "Gravedad · ") : ""}` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islandById.get(isl)!.name} · Ascensor del tronco` : `${islandById.get(isl)!.name}${area && area !== islandById.get(isl)!.name ? ` · ${area}` : ""}`);
+  const where = `${clockText(hour())} · ${vuelo.flying ? `Volando x${vuelo.gear} · ` : ""}` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islandById.get(isl)!.name} · Ascensor del tronco` : `${islandById.get(isl)!.name}${area && area !== islandById.get(isl)!.name ? ` · ${area}` : ""}`);
   if (whereEl.textContent !== where) whereEl.textContent = where;
   if (toastUntil && clock > toastUntil) {
     toast.classList.remove("on");
@@ -2528,10 +2479,16 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
     get elementales() {
       return grimorio.elementales.vivos.map((v) => ({ elemento: v.elemento, fase: v.fase, pos: v.pos, caida: v.caida }));
     },
+    /** T48 (D39): «Seis manos» now (its arms of light drawn, how high she climbs) and whether its arms are shown. */
+    get manos() {
+      return { activo: grimorio.activos.manos, trepa: grimorio.trepa, visibles: grimorio.brazos.root.visible };
+    },
     /** Fill her magic energy (live checks). */
     recargar: () => grimorio.g.recargar(1),
     /** The sea under (x, z) for the elementals (its height, or undefined on land). */
     marEn: (x: number, z: number) => marDeMundo((qx, qz) => worldAt(qx, qz), SEA_Y, inHall).agua(x, z),
+    /** T48: what is solid under (x, y, z) for the elementals (they open on it and what falls rests on it). */
+    sueloEn: (x: number, z: number, y?: number) => marDeMundo((qx, qz) => worldAt(qx, qz), SEA_Y, inHall).suelo(x, z, y),
     /** In the duel: cast a spell there (as the pad does). */
     duelo: (id: string) => grimorio.lanzarEnDuelo(id, (ef, h) => duelSpell(ef, h.nombre)),
     abrir: (on: boolean) => GamePad.grimorio(on),
@@ -2620,15 +2577,14 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
     for (let o: THREE.Object3D | null = hit?.object ?? null; o; o = o.parent) names.push(o.name || o.type);
     return { names, at: hit?.point };
   },
-  /** The gravity control (gravedad-s3.md): its state, switching it (as ZR) and A / B held in the air. */
-  grav,
+  /** Flying (T48, the spell «Volar»): its state, and A / X held in the air (`flyKeys`). */
+  vuelo,
   get stick() {
     return walker.move();
   },
-  gravity: (on: boolean) => setGravity(on),
   flyKeys(up: boolean, down: boolean) {
-    gravUp = up;
-    gravDown = down;
+    flyUp = up;
+    flyDown = down;
   },
   /** Test hook: the microcosm open, out of it (as its portal), and in front of the tank into microcosm `k`. */
   get micro() {

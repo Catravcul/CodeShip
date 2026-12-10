@@ -2,10 +2,11 @@ import type * as THREE from "three";
 import { Grimorio, NO_SE_PUEDE, ritmoDelCuerpo, type Hechizo } from "@modules/magia/domain/grimorio";
 import { HECHIZOS, TALLA } from "@modules/magia/data/hechizos";
 import { AIRE_FUENTE, EFECTO_DUELO_TEXTO, EfectosActivos, aireA, revelados, type Cuida, type EfectoDuelo, type Ser } from "@modules/magia/domain/efectos";
-import { NO_SEGURO_TEXTO, type Lanzador, type Mar } from "@modules/magia/domain/elementales";
+import type { Lanzador, Mar } from "@modules/magia/domain/elementales";
 import type { AccionVolar } from "@modules/magia/domain/vuelo";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { HechizoEfectos, colorHechizo } from "./adapters/three/hechizo-efecto";
+import { BrazosDeLuz } from "./adapters/three/brazos-de-luz";
 import { HechizoMarcas } from "./adapters/three/hechizo-marcas";
 import { ElementalesVista } from "./adapters/three/elementales";
 import type { PadGrimorio } from "./ui/game-pad";
@@ -16,8 +17,9 @@ import type { PadGrimorio } from "./ui/game-pad";
  * de ella mientras dura su animación y **lo que hace** (T31, D10: magia/domain/efectos.ts): revelar a los seres de
  * alrededor con un haz de luz, medir el aire, el rumbo de la danza hacia su misión, cuidar su cuerpo, andar o nadar más
  * deprisa un rato, su **talla** (crece a la de los insectos medianos, ×`GRANDE`, donde cabe, y vuelve a la suya al
- * lanzarlo otra vez o, sola, al entrar en un área humana) y los **elementales** (en el aire, sobre el mar). Su energía
- * mágica se recupera al ritmo que deja su cuerpo (lo saciada que está). Ficción.
+ * lanzarlo otra vez o, sola, al entrar en un área humana), los **elementales** (en cualquier sitio, D38), **volar** (T48,
+ * D40: un vuelo sencillo, sin cambio de gravedad) y los **brazos de luz** de «Seis manos» (T48, D39: trepa más alto y
+ * más deprisa). Su energía mágica se recupera al ritmo que deja su cuerpo (lo saciada que está). Ficción.
  */
 export const GRANDE = 2.5;
 /** Su estatura, m (la figura de Doménica). */
@@ -49,13 +51,20 @@ export interface GrimorioEntorno {
   cuerpo?: CuerpoQueCuida;
   /** T31: la altura del mar aquí (para medir el aire), m. */
   readonly nivelDelMar?: number;
-  /** T31: el mar de la escena (los elementales solo se lanzan sobre él). Sin él, aquí no se lanzan. */
+  /**
+   * T31: el mundo de la escena para los elementales (su agua y lo sólido): se abren en lo primero que tocan y lo que cae
+   * se queda sobre el suelo o el agua. Se lanzan en cualquier sitio (D38); sin él, se abren a su alcance.
+   */
   mar?(): Mar | undefined;
+  /** T48: hacia dónde mira su cuerpo (adelante (−sin, −cos)), para sus brazos de luz; sin él, la mirada. */
+  cuerpoMira?(): number;
+  /** T48: ¿está trepando ahora? (sus brazos de luz tiran de ella). */
+  trepando?(): boolean;
   /** T31: hacia dónde mira (la cámara): adelante (−sin, −cos) y arriba. */
   mirada?(): { readonly rumbo: number; readonly inclinacion: number };
   /**
-   * T45 (D35): volar con el control gravitatorio de la escena. `accion`, lo que haría lanzarlo ahora
-   * (magia/domain/vuelo.ts); `hacer`, hacerlo (un texto si no se puede). Sin él, aquí no se vuela (`sinVuelo` dice por qué).
+   * T45 (D35), T48 (D40): volar en la escena (aerial-sanctuary/domain/vuelo-libre.ts). `accion`, lo que haría lanzarlo
+   * ahora (magia/domain/vuelo.ts); `hacer`, hacerlo (un texto si no se puede). Sin él, aquí no se vuela (`sinVuelo` dice por qué).
    */
   volar?: { accion(): AccionVolar; hacer(a: AccionVolar): string | undefined };
   readonly sinVuelo?: string;
@@ -74,6 +83,10 @@ export class GrimorioJugadora {
   readonly activos = new EfectosActivos();
   readonly marcas: HechizoMarcas;
   readonly elementales: ElementalesVista;
+  /** T48 (D39): los cuatro brazos de luz de «Seis manos». */
+  readonly brazos: BrazosDeLuz;
+  /** T48: en el duelo, sus brazos se adelantan a parar. */
+  enDuelo = false;
   /** Su talla ahora (1 la suya; `GRANDE` crecida) y la que busca. */
   talla = 1;
   private objetivo = 1;
@@ -94,6 +107,13 @@ export class GrimorioJugadora {
     this.efectos = new HechizoEfectos(scene);
     this.marcas = new HechizoMarcas(scene);
     this.elementales = new ElementalesVista(scene);
+    this.brazos = new BrazosDeLuz(scene, colorHechizo("seis-manos"));
+  }
+
+  /** T48 (D39): con «Seis manos», hasta dónde y cuánto más deprisa trepa (para `FreeWalk.startClimb`); sin él, nada. */
+  get trepa(): { readonly maxM: number; readonly rapidez: number } | undefined {
+    const m = this.activos.manos;
+    return m ? { maxM: m.trepaM, rapidez: m.trepaX } : undefined;
   }
 
   /** T31: lo que se multiplica su paso andando y su nado (para `FreeWalk.move`, `boost`). */
@@ -124,6 +144,7 @@ export class GrimorioJugadora {
       return false;
     }
     this.empezar(id, h.duracionS);
+    if (h.mundo?.tipo === "manos") this.enDuelo = false;
     this.e.say(this.efectoMundo(h), 5);
     return true;
   }
@@ -162,8 +183,10 @@ export class GrimorioJugadora {
     if (m.tipo === "cuidar") return `${N}: ${this.cuidar(m.que)}`;
     if (m.tipo === "cuerpo") {
       const que = [m.paso ? `andas ×${coma(m.paso, 1)}` : "", m.nado ? `nadas ×${coma(m.nado, 1)}` : ""].filter(Boolean).join(" y ");
-      return `${N}: ${que} durante ${m.segundos} s`;
+      // Los de nadar, en tierra: que sepa que lo notará en el agua (el aro a sus pies dice que lo lleva).
+      return `${N}: ${que} durante ${m.segundos} s${!m.paso ? " (se nota en el agua)" : ""}`;
     }
+    if (m.tipo === "manos") return `${N}: te salen ${m.brazos} brazos de luz durante ${m.segundos} s: trepas con todos a la vez (hasta ${coma(m.trepaM, 1)} m, ×${coma(m.trepaX)} de rápido; X «Trepar») y en un duelo bloquean solos mientras juegas`;
     return `${N}: ${h.efecto}`;
   }
 
@@ -186,28 +209,26 @@ export class GrimorioJugadora {
     return `tu cuerpo se fortalece: forma ${pct(f)} → ${pct(c.fitness)}`;
   }
 
-  /** T31: un elemental desde sus manos hacia donde mira, solo en el aire sobre el mar. */
+  /**
+   * T31: un elemental desde sus manos hacia donde mira, en cualquier sitio (D38: lo del mar es la costumbre de los
+   * maestros al enseñarlos, no una regla); se abre en lo primero que toca y lo que cae se queda encima del suelo.
+   */
   private elemental(h: Hechizo): boolean {
     if (h.mundo?.tipo !== "elemental") return false;
     const mar = this.e.mar?.();
-    if (!mar) {
-      this.e.say(`«${h.nombre}»: aquí no se lanzan los elementales; solo en el aire, sobre el mar`, 3);
-      return false;
-    }
-    const r = this.elementales.lanzar(this.lanzador(), h.mundo.elemento, { mar, grimorio: this.g });
+    const r = this.elementales.lanzar(this.lanzador(), h.mundo.elemento, { ...(mar ? { mar } : {}), grimorio: this.g });
     if (!r.ok) {
-      const por = r.por in NO_SEGURO_TEXTO ? NO_SEGURO_TEXTO[r.por as keyof typeof NO_SEGURO_TEXTO] : NO_SE_PUEDE[r.por as keyof typeof NO_SE_PUEDE];
-      this.e.say(`«${h.nombre}»: ${por}${r.por === "enfriandose" ? ` (${Math.ceil(this.g.falta(h.id))} s)` : ""}`, 3);
+      this.e.say(`«${h.nombre}»: ${NO_SE_PUEDE[r.por]}${r.por === "enfriandose" ? ` (${Math.ceil(this.g.falta(h.id))} s)` : ""}`, 3);
       return false;
     }
     this.empezar(h.id, h.duracionS);
-    this.e.say(`«${h.nombre}»: ${r.vivo.def.como}`, 3);
+    this.e.say(`«${h.nombre}»: ${r.vivo.def.como}${r.vivo.choca ? " contra lo que tiene delante" : ""}`, 3);
     return true;
   }
 
   /**
-   * T45 (D35): volar. Despegar paga su energía y se enfría; aterrizar o apagarlo no cuesta nada (que nunca se quede
-   * en el aire sin energía para bajar).
+   * T45 (D35), T48 (D40): volar. Despegar paga su energía y se enfría; posarse no cuesta nada (que nunca se quede en el
+   * aire sin energía para bajar).
    */
   private volar(h: Hechizo): boolean {
     const v = this.e.volar;
@@ -232,10 +253,8 @@ export class GrimorioJugadora {
     this.empezar(h.id, h.duracionS);
     this.e.say(
       a === "despegar"
-        ? `«${h.nombre}»: en vuelo. A sube, X baja, B acelera, L y R la marcha; acércate a una pared o un techo para posarte. Lánzalo otra vez para aterrizar`
-        : a === "aterrizar"
-          ? `«${h.nombre}»: bajas hasta posarte; allí se apaga tu control gravitatorio`
-          : `«${h.nombre}»: control gravitatorio apagado; vuelve la gravedad de siempre`,
+        ? `«${h.nombre}»: en vuelo. A sube, X baja, el joystick te lleva; ZR (o tocar el suelo) te posa`
+        : `«${h.nombre}»: bajas hasta posarte`,
       4,
     );
     return true;
@@ -304,6 +323,11 @@ export class GrimorioJugadora {
       return false;
     }
     this.empezar(id, h.duracionS);
+    // T48: «Seis manos» también se ve en el duelo: sus brazos de luz, delante, parando.
+    if (h.mundo?.tipo === "manos") {
+      this.activos.poner(h.id, h.mundo);
+      this.enDuelo = true;
+    }
     aplicar(h.duelo, h);
     this.e.say(`«${h.nombre}»: ${EFECTO_DUELO_TEXTO[h.duelo]}`, 3);
     return true;
@@ -335,7 +359,16 @@ export class GrimorioJugadora {
       if (u >= 1) this.lanzando = undefined;
     }
     if (!this.lanzando) this.talla = this.objetivo;
+    // T48: lo que dura sobre su cuerpo se ve mientras dura (un aro a sus pies); «Seis manos», sus brazos de luz.
+    const alto = ALTO_M * Math.max(this.talla, 1);
+    for (const a of this.activos.lista) {
+      if (a.id === this.lanzando?.id) continue;
+      const def = this.g.def(a.id);
+      if (def?.mundo?.tipo === "cuerpo") this.efectos.aura(a.id, p, alto, this.reloj, a.queda);
+    }
     this.efectos.terminar();
+    const m = this.activos.manos;
+    this.brazos.update(!!m, p, this.e.cuerpoMira?.() ?? this.e.mirada?.().rumbo ?? 0, alto, this.reloj, { queda: m?.queda ?? 0, trepando: this.e.trepando?.() ?? false, parando: this.enDuelo });
     this.frameMarcas(dt, p);
     this.elementales.update(dt);
   }
@@ -371,22 +404,31 @@ export class GrimorioJugadora {
 }
 
 /**
- * T31: el mar de una escena andable (aerial-sanctuary/domain/walk.ts) para los elementales: donde no hay nada sólido
- * (suelo, piso, sólido, terreno) a la altura del mar o por encima, hay mar a `aguaY`; lo sólido de debajo de cada punto,
- * lo más alto de ello (o el fondo, `aguaY − 30`). `fuera(x, z)`: además, lo que no es mar (el interior de una montaña).
+ * T31, T48: el mundo de una escena andable (aerial-sanctuary/domain/walk.ts) para los elementales. Lo sólido de cada
+ * punto (suelo, piso, sólido, terreno), lo más alto de ello que empieza a la altura `y` o por debajo (o el fondo,
+ * `aguaY − 30`); el agua, donde nada sólido llega a la altura del mar, el mar a `aguaY`. `fuera(x, z)`: lo que no es
+ * mar abierto (el interior de una montaña): allí, el agua de sus volúmenes (el lago de la nave).
  */
 export function marDeMundo(mundo: (x: number, z: number) => WalkWorld, aguaY: number, fuera?: (x: number, z: number) => boolean): Mar {
   const dentro = (r: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
-  const suelo = (x: number, z: number): number => {
+  const suelo = (x: number, z: number, y?: number): number => {
     const w = mundo(x, z);
-    let y = aguaY - 30;
-    for (const f of w.floors) if (dentro(f, x, z)) y = Math.max(y, f.y);
-    for (const s of w.solids) if (dentro(s, x, z)) y = Math.max(y, s.y1);
-    for (const g of w.grounds ?? []) if (dentro(g, x, z)) y = Math.max(y, g.heightAt(x, z) ?? y);
-    return y;
+    const alto = y ?? Infinity;
+    let h = aguaY - 30;
+    for (const f of w.floors) if (dentro(f, x, z) && f.y - 0.3 <= alto) h = Math.max(h, f.y);
+    for (const s of w.solids) if (dentro(s, x, z) && s.y0 <= alto) h = Math.max(h, s.y1);
+    for (const g of w.grounds ?? []) if (dentro(g, x, z)) h = Math.max(h, g.heightAt(x, z) ?? h);
+    return h;
   };
   return {
     suelo,
-    agua: (x, z) => (fuera?.(x, z) || suelo(x, z) > aguaY - 0.5 ? undefined : aguaY),
+    agua: (x, z) => {
+      if (fuera?.(x, z)) {
+        let top: number | undefined;
+        for (const v of mundo(x, z).waters) if (dentro(v, x, z)) top = Math.max(top ?? -Infinity, v.yTop);
+        return top;
+      }
+      return suelo(x, z) > aguaY - 0.5 ? undefined : aguaY;
+    },
   };
 }

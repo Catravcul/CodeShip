@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CLASE, INTEGRANTES, claseSegura, claseSobreElMar, enHoraDeClase, lanzaEntre, lanzadorEnClase, profesoresDelDia, sitioEnClase } from "./clase-elementales";
-import { ELEMENTOS, adelante, seguro, type Mar } from "@modules/magia/domain/elementales";
+import { ELEMENTOS, adelante, sobreElMar, type Mar } from "@modules/magia/domain/elementales";
 import { ENCARGADOS } from "../data/encargados";
 import { TRAINERS } from "../data/trainers";
 
@@ -62,7 +62,7 @@ describe("la clase de elementales sobre el mar (D7, D1)", () => {
     expect(c).toBeDefined();
     expect(c.y).toBe(CLASE.alturaM);
     expect(claseSegura(c, MAR)).toBe(true);
-    for (let s = 0; s < 4; s++) for (const e of ELEMENTOS) expect(seguro(lanzadorEnClase("x", c, s), e, MAR).ok).toBe(true);
+    for (let s = 0; s < 4; s++) for (const e of ELEMENTOS) expect(sobreElMar(lanzadorEnClase("x", c, s), e, MAR).ok).toBe(true);
     // Demasiado cerca de la orilla no vale (el que mira a tierra la alcanzaría).
     expect(claseSegura({ x: 30, y: 50, z: 0 }, MAR)).toBe(false);
     // Sin mar, no hay clase.

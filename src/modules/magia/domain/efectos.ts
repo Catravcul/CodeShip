@@ -28,12 +28,18 @@ export type EfectoMundo =
   | { readonly tipo: "cuidar"; readonly que: Cuida }
   /** Su cuerpo, durante `segundos`: anda (`paso`) o nada (`nado`) más deprisa. */
   | { readonly tipo: "cuerpo"; readonly paso?: number; readonly nado?: number; readonly segundos: number }
-  /** Un elemental (domain/elementales.ts): solo en el aire, sobre el mar. */
+  /** Un elemental (domain/elementales.ts): en cualquier sitio (D38). */
   | { readonly tipo: "elemental"; readonly elemento: Elemento }
-  /** T45 (D35): volar con el control gravitatorio: despegar, y otra vez, aterrizar (domain/vuelo.ts). */
+  /** T45 (D35), T48 (D40): volar, sin cambio de gravedad: despegar, y otra vez, posarse (domain/vuelo.ts). */
   | { readonly tipo: "volar" }
   /** T44 (D7, D34): un insecto gigante toma la forma humana o la deshace; en quien ya es humana no cambia nada. */
-  | { readonly tipo: "forma" };
+  | { readonly tipo: "forma" }
+  /**
+   * T48 (D39, «Seis manos»): le salen `brazos` brazos de luz durante `segundos`, y con ellos hace varias cosas a la vez:
+   * trepa a la vez con todas (hasta `trepaM` m en vez de 2,6, `trepaX` veces más deprisa) y, en el duelo, bloquean
+   * solos mientras ella juega (EfectoDuelo «manos»).
+   */
+  | { readonly tipo: "manos"; readonly brazos: number; readonly trepaM: number; readonly trepaX: number; readonly segundos: number };
 
 /**
  * Lo que hace un hechizo en el duelo amistoso (duelo-amistoso/domain/duelo.ts `hechizo`): se lanza en cualquier
@@ -53,7 +59,9 @@ export type EfectoDuelo =
   /** Un juego mágico que caza (como una luz para un gatito): descarga su tensión y la excita. */
   | "descarga"
   /** Recupera tu energía del duelo. */
-  | "aliento";
+  | "aliento"
+  /** T48 (D39): brazos de luz que bloquean solos los siguientes ataques y juegan a la vez (y ella acaricia o juega mientras). */
+  | "manos";
 
 /** Lo que dice cada efecto del duelo, para la pantalla y la tarjeta. */
 export const EFECTO_DUELO_TEXTO: Readonly<Record<EfectoDuelo, string>> = {
@@ -64,6 +72,7 @@ export const EFECTO_DUELO_TEXTO: Readonly<Record<EfectoDuelo, string>> = {
   vinculo: "os une: sube el vínculo",
   descarga: "un juego de luz que caza: descarga su tensión",
   aliento: "recuperas energía",
+  manos: "te salen cuatro brazos de luz: bloquean solos sus próximos ataques y juegan a la vez, mientras tú la acaricias o juegas",
 };
 
 // --- Los efectos en el mundo que duran (cuerpo, revelar, rumbo) -----------------------------------------------------
@@ -117,6 +126,12 @@ export class EfectosActivos {
     return [...out.values()];
   }
 
+  /** T48: los brazos de luz de «Seis manos» si están (cuántos, hasta dónde trepa y cuánto más deprisa), y lo que les queda. */
+  get manos(): { readonly id: string; readonly brazos: number; readonly trepaM: number; readonly trepaX: number; readonly queda: number } | undefined {
+    for (const a of this.activos) if (a.ef.tipo === "manos") return { id: a.id, brazos: a.ef.brazos, trepaM: a.ef.trepaM, trepaX: a.ef.trepaX, queda: a.queda };
+    return undefined;
+  }
+
   /** ¿Enseña el rumbo a su misión? */
   get rumbo(): boolean {
     return this.activos.some((a) => a.ef.tipo === "rumbo");
@@ -130,7 +145,7 @@ export class EfectosActivos {
 
 /** Lo que dura un efecto en el mundo (0: es de un momento). */
 export function duracionDe(ef: EfectoMundo): number {
-  return ef.tipo === "revelar" || ef.tipo === "rumbo" || ef.tipo === "cuerpo" ? ef.segundos : 0;
+  return ef.tipo === "revelar" || ef.tipo === "rumbo" || ef.tipo === "cuerpo" || ef.tipo === "manos" ? ef.segundos : 0;
 }
 
 /** Un ser que se puede revelar: dónde está, su nombre y si es persona (integrante, humano o insecto) o animal. */

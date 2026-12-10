@@ -32,7 +32,7 @@ marchas; el avispón crece con su hechizo de talla al salir de su puesto](../scr
 | Hechizo | Coste | Enfriamiento | Animación | Lo enseña |
 | --- | --- | --- | --- | --- |
 | Talla | 0,25 | 8 s | 1,5 s | la recepción del santuario 3 (ella lo sabe al llegar) |
-| Volar (T45) | 0,15 al despegar (aterrizar, gratis) | 2 s | 1 s | la recepción del santuario 3, con la talla (los humanos del 3 vuelan) |
+| Volar (T45; sencillo desde T48) | 0,15 al despegar (posarse, gratis) | 2 s | 1 s | la recepción del santuario 3, con la talla (los humanos del 3 vuelan) |
 | Los 17 de los insectos (Centinela, Resorte, Brazo raptor…; la tabla de [santuario3-puestos.md](santuario3-puestos.md) «Encargados») | 0,3 | 20 s | 1,2 s | cada insecto, al quedar vinculado en su duelo |
 
 ## El hechizo de talla
@@ -93,10 +93,11 @@ verdad la especie que lo enseña. Ficción (los números, nuestros), salvo lo qu
 | medir | el aire a su altura: presión y oxígeno como si fuera el nivel del mar (**real**: atmósfera estándar de EE. UU. de 1976, `aireA`) | Aire de las cumbres |
 | rumbo | 30 s de chispas en zigzag por el suelo hacia su misión (en el otro lugar, hacia la compuerta), con la distancia | Rumbo de la danza |
 | cuidar | una necesidad de su cuerpo (`CrewMember`): calma (`rest`), compañía (`keepCompany`), forma (`train`), y cuánto cambió | Abrigo del grupo (compañía), Pelo de abejorro y Unción (calma), Fuerza de escarabajo (forma) |
-| cuerpo | 15–20 s andando o nadando más deprisa (`FreeWalk.move` `boost`; el mayor de los activos, no se multiplican) | Resorte (andar ×1,6), Viento en los cercos (×1,3), Halterio (×1,4 y nadar ×1,2), Seis manos (×1,3 y ×1,3), Hilo de seda (nadar ×1,5), Chorro de ninfa (×2), Cernirse (×1,6) |
+| cuerpo | 15–20 s andando o nadando más deprisa (`FreeWalk.move` `boost`; el mayor de los activos, no se multiplican); desde T48, mientras dura, un aro de su color gira a sus pies (`HechizoEfectos.aura`) | Resorte (andar ×1,6), Viento en los cercos (×1,3), Halterio (×1,4 y nadar ×1,2), Hilo de seda (nadar ×1,5), Chorro de ninfa (×2), Cernirse (×1,6) |
+| manos (T48) | 30 s con cuatro brazos de luz (`adapters/three/brazos-de-luz.ts`); trepa hasta 5,2 m (antes 2,6) y al doble de rápido (`FreeWalk.startClimb`, `climbTarget` `maxM`) | Seis manos |
 | talla | crecer o volver a su tamaño (arriba) | Talla |
-| elemental | un elemental, solo en el aire sobre el mar (abajo) | Fuego, Agua, Aire, Tierra |
-| volar | enciende el control gravitatorio y despega; otra vez, aterriza (abajo, T45) | Volar |
+| elemental | un elemental, en cualquier sitio (abajo; D38) | Fuego, Agua, Aire, Tierra |
+| volar | despega; otra vez (o ZR «Posarse»), se posa (abajo, T45 y T48) | Volar |
 
 **En el duelo amistoso** ([duelo-amistoso.md](duelo-amistoso.md) §Hechizos): el mismo conmutador del grimorio en el mando
 del duelo (`GrimorioJugadora.padDuelo`); cada hechizo, una respuesta mágica que se lanza en cualquier momento, también con
@@ -109,12 +110,48 @@ un ataque en el aire, y que paga la energía mágica:
 | esquiva (aparta el ataque que viene, o el siguiente que llegue sin respuesta) | Resorte, Chorro de ninfa, Cernirse, Aire, Volar |
 | calma (excitación −0,3, frustración −0,25) | Abrigo del grupo, Hilo de seda, Olfato del oso, Agua |
 | vínculo (+0,15) | Cuerda de hormigas, Canto lejano, Aullido de la manada |
-| descarga (un juego de luz que caza: el doble de un juego) | Brazo raptor, Seis manos, Fuego |
+| descarga (un juego de luz que caza: el doble de un juego) | Brazo raptor, Fuego |
+| manos (T48: los brazos de luz bloquean solos los tres siguientes ataques, o los esquivan si son hechizos, y juegan a la vez; con un ataque en el aire, ella puede acariciar, jugar, bromear, alabar o premiar mientras ellos paran; con un grupo, a todos) | Seis manos |
 | aliento (+25 % de tu energía) | Aire de las cumbres, Unción |
 
 **La energía mágica sale del cuerpo** (Cold Sanctuary, `magic-metabolism-progression.md`): se recupera al ritmo que deja
 lo saciada que está (`ritmoDelCuerpo`: con el estómago vacío a un cuarto, bien comida al doble; nuestro), y
 `Grimorio.recargar` la llena de golpe.
+
+## Seis manos y lo que se ve de cada hechizo (T48)
+
+> «creo que el hechizo de 6 brazos no ha hecho nada» (Berón, 2026-12-10, D39)
+
+![«Seis manos»: cuatro brazos de luz, dos de los hombros y dos de la cintura](../screenshots/t48-seis-manos.jpg)
+
+**Seis manos** (del asílido, «coordina varios mandos a la vez») solo andaba y nadaba ×1,3, sin nada que lo enseñara. Ahora
+(efecto `manos`, 30 s; el asílido caza en vuelo atrapando la presa con las seis patas a la vez): **le salen cuatro brazos
+de luz** (`adapters/three/brazos-de-luz.ts`: dos de los hombros, alzados, y dos de la cintura, hacia delante, cada uno con
+brazo, antebrazo y mano, moviéndose por turnos; gruesos y claros para verse en el móvil, en las dos vistas y volando) y
+con ellos hace varias cosas a la vez:
+
+- **En el mundo, trepa con todas**: X «Trepar» sube a lo que mide hasta **5,2 m** (antes 2,6: el doble de manos, el
+  doble de alto) y **al doble de rápido**; trepando, los cuatro brazos tiran de ella hacia arriba
+  (`EfectosActivos.manos`, `GrimorioJugadora.trepa`, `FreeWalk.startClimb(b, yaw, { maxM, rapidez })`, `climbTarget(…, maxM)`).
+- **En el duelo, bloquea y juega a la vez**: los brazos paran solos los tres siguientes ataques (bloquean; el hechizo que
+  no se bloquea, lo esquivan) y cada vez juegan con la criatura (descarga de un juego); con un ataque en el aire, ella
+  puede a la vez acariciar, jugar, bromear, alabar o premiar mientras ellos paran; si lo lanza con un ataque ya en el
+  aire, lo paran en el acto (`DueloAmistoso` `manos`; con un grupo, a todos). En el duelo los brazos se adelantan a parar.
+
+**Lo que se ve de cada uno** (revisado el 2026-12-10 en vivo, iPhone 13):
+
+| Hechizos | Qué se ve | Antes de T48 | Hecho en T48 |
+| --- | --- | --- | --- |
+| Talla | ella crece o encoge, con el anillo violeta | se ve | — |
+| Volar | despega y vuela | se veía (control gravitatorio) | vuelo sencillo (arriba) |
+| Forma humana | en ella, solo el anillo (ya es humana; lo dice) | por diseño: es de los insectos, que sí cambian | — |
+| Lectura del cuerpo, Cuerda de hormigas, Centinela, Brazo raptor, Rastro, Olfato del oso, Bigotes de morsa, Canto lejano, Aullido de la manada, Eco de orca | un haz de luz sobre cada ser a su alcance y cuántos hay | se ve si hay alguien cerca (si no, lo dice) | — |
+| Rumbo de la danza | chispas en zigzag hacia su misión | se ve | — |
+| Aire de las cumbres | solo el texto con la presión y el oxígeno | **solo texto** | pendiente: un indicador del aire en la esquina |
+| Abrigo del grupo, Pelo de abejorro, Fuerza de escarabajo, Unción | el texto y la necesidad en la esquina (calma, compañía, forma) | se lee | — |
+| Resorte, Viento en los cercos, Halterio, Hilo de seda, Chorro de ninfa, Cernirse | más deprisa andando o nadando | **casi invisible** (×1,3 apenas se nota; los de nadar, en tierra nada) | un aro de su color gira a sus pies mientras dura (`HechizoEfectos.aura`); los de nadar dicen «se nota en el agua» |
+| Seis manos | cuatro brazos de luz; trepa 5,2 m; en el duelo bloquean y juegan | **no hacía nada visible** | arriba |
+| Fuego, Agua, Aire, Tierra | la bola, la esfera, el remolino, la roca | solo sobre el mar | en cualquier sitio (abajo) |
 
 ## Los elementales: fuego, agua, aire y tierra (T31)
 
@@ -122,30 +159,40 @@ lo saciada que está (`ritmoDelCuerpo`: con el estómago vacío a un cuarto, bie
 > aire y tierra» («para evitar que afecten a la montaña») (Berón, D7); «todos los integrantes deben saber hacer todo»,
 > también enseñar hechizos (D1)
 
+> «los hechizos no tienen restricciones de lanzarse sobre el agua; solo te dije la lógica que usaban los maestros para
+> enseñar los hechizos de ese modo» (Berón, 2026-12-10, D38)
+
+![«Tierra» lanzada en tierra, dentro de la montaña: la roca queda apoyada en el suelo](../screenshots/t48-elemental-en-tierra.jpg)
+
 `magia/domain/elementales.ts` (puro, `elementales.test.ts`) y su dibujo `adapters/three/elementales.ts`. Cada uno nace en
 las manos, vuela recto hacia donde mira quien lo lanza y se abre: el **fuego**, una bola que arde y se abre en llamarada
-(40 m de alcance, a 20 m/s); el **agua**, una esfera que se deshace en lluvia que cae al mar; el **aire**, un remolino
-que se abre en torbellino; la **tierra**, una roca que se forma despacio y cae al mar. **Solo se lanzan en el aire, sobre
-el mar** (`seguro`): todo su camino, cada 2 m, sobre agua, a 4 m o más de ella y con lo sólido de debajo a más de su radio
-y 6 m; y lo que cae de él, al mar. Si no, no se lanzan ni cuestan nada, y dice por qué («solo sobre el mar, para no
-dañar la montaña ni las islas», «sube al aire», «hay tierra en su camino»). Son hechizos del grimorio sin maestro fijo
-(`HECHIZOS_ELEMENTALES`, sin `ensena`): los enseña cualquiera que los sepa. La jugadora los lanza con el control
-gravitatorio volando sobre el mar (en el santuario 1, desde lo alto sobre el mar); su mar es `marDeMundo` (donde nada
-sólido llega a la altura del mar).
+(40 m de alcance, a 20 m/s); el **agua**, una esfera que se deshace en lluvia; el **aire**, un remolino que se abre en
+torbellino; la **tierra**, una roca que se forma despacio y cae. **Se lanzan en cualquier sitio** (T48, D38): en tierra,
+dentro de la montaña, en el aire o sobre el agua, sin coste extra ni excusas. Con el mundo de la escena (`Mar`: su agua y
+lo sólido, `marDeMundo`; `suelo(x, z, y)` mira solo lo que empieza a esa altura o por debajo, así un piso de arriba no
+cuenta) cada uno **se abre en lo primero que toca** (`trayecto`: una pared, el suelo, el agua), antes de tocarlo y por
+encima (a su radio: nunca medio enterrado), y **lo que cae** (la lluvia, la roca) cae hasta el suelo o el agua de debajo y
+se queda encima: la roca (`restoM` 1,5 m) apoyada, unos 3,5 s, y se va. Nada atraviesa nada y nada se rompe (solo se ve).
+
+**La costumbre de los maestros** (D7, «para evitar que afecten a la montaña»): los enseñan en el aire, sobre el mar. Eso
+ya no es una regla del hechizo sino de su clase: `sobreElMar` (antes `seguro`) les dice dónde hacerla (todo su camino,
+cada 2 m, sobre agua, a 4 m o más de ella y con lo sólido de debajo a más de su radio y 6 m; y lo que cae, al mar), y la
+usa solo `aerial-sanctuary/application/clase-elementales.ts` (`claseSobreElMar`, `claseSegura`). Son hechizos del grimorio
+sin maestro fijo (`HECHIZOS_ELEMENTALES`, sin `ensena`): los enseña cualquiera que los sepa.
 
 **La API para T26** (los maestros que los enseñan en el aire, sobre el mar; cualquier integrante, humano o insecto):
 
 ```ts
 import { ElementalesVista } from "./adapters/three/elementales";
-import { ensenar, seguro, type Lanzador } from "@modules/magia/domain/elementales";
+import { ensenar, sobreElMar, type Lanzador } from "@modules/magia/domain/elementales";
 import { marDeMundo } from "./grimorio-jugadora";
 
 const elementales = new ElementalesVista(scene);           // una por escena; elementales.update(dt) cada fotograma
-const mar = marDeMundo((x, z) => worldAt(x, z), SEA_Y, inHall);
+const mar = marDeMundo((x, z) => worldAt(x, z), SEA_Y, inHall);   // el mundo: su agua y lo sólido
 const quien: Lanzador = { id: "mantis", desde: manos, rumbo: yaw, inclinacion: 0.1 }; // adelante = (−sin, −cos)
 const r = elementales.lanzar(quien, "fuego", { mar, grimorio });  // grimorio opcional: si se da, lo paga y se enfría
-if (!r.ok) r.por;                                          // "no-sobre-el-mar" | "muy-bajo" | "cerca-de-tierra" | lo del grimorio
-seguro(quien, "agua", mar);                                // ¿se puede aquí? (para elegir dónde ponerse antes)
+if (!r.ok) r.por;                                          // solo lo del grimorio (no lo conoce, enfriándose, sin energía)
+sobreElMar(quien, "agua", mar);                            // la costumbre de los maestros: ¿es buen sitio para la clase?
 ensenar(grimorioDelMaestro, grimorioDelAlumno, "tierra");  // "aprendido" | "ya-lo-sabe" | "no-lo-sabe" (D1: quien lo sabe, lo enseña)
 ```
 
@@ -181,9 +228,8 @@ que exista está en su grimorio», pero sí lo mismo por partes):
 **Qué hace** (ficción): un ajuste de la **portada** («Grimorio magnate», debajo de las tarjetas de los santuarios;
 `ui/settings-magnate.ts`), guardado en este navegador (`GameSettings.grimorioMagnate`, también en los ajustes generales).
 Con él, el grimorio de la jugadora (`Grimorio.magnate`) **conoce todo hechizo del catálogo** sin aprenderlo, en todos
-los santuarios y en el espacio. Cada hechizo sigue pidiendo lo suyo: energía y enfriamiento; los elementales, solo en el
-aire sobre el mar; la talla, donde cabe (en el 1 y en las naves, nunca); volar, donde hay control gravitatorio (en el 1 y
-el 3; en el espacio ya flota). La partida guarda solo lo aprendido: al quitarlo vuelve a sus hechizos. Una partida
+los santuarios y en el espacio. Cada hechizo sigue pidiendo lo suyo: energía y enfriamiento; la talla, donde cabe (en el 1
+y en las naves, nunca); volar, en el 1 y el 3 (en el espacio ya flota); los elementales, en cualquier sitio (D38). La partida guarda solo lo aprendido: al quitarlo vuelve a sus hechizos. Una partida
 cargada no cambia el ajuste (`withMagnate` en `boot.ts`, `SettingsStore.load`).
 
 **Todo hechizo nuevo entra solo**: el grimorio magnate es el catálogo entero (`HECHIZOS`), hoy **30**: Talla, Volar, Forma humana (T44), los
@@ -194,17 +240,36 @@ el catálogo (suelto o en lista) está en `HECHIZOS`, los de los encargados, los
 En el espacio (`main.ts`) el grimorio solo sale con el magnate (las naves no tienen magia); sus efectos se dicen, no se
 dibujan (cada sala es su propia escena).
 
-## Volar (T45)
+## Volar (T45; sencillo desde T48)
 
-`magia/domain/vuelo.ts` (`alLanzarVolar`, `aterrizado`, con pruebas): sin el control, lanzarlo **despega** (enciende el
-control gravitatorio y sale hacia arriba, del suelo o del agua); volando o en una pared, **aterriza** (baja recto, se
-suelta de las paredes, y al posarse en un suelo o en el agua se apaga solo: «Has aterrizado»); posada con el control
-encendido, lo **apaga**. Mientras está encendido todo es como en [gravedad-s3.md](gravedad-s3.md): A despega otra vez,
-A/X suben y bajan, B acelera, L/R la marcha, y andando contra una pared sube por ella. Se quitó el botón ZR «Gravedad»
-del mando del 3 (su hueco queda apagado; la disposición del mando no cambia). **Quién vuela**: en el 3, ella desde la
-recepción (los humanos del 3 vuelan con su control gravitatorio; también una partida vieja lo aprende al cargarse); en el
-1, solo con el grimorio magnate (allí nadie lo enseña aún); sin el hechizo, nadie vuela por su cuenta. Las alfombras y
-los helicópteros siguen siendo transporte, no hechizo. Ningún recorrido PX usaba el ZR.
+> «vamos a quitar el cambio de gravedad, nos quedamos con un volar más normal y fácil de usar» (Berón, 2026-12-10, D40)
+
+![Volando con el mando nuevo: A «Subir», X «Bajar», ZR «Posarse», B «Acelerar», L/R la marcha](../screenshots/t48-volar.jpg)
+
+`magia/domain/vuelo.ts` (`alLanzarVolar`, `MANDO_VUELO`, con pruebas) y el vuelo de la escena,
+`aerial-sanctuary/domain/vuelo-libre.ts` (`VueloLibre`, con pruebas; sustituye al control gravitatorio, que se quitó):
+
+- **Lanzarlo despega**: del suelo o del agua sube sola unos 2 m (`VUELO.despegueM`; del agua, primero sale de ella) y el
+  grimorio se cierra solo, para que A y X sean ya los del vuelo.
+- **En el aire**: el joystick «Moverse» la lleva en horizontal hacia donde mira la cámara; **A mantenido sube**, **X
+  mantenido baja**; B «Acelerar» y L/R las marchas x1, x3, x6, x9 (como antes: 8 m/s en x1, 5 m/s arriba o abajo).
+  Elegido así porque en el móvil subir y bajar con dos botones juntos del anillo de «Mirar» es lo más directo y no hay
+  que soltar nada para quedarse quieta en el aire (con «subir con A, bajar soltando» habría que tener A pulsado todo el
+  vuelo).
+- **Posarse**: al tocar un suelo, el terreno o lo alto de algo (una caja, una cama: su tapa pasa a ser un suelo, como lo
+  que se trepa) vuelve a andar; al tocar el agua, nada; **ZR «Posarse»** (o lanzar «Volar» otra vez) la baja recta hasta
+  tocar. Sin coste.
+- **Sin cambio de gravedad**: su arriba es siempre el del mundo. Contra una pared o bajo el techo de la nave se para y se
+  desliza a lo largo; no se pega ni anda por paredes ni techos, y nada se atraviesa (subpasos de ≤ 2 m, contados en
+  tiempo).
+- **El mando** (disposición de T33 sin cambios: solo cambian los nombres de botones que ya estaban): en el suelo A
+  «Saltar», X «Trepar», ZR libre; en el aire A «Subir», X «Bajar», ZR «Posarse» (tecla F), B «Acelerar», L/R «Marcha».
+- **Igual en el 1 y en el 3** (`src/sanctuary-one.ts`, `src/aerial-sanctuary.ts`: `vuelo`, `frameFly`, `endFlight`,
+  `refreshPad`/`refreshFlyPad`); la figura vuela con la pose de nado en el aire (`CubeFigure.fly`).
+
+**Quién vuela**: en el 3, ella desde la recepción (los humanos del 3 vuelan); en el 1, solo con el grimorio magnate. Las
+alfombras y los helicópteros siguen siendo transporte, no hechizo. Lo que hacía el control gravitatorio aparte de volar:
+[gravedad-s3.md](gravedad-s3.md) §Quitado (T48).
 
 ## La forma humana (T44) y la abeja hechicera de nivel 3 (D34)
 
@@ -229,7 +294,7 @@ energía. Una partida de antes del grimorio aprende al cargarse los hechizos de 
 - Los hechizos como ayuda del reto de su especie en los puestos (hoy hacen lo suyo en el mundo y en el duelo).
 - La energía mágica en julios y elementos, como en Cold Sanctuary (hoy, una reserva de 0 a 1 que llena el tiempo al ritmo
   de lo saciada que está).
-- Que un elemental toque algo (encender, apagar, mover): hoy solo se ve, y solo sobre el mar.
+- Que un elemental toque algo (encender, apagar, mover): hoy solo se ve (en cualquier sitio desde T48).
 - Un grimorio común a todas las partidas de los santuarios (hoy, el de cada nivel; el magnate es común a todos).
 - Iconos propios de los hechizos de los poderosos y los elementales (hoy, una estrella).
 - En el 1, que alguien enseñe a volar (hoy, solo con el grimorio magnate); ¿o se aprende en el 3 con el puesto 6, el

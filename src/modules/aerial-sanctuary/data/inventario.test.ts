@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { GIANT, HOLLOW, NAVE, floorAt, isHallLake, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, hollowPlan, specialFloorPlan } from "./montana";
+import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, hollowPlan, specialFloorPlan } from "./montana";
 import { CEDRO, blockCorners } from "./arboles-colosales";
 import { WALL_BLOCKS, WALL_CROWNS } from "./pisos-pared";
 import { roomSize } from "./layout";
@@ -75,16 +75,16 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
   });
 
-  it("§3 La nave: otra escena, un rombo (D17): techo de pirámide que acaba en punta y su espejo bajo el lago de agua transparente (D23), sin isla (D18); toda ella es el espacio: murales redondos como planetas (jeroglíficos, olímpicos, el rollo de Qingming…) que orbitan el Sol de la punta de abajo bajo el agua (D31), y en el techo la Vía Láctea centrada en Sagitario A*, en la punta de arriba, con las constelaciones", () => {
+  it("§3 La nave: otra escena, una esfera (D36) con el lago en su ecuador, su mitad de abajo de agua transparente (D23), sin isla (D18); toda ella es el espacio: murales redondos como planetas (jeroglíficos, olímpicos, el rollo de Qingming…) que orbitan el Sol del polo de abajo bajo el agua (D31), y arriba la Vía Láctea centrada en Sagitario A*, en el polo de arriba, con las constelaciones", () => {
+    // D36 «¿puedes cambiar el rombo a una esfera?»: as high and as deep as the rhombus' points (1025 m), round the lake's middle.
     expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
-    expect((NAVE.apexY - NAVE.wallTopY) / NAVE.half).toBeCloseTo(CORE_DEF.height / CORE_DEF.half, 2);
-    // D17 «una igual hacia abajo»: the lower half mirrors the upper one, its point at the nadir.
+    expect(NAVE.apexY).toBe(NAVE.r);
+    expect(NAVE.r).toBe(RHOMBUS.point);
     expect(NAVE.nadirY).toBe(-NAVE.apexY);
     expect(floorAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.nadirY);
-    expect(floorAt(HOLLOW.x + NAVE.half, HOLLOW.z)).toBe(-NAVE.wallTopY);
-    // D23 «agua transparente»: the lake's surface where it was, its water down the whole lower half.
-    expect(L.world.waters.find((w) => w.id === "lago-montana")).toMatchObject({ yTop: HOLLOW.lakeTop, yBottom: NAVE.wallFootY });
-    expect(Math.min(...L.world.waters.filter((w) => isHallLake(w.id)).map((w) => w.yBottom))).toBeLessThan(NAVE.nadirY + 60);
+    expect(ceilingAt(HOLLOW.x + 600, HOLLOW.z + 300)).toBeCloseTo(Math.sqrt(NAVE.r ** 2 - 600 ** 2 - 300 ** 2), 6);
+    // D23 «agua transparente»: the lake's surface where it was, its water the sphere's whole lower half.
+    expect(L.world.waters.find((w) => w.id === "lago-montana")).toMatchObject({ yTop: HOLLOW.lakeTop, yBottom: NAVE.nadirY, ball: { r: NAVE.r - 0.5 } });
     // D18 «quita la isla»: no island nor grass; D34 (T43) «no recuerdo haber pedido que den clases en una tarima de la
     // isla»: no deck either: under the comb, only the lake (§11).
     expect(area("entrenamiento:isla")).toBeUndefined();
@@ -134,7 +134,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
       const gap = Math.min(...g.wood.flatMap((b) => blockCorners(b).map((p) => ceilingAt(p.x, p.z) - p.y)));
       expect(gap, g.id).toBeGreaterThan(CEDRO.roofGap.value - 0.5);
       expect(gap, g.id).toBeLessThan(CEDRO.roofGap.value + 1.5);
-      expect(Math.hypot(g.x - HOLLOW.x, g.z - HOLLOW.z), g.id).toBeCloseTo(NAVE.half / 2, 6);
+      expect(Math.hypot(g.x - HOLLOW.x, g.z - HOLLOW.z), g.id).toBeCloseTo(NAVE.r / 2, 6);
       expect(new Set(g.wood.filter((b) => b.kind === "brazo").map((b) => b.chain.split("-")[1])).size, g.id).toBe(CEDRO.tiers.value);
       expect(Math.min(...g.wood.map((b) => Math.min(b.a.y, b.b.y))), g.id).toBeLessThan(-0.6 * g.top);
       // D32 (2026-12-09) «quítalas, pues cubren mucho la vista… muchas ramas»: no foliage plates; fine twigs instead.
@@ -157,7 +157,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(area(SPECIAL_FLOOR.id)).toBeDefined();
     for (const id of SPECIAL_FLOOR.cols.flat(2)) expect(area(`entrenamiento:${id}`)?.floorY, id).toBe(SPECIAL_FLOOR.y);
     const sp = specialFloorPlan(SPECIAL_FLOOR, (id) => roomSize(id, 1));
-    expect(sp.roomArea / ((sp.rect.x1 - sp.rect.x0) * (sp.rect.z1 - sp.rect.z0))).toBeGreaterThan(0.66);
+    expect(sp.roomArea / sp.pieces.reduce((a, q) => a + (q.x1 - q.x0) * (q.z1 - q.z0), 0)).toBeGreaterThan(0.66);
     // No partitions nor doors between the areas of a floor: low steps instead (Berón 2026-11-28).
     expect(L.fixtures.some((f) => /^Tarima/.test(f.name ?? ""))).toBe(true);
     expect(L.fixtures.filter((f) => /^(Tabique|Pared de la sala)/.test(f.name ?? "")).length).toBe(0);

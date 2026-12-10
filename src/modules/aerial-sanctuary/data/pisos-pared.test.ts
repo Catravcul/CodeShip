@@ -2,16 +2,27 @@ import { describe, expect, it } from "vitest";
 import { side } from "@modules/sanctuary-one/data/layout";
 import { TOWERS } from "@modules/sanctuary-one/data/site";
 import { CROWN } from "@modules/sanctuary-one/data/castillos";
-import { WALL_BLOCKS, WALL_CROWNS, WALL_GAP_M, blockSlot, blockSpot, crownSpot, onWallSpot, spotRect } from "./pisos-pared";
+import { WALL_BLOCKS, WALL_CROWNS, WALL_GAP_M, blockSlot, blockSpot, crownSpot, onWallSpot, spotRect, wallBack } from "./pisos-pared";
 import { INNER_HALF } from "./bioma-island";
 
-describe("Los pisos nacen de los muros de la pirámide (pisos-pared.ts, E2/E3)", () => {
-  it("un sitio en un muro mira hacia la nave y su borde de atrás toca la cara del muro", () => {
+/** The sphere's horizontal radius at height y (D36). */
+const sphereR = (y: number) => Math.sqrt(INNER_HALF * INNER_HALF - y * y);
+
+describe("Los pisos nacen de la pared de la esfera (pisos-pared.ts, E2/E3; D36)", () => {
+  it("un sitio en la pared mira hacia la nave; la esquina de atrás más lejos del centro del muro toca la esfera y la otra queda dentro", () => {
     for (const w of ["n", "s", "e", "w"] as const) {
       const s = onWallSpot(w, 100, 20, 12);
-      const back = side(s.side, 0, -20);
-      const at = { x: s.c.x + back.x, z: s.c.z + back.z };
-      expect(Math.max(Math.abs(at.x), Math.abs(at.z)), w).toBeCloseTo(INNER_HALF, 6);
+      const corner = (u: number) => {
+        const q = side(s.side, u, -20);
+        return Math.hypot(s.c.x + q.x, s.c.z + q.z);
+      };
+      const far = Math.max(corner(-20), corner(20));
+      const near = Math.min(corner(-20), corner(20));
+      expect(far, w).toBeCloseTo(sphereR(12), 6);
+      expect(near, w).toBeLessThan(sphereR(12));
+      // Its back's middle, a few metres off the wall (its ledge fills them: montana.ts wallLedges).
+      expect(sphereR(12) - Math.hypot(s.c.x + side(s.side, 0, -20).x, s.c.z + side(s.side, 0, -20).z), w).toBeLessThan(3);
+      expect(wallBack(100, 20, 12)).toBeCloseTo(Math.sqrt(sphereR(12) ** 2 - 120 ** 2), 9);
       // Its along coordinate is the world's x (north, south) or z (east, west).
       expect(w === "n" || w === "s" ? s.c.x : s.c.z, w).toBeCloseTo(100, 6);
     }
@@ -36,7 +47,14 @@ describe("Los pisos nacen de los muros de la pirámide (pisos-pared.ts, E2/E3)",
         });
       }
       for (const c of WALL_CROWNS) rects.push({ id: `${c.tower} cima`, y: c.y0, r: spotRect(crownSpot(c, k), CROWN.half) });
-      for (const q of rects) for (const v of [q.r.x0, q.r.x1, q.r.z0, q.r.z1]) expect(Math.abs(v), q.id).toBeLessThanOrEqual(INNER_HALF + 1e-6);
+      // Inside the sphere, its back as near the wall as its corner lets it: a gap of a few metres at most (D36: the
+      // blocks are centred on each wall's middle, where the round wall is nearly square to them).
+      for (const q of rects) {
+        const R = sphereR(q.y);
+        const cs = [[q.r.x0, q.r.z0], [q.r.x1, q.r.z0], [q.r.x0, q.r.z1], [q.r.x1, q.r.z1]].map(([x, z]) => Math.hypot(x!, z!)).sort((a, b) => b - a);
+        expect(cs[0]!, q.id).toBeLessThanOrEqual(R + 1e-6);
+        expect(R - cs[1]!, q.id).toBeLessThan(7 * k);
+      }
       for (const a of rects)
         for (const b of rects) {
           if (a === b || Math.abs(a.y - b.y) > 10) continue;

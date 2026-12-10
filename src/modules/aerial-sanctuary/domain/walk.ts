@@ -33,6 +33,11 @@ export interface Water extends Rect {
    * it (the ice it rises through) neither holds her nor pulls her out of the water.
    */
   readonly open?: boolean;
+  /**
+   * A round water (the sphere's lake inside the mountain, D36): its water is only inside this ball, the rest of its box
+   * is not water (swimming she never leaves the ball). Its surface is still `yTop`.
+   */
+  readonly ball?: { readonly x: number; readonly y: number; readonly z: number; readonly r: number };
 }
 
 export interface Solid extends Rect {
@@ -97,6 +102,8 @@ export const SWIM_BODY_M = 0.6;
 export const SWIM_DEPTH_M = 1.45;
 
 const inside = (r: Rect, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
+/** Whether (x, z) at height `y` (held at its surface) is in a water: in its box and, for a round one, in its ball. */
+const inWater = (v: Water, x: number, y: number, z: number) => inside(v, x, z) && (!v.ball || Math.hypot(x - v.ball.x, Math.min(y, v.yTop) - v.ball.y, z - v.ball.z) <= v.ball.r);
 
 /** The grounds under (x, z) as floors there (a small square at the ground's height), where they can be stood on. */
 export function groundFloors(w: WalkWorld, x: number, z: number): Floor[] {
@@ -139,14 +146,14 @@ const OUT_FROM_ABOVE_M = 2.4;
  */
 export function dropTo(w: WalkWorld, x: number, y: number, z: number, extra: readonly Floor[] = []): Body | undefined {
   const f = allFloors(w, x, z, extra).filter((q) => inside(q, x, z) && q.y < y - STEP_M && !inOpen(w, x, q.y, z)).sort((a, c) => c.y - a.y)[0];
-  const v = w.waters.filter((q) => inside(q, x, z) && q.yBottom < y && (!f || q.yTop > f.y)).sort((a, c) => c.yTop - a.yTop)[0];
+  const v = w.waters.filter((q) => inWater(q, x, Math.min(y, q.yTop), z) && q.yBottom < y && (!f || q.yTop > f.y)).sort((a, c) => c.yTop - a.yTop)[0];
   if (v && (!f || v.yTop >= f.y)) return { x, y: swimY(v, Math.min(y, v.yTop)), z, motion: "agua", area: v.area };
   return f ? { x, y: f.y, z, motion: "gravedad", area: f.area } : undefined;
 }
 
 /** The water at (x, z) whose depth range holds `y` (± a step). */
 export function waterAt(w: WalkWorld, x: number, y: number, z: number): Water | undefined {
-  return w.waters.find((v) => inside(v, x, z) && y >= v.yBottom - STEP_M && y <= v.yTop + STEP_M);
+  return w.waters.find((v) => inWater(v, x, Math.max(y, v.yBottom), z) && y >= v.yBottom - STEP_M && y <= v.yTop + STEP_M);
 }
 
 const swimY = (v: Water, y: number, top = v.yTop) => Math.max(v.yBottom, Math.min(top - SWIM_DEPTH_M, y));
@@ -185,7 +192,7 @@ function settle(w: WalkWorld, b: Body, x: number, y: number, z: number, extra: r
   // The water that holds her depth first (in a water of stacked layers, the one under the boundary she is going down
   // past: the rhombus' lake, D17), else the highest within a step.
   const v = w.waters
-    .filter((q) => inside(q, x, z) && y >= q.yBottom - STEP_M && y <= q.yTop + STEP_M)
+    .filter((q) => inWater(q, x, Math.max(y, q.yBottom), z) && y >= q.yBottom - STEP_M && y <= q.yTop + STEP_M)
     .sort((a, c) => Number(c.yBottom <= y) - Number(a.yBottom <= y) || c.yTop - a.yTop)[0];
   if (!v) return undefined;
   const sy = swimY(v, y, surfaceAbove(w, v, x, z));

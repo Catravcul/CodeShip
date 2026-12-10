@@ -10,6 +10,10 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   filtros (Todos, Estado, Mundo, Cuerpo, Elementos), el selector de formas del Cambio de forma en el mando y los de estado encendidos
   mientras duran (se apagan pulsándolos); iconos propios para los poderosos y los elementales.
   [ux-acciones.md](docs/design/ux-acciones.md) «El modo hechizos», PX-52.
+- **La nave del santuario 3 es una esfera (D36, T46)**: 1025 m de radio (el de las puntas del rombo: cabe entero), con el
+  lago en su ecuador; arriba Sagitario A\* y la Vía Láctea, abajo, bajo el agua transparente, el Sol y los planetas; los
+  pisos nacen de su pared centrados en cada lado y apilados, con repisas de piedra; las compuertas, juntas en el sur; los
+  cedros a 512,5 m ([montana-hueca.md](docs/design/montana-hueca.md) «La esfera»; `data/esfera.ts`, `s3-esfera.ts`).
 - **Hechizos de estado y Cambio de forma (T54, D49)**: Volar, Talla y Cambio de forma duran hasta que se pulsan otra vez
   en el grimorio (salen «✓ Volar», «✓ Talla», «✓ Abeja», con un disco verde en el icono); volar no se apaga al tocar el
   suelo ni bajo el agua (ZR «Al suelo» la deja andar o nadar y A «Subir» la vuelve a subir); «Forma humana» pasa a

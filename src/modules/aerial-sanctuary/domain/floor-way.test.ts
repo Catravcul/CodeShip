@@ -83,3 +83,36 @@ describe("la rejilla de un piso (openGrid), rápida en los pisos grandes (T17)",
     }
   });
 });
+
+/**
+ * Its straight stretches keep the body's room from every thing, not only from the grid's cells (D36: the bee's way on the
+ * training platform passed 0,2 m from a door's jamb: the line of sight looked at cells, 0,5 m, not at the things).
+ */
+describe("cada tramo guarda el radio del cuerpo de cada cosa (no solo de las celdas)", () => {
+  const floor = [{ x0: 0, x1: 30, z0: 0, z1: 30 }];
+  const jambs = [
+    { x0: 9.5, x1: 11.5, z0: 9.77, z1: 9.97 },
+    { x0: 17.1, x1: 17.3, z0: 12, z1: 14.3 },
+    { x0: 5.2, x1: 6.9, z0: 20.4, z1: 20.6 },
+    { x0: 21.3, x1: 21.5, z0: 4.1, z1: 6.2 },
+  ];
+  const gap = (p: { x: number; z: number }, t: (typeof jambs)[number]) => Math.hypot(Math.max(t.x0 - p.x, 0, p.x - t.x1), Math.max(t.z0 - p.z, 0, p.z - t.z1));
+  it("con el cuerpo de 0,4 m, ningún tramo pasa a menos de 0,35 m de una cosa", () => {
+    let worst = Infinity;
+    for (let a = 0; a < 40; a++)
+      for (const b of [3, 11, 23]) {
+        const from = { x: 1 + ((a * 7.3) % 28), z: 1 + ((a * 3.1) % 28) };
+        const to = { x: 1 + ((b * 5.7 + a) % 28), z: 29 - ((b * 2.3 + a * 1.7) % 28) };
+        const w = floorWay(floor, jambs, from, to);
+        if (!w) continue;
+        for (let i = 1; i < w.length; i++)
+          for (let j = 0; j <= 400; j++) {
+            const p = { x: w[i - 1]!.x + ((w[i]!.x - w[i - 1]!.x) * j) / 400, z: w[i - 1]!.z + ((w[i]!.z - w[i - 1]!.z) * j) / 400 };
+            // Its start and end may be where she is or wants to be.
+            if (Math.hypot(p.x - from.x, p.z - from.z) < 0.8 || Math.hypot(p.x - to.x, p.z - to.z) < 0.8) continue;
+            for (const t of jambs) worst = Math.min(worst, gap(p, t));
+          }
+      }
+    expect(worst).toBeGreaterThanOrEqual(0.35);
+  });
+});

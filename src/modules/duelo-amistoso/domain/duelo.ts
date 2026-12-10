@@ -92,6 +92,8 @@ export interface MagiaDuelo {
   readonly presagio: number;
   readonly escudo: number;
   readonly esquiva: number;
+  /** T48 (D39): los ataques que aún bloquean solos los brazos de luz de «Seis manos». */
+  readonly manos: number;
 }
 
 export type Resultado = "vinculada" | "cansada" | "agotada" | "frustrada";
@@ -146,6 +148,12 @@ export const REGLAS = {
     /** La descarga de un juego (`descarga.juego`) este tanto, y la excitación que sube. */
     descarga: { x: 2, excita: 0.1 },
     aliento: 0.25,
+    /**
+     * T48 (D39, «Seis manos»): cuántos ataques bloquean solos los brazos de luz (el que solo se esquiva, lo esquivan),
+     * jugando a la vez con ella (un juego de los de `descarga.juego`); con un ataque en el aire, ella puede a la vez
+     * acariciar, jugar, bromear, alabar o premiar.
+     */
+    manos: { n: 3 },
   },
 } as const;
 
@@ -181,6 +189,7 @@ export class DueloAmistoso {
   private presagio = 0;
   private escudo = 0;
   private esquiva = 0;
+  private manos = 0;
   resultado: Resultado | undefined;
   ultimo: Resolucion | undefined;
   readonly umbral = REGLAS.umbral;
@@ -204,7 +213,7 @@ export class DueloAmistoso {
       frustracion: this.frustracion,
       satisfaccion: this.satisfaccion,
       premios: this.premios,
-      magia: { presagio: this.presagio, escudo: this.escudo, esquiva: this.esquiva },
+      magia: { presagio: this.presagio, escudo: this.escudo, esquiva: this.esquiva, manos: this.manos },
     };
   }
 
@@ -228,6 +237,9 @@ export class DueloAmistoso {
         this.i++;
         this.reloj = this.actual.aviso * this.conPresagio();
         out.push({ tipo: "aviso", ataque: this.actual });
+      } else if (this.manos > 0) {
+        // T48: los brazos de luz bloquean solos el que llega sin respuesta, y juegan a la vez.
+        out.push(...this.conLasManos());
       } else if (this.esquiva > 0) {
         // T31: el hechizo de esquivar la aparta sola del que llega sin respuesta.
         this.esquiva--;
@@ -277,6 +289,13 @@ export class DueloAmistoso {
         return res;
       }
       this.esquiva = 1;
+    } else if (ef === "manos") {
+      this.manos = M.manos.n;
+      if (this.actual) {
+        this.conLasManos();
+        this.ultimo = { ...this.ultimo!, efecto: ef, ...(nombre ? { hechizo: nombre } : {}) };
+        return res;
+      }
     } else if (ef === "calma") {
       this.excitacion = clamp(this.excitacion + M.calma.excitacion * vale);
       this.frustracion = clamp(this.frustracion + M.calma.frustracion * vale);
@@ -302,8 +321,25 @@ export class DueloAmistoso {
       this.resolver(como);
       return this.ultimo!;
     }
-    if (this.actual) return { como: "ahora-no", dano: 0 };
+    if (this.actual) {
+      if (this.manos <= 0) return { como: "ahora-no", dano: 0 };
+      // T48: con Seis manos, los brazos de luz bloquean el que viene mientras ella hace lo suyo.
+      this.conLasManos();
+      if (this.resultado) return this.ultimo!;
+    }
     return this.amistosa(a as Amistosa);
+  }
+
+  /** T48 (D39): los brazos de luz de «Seis manos» paran el ataque en el aire (bloquean, o esquivan un hechizo) y juegan a la vez. */
+  private conLasManos(): Evento[] {
+    this.manos--;
+    const out = this.resolver(bloqueable(this.actual!) ? "bloqueado" : "esquivado");
+    if (!this.resultado) {
+      this.descargar(REGLAS.descarga.juego);
+      this.excitacion = clamp(this.excitacion + REGLAS.magia.descarga.excita);
+      this.cierra();
+    }
+    return out;
   }
 
   private amistosa(a: Amistosa): Resolucion {

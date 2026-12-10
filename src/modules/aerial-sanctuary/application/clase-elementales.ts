@@ -1,4 +1,4 @@
-import { ELEMENTOS, seguro, type Elemento, type Lanzador, type Mar } from "@modules/magia/domain/elementales";
+import { ELEMENTOS, sobreElMar, type Elemento, type Lanzador, type Mar } from "@modules/magia/domain/elementales";
 import { ENCARGADOS } from "../data/encargados";
 import { TRAINERS } from "../data/trainers";
 
@@ -103,7 +103,7 @@ export function lanzaEntre(slot: number, e0: number, e1: number): boolean {
 
 /**
  * Dónde se hace la clase: el sitio sobre el mar más cerca de `desde` (la salida de la montaña) donde cada profesor,
- * desde su sitio del corro, lanza su elemental con seguridad (magia/domain/elementales.ts `seguro`: en el aire, sobre el
+ * desde su sitio del corro, lanza su elemental con seguridad (magia/domain/elementales.ts `sobreElMar`, su costumbre (D7; D38: el hechizo se lanza en cualquier sitio): en el aire, sobre el
  * mar, lejos de la tierra). Busca en 24 rumbos cada `pasoM`, hasta `lejosM`. Sin sitio, undefined.
  */
 export function claseSobreElMar(desde: { x: number; z: number }, mar: Mar, o: { pasoM?: number; lejosM?: number } = {}): P3 | undefined {
@@ -127,7 +127,7 @@ export function claseSegura(centro: P3, mar: Mar): boolean {
   for (let slot = 0; slot < ELEMENTOS.length; slot++) {
     const s = sitioEnClase(centro, slot);
     if (mar.agua(s.at.x, s.at.z) === undefined) return false;
-    for (const e of ELEMENTOS) if (!seguro(lanzadorEnClase("x", centro, slot), e, mar).ok) return false;
+    for (const e of ELEMENTOS) if (!sobreElMar(lanzadorEnClase("x", centro, slot), e, mar).ok) return false;
   }
   return true;
 }

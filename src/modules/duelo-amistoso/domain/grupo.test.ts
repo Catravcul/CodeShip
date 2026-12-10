@@ -121,6 +121,13 @@ describe("el duelo amistoso con un grupo (T22; Berón 18:02: la manada entra ent
 });
 
 describe("los hechizos con un grupo (T31)", () => {
+  it("seis manos (T48, D39): los brazos de luz paran a todos los del grupo", () => {
+    const g = new DueloGrupo(manada);
+    g.hechizo("manos");
+    for (const m of g.miembros) expect(m.estado.magia.manos).toBe(3);
+    expect(g.estado.magia.manos).toBe(3);
+  });
+
   it("presagio y escudo valen para todos; el aliento llena la energía compartida", () => {
     const g = new DueloGrupo(manada);
     g.hechizo("presagio");

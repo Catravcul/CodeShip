@@ -27,20 +27,21 @@ export const TALLA: Hechizo = {
 };
 
 /**
- * T45 (Berón 2026-12-09, D35: «Volar es un hechizo… se debe lanzar desde el grimorio»): el control gravitatorio de los
- * humanos del santuario 3 (docs/design/gravedad-s3.md) como hechizo. Lo enseña la recepción del 3 al llegar, con la
- * talla; con el grimorio magnate se tiene en todas partes. Cold Sanctuary: «moverse = piernas o levitación».
+ * T45 (Berón 2026-12-09, D35: «Volar es un hechizo… se debe lanzar desde el grimorio»); T48 (2026-12-10, D40: «vamos a
+ * quitar el cambio de gravedad, nos quedamos con un volar más normal y fácil de usar»): un vuelo sencillo
+ * (magia/domain/vuelo.ts), sin andar por paredes. Lo enseña la recepción del 3 al llegar, con la talla; con el grimorio
+ * magnate se tiene en todas partes. Cold Sanctuary: «moverse = piernas o levitación».
  */
 export const VOLAR: Hechizo = {
   id: "volar",
   nombre: "Volar",
-  efecto: "enciende tu control gravitatorio y despegas (A sube, X baja; andas por paredes y techos); lánzalo otra vez para aterrizar",
+  efecto: "despegas y vuelas: el joystick te lleva, A sube y X baja (mantener), ZR o tocar el suelo te posa; lánzalo otra vez para bajar",
   coste: 0.15,
   enfriamientoS: 2,
   duracionS: 1,
   santuario: 3,
   realidad: "ficcion",
-  inspiracion: `${CS}; capabilities-and-embodiment.md: «moverse = piernas o levitación»; el control gravitatorio del santuario 3 (Berón 2026-11-28)`,
+  inspiracion: `${CS}; capabilities-and-embodiment.md: «moverse = piernas o levitación»; los humanos del santuario 3 vuelan (Berón 2026-11-28); sin cambio de gravedad (D40, 2026-12-10)`,
   mundo: { tipo: "volar" },
   // Alzar el vuelo aparta del golpe.
   duelo: "esquiva",
@@ -101,7 +102,9 @@ export const HECHIZOS_INSECTOS: readonly Hechizo[] = [
   I("avispon", "centinela", "Centinela", "sabe quién llega y si cumple: la recepción y el tribunal", revelar("seres", 80), "presagio"),
   I("mantis", "brazo-raptor", "Brazo raptor", "mueve un brazo lejano como el suyo: capturar un Cygnus con Canadarm2", revelar("animales", 60), "descarga"),
   I("cucaracha", "viento-en-los-cercos", "Viento en los cercos", "nota el viento en altura y sabe cuándo abortar un lanzamiento", cuerpo(1.3, 1), "presagio"),
-  I("asilido", "seis-manos", "Seis manos", "coordina varios mandos a la vez", cuerpo(1.3, 1.3), "descarga"),
+  // T48 (D39: «creo que el hechizo de 6 brazos no ha hecho nada»): antes solo andaba ×1,3, sin verse. El asílido caza en
+  // vuelo atrapando la presa con sus seis patas a la vez (una cesta de patas): a ella le salen cuatro brazos de luz.
+  I("asilido", "seis-manos", "Seis manos", "coordina varios mandos a la vez: le salen cuatro brazos de luz que trepan con ella y, en el duelo, bloquean solos mientras ella juega", { tipo: "manos", brazos: 4, trepaM: 5.2, trepaX: 2, segundos: 30 }, "manos"),
   I("libelula", "chorro-de-ninfa", "Chorro de ninfa", "nada y flota sin cansarse, y sale del agua", cuerpo(1, 2), "esquiva"),
   I("mosca", "halterio", "Halterio", "sabe dónde está arriba aunque no pese nada", cuerpo(1.4, 1.2), "escudo"),
   I("sirfido", "cernirse", "Cernirse", "se queda quieta flotando sin peso", cuerpo(1, 1.6), "esquiva"),
@@ -137,14 +140,14 @@ export const HECHIZOS_PODEROSOS_S1: readonly Hechizo[] = [
 
 /**
  * T31: los cuatro elementales (domain/elementales.ts; D7: los maestros los enseñan a los recién llegados en el aire,
- * sobre el mar). Sin `ensena`: los enseña cualquier integrante que los sepa (D1). En el duelo, cada uno su juego: el
+ * sobre el mar; D38: se lanzan en cualquier sitio). Sin `ensena`: los enseña cualquier integrante que los sepa (D1). En el duelo, cada uno su juego: el
  * fuego, una luz que caza; el agua, la calma; el aire, esquivar; la tierra, un escudo. Ficción.
  */
 const DUELO_ELEMENTAL: Readonly<Record<Elemento, EfectoDuelo>> = { fuego: "descarga", agua: "calma", aire: "esquiva", tierra: "escudo" };
 export const HECHIZOS_ELEMENTALES: readonly Hechizo[] = ELEMENTOS.map((e) => ({
   id: ELEMENTALES[e].hechizo,
   nombre: ELEMENTALES[e].nombre,
-  efecto: `${ELEMENTALES[e].como}; solo en el aire, sobre el mar`,
+  efecto: `${ELEMENTALES[e].como}; se lanza en cualquier sitio (los maestros lo enseñan sobre el mar)`,
   coste: 0.35,
   enfriamientoS: 6,
   duracionS: 1,
@@ -167,7 +170,7 @@ export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, FORMA_HUMANA, ...HECH
  * Sanctuary: la Magnate «conoce todos los hechizos» (docs/sistemas/jornada-y-rotacion.md).
  */
 export const MAGNATE_CORTO = `Como la Magnate: tu grimorio tiene los ${HECHIZOS.length} hechizos que existen, volar incluido, en todos los santuarios y en el espacio`;
-export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen (la talla, volar, la forma humana, los de los insectos, los de los poderosos y los elementales), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía, enfriamiento; los elementales, solo sobre el mar`;
+export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen (la talla, volar, la forma humana, los de los insectos, los de los poderosos y los elementales), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía y enfriamiento`;
 
 /** El hechizo que enseña un ser (el de un insecto encargado). */
 export const hechizoQueEnsena = (quien: string): Hechizo | undefined => HECHIZOS.find((h) => h.ensena === quien);

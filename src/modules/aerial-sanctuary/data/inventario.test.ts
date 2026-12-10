@@ -35,7 +35,7 @@ import { PEOPLE_CATEGORY } from "@modules/tasks/application/areas";
 import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { STORY_ROUTE } from "@modules/story/data/ruta";
-import { FLY_GEARS, GRAVITY_CONTROL } from "../domain/gravity-control";
+import { FLY_GEARS, VUELO } from "../domain/vuelo-libre";
 import { CULTURES, MURAL_FRAME, MURAL_PLANETS, MURAL_SCENES, OLYMPIANS, SUN_MURAL, SUN_STORIES, muralDiscs, orbitPoints } from "./muros-nave";
 import { CONSTELLATIONS } from "./constelaciones";
 import { SGR_A, SKY, galaxyDome, milkyWay } from "./cielo-nave";
@@ -350,8 +350,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(STORY_ROUTE.farewells).toContainEqual({ who: "Kushal", to: 4 });
   });
 
-  it("§13 Control gravitatorio, y la residencia en el piso de los castillos nacido del muro: su base, su plaza y sus camas", () => {
-    expect(GRAVITY_CONTROL.flyMs).toBeGreaterThan(0);
+  it("§13 Volar (el hechizo, sin cambio de gravedad: D40), y la residencia en el piso de los castillos nacido del muro: su base, su plaza y sus camas", () => {
+    expect(VUELO.flyMs).toBeGreaterThan(0);
     // Its flying gears (◀ ▶ in the air, shown over the moving stick).
     expect(FLY_GEARS).toEqual([1, 3, 6, 9]);
     // The same gears when running (ronda 5): one ladder for both.

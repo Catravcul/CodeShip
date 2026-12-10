@@ -351,6 +351,7 @@ de la nave real es **PX-28** (`starship`); PX-03 y PX-04/05 leen la radio y audi
 | PX-46 | Probado (en vivo) | 2026-11-18 | `e2c1be2d` | [run](runs/2026-11-18-2202-PX-46-PX-47.md): 54 OK |
 | PX-50 | Probado (en vivo) | 2026-11-18 | `90ba319` | [run](runs/2026-11-18-1140-PX-10-PX-44-PX-50.md): 28 OK |
 | PX-51 | Probado (en vivo) | 2026-11-19 | `dc1c5ea4` | [run](runs/2026-11-19-2246-PX-51.md): 42 OK |
+| PX-52 | Sin probar | | | Nuevo (T48): pasa en local (`EXPERIENCIA_SIN_REGISTRO=1`, ver docs/relevo.md); se registra al correrlo sobre `integracion` |
 | PX-47 | Probado (en vivo) | 2026-11-18 | `e2c1be2d` | [run](runs/2026-11-18-2202-PX-46-PX-47.md): 51 OK |
 | PX-49 | Probado (en vivo) | 2026-11-19 | `dc1c5ea4` | [run](runs/2026-11-19-2252-PX-49.md): 48 OK |
 | PX-48 | Probado (en vivo) | 2026-12-01 | `850fd2c7` | [run](runs/2026-12-01-2213-PX-48.md): 26 OK |

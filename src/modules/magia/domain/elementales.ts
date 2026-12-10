@@ -5,15 +5,20 @@
  * §Elementales. FICCIÓN (nuestro, licencia de juego): Cold Sanctuary cuenta la reserva mágica en julios y elementos
  * (`magic-metabolism-progression.md`); aquí cada elemental es un hechizo del grimorio que cualquiera lanza si lo conoce.
  *
- * Cómo es uno: **nace** en las manos de quien lo lanza, **vuela** recto hacia donde mira hasta su alcance y **se abre**
- * (el fuego en llamarada, el agua en lluvia que cae al mar, el aire en torbellino, la tierra en una roca que cae al mar).
- * **Solo se lanza en el aire, sobre el mar** (`seguro`): todo su camino y lo que cae de él, sobre agua, alto sobre ella y
- * lejos de la tierra; si no, no se lanza y no cuesta nada.
+ * Cómo es uno: **nace** en las manos de quien lo lanza, **vuela** recto hacia donde mira hasta su alcance (o hasta lo
+ * primero que toca: una pared, el suelo, el agua; `trayecto`) y **se abre** (el fuego en llamarada, el agua en lluvia, el
+ * aire en torbellino, la tierra en una roca); lo que cae de él (la lluvia, la roca) cae **al suelo o al agua de debajo**
+ * y se queda encima: nada atraviesa nada.
+ *
+ * **Se lanza en cualquier sitio** (Berón 2026-12-10, D38: «los hechizos no tienen restricciones de lanzarse sobre el
+ * agua; solo te dije la lógica que usaban los maestros para enseñar los hechizos de ese modo»). Lo del mar es la
+ * **costumbre de los maestros** al enseñarlos (D7, «para evitar que afecten a la montaña»): `sobreElMar` les dice dónde
+ * hacer la clase (aerial-sanctuary/application/clase-elementales.ts); no es una regla del hechizo.
  *
  * LA API para quien lo lance (la jugadora, un maestro insecto, una entrenadora humana: da igual, D1): un `Lanzador`
- * (dónde tiene las manos y hacia dónde mira), el `Mar` de su escena, `seguro(l, e, mar)` y `new ElementalVivo(l, e)`
- * con su `tick(dt)`; enseñar es `ensenar(maestro, alumno, id)` entre dos grimorios. El dibujo:
- * adapters/three/elementales.ts (`ElementalesVista.lanzar`). Puro y determinista.
+ * (dónde tiene las manos y hacia dónde mira), el mundo de su escena (`Mar`: su agua y lo sólido), `trayecto(l, e, mundo)`
+ * y `new ElementalVivo(l, e, mundo)` con su `tick(dt)`; enseñar es `ensenar(maestro, alumno, id)` entre dos grimorios. El
+ * dibujo: adapters/three/elementales.ts (`ElementalesVista.lanzar`). Puro y determinista.
  */
 import type { Grimorio } from "./grimorio";
 
@@ -37,12 +42,16 @@ export interface Lanzador {
   readonly inclinacion?: number;
 }
 
-/** El mar de una escena: dónde hay agua y qué altura tiene lo que no es agua (la montaña, las islas). */
+/** El mundo de una escena para los elementales: dónde hay agua y qué altura tiene lo sólido (la montaña, un piso). */
 export interface Mar {
-  /** La altura del agua en (x, z), o undefined si allí no hay mar (tierra, una isla, la montaña). */
+  /** La altura del agua en (x, z), o undefined si allí no hay agua (tierra, una isla, la montaña). */
   agua(x: number, z: number): number | undefined;
-  /** La altura de lo sólido más alto en (x, z) (el fondo bajo el mar; la tierra fuera de él). */
-  suelo(x: number, z: number): number;
+  /**
+   * La altura de lo sólido más alto en (x, z) (el fondo bajo el mar; la tierra fuera de él). Con `y`: solo lo que empieza
+   * a esa altura o por debajo (lo de encima, un techo o un piso de arriba, no cuenta); si da más que `y`, (x, y, z) está
+   * dentro de algo sólido.
+   */
+  suelo(x: number, z: number, y?: number): number;
 }
 
 /** Cómo es cada elemental (nuestro). */
@@ -63,20 +72,22 @@ export interface ElementalDef {
   readonly abiertoS: number;
   /** Lo que cae de él al abrirse (la lluvia, la roca), m bajo donde se abre; 0 si nada cae. */
   readonly caeM: number;
+  /** El radio de lo que cae (la roca entera; la lluvia, 0): se queda esto sobre el suelo o el agua, m. */
+  readonly restoM: number;
   /** El color (hex) y lo que se ve. */
   readonly color: number;
   readonly como: string;
 }
 
 export const ELEMENTALES: Readonly<Record<Elemento, ElementalDef>> = {
-  fuego: { elemento: "fuego", nombre: "Fuego", hechizo: "fuego", naceS: 0.5, velocidadMS: 20, alcanceM: 40, radioM: 1.2, abiertoRadioM: 8, abiertoS: 1.4, caeM: 0, color: 0xff6a10, como: "una bola de fuego que se abre en llamarada" },
-  agua: { elemento: "agua", nombre: "Agua", hechizo: "agua", naceS: 0.6, velocidadMS: 15, alcanceM: 32, radioM: 1.4, abiertoRadioM: 6, abiertoS: 1.6, caeM: 1e9, color: 0x2f9bff, como: "una esfera de agua que se deshace en lluvia sobre el mar" },
-  aire: { elemento: "aire", nombre: "Aire", hechizo: "aire", naceS: 0.4, velocidadMS: 24, alcanceM: 45, radioM: 1.3, abiertoRadioM: 6, abiertoS: 2, caeM: 0, color: 0xcff4ff, como: "un remolino que se abre en torbellino" },
-  tierra: { elemento: "tierra", nombre: "Tierra", hechizo: "tierra", naceS: 0.9, velocidadMS: 12, alcanceM: 25, radioM: 1.6, abiertoRadioM: 2.6, abiertoS: 1.8, caeM: 1e9, color: 0x8a6a45, como: "una roca que se forma en las manos y cae al mar" },
+  fuego: { elemento: "fuego", nombre: "Fuego", hechizo: "fuego", naceS: 0.5, velocidadMS: 20, alcanceM: 40, radioM: 1.2, abiertoRadioM: 8, abiertoS: 1.4, caeM: 0, restoM: 0, color: 0xff6a10, como: "una bola de fuego que se abre en llamarada" },
+  agua: { elemento: "agua", nombre: "Agua", hechizo: "agua", naceS: 0.6, velocidadMS: 15, alcanceM: 32, radioM: 1.4, abiertoRadioM: 6, abiertoS: 1.6, caeM: 1e9, restoM: 0, color: 0x2f9bff, como: "una esfera de agua que se deshace en lluvia" },
+  aire: { elemento: "aire", nombre: "Aire", hechizo: "aire", naceS: 0.4, velocidadMS: 24, alcanceM: 45, radioM: 1.3, abiertoRadioM: 6, abiertoS: 2, caeM: 0, restoM: 0, color: 0xcff4ff, como: "un remolino que se abre en torbellino" },
+  tierra: { elemento: "tierra", nombre: "Tierra", hechizo: "tierra", naceS: 0.9, velocidadMS: 12, alcanceM: 25, radioM: 1.6, abiertoRadioM: 2.6, abiertoS: 3.5, caeM: 1e9, restoM: 1.5, color: 0x8a6a45, como: "una roca que se forma en las manos y cae" },
 };
 
-/** Lo mínimo sobre el agua y lejos de lo sólido (D7: «para evitar que afecten a la montaña»). */
-export const ELEMENTAL_SEGURO = {
+/** La costumbre de los maestros (D7: «para evitar que afecten a la montaña»): lo mínimo sobre el agua y lejos de lo sólido. */
+export const SOBRE_EL_MAR = {
   /** Altura mínima sobre el agua de todo el camino, m: en el aire. */
   sobreAguaM: 4,
   /** Distancia a lo sólido (en vertical, bajo cada punto) además de su radio, m. */
@@ -85,12 +96,8 @@ export const ELEMENTAL_SEGURO = {
   pasoM: 2,
 } as const;
 
-export type NoSeguro = "no-sobre-el-mar" | "muy-bajo" | "cerca-de-tierra";
-export const NO_SEGURO_TEXTO: Readonly<Record<NoSeguro, string>> = {
-  "no-sobre-el-mar": "los elementales solo se lanzan sobre el mar, para no dañar la montaña ni las islas",
-  "muy-bajo": "sube al aire: los elementales se lanzan en el aire sobre el mar",
-  "cerca-de-tierra": "hay tierra demasiado cerca en su camino: apunta mar adentro",
-};
+/** Por qué un sitio no vale para la clase de los maestros (no por qué no se lanza: se lanza en cualquier sitio, D38). */
+export type NoSobreElMar = "no-sobre-el-mar" | "muy-bajo" | "cerca-de-tierra";
 
 /** Adelante desde el lanzador (unitario). */
 export function adelante(l: Lanzador): Vec3 {
@@ -106,13 +113,13 @@ export function destino(l: Lanzador, e: Elemento): Vec3 {
 }
 
 /**
- * ¿Se puede lanzar aquí? Todo el camino (de las manos a donde se abre), cada `pasoM`: sobre el mar, a `sobreAguaM` o
- * más sobre el agua y con lo sólido de debajo a más de su radio abierto y `margenM`; y lo que cae de él al abrirse (la
- * lluvia, la roca) cae al mar.
+ * La costumbre de los maestros al enseñarlo (D7; ya no es una regla del hechizo, D38): todo el camino (de las manos a
+ * donde se abre), cada `pasoM`, sobre el mar, a `sobreAguaM` o más sobre el agua y con lo sólido de debajo a más de su
+ * radio abierto y `margenM`; y lo que cae de él al abrirse (la lluvia, la roca) cae al mar.
  */
-export function seguro(l: Lanzador, e: Elemento, mar: Mar): { readonly ok: true } | { readonly ok: false; readonly por: NoSeguro } {
+export function sobreElMar(l: Lanzador, e: Elemento, mar: Mar): { readonly ok: true } | { readonly ok: false; readonly por: NoSobreElMar } {
   const def = ELEMENTALES[e];
-  const S = ELEMENTAL_SEGURO;
+  const S = SOBRE_EL_MAR;
   const a = l.desde;
   const b = destino(l, e);
   const n = Math.max(1, Math.ceil(def.alcanceM / S.pasoM));
@@ -133,6 +140,43 @@ export function seguro(l: Lanzador, e: Elemento, mar: Mar): { readonly ok: true 
   return { ok: true };
 }
 
+/** Cada cuánto se mira su camino para ver si toca algo, m. */
+const PASO_TRAYECTO_M = 0.5;
+
+/**
+ * Su camino en este mundo (D38: en cualquier sitio): de las manos hacia donde mira hasta su alcance o hasta lo primero
+ * que toca (lo sólido, una pared, el suelo, el agua), y allí se abre, a su radio de lo que toca (`choca`). `bajo`: la
+ * altura del suelo o del agua bajo donde se abre (a donde cae lo que cae).
+ */
+export function trayecto(l: Lanzador, e: Elemento, mundo: Mar): { readonly hasta: Vec3; readonly choca: boolean; readonly bajo: number } {
+  const def = ELEMENTALES[e];
+  const a = l.desde;
+  const d = adelante(l);
+  const n = Math.max(1, Math.ceil(def.alcanceM / PASO_TRAYECTO_M));
+  const en = (t: number): Vec3 => ({ x: a.x + d.x * t, y: a.y + d.y * t, z: a.z + d.z * t });
+  const toca = (p: Vec3) => {
+    const w = mundo.agua(p.x, p.z);
+    return p.y < mundo.suelo(p.x, p.z, p.y) || (w !== undefined && p.y < w);
+  };
+  let hasta = en(def.alcanceM);
+  let choca = false;
+  for (let i = 1; i <= n; i++) {
+    const t = (i / n) * def.alcanceM;
+    if (!toca(en(t))) continue;
+    // Se abre antes de tocarlo, a su radio de vuelo (y nunca detrás de las manos), y por encima del suelo o del agua
+    // (a ras de suelo no se abre medio enterrado).
+    const q = en(Math.max(0, t - PASO_TRAYECTO_M - def.radioM));
+    const w = mundo.agua(q.x, q.z);
+    const encima = Math.max(mundo.suelo(q.x, q.z, q.y + def.radioM), w ?? -Infinity) + def.radioM;
+    hasta = { ...q, y: Math.max(q.y, encima) };
+    choca = true;
+    break;
+  }
+  const w = mundo.agua(hasta.x, hasta.z);
+  const bajo = Math.max(mundo.suelo(hasta.x, hasta.z, hasta.y), w ?? -Infinity);
+  return { hasta, choca, bajo: Math.min(bajo, hasta.y) };
+}
+
 export type Fase = "nace" | "vuela" | "abierto" | "fin";
 
 /** Un elemental lanzado: su fase, dónde está, su tamaño y, al abrirse, lo que cae. */
@@ -140,34 +184,55 @@ export class ElementalVivo {
   readonly def: ElementalDef;
   readonly desde: Vec3;
   readonly hasta: Vec3;
+  /** Si se abre antes de su alcance porque toca algo (D38). */
+  readonly choca: boolean;
   /** Segundos desde que se lanzó. */
   t = 0;
   /** Lo que ha caído desde que se abrió, m (la lluvia, la roca), hasta el agua. */
   caida = 0;
   private vy = 0;
 
+  /** La altura del suelo o del agua bajo donde se abre (a donde cae lo que cae); sin mundo, cae `def.caeM` como mucho. */
+  private readonly aguaBajo: number | undefined;
+
   constructor(
     readonly quien: Lanzador,
     readonly elemento: Elemento,
-    /** La altura del agua bajo donde se abre (para la caída); sin ella, cae `def.caeM` como mucho. */
-    private readonly aguaBajo?: number,
+    /** El mundo de la escena: se abre en lo primero que toca y lo que cae, cae a su suelo o a su agua (D38). */
+    mundo?: Mar,
   ) {
     this.def = ELEMENTALES[elemento];
     this.desde = quien.desde;
-    this.hasta = destino(quien, elemento);
+    const t = mundo ? trayecto(quien, elemento, mundo) : undefined;
+    this.hasta = t?.hasta ?? destino(quien, elemento);
+    this.choca = t?.choca ?? false;
+    this.aguaBajo = t?.bajo;
+  }
+
+  /** Lo que vuela: hasta donde se abre. */
+  private get recorrido(): number {
+    return Math.hypot(this.hasta.x - this.desde.x, this.hasta.y - this.desde.y, this.hasta.z - this.desde.z);
+  }
+
+  /**
+   * Lo que cae como mucho: hasta el suelo o el agua de debajo, quedándose su radio encima (si se abre más cerca del
+   * suelo que su radio, negativo: la roca sube hasta quedar apoyada, nunca medio enterrada).
+   */
+  get caidaMax(): number {
+    const d = this.def;
+    return this.aguaBajo !== undefined ? Math.min(d.caeM, this.hasta.y - this.aguaBajo - d.restoM) : d.caeM;
   }
 
   /** Lo que tarda en volar a su destino. */
   get vueloS(): number {
-    return this.def.alcanceM / this.def.velocidadMS;
+    return Math.max(0.05, this.recorrido / this.def.velocidadMS);
   }
 
   /** Lo que dura abierto: lo suyo, o lo que tarda en caer al agua lo que cae (la roca, la lluvia). */
   get abiertoS(): number {
     const d = this.def;
     if (!(d.caeM > 0) || this.aguaBajo === undefined) return d.abiertoS;
-    const h = Math.min(d.caeM, Math.max(0, this.hasta.y - this.aguaBajo));
-    return Math.max(d.abiertoS, Math.sqrt((2 * h) / 9.81) + 0.4);
+    return Math.max(d.abiertoS, Math.sqrt((2 * Math.max(0, this.caidaMax)) / 9.81) + 0.4);
   }
 
   get fase(): Fase {
@@ -209,14 +274,13 @@ export class ElementalVivo {
     return 0;
   }
 
-  /** Pasa el tiempo; abierto, lo que cae cae (con la gravedad, 9,81 m/s²) hasta el agua o su `caeM`. */
+  /** Pasa el tiempo; abierto, lo que cae cae (con la gravedad, 9,81 m/s²) hasta el suelo o el agua, o su `caeM`. */
   tick(dt: number): Fase {
     if (!(dt > 0)) return this.fase;
     this.t += dt;
     if (this.fase === "abierto" && this.def.caeM > 0) {
-      const tope = Math.min(this.def.caeM, this.aguaBajo !== undefined ? this.hasta.y - this.aguaBajo : this.def.caeM);
       this.vy += 9.81 * dt;
-      this.caida = Math.min(tope, this.caida + this.vy * dt);
+      this.caida = Math.min(this.caidaMax, Math.max(0, this.caida) + this.vy * dt);
     }
     return this.fase;
   }

@@ -85,7 +85,7 @@ export class FreeWalk {
   private overEdge = false;
   private landT = -1;
   private fall: { x: number; z: number; y: number; vy: number; to: Body } | undefined;
-  private climb: { from: { x: number; y: number; z: number }; to: Climb; t: number } | undefined;
+  private climb: { from: { x: number; y: number; z: number }; to: Climb; t: number; rapidez: number } | undefined;
 
   constructor(
     /** The walk world round (x, z) (sanctuary 1 indexes it by cells; sanctuary 3 has one). */
@@ -137,21 +137,24 @@ export class FreeWalk {
   }
 
   /** What she would climb onto facing `yaw`, if anything (Trepar is greyed out otherwise). */
-  climbAhead(b: Body, yaw: number): Climb | undefined {
-    return climbTarget(this.world(b.x, b.z), b, yaw, this.climbed);
+  climbAhead(b: Body, yaw: number, maxM?: number): Climb | undefined {
+    return climbTarget(this.world(b.x, b.z), b, yaw, this.climbed, maxM);
   }
 
-  /** Trepar (X): up onto what is in front; false if there is nothing to climb. */
-  startClimb(b: Body, yaw: number): boolean {
-    const c = this.climbAhead(b, yaw);
+  /**
+   * Trepar (X): up onto what is in front; false if there is nothing to climb. With more hands (the spell «Seis manos»,
+   * T48): up to `maxM` m, `rapidez` times faster.
+   */
+  startClimb(b: Body, yaw: number, o: { readonly maxM?: number; readonly rapidez?: number } = {}): boolean {
+    const c = this.climbAhead(b, yaw, o.maxM);
     if (!c) return false;
     if (!this.climbed.includes(c.floor) && c.floor.id.startsWith("trepar:")) this.climbed.push(c.floor);
-    this.climb = { from: { x: b.x, y: b.y, z: b.z }, to: c, t: 0 };
+    this.climb = { from: { x: b.x, y: b.y, z: b.z }, to: c, t: 0, rapidez: o.rapidez ?? 1 };
     return true;
   }
 
   /**
-   * She lets go in the air (sanctuary 3's gravity control switched off on a wall or flying, domain/gravity-control.ts):
+   * She lets go in the air (dropped somewhere over a floor or the water):
    * she falls onto the floor or into the water under her, from where she is. Her body now (falling, `carry` lands her).
    */
   fallFrom(b: Body): Body {
@@ -185,7 +188,7 @@ export class FreeWalk {
     }
     if (this.climb) {
       const c = this.climb;
-      c.t += dt / CLIMB_S;
+      c.t += (dt * c.rapidez) / CLIMB_S;
       const k = Math.min(1, c.t);
       const up = Math.min(1, k / 0.7);
       const fwd = Math.max(0, (k - 0.6) / 0.4);

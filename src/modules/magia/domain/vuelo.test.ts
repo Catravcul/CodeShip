@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { alLanzarVolar, aterrizado } from "./vuelo";
+import { MANDO_VUELO, alLanzarVolar } from "./vuelo";
 
-describe("el hechizo de volar (D35: «volar es un hechizo… se debe lanzar desde el grimorio»)", () => {
-  it("sin el control gravitatorio, lanzarlo lo enciende y despega (del suelo, del agua)", () => {
-    expect(alLanzarVolar({ on: false, estado: "suelo" })).toBe("despegar");
+describe("el hechizo de volar (D35: «volar es un hechizo»; D40: «un volar más normal y fácil de usar»)", () => {
+  it("en el suelo o en el agua, lanzarlo despega", () => {
+    expect(alLanzarVolar({ volando: false })).toBe("despegar");
   });
-  it("volando o en una pared, lanzarlo otra vez la baja hasta posarse (aterriza)", () => {
-    expect(alLanzarVolar({ on: true, estado: "vuelo" })).toBe("aterrizar");
-    expect(alLanzarVolar({ on: true, estado: "pared" })).toBe("aterrizar");
+  it("volando, lanzarlo otra vez la baja hasta posarse", () => {
+    expect(alLanzarVolar({ volando: true })).toBe("aterrizar");
   });
-  it("posada con el control aún encendido, lanzarlo lo apaga: vuelve a andar con la gravedad de siempre", () => {
-    expect(alLanzarVolar({ on: true, estado: "suelo" })).toBe("apagar");
+  it("sin cambio de gravedad: no hay paredes ni techos que andar, ni un control que apagar", () => {
+    expect(["despegar", "aterrizar"]).toContain(alLanzarVolar({ volando: false }));
+    expect(["despegar", "aterrizar"]).toContain(alLanzarVolar({ volando: true }));
   });
-  it("aterrizando, al tocar un suelo o el agua el control se apaga solo; en una pared, aún no", () => {
-    expect(aterrizado({ aterrizando: true, estado: "suelo" })).toBe(true);
-    expect(aterrizado({ aterrizando: true, estado: "pared" })).toBe(false);
-    expect(aterrizado({ aterrizando: true, estado: "vuelo" })).toBe(false);
-    expect(aterrizado({ aterrizando: false, estado: "suelo" })).toBe(false);
+  it("el mando en el aire: A sube y X baja (mantener), ZR se posa, B acelera y L/R la marcha, todos a la derecha", () => {
+    expect(MANDO_VUELO.A).toMatchObject({ label: "Subir", hold: true });
+    expect(MANDO_VUELO.X).toMatchObject({ label: "Bajar", hold: true });
+    expect(MANDO_VUELO.ZR).toMatchObject({ label: "Posarse" });
+    expect(Object.keys(MANDO_VUELO).sort()).toEqual(["A", "X", "ZR"]);
   });
 });

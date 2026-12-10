@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-10
 
+- **Hechizos libres (T48, D38–D40)**: los elementales se lanzan en cualquier sitio (se abren en lo primero que tocan y la
+  roca y la lluvia quedan sobre el suelo; los maestros siguen enseñándolos sobre el mar); «Seis manos» saca cuatro brazos
+  de luz (trepar hasta 5,2 m al doble de rápido; en el duelo bloquean solos y juegan a la vez) y los hechizos de cuerpo
+  llevan un aro a los pies; «Volar» sin cambio de gravedad, en el 1 y el 3: despega solo, A sube, X baja, ZR «Posarse»
+  (fuera el control gravitatorio y el andar por paredes). [grimorio.md](docs/design/grimorio.md), [gravedad-s3.md](docs/design/gravedad-s3.md), PX-52.
 - **La anaconda alrededor de los edificios-árbol, con cuerpo y cuello enteros (T47, D37)**: nada en un círculo de 880 m por
   fuera de los árboles y los icebergs (`RECORRIDO_ANACONDA`; sus 3,6 km ocupan el 65 % de la vuelta: ya no se muerde la
   cola); bajo el agua se ve su cuerpo grueso con las manchas y ocelos reales y el lomo fuera como franja; el cuello sube

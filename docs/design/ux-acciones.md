@@ -218,7 +218,7 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
     conmutador, ni con la barra de filtros, ni sale de la pantalla, y que los cinco filtros caben en su barra. Visto en
     vivo (iPhone 13 de pie y tumbado, iPhone SE, 1280 × 800): sin solapes ni nada fuera de la pantalla.
 
-  | Mover | Hechizos (joysticks ocultos) | Un filtro y un selector |
+  | Mover | Hechizos (joysticks ocultos), «Todos» | Filtro «Estado» con Talla encendida (el selector de formas, con T54) |
   | --- | --- | --- |
   | ![](../screenshots/t55-mando-mover.jpg) | ![](../screenshots/t55-mando-hechizos.jpg) | ![](../screenshots/t55-mando-filtro-selector.jpg) |
 

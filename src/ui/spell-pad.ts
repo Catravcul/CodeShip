@@ -193,9 +193,10 @@ export class SpellPad {
     for (const [id, el] of this.slotEls) {
       const e = g.estado(id);
       const on = !!g.activo?.(id);
-      el.style.setProperty("--cd", String(Math.max(0, Math.min(1, e.fraccion))));
+      // On, its cooldown does not matter: putting it out is free.
+      el.style.setProperty("--cd", on ? "0" : String(Math.max(0, Math.min(1, e.fraccion))));
       const cd = el.querySelector(".ap-cd");
-      const text = e.falta > 0.05 ? `${Math.ceil(e.falta)}` : "";
+      const text = !on && e.falta > 0.05 ? `${Math.ceil(e.falta)}` : "";
       if (cd && cd.textContent !== text) cd.textContent = text;
       // A state spell that is on can always be put out (landing and growing back are free).
       el.classList.toggle("idle", !e.listo && !on);

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { HOLLOW, NAVE } from "./montana";
 import { muralDiscs, muralPoint } from "./muros-nave";
-import { DOME, GALAXY_ON_SKY, MILKY, SGR_A, SKY, domePoint, facePoint, galaxyDome, milkyWay, roofFace } from "./cielo-nave";
+import { DOME, GALAXY_ON_SKY, MILKY, SGR_A, SKY, domePoint, galaxyDome, milkyWay } from "./cielo-nave";
+import { sphereDir, spherePoint } from "./esfera";
 
 const dist = (a: { x: number; y: number }, b: { x: number; y: number } = { x: 0, y: 0 }) => Math.hypot(a.x - b.x, a.y - b.y);
 /** The direction from the island of a point of the chart. */
@@ -12,46 +13,25 @@ const chartDir = (c: { x: number; y: number }) => {
 };
 
 describe("Toda la nave es el espacio: un solo cielo del pie de los muros al vértice, y el suelo (D2, 2026-12-08)", () => {
-  const wallTop = (wall: number, y: number) => {
-    // The middle of each wall (0 south, 1 east, 2 north, 3 west), at height y.
-    const d = [[0, -1], [1, 0], [0, 1], [-1, 0]][wall]!;
-    return { x: HOLLOW.x + d[0]! * NAVE.half, y, z: HOLLOW.z + d[1]! * NAVE.half };
-  };
   const len = (p: { x: number; y: number }) => Math.hypot(p.x, p.y);
 
-  it("sin paneles: empieza en la superficie del lago (la cintura del rombo, D17); bajo ella, el cielo de la mitad de abajo (data/rombo.ts)", () => {
+  it("sin paneles: empieza en la superficie del lago (el ecuador de la esfera, D36); bajo ella, el cielo de la mitad de abajo (data/esfera.ts)", () => {
     expect(SKY.fromY).toBe(NAVE.waistY);
     expect("floorY" in SKY).toBe(false);
   });
 
-  it("una sola proyección desde la isla: el vértice en el centro, cada muro hacia su lado, todo dentro del cielo", () => {
+  it("una sola proyección desde el centro de la esfera (D36): el polo de arriba en el centro, cada lado hacia el suyo, el ángulo desde el polo proporcional al radio en el mapa", () => {
     const apex = domePoint({ x: HOLLOW.x, y: NAVE.apexY, z: HOLLOW.z });
     expect(len(apex)).toBeLessThan(1e-9);
-    // x towards the east wall, y towards the north wall (seen from under it, north up, the east wall is on the right).
-    expect(domePoint(wallTop(2, 190)).y).toBeGreaterThan(0.8);
-    expect(domePoint(wallTop(0, 190)).y).toBeLessThan(-0.8);
-    expect(domePoint(wallTop(1, 190)).x).toBeGreaterThan(0.8);
-    expect(domePoint(wallTop(3, 190)).x).toBeLessThan(-0.8);
-    // Every point of the sky (the walls' top band and the faces, the corners too) inside the chart, never folded:
-    // going up a face or a wall, ever nearer the middle.
-    for (let face = 0; face < 4; face++)
-      for (const u of [-NAVE.half, -300, 0, 300, NAVE.half]) {
-        let last = Infinity;
-        const c = Math.abs(u) / NAVE.half;
-        // From where the chart reaches on the wall (under it, plain space) to the wall's top.
-        for (let y = 175; y <= NAVE.wallTopY; y += 7) {
-          const w = facePoint(face, u, 0, 0);
-          const r = len(domePoint({ ...w, y }));
-          expect(r, `muro ${face} ${u} ${y}`).toBeLessThan(last);
-          expect(r).toBeLessThanOrEqual(1);
-          last = r;
-        }
-        for (let s = 10; s < 1040 * (1 - c * 0.02); s += 40) {
-          const r = len(domePoint(facePoint(face, u * (1 - s / 1040), s, 0)));
-          expect(r, `cara ${face} ${u} ${s}`).toBeLessThan(last);
-          last = r;
-        }
-      }
+    // x towards the east, y towards the north (seen from under it, north up, the east is on the right).
+    const at = (t: number, f: number) => domePoint(spherePoint(sphereDir(t, f)));
+    expect(at(70, 90).y).toBeGreaterThan(0.8);
+    expect(at(70, 270).y).toBeLessThan(-0.8);
+    expect(at(70, 0).x).toBeGreaterThan(0.8);
+    expect(at(70, 180).x).toBeLessThan(-0.8);
+    // On the sphere the chart is exact: its radius is the angle from the pole over thetaMaxDeg, never folded.
+    for (const f of [0, 45, 133, 270])
+      for (let t = 5; t <= 90; t += 5) expect(len(at(t, f))).toBeCloseTo(t / DOME.thetaMaxDeg, 9);
     expect(DOME.thetaMaxDeg).toBeLessThanOrEqual(90);
   });
 
@@ -66,7 +46,7 @@ describe("Toda la nave es el espacio: un solo cielo del pie de los muros al vér
     expect(GALAXY_ON_SKY.rimDeg).toBeLessThan(72);
     // The Sun's place, 27 000 ly out, towards the north face (in front of whoever comes in by the south gates).
     const sun = galaxyDome(m.sun);
-    expect(roofFace(sun.x, sun.y)).toBe(2);
+    expect(sun.y).toBeGreaterThan(Math.abs(sun.x));
     // Off the north–south axis, so the bee's cell on the axis does not hide it from the south gates.
     expect(Math.abs(sun.x)).toBeGreaterThan(0.1);
     expect(len(sun) * DOME.thetaMaxDeg).toBeCloseTo((GALAXY_ON_SKY.rimDeg * MILKY.sunLy) / (MILKY.diameterLy / 2), 6);

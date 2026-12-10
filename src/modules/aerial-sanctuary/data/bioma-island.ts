@@ -114,8 +114,11 @@ const GATES = [
   { id: "suroeste", label: "Compuerta suroeste", x: 40, y: 232 },
   { id: "sureste", label: "Compuerta sureste", x: 280, y: 236 },
 ] as const;
-/** Half the hall excavated inside the mountain (its own scene: data/montana.ts NAVE), m. */
-export const INNER_HALF = 640;
+/**
+ * The radius of the hall inside the mountain (its own scene: data/montana.ts NAVE), a sphere since D36 (2026-12-10), m:
+ * the rhombus it replaced (1280 m a side, its points 1025 m over and under the lake) fits in it whole.
+ */
+export const INNER_HALF = 1025;
 
 /** How far in front of the south gate the helipad's apron is, and its radius, m. */
 export const APRON_M = 22;

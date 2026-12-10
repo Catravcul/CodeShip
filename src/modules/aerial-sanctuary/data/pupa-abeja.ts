@@ -255,7 +255,8 @@ export function rodeoPanal(P: PanalPlan, at: P3, to: P3, m: number): P3 {
   let cost = Infinity;
   for (const c of corners) {
     const near = Math.hypot(c.x - at.x, c.z - at.z);
-    if (near < 1 || through(at, c)) continue;
+    // The corner she is at (or within a step of it, D36: go there exactly, else she swings between two corners).
+    if (near < 1e-6 || through(at, c)) continue;
     const k = near + Math.hypot(goal.x - c.x, goal.z - c.z) + (through(c, goal) ? 1e6 : 0);
     if (k < cost) {
       cost = k;

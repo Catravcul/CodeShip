@@ -78,7 +78,7 @@ describe("D17, D31: las constelaciones reales alrededor de Sagitario A*, en la p
       expect(Math.hypot(c.x, c.y), s.name).toBeLessThan(0.82);
       if (s.hip !== ARROW_TIP) expect(deg(c), s.name).toBeGreaterThan(SGR_A_DRAWN_REACH_DEG);
       const p = apexWorld(c);
-      expect(p.y, s.name).toBeGreaterThan(NAVE.wallTopY);
+      expect(p.y, s.name).toBeGreaterThan(200);
       expect(Math.abs(p.y - ceilingAt(p.x, p.z)), s.name).toBeLessThan(2);
       // The upper sky's canvas puts it where the line is.
       const back = domePoint(p);

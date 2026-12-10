@@ -4,7 +4,7 @@ import { ceilingAt, isHallLake } from "@modules/aerial-sanctuary/data/montana";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { buildMurals, buildSky } from "./s3-wall-art";
-import { buildLowerHalf } from "./s3-rombo";
+import { buildLowerHalf } from "./s3-esfera";
 
 /**
  * The hall inside the mountain (docs/design/montana-hueca.md, santuario3-estructura.md), a scene of its own, and all of
@@ -36,6 +36,8 @@ export const MOUNTAIN_LOOKS: Record<string, THREE.Material> = {
   "marco-tunel": mat(0x8a857a),
   "suelo-tunel": mat(0x7e786e),
   "luz-tunel": mat(0xfff4d6, { emissive: 0xfff0c8, emissiveIntensity: 1.6 }),
+  // The ledges of stone between the floors born from the sphere's wall and the wall (D36, montana.ts wallLedges).
+  "repisa-roca": mat(0x6f6a62, { flatShading: true }),
 };
 
 /** The lake (all its layers, the rhombus' lower half): clear and light, so the lower half shows through it (D23). */
@@ -115,14 +117,13 @@ export function buildMountain(L: S3Layout): THREE.Group {
     collar.name = `columna-${t.id}`;
     g.add(collar);
   }
-  // The sky (data/cielo-nave.ts): the Milky Way and the dark of space, from the walls' foot to the apex and on the bed.
+  // The sky (data/cielo-nave.ts): the Milky Way round Sagittarius A* and the dark of space, the sphere's upper half (D36).
   const sky = buildSky();
   if (sky) g.add(sky);
-  // The rhombus' lower half (D17, T35: s3-rombo.ts): its walls and faces of space under the clear lake, Sagittarius A*
-  // at its point.
+  // The sphere's lower half (D36: s3-esfera.ts): space under the clear lake, the night of the Sun at its pole.
   const lower = buildLowerHalf();
   if (lower) g.add(lower);
-  // The murals (data/muros-nave.ts): the planets and the Sun at the apex, over the sky.
+  // The murals (data/muros-nave.ts): the planets and the Sun at the lower pole, under the lake, over the sky.
   const murals = buildMurals();
   if (murals) g.add(murals);
   return g;

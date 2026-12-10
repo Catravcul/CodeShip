@@ -202,7 +202,7 @@ const skyOf = (towers: readonly { readonly rootHeight: number }[]) => Math.ceil(
  * Every station: one on a landing out of each floor's and ring's edge (the spot whose lane is nearest and that one walks
  * to from the door), one on each crown and one at each foot (on the ice near the ground door, under open sky).
  */
-export function carpetStations(w: StationWorld, skyWay?: number): CarpetStation[] {
+export function carpetStations(w: StationWorld, skyWay?: number, roof?: (x: number, z: number) => number): CarpetStation[] {
   const out: CarpetStation[] = [];
   const grid = new Grid(obstaclesOf(w));
   // The sky way every lane reaches: over every crown and the globe, or the level's own (sanctuary 3's hall, under its roof).
@@ -248,6 +248,8 @@ export function carpetStations(w: StationWorld, skyWay?: number): CarpetStation[
               const lx = cx + o.x * d;
               const lz = cz + o.z * d;
               if (inRect(landing, lx, lz, CARPET_CLEAR_M + 0.5) || inRect(deck, lx, lz, CARPET_CLEAR_M + 0.5)) continue;
+              // Under a roof (sanctuary 3's hall, a sphere since D36), only where it is over the sky way.
+              if (roof && roof(lx, lz) - 4 < sky) continue;
               const sp = span(grid, lx, lz, a.y + OUT_HIGH_M, 4, sky);
               if (!sp || sp.hi < sky) continue;
               let clear = true;

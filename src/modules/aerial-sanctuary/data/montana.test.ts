@@ -3,12 +3,12 @@ import { buildLayout, roomSize as sizeOf } from "./layout";
 import { carpetRoute, Grid, obstaclesOf, STATION_PAD } from "@modules/sanctuary-one/data/alfombras";
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
 import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
-import { CENTRE_FREE_M, GATE_TUNNEL, LIP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, colossalTrees, flightTouches, flightWorld, hollowPlan, specialFloorPlan } from "./montana";
+import { CENTRE_FREE_M, GATE_TUNNEL, LIP_M, RING_TOP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, colossalTrees, flightTouches, flightWorld, gateWallZ, hollowPlan, specialFloorPlan, sphereAt, sphereRing, sphereRingHigh } from "./montana";
 import { BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { heightAt } from "../domain/mountain";
 import { CAMPUS_IN_S1 } from "./campus";
 import { NEEDED as S1_DOOR, PASSAGE } from "@modules/sanctuary-one/data/paso";
-import { placeAt, step } from "../domain/walk";
+import { blocked, placeAt, step } from "../domain/walk";
 import { shortestWay } from "../domain/route";
 import { pupaSolid } from "./pupa-abeja";
 import { blockCorners, blockFrame } from "./arboles-colosales";
@@ -30,17 +30,20 @@ for (const k of [1, 1.5]) {
       expect(L.world.floors.some((f) => f.area.startsWith("base:") || f.area.startsWith("raiz:"))).toBe(false);
     });
 
-    it("es otra escena: más ancha que la montaña, un rombo con su mitad de abajo bajo el lago (D17) y lejos de todas las islas", () => {
-      expect(2 * NAVE.half).toBeGreaterThan(2 * CORE_DEF.half);
+    it("es otra escena: una esfera más ancha que la montaña (D36), su mitad de abajo de agua transparente bajo el lago y lejos de todas las islas", () => {
+      expect(2 * NAVE.r).toBeGreaterThan(2 * CORE_DEF.half);
       expect(NAVE.bottomY).toBe(NAVE.nadirY);
-      const lake = L.world.waters.find((w) => w.id === "lago-montana")!;
-      expect(lake.yTop).toBe(WATER_Y);
-      expect(lake.yBottom).toBe(NAVE.wallFootY);
-      expect(Math.min(...L.world.waters.filter((w) => isHallLake(w.id)).map((w) => w.yBottom))).toBeLessThan(NAVE.nadirY + 60);
+      expect(NAVE.apexY - NAVE.waistY).toBe(NAVE.r);
+      expect(NAVE.waistY - NAVE.nadirY).toBe(NAVE.r);
+      const lakes = L.world.waters.filter((w) => isHallLake(w.id));
+      expect(lakes.length).toBe(1);
+      expect(lakes[0]!.yTop).toBe(WATER_Y);
+      expect(lakes[0]!.yBottom).toBe(NAVE.nadirY);
+      expect(lakes[0]!.ball).toMatchObject({ x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z });
       for (const i of L.islands) {
         if (i.id === "entrenamiento") continue;
         const d = Math.max(Math.max(i.rect.x0 - HOLLOW.x, HOLLOW.x - i.rect.x1, 0), Math.max(i.rect.z0 - HOLLOW.z, HOLLOW.z - i.rect.z1, 0));
-        expect(d, i.id).toBeGreaterThan(NAVE.half + 2000);
+        expect(d, i.id).toBeGreaterThan(NAVE.sceneHalf + 2000);
       }
     });
 
@@ -88,8 +91,11 @@ for (const k of [1, 1.5]) {
     });
 
     it("tras cada compuerta, un túnel andable y con su luz, del paso de la compuerta hasta su borde sobre el lago, sin muelle (Berón 2026-12-07; D14)", () => {
-      const wallZ = HOLLOW.z - NAVE.half;
       for (const g of plan.gates) {
+        const wallZ = gateWallZ(g.in.x);
+        // Its mouth meets the sphere: its far side on it, its near side at most ~2,5 m past it (D36).
+        expect(Math.hypot(Math.abs(g.in.x - HOLLOW.x) + GATE_HALF_M, wallZ - HOLLOW.z)).toBeCloseTo(NAVE.r, 6);
+        expect(Math.hypot(Math.abs(g.in.x - HOLLOW.x) - GATE_HALF_M, wallZ - HOLLOW.z)).toBeGreaterThan(NAVE.r - 3);
         const tunnel = L.areas.find((a) => a.id === `entrenamiento:compuerta-${g.id}:tunel`);
         expect(tunnel, g.id).toBeDefined();
         expect(wallZ - g.in.z).toBeGreaterThan(GATE_TUNNEL.value.length - 4);
@@ -123,7 +129,7 @@ for (const k of [1, 1.5]) {
       for (const t of TOWERS) {
         const here = plan.s1.towers.find((q) => q.id === t.id)!;
         const there = s1.towers.find((q) => q.id === t.id)!;
-        expect(Math.hypot(here.x - HOLLOW.x, here.z - HOLLOW.z), t.id).toBeCloseTo(NAVE.half / 2, 6);
+        expect(Math.hypot(here.x - HOLLOW.x, here.z - HOLLOW.z), t.id).toBeCloseTo(NAVE.r / 2, 6);
         expect(here.floors.length).toBe(there.floors.length);
         expect(here.rootHeight).toBeCloseTo(there.rootHeight, 6);
         expect(!!here.cima).toBe(!!there.cima);
@@ -133,7 +139,8 @@ for (const k of [1, 1.5]) {
 
     it("todo cabe bajo el techo: cada edificio con aire encima, y el camino de las alfombras bajo el techo", () => {
       for (const t of plan.trees) if (!plan.s1.towers.find((q) => q.id === t.def.id)?.column) expect(t.top + GIANT.headroom, t.def.id).toBeLessThan(ceilingAt(t.x, t.z));
-      for (const s of plan.stations) expect(plan.sky + 4, s.id).toBeLessThan(ceilingAt(s.x, s.z));
+      // Each station's lane (its column of air up to the sky way) under the roof (D36: near the round wall the roof comes low).
+      for (const s of plan.stations) expect(plan.sky + 4, s.id).toBeLessThanOrEqual(ceilingAt(s.lane.x, s.lane.z));
     });
 
     it("el piso especial del entrenamiento: todas sus salas en una plataforma propia nacida del muro norte, llena (sin margen de madera)", () => {
@@ -141,7 +148,10 @@ for (const k of [1, 1.5]) {
       expect(floor.tower?.id).toBe(SPECIAL_FLOOR.tower);
       const slabs = L.world.floors.filter((f) => f.area === SPECIAL_FLOOR.id);
       expect(slabs.length).toBeGreaterThan(0);
-      expect(Math.max(...slabs.map((f) => f.z1))).toBeCloseTo(HOLLOW.z + NAVE.half, 6);
+      // Born from the north wall, centred on it (D36): its back as near the sphere as each column's outer corner lets it.
+      expect(Math.min(...slabs.map((f) => f.x0)) + Math.max(...slabs.map((f) => f.x1))).toBeCloseTo(2 * HOLLOW.x, 6);
+      for (const f of slabs.filter((q) => !q.id.includes(":repisa-"))) for (const x of [f.x0, f.x1]) expect(Math.hypot(x - HOLLOW.x, f.z1 - HOLLOW.z), f.id).toBeLessThanOrEqual(sphereAt(SPECIAL_FLOOR.y) + 0.6);
+      expect(Math.max(...slabs.filter((q) => !q.id.includes(":repisa-")).flatMap((f) => [Math.hypot(f.x0 - HOLLOW.x, f.z1 - HOLLOW.z), Math.hypot(f.x1 - HOLLOW.x, f.z1 - HOLLOW.z)]))).toBeGreaterThan(sphereAt(SPECIAL_FLOOR.y) - 0.01);
       // No wooden floor of a tree under it: its platform is its own.
       expect(plan.s1.towers.some((t) => t.id === SPECIAL_FLOOR.tower && t.floors.length > 0)).toBe(false);
       for (const r of SPECIAL_FLOOR.cols.flat(2)) {
@@ -152,20 +162,27 @@ for (const k of [1, 1.5]) {
       // Full: its rooms take most of its platform (two thirds at k = 1, more when the rooms are drawn wider); the rest
       // is walkways (3 m: a body's, not scaled) and the front (6 m, its station's).
       const sp = specialFloorPlan(SPECIAL_FLOOR, (id) => sizeOf(id, k));
-      const all = (sp.rect.x1 - sp.rect.x0) * (sp.rect.z1 - sp.rect.z0);
+      const all = sp.pieces.reduce((a, q) => a + (q.x1 - q.x0) * (q.z1 - q.z0), 0);
       expect(sp.roomArea / all).toBeGreaterThan(k > 1 ? 0.7 : 0.66);
       expect(plan.stations.some((s) => s.id === `${SPECIAL_FLOOR.id}:alfombras` && s.tower === SPECIAL_FLOOR.tower && s.kind === "piso")).toBe(true);
     });
 
-    it("los pisos del santuario 1 nacen de los muros de la pirámide: pegados a su cara, sin puerta de tronco, sin cruzarse", () => {
-      const face = (r: { x0: number; x1: number; z0: number; z1: number }) => Math.min(Math.abs(r.x0 - (HOLLOW.x - NAVE.half)), Math.abs(r.x1 - (HOLLOW.x + NAVE.half)), Math.abs(r.z0 - (HOLLOW.z - NAVE.half)), Math.abs(r.z1 - (HOLLOW.z + NAVE.half)));
+    it("los pisos del santuario 1 nacen de la pared de la esfera: tocándola, con su repisa hasta ella, sin puerta de tronco, sin cruzarse", () => {
+      // Its back's corner farther from the wall's middle on the sphere, every corner inside it (D36).
+      const face = (r: { x0: number; x1: number; z0: number; z1: number }, y: number) => {
+        const cs = [[r.x0, r.z0], [r.x1, r.z0], [r.x0, r.z1], [r.x1, r.z1]].map(([x, z]) => Math.hypot(x! - HOLLOW.x, z! - HOLLOW.z));
+        return sphereAt(y) - Math.max(...cs);
+      };
       const all: { id: string; rect: { x0: number; x1: number; z0: number; z1: number }; y: number }[] = [];
       for (const t of plan.s1.towers) {
         for (const f of t.floors) {
-          expect(face(f.rect), `${t.id} ${f.name}`).toBeLessThan(1e-6);
+          expect(Math.abs(face(f.rect, f.y)), `${t.id} ${f.name}`).toBeLessThan(1e-6);
           all.push({ id: `${t.id} ${f.name}`, rect: f.rect, y: f.y });
+          // Its ledge of stone fills the gap to the wall along its back (wallLedges), walkable.
+          const ledges = L.world.floors.filter((q) => q.id.includes(":repisa-") && Math.abs(q.y - f.y) < 1e-6 && q.x0 < f.rect.x1 + 1e-6 && q.x1 > f.rect.x0 - 1e-6 && q.z0 < f.rect.z1 + 1e-6 && q.z1 > f.rect.z0 - 1e-6);
+          expect(ledges.length, `${t.id} ${f.name}`).toBeGreaterThan(0);
         }
-        if (t.cima) expect(face(t.cima.rect), `${t.id} cima`).toBeLessThan(1e-6);
+        if (t.cima) expect(Math.abs(face(t.cima.rect, t.cima.y)), `${t.id} cima`).toBeLessThan(1e-6);
       }
       expect(all.length).toBe(TOWERS.reduce((a, t) => a + t.floors.length, 0));
       expect(L.areas.some((a) => a.id.endsWith("-umbral"))).toBe(false);
@@ -234,12 +251,22 @@ for (const k of [1, 1.5]) {
       expect(plan.stations.filter((s) => s.tower === "starship").length).toBe(0);
     });
 
-    it("el techo es una pirámide que acaba en punta, tan empinada como la de fuera", () => {
+    it("el techo es la mitad de arriba de la esfera (D36), y su pared la sostienen sólidos junto al lago, abiertos en los túneles", () => {
       expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
-      expect(ceilingAt(HOLLOW.x + NAVE.half, HOLLOW.z)).toBe(NAVE.wallTopY);
-      const slope = (NAVE.apexY - NAVE.wallTopY) / NAVE.half;
-      expect(slope).toBeCloseTo(CORE_DEF.height / CORE_DEF.half, 2);
-      expect(Math.atan(slope) * 180 / Math.PI).toBeGreaterThan(45);
+      for (const d of [0, 300, 600, 900, 1000]) expect(ceilingAt(HOLLOW.x + d, HOLLOW.z)).toBeCloseTo(Math.sqrt(NAVE.r ** 2 - d * d), 6);
+      expect(ceilingAt(HOLLOW.x, HOLLOW.z - NAVE.r - 30)).toBeCloseTo(RING_TOP_M, 6);
+      // The ring: none goes into the hall, and round it, near the lake, she cannot pass (but through a tunnel).
+      const ring = sphereRing();
+      for (const q of ring) for (const [x, z] of [[q.x0, q.z0], [q.x1, q.z0], [q.x0, q.z1], [q.x1, q.z1], [Math.max(q.x0, Math.min(HOLLOW.x, q.x1)), Math.max(q.z0, Math.min(HOLLOW.z, q.z1))]]) expect(Math.hypot(x! - HOLLOW.x, z! - HOLLOW.z)).toBeGreaterThanOrEqual(sphereAt(Math.max(0, q.y0)) - 1e-6);
+      expect(Math.max(...sphereRingHigh().map((q) => q.y1))).toBeGreaterThan(NAVE.skyY + 4);
+      for (const q of sphereRingHigh()) expect(Math.hypot(Math.max(q.x0 - HOLLOW.x, 0, HOLLOW.x - q.x1), Math.max(q.z0 - HOLLOW.z, 0, HOLLOW.z - q.z1))).toBeGreaterThanOrEqual(sphereAt(q.y0) - 1e-6);
+      const mouths = plan.gates.map((g) => g.in.x);
+      for (let a = 0; a < 360; a += 0.25) {
+        const x = HOLLOW.x + (NAVE.r + 9) * Math.cos((a * Math.PI) / 180);
+        const z = HOLLOW.z + (NAVE.r + 9) * Math.sin((a * Math.PI) / 180);
+        const tunnel = z < HOLLOW.z && mouths.some((ix) => Math.abs(x - ix) < GATE_HALF_M + 2.5);
+        for (const y of [0, 20, RING_TOP_M - 1]) if (!tunnel || y > 20) expect(blocked({ floors: [], waters: [], solids: ring }, x, y, z), `${a}° ${y} m`).toBe(true);
+      }
     });
 
     it("desde cada compuerta se ve el centro a 90 m (el panal) sin un tronco ni una rama delante (T35 avisó: el de Ciencias lo tapaba)", () => {

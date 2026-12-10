@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import { GATE_TUNNEL, HOLLOW, NAVE, gateAlongWall } from "@modules/aerial-sanctuary/data/montana";
 import { GATE_H_M, GATE_HALF_M, gates } from "@modules/aerial-sanctuary/data/bioma-island";
-import { DOME, DOME_PER_LY, FACE_SLANT, MILKY, SGR_A, SKY, domePoint, facePoint, galaxyDome, milkyWay, type ChartPoint } from "@modules/aerial-sanctuary/data/cielo-nave";
+import { DOME, DOME_PER_LY, MILKY, SGR_A, domePoint, galaxyDome, milkyWay, type ChartPoint } from "@modules/aerial-sanctuary/data/cielo-nave";
+import { spherePoint } from "@modules/aerial-sanctuary/data/esfera";
+import { sphereSurface, type SphereGap } from "./s3-esfera";
 import {
   CULTURES,
   EGYPT_GODS,
@@ -14,7 +16,6 @@ import {
   muralDiscs,
   muralPoint,
   orbitPoints,
-  wallPoint,
   type ArtKind,
   type EgyptGod,
   type MuralDisc,
@@ -1985,7 +1986,7 @@ export function buildMurals(): THREE.Mesh | null {
 /** Whether a point is in a gate's mouth on the south wall (a thread there would hang across the tunnel). */
 function inGateMouth(p: { x: number; y: number; z: number }): boolean {
   const top = GATE_H_M + GATE_TUNNEL.value.clear;
-  if (p.z > HOLLOW.z - NAVE.half + 3 || p.y < -1 || p.y > top + 2) return false;
+  if (p.z > HOLLOW.z - NAVE.r + 30 || p.y < -1 || p.y > top + 2) return false;
   return gates().some((q) => Math.abs(p.x - gateAlongWall(q.x)) < GATE_HALF_M + 2);
 }
 
@@ -2213,7 +2214,7 @@ function drawGalaxy(g: G) {
   disc(g, GX, GY, Rs * 0.5, "#000");
   // Words, each turned to be read from the south gates (where everyone comes in; T24 turned them to the island, gone
   // with D18): its top where the sky rises in their view there (the elevation seen from the middle gate grows fastest).
-  const gate = new THREE.Vector3(HOLLOW.x, 2, HOLLOW.z - NAVE.half + 2);
+  const gate = new THREE.Vector3(HOLLOW.x, 2, HOLLOW.z - NAVE.r + 2);
   const elevation = (p: ChartPoint) => {
     const w = skyHit(p);
     return Math.atan2(w.y - gate.y, Math.hypot(w.x - gate.x, w.z - gate.z));
@@ -2283,79 +2284,38 @@ function drawGalaxy(g: G) {
   g.fillRect(0, 0, S, S);
 }
 
-/** A gate's opening in the south wall, along it (u from its first corner) and its top, m. */
-function gateHoles(): { u0: number; u1: number; top: number }[] {
-  const x0 = HOLLOW.x - NAVE.half;
-  const top = GATE_H_M + GATE_TUNNEL.value.clear;
+/**
+ * The gates' openings in the sphere (D36): each tunnel's mouth with its concrete, from the lake to its roof, as a gap of
+ * the sky's mesh (its azimuths where its sides meet the sphere).
+ */
+export function gateGaps(): SphereGap[] {
+  const T = GATE_TUNNEL.value;
+  const top = GATE_H_M + T.clear + T.roof;
+  const R = NAVE.r;
+  const az = (x: number) => Math.atan2(-Math.sqrt(R * R - x * x), x);
   return gates().map((q) => {
-    const ix = gateAlongWall(q.x);
-    return { u0: ix - GATE_HALF_M - x0, u1: ix + GATE_HALF_M - x0, top };
+    const ix = gateAlongWall(q.x) - HOLLOW.x;
+    const w = GATE_HALF_M + T.wall;
+    return { phi0: az(ix - w), phi1: az(ix + w), y: top };
   });
 }
 
-/** The heights the walls' sky is cut at: fine where the chart curves (high), coarse under its edge, and the gates' top. */
-const wallRows = () => [...new Set([SKY.fromY, 0, GATE_H_M + GATE_TUNNEL.value.clear, 60, 110, 140, 160, 175, 188, NAVE.wallTopY])].sort((a, b) => a - b);
-
 /**
- * The sky's surface, with no texture (it builds without a canvas): the walls from their foot (under the lake; open where
- * the gates' tunnels come through the south one) and the four faces to the apex, as one geometry whose uv is the sky's
- * chart (data/cielo-nave.ts domePoint, held at its rim past its edge, where it is dark), tessellated finely enough for the
- * chart's curve (40 rows a face).
+ * The sky's surface, with no texture (it builds without a canvas): the sphere's upper half from the lake to its pole
+ * (D36; s3-esfera.ts sphereSurface), open where the gates' tunnels come through, its uv the sky's chart
+ * (data/cielo-nave.ts domePoint, held at its rim past its edge, where it is dark).
  */
-export function skySurface(rows = 40): THREE.BufferGeometry {
-  const pos: number[] = [];
-  const uv: number[] = [];
-  const put = (p: { x: number; y: number; z: number }) => {
-    pos.push(p.x, p.y, p.z);
-    const d = domePoint(p);
-    const r = Math.hypot(d.x, d.y);
-    const k = r > 0.995 ? 0.995 / r : 1;
-    uv.push((1 + d.x * k) / 2, (1 + d.y * k) / 2);
-  };
-  const N = rows;
-  const ys = wallRows();
-  const holes = gateHoles();
-  for (let face = 0; face < 4; face++) {
-    // Row j (0 the wall's top … N the apex) has N − j + 1 points across the face.
-    const at = (j: number, i: number) => {
-      const n = N - j;
-      const u = n === 0 ? 0 : (-1 + (2 * i) / n) * NAVE.half * (1 - j / N);
-      return facePoint(face, u, (j / N) * FACE_SLANT, 0);
-    };
-    for (let j = 0; j < N; j++)
-      for (let i = 0; i < N - j; i++) {
-        put(at(j, i));
-        put(at(j, i + 1));
-        put(at(j + 1, i));
-        if (i < N - j - 1) {
-          put(at(j, i + 1));
-          put(at(j + 1, i + 1));
-          put(at(j + 1, i));
-        }
-      }
-    // The wall under it, from its foot to its top (the same points along its top edge), cut round the gates.
-    const us = [...Array.from({ length: N + 1 }, (_, i) => (i / N) * 2 * NAVE.half), ...(face === 0 ? holes.flatMap((h) => [h.u0, h.u1]) : [])].sort((a, b) => a - b);
-    for (let i = 0; i + 1 < us.length; i++) {
-      const u0 = us[i]!;
-      const u1 = us[i + 1]!;
-      if (u1 - u0 < 1e-6) continue;
-      for (let k = 0; k + 1 < ys.length; k++) {
-        const y0 = ys[k]!;
-        const y1 = ys[k + 1]!;
-        if (face === 0 && y0 >= 0 && holes.some((h) => u0 >= h.u0 - 1e-6 && u1 <= h.u1 + 1e-6 && y1 <= h.top + 1e-6)) continue;
-        const a = wallPoint(face, u0, y0);
-        const b = wallPoint(face, u1, y0);
-        const c = wallPoint(face, u1, y1);
-        const d = wallPoint(face, u0, y1);
-        for (const p of [a, b, c, a, c, d]) put(p);
-      }
-    }
-  }
-  // No lake's bed since D17 (T35): under the lake's surface, the lower half's own sky (s3-rombo.ts).
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
-  return geo;
+export function skySurface(): THREE.BufferGeometry {
+  return sphereSurface(
+    true,
+    (p) => {
+      const d = domePoint(p);
+      const r = Math.hypot(d.x, d.y);
+      const k = r > 0.995 ? 0.995 / r : 1;
+      return { u: (1 + d.x * k) / 2, v: (1 + d.y * k) / 2 };
+    },
+    gateGaps(),
+  );
 }
 
 /** Where the sky is seen from the island in a direction of its chart (|c| ≤ 1): the hall's surface there, a little in front. */
@@ -2403,11 +2363,12 @@ function buildStars(n: number, bright: number, nLow: number, brightLow: number):
     const a = r() * Math.PI * 2;
     return { x: Math.cos(a) * d, y: Math.sin(a) * d };
   };
-  // Under the chart: the walls from the lake's surface to where the chart fades (T35: the lower half has its own, s3-rombo.ts).
+  // Under the chart: the band of the sphere from the lake's surface to where the chart fades (D36; the lower half has its own, s3-esfera.ts).
   const low = (): THREE.Vector3 => {
-    const face = Math.floor(r() * 4);
-    const p = V3(wallPoint(face, r() * 2 * NAVE.half, SKY.fromY + r() * 140));
-    return p.add(new THREE.Vector3(HOLLOW.x - p.x, 0, HOLLOW.z - p.z).normalize().multiplyScalar(0.6));
+    const y = r() * Math.cos(((DOME.thetaMaxDeg - 6) * Math.PI) / 180);
+    const f = r() * Math.PI * 2;
+    const h = Math.sqrt(1 - y * y);
+    return V3(spherePoint({ x: h * Math.cos(f), y, z: h * Math.sin(f) }, 0.6));
   };
   const tints = [0xcfdcff, 0xf4f6ff, 0xfff1dc, 0xffd9b0, 0xaec6ff];
   const make = (count: number, countLow: number, size: number, name: string, map: THREE.Texture) => {

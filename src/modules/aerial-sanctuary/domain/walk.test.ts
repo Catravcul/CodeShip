@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { easeStep, step, STEP_RISE_MS, type Body, type WalkWorld } from "./walk";
+import { dropTo, easeStep, placeAt, step, STEP_RISE_MS, waterAt, type Body, type WalkWorld } from "./walk";
 
 /**
  * A water in layers, each narrower than the one over it (the rhombus' lake, D17: data/montana.ts lakeWaters): swimming
@@ -49,5 +49,28 @@ describe("la tarima de 0,18 m (E18) se sube andando, sin teletransporte", () => 
   it("nadando, o un salto mayor que un escalón, no se suaviza", () => {
     expect(easeStep(a, { ...a, y: 14.18, motion: "agua" }, 1 / 15).y).toBe(14.18);
     expect(easeStep(a, { ...a, y: 20 }, 1 / 15).y).toBe(20);
+  });
+});
+
+/**
+ * A round water (the sphere's lake, D36: data/montana.ts lakeWaters): a box whose water is only inside its ball, so
+ * swimming she never leaves the sphere, down to its bottom or out to its wall.
+ */
+describe("el agua de una bola: la mitad de abajo de la esfera (D36)", () => {
+  const R = 100;
+  const w: WalkWorld = { floors: [{ id: "borde", x0: -10, x1: 10, z0: -102, z1: -98.5, y: 0.25, area: "borde" }], solids: [], waters: [{ id: "lago", x0: -R, x1: R, z0: -R, z1: R, yBottom: -R, yTop: 0, area: "lago", ball: { x: 0, y: 0, z: 0, r: R - 0.5 } }] };
+  it("hay agua dentro de la bola y no en las esquinas de su caja", () => {
+    expect(waterAt(w, 0, -50, 0)?.id).toBe("lago");
+    expect(waterAt(w, 80, -80, 0)).toBeUndefined();
+    expect(waterAt(w, 95, -1, 95)).toBeUndefined();
+    expect(placeAt(w, 95, -1, 95)).toBeUndefined();
+  });
+  it("del borde cae al agua, y nadando hacia fuera o hacia abajo se queda dentro de la bola", () => {
+    const fell = dropTo(w, 0, 0.25, -98.9);
+    expect(fell?.motion).toBe("agua");
+    let b: Body = { x: 0, y: -40, z: 0, motion: "agua", area: "lago" };
+    for (let i = 0; i < 400; i++) b = step(w, b, { dx: 0.7, dy: -0.7, dz: 0 });
+    expect(Math.hypot(b.x, b.y, b.z)).toBeLessThanOrEqual(R - 0.5 + 1e-6);
+    expect(b.motion).toBe("agua");
   });
 });

@@ -330,6 +330,8 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 
 ## Relevo 2026-12-09 22:55 — sesión principal: plan de la tarde hecho (T40–T45)
 
+- **Seguir por aquí (2026-12-10 17:55):** [plan-2026-12-10.md](plan-2026-12-10.md) (D36–D40, T46–T48).
+
 - **Estado:** [plan-2026-12-09b.md](plan-2026-12-09b.md) entero en 🟩 (PR #98–#103); antes, los del 2026-12-09
   (PR #91–#96) y 2026-12-08 (PR #80–#89). Sin worktrees ni agentes; `integracion` limpia. Los relevos de cada tarea
   (más abajo) dicen lo que les queda.

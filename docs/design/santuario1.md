@@ -507,6 +507,52 @@ agua, donde se colocaría su mejor comida». Y D6 (2026-12-08): salen a respirar
   | --- | --- | --- |
   | ![salto](../screenshots/s1-t41-ballena-salta-orilla.jpg) | ![orcas](../screenshots/s1-t41-orcas-cima-bajo-agua.jpg) | ![ballenas](../screenshots/s1-t41-ballenas-kril-cima.jpg) |
 
+### Lista del 2026-12-10: la anaconda alrededor de los edificios-árbol, con cuerpo y cuello enteros (T47)
+
+Decisión D37 de [plan-2026-12-10.md](../plan-2026-12-10.md): «el cuerpo de la anaconda está raro: veo que sobre el agua
+se ve su cabeza y una línea que parece representar su cuerpo, y parece que se mordiera la cola; quizás es muy larga,
+entonces se puede plantear que nade alrededor de los edificios-árbol para que tenga más espacio. Cuando ha subido la
+cabeza por el globo parecía que a veces su cuello era visible y a veces no.»
+
+- **Qué pasaba**: (1) su cuerpo, 3,6 km, daba **1,8 vueltas** a su anillo (r 318 m, 2 km): se mordía la cola; (2) el mar
+  del santuario 1 es opaco, así que de ella solo se veía la franja del lomo fuera del agua, y con 16 lados iguales esa
+  franja de ~11 m quedaba en una arista de ~2 m: «una línea»; (3) el cuello se estrujaba: su marco giraba media vuelta de
+  un anillo al siguiente donde pasaba de subir a ir a nivel, el centro se le iba y volvía decenas de metros (bajo el lomo
+  «según lo a nivel que estaba»), el vaivén de la S cambiaba de lado de un punto a otro, la S tenía ~30 m de radio y el
+  giro de abajo 24 m con un cuello de ~100 m de grueso: según el momento y el ángulo se veía entero, plegado o «sin cuello».
+- **Su recorrido, alrededor de los edificios-árbol** (`RECORRIDO_ANACONDA` en `site.ts`, r **880 m**, 5,5 km): por fuera
+  de los árboles y de los dos icebergs. Entre los árboles no cabe (sus bases y troncos ocupan de 341 a 472 m bajo el agua,
+  y en esa vuelta de ~2,6 km tampoco cabría su largo), ni entre los árboles y los icebergs (desde 505 m, quillas de 40 m).
+  A 880 m su cuerpo sumergido deja **más de 30 m** a cada base, tronco e iceberg (también la deriva entera, y con «Escala
+  de interiores» 1,5) y su largo ocupa el **65 %** de la vuelta: entre cola y cabeza quedan ~2 km (`cabeHolgada`, al menos
+  un 30 % libre). **El largo no cambia** (3,6 km, 160 m de grueso: la cabeza tan ancha como la del pulpo, D26, con las
+  proporciones reales). Pruebas: `mapa.test.ts`, `anaconda.test.ts`, `s1-anaconda.test.ts`. `ANILLO_ANACONDA` (318 m)
+  queda como el agua entre casquetes y árboles que usan los marinos (T28, T41).
+- **De su círculo al globo y a la isla** por un radio libre: al globo, por el canal más ancho cuyo radio no pasa por
+  árboles ni icebergs (`holguraRadio`, margen 20 m); a dormir, por el radio libre más cercano al centro de la isla
+  (`radioLibre`: la isla mira hacia el árbol «producción»). Deja el círculo con un giro de 160 m de radio (`giroDentro`,
+  antes era una esquina en seco) y redondea el codo donde el canal tuerce hacia la boquilla.
+- **El cuerpo se ve como cuerpo** (`bajoElAgua` en `s1-anaconda.ts`): lo que de ella está bajo el agua se dibuja, visto
+  desde arriba, a la hondura de la superficie, y cuanto más agua hay en la línea de vista más toma el color y la luz del
+  mar (y su niebla): el lomo claro, los costados hundiéndose en el azul. Su dibujo es el real: **40 manchas negras** en dos
+  filas alternas por el lomo y una **fila de ocelos de centro claro** en cada costado, vientre amarillo (Reptiles of
+  Ecuador: «36–45 dark brown or black blotches», «a lateral row of light-centered ocelli on a deep olive background»;
+  `DIBUJO`). Cada anillo tiene un lado que acaba justo en la línea de flotación, así que el lomo fuera del agua es una
+  franja de ~11 m con sus manchas, que se pisa como antes. De noche se ve apenas, como el mar. Bajo el agua, como todo.
+- **El cuello, siempre igual** (`asomarse`, `s1-anaconda.ts`): el marco de cada anillo se lleva desde la cola sin giros
+  bruscos; el cuerpo va siempre a la misma distancia bajo el lomo; el lomo sube 55 m por detrás del eje de la boquilla
+  (`EJE`: así el cuerpo sube por el eje, como una serpiente que se alza con el lomo hacia atrás); la S y el giro a nivel
+  tienen al menos 130 m de radio (`DOBLEZ`), el giro de abajo 41 m (su cuerpo, por fuera, ~110); el vaivén es siempre de
+  lado; la cabeza va a nivel también en la boquilla (antes se inclinaba y asomaba los ojos). Prueba: ningún anillo se
+  pliega ni da media vuelta respecto al anterior en toda la entrada y con la cabeza en el globo (`s1-anaconda.test.ts`).
+- **Queda**: la cabeza sigue siendo la caja de la librería; al estar más lejos (880 m), desde los casquetes se ve con la
+  niebla (empieza a 250 m); en ángulos muy rasantes, lejos, el costado sumergido tiene algún punteado contra el mar; el
+  puente entre casquetes de D5 ya no existe (solo su radio de entrada cruza un canal).
+
+  | Antes: «una línea» · Después: el cuerpo bajo el agua | Alrededor de los edificios-árbol | El cuello en el globo: antes · después |
+  | --- | --- | --- |
+  | ![cuerpo](../screenshots/s1-t47-cuerpo-antes-despues.jpg) | ![arboles](../screenshots/s1-t47-alrededor-arboles.jpg) | ![cuello](../screenshots/s1-t47-cuello-antes-despues.jpg) |
+
 ### Lista del 2026-12-08: los viajes de los animales y las madres que defienden (T28)
 
 Decisiones D6 y D10 de [plan-2026-12-08.md](../plan-2026-12-08.md): «los animales marinos salen del globo (antes se

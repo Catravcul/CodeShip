@@ -518,9 +518,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 
 
-## Relevo 2026-12-10 — T47 anaconda-arboles (D37, PR #PRNUM)
+## Relevo 2026-12-10 — T47 anaconda-arboles (D37, PR #105)
 
-- **Rama / worktree:** `anaconda-arboles` en `../codeship-anaconda-arboles`, PR #PRNUM hacia `integracion`, sin fusionar.
+- **Rama / worktree:** `anaconda-arboles` en `../codeship-anaconda-arboles`, PR #105 hacia `integracion`, sin fusionar.
 - **Hecho:** recorrido `RECORRIDO_ANACONDA` (r 880 m, por fuera de árboles e icebergs; `ANILLO_ANACONDA` sigue para los
   marinos); entra al globo y a la isla por radios libres (`holguraRadio`, `radioLibre`) con giros redondos (`giroDentro`,
   codo del canal en `entrada`); cuerpo visible bajo el agua (`bajoElAgua`: profundidad de la superficie, tinte y niebla

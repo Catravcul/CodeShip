@@ -39,6 +39,11 @@ export interface Hechizo {
   readonly mundo?: EfectoMundo;
   /** T31: lo que hace en el duelo amistoso (duelo-amistoso/domain/duelo.ts `hechizo`). */
   readonly duelo?: EfectoDuelo;
+  /**
+   * T54 (D49): un hechizo **de estado**, sin límite de tiempo: lanzarlo lo activa (paga su energía y se enfría) y
+   * lanzarlo otra vez lo cancela (gratis, aunque se esté enfriando). Volar, Talla y Cambio de forma.
+   */
+  readonly estado?: true;
 }
 
 /** La reserva de energía mágica (nuestra). */
@@ -49,6 +54,11 @@ export const RESERVA = {
 
 export type NoSePuede = "no-lo-conoce" | "enfriandose" | "sin-energia";
 export type Lanzamiento = { readonly ok: true; readonly hechizo: Hechizo } | { readonly ok: false; readonly por: NoSePuede };
+/** T54: alternar un hechizo de estado: se activó (`cancelado` false) o se canceló. */
+export type Alternancia = { readonly ok: true; readonly hechizo: Hechizo; readonly cancelado: boolean } | { readonly ok: false; readonly por: NoSePuede };
+
+/** Hechizos que cambiaron de id: una partida vieja aprende el nuevo (D49: «Forma humana» pasa a «Cambio de forma»). */
+export const RENOMBRADOS: Readonly<Record<string, string>> = { "forma-humana": "cambio-de-forma" };
 
 /** Lo que se guarda en la partida. */
 export interface GrimorioGuardado {
@@ -62,6 +72,8 @@ export class Grimorio {
   private readonly sabe = new Set<string>();
   private reloj = 0;
   private readonly listoEn = new Map<string, number>();
+  /** T54: los hechizos de estado activos y su valor (la forma tomada; "" si no lleva). */
+  private readonly enEstado = new Map<string, string>();
   energia = 1;
   /**
    * D35, el grimorio magnate (Berón 2026-12-09; Cold Sanctuary: la Magnate «conoce todos los hechizos»): con él conoce
@@ -76,7 +88,10 @@ export class Grimorio {
     readonly catalogo: readonly Hechizo[],
     guardado: Partial<GrimorioGuardado> = {},
   ) {
-    for (const id of guardado.conocidos ?? []) if (this.def(id)) this.sabe.add(id);
+    for (const viejo of guardado.conocidos ?? []) {
+      const id = RENOMBRADOS[viejo] ?? viejo;
+      if (this.def(id)) this.sabe.add(id);
+    }
     if (typeof guardado.energia === "number" && Number.isFinite(guardado.energia)) this.energia = clamp01(guardado.energia);
   }
 
@@ -154,6 +169,45 @@ export class Grimorio {
     this.energia = clamp01(this.energia - h.coste);
     this.listoEn.set(id, this.reloj + h.enfriamientoS);
     return { ok: true, hechizo: h };
+  }
+
+  /**
+   * T54 (D49): un hechizo de estado se activa o se cancela. Si está activo y se pide sin valor o con el mismo, se
+   * cancela (gratis, aunque se esté enfriando o falte energía: nunca se queda una atrapada en un estado). Si no, se
+   * activa con `valor` (una forma), pagando como `lanzar`; otro valor estando activo es otro lanzamiento. Un hechizo que
+   * no es de estado se lanza sin más (`cancelado` false) y no queda activo.
+   */
+  alternar(id: string, valor?: string, partes: readonly string[] = []): Alternancia {
+    const h = this.def(id);
+    if (h?.estado && this.enEstado.has(id) && (valor === undefined || this.enEstado.get(id) === valor)) {
+      this.enEstado.delete(id);
+      return { ok: true, hechizo: h, cancelado: true };
+    }
+    const r = this.lanzar(id, partes);
+    if (!r.ok) return r;
+    if (r.hechizo.estado) this.enEstado.set(id, valor ?? "");
+    return { ok: true, hechizo: r.hechizo, cancelado: false };
+  }
+
+  /** T54: cancela un hechizo de estado (gratis); true si estaba activo. */
+  cancelar(id: string): boolean {
+    return this.enEstado.delete(id);
+  }
+
+  /** T54: ¿está activo este hechizo de estado? */
+  activo(id: string): boolean {
+    return this.enEstado.has(id);
+  }
+
+  /** T54: el valor con que está activo (la forma tomada), si lo lleva. */
+  valor(id: string): string | undefined {
+    const v = this.enEstado.get(id);
+    return v ? v : undefined;
+  }
+
+  /** T54: los hechizos de estado activos, en el orden del catálogo. */
+  get activos(): Hechizo[] {
+    return this.catalogo.filter((h) => this.enEstado.has(h.id));
   }
 
   snapshot(): GrimorioGuardado {

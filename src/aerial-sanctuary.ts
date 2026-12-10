@@ -4,7 +4,7 @@ import { ACTION_REACH_M } from "@core/spacing";
 import { moveJoystick } from "@core/realism";
 import { BOARD_DAYS_PER_REAL_S } from "@core/board-time";
 import { buildLayout, islandOf, roomDoor, type IslandDef, type IslandId, type LiftDef, type MachineDef } from "@modules/aerial-sanctuary/data/layout";
-import { placeAt, step, waterAt, type Body } from "@modules/aerial-sanctuary/domain/walk";
+import { easeStep, placeAt, step, waterAt, type Body } from "@modules/aerial-sanctuary/domain/walk";
 import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
 import { nearestPoint, shortestWay, type WayPoint } from "@modules/aerial-sanctuary/domain/route";
 import { cabHeight, liftPhase, liftSeconds } from "@modules/aerial-sanctuary/domain/lift";
@@ -38,7 +38,7 @@ import { beatsFor } from "@modules/aerial-sanctuary/domain/station-beat";
 import { handHover, handStart, handStep, handTap, type HandControl, type HandState } from "@modules/aerial-sanctuary/domain/hand-flight";
 import { HAND } from "@modules/aerial-sanctuary/data/facts";
 import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
-import { HOLLOW, NAVE, SPECIAL_FLOOR, ceilingAt, dropLimit, flightWorld, isHallLake } from "@modules/aerial-sanctuary/data/montana";
+import { HOLLOW, NAVE, SPECIAL_FLOOR, ceilingAt, dropLimit, flightWorld, inHallScene, isHallLake } from "@modules/aerial-sanctuary/data/montana";
 import { ACCELERATE_X, GRAVITY_CONTROL, GravityControl, gravWorld, type Field } from "@modules/aerial-sanctuary/domain/gravity-control";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
@@ -167,7 +167,7 @@ const inside = new THREE.Group();
 inside.name = "dentro";
 inside.visible = false;
 scene.add(outside, inside);
-const inHall = (x: number, z: number) => Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z)) < NAVE.half + 60;
+const inHall = inHallScene;
 const s1Waters = new Set(L.hollow.s1.world.waters.map((w) => w.id));
 const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0));
 const floorsIn = L.world.floors.filter((f) => inHall(f.x0, f.z0) && !L.hollow.s1Floors.has(f.id));
@@ -1902,7 +1902,10 @@ function moveToward(p: { x: number; y: number; z: number }, d: number): boolean 
 function frameRoute(dt: number, m: Extract<Mode, { kind: "ruta" }>): void {
   const target = m.pts[m.i]!;
   const before = { x: body.x, y: body.y, z: body.z };
+  const prev = body;
   const there = moveToward(target, (body.motion === "agua" ? SWIM_MS : WALK_MS) * dt);
+  // Onto a tarima (0,18 m, E18) she steps up, not teleports: her height follows at STEP_RISE_MS.
+  body = easeStep(prev, body, dt);
   walk.stride += Math.hypot(body.x - before.x, body.z - before.z) * 3;
   m.still = Math.hypot(body.x - before.x, body.y - before.y, body.z - before.z) < 1e-4 ? m.still + dt : 0;
   if (!there && m.still > 1.5) {
@@ -2020,6 +2023,7 @@ function frameFree(dt: number): void {
   const mv = walker.move();
   const before = body;
   body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
+  if (!walk.falling && !walk.climbing && walk.jumpClock < 0) body = easeStep(before, body, dt);
   // With the control on, pushing against a wall she cannot step onto: onto the wall (gravedad-s3.md).
   if (grav.on && (mv.forward || mv.right) && body.motion === "gravedad" && !walk.falling && Math.hypot(body.x - before.x, body.z - before.z) < 0.3 * WALK_MS * dt) {
     const dx = -Math.sin(yaw) * mv.forward + Math.cos(yaw) * mv.right;

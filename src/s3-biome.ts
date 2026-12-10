@@ -21,7 +21,7 @@ import type { AreaDef } from "@modules/aerial-sanctuary/data/layout";
 import type { WayPoint } from "@modules/aerial-sanctuary/domain/route";
 import { heightAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { MOUNTAIN, beltAt } from "@modules/aerial-sanctuary/data/bioma-island";
-import { inHollow } from "@modules/aerial-sanctuary/data/montana";
+import { inHallScene, inHollow } from "@modules/aerial-sanctuary/data/montana";
 import { CENSUS_BOARD } from "@modules/aerial-sanctuary/data/campus-fixtures";
 import { PUPA_AREA, pupaOfArea, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { maestrosPlan } from "@modules/aerial-sanctuary/data/maestros";
@@ -198,7 +198,8 @@ export class S3Biome {
       this.view.update(t, this.real.poses(), cover, undefined, camera.position);
     }
     // The maestros, the hall's only giant insects (D7): their day goes on wherever she is; drawn where she is.
-    this.maestros.update(dt, hour, diaDelReloj(boardDays), camera.position, body, inside);
+    // The maestros are drawn with the scene she sees: the hall also from its tunnels (not only over its floor).
+    this.maestros.update(dt, hour, diaDelReloj(boardDays), camera.position, body, inHallScene(body.x, body.z));
     const by = (q: { x: number; y: number; z: number } | undefined, r: number) => !!q && Math.hypot(body.x - q.x, body.z - q.z) < r && Math.abs(body.y - q.y) < 1;
     // The hall's hangs on the wall over the insectaries: read from a step farther.
     this.at = this.working ? "" : onStage && by(this.board, 2.4) ? "fuera" : inside && by(this.hallBoard, 3.2) ? "nave" : "";

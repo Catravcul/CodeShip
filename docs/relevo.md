@@ -518,6 +518,23 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Procesos:** ninguno corriendo.
 
 
+## Relevo 2026-12-10 — T47 anaconda-arboles (D37, PR #PRNUM)
+
+- **Rama / worktree:** `anaconda-arboles` en `../codeship-anaconda-arboles`, PR #PRNUM hacia `integracion`, sin fusionar.
+- **Hecho:** recorrido `RECORRIDO_ANACONDA` (r 880 m, por fuera de árboles e icebergs; `ANILLO_ANACONDA` sigue para los
+  marinos); entra al globo y a la isla por radios libres (`holguraRadio`, `radioLibre`) con giros redondos (`giroDentro`,
+  codo del canal en `entrada`); cuerpo visible bajo el agua (`bajoElAgua`: profundidad de la superficie, tinte y niebla
+  del mar; dibujo real `DIBUJO` en el sombreador; un lado del anillo en la línea de flotación, `LADO_GRADOS`); cuello sin
+  pliegues (marcos llevados desde la cola, centro a distancia fija bajo el lomo, `EJE`, `DOBLEZ`, `CURVA`, vaivén de lado
+  fijo, cabeza a nivel bajo la esfera). Detalle: [santuario1.md](design/santuario1.md) (lista del 2026-12-10).
+- **Sueltos:** a 880 m la niebla (250–1 400 m) la apaga vista desde los casquetes; punteado leve en el costado sumergido
+  lejos y rasante; tarda hasta ~5 min en llegar al canal o a la isla; la cabeza sigue siendo la caja de la librería; en
+  vivo, a las 12 el huevo del pulpo puede estar en el globo y entonces ella espera fuera (correcto, D28).
+- **Cómo seguir:** `npx vitest run src/modules/sanctuary-one src/adapters/three/s1-anaconda.test.ts`. En vivo:
+  `codeshipS1.pulpo.k = 1.2`, `setHour(12)` y adelantarla con `codeshipS1.anacondaVista.update(0.2, t, 12, [], false)` en
+  bucle hasta `estado === "asomada"`; `lomoAhora[700]` da un punto de su lomo para poner la cámara.
+- **Procesos:** ninguno corriendo (vite de 5224 parado).
+
 ## Relevo 2026-12-09 — T41 marinos-orillas (D29, PR #102)
 
 - **Rama / worktree:** `marinos-orillas` en `../codeship-marinos-orillas`, PR #102 hacia `integracion`, sin fusionar.

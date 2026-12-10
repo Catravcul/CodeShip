@@ -90,8 +90,20 @@ export const CAP_RING: Readonly<Record<string, { readonly rot: number; readonly 
  * (no cap and no tree base in it), m. T40 (D30: her body under the water, 160 m thick): 4 m wider and 4 m further out
  * (it was r 314, 40 wide), so that her body, 43 m wide at the depth of the ice, the land and the trees' hulls (3 m), runs
  * between the caps' plates (out to 295,3 m) and the trees' bases (from 341,1 m) without touching them (mapa.test.ts).
+ * Since T47 she swims out round the trees (`RECORRIDO_ANACONDA`); this ring is the free water the sea animals use.
  */
 export const ANILLO_ANACONDA = { x: 0, z: 0, r: 318, ancho: 44 } as const;
+/**
+ * The anaconda's way since T47 (Berón 2026-12-10, D37: «parece que se mordiera la cola; quizás es muy larga, entonces se
+ * puede plantear que nade alrededor de los edificios-árbol para que tenga más espacio»): a circle out beyond the
+ * tree-buildings and the two icebergs. Her body (3,6 km, 160 m thick) did not fit on `ANILLO_ANACONDA` (2 km round: 1,8
+ * laps of her); between the trees (r 341–472 m under the water) it would not either, nor between the trees and the
+ * icebergs (from 505 m, keels 40 m deep). Out here: under the water she clears every tree base and trunk and both
+ * icebergs by 30 m or more (her inner side, ~70 m from her line at the icebergs' keel, from 810 m), and her 3,6 km take
+ * 65 % of the 5,5 km round, so her tail stays ~2 km behind her head (`cabeHolgada`). `ANILLO_ANACONDA` stays as the
+ * water between the caps and the trees (the sea animals' channels, T28 and T41). Ours (mapa.test.ts).
+ */
+export const RECORRIDO_ANACONDA = { x: 0, z: 0, r: 880 } as const;
 /**
  * A tree's base at sea (Berón 2026-11-21, ours): square like its trunk (Berón 2026-11-22: «las bases de los edificios
  * árbol no deben ser circulares»), 10 m to walk round the trunk, and its hull's depth under the deck, m.

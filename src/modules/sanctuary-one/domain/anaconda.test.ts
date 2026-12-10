@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ADULTA,
   CERCA_GLOBO,
+  DIBUJO,
   JORNADA_ANACONDA,
   LOMO,
   REPOSO,
@@ -9,7 +10,12 @@ import {
   aOrilla,
   asomaHasta,
   asomarse,
+  cabeHolgada,
   entrada,
+  giroDentro,
+  holguraRadio,
+  HOLGURA_COLA,
+  radioLibre,
   escalaAnaconda,
   grosorEn,
   llevar,
@@ -243,3 +249,116 @@ describe("el cuerpo sumergido, con unos centímetros del lomo fuera: se ve, se p
     expect(llevar({ x: 101, z: 40 }, antes, despues, 10)).toEqual({ x: 0, z: 0 });
   });
 });
+
+describe("su recorrido alrededor de los edificios-árbol (T47, D37: «parece que se mordiera la cola… que nade alrededor de los edificios-árbol para que tenga más espacio»)", () => {
+  const t = tamanoAnaconda(ESC);
+
+  it("su dibujo es el real (Reptiles of Ecuador: 36–45 manchas dorsales y una fila de ocelos de centro claro en cada flanco)", () => {
+    expect(DIBUJO.manchas).toBeGreaterThanOrEqual(36);
+    expect(DIBUJO.manchas).toBeLessThanOrEqual(45);
+    expect(DIBUJO.fuente).toMatch(/reptilesofecuador/);
+  });
+
+  it("su largo cabe holgado en la vuelta: entre su cola y su cabeza queda al menos un 30 % del círculo", () => {
+    expect(HOLGURA_COLA).toBeGreaterThanOrEqual(0.3);
+    // Her old ring (r 318 m, ~2 km) took 1,8 laps of her: she bit her tail.
+    expect(t.largo / (2 * Math.PI * 318)).toBeGreaterThan(1.7);
+    expect(cabeHolgada(t.largo, 318)).toBe(false);
+    expect(cabeHolgada(t.largo, 880)).toBe(true);
+    expect(cabeHolgada(1000, (1000 / (1 - HOLGURA_COLA) / (2 * Math.PI)) * 0.99)).toBe(false);
+  });
+
+  it("de su recorrido a la isla o al globo va por un radio libre: la holgura entre su camino y cada obstáculo (círculos)", () => {
+    const ring = { x: 0, z: 0, r: 880 };
+    const obs = [{ x: 400, z: 0, r: 50 }];
+    // Straight through it at angle 0; 100 m to the side at angle asin(100/400).
+    expect(holguraRadio(0, ring, 250, obs)).toBeLessThan(0);
+    expect(holguraRadio(Math.asin(100 / 400), ring, 250, obs)).toBeCloseTo(50, 1);
+    // Only the stretch from `desde` out to the ring counts: an obstacle inside it is no obstacle.
+    expect(holguraRadio(0, ring, 500, [{ x: 400, z: 0, r: 50 }])).toBeGreaterThan(49);
+    expect(holguraRadio(0, ring, 250, [])).toBe(Infinity);
+  });
+
+  it("elige el radio libre más cercano a su meta, con su margen; si no hay ninguno, ninguno", () => {
+    const ring = { x: 0, z: 0, r: 880 };
+    const obs = [{ x: 400, z: 0, r: 50 }];
+    const a = radioLibre(0, ring, 250, obs, 30)!;
+    expect(holguraRadio(a, ring, 250, obs)).toBeGreaterThanOrEqual(30);
+    expect(Math.abs(a)).toBeLessThan(Math.asin(85 / 400));
+    expect(Math.abs(a)).toBeGreaterThan(Math.asin(75 / 400));
+    expect(radioLibre(1, ring, 250, obs, 30)).toBeCloseTo(1, 6);
+    expect(radioLibre(0, ring, 250, [{ x: 0, z: 0, r: 2000 }], 30)).toBeUndefined();
+  });
+});
+
+describe("deja su círculo sin esquinas (T47: de lado en su círculo a entrar por un radio había un giro en seco, y su cuerpo de 160 m se doblaba sobre sí)", () => {
+  const ring = { x: 0, z: 0, r: 880 };
+  const rho = 160;
+  const d = giroDentro(ring.r, rho);
+  const radioCurva = (pts: readonly { x: number; z: number }[], i: number): number => {
+    const a = pts[i - 4]!;
+    const b = pts[i]!;
+    const c = pts[i + 4]!;
+    const ab = Math.hypot(b.x - a.x, b.z - a.z);
+    const bc = Math.hypot(c.x - b.x, c.z - b.z);
+    const ca = Math.hypot(a.x - c.x, a.z - c.z);
+    const cruz = Math.abs((b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x));
+    return cruz < 1e-9 ? Infinity : (ab * bc * ca) / (2 * cruz);
+  };
+  const comprueba = (pts: readonly { x: number; y: number; z: number }[], a: number) => {
+    // It starts on her circle, where she is when she turns (δ before the radius she goes in by), heading along it.
+    expect(Math.hypot(pts[0]!.x - ring.r * Math.cos(a - d), pts[0]!.z - ring.r * Math.sin(a - d))).toBeLessThan(1e-6);
+    const t0 = { x: pts[1]!.x - pts[0]!.x, z: pts[1]!.z - pts[0]!.z };
+    expect(Math.abs(t0.x * Math.cos(a - d) + t0.z * Math.sin(a - d)) / Math.hypot(t0.x, t0.z)).toBeLessThan(0.05);
+    for (let i = 1; i < pts.length; i++) expect(Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.y - pts[i - 1]!.y, pts[i]!.z - pts[i - 1]!.z)).toBeLessThan(2.01);
+    // Never sharper than the turn's radius while at the surface.
+    const llano = pts.filter((p) => p.y < AGUA + LOMO + 0.01);
+    for (let i = 4; i < llano.length - 4; i++) expect(radioCurva(llano, i), String(i)).toBeGreaterThan(rho * 0.9);
+  };
+
+  it("al globo: un arco de su radio de giro desde su círculo hasta el radio del canal, y por él", () => {
+    expect(d).toBeCloseTo(Math.asin(rho / (ring.r - rho)), 9);
+    const pts = asomarse(0.4, ring, { x: 0, z: 0 }, AGUA + LOMO, 344, 100, 2, 60, 96, rho);
+    comprueba(pts, 0.4);
+    expect(pts[pts.length - 1]!.y).toBeCloseTo(344, 0);
+  });
+
+  it("también donde el radio del canal tuerce hacia la boquilla (el globo no está justo en el centro de su círculo)", () => {
+    const pts = asomarse(0.4, ring, { x: 25, z: -20 }, AGUA + LOMO, 344, 100, 2, 200, 96, rho);
+    comprueba(pts, 0.4);
+  });
+
+  it("a la orilla de la isla, igual", () => {
+    const enTierra = (x: number, z: number) => Math.hypot(x, z) < 290;
+    const pts = aOrilla(0.4, ring, enTierra, AGUA + LOMO, 0, 40, 100, 2, rho);
+    comprueba(pts, 0.4);
+    const fin = pts[pts.length - 1]!;
+    expect(Math.hypot(fin.x, fin.z)).toBeLessThan(290);
+  });
+});
+
+describe("el cuello nunca se dobla más cerrado que su giro (T47, D37: «a veces su cuello era visible y a veces no»: el arco de la S medía ~31 m de radio y el cuello, ~50 m de grueso, se plegaba)", () => {
+  it("en el globo de 560 m, de la superficie a la cabeza: ningún tramo con un radio de curva menor que el giro de abajo o el de la cabeza", () => {
+    const curva = 96;
+    const cabeza = 100;
+    const pts = asomarse(0.4, { x: 0, z: 0, r: 880 }, { x: 0, z: 0 }, AGUA + LOMO, 369, cabeza, 2, curva / 0.8 + 1, curva, 160);
+    const subida = pts.filter((p) => p.y > 1);
+    let min = Infinity;
+    for (let i = 5; i < subida.length - 5; i++) {
+      const a = subida[i - 5]!;
+      const b = subida[i]!;
+      const c = subida[i + 5]!;
+      const ab = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+      const bc = Math.hypot(c.x - b.x, c.y - b.y, c.z - b.z);
+      const ca = Math.hypot(a.x - c.x, a.y - c.y, a.z - c.z);
+      const s = (ab + bc + ca) / 2;
+      const area = Math.sqrt(Math.max(0, s * (s - ab) * (s - bc) * (s - ca)));
+      if (area > 1e-6) min = Math.min(min, (ab * bc * ca) / (4 * area));
+    }
+    expect(min).toBeGreaterThan(Math.min(curva, cabeza * 0.9) * 0.85);
+    // Still an S: it bows back over the nozzle before bending forward.
+    const u = (p: { x: number; z: number }) => -(p.x * Math.cos(0.4) + p.z * Math.sin(0.4));
+    expect(Math.min(...subida.filter((p) => p.y > 120 && p.y < 300).map(u))).toBeLessThan(-15);
+  });
+});
+

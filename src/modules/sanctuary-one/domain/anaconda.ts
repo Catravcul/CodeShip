@@ -19,7 +19,10 @@
  * algo»; D30: «el cuerpo de la anaconda se debe mantener sumergido, con solo centímetros sobre el agua, de modo que deja
  * ver su cuerpo y pasar sobre él o montarlo»): one tenant in the globe at a time (`puedeEntrar`), her head level in it
  * (`asomarse`), asleep at night with her head on the island's shore (`aOrilla`), and her body under the water but for
- * the top of her back (`LOMO`), which is a floor one walks and rides on (`lomoPisos`, `llevar`).
+ * the top of her back (`LOMO`), which is a floor one walks and rides on (`lomoPisos`, `llevar`). T47 (Berón 2026-12-10,
+ * D37: «parece que se mordiera la cola… que nade alrededor de los edificios-árbol»): her way round the trees, with room
+ * between her tail and her head (`cabeHolgada`), in and out of it along clear radii without corners (`holguraRadio`,
+ * `radioLibre`, `giroDentro`), her neck rearing without folds (`asomarse`: `eje`, `doblez`) and her real pattern (`DIBUJO`).
  */
 import { CABEZA_ANCHO, cabezaRel, grosorEn, grosorRel } from "@modules/fauna/data/morfologia/anaconda";
 
@@ -75,6 +78,17 @@ export function asomaHasta(hueco: number, escala: number): number {
   while (u < 1 && grosorEn(u + 0.001) * t.grosor <= hueco) u += 0.001;
   return u * t.largo;
 }
+
+/**
+ * Her pattern (T47, D37: her body must read as a body, not «una línea»): real, Reptiles of Ecuador: «the dorsal
+ * coloration consists of 36–45 dark brown or black blotches» and «a lateral row of light-centered ocelli on a deep
+ * olive background color»; a yellowish belly (ADW). Here 40 blotches along her back, in two alternate rows either side of
+ * her spine, and between them the ocelli down each flank; ours: their shapes, as fractions of the gap between blotches.
+ */
+export const DIBUJO = {
+  manchas: 40,
+  fuente: "Arteaga et al., Reptiles of Ecuador: Eunectes murinus, https://www.reptilesofecuador.com/eunectes_murinus.html (36–45 manchas dorsales negras o pardo oscuro; una fila lateral de ocelos de centro claro sobre verde oliva); ADW (vientre amarillento)",
+} as const;
 
 // ——— Who has the globe (D27, D28) ———
 
@@ -167,6 +181,77 @@ export interface P3 {
 /** A point of her ring at angle a (rad), at height y. */
 export const enAnillo = (a: number, ring: { x: number; z: number; r: number }, y: number): P3 => ({ x: ring.x + Math.cos(a) * ring.r, y, z: ring.z + Math.sin(a) * ring.r });
 
+// ——— Round the tree-buildings (T47) ———
+
+/**
+ * T47 (Berón 2026-12-10, D37: «parece que se mordiera la cola; quizás es muy larga, entonces se puede plantear que nade
+ * alrededor de los edificios-árbol para que tenga más espacio»): how much of her circle stays free between her tail and
+ * her head, at least (ours: a third of it, so from anywhere one sees a gap, never a closed ring).
+ */
+export const HOLGURA_COLA = 0.3;
+/** Whether she, `largo` m long, fits on a circle of radius `r` with `HOLGURA_COLA` of it free. */
+export const cabeHolgada = (largo: number, r: number): boolean => largo <= (1 - HOLGURA_COLA) * 2 * Math.PI * r;
+
+/** Something in her way under the water, as a circle (its reach plus her half-width at its depth), m. */
+export interface Obstaculo {
+  readonly x: number;
+  readonly z: number;
+  readonly r: number;
+}
+
+/**
+ * How clear the stretch of her ring's radius at angle `a` is, from `desde` m from the ring's centre out to the ring:
+ * the least distance from that stretch to the edge of each obstacle (negative: she would go through it), m.
+ */
+export function holguraRadio(a: number, ring: { x: number; z: number; r: number }, desde: number, obs: readonly Obstaculo[]): number {
+  const ux = Math.cos(a);
+  const uz = Math.sin(a);
+  let m = Infinity;
+  for (const o of obs) {
+    const dx = o.x - ring.x;
+    const dz = o.z - ring.z;
+    const along = Math.max(desde, Math.min(ring.r, dx * ux + dz * uz));
+    m = Math.min(m, Math.hypot(dx - ux * along, dz - uz * along) - o.r);
+  }
+  return m;
+}
+
+/** The angle nearest to `meta` (rad) whose radius is clear by `margen` m (`holguraRadio`); none if there is none. */
+export function radioLibre(meta: number, ring: { x: number; z: number; r: number }, desde: number, obs: readonly Obstaculo[], margen: number): number | undefined {
+  const paso = Math.PI / 720;
+  for (let k = 0; k <= 720; k++)
+    for (const s of k === 0 ? [1] : [1, -1]) {
+      const a = meta + s * k * paso;
+      if (holguraRadio(a, ring, desde, obs) >= margen) return a;
+    }
+  return undefined;
+}
+
+/**
+ * Leaving her circle for one of its radii without a corner (T47: she turned in at a right angle, and her body, 160 m
+ * thick, folded over itself there): how far before the radius (rad) she starts turning in, on a turn of radius `rho`
+ * that touches her circle (radius `r`) and the radius.
+ */
+export const giroDentro = (r: number, rho: number): number => Math.asin(Math.min(1, rho / Math.max(rho + 1e-9, r - rho)));
+
+/**
+ * That turn (she swims anticlockwise, so it turns her left, in): from her circle at `a − giroDentro` to the radius at
+ * angle `a`, heading in along it, a point about every metre. With `rho` 0, her circle's point at `a`.
+ */
+function giroAlRadio(a: number, ring: { x: number; z: number; r: number }, y: number, rho: number): P3[] {
+  if (rho <= 0) return [enAnillo(a, ring, y)];
+  const d = giroDentro(ring.r, rho);
+  const c = { x: ring.x + Math.cos(a - d) * (ring.r - rho), z: ring.z + Math.sin(a - d) * (ring.r - rho) };
+  // From the circle's point (straight out from c, at angle a − d) round to the radius (at angle a + π/2 from c).
+  const ini = a - d;
+  const fin = a + Math.PI / 2;
+  const n = Math.max(2, Math.ceil((fin - ini) * rho));
+  return Array.from({ length: n + 1 }, (_, k) => {
+    const t = ini + ((fin - ini) * k) / n;
+    return { x: c.x + Math.cos(t) * rho, y, z: c.z + Math.sin(t) * rho };
+  });
+}
+
 /** Points every `paso` m along a polyline (the first and the last kept). */
 function remuestrea(pts: readonly P3[], paso: number): P3[] {
   const out: P3[] = [pts[0]!];
@@ -197,17 +282,42 @@ function remuestrea(pts: readonly P3[], paso: number): P3[] {
  * She comes out backing down the same way (snakes back out of holes; her body follows the same path), so her body never
  * has to pass itself in the nozzle. Points every `paso` m.
  */
-export function entrada(a: number, ring: { x: number; z: number; r: number }, g: { x: number; z: number }, y: number, alto: number, paso: number, curva = 24, adentro?: number): P3[] {
-  const r0 = enAnillo(a, ring, y);
-  const pts: P3[] = [r0];
+export function entrada(a: number, ring: { x: number; z: number; r: number }, g: { x: number; z: number }, y: number, alto: number, paso: number, curva = 24, adentro?: number, giro = 0): P3[] {
+  const pts: P3[] = giroAlRadio(a, ring, y, giro);
+  const r0 = pts[pts.length - 1]!;
   const from = adentro === undefined ? r0 : enAnillo(a, { ...ring, r: adentro }, y);
-  if (adentro !== undefined) pts.push(from);
   const ux = g.x - from.x;
   const uz = g.z - from.z;
   const n = Math.hypot(ux, uz) || 1;
-  const c = Math.min(curva, Math.max(4, (alto - y) / 2), n * 0.8);
-  for (let k = 0; k <= 12; k++) {
-    const t = (Math.PI / 2) * (k / 12);
+  const c = Math.min(curva, Math.max(4, alto - y), n * 0.8);
+  if (adentro !== undefined) {
+    // Where the channel's radius turns for the nozzle (the globe is not quite at the ring's centre): round, with her
+    // turn's radius if there is room for it (T47: a corner there folded her body too).
+    const d1x = from.x - r0.x;
+    const d1z = from.z - r0.z;
+    const l1 = Math.hypot(d1x, d1z);
+    const giroEsq = (Math.acos(Math.max(-1, Math.min(1, l1 > 1e-9 ? (d1x * ux + d1z * uz) / (l1 * n) : 1))));
+    if (giro > 0 && giroEsq > 1e-3 && l1 > 1e-9) {
+      const tg = Math.min(giro * Math.tan(giroEsq / 2), 0.9 * Math.min(l1, n - c));
+      const rho = tg / Math.tan(giroEsq / 2);
+      const p0 = { x: from.x - (d1x / l1) * tg, z: from.z - (d1z / l1) * tg };
+      // The arc's centre: rho to the side she turns to, square to the way in.
+      const lado = Math.sign(d1x * uz - d1z * ux) || 1;
+      const cx = p0.x - (d1z / l1) * rho * lado;
+      const cz = p0.z + (d1x / l1) * rho * lado;
+      const t0 = Math.atan2(p0.z - cz, p0.x - cx);
+      const m = Math.max(2, Math.ceil(giroEsq * rho));
+      pts.push({ x: p0.x, y, z: p0.z });
+      for (let k = 1; k <= m; k++) {
+        const t = t0 + lado * giroEsq * (k / m);
+        pts.push({ x: cx + Math.cos(t) * rho, y, z: cz + Math.sin(t) * rho });
+      }
+    } else pts.push(from);
+  }
+  // (A point every metre or so: a coarser polyline has corners that turn her body's rings by fits and starts.)
+  const nc = Math.max(12, Math.ceil(c * 1.6));
+  for (let k = 0; k <= nc; k++) {
+    const t = (Math.PI / 2) * (k / nc);
     const back = c * (1 - Math.sin(t));
     pts.push({ x: g.x - (ux / n) * back, y: y + c * (1 - Math.cos(t)), z: g.z - (uz / n) * back });
   }
@@ -225,30 +335,42 @@ export function anilloDesde(a: number, ring: { x: number; z: number; r: number }
  * Her head into the globe, level, like a dancing snake (T40, D28: «no debe mirar para arriba sino al frente, se podría
  * poner como una serpiente que baila»): from the ring at angle `a` (down a channel to `adentro`) to the nozzle and up its axis (`entrada`), her neck
  * raised in an S (it bows back, then bends forward) and her head level at `alto` (the sphere's centre), `cabeza` m of
- * it straight ahead, the way she came. The points are the line of the top of her back, every `paso` m.
+ * it straight ahead, the way she came. The points are the line of the top of her back, every `paso` m. `curva`: the radius
+ * of the turn up under the nozzle; `giro`: the radius of her turn in from her circle (`giroAlRadio`); `eje`: how far
+ * behind the nozzle's axis the line of her back rises (T47: her body is under her back, so where she rears up her back
+ * faces the way she came and her body is in front of it: with `eje` about her half-thickness, her body rises on the axis);
+ * `doblez`: the least radius of her neck's bends (the S and the bend to level): her body's far side is twice her
+ * half-thickness inside them, so they must be wider than her thickness or her body folds there.
  */
-export function asomarse(a: number, ring: { x: number; z: number; r: number }, g: { x: number; z: number }, y: number, alto: number, cabeza: number, paso: number, adentro?: number): P3[] {
+export function asomarse(a: number, ring: { x: number; z: number; r: number }, g: { x: number; z: number }, y: number, alto: number, cabeza: number, paso: number, adentro?: number, curva = 24, giro = 0, eje = 0, doblez = 0): P3[] {
   const r0 = adentro === undefined ? enAnillo(a, ring, y) : enAnillo(a, { ...ring, r: adentro }, y);
-  const n = Math.hypot(g.x - r0.x, g.z - r0.z) || 1;
-  const ux = (g.x - r0.x) / n;
-  const uz = (g.z - r0.z) / n;
+  const n0 = Math.hypot(g.x - r0.x, g.z - r0.z) || 1;
+  const ux = (g.x - r0.x) / n0;
+  const uz = (g.z - r0.z) / n0;
+  // Her back rises `eje` m behind the nozzle's axis (the way she came), so that her body, under it, rises on the axis.
+  const e = { x: g.x - ux * eje, z: g.z - uz * eje };
   // The forward bend (a quarter turn of radius `rb`) and, under it, the S's backward bow (`atras` m deep).
   // (Wider than her neck is thick, so her body bends without pinching.)
-  const rb = cabeza * 0.9;
-  const atras = rb * 0.35;
+  const rb = Math.max(cabeza * 0.9, doblez);
   const hBend = alto - rb;
-  const hBow = Math.max(y + 2 * rb, hBend - 3 * rb);
-  const up = entrada(a, ring, g, y, hBow, paso, 24, adentro);
+  // The bow starts right over the turn up from the water (T47: it started 2 `rb` up, which in the 560 m sphere left it
+  // ~100 m to bow 31 m back in, a curve of ~30 m radius where her neck is ~50 m thick: it folded).
+  const hBow = Math.max(y + curva + 2, hBend - 3 * rb);
+  // As deep as a curve no tighter than the forward bend allows: (1 − cos) shape, its sharpest at its ends, H²/(2π²·depth).
+  const atras = Math.min(cabeza * 0.9 * 0.35, (hBend - hBow) ** 2 / (2 * Math.PI ** 2 * rb));
+  const up = entrada(a, ring, e, y, hBow, paso, curva, adentro, giro);
   const pts: P3[] = [...up];
-  const at = (f: number, h: number): P3 => ({ x: g.x + ux * f, y: h, z: g.z + uz * f });
-  // The bow: back and up to the bend (a half sine, so it leaves and joins the axis smoothly).
-  for (let k = 1; k <= 24; k++) {
-    const t = k / 24;
-    pts.push(at(-atras * Math.sin(Math.PI * t), hBow + (hBend - hBow) * t));
+  const at = (f: number, h: number): P3 => ({ x: e.x + ux * f, y: h, z: e.z + uz * f });
+  // The bow: back and up to the bend, leaving and joining the axis along it (no corner).
+  const nb = Math.max(32, Math.ceil(hBend - hBow));
+  for (let k = 1; k <= nb; k++) {
+    const t = k / nb;
+    pts.push(at((-atras * (1 - Math.cos(2 * Math.PI * t))) / 2, hBow + (hBend - hBow) * t));
   }
   // The forward bend to level, then the head straight ahead.
-  for (let k = 1; k <= 16; k++) {
-    const th = (Math.PI / 2) * (k / 16);
+  const nf = Math.max(16, Math.ceil(rb * 1.6));
+  for (let k = 1; k <= nf; k++) {
+    const th = (Math.PI / 2) * (k / nf);
     pts.push(at(rb * (1 - Math.cos(th)), hBend + rb * Math.sin(th)));
   }
   pts.push(at(rb + cabeza + paso, alto));
@@ -261,7 +383,7 @@ export function asomarse(a: number, ring: { x: number; z: number; r: number }, g
  * climbs onto the shore and her head lies level on it: the top of her back `suelo + alto` (the land's top and her head's
  * height), `cabeza` m of it on the land. The line of the top of her back, every `paso` m.
  */
-export function aOrilla(a: number, ring: { x: number; z: number; r: number }, enTierra: (x: number, z: number) => boolean, y: number, suelo: number, alto: number, cabeza: number, paso: number): P3[] {
+export function aOrilla(a: number, ring: { x: number; z: number; r: number }, enTierra: (x: number, z: number) => boolean, y: number, suelo: number, alto: number, cabeza: number, paso: number, giro = 0): P3[] {
   const r0 = enAnillo(a, ring, y);
   const ux = -Math.cos(a);
   const uz = -Math.sin(a);
@@ -271,7 +393,10 @@ export function aOrilla(a: number, ring: { x: number; z: number; r: number }, en
   const top = suelo + alto;
   // Up onto the shore over half a head (a smooth step), then level.
   const sube = cabeza * 0.5;
-  const pts: P3[] = [r0, at(Math.max(0, d - sube), y)];
+  // (In from her circle by her turn, `giro`, first.)
+  const vuelta = giroAlRadio(a, ring, y, giro);
+  const ya = ring.r - Math.hypot(vuelta[vuelta.length - 1]!.x - ring.x, vuelta[vuelta.length - 1]!.z - ring.z);
+  const pts: P3[] = [...vuelta, at(Math.max(ya, d - sube), y)];
   for (let k = 1; k <= 16; k++) {
     const t = k / 16;
     pts.push(at(d - sube + sube * t, y + (top - y) * (t * t * (3 - 2 * t))));

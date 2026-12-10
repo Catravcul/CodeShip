@@ -69,6 +69,7 @@ export class DueloGrupo {
         presagio: Math.max(...es.map((e) => e.magia.presagio)),
         escudo: Math.max(...es.map((e) => e.magia.escudo)),
         esquiva: Math.max(...es.map((e) => e.magia.esquiva)),
+        manos: Math.max(...es.map((e) => e.magia.manos)),
       },
     };
   }
@@ -144,7 +145,7 @@ export class DueloGrupo {
   }
 
   /**
-   * T31: un hechizo en el duelo con el grupo. El presagio, el escudo y el esquivar los siguientes valen contra todos;
+   * T31: un hechizo en el duelo con el grupo. El presagio, el escudo, Seis manos (T48) y el esquivar los siguientes valen contra todos;
    * esquivar con un ataque en el aire aparta el que llega antes (y lo que llega con él); el aliento llena la energía
    * compartida (una vez); la calma, el vínculo y la descarga van a uno: el elegido o el que más lo necesita.
    */
@@ -153,7 +154,7 @@ export class DueloGrupo {
     const vivos = this.miembros.filter((m) => !m.resultado);
     let r: Resolucion | undefined;
     let ultimo: Resolucion | undefined;
-    if (ef === "presagio" || ef === "escudo") for (const m of vivos) r = m.hechizo(ef, nombre);
+    if (ef === "presagio" || ef === "escudo" || ef === "manos") for (const m of vivos) r = m.hechizo(ef, nombre);
     else if (ef === "esquiva") {
       const ats = this.ataques;
       if (!ats.length) for (const m of vivos) r = m.hechizo(ef, nombre);

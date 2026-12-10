@@ -8,7 +8,7 @@ import { leaveFor, whereAt, type Shift, type Whereabouts } from "@modules/aerial
 import { BOARD_HOURS_PER_REAL_S } from "@core/board-time";
 import { CubeFigure } from "./interior/figure";
 import { FarFigure } from "./figura-lejana";
-import { GRAVITY_CONTROL } from "@modules/aerial-sanctuary/domain/gravity-control";
+import { VUELO } from "@modules/aerial-sanctuary/domain/vuelo-libre";
 import { textSign } from "./interior/sign";
 import type { Actor } from "./s3-stage";
 
@@ -23,10 +23,10 @@ const WALK_MS = 1.4;
 /**
  * Between two carpet stations of the hollow mountain they fly by themselves, and very fast (Berón ronda 5: «los
  * humanos en este sanctuary1 pueden volar y muy rápido de modo que lo hacen en lugar de usar las alfombras»): her
- * gravity control's gear x6 (domain/gravity-control.ts, ficción), with the shared flying pose (CubeFigure.fly). The
+ * flight.s gear x6 (domain/vuelo-libre.ts, ficción), with the shared flying pose (CubeFigure.fly). The
  * carpets stay for her.
  */
-const FLY_MS = GRAVITY_CONTROL.flyMs * 6;
+const FLY_MS = VUELO.flyMs * 6;
 type WayStep = { x: number; y: number; z: number; fly?: boolean };
 /** The way points as steps: a step from one carpet pad to the next is flown. */
 const stepsOf = (way: readonly WayPoint[]): WayStep[] => way.map((p, i) => ({ x: p.x, y: p.y, z: p.z, ...(p.carpet && way[i - 1]?.carpet ? { fly: true } : {}) }));

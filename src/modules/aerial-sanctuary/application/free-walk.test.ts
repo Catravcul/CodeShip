@@ -94,6 +94,19 @@ describe("andar, correr, saltar, trepar y caer: lo mismo en cada nivel con grave
     expect(w.climbed.length).toBe(1);
   });
 
+  it("con «Seis manos» (T48) trepa más alto y más deprisa: la caja de 4 m, en la mitad de tiempo", () => {
+    const alto: WalkWorld = { ...W, solids: [{ x0: -2, x1: 2, z0: -6, z1: -4, y0: 0, y1: 4 }] };
+    const w = new FreeWalk(() => alto, { walk: 1.6, swim: 2.2 });
+    const b = at(0, 0, -3.4);
+    expect(w.climbAhead(b, 0)).toBeUndefined();
+    expect(w.startClimb(b, 0)).toBe(false);
+    const manos = { maxM: 5.2, rapidez: 2 };
+    expect(w.climbAhead(b, 0, manos.maxM)?.y).toBe(4);
+    expect(w.startClimb(b, 0, manos)).toBe(true);
+    const c = run(w, b, CLIMB_S / 2 + 0.06, { forward: 0, right: 0, yaw: 0, pitch: 0, run: false });
+    expect(c.y).toBeCloseTo(4, 5);
+  });
+
   it("del borde de un piso cae al suelo, y no si la caída pasa de su límite", () => {
     const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
     const edge = at(29.9, 12, 0, "piso");

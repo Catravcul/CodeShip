@@ -264,6 +264,44 @@ describe("los hechizos en el duelo (T31, D10: «los hechizos deben tener efecto�
     expect(d.estado.energia).toBeGreaterThan(e);
   });
 
+  it("seis manos (D39): los brazos de luz bloquean solos los tres siguientes y a la vez juegan con ella", () => {
+    const a = new DueloAmistoso(gatito);
+    const d = new DueloAmistoso(gatito);
+    expect(d.hechizo("manos", "Seis manos")).toMatchObject({ como: "hechizo", efecto: "manos" });
+    expect(d.estado.magia.manos).toBe(3);
+    // El zarpazo llega sin respuesta: lo bloquean los brazos, y además juegan (descarga más que bloquear a secas).
+    hastaAviso(a);
+    hastaAviso(d);
+    a.actuar("bloquear");
+    for (let i = 0; i < 60 && d.ataque; i++) d.tick(0.05);
+    expect(d.ultimo?.como).toBe("bloqueado");
+    expect(d.estado.magia.manos).toBe(2);
+    expect(d.estado.tension).toBeLessThan(a.estado.tension);
+    // Con un ataque en el aire, ella acaricia a la vez: los brazos bloquean el que viene.
+    hastaAviso(d);
+    expect(d.ataque).toBeDefined();
+    expect(d.actuar("caricia").como).toBe("caricia");
+    expect(d.ataque).toBeUndefined();
+    expect(d.estado.magia.manos).toBe(1);
+    // Sin brazos, con un ataque en el aire, no se puede acariciar.
+    const b = new DueloAmistoso(gatito);
+    hastaAviso(b);
+    expect(b.actuar("caricia").como).toBe("ahora-no");
+  });
+
+  it("seis manos con un ataque en el aire: lo bloquean ya (el hechizo que solo se esquiva, lo esquivan)", () => {
+    const d = new DueloAmistoso(gatito);
+    hastaAviso(d);
+    d.hechizo("manos");
+    expect(d.ultimo?.como).toBe("bloqueado");
+    expect(d.ataque).toBeUndefined();
+    expect(d.estado.magia.manos).toBe(2);
+    hastaAviso(d);
+    expect(d.ataque?.def.id).toBe("chispa");
+    for (let i = 0; i < 60 && d.ataque; i++) d.tick(0.05);
+    expect(d.ultimo?.como).toBe("esquivado");
+  });
+
   it("no se gana solo con hechizos: hace falta jugar (repetidos valen la mitad cada vez)", () => {
     const d = new DueloAmistoso(gatito);
     for (let i = 0; i < 12; i++) d.hechizo("vinculo");

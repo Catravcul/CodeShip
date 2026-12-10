@@ -829,3 +829,14 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `flyKeys(up, down)`, `vuelo`, `grimorio.manos`, `grimorio.sueloEn(x, z, y)`; en el 1 `codeshipS1.grimorio`, `vuelo`,
   `flyKeys`; PX-52 (`EXPERIENCIA_SIN_REGISTRO=1 node tools/experiencia/run.mjs PX-52` tras `npx vite build`).
 - **Procesos:** ninguno corriendo (vite 5225 parado).
+
+## Relevo 2026-12-10 — T49 abeja-185 (D41, PR #107)
+
+- **Rama / worktree:** `abeja-185` en `../codeship-abeja-185`, PR #107 hacia `integracion`, sin fusionar.
+- **Hecho:** la abeja en su forma humana mide 1,85 m: `TALLA_ABEJA_HUMANA` = `TALLA_HUMANA` (`magia/domain/talla.ts`, la
+  de `TALLA_PUESTO`). Textos sin «pequeña». PX-51 comprueba 1,85 m (1/1 en local, sin registrar). Captura
+  `docs/screenshots/s3t49-abeja-185-junto-maestro.png` (puesto 1, junto al avispón y la entrenadora).
+- **Cambios mínimos fuera de lo mío:** `inventario.test.ts` (nombre de §7b), `s3-bioma.mjs`, `presupuestos.mjs`,
+  `santuario3-estructura.md`.
+- **Pendiente:** nada de T49. Las capturas de T44 en `pupa-abeja.md` siguen enseñando 1,5 m (marcadas así).
+- **Procesos:** ninguno corriendo (vite 5226 parado).

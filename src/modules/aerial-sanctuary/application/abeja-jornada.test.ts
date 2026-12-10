@@ -45,7 +45,7 @@ function corre(J: JornadaAbeja, h0: number, h1: number, dia = 0, dt = 0.25, segH
 }
 
 describe("la jornada de la abeja hechicera (D34, T44)", () => {
-  it("al cargar una partida, ya está donde le toca: en la clase, en su forma humana pequeña, en su sitio del aula", () => {
+  it("al cargar una partida, ya está donde le toca: en la clase, en su forma humana, en su sitio del aula", () => {
     const J = new JornadaAbeja(mundo());
     const s = J.paso(0.1, A, 16.5, 0);
     expect(s.forma).toBe("humana");

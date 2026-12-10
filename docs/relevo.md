@@ -867,9 +867,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   tras `npx vite build`).
 - **Procesos:** ninguno corriendo (vite 5228 parado).
 
-## Relevo 2026-12-10 — T46 esfera-s3 (D36, PR #PRNUM)
+## Relevo 2026-12-10 — T46 esfera-s3 (D36, PR #111)
 
-- **Rama / worktree:** `esfera-s3` en `../codeship-esfera-s3`, PR #PRNUM hacia `integracion`, sin fusionar (lleva
+- **Rama / worktree:** `esfera-s3` en `../codeship-esfera-s3`, PR #111 hacia `integracion`, sin fusionar (lleva
   fusionada `integracion` con T47 y T48).
 - **Hecho:** la nave del 3 es una **esfera de 1025 m de radio** (el de las puntas del rombo: cabe entero, sus esquinas a
   927 m), centrada en la superficie del lago. Para T50–T52: `data/esfera.ts` `ESFERA` (`centre`, `r`, `waterY`),

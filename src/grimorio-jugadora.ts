@@ -286,15 +286,17 @@ export class GrimorioJugadora {
       estado: (id) => ({ fraccion: this.g.fraccion(id), falta: this.g.falta(id), listo: !this.g.porQueNo(id) }),
       energia: () => this.g.energia,
       lanzar: (id) => void this.lanzar(id),
+      // T55: los de estado, encendidos en su botón mientras duran (crecida; volando).
+      activo: (id) => (id === TALLA.id ? this.objetivo !== 1 : id === "volar" ? this.e.volar?.accion() === "aterrizar" : false),
       abierto: (on) =>
         this.e.say(
           on
             ? this.g.magnate
-              ? `Grimorio magnate: los ${this.g.conocidos.length} hechizos que existen, a la derecha (◀ ▶ pasan la página)`
+              ? `Grimorio magnate: los ${this.g.conocidos.length} hechizos que existen, a mano; los filtros los agrupan`
               : this.g.conocidos.length
-                ? "Grimorio: tus hechizos, a la derecha"
+                ? "Hechizos: tus hechizos, a mano («Mover» vuelve a los joysticks)"
                 : "Grimorio vacío: aún no conoces hechizos"
-            : "Mando: vuelven tus botones",
+            : "Mover: vuelven los joysticks",
           2.5,
         ),
     };
@@ -309,7 +311,7 @@ export class GrimorioJugadora {
     return {
       ...this.pad(),
       lanzar: (id) => void this.lanzarEnDuelo(id, aplicar),
-      abierto: (on) => this.e.say(on ? "Grimorio: tus hechizos también juegan (ves venir, escudo, esquivar, calma…)" : "Mando: vuelven tus respuestas", 2),
+      abierto: (on) => this.e.say(on ? "Grimorio: tus hechizos también juegan (ves venir, escudo, esquivar, calma…)" : "Mover: vuelven tus respuestas", 2),
     };
   }
 

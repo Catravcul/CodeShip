@@ -2,10 +2,12 @@
 // «Volar» from the grimorio takes her off the floor by herself and closes the grimorio; in the air A held climbs, X held
 // goes down, the «Moverse» stick carries her, ZR «Posarse» lands her (no gravity change, no walls to walk on: D40); on
 // land, inside the mountain, the elementals are cast (D38: no rule of the sea) and the rock rests on the floor, not
-// through it; «Seis manos» gives her four arms of light, seen, and lets her climb higher (D39). Captures in the report.
+// through it; «Seis manos» gives her four arms of light, seen, and lets her climb higher (D39). T55 (D50): the spells
+// mode hides the sticks and fills the pad's area with the spells and their filters; a state spell (Volar) is lit while
+// it lasts and a tap puts it out. Captures in the report.
 
 const S = (letter) => `.switch-pad [data-letter="${letter}"]`;
-const spell = (name) => `.switch-pad .ap-btn[aria-label^="Hechizo «${name}»"]`;
+const spell = (name) => `.switch-pad .hz-btn[aria-label^="Hechizo «${name}»"]`;
 const pad = (p) =>
   p.evaluate(() => Object.fromEntries(["A", "X", "ZR", "B"].map((k) => [k, document.querySelector(`.switch-pad [data-letter="${k}"]`)?.getAttribute("aria-label") ?? ""])));
 const state = (p) => p.evaluate(() => ({ body: window.codeshipS3.body, flying: window.codeshipS3.vuelo.flying, grimorio: document.body.classList.contains("in-grimorio") }));
@@ -17,16 +19,28 @@ async function capture(j, label, title) {
   j.check(`${title}: ningún botón se solapa con otro`, over.length === 0, over.slice(0, 4).join("; "));
 }
 
-/** Opens the grimorio (its switch between the sticks) and taps a spell; the grimorio is closed again if it stays open. */
+/** To the spells mode (T55: the switch between the sticks) and taps a spell; back to moving if the mode stays. */
 async function cast(j, name) {
   const p = j.page;
-  if (!(await p.evaluate(() => document.body.classList.contains("in-grimorio")))) await j.tap(".ap-toggle", "Grimorio");
+  if (!(await p.evaluate(() => document.body.classList.contains("in-grimorio")))) await j.tap(".ap-toggle", "Hechizos");
   const ok = await j.tap(spell(name), `Hechizo «${name}»`);
   await p.waitForTimeout(150);
   const said = await p.evaluate(() => document.querySelector(".cab-toast")?.textContent ?? "");
-  if (await p.evaluate(() => document.body.classList.contains("in-grimorio"))) await j.tap(".ap-toggle", "Cerrar el grimorio");
+  if (await p.evaluate(() => document.body.classList.contains("in-grimorio"))) await j.tap(".ap-toggle", "Mover");
   return ok ? said : "";
 }
+
+/** What the spells mode shows (T55): the sticks and rings seen, the spells, the filters and which is on. */
+const modo = (p) =>
+  p.evaluate(() => ({
+    on: document.body.classList.contains("in-grimorio"),
+    sticks: [...document.querySelectorAll(".vstick")].filter((e) => e.checkVisibility()).length,
+    rings: [...document.querySelectorAll(".switch-pad .ap-btn")].filter((e) => e.checkVisibility()).length,
+    spells: [...document.querySelectorAll(".switch-pad .hz-btn[data-v]")].filter((e) => e.checkVisibility()).map((e) => ({ id: e.dataset.v, on: e.classList.contains("on"), pressed: e.getAttribute("aria-pressed") })),
+    filters: [...document.querySelectorAll(".switch-pad .hz-f")].filter((e) => e.checkVisibility()).map((e) => e.dataset.v),
+    filtro: document.querySelector(".switch-pad .hz-f.on")?.dataset.v ?? "",
+    toggle: document.querySelector(".ap-toggle")?.textContent ?? "",
+  }));
 
 export async function hechizos(j) {
   const p = j.page;
@@ -134,4 +148,35 @@ export async function hechizos(j) {
   j.check("«Seis manos»: le salen cuatro brazos de luz, a la vista, y trepa hasta 5,2 m (antes 2,6) el doble de rápido", m.visibles && m.activo?.brazos === 4 && m.trepa?.maxM > 5 && m.trepa?.rapidez === 2, JSON.stringify(m));
   await p.waitForTimeout(4500);
   await capture(j, "seis-manos", "«Seis manos» con sus brazos de luz");
+
+  // ── T55 (D50): the spells at hand. The switch goes to «Hechizos»: the sticks and the rings hide, the spells fill the
+  // pad's area with their filters; «Estado» shows Talla and Volar; Volar is lit while she flies and a tap puts it out.
+  await j.setup("recupera la energía", () => window.codeshipS3.grimorio.recargar());
+  await j.tap(".ap-toggle", "Hechizos");
+  await p.waitForTimeout(300);
+  let m5 = await modo(p);
+  j.check(
+    "«Hechizos» oculta los joysticks y los botones del mando y llena su sitio con los hechizos (todos los que conoce, a mano), con sus filtros",
+    m5.on && m5.sticks === 0 && m5.rings === 0 && m5.spells.length >= 5 && m5.filters.includes("estado") && m5.filtro === "todos" && /Mover/.test(m5.toggle),
+    JSON.stringify(m5),
+  );
+  await capture(j, "modo-hechizos", "El modo «hechizos»");
+  await j.tap('.switch-pad .hz-f[data-v="estado"]', "Filtro «Estado»");
+  m5 = await modo(p);
+  j.check("el filtro «Estado» deja solo los de estado (Talla, Volar)", m5.filtro === "estado" && m5.spells.length >= 2 && m5.spells.every((x) => ["talla", "volar", "forma-humana", "cambio-de-forma"].includes(x.id)), JSON.stringify(m5.spells));
+  await j.tap(spell("Volar"), "Hechizo «Volar»");
+  await p.waitForTimeout(1800);
+  if (!(await p.evaluate(() => document.body.classList.contains("in-grimorio")))) await j.tap(".ap-toggle", "Hechizos");
+  await p.waitForTimeout(300);
+  m5 = await modo(p);
+  const volar = m5.spells.find((x) => x.id === "volar");
+  j.check("volando, «Volar» se ve encendido en su botón", (await state(p)).flying && volar?.on && volar.pressed === "true", JSON.stringify(volar));
+  await capture(j, "volar-encendido", "«Volar» encendido");
+  await j.tap(spell("Volar"), "Hechizo «Volar» (apagar)");
+  for (let i = 0; i < 40 && (await state(p)).flying; i++) await p.waitForTimeout(400);
+  m5 = await modo(p);
+  j.check("pulsarlo otra vez lo apaga: se posa y el botón se apaga", !(await state(p)).flying && !m5.spells.find((x) => x.id === "volar")?.on, JSON.stringify(m5.spells));
+  await j.tap(".ap-toggle", "Mover");
+  m5 = await modo(p);
+  j.check("«Mover» devuelve los joysticks y el mando", !m5.on && m5.sticks >= 2 && m5.rings >= 16, JSON.stringify({ sticks: m5.sticks, rings: m5.rings }));
 }

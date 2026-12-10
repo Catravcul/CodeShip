@@ -46,6 +46,28 @@ export const SPELL_ICON: Readonly<Record<string, string>> = {
   cernirse: svg('<ellipse cx="12" cy="8" rx="5" ry="2.5"/><path d="M4 15c2-2 4 2 6 0M14 15c2-2 4 2 6 0M7 19c2-2 4 2 6 0"/>'),
   /** A drop and a cross (care). */
   uncion: svg('<path d="M12 3s5 6 5 10a5 5 0 0 1-10 0c0-4 5-10 5-10z"/><path d="M12 11v5M9.5 13.5h5"/>'),
+  // T55 (D50: the spells at hand, each one told apart at a glance): the six powerful ones of sanctuary 1 and the four
+  // elementals, which had the star.
+  /** Paw prints going away (the wolf's trail). */
+  rastro: svg('<circle cx="6" cy="18" r="1.6"/><circle cx="10" cy="13" r="1.6"/><circle cx="14" cy="9" r="1.6"/><circle cx="18" cy="4.5" r="1.6"/><path d="M4 21h4M16 7.5l1-1"/>'),
+  /** A nose over a snow line, smelling what is below. */
+  "olfato-del-oso": svg('<path d="M5 9a7 5 0 0 1 14 0c0 2-2 3-4 3H9c-2 0-4-1-4-3z"/><circle cx="10" cy="9" r="1"/><circle cx="14" cy="9" r="1"/><path d="M3 16h18M7 19.5h2M12 19.5h2M17 19.5h1"/>'),
+  /** Whiskers round a muzzle. */
+  "bigotes-de-morsa": svg('<circle cx="12" cy="10" r="3.5"/><path d="M8.5 11L2 9M8.5 12.5L2 14M15.5 11L22 9M15.5 12.5L22 14M10 13.5l-1 7M14 13.5l1 7"/>'),
+  /** A whale's song: sound waves going far. */
+  "canto-lejano": svg('<path d="M3 13c2-4 6-5 9-3l2 2-2 2c-3 2-7 1-9-1z"/><path d="M16 8c2 1 2 7 0 8M19 5c3 2 3 12 0 14"/>'),
+  /** A howling head under the moon. */
+  "aullido-de-la-manada": svg('<circle cx="18" cy="5" r="2.5"/><path d="M4 21l3-8 2-6 2 3 4-2-1 4 2 2-5 1-2 6"/>'),
+  /** Echo rings from a dot. */
+  "eco-de-orca": svg('<circle cx="5" cy="12" r="2"/><path d="M9 8a6 6 0 0 1 0 8M13 5a10 10 0 0 1 0 14M17 3a13 13 0 0 1 0 18"/>'),
+  /** A flame. */
+  fuego: svg('<path d="M12 2c4 5 7 8 7 13a7 7 0 0 1-14 0c0-3 2-5 3-7 1 2 2 3 4 3-1-3-1-6 0-9z"/><path d="M12 21a3 3 0 0 1-3-3c0-2 3-4 3-6 1 2 3 4 3 6a3 3 0 0 1-3 3z"/>'),
+  /** A drop and the rain under it. */
+  agua: svg('<path d="M12 2s5 6 5 9.5a5 5 0 0 1-10 0C7 8 12 2 12 2z"/><path d="M6 18l-1 3M12 18l-1 3M18 18l-1 3"/>'),
+  /** A whirlwind. */
+  aire: svg('<path d="M3 5h15M5 9h12M7 13h9M9 17h6M11 21h2"/>'),
+  /** A rock resting on the ground. */
+  tierra: svg('<path d="M5 17l2-8 5-4 6 3 2 9z"/><path d="M9 9l3 3 4-2M2 21h20"/>'),
 };
 
 /** A spell's icon (a star for one with no drawing). */

@@ -13,8 +13,8 @@ import { HechizoEfectos } from "./hechizo-efecto";
  * drawn as what she is at the moment (D34, T44: «puede transformarse en su forma humana pequeña»): at her size, the
  * morphology library's worker of Apis cerana (fauna/data/morfologia), her gesture showing what she does (asleep on her
  * comb, clinging to her trunk, dancing, flying, with her basket when she carries loads); in the classes and the
- * floors, the same bee as an insect-human (fauna/data/morfologia/insecto-humano.ts, as the maestros) at her small human
- * height, walking, pointing or listening. While she casts her spell of human form, its ring of light rises round her
+ * floors, the same bee as an insect-human (fauna/data/morfologia/insecto-humano.ts, as the maestros) at the maestros'
+ * human height (1,85 m, D41), walking, pointing or listening. While she casts her spell of human form, its ring of light rises round her
  * (hechizo-efecto.ts) and she shrinks or grows.
  */
 const EU = new THREE.Euler();

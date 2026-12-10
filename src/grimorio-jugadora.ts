@@ -1,15 +1,23 @@
 import type * as THREE from "three";
 import { Grimorio, NO_SE_PUEDE, ritmoDelCuerpo, type Hechizo } from "@modules/magia/domain/grimorio";
-import { HECHIZOS, TALLA } from "@modules/magia/data/hechizos";
+import { CAMBIO_DE_FORMA, HECHIZOS, TALLA, VOLAR } from "@modules/magia/data/hechizos";
+import { FORMAS, nombreDeForma } from "@modules/magia/data/formas";
+import { HUMANA, alElegirForma, opcionesDeForma, type OpcionForma } from "@modules/magia/domain/formas";
+import { SPECS } from "@modules/fauna/data/morfologia/insectos-nave";
+import { RASGOS_HUMANOS } from "@modules/fauna/data/morfologia/rasgos-forma";
+import { DOMENICA_LOOK } from "@modules/sanctuary-one/data/looks";
 import { AIRE_FUENTE, EFECTO_DUELO_TEXTO, EfectosActivos, aireA, revelados, type Cuida, type EfectoDuelo, type Ser } from "@modules/magia/domain/efectos";
 import type { Lanzador, Mar } from "@modules/magia/domain/elementales";
-import type { AccionVolar } from "@modules/magia/domain/vuelo";
+import { alPulsarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { HechizoEfectos, colorHechizo } from "./adapters/three/hechizo-efecto";
 import { BrazosDeLuz } from "./adapters/three/brazos-de-luz";
 import { HechizoMarcas } from "./adapters/three/hechizo-marcas";
 import { ElementalesVista } from "./adapters/three/elementales";
-import type { PadGrimorio } from "./ui/game-pad";
+import { GamePad, type PadGrimorio } from "./ui/game-pad";
+import { marcarActivos } from "./ui/spell-icons";
+import { SelectorFormas } from "./ui/selector-formas";
+import { FormaFigura, rasgosDeLook } from "./adapters/three/forma-figura";
 
 /**
  * EL GRIMORIO DE LA JUGADORA en un santuario (T23 y T31; docs/design/grimorio.md): sus hechizos (magia/domain/grimorio.ts),
@@ -20,8 +28,16 @@ import type { PadGrimorio } from "./ui/game-pad";
  * lanzarlo otra vez o, sola, al entrar en un área humana), los **elementales** (en cualquier sitio, D38), **volar** (T48,
  * D40: un vuelo sencillo, sin cambio de gravedad) y los **brazos de luz** de «Seis manos» (T48, D39: trepa más alto y
  * más deprisa). Su energía mágica se recupera al ritmo que deja su cuerpo (lo saciada que está). Ficción.
+ *
+ * T54 (D49): **Volar, Talla y Cambio de forma son hechizos de estado**, sin límite de tiempo: se activan al lanzarlos y
+ * se cancelan pulsándolos otra vez (grimorio.ts `alternar`); el grimorio los marca activos (✓ en su nombre y un disco
+ * verde en su icono). Volar no se apaga al tocar el suelo ni bajo el agua (vuelo.ts `alPulsarVolar`). El Cambio de forma
+ * abre un selector (ui/selector-formas.ts) con la humana y los 17 insectos de la nave; en forma de insecto conserva su
+ * pelo, su cara y su ropa (adapters/three/forma-figura.ts).
  */
 export const GRANDE = 2.5;
+/** T54: sus ojos en forma de insecto (de su largo), por los de su forma humana. */
+const OJO_INSECTO = 0.5;
 /** Su estatura, m (la figura de Doménica). */
 const ALTO_M = 1.6;
 
@@ -70,6 +86,31 @@ export interface GrimorioEntorno {
   readonly sinVuelo?: string;
   /** T45 (D35): ¿el grimorio magnate está puesto (el ajuste de la portada)? Se mira cada fotograma. */
   magnate?(): boolean;
+  /**
+   * T54 (D49): dónde se dibuja ella (su `rig` y su figura humana de siempre), para el Cambio de forma; sin él, aquí no
+   * cambia de forma (las naves: cada sala es su escena).
+   */
+  figura?: { readonly rig: THREE.Object3D; readonly humana: THREE.Object3D };
+  /** T54: dónde está su cuerpo: en el suelo, en el agua o en el aire (el gesto de su forma de insecto). */
+  cuerpoEn?(): "suelo" | "agua" | "aire";
+}
+
+/**
+ * T54: lo que el mando puede pedir del grimorio además de `PadGrimorio` (para T55, que los pone a mano en el mando;
+ * docs/design/grimorio.md §API para el mando): cuáles están activos y, para el Cambio de forma, sus opciones y elegir una.
+ */
+export interface PadGrimorioEstado extends PadGrimorio {
+  estado(id: string): { readonly fraccion: number; readonly falta: number; readonly listo: boolean; readonly activo: boolean };
+  /** ¿Es un hechizo de estado (se activa y se cancela)? */
+  deEstado(id: string): boolean;
+  /** ¿Está activo ahora? */
+  activo(id: string): boolean;
+  /** Los ids de los activos, en el orden del catálogo. */
+  activos(): readonly string[];
+  /** Las opciones de un hechizo con selector (el Cambio de forma: sus formas), o undefined si no lo tiene. */
+  opciones(id: string): readonly OpcionForma[] | undefined;
+  /** Elige una opción (una forma): la natural cancela el hechizo. */
+  elegir(id: string, opcion: string): void;
 }
 
 const pct = (v: number) => `${Math.round(v * 100)} %`;
@@ -96,6 +137,11 @@ export class GrimorioJugadora {
   private visto: { s: Ser & { d: number }; col: number }[] = [];
   private miraSeres = 0;
   private pies = { x: 0, y: 0, z: 0 };
+  /** T54: su forma (la humana o la de un insecto, con sus rasgos) y el selector del Cambio de forma. */
+  private formaFig: FormaFigura | undefined;
+  private selector: SelectorFormas | undefined;
+  private rapidez = 0;
+  private readonly esActivo = (id: string) => this.g.activo(id);
 
   constructor(
     scene: THREE.Object3D,
@@ -108,6 +154,30 @@ export class GrimorioJugadora {
     this.marcas = new HechizoMarcas(scene);
     this.elementales = new ElementalesVista(scene);
     this.brazos = new BrazosDeLuz(scene, colorHechizo("seis-manos"));
+    if (e.figura) this.formaFig = new FormaFigura(e.figura.rig, e.figura.humana, rasgosDeLook("domenica", DOMENICA_LOOK));
+  }
+
+  /** T54 (D49): ¿el hechizo «Volar» está activo? (vuela, o anda o nada con él: A la vuelve a subir). */
+  get vuela(): boolean {
+    return this.g.activo(VOLAR.id);
+  }
+
+  /** T54: la forma que tiene ahora (`humana`, la suya, o la de un insecto de la nave). */
+  get forma(): string {
+    return this.g.valor(CAMBIO_DE_FORMA.id) ?? HUMANA;
+  }
+
+  /**
+   * T54: lo que se baja su vista en la forma que tiene (1 en la humana; un insecto de su largo tiene los ojos a la mitad
+   * de su altura): la cámara (primera y tercera persona) mira desde ahí.
+   */
+  get ojo(): number {
+    return this.forma === HUMANA ? 1 : OJO_INSECTO;
+  }
+
+  /** T54: las formas del selector (la humana, la suya, primero), marcada la de ahora. */
+  opcionesForma(): OpcionForma[] {
+    return opcionesDeForma(HUMANA, this.g.valor(CAMBIO_DE_FORMA.id), FORMAS);
   }
 
   /** T48 (D39): con «Seis manos», hasta dónde y cuánto más deprisa trepa (para `FreeWalk.startClimb`); sin él, nada. */
@@ -132,12 +202,10 @@ export class GrimorioJugadora {
     }
     const h = this.g.def(id);
     if (!h) return false;
-    if (id === TALLA.id && this.objetivo === 1 && this.e.estrecho(ALTO_M * GRANDE + 0.3)) {
-      this.e.say(`«${h.nombre}»: aquí no cabes a la talla de los insectos (un área humana o algo encima); sal a un sitio abierto`, 4);
-      return false;
-    }
     if (h.mundo?.tipo === "elemental") return this.elemental(h);
     if (h.mundo?.tipo === "volar") return this.volar(h);
+    if (h.mundo?.tipo === "talla") return this.tallaHechizo(h);
+    if (h.mundo?.tipo === "forma") return this.abrirFormas(h);
     const r = this.g.lanzar(id);
     if (!r.ok) {
       this.e.say(`«${h.nombre}»: ${NO_SE_PUEDE[r.por]}${r.por === "enfriandose" ? ` (${Math.ceil(this.g.falta(id))} s)` : ""}`, 2.5);
@@ -154,12 +222,6 @@ export class GrimorioJugadora {
     const m = h.mundo;
     const N = `«${h.nombre}»`;
     if (!m) return `${N}: ${h.efecto}`;
-    if (m.tipo === "talla") {
-      this.objetivo = this.objetivo === 1 ? GRANDE : 1;
-      return this.objetivo > 1 ? `${N}: creces a la talla de los insectos (×${coma(GRANDE, 1)}, unos ${(ALTO_M * GRANDE).toFixed(0)} m)` : `${N}: vuelves a tu tamaño`;
-    }
-    // T44: el hechizo con que los insectos gigantes toman la forma humana; ella ya la tiene.
-    if (m.tipo === "forma") return `${N}: ya tienes forma humana; es el hechizo con que los insectos gigantes toman la tuya para entrar en los pisos`;
     this.activos.poner(h.id, m);
     if (m.tipo === "revelar") {
       this.miraSeres = 0;
@@ -226,9 +288,17 @@ export class GrimorioJugadora {
     return true;
   }
 
+  /** Dice por qué no se puede lanzar. */
+  private no(h: Hechizo, por: keyof typeof NO_SE_PUEDE): false {
+    this.e.say(`«${h.nombre}»: ${NO_SE_PUEDE[por]}${por === "enfriandose" ? ` (${Math.ceil(this.g.falta(h.id))} s)` : ""}`, 2.5);
+    return false;
+  }
+
   /**
-   * T45 (D35), T48 (D40): volar. Despegar paga su energía y se enfría; posarse no cuesta nada (que nunca se quede en el
-   * aire sin energía para bajar).
+   * T45 (D35), T48 (D40), T54 (D49): volar, un hechizo de estado. Activarlo despega (paga su energía y se enfría);
+   * mientras está activo, tocar el suelo o el agua no la posa (la escena: `VueloInput.posar` solo con ZR «Al suelo» o al
+   * cancelarlo). Pulsarlo otra vez lo cancela, gratis: si vuela, baja hasta posarse (nunca se queda en el aire sin
+   * energía para bajar).
    */
   private volar(h: Hechizo): boolean {
     const v = this.e.volar;
@@ -236,28 +306,107 @@ export class GrimorioJugadora {
       this.e.say(`«${h.nombre}»: ${this.e.sinVuelo ?? "aquí no se vuela"}`, 3);
       return false;
     }
-    const a = v.accion();
-    if (a === "despegar") {
-      const por = this.g.porQueNo(h.id);
-      if (por) {
-        this.e.say(`«${h.nombre}»: ${NO_SE_PUEDE[por]}${por === "enfriandose" ? ` (${Math.ceil(this.g.falta(h.id))} s)` : ""}`, 2.5);
+    const p = alPulsarVolar({ activo: this.g.activo(h.id), volando: v.accion() === "aterrizar" });
+    if (p.hechizo === "cancelar") {
+      this.g.cancelar(h.id);
+      if (p.escena) v.hacer(p.escena);
+      this.empezar(h.id, h.duracionS);
+      this.e.say(p.escena ? `«${h.nombre}»: cancelado; bajas hasta posarte` : `«${h.nombre}»: cancelado; A vuelve a saltar`, 3);
+      this.refrescar();
+      return true;
+    }
+    const por = this.g.porQueNo(h.id);
+    if (por) return this.no(h, por);
+    if (v.accion() === "despegar") {
+      const no = v.hacer("despegar");
+      if (no) {
+        this.e.say(`«${h.nombre}»: ${no}`, 3);
         return false;
       }
     }
-    const no = v.hacer(a);
-    if (no) {
-      this.e.say(`«${h.nombre}»: ${no}`, 3);
+    this.g.alternar(h.id);
+    this.empezar(h.id, h.duracionS);
+    this.e.say(`«${h.nombre}»: activo hasta que lo canceles (púlsalo otra vez en el grimorio). A sube, X baja; tocar el suelo o el agua no te posa; ZR «Al suelo» te deja andar o nadar y A te vuelve a subir`, 5);
+    this.refrescar();
+    return true;
+  }
+
+  /**
+   * T54 (D49): la talla, un hechizo de estado: activo, crece a la de los insectos medianos (×`GRANDE`) donde cabe;
+   * pulsarlo otra vez lo cancela y vuelve a su tamaño. En un área humana su hechizo se cancela solo (`frame`).
+   */
+  private tallaHechizo(h: Hechizo): boolean {
+    if (this.g.activo(h.id)) {
+      this.g.cancelar(h.id);
+      this.objetivo = 1;
+      this.empezar(h.id, h.duracionS);
+      this.e.say(`«${h.nombre}»: cancelado; vuelves a tu tamaño`, 3);
+      this.refrescar();
+      return true;
+    }
+    if (this.e.estrecho(ALTO_M * GRANDE + 0.3)) {
+      this.e.say(`«${h.nombre}»: aquí no cabes a la talla de los insectos (un área humana o algo encima); sal a un sitio abierto`, 4);
       return false;
     }
-    if (a === "despegar") this.g.lanzar(h.id);
+    const r = this.g.alternar(h.id);
+    if (!r.ok) return this.no(h, r.por);
+    this.objetivo = GRANDE;
     this.empezar(h.id, h.duracionS);
-    this.e.say(
-      a === "despegar"
-        ? `«${h.nombre}»: en vuelo. A sube, X baja, el joystick te lleva; ZR (o tocar el suelo) te posa`
-        : `«${h.nombre}»: bajas hasta posarte`,
-      4,
-    );
+    this.e.say(`«${h.nombre}»: creces a la talla de los insectos (×${coma(GRANDE, 1)}, unos ${(ALTO_M * GRANDE).toFixed(0)} m) hasta que lo canceles (púlsalo otra vez)`, 4);
+    this.refrescar();
     return true;
+  }
+
+  /** T54 (D49): el Cambio de forma abre su selector con las formas posibles (la suya, humana, primero). */
+  private abrirFormas(h: Hechizo): boolean {
+    if (!this.formaFig) {
+      this.e.say(`«${h.nombre}»: aquí tu forma no cambia (en las naves cada sala es su propia escena)`, 3);
+      return false;
+    }
+    const sel = (this.selector ??= new SelectorFormas());
+    const activo = this.g.activo(h.id);
+    sel.abrir(
+      h.nombre,
+      activo ? `Ahora: ${nombreDeForma(this.forma)}. «Humana» cancela el hechizo y vuelves a tu forma.` : `Tomas la forma elegida y conservas ${RASGOS_HUMANOS.join(", ")}. Sin límite de tiempo: «Humana» lo cancela.`,
+      this.opcionesForma(),
+      (id) => muestraDeForma(id),
+      (id) => void this.elegirForma(id),
+    );
+    this.e.say(`«${h.nombre}»: elige una forma (arriba)`, 2.5);
+    return true;
+  }
+
+  /** T54: elige una forma (del selector o del mando, T55): la humana cancela el hechizo. True si cambió. */
+  elegirForma(id: string): boolean {
+    const h = CAMBIO_DE_FORMA;
+    const a = alElegirForma(HUMANA, this.g.valor(h.id), id);
+    if (a === "nada") {
+      this.e.say(`«${h.nombre}»: ya tienes la forma ${id === HUMANA ? "humana" : `de ${nombreDeForma(id).toLowerCase()}`}`, 2);
+      return false;
+    }
+    if (!this.formaFig) return false;
+    if (a === "cancelar") {
+      this.g.cancelar(h.id);
+      this.empezar(h.id, h.duracionS);
+      this.e.say(`«${h.nombre}»: cancelado; vuelves a tu forma humana`, 3);
+      this.refrescar();
+      return true;
+    }
+    if (!this.e.libre()) {
+      this.e.say("Ahora no puedes lanzar hechizos", 2);
+      return false;
+    }
+    const r = this.g.alternar(h.id, id);
+    if (!r.ok) return this.no(h, r.por);
+    this.empezar(h.id, h.duracionS);
+    this.e.say(`«${h.nombre}»: tomas la forma de ${nombreDeForma(id).toLowerCase()} y conservas ${RASGOS_HUMANOS.join(", ")}; hasta que la canceles (elige «Humana»)`, 4);
+    this.refrescar();
+    return true;
+  }
+
+  /** T54: un hechizo de estado cambió: el grimorio abierto se vuelve a poner (sus marcas de activo). */
+  private refrescar(): void {
+    GamePad.refreshGrimorio();
   }
 
   /** Ella como lanzadora: sus manos (a la altura de los hombros, delante) y hacia donde mira. */
@@ -279,13 +428,27 @@ export class GrimorioJugadora {
     this.lanzando = { id, t: 0, dur, from: this.talla };
   }
 
-  /** Lo que el mando necesita (ui/game-pad.ts `PadGrimorio`). */
-  pad(): PadGrimorio {
+  /**
+   * Lo que el mando necesita (ui/game-pad.ts `PadGrimorio`) y, para T55, lo de los hechizos de estado
+   * (`PadGrimorioEstado`). T54: un hechizo de estado activo sale con ✓ en su nombre (el Cambio de forma, con la forma que
+   * tiene: «✓ Abeja»), «ACTIVO» al principio de lo que hace y un disco verde en su icono (ui/spell-icons.ts).
+   */
+  pad(): PadGrimorioEstado {
     return {
-      conocidos: () => this.g.conocidos,
-      estado: (id) => ({ fraccion: this.g.fraccion(id), falta: this.g.falta(id), listo: !this.g.porQueNo(id) }),
+      conocidos: () => {
+        marcarActivos(this.esActivo);
+        return this.g.conocidos.map((h) => (this.g.activo(h.id) ? { id: h.id, nombre: `✓ ${h.id === CAMBIO_DE_FORMA.id ? nombreDeForma(this.forma) : h.nombre}`, efecto: `ACTIVO: púlsalo para cancelarlo${h.id === CAMBIO_DE_FORMA.id ? " (elige «Humana»)" : ""}. ${h.efecto}` } : h));
+      },
+      estado: (id) => ({ fraccion: this.g.fraccion(id), falta: this.g.falta(id), listo: this.g.activo(id) || !this.g.porQueNo(id), activo: this.g.activo(id) }),
       energia: () => this.g.energia,
       lanzar: (id) => void this.lanzar(id),
+      deEstado: (id) => !!this.g.def(id)?.estado,
+      activo: (id) => this.g.activo(id),
+      activos: () => this.g.activos.map((h) => h.id),
+      opciones: (id) => (id === CAMBIO_DE_FORMA.id ? this.opcionesForma() : undefined),
+      elegir: (id, opcion) => {
+        if (id === CAMBIO_DE_FORMA.id) this.elegirForma(opcion);
+      },
       abierto: (on) =>
         this.e.say(
           on
@@ -305,7 +468,7 @@ export class GrimorioJugadora {
    * duelo-amistoso/domain/duelo.ts `hechizo`), con su efecto alrededor de ella; lo paga la energía mágica. `aplicar`
    * lo lleva al duelo.
    */
-  padDuelo(aplicar: (ef: EfectoDuelo, h: Hechizo) => void): PadGrimorio {
+  padDuelo(aplicar: (ef: EfectoDuelo, h: Hechizo) => void): PadGrimorioEstado {
     return {
       ...this.pad(),
       lanzar: (id) => void this.lanzarEnDuelo(id, aplicar),
@@ -336,15 +499,20 @@ export class GrimorioJugadora {
   /** Cada fotograma: pasa el tiempo, anima su talla, el efecto alrededor de ella (sus pies en `p`), lo que revela y los elementales. */
   frame(dt: number, p: { x: number; y: number; z: number }): void {
     this.reloj += dt;
+    if (dt > 0) this.rapidez += (Math.hypot(p.x - this.pies.x, p.z - this.pies.z) / dt - this.rapidez) * Math.min(1, dt * 8);
     this.pies = { x: p.x, y: p.y, z: p.z };
     this.g.magnate = this.e.magnate?.() ?? false;
     this.g.tick(dt, this.e.cuerpo ? ritmoDelCuerpo(this.e.cuerpo.satiety) : 1);
     this.activos.tick(dt);
-    // Crecida y en un sitio estrecho: el hechizo la devuelve sola a su tamaño (sin coste), como a los insectos.
+    // Crecida y en un sitio estrecho: el hechizo se cancela solo y la devuelve a su tamaño (sin coste), como a los insectos.
+    if (this.objetivo === 1 && this.g.activo(TALLA.id) && !this.lanzando) this.objetivo = GRANDE;
+    if (this.objetivo > 1 && !this.g.activo(TALLA.id)) this.objetivo = 1;
     if (this.objetivo > 1 && (this.mira -= dt) <= 0) {
       this.mira = 0.25;
       if (this.e.estrecho(ALTO_M * GRANDE + 0.3)) {
         this.objetivo = 1;
+        this.g.cancelar(TALLA.id);
+        this.refrescar();
         this.empezar(TALLA.id, TALLA.duracionS);
         this.e.say("Tu hechizo de talla te devuelve a tu tamaño para entrar en el área humana", 3);
       }
@@ -371,6 +539,13 @@ export class GrimorioJugadora {
     this.brazos.update(!!m, p, this.e.cuerpoMira?.() ?? this.e.mirada?.().rumbo ?? 0, alto, this.reloj, { queda: m?.queda ?? 0, trepando: this.e.trepando?.() ?? false, parando: this.enDuelo });
     this.frameMarcas(dt, p);
     this.elementales.update(dt);
+    // T54: su forma (la humana o la de un insecto con sus rasgos) y el gesto de lo que hace.
+    const f = this.formaFig;
+    if (f) {
+      f.poner(this.forma);
+      const en = this.e.cuerpoEn?.() ?? "suelo";
+      f.update(dt, ALTO_M * Math.max(this.talla, 1), en === "aire" ? "volar" : en === "agua" ? "nadar" : this.rapidez > 0.4 ? "andar" : "calma");
+    }
   }
 
   /** Lo que revela y el rumbo (los seres se buscan cuatro veces por segundo; las marcas, cada fotograma). */
@@ -401,6 +576,15 @@ export class GrimorioJugadora {
   get revelando(): readonly { readonly nombre: string; readonly d: number }[] {
     return this.visto.map((v) => ({ nombre: v.s.nombre, d: v.s.d }));
   }
+}
+
+/** T54: los dos colores de cada forma en el selector: los de su especie (la humana, el pelo y la camiseta de ella). */
+function muestraDeForma(id: string): readonly [number, number] {
+  if (id === HUMANA) return [DOMENICA_LOOK.hair, DOMENICA_LOOK.top];
+  // Los colores propios de la especie (sin los que insecto.ts rellena con los del tórax): sus élitros o sus alas de escamas
+  // si los tiene, su abdomen y sus bandas.
+  const p = SPECS.find((q) => q.id === id)?.paleta ?? {};
+  return [p.elitros ?? p["alas-escamas"] ?? p.abdomen ?? 0x888888, p.bandas ?? p.torax ?? 0x444444];
 }
 
 /**

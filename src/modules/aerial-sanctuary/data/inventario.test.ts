@@ -197,7 +197,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(shortestWay(L.graph, "entrenamiento:compuerta-sur:tunel:estacion", PUPA_POINT)).toBeDefined();
   });
 
-  it("§7b La abeja nace hechicera de nivel 3 (D34): sabe los hechizos del 3 sin lecciones; en las clases y los pisos, en su forma humana pequeña, con su sitio en el aula", () => {
+  it("§7b La abeja nace hechicera de nivel 3 (D34): sabe los hechizos del 3 sin lecciones; en las clases y los pisos, en su forma humana (1,85 m, D41), con su sitio en el aula", () => {
     // 2026-12-09 (D34): «la abeja ya nace como una hechicera nivel 3… puede transformarse en su forma humana pequeña y
     // entrar en las clases y demás pisos, y cumple una jornada; no hace falta que nadie le enseñe».
     expect(NIVEL_ABEJA).toBe(3);

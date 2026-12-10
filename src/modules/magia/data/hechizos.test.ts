@@ -110,12 +110,18 @@ describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
     expect(fuera).toEqual([]);
   });
 
-  it("T44: la forma humana de los maestros (D7) es un hechizo del catálogo, del santuario 3; la saben los maestros y la abeja hechicera", async () => {
-    const { FORMA_HUMANA } = await import("./hechizos");
-    expect(HECHIZOS).toContain(FORMA_HUMANA);
-    expect(FORMA_HUMANA.id).toBe("forma-humana");
-    expect(FORMA_HUMANA.santuario).toBe(3);
-    expect(FORMA_HUMANA.duracionS).toBe(1.5);
+  it("T44, T54 (D49): la forma humana de los maestros (D7) es el «Cambio de forma», un hechizo del catálogo, del santuario 3; la saben los maestros y la abeja hechicera", async () => {
+    const { CAMBIO_DE_FORMA, FORMA_HUMANA } = await import("./hechizos");
+    expect(HECHIZOS).toContain(CAMBIO_DE_FORMA);
+    expect(FORMA_HUMANA).toBe(CAMBIO_DE_FORMA);
+    expect(CAMBIO_DE_FORMA.id).toBe("cambio-de-forma");
+    expect(CAMBIO_DE_FORMA.nombre).toBe("Cambio de forma");
+    expect(CAMBIO_DE_FORMA.santuario).toBe(3);
+    expect(CAMBIO_DE_FORMA.duracionS).toBe(1.5);
+  });
+
+  it("T54 (D49): Volar, Talla y Cambio de forma son los hechizos de estado (sin límite de tiempo); los demás, de un momento", () => {
+    expect(HECHIZOS.filter((h) => h.estado).map((h) => h.id)).toEqual(["talla", "volar", "cambio-de-forma"]);
   });
 
   it("el grimorio magnate los tiene todos (30 hoy)", async () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HECHIZOS } from "@modules/magia/data/hechizos";
-import { FORMA_HUMANA } from "../data/maestros";
+import { TALLA_HUMANA } from "@modules/magia/domain/talla";
+import { FORMA_HUMANA, TALLA_PUESTO } from "../data/maestros";
 import { CLASE_ABEJA, FORMA_ABEJA, HECHIZOS_ABEJA, JORNADA_ABEJA, NIVEL_ABEJA, SITIO_ABEJA, TALLA_ABEJA_HUMANA, claseDeAbeja, grimorioDeAbeja, paredDePanal, puestoDeAbeja, troncoDeReposo, ETAPAS_ABEJA, VIDA_ABEJA, etapaAbeja, tamanoAbeja, tramoAbeja, vivaAbeja, type AbejaMiembro } from "./abeja-miembro";
 
 const nacida: AbejaMiembro = { n: 1, nacido: 3.5 };
@@ -59,16 +60,17 @@ describe("la abeja gigante, miembro del santuario (Berón 2026-12-07)", () => {
     expect(tramoAbeja(27).que).toBe("dormir");
   });
 
-  it("en las clases y los pisos, en su forma humana pequeña (D34; el hechizo de forma humana de los maestros, D7); fuera de ellos, abeja", () => {
+  it("en las clases y los pisos, en su forma humana (D34, D41; el hechizo de forma humana de los maestros, D7); fuera de ellos, abeja", () => {
     for (const t of JORNADA_ABEJA) expect(FORMA_ABEJA[t.que], t.que).toBe(SITIO_ABEJA[t.que].donde === "piso" ? "humana" : "abeja");
     expect(FORMA_ABEJA.puesto).toBe("humana");
     expect(FORMA_ABEJA.clase).toBe("humana");
     expect(FORMA_ABEJA.dormir).toBe("abeja");
     expect(FORMA_ABEJA.comer).toBe("abeja");
     expect(FORMA_ABEJA.descansar).toBe("abeja");
-    // Pequeña: más baja que la talla humana de los maestros en sus puestos (1,85 m), y más alta que una niña pequeña.
-    expect(TALLA_ABEJA_HUMANA.value).toBeLessThan(1.85);
-    expect(TALLA_ABEJA_HUMANA.value).toBeGreaterThan(1);
+    // D41: «la abeja puede tomar los 1,85 de los demás insectos»: la misma talla humana que los maestros, de una constante común.
+    expect(TALLA_ABEJA_HUMANA.value).toBe(TALLA_HUMANA.value);
+    expect(TALLA_ABEJA_HUMANA.value).toBe(TALLA_PUESTO);
+    expect(TALLA_ABEJA_HUMANA.value).toBe(1.85);
     expect(TALLA_ABEJA_HUMANA.reality).toBe("ficcion");
   });
 

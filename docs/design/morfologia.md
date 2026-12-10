@@ -348,6 +348,46 @@ izquierdo con los dedos abajo y la rodilla afuera, y el equilibrio con la pierna
 21–33° a 5–16° en la mayoría), el cuerpo, el pecho y el abdomen algo inclinados sobre ella; si no llega (el carroñero),
 a la pantorrilla, la variante de principiante. Los de caderas muy anchas (escarabajos, abejorro) siguen más inclinados.
 
+## Formas con rasgos de quien las toma (T54)
+
+Berón, 2026-12-10 (D49): «los insectos al adquirir la forma humana siguen teniendo detalles que los hacen ver como
+insectos… si los humanos usan el de adquirir forma de insecto, deben conservar detalles que les hagan ver como humanos».
+El hechizo «Cambio de forma» ([grimorio.md](grimorio.md) §Hechizos de estado) dibuja la forma tomada con esta librería,
+sin modelos nuevos: `…/morfologia/rasgos-forma.ts` (con su prueba `rasgos-forma.test.ts`).
+
+| Función | Qué |
+| --- | --- |
+| `insectoConRasgosHumanos(especie, persona)` | el insecto de la nave con **el pelo** de la persona (un casquete detrás de las antenas, las sienes y, si lo lleva largo, la melena por la nuca), **su cara** (la cabeza del color de su piel, con sus ojos —blanco e iris— y sus labios delante, entre los ojos compuestos) y **su ropa** (el tórax del color de su camiseta). El abdomen, las alas, las antenas, los ojos compuestos y las patas siguen siendo de la especie. Son 8–9 bloques más (adornos de `insecto.ts`) y otra paleta |
+| `insectoEnFormaHumana(especie)` | su insecto-humano (T10), con la paleta de su especie |
+| `insectoConColoresDe(destino, origen)` | el cuerpo del otro con los colores de su cutícula |
+| `RASGOS_ESPECIE` | lo que mejor se lee en el móvil de cada especie en su forma humana (abajo) |
+
+Se calcula una vez por especie y persona (caché). Los rasgos de una persona salen de su `Look`
+(`sanctuary-one/data/looks.ts`, `rasgosDeLook` en `adapters/three/forma-figura.ts`): Doménica, pelo lavanda largo, piel
+clara, camiseta verde.
+
+**Lo que se lee de cada especie en su forma humana** (los maestros a 1,85 m; revisado en vivo en el móvil con el avispón):
+
+| Especie | Lo que conserva y se lee |
+| --- | --- |
+| Abeja | tórax pardo dorado y abdomen ámbar con bandas oscuras; antenas acodadas; alas a la espalda |
+| Abejorro | negro y peludo con la cola anaranjada; antenas acodadas; alas a la espalda |
+| Avispón | cara y banda del abdomen amarillo anaranjado sobre pardo oscuro, patas amarillas; alas a la espalda |
+| Apolo | las grandes alas blancas con manchas negras y ocelos rojos, plegadas a la espalda; antenas en maza |
+| Langosta | pardo verdosa; piernas saltadoras largas; tegminas a la espalda; antenas filiformes |
+| Mosca de la fruta | ojos rojos; abdomen claro con bandas oscuras; antenas aristadas |
+| Mosca común | gris con cuatro franjas negras en el tórax; ojos rojizos grandes |
+| Cucaracha | pardo rojiza, el escudo del pronoto con su borde amarillento; antenas largas |
+| Escarabajo enterrador | negro con dos bandas anaranjadas en los élitros; antenas en maza |
+| Pelotero | negro con élitros pardo rojizos; antenas en abanico |
+| Mariquita | élitros rojos con siete puntos negros a la espalda; cuerpo negro |
+| Crisopa | verde pálido con ojos dorados; alas en tejado a la espalda |
+| Sírfido | abdomen anaranjado con bandas negras; ojos rojizos |
+| Hormiga | cabeza y tórax pardo rojizos y gáster negro; antenas acodadas |
+| Mosca ladrona | la barba (mystax) y los ojos grandes; abdomen largo |
+| Libélula | cuerpo dorado y abdomen largo como una cola; cuatro alas a la espalda |
+| Mantis | verde, con los brazos raptores de espinas y la cabeza triangular |
+
 ## Conductas (T18)
 
 Berón, 2026-12-07 (14:09): «parece que el oso polar no tiene cara; sería ideal que la galería muestre más comportamientos

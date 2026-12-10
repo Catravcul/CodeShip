@@ -24,6 +24,8 @@ marchas; el avispón crece con su hechizo de talla al salir de su puesto](../scr
   energía), `lanzar`, `falta`/`fraccion` (el enfriamiento), `snapshot`/`restore`/`legible` (la partida). Puro y
   determinista; pruebas en `grimorio.test.ts`.
 - `domain/talla.ts`: el hechizo de talla como regla (abajo).
+- T54: los **hechizos de estado** (`Hechizo.estado`; `Grimorio.alternar`, `cancelar`, `activo`, `valor`, `activos`) y las
+  formas del Cambio de forma (`domain/formas.ts`, `data/formas.ts`): abajo, §Hechizos de estado.
 - `data/hechizos.ts` (`HECHIZOS`): la **Talla**, **Volar** (T45) y los **17 hechizos de los insectos encargados** (T21; antes sueltos en
   `aerial-sanctuary/data/encargados.ts`, que ahora los toma de aquí con `hechizoQueEnsena`). Cada uno con id, nombre,
   efecto, coste, enfriamiento, animación, quién lo enseña, santuario e inspiración. El duelo amistoso
@@ -31,8 +33,9 @@ marchas; el avispón crece con su hechizo de talla al salir de su puesto](../scr
 
 | Hechizo | Coste | Enfriamiento | Animación | Lo enseña |
 | --- | --- | --- | --- | --- |
-| Talla | 0,25 | 8 s | 1,5 s | la recepción del santuario 3 (ella lo sabe al llegar) |
-| Volar (T45; sencillo desde T48) | 0,15 al despegar (posarse, gratis) | 2 s | 1 s | la recepción del santuario 3, con la talla (los humanos del 3 vuelan) |
+| Talla (de estado, T54) | 0,25 al activarla (cancelarla, gratis) | 8 s | 1,5 s | la recepción del santuario 3 (ella lo sabe al llegar) |
+| Volar (T45; sencillo desde T48; de estado, T54) | 0,15 al activarlo (cancelarlo, gratis) | 2 s | 1 s | la recepción del santuario 3, con la talla (los humanos del 3 vuelan) |
+| Cambio de forma (T44 «Forma humana»; T54) | 0,2 por forma tomada (volver a la suya, gratis) | 6 s | 1,5 s | los maestros y la abeja lo saben; ella, con el magnate o si se lo enseñan |
 | Los 17 de los insectos (Centinela, Resorte, Brazo raptor…; la tabla de [santuario3-puestos.md](santuario3-puestos.md) «Encargados») | 0,3 | 20 s | 1,2 s | cada insecto, al quedar vinculado en su duelo |
 
 ## El hechizo de talla
@@ -58,10 +61,10 @@ talla humana no atraviesa muros, puertas ni muebles), `maestros.test.ts` (encoge
 cambia a medio camino).
 
 **La jugadora** (santuario 3; «si encaja»): en el 3 hay magia y la recepción le enseña la talla. Con ella **crece a la
-talla de los insectos medianos** (×2,5, unos 4 m: la hormiga, la abeja), donde cabe, y vuelve a la suya al lanzarlo
-otra vez. No crece en un área humana (una sala, el piso del entrenamiento), bajo un sólido o un piso a menos de su
+talla de los insectos medianos** (×2,5, unos 4 m: la hormiga, la abeja), donde cabe, y vuelve a la suya al pulsarla
+otra vez (T54: es un hechizo de estado, sin límite de tiempo; el grimorio la marca activa). No crece en un área humana (una sala, el piso del entrenamiento), bajo un sólido o un piso a menos de su
 nueva altura, en el agua ni volando o en una pared; si crecida entra en un sitio así, **su hechizo la devuelve sola a
-su tamaño** («para entrar en el área humana»), como a los insectos. Por ahora cambia su figura, su vista y la cámara;
+su tamaño** («para entrar en el área humana»), como a los insectos, y el hechizo se cancela. Por ahora cambia su figura, su vista y la cámara;
 su paso y sus choques siguen siendo los suyos (`src/grimorio-jugadora.ts`).
 
 ## El conmutador y los botones de hechizos
@@ -95,9 +98,10 @@ verdad la especie que lo enseña. Ficción (los números, nuestros), salvo lo qu
 | cuidar | una necesidad de su cuerpo (`CrewMember`): calma (`rest`), compañía (`keepCompany`), forma (`train`), y cuánto cambió | Abrigo del grupo (compañía), Pelo de abejorro y Unción (calma), Fuerza de escarabajo (forma) |
 | cuerpo | 15–20 s andando o nadando más deprisa (`FreeWalk.move` `boost`; el mayor de los activos, no se multiplican); desde T48, mientras dura, un aro de su color gira a sus pies (`HechizoEfectos.aura`) | Resorte (andar ×1,6), Viento en los cercos (×1,3), Halterio (×1,4 y nadar ×1,2), Hilo de seda (nadar ×1,5), Chorro de ninfa (×2), Cernirse (×1,6) |
 | manos (T48) | 30 s con cuatro brazos de luz (`adapters/three/brazos-de-luz.ts`); trepa hasta 5,2 m (antes 2,6) y al doble de rápido (`FreeWalk.startClimb`, `climbTarget` `maxM`) | Seis manos |
-| talla | crecer o volver a su tamaño (arriba) | Talla |
+| talla | crecer hasta que se cancele (pulsarla otra vez), o volver a su tamaño (arriba; de estado, T54) | Talla |
 | elemental | un elemental, en cualquier sitio (abajo; D38) | Fuego, Agua, Aire, Tierra |
-| volar | despega; otra vez (o ZR «Posarse»), se posa (abajo, T45 y T48) | Volar |
+| volar | despega y vuela hasta que se cancele (pulsarlo otra vez); tocar el suelo o el agua no la posa; ZR «Al suelo» la deja andar o nadar con el vuelo activo (abajo, T45, T48 y T54) | Volar |
+| forma | abre el selector de formas y toma la elegida con sus rasgos; la suya lo cancela (abajo, T54) | Cambio de forma |
 
 **En el duelo amistoso** ([duelo-amistoso.md](duelo-amistoso.md) §Hechizos): el mismo conmutador del grimorio en el mando
 del duelo (`GrimorioJugadora.padDuelo`); cada hechizo, una respuesta mágica que se lanza en cualquier momento, también con
@@ -144,7 +148,7 @@ con ellos hace varias cosas a la vez:
 | --- | --- | --- | --- |
 | Talla | ella crece o encoge, con el anillo violeta | se ve | — |
 | Volar | despega y vuela | se veía (control gravitatorio) | vuelo sencillo (arriba) |
-| Forma humana | en ella, solo el anillo (ya es humana; lo dice) | por diseño: es de los insectos, que sí cambian | — |
+| Cambio de forma (antes «Forma humana») | el selector y, en la forma elegida, el insecto con su pelo, su cara y su camiseta | en ella, solo el anillo (ya era humana) | T54: abajo |
 | Lectura del cuerpo, Cuerda de hormigas, Centinela, Brazo raptor, Rastro, Olfato del oso, Bigotes de morsa, Canto lejano, Aullido de la manada, Eco de orca | un haz de luz sobre cada ser a su alcance y cuántos hay | se ve si hay alguien cerca (si no, lo dice) | — |
 | Rumbo de la danza | chispas en zigzag hacia su misión | se ve | — |
 | Aire de las cumbres | solo el texto con la presión y el oxígeno | **solo texto** | pendiente: un indicador del aire en la esquina |
@@ -232,7 +236,7 @@ los santuarios y en el espacio. Cada hechizo sigue pidiendo lo suyo: energía y 
 y en las naves, nunca); volar, en el 1 y el 3 (en el espacio ya flota); los elementales, en cualquier sitio (D38). La partida guarda solo lo aprendido: al quitarlo vuelve a sus hechizos. Una partida
 cargada no cambia el ajuste (`withMagnate` en `boot.ts`, `SettingsStore.load`).
 
-**Todo hechizo nuevo entra solo**: el grimorio magnate es el catálogo entero (`HECHIZOS`), hoy **30**: Talla, Volar, Forma humana (T44), los
+**Todo hechizo nuevo entra solo**: el grimorio magnate es el catálogo entero (`HECHIZOS`), hoy **30**: Talla, Volar, Cambio de forma (T44, T54), los
 17 de los insectos, los 6 de los poderosos y los 4 elementales. `hechizos.test.ts` lo garantiza: todo hechizo que exporta
 el catálogo (suelto o en lista) está en `HECHIZOS`, los de los encargados, los poderosos y los elementales también, y
 **ningún archivo de `src` define un `Hechizo` fuera de `magia/data/hechizos.ts`**.
@@ -244,26 +248,33 @@ dibujan (cada sala es su propia escena).
 
 > «vamos a quitar el cambio de gravedad, nos quedamos con un volar más normal y fácil de usar» (Berón, 2026-12-10, D40)
 
-![Volando con el mando nuevo: A «Subir», X «Bajar», ZR «Posarse», B «Acelerar», L/R la marcha](../screenshots/t48-volar.jpg)
+![Volando con el mando nuevo: A «Subir», X «Bajar», ZR «Posarse» (desde T54, «Al suelo»), B «Acelerar», L/R la marcha](../screenshots/t48-volar.jpg)
 
 `magia/domain/vuelo.ts` (`alLanzarVolar`, `MANDO_VUELO`, con pruebas) y el vuelo de la escena,
 `aerial-sanctuary/domain/vuelo-libre.ts` (`VueloLibre`, con pruebas; sustituye al control gravitatorio, que se quitó):
 
-- **Lanzarlo despega**: del suelo o del agua sube sola unos 2 m (`VUELO.despegueM`; del agua, primero sale de ella) y el
-  grimorio se cierra solo, para que A y X sean ya los del vuelo.
+- **Lanzarlo lo activa y despega** (T54: es un hechizo de estado, sin límite de tiempo): del suelo o del agua sube sola
+  unos 2 m (`VUELO.despegueM`; del agua, primero sale de ella) y el grimorio se cierra solo, para que A y X sean ya los
+  del vuelo.
 - **En el aire**: el joystick «Moverse» la lleva en horizontal hacia donde mira la cámara; **A mantenido sube**, **X
   mantenido baja**; B «Acelerar» y L/R las marchas x1, x3, x6, x9 (como antes: 8 m/s en x1, 5 m/s arriba o abajo).
   Elegido así porque en el móvil subir y bajar con dos botones juntos del anillo de «Mirar» es lo más directo y no hay
   que soltar nada para quedarse quieta en el aire (con «subir con A, bajar soltando» habría que tener A pulsado todo el
   vuelo).
-- **Posarse**: al tocar un suelo, el terreno o lo alto de algo (una caja, una cama: su tapa pasa a ser un suelo, como lo
-  que se trepa) vuelve a andar; al tocar el agua, nada; **ZR «Posarse»** (o lanzar «Volar» otra vez) la baja recta hasta
-  tocar. Sin coste.
+- **No se apaga al tocar el suelo ni bajo el agua** (T54, D49): bajando, al tocar un suelo, el terreno o lo alto de algo
+  **sigue volando a ras** (se desliza sobre ello, sin atravesarlo: `VueloLibre` sin `posar`); en el agua **sigue volando
+  dentro**, a la mitad de su velocidad (`VUELO.aguaX`), con la máscara y la vista bajo el agua, sin atravesar el fondo.
+- **Al suelo y otra vez arriba**: **ZR «Al suelo»** la baja recta hasta tocar y la deja **andando** (en un suelo o lo
+  alto de algo: su tapa pasa a ser un suelo, como lo que se trepa) o **nadando** (en el agua), **con el hechizo activo**:
+  entonces **A «Subir»** (en vez de «Saltar») la vuelve a subir, gratis. Así se anda y se nada con el vuelo activo.
+- **Cancelarlo**: pulsar «Volar» otra vez en el grimorio (sale «✓ Volar»): si vuela, baja hasta posarse (andando o
+  nadando) y el hechizo se apaga; posada, solo se apaga (A vuelve a «Saltar»). Gratis, aunque se esté enfriando.
 - **Sin cambio de gravedad**: su arriba es siempre el del mundo. Contra una pared o bajo el techo de la nave se para y se
   desliza a lo largo; no se pega ni anda por paredes ni techos, y nada se atraviesa (subpasos de ≤ 2 m, contados en
   tiempo).
 - **El mando** (disposición de T33 sin cambios: solo cambian los nombres de botones que ya estaban): en el suelo A
-  «Saltar», X «Trepar», ZR libre; en el aire A «Subir», X «Bajar», ZR «Posarse» (tecla F), B «Acelerar», L/R «Marcha».
+  «Saltar» (con el vuelo activo, «Subir»), X «Trepar», ZR libre; en el aire A «Subir», X «Bajar», ZR «Al suelo» (tecla
+  F; `MANDO_VUELO`, `MANDO_POSADA`), B «Acelerar», L/R «Marcha».
 - **Igual en el 1 y en el 3** (`src/sanctuary-one.ts`, `src/aerial-sanctuary.ts`: `vuelo`, `frameFly`, `endFlight`,
   `refreshPad`/`refreshFlyPad`); la figura vuela con la pose de nado en el aire (`CubeFigure.fly`).
 
@@ -274,12 +285,80 @@ alfombras y los helicópteros siguen siendo transporte, no hechizo. Lo que hací
 ## La forma humana (T44) y la abeja hechicera de nivel 3 (D34)
 
 El hechizo con que los insectos gigantes toman forma humana dentro de la montaña (D7; antes un dato suelto en
-`aerial-sanctuary/data/maestros.ts`) es ya un hechizo del catálogo, `FORMA_HUMANA` (santuario 3, 1,5 s; efecto en el mundo
-`forma`: en quien ya es humana no cambia nada y lo dice; en el duelo, esquiva). Lo usan los maestros en las compuertas y
-la abeja colosal para hacerse pequeña y entrar en los pisos. **La abeja nace hechicera de nivel 3** (D34,
+`aerial-sanctuary/data/maestros.ts`) es un hechizo del catálogo: desde T54 el **Cambio de forma** (`CAMBIO_DE_FORMA`,
+`cambio-de-forma`; `FORMA_HUMANA` queda como su otro nombre, el que usan los maestros y la abeja; santuario 3, 1,5 s; en el
+duelo, esquiva). Lo usan los maestros en las compuertas y la abeja colosal para tomar la forma humana y entrar en los
+pisos, y para deshacerla al salir (sus jornadas no cambian: `data/maestros.ts` reexporta `FORMA_HUMANA`). **La abeja nace hechicera de nivel 3** (D34,
 [pupa-abeja.md](pupa-abeja.md)): su grimorio (`grimorioDeAbeja`, `aerial-sanctuary/domain/abeja-miembro.ts`) es este
-catálogo con todos los de `santuario: 3` conocidos (24 hoy: talla, volar, forma humana, los 17 de los insectos y los 4
+catálogo con todos los de `santuario: 3` conocidos (24 hoy: talla, volar, cambio de forma, los 17 de los insectos y los 4
 elementales), sin copias: uno nuevo del 3 entra solo; sus «niveles» son los santuarios.
+
+## Hechizos de estado y el Cambio de forma (T54, D49)
+
+> «Para el vuelo debe haber un botón para desactivar, de modo que no deja de volar ni aunque toque suelo ni aunque esté
+> bajo el agua; volar es un hechizo del grimorio, se podría ahí hacer clic de nuevo sobre el hechizo para cancelarlo;
+> podría ser igual con el cambio de tamaño: serían hechizos de estado que no tienen límite de tiempo. El hechizo de
+> forma humana también serviría igual, y además se debe cambiar: es un cambio a cualquier forma, no solo la humana; al
+> hacerle clic debería servir como un selector, mostrando las formas posibles. Sería ideal que se conserven detalles…»
+> (Berón, 2026-12-10 19:03)
+
+![El selector del Cambio de forma, con la abeja tomada («ahora») y «Humana» para volver](../screenshots/t54-selector-formas.jpg)
+![El avispón en forma humana (1,85 m) junto a Karen: antenas, cara amarilla, ojos compuestos, cutícula pardo y amarilla,
+alas plegadas a la espalda y el abdomen con su banda](../screenshots/t54-maestro-forma-humana.jpg)
+![Doménica en forma de abeja: su pelo lavanda, su cara (piel, ojos, labios) y su camiseta verde en el tórax; el abdomen
+con sus bandas, las alas, las antenas y los ojos compuestos de la abeja](../screenshots/t54-domenica-forma-abeja.jpg)
+
+**Hechizos de estado** (`Hechizo.estado`: **Volar, Talla y Cambio de forma**; `hechizos.test.ts`): sin límite de tiempo.
+`Grimorio.alternar(id, valor?)` los **activa** (paga su energía y se enfría, como `lanzar`) o, si ya están activos, los
+**cancela** (gratis, aunque se estén enfriando o falte energía: nunca se queda nadie atrapado en un estado);
+`cancelar`, `activo`, `valor` (la forma tomada) y `activos`. `lanzar` (el duelo) no toca el estado. Una partida con
+«forma-humana» aprende «cambio-de-forma» (`RENOMBRADOS`). El estado no se guarda en la partida (al cargar, todo apagado).
+
+**En el grimorio** (sin tocar el mando, que rehace T55): un hechizo de estado activo sale como **«✓ Volar»**, «✓ Talla»
+o, el Cambio de forma, con la forma que tiene (**«✓ Abeja»**); su nombre accesible empieza por «ACTIVO: púlsalo para
+cancelarlo» y su icono lleva un **disco verde con una marca** (`ui/spell-icons.ts` `marcarActivos`). **Pulsarlo otra vez
+lo cancela** (el Cambio de forma abre su selector, donde la forma natural, «Humana: vuelves a tu forma», lo cancela). Al
+cambiar, el grimorio abierto se vuelve a poner (`GamePad.refreshGrimorio`).
+
+**El Cambio de forma** (`magia/domain/formas.ts`, `data/formas.ts`; `src/grimorio-jugadora.ts`; `ui/selector-formas.ts`):
+pulsarlo abre un **selector** arriba (sin tapar el mando) con las formas posibles para quien lo lanza (`formasPosibles`:
+**su forma natural primero**, luego la **humana** y los **17 insectos de la nave**, las especies de los maestros), cada
+una con dos colores de muestra, la de ahora marcada; × o Escape lo cierran sin cambiar. Elegir otra forma la toma (paga
+0,2 y se enfría 6 s); elegir la natural lo cancela (`alElegirForma`). Para Doménica y cualquier integrante: los insectos
+ven su especie primero y luego la humana. **Por qué estas**: son las que tienen cuerpo en la librería de morfología que
+anda, vuela y hace sus tareas en la escena, y las que se ven con rasgos de quien las toma; los vertebrados (el oso, el
+lobo, las aves…) quedan pendientes. Con la forma de insecto, su figura es ese insecto del largo de su estatura por su talla
+(`adapters/three/forma-figura.ts`), animado con su gesto (anda, vuela, calma; en el agua, el de su especie) y la cámara a la
+altura de sus ojos (`GrimorioJugadora.ojo`). En las naves no cambia (cada sala es su escena).
+
+**Conserva rasgos de quien la toma** (`fauna/data/morfologia/rasgos-forma.ts`, [morfologia.md](morfologia.md) §T54):
+
+| Quien | Toma | Conserva |
+| --- | --- | --- |
+| Una humana (Doménica) | un insecto | **su pelo** (color y largo: casquete, sienes y melena), **su cara** (la cabeza del color de su piel, con sus ojos y sus labios delante) y **su ropa** (el tórax del color de su camiseta); el abdomen, las alas, las antenas, los ojos compuestos y las patas son de la especie |
+| Un insecto (un maestro, la abeja) | la humana | es su insecto-humano a 1,85 m: sus antenas, sus ojos compuestos, su cutícula (colores, bandas, puntos), sus alas a la espalda y lo propio de su especie (la tabla de morfologia.md) |
+| Un insecto | otro insecto | los colores de su cutícula sobre el cuerpo del otro (`insectoConColoresDe`) |
+
+**Volar con el hechizo activo**: arriba, §Volar.
+
+### API para el mando (T55)
+
+`GrimorioJugadora.pad()` devuelve un `PadGrimorioEstado` (`src/grimorio-jugadora.ts`), un `PadGrimorio` con más:
+
+```ts
+const g = grimorio.pad();                 // lo que ya recibe GamePad.use({ grimorio })
+g.conocidos();                            // los lanzables, en el orden del catálogo (los activos con «✓» en su nombre)
+g.estado(id);                             // { fraccion, falta, listo, activo }: un activo siempre está listo (para cancelarlo)
+g.deEstado(id);                           // ¿es de estado? (Volar, Talla, Cambio de forma)
+g.activo(id); g.activos();                // cuáles están activos ahora
+g.lanzar(id);                             // activa o cancela uno de estado; el Cambio de forma abre su selector
+g.opciones("cambio-de-forma");            // OpcionForma[]: { id, nombre (≤ 9 letras), clase, natural, actual, etiqueta }
+g.elegir("cambio-de-forma", "abeja");     // toma esa forma; la natural («humana») lo cancela
+```
+
+Para mostrarlo en el mando: un botón por hechizo de `conocidos()`, encendido si `activo(id)`; el Cambio de forma, como
+un selector con `opciones()` (o abriendo el de `ui/selector-formas.ts` con `lanzar`). En el santuario 3 las pruebas tienen
+`codeshipS3.grimorio.activos`, `.forma`, `.formas` y `.elegirForma(id)`.
 
 ## Se guarda
 
@@ -291,6 +370,9 @@ energía. Una partida de antes del grimorio aprende al cargarse los hechizos de 
 
 ## Pendiente
 
+- T54: el estado de los hechizos (volar, talla, la forma) no se guarda en la partida; las formas de vertebrados (el oso,
+  el lobo, las aves) en el Cambio de forma; con la forma de insecto, su paso y sus choques siguen siendo los suyos (como
+  con la talla).
 - Los hechizos como ayuda del reto de su especie en los puestos (hoy hacen lo suyo en el mundo y en el duelo).
 - La energía mágica en julios y elementos, como en Cold Sanctuary (hoy, una reserva de 0 a 1 que llena el tiempo al ritmo
   de lo saciada que está).

@@ -13,7 +13,7 @@ import type { P3, SitioPuesto } from "./maestros";
  * clases y demás pisos, y cumple una jornada»; docs/design/pupa-abeja.md). Dónde está cada abeja miembro a cada hora y en
  * qué forma: a su tamaño, como abeja, en la nave (duerme en su panal, come y descansa agarrada al tronco de su cedro,
  * vigila y carga volando: domain/abeja-miembro.ts JORNADA_ABEJA); en sus puestos (D1: rotan, `puestoDeAbeja`) y en la clase
- * (el aula del campus, T43), en su forma humana pequeña. Para entrar en un piso vuela como abeja hasta delante de él, lanza
+ * (el aula del campus, T43), en su forma humana, a 1,85 m como los maestros (D41). Para entrar en un piso vuela como abeja hasta delante de él, lanza
  * el hechizo de forma humana de los maestros (D7, magia/data/hechizos.ts FORMA_HUMANA) mientras baja a su entrada
  * encogiendo, y entra como ellos (vuela pequeña al borde del piso y anda por sus caminos hasta su sitio); al salir, al
  * revés. Puro y determinista: el mundo entra por `MundoAbeja`.
@@ -195,13 +195,13 @@ export class JornadaAbeja {
         const post = puestoDeAbeja(dia, hour, M.posts);
         const sitio = post !== undefined ? M.puesto(post) : undefined;
         if (post === undefined || !sitio || sitio.fuera) return enTronco(tr.que, "hoy no tiene puesto en la nave: descansa agarrada al tronco de su cedro");
-        return { key: `puesto|${post}|${Math.floor(dia)}|${hour < 11 ? 0 : hour < 14 ? 1 : 2}`, que: tr.que, label: `en su forma humana pequeña, ayuda en el puesto ${post} del entrenamiento (hoy le toca; los puestos rotan)`, forma: "humana", sitio, tarea: "senalar", post, sala: "puesto" };
+        return { key: `puesto|${post}|${Math.floor(dia)}|${hour < 11 ? 0 : hour < 14 ? 1 : 2}`, que: tr.que, label: `en su forma humana, ayuda en el puesto ${post} del entrenamiento (hoy le toca; los puestos rotan)`, forma: "humana", sitio, tarea: "senalar", post, sala: "puesto" };
       }
       case "clase": {
         const sitio = M.aula(a.n);
         if (!sitio) return enTronco(tr.que, "sin aula: descansa agarrada al tronco de su cedro");
         const c = claseDeAbeja(dia);
-        const label = c.rol === "ensena" ? `en su forma humana pequeña, en el aula del campus: enseña a los maestros su hechizo «${c.hechizo.nombre}»` : "en su forma humana pequeña, en el aula del campus: hoy es alumna y escucha a los maestros";
+        const label = c.rol === "ensena" ? `en su forma humana, en el aula del campus: enseña a los maestros su hechizo «${c.hechizo.nombre}»` : "en su forma humana, en el aula del campus: hoy es alumna y escucha a los maestros";
         return { key: `aula|${Math.floor(dia)}`, que: tr.que, label, forma: "humana", sitio, tarea: c.rol === "ensena" ? "senalar" : "tadasana", sala: "aula" };
       }
     }
@@ -306,7 +306,7 @@ export class JornadaAbeja {
         s.forma = "humana";
         vuela = t.vuela;
         anda = !t.vuela;
-        label = t.entra ? `entra en su forma humana pequeña en ${m.sala === "aula" ? "el aula" : `el puesto ${m.post}`}` : "sale del piso en su forma humana pequeña";
+        label = t.entra ? `entra en su forma humana en ${m.sala === "aula" ? "el aula" : `el puesto ${m.post}`}` : "sale del piso en su forma humana";
       }
       if (dt >= resto) {
         dt -= resto;

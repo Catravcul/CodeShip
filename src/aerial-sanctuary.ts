@@ -83,7 +83,7 @@ import { ICON } from "./ui/icons";
 import { MachinePanel } from "./ui/machine-panel";
 import { GamePad } from "./ui/game-pad";
 import { GrimorioJugadora, marDeMundo } from "./grimorio-jugadora";
-import { MANDO_VUELO, alLanzarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
+import { MANDO_POSADA, MANDO_VUELO, alLanzarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
 import { gearMoves, runButton, showGears } from "./ui/gear-pad";
 import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
 import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
@@ -288,7 +288,7 @@ const vuelo = new VueloLibre((p) => mundoVuelo(worldAt(p.x, p.z, p.y), inHall(p.
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 let flyUp = false;
 let flyDown = false;
-/** Landing (the spell «Volar» cast again in the air, or ZR «Posarse»): down until she touches a floor or the water. */
+/** Landing (the spell «Volar» cancelled in the air, or ZR «Al suelo»): down until she touches a floor or the water. */
 let aterrizando = false;
 /** Back on her feet where she is (landed, or a route, a gate, a teleport moved her): the flight is over. */
 function endFlight(): void {
@@ -1689,6 +1689,9 @@ const grimorio = new GrimorioJugadora(
     // T45 (D35): flying is a spell («Volar»), with the gravity control of this scene; and the grimorio magnate.
     volar: { accion: () => volarAqui.accion(), hacer: (a) => volarAqui.hacer(a) },
     magnate: () => settings.value.grimorioMagnate,
+    // T54 (D49): her figure for the «Cambio de forma», and where her body is (the gesture of her insect form).
+    figura: { rig, humana: avatar.root },
+    cuerpoEn: () => (vuelo.flying ? (vuelo.enAgua ? "agua" : "aire") : body.motion === "agua" ? "agua" : "suelo"),
   },
   (playSession().resume?.state as AerialState | undefined)?.grimorio,
 );
@@ -1720,9 +1723,10 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
       label: "Saltar",
       key: "Space",
       run: (on) => {
-        // Flying, A held goes up; else it jumps.
+        // Flying, A held goes up; else it jumps. T54 (D49): with «Volar» on, on her feet or swimming, A takes her up again.
         if (vuelo.flying) return void (flyUp = on);
         if (!on) return;
+        if (grimorio.vuela && volarAqui.accion() === "despegar") return void (!volarAqui.hacer("despegar") && (flyUp = true));
         const mv = walker.move();
         walk.startJump(body, mv.forward !== 0 || mv.right !== 0, pad.isOn("B"));
       },
@@ -1731,7 +1735,7 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
     { ...runButton("suelo"), run: () => refreshPad() },
     // Flying or running, ◀ ▶ change the gear (x1, x3, x6, x9: gravedad-s3.md, ui/gear-pad.ts); else they are free.
     ...gearMoves((dir) => shiftGear(dir)),
-    // T48 (D40): flying, ZR «Posarse» lands her (down until she touches); on her feet it is free.
+    // T48 (D40), T54 (D49): flying, ZR «Al suelo» lands her (down until she touches) and «Volar» stays on; on her feet it is free.
     { letter: "ZR", ...MANDO_VUELO.ZR, key: "KeyF", run: (on) => on && vuelo.flying && volarAqui.hacer("aterrizar") },
   ],
 };
@@ -1780,7 +1784,7 @@ function shiftGear(dir: 1 | -1): void {
 let flyPadKey = "";
 function refreshPad(): void {
   const flying = vuelo.flying;
-  const k = `${flying}|${aterrizando}|${vuelo.gear}|${pad.isOn("B")}|${walk.gear}|${walk.swimGear}|${body.motion}`;
+  const k = `${flying}|${aterrizando}|${vuelo.gear}|${pad.isOn("B")}|${walk.gear}|${walk.swimGear}|${body.motion}|${grimorio.vuela}`;
   if (k === flyPadKey) return;
   flyPadKey = k;
   if (flying) {
@@ -1793,7 +1797,8 @@ function refreshPad(): void {
     showGears(pad, (t) => walker.moveTag(t), vuelo.gear, "vuelo");
   } else {
     flyUp = flyDown = false;
-    pad.setButton("A", { letter: "A", label: "Saltar", key: "Space" });
+    // T54 (D49): with «Volar» on, A «Subir» takes her up again (free); else it jumps.
+    pad.setButton("A", grimorio.vuela ? { letter: "A", ...MANDO_POSADA.A, key: "Space" } : { letter: "A", label: "Saltar", key: "Space" });
     pad.setButton("X", { letter: "X", label: "Trepar", key: "KeyC" });
     pad.setButton("ZR", undefined);
     pad.setButton("B", runButton(body.motion === "agua" ? "agua" : "suelo"));
@@ -2017,13 +2022,14 @@ function frameFree(dt: number): void {
 /** A frame in the air (T48, aerial-sanctuary/domain/vuelo-libre.ts); landing, straight down until she touches. */
 function frameFly(dt: number): void {
   const mv = walker.move();
-  const r = vuelo.step(dt, { forward: aterrizando ? 0 : mv.forward, right: aterrizando ? 0 : mv.right, yaw, up: flyUp && !aterrizando, down: flyDown || aterrizando, fast: pad.isOn("B") });
+  // T54 (D49): touching the floor or the water lands her only when landing (ZR «Al suelo», or «Volar» cancelled).
+  const r = vuelo.step(dt, { forward: aterrizando ? 0 : mv.forward, right: aterrizando ? 0 : mv.right, yaw, up: flyUp && !aterrizando, down: flyDown || aterrizando, fast: pad.isOn("B"), posar: aterrizando });
   if (r.walk) {
     // Touched down: on the top of something (a box, a bed) it is a floor to walk on, as what she climbs.
     if (r.walk.floor) walk.climbed.push({ ...r.walk.floor, area: body.area });
     body = { ...r.walk.body, area: r.walk.body.area || body.area };
     endFlight();
-    say(body.motion === "agua" ? "Al agua: nadas" : "Te posas", 2);
+    say(`${body.motion === "agua" ? "Al agua: nadas" : "Te posas"}${grimorio.vuela ? "; «Volar» sigue activo (A te sube)" : ""}`, 2);
     return;
   }
   body = { x: r.at.x, y: r.at.y, z: r.at.z, motion: "gravedad", area: body.area };
@@ -2187,7 +2193,8 @@ function updateCamera(dt: number): void {
   }
   // Her size (her spell of size, T23): the eye and the camera's distance grow with her.
   const T = grimorio.talla;
-  const eye = body.y + hop + EYE_M * T + dip;
+  // T54: in an insect form her eyes are lower (grimorio.ojo).
+  const eye = body.y + hop + EYE_M * T * grimorio.ojo + dip;
   // Seen from behind the camera rises only a little with the jump, so she is seen to leave the floor (Berón 2026-11-28).
   if (thirdPerson) {
     const d = 3.6 * T;
@@ -2201,7 +2208,7 @@ function updateCamera(dt: number): void {
   }
   const cw = waterAt(worldAt(camera.position.x, camera.position.z, camera.position.y), camera.position.x, camera.position.y, camera.position.z);
   underwater.set(!!cw && camera.position.y < cw.yTop && camera.position.y > cw.yBottom && (isClearWater(cw.id) ? "claro" : true));
-  avatar.wearMask(body.motion === "agua");
+  avatar.wearMask(body.motion === "agua" || (vuelo.flying && vuelo.enAgua));
   // Flying (T48) she swims through the air (CubeFigure.fly), laid along her way, arms ahead in x6 and x9; still, she
   // floats upright.
   const v = vuelo.v;
@@ -2463,6 +2470,17 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
     get talla() {
       return grimorio.talla;
     },
+    /** T54 (D49): the state spells on now, the form she has, the selector's options and choosing one. */
+    get activos() {
+      return grimorio.g.activos.map((h) => h.id);
+    },
+    get forma() {
+      return grimorio.forma;
+    },
+    get formas() {
+      return grimorio.opcionesForma();
+    },
+    elegirForma: (id: string) => grimorio.elegirForma(id),
     lanzar: (id: string) => grimorio.lanzar(id),
     /** T31: learn one (the elementals: what T26's masters teach), what it reveals now, her pace and the elementals in the air. */
     aprender: (id: string) => {

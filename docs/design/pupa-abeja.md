@@ -1,15 +1,21 @@
 # La abeja gigante del santuario 3: su panal flotando en el centro de la nave y su vida de miembro
 
+> **2026-12-10 (T49)**: Berón (D41): «la abeja puede tomar los 1,85 de los demás insectos; dije pequeña porque la
+> estaba comparando con su tamaño natural». En su forma humana mide **1,85 m, como los maestros**: `TALLA_ABEJA_HUMANA`
+> toma la talla humana común (`magia/domain/talla.ts` `TALLA_HUMANA`, la misma de `TALLA_PUESTO`), no un número suyo.
+>
+> ![La abeja en su forma humana (1,85 m) junto a un maestro](../screenshots/s3t49-abeja-185-junto-maestro.png)
+
 > **2026-12-09 (T44)**: Berón (D34): «la abeja ya nace como una hechicera nivel 3, de modo que es tan inteligente que
 > puede transformarse en su forma humana pequeña y entrar en las clases y demás pisos, y cumple una jornada; no hace
 > falta que nadie le enseñe a comportarse porque ya nace sabiendo hacer todas las tareas y hechizos del santuario 3».
 > **Sin lecciones** (fuera `data/abeja-lecciones.ts`, el botón «Enseñar a la abeja…» y el maestro que se cernía ante su
 > tronco): al nacer su grimorio tiene **los 24 hechizos del santuario 3** del catálogo y sabe los 13 puestos. **Cumple una
-> jornada** como un integrante más: en sus puestos (rotan, D1) y en la clase del aula del campus, **en su forma humana
-> pequeña** (1,5 m, con el hechizo de forma humana de los maestros, D7); el resto, como abeja: duerme en su panal, come y
+> jornada** como un integrante más: en sus puestos (rotan, D1) y en la clase del aula del campus, **en su forma humana**
+> (1,85 m desde D41, como los maestros; en T44, 1,5 m; con el hechizo de forma humana de los maestros, D7); el resto, como abeja: duerme en su panal, come y
 > descansa en el tronco de su cedro, vigila, carga y baila. Más abajo, «La hechicera de nivel 3».
 
-![La abeja n.º 1 en su forma humana pequeña, en el puesto 1 (reconocimiento médico), junto a la entrenadora y el avispón](../screenshots/s3t44-abeja-forma-humana-puesto.png) ![Su tarjeta (botón naranja junto a ella): su grimorio de nivel 3](../screenshots/s3t44-abeja-grimorio-nivel3.png)
+![La abeja n.º 1 en su forma humana pequeña (1,5 m, T44; hoy 1,85 m), en el puesto 1 (reconocimiento médico), junto a la entrenadora y el avispón](../screenshots/s3t44-abeja-forma-humana-puesto.png) ![Su tarjeta (botón naranja junto a ella): su grimorio de nivel 3](../screenshots/s3t44-abeja-grimorio-nivel3.png)
 
 > **2026-12-09 (T25)**: Berón (D3, 2026-12-08): «la celda de la abeja pasa a ser un panal real, semitransparente para ver
 > el desarrollo dentro»; (D13) «el panal puede ir a 90m supongo, lo que quiero es que sea visible desde la entrada»; (D20)
@@ -76,10 +82,10 @@ ya no usa sus lecciones (D34).
   Sabe además **todas las tareas**: puede llevar cualquiera de los puestos de la nave.
 - **Sin lecciones**: nadie le enseña. Se quitaron sus 12 lecciones, el botón «Enseñar a la abeja…», su «día de cría» y
   el maestro que se cernía ante su tronco (`MaestrosPlan.abeja`, `Alumna`); las lecciones `abe-*` de los maestros también.
-- **Su forma humana pequeña** (`TALLA_ABEJA_HUMANA`: 1,5 m, nuestro; más baja que los 1,85 m de los maestros en sus
-  puestos: **a confirmar con Berón**): para entrar en un piso vuela como abeja hasta delante de él (`lejosDe`: su entrada,
+- **Su forma humana** (`TALLA_ABEJA_HUMANA` = `TALLA_HUMANA` de `magia/domain/talla.ts`: 1,85 m, la de los maestros en
+  sus puestos y en el aula; D41, ficción; en T44 era 1,5 m): para entrar en un piso vuela como abeja hasta delante de él (`lejosDe`: su entrada,
   media abeja más afuera y alta sobre el agua, para que su cuerpo no se meta en el piso), lanza el hechizo de forma humana
-  (1,5 s) mientras baja a la entrada encogiéndose, vuela pequeña al borde del piso y anda por sus caminos hasta su sitio;
+  (1,5 s) mientras baja a la entrada encogiéndose, vuela a talla humana al borde del piso y anda por sus caminos hasta su sitio;
   al salir, al revés, y vuelve volando como abeja.
 
 ### Su jornada (`JORNADA_ABEJA`; horas: supuesto, sobre la de los integrantes, `domain/roster.ts`)
@@ -90,9 +96,9 @@ ya no usa sus lecciones (D34).
 | 6–7, 11–12, 19–20 | comer | agarrada al tronco de su cedro, lame la mielada de la corteza (`troncoDeReposo`) · abeja |
 | 7–8, 20–22 | vigilar | en círculos bajo el techo · abeja |
 | 8–9 | bailar | la danza del meneo en el tronco (von Frisch 1967) · abeja |
-| 9–11, 12–14, 15–16 | puesto | **en un puesto del entrenamiento**, junto a la entrenadora y el encargado (`sitioAbejaEnPuesto`: su sitio libre, apartado de ellos y de los sitios de la jugadora); **rotan** (D1, `puestoDeAbeja`: cada bloque otro, cada día los tres siguientes; en 4 días ha llevado los 10 de la nave; los del glaciar quedan fuera) · humana pequeña |
+| 9–11, 12–14, 15–16 | puesto | **en un puesto del entrenamiento**, junto a la entrenadora y el encargado (`sitioAbejaEnPuesto`: su sitio libre, apartado de ellos y de los sitios de la jugadora); **rotan** (D1, `puestoDeAbeja`: cada bloque otro, cada día los tres siguientes; en 4 días ha llevado los 10 de la nave; los del glaciar quedan fuera) · humana (1,85 m) |
 | 14–15 | cargar | entre su cedro y las bocas de los túneles · abeja |
-| 16–18 | clase | **en el aula del campus** (T43), en su sitio, detrás de los 17 maestros (`aulaDeAbeja`); un día **enseña** uno de sus hechizos (por turnos, todos) y otro es **alumna** (`claseDeAbeja`; D1: todos enseñan) · humana pequeña |
+| 16–18 | clase | **en el aula del campus** (T43), en su sitio, detrás de los 17 maestros (`aulaDeAbeja`); un día **enseña** uno de sus hechizos (por turnos, todos) y otro es **alumna** (`claseDeAbeja`; D1: todos enseñan) · humana (1,85 m) |
 | 18–19 | descansar | agarrada al tronco de su cedro, cabeza arriba · abeja |
 
 - **Nunca se posa en el suelo como abeja** (T38, D20: `SITIO_ABEJA`: panal, tronco, aire o piso, nunca suelo); en los
@@ -110,7 +116,7 @@ ya no usa sus lecciones (D34).
 | `fauna/domain/globe-embryo.ts` | Lo común del embrión con el pulpo: etapas, rampas y el reloj por minutos de un ajuste |
 | `fauna/domain/miembro-animal.ts` | Lo común del miembro con el pulpo: edad, etapas, lecciones, día y turnos |
 | `aerial-sanctuary/domain/abeja.ts` | El desarrollo: 18 etapas con su día, `beeAt(k)` (todo continuo), la salida y la bajada (`BEE_LIFE`), la hora vacía, `advanceBee`, `CELL` |
-| `aerial-sanctuary/domain/abeja-miembro.ts` | Su vida de obrera, su grimorio de nivel 3, su forma humana pequeña, su jornada, sus puestos que rotan y su clase |
+| `aerial-sanctuary/domain/abeja-miembro.ts` | Su vida de obrera, su grimorio de nivel 3, su forma humana (1,85 m, D41), su jornada, sus puestos que rotan y su clase |
 | `aerial-sanctuary/application/abeja-jornada.ts` | Dónde está cada hora y en qué forma (`JornadaAbeja`), su sitio en cada puesto y en el aula, el hechizo de forma humana delante de cada piso |
 | `aerial-sanctuary/data/pupa-abeja.ts` | `PANAL` y `panalPlan` (el panal: sus celdas, lo que guarda cada una, su caja), `celdaPlan` (su celda de cría), `bajadaAbeja` (su vuelo al nacer, alrededor del panal hasta su tronco), `suenoEnPanal` (dónde duerme), `rodeoPanal` (por dónde vuela una abeja miembro para no atravesarlo), `pupaPlan` (el centro y el nivel del lago, para su tronco), `buildPupa` (el sólido del panal, su área y su mirador en el borde del túnel sur) |
 | `adapters/three/s3-bee-pupa.ts` | El panal flotando (paredes translúcidas, bordes, miel, polen, opérculos y fondos: tres mallas instanciadas) y la abeja de cajas en su celda de cría, saliendo y volando |
@@ -240,6 +246,10 @@ primera lección. Capturas arriba.
   las dos caras están alineadas (licencia).
 
 ## Respuesta a Berón
+
+**2026-12-10 (T49)**: en su forma humana la abeja mide ya **1,85 m, como los maestros** (antes 1,5 m): toma la misma
+talla humana que ellos, de una sola constante, así que si un día cambia la de los maestros, cambia la suya. Entra y sale
+de sus puestos y del aula igual que antes (vuela delante del piso, lanza el hechizo y entra andando); cabe en todos.
 
 **2026-12-09 (T44)**: la abeja **nace hechicera de nivel 3**: al salir de su celda ya sabe los 24 hechizos del santuario 3
 y todas sus tareas, así que **nadie le da lecciones** (las quité, con el maestro que se le ponía delante en su tronco).

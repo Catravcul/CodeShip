@@ -32,7 +32,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
  * lake (T25, D3, D13), and its brood cell's clock (domain/abeja.ts, drawn by s3-bee-pupa.ts); each bee born of it, once
  * landed on her trunk, a member of the sanctuary. D34 (T44, Berón 2026-12-09): she is born a sorceress of level 3, knowing
  * every task and every spell of sanctuary 3 (domain/abeja-miembro.ts), with no lessons: from her first day she does a
- * member's jornada (application/abeja-jornada.ts), in her small human form in the posts and the classroom. Near her, the
+ * member's jornada (application/abeja-jornada.ts), in her human form (1,85 m like the maestros, D41) in the posts and the classroom. Near her, the
  * orange button shows her card: what she is doing and her grimorio.
  */
 export class S3Abeja {
@@ -135,7 +135,7 @@ export class S3Abeja {
       this.abejas = [...this.abejas, { n, nacido: days }];
       const t = troncoDeReposo(colossalTrees(), this.plan, this.plan.galleryY, this.plan.cell.beeLength);
       if (t) this.jornada.colocar(n, poseEnPosadero(t));
-      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ha salido de su celda del panal y ha volado a agarrarse al tronco de un cedro. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos del santuario 3, y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana pequeña`, 9);
+      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ha salido de su celda del panal y ha volado a agarrarse al tronco de un cedro. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos del santuario 3, y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana, alta como los maestros`, 9);
     }
     const t = performance.now() / 1000;
     const look = this.cellView.update(this.k, t);
@@ -182,8 +182,8 @@ export class S3Abeja {
     const key = `${c.a.n}|${c.s.label}|${c.s.forma}`;
     if (key === this.cardKey) return;
     this.cardKey = key;
-    const forma = c.s.forma === "humana" ? `en su forma humana pequeña (${String(TALLA_ABEJA_HUMANA.value).replace(".", ",")} m)` : `en su forma de abeja (${Math.round(this.plan.cell.beeLength)} m)`;
-    const hs = HECHIZOS_ABEJA.map((h) => `<li data-hechizo="${h.id}" title="${esc(h.efecto)}"><span class="ab-ico">${spellIcon(h.id)}</span><span>${esc(h.nombre)}</span></li>`).join("");
+    const forma = c.s.forma === "humana" ? `en su forma humana (${String(TALLA_ABEJA_HUMANA.value).replace(".", ",")} m)` : `en su forma de abeja (${Math.round(this.plan.cell.beeLength)} m)`;
+    const hs = HECHIZOS_ABEJA.map((h) => `<li data-hechizo="${h.id}" title="${esc(h.efecto)}"><span class="ab-ico">${spellIcon(h.id, false)}</span><span>${esc(h.nombre)}</span></li>`).join("");
     this.card.innerHTML =
       `<div class="cm-head"><b>Abeja n.º ${c.a.n} · hechicera de nivel ${NIVEL_ABEJA}</b><small>${esc(etapaAbeja(c.a, this.now).label.split(" (")[0] ?? "")} · ${forma}</small></div>` +
       `<p class="cm-who">Ahora ${esc(c.s.label)}.</p>` +

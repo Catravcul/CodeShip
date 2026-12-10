@@ -830,6 +830,43 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `flyKeys`; PX-52 (`EXPERIENCIA_SIN_REGISTRO=1 node tools/experiencia/run.mjs PX-52` tras `npx vite build`).
 - **Procesos:** ninguno corriendo (vite 5225 parado).
 
+## Relevo 2026-12-10 — T49 abeja-185 (D41, PR #107)
+
+- **Rama / worktree:** `abeja-185` en `../codeship-abeja-185`, PR #107 hacia `integracion`, sin fusionar.
+- **Hecho:** la abeja en su forma humana mide 1,85 m: `TALLA_ABEJA_HUMANA` = `TALLA_HUMANA` (`magia/domain/talla.ts`, la
+  de `TALLA_PUESTO`). Textos sin «pequeña». PX-51 comprueba 1,85 m (1/1 en local, sin registrar). Captura
+  `docs/screenshots/s3t49-abeja-185-junto-maestro.png` (puesto 1, junto al avispón y la entrenadora).
+- **Cambios mínimos fuera de lo mío:** `inventario.test.ts` (nombre de §7b), `s3-bioma.mjs`, `presupuestos.mjs`,
+  `santuario3-estructura.md`.
+- **Pendiente:** nada de T49. Las capturas de T44 en `pupa-abeja.md` siguen enseñando 1,5 m (marcadas así).
+- **Procesos:** ninguno corriendo (vite 5226 parado).
+
+## Relevo 2026-12-10 — T54 hechizos-estado (D49, PR #109)
+
+- **Rama / worktree:** `hechizos-estado` en `../codeship-hechizos-estado`, PR #109 hacia `integracion`, sin fusionar.
+- **Hecho:** hechizos de estado (`Hechizo.estado`: talla, volar, cambio-de-forma; `Grimorio.alternar`, `cancelar`,
+  `activo`, `valor`, `activos`; `RENOMBRADOS` para partidas con «forma-humana»). El grimorio los marca «✓ …», con
+  «ACTIVO…» en el nombre accesible y un disco verde en el icono (`ui/spell-icons.ts` `marcarActivos`,
+  `GamePad.refreshGrimorio`), sin tocar el mando. Volar (`magia/domain/vuelo.ts` `alPulsarVolar`, `MANDO_POSADA`;
+  `VueloLibre` con `posar`, `enAgua`, `VUELO.aguaX`, `sobre`): no se posa al tocar nada salvo con ZR «Al suelo» (anda o
+  nada con el hechizo activo; A «Subir») o al cancelarlo. Cambio de forma (`CAMBIO_DE_FORMA`, alias `FORMA_HUMANA`;
+  `magia/domain/formas.ts`, `data/formas.ts`; selector `ui/selector-formas.ts`; figura `adapters/three/forma-figura.ts`;
+  cámara a sus ojos, `GrimorioJugadora.ojo`). Rasgos: `fauna/data/morfologia/rasgos-forma.ts` (tabla en morfologia.md
+  §T54). API para T55: `PadGrimorioEstado` (grimorio.md §API para el mando).
+- **Cambios mínimos fuera de lo mío:** `aerial-sanctuary.ts` y `sanctuary-one.ts` (A «Subir», `posar`, `figura`,
+  `cuerpoEn`, el ojo, ganchos `codeshipS3.grimorio.activos/forma/formas/elegirForma`), `s3-abeja.ts` (una línea:
+  `spellIcon(id, false)`), `s3-bioma.mjs` (PX-51: `cambio-de-forma`), docs `gravedad-s3.md`, `santuario3-estructura.md`,
+  `ux-acciones.md` (ZR «Al suelo»), `casos.md`. Sin tocar `s3-maestros.ts` ni las jornadas.
+- **Para Berón:** ¿le valen ZR «Al suelo» + A «Subir» para andar o nadar con el vuelo activo? ¿Añadimos formas de
+  vertebrados (oso, lobo, aves) al selector? ¿Debe guardarse en la partida el estado (volar, talla, la forma)?
+- **Pendiente:** el estado no se guarda; con forma de insecto, su paso y sus choques siguen siendo los suyos; las
+  antenas oscuras de la abeja se ven poco sobre el suelo oscuro.
+- **Cómo seguir:** `npx vitest run src/modules/magia src/modules/fauna/data/morfologia/rasgos-forma.test.ts
+  src/modules/aerial-sanctuary/domain/vuelo-libre.test.ts`; en vivo `codeshipS3.grimorio.lanzar("volar")`,
+  `.activos`, `.elegirForma("abeja")`, `.formas`; PX-52 (`EXPERIENCIA_SIN_REGISTRO=1 node tools/experiencia/run.mjs PX-52`
+  tras `npx vite build`).
+- **Procesos:** ninguno corriendo (vite 5228 parado).
+
 ## Relevo 2026-12-10 — T46 esfera-s3 (D36, PR #PRNUM)
 
 - **Rama / worktree:** `esfera-s3` en `../codeship-esfera-s3`, PR #PRNUM hacia `integracion`, sin fusionar (lleva

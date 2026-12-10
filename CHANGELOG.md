@@ -9,6 +9,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   lago en su ecuador; arriba Sagitario A\* y la Vía Láctea, abajo, bajo el agua transparente, el Sol y los planetas; los
   pisos nacen de su pared centrados en cada lado y apilados, con repisas de piedra; las compuertas, juntas en el sur; los
   cedros a 512,5 m ([montana-hueca.md](docs/design/montana-hueca.md) «La esfera»; `data/esfera.ts`, `s3-esfera.ts`).
+- **Hechizos de estado y Cambio de forma (T54, D49)**: Volar, Talla y Cambio de forma duran hasta que se pulsan otra vez
+  en el grimorio (salen «✓ Volar», «✓ Talla», «✓ Abeja», con un disco verde en el icono); volar no se apaga al tocar el
+  suelo ni bajo el agua (ZR «Al suelo» la deja andar o nadar y A «Subir» la vuelve a subir); «Forma humana» pasa a
+  «Cambio de forma», con un selector (la humana y los 17 insectos de la nave); Doménica en forma de insecto conserva su
+  pelo, su cara y su camiseta, y los maestros en forma humana sus antenas, colores y alas. [grimorio.md](docs/design/grimorio.md),
+  [morfologia.md](docs/design/morfologia.md), PX-52.
+- **La abeja a 1,85 m (T49, D41)**: en su forma humana mide como los maestros (antes 1,5 m): toma la misma talla humana
+  (`TALLA_HUMANA`), y entra y sale de sus puestos y del aula igual. [pupa-abeja.md](docs/design/pupa-abeja.md), PX-51.
 - **Hechizos libres (T48, D38–D40)**: los elementales se lanzan en cualquier sitio (se abren en lo primero que tocan y la
   roca y la lluvia quedan sobre el suelo; los maestros siguen enseñándolos sobre el mar); «Seis manos» saca cuatro brazos
   de luz (trepar hasta 5,2 m al doble de rápido; en el duelo bloquean solos y juegan a la vez) y los hechizos de cuerpo

@@ -1,0 +1,51 @@
+/* THE SPELLS MODE (T55, D50; ui/spell-pad.ts). Berón (2026-12-10 19:03): «quizás incluso se pueden ocultar los joysticks y
+   pasar a llenar de botones el área de los mandos». The switch between the sticks (`.ap-toggle`, H) goes from «Mover» to
+   «Hechizos»: the sticks, the 0 g hop arrows and the rings of buttons hide, and the spells fill the pad's area, each at
+   the place ui/pad-layout.ts `spellLayout` gives it (left/top written on the button). The whole layer rises with the
+   switch above the home bar (the switch sits at max(10px, safe area)). */
+body.in-grimorio .vstick:not(.cam-stick > .vstick), body.in-grimorio .zg-pad { display: none !important; }
+.switch-pad.hechizos .sp-side { display: none; }
+.hz { position: absolute; inset: 0; pointer-events: none; transform: translateY(calc(-1 * max(0px, env(safe-area-inset-bottom) - 10px))); }
+.hz.hidden { display: none; }
+
+/* A spell: round, 52 px, violet; its icon, its short name; the cooldown shade (action-pad.css `.ap-cd`). */
+.hz-btn { --cd: 0; position: absolute; width: 52px; height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; color: #f4ecff; background: radial-gradient(circle at 40% 35%, #6b4aa0e6, #2a1840e6 70%); border: 2px solid #c79cffaa; border-radius: 50%; box-shadow: 0 2px 5px #0006; opacity: 0.94; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity 0.15s, scale 0.08s; }
+.hz-btn .ap-ico svg { width: 22px; height: 22px; }
+.hz-btn span { font: 600 9px/1 system-ui, sans-serif; letter-spacing: 0; white-space: nowrap; text-shadow: 0 1px 2px #000a; }
+.hz-btn span.l { font-size: 8px; letter-spacing: -0.02em; }
+.hz-btn.hit, .hz-f.hit, .hz-op.hit { scale: 0.92; }
+.hz-btn.idle { opacity: 0.55; }
+/* A state spell (Talla, Volar, the form: D49) has a little switch mark; on, it is lit and glows until it is put out. */
+.hz-btn.hz-estado::after { content: ""; position: absolute; top: 3px; right: 6px; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #e3ccff; background: transparent; }
+.hz-btn.on { opacity: 1; color: #1b0830; background: radial-gradient(circle at 40% 35%, #fff4c2, #ffc94a 72%); border-color: #fff8dc; box-shadow: 0 0 0 3px #ffc94a88, 0 0 16px #ffd76acc; animation: hz-on 1.8s ease-in-out infinite; }
+.hz-btn.on span { text-shadow: none; font-weight: 800; }
+/* On, the icon carries the grimorio's green tick (ui/spell-icons.ts `marcarActivos`, T54). */
+.hz-btn.on.hz-estado::after { display: none; }
+@keyframes hz-on { 50% { box-shadow: 0 0 0 5px #ffc94a55, 0 0 22px #ffd76aee; } }
+/* A spell with a selector: a small triangle at the bottom; open, its ring is white. */
+.hz-tri { position: absolute; bottom: 1px; left: 50%; margin-left: -4px; border: 4px solid transparent; border-top-color: #e3ccff; border-bottom: 0; }
+.hz-btn.open { border-color: #fff; box-shadow: 0 0 0 3px #ffffff66, 0 2px 5px #0006; }
+.hz-mas { color: #fff; background: radial-gradient(circle at 40% 35%, #4a4f57e6, #1c1f24e6 70%); border-color: #ffffff60; }
+
+/* The filters: pills in a row above the band (standing) or in the middle above the switch (lying down). */
+.hz-bar { position: absolute; display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 4px; pointer-events: none; }
+.hz-f { flex: 1 1 auto; min-width: 56px; max-width: 110px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0 3px; font: 600 10.5px/1 system-ui, sans-serif; letter-spacing: -0.01em; color: #f4ecff; background: #1c1228d9; border: 1.5px solid #c79cff80; border-radius: 22px; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 1px 4px #0006; }
+.hz-f .ap-ico svg { width: 13px; height: 13px; }
+.hz-f.on { color: #160628; background: #d9bcff; border-color: #f2e6ff; }
+.hz-empty { position: absolute; margin: 0; display: flex; align-items: center; justify-content: center; font: 600 12px/1.2 system-ui, sans-serif; color: #f4ecff; text-shadow: 0 1px 3px #000; pointer-events: none; }
+
+/* A spell's selector (T54: the forms of «Cambio de forma»): a card that grows up from the filters' place. */
+.hz-selector { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px; overflow-y: auto; color: #f4ecff; background: #160d22f0; border: 1.5px solid #c79cffaa; border-radius: 14px; box-shadow: 0 4px 14px #000a; pointer-events: auto; touch-action: pan-y; }
+.hz-selector header { display: flex; align-items: center; gap: 6px; font: 700 13px/1.2 system-ui, sans-serif; }
+.hz-selector header b { flex: 1; }
+.hz-selector .ap-ico svg { width: 18px; height: 18px; }
+.hz-x { width: 44px; height: 44px; margin: -6px -4px -6px 0; display: flex; align-items: center; justify-content: center; padding: 0; color: #fff; background: transparent; border: 0; pointer-events: auto; touch-action: none; }
+.hz-x svg { width: 18px; height: 18px; }
+.hz-ops { display: flex; flex-wrap: wrap; gap: 6px; }
+.hz-op { flex: 1 1 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 4px 8px; font: 600 12px/1.15 system-ui, sans-serif; color: #f4ecff; background: #2a1840; border: 1.5px solid #c79cff80; border-radius: 12px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.hz-op.on { color: #1b0830; background: #ffd76a; border-color: #fff8dc; }
+.hz-op span { display: flex; flex-direction: column; align-items: flex-start; }
+.hz-op small { font-size: 9px; font-weight: 500; opacity: 0.8; }
+.hz-sw { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #ffffffaa; }
+/* While a selector is open the pad comes over the HUD's arrow and labels (mission-guide.css: 9), under every window. */
+.switch-pad:has(.hz-selector) { z-index: 10; }

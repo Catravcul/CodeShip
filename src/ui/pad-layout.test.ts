@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAD, PAD_GAP, TOP_ROW, centres, gap, padLayoutCss, ringGaps, type PadLayout } from "./pad-layout";
+import { PAD, PAD_BUTTON, PAD_GAP, TOP_ROW, centres, gap, padLayoutCss, pillsFit, ringGaps, spellLayout, type PadLayout } from "./pad-layout";
 
 /** The widths the pad must hold from (a 375 px phone) up to a desktop, standing and lying down. */
 const SCREENS: readonly (readonly [number, number])[] = [
@@ -74,4 +74,77 @@ describe("pad layout (D12: «la segunda fila… la misma separación que los de 
     expect(css).toContain("@media (orientation: landscape) and (max-height: 500px)");
     expect(css).toContain("@media (pointer: fine) and (min-width: 900px)");
   });
+});
+
+describe("el modo «hechizos» (T55, D50: «ocultar los joysticks y pasar a llenar de botones el área de los mandos»)", () => {
+  /** Also an iPhone SE lying down and a small landscape phone: the corners must still hold. */
+  const MORE: readonly (readonly [number, number])[] = [...SCREENS, [568, 320], [640, 360], [932, 430]];
+
+  it("caben la mayoría de los 30 hechizos a mano: 22 de pie a 375 px, 32 tumbado y en escritorio", () => {
+    expect(spellLayout(375, 667).slots).toHaveLength(22);
+    expect(spellLayout(390, 664).slots).toHaveLength(22);
+    expect(spellLayout(430, 932).slots).toHaveLength(27);
+    expect(spellLayout(844, 390).slots).toHaveLength(32);
+    expect(spellLayout(1280, 800).slots).toHaveLength(32);
+    for (const [w, h] of MORE) expect(spellLayout(w, h).slots.length, `${w}×${h}`).toBeGreaterThanOrEqual(16);
+  });
+
+  it("de pie llena la banda de abajo de lado a lado; tumbado, las dos esquinas, con la escena libre en el centro", () => {
+    expect(spellLayout(390, 664).kind).toBe("banda");
+    const l = spellLayout(844, 390);
+    expect(l.kind).toBe("esquinas");
+    expect(l.slots.some((s) => s.x < 844 / 3)).toBe(true);
+    expect(l.slots.some((s) => s.x > (2 * 844) / 3)).toBe(true);
+    expect(l.slots.every((s) => Math.abs(s.x - 422) > 140)).toBe(true);
+  });
+
+  for (const [w, h] of MORE) {
+    it(`${w}×${h}: sin solapes (con el hueco de T33 o más), dentro de la pantalla y lejos del conmutador`, () => {
+      const l = spellLayout(w, h);
+      const t = { x: l.toggle.x, y: l.toggle.y, size: l.toggle.size };
+      for (let i = 0; i < l.slots.length; i++) {
+        const p = l.slots[i]!;
+        expect(p.size).toBeGreaterThanOrEqual(PAD_BUTTON);
+        expect(p.x - p.size / 2, `${p.i}`).toBeGreaterThanOrEqual(0);
+        expect(p.x + p.size / 2, `${p.i}`).toBeLessThanOrEqual(w);
+        expect(p.y - p.size / 2, `${p.i}`).toBeGreaterThanOrEqual(0);
+        expect(p.y + p.size / 2, `${p.i}`).toBeLessThanOrEqual(h);
+        expect(gap(p, t), `${p.i} / conmutador`).toBeGreaterThanOrEqual(PAD_GAP);
+        for (let j = i + 1; j < l.slots.length; j++) expect(gap(p, l.slots[j]!), `${p.i} / ${l.slots[j]!.i}`).toBeGreaterThanOrEqual(PAD_GAP);
+      }
+      // The slots go from the bottom row up (next to the thumbs and the switch), each row from the left.
+      for (let i = 1; i < l.slots.length; i++) {
+        const a = l.slots[i - 1]!;
+        const b = l.slots[i]!;
+        expect(b.y < a.y - 1 || (Math.abs(b.y - a.y) < 1 && b.x > a.x), `orden ${a.i} → ${b.i}`).toBe(true);
+      }
+    });
+
+    it(`${w}×${h}: la barra de filtros cabe con sus 5 botones, dentro de la pantalla, sin tocar hechizos ni el conmutador`, () => {
+      const l = spellLayout(w, h);
+      const b = l.bar;
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      expect(b.y).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.w).toBeLessThanOrEqual(w);
+      expect(b.y + b.h).toBeLessThanOrEqual(h);
+      expect(pillsFit(b, 5), `${JSON.stringify(b)}`).toBe(true);
+      const clear = (c: { x: number; y: number; size: number }) => {
+        const dx = Math.max(b.x - c.x, 0, c.x - (b.x + b.w));
+        const dy = Math.max(b.y - c.y, 0, c.y - (b.y + b.h));
+        return Math.hypot(dx, dy) - c.size / 2;
+      };
+      for (const s of l.slots) expect(clear(s), `barra / ${s.i}`).toBeGreaterThanOrEqual(PAD_GAP);
+      expect(clear(l.toggle), "barra / conmutador").toBeGreaterThanOrEqual(PAD_GAP);
+      // The selector grows up, as wide as the bar: above it when there is room (the filter stays in sight), else in its
+      // place; it keeps the top of the screen free.
+      if (l.sel.keepsBar) {
+        expect(l.sel.bottom).toBeLessThanOrEqual(b.y - PAD_GAP);
+        expect(l.sel.maxH).toBeGreaterThanOrEqual(150);
+      } else expect(l.sel.bottom).toBeCloseTo(b.y + b.h, 5);
+      expect(l.sel.maxH).toBeGreaterThanOrEqual(b.h);
+      expect(l.sel.bottom - l.sel.maxH).toBeGreaterThanOrEqual(40);
+      // Standing on a phone the filters stay in sight with the selector open.
+      if (l.kind === "banda") expect(l.sel.keepsBar).toBe(true);
+    });
+  }
 });

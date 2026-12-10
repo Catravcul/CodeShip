@@ -5,18 +5,22 @@
 // manos» gives her four arms of light, seen, and lets her climb higher (D39). T54 (D49): Volar, Talla and Cambio de
 // forma are state spells: on until tapped again in the grimorio (which marks them ✓); touching the floor does not land
 // her (ZR «Al suelo» does, the spell still on: A «Subir» takes her up again); Cambio de forma opens a selector of forms
-// and she takes the bee's with her hair, face and shirt. Captures in the report.
+// and she takes the bee's with her hair, face and shirt. T55 (D50): the spells mode hides the sticks and fills the pad's
+// area with the spells and their filters; a state spell is lit while it lasts and a tap puts it out; Cambio de forma
+// opens its selector of forms on the pad. Captures in the report.
 
 const S = (letter) => `.switch-pad [data-letter="${letter}"]`;
 // T54: a state spell that is on is named «✓ Volar» (the Cambio de forma, «✓ <la forma>»).
-const spell = (name) => `.switch-pad .ap-btn[aria-label^="Hechizo «${name}»"], .switch-pad .ap-btn[aria-label^="Hechizo «✓ ${name}»"]`;
-/** T54: the grimorio's button of a spell (opened and closed again): its accessible name. */
+// T55: the spells' buttons of the spells mode.
+const spell = (name) => `.switch-pad .hz-btn[aria-label^="Hechizo «${name}»"], .switch-pad .hz-btn[aria-label^="Hechizo «✓ ${name}»"]`;
+/** T54: the button of a spell in the spells mode (opened and closed again): its accessible name. */
 async function spellLabel(j, name) {
   const p = j.page;
-  await j.tap(".ap-toggle", "Grimorio");
+  await j.tap(".ap-toggle", "Hechizos");
   await p.waitForTimeout(250);
+  if (await p.evaluate(() => !!document.querySelector('.switch-pad .hz-f[data-v="todos"]:not(.on)'))) await j.tap('.switch-pad .hz-f[data-v="todos"]', "Filtro «Todos»");
   const l = await p.evaluate((sel) => document.querySelector(sel)?.getAttribute("aria-label") ?? "", spell(name));
-  await j.tap(".ap-toggle", "Cerrar el grimorio");
+  await j.tap(".ap-toggle", "Mover");
   return l;
 }
 const pad = (p) =>
@@ -30,16 +34,36 @@ async function capture(j, label, title) {
   j.check(`${title}: ningún botón se solapa con otro`, over.length === 0, over.slice(0, 4).join("; "));
 }
 
-/** Opens the grimorio (its switch between the sticks) and taps a spell; the grimorio is closed again if it stays open. */
+/** To the spells mode (T55: the switch between the sticks) and taps a spell; back to moving if the mode stays. */
 async function cast(j, name) {
   const p = j.page;
-  if (!(await p.evaluate(() => document.body.classList.contains("in-grimorio")))) await j.tap(".ap-toggle", "Grimorio");
+  if (!(await p.evaluate(() => document.body.classList.contains("in-grimorio")))) await j.tap(".ap-toggle", "Hechizos");
+  // The filter stays as it was left: «Todos», so that every spell she knows is there.
+  if (await p.evaluate(() => !!document.querySelector('.switch-pad .hz-f[data-v="todos"]:not(.on)'))) await j.tap('.switch-pad .hz-f[data-v="todos"]', "Filtro «Todos»");
   const ok = await j.tap(spell(name), `Hechizo «${name}»`);
   await p.waitForTimeout(150);
   const said = await p.evaluate(() => document.querySelector(".cab-toast")?.textContent ?? "");
-  if (await p.evaluate(() => document.body.classList.contains("in-grimorio"))) await j.tap(".ap-toggle", "Cerrar el grimorio");
+  if (await p.evaluate(() => document.body.classList.contains("in-grimorio"))) await j.tap(".ap-toggle", "Mover");
   return ok ? said : "";
 }
+
+/** What the spells mode shows (T55): the sticks and rings seen, the spells, the filters and which is on. */
+const modo = (p) =>
+  p.evaluate(() => ({
+    on: document.body.classList.contains("in-grimorio"),
+    sticks: [...document.querySelectorAll(".vstick")].filter((e) => e.checkVisibility()).length,
+    rings: [...document.querySelectorAll(".switch-pad .ap-btn")].filter((e) => e.checkVisibility()).length,
+    spells: [...document.querySelectorAll(".switch-pad .hz-btn[data-v]")].filter((e) => e.checkVisibility()).map((e) => ({ id: e.dataset.v, on: e.classList.contains("on"), pressed: e.getAttribute("aria-pressed") })),
+    filters: [...document.querySelectorAll(".switch-pad .hz-f")].filter((e) => e.checkVisibility()).map((e) => e.dataset.v),
+    filtro: document.querySelector(".switch-pad .hz-f.on")?.dataset.v ?? "",
+    toggle: document.querySelector(".ap-toggle")?.textContent ?? "",
+  }));
+/** T55: the selector of the spells mode (the forms of «Cambio de forma»). */
+const selector = (p) =>
+  p.evaluate(() => {
+    const el = document.querySelector(".switch-pad .hz-selector");
+    return { open: !!el?.checkVisibility(), formas: [...(el?.querySelectorAll('[data-hz="opcion"]') ?? [])].map((b) => b.dataset.v), ahora: el?.querySelector(".hz-op.on")?.dataset.v ?? "" };
+  });
 
 export async function hechizos(j) {
   const p = j.page;
@@ -130,22 +154,31 @@ export async function hechizos(j) {
     c.grimorio.recargar();
     c.look(c.yaw + Math.PI * 0.75, -0.2);
   });
-  await cast(j, "Cambio de forma");
+  // T55: in the spells mode its button opens the selector there, where the filters were.
+  await j.tap(".ap-toggle", "Hechizos");
+  await j.tap('.switch-pad .hz-f[data-v="estado"]', "Filtro «Estado»");
+  await j.tap(spell("Cambio de forma"), "Hechizo «Cambio de forma»");
   await p.waitForTimeout(400);
-  const sel = await p.evaluate(() => ({ open: !document.querySelector(".selector-formas")?.classList.contains("hidden"), formas: [...document.querySelectorAll(".selector-formas [data-forma]")].map((b) => b.dataset.forma) }));
-  j.check("«Cambio de forma» abre el selector: su forma (humana) primero y los 17 insectos de la nave", sel.open && sel.formas.length === 18 && sel.formas[0] === "humana" && sel.formas.includes("abeja") && sel.formas.includes("mantis"), sel.formas.join(", "));
+  const sel = await selector(p);
+  j.check("«Cambio de forma» abre el selector en el mando: su forma (humana) primero y los 17 insectos de la nave", sel.open && sel.formas.length === 18 && sel.formas[0] === "humana" && sel.formas.includes("abeja") && sel.formas.includes("mantis") && sel.ahora === "humana", sel.formas.join(", "));
   await capture(j, "selector-formas", "El selector de formas");
-  await j.tap('.selector-formas [data-forma="abeja"]', "Forma: Abeja");
+  await j.tap('.switch-pad .hz-op[data-v="abeja"]', "Forma: Abeja");
+  await p.waitForTimeout(300);
+  const lit = await modo(p);
+  j.check("T55: el selector se cierra y «Cambio de forma» se ve encendido en su botón", !(await selector(p)).open && !!lit.spells.find((x) => x.id === "cambio-de-forma")?.on, JSON.stringify(lit.spells));
+  await j.tap(".ap-toggle", "Mover");
   await p.waitForTimeout(2500);
   s = await state(p);
   const fig = await p.evaluate(() => ({ abeja: !!window.codeshipS3.rig.getObjectByName("forma-abeja")?.visible }));
   const lf = await spellLabel(j, "Abeja");
   j.check("toma la forma de abeja (con su pelo, su cara y su camiseta) y el grimorio la marca «✓ Abeja»", s.forma === "abeja" && fig.abeja && s.activos.includes("cambio-de-forma") && /«✓ Abeja»/.test(lf), `${s.forma} · ${JSON.stringify(fig)} · ${lf.slice(0, 50)}`);
   await capture(j, "forma-abeja", "En forma de abeja con sus rasgos");
-  await j.tap(".ap-toggle", "Grimorio");
+  await j.tap(".ap-toggle", "Hechizos");
   await j.tap(spell("Abeja"), "Hechizo «✓ Abeja» (el Cambio de forma)");
-  await j.tap(".ap-toggle", "Cerrar el grimorio");
-  await j.tap('.selector-formas [data-forma="humana"]', "Forma: Humana (vuelve a su forma)");
+  const sel2 = await selector(p);
+  j.check("con la forma tomada, el selector la marca como la de ahora", sel2.open && sel2.ahora === "abeja", JSON.stringify(sel2));
+  await j.tap('.switch-pad .hz-op[data-v="humana"]', "Forma: Humana (vuelve a su forma)");
+  await j.tap(".ap-toggle", "Mover");
   await p.waitForTimeout(1500);
   s = await state(p);
   j.check("elegir «Humana» cancela el hechizo: vuelve a su forma", s.forma === "humana" && !s.activos.includes("cambio-de-forma"), `${s.forma} · ${s.activos}`);
@@ -196,4 +229,37 @@ export async function hechizos(j) {
   j.check("«Seis manos»: le salen cuatro brazos de luz, a la vista, y trepa hasta 5,2 m (antes 2,6) el doble de rápido", m.visibles && m.activo?.brazos === 4 && m.trepa?.maxM > 5 && m.trepa?.rapidez === 2, JSON.stringify(m));
   await p.waitForTimeout(4500);
   await capture(j, "seis-manos", "«Seis manos» con sus brazos de luz");
+
+  // ── T55 (D50): the spells at hand. The switch goes to «Hechizos»: the sticks and the rings hide, the spells fill the
+  // pad's area with their filters; «Estado» shows the state spells; Volar is lit while she flies and a tap puts it out.
+  await j.setup("recupera la energía", () => window.codeshipS3.grimorio.recargar());
+  await j.tap(".ap-toggle", "Hechizos");
+  await p.waitForTimeout(300);
+  let m5 = await modo(p);
+  j.check(
+    "«Hechizos» oculta los joysticks y los botones del mando y llena su sitio con los hechizos (todos los que conoce, a mano), con sus filtros",
+    m5.on && m5.sticks === 0 && m5.rings === 0 && m5.spells.length >= 6 && m5.filters.includes("estado") && /Mover/.test(m5.toggle),
+    JSON.stringify(m5),
+  );
+  await capture(j, "modo-hechizos", "El modo «hechizos»");
+  await j.tap('.switch-pad .hz-f[data-v="estado"]', "Filtro «Estado»");
+  m5 = await modo(p);
+  j.check("el filtro «Estado» deja solo los de estado (Talla, Volar, Cambio de forma)", m5.filtro === "estado" && m5.spells.length === 3 && m5.spells.every((x) => ["talla", "volar", "cambio-de-forma"].includes(x.id)), JSON.stringify(m5.spells));
+  await j.tap(spell("Volar"), "Hechizo «Volar»");
+  await p.waitForTimeout(1800);
+  const back = await modo(p);
+  j.check("al despegar con «Volar» vuelve sola a «Mover» (joysticks, A «Subir», X «Bajar»)", !back.on && back.sticks >= 2 && (await state(p)).flying, JSON.stringify({ on: back.on, sticks: back.sticks }));
+  await j.tap(".ap-toggle", "Hechizos");
+  await p.waitForTimeout(300);
+  m5 = await modo(p);
+  const volar = m5.spells.find((x) => x.id === "volar");
+  j.check("volando, «Volar» se ve encendido en su botón", (await state(p)).flying && volar?.on && volar.pressed === "true", JSON.stringify(volar));
+  await capture(j, "volar-encendido", "«Volar» encendido");
+  await j.tap(spell("Volar"), "Hechizo «Volar» (apagar)");
+  for (let i = 0; i < 40 && (await state(p)).flying; i++) await p.waitForTimeout(400);
+  m5 = await modo(p);
+  j.check("pulsarlo otra vez lo apaga: se posa y el botón se apaga", !(await state(p)).flying && !m5.spells.find((x) => x.id === "volar")?.on, JSON.stringify(m5.spells));
+  await j.tap(".ap-toggle", "Mover");
+  m5 = await modo(p);
+  j.check("«Mover» devuelve los joysticks y el mando", !m5.on && m5.sticks >= 2 && m5.rings >= 16, JSON.stringify({ sticks: m5.sticks, rings: m5.rings }));
 }

@@ -5,6 +5,10 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-10
 
+- **La anaconda alrededor de los edificios-árbol, con cuerpo y cuello enteros (T47, D37)**: nada en un círculo de 880 m por
+  fuera de los árboles y los icebergs (`RECORRIDO_ANACONDA`; sus 3,6 km ocupan el 65 % de la vuelta: ya no se muerde la
+  cola); bajo el agua se ve su cuerpo grueso con las manchas y ocelos reales y el lomo fuera como franja; el cuello sube
+  al globo sin plegarse ni desaparecer ([santuario1.md](docs/design/santuario1.md), lista del 2026-12-10).
 - **Sin saltos al subir la tarima y maestros vistos desde el túnel (PX-45, PX-51)**: andando (ruta o joystick) sube y baja
   la tarima de 0,18 m (E18) a 1,5 m/s, sin teletransporte vertical (`easeStep`, `domain/walk.ts`); los maestros se dibujan
   con la escena que se ve (la nave también desde los túneles de sus compuertas, `inHallScene`), no solo sobre su suelo.

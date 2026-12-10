@@ -72,7 +72,7 @@ Lo común con la abeja gigante del santuario 3 (2026-12-07, [pupa-abeja.md](pupa
   hundiéndose con los brazos recogidos; nunca va cabeza abajo, así que los brazos nunca quedan por encima de su boca; en el
   globo siempre está enroscado. Antes (T27) entraba en diagonal y giraba a 30 m de hondo: sus brazos de ~480 m barrían el
   aire. **Espera bajo la boquilla** si la anaconda tiene la cabeza en el globo (`meta`): ella la saca al verlo llegar
-  (D27); también si hay un huevo en el globo (T40: de uno en uno, `puedeEntrar` en `domain/anaconda.ts`). Ya no cae ningún huevo del cielo al salir: la anaconda estaba antes (D26). Pruebas: `pulpo-miembro.test.ts`,
+  (D27); también si hay un huevo en el globo (T40: de uno en uno, `puedeEntrar` en `domain/anaconda.ts`). Desde T47 (D37) ella nada alrededor de los edificios-árbol (r 880 m) y viene al globo por el canal más ancho con el radio libre: tarda hasta ~5 min en llegar o en volver a su círculo; la regla de uno en uno no cambia ([santuario1.md](santuario1.md), lista del 2026-12-10). Ya no cae ningún huevo del cielo al salir: la anaconda estaba antes (D26). Pruebas: `pulpo-miembro.test.ts`,
   `data/globo.test.ts` (los tamaños reales) y `adapters/three/s1-pulpo.test.ts` (la figura en un día entero: ni un
   vértice fuera del agua).
 - **Su jornada** cuando sabe todo (horas: supuesto): duerme en el globo; guardia por el mar entre los

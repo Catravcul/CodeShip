@@ -81,6 +81,8 @@ export interface PadOpcion {
   readonly icon?: string;
   /** The one she has now (lit). */
   readonly actual?: boolean;
+  /** What its button says, when not just its name (T54: «Humana: vuelves a tu forma»). */
+  readonly etiqueta?: string;
   /** A longer name, read aloud. */
   readonly aria?: string;
 }

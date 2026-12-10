@@ -179,7 +179,7 @@ export class SpellPad {
     const o = ops
       .map(
         (op) =>
-          `<button class="hz-op${op.actual ? " on" : ""}" data-hz="opcion" data-v="${esc(op.id)}" aria-pressed="${!!op.actual}" aria-label="${esc(op.aria ?? `${h.nombre}: ${op.nombre}`)}">${op.icon ? `<i class="ap-ico">${op.icon}</i>` : ""}<span>${esc(op.nombre)}</span></button>`,
+          `<button class="hz-op${op.actual ? " on" : ""}" data-hz="opcion" data-v="${esc(op.id)}" aria-pressed="${!!op.actual}" aria-label="${esc(op.aria ?? `${h.nombre}: ${op.etiqueta ?? op.nombre}`)}">${op.icon ? `<i class="ap-ico">${op.icon}</i>` : ""}<span>${esc(op.etiqueta ?? op.nombre)}</span></button>`,
       )
       .join("");
     const s = L.sel;

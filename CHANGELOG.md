@@ -5,6 +5,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-10
 
+- **La abeja a 1,85 m (T49, D41)**: en su forma humana mide como los maestros (antes 1,5 m): toma la misma talla humana
+  (`TALLA_HUMANA`), y entra y sale de sus puestos y del aula igual. [pupa-abeja.md](docs/design/pupa-abeja.md), PX-51.
 - **Hechizos libres (T48, D38–D40)**: los elementales se lanzan en cualquier sitio (se abren en lo primero que tocan y la
   roca y la lluvia quedan sobre el suelo; los maestros siguen enseñándolos sobre el mar); «Seis manos» saca cuatro brazos
   de luz (trepar hasta 5,2 m al doble de rápido; en el duelo bloquean solos y juegan a la vez) y los hechizos de cuerpo

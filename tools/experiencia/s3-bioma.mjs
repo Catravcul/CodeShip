@@ -8,7 +8,7 @@
 // of insects, no larvae in its lake; T35, 2026-12-09: the hall is a rhombus, its lower half of clear water with
 // Sagittarius A* at its point, no island; T43, D32–D34: bare cedars, no Carboniferous flora, no deck at the middle: the
 // maestros live on the branches and give their classes in the campus's classroom, at human size; T44, D34: the bee is born
-// a sorceress of level 3 and does her jornada, at the posts in her small human form, her grimorio on her card). On the breeding floor
+// a sorceress of level 3 and does her jornada, at the posts in her human form (1,85 m, D41), her grimorio on her card). On the breeding floor
 // (sanctuary 1's cría floor adapted: baits, the concentrate's kitchen, the education pen), the census board counts the
 // maestros, and only them; at the research hut the orange button opens its
 // census of the real fauna outside, and the field table offers the field methods (hive
@@ -137,7 +137,7 @@ export async function s3Bioma(j) {
   j.check("bajo el panal, la etiqueta sigue la etapa de la abeja", /Celda de la abeja, [^·]+ · \S|Abeja n\.º \d+: \S/.test(tag), tag);
 
   // ── D34 (T44, Berón 2026-12-09): the bee is born a sorceress of level 3, knowing every task and spell of sanctuary 3,
-  // with no lessons; she does a member's jornada: at a post (they rotate), in her small human form (the maestros' spell
+  // with no lessons; she does a member's jornada: at a post (they rotate), in her human form, 1,85 m like the maestros (D41; the maestros' spell
   // of human form). Near her, the orange button shows her card with her grimorio.
   await p.evaluate(() => {
     const c = window.codeshipS3;
@@ -146,7 +146,7 @@ export async function s3Bioma(j) {
   });
   await p.waitForTimeout(1500);
   const ab = await p.evaluate(() => window.codeshipS3.abeja.vivas.last[0]);
-  j.check("D34: la abeja, hechicera de nivel 3, cumple su jornada sin lecciones: en su puesto, en su forma humana pequeña", ab?.forma === "humana" && ab.que === "puesto" && ab.talla < 1.85 && /puesto \d+/.test(ab.label), JSON.stringify(ab));
+  j.check("D34, D41: la abeja, hechicera de nivel 3, cumple su jornada sin lecciones: en su puesto, en su forma humana, a 1,85 m como los maestros", ab?.forma === "humana" && ab.que === "puesto" && Math.abs(ab.talla - 1.85) < 1e-6 && /puesto \d+/.test(ab.label), JSON.stringify(ab));
   await p.evaluate(() => {
     const c = window.codeshipS3;
     const s = c.abeja.vivas.last[0];

@@ -1,14 +1,27 @@
 // PX-52 The spells set free (T48; Berón 2026-12-10, D38–D40; docs/design/grimorio.md), on an iPhone 13 with visible taps:
 // «Volar» from the grimorio takes her off the floor by herself and closes the grimorio; in the air A held climbs, X held
-// goes down, the «Moverse» stick carries her, ZR «Posarse» lands her (no gravity change, no walls to walk on: D40); on
-// land, inside the mountain, the elementals are cast (D38: no rule of the sea) and the rock rests on the floor, not
-// through it; «Seis manos» gives her four arms of light, seen, and lets her climb higher (D39). Captures in the report.
+// goes down, the «Moverse» stick carries her (no gravity change, no walls to walk on: D40); on land, inside the
+// mountain, the elementals are cast (D38: no rule of the sea) and the rock rests on the floor, not through it; «Seis
+// manos» gives her four arms of light, seen, and lets her climb higher (D39). T54 (D49): Volar, Talla and Cambio de
+// forma are state spells: on until tapped again in the grimorio (which marks them ✓); touching the floor does not land
+// her (ZR «Al suelo» does, the spell still on: A «Subir» takes her up again); Cambio de forma opens a selector of forms
+// and she takes the bee's with her hair, face and shirt. Captures in the report.
 
 const S = (letter) => `.switch-pad [data-letter="${letter}"]`;
-const spell = (name) => `.switch-pad .ap-btn[aria-label^="Hechizo «${name}»"]`;
+// T54: a state spell that is on is named «✓ Volar» (the Cambio de forma, «✓ <la forma>»).
+const spell = (name) => `.switch-pad .ap-btn[aria-label^="Hechizo «${name}»"], .switch-pad .ap-btn[aria-label^="Hechizo «✓ ${name}»"]`;
+/** T54: the grimorio's button of a spell (opened and closed again): its accessible name. */
+async function spellLabel(j, name) {
+  const p = j.page;
+  await j.tap(".ap-toggle", "Grimorio");
+  await p.waitForTimeout(250);
+  const l = await p.evaluate((sel) => document.querySelector(sel)?.getAttribute("aria-label") ?? "", spell(name));
+  await j.tap(".ap-toggle", "Cerrar el grimorio");
+  return l;
+}
 const pad = (p) =>
   p.evaluate(() => Object.fromEntries(["A", "X", "ZR", "B"].map((k) => [k, document.querySelector(`.switch-pad [data-letter="${k}"]`)?.getAttribute("aria-label") ?? ""])));
-const state = (p) => p.evaluate(() => ({ body: window.codeshipS3.body, flying: window.codeshipS3.vuelo.flying, grimorio: document.body.classList.contains("in-grimorio") }));
+const state = (p) => p.evaluate(() => ({ body: window.codeshipS3.body, flying: window.codeshipS3.vuelo.flying, grimorio: document.body.classList.contains("in-grimorio"), activos: window.codeshipS3.grimorio.activos, forma: window.codeshipS3.grimorio.forma, talla: window.codeshipS3.grimorio.talla }));
 
 async function capture(j, label, title) {
   await j.page.waitForTimeout(400);
@@ -58,7 +71,9 @@ export async function hechizos(j) {
   let s = await state(p);
   const air = await pad(p);
   j.check("«Volar» del grimorio la despega sola (unos 2 m) y cierra el grimorio", s.flying && !s.grimorio && s.body.y - y0 > 1.2, `y ${s.body.y.toFixed(2)} (desde ${y0.toFixed(2)}) · grimorio ${s.grimorio}`);
-  j.check("en el aire: A «Subir», X «Bajar» (mantener), ZR «Posarse», B «Acelerar»", /^Subir/.test(air.A) && /^Bajar/.test(air.X) && /^Posarse/.test(air.ZR) && /^Acelerar/.test(air.B), JSON.stringify(air));
+  j.check("en el aire: A «Subir», X «Bajar» (mantener), ZR «Al suelo», B «Acelerar»", /^Subir/.test(air.A) && /^Bajar/.test(air.X) && /^Al suelo/.test(air.ZR) && /^Acelerar/.test(air.B), JSON.stringify(air));
+  const lv = await spellLabel(j, "Volar");
+  j.check("T54: «Volar» queda activo (hechizo de estado) y el grimorio lo marca: «✓ Volar», «ACTIVO: púlsalo para cancelarlo»", s.activos.includes("volar") && /«✓ Volar»/.test(lv) && /ACTIVO/.test(lv), lv.slice(0, 90));
   const y1 = s.body.y;
   await j.hold(S("A"), 1800);
   s = await state(p);
@@ -72,21 +87,68 @@ export async function hechizos(j) {
   await j.hold(S("X"), 900);
   await p.waitForTimeout(600);
   s = await state(p);
-  // (Bajando puede tocar ya algo debajo: entonces se posa ahí sola.)
-  j.check("X mantenida baja (y si toca algo, se posa sola)", s.body.y < y2 - 0.3, `${y2.toFixed(1)} → ${s.body.y.toFixed(1)} m${s.flying ? "" : ", posada"}`);
-  if (!s.flying) {
-    await j.setup("vuelve a despegar para probar ZR", () => {
-      window.codeshipS3.grimorio.recargar();
-      return window.codeshipS3.grimorio.lanzar("volar");
-    });
-    await p.waitForTimeout(1800);
-  }
+  j.check("X mantenida baja", s.body.y < y2 - 0.3, `${y2.toFixed(1)} → ${s.body.y.toFixed(1)} m`);
   await capture(j, "volar", "Volando con el mando nuevo");
-  await j.tap(S("ZR"), "ZR «Posarse»");
+  // T54 (D49: «no deja de volar ni aunque toque suelo»): X held all the way down, she touches the floor and keeps flying.
+  await j.hold(S("X"), 4500);
+  await p.waitForTimeout(400);
+  s = await state(p);
+  // What is under her (the floor, or the top of something she flies over).
+  const under = await p.evaluate((b) => window.codeshipS3.grimorio.sueloEn(b.x, b.z, b.y + 0.5), s.body);
+  j.check("T54: bajando hasta tocar lo de debajo no se posa sola: sigue volando a ras (el hechizo sigue activo)", s.flying && s.activos.includes("volar") && Math.abs(s.body.y - under) < 0.6, `y ${s.body.y.toFixed(2)} (debajo ${under.toFixed(2)}) · ${s.flying ? "volando" : "posada"}`);
+  await j.tap(S("ZR"), "ZR «Al suelo»");
   for (let i = 0; i < 40 && (await state(p)).flying; i++) await p.waitForTimeout(400);
   s = await state(p);
   const landed = await pad(p);
-  j.check("ZR la posa: baja hasta tocar el suelo (o el agua) y vuelve a andar o nadar (A «Saltar»)", !s.flying && /^Saltar/.test(landed.A), `y ${s.body.y.toFixed(2)} · ${s.body.motion} · ${landed.A}`);
+  j.check("ZR «Al suelo» la posa (anda) sin apagar el hechizo: A pasa a «Subir»", !s.flying && s.activos.includes("volar") && /^Subir/.test(landed.A), `y ${s.body.y.toFixed(2)} · ${s.body.motion} · ${landed.A} · ${s.activos}`);
+  await j.tap(S("A"), "A «Subir»");
+  await p.waitForTimeout(1500);
+  s = await state(p);
+  j.check("posada con el vuelo activo, A la vuelve a subir (gratis)", s.flying && s.body.y - y0 > 0.8, `y ${s.body.y.toFixed(2)}`);
+  await cast(j, "Volar");
+  for (let i = 0; i < 40 && (await state(p)).flying; i++) await p.waitForTimeout(400);
+  s = await state(p);
+  const off = await pad(p);
+  j.check("T54: pulsar «Volar» otra vez en el grimorio lo cancela: baja hasta posarse y A vuelve a «Saltar»", !s.flying && !s.activos.includes("volar") && /^Saltar/.test(off.A), `${s.activos} · ${off.A}`);
+
+  // ── T54: Talla, a state spell too: on until tapped again.
+  await j.setup("recupera la energía", () => window.codeshipS3.grimorio.recargar());
+  await cast(j, "Talla");
+  await p.waitForTimeout(2000);
+  s = await state(p);
+  const lt = await spellLabel(j, "Talla");
+  j.check("T54: «Talla» la crece (×2,5) y queda activa, marcada en el grimorio", s.talla > 2.4 && s.activos.includes("talla") && /«✓ Talla»/.test(lt), `talla ${s.talla} · ${lt.slice(0, 60)}`);
+  await cast(j, "Talla");
+  await p.waitForTimeout(2000);
+  s = await state(p);
+  j.check("pulsarla otra vez la cancela: vuelve a su tamaño", s.talla === 1 && !s.activos.includes("talla"), `talla ${s.talla} · ${s.activos}`);
+
+  // ── T54: Cambio de forma (D49: «al hacerle clic debería servir como un selector, mostrando las formas posibles»).
+  await j.setup("aprende el Cambio de forma (lo saben los maestros y la abeja) y recupera la energía; se mira de frente", () => {
+    const c = window.codeshipS3;
+    c.grimorio.aprender("cambio-de-forma");
+    c.grimorio.recargar();
+    c.look(c.yaw + Math.PI * 0.75, -0.2);
+  });
+  await cast(j, "Cambio de forma");
+  await p.waitForTimeout(400);
+  const sel = await p.evaluate(() => ({ open: !document.querySelector(".selector-formas")?.classList.contains("hidden"), formas: [...document.querySelectorAll(".selector-formas [data-forma]")].map((b) => b.dataset.forma) }));
+  j.check("«Cambio de forma» abre el selector: su forma (humana) primero y los 17 insectos de la nave", sel.open && sel.formas.length === 18 && sel.formas[0] === "humana" && sel.formas.includes("abeja") && sel.formas.includes("mantis"), sel.formas.join(", "));
+  await capture(j, "selector-formas", "El selector de formas");
+  await j.tap('.selector-formas [data-forma="abeja"]', "Forma: Abeja");
+  await p.waitForTimeout(2500);
+  s = await state(p);
+  const fig = await p.evaluate(() => ({ abeja: !!window.codeshipS3.rig.getObjectByName("forma-abeja")?.visible }));
+  const lf = await spellLabel(j, "Abeja");
+  j.check("toma la forma de abeja (con su pelo, su cara y su camiseta) y el grimorio la marca «✓ Abeja»", s.forma === "abeja" && fig.abeja && s.activos.includes("cambio-de-forma") && /«✓ Abeja»/.test(lf), `${s.forma} · ${JSON.stringify(fig)} · ${lf.slice(0, 50)}`);
+  await capture(j, "forma-abeja", "En forma de abeja con sus rasgos");
+  await j.tap(".ap-toggle", "Grimorio");
+  await j.tap(spell("Abeja"), "Hechizo «✓ Abeja» (el Cambio de forma)");
+  await j.tap(".ap-toggle", "Cerrar el grimorio");
+  await j.tap('.selector-formas [data-forma="humana"]', "Forma: Humana (vuelve a su forma)");
+  await p.waitForTimeout(1500);
+  s = await state(p);
+  j.check("elegir «Humana» cancela el hechizo: vuelve a su forma", s.forma === "humana" && !s.activos.includes("cambio-de-forma"), `${s.forma} · ${s.activos}`);
 
   // ── An elemental on land (D38: they are cast anywhere): the rock opens before what it meets and rests on the floor.
   await j.setup("de vuelta en la estación al pie de Ciencias (en tierra), mirando al suelo de delante, con la energía llena", () => {

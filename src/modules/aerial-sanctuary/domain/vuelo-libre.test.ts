@@ -88,30 +88,67 @@ describe("volar sin cambio de gravedad (D40: «nos quedamos con un volar más no
     expect(g.at.y + VUELO.midM).toBeLessThan(40);
   });
 
-  it("al tocar el suelo se posa y vuelve a andar (el vuelo se acaba)", () => {
+  it("T54 (D49: «no deja de volar ni aunque toque suelo»): bajando, al tocar el suelo no se posa: sigue volando a ras, sin atravesarlo", () => {
     const g = new VueloLibre(world);
     g.takeOff(at(0, 0, 0), 0.3);
     run(g, 1, { ...still, up: true });
     const r = run(g, 10, { ...still, down: true });
+    expect(r?.walk).toBeUndefined();
+    expect(g.state).toBe("vuelo");
+    expect(g.at.y).toBeGreaterThanOrEqual(-0.01);
+    expect(g.at.y).toBeLessThan(0.5);
+    // A ras del suelo, el joystick la lleva volando (se desliza sobre él) y A la vuelve a subir.
+    const z = g.at.z;
+    run(g, 2, { ...ahead, down: true });
+    expect(g.at.z).toBeLessThan(z - 3);
+    expect(g.at.y).toBeGreaterThanOrEqual(-0.01);
+    run(g, 1, { ...still, up: true });
+    expect(g.at.y).toBeGreaterThan(2);
+  });
+
+  it("al posarse (ZR «Al suelo», `posar`) baja hasta tocar el suelo y vuelve a andar", () => {
+    const g = new VueloLibre(world);
+    g.takeOff(at(0, 0, 0), 0.3);
+    run(g, 1, { ...still, up: true });
+    const r = run(g, 10, { ...still, down: true, posar: true });
     expect(r?.walk?.body).toMatchObject({ motion: "gravedad", y: 0, area: "suelo" });
     expect(g.state).toBe("suelo");
   });
 
-  it("se posa encima de una caja: su tapa es un suelo para andar (como lo que se trepa)", () => {
+  it("al posarse encima de una caja, su tapa es un suelo para andar (como lo que se trepa)", () => {
     const g = new VueloLibre(world);
     g.takeOff(at(12, 0, 16), 0);
     run(g, 2.5, { ...still, up: true });
     run(g, 1, ahead);
-    const r = run(g, 10, { ...still, down: true });
+    const r = run(g, 10, { ...still, down: true, posar: true });
     expect(g.state).toBe("suelo");
     expect(r?.walk?.body.y).toBeCloseTo(3, 6);
     expect(r?.walk?.floor).toMatchObject({ y: 3, x0: 10, x1: 14 });
   });
 
-  it("volando al agua, nada", () => {
+  it("T54 (D49: «ni aunque esté bajo el agua»): volando al agua sigue volando dentro de ella, más despacio, y sale volando", () => {
     const g = new VueloLibre(world);
     g.takeOff(at(35, 0, 5), 0);
     const r = run(g, 6, { ...still, down: true });
+    expect(r?.walk).toBeUndefined();
+    expect(g.state).toBe("vuelo");
+    expect(g.enAgua).toBe(true);
+    expect(g.at.y).toBeLessThan(-1);
+    expect(g.at.y).toBeGreaterThanOrEqual(-4.01);
+    // Bajo el agua, el agua la frena: acelera y corre a `aguaX` de lo que haría en el aire.
+    g.v = { x: 0, y: 0, z: 0 };
+    run(g, 1, ahead);
+    expect(g.enAgua).toBe(true);
+    expect(Math.hypot(g.v.x, g.v.z)).toBeCloseTo(VUELO.accelMs2 * VUELO.aguaX, 1);
+    run(g, 3, { ...still, up: true });
+    expect(g.enAgua).toBe(false);
+    expect(g.at.y).toBeGreaterThan(0);
+  });
+
+  it("al posarse en el agua, nada", () => {
+    const g = new VueloLibre(world);
+    g.takeOff(at(35, 0, 5), 0);
+    const r = run(g, 6, { ...still, down: true, posar: true });
     expect(r?.walk?.body).toMatchObject({ motion: "agua", area: "piscina" });
   });
 

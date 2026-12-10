@@ -149,11 +149,16 @@ export function floorWay(floors: readonly Rect[], things: readonly Rect[], from:
   const near = things.filter((t) => t.x1 + r > x0 && t.z1 + r > z0 && t.x0 - r < x0 + nx * c && t.z0 - r < z0 + nz * c);
   const clear = (a: P, b: P) => {
     const n = Math.max(1, Math.ceil((Math.hypot(b.x - a.x, b.z - a.z) / c) * 4));
+    const lx = Math.min(a.x, b.x) - r;
+    const hx = Math.max(a.x, b.x) + r;
+    const lz = Math.min(a.z, b.z) - r;
+    const hz = Math.max(a.z, b.z) + r;
+    const by = near.filter((t) => t.x0 < hx && t.x1 > lx && t.z0 < hz && t.z1 > lz);
     for (let j = 0; j <= n; j++) {
       const p = { x: a.x + ((b.x - a.x) * j) / n, z: a.z + ((b.z - a.z) * j) / n };
       const { i, k } = cellOf(p);
       if (!open[i * nz + k]) return false;
-      if (near.some((t) => p.x > t.x0 - r && p.x < t.x1 + r && p.z > t.z0 - r && p.z < t.z1 + r)) return false;
+      for (const t of by) if (p.x > t.x0 - r && p.x < t.x1 + r && p.z > t.z0 - r && p.z < t.z1 + r) return false;
     }
     return true;
   };

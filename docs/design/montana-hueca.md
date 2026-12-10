@@ -116,8 +116,8 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   agua (`caidas.test.ts`), y del borde de un túnel al lago (`esfera.test.ts`); fuera, 10 m.
 - **Su pared la sostienen** (D36): junto al lago, de −3 a 42 m, un anillo de sólidos justo fuera de la esfera (1080
   cajas de 16 m que se solapan, abiertas en los túneles: `sphereRing`; entre dos, a 45°, queda a lo sumo una muesca de
-  ~3 m), y encima anillos más gruesos hasta sobre el paso de las alfombras (178 m), para que ningún vuelo de alfombra
-  rodee nada por fuera; más arriba, el techo (`ceilingAt`, nunca bajo 40 m: así los túneles quedan bajo techo). Bajo el
+  ~3 m), y, solo para las alfombras (`flightWorld`, `sphereRingHigh`), anillos más gruesos hasta sobre su paso (178 m),
+  para que ningún vuelo rodee nada por fuera; más arriba, el techo (`ceilingAt`, nunca bajo 40 m: así los túneles quedan bajo techo). Bajo el
   agua, la bola del lago. (Con el control gravitatorio se podía andar por las caras de esas cajas, 1–2 m fuera de la
   esfera; T48 lo quita.)
 
@@ -152,7 +152,7 @@ túneles: `gateGaps`).
   cian claro 0x7fd0de al 22 % a verde azulado oscuro 0x3d8fa6 al 16 %: la noche sigue oscura y los murales pierden ~1/5
   de su saturación en vez de ~1/3. Sigue leyéndose como agua.
 - **Coste**: las dos semiesferas, ~6 100 triángulos cada una, una llamada cada una con su lienzo (y sus estrellas como
-  puntos); antes, el cielo de muros y caras (~6 400) y la mitad de abajo del rombo (~5 700). Ver «Rendimiento».
+  puntos); antes, el cielo de muros y caras (~6 400) y la mitad de abajo del rombo (~5 700). Ver [rendimiento-nave.md](rendimiento-nave.md) §T46.
 - **Antes (T35–T42): el rombo**, la pirámide y su espejo bajo el lago, muros hasta ±200 m y caras a ~52° hasta las
   puntas (`data/rombo.ts`, `s3-rombo.ts`; capturas abajo).
 
@@ -380,7 +380,7 @@ de las líneas), texturas +1 (el punto de las estrellas). Lienzo de abajo 1024²
 no cambia (3072 × 1536). Líneas: 8 órbitas × 192 tramos + ~250 de las figuras. Las estrellas del cielo se dibujan antes que
 los murales y los murales antes que el agua del lago, para que su tinte caiga sobre los de abajo.
 
-**Rendimiento de toda la nave** (árboles, entrenadores, presupuesto de 400 llamadas y 1 000 k triángulos, `tools/rendimiento-nave.mjs`): [rendimiento-nave.md](rendimiento-nave.md).
+**Rendimiento de toda la nave** (árboles, entrenadores, presupuesto de 400 llamadas y 1 000 k triángulos, `tools/rendimiento-nave.mjs`): [rendimiento-nave.md](rendimiento-nave.md); la esfera (T46): la peor vista 275 → 278 llamadas, 495 k → 419 k triángulos, GPU 437 → 313 ms (§T46).
 
 **Rendimiento** (T35, 2026-12-09, `tools/rendimiento-nave.mjs` en vivo, iPhone 13 emulado, SwiftShader, antes → después;
 las vistas «isla» y «muelle-sur» pasan a «centro» —la estación de la tarima del centro— y «borde-tunel»): llamadas de

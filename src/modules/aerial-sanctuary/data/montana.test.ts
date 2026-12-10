@@ -3,7 +3,7 @@ import { buildLayout, roomSize as sizeOf } from "./layout";
 import { carpetRoute, Grid, obstaclesOf, STATION_PAD } from "@modules/sanctuary-one/data/alfombras";
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
 import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
-import { CENTRE_FREE_M, GATE_TUNNEL, LIP_M, RING_TOP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, colossalTrees, flightTouches, flightWorld, gateWallZ, hollowPlan, specialFloorPlan, sphereAt, sphereRing } from "./montana";
+import { CENTRE_FREE_M, GATE_TUNNEL, LIP_M, RING_TOP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, colossalTrees, flightTouches, flightWorld, gateWallZ, hollowPlan, specialFloorPlan, sphereAt, sphereRing, sphereRingHigh } from "./montana";
 import { BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { heightAt } from "../domain/mountain";
 import { CAMPUS_IN_S1 } from "./campus";
@@ -258,7 +258,8 @@ for (const k of [1, 1.5]) {
       // The ring: none goes into the hall, and round it, near the lake, she cannot pass (but through a tunnel).
       const ring = sphereRing();
       for (const q of ring) for (const [x, z] of [[q.x0, q.z0], [q.x1, q.z0], [q.x0, q.z1], [q.x1, q.z1], [Math.max(q.x0, Math.min(HOLLOW.x, q.x1)), Math.max(q.z0, Math.min(HOLLOW.z, q.z1))]]) expect(Math.hypot(x! - HOLLOW.x, z! - HOLLOW.z)).toBeGreaterThanOrEqual(sphereAt(Math.max(0, q.y0)) - 1e-6);
-      expect(Math.max(...ring.map((q) => q.y1))).toBeGreaterThan(NAVE.skyY + 4);
+      expect(Math.max(...sphereRingHigh().map((q) => q.y1))).toBeGreaterThan(NAVE.skyY + 4);
+      for (const q of sphereRingHigh()) expect(Math.hypot(Math.max(q.x0 - HOLLOW.x, 0, HOLLOW.x - q.x1), Math.max(q.z0 - HOLLOW.z, 0, HOLLOW.z - q.z1))).toBeGreaterThanOrEqual(sphereAt(q.y0) - 1e-6);
       const mouths = plan.gates.map((g) => g.in.x);
       for (let a = 0; a < 360; a += 0.25) {
         const x = HOLLOW.x + (NAVE.r + 9) * Math.cos((a * Math.PI) / 180);

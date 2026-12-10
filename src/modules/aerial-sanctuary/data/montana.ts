@@ -298,7 +298,7 @@ export interface PlacedTree {
 export const flownOver = (w: Water): boolean => w.id !== "mar" && !isHallLake(w.id);
 /** The world as the carpets inside the mountain plan their flights (sanctuary 1's carpetRoute). */
 export function flightWorld(L: { readonly world: { readonly floors: readonly Floor[]; readonly waters: readonly Water[]; readonly solids: readonly Solid[] }; readonly hollow: HollowPlan }) {
-  return { floors: L.world.floors, waters: L.world.waters.filter(flownOver), solids: L.world.solids, towers: L.hollow.towers };
+  return { floors: L.world.floors, waters: L.world.waters.filter(flownOver), solids: [...L.world.solids, ...sphereRingHigh()], towers: L.hollow.towers };
 }
 
 /**
@@ -483,8 +483,8 @@ export const RING = { n: 1080, half: 8, y0: -3, nHigh: 360, halfHigh: 14, bands:
  * THE SPHERE'S WALL AS SOLIDS (D36): from just under the lake's surface to over RING_TOP_M, where the wall is nearly
  * upright, a ring of square boxes just outside the sphere (each touches it at most: none goes into the hall),
  * overlapping so nothing passes between them; cut where each gate's tunnel comes through (its concrete walls, solid,
- * close it beside). Over it, rings in bands up to the carpets' sky way. Over RING_TOP_M the roof holds her too
- * (ceilingAt); under the lake, its water's ball.
+ * close it beside). Over RING_TOP_M the roof holds her (ceilingAt; for the carpets, sphereRingHigh); under the lake,
+ * its water's ball.
  */
 export function sphereRing(): Solid[] {
   const T = GATE_TUNNEL.value;
@@ -511,13 +511,31 @@ export function sphereRing(): Solid[] {
       out.push({ ...box, y0: top, y1: RING_TOP_M + 2 });
     }
   });
+  return out;
+}
+let highRing: readonly Solid[] | undefined;
+/**
+ * Over the ring by the lake, up to over the carpets' sky way: bands of coarser boxes, each as far out as the sphere is at
+ * its lower edge (none goes into the hall), so no carpet's way goes round anything through the wall (flightWorld). Not in
+ * the walk world: there, over RING_TOP_M, the roof holds her (ceilingAt). The same every time (computed once).
+ */
+export function sphereRingHigh(): readonly Solid[] {
+  if (highRing) return highRing;
+  const out: Solid[] = [];
   let y0 = RING_TOP_M + 2;
   for (const y1 of RING.bands) {
     const lo = y0;
-    ring(RING.nHigh, RING.halfHigh, sphereAt(lo), (box) => out.push({ ...box, y0: lo, y1 }));
+    const h = RING.halfHigh;
+    for (let i = 0; i < RING.nHigh; i++) {
+      const a = (i * 2 * Math.PI) / RING.nHigh;
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      const k = sphereAt(lo) + h * (Math.abs(c) + Math.abs(s));
+      out.push({ x0: HOLLOW.x + k * c - h, x1: HOLLOW.x + k * c + h, z0: HOLLOW.z + k * s - h, z1: HOLLOW.z + k * s + h, y0: lo, y1 });
+    }
     y0 = y1;
   }
-  return out;
+  return (highRing = out);
 }
 
 /**

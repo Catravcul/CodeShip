@@ -135,10 +135,16 @@ describe("el modo «hechizos» (T55, D50: «ocultar los joysticks y pasar a llen
       };
       for (const s of l.slots) expect(clear(s), `barra / ${s.i}`).toBeGreaterThanOrEqual(PAD_GAP);
       expect(clear(l.toggle), "barra / conmutador").toBeGreaterThanOrEqual(PAD_GAP);
-      // The selector grows up from the bar's bottom, as wide, and keeps the top of the screen free.
-      expect(l.sel.bottom).toBeCloseTo(b.y + b.h, 5);
+      // The selector grows up, as wide as the bar: above it when there is room (the filter stays in sight), else in its
+      // place; it keeps the top of the screen free.
+      if (l.sel.keepsBar) {
+        expect(l.sel.bottom).toBeLessThanOrEqual(b.y - PAD_GAP);
+        expect(l.sel.maxH).toBeGreaterThanOrEqual(150);
+      } else expect(l.sel.bottom).toBeCloseTo(b.y + b.h, 5);
       expect(l.sel.maxH).toBeGreaterThanOrEqual(b.h);
       expect(l.sel.bottom - l.sel.maxH).toBeGreaterThanOrEqual(40);
+      // Standing on a phone the filters stay in sight with the selector open.
+      if (l.kind === "banda") expect(l.sel.keepsBar).toBe(true);
     });
   }
 });

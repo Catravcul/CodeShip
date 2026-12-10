@@ -40,6 +40,8 @@ export class SpellPad {
   private items: readonly PadHechizo[] = [];
   private filtros: FiltroId[] = [];
   private readonly slotEls = new Map<string, HTMLButtonElement>();
+  /** Each spell's own name (T54 renames one that is on: «✓ Abeja» for «Cambio de forma»): the selector's title. */
+  private readonly nombres = new Map<string, string>();
 
   constructor(
     parent: HTMLElement,
@@ -129,6 +131,7 @@ export class SpellPad {
     if (!g) return;
     const L = spellLayout(window.innerWidth, window.innerHeight);
     const all = g.conocidos();
+    for (const h of all) if (!h.nombre.startsWith("✓")) this.nombres.set(h.id, h.nombre);
     this.filtros = filtrosCon(all);
     if (!this.filtros.includes(this.filtro)) this.filtro = "todos";
     const pg = pagina(all, this.filtro, L.slots.length, this.page);
@@ -146,9 +149,10 @@ export class SpellPad {
     const sel = this.selFor ? all.find((h) => h.id === this.selFor) : undefined;
     const ops = sel ? (g.opciones?.(sel.id) ?? []) : [];
     let top = "";
-    if (sel && ops.length) top = this.selHtml(sel, ops, L);
-    else if (!all.length) top = `<p class="hz-empty" style="${box(L.bar)}">Grimorio vacío: aún no conoces hechizos</p>`;
-    else if (this.filtros.length) top = this.barHtml(all, L);
+    const selOpen = !!sel && ops.length > 0;
+    if (selOpen) top = this.selHtml(sel, ops, L);
+    if (!all.length) top = `<p class="hz-empty" style="${box(L.bar)}">Grimorio vacío: aún no conoces hechizos</p>`;
+    else if (this.filtros.length && (!selOpen || L.sel.keepsBar)) top += this.barHtml(all, L);
     this.el.innerHTML = slots.join("") + top;
     this.slotEls.clear();
     for (const b of this.el.querySelectorAll<HTMLButtonElement>(".hz-btn[data-v]")) this.slotEls.set(b.dataset.v!, b);
@@ -179,11 +183,11 @@ export class SpellPad {
     const o = ops
       .map(
         (op) =>
-          `<button class="hz-op${op.actual ? " on" : ""}" data-hz="opcion" data-v="${esc(op.id)}" aria-pressed="${!!op.actual}" aria-label="${esc(op.aria ?? `${h.nombre}: ${op.etiqueta ?? op.nombre}`)}">${op.icon ? `<i class="ap-ico">${op.icon}</i>` : ""}<span>${esc(op.etiqueta ?? op.nombre)}</span></button>`,
+          `<button class="hz-op${op.actual ? " on" : ""}" data-hz="opcion" data-v="${esc(op.id)}" aria-pressed="${!!op.actual}" aria-label="${esc(op.aria ?? `${h.nombre}: ${op.etiqueta ?? op.nombre}`)}">${op.icon ? `<i class="ap-ico">${op.icon}</i>` : op.colores ? `<i class="hz-sw" style="background:linear-gradient(135deg, ${hex(op.colores[0])} 50%, ${hex(op.colores[1])} 50%)"></i>` : ""}<span>${esc(op.nombre)}${op.natural ? "<small>tu forma</small>" : op.actual ? "<small>ahora</small>" : ""}</span></button>`,
       )
       .join("");
     const s = L.sel;
-    return `<div class="hz-selector" role="dialog" aria-label="${esc(h.nombre)}: elige" style="left:${r(s.x)}px;width:${r(s.w)}px;bottom:${r(window.innerHeight - s.bottom)}px;max-height:${r(s.maxH)}px"><header><i class="ap-ico">${spellIcon(h.id)}</i><b>${esc(h.nombre)}</b><button class="hz-x" data-hz="cerrar" aria-label="Cerrar el selector (Esc)">${CLOSE_ICON}</button></header><div class="hz-ops">${o}</div></div>`;
+    return `<div class="hz-selector" role="dialog" aria-label="${esc(h.nombre)}: elige" style="left:${r(s.x)}px;width:${r(s.w)}px;bottom:${r(window.innerHeight - s.bottom)}px;max-height:${r(s.maxH)}px"><header><i class="ap-ico">${spellIcon(h.id)}</i><b>${esc(this.nombres.get(h.id) ?? h.nombre.replace(/^✓\s*/, ""))}</b><button class="hz-x" data-hz="cerrar" aria-label="Cerrar el selector (Esc)">${CLOSE_ICON}</button></header><div class="hz-ops">${o}</div></div>`;
   }
 
   /** Each spell's cooldown and whether a state spell is on, a few times a second. */
@@ -206,6 +210,7 @@ export class SpellPad {
   }
 }
 
+const hex = (c: number) => `#${(c & 0xffffff).toString(16).padStart(6, "0")}`;
 const r = (v: number) => Math.round(v * 10) / 10;
 const pos = (s: { x: number; y: number; size: number }) => `left:${r(s.x - s.size / 2)}px;top:${r(s.y - s.size / 2)}px`;
 const box = (b: { x: number; y: number; w: number; h: number }) => `left:${r(b.x)}px;top:${r(b.y)}px;width:${r(b.w)}px;height:${r(b.h)}px`;

@@ -195,6 +195,8 @@ const MARGIN = 8;
 const ROWS = 4;
 const BAND_COLS = 8;
 const CORNER_COLS = 4;
+/** The least height for a selector above the filters (its title and two rows of choices). */
+const SEL_MIN = 150;
 /** Lying down, the middle keeps room for two pills side by side. */
 const MID_MIN = 2 * PILL.w + PILL.gap;
 
@@ -217,8 +219,11 @@ export interface SpellLayout {
   readonly slots: readonly SpellSlot[];
   /** The filter bar. */
   readonly bar: Box;
-  /** A spell's selector: as wide as the bar, from its bottom up to `maxH`. */
-  readonly sel: { readonly x: number; readonly w: number; readonly bottom: number; readonly maxH: number };
+  /**
+   * A spell's selector: as wide as the bar, from `bottom` up to `maxH`; above the bar when there is room for it
+   * (`keepsBar`: the filter stays in sight), else in its place.
+   */
+  readonly sel: { readonly x: number; readonly w: number; readonly bottom: number; readonly maxH: number; readonly keepsBar: boolean };
   /** The switch's circle. */
   readonly toggle: { readonly x: number; readonly y: number; readonly size: number };
 }
@@ -272,6 +277,8 @@ export function spellLayout(w: number, h: number, filtros = 5): SpellLayout {
   const slots = cells
     .filter((c) => gap({ ...c, size: SPELL_BTN }, toggle) >= SPELL_GAP)
     .map((c, i) => ({ i, x: c.x, y: c.y, size: SPELL_BTN }));
-  const bottom = bar.y + bar.h;
-  return { kind, slots, bar, sel: { x: bar.x, w: bar.w, bottom, maxH: Math.max(bar.h, Math.min(bottom - 40, 280)) }, toggle };
+  const above = bar.y - SPELL_GAP;
+  const keepsBar = above - 70 >= SEL_MIN;
+  const bottom = keepsBar ? above : bar.y + bar.h;
+  return { kind, slots, bar, sel: { x: bar.x, w: bar.w, bottom, maxH: Math.max(bar.h, Math.min(bottom - 70, 280)), keepsBar }, toggle };
 }

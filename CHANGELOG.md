@@ -7,9 +7,15 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 - **Los hechizos a mano en el mando (T55, D50)**: el botón entre los joysticks (H) cambia entre «Mover» y «Hechizos»; en
   hechizos se ocultan los joysticks y sus botones y el área del mando se llena de hechizos (22 de pie, 32 tumbado), con
-  filtros (Todos, Estado, Mundo, Cuerpo, Elementos), selector para los que tienen opciones y los de estado encendidos
+  filtros (Todos, Estado, Mundo, Cuerpo, Elementos), el selector de formas del Cambio de forma en el mando y los de estado encendidos
   mientras duran (se apagan pulsándolos); iconos propios para los poderosos y los elementales.
   [ux-acciones.md](docs/design/ux-acciones.md) «El modo hechizos», PX-52.
+- **Hechizos de estado y Cambio de forma (T54, D49)**: Volar, Talla y Cambio de forma duran hasta que se pulsan otra vez
+  en el grimorio (salen «✓ Volar», «✓ Talla», «✓ Abeja», con un disco verde en el icono); volar no se apaga al tocar el
+  suelo ni bajo el agua (ZR «Al suelo» la deja andar o nadar y A «Subir» la vuelve a subir); «Forma humana» pasa a
+  «Cambio de forma», con un selector (la humana y los 17 insectos de la nave); Doménica en forma de insecto conserva su
+  pelo, su cara y su camiseta, y los maestros en forma humana sus antenas, colores y alas. [grimorio.md](docs/design/grimorio.md),
+  [morfologia.md](docs/design/morfologia.md), PX-52.
 - **La abeja a 1,85 m (T49, D41)**: en su forma humana mide como los maestros (antes 1,5 m): toma la misma talla humana
   (`TALLA_HUMANA`), y entra y sale de sus puestos y del aula igual. [pupa-abeja.md](docs/design/pupa-abeja.md), PX-51.
 - **Hechizos libres (T48, D38–D40)**: los elementales se lanzan en cualquier sitio (se abren en lo primero que tocan y la

@@ -19,7 +19,8 @@ body.in-grimorio .vstick:not(.cam-stick > .vstick), body.in-grimorio .zg-pad { d
 .hz-btn.hz-estado::after { content: ""; position: absolute; top: 3px; right: 6px; width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid #e3ccff; background: transparent; }
 .hz-btn.on { opacity: 1; color: #1b0830; background: radial-gradient(circle at 40% 35%, #fff4c2, #ffc94a 72%); border-color: #fff8dc; box-shadow: 0 0 0 3px #ffc94a88, 0 0 16px #ffd76acc; animation: hz-on 1.8s ease-in-out infinite; }
 .hz-btn.on span { text-shadow: none; font-weight: 800; }
-.hz-btn.on.hz-estado::after { background: #2a9d4b; border-color: #1b0830; }
+/* On, the icon carries the grimorio's green tick (ui/spell-icons.ts `marcarActivos`, T54). */
+.hz-btn.on.hz-estado::after { display: none; }
 @keyframes hz-on { 50% { box-shadow: 0 0 0 5px #ffc94a55, 0 0 22px #ffd76aee; } }
 /* A spell with a selector: a small triangle at the bottom; open, its ring is white. */
 .hz-tri { position: absolute; bottom: 1px; left: 50%; margin-left: -4px; border: 4px solid transparent; border-top-color: #e3ccff; border-bottom: 0; }
@@ -43,3 +44,8 @@ body.in-grimorio .vstick:not(.cam-stick > .vstick), body.in-grimorio .zg-pad { d
 .hz-ops { display: flex; flex-wrap: wrap; gap: 6px; }
 .hz-op { flex: 1 1 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 4px 8px; font: 600 12px/1.15 system-ui, sans-serif; color: #f4ecff; background: #2a1840; border: 1.5px solid #c79cff80; border-radius: 12px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 .hz-op.on { color: #1b0830; background: #ffd76a; border-color: #fff8dc; }
+.hz-op span { display: flex; flex-direction: column; align-items: flex-start; }
+.hz-op small { font-size: 9px; font-weight: 500; opacity: 0.8; }
+.hz-sw { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #ffffffaa; }
+/* While a selector is open the pad comes over the HUD's arrow and labels (mission-guide.css: 9), under every window. */
+.switch-pad:has(.hz-selector) { z-index: 10; }

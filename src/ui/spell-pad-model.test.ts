@@ -48,7 +48,7 @@ describe("los hechizos del mando por grupos (T55, D50: Â«botones de tipo filtroÂ
     expect(ancho.items).toHaveLength(todos.length);
     expect(ancho.mas).toBe(false);
     // Un filtro: solo los suyos, en el orden del grimorio.
-    expect(pagina(todos, "estado", 22, 0).items.map((x) => x.id)).toEqual(["talla", "volar", "forma-humana"]);
+    expect(pagina(todos, "estado", 22, 0).items.map((x) => x.id)).toEqual(["talla", "volar", "cambio-de-forma"]);
   });
 
   it("acorta el nombre a lo que cabe bajo el icono", () => {
@@ -57,6 +57,7 @@ describe("los hechizos del mando por grupos (T55, D50: Â«botones de tipo filtroÂ
     expect(corto("Seis manos")).toBe("Seis manos");
     expect(corto("Aire de las cumbres")).toBe("Aire");
     expect(corto("Viento en los cercos")).toBe("Viento");
+    expect(corto("Cambio de forma")).toBe("Forma");
     for (const x of HECHIZOS) expect(corto(x.nombre).length, x.nombre).toBeLessThanOrEqual(12);
   });
 });

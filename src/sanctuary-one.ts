@@ -77,7 +77,7 @@ import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
 import { ACCELERATE_X, SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { GrimorioJugadora, marDeMundo } from "./grimorio-jugadora";
 import { VUELO, VueloLibre, mundoVuelo } from "@modules/aerial-sanctuary/domain/vuelo-libre";
-import { MANDO_VUELO, alLanzarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
+import { MANDO_POSADA, MANDO_VUELO, alLanzarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
 import { chooseReto, offerReto } from "./ui/interaction";
 import { PoderososPlay } from "./s1-poderosos";
 import { hechizoQueEnsena } from "@modules/magia/data/hechizos";
@@ -1395,6 +1395,9 @@ const grimorio = new GrimorioJugadora(
     // T45 (D35), T48 (D40): «Volar», a plain flight (as in sanctuary 3), and the grimorio magnate of the start screen.
     volar: { accion: () => volarAqui.accion(), hacer: (a) => volarAqui.hacer(a) },
     magnate: () => settings.value.grimorioMagnate,
+    // T54 (D49): her figure for the «Cambio de forma», and where her body is (the gesture of her insect form).
+    figura: { rig, humana: avatar.root },
+    cuerpoEn: () => (vuelo.flying ? (vuelo.enAgua ? "agua" : "aire") : body.motion === "agua" ? "agua" : "suelo"),
   },
   (playSession().resume?.state as TerrestreState | undefined)?.grimorio,
 );
@@ -1425,6 +1428,8 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
       run: (on) => {
         if (vuelo.flying) return void (flyUp = on);
         if (!on) return;
+        // T54 (D49): with «Volar» on, on her feet or swimming, A takes her up again (free).
+        if (grimorio.vuela && volarAqui.accion() === "despegar") return void (!volarAqui.hacer("despegar") && (flyUp = true));
         const mv = walker.move();
         walk.startJump(body, mv.forward !== 0 || mv.right !== 0, pad.isOn("B"));
       },
@@ -1500,7 +1505,7 @@ const volarAqui = {
       if (crownPlay.riding || auto) return "ahora no puedes despegar";
       if (!vuelo.takeOff(body, yaw)) return "aquí no puedes despegar";
       walk.facing = yaw;
-      // The grimorio closes by itself: A «Subir» and X «Bajar» are where the spells were.
+      // Back to «Mover» by itself (T55): the sticks carry her, A «Subir» and X «Bajar».
       GamePad.grimorio(false);
       return void refreshFlyPad();
     }
@@ -1511,23 +1516,24 @@ const volarAqui = {
 /** A frame in the air (aerial-sanctuary/domain/vuelo-libre.ts); landing, straight down until she touches. */
 function frameFly(dt: number): void {
   const mv = walker.move();
-  const r = vuelo.step(dt, { forward: aterrizando ? 0 : mv.forward, right: aterrizando ? 0 : mv.right, yaw, up: flyUp && !aterrizando, down: flyDown || aterrizando, fast: pad.isOn("B") });
+  // T54 (D49): touching the floor or the water lands her only when landing (ZR «Al suelo», or «Volar» cancelled).
+  const r = vuelo.step(dt, { forward: aterrizando ? 0 : mv.forward, right: aterrizando ? 0 : mv.right, yaw, up: flyUp && !aterrizando, down: flyDown || aterrizando, fast: pad.isOn("B"), posar: aterrizando });
   if (r.walk) {
     // Touched down: on the top of something it is a floor to walk on, as what she climbs.
     if (r.walk.floor) walk.climbed.push({ ...r.walk.floor, area: body.area });
     body = { ...r.walk.body, area: r.walk.body.area || body.area };
     endFlight();
-    say(body.motion === "agua" ? "Al agua: nadas" : "Te posas", 2);
+    say(`${body.motion === "agua" ? "Al agua: nadas" : "Te posas"}${grimorio.vuela ? "; «Volar» sigue activo (A te sube)" : ""}`, 2);
     return;
   }
   body = { x: r.at.x, y: r.at.y, z: r.at.z, motion: "gravedad", area: body.area };
   walk.facing = vuelo.facing;
 }
 let flyPadKey = "";
-/** A, X, B and ZR in the air: «Subir», «Bajar» (held), «Acelerar», «Posarse», and the gear on L and R; on foot, as always. */
+/** A, X, B and ZR in the air: «Subir», «Bajar» (held), «Acelerar», «Al suelo», and the gear on L and R; on foot, as always (A «Subir» with «Volar» on). */
 function refreshFlyPad(): void {
   const air = vuelo.flying;
-  const k = `${air}|${aterrizando}|${vuelo.gear}|${body.motion}`;
+  const k = `${air}|${aterrizando}|${vuelo.gear}|${body.motion}|${grimorio.vuela}`;
   if (k === flyPadKey) return;
   flyPadKey = k;
   if (air) {
@@ -1541,7 +1547,7 @@ function refreshFlyPad(): void {
     return;
   }
   flyUp = flyDown = false;
-  pad.setButton("A", { letter: "A", label: "Saltar", key: "Space" });
+  pad.setButton("A", grimorio.vuela ? { letter: "A", ...MANDO_POSADA.A, key: "Space" } : { letter: "A", label: "Saltar", key: "Space" });
   pad.setButton("X", { letter: "X", label: "Trepar", key: "KeyC" });
   pad.setButton("ZR", undefined);
   runMedium = body.motion === "agua" ? "agua" : "suelo";
@@ -1601,7 +1607,8 @@ function updateCamera(dt: number): void {
   if (flying) walk.facing = rideYaw;
   else if ((auto || !thirdPerson) && !crownPlay.riding) walk.facing = yaw;
   rig.rotation.y = (thirdPerson || flying ? walk.facing : yaw) + Math.PI;
-  let eye = body.y + hop + EYE_M + dip;
+  // T54: in an insect form her eyes are lower (grimorio.ojo).
+  let eye = body.y + hop + EYE_M * grimorio.ojo + dip;
   // Swimming at the surface her eyes are just out of the water (Berón 2026-11-20: «en primera persona la cámara
   // muestra todo blanco… y oculta el agua»): at the surface's own height the water is seen edge on, so not at all.
   const sw = body.motion === "agua" ? waterAt(near(body.x, body.z), body.x, body.y, body.z) : undefined;
@@ -1619,7 +1626,7 @@ function updateCamera(dt: number): void {
   }
   myCarpet.visible = flying;
   waterView();
-  avatar.wearMask(body.motion === "agua");
+  avatar.wearMask(body.motion === "agua" || (vuelo.flying && vuelo.enAgua));
   // T48: flying with the spell «Volar», she swims through the air (CubeFigure.fly), as in sanctuary 3.
   const v = vuelo.v;
   const volando = vuelo.flying ? { climb: Math.atan2(v.y, Math.hypot(v.x, v.z)), superhero: vuelo.gear >= 6 } : undefined;
@@ -1665,6 +1672,8 @@ function frame(now: number): void {
     frameFree(dt);
     poderosos.frame(dt);
     grimorio.frame(dt, body);
+    // T54: «Volar» on or off changes A on her feet («Subir» or «Saltar»): the pad follows it (only when it changes).
+    if (!challenge && !poderosos.active) refreshFlyPad();
     if (!steps.frame(dt, camera, rig, avatar)) updateCamera(dt);
   }
   const next = hour + (24 * dt) / S1_DAY_REAL_S;

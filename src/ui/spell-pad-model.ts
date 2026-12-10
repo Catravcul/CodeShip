@@ -67,10 +67,14 @@ export function pagina(hs: readonly PadHechizo[], f: FiltroId, cap: number, page
   return { items: list.slice(p * per, (p + 1) * per), pages, page: p, mas: true };
 }
 
+/** First words that say nothing alone: the last one says more («Cambio de forma» → «Forma»). */
+const VAGAS = new Set(["Cambio"]);
 /** The name under the icon: whole when it is short, else its first word («Lectura del cuerpo» → «Lectura»). */
 export function corto(nombre: string): string {
   if (nombre.length <= 11) return nombre;
-  return nombre.split(/\s+/)[0] ?? nombre;
+  const ws = nombre.split(/\s+/);
+  const w = VAGAS.has(ws[0]!) ? ws[ws.length - 1]! : ws[0]!;
+  return w.charAt(0).toUpperCase() + w.slice(1);
 }
 
 /** One choice of a spell's selector (T54: the forms of «Cambio de forma»). */
@@ -81,6 +85,10 @@ export interface PadOpcion {
   readonly icon?: string;
   /** The one she has now (lit). */
   readonly actual?: boolean;
+  /** Her own (T54: the natural form; choosing it puts the spell out). */
+  readonly natural?: boolean;
+  /** Two colours to tell it at a glance (T54: a form's, its species'). */
+  readonly colores?: readonly [number, number];
   /** What its button says, when not just its name (T54: «Humana: vuelves a tu forma»). */
   readonly etiqueta?: string;
   /** A longer name, read aloud. */

@@ -147,3 +147,71 @@ describe("el grimorio magnate (D35: «todo hechizo que se cree o exista debe est
     expect(g.conoce("talla")).toBe(true);
   });
 });
+
+describe("T54 (D49): los hechizos de estado, sin límite de tiempo: se activan al lanzarlos y se cancelan pulsándolos otra vez", () => {
+  const EST = [H("volar", 0.15, 2, { estado: true }), H("forma", 0.2, 6, { estado: true }), H("centinela", 0.3, 20)];
+
+  it("alternar: la primera vez se activa (paga su energía y se enfría); la segunda se cancela, gratis y aunque se esté enfriando", () => {
+    const g = new Grimorio(EST, { conocidos: ["volar"] });
+    const a = g.alternar("volar");
+    expect(a).toMatchObject({ ok: true, cancelado: false });
+    expect(g.activo("volar")).toBe(true);
+    expect(g.energia).toBeCloseTo(0.85);
+    expect(g.falta("volar")).toBeGreaterThan(0);
+    const b = g.alternar("volar");
+    expect(b).toMatchObject({ ok: true, cancelado: true });
+    expect(g.activo("volar")).toBe(false);
+    expect(g.energia).toBeCloseTo(0.85);
+  });
+
+  it("no tiene límite de tiempo: sigue activo pase el tiempo que pase, hasta cancelarlo", () => {
+    const g = new Grimorio(EST, { conocidos: ["volar"] });
+    g.alternar("volar");
+    for (let i = 0; i < 1000; i++) g.tick(10);
+    expect(g.activo("volar")).toBe(true);
+    expect(g.cancelar("volar")).toBe(true);
+    expect(g.cancelar("volar")).toBe(false);
+  });
+
+  it("activarlo pide lo de siempre (conocerlo, enfriado, energía); cancelarlo nunca falla", () => {
+    const g = new Grimorio(EST, { conocidos: ["volar"], energia: 0.05 });
+    expect(g.alternar("forma")).toEqual({ ok: false, por: "no-lo-conoce" });
+    expect(g.alternar("volar")).toEqual({ ok: false, por: "sin-energia" });
+    expect(g.activo("volar")).toBe(false);
+  });
+
+  it("guarda un valor (la forma tomada); otra forma es otro lanzamiento; la misma, o ninguna, lo cancela", () => {
+    const g = new Grimorio(EST, { conocidos: ["forma"] });
+    expect(g.alternar("forma", "abeja")).toMatchObject({ ok: true, cancelado: false });
+    expect(g.valor("forma")).toBe("abeja");
+    g.tick(10);
+    expect(g.alternar("forma", "mantis")).toMatchObject({ ok: true, cancelado: false });
+    expect(g.valor("forma")).toBe("mantis");
+    expect(g.alternar("forma", "mantis")).toMatchObject({ ok: true, cancelado: true });
+    expect(g.valor("forma")).toBeUndefined();
+    g.tick(10);
+    g.alternar("forma", "abeja");
+    expect(g.alternar("forma")).toMatchObject({ ok: true, cancelado: true });
+  });
+
+  it("los activos, en el orden del catálogo; un hechizo que no es de estado nunca queda activo", () => {
+    const g = new Grimorio(EST);
+    g.magnate = true;
+    g.alternar("forma", "abeja");
+    g.alternar("volar");
+    expect(g.alternar("centinela")).toMatchObject({ ok: true, cancelado: false });
+    expect(g.activo("centinela")).toBe(false);
+    expect(g.activos.map((h) => h.id)).toEqual(["volar", "forma"]);
+  });
+
+  it("lanzar (el duelo, los de un momento) no toca el estado", () => {
+    const g = new Grimorio(EST, { conocidos: ["volar"] });
+    expect(g.lanzar("volar").ok).toBe(true);
+    expect(g.activo("volar")).toBe(false);
+  });
+
+  it("una partida con «forma-humana» (T44) aprende «cambio-de-forma» (D49: el mismo hechizo, renombrado)", () => {
+    const g = Grimorio.restore({ conocidos: ["forma-humana"] }, [H("cambio-de-forma", 0.2, 6, { estado: true })]);
+    expect(g.conoce("cambio-de-forma")).toBe(true);
+  });
+});

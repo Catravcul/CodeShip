@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { step, type Body, type WalkWorld } from "./walk";
+import { easeStep, step, STEP_RISE_MS, type Body, type WalkWorld } from "./walk";
 
 /**
  * A water in layers, each narrower than the one over it (the rhombus' lake, D17: data/montana.ts lakeWaters): swimming
@@ -32,5 +32,22 @@ describe("nadar entre capas de agua apiladas", () => {
     let b: Body = { x: 0, y: -35, z: 0, motion: "agua", area: "lago" };
     for (let i = 0; i < 80; i++) b = step(w, b, { dx: 0, dy: 0.5, dz: 0 });
     expect(b.y).toBeCloseTo(-1.45, 6);
+  });
+});
+
+describe("la tarima de 0,18 m (E18) se sube andando, sin teletransporte", () => {
+  const a: Body = { x: 0, y: 14, z: 0, motion: "gravedad", area: "" };
+  it("su altura sigue al suelo a STEP_RISE_MS, arriba y abajo, hasta llegar", () => {
+    const b = easeStep(a, { ...a, x: 0.1, y: 14.18 }, 1 / 15);
+    expect(b.y).toBeCloseTo(14 + STEP_RISE_MS / 15, 6);
+    expect(b.x).toBe(0.1);
+    let c = b;
+    for (let i = 0; i < 5; i++) c = easeStep(c, { ...c, y: 14.18 }, 1 / 15);
+    expect(c.y).toBeCloseTo(14.18, 6);
+    expect(easeStep(c, { ...c, y: 14 }, 1 / 15).y).toBeCloseTo(14.18 - STEP_RISE_MS / 15, 6);
+  });
+  it("nadando, o un salto mayor que un escalón, no se suaviza", () => {
+    expect(easeStep(a, { ...a, y: 14.18, motion: "agua" }, 1 / 15).y).toBe(14.18);
+    expect(easeStep(a, { ...a, y: 20 }, 1 / 15).y).toBe(20);
   });
 });

@@ -3,6 +3,12 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-10
+
+- **Sin saltos al subir la tarima y maestros vistos desde el túnel (PX-45, PX-51)**: andando (ruta o joystick) sube y baja
+  la tarima de 0,18 m (E18) a 1,5 m/s, sin teletransporte vertical (`easeStep`, `domain/walk.ts`); los maestros se dibujan
+  con la escena que se ve (la nave también desde los túneles de sus compuertas, `inHallScene`), no solo sobre su suelo.
+
 ## 2026-12-09
 
 - **La abeja hechicera de nivel 3 (T44, D34)**: la abeja colosal nace sabiendo todas las tareas y los 24 hechizos del

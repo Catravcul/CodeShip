@@ -154,6 +154,11 @@ export const HOLLOW_INSIDE = {
 /** Is world (x, y, z) inside the hall (over its floor, under its roof)? */
 export const inHollow = (x: number, y: number, z: number): boolean =>
   Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z)) < NAVE.half && y >= floorAt(x, z) - 1 && y < ceilingAt(x, z);
+/**
+ * Is the hall the scene drawn at (x, z)? Its square and 60 m round it (the gates' tunnels): from a tunnel's mouth she sees
+ * the hall, and the hall's life (its maestros) is drawn with it (aerial-sanctuary.ts `showPlace`, s3-biome.ts).
+ */
+export const inHallScene = (x: number, z: number): boolean => Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z)) < NAVE.half + 60;
 /** Off an island's edge she does not jump more than the highest Olympic diving platform (World Aquatics), m. */
 export const ISLAND_DROP_M = 10;
 /**

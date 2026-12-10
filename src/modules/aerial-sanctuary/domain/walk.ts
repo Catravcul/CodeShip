@@ -75,6 +75,19 @@ export interface Body {
 
 /** Highest step up or down she takes, m. */
 export const STEP_M = 0.6;
+/**
+ * How fast her body goes up or down a step, m/s: a step (the 0,18 m tarima between areas, edificios-y-pisos.md E18) is
+ * not a teleport. 18 cm in ~0,12 s, as fast as a brisk climb; a stair (0,18 m every 0,28 m at 1,4 m/s) rises at 0,9 m/s.
+ */
+export const STEP_RISE_MS = 1.5;
+/** A step taken walking: her height follows the floor's at `STEP_RISE_MS` (the floor under her is still found: ±`STEP_M`). */
+export function easeStep(prev: Body, next: Body, dt: number): Body {
+  if (prev.motion !== "gravedad" || next.motion !== "gravedad") return next;
+  const dy = next.y - prev.y;
+  const max = STEP_RISE_MS * dt;
+  if (Math.abs(dy) <= max || Math.abs(dy) > STEP_M + 1e-6) return next;
+  return { ...next, y: prev.y + Math.sign(dy) * max };
+}
 /** Her body for the walls: radius and height, m (Doménica is 1,60 m; the eye is lower). */
 export const BODY_RADIUS_M = 0.3;
 export const BODY_HEIGHT_M = 1.7;

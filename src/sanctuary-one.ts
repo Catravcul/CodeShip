@@ -1,4 +1,5 @@
 import { accionDeConducta, gestoDeConducta } from "@modules/fauna/domain/gesto-conducta";
+import { CARRERA } from "@modules/aerial-sanctuary/domain/carrera";
 import { planViajes } from "@modules/sanctuary-one/data/viajes";
 import { accionesDe } from "@modules/sanctuary-one/data/conductas-escena";
 import * as THREE from "three";
@@ -246,10 +247,15 @@ function settle(p: Person): void {
   p.sign?.position.set(p.at.x, p.at.y + 2.1, p.at.z);
 }
 
-const PEOPLE_WALK_MS = 1.4;
-const PEOPLE_SWIM_MS = 1.8;
-/** Up to this many real seconds before a person sets off (about 25 minutes of the sanctuary's day). */
-const LEAVE_SPREAD_S = 60;
+/**
+ * D47 (Berón 2026-12-10: «todos los miembros de los sanctuarys deben correr a sus puestos de trabajo a máxima
+ * velocidad»): the members never walk to their places; they run (and swim) at the game's top speed
+ * (aerial-sanctuary/domain/carrera.ts). The carpets keep their own ride.
+ */
+const PEOPLE_WALK_MS = CARRERA.corre;
+const PEOPLE_SWIM_MS = CARRERA.nada;
+/** Up to this many real seconds before a person sets off (D47: they hurry; before, up to a minute, ~1 h of the day). */
+const LEAVE_SPREAD_S = 4;
 /** The clock of the people's work gestures (s). */
 let workClock = 0;
 function movePeople(dt: number): void {
@@ -318,7 +324,8 @@ function movePeople(dt: number): void {
       p.sign?.position.set(q.x, q.y + 2.1, q.z);
       if (q.fly) p.f.pose("lotus");
       else if (q.swim) p.f.pose("glide");
-      else p.f.walk((p.stride += PEOPLE_WALK_MS * dt * 3), 1);
+      // Running (a sprint's cadence: the stride does not follow the fiction's speed).
+      else p.f.run((p.stride += dt * 14));
     }
     p.f.update(dt);
   });

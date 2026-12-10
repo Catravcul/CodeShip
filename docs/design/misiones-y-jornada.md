@@ -86,3 +86,19 @@ Orden propuesto: (1) portar `WorkRoster` + `AreaWork` como dominio puro con prue
 (3) la modal; (4) cada misión en su piso a medida que ese piso se porta con detalle.
 
 **2026-11-28:** la ventana de Misiones del santuario 1 es ya la guía de misiones del microcosmos (plano de colores, lista con «Ir», flecha y haz): [hud.md](hud.md) §2.
+
+## 4. La rotación de las áreas y la carrera (T53, 2026-12-10)
+
+- **D45** (Berón: «en lugar de ser horas estáticas para todo el mundo se pueden juntar a la rotación de tareas, de modo que
+  nunca se llenarían»): en el santuario 3 el entrenamiento (8–9 y 14–15), el yoga y la clase ya no juntan a todos en un
+  piso: los integrantes de la nave van en 4 grupos mezclados (maestros, personas y abejas, D1) y cada hora cada grupo está
+  en un área distinta (la sala de yoga, el gimnasio, la calistenia o el aula), que rota cada hora y cada día
+  (`aerial-sanctuary/application/rotacion.ts` `areaDe`). Quien no tiene turno en un bloque de tareas también va a su área.
+  Cada área tiene su aforo y nunca se supera (`areas-aforo.test.ts`). Detalle: [santuario3-puestos.md](santuario3-puestos.md)
+  «La rotación de las áreas».
+- **D46**: los maestros comen, entrenan, hacen el yoga y dan clase en esos pisos humanos, a talla humana; comen todos a la
+  vez en el comedor del Restaurante (para 30). Las ramas, solo para dormir y descansar.
+- **D47** («todos los miembros de los sanctuarys deben correr a sus puestos de trabajo a máxima velocidad»): en los
+  santuarios 1 y 3 nadie va andando por su jornada: corren a la velocidad más alta del juego, el sprint ×9 (58,5 m/s;
+  nadando 18 m/s, volando 72 m/s; `aerial-sanctuary/domain/carrera.ts`). El «salen antes, sin andar más deprisa» de la
+  jornada del 3 sigue midiendo el camino, ahora a la carrera.

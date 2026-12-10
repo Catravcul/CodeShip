@@ -22,7 +22,8 @@ import { launchHandover, HANDOVER_LEVEL } from "@modules/saves/domain/launch-han
 import { TRAINERS, trainerById } from "@modules/aerial-sanctuary/data/trainers";
 import { ENCARGADOS, Nombre, RECEPCION, aNombre, encargadoById, encargadosDePuesto, type Encargado } from "@modules/aerial-sanctuary/data/encargados";
 import { encargadoDe, dueloEn, papelDe, progresoInsectos } from "@modules/aerial-sanctuary/application/encargados";
-import { diaDelReloj, encargadoDelDia, encargadosDelDia, entrenadoraDelDia, entrenadorasDelDia } from "@modules/aerial-sanctuary/application/rotacion";
+import { areaDe, diaDelReloj, encargadoDelDia, encargadosDelDia, entrenadoraDelDia, entrenadorasDelDia } from "@modules/aerial-sanctuary/application/rotacion";
+import { sitioEnArea, sitioEnComedor } from "@modules/aerial-sanctuary/application/sitio-aula";
 import { claseSobreElMar } from "@modules/aerial-sanctuary/application/clase-elementales";
 import { S3Clase } from "./s3-clase";
 import { dueloDe } from "@modules/aerial-sanctuary/data/duelos-insectos";
@@ -1827,8 +1828,13 @@ for (const id of superados) grimorio.aprender(encargadoById(id)!.hechizo.id);
 // Her needs as they were (a game saved before they were kept starts with a new game's).
 if (session.resume) domenica.restore((session.resume.state as AerialState).member);
 if (session.resume) abeja.restore(session.resume.state as AerialState);
-// D1: each walks to her post of today (the posts rotate every day: application/rotacion.ts).
-const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDelDia(t.id, dia())!.shift);
+// D1: each goes to her post of today (the posts rotate every day: application/rotacion.ts); D45: to train, and in a
+// block with no shift, to the area the rotation gives her that hour; D46: she eats at her seat of the restaurant.
+const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDelDia(t.id, dia())!.shift, {
+  areaOf: (t, h) => areaDe(t.id, h, dia()),
+  areaSpot: (id, a) => sitioEnArea(L, id, a),
+  comedorSpot: (id) => sitioEnComedor(L, id),
+});
 scene.add(crowd.root);
 // D7: the class of elementals over the sea, 16–18 (s3-clase.ts): the maestros and the people of the day teach the newcomers.
 const clase = new S3Clase(outside, fueraPlan.clase, {

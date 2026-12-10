@@ -7,7 +7,8 @@
 // metamorphosis, nothing under it but the lake (D7, 2026-12-08: the hall's only giant insects are its maestros: no chain
 // of insects, no larvae in its lake; T35, 2026-12-09: the hall is a rhombus, its lower half of clear water with
 // Sagittarius A* at its point, no island; T43, D32–D34: bare cedars, no Carboniferous flora, no deck at the middle: the
-// maestros live on the branches and give their classes in the campus's classroom, at human size; T44, D34: the bee is born
+// maestros sleep on the branches; T53, D45–D46: they eat, do the yoga, train and give class in the human floors, at human
+// size, each hour in the area the rotation gives them (never all in one); T44, D34: the bee is born
 // a sorceress of level 3 and does her jornada, at the posts in her human form (1,85 m, D41), her grimorio on her card). On the breeding floor
 // (sanctuary 1's cría floor adapted: baits, the concentrate's kitchen, the education pen), the census board counts the
 // maestros, and only them; at the research hut the orange button opens its
@@ -283,38 +284,45 @@ export async function s3Bioma(j) {
   });
   j.check("la nave es un rombo: su mitad de abajo, bajo el agua clara, con Sagitario A*; sin isla, sin bosque del Carbonífero (D33) y cedros sin placas del follaje (D32)", rombo.abajo && !rombo.bosque && !rombo.isla && !rombo.carbonifero && !rombo.follaje, JSON.stringify(rombo));
   // The giant insects of the hall are its MAESTROS (T11, data/maestros.ts): insect-humans with their jornada. D34: no
-  // school; their yoga at 7, each standing on his branch of a cedar.
+  // school. D45, D46 (T53, Berón 2026-12-10: «en lugar de ser horas estáticas para todo el mundo se pueden juntar a la
+  // rotación de tareas»; «usan las mismas construcciones humanas»): at 7 each does the yoga, trains or gives class in the
+  // area the rotation gives him (the yoga room, the gym, the calisthenics or the classroom), at human size; never all in
+  // the same one.
   await goArea(j, "entrenamiento:compuerta-sur:tunel", "Túnel de la compuerta sur");
   await p.evaluate(() => window.codeshipS3.setHour(7.1));
-  const yoga = (t) => /cuello|hombros|asana|tadasana/.test(t);
   let ms;
-  // (Up to ~40 s of the sanctuary's flight from their branches, longer in real time at a slow frame rate.)
+  // (A jump of the clock puts each where his day puts him; a few seconds to draw them.)
   for (let k = 0; k < 90; k++) {
     await p.waitForTimeout(k ? 1000 : 1500);
     ms = await p.evaluate(() => {
       const m = window.codeshipS3.biome.maestros;
-      return { n: m.last.length, drawn: m.pool.cerca, tareas: [...new Set(m.last.map((h) => h.tarea))], alto: m.last.filter((h) => h.y > 100).length, fuera: m.last.filter((h) => !/cuello|hombros|asana|tadasana/.test(h.tarea)).map((h) => `${h.label} (${Math.round(h.x)}, ${Math.round(h.y)}, ${Math.round(h.z)})`), mantis: m.vida.puesto("mantis").est, mosca: m.vida.puesto("drosophila").est, calls: window.__codeshipFrame?.calls ?? 0 };
+      const por = {};
+      for (const h of m.last) if (["yoga", "entrenar", "clase"].includes(h.que) && h.talla < 2) por[h.label.match(/le toca (.*?) \(/)?.[1] ?? "?"] = (por[h.label.match(/le toca (.*?) \(/)?.[1] ?? "?"] ?? 0) + 1;
+      return { n: m.last.length, drawn: m.pool.cerca, enArea: m.last.filter((h) => ["yoga", "entrenar", "clase"].includes(h.que) && h.talla < 2 && h.y < 100 && /le toca/.test(h.label)).length, por, alto: m.last.filter((h) => h.y > 100).length, otros: m.last.filter((h) => !/le toca/.test(h.label)).map((h) => h.label), mantis: m.vida.puesto("mantis").est, mosca: m.vida.puesto("drosophila").est, calls: window.__codeshipFrame?.calls ?? 0 };
     });
-    if (ms.n === 17 && ms.tareas.every(yoga)) break;
+    if (ms.n === 17 && ms.enArea === 17) break;
   }
   maxCalls = Math.max(maxCalls, ms.calls);
-  j.check("los 17 insectos gigantes de la nave son maestros insecto-humanos, dibujados con su esqueleto, en su yoga de pie en las ramas de los cedros (D34: sin escuela)", ms.n === 17 && ms.drawn === 17 && ms.tareas.every(yoga) && ms.alto === 17, JSON.stringify(ms));
+  const AFORO = { "la sala de yoga": 9, "el gimnasio": 30, "la calistenia, el parkour y el crossfit": 20, "el aula": 25 };
+  j.check("D45, D46: los 17 maestros insecto-humanos, dibujados con su esqueleto, a las 7 en el área que les da la rotación, a talla humana en los pisos humanos (no en las ramas), en tres áreas o más y ninguna por encima de su aforo", ms.n === 17 && ms.drawn === 17 && ms.enArea === 17 && ms.alto === 0 && Object.keys(ms.por).length >= 3 && Object.entries(ms.por).every(([a, v]) => v <= (AFORO[a] ?? 0)), JSON.stringify(ms));
   j.check("a su tamaño ×400: la mosca de la fruta de pie ≈ 1,2 m, la mantis ≈ 30 m", ms.mosca > 1 && ms.mosca < 1.6 && ms.mantis > 25, JSON.stringify(ms));
-  // D34: their classes in the class floor, the campus's classroom on the crown of Ciencias, at human size.
+  // D34, D45: the class floor, the campus's classroom on the crown of Ciencias, at human size: at 16 only the group the
+  // rotation gives it (before, all 17 at once: «¿el aula es muy pequeña?»).
   await p.evaluate(() => window.codeshipS3.setHour(16.2));
   let enAula = 0;
   let aula;
-  for (let k = 0; k < 120 && enAula < 10; k++) {
+  for (let k = 0; k < 60; k++) {
     await p.waitForTimeout(1000);
     aula = await p.evaluate(() => {
       const c = window.codeshipS3;
       const A = c.layout.areas.find((a) => a.id === "entrenamiento:aulas");
       const hs = c.biome.maestros.last;
-      return { en: hs.filter((h) => /aula/.test(h.label) && h.talla < 2 && Math.hypot(h.x - A.centre.x, h.z - A.centre.z) < 9 && Math.abs(h.y - A.floorY) < 0.5).length, fuera: hs.filter((h) => !/aula/.test(h.label)).map((h) => h.label) };
+      return { en: hs.filter((h) => /el aula/.test(h.label) && h.talla < 2 && Math.hypot(h.x - A.centre.x, h.z - A.centre.z) < 9 && Math.abs(h.y - A.floorY) < 0.5).length, tocaAula: hs.filter((h) => /le toca el aula/.test(h.label)).length, otros: hs.filter((h) => !/el aula/.test(h.label)).map((h) => h.label) };
     });
     enAula = aula.en;
+    if (enAula > 0 && enAula === aula.tocaAula) break;
   }
-  j.check("D34: en la hora de clase, los maestros van al aula del campus (el piso de clase) a talla humana", enAula >= 10, JSON.stringify(aula));
+  j.check("D34, D45: en la hora de clase van al aula del campus (el piso de clase) a talla humana solo los que les toca, un grupo: nunca se llena", enAula > 0 && enAula === aula.tocaAula && enAula <= 8, JSON.stringify(aula));
   await goArea(j, "entrenamiento:aulas", "Aulas");
   // In the classroom, by its blackboard, looking at them (the classroom is small: they stand close).
   await p.evaluate(() => {
@@ -323,7 +331,7 @@ export async function s3Bioma(j) {
     c.putAt(A.centre.x, A.floorY, A.centre.z);
     c.look(2.74, -0.35);
   });
-  await capture(j, "maestros-aula", "Los maestros en el aula, a talla humana");
+  await capture(j, "maestros-aula", "Los maestros a quienes toca el aula, a talla humana");
   // At night they sleep on the colossal trees' branches (the social ones in a nest under a fork).
   await p.evaluate(() => window.codeshipS3.setHour(23));
   let perched = 0;

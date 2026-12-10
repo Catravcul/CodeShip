@@ -2,10 +2,13 @@ import { poseEnPosadero, type PosaderoVertical } from "@modules/fauna/domain/pos
 import type { TareaId } from "@modules/fauna/data/morfologia/insecto-humano-tareas";
 import type { S3Layout } from "../data/layout";
 import type { Stage } from "../data/stages";
-import { FORMA_HUMANA, MAESTROS } from "../data/maestros";
+import { FORMA_HUMANA } from "../data/maestros";
 import { FORMA_ABEJA, TALLA_ABEJA_HUMANA, claseDeAbeja, puestoDeAbeja, tramoAbeja, type AbejaMiembro, type TareaAbeja } from "../domain/abeja-miembro";
 import { sitioDePuesto } from "./sitio-puesto";
-import { libreEnPiso, sitiosEnAula } from "./sitio-aula";
+import { libreEnPiso, sitioEnArea } from "./sitio-aula";
+import { areaDe, idAbeja } from "./rotacion";
+import { AREAS_NAVE, QUE_EN_AREA, type AreaRotacion } from "../data/areas-nave";
+import { CARRERA } from "../domain/carrera";
 import type { P3, SitioPuesto } from "./maestros";
 
 /**
@@ -19,8 +22,11 @@ import type { P3, SitioPuesto } from "./maestros";
  * revés. Puro y determinista: el mundo entra por `MundoAbeja`.
  */
 
-/** Sus velocidades (m/s; nuestro): a su tamaño vuela a 30; pequeña, anda y vuela como los maestros a talla humana. */
-export const ABEJA_VEL = { vuela: 30, chica: { anda: 1.3, vuela: 3 } } as const;
+/**
+ * Sus velocidades (m/s): a su tamaño vuela a 30 (nuestro); pequeña, a la carrera como los maestros a talla humana y las
+ * personas (D47: domain/carrera.ts): corre y vuela a la velocidad más alta del juego.
+ */
+export const ABEJA_VEL = { vuela: 30, chica: { anda: CARRERA.corre, vuela: CARRERA.vuela } } as const;
 /** Lejos de su meta (un salto del reloj), simplemente aparece allí (m). */
 const SALTO_M = 1500;
 
@@ -43,8 +49,8 @@ export interface MundoAbeja {
   readonly posts: readonly number[];
   /** Su sitio en un puesto (`sitioAbejaEnPuesto`). */
   puesto(post: number): SitioPuesto | undefined;
-  /** Su sitio en el aula (`aulaDeAbeja`). */
-  aula(n: number): SitioPuesto | undefined;
+  /** D45: su sitio en un área de la rotación (`areaDeAbeja`: el aula, la sala de yoga, el gimnasio o la calistenia). */
+  area(n: number, a: AreaRotacion): SitioPuesto | undefined;
   /** Por dónde va de `desde` a `hacia` sin atravesar su panal (data/pupa-abeja.ts rodeoPanal); sin él, derecho. */
   rodeo?(desde: P3, hacia: P3): P3;
 }
@@ -71,7 +77,7 @@ export interface EstadoAbeja {
   /** El hechizo que lanza ahora y por dónde va (0–1). */
   readonly hechizo?: { readonly id: string; readonly u: number };
   readonly post?: number;
-  readonly sala?: "aula" | "puesto";
+  readonly sala?: "aula" | "puesto" | "area";
 }
 
 interface Pose {
@@ -92,7 +98,9 @@ interface Meta {
   readonly sitio?: SitioPuesto;
   readonly tarea: TareaId;
   readonly post?: number;
-  readonly sala?: "aula" | "puesto";
+  readonly sala?: "aula" | "puesto" | "area";
+  /** En un área: cómo se dice («la sala de yoga»). */
+  readonly nombre?: string;
 }
 
 type Tramo =
@@ -198,11 +206,19 @@ export class JornadaAbeja {
         return { key: `puesto|${post}|${Math.floor(dia)}|${hour < 11 ? 0 : hour < 14 ? 1 : 2}`, que: tr.que, label: `en su forma humana, ayuda en el puesto ${post} del entrenamiento (hoy le toca; los puestos rotan)`, forma: "humana", sitio, tarea: "senalar", post, sala: "puesto" };
       }
       case "clase": {
-        const sitio = M.aula(a.n);
-        if (!sitio) return enTronco(tr.que, "sin aula: descansa agarrada al tronco de su cedro");
-        const c = claseDeAbeja(dia);
-        const label = c.rol === "ensena" ? `en su forma humana, en el aula del campus: enseña a los maestros su hechizo «${c.hechizo.nombre}»` : "en su forma humana, en el aula del campus: hoy es alumna y escucha a los maestros";
-        return { key: `aula|${Math.floor(dia)}`, que: tr.que, label, forma: "humana", sitio, tarea: c.rol === "ensena" ? "senalar" : "tadasana", sala: "aula" };
+        // D45: el área que le da la rotación esta hora (con su grupo); en el aula enseña o aprende, en las demás entrena o hace el yoga.
+        const area = areaDe(idAbeja(a.n), hour, dia);
+        const sitio = area ? M.area(a.n, area) : undefined;
+        if (!area || !sitio) return enTronco(tr.que, "sin sitio en su área: descansa agarrada al tronco de su cedro");
+        const key = `area|${area}|${Math.floor(hour)}|${Math.floor(dia)}`;
+        if (area === "aula") {
+          const c = claseDeAbeja(dia);
+          const label = c.rol === "ensena" ? `en su forma humana, en el aula del campus (le toca por la rotación): enseña su hechizo «${c.hechizo.nombre}»` : "en su forma humana, en el aula del campus (le toca por la rotación): hoy es alumna y escucha";
+          return { key, que: tr.que, label, forma: "humana", sitio, tarea: c.rol === "ensena" ? "senalar" : "tadasana", sala: "aula" };
+        }
+        const nombre = AREAS_NAVE[area].nombre;
+        const yoga = QUE_EN_AREA[area] === "yoga";
+        return { key, que: tr.que, label: `en su forma humana, en ${nombre} (le toca por la rotación): ${yoga ? "hace el yoga" : "entrena"}`, forma: "humana", sitio, tarea: yoga ? "tadasana" : "coger", sala: "area", nombre };
       }
     }
   }
@@ -277,7 +293,7 @@ export class JornadaAbeja {
     while (s.ruta.length && dt > 0) {
       const t = s.ruta[0]!;
       if (t.modo === "vuela") {
-        label = m.forma === "humana" ? (m.sala === "aula" ? "vuela al aula del campus" : `vuela al puesto ${m.post}`) : label;
+        label = m.forma === "humana" ? (m.sala === "aula" ? "vuela al aula del campus" : m.sala === "area" ? `vuela a ${m.nombre}` : `vuela al puesto ${m.post}`) : label;
         const d = dist(s.pos, t.b);
         if (d > SALTO_M) s.pos = t.b;
         else this.vuela(s, t.b, dt);
@@ -306,7 +322,7 @@ export class JornadaAbeja {
         s.forma = "humana";
         vuela = t.vuela;
         anda = !t.vuela;
-        label = t.entra ? `entra en su forma humana en ${m.sala === "aula" ? "el aula" : `el puesto ${m.post}`}` : "sale del piso en su forma humana";
+        label = t.entra ? `entra a la carrera en su forma humana en ${m.sala === "aula" ? "el aula" : m.sala === "area" ? m.nombre : `el puesto ${m.post}`}` : "sale del piso en su forma humana";
       }
       if (dt >= resto) {
         dt -= resto;
@@ -370,22 +386,15 @@ export class JornadaAbeja {
   }
 }
 
-/** Los ids de sus sitios en el aula, detrás de los 17 maestros (application/sitio-aula.ts reparte en este orden). */
-const idAula = (n: number) => `abeja-colosal:${n}`;
-const AULAS = new WeakMap<S3Layout, Map<string, SitioPuesto>>();
 /**
- * Su sitio en el aula (D34: «entrar en las clases»): uno libre de los que reparte el aula, después de los de los 17
- * maestros, a su talla pequeña (para las 4 primeras abejas; si no hay, ninguno).
+ * Su sitio en un área de la rotación (D45; D34: «entrar en las clases»): el hueco de su orden en su grupo
+ * (application/sitio-aula.ts `sitioEnArea`), a su talla pequeña (para las 4 primeras abejas; si no hay, ninguno).
  */
-export function aulaDeAbeja(L: S3Layout, n: number): SitioPuesto | undefined {
-  let S = AULAS.get(L);
-  if (!S) {
-    S = sitiosEnAula(L, [...MAESTROS.map((m) => m.id), ...[1, 2, 3, 4].map(idAula)]);
-    AULAS.set(L, S);
-  }
-  const s = S.get(idAula(n));
-  return s && { ...s, talla: TALLA_ABEJA_HUMANA.value };
+export function areaDeAbeja(L: S3Layout, n: number, a: AreaRotacion): SitioPuesto | undefined {
+  return sitioEnArea(L, idAbeja(n), a, TALLA_ABEJA_HUMANA.value);
 }
+/** Su sitio en el aula. */
+export const aulaDeAbeja = (L: S3Layout, n: number): SitioPuesto | undefined => areaDeAbeja(L, n, "aula");
 
 /** Lo que se aparta de los demás en su puesto (m; nuestro). */
 const APARTE_M = 0.8;

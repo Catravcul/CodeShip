@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { Maestros, MAGIA_S, cadaCuantosFotogramas, perchasDe, yogaEn, SERIE_YOGA, type Fuera, type Hace, type SitioPuesto } from "./maestros";
-import { FORMA_HUMANA, MAESTROS, TALLA_PUESTO, maestrosPlan, guiaDelDia, libreDe, maestroDeLeccion } from "../data/maestros";
+import { FORMA_HUMANA, MAESTROS, TALLA_PUESTO, maestrosPlan, libreDe, maestroDeLeccion } from "../data/maestros";
+import { AREAS_NAVE, QUE_EN_AREA, type AreaRotacion } from "../data/areas-nave";
+import { areaDe, huecoDe } from "./rotacion";
+import { CARRERA } from "../domain/carrera";
+import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { profesoresDelDia, sitioEnClase } from "./clase-elementales";
 import { LECCIONES as LECCIONES_PULPO } from "@modules/sanctuary-one/data/pulpo-lecciones";
 import { S3_PER_HUMAN } from "../data/bioma";
@@ -66,7 +70,7 @@ describe("su jornada", () => {
     }
   });
 
-  it("de noche duermen en su rama o su nido; a la hora de comer, sentados en su rama", () => {
+  it("de noche duermen en su rama o su nido; sin comedor (otro trazado), comen sentados en su rama", () => {
     const M = nuevo();
     for (const h of M.paso(0.1, 3, 0)) {
       expect(h.tarea, h.id).toBe("dormir");
@@ -81,27 +85,67 @@ describe("su jornada", () => {
     }
   });
 
-  it("el yoga: todos a la vez en la misma postura, cada uno de pie en su rama; el guía del día cambia cada día", () => {
-    const M = nuevo();
-    const hs = M.paso(0.1, 7.5, 3);
-    const guia = guiaDelDia(3).id;
-    expect(new Set(hs.map((h) => h.tarea)).size).toBe(1);
-    expect(SERIE_YOGA.map((x) => x.tarea)).toContain(hs[0]!.tarea);
-    for (const h of hs) {
-      expect(dist(h, rama(h.id)), h.id).toBeLessThan(1e-6);
-      expect(h.y, h.id).toBeCloseTo(rama(h.id).y, 6);
+  it("D46: desayunan, comen y cenan en el comedor (el piso humano), a talla humana, cada uno en su sitio", () => {
+    const comedor = (id: string): SitioPuesto => ({ spot: { x: 9200 + MAESTROS.findIndex((q) => q.id === id) * 1.2, y: 20, z: 9600 }, yaw: 0, entrada: { x: 9180, y: 21, z: 9560 }, fuera: false, talla: TALLA_PUESTO });
+    for (const hora of [6.5, 11.5, 19.5]) {
+      const M = nuevo();
+      M.comedorEn = comedor;
+      for (const h of M.paso(0.1, hora, 0)) {
+        expect(h.tarea, h.id).toBe("sentado-comer");
+        expect(dist(h, comedor(h.id).spot), h.id).toBeLessThan(1e-6);
+        expect(h.talla, h.id).toBe(TALLA_PUESTO);
+        expect(h.label, h.id).toMatch(/comedor/);
+        expect(h.forma).toBe("humana");
+      }
     }
-    expect(hs.find((h) => h.id === guia)!.label).toMatch(/guía/);
-    expect(guiaDelDia(4).id).not.toBe(guia);
+  });
+
+  // D45: el área de cada uno a esta hora; un sitio de prueba para cada área y cada maestro.
+  const AREA_X: Record<AreaRotacion, number> = { yoga: 9600, gimnasio: 9650, calistenia: 9700, aula: 8460 };
+  const enArea = (id: string, a: AreaRotacion): SitioPuesto => ({ spot: { x: AREA_X[a] + MAESTROS.findIndex((q) => q.id === id) * 1.2, y: 30, z: 9128 }, yaw: 0, entrada: { x: AREA_X[a], y: 31, z: 9170 }, fuera: false, talla: TALLA_PUESTO });
+  it("D45: el yoga, el entreno y la clase ya no son para todos a la vez: cada uno en el área que le da la rotación, a talla humana", () => {
+    for (const [hora, dia] of [[7.5, 3], [8.5, 0], [14.5, 1], [18.5, 2], [16.5, 5]] as const) {
+      const M = nuevo();
+      M.areaEn = enArea;
+      const hs = M.paso(0.1, hora, dia);
+      const por = new Map<string, number>();
+      for (const h of hs) {
+        const a = areaDe(h.id, hora, dia)!;
+        por.set(a, (por.get(a) ?? 0) + 1);
+        expect(dist(h, enArea(h.id, a).spot), `${h.id} ${hora}`).toBeLessThan(1e-6);
+        expect(h.talla).toBe(TALLA_PUESTO);
+        expect(h.que, h.id).toBe(QUE_EN_AREA[a]);
+        expect(h.label).toContain(AREAS_NAVE[a].nombre);
+        if (QUE_EN_AREA[a] === "yoga") expect(SERIE_YOGA.map((x) => x.tarea)).toContain(h.tarea);
+        else if (QUE_EN_AREA[a] === "entrenar") expect(["coger", "virabhadrasana-1"]).toContain(h.tarea);
+        else expect(h.tarea).toBe("senalar");
+      }
+      // Nunca todos en la misma: al menos tres áreas, y ninguna por encima de su aforo.
+      expect(por.size, `${hora}`).toBeGreaterThanOrEqual(3);
+      for (const [a, n] of por) expect(n, a).toBeLessThanOrEqual(AREAS_NAVE[a as AreaRotacion].aforo);
+    }
     // La serie recorre el upa-yoga y las cuatro asanas.
     expect(yogaEn(5 * 16 + 22 + 1).tarea).toBe("vrksasana");
   });
 
-  it("entrena en su rama: se agacha, se levanta y hace el guerrero", () => {
+  it("D45: en la sala de yoga guía quien tiene el primer sitio (la tarima); los demás, en su esterilla, a la vez en la misma postura", () => {
+    for (let h = 7; h < 9; h += 1) {
+      const M = nuevo();
+      M.areaEn = enArea;
+      const hs = M.paso(0.1, h + 0.5, 0).filter((q) => q.que === "yoga");
+      expect(hs.length).toBeGreaterThan(0);
+      expect(new Set(hs.map((q) => q.tarea)).size).toBe(1);
+      for (const q of hs) expect(q.label).toMatch(huecoDe(q.id) === 0 ? /guía el yoga desde la tarima/ : /en su esterilla/);
+    }
+  });
+
+  it("sin sitios en las áreas (otro trazado), lo de su área lo hace en su rama, a su tamaño", () => {
     const M = nuevo();
     const h = M.paso(0.1, 8.5, 0).find((q) => q.id === "mantis")!;
-    expect(["coger", "virabhadrasana-1"]).toContain(h.tarea);
+    const a = areaDe("mantis", 8.5, 0)!;
     expect(dist(h, rama("mantis"))).toBeLessThan(1e-6);
+    expect(h.que).toBe(QUE_EN_AREA[a]);
+    expect(h.label).toMatch(/en su rama/);
   });
 
   it("del nido (duerme) al desayuno vuela a su rama en arco y se sienta", () => {
@@ -116,39 +160,40 @@ describe("su jornada", () => {
     expect(h.tarea).toBe("sentado-comer");
   });
 
-  it("D34 (T44): nadie enseña a la abeja; sin aula, preparan en su rama las lecciones del pulpo", () => {
+  it("D34 (T44): nadie enseña a la abeja", () => {
     const M = nuevo();
-    const hs = M.paso(0.1, 16.5, 0);
-    for (const h of hs) expect(h.label, h.id).not.toMatch(/enseña a la abeja|la abeja/);
-    const m = hs.find((h) => h.id === "mantis")!;
-    expect(m.tarea).toBe("senalar");
-    expect(dist(m, rama("mantis"))).toBeLessThan(1e-6);
+    for (const h of M.paso(0.1, 16.5, 0)) expect(h.label, h.id).not.toMatch(/enseña a la abeja|la abeja/);
   });
 
-  it("en la hora de clase van al aula (el piso de clase) a talla humana: vuelan a su entrada, se encogen y entran", () => {
-    const aula = (id: string): SitioPuesto => ({ spot: { x: 8460 + MAESTROS.findIndex((q) => q.id === id), y: 30, z: 9128 }, yaw: 0, entrada: { x: 8488, y: 31, z: 9170 }, fuera: false, talla: TALLA_PUESTO });
-    const M = nuevo();
-    M.aulaEn = aula;
-    const hs = M.paso(0.1, 16.5, 0);
-    const m = hs.find((h) => h.id === "mantis")!;
-    expect(dist(m, aula("mantis").spot)).toBeLessThan(1e-6);
-    expect(m.talla).toBe(TALLA_PUESTO);
-    expect(m.label).toMatch(/aula/);
-    // De su rama a la clase: vuela a la entrada del piso, se encoge allí y entra.
+  it("D46, D47: de su rama a su área: vuela a toda velocidad a la entrada del piso, se encoge allí y entra corriendo a talla humana", () => {
     const M2 = nuevo();
-    M2.aulaEn = aula;
-    M2.paso(0.1, 14.5, 0);
+    M2.areaEn = (id, a) => ({ ...enArea(id, a), via: [{ x: AREA_X[a] + 30, y: 30, z: 9160 }] });
+    M2.paso(0.1, 5.5, 0);
+    const a = areaDe("mantis", 7.01, 0)!;
+    const nombre = AREAS_NAVE[a].nombre;
     const vistas: string[] = [];
-    let h = M2.paso(0.1, 16.01, 0).find((q) => q.id === "mantis")!;
-    for (let i = 0; i < 2000 && h.tarea !== "senalar"; i++) {
-      h = M2.paso(0.25, 16.2, 0).find((q) => q.id === "mantis")!;
+    let h = M2.paso(0.1, 7.01, 0).find((q) => q.id === "mantis")!;
+    let rapido = 0;
+    for (let i = 0; i < 4000; i++) {
+      const antes = h;
+      h = M2.paso(0.05, 7.2, 0).find((q) => q.id === "mantis")!;
       if (vistas.at(-1) !== h.label) vistas.push(h.label);
+      // Corriendo dentro del piso: a la velocidad más alta del juego (D47), nunca andando.
+      if (h.anda && antes.anda && antes.talla === TALLA_PUESTO) {
+        const v = dist(h, antes) / 0.05;
+        expect(v).toBeLessThanOrEqual(CARRERA.corre + 1e-6);
+        rapido = Math.max(rapido, v);
+      }
+      if (!h.anda && !h.vuela && dist(h, enArea("mantis", a).spot) < 1e-6) break;
     }
+    expect(rapido).toBeGreaterThan(SPRINT_MS * 3);
+    expect(vistas.some((l) => l.includes(`vuela a toda velocidad a ${nombre}`))).toBe(true);
     expect(vistas.some((l) => l.includes("se encoge"))).toBe(true);
-    expect(vistas.some((l) => l.includes("entra a talla humana en el aula"))).toBe(true);
-    expect(dist(h, aula("mantis").spot)).toBeLessThan(1e-6);
+    expect(vistas.some((l) => l.includes(`entra a la carrera, a talla humana, en ${nombre}`))).toBe(true);
+    expect(dist(h, enArea("mantis", a).spot)).toBeLessThan(1e-6);
     expect(h.talla).toBe(TALLA_PUESTO);
   });
+
 });
 
 describe("encargados de los puestos del entrenamiento de astronauta (T21)", () => {
@@ -161,7 +206,7 @@ describe("encargados de los puestos del entrenamiento de astronauta (T21)", () =
     fuera: FUERA.has(post),
   });
   const conPuestos = () => new Maestros(plan, perchas, 60, sitio);
-  it("en sus horas de tareas cada uno está en su puesto, a talla humana; quien no tiene turno prepara sus lecciones (sin aula, en su rama)", () => {
+  it("en sus horas de tareas cada uno está en su puesto, a talla humana; quien no tiene turno, en su área de la rotación (sin sitios, en su rama)", () => {
     const M = conPuestos();
     const hs = M.paso(0.1, 9.5, 0);
     const lang = hs.find((h) => h.id === "saltamontes")!;
@@ -173,7 +218,7 @@ describe("encargados de los puestos del entrenamiento de astronauta (T21)", () =
     const mosca = hs.find((h) => h.id === "mosca")!;
     expect(mosca.post).toBeUndefined();
     expect(dist(mosca, perchas.get("mosca")!.rama)).toBeLessThan(1e-6);
-    expect(mosca.label).toMatch(/prepara/);
+    expect(mosca.que).toBe(QUE_EN_AREA[areaDe("mosca", 9.5, 0)!]);
     // El sírfido dirige el vuelo parabólico en el glaciar: fuera de la nave no se le dibuja.
     expect(hs.find((h) => h.id === "sirfido")!.oculto).toBe(true);
   });
@@ -190,8 +235,9 @@ describe("encargados de los puestos del entrenamiento de astronauta (T21)", () =
     M.paso(0.1, 9.5, 0);
     // Sale a las 11 y, a medio salir, la hora salta a las 9,5 (vuelve a su puesto): termina de salir, crece, y vuelve.
     let h = M.paso(0.1, 11.01, 0).find((q) => q.id === "saltamontes")!;
-    for (let i = 0; i < 6; i++) h = M.paso(0.5, 11.02, 0).find((q) => q.id === "saltamontes")!;
-    expect(h.label).toMatch(/sale de su puesto a talla humana/);
+    // (A la carrera, D47: sale enseguida; cada tramo dura al menos medio segundo.)
+    h = M.paso(0.2, 11.02, 0).find((q) => q.id === "saltamontes")!;
+    expect(h.label).toMatch(/sale a talla humana/);
     for (let i = 0; i < 600; i++) {
       h = M.paso(0.25, 9.6, 0).find((q) => q.id === "saltamontes")!;
       // Lejos de la entrada (dentro del piso) nunca tiene más que la talla humana.
@@ -202,8 +248,8 @@ describe("encargados de los puestos del entrenamiento de astronauta (T21)", () =
     // Y a medio entrar, la hora salta a la comida: sale por donde vino.
     M.paso(0.1, 11.01, 0);
     for (let i = 0; i < 200 && !h.label.includes("vuela a"); i++) h = M.paso(0.25, 11.05, 0).find((q) => q.id === "saltamontes")!;
-    for (let i = 0; i < 2000 && !h.label.includes("entra a talla humana"); i++) h = M.paso(0.25, 9.5, 0).find((q) => q.id === "saltamontes")!;
-    expect(h.label).toMatch(/entra a talla humana/);
+    for (let i = 0; i < 2000 && !h.label.includes("entra a la carrera"); i++) h = M.paso(0.05, 9.5, 0).find((q) => q.id === "saltamontes")!;
+    expect(h.label).toMatch(/entra a la carrera/);
     for (let i = 0; i < 400; i++) {
       h = M.paso(0.25, 11.1, 0).find((q) => q.id === "saltamontes")!;
       if (lejos(h) && dist(h, conVia(5).spot) < 30) expect(h.talla, h.label).toBeLessThanOrEqual(TALLA_PUESTO + 1e-6);
@@ -229,14 +275,14 @@ describe("encargados de los puestos del entrenamiento de astronauta (T21)", () =
         expect(h.hechizo?.id).toBe("talla");
       }
     }
-    expect(vistas.some((l) => l.includes("vuela a su puesto 5"))).toBe(true);
+    expect(vistas.some((l) => l.includes("vuela a toda velocidad a su puesto 5"))).toBe(true);
     expect(vistas.some((l) => l.includes("se encoge"))).toBe(true);
     // T23: encogido, entra a talla humana por su camino (el sitio de prueba no tiene: derecho a su sitio).
-    expect(vistas.some((l) => l.includes("entra a talla humana en su puesto 5"))).toBe(true);
+    expect(vistas.some((l) => l.includes("entra a la carrera, a talla humana, en su puesto 5"))).toBe(true);
     expect(h.talla).toBe(TALLA_PUESTO);
     // A la hora de comer: sale a talla humana hasta la entrada, crece allí y vuela a su rama.
     h = M.paso(0.1, 11.01, 0).find((q) => q.id === "saltamontes")!;
-    expect(h.label).toMatch(/sale de su puesto a talla humana/);
+    expect(h.label).toMatch(/sale a talla humana/);
     expect(h.talla).toBe(TALLA_PUESTO);
     for (let i = 0; i < 400 && !h.label.includes("recupera su tamaño"); i++) h = M.paso(0.1, 11.02, 0).find((q) => q.id === "saltamontes")!;
     expect(h.label).toMatch(/recupera su tamaño/);

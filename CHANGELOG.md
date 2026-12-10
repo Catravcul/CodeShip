@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-10
 
+- **Rotación de las áreas, pisos humanos y a la carrera (T53, D45–D47)**: el yoga, el entreno y la clase ya no juntan a
+  todos: los integrantes de la nave (maestros, entrenadoras y abejas) van en 4 grupos y cada hora cada grupo está en un
+  área distinta (sala de yoga, gimnasio, calistenia, aula), con su aforo, que nunca se supera; los maestros comen,
+  entrenan, hacen yoga y dan clase en esos pisos a talla humana (en las ramas solo duermen y descansan); en el 1 y el 3
+  todos van a sus puestos corriendo a 58,5 m/s. [santuario3-puestos.md](docs/design/santuario3-puestos.md), PX-47, PX-51.
 - **La abeja a 1,85 m (T49, D41)**: en su forma humana mide como los maestros (antes 1,5 m): toma la misma talla humana
   (`TALLA_HUMANA`), y entra y sale de sus puestos y del aula igual. [pupa-abeja.md](docs/design/pupa-abeja.md), PX-51.
 - **Hechizos libres (T48, D38–D40)**: los elementales se lanzan en cualquier sitio (se abren en lo primero que tocan y la

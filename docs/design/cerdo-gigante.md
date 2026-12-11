@@ -1,5 +1,17 @@
 # El cerdo gigante y sus gallinas (santuario 1)
 
+> **D85 y D93 (2026-12-11 09:02–09:34, lo que manda ahora):** el cerdo va **a la escala de la anaconda (×776,
+> `domain/emblema.ts`)**: su bolsa (326 m) cuelga en el globo (560 m); al nacer mide 217 m y de adulto 1,2 km, así que
+> **no vive en tierra**: en su forma de cerdo **nada en el mar** alrededor del santuario (sale de la orilla de fuera del
+> casquete Centro y da la vuelta por fuera del camino de la anaconda: `nadoGigante`). **Como los maestros, toma forma
+> humana** (figura de los integrantes con cabeza y cola de cerdo) para **dormir en un aposento libre de la Residencia,
+> comer en el restaurante y aprender** en la cima (`data/jornada.ts` `cerdoPlaces`). Nace con intelecto humano y con
+> los hechizos **Respirar bajo el agua, Cambio de forma y Talla** (`HECHIZOS_DE_NACIMIENTO`), pero sigue siendo un bebé
+> instintivo: sus lecciones siguen igual. Su jornada ya sabida: guardia desde el mar y nado libre. **Se retiran el
+> nido, el anillo de robles y el revolcadero** (Berón: «nunca fue parte de lo planeado»); las **gallinas** (×40) se
+> quedan en la tundra de la isla y duermen juntas en el suelo junto a los abedules (`data/bosque-cerdo.ts`). Lo que
+> abajo diga del robledal, el nido, ×40 o sus tareas de tierra ya no vale.
+
 > **D80 (2026-12-11 08:10): el cerdo nace en el globo de agua**, en la bolsa colgada en su centro, y baja nadando al mar y a su robledal: [maestros-s1.md](maestros-s1.md). Donde abajo dice que la bolsa está en el nido, ya no.
 
 Pedido de Berón (2026-12-11, D66–D67 de [plan-2026-12-11.md](../plan-2026-12-11.md)): «el pulpo se moverá a

@@ -1,4 +1,7 @@
 import { ESFERA, type Vec } from "./esfera";
+import { AGUJERO_NEGRO_TALLA } from "./agujero-negro";
+
+export { AGUJERO_NEGRO_TALLA };
 import { MURAL_PLANETS } from "./muros-nave";
 import { circular, comprimido, eclipticaAEcuatorial, ecuatorialAGalactica, enMarco, galacticaAEsfera, giro, poloDe, type Ejes, type Orbita, type V3 } from "../domain/orbitas";
 
@@ -20,7 +23,7 @@ import { circular, comprimido, eclipticaAEcuatorial, ecuatorialAGalactica, enMar
  *
  * Where (nuestro, agreed with T51 through data): the floors' spheres (T51, data/pisos-esfera.ts) are a band 540–930 m from
  * the axis and 35–430 m over the lake; the solar system keeps within LIBRE_DEL_EJE_M of the axis at every height
- * (`ZONA_SISTEMA_SOLAR`, `libreDelSistemaSolar`), round the black hole (`AGUJERO_NEGRO.alcance`) and clear of the comb
+ * (`ZONA_SISTEMA_SOLAR`, `libreDelSistemaSolar`), round the black hole (`AGUJERO_NEGRO.alcance`; its size, D58: data/agujero-negro.ts) and clear of the comb
  * over it (centro-galactico.test.ts). Sizes between planets: T36's square root (MURAL_SCALE.k); the Sun out of the rule.
  */
 
@@ -38,19 +41,19 @@ export const LIBRE_DEL_EJE_M = 495;
  */
 export const AGUJERO_NEGRO = {
   centro: ESFERA.centre as Vec,
-  /** The shadow's radius, m (ours). */
-  sombra: 24,
+  /** The shadow's radius, m (ours; D58, T57: 180 m across, more than twice the bee: data/agujero-negro.ts; T50, 24 m). */
+  sombra: AGUJERO_NEGRO_TALLA.sombra,
   /** The disc, from its innermost stable orbit out, m. */
-  discoDentro: 24 * (6 / Math.sqrt(27)),
-  discoFuera: 130,
+  discoDentro: AGUJERO_NEGRO_TALLA.sombra * (6 / Math.sqrt(27)),
+  discoFuera: AGUJERO_NEGRO_TALLA.discoFuera,
   /**
-   * How far its disc's normal leans from the vertical towards the gates (south), degrees (ours): nearly flat, under the
-   * bee's comb (90 m over it, its cells from 27 m up: data/pupa-abeja.ts); from the gates it is seen nearly edge-on, a
+   * How far its disc's normal leans from the vertical towards the gates (south), degrees (ours): nearly flat (T50: under
+   * the bee's comb, gone with D55); from the gates it is seen nearly edge-on, a
    * thin bright line across the shadow, and from the floors over it (T51) nearly face-on.
    */
   discoDeg: 12,
   /** Nothing of the solar system nearer than this to it (its disc and its glow), m. */
-  alcance: 138,
+  alcance: AGUJERO_NEGRO_TALLA.alcance,
   masaSoles: 4.3e6,
   source:
     "Event Horizon Telescope Collaboration 2022, ApJL 930 L12 (imagen de Sgr A*, anillo de 51,8 μas; inclinación favorecida < 50°); GRAVITY Collaboration 2022, A&A 657 L12 (4,30 millones de masas solares); sombra √27 GM/c² e órbita estable más interna 6 GM/c² (Bardeen 1973)",

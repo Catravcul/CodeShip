@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { AGUJERO_NEGRO, CUERPOS, ECLIPTICA, LIBRE_DEL_EJE_M, SOL_GALACTICO, ZONA_SISTEMA_SOLAR, alcanceSistema, discoNormal, libreDelSistemaSolar, orbitaAlrededorDelSol, periodo, sistemaSolarEn, solEn } from "./centro-galactico";
 import { ESFERA, fromCentre } from "./esfera";
 import { MURAL_PLANETS } from "./muros-nave";
-import { panalPlan } from "./pupa-abeja";
+import { PANAL, panalPlan, celdaPlan } from "./pupa-abeja";
 import { angleDeg, eclipticaAEcuatorial, poloDe } from "../domain/orbitas";
 
 const RAD = Math.PI / 180;
@@ -14,7 +14,8 @@ describe("D43 (T50): Sagitario A* en el centro, el sistema solar de esferas que 
   it("el agujero negro en el centro de la esfera, con su sombra, su disco desde la órbita estable más interna y su fuente real", () => {
     expect(AGUJERO_NEGRO.centro).toEqual(ESFERA.centre);
     expect(AGUJERO_NEGRO.discoDentro / AGUJERO_NEGRO.sombra).toBeCloseTo(6 / Math.sqrt(27), 9);
-    expect(AGUJERO_NEGRO.discoFuera).toBeGreaterThan(3 * AGUJERO_NEGRO.sombra);
+    // D58 (T57): the shadow grew to 90 m and the disc stops short of the solar system (T50: 3 shadows out, of 24 m).
+    expect(AGUJERO_NEGRO.discoFuera).toBeGreaterThan(1.6 * AGUJERO_NEGRO.sombra);
     expect(AGUJERO_NEGRO.alcance).toBeGreaterThan(AGUJERO_NEGRO.discoFuera);
     expect(AGUJERO_NEGRO.source).toMatch(/Event Horizon Telescope/);
     // Nearly in the galaxy's plane (the lake), leaning a little towards the gates.
@@ -78,7 +79,7 @@ describe("D43 (T50): Sagitario A* en el centro, el sistema solar de esferas que 
   });
 
   it("ninguna esfera toca a otra, ni al agujero negro, ni al panal, ni sale de la nave, y todas quedan a menos de LIBRE_DEL_EJE_M del eje (los pisos de T51, fuera)", () => {
-    const caja = panalPlan().caja;
+    const caja = PANAL.activo ? panalPlan().caja : { x0: 0, x1: 0, y0: -1e9, y1: -1e9, z0: 0, z1: 0 };
     const M = 3;
     for (const t of TIMES) {
       const s = sistemaSolarEn(t);
@@ -97,7 +98,16 @@ describe("D43 (T50): Sagitario A* en el centro, el sistema solar de esferas que 
     }
   });
 
-  it("el disco del agujero negro no toca el panal de encima", () => {
+  it("D58: el agujero negro, mucho más grande que la abeja que nace de él (su sombra, más del doble de su largo)", () => {
+    const L = celdaPlan().beeLength;
+    expect(L).toBeGreaterThan(80);
+    expect(2 * AGUJERO_NEGRO.sombra).toBeGreaterThan(2 * L);
+    expect(AGUJERO_NEGRO.discoDentro).toBeGreaterThan(AGUJERO_NEGRO.sombra);
+    expect(AGUJERO_NEGRO.discoFuera).toBeGreaterThan(AGUJERO_NEGRO.discoDentro + 30);
+    expect(AGUJERO_NEGRO.alcance).toBeGreaterThan(AGUJERO_NEGRO.discoFuera);
+  });
+
+  it.runIf(PANAL.activo)("el disco del agujero negro no toca el panal de encima", () => {
     const caja = panalPlan().caja;
     const n = discoNormal();
     const u = { x: 1, y: 0, z: 0 };

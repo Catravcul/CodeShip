@@ -1,3 +1,4 @@
+import { ARBOLES_COLOSALES } from "@modules/aerial-sanctuary/data/arboles-colosales";
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
 import { HOLLOW, NAVE, colossalTrees } from "./montana";
@@ -18,7 +19,7 @@ describe("Las plantas de la nave, retiradas con la isla (D18, T35: estaban sobre
   });
 });
 
-describe("Posarse y anidar en las ramas de los árboles colosales (Berón 2026-12-07: «suficiente área en sus ramas para todos los insectos»)", () => {
+describe.runIf(ARBOLES_COLOSALES.activos)("(sin árboles desde D56) Posarse y anidar en las ramas de los árboles colosales (Berón 2026-12-07: «suficiente área en sus ramas para todos los insectos»)", () => {
   it("hay perchas y nidos en los árboles de la pared de arriba (sobre el lago), más que insectos en el ajuste más alto", () => {
     const most = Math.max(...ANIMALS_PER_PERSON.map(Number)) * 25;
     expect(branchPerches().length).toBeGreaterThanOrEqual(PER_PERCH * most);

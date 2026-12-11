@@ -968,6 +968,29 @@ todos en 🟩.
   (arriba), `putAt(9000, 0, 7977)`, `look(3.14, -0.8)` (abajo).
 - **Procesos:** ninguno corriendo (vite 5223 parado).
 
+## Relevo 2026-12-11 — T57 abeja-agujero-negro (D55, D56, D58, PR #118)
+
+- **Rama / worktree:** `abeja-agujero-negro` en `../codeship-abeja-agujero-negro`, PR #118 hacia `integracion`, sin
+  fusionar (lleva fusionada `integracion` con T56).
+- **Hecho:** `PANAL.activo = false` y `ARBOLES_COLOSALES.activos = false` (con `true` vuelve todo, y sus pruebas, con
+  `runIf`). `AGUJERO_NEGRO_TALLA` (`data/agujero-negro.ts`): sombra **90 m**, disco 155 m, **alcance 163 m**; la sombra es
+  una bola negra opaca; el resplandor del anillo, 2,6 sombras, apagado antes del borde. La celda de cría, dentro de la
+  sombra (`celdaEnAgujero`, `CUNA_AGUJERO`); `bajadaAbeja` sin panal → `salidaDelAgujero` hasta `paredDeReposo(1)`.
+  Reposo y sueño en la pared (`paredDeNave`, `REPOSO_ABEJA`: −140°, 0,65 L sobre el lago, a 1,4 L entre abejas). El
+  obstáculo de los vuelos del centro es la bola del agujero negro (`id: "agujero-negro"`).
+- **Fuera de lo mío (mínimo):** `maestros.ts` `perchasDe(plan, sinArboles)` + `Perchas.donde` (rellanos de las esferas,
+  desde `s3-biome.ts`); `domain/abeja.ts` (textos de `BEE_AFTER`); PX-51 (`s3-bioma.mjs`: el agujero negro en vez del panal,
+  maestros a más de 60 m); pruebas de `montana`, `inventario`, `plantas-nave`, `rendimiento-nave`, `maestros`.
+- **Para T58:** construir alrededor de `AGUJERO_NEGRO_TALLA.alcance` (163 m); el sistema solar hoy pasa a ~176 m del centro.
+- **Pendiente / para Berón:** dónde quiere su reposo y su sueño (hoy la pared de la nave) y el de los maestros (rellanos).
+  PX-51 se actualizó pero no se corrió entero; tampoco `tools/rendimiento-nave.mjs` (su vista «arbol» ya no tiene árbol).
+  El título de PX-51 en `presupuestos.mjs` aún habla del panal.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/pupa-abeja.test.ts src/modules/aerial-sanctuary/data/centro-galactico.test.ts src/modules/aerial-sanctuary/domain/abeja-miembro.test.ts src/modules/aerial-sanctuary/application/maestros.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts`;
+  en vivo `codeshipS3.centro.ritmo = 0`, `putAt(9000, 0, 7977)`, `look(3.14, 0.1)` (desde la compuerta);
+  `abeja.k = 1.033` y `putAt(9080, 0, 8640)` mirando al centro (sale); `abeja.abejas = [{ n: 1, nacido: 0 }]`, `setHour(18.5)`
+  y mirar a `abeja.jornada.mundo.panal(1)` desde 260 m (en la pared).
+- **Procesos:** ninguno corriendo (vite 5234 parado).
+
 ## Relevo 2026-12-11 — T51 pisos-esfera (D42, D43, D48, PR #115)
 
 - **Rama / worktree:** `pisos-esfera` en `../codeship-pisos-esfera`, PR #115 hacia `integracion`, sin fusionar (lleva

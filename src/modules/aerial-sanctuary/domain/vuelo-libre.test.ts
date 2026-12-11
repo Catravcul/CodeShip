@@ -106,7 +106,7 @@ describe("volar sin cambio de gravedad (D40: «nos quedamos con un volar más no
     expect(g.at.y).toBeGreaterThan(2);
   });
 
-  it("al posarse (ZR «Al suelo», `posar`) baja hasta tocar el suelo y vuelve a andar", () => {
+  it("al posarse (`posar`: «Volar» cancelado; T56 sin ZR) baja hasta tocar el suelo y vuelve a andar", () => {
     const g = new VueloLibre(world);
     g.takeOff(at(0, 0, 0), 0.3);
     run(g, 1, { ...still, up: true });

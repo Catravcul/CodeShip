@@ -42,7 +42,8 @@ describe("la abeja gigante, miembro del santuario (Berón 2026-12-07)", () => {
     expect(g.magnate).toBe(false);
     // Enteros: el centinela del avispón, el eco de la orca del 1 y el fuego, con sus ids de antes también.
     for (const id of ["rastrear:centinela", "rastrear:eco", "centinela", "rastro", "elemental:fuego", "fuego"]) expect(g.conoce(id), id).toBe(true);
-    expect(g.opcionesConocidas("rastrear")).toHaveLength(10);
+    // Todas las opciones de Rastrear del catálogo (T56 las fundió; T69, D81, añadió las de los maestros del 1).
+    expect(g.opcionesConocidas("rastrear")).toHaveLength(HECHIZOS.find((h) => h.id === "rastrear")!.opciones!.length);
     expect(g.lanzar(FORMA_HUMANA.id).ok).toBe(true);
   });
 

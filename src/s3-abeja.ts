@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
-import { PUPA_AREA, pupaOfArea, reposoDeAbeja, rodeoPanal, suenoEnPanal, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
+import { PUPA_AREA, PUPA_POINT, pupaOfArea, reposoDeAbeja, rodeoPanal, suenoEnPanal, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { NUBE_ABEJA } from "@modules/aerial-sanctuary/data/pisos-nube";
 import { AGUJERO_NEGRO } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { BEE_LIFE, advanceBee, beeLanded, nextBeeEggIn } from "@modules/aerial-sanctuary/domain/abeja";
@@ -48,6 +48,8 @@ export class S3Abeja {
   readonly vivas: AbejasVivas;
   readonly jornada: JornadaAbeja;
   readonly plan: PupaPlan;
+  /** Her lookout (the Map's «Ir» to her area leaves her there: on the crown of Ciencias, 400 m from her cloud, D64). */
+  private readonly mirador: { readonly x: number; readonly z: number } | undefined;
   /** The brood cell's clock: 0 laid … 1 emerging … landed on her trunk (domain/abeja.ts BEE_LIFE). */
   k = 0;
   abejas: readonly AbejaMiembro[] = [];
@@ -60,6 +62,7 @@ export class S3Abeja {
 
   constructor(hall: THREE.Object3D, ui: HTMLElement, L: S3Layout) {
     this.plan = pupaOfArea(L.areas.find((a) => a.id === PUPA_AREA)!);
+    this.mirador = L.graph.points.find((q) => q.id === PUPA_POINT);
     const P = this.plan;
     // T38 (D20), T52 (D44): she rests clinging, head up, to the long root a cedar of the wall sends down it into the lake
     // (the wall's bark nearest her comb's face), never on the ground; she sleeps on her comb (T25: data/pupa-abeja.ts
@@ -204,7 +207,9 @@ export class S3Abeja {
     // Under the comb or near it: the brood cell's stage and the bee by her.
     const P = this.plan;
     const g = P.gallery;
-    const by = body.area === PUPA_AREA || (body.x > g.x0 - 12 && body.x < g.x1 + 12 && body.z > g.z0 - 12 && body.z < g.z1 + 12);
+    // At her lookout too: its ground is the crown's (body.area «ciencias:cima»), and the label was missing there (PX-51).
+    const m = this.mirador;
+    const by = body.area === PUPA_AREA || (!!m && Math.hypot(body.x - m.x, body.z - m.z) < 12) || (body.x > g.x0 - 12 && body.x < g.x1 + 12 && body.z > g.z0 - 12 && body.z < g.z1 + 12);
     const C = camera.position;
     const B = P.panal?.caja;
     const A = AGUJERO_NEGRO;

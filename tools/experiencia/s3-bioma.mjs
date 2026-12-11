@@ -1,6 +1,6 @@
 // PX-51 Sanctuary 3, the biome of the air and the heights (docs/design/bioma-s3.md, pupa-abeja.md, larvas-lago.md,
 // carbonifero.md), on an iPhone 13 with visible taps only. The «Isla de las alturas» is a mountain of the Karakoram from
-// the river to the snows with its real fauna (Khunjerab: ibex, markhor, snow leopard…); inside the mountain (another
+// the river to the snows with its real fauna (Galápagos since T81); since D62 no inside of the mountain (before, another
 // scene, through its gates: montana-hueca.md) live its giant insects of Gilgit-Baltistán (×400), and the hall holds at its
 // middle the bee's comb (Berón 2026-11-26: it took the cloud globe's place; T25, D3 and D13, 2026-12-09: a real comb of
 // translucent wax floating 90 m over the lake, seen from the gates), whose brood cell holds an Asian honeybee living its
@@ -72,72 +72,52 @@ export async function s3Bioma(j) {
   await p.waitForTimeout(1200);
   await j.resetPerf();
 
-  await j.tap(".s3-tasks", "Tareas");
-  await j.taskSettings({ travel: "teletransporte", vehicle: "bioma" });
-  await j.tap(".task-board .tb-close, .task-board [aria-label='Cerrar tareas']", "Cerrar tareas").catch(() => {});
+  // «Ir» by teleport: in the 3 it is set in the Mapa's gear (T74).
+  await j.s3Travel("teletransporte");
 
   const zones = ["estacion", "estepa", "rio", "bosque", "enebral", "garganta", "pradera", "pedrera", "farallon", "cresta", "nieves"].map((z) => `bioma:${z}`);
   const isl = await p.evaluate(() => {
     const c = window.codeshipS3;
     return { name: c.layout.islands.find((i) => i.id === "bioma")?.name, areas: c.layout.areas.filter((a) => a.island === "bioma").map((a) => ({ id: a.id, belt: a.belt?.id })), pupa: c.layout.areas.find((a) => a.id === "entrenamiento:pupa"), globe: c.layout.areas.some((a) => a.id.includes("globo")) };
   });
-  j.check("la Isla de las alturas tiene sus zonas del río a las nieves (el bosque del Carbonífero está dentro de la montaña)", isl.name === "Isla de las alturas" && zones.every((z) => isl.areas.some((a) => a.id === z)), isl.areas.map((a) => a.id).join(", "));
-  j.check("Áreas tiene la pupa de la abeja en la montaña hueca, y ya no el globo de nubes", !!isl.pupa && !isl.globe, JSON.stringify(isl.pupa?.label));
+  j.check("la Isla de las alturas tiene sus zonas del río a las nieves (sin interior de montaña, D62)", isl.name === "Isla de las alturas" && zones.every((z) => isl.areas.some((a) => a.id === z)), isl.areas.map((a) => a.id).join(", "));
+  j.check("el Mapa tiene la abeja en su nube (D64), y ya no el globo de nubes", !!isl.pupa && !isl.globe, JSON.stringify(isl.pupa?.label));
 
   let maxCalls = 0;
-  // ── The bee's comb seen from the entrance (D13, Berón 2026-12-09: «lo que quiero es que sea visible desde la entrada»):
-  // «Ir» to the south gate's tunnel, out to its edge over the lake, looking at the hall's middle.
-  let went = await goArea(j, "entrenamiento:compuerta-sur:tunel", "Túnel de la compuerta sur");
-  // Out to the edge as a setup, not walked: the walk down the tunnel took over 30 s on CI's slow frames, and while she
-  // walks the menu hides (in-journey), so «Mapa» could not be tapped (CI 2026-12-11).
-  await j.setup("la llevamos al borde del túnel, de donde se sale volando", () => window.codeshipS3.placeAt("entrenamiento:compuerta-sur:tunel:borde"));
-  await p.waitForTimeout(800);
-  await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
-  const mid = await p.evaluate(() => ({ x: window.codeshipS3.abeja.plan.x, z: window.codeshipS3.abeja.plan.z }));
-  await lookAt(j, mid.x, mid.z);
-  await tilt(j, 0.3);
-  await p.waitForTimeout(1200);
-  const seen = await p.evaluate(() => {
+  // ── D64 (T65): the bee is born of her cloud, by the crown of the summit (since D62 there is no hall, no gates, no
+  // black hole in the 3). «Ir» from the Map takes her to its lookout; from there she sees the cloud with the brood cell.
+  let went = await goArea(j, "entrenamiento:pupa", "La abeja: nace en su nube");
+  const mirador = await p.evaluate(() => ({ body: window.codeshipS3.body, pt: window.codeshipS3.layout.graph.points.find((q) => q.id === "entrenamiento:pupa:mirador") }));
+  j.check("«Ir» la lleva al mirador de la nube de la abeja (D64)", went && !!mirador.pt && Math.hypot(mirador.body.x - mirador.pt.x, mirador.body.z - mirador.pt.z) < 2 && mirador.body.motion !== "agua", JSON.stringify(mirador));
+  // The young larva curled on the cell's bottom (day ~4 of 19).
+  await p.evaluate(() => (window.codeshipS3.abeja.k = 0.22));
+  const cuna = await p.evaluate(() => {
+    const C = window.codeshipS3.abeja.plan.cell;
+    const q = C.cuna ?? C;
+    return { x: q.x, y: q.y ?? C.midY, z: q.z };
+  });
+  await lookAt(j, cuna.x, cuna.z);
+  await tilt(j, 0.1);
+  await p.waitForTimeout(1500);
+  const seen = await p.evaluate(([x, y, z]) => {
     const c = window.codeshipS3;
-    const C = c.abeja.plan.cell;
-    // The brood cell's mouth, on the screen, and what is drawn there.
-    const v = new c.camera.position.constructor(C.x, C.y + C.h * Math.tan(C.tilt), C.z - C.h).project(c.camera);
+    const v = new c.camera.position.constructor(x, y, z).project(c.camera);
     const px = ((v.x + 1) / 2) * window.innerWidth;
     const py = ((1 - v.y) / 2) * window.innerHeight;
     const on = Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1;
-    return { on, px: Math.round(px), py: Math.round(py), names: on ? c.pick(px, py).names : [], body: c.body };
-  });
-  j.check("desde el borde del túnel de la compuerta sur se ve el agujero negro del que nace la abeja, con su celda dentro (D55; antes, el panal: D13)", went && seen.body.area?.startsWith("entrenamiento:compuerta-sur") && seen.on && seen.names.some((n) => /^panal-|^pupa-abeja|^sgra-/.test(n)), JSON.stringify(seen));
-  await capture(j, "panal-entrada", "El agujero negro (la cuna de la abeja) desde la compuerta sur");
-
-  // ── The bee's comb at the hall's middle: «Ir» from the Map takes her to its lookout, the south tunnel's edge (D34: no
-  // deck nor perch under it).
-  went = await goArea(j, "entrenamiento:pupa", "La abeja: nace del agujero negro");
-  const mirador = await p.evaluate(() => ({ body: window.codeshipS3.body, pt: window.codeshipS3.layout.graph.points.find((q) => q.id === "entrenamiento:pupa:mirador") }));
-  j.check("«Ir» la lleva al mirador del panal: el borde del túnel de la compuerta sur", went && Math.hypot(mirador.body.x - mirador.pt.x, mirador.body.z - mirador.pt.z) < 2 && mirador.body.motion !== "agua", JSON.stringify(mirador));
-  // Swimming in the lake under the comb: the young larva curled on the cell's bottom (day ~4 of 19), up in its brood cell.
-  const P = await p.evaluate(() => window.codeshipS3.biome.pupaAt);
-  await p.evaluate(([x, z]) => window.codeshipS3.putAt(x, 0, z), [P.x, P.z - 220]);
-  await p.evaluate(() => (window.codeshipS3.abeja.k = 0.22));
-  await lookAt(j, P.x, P.z);
-  await tilt(j, 1.0);
-  await p.waitForTimeout(1500);
+    return { on, px: Math.round(px), py: Math.round(py), names: on ? c.pick(px, py).names : [] };
+  }, [cuna.x, cuna.y, cuna.z]);
+  j.check("desde el mirador se ve la nube de la abeja, donde está su celda (D64; antes el agujero negro, D55, y el panal, D13)", seen.on && seen.names.length > 0, JSON.stringify(seen));
+  // At the lookout the label says the cell's stage (s3-abeja.ts: her area or her lookout).
   let tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
-  j.check("bajo el panal, la etiqueta dice la etapa de la abeja: la larva en el fondo de la celda", /(Celda de la abeja, [^·]+|La abeja, dentro del agujero negro) · .*[Ll]arva/.test(tag), tag);
-  const bajo = await p.evaluate(() => {
-    const c = window.codeshipS3;
-    const P = c.biome.pupaAt;
-    return c.layout.world.floors.filter((f) => Math.hypot((f.x0 + f.x1) / 2 - P.x, (f.z0 + f.z1) / 2 - P.z) < 200 && Math.abs(f.y) < 5).map((f) => f.area);
-  });
-  j.check("D34: bajo el panal no hay tarima ni posadero ni escuela: solo el lago", bajo.length === 0, bajo.join(", "));
+  j.check("en el mirador, la etiqueta dice la etapa de la abeja: la larva en el fondo de la celda", /La abeja, dentro de su nube · .*[Ll]arva/.test(tag), tag);
   maxCalls = Math.max(maxCalls, await p.evaluate(() => window.__codeshipFrame?.calls ?? 0));
-  await capture(j, "pupa-larva", "La pupa: la larva");
+  await capture(j, "pupa-larva", "La nube de la abeja: la larva");
   await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
   await p.waitForTimeout(800);
-  j.check("desde el lago se ve el panal flotando, con la pupa dentro de su celda de cría", await p.evaluate(() => window.codeshipS3.abeja.cellView.root.visible && window.codeshipS3.abeja.cellView.bee.count > 10));
-  await capture(j, "pupa", "La pupa de la abeja desde el lago");
   tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
-  j.check("bajo el panal, la etiqueta sigue la etapa de la abeja", /(Celda de la abeja, [^·]+|La abeja, dentro del agujero negro) · \S|Abeja n\.º \d+: \S/.test(tag), tag);
+  j.check("la etiqueta sigue la etapa de la abeja", /La abeja, dentro de su nube · \S|Su nube · otra abeja|Abeja n\.º \d+: \S/.test(tag), tag);
+  await capture(j, "pupa", "La nube de la abeja con la pupa");
 
   // ── D34 (T44, Berón 2026-12-09): the bee is born a sorceress of level 3, knowing every task and spell of sanctuary 3,
   // with no lessons; she does a member's jornada: at a post (they rotate), in her human form, 1,85 m like the maestros (D41; the maestros' spell
@@ -228,11 +208,11 @@ export async function s3Bioma(j) {
   j.check("el censo no se abre solo: espera al botón naranja (reglas §5.8)", !shownAlone);
   await j.showPanel(".s3-censo");
   c = await card();
-  j.check("el botón naranja abre el censo de la montaña", c.open && /Censo de la montaña/.test(c.text), String(c.rows.length));
-  j.check("el tablón de la cabaña cuenta la fauna real de fuera (íbice, markhor, leopardo de las nieves…) y sus plantas, sin los insectos gigantes", c.rows.length >= 30 && !!row("ibice") && !!row("leopardo") && !!row("pino") && !row("abeja") && !row("meganeuropsis"), `${c.rows.length} filas: ${c.rows.map((r) => r.id).join(", ")}`);
+  j.check("el botón naranja abre el censo de la isla (T81)", c.open && /Censo de la isla/.test(c.text), String(c.rows.length));
+  j.check("el tablón de la cabaña cuenta la fauna real de fuera, la de Galápagos desde T81 (tortuga gigante, iguanas, gavilán…), y sus plantas, sin los insectos gigantes", c.rows.length >= 15 && !!row("tortuga") && !!row("gavilan") && !!row("opuntia") && !row("abeja") && !row("meganeuropsis"), `${c.rows.length} filas: ${c.rows.map((r) => r.id).join(", ")}`);
   wide = await fits();
   j.check("cada fila del censo cabe en el móvil de 390 px", wide.over.length === 0 && wide.card <= wide.vw, JSON.stringify(wide));
-  await capture(j, "censo", "Censo de la montaña");
+  await capture(j, "censo", "Censo de la isla");
 
   if (only) {
     maxCalls = Math.max(maxCalls, await p.evaluate(() => window.__codeshipFrame?.calls ?? 0));
@@ -275,89 +255,14 @@ export async function s3Bioma(j) {
     await j.tap(".reto-picker .rp-close, .reto-picker [aria-label='Cerrar']", "Cerrar la mesa de campo").catch(() => {});
   }
 
-  // ── D36 (T46): the hall is a sphere: under the clear lake its lower half (the Sun's night), over it the upper one with
-  // Sagittarius A*, both round the lake's middle. T35 (D18): no island. D33: no Carboniferous forest. D32: the cedars bare.
-  const esfera = await p.evaluate(() => {
-    const c = window.codeshipS3;
-    let scene = c.rig;
-    while (scene.parent) scene = scene.parent;
-    const low = scene.getObjectByName("nave-esfera-abajo");
-    const sky = scene.getObjectByName("nave-cielo-via-lactea");
-    const radius = (o) => {
-      if (!o) return [0, 0];
-      const p = o.geometry.getAttribute("position");
-      let lo = Infinity;
-      let hi = -Infinity;
-      for (let i = 0; i < p.count; i += 97) {
-        const r = Math.hypot(p.getX(i) - 9000, p.getY(i), p.getZ(i) - 9000);
-        lo = Math.min(lo, r);
-        hi = Math.max(hi, r);
-      }
-      return [lo, hi];
-    };
-    return { abajo: !!low && low.children.length >= 3, arriba: radius(sky), suelo: radius(low?.getObjectByName("nave-abajo-noche")), bosque: c.layout.areas.some((a) => a.id === "entrenamiento:bosque-carbonifero"), isla: c.layout.areas.some((a) => a.id === "entrenamiento:isla"), carbonifero: !!scene.getObjectByName("carbonifero"), follaje: !!scene.getObjectByName("arbol-follaje") };
-  });
-  const round = (r) => r[0] > 1025 && r[1] < 1028;
-  j.check("la nave es una esfera (D36): su mitad de abajo, bajo el agua clara, y la de arriba con Sagitario A*, a 1025 m del centro; sin isla, sin bosque del Carbonífero (D33) y cedros sin placas del follaje (D32)", esfera.abajo && round(esfera.arriba) && round(esfera.suelo) && !esfera.bosque && !esfera.isla && !esfera.carbonifero && !esfera.follaje, JSON.stringify(esfera));
-  // ── D43, D48 (T50): Sagittarius A* in the sphere's middle, the Sun and the planets in glass spheres with their statues,
-  // turning and going round (the Sun round the black hole, the planets round the Sun); no murals on the wall.
-  const centro = await p.evaluate(async () => {
-    const c = window.codeshipS3;
-    let scene = c.rig;
-    while (scene.parent) scene = scene.parent;
-    const bh = scene.getObjectByName("sagitario-a");
-    const sol = scene.getObjectByName("esfera-sol");
-    const tierra = scene.getObjectByName("esfera-tierra");
-    const at = (o) => ({ x: o.position.x, y: o.position.y, z: o.position.z });
-    // Its clock runs only inside the hall: she goes to the south tunnel's edge for a moment, then back.
-    const back = { x: c.body.x, y: c.body.y, z: c.body.z };
-    c.putAt(9000, 0, 7977);
-    await new Promise((r) => setTimeout(r, 1500));
-    const a = { sol: at(sol), tierra: at(tierra), q: tierra.quaternion.clone() };
-    await new Promise((r) => setTimeout(r, 2500));
-    const after = { sol: at(sol), tierra: at(tierra) };
-    c.putAt(back.x, back.y, back.z);
-    const d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
-    const esferas = ["sol", "mercurio", "venus", "tierra", "marte", "jupiter", "saturno", "urano", "neptuno"].filter((id) => scene.getObjectByName(`esfera-${id}`)?.getObjectByName(`estatuas-${id}`)?.geometry.getAttribute("position").count > 100).length;
-    return {
-      enElCentro: !!bh && Math.hypot(bh.position.x - 9000, bh.position.y, bh.position.z - 9000) < 1,
-      esferas,
-      solSeMueve: d(after.sol, a.sol) > 0.5,
-      tierraOrbita: d(after.tierra, a.tierra) > 2,
-      tierraGira: tierra.quaternion.angleTo(a.q) > 0.05,
-      murales: !!scene.getObjectByName("nave-murales-planetas"),
-    };
-  });
-  j.check("D43 (T50): Sagitario A* en el centro; el Sol y los 8 planetas en esferas de vidrio con sus estatuas (D48), que giran y orbitan; sin murales en la pared", centro.enElCentro && centro.esferas === 9 && centro.solSeMueve && centro.tierraOrbita && centro.tierraGira && !centro.murales, JSON.stringify(centro));
-  // ── D44 (T52): the colossal trees are born from the wall, a frame round the hall: one mesh per side it faces (at most 6
-  // draw calls), all their wood far from the middle (the black hole's, the solar system's and the floors' spheres').
-  const marco = await p.evaluate(() => {
-    const c = window.codeshipS3;
-    let scene = c.rig;
-    while (scene.parent) scene = scene.parent;
-    const g = scene.getObjectByName("arboles-colosales");
-    const meshes = g ? g.children.filter((o) => o.isMesh) : [];
-    let near = Infinity;
-    let far = 0;
-    for (const m of meshes) {
-      const pos = m.geometry.getAttribute("position");
-      for (let i = 0; i < pos.count; i += 7) {
-        // (The roots afloat of the buildings, until T51: at the lake's surface, 512,5 m from the middle.)
-        if (Math.abs(pos.getY(i) + 3.1) < 3.2 && Math.hypot(pos.getX(i) - 9000, pos.getZ(i) - 9000) < 560) continue;
-        const r = Math.hypot(pos.getX(i) - 9000, pos.getY(i), pos.getZ(i) - 9000);
-        near = Math.min(near, r);
-        far = Math.max(far, r);
-      }
-    }
-    return { meshes: meshes.length, names: meshes.map((m) => m.name), near: Math.round(near), far: Math.round(far), viejos: !!scene.getObjectByName("arbol-colosal:ciencias") };
-  });
-  j.check("los árboles colosales nacen de la pared como un marco (D44): a más de 760 m del centro y hasta la pared (sus pies y raíces, hundidos en la roca), en 6 mallas como mucho, sin los cedros de pie en el lago", (marco.meshes === 0 || (marco.meshes >= 4 && marco.meshes <= 6 && marco.near > 760)) && marco.far < 1085 && !marco.viejos, JSON.stringify(marco));
+  // (The ship's checks, D36 sphere, D43 Sagittarius A* with the solar system and D44 colossal trees, went with the ship
+  // to sanctuary 2, D61: none of it is in the 3 since D62.)
   // The giant insects of the hall are its MAESTROS (T11, data/maestros.ts): insect-humans with their jornada. D34: no
   // school. D45, D46 (T53, Berón 2026-12-10: «en lugar de ser horas estáticas para todo el mundo se pueden juntar a la
   // rotación de tareas»; «usan las mismas construcciones humanas»): at 7 each does the yoga, trains or gives class in the
   // area the rotation gives him (the yoga room, the gym, the calisthenics or the classroom), at human size; never all in
   // the same one.
-  await goArea(j, "entrenamiento:compuerta-sur:tunel", "Túnel de la compuerta sur");
+  await goArea(j, "entrenamiento:despegue", "Despegue a las nubes");
   await p.evaluate(() => window.codeshipS3.setHour(7.1));
   let ms;
   // (A jump of the clock puts each where his day puts him; a few seconds to draw them.)
@@ -367,13 +272,13 @@ export async function s3Bioma(j) {
       const m = window.codeshipS3.biome.maestros;
       const por = {};
       for (const h of m.last) if (["yoga", "entrenar", "clase"].includes(h.que) && h.talla < 2) por[h.label.match(/le toca (.*?) \(/)?.[1] ?? "?"] = (por[h.label.match(/le toca (.*?) \(/)?.[1] ?? "?"] ?? 0) + 1;
-      return { n: m.last.length, drawn: m.pool.cerca, enArea: m.last.filter((h) => ["yoga", "entrenar", "clase"].includes(h.que) && h.talla < 2 && h.y < 100 && /le toca/.test(h.label)).length, por, alto: m.last.filter((h) => h.y > 100).length, otros: m.last.filter((h) => !/le toca/.test(h.label)).map((h) => h.label), mantis: m.vida.puesto("mantis").est, mosca: m.vida.puesto("drosophila").est, calls: window.__codeshipFrame?.calls ?? 0 };
+      return { n: m.last.length, drawn: m.pool.cerca, enArea: m.last.filter((h) => ["yoga", "entrenar", "clase"].includes(h.que) && h.talla < 2 && /le toca/.test(h.label)).length, por, alto: m.last.filter((h) => h.talla >= 2).length, otros: m.last.filter((h) => !/le toca/.test(h.label)).map((h) => h.label), mantis: m.vida.puesto("mantis").est, mosca: m.vida.puesto("drosophila").est, calls: window.__codeshipFrame?.calls ?? 0 };
     });
     if (ms.n === 17 && ms.enArea === 17) break;
   }
   maxCalls = Math.max(maxCalls, ms.calls);
   const AFORO = { "la sala de yoga": 9, "el gimnasio": 30, "la calistenia, el parkour y el crossfit": 20, "el aula": 25 };
-  j.check("D45, D46: los 17 maestros insecto-humanos, dibujados con su esqueleto, a las 7 en el área que les da la rotación, a talla humana en los pisos humanos (no en las ramas), en tres áreas o más y ninguna por encima de su aforo", ms.n === 17 && ms.drawn === 17 && ms.enArea === 17 && ms.alto === 0 && Object.keys(ms.por).length >= 3 && Object.entries(ms.por).every(([a, v]) => v <= (AFORO[a] ?? 0)), JSON.stringify(ms));
+  j.check("D45, D46: los 17 maestros insecto-humanos, dibujados con su esqueleto, a las 7 en el área que les da la rotación, a talla humana en los pisos humanos, en tres áreas o más y ninguna por encima de su aforo", ms.n === 17 && ms.drawn === 17 && ms.enArea === 17 && ms.alto === 0 && Object.keys(ms.por).length >= 3 && Object.entries(ms.por).every(([a, v]) => v <= (AFORO[a] ?? 0)), JSON.stringify(ms));
   j.check("a su tamaño ×400: la mosca de la fruta de pie ≈ 1,2 m, la mantis ≈ 30 m", ms.mosca > 1 && ms.mosca < 1.6 && ms.mantis > 25, JSON.stringify(ms));
   // D34, D45: the class floor, the campus's classroom on the crown of Ciencias, at human size: at 16 only the group the
   // rotation gives it (before, all 17 at once: «¿el aula es muy pequeña?»).
@@ -401,16 +306,16 @@ export async function s3Bioma(j) {
     c.look(2.74, -0.35);
   });
   await capture(j, "maestros-aula", "Los maestros a quienes toca el aula, a talla humana");
-  // At night they sleep on the colossal trees' branches (the social ones in a nest under a fork).
+  // At night they sleep (in the 3 there are no colossal trees: D56, D62; on their floors' clouds).
   await p.evaluate(() => window.codeshipS3.setHour(23));
   let perched = 0;
   for (let k = 0; k < 90 && perched < 17; k++) {
     await p.waitForTimeout(1000);
-    perched = await p.evaluate(() => window.codeshipS3.biome.maestros.last.filter((h) => h.tarea === "dormir" && h.y > 60).length);
+    perched = await p.evaluate(() => window.codeshipS3.biome.maestros.last.filter((h) => h.tarea === "dormir").length);
   }
-  const awake = await p.evaluate(() => window.codeshipS3.biome.maestros.last.filter((h) => !(h.tarea === "dormir" && h.y > 60)).map((h) => `${h.label} (${Math.round(h.x)}, ${Math.round(h.y)}, ${Math.round(h.z)})`));
-  j.check("de noche los maestros duermen en las ramas de los árboles colosales (las sociales, en su nido) o, sin árboles (D56), en los rellanos de las esferas-piso", perched === 17, `${perched}${awake.length ? `; ${awake.join("; ")}` : ""}`);
-  await capture(j, "insectos-posados", "Los maestros duermen en las ramas de los cedros de la pared");
+  const awake = await p.evaluate(() => window.codeshipS3.biome.maestros.last.filter((h) => !(h.tarea === "dormir")).map((h) => `${h.label} (${Math.round(h.x)}, ${Math.round(h.y)}, ${Math.round(h.z)})`));
+  j.check("de noche los 17 maestros duermen (sin árboles colosales en el 3: D56, D62)", perched === 17, `${perched}${awake.length ? `; ${awake.join("; ")}` : ""}`);
+  await capture(j, "insectos-posados", "Los maestros duermen");
   await p.evaluate(() => {
     window.codeshipS3.setHour(12);
     window.codeshipS3.biome.skip(15.8);

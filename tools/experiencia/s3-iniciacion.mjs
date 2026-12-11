@@ -1,6 +1,6 @@
 // PX-46 Sanctuary 3, initiation phase 4 (docs/design/santuario3-iniciacion.md §5.3, s3-iniciacion-1), on an iPhone
 // 13 with visible taps only. A new game starts at 9:00 with Cold Sanctuary's trainers at their posts (WorkRoster's
-// working day). She goes (teleport, chosen in the task settings, since PX-45 walks) to posts 1, 2, 3, 4 and 7; at each
+// working day). She goes (teleport, chosen in the Mapa's gear, since PX-45 walks) to posts 1, 2, 3, 4 and 7; at each
 // the card says who gives the challenge (the trainer on shift), and the challenge is a code challenge whose steps
 // are acted out at the post: the folder before the tribunal, the cuff and the ECG on the couch, the lengths of the
 // survival pool, the raft and the hoist, the mask in the hypobaric chamber, the EMU and the divers' lead at the bottom of the
@@ -8,7 +8,7 @@
 // programmed on the sheet, then flown by itself in sight) and «Manual» (the S-92's cyclic, collective and pedals on
 // the pad, landed by hand on the other island's helipad). Captures in docs/screenshots/s3i-<paso>-movil.png.
 import { mkdirSync } from "node:fs";
-import { goArea } from "./s3-detalle.mjs";
+import { goArea, stickTo } from "./s3-detalle.mjs";
 
 async function capture(j, label, title, overlaps = true) {
   await j.page.waitForTimeout(400);
@@ -61,8 +61,7 @@ async function morning(j) {
 
 async function goPost(j, n, title, keepHour = false) {
   if (!keepHour) await morning(j);
-  await j.tap(".s3-tasks", "Tareas");
-  await j.tap(`.task-board [data-go="s3-puesto-${n}"]`, `Ir: ${title}`);
+  await j.s3Ir(`s3-puesto-${n}`, `Ir: ${title}`);
   await until(j, (s) => s.mode === "libre" && s.near, 20000);
   // After a jump of the clock the trainer may still be walking to her post: a player waits for her.
   if (!keepHour) await j.trainerAtPost(n);
@@ -154,10 +153,8 @@ export async function s3Iniciacion(j) {
   j.check("a las 9 da cada reto quien está de turno en él: Karen, Linduarda, Andrea, Lizmibet y Adaguchi", start.of.join() === "karen,linduarda,andrea,lizmibet,adaguchi", start.of.join());
   j.check("cada entrenadora de turno ya está en su puesto", ["karen", "linduarda", "andrea", "lizmibet", "adaguchi"].every((id) => start.crowd.find((c) => c.id === id && c.key.startsWith("puesto:"))?.there), JSON.stringify(start.crowd.filter((c) => ["karen", "linduarda", "andrea", "lizmibet", "adaguchi"].includes(c.id))));
 
-  // 2. «Ir» by teleport (PX-45 walks the island): the task settings.
-  await j.tap(".s3-tasks", "Tareas");
-  await j.taskSettings({ travel: "teletransporte" });
-  await j.tap(".task-board .tb-close, .task-board [aria-label='Cerrar tareas']", "Cerrar tareas").catch(() => {});
+  // 2. «Ir» by teleport (PX-45 walks the island): in the 3 it is set in the Mapa's gear (T74).
+  await j.s3Travel("teletransporte");
 
   // 3. Post 1: the tribunal (Karen).
   await goPost(j, 1, "Llegada y selección");
@@ -224,13 +221,10 @@ export async function s3Iniciacion(j) {
 
   // 9. Flight «Por reto»: the gear of the navigation window, the program on the sheet, the flight in sight.
   // Áreas (still by teleport) to the campus's helipad at the south cave's mouth: PX-45 walks the ~400 m from the
-  // trees, which on a slow runner takes many minutes. Then on foot (teleporting would put her straight on the other
-  // island): «Ir» walks her the last metres to the navigation machine.
+  // trees, which on a slow runner takes many minutes. Then the last metres to the navigation machine with the move
+  // stick (since D62 «Ir» to another island flies her there by herself: it no longer stops at the machine).
   await goArea(j, "entrenamiento:helipuerto", "Helipuerto del campus");
-  await j.tap(".s3-tasks", "Tareas");
-  await j.taskSettings({ travel: "viaje", vehicle: "todos" });
-  await j.tap('.task-board [data-go="s3-puesto-11"]', "Ir: Geología (otra isla)");
-  await j.untilArrived(() => s3(p), (s) => s.mode === "libre" && s.near === "nav-entrenamiento", 300000);
+  j.check("andando llega a la máquina de navegación del helipuerto", (await stickTo(j, "nav-entrenamiento")) === "nav-entrenamiento");
   await j.showPanel(".s3-ui .cm-acts [data-act='nav']");
   await j.tap('.s3-ui .cm-acts [data-act="nav"]', "Abrir navegación");
   await j.tap(".island-nav .mw-gear", "Ajustes del vuelo");
@@ -270,19 +264,8 @@ export async function s3Iniciacion(j) {
   await j.tap('.areas-window [data-area="lanzadera:casquete"]', "Ir: Casquete de la lanzadera");
   await until(j, (s) => s.mode === "libre" && s.body.area === "lanzadera:casquete", 90000);
   // The machine stands a few metres from the platform: the last steps with the move stick, as a thumb would.
-  const navAt = await p.evaluate(() => window.codeshipS3.layout.machines.find((m) => m.id === "nav-lanzadera"));
-  for (let i = 0; i < 10; i++) {
-    const w = await p.evaluate(() => ({ x: window.codeshipS3.body.x, z: window.codeshipS3.body.z, yaw: window.codeshipS3.yaw, near: window.codeshipS3.near }));
-    if (w.near === "nav-lanzadera") break;
-    const d = Math.hypot(navAt.x - w.x, navAt.z - w.z);
-    const wx = (navAt.x - w.x) / d;
-    const wz = (navAt.z - w.z) / d;
-    const fwd = -(wx * Math.sin(w.yaw) + wz * Math.cos(w.yaw));
-    const right = wx * Math.cos(w.yaw) - wz * Math.sin(w.yaw);
-    await j.stick(".vstick.s3-move", 45 * right, -45 * fwd, Math.min(1500, 250 + d * 250));
-  }
-  const atNav = await s3(p);
-  j.check("andando llega a la máquina de navegación de la lanzadera", atNav.near === "nav-lanzadera", atNav.near);
+  const atNav = await stickTo(j, "nav-lanzadera");
+  j.check("andando llega a la máquina de navegación de la lanzadera", atNav === "nav-lanzadera", atNav);
   await j.showPanel(".s3-ui .cm-acts [data-act='nav']");
   await j.tap('.s3-ui .cm-acts [data-act="nav"]', "Abrir navegación");
   await j.tap(".island-nav .mw-gear", "Ajustes del vuelo");

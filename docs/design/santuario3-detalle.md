@@ -77,8 +77,10 @@ Fuentes: `data/sources.ts`. La centrífuga, el parabólico, los simuladores, la 
 
 ## 5. Recorrido PX-49
 
-En un iPhone 13, con toques: «Ir» por teletransporte en los ajustes de Tareas (PX-45 ya recorre la isla andando); en
+En un iPhone 13, con toques: «Ir» por teletransporte en el engranaje del Mapa (T74; PX-45 ya recorre la isla andando); en
 cada sala, Áreas → la sala → «Ir», unos pasos con «Moverse» hacia lo que se mira, «Mirar» para girar e inclinar la
 cámara, y la captura `docs/screenshots/s3d-<sala>-movil.png` (390 × 664): NBL (piscina, zona de vestirse, buzos), su
 sala de control, la cámara hiperbárica, SVMF, Orion, los simuladores de Dragon y del LM, el centro de robótica, control de misión, gimnasio, centro médico (consulta y sala de
-espera), cámara hipobárica, supervivencia, helipuerto y exterior.
+espera), cámara hipobárica, supervivencia, helipuerto, los servicios del campus en sus nubes y, desde el despegue de la
+cara sur, las nubes de los pisos alrededor de la cumbre (desde D62 ya no hay túnel ni montaña por dentro: captura
+`s3d-nubes-movil.png` en lugar de `s3d-montana-movil.png`).

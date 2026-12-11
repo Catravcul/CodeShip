@@ -7,7 +7,7 @@
 // challenge (Dragon's display at each waypoint). Docked, the slot becomes a level-6 game and the page goes on in the
 // Starship, with the cruise to Bennu running. Captures in docs/screenshots/px48-<paso>-movil.png.
 import { mkdirSync } from "node:fs";
-import { goArea } from "./s3-detalle.mjs";
+import { goArea, stickTo } from "./s3-detalle.mjs";
 
 async function capture(j, label) {
   await j.page.waitForTimeout(400);
@@ -83,8 +83,7 @@ async function solve(j, title) {
 }
 
 async function goPost(j, n, title) {
-  await j.tap(".s3-tasks", "Tareas");
-  await j.tap(`.task-board [data-go="s3-puesto-${n}"]`, `Ir: ${title}`);
+  await j.s3Ir(`s3-puesto-${n}`, `Ir: ${title}`);
   await until(j, (s) => s.mode === "libre" && s.near, 30000);
 }
 
@@ -132,9 +131,8 @@ export async function iniciacionCompleta(j) {
   await j.detectGpu();
   await p.waitForTimeout(1200);
   await j.resetPerf();
-  await j.tap(".s3-tasks", "Tareas");
-  await j.taskSettings({ travel: "teletransporte", vehicle: "todos" });
-  await j.tap(".task-board .tb-close, .task-board [aria-label='Cerrar tareas']", "Cerrar tareas").catch(() => {});
+  // «Ir» by teleport: in the 3 it is set in the Mapa's gear (T74).
+  await j.s3Travel("teletransporte");
 
   // 1. Who gives posts 10 and 13 at 9:00; the suit-up waits for the other posts.
   const of = await p.evaluate(() => [10, 13].map((n) => window.codeshipS3.trainerOf(n)));
@@ -155,12 +153,10 @@ export async function iniciacionCompleta(j) {
   j.check("el traje se ve: el casco, el umbilical al puesto de pruebas y la lista de la comprobación de fugas", ["casco-ss", "umbilical", "lista"].every((k) => t.things.includes(k)), t.things.join(", "));
 
   // 4. To the crew pad, «Por reto»: Áreas (by teleport) to the campus's helipad at the south cave's mouth (PX-45 walks
-  // the ~400 m from the trees), on foot to the navigation machine, the program, the flight in sight.
+  // the ~400 m from the trees), the last metres to the navigation machine with the move stick (since D62 «Ir» to
+  // another island flies her there by herself), the program, the flight in sight.
   await goArea(j, "entrenamiento:helipuerto", "Helipuerto del campus");
-  await j.tap(".s3-tasks", "Tareas");
-  await j.taskSettings({ travel: "viaje", vehicle: "todos" });
-  await j.tap('.task-board [data-go="s3-puesto-11"]', "Ir: Geología (otra isla: a la máquina de navegación)");
-  await j.untilArrived(() => s3(p), (s) => s.mode === "libre" && s.near === "nav-entrenamiento", 300000);
+  j.check("andando llega a la máquina de navegación del helipuerto", (await stickTo(j, "nav-entrenamiento")) === "nav-entrenamiento");
   await j.showPanel(".s3-ui .cm-acts [data-act='nav']");
   await j.tap('.s3-ui .cm-acts [data-act="nav"]', "Abrir navegación");
   await j.tap('.island-nav .mw-pick[data-pick="plataforma"]', "Plataforma de tripulación en la lista");
@@ -172,10 +168,9 @@ export async function iniciacionCompleta(j) {
   j.check("el helicóptero aterriza en la plataforma de tripulación", flown.island === "plataforma", flown.island);
 
   // 5. At the tower: the launch card.
-  await j.tap(".s3-tasks", "Tareas");
-  await j.tap('.task-board [data-go="s3-lanzamiento"]', "Ir: Lanzamiento (la torre de acceso)");
+  await j.s3Ir("s3-lanzamiento", "Ir: Lanzamiento (la torre de acceso)");
   const tower = await j.untilArrived(() => s3(p), (s) => s.mode === "libre" && s.near === "plataforma-acceso", 300000);
-  j.check("«Ir» del lanzamiento lleva andando a la torre de acceso de la plataforma", tower.near === "plataforma-acceso", JSON.stringify(tower));
+  j.check("«Ir» del lanzamiento la lleva a la torre de acceso de la plataforma", tower.near === "plataforma-acceso", JSON.stringify(tower));
   await j.showPanel('.s3-ui .cm-acts [data-act="lanzar"]');
   await capture(j, "torre-tarjeta");
   await j.tap('.s3-ui .cm-acts [data-act="lanzar"]', "Empezar el lanzamiento");

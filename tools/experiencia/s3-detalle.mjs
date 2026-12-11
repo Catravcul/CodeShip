@@ -8,9 +8,9 @@
 // centre (classroom, whiteboards, the 3/4 Destiny); Mission Control (four rows, the sunken trench, FLIGHT and CAPCOM, the five big screens and nine small);
 // the gym; the medical centre (exam room with the ECG, the audiometry booth, the ultrasound, the waiting room and the
 // records) and the hypobaric chamber with its airlock, seats and O₂ panels; the water survival pool (METS, raft,
-// hoist); the helipad at the south cave's mouth (green lights, wind cone, fuel point); the campus's services in the
-// giant trees of the hollow mountain (docs/design/montana-hueca.md: the residence, the restaurant, the clinic, the
-// sample lab and the prototype workshop) and the mountain inside, from the foot of the training tree. In each she walks a few
+// hoist); the campus's helipad (green lights, wind cone, fuel point); the campus's services on sanctuary 1's floors,
+// each on its cloud since D62 (the residence, the restaurant, the clinic, the sample lab and the prototype workshop)
+// and, from the take-off apron, the clouds of the floors round the summit. In each she walks a few
 // steps with «Moverse» and looks with «Mirar»: the capture must look full.
 // Captures in docs/screenshots/s3d-<área>-movil.png.
 import { mkdirSync } from "node:fs";
@@ -83,6 +83,30 @@ export async function walkTo(j, x, z, stop) {
   return d;
 }
 
+/** The last metres to a machine with the move stick, as a thumb would; returns the machine she is at. */
+export async function stickTo(j, id) {
+  const p = j.page;
+  // Where one stands to use it (its point in the way graph), else the machine itself.
+  const at = await p.evaluate((x) => {
+    const L = window.codeshipS3.layout;
+    const m = L.machines.find((q) => q.id === x);
+    return L.graph.points.find((q) => q.id === m.point) ?? m;
+  }, id);
+  let w;
+  // (Up to ~100 m: from the crew pad's tower to its navigation machine, PX-45.)
+  for (let i = 0; i < 40; i++) {
+    w = await p.evaluate(() => ({ x: window.codeshipS3.body.x, z: window.codeshipS3.body.z, yaw: window.codeshipS3.yaw, near: window.codeshipS3.near }));
+    if (w.near === id) break;
+    const d = Math.hypot(at.x - w.x, at.z - w.z);
+    const wx = (at.x - w.x) / d;
+    const wz = (at.z - w.z) / d;
+    const fwd = -(wx * Math.sin(w.yaw) + wz * Math.cos(w.yaw));
+    const right = wx * Math.cos(w.yaw) - wz * Math.sin(w.yaw);
+    await j.stick(".vstick.s3-move", 45 * right, -45 * fwd, Math.min(3000, 250 + d * 250));
+  }
+  return (await p.evaluate(() => window.codeshipS3.near)) ?? w?.near;
+}
+
 /** Áreas → the area on the map → «Ir» (teleport, as set in the settings), then a few steps in with «Moverse». */
 export async function goArea(j, id, title, sign = title, at = id) {
   await j.tap(".areas-btn", "Mapa");
@@ -137,9 +161,10 @@ const SHOTS = [
   { id: "entrenamiento:clinica", title: "Clínica de medicina de vuelo", sign: "Hospital", at: "servicios:piso-2", label: "clinica", look: { centre: "servicios:piso-2" }, stand: 4, pitch: -0.15, kinds: [] },
   { id: "entrenamiento:laboratorio", title: "Laboratorio de muestras", sign: "Laboratorios", at: "ciencias:piso-1", label: "laboratorio", look: { centre: "ciencias:piso-1" }, stand: 4, pitch: -0.12, kinds: [] },
   { id: "entrenamiento:taller", title: "Taller de prototipos", sign: "Mecánica y garaje", at: "produccion:piso-2", label: "taller", look: { centre: "produccion:piso-2" }, stand: 4, pitch: -0.12, kinds: [] },
-  // Inside the mountain, from the south gate's tunnel: the comb at the middle and the floors' glass spheres round it (D43,
-  // T51; before, from the root of the training's tree with its carpet station, gone with D42).
-  { id: "entrenamiento:compuerta-sur:tunel", title: "Túnel de la compuerta sur", label: "montana", look: { centre: "entrenamiento:pupa" }, stand: 0, pitch: 0.1, kinds: [] },
+  // D62: no inside of the mountain (nor its south gate's tunnel): from the take-off apron on the south face, the clouds
+  // with the floors round the summit and the bee's cloud by the crown (D64, D73). The apron is on the helipad's ground:
+  // its sign says «Helipuerto del campus».
+  { id: "entrenamiento:despegue", title: "Despegue a las nubes", sign: "Helipuerto del campus", at: "entrenamiento:helipuerto", label: "nubes", look: { centre: "entrenamiento:pupa" }, stand: 0, pitch: 0.15, kinds: [] },
 ];
 
 export async function s3Detalle(j) {
@@ -152,10 +177,8 @@ export async function s3Detalle(j) {
   await p.waitForTimeout(1200);
   await j.resetPerf();
 
-  // 1. «Ir» by teleport (PX-45 walks the island): the task settings, which Áreas shares.
-  await j.tap(".s3-tasks", "Tareas");
-  await j.taskSettings({ travel: "teletransporte" });
-  await j.tap(".task-board .tb-close, .task-board [aria-label='Cerrar tareas']", "Cerrar tareas").catch(() => {});
+  // 1. «Ir» by teleport (PX-45 walks the island): in the 3 it is set in the Mapa's gear (T74).
+  await j.s3Travel("teletransporte");
 
   const data = await p.evaluate(() => {
     const c = window.codeshipS3;

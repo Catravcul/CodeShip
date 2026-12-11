@@ -29,6 +29,15 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   proporciones de cada día (`cerdo-feto.ts`). En el 3, la cima de cada nube de piso ya no es un disco blanco (un anillo
   rígido alrededor del piso) sino una cima de nube con el borde en bultos sobre un cerco de bultos del cúmulo
   ([cerdo-gigante.md](docs/design/cerdo-gigante.md), [nubes.md](docs/design/nubes.md)).
+- **Recorridos del 3 al día con D61/D62 y T74**: PX-45–49 y PX-51 usan el «+» Tareas (vista Misiones) y el
+  engranaje del Mapa para el teletransporte; PX-45 vuela sola a la nube del piso especial y a la plataforma (sin compuertas)
+  y llega a la losa del Electron (sin ascensor); PX-49 cierra con las nubes de los pisos desde el despegue; PX-51 mira
+  la nube de la abeja y deja la esfera, Sagitario A* y los árboles colosales a la nave del 2; el censo del criadero ya
+  no dice «dentro de la montaña»; un toque tapado por una cinemática se repite tras «Saltar» (`lib.mjs`); PX-03 espera
+  el aviso de la misión hasta 10 s ([casos.md](docs/qa/casos.md)). Arreglado en el juego: el aviso «Misión de Nevaeh
+  cumplida» se quedaba en la esquina de una sala oculta (la cabina del LM, con ella fuera) y no se veía; ahora solo lo
+  toma una esquina a la vista y, sin ninguna, vuelve arriba (`ui/corner-hud.ts`); la etapa de la abeja se lee
+  también en su mirador (`s3-abeja.ts`).
 - **La Isla de las alturas, de Galápagos (T81, D103)**: la flora y la fauna del santuario 3 fuera son ahora las de Santa
   Cruz, cada una con su ficha y fuente: tortugas gigantes, iguanas terrestres y marinas, lagartija de lava, pinzones,
   cucuves, piqueros de patas azules, fragatas y el gavilán como ápice; Opuntia, palo santo, Scalesia, Miconia, manglar,

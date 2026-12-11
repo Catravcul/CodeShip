@@ -89,7 +89,9 @@ export async function mision(j) {
   j.check("el aviso de la misión no tapa el resultado del duelo (espera a que se cierre)", !early);
   await j.shot("mision-cumplida");
   await j.tapAt(p.locator(".duel button.end"));
-  await p.waitForTimeout(1200);
+  // The notice comes from the game loop's mission check (main.ts): on a slow runner a few frames later (CI run
+  // 48796554896 read it empty after 1,2 s). A player looks for up to 10 s.
+  await p.waitForFunction(() => /cumplida/i.test(document.querySelector(".ml-toast.on")?.textContent ?? ""), null, { timeout: 10000 }).catch(() => {});
   const toast = (await j.texts(".ml-toast"))[0] ?? "";
   j.check("al cerrar el duelo, un aviso dice que la misión de Nevaeh está cumplida", /cumplida/i.test(toast), toast);
   await j.shot("mision-aviso");

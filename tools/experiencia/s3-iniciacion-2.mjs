@@ -1,6 +1,6 @@
 // PX-47 Sanctuary 3, initiation phase 5 (docs/design/santuario3-iniciacion.md §5.3, s3-iniciacion-2), on an iPhone
 // 13 with visible taps only. At 9:00 the trainers on shift give posts 5, 6, 8, 9, 11 and 12. She goes (teleport, chosen
-// in the task settings) to each: the centrifuge spins up to 4–5 g with her reclined in the gondola; the Il-76MDK
+// in the Mapa's gear) to each: the centrifuge spins up to 4–5 g with her reclined in the gondola; the Il-76MDK
 // takes off from the glacier's blue-ice runway, climbs to 6000 m, pulls 2 g and floats her; the Dragon simulator's screen shows each
 // rehearsal; she docks Dragon by hand inside the IDSS limits and, in the LM simulator's hall, lands the LM by hand inside its gear's; the robotics
 // trainer's screens show the Canadarm2 capturing the Cygnus; the meteorite search and the cold-survival school are
@@ -111,8 +111,7 @@ async function morning(j, n) {
 }
 
 async function goPost(j, n, title) {
-  await j.tap(".s3-tasks", "Tareas");
-  await j.tap(`.task-board [data-go="s3-puesto-${n}"]`, `Ir: ${title}`);
+  await j.s3Ir(`s3-puesto-${n}`, `Ir: ${title}`);
   await until(j, (s) => s.mode === "libre" && s.near, 30000);
   await j.showPanel(".s3-ui .cm-who");
 }
@@ -247,9 +246,7 @@ export async function s3Iniciacion2(j) {
   });
   j.check("a las 9 dan los retos 5, 6, 8, 9, 11 y 12 Fausto, Ivelyna, David, Adonis, Amykhuz y Gohageneis", start.of.join() === "fausto,ivelyna,david,adonis,amykhuz,gohageneis", start.of.join());
   j.check("la gente del glaciar empieza en sus puestos del glaciar", ["ivelyna", "amykhuz", "gohageneis"].every((id) => start.crowd.find((c) => c.id === id)?.there), JSON.stringify(start.crowd.filter((c) => ["ivelyna", "amykhuz", "gohageneis"].includes(c.id))));
-  await j.tap(".s3-tasks", "Tareas");
-  await j.taskSettings({ travel: "teletransporte", vehicle: "todos" });
-  await j.tap(".task-board .tb-close, .task-board [aria-label='Cerrar tareas']", "Cerrar tareas").catch(() => {});
+  await j.s3Travel("teletransporte");
 
   // 2. Post 5: the centrifuge (Fausto on day 0; D1: the posts rotate every day, so whoever has it today).
   const w5 = await morning(j, 5);

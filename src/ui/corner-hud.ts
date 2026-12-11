@@ -80,15 +80,22 @@ export function cornerHud(whereEl: HTMLElement): HTMLElement {
   return corner;
 }
 
+/** Is the corner's where-line drawn? Hidden itself, or inside a hidden room's interface (its `.room-ui.hidden`). */
+const inSight = (el: HTMLElement): boolean => getComputedStyle(el).display !== "none" && (typeof el.checkVisibility !== "function" || el.checkVisibility());
+
 function refresh(): void {
   const c = source?.();
+  let anyInSight = false;
   for (const k of corners) {
     if (!k.where.isConnected) {
       corners.delete(k);
       continue;
     }
     // Hidden with its where-line (the windows that hide it: Tareas, Áreas, ajustes).
-    const hidden = getComputedStyle(k.where).display === "none";
+    // (Its own display alone missed a room left behind: the mission notice stayed in the LM cabin's hidden corner while
+    // she was outside, and «Misión cumplida» never showed: PX-03, 2026-12-11.)
+    const hidden = !inSight(k.where);
+    if (!hidden) anyInSight = true;
     const off = !c || hidden;
     k.needs.hidden = off;
     paintMagia(k, hidden);
@@ -103,6 +110,8 @@ function refresh(): void {
     window.clearInterval(timer);
     timer = undefined;
   }
+  // No corner in sight (the flight view, the start): the mission notice goes back to its own place, on top of all.
+  if (!anyInSight) returnMissionNotice();
 }
 
 /** T66: the corner's bottom (px from the top), as `--hud-corner-bottom` on the page, for what sits under it. */
@@ -128,12 +137,22 @@ function paintMagia(k: Corner, hidden: boolean): void {
   k.magia.setAttribute("aria-label", `Energía mágica: ${t.pct}, ${t.cuando}; se recarga sola, al ritmo de tu cuerpo (${t.ritmo})`);
 }
 
+/** Where the mission notice lives when no corner is in sight (ui/mission-log.ts puts it there). */
+let missionNoticeHome: HTMLElement | null = null;
 /** T66 (D70): the mission notices (one element for the whole game) go to the corner in sight. */
 function adoptMissionNotice(k: Corner): void {
   const ml = document.querySelector<HTMLElement>(".ml-toast");
-  if (ml && ml.parentElement !== k.msgs) k.msgs.appendChild(ml);
+  if (ml && ml.parentElement !== k.msgs) {
+    if (!ml.closest(".hud-corner")) missionNoticeHome = ml.parentElement;
+    k.msgs.appendChild(ml);
+  }
   // T74: and every standing notice of the scene (`.hud-aviso`: the maestros, the pupa's stage), wherever it was put.
   for (const a of document.querySelectorAll<HTMLElement>(".hud-aviso")) if (a.parentElement !== k.msgs) k.msgs.appendChild(a);
+}
+
+function returnMissionNotice(): void {
+  const ml = document.querySelector<HTMLElement>(".ml-toast");
+  if (ml && missionNoticeHome && ml.closest(".hud-corner")) missionNoticeHome.appendChild(ml);
 }
 
 const rows = (c: NeedsSource, cls = "hn-row") =>

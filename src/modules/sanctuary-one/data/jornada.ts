@@ -4,7 +4,7 @@ import { model } from "./catalog";
 import type { Instance, S1Area, S1Layout } from "./layout";
 import { ROOM_OWNERS } from "./models/residencia";
 import { ARENA_Y, CROWN } from "./castillos";
-import { BASE, LOBES, STAFF, TOWERS, WATER_Y, lobeRadius } from "./site";
+import { BASE, CAP_RING, LOBES, STAFF, TOWERS, WATER_Y, lobeRadius, orillas } from "./site";
 import { TRUNK_HALF } from "./paso";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import type { Activity, Waypoint } from "../domain/motion";
@@ -212,4 +212,39 @@ export function maestroPlaces(L: S1Layout, ms: readonly { readonly trabajo: stri
       tareas: at(m.trabajo, 300 + i * 7),
     };
   });
+}
+
+/**
+ * D93: the giant pig's places in its human form (domain/cerdo-miembro.ts): a bunk in a free aposento of the Residencia's
+ * crown to sleep, the restaurant for meals, the crown's gardens to learn and play (where Neo, the child, has school), and
+ * the outer shore of the hub's cap (`orilla`), where it takes its giant form and swims out, and comes back to change.
+ * Keyed by the jornada's activities: `entrenamiento` = learn, `tareas` and `libre` = at sea.
+ */
+export function cerdoPlaces(L: S1Layout, n: number): Record<Activity, Place> {
+  const byFurnish = new Map(L.areas.filter((a) => a.furnish).map((a) => [a.furnish!, a]));
+  const things = new Map<string, Instance[]>();
+  for (const i of L.instances) if (!FLOORISH.test(i.model) && model(i.model).shape !== "figura" && !i.wander) things.set(i.area, [...(things.get(i.area) ?? []), i]);
+  const at = (furnish: string, k: number, pose: Place["pose"]): Place => {
+    const a = byFurnish.get(furnish)!;
+    return spotAt(things.get(a.id) ?? [], k, a, pose);
+  };
+  const home = byFurnish.get("residencia-cima")!;
+  const room = 29 - (n % 5);
+  const cabin = L.instances.find((q) => q.area === home.id && q.model.startsWith("res-habitacion") && q.name === `Aposento libre ${room + 1}`);
+  // Its bunk, as the staff's (staffPlaces): the first lane of the room, turned with it.
+  const off = cabin ? { x: -3.95 * Math.cos(cabin.rot) + 2.3 * Math.sin(cabin.rot), z: 3.95 * Math.sin(cabin.rot) + 2.3 * Math.cos(cabin.rot) } : { x: 0, z: 0 };
+  const bed: Place = cabin
+    ? { area: home.id, x: cabin.x + off.x, y: cabin.y + 0.85, z: cabin.z + off.z, yaw: cabin.rot + Math.PI, pose: "supine" }
+    : at("residencia-cima", 4000 + n, "stand");
+  const deg = CAP_RING["Centro"]!.a;
+  const r = (orillas(deg)?.fuera ?? 300) - 3;
+  const orilla: Place = { area: "hielo:Centro", x: r * Math.cos((deg * Math.PI) / 180), y: 0, z: r * Math.sin((deg * Math.PI) / 180), yaw: Math.PI / 2 - (deg * Math.PI) / 180, pose: "stand" };
+  return {
+    dormir: bed,
+    desayuno: at("restaurante", 3000 + n * 3, "stand"),
+    comida: at("restaurante", 3000 + n * 3, "stand"),
+    entrenamiento: at("residencia-cima", 3100 + n * 5, "stand"),
+    tareas: orilla,
+    libre: orilla,
+  };
 }

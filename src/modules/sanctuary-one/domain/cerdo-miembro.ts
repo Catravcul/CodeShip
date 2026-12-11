@@ -1,6 +1,6 @@
 /**
  * The giant pig as a member of the sanctuary (T63, D67): what the octopus was in sanctuary 1 (pulpo-miembro.ts, which
- * stays for sanctuary 2), now the pig. Born in its nest in the oak wood (domain/cerdo.ts), it has a pig's life, human
+ * stays for sanctuary 2), now the pig. Born in the water globe (domain/cerdo.ts, D80), it has a pig's life, human
  * intelligence (ficción), is taught like a human baby (data/cerdo-lecciones.ts) and, once it knows all, has its own
  * jornada. Pure: its age and stage, its size, what it does at an hour and where.
  *
@@ -31,30 +31,48 @@ export const vivo = (c: CerdoMiembro, ahora: number): boolean => vivoEn(c, ahora
 /** Its length (m) at its age: from the newborn's to the grown pig's. */
 export const largoM = (c: CerdoMiembro, ahora: number): number => RECIEN_NACIDO_M * tamanoEn(c, ahora, ADULTO_DIAS, ADULTO_M / RECIEN_NACIDO_M - 1);
 
-export type TareaCerdo = "dormir" | "aprender" | "guardia" | "arar" | "buscar" | "barro" | "gallinas";
+/**
+ * D93 (Berón 2026-12-11 09:34: «puedes estar nadando, pero en realidad es como los maestros de modo que puede pasar a su
+ * forma humana y utilizar las instalaciones humanas para dormir y demás… nacerá ya con intelecto humano y hechizos para
+ * respirar bajo el agua y adoptar forma/tamaño humano, pero seguirá como un bebé instintivo al que se debe educar»):
+ * at the anaconda's scale (D85: 217 m at birth, 1,2 km grown up) no land holds it, so in its own form it swims the sea
+ * round the sanctuary, and like the masters (D81) it takes a human form and size to sleep, eat and learn among people.
+ * Born knowing these spells (ficción): `HECHIZOS_DE_NACIMIENTO`.
+ */
+export const HECHIZOS_DE_NACIMIENTO = [
+  { id: "respirar-agua", nombre: "Respirar bajo el agua", que: "nada y duerme bajo el mar sin subir a respirar" },
+  { id: "cambio-de-forma", nombre: "Cambio de forma", que: "toma la forma de una persona, con su cabeza de cerdo" },
+  { id: "talla", nombre: "Talla", que: "toma el tamaño de una persona" },
+] as const;
+
+export type TareaCerdo = "dormir" | "comer" | "aprender" | "nadar" | "guardia";
+export type FormaCerdo = "humana" | "gigante";
+/** In which form it does a task (D93): among people (sleep, meals, lessons) in its human form; the rest, giant, at sea. */
+export const formaCerdo = (que: TareaCerdo): FormaCerdo => (que === "nadar" || que === "guardia" ? "gigante" : "humana");
 export type TramoCerdo = Tramo<TareaCerdo>;
 
-/** While it learns, a baby's day (supuesto): sleep in the nest, lessons and play by it. */
+/** While it learns, a baby's day (supuesto): sleep and meals in the residence and the restaurant, lessons, and play at sea. */
 export const DIA_BEBE: readonly TramoCerdo[] = [
-  { desde: 0, que: "dormir", label: "Duerme en el nido, junto a los demás" },
-  { desde: 7, que: "aprender", label: "Aprende y juega junto al nido" },
-  { desde: 13, que: "barro", label: "Se revuelca en el barro y descansa" },
-  { desde: 15, que: "aprender", label: "Aprende y juega junto al nido" },
-  { desde: 20, que: "dormir", label: "Duerme en el nido, junto a los demás" },
+  { desde: 0, que: "dormir", label: "Duerme en la residencia, en forma humana" },
+  { desde: 7, que: "comer", label: "Desayuna en el restaurante, en forma humana" },
+  { desde: 8, que: "aprender", label: "Aprende y juega en la cima de la residencia, en forma humana" },
+  { desde: 12, que: "comer", label: "Come en el restaurante, en forma humana" },
+  { desde: 13, que: "nadar", label: "Juega en el mar en su forma de cerdo gigante: un bebé instintivo" },
+  { desde: 16, que: "aprender", label: "Aprende y juega en la cima de la residencia, en forma humana" },
+  { desde: 20, que: "dormir", label: "Duerme en la residencia, en forma humana" },
 ];
 /**
- * Once it knows all, its own jornada (ours, D67: tasks fit for a pig of its size): it ploughs the south island's gardens
- * with its snout (rooting turns the soil: real), seeks mushrooms and roots in the wood with its nose, watches the
- * island's shores and the hens, cools off in the mud at midday, and sleeps in the nest.
+ * Once it knows all, its own jornada (ours, D93: tasks fit for a swimming colossus): it watches the sanctuary from the
+ * sea, round the caps and the tree-buildings, and swims free; sleeps and eats among people in its human form.
  */
 export const JORNADA_CERDO: readonly TramoCerdo[] = [
-  { desde: 0, que: "dormir", label: "Duerme en el nido del robledal" },
-  { desde: 6, que: "guardia", label: "Hace guardia: recorre las orillas de la isla" },
-  { desde: 8, que: "arar", label: "Hoza la tierra de los huertos de la isla Sur: la deja arada" },
-  { desde: 12, que: "barro", label: "Se revuelca en el barro y descansa" },
-  { desde: 14, que: "buscar", label: "Busca setas y raíces en el bosque con el olfato" },
-  { desde: 17, que: "gallinas", label: "Cuida de las gallinas mientras suben a dormir a los robles" },
-  { desde: 20, que: "dormir", label: "Duerme en el nido del robledal" },
+  { desde: 0, que: "dormir", label: "Duerme en la residencia, en forma humana" },
+  { desde: 7, que: "comer", label: "Desayuna en el restaurante, en forma humana" },
+  { desde: 8, que: "guardia", label: "Hace guardia desde el mar: nada alrededor del santuario" },
+  { desde: 12, que: "comer", label: "Come en el restaurante, en forma humana" },
+  { desde: 13, que: "nadar", label: "Nada libre por el mar en su forma de cerdo gigante" },
+  { desde: 17, que: "guardia", label: "Hace guardia desde el mar: nada alrededor del santuario" },
+  { desde: 20, que: "dormir", label: "Duerme en la residencia, en forma humana" },
 ];
 
 export const tramoCerdo = (c: CerdoMiembro, lecciones: readonly { readonly id: string }[], hour: number): TramoCerdo => tramoMiembro(c, lecciones, DIA_BEBE, JORNADA_CERDO, hour);
@@ -63,37 +81,22 @@ export interface P2 {
   readonly x: number;
   readonly z: number;
 }
-export interface PuntosCerdo {
-  readonly nido: P2;
-  readonly camas: readonly P2[];
-  readonly barro: P2;
-  readonly juego: P2;
-  readonly bosque: readonly P2[];
-  readonly huertos: P2;
-  readonly guardia: readonly P2[];
-}
 
 /**
- * Where it should be at an hour (`sitio`: its place among the pigs, so that several sleep side by side in the nest, in
- * contact, as pigs do): its bed in the nest, the play spot by it, the wallow, its turn along the shores on watch, the
- * gardens, its turn in the wood.
+ * Where the giant swims `tau` s after taking its form at the shore point `orilla` (D93), its `largo` m long at `vel`
+ * m/s: straight out from the sanctuary's centre till its body is clear of everything (`R`, the radius of its round), then
+ * anticlockwise round it. Its heading (yaw, from +z towards +x) too.
  */
-export function dondeCerdo(c: CerdoMiembro, lecciones: readonly { readonly id: string }[], hour: number, p: PuntosCerdo, sitio = 0): P2 {
-  const t = tramoCerdo(c, lecciones, hour);
-  const junto = (q: P2): P2 => ({ x: q.x + Math.cos(sitio * 2.1) * sitio * 8, z: q.z + Math.sin(sitio * 2.1) * sitio * 8 });
-  switch (t.que) {
-    case "dormir":
-      return p.camas[sitio % p.camas.length]!;
-    case "aprender":
-      return junto(p.juego);
-    case "barro":
-      return junto(p.barro);
-    case "guardia":
-      return p.guardia[turnoEn(hour, t.desde, t.desde + 2, p.guardia.length)]!;
-    case "arar":
-      return { x: p.huertos.x + Math.cos(sitio) * 10, z: p.huertos.z + Math.sin(sitio) * 10 };
-    case "buscar":
-    case "gallinas":
-      return p.bosque[(turnoEn(hour, t.desde, t.desde + 3, p.bosque.length) + sitio) % p.bosque.length]!;
+export function nadoGigante(orilla: P2, R: number, vel: number, tau: number): { x: number; z: number; yaw: number } {
+  const r0 = Math.hypot(orilla.x, orilla.z) || 1;
+  const a0 = Math.atan2(orilla.z, orilla.x);
+  const s = vel * Math.max(0, tau);
+  const sale = Math.max(0, R - r0);
+  if (s <= sale) {
+    const r = r0 + s;
+    return { x: Math.cos(a0) * r, z: Math.sin(a0) * r, yaw: Math.atan2(Math.cos(a0), Math.sin(a0)) };
   }
+  const a = a0 + (s - sale) / R;
+  // Anticlockwise: its heading is the circle's tangent (−sin, cos).
+  return { x: Math.cos(a) * R, z: Math.sin(a) * R, yaw: Math.atan2(-Math.sin(a), Math.cos(a)) };
 }

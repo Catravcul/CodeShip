@@ -8,9 +8,9 @@ import { moveJoystick } from "@core/realism";
 // T63 (D66–D67): the octopus left sanctuary 1 for sanctuary 2 (its code stays, unhooked: domain/pulpo*.ts, s1-pulpo*.ts);
 // in its place, the giant pig of the oak wood and its hens (docs/design/cerdo-gigante.md).
 import { advance as advanceCerdo, cerdoAt, LIFE as CERDO_LIFE, nextIn as nextCerdoIn, RECIEN_NACIDO_M, stageAt as cerdoStage } from "@modules/sanctuary-one/domain/cerdo";
-import { aprender, etapa, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
+import { aprender, etapa, formaCerdo, largoM as largoCerdo, nadoGigante, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
-import { CerdoVivos } from "./adapters/three/s1-cerdo";
+import { CerdoVivos, type GiganteAhora } from "./adapters/three/s1-cerdo";
 import { AnacondaVista } from "./adapters/three/s1-anaconda";
 import { tramoAnaconda } from "@modules/sanctuary-one/domain/anaconda";
 import { workOutfit } from "@modules/sanctuary-one/domain/ropa";
@@ -25,7 +25,7 @@ import { blocked, placeAt, waterAt, type Body, type Floor } from "@modules/aeria
 import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
 import { S1_DAY_REAL_S, S1_START_HOUR, activityAt, along, drift, flightSpeed, hash01, route, shuttle, wanderAt, type Activity, type Route } from "@modules/sanctuary-one/domain/motion";
 import { Wildlife } from "@modules/sanctuary-one/application/wildlife";
-import { maestroPlaces, staffPlaces, wayBetween, type Place } from "@modules/sanctuary-one/data/jornada";
+import { cerdoPlaces, maestroPlaces, staffPlaces, wayBetween, type Place } from "@modules/sanctuary-one/data/jornada";
 import { MAESTROS_S1, pradoDe, type MaestroS1 } from "@modules/sanctuary-one/data/maestros";
 import { MaestroAnimal, vestirAnimal } from "./adapters/three/s1-maestros";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
@@ -47,7 +47,7 @@ import { nubesS1 } from "./adapters/three/nubes";
 import { woodGridMetres } from "@modules/settings/domain/settings";
 import { wholePlace } from "./ui/task-settings";
 import type { AreaMap, AreaNode } from "@modules/tasks/application/areas";
-import { CAP_NAME, LOBES, WATER_Y, capOf, isLand } from "@modules/sanctuary-one/data/site";
+import { CAP_NAME, LOBES, RECORRIDO_ANACONDA, WATER_Y, capOf, isLand } from "@modules/sanctuary-one/data/site";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { model } from "@modules/sanctuary-one/data/catalog";
 import { areaCategory, capAt, CAPS } from "@modules/sanctuary-one/data/area-kinds";
@@ -182,6 +182,8 @@ interface Person {
   dressed?: boolean;
   /** D81: a master of sanctuary 1 (data/maestros.ts): its data and its animal form. */
   maestro?: { readonly m: MaestroS1; readonly animal: MaestroAnimal };
+  /** D93: a giant pig in its human form (its number); `mar`: since when (work clock, s) its giant form swims. */
+  cerdo?: { readonly n: number; mar?: number };
 }
 
 /**
@@ -302,8 +304,10 @@ const LEAVE_SPREAD_S = 4;
 let workClock = 0;
 function movePeople(dt: number): void {
   workClock += dt;
-  const act = activityAt(hour);
+  const todos = activityAt(hour);
   people.forEach((p, i) => {
+    // D93: a pig keeps its own day (domain/cerdo-miembro.ts), not the staff's.
+    const act = p.cerdo ? actoCerdo(p.cerdo.n) : todos;
     if (p.role) {
       // Playing their part in the simulation: at their station, the part's motion over and over.
       p.g.visible = true;
@@ -953,6 +957,77 @@ const pigs = new CerdoVivos(world.root);
  */
 const anacondaVista = new AnacondaVista(world.root);
 anacondaPisos = (x, z) => anacondaVista.pisos(x, z);
+/**
+ * D93: each giant pig is also a person of the jornada in its human form (Cambio de forma and Talla, spells it is born
+ * with: domain/cerdo-miembro.ts HECHIZOS_DE_NACIMIENTO): the staff's figure with a pig's head and tail (as the masters),
+ * sleeping in a free aposento of the Residencia, eating in the restaurant and learning in its crown; at sea, from the
+ * hub cap's outer shore, its giant form swims round the sanctuary (`gigantes`).
+ */
+function personaCerdo(n: number): void {
+  if (people.some((q) => q.cerdo?.n === n)) return;
+  const f = new CubeFigure(0xf0b8b0, 0x6a8a5a, 0xf0b8b0);
+  f.dress({ hairStyle: "rapado", hair: 0xf0b8b0, skin: 0xf0b8b0, eyes: 0x1a120c, beard: "ninguna", build: 0.2, top: 0x6a8a5a, pants: 0x4a5a6a, shoes: 0x2a2420, jaw: 0.8 });
+  vestirAnimal(f, "cerdo");
+  const g = new THREE.Group();
+  g.scale.setScalar(1.7 / FIGURE_HEIGHT_M);
+  g.add(f.root);
+  scene.add(g);
+  const sign = textSign(`Cerdo n.º ${n}`);
+  sign.scale.multiplyScalar(0.5);
+  scene.add(sign);
+  const plan = cerdoPlaces(L, n);
+  const carpet = carpetMesh(RUGS[(people.length + n) % RUGS.length]!);
+  g.add(carpet);
+  const act = actoCerdo(n);
+  const p: Person = { f, g, sign, plan, act, at: plan[act], s: 0, stride: 0, wait: 0, carpet, name: `Cerdo n.º ${n}`, cerdo: { n } };
+  settle(p);
+  people.push(p);
+}
+/** A pig's block of the day as the jornada's activity (its places: data/jornada.ts cerdoPlaces). */
+function actoCerdo(n: number): Activity {
+  const c = cerdos.find((q) => q.n === n);
+  const que = c ? tramoCerdo(c, LECCIONES_CERDO, hour).que : "nadar";
+  return que === "dormir" ? "dormir" : que === "comer" ? (hour < 10 ? "desayuno" : "comida") : que === "aprender" ? "entrenamiento" : que === "guardia" ? "tareas" : "libre";
+}
+/** The pigs' giant forms this frame: at sea once its human form has reached the shore (D93). */
+function gigantes(): Map<number, GiganteAhora> {
+  const out = new Map<number, GiganteAhora>();
+  const ahora = day + hour / 24;
+  for (const p of people) {
+    const c = p.cerdo && cerdos.find((q) => q.n === p.cerdo!.n);
+    if (!p.cerdo || !c) continue;
+    if (!vivo(c, ahora)) {
+      p.g.visible = false;
+      if (p.sign) p.sign.visible = false;
+      continue;
+    }
+    const largo = largoCerdo(c, ahora);
+    const que = tramoCerdo(c, LECCIONES_CERDO, hour).que;
+    const mar = formaCerdo(que) === "gigante" && !p.way && p.wait <= 0;
+    if (!mar) {
+      p.cerdo.mar = undefined;
+      out.set(c.n, { visible: false, x: 0, z: 0, yaw: 0, largo, accion: "nadar" });
+      continue;
+    }
+    p.cerdo.mar ??= workClock;
+    p.g.visible = false;
+    if (p.sign) p.sign.visible = false;
+    // Out from the shore, then round the sanctuary beyond the anaconda's way and the trees, its body clear of them.
+    const R = RECORRIDO_ANACONDA.r + 200 + largo * 0.6;
+    const q = nadoGigante(p.at, R, 1.2 * Math.sqrt(largo), workClock - p.cerdo.mar);
+    out.set(c.n, { visible: true, x: q.x, z: q.z, yaw: q.yaw, largo, accion: "nadar" });
+  }
+  return out;
+}
+/** Where a pig is now and how near counts as near it: its giant form, or its human one. */
+function cerdoEn(n: number, g: ReadonlyMap<number, GiganteAhora>): { x: number; y: number; z: number; r: number; largo: number } | undefined {
+  const a = g.get(n);
+  if (a?.visible) return { x: a.x, y: WATER_Y, z: a.z, r: a.largo * 0.8 + 30, largo: a.largo };
+  const p = people.find((q) => q.cerdo?.n === n);
+  if (!p) return undefined;
+  return { x: p.g.position.x, y: p.g.position.y, z: p.g.position.z, r: 4, largo: 1.7 };
+}
+let gigantesAhora: ReadonlyMap<number, GiganteAhora> = new Map();
 /** D81: the master she is near (in human form, 4 m; in its animal form, its length), if any. */
 function maestroCerca(): Person | undefined {
   let best: Person | undefined;
@@ -990,14 +1065,14 @@ function maestroAqui(): { label: string; run: () => void } | undefined {
   return { label: `Escuchar a ${m.el}`, run: () => say(`${m.nombre}: «De los míos, ${m.explotacion.texto}. ${m.vida[0]!.toUpperCase()}${m.vida.slice(1)}. Aquí vivo mi vida y enseño ${m.materia}»`, 14) };
 }
 /** The pig she is near (within its length and a bit), if any. */
-function cerdoCerca(): { p: CerdoMiembro; d: number } | undefined {
-  let best: { p: CerdoMiembro; d: number } | undefined;
+function cerdoCerca(): { p: CerdoMiembro; d: number; largo: number } | undefined {
+  let best: { p: CerdoMiembro; d: number; largo: number } | undefined;
   for (const p of cerdos) {
     if (!vivo(p, day + hour / 24)) continue;
-    const w = pigs.donde(p.n);
+    const w = cerdoEn(p.n, gigantesAhora);
     if (!w) continue;
-    const d = Math.hypot(w.x - body.x, w.z - body.z);
-    if (d < pigs.largo(p.n) * 0.8 + 30 && (!best || d < best.d)) best = { p, d };
+    const d = Math.hypot(w.x - body.x, w.y - body.y, w.z - body.z);
+    if (d < w.r && (!best || d < best.d)) best = { p, d, largo: w.largo };
   }
   return best;
 }
@@ -1012,7 +1087,7 @@ function cerdoLine(): string {
   const c = cerdoCerca();
   if (!c) return "";
   const t = tramoCerdo(c.p, LECCIONES_CERDO, hour);
-  return ` · Cerdo n.º ${c.p.n} (${Math.round(pigs.largo(c.p.n))} m): ${etapa(c.p, day + hour / 24).label.split(" (")[0]}, ${c.p.lecciones.length}/${LECCIONES_CERDO.length} lecciones · ${t.label}`;
+  return ` · Cerdo n.º ${c.p.n} (${c.largo < 3 ? "forma humana" : `${Math.round(c.largo)} m`}): ${etapa(c.p, day + hour / 24).label.split(" (")[0]}, ${c.p.lecciones.length}/${LECCIONES_CERDO.length} lecciones · ${t.label}`;
 }
 function cerdoAqui(): { label: string; run: () => void } | undefined {
   const c = cerdoCerca();
@@ -1028,7 +1103,7 @@ function cerdoAqui(): { label: string; run: () => void } | undefined {
         if (!ok) return;
         cerdos = cerdos.map((q) => (q.n === c.p.n ? aprender(q, LECCIONES_CERDO, l.id) : q));
         const now = cerdos.find((q) => q.n === c.p.n)!;
-        if (sabeTodo(now, LECCIONES_CERDO)) say(`El cerdo n.º ${now.n} ya sabe todo lo que le hemos enseñado: desde hoy tiene su propia jornada (guardia de la isla, arar los huertos, buscar setas, cuidar de las gallinas)`, 9);
+        if (sabeTodo(now, LECCIONES_CERDO)) say(`El cerdo n.º ${now.n} ya sabe todo lo que le hemos enseñado: desde hoy tiene su propia jornada (guardia desde el mar alrededor del santuario y nado libre; duerme y come en forma humana)`, 9);
       });
     },
   };
@@ -1767,7 +1842,7 @@ function cineCerdo(): void {
     foco: () => {
       if (CERDO.k < CERDO_LIFE.gone) return pigs.embrionFig.getWorldPosition(cineFoco);
       const q = cerdos[cerdos.length - 1];
-      return q ? pigs.donde(q.n) : undefined;
+      return q ? (() => { const w = cerdoEn(q.n, gigantesAhora); return w ? cineFoco.set(w.x, w.y, w.z) : undefined; })() : undefined;
     },
     fin: () => CERDO.k >= CERDO_LIFE.gone,
     alSaltar: () => {
@@ -1836,10 +1911,11 @@ function frame(now: number): void {
   if (cerdoBefore < CERDO_LIFE.gone && CERDO.k >= CERDO_LIFE.gone) {
     const n = cerdos.length + 1;
     cerdos = [...cerdos, { n, nacido: day + hour / 24, lecciones: [] }];
-    say(`Ha nacido el cerdo gigante n.º ${n}: ha bajado nadando del globo de agua y va a su robledal. Es un bebé: enséñale a hablar, a dibujar y a usar su hocico`, 12);
+    personaCerdo(n);
+    say(`Ha nacido el cerdo gigante n.º ${n}: ha bajado nadando del globo de agua al mar. Nace con hechizos (respirar bajo el agua, Cambio de forma y Talla): en forma humana duerme en la residencia y come con todos. Es un bebé instintivo: enséñale a hablar, a dibujar y a usar su hocico`, 12);
   }
-  const vivos = cerdos.filter((q) => vivo(q, day + hour / 24));
-  pigs.update(dt, performance.now() / 1000, CERDO.k, vivos, hour, day + hour / 24, camera, teaching);
+  gigantesAhora = gigantes();
+  pigs.update(dt, performance.now() / 1000, CERDO.k, gigantesAhora, hour, camera);
   // D80: while the pig's sac is in the globe (and its piglet swimming out) she keeps her head out of it.
   anacondaVista.update(dt, performance.now() / 1000, hour, [], CERDO.k < CERDO_LIFE.gone);
   // In the wood, the embryo's stage (domain/cerdo.ts).
@@ -1882,6 +1958,7 @@ if (session.resume) {
   iniciacion = new Set(st.iniciacion ?? INICIACION.map((q) => q.id));
   if (st.cerdoK !== undefined) CERDO.k = st.cerdoK;
   cerdos = st.cerdos ?? [];
+  for (const c of cerdos) personaCerdo(c.n);
   poderosos.superados = new Set(st.poderosos ?? []);
   poderosos.vinculos = new Map(Object.entries(st.vinculos ?? {}));
   // Games saved before the grimorio held them: the spells of the powerful ones already bonded.

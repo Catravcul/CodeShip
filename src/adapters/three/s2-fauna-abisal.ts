@@ -8,7 +8,7 @@ import { PoolMorfologico } from "./morfologia-instancias";
 
 /**
  * LA FAUNA ABISAL EN EL AGUA DE LA NAVE DEL SANTUARIO 2 (T64; T72, D86: su cadena alimenticia; application/
- * fauna-abisal.ts): sus diez especies con su esqueleto de bloques (la librería de morfología) en dos mallas
+ * fauna-abisal.ts): sus diez especies, al doble de su tamaño real (D87, T75), en los oasis de las fuentes, con su esqueleto de bloques (la librería de morfología) en dos mallas
  * instanciadas, cazando, huyendo, comiendo y paseando; las tres fuentes hidrotermales del fondo con su tapete de
  * bacterias (los productores) y la nieve marina que cae. Cada pose (especie, gesto e instante redondeado) se calcula una
  * vez y se guarda; a lo sumo `NUEVAS` nuevas por fotograma. Los maestros juegan con ellos en su tiempo libre (`poses`).
@@ -29,9 +29,10 @@ export class S2FaunaAbisal {
   last: Nadador[] = [];
   on = true;
 
-  constructor(parent: THREE.Object3D, private readonly esfera: Esfera, aire: () => readonly Bola[] = () => []) {
+  /** `porPersona`: el ajuste «Animales por persona» (reglas.md §6.2, el de todos los santuarios). */
+  constructor(parent: THREE.Object3D, private readonly esfera: Esfera, aire: () => readonly Bola[] = () => [], porPersona?: number) {
     this.root.name = "fauna-abisal";
-    const plan = faunaS2Plan();
+    const plan = faunaS2Plan(porPersona);
     this.vida = new FaunaAbisal(esfera, aire, plan);
     let n = 0;
     for (const e of ESPECIES_S2) {

@@ -3,11 +3,10 @@ import { real } from "./tipos";
 
 /**
  * LAS CONDUCTAS DE LOS NUEVOS DEL SANTUARIO 2 (T72, D86; reglas.md §1.8, D22: su catálogo propio obligatorio;
- * `santuario2-mas.ts`): los once maestros nuevos y las siete especies que cierran la cadena alimenticia abisal. Cinco por
+ * `santuario2-mas.ts`): los maestros nuevos (T72 y, con la temática de T75, D94) y las siete especies que cierran la cadena alimenticia abisal. Cinco por
  * especie, de cuatro categorías o más, cada una con su fuente. Escenas sencillas, como las de los maestros del 1
  * (`conductas-explotados.ts`): un actor y lo que come o caza, su cría, otro de su especie, su refugio. En el agua, con la
- * superficie muy por encima (D65: bajo el fondo marino). Las de las especies extintas (el anomalocaris, la opabinia)
- * salen de sus fósiles; su fuente lo dice.
+ * superficie muy por encima (D65: bajo el fondo marino).
  */
 const W = (pg: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${pg}`;
 const PI = Math.PI;
@@ -73,26 +72,6 @@ function conducta(e: Especie, [categoria, id, nombre, describe, fuente]: C): Con
 const ESPECIES: readonly Especie[] = [
   // ── Los maestros nuevos ──
   {
-    id: "anomalocaris", come: { forma: "cangrejo", mide: 0.25, nombre: "un animal de cuerpo blando", presa: true }, cria: { mide: 0.1, nombre: "un juvenil" },
-    cs: [
-      ["caza", "apendices", "Atrapa con los apéndices frontales", "Se acerca nadando con sus once pares de aletas y extiende los dos apéndices frontales con espinas, como rastrillos, para atrapar presas de cuerpo blando y llevarlas al cono oral.", "De Vivo, Lautenschlager y Vinther 2021, Proceedings of the Royal Society B 288: 20211176"],
-      ["alimentacion", "cono-oral", "Come con el cono oral", "Su boca es un anillo de placas que se cierra; no podía romper caparazones duros: comía presas blandas que nadaban.", "Daley y Edgecombe 2014, Journal of Paleontology 88: 68–91"],
-      ["defensa", "ojos-lejos", "Ve venir el peligro de lejos", "Con sus dos ojos de más de 16 000 lentes en pedúnculos veía casi todo alrededor y muy nítido: veía venir a otros depredadores.", "Paterson et al. 2011, Nature 480: 237–240"],
-      ["sueno", "posarse", "Descansa en el fondo", "Entre caza y caza se dejaba llevar cerca del fondo con las aletas quietas (supuesto: como los nadadores grandes de hoy, por su forma).", "Usami 2006, Journal of Theoretical Biology 238: 11–17 (su nado, modelado)"],
-      ["nacimiento", "juveniles", "Crece por mudas", "Como los artrópodos de hoy, crecía mudando la cutícula; se han encontrado juveniles con los apéndices de los adultos, más pequeños.", "Liu et al. 2018, Science Bulletin 63: 1287 (un juvenil de radiodonto del Cámbrico)"],
-    ],
-  },
-  {
-    id: "opabinia", come: { forma: "kril", mide: 0.15, nombre: "un gusano pequeño", presa: true }, cria: { mide: 0.2, nombre: "una cría" },
-    cs: [
-      ["caza", "trompa", "Atrapa con la pinza de la trompa", "Estira la trompa flexible y coge con la pinza de la punta un gusano del fondo; luego la dobla hacia atrás hasta la boca.", "Whittington 1975, Philosophical Transactions of the Royal Society B 271: 1–43"],
-      ["alimentacion", "fondo", "Busca en el fondo", "Anda despacio por el fondo removiendo el barro con la trompa en busca de animalillos.", "Budd y Daley 2012, Lethaia 45: 83–95"],
-      ["defensa", "cinco-ojos", "Cinco ojos vigilando", "Con sus cinco ojos en pedúnculo mira arriba y a los lados a la vez: vigila sin girarse.", `${W("Opabinia")}`],
-      ["social", "dos-opabinias", "Dos en el mismo fondo", "En el esquisto de Burgess aparecen varias juntas en el mismo lecho: vivían cerca unas de otras.", "Whittington 1975, Philosophical Transactions of the Royal Society B 271: 1–43 (los ejemplares del mismo lecho)"],
-      ["sueno", "quieta", "Quieta en el fondo", "Descansaba en el fondo con las aletas plegadas (supuesto, como los artrópodos del fondo de hoy).", "Budd y Daley 2012, Lethaia 45: 83–95 (su vida en el fondo)"],
-    ],
-  },
-  {
     id: "rotifero", come: { forma: "burbujas", mide: 0.2, nombre: "bacterias y algas" }, cria: { mide: 0.4, nombre: "un huevo", huevo: true },
     cs: [
       ["alimentacion", "remolino", "Come con un remolino", "Despliega las dos ruedas de cilios de su corona: el remolino le trae bacterias y algas, que trituran los trofos del mástax.", W("Rotifer")],
@@ -103,26 +82,6 @@ const ESPECIES: readonly Especie[] = [
     ],
   },
   {
-    id: "paramecio", come: { forma: "burbujas", mide: 0.15, nombre: "bacterias" }, cria: { mide: 0.55, nombre: "una de las dos mitades" },
-    cs: [
-      ["alimentacion", "surco", "Barre bacterias al surco oral", "Los cilios del surco oral hacen una corriente que lleva bacterias al citostoma; allí se cierran en vacuolas que las digieren.", W("Paramecium")],
-      ["defensa", "evitacion", "Marcha atrás", "Si choca con algo o nota algo malo, invierte el batido de sus cilios, retrocede, gira y prueba otro rumbo.", "Jennings 1906, «Behavior of the Lower Organisms», Columbia University Press"],
-      ["reproduccion", "dividirse", "Se parte en dos", "Crece y se divide por la mitad: de uno salen dos, cada uno con su núcleo; varias veces al día si hay comida.", W("Paramecium")],
-      ["social", "conjugacion", "Intercambia núcleos", "Dos paramecios se juntan por el surco oral e intercambian micronúcleos (conjugación); luego se separan, renovados.", W("Paramecium")],
-      ["caza", "tricocistos", "Dispara sus tricocistos", "Contra un ciliado depredador dispara tricocistos, filamentos que lo frenan mientras huye.", "Harumoto y Miyake 1991, Journal of Experimental Zoology 260: 84–92"],
-    ],
-  },
-  {
-    id: "xenofioforo", fijo: true, come: { forma: "barro", mide: 0.3, nombre: "partículas del fondo" }, cria: { mide: 0.15, nombre: "un xenofióforo pequeño" }, refugio: { forma: "piedra", nombre: "los granos de su testa" },
-    cs: [
-      ["alimentacion", "seudopodos", "Atrapa partículas con los seudópodos", "Saca sus seudópodos finos por la abertura y atrapa las partículas que caen al fondo y las bacterias.", "Gooday et al. 1993, Deep-Sea Research I 40: 2131–2143"],
-      ["nido", "testa", "Construye su testa", "Elige granos, espículas y conchas del fondo y los pega en tubos: una casa de una sola célula, de hasta 20 cm.", W("Xenophyophorea")],
-      ["social", "refugio-de-otros", "Casa de otros animales", "Isópodos, gusanos y estrellas frágiles viven entre sus tubos: alrededor de los xenofióforos hay más vida.", "Levin 1991, American Zoologist 31: 886–900"],
-      ["defensa", "barita", "Guarda barita", "Acumula granos de barita (sulfato de bario) dentro; se cree que la protegen o le sirven de lastre.", W("Xenophyophorea")],
-      ["reproduccion", "gametos", "Se reproduce poco a poco", "Crece a estirones: un xenofióforo del Pacífico creció más de 3 cm en meses tras una lluvia de comida; se reproduce soltando células hijas (poco conocido).", "Gooday et al. 1993, Deep-Sea Research I 40: 2131–2143"],
-    ],
-  },
-  {
     id: "nautilo", come: { forma: "cangrejo", mide: 0.3, nombre: "un cangrejo muerto", presa: true }, cria: { mide: 0.15, nombre: "un huevo", huevo: true },
     cs: [
       ["caza", "olfato", "Encuentra la comida por el olor", "Huele un cangrejo muerto desde lejos, nada en zigzag contra la corriente hasta él y lo agarra con sus tentáculos pegajosos.", "Basil et al. 2000, Biological Bulletin 198: 293"],
@@ -130,36 +89,6 @@ const ESPECIES: readonly Especie[] = [
       ["defensa", "capucha", "Se encierra con la capucha", "Si lo atacan, recoge los tentáculos y cierra la concha con la capucha carnosa, dura como un tapón.", W("Chambered_nautilus")],
       ["sueno", "subir-bajar", "Baja de día y sube de noche", "Pasa el día a 300–600 m y de noche sube a comer; regula su flotación con el gas y el líquido de las cámaras.", "Dunstan et al. 2011, PLoS ONE 6: e16312"],
       ["reproduccion", "huevos-sueltos", "Pone sus huevos uno a uno", "Pega huevos grandes, de unos 3 cm, a las rocas; las crías tardan casi un año en salir, ya con su concha.", W("Chambered_nautilus")],
-    ],
-  },
-  {
-    id: "sifonoforo", come: { forma: "kril", mide: 0.1, nombre: "un copépodo", presa: true }, cria: { mide: 0.1, nombre: "un nuevo zooide" },
-    cs: [
-      ["caza", "red", "Pesca con su red de tentáculos", "Para, extiende los tentáculos de sus gastrozooides como una cortina y espera: cuando un copépodo se enreda, lo arrastran a una boca.", "Dunn 2009, Current Biology 19: R233–R234"],
-      ["alimentacion", "compartir", "Comparte la comida", "Lo que come un gastrozooide pasa por el tallo a toda la colonia: los que nadan y los que flotan no comen por su cuenta.", W("Siphonophorae")],
-      ["social", "colonia", "Cada uno su trabajo", "Los zooides nacen de un solo embrión y se reparten el trabajo: flotar, nadar, comer, defender, reproducirse.", "Dunn 2009, Current Biology 19: R233–R234"],
-      ["defensa", "chorro", "Escapa a chorro", "Si algo la toca, todos los nectóforos se contraen a la vez y la colonia sale disparada.", "Costello et al. 2015, Nature Communications 6: 8158"],
-      ["nacimiento", "brotar", "Brotan zooides nuevos", "La colonia crece brotando zooides nuevos en dos zonas del tallo, cerca del flotador, que se van desplazando atrás.", W("Nanomia_bijuga")],
-    ],
-  },
-  {
-    id: "kiwa", come: { forma: "burbujas", mide: 0.25, nombre: "las bacterias de sus pelos" }, cria: { mide: 0.1, nombre: "un huevo", huevo: true },
-    cs: [
-      ["alimentacion", "cultivar", "Cultiva bacterias en sus pinzas", "Agita sus pinzas peludas sobre el agua de la fuente, rica en sulfuro y metano, para que crezcan las bacterias de sus pelos; luego se las come con las piezas de la boca.", "Thurber, Jones y Schnabel 2011, PLoS ONE 6: e26243"],
-      ["social", "montones", "Se amontonan en las fuentes", "Viven a montones en las chimeneas, apiñados donde el agua es más templada, sin pelearse.", "Thatje et al. 2015, PLoS ONE 10: e0127621 (Kiwa tyleri)"],
-      ["reproduccion", "huevos-frio", "Las hembras se van al frío", "Las hembras con huevos se alejan de la fuente al agua fría (unos 0 °C), donde las crías se desarrollan, aunque allí no pueden comer.", "Thatje et al. 2015, PLoS ONE 10: e0127621"],
-      ["defensa", "pinzas", "Se planta con las pinzas", "Ante un intruso levanta las pinzas largas y peludas, abiertas.", W("Kiwa_hirsuta")],
-      ["sueno", "quieto-roca", "Quieto en la roca", "Pasa horas quieto, agarrado a la roca junto a la fuente.", W("Kiwa_hirsuta")],
-    ],
-  },
-  {
-    id: "riftia", fijo: true, come: { forma: "burbujas", mide: 0.3, nombre: "el agua de la fuente (sulfuro)" }, cria: { mide: 0.05, nombre: "una larva" }, refugio: { forma: "piedra", nombre: "su tubo" },
-    cs: [
-      ["alimentacion", "quimiosintesis", "Come sin boca", "Abre el penacho rojo en el agua de la fuente: toma sulfuro, oxígeno y CO₂; su sangre los lleva al trofosoma, donde sus bacterias fabrican la comida.", "Cavanaugh et al. 1981, Science 213: 340–342"],
-      ["defensa", "esconderse", "Se esconde en el tubo", "Si un cangrejo o un pez le muerde el penacho, se retrae en el tubo y lo tapa con el obturáculo.", W("Riftia")],
-      ["nido", "tubo", "Construye su tubo", "Segrega un tubo de quitina que crece con él, hasta casi un metro al año, pegado a la roca de la fuente.", "Lutz et al. 1994, Nature 371: 663–664"],
-      ["reproduccion", "larvas", "Sus larvas buscan otra fuente", "Suelta huevos y esperma al agua; las larvas nadan semanas hasta otra fuente, se asientan y allí toman las bacterias por la piel.", "Nussbaumer, Fisher y Bright 2006, Nature 441: 345–348"],
-      ["social", "bosque", "Un bosque de tubos", "Viven juntos, cientos en un metro, como un bosque rojo y blanco alrededor de la fuente.", W("Riftia")],
     ],
   },
   {
@@ -180,6 +109,67 @@ const ESPECIES: readonly Especie[] = [
       ["social", "en-grupo", "Comparten la cueva sin pelear", "Hasta 14 celacantos comparten una cueva sin agresiones; se reconocen por sus manchas blancas.", "Fricke et al. 1991, Environmental Biology of Fishes 32: 287–300"],
       ["nacimiento", "cinco-anos", "Pare crías tras cinco años", "Las crías crecen dentro de la madre unos cinco años y nacen vivas, ya de unos 35 cm.", "Mahé et al. 2021, Current Biology 31: 3621–3628"],
       ["sueno", "cabeza-abajo", "Deriva cabeza abajo", "Ahorra energía dejándose llevar por la corriente, a veces cabeza abajo, casi sin mover las aletas.", "Fricke et al. 1987, Nature 329: 331–333"],
+    ],
+  },
+  // ── T75 (D94): los que vencen a la muerte ──
+  {
+    id: "turritopsis", come: { forma: "kril", mide: 0.15, nombre: "una larva del plancton", presa: true }, cria: { mide: 0.3, nombre: "un pólipo nuevo" },
+    cs: [
+      ["caza", "tentaculos", "Pesca con los tentáculos", "Late la campana, se deja caer con los tentáculos abiertos y lleva al manubrio rojo las larvas y los huevos que se le pegan.", W("Turritopsis_dohrnii")],
+      ["defensa", "volver-a-polipo", "Vuelve a ser joven", "Herida, hambrienta o vieja, no muere: se hunde, recoge la campana y los tentáculos en un quiste y en uno o dos días es otra vez pólipo, que dará medusas nuevas.", "Piraino et al. 1996, Biological Bulletin 190: 302–312"],
+      ["reproduccion", "colonia-de-polipos", "Del pólipo, medusas", "El pólipo crece en colonia pegado al fondo y suelta por gemación medusas pequeñas, idénticas a la que volvió atrás.", "Bavestrello, Sommer y Sarà 1992, Scientia Marina 56: 137–140"],
+      ["social", "viajeras", "Viajan en el agua de lastre", "Iguales genéticamente, sus colonias aparecen en puertos de medio mundo: viajan en el agua de lastre de los barcos.", "Miglietta y Lessios 2009, Biological Invasions 11: 825–834"],
+      ["sueno", "a-la-deriva", "A la deriva", "Entre latidos se queda quieta, con los tentáculos abiertos, y la corriente la lleva sin gastar.", W("Turritopsis_dohrnii")],
+    ],
+  },
+  {
+    id: "coscinasterias", come: { forma: "almejas", mide: 0.25, nombre: "una almeja", presa: true }, cria: { mide: 0.5, nombre: "su otra mitad" }, refugio: { forma: "piedra", nombre: "una piedra" },
+    cs: [
+      ["caza", "estomago-fuera", "Come con el estómago fuera", "Abraza una almeja, tira de las valvas con sus pies ambulacrales y mete el estómago por la rendija para digerirla dentro de su concha.", W("Starfish")],
+      ["reproduccion", "fision", "Se parte en dos", "Tira de sus brazos hacia lados contrarios hasta que el disco se rasga: de una salen dos estrellas, y cada una rehace los brazos que le faltan.", "Crozier 1920, Biological Bulletin 39: 116–129"],
+      ["nacimiento", "rehacerse", "Rehace los brazos", "Tras dividirse, cada mitad tiene tres o cuatro brazos largos y le van saliendo los cortos: por eso casi siempre tiene brazos de largos distintos.", "Alves, Pereira y Ventura 2002, Marine Biology 140: 95–101"],
+      ["defensa", "soltar-brazo", "Suelta un brazo", "Si la atrapan por un brazo, lo suelta (autotomía) y huye; el brazo perdido le vuelve a crecer.", W("Starfish")],
+      ["nido", "bajo-piedra", "Bajo una piedra", "Pasa el día escondida bajo piedras y algas, en el fondo de roca.", W("Coscinasterias_tenuispina")],
+    ],
+  },
+  {
+    id: "somniosus", come: { forma: "pez", mide: 0.15, nombre: "un pez", presa: true }, cria: { mide: 0.07, nombre: "una cría" },
+    cs: [
+      ["caza", "lento", "Caza despacio", "Nada tan despacio (0,34 m/s) que caza presas más rápidas quizá mientras duermen: en su estómago aparecen focas y peces enteros.", "Watanabe et al. 2012, Journal of Experimental Marine Biology and Ecology 426: 5–11"],
+      ["alimentacion", "carrona", "Aprovecha lo que cae", "Come también carroña: restos de ballenas, focas y hasta renos que caen al mar.", W("Greenland_shark")],
+      ["nacimiento", "crias-vivas", "Crías vivas", "Las crías nacen vivas, de unos 40 cm, tras crecer dentro de la madre; ella no es madura hasta los 150 años.", "Nielsen et al. 2016, Science 353: 702–704"],
+      ["sueno", "frio-lento", "Vive despacio en el frío", "En el agua helada del fondo su cuerpo va lento: crece un centímetro al año y vive siglos.", "Nielsen et al. 2016, Science 353: 702–704"],
+      ["defensa", "carne-toxica", "Carne que no se come", "Su carne lleva tanto óxido de trimetilamina (que la protege del frío y la presión) que es tóxica fresca.", W("Greenland_shark")],
+    ],
+  },
+  {
+    id: "monorhaphis", fijo: true, come: { forma: "burbujas", mide: 0.2, nombre: "bacterias y nieve marina" }, cria: { mide: 0.1, nombre: "una larva" }, refugio: { forma: "barro", nombre: "el fango donde clava su espícula" },
+    cs: [
+      ["alimentacion", "filtrar", "Filtra el agua", "El agua entra por sus poros, deja las bacterias y las partículas en sus cámaras y sale limpia por el ósculo de arriba.", W("Hexactinellid")],
+      ["nido", "espicula", "Clavada en el fondo", "Se sostiene clavada en el fango con su espícula de vidrio de hasta 3 m, que crece capa a capa durante milenios.", W("Monorhaphis")],
+      ["sueno", "milenios", "Once mil años quieta", "Una vivió unos 11 000 años en el mismo sitio: sus capas guardan cómo cambió el agua del océano.", "Jochum et al. 2012, Chemical Geology 300–301: 143–151"],
+      ["social", "refugio-de-otros", "Casa de otros", "Sobre su espícula se asientan corales, anémonas y gusanos: es un poste de vida en el fango.", W("Monorhaphis")],
+      ["reproduccion", "larvas", "Suelta larvas", "Como las demás esponjas de vidrio, suelta larvas que nadan un poco y se asientan en el fondo.", W("Hexactinellid")],
+    ],
+  },
+  {
+    id: "arctica", fijo: true, come: { forma: "burbujas", mide: 0.2, nombre: "el fitoplancton que cae" }, cria: { mide: 0.1, nombre: "una larva" }, refugio: { forma: "barro", nombre: "la arena donde se entierra" },
+    cs: [
+      ["alimentacion", "sifon", "Filtra con el sifón", "Con los sifones fuera de la arena, aspira agua y filtra el fitoplancton y la nieve marina.", W("Ocean_quahog")],
+      ["defensa", "enterrarse", "Se entierra y se cierra", "Ante el peligro, o sin más, se entierra y cierra la concha días enteros; baja su metabolismo casi a nada.", "Strahl et al. 2011, Comparative Biochemistry and Physiology A 158: 513–519"],
+      ["sueno", "quinientos-anos", "Quinientos años en la arena", "Ming vivió 507 años en el fondo de Islandia, sumando un anillo a su concha cada año.", "Butler et al. 2013, Palaeogeography, Palaeoclimatology, Palaeoecology 373: 141–151"],
+      ["reproduccion", "desove", "Desova en el agua", "Sigue reproduciéndose de muy vieja: suelta huevos y esperma al agua, y las larvas nadan antes de asentarse.", W("Ocean_quahog")],
+      ["nido", "arena", "Su sitio en la arena", "Vive enterrada en arena o fango, de 4 a 480 m, con solo los sifones fuera.", W("Ocean_quahog")],
+    ],
+  },
+  {
+    id: "lamellibrachia", fijo: true, come: { forma: "burbujas", mide: 0.3, nombre: "el sulfuro de la filtración" }, cria: { mide: 0.05, nombre: "una larva" }, refugio: { forma: "barro", nombre: "su mata de tubos" },
+    cs: [
+      ["alimentacion", "raices", "Come por las raíces", "Sin boca: toma el sulfuro del sedimento por las raíces de su tubo y sus bacterias hacen con él la comida.", "Freytag et al. 2001, PNAS 98: 13408–13413"],
+      ["nido", "mata", "En matas de cientos", "Vive en matas de cientos de tubos sobre las filtraciones frías, que dan casa a cangrejos, gambas y peces.", W("Lamellibrachia_luymesi")],
+      ["social", "cultivar", "Cultiva su comida con otras", "Devuelve sulfato por las raíces y las bacterias del sedimento lo vuelven sulfuro: la mata se fabrica su propia comida.", "Cordes et al. 2005, PLoS Biology 3: e77"],
+      ["sueno", "siglos", "Dos siglos en su tubo", "Crece tan despacio que un tubo de 2 m tiene de 170 a 250 años.", "Bergquist, Williams y Fisher 2000, Nature 403: 499–500"],
+      ["defensa", "esconder-penacho", "Esconde el penacho", "Si algo lo toca, mete el penacho rojo dentro del tubo y lo tapa con el obturáculo.", W("Lamellibrachia_luymesi")],
     ],
   },
   // ── La fauna abisal nueva ──

@@ -147,21 +147,30 @@ sistema solar, `L.hollow.aire`). En una prueba de 4 días de juego cazan el rape
 víbora a las gambas, el isópodo a los cerditos y el tiburón a los peces linterna, y todos comen.
 
 **La regla de animales por persona** (`faunaS2Plan`, `allocate` de `fauna/domain/population.ts`, como el 1 y el 3): 12
-residentes (`RESIDENTES_S2`) × 3 (la K de Cold Sanctuary) = **36 animales**, 70 / 22 / 8 % por nivel y por el peso de
-cada especie, dos de cada una al menos: 9 gambas, 6 cerditos, 6 peces linterna, 3 calamares vampiro y 2 de cada
-cazador.
+residentes (`RESIDENTES_S2`) × K, la K del ajuste **«Animales por persona»** de todos los santuarios (3–6, **5** por
+defecto; T75: antes, 3 fija) = **60 animales** por defecto, 70 / 22 / 8 % por nivel y por el peso de cada especie, dos de
+cada una al menos.
 
-**Al doble (D87)**: ×200 (T64 los ponía ×100) con un tope de 60 m de largo total (el doble de los 30 m de los gigantes):
-la gamba 10 m, el pez linterna 20, la Atolla 34, el cerdito 30, el rape 36, el calamar vampiro, el pulpo dumbo, el pez
-víbora, el isópodo y el tiburón duende, 60. La cadena se cuenta a su tamaño real (sus kg); solo se dibujan gigantes.
-El tope iguala al tiburón con el pez víbora a la vista (los dos 60 m); en la caza cuentan sus masas reales.
+**Al doble (D87, T75; [reglas.md](reglas.md) §6.3)**: la fauna, **×2 sobre su tamaño real con el tope de 20 m**, como el 1
+y el 3 (`FUERA_S2`, `escalaS2`, `largoDibujoS2`). T72 la ponía ×200 con un tope de 60 m: chocaba con la regla (los
+gigantes del 2 son sus maestros, no su fauna). Ahora: la gamba 10 cm, el pez linterna 20 cm, la Atolla 34 cm, el
+cerdito 30 cm, el rape 36 cm, el calamar vampiro y el pulpo dumbo 60 cm, el pez víbora 70 cm, el isópodo 72 cm y el
+tiburón duende 7 m. La biología sigue real (masas, raciones); los nados y los sentidos van a su tamaño dibujado, y
+quién caza a quién no cambia con el doble (`reglas-s2.test.ts`).
 
-En vivo (iPhone 13, T72): el isópodo gigante (rojo) cazando un cerdito de mar; a la izquierda, una fuente
-hidrotermal con su tapete de bacterias.
+**Cómo se ven en una esfera de ~1 km (T75)**: viven en los **oasis de las tres fuentes hidrotermales** del fondo
+(`FaunaAbisal.casa`, `OASIS_M` = 50 m alrededor de cada una y hasta 60 m de alto; el tiburón duende ronda el doble),
+como la vida real del abismo, que se apiña alrededor de las fuentes (Van Dover 2000). Para verlos: bajar a una fuente
+(las chimeneas negras con su humo y su tapete blanco de 60 m se ven de lejos) y mirar a su alrededor; los maestros
+juegan con ellos allí en su tiempo libre. Sin el oasis, a tamaño real ×2 no se encontrarían (ni entre ellos ni la
+jugadora). El hechizo Rastrear (opción «Siglos» del tiburón de Groenlandia, animales a 800 m) los marca a distancia.
 
-![Isópodo cazando](../screenshots/s2t72-fauna-caza.jpg)
+En vivo (iPhone 13, T75): una medusa Atolla (roja, 34 cm) caza una gamba sobre el tapete de una fuente; las chimeneas
+del oasis; la estrella de mar maestra (gigante) en su tiempo libre, en el agua sobre el oasis.
+
+![Fauna al doble en el oasis](../screenshots/s2t75-fauna-doble.jpg)
 
 ### Lo que queda
 
-- Un ajuste «Animales por persona» propio del 2 (hoy K = 3 fija) y el censo de la cadena a la vista (como el del 3).
+- El censo de la cadena a la vista (como el tablón del 3: hoy solo `window.codeshipS3.faunaAbisal`).
 - Las defensas de las madres (`Defensas`) y el celo con su época real: hoy el 2 no los pasa al `Ecosystem`.

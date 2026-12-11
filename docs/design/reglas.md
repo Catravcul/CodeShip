@@ -67,10 +67,11 @@ tiene su prueba `reglas-santuario` que las comprueba sobre sus datos.
    los pisos (en el 1, el mar, los casquetes, la tierra y los icebergs; en el 3, la Isla de las alturas), cada animal y
    cada planta viva se dibuja ×2, con un **tope de 20 m** para los animales (el más grande crece hasta donde cabe). La
    biología sigue real (masas, raciones, días): solo crecen el dibujo y las distancias que trae, y quién caza a quién no
-   cambia. Los maestros no son fauna (los insectos del 3 ya son ×400 y se quedan así), ni lo que hay en los pisos.
+   cambia. Los maestros no son fauna (los insectos del 3 ya son ×400 y se quedan así; los del 2, gigantes de 2 a 60 m),
+   ni lo que hay en los pisos.
 
 | Santuario | Cadena | Por persona | Al doble | Prueba |
 | --- | --- | --- | --- | --- |
 | 1 | Cold Sanctuary: osos, lobos y orcas sobre focas, pingüinos, renos… (`rasgos.ts`) | `plan` (5 × personal) | `overrides.ts` `fuera` | `sanctuary-one/data/reglas-santuario.test.ts` |
-| 2 | La abisal (T72, rama `s2-maestros-fauna`) | pendiente de T72 | pendiente de T72 | `aerial-sanctuary/data/reglas-s2.test.ts` (`it.todo`, se activa al fusionar T72) |
+| 2 | La abisal (T72): tapete de las fuentes y nieve marina → gambas, cerditos de mar, peces linterna, calamares vampiro → isópodo, Atolla, pulpo dumbo, pez víbora, rape → tiburón duende (`fauna-s2.ts`) | `faunaS2Plan` (5 × residentes, el mismo ajuste; T75) | `FUERA_S2`, `escalaS2` (T75: antes ×200 con tope de 60 m) | `aerial-sanctuary/data/reglas-s2.test.ts` |
 | 3 | La del Karakórum fuera (`bioma-real.ts`) | `realPlan` (5 × entrenadores) | `FUERA_S3`, `REAL_DRAW_SCALE` | `aerial-sanctuary/data/reglas-santuario.test.ts` |

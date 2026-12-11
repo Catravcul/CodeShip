@@ -2,7 +2,7 @@ import { Ecosystem, type Agent, type Intent } from "@modules/fauna/application/e
 import { EAT_PER_DAY } from "@modules/fauna/domain/desires";
 import { hash01 } from "@modules/fauna/domain/roam";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
-import { ALIMENTOS_S2, ESPECIES_S2, escalaS2, especieS2, faunaS2Plan, largoGiganteS2, rasgosS2, type AlimentoS2, type EspecieS2 } from "../data/fauna-s2";
+import { ALIMENTOS_S2, ESPECIES_S2, escalaS2, especieS2, faunaS2Plan, largoDibujoS2, rasgosS2, type AlimentoS2, type EspecieS2 } from "../data/fauna-s2";
 
 /**
  * LA FAUNA ABISAL VIVA DEL SANTUARIO 2 (T64; T72, D86: «se debe reconstruir la cadena alimenticia abisal»;
@@ -57,6 +57,9 @@ const RESTOS = 0.4;
 const FONDO_RHO = 0.62;
 /** Las fuentes hidrotermales del fondo: tres chimeneas (nuestro: donde los pozos geotérmicos bajo la esfera, D65). */
 export const FUENTES_S2 = 3;
+/** El oasis de cada fuente: hasta dónde vive su fauna alrededor (m) y hasta qué altura sobre el fondo nadan (nuestro, T75). */
+export const OASIS_M = 50;
+const OASIS_ALTO_M = 60;
 
 interface Bicho {
   readonly n: number;
@@ -116,7 +119,7 @@ export class FaunaAbisal {
     for (const e of ESPECIES_S2)
       for (let i = 0; i < (plan.get(e.id) ?? 0); i++) {
         const h = this.casa(e, n * 31 + seed);
-        const y0 = E.c.y + E.r * (-0.55 + 0.5 * hash01(n + seed * 7, 4));
+        const y0 = this.suelo(h.x, h.z) + 6 + OASIS_ALTO_M * hash01(n + seed * 7, 4);
         const b: Bicho = { n, id: `${e.id}:${i}`, e, x: h.x, y: 0, z: h.z, yaw: 2 * Math.PI * hash01(n, 5), home: h, desde: -CRECER_DIAS, muerto: false, tt: 0, y0 };
         n++;
         b.y = this.alturaDe(b, b.x, b.z);
@@ -131,27 +134,30 @@ export class FaunaAbisal {
     return c.y - Math.sqrt(Math.max(0, r * r - (x - c.x) ** 2 - (z - c.z) ** 2)) * 0.97;
   }
 
-  /** Su territorio: en las fuentes, por el fondo o a media agua. */
+  /**
+   * Su territorio (T75): todos en los OASIS de las tres fuentes hidrotermales (la vida del abismo se apiña alrededor de
+   * las fuentes: Van Dover 2000, «The Ecology of Deep-Sea Hydrothermal Vents»): los de las fuentes, sobre las
+   * chimeneas; los del fondo, en el fango de alrededor; los que nadan, en el agua de encima. A tamaño real ×2 no se
+   * encontrarían en una esfera de 2 km; el de ápice ronda más lejos.
+   */
   private casa(e: EspecieS2, s: number): { x: number; z: number; r: number } {
-    const { c, r } = this.E;
-    if (e.modo === "fuente") {
-      const f = this.fuentes[s % this.fuentes.length]!;
-      return { x: f.x + (hash01(s, 1) - 0.5) * 40, z: f.z + (hash01(s, 2) - 0.5) * 40, r: 40 };
-    }
+    const f = this.fuentes[s % this.fuentes.length]!;
+    const lejos = e.modo === "fuente" ? 10 : e.modo === "fondo" ? OASIS_M * 0.6 : OASIS_M * (e.nivel === "apice" ? 1.5 : 0.8);
     const a = 2 * Math.PI * hash01(s, 3);
-    const rho = r * (e.modo === "fondo" ? 0.15 + 0.4 * hash01(s, 6) : 0.1 + 0.5 * hash01(s, 6));
-    return { x: c.x + Math.sin(a) * rho, z: c.z + Math.cos(a) * rho, r: e.modo === "fondo" ? r * 0.2 : r * 0.3 };
+    const rho = lejos * Math.sqrt(hash01(s, 6));
+    const r = e.modo === "fuente" ? 12 : e.nivel === "apice" ? OASIS_M * 2 : OASIS_M;
+    return { x: f.x + Math.sin(a) * rho, z: f.z + Math.cos(a) * rho, r };
   }
 
   private alturaDe(b: Bicho, x: number, z: number): number {
-    if (b.e.modo === "fondo" || b.e.modo === "fuente") return this.suelo(x, z) + largoGiganteS2(b.e.id) * 0.15;
+    if (b.e.modo === "fondo" || b.e.modo === "fuente") return this.suelo(x, z) + largoDibujoS2(b.e.id) * 0.15;
     return b.y0;
   }
 
   /** Dentro del agua de la esfera y fuera de las burbujas de aire (con su cuerpo). */
   private salir(b: Bicho): void {
     const { c, r } = this.E;
-    const L = largoGiganteS2(b.e.id);
+    const L = largoDibujoS2(b.e.id);
     for (const q of this.aire()) {
       const dx = b.x - q.x;
       const dy = b.y - q.y;
@@ -263,7 +269,7 @@ export class FaunaAbisal {
     for (const b of this.bichos) {
       if (b.muerto) continue;
       b.tt += dt;
-      const L = largoGiganteS2(b.e.id);
+      const L = largoDibujoS2(b.e.id);
       const it = b.intent;
       let to = it?.to;
       let v = it?.speed ?? 0;
@@ -310,5 +316,5 @@ export class FaunaAbisal {
   }
 }
 
-/** Su escala de dibujo: el largo de su morfología por esto (D87: ×200 con el tope de 60 m). */
+/** Su escala de dibujo: el largo de su morfología por esto (D87, T75: ×2 con el tope de 20 m). */
 export const escalaAbisal = escalaS2;

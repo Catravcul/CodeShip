@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { FaunaAbisal, escalaAbisal } from "./fauna-abisal";
-import { ALIMENTOS_S2, ESPECIES_S2, S2_POPULATION, faunaS2Plan, largoGiganteS2, personasS2 } from "../data/fauna-s2";
+import { FaunaAbisal, OASIS_M, escalaAbisal } from "./fauna-abisal";
+import { ALIMENTOS_S2, ESPECIES_S2, S2_POPULATION, faunaS2Plan, largoDibujoS2, personasS2 } from "../data/fauna-s2";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { conductasDe } from "@modules/fauna/data/morfologia/conductas-catalogo";
 import { FAUNA_ABISAL } from "@modules/fauna/data/morfologia/santuario2";
@@ -11,18 +11,17 @@ const ESFERA = { c: { x: 1000, y: 300, z: -500 }, r: 1000 };
 const SOL = { x: 1000, y: 380, z: -500, r: 250 };
 
 describe("la fauna abisal del santuario 2 y su cadena alimenticia (T64; T72, D86–D87)", () => {
-  it("diez especies reales de la librería, con su catálogo propio, gigantes al doble con el tope de 60 m", () => {
+  it("diez especies reales de la librería, con su catálogo propio, al doble de su tamaño real con el tope de 20 m (T75)", () => {
     expect(ESPECIES_S2.map((e) => e.id).sort()).toEqual([...FAUNA_ABISAL].sort());
     for (const e of ESPECIES_S2) {
       expect(morfologia(e.id), e.id).toBeDefined();
       expect(conductasDe(e.id).length, e.id).toBeGreaterThanOrEqual(5);
-      // D87: ×200 (el doble de los ×100 de T64) sin pasar de 60 m de largo total.
-      expect(largoGiganteS2(e.id), e.id).toBeLessThanOrEqual(60 + 1e-9);
-      expect(escalaAbisal(e.id), e.id).toBeLessThanOrEqual(200);
-      expect(largoGiganteS2(e.id), e.id).toBeGreaterThan(5);
+      // D87 (T75): ×2, como el 1 y el 3, sin pasar de 20 m (T72 los ponía ×200 con tope de 60 m).
+      expect(largoDibujoS2(e.id), e.id).toBeLessThanOrEqual(20);
+      expect(escalaAbisal(e.id), e.id).toBe(2);
     }
-    expect(escalaAbisal("rape-abisal")).toBe(200);
-    expect(largoGiganteS2("isopodo-gigante")).toBeCloseTo(60, 6);
+    expect(largoDibujoS2("isopodo-gigante")).toBeCloseTo(0.72, 6);
+    expect(largoDibujoS2("tiburon-duende")).toBeCloseTo(7, 6);
   });
 
   it("la cadena: productores sin luz (las fuentes y la nieve marina) → presas → meso → ápice; todos comen algo que existe", () => {
@@ -52,7 +51,8 @@ describe("la fauna abisal del santuario 2 y su cadena alimenticia (T64; T72, D86
     expect(personasS2()).toBe(12);
     const plan = faunaS2Plan();
     const total = [...plan.values()].reduce((a, b) => a + b, 0);
-    expect(total).toBe(3 * 12);
+    // T75: el ajuste «Animales por persona» de todos los santuarios, 5 por defecto.
+    expect(total).toBe(5 * 12);
     for (const e of ESPECIES_S2) expect(plan.get(e.id), e.id).toBeGreaterThanOrEqual(2);
     const nivel = (t: string) => ESPECIES_S2.filter((e) => S2_POPULATION.level[e.id] === t).reduce((a, e) => a + plan.get(e.id)!, 0);
     expect(nivel("presa")).toBeGreaterThan(nivel("meso"));
@@ -64,7 +64,9 @@ describe("la fauna abisal del santuario 2 y su cadena alimenticia (T64; T72, D86
 
   it("viven: siempre en el agua de la esfera y fuera de las burbujas; los del fondo, en el fondo; cazan, comen y nacen", () => {
     const f = new FaunaAbisal(ESFERA, () => [SOL]);
-    expect(f.bichos.length).toBe(36);
+    expect(f.bichos.length).toBe(60);
+    // T75: en los oasis de las fuentes (a tamaño real ×2, si no, no se encontrarían en la esfera).
+    for (const b of f.bichos) expect(Math.min(...f.fuentes.map((q) => Math.hypot(b.x - q.x, b.z - q.z))), b.id).toBeLessThan(OASIS_M * 1.6);
     expect(f.fuentes.length).toBe(3);
     const pos0 = new Map(f.nadadores().map((q) => [q.id, q]));
     let t = 0;

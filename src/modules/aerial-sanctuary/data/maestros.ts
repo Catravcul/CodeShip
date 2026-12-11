@@ -23,8 +23,9 @@ import { FORMA_HUMANA_S2 } from "@modules/fauna/data/morfologia/criatura-humana"
  *
  * T64 (Berón 2026-12-11, D64: «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3»; D68): los
  * insectos son maestros SOLO en el 3. En el 2 (la nave de agua, bajo el fondo marino) los maestros son criaturas acuáticas
- * gigantes con forma humana (`MAESTROS_S2`): el pulpo, la hydra, el tardígrado y la hallucigenia, y desde T72 (D86) once más
- * (hasta 15, como los 14 del 1 y los 17 del 3). La jornada, la rotación
+ * gigantes con forma humana (`MAESTROS_S2`): el pulpo, la hydra, el tardígrado y la hallucigenia, y desde T72 (D86) más
+ * (como los 14 del 1 y los 17 del 3). T75 (D94) les da una temática, LA VIDA QUE VENCE A LA MUERTE: 14 maestros que no
+ * envejecen, se rehacen, resisten, viven siglos o cuyo linaje sobrevivió a las extinciones. La jornada, la rotación
  * y lo demás son los mismos (application/maestros.ts), con los datos de su nivel (`maestrosDe`). docs/design/maestros-s2.md.
  */
 
@@ -47,12 +48,14 @@ export interface MaestroDef {
    * («cuidar:regenerar»: magia/data/hechizos.ts). Los del 3 enseñan el suyo como encargados (data/encargados.ts).
    */
   readonly hechizo?: string;
+  /** T75: su especie vive fija en el fondo (la esponja de vidrio, el gusano de tubo): en su tiempo libre no nada, va al fondo. */
+  readonly fijo?: boolean;
 }
 
 const W = (p: string) => `Wikipedia, ${p}`;
 const M = (id: string, nombre: string, materia: string, porque: string, lecciones: readonly string[], nido = false): MaestroDef => ({ id, nombre, materia, porque, lecciones, ...(nido ? { nido } : {}) });
 /** Un maestro del 2 (T64, T72): sin lecciones del pulpo, con el hechizo que enseña. */
-const M2 = (id: string, nombre: string, materia: string, porque: string, hechizo: string): MaestroDef => ({ id, nombre, materia, porque, lecciones: [], hechizo });
+const M2 = (id: string, nombre: string, materia: string, porque: string, hechizo: string, fijo = false): MaestroDef => ({ id, nombre, materia, porque, lecciones: [], hechizo, ...(fijo ? { fijo } : {}) });
 
 /** Los 17 maestros, uno por insecto gigante de la nave (data/bioma.ts S3_PER_HUMAN). */
 export const MAESTROS: readonly MaestroDef[] = [
@@ -82,23 +85,41 @@ export const MAESTROS: readonly MaestroDef[] = [
  * pulpo-lecciones.ts), se muda al 2 y enseña; los demás no dan lecciones del pulpo (no tienen `lecciones`).
  */
 export const MAESTROS_S2: readonly MaestroDef[] = [
-  M2("pulpo", "el pulpo", "resolver problemas con todo el cuerpo", `dos tercios de sus neuronas están en los brazos, que tantean y deciden por su cuenta (Hochner 2012, Current Biology 22: R887–R892); aprende mirando a otro pulpo (Fiorito y Scotto 1992, Science 256: 545–547)`, "impulso:chorro"),
-  M2("hydra", "la hydra", "regenerarse y cuidar el cuerpo", `no envejece (Martínez 1998, Experimental Gerontology 33: 217–225) y de un trozo vuelve a ser entera (Trembley 1744)`, "cuidar:regenerar"),
+  // T75 (D94): «la vida que vence a la muerte» (docs/design/maestros-s2.md §La temática). Por sus cinco maneras:
+  // ── Rehacerse: lo perdido vuelve a crecer, o de una salen dos ──
+  M2("pulpo", "el pulpo", "rehacerse: lo perdido vuelve a crecer", `escapa a chorro y, si pierde un brazo, le vuelve a crecer entero, con sus ventosas y sus nervios (Lange 1920, Journal of Experimental Zoology 31: 1–57; Wikipedia, Octopus); dos tercios de sus neuronas están en los brazos (Hochner 2012, Current Biology 22: R887–R892)`, "impulso:chorro"),
+  M2("hydra", "la hydra", "regenerarse y no envejecer", `no envejece (Martínez 1998, Experimental Gerontology 33: 217–225) y de un trozo vuelve a ser entera (Trembley 1744)`, "cuidar:regenerar"),
+  M2("coscinasterias", "la estrella de mar", "compartirse: de una, dos", `se parte en dos por el disco y cada mitad rehace los brazos que le faltan (Crozier 1920, Biological Bulletin 39: 116–129); en Río de Janeiro viven de clonarse así todo el año (Alves, Pereira y Ventura 2002, Marine Biology 140: 95–101)`, "cuidar:mitad"),
+  // ── No envejecer: volver a ser joven ──
+  M2("turritopsis", "la medusa inmortal", "volver a ser joven: empezar de nuevo", `herida o vieja, no muere: vuelve a ser pólipo, su fase joven, y da medusas nuevas (Piraino et al. 1996, Biological Bulletin 190: 302–312; Pascual-Torner et al. 2022, PNAS 119: e2118763119)`, "cuidar:renacer"),
+  // ── Resistir lo imposible ──
   M2("tardigrado", "el tardígrado", "resistir: el frío, la sequía y el vacío", `seco se hace un tonel y sobrevivió diez días al vacío del espacio (Jönsson et al. 2008, Current Biology 18: R729–R731)`, "cuidar:tonel"),
-  M2("hallucigenia", "la hallucigenia", "mirar del derecho y del revés (corregir los errores)", `la dibujaron del revés y con la cabeza en la cola (Conway Morris 1977); le dieron la vuelta en 1991 (Ramsköld y Hou) y le encontraron la cabeza en 2015 (Smith y Caron, Nature 523: 75–78)`, "rastrear:reves"),
-  // T72 (D86): hasta 15, como los 14 del 1 y los 17 del 3.
-  M2("anomalocaris", "el anomalocaris", "mirar lejos y con detalle (la atención)", `sus ojos tenían más de 16 000 lentes cada uno, de los mejores de su tiempo (Paterson et al. 2011, Nature 480: 237–240)`, "rastrear:mil-lentes"),
-  M2("opabinia", "la opabinia", "atreverse a ser distinto (la creatividad)", `con sus cinco ojos y su trompa, cuando Whittington la presentó en 1972 el público se rio; hoy es una pieza clave del origen de los artrópodos (Whittington 1975; Budd y Daley 2012, Lethaia 45: 83–95)`, "rastrear:cinco-ojos"),
   M2("rotifero", "el rotífero", "volver a empezar tras una pausa larga", `unos rotíferos congelados 24 000 años en el permafrost despertaron y se reprodujeron (Shmakova et al. 2021, Current Biology 31: R712–R713)`, "cuidar:despertar"),
-  M2("paramecio", "el paramecio", "equivocarse y probar otro camino", `al chocar con algo invierte sus cilios, retrocede, gira y prueba otro rumbo: la reacción de evitación (Jennings 1906, «Behavior of the Lower Organisms»)`, "impulso:cilios"),
-  M2("xenofioforo", "el xenofióforo", "construir con lo que hay", `una sola célula de hasta 20 cm que se construye su casa eligiendo y pegando granos del fondo, y da refugio a otros animales (Levin 1991, American Zoologist 31: 886–900)`, "cuidar:testa"),
-  M2("nautilo", "el nautilo", "el equilibrio: subir y bajar sin esfuerzo", `regula su flotación con el gas y el líquido de las cámaras de su concha y sube y baja cientos de metros cada día (Dunstan et al. 2011, PLoS ONE 6: e16312)`, "impulso:flotar"),
-  M2("sifonoforo", "el sifonóforo", "trabajar en equipo, cada uno en su papel", `es una colonia de zooides nacidos de un solo embrión que se reparten flotar, nadar, comer y reproducirse (Dunn 2009, Current Biology 19: R233–R234)`, "rastrear:colonia"),
-  M2("kiwa", "el cangrejo yeti", "cultivar la comida (el huerto)", `cultiva bacterias en los pelos de sus pinzas agitándolas sobre el agua de la fuente (Thurber, Jones y Schnabel 2011, PLoS ONE 6: e26243)`, "cuidar:huerto"),
-  M2("riftia", "el gusano de tubo gigante", "cooperar: la simbiosis", `no tiene boca ni intestino: vive de las bacterias de su trofosoma, que fabrican la comida con el sulfuro de la fuente (Cavanaugh et al. 1981, Science 213: 340–342)`, "cuidar:simbiosis"),
-  M2("limulus", "el cangrejo herradura", "curar y cuidar la salud", `con su sangre azul se hace el LAL, la prueba que detecta las toxinas de las bacterias en vacunas y medicinas (Levin y Bang 1964); se sangran cientos de miles cada año (Krisfalusi-Gannon et al. 2018)`, "cuidar:sangre-azul"),
-  M2("celacanto", "el celacanto", "la paciencia: vivir despacio", `vive unos 100 años y su gestación dura unos cinco, la más larga de los vertebrados (Mahé et al. 2021, Current Biology 31: 3621–3628)`, "cuidar:paciencia"),
+  // ── Vivir siglos y milenios ──
+  M2("monorhaphis", "la esponja de vidrio", "la memoria larga: guardar lo vivido capa a capa", `el animal más viejo que se conoce: unos 11 000 años, contados en las capas de su espícula de vidrio de hasta 3 m (Jochum et al. 2012, Chemical Geology 300–301: 143–151); las espículas de las esponjas de vidrio llevan la luz como fibras ópticas (Sundar et al. 2003, Nature 424: 899–900)`, "rastrear:vidrio", true),
+  M2("arctica", "la almeja de Islandia", "guardarse a tiempo: el descanso que alarga la vida", `«Ming» vivió 507 años (Butler et al. 2013, Palaeogeography, Palaeoclimatology, Palaeoecology 373: 141–151); se entierra y cierra días enteros con el metabolismo casi parado (Strahl et al. 2011, Comparative Biochemistry and Physiology A 158: 513–519)`, "cuidar:concha"),
+  M2("somniosus", "el tiburón de Groenlandia", "esperar el momento: ir despacio para llegar lejos", `el vertebrado más longevo: ~400 años (Nielsen et al. 2016, Science 353: 702–704); el pez más lento medido, caza en el agua helada y oscura (Watanabe et al. 2012, Journal of Experimental Marine Biology and Ecology 426: 5–11)`, "rastrear:siglos"),
+  M2("lamellibrachia", "el gusano de tubo", "cultivar con otros: la cooperación que dura siglos", `vive de 170 a 250 años (Bergquist, Williams y Fisher 2000, Nature 403: 499–500) con sus bacterias, a las que devuelve sulfato por las raíces para que le hagan sulfuro (Cordes et al. 2005, PLoS Biology 3: e77)`, "cuidar:raices", true),
+  // ── El linaje que no muere: sobrevivir a las extinciones ──
+  M2("nautilo", "el nautilo", "el equilibrio: subir y bajar sin esfuerzo", `regula su flotación con las cámaras de su concha y sube y baja cientos de metros cada día (Dunstan et al. 2011, PLoS ONE 6: e16312); su linaje ha pasado por las grandes extinciones en ~500 millones de años (Wikipedia, Nautilus)`, "impulso:flotar"),
+  M2("limulus", "el cangrejo herradura", "curar y cuidar la salud", `un linaje de más de 445 millones de años (Rudkin, Young y Nowlan 2008, Palaeontology 51: 1–9); con su sangre azul se hace el LAL, que detecta las toxinas de las bacterias en vacunas y medicinas (Levin y Bang 1964)`, "cuidar:sangre-azul"),
+  M2("celacanto", "el celacanto", "la paciencia: vivir despacio", `se creía extinto hace 66 millones de años hasta 1938; vive unos 100 años y su gestación dura unos cinco (Mahé et al. 2021, Current Biology 31: 3621–3628)`, "cuidar:paciencia"),
+  M2("hallucigenia", "la hallucigenia", "mirar del derecho y del revés (corregir los errores)", `extinta hace ~500 millones de años, su cuerpo blando quedó en la piedra de Burgess; la dibujaron del revés (Conway Morris 1977), le dieron la vuelta (Ramsköld y Hou 1991) y le encontraron la cabeza: era pariente de los gusanos aterciopelados, su linaje que sigue vivo (Smith y Caron 2015, Nature 523: 75–78)`, "rastrear:reves"),
 ];
+
+/**
+ * LOS RETIRADOS DEL 2 (T75, D94: «deben seguir una temática»): los de T72 que no encajan en «la vida que vence a la
+ * muerte», con su motivo (docs/design/maestros-s2.md §Retirados).
+ */
+export const RETIRADOS_S2: Readonly<Record<string, string>> = {
+  anomalocaris: "extinto sin descendientes vivos: su materia (la atención) no es de la temática",
+  opabinia: "extinta sin descendientes vivos: su materia (la creatividad) no es de la temática",
+  paramecio: "envejece y muere si no se conjuga: su materia (equivocarse) no es de la temática",
+  xenofioforo: "una célula que construye; su vida larga no está medida: no es de la temática",
+  sifonoforo: "una colonia que trabaja en equipo: no es de la temática",
+  kiwa: "cultiva su comida, pero vive pocos años: no es de la temática (la cooperación la enseña el gusano de tubo)",
+  riftia: "crece deprisa y vive poco: lo sustituye su pariente de las filtraciones frías, que vive siglos (Lamellibrachia)",
+};
 
 /** Los maestros del santuario que se juega (T64): los insectos en el 3, las criaturas acuáticas en el 2. */
 export const maestrosDe = (nivel: 2 | 3): readonly MaestroDef[] => (nivel === 2 ? MAESTROS_S2 : MAESTROS);
@@ -128,16 +149,15 @@ export const LARGO_TOTAL_S2: Readonly<Record<string, Fact<number>>> = {
   hydra: fact(0.02, "real", "Wikipedia, Hydra (genus): la columna de ~10 mm extendida y los tentáculos, más largos que ella"),
   tardigrado: fact(0.0007, "real", "Wikipedia, Milnesium tardigradum: ~0,7 mm"),
   hallucigenia: fact(0.025, "real", "Smith y Caron 2015, Nature 523: 75–78: de 10 a 35 mm"),
-  anomalocaris: fact(0.5, "real", "Daley y Edgecombe 2014, Journal of Paleontology 88: 68–91: ~37 cm de cuerpo, más los apéndices frontales"),
-  opabinia: fact(0.09, "real", "Wikipedia, Opabinia: de 4 a 7 cm, más la trompa (~2 cm)"),
   rotifero: fact(0.0004, "real", "Wikipedia, Bdelloidea: Philodina roseola, ~0,4 mm"),
-  paramecio: fact(0.00025, "real", "Wikipedia, Paramecium caudatum: de 0,17 a 0,33 mm"),
-  xenofioforo: fact(0.2, "real", "Wikipedia, Syringammina: hasta 20 cm"),
   nautilo: fact(0.25, "real", "Wikipedia, Chambered nautilus: la concha hasta ~20 cm, más los tentáculos"),
-  sifonoforo: fact(0.8, "real", "Wikipedia, Nanomia bijuga: la colonia, hasta ~80 cm"),
-  kiwa: fact(0.15, "real", "Wikipedia, Kiwa hirsuta: ~15 cm"),
-  riftia: fact(1.5, "real", "Wikipedia, Riftia: el gusano, de 1 a 1,5 m (el tubo, hasta 3 m)"),
   limulus: fact(0.6, "real", "Wikipedia, Atlantic horseshoe crab: la hembra, hasta 60 cm con el telson"),
+  turritopsis: fact(0.0045, "real", "Wikipedia, Turritopsis dohrnii: la campana, ~4,5 mm"),
+  coscinasterias: fact(0.2, "real", "Wikipedia, Coscinasterias tenuispina: hasta ~20 cm de diámetro"),
+  somniosus: fact(6.4, "real", "Wikipedia, Greenland shark: hasta 6,4 m"),
+  monorhaphis: fact(3, "real", "Wikipedia, Monorhaphis: la espícula basal, hasta ~3 m"),
+  arctica: fact(0.12, "real", "Wikipedia, Ocean quahog: la concha, hasta ~12 cm"),
+  lamellibrachia: fact(2, "real", "Bergquist, Williams y Fisher 2000, Nature 403: 499–500: los tubos de ~2 m"),
   celacanto: fact(1.8, "real", "Wikipedia, West Indian Ocean coelacanth: hasta ~2 m"),
 };
 /** Cuántas veces su tamaño real mide cada uno, gigante. */
@@ -257,6 +277,8 @@ export const textosDe = (nivel: 2 | 3): TextosMaestros => (nivel === 2 ? TEXTOS_
 
 /** Qué hace en su tiempo libre el día `day` (por turnos: cada día otra cosa, y no todos lo mismo). */
 export const libreDe = (id: string, day: number): Libre => {
+  // T75: los que viven fijos en el fondo (su especie no nada) pasan su tiempo libre en el fondo de la esfera.
+  if (maestroDef(id)?.fijo) return "explora";
   const i = ordenMaestro(id);
   const k = (((i + Math.floor(day)) % 3) + 3) % 3;
   return (["vuela", "explora", "juega"] as const)[k]!;

@@ -1,4 +1,4 @@
-import { ANIMALS_PER_HUMAN, allocate, type PopulationTable, type Trophic } from "@modules/fauna/domain/population";
+import { allocate, type PopulationTable, type Trophic } from "@modules/fauna/domain/population";
 import type { Traits } from "@modules/fauna/domain/predation";
 import { fact, type Fact } from "./sources";
 import { RESIDENTES_S2 } from "./fondo-marino";
@@ -20,15 +20,17 @@ import { RESIDENTES_S2 } from "./fondo-marino";
  *   medusa Atolla y el pulpo dumbo (las gambas), el pez víbora y el rape abisal (los peces linterna y las gambas);
  * - el de arriba (ápice): el tiburón duende, que caza a todos los que caben en su boca.
  *
- * LA REGLA DE ANIMALES POR PERSONA (la de los otros santuarios: Cold Sanctuary's PopulationPlan,
+ * LA REGLA DE ANIMALES POR PERSONA (la de todo santuario, reglas.md §6.2; Cold Sanctuary's PopulationPlan,
  * fauna/domain/population.ts `allocate`): tantos animales como personas × K, repartidos 70 / 22 / 8 % por nivel trófico
  * y, dentro del nivel, por el peso de cada especie (lo común que es); dos de cada una al menos. Las personas del 2: sus
- * 12 residentes fijos (`RESIDENTES_S2`, la base habitable de Cold Sanctuary). K = 3, la de Cold Sanctuary: 36 animales.
+ * 12 residentes fijos (`RESIDENTES_S2`, la base habitable de Cold Sanctuary). K, el ajuste «Animales por persona» de
+ * todos los santuarios (T75: antes, 3 fijo): 5 por defecto, 60 animales.
  *
- * EL TAMAÑO (D87, todo al doble): T64 los ponía ×100; ahora ×200, con un tope de 60 m de largo total (el doble de los
- * 30 m de la mantis gigante, el tope de los gigantes desde 2026-11-25). Caben en la esfera de 2 km y nadan fuera de las
- * burbujas (application/fauna-abisal.ts). La cadena se cuenta a su tamaño real (como el 3 cuenta sus insectos:
- * `drawScale`); solo se dibujan gigantes.
+ * EL TAMAÑO (D87, reglas.md §6.3, T75): la fauna, AL DOBLE de su tamaño real, con el tope de 20 m, como el 1 y el 3 (T72
+ * la ponía ×200 con tope de 60 m: eso chocaba con la regla; los gigantes del 2 son sus maestros). La biología sigue real
+ * (masas, raciones, quién caza a quién); solo crecen el dibujo y las distancias que trae. Para que se encuentren en una
+ * esfera de ~1 km, viven en los OASIS de las fuentes hidrotermales del fondo (como los de verdad: la vida del abismo se
+ * apiña alrededor de las fuentes, Van Dover 2000) y desde allí se les busca (docs/design/santuario2.md).
  */
 
 /** Dónde vive y cómo se mueve: nada a media agua, flota casi quieto, anda por el fondo de la esfera o vive en las fuentes. */
@@ -44,14 +46,14 @@ export interface EspecieS2 {
   /** Su peso en el reparto (lo común que es; nuestro, del orden de su abundancia real). */
   readonly peso: number;
   readonly modo: ModoS2;
-  /** Su largo total real (m), del que sale su tamaño gigante. */
+  /** Su largo total real (m), del que sale su tamaño dibujado (al doble). */
   readonly largo: Fact<number>;
   /** Su masa real (kg) y sus armas, para la caza (fauna/domain/predation.ts). */
   readonly masaKg: number;
   readonly fuerza: number;
   readonly coraza: number;
   readonly armas: number;
-  /** Sus nados: de crucero y a la carrera, en largos de su cuerpo por segundo (gigante). */
+  /** Sus nados: de crucero y a la carrera, en largos de su cuerpo por segundo (al doble). */
   readonly crucero: number;
   readonly carrera: number;
   /** Lo que acierta al atacar (los que cazan). */
@@ -115,8 +117,8 @@ export const S2_POPULATION: PopulationTable = {
   perHuman: Object.fromEntries(ESPECIES_S2.map((e) => [e.id, e.peso])),
   level: Object.fromEntries(ESPECIES_S2.map((e) => [e.id, e.nivel])),
 };
-/** Cuántos animales por persona en el 2: la K de Cold Sanctuary (3; el 3 tiene 1 por defecto, el 1, 5). */
-export const ABISALES_POR_PERSONA = fact(ANIMALS_PER_HUMAN, "licencia", "la K de Cold Sanctuary (PopulationPlan, 3 por persona; fauna/domain/population.ts); con menos, los mínimos de dos por especie no dejarían a las presas su 70 %");
+/** Cuántos animales por persona en el 2 (T75): el ajuste «Animales por persona» de todos los santuarios, 5 por defecto. */
+export const ABISALES_POR_PERSONA = fact(5, "licencia", "reglas.md §6.2: el ajuste «Animales por persona» (3–6, 5 por defecto), el mismo para todos los santuarios");
 /** Las personas del 2: sus residentes fijos. */
 export const personasS2 = (): number => RESIDENTES_S2.value;
 
@@ -125,18 +127,19 @@ export function faunaS2Plan(k = ABISALES_POR_PERSONA.value, personas = personasS
   return allocate(Math.max(0, Math.round(k * personas)), ESPECIES_S2.map((e) => e.id), S2_POPULATION).counts;
 }
 
-/** D87: su escala gigante (×200, el doble de los ×100 de T64) con un tope de 60 m de largo total. */
-export const GIGANTE_FAUNA_S2 = { porReal: 200, maxM: 60 } as const;
+/** D87 (reglas.md §6.3; T75): la flora y la fauna del 2, al doble de su tamaño real; ningún animal dibujado pasa de 20 m. */
+export const FUERA_S2 = { flora: 2, animales: 2, animalMaxM: 20 } as const;
+export const DOBLE_FAUNA_S2 = fact(FUERA_S2.animales, "licencia", "Berón 2026-12-11 (D87): «el duplicado de tamaño en la flora y fauna también es una regla que se aplica a todos los sanctuarys»; el tope de 20 m, el de reglas.md §6.3");
 export const escalaS2 = (id: string): number => {
   const e = especieS2(id);
-  return e ? Math.min(GIGANTE_FAUNA_S2.porReal, GIGANTE_FAUNA_S2.maxM / e.largo.value) : 1;
+  return e ? Math.min(FUERA_S2.animales, FUERA_S2.animalMaxM / e.largo.value) : 1;
 };
-/** Su largo gigante (m). */
-export const largoGiganteS2 = (id: string): number => (especieS2(id)?.largo.value ?? 0) * escalaS2(id);
+/** Su largo dibujado (m): el real, al doble. */
+export const largoDibujoS2 = (id: string): number => (especieS2(id)?.largo.value ?? 0) * escalaS2(id);
 
-/** Sus rasgos para la caza y la huida (fauna/domain/predation.ts), con los nados y los sentidos a su tamaño gigante. */
+/** Sus rasgos para la caza y la huida (fauna/domain/predation.ts), con los nados y los sentidos a su tamaño dibujado. */
 export function rasgosS2(e: EspecieS2): Traits {
-  const L = largoGiganteS2(e.id);
+  const L = largoDibujoS2(e.id);
   return {
     massKg: e.masaKg,
     strength: e.fuerza,

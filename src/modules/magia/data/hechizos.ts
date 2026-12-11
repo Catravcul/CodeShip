@@ -167,10 +167,9 @@ export const RASTREAR: Hechizo = {
     m1("caras", "Caras", "Mil caras", "oveja", "reconoce a cada integrante de lejos, aunque lo viera hace años", revelar("personas", 300), "vinculo", "la oveja recuerda 50 caras dos años (Kendrick et al. 2001)"),
     m1("oido", "Oído", "Oído bajo la nieve", "zorro-artico", "oye a los animales escondidos bajo la nieve o la tierra", revelar("animales", 400), "presagio", "el zorro ártico oye a los lemmings bajo la nieve y salta sobre ellos"),
     m1("sabueso", "Sabueso", "Nariz de sabueso", "beagle", "sigue el rastro de una persona hasta donde esté", revelar("personas", 800), "presagio", "el beagle, sabueso de jauría, sigue rastros con la nariz pegada al suelo"),
+    m2("vidrio", "Vidrio", "Hilo de vidrio", "monorhaphis", "su luz viaja por un hilo de vidrio hasta los suyos, aunque estén lejos", revelar("personas", 600), "vinculo", "las espículas de las esponjas de vidrio llevan la luz como fibras ópticas (Sundar et al. 2003); la de Monorhaphis mide hasta 3 m y tiene 11 000 años (Jochum et al. 2012)"),
+    m2("siglos", "Siglos", "Paciencia de siglos", "somniosus", "nota a los animales en el agua fría y oscura, despacio, sin que lo noten", revelar("animales", 800), "presagio", "el tiburón de Groenlandia, el pez más lento, caza en el agua helada y oscura y vive unos 400 años (Watanabe et al. 2012; Nielsen et al. 2016)"),
     m2("reves", "Revés", "Del derecho y del revés", "hallucigenia", "ve lo que está escondido o al revés de como parece, alrededor", revelar("seres", 120), "presagio", "la hallucigenia se dibujó del revés y con la cabeza en la cola hasta 1991 y 2015 (Ramsköld y Hou 1991; Smith y Caron 2015)"),
-    m2("mil-lentes", "Lentes", "Ojos de mil lentes", "anomalocaris", "ve a los animales muy lejos y con detalle", revelar("animales", 600), "presagio", "el anomalocaris tenía ojos de más de 16 000 lentes (Paterson et al. 2011)"),
-    m2("cinco-ojos", "Cinco", "Cinco ojos", "opabinia", "ve a todos alrededor a la vez, sin girarse", revelar("seres", 250), "presagio", "la opabinia tenía cinco ojos con pedúnculo (Whittington 1975)"),
-    m2("colonia", "Colonia", "Colonia", "sifonoforo", "une a un equipo lejano como una colonia: cada uno en su papel", revelar("personas", 600), "vinculo", "el sifonóforo es una colonia de zooides que se reparten el trabajo (Dunn 2009)"),
   ],
 };
 
@@ -201,7 +200,6 @@ export const IMPULSO: Hechizo = {
     m1("buceo", "Buceo", "Buceo del visón", "vison", "bucea y nada deprisa", cuerpo(1, 2), "esquiva", "el visón bucea hasta 5 m para pescar (y en las granjas no tiene agua)"),
     m2("chorro", "Chorro", "Chorro del pulpo", "pulpo", "sale disparada en el agua, a chorro", cuerpo(1, 2, 12), "esquiva", "el pulpo nada a chorro expulsando el agua del manto por el sifón (Wells 1978)"),
     m2("flotar", "Flotar", "Flotación del nautilo", "nautilo", "sube y baja en el agua sin esfuerzo, como quien regula su peso", cuerpo(1, 1.5), "escudo", "el nautilo regula su flotación con el gas de las cámaras de su concha (Ward 1987)"),
-    m2("cilios", "Cilios", "Marcha atrás de cilios", "paramecio", "nada deprisa y, si choca, retrocede y prueba otro camino", cuerpo(1.2, 1.6), "esquiva", "el paramecio invierte sus cilios al chocar y prueba otro rumbo (Jennings 1906)"),
   ],
 };
 
@@ -231,9 +229,10 @@ export const CUIDAR: Hechizo = {
     m2("regenerar", "Regenerar", "Regeneración de la hydra", "hydra", "el cuerpo se repara y recupera la forma", { tipo: "cuidar", que: "forma" }, "aliento", "la hydra no envejece y de un trozo vuelve a ser entera (Martínez 1998; Trembley 1744)"),
     m2("tonel", "Tonel", "Tonel del tardígrado", "tardigrado", "aguanta quieta lo que venga: el frío, la sed, el miedo", { tipo: "cuidar", que: "calma" }, "escudo", "el tardígrado seco se hace un tonel y sobrevivió al vacío del espacio (Jönsson et al. 2008)"),
     m2("despertar", "Despertar", "Despertar del rotífero", "rotifero", "vuelve a empezar con fuerzas tras una larga espera", { tipo: "cuidar", que: "forma" }, "aliento", "unos rotíferos despertaron tras 24 000 años en el permafrost (Shmakova et al. 2021)"),
-    m2("testa", "Testa", "Testa de granos", "xenofioforo", "se hace un refugio con lo que hay alrededor y se calma en él", { tipo: "cuidar", que: "calma" }, "escudo", "el xenofióforo se construye una testa con los granos del fondo (Gooday et al. 1993)"),
-    m2("huerto", "Huerto", "Huerto de pelos", "kiwa", "cultiva su propia comida y recupera la forma con ella", { tipo: "cuidar", que: "forma" }, "aliento", "el cangrejo yeti cultiva bacterias en los pelos de sus pinzas (Thurber et al. 2011)"),
-    m2("simbiosis", "Simbiosis", "Simbiosis", "riftia", "vive mejor con otros: la compañía la alimenta", { tipo: "cuidar", que: "compania" }, "vinculo", "el gusano de tubo gigante vive de las bacterias de su trofosoma (Cavanaugh et al. 1981)"),
+    m2("renacer", "Renacer", "Renacer de la medusa", "turritopsis", "el cuerpo vuelve a empezar, como recién hecho", { tipo: "cuidar", que: "forma" }, "aliento", "la medusa inmortal, herida o vieja, vuelve a ser pólipo, su fase joven (Piraino et al. 1996)"),
+    m2("mitad", "Mitad", "Dos mitades", "coscinasterias", "se parte en dos sin perderse: nunca está sola y la compañía la rehace", { tipo: "cuidar", que: "compania" }, "vinculo", "la estrella de mar Coscinasterias se divide en dos y cada mitad rehace sus brazos (Crozier 1920)"),
+    m2("concha", "Concha", "Concha cerrada", "arctica", "se guarda a tiempo y descansa: la calma que alarga la vida", { tipo: "cuidar", que: "calma" }, "escudo", "la almeja de Islandia se entierra con el metabolismo casi parado y vive más de 500 años (Strahl et al. 2011; Butler et al. 2013)"),
+    m2("raices", "Raíces", "Raíces compartidas", "lamellibrachia", "vive mejor con otros: lo que da, le vuelve como comida", { tipo: "cuidar", que: "compania" }, "vinculo", "el gusano de tubo de las filtraciones frías devuelve sulfato a las bacterias del sedimento, que le hacen sulfuro, y vive siglos (Cordes et al. 2005; Bergquist et al. 2000)"),
     m2("sangre-azul", "Azul", "Sangre azul", "limulus", "nota lo que enferma y cuida el cuerpo", { tipo: "cuidar", que: "forma" }, "aliento", "con la sangre del cangrejo herradura se hace el LAL, la prueba de las toxinas de las bacterias (Levin y Bang 1964)"),
     m2("paciencia", "Paciencia", "Paciencia del celacanto", "celacanto", "vive despacio y en calma, sin prisa", { tipo: "cuidar", que: "calma" }, "calma", "el celacanto vive unos 100 años y su gestación dura cinco (Mahé et al. 2021)"),
   ],

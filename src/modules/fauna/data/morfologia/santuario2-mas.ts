@@ -6,9 +6,12 @@ import { LADO, dato, real, supuesto, type Hueso, type Morfologia, type Rol, type
  * MÁS DEL SANTUARIO 2 EN LA LIBRERÍA DE MORFOLOGÍA (T72; Berón 2026-12-11, D86: «en sanctuary2 imagino que faltan
  * maestros y fauna… se debe reconstruir la cadena alimenticia abisal»; docs/design/maestros-s2.md y santuario2.md).
  *
- * Los MAESTROS nuevos (acuáticos, abisales, extintos o microscópicos, D68): el anomalocaris, la opabinia, el rotífero,
- * el paramecio, el xenofióforo, el nautilo, el sifonóforo, el cangrejo yeti, el gusano de tubo gigante (Riftia), el
- * cangrejo herradura (Limulus) y el celacanto. Su forma humana: `criatura-humana.ts`.
+ * Los MAESTROS nuevos, con la temática de T75 (D94: «la vida que vence a la muerte»; docs/design/maestros-s2.md): el
+ * rotífero, el nautilo, el cangrejo herradura (Limulus) y el celacanto (de T72), y la medusa inmortal (Turritopsis), la
+ * estrella de mar que se divide (Coscinasterias), el tiburón de Groenlandia, la esponja de vidrio (Monorhaphis), la
+ * almeja de Islandia (Arctica) y el gusano de tubo de las filtraciones frías (Lamellibrachia). Los de T72 que no
+ * encajaban (el anomalocaris, la opabinia, el paramecio, el xenofióforo, el sifonóforo, el cangrejo yeti y Riftia),
+ * retirados (aerial-sanctuary/data/maestros.ts `RETIRADOS_S2`). Su forma humana: `criatura-humana.ts`.
  *
  * La FAUNA ABISAL nueva, para cerrar la cadena alimenticia (application/fauna-abisal.ts): la gamba de las fuentes
  * hidrotermales, el cerdito de mar, el pez linterna, la medusa Atolla, el pez víbora, el pulpo dumbo y el tiburón duende.
@@ -101,82 +104,6 @@ function crustaceo(add: Add, o: { ancho: number; alto: number; abdomen: number; 
 
 // ═════════════════════════════════════════ LOS MAESTROS NUEVOS ═════════════════════════════════════════
 
-/** ANOMALOCARIS (Anomalocaris canadensis), el gran depredador del Cámbrico: once pares de aletas, dos ojos con pedúnculo, dos apéndices frontales con espinas y la boca en anillo de placas (el cono oral). */
-function esqueletoAnomalocaris(): Hueso[] {
-  const hs: Hueso[] = [];
-  const add = blando((h) => void hs.push(h));
-  const segs = tronco(add, 11, 0.82, (u) => 0.22 - 0.12 * u, () => 0.07, "cuerpo", [0, 0.25, 0.35]);
-  add(pieza("cabeza", segs[0]!, "cabeza", 0, [0, 0, 0], [0, 0, 0.07], [0.16, 0.08, 0.14], "cuerpo", { rango: CABEZA }));
-  // El cono oral: un anillo de placas, abajo (Daley y Edgecombe 2014): se abre como una boca.
-  add(pieza("cono-oral", "cabeza", "mandibula", 0, [0, -0.045, 0.06], [0, -0.01, 0], [0.08, 0.02, 0.08], "placa", { rango: BOCA }));
-  for (const s of LADOS) {
-    add(pieza(`pedunculo-${LADO(s)}`, "cabeza", "adorno", s, [s * 0.07, 0.03, 0.08], [s * 0.025, 0, 0], [0.05, 0.02, 0.02], "cuerpo"));
-    add(pieza(`ojo-${LADO(s)}`, `pedunculo-${LADO(s)}`, "ojo", s, [s * 0.055, 0, 0], [0, 0, 0], [0.045, 0.045, 0.06], "ojo"));
-    // Los apéndices frontales: hacia delante y curvados abajo, con espinas hacia dentro.
-    apendice(add, `frontal-${LADO(s)}`, "cabeza", "tentaculo", s, 0, [s * 0.04, -0.02, 0.14], [-1.9, 0, s * 0.15], 5, 0.26, 0.035, "frontal", 0.3, 0.5);
-    for (let i = 0; i < 5; i++) add(pieza(`espina-${LADO(s)}-${i}`, `frontal-${LADO(s)}-${i}`, "espina", s, [0, -0.026, 0.015], [0, 0, 0.012], [0.008, 0.008, 0.025], "placa"));
-    // Once pares de aletas a los lados del tronco, que ondulan para nadar.
-    segs.forEach((g, k) => add(pieza(`aleta-${k}-${LADO(s)}`, g, "membrana", s, [s * (0.1 - 0.05 * (k / 11)), 0, 0], [s * 0.05, 0, -0.01], [0.1 - 0.04 * (k / 11), 0.01, 0.07], "aleta", { reposo: [0, 0, s * 0.1], rango: ALETA })));
-  }
-  // El abanico de la cola: tres pares de palas.
-  add(pieza("aleta-caudal", segs.at(-1)!, "aleta-caudal", 0, [0, 0, -0.075], [0, 0, -0.03], [0.02, 0.02, 0.04], "cuerpo", { rango: R([0, -0.6, 0], [0, 0.6, 0]) }));
-  for (let k = 0; k < 3; k++) for (const s of LADOS) add(pieza(`pala-${k}-${LADO(s)}`, "aleta-caudal", "adorno", s, [s * 0.015, 0, -0.03], [s * 0.04, 0, -0.03], [0.07, 0.008, 0.035], "aleta", { reposo: [0, s * (0.3 + 0.35 * k), 0] }));
-  return hs;
-}
-export const ANOMALOCARIS = ficha({
-  id: "anomalocaris", nombre: "Anomalocaris", latin: "Anomalocaris canadensis", maestro: true,
-  largo: dato(0.38, real("Daley y Edgecombe 2014, Journal of Paleontology 88: 68–91: hasta ~37 cm sin los apéndices")),
-  esqueleto: esqueletoAnomalocaris(),
-  paleta: { cuerpo: 0xb4563a, placa: 0xe8d0b0, ojo: 0x1a1212, frontal: 0xc8703f, aleta: 0xd88a5c },
-  gestos: NADA, pasoHz: 0.6,
-  marcha: dato("nadaba ondulando sus once pares de aletas laterales, en onda de delante atrás, guiado por el abanico de la cola", real("Usami 2006, Journal of Theoretical Biology 238: 11–17 (el nado con las aletas, modelado); Daley y Edgecombe 2014")),
-  come: dato("atrapaba presas blandas con sus dos apéndices frontales con espinas y las llevaba al cono oral", real("Daley y Edgecombe 2014; De Vivo, Lautenschlager y Vinther 2021, Proceedings of the Royal Society B 288: 20211176 (presas blandas, no trilobites)")),
-  medidas: [
-    med("ojos compuestos con pedúnculo, de más de 16 000 lentes cada uno: de los mejores de su tiempo", real("Paterson et al. 2011, Nature 480: 237–240")),
-    med("once pares de aletas laterales y un abanico de tres pares de palas en la cola", real("Daley y Edgecombe 2014, Journal of Paleontology 88: 68–91")),
-    med("dos apéndices frontales de 14 segmentos con espinas, y la boca en un anillo de placas (cono oral)", real(W("Anomalocaris"))),
-    med("vivió hace ~508 millones de años (Cámbrico), en el esquisto de Burgess (Canadá)", real(W("Anomalocaris"))),
-  ],
-});
-
-/** OPABINIA (Opabinia regalis): cinco ojos con pedúnculo, una trompa con una pinza en la punta, aletas a los lados y un abanico en la cola. */
-function esqueletoOpabinia(): Hueso[] {
-  const hs: Hueso[] = [];
-  const add = blando((h) => void hs.push(h));
-  const segs = tronco(add, 12, 0.78, (u) => 0.1 - 0.04 * u, () => 0.06, "cuerpo", [0, 0.2, 0.4]);
-  add(pieza("cabeza", segs[0]!, "cabeza", 0, [0, 0, 0], [0, 0, 0.04], [0.08, 0.06, 0.08], "cuerpo", { rango: CABEZA }));
-  // Los cinco ojos: dos pares a los lados y uno en medio, cada uno en su pedúnculo, mirando arriba.
-  const ojos: [string, number, number][] = [["ojo-medio", 0, 0.06], ["ojo-izq-1", -0.03, 0.05], ["ojo-der-1", 0.03, 0.05], ["ojo-izq-2", -0.035, 0.02], ["ojo-der-2", 0.035, 0.02]];
-  for (const [id, x, z] of ojos) {
-    const s: -1 | 0 | 1 = x < 0 ? -1 : x > 0 ? 1 : 0;
-    add(pieza(`pedunculo-${id}`, "cabeza", "adorno", s, [x, 0.03, z], [0, 0.02, 0], [0.012, 0.04, 0.012], "cuerpo"));
-    add(pieza(id, `pedunculo-${id}`, "ojo", s, [0, 0.045, 0], [0, 0, 0], [0.025, 0.025, 0.025], "ojo"));
-  }
-  // La trompa, larga y flexible, hacia delante y abajo, con su pinza de espinas en la punta (la boca, detrás, la recibe).
-  const fin = apendice(add, "trompa", "cabeza", "tentaculo", 0, 0, [0, -0.02, 0.08], [-2.1, 0, 0], 5, 0.25, 0.02, "cuerpo", 0.12, 0.3);
-  for (const s of LADOS) add(pieza(`pinza-${LADO(s)}`, fin, "mandibula-insecto", s, [s * 0.008, -0.05, 0], [0, -0.012, 0], [0.008, 0.03, 0.008], "pinza", { rango: PINZA }));
-  add(pieza("boca", "cabeza", "adorno", 0, [0, -0.03, 0.02], [0, 0, 0], [0.025, 0.01, 0.02], "pinza"));
-  for (const s of LADOS) segs.forEach((g, k) => add(pieza(`aleta-${k}-${LADO(s)}`, g, "membrana", s, [s * 0.045, 0, 0], [s * 0.03, 0, -0.01], [0.06, 0.008, 0.06], "aleta", { rango: ALETA })));
-  add(pieza("aleta-caudal", segs.at(-1)!, "aleta-caudal", 0, [0, 0, -0.065], [0, 0, -0.02], [0.02, 0.02, 0.03], "cuerpo", { rango: R([0, -0.6, 0], [0, 0.6, 0]) }));
-  for (let k = 0; k < 3; k++) for (const s of LADOS) add(pieza(`pala-${k}-${LADO(s)}`, "aleta-caudal", "adorno", s, [s * 0.01, 0.005 * k, -0.025], [s * 0.03, 0, -0.025], [0.05, 0.008, 0.03], "aleta", { reposo: [0.25 * (k - 1), s * 0.4, 0] }));
-  return hs;
-}
-export const OPABINIA = ficha({
-  id: "opabinia", nombre: "Opabinia", latin: "Opabinia regalis", maestro: true,
-  largo: dato(0.07, real(`${W("Opabinia")}: de 4 a 7 cm sin la trompa`)),
-  esqueleto: esqueletoOpabinia(),
-  paleta: { cuerpo: 0x8a9a6a, ojo: 0x101410, pinza: 0x4a3a2a, aleta: 0xa8b888 },
-  gestos: ANDA, pasoHz: 0.6,
-  marcha: dato("andaba por el fondo o nadaba cerca de él moviendo sus aletas laterales", real(`${W("Opabinia")}; Budd y Daley 2012, Lethaia 45: 83–95`)),
-  come: dato("cogía las presas con la pinza de la punta de su trompa y las doblaba hasta la boca, detrás de ella", real("Whittington 1975, Philosophical Transactions of the Royal Society B 271: 1–43")),
-  medidas: [
-    med("cinco ojos con pedúnculo y una trompa con una pinza en la punta: cuando Whittington la presentó en 1972, el público se rio", real("Gould 1989, «Wonderful Life», W. W. Norton (la presentación de Whittington); Whittington 1975")),
-    med("quince segmentos, cada uno con un par de aletas a los lados; un abanico de tres pares de palas en la cola", real("Whittington 1975; Budd y Daley 2012")),
-    med("vivió hace ~508 millones de años (Cámbrico), en el esquisto de Burgess", real(W("Opabinia"))),
-    med("se parece a los anomalocáridos: está en la línea de los artrópodos", real("Budd y Daley 2012, Lethaia 45: 83–95")),
-  ],
-});
-
 /** ROTÍFERO bdeloideo (Philodina roseola): el cuerpo telescópico, la corona de dos ruedas de cilios, el mástax con sus trofos (mandíbulas), dos manchas rojas y el pie con espolones. */
 function esqueletoRotifero(): Hueso[] {
   const hs: Hueso[] = [];
@@ -207,80 +134,6 @@ export const ROTIFERO = ficha({
     med("solo hembras desde hace millones de años; toman genes de bacterias, hongos y plantas (transferencia horizontal)", real("Gladyshev, Meselson y Arkhipova 2008, Science 320: 1210–1213")),
     med("la corona con dos ruedas de cilios, el mástax con sus trofos y el pie con dos espolones", real(W("Rotifer"))),
     med("Philodina roseola tiene dos manchas rojas (los ojos), por las que se llama «rosada»", real(W("Philodina"))),
-  ],
-});
-
-/** PARAMECIO (Paramecium caudatum): una zapatilla cubierta de cilios, con su surco oral (la boca), dos vacuolas contráctiles en estrella y los tricocistos. */
-function esqueletoParamecio(): Hueso[] {
-  const hs: Hueso[] = [];
-  const add = blando((h) => void hs.push(h));
-  const segs = tronco(add, 6, 0.95, (u) => 0.3 - 0.12 * Math.abs(u - 0.4) * 2, (u) => 0.26 - 0.1 * Math.abs(u - 0.4) * 2, "cuerpo", [0, 0.2, 0.48]);
-  add(pieza("cabeza", segs[0]!, "cabeza", 0, [0, 0, 0], [0, 0, 0.02], [0.18, 0.16, 0.04], "cuerpo", { rango: CABEZA }));
-  // El surco oral (el citostoma al fondo): por él entran las bacterias que barren los cilios.
-  add(pieza("surco-oral", segs[2]!, "mandibula", 0, [0.06, -0.08, 0.05], [0, 0, 0], [0.08, 0.03, 0.2], "surco", { reposo: [0, 0.3, 0], rango: BOCA }));
-  // Las filas de cilios: penachos a lo largo (los de la cola, más largos: «caudatum»).
-  segs.forEach((g, k) => {
-    for (const s of LADOS) add(pieza(`cilios-${k}-${LADO(s)}`, g, "tentaculo", s, [s * 0.13, 0.04, 0], [s * 0.02, 0, 0], [0.04, 0.012, 0.1], "cilios", { rango: R([-0.3, -0.3, -0.3], [0.3, 0.3, 0.3]) }));
-  });
-  add(pieza("cilios-cola", segs.at(-1)!, "adorno", 0, [0, 0, -0.16], [0, 0, -0.05], [0.04, 0.04, 0.1], "cilios"));
-  for (const [i, k] of [[0, 1], [1, 4]] as const) {
-    add(pieza(`vacuola-${i}`, segs[k]!, "adorno", 0, [0, 0.11, 0], [0, 0, 0], [0.07, 0.02, 0.07], "vacuola"));
-    for (let r = 0; r < 5; r++) add(pieza(`canal-${i}-${r}`, `vacuola-${i}`, "adorno", 0, [0, 0, 0], [0.045, 0, 0], [0.07, 0.01, 0.015], "vacuola", { reposo: [0, (2 * Math.PI * r) / 5, 0] }));
-  }
-  add(pieza("macronucleo", segs[3]!, "adorno", 0, [0, 0, 0], [0, 0, 0], [0.12, 0.1, 0.16], "nucleo"));
-  return hs;
-}
-export const PARAMECIO = ficha({
-  id: "paramecio", nombre: "Paramecio", latin: "Paramecium caudatum", maestro: true,
-  largo: dato(0.00025, real(`${W("Paramecium_caudatum")}: de 0,17 a 0,33 mm`)),
-  esqueleto: esqueletoParamecio(),
-  paleta: { cuerpo: 0xd8e4c8, cilios: 0xf0f8e8, surco: 0x8aa07a, vacuola: 0xa8d8f0, nucleo: 0xb8a8c8 },
-  gestos: NADA, pasoHz: 1,
-  marcha: dato("nada girando sobre sí mismo con miles de cilios que baten en ondas; al chocar con algo, da marcha atrás, gira y prueba otro rumbo", real("Jennings 1906, «Behavior of the Lower Organisms», Columbia University Press (la reacción de evitación); Naitoh y Eckert 1969, Science 164: 963–965")),
-  come: dato("los cilios del surco oral barren bacterias hasta el citostoma, donde se encierran en vacuolas digestivas", real(W("Paramecium"))),
-  medidas: [
-    med("forma de zapatilla, cubierto de unos 5 000 cilios; los de la cola, más largos (de ahí «caudatum»)", real(W("Paramecium_caudatum"))),
-    med("dos vacuolas contráctiles en estrella sacan el agua que le entra", real(W("Paramecium"))),
-    med("un macronúcleo y un micronúcleo; se reproduce partiéndose en dos y se aparea por conjugación", real(W("Paramecium"))),
-    med("dispara tricocistos (filamentos) para defenderse de los depredadores", real("Harumoto y Miyake 1991, Journal of Experimental Zoology 260: 84–92")),
-  ],
-});
-
-/** XENOFIÓFORO (Syringammina fragilissima): una sola célula gigante que se construye una testa de granos del fondo, en tubos; sus seudópodos salen a tantear. */
-function esqueletoXenofioforo(): Hueso[] {
-  const hs: Hueso[] = [];
-  const add = blando((h) => void hs.push(h));
-  const segs = tronco(add, 3, 0.7, () => 0.9, () => 0.5, "testa", [0, 0.25, 0.35]);
-  add(pieza("cabeza", segs[0]!, "cabeza", 0, [0, 0, 0], [0, 0, 0.02], [0.6, 0.4, 0.06], "testa", { rango: CABEZA }));
-  // La abertura por donde salen los seudópodos (y entra lo que atrapan).
-  add(pieza("abertura", "cabeza", "mandibula", 0, [0, 0.15, 0.04], [0, 0, 0], [0.14, 0.04, 0.06], "plasma", { rango: BOCA }));
-  // Los tubos de la testa: un laberinto de granos pegados (aquí, tubos que salen por todos lados).
-  for (let k = 0; k < 14; k++) {
-    const a = k * 2.399963;
-    const g = segs[k % 3]!;
-    add(pieza(`tubo-${k}`, g, "adorno", 0, [Math.sin(a) * 0.35, 0.12 + 0.1 * Math.cos(k), Math.cos(a) * 0.1], [0, 0.08, 0], [0.12, 0.2, 0.12], k % 2 ? "testa" : "grano", { reposo: [Math.cos(a) * 0.6, a, Math.sin(a) * 0.6] }));
-  }
-  // Los seudópodos (granorreticulopodios), finos, que tantean el fondo.
-  for (let k = 0; k < 6; k++) {
-    const a = (2 * Math.PI * k) / 6;
-    const s: -1 | 1 = Math.sin(a) < 0 ? -1 : 1;
-    apendice(add, `seudopodo-${k}`, segs[1]!, "tentaculo", s, k, [Math.sin(a) * 0.42, -0.15, Math.cos(a) * 0.2], [0.6 * Math.cos(a), 0, -0.9 * Math.sin(a)], 4, 0.5, 0.025, "plasma", 0.15, 0.6);
-  }
-  return hs;
-}
-export const XENOFIOFORO = ficha({
-  id: "xenofioforo", nombre: "Xenofióforo", latin: "Syringammina fragilissima", maestro: true,
-  largo: dato(0.2, real(`${W("Syringammina")}: hasta 20 cm, una sola célula (de los mayores organismos unicelulares)`)),
-  esqueleto: esqueletoXenofioforo(),
-  paleta: { testa: 0xb8a888, grano: 0x9a8a6a, plasma: 0xe8c8a8 },
-  gestos: ANDA, pasoHz: 0.2,
-  marcha: dato("casi no se mueve: deja que sus seudópodos se arrastren por el fondo; sus parientes, los foraminíferos, se desplazan así muy despacio", supuesto(`${W("Xenophyophorea")}; la marcha de los foraminíferos (Bowser y Travis 2002, Journal of Foraminiferal Research 32: 440–447), en xenofióforos sin pruebas directas`)),
-  come: dato("atrapa con los seudópodos las partículas del fondo y las bacterias, y quizá cultiva bacterias en su testa", real(`Gooday et al. 1993, Deep-Sea Research I 40: 2131–2143; ${W("Xenophyophorea")}`)),
-  medidas: [
-    med("una sola célula de hasta 20 cm, con muchos núcleos, en el fondo del mar de Rockall (Escocia), a 500–1 900 m", real(W("Syringammina"))),
-    med("se construye la testa con granos de arena, espículas y conchas que elige y pega (aglutina)", real(W("Xenophyophorea"))),
-    med("en sus testas viven otros animales: son refugio de isópodos, gusanos y estrellas frágiles", real("Levin 1991, American Zoologist 31: 886–900")),
-    med("acumulan en su interior partículas de bario (barita)", real(W("Xenophyophorea"))),
   ],
 });
 
@@ -318,104 +171,6 @@ export const NAUTILO = ficha({
     med("unos 90 tentáculos sin ventosas, en dos coronas; ojos de agujero, sin lente (como una cámara oscura)", real(W("Nautilus"))),
     med("vive 20 años o más y crece despacio; su linaje casi no ha cambiado en ~500 millones de años", real(W("Nautilus"))),
     med("recuerda dónde encontró comida durante horas (memoria a corto y largo plazo)", real("Crook y Basil 2008, Journal of Experimental Biology 211: 1992–1998")),
-  ],
-});
-
-/** SIFONÓFORO (Nanomia bijuga): una colonia de zooides en un tallo: el flotador delante, los nectóforos que impulsan y los gastrozooides con sus tentáculos de pesca. */
-function esqueletoSifonoforo(): Hueso[] {
-  const hs: Hueso[] = [];
-  const add = blando((h) => void hs.push(h));
-  const segs = tronco(add, 8, 0.86, () => 0.03, () => 0.03, "tallo", [0, 0.4, 0.45]);
-  add(pieza("cabeza", segs[0]!, "cabeza", 0, [0, 0, 0], [0, 0, 0.04], [0.04, 0.05, 0.08], "flotador", { rango: CABEZA }));
-  add(pieza("neumatoforo", "cabeza", "adorno", 0, [0, 0.01, 0.06], [0, 0, 0.02], [0.05, 0.05, 0.05], "luz"));
-  // El nectosoma: los nectóforos (campanas que impulsan) en dos filas.
-  for (let k = 0; k < 3; k++) for (const s of LADOS) add(pieza(`nectoforo-${k}-${LADO(s)}`, segs[k]!, "membrana", s, [s * 0.04, 0, 0], [s * 0.03, 0, 0], [0.07, 0.06, 0.08], "campana", { translucido: true, rango: ALETA }));
-  // El sifosoma: gastrozooides (bocas que comen) y sus tentáculos colgando.
-  for (let k = 3; k < 8; k++) {
-    add(pieza(`gastrozooide-${k}`, segs[k]!, k === 4 ? "mandibula" : "adorno", 0, [0, -0.03, 0], [0, -0.025, 0], [0.025, 0.05, 0.025], "boca", k === 4 ? { rango: BOCA } : {}));
-    apendice(add, `tentaculo-${k}`, segs[k]!, "tentaculo", 0, k, [0, -0.04, 0], [0.1, 0, 0], 4, 0.4, 0.008, "tentaculo", 0.05, 0.4);
-    add(pieza(`bractea-${k}`, segs[k]!, "adorno", 0, [0, 0.025, 0], [0, 0.01, 0], [0.05, 0.02, 0.05], "campana", { translucido: true }));
-  }
-  return hs;
-}
-export const SIFONOFORO = ficha({
-  id: "sifonoforo", nombre: "Sifonóforo", latin: "Nanomia bijuga", maestro: true,
-  largo: dato(0.8, real(`${W("Nanomia_bijuga")}: la colonia, hasta ~80 cm`)),
-  esqueleto: esqueletoSifonoforo(),
-  paleta: { tallo: 0xf0d0c0, flotador: 0xe89a7a, luz: 0xff8a5a, campana: 0xd8f0ff, boca: 0xf0a080, tentaculo: 0xf8c0b0 },
-  gestos: NADA, pasoHz: 0.8,
-  marcha: dato("nada a chorro: sus nectóforos se contraen por turnos o a la vez, y gira cambiando cuál empuja", real("Costello et al. 2015, Nature Communications 6: 8158 (la propulsión de Nanomia)")),
-  come: dato("pesca con los tentáculos de sus gastrozooides, que cuelgan como una red, y comparte lo que come por el tallo", real(`Dunn 2009, «Siphonophores», Current Biology 19: R233–R234; ${W("Siphonophorae")}`)),
-  medidas: [
-    med("una colonia de zooides especializados (los que flotan, los que nadan, los que comen, los que se reproducen) que nacen de un solo embrión", real("Dunn 2009, Current Biology 19: R233–R234")),
-    med("el neumatóforo, un flotador de gas, va delante; detrás, el nectosoma y el sifosoma", real(W("Nanomia_bijuga"))),
-    med("migra cada día cientos de metros, de la profundidad a la superficie de noche", real(W("Nanomia_bijuga"))),
-    med("un pariente, Praya dubia, pasa de 40 m: de los animales más largos", real(W("Praya_dubia"))),
-  ],
-});
-
-/** CANGREJO YETI (Kiwa hirsuta): ciego, con las pinzas y las patas cubiertas de pelos (setas) llenos de bacterias. */
-function esqueletoKiwa(): Hueso[] {
-  const hs: Hueso[] = [];
-  const add = (h: Hueso): void => void hs.push(h);
-  const segs = crustaceo(add, { ancho: 0.34, alto: 0.16, abdomen: 3, patas: 3, pata: 0.4, antena: 0.2 });
-  for (const s of LADOS) {
-    // Las pinzas (quelípedos), largas y peludas, que agita sobre la fuente para cultivar sus bacterias.
-    const fin = apendice(add, `quelipedo-${LADO(s)}`, segs[0]!, "falsa-pata", s, 9, [s * 0.16, -0.02, 0.05], [-1.2, 0, s * 0.9], 3, 0.6, 0.05, "patas", 0.25, 0.2);
-    for (let i = 0; i < 3; i++) for (const k of [0, 1]) add(pieza(`setas-${LADO(s)}-${i}-${k}`, `quelipedo-${LADO(s)}-${i}`, "adorno", s, [0, -0.06 - 0.06 * k, 0.03], [0, 0, 0.03], [0.06, 0.06, 0.06], "setas"));
-    add(pieza(`dedo-${LADO(s)}`, fin, "garra", s, [0, -0.2, 0], [0, -0.04, 0], [0.03, 0.08, 0.02], "patas"));
-    // Sin ojos de verdad: dos manchas sin pigmento.
-    add(pieza(`ojo-${LADO(s)}`, "cabeza", "ojo", s, [s * 0.05, 0.04, 0.07], [0, 0, 0], [0.025, 0.02, 0.02], "ciego"));
-  }
-  return hs;
-}
-export const KIWA = ficha({
-  id: "kiwa", nombre: "Cangrejo yeti", latin: "Kiwa hirsuta", maestro: true,
-  largo: dato(0.15, real(`${W("Kiwa_hirsuta")}: ~15 cm`)),
-  esqueleto: esqueletoKiwa(),
-  paleta: { caparazon: 0xf0ece0, patas: 0xe8e2d0, setas: 0xf8f0c8, ciego: 0xd8d0c0 },
-  gestos: ANDA, pasoHz: 0.5,
-  marcha: dato("anda despacio por las chimeneas y las fuentes frías del fondo, agarrado a la roca", real(W("Kiwa_hirsuta"))),
-  come: dato("cultiva bacterias en los pelos de sus pinzas: las agita sobre el agua de la fuente (rica en sulfuro y metano) y luego se las come con las piezas de la boca", real("Thurber, Jones y Schnabel 2011, PLoS ONE 6: e26243 (Kiwa puravida agita las pinzas); Goffredi et al. 2008, Environmental Microbiology 10: 2623–2634 (las bacterias de Kiwa hirsuta)")),
-  medidas: [
-    med("descubierto en 2005 a 2 200 m, en la dorsal del Pacífico, al sur de la isla de Pascua", real("Macpherson, Jones y Segonzac 2005, Zoosystema 27: 709–723")),
-    med("las pinzas y las patas cubiertas de setas largas como pelo (de ahí «yeti»)", real(W("Kiwa_hirsuta"))),
-    med("casi ciego: los ojos, reducidos y sin pigmento", real(W("Kiwa_hirsuta"))),
-    med("cuatro pares de patas, el primero con pinzas; el quinto, pequeño y escondido", real(W("Kiwa_(genus)"))),
-  ],
-});
-
-/** GUSANO DE TUBO GIGANTE (Riftia pachyptila): el tubo blanco, el penacho rojo (branquias con hemoglobina) y el obturáculo que cierra el tubo; sin boca ni intestino. */
-function esqueletoRiftia(): Hueso[] {
-  const hs: Hueso[] = [];
-  const add = (h: Hueso): void => void hs.push(h);
-  add({ id: "base", padre: null, rol: "segmento", lado: 0, en: [0, 0, 0], reposo: [0, 0, 0], centro: [0, 0.02, 0], tam: [0.06, 0.04, 0.06], color: "tubo" });
-  const col = tronco(add, 6, 0.82, () => 0.04, () => 0.04, "tubo", [0, 0.04, 0], true, "base");
-  const top = col.at(-1)!;
-  // El obturáculo: la pieza que tapa el tubo al encogerse (se abre y se cierra: aquí, su «boca»).
-  add(pieza("obturaculo", top, "mandibula", 0, [0, 0.14, 0], [0, 0.01, 0], [0.035, 0.02, 0.035], "carne", { rango: BOCA }));
-  // El penacho: láminas rojas que toman el sulfuro, el oxígeno y el CO₂ para las bacterias de dentro.
-  for (let k = 0; k < 8; k++) {
-    const a = (2 * Math.PI * k) / 8;
-    const s: -1 | 1 = Math.sin(a) < 0 ? -1 : 1;
-    apendice(add, `penacho-${k}`, top, "tentaculo", s, k, [Math.sin(a) * 0.02, 0.15, Math.cos(a) * 0.02], [Math.PI - 0.35 * Math.cos(a), 0, 0.35 * Math.sin(a)], 3, 0.16, 0.03, "penacho", -0.1, 0.4);
-  }
-  for (let j = 0; j < 6; j++) add(pieza(`anillo-${j}`, col[j]!, "adorno", 0, [0, 0.13, 0], [0, 0, 0], [0.05, 0.012, 0.05], "anillo"));
-  return hs;
-}
-export const RIFTIA = ficha({
-  id: "riftia", nombre: "Gusano de tubo gigante", latin: "Riftia pachyptila", maestro: true,
-  largo: dato(1.5, real(`${W("Riftia")}: el tubo, hasta 3 m; el gusano, de 1 a 1,5 m`)),
-  esqueleto: esqueletoRiftia(),
-  paleta: { tubo: 0xf4f0e6, anillo: 0xd8d2c4, carne: 0xe8c8b0, penacho: 0xd82a2a },
-  gestos: NADA, pasoHz: 0.3,
-  marcha: dato("de adulto no se mueve: vive en su tubo pegado a la roca de las fuentes; su larva nada y se asienta (y se infecta de las bacterias del agua)", real("Nussbaumer, Fisher y Bright 2006, Nature 441: 345–348")),
-  come: dato("no tiene boca ni intestino: el penacho toma sulfuro, oxígeno y CO₂, la sangre los lleva al trofosoma y allí sus bacterias fabrican la comida (quimiosíntesis)", real("Cavanaugh et al. 1981, Science 213: 340–342; " + W("Riftia"))),
-  medidas: [
-    med("descubierto en 1977 en las fuentes hidrotermales de las Galápagos, a ~2 500 m", real(W("Riftia"))),
-    med("crece hasta 85 cm al año: de los invertebrados que más deprisa crecen", real("Lutz et al. 1994, Nature 371: 663–664")),
-    med("su penacho es rojo por una hemoglobina que lleva oxígeno y sulfuro a la vez", real("Arp y Childress 1983, Science 219: 295–297")),
-    med("el trofosoma, un órgano lleno de bacterias, ocupa casi todo su cuerpo", real("Cavanaugh et al. 1981, Science 213: 340–342")),
   ],
 });
 
@@ -480,6 +235,208 @@ export const CELACANTO = ficha({
     med("vive unos 100 años y la gestación dura unos cinco: la más larga de los vertebrados", real("Mahé et al. 2021, Current Biology 31: 3621–3628")),
     med("de día descansa en cuevas a 150–250 m, en grupos; cada uno con sus manchas blancas, que lo distinguen", real("Fricke et al. 1991, Environmental Biology of Fishes 32: 287–300")),
     med("aletas lobuladas con huesos: pariente de los peces que salieron a tierra", real(W("Coelacanth"))),
+  ],
+});
+
+// ═══════════════════════════ T75 (D94): LOS QUE VENCEN A LA MUERTE ═══════════════════════════
+
+/** MEDUSA INMORTAL (Turritopsis dohrnii): una campana transparente más alta que ancha, el estómago (manubrio) rojo dentro y unos 80 tentáculos finos en el borde. */
+function esqueletoTurritopsis(): Hueso[] {
+  const hs: Hueso[] = [];
+  const add = blando((h) => void hs.push(h));
+  add({ id: "campana", padre: null, rol: "segmento", lado: 0, en: [0, 0.5, 0], reposo: [0, 0, 0], centro: [0, 0.1, 0], tam: [0.8, 0.5, 0.8], color: "campana", rango: R([-0.2, -0.2, -0.2], [0.2, 0.2, 0.2]) });
+  add(pieza("cupula", "campana", "cabeza", 0, [0, 0.2, 0], [0, 0.06, 0], [0.6, 0.24, 0.6], "campana", { rango: CABEZA }));
+  // El manubrio: el estómago rojo que se ve a través de la campana; su boca se abre al comer.
+  add(pieza("estomago", "campana", "adorno", 0, [0, 0.12, 0], [0, 0, 0], [0.3, 0.32, 0.3], "estomago"));
+  add(pieza("manubrio", "campana", "mandibula", 0, [0, -0.12, 0], [0, -0.1, 0], [0.22, 0.24, 0.22], "estomago", { rango: BOCA }));
+  // Los tentáculos del borde (unos 80 en la adulta; aquí 16), con sus bulbos.
+  for (let k = 0; k < 16; k++) {
+    const a = (2 * Math.PI * k) / 16;
+    const s: -1 | 1 = Math.sin(a) < 0 ? -1 : 1;
+    add(pieza(`bulbo-${k}`, "campana", "adorno", s, [Math.sin(a) * 0.4, -0.14, Math.cos(a) * 0.4], [0, 0, 0], [0.05, 0.05, 0.05], "bulbo"));
+    apendice(add, `tentaculo-${k}`, "campana", "tentaculo", s, k, [Math.sin(a) * 0.4, -0.15, Math.cos(a) * 0.4], [0.2 * Math.cos(a), 0, -0.2 * Math.sin(a)], 3, 0.6, 0.012, "tentaculo", 0.05, 0.5);
+  }
+  return hs;
+}
+export const TURRITOPSIS = ficha({
+  id: "turritopsis", nombre: "Medusa inmortal", latin: "Turritopsis dohrnii", maestro: true,
+  largo: dato(0.0045, real(`${W("Turritopsis_dohrnii")}: la campana, ~4,5 mm de diámetro, algo más alta que ancha`)),
+  esqueleto: esqueletoTurritopsis(),
+  paleta: { campana: 0xd8eef4, estomago: 0xd8302a, bulbo: 0xe86a3a, tentaculo: 0xf0e8e0 },
+  gestos: NADA, pasoHz: 0.8,
+  marcha: dato("nada latiendo la campana; entre latido y latido se deja caer con los tentáculos abiertos", real(W("Turritopsis_dohrnii"))),
+  come: dato("atrapa plancton (huevos de peces, larvas pequeñas, copépodos) con los tentáculos y lo lleva al manubrio", real(W("Turritopsis_dohrnii"))),
+  medidas: [
+    med("herida, hambrienta o vieja, no muere: se hunde, se encoge en un quiste y vuelve a ser pólipo (la fase joven), que da medusas nuevas", real("Piraino et al. 1996, Biological Bulletin 190: 302–312")),
+    med("sus células cambian de tipo (transdiferenciación): las de la medusa se hacen las del pólipo", real("Piraino et al. 1996, Biological Bulletin 190: 302–312")),
+    med("sus genes de reparar el ADN y de proteger los telómeros, duplicados frente a los de su pariente mortal", real("Pascual-Torner et al. 2022, PNAS 119: e2118763119")),
+    med("el estómago rojo se ve a través de la campana transparente; la adulta tiene unos 80 tentáculos", real(W("Turritopsis_dohrnii"))),
+  ],
+});
+
+/** ESTRELLA DE MAR AZUL ESPINOSA (Coscinasterias tenuispina): un disco pequeño y siete brazos (de 6 a 12) de largos distintos, porque se parte en dos y cada mitad rehace los suyos. */
+function esqueletoCoscinasterias(): Hueso[] {
+  const hs: Hueso[] = [];
+  const add = blando((h) => void hs.push(h));
+  add({ id: "disco", padre: null, rol: "segmento", lado: 0, en: [0, 0.04, 0], reposo: [0, 0, 0], centro: [0, 0, 0], tam: [0.18, 0.06, 0.18], color: "piel", rango: R([-0.15, -0.3, -0.15], [0.15, 0.3, 0.15]) });
+  add(pieza("cabeza", "disco", "cabeza", 0, [0, 0.03, 0], [0, 0.01, 0], [0.1, 0.03, 0.1], "piel", { rango: CABEZA }));
+  // La boca, abajo en el centro: saca el estómago para digerir fuera a su presa.
+  add(pieza("boca", "disco", "mandibula", 0, [0, -0.03, 0], [0, -0.01, 0], [0.06, 0.02, 0.06], "boca", { rango: BOCA }));
+  add(pieza("madreporita", "disco", "adorno", 0, [0.04, 0.035, -0.02], [0, 0, 0], [0.025, 0.01, 0.025], "mancha"));
+  // Siete brazos: cuatro largos y tres que vuelven a crecer tras la última división (Crozier 1920).
+  const largos = [0.42, 0.4, 0.41, 0.43, 0.2, 0.16, 0.22];
+  largos.forEach((l, k) => {
+    const a = (2 * Math.PI * k) / largos.length;
+    const s: -1 | 1 = Math.sin(a) < 0 ? -1 : 1;
+    // Cada brazo: tendido hacia fuera (de y abajo a horizontal), sobre sus pies ambulacrales.
+    const punta = apendice(add, `brazo-${k}`, "disco", "falsa-pata", s, k, [Math.sin(a) * 0.08, 0, Math.cos(a) * 0.08], [Math.PI / 2 * Math.cos(a), 0, -Math.PI / 2 * Math.sin(a)], 4, l, 0.07, "piel", 0, 0.6);
+    add(pieza(`ojo-${k}`, punta, "ojo", s, [0, -l / 4, 0], [0, 0, 0], [0.015, 0.015, 0.015], "ojo"));
+    for (let i = 0; i < 4; i++) add(pieza(`espinas-${k}-${i}`, `brazo-${k}-${i}`, "espina", s, [0, -l / 8, 0.03], [0, 0, 0.008], [0.012, 0.012, 0.02], "espina"));
+  });
+  return hs;
+}
+export const COSCINASTERIAS = ficha({
+  id: "coscinasterias", nombre: "Estrella de mar que se divide", latin: "Coscinasterias tenuispina", maestro: true,
+  largo: dato(0.2, real(`${W("Coscinasterias_tenuispina")}: hasta ~20 cm de diámetro`)),
+  esqueleto: esqueletoCoscinasterias(),
+  paleta: { piel: 0xc8c8d8, boca: 0x8a6a7a, mancha: 0xd8a040, espina: 0xece8f0, ojo: 0xd02a2a },
+  gestos: ANDA, pasoHz: 0.4,
+  marcha: dato("anda despacio por el fondo sobre cientos de pies ambulacrales, con un brazo delante que tantea; en la punta de cada brazo, una mancha ocular", real(W("Starfish"))),
+  come: dato("caza otros equinodermos y almejas: los abre y saca el estómago por la boca para digerirlos fuera del cuerpo", real(`${W("Coscinasterias_tenuispina")}; ${W("Starfish")}`)),
+  medidas: [
+    med("se reproduce partiéndose en dos (fisión): el disco se rasga y cada mitad rehace los brazos que le faltan, sobre todo en verano", real("Crozier 1920, Biological Bulletin 39: 116–129")),
+    med("en Río de Janeiro casi todas son machos y se dividen todo el año: viven de clonarse", real("Alves, Pereira y Ventura 2002, Marine Biology 140: 95–101")),
+    med("de 6 a 12 brazos, casi siempre siete y de largos distintos (los que vuelven a crecer)", real(W("Coscinasterias_tenuispina"))),
+    med("de color crema azulado con manchas pardas; del intermareal a unos 50 m, bajo piedras y algas", real(W("Coscinasterias_tenuispina"))),
+  ],
+});
+
+/** TIBURÓN DE GROENLANDIA (Somniosus microcephalus): grande y pesado, la cabeza corta y redonda, aletas pequeñas, gris pardo; un copépodo colgado de cada ojo. */
+function esqueletoSomniosus(): Hueso[] {
+  const hs: Hueso[] = [];
+  const add = (h: Hueso): void => void hs.push(h);
+  pez(add, { n: 8, tronco: 0.78, ancho: 0.14, alto: 0.15, cabeza: [0.13, 0.12, 0.14], ojo: 0.02, boca: 0.08, cola: [0.015, 0.13, 0.12] });
+  for (const s of LADOS) add(pieza(`copepodo-${LADO(s)}`, `ojo-${LADO(s)}`, "adorno", s, [s * 0.008, 0, 0.01], [0, 0, 0.015], [0.006, 0.006, 0.03], "copepodo"));
+  add(pieza("lobulo-superior", "aleta-caudal", "adorno", 0, [0, 0.03, -0.06], [0, 0.02, -0.05], [0.012, 0.03, 0.1], "piel", { reposo: [-0.25, 0, 0] }));
+  return hs;
+}
+export const SOMNIOSUS = ficha({
+  id: "somniosus", nombre: "Tiburón de Groenlandia", latin: "Somniosus microcephalus", maestro: true,
+  largo: dato(6.4, real(`${W("Greenland_shark")}: de 2,4 a 4,8 m, hasta 6,4 m`)),
+  esqueleto: esqueletoSomniosus(),
+  paleta: { piel: 0x5a5a58, aleta: 0x4a4a48, ojo: 0x9ab0b8, copepodo: 0xe8e0c0 },
+  gestos: NADA, pasoHz: 0.15,
+  marcha: dato("el pez más lento que se ha medido: nada a ~0,34 m/s, con un coletazo cada siete segundos, en agua de −1 a 10 °C", real("Watanabe et al. 2012, Journal of Experimental Marine Biology and Ecology 426: 5–11")),
+  come: dato("peces (bacalaos, rayas, anguilas), focas y carroña de ballenas y renos que caen al mar; caza despacio, quizá a presas dormidas", real(W("Greenland_shark"))),
+  medidas: [
+    med("el vertebrado más longevo que se conoce: 392 ± 120 años según el carbono 14 del cristalino de sus ojos; al menos 272", real("Nielsen et al. 2016, Science 353: 702–704")),
+    med("madura hacia los 150 años y crece ~1 cm al año", real("Nielsen et al. 2016, Science 353: 702–704")),
+    med("muchos llevan colgado de la córnea un copépodo, Ommatokoita elongata", real(W("Greenland_shark"))),
+    med("vive hasta 2 200 m, en el Atlántico Norte y el Ártico", real(W("Greenland_shark"))),
+  ],
+});
+
+/** ESPONJA DE VIDRIO GIGANTE (Monorhaphis chuni): una sola espícula de sílice de hasta 3 m clavada en el fondo, con el cuerpo blando de la esponja abrazándola. */
+function esqueletoMonorhaphis(): Hueso[] {
+  const hs: Hueso[] = [];
+  const add = (h: Hueso): void => void hs.push(h);
+  add({ id: "base", padre: null, rol: "segmento", lado: 0, en: [0, 0, 0], reposo: [0, 0, 0], centro: [0, 0.01, 0], tam: [0.03, 0.02, 0.03], color: "vidrio" });
+  // La espícula gigante: crece hacia arriba (las capas de sílice, como anillos de árbol).
+  const col = tronco(add, 6, 0.9, () => 0.012, () => 0.012, "vidrio", [0, 0.02, 0], true, "base");
+  // El cuerpo blando: un manguito poroso en la parte alta de la espícula, con el ósculo arriba (por donde sale el agua).
+  for (let j = 3; j < 6; j++) add(pieza(`cuerpo-${j}`, col[j]!, "adorno", 0, [0, 0.075, 0], [0, 0, 0], [0.1 - 0.012 * (j - 3), 0.16, 0.1 - 0.012 * (j - 3)], "esponja"));
+  add(pieza("osculo", col[5]!, "mandibula", 0, [0, 0.15, 0], [0, 0.01, 0], [0.05, 0.02, 0.05], "esponja", { rango: BOCA }));
+  for (let k = 0; k < 6; k++) {
+    const a = (2 * Math.PI * k) / 6;
+    add(pieza(`poro-${k}`, col[4]!, "adorno", 0, [Math.sin(a) * 0.05, 0.08, Math.cos(a) * 0.05], [0, 0, 0], [0.012, 0.012, 0.012], "poro"));
+  }
+  return hs;
+}
+export const MONORHAPHIS = ficha({
+  id: "monorhaphis", nombre: "Esponja de vidrio gigante", latin: "Monorhaphis chuni", maestro: true,
+  largo: dato(3, real(`${W("Monorhaphis")}: la espícula basal, hasta ~3 m`)),
+  esqueleto: esqueletoMonorhaphis(),
+  paleta: { vidrio: 0xe8f4f0, esponja: 0xe0d0b0, poro: 0x8a7a5a },
+  gestos: NADA, pasoHz: 0.1,
+  marcha: dato("no se mueve: vive clavada en el fondo por su espícula; su larva nada antes de asentarse", real(W("Hexactinellid"))),
+  come: dato("filtra el agua por sus poros: bacterias y partículas de la nieve marina; el agua limpia sale por el ósculo de arriba", real(W("Hexactinellid"))),
+  medidas: [
+    med("el animal más viejo que se conoce: unos 11 000 años, contados en las capas de su espícula", real("Jochum et al. 2012, Chemical Geology 300–301: 143–151")),
+    med("otras cinco, de 6 000 a 18 000 años; su espícula crece ~0,14 mm cada mil años", real(`Jochum et al. 2017; ${W("Monorhaphis")}`)),
+    med("vive de 1 100 a 2 100 m en el Pacífico occidental", real(W("Monorhaphis"))),
+    med("el cuerpo blando, de unos decímetros, abraza la parte alta de la espícula", supuesto("nuestro, de las fotos del arrastre: el cuerpo es una fracción de la espícula")),
+  ],
+});
+
+/** ALMEJA DE ISLANDIA (Arctica islandica): dos valvas gruesas, pardas a negras, con anillos de crecimiento; el pie y dos sifones cortos. */
+function esqueletoArctica(): Hueso[] {
+  const hs: Hueso[] = [];
+  const add = (h: Hueso): void => void hs.push(h);
+  add({ id: "charnela", padre: null, rol: "segmento", lado: 0, en: [0, 0.4, 0], reposo: [0, 0, 0], centro: [0, -0.05, 0], tam: [0.1, 0.1, 0.5], color: "concha", rango: R([-0.1, -0.1, -0.1], [0.1, 0.1, 0.1]) });
+  // Las dos valvas, entreabiertas (los sifones asoman por detrás).
+  for (const s of LADOS) {
+    add(pieza(`valva-${LADO(s)}`, "charnela", "adorno", s, [s * 0.03, 0, 0], [s * 0.08, -0.28, 0], [0.16, 0.6, 0.9], "concha", { reposo: [0, 0, s * 0.06] }));
+    for (let i = 0; i < 4; i++) add(pieza(`anillo-${i}-${LADO(s)}`, `valva-${LADO(s)}`, "adorno", s, [s * 0.165, -0.2 - 0.12 * i, 0], [0, 0, 0], [0.01, 0.02, 0.85 - 0.12 * i], "anillo"));
+  }
+  add(pieza("cabeza", "charnela", "cabeza", 0, [0, -0.2, 0.3], [0, 0, 0], [0.1, 0.1, 0.1], "carne", { rango: CABEZA }));
+  apendice(add, "pie", "charnela", "falsa-pata", 0, 0, [0, -0.5, 0.2], [0.4, 0, 0], 2, 0.3, 0.12, "carne", 0.2, 0.3);
+  // Los sifones: el de entrada (por donde «come»: se abre y se cierra) y el de salida.
+  add(pieza("sifon-entrada", "charnela", "mandibula", 0, [0, -0.15, -0.42], [0, 0, -0.06], [0.07, 0.07, 0.14], "carne", { rango: BOCA }));
+  add(pieza("sifon-salida", "charnela", "sifon", 0, [0, -0.05, -0.42], [0, 0, -0.06], [0.07, 0.07, 0.14], "carne"));
+  return hs;
+}
+export const ARCTICA = ficha({
+  id: "arctica", nombre: "Almeja de Islandia", latin: "Arctica islandica", maestro: true,
+  largo: dato(0.12, real(`${W("Ocean_quahog")}: la concha, hasta ~12 cm`)),
+  esqueleto: esqueletoArctica(),
+  paleta: { concha: 0x3a2a1a, anillo: 0x5a4430, carne: 0xe8c8a0 },
+  gestos: ANDA, pasoHz: 0.2,
+  marcha: dato("vive enterrada en la arena o el fango con los sifones fuera; se mueve poco, empujando con el pie", real(W("Ocean_quahog"))),
+  come: dato("filtra el agua por el sifón de entrada: fitoplancton y la nieve marina", real(W("Ocean_quahog"))),
+  medidas: [
+    med("«Ming», la más vieja: 507 años, contados en los anillos de su concha (nació en 1499)", real("Butler et al. 2013, Palaeogeography, Palaeoclimatology, Palaeoecology 373: 141–151")),
+    med("se entierra y baja su metabolismo días enteros, casi sin oxígeno: así se cuida de los radicales libres", real("Strahl et al. 2011, Comparative Biochemistry and Physiology A 158: 513–519")),
+    med("sus anillos anuales guardan el clima del mar de cada año (esclerocronología)", real(W("Ocean_quahog"))),
+    med("del Atlántico Norte, de 4 a 480 m", real(W("Ocean_quahog"))),
+  ],
+});
+
+/** GUSANO DE TUBO DE LAS FILTRACIONES FRÍAS (Lamellibrachia luymesi): un tubo largo y fino, el penacho rojo arriba y las «raíces» del tubo hundidas en el sedimento. */
+function esqueletoLamellibrachia(): Hueso[] {
+  const hs: Hueso[] = [];
+  const add = (h: Hueso): void => void hs.push(h);
+  add({ id: "base", padre: null, rol: "segmento", lado: 0, en: [0, 0, 0], reposo: [0, 0, 0], centro: [0, 0.01, 0], tam: [0.03, 0.02, 0.03], color: "tubo" });
+  const col = tronco(add, 6, 0.85, () => 0.02, () => 0.02, "tubo", [0, 0.02, 0], true, "base");
+  const top = col.at(-1)!;
+  add(pieza("obturaculo", top, "mandibula", 0, [0, 0.14, 0], [0, 0.01, 0], [0.02, 0.012, 0.02], "carne", { rango: BOCA }));
+  // El penacho de láminas rojas (branquias con hemoglobina) que asoma del tubo.
+  for (let k = 0; k < 6; k++) {
+    const a = (2 * Math.PI * k) / 6;
+    const s: -1 | 1 = Math.sin(a) < 0 ? -1 : 1;
+    apendice(add, `penacho-${k}`, top, "tentaculo", s, k, [Math.sin(a) * 0.01, 0.15, Math.cos(a) * 0.01], [Math.PI - 0.25 * Math.cos(a), 0, 0.25 * Math.sin(a)], 3, 0.07, 0.014, "penacho", -0.1, 0.4);
+  }
+  // Las raíces: la parte de abajo del tubo, ramificada en el sedimento, por donde toma el sulfuro.
+  for (let k = 0; k < 4; k++) {
+    const a = (2 * Math.PI * k) / 4 + 0.4;
+    const s: -1 | 1 = Math.sin(a) < 0 ? -1 : 1;
+    add(pieza(`raiz-${k}`, "base", "adorno", s, [Math.sin(a) * 0.01, -0.01, Math.cos(a) * 0.01], [Math.sin(a) * 0.04, -0.02, Math.cos(a) * 0.04], [0.012, 0.012, 0.09], "tubo", { reposo: [0, a, 0] }));
+  }
+  for (let j = 0; j < 6; j++) add(pieza(`anillo-${j}`, col[j]!, "adorno", 0, [0, 0.13, 0], [0, 0, 0], [0.026, 0.008, 0.026], "anillo"));
+  return hs;
+}
+export const LAMELLIBRACHIA = ficha({
+  id: "lamellibrachia", nombre: "Gusano de tubo de las filtraciones frías", latin: "Lamellibrachia luymesi", maestro: true,
+  largo: dato(2, real(`${W("Lamellibrachia_luymesi")}: el tubo, de 2 m o más`)),
+  esqueleto: esqueletoLamellibrachia(),
+  paleta: { tubo: 0xd8cfb8, anillo: 0xb8ae96, carne: 0xe8c8b0, penacho: 0xc8222a },
+  gestos: NADA, pasoHz: 0.25,
+  marcha: dato("de adulto no se mueve: vive en matas de cientos sobre las filtraciones de metano del golfo de México, a 500–800 m", real(W("Lamellibrachia_luymesi"))),
+  come: dato("sin boca ni intestino: sus bacterias fabrican la comida con el sulfuro que toma por las «raíces» del tubo, en el sedimento", real("Cordes et al. 2005, PLoS Biology 3: e77; Freytag et al. 2001, PNAS 98: 13408–13413")),
+  medidas: [
+    med("crece tan despacio que los de 2 m tienen de 170 a 250 años: de los invertebrados más longevos", real("Bergquist, Williams y Fisher 2000, Nature 403: 499–500")),
+    med("su pariente Escarpia laminata pasa de los 300 años", real("Durkin, Fisher y Cordes 2017, The Science of Nature 104: 63")),
+    med("devuelve el sulfato al sedimento por las raíces, y las bacterias de allí lo vuelven sulfuro: se cultiva su comida", real("Cordes et al. 2005, PLoS Biology 3: e77")),
+    med("el penacho rojo lleva una hemoglobina que carga oxígeno y sulfuro a la vez", real(W("Lamellibrachia_luymesi"))),
   ],
 });
 
@@ -684,6 +641,6 @@ export const TIBURON_DUENDE = ficha({
 });
 
 /** Los maestros nuevos del 2, en su orden de la lista (`aerial-sanctuary/data/maestros.ts`). */
-export const MAESTROS_S2_MAS: readonly Morfologia[] = [ANOMALOCARIS, OPABINIA, ROTIFERO, PARAMECIO, XENOFIOFORO, NAUTILO, SIFONOFORO, KIWA, RIFTIA, LIMULUS, CELACANTO];
+export const MAESTROS_S2_MAS: readonly Morfologia[] = [TURRITOPSIS, COSCINASTERIAS, ROTIFERO, SOMNIOSUS, MONORHAPHIS, ARCTICA, LAMELLIBRACHIA, NAUTILO, LIMULUS, CELACANTO];
 /** La fauna abisal nueva (la cadena alimenticia: application/fauna-abisal.ts). */
 export const FAUNA_S2_MAS: readonly Morfologia[] = [GAMBA, CERDITO_DE_MAR, PEZ_LINTERNA, ATOLLA, PEZ_VIBORA, PULPO_DUMBO, TIBURON_DUENDE];

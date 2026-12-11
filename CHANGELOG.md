@@ -5,6 +5,9 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **Santuario 1 al doble y la cobra (T70, D82, D83)**: animales y plantas de fuera dos veces más grandes; la tierra
+  crece hasta ocupar lo que los casquetes y los icebergs juntos, y el anillo se abre 70 m; la anaconda baila como una
+  cobra al asomar la cabeza en el globo. [santuario1.md](docs/design/santuario1.md)
 - **Los maestros del santuario 1 y el cerdo que nace en el globo (T69, D80, D81)**: la bolsa del cerdo cuelga en el
   centro del globo de agua y se ven sus fases (día a día en el HUD); al nacer baja nadando al mar y va a su robledal.
   14 maestros, uno de cada especie explotada por su carne, su piel o en experimentos (gallina, vaca, oveja, cabra,

@@ -688,7 +688,11 @@ function place(b: Built, id: string, x: number, y: number, z: number, rot: numbe
   }
   if (r.oculto) return;
   const d = model(id);
-  const sc = r.escala ?? 1;
+  // D82: outside (no building, no floor, not a water trunk), animals and living flora at the outdoor scale.
+  const fuera = !where.edificio && !where.piso && !area.endsWith(":tronco");
+  const f = b.o.fuera;
+  const k = !fuera || !f ? 1 : d.category === "animal" ? Math.max(1, Math.min(f.animales ?? 1, (f.animalMaxM ?? Infinity) / Math.max(d.size.z * (r.escala ?? 1), 0.01))) : f.floraModelos?.includes(id) ? (f.flora ?? 1) : 1;
+  const sc = (r.escala ?? 1) * k;
   b.instances.push({ model: id, x, y, z, rot, area, ...(name ? { name } : {}), ...(plan !== 1 ? { plan } : {}), ...(sc !== 1 ? { scale: sc } : {}), ...(r.color !== undefined ? { tint: r.color } : {}) });
   if (d.decks) b.floors.push(...decksOf(d, x, y, z, rot, area, plan * sc));
   if (!solid || d.size.y * sc <= 0.3 || d.shape === "figura") return;

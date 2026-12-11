@@ -11,7 +11,7 @@ describe("categorías y ámbito de las áreas del santuario 1", () => {
     expect(areaCategory({ id: "hielo:Norte" })).toBe("Casquetes");
   });
   it("el casquete de un punto", () => {
-    expect(capAt(5, 95)).toBe("Norte");
+    expect(capAt(-10, 300)).toBe("Norte");
     expect(capAt(-168, -168)).toBe("Isla");
     expect(CAPS).toContain("Centro");
   });

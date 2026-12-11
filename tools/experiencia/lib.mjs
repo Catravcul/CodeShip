@@ -100,7 +100,7 @@ export class Journey {
     const { outDir, mobile = true, throttle = Number(process.env.EXPERIENCIA_CPU ?? 4) } = this.opts;
     this.dir = outDir;
     mkdirSync(outDir, { recursive: true });
-    this.browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
+    this.browser = await chromium.launch({ ...(process.env.EXPERIENCIA_CHROME ? { executablePath: process.env.EXPERIENCIA_CHROME } : {}), args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] });
     const ctx = await this.browser.newContext(mobile ? { ...devices["iPhone 13"], deviceScaleFactor: 1 } : { viewport: { width: 1280, height: 800 } });
     await ctx.addInitScript(SAMPLER);
     this.page = await ctx.newPage();

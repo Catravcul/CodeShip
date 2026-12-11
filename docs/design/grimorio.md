@@ -193,9 +193,42 @@ el grimorio magnate (el catálogo entero, enteros). **Las partidas guardadas** c
 pide por el id de antes (una prueba, un recorrido) lo encuentra. Pruebas: `grimorio.test.ts`, `hechizos.test.ts` («una
 partida con los 30 ids de antes carga con los 10 de ahora»).
 
-**El selector** (el del mando, `ui/spell-pad.ts`): «Rastrear», «Impulso», «Cuidar» y «Elemental» lo abren como el Cambio
+**El selector** (hasta T82; desde T82, botones y ranges: §Opciones y ranges) (el del mando, `ui/spell-pad.ts`): «Rastrear», «Impulso», «Cuidar» y «Elemental» lo abren como el Cambio
 de forma; cada opción con su icono (el del hechizo que era) y su nota bajo el nombre («animales · 30 m», «anda ×1,6»,
 «40 m»); la última elegida, marcada. En el duelo, elegir una la lanza en el duelo.
+
+## Opciones y ranges (T82, D107)
+
+Berón (2026-12-11 18:19): «varios hechizos son versiones más potentes de otros… simplifícalos a UN hechizo con
+personalización: un botón por opción, uno que selecciona todas y hace toggle, uno de ejecución y, arriba de todos los
+botones, un range de extremo a extremo para la intensidad (sustituye a los botones +/− tipo marchas)». Puro en
+`magia/domain/ajustes.ts` (`ajustes.test.ts`): `ajustesDe(h, maneras que sabe, especies de la escena)` da sus botones y
+sus ranges; la `Eleccion` (marcadas y valores) se cambia con `marcar`, `alternarTodas` y `fijarPosicion`; `efectoDe` la
+convierte en su efecto, que **escala de verdad** con el valor.
+
+| Hechizo | Botones (opciones) | Ranges (arriba) | Lo que escala |
+| --- | --- | --- | --- |
+| **Rastrear** | Personas y **una por especie de animal de la escena** (sin animales, «Animales»); «Todas» | Alcance, 10 m → lo aprendido (2 km entero), logarítmico | el radio del haz y a quién marca (`revelar.filtro`, `claseDe`) |
+| **Impulso** | Correr, Nadar; «Todas» | Velocidad, ×1,1 → lo aprendido (×1,8 andando, ×2 nadando) | el paso y el nado durante 20 s (cada uno hasta su máximo) |
+| **Cuidar** | Calma (estrés), Compañía (soledad), Salud (forma física); «Todas» | Intensidad, 10–100 % | cuánto baja o sube cada una (`cuidarCuerpo`) |
+| **Nutrir** (nuevo) | — | Intensidad, 10–100 % (de un día de comida) | la saciedad (hasta 120 %; bien comida, la magia se recupera al doble) |
+| **Elemental** | Fuego, Agua, Aire, Tierra (los que sabe); «Todas» las lanza a la vez en abanico | Intensidad ×0,5–×2 y Alcance 10–90 m | el tamaño de la esfera (al volar, abierta y lo que cae) y hasta dónde vuela (`escalarElemental`) |
+| **Talla** | Humana (la cancela), Insecto, Gigante, Colosal (mueven el range) | Talla, **cualquier alto** de 7 cm a 28 m, logarítmico | el alto exacto (`altoDeTalla`: «1.4» en metros) |
+
+- **Los límites salen de lo aprendido**: cada especie sigue enseñando su manera («rastrear:bigotes»), que ya no es un
+  botón suelto: abre los botones de lo que marca y sube el máximo del range (la morsa: animales hasta 30 m). Quien lo sabe
+  entero (la abeja hechicera, el grimorio magnate) llega a todo. **Partidas guardadas**: los ids de siempre (los de
+  antes y «rastrear:eco») siguen valiendo, solo cambian lo que abren.
+- **El mando** (`ui/spell-pad.ts`, [menu-arbol.md](menu-arbol.md)): en los casilleros fijos, «Volver», el botón de
+  ejecución (con su enfriamiento), «Todas» y una por opción; los ranges, encima de todos los casilleros, de extremo a
+  extremo (`.hz-rangos`). Mover un range no redibuja (el dedo no pierde el botón). Lanzar no cierra el nivel.
+- Revisados los demás: Volar, Seis manos, el rumbo, el aire y el Cambio de forma no tienen versiones (este último sigue
+  con su selector de formas en grupos). **Pendiente**: que el coste suba con la intensidad (hoy, el del hechizo).
+
+![Rastrear en el iPhone 13: el alcance arriba, Personas y una por especie de Galápagos, Todas y Rastrear](../screenshots/t82-rastrear.png)
+![Talla con su range: 87 cm, libres; las tallas fijas mueven el range](../screenshots/t82-talla.png)
+![Elemental con intensidad ×2 y alcance: las cuatro esferas a la vez](../screenshots/t82-elemental.png)
+![Nutrir al 100 %: la saciedad de 77 % a 120 %](../screenshots/t82-nutrir.png)
 
 ## La energía mágica, visible (T56, D54)
 

@@ -99,3 +99,20 @@ describe("VID-20 ritmo de los días: el hambre vuelve dos veces por día de a bo
     expect(onsetsPerDay(10, () => 190)).toBeGreaterThan(8);
   });
 });
+
+describe("T82 (D107): la magia llena el cuerpo tanto como dice su range", () => {
+  it("calm, strengthen y nourish mueven el estrés, la forma y la saciedad en esa cantidad", () => {
+    const c = new CrewMember("A");
+    c.tick(1);
+    const s = c.stress;
+    c.calm(0.1);
+    expect(c.stress).toBeCloseTo(s - 0.1);
+    const f = c.fitness;
+    c.strengthen(0.2);
+    expect(c.fitness).toBeCloseTo(Math.min(1, f + 0.2));
+    c.nourish(0.5);
+    expect(c.satiety).toBeCloseTo(0.5);
+    c.nourish(5);
+    expect(c.satiety).toBe(1.2);
+  });
+});

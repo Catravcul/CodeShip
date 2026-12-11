@@ -55,8 +55,8 @@ export class ElementalesVista {
    * agua y lo sólido), se abre en lo primero que toca y lo que cae se queda sobre el suelo o el agua; con `grimorio`,
    * si lo conoce, está frío y le queda energía (y lo paga). Si no, nada.
    */
-  lanzar(quien: Lanzador, e: Elemento, o: { readonly mar?: Mar; readonly grimorio?: Grimorio } = {}): LanzaElemental {
-    const vivo = new ElementalVivo(quien, e, o.mar);
+  lanzar(quien: Lanzador, e: Elemento, o: { readonly mar?: Mar; readonly grimorio?: Grimorio; readonly ajuste?: { readonly intensidad?: number; readonly alcanceM?: number } } = {}): LanzaElemental {
+    const vivo = new ElementalVivo(quien, e, o.mar, o.ajuste);
     if (o.grimorio) {
       const r = o.grimorio.lanzar(vivo.def.hechizo);
       if (!r.ok) return r;

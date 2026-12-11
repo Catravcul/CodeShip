@@ -81,7 +81,18 @@ async function cast(j, name, opcion) {
   // T66: the catalogue that holds it.
   await abrirCon(j, name);
   let ok = await j.tap(spell(name), `Hechizo «${name}»`);
-  if (ok && opcion) ok = await j.tap(`.switch-pad .hz-op[data-v="${opcion}"]`, `${name}: ${opcion}`);
+  // T82 (D107): a spell with options and ranges (Talla, Rastrear, Impulso, Cuidar, Elemental): only that option marked
+  // («Todas» off first), then its run button.
+  const ajustes = () => p.evaluate(() => !!document.querySelector('.switch-pad .hz[data-nivel="ajustes"]'));
+  if (ok && opcion && (await ajustes())) {
+    if (await p.evaluate(() => !!document.querySelector(".switch-pad .hz-todas"))) {
+      if (!(await p.evaluate(() => !!document.querySelector(".switch-pad .hz-todas.on")))) await j.tap(".switch-pad .hz-todas", "Todas");
+      await j.tap(".switch-pad .hz-todas", "Todas: ninguna");
+    }
+    ok = await j.tap(`.switch-pad .hz-aj[data-v="${opcion}"]`, `${name}: ${opcion}`);
+    if (ok && opcion !== "humana") ok = await j.tap(".switch-pad .hz-ejecutar", `${name}: ejecutar`);
+  } else if (ok && opcion) ok = await j.tap(`.switch-pad .hz-op[data-v="${opcion}"]`, `${name}: ${opcion}`);
+  else if (ok && (await ajustes())) ok = await j.tap(".switch-pad .hz-ejecutar", `${name}: ejecutar`);
   await p.waitForTimeout(150);
   const said = await p.evaluate(() => document.querySelector(".cab-toast")?.textContent ?? "");
   if (await p.evaluate(() => document.body.classList.contains("in-grimorio"))) await j.tap(".ap-toggle", "Mover");

@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **Hechizos con opciones y ranges, y Nutrir (T82, D106, D107)**: Rastrear, Impulso, Cuidar, Elemental y Talla ya no
+  enseñan una versión por especie: un botón por opción (cada especie de animal de la escena y Personas; Correr y Nadar;
+  Calma, Compañía y Salud; cada elemento; las tallas fijas), «Todas» (toggle), el de ejecución y, arriba, un range de
+  extremo a extremo: el alcance, la velocidad, cuánto llena, el tamaño y el alcance de las esferas, la talla a cualquier
+  alto (7 cm–28 m). Nuevo **Nutrir**, que sacia el hambre. Lo aprendido de cada especie pone el máximo del range. Al
+  paginar, los casilleros vacíos de la última página salen «sin asignar».
 - **La Isla de las alturas, de Galápagos (T81, D103)**: la flora y la fauna del santuario 3 fuera son ahora las de Santa
   Cruz, cada una con su ficha y fuente: tortugas gigantes, iguanas terrestres y marinas, lagartija de lava, pinzones,
   cucuves, piqueros de patas azules, fragatas y el gavilán como ápice; Opuntia, palo santo, Scalesia, Miconia, manglar,

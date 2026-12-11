@@ -13,23 +13,32 @@ import type { Elemento } from "./elementales";
 /** Lo que revela un hechizo de revelar: personas (los integrantes: humanos e insectos), animales o todos. */
 export type Revela = "personas" | "animales" | "seres";
 /** Lo que se cuida con un hechizo de cuidar (crew/domain/crew-member.ts): la calma, la compañía, la forma. */
-export type Cuida = "calma" | "compania" | "forma";
+export type Cuida = "calma" | "compania" | "forma" | "hambre";
 
 export type EfectoMundo =
-  /** Cambia la talla de quien lo lanza (domain/talla.ts). */
-  | { readonly tipo: "talla" }
-  /** Marca a los seres de `que` a menos de `radioM` durante `segundos`, y dice cuántos y el más cercano. */
-  | { readonly tipo: "revelar"; readonly que: Revela; readonly radioM: number; readonly segundos: number }
+  /** Cambia la talla de quien lo lanza (domain/talla.ts); T82 (D107): a `altoM` exactos, el valor de su range. */
+  | { readonly tipo: "talla"; readonly altoM?: number }
+  /**
+   * Marca a los seres de `que` a menos de `radioM` durante `segundos`, y dice cuántos y el más cercano. T82 (D107):
+   * `filtro`, solo los de esas clases (`claseDe`: «personas», «animal:Pingüino», o «animales», todos los animales).
+   */
+  | { readonly tipo: "revelar"; readonly que: Revela; readonly radioM: number; readonly segundos: number; readonly filtro?: readonly string[] }
   /** Mide el aire donde está (la presión y el oxígeno a su altura, `aireA`). */
   | { readonly tipo: "medir"; readonly que: "aire" }
   /** Enseña el rumbo y la distancia a su misión durante `segundos`. */
   | { readonly tipo: "rumbo"; readonly segundos: number }
-  /** Cuida su cuerpo: una necesidad (crew-member: descanso, compañía, ejercicio). */
-  | { readonly tipo: "cuidar"; readonly que: Cuida }
+  /**
+   * Cuida su cuerpo: una necesidad (crew-member: descanso, compañía, ejercicio; T82, el hambre: «Nutrir»). T82 (D107):
+   * `ques`, todas las que llena a la vez, y `cantidad` (0–1), cuánto llena cada una (domain/ajustes.ts `cuidarCuerpo`).
+   */
+  | { readonly tipo: "cuidar"; readonly que: Cuida; readonly ques?: readonly Cuida[]; readonly cantidad?: number }
   /** Su cuerpo, durante `segundos`: anda (`paso`) o nada (`nado`) más deprisa. */
   | { readonly tipo: "cuerpo"; readonly paso?: number; readonly nado?: number; readonly segundos: number }
-  /** Un elemental (domain/elementales.ts): en cualquier sitio (D38). */
-  | { readonly tipo: "elemental"; readonly elemento: Elemento }
+  /**
+   * Un elemental (domain/elementales.ts): en cualquier sitio (D38). T82 (D107): `elementos`, los que lanza a la vez;
+   * `intensidad`, su tamaño (×), y `alcanceM`, hasta dónde vuela (`escalarElemental`).
+   */
+  | { readonly tipo: "elemental"; readonly elemento: Elemento; readonly elementos?: readonly Elemento[]; readonly intensidad?: number; readonly alcanceM?: number }
   /** T45 (D35), T48 (D40): volar, sin cambio de gravedad: despegar, y otra vez, posarse (domain/vuelo.ts). */
   | { readonly tipo: "volar" }
   /** T44 (D7, D34): un insecto gigante toma la forma humana o la deshace; en quien ya es humana no cambia nada. */
@@ -115,13 +124,14 @@ export class EfectosActivos {
     return Math.max(1, ...this.activos.map((a) => (a.ef.tipo === "cuerpo" ? (a.ef.nado ?? 1) : 1)));
   }
 
-  /** Lo que revela ahora (el de mayor alcance de cada clase). */
-  get revela(): { readonly id: string; readonly que: Revela; readonly radioM: number }[] {
-    const out = new Map<Revela, { id: string; que: Revela; radioM: number }>();
+  /** Lo que revela ahora (el de mayor alcance de cada clase; T82: de cada filtro). */
+  get revela(): { readonly id: string; readonly que: Revela; readonly radioM: number; readonly filtro?: readonly string[] }[] {
+    const out = new Map<string, { id: string; que: Revela; radioM: number; filtro?: readonly string[] }>();
     for (const a of this.activos) {
       if (a.ef.tipo !== "revelar") continue;
-      const o = out.get(a.ef.que);
-      if (!o || a.ef.radioM > o.radioM) out.set(a.ef.que, { id: a.id, que: a.ef.que, radioM: a.ef.radioM });
+      const k = `${a.ef.que}|${a.ef.filtro?.join(",") ?? ""}`;
+      const o = out.get(k);
+      if (!o || a.ef.radioM > o.radioM) out.set(k, { id: a.id, que: a.ef.que, radioM: a.ef.radioM, ...(a.ef.filtro ? { filtro: a.ef.filtro } : {}) });
     }
     return [...out.values()];
   }
@@ -155,12 +165,21 @@ export interface Ser {
   readonly z: number;
   readonly nombre: string;
   readonly clase: "persona" | "animal";
+  /** T82: su especie (un animal), para el botón de Rastrear; sin ella, su nombre. */
+  readonly especie?: string;
 }
 
-/** Los seres de `que` a menos de `radioM` de `p` (en 3D), del más cercano al más lejano, con su distancia. */
-export function revelados<S extends Ser>(seres: readonly S[], p: { x: number; y: number; z: number }, que: Revela, radioM: number): (S & { readonly d: number })[] {
+/** T82 (D107): la clase de un ser para el filtro de Rastrear: «personas», o «animal:» y su especie. */
+export const claseDe = (s: Ser): string => (s.clase === "persona" ? "personas" : `animal:${s.especie ?? s.nombre}`);
+
+/**
+ * Los seres de `que` a menos de `radioM` de `p` (en 3D), del más cercano al más lejano, con su distancia. T82: con
+ * `filtro`, solo los de esas clases (`claseDe`; «animales», todos los animales).
+ */
+export function revelados<S extends Ser>(seres: readonly S[], p: { x: number; y: number; z: number }, que: Revela, radioM: number, filtro?: readonly string[]): (S & { readonly d: number })[] {
   return seres
     .filter((s) => que === "seres" || (que === "personas") === (s.clase === "persona"))
+    .filter((s) => !filtro || filtro.includes(claseDe(s)) || (s.clase === "animal" && filtro.includes("animales")))
     .map((s) => ({ ...s, d: Math.hypot(s.x - p.x, s.y - p.y, s.z - p.z) }))
     .filter((s) => s.d <= radioM)
     .sort((a, b) => a.d - b.d);

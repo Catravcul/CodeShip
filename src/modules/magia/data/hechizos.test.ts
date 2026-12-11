@@ -135,12 +135,12 @@ describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
     expect(HECHIZOS.filter((h) => h.estado).map((h) => h.id)).toEqual(["talla", "volar", "cambio-de-forma"]);
   });
 
-  it("el grimorio magnate los tiene todos (10 hoy, de los 30 de antes), enteros: con todas sus opciones", async () => {
+  it("el grimorio magnate los tiene todos (11 hoy, de los 30 de antes; T82: más «Nutrir»), enteros: con todas sus opciones", async () => {
     const { Grimorio } = await import("../domain/grimorio");
     const g = new Grimorio(HECHIZOS);
     g.magnate = true;
     expect(g.conocidos).toEqual([...HECHIZOS]);
-    expect(HECHIZOS.length).toBe(10);
+    expect(HECHIZOS.length).toBe(11);
     for (const h of HECHIZOS) expect(g.opcionesConocidas(h.id), h.id).toEqual(h.opciones ?? []);
   });
 });
@@ -155,7 +155,8 @@ describe("T56 (D53): el mínimo de hechizos: los que compartían base, fundidos 
     expect([...RASTREAR.opciones!, ...IMPULSO.opciones!, ...CUIDAR.opciones!].filter((o) => !o.antes)).toHaveLength(14 + 14);
     expect(ELEMENTAL.opciones).toHaveLength(4);
     expect(Object.keys(FUNDIDOS)).toHaveLength(24);
-    expect(HECHIZOS.length + Object.keys(FUNDIDOS).length - 4).toBe(30);
+    // T82: «Nutrir» es nuevo (no era uno de los 30).
+    expect(HECHIZOS.length - 1 + Object.keys(FUNDIDOS).length - 4).toBe(30);
     expect(FUNDIDOS["eco-de-orca"]).toBe("rastrear:eco");
     expect(FUNDIDOS["bigotes-de-morsa"]).toBe("rastrear:bigotes");
     expect(FUNDIDOS.fuego).toBe("elemental:fuego");
@@ -180,7 +181,7 @@ describe("T56 (D53): el mínimo de hechizos: los que compartían base, fundidos 
     const viejos = ["talla", "volar", "forma-humana", ...Object.keys(FUNDIDOS), "aire-de-las-cumbres", "rumbo-de-la-danza", "seis-manos"];
     expect(viejos).toHaveLength(30);
     const g = Grimorio.restore({ conocidos: viejos }, HECHIZOS);
-    expect(g.conocidos).toEqual([...HECHIZOS]);
+    expect(g.conocidos).toEqual(HECHIZOS.filter((h) => h.id !== "nutrir"));
     // Las de antes; las nuevas de los maestros del 1 (D81) no estaban.
     for (const h of HECHIZOS) expect(g.opcionesConocidas(h.id), h.id).toEqual((h.opciones ?? []).filter((o) => o.antes));
   });

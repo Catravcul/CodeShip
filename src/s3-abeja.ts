@@ -7,7 +7,7 @@ import { BEE_LIFE, advanceBee, beeLanded, nextBeeEggIn } from "@modules/aerial-s
 import { ritmoCine } from "@modules/cinematicas/domain/orbita";
 import { Cine } from "./ui/cinematica";
 import { HECHIZOS_ABEJA, NIVEL_ABEJA, TALLA_ABEJA_HUMANA, etapaAbeja, troncoDeReposo, vivaAbeja, type AbejaMiembro } from "@modules/aerial-sanctuary/domain/abeja-miembro";
-import { JornadaAbeja, areaDeAbeja, sitioAbejaEnPuesto, type EstadoAbeja } from "@modules/aerial-sanctuary/application/abeja-jornada";
+import { JornadaAbeja, areaDeAbeja, camaDeAbeja, comedorDeAbeja, sitioAbejaEnPuesto, type EstadoAbeja } from "@modules/aerial-sanctuary/application/abeja-jornada";
 import { diaDelReloj } from "@modules/aerial-sanctuary/application/rotacion";
 import type { SitioPuesto } from "@modules/aerial-sanctuary/application/maestros";
 import { sitioDePuesto } from "@modules/aerial-sanctuary/application/sitio-puesto";
@@ -101,6 +101,9 @@ export class S3Abeja {
       posts,
       puesto,
       area: (n, a) => areaDeAbeja(L, n, a),
+      // T77 (D98): duerme en su cama de la Residencia y come en el comedor, en su forma humana.
+      cama: (n) => camaDeAbeja(L, n),
+      comedor: (n) => comedorDeAbeja(L, n),
       ...(P.panal ? { rodeo: (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => rodeoPanal(P.panal!, a, b, 0.6 * largo) } : {}),
       // D59 (T60): straight through the floors' bubbles of air, in and out anywhere (round the black hole only).
       vuelo: (a, b) => caminoDeVuelo(a, b, obstaculosVuelo(L), L.hollow.recinto),

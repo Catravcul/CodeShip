@@ -1,5 +1,6 @@
 import type { S3Layout } from "../data/layout";
 import { shortestWay } from "../domain/route";
+import { floorWay } from "../domain/floor-way";
 import { TALLA_PUESTO } from "../data/maestros";
 import { ENTRADA_FUERA_M } from "./sitio-puesto";
 import type { P3, SitioPuesto } from "./maestros";
@@ -182,4 +183,65 @@ export function sitioEnArea(L: S3Layout, id: string, a: AreaRotacion, talla: num
 export function sitioEnComedor(L: S3Layout, id: string): SitioPuesto | undefined {
   const i = asientoDe(id);
   return i === undefined ? undefined : asientosEnComedor(L)[i];
+}
+
+/**
+ * LAS CAMAS DE LOS MAESTROS (T77, D98, Berón 2026-12-11: «deberían usar las camas, y esto va para los maestros de todos
+ * los sanctuaries y los animales emblema pues al poder tomar forma humana, son categorizados como humanos y deben
+ * aprovechar todas las instalaciones»). Los dormitorios del 2 y del 3 son los aposentos de la Residencia del santuario 1
+ * (la cima de Ciencias, con sus castillos: data/campus.ts `CAMPUS_IN_S1.residencia`), cada uno con su litera de 8 (real:
+ * ResidentialBuilder.cs de Cold Sanctuary). Cada maestro duerme a talla humana en una plaza de abajo de una litera de los
+ * aposentos a la altura del rellano de la cima (se llega andando por el suelo del piso): primero los «Aposento libre»,
+ * luego los más cerca del rellano; nunca tu cama (data/campus.ts `residencia-cama`). Puro.
+ */
+export const CAMAS_RESIDENCIA = {
+  area: "ciencias:cima",
+  /** La litera en el marco del aposento (models/residencia.ts BUNK_AT) y sus cuatro plazas de abajo (cada 0,9 m). */
+  litera: { x: -2.6, z: 2.3, plazas: [-1.35, -0.45, 0.45, 1.35] },
+  /** Encima del colchón de abajo (BUNK_AT.y 0,25 + 0,5), y por dónde se llega: delante del pie de la litera. */
+  colchonY: 0.75,
+  pieZ: 0.6,
+  /** Plazas de una litera (cuatro abajo y cuatro arriba: «cama-litera de 8»). */
+  porLitera: 8,
+} as const;
+
+const CAMAS = new WeakMap<S3Layout, SitioPuesto[]>();
+/** Todas las plazas de las literas de la Residencia (abajo y arriba), para el aforo de sus dormitorios. */
+export const plazasEnResidencia = (L: S3Layout): number => L.hollow.s1.instances.filter((i) => i.area === CAMAS_RESIDENCIA.area && i.model.startsWith("res-habitacion")).length * CAMAS_RESIDENCIA.porLitera;
+
+/** Las camas a las que se llega andando desde el rellano de la cima, por su orden (vacío si no hay Residencia). */
+export function camasEnResidencia(L: S3Layout): readonly SitioPuesto[] {
+  let out = CAMAS.get(L);
+  if (out) return out;
+  out = [];
+  CAMAS.set(L, out);
+  const R = CAMAS_RESIDENCIA;
+  const st = L.hollow.entradas.find((s) => s.area === R.area);
+  if (!st) return out;
+  const y = st.y;
+  const tuya = L.machines.find((m) => m.kind === "cama")?.seat;
+  const entrada = { x: st.x + st.out.x * ENTRADA_FUERA_M, y: st.y + 1, z: st.z + st.out.z * ENTRADA_FUERA_M };
+  const aposentos = L.hollow.s1.instances
+    .filter((it) => it.area === R.area && it.model.startsWith("res-habitacion") && Math.abs(it.y - y) < 0.1)
+    .sort((a, b) => Number(b.name?.startsWith("Aposento libre") ?? false) - Number(a.name?.startsWith("Aposento libre") ?? false) || Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z));
+  for (const it of aposentos) {
+    const c = Math.cos(it.rot);
+    const s = Math.sin(it.rot);
+    const turn = (dx: number, dz: number) => ({ x: it.x + dx * c + dz * s, z: it.z - dx * s + dz * c });
+    // El suelo y los muebles entre el rellano y el aposento (y un margen).
+    const box = { x0: Math.min(st.x, it.x) - 12, x1: Math.max(st.x, it.x) + 12, z0: Math.min(st.z, it.z) - 12, z1: Math.max(st.z, it.z) + 12 };
+    const floors = L.world.floors.filter((f) => Math.abs(f.y - y) < 0.05 && f.x1 > box.x0 && f.x0 < box.x1 && f.z1 > box.z0 && f.z0 < box.z1);
+    const things = L.world.solids.filter((q) => q.y0 < y + 1.6 && q.y1 > y + 0.3 && q.x1 > box.x0 && q.x0 < box.x1 && q.z1 > box.z0 && q.z0 < box.z1);
+    for (const dx of R.litera.plazas) {
+      const cama = turn(R.litera.x + dx, R.litera.z);
+      if (tuya && Math.hypot(cama.x - tuya.x, cama.z - tuya.z) < 0.5) continue;
+      const pie = turn(R.litera.x + dx, R.pieZ);
+      const w = floorWay(floors, things, st, pie, { near: 1.2 });
+      if (!w) continue;
+      const via = [{ x: st.x, y, z: st.z }, ...w.slice(1).map((q) => ({ x: q.x, y, z: q.z }))];
+      const spot = { x: cama.x, y: it.y + R.colchonY, z: cama.z };
+      out.push({ spot, yaw: it.rot + Math.PI, entrada, fuera: false, via, talla: TALLA_PUESTO });
+    }
+  }
+  return out;
 }

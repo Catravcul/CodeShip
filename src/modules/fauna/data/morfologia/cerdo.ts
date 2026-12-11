@@ -76,7 +76,7 @@ const GA_K = { l: 0.09, w: 0.085, h: 0.09 };
 export const GALLINA_L = 0.45;
 export const GALLINA: Morfologia = {
   ...aveS3({
-    id: "gallina", nombre: "Gallina", latin: "Gallus gallus domesticus", donde: "bosque, con el cerdo",
+    id: "gallina", nombre: "Gallina", latin: "Gallus gallus domesticus", donde: "la isla de tierra (la gallina maestra, D97)",
     largo: [GALLINA_L, real(`${RJ}: la hembra del gallo bankiva, su antepasado, mide 41–46 cm; ${CH}`)],
     envergadura: [0.8, supuesto("nuestro, de fotos de gallinas de puesta con las alas abiertas")],
     craneo: GA_K, pico: { l: 0.045, w: 0.035, h: 0.04 }, ojo: 0.024,

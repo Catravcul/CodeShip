@@ -38,7 +38,7 @@ describe("la librería de morfología", () => {
     // El pulpo y la anaconda no están en el catálogo: nacen en el globo y los dibujan s1-pulpo.ts y s1-anaconda.ts a su
     // tamaño (pulpo.test.ts, anaconda.test.ts).
     // El malamute (T38) tampoco: en el catálogo está su cachorro (`cachorro-malamute`), no el adulto. Ni el cerdo gigante
-    // y sus gallinas (T63), que dibuja s1-cerdo.ts a su tamaño (domain/cerdo.ts).
+    // (T63), que dibuja s1-cerdo.ts a su tamaño (domain/cerdo.ts), ni la gallina, maestra desde T77 (D97).
     // Ni los maestros del 1 (D81, explotados.ts), que dibuja s1-maestros.ts a su tamaño gigante (data/maestros.ts).
     const fuera = ["pulpo", "anaconda", "malamute", "cerdo", "gallina", ...EXPLOTADOS.map((m) => m.id)];
     const s1 = MORFOLOGIAS.filter((m) => m.santuario === 1 && !fuera.includes(m.id));

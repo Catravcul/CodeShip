@@ -32,7 +32,7 @@ const CRIA_DE: Readonly<Record<string, string>> = {
 
 /**
  * Los colosales del santuario 1, que no son modelos del catálogo: la anaconda del globo (`s1-anaconda.ts`) y, desde T63
- * (D66–D67: el pulpo se fue al santuario 2), el cerdo gigante y sus gallinas del robledal (`s1-cerdo.ts`). Un colosal
+ * (D66–D67: el pulpo se fue al santuario 2), el cerdo gigante (`s1-cerdo.ts`) y la gallina, solo la maestra desde T77 (D97: `s1-maestros.ts`). Un colosal
  * nuevo se añade aquí.
  */
 const COLOSALES_S1 = ["cerdo", "gallina", "anaconda"];
@@ -45,7 +45,7 @@ function especiesEnEscena(): Map<string, string> {
   };
   for (const m of MODELS.filter((x) => x.category === "animal")) add(CRIA_DE[m.id] ?? m.id, `santuario 1, catálogo: ${m.id}`);
   for (const id of Object.values(SPECIES_MODEL)) add(id, "santuario 1, fauna (y los icebergs)");
-  for (const id of COLOSALES_S1) add(id, "santuario 1, el globo, el mar y el robledal");
+  for (const id of COLOSALES_S1) add(id, "santuario 1, el globo, el mar y la isla de tierra");
   for (const p of PODEROSOS) add(p.morf, `santuario 1, poderoso: ${p.id}`);
   // D81: los maestros del 1 (los animales explotados, data/maestros.ts).
   for (const m of MAESTROS_S1) add(m.id, "santuario 1, maestro");

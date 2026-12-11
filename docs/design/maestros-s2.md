@@ -194,8 +194,9 @@ conductas o más (D22, `conductas-s2.ts`; las de la hallucigenia que no se saben
 
 ## Su jornada: la de los maestros del 3, con los datos del 2
 
-La misma clase (`application/maestros.ts` `Maestros`, `plan.nivel`): duermen y descansan en los rellanos de las
-esferas-piso; desayunan, comen y cenan en el comedor y hacen el yoga, el entreno y el aula por la **rotación de las
+La misma clase (`application/maestros.ts` `Maestros`, `plan.nivel`): **duermen y descansan en su cama** (T77, D98), una
+plaza de abajo de una litera de los aposentos de la Residencia (la cima de Ciencias, en su burbuja), a talla humana y en
+su forma humana (`sitio-aula.ts` `camasEnResidencia`; el pulpo, el emblema del 2, es uno de ellos); desayunan, comen y cenan en el comedor y hacen el yoga, el entreno y el aula por la **rotación de las
 áreas** (D45), a talla humana. En la rotación y en el comedor, el maestro k del 2 toma el sitio del maestro k del 3
 (`rotacion.ts` `enLugarDe`: nunca están a la vez, y así nada pasa de su aforo). **No dirigen puestos**: los encargados
 de los puestos son los insectos del 3 (`encargados.ts`); en sus bloques de tareas van a su área. Sus rótulos, los de su
@@ -224,7 +225,8 @@ Desde T72 (D86) son diez especies con su **cadena alimenticia**, viva con el mó
   no tienen: en el agua, mejor nadando con la forma de su especie (y el hechizo de forma en cada entrada).
 - Los puestos del 2 los dirigen solo las entrenadoras; si Berón quiere, los maestros del 2 pueden ser encargados (con
   sus duelos y sus hechizos de opción, D53).
-- Duermen en los rellanos de las esferas-piso a su talla gigante (hasta ~57 m de pie): revisar si caben o si duermen
-  a talla humana en las camas de los pisos (T72, sin hacer en T75).
+- Hecho en T77 (D98): ya no duermen en los rellanos a su talla gigante, sino en las literas de la Residencia a talla
+  humana. Los dormitorios y el comedor del 2 son los del santuario 1 que tiene la nave: 30 aposentos con literas de 8
+  (240 plazas) y el comedor para 30, para los 12 residentes y los 14 maestros (`camas.test.ts`).
 - El autosustento y la excavación bajo el fondo (T65) pueden cambiar la esfera: el fondo que exploran y donde andan los
   isópodos es la pared de la esfera (`L.hollow.recinto`).

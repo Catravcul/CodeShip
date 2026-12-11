@@ -5,6 +5,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El grimorio como menú árbol, los mensajes en la esquina y las cinemáticas (T66, D69–D72)**: los catálogos del
+  grimorio (Estado, Mundo, Cuerpo, Elementos; fuera «Todos») son esferas en una sola fila; al elegir uno se ocultan los
+  demás, sale «Volver» y sus hechizos llenan los casilleros, que ahora están siempre (los vacíos, atenuados como «sin
+  asignar»); las opciones de un hechizo (tallas, formas…) también van en los casilleros. Los mensajes ya no son
+  tarjetas con fondo: son letras en la esquina, bajo una nueva línea «Magia» (la barra del grimorio se fue allí). El
+  nacimiento del pulpo y el de la abeja son cinemáticas: se oculta la interfaz, solo «Saltar», la cámara gira alrededor;
+  preparado el tipo vídeo. [menu-arbol.md](docs/design/menu-arbol.md), [cinematicas.md](docs/design/cinematicas.md).
+
 - **El santuario 3, sobre las nubes (T62, D62)**: sin interior de montaña ni compuertas; los 20 pisos (los del santuario
   1 tal cual, la cima de Ciencias con sus castillos y el piso especial) flotan cada uno sobre su propio cúmulo en el
   cielo, al sur de la Isla de las alturas, y se llega volando desde la explanada de la cara sur («Despegue a las

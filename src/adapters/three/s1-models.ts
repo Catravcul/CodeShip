@@ -578,7 +578,7 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
 }
 
 /** The octopus egg's clock (sanctuary-one.ts advances it every frame, seen or not, by the settings' duration). */
-export const PULPO = { k: 0 };
+export const PULPO: { k: number; fig?: THREE.Object3D } = { k: 0 };
 
 /**
  * The octopus egg in the whales' globe and the newborn that leaves it (s1-pulpo-huevo.ts: one model all along, the
@@ -587,6 +587,8 @@ export const PULPO = { k: 0 };
  */
 function embryo(): THREE.Object3D {
   const h = new HuevoPulpo();
+  // T66 (D72): the hatchling, for the camera of its birth's cinematic (ui/cinematica.ts).
+  PULPO.fig = h.fig.root;
   h.shell.onBeforeRender = () => void h.update(PULPO.k, performance.now() / 1000);
   return h.g;
 }

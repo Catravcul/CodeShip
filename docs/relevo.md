@@ -928,9 +928,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   (arriba), `putAt(9000, 0, 7977)`, `look(3.14, -0.8)` (abajo).
 - **Procesos:** ninguno corriendo (vite 5223 parado).
 
-## Relevo 2026-12-11 — T52 arboles-pared (D44, PR #PRN)
+## Relevo 2026-12-11 — T52 arboles-pared (D44, PR #114)
 
-- **Rama / worktree:** `arboles-pared` en `../codeship-arboles-pared`, PR #PRN hacia `integracion`, sin fusionar (lleva
+- **Rama / worktree:** `arboles-pared` en `../codeship-arboles-pared`, PR #114 hacia `integracion`, sin fusionar (lleva
   fusionada `integracion` con el PR #112).
 - **Hecho:** fuera los siete cedros de pie en el lago. `data/arboles-colosales.ts`: `CEDRO_PARED` (24 pies en una red de
   Fibonacci girada 40°, `fibonacciDirs`, `wallSpacing`: vecinos a 657–712 m), `wallTree` (un cedro que nace de la pared:

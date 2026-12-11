@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { ArtKind } from "@modules/aerial-sanctuary/data/muros-nave";
 import { ESTATUAS, culturaDe, muralEnEstatuas, type Animal, type Estatua, type Objeto, type Persona } from "@modules/aerial-sanctuary/data/estatuas";
-import { MURAL_FRAME } from "@modules/aerial-sanctuary/data/muros-nave";
 
 /**
  * THE MURALS AS STATUES (D77, T68; data/estatuas.ts; the figures' blocks, from T50): each sphere's mural recreated in 3D,

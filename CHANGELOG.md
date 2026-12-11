@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **La Isla de las alturas, de Galápagos (T81, D103)**: la flora y la fauna del santuario 3 fuera son ahora las de Santa
+  Cruz, cada una con su ficha y fuente: tortugas gigantes, iguanas terrestres y marinas, lagartija de lava, pinzones,
+  cucuves, piqueros de patas azules, fragatas y el gavilán como ápice; Opuntia, palo santo, Scalesia, Miconia, manglar,
+  pampa, algas y fitoplancton; clima de Puerto Ayora (cálida y garúa). Cada animal con morfología propia (caparazón,
+  cuerpo de lagarto, aves), conductas con fuente, rutinas y su sitio en la cadena; entran en el Cambio de forma (grupo
+  Alturas) y salen las del Karakórum ([bioma-s3.md](docs/design/bioma-s3.md)).
 - **Grimorio de 4 filas, todas las formas, la talla arreglada y la Formación (T78, D99, D100, D102)**: el Cambio de
   forma toma las 89 especies de la librería de morfología (maestros y fauna del 1, del 2 y del 3, el cerdo, la anaconda;
   fuera solo larvas, pupas, ninfas y hembras repetidas), en grupos Insectos, Tierra, Agua y Alturas; el grimorio, 4 filas

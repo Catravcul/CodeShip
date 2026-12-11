@@ -1,5 +1,5 @@
 import { SPECS } from "@modules/fauna/data/morfologia/insectos-nave";
-import { MORFOLOGIAS } from "@modules/fauna/data/morfologia";
+import { MORFOLOGIAS, RETIRADAS_S3 } from "@modules/fauna/data/morfologia";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { HUMANA, type Forma } from "../domain/formas";
 
@@ -12,8 +12,8 @@ import { HUMANA, type Forma } from "../domain/formas";
  *
  * En el selector van en GRUPOS (`GRUPOS_FORMA`, un nivel más del menú árbol): los insectos de la nave (los maestros del 3)
  * y, de los demás, uno por santuario con su elemento (reglas.md §1.6): Tierra (el 1: los poderosos, los maestros, el
- * cerdo, la anaconda), Agua (el 2: sus maestros y la fauna abisal) y Alturas (el 3, fuera: mamíferos y aves del
- * Karakórum).
+ * cerdo, la anaconda), Agua (el 2: sus maestros y la fauna abisal) y Alturas (el 3, fuera: la fauna de Galápagos de la
+ * isla desde T81; las del Karakórum quedan fuera, en `SIN_FORMA`).
  *
  * Con rasgos de quien la toma (su pelo, su cara, su ropa: rasgos-forma.ts), por ahora solo los insectos; las demás, la
  * especie tal cual. Todas, del largo de su estatura por su talla (adapters/three/forma-figura.ts).
@@ -76,6 +76,9 @@ const CORTO: Readonly<Record<string, string>> = {
   pulpo: "Pulpo",
   hallucigenia: "Hallucig.",
   treparriscos: "Treparr.",
+  // T81: las dos iguanas de Galápagos se llamarían igual.
+  "iguana-terrestre": "Iguana",
+  "iguana-marina": "Ig. marina",
 };
 
 /** Un grupo del selector de formas (un nivel del menú árbol). */
@@ -88,7 +91,7 @@ export const GRUPOS_FORMA: readonly GrupoForma[] = [
   { id: "insectos", nombre: "Insectos", titulo: "Los insectos de la nave: los maestros del santuario 3" },
   { id: "tierra", nombre: "Tierra", titulo: "El santuario 1 (terrestre): los poderosos, los maestros, el cerdo y la anaconda" },
   { id: "agua", nombre: "Agua", titulo: "El santuario 2 (acuático): sus maestros y la fauna abisal" },
-  { id: "alturas", nombre: "Alturas", titulo: "El santuario 3, fuera (aire y alturas): los mamíferos y las aves del Karakórum" },
+  { id: "alturas", nombre: "Alturas", titulo: "El santuario 3, fuera (aire y alturas): la fauna de Galápagos de la isla" },
 ];
 const GRUPO_DE_SANTUARIO: Readonly<Record<1 | 2 | 3, string>> = { 1: "tierra", 2: "agua", 3: "alturas" };
 
@@ -100,6 +103,7 @@ const GRUPO_DE_SANTUARIO: Readonly<Record<1 | 2 | 3, string>> = { 1: "tierra", 2
 export function SIN_FORMA(m: Morfologia): string | undefined {
   if (m.plan === "insecto-fase") return "una larva, pupa o ninfa: se toma la forma de su adulto";
   if (m.id.endsWith("-hembra")) return "la hembra de una especie que ya es forma";
+  if (RETIRADAS_S3.has(m.id)) return "del Karakórum: ya no vive en ningún santuario (la isla del 3 es de Galápagos desde T81)";
   return undefined;
 }
 

@@ -1297,3 +1297,18 @@ todos en 🟩.
 - **Pendiente:** con forma de insecto los choques siguen siendo los de su cuerpo humano (sus alas atraviesan paredes);
   en el 1 no se miró en vivo (el código es el mismo).
 - **Procesos:** ninguno (vite 5284 parado).
+## Relevo 2026-12-11 — T81 `s3-galapagos` (D103, PR #145)
+
+- **Rama / worktree:** `s3-galapagos` en `../codeship-s3-galapagos`, PR #145 hacia `integracion`, sin fusionar.
+- **Hecho:** `bioma-real.ts` con las especies de Santa Cruz (9 animales, 9 plantas, 3 bancos, carroña) y el clima de
+  Puerto Ayora; las del Karakórum en `bioma-karakorum.ts` (solo pruebas). Morfología `santuario3-galapagos.ts`
+  (tortuga con caparazón, `lagarto()`, aves) y `conductas-s3-galapagos.ts`; rutinas, rasgos, cortejos, rivalidades y
+  etogramas; zonas y cinturones con nombres de Galápagos; plantas dibujadas por zona. `formas.ts`: las retiradas fuera
+  con su porqué (`RETIRADAS_S3`). Visto en vivo (iPhone 13): tortugas en los pastos, iguanas terrestres en la zona árida,
+  piqueros en la caleta, fragatas y gavilanes volando; las fragatas y gavilanes jóvenes decían «planea» posados (arreglado).
+- **Pendiente:** (1) la mesa de campo (`bioma-retos.ts`) sigue con los métodos de los insectos de la nave: los de
+  Galápagos (marcar tortugas, contar iguanas) son otra tarea. (2) Los animales pequeños (lagartija, pinzón) se ven poco
+  de lejos. (3) El clima son valores redondeados de Puerto Ayora (licencia): afinar con la serie de la CDF.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary src/modules/fauna src/modules/magia`; en vivo,
+  `codeshipS3.placeAt("bioma:estacion:censo")` y `codeshipS3.biome.real.poses()`.
+- **Procesos:** ninguno (vite 5286 parado).

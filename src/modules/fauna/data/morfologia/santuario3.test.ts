@@ -4,10 +4,14 @@ import { pose } from "./gestos";
 import { bloquesMundo, marcos, suelo, type BloqueMundo } from "./insecto-humano";
 import { ENVERGADURA } from "./santuario3-aves";
 import type { GestoId, Morfologia, Rol } from "./tipos";
-import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
+import { KARAKORUM_SPECIES } from "@modules/aerial-sanctuary/data/bioma-karakorum";
 
-/** T19b: los 18 animales de fuera del santuario 3 (docs/design/morfologia.md §Los animales de fuera del santuario 3). */
-const FUERA = REAL_SPECIES.filter((s) => s.kind === "animal");
+/**
+ * T19b: los 18 animales del Karakórum que vivieron fuera del santuario 3 hasta T81 (docs/design/morfologia.md §Los animales
+ * de fuera del santuario 3); su ficha sigue en bioma-karakorum.ts y su figura en la librería. Los de Galápagos que los
+ * sustituyen: aerial-sanctuary/data/bioma-galapagos.test.ts.
+ */
+const FUERA = KARAKORUM_SPECIES.filter((s) => s.kind === "animal");
 const MAMIFEROS = ["ibice", "markhor", "bharal", "marmota", "pika", "ardilla", "zorro", "leopardo"];
 const AVES = ["quebrantahuesos", "buitre", "aguila", "cernicalo", "chova", "treparriscos", "perdiz", "paloma", "vencejo", "ansar"];
 const CABRAS = ["ibice", "markhor", "bharal"];
@@ -29,7 +33,7 @@ const extension = (bs: readonly BloqueMundo[], k: 0 | 1 | 2): number => {
 const largoDe = (x: Morfologia, rol: Rol): number => x.esqueleto.filter((h) => h.rol === rol && h.lado >= 0).reduce((s, h) => s + h.tam[1], 0);
 
 describe("T19b: los animales de fuera del santuario 3 en la librería", () => {
-  it("están los 18 de bioma-real.ts, del santuario 3, con el largo de su figura en la montaña (los machos de las cabras, por su `male`)", () => {
+  it("están los 18 del Karakórum (bioma-karakorum.ts), del santuario 3, con el largo de su figura en la montaña (los machos de las cabras, por su `male`)", () => {
     expect(FUERA.map((s) => s.id).sort()).toEqual([...MAMIFEROS, ...AVES].sort());
     for (const s of FUERA) {
       const x = m(s.id);

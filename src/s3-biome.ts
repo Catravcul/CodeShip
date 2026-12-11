@@ -89,7 +89,7 @@ export class S3Biome {
 
   /** `scene`: the islands' root; `hall`: the hall's inside the mountain (aerial-sanctuary.ts draws one at a time). */
   constructor(scene: THREE.Object3D, ui: HTMLElement, private readonly L: S3Layout, hall: THREE.Object3D = scene) {
-    // Outside, the mountain's real fauna and flora (Berón 2026-11-28: «volver a dejar sobre la montaña su flora y fauna real»).
+    // Outside, the island's real fauna and flora (Berón 2026-11-28: «volver a dejar sobre la montaña su flora y fauna real»; Galápagos since T81).
     // D87: under the rule of animals per person (the setting «Animales por persona», as in sanctuary 1) and drawn ×2.
     const real = realBiome(Number(settings.value.animalsPerPerson));
     this.real = new BiomeLife(biomeGeo(L.k), 5, real);
@@ -278,9 +278,12 @@ export interface CensusLook {
   readonly maestrosTitulo?: string;
   /** D103 (T80): more of the board, after the maestros (in the 2, its deep-sea fauna). */
   readonly extra?: string;
+  /** T81: the season of a month, if not the north's four (Galápagos: the hot season and the garúa). */
+  readonly season?: (month: number) => string;
 }
 export const LOOK = {
-  fuera: { title: "Censo de la montaña", where: "Estación de investigación", animals: "Fauna real de la montaña (a tamaño real)", small: "Los pequeños", plants: "Plantas, de la estepa a las nieves" },
+  // T81: the island is Galápagos': hot and rainy from January to May, the cool garúa from June to December (bioma-real.ts).
+  fuera: { title: "Censo de la isla", where: "Estación de investigación", animals: "Fauna real de Galápagos (a tamaño real)", small: "Insectos y peces", plants: "Plantas, de la costa a la pampa", season: (m: number) => (m <= 5 ? "estación cálida" : "garúa") },
   nave: { title: "Censo de la nave", where: "Criadero de insectos gigantes, dentro de la montaña", animals: "Animales", small: "Los pequeños", plants: "Plantas" },
 } as const satisfies Record<string, CensusLook>;
 
@@ -316,7 +319,7 @@ export function censusHtml(def: BiomeDef, rows: readonly CensusRow[], events: re
   const group = (title: string, kind: CensusRow["kind"]) => (rows.some((r) => r.kind === kind) ? `<h4>${esc(title)}</h4><ul class="cz-list">${rows.filter((r) => r.kind === kind).map(row).join("")}</ul>` : "");
   // D7: in the hall the only giant insects are the maestros (insect-humans by their spell; out of the mountain, insects).
   const maestros = look.maestros ? `<h4>${look.maestrosTitulo ?? "Los maestros: los únicos insectos gigantes de la nave"} (${look.maestros.length})</h4><ul class="cz-list">${look.maestros.map((m) => `<li data-especie="maestro-${m.id}"><span>${esc(m.text)}</span></li>`).join("")}</ul>` : "";
-  return `<div class="cm-head"><b>${esc(look.title)}</b><small>${esc(look.where)} · ${esc(date)} · ${SEASON(month)}</small></div>
+  return `<div class="cm-head"><b>${esc(look.title)}</b><small>${esc(look.where)} · ${esc(date)} · ${(look.season ?? SEASON)(month)}</small></div>
 <div class="cz-body">${look.extra ?? ""}${maestros}${group(look.animals, "animal")}${group(look.small, "banco")}${group(look.plants, "planta")}
 ${more ? `<h4>${esc(more.title)}</h4><ul class="cz-list">${more.rows.filter((r) => r.kind !== "planta").map(row).join("")}</ul><p class="cz-note"><small>${more.chain.map(esc).join(". ")}.</small></p>` : ""}
 ${notebook ? `<h4>Cuaderno de campo (la mesa de campo)</h4><ul class="cz-events cz-notebook">${notebook.map((e) => `<li><small>${esc(e.when)}</small> ${esc(e.text)}</li>`).join("") || "<li>Aún nada anotado: las colmenas, el transecto de mariposas y las trampas se hacen en la mesa</li>"}</ul>` : ""}

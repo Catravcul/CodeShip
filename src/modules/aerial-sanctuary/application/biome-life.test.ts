@@ -90,7 +90,7 @@ describe("s3 biome on screen: the mountain alive with giant insects", () => {
     expect(life.poses().some((p) => (p.life === "larva" || p.life === "ninfa") && !p.hidden)).toBe(true);
   }, 30000);
 
-  it("fuera (Berón 2026-12-07): las cabras caminan y pastan sin ir y volver paso a paso; las aves vuelan y se posan, nunca aletean por el suelo", () => {
+  it("fuera (Berón 2026-12-07): las tortugas y las iguanas caminan y pastan sin ir y volver paso a paso (T81: antes, las cabras); las aves vuelan y se posan, nunca aletean por el suelo", () => {
     const life = new BiomeLife(biomeGeo(1), 5, REAL_BIOME);
     life.tick(0.1, 200, 0, 11);
     const track = new Map<number, { x: number; z: number; path: number; back: number; dir?: number; species: string }>();
@@ -101,12 +101,12 @@ describe("s3 biome on screen: the mountain alive with giant insects", () => {
       life.tick(0.1, 200, t, 11);
       for (const p of life.poses()) {
         if (p.hidden) continue;
-        if (["buitre", "quebrantahuesos", "aguila", "cernicalo"].includes(p.species) && p.stage !== "cria") {
+        if (["fragata", "gavilan", "piquero"].includes(p.species) && p.stage !== "cria") {
           birdTicks++;
           if (p.flying) birdsUp++;
           if (p.perched) birdsPerched++;
         }
-        if (!["ibice", "markhor", "bharal"].includes(p.species) || p.stage === "cria") continue;
+        if (!["tortuga", "iguana-terrestre", "iguana-marina"].includes(p.species) || p.stage === "cria") continue;
         const q = track.get(p.id) ?? { x: p.x, z: p.z, path: 0, back: 0, species: p.species };
         const d = Math.hypot(p.x - q.x, p.z - q.z);
         if (d > 0.01) {

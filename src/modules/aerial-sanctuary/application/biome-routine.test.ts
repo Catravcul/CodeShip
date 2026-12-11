@@ -59,24 +59,24 @@ describe("el día de cada animal en pantalla (Berón 2026-12-07: «se quedan en 
       expect(BIOME_TRAITS[id], id).toBeDefined();
     }
     expect(Object.keys(INSECT_ROUTINES).length).toBe(17);
-    expect(Object.keys(REAL_ROUTINES).length).toBe(18);
+    expect(Object.keys(REAL_ROUTINES).sort()).toEqual(["cucuve", "fragata", "gavilan", "iguana-marina", "iguana-terrestre", "lagartija", "pinzon", "piquero", "tortuga"]);
   });
 
-  it("las cabras (íbice, markhor, bharal) pastan y caminan de verdad: recorren decenas de metros sin ir y volver paso a paso", () => {
-    for (const id of ["ibice", "markhor", "bharal"]) {
-      const r = run(id, 180, false, 1.4, 1.4);
-      expect(r.path, id).toBeGreaterThan(60);
+  it("la tortuga y las iguanas (T81) pastan y caminan de verdad: recorren metros sin ir y volver paso a paso", () => {
+    for (const [id, speed] of [["tortuga", 0.3], ["iguana-terrestre", 1], ["iguana-marina", 1]] as const) {
+      const r = run(id, 180, false, 1, speed);
+      expect(r.path, id).toBeGreaterThan(15);
       expect(r.back / 3, `${id}: vueltas atrás por minuto`).toBeLessThan(3);
-      expect([...r.verbs].some((v) => /pace|pasta|ramonea/.test(v)), id).toBe(true);
+      expect([...r.verbs].some((v) => /pace|pasta|come/.test(v)), id).toBe(true);
     }
   });
 
-  it("las aves vuelan y se posan (nunca aletean por el suelo): el buitre sube en térmicas y descansa en la repisa", () => {
-    const r = run("buitre", 240, false, 1.1, 9);
+  it("las aves vuelan y se posan (nunca aletean por el suelo): la fragata planea en las térmicas y descansa en el manglar", () => {
+    const r = run("fragata", 240, false, 1, 9);
     expect(r.flying).toBeGreaterThan(0.4);
     expect(r.perched).toBeGreaterThan(0.05);
-    expect([...r.verbs].some((v) => /térmica/.test(v))).toBe(true);
-    for (const id of ["quebrantahuesos", "aguila", "cernicalo", "chova", "paloma", "vencejo"]) expect(run(id, 200, false, 1, 9).flying, id).toBeGreaterThan(0.2);
+    expect([...r.verbs].some((v) => /planea/.test(v))).toBe(true);
+    for (const id of ["gavilan", "piquero", "pinzon"]) expect(run(id, 200, false, 1, 9).flying, id).toBeGreaterThan(0.2);
   });
 
   it("los insectos voladores van de una planta o flor a otra, comen, se posan y descansan (no se quedan en su sitio)", () => {
@@ -123,7 +123,7 @@ describe("el día de cada animal en pantalla (Berón 2026-12-07: «se quedan en 
   });
 
   it("es determinista: la misma semilla, el mismo recorrido", () => {
-    expect(run("ibice", 60).path).toBeCloseTo(run("ibice", 60).path, 6);
+    expect(run("tortuga", 60).path).toBeCloseTo(run("tortuga", 60).path, 6);
   });
 });
 
@@ -139,12 +139,12 @@ describe("T19b: cómo va a su sitio (el gesto de su figura en el viaje: fauna/do
     expect(paceOf("sube la ladera con el rebaño", "trepa")).toBeUndefined();
     expect(paceOf(undefined, "anda")).toBeUndefined();
   });
-  it("en el viaje la rutina lo dice (la marmota vuelve corriendo de noche) y al llegar, su estancia", () => {
+  it("en el viaje la rutina lo dice (la lagartija corre a esconderse de noche) y al llegar, su estancia", () => {
     let st: RoutineState | undefined;
     const me = { x: 0, y: 0, z: 0, yaw: 0, home: { x: 30, z: 0, r: 5 }, seed: 3, len: 0.5, speed: 1 };
     const paces = new Set<string | undefined>();
     for (let t = 0; t < 20; t += 0.1) {
-      const r = stepRoutine(st, REAL_ROUTINES.marmota!, me, ctx, 0.1, t, true);
+      const r = stepRoutine(st, REAL_ROUTINES.lagartija!, me, ctx, 0.1, t, true);
       st = r.state;
       if (r.motion.moving) paces.add(r.motion.pace);
       Object.assign(me, { x: r.motion.x, z: r.motion.z });

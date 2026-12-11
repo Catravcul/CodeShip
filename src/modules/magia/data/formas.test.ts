@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FORMAS, GRUPOS_FORMA, SIN_FORMA, formasDelGrupo, nombreDeForma, nombreLargoDeForma } from "./formas";
-import { MORFOLOGIAS, morfologia } from "@modules/fauna/data/morfologia";
+import { MORFOLOGIAS, RETIRADAS_S3, morfologia } from "@modules/fauna/data/morfologia";
 import { corto } from "../../../ui/spell-pad-model";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
 
@@ -24,15 +24,16 @@ describe("T78 (D99): el cambio de forma con todos los animales nuevos, sacados d
     }
   });
 
-  it("solo quedan fuera las larvas, pupas y ninfas (no son adultos) y las hembras de una especie que ya está", () => {
+  it("solo quedan fuera las larvas, pupas y ninfas (no son adultos), las hembras de una especie que ya está y las del Karakórum retiradas de la isla (T81)", () => {
     const fuera = MORFOLOGIAS.filter((m) => SIN_FORMA(m));
-    for (const m of fuera) expect(m.plan === "insecto-fase" || m.id.endsWith("-hembra"), m.id).toBe(true);
+    for (const m of fuera) expect(m.plan === "insecto-fase" || m.id.endsWith("-hembra") || RETIRADAS_S3.has(m.id), m.id).toBe(true);
+    for (const id of ["ibice", "leopardo", "quebrantahuesos"]) expect(SIN_FORMA(morfologia(id)!), id).toMatch(/Karakórum/);
     for (const m of fuera.filter((x) => x.id.endsWith("-hembra"))) expect(morfologia(m.id.replace(/-hembra$/, "")), m.id).toBeDefined();
   });
 
   it("están los maestros del 1, del 2 y del 3, la fauna abisal del 2, los poderosos del 1 y el cerdo", () => {
     const ids = new Set(FORMAS.map((f) => f.id));
-    for (const id of ["gallina", "vaca", "oveja", "beagle", "macaco", "cerdo", "orca", "morsa", "oso-polar", "lobo-artico", "ballena", "anaconda", "pulpo", "hydra", "tardigrado", "hallucigenia", "celacanto", "nautilo", "rape-abisal", "calamar-vampiro", "tiburon-duende", "abeja", "mantis", "leopardo", "quebrantahuesos"])
+    for (const id of ["gallina", "vaca", "oveja", "beagle", "macaco", "cerdo", "orca", "morsa", "oso-polar", "lobo-artico", "ballena", "anaconda", "pulpo", "hydra", "tardigrado", "hallucigenia", "celacanto", "nautilo", "rape-abisal", "calamar-vampiro", "tiburon-duende", "abeja", "mantis", "tortuga", "iguana-marina", "piquero", "fragata", "gavilan"])
       expect(ids.has(id), id).toBe(true);
   });
 
@@ -41,6 +42,8 @@ describe("T78 (D99): el cambio de forma con todos los animales nuevos, sacados d
     for (const g of GRUPOS_FORMA) expect(formasDelGrupo(g.id).length, g.id).toBeGreaterThan(0);
     expect(formasDelGrupo("insectos").every((f) => f.clase === "insecto")).toBe(true);
     expect(formasDelGrupo("agua").map((f) => f.id)).toContain("pulpo");
+    // T81: las Alturas son la fauna de Galápagos de la isla (las aves vuelan con sus alas: T79).
+    expect(formasDelGrupo("alturas").map((f) => f.id).sort()).toEqual(["cucuve", "fragata", "gavilan", "iguana-marina", "iguana-terrestre", "lagartija", "pinzon", "piquero", "tortuga"]);
   });
 
   it("el nombre bajo el icono (corto) se lee entero y no se repite dentro de su grupo", () => {

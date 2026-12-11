@@ -38,10 +38,11 @@ primera versión se sustituye por una sola isla gigante, la **Isla de las altura
 siguen: entrenamiento, plataforma de lanzamiento e islas mágicas). Se llega en helicóptero (su máquina de navegación)
 o con «Ir» desde Áreas.
 
-**Una región real**: los valles de Hunza–Nagar en el Karakórum (Gilgit-Baltistán, Pakistán), del fondo del valle a
-Khunjerab. Todas las especies viven juntas allí: la lista del Parque Nacional de Khunjerab, más el markhor y la ardilla
-voladora lanuda de los bosques de Nagar y Gilgit; las plantas son los cinturones del valle de Batura (Eberhardt,
-Dickoré y Miehe 2007) y los bosques húmedos del Rakaposhi.
+**Una región real**: desde T81 (D103, 2026-12-11) la fauna y la flora de la Isla de las alturas son de **Galápagos, isla
+Santa Cruz**, de la costa a la pampa (Charles Darwin Foundation, «Galapagos Species Checklist»; Wikipedia de cada
+especie; Jackson 1993). Antes fueron los valles de Hunza–Nagar en el Karakórum (Khunjerab, Batura, Rakaposhi): sus
+especies siguen en `data/bioma-karakorum.ts` (`KARAKORUM_SPECIES`, solo para las pruebas de su morfología), fuera de la
+isla. Los **insectos gigantes de la nave** (abajo) siguen siendo de Gilgit-Baltistán.
 
 ## Dónde está el código
 
@@ -75,50 +76,52 @@ nieve**; **costa de lava negra** con algunas **playas de arena blanca**; **cuatr
 (pāhoehoe, ʻaʻā) por los flancos; la roca empinada, basalto oscuro; y **tres conos de toba** de palagonita ocre junto a
 la costa (como Bartolomé), con su borde y su cráter (`domain/mountain.ts` `conoAt`, en el suelo: se andan). Barato: solo
 cambian los colores por vértice del suelo (las mismas llamadas de dibujo) y tres conos en el campo de alturas.
-**Lo que no cambia todavía**: la flora y la fauna (el censo, los cinturones de Áreas y las plantas dibujadas: pinos,
-enebros, artemisa) siguen siendo las reales del Karakórum; pasarlas a especies de Galápagos (tortugas gigantes,
-iguanas, Scalesia, Opuntia…) es otra tarea, con `species-sheet`.
-
-**Plan para pasarla a Galápagos (D103, T80: no hecho; queda para una tarea propia).** Es el tamaño de T19b: cada animal
-nuevo pide su ficha en `bioma-real.ts` (ciclo de vida, dieta, población por persona, todo con fuente), su morfología de
-bloques (`fauna/data/morfologia/santuario3-*.ts`; la tortuga pide un caparazón y las iguanas un cuerpo de lagarto que hoy
-no tiene el cuadrúpedo de `vertebrado.ts`), cinco conductas o más con fuente (`especies-en-escena.test.ts`), sus rutinas
-(`bioma-real-conducta.ts`), sus hábitats en los cinturones de la isla (ya en zonas de Galápagos: `isla-galapagos.ts`), el
-clima (hoy Gilgit) y los trabajos de la mesa de campo (hoy colmenas de abeja asiática, apolos y escarabajos). Cambiar solo
-la flora dejaría a los íbices comiendo Opuntia; por eso va todo junto. La lista propuesta, de Santa Cruz (fuentes:
-Wikipedia de cada especie; Jackson 1993, «Galápagos: A Natural History»; Charles Darwin Foundation, «Galapagos Species
-Checklist»):
-- **Productores**: Opuntia echios (zona árida), palo santo (Bursera graveolens), Scalesia pedunculata (bosque), Miconia
-  robinsoniana, pampa de helechos y juncias, manglar (Rhizophora mangle), algas rojas y verdes de la orilla (para la
-  iguana marina), semillas (Tribulus cistoides, de los pinzones).
-- **Insectos y bancos**: saltamontes pintado (Schistocerca melanocera), abejorro carpintero (Xylocopa darwini, el único
-  polinizador nativo grande: la mesa de campo), peces de superficie (para piqueros y fragatas, fuera de la isla: `away`).
-- **Presas**: tortuga gigante de Santa Cruz (Chelonoidis porteri), iguana terrestre (Conolophus subcristatus), iguana
-  marina (Amblyrhynchus cristatus), pinzón terrestre mediano (Geospiza fortis), lagartija de lava (Microlophus
-  indefatigabilis).
-- **Meso**: piquero patas azules (Sula nebouxii), fragata magnífica (Fregata magnificens, roba a los piqueros), cucuve
-  (Mimus parvulus).
-- **Ápice**: gavilán de Galápagos (Buteo galapagoensis: lagartijas, crías de iguana y de tortuga, carroña).
-Las reglas: cadena (reglas-s3 en verde), animales por persona y ×2 (`FUERA_S3`; la tortuga de ~1,5 m queda en 3 m).
+**La flora y la fauna, de Galápagos (T81, D103, 2026-12-11)**: [`data/bioma-real.ts`](../../src/modules/aerial-sanctuary/data/bioma-real.ts)
+(ficha con fuente de cada especie; lo nuestro con su **licencia**), su conducta en `bioma-real-conducta.ts` y
+`bioma-rutinas.ts`, su morfología en `fauna/data/morfologia/santuario3-galapagos.ts` y sus conductas con fuente en
+`conductas-s3-galapagos.ts` (entran en el Cambio de forma, grupo Alturas, y en el vuelo de T79). Pruebas:
+`data/bioma-galapagos.test.ts` (ninguna del Karakórum queda; cada hábitat cae en su zona de vegetación real) y
+`reglas-santuario.test.ts` (dos años de cadena con k = 3 y 5, animales por persona, ×2).
+- **Productores**: fitoplancton y algas rojas y verdes (el mar de la caleta), manglar rojo (Rhizophora mangle), Opuntia
+  echios y abrojo (Tribulus cistoides: las semillas de los pinzones) en la zona árida, palo santo (Bursera graveolens),
+  Scalesia pedunculata, Miconia robinsoniana y la pampa de helechos y juncias.
+- **Bancos**: saltamontes pintado (Schistocerca melanocera), artrópodos del suelo, peces de superficie.
+- **Presas**: tortuga gigante de Santa Cruz (Chelonoidis porteri, ~110 kg, un año sin comer), iguana terrestre
+  (Conolophus subcristatus), iguana marina (Amblyrhynchus cristatus: solo algas), pinzón terrestre mediano (Geospiza
+  fortis).
+- **Meso**: lagartija de lava (Microlophus indefatigabilis), cucuve (Mimus parvulus), piquero de patas azules (Sula
+  nebouxii), fragata magnífica (Fregata magnificens: peces y crías de piquero y de iguana marina; roba a los piqueros).
+- **Ápice**: gavilán de Galápagos (Buteo galapagoensis: lagartijas, crías de iguana y de tortuga, pinzones,
+  saltamontes, carroña).
+- **Clima**: Puerto Ayora (Estación Charles Darwin): estación cálida de enero a mayo, garúa de junio a diciembre (el
+  censo dice la estación). Valores redondeados (**licencia**).
+- **Dibujo** (`s3-biome-models.ts`): Scalesia, palo santo y Opuntia como árboles; manglar y Miconia como matorrales;
+  pampa, helechos, abrojo y piedras de lava cerca, cada una en su zona (`zonaGalapagos`).
+- **Queda** (relevo): la **mesa de campo** (`bioma-retos.ts`) sigue con los métodos de los insectos de la nave (colmenas
+  de abeja asiática, apolos, trampas); los de Galápagos (marcar tortugas, contar iguanas, transectos de pinzones) son
+  otra tarea.
 
 Centro (1450, 250), 1600 × 1200 m, sin escalar (ya es gigante; solo la cabaña y el helipuerto crecen con la escala de
 presentación). **Licencia**: 1 m de la isla son 9 m de ladera real; la playa son 2 400 m y la cumbre, a 520 m sobre el
 mar, 5 080 m. Cada zona cae en su cinturón real (Batura): submontano hasta 2 700 m, montano hasta 3 500, subalpino
 hasta 3 900, alpino hasta 4 600, subnival hasta 5 200 y nival encima.
 
-| Zona (Áreas) | Cinturón | Qué hay |
-| --- | --- | --- |
-| Estación de investigación | submontano | Cabaña junto al río: tablón del censo y mesa de campo |
-| Estepa de artemisa | submontano | Artemisa, efedra; ratones y hámsteres; zorro y cernícalo |
-| Río de la garganta | submontano | Espino amarillo en la grava; palomas nivales |
-| Bosque de pino azul | montano | Pino azul y pícea; la ardilla voladora lanuda |
-| Enebral y abedules | subalpino | El límite del bosque; el markhor ramonea |
-| Mirador de la garganta | alpino | Garganta de 160 m: markhores en sus paredes, el quebrantahuesos, el treparriscos |
-| Pradera de las marmotas | alpino | Juncias y cojines; familias de marmotas en sus madrigueras, bharales, el águila real |
-| Pedrera de las pikas | alpino | Cono de piedras; pikas entre las grietas, amapola azul |
-| Farallón de los íbices | alpino | Anillo de cantiles de ~90 m: íbices en las repisas, colonia de buitres; **9 repisas para trepar con X** |
-| Collado de la perdiz nival | subnival | Saussureas; la perdiz nival; pasan los ánsares indios |
-| Campo de nieve | nival | Líquenes, colémbolos y arañas saltarinas de la zona eólica |
+| Zona (Áreas) | Cinturón (Áreas) | Zona de Galápagos | Qué hay |
+| --- | --- | --- | --- |
+| Estación de investigación | Costa y zona árida | litoral | Cabaña junto a la costa (como la Estación Charles Darwin): tablón del censo y mesa de campo |
+| Zona árida de las Opuntias | Costa y zona árida | árida | Opuntias, abrojo; iguanas terrestres, pinzones, saltamontes |
+| Caleta del manglar | Costa y zona árida | litoral | Manglar, algas, peces; iguanas marinas, piqueros, fragatas |
+| Bosque de palo santo | Zona árida alta y transición | árida | Palo santo; lagartijas de lava, cucuves, artrópodos |
+| Bosque de Scalesia | Bosque de Scalesia | Scalesia | El bosque húmedo de la garúa |
+| Mirador de la garganta | Scalesia alta y pastos | Scalesia | El gavilán caza desde las rocas altas |
+| Pastos de las tortugas | Scalesia alta y pastos | Scalesia | Tortugas gigantes pastando y en sus pozas |
+| Pedregal de lava | Scalesia alta y pastos | Scalesia | Piedras de lava entre la hierba |
+| Farallón del gavilán | Scalesia alta y pastos | Scalesia | Anillo de cantiles de ~90 m; **9 repisas para trepar con X** |
+| Matorral de Miconia | Zona parda | parda | Miconia |
+| Pampa de helechos | Miconia y pampa | Miconia | Helechos y juncias en lo alto |
+
+Los ids de las zonas (`estepa`, `rio`, `enebral`, `pradera`, `nieves`…) no cambian: los usan también los insectos de la
+nave y Áreas. Las alturas «reales» de los cinturones (Batura) se quedan como escala interna.
 
 Áreas agrupa por **isla → cinturón** (`area-scope.ts`, alcance «cinturon»). Senderos andables del helipuerto a las
 nieves, al mirador y al río (`mountain.test.ts`: todos por debajo de la pendiente andable). La roca más empinada que

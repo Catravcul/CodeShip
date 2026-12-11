@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { AnimalSpec, BiomeDef } from "@modules/aerial-sanctuary/data/bioma";
-import { BIOME_ISLAND, BIOME_ZONES, HUT_Y, MOUNTAIN, hutPoint } from "@modules/aerial-sanctuary/data/bioma-island";
+import { BIOME_ISLAND, HUT_Y, MOUNTAIN, hutPoint } from "@modules/aerial-sanctuary/data/bioma-island";
 import { FUERA_S3 } from "@modules/aerial-sanctuary/data/bioma-real";
 import { CONOS_TOBA, zonaGalapagos, type ZonaGalapagos } from "@modules/aerial-sanctuary/data/isla-galapagos";
 import { altitudeOf, fbm, gorgeAt, heightAt, keptClear, slopeAt } from "@modules/aerial-sanctuary/domain/mountain";
@@ -15,13 +15,12 @@ import { morfologia } from "@modules/fauna/data/morfologia";
 import { PoolMorfologico, RebanoMorfologico } from "./morfologia-instancias";
 
 /**
- * The air island drawn (docs/design/bioma-s3.md §Escena): ONE GIANT MOUNTAIN, procedural, at its true size. The ground
- * is a height field (domain/mountain.ts) in chunks, coloured by its real belt (artemisia steppe, pine forest floor,
- * tree line, alpine meadow, scree, snow), by its slope (bare rock on the cliffs) and its trails; boulders and rock
- * slabs stand out of the cliffs; the river runs down the gorge. The plants with their real shapes: blue pines and
- * spruce in the forest belt, birches and junipers at the tree line, artemisia bushes on the steppe, sea buckthorn by
- * the river, and near the camera the meadow's sedges, the cushion plants, the blue poppies of the scree and the woolly
- * saussureas of the ridge. The animals are jointed cube bodies (fauna's animal-body) and their crowds. Every kind is
+ * The air island drawn (docs/design/bioma-s3.md §Escena): ONE GIANT MOUNTAIN, procedural, at its true size, with the
+ * look of a Galápagos island (D75). The ground is a height field (domain/mountain.ts) in chunks, coloured by its
+ * vegetation zone (data/isla-galapagos.ts), by its slope (bare basalt on the cliffs), the lava and the trails; boulders
+ * stand out of the cliffs; the river runs down the gorge. The plants of Santa Cruz with their real shapes (T81): the
+ * red mangrove at the shore, giant Opuntias and palo santo in the arid zone, the Scalesia forest, Miconia up in the
+ * garúa, and near the camera the ferns and sedges of the pampa, the Tribulus of the arid zone and lava stones. The animals are jointed cube bodies (fauna's animal-body) and their crowds. Every kind is
  * one InstancedMesh (or one per chunk for the ground): few draw calls on a phone (PX-51 ≤ 600).
  */
 const mat = (c: number, o: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.9, metalness: 0, ...o });
@@ -30,7 +29,7 @@ const mat = (c: number, o: Partial<THREE.MeshStandardMaterialParameters> = {}) =
 const GRID_M = 6;
 const CHUNKS = 4;
 /** Instances of each plant kind (the mobile budget: docs/design/bioma-s3.md §Presupuesto). */
-export const PLANT_BUDGET = { pino: 900, abedul: 160, enebro: 420, artemisa: 700, espino: 140, roca: 900, pradera: 1400, cojines: 500, amapola: 120, saussurea: 140, piedras: 1800 } as const;
+export const PLANT_BUDGET = { scalesia: 700, "palo-santo": 600, opuntia: 500, manglar: 260, miconia: 420, roca: 900, pampa: 1400, helecho: 500, semillas: 400, piedras: 1800 } as const;
 /** Near-camera plants (sedges, cushions, flowers) are scattered this far (m), and again when she moved this far. */
 const NEAR_PLANTS_M = 70;
 /** D87: the living flora outside, twice its size (as sanctuary 1's, T70); the stones and the rocks are not flora. */
@@ -92,7 +91,7 @@ export class BiomeScene {
   private readonly nearCache = new Map<string, Placed | null>();
   private cover: Readonly<Record<string, number>> = {};
   /** Gliders: their wings held still in the air (the Apollo butterfly sails between beats; birds of other biomes). */
-  private readonly soarers = new Set(["mariposa", "buitre", "quebrantahuesos", "aguila"]);
+  private readonly soarers = new Set(["mariposa", "buitre", "quebrantahuesos", "aguila", "fragata", "gavilan"]);
   /**
    * Near the camera every animal with its skeleton from the morphology library (T19b, docs/design/morfologia.md §Los
    * animales de fuera del santuario 3): its face, horns, feathers and toes, doing its gesture; far, its simple figure.
@@ -339,91 +338,105 @@ export class BiomeScene {
     });
     mesh.count = at.length;
     this.root.add(mesh);
-    // Bones on the slabs below the bearded vulture's drop (at the gorge's lookout).
-    const lookout = BIOME_ZONES.find((z) => z.id === "garganta")!.point;
-    const bones = mergeGeometries(
-      Array.from({ length: 7 }, (_, i) => {
-        const x = lookout.x + (hash01(i, 6) - 0.5) * 10;
-        const z = lookout.z + (hash01(i, 7) - 0.5) * 10;
-        const p = this.world(x, z);
-        return new THREE.BoxGeometry(0.06, 0.06, 0.35 + 0.3 * hash01(i, 8)).rotateY(hash01(i, 9) * 3).translate(p.x, this.h(x, z) + 0.04, p.z);
-      }),
-    );
-    const bm = new THREE.Mesh(bones, mat(0xe8e2d0));
-    bm.name = "bioma-huesos";
-    this.root.add(bm);
   }
 
-  /** The forest: blue pines and spruce in the montane belt, birches at the tree line (each one merged mesh). */
+  /** The Galápagos vegetation zone at local (x, z), height `y` (as the ground's colour, without its noise). */
+  private zona(x: number, z: number, y: number): ZonaGalapagos["id"] {
+    const dx = x - this.M.peak.x;
+    const dz = z - this.M.peak.z;
+    const d = Math.hypot(dx, dz) || 1;
+    return zonaGalapagos(y, 0.5 + 0.5 * ((dx * 0.707 - dz * 0.707) / d)).id;
+  }
+
+  /**
+   * T81: the trees of Santa Cruz by vegetation zone (data/bioma-real.ts): the giant Opuntia and the palo santo in the
+   * arid zone, the Scalesia forest in the humid zone (each one merged mesh). Sizes real, drawn ×2 (D87).
+   */
   private addTrees(): void {
     const q = new THREE.Quaternion();
     const v = new THREE.Vector3();
     const sc = new THREE.Vector3();
     const up = new THREE.Vector3(0, 1, 0);
-    const trunk = BiomeScene.paintGeo(new THREE.CylinderGeometry(0.18, 0.3, 4, 5).translate(0, 2, 0), 0x4a3828);
-    const tiers = [0, 1, 2, 3].map((k) => BiomeScene.paintGeo(new THREE.ConeGeometry(2.6 - k * 0.55, 4.2 - k * 0.5, 7).translate(0, 4 + k * 3, 0), k % 2 ? 0x2f4a2e : 0x2a4429));
-    const pine = mergeGeometries([trunk, ...tiers]);
-    // Not on the trails nor the hut's flat (a blue pine is 30–50 m in Rakaposhi's forest; drawn ~14 m, ×2 since D87:
-    // ~28 m, so it keeps twice as far from the trails).
-    const clear = (lx: number, lz: number) => this.trailDist(lx, lz) > 6 * F && Math.hypot(lx + 150, lz + 470) > 60;
-    const pines = this.sample(11, 11, PLANT_BUDGET.pino, (alt, slope, lx, lz) => alt > 2850 && alt < 3600 && slope < 0.95 && clear(lx, lz) && hash01(Math.round(lx * 3), Math.round(lz * 3)) < 0.8 + (lz < 0 ? 0 : -0.3));
-    this.addKind("pino", pines, pine, mat(0xffffff, { vertexColors: true, flatShading: true }), (p, f, m) => {
+    // Not on the trails nor the hut's flat (×2 since D87: they keep twice as far from the trails).
+    const clear = (lx: number, lz: number) => this.trailDist(lx, lz) > 5 * F && Math.hypot(lx + 150, lz + 470) > 60;
+    // Scalesia pedunculata: a straight trunk and a flat, umbrella crown up in the garúa, 10–15 m (drawn ~7 m, ×2).
+    const scalesia = mergeGeometries([
+      BiomeScene.paintGeo(new THREE.CylinderGeometry(0.15, 0.25, 5.5, 5).translate(0, 2.75, 0), 0x5a5040),
+      BiomeScene.paintGeo(new THREE.IcosahedronGeometry(2.4, 1).scale(1, 0.42, 1).translate(0, 5.8, 0), 0x3f6a30),
+      BiomeScene.paintGeo(new THREE.IcosahedronGeometry(1.5, 0).scale(1, 0.4, 1).translate(1.2, 5.2, 0.6), 0x4a7a38),
+    ]);
+    const scal = this.sample(10, 11, PLANT_BUDGET.scalesia, (_a, slope, lx, lz, y) => this.zona(lx, lz, y) === "scalesia" && slope < 0.95 && clear(lx, lz));
+    this.addKind("scalesia", scal, scalesia, mat(0xffffff, { vertexColors: true, flatShading: true }), (p, f, m) => {
       q.setFromAxisAngle(up, p.r);
       const s = F * p.s * (0.85 + 0.15 * Math.min(1, f));
-      m.compose(v.set(p.x, p.y - 0.3, p.z), q, sc.set(s, s * (1 + 0.3 * hash01(Math.round(p.x), 7)), s));
+      m.compose(v.set(p.x, p.y - 0.3, p.z), q, sc.set(s, s * (1 + 0.25 * hash01(Math.round(p.x), 7)), s));
     });
-    const birch = mergeGeometries([BiomeScene.paintGeo(new THREE.CylinderGeometry(0.1, 0.16, 5, 5).translate(0, 2.5, 0), 0xe6e0d4), BiomeScene.paintGeo(new THREE.IcosahedronGeometry(1.8, 0).scale(1, 1.3, 1).translate(0, 5.4, 0), 0xffffff)]);
-    const birches = this.sample(17, 12, PLANT_BUDGET.abedul, (alt, slope, lx, lz) => alt > 3450 && alt < 3950 && slope < 0.9 && clear(lx, lz));
-    this.addKind("abedul", birches, birch, mat(0x8fae5a, { vertexColors: true, flatShading: true }), (p, f, m) => {
+    // Palo santo (Bursera graveolens): a pale grey trunk forking into bare branches; few small leaves (drawn sparse).
+    const branch = (ang: number, tilt: number) => new THREE.CylinderGeometry(0.06, 0.1, 2.2, 4).translate(0, 1.1, 0).rotateZ(tilt).rotateY(ang).translate(0, 2, 0);
+    const paloSanto = mergeGeometries([
+      BiomeScene.paintGeo(new THREE.CylinderGeometry(0.14, 0.2, 2.2, 5).translate(0, 1.1, 0), 0xc8c4bc),
+      ...[0, 2.1, 4.2].map((a) => BiomeScene.paintGeo(branch(a, 0.55), 0xbab6ae)),
+      BiomeScene.paintGeo(new THREE.IcosahedronGeometry(1.4, 0).scale(1.2, 0.5, 1.2).translate(0, 3.6, 0), 0x8a9a6a),
+    ]);
+    const palo = this.sample(9, 12, PLANT_BUDGET["palo-santo"], (_a, slope, lx, lz, y) => this.zona(lx, lz, y) === "arida" && y > 4 && slope < 0.9 && clear(lx, lz) && hash01(Math.round(lx), Math.round(lz)) < 0.6);
+    this.addKind("palo-santo", palo, paloSanto, mat(0xffffff, { vertexColors: true, flatShading: true }), (p, f, m) => {
       q.setFromAxisAngle(up, p.r);
-      m.compose(v.set(p.x, p.y - 0.2, p.z), q, sc.setScalar(F * p.s * (0.8 + 0.2 * Math.min(1, f))));
+      m.compose(v.set(p.x, p.y - 0.1, p.z), q, sc.setScalar(F * p.s * (0.8 + 0.2 * Math.min(1, f))));
+    });
+    // The giant Opuntia of Santa Cruz (var. gigantea): a red-barked trunk and a crown of flat oval pads, up to 12 m
+    // (drawn ~5 m, ×2); a few yellow flowers.
+    const pad = (x: number, y: number, z: number, rz: number, ry: number, k = 1) => BiomeScene.paintGeo(new THREE.CylinderGeometry(0.55 * k, 0.55 * k, 0.12, 8).scale(1, 1, 1.4).rotateX(Math.PI / 2).rotateZ(rz).rotateY(ry).translate(x, y, z), 0x5a8a3a);
+    const opuntia = mergeGeometries([
+      BiomeScene.paintGeo(new THREE.CylinderGeometry(0.22, 0.3, 3, 6).translate(0, 1.5, 0), 0x8a4a32),
+      pad(0, 3.6, 0, 0, 0, 1.1), pad(0.7, 3.4, 0.2, -0.7, 0.4), pad(-0.7, 3.5, -0.1, 0.7, -0.3), pad(0.2, 4.4, 0.5, 0.3, 1.6, 0.9), pad(-0.3, 4.3, -0.5, -0.3, 1.2, 0.9), pad(0.9, 4.2, -0.4, -0.9, 0.8, 0.8),
+      BiomeScene.paintGeo(new THREE.IcosahedronGeometry(0.16, 0).translate(0.1, 5.05, 0.5), 0xf0d030),
+      BiomeScene.paintGeo(new THREE.IcosahedronGeometry(0.15, 0).translate(-0.4, 4.9, -0.6), 0xf0d030),
+    ]);
+    const opu = this.sample(8, 13, PLANT_BUDGET.opuntia, (_a, slope, lx, lz, y) => (this.zona(lx, lz, y) === "arida" || (this.zona(lx, lz, y) === "litoral" && y > 3)) && slope < 0.9 && clear(lx, lz) && hash01(Math.round(lx * 3), Math.round(lz * 3)) < 0.55);
+    this.addKind("opuntia", opu, opuntia, mat(0xffffff, { vertexColors: true, flatShading: true }), (p, f, m) => {
+      q.setFromAxisAngle(up, p.r);
+      m.compose(v.set(p.x, p.y - 0.1, p.z), q, sc.setScalar(F * p.s * (0.8 + 0.2 * Math.min(1, f))));
     });
   }
 
-  /** Shrubs: junipers at the tree line, artemisia on the steppe, sea buckthorn by the river. */
+  /** Shrubs: the red mangrove at the shore, Miconia high up, and the transition's scrub. */
   private addShrubs(): void {
     const q = new THREE.Quaternion();
     const v = new THREE.Vector3();
     const sc = new THREE.Vector3();
     const up = new THREE.Vector3(0, 1, 0);
     const clear = (lx: number, lz: number) => this.trailDist(lx, lz) > 3 * F && Math.hypot(lx + 150, lz + 470) > 50;
-    const juniper = new THREE.DodecahedronGeometry(1, 0).scale(1.4, 0.8, 1.2).translate(0, 0.5, 0);
-    this.addKind("enebro", this.sample(9, 21, PLANT_BUDGET.enebro, (alt, slope, lx, lz) => alt > 3300 && alt < 4250 && slope < 1 && clear(lx, lz)), juniper, mat(0x3c5a3a, { flatShading: true }), (p, f, m) => {
+    // Red mangrove (Rhizophora mangle): a dense dark-green crown on arching stilt roots, by the water.
+    const root = (a: number) => BiomeScene.paintGeo(new THREE.CylinderGeometry(0.05, 0.07, 1.6, 4).translate(0, 0.8, 0).rotateZ(0.45).rotateY(a), 0x5a4030);
+    const mangle = mergeGeometries([...[0, 1.3, 2.6, 3.9, 5.2].map(root), BiomeScene.paintGeo(new THREE.DodecahedronGeometry(1.4, 0).scale(1.3, 0.75, 1.2).translate(0, 2, 0), 0x2f5a2a)]);
+    const mang = this.sample(6, 21, PLANT_BUDGET.manglar, (_a, slope, lx, lz, y) => y > 0.6 && y < 4 && slope < 0.6 && clear(lx, lz) && hash01(Math.round(lx), Math.round(lz * 2)) < 0.7);
+    this.addKind("manglar", mang, mangle, mat(0xffffff, { vertexColors: true, flatShading: true }), (p, f, m) => {
       q.setFromAxisAngle(up, p.r);
-      m.compose(v.set(p.x, p.y - 0.15, p.z), q, sc.setScalar(F * p.s * (0.6 + 0.4 * Math.min(1.2, f))));
+      m.compose(v.set(p.x, p.y - 0.3, p.z), q, sc.setScalar(F * p.s * (0.7 + 0.3 * Math.min(1, f))));
     });
-    const bush = new THREE.SphereGeometry(0.5, 6, 4, 0, Math.PI * 2, 0, Math.PI / 2);
-    this.addKind("artemisa", this.sample(7, 22, PLANT_BUDGET.artemisa, (alt, slope, lx, lz) => alt < 2850 && slope < 0.8 && clear(lx, lz)), bush, mat(0x9aa08a, { flatShading: true }), (p, f, m) => {
+    // Miconia robinsoniana: a shrub of 2–5 m with reddish leaves, in its belt up in the garúa.
+    const miconia = mergeGeometries([BiomeScene.paintGeo(new THREE.DodecahedronGeometry(1, 0).scale(1, 1.3, 1).translate(0, 1.2, 0), 0x6a7a34), BiomeScene.paintGeo(new THREE.DodecahedronGeometry(0.6, 0).translate(0.5, 1.9, 0.3), 0x8a4a30)]);
+    const mic = this.sample(6, 22, PLANT_BUDGET.miconia, (_a, slope, lx, lz, y) => { const z = this.zona(lx, lz, y); return (z === "miconia" || z === "parda") && slope < 1 && clear(lx, lz); });
+    this.addKind("miconia", mic, miconia, mat(0xffffff, { vertexColors: true, flatShading: true }), (p, f, m) => {
       q.setFromAxisAngle(up, p.r);
-      const s = F * p.s * (0.5 + 0.5 * Math.min(1.2, f));
-      m.compose(v.set(p.x, p.y - 0.05, p.z), q, sc.set(s * 1.3, s * 0.9, s * 1.1));
-    });
-    // Sea buckthorn: a silvery bush with orange berries, in the river's gravel (Hippophae).
-    const buck = mergeGeometries([BiomeScene.paintGeo(new THREE.DodecahedronGeometry(0.9, 0).scale(1, 1.3, 1).translate(0, 1, 0), 0xffffff), BiomeScene.paintGeo(new THREE.IcosahedronGeometry(0.25, 0).translate(0.5, 1.4, 0.4), 0xe07a20), BiomeScene.paintGeo(new THREE.IcosahedronGeometry(0.22, 0).translate(-0.4, 1.1, -0.5), 0xe07a20)]);
-    const river = this.sample(6, 23, PLANT_BUDGET.espino, (alt, slope, lx, lz) => {
-      const g = gorgeAt(this.M, lx, lz);
-      return slope < 0.8 && g.q > this.M.gorgeFloorHalf * 0.8 && g.q < this.M.gorgeFloorHalf + 14 && alt < 2700;
-    });
-    this.addKind("espino", river, buck, mat(0x9aa898, { vertexColors: true, flatShading: true }), (p, f, m) => {
-      q.setFromAxisAngle(up, p.r);
-      m.compose(v.set(p.x, p.y, p.z), q, sc.setScalar(F * p.s * (0.7 + 0.3 * Math.min(1, f))));
+      m.compose(v.set(p.x, p.y - 0.1, p.z), q, sc.setScalar(F * p.s * (0.6 + 0.4 * Math.min(1.2, f))));
     });
   }
 
-  /** Near-camera plants: sedges of the meadow, cushions, blue poppies on the scree, woolly saussureas on the ridge. */
+  /** Near-camera plants: ferns and sedges of the pampa, the yellow-flowered Tribulus of the arid zone, lava stones. */
   private addNearPlants(): void {
     const tuft = mergeGeometries(Array.from({ length: 6 }, (_, b) => new THREE.PlaneGeometry(0.05, 0.3).translate(0, 0.15, 0).rotateZ(0.3).rotateY((b / 6) * Math.PI * 2)));
-    const cushion = new THREE.SphereGeometry(0.3, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2);
-    const poppy = mergeGeometries([BiomeScene.paintGeo(new THREE.CylinderGeometry(0.015, 0.02, 0.5, 4).translate(0, 0.25, 0), 0x6a7a4a), BiomeScene.paintGeo(new THREE.IcosahedronGeometry(0.09, 0).scale(1, 0.6, 1).translate(0, 0.52, 0), 0x6a8ad8)]);
-    const saussurea = mergeGeometries([BiomeScene.paintGeo(new THREE.IcosahedronGeometry(0.16, 1).scale(1, 1.5, 1).translate(0, 0.22, 0), 0xf2f0ea), BiomeScene.paintGeo(new THREE.ConeGeometry(0.06, 0.08, 5).translate(0, 0.46, 0), 0x6a3a6a)]);
+    // A fern: fronds arching out from the middle.
+    const fern = mergeGeometries(Array.from({ length: 7 }, (_, b) => new THREE.PlaneGeometry(0.16, 0.7).translate(0, 0.35, 0).rotateX(-0.7).rotateY((b / 7) * Math.PI * 2)));
+    // Tribulus cistoides: a low mat with small yellow flowers.
+    const tribulus = mergeGeometries([BiomeScene.paintGeo(new THREE.CylinderGeometry(0.35, 0.4, 0.06, 7).translate(0, 0.03, 0), 0x6a8a3a), ...[0, 2, 4].map((a) => BiomeScene.paintGeo(new THREE.IcosahedronGeometry(0.05, 0).translate(Math.cos(a) * 0.22, 0.08, Math.sin(a) * 0.22), 0xf0d020))]);
     const stone = new THREE.DodecahedronGeometry(0.22, 0).scale(1.3, 0.6, 1);
     const kinds: [string, THREE.BufferGeometry, THREE.Material, number, (alt: number, slope: number, lx: number, lz: number) => boolean, number, number][] = [
-      // The scree: loose stones over the cones below the cliffs and the subnival slopes.
-      ["piedras", stone, mat(0x8f887e, { flatShading: true }), PLANT_BUDGET.piedras, (alt, slope, lx, lz) => (alt > 4600 && slope > 0.35) || inScree(lx, lz) > 0, 1.1, 1],
-      ["pradera", tuft, mat(0x8aa64e, { side: THREE.DoubleSide }), PLANT_BUDGET.pradera, (alt, slope) => alt > 3700 && alt < 4700 && slope < 0.75, 1.6, F],
-      ["cojines", cushion, mat(0x5f8a3e, { flatShading: true }), PLANT_BUDGET.cojines, (alt, slope) => alt > 3900 && alt < 5000 && slope < 0.8, 2.6, F],
-      ["amapola", poppy, mat(0xffffff, { vertexColors: true, flatShading: true }), PLANT_BUDGET.amapola, (alt, slope, lx, lz) => alt > 4250 && alt < 4800 && slope < 0.9 && Math.hypot(lx - 190, lz + 84) < 70, 3.2, F],
-      ["saussurea", saussurea, mat(0xffffff, { vertexColors: true }), PLANT_BUDGET.saussurea, (alt, slope) => alt > 4700 && alt < 5250 && slope < 0.9, 3.5, F],
+      // Loose lava stones: the scree below the cliffs and the lava coast.
+      ["piedras", stone, mat(0x3a3634, { flatShading: true }), PLANT_BUDGET.piedras, (_alt, slope, lx, lz) => slope > 0.5 || inScree(lx, lz) > 0 || this.h(lx, lz) < 3, 1.1, 1],
+      ["pampa", tuft, mat(0x8aa64e, { side: THREE.DoubleSide }), PLANT_BUDGET.pampa, (_alt, slope, lx, lz) => { const z = this.zona(lx, lz, this.h(lx, lz)); return (z === "pampa" || z === "miconia" || z === "scalesia" || z === "transicion") && slope < 0.75; }, 1.6, F],
+      ["helecho", fern, mat(0x5a8a3a, { side: THREE.DoubleSide }), PLANT_BUDGET.helecho, (_alt, slope, lx, lz) => { const z = this.zona(lx, lz, this.h(lx, lz)); return (z === "pampa" || z === "miconia" || z === "parda") && slope < 0.9; }, 2.4, F],
+      ["semillas", tribulus, mat(0xffffff, { vertexColors: true, flatShading: true }), PLANT_BUDGET.semillas, (_alt, slope, lx, lz) => { const y = this.h(lx, lz); return y > 3 && this.zona(lx, lz, y) === "arida" && slope < 0.7; }, 2.2, F],
     ];
     for (const [id, geo, m, cap, ok, spacing, size] of kinds) {
       const mesh = new THREE.InstancedMesh(geo, m, cap);
@@ -519,7 +532,7 @@ export class BiomeScene {
     g.fillRect(0, 0, 512, 256);
     g.fillStyle = "#1b1b1b";
     g.font = "bold 30px system-ui, sans-serif";
-    g.fillText("CENSO DE LA MONTAÑA", 20, 42);
+    g.fillText("CENSO DE LA ISLA", 20, 42);
     g.font = "16px system-ui, sans-serif";
     def.species.filter((s) => s.kind === "animal").forEach((s, i) => g.fillText(`· ${s.name}`, 20 + (i % 3) * 165, 78 + Math.floor(i / 3) * 26));
     const tex = new THREE.CanvasTexture(c);

@@ -298,6 +298,36 @@ export async function s3Bioma(j) {
   });
   const round = (r) => r[0] > 1025 && r[1] < 1028;
   j.check("la nave es una esfera (D36): su mitad de abajo, bajo el agua clara, y la de arriba con Sagitario A*, a 1025 m del centro; sin isla, sin bosque del Carbonífero (D33) y cedros sin placas del follaje (D32)", esfera.abajo && round(esfera.arriba) && round(esfera.suelo) && !esfera.bosque && !esfera.isla && !esfera.carbonifero && !esfera.follaje, JSON.stringify(esfera));
+  // ── D43, D48 (T50): Sagittarius A* in the sphere's middle, the Sun and the planets in glass spheres with their statues,
+  // turning and going round (the Sun round the black hole, the planets round the Sun); no murals on the wall.
+  const centro = await p.evaluate(async () => {
+    const c = window.codeshipS3;
+    let scene = c.rig;
+    while (scene.parent) scene = scene.parent;
+    const bh = scene.getObjectByName("sagitario-a");
+    const sol = scene.getObjectByName("esfera-sol");
+    const tierra = scene.getObjectByName("esfera-tierra");
+    const at = (o) => ({ x: o.position.x, y: o.position.y, z: o.position.z });
+    // Its clock runs only inside the hall: she goes to the south tunnel's edge for a moment, then back.
+    const back = { x: c.body.x, y: c.body.y, z: c.body.z };
+    c.putAt(9000, 0, 7977);
+    await new Promise((r) => setTimeout(r, 1500));
+    const a = { sol: at(sol), tierra: at(tierra), q: tierra.quaternion.clone() };
+    await new Promise((r) => setTimeout(r, 2500));
+    const after = { sol: at(sol), tierra: at(tierra) };
+    c.putAt(back.x, back.y, back.z);
+    const d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
+    const esferas = ["sol", "mercurio", "venus", "tierra", "marte", "jupiter", "saturno", "urano", "neptuno"].filter((id) => scene.getObjectByName(`esfera-${id}`)?.getObjectByName(`estatuas-${id}`)?.geometry.getAttribute("position").count > 100).length;
+    return {
+      enElCentro: !!bh && Math.hypot(bh.position.x - 9000, bh.position.y, bh.position.z - 9000) < 1,
+      esferas,
+      solSeMueve: d(after.sol, a.sol) > 0.5,
+      tierraOrbita: d(after.tierra, a.tierra) > 2,
+      tierraGira: tierra.quaternion.angleTo(a.q) > 0.05,
+      murales: !!scene.getObjectByName("nave-murales-planetas"),
+    };
+  });
+  j.check("D43 (T50): Sagitario A* en el centro; el Sol y los 8 planetas en esferas de vidrio con sus estatuas (D48), que giran y orbitan; sin murales en la pared", centro.enElCentro && centro.esferas === 9 && centro.solSeMueve && centro.tierraOrbita && centro.tierraGira && !centro.murales, JSON.stringify(centro));
   // ── D44 (T52): the colossal trees are born from the wall, a frame round the hall: one mesh per side it faces (at most 6
   // draw calls), all their wood far from the middle (the black hole's, the solar system's and the floors' spheres').
   const marco = await p.evaluate(() => {

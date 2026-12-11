@@ -150,8 +150,8 @@ túneles: `gateGaps`).
 - **Es espacio, de noche abajo** (D31): un lienzo propio de 1024² (`nadirPoint`: la misma proyección que la de arriba,
   vuelta hacia el polo de abajo): azul muy oscuro con nebulosas lejanas tenues y un grano de estrellas; encima, 7 450
   estrellas como puntos repartidos por la semiesfera. Se ve a través del agua (sin niebla: es el espacio).
-- **El sistema solar bajo el agua** (D31): **el Sol en el polo de abajo** y los ocho planetas orbitándolo por la mitad de
-  abajo, todos bajo la superficie (ver «Los murales»). Desde las compuertas se ven mirando abajo, a través del lago.
+- **El sistema solar** (D43, T50): en esferas de vidrio alrededor de Sagitario A\*, en el centro, cruzando el agua (ver
+  «El centro galáctico»). Hasta T46, murales bajo el agua con el Sol en el polo de abajo (D31).
 - **El agua, una película fina y oscura** (D31, en vivo): la superficie clara (`s1-models.ts`, `sea.clear`) pasa de
   cian claro 0x7fd0de al 22 % a verde azulado oscuro 0x3d8fa6 al 16 %: la noche sigue oscura y los murales pierden ~1/5
   de su saturación en vez de ~1/3. Sigue leyéndose como agua.
@@ -170,7 +170,91 @@ Antes (el rombo, T35–T42):
 
 Antes (T35): ![La mitad de abajo a través del agua: Sagitario A* en la punta](../screenshots/s3t35-sagitario-abajo.png)
 
-## Los murales: planetas que orbitan el Sol de la punta de abajo, bajo el agua (D2, 2026-12-08; D31, 2026-12-09; antes, registros en los muros)
+## El centro galáctico: Sagitario A\* y el sistema solar de esferas con estatuas (D43, D48; T50, 2026-12-10)
+
+> «Los murales pasen a ser objetos 3D, ¿quizás estatuas? Y estarían dentro de esferas transparentes que harían de marco;
+> las esferas deben rotar y orbitar similar a los planetas reales, y el Sol también, pues tengo entendido que el Sol
+> también rota y orbita a un cuerpo más grande, ¿no? ¿A qué orbita el sistema solar? ¿A un agujero negro? Entonces dicho
+> agujero negro se puede colocar en el centro…» (D43, Berón, 2026-12-10). Las estatuas de cada esfera son las escenas de su
+> mural (D48: «sí»). «Se debe tener cuidado de que el sistema solar se vea bien… dejando el protagonismo sobre el sistema
+> solar, las esferas-piso y el agujero negro» (D44).
+
+Datos: `data/centro-galactico.ts` (el agujero negro, el Sol en la galaxia, los cuerpos, dónde está cada uno en cada
+momento, la zona que ocupa), `domain/orbitas.ts` (los marcos del cielo real y sus giros, puro), `data/estatuas.ts` (cada
+figura de cada escena como estatua) y `domain/estatuas.ts` (cómo se colocan en su esfera); dibujo
+`adapters/three/s3-centro-galactico.ts` (`CentroGalactico`, que `aerial-sanctuary.ts` mueve cada fotograma dentro de la
+nave) y `adapters/three/s3-estatuas.ts`. Pruebas: `centro-galactico.test.ts`, `orbitas.test.ts`, `estatuas.test.ts`,
+inventario §3; en vivo, PX-51.
+
+- **Sagitario A\* en el centro de la esfera** (`AGUJERO_NEGRO`, en `ESFERA.centre`, sobre la superficie del lago),
+  el protagonista: una **sombra negra** de 24 m de radio, su **anillo de fotones** naranja con **tres nudos** más
+  brillantes que giran despacio y un resplandor, como la imagen del EHT (2022), siempre de cara a quien mira; y su
+  **disco de acreción** desde la órbita estable más interna (6 GM/c², 1,15 sombras) hasta 130 m, blanco por dentro y
+  rojo por fuera, con estelas en espiral que giran más deprisa dentro (Kepler) y más brillante por el lado que viene hacia
+  quien mira (efecto Doppler). Casi en el plano de la galaxia (el lago), inclinado 12° hacia las compuertas: desde ellas se
+  ve casi de canto, una línea de luz que cruza la sombra bajo el anillo, como Gargantúa; desde arriba, casi de frente.
+  Medio sumergido: su mitad de abajo se ve a través del agua. Real: su masa (4,3 millones de soles, GRAVITY 2022), su
+  imagen (EHT 2022) y sus proporciones (sombra √27 GM/c², Bardeen 1973); su tamaño, nuestro. Tres llamadas de dibujo.
+  **No sube más** porque el panal de la abeja (T25, D13) está encima, a 90 m, con sus celdas desde 27 m: el disco
+  inclinado no lo toca (prueba) y la sombra queda debajo.
+- **El sistema solar en esferas de vidrio** (`CUERPOS`): el Sol y los 8 planetas, cada uno una esfera transparente (el
+  marco: vidrio de luz sumada, brillante en el borde y claro en el centro, sin ordenar transparencias) con un **suelo
+  fino de piedra** gris (`MURAL_FRAME`, el gris común de D31) en su ecuador y el borde del color de su cultura (el del Sol,
+  dorado). **Escala de T36**: radio ∝ diámetro^0,5 (Mercurio 2,3 m, Tierra 3,6, Júpiter 12,2, Saturno 11,2 con sus
+  **anillos reales** C, B, la división de Cassini y A de 1,24 a 2,27 radios); **el Sol fuera de la regla**, 13,5 m, del
+  tamaño de Júpiter (en el mural era la mitad: aquí lleva sus cuatro grupos de estatuas), con un brillo cálido alrededor.
+  Su nombre y su cultura debajo (un letrero que siempre mira a quien mira).
+- **Las estatuas son las escenas de su mural** (D48; `ESTATUAS`, `SUN_GROUPS`): cada figura de cada escena (174 de los
+  murales de los planetas y 26 en el Sol), de bloques como las figuras del juego, con su postura, su cabeza (los dioses de
+  Egipto con su cabeza de chacal, halcón, ibis, cocodrilo, gata, carnero o escarabajo), su corona o tocado, lo que llevan
+  y sus animales y cosas (la balanza, la barca de Ra, el Puente Arco Iris, los camellos, el elefante de seis colmillos,
+  los mil budas…). En fila por escenas en un anillo del suelo, mirando afuera: al girar la esfera, cada escena pasa ante
+  quien mira; **en las dos caras del suelo** (la mitad de las escenas «cabeza abajo»: en la nave no hay arriba ni abajo,
+  D16, y las esferas se ven desde todos los lados al girar). El **Sol**: las cuatro historias de Jesús como grupos —
+  Betesda (Jesús tiende las manos, el de la camilla, el ciego con el niño, la madre, la que reza y el curado con su
+  muleta), el buen samaritano (de rodillas junto al herido, su asno, el sacerdote y el levita que se van) con Zaqueo (en
+  el sicómoro, Jesús que lo llama, las monedas), «el que esté libre de pecado…» (Jesús agachado escribe, la mujer, la que
+  la cubre, los hombres que se van) y el sembrador (Jesús en la barca, la gente sentada, el sembrador, los pájaros, el
+  trigo). Alto de una persona en las estatuas: Sol 4,9 m, Saturno 4,5, Júpiter 3,7, Urano y Neptuno 2,9, los pequeños
+  0,9–1,4 m (lo que cabe con la escala de T36 y el sitio que deja T51).
+- **Pintadas, no de piedra** (decidido en vivo, capturas de Júpiter): con un solo color de piedra los dioses de Egipto,
+  sus cabezas y sus coronas no se distinguen; con los colores de cada cultura (los de sus murales: el ocre rojo de la
+  piel de los hombres y el blanco del lino en Egipto, el mármol y el azul del friso, la seda de Qingming…) se lee cada
+  escena, y así eran las obras reales (los relieves egipcios y el friso del Partenón estaban pintados: Verri 2009). Luz:
+  cada planeta, de día por el lado del Sol (su luz llega desde el Sol de verdad) y en penumbra por el otro; el Sol, una luz
+  pareja y cálida desde dentro.
+- **Movimiento real, comprimido por una sola ley** (`LEY`, `comprimido`): un periodo real de P días dura 60 s × (P / 1
+  año)^0,2 en el juego (la raíz quinta: un año, un minuto). Así se ve moverse todo sin marear: años de 45 s (Mercurio) a
+  2 min 47 s (Neptuno); días de 15,5 s (Júpiter) a 55 s (Venus, al revés); el Sol gira en 35 s y **da la vuelta a
+  Sagitario A\* en 47 min** (230 millones de años, NASA). Cada esfera **gira sobre su polo real** (IAU WGCCRE 2015:
+  ascensión recta y declinación; Marte, el de 2009) en su sentido (**Venus y Urano al revés**): sus oblicuidades salen las
+  de la NASA (Venus 177°, Urano 98°, la Tierra 23,4°…; prueba). Los planetas **orbitan al Sol** en su orden, con su
+  inclinación, su nodo y su longitud media reales de J2000 (JPL, Standish); el espaciado es nuestro (cada órbita, la
+  anterior más lo que miden los dos y 2,5 m: nunca se tocan, prueba), de 18 m (Mercurio) a 154 m (Neptuno). **La
+  eclíptica, a 60° del plano de la galaxia**, como la real (su polo en l = 96,4°, b = 29,8°; la matriz de Hipparcos), y
+  orientada para que desde las compuertas las órbitas se vean abiertas (~30° de frente). Sus **órbitas de hilo** (T36) van
+  con el Sol; el **camino del Sol** alrededor del agujero negro, otro hilo que se apaga por delante y por detrás.
+- **Dónde: alrededor del agujero negro, cruzando el agua** (`SOL_GALACTICO`, `ZONA_SISTEMA_SOLAR`): el Sol da la vuelta a
+  330 m del centro, y **el plano de la galaxia es la superficie del lago**: el Sol sube y baja a través de él (real: lo
+  cruza cada 26–37 millones de años, Bahcall y Bahcall 1985; ahora 21 pc al norte y subiendo, Bennett y Bovy 2019), aquí
+  32 m arriba y abajo cada 37 min, así que entra entero en el agua y sale entero, y con la eclíptica inclinada los
+  planetas pasan por el aire y bajo el agua (lo colorido bajo el agua de D31, a ratos). Todo queda a menos de **495 m del
+  eje** (`LIBRE_DEL_EJE_M`; prueba): **las esferas-piso de T51** están en una banda de 540 a 930 m del eje y de 35 a 430 m
+  de altura, y no se cruzan nunca (`libreDelSistemaSolar(p, r)` para quien construya alrededor, T51 y T52). Ni toca el
+  disco del agujero negro ni el panal (prueba). Los árboles de la pared (T52) guardan libres 790 m alrededor del centro
+  (`MARCO.core`): no se cruzan.
+- **Coste** (ver [rendimiento-nave.md](rendimiento-nave.md) §T50): el centro entero, ≤ 36 llamadas y ≤ 52 000 triángulos
+  en la vista; las estatuas, una geometría por esfera; sin texturas grandes (los murales usaban un atlas de 3072 × 1536 y
+  se dibujaban al cargar). El reloj del centro corre solo dentro de la nave.
+
+![D43 (T50): Sagitario A* en el centro, bajo el panal, y el sistema solar en sus esferas con sus órbitas de hilo (cámara libre a 120 m de alto desde el sur; detrás, los árboles de la pared de T52)](../screenshots/s3t50-centro-galactico.png)
+![D48 (T50): Júpiter de cerca: las doce escenas de Egipto como estatuas pintadas en las dos caras de su suelo; detrás, Saturno con sus anillos](../screenshots/s3t50-jupiter-estatuas.png)
+![D48 (T50): el Sol con las historias de Jesús como grupos de estatuas (de frente, Betesda: Jesús, el de la camilla, el ciego y el niño; el sicómoro de Zaqueo; en la otra cara, cabeza abajo, las otras historias)](../screenshots/s3t50-sol-historias.png)
+
+## Antes (T24–T46): los murales, planetas que orbitan el Sol de la punta de abajo, bajo el agua (D2, 2026-12-08; D31, 2026-12-09; antes, registros en los muros)
+
+Desde T50 (D43, D48) son estatuas en esferas: «El centro galáctico», arriba. Sus escenas, culturas y fuentes siguen en
+`data/muros-nave.ts`; su dibujo pintado y sus discos en la pared se retiraron.
 
 > «podemos usar algunas áreas de las paredes de la pirámide con geroglíficos… geroglíficos gigantes para ser visibles a
 > la distancia, también se pueden colocar pinturas o florituras griegas… sus dioses olímpicos» (Berón, 2026-11-28)

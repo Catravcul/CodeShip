@@ -3,7 +3,7 @@
 // hall and, at four fixed views, counts the draw calls, triangles, shader programs and textures, the frames per second,
 // the CPU time of the frame's parts (render, fauna, the trainers) and the GPU time of a frame (a timer query, where the
 // browser has one). With --shots it also saves a picture of each view.
-// --partes: at each view, each part hidden by itself (the trainers, the colossal trees, the maestros) and
+// --partes: at each view, each part hidden by itself (the trainers, the colossal trees, the maestros, T50's galactic centre) and
 // what that saves (T32, D11).
 // --ab: each part hidden, pixel ratios 1,5 and 1 and the old logarithmic depth buffer against the view as it is, GPU and
 // render CPU interleaved (the machine's load weighs the same on all). --pr <n>: the pixel ratio drawn (2 by default, the
@@ -39,7 +39,7 @@ const VIEWS = [
 ].filter((v) => !only || v.name === only);
 
 /** The parts hidden one at a time (--partes). */
-const PARTS = ["humanos", "arboles", "maestros"];
+const PARTS = ["humanos", "arboles", "maestros", "centro"];
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROME ?? "/usr/bin/google-chrome",
@@ -141,7 +141,7 @@ await page.evaluate((pr) => {
   while (scene.parent) scene = scene.parent;
   const inside = scene.children.find((o) => o.name === "dentro");
   const find = (n) => inside.getObjectByName(n);
-  window.__parts = { humanos: [c.crowd.root], arboles: [find("arboles-colosales")], maestros: [find("maestros")] };
+  window.__parts = { humanos: [c.crowd.root], arboles: [find("arboles-colosales")], maestros: [find("maestros")], centro: [find("centro-galactico")] };
   window.__hide = (part, on) => {
     for (const o of window.__parts[part] ?? []) {
       // The trees' own LOD sets their parts' visibility every frame: hide the root of each.

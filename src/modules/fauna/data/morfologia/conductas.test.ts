@@ -235,7 +235,8 @@ describe("las poses de las conductas", () => {
           }
           expect(Number.isFinite(ps.cuerpo.y + ps.cuerpo.pitch + ps.cuerpo.roll), `${m.id} ${ac}`).toBe(true);
         }
-  });
+    // T72: con las 18 especies nuevas del 2 tarda más de 5 s con la máquina cargada.
+  }, 30_000);
   it("dormir cierra los ojos; los cetáceos, solo uno (duermen con medio cerebro)", () => {
     const oso = morfologia("oso-polar")!;
     const delfin = morfologia("delfin")!;

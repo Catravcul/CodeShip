@@ -5,6 +5,15 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El 2: 15 maestros y su cadena alimenticia abisal, todo al doble (T72, D86, D87)**: once maestros nuevos
+  (anomalocaris, opabinia, rotífero, paramecio, xenofióforo, nautilo, sifonóforo, cangrejo yeti, gusano de tubo
+  gigante, cangrejo herradura y celacanto), cada uno con su forma de especie, su forma humana con sus rasgos, sus cinco
+  conductas y una opción de Rastrear, Impulso o Cuidar; la misma jornada que los demás. La fauna abisal pasa de 3 a 10
+  especies (gamba de las fuentes, cerdito de mar, pez linterna, medusa Atolla, pez víbora, pulpo dumbo, tiburón duende)
+  que viven con el ecosistema compartido: cazan, huyen y comen del tapete de bacterias de tres fuentes hidrotermales y
+  de la nieve marina; 36 animales por la regla de animales por persona (12 residentes × 3). Maestros y fauna al doble
+  (hasta 60 m). [santuario2.md](docs/design/santuario2.md), [maestros-s2.md](docs/design/maestros-s2.md)
+
 - **Las tres reglas de todo santuario y el 3 al doble (T73, D87)**: [reglas.md](docs/design/reglas.md) §6 fija para todos
   los santuarios su cadena alimenticia propia, la regla de animales por persona y la flora y la fauna de fuera al doble
   (tope de 20 m), con una prueba `reglas-santuario` por santuario (la del 2, preparada con `it.todo` para T72). En el 3,

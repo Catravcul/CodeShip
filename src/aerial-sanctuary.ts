@@ -718,7 +718,8 @@ if (abeja) abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" 
 // T21: the maestros are the posts' encargados; in their task blocks each goes to its post (application/maestros.ts).
 biome.maestros.vida.puestoEn = sitioPuesto;
 // T64 (D68): in the 2, the deep-sea fauna swims in the ship's water (application/fauna-abisal.ts); the maestros play with it.
-const faunaAbisal = NIVEL === 2 ? new S2FaunaAbisal(inside, L.hollow.recinto) : undefined;
+// T72 (D86): its food chain lives with fauna's Ecosystem (hunts, flights, grazing), out of the bubbles of air.
+const faunaAbisal = NIVEL === 2 ? new S2FaunaAbisal(inside, L.hollow.recinto, () => L.hollow.aire) : undefined;
 // D7: out of the mountain they are insects: their free time outside and the class over the sea (application/maestros.ts Fuera).
 // T64: in the 2, «outside» is the ship's water, out of the bubbles: there they are their water species (planFuera).
 const marFuera = marDeMundo((x, z) => worldAt(x, z, 0), SEA_Y, inHall);
@@ -2487,7 +2488,7 @@ function frame(now: number): void {
   }
   guideMission(dt);
   biome.update(dt, days, hour(), body, clock, camera, yaw);
-  faunaAbisal?.update(clock, camera.position);
+  faunaAbisal?.update(dt, dt * BOARD_DAYS_PER_REAL_S, clock, camera.position);
   clase.update(dt, hour(), dia(), body);
   abeja?.update(dt, days, hour(), body, camera);
   retoLens();

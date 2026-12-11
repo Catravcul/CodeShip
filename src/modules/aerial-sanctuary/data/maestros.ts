@@ -23,7 +23,8 @@ import { FORMA_HUMANA_S2 } from "@modules/fauna/data/morfologia/criatura-humana"
  *
  * T64 (Berón 2026-12-11, D64: «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3»; D68): los
  * insectos son maestros SOLO en el 3. En el 2 (la nave de agua, bajo el fondo marino) los maestros son criaturas acuáticas
- * gigantes con forma humana (`MAESTROS_S2`): el pulpo, la hydra, el tardígrado y la hallucigenia. La jornada, la rotación
+ * gigantes con forma humana (`MAESTROS_S2`): el pulpo, la hydra, el tardígrado y la hallucigenia, y desde T72 (D86) once más
+ * (hasta 15, como los 14 del 1 y los 17 del 3). La jornada, la rotación
  * y lo demás son los mismos (application/maestros.ts), con los datos de su nivel (`maestrosDe`). docs/design/maestros-s2.md.
  */
 
@@ -41,10 +42,17 @@ export interface MaestroDef {
   readonly lecciones: readonly string[];
   /** Duerme en un nido colgado bajo una horquilla (las sociales) o posada en una rama. */
   readonly nido?: boolean;
+  /**
+   * T72 (D86, D53): los del 2, el hechizo que enseñan: la clave de su opción de Rastrear, Impulso o Cuidar
+   * («cuidar:regenerar»: magia/data/hechizos.ts). Los del 3 enseñan el suyo como encargados (data/encargados.ts).
+   */
+  readonly hechizo?: string;
 }
 
 const W = (p: string) => `Wikipedia, ${p}`;
 const M = (id: string, nombre: string, materia: string, porque: string, lecciones: readonly string[], nido = false): MaestroDef => ({ id, nombre, materia, porque, lecciones, ...(nido ? { nido } : {}) });
+/** Un maestro del 2 (T64, T72): sin lecciones del pulpo, con el hechizo que enseña. */
+const M2 = (id: string, nombre: string, materia: string, porque: string, hechizo: string): MaestroDef => ({ id, nombre, materia, porque, lecciones: [], hechizo });
 
 /** Los 17 maestros, uno por insecto gigante de la nave (data/bioma.ts S3_PER_HUMAN). */
 export const MAESTROS: readonly MaestroDef[] = [
@@ -74,10 +82,22 @@ export const MAESTROS: readonly MaestroDef[] = [
  * pulpo-lecciones.ts), se muda al 2 y enseña; los demás no dan lecciones del pulpo (no tienen `lecciones`).
  */
 export const MAESTROS_S2: readonly MaestroDef[] = [
-  M("pulpo", "el pulpo", "resolver problemas con todo el cuerpo", `dos tercios de sus neuronas están en los brazos, que tantean y deciden por su cuenta (Hochner 2012, Current Biology 22: R887–R892); aprende mirando a otro pulpo (Fiorito y Scotto 1992, Science 256: 545–547)`, []),
-  M("hydra", "la hydra", "regenerarse y cuidar el cuerpo", `no envejece (Martínez 1998, Experimental Gerontology 33: 217–225) y de un trozo vuelve a ser entera (Trembley 1744)`, []),
-  M("tardigrado", "el tardígrado", "resistir: el frío, la sequía y el vacío", `seco se hace un tonel y sobrevivió diez días al vacío del espacio (Jönsson et al. 2008, Current Biology 18: R729–R731)`, []),
-  M("hallucigenia", "la hallucigenia", "mirar del derecho y del revés (corregir los errores)", `la dibujaron del revés y con la cabeza en la cola (Conway Morris 1977); le dieron la vuelta en 1991 (Ramsköld y Hou) y le encontraron la cabeza en 2015 (Smith y Caron, Nature 523: 75–78)`, []),
+  M2("pulpo", "el pulpo", "resolver problemas con todo el cuerpo", `dos tercios de sus neuronas están en los brazos, que tantean y deciden por su cuenta (Hochner 2012, Current Biology 22: R887–R892); aprende mirando a otro pulpo (Fiorito y Scotto 1992, Science 256: 545–547)`, "impulso:chorro"),
+  M2("hydra", "la hydra", "regenerarse y cuidar el cuerpo", `no envejece (Martínez 1998, Experimental Gerontology 33: 217–225) y de un trozo vuelve a ser entera (Trembley 1744)`, "cuidar:regenerar"),
+  M2("tardigrado", "el tardígrado", "resistir: el frío, la sequía y el vacío", `seco se hace un tonel y sobrevivió diez días al vacío del espacio (Jönsson et al. 2008, Current Biology 18: R729–R731)`, "cuidar:tonel"),
+  M2("hallucigenia", "la hallucigenia", "mirar del derecho y del revés (corregir los errores)", `la dibujaron del revés y con la cabeza en la cola (Conway Morris 1977); le dieron la vuelta en 1991 (Ramsköld y Hou) y le encontraron la cabeza en 2015 (Smith y Caron, Nature 523: 75–78)`, "rastrear:reves"),
+  // T72 (D86): hasta 15, como los 14 del 1 y los 17 del 3.
+  M2("anomalocaris", "el anomalocaris", "mirar lejos y con detalle (la atención)", `sus ojos tenían más de 16 000 lentes cada uno, de los mejores de su tiempo (Paterson et al. 2011, Nature 480: 237–240)`, "rastrear:mil-lentes"),
+  M2("opabinia", "la opabinia", "atreverse a ser distinto (la creatividad)", `con sus cinco ojos y su trompa, cuando Whittington la presentó en 1972 el público se rio; hoy es una pieza clave del origen de los artrópodos (Whittington 1975; Budd y Daley 2012, Lethaia 45: 83–95)`, "rastrear:cinco-ojos"),
+  M2("rotifero", "el rotífero", "volver a empezar tras una pausa larga", `unos rotíferos congelados 24 000 años en el permafrost despertaron y se reprodujeron (Shmakova et al. 2021, Current Biology 31: R712–R713)`, "cuidar:despertar"),
+  M2("paramecio", "el paramecio", "equivocarse y probar otro camino", `al chocar con algo invierte sus cilios, retrocede, gira y prueba otro rumbo: la reacción de evitación (Jennings 1906, «Behavior of the Lower Organisms»)`, "impulso:cilios"),
+  M2("xenofioforo", "el xenofióforo", "construir con lo que hay", `una sola célula de hasta 20 cm que se construye su casa eligiendo y pegando granos del fondo, y da refugio a otros animales (Levin 1991, American Zoologist 31: 886–900)`, "cuidar:testa"),
+  M2("nautilo", "el nautilo", "el equilibrio: subir y bajar sin esfuerzo", `regula su flotación con el gas y el líquido de las cámaras de su concha y sube y baja cientos de metros cada día (Dunstan et al. 2011, PLoS ONE 6: e16312)`, "impulso:flotar"),
+  M2("sifonoforo", "el sifonóforo", "trabajar en equipo, cada uno en su papel", `es una colonia de zooides nacidos de un solo embrión que se reparten flotar, nadar, comer y reproducirse (Dunn 2009, Current Biology 19: R233–R234)`, "rastrear:colonia"),
+  M2("kiwa", "el cangrejo yeti", "cultivar la comida (el huerto)", `cultiva bacterias en los pelos de sus pinzas agitándolas sobre el agua de la fuente (Thurber, Jones y Schnabel 2011, PLoS ONE 6: e26243)`, "cuidar:huerto"),
+  M2("riftia", "el gusano de tubo gigante", "cooperar: la simbiosis", `no tiene boca ni intestino: vive de las bacterias de su trofosoma, que fabrican la comida con el sulfuro de la fuente (Cavanaugh et al. 1981, Science 213: 340–342)`, "cuidar:simbiosis"),
+  M2("limulus", "el cangrejo herradura", "curar y cuidar la salud", `con su sangre azul se hace el LAL, la prueba que detecta las toxinas de las bacterias en vacunas y medicinas (Levin y Bang 1964); se sangran cientos de miles cada año (Krisfalusi-Gannon et al. 2018)`, "cuidar:sangre-azul"),
+  M2("celacanto", "el celacanto", "la paciencia: vivir despacio", `vive unos 100 años y su gestación dura unos cinco, la más larga de los vertebrados (Mahé et al. 2021, Current Biology 31: 3621–3628)`, "cuidar:paciencia"),
 ];
 
 /** Los maestros del santuario que se juega (T64): los insectos en el 3, las criaturas acuáticas en el 2. */
@@ -97,16 +117,33 @@ export const ordenMaestro = (id: string): number => {
  * hallucigenia (2,5 cm → 10 m). A talla humana, en los pisos, todos miden lo que una persona alta (`TALLA_PUESTO`).
  */
 export const GIGANTE_S2 = { porReal: 400, minM: 1, maxM: 30 } as const;
+/**
+ * D87 (Berón 2026-12-11: «el duplicado de tamaño en la flora y fauna también es una regla que se aplica a todos los
+ * sanctuarys»): todo al doble, como el 1 (T70). Los maestros del 2, entre 2 y 60 m de largo total (la regla de arriba,
+ * ×2); caben en la esfera de 2 km y fuera de las burbujas; dentro, a talla humana (`TALLA_PUESTO`).
+ */
+export const DOBLE_S2 = fact(2, "licencia", "Berón 2026-12-11 (D87): la flora y la fauna de todos los santuarios al doble; los maestros del 2, también");
 export const LARGO_TOTAL_S2: Readonly<Record<string, Fact<number>>> = {
   pulpo: fact(1, "real", "Jereb et al. 2016, FAO Cephalopods of the World 3: Octopus vulgaris, brazos hasta ~1 m"),
   hydra: fact(0.02, "real", "Wikipedia, Hydra (genus): la columna de ~10 mm extendida y los tentáculos, más largos que ella"),
   tardigrado: fact(0.0007, "real", "Wikipedia, Milnesium tardigradum: ~0,7 mm"),
   hallucigenia: fact(0.025, "real", "Smith y Caron 2015, Nature 523: 75–78: de 10 a 35 mm"),
+  anomalocaris: fact(0.5, "real", "Daley y Edgecombe 2014, Journal of Paleontology 88: 68–91: ~37 cm de cuerpo, más los apéndices frontales"),
+  opabinia: fact(0.09, "real", "Wikipedia, Opabinia: de 4 a 7 cm, más la trompa (~2 cm)"),
+  rotifero: fact(0.0004, "real", "Wikipedia, Bdelloidea: Philodina roseola, ~0,4 mm"),
+  paramecio: fact(0.00025, "real", "Wikipedia, Paramecium caudatum: de 0,17 a 0,33 mm"),
+  xenofioforo: fact(0.2, "real", "Wikipedia, Syringammina: hasta 20 cm"),
+  nautilo: fact(0.25, "real", "Wikipedia, Chambered nautilus: la concha hasta ~20 cm, más los tentáculos"),
+  sifonoforo: fact(0.8, "real", "Wikipedia, Nanomia bijuga: la colonia, hasta ~80 cm"),
+  kiwa: fact(0.15, "real", "Wikipedia, Kiwa hirsuta: ~15 cm"),
+  riftia: fact(1.5, "real", "Wikipedia, Riftia: el gusano, de 1 a 1,5 m (el tubo, hasta 3 m)"),
+  limulus: fact(0.6, "real", "Wikipedia, Atlantic horseshoe crab: la hembra, hasta 60 cm con el telson"),
+  celacanto: fact(1.8, "real", "Wikipedia, West Indian Ocean coelacanth: hasta ~2 m"),
 };
 /** Cuántas veces su tamaño real mide cada uno, gigante. */
 export const factorGigante = (id: string): number => {
   const t = LARGO_TOTAL_S2[id]!.value;
-  return Math.min(GIGANTE_S2.maxM, Math.max(GIGANTE_S2.minM, t * GIGANTE_S2.porReal)) / t;
+  return (DOBLE_S2.value * Math.min(GIGANTE_S2.maxM, Math.max(GIGANTE_S2.minM, t * GIGANTE_S2.porReal))) / t;
 };
 
 /** El maestro de una lección del pulpo, si la da uno. */
@@ -271,7 +308,7 @@ export function maestroMorf(id: string): { m: Morfologia; est: number; escala: n
   return r;
 }
 
-/** Los maestros de un santuario con su tamaño (en el orden de su lista): los 17 insectos del 3 o los 4 del 2 (T64). */
+/** Los maestros de un santuario con su tamaño (en el orden de su lista): los 17 insectos del 3 o los 15 del 2 (T64, T72). */
 export function maestrosPlan(nivel: 2 | 3 = 3): MaestrosPlan {
   const puestos = maestrosDe(nivel).map((def) => {
     const d = maestroMorf(def.id);

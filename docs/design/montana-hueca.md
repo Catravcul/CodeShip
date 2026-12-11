@@ -186,7 +186,37 @@ Antes (el rombo, T35–T42):
 
 Antes (T35): ![La mitad de abajo a través del agua: Sagitario A* en la punta](../screenshots/s3t35-sagitario-abajo.png)
 
-## El centro galáctico: Sagitario A\* y el sistema solar de esferas con estatuas (D43, D48; T50, 2026-12-10)
+## Los murales en relieve y la Vía Láctea entera (D57, D63; T58, T59, 2026-12-11)
+
+> «Los murales en 3D: se supone que los murales conservarían su tamaño, pero parece que al convertirlos en esferas se
+> han hecho muy pequeños… que de frente se vean idénticos al mural, pero con profundidad» (D57); «la Vía Láctea debe dar
+> la vuelta entera a la esfera» (D63). Berón, 2026-12-10/11.
+
+- **Los murales en relieve** (`adapters/three/s3-murales-lienzo.ts`: la pintura de cada mural, recuperada tal cual de
+  `s3-wall-art.ts` antes de T50, y su mapa de alturas; `adapters/three/s3-murales-relieve.ts`: la malla). Cada esfera
+  lleva **el disco de su mural** con la misma pintura que tenía en la pared (bandas, escenas, culturas, letras, marco;
+  el Sol con las historias de Jesús, `s3-sol-historias.ts`) y **profundidad**: el fondo hundido, el marco, las figuras y
+  las letras salen en relieve (alturas por el color de cada zona, suavizadas; la luz con un mapa de normales), con dos
+  caras (la de atrás, la misma pintura en espejo) y un canto; su plano pasa por el polo y gira con la esfera. De frente
+  se ve igual que el mural. Fuera las estatuas de T50 (§11 de santuario3-estructura.md).
+- **Su tamaño** (`ESCALA` en `data/centro-galactico.ts`): el de su mural en la pared (Mercurio 80 m de radio, Júpiter
+  423, el Sol 218) **por 0,095** (3,5 veces las esferas de T50). A tamaño entero no caben: Júpiter mediría 846 m en una
+  esfera de 1025 m de radio (ficción, D57: «recupera su tamaño» hasta donde cabe). Cada esfera de vidrio mide su mural
+  × 1,06 (`CUERPOS[].radio`; Saturno, con sus anillos pintados, 1,45 de ancho). **Sus radios, como dato**:
+  `ESFERAS_SISTEMA_SOLAR` (Sol 21,9 m, Mercurio 8,1, Júpiter 42,5, Saturno 56,9…), para quien las vuelve burbujas (T60).
+- **El sistema solar, bajo el agujero negro**: tan grande ya no cabe alrededor de él (el agujero negro de T57 y la banda
+  de las esferas-piso), así que el Sol orbita a 150 m del eje **535 m bajo Sagitario A\*** (`SOL_GALACTICO.hondo`;
+  ficción: abajo, donde estaban los murales desde D31), Neptuno a 417 m del Sol; nada sube por encima de
+  `TECHO_SISTEMA_M` (75 m bajo el centro), así que no toca el disco. `LIBRE_DEL_EJE_M` deja de existir.
+- **La Vía Láctea entera** (D63; `data/cielo-nave.ts` `DOME.thetaMaxDeg` 90, `domePointAbajo`; `s3-wall-art.ts`
+  `lowerSkySurface`): la de arriba llega al ecuador (borde a 86°) y la mitad de abajo es **su espejo en el plano del
+  lago**: la misma galaxia vista desde su polo sur, sin letras; los brazos se unen en el ecuador. `s3-esfera.ts`
+  `buildLowerHalf` deja de pintar la noche de abajo (solo sus estrellas).
+
+![D57 (T58): la Tierra, su mural (el rollo de Qingming) en relieve dentro de su esfera de vidrio](../screenshots/s3t58-mural-relieve.png)
+![D63 (T59): la Vía Láctea arriba y su espejo abajo; Sagitario A\* en medio y el sistema solar debajo](../screenshots/s3t59-via-lactea-entera.png)
+
+## El centro galáctico: Sagitario A\* y el sistema solar de esferas con estatuas (hasta T58; D43, D48; T50, 2026-12-10)
 
 > «Los murales pasen a ser objetos 3D, ¿quizás estatuas? Y estarían dentro de esferas transparentes que harían de marco;
 > las esferas deben rotar y orbitar similar a los planetas reales, y el Sol también, pues tengo entendido que el Sol
@@ -196,10 +226,9 @@ Antes (T35): ![La mitad de abajo a través del agua: Sagitario A* en la punta](.
 > solar, las esferas-piso y el agujero negro» (D44).
 
 Datos: `data/centro-galactico.ts` (el agujero negro, el Sol en la galaxia, los cuerpos, dónde está cada uno en cada
-momento, la zona que ocupa), `domain/orbitas.ts` (los marcos del cielo real y sus giros, puro), `data/estatuas.ts` (cada
-figura de cada escena como estatua) y `domain/estatuas.ts` (cómo se colocan en su esfera); dibujo
-`adapters/three/s3-centro-galactico.ts` (`CentroGalactico`, que `aerial-sanctuary.ts` mueve cada fotograma dentro de la
-nave) y `adapters/three/s3-estatuas.ts`. Pruebas: `centro-galactico.test.ts`, `orbitas.test.ts`, `estatuas.test.ts`,
+momento, la zona que ocupa), `domain/orbitas.ts` (los marcos del cielo real y sus giros, puro); las estatuas (hasta
+T58: `estatuas.ts` de datos, dominio y dibujo, retirados); dibujo `adapters/three/s3-centro-galactico.ts`
+(`CentroGalactico`, que `aerial-sanctuary.ts` mueve cada fotograma dentro de la nave). Pruebas: `centro-galactico.test.ts`, `orbitas.test.ts`,
 inventario §3; en vivo, PX-51.
 
 - **Sagitario A\* en el centro de la esfera** (`AGUJERO_NEGRO`, en `ESFERA.centre`, sobre la superficie del lago),

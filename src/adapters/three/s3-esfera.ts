@@ -6,18 +6,12 @@ import type { ChartPoint } from "@modules/aerial-sanctuary/data/cielo-nave";
 /**
  * THE SPHERE, drawn (D36, Berón 2026-12-10: «¿puedes cambiar el rombo a una esfera?»; data/esfera.ts;
  * docs/design/montana-hueca.md «La esfera»): its two halves as latitude-longitude meshes (sphereSurface), each with its
- * chart as uv. Here the lower one, under the clear lake: a night (D31: «lo más colorido bajo el agua, para dar un ambiente
- * de noche») for the solar system, whose murals orbit the Sun's at its pole (data/muros-nave.ts,
- * adapters/three/s3-wall-art.ts): one surface whose uv is the lower chart (nadirPoint, held at its rim past its edge),
- * one canvas, and two point clouds of stars: three draw calls, unlit and unfogged (it is space: seen through the water
- * too). The upper half (the Milky Way round Sagittarius A*) is s3-wall-art.ts buildSky, on the same mesh. Before (T35–T42),
+ * chart as uv. Here the lower one's stars, two point clouds (two draw calls, unlit and unfogged: it is space). Both
+ * halves' Milky Way (the lower one its mirror since D63, T59) are s3-wall-art.ts buildSky, on the same mesh; `lowerSurface`
+ * keeps the lower chart (nadirPoint) of D36. Before (T35–T42),
  * s3-rombo.ts: the rhombus' lower walls and faces.
  */
 
-/** The lower chart's canvas, px (ours: only soft nebulae and a grain of stars; the sharp stars are points). */
-export const NADIR_PX = 1024;
-/** Past this radius the chart fades to the dark of space (by the lake), as the upper one (s3-wall-art.ts). */
-const CHART_FADE = 0.86;
 
 /** The canvas's uv of a chart point (|c| ≤ 1): east to the left, north up, so it reads upright looking down from the south. */
 export const nadirUv = (c: ChartPoint): { u: number; v: number } => ({ u: (1 - c.x) / 2, v: (1 + c.y) / 2 });
@@ -130,35 +124,6 @@ function glow(g: G, x: number, y: number, r: number, inner: string, mid: string)
   g.arc(x, y, r, 0, Math.PI * 2);
   g.fill();
 }
-function dot(g: G, x: number, y: number, r: number, colour: string): void {
-  g.fillStyle = colour;
-  g.beginPath();
-  g.arc(x, y, r, 0, Math.PI * 2);
-  g.fill();
-}
-
-/**
- * The lower chart, a night of space (D31): deep dark blue, faint far nebulae (violet and blue) and a grain of unresolved
- * stars; nothing bright, so the murals of the solar system stand out in it. Towards the chart's edge, the dark (the lower
- * walls). Drawn once.
- */
-function drawNadir(g: G): void {
-  const S = NADIR_PX;
-  const C = S / 2;
-  const r = rng(2208);
-  g.fillStyle = "#03061a";
-  g.fillRect(0, 0, S, S);
-  g.globalCompositeOperation = "lighter";
-  for (let i = 0; i < 34; i++) glow(g, r() * S, r() * S, S * (0.05 + r() * 0.12), `rgba(${i % 3 ? "70,50,140" : "30,80,140"},0.2)`, `rgba(${i % 3 ? "55,40,115" : "25,65,120"},0.07)`);
-  for (let i = 0; i < 2600; i++) dot(g, r() * S, r() * S, 0.45 + r() * 0.5, `rgba(${r() < 0.3 ? "255,230,200" : "220,228,255"},${0.1 + r() * 0.28})`);
-  g.globalCompositeOperation = "source-over";
-  // The chart's edge fades into the dark of space (the lower walls: past it, uv is held at its rim).
-  const fade = g.createRadialGradient(C, C, CHART_FADE * C, C, C, C);
-  fade.addColorStop(0, "rgba(3,6,26,0)");
-  fade.addColorStop(1, "rgba(3,6,26,1)");
-  g.fillStyle = fade;
-  g.fillRect(0, 0, S, S);
-}
 
 /** `n` points spread over the lower half of the sphere (by area), 0,6 m inside it. */
 function lowerStars(n: number, r: () => number): Float32Array {
@@ -185,22 +150,14 @@ function dotTexture(): THREE.Texture {
   return t;
 }
 
-/** The lower half (null without a canvas: tests, the server): its surface with the lower chart, and its stars. */
+/**
+ * The lower half's stars (null without a canvas: tests, the server). Its surface is the Milky Way seen from its other
+ * side since D63 (T59: s3-wall-art.ts buildSky, lowerSkySurface); before, a night of nebulae on the lower chart.
+ */
 export function buildLowerHalf(): THREE.Group | null {
   if (typeof document === "undefined") return null;
-  const c = document.createElement("canvas");
-  c.width = c.height = NADIR_PX;
-  const g = c.getContext("2d");
-  if (!g) return null;
-  drawNadir(g);
-  const map = new THREE.CanvasTexture(c);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 4;
   const group = new THREE.Group();
   group.name = "nave-esfera-abajo";
-  const surface = new THREE.Mesh(lowerSurface(), new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, fog: false }));
-  surface.name = "nave-abajo-noche";
-  group.add(surface);
   const r = rng(1977);
   const tints = [0xcfdcff, 0xf4f6ff, 0xfff1dc, 0xffd9b0, 0xaec6ff];
   const sprite = dotTexture();

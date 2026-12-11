@@ -11,6 +11,17 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   y su pose, legible desde un mirador marcado con un aro de oro. Los pisos del santuario y la planta de autosustento
   están dentro del Sol, detrás de sus estatuas; el piso especial, en su esfera arriba al norte. Se retira el relieve de
   T58.
+- **Santuario 1 al doble y la cobra (T70, D82, D83)**: animales y plantas de fuera dos veces más grandes; la tierra
+  crece hasta ocupar lo que los casquetes y los icebergs juntos, y el anillo se abre 70 m; la anaconda baila como una
+  cobra al asomar la cabeza en el globo. [santuario1.md](docs/design/santuario1.md)
+- **Los maestros del santuario 1 y el cerdo que nace en el globo (T69, D80, D81)**: la bolsa del cerdo cuelga en el
+  centro del globo de agua y se ven sus fases (día a día en el HUD); al nacer baja nadando al mar y va a su robledal.
+  14 maestros, uno de cada especie explotada por su carne, su piel o en experimentos (gallina, vaca, oveja, cabra,
+  pato, pavo, conejo, visón, zorro ártico, ratón, rata, cobaya, beagle, macaco): de día en forma humana con la cabeza de
+  su especie hacen la jornada del 1 en su piso; de noche y en su tiempo libre, gigantes en su prado de la isla. Cada uno
+  enseña un hechizo (opciones de Rastrear, Impulso y Cuidar) y cuenta lo que se le quita a su especie.
+  [maestros-s1.md](docs/design/maestros-s1.md)
+
 - **El santuario 2, bajo el fondo marino y autosustentable; la abeja, en su nube del 3 (T65, D64, D65)**: la nave es
   una esfera excavada en la roca, con 60 m de roca bajo un mar de 500 m (Cold Sanctuary). Se entra por un pozo con su
   esclusa de agua, que se ve en la roca desnuda alrededor de su boca, con el submarino esperando. Una burbuja nueva, la

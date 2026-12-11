@@ -1,5 +1,7 @@
 # El cerdo gigante y sus gallinas (santuario 1)
 
+> **D80 (2026-12-11 08:10): el cerdo nace en el globo de agua**, en la bolsa colgada en su centro, y baja nadando al mar y a su robledal: [maestros-s1.md](maestros-s1.md). Donde abajo dice que la bolsa está en el nido, ya no.
+
 Pedido de Berón (2026-12-11, D66–D67 de [plan-2026-12-11.md](../plan-2026-12-11.md)): «el pulpo se moverá a
 sanctuary2 porque parece más representativo del agua… en sanctuary1 quizás podemos poner en su lugar un cisne… ¿o un
 pingüino? ¿o un oso polar?… Me parece haber escuchado que los cerdos son muy inteligentes y también las gallinas, y

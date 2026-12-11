@@ -119,8 +119,8 @@ export const JORNADA_ANACONDA: readonly TramoAnaconda[] = [
 ];
 /** When the octopus takes the globe she swims round instead. */
 export const NADA_POR_EL_PULPO: TramoAnaconda = { desde: 0, que: "nadar", label: "Ha dejado el globo al pulpo, que duerme en él: nada alrededor de los casquetes" };
-/** When an octopus egg is in the globe (or its newborn leaving it) she waits outside. */
-export const NADA_POR_EL_HUEVO: TramoAnaconda = { desde: 0, que: "nadar", label: "Hay un huevo de pulpo en el globo: espera fuera, nadando, a que nazca y salga la cría" };
+/** When a young one grows in the globe (since D80 the pig's sac; before, the octopus egg) or its newborn leaves it, she waits outside. */
+export const NADA_POR_EL_HUEVO: TramoAnaconda = { desde: 0, que: "nadar", label: "Hay una bolsa con un embrión de cerdo en el globo: espera fuera, nadando, a que nazca y salga el lechón" };
 
 /** Who is in the globe (or on their way in or out): her head, a sleeping octopus (or one coming to sleep), the egg. */
 export interface EnGlobo {
@@ -444,4 +444,29 @@ export function llevar(p: { x: number; z: number }, antes: readonly P3[], despue
   }
   if (best < 0) return { x: 0, z: 0 };
   return { x: despues[best]!.x - antes[best]!.x, z: despues[best]!.z - antes[best]!.z };
+}
+
+/**
+ * Her cobra dance in the globe (D83, Berón 2026-12-11: «la serpiente cuando sube la cabeza por el globo debería bailar como
+ * una cobra… aquí bailaría por sí misma»). Real: a charmed cobra rears its front third and sways from side to side,
+ * following the charmer's pipe (it is deaf to the tune; Wikipedia, Snake charming,
+ * https://en.wikipedia.org/wiki/Snake_charming). Ours: with no pipe she leads the sway herself, slow for her size, her
+ * raised neck swinging like a whip (the swing starts at her head and runs down it) and her head tracing a figure of
+ * eight: across `lado` head-lengths, a bob of `alza` and a lean forward of `avance` at twice the beat. `periodo`, s;
+ * `llegada`, s to start dancing once her head is up.
+ */
+export const BAILE_COBRA = { periodo: 7, lado: 0.8, alza: 0.1, avance: 0.1, llegada: 3, fuente: "Wikipedia, Snake charming (balanceo de la cobra), https://en.wikipedia.org/wiki/Snake_charming; el baile propio, nuestro" } as const;
+
+/**
+ * Her back's offset dancing (D83) at `s` m behind her snout, at time `t` s: `alto` how far up her raised neck that point
+ * is (0 at the nozzle, 1 at her head's level), `cabeza` her head's length, m, `ganas` 0..1 how far into the dance she is
+ * (it grows over `llegada` once her head is up). `lado` across the way she came, `frente` along it, `arriba` up, m.
+ */
+export function bailaCobra(t: number, s: number, alto: number, cabeza: number, ganas: number): { lado: number; arriba: number; frente: number } {
+  const a = Math.max(0, Math.min(1, alto));
+  const k = a * a * Math.max(0, Math.min(1, ganas)) * cabeza;
+  const w = (2 * Math.PI) / BAILE_COBRA.periodo;
+  // The swing runs down her neck: a quarter beat later every 20 head-lengths behind her snout.
+  const fase = w * t - (s / (20 * cabeza)) * (Math.PI / 2);
+  return { lado: k * BAILE_COBRA.lado * Math.sin(fase), arriba: k * BAILE_COBRA.alza * Math.sin(2 * fase), frente: k * BAILE_COBRA.avance * Math.sin(2 * fase) };
 }

@@ -10,6 +10,8 @@ import {
   aOrilla,
   asomaHasta,
   asomarse,
+  BAILE_COBRA,
+  bailaCobra,
   cabeHolgada,
   entrada,
   giroDentro,
@@ -120,7 +122,7 @@ describe("el globo, de uno en uno (T40, D28: «la regla es que no están al mism
     expect(usoGlobo(12, [lejos])).toBe("globo");
     expect(usoGlobo(12, [deGuardia])).toBe("globo");
     expect(usoGlobo(12, [], true)).toBe("nadar");
-    expect(tramoAnaconda(12, [], true).label).toMatch(/huevo/);
+    expect(tramoAnaconda(12, [], true).label).toMatch(/bolsa|embrión/);
     expect(usoGlobo(6.1, [{ aDormir: false, dentro: true, distancia: 0 }])).toBe("nadar");
   });
 
@@ -362,3 +364,25 @@ describe("el cuello nunca se dobla más cerrado que su giro (T47, D37: «a veces
   });
 });
 
+
+describe("baile de cobra en el globo (D83)", () => {
+  it("quieta abajo y sin ganas; al subir la cabeza se mece de lado a lado, más hacia la cabeza, en un ocho", () => {
+    const cab = 10;
+    expect(bailaCobra(1.75, 0, 0, cab, 1).lado).toBe(0);
+    expect(bailaCobra(1.75, 0, 1, cab, 0).lado).toBe(0);
+    const q = BAILE_COBRA.periodo / 4;
+    const derecha = bailaCobra(q, 0, 1, cab, 1);
+    const izquierda = bailaCobra(3 * q, 0, 1, cab, 1);
+    expect(derecha.lado).toBeCloseTo(BAILE_COBRA.lado * cab, 6);
+    expect(izquierda.lado).toBeCloseTo(-BAILE_COBRA.lado * cab, 6);
+    expect(Math.abs(bailaCobra(q, 0, 0.5, cab, 1).lado)).toBeLessThan(Math.abs(derecha.lado) / 2);
+    // Twice the beat up and forward: a figure of eight.
+    expect(bailaCobra(q / 2, 0, 1, cab, 1).arriba).toBeCloseTo(BAILE_COBRA.alza * cab, 6);
+    expect(bailaCobra(q / 2, 0, 1, cab, 1).frente).toBeCloseTo(BAILE_COBRA.avance * cab, 6);
+  });
+  it("el vaivén baja por el cuello: detrás de la cabeza va con retraso", () => {
+    const q = BAILE_COBRA.periodo / 4;
+    expect(bailaCobra(q, 200, 1, 10, 1).lado).toBeCloseTo(0, 6);
+    expect(BAILE_COBRA.fuente).toMatch(/Snake_charming/);
+  });
+});

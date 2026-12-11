@@ -438,9 +438,10 @@ export function comederos(towers: readonly TowerShape[], animals: readonly Insta
     const mar = marinos.get(t.id) ?? [];
     mar.forEach((m, i) => {
       const c = COMIDA_MARINA[m]!;
-      const p = sitioCimaMar(t, i, mar.length, largoMar(m));
+      const k = escalaMar(m, animals);
+      const p = sitioCimaMar(t, i, mar.length, largoMar(m) * k);
       // Under its belly: its body's half height and half a metre more, the heap's height under that.
-      const y = p.y - model(m).size.y / 2 - 0.5 - model(c.modelo).size.y;
+      const y = p.y - (model(m).size.y * k) / 2 - 0.5 - model(c.modelo).size.y;
       out.push({ model: c.modelo, x: p.x, y, z: p.z, rot: i, name: `Mejor comida de ${model(m).label.toLowerCase()}: ${c.que}`, area: `${t.id}:tronco` });
     });
   }
@@ -449,6 +450,8 @@ export function comederos(towers: readonly TowerShape[], animals: readonly Insta
 
 /** The longest grown body of a marine species, m (the catalogue's model: the families' adults are its size). */
 const largoMar = (m: string) => model(m).size.z;
+/** D82: the scale of its grown ones in the sanctuary (the outdoor rule doubles them: overrides.ts `fuera`). */
+const escalaMar = (m: string, list: readonly Instance[]): number => Math.max(1, ...list.filter((i) => i.model === m).map((i) => i.scale ?? 1));
 
 /** The marine families: by model, home and area (the dolphins' pods too), not the grounded iceberg's. */
 function familiasMar(animals: readonly Instance[]): Map<string, Instance[]> {
@@ -531,7 +534,8 @@ export function planViajes(instances: readonly Instance[], towers: readonly Towe
     const seed = Math.round(Math.abs(w.x * 13 + w.z * 7)) + k.length;
     const home = { x: w.x, y: WATER_Y - b.hondoM, z: w.z };
     const ids = torresDe(w, towers);
-    const d = model(m).size;
+    const k0 = escalaMar(m, instances);
+    const d = { z: model(m).size.z * k0, y: model(m).size.y * k0 };
     const rutas = ids.map((id) => {
       const t = byId.get(id)!;
       const list = visitasMar.get(id)!;

@@ -38,3 +38,13 @@ export function runButton(m: Medium): ActionPadButton {
   const aria = m === "suelo" ? "Correr: esprint" : m === "agua" ? "Acelerar: crol rápido" : "Acelerar el vuelo";
   return { letter: "B", label: runWord(m), aria, toggle: true, key: "ShiftLeft" };
 }
+
+/**
+ * T74: the gears on foot and in the water without B (domain/gears.ts `Marchas`): always on L and R, the gear's word over
+ * the stick («andar», «correr», «x3»… or «nadar», «crol», «x3»…).
+ */
+export function showMarcha(pad: ActionPad, tag: (text: string | undefined) => void, label: string, what: string): void {
+  pad.setButton(GEAR_DOWN, { letter: GEAR_DOWN, label: "Marcha −", aria: `Marcha de ${what} más lenta (ahora ${label})`, key: "BracketLeft" });
+  pad.setButton(GEAR_UP, { letter: GEAR_UP, label: "Marcha +", aria: `Marcha de ${what} más rápida (ahora ${label})`, key: "BracketRight" });
+  tag(label);
+}

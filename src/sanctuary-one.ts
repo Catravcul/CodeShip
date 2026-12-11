@@ -79,8 +79,8 @@ import type { Answer } from "@modules/mind-duel/domain/exercise";
 import { DuelView, type SessionText } from "./ui/duel-view";
 import { RetoPicker } from "./ui/reto-picker";
 import { GamePad } from "./ui/game-pad";
-import { gearMoves, runButton, showGears } from "./ui/gear-pad";
-import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
+import { gearMoves, showGears, showMarcha } from "./ui/gear-pad";
+import { Marchas, runGearMs, type MedioMarcha } from "@modules/aerial-sanctuary/domain/gears";
 import { ACCELERATE_X, SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { GrimorioJugadora, marDeMundo } from "./grimorio-jugadora";
 import { VUELO, VueloLibre, mundoVuelo } from "@modules/aerial-sanctuary/domain/vuelo-libre";
@@ -777,32 +777,53 @@ function iniciacionCosa(q: (typeof INICIACION)[number]) {
   const it = area && L.instances.find((x) => x.area === area.id && x.model === q.model);
   return area && it ? { area, it } : undefined;
 }
+/**
+ * T74 (Berón 2026-12-11: «el botón de tareas debería estar entre los controles… dos modales, una que muestra las misiones
+ * y otra que muestra la jornada (tareas)»): the pad's «+» Tareas opens the guide in the view last seen, and its toggle
+ * switches between Misiones (the story: her initiation, then the powerful ones) and Jornada (the workday's missions).
+ */
+let vistaGuia: "misiones" | "jornada" = "jornada";
+const vistasGuia = (on: "misiones" | "jornada") => [
+  { label: "Misiones", on: on === "misiones", run: () => openMissions() },
+  { label: "Jornada", on: on === "jornada", run: () => openJornada() },
+];
+function openTareas(): void {
+  if (missionsWindow.visible) return missionsWindow.close();
+  return vistaGuia === "misiones" ? openMissions() : openJornada();
+}
+/** Misiones: her initiation (data/iniciacion.ts), «Ir» to each step; once initiated, the powerful ones (T22). */
 function openMissions(): void {
-  // Before anything else, her initiation (data/iniciacion.ts): its steps, «Ir» to each.
-  if (!iniciada(INICIACION, iniciacion)) {
-    const cur = pasoActual(INICIACION, iniciacion);
-    missionsWindow.open({
-      title: `Iniciación · ${lineaIniciacion(INICIACION, iniciacion)}`,
-      plan: s1Plan,
-      steps: INICIACION.map((q) => {
-        const w = iniciacionCosa(q);
-        return { icon: q.icon, text: q.title, detail: `${w?.area.label ?? ""}${q.reto ? ` · con quien trabaje allí · ${q.reto.procedure.steps.length} pasos` : q.magnate ? " · la Magnate te espera" : " · entra en la gran pecera"}`, at: w ? { x: w.it.x, z: w.it.z } : undefined, state: iniciacion.has(q.id) ? "done" : q === cur ? "now" : "next", go: "Ir" };
-      }),
-      me: { x: body.x, z: body.z },
-      onGo: (i) => {
+  vistaGuia = "misiones";
+  const cur = iniciada(INICIACION, iniciacion) ? undefined : pasoActual(INICIACION, iniciacion);
+  const ini = INICIACION.map((q): GuideStep => {
+    const w = iniciacionCosa(q);
+    return { icon: q.icon, text: q.title, detail: `${w?.area.label ?? ""}${q.reto ? ` · con quien trabaje allí · ${q.reto.procedure.steps.length} pasos` : q.magnate ? " · la Magnate te espera" : " · entra en la gran pecera"}`, at: w ? { x: w.it.x, z: w.it.z } : undefined, state: iniciacion.has(q.id) ? "done" : q === cur ? "now" : "next", go: "Ir" };
+  });
+  const pod = cur ? undefined : poderosos.steps(body);
+  missionsWindow.open({
+    title: cur ? `Misiones · iniciación · ${lineaIniciacion(INICIACION, iniciacion)}` : `Misiones · ${pod!.title}`,
+    vistas: vistasGuia("misiones"),
+    plan: s1Plan,
+    steps: [...ini, ...(pod?.steps ?? [])],
+    me: { x: body.x, z: body.z },
+    onGo: (i) => {
+      if (i < INICIACION.length) {
         const w = iniciacionCosa(INICIACION[i]!);
-        if (w) goTo(w.area.id);
-      },
-    });
-    return;
-  }
+        return void (w && goTo(w.area.id));
+      }
+      irPoderoso(pod?.where[i - INICIACION.length]);
+    },
+  });
+}
+/** Jornada: the workday's missions, hers of today in their hours first (the roster), with their locks. */
+function openJornada(): void {
+  vistaGuia = "jornada";
   const order = missionOrder();
   const mine = new Set(rosterOf(day, MISSIONS).values());
   const active = activeMission();
-  // After them, the powerful ones (T22): «Poderosos superados n/5», in order, «Ir» to each.
-  const pod = poderosos.steps(body);
   missionsWindow.open({
-    title: `Misiones · día ${day + 1} · ${hourText(hour)} · ${pod.title}`,
+    title: `Jornada · día ${day + 1} · ${hourText(hour)}`,
+    vistas: vistasGuia("jornada"),
     plan: s1Plan,
     steps: order.map((ms): GuideStep => {
       const st = missionState(ms.id, day, hour, MISSIONS, doneToday);
@@ -818,13 +839,9 @@ function openMissions(): void {
         locked: st.open ? undefined : st.why,
         go: here ? "Hacer" : "Ir",
       };
-    }).concat(pod.steps),
+    }),
     me: { x: body.x, z: body.z },
-    onGo: (i) => {
-      if (i < order.length) return doMission(order[i]!);
-      missionsWindow.close();
-      irPoderoso(pod.where[i - order.length]);
-    },
+    onGo: (i) => doMission(order[i]!),
   });
 }
 /** Next to one of the powerful ones (the missions window's «Ir»): on the ice beside the land ones, swimming beside the sea ones. */
@@ -866,7 +883,7 @@ function guideMission(dt: number, busy: boolean): void {
   missionBeacon.update(dt, show && { x: show.x, y: show.y, z: show.z });
   missionArrow.point(body, show, yaw, ms ? MISSION_ICON[ms.category] : "");
 }
-RootMenu.global({ className: "s1-missions-btn", icon: ICON.missions, label: "Misiones", window: "misiones", order: 1, pad: true }, () => (missionsWindow.visible ? missionsWindow.close() : openMissions())).show(true);
+RootMenu.global({ className: "s1-missions-btn", icon: ICON.tasks, label: "Tareas", window: "misiones", order: 1, pad: true }, () => openTareas()).show(true);
 
 // --- What she can do here: the orange button under the menu (reglas.md §5.8) and the challenges -------------------
 /** Doménica's needs: the challenges' rewards (Berón: no pasar hambre, compañía, fuerza, salud). */
@@ -1496,7 +1513,7 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
   // The general buttons move onto the pad (Berón 2026-11-19: «los botones de config general pueden pasar a los nuevos
   // mandos»): + the day's missions, − the map of Áreas, capture the view (1.ª/3.ª persona), home the general settings
   // (Berón: «no debe abrir el menú árbol antiguo… enviar a la pantalla de inicio o abrir la modal de ajustes generales»).
-  plus: { label: "Misiones", open: () => openMissions() },
+  plus: { label: "Tareas", open: () => openTareas() },
   areas: () => areasWindow.open(),
   view: () => toggleView(),
   home: () => {
@@ -1519,28 +1536,28 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
         // T54 (D49): with «Volar» on, on her feet or swimming, A takes her up again (free).
         if (grimorio.vuela && volarAqui.accion() === "despegar") return void (!volarAqui.hacer("despegar") && (flyUp = true));
         const mv = walker.move();
-        walk.startJump(body, mv.forward !== 0 || mv.right !== 0, pad.isOn("B"));
+        walk.startJump(body, mv.forward !== 0 || mv.right !== 0, corre());
       },
     },
-    // Running or swimming, L and R change the gear (x1 … x9, shown over the stick: the same as sanctuary 3's,
-    // ui/gear-pad.ts). In the water B is «Acelerar» (a fast crawl, Berón 2026-12-07); the water has its own gears (18:02).
-    { ...runButton("suelo"), run: (on) => showRunGears(on) },
+    // T74 (Berón 2026-12-11): no B «Correr»/«Acelerar»: L and R are always the gears (the first on foot is walking, in
+    // the water swimming; then running / the fast crawl × x1…x9; in the air, the flight's: domain/gears.ts Marchas).
     ...gearMoves((dir) => {
       if (vuelo.flying) {
         const was = vuelo.gear;
-        if (vuelo.shiftGear(dir) !== was) say(`Marcha x${vuelo.gear}: ${(VUELO.flyMs * vuelo.gear * (pad.isOn("B") ? ACCELERATE_X : 1)).toFixed(0)} m/s volando`, 2);
+        if (vuelo.shiftGear(dir) !== was) say(`Marcha x${vuelo.gear}: ${(VUELO.flyMs * vuelo.gear).toFixed(0)} m/s volando`, 2);
         flyPadKey = "";
         return refreshFlyPad();
       }
-      if (body.motion === "agua") {
-        const was = walk.swimGear;
-        if (walk.shiftSwimGear(dir) !== was) say(`Marcha x${walk.swimGear}: ${(SWIM_MS * (pad.isOn("B") ? ACCELERATE_X : 1) * walk.swimGear).toFixed(1).replace(".", ",")} m/s nadando`, 2);
-        return showRunGears(pad.isOn("B"));
+      const m = medioMarcha();
+      if (!marchas.shift(m, dir)) return;
+      if (m === "agua") {
+        walk.swimGear = marchas.gear("agua");
+        say(`Marcha «${marchas.etiqueta("agua")}»: ${(SWIM_MS * (marchas.corre("agua") ? ACCELERATE_X : 1) * walk.swimGear).toFixed(1).replace(".", ",")} m/s nadando`, 2);
+      } else {
+        walk.gear = marchas.gear("suelo");
+        say(`Marcha «${marchas.etiqueta("suelo")}»${marchas.corre("suelo") ? `: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo` : ""}`, 2);
       }
-      if (!pad.isOn("B")) return;
-      const was = walk.gear;
-      if (walk.shiftGear(dir) !== was) say(`Marcha x${walk.gear}: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo`, 2);
-      showRunGears(true);
+      showRunGears();
     }),
     // T56 (D51: «no entiendo para qué sirve ZR; si quiero dejar de volar simplemente lo cancelo en el grimorio»): no ZR
     // «Al suelo»: she stops flying by cancelling «Volar»; ZR stays free in the air as on her feet.
@@ -1549,20 +1566,23 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
   grimorio: grimorio.pad(),
 };
 const pad = GamePad.use(root, "santuario-1", padSetup);
-/** Swimming, the swim's gears on L and R and over the stick; on foot with Correr on, the sprint's; else they are free. */
-function showRunGears(on: boolean): void {
-  if (body.motion === "agua") return showGears(pad, (t) => walker.moveTag(t), walk.swimGear, "nado");
-  showGears(pad, (t) => walker.moveTag(t), on ? walk.gear : undefined, "carrera");
+/** T74: the gears on foot and in the water (the first, her pace), without B (domain/gears.ts `Marchas`). */
+const marchas = new Marchas();
+const medioMarcha = (): MedioMarcha => (body.motion === "agua" ? "agua" : "suelo");
+/** Running (or the fast crawl): a gear above her pace; flying, never (the flight has its own gears). */
+const corre = (): boolean => !vuelo.flying && marchas.corre(medioMarcha());
+/** Always the gears on L and R and over the stick, from her pace up. */
+function showRunGears(): void {
+  const m = medioMarcha();
+  showMarcha(pad, (t) => walker.moveTag(t), marchas.etiqueta(m), m === "agua" ? "nado" : "paso");
 }
-showRunGears(false);
 let runMedium: "suelo" | "agua" = "suelo";
-/** B's name follows where she is: «Correr» on foot, «Acelerar» in the water (ui/gear-pad.ts runButton). */
+/** The gear's word follows where she is: on foot or in the water. */
 function syncRunButton(): void {
-  const m = body.motion === "agua" ? "agua" : "suelo";
+  const m = medioMarcha();
   if (m === runMedium) return;
   runMedium = m;
-  pad.setButton("B", runButton(m));
-  showRunGears(pad.isOn("B"));
+  showRunGears();
 }
 let climbCheck = 0;
 
@@ -1605,7 +1625,7 @@ const volarAqui = {
 function frameFly(dt: number): void {
   const mv = walker.move();
   // T54 (D49): touching the floor or the water lands her only when landing («Volar» cancelled; T56, D51: no ZR).
-  const r = vuelo.step(dt, { forward: aterrizando ? 0 : mv.forward, right: aterrizando ? 0 : mv.right, yaw, up: flyUp && !aterrizando, down: flyDown || aterrizando, fast: pad.isOn("B"), posar: aterrizando });
+  const r = vuelo.step(dt, { forward: aterrizando ? 0 : mv.forward, right: aterrizando ? 0 : mv.right, yaw, up: flyUp && !aterrizando, down: flyDown || aterrizando, fast: false, posar: aterrizando });
   if (r.walk) {
     // Touched down: on the top of something it is a floor to walk on, as what she climbs.
     if (r.walk.floor) walk.climbed.push({ ...r.walk.floor, area: body.area });
@@ -1629,7 +1649,7 @@ function refreshFlyPad(): void {
     pad.setButton("X", { letter: "X", ...MANDO_VUELO.X, key: "KeyC" });
     pad.setButton("ZR", undefined);
     pad.enable("X", true);
-    pad.setButton("B", runButton("aire"));
+    pad.setButton("B", undefined);
     showGears(pad, (t) => walker.moveTag(t), vuelo.gear, "vuelo");
     return;
   }
@@ -1637,9 +1657,9 @@ function refreshFlyPad(): void {
   pad.setButton("A", grimorio.vuela ? { letter: "A", ...MANDO_POSADA.A, key: "Space" } : { letter: "A", label: "Saltar", key: "Space" });
   pad.setButton("X", { letter: "X", label: "Trepar", key: "KeyC" });
   pad.setButton("ZR", undefined);
-  runMedium = body.motion === "agua" ? "agua" : "suelo";
-  pad.setButton("B", runButton(runMedium));
-  showRunGears(pad.isOn("B"));
+  runMedium = medioMarcha();
+  pad.setButton("B", undefined);
+  showRunGears();
 }
 refreshFlyPad();
 
@@ -1669,7 +1689,7 @@ function frameFree(dt: number): void {
   }
   if (frameAuto(dt)) return;
   const mv = walker.move();
-  body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
+  body = walk.move(dt, body, { ...mv, yaw, pitch, run: corre(), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
   syncRunButton();
   if (crownPlay.tryEnter(body, mv.forward !== 0 || mv.right !== 0)) say("¡Al tobogán!", 1.5);
 }
@@ -1682,7 +1702,7 @@ function updateCamera(dt: number): void {
   pitch = Math.max(-1.3, Math.min(1.3, pitch + look.pitch));
   const jump = walk.jump;
   const moving = !!auto || walker.move().forward !== 0 || walker.move().right !== 0;
-  const sprinting = !jump && moving && !auto && pad.isOn("B") && body.motion === "gravedad" && !flying && !vuelo.flying;
+  const sprinting = !jump && moving && !auto && corre() && body.motion === "gravedad" && !flying && !vuelo.flying;
   // Felt in first person too: the head drops in the crouch and the landing, bobs with each sprint stride, and the view widens at speed.
   const { hop, dip, fov: wide } = walk.feel(sprinting);
   const fov = BASE_FOV + wide;
@@ -1883,5 +1903,5 @@ setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
 document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
 window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get cerdos() { return cerdos; }, set cerdos(v: readonly CerdoMiembro[]) { cerdos = v; }, cerdoAqui, pigs, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, cerdo: CERDO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, vuelo, flyKeys: (up: boolean, down: boolean) => ((flyUp = up), (flyDown = down)), missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get cerdos() { return cerdos; }, set cerdos(v: readonly CerdoMiembro[]) { cerdos = v; }, cerdoAqui, pigs, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, cerdo: CERDO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, vuelo, flyKeys: (up: boolean, down: boolean) => ((flyUp = up), (flyDown = down)), missionsWindow, openTareas, openMissions, openJornada, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

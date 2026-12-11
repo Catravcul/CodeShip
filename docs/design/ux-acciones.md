@@ -115,11 +115,12 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
 | Botón | Santuario 1 | Santuario 3 | Naves (0 g) |
 | --- | --- | --- | --- |
 | Cruceta ↑ / ↓ | Acercar / Alejar | Acercar / Alejar | Acercar / Alejar |
-| B | Correr (sprint); en el agua, **Acelerar** (crol rápido) | Correr; en el agua y volando, **Acelerar** | apagado |
+| B | libre (T74, D89: las marchas ya corren, nadan rápido y vuelan rápido) | libre (T74, D89) | apagado |
 | A | Saltar; volando (hechizo «Volar», grimorio magnate), **Subir** (mantener), como en el 3 | Saltar; volando (hechizo «Volar», T48: despega al lanzarlo), **Subir** (mantener) | apagado |
 | X | Trepar; volando, **Bajar** | Trepar; volando, **Bajar** (mantener) | apagado |
 | ZR | libre (también volando: T56, D51) | libre (también volando: T56, D51: «no entiendo para qué sirve ZR; si quiero dejar de volar simplemente lo cancelo en el grimorio»; antes, T54, «Al suelo»; se deja de volar pulsando «Volar» otra vez: [grimorio.md](grimorio.md) §Volar) | apagado |
-| L / R | **Marcha − / +** corriendo y nadando (y buceando), teclas `[` `]` | **Marcha − / +** corriendo, nadando y volando | apagados |
+| L / R | **Marcha − / +**: andar, correr, x3, x6, x9 (en el agua nadar, crol, x3…), teclas `[` `]` | Lo mismo, y volando x1…x9 | apagados |
+| «+» | **Tareas** (T74, D90): la guía con su conmutador **Misiones** (la historia) / **Jornada** (las tareas del día) | Lo mismo | Tareas |
 | Y, ZL, ← → | apagados | apagados | apagados |
 | «Hechizos» / «Mover» (entre los joysticks, tecla H; T55) | el modo hechizos: los de los poderosos; con el grimorio magnate, todos | el modo hechizos: se ocultan los joysticks y el área del mando se llena de hechizos (con el magnate, todos) | solo con el grimorio magnate (T45): todos los hechizos |
 | «+» | Misiones | Misiones | Tareas |

@@ -1,6 +1,8 @@
 import type * as THREE from "three";
 import "./cinematica.css";
-import { CINEMATICAS, tipoDe, type CinematicaId } from "@modules/cinematicas/data/cinematicas";
+import { CINEMATICAS, NARRADORA, JUGADORA, tipoDe, type CinematicaId } from "@modules/cinematicas/data/cinematicas";
+import { dialogoEn, type LineaDialogo } from "@modules/cinematicas/domain/dialogo";
+import { Retrato } from "../adapters/three/retrato";
 import { anguloDesde, poseCine, type Punto } from "@modules/cinematicas/domain/orbita";
 
 /**
@@ -39,9 +41,15 @@ class CinematicaActiva {
   private a0 = 0;
   private dur = 0;
   private readonly look = { x: 0, y: 0, z: 0 };
+  private readonly pos = { x: 0, y: 0, z: 0 };
   private started = false;
   private el: HTMLElement | undefined;
   private video: HTMLVideoElement | undefined;
+  /** T74: the dialogue area of a camera cinematic (its lines, the portrait). */
+  private lineas: readonly LineaDialogo[] = [];
+  private dlg: HTMLElement | undefined;
+  private retrato: Retrato | undefined;
+  private dicho = "";
 
   /** Is a cinematic playing (this one, if `id` is given)? */
   activa(id?: CinematicaId): boolean {
@@ -64,6 +72,9 @@ class CinematicaActiva {
     this.started = false;
     document.body.classList.add("en-cinematica");
     this.mostrar(def.titulo);
+    this.lineas = "dialogo" in def && def.dialogo ? def.dialogo : [];
+    this.dicho = "";
+    this.dlg?.classList.add("hidden");
     if (tipoDe(def) === "video" && "video" in def && def.video) this.ponerVideo(String(def.video));
     return true;
   }
@@ -92,27 +103,75 @@ class CinematicaActiva {
     if (this.video) return false;
     const f = ev.foco();
     if (f) {
-      const c = camera.position;
+      // Its own place, kept from frame to frame: the scene puts the camera back on her every frame before this (it used
+      // to ease from there, so the camera never reached a fast or far event: Berón 2026-12-11, the bee's birth).
+      const c = this.pos;
       if (!this.started) {
         this.started = true;
-        this.a0 = anguloDesde(f, c);
+        this.a0 = anguloDesde(f, camera.position);
         Object.assign(this.look, f);
+        // Straight to the event: a cut, as in cinema (easing from her, far away, lost the start of the event).
+        Object.assign(c, poseCine(f, ev.radioM, 0, this.a0));
       }
-      const p = poseCine(f, ev.radioM, this.t, this.a0);
-      const k = 1 - Math.exp(-2.5 * dt);
-      c.set(c.x + (p.x - c.x) * k, c.y + (p.y - c.y) * k, c.z + (p.z - c.z) * k);
-      const kl = 1 - Math.exp(-5 * dt);
+      // T74 (Berón 2026-12-11, the pig's birth: «la cámara parecía tambalear… ¿una pelea por el control de la cámara?»):
+      // the camera never eases from where the scene left it (that was the fight); and the event's own sway (a body that
+      // swims, flaps or bobs) is smoothed out of the point it looks at, so only the slow orbit moves the frame.
+      const kl = 1 - Math.exp(-3 * dt);
       this.look.x += (f.x - this.look.x) * kl;
       this.look.y += (f.y - this.look.y) * kl;
       this.look.z += (f.z - this.look.z) * kl;
+      const p = poseCine(this.look, ev.radioM, this.t, this.a0);
+      const k = 1 - Math.exp(-4 * dt);
+      c.x += (p.x - c.x) * k;
+      c.y += (p.y - c.y) * k;
+      c.z += (p.z - c.z) * k;
+      camera.position.set(c.x, c.y, c.z);
       camera.lookAt(this.look.x, this.look.y, this.look.z);
     }
+    this.dialogo();
     if (this.cola < 0 && (ev.fin?.() || this.t >= this.dur)) this.cola = 0;
     if (this.cola >= 0 && (this.cola += dt) >= COLA_S) this.acabar();
     return true;
   }
 
+  /**
+   * T74 (Berón 2026-12-11, the Warcraft III model): at the bottom, the face of who speaks in 3D on the left (the Magnate
+   * narrates; Doménica says or thinks) and on the right their name and words, written as they say them.
+   */
+  private dialogo(): void {
+    const e = this.lineas.length ? dialogoEn(this.lineas, this.t) : undefined;
+    if (!e) return void this.dlg?.classList.add("hidden");
+    if (!this.dlg) {
+      const d = document.createElement("div");
+      d.className = "cine-dialogo hidden";
+      d.innerHTML = `<div class="cd-cara"></div><div class="cd-texto"><b class="cd-quien"></b><p class="cd-dice" aria-live="polite"></p></div>`;
+      this.retrato = new Retrato();
+      d.querySelector(".cd-cara")!.appendChild(this.retrato.canvas);
+      this.el!.appendChild(d);
+      this.dlg = d;
+    }
+    const d = this.dlg;
+    d.classList.remove("hidden");
+    this.el!.classList.add("con-dialogo");
+    const quien = e.linea.quien;
+    const nombre = quien === NARRADORA ? `${NARRADORA}, la Magnate` : quien === JUGADORA ? JUGADORA : quien;
+    const texto = e.linea.texto.slice(0, e.letras);
+    const clave = `${e.i}:${texto}`;
+    if (clave !== this.dicho) {
+      this.dicho = clave;
+      d.querySelector(".cd-quien")!.textContent = nombre;
+      const p = d.querySelector<HTMLElement>(".cd-dice")!;
+      p.textContent = texto;
+      p.classList.toggle("piensa", e.piensa);
+      d.dataset.quien = quien;
+    }
+    this.retrato!.mostrar(quien);
+    this.retrato!.frame(this.t, e.hablando, e.linea.expresion);
+  }
+
   private acabar(): void {
+    this.dlg?.classList.add("hidden");
+    this.el?.classList.remove("con-dialogo");
     const ev = this.ev;
     this.ev = undefined;
     this.quitarVideo();

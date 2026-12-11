@@ -7,6 +7,8 @@
  * o «video» (un archivo de vídeo a pantalla completa con «Saltar»). Un vídeo se pone dejando el archivo en
  * `public/cinematicas/` y escribiendo su nombre en `video`; mientras falte (o si no carga), se ve la de cámara.
  */
+import type { LineaDialogo } from "../domain/dialogo";
+
 export type TipoCinematica = "camara" | "video";
 
 export interface CinematicaDef {
@@ -16,13 +18,49 @@ export interface CinematicaDef {
   readonly duracionS: number;
   /** El vídeo (en public/cinematicas/), si lo hay: entonces la cinemática es de vídeo. */
   readonly video?: string;
+  /**
+   * T74: lo que se dice en la de cámara, en el área de diálogo de abajo (domain/dialogo.ts): la Magnate narra y
+   * Doménica dice o piensa (entre paréntesis).
+   */
+  readonly dialogo?: readonly LineaDialogo[];
 }
 
+/** La narradora (Berón 2026-12-11): la Magnate. */
+export const NARRADORA = "Nevaeh";
+export const JUGADORA = "Doménica";
+
 export const CINEMATICAS = {
-  "pulpo-nace": { id: "pulpo-nace", titulo: "Nace un pulpo gigante", duracionS: 16 },
-  "abeja-nace": { id: "abeja-nace", titulo: "Nace una abeja gigante", duracionS: 16 },
+  "pulpo-nace": {
+    id: "pulpo-nace",
+    titulo: "Nace un pulpo gigante",
+    duracionS: 16,
+    dialogo: [
+      { quien: NARRADORA, texto: "Un pulpo sale del huevo. Desde el primer momento nada solo: nadie le enseña.", en: 0.6 },
+      { quien: JUGADORA, texto: "(Es diminuto al lado de lo que será…)", en: 6, expresion: "pensativa" },
+      { quien: NARRADORA, texto: "Aquí crecerá hasta ser gigante. Desde hoy es uno más del santuario.", en: 10.5, expresion: "sonrisa" },
+    ],
+  },
+  "abeja-nace": {
+    id: "abeja-nace",
+    titulo: "Nace una abeja gigante",
+    duracionS: 16,
+    dialogo: [
+      { quien: NARRADORA, texto: "La pupa ha terminado su metamorfosis. Ahora roe la tapa de cera de su celda.", en: 0.6 },
+      { quien: JUGADORA, texto: "¡Ya asoma la cabeza!", en: 6, expresion: "sorpresa" },
+      { quien: NARRADORA, texto: "Lo primero que hace una abeja recién nacida es limpiar celdas. Luego aprenderá todo lo demás.", en: 9.5, expresion: "sonrisa" },
+    ],
+  },
   // T63 (D67): en el santuario 1 nace el cerdo gigante (el pulpo se fue al 2: su cinemática queda para allí).
-  "cerdo-nace": { id: "cerdo-nace", titulo: "Nace un cerdo gigante", duracionS: 16 },
+  "cerdo-nace": {
+    id: "cerdo-nace",
+    titulo: "Nace un cerdo gigante",
+    duracionS: 16,
+    dialogo: [
+      { quien: NARRADORA, texto: "En el globo de agua ha crecido el embrión de un cerdo gigante.", en: 0.6 },
+      { quien: JUGADORA, texto: "¡Está bajando por la boquilla hacia el mar!", en: 5.5, expresion: "sorpresa" },
+      { quien: NARRADORA, texto: "Nadará hasta la orilla. Desde hoy es uno más del santuario.", en: 10.5, expresion: "sonrisa" },
+    ],
+  },
 } as const satisfies Record<string, CinematicaDef>;
 export type CinematicaId = keyof typeof CINEMATICAS;
 

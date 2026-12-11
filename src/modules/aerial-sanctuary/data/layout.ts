@@ -11,7 +11,8 @@ import { S3_SOURCES as S } from "./sources";
 import { furnishHelipad, furnishRoom, type PlacedFixture, type WalkCheck } from "./fixtures";
 import { furnishCampus } from "./campus-fixtures";
 import { CAMPUS_ROOMS } from "./campus";
-import { buildHollow, HOLLOW, type HollowPlan, type RoomSize } from "./montana";
+import { buildHollow, HOLLOW, type EscenaPisos, type HollowPlan, type RoomSize } from "./montana";
+import { RING_NUBES_M } from "./pisos-nube";
 import { BIOME_ISLAND, buildBiomeIsland, CORE_DEF, INNER_HALF } from "./bioma-island";
 
 /**
@@ -884,8 +885,11 @@ export function roomSize(id: string, k: number): RoomSize {
   return { hx: r.half.x * k, hz: r.half.z * k, h: r.height, pool: r.pool?.depth ?? 0 };
 }
 
-/** The whole sanctuary at drawing scale `k` (1 or 1,5: the presentation layer). */
-export function buildLayout(k = 1): S3Layout {
+/**
+ * The whole sanctuary at drawing scale `k` (1 or 1,5: the presentation layer). `escena` (D61, D62): the floors in the
+ * hall's glass spheres («nave», the hall that goes to sanctuary 2) or each on its own cloud in the sky («nubes», the 3).
+ */
+export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   const b = new Builder();
   const pads: IslandPad[] = [];
 
@@ -899,7 +903,7 @@ export function buildLayout(k = 1): S3Layout {
     const m = b.mark();
     buildRoom(b, r, k);
     b.move(m, at.x - r.centre.x, at.y, at.z - r.centre.z);
-  }, hd);
+  }, hd, escena);
   // The helipad: outside, on the apron at the south gate (the way in is the gate: another scene).
   const heliC = { x: hollow.heli.x, z: hollow.heli.z };
   const hy = hollow.heli.y;
@@ -910,7 +914,7 @@ export function buildLayout(k = 1): S3Layout {
   const heliEdge = b.point("entrenamiento:helipuerto:borde", heliC.x, hy, heliC.z + hd - 1.5);
   const heliMid = b.point("entrenamiento:helipuerto:centro", heliC.x, hy, heliC.z + 4);
   const cross = b.point("entrenamiento:cruce", heliC.x, hy - 0.05, heliC.z + hd + 6);
-  b.link(heliMid, heliEdge, cross, "entrenamiento:compuerta-sur:boca");
+  b.link(heliMid, heliEdge, cross, hollow.acceso);
   b.area({ id: "entrenamiento:helipuerto", island: "entrenamiento", label: "Helipuerto del campus", desc: "Cubierta de 1 D para el S-92 en la explanada de la compuerta sur: por la compuerta se entra al campus de la montaña hueca; desde aquí se vuela a las demás islas", reality: "real", centre: { x: heliC.x, y: hy + 0.5, z: heliC.z }, half: { x: hd, y: 0.5, z: hd }, point: heliMid });
   const kiosk = { x: heliC.x - hd - 2.5, z: heliC.z + 3 };
   b.machine({ id: "nav-entrenamiento", kind: "navegacion", island: "entrenamiento", area: "entrenamiento:helipuerto", label: "Máquina de navegación", what: "El mapa de las islas: elegir adónde volar en el helicóptero (también al glaciar: vuelo parabólico, meteoritos y frío)", x: kiosk.x, y: hy, z: kiosk.z }, heliEdge);
@@ -1129,12 +1133,13 @@ export function buildLayout(k = 1): S3Layout {
   // The campus's helipad and the gates' sills on the mountain's trail under the south face.
   // (A trail's point is named after the first trail through it: the south apron's end is also the farallón trail's.)
   b.link("entrenamiento:cruce", "bioma:sendero-3-2");
-  for (const [gate, trail] of [["suroeste", "bioma:sendero-6-2"], ["sureste", "bioma:sendero-7-2"]] as const) b.link(`entrenamiento:compuerta-${gate}:boca`, trail);
+  // (On the clouds, D62, there are no gates: their trails end at the apron.)
+  if (hollow.escena === "nave") for (const [gate, trail] of [["suroeste", "bioma:sendero-6-2"], ["sureste", "bioma:sendero-7-2"]] as const) b.link(`entrenamiento:compuerta-${gate}:boca`, trail);
   const { ground: _ground, ...biomeDef } = biome;
   pads.push(biome.pad);
 
   const islands: IslandDef[] = [
-    { id: "entrenamiento", name: "Campus de la montaña", desc: "El campus de los astronautas dentro de la montaña hueca: las instalaciones reales de formación (la piscina NBL, la centrífuga, las maquetas, el control de misión, el centro médico) y los servicios del campus (residencia, restaurante, clínica, aulas, biblioteca, laboratorio, crianza, huerto, taller) en los edificios-árbol del santuario 1 tal cual (y dos más con los pisos de entrenamiento) y la pupa de la abeja: una nave excavada bajo el nivel del mar. Se entra por las compuertas de la cara sur", reality: "ficcion", source: S.ours, rect: around(HOLLOW.x, HOLLOW.z, INNER_HALF), deckY: hy, pad: pads[0]!, arrival: "entrenamiento:helipuerto:centro", nav: "m:nav-entrenamiento" },
+    { id: "entrenamiento", name: hollow.escena === "nubes" ? "Campus sobre las nubes" : "La nave de agua", desc: hollow.escena === "nubes" ? "El campus de los astronautas en el cielo, sobre las nubes (D62): las instalaciones reales de formación (la piscina NBL, la centrífuga, las maquetas, el control de misión, el centro médico) en el piso especial, y los servicios del campus (residencia, restaurante, clínica, aulas, biblioteca, laboratorio, crianza, huerto, taller) en los pisos de los edificios-árbol del santuario 1 tal cual, cada piso sobre su propia nube; se llega volando desde la explanada de la cara sur de la montaña" : "La nave del Santuario Marino (D61): una esfera llena de agua clara con Sagitario A* en el centro, el sistema solar y los pisos en burbujas de aire donde se respira (D60). El campus de los astronautas: las instalaciones reales de formación (la piscina NBL, la centrífuga, las maquetas, el control de misión, el centro médico) y los servicios del campus (residencia, restaurante, clínica, aulas, biblioteca, laboratorio, crianza, huerto, taller) en los edificios-árbol del santuario 1 tal cual (y dos más con los pisos de entrenamiento) y la pupa de la abeja: una nave excavada bajo el nivel del mar. Se entra por las compuertas de la cara sur", reality: "ficcion", source: S.ours, rect: hollow.escena === "nubes" ? around(hollow.centro.x, hollow.centro.z, RING_NUBES_M + 260) : around(HOLLOW.x, HOLLOW.z, INNER_HALF), deckY: hy, pad: pads[0]!, arrival: "entrenamiento:helipuerto:centro", nav: "m:nav-entrenamiento" },
     { id: "lanzadera", name: "Lanzadera de cohetes", desc: "El casquete de Cold Sanctuary con su edificio-árbol de agua, el ascensor del tronco y la corona del Electron en lo alto (con toda su magia)", reality: "ficcion", source: S.csBuilder, rect: around(L.x, L.z, LH * k), deckY: 0, pad: pads[1]!, arrival: "lanzadera:helipuerto", nav: "m:nav-lanzadera" },
     { id: "parque", name: "Parque energético", desc: "El casquete del parque: el árbol bajo, el campo solar, los tres E-33 de Ross Island con su parada por aves y la mareal piloto", reality: "ficcion", source: S.csBuilder, rect: around(E.x, E.z, EH * k), deckY: 0, pad: pads.find((p) => p.island === "parque")!, arrival: "parque:anden", nav: "m:nav-parque" },
     { id: "muelle", name: "Muelle aéreo", desc: "El muelle de las alfombras voladoras de Cold Sanctuary", reality: "ficcion", source: S.csBuilder, rect: around(Dk.x, Dk.z, (dz.x / 2) * k, (dz.z / 2) * k), deckY: 0, pad: pads.find((p) => p.island === "muelle")!, arrival: "muelle:pista", nav: "m:nav-muelle" },

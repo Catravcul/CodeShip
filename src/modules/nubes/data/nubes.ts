@@ -1,5 +1,5 @@
 import type { Reality } from "@core/reality";
-import { cellLayer, estandarte, lenticulares, orograficas, type CellLayer, type Cloud, type Wind } from "../domain/nubes";
+import { bancosAlrededor, cellLayer, cumuloBajoPiso, estandarte, lenticulares, marDeNubes, orograficas, type CellLayer, type Cloud, type RectPlano, type Wind } from "../domain/nubes";
 
 /**
  * THE CLOUDS OF EACH CLIMATE (D8, Berón 2026-12-08: «nubes en los santuarios 1 y 3»), real kinds with their sources:
@@ -54,6 +54,13 @@ export const CLOUD_KINDS: Readonly<Record<string, CloudKind>> = {
     reality: "real",
     source: "Schween et al. 2007, «Definition of 'banner clouds' based on time lapse movies», Atmos. Chem. Phys. 7, 2047 (pegada a sotavento de una cumbre empinada, se alarga con el viento como una bandera; Zugspitze, Cervino, Everest): https://acp.copernicus.org/articles/7/2047/2007/; Voigt y Wirth, Universidad de Maguncia, «Dynamics of orographic banner clouds»: https://www.blogs.uni-mainz.de/fb08-ipa-en/bannerwolken",
   },
+  cumulo: {
+    id: "cumulo",
+    nombre: "Cúmulos (mediocris)",
+    etage: "bajo",
+    reality: "real",
+    source: `${WMO}, «Cumulus» (nubes separadas y densas de contornos netos, que crecen hacia arriba en montículos como una coliflor; su base, oscura y casi horizontal) y «Mediocris» (de altura moderada): https://cloudatlas.wmo.int/en/cumulus.html, https://cloudatlas.wmo.int/en/clouds-species-mediocris.html. Que sostengan un piso, ficción (D62)`,
+  },
   orografica: {
     id: "orografica",
     nombre: "Cúmulos orográficos",
@@ -95,6 +102,13 @@ export const KARAKORUM = {
   wind: { x: 1, z: -0.15 } as Wind,
   lenticular: { count: 3, above: 75, gap: 26, length: 360, width: 190, thick: 22, downwind: 110 },
   estandarte: { length: 300, thick: [22, 80] as const, puffs: 8 },
+  cumulo: {
+    id: "cumulo",
+    nombre: "Cúmulos (mediocris)",
+    etage: "bajo",
+    reality: "real",
+    source: `${WMO}, «Cumulus» (nubes separadas y densas de contornos netos, que crecen hacia arriba en montículos como una coliflor; su base, oscura y casi horizontal) y «Mediocris» (de altura moderada): https://cloudatlas.wmo.int/en/cumulus.html, https://cloudatlas.wmo.int/en/clouds-species-mediocris.html. Que sostengan un piso, ficción (D62)`,
+  },
   orografica: { count: 5, from: 170, to: 330, spread: 0.6, clear: 18, width: [90, 150] as const, thick: 46, puffs: [4, 5] as const },
 } as const;
 
@@ -102,4 +116,38 @@ export const KARAKORUM = {
 export function cieloKarakorum(peak: { x: number; y: number; z: number }, groundAt: (x: number, z: number) => number): Cloud[] {
   const K = KARAKORUM;
   return [...orograficas(K.seed, peak, K.wind, groundAt, K.orografica), estandarte(K.seed + 1, peak, K.wind, K.estandarte), ...lenticulares(peak, K.wind, K.lenticular)];
+}
+
+/**
+ * SANCTUARY 3 OVER THE CLOUDS (D62, T62; Berón 2026-12-11: «sanctuary3 debería ser temática de aire… pasamos los pisos a
+ * sus propias nubes, y los edificios árbol y demás estructuras que veo sobre el mar también deben migrarse a nubes»):
+ * - each floor on a CUMULUS of its own (`cumulo`): its flat top at the floor, ~70–95 m deep (the mountain's 1:9, as the
+ *   Karakoram's clouds: a mediocris of 0,6–0,9 km);
+ * - the sea drawn as the top of a SEA OF CLOUDS (stratocumulus seen from above, `estratocumulo`: the sea's plane white
+ *   with low lumps over it, to the horizon) and BANKS of it hugging every base on the sea (the tree-buildings' caps, the
+ *   park, the dock, the crew pad, the glacier), never over their decks.
+ * Kinds real (WMO); their places and that they hold her, ours (ficción). One draw call with the Karakoram's (still).
+ */
+export const SOBRE_LAS_NUBES = {
+  seed: 6220,
+  /** The floors' cumulus: their depth (min, max), m. */
+  cumulo: { thick: [70, 95] as const },
+  /** The sea of clouds' lumps: how many, how far round (m), how high over the sea at most and how wide. */
+  mar: { count: 110, half: 4200, alto: 9, width: [140, 320] as const },
+  /** The banks round each base: how high over the sea at most, how far from its edge. */
+  bancos: { alto: 8, aparte: 3 },
+} as const;
+
+/**
+ * The 3's clouds over the sea of clouds (world m): a cumulus under each floor (`pisos`: its middle, its floor's height,
+ * the round of its top), banks round each base on the sea (`bases`) and the sea's lumps clear of every island (`islas`).
+ */
+export function cieloSobreLasNubes(pisos: readonly { readonly x: number; readonly y: number; readonly z: number; readonly r: number }[], bases: readonly RectPlano[], islas: readonly RectPlano[], marY: number): Cloud[] {
+  const S = SOBRE_LAS_NUBES;
+  const [t0, t1] = S.cumulo.thick;
+  return [
+    ...pisos.map((p, i) => cumuloBajoPiso(S.seed + i, p, p.r, t0 + ((i * 7) % (t1 - t0 + 1)))),
+    ...bases.flatMap((b, i) => bancosAlrededor(S.seed + 100 + i, b, { y: marY, alto: S.bancos.alto, aparte: S.bancos.aparte })),
+    ...marDeNubes(S.seed + 200, { half: S.mar.half, count: S.mar.count, y: marY, alto: S.mar.alto, width: S.mar.width }, islas),
+  ];
 }

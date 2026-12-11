@@ -1,5 +1,12 @@
 # La montaña del santuario 3 por dentro: la nave excavada (Berón, 2026-11-25; rehecha el 2026-11-28)
 
+> **D61, D62 (2026-12-11)**: esta nave **sale del santuario 3**. Berón: «esta nave se va a mover a sanctuary2» y
+> «sanctuary3 debería ser temática de aire… quitamos el interior de la montaña y pasamos los pisos a sus propias nubes».
+> Lo de este documento sigue siendo la nave (la escena «dentro», `buildLayout(k, "nave")`), que T61 lleva al santuario 2;
+> en el 3 no hay compuertas, ni túneles, ni nave: sus pisos están cada uno sobre su nube en el cielo
+> ([santuario3-estructura.md](santuario3-estructura.md) §4b, [nubes.md](nubes.md) «El 3 sobre las nubes»,
+> `data/pisos-nube.ts`).
+
 > **v4 (2026-11-28, tarde)**: paredes y techo con paneles de estación espacial, techo de pirámide en punta, luz ambiental
 > de todos lados, agua clara con las larvas a la vista, jardín de helechos alrededor de la pupa, plantas por toda la orilla,
 > columnas hasta el techo y sin Starship. La lista completa de lo que debe haber: [santuario3-estructura.md](santuario3-estructura.md).

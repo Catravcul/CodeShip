@@ -1,7 +1,8 @@
 # Nubes de los santuarios 1 y 3 (D8, T29, 2026-12-08)
 
 Berón (D8): «nubes en los santuarios 1 y 3.» Nubes reales para el clima de cada uno, baratas de dibujar en el móvil.
-Dentro de la pirámide del 3 no hay nubes (es el espacio, D2): solo fuera de la montaña.
+Dentro de la pirámide del 3 no hay nubes (es el espacio, D2): solo fuera de la montaña. **Desde D62 (2026-12-11) el 3 está
+sobre las nubes** (abajo, «El 3 sobre las nubes»); la nave, sin nubes, pasa al santuario 2 (D61).
 
 ## Qué nubes y por qué (todas **reales**, con su fuente en `modules/nubes/data/nubes.ts`)
 
@@ -21,6 +22,31 @@ Dentro de la pirámide del 3 no hay nubes (es el espacio, D2): solo fuera de la 
   mientras sopla el viento); las del 1 son un mosaico de 6 km que se repite alrededor de ella y deriva a 4 m/s (nuestro).
 - **Sobre todo lo que ella alcanza** en el 1: el globo (656 m desde T27), el cielo de las alfombras sobre él (665 m), las
   copas y la vista del mapa (420 m): base a 1 150 m (T39: el globo cabeza de pulpo mide 944 m) (la prueba lo mide contra el globo tal como se construye).
+
+## El 3 sobre las nubes (D62, T62, 2026-12-11)
+
+Berón: «sanctuary3 debería ser temática de aire, de modo que pasa a desarrollarse sobre las nubes, así que quitamos el
+interior de la montaña y pasamos los pisos a sus propias nubes, y los edificios árbol y demás estructuras que veo sobre el
+mar también deben migrarse a nubes». Datos en `data/nubes.ts` (`SOBRE_LAS_NUBES`, `cieloSobreLasNubes`), formas en
+`domain/nubes.ts` (`cumuloBajoPiso`, `bancosAlrededor`, `marDeNubes`), los pisos en
+[`aerial-sanctuary/data/pisos-nube.ts`](../../src/modules/aerial-sanctuary/data/pisos-nube.ts).
+
+| Qué | Nube (real) | Cómo | Fuente / etiqueta |
+|---|---|---|---|
+| Bajo cada piso (20) | **Cúmulo** (mediocris) | Cima plana justo bajo el suelo del piso (la cima es un disco que se anda alrededor del piso), cuerpo de bultos de todos los tamaños a toda la hondura, base plana y gris; 70–95 m de hondo (0,6–0,9 km reales a la escala 1:9 de la montaña) | OMM, «Cumulus», «Mediocris»; que sostenga un piso, **ficción** |
+| El mar | **Mar de nubes** (estratocúmulos vistos desde arriba) | El plano del mar se dibuja como la cima de la capa: blanco mate con lomas suaves (una textura de lienzo de 256 px que se repite cada 220 m, sin costuras) y 110 celdas de lomas bajas (≤ 9 m) lejos de las islas | OMM, «Stratocumulus» (desde avión); que el mar sea nubes, **ficción** |
+| Alrededor de cada base | **Bancos** de estratocúmulo | Lomas pegadas al borde de cada casquete, plataforma, muelle y del glaciar, a 3 m de su cubierta (nunca la tapan) y ≤ 8 m sobre el mar; una cada ~45 m de borde (≤ 32 por base) | Igual; **nuestro** |
+
+- **Lo más barato que se ve bien** (decidido aquí): no se cambia la física del mar ni se construyen nubes «sólidas»; el
+  mar es el mismo agua con otro material (cero llamadas nuevas) y todas las nubes nuevas van en **la misma malla
+  instanciada** que las del Karakórum: **1 llamada** para todo el cielo (~250 + 300 + 36 instancias, ~85 000
+  triángulos), más 1 llamada de las cimas planas de los pisos (`adapters/three/s3-pisos-nube.ts`: los discos fundidos,
+  ~40 triángulos por piso). A cambio, la nave (esfera, cedros, centro galáctico, murales) ya no se construye en el 3.
+- **Si ella cae a las nubes** (decidido aquí): andando no cae: el borde de la nube de un piso la para como el de una
+  isla (no se salta más de 10 m, `montana.ts` `dropLimit`); si toca el mar de nubes (bajando de una isla o posándose
+  volando sobre él), **«Volar» se lanza solo** y la levanta (`aerial-sanctuary.ts` `frameFree`; el mar de nubes no
+  sostiene a nadie, las nubes de los pisos sí).
+- Las clases de elementales siguen «sobre el mar» (ahora, sobre el mar de nubes).
 
 ## Dibujo (barato)
 
@@ -43,15 +69,21 @@ lentes, estandarte, orográficas, el mosaico que se repite: `wrapAround`).
 `modules/nubes/domain/nubes.test.ts` (capas deterministas, entre su base y su techo, planas, con cielo entre celdas
 también al repetirse; lentes sobre la cumbre y a sotavento; estandarte a sotavento, pegado a la cumbre y creciendo;
 orográficas a barlovento y separadas del suelo) y `data/nubes.test.ts` (fuentes; el 1 en los pisos polares de la OMM y
-sobre los 420 m; el 3 con viento del oeste, todo junto a la cumbre y lejos de la nave; ≤ 160 y ≤ 60 instancias).
+sobre los 420 m; el 3 con viento del oeste, todo junto a la cumbre y lejos de la nave; ≤ 160 y ≤ 60 instancias; D62: el
+cúmulo bajo cada piso con su cima bajo el suelo y 70–95 m de hondo, los bancos y las lomas del mar bajos y fuera de las
+cubiertas, ≤ 1 000 instancias en total).
 
 ## Capturas
 
 ![Santuario 1: estratocúmulos y altoestratos de día, al atardecer y de noche](../screenshots/s1t29-nubes-antartida.jpg)
 ![Santuario 3: lentes sobre la cumbre, estandarte al este y cúmulos orográficos al oeste](../screenshots/s3t29-nubes-karakorum.jpg)
+![Santuario 3 (D62): los pisos sobre sus nubes, vistos desde la explanada de la montaña](../screenshots/s3t62-pisos-en-nubes.png)
+![Santuario 3 (D62): el muelle aéreo y su edificio-árbol sobre el mar de nubes, con sus bancos](../screenshots/s3t62-base-sobre-mar-de-nubes.png)
+![Santuario 3 (D62): volando a un piso (la plataforma de tripulación sobre el mar de nubes) y andando en la cima de Ciencias](../screenshots/s3t62-volar-y-andar.png)
 
 ## Pendiente
 
 - El tiempo no cambia: siempre el mismo cielo (sin días cubiertos, ventisca ni cielo despejado).
 - El 3 no tiene día y noche (su cielo es fijo); las nubes tampoco.
-- Desde muy cerca (en vuelo dentro de una nube) las bocanadas se ven por dentro como nada: no hay niebla de nube.
+- Desde muy cerca (en vuelo dentro de una nube) las bocanadas se ven por dentro como nada: no hay niebla de nube. En el
+  3 los vuelos rozan el cuerpo de la nube de un piso (su bola de vuelo es la de su cima).

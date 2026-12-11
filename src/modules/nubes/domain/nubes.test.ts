@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cellLayer, estandarte, lenticulares, orograficas, puffCount, wrapAround, type CellLayer, type Cloud } from "./nubes";
+import { bancosAlrededor, cellLayer, cumuloBajoPiso, estandarte, lenticulares, marDeNubes, orograficas, puffCount, wrapAround, type CellLayer, type Cloud } from "./nubes";
 
 const SC: CellLayer = { kind: "estratocumulo", count: 12, half: 2000, base: 700, thick: 220, width: [300, 600], puffs: [4, 6], shade: [0.82, 1] };
 
@@ -121,5 +121,55 @@ describe("the mountain's clouds (Karakórum): orographic, lenticular and banner"
 
   it("counts puffs (one instance each: the draw budget)", () => {
     expect(puffCount([{ kind: "a", x: 0, y: 0, z: 0, puffs: [{ dx: 0, dy: 0, dz: 0, sx: 1, sy: 1, sz: 1, shade: 1 }] }])).toBe(1);
+  });
+});
+
+describe("D62: los cúmulos de los pisos, los bancos alrededor de las bases y el mar de nubes", () => {
+  it("un cúmulo bajo un piso: su cima, bajo el suelo del piso; su cuerpo, de su grosor y más ancho que el suelo", () => {
+    const c = cumuloBajoPiso(11, { x: 100, y: 350, z: -40 }, 60, 80);
+    expect(c.kind).toBe("cumulo");
+    const s = span(c);
+    expect(s.hi).toBeLessThanOrEqual(350);
+    expect(s.hi).toBeGreaterThan(345);
+    expect(s.lo).toBeGreaterThanOrEqual(350 - 80 - 1e-6);
+    expect(s.lo).toBeLessThan(350 - 60);
+    const reach = Math.max(...c.puffs.map((p) => Math.hypot(p.dx, p.dz) + Math.max(p.sx, p.sz)));
+    expect(reach).toBeGreaterThan(60);
+    // Its base flat and greyer than its top.
+    const base = c.puffs.filter((p) => c.y + p.dy - p.sy < 350 - 70);
+    const top = c.puffs.filter((p) => c.y + p.dy + p.sy > 345);
+    expect(Math.max(...base.map((p) => p.shade))).toBeLessThan(Math.min(...top.map((p) => p.shade)));
+    expect(cumuloBajoPiso(11, { x: 100, y: 350, z: -40 }, 60, 80)).toEqual(c);
+  });
+
+  it("los bancos alrededor de una base: pegados a su borde, sin taparla, poco más altos que el mar", () => {
+    const r = { x0: -50, x1: 50, z0: -30, z1: 30 };
+    const cs = bancosAlrededor(3, r, { y: -0.6, alto: 6, aparte: 4 });
+    expect(cs.length).toBeGreaterThan(6);
+    for (const c of cs) {
+      const s = span(c);
+      expect(s.hi).toBeLessThanOrEqual(-0.6 + 6 + 1e-6);
+      for (const p of c.puffs) {
+        const x = c.x + p.dx;
+        const z = c.z + p.dz;
+        // Its middle out of the base and near its edge.
+        expect(x < r.x0 - 4 || x > r.x1 + 4 || z < r.z0 - 4 || z > r.z1 + 4).toBe(true);
+        expect(Math.max(r.x0 - x, x - r.x1, r.z0 - z, z - r.z1)).toBeLessThan(80);
+      }
+    }
+  });
+
+  it("el mar de nubes: lomas bajas sobre el mar, lejos de las islas", () => {
+    const isla = { x0: 0, x1: 400, z0: 0, z1: 400 };
+    const cs = marDeNubes(5, { half: 3000, count: 60, y: -0.6, alto: 5, width: [120, 260] }, [isla]);
+    expect(cs.length).toBe(60);
+    for (const c of cs) {
+      const s = span(c);
+      expect(s.hi).toBeLessThanOrEqual(-0.6 + 5 + 1e-6);
+      const reach = Math.max(...c.puffs.map((p) => Math.hypot(p.dx, p.dz) + Math.max(p.sx, p.sz)));
+      const dx = Math.max(isla.x0 - c.x, 0, c.x - isla.x1);
+      const dz = Math.max(isla.z0 - c.z, 0, c.z - isla.z1);
+      expect(Math.hypot(dx, dz)).toBeGreaterThan(reach);
+    }
   });
 });

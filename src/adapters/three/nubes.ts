@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { wrapAround, type Cloud, type Wind } from "@modules/nubes/domain/nubes";
-import { ANTARTIDA, cieloAntartida, cieloKarakorum } from "@modules/nubes/data/nubes";
+import { ANTARTIDA, cieloAntartida, cieloKarakorum, cieloSobreLasNubes } from "@modules/nubes/data/nubes";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { heightAt } from "@modules/aerial-sanctuary/domain/mountain";
 
@@ -106,11 +106,15 @@ export class Nubes {
  */
 export const nubesS1 = (): Nubes => new Nubes(cieloAntartida(), { fogScale: 0.33, glow: 0.45, wrap: { half: ANTARTIDA.layers[0]!.half, drift: ANTARTIDA.drift } });
 
-/** Sanctuary 3's sky (the Karakoram): the island mountain's clouds, still, in the world (outside the mountain only). */
-export function nubesS3(): Nubes {
+/**
+ * Sanctuary 3's sky (the Karakoram): the island mountain's clouds, still, in the world (outside the mountain only); with
+ * `sobre` (D62), also the floors' cumulus, the banks round the bases and the sea of clouds' lumps
+ * (data/nubes.ts `cieloSobreLasNubes`): the same one draw call.
+ */
+export function nubesS3(sobre?: Parameters<typeof cieloSobreLasNubes>): Nubes {
   const C = BIOME_ISLAND.centre.value;
   const m = MOUNTAIN.value;
   const ground = (x: number, z: number) => heightAt(m, x - C.x, z - C.z);
   const peak = { x: C.x + m.peak.x, z: C.z + m.peak.z };
-  return new Nubes(cieloKarakorum({ ...peak, y: ground(peak.x, peak.z) }, ground));
+  return new Nubes([...cieloKarakorum({ ...peak, y: ground(peak.x, peak.z) }, ground), ...(sobre ? cieloSobreLasNubes(...sobre) : [])]);
 }

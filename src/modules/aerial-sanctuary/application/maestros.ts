@@ -77,8 +77,9 @@ export function entrenoEn(e: number): { tarea: TareaId; tt: number } {
  * Las perchas de cada maestro, repartidas por los cedros (cada uno hacia su lado de la nave, por su orden): una rama
  * distinta; las sociales, un nido cada una (los más cerca del centro). D56 (T57: sin árboles colosales por ahora): sin
  * rama, cada uno el más cercano libre de los `sinArboles` (los rellanos de las esferas-piso; sin ellos, en el aire).
+ * D62 (el 3 sobre las nubes): los `sinArboles` son sitios en la cima de la nube de cada piso, y `donde` lo dice.
  */
-export function perchasDe(plan: MaestrosPlan, sinArboles: readonly P3[] = []): Map<string, Perchas> {
+export function perchasDe(plan: MaestrosPlan, sinArboles: readonly P3[] = [], donde = "en el rellano de una esfera-piso (sin árboles colosales)"): Map<string, Perchas> {
   const out = new Map<string, Perchas>();
   const usadas = new Set<string>();
   const nidos = [...nestSites()];
@@ -104,7 +105,7 @@ export function perchasDe(plan: MaestrosPlan, sinArboles: readonly P3[] = []): M
     }
     const nd = p.def.nido ? nidos.shift() : undefined;
     const enRellano = sinArboles.some((q) => q.x === rama!.x && q.y === rama!.y && q.z === rama!.z);
-    out.set(p.def.id, { rama, cama: nd ? { x: nd.x, y: nd.y, z: nd.z, nido: true } : { ...rama, nido: false }, ...(enRellano ? { donde: "en el rellano de una esfera-piso (sin árboles colosales)" } : {}) });
+    out.set(p.def.id, { rama, cama: nd ? { x: nd.x, y: nd.y, z: nd.z, nido: true } : { ...rama, nido: false }, ...(enRellano ? { donde } : {}) });
   });
   return out;
 }
@@ -115,8 +116,12 @@ export function perchasDe(plan: MaestrosPlan, sinArboles: readonly P3[] = []): M
  * (sus sitios ahora) y el centro de la clase de elementales sobre el mar.
  */
 export interface Fuera {
-  /** Cada compuerta: su boca en la nave (en el aire, sobre su muelle) y fuera (delante de la cara de la montaña). */
-  readonly salidas: readonly { readonly dentro: P3; readonly fuera: P3 }[];
+  /**
+   * Cada compuerta: su boca en la nave (en el aire, sobre su muelle) y fuera (delante de la cara de la montaña); D62 (el
+   * 3 sobre las nubes, sin compuertas): delante de la nube de cada piso, donde cambian de forma, y `s`, lo que tardan en
+   * pasar (sin túnel: un instante).
+   */
+  readonly salidas: readonly { readonly dentro: P3; readonly fuera: P3; readonly s?: number }[];
   /** Sitios del suelo de la montaña para explorar a pie. */
   readonly sitios: readonly P3[];
   /** Por donde vuelan: alrededor de este centro, a este radio (m) y por encima de esta altura. */
@@ -521,7 +526,7 @@ export class Maestros {
   }
 
   /** La compuerta más cerca de `a`, por su boca de dentro o de fuera. */
-  private salidaCerca(a: P3, lado: "dentro" | "fuera"): { dentro: P3; fuera: P3 } | undefined {
+  private salidaCerca(a: P3, lado: "dentro" | "fuera"): { dentro: P3; fuera: P3; s?: number } | undefined {
     const S = this.fuera?.salidas ?? [];
     return [...S].sort((x, y) => Math.hypot(x[lado].x - a.x, x[lado].z - a.z) - Math.hypot(y[lado].x - a.x, y[lado].z - a.z))[0];
   }
@@ -542,13 +547,14 @@ export class Maestros {
       const boca: Meta = { key: "salida", at: g.dentro, yaw: 0, rama: true, label: m.label, tarea: m.tarea };
       return [
         ...this.ruta(p, a, enRama, boca, desde, true),
-        { modo: "cruza", a: g.dentro, b: g.fuera, dur: TUNEL_S, fuera: true },
+        { modo: "cruza", a: g.dentro, b: g.fuera, dur: g.s ?? TUNEL_S, fuera: true },
         { modo: "forma", a: g.fuera, b: g.fuera, dur: FORMA_HUMANA.duracionS, fuera: true, quita: true },
         vuelaFuera(g.fuera, m.at),
       ];
     }
-    const g = this.salidaCerca(a, "fuera")!;
-    return [vuelaFuera(a, g.fuera), { modo: "forma", a: g.fuera, b: g.fuera, dur: FORMA_HUMANA.duracionS, fuera: true, quita: false }, { modo: "cruza", a: g.fuera, b: g.dentro, dur: TUNEL_S }, ...this.ruta(p, g.dentro, true, m, undefined, true)];
+    const g = this.salidaCerca(a, "fuera");
+    if (!g) return [vuelaFuera(a, m.at)];
+    return [vuelaFuera(a, g.fuera), { modo: "forma", a: g.fuera, b: g.fuera, dur: FORMA_HUMANA.duracionS, fuera: true, quita: false }, { modo: "cruza", a: g.fuera, b: g.dentro, dur: g.s ?? TUNEL_S }, ...this.ruta(p, g.dentro, true, m, undefined, true)];
   }
 
   /**

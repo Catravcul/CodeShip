@@ -1125,6 +1125,26 @@ todos en 🟩.
   «le toca …»).
 - **Procesos:** ninguno corriendo (vite 5227 parado).
 
+## Relevo 2026-12-11 07:00 — T62 s3-nubes: el santuario 3 sobre las nubes
+
+- **Rama / worktree:** `s3-nubes` (PR #120 hacia `integracion`; ya fusiona T57).
+- **Pedido de Berón:** D62 (plan-2026-12-11.md): el 3 sin interior de montaña ni compuertas, cada piso sobre su nube,
+  los edificios-árbol y estructuras sobre el mar, sobre nubes.
+- **Hecho:** `buildLayout(k, "nubes")` (el 3) frente a `buildLayout(k)` («nave», para el 2); `data/pisos-nube.ts`; el
+  mar de nubes y los cúmulos de los pisos (`nubes/domain`, `nubes/data` `cieloSobreLasNubes`,
+  `adapters/three/s3-pisos-nube.ts`); «Volar» solo al tocar el mar de nubes; maestros (perchas en las nubes, salidas sin
+  túnel, dibujo «ambos»), puestos (`enLosPisos`), vuelos (`recintoVuelo`). Docs: santuario3-estructura §4b, nubes.md.
+- **Pendiente:** (1) **T61**: en `aerial-sanctuary.ts` la línea `const ESCENA_PISOS: EscenaPisos = "nubes"` debe salir de
+  `nivelEscena` (2 → «nave», 3 → «nubes»); con «nave» todo vuelve a ser como antes (compuertas, nave, esferas). (2) Las
+  filas y comprobaciones de la nave (§2, §3, §4, §7, §8 del inventario, con `buildLayout(1)`) pasan al documento del 2
+  cuando T61 lo tenga. (3) La abeja no está en el 3 (vive en la nave); si Berón la quiere también aquí, hace falta un
+  sitio para ella en el cielo. (4) Propuesta: los vuelos rozan el cuerpo de la nube de un piso (su bola es la de su cima).
+- **Decisiones (nuestras, documentadas):** anillo de 800 m al sur de la montaña a 330–400 m; el mar sigue siendo agua
+  con otro dibujo (lo más barato); andando no se cae de una nube (borde de 10 m), y tocar el mar lanza «Volar».
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/pisos-nube.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts src/modules/nubes`;
+  en vivo, `npx vite --port 5243 --strictPort` y los ganchos `codeshipS3.placeAt("entrenamiento:despegue")`,
+  `walkTo("ciencias:cima:rellano")`.
+- **Procesos:** ninguno (vite parado).
 
 ## Relevo 2026-12-11 — T60 nave-de-agua y T61 santuario-2 (PR #119)
 
@@ -1157,3 +1177,13 @@ todos en 🟩.
 - **Ojo:** la textura de cada mural se pinta en un lienzo al arrancar (1024 px los grandes, 512 los chicos); el
   relieve sale del color de cada zona (`ALTO` en `s3-murales-lienzo.ts`), no de datos aparte.
 
+
+## Relevo 2026-12-11 07:40 — cierre de T56–T62
+
+- **Hecho y fusionado:** T56 (#116), T57 (#118), T58–T59 (#121), T60–T61 (#119), T62 (#120). Los relevos de esas ramas,
+  arriba, quedan como historia; sus «pendiente» de unirse entre sí ya están hechos: `ESCENA_PISOS` sale de
+  `nivelEscena()` (2 → «nave», 3 → «nubes»).
+- **Queda (para la próxima lista de Berón):** las comprobaciones de la nave en el inventario del 3 pasan a un documento
+  del 2; la abeja no tiene sitio en el 3; los vuelos rozan la nube de un piso; las burbujas del sistema solar no tienen
+  suelo y aún se dibujan como cristal (pueden usar `pielBurbuja`); PX-49/PX-51 sin correr con todo junto.
+- **Procesos:** ninguno.

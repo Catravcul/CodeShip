@@ -98,8 +98,11 @@ export function ladoHaciaCentro(az: number): number {
   return fronts.indexOf(Math.max(...fronts));
 }
 
-/** Sanctuary 1's buildTowers placer for the hall at (hx, hz): every floor and crown listed, at its sphere's middle, facing the middle. */
-export function placerEsferas(hx: number, hz: number, bare?: (t: TowerSpec) => BareTree | undefined): FloorPlacer {
+/**
+ * Sanctuary 1's buildTowers placer for the hall at (hx, hz): every floor and crown listed, at its sphere's middle, facing
+ * the middle. `defs`: another placing of the same floors round another middle (D62: data/pisos-nube.ts, on clouds).
+ */
+export function placerEsferas(hx: number, hz: number, bare?: (t: TowerSpec) => BareTree | undefined, defs: readonly EsferaPisoDef[] = ESFERAS_PISO): FloorPlacer {
   const spot = (d: EsferaPisoDef): FloorSpot => {
     const c = centroEsfera(d, hx, hz);
     return { c: { x: c.x, z: c.z }, y: sueloEsfera(d), side: ladoHaciaCentro(d.az) };
@@ -108,19 +111,19 @@ export function placerEsferas(hx: number, hz: number, bare?: (t: TowerSpec) => B
     // The colossal trees are trunks alone (no branches nor orchard tips).
     noBranches: true,
     floor: (t: TowerSpec, i: number) => {
-      const d = ESFERAS_PISO.find((q) => q.tower === t.id && q.piso === i);
+      const d = defs.find((q) => q.tower === t.id && q.piso === i);
       return d ? spot(d) : undefined;
     },
     crown: (t: TowerSpec) => {
-      const d = ESFERAS_PISO.find((q) => q.tower === t.id && q.cima);
+      const d = defs.find((q) => q.tower === t.id && q.cima);
       return d ? spot(d) : undefined;
     },
     ...(bare ? { bare } : {}),
   };
 }
 
-/** The radius of a sphere that holds a floor whose farthest corner is `rho` m from its middle on the plan, `hondo` m under it. */
-export const radioPara = (rho: number, hondo: number): number => Math.hypot(rho + ESFERA_PISO.margen, hondo);
+/** The radius of a sphere that holds a floor whose farthest corner is `rho` m from its middle on the plan, `hondo` m under it (`margen` m kept round it). */
+export const radioPara = (rho: number, hondo: number, margen: number = ESFERA_PISO.margen): number => Math.hypot(rho + margen, hondo);
 
 /** The farthest corner of these rectangles from (x, z), m. */
 export const esquinaMasLejos = (rs: readonly Rect[], x: number, z: number): number =>

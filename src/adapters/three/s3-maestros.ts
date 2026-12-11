@@ -48,7 +48,7 @@ export class S3Maestros {
   private espera = 0;
   private saltados = 0;
   private dt = 0;
-  private dentroAntes: boolean | undefined;
+  private dentroAntes: boolean | "ambos" | undefined;
   /** Lo más cerca de la cámara que se dibujó uno (m, sin su talla). */
   private cercaCam = 0;
 
@@ -89,11 +89,12 @@ export class S3Maestros {
 
   /**
    * Cada fotograma: `dt` s, la hora y el día del santuario, la cámara y dónde está ella; `dentro`: si se dibuja la nave
-   * (si no, las islas). Su jornada sigue siempre; solo se dibuja el sitio que se ve.
+   * (si no, las islas); «ambos» (D62: el 3 sobre las nubes, sin nave): los de los pisos y los de fuera a la vez, en la
+   * misma escena. Su jornada sigue siempre; solo se dibuja el sitio que se ve.
    */
-  update(dt: number, hour: number, day: number, cam: THREE.Vector3, body: { x: number; y: number; z: number }, dentro = true): void {
-    this.root.visible = this.on && dentro;
-    this.rootFuera.visible = this.on && !dentro;
+  update(dt: number, hour: number, day: number, cam: THREE.Vector3, body: { x: number; y: number; z: number }, dentro: boolean | "ambos" = true): void {
+    this.root.visible = this.on && dentro !== false;
+    this.rootFuera.visible = this.on && dentro !== true;
     if (!this.on) {
       this.tag.classList.add("hidden");
       return;
@@ -108,15 +109,23 @@ export class S3Maestros {
     this.dt = 0;
     this.last = this.vida.paso(dt, hour, day);
     for (const h of this.last) if (h.lanza) this.alLanzar?.(h);
-    const pool = dentro ? this.pool : this.poolFuera;
-    const efectos = dentro ? this.efectos : this.efectosFuera;
-    pool.empezar(cam, 0);
-    efectos.empezar();
+    const ambos = dentro === "ambos";
+    if (dentro !== false) {
+      this.pool.empezar(cam, 0);
+      this.efectos.empezar();
+    }
+    if (dentro !== true) {
+      this.poolFuera.empezar(cam, 0);
+      this.efectosFuera.empezar();
+    }
     let cerca: { h: Hace; d: number } | undefined;
     this.cercaCam = Infinity;
     for (const h of this.last) {
       // En un puesto fuera de la nave, cruzando un túnel, prestado al reto o en el otro sitio: no se dibuja aquí.
-      if (h.oculto || h.id === this.prestado || h.fuera === dentro) continue;
+      if (h.oculto || h.id === this.prestado || (!ambos && h.fuera === dentro)) continue;
+      const enDentro = ambos ? !h.fuera : dentro;
+      const pool = enDentro ? this.pool : this.poolFuera;
+      const efectos = enDentro ? this.efectos : this.efectosFuera;
       const p = this.vida.puesto(h.id);
       this.cercaCam = Math.min(this.cercaCam, Math.hypot(h.x - cam.x, h.y - cam.y, h.z - cam.z) - h.talla);
       if (h.forma === "insecto") {
@@ -148,8 +157,14 @@ export class S3Maestros {
       const d = Math.hypot(h.x - body.x, h.z - body.z, (h.y - body.y) * 0.5);
       if (d < h.talla * 1.2 + (h.post !== undefined ? 3 : 8) && (!cerca || d < cerca.d)) cerca = { h, d };
     }
-    pool.terminar();
-    efectos.terminar();
+    if (dentro !== false) {
+      this.pool.terminar();
+      this.efectos.terminar();
+    }
+    if (dentro !== true) {
+      this.poolFuera.terminar();
+      this.efectosFuera.terminar();
+    }
     this.espera = cadaCuantosFotogramas(this.cercaCam);
     const text = cerca?.h.label ?? "";
     if (this.tag.textContent !== text) this.tag.textContent = text;

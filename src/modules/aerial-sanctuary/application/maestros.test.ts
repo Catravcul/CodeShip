@@ -502,3 +502,29 @@ describe("cada cuántos fotogramas se mueven (T32: los lejanos, menos)", () => {
     for (const h of ha) expect(dist(h, hb.find((q) => q.id === h.id)!), h.id).toBeLessThan(0.05);
   });
 });
+
+describe("D62: sobre las nubes (sin cedros), duermen y descansan en la nube de un piso", () => {
+  const sitios = Array.from({ length: 20 }, (_, i) => ({ x: 1000 + i * 200, y: 340 + i, z: -1500 }));
+  const per = perchasDe(plan, sitios, "en la cima de la nube de un piso");
+  it("cada uno su sitio en la cima de una nube, sin nidos colgados; sus rótulos lo dicen", () => {
+    const usados = new Set<string>();
+    for (const p of plan.puestos) {
+      const q = per.get(p.def.id)!;
+      expect(sitios).toContainEqual(q.rama);
+      expect(q.cama.nido).toBe(false);
+      expect(q.donde).toBe("en la cima de la nube de un piso");
+      usados.add(`${q.rama.x}`);
+    }
+    expect(usados.size).toBe(plan.puestos.length);
+    const v = new Maestros(plan, per);
+    const h = v.paso(0.1, 3, 0);
+    expect(h.some((x) => x.label.includes("la nube de un piso"))).toBe(true);
+    expect(h.some((x) => x.label.includes("cedro"))).toBe(false);
+  });
+  it("sin compuertas: las salidas a lo de fuera son un instante delante de una nube", () => {
+    const v = new Maestros(plan, per);
+    const s = { dentro: { x: 1000, y: 360, z: -1400 }, fuera: { x: 1000, y: 366, z: -1388 }, s: 0.4 };
+    v.fuera = { salidas: [s], sitios: [{ x: 1500, y: 100, z: 200 }], cielo: { x: 1500, y: 300, z: 200, r: 400 }, suelo: () => 0, animales: () => [] };
+    expect(() => v.paso(0.1, 15, 0)).not.toThrow();
+  });
+});

@@ -7,6 +7,7 @@ import { GESTO_NOMBRE, type GestoId, type Morfologia, type Plan } from "@modules
 import { CATEGORIA, CATEGORIAS, FORMAS_MINIMAS, type Categoria, type Conducta } from "@modules/fauna/data/morfologia/conductas";
 import { conductaDe, conductasDe, enCategoria } from "@modules/fauna/data/morfologia/conductas-catalogo";
 import { estatura, insectoHumano } from "@modules/fauna/data/morfologia/insecto-humano";
+import { FORMA_HUMANA_S2 } from "@modules/fauna/data/morfologia/criatura-humana";
 import { TAREA, TAREAS, poseTarea, type TareaId } from "@modules/fauna/data/morfologia/insecto-humano-tareas";
 
 /**
@@ -24,8 +25,8 @@ import { TAREA, TAREAS, poseTarea, type TareaId } from "@modules/fauna/data/morf
  */
 const q = new URLSearchParams(location.search);
 const TODAS = [...MORFOLOGIAS].sort((a, b) => a.santuario - b.santuario || a.nombre.localeCompare(b.nombre, "es"));
-const filtro: { s: 0 | 1 | 3; plan: Plan | ""; cat: Categoria | "" } = {
-  s: q.get("s") === "1" ? 1 : q.get("s") === "3" ? 3 : 0,
+const filtro: { s: 0 | 1 | 2 | 3; plan: Plan | ""; cat: Categoria | "" } = {
+  s: q.get("s") === "1" ? 1 : q.get("s") === "2" ? 2 : q.get("s") === "3" ? 3 : 0,
   plan: (q.get("plan") as Plan) || "",
   cat: (q.get("cat") as Categoria) || "",
 };
@@ -48,7 +49,10 @@ let huesos = q.has("huesos");
 let humano = q.has("humano");
 let tarea: TareaId = (q.get("tarea") as TareaId) || "tadasana";
 const HUMANOS = new Map<string, Morfologia>();
+/** T64: los insectos y los maestros del santuario 2 (criatura-humana.ts) tienen forma humana. */
+const conHumana = (m: Morfologia): boolean => m.plan === "insecto" || !!FORMA_HUMANA_S2[m.id];
 const humanoDe = (m: Morfologia): Morfologia => {
+  if (FORMA_HUMANA_S2[m.id]) return FORMA_HUMANA_S2[m.id]!;
   let h = HUMANOS.get(m.id);
   if (!h) HUMANOS.set(m.id, (h = insectoHumano(m)));
   return h;
@@ -56,7 +60,7 @@ const humanoDe = (m: Morfologia): Morfologia => {
 /** La especie que se ve: el insecto o su insecto-humano. */
 const actual = (): Morfologia => {
   const m = ORDEN[idx]!;
-  return humano && m.plan === "insecto" ? humanoDe(m) : m;
+  return humano && conHumana(m) ? humanoDe(m) : m;
 };
 let alto = 0;
 /** La altura del centro de la figura en reposo (T20: los pingüinos, erguidos, se cortaban por arriba). */
@@ -158,7 +162,7 @@ document.body.append(top, modo, rotulo, gestos, ficha, filtros);
 let fig: FiguraMorfologica | null = null;
 const largo = (m: Morfologia): string => (m.largo.valor < 0.1 ? `${(m.largo.valor * 1000).toFixed(1).replace(".0", "")} mm` : `${m.largo.valor.toLocaleString("es")} m`);
 const metros = (v: number): string => (v < 0.1 ? `${(v * 1000).toFixed(v < 0.01 ? 1 : 0).replace(".0", "")} mm` : `${v.toLocaleString("es", { maximumFractionDigits: v < 1 ? 2 : 1 })} m`);
-const PLAN: Record<Morfologia["plan"], string> = { insecto: "insecto", cetaceo: "cetáceo", pinnipedo: "pinnípedo", cuadrupedo: "cuadrúpedo", ave: "ave", "insecto-humano": "insecto-humano", cefalopodo: "cefalópodo", "insecto-fase": "fase de insecto", serpiente: "serpiente" };
+const PLAN: Record<Morfologia["plan"], string> = { insecto: "insecto", cetaceo: "cetáceo", pinnipedo: "pinnípedo", cuadrupedo: "cuadrúpedo", ave: "ave", "insecto-humano": "insecto-humano", cefalopodo: "cefalópodo", "insecto-fase": "fase de insecto", serpiente: "serpiente", segmentado: "segmentado" };
 const PLANES = [...new Set(TODAS.map((m) => m.plan))];
 const PAPEL: Record<string, string> = { adulto: "adulto", madre: "madre", padre: "padre", cria: "cría", pareja: "pareja", grupo: "grupo", rival: "rival", presa: "presa", depredador: "depredador", "otra-especie": "otra especie", planta: "planta", nido: "nido o refugio", huevo: "huevo", fase: "fase" };
 const boton = (texto: string, on: boolean, fn: () => void, extra = ""): HTMLButtonElement => {
@@ -230,7 +234,7 @@ function pintarFiltros(): void {
       );
     filtros.append(h, d);
   };
-  grupoChips("Santuario", [["0", "Todos"], ["1", "Santuario 1"], ["3", "Santuario 3"]], String(filtro.s), (v) => (filtro.s = Number(v) as 0 | 1 | 3));
+  grupoChips("Santuario", [["0", "Todos"], ["1", "Santuario 1"], ["2", "Santuario 2"], ["3", "Santuario 3"]], String(filtro.s), (v) => (filtro.s = Number(v) as 0 | 1 | 2 | 3));
   grupoChips("Plan corporal", [["", "Todos"], ...PLANES.map((p): [string, string] => [p, PLAN[p][0]!.toUpperCase() + PLAN[p].slice(1)])], filtro.plan, (v) => (filtro.plan = v as Plan | ""));
   grupoChips("Conducta", [["", "Todas"], ...CATEGORIAS.map((c): [string, string] => [c.id, c.nombre])], filtro.cat, (v) => (filtro.cat = v as Categoria | ""));
   const lista = TODAS.filter(pasa);
@@ -269,7 +273,7 @@ function aplicarFiltros(): void {
 
 function mostrar(): void {
   const base = ORDEN[idx]!;
-  if (base.plan !== "insecto") humano = false;
+  if (!conHumana(base)) humano = false;
   const cond = conductaId !== null ? (conductaDe(base.id, conductaId) ?? conductasVisibles(base.id)[0] ?? null) : null;
   conductaId = cond?.id ?? null;
   const m = actual();
@@ -346,9 +350,9 @@ function mostrar(): void {
           mostrar();
         }),
       );
-  if (base.plan === "insecto" && !cond)
+  if (conHumana(base) && !cond)
     gestos.appendChild(
-      boton(humano ? "Insecto" : "Insecto-humano", humano, () => {
+      boton(base.plan === "insecto" ? (humano ? "Insecto" : "Insecto-humano") : humano ? "Criatura" : "Forma humana", humano, () => {
         humano = !humano;
         reloj.start();
         mostrar();

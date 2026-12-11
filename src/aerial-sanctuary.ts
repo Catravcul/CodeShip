@@ -44,6 +44,8 @@ import { HOLLOW, NAVE, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, drop
 import { caminoDeVuelo, porche } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { moverAire } from "@modules/aerial-sanctuary/data/agua-nave";
 import { nivelEscena } from "./nivel-escena";
+import { S2FaunaAbisal } from "./adapters/three/s2-fauna-abisal";
+import { maestroDef } from "@modules/aerial-sanctuary/data/maestros";
 import { ACCELERATE_X, VUELO, VueloLibre, mundoVuelo, type Field } from "@modules/aerial-sanctuary/domain/vuelo-libre";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
@@ -554,8 +556,10 @@ const areasWindow = new AreasWindow(root, {
     }),
     // T21: the 17 giant insects, the sanctuary's encargados (members with their role and their day).
     ...biome.maestros.last.map((h) => {
-      const e = encargadoById(h.id)!;
+      const e = encargadoById(h.id);
       const at = h.oculto && h.post !== undefined ? stages.get(h.post)?.trainer : undefined;
+      // T64: the 2's maestros (the water creatures) are no encargados: their materia and what they do now.
+      if (!e) return { id: `insecto:${h.id}`, name: nombreMaestro(h.id), desc: `Maestro · ${maestroDef(h.id)?.materia ?? ""} · ahora: ${h.label.split(": ").slice(1).join(": ")}`, at: mapPoint(h, "entrenamiento") };
       return { id: `insecto:${h.id}`, name: Nombre(e), desc: `${papelDe(encargadoDelDia(e.id, dia()) ?? e)} · ahora: ${h.label.split(": ").slice(1).join(": ")}${superados.has(e.id) ? " · ✓ superado" : ""}`, at: at ? mapPoint(at, "glaciar") : mapPoint(h, h.fuera ? "bioma" : "entrenamiento") };
     }),
   ],
@@ -569,7 +573,7 @@ function goToTrainer(id: string): void {
     const p = at && nearestPoint(L.graph, at);
     // D7: out of the mountain (its free time, the class over the sea), to the way point nearest it, on its island.
     const isla = h?.fuera ? (L.islands.find((i) => i.id === p?.id.split(":")[0])?.id ?? "bioma") : h?.oculto ? "glaciar" : "entrenamiento";
-    if (p && h) goTo(p.id, Nombre(encargadoById(h.id)!), isla, "el Mapa");
+    if (p && h) goTo(p.id, nombreMaestro(h.id), isla, "el Mapa");
     return;
   }
   const q = crowd.positions().find((r) => r.id === id);
@@ -649,7 +653,10 @@ abeja.wire(openChallenge, say);
 abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
 // T21: the maestros are the posts' encargados; in their task blocks each goes to its post (application/maestros.ts).
 biome.maestros.vida.puestoEn = sitioPuesto;
+// T64 (D68): in the 2, the deep-sea fauna swims in the ship's water (application/fauna-abisal.ts); the maestros play with it.
+const faunaAbisal = NIVEL === 2 ? new S2FaunaAbisal(inside, L.hollow.recinto) : undefined;
 // D7: out of the mountain they are insects: their free time outside and the class over the sea (application/maestros.ts Fuera).
+// T64: in the 2, «outside» is the ship's water, out of the bubbles: there they are their water species (planFuera).
 const marFuera = marDeMundo((x, z) => worldAt(x, z, 0), SEA_Y, inHall);
 const fueraPlan = planFuera();
 biome.maestros.vida.fuera = fueraPlan;
@@ -661,6 +668,7 @@ biome.maestros.vida.fuera = fueraPlan;
  */
 let animalesEn: { clock: number; list: readonly { x: number; y: number; z: number }[] } = { clock: -1, list: [] };
 function planFuera(): Fuera & { readonly salidas: readonly { dentro: { x: number; y: number; z: number }; fuera: { x: number; y: number; z: number }; s?: number }[] } {
+  if (NIVEL === 2) return planAgua();
   // D62: on the clouds no gates: they change shape in the air in front of each floor's cloud (its porch), in a moment.
   const salidas = NUBES
     ? L.hollow.esferas.map((e) => {
@@ -701,6 +709,46 @@ function planFuera(): Fuera & { readonly salidas: readonly { dentro: { x: number
       return c ? { clase: c } : {};
     })(),
   };
+}
+
+/**
+ * T64 (D64, D68): the 2's «outside» for its maestros, the water creatures: the ship's water out of the bubbles. They go
+ * out by a floor-bubble's door (a moment: no tunnel) and, in the water before it, undo their human form; they swim round
+ * the sphere (`cielo`), explore its bottom (`sitios`, `suelo`) or play with the deep-sea fauna (`animales`). No class
+ * over the sea: the 2 has no sea above (D65).
+ */
+function planAgua(): Fuera & { readonly salidas: readonly { dentro: { x: number; y: number; z: number }; fuera: { x: number; y: number; z: number }; s?: number }[] } {
+  const E = L.hollow.recinto;
+  const salidas = L.hollow.esferas.map((e) => {
+    const p = porche(e.burbuja);
+    const o = e.burbuja.puerta.out;
+    return { dentro: { ...p }, fuera: { x: p.x + o.x * 30, y: p.y, z: p.z + o.z * 30 }, s: 0.6 };
+  });
+  /** The sphere's bottom under (x, z): its wall, a little in. */
+  const fondo = (x: number, z: number): number => E.c.y - Math.sqrt(Math.max(0, E.r * E.r - (x - E.c.x) ** 2 - (z - E.c.z) ** 2)) * 0.96;
+  const sitios: { x: number; y: number; z: number }[] = [];
+  for (let k = 0; sitios.length < 14 && k < 200; k++) {
+    const a = k * 2.399963;
+    const r = E.r * (0.15 + 0.5 * ((k * 0.37) % 1));
+    const x = E.c.x + Math.sin(a) * r;
+    const z = E.c.z + Math.cos(a) * r;
+    sitios.push({ x, y: fondo(x, z), z });
+  }
+  return {
+    salidas,
+    sitios,
+    cielo: { x: E.c.x, y: E.c.y - E.r * 0.35, z: E.c.z, r: E.r * 0.55 },
+    suelo: fondo,
+    animales: () => faunaAbisal?.poses() ?? [],
+  };
+}
+
+/** A maestro's name for the Mapa and the spells (T64: in the 2 they are no insects in charge, so no Encargado). */
+function nombreMaestro(id: string): string {
+  const e = encargadoById(id);
+  if (e) return Nombre(e);
+  const d = maestroDef(id);
+  return d ? `${d.nombre[0]!.toUpperCase()}${d.nombre.slice(1)}` : id;
 }
 
 // --- Going somewhere -------------------------------------------------------------------------------------------------
@@ -1056,6 +1104,8 @@ const DUELO_PAD: readonly { letter: "A" | "B" | "X" | "Y" | "L" | "R" | "ZR" | "
 const HER_ANSWER: Readonly<Record<string, string>> = { bloquear: "brace", recibir: "reach", caricia: "reach-one", juego: "stand-hands", broma: "arms-up", alabar: "arms-up", premio: "reach-one" };
 function startDuelo(m: MachineDef): void {
   const post = m.post!;
+  // T64 (D64): the giant insects belong to the air: their friendly duels are the 3's; the 2 has no insects.
+  if (NIVEL === 2) return say("Los insectos gigantes son del santuario 3: aquí, en el 2, no hay duelos con ellos", 5);
   const d0 = dueloEn(post, hour(), passed, superados, dia());
   if (d0.kind !== "listo") return say(dueloText(d0), 6);
   const who = trainerOf(post);
@@ -1675,7 +1725,7 @@ const grimorio = new GrimorioJugadora(
     // her mission, her body, the sea (the elementals, only in the air over the sea: D7) and where she looks.
     seres: () => [
       ...crowd.positions().map((q) => ({ x: q.x, y: q.y, z: q.z, nombre: trainerById(q.id).name, clase: "persona" as const })),
-      ...biome.maestros.last.filter((h) => !h.oculto).map((h) => ({ x: h.x, y: h.y, z: h.z, nombre: Nombre(encargadoById(h.id)!), clase: "persona" as const })),
+      ...biome.maestros.last.filter((h) => !h.oculto).map((h) => ({ x: h.x, y: h.y, z: h.z, nombre: nombreMaestro(h.id), clase: "persona" as const })),
       ...(inHall(body.x, body.z) ? [] : biome.real.poses().filter((q) => !q.hidden).map((q) => ({ x: q.x, y: q.y, z: q.z, nombre: q.label.split(":")[0]!.split(",")[0]!, clase: "animal" as const }))),
     ],
     rumbo: () => {
@@ -2369,6 +2419,7 @@ function frame(now: number): void {
   }
   guideMission(dt);
   biome.update(dt, days, hour(), body, clock, camera, yaw);
+  faunaAbisal?.update(clock, camera.position);
   clase.update(dt, hour(), dia(), body);
   abeja.update(dt, days, hour(), body, camera);
   retoLens();
@@ -2474,6 +2525,8 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   handPad,
   /** T50: the galactic centre (its clock `t`, its pace `ritmo`). */
   centro,
+  /** T64: the 2's deep-sea fauna, for the live checks (the maestros: `biome.maestros`). */
+  faunaAbisal,
   get hour() {
     return hour();
   },

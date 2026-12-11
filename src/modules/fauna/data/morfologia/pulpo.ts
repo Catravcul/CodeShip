@@ -334,8 +334,9 @@ export const PULPO: Morfologia = {
   id: "pulpo",
   nombre: "Pulpo común (el gigante del globo)",
   latin: "Octopus vulgaris",
-  santuario: 1,
-  donde: "globo y mar",
+  // T64 (D66, Berón 2026-12-11: «el pulpo se moverá a sanctuary2 porque parece más representativo del agua»): maestro del 2.
+  santuario: 2,
+  donde: "la nave de agua (maestro)",
   plan: "cefalopodo",
   largo: dato(0.25, real(`${FAO}: largo del manto hasta ~25 cm, brazos hasta ~1 m`)),
   esqueleto: esqueletoPulpo(proporciones(DIAS.adulto)),

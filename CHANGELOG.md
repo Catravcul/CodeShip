@@ -5,6 +5,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **Los maestros del santuario 2 (T64, D64, D66, D68)**: los insectos gigantes son del aire y solo son maestros en el 3;
+  en la nave de agua del 2 enseñan el pulpo (se muda del 1), la hydra, el tardígrado y la hallucigenia (extinta),
+  gigantes (×400 como los insectos, entre 1 y 30 m) y con forma humana (la misma transformación que los insecto-humanos,
+  con sus rasgos: el manto y las ventosas, la corona de tentáculos, los estiletes y el cuarto par de patas, las siete
+  parejas de espinas); su jornada es la de los del 3 (comedor, yoga, rotación) y en su tiempo libre salen de las burbujas
+  y nadan con la forma de su especie entre la fauna abisal real: calamares vampiro, rapes abisales e isópodos gigantes.
+  Morfologías, gestos y conductas con fuente en la librería (`?morfologia=hydra&humano`).
+  [maestros-s2.md](docs/design/maestros-s2.md).
 - **El grimorio como menú árbol, los mensajes en la esquina y las cinemáticas (T66, D69–D72)**: los catálogos del
   grimorio (Estado, Mundo, Cuerpo, Elementos; fuera «Todos») son esferas en una sola fila; al elegir uno se ocultan los
   demás, sale «Volver» y sus hechizos llenan los casilleros, que ahora están siempre (los vacíos, atenuados como «sin

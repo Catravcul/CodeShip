@@ -4,6 +4,7 @@ import { TAREA_DE_GESTO, poseTarea } from "./insecto-humano-tareas";
 import { gestoPulpo } from "./pulpo";
 import { CERCANO, gestosMas } from "./gestos-mas";
 import { gestoFase } from "./insecto-fases";
+import { gestoSegmentado } from "./gestos-s2";
 
 /**
  * LOS GESTOS: movimiento y emoción con los mismos huesos (docs/design/morfologia.md; como `CubeGait.cs` y `CubeFace.cs`
@@ -70,7 +71,8 @@ export function pose(m: Morfologia, pedido: GestoId, t: number, tempo = 1): Pose
     for (const [id, d] of Object.entries(p.giro)) giro[id] = [d[0], d[1], d[2]];
     Object.assign(escala, p.escala);
     Object.assign(cuerpo, p.cuerpo);
-  } else gestosMas(m, g, tt, { put, rol, escala, cuerpo, by }, () => vertebrado(m, g, tt, put, rol, escala, cuerpo, by));
+  } else if (m.plan === "segmentado") gestoSegmentado(m, g, tt, put, escala, cuerpo);
+  else gestosMas(m, g, tt, { put, rol, escala, cuerpo, by }, () => vertebrado(m, g, tt, put, rol, escala, cuerpo, by));
   // Nada sale de su rango; lo que no tiene rango no se mueve.
   for (const [id, d] of Object.entries(giro)) {
     const r = by.get(id)?.rango;

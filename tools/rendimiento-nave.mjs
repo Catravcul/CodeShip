@@ -30,12 +30,13 @@ const VIEWS = [
   // T35 (D18, D14): no island nor docks; T43 (D34): no deck at the middle either: in the lake under the comb, and the
   // south tunnel's edge, stand where they were seen from.
   { name: "centro", put: [9000, 0, 8900], yaw: [9000, 9000], pitch: 0.15 },
-  { name: "borde-tunel", at: "entrenamiento:compuerta-sur:tunel:estacion", yaw: 3.14, pitch: 0.12 },
+  { name: "borde-tunel", at: "entrenamiento:compuerta-sur:tunel:borde", yaw: 3.14, pitch: 0.12 },
   // T52 (D44): the cedars are born from the wall; from the lake at the foot of the bee's tree (its long root comes down
   // the wall at the south-west), up to it and its neighbours. Before (T37–T46), Ciencias' cedar at 512,5 m: put
   // [9211, 0, 8570], looking at [9225, 8539], pitch 0.55.
   { name: "arbol", put: [8600, 0, 8300], yaw: [8462, 8139], pitch: 0.6 },
-  { name: "piso-muro", at: "campos:piso-1:estacion", yaw: [9000, 9000], pitch: 0.1 },
+  // T51 (D43): the landing of the Campos' first floor in its glass sphere, looking at the middle (before, «piso-muro»).
+  { name: "piso-esfera", at: "campos:piso-1:rellano", yaw: [9000, 9000], pitch: 0.1 },
 ].filter((v) => !only || v.name === only);
 
 /** The parts hidden one at a time (--partes). */

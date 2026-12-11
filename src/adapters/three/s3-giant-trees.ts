@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { PlacedTree } from "@modules/aerial-sanctuary/data/montana";
-import { NAVE, colossalTrees, towerRafts } from "@modules/aerial-sanctuary/data/montana";
+import { NAVE, colossalTrees } from "@modules/aerial-sanctuary/data/montana";
 import { blockFrame, type WoodBlock } from "@modules/aerial-sanctuary/data/arboles-colosales";
 
 /**
@@ -129,8 +129,8 @@ export function faceOf(d: { x: number; y: number; z: number }): "arriba" | "abaj
   return d.z > 0 ? "norte" : "sur";
 }
 
-/** All the colossal trees of the hall (data/montana.ts colossalTrees) and the roots afloat of `trees` (the buildings'): one mesh per face. */
-export function buildGiantTrees(trees: readonly PlacedTree[]): THREE.Group {
+/** All the colossal trees of the hall (data/montana.ts colossalTrees): one mesh per face. (The buildings' roots afloat went with D42, T51.) */
+export function buildGiantTrees(_trees: readonly PlacedTree[]): THREE.Group {
   const g = new THREE.Group();
   g.name = "arboles-colosales";
   const map = barkTexture();
@@ -138,11 +138,6 @@ export function buildGiantTrees(trees: readonly PlacedTree[]): THREE.Group {
   const byFace = new Map<string, WoodBlock[]>();
   const put = (face: string, bs: readonly WoodBlock[]) => byFace.set(face, [...(byFace.get(face) ?? []), ...bs]);
   for (const t of colossalTrees()) put(faceOf({ x: t.foot.x - NAVE.x, y: t.foot.y - NAVE.waistY, z: t.foot.z - NAVE.z }), t.wood);
-  const rafts = towerRafts();
-  for (const t of trees) {
-    const r = rafts.get(t.def.id);
-    if (r) put(faceOf({ x: r.foot.x - NAVE.x, y: 0, z: r.foot.z - NAVE.z }), [r.wood]);
-  }
   for (const [face, bs] of byFace) {
     const wood = new THREE.Mesh(woodOf(bs), woodMat);
     wood.name = `arboles-pared:${face}`;

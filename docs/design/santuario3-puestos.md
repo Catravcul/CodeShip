@@ -140,8 +140,9 @@ ellos y de los sitios de la jugadora (`sitioAbejaEnPuesto`, `abeja-jornada.test.
 turno a nadie ([pupa-abeja.md](pupa-abeja.md)).
 
 **A talla humana** (ficción: «en el sanctuary3 ya hay magia»): las salas son a la medida humana, así que al llegar a su
-puesto el encargado lanza su **hechizo de talla** (el del grimorio, T23: [grimorio.md](grimorio.md)) en el aire delante
-del piso del entrenamiento, se le ve encoger con su efecto a la talla que cabe por la puerta y bajo el techo de su sala
+puesto el encargado vuela a la esfera del piso del entrenamiento y entra por su puerta (D43, T51: los pisos en esferas
+de cristal; sin alfombras, D42: vuela por las puertas, `application/maestros.ts` `vuelo`), lanza su **hechizo de talla**
+(el del grimorio, T23: [grimorio.md](grimorio.md)) en el aire delante del piso, se le ve encoger con su efecto a la talla que cabe por la puerta y bajo el techo de su sala
 (la humana, 1,85 m, para los 17), y **entra a talla humana** por los caminos del piso y la puerta de la sala hasta su
 sitio (corriendo desde D47), junto a la persona de turno, sin atravesar muros, puertas ni muebles (`application/sitio-puesto.ts`, con su prueba); al
 acabar el turno sale igual y vuelve a crecer en la entrada antes de irse volando. Los del glaciar salen por la

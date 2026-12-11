@@ -58,7 +58,7 @@ export function sitioDePuesto(L: S3Layout, st: Stage, quien?: string): SitioPues
     }
     return true;
   };
-  const cerca = L.graph.points.filter((q) => Math.abs(q.y - y) < 1.5 && !q.lift && !q.carpet).sort((p, q) => Math.hypot(p.x - pie.x, p.z - pie.z) - Math.hypot(q.x - pie.x, q.z - pie.z));
+  const cerca = L.graph.points.filter((q) => Math.abs(q.y - y) < 1.5 && !q.lift && !q.carpet && !q.fly).sort((p, q) => Math.hypot(p.x - pie.x, p.z - pie.z) - Math.hypot(q.x - pie.x, q.z - pie.z));
   let inicio: P3[] = [pie];
   let desde = nearestPoint(L.graph, pie, 2);
   for (const q of cerca.slice(0, 40)) {

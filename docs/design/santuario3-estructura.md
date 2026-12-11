@@ -19,14 +19,15 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
 ├─ Islas: entrenamiento (helipuerto),           ├─ Una esfera (D36) de 1025 m de radio, el lago en su ecuador: arriba aire y
 │  lanzadera, parque energético, muelle aéreo,  │  la Vía Láctea; abajo agua transparente; todo espacio; en el centro
 │                                               │  Sagitario A* y el sistema solar en esferas con estatuas (D43)
-│                                               ├─ Pisos nacidos de su pared, centrados en cada lado y apilados: los 18 del
-│  plataforma de tripulación, glaciar           │  santuario 1 tal cual (2 por nivel, en molinete), la cima de Ciencias con los
-└─ Isla de las alturas (montaña maciza):        │  castillos (oeste: la residencia) y el piso especial (norte); repisas de piedra
+│                                               ├─ 20 esferas de cristal quietas alrededor del centro (D43), cada una con un
+│  plataforma de tripulación, glaciar           │  piso: los 18 del santuario 1 tal cual, la cima de Ciencias con los castillos
+└─ Isla de las alturas (montaña maciza):        │  (la residencia) y el piso especial; puerta al centro, se entra volando
    flora y fauna reales a tamaño real,          ├─ Al pie de la pared, agua (sin fauna)
    cabaña con censo y mesa de campo,            ├─ Árboles colosales: 20 cedros que nacen de la pared (D44), repartidos a igual
    3 compuertas-portal, cara sur ── «Entrar» ──►│  distancia (Fibonacci), un marco de pisos de ramas sin hojas (D32), negros
                                                 ├─ Lago: toda la mitad de abajo, agua transparente (D23)
-                                                ├─ Túneles (48 m, con luces) de las 3 compuertas («Salir»), sin muelle: estación de alfombras al borde (D14)
+                                                ├─ Túneles (48 m, con luces) de las 3 compuertas («Salir»), sin muelle (D14): de su borde se sale volando
+                                                ├─ Sin alfombras (D42): todos vuelan (ella, entrenadoras, maestros, la abeja)
                                                 └─ Sin isla (D18) ni tarima (D34): en el centro, solo el lago; encima, el panal
                                                    de la abeja flota en el eje a 90 m, de cara a las compuertas. Los maestros
                                                    duermen en las ramas de los cedros y dan clase en el aula del campus (cima de
@@ -50,8 +51,8 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
 
 Tres compuertas de acero en la cara sur (sur, suroeste, sureste), **a ras del suelo en su portal de hormigón** con la
 montaña amontonada detrás (no en el aire). Fuera, botón naranja **«Entrar»**; dentro, tras cada una, un **túnel de 48 m
-con luces** hasta el muro sur de la nave, que acaba en un **borde sobre el lago con su estación de alfombras** (sin muelle
-desde D14, 2026-12-09: «se deben quitar los puentes, las alfombras voladoras pueden ir al borde del túnel»); **«Salir»**, junto a la hoja (2026-12-07
+con luces** hasta el muro sur de la nave, que acaba en un **borde sobre el lago, de donde se sale volando** (sin muelle
+desde D14, 2026-12-09: «se deben quitar los puentes»; sin estación de alfombras desde D42, 2026-12-10); **«Salir»**, junto a la hoja (2026-12-07
 «imagino que se las debería crear como túnel que atraviesa la montaña»). Tamaño: el mayor animal + 2 m a cada lado y encima, nunca menos
 que la puerta de un tronco del santuario 1. Al pasar: pantalla de carga y cambio de escena.
 Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compuerta). Detalle: [montana-hueca.md](montana-hueca.md).
@@ -62,7 +63,7 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 |---|---|---|---|
 | Otra escena | Solo se dibuja donde está ella (`aerial-sanctuary.ts` `showPlace`) | 2026-11-28 | `montana.test.ts` |
 | Tamaño | Una esfera de 1025 m de radio (`INNER_HALF`, `NAVE.r`; 2050 m de diámetro: cabe entero el rombo de antes, 1280 m de lado y sus puntas a ±1025 m); el lago a nivel del mar, en su ecuador. Otra escena, más grande por dentro que la montaña de fuera (cumbre a 520 m), como el rombo | 2026-11-28 «más ancho»; 2026-12-09 D17; 2026-12-10 D36 | inventario §3, `esfera.test.ts` |
-| **Una esfera** (D36, T46; antes un rombo, D17, T35) | Centrada en la superficie del lago (`data/esfera.ts` `ESFERA`): arriba aire hasta el polo a 1025 m (`NAVE.apexY`, `ceilingAt`), con el sitio de Sagitario A\* en el mapa de la Vía Láctea (`data/cielo-nave.ts` `SGR_A`; el agujero negro, en el centro desde D43); abajo agua transparente hasta el polo de abajo a −1025 m (`NAVE.nadirY`, `floorAt`); la mitad de abajo, una **noche** de espacio. Dibujo: dos semiesferas (`adapters/three/s3-esfera.ts` `sphereSurface`, `s3-wall-art.ts` `skySurface`, abierta en los túneles); vistos desde su centro, los murales y los mapas guardan sus ángulos (`hallHit`, `nadirPoint`). Su pared la sostienen un anillo de sólidos junto al lago y otros hasta sobre el paso de las alfombras (`sphereRing`) y, más arriba, el techo | 2026-12-10 D36 «¿puedes cambiar el rombo a una esfera?»; 2026-12-09 «reemplaza la pirámide por un rombo… la otra punta tendrá a Sagitario A*»; D31 «cambia de lado Sagitario A* con la Vía Láctea… el sistema solar usaría la punta baja para poner el Sol» | inventario §3, `montana.test.ts`, `esfera.test.ts`, `s3-esfera.test.ts`, `s3-mountain.test.ts`; capturas `s3t46-esfera-entrada.png`, `s3t46-esfera-arriba.png`, `s3t46-esfera-abajo.png`; antes `s3t42-abajo-sistema-solar.png` |
+| **Una esfera** (D36, T46; antes un rombo, D17, T35) | Centrada en la superficie del lago (`data/esfera.ts` `ESFERA`): arriba aire hasta el polo a 1025 m (`NAVE.apexY`, `ceilingAt`), con el sitio de Sagitario A\* en el mapa de la Vía Láctea (`data/cielo-nave.ts` `SGR_A`; el agujero negro, en el centro desde D43); abajo agua transparente hasta el polo de abajo a −1025 m (`NAVE.nadirY`, `floorAt`); la mitad de abajo, una **noche** de espacio. Dibujo: dos semiesferas (`adapters/three/s3-esfera.ts` `sphereSurface`, `s3-wall-art.ts` `skySurface`, abierta en los túneles); vistos desde su centro, los murales y los mapas guardan sus ángulos (`hallHit`, `nadirPoint`). Su pared la sostienen un anillo de sólidos junto al lago (`sphereRing`) y, más arriba, el techo | 2026-12-10 D36 «¿puedes cambiar el rombo a una esfera?»; 2026-12-09 «reemplaza la pirámide por un rombo… la otra punta tendrá a Sagitario A*»; D31 «cambia de lado Sagitario A* con la Vía Láctea… el sistema solar usaría la punta baja para poner el Sol» | inventario §3, `montana.test.ts`, `esfera.test.ts`, `s3-esfera.test.ts`, `s3-mountain.test.ts`; capturas `s3t46-esfera-entrada.png`, `s3t46-esfera-arriba.png`, `s3t46-esfera-abajo.png`; antes `s3t42-abajo-sistema-solar.png` |
 | **Las constelaciones alrededor de Sagitario A\*** (D17, T36; D31, T42) | En las caras de arriba, alrededor del vértice (D31; T36, en las de abajo), las reales de esa zona del cielo: Sagitario, Escorpio, Ofiuco, la cola de la Serpiente, el Escudo, la Corona Austral y el Altar (71 estrellas de Hipparcos, figuras de Stellarium/IAU), unidas por líneas finas y tenues con su nombre pequeño, como se ven desde la Tierra mirando arriba desde las compuertas, sin espejo, ángulos ×1,3 (`data/constelaciones.ts`) | 2026-12-09 «¿unir los puntos de las constelaciones con una línea…? En mi mente rodearían a Sagitario A\*» | inventario §3, `constelaciones.test.ts`; capturas `s3t42-arriba-sagitario.png`, `s3t36-sagitario-constelaciones.png` (antes) |
 | **Toda la nave es el espacio** (D2, 2026-12-08, T24; D31, T42) | Sin paneles de estación: **un solo cielo de la superficie del lago al vértice** (`data/cielo-nave.ts` `SKY`, `adapters/three/s3-wall-art.ts` `buildSky`), abierto donde pasan los túneles de las compuertas: la **Vía Láctea como un mapa centrado en Sagitario A\*, en el vértice** (D31: su onda de brazos por las cuatro caras, su borde a 68°; proyección desde el centro de la superficie, `DOME`; barra, bulbo, brazos mayores y menores con su polvo, nebulosas, cúmulos, el de Orión con **el sitio del Sol** en la cara norte), el sitio de **Sagitario A\*** en el vértice («el centro de la Vía Láctea»; hasta T46 la imagen del EHT pintada allí: el agujero negro está en 3D en el centro desde D43, T50); bajo el borde del mapa (parte baja de los muros), **oscuridad con estrellas** (puntos); abajo, la noche de la mitad de abajo. Antes (T24–T36) el mapa se centraba en el Sol | 2026-12-08 «La pirámide del santuario 3 es el espacio. Quita las paredes con respiraderos que hay entre los murales… El suelo de la pirámide también es espacio, con estrellas y oscuridad»; 2026-12-07 «¿Qué hay en su centro? ¿Un agujero negro?…» | inventario §3, `cielo-nave.test.ts`, `s3-mountain.test.ts`; capturas `s3t24-suelo-espacio.png` |
 | **Sagitario A\* en el centro** (D43, T50) | En el centro de la esfera, sobre el lago (`data/centro-galactico.ts` `AGUJERO_NEGRO`): sombra negra, anillo de fotones con tres nudos como la imagen del EHT (2022) y disco de acreción desde la órbita estable más interna, casi en el plano del lago (12° hacia las compuertas), más brillante por el lado que viene hacia quien mira; bajo el panal, sin tocarlo. Real su masa, su imagen y sus proporciones; su tamaño, nuestro (`adapters/three/s3-centro-galactico.ts`) | 2026-12-10 D43 «¿A qué orbita el sistema solar? ¿A un agujero negro? Entonces dicho agujero negro se puede colocar en el centro» | inventario §3, `centro-galactico.test.ts`, PX-51; captura `s3t50-centro-galactico.png` |
@@ -73,7 +74,7 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 | **El centro, despejado** (D18, T35; D34, T43) | Sin isla ni tarima: bajo el panal, solo el lago transparente. La isla de hierba con sus plantas y su estación, y la tarima del centro de T35 con su estación, el posadero de la abeja y la escuela de los maestros: §11 | 2026-12-09 «quita la isla…»; «no recuerdo haber pedido que den clases en una tarima de la isla; se supone que ya tenemos un piso de clase» | inventario §3, §7, §11; `montana.test.ts`, `pupa-abeja.test.ts` |
 | Caídas | Dentro, sin límite (de un piso al de abajo o al agua; del borde de un túnel al lago) | 2026-11-26 E13 | `caidas.test.ts`, `esfera.test.ts` |
 
-## §4 Árboles colosales y pisos de los muros
+## §4 Árboles colosales y pisos en esferas
 
 - **Árboles colosales: cedros del Líbano que nacen de la pared** (T52, D44, 2026-12-10: «retira los árboles colosales
   verticales; vamos a poner árboles colosales que nazcan de las paredes, de modo que cubran todas las paredes al
@@ -84,48 +85,58 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
   solar de T50; la banda de las esferas-piso de T51, donde no queda hondura). Crecen hacia dentro, **como un marco**:
   nada a menos de **790 m del centro** (`MARCO.core`), entre 35 y 430 m de altura nada a menos de 945 m del eje (allí son
   espalderas pegadas a la pared, detrás de las esferas-piso), bajo 35 m nada a menos de 520 m del eje (el agujero
-  negro), y nada en la vista de las compuertas ni (hasta T51) delante de los pisos de los muros (`MARCO.reservas`). Cada
+  negro), y nada en la vista de las compuertas (`MARCO.reservas`); la banda de las esferas-piso sale de `BANDA_PISOS` (T51). Cada
   uno en su parte de la pared (más cerca de su pie que de ningún otro). El lenguaje de D24/D32: tronco columnar acampanado
   que se abre en tres guías, **tres pisos de brazos paralelos a la pared** (en el techo, horizontales), una ramilla por
   rama, sin hojas, **madera negra con reflejos plateados**; raíces sobre la roca alrededor del pie. Uno lleva **su raíz
-  larga por la pared hasta el lago**: ahí descansa la abeja. Donde estaban los cedros del lago queda la **raíz a flote**
-  de cada edificio con su estación del pie («Raíz de …»), hasta que T51 quite las alfombras (D42). Datos:
-  `data/arboles-colosales.ts` (`CEDRO`, `CEDRO_PARED`, `wallTree`), `montana.ts` (`MARCO`, `colossalTrees`,
-  `towerRafts`); dibujo: `adapters/three/s3-giant-trees.ts` (una malla por cara: 6 llamadas, ~36 600 triángulos);
+  larga por la pared hasta el lago**: ahí descansa la abeja. Donde estaban los cedros del lago no queda nada (sus raíces a
+  flote con sus estaciones, de T52, se fueron con las alfombras: D42, T51). Datos:
+  `data/arboles-colosales.ts` (`CEDRO`, `CEDRO_PARED`, `wallTree`), `montana.ts` (`MARCO`, `colossalTrees`); dibujo: `adapters/three/s3-giant-trees.ts` (una malla por cara: 6 llamadas, ~36 600 triángulos);
   detalle en [montana-hueca.md](montana-hueca.md). Prueba: inventario §4, `arboles-colosales.test.ts`, `montana.test.ts`
   (el marco y la vista de las compuertas al centro), PX-51.
-- **Los pisos nacen de los muros** (2026-11-28 «los pisos se deben pasar a nacer directamente de las paredes de la
-  pirámide… los pisos se mantienen y también las reglas de separación»; `data/pisos-pared.ts`): cada piso del santuario 1,
-  tal cual (plano, muebles, anillo, tornapuntas, estación de alfombras), sale del muro como salía de la cara del tronco,
-  sin puerta de tronco. Cada edificio en un bloque, 2 pisos por nivel en molinete (ninguno encima del siguiente) y 22 m
-  por nivel; con la esfera (D36) los bloques se centran en el medio de cada lado y se apilan (un piso cuadrado solo casa
-  con la pared redonda ahí): norte, el piso especial (14 m) y Servicios (56–100 m); este, Entrenamiento (12–34 m), el
-  Árbol de los Campos (78–100 m) y Ciencias (122 m); oeste, Producción (12–34 m) y la **cima de Ciencias** (los castillos,
-  la residencia) a 78 m; el sur, solo las compuertas. Cada piso toca la esfera con su esquina de atrás más lejana del medio
-  y una **repisa de piedra** andable lo une a la pared (`wallLedges`). La cima, entera: su losa, su plaza, el ring de almohadas y su jardín
-  (2026-11-28 «se le ha quitado la base y con ello la plaza»: se dibujaba alrededor del tronco; `s1-models.ts` `crown`). Se llega con la alfombra de su edificio (desde el pie de su árbol) o volando con el
-  control gravitatorio.
-- Reglas E1–E17: [edificios-y-pisos.md](edificios-y-pisos.md). Prueba: inventario §4, `montana.test.ts` («nacen de los
-  muros», «árboles colosales… columnas»), `caidas.test.ts`.
+- **Los pisos, en esferas de cristal alrededor del centro** (D43, D48, T51; 2026-12-10 «alrededor se pueden crear
+  esferas transparentes que contengan cada una uno de los pisos flotando; entonces ya no estarían en las paredes»;
+  quietas, para entrar y salir volando; `data/pisos-esfera.ts`): cada piso del santuario 1 tal cual (plano, muebles,
+  anillo), la cima de Ciencias con su losa, su plaza, el ring y sus castillos (la residencia) y el piso especial, cada
+  uno en **su esfera**: un suelo de cristal llena su redondo a la altura del piso, un borde de cristal no deja caer, y
+  una **puerta** redonda con un aro de luz **mira al centro**: dentro, su **rellano**, donde se aterriza. 20 esferas: un
+  anillo a 620 m del eje en dos alturas (centros a 100 y 260 m), cada edificio junto y en zigzag (este: Entrenamiento,
+  Campos, Ciencias; oeste: Servicios, Producción y la cima), y el piso especial solo al norte (a 740 m del eje, 240 m de
+  alto, radio ~188 m); el sur, libre (las compuertas ven el panal entre ellas). Sin repisas, tornapuntas ni cajas de la
+  pared. Dentro se anda con la gravedad de siempre. Se llega **volando** (§6). Detalle y números: [montana-hueca.md](montana-hueca.md)
+  «Los pisos en esferas». Prueba: inventario §4, `montana.test.ts` («cada piso flota en su esfera…», «desde cada
+  compuerta se ve el centro…» con rayos), `pisos-esfera.test.ts`, `caidas.test.ts`. Captura: `s3t51-esferas-entrada.png`,
+  `s3t51-dentro-cima.png`.
+- Reglas E1–E17: [edificios-y-pisos.md](edificios-y-pisos.md). Prueba: inventario §4, `montana.test.ts` («cada piso
+  flota en su esfera…», «los árboles colosales nacen de la pared…»), `caidas.test.ts`.
 
 ## §5 Pisos y salas
 
 | Piso | Dónde | Prueba |
 |---|---|---|
-| **Piso especial del entrenamiento** (`SPECIAL_FLOOR`, «Centro de entrenamiento»): NBL, simuladores de Dragon y del LM, robótica, centrífuga, centro médico, SVMF (maquetas), supervivencia, control de misión, gimnasio y trajes, **todas en un solo piso** | Muro norte, al oeste de la residencia, a 14 m; edificio «Entrenamiento de astronautas». Su plataforma es suya (acero sobre ménsulas, sin madera), hecha de sus salas en columnas con pasillos de 3 m y un frente de 6 m con su estación: las salas ocupan > 2/3 (k = 1) y > 70 % (k = 1,5) | 2026-11-28 «pisos especiales… con su plataforma especial… juntar mas pisos para llenar el piso» | inventario §5, `montana.test.ts` |
-| **Criadero** de insectos gigantes: el **piso de cría del santuario 1** (Servicios, `servicios:piso-4`), el mismo plano y código con sus piezas adaptadas (`data/criadero.ts` `CRIADERO.swaps`, modelos en `sanctuary-one/data/models/criadero-insectos.ts`): recintos con el cebo de cada uno (fruta que fermenta, jarabe de azúcar como néctar, tortas de polen y colmena de observación), la cocina del concentrado, el recinto de la educación (tarjetas de colores con premio de azúcar, como las abejas de von Frisch) y gigantes ×400 que llegan (mosca de la fruta, mosca común, mariquita, abeja); qué atrae a cada especie, `ATTRACTANTS` (real). Retos: concentrado, moscas, colmena, educar. Su pizarra es el tablón del censo de la nave (desde D7: los 17 maestros y qué hace cada uno, y las plantas) | Muro, en el piso 4 de Servicios | 2026-11-28 «solo deberíamos tener el de sanctuary1 pero con sus contenidos… adaptado… los atraerán con algún concentrado… les tratan de educar» | inventario §5, `criadero.test.ts`; PX-51 |
-| Servicios del campus en los pisos del santuario 1 que los hacen: comer, clínica, aulas, biblioteca, laboratorio, huerto, taller, asambleas (`CAMPUS_IN_S1`) | Pisos del santuario 1, en los muros | inventario §5, `montana.test.ts` |
+| **Piso especial del entrenamiento** (`SPECIAL_FLOOR`, «Centro de entrenamiento»): NBL, simuladores de Dragon y del LM, robótica, centrífuga, centro médico, SVMF (maquetas), supervivencia, control de misión, gimnasio y trajes, **todas en un solo piso** | En su esfera al norte (D43), a 225 m; edificio «Entrenamiento de astronautas». Su plataforma es suya (acero sobre ménsulas, sin madera), hecha de sus salas en columnas con pasillos de 3 m y un frente de 6 m hacia la puerta de su esfera: las salas ocupan > 2/3 (k = 1) y > 70 % (k = 1,5) | 2026-11-28 «pisos especiales… con su plataforma especial… juntar mas pisos para llenar el piso» | inventario §5, `montana.test.ts` |
+| **Criadero** de insectos gigantes: el **piso de cría del santuario 1** (Servicios, `servicios:piso-4`), el mismo plano y código con sus piezas adaptadas (`data/criadero.ts` `CRIADERO.swaps`, modelos en `sanctuary-one/data/models/criadero-insectos.ts`): recintos con el cebo de cada uno (fruta que fermenta, jarabe de azúcar como néctar, tortas de polen y colmena de observación), la cocina del concentrado, el recinto de la educación (tarjetas de colores con premio de azúcar, como las abejas de von Frisch) y gigantes ×400 que llegan (mosca de la fruta, mosca común, mariquita, abeja); qué atrae a cada especie, `ATTRACTANTS` (real). Retos: concentrado, moscas, colmena, educar. Su pizarra es el tablón del censo de la nave (desde D7: los 17 maestros y qué hace cada uno, y las plantas) | En la esfera del piso 4 de Servicios | 2026-11-28 «solo deberíamos tener el de sanctuary1 pero con sus contenidos… adaptado… los atraerán con algún concentrado… les tratan de educar» | inventario §5, `criadero.test.ts`; PX-51 |
+| Servicios del campus en los pisos del santuario 1 que los hacen: comer, clínica, aulas, biblioteca, laboratorio, huerto, taller, asambleas (`CAMPUS_IN_S1`) | Pisos del santuario 1, en sus esferas | inventario §5, `montana.test.ts` |
 | **Sin paredes ni puertas entre áreas**: donde había un tabique (centro médico, sala de control de la NBL) hay una **tarima** de 0,18 m que se pisa (`fixtures.ts` `partition`, `TARIMA`); las cabinas reales (cámaras hipobárica e hiperbárica, maquetas, simuladores) siguen | Todas las salas | 2026-11-28 | inventario §5 |
 
 Detalle de las salas: [santuario3-detalle.md](santuario3-detalle.md) (PX-49), [santuario3-puestos.md](santuario3-puestos.md).
 
-## §6 Alfombras (el mismo código del santuario 1)
+## §6 Volar: sin alfombras (D42)
 
-- **De un piso** (también los de los muros y el piso especial): «Volar» a las estaciones de su edificio, la del pie de su
-  árbol incluida.
-- **Entre edificios** (el borde de cada túnel de las compuertas, pies, la cima de Ciencias con la residencia; la de la tarima del centro se fue con ella, D34): «Volar» abre Áreas de la nave con sus filtros y vuela
-  **directo**; rodean las columnas (`carpetRoute`, desvío por uno o dos puntos junto a ellas).
-- Prueba: inventario §6, `montana.test.ts` («cada vuelo… sin tocar nada ni el techo»). Coste: [montana-hueca.md](montana-hueca.md).
+- **Sin estaciones de alfombras en la nave** (D42, T51; 2026-12-10 «retira las estaciones de alfombras del santuario 3;
+  como aquí todos saben volar no hacen falta y podemos poner algo más valioso en su lugar»): ni en los pisos, ni al borde
+  de los túneles, ni en las raíces a flote donde estaban los cedros del lago (T52), ni la ventana de alfombras. **Todos vuelan**: ella con el «Ir» (vuela
+  sola de un sitio de vuelo al siguiente, a la vista) o a mano con el hechizo Volar (el cristal de las esferas la para
+  salvo en su puerta); las entrenadoras, los maestros y la abeja, por las puertas de las esferas
+  (`domain/vuelo-esferas.ts` `caminoDeVuelo`, `application/ruta-volando.ts`).
+- **Sitios de vuelo**: el rellano de cada esfera (y el frente de cada anillo), el borde de cada túnel, enlazados todos
+  con todos.
+- **Lo que liberan** (propuesta para Berón, sin construir): en el borde de cada túnel, una escuela de vuelo (un aro de
+  práctica y un tablón que enseña Volar a quien llega) o un mirador con el mapa vivo de la nave.
+- Fuera de la montaña siguen las alfombras entre islas (el muelle aéreo, los andenes de la lanzadera y el parque): otro
+  sistema, pendiente de Berón.
+- Prueba: inventario §6, `montana.test.ts` («sin alfombras…», «cada vuelo… sale y entra por las puertas…»),
+  `vuelo-esferas.test.ts`, `ruta-volando.test.ts`. Captura: `s3t51-entrando-volando.png`.
 
 ## §7 La abeja: su panal flotando a 90 m en el centro de la nave y su posadero
 
@@ -235,6 +246,8 @@ las aves suben en las térmicas, planean y se posan con las alas plegadas. Los �
 | **Los cedros de pie en el lago** (siete, a 512,5 m del centro, ~823 m de alto, con raíces de árbol invertido) | 2026-12-10 (D44) «retira los árboles colosales verticales; vamos a poner árboles colosales que nazcan de las paredes» | inventario §4; `montana.test.ts` |
 | **Las placas del follaje** de los cedros (una por rama, plateadas, T37) | 2026-12-09 (D32) «parece que los árboles tienen hojas, quítalas, pues cubren mucho la vista» | inventario §4; `arboles-colosales.test.ts` |
 | **La flora del Carbonífero** en la nave (su escena y su cadena, y las plantas del censo de la nave que no se dibujaban): en espera, solo sus datos (§9) | 2026-12-09 (D33) «no vamos a incorporar la flora carbonífera hasta próximo aviso» | inventario §9; PX-51 |
+| **Las estaciones de alfombras de la nave** (de cada piso, del borde de cada túnel, de las raíces a flote de los cedros del lago (T52), el piso especial y la cima; la ventana de alfombras y la alfombra como transporte dentro): todos vuelan (§6) | 2026-12-10 (D42) «retira las estaciones de alfombras del santuario 3; como aquí todos saben volar no hacen falta» | inventario §6, §11; `montana.test.ts` |
+| **Los pisos en la pared de la esfera** (centrados en cada lado y apilados, T46), sus repisas de piedra, sus tornapuntas y las cajas altas de la pared (`sphereRingHigh`): pasan a sus esferas de cristal (§4) | 2026-12-10 (D43) «…esferas transparentes que contengan cada una uno de los pisos flotando; entonces ya no estarían en las paredes» | inventario §4; `montana.test.ts` |
 | **Los muelles de los túneles** («puentes»: 48 × 34 m de cada túnel hacia la isla); sus estaciones de alfombras pasan al borde de cada túnel | 2026-12-09 (D14) «se deben quitar los puentes, las alfombras voladoras pueden ir al borde del túnel» | inventario §2, §11; `montana.test.ts` |
 | **Los murales-planeta de la pared** (los discos pintados del Sol y los 8 planetas, su atlas, sus órbitas de hilo en la pared) y **la imagen de Sagitario A\* pintada en el polo de arriba** con su nombre: pasan a estatuas en esferas de vidrio alrededor del agujero negro en 3D, en el centro (§3) | 2026-12-10 (D43) «los murales pasen a ser objetos 3D… dentro de esferas transparentes… dicho agujero negro se puede colocar en el centro» | inventario §3, PX-51 (sin `nave-murales-planetas`) |
 | **El rombo** (la pirámide en punta y su espejo, muros de ±200 m y caras a ~52°): pasa a ser una esfera de 1025 m de radio; sus pisos, compuertas y cedros, recolocados en ella | 2026-12-10 (D36) «¿puedes cambiar el rombo a una esfera?» | inventario §3, `esfera.test.ts`, `montana.test.ts` |
@@ -269,19 +282,19 @@ las aves suben en las térmicas, planean y se posan con las alas plegadas. Los �
 
 | Elemento | Detalle | Prueba / recorrido |
 |---|---|---|
-| Entrenadoras | **Integrantes iguales a los insectos** (D1, 2026-12-08: «todos los integrantes saben hacer todo… no son ayudantes, son iguales»): dirigen cada puesto con su insecto, **rotan cada día** entre las de su base y **enseñan los elementales** sobre el mar cuando les toca (§10); 16 con su oficio y turnos; entre estaciones de alfombras **vuelan solas y muy rápido** (marcha x6, 48 m/s, con la animación de vuelo `CubeFigure.fly`) en vez de subir a la alfombra; las alfombras siguen para ella (Berón, ronda 5) | [santuario3-puestos.md](santuario3-puestos.md); `adapters/three/s3-trainers.ts`; inventario §12; PX-46, PX-47 |
+| Entrenadoras | **Integrantes iguales a los insectos** (D1, 2026-12-08: «todos los integrantes saben hacer todo… no son ayudantes, son iguales»): dirigen cada puesto con su insecto, **rotan cada día** entre las de su base y **enseñan los elementales** sobre el mar cuando les toca (§10); 16 con su oficio y turnos; entre sitios de vuelo **vuelan solas y muy rápido** (marcha x6, 48 m/s, con la animación de vuelo `CubeFigure.fly`), por las puertas de las esferas (D42, D43: sin alfombras) | [santuario3-puestos.md](santuario3-puestos.md); `adapters/three/s3-trainers.ts`; inventario §12; PX-46, PX-47 |
 | Retos de la iniciación (13 puestos + lanzamiento) | Cada reto trazado como compuesto químico real; Vista HUD / Vista panel y la cámara encuadra | `retos-trazos.test.ts`, inventario §12; PX-46–48 |
 | Helicóptero S-92 y vuelos entre islas | Aterrizaje a mano en el helipuerto | [aterrizaje.md](aterrizaje.md); PX-46 |
 | Lanzamiento y paso al santuario 6 | Falcon 9 / Dragon, cita con la Starship en órbita | [santuario3-lanzamiento.md](santuario3-lanzamiento.md); PX-48 |
 | **Historia: del 3 directo al 6** (ficción) | En modo historia Doménica pasa del santuario 3 directo al 6 (el 3 es la puerta del 6: su lanzamiento lleva allí), despidiéndose de los amigos que siguen a otros santuarios: Kushal sigue al 4 (`story/data/ruta.ts` `STORY_ROUTE`) | Berón ronda 5 «Domenica en modo historia pasará directo de sanctuary3 a sanctuary6… Kushal que seguirá a sanctuary4» | inventario §12 |
-| Interfaz | Mandos de la Switch (los botones mantenidos, en naranja), Tareas («+»), **Mapa** («−», antes «Áreas») con filtros, chip **«Personajes»** (las entrenadoras donde están; «Ir» va a ella) y alcance isla → edificio → piso, ventana de alfombras, etiqueta de la etapa de la pupa o de la larva, tablones del censo | [santuario3-escena.md](santuario3-escena.md); PX-45, PX-51 |
+| Interfaz | Mandos de la Switch (los botones mantenidos, en naranja), Tareas («+»), **Mapa** («−», antes «Áreas») con filtros, chip **«Personajes»** (las entrenadoras donde están; «Ir» va a ella) y alcance isla → edificio → piso (sin ventana de alfombras dentro desde D42), etiqueta de la etapa de la pupa o de la larva, tablones del censo | [santuario3-escena.md](santuario3-escena.md); PX-45, PX-51 |
 
 ## §13 Volar (antes control gravitatorio) y residencia en el piso de los castillos (ficción)
 
 | Elemento | Detalle | Petición | Prueba / recorrido |
 |---|---|---|---|
 | **Volar** (antes control gravitatorio) | El hechizo «Volar» del grimorio (T45, D35; sencillo desde T48, D40: sin cambio de gravedad ni andar por paredes): despega solo (~2 m, también desde el agua); en el aire el joystick la lleva, A sube y X baja (mantener), B «Acelerar», L/R las **marchas x1, x3, x6, x9** (mostradas sobre el joystick, también **al correr** con B: x1 = esprint de 6,5 m/s; `domain/gears.ts`), ZR «Al suelo»; desde T54 (D49) un hechizo de estado: no se posa al tocar suelo ni bajo el agua (vuela a ras, vuela dentro), solo con ZR (anda o nada con el vuelo activo; A «Subir») o al cancelarlo en el grimorio; las paredes y el techo de la nave (`ceilingAt`) la paran. Animación del nado. Fuera y dentro; las colisiones del mismo `WalkIndex` | 2026-11-28 «los humanos pueden volar»; «al volar existen velocidades… (x1, x3, x6, x9)»; 2026-12-10 «vamos a quitar el cambio de gravedad, nos quedamos con un volar más normal y fácil de usar» | `domain/vuelo-libre.test.ts`, inventario §13, PX-52; [gravedad-s3.md](gravedad-s3.md) |
-| **Residencia: el piso de los castillos** | La cima de Ciencias del santuario 1 entera (losa, plaza, ring, jardín, 4 castillos con 30 aposentos), nacida del muro oeste a 30 m; «Tu cama» en un aposento libre (+8 h) y el reto de la rutina de sueño (`CAMPUS_IN_S1.residencia`); se llega con la alfombra «Copa», andando o volando | 2026-11-28 «tenemos el piso de los castillos de dormir naciendo de la pared… volver a importar el piso entero de sanctuary1» | inventario §13, `layout.test.ts` (cada máquina se alcanza a pie); PX-49 |
+| **Residencia: el piso de los castillos** | La cima de Ciencias del santuario 1 entera (losa, plaza, ring, jardín, 4 castillos con 30 aposentos), en su esfera de cristal al oeste-suroeste (D43; antes nacida del muro oeste); «Tu cama» en un aposento libre (+8 h) y el reto de la rutina de sueño (`CAMPUS_IN_S1.residencia`); se llega volando, por la puerta de su esfera (D42: sin alfombras) | 2026-11-28 «tenemos el piso de los castillos de dormir naciendo de la pared… volver a importar el piso entero de sanctuary1» | inventario §13, `layout.test.ts` (cada máquina se alcanza a pie); PX-49 |
 
 **En otras ramas a la vez (2026-11-28)**: `s3-hud-misiones` (los paneles de
 ubicación como texto pequeño sin fondo en una esquina, como la primera interfaz de pilotaje; las barras de hambre,

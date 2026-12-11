@@ -326,6 +326,11 @@ export class Maestros {
   areaEn?: (id: string, area: AreaRotacion) => SitioPuesto | undefined;
   /** D46: su sitio en el comedor (application/sitio-aula.ts `asientosEnComedor`); sin él, come en su rama. */
   comedorEn?: (id: string) => SitioPuesto | undefined;
+  /**
+   * D43 (T51): los pisos flotan en esferas de cristal con su puerta: el camino volando de un punto a otro de la nave
+   * (ambos incluidos), por las puertas (domain/vuelo-esferas.ts caminoDeVuelo). Sin él, derecho.
+   */
+  vuelo?: (a: P3, b: P3) => readonly P3[];
 
   constructor(
     readonly plan: MaestrosPlan,
@@ -571,7 +576,12 @@ export class Maestros {
     const v0 = this.vel.get(p.def.id)!;
     // De una compuerta o a ella (D7), deprisa; a su puesto, su área o el comedor, a toda velocidad (D47).
     const v = m.entrada ? Math.max(CARRERA.vuela, v0.vuela) : lejos ? Math.max(VUELA_LEJOS, v0.vuela) : v0.vuela;
-    const vuela = (x: P3, y: P3): Tramo => ({ modo: "vuela", a: x, b: y, dur: Math.max(2, Math.hypot(y.x - x.x, y.y - x.y, y.z - x.z) / v) });
+    const vuela1 = (x: P3, y: P3): Tramo => ({ modo: "vuela", a: x, b: y, dur: Math.max(2, Math.hypot(y.x - x.x, y.y - x.y, y.z - x.z) / v) });
+    // Por las puertas de las esferas de los pisos (D43), tramo a tramo; sin ellas, derecho.
+    const vuela = (x: P3, y: P3): Tramo[] => {
+      const w = this.vuelo?.(x, y) ?? [x, y];
+      return w.slice(1).map((q, i) => vuela1(w[i]!, q));
+    };
     // A talla humana, entre la entrada y su sitio: el primer tramo volando (de la entrada, en el aire, al borde del
     // piso), el resto andando por su camino (T23: así no atraviesa muros, puertas ni muebles).
     const chico = (pts: P3[], t: number, sale: boolean): Tramo[] => {
@@ -595,12 +605,12 @@ export class Maestros {
       a = desde.entrada;
     }
     if (m.entrada) {
-      const ida = [vuela(a, m.entrada)];
+      const ida = vuela(a, m.entrada);
       if (m.oculto) return [...pre, ...ida];
       const t = m.talla ?? TALLA_PUESTO;
       return [...pre, ...ida, { modo: "encoge" as const, a: m.entrada, b: m.entrada, dur: MAGIA_S, chico: t }, ...chico([m.entrada, ...(m.via ?? []), m.at], t, false)];
     }
-    return [...pre, vuela(a, m.at)];
+    return [...pre, ...vuela(a, m.at)];
   }
 
   /** Un paso de `dt` s a la hora `hour` del día `day` (el reloj del santuario). */

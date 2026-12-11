@@ -76,8 +76,9 @@ for (const k of [1, 1.5]) {
         const p = byId.get(a)!;
         const q = byId.get(b)!;
         if (p.lift && q.lift && p.lift.id === q.lift.id) continue;
-        // A carpet flight is flown, not walked (montana.test.ts flies them).
-        if (p.carpet && q.carpet) continue;
+        // A carpet flight is flown, not walked; so is a flight between two places of the hall one flies from (D42, T51:
+        // montana.test.ts flies them round the spheres and through their doors).
+        if ((p.carpet && q.carpet) || (p.fly && q.fly)) continue;
         // A gate of the mountain is passed with its orange button (a scene change), not walked.
         if (p.gate && p.gate === q.gate) continue;
         const start = placeAt(W, p.x, p.y, p.z);

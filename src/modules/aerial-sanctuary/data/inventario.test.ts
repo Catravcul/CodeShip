@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
 import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, MARCO, hollowPlan, specialFloorPlan } from "./montana";
 import { CEDRO, CEDRO_PARED, blockCorners } from "./arboles-colosales";
-import { WALL_BLOCKS, WALL_CROWNS } from "./pisos-pared";
+import { ESFERAS_PISO } from "./pisos-esfera";
 import { roomSize } from "./layout";
 import { BIOME_ISLAND, CORE_DEF, MOUNTAIN, gates } from "./bioma-island";
 import { keptClear } from "../domain/mountain";
@@ -75,7 +75,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
       expect(area(`entrenamiento:compuerta-${g.id}:tunel`), g.id).toBeDefined();
       expect(L.blocks.some((q) => q.look === "portal-compuerta" && q.x0 < g.out.x && q.x1 > g.out.x), g.id).toBe(true);
       expect(inHall(g.out.x, g.out.z), g.id).toBe(false);
-      expect(plan.stations.some((s) => s.id === `entrenamiento:compuerta-${g.id}:tunel:alfombras`), g.id).toBe(true);
+      expect(plan.entradas.some((s) => s.id === `entrenamiento:compuerta-${g.id}:tunel` && s.kind === "tunel"), g.id).toBe(true);
     }
   });
 
@@ -134,7 +134,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(SKY.fromY).toBe(NAVE.waistY);
   });
 
-  it("§4 Edificios: los del santuario 1 y los dos de entrenamiento, sin árbol-edificio (su raíz a flote con su estación, hasta T51); los árboles colosales, cedros del Líbano de bloques girados que nacen de la pared a igual distancia (D44: un marco), con sus pisos de ramas sin hojas ni flores; sus pisos y su cima nacen de los muros", () => {
+  it("§4 Edificios: los del santuario 1 y los dos de entrenamiento, sin árbol-edificio ni nada en el lago (sin raíz a flote ni estación: D42, T51); los árboles colosales, cedros del Líbano de bloques girados que nacen de la pared a igual distancia (D44: un marco), con sus pisos de ramas sin hojas ni flores; sus pisos y su cima, cada uno en su esfera de cristal alrededor del centro (D43)", () => {
     for (const t of TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
     for (const t of TRAINING_TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
     for (const t of plan.s1.towers) expect(t.column, t.id).toBeDefined();
@@ -150,13 +150,14 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
     expect(trees.reduce((n, g) => n + g.wood.filter((b) => b.kind === "ramilla").length, 0)).toBeGreaterThan(trees.reduce((n, g) => n + g.wood.filter((b) => b.kind === "rama").length, 0) * 0.8);
     expect(plan.s1.towers.some((t) => t.cima)).toBe(true);
-    // No floor of sanctuary 1 lost: every one of them, on a wall.
+    // No floor of sanctuary 1 lost: every one of them, in its glass sphere (D43, T51: no longer on the walls).
     for (const t of TOWERS) {
       const here = plan.s1.towers.find((q) => q.id === t.id)!;
       expect(here.floors.length, t.id).toBe(t.floors.length);
-      expect(WALL_BLOCKS.some((b) => b.tower === t.id), t.id).toBe(true);
-      if (t.cima) expect(WALL_CROWNS.some((b) => b.tower === t.id), t.id).toBe(true);
+      t.floors.forEach((_, i) => expect(plan.esferas.some((e) => e.def.tower === t.id && e.def.piso === i), `${t.id} ${i}`).toBe(true));
+      if (t.cima) expect(plan.esferas.some((e) => e.def.tower === t.id && e.def.cima), t.id).toBe(true);
     }
+    expect(plan.esferas.length).toBe(ESFERAS_PISO.length);
   });
 
   it("§5 Pisos: las salas de entrenamiento en su piso especial lleno, el criadero en el piso de cría del santuario 1 y los servicios del campus en sus pisos", () => {
@@ -181,10 +182,15 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(plan.s1.instances.some((f) => f.name === CENSUS_BOARD && f.area === CRIADERO.area && inHall(f.x, f.z)), "el tablón del censo en el criadero").toBe(true);
   });
 
-  it("§6 Alfombras: estación en el pie de cada edificio y al borde de cada túnel, que vuelan a cualquier edificio (la de la tarima del centro se fue con ella, D34)", () => {
-    for (const g of plan.gates) expect(plan.stations.some((s) => s.id === `entrenamiento:compuerta-${g.id}:tunel:alfombras` && s.reach === "santuario"), g.id).toBe(true);
-    for (const t of plan.s1.towers) expect(plan.stations.some((s) => s.tower === t.id && s.kind === "pie" && s.reach === "santuario"), t.id).toBe(true);
-    expect(plan.stations.filter((s) => s.kind === "piso").length).toBeGreaterThan(20);
+  it("§6 Volar en vez de alfombras (D42): sin estaciones (ni las raíces a flote de T52); de cada rellano de esfera y borde de túnel se vuela a cualquier otro, entrando y saliendo por las puertas", () => {
+    expect(plan.s1.carpets.length).toBe(0);
+    expect(plan.s1.instances.some((i) => i.model === "estacion-alfombras" || i.model === "res-alfombras")).toBe(false);
+    expect(L.graph.points.some((p) => p.carpet)).toBe(false);
+    for (const g of plan.gates) expect(plan.entradas.some((s) => s.id === `entrenamiento:compuerta-${g.id}:tunel` && s.kind === "tunel"), g.id).toBe(true);
+    for (const t of plan.s1.towers) expect(L.areas.some((a) => a.id === `entrenamiento:${t.id}:pie`), t.id).toBe(false);
+    for (const e of plan.esferas) expect(plan.entradas.some((s) => s.esfera === e.def.id && s.kind !== "anillo"), e.def.id).toBe(true);
+    const links = new Set(L.graph.links.map(([a, b]) => `${a}|${b}`));
+    for (const a of plan.entradas) for (const b of plan.entradas) if (a !== b) expect(links.has(`${a.point}|${b.point}`) || links.has(`${b.point}|${a.point}`), `${a.id} → ${b.id}`).toBe(true);
   });
 
   it("§7 La abeja: su panal semitransparente flotando a 90 m en el centro de la nave (D3, D13), con su celda de cría de cara a las compuertas; sin posadero ni tarima debajo (D34): su mirador, el borde del túnel sur", () => {
@@ -202,7 +208,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(plan.pupa.galleryY).toBeCloseTo(GIANT.deckY + TARIMA.rise, 6);
     // Its «Ir»: the lookout at the south tunnel's edge, from its carpet station.
     expect(p.point).toBe(PUPA_POINT);
-    expect(shortestWay(L.graph, "entrenamiento:compuerta-sur:tunel:estacion", PUPA_POINT)).toBeDefined();
+    expect(shortestWay(L.graph, "entrenamiento:compuerta-sur:tunel:borde", PUPA_POINT)).toBeDefined();
   });
 
   it("§7b La abeja nace hechicera de nivel 3 (D34): sabe los hechizos del 3 sin lecciones; en las clases y los pisos, en su forma humana (1,85 m, D41), con su sitio en el aula", () => {
@@ -345,7 +351,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // 2026-12-09 D34 «no recuerdo haber pedido que den clases en una tarima de la isla»: no deck at the middle, nor its
     // station, its boards, the bee's perch nor the maestros' school.
     for (const id of ["entrenamiento:centro", `${PUPA_AREA}-jardin`, "entrenamiento:maestros"]) expect(area(id), id).toBeUndefined();
-    expect(plan.stations.some((s) => s.id === "entrenamiento:centro:alfombras")).toBe(false);
+    expect(plan.entradas.some((s) => s.id === "entrenamiento:centro")).toBe(false);
     expect(L.world.floors.some((f) => inHall(f.x0, f.z0) && Math.hypot((f.x0 + f.x1) / 2 - HOLLOW.x, (f.z0 + f.z1) / 2 - HOLLOW.z) < 250 && Math.abs(f.y) < 5)).toBe(false);
     // 2026-12-07: «residuos de los árboles-edificio como una plataforma base, una fila inicial de agua y los generadores de oxígeno».
     for (const t of plan.s1.towers) {
@@ -387,6 +393,6 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(bed?.seat).toBeDefined();
     expect(Math.abs(bed!.y - cima.y)).toBeLessThan(0.1);
     expect(L.machines.find((m) => m.id === "residencia-sueno")?.reto).toBe("sueno");
-    expect(plan.stations.some((s) => s.area === "ciencias:cima" && s.reach === "santuario")).toBe(true);
+    expect(plan.entradas.some((s) => s.area === "ciencias:cima" && s.kind === "cima")).toBe(true);
   });
 });

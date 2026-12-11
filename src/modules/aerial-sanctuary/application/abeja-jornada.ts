@@ -53,6 +53,13 @@ export interface MundoAbeja {
   area(n: number, a: AreaRotacion): SitioPuesto | undefined;
   /** Por dónde va de `desde` a `hacia` sin atravesar su panal (data/pupa-abeja.ts rodeoPanal); sin él, derecho. */
   rodeo?(desde: P3, hacia: P3): P3;
+  /**
+   * D43 (T51): los pisos flotan en esferas de cristal con su puerta: el camino volando de `desde` a `hacia` (ambos
+   * incluidos), saliendo y entrando por las puertas (domain/vuelo-esferas.ts caminoDeVuelo); sin él, derecho.
+   */
+  vuelo?(desde: P3, hacia: P3): readonly P3[];
+  /** Los puntos para salir de la esfera en que está `p` (su puerta y su porche), o ninguno. */
+  salida?(p: P3): readonly P3[];
 }
 
 /** Lo que hace ahora: dónde, en qué forma y de qué talla, su tarea y su rótulo. */
@@ -239,6 +246,8 @@ export class JornadaAbeja {
     const M = this.mundo;
     const ruta: Tramo[] = [];
     const chica = (a: P3, b: P3, vuela: boolean, entra = false): Tramo => ({ modo: "chica", a, b, vuela, entra, dur: Math.max(0.3, dist(a, b) / (vuela ? ABEJA_VEL.chica.vuela : ABEJA_VEL.chica.anda)) });
+    // Donde empieza a volar como abeja (tras salir de un piso, donde vuelve a ser abeja).
+    let at = s.pos;
     if (s.forma === "humana" && s.camino.length >= 2) {
       // Sale por donde entró: anda hasta el borde del piso, vuela pequeña a su entrada y, delante, vuelve a ser abeja.
       const [lejos, entrada, ...dentro] = s.camino;
@@ -249,15 +258,17 @@ export class JornadaAbeja {
       }
       ruta.push(chica(a, entrada!, true));
       ruta.push({ modo: "hechizo", a: entrada!, b: lejos!, dur: FORMA_HUMANA.duracionS, hacia: "abeja" });
+      at = lejos!;
     }
     if (m.forma === "humana" && m.sitio) {
       const S = m.sitio;
       const lejos = lejosDe(S, M.largo, M.agua);
-      ruta.push({ modo: "vuela", b: lejos });
+      // Por las puertas de las esferas (D43), o derecho.
+      for (const p of (M.vuelo?.(at, lejos) ?? [at, lejos]).slice(1)) ruta.push({ modo: "vuela", b: p });
       ruta.push({ modo: "hechizo", a: lejos, b: S.entrada, dur: FORMA_HUMANA.duracionS, hacia: "humana" });
       const pts = [S.entrada, ...(S.via ?? []), S.spot];
       for (let i = 1; i < pts.length; i++) if (dist(pts[i - 1]!, pts[i]!) > 0.01) ruta.push(chica(pts[i - 1]!, pts[i]!, i === 1, true));
-    }
+    } else for (const p of M.salida?.(at) ?? []) ruta.push({ modo: "vuela", b: p });
     return ruta;
   }
 

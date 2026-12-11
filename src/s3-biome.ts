@@ -21,7 +21,8 @@ import type { AreaDef } from "@modules/aerial-sanctuary/data/layout";
 import type { WayPoint } from "@modules/aerial-sanctuary/domain/route";
 import { heightAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { MOUNTAIN, beltAt } from "@modules/aerial-sanctuary/data/bioma-island";
-import { inHallScene, inHollow } from "@modules/aerial-sanctuary/data/montana";
+import { RECINTO_VUELO, obstaculosVuelo, inHallScene, inHollow } from "@modules/aerial-sanctuary/data/montana";
+import { caminoDeVuelo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { CENSUS_BOARD } from "@modules/aerial-sanctuary/data/campus-fixtures";
 import { PUPA_AREA, pupaOfArea, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { maestrosPlan } from "@modules/aerial-sanctuary/data/maestros";
@@ -97,6 +98,8 @@ export class S3Biome {
     this.maestros = new S3Maestros(hall, ui, plan, perchasDe(plan), scene);
     this.maestros.vida.areaEn = (id, a) => sitioEnArea(L, id, a);
     this.maestros.vida.comedorEn = (id) => sitioEnComedor(L, id);
+    // D43 (T51): in and out of the floors' glass spheres by their doors (inside the hall; outside, straight).
+    this.maestros.vida.vuelo = (a, b) => (inHallScene(a.x, a.z) && inHallScene(b.x, b.z) ? caminoDeVuelo(a, b, obstaculosVuelo(L), RECINTO_VUELO) : [a, b]);
     this.points = [];
     const p = L.graph.points.find((q) => q.id === "bioma:estacion:censo")!;
     this.board = { x: p.x, y: p.y, z: p.z };

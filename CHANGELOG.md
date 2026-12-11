@@ -12,6 +12,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-10
 
+- **Santuario 3: sin alfombras y los pisos en esferas de cristal (T51, D42, D43, D48)**: fuera las estaciones de alfombras
+  de la nave (pisos, bordes de los túneles, raíces) y su ventana: todos vuelan (ella con el «Ir», las entrenadoras, los
+  maestros y la abeja, por las puertas). Cada piso del santuario 1, la cima de los castillos y el piso especial flotan en
+  su esfera de cristal quieta alrededor del centro (20, en un anillo a 620 m del eje y dos alturas), con su suelo de
+  cristal y una puerta con aro de luz hacia el centro; a mano, el cristal la para salvo en la puerta.
+  [montana-hueca.md](docs/design/montana-hueca.md) «Los pisos en esferas» y «Volar en la nave».
 - **Rotación de las áreas, pisos humanos y a la carrera (T53, D45–D47)**: el yoga, el entreno y la clase ya no juntan a
   todos: los integrantes de la nave (maestros, entrenadoras y abejas) van en 4 grupos y cada hora cada grupo está en un
   área distinta (sala de yoga, gimnasio, calistenia, aula), con su aforo, que nunca se supera; los maestros comen,

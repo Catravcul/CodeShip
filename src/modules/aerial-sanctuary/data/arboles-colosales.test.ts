@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CEDRO, CEDRO_PARED, blockCorners, blockFrame, fibonacciDirs, inBlock, raizFlotante, wallSpacing, wallTree, type V3, type WallRoom } from "./arboles-colosales";
+import { CEDRO, CEDRO_PARED, blockCorners, blockFrame, fibonacciDirs, inBlock, wallSpacing, wallTree, type V3, type WallRoom } from "./arboles-colosales";
 
 /** A sphere like the hall's (R 1025 m round the origin), its middle kept clear within 790 m, a sector kept clear too. */
 const R = 1025;
@@ -169,12 +169,5 @@ describe("árboles colosales de la pared: cedros del Líbano de bloques girados 
 
   it("es el mismo árbol cada vez", () => {
     expect(JSON.stringify(grow(0)!.wood.slice(0, 40))).toBe(JSON.stringify(t.wood.slice(0, 40)));
-  });
-
-  it("la raíz a flote de un edificio (hasta T51): su rellano a ras del agua y la raíz bajo él", () => {
-    const r = raizFlotante({ id: "x", x: 100, z: 50 }, 0, 2000);
-    expect(r.foot.landing.x1 - r.foot.landing.x0).toBeGreaterThan(9.6);
-    expect(r.solids).toEqual([]);
-    expect(Math.max(...blockCorners(r.wood).map((q) => q.y))).toBeLessThan(0);
   });
 });

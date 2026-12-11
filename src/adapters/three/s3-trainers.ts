@@ -11,6 +11,8 @@ import type { SitioPuesto } from "@modules/aerial-sanctuary/application/maestros
 import { BOARD_HOURS_PER_REAL_S } from "@core/board-time";
 import { CubeFigure } from "./interior/figure";
 import { FarFigure } from "./figura-lejana";
+import { pasosConVuelo } from "@modules/aerial-sanctuary/application/ruta-volando";
+import { RECINTO_VUELO, obstaculosVuelo } from "@modules/aerial-sanctuary/data/montana";
 import { textSign } from "./interior/sign";
 import type { Actor } from "./s3-stage";
 
@@ -25,15 +27,14 @@ import type { Actor } from "./s3-stage";
  */
 const WALK_MS = CARRERA.corre;
 /**
- * Between two carpet stations of the hollow mountain they fly by themselves, and very fast (Berón ronda 5: «los
- * humanos en este sanctuary1 pueden volar y muy rápido de modo que lo hacen en lugar de usar las alfombras»): since
- * D47 at the flight's top gear (domain/carrera.ts, ficción), with the shared flying pose (CubeFigure.fly). The carpets
- * stay for her.
+ * Between two places of the hollow mountain one flies from and lands on (a floor's landing in its glass sphere, a
+ * tunnel's edge: D42, D43, T51; no carpets) they fly by themselves, and very fast (Berón ronda 5: «los humanos en este
+ * sanctuary1 pueden volar y muy rápido de modo que lo hacen en lugar de usar las alfombras»), out and in by the spheres'
+ * doors (application/ruta-volando.ts): since D47 at the flight's top gear (domain/carrera.ts, ficción), with the shared
+ * flying pose (CubeFigure.fly).
  */
 const FLY_MS = CARRERA.vuela;
 type WayStep = { x: number; y: number; z: number; fly?: boolean };
-/** The way points as steps: a step from one carpet pad to the next is flown. */
-const stepsOf = (way: readonly WayPoint[]): WayStep[] => way.map((p, i) => ({ x: p.x, y: p.y, z: p.z, ...(p.carpet && way[i - 1]?.carpet ? { fly: true } : {}) }));
 
 interface Walker {
   readonly who: Trainer;
@@ -67,6 +68,11 @@ export class TrainerCrowd {
   private readonly far: { f: FarFigure; rig: THREE.Group }[] = [];
   /** Walking metres between two of a trainer's places (by key), measured once on the paths. */
   private readonly metres = new Map<string, number>();
+
+  /** The way points as steps: from one place one flies from to the next, flown (round the spheres, by their doors). */
+  private stepsOf(way: readonly WayPoint[]): WayStep[] {
+    return pasosConVuelo(way, obstaculosVuelo(this.L), RECINTO_VUELO);
+  }
 
   constructor(
     private readonly L: S3Layout,
@@ -119,9 +125,9 @@ export class TrainerCrowd {
     return f && ((h) => f(w.who, h));
   }
 
-  /** A place of a human floor (an area of the rotation, the restaurant) as a spot: by its floor's carpet station. */
+  /** A place of a human floor (an area of the rotation, the restaurant) as a spot: by its floor's entrance (its sphere's door, T51). */
   private sitioSpot(sit: SitioPuesto, piso: string): { x: number; y: number; z: number; face: number; via?: string; then?: readonly { x: number; y: number; z: number }[] } | undefined {
-    const st = this.L.hollow.stations.find((q) => q.area === piso);
+    const st = this.L.hollow.entradas.find((q) => q.area === piso);
     if (!st) return undefined;
     return { ...sit.spot, face: sit.yaw, via: st.point, then: sit.via ?? [] };
   }
@@ -186,7 +192,7 @@ export class TrainerCrowd {
   /** Metres from `p` (reached from way point `via` by the waypoints `out`) along the paths to `spot`. */
   private pathMetres(p: { x: number; z: number }, via: string | undefined, out: readonly { x: number; z: number }[] | undefined, spot: { x: number; z: number; via?: string; then?: readonly { x: number; z: number }[] }): number {
     const way = via && spot.via ? shortestWay(this.L.graph, via, spot.via) : undefined;
-    const pts: { x: number; z: number; fly?: boolean }[] = [...[...(out ?? [])].reverse(), ...stepsOf(way ?? []), ...(spot.then ?? []), spot];
+    const pts: { x: number; z: number; fly?: boolean }[] = [...[...(out ?? [])].reverse(), ...this.stepsOf(way ?? []), ...(spot.then ?? []), spot];
     let m = 0;
     for (const q of pts) {
       // Flown metres count as the walk they save (flying is faster).
@@ -237,7 +243,7 @@ export class TrainerCrowd {
         if (spot.via) w.via = spot.via;
         // Out the way she came in (her post's waypoints backwards), along the paths, then in to the new place.
         const out = [...(w.out ?? [])].reverse();
-        w.path = [...out, ...stepsOf(way ?? []), ...(spot.then ?? []), { x: spot.x, y: spot.y, z: spot.z }];
+        w.path = [...out, ...this.stepsOf(way ?? []), ...(spot.then ?? []), { x: spot.x, y: spot.y, z: spot.z }];
         w.out = spot.then;
         w.i = 0;
         w.face = spot.face;

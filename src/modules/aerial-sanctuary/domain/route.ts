@@ -13,6 +13,11 @@ export interface WayPoint {
   /** The carpet station it is the pad of, if any (two stations linked are flown between, not walked). */
   readonly carpet?: string;
   /**
+   * Sanctuary 3's hall (D42, T51: no carpets; everyone flies): a place one flies from and lands on (a floor's landing in
+   * its sphere, a tunnel's edge, a cedar's root). Two of them linked are flown between (domain/vuelo-esferas.ts), not walked.
+   */
+  readonly fly?: string;
+  /**
    * The mountain's gate it stands at, if any (data/montana.ts): the gate's outside and inside points are linked, and that
    * link is a change of scene (the hall inside is a scene of its own), not a walk.
    */
@@ -31,6 +36,8 @@ function cost(a: WayPoint, b: WayPoint): number {
   if (a.gate && a.gate === b.gate) return 20;
   // A carpet flight: boarding and the flight, quicker than walking the same distance.
   if (a.carpet && b.carpet) return 15 + Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) * 0.15;
+  // A flight (the spell «Volar»): taking off and the flight, quicker than walking the same distance.
+  if (a.fly && b.fly) return 10 + Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) * 0.15;
   return Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
 }
 

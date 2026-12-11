@@ -9,10 +9,10 @@ import { asientoDe, huecoDe } from "./rotacion";
 /**
  * EL PISO DE CLASE DE LOS MAESTROS (D34, T43; Berón 2026-12-09: «los insectos maestros: no recuerdo haber pedido que den
  * clases en una tarima de la isla; se supone que ya tenemos un piso de clase»). El piso de clase de la nave es el aula del
- * campus (`CAMPUS_IN_S1.aulas`: el aula de la cima de Ciencias, la del santuario 1, nacida del muro oeste a 30 m). Allí
- * preparan las lecciones del pulpo y la abeja, como en su puesto: vuelan a la estación de la cima, se encogen a la talla
+ * campus (`CAMPUS_IN_S1.aulas`: el aula de la cima de Ciencias, la del santuario 1, en su esfera de cristal, D43). Allí
+ * preparan las lecciones del pulpo y la abeja, como en su puesto: vuelan ante la puerta de su esfera, se encogen a la talla
  * humana con su hechizo y entran andando por los caminos del piso hasta su sitio del aula (un pupitre libre); al acabar
- * vuelven a la estación, crecen y se van volando (application/maestros.ts, como `SitioPuesto`).
+ * vuelven a la puerta, crecen y se van volando (application/maestros.ts, como `SitioPuesto`).
  */
 export const AULA = { area: "entrenamiento:aulas", floor: "ciencias:cima" } as const;
 
@@ -38,13 +38,14 @@ function aSuAltura(L: S3Layout, y: number, caja?: { x0: number; x1: number; z0: 
 
 /**
  * El sitio de cada maestro en el aula (por el orden de `ids`): un sitio libre del aula a talla humana, mirando a la
- * pizarra, a `AULA_REGLAS.entre` de los otros; la entrada en el aire delante de la estación de alfombras de la cima, y su
- * camino por el grafo del piso (de la estación a la puerta del aula) y derecho hasta su sitio. Vacío si no hay aula.
+ * pizarra, a `AULA_REGLAS.entre` de los otros; la entrada en el aire delante de la puerta de la esfera de la cima, y su
+ * camino por el grafo del piso (del rellano a la puerta del aula) y derecho hasta su sitio. Vacío si no hay aula.
  */
 export function sitiosEnAula(L0: S3Layout, ids: readonly string[]): Map<string, SitioPuesto> {
   const out = new Map<string, SitioPuesto>();
   const A = L0.areas.find((a) => a.id === AULA.area);
-  const st = L0.hollow.stations.find((s) => s.area === AULA.floor);
+  // Su rellano: dentro de la puerta de la esfera de la cima (D43, T51); la entrada, fuera de ella, delante.
+  const st = L0.hollow.entradas.find((s) => s.area === AULA.floor);
   if (!A || !st) return out;
   const y = A.floorY ?? st.y;
   const way = (shortestWay(L0.graph, st.point, A.point) ?? []).map((p) => ({ x: p.x, y: p.y, z: p.z }));
@@ -104,7 +105,7 @@ export function huecosEn(L0: S3Layout, def: AreaNave): SitioPuesto[] {
     return ids.map((id) => m.get(id)).filter((q): q is SitioPuesto => !!q);
   }
   const A = L0.areas.find((a) => a.id === def.area);
-  const st = L0.hollow.stations.find((s) => s.area === def.piso);
+  const st = L0.hollow.entradas.find((s) => s.area === def.piso);
   if (!A || !st) return [];
   const y = A.floorY ?? st.y;
   const way = (shortestWay(L0.graph, st.point, A.point) ?? []).map((p) => ({ x: p.x, y: p.y, z: p.z }));

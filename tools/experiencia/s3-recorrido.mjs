@@ -41,7 +41,7 @@ async function until(j, ok, ms) {
 /**
  * Every look on the way: she never jumps further than she could walk, swim or fly in that time (no teleport). Past
  * `ms` it keeps watching while she is still on her way (she moved in the last minute), up to 25 min: the walks of the
- * hollow mountain are long (~400 m and carpet hops, montana-hueca.md) and a slow runner's few frames a second, each
+ * hollow mountain are long (~400 m and flights between the floors' spheres, montana-hueca.md) and a slow runner's few frames a second, each
  * step capped, make them several times longer (PX-45 on CI run 45720318612 was still walking at 330 s).
  */
 async function track(j, ok, ms, maxMs) {
@@ -62,8 +62,9 @@ async function track(j, ok, ms, maxMs) {
         const dt = now.t - last.t;
         const d = Math.hypot(now.x - last.x, now.y - last.y, now.z - last.z);
         const v0 = dt > 0 ? d / dt : d > 0.05 ? Infinity : 0;
-        // On a carpet of the hollow mountain she flies at its 12 m/s cruise (montana-hueca.md): faster than 20 is a jump.
-        const v = (last.mode === "alfombra" || now.mode === "alfombra") && v0 <= 20 ? 0 : v0;
+        // Flying by herself in the hollow mountain (D42, T51: no carpets) she goes at the trainers' 48 m/s
+        // (montana-hueca.md): faster than 60 is a jump.
+        const v = (last.mode === "volando" || now.mode === "volando") && v0 <= 60 ? 0 : v0;
         if (v > T.worst) {
           T.worst = v;
           T.at = `de (${last.x.toFixed(1)}, ${last.y.toFixed(2)}, ${last.z.toFixed(1)}) a (${now.x.toFixed(1)}, ${now.y.toFixed(2)}, ${now.z.toFixed(1)}) en ${Math.round((now.t - last.t) * 1000)} ms de juego (${last.mode} → ${now.mode})`;

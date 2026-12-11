@@ -48,6 +48,14 @@
 > 20 cedros nacen de la pared de la esfera, repartidos a igual distancia (una red de Fibonacci), y crecen hacia dentro
 > como un marco, lejos del centro (el agujero negro, el sistema solar y las esferas-piso). Ver «Árboles colosales».
 
+> **v11 (2026-12-10, D42, D43, D48; T51)**: **sin alfombras y los pisos en esferas**. Berón: «retira las estaciones de
+> alfombras del santuario 3; como aquí todos saben volar no hacen falta y podemos poner algo más valioso en su lugar»;
+> «alrededor se pueden crear esferas transparentes que contengan cada una uno de los pisos flotando; entonces ya no
+> estarían en las paredes»; las esferas, **quietas**, para entrar y salir volando (D48). Cada piso del santuario 1, la
+> cima de Ciencias y el piso especial flotan en su esfera de cristal alrededor del centro (Sagitario A\*, T50), con una
+> puerta hacia él; todos vuelan (ella, las entrenadoras, los maestros y la abeja). Ver «Los pisos en esferas» y «Volar
+> en la nave».
+
 > «Los edificios de sanctuary3 no veo que se parezcan a los de coldsanctuary1… tomar los de sanctuary1 y migrarlos tal
 > cual dentro de la montaña, y luego… agregar los pisos especiales de sanctuary3… los de entrenamiento para ser
 > astronauta… el interior baja más del nivel del mar, como si se hubiera excavado… más ancho para que exista mayor
@@ -57,7 +65,8 @@
 
 Todo es **ficción** (la nave, los edificios-árbol de Cold Sanctuary); las salas de entrenamiento y los servicios son
 **reales** (cada uno con su fuente en `data/layout.ts` y `data/campus.ts`). Código: `data/montana.ts` (la nave, sus
-edificios, compuertas, orilla, alfombras, columnas), `data/bioma-island.ts` (las compuertas en la cara sur y sus portales),
+edificios, compuertas, orilla, los sitios de vuelo, columnas), `data/pisos-esfera.ts` (las esferas de los pisos),
+`domain/vuelo-esferas.ts` (volar entre ellas), `data/bioma-island.ts` (las compuertas en la cara sur y sus portales),
 `sanctuary-one/data/layout.ts` `buildTowers` (los edificios del santuario 1, el mismo código), `data/campus.ts`
 (`CAMPUS_IN_S1`), `adapters/three/s3-mountain.ts` (muros y techo de paneles, fondo, remates de las columnas), `data/muros-nave.ts`, `data/cielo-nave.ts` y `adapters/three/s3-wall-art.ts` (murales, greca, los sistemas estelares del techo y la Vía Láctea), `data/plantas-nave.ts` (las plantas) y `adapters/three/s1-models.ts` (los
 edificios, dibujados por el santuario 1). Pruebas: `data/montana.test.ts`, `data/caidas.test.ts`, `data/layout.test.ts`,
@@ -116,12 +125,11 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   plantas en seis anillos, el bosque del Carbonífero más espeso y el criadero ([santuario3-estructura.md](santuario3-estructura.md)
   §9–§10); su estación de alfombras en la orilla sur. El lago queda como un anillo claro entre la isla y los árboles
   (las larvas, en él). Islas así no existen dentro de montañas: es ficción, como la nave.
-- **Caídas**: dentro, sin límite (`dropLimit`, `inHollow`: dentro de la esfera): de un piso se cae al de abajo o al
-  agua (`caidas.test.ts`), y del borde de un túnel al lago (`esfera.test.ts`); fuera, 10 m.
+- **Caídas**: dentro, sin límite (`dropLimit`, `inHollow`: dentro de la esfera): de un piso se cae por la puerta de su
+  esfera (por lo demás la para el borde de cristal; `caidas.test.ts`), y del borde de un túnel al lago (`esfera.test.ts`); fuera, 10 m.
 - **Su pared la sostienen** (D36): junto al lago, de −3 a 42 m, un anillo de sólidos justo fuera de la esfera (1080
   cajas de 16 m que se solapan, abiertas en los túneles: `sphereRing`; entre dos, a 45°, queda a lo sumo una muesca de
-  ~3 m), y, solo para las alfombras (`flightWorld`, `sphereRingHigh`), anillos más gruesos hasta sobre su paso (178 m),
-  para que ningún vuelo rodee nada por fuera; más arriba, el techo (`ceilingAt`, nunca bajo 40 m: así los túneles quedan bajo techo). Bajo el
+  ~3 m); más arriba, el techo (`ceilingAt`, nunca bajo 40 m: así los túneles quedan bajo techo). Bajo el
   agua, la bola del lago. (Con el control gravitatorio se podía andar por las caras de esas cajas, 1–2 m fuera de la
   esfera; T48 lo quita.)
 
@@ -557,8 +565,8 @@ alto; antes aún, glicinias de racimos rosas ([../research/glicinia.md](../resea
   estatuas y las esferas-piso); a 35–430 m de altura, ninguna a menos de 945 m del eje (allí los cedros son espalderas
   pegadas a la pared, detrás de las esferas-piso); bajo 35 m, ninguna a menos de 520 m del eje; ninguna en la vista de
   las compuertas al panal (al sur, ±18° y hasta 230 m: `montana.test.ts` traza las líneas de las tres compuertas al
-  centro a 90 m contra toda la madera) ni, **hasta que T51 los pase a sus esferas**, delante de los pisos nacidos de los
-  muros norte, este y oeste (±20°, hasta 210 m: `MARCO.reservas`, que T51 puede borrar). Llegan como mucho 230 m hacia
+  centro a 90 m contra toda la madera; los pisos nacidos de los muros, que tenían sus reservas, pasaron a sus esferas con
+  T51: la banda de `MARCO.pisos` sale de `BANDA_PISOS`). Llegan como mucho 230 m hacia
   dentro (`reachIn`).
 - **La forma, la del cedro con la pared por suelo** (D24, D32): tronco columnar y macizo, **acampanado donde nace** de la
   pared (su eje a menos de 10° de la normal), que a 0,4 de su hondura se abre en **tres guías erguidas**; **tres pisos de
@@ -583,11 +591,9 @@ alto; antes aún, glicinias de racimos rosas ([../research/glicinia.md](../resea
   abeja agarrada, cabeza arriba, de cara a la nave (`reposo`; `troncoDeReposo` en `domain/abeja-miembro.ts`: la corteza
   de pared más cercana a la cara sur de su panal). Hoy es `pared-4`, al suroeste (−122°); alrededor de su raíz, bajo
   260 m, ninguna copa (su vuelo desde el panal: `pupa-abeja.test.ts`, siempre bajando y lejos de las ramas).
-- **Las raíces a flote** (hasta T51): cada edificio del santuario 1 y del entrenamiento ya no tiene árbol; en el sitio de
-  su cedro (`TREE_SPOTS`, 512,5 m) queda su estación del pie sobre una raíz a flote («Raíz de …»,
-  `arboles-colosales.ts` `raizFlotante`, `montana.ts` `towerRafts`), para no romper las rutas de las alfombras hasta que
-  D42 las quite. Para las alfombras es una columna hasta el techo (no rodean nada: no hay sólidos).
-- **Coste** ([rendimiento-nave.md](rendimiento-nave.md) §T52): los 20, con las raíces a flote, **~36 600 triángulos y 6
+- **Sin raíces a flote** (T51, D42): de T52 a T51 quedaba en el sitio de cada cedro del lago su estación de alfombras
+  sobre una raíz a flote; con las alfombras se fueron (los edificios no dejan nada en el lago: `montana.test.ts`).
+- **Coste** ([rendimiento-nave.md](rendimiento-nave.md) §T52): los 20 (con las raíces a flote de entonces), **~36 600 triángulos y 6
   llamadas de dibujo** (una malla por cara hacia la que mira el pie: arriba, abajo y los cuatro lados), contra 58 600 y 7
   de los siete cedros del lago.
 
@@ -596,32 +602,52 @@ alto; antes aún, glicinias de racimos rosas ([../research/glicinia.md](../resea
 Antes (T37–T46):
 ![Un cedro sin hojas (D32): muchas ramas, y se ve a través](../screenshots/s3t43-cedro-sin-hojas.png) ![Un cedro entero y sus raíces bajo el agua transparente](../screenshots/s3t37-cedro-raices.png) ![La mantis maestra posada en un brazo de un cedro](../screenshots/s3t37-maestro-rama.png) ![Desde la compuerta sur hacia el centro](../screenshots/s3t37-entrada.png)
 
-**Los pisos nacen de la pared** (`data/pisos-pared.ts`; regla E2 en el santuario 3): `buildTowers` acepta un colocador
-(`FloorPlacer`) que pone cada piso, en vez de en la cara de su tronco, en la de la pared: su centro, su altura y el lado
-al que mira (su +z, hacia la nave). Todo lo demás es lo del santuario 1 (plano, muebles, anillo, tornapuntas desde la
-pared, estación de alfombras como apéndice del borde de fuera), sin puerta de tronco. Cada edificio en un bloque de un
-lado (`WALL_BLOCKS`): 4 columnas a 6 m, 2 pisos por nivel en molinete (el de arriba sobre el hueco), 22 m por nivel.
+### Los pisos en esferas (D43, D48; T51)
 
-**Con la esfera** (D36): los pisos siguen siendo cuadrados (las cajas de `walk.ts`), y un cuadrado solo casa bien con la
-pared redonda cerca del medio de cada lado, así que **los bloques se centran en el medio de cada lado y se apilan**: en el
-norte el piso especial (14 m) y Servicios encima (56, 78 y 100 m); en el este Entrenamiento (12 y 34 m), el Árbol de los
-Campos (78 y 100 m) y Ciencias (122 m); en el oeste Producción (12 y 34 m) y la cima de Ciencias, los castillos (78 m,
-`WALL_CROWNS`); el sur es de las compuertas (nada sobre sus bocas: desde ellas se ve la nave entera). Cada piso toca la
-esfera con la esquina de atrás más lejos del medio de su lado (`wallBack`: nada suyo se mete en la roca) y entre el resto
-de su borde de atrás y la pared, a lo sumo ~6 m en la escala 1,5, una **repisa de piedra** que se anda (`wallLedges`,
-tiras de 4 m; bloque `repisa-roca`). Las estaciones de alfombras de los pisos eligen su carril donde el techo está por
-encima del paso de las alfombras (`carpetStations` con `roof`). Antes (hasta el 2026-12-10), Servicios en el muro norte,
-Entrenamiento y los Campos en el este, Ciencias en el sur, Producción en el oeste y la cima en el oeste a 30 m, repartidos
-a lo largo de cada muro.
+Berón (2026-12-10): «dicho agujero negro se puede colocar en el centro, y alrededor se pueden crear esferas
+transparentes que contengan cada una uno de los pisos flotando; entonces ya no estarían en las paredes»; quietas, para
+entrar y salir volando (D48). `data/pisos-esfera.ts`: `buildTowers` sigue poniendo cada piso del santuario 1 tal cual
+(plano, muebles, anillo) con su colocador (`placerEsferas`), ahora **en el centro de su esfera**, girado de modo que su
+frente (+z) mire al centro de la nave lo mejor posible (de 90 en 90°: los suelos son cajas de `walk.ts`); sin tornapuntas,
+repisas ni cajas de la pared, sin estación de alfombras ni puerta de tronco.
+
+- **Cada esfera** (`ESFERAS_PISO`, ficción): la de un piso del santuario 1 mide lo justo para su piso y su anillo con 8 m
+  de holgura (radio ~53 m en la escala 1,5; ~64 m las de Servicios con anillo; ~40 m en la escala 1), con el piso 16 m bajo
+  su centro (encima, aire para sus cosas; debajo, un cuenco de cristal); la cima de Ciencias con sus castillos, ~89 m
+  (22 m bajo su centro); el piso especial, ~188 m (15 m). Un **suelo de cristal** llena su redondo a la altura del piso
+  (`cubierta`, tiras de 4 m del área del piso: se anda alrededor de él) con un **borde de cristal** (`bordeCristal`,
+  sólido, sin dibujar) que no deja caer salvo por la puerta.
+- **La puerta**: un redondo en el cristal (radio 0,14 del de la esfera, de 10 a 22 m), su centro 5 m sobre el piso,
+  **mirando al centro de la nave** (exacto, en planta), con un aro de luz cálida; dentro, el **rellano** (`rellano`, 7 m
+  del cristal, sobre el suelo de cristal): donde se aterriza y de donde se despega. Por la puerta se sale andando y se cae
+  (o se vuela); volando a mano, el cristal la para salvo en la puerta (`cristal`, `aerial-sanctuary.ts` `frameFly`).
+- **Dónde** (`ESFERAS_PISO`; nuestro): un anillo a **620 m del eje**, en dos alturas (centros a **100 y 260 m** sobre el
+  lago), cada edificio junto y en zigzag (un piso abajo, el siguiente arriba), a ~9,5° uno de otro: al este Entrenamiento
+  (−48° a −19,5°, desde el este hacia el norte), los Campos (−5° a 23,5°) y Ciencias (38° y 47,5°); al norte, solo, **el
+  piso especial** (90°, a 740 m del eje y 240 m de alto: su frente y su puerta al sur, al centro); al oeste Servicios
+  (120° a 158°), Producción (172° a 191°) y **la cima** (212°, 140 m). El sur (−125° a −55°) queda libre: desde las
+  compuertas se ve el panal entre ellas (prueba con rayos, `montana.test.ts`). Entre dos esferas, al menos 60 m de aire.
+- **Con T50 y T52** (`BANDA_PISOS`): el cristal de todas queda entre 500 y 940 m del eje y entre 30 y 440 m sobre el
+  lago; el sistema solar que orbita Sagitario A\* (T50) queda a menos de 495 m del eje y ninguna esfera lo toca nunca
+  (`libreDelSistemaSolar`, `montana.test.ts`), ni el disco del agujero negro; los cedros de la pared (T52) guardan esa
+  banda (`MARCO.pisos`, de `BANDA_PISOS`) y ninguna madera entra en una esfera (prueba). El sistema solar se mueve: los
+  vuelos planeados rodean las esferas y el panal (que cubre el disco del agujero negro), no los planetas.
+- **Coste** (dibujo `adapters/three/s3-pisos-esfera.ts`): tres llamadas para todas (las 20 cáscaras en una malla de
+  40 × 24 sin el hueco de la puerta, con un fresnel para que se lea su redondo contra el espacio; los aros de las puertas;
+  los suelos de cristal y sus bordes), ~67 000 triángulos, transparentes y sin sombras. Para andar (escala 1,5): ~2 300
+  cajas del borde y ~1 070 tiras del suelo de cristal, en el `WalkIndex`.
+
+Antes (T46, hasta el 2026-12-10) los pisos nacían de la pared de la esfera, centrados en el medio de cada lado y
+apilados (`data/pisos-pared.ts`, retirado), con repisas de piedra hasta ella; antes aún, de los muros del rombo y de la
+pirámide (desde el 2026-11-28).
 
 **El piso especial del entrenamiento** (`SPECIAL_FLOOR`, regla E18; Berón: «los pisos especiales se creasen como pisos
 especiales de modo que pueden tener su plataforma especial… lo ideal es agregar maquinaria o juntar mas pisos para
 llenar el piso… reducir la necesidad de los humanos de tener que moverse entre pisos»): todas las salas reales de la
-formación en **un solo piso** nacido de la pared norte, centrado en ella (D36; antes, en su mitad oeste), a 14 m (la
-piscina de la NBL, 12 m honda, queda sobre el agua). Su plataforma es suya, de acero sobre ménsulas, hecha de sus salas en
-cuatro columnas (cada columna sus filas de salas, la primera contra la pared; con la esfera, cada columna con su fondo
-tan cerca de la pared como su esquina de fuera deja, y su repisa) con pasillos de 3 m (4 m contra la pared) y un frente de
-6 m con su estación de alfombras (vuela a las del edificio «Entrenamiento de astronautas»). Las salas ocupan más de dos
+formación en **un solo piso**, en su esfera al norte (D43, T51; antes nacido de la pared norte, a 14 m), a 225 m (la
+piscina de la NBL, 12 m honda, cuelga en el cuenco de cristal bajo él). Su plataforma es suya, de acero sobre ménsulas, hecha de sus salas en
+cuatro columnas (cada columna sus filas de salas, la primera al fondo) con pasillos de 3 m (4 m al fondo) y un frente de
+6 m hacia la puerta de su esfera, y delante el suelo de cristal con su rellano. Las salas ocupan más de dos
 tercios de la plataforma (`specialFloorPlan`, sus `pieces`):
 
 | Columna (oeste → este) | Salas (del muro hacia la nave) |
@@ -678,7 +704,7 @@ tronco del santuario 1 (`GATE_PASSAGE`, de `LARGEST_S3_ANIMAL`).
   60 m una de otra, donde la pared casi les da la cara; `gateWallZ`: su lado de fuera toca la esfera y el de dentro la
   pasa ~2,3 m) y acaba en un **borde** 1,2 m sobre el lago (`LIP_M`), sin
   muelle (D14, T35: «se deben quitar los puentes»; los muelles de 48 × 34 m que salían de cada túnel hacia la isla eran
-  los «puentes»), con su **estación de alfombras en el borde** (`…:tunel:alfombras`). Del borde se cae al agua y desde el
+  los «puentes»); de su **borde** (`…:tunel:borde`) se sale volando a la nave (su estación de alfombras se fue con D42). Del borde se cae al agua y desde el
   agua se trepa a él (`esfera.test.ts`). «Salir» está junto a
   la hoja, al fondo sur del túnel. Áreas: «Túnel de la compuerta …» (`entrenamiento:compuerta-<id>:tunel`).
 - **Por qué sigue la pantalla de carga**: la nave es otra escena (más ancha que la montaña, en `NAVE`), así que el túnel
@@ -695,22 +721,37 @@ aire», «tras cada compuerta, un túnel andable y con su luz»), inventario §1
 
 ![El portal de la compuerta sur](../screenshots/s3t-portal-sur-movil.png) ![La compuerta sureste a ras del suelo](../screenshots/s3t-portal-sureste-movil.png)
 ![El helipuerto despejado](../screenshots/s3t-helipuerto-despejado-movil.png) ![El túnel hacia la nave](../screenshots/s3t-tunel-movil.png)
-![La estación de alfombras al borde del túnel sur (T35)](../screenshots/s3t35-alfombras-borde-tunel.png)
+![La estación de alfombras al borde del túnel sur (T35; retirada con D42)](../screenshots/s3t35-alfombras-borde-tunel.png)
 
-## Alfombras: dos tipos
+## Volar en la nave (D42; T51): sin alfombras
 
-El mismo código del santuario 1 (`carpetRoute`, `ui/carpet-stations.ts`, `adapters/three/carpet-stations.ts`).
+Berón (2026-12-10): «retira las estaciones de alfombras del santuario 3; como aquí todos saben volar no hacen falta».
+Fuera de la nave, ni estaciones ni ventanas de alfombras, ni la alfombra como transporte dentro: todos vuelan.
 
-- **De un piso**: el botón «Volar» abre la ventana de alfombras con las estaciones **de su edificio** (pisos, pie, copa).
-- **Entre edificios** (las del borde de cada túnel, la de la tarima del centro, los pies y las copas, `reach: "santuario"`):
-  «Volar» abre **Áreas de la nave, con sus filtros** (categorías, edificio y piso) y vuela **directo** a la estación de lo
-  elegido, y de ahí andando; nunca saltos encadenados a la vista (`frameRoute` vuela de una vez una serie de estaciones).
-  Si una columna está en medio, rodean por uno o dos puntos junto a ella (a 26, 50 o 90 m de su eje).
-- **Coste** (medido el 2026-11-28 con las columnas, `node` sin freno, escala 1,5, las 440 rutas de las 11 estaciones
-  entre edificios a todas; ya no hay copas en las columnas ni Starship): mediana 0,04 ms, p95 2,4 ms, peor 8,3 ms (un
-  desvío por dos puntos junto a una columna). Con el freno ×4 del iPhone 13 (`tools/experiencia`), ≤ 35 ms **una
-  vez por viaje**: se calcula al pedirlo, sin tablas precalculadas. Todas las rutas se prueban sin tocar nada ni el techo
-  (`flightTouches`).
+- **Los sitios de vuelo** (`HollowPlan.entradas`, puntos `fly` del grafo, `domain/route.ts`): el rellano de cada esfera
+  (y el frente del anillo de los pisos que lo tienen), el borde de cada túnel; cada uno enlazado
+  con todos (coste 10 + 0,15 × la distancia: más rápido que andar).
+- **El camino de un vuelo** (`domain/vuelo-esferas.ts` `caminoDeVuelo`, puro y con pruebas): sale de su esfera por su
+  puerta y su porche (14 m fuera), rodea las esferas que haya en medio (6 m del cristal) y el panal del centro (una bola
+  alrededor de su caja: `obstaculosVuelo`), nunca bajo el lago ni fuera de la nave, y entra por la puerta de la otra.
+  Se calcula al volarlo (~0,1 ms por vuelo en `node`; los 1 056 entre los 33 sitios se prueban en `montana.test.ts`).
+- **Ella**: el «Ir» de Tareas y Mapa anda hasta un sitio de vuelo y vuela sola hasta el siguiente (modo `volando`, a la
+  vista, con su pose de vuelo, a 48 m/s como las entrenadoras; «Volando a …» en la barra); a mano, con el hechizo Volar,
+  el cristal de las esferas la para salvo en su puerta.
+- **Las entrenadoras** (`s3-trainers.ts`, `application/ruta-volando.ts`): igual, volando entre sitios de vuelo, por las
+  puertas. **Los maestros** (`application/maestros.ts` `vuelo`) y **la abeja** (`application/abeja-jornada.ts` `vuelo`,
+  `salida`): sus vuelos dentro de la nave van por las puertas; se encogen o toman su forma humana ante la puerta (la
+  entrada del aula queda fuera de la esfera de la cima) o dentro (las de los puestos del piso especial).
+- **Lo que deja libre** (para Berón): el borde de cada túnel y los sitios de los cedros del lago (sus raíces a flote, T52), donde estaban las estaciones; y
+  en cada piso, el apéndice de su estación. Propuesta, sin construir: en el borde de cada túnel, una **escuela de vuelo**
+  (un aro de práctica y un tablón que enseña el hechizo Volar a quien llega, con el reto de su mando), o un **mirador con
+  el mapa vivo de la nave** (dónde está cada integrante y cada esfera).
+- **Fuera de la montaña** las alfombras entre islas (el muelle aéreo de Cold Sanctuary, los andenes de la lanzadera y
+  del parque, y la alfombra como aparato del vuelo entre islas junto al helicóptero) siguen: son otro sistema (los viajes
+  entre islas, a mano o «Por reto»); pendiente de Berón si también se van.
+
+Antes (hasta el 2026-12-10): dos tipos de estaciones de alfombras (las de un piso, a su edificio; las del borde de cada
+túnel, los pies y las copas, a cualquier sitio de la nave por Áreas), con el código del santuario 1 (`carpetRoute`).
 
 ## Fauna dentro y fuera
 

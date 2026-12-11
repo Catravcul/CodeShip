@@ -282,7 +282,7 @@ describe("el panal de la abeja: un panal real de cera, semitransparente, a 90 m 
     expect(L.world.floors.filter((f) => centre(f) && f.y > -5 && f.y < 20).map((f) => f.area)).toEqual([]);
     expect(L.world.solids.filter((q) => centre(q) && q.y1 > -2 && q.y0 < 20).map((q) => JSON.stringify(q))).toEqual([]);
     for (const id of ["entrenamiento:centro", "entrenamiento:pupa-jardin", "entrenamiento:maestros"]) expect(L.areas.some((a) => a.id === id), id).toBe(false);
-    expect(L.hollow.stations.some((st) => Math.hypot(st.x - HOLLOW.x, st.z - HOLLOW.z) < S)).toBe(false);
+    expect(L.hollow.entradas.some((st) => Math.hypot(st.x - HOLLOW.x, st.z - HOLLOW.z) < S)).toBe(false);
     // Her plan keeps the middle (the comb's axis) and the lake's level, for the trunk she rests on.
     expect(p.x).toBeCloseTo(HOLLOW.x, 6);
     expect(p.z).toBeCloseTo(HOLLOW.z, 6);
@@ -298,8 +298,8 @@ describe("el panal de la abeja: un panal real de cera, semitransparente, a 90 m 
     expect(m.z).toBeGreaterThan(HOLLOW.z - NAVE.half);
     expect(m.z).toBeLessThan(HOLLOW.z - NAVE.half + 2);
     expect(Math.abs(m.x - HOLLOW.x)).toBeLessThan(5);
-    // From the south tunnel's station, she walks there without falling into the lake.
-    const way = shortestWay(L.graph, "entrenamiento:compuerta-sur:tunel:estacion", PUPA_POINT)!;
+    // From the south tunnel's edge, she walks there without falling into the lake.
+    const way = shortestWay(L.graph, "entrenamiento:compuerta-sur:tunel:borde", PUPA_POINT)!;
     expect(way).toBeDefined();
     let b = placeAt(L.world, way[0]!.x, way[0]!.y, way[0]!.z)!;
     for (const q of way.slice(1)) {

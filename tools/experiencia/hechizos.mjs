@@ -75,9 +75,10 @@ export async function hechizos(j) {
   await p.waitForTimeout(1500);
   await j.resetPerf();
 
-  // Seen from behind (3rd person), at the foot of Ciencias inside the mountain, on its carpet station: a floor of land.
+  // Seen from behind (3rd person), inside the mountain on the landing of the Campos' first floor in its glass sphere (D43,
+  // T51; the roots afloat at the lake went with the carpets, D42): a floor, not the sea.
   await j.tap(S("capture"), "Vista");
-  await j.setup("la llevamos al pie de Ciencias, dentro de la montaña (tierra, no mar)", () => window.codeshipS3.placeAt("ciencias:tronco:estacion"));
+  await j.setup("la llevamos al rellano del piso 1 de los Campos, en su esfera, dentro de la montaña (suelo, no mar)", () => window.codeshipS3.placeAt("campos:piso-1:rellano"));
   await j.setup("le enseñan fuego, tierra y «Seis manos» (los maestros y el asílido) y descansa (energía mágica llena)", () => {
     const g = window.codeshipS3.grimorio;
     for (const id of ["fuego", "tierra", "seis-manos"]) g.aprender(id);
@@ -189,9 +190,9 @@ export async function hechizos(j) {
   j.check("elegir «Humana» cancela el hechizo: vuelve a su forma", s.forma === "humana" && !s.activos.includes("cambio-de-forma"), `${s.forma} · ${s.activos}`);
 
   // ── An elemental on land (D38: they are cast anywhere): the rock opens before what it meets and rests on the floor.
-  await j.setup("de vuelta en la estación al pie de Ciencias (en tierra), mirando al suelo de delante, con la energía llena", () => {
+  await j.setup("de vuelta en el rellano del piso 1 de los Campos (en suelo), mirando al suelo de delante, con la energía llena", () => {
     const c = window.codeshipS3;
-    c.placeAt("ciencias:tronco:estacion");
+    c.placeAt("campos:piso-1:rellano");
     c.look(0.5, -0.3);
     c.grimorio.recargar();
     // What the elementals do, frame by frame (a phone's frame can be long: a poll from outside could miss it).

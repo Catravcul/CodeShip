@@ -1,15 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
 import { FreeWalk } from "../application/free-walk";
-import { blocked, type Body } from "../domain/walk";
+import type { Body } from "../domain/walk";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
-import { HOLLOW, dropLimit, hollowPlan, ISLAND_DROP_M } from "./montana";
+import { dropLimit, hollowPlan, ISLAND_DROP_M } from "./montana";
 
 /**
  * Off every floor of the hall's tree-buildings (edificios-y-pisos.md E13; Berón 2026-11-26: «los pisos no deben tener
  * paredes y debe ser posible tirarse por el borde», as in sanctuary 1's caidas.test.ts, whose buildings these are):
- * from the middle of each floor, walking straight out from the trunk, she reaches the edge and falls to the floor below
- * or into the lake.
+ * since D43 (T51) each floor is in a glass sphere: out of its door she falls (or flies); elsewhere its rim keeps her in.
  */
 const L = buildLayout(1);
 const plan = hollowPlan(L);
@@ -30,43 +29,19 @@ function run(y0: number, yaw: number, x: number, z: number): boolean {
 }
 
 describe("se puede tirar desde los pisos de los edificios-árbol de la nave (E13)", () => {
-  it("de cada piso se cae por los lados que no dan al muro, al piso de abajo, al andén o al lago", () => {
-    const stuck: string[] = [];
-    let sides = 0;
-    for (const t of plan.s1.towers)
-      for (const f of t.floors) {
-        const r = f.rect;
-        if ((r.x1 - r.x0) * (r.z1 - r.z0) < 200) continue;
-        const cx = (r.x0 + r.x1) / 2;
-        const cz = (r.z0 + r.z1) / 2;
-        for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
-          const fx = Math.round(-Math.sin(yaw));
-          const fz = Math.round(-Math.cos(yaw));
-          // Not the side the wall holds it by (its floors are born from the sphere's wall, data/pisos-pared.ts; D36).
-          const dx = cx - HOLLOW.x;
-          const dz = cz - HOLLOW.z;
-          const toWall = Math.abs(dz) >= Math.abs(dx) ? { x: 0, z: Math.sign(dz) } : { x: Math.sign(dx), z: 0 };
-          if (fx === toWall.x && fz === toWall.z) continue;
-          const pts: [number, number][] = [];
-          for (let k = 1; k <= 9; k++) {
-            const u = k / 10;
-            const x = fx ? (fx > 0 ? r.x1 - 1.5 : r.x0 + 1.5) : r.x0 + (r.x1 - r.x0) * u;
-            const z = fz ? (fz > 0 ? r.z1 - 1.5 : r.z0 + 1.5) : r.z0 + (r.z1 - r.z0) * u;
-            // The training floors' slabs go round their rooms in pieces: an edge against another piece or a room's floor
-            // is not an edge.
-            const bx = x + 3 * fx;
-            const bz = z + 3 * fz;
-            if (L.world.floors.some((q) => Math.abs(q.y - f.y) < 0.6 && bx > q.x0 && bx < q.x1 && bz > q.z0 && bz < q.z1)) continue;
-            if (!blocked(index.near(x, z, f.y), x, f.y, z)) pts.push([x, z]);
-          }
-          if (pts.length < 3) continue;
-          sides++;
-          const fell = pts.filter(([x, z]) => run(f.y, yaw, x, z)).length;
-          if (fell < 3) stuck.push(`${t.id} ${f.name || "piso"} y ${Math.round(f.y)} yaw ${Math.round((yaw * 180) / Math.PI)}: ${fell}/${pts.length}`);
-        }
-      }
-    expect(sides).toBeGreaterThanOrEqual(40);
-    expect(stuck).toEqual([]);
+  it("cada piso, en su esfera (D43): por la puerta se tira (y cae al lago o vuela); por el resto, el borde de cristal la para", () => {
+    let fell = 0;
+    for (const e of plan.esferas) {
+      const land = plan.entradas.find((q) => q.id === e.def.id)!;
+      const out = e.burbuja.puerta.out;
+      // Facing out of the door (yaw: her forward is −sin, −cos).
+      const yaw = Math.atan2(-out.x, -out.z);
+      if (run(land.y, yaw, land.x, land.z)) fell++;
+      else throw new Error(`${e.def.id}: no cae por su puerta`);
+      // To the back, across the floor: the rim of glass keeps her in (she stays at the floor's height).
+      expect(run(land.y, yaw + Math.PI, land.x - out.x * 3, land.z - out.z * 3), `${e.def.id} atrás`).toBe(false);
+    }
+    expect(fell).toBe(plan.esferas.length);
   }, 120_000);
 
   it("fuera de la montaña, del borde de una isla no se tira más de 10 m; dentro, hasta abajo", () => {

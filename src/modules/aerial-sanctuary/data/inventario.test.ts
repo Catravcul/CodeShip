@@ -106,7 +106,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(ceilingAt(HOLLOW.x + 600, HOLLOW.z + 300)).toBeCloseTo(Math.sqrt(NAVE.r ** 2 - 600 ** 2 - 300 ** 2), 6);
     // D23 «agua transparente», D60 «vas a llenar la nave de agua»: the whole sphere, with a bubble of air per floor.
     expect(L.world.waters.find((w) => w.id === "lago-montana")).toMatchObject({ yTop: NAVE.apexY, yBottom: NAVE.nadirY, ball: { r: NAVE.r - 0.5 } });
-    expect(L.world.waters.find((w) => w.id === "lago-montana")!.air).toHaveLength(L.hollow.esferas.length);
+    // D95 (T76): the floors in the Sun breathe its air; only the special floor's bubble is the floors' own.
+    expect(L.world.waters.find((w) => w.id === "lago-montana")!.air).toHaveLength(L.hollow.esferas.filter((e) => e.def.terraza === undefined).length);
     // D18 «quita la isla»: no island nor grass; D34 (T43) «no recuerdo haber pedido que den clases en una tarima de la
     // isla»: no deck either: under the comb, only the lake (§11).
     expect(area("entrenamiento:isla")).toBeUndefined();
@@ -302,7 +303,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
       for (let i = 0; i < s.drawn; i++) {
         const h = larvaHome(s, i, lake, s.size.z * INSECT_SCALE.value);
         expect(inHall(h.x, h.z), `${s.id} ${i}`).toBe(true);
-        expect(L.world.floors.some((f) => h.x > f.x0 && h.x < f.x1 && h.z > f.z0 && h.z < f.z1 && f.y > lake.floorY), `${s.id} ${i} bajo un suelo`).toBe(false);
+        // (The Sun's terraces of glass, D95, high over the bottom, are not a floor over it.)
+        expect(L.world.floors.some((f) => !f.id.startsWith("sol:terraza-") && h.x > f.x0 && h.x < f.x1 && h.z > f.z0 && h.z < f.z1 && f.y > lake.floorY), `${s.id} ${i} bajo un suelo`).toBe(false);
         expect(lake.floorY).toBeGreaterThan(lago.yBottom);
       }
   });

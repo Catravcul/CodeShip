@@ -5,6 +5,10 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El 2: las esferas del sistema solar con terrazas de cristal de lado a lado, y sin aros dorados (T76, D95, D96)**:
+  cada banda de cada mural es un suelo de cristal que cubre la esfera entera (fuera las losas bajo las estatuas); en el
+  Sol se pisan de lado a lado y sus pisos ya no tienen burbuja propia (respiran su aire); fuera los aros dorados de los
+  miradores que seguían a las esferas; las esferas del sistema solar, con la piel de burbuja de aire.
 - **El 2: maestros con temática, «la vida que vence a la muerte», y su fauna al doble real (T75, D94, D87)**: 14
   maestros; entran la medusa inmortal, la estrella de mar que se divide, la esponja de vidrio (11 000 años), la almeja
   de Islandia (507), el tiburón de Groenlandia (~400) y el gusano de tubo de las filtraciones frías (250), cada uno con

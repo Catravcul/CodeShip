@@ -14,6 +14,15 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   de la nieve marina; 36 animales por la regla de animales por persona (12 residentes × 3). Maestros y fauna al doble
   (hasta 60 m). [santuario2.md](docs/design/santuario2.md), [maestros-s2.md](docs/design/maestros-s2.md)
 
+- **Diálogos en las cinemáticas, Tareas en el mando y el grimorio todo en casilleros (T74, D88–D92)**: en las
+  cinemáticas de cámara, abajo, la cara en 3D de quien habla (boca, parpadeo, expresiones) y sus palabras; la Magnate
+  narra. La cámara ya no pelea con la de la escena (no tambalea y sigue a la abeja). «+» es Tareas: Misiones o Jornada
+  (en el 3, el día con sus turnos). Sin B «Correr»/«Acelerar»: las marchas empiezan en andar/nadar. En el grimorio,
+  los catálogos y «Volver» ocupan los casilleros. Lo que dicen los maestros del 2 y el 3 (D84), en la esquina sin fondo. [cinematicas.md](docs/design/cinematicas.md),
+  [menu-arbol.md](docs/design/menu-arbol.md)
+
+- **La anaconda vuelve a su tamaño (T71, D85)**: se deshace la escala común ×60 (Berón solo quería encogerla si el
+  cerdo no cabía en el globo, y su bolsa sí cabe). Falta decidir dónde vive el cerdo a esa escala.
 - **El sistema solar gigante en el centro, los murales como estatuas y los pisos dentro del Sol (T68, D77–D79)**: el
   agujero negro baja al polo de abajo, opuesto a la Vía Láctea; el Sol (340 m) queda quieto en el centro de la nave y los
   planetas lo orbitan hasta 985 m. Cada esfera recrea su mural como estatuas en terrazas, con cada personaje en su sitio

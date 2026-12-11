@@ -108,7 +108,7 @@ export class S3Abeja {
     this.vivas = new AbejasVivas();
     hall.add(this.vivas.root);
     this.tag = document.createElement("div");
-    this.tag.className = "s3-pupa-etapa hidden";
+    this.tag.className = "s3-pupa-etapa hud-aviso hidden";
     this.tag.setAttribute("role", "status");
     ui.appendChild(this.tag);
     // Her card (the orange button shows it near her: ui/machine-panel.ts), with her grimorio.
@@ -130,7 +130,7 @@ export class S3Abeja {
     const L = this.plan.cell.beeLength;
     Cine.reproducir({
       id: "abeja-nace",
-      radioM: Math.max(2, L * 1.5),
+      radioM: Math.max(2, L),
       foco: () => {
         if (this.k < BEE_LIFE.landed) return this.cellView.dondeAbeja(this.cineV);
         const u = this.ultimos.find((q) => q.n === this.abejas.length) ?? this.ultimos[this.ultimos.length - 1];

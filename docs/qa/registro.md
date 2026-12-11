@@ -347,11 +347,11 @@ de la nave real es **PX-28** (`starship`); PX-03 y PX-04/05 leen la radio y audi
 | PX-42 | Probado (en vivo) | 2026-11-20 | `5322f1b` | [run](runs/2026-11-20-1929-PX-12-PX-31-PX-42-PX-44.md): 56 OK |
 | PX-43 | Probado (en vivo) | 2026-11-18 | `5a82fe6` | [run](runs/2026-11-18-0613-PX-10-PX-15-PX-32-PX-43-PX-39-PX-40.md): 67 OK |
 | PX-44 | Probado (en vivo) | 2026-11-20 | `5322f1b` | [run](runs/2026-11-20-1929-PX-12-PX-31-PX-42-PX-44.md): 25 OK |
-| PX-45 | Probado (en vivo) | 2026-11-18 | `fe466708` | [run](runs/2026-11-18-2053-PX-45-PX-49.md): 32 OK |
+| PX-45 | FAIL | 2026-12-11 | `44336815` | [run](runs/2026-12-11-0842-PX-45.md): 22 OK, 4 FALLA |
 | PX-46 | Probado (en vivo) | 2026-11-18 | `e2c1be2d` | [run](runs/2026-11-18-2202-PX-46-PX-47.md): 54 OK |
 | PX-50 | Probado (en vivo) | 2026-11-18 | `90ba319` | [run](runs/2026-11-18-1140-PX-10-PX-44-PX-50.md): 28 OK |
 | PX-51 | Probado (en vivo) | 2026-11-19 | `dc1c5ea4` | [run](runs/2026-11-19-2246-PX-51.md): 42 OK |
-| PX-52 | Probado (en vivo) | 2026-12-11 | `ddddd1d9` | [run](runs/2026-12-11-0710-PX-52.md): 41 OK |
+| PX-52 | Probado (en vivo) | 2026-12-11 | `44336815` | [run](runs/2026-12-11-0825-PX-45-PX-52.md): 42 OK |
 | PX-47 | Probado (en vivo) | 2026-11-18 | `e2c1be2d` | [run](runs/2026-11-18-2202-PX-46-PX-47.md): 51 OK |
 | PX-49 | Probado (en vivo) | 2026-11-19 | `dc1c5ea4` | [run](runs/2026-11-19-2252-PX-49.md): 48 OK |
 | PX-48 | Probado (en vivo) | 2026-12-01 | `850fd2c7` | [run](runs/2026-12-01-2213-PX-48.md): 26 OK |
@@ -362,6 +362,8 @@ La más reciente arriba.
 
 | Fecha | Casos | Modo | Resultado | Run |
 |---|---|---|---|---|
+| 2026-12-11 08:42 | PX-45 | Experiencia (Playwright) | 0/1 recorridos bien | [run](runs/2026-12-11-0842-PX-45.md) |
+| 2026-12-11 08:25 | PX-45, PX-52 | Experiencia (Playwright) | 1/2 recorridos bien | [run](runs/2026-12-11-0825-PX-45-PX-52.md) |
 | 2026-12-11 07:10 | PX-52 | Experiencia (Playwright) | 1/1 recorridos bien | [run](runs/2026-12-11-0710-PX-52.md) |
 | 2026-12-01 22:13 | PX-48 | Experiencia (Playwright) | 1/1 recorridos bien | [run](runs/2026-12-01-2213-PX-48.md) |
 | 2026-11-20 19:29 | PX-12, PX-31, PX-42, PX-44 | Experiencia (Playwright) | 4/4 recorridos bien | [run](runs/2026-11-20-1929-PX-12-PX-31-PX-42-PX-44.md) |

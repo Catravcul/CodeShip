@@ -60,7 +60,8 @@ import { applyReward, procedureReto } from "@modules/sanctuary-one/application/c
 import { CrewMember } from "@modules/crew/domain/crew-member";
 import { Cine } from "./ui/cinematica";
 import { CornerHud, cornerHud } from "./ui/corner-hud";
-import { GuideArrow, GuideWindow, planLabel, planRect, planUnit } from "./ui/mission-guide";
+import { GuideArrow, GuideWindow, planLabel, planRect, planUnit, type GuideStep } from "./ui/mission-guide";
+import { BLOQUES_JORNADA, estadoBloque, puestosDeTurno, type QueJornada } from "@modules/aerial-sanctuary/domain/jornada";
 import { GuideBeacon } from "./adapters/three/guide-beacon";
 import { planBox, stepStates } from "@modules/missions/domain/guia";
 import { ChoreRun, type Chore } from "@modules/chores/domain/chore";
@@ -95,13 +96,12 @@ import { MachinePanel } from "./ui/machine-panel";
 import { GamePad } from "./ui/game-pad";
 import { GrimorioJugadora, marDeMundo } from "./grimorio-jugadora";
 import { MANDO_POSADA, MANDO_VUELO, alLanzarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
-import { gearMoves, runButton, showGears } from "./ui/gear-pad";
-import { runGearMs } from "@modules/aerial-sanctuary/domain/gears";
+import { gearMoves, showGears, showMarcha } from "./ui/gear-pad";
+import { Marchas, runGearMs, type MedioMarcha } from "@modules/aerial-sanctuary/domain/gears";
 import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
 import { s3AreaScopes } from "@modules/aerial-sanctuary/domain/area-scope";
 import { s3AreaCategory } from "@modules/aerial-sanctuary/domain/area-category";
-import { TaskBoard } from "./ui/task-board";
 import { AreasWindow } from "./ui/areas-window";
 import { SettingsPanel } from "./ui/settings-panel";
 import { settings } from "./ui/settings-store";
@@ -442,10 +442,6 @@ function toggleView(): void {
 wholePlace("Todo el santuario");
 // D61 (T61): in the 2, the initiation's posts in the ship (the others are the 3's islands').
 const tasks = initiationTasks(L).filter((t) => NIVEL !== 2 || (t.place.spot === "isla" && inHall(byPoint.get(t.place.point)?.x ?? 0, byPoint.get(t.place.point)?.z ?? 0)));
-const taskBoard = new TaskBoard(root, () => tasks, () => island());
-// Not on the pad: its «+» is Misiones (the story), so Tareas (the day) stays in the root menu, where a player reaches it.
-menu.add({ className: "s3-tasks", icon: ICON.tasks, label: "Tareas", key: "T", window: "tareas", order: 1 }, () => taskBoard.open());
-taskBoard.onGo = (t) => goToTask(t);
 
 // --- Misiones: the initiation, the story of this sanctuary, in the mission guide (ui/mission-guide.ts) ---------------
 // Berón 2026-11-28: «las tareas que son parte de la jornada y las misiones que son para avanzar en la historia, las
@@ -485,10 +481,62 @@ const s3Plan = (() => {
   const svg = L.islands.map((i) => ({ ...i, rect: rectToPlan(i.rect) })).map((i) => `${planRect(i.rect, COLOR[i.id] ?? "#9fc27a", `rx="${(6 * u).toFixed(1)}" stroke="#4a5a3a" stroke-width="${u.toFixed(1)}"`)}${planLabel((i.rect.x0 + i.rect.x1) / 2, i.rect.z0 - 3 * u, i.name, u, "#fff")}`).join("");
   return { box, ground: "#3f86a8", svg };
 })();
+/**
+ * T74 (Berón 2026-12-11: «el botón de tareas debería estar entre los controles… dos modales, una que muestra las misiones
+ * y otra que muestra la jornada (tareas)»): the pad's «+» Tareas opens this window in the view last seen; its toggle
+ * switches between Misiones (the initiation, the story) and Jornada (her day: domain/jornada.ts). No task list in the
+ * gear menu any more.
+ */
+let vistaGuia: "misiones" | "jornada" = "jornada";
+const vistasGuia = (on: "misiones" | "jornada") => [
+  { label: "Misiones", on: on === "misiones", run: () => openMissions() },
+  { label: "Jornada", on: on === "jornada", run: () => openJornada() },
+];
+function openTareas(): void {
+  if (missionsWindow.visible) return missionsWindow.close();
+  return vistaGuia === "misiones" ? openMissions() : openJornada();
+}
+const JORNADA_ICON: Record<QueJornada, string> = { entrenamiento: "🧘", tareas: "📋", comida: "🍽️", clase: "🔥", libre: "🌙" };
+const JORNADA_TEXT: Record<Exclude<QueJornada, "tareas">, string> = { entrenamiento: "Entrenamiento con la gente del día", comida: "Comida en el comedor", clase: "Clase de elementales sobre el mar", libre: "Libre: comer, descansar, volar o repasar" };
+/** Her day (T74): each block in its hours; in a block of tasks, each post with someone on shift today, with «Ir». */
+function openJornada(): void {
+  vistaGuia = "jornada";
+  const h = hour();
+  const hoy = entrenadorasDelDia(dia());
+  const filas: { step: GuideStep; go?: () => void }[] = [];
+  const machineOf = (kind: string) => L.machines.find((m) => m.kind === kind && (NIVEL !== 2 || inHall(m.x, m.z)));
+  for (const b of BLOQUES_JORNADA) {
+    const st = estadoBloque(b, h);
+    const horas = `${clockText(b.desde)}–${clockText(b.hasta)}`;
+    if (b.que !== "tareas") {
+      const m = b.que === "comida" ? machineOf("comedor") : b.que === "entrenamiento" ? machineOf("esterilla") : undefined;
+      filas.push({ step: { icon: JORNADA_ICON[b.que], text: JORNADA_TEXT[b.que], detail: horas, at: m ? toPlan(m) : undefined, state: st, go: m ? "Ir" : "" }, go: m && (() => goTo(m.point, m.label, m.island as IslandId, "Tareas")) });
+      continue;
+    }
+    const posts = puestosDeTurno(hoy, b.turno!).filter((n) => tasks.some((t) => t.id === `s3-puesto-${n}`));
+    for (const n of posts) {
+      const t = tasks.find((q) => q.id === `s3-puesto-${n}`)!;
+      const m = machineOfTask(t);
+      const enc = encargadosDelDia(dia()).filter((e) => e.shift[b.turno!] === n).map((e) => e.nombre);
+      const gente = [...enc, ...hoy.filter((p) => p.shift[b.turno!] === n).map((p) => p.name)].join(" y ");
+      filas.push({ step: { icon: POST_ICON[n] ?? "📋", text: t.title.replace(/^\d+\. /, ""), detail: `${horas}${gente ? ` · de turno: ${gente}` : ""}${passed.has(n) ? " · ✓ superado" : ""}`, at: m ? toPlan(m) : undefined, state: passed.has(n) && st !== "now" ? "done" : st, go: "Ir" }, go: () => goToTask(t) });
+    }
+  }
+  missionsWindow.open({
+    title: `Jornada · día ${dia() + 1} · ${clockText(h)}`,
+    vistas: vistasGuia("jornada"),
+    plan: s3Plan,
+    steps: filas.map((f) => f.step),
+    me: toPlan(body),
+    onGo: (i) => filas[i]?.go?.(),
+  });
+}
 function openMissions(): void {
+  vistaGuia = "misiones";
   const states = stepStates(tasks.length, missionStep(), new Set(tasks.flatMap((t, i) => (passed.has(Number(t.id.replace("s3-puesto-", ""))) ? [i] : []))));
   missionsWindow.open({
     title: `Misiones · la iniciación de Doménica · ${progresoInsectos(superados).texto}`,
+    vistas: vistasGuia("misiones"),
     plan: s3Plan,
     steps: tasks.map((t, i) => {
       const m = machineOfTask(t);
@@ -501,7 +549,7 @@ function openMissions(): void {
     onGo: (i) => goToTask(tasks[i]!),
   });
 }
-menu.add({ className: "s3-missions", icon: ICON.missions, label: "Misiones", key: "M", window: "misiones", order: 1, pad: true }, () => (missionsWindow.visible ? missionsWindow.close() : openMissions()));
+menu.add({ className: "s3-missions", icon: ICON.tasks, label: "Tareas", key: "T", window: "misiones", order: 1, pad: true }, () => openTareas());
 const missionArrow = new GuideArrow(ui);
 const missionBeacon = new GuideBeacon(2);
 scene.add(missionBeacon.root);
@@ -1777,11 +1825,11 @@ grimorio.aprender("talla");
 grimorio.aprender("volar");
 grimorio.g.alAprender = () => autoSave.mark("reto");
 
-// --- The Switch controls (ui/game-pad.ts): the same as sanctuary 1; «+» is Misiones (Tareas stays in the menu) ------
+// --- The Switch controls (ui/game-pad.ts): the same as sanctuary 1; «+» is Tareas (Misiones | Jornada, T74) ---------
 const padSetup: Parameters<typeof GamePad.use>[2] = {
   grimorio: grimorio.pad(),
   zoom: (dir) => walker.holdZoom(dir),
-  plus: { label: "Misiones", open: () => openMissions() },
+  plus: { label: "Tareas", open: () => openTareas() },
   areas: () => areasWindow.open(),
   view: () => toggleView(),
   home: () => {
@@ -1804,12 +1852,11 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
         if (!on) return;
         if (grimorio.vuela && volarAqui.accion() === "despegar") return void (!volarAqui.hacer("despegar") && (flyUp = true));
         const mv = walker.move();
-        walk.startJump(body, mv.forward !== 0 || mv.right !== 0, pad.isOn("B"));
+        walk.startJump(body, mv.forward !== 0 || mv.right !== 0, corre());
       },
     },
-    // Correr on foot, Acelerar swimming and flying (ui/gear-pad.ts runButton): the same toggle in the three.
-    { ...runButton("suelo"), run: () => refreshPad() },
-    // Flying or running, ◀ ▶ change the gear (x1, x3, x6, x9: gravedad-s3.md, ui/gear-pad.ts); else they are free.
+    // T74 (Berón 2026-12-11): no B «Correr»/«Acelerar»: L and R are the gears everywhere (the first on foot is walking,
+    // in the water swimming; then running / the fast crawl × x1…x9; in the air, the flight's: domain/gears.ts Marchas).
     ...gearMoves((dir) => shiftGear(dir)),
     // T56 (D51: «no entiendo para qué sirve ZR; si quiero dejar de volar simplemente lo cancelo en el grimorio»): no ZR
     // «Al suelo»: she stops flying by cancelling «Volar»; ZR stays free in the air as on her feet.
@@ -1834,20 +1881,27 @@ const volarAqui = {
     return undefined;
   },
 };
-/** Flying or running: one gear up or down (◀ ▶), shown over the moving stick (the same ladder: domain/gears.ts). */
+/** T74: the gears on foot and in the water (the first, her pace), without B (domain/gears.ts `Marchas`). */
+const marchas = new Marchas();
+const medioMarcha = (): MedioMarcha => (body.motion === "agua" ? "agua" : "suelo");
+/** Running (or the fast crawl): a gear above her pace; flying, never (the flight has its own gears). */
+const corre = (): boolean => !vuelo.flying && marchas.corre(medioMarcha());
+/** One gear up or down (◀ ▶), shown over the moving stick. */
 function shiftGear(dir: 1 | -1): void {
   if (vuelo.flying) {
     const was = vuelo.gear;
-    const fast = pad.isOn("B") ? ACCELERATE_X : 1;
-    if (vuelo.shiftGear(dir) !== was) say(`Marcha x${vuelo.gear}: ${(VUELO.flyMs * vuelo.gear * fast).toFixed(0)} m/s${fast > 1 ? " acelerando" : ""}`, 2);
-  } else if (body.motion === "agua") {
-    // Swimming or diving: her own gears (Berón 2026-12-07 18:02), the swim or the fast crawl × the gear.
-    const was = walk.swimGear;
-    if (walk.shiftSwimGear(dir) !== was) say(`Marcha x${walk.swimGear}: ${(SWIM_MS * (pad.isOn("B") ? ACCELERATE_X : 1) * walk.swimGear).toFixed(1).replace(".", ",")} m/s nadando`, 2);
-  } else if (pad.isOn("B")) {
-    const was = walk.gear;
-    if (walk.shiftGear(dir) !== was) say(`Marcha x${walk.gear}: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo`, 2);
-  } else return;
+    if (vuelo.shiftGear(dir) !== was) say(`Marcha x${vuelo.gear}: ${(VUELO.flyMs * vuelo.gear).toFixed(0)} m/s`, 2);
+  } else {
+    const m = medioMarcha();
+    if (!marchas.shift(m, dir)) return;
+    if (m === "agua") {
+      walk.swimGear = marchas.gear("agua");
+      say(`Marcha «${marchas.etiqueta("agua")}»: ${(SWIM_MS * (marchas.corre("agua") ? ACCELERATE_X : 1) * walk.swimGear).toFixed(1).replace(".", ",")} m/s nadando`, 2);
+    } else {
+      walk.gear = marchas.gear("suelo");
+      say(`Marcha «${marchas.etiqueta("suelo")}»${marchas.corre("suelo") ? `: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo` : ""}`, 2);
+    }
+  }
   flyPadKey = "";
   refreshPad();
 }
@@ -1860,7 +1914,7 @@ function shiftGear(dir: 1 | -1): void {
 let flyPadKey = "";
 function refreshPad(): void {
   const flying = vuelo.flying;
-  const k = `${flying}|${aterrizando}|${vuelo.gear}|${pad.isOn("B")}|${walk.gear}|${walk.swimGear}|${body.motion}|${grimorio.vuela}`;
+  const k = `${flying}|${aterrizando}|${vuelo.gear}|${marchas.i.suelo}|${marchas.i.agua}|${body.motion}|${grimorio.vuela}`;
   if (k === flyPadKey) return;
   flyPadKey = k;
   if (flying) {
@@ -1868,7 +1922,7 @@ function refreshPad(): void {
     pad.setButton("X", { letter: "X", ...MANDO_VUELO.X, key: "KeyC" });
     pad.setButton("ZR", undefined);
     pad.enable("X", true);
-    pad.setButton("B", runButton("aire"));
+    pad.setButton("B", undefined);
     showGears(pad, (t) => walker.moveTag(t), vuelo.gear, "vuelo");
   } else {
     flyUp = flyDown = false;
@@ -1876,10 +1930,10 @@ function refreshPad(): void {
     pad.setButton("A", grimorio.vuela ? { letter: "A", ...MANDO_POSADA.A, key: "Space" } : { letter: "A", label: "Saltar", key: "Space" });
     pad.setButton("X", { letter: "X", label: "Trepar", key: "KeyC" });
     pad.setButton("ZR", undefined);
-    pad.setButton("B", runButton(body.motion === "agua" ? "agua" : "suelo"));
-    // Swimming, always its gears (Berón 18:02); running (Correr on), the sprint's; walking, L and R are free.
-    if (body.motion === "agua") showGears(pad, (t) => walker.moveTag(t), walk.swimGear, "nado");
-    else showGears(pad, (t) => walker.moveTag(t), pad.isOn("B") ? walk.gear : undefined, "carrera");
+    pad.setButton("B", undefined);
+    // T74: always the gears, from her pace up.
+    const m = medioMarcha();
+    showMarcha(pad, (t) => walker.moveTag(t), marchas.etiqueta(m), m === "agua" ? "nado" : "paso");
   }
 }
 
@@ -2098,7 +2152,7 @@ function frameFree(dt: number): void {
   }
   const mv = walker.move();
   const before = body;
-  body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
+  body = walk.move(dt, body, { ...mv, yaw, pitch, run: corre(), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
   if (!walk.falling && !walk.climbing && walk.jumpClock < 0) body = easeStep(before, body, dt);
   // (D76, T67: the sea is water again: falling into it she swims, as on the other levels. T62 had cast «Volar» by itself
   // on touching its sea of clouds.)
@@ -2109,7 +2163,7 @@ function frameFly(dt: number): void {
   const mv = walker.move();
   const was = vuelo.at;
   // T54 (D49): touching the floor or the water lands her only when landing («Volar» cancelled; T56, D51: no ZR).
-  const r = vuelo.step(dt, { forward: aterrizando ? 0 : mv.forward, right: aterrizando ? 0 : mv.right, yaw, up: flyUp && !aterrizando, down: flyDown || aterrizando, fast: pad.isOn("B"), posar: aterrizando });
+  const r = vuelo.step(dt, { forward: aterrizando ? 0 : mv.forward, right: aterrizando ? 0 : mv.right, yaw, up: flyUp && !aterrizando, down: flyDown || aterrizando, fast: false, posar: aterrizando });
   if (r.walk) {
     // Touched down: on the top of something (a box, a bed) it is a floor to walk on, as what she climbs.
     if (r.walk.floor) walk.climbed.push({ ...r.walk.floor, area: body.area });
@@ -2238,7 +2292,7 @@ function updateCamera(dt: number): void {
   }
   const free = mode.kind === "libre";
   const moving = mode.kind === "ruta" || walker.move().forward !== 0 || walker.move().right !== 0;
-  const sprinting = free && !vuelo.flying && !walk.jump && moving && pad.isOn("B") && body.motion === "gravedad";
+  const sprinting = free && !vuelo.flying && !walk.jump && moving && corre() && body.motion === "gravedad";
   // Felt as in sanctuary 1: the jump lifts her, the head dips in the crouch and bobs at a sprint, the view widens.
   const { hop, dip, fov: wide } = walk.feel(sprinting);
   const fov = BASE_FOV + wide;
@@ -2414,7 +2468,7 @@ function frame(now: number): void {
       endPost = undefined;
       e();
     }
-  } else if (!duel.visible && !nav.visible && !settingsPanel.visible && !taskBoard.visible && !areasWindow.visible) frameFree(dt);
+  } else if (!duel.visible && !nav.visible && !settingsPanel.visible && !areasWindow.visible) frameFree(dt);
   if (mode.kind === "vuelo" || mode.kind === "mano") avatar.pose("lotus");
   grimorio.frame(dt, body);
   tallaRig.scale.setScalar(grimorio.talla);
@@ -2499,7 +2553,8 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   camera,
   rig,
   tasks,
-  taskBoard,
+  missionsWindow,
+  openTareas,
   areasWindow,
   nav,
   islandChoices,

@@ -328,6 +328,46 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   del repo, un puerto de vite por agente; al fusionar, `CHANGELOG` y plan se resuelven quedándose con ambos lados y una sola
   sección del día.
 
+## Relevo 2026-12-11 06:30 — sesión principal: a mitad del plan del 2026-12-10 (seguir en otra sesión)
+
+**Léelo entero antes de nada.** Plan vivo: [plan-2026-12-10.md](plan-2026-12-10.md) (D36–D58, T46–T58). Antes:
+[plan-2026-12-09b.md](plan-2026-12-09b.md), [plan-2026-12-09.md](plan-2026-12-09.md), [plan-2026-12-08.md](plan-2026-12-08.md),
+todos en 🟩.
+
+- **Fusionado hoy y ayer:** T46 esfera (#111), T47 anaconda (#105), T48 hechizos libres (#106), T49 abeja 1,85 m (#107),
+  T50 centro galáctico (#113), T52 árboles de pared (#114), T54 hechizos de estado (#109), T55 mando de hechizos (#108).
+  Otra sesión de Berón fusionó también #90, #97 y #112 (recorridos PX).
+- **Lanzadas en la sesión anterior, sin terminar al escribir esto** (cada una en su rama; se les pidió subir su avance
+  con commits «WIP …» y abrir su PR al acabar, con su relevo). Mira en GitHub sus PR y ramas:
+  - **T51 `pisos-esfera`**: pisos en esferas transparentes quietas alrededor del agujero negro (banda 540–930 m del eje,
+    35–430 m de alto: `ESFERAS_PISO`, `BANDA_PISOS` en `data/pisos-esfera.ts`) y fuera las alfombras del 3. Pendiente
+    que avisó T52: borrar las reservas de pisos en `MARCO` y las raíces a flote con estaciones (si T57 ya quitó los árboles,
+    sobra); una prueba que cruce sus esferas con `libreDelSistemaSolar` de T50.
+  - **T53 `rotacion-areas`**: clases, gimnasio y yoga en la rotación con aforo; maestros en las construcciones humanas
+    en forma humana; todos a la carrera. Tenía PX-46/PX-47 por correr.
+  - **T56 `hechizos-minimos`**: sin ZR, Talla con selector, fundir hechizos (Rastrear = Eco de orca + Bigotes de morsa…),
+    energía mágica visible.
+  - **T57 `abeja-agujero-negro`**: fuera el panal y los árboles colosales (que se puedan volver a poner), agujero negro
+    mucho mayor que la abeja (~86 m), la abeja nace de él.
+  Si una rama no tiene PR ni avances recientes, el agente se perdió: relánzala con su fila del plan y [agentes.md](agentes.md).
+- **Por lanzar:** **T58 `murales-relieve`** tras T57 (necesita el tamaño final del agujero negro): el sistema solar 3D
+  vuelve a la composición de cada mural de T36/T42 **vista de frente igual, con profundidad (relieve)**, al tamaño de
+  mural, dentro de su esfera transparente que rota y orbita (T50 inventó escenas y las hizo pequeñas: D57 lo corrige).
+- **Esperando a Berón:** ¿vertebrados en el selector de formas?; el Sol mayor que la mitad pedida (T50); estatuas cabeza
+  abajo en la otra cara del suelo (lo resolverá T58 con el relieve de frente); probar T32 en su iPhone (`?prueba`).
+- **Cómo fusionar (lo aprendido):** en el worktree de la rama, `git fetch origin integracion && git merge FETCH_HEAD`;
+  si chocan docs, `python3 tools/fusionar-docs.py Tnn <PR>` (plan y CHANGELOG) y `docs/relevo.md` dejando los dos lados;
+  otros choques, a mano mirando ambos lados; `git grep '^<<<<<<< '` vacío; `npx tsc --noEmit`, `npm run lint:arch`,
+  `npm run check:docs` y `npx vitest run` de lo tocado (la suite entera tarda >10 min con agentes corriendo;
+  `sanctuary-one/application/wildlife.test.ts` agota los 5 s si la máquina va cargada: sola pasa); empujar la fusión y
+  `gh api -X PUT repos/Catravcul/CodeShip/pulls/<n>/merge -f merge_method=merge` (si da 405 «conflicts» justo tras
+  empujar, esperar unos segundos: GitHub recalcula). Luego fila del plan a 🟩 PR #n, línea en el Registro, borrar worktree.
+- **Ojo:** el CI tarda 4–5 h; los recorridos en local con `EXPERIENCIA_SIN_REGISTRO=1 node tools/experiencia/run.mjs
+  PX-nn` tras `npx vite build` (si falta el Chromium de Playwright, enlazar `/usr/bin/google-chrome` en la ruta que pide;
+  `npm install --no-save playwright@1` si no está). Nunca `pkill` amplio: hay servidores de otros agentes. Máximo 4
+  agentes a la vez: con más se agota el límite de uso de Berón (pasó el 2026-12-10 a las 22:30).
+- **Procesos:** ninguno propio; los de los agentes de arriba, en su sesión.
+
 ## Relevo 2026-12-09 22:55 — sesión principal: plan de la tarde hecho (T40–T45)
 
 - **Seguir por aquí (2026-12-10 17:55):** [plan-2026-12-10.md](plan-2026-12-10.md) (D36–D40, T46–T48).

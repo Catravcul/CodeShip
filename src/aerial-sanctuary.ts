@@ -693,7 +693,8 @@ sims.onEnd = () => {
 /** The camera stick's turn round a moving machine's view. */
 let rigTurn = 0;
 const caption = document.createElement("div");
-caption.className = "s3-caption hidden";
+// T71 (D84): a challenge's step is a corner line too (`.hud-aviso`, ui/corner-hud.ts), never a card over the scene.
+caption.className = "s3-caption hud-aviso hidden";
 caption.setAttribute("role", "status");
 root.appendChild(caption);
 /** The board hour now (a new game starts at 9:00; one hour is one real minute). */

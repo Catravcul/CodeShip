@@ -34,3 +34,9 @@ body.in-island-nav .hud-msgs .cab-toast, body.in-tasks .hud-msgs .cab-toast, bod
    the scenes' standing notices (`.hud-aviso`: what a maestro near her says, the bee pupa's stage) are corner words too,
    shown while they are not `.hidden`. */
 .hud-corner .hud-msgs > .hud-aviso:not(.hidden) { display: block; }
+/* T71 (D84): the same notices before a corner takes them (or where none is in sight): words with no background, top
+   left, never a card (ui/mensajes-esquina.test.ts). The maestros' words, a little bluer. */
+.hud-aviso { position: fixed; top: calc(46px + env(safe-area-inset-top)); left: 10px; max-width: min(calc(100vw - 84px), 420px); background: none; border: 0; padding: 0; font: 11px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #fff3c4; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 0 6px #000a; pointer-events: none; z-index: 5; }
+.hud-aviso.hidden { display: none !important; }
+body.in-island-nav .hud-aviso, body.in-tasks .hud-aviso, body.in-areas .hud-aviso, body.in-settings .hud-aviso { display: none !important; }
+.hud-corner .hud-msgs > .hud-aviso.s3-maestro { color: #e8f4ff !important; }

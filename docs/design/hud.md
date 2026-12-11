@@ -50,6 +50,12 @@ tumbado), con filtros encima (Todos, Estado, Mundo, Cuerpo, Elementos), selector
 estado encendidos mientras duran (`ui/spell-pad.ts`; [ux-acciones.md](ux-acciones.md) «El modo hechizos»). La esquina y
 la flecha de arriba no cambian: los hechizos solo ocupan la parte de abajo.
 
+**La energía mágica** (T56, D54: «no la veo y tampoco sé cómo se recarga»): en el modo hechizos, una **barra** sobre los
+filtros («Energía mágica 55 % · llena en 17 s · ×1,6: comer la acelera»; naranja por debajo del 30 % o si el hechizo
+del selector abierto cuesta más de lo que queda); en «mover», el **anillo** del conmutador (5 px, violeta, vivo dos
+veces por segundo). No va en la esquina: se mira donde se lanzan los hechizos. El sistema y el aviso cuando falta:
+[grimorio.md](grimorio.md) §La energía mágica.
+
 Tareas = la jornada; Misiones = la historia (Berón). Dónde se usa:
 
 | Dónde | Misiones | Flecha y haz a |

@@ -183,11 +183,16 @@ export function padLayoutCss(): string {
  * desktop, the two bottom corners, where the sticks were, with the scene free in the middle. Each button is round, 52 px
  * (the pad's are 44: the icon reads better), 8 px apart (more than `PAD_GAP`), in four rows. The filter bar goes above the
  * band, or in the middle above the switch when lying down; a spell's selector grows up from there.
+ *
+ * T56 (D53: fewer spells, 10 today; D54: the magic energy, seen): standing, the band has only the rows its spells need
+ * (`n`), so the filters sit just above them with no hole between; over the filters, the magic energy's bar.
  */
 export const SPELL_BTN = 52;
 export const SPELL_GAP = 8;
 /** The grimorio's switch (action-pad.css `.ap-toggle`): 48 px, 10 px from the bottom, in the middle. */
 export const TOGGLE = { size: 48, bottom: 10 } as const;
+/** T56 (D54): the magic energy's bar, over the filters: its height. */
+export const ENERGIA_H = 20;
 /** A filter's pill: its narrowest, its height and the room between two. */
 export const PILL = { w: 64, h: 44, gap: 4 } as const;
 const STEP = SPELL_BTN + SPELL_GAP;
@@ -219,6 +224,8 @@ export interface SpellLayout {
   readonly slots: readonly SpellSlot[];
   /** The filter bar. */
   readonly bar: Box;
+  /** T56 (D54): the magic energy's bar, just over the filters. */
+  readonly energia: Box;
   /**
    * A spell's selector: as wide as the bar, from `bottom` up to `maxH`; above the bar when there is room for it
    * (`keepsBar`: the filter stays in sight), else in its place.
@@ -243,21 +250,32 @@ const pillsH = (w: number, n: number) => {
   return rows * PILL.h + (rows - 1) * PILL.gap;
 };
 
-/** Where the spells, the filters and the selector go on a `w`×`h` screen (the filters: at most `filtros`, 5 today). */
-export function spellLayout(w: number, h: number, filtros = 5): SpellLayout {
+/**
+ * Where the spells, the filters, the energy and the selector go on a `w`×`h` screen (the filters: at most `filtros`, 5
+ * today; `n`, the spells to place: standing, only the rows they need).
+ */
+export function spellLayout(w: number, h: number, filtros = 5, n = Infinity): SpellLayout {
   const toggle = { x: w / 2, y: h - TOGGLE.bottom - TOGGLE.size / 2, size: TOGGLE.size };
   const rowY = (r: number) => toggle.y - r * STEP;
   const cells: { x: number; y: number }[] = [];
   let bar: Box;
   let kind: SpellLayout["kind"];
+  const free = (c: { x: number; y: number }) => gap({ ...c, size: SPELL_BTN }, toggle) >= SPELL_GAP;
   if (w < h) {
     kind = "banda";
     const cols = Math.min(BAND_COLS, Math.floor((w - 2 * MARGIN + SPELL_GAP) / STEP));
     const gridW = cols * SPELL_BTN + (cols - 1) * SPELL_GAP;
     const x0 = (w - gridW) / 2 + SPELL_BTN / 2;
-    for (let r = 0; r < ROWS; r++) for (let c = 0; c < cols; c++) cells.push({ x: x0 + c * STEP, y: rowY(r) });
+    // T56: only the rows its spells need (at least one; the filters never jump while she plays: `n` changes only when
+    // she learns one).
+    let rows = 1;
+    for (let held = 0; rows <= ROWS; rows++) {
+      for (let c = 0; c < cols; c++) if (free({ x: x0 + c * STEP, y: rowY(rows - 1) })) held++;
+      if (held >= n || rows === ROWS) break;
+    }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push({ x: x0 + c * STEP, y: rowY(r) });
     const bh = pillsH(gridW, filtros);
-    bar = { x: (w - gridW) / 2, y: rowY(ROWS - 1) - SPELL_BTN / 2 - SPELL_GAP - bh, w: gridW, h: bh };
+    bar = { x: (w - gridW) / 2, y: rowY(rows - 1) - SPELL_BTN / 2 - SPELL_GAP - bh, w: gridW, h: bh };
   } else {
     kind = "esquinas";
     const rows = Math.max(1, Math.min(ROWS, Math.floor((toggle.y - SPELL_BTN / 2 - 70) / STEP) + 1));
@@ -274,11 +292,10 @@ export function spellLayout(w: number, h: number, filtros = 5): SpellLayout {
     bar = { x, y: toggle.y - TOGGLE.size / 2 - SPELL_GAP - bh, w: bw, h: bh };
   }
   // Clear of the switch (with the spells' own gap).
-  const slots = cells
-    .filter((c) => gap({ ...c, size: SPELL_BTN }, toggle) >= SPELL_GAP)
-    .map((c, i) => ({ i, x: c.x, y: c.y, size: SPELL_BTN }));
-  const above = bar.y - SPELL_GAP;
+  const slots = cells.filter(free).map((c, i) => ({ i, x: c.x, y: c.y, size: SPELL_BTN }));
+  const energia = { x: bar.x, y: bar.y - PILL.gap - ENERGIA_H, w: bar.w, h: ENERGIA_H };
+  const above = energia.y - SPELL_GAP;
   const keepsBar = above - 70 >= SEL_MIN;
   const bottom = keepsBar ? above : bar.y + bar.h;
-  return { kind, slots, bar, sel: { x: bar.x, w: bar.w, bottom, maxH: Math.max(bar.h, Math.min(bottom - 70, 280)), keepsBar }, toggle };
+  return { kind, slots, bar, energia, sel: { x: bar.x, w: bar.w, bottom, maxH: Math.max(bar.h, Math.min(bottom - 70, 280)), keepsBar }, toggle };
 }

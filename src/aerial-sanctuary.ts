@@ -212,7 +212,13 @@ const HALL_FOG = { near: 1200, far: 4800 } as const;
 const avatar = personFigure("Doménica");
 avatar.root.scale.setScalar(0.92);
 const rig = new THREE.Group();
-rig.add(avatar.root);
+/**
+ * T56 (D52): her size scales from her feet (the rig's origin), not from her pelvis (the figure's root, at its height):
+ * before, small she floated and big she sank into the floor.
+ */
+const tallaRig = new THREE.Group();
+tallaRig.add(avatar.root);
+rig.add(tallaRig);
 scene.add(rig);
 const EYE_M = 1.45;
 
@@ -280,7 +286,7 @@ const walk = new FreeWalk((x, z) => worldAt(x, z), { walk: WALK_MS, swim: SWIM_M
 /**
  * FLYING, the spell «Volar» (T45, T48; Berón 2026-12-10, D40: «vamos a quitar el cambio de gravedad, nos quedamos con
  * un volar más normal y fácil de usar»; docs/design/grimorio.md §Volar; ficción): cast, she takes off; in the air the
- * stick carries her, A held up, X held down, ZR lands her; she lands on whatever floor, top or water she touches. No
+ * stick carries her, A held up, X held down; cancelled (T56, D51: no ZR), she lands on the floor, top or water below. No
  * walls or ceilings to walk on any more. The same walk world (WalkIndex), and the hall's roof to stay under.
  */
 const ROOF: Field = { id: "techo-nave", sign: -1, heightAt: (x, z) => (inHall(x, z) ? ceilingAt(x, z) : undefined) };
@@ -288,7 +294,7 @@ const vuelo = new VueloLibre((p) => mundoVuelo(worldAt(p.x, p.z, p.y), inHall(p.
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 let flyUp = false;
 let flyDown = false;
-/** Landing (the spell «Volar» cancelled in the air, or ZR «Al suelo»): down until she touches a floor or the water. */
+/** Landing (the spell «Volar» cancelled in the air): down until she touches a floor or the water. */
 let aterrizando = false;
 /** Back on her feet where she is (landed, or a route, a gate, a teleport moved her): the flight is over. */
 function endFlight(): void {
@@ -1735,8 +1741,8 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
     { ...runButton("suelo"), run: () => refreshPad() },
     // Flying or running, ◀ ▶ change the gear (x1, x3, x6, x9: gravedad-s3.md, ui/gear-pad.ts); else they are free.
     ...gearMoves((dir) => shiftGear(dir)),
-    // T48 (D40), T54 (D49): flying, ZR «Al suelo» lands her (down until she touches) and «Volar» stays on; on her feet it is free.
-    { letter: "ZR", ...MANDO_VUELO.ZR, key: "KeyF", run: (on) => on && vuelo.flying && volarAqui.hacer("aterrizar") },
+    // T56 (D51: «no entiendo para qué sirve ZR; si quiero dejar de volar simplemente lo cancelo en el grimorio»): no ZR
+    // «Al suelo»: she stops flying by cancelling «Volar»; ZR stays free in the air as on her feet.
   ],
 };
 const pad = GamePad.use(root, "santuario-3", padSetup);
@@ -1776,8 +1782,8 @@ function shiftGear(dir: 1 | -1): void {
   refreshPad();
 }
 /**
- * A, X, B and ZR change in the air (T48, D40; magia/domain/vuelo.ts `MANDO_VUELO`): held, A «Subir» and X «Bajar», ZR
- * «Posarse», and L/R the gear, shown over the moving stick. B is the run toggle everywhere: «Correr» on foot,
+ * A, X and B change in the air (T48, D40; magia/domain/vuelo.ts `MANDO_VUELO`): held, A «Subir» and X «Bajar» (T56,
+ * D51: ZR free, as on foot), and L/R the gear, shown over the moving stick. B is the run toggle everywhere: «Correr» on foot,
  * «Acelerar» swimming and flying (Berón 2026-12-07), lit as it was. On her feet, A «Saltar», X «Trepar», ZR free, and
  * L/R free again unless she runs or swims (the flying gear is kept for the next flight).
  */
@@ -1790,9 +1796,8 @@ function refreshPad(): void {
   if (flying) {
     pad.setButton("A", { letter: "A", ...MANDO_VUELO.A, key: "Space" });
     pad.setButton("X", { letter: "X", ...MANDO_VUELO.X, key: "KeyC" });
-    pad.setButton("ZR", { letter: "ZR", ...MANDO_VUELO.ZR, key: "KeyF" });
+    pad.setButton("ZR", undefined);
     pad.enable("X", true);
-    pad.enable("ZR", !aterrizando);
     pad.setButton("B", runButton("aire"));
     showGears(pad, (t) => walker.moveTag(t), vuelo.gear, "vuelo");
   } else {
@@ -2022,7 +2027,7 @@ function frameFree(dt: number): void {
 /** A frame in the air (T48, aerial-sanctuary/domain/vuelo-libre.ts); landing, straight down until she touches. */
 function frameFly(dt: number): void {
   const mv = walker.move();
-  // T54 (D49): touching the floor or the water lands her only when landing (ZR «Al suelo», or «Volar» cancelled).
+  // T54 (D49): touching the floor or the water lands her only when landing («Volar» cancelled; T56, D51: no ZR).
   const r = vuelo.step(dt, { forward: aterrizando ? 0 : mv.forward, right: aterrizando ? 0 : mv.right, yaw, up: flyUp && !aterrizando, down: flyDown || aterrizando, fast: pad.isOn("B"), posar: aterrizando });
   if (r.walk) {
     // Touched down: on the top of something (a box, a bed) it is a floor to walk on, as what she climbs.
@@ -2198,8 +2203,10 @@ function updateCamera(dt: number): void {
   // Seen from behind the camera rises only a little with the jump, so she is seen to leave the floor (Berón 2026-11-28).
   if (thirdPerson) {
     const d = 3.6 * T;
-    camera.position.set(body.x + Math.sin(yaw) * d * Math.cos(pitch), eye - hop * 0.75 + 0.4 - Math.sin(pitch) * d, body.z + Math.cos(yaw) * d * Math.cos(pitch));
-    camera.lookAt(body.x, eye - hop * 0.75 - 0.2, body.z);
+    // T56 (D52): small (the «Insecto» size, 7 cm) the camera's lift shrinks with her, so that she is still in sight.
+    const k = Math.min(1, T);
+    camera.position.set(body.x + Math.sin(yaw) * d * Math.cos(pitch), eye - hop * 0.75 + 0.4 * k - Math.sin(pitch) * d, body.z + Math.cos(yaw) * d * Math.cos(pitch));
+    camera.lookAt(body.x, eye - hop * 0.75 - 0.2 * k, body.z);
     rig.visible = true;
   } else {
     camera.position.set(body.x, eye, body.z);
@@ -2326,7 +2333,7 @@ function frame(now: number): void {
   } else if (!duel.visible && !nav.visible && !settingsPanel.visible && !taskBoard.visible && !areasWindow.visible && !carpets.window.visible && !hallCarpets.visible) frameFree(dt);
   if (mode.kind === "vuelo" || mode.kind === "mano") avatar.pose("lotus");
   grimorio.frame(dt, body);
-  avatar.root.scale.setScalar(0.92 * grimorio.talla);
+  tallaRig.scale.setScalar(grimorio.talla);
   crowd.update(dt, hour());
   // While the sheet is open only it and the scene show (reglas.md §4.3): the caption only once it closes.
   const cap = mode.kind === "reto" && !duel.visible ? (stage.caption && rigs.readout ? `${stage.caption} · ${rigs.readout}` : stage.caption) : "";
@@ -2481,7 +2488,11 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
       return grimorio.opcionesForma();
     },
     elegirForma: (id: string) => grimorio.elegirForma(id),
-    lanzar: (id: string) => grimorio.lanzar(id),
+    /** T56 (D52, D53): with a choice (a size, an option: «rastrear», "eco"); the size she has chosen. */
+    lanzar: (id: string, opcion?: string) => grimorio.lanzar(id, opcion),
+    get tallaElegida() {
+      return grimorio.tallaElegida;
+    },
     /** T31: learn one (the elementals: what T26's masters teach), what it reveals now, her pace and the elementals in the air. */
     aprender: (id: string) => {
       const r = grimorio.aprender(id);

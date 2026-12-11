@@ -5,8 +5,7 @@
 Todo esto es **ficción** (los humanos del santuario 3 vuelan). Desde T48 (D40) **volar es un vuelo sencillo**, sin cambio
 de gravedad: el hechizo «Volar» del grimorio despega; en el aire el joystick «Moverse» la lleva, **A mantenido sube, X
 mantenido baja**. Desde T54 (D49) es un **hechizo de estado**: sigue activo hasta que se pulsa otra vez en el grimorio;
-tocar el suelo no la posa (vuela a ras) y bajo el agua sigue volando; ZR «Al suelo» la deja andar o nadar con el vuelo
-activo (A «Subir» la vuelve a subir). Todo el detalle (mando, despegue, posarse, por qué A/X): [grimorio.md](grimorio.md) §Volar. Código: `aerial-sanctuary/domain/vuelo-libre.ts`
+tocar el suelo no la posa (vuela a ras) y bajo el agua sigue volando; se deja de volar cancelándolo (T56, D51: sin ZR «Al suelo»). Todo el detalle (mando, despegue, posarse, por qué A/X): [grimorio.md](grimorio.md) §Volar. Código: `aerial-sanctuary/domain/vuelo-libre.ts`
 (`VueloLibre`, `VUELO`, `FLY_GEARS`; pruebas en `vuelo-libre.test.ts`), `magia/domain/vuelo.ts` (`alLanzarVolar`,
 `alPulsarVolar`, `MANDO_VUELO`, `MANDO_POSADA`), y en las escenas `vuelo`, `frameFly`, `endFlight`, `refreshPad` (3) / `refreshFlyPad` (1). Igual en los
 santuarios 1 y 3.
@@ -96,7 +95,7 @@ mantenerse en el agua.
 - **El mismo mundo de caminar**: las colisiones usan el `WalkIndex` de siempre (`worldAt`). Cada sólido es una caja, cada
   suelo una losa fina (se puede volar por debajo); el terreno de la montaña (`grounds`) y **el techo de la nave**
   (`ceilingAt`, un campo de alturas que no se cruza) son campos de alturas (`mundoVuelo`).
-- **Posarse** (solo con `VueloInput.posar`: ZR «Al suelo» o el hechizo cancelado, T54): lo que toca con la cara hacia
+- **Posarse** (solo con `VueloInput.posar`: el hechizo cancelado, T54; T56 quitó ZR «Al suelo»): lo que toca con la cara hacia
   arriba (normal con y > 0,7) la posa: un suelo o el terreno, a andar; la tapa de un sólido, también, y esa tapa pasa a ser
   un suelo (`walk.climbed`, como lo que se trepa). El agua: a nadar. **Sin posar**, lo que mira arriba la sostiene: sus
   pies suben a ello si se hundían en el radio de su cuerpo (`sobre`) y se desliza como contra una pared; en el agua sigue

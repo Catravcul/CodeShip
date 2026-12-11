@@ -49,13 +49,14 @@ export const tamanoAbeja = (a: AbejaMiembro, ahora: number): number => tamanoEn(
 export const vivaAbeja = (a: AbejaMiembro, ahora: number): boolean => vivoEn(miembro(a), ahora, VIDA_ABEJA);
 
 /**
- * D34: HECHICERA DE NIVEL 3. Her level is the sanctuary whose spells she was born knowing: all of sanctuary 3's in the
- * catalogue (the size, flying, the human form, the 17 insects' and the 4 elementals': magia/data/hechizos.ts). A new
- * spell of sanctuary 3 enters her grimorio by itself.
+ * D34: HECHICERA DE NIVEL 3. Her level is the sanctuary whose spells she was born knowing: those of sanctuaries 1 to 3 in
+ * the catalogue (magia/data/hechizos.ts). T56 (D53: «una hechicera puede usar el hechizo en todo su potencial»): she
+ * knows each one whole, every option of it («Rastrear» with the orca's echo and the walrus's whiskers too): today the
+ * 10 spells. A new spell of those sanctuaries enters her grimorio by itself.
  */
 export const NIVEL_ABEJA = 3;
-export const HECHIZOS_ABEJA = HECHIZOS.filter((h) => h.santuario === NIVEL_ABEJA);
-/** Her grimorio as she is born: the whole catalogue, knowing sanctuary 3's (she pays energy and cooldown like anyone). */
+export const HECHIZOS_ABEJA = HECHIZOS.filter((h) => (h.santuario ?? NIVEL_ABEJA) <= NIVEL_ABEJA);
+/** Her grimorio as she is born: the whole catalogue, knowing hers whole (she pays energy and cooldown like anyone). */
 export const grimorioDeAbeja = (): Grimorio => new Grimorio(HECHIZOS, { conocidos: HECHIZOS_ABEJA.map((h) => h.id) });
 
 /**

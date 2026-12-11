@@ -58,7 +58,10 @@ body.has-switch-pad .root-menu .rm-icon[data-pad] { display: none; }
    each side: the gap between them is wide enough from 375 px up); a ring round it is the magic energy left. In the spells
    mode it is violet, says «Mover», and the sticks hide while the spells fill the pad's area (spell-pad.css). */
 .ap-toggle { --en: 1; position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); width: 48px; height: 48px; margin-left: -24px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; color: #fff; border: 2px solid #ffffff40; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #4a4f57cc, #1c1f24cc 70%); box-shadow: 0 0 0 3px #1c1f2488, 0 2px 4px #0005; opacity: 0.8; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
-.ap-toggle::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(#c79cff calc(var(--en) * 360deg), #ffffff22 0); -webkit-mask: radial-gradient(circle, transparent 27px, #000 28px); mask: radial-gradient(circle, transparent 27px, #000 28px); pointer-events: none; }
+/* The magic energy's ring round the switch (T56, D54: «no la veo»: before it was 1 px wide): 5 px, violet as the spells'
+   energy bar, a faint track for what is spent; orange when it runs low (under 30 %). */
+.ap-toggle::before { content: ""; position: absolute; inset: -7px; border-radius: 50%; background: conic-gradient(#c79cff calc(var(--en) * 360deg), #ffffff38 0); -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px)); mask: radial-gradient(circle closest-side, transparent calc(100% - 5px), #000 calc(100% - 4.5px)); pointer-events: none; }
+.ap-toggle.baja::before { background: conic-gradient(#ffa04a calc(var(--en) * 360deg), #ffffff38 0); }
 .ap-toggle.hidden { display: none; }
 .ap-toggle.on { opacity: 0.97; color: #160628; background: radial-gradient(circle at 40% 35%, #e3ccff, #a56cf0 70%); border-color: #e3ccff; }
 .ap-toggle span { font-size: 8px; line-height: 1; margin-top: 1px; }

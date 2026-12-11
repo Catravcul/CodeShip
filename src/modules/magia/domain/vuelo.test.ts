@@ -20,12 +20,10 @@ describe("T54 (D49): volar es un hechizo de estado: se activa al lanzarlo y solo
     expect(alPulsarVolar({ activo: true, volando: true })).toEqual({ hechizo: "cancelar", escena: "aterrizar" });
     expect(alPulsarVolar({ activo: true, volando: false })).toEqual({ hechizo: "cancelar" });
   });
-  it("el mando en el aire: A sube y X baja (mantener), ZR «Al suelo» (sin apagarlo)", () => {
+  it("el mando en el aire: A sube y X baja (mantener); T56 (D51: «no entiendo para qué sirve ZR»): sin ZR, se deja de volar cancelándolo", () => {
     expect(MANDO_VUELO.A).toMatchObject({ label: "Subir", hold: true });
     expect(MANDO_VUELO.X).toMatchObject({ label: "Bajar", hold: true });
-    expect(MANDO_VUELO.ZR).toMatchObject({ label: "Al suelo" });
-    expect(MANDO_VUELO.ZR.aria).toMatch(/sigue activo/);
-    expect(Object.keys(MANDO_VUELO).sort()).toEqual(["A", "X", "ZR"]);
+    expect(Object.keys(MANDO_VUELO).sort()).toEqual(["A", "X"]);
   });
   it("posada o nadando con el vuelo activo, A «Subir» la vuelve a subir (gratis: el hechizo ya está activo)", () => {
     expect(MANDO_POSADA.A).toMatchObject({ label: "Subir", hold: true });

@@ -139,7 +139,7 @@ export class S3Abeja {
       this.abejas = [...this.abejas, { n, nacido: days }];
       const t = troncoDeReposo(colossalTrees(), caraDelPanal(this.plan), this.plan.galleryY, this.plan.cell.beeLength);
       if (t) this.jornada.colocar(n, poseEnPosadero(t));
-      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ha salido de su celda del panal y ha volado a agarrarse a la raíz de un cedro de la pared. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos del santuario 3, y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana, alta como los maestros`, 9);
+      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ha salido de su celda del panal y ha volado a agarrarse a la raíz de un cedro de la pared. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos enteros (con todas sus opciones), y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana, alta como los maestros`, 9);
     }
     const t = performance.now() / 1000;
     const look = this.cellView.update(this.k, t);
@@ -192,7 +192,7 @@ export class S3Abeja {
       `<div class="cm-head"><b>Abeja n.º ${c.a.n} · hechicera de nivel ${NIVEL_ABEJA}</b><small>${esc(etapaAbeja(c.a, this.now).label.split(" (")[0] ?? "")} · ${forma}</small></div>` +
       `<p class="cm-who">Ahora ${esc(c.s.label)}.</p>` +
       `<p class="cm-who">Nació sabiendo todas las tareas del santuario 3 (sus ${STAGED_POSTS.length} puestos: cada día lleva otros) y todos sus hechizos, sin lecciones.</p>` +
-      `<h4 class="ab-h">Su grimorio: los ${HECHIZOS_ABEJA.length} hechizos del santuario 3</h4><ul class="ab-grimorio">${hs}</ul>`;
+      `<h4 class="ab-h">Su grimorio: los ${HECHIZOS_ABEJA.length} hechizos, enteros (todas sus opciones)</h4><ul class="ab-grimorio">${hs}</ul>`;
   }
 
   /** The orange button is the machines' panel's (her card); nothing else to offer. */

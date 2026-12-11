@@ -118,7 +118,7 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
 | B | Correr (sprint); en el agua, **Acelerar** (crol rápido) | Correr; en el agua y volando, **Acelerar** | apagado |
 | A | Saltar; volando (hechizo «Volar», grimorio magnate), **Subir** (mantener), como en el 3 | Saltar; volando (hechizo «Volar», T48: despega al lanzarlo), **Subir** (mantener) | apagado |
 | X | Trepar; volando, **Bajar** | Trepar; volando, **Bajar** (mantener) | apagado |
-| ZR | libre; volando, **Al suelo** (tecla F), como en el 3 | libre; volando, **Al suelo** (tecla F: baja hasta tocar el suelo o el agua y anda o nada con el vuelo activo, A «Subir» la vuelve a subir; T48, D40, T54: [grimorio.md](grimorio.md) §Volar) | apagado |
+| ZR | libre (también volando: T56, D51) | libre (también volando: T56, D51: «no entiendo para qué sirve ZR; si quiero dejar de volar simplemente lo cancelo en el grimorio»; antes, T54, «Al suelo»; se deja de volar pulsando «Volar» otra vez: [grimorio.md](grimorio.md) §Volar) | apagado |
 | L / R | **Marcha − / +** corriendo y nadando (y buceando), teclas `[` `]` | **Marcha − / +** corriendo, nadando y volando | apagados |
 | Y, ZL, ← → | apagados | apagados | apagados |
 | «Hechizos» / «Mover» (entre los joysticks, tecla H; T55) | el modo hechizos: los de los poderosos; con el grimorio magnate, todos | el modo hechizos: se ocultan los joysticks y el área del mando se llena de hechizos (con el magnate, todos) | solo con el grimorio magnate (T45): todos los hechizos |
@@ -183,10 +183,11 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
   pueden ocultar los joysticks y pasar a llenar de botones el área de los mandos; también sirve la idea de tener
   selectores, y quizás se pueden colocar botones de tipo filtro»). Antes (T23, 2026-12-07: «un toggle… en medio de los
   pads, y reemplaza los controles actuales por los botones de hechizos») el grimorio ponía ocho hechizos en los botones
-  de la derecha, con ◀ ▶ para pasar página: con el magnate, 30 hechizos en cuatro páginas.
+  de la derecha, con ◀ ▶ para pasar página: con el magnate, 30 hechizos en cuatro páginas (desde T56, 10).
 
   - **Cómo se cambia de modo**: el mismo botón redondo de 48 px abajo en el centro, entre los joysticks (`.ap-toggle`,
-    tecla **H**), con el anillo de la energía mágica. En «mover» muestra el libro y dice **«Hechizos»**; un toque pasa
+    tecla **H**), con el anillo de la energía mágica (T56: 5 px, violeta, naranja por debajo del 30 %, vivo también en
+    «mover»). En «mover» muestra el libro y dice **«Hechizos»**; un toque pasa
     al modo hechizos y el botón, violeta, muestra un joystick y dice **«Mover»**; otro toque (o H) vuelve. Se eligió
     ese botón y no un gesto (deslizar, mantener) porque ya está donde Berón lo pidió, se ve, dice lo que hará y no se
     dispara sin querer al mover el joystick. Al despegar con «Volar» se vuelve solo a «mover» (abajo).
@@ -200,14 +201,20 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
     escritorio, las **dos esquinas** donde estaban los joysticks (cuatro columnas por lado; tres en un móvil pequeño),
     con la escena libre en el centro: **32 a mano**. Se llenan de abajo arriba (junto a los pulgares y el conmutador),
     cada fila de izquierda a derecha. Si un filtro tiene más de los que caben, el último sitio es **«Más»** (página
-    siguiente). Hoy hay 30 hechizos: tumbado caben todos; de pie, 21 en «Todos» y el resto con «Más» o con un filtro.
+    siguiente). Desde T56 (D53) hay 10 hechizos: caben todos, y de pie la banda tiene **solo las filas que piden sus
+    hechizos** (`spellLayout(w, h, filtros, n)`: 10 son dos filas), con los filtros justo encima, sin hueco.
+  - **La energía mágica** (T56, D54): una barra de 20 px sobre los filtros (`spellLayout().energia`; [grimorio.md](grimorio.md)
+    §La energía mágica): cuánta queda, en cuánto se llena y el ritmo de su cuerpo («comer la acelera»).
   - **Filtros** (`ui/spell-pad-model.ts`, puro con pruebas): una fila de pastillas encima de la banda (tumbado, en el
     centro encima del conmutador): **Todos · Estado · Mundo · Cuerpo · Elementos**. Estado: Talla, Volar y la forma
     (D49, T54: o lo que el grimorio marque `estado`); Mundo: ver y saber (revelar seres, medir el aire, el rumbo: 12);
-    Cuerpo: andar, nadar, trepar y cuidarse (11); Elementos: fuego, agua, aire y tierra. Ningún grupo pasa de 12, así
+    Cuerpo: andar, nadar, trepar y cuidarse (11); Elementos: fuego, agua, aire y tierra (desde T56: Estado 3, Mundo 3,
+    Cuerpo 3, Elementos 1). Ningún grupo pasa de 12, así
     que con un filtro todos los suyos caben en una pantalla. Solo salen los filtros con algún hechizo, y ninguno si todo
     cae en un grupo. Teclas «,» y «.».
-  - **Selectores**: un hechizo con opciones (el **Cambio de forma** de T54: la humana y los 17 insectos de la nave) lleva
+  - **Selectores**: un hechizo con opciones (el **Cambio de forma** de T54: la humana y los 17 insectos de la nave; desde
+    T56 también la **Talla**, sus tallas, y **Rastrear**, **Impulso**, **Cuidar** y el **Elemental**, las opciones que
+    conoce, cada una con su nota: «animales · 30 m», «4,4 m») lleva
     un triangulito; al tocarlo se abre su **selector** en el mando, encima de los filtros (que siguen a la vista; si no
     hay sitio, tumbado en un móvil pequeño, en su lugar), crece hacia arriba hasta 70 px del borde, con su ✕ y Esc, y
     pasa por encima de la flecha de la misión mientras está abierto. Cada forma con los dos colores de su especie, «tu
@@ -215,11 +222,11 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
     (`PadGrimorio.opciones` / `elegir`, que T54 da en `grimorio-jugadora.ts` `pad()`). El selector propio del grimorio
     (`ui/selector-formas.ts`, arriba) sigue para quien lo lance sin el mando (teclado, pruebas).
   - **Al despegar** con «Volar» desde el modo hechizos se vuelve solo a «Mover»: para volar hacen falta el joystick, A
-    «Subir», X «Bajar» y ZR «Al suelo» (T54: Volar ya no se apaga al tocar el suelo). Pulsar «Volar» otra vez (encendido)
-    lo cancela y se queda en hechizos.
+    «Subir» y X «Bajar» (T54: Volar ya no se apaga al tocar el suelo; T56: sin ZR). Pulsar «Volar» otra vez (encendido)
+    lo cancela —así se deja de volar— y se queda en hechizos.
   - **Los de estado** (Talla, Volar, Cambio de forma; D49) llevan un pequeño círculo arriba a la derecha; **encendidos**
     (dorados, con un halo que late, el disco verde con ✓ del grimorio en su icono y `aria-pressed`) mientras duran:
-    crecida, volando (aunque esté posada con ZR), en otra forma («✓ Abeja»), sin la cuenta del enfriamiento
+    con otra talla («✓ Gigante»), volando, en otra forma («✓ Abeja»), sin la cuenta del enfriamiento
     (`PadGrimorio.activo`, T54). Pulsarlos otra vez los apaga (el Cambio de forma: «Humana» en su selector).
   - **Separación**: `ui/pad-layout.test.ts` comprueba de 375 px a 1920 px, de pie y tumbado (también 568×320, 640×360 y
     932×430), que ningún hechizo se solapa con otro (8 px o más de borde a borde, más que los 3,6 de T33), ni con el

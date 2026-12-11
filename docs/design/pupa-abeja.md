@@ -10,7 +10,7 @@
 > puede transformarse en su forma humana pequeña y entrar en las clases y demás pisos, y cumple una jornada; no hace
 > falta que nadie le enseñe a comportarse porque ya nace sabiendo hacer todas las tareas y hechizos del santuario 3».
 > **Sin lecciones** (fuera `data/abeja-lecciones.ts`, el botón «Enseñar a la abeja…» y el maestro que se cernía ante su
-> tronco): al nacer su grimorio tiene **los 24 hechizos del santuario 3** del catálogo y sabe los 13 puestos. **Cumple una
+> tronco): al nacer su grimorio tiene **los 24 hechizos del santuario 3** del catálogo (desde T56, los 10 del catálogo enteros, con todas sus opciones) y sabe los 13 puestos. **Cumple una
 > jornada** como un integrante más: en sus puestos (rotan, D1) y en la clase del aula del campus, **en su forma humana**
 > (1,85 m desde D41, como los maestros; en T44, 1,5 m; con el hechizo de forma humana de los maestros, D7); el resto, como abeja: duerme en su panal, come y
 > descansa en la raíz de su cedro de la pared, vigila, carga y baila. Más abajo, «La hechicera de nivel 3».
@@ -253,7 +253,7 @@ primera lección. Capturas arriba.
 talla humana que ellos, de una sola constante, así que si un día cambia la de los maestros, cambia la suya. Entra y sale
 de sus puestos y del aula igual que antes (vuela delante del piso, lanza el hechizo y entra andando); cabe en todos.
 
-**2026-12-09 (T44)**: la abeja **nace hechicera de nivel 3**: al salir de su celda ya sabe los 24 hechizos del santuario 3
+**2026-12-09 (T44)**: la abeja **nace hechicera de nivel 3**: al salir de su celda ya sabe los 24 hechizos del santuario 3 (desde T56, D53: los 10, enteros)
 y todas sus tareas, así que **nadie le da lecciones** (las quité, con el maestro que se le ponía delante en su tronco).
 **Cumple su jornada** como un integrante más: duerme en su panal, come y descansa agarrada a la raíz de su cedro de la pared, vigila, carga y
 baila como abeja; y en las horas de tareas y en la clase vuela hasta el piso, **lanza el hechizo de forma humana de los

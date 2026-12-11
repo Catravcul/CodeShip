@@ -4,10 +4,13 @@
 // mountain, the elementals are cast (D38: no rule of the sea) and the rock rests on the floor, not through it; «Seis
 // manos» gives her four arms of light, seen, and lets her climb higher (D39). T54 (D49): Volar, Talla and Cambio de
 // forma are state spells: on until tapped again in the grimorio (which marks them ✓); touching the floor does not land
-// her (ZR «Al suelo» does, the spell still on: A «Subir» takes her up again); Cambio de forma opens a selector of forms
+// her (until T56 ZR «Al suelo» did; now only cancelling it); Cambio de forma opens a selector of forms
 // and she takes the bee's with her hair, face and shirt. T55 (D50): the spells mode hides the sticks and fills the pad's
 // area with the spells and their filters; a state spell is lit while it lasts and a tap puts it out; Cambio de forma
-// opens its selector of forms on the pad. Captures in the report.
+// opens its selector of forms on the pad. T56 (D51–D54): no ZR in the air (she stops flying by cancelling «Volar»); Talla
+// opens a selector of sizes; the spells that shared a base are one with a selector («Elemental»: fire, earth…;
+// «Rastrear»: the orca's echo, the walrus's whiskers); the magic energy's bar goes down when she casts and fills again.
+// Captures in the report.
 
 const S = (letter) => `.switch-pad [data-letter="${letter}"]`;
 // T54: a state spell that is on is named «✓ Volar» (the Cambio de forma, «✓ <la forma>»).
@@ -34,13 +37,17 @@ async function capture(j, label, title) {
   j.check(`${title}: ningún botón se solapa con otro`, over.length === 0, over.slice(0, 4).join("; "));
 }
 
-/** To the spells mode (T55: the switch between the sticks) and taps a spell; back to moving if the mode stays. */
-async function cast(j, name) {
+/**
+ * To the spells mode (T55: the switch between the sticks) and taps a spell (T56: and, if it opens a selector, the choice
+ * `opcion`); back to moving if the mode stays.
+ */
+async function cast(j, name, opcion) {
   const p = j.page;
   if (!(await p.evaluate(() => document.body.classList.contains("in-grimorio")))) await j.tap(".ap-toggle", "Hechizos");
   // The filter stays as it was left: «Todos», so that every spell she knows is there.
   if (await p.evaluate(() => !!document.querySelector('.switch-pad .hz-f[data-v="todos"]:not(.on)'))) await j.tap('.switch-pad .hz-f[data-v="todos"]', "Filtro «Todos»");
-  const ok = await j.tap(spell(name), `Hechizo «${name}»`);
+  let ok = await j.tap(spell(name), `Hechizo «${name}»`);
+  if (ok && opcion) ok = await j.tap(`.switch-pad .hz-op[data-v="${opcion}"]`, `${name}: ${opcion}`);
   await p.waitForTimeout(150);
   const said = await p.evaluate(() => document.querySelector(".cab-toast")?.textContent ?? "");
   if (await p.evaluate(() => document.body.classList.contains("in-grimorio"))) await j.tap(".ap-toggle", "Mover");
@@ -95,7 +102,7 @@ export async function hechizos(j) {
   let s = await state(p);
   const air = await pad(p);
   j.check("«Volar» del grimorio la despega sola (unos 2 m) y cierra el grimorio", s.flying && !s.grimorio && s.body.y - y0 > 1.2, `y ${s.body.y.toFixed(2)} (desde ${y0.toFixed(2)}) · grimorio ${s.grimorio}`);
-  j.check("en el aire: A «Subir», X «Bajar» (mantener), ZR «Al suelo», B «Acelerar»", /^Subir/.test(air.A) && /^Bajar/.test(air.X) && /^Al suelo/.test(air.ZR) && /^Acelerar/.test(air.B), JSON.stringify(air));
+  j.check("en el aire: A «Subir», X «Bajar» (mantener), B «Acelerar»; T56 (D51): ZR libre, como en el suelo (sin «Al suelo»)", /^Subir/.test(air.A) && /^Bajar/.test(air.X) && /sin asignar/.test(air.ZR) && /^Acelerar/.test(air.B), JSON.stringify(air));
   const lv = await spellLabel(j, "Volar");
   j.check("T54: «Volar» queda activo (hechizo de estado) y el grimorio lo marca: «✓ Volar», «ACTIVO: púlsalo para cancelarlo»", s.activos.includes("volar") && /«✓ Volar»/.test(lv) && /ACTIVO/.test(lv), lv.slice(0, 90));
   const y1 = s.body.y;
@@ -124,33 +131,33 @@ export async function hechizos(j) {
   // What is under her (the floor, or the top of something she flies over).
   const under = await p.evaluate((b) => window.codeshipS3.grimorio.sueloEn(b.x, b.z, b.y + 0.5), s.body);
   j.check("T54: bajando hasta tocar lo de debajo no se posa sola: sigue volando a ras (el hechizo sigue activo)", s.flying && s.activos.includes("volar") && Math.abs(s.body.y - under) < 0.6, `y ${s.body.y.toFixed(2)} (debajo ${under.toFixed(2)}) · ${s.flying ? "volando" : "posada"}`);
-  await j.tap(S("ZR"), "ZR «Al suelo»");
-  for (let i = 0; i < 40 && (await state(p)).flying; i++) await p.waitForTimeout(400);
-  s = await state(p);
-  const landed = await pad(p);
-  j.check("ZR «Al suelo» la posa (anda) sin apagar el hechizo: A pasa a «Subir»", !s.flying && s.activos.includes("volar") && /^Subir/.test(landed.A), `y ${s.body.y.toFixed(2)} · ${s.body.motion} · ${landed.A} · ${s.activos}`);
-  const yLanded = s.body.y;
-  await j.tap(S("A"), "A «Subir»");
-  await p.waitForTimeout(1500);
-  s = await state(p);
-  j.check("posada con el vuelo activo, A la vuelve a subir (gratis)", s.flying && s.body.y - yLanded > 0.8, `y ${yLanded.toFixed(2)} → ${s.body.y.toFixed(2)}`);
   await cast(j, "Volar");
   for (let i = 0; i < 40 && (await state(p)).flying; i++) await p.waitForTimeout(400);
   s = await state(p);
   const off = await pad(p);
-  j.check("T54: pulsar «Volar» otra vez en el grimorio lo cancela: baja hasta posarse y A vuelve a «Saltar»", !s.flying && !s.activos.includes("volar") && /^Saltar/.test(off.A), `${s.activos} · ${off.A}`);
+  j.check("T54, T56 (D51): pulsar «Volar» otra vez en los hechizos lo cancela (así se deja de volar): baja hasta posarse y A vuelve a «Saltar»", !s.flying && !s.activos.includes("volar") && /^Saltar/.test(off.A), `${s.activos} · ${off.A}`);
 
-  // ── T54: Talla, a state spell too: on until tapped again.
+  // ── T54: Talla, a state spell too: on until cancelled. T56 (D52): it opens a selector of sizes, from insect to colossal.
   await j.setup("recupera la energía", () => window.codeshipS3.grimorio.recargar());
-  await cast(j, "Talla");
+  await j.tap(".ap-toggle", "Hechizos");
+  await j.tap(spell("Talla"), "Hechizo «Talla»");
+  await p.waitForTimeout(300);
+  const tallas = await selector(p);
+  j.check("T56 (D52): «Talla» abre su selector de tallas: Insecto, Humana (la suya, marcada), Gigante y Colosal", tallas.open && tallas.formas.join() === "insecto,humana,gigante,colosal" && tallas.ahora === "humana", JSON.stringify(tallas));
+  await capture(j, "selector-tallas", "El selector de tallas");
+  await j.tap('.switch-pad .hz-op[data-v="gigante"]', "Talla: Gigante");
+  await j.tap(".ap-toggle", "Mover");
   await p.waitForTimeout(2000);
   s = await state(p);
-  const lt = await spellLabel(j, "Talla");
-  j.check("T54: «Talla» la crece (×2,5) y queda activa, marcada en el grimorio", s.talla > 2.4 && s.activos.includes("talla") && /«✓ Talla»/.test(lt), `talla ${s.talla} · ${lt.slice(0, 60)}`);
-  await cast(j, "Talla");
+  const lt = await spellLabel(j, "Gigante");
+  j.check("T54, T56: «Gigante» la crece (4,4 m, ×2,75) y queda activa, marcada en el grimorio («✓ Gigante»)", s.talla > 2.7 && s.activos.includes("talla") && /«✓ Gigante»/.test(lt), `talla ${s.talla} · ${lt.slice(0, 60)}`);
+  await j.tap(".ap-toggle", "Hechizos");
+  await j.tap(spell("Gigante"), "Hechizo «✓ Gigante» (la Talla)");
+  await j.tap('.switch-pad .hz-op[data-v="humana"]', "Talla: Humana (la suya)");
+  await j.tap(".ap-toggle", "Mover");
   await p.waitForTimeout(2000);
   s = await state(p);
-  j.check("pulsarla otra vez la cancela: vuelve a su tamaño", s.talla === 1 && !s.activos.includes("talla"), `talla ${s.talla} · ${s.activos}`);
+  j.check("elegir «Humana» la cancela: vuelve a su tamaño", s.talla === 1 && !s.activos.includes("talla"), `talla ${s.talla} · ${s.activos}`);
 
   // ── T54: Cambio de forma (D49: «al hacerle clic debería servir como un selector, mostrando las formas posibles»).
   await j.setup("aprende el Cambio de forma (lo saben los maestros y la abeja) y recupera la energía; se mira de frente", () => {
@@ -206,7 +213,7 @@ export async function hechizos(j) {
     requestAnimationFrame(watch);
   });
   await p.waitForTimeout(800);
-  const saidRock = await cast(j, "Tierra");
+  const saidRock = await cast(j, "Elemental", "tierra");
   await p.waitForTimeout(2500);
   const rocks = await p.evaluate(() => window.__t48.filter((q) => q.e === "tierra"));
   const rest = rocks.filter((q) => q.fase === "abierto").at(-1);
@@ -217,7 +224,7 @@ export async function hechizos(j) {
   );
   await capture(j, "elemental-en-tierra", "La roca de «Tierra» en el suelo");
   await j.setup("recupera la energía", () => window.codeshipS3.grimorio.recargar());
-  const saidFire = await cast(j, "Fuego");
+  const saidFire = await cast(j, "Elemental", "fuego");
   await p.waitForTimeout(1500);
   const fires = await p.evaluate(() => window.__t48.filter((q) => q.e === "fuego").length);
   j.check("«Fuego» también se lanza en tierra (sin «solo sobre el mar»)", fires > 0 && !/sobre el mar/.test(saidFire), `${fires} fotogramas · ${saidFire.slice(0, 120)}`);
@@ -243,7 +250,7 @@ export async function hechizos(j) {
   let m5 = await modo(p);
   j.check(
     "«Hechizos» oculta los joysticks y los botones del mando y llena su sitio con los hechizos (todos los que conoce, a mano), con sus filtros",
-    m5.on && m5.sticks === 0 && m5.rings === 0 && m5.spells.length >= 6 && m5.filters.includes("estado") && /Mover/.test(m5.toggle),
+    m5.on && m5.sticks === 0 && m5.rings === 0 && m5.spells.length >= 5 && m5.filters.includes("estado") && /Mover/.test(m5.toggle),
     JSON.stringify(m5),
   );
   await capture(j, "modo-hechizos", "El modo «hechizos»");
@@ -267,4 +274,34 @@ export async function hechizos(j) {
   await j.tap(".ap-toggle", "Mover");
   m5 = await modo(p);
   j.check("«Mover» devuelve los joysticks y el mando", !m5.on && m5.sticks >= 2 && m5.rings >= 16, JSON.stringify({ sticks: m5.sticks, rings: m5.rings }));
+
+  // ── T56 (D53): «Rastrear», one spell for those that shared a base: the orca's echo and the walrus's whiskers, each an
+  // option of its selector. D54: the magic energy's bar, over the filters, goes down when she casts and fills again.
+  await j.setup("le enseñan el eco de la orca y los bigotes de la morsa (los ids de antes) y recupera la energía", () => {
+    const g = window.codeshipS3.grimorio;
+    g.aprender("eco-de-orca");
+    g.aprender("bigotes-de-morsa");
+    g.recargar();
+  });
+  await j.tap(".ap-toggle", "Hechizos");
+  await p.waitForTimeout(300);
+  if (await p.evaluate(() => !!document.querySelector('.switch-pad .hz-f[data-v="todos"]:not(.on)'))) await j.tap('.switch-pad .hz-f[data-v="todos"]', "Filtro «Todos»");
+  const ids = (await modo(p)).spells.map((x) => x.id);
+  j.check("T56: los dos son un hechizo, «Rastrear» (ni «Eco de orca» ni «Bigotes de morsa» sueltos)", ids.includes("rastrear") && !ids.includes("eco-de-orca") && !ids.includes("bigotes-de-morsa"), ids.join(", "));
+  const en0 = await p.evaluate(() => ({ t: document.querySelector(".switch-pad .hz-energia")?.textContent ?? "", v: +(document.querySelector(".switch-pad .hz-energia")?.getAttribute("aria-valuenow") ?? -1) }));
+  await j.tap(spell("Rastrear"), "Hechizo «Rastrear»");
+  await p.waitForTimeout(300);
+  const ras = await selector(p);
+  j.check("«Rastrear» abre su selector con su opción de cada especie: el eco (todos, 150 m) y los bigotes (animales, 30 m)", ras.open && ras.formas.join() === "bigotes,eco", JSON.stringify(ras));
+  await capture(j, "selector-rastrear", "El selector de «Rastrear»");
+  await j.tap('.switch-pad .hz-op[data-v="eco"]', "Rastrear: Eco");
+  await p.waitForTimeout(400);
+  const said = await p.evaluate(() => document.querySelector(".cab-toast")?.textContent ?? "");
+  const en1 = await p.evaluate(() => ({ t: document.querySelector(".switch-pad .hz-energia")?.textContent ?? "", v: +(document.querySelector(".switch-pad .hz-energia")?.getAttribute("aria-valuenow") ?? -1), cd: document.querySelector('.switch-pad .hz-btn[data-v="rastrear"] .ap-cd')?.textContent ?? "" }));
+  j.check("lanza «Rastrear · Eco de orca»; la barra de la energía mágica (sobre los filtros) baja un 30 % y su botón se enfría con sus segundos", /Rastrear · Eco de orca/.test(said) && /Energía mágica/.test(en0.t) && en0.v - en1.v >= 25 && +en1.cd > 0, `${said.slice(0, 60)} · ${en0.v} → ${en1.v} % · ${en1.cd} s`);
+  await capture(j, "energia-enfriando", "La energía mágica y «Rastrear» enfriándose");
+  await p.waitForTimeout(3000);
+  const en2 = await p.evaluate(() => ({ t: document.querySelector(".switch-pad .hz-energia")?.textContent ?? "", v: +(document.querySelector(".switch-pad .hz-energia")?.getAttribute("aria-valuenow") ?? -1) }));
+  j.check("la barra se recarga sola y dice en cuánto se llena y que comer la acelera", en2.v > en1.v && /llena en \d+ s/.test(en2.t) && /com/.test(en2.t), `${en1.v} → ${en2.v} % · ${en2.t}`);
+  await j.tap(".ap-toggle", "Mover");
 }

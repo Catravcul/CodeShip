@@ -86,7 +86,9 @@ Berón (D86, D87): cada santuario con su cadena alimenticia, la regla de animale
 el mismo `Ecosystem` (deseos, caza, huida) y `allocate` con su tabla (`S2_POPULATION`, `aerial-sanctuary/data/
 fauna-s2.ts`): diez especies abisales sobre dos productores sin luz (el tapete de bacterias de las fuentes hidrotermales
 y la nieve marina) que comen los que no cazan por el `Forage`. Detalle: [santuario2.md](santuario2.md) §La fauna
-abisal y su cadena alimenticia.
+abisal y su cadena alimenticia. T75: al doble de su tamaño real con el tope de 20 m (antes ×200), con el ajuste
+«Animales por persona» de todos (5: 60 animales) y en los oasis de las fuentes; sus tres reglas, en
+`aerial-sanctuary/data/reglas-s2.test.ts`.
 
 **Pendiente:** cuidar a otros (`tend`), percepción por sentidos y legibilidad, plantas como
 comida contable (el 3 con su bioma); pasar defensas al santuario 3.

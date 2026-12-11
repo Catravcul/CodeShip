@@ -66,7 +66,7 @@ const ROWS: readonly Row[] = [
   {
     key: "animalsPerPerson",
     label: "Animales por persona",
-    help: "Santuario 1: cuántos animales viven en él por cada persona (Cold Sanctuary pone 3), repartidos entre presas, intermedios y depredadores. Más animales piden más al móvil. Se aplica al volver a cargar el juego",
+    help: "Todos los santuarios: cuántos animales viven en cada uno por cada persona (Cold Sanctuary pone 3), repartidos entre presas, intermedios y depredadores. Más animales piden más al móvil. Se aplica al volver a cargar el juego",
     value: (s) => s.animalsPerPerson,
     next: (s) => ANIMALS_PER_PERSON[(ANIMALS_PER_PERSON.indexOf(s.animalsPerPerson) + 1) % ANIMALS_PER_PERSON.length]!,
   },

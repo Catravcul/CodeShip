@@ -350,7 +350,10 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(maestrosPlan(2).puestos.some((p) => MAESTROS.some((m) => m.id === p.def.id))).toBe(false);
     // D86 (T72, 2026-12-11): «los maestros del santuario 2 ~14–17»: 15 acuáticos, abisales, extintos y microscópicos.
     expect(maestrosPlan(2).puestos.map((p) => p.def.id)).toEqual(MAESTROS_S2.map((m) => m.id));
-    expect(MAESTROS_S2.length).toBe(15);
+    // T75 (D94): «deben seguir una temática»: 14, la vida que vence a la muerte (los demás, «Retirado»).
+    expect(MAESTROS_S2.length).toBe(14);
+    for (const id of ["turritopsis", "coscinasterias", "pulpo", "hydra", "tardigrado", "hallucigenia"]) expect(MAESTROS_S2.some((m) => m.id === id), id).toBe(true);
+    for (const id of ["anomalocaris", "opabinia", "paramecio", "xenofioforo", "sifonoforo", "kiwa", "riftia"]) expect(MAESTROS_S2.some((m) => m.id === id), id).toBe(false);
     for (const q of ["dormir", "desayuno", "area", "clase", "comida", "descanso", "cena", "libre"]) expect(JORNADA_MAESTRO.some((t) => t.que === q), q).toBe(true);
     // D34 (2026-12-09) «se supone que ya tenemos un piso de clase»: their classes in the campus's classroom, at human size.
     expect(area("entrenamiento:maestros")).toBeUndefined();

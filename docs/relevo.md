@@ -1250,3 +1250,19 @@ todos en 🟩.
 - **Procesos:** ninguno corriendo.
 - **Ojo:** el primer arranque de vite puede dar 504 «Outdated Optimize Dep» al cargar `aerial-sanctuary.ts`; se
   arregla reiniciando vite. La prueba de `conductas.test.ts` que recorre todas las acciones necesita 30 s.
+
+## Relevo 2026-12-11 — T75 `s2-maestros-tema` (D94, D86, D87)
+
+- **Hecho:** temática de los maestros del 2, «la vida que vence a la muerte» (rehacerse, no envejecer, resistir, vivir
+  siglos, el linaje que no muere): 14 maestros; entran la medusa inmortal, la estrella de mar que se divide, la esponja
+  de vidrio, la almeja de Islandia, el tiburón de Groenlandia y Lamellibrachia; siete retirados con su motivo
+  (`RETIRADOS_S2`, maestros-s2.md §Retirados). Fauna abisal ×2 real con tope de 20 m, K del ajuste «Animales por
+  persona» (5: 60 animales), en los oasis de las fuentes (`OASIS_M`); `reglas-s2.test.ts` activo. Los maestros fijos
+  (esponja, gusano de tubo) no nadan en su tiempo libre (`MaestroDef.fijo`).
+- **Pendiente:** el censo de la fauna del 2 a la vista (como el tablón del 3); `Defensas` de las madres y celo al
+  `Ecosystem` del 2; los maestros duermen a talla gigante en los rellanos (hasta ~57 m): revisar si caben o si duermen
+  a talla humana; mucha fauna pasa el rato huyendo («huye de…»): con el oasis se ven todos, quizá el miedo deba bajar.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary src/modules/fauna src/modules/magia`; en vivo, elegir
+  «marino» y `window.codeshipS3.faunaAbisal.last` / `window.codeshipS3.biome.maestros.last`; la galería
+  `?morfologia=turritopsis` (y `&humano`).
+- **Procesos:** ninguno corriendo.

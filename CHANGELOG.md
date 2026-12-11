@@ -5,6 +5,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El 2: maestros con temática, «la vida que vence a la muerte», y su fauna al doble real (T75, D94, D87)**: 14
+  maestros; entran la medusa inmortal, la estrella de mar que se divide, la esponja de vidrio (11 000 años), la almeja
+  de Islandia (507), el tiburón de Groenlandia (~400) y el gusano de tubo de las filtraciones frías (250), cada uno con
+  su morfología, su forma humana, cinco conductas y una opción de hechizo (Renacer, Mitad, Vidrio, Concha, Siglos,
+  Raíces); retirados con su motivo el anomalocaris, la opabinia, el paramecio, el xenofióforo, el sifonóforo, el
+  cangrejo yeti y Riftia. La fauna abisal, ×2 sobre su tamaño real con tope de 20 m (antes ×200), con el ajuste
+  «Animales por persona» de todos (60 animales) y en los oasis de las fuentes; `reglas-s2.test.ts` activo
+  ([maestros-s2.md](docs/design/maestros-s2.md), [santuario2.md](docs/design/santuario2.md)).
 - **El 2: 15 maestros y su cadena alimenticia abisal, todo al doble (T72, D86, D87)**: once maestros nuevos
   (anomalocaris, opabinia, rotífero, paramecio, xenofióforo, nautilo, sifonóforo, cangrejo yeti, gusano de tubo
   gigante, cangrejo herradura y celacanto), cada uno con su forma de especie, su forma humana con sus rasgos, sus cinco

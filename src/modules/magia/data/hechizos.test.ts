@@ -148,11 +148,11 @@ describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
 describe("T56 (D53): el mínimo de hechizos: los que compartían base, fundidos en uno con su selector", () => {
   it("de 30 a 10: Rastrear (10 opciones), Impulso (6), Cuidar (4) y Elemental (4); los 24 de antes, opciones con su id de antes", () => {
     // D81: más las de los 14 maestros del santuario 1 (4 en Rastrear, 5 en Impulso, 5 en Cuidar), sin id de antes.
-    // T72 (D86): y las de los 15 maestros del santuario 2 (4 en Rastrear, 3 en Impulso, 8 en Cuidar).
-    expect(RASTREAR.opciones).toHaveLength(10 + 4 + 4);
-    expect(IMPULSO.opciones).toHaveLength(6 + 5 + 3);
-    expect(CUIDAR.opciones).toHaveLength(4 + 5 + 8);
-    expect([...RASTREAR.opciones!, ...IMPULSO.opciones!, ...CUIDAR.opciones!].filter((o) => !o.antes)).toHaveLength(14 + 15);
+    // T72 (D86) y T75 (D94): y las de los 14 maestros del santuario 2 (3 en Rastrear, 2 en Impulso, 9 en Cuidar).
+    expect(RASTREAR.opciones).toHaveLength(10 + 4 + 3);
+    expect(IMPULSO.opciones).toHaveLength(6 + 5 + 2);
+    expect(CUIDAR.opciones).toHaveLength(4 + 5 + 9);
+    expect([...RASTREAR.opciones!, ...IMPULSO.opciones!, ...CUIDAR.opciones!].filter((o) => !o.antes)).toHaveLength(14 + 14);
     expect(ELEMENTAL.opciones).toHaveLength(4);
     expect(Object.keys(FUNDIDOS)).toHaveLength(24);
     expect(HECHIZOS.length + Object.keys(FUNDIDOS).length - 4).toBe(30);

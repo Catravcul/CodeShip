@@ -1,6 +1,6 @@
 import { estatura, insectoHumano } from "./insecto-humano";
 import { HALLUCIGENIA, HYDRA, TARDIGRADO } from "./santuario2";
-import { ANOMALOCARIS, CELACANTO, KIWA, LIMULUS, NAUTILO, OPABINIA, PARAMECIO, RIFTIA, ROTIFERO, SIFONOFORO, XENOFIOFORO } from "./santuario2-mas";
+import { ARCTICA, CELACANTO, COSCINASTERIAS, LAMELLIBRACHIA, LIMULUS, MONORHAPHIS, NAUTILO, ROTIFERO, SOMNIOSUS, TURRITOPSIS } from "./santuario2-mas";
 import { PULPO } from "./pulpo";
 import { LADO, supuesto, type Hueso, type Morfologia, type V3 } from "./tipos";
 
@@ -217,37 +217,6 @@ const ojos = (hs: Hueso[], x: number, y: number, z: number, t: number, color = "
   for (const s of LADOS) hs.push(adorno(`ojo-${LADO(s)}`, "cabeza", [s * x, y, z], [t, t, t * 0.7], color, [0, 0, 0], s));
 };
 
-/** EL ANOMALOCARIS: los ojos en pedúnculo, los dos apéndices frontales con espinas bajo la cara y las aletas por los costados y la cola. */
-export const ANOMALOCARIS_HUMANO: Morfologia = aAltura(humana(
-  ANOMALOCARIS, cuerpo(0.34, 3, "cuerpo"),
-  (hs) => {
-    for (const s of LADOS) {
-      hs.push(adorno(`pedunculo-${LADO(s)}`, "cabeza", [s * 0.12, 0.06, 0.1], [0.08, 0.025, 0.025], "cuerpo", [0, 0, 0], s), adorno(`ojo-${LADO(s)}`, `pedunculo-${LADO(s)}`, [s * 0.06, 0, 0], [0.06, 0.06, 0.07], "ojo", [0, 0, 0], s));
-      hs.push(...cadena(`frontal-${LADO(s)}`, "cabeza", [s * 0.05, -0.08, 0.14], [-0.6, 0, s * 0.2], 4, 0.06, 0.035, "frontal", 0.35, s));
-      for (const seg of ["protorax", "mesotorax", "metatorax", "abdomen-0", "abdomen-1", "abdomen-2"]) hs.push(adorno(`aleta-${seg}-${LADO(s)}`, seg, [s * 0.18, 0, 0], [0.1, 0.012, 0.09], "aleta", [0, 0, 0], s));
-    }
-    hs.push(adorno("cono-oral", "cabeza", [0, -0.07, 0.12], [0.08, 0.03, 0.03], "placa"));
-  },
-  { cuerpo: 0xb4563a, placa: 0xe8d0b0, ojo: 0x1a1212, frontal: 0xc8703f, aleta: 0xd88a5c, tarsos: 0xa04a30, ojos: 0x1a1212 },
-  "los ojos en pedúnculo, los dos apéndices frontales con espinas, el cono oral y las aletas por los costados y la espalda",
-), 1.25);
-
-/** LA OPABINIA: cinco ojos en pedúnculo sobre la cabeza, la trompa con su pinza colgando de la cara y aletas por los costados. */
-export const OPABINIA_HUMANA: Morfologia = aAltura(humana(
-  OPABINIA, cuerpo(0.24, 3, "cuerpo", 0.045),
-  (hs) => {
-    const cinco: [string, number, number][] = [["ojo-medio", 0, 0.04], ["ojo-izq-1", -0.05, 0.03], ["ojo-der-1", 0.05, 0.03], ["ojo-izq-2", -0.07, 0], ["ojo-der-2", 0.07, 0]];
-    for (const [id, x, z] of cinco) hs.push(adorno(`pedunculo-${id}`, "cabeza", [x, 0.08, z], [0.015, 0.07, 0.015], "cuerpo"), adorno(id, `pedunculo-${id}`, [0, 0.04, 0], [0.04, 0.04, 0.04], "ojo"));
-    hs.push(...cadena("trompa", "cabeza", [0, -0.04, 0.1], [-0.3, 0, 0], 4, 0.06, 0.025, "cuerpo", 0.2));
-    for (const s of LADOS) {
-      hs.push(adorno(`pinza-${LADO(s)}`, "trompa-3", [s * 0.01, -0.06, 0], [0.012, 0.035, 0.012], "pinza", [0, 0, s * 0.3], s));
-      for (const seg of ["protorax", "mesotorax", "metatorax", "abdomen-0", "abdomen-1", "abdomen-2"]) hs.push(adorno(`aleta-${seg}-${LADO(s)}`, seg, [s * 0.13, 0, 0], [0.07, 0.01, 0.08], "aleta", [0, 0, 0], s));
-    }
-  },
-  { cuerpo: 0x8a9a6a, ojo: 0x101410, pinza: 0x4a3a2a, aleta: 0xa8b888, tarsos: 0x7a8a5a, ojos: 0x101410 },
-  "cinco ojos en pedúnculo sobre la cabeza, la trompa con su pinza en la cara y las aletas por los costados",
-), 1.2);
-
 /** EL ROTÍFERO: la corona de dos ruedas de cilios sobre la cabeza, las dos manchas rojas, los trofos y el pie con espolones en la cola. */
 export const ROTIFERO_HUMANO: Morfologia = aAltura(humana(
   ROTIFERO, cuerpo(0.3, 3, "cuerpo"),
@@ -261,30 +230,6 @@ export const ROTIFERO_HUMANO: Morfologia = aAltura(humana(
   },
   { cuerpo: 0xe8d8c8, cilios: 0xf8f4e8, ojo: 0xc8202a, trofo: 0x8a6a4a, tarsos: 0xd8c8b8, ojos: 0x8a6a4a },
   "la corona de dos ruedas de cilios sobre la cabeza, las dos manchas rojas, los trofos en la boca y el pie con sus espolones",
-), 0.95);
-
-/** EL PARAMECIO: el cuerpo en zapatilla cubierto de cilios, el surco oral y las vacuolas en estrella. */
-export const PARAMECIO_HUMANO: Morfologia = aAltura(humana(
-  PARAMECIO, cuerpo(0.34, 2, "cuerpo"),
-  (hs) => {
-    for (const seg of ["cabeza", "protorax", "mesotorax", "metatorax", "abdomen-0", "abdomen-1"]) for (const s of LADOS) hs.push(adorno(`cilios-${seg}-${LADO(s)}`, seg, [s * 0.16, 0.05, 0], [0.04, 0.015, 0.1], "cilios", [0, 0, s * 0.5], s));
-    hs.push(adorno("surco-oral", "mesotorax", [0.05, -0.06, 0.12], [0.1, 0.03, 0.04], "surco"));
-    hs.push(adorno("vacuola-0", "protorax", [0, 0.1, 0.06], [0.08, 0.02, 0.08], "vacuola"), adorno("vacuola-1", "abdomen-0", [0, 0.08, 0], [0.08, 0.02, 0.08], "vacuola"));
-  },
-  { cuerpo: 0xd8e4c8, cilios: 0xf0f8e8, surco: 0x8aa07a, vacuola: 0xa8d8f0, tarsos: 0xc8d4b8, ojos: 0x8aa07a },
-  "el cuerpo en zapatilla cubierto de cilios, sin ojos, el surco oral y sus vacuolas en estrella",
-), 0.95);
-
-/** EL XENOFIÓFORO: la testa de granos sobre los hombros y la espalda, y los seudópodos que le caen de los brazos. */
-export const XENOFIOFORO_HUMANO: Morfologia = aAltura(humana(
-  XENOFIOFORO, cuerpo(0.4, 2, "plasma"),
-  (hs) => {
-    for (let k = 0; k < 8; k++) hs.push(adorno(`tubo-${k}`, k < 4 ? "mesotorax" : "metatorax", [Math.sin(k * 2.4) * 0.16, 0.12, -0.05 + 0.03 * (k % 3)], [0.08, 0.14, 0.08], k % 2 ? "testa" : "grano", [Math.cos(k * 2.4) * 0.4, 0, Math.sin(k * 2.4) * 0.4]));
-    hs.push(adorno("capucha", "cabeza", [0, 0.1, -0.02], [0.24, 0.08, 0.22], "testa"));
-    for (const s of LADOS) hs.push(...cadena(`seudopodo-${LADO(s)}`, `pata-0-${LADO(s)}-tarso`, [0, -0.1, 0], [0, 0, 0], 3, 0.06, 0.012, "plasma", 0.15, s));
-  },
-  { plasma: 0xe8c8a8, testa: 0xb8a888, grano: 0x9a8a6a, tarsos: 0xd8b898, ojos: 0x9a8a6a },
-  "la testa de granos pegados sobre los hombros y la cabeza, sin ojos, y los seudópodos finos que le caen de las manos",
 ), 0.95);
 
 /** EL NAUTILO: la concha enrollada a la espalda, la capucha sobre la cabeza, los ojos de agujero y los tentáculos bajo la cara. */
@@ -301,41 +246,91 @@ export const NAUTILO_HUMANO: Morfologia = aAltura(humana(
   "la concha de cámaras a la espalda, la capucha sobre la cabeza, los ojos de agujero y los tentáculos bajo la cara",
 ), 1.15);
 
-/** EL SIFONÓFORO: el flotador sobre la cabeza, campanas (nectóforos) por los hombros y tentáculos de pesca por la espalda. */
-export const SIFONOFORO_HUMANO: Morfologia = aAltura(humana(
-  SIFONOFORO, cuerpo(0.26, 3, "tallo", 0.045),
+/** LA MEDUSA INMORTAL: la campana transparente sobre la cabeza como un casco, el estómago rojo que se ve en el pecho y los tentáculos finos que le cuelgan del borde. */
+export const TURRITOPSIS_HUMANA: Morfologia = aAltura(humana(
+  TURRITOPSIS, cuerpo(0.3, 2, "piel", 0.05),
   (hs) => {
-    hs.push(adorno("neumatoforo", "cabeza", [0, 0.1, 0], [0.1, 0.1, 0.1], "luz"));
-    for (const s of LADOS) for (const seg of ["protorax", "mesotorax"]) hs.push(adorno(`nectoforo-${seg}-${LADO(s)}`, seg, [s * 0.16, 0.04, 0], [0.12, 0.1, 0.12], "campana", [0, 0, 0], s));
-    for (let k = 0; k < 3; k++) hs.push(...cadena(`tentaculo-${k}`, `abdomen-${k}`, [0, -0.02, -0.04], [0.6, 0, 0], 3, 0.08, 0.012, "tentaculo", 0.1));
-  },
-  { tallo: 0xf0d0c0, luz: 0xff8a5a, campana: 0xd8f0ff, tentaculo: 0xf8c0b0, tarsos: 0xe0c0b0, ojos: 0xff8a5a },
-  "el flotador de gas sobre la cabeza, las campanas que nadan sobre los hombros, sin ojos, y los tentáculos de pesca por la espalda",
-), 0.95);
-
-/** EL CANGREJO YETI: el caparazón blanco, sin ojos que vean, y los brazos (sus pinzas) cubiertos de pelos con bacterias. */
-export const KIWA_HUMANO: Morfologia = aAltura(humana(
-  KIWA, cuerpo(0.4, 2, "caparazon", 0.07),
-  (hs) => {
-    for (const s of LADOS) {
-      for (const par of [0, 1]) for (const pieza of ["femur", "tibia"]) hs.push(adorno(`setas-${par}-${pieza}-${LADO(s)}`, `pata-${par}-${LADO(s)}-${pieza}`, [0, -0.15, 0.04], [0.12, 0.2, 0.1], "setas", [0, 0, 0], s));
-      hs.push(adorno(`antena-${LADO(s)}`, "cabeza", [s * 0.06, 0.06, 0.1], [0.012, 0.012, 0.2], "caparazon", [-0.5, s * 0.3, 0], s));
+    hs.push(adorno("campana", "cabeza", [0, 0.08, 0], [0.36, 0.26, 0.36], "campana"));
+    hs.push(adorno("estomago", "mesotorax", [0, 0.02, 0.1], [0.14, 0.18, 0.06], "estomago"));
+    for (let k = 0; k < 12; k++) {
+      const a = (2 * Math.PI * k) / 12;
+      hs.push(...cadena(`tentaculo-${k}`, "cabeza", [Math.sin(a) * 0.17, -0.04, Math.cos(a) * 0.17], [0, 0, 0], 4, 0.07, 0.022, "tentaculo", 0.05));
     }
-    ojos(hs, 0.07, 0.04, 0.1, 0.035, "ciego");
+    ojos(hs, 0.05, 0.0, 0.1, 0.025, "bulbo");
   },
-  { caparazon: 0xf0ece0, setas: 0xf8f0c8, ciego: 0xd8d0c0, tarsos: 0xe8e2d0, ojos: 0xd8d0c0 },
-  "el caparazón blanco, los ojos sin pigmento, las antenas y los brazos cubiertos de pelos (las setas donde cultiva sus bacterias)",
+  { piel: 0xd8eef4, campana: 0x9fd4e8, estomago: 0xd8302a, tentaculo: 0xf4b8a8, bulbo: 0xe86a3a, tarsos: 0xc8e0e8, ojos: 0xe86a3a },
+  "la campana transparente como un casco, el estómago rojo que se ve en el pecho y los tentáculos finos colgando del borde (sin ojos: los bulbos del borde, naranjas)",
 ), 0.95);
 
-/** EL GUSANO DE TUBO: el tubo blanco por la espalda y las piernas, el penacho rojo en lugar de pelo, sin boca. */
-export const RIFTIA_HUMANO: Morfologia = aAltura(humana(
-  RIFTIA, cuerpo(0.28, 3, "carne", 0.05),
+/** LA ESTRELLA DE MAR: el disco a la espalda con los brazos que le faltan aún cortos (los que rehace al dividirse), la piel de espinas y una mancha ocular roja en la punta de cada mano. */
+export const COSCINASTERIAS_HUMANA: Morfologia = aAltura(humana(
+  COSCINASTERIAS, cuerpo(0.34, 2, "piel"),
   (hs) => {
-    for (let k = 0; k < 8; k++) hs.push(...cadena(`penacho-${k}`, "cabeza", [-0.08 + 0.023 * k, 0.1, 0], [Math.PI - 0.3 + 0.08 * (k - 3.5), 0, 0], 2, 0.07, 0.03, "penacho", -0.15));
-    for (const seg of ["mesotorax", "metatorax", "abdomen-0", "abdomen-1", "abdomen-2"]) hs.push(adorno(`tubo-${seg}`, seg, [0, 0, -0.06], [0.24, 0.22, 0.08], "tubo"));
+    hs.push(adorno("disco", "mesotorax", [0, 0.04, -0.12], [0.18, 0.18, 0.04], "piel"));
+    // Los tres brazos que vuelven a crecer, cortos, a la espalda (sus otros cuatro son los brazos y las piernas).
+    for (let k = 0; k < 3; k++) hs.push(adorno(`brazo-nuevo-${k}`, "mesotorax", [-0.1 + 0.1 * k, 0.12 - 0.04 * Math.abs(k - 1), -0.14], [0.05, 0.12, 0.04], "piel", [0, 0, (k - 1) * 0.6]));
+    for (const seg of ["protorax", "mesotorax", "metatorax", "abdomen-0"]) for (const s of LADOS) hs.push(adorno(`espinas-${seg}-${LADO(s)}`, seg, [s * 0.15, 0.06, 0.02], [0.03, 0.03, 0.03], "espina", [0, 0, 0], s));
+    for (const s of LADOS) for (const par of [0, 1]) hs.push(adorno(`ocelo-${par}-${LADO(s)}`, `pata-${par}-${LADO(s)}-tarso`, [0, -0.08, 0], [0.025, 0.025, 0.025], "ocelo", [0, 0, 0], s));
+    ojos(hs, 0.06, 0.04, 0.1, 0.03, "ocelo");
+    hs.push(adorno("madreporita", "cabeza", [0.04, 0.1, 0], [0.04, 0.015, 0.04], "mancha"));
+    // Las manchas pardas de su piel crema azulada.
+    for (const [seg, x, y] of [["mesotorax", -0.08, 0.02], ["protorax", 0.09, -0.03], ["abdomen-0", 0.03, 0.04], ["metatorax", -0.05, -0.05]] as const) hs.push(adorno(`mancha-${seg}`, seg, [x, y, 0.12], [0.07, 0.06, 0.01], "parda"));
   },
-  { carne: 0xe8c8b0, penacho: 0xd82a2a, tubo: 0xf4f0e6, tarsos: 0xd8b8a0, ojos: 0xe8c8b0 },
-  "el penacho rojo en lugar de pelo, sin ojos ni boca, y el tubo blanco que le cubre la espalda como una armadura",
+  { piel: 0xd4d8e8, espina: 0xf4f0f8, ocelo: 0xd02a2a, mancha: 0xd8a040, parda: 0x8a6448, tarsos: 0xb8b8c8, ojos: 0xd02a2a },
+  "crema azulada, el disco a la espalda con tres brazos cortos que vuelven a crecer, la piel de espinas, la madreporita naranja en la cabeza y una mancha ocular roja en la punta de cada mano",
+), 0.95);
+
+/** EL TIBURÓN DE GROENLANDIA: gris pardo y macizo, la cabeza roma de tiburón con sus ojos pálidos (y el copépodo colgando), la dorsal y la cola. */
+export const SOMNIOSUS_HUMANO: Morfologia = aAltura(humana(
+  SOMNIOSUS, cuerpo(0.4, 3, "piel", 0.08),
+  (hs) => {
+    ojos(hs, 0.11, 0.03, 0.12, 0.035);
+    for (const s of LADOS) hs.push(adorno(`copepodo-${LADO(s)}`, `ojo-${LADO(s)}`, [0, -0.02, 0.01], [0.01, 0.04, 0.01], "copepodo", [0, 0, 0], s));
+    hs.push(adorno("hocico", "cabeza", [0, 0, 0.14], [0.2, 0.12, 0.08], "piel"));
+    hs.push(adorno("boca", "cabeza", [0, -0.07, 0.12], [0.16, 0.02, 0.04], "boca"));
+    hs.push(adorno("dorsal", "mesotorax", [0, 0.12, -0.1], [0.02, 0.1, 0.1], "piel"), adorno("caudal", "abdomen-2", [0, 0.04, -0.1], [0.02, 0.22, 0.1], "piel", [0.3, 0, 0]));
+    for (const s of LADOS) hs.push(adorno(`branquias-${LADO(s)}`, "protorax", [s * 0.2, 0.02, 0.06], [0.01, 0.08, 0.06], "boca", [0, 0, 0], s));
+  },
+  { piel: 0x5a5a58, ojo: 0x9ab0b8, copepodo: 0xe8e0c0, boca: 0x3a3a38, tarsos: 0x4a4a48, ojos: 0x9ab0b8 },
+  "gris pardo y macizo, la cabeza roma de tiburón con los ojos pálidos (y el copépodo que le cuelga de cada uno), las hendiduras de las branquias, la dorsal y la cola",
+), 0.95);
+
+/** LA ESPONJA DE VIDRIO: la espícula de vidrio como un bastón que le atraviesa la espalda de los pies a encima de la cabeza, el cuerpo poroso y el ósculo en la coronilla. */
+export const MONORHAPHIS_HUMANA: Morfologia = aAltura(humana(
+  MONORHAPHIS, cuerpo(0.36, 2, "esponja"),
+  (hs) => {
+    hs.push(adorno("espicula", "mesotorax", [0, 0.1, -0.12], [0.03, 1.1, 0.03], "vidrio"));
+    hs.push(adorno("osculo", "cabeza", [0, 0.1, 0], [0.1, 0.03, 0.1], "poro"));
+    for (let k = 0; k < 8; k++) hs.push(adorno(`poro-${k}`, k < 4 ? "mesotorax" : "abdomen-0", [(k % 2 ? 1 : -1) * 0.1, -0.04 + 0.04 * (k % 3), 0.1], [0.03, 0.03, 0.01], "poro"));
+  },
+  { esponja: 0xe0d0b0, vidrio: 0xe8f4f0, poro: 0x8a7a5a, tarsos: 0xd0c0a0, ojos: 0x8a7a5a },
+  "el cuerpo poroso color arena, sin ojos, el ósculo en la coronilla y la espícula de vidrio, larga como un bastón, que le atraviesa la espalda",
+), 0.95);
+
+/** LA ALMEJA DE ISLANDIA: las dos valvas oscuras con sus anillos a la espalda y el pecho como una armadura, el pie y los dos sifones bajo la cara. */
+export const ARCTICA_HUMANA: Morfologia = aAltura(humana(
+  ARCTICA, cuerpo(0.36, 2, "carne"),
+  (hs) => {
+    for (const s of LADOS) hs.push(adorno(`valva-${LADO(s)}`, "mesotorax", [s * 0.12, 0.02, -0.04], [0.06, 0.4, 0.34], "concha", [0, 0, s * 0.15], s));
+    for (let i = 0; i < 4; i++) for (const s of LADOS) hs.push(adorno(`anillo-${i}-${LADO(s)}`, `valva-${LADO(s)}`, [s * 0.032, -0.14 + 0.09 * i, 0], [0.006, 0.012, 0.32 - 0.04 * i], "anillo", [0, 0, 0], s));
+    hs.push(adorno("sifon-entrada", "cabeza", [-0.03, -0.06, 0.12], [0.03, 0.03, 0.06], "carne"), adorno("sifon-salida", "cabeza", [0.03, -0.06, 0.12], [0.03, 0.03, 0.06], "carne"));
+    hs.push(adorno("charnela", "cabeza", [0, 0.1, 0], [0.2, 0.05, 0.16], "concha"));
+  },
+  { carne: 0xe8c8a0, concha: 0x3a2a1a, anillo: 0x5a4430, tarsos: 0xd8b890, ojos: 0x3a2a1a },
+  "las dos valvas casi negras, con sus anillos de crecimiento, a los costados como una armadura, sin ojos, la charnela sobre la cabeza y los dos sifones bajo la cara",
+), 0.95);
+
+/** EL GUSANO DE TUBO DE LAS FILTRACIONES FRÍAS: el tubo pardo y fino con sus anillos por la espalda, raíces al final de la cola y el penacho rojo en lugar de pelo. */
+export const LAMELLIBRACHIA_HUMANO: Morfologia = aAltura(humana(
+  LAMELLIBRACHIA, cuerpo(0.26, 3, "carne", 0.05),
+  (hs) => {
+    for (let k = 0; k < 6; k++) hs.push(...cadena(`penacho-${k}`, "cabeza", [-0.06 + 0.024 * k, 0.1, 0], [Math.PI - 0.3 + 0.1 * (k - 2.5), 0, 0], 2, 0.06, 0.025, "penacho", -0.15));
+    for (const seg of ["mesotorax", "metatorax", "abdomen-0", "abdomen-1", "abdomen-2"]) hs.push(adorno(`tubo-${seg}`, seg, [0, 0, -0.06], [0.22, 0.2, 0.08], "tubo"), adorno(`anillo-${seg}`, seg, [0, 0.06, -0.06], [0.24, 0.015, 0.09], "anillo"));
+    // Las raíces del tubo, al final de su cola.
+    for (let k = 0; k < 3; k++) hs.push(adorno(`raiz-${k}`, "abdomen-2", [0, 0, -0.1], [0.012, 0.012, 0.1], "tubo", [0, (k - 1) * 0.6, 0]));
+  },
+  { carne: 0xe8c8b0, penacho: 0xc8222a, tubo: 0xd8cfb8, anillo: 0xb8ae96, tarsos: 0xd8b8a0, ojos: 0xe8c8b0 },
+  "el penacho rojo en lugar de pelo, sin ojos ni boca, el tubo pardo con sus anillos por la espalda como una armadura y las raíces finas al final de la cola",
 ), 0.95);
 
 /** EL CANGREJO HERRADURA: el caparazón de herradura a la espalda, los ojos compuestos a los lados y el telson como cola. */
@@ -371,15 +366,14 @@ export const FORMA_HUMANA_S2: Readonly<Record<string, Morfologia>> = {
   hydra: HYDRA_HUMANA,
   tardigrado: TARDIGRADO_HUMANO,
   hallucigenia: HALLUCIGENIA_HUMANA,
-  anomalocaris: ANOMALOCARIS_HUMANO,
-  opabinia: OPABINIA_HUMANA,
+  turritopsis: TURRITOPSIS_HUMANA,
+  coscinasterias: COSCINASTERIAS_HUMANA,
   rotifero: ROTIFERO_HUMANO,
-  paramecio: PARAMECIO_HUMANO,
-  xenofioforo: XENOFIOFORO_HUMANO,
+  somniosus: SOMNIOSUS_HUMANO,
+  monorhaphis: MONORHAPHIS_HUMANA,
+  arctica: ARCTICA_HUMANA,
+  lamellibrachia: LAMELLIBRACHIA_HUMANO,
   nautilo: NAUTILO_HUMANO,
-  sifonoforo: SIFONOFORO_HUMANO,
-  kiwa: KIWA_HUMANO,
-  riftia: RIFTIA_HUMANO,
   limulus: LIMULUS_HUMANO,
   celacanto: CELACANTO_HUMANO,
 };

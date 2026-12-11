@@ -181,7 +181,7 @@ export const MAESTROS_S1: readonly MaestroS1[] = [
 ];
 
 /**
- * Su tamaño gigante, en su forma de animal (ficción, como el cerdo y sus gallinas ×40: domain/cerdo.ts `ESCALA`): ×40
+ * Su tamaño gigante, en su forma de animal (ficción; el cerdo y sus gallinas van a la escala de la anaconda, D85): ×40
  * su largo real, sin pasar de 24 m (la isla es pequeña) ni bajar de 4 m.
  */
 export const ESCALA_MAESTRO = 40;

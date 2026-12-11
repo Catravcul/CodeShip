@@ -15,6 +15,7 @@
  * Pure: what happens at a moment `k` (0 conceived … 1 born … LIFE.gone out of the nest). Its body is ONE model all along,
  * the morphology library's pig (fauna/data/morfologia/cerdo.ts), scaled to its length at that age.
  */
+import { ESCALA_EMBLEMA } from "./emblema";
 import { advanceCycle, ramp, smooth, stageIn, type EmbryoStage } from "@modules/fauna/domain/globe-embryo";
 import { CERDO_L } from "@modules/fauna/data/morfologia/cerdo";
 
@@ -54,11 +55,11 @@ export const NEXT_MINUTES = 60;
 export const lifeShare = (minutes: number): number => LIFE.gone - 1 + NEXT_MINUTES / Math.max(1e-6, minutes);
 
 /**
- * Its size (ficción, D67: the giant pig): `ESCALA` times a real pig. The real one: ~1,6 m head and body grown up (the
+ * Its size (ficción, D67: the giant pig; D85: at the anaconda's scale, `ESCALA_EMBLEMA`): `ESCALA` times a real pig. The real one: ~1,6 m head and body grown up (the
  * library's `CERDO_L`); a newborn piglet ~1,1–1,5 kg and ~28 cm (`RECIEN_NACIDO_REAL`, Wikipedia, Domestic pig). So
- * here ~11 m at birth and 64 m grown up (36 m at the withers), and its hens 18 m.
+ * here ~28 m at birth and 160 m grown up (90 m at the withers).
  */
-export const ESCALA = 40;
+export const ESCALA = ESCALA_EMBLEMA;
 export const RECIEN_NACIDO_REAL = 0.28;
 export const RECIEN_NACIDO_M = RECIEN_NACIDO_REAL * ESCALA;
 export const ADULTO_M = CERDO_L * ESCALA;

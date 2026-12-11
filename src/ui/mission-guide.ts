@@ -20,7 +20,7 @@ export interface GuideStep {
   readonly state: StepState;
   /** Why it cannot be done now (a lock and these words instead of «Ir»). */
   readonly locked?: string;
-  /** The button's word («Ir» by default; «Volver» for a done step). */
+  /** The button's word («Ir» by default; «Volver» for a done step; "" for none). */
   readonly go?: string;
 }
 
@@ -41,6 +41,11 @@ export interface GuideContent {
   readonly me?: PlanPoint;
   /** More buttons under the list (the microcosm's portal). */
   readonly extra?: readonly { readonly label: string; readonly run: () => void; readonly dark?: boolean }[];
+  /**
+   * T70 (Berón 2026-12-11: «dos modales, una que muestra las misiones y otra que muestra la jornada (tareas)», with a
+   * toggle): the views of this window, as a row of tabs under its title; tapping one runs it (it opens its content here).
+   */
+  readonly vistas?: readonly { readonly label: string; readonly on: boolean; run(): void }[];
   /** «Ir» on step `i`. */
   onGo(i: number): void;
 }
@@ -75,6 +80,8 @@ export class GuideWindow {
         this.close();
         return c.onGo(Number(go.dataset.go));
       }
+      const vista = t.closest<HTMLElement>("[data-vista]");
+      if (vista && this.content) return this.content.vistas?.[Number(vista.dataset.vista)]?.run();
       const ex = t.closest<HTMLElement>("[data-extra]");
       if (ex && this.content) {
         const run = this.content.extra?.[Number(ex.dataset.extra)]?.run;
@@ -99,12 +106,14 @@ export class GuideWindow {
     const me = c.me ? `<circle class="mm-me" cx="${X(c.me.x)}" cy="${X(c.me.z)}" r="${X(4.5 * u)}" stroke-width="${X(1.5 * u)}"/>` : "";
     const rows = c.steps
       .map((s, i) => {
-        const btn = s.locked ? `<span class="mm-lock" title="${esc(s.locked)}">🔒 ${esc(s.locked)}</span>` : `<button data-go="${i}" aria-label="${esc(`${s.go ?? (s.state === "done" ? "Volver" : "Ir")}: ${s.text}`)}">${esc(s.go ?? (s.state === "done" ? "Volver" : "Ir"))}</button>`;
+        // T70: `go: ""` is a step with nothing to go to (free time, a class that comes to her).
+        const btn = s.go === "" && !s.locked ? "" : s.locked ? `<span class="mm-lock" title="${esc(s.locked)}">🔒 ${esc(s.locked)}</span>` : `<button data-go="${i}" aria-label="${esc(`${s.go ?? (s.state === "done" ? "Volver" : "Ir")}: ${s.text}`)}">${esc(s.go ?? (s.state === "done" ? "Volver" : "Ir"))}</button>`;
         return `<li class="${s.state}"><span class="mm-pic" aria-hidden="true">${s.icon}</span><span class="mm-text"><b>${i + 1}.</b> ${esc(s.text)}${s.detail ? ` <em>· ${esc(s.detail)}</em>` : ""}</span>${btn}</li>`;
       })
       .join("");
     const extra = (c.extra ?? []).map((e, i) => `<button class="mm-extra${e.dark ? " dark" : ""}" data-extra="${i}">${esc(e.label)}</button>`).join("");
-    this.el.innerHTML = `<div class="mm-box"><div class="mm-head"><b>${esc(c.title)}</b><button data-close aria-label="Cerrar">✕</button></div><svg viewBox="${X(box.x)} ${X(box.z)} ${X(box.w)} ${X(box.h)}" class="mm-map" style="background:${ground}">${svg}${marks}${me}</svg><ol class="mm-list">${rows}</ol>${extra}</div>`;
+    const vistas = c.vistas?.length ? `<div class="mm-vistas" role="tablist">${c.vistas.map((v, i) => `<button role="tab" data-vista="${i}" aria-selected="${v.on}" class="${v.on ? "on" : ""}">${esc(v.label)}</button>`).join("")}</div>` : "";
+    this.el.innerHTML = `<div class="mm-box"><div class="mm-head"><b>${esc(c.title)}</b><button data-close aria-label="Cerrar">✕</button></div>${vistas}<svg viewBox="${X(box.x)} ${X(box.z)} ${X(box.w)} ${X(box.h)}" class="mm-map" style="background:${ground}">${svg}${marks}${me}</svg><ol class="mm-list">${rows}</ol>${extra}</div>`;
     this.el.classList.remove("hidden");
     if (this.opts.bodyClass) document.body.classList.add(this.opts.bodyClass);
     if (this.opts.window) windowState(this.opts.window, true);

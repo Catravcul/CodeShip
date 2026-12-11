@@ -130,7 +130,7 @@ export class S3Abeja {
     const L = this.plan.cell.beeLength;
     Cine.reproducir({
       id: "abeja-nace",
-      radioM: Math.max(2, L * 1.5),
+      radioM: Math.max(2, L),
       foco: () => {
         if (this.k < BEE_LIFE.landed) return this.cellView.dondeAbeja(this.cineV);
         const u = this.ultimos.find((q) => q.n === this.abejas.length) ?? this.ultimos[this.ultimos.length - 1];

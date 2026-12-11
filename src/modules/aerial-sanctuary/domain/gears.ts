@@ -28,3 +28,40 @@ export type Medium = "suelo" | "agua" | "aire";
 export function runWord(m: Medium): "Correr" | "Acelerar" {
   return m === "suelo" ? "Correr" : "Acelerar";
 }
+
+/**
+ * LAS MARCHAS SIN «ACELERAR» (T70; Berón 2026-12-11: «el botón de acelerar ya no hace falta porque tenemos directamente
+ * los botones de marchas de modo que lo podemos quitar para correr, nadar y volar»). B deja de existir: en tierra y en
+ * el agua la primera marcha es su paso de siempre (andar, nadar) y las siguientes son correr / el crol rápido × x1, x3,
+ * x6, x9; en el aire, las marchas de vuelo de siempre (x1…x9). L y R las cambian siempre (no solo corriendo).
+ */
+export type MedioMarcha = "suelo" | "agua";
+/** Cuántas marchas en tierra y en el agua: la del paso y las cuatro de `GEARS`. */
+export const MARCHAS_N = GEARS.length + 1;
+const PASO: Readonly<Record<MedioMarcha, readonly [string, string]>> = { suelo: ["andar", "correr"], agua: ["nadar", "crol"] };
+
+export class Marchas {
+  /** La marcha (0 el paso; 1…4 correr o el crol × GEARS) en tierra y en el agua. */
+  readonly i: Record<MedioMarcha, number> = { suelo: 0, agua: 0 };
+
+  /** Sube (+1) o baja (−1) una marcha; true si cambió. */
+  shift(m: MedioMarcha, dir: 1 | -1): boolean {
+    const was = this.i[m];
+    this.i[m] = Math.max(0, Math.min(MARCHAS_N - 1, was + dir));
+    return this.i[m] !== was;
+  }
+  /** ¿Corre (o hace el crol rápido)? En el aire, nunca: vuela con sus marchas. */
+  corre(m: Medium): boolean {
+    return m !== "aire" && this.i[m] > 0;
+  }
+  /** El multiplicador de `GEARS` de esa marcha (1 en el paso). */
+  gear(m: MedioMarcha): Gear {
+    const i = this.i[m];
+    return i > 0 ? GEARS[i - 1]! : 1;
+  }
+  /** Lo que dice sobre el joystick: «andar», «correr», «x3»… (en el agua «nadar», «crol», «x3»…). */
+  etiqueta(m: MedioMarcha): string {
+    const i = this.i[m];
+    return i < 2 ? PASO[m][i]! : `x${GEARS[i - 1]}`;
+  }
+}

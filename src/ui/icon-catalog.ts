@@ -45,7 +45,8 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
     meaning: "La lista de tareas",
     usedIn: [
       { where: "Menú de vuelo: tareas", file: "src/adapters/three/flight-view.ts" },
-      { where: "Santuario 3: tareas", file: "src/aerial-sanctuary.ts" },
+      { where: "Santuario 3: Tareas (Misiones | Jornada, T70)", file: "src/aerial-sanctuary.ts" },
+      { where: "Santuario 1: Tareas (Misiones | Jornada, T70)", file: "src/sanctuary-one.ts" },
       { where: "Estación: tareas", file: "src/station-interior.ts" },
       { where: "Ventanas de mapa: volver a la lista", file: "src/ui/map-window.ts" },
       { where: "Lista de tareas: volver", file: "src/ui/task-board.ts" },
@@ -101,7 +102,7 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
   suit: { drawing: "Un traje espacial", meaning: "Trajes y esclusa (EVA)", usedIn: [{ where: "Estación: esclusa", file: "src/station-interior.ts" }] },
   info: { drawing: "Una i en un círculo", meaning: "Algo que mirar o leer", usedIn: [{ where: "Estación: información", file: "src/station-interior.ts" }, { where: "Santuario 1: por qué un poderoso aún no juega", file: "src/s1-poderosos.ts" }] },
   reto: { drawing: "Llaves de código con una chispa", meaning: "Un reto de código a mano (botón naranja)", usedIn: [{ where: "Botón naranja «Reto: …» de todos los niveles (santuarios 1 y 3, naves y estación)", file: "src/ui/interaction.ts" }, { where: "Santuario 1: duelo amistoso con un poderoso", file: "src/s1-poderosos.ts" }] },
-  missions: { drawing: "Una hoja de calendario con un reloj", meaning: "Las misiones (la guía de misiones, docs/design/hud.md)", usedIn: [{ where: "Santuario 1: Misiones", file: "src/sanctuary-one.ts" }, { where: "Santuario 3: Misiones (la iniciación)", file: "src/aerial-sanctuary.ts" }] },
+  missions: { drawing: "Una hoja de calendario con un reloj", meaning: "Las misiones (la guía de misiones, docs/design/hud.md)", usedIn: [] },
   carpet: { drawing: "Una alfombra ondeando con sus flecos y el aire debajo", meaning: "Volar en alfombra desde una estación de alfombras", usedIn: [{ where: "Santuarios 1 y 3: botón naranja (o Y) sobre una estación", file: "src/ui/carpet-stations.ts" }, { where: "Santuario 3: botón naranja «Entrar»/«Salir» en una compuerta de la montaña", file: "src/aerial-sanctuary.ts" }] },
   grimorio: { drawing: "Un libro abierto con una chispa", meaning: "El grimorio: cambiar los botones del mando por los hechizos y volver (T23)", usedIn: [{ where: "Mando de los santuarios 1 y 3: el conmutador entre los joysticks", file: "src/ui/game-pad.ts" }] },
 };

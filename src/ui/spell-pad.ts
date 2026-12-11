@@ -2,7 +2,7 @@ import "./spell-pad.css";
 import { spellIcon } from "./spell-icons";
 import { spellLayout, type SpellLayout, type SpellSlot } from "./pad-layout";
 import { CATALOGOS, corto, cuentaPorCatalogo, delFiltro, grupoDe, paginar, type Catalogo, type Grupo, type PadGrimorio, type PadHechizo, type PadOpcion } from "./spell-pad-model";
-import { entrar, filaArbol, nodoEn, rutaValida, volver } from "./menu-arbol";
+import { entrar, nodoEn, rutaValida, volver } from "./menu-arbol";
 
 const svg = (body: string) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 /** The catalogues' drawings: a switch (state), a globe (the world), a figure (the body), a flame (the elements). */
@@ -25,18 +25,15 @@ const DIGITS = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Dig
  * THE SPELLS MODE (T55, D50): over the pad, with the sticks and their rings hidden (ui/game-pad.ts), the pad's area
  * holds the grimorio (ui/pad-layout.ts `spellLayout`).
  *
- * T66 (D69; Berón 2026-12-11: «los filtros del grimorio deberían caber en una fila… se les puede hacer esferas como los
- * demás hechizos y quitar la opción "todos"… utilizar los menú árbol… debemos mostrar siempre los casilleros de botón en
- * el grimorio así como lo hacemos con los mandos de control»): a TREE MENU (ui/menu-arbol.ts, docs/design/menu-arbol.md).
- * - **The row** (one row of round buttons, sliding sideways if they ever do not fit): at the root, the catalogues
- *   (Estado, Mundo, Cuerpo, Elementos; `CATALOGOS`, an empty one dimmed); inside one, «Volver» + the chosen catalogue,
- *   lit (+ its sub-catalogues, when there are); inside a spell with choices, «Volver» + the catalogue + the spell.
- * - **The slots** (always the same ones for a screen): the chosen catalogue's spells, or the chosen spell's choices
- *   (T54/T56: the forms, the sizes, Rastrear's ways…), each in its slot; the rest show free (dimmed, «sin asignar»), as
- *   the pad's own buttons. At the root every slot is free. More than fit: the last slot is «Más» (the next page).
- * - Each spell: its icon, its short name, its cooldown (a shade that empties round, the seconds) and, a state spell
- *   (Talla, Volar, the form: D49), lit while it is on (a tap puts it out).
- * - Keys: 1–9 and 0, the first ten slots (at the root, the catalogues); «,», Esc or Backspace, «Volver»; «.», «Más».
+ * T66 (D69) made it a TREE MENU (ui/menu-arbol.ts, docs/design/menu-arbol.md) and T70 (Berón 2026-12-11: «los botones
+ * de catálogo… ocupan los mismos slots de los demás hechizos, no tienen un área propia, y lo mismo el botón de
+ * "volver"») put the whole tree in the fixed slots (always the same ones for a screen; the empty ones show free):
+ * - **At the root**, the catalogues (Estado, Mundo, Cuerpo, Elementos; `CATALOGOS`, an empty one dimmed), round.
+ * - **Inside a catalogue**, slot 0 is «Volver» (with its name), then its sub-catalogues (when there are) and its spells.
+ * - **Inside a spell with choices** (Talla, Cambio de forma, Rastrear, Impulso, Cuidar, Elemental), «Volver» and its
+ *   choices; choosing one casts it. More than fit: the last slot is «Más» (the next page; «Volver» stays).
+ * - Each spell: its icon, its short name, its cooldown and, a state spell (D49), lit while it is on.
+ * - Keys: 1–9 and 0, the first ten slots; «,», Esc or Backspace, «Volver»; «.», «Más».
  * The magic energy is no longer here: it is a line of the HUD corner (ui/corner-hud.ts, D71); the switch keeps its ring.
  */
 export class SpellPad {
@@ -113,9 +110,8 @@ export class SpellPad {
     const g = this.g;
     if (!g) return;
     if (what === "cat") {
-      // A catalogue of the row: in (or, the lit one, back to its own spells from a spell's choices).
-      const i = this.ruta.indexOf(v);
-      this.ruta = i >= 0 ? this.ruta.slice(0, i + 1) : entrar(this.ruta, v);
+      // A catalogue (or a sub-catalogue) in its slot: in.
+      this.ruta = entrar(this.ruta, v);
       this.selFor = undefined;
       this.page = 0;
     } else if (what === "volver") {
@@ -154,22 +150,36 @@ export class SpellPad {
     const sel = this.selFor && cat ? all.find((h) => h.id === this.selFor) : undefined;
     const ops = sel ? (g.opciones?.(sel.id) ?? []) : [];
     if (!sel || !ops.length) this.selFor = undefined;
-    // What the slots hold: the spell's choices, the catalogue's spells, or nothing (the root).
-    const list: readonly ({ k: "hechizo"; h: PadHechizo } | { k: "opcion"; o: PadOpcion })[] = this.selFor
+    // T70 (Berón 2026-12-11: «los botones de catálogo… ocupan los mismos slots de los demás hechizos, no tienen un área
+    // propia, y lo mismo el botón de "volver"»): everything goes in the slots. At the root, the catalogues; inside, slot
+    // 0 is «Volver» (with the name of where she is) and then the sub-catalogues and the spells, or the spell's choices.
+    type It = { k: "cat"; c: Catalogo } | { k: "hechizo"; h: PadHechizo } | { k: "opcion"; o: PadOpcion };
+    const list: readonly It[] = this.selFor
       ? ops.map((o) => ({ k: "opcion" as const, o }))
       : cat
-        ? delFiltro(all, cat.id).map((h) => ({ k: "hechizo" as const, h }))
-        : [];
-    const pg = paginar(list, L.slots.length, this.page);
+        ? [...(cat.hijos ?? []).map((c) => ({ k: "cat" as const, c })), ...delFiltro(all, cat.id).map((h) => ({ k: "hechizo" as const, h }))]
+        : CATALOGOS.map((c) => ({ k: "cat" as const, c }));
+    const fijo = cat ? 1 : 0;
+    const pg = paginar(list, L.slots.length - fijo, this.page);
     this.page = pg.page;
     this.pages = pg.pages;
     this.el.dataset.kind = L.kind;
     this.el.dataset.nivel = this.selFor ? "opciones" : cat ? "catalogo" : "raiz";
     const html: string[] = [];
     const items: { hz: string; v: string }[] = [];
-    pg.items.forEach((it, i) => {
+    const cuenta = cuentaPorCatalogo(all);
+    if (cat) {
+      const donde = sel ? (this.nombres.get(sel.id) ?? sel.nombre) : cat.nombre;
+      html.push(`<button class="hz-btn hz-volver" data-hz="volver" data-cat="${cat.id}" style="${pos(L.slots[0]!)}" aria-label="Volver (,): estás en «${esc(donde)}»" title="Volver"><i class="ap-ico">${BACK_ICON}</i><span${corto(donde).length > 8 ? ' class="l"' : ""}>${esc(corto(donde))}</span></button>`);
+      items.push({ hz: "volver", v: "" });
+    }
+    pg.items.forEach((it, j) => {
+      const i = j + fijo;
       const s = L.slots[i]!;
-      if (it.k === "hechizo") {
+      if (it.k === "cat") {
+        html.push(this.catHtml(it.c, cuenta.get(it.c.id) ?? 0, i, s));
+        items.push({ hz: "cat", v: it.c.id });
+      } else if (it.k === "hechizo") {
         html.push(this.slotHtml(it.h, i, s));
         items.push({ hz: "hechizo", v: it.h.id });
       } else {
@@ -177,16 +187,15 @@ export class SpellPad {
         items.push({ hz: "opcion", v: it.o.id });
       }
     });
-    let used = pg.items.length;
+    let used = pg.items.length + fijo;
     if (pg.mas) {
       const s = L.slots[L.slots.length - 1]!;
       html.push(`<button class="hz-btn hz-mas" data-hz="mas" style="${pos(s)}" aria-label="Más: página ${pg.page + 2 > pg.pages ? 1 : pg.page + 2} de ${pg.pages} (.)"><i class="ap-ico">${MORE_ICON}</i><span>Más ${pg.page + 1}/${pg.pages}</span></button>`);
       used = L.slots.length;
     }
-    // T66: every slot is always there; the empty ones show free (as the pad's «sin asignar»).
+    // Every slot is always there; the empty ones show free (as the pad's «sin asignar»).
     for (let i = used; i < L.slots.length; i++) html.push(`<span class="hz-btn hz-libre" style="${pos(L.slots[i]!)}" aria-hidden="true"></span>`);
-    html.push(this.filaHtml(all, cat, sel, L));
-    if (!cat) items.push(...CATALOGOS.map((c) => ({ hz: "cat", v: c.id })));
+    if (!all.length) html.push(`<p class="hz-empty" style="${box(L.bar)}">Grimorio vacío: aún no conoces hechizos</p>`);
     this.items = items;
     this.el.innerHTML = html.join("");
     this.slotEls.clear();
@@ -213,25 +222,10 @@ export class SpellPad {
     return `<button class="hz-btn hz-op${op.actual ? " on" : ""}${op.natural ? " natural" : ""}" data-hz="opcion" data-v="${esc(op.id)}" style="${pos(s)}" aria-pressed="${!!op.actual}" aria-label="${esc(aria)}" title="${esc(`${op.nombre}${nota ? ` · ${nota}` : ""}`)}">${ico}<span${n.length > 8 ? ' class="l"' : ""}>${esc(n)}</span></button>`;
   }
 
-  /** T66: the tree menu's row: the catalogues at the root; inside, «Volver», the path (lit) and what hangs from it. */
-  private filaHtml(all: readonly PadHechizo[], cat: Catalogo | undefined, sel: PadHechizo | undefined, L: SpellLayout): string {
-    const n = cuentaPorCatalogo(all);
-    const esfera = (c: Catalogo, on: boolean, i?: number) => {
-      const k = n.get(c.id) ?? 0;
-      const key = i !== undefined && i < DIGITS.length ? ` (${DIGITS[i]!.slice(5)})` : "";
-      return `<button class="hz-f${on ? " on" : ""}${k ? "" : " vacio"}" data-hz="cat" data-v="${c.id}" aria-pressed="${on}" aria-label="Catálogo «${c.nombre}» (${k}): ${esc(c.titulo)}${key}" title="${esc(c.titulo)}"><i class="ap-ico">${FILTRO_ICON[c.id]}</i><span>${c.nombre}</span></button>`;
-    };
-    const f = filaArbol(CATALOGOS, this.ruta);
-    const parts: string[] = [];
-    if (f.volver) parts.push(`<button class="hz-f hz-volver" data-hz="volver" aria-label="Volver (,)" title="Volver"><i class="ap-ico">${BACK_ICON}</i><span>Volver</span></button>`);
-    if (!cat) f.opciones.forEach((c, i) => parts.push(esfera(c, false, i)));
-    else {
-      for (let i = 0; i < this.ruta.length; i++) parts.push(esfera(nodoEn(CATALOGOS, this.ruta.slice(0, i + 1))!, true));
-      if (sel) parts.push(`<button class="hz-f on hz-f-hechizo" data-hz="volver" aria-label="${esc(`«${this.nombres.get(sel.id) ?? sel.nombre}»: elige una opción (volver: ,)`)}" title="${esc(sel.nombre)}"><i class="ap-ico">${spellIcon(sel.id)}</i><span>${esc(corto(this.nombres.get(sel.id) ?? sel.nombre))}</span></button>`);
-      else for (const c of f.opciones) parts.push(esfera(c, false));
-    }
-    const empty = !all.length ? `<p class="hz-empty">Grimorio vacío: aún no conoces hechizos</p>` : "";
-    return `<div class="hz-bar" role="toolbar" aria-label="Catálogos de hechizos" style="${box(L.bar)}">${parts.join("")}${empty}</div>`;
+  /** T70: a catalogue in its slot, round like the spells (an empty one, dimmed). */
+  private catHtml(c: Catalogo, n: number, i: number, s: SpellSlot): string {
+    const key = i < DIGITS.length ? ` (${DIGITS[i]!.slice(5)})` : "";
+    return `<button class="hz-btn hz-cat${n ? "" : " vacio"}" data-hz="cat" data-v="${c.id}" style="${pos(s)}" aria-label="Catálogo «${c.nombre}» (${n}): ${esc(c.titulo)}${key}" title="${esc(c.titulo)}"><i class="ap-ico">${FILTRO_ICON[c.id]}</i><span${c.nombre.length > 8 ? ' class="l"' : ""}>${c.nombre}</span></button>`;
   }
 
   /** Each spell's cooldown and whether a state spell is on, a few times a second. */

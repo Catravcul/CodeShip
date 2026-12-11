@@ -39,6 +39,7 @@ class CinematicaActiva {
   private a0 = 0;
   private dur = 0;
   private readonly look = { x: 0, y: 0, z: 0 };
+  private readonly pos = { x: 0, y: 0, z: 0 };
   private started = false;
   private el: HTMLElement | undefined;
   private video: HTMLVideoElement | undefined;
@@ -92,19 +93,29 @@ class CinematicaActiva {
     if (this.video) return false;
     const f = ev.foco();
     if (f) {
-      const c = camera.position;
+      // Its own place, kept from frame to frame: the scene puts the camera back on her every frame before this (it used
+      // to ease from there, so the camera never reached a fast or far event: Berón 2026-12-11, the bee's birth).
+      const c = this.pos;
       if (!this.started) {
         this.started = true;
-        this.a0 = anguloDesde(f, c);
+        this.a0 = anguloDesde(f, camera.position);
         Object.assign(this.look, f);
+        // Straight to the event: a cut, as in cinema (easing from her, far away, lost the start of the event).
+        Object.assign(c, poseCine(f, ev.radioM, 0, this.a0));
       }
-      const p = poseCine(f, ev.radioM, this.t, this.a0);
-      const k = 1 - Math.exp(-2.5 * dt);
-      c.set(c.x + (p.x - c.x) * k, c.y + (p.y - c.y) * k, c.z + (p.z - c.z) * k);
-      const kl = 1 - Math.exp(-5 * dt);
+      // T70 (Berón 2026-12-11, the pig's birth: «la cámara parecía tambalear… ¿una pelea por el control de la cámara?»):
+      // the camera never eases from where the scene left it (that was the fight); and the event's own sway (a body that
+      // swims, flaps or bobs) is smoothed out of the point it looks at, so only the slow orbit moves the frame.
+      const kl = 1 - Math.exp(-3 * dt);
       this.look.x += (f.x - this.look.x) * kl;
       this.look.y += (f.y - this.look.y) * kl;
       this.look.z += (f.z - this.look.z) * kl;
+      const p = poseCine(this.look, ev.radioM, this.t, this.a0);
+      const k = 1 - Math.exp(-4 * dt);
+      c.x += (p.x - c.x) * k;
+      c.y += (p.y - c.y) * k;
+      c.z += (p.z - c.z) * k;
+      camera.position.set(c.x, c.y, c.z);
       camera.lookAt(this.look.x, this.look.y, this.look.z);
     }
     if (this.cola < 0 && (ev.fin?.() || this.t >= this.dur)) this.cola = 0;

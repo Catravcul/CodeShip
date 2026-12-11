@@ -185,7 +185,7 @@ export function padLayoutCss(): string {
  * band, or in the middle above the switch when lying down; a spell's selector grows up from there.
  *
  * T56 (D53: fewer spells, 10 today; D54: the magic energy, seen) gave the band only the rows its spells needed and an
- * energy bar over the filters. T63 (D64, D66; Berón 2026-12-11) undid both: the band always has `STAND_ROWS` rows (the
+ * energy bar over the filters. T66 (D69, D71; Berón 2026-12-11) undid both: the band always has `STAND_ROWS` rows (the
  * same structure whatever she knows: the empty slots show free), the filters are one row of spheres (the tree menu,
  * ui/menu-arbol.ts) and the magic energy is a line of the HUD corner (ui/corner-hud.ts).
  */
@@ -194,18 +194,18 @@ export const SPELL_GAP = 8;
 /** The grimorio's switch (action-pad.css `.ap-toggle`): 48 px, 10 px from the bottom, in the middle. */
 export const TOGGLE = { size: 48, bottom: 10 } as const;
 /**
- * T63 (D64; Berón 2026-12-11: «los filtros del grimorio deberían caber en una fila… se les puede hacer esferas como los
+ * T66 (D69; Berón 2026-12-11: «los filtros del grimorio deberían caber en una fila… se les puede hacer esferas como los
  * demás hechizos»): the tree menu's row (ui/menu-arbol.ts): round buttons of 44 px, 6 px apart, in ONE row; when there
  * are more than fit, the row slides sideways (never a second row).
  */
 export const FILA = { size: 44, gap: 6 } as const;
-/** @deprecated T63: the row's spheres (`FILA`); kept for the size of a sphere. */
+/** @deprecated T66: the row's spheres (`FILA`); kept for the size of a sphere. */
 export const PILL = { w: FILA.size, h: FILA.size, gap: FILA.gap } as const;
 const STEP = SPELL_BTN + SPELL_GAP;
 const MARGIN = 8;
 const ROWS = 4;
 /**
- * T63 (D64: «debemos mostrar siempre los casilleros de botón en el grimorio así como lo hacemos con los mandos… así el
+ * T66 (D69: «debemos mostrar siempre los casilleros de botón en el grimorio así como lo hacemos con los mandos… así el
  * grimorio siempre muestra la misma estructura y solo cambian las asignaciones»): standing, the band always has these
  * rows, whatever she knows; the empty slots show as free ones (like the pad's «sin asignar»).
  */
@@ -231,7 +231,7 @@ export interface Box {
 }
 export interface SpellLayout {
   readonly kind: "banda" | "esquinas";
-  /** The fixed slots (always the same for a screen: T63). */
+  /** The fixed slots (always the same for a screen: T66). */
   readonly slots: readonly SpellSlot[];
   /** The tree menu's row (one row of spheres). */
   readonly bar: Box;
@@ -241,12 +241,12 @@ export interface SpellLayout {
 
 /** How many spheres of the row are seen at once in a box `w` wide (the rest, sliding). */
 export const spheresSeen = (w: number): number => Math.max(0, Math.floor((w + FILA.gap) / (FILA.size + FILA.gap)));
-/** @deprecated T63: one row always; true when `n` spheres are all seen without sliding. */
+/** @deprecated T66: one row always; true when `n` spheres are all seen without sliding. */
 export function pillsFit(b: { w: number; h: number }, n: number): boolean {
   return b.h + 0.01 >= FILA.size && spheresSeen(b.w) >= n;
 }
 
-/** Where the slots, the tree menu's row and the switch go on a `w`×`h` screen (the same whatever she knows: T63). */
+/** Where the slots, the tree menu's row and the switch go on a `w`×`h` screen (the same whatever she knows: T66). */
 export function spellLayout(w: number, h: number): SpellLayout {
   const toggle = { x: w / 2, y: h - TOGGLE.bottom - TOGGLE.size / 2, size: TOGGLE.size };
   const rowY = (r: number) => toggle.y - r * STEP;

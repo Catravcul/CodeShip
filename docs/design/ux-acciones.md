@@ -205,10 +205,10 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
     hechizos** (`spellLayout(w, h, filtros, n)`: 10 son dos filas), con los filtros justo encima, sin hueco.
   - **La energía mágica** (T56, D54): una barra de 20 px sobre los filtros (`spellLayout().energia`; [grimorio.md](grimorio.md)
     §La energía mágica): cuánta queda, en cuánto se llena y el ritmo de su cuerpo («comer la acelera»).
-  - **T63 (D64): menú árbol** ([menu-arbol.md](menu-arbol.md)): los filtros de abajo pasaron a ser **catálogos**
+  - **T66 (D69): menú árbol** ([menu-arbol.md](menu-arbol.md)): los filtros de abajo pasaron a ser **catálogos**
     redondos en una sola fila, sin «Todos»; cada uno oculta los demás, muestra «Volver» y pone sus hechizos en los
     casilleros, que son **fijos** (de pie, 2 filas: 10 a 375–390 px; los vacíos atenuados, «sin asignar»); las opciones
-    de un hechizo (lo que era el selector) también van en los casilleros. La barra de energía pasó a la esquina (D66).
+    de un hechizo (lo que era el selector) también van en los casilleros. La barra de energía pasó a la esquina (D71).
     Lo que sigue es el diseño de T55–T56, ya sustituido en esos puntos.
   - **Filtros** (`ui/spell-pad-model.ts`, puro con pruebas): una fila de pastillas encima de la banda (tumbado, en el
     centro encima del conmutador): **Todos · Estado · Mundo · Cuerpo · Elementos**. Estado: Talla, Volar y la forma

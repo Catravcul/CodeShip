@@ -27,7 +27,7 @@ body.in-grimorio .vstick:not(.cam-stick > .vstick), body.in-grimorio .zg-pad { d
 .hz-btn.open { border-color: #fff; box-shadow: 0 0 0 3px #ffffff66, 0 2px 5px #0006; }
 .hz-mas { color: #fff; background: radial-gradient(circle at 40% 35%, #4a4f57e6, #1c1f24e6 70%); border-color: #ffffff60; }
 
-/* T63 (D64): the empty slots, always there (the same structure whatever she knows), dimmed as the pad's «sin asignar». */
+/* T66 (D69): the empty slots, always there (the same structure whatever she knows), dimmed as the pad's «sin asignar». */
 .hz-libre { opacity: 0.3; background: radial-gradient(circle at 40% 35%, #3a2a55cc, #1a1028cc 70%); border-style: dashed; pointer-events: none; box-shadow: none; }
 /* A choice of a spell (a form, a size…) in its slot: lit when it is the one she has. */
 .hz-op.on { opacity: 1; color: #1b0830; background: radial-gradient(circle at 40% 35%, #fff4c2, #ffc94a 72%); border-color: #fff8dc; }
@@ -35,7 +35,7 @@ body.in-grimorio .vstick:not(.cam-stick > .vstick), body.in-grimorio .zg-pad { d
 .hz-op.natural { border-color: #9fe8ff; }
 .hz-sw { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #ffffffaa; }
 
-/* T63 (D64): the tree menu's row (ui/menu-arbol.ts): round buttons like the spells, in ONE row; more than fit, it slides. */
+/* T66 (D69): the tree menu's row (ui/menu-arbol.ts): round buttons like the spells, in ONE row; more than fit, it slides. */
 .hz-bar { position: absolute; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; pointer-events: auto; touch-action: pan-x; }
 .hz-bar::-webkit-scrollbar { display: none; }
 .hz-f { flex: none; width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; font: 600 8px/1 system-ui, sans-serif; letter-spacing: -0.02em; color: #f4ecff; background: radial-gradient(circle at 40% 35%, #4a3470e6, #1c1228e6 70%); border: 1.5px solid #c79cff99; border-radius: 50%; pointer-events: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; box-shadow: 0 1px 4px #0006; }

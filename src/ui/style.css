@@ -444,7 +444,7 @@ body .cam-stick.on > .vstick { display: block !important; position: relative; bo
 .vstick > .cam-zoom button:active { opacity: 1; transform: scale(0.92); }
 .vstick > span { top: auto; bottom: -18px; }
 
-/* T63 (D65; Berón 2026-12-11: «los mensajes se deben mostrar igual que el status… son letras sin fondo»): every notice,
+/* T66 (D70; Berón 2026-12-11: «los mensajes se deben mostrar igual que el status… son letras sin fondo»): every notice,
    also where there is no HUD corner (cockpits, EVA, bay), is words with no background; in the corner, corner-hud.css. */
 .toast, .cab-toast, .bay-toast, .eva-toast, .radio-toast, .ml-toast { background: none !important; border: 0 !important; box-shadow: none !important; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 0 8px #000c; }
 .ml-toast { color: #fff3c4 !important; }

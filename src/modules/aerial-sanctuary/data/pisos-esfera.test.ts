@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TOWERS } from "@modules/sanctuary-one/data/site";
-import { ESFERAS_PISO, bordeCristal, burbujaPiso, centroEsfera, cubierta, ladoHaciaCentro, radioCubierta, radioPara, rellano, sueloEsfera } from "./pisos-esfera";
+import { ESFERAS_PISO, burbujaPiso, centroEsfera, cubierta, ladoHaciaCentro, radioCubierta, radioPara, rellano, sueloEsfera } from "./pisos-esfera";
 import { dentro } from "../domain/vuelo-esferas";
 
 describe("los pisos en esferas de cristal alrededor del centro (D43, D48)", () => {
@@ -38,12 +38,15 @@ describe("los pisos en esferas de cristal alrededor del centro (D43, D48)", () =
     for (const q of strips) expect(Math.hypot((q.x0 + q.x1) / 2 - c.x, (q.z0 + q.z1) / 2 - c.z)).toBeLessThan(radioCubierta(b, y));
     expect(strips.some((q) => q.x0 < c.x && q.x1 > c.x && q.z0 < c.z && q.z1 > c.z)).toBe(false);
     expect(strips.some((q) => l.x >= q.x0 && l.x <= q.x1 && l.z >= q.z0 && l.z <= q.z1)).toBe(true);
-    // The rim: none in front of the door, all round the rest.
-    const rim = bordeCristal(b, y);
+    // D59, D60: no rim of glass; the glass floor covers the whole round at its height, to a hand past the skin (no gap
+    // of air at its edge: off it, into the water).
     const R = radioCubierta(b, y);
-    const atDoor = { x: c.x + b.puerta.out.x * R, z: c.z + b.puerta.out.z * R };
-    expect(rim.some((q) => atDoor.x > q.x0 - 1 && atDoor.x < q.x1 + 1 && atDoor.z > q.z0 - 1 && atDoor.z < q.z1 + 1)).toBe(false);
-    const atBack = { x: c.x - b.puerta.out.x * R, z: c.z - b.puerta.out.z * R };
-    expect(rim.some((q) => atBack.x > q.x0 - 1 && atBack.x < q.x1 + 1 && atBack.z > q.z0 - 1 && atBack.z < q.z1 + 1)).toBe(true);
+    for (let a = 0; a < 2 * Math.PI; a += 0.05)
+      for (const k of [0.3, 0.6, 0.9, 0.999]) {
+        const p = { x: c.x + Math.cos(a) * R * k, z: c.z + Math.sin(a) * R * k };
+        if (p.x > hole.x0 && p.x < hole.x1 && p.z > hole.z0 && p.z < hole.z1) continue;
+        expect(strips.some((q) => p.x >= q.x0 && p.x <= q.x1 && p.z >= q.z0 && p.z <= q.z1), `${a.toFixed(2)} ${k}`).toBe(true);
+      }
+    for (const q of strips) for (const [x, z] of [[q.x0, q.z0], [q.x1, q.z1], [q.x0, q.z1], [q.x1, q.z0]] as const) expect(Math.hypot(x - c.x, z - c.z)).toBeLessThan(R + 6);
   });
 });

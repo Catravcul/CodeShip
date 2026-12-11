@@ -26,11 +26,11 @@ describe("los hechizos del mando por grupos (T55, D50: «botones de tipo filtro�
     for (const [g, c] of n) expect(c, g).toBeLessThanOrEqual(12);
     expect(n.get("estado")).toBe(3);
     expect(n.get("elementos")).toBe(1);
-    // T63: cada catálogo cabe en los 10 casilleros de pie sin «Más».
+    // T66: cada catálogo cabe en los 10 casilleros de pie sin «Más».
     for (const c of CATALOGOS) expect(pagina(HECHIZOS, c.id, 10, 0).mas, c.id).toBe(false);
   });
 
-  it("T63 (D64): sin «Todos»; los cuatro catálogos siempre, cada uno con cuántos tiene", () => {
+  it("T66 (D69): sin «Todos»; los cuatro catálogos siempre, cada uno con cuántos tiene", () => {
     expect(CATALOGOS.map((c) => c.id)).toEqual(["estado", "mundo", "cuerpo", "elementos"]);
     expect([...cuentaPorCatalogo([]).values()]).toEqual([0, 0, 0, 0]);
     const n = cuentaPorCatalogo([h("talla", "talla"), h("fuego", "elemental")]);
@@ -70,7 +70,7 @@ describe("T56 (D54): la barra de la energía mágica, en palabras", () => {
   });
 });
 
-describe("T63 (D64): el menú árbol (ui/menu-arbol.ts)", () => {
+describe("T66 (D69): el menú árbol (ui/menu-arbol.ts)", () => {
   const arbol = [{ id: "a", hijos: [{ id: "a1" }, { id: "a2", hijos: [{ id: "x" }] }] }, { id: "b" }];
   it("en la raíz muestra sus opciones; dentro, «Volver», la elegida y sus subopciones (las demás se ocultan)", () => {
     expect(filaArbol(arbol, [])).toEqual({ volver: false, actual: undefined, opciones: arbol });

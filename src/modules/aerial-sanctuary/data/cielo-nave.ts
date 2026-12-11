@@ -51,8 +51,11 @@ export const SKY = {
 export const DOME = {
   /** The island's middle, as the murals' (data/muros-nave.ts MURAL_EYE). */
   eye: MURAL_EYE,
-  /** The chart's edge (on the sphere, D36: 178 m over the lake): past it, down to the lake, plain space. */
-  thetaMaxDeg: 80,
+  /**
+   * The chart's edge: the equator (D63, T59: the Milky Way wraps the whole sphere; it was 80°, 178 m over the lake, with
+   * plain space under it), where it meets its mirror, the lower half's (`domePointAbajo`).
+   */
+  thetaMaxDeg: 90,
 } as const;
 
 /** Where a world point of the sky falls on the chart (|p| ≤ 1 over the hall's sky). */
@@ -63,6 +66,17 @@ export function domePoint(p: { x: number; y: number; z: number }): ChartPoint {
   if (h < 1e-9) return { x: 0, y: 0 };
   const r = Math.atan2(h, p.y - DOME.eye.y) / ((DOME.thetaMaxDeg * Math.PI) / 180);
   return { x: (dx / h) * r, y: (dz / h) * r };
+}
+
+/**
+ * THE MILKY WAY ROUND THE WHOLE SPHERE (D63, Berón 2026-12-11: «la vía láctea debe llegar hasta el otro extremo para que
+ * envuelva a toda la esfera, o puedes crear otra vía espacial en el otro extremo para que sus anillos se unan»). The
+ * lower half shows the same galaxy seen from its other side, its south pole (real: from the south galactic pole its
+ * arms turn the other way): a point under the lake falls where its mirror over it does (through the lake's plane), so
+ * the two charts meet edge to edge on the equator and their arms run on from one half into the other.
+ */
+export function domePointAbajo(p: { x: number; y: number; z: number }): ChartPoint {
+  return domePoint({ x: p.x, y: 2 * DOME.eye.y - p.y, z: p.z });
 }
 
 /** A point on the chart (x east, y north), or of the galaxy in light-years. */
@@ -115,11 +129,11 @@ export const SGR_A = {
 } as const;
 
 /**
- * The galaxy on the upper chart (nuestro): its rim this far from the apex, degrees (the faces' foot is at ~73° to ~79°);
- * turned this much (counter-clockwise on the chart, a turn and no mirror) so that the Sun's place, on the north face,
+ * The galaxy on the upper chart (nuestro): its rim this far from the apex, degrees (D63: nearly the equator, where its
+ * mirror's rim meets it; 68° until T59); turned this much (counter-clockwise on the chart, a turn and no mirror) so that the Sun's place, on the north face,
  * is not hidden behind what stands on the axis (the bee's cell) seen from the south gates.
  */
-export const GALAXY_ON_SKY = { rimDeg: 68, turnDeg: -25 } as const;
+export const GALAXY_ON_SKY = { rimDeg: 86, turnDeg: -25 } as const;
 
 export interface MilkyArm {
   readonly id: string;

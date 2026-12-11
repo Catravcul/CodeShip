@@ -1,5 +1,5 @@
 /**
- * T63 (D67): where the camera of a camera cinematic stands (docs/design/cinematicas.md): round the event, slowly, a
+ * T66 (D72): where the camera of a camera cinematic stands (docs/design/cinematicas.md): round the event, slowly, a
  * little above it, far enough to see it whole (`radioM`, the subject's size). Pure.
  */
 export interface Punto {

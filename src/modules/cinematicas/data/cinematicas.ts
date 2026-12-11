@@ -1,5 +1,5 @@
 /**
- * LAS CINEMÁTICAS DE LOS EVENTOS ÚNICOS (T63, D67; Berón 2026-12-11: «para eventos únicos como el nacimiento del pulpo
+ * LAS CINEMÁTICAS DE LOS EVENTOS ÚNICOS (T66, D72; Berón 2026-12-11: «para eventos únicos como el nacimiento del pulpo
  * o la abeja, etc, se debe pasar a modo cinematográfico… vamos a tener dos tipos de cinematográfica, la segunda sería
  * pasar a mostrar un vídeo hiperrealista del evento»). Docs: docs/design/cinematicas.md.
  *

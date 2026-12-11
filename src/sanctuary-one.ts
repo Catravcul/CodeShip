@@ -1410,7 +1410,7 @@ const grimorio = new GrimorioJugadora(
   },
   (playSession().resume?.state as TerrestreState | undefined)?.grimorio,
 );
-// T63 (D66): the magic energy, the line under her needs in the HUD corner (ui/corner-hud.ts).
+// T66 (D71): the magic energy, the line under her needs in the HUD corner (ui/corner-hud.ts).
 CornerHud.magia = () => grimorio.g.lectura();
 grimorio.g.alAprender = () => autoSave.mark("reto");
 const padSetup: Parameters<typeof GamePad.use>[2] = {
@@ -1659,7 +1659,7 @@ function waterView(): void {
 let last = performance.now();
 let loaded = false;
 /**
- * T63 (D67): the octopus's hatching as a camera cinematic: the camera follows the hatchling out of its egg, down the
+ * T66 (D72): the octopus's hatching as a camera cinematic: the camera follows the hatchling out of its egg, down the
  * globe and through the nozzle into the sea, then the newborn; «Saltar» lets it out at once.
  */
 const cineFoco = new THREE.Vector3();
@@ -1707,7 +1707,7 @@ function frame(now: number): void {
     if (!challenge && !poderosos.active) refreshFlyPad();
     if (!steps.frame(dt, camera, rig, avatar)) updateCamera(dt);
   }
-  // T63 (D67): a unique event's cinematic takes the camera (ui/cinematica.ts).
+  // T66 (D72): a unique event's cinematic takes the camera (ui/cinematica.ts).
   Cine.camara(camera, dt);
   const next = hour + (24 * dt) / S1_DAY_REAL_S;
   if (next >= 24) {
@@ -1733,7 +1733,7 @@ function frame(now: number): void {
   // A new egg only into a free globe: not while the anaconda's head or a sleeping octopus is in it (T40, D28).
   const pulpoAlGlobo = pulposCerca.some((q) => q.dentro || (q.aDormir && q.distancia < CERCA_GLOBO));
   PULPO.k = advanceEgg(PULPO.k, dt, Number(settings.value.pulpoMinutes), anacondaVista.libre && !pulpoAlGlobo);
-  // T63 (D67): the hatching is a unique event: a camera cinematic (the egg's clock sped up to fit it).
+  // T66 (D72): the hatching is a unique event: a camera cinematic (the egg's clock sped up to fit it).
   if (eggBefore < 1 && PULPO.k >= 1 && !challenge) cinePulpo();
   if (Cine.activa("pulpo-nace") && PULPO.k >= 1 && PULPO.k < EGG_LIFE.gone && dt > 0)
     PULPO.k = Math.min(EGG_LIFE.gone, eggBefore + ritmoCine(EGG_LIFE.gone - eggBefore, Cine.quedanS - 1, (PULPO.k - eggBefore) / dt) * dt);

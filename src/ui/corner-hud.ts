@@ -13,7 +13,7 @@ import "./corner-hud.css";
  * game's player, set once with `CornerHud.crew` (sanctuary 1 and 3: Doménica; 6: the habitat's crew member). The
  * where-line keeps its element and its text (the tours read it).
  *
- * T63 (D65, D66; Berón 2026-12-11: «los mensajes se deben mostrar igual que el status que veo en la esquina izquierda
+ * T66 (D70, D71; Berón 2026-12-11: «los mensajes se deben mostrar igual que el status que veo en la esquina izquierda
  * superior, son letras sin fondo… la última es fuerza física, entonces como siguiente línea se podría agregar el
  * indicador de magia disponible y como siguiente línea se mostrarían mensajes»): under the needs, the **magic energy**
  * (`CornerHud.magia`, where there is a grimorio) and under it the **messages**: each scene's notice element
@@ -30,7 +30,7 @@ interface Corner {
 }
 const corners = new Set<Corner>();
 let source: (() => NeedsSource | undefined) | undefined;
-/** T63 (D66): her magic energy, read whole (magia/domain/grimorio.ts `lectura`). */
+/** T66 (D71): her magic energy, read whole (magia/domain/grimorio.ts `lectura`). */
 let magiaSource: (() => { readonly fraccion: number; readonly ritmo: number; readonly llenaEnS: number } | undefined) | undefined;
 let timer: number | undefined;
 /** The notices that go into the corner, wherever the scene put them. */
@@ -43,7 +43,7 @@ export const CornerHud = {
     for (const c of corners) c.key = "";
     refresh();
   },
-  /** T63 (D66): the magic energy's line (undefined: none, as in the ships without a grimorio). */
+  /** T66 (D71): the magic energy's line (undefined: none, as in the ships without a grimorio). */
   set magia(f: (() => { readonly fraccion: number; readonly ritmo: number; readonly llenaEnS: number } | undefined) | undefined) {
     magiaSource = f;
     for (const c of corners) c.magiaKey = "";
@@ -70,10 +70,10 @@ export function cornerHud(whereEl: HTMLElement): HTMLElement {
   msgs.className = "hud-msgs";
   parent?.insertBefore(corner, whereEl);
   corner.append(whereEl, needs, magia, msgs);
-  // T63 (D65): the scene's notices, as words in the corner (their element and text stay: the tours read them).
+  // T66 (D70): the scene's notices, as words in the corner (their element and text stay: the tours read them).
   if (parent) for (const t of parent.querySelectorAll<HTMLElement>(NOTICES)) msgs.appendChild(t);
   corners.add({ where: whereEl, needs, magia, msgs, key: "", magiaKey: "" });
-  // T63: what hangs under the corner (the mission's arrow, mission-guide.css) keeps below its lines as they grow.
+  // T66: what hangs under the corner (the mission's arrow, mission-guide.css) keeps below its lines as they grow.
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => cornerBottom(corner)).observe(corner);
   refresh();
   timer ??= window.setInterval(refresh, 500);
@@ -105,14 +105,14 @@ function refresh(): void {
   }
 }
 
-/** T63: the corner's bottom (px from the top), as `--hud-corner-bottom` on the page, for what sits under it. */
+/** T66: the corner's bottom (px from the top), as `--hud-corner-bottom` on the page, for what sits under it. */
 function cornerBottom(corner: HTMLElement): void {
   const r = corner.getBoundingClientRect();
   const b = r.height > 0 ? Math.round(r.bottom) : 0;
   document.documentElement.style.setProperty("--hud-corner-bottom", `${b}px`);
 }
 
-/** T63 (D66): «Magia 62 % · llena en 23 s · ×1: comer la acelera», orange under 30 %. */
+/** T66 (D71): «Magia 62 % · llena en 23 s · ×1: comer la acelera», orange under 30 %. */
 function paintMagia(k: Corner, hidden: boolean): void {
   const r = hidden ? undefined : magiaSource?.();
   k.magia.hidden = !r;
@@ -128,7 +128,7 @@ function paintMagia(k: Corner, hidden: boolean): void {
   k.magia.setAttribute("aria-label", `Energía mágica: ${t.pct}, ${t.cuando}; se recarga sola, al ritmo de tu cuerpo (${t.ritmo})`);
 }
 
-/** T63 (D65): the mission notices (one element for the whole game) go to the corner in sight. */
+/** T66 (D70): the mission notices (one element for the whole game) go to the corner in sight. */
 function adoptMissionNotice(k: Corner): void {
   const ml = document.querySelector<HTMLElement>(".ml-toast");
   if (ml && ml.parentElement !== k.msgs) k.msgs.appendChild(ml);

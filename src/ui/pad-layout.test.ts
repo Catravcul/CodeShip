@@ -80,7 +80,7 @@ describe("el modo «hechizos» (T55, D50: «ocultar los joysticks y pasar a llen
   /** Also an iPhone SE lying down and a small landscape phone: the corners must still hold. */
   const MORE: readonly (readonly [number, number])[] = [...SCREENS, [568, 320], [640, 360], [932, 430]];
 
-  it("T63 (D64): de pie, siempre las mismas filas (la misma estructura sepa los hechizos que sepa) y la fila del menú árbol justo encima", () => {
+  it("T66 (D69): de pie, siempre las mismas filas (la misma estructura sepa los hechizos que sepa) y la fila del menú árbol justo encima", () => {
     const l = spellLayout(390, 664);
     const ys = new Set(l.slots.map((s) => Math.round(s.y)));
     expect(ys.size).toBe(STAND_ROWS);

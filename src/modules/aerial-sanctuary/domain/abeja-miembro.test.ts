@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HECHIZOS } from "@modules/magia/data/hechizos";
 import { TALLA_HUMANA } from "@modules/magia/domain/talla";
 import { FORMA_HUMANA, TALLA_PUESTO } from "../data/maestros";
-import { CLASE_ABEJA, FORMA_ABEJA, HECHIZOS_ABEJA, JORNADA_ABEJA, NIVEL_ABEJA, SITIO_ABEJA, TALLA_ABEJA_HUMANA, claseDeAbeja, grimorioDeAbeja, paredDePanal, puestoDeAbeja, troncoDeReposo, ETAPAS_ABEJA, VIDA_ABEJA, etapaAbeja, tamanoAbeja, tramoAbeja, vivaAbeja, type AbejaMiembro } from "./abeja-miembro";
+import { CLASE_ABEJA, FORMA_ABEJA, HECHIZOS_ABEJA, JORNADA_ABEJA, NIVEL_ABEJA, SITIO_ABEJA, TALLA_ABEJA_HUMANA, claseDeAbeja, grimorioDeAbeja, paredDePanal, paredDeNave, puestoDeAbeja, troncoDeReposo, ETAPAS_ABEJA, VIDA_ABEJA, etapaAbeja, tamanoAbeja, tramoAbeja, vivaAbeja, type AbejaMiembro } from "./abeja-miembro";
 
 const nacida: AbejaMiembro = { n: 1, nacido: 3.5 };
 
@@ -100,17 +100,39 @@ describe("la abeja gigante, miembro del santuario (Berón 2026-12-07)", () => {
     expect(CLASE_ABEJA.fuente).toMatch(/D1/);
   });
 
-  it("nunca se posa en el suelo como abeja (D20): duerme en la cara de su panal y descansa, come y baila en un tronco, cabeza arriba; en los pisos va en su forma humana", () => {
+  it("nunca se posa en el suelo como abeja (D20); sin panal ni troncos (D55, D56) duerme, descansa, come y baila agarrada a la pared de la nave, cabeza arriba; en los pisos va en su forma humana", () => {
     for (const t of JORNADA_ABEJA) {
       const s = SITIO_ABEJA[t.que];
       expect(s.donde, t.que).not.toBe("suelo");
-      expect(t.label, t.que).not.toMatch(/en la isla|junto a su posadero de la isla/);
-      if (s.donde !== "aire") expect(s.donde, t.que).toMatch(/^(tronco|panal|piso)$/);
+      expect(t.label, t.que).not.toMatch(/en la isla|junto a su posadero de la isla|panal|cedro|raíz|tronco/);
+      if (s.donde !== "aire") expect(s.donde, t.que).toMatch(/^(pared|piso)$/);
     }
-    expect(SITIO_ABEJA.dormir.donde).toBe("panal");
+    expect(SITIO_ABEJA.dormir.donde).toBe("pared");
     // The waggle dance on a vertical surface: its run's angle to the vertical tells the flowers' (von Frisch 1967).
-    expect(SITIO_ABEJA.bailar.donde).toBe("tronco");
+    expect(SITIO_ABEJA.bailar.donde).toBe("pared");
     expect(SITIO_ABEJA.bailar.fuente).toMatch(/von Frisch 1967/);
+  });
+
+  it("D55: su sitio en la pared de la nave (una esfera): a la altura dada, en su acimut y al lado las siguientes, mirando hacia dentro, cabeza arriba", () => {
+    const nave = { x: 100, y: 5, z: -50, r: 1000 };
+    const a = paredDeNave(nave, -90, 60, 120, 1);
+    const R = Math.sqrt(1000 * 1000 - 55 * 55);
+    // Bee 1 at the azimuth (−90°: −z), on the wall a hand in, her normal level into the hall.
+    expect(a.x).toBeCloseTo(100, 6);
+    expect(a.z).toBeCloseTo(-50 - (R - 0.3), 6);
+    expect(a.y).toBe(60);
+    expect(a.nx).toBeCloseTo(0, 9);
+    expect(a.nz).toBeCloseTo(1, 9);
+    expect(a.superficie).toBe("roca");
+    // The next ones beside her, one to each side by turns, `paso` m apart along the wall, at the same height.
+    const s = Array.from({ length: 6 }, (_, i) => paredDeNave(nave, -90, 60, 120, i + 1));
+    for (const q of s) {
+      expect(Math.hypot(q.x - 100, q.z + 50)).toBeCloseTo(R - 0.3, 6);
+      expect(q.y).toBe(60);
+      expect(q.nx * (100 - q.x) + q.nz * (-50 - q.z)).toBeCloseTo(R - 0.3, 6);
+    }
+    expect(Math.sign(s[1]!.x - 100)).toBe(-Math.sign(s[2]!.x - 100));
+    for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) expect(Math.hypot(s[i]!.x - s[j]!.x, s[i]!.z - s[j]!.z)).toBeGreaterThan(110);
   });
 
   it("su tronco: la corteza de pared más cercana al panal (D44: la raíz larga que baja por la pared al lago), mirando a la nave, el abdomen sobre el suelo y la cabeza bajo donde la raíz deja la pared", () => {

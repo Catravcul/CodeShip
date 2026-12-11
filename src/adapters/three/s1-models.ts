@@ -587,7 +587,7 @@ export const PULPO: { k: number; fig?: THREE.Object3D } = { k: 0 };
  */
 function embryo(): THREE.Object3D {
   const h = new HuevoPulpo();
-  // T63 (D67): the hatchling, for the camera of its birth's cinematic (ui/cinematica.ts).
+  // T66 (D72): the hatchling, for the camera of its birth's cinematic (ui/cinematica.ts).
   PULPO.fig = h.fig.root;
   h.shell.onBeforeRender = () => void h.update(PULPO.k, performance.now() / 1000);
   return h.g;

@@ -90,7 +90,7 @@ con ella. Por ahora cambia su figura, su vista y la cámara; su paso y sus choqu
 En el mando compartido ([ux-acciones.md](ux-acciones.md) «El modo hechizos», [reglas.md](reglas.md) §5.1): un botón de
 48 px abajo en el centro, entre los dos joysticks, tecla **H**, «Hechizos» / «Mover». Desde T55 (D50) pasa al **modo
 hechizos**: se ocultan los joysticks y el área del mando se llena de casilleros fijos (10 de pie, 32 tumbado; icono,
-nombre, enfriamiento, teclas 1–0). Desde T63 (D64) es un **menú árbol** ([menu-arbol.md](menu-arbol.md)): una fila de
+nombre, enfriamiento, teclas 1–0). Desde T66 (D69) es un **menú árbol** ([menu-arbol.md](menu-arbol.md)): una fila de
 catálogos redondos (Estado, Mundo, Cuerpo, Elementos; sin «Todos»); el elegido pone sus hechizos en los casilleros con
 «Volver», un hechizo con opciones pone sus opciones, y los de estado se encienden mientras duran (`ui/spell-pad.ts`; lo que pide del grimorio: `PadGrimorio` en
 `ui/spell-pad-model.ts`). Antes (T23) eran los ocho botones de la derecha con páginas. Lo tiene quien pasa `grimorio` a `GamePad.use`: los santuarios

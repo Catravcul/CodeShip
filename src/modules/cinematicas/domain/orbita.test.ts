@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CINEMATICAS, tipoDe } from "../data/cinematicas";
 import { anguloDesde, distanciaCine, poseCine, ritmoCine } from "./orbita";
 
-describe("T63 (D67): las cinemáticas de los eventos únicos", () => {
+describe("T66 (D72): las cinemáticas de los eventos únicos", () => {
   it("cada evento es de cámara mientras no tenga su vídeo", () => {
     for (const d of Object.values(CINEMATICAS)) expect(tipoDe(d), d.id).toBe("camara");
     expect(tipoDe({ id: "x", titulo: "x", duracionS: 5, video: "x.mp4" })).toBe("video");

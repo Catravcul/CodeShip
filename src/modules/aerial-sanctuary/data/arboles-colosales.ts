@@ -47,6 +47,13 @@ export const CEDRO = {
 } as const;
 
 /**
+ * WHETHER THE COLOSSAL TREES ARE IN THE HALL (D56, T57; Berón 2026-12-11: «también se pueden quitar momentáneamente los
+ * árboles colosales»): false, none grows (data/montana.ts colossalTrees gives none; the bee rests on the wall, the
+ * maestros on the floors' landings); true puts T52's cedars of the wall back as they were.
+ */
+export const ARBOLES_COLOSALES = { activos: false as boolean, source: "D56 (Berón 2026-12-11): quitados por ahora" } as const;
+
+/**
  * THE CEDARS OF THE WALL (D44): how many, how they share the wall and how deep they grow. `count` points of a Fibonacci
  * lattice on the sphere (each point the same area of the wall, 4πR²/count; their nearest neighbours 657–712 m apart
  * along the wall with R = 1025 m: `wallSpacing`), the lattice turned `turnDeg` about the vertical so that no foot falls

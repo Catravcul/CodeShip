@@ -1,6 +1,6 @@
 # Las cinemáticas
 
-Berón (2026-12-11, D67): «para eventos únicos como el nacimiento del pulpo o la abeja, etc, se debe pasar a modo
+Berón (2026-12-11, D72): «para eventos únicos como el nacimiento del pulpo o la abeja, etc, se debe pasar a modo
 cinematográfico, de modo que se oculta toda la interfaz de usuario, se ofrece solo botón de "skip" y la cámara pasa a
 enfocar el evento; vamos a tener dos tipos de cinematográfica, la segunda sería pasar a mostrar un vídeo hiperrealista
 del evento».
@@ -32,8 +32,9 @@ Un solo modo para todo el juego: `src/ui/cinematica.ts` (`Cine`), sus datos en
 | Id | Qué | Dónde | Tipo hoy |
 | --- | --- | --- | --- |
 | `pulpo-nace` | El pulpo sale del huevo, baja por el globo y la boquilla al mar | Santuario 1 (`sanctuary-one.ts`, `cinePulpo`) | Cámara |
-| `abeja-nace` | La abeja sale de su celda y vuela a su tronco | Santuario 3 (`s3-abeja.ts`, `cine`) | Cámara |
+| `abeja-nace` | La abeja sale del agujero negro y vuela a su reposo | Santuario 3 (`s3-abeja.ts`, `cine`) | Cámara |
 
 Un evento nuevo: su entrada en `CINEMATICAS` y, en la escena, `Cine.reproducir({ id, foco, radioM, fin, alSaltar })`
-y `Cine.camara(camera, dt)` tras su propia cámara (las dos escenas ya lo llaman). T57 (la abeja nace del agujero
-negro) mantiene `abeja-nace`: su `foco` pasa a ser la abeja que sale del agujero.
+y `Cine.camara(camera, dt)` tras su propia cámara (las escenas ya lo llaman). Solo se abre si lo que enfoca se dibuja
+en la escena donde está ella (la abeja sale del agujero negro en la nave; desde las nubes del 3 no se ve, y no hay
+cinemática). T63 (el cerdo en el 1) y T65 (la abeja en una nube) mantienen `Cine.reproducir` en sus nacimientos.

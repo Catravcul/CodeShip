@@ -1,5 +1,5 @@
 /**
- * EL MENÚ ÁRBOL (T63, D64; Berón 2026-12-11: «la idea sería utilizar los menú árbol… que se muestra al user opciones y
+ * EL MENÚ ÁRBOL (T66, D69; Berón 2026-12-11: «la idea sería utilizar los menú árbol… que se muestra al user opciones y
  * cada opción oculta las demás y muestra sus subopciones… y un botón para volver»). Docs: docs/design/menu-arbol.md.
  *
  * Pure: a tree of options and the path the player took (`ruta`, the ids from the root). At each level the row shows

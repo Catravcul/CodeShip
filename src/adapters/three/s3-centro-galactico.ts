@@ -1,15 +1,16 @@
 import * as THREE from "three";
 import { AGUJERO_NEGRO, CUERPOS, SOL_GALACTICO, discoNormal, orbitaAlrededorDelSol, periodo, sistemaSolarEn, solEn, type CuerpoEn } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { CULTURES, MURAL_PLANETS } from "@modules/aerial-sanctuary/data/muros-nave";
-import { estatuasDe, type Acabado } from "./s3-estatuas";
+import { MURALES } from "./s3-murales-lienzo";
+import { muralEnRelieve } from "./s3-murales-relieve";
 
 /**
  * THE GALACTIC CENTRE OF THE HALL (D43, D48, T50; data/centro-galactico.ts, docs/design/montana-hueca.md «El centro
- * galáctico»): Sagittarius A* in the sphere's middle and the solar system of glass spheres going round it, each with its
- * statues, turning and orbiting by the real periods compressed. Cheap: the black hole is three draw calls (its shadow, its
- * ring and glow as the EHT's image, both turned to whoever looks, and its disc), each sphere two or three (its statues in
- * one geometry, its glass with added light: no sorting of transparencies; Saturn its rings), the threads one each, the
- * names one each.
+ * galáctico»): Sagittarius A* in the sphere's middle and, under it, the solar system of glass spheres going round its
+ * axis, each with its mural in relief (D57, T58: s3-murales-relieve.ts; Saturn's rings painted on it, as on the wall),
+ * turning and orbiting by the real periods compressed. Cheap: the black hole is three draw calls (its shadow, its ring
+ * and glow as the EHT's image, both turned to whoever looks, and its disc), each sphere two (its mural in one mesh, its
+ * glass with added light: no sorting of transparencies), the threads one each, the names one each.
  */
 
 // ─── Sagittarius A* ───
@@ -25,22 +26,13 @@ const BILLBOARD_VS = /* glsl */ `
   }
 `;
 
-/** The shadow: a black disc turned to whoever looks, writing depth (the disc's far side goes behind it). */
+/**
+ * The shadow: a black ball (from every side a black disc, as the EHT saw it), opaque and writing depth: the disc's far
+ * side goes behind it, and the bee developing inside it (D55, T57: data/pupa-abeja.ts celdaEnAgujero) is hidden.
+ */
 function sombra(): THREE.Mesh {
-  const m = new THREE.ShaderMaterial({
-    uniforms: { size: { value: AGUJERO_NEGRO.sombra } },
-    vertexShader: BILLBOARD_VS,
-    fragmentShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() {
-        if (length(vUv) > 1.0) discard;
-        gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-      }
-    `,
-  });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), m);
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(AGUJERO_NEGRO.sombra, 48, 24), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
   mesh.name = "sgra-sombra";
-  mesh.frustumCulled = false;
   return mesh;
 }
 
@@ -49,7 +41,8 @@ function sombra(): THREE.Mesh {
  * with three brighter knots, slowly going round, and a faint glow out from it. Added light.
  */
 function anillo(): THREE.Mesh {
-  const k = 5.5;
+  // How far its glow reaches, in shadows (T50: 5,5 round a shadow of 24 m; 2,6 round D58's 90 m).
+  const k = 2.6;
   const m = new THREE.ShaderMaterial({
     uniforms: { size: { value: AGUJERO_NEGRO.sombra * k }, time: { value: 0 } },
     vertexShader: BILLBOARD_VS,
@@ -62,7 +55,8 @@ function anillo(): THREE.Mesh {
         float a = atan(vUv.y, vUv.x);
         float ring = exp(-pow((r - 1.12) / 0.13, 2.0));
         float knots = 0.65 + 0.55 * pow(0.5 + 0.5 * cos(3.0 * a - time * 0.35), 3.0);
-        float glow = 0.38 * exp(-(r - 1.0) / 0.6) + 0.1 * exp(-(r - 1.0) / 2.4);
+        // Faded to nothing before the quad's edge (no square round it).
+        float glow = (0.38 * exp(-(r - 1.0) / 0.6) + 0.1 * exp(-(r - 1.0) / 2.4)) * (1.0 - smoothstep(${(0.55 * k).toFixed(2)}, ${k.toFixed(2)}, r));
         vec3 c = vec3(1.0, 0.62, 0.22) * glow + mix(vec3(1.0, 0.45, 0.1), vec3(1.0, 0.93, 0.72), ring) * ring * knots * 1.6;
         gl_FragColor = vec4(c, 1.0);
       }
@@ -165,37 +159,6 @@ function brilloSol(radio: number): THREE.Mesh {
   return mesh;
 }
 
-/** The statues lit by the Sun (each planet's day side) or, the Sun's, from within (an even warm light). */
-function estatuaMaterial(sol: boolean): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    uniforms: { sunPos: { value: new THREE.Vector3() } },
-    vertexColors: true,
-    vertexShader: /* glsl */ `
-      varying vec3 vN;
-      varying vec3 vW;
-      varying vec3 vC;
-      void main() {
-        vC = color;
-        vN = normalize(mat3(modelMatrix) * normal);
-        vec4 w = modelMatrix * vec4(position, 1.0);
-        vW = w.xyz;
-        gl_Position = projectionMatrix * viewMatrix * w;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 sunPos;
-      varying vec3 vN;
-      varying vec3 vW;
-      varying vec3 vC;
-      void main() {
-        vec3 n = normalize(vN);
-        ${sol ? "float l = 0.78 + 0.22 * (0.5 + 0.5 * n.y) + 0.12 * max(dot(n, normalize(cameraPosition - vW)), 0.0);" : "float l = 0.5 + 0.62 * max(dot(n, normalize(sunPos - vW)), 0.0);"}
-        gl_FragColor = vec4(pow(vC, vec3(1.0 / 2.2)) * l, 1.0);
-      }
-    `,
-  });
-}
-
 /** The glass: its rim bright and its middle clear (Fresnel), added light, so no sorting is needed. */
 const GLASS = new THREE.ShaderMaterial({
   uniforms: { tint: { value: new THREE.Color(0xd8e2ec) } },
@@ -224,41 +187,6 @@ const GLASS = new THREE.ShaderMaterial({
   blending: THREE.AdditiveBlending,
 });
 const SPHERE = new THREE.SphereGeometry(1, 40, 20);
-
-/** Saturn's rings in its equator (C, B, Cassini's division, A: data/centro-galactico.ts), seen through. */
-function anillosSaturno(radio: number, a: { dentro: number; b: number; a: number; fuera: number }): THREE.Mesh {
-  const parts: THREE.BufferGeometry[] = [];
-  const band = (r0: number, r1: number, inner: number, outer: number) => {
-    const g = new THREE.RingGeometry(r0 * radio, r1 * radio, 96, 3);
-    const p = g.getAttribute("position");
-    const col: number[] = [];
-    for (let i = 0; i < p.count; i++) {
-      const k = (Math.hypot(p.getX(i), p.getY(i)) / radio - r0) / (r1 - r0);
-      const c = new THREE.Color(inner).lerp(new THREE.Color(outer), k);
-      col.push(c.r, c.g, c.b);
-    }
-    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-    parts.push(g);
-  };
-  const cb = a.dentro + (a.b - a.dentro) * 0.28; // the C ring ends at 92 000 km: 1,527 radii
-  band(a.dentro, cb, 0x5a5048, 0x8a7d6a);
-  band(cb, a.b, 0xd9c8a4, 0xeadcbc);
-  band(a.a, a.fuera, 0xb8aa8c, 0x9a8e76);
-  const merged = new THREE.BufferGeometry();
-  const pos: number[] = [];
-  const col: number[] = [];
-  for (const g of parts) {
-    const ng = g.toNonIndexed();
-    pos.push(...(ng.getAttribute("position").array as Float32Array));
-    col.push(...(ng.getAttribute("color").array as Float32Array));
-  }
-  merged.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  merged.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  const mesh = new THREE.Mesh(merged, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
-  mesh.rotation.x = -Math.PI / 2;
-  mesh.name = "saturno-anillos";
-  return mesh;
-}
 
 /** A name under a sphere (a sprite: always facing, its size in m). */
 function nombre(texto: string, sub: string, ancho: number): THREE.Sprite | null {
@@ -302,15 +230,15 @@ export class CentroGalactico {
   private readonly cuerpos = new Map<string, THREE.Group>();
   private readonly nombres = new Map<string, THREE.Object3D>();
   private readonly mats: THREE.ShaderMaterial[] = [];
+  /** Each sphere's mural (its up flipped where its pole points down, so it stands upright: turning the same way). */
+  private readonly murales = new Map<string, THREE.Mesh>();
   private readonly anillo: THREE.Mesh;
   private readonly disco: THREE.Mesh;
   private readonly orbitas: THREE.LineSegments;
   private readonly camino: THREE.LineSegments;
   private caminoT = -Infinity;
-  private readonly acabado: Acabado;
 
-  constructor(opts: { acabado?: Acabado } = {}) {
-    this.acabado = opts.acabado ?? "pintado";
+  constructor() {
     this.root.name = "centro-galactico";
     const C = AGUJERO_NEGRO.centro;
     const bh = new THREE.Group();
@@ -319,27 +247,30 @@ export class CentroGalactico {
     this.anillo = anillo();
     this.disco = disco();
     bh.add(sombra(), this.disco, this.anillo);
-    const n = nombre("Sagitario A*", "agujero negro · 4,3 millones de soles", 95);
+    const n = nombre("Sagitario A*", "agujero negro · 4,3 millones de soles", 220);
     if (n) {
-      n.position.set(0, -AGUJERO_NEGRO.sombra * 2.2, 0);
+      n.position.set(0, -AGUJERO_NEGRO.sombra * 1.7, 0);
       bh.add(n);
     }
     this.root.add(bh);
-    // The spheres.
-    const matPlaneta = estatuaMaterial(false);
-    const matSol = estatuaMaterial(true);
-    this.mats.push(matPlaneta, matSol);
+    // The spheres, each with its mural in relief, its plane through its pole (its up the pole's upper end).
+    const at0 = sistemaSolarEn(0);
     for (const c of CUERPOS) {
       const g = new THREE.Group();
       g.name = `esfera-${c.id}`;
-      const st = new THREE.Mesh(estatuasDe(c.id, c.radio, this.acabado), c.id === "sol" ? matSol : matPlaneta);
-      st.name = `estatuas-${c.id}`;
+      const d = MURALES.find((m) => m.id === c.id)!;
+      const mural = muralEnRelieve(d, c.mural.r);
+      if (mural) {
+        if (at0.find((b) => b.id === c.id)!.ejes.y.y < 0) mural.rotation.z = Math.PI;
+        this.mats.push(mural.material as THREE.ShaderMaterial);
+        this.murales.set(c.id, mural);
+        g.add(mural);
+      }
       const glass = new THREE.Mesh(SPHERE, GLASS);
       glass.scale.setScalar(c.radio);
       glass.name = `vidrio-${c.id}`;
       glass.renderOrder = 1;
-      g.add(st, glass);
-      if (c.anillos) g.add(anillosSaturno(c.radio, c.anillos));
+      g.add(glass);
       if (c.id === "sol") g.add(brilloSol(c.radio));
       this.cuerpos.set(c.id, g);
       this.root.add(g);
@@ -414,7 +345,7 @@ export class CentroGalactico {
       const g = this.cuerpos.get(b.id)!;
       this.poner(g, b);
       const c = CUERPOS.find((q) => q.id === b.id)!;
-      this.nombres.get(b.id)?.position.set(b.centro.x, b.centro.y - c.alcance * (c.anillos ? 0.75 : 1) - Math.max(14, c.radio * 2.6) / 8 - 1, b.centro.z);
+      this.nombres.get(b.id)?.position.set(b.centro.x, b.centro.y - c.alcance - Math.max(14, c.radio * 2.6) / 8 - 1, b.centro.z);
     }
     const sol = bodies[0]!.centro;
     for (const m of this.mats) m.uniforms.sunPos!.value.set(sol.x, sol.y, sol.z);

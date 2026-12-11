@@ -265,25 +265,30 @@ export interface Vec {
 }
 
 /**
- * THE MURALS, NOW STATUES (D43, D48, T50; before, D2, D15–D17, D31: round murals on the hall's wall, one a planet, the
- * Sun's at the lower pole). Berón (2026-12-10): «los murales pasen a ser objetos 3D, ¿quizás estatuas? Y estarían dentro
- * de esferas transparentes que harían de marco; las esferas deben rotar y orbitar similar a los planetas reales». Each
- * planet keeps its culture and its scenes (MURAL_PLANETS); they are statues in its glass sphere (data/estatuas.ts), and
- * the spheres go round the Sun, which goes round Sagittarius A* in the hall's middle (data/centro-galactico.ts: their
- * sizes, orbits and turns). What stays here: the scenes, the cultures, the planets' order and the sky's eye (MURAL_EYE,
+ * THE MURALS, IN RELIEF IN THEIR SPHERES (D43, D57; before, D2, D15–D17, D31: round murals on the hall's wall, one a
+ * planet, the Sun's at the lower pole; T50: statues). Berón (2026-12-10): «los murales pasen a ser objetos 3D… dentro de
+ * esferas transparentes que harían de marco; las esferas deben rotar y orbitar similar a los planetas reales»; D57
+ * (2026-12-11): «…al convertirse en 3D deberían seguir viéndose igual de frente, pero con profundidad». Each planet keeps
+ * its culture and its scenes in its bands (MURAL_PLANETS), painted as on the wall and carved in relief
+ * (adapters/three/s3-murales-lienzo.ts, s3-murales-relieve.ts) in its glass sphere; the spheres go round the Sun, which
+ * goes round Sagittarius A* (data/centro-galactico.ts: their sizes, orbits and turns). What stays here: the scenes, the cultures, the planets' order and the sky's eye (MURAL_EYE,
  * the sphere's middle, from which the charts are drawn: data/cielo-nave.ts, data/constelaciones.ts, `hallHit`).
  */
 export const MURAL_EYE: Vec = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z };
 
-/** A planet: its real diameter (Earth = 1) and the culture its statues show. */
+/** A planet: its real diameter (Earth = 1) and the culture its mural shows. */
 export interface MuralBody {
   readonly id: string;
   readonly name: string;
   /** Real diameter, Earth = 1 (NASA). */
   readonly diameter: number;
   readonly kind: ArtKind;
-  /** Its scenes (MURAL_SCENES ids), in their order (a band each on the mural until T50; statues in order since). */
+  /** Its scenes (MURAL_SCENES ids), a band each (or `perBand` a band), top first. */
   readonly scenes: readonly string[];
+  /** Scenes side by side in a band: Jupiter's twelve, and the six of the small ones (so their bands stay tall enough to read). */
+  readonly perBand?: 2;
+  /** Saturn: its rings, painted out to this many radii. */
+  readonly ring?: number;
 }
 
 export const MURAL_PLANET_SOURCE =
@@ -298,11 +303,11 @@ const scenesOf = (kind: ArtKind, ids?: readonly string[]) => (ids ?? MURAL_SCENE
  */
 export const MURAL_PLANETS: readonly MuralBody[] = [
   { id: "mercurio", name: "Mercurio", diameter: 0.383, kind: "griego", scenes: ["doncellas", "jinetes", "sacrificio"] },
-  { id: "venus", name: "Venus", diameter: 0.949, kind: "ajanta", scenes: scenesOf("ajanta") },
-  { id: "tierra", name: "Tierra", diameter: 1, kind: "song", scenes: scenesOf("song") },
-  { id: "marte", name: "Marte", diameter: 0.532, kind: "teotihuacan", scenes: scenesOf("teotihuacan") },
-  { id: "jupiter", name: "Júpiter", diameter: 11.21, kind: "egipcio", scenes: scenesOf("egipcio") },
-  { id: "saturno", name: "Saturno", diameter: 9.45, kind: "griego", scenes: ["dioses-izquierda", "dioses-centro", "dioses-derecha"] },
+  { id: "venus", name: "Venus", diameter: 0.949, kind: "ajanta", scenes: scenesOf("ajanta"), perBand: 2 },
+  { id: "tierra", name: "Tierra", diameter: 1, kind: "song", scenes: scenesOf("song"), perBand: 2 },
+  { id: "marte", name: "Marte", diameter: 0.532, kind: "teotihuacan", scenes: scenesOf("teotihuacan"), perBand: 2 },
+  { id: "jupiter", name: "Júpiter", diameter: 11.21, kind: "egipcio", scenes: scenesOf("egipcio"), perBand: 2 },
+  { id: "saturno", name: "Saturno", diameter: 9.45, kind: "griego", scenes: ["dioses-izquierda", "dioses-centro", "dioses-derecha"], ring: 1.45 },
   { id: "urano", name: "Urano", diameter: 4.01, kind: "dunhuang", scenes: scenesOf("dunhuang") },
   { id: "neptuno", name: "Neptuno", diameter: 3.88, kind: "maya", scenes: scenesOf("maya") },
 ];
@@ -393,7 +398,7 @@ export const SUN_STORIES: readonly SunStory[] = [
   },
 ];
 
-/** The Sun's sphere: its stories (SUN_STORIES) as groups of statues (data/estatuas.ts SUN_GROUPS). FICCIÓN: our composition after the Gospels. */
+/** The Sun's mural: its stories (SUN_STORIES) in bands (adapters/three/s3-sol-historias.ts). FICCIÓN: our composition after the Gospels. */
 export const SUN_MURAL = {
   id: "sol",
   name: "El Sol",

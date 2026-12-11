@@ -1,4 +1,4 @@
-/* THE CINEMATIC MODE (T63, D67; ui/cinematica.ts, docs/design/cinematicas.md): the whole interface hides; only the
+/* THE CINEMATIC MODE (T66, D72; ui/cinematica.ts, docs/design/cinematicas.md): the whole interface hides; only the
    scene, «Saltar» and, for a video cinematic, its video. `visibility` so that the canvas (inside the scene's root) stays. */
 body.en-cinematica * { visibility: hidden !important; }
 body.en-cinematica canvas, body.en-cinematica .cine, body.en-cinematica .cine * { visibility: visible !important; }

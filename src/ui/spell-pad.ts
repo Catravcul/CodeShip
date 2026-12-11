@@ -25,7 +25,7 @@ const DIGITS = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Dig
  * THE SPELLS MODE (T55, D50): over the pad, with the sticks and their rings hidden (ui/game-pad.ts), the pad's area
  * holds the grimorio (ui/pad-layout.ts `spellLayout`).
  *
- * T63 (D64; Berón 2026-12-11: «los filtros del grimorio deberían caber en una fila… se les puede hacer esferas como los
+ * T66 (D69; Berón 2026-12-11: «los filtros del grimorio deberían caber en una fila… se les puede hacer esferas como los
  * demás hechizos y quitar la opción "todos"… utilizar los menú árbol… debemos mostrar siempre los casilleros de botón en
  * el grimorio así como lo hacemos con los mandos de control»): a TREE MENU (ui/menu-arbol.ts, docs/design/menu-arbol.md).
  * - **The row** (one row of round buttons, sliding sideways if they ever do not fit): at the root, the catalogues
@@ -37,12 +37,12 @@ const DIGITS = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Dig
  * - Each spell: its icon, its short name, its cooldown (a shade that empties round, the seconds) and, a state spell
  *   (Talla, Volar, the form: D49), lit while it is on (a tap puts it out).
  * - Keys: 1–9 and 0, the first ten slots (at the root, the catalogues); «,», Esc or Backspace, «Volver»; «.», «Más».
- * The magic energy is no longer here: it is a line of the HUD corner (ui/corner-hud.ts, D66); the switch keeps its ring.
+ * The magic energy is no longer here: it is a line of the HUD corner (ui/corner-hud.ts, D71); the switch keeps its ring.
  */
 export class SpellPad {
   readonly el: HTMLElement;
   private g: PadGrimorio | undefined;
-  /** T63: the path in the tree menu (catalogue ids), kept while the grimorio is closed and opened again. */
+  /** T66: the path in the tree menu (catalogue ids), kept while the grimorio is closed and opened again. */
   private ruta: string[] = [];
   private page = 0;
   private pages = 1;
@@ -183,7 +183,7 @@ export class SpellPad {
       html.push(`<button class="hz-btn hz-mas" data-hz="mas" style="${pos(s)}" aria-label="Más: página ${pg.page + 2 > pg.pages ? 1 : pg.page + 2} de ${pg.pages} (.)"><i class="ap-ico">${MORE_ICON}</i><span>Más ${pg.page + 1}/${pg.pages}</span></button>`);
       used = L.slots.length;
     }
-    // T63: every slot is always there; the empty ones show free (as the pad's «sin asignar»).
+    // T66: every slot is always there; the empty ones show free (as the pad's «sin asignar»).
     for (let i = used; i < L.slots.length; i++) html.push(`<span class="hz-btn hz-libre" style="${pos(L.slots[i]!)}" aria-hidden="true"></span>`);
     html.push(this.filaHtml(all, cat, sel, L));
     if (!cat) items.push(...CATALOGOS.map((c) => ({ hz: "cat", v: c.id })));
@@ -203,7 +203,7 @@ export class SpellPad {
     return `<button class="hz-btn${estado ? " hz-estado" : ""}${sel ? " hz-sel-on" : ""}" data-hz="hechizo" data-v="${esc(h.id)}" style="${pos(s)}" aria-label="${esc(aria)}" title="${esc(h.nombre)}"${estado ? ' aria-pressed="false"' : ""}><i class="ap-ico">${spellIcon(h.id)}</i><span${corto(h.nombre).length > 8 ? ' class="l"' : ""}>${esc(corto(h.nombre))}</span>${sel ? '<em class="hz-tri" aria-hidden="true"></em>' : ""}<s class="ap-cd" aria-hidden="true"></s></button>`;
   }
 
-  /** T63: one choice of a spell (a form, a size, a way of «Rastrear»…) in its slot. */
+  /** T66: one choice of a spell (a form, a size, a way of «Rastrear»…) in its slot. */
   private opcionHtml(h: PadHechizo, op: PadOpcion, i: number, s: SpellSlot): string {
     const key = i < DIGITS.length ? ` (${DIGITS[i]!.slice(5)})` : "";
     const nota = op.nota ?? (op.natural ? "tu forma" : op.actual ? "ahora" : "");
@@ -213,7 +213,7 @@ export class SpellPad {
     return `<button class="hz-btn hz-op${op.actual ? " on" : ""}${op.natural ? " natural" : ""}" data-hz="opcion" data-v="${esc(op.id)}" style="${pos(s)}" aria-pressed="${!!op.actual}" aria-label="${esc(aria)}" title="${esc(`${op.nombre}${nota ? ` · ${nota}` : ""}`)}">${ico}<span${n.length > 8 ? ' class="l"' : ""}>${esc(n)}</span></button>`;
   }
 
-  /** T63: the tree menu's row: the catalogues at the root; inside, «Volver», the path (lit) and what hangs from it. */
+  /** T66: the tree menu's row: the catalogues at the root; inside, «Volver», the path (lit) and what hangs from it. */
   private filaHtml(all: readonly PadHechizo[], cat: Catalogo | undefined, sel: PadHechizo | undefined, L: SpellLayout): string {
     const n = cuentaPorCatalogo(all);
     const esfera = (c: Catalogo, on: boolean, i?: number) => {

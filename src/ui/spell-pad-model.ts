@@ -21,11 +21,11 @@ export interface PadHechizo {
 }
 
 export type Grupo = "estado" | "mundo" | "cuerpo" | "elementos";
-/** @deprecated T63 (D64): no «Todos» any more (Berón 2026-12-11); a filter is a catalogue. */
+/** @deprecated T66 (D69): no «Todos» any more (Berón 2026-12-11); a filter is a catalogue. */
 export type FiltroId = Grupo;
 
 /**
- * THE CATALOGUES (T63, D64; Berón 2026-12-11: «quitar la opción "todos" pues debemos estar preparados para tener cientos de
+ * THE CATALOGUES (T66, D69; Berón 2026-12-11: «quitar la opción "todos" pues debemos estar preparados para tener cientos de
  * hechizos… utilizar los menú árbol»): the first level of the grimorio's tree menu (ui/menu-arbol.ts), round like the
  * spells, in one row. Each one opens its spells; a catalogue may get its own sub-catalogues later (`hijos`).
  */
@@ -41,7 +41,7 @@ export const CATALOGOS: readonly Catalogo[] = [
   { id: "cuerpo", nombre: "Cuerpo", titulo: "Tu cuerpo: andar, nadar y trepar mejor, cuidarte" },
   { id: "elementos", nombre: "Elementos", titulo: "Los elementales: fuego, agua, aire y tierra" },
 ];
-/** @deprecated T63: the catalogues. */
+/** @deprecated T66: the catalogues. */
 export const FILTROS = CATALOGOS;
 
 const ESTADO = new Set(["talla", "volar", "forma"]);
@@ -56,7 +56,7 @@ export function grupoDe(h: PadHechizo): Grupo {
   return "cuerpo";
 }
 
-/** How many spells each catalogue holds (T63: every catalogue is shown always; an empty one, dimmed). */
+/** How many spells each catalogue holds (T66: every catalogue is shown always; an empty one, dimmed). */
 export function cuentaPorCatalogo(hs: readonly PadHechizo[]): ReadonlyMap<Grupo, number> {
   const n = new Map<Grupo, number>(CATALOGOS.map((c) => [c.id, 0]));
   for (const h of hs) n.set(grupoDe(h), (n.get(grupoDe(h)) ?? 0) + 1);

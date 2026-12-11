@@ -357,8 +357,7 @@ todos en 🟩.
   abajo en la otra cara del suelo (lo resolverá T58 con el relieve de frente); probar T32 en su iPhone (`?prueba`).
 - **Cómo fusionar (lo aprendido):** en el worktree de la rama, `git fetch origin integracion && git merge FETCH_HEAD`;
   si chocan docs, `python3 tools/fusionar-docs.py Tnn <PR>` (plan y CHANGELOG) y `docs/relevo.md` dejando los dos lados;
-  otros choques, a mano mirando ambos lados; `git grep '^<<<<<<< '` vacío; `npx tsc --noEmit`, `npm run lint:arch`,
-  `npm run check:docs` y `npx vitest run` de lo tocado (la suite entera tarda >10 min con agentes corriendo;
+  otros choques, a mano mirando ambos lados; `git grep '^  `npm run check:docs` y `npx vitest run` de lo tocado (la suite entera tarda >10 min con agentes corriendo;
   `sanctuary-one/application/wildlife.test.ts` agota los 5 s si la máquina va cargada: sola pasa); empujar la fusión y
   `gh api -X PUT repos/Catravcul/CodeShip/pulls/<n>/merge -f merge_method=merge` (si da 405 «conflicts» justo tras
   empujar, esperar unos segundos: GitHub recalcula). Luego fila del plan a 🟩 PR #n, línea en el Registro, borrar worktree.
@@ -968,6 +967,29 @@ todos en 🟩.
   (arriba), `putAt(9000, 0, 7977)`, `look(3.14, -0.8)` (abajo).
 - **Procesos:** ninguno corriendo (vite 5223 parado).
 
+## Relevo 2026-12-11 — T57 abeja-agujero-negro (D55, D56, D58, PR #118)
+
+- **Rama / worktree:** `abeja-agujero-negro` en `../codeship-abeja-agujero-negro`, PR #118 hacia `integracion`, sin
+  fusionar (lleva fusionada `integracion` con T56).
+- **Hecho:** `PANAL.activo = false` y `ARBOLES_COLOSALES.activos = false` (con `true` vuelve todo, y sus pruebas, con
+  `runIf`). `AGUJERO_NEGRO_TALLA` (`data/agujero-negro.ts`): sombra **90 m**, disco 155 m, **alcance 163 m**; la sombra es
+  una bola negra opaca; el resplandor del anillo, 2,6 sombras, apagado antes del borde. La celda de cría, dentro de la
+  sombra (`celdaEnAgujero`, `CUNA_AGUJERO`); `bajadaAbeja` sin panal → `salidaDelAgujero` hasta `paredDeReposo(1)`.
+  Reposo y sueño en la pared (`paredDeNave`, `REPOSO_ABEJA`: −140°, 0,65 L sobre el lago, a 1,4 L entre abejas). El
+  obstáculo de los vuelos del centro es la bola del agujero negro (`id: "agujero-negro"`).
+- **Fuera de lo mío (mínimo):** `maestros.ts` `perchasDe(plan, sinArboles)` + `Perchas.donde` (rellanos de las esferas,
+  desde `s3-biome.ts`); `domain/abeja.ts` (textos de `BEE_AFTER`); PX-51 (`s3-bioma.mjs`: el agujero negro en vez del panal,
+  maestros a más de 60 m); pruebas de `montana`, `inventario`, `plantas-nave`, `rendimiento-nave`, `maestros`.
+- **Para T58:** construir alrededor de `AGUJERO_NEGRO_TALLA.alcance` (163 m); el sistema solar hoy pasa a ~176 m del centro.
+- **Pendiente / para Berón:** dónde quiere su reposo y su sueño (hoy la pared de la nave) y el de los maestros (rellanos).
+  PX-51 se actualizó pero no se corrió entero; tampoco `tools/rendimiento-nave.mjs` (su vista «arbol» ya no tiene árbol).
+  El título de PX-51 en `presupuestos.mjs` aún habla del panal.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/pupa-abeja.test.ts src/modules/aerial-sanctuary/data/centro-galactico.test.ts src/modules/aerial-sanctuary/domain/abeja-miembro.test.ts src/modules/aerial-sanctuary/application/maestros.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts`;
+  en vivo `codeshipS3.centro.ritmo = 0`, `putAt(9000, 0, 7977)`, `look(3.14, 0.1)` (desde la compuerta);
+  `abeja.k = 1.033` y `putAt(9080, 0, 8640)` mirando al centro (sale); `abeja.abejas = [{ n: 1, nacido: 0 }]`, `setHour(18.5)`
+  y mirar a `abeja.jornada.mundo.panal(1)` desde 260 m (en la pared).
+- **Procesos:** ninguno corriendo (vite 5234 parado).
+
 ## Relevo 2026-12-11 — T51 pisos-esfera (D42, D43, D48, PR #115)
 
 - **Rama / worktree:** `pisos-esfera` en `../codeship-pisos-esfera`, PR #115 hacia `integracion`, sin fusionar (lleva
@@ -1103,3 +1125,65 @@ todos en 🟩.
   «le toca …»).
 - **Procesos:** ninguno corriendo (vite 5227 parado).
 
+## Relevo 2026-12-11 07:00 — T62 s3-nubes: el santuario 3 sobre las nubes
+
+- **Rama / worktree:** `s3-nubes` (PR #120 hacia `integracion`; ya fusiona T57).
+- **Pedido de Berón:** D62 (plan-2026-12-11.md): el 3 sin interior de montaña ni compuertas, cada piso sobre su nube,
+  los edificios-árbol y estructuras sobre el mar, sobre nubes.
+- **Hecho:** `buildLayout(k, "nubes")` (el 3) frente a `buildLayout(k)` («nave», para el 2); `data/pisos-nube.ts`; el
+  mar de nubes y los cúmulos de los pisos (`nubes/domain`, `nubes/data` `cieloSobreLasNubes`,
+  `adapters/three/s3-pisos-nube.ts`); «Volar» solo al tocar el mar de nubes; maestros (perchas en las nubes, salidas sin
+  túnel, dibujo «ambos»), puestos (`enLosPisos`), vuelos (`recintoVuelo`). Docs: santuario3-estructura §4b, nubes.md.
+- **Pendiente:** (1) **T61**: en `aerial-sanctuary.ts` la línea `const ESCENA_PISOS: EscenaPisos = "nubes"` debe salir de
+  `nivelEscena` (2 → «nave», 3 → «nubes»); con «nave» todo vuelve a ser como antes (compuertas, nave, esferas). (2) Las
+  filas y comprobaciones de la nave (§2, §3, §4, §7, §8 del inventario, con `buildLayout(1)`) pasan al documento del 2
+  cuando T61 lo tenga. (3) La abeja no está en el 3 (vive en la nave); si Berón la quiere también aquí, hace falta un
+  sitio para ella en el cielo. (4) Propuesta: los vuelos rozan el cuerpo de la nube de un piso (su bola es la de su cima).
+- **Decisiones (nuestras, documentadas):** anillo de 800 m al sur de la montaña a 330–400 m; el mar sigue siendo agua
+  con otro dibujo (lo más barato); andando no se cae de una nube (borde de 10 m), y tocar el mar lanza «Volar».
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/pisos-nube.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts src/modules/nubes`;
+  en vivo, `npx vite --port 5243 --strictPort` y los ganchos `codeshipS3.placeAt("entrenamiento:despegue")`,
+  `walkTo("ciencias:cima:rellano")`.
+- **Procesos:** ninguno (vite parado).
+
+## Relevo 2026-12-11 — T60 nave-de-agua y T61 santuario-2 (PR #119)
+
+- **Hecho**: la nave llena de agua con burbujas de aire traspasables (`walk.ts` `Water.air`, `data/agua-nave.ts`) y el
+  santuario 2 jugable con la misma escena (`src/nivel-escena.ts`). Detalle: [montana-hueca.md](design/montana-hueca.md)
+  «La nave de agua».
+- **Queda para T62** (el 3 sin nave): en el 3 solo se quitó «Entrar» por las compuertas; las rutas de «Ir» aún entran a
+  los puestos de la nave (1–5, 7, 8, 9, 11–13). Al llevar los pisos a las nubes, quitar las compuertas y que el 3 no
+  construya la escena «dentro» (o solo con `NIVEL === 2`).
+- **Queda para T58** (murales-relieve): las esferas del sistema solar ya son burbujas de aire en el andar
+  (`moverAire`), pero su dibujo sigue siendo el de cristal: tomar `pielBurbuja` de `s3-pisos-esfera.ts`.
+- **Sueltos**: sin necesidad de aire (no se inventó: dentro de una burbuja se está «en aire», fuera «en agua»); en las
+  burbujas del sistema solar no hay suelo (se vuela o se flota en su fondo); la cabecera de la escena dice aún «Campus de
+  la montaña» también en el 2.
+- **Procesos**: ninguno (vite 5242 parado).
+## Relevo 2026-12-11 — T58 murales-relieve y T59 via-lactea-entera (D57, D63, PR #121)
+
+- **Rama / worktree:** `cielo-nave-t57` en `/root/codeship-cielo-nave-t57` (PR #121 hacia `integracion`).
+- **Pedido de Berón:** D57 (murales en 3D de su tamaño, idénticos de frente, con profundidad) y D63 (la Vía Láctea da la
+  vuelta entera): [plan-2026-12-11.md](plan-2026-12-11.md), [design/montana-hueca.md](design/montana-hueca.md).
+- **Hecho:** murales en relieve (`s3-murales-lienzo.ts`, `s3-murales-relieve.ts`, `s3-sol-historias.ts`), a 0,095 de su
+  tamaño en la pared, el sistema solar 535 m bajo Sagitario A\*; fuera las estatuas; Vía Láctea hasta el ecuador y su
+  espejo abajo (`domePointAbajo`, `lowerSkySurface`). T57 lo hizo otro agente (PR #118): mi primer intento de T57 se
+  descartó al fusionar.
+- **Pendiente:** T60 debe leer los radios de `ESFERAS_SISTEMA_SOLAR` (y el centro de cada una con `sistemaSolarEn(t)`);
+  con la nave llena de agua (T60), revisar el tinte del agua sobre los murales y la mitad de abajo de la Vía Láctea.
+  Recorrido PX-51 no corrido con esto.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/centro-galactico.test.ts src/modules/aerial-sanctuary/data/cielo-nave.test.ts src/modules/aerial-sanctuary/data/muros-nave.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts`; en vivo `npx vite --port 5241`.
+- **Procesos:** ninguno corriendo.
+- **Ojo:** la textura de cada mural se pinta en un lienzo al arrancar (1024 px los grandes, 512 los chicos); el
+  relieve sale del color de cada zona (`ALTO` en `s3-murales-lienzo.ts`), no de datos aparte.
+
+
+## Relevo 2026-12-11 07:40 — cierre de T56–T62
+
+- **Hecho y fusionado:** T56 (#116), T57 (#118), T58–T59 (#121), T60–T61 (#119), T62 (#120). Los relevos de esas ramas,
+  arriba, quedan como historia; sus «pendiente» de unirse entre sí ya están hechos: `ESCENA_PISOS` sale de
+  `nivelEscena()` (2 → «nave», 3 → «nubes»).
+- **Queda (para la próxima lista de Berón):** las comprobaciones de la nave en el inventario del 3 pasan a un documento
+  del 2; la abeja no tiene sitio en el 3; los vuelos rozan la nube de un piso; las burbujas del sistema solar no tienen
+  suelo y aún se dibujan como cristal (pueden usar `pielBurbuja`); PX-49/PX-51 sin correr con todo junto.
+- **Procesos:** ninguno.

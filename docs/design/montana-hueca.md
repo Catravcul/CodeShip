@@ -1,5 +1,12 @@
 # La montaña del santuario 3 por dentro: la nave excavada (Berón, 2026-11-25; rehecha el 2026-11-28)
 
+> **D61, D62 (2026-12-11)**: esta nave **sale del santuario 3**. Berón: «esta nave se va a mover a sanctuary2» y
+> «sanctuary3 debería ser temática de aire… quitamos el interior de la montaña y pasamos los pisos a sus propias nubes».
+> Lo de este documento sigue siendo la nave (la escena «dentro», `buildLayout(k, "nave")`), que T61 lleva al santuario 2;
+> en el 3 no hay compuertas, ni túneles, ni nave: sus pisos están cada uno sobre su nube en el cielo
+> ([santuario3-estructura.md](santuario3-estructura.md) §4b, [nubes.md](nubes.md) «El 3 sobre las nubes»,
+> `data/pisos-nube.ts`).
+
 > **v4 (2026-11-28, tarde)**: paredes y techo con paneles de estación espacial, techo de pirámide en punta, luz ambiental
 > de todos lados, agua clara con las larvas a la vista, jardín de helechos alrededor de la pupa, plantas por toda la orilla,
 > columnas hasta el techo y sin Starship. La lista completa de lo que debe haber: [santuario3-estructura.md](santuario3-estructura.md).
@@ -55,6 +62,13 @@
 > cima de Ciencias y el piso especial flotan en su esfera de cristal alrededor del centro (Sagitario A\*, T50), con una
 > puerta hacia él; todos vuelan (ella, las entrenadoras, los maestros y la abeja). Ver «Los pisos en esferas» y «Volar
 > en la nave».
+
+> **v12 (2026-12-11, D55, D56, D58; T57)**: **sin panal ni árboles colosales, y un agujero negro mucho más grande**.
+> Berón: «el panal me parece que pedí que se quitase; la abeja debe nacer del agujero negro»; «también se pueden quitar
+> momentáneamente los árboles colosales»; «como la abeja nacerá del agujero negro, supongo que deberá ser mucho más
+> grande, ¿no?». La sombra de Sagitario A\* pasa de 24 a **90 m de radio** (180 m de ancho; la abeja mide ~86 m) y la
+> abeja nace dentro de él y sale volando (ver «El centro galáctico» y [pupa-abeja.md](pupa-abeja.md)). Banderas para
+> volver: `PANAL.activo` (`data/pupa-abeja.ts`) y `ARBOLES_COLOSALES.activos` (`data/arboles-colosales.ts`).
 
 > «Los edificios de sanctuary3 no veo que se parezcan a los de coldsanctuary1… tomar los de sanctuary1 y migrarlos tal
 > cual dentro de la montaña, y luego… agregar los pisos especiales de sanctuary3… los de entrenamiento para ser
@@ -118,8 +132,9 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
 - **El centro, despejado** (D34, T43; Berón 2026-12-09: «no recuerdo haber pedido que den clases en una tarima de la
   isla; se supone que ya tenemos un piso de clase»): sin isla (D18) ni la tarima de madera que T35 dejó flotando en su
   lugar (el posadero de la abeja, sus tablas y la escuela de los maestros, ~210 × 200 m, con su estación de alfombras).
-  Bajo el panal, solo el lago. Su área del Mapa es la del panal, y su «Ir» lleva al mirador del borde del túnel sur
-  (`PUPA_POINT`). Los maestros dan clase en el aula del campus (cima de Ciencias) y viven en las ramas de los cedros.
+  En el centro, solo el lago y el agujero negro (sin panal desde D55). Su área del Mapa es «La abeja: nace del agujero
+  negro», y su «Ir» lleva al mirador del borde del túnel sur (`PUPA_POINT`). Los maestros dan clase en el aula del campus
+  (cima de Ciencias); sin árboles (D56) descansan y duermen en los rellanos de las esferas-piso (`perchasDe`).
 - **Retirado (D18): Isla central** (`ISLE`, área `entrenamiento:isla`): una isla artificial redonda de 280 m de radio alrededor de la
   pupa, al nivel del lago, hecha de franjas de **hierba** de 8 m (2026-11-28: «debería ser de hierba no?»): el suelo de los insectos gigantes con sus colonias, las
   plantas en seis anillos, el bosque del Carbonífero más espeso y el criadero ([santuario3-estructura.md](santuario3-estructura.md)
@@ -132,6 +147,41 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
   ~3 m); más arriba, el techo (`ceilingAt`, nunca bajo 40 m: así los túneles quedan bajo techo). Bajo el
   agua, la bola del lago. (Con el control gravitatorio se podía andar por las caras de esas cajas, 1–2 m fuera de la
   esfera; T48 lo quita.)
+
+## La nave de agua y sus burbujas de aire (D59, D60; T60, 2026-12-11) — el santuario 2 (D61; T61)
+
+Berón (2026-12-11): «las esferas deben ser traspasables» (D59); «vas a llenar la nave de agua, de modo que las esferas
+de sistema solar y pisos serían burbujas de agua donde se puede entrar para respirar» (D60); «esta nave se va a mover a
+sanctuary2 pues veo que encaja mejor allí» (D61).
+
+- **El agua**: la esfera entera, de polo a polo (`data/montana.ts` `lakeWaters`: `yTop` = `NAVE.apexY`, un agua redonda
+  `Water.ball`), menos sus **burbujas de aire** (`Water.air`, en `domain/walk.ts`). Fuera de ellas se nada (y con
+  «Volar» se vuela bajo el agua, más despacio: D49); despegar en lo hondo vuela donde está, no sube a la superficie
+  (`VUELO.salirDelAguaM`, 12 m).
+- **Las burbujas**: cada esfera-piso (quieta: `HollowPlan.aire`, el mismo array del agua) y cada esfera del sistema
+  solar (el Sol y los 8 planetas, su `radio`; las mueve la escena cada fotograma con su órbita: `data/agua-nave.ts`
+  `moverAire`). Dentro no hay agua: se respira, se anda sobre el suelo de cristal del piso y se vuela. **Sin cristal que
+  choque y sin puertas** (D59): se entra y se sale por cualquier punto. Bajo una burbuja su piel es la superficie: se
+  nada con la cabeza en su aire (`surfaceAt`). Entrando por un lado se cae a lo que haya debajo: el suelo del piso, o el
+  agua del fondo de la burbuja (las del sistema solar no tienen suelo: se vuela o se flota en su fondo). Si una burbuja
+  que orbita pasa sobre ella, la recoge (cae a su fondo). El suelo de cristal llega un palmo más allá de la piel: de su
+  borde se sale al agua (fuera el borde de cristal, `bordeCristal`).
+- **Volar entre ellas**: derecho (`caminoDeVuelo`), atravesando las burbujas; solo se rodea una bola sin puerta (el
+  panal, mientras lo haya). Las entrenadoras, los maestros y la abeja llegan nadando/volando por el camino recto; el
+  rellano de cada piso sigue mirando al centro (`puerta.out`, solo para orientar).
+- **El dibujo**: bajo el agua, la vista «nave» (`walk-look.ts` `UNDER.nave`, niebla verde azulada hasta 1,9 km) y un velo
+  verde azulado sobre la vista (`.s3-bajo-agua`, solo CSS); sin superficie de lago en el ecuador (se quitan el «mar» y
+  «mar-desde-abajo» de la escena del santuario 1). La piel de cada burbuja (`s3-pisos-esfera.ts` `pielBurbuja`, un shader
+  barato: fresnel y una onda lenta, sin mapa de reflejos): desde el agua, un espejo plateado hacia su borde (reflexión
+  total); desde dentro, el agua de fuera, verde azulada. Las del sistema solar las dibuja `s3-centro-galactico.ts` (T58):
+  puede tomar `pielBurbuja`.
+- **El santuario 2** (`src/nivel-escena.ts`): la misma escena `aerial-sanctuary.ts` con `nivelEscena() === 2`, que
+  `boot.ts` fija antes de cargarla. Empieza en el rellano del piso 1 de Entrenamiento, no sale de la nave (sin
+  compuertas; «Ir» a algo de las islas lo dice) y su iniciación son los puestos que están en la nave (los demás son del
+  3). Su partida: nivel 2 con el mismo estado que el 3 (`MARINO_LEVEL`, `checkAerialState`). En el 3 ya no se ofrece
+  «Entrar» por las compuertas; el resto del 3 (sin interior de montaña) es de T62.
+- Capturas (iPhone 13): `s2t61-inicio.png` (el 2 en el inicio), `s2t60-nadando.png` (nadando en la esfera llena, las
+  burbujas de los pisos), `s2t60-dentro-piso.png` (dentro de la burbuja del gimnasio, tras entrar nadando por su lado).
 
 ## La esfera (D36; T46, 2026-12-10; antes, el rombo de T35)
 
@@ -178,7 +228,37 @@ Antes (el rombo, T35–T42):
 
 Antes (T35): ![La mitad de abajo a través del agua: Sagitario A* en la punta](../screenshots/s3t35-sagitario-abajo.png)
 
-## El centro galáctico: Sagitario A\* y el sistema solar de esferas con estatuas (D43, D48; T50, 2026-12-10)
+## Los murales en relieve y la Vía Láctea entera (D57, D63; T58, T59, 2026-12-11)
+
+> «Los murales en 3D: se supone que los murales conservarían su tamaño, pero parece que al convertirlos en esferas se
+> han hecho muy pequeños… que de frente se vean idénticos al mural, pero con profundidad» (D57); «la Vía Láctea debe dar
+> la vuelta entera a la esfera» (D63). Berón, 2026-12-10/11.
+
+- **Los murales en relieve** (`adapters/three/s3-murales-lienzo.ts`: la pintura de cada mural, recuperada tal cual de
+  `s3-wall-art.ts` antes de T50, y su mapa de alturas; `adapters/three/s3-murales-relieve.ts`: la malla). Cada esfera
+  lleva **el disco de su mural** con la misma pintura que tenía en la pared (bandas, escenas, culturas, letras, marco;
+  el Sol con las historias de Jesús, `s3-sol-historias.ts`) y **profundidad**: el fondo hundido, el marco, las figuras y
+  las letras salen en relieve (alturas por el color de cada zona, suavizadas; la luz con un mapa de normales), con dos
+  caras (la de atrás, la misma pintura en espejo) y un canto; su plano pasa por el polo y gira con la esfera. De frente
+  se ve igual que el mural. Fuera las estatuas de T50 (§11 de santuario3-estructura.md).
+- **Su tamaño** (`ESCALA` en `data/centro-galactico.ts`): el de su mural en la pared (Mercurio 80 m de radio, Júpiter
+  423, el Sol 218) **por 0,095** (3,5 veces las esferas de T50). A tamaño entero no caben: Júpiter mediría 846 m en una
+  esfera de 1025 m de radio (ficción, D57: «recupera su tamaño» hasta donde cabe). Cada esfera de vidrio mide su mural
+  × 1,06 (`CUERPOS[].radio`; Saturno, con sus anillos pintados, 1,45 de ancho). **Sus radios, como dato**:
+  `ESFERAS_SISTEMA_SOLAR` (Sol 21,9 m, Mercurio 8,1, Júpiter 42,5, Saturno 56,9…), para quien las vuelve burbujas (T60).
+- **El sistema solar, bajo el agujero negro**: tan grande ya no cabe alrededor de él (el agujero negro de T57 y la banda
+  de las esferas-piso), así que el Sol orbita a 150 m del eje **535 m bajo Sagitario A\*** (`SOL_GALACTICO.hondo`;
+  ficción: abajo, donde estaban los murales desde D31), Neptuno a 417 m del Sol; nada sube por encima de
+  `TECHO_SISTEMA_M` (75 m bajo el centro), así que no toca el disco. `LIBRE_DEL_EJE_M` deja de existir.
+- **La Vía Láctea entera** (D63; `data/cielo-nave.ts` `DOME.thetaMaxDeg` 90, `domePointAbajo`; `s3-wall-art.ts`
+  `lowerSkySurface`): la de arriba llega al ecuador (borde a 86°) y la mitad de abajo es **su espejo en el plano del
+  lago**: la misma galaxia vista desde su polo sur, sin letras; los brazos se unen en el ecuador. `s3-esfera.ts`
+  `buildLowerHalf` deja de pintar la noche de abajo (solo sus estrellas).
+
+![D57 (T58): la Tierra, su mural (el rollo de Qingming) en relieve dentro de su esfera de vidrio](../screenshots/s3t58-mural-relieve.png)
+![D63 (T59): la Vía Láctea arriba y su espejo abajo; Sagitario A\* en medio y el sistema solar debajo](../screenshots/s3t59-via-lactea-entera.png)
+
+## El centro galáctico: Sagitario A\* y el sistema solar de esferas con estatuas (hasta T58; D43, D48; T50, 2026-12-10)
 
 > «Los murales pasen a ser objetos 3D, ¿quizás estatuas? Y estarían dentro de esferas transparentes que harían de marco;
 > las esferas deben rotar y orbitar similar a los planetas reales, y el Sol también, pues tengo entendido que el Sol
@@ -188,23 +268,28 @@ Antes (T35): ![La mitad de abajo a través del agua: Sagitario A* en la punta](.
 > solar, las esferas-piso y el agujero negro» (D44).
 
 Datos: `data/centro-galactico.ts` (el agujero negro, el Sol en la galaxia, los cuerpos, dónde está cada uno en cada
-momento, la zona que ocupa), `domain/orbitas.ts` (los marcos del cielo real y sus giros, puro), `data/estatuas.ts` (cada
-figura de cada escena como estatua) y `domain/estatuas.ts` (cómo se colocan en su esfera); dibujo
-`adapters/three/s3-centro-galactico.ts` (`CentroGalactico`, que `aerial-sanctuary.ts` mueve cada fotograma dentro de la
-nave) y `adapters/three/s3-estatuas.ts`. Pruebas: `centro-galactico.test.ts`, `orbitas.test.ts`, `estatuas.test.ts`,
+momento, la zona que ocupa), `domain/orbitas.ts` (los marcos del cielo real y sus giros, puro); las estatuas (hasta
+T58: `estatuas.ts` de datos, dominio y dibujo, retirados); dibujo `adapters/three/s3-centro-galactico.ts`
+(`CentroGalactico`, que `aerial-sanctuary.ts` mueve cada fotograma dentro de la nave). Pruebas: `centro-galactico.test.ts`, `orbitas.test.ts`,
 inventario §3; en vivo, PX-51.
 
 - **Sagitario A\* en el centro de la esfera** (`AGUJERO_NEGRO`, en `ESFERA.centre`, sobre la superficie del lago),
-  el protagonista: una **sombra negra** de 24 m de radio, su **anillo de fotones** naranja con **tres nudos** más
+  el protagonista: una **sombra negra** de **90 m de radio** (D58, T57; antes 24 m), una bola negra opaca que esconde a la
+  abeja mientras se desarrolla dentro (D55), su **anillo de fotones** naranja con **tres nudos** más
   brillantes que giran despacio y un resplandor, como la imagen del EHT (2022), siempre de cara a quien mira; y su
-  **disco de acreción** desde la órbita estable más interna (6 GM/c², 1,15 sombras) hasta 130 m, blanco por dentro y
+  **disco de acreción** desde la órbita estable más interna (6 GM/c², 1,15 sombras: 104 m) hasta 155 m (antes 130 m), blanco por dentro y
   rojo por fuera, con estelas en espiral que giran más deprisa dentro (Kepler) y más brillante por el lado que viene hacia
   quien mira (efecto Doppler). Casi en el plano de la galaxia (el lago), inclinado 12° hacia las compuertas: desde ellas se
   ve casi de canto, una línea de luz que cruza la sombra bajo el anillo, como Gargantúa; desde arriba, casi de frente.
   Medio sumergido: su mitad de abajo se ve a través del agua. Real: su masa (4,3 millones de soles, GRAVITY 2022), su
   imagen (EHT 2022) y sus proporciones (sombra √27 GM/c², Bardeen 1973); su tamaño, nuestro. Tres llamadas de dibujo.
-  **No sube más** porque el panal de la abeja (T25, D13) está encima, a 90 m, con sus celdas desde 27 m: el disco
-  inclinado no lo toca (prueba) y la sombra queda debajo.
+  **Su tamaño, en una constante** (`AGUJERO_NEGRO_TALLA`, `data/agujero-negro.ts`, sin importaciones; la reexporta
+  `centro-galactico.ts`): `sombra` **90 m**, `discoFuera` **155 m** y `alcance` **163 m** (nada del sistema solar, de
+  los pisos ni de los vuelos más cerca de su centro). D58 (Berón 2026-12-11: «como la abeja nacerá del agujero negro,
+  supongo que deberá ser mucho más grande, ¿no?»): su sombra mide más del doble que la abeja (~86 m;
+  `centro-galactico.test.ts`). El disco no crece más porque el sistema solar gira a su alrededor a menos de 495 m del eje
+  (su planeta más cercano pasa a ~176 m del centro): T58 (los murales en relieve) construye alrededor de `alcance`.
+  Desde T57 no hay panal encima (D55); antes no subía porque el panal estaba a 90 m.
 - **El sistema solar en esferas de vidrio** (`CUERPOS`): el Sol y los 8 planetas, cada uno una esfera transparente (el
   marco: vidrio de luz sumada, brillante en el borde y claro en el centro, sin ordenar transparencias) con un **suelo
   fino de piedra** gris (`MURAL_FRAME`, el gris común de D31) en su ecuador y el borde del color de su cultura (el del Sol,
@@ -545,6 +630,10 @@ El hielo al pie de cada tronco (`<torre>:tronco` en el santuario 1) y su cubiert
 raíz en el lago, `entrenamiento:<torre>:pie` («Raíz de …»), y así lo dice el cartel (`montana.test.ts`). Los servicios del campus (Clínica, Laboratorio…) llevan
 a su piso del santuario 1, y el cartel dice el nombre de ese piso (Hospital, Laboratorios…); la residencia está en el muro norte.
 
+> **Quitados por ahora (D56, T57; Berón 2026-12-11: «también se pueden quitar momentáneamente los árboles
+> colosales»)**: `ARBOLES_COLOSALES.activos = false` (`data/arboles-colosales.ts`): `colossalTrees()` no da ninguno, no se
+> dibujan, los maestros van a los rellanos de las esferas-piso y la abeja a la pared. Con `true` vuelve todo lo de abajo.
+
 **Árboles colosales: cedros del Líbano que nacen de la pared** (T52, D44, Berón 2026-12-10: «retira los árboles
 colosales verticales; vamos a poner árboles colosales que nazcan de las paredes, de modo que cubran todas las paredes al
 compartir una distancia igual… el problema que tengo es que los árboles ganan demasiado protagonismo y no son tan
@@ -631,7 +720,8 @@ repisas ni cajas de la pared, sin estación de alfombras ni puerta de tronco.
   lago; el sistema solar que orbita Sagitario A\* (T50) queda a menos de 495 m del eje y ninguna esfera lo toca nunca
   (`libreDelSistemaSolar`, `montana.test.ts`), ni el disco del agujero negro; los cedros de la pared (T52) guardan esa
   banda (`MARCO.pisos`, de `BANDA_PISOS`) y ninguna madera entra en una esfera (prueba). El sistema solar se mueve: los
-  vuelos planeados rodean las esferas y el panal (que cubre el disco del agujero negro), no los planetas.
+  vuelos planeados rodean las esferas y el panal (que cubre el disco del agujero negro), no los planetas. Sin panal (D55,
+  T57), rodean el agujero negro: una bola de `AGUJERO_NEGRO_TALLA.alcance` (163 m).
 - **Coste** (dibujo `adapters/three/s3-pisos-esfera.ts`): tres llamadas para todas (las 20 cáscaras en una malla de
   40 × 24 sin el hueco de la puerta, con un fresnel para que se lea su redondo contra el espacio; los aros de las puertas;
   los suelos de cristal y sus bordes), ~67 000 triángulos, transparentes y sin sombras. Para andar (escala 1,5): ~2 300
@@ -737,7 +827,7 @@ Fuera de la nave, ni estaciones ni ventanas de alfombras, ni la alfombra como tr
   Se calcula al volarlo (~0,1 ms por vuelo en `node`; los 1 056 entre los 33 sitios se prueban en `montana.test.ts`).
 - **Ella**: el «Ir» de Tareas y Mapa anda hasta un sitio de vuelo y vuela sola hasta el siguiente (modo `volando`, a la
   vista, con su pose de vuelo, a 48 m/s como las entrenadoras; «Volando a …» en la barra); a mano, con el hechizo Volar,
-  el cristal de las esferas la para salvo en su puerta.
+  entra y sale por cualquier punto (desde D59 nada la para: «La nave de agua» arriba).
 - **Las entrenadoras** (`s3-trainers.ts`, `application/ruta-volando.ts`): igual, volando entre sitios de vuelo, por las
   puertas. **Los maestros** (`application/maestros.ts` `vuelo`) y **la abeja** (`application/abeja-jornada.ts` `vuelo`,
   `salida`): sus vuelos dentro de la nave van por las puertas; se encogen o toman su forma humana ante la puerta (la

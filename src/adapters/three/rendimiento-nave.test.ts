@@ -1,3 +1,4 @@
+import { ARBOLES_COLOSALES } from "@modules/aerial-sanctuary/data/arboles-colosales";
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
 import { colossalTrees, naveTowers } from "@modules/aerial-sanctuary/data/montana";
@@ -9,7 +10,7 @@ import { CubeFigure } from "./interior/figure";
 /** T17 (docs/design/rendimiento-nave.md): what the hall draws less of, and that it still draws all of it. */
 const tris = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position!.count) / 3;
 
-describe("presupuesto de los árboles colosales (T52, D44: cedros de la pared; no más que los siete cedros de T43–T46)", () => {
+describe.runIf(ARBOLES_COLOSALES.activos)("(sin árboles desde D56) presupuesto de los árboles colosales (T52, D44: cedros de la pared; no más que los siete cedros de T43–T46)", () => {
   it("todos los de la pared, enteros (madera, ramas, ramillas y raíces), y las raíces a flote, en menos de 58 600 triángulos y 6 llamadas de dibujo, una por cara (los siete cedros del lago: 58 600 y 7; antes, glicinias: 333 000–493 000 y 15–22)", () => {
     const def = colossalTrees();
     const g = buildGiantTrees(naveTowers().map((t) => ({ def: { id: t.id, label: t.id }, x: t.x, z: t.z, top: 0 })));

@@ -17,19 +17,19 @@ const S = (letter) => `.switch-pad [data-letter="${letter}"]`;
 // T55: the spells' buttons of the spells mode.
 const spell = (name) => `.switch-pad .hz-btn[aria-label^="Hechizo «${name}»"], .switch-pad .hz-btn[aria-label^="Hechizo «✓ ${name}»"]`;
 /**
- * T63 (D67): a unique event (the bee born in the comb while she plays) is a cinematic that hides the whole interface but
+ * T66 (D72): a unique event (the bee born in the comb while she plays) is a cinematic that hides the whole interface but
  * «Saltar»: the journey skips it, as a player would, and checks that it hid everything.
  */
 async function saltarCine(j) {
   const p = j.page;
   if (!(await p.evaluate(() => document.body.classList.contains("en-cinematica")))) return;
   const hid = await p.evaluate(() => getComputedStyle(document.querySelector(".ap-toggle")).visibility === "hidden" && !!document.querySelector(".cine-saltar")?.checkVisibility());
-  j.check("T63 (D67): una cinemática (nace la abeja) oculta toda la interfaz y deja solo «Saltar»", hid, String(hid));
+  j.check("T66 (D72): una cinemática (nace la abeja) oculta toda la interfaz y deja solo «Saltar»", hid, String(hid));
   await j.tap(".cine-saltar", "Saltar la cinemática");
   await p.waitForTimeout(300);
 }
 /**
- * T63 (D64): the grimorio is a tree menu: no «Todos»; the catalogue that holds the spell is opened (back to the root with
+ * T66 (D69): the grimorio is a tree menu: no «Todos»; the catalogue that holds the spell is opened (back to the root with
  * «Volver», then each catalogue until it shows up).
  */
 async function abrirCon(j, name) {
@@ -78,7 +78,7 @@ async function cast(j, name, opcion) {
   const p = j.page;
   await saltarCine(j);
   if (!(await p.evaluate(() => document.body.classList.contains("in-grimorio")))) await j.tap(".ap-toggle", "Hechizos");
-  // T63: the catalogue that holds it.
+  // T66: the catalogue that holds it.
   await abrirCon(j, name);
   let ok = await j.tap(spell(name), `Hechizo «${name}»`);
   if (ok && opcion) ok = await j.tap(`.switch-pad .hz-op[data-v="${opcion}"]`, `${name}: ${opcion}`);
@@ -103,7 +103,7 @@ const modo = (p) =>
 /** T55: the selector of the spells mode (the forms of «Cambio de forma»). */
 const selector = (p) =>
   p.evaluate(() => {
-    // T63 (D64): a spell's choices fill the slots (the tree's last level).
+    // T66 (D69): a spell's choices fill the slots (the tree's last level).
     const el = document.querySelector('.switch-pad .hz[data-nivel="opciones"]');
     return { open: !!el?.checkVisibility(), formas: [...(el?.querySelectorAll('[data-hz="opcion"]') ?? [])].map((b) => b.dataset.v), ahora: el?.querySelector(".hz-op.on")?.dataset.v ?? "" };
   });
@@ -126,7 +126,7 @@ export async function hechizos(j) {
     const g = window.codeshipS3.grimorio;
     for (const id of ["fuego", "tierra", "seis-manos"]) g.aprender(id);
     g.recargar();
-    // T63 (D67): the bee's egg back to its start, so that her birth (a cinematic) does not fall in the middle of this.
+    // T66 (D72): the bee's egg back to its start, so that her birth (a cinematic) does not fall in the middle of this.
     window.codeshipS3.abeja.k = 0.2;
     window.codeshipS3.look(0.5, -0.2);
   });
@@ -213,7 +213,7 @@ export async function hechizos(j) {
   await j.tap(spell("Cambio de forma"), "Hechizo «Cambio de forma»");
   await p.waitForTimeout(400);
   const sel = await selector(p);
-  // T63 (D64): the 18 choices fill the slots page by page («Más»).
+  // T66 (D69): the 18 choices fill the slots page by page («Más»).
   const primera = [...sel.formas];
   for (let i = 0; i < 4 && (await p.evaluate(() => !!document.querySelector(".switch-pad .hz-mas"))); i++) {
     await j.tap(".switch-pad .hz-mas", "Más");
@@ -300,14 +300,14 @@ export async function hechizos(j) {
   for (let i = 0; i < 4 && (await p.evaluate(() => !!document.querySelector(".switch-pad .hz-volver"))); i++) await j.tap(".switch-pad .hz-volver", "Volver");
   let m5 = await modo(p);
   j.check(
-    "T63 (D64): «Hechizos» oculta los joysticks y los botones del mando; en la raíz del menú árbol, los cuatro catálogos en una fila (sin «Todos») y todos los casilleros, libres",
+    "T66 (D69): «Hechizos» oculta los joysticks y los botones del mando; en la raíz del menú árbol, los cuatro catálogos en una fila (sin «Todos») y todos los casilleros, libres",
     m5.on && m5.sticks === 0 && m5.rings === 0 && m5.spells.length === 0 && m5.filters.join() === "estado,mundo,cuerpo,elementos" && m5.libres >= 8 && /Mover/.test(m5.toggle),
     JSON.stringify(m5),
   );
   await capture(j, "modo-hechizos", "El modo «hechizos»");
   await j.tap('.switch-pad .hz-f[data-hz="cat"][data-v="estado"]', "Catálogo «Estado»");
   m5 = await modo(p);
-  j.check("T63: el catálogo «Estado» oculta los demás (queda «Volver» y él, encendido) y pone en los casilleros solo los de estado (Talla, Volar, Cambio de forma)", m5.filtro === "estado" && m5.filters.join() === "estado" && m5.spells.length === 3 && m5.spells.every((x) => ["talla", "volar", "cambio-de-forma"].includes(x.id)), JSON.stringify(m5.spells));
+  j.check("T66: el catálogo «Estado» oculta los demás (queda «Volver» y él, encendido) y pone en los casilleros solo los de estado (Talla, Volar, Cambio de forma)", m5.filtro === "estado" && m5.filters.join() === "estado" && m5.spells.length === 3 && m5.spells.every((x) => ["talla", "volar", "cambio-de-forma"].includes(x.id)), JSON.stringify(m5.spells));
   await j.tap(spell("Volar"), "Hechizo «Volar»");
   await p.waitForTimeout(1800);
   const back = await modo(p);
@@ -349,7 +349,7 @@ export async function hechizos(j) {
   await p.waitForTimeout(400);
   const said = await p.evaluate(() => document.querySelector(".cab-toast")?.textContent ?? "");
   const en1 = await p.evaluate(() => ({ t: document.querySelector(".hud-magia")?.textContent ?? "", v: +(document.querySelector(".hud-magia")?.getAttribute("aria-valuenow") ?? -1), cd: document.querySelector('.switch-pad .hz-btn[data-v="rastrear"] .ap-cd')?.textContent ?? "" }));
-  j.check("lanza «Rastrear · Eco de orca»; T63 (D66): la línea «Magia» de la esquina baja un 30 % y su botón se enfría con sus segundos", /Rastrear · Eco de orca/.test(said) && /Magia/.test(en0.t) && en0.v - en1.v >= 25 && +en1.cd > 0, `${said.slice(0, 60)} · ${en0.v} → ${en1.v} % · ${en1.cd} s`);
+  j.check("lanza «Rastrear · Eco de orca»; T66 (D71): la línea «Magia» de la esquina baja un 30 % y su botón se enfría con sus segundos", /Rastrear · Eco de orca/.test(said) && /Magia/.test(en0.t) && en0.v - en1.v >= 25 && +en1.cd > 0, `${said.slice(0, 60)} · ${en0.v} → ${en1.v} % · ${en1.cd} s`);
   await capture(j, "energia-enfriando", "La energía mágica y «Rastrear» enfriándose");
   await p.waitForTimeout(3000);
   const en2 = await p.evaluate(() => ({ t: document.querySelector(".hud-magia")?.textContent ?? "", v: +(document.querySelector(".hud-magia")?.getAttribute("aria-valuenow") ?? -1) }));

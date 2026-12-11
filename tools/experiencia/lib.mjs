@@ -187,7 +187,7 @@ export class Journey {
 
   /** A player's tap on a visible control: fails the check if it is hidden or covered. */
   async tap(selector, what = selector) {
-    // T63 (D67): a unique event (a bee or an octopus born while she plays) is a cinematic that hides the whole
+    // T66 (D72): a unique event (a bee or an octopus born while she plays) is a cinematic that hides the whole
     // interface but «Saltar» (ui/cinematica.ts): to tap anything else a player skips it first.
     if (!selector.includes("cine-saltar") && (await this.page.evaluate(() => document.body.classList.contains("en-cinematica")).catch(() => false))) {
       this.checks.push({ ok: true, name: "(jugadora) salta la cinemática de un evento único: «Saltar»", setup: true });

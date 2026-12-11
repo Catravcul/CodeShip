@@ -1,4 +1,4 @@
-import { HOLLOW, NAVE, SPECIAL_FLOOR } from "../data/montana";
+import { HOLLOW, NAVE, SPECIAL_FLOOR, enLosPisos } from "../data/montana";
 import { encargadoById, tallaEnPuesto } from "../data/encargados";
 import type { S3Layout } from "../data/layout";
 import type { Stage } from "../data/stages";
@@ -26,7 +26,8 @@ export const ENTRADA_FUERA_M = 16;
 export function sitioDePuesto(L: S3Layout, st: Stage, quien?: string): SitioPuesto {
   const t = st.trainer;
   const spot = { x: t.x - Math.cos(t.face) * 0.9, y: t.y, z: t.z + Math.sin(t.face) * 0.9 };
-  const fuera = !enNave(t.x, t.z);
+  // D62: on the clouds, the posts on the floors are «dentro» (the floors' life), as in the hall.
+  const fuera = !enLosPisos(L, t.x, t.z);
   const gate = L.hollow.gates[0];
   const talla = quien && encargadoById(quien) ? tallaEnPuesto(quien, st.room) : undefined;
   if (fuera) return { spot, yaw: t.face, entrada: gate ? { x: gate.in.x, y: gate.in.y + 12, z: gate.in.z } : { x: spot.x, y: spot.y + 2, z: spot.z }, fuera, ...(talla ? { talla } : {}) };
@@ -36,9 +37,10 @@ export function sitioDePuesto(L: S3Layout, st: Stage, quien?: string): SitioPues
   const h = floor.half;
   const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
   // El borde abierto del piso (el lado que mira a la isla) y, fuera, la entrada en el aire.
-  const porX = Math.abs(HOLLOW.x - c.x) > Math.abs(HOLLOW.z - c.z);
-  const sx = Math.sign(HOLLOW.x - c.x);
-  const sz = Math.sign(HOLLOW.z - c.z);
+  const M = L.hollow.centro;
+  const porX = Math.abs(M.x - c.x) > Math.abs(M.z - c.z);
+  const sx = Math.sign(M.x - c.x);
+  const sz = Math.sign(M.z - c.z);
   // El suelo del piso (el de la sala del puesto).
   const y = L.areas.find((a) => a.id === st.room)?.floorY ?? SPECIAL_FLOOR.y;
   const borde = (d: number): P3 => (porX ? { x: c.x + sx * (h.x - d), y, z: clamp(spot.z, c.z - h.z + 2, c.z + h.z - 2) } : { x: clamp(spot.x, c.x - h.x + 2, c.x + h.x - 2), y, z: c.z + sz * (h.z - d) });

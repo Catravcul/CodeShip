@@ -4,7 +4,7 @@ import { CINEMATICAS, tipoDe, type CinematicaId } from "@modules/cinematicas/dat
 import { anguloDesde, poseCine, type Punto } from "@modules/cinematicas/domain/orbita";
 
 /**
- * EL MODO CINEMATOGRÁFICO (T63, D67; Berón 2026-12-11: «para eventos únicos como el nacimiento del pulpo o la abeja,
+ * EL MODO CINEMATOGRÁFICO (T66, D72; Berón 2026-12-11: «para eventos únicos como el nacimiento del pulpo o la abeja,
  * etc, se debe pasar a modo cinematográfico, de modo que se oculta toda la interfaz de usuario, se ofrece solo botón de
  * "skip" y la cámara pasa a enfocar el evento»). Docs: docs/design/cinematicas.md. One for the whole game (`Cine`):
  *

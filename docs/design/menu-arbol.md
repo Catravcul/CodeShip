@@ -1,6 +1,6 @@
 # El menú árbol
 
-Berón (2026-12-11, D64): «la idea sería utilizar los menú árbol, deben estar documentados, que se muestra al user
+Berón (2026-12-11, D69): «la idea sería utilizar los menú árbol, deben estar documentados, que se muestra al user
 opciones y cada opción oculta las demás y muestra sus subopciones, de modo que se podría mostrar solo los botones de
 filtro y según lo que el user escoge se muestran los hechizos respectivos y un botón para volver a los
 filtros/catálogos».
@@ -28,7 +28,7 @@ código: `src/ui/menu-arbol.ts` (puro, con pruebas en `ui/spell-pad-model.test.t
 ## Dónde se usa
 
 - **El grimorio** (`ui/spell-pad.ts`, [grimorio.md](grimorio.md), [ux-acciones.md](ux-acciones.md) «El modo hechizos»):
-  raíz = los catálogos (Estado, Mundo, Cuerpo, Elementos; sin «Todos», D64: «debemos estar preparados para tener
+  raíz = los catálogos (Estado, Mundo, Cuerpo, Elementos; sin «Todos», D69: «debemos estar preparados para tener
   cientos de hechizos»); un catálogo = sus hechizos en los casilleros; un hechizo con opciones (Talla, Cambio de forma,
   Rastrear, Impulso, Cuidar, Elemental) = sus opciones en los casilleros. Un catálogo vacío se ve atenuado.
 - Un catálogo puede tener subcatálogos (`Catalogo.hijos` en `ui/spell-pad-model.ts`): salen en la fila tras él.

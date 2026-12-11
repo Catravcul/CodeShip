@@ -194,6 +194,23 @@ describe("T54 (D49): los hechizos de estado, sin límite de tiempo: se activan a
     expect(g.alternar("forma")).toMatchObject({ ok: true, cancelado: true });
   });
 
+  it("T78 (D100: «a veces no cambian el tamaño»): activo, cambiar a otro valor no espera al enfriamiento (paga su energía)", () => {
+    const g = new Grimorio(EST, { conocidos: ["forma"] });
+    g.alternar("forma", "abeja");
+    expect(g.falta("forma")).toBeGreaterThan(0);
+    const r = g.alternar("forma", "mantis");
+    expect(r).toMatchObject({ ok: true, cancelado: false });
+    expect(g.valor("forma")).toBe("mantis");
+    expect(g.energia).toBeCloseTo(0.6);
+    // Sin energía no cambia (y sigue con la que tenía); apagado, sí espera al enfriamiento.
+    g.energia = 0.1;
+    expect(g.alternar("forma", "abeja")).toEqual({ ok: false, por: "sin-energia" });
+    expect(g.valor("forma")).toBe("mantis");
+    g.energia = 1;
+    g.cancelar("forma");
+    expect(g.alternar("forma", "abeja")).toEqual({ ok: false, por: "enfriandose" });
+  });
+
   it("los activos, en el orden del catálogo; un hechizo que no es de estado nunca queda activo", () => {
     const g = new Grimorio(EST);
     g.magnate = true;

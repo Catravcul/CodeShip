@@ -87,11 +87,24 @@ su figura crece y encoge **desde los pies** (antes desde la pelvis: pequeña flo
 con ella. Por ahora cambia su figura, su vista y la cámara; su paso y sus choques siguen siendo los suyos
 (`src/grimorio-jugadora.ts` `elegirTalla`). `lanzar("talla")` sin elegir (una tecla, una prueba) toma «Gigante».
 
+**T78 (D100: «los cambios de talla parece que no funcionan, a veces cierra el selector y a veces no cambian el
+tamaño»)**, reproducido en vivo (iPhone 13) y con tres causas: (1) elegir una talla **cerraba el selector** siempre (el
+mando volvía al catálogo), así que cambiar otra vez pedía volver a abrirlo; (2) pasar de una talla a otra (Gigante →
+Colosal) **esperaba los 8 s de enfriamiento** y solo decía «aún se está enfriando» en la esquina; (3) en el **santuario 1
+la figura no crecía** (solo el 3 escalaba su `rig`). Ahora: el selector **sigue abierto** tras elegir, con la elegida
+encendida (también el Cambio de forma; «Volver» sale; los que se lanzan, como Rastrear, vuelven a su catálogo para ver su enfriamiento); un hechizo de estado activo **cambia de valor sin
+esperar** al enfriamiento, pagando su energía (`Grimorio.alternar`, prueba en `grimorio.test.ts`); el 1 escala su figura
+desde los pies y su cámara como el 3 (`tallaRig`); el cambio de talla se anima aparte del efecto del hechizo (otro
+hechizo a la vez no lo deja a medias); y en las naves (sin figura) la Talla dice que ahí no cambia en vez de pagar sin
+verse nada.
+
+![La Talla en el santuario 1: su talla, Gigante (4,4 m) y Colosal (28 m)](../screenshots/t78-talla-s1.jpg)
+
 ## El conmutador y los botones de hechizos
 
 En el mando compartido ([ux-acciones.md](ux-acciones.md) «El modo hechizos», [reglas.md](reglas.md) §5.1): un botón de
 48 px abajo en el centro, entre los dos joysticks, tecla **H**, «Hechizos» / «Mover». Desde T55 (D50) pasa al **modo
-hechizos**: se ocultan los joysticks y el área del mando se llena de casilleros fijos (10 de pie, 32 tumbado; icono,
+hechizos**: se ocultan los joysticks y el área del mando se llena de casilleros fijos (desde T78, D99, **4 filas** en toda pantalla: 22 de pie a 375–390 px, 32 tumbado; icono,
 nombre, enfriamiento, teclas 1–0). Desde T66 (D69) es un **menú árbol** ([menu-arbol.md](menu-arbol.md)): una fila de
 catálogos redondos (Estado, Mundo, Cuerpo, Elementos; sin «Todos»); el elegido pone sus hechizos en los casilleros con
 «Volver», un hechizo con opciones pone sus opciones, y los de estado se encienden mientras duran (`ui/spell-pad.ts`; lo que pide del grimorio: `PadGrimorio` en
@@ -413,9 +426,7 @@ pulsarlo abre un **selector** arriba (sin tapar el mando) con las formas posible
 **su forma natural primero**, luego la **humana** y los **17 insectos de la nave**, las especies de los maestros), cada
 una con dos colores de muestra, la de ahora marcada; × o Escape lo cierran sin cambiar. Elegir otra forma la toma (paga
 0,2 y se enfría 6 s); elegir la natural lo cancela (`alElegirForma`). Para Doménica y cualquier integrante: los insectos
-ven su especie primero y luego la humana. **Por qué estas**: son las que tienen cuerpo en la librería de morfología que
-anda, vuela y hace sus tareas en la escena, y las que se ven con rasgos de quien las toma; los vertebrados (el oso, el
-lobo, las aves…) quedan pendientes. Con la forma de insecto, su figura es ese insecto del largo de su estatura por su talla
+ven su especie primero y luego la humana. **Por qué estas** (T54): las que tenían cuerpo en la librería de morfología. **T78 (D99)**: todas las especies de la librería (abajo, §Las formas de todos los animales). Con la forma de insecto, su figura es ese insecto del largo de su estatura por su talla
 (`adapters/three/forma-figura.ts`), animado con su gesto (anda, vuela, calma; en el agua, el de su especie) y la cámara a la
 altura de sus ojos (`GrimorioJugadora.ojo`). En las naves no cambia (cada sala es su escena).
 
@@ -428,6 +439,31 @@ altura de sus ojos (`GrimorioJugadora.ojo`). En las naves no cambia (cada sala e
 | Un insecto | otro insecto | los colores de su cutícula sobre el cuerpo del otro (`insectoConColoresDe`) |
 
 **Volar con el hechizo activo**: arriba, §Volar.
+
+### Las formas de todos los animales (T78, D99)
+
+> «los nuevos animales se deben incorporar al hechizo de cambio de forma» (Berón, 2026-12-11)
+
+Las formas **salen de la librería de morfología** (`magia/data/formas.ts` `FORMAS`, de `MORFOLOGIAS`), no de una lista a
+mano: **90** con la humana (los 17 insectos de la nave; del 1, los poderosos, los maestros, el cerdo, la gallina, la
+anaconda y la fauna; del 2, sus maestros —el pulpo, la hydra, el tardígrado, la hallucigenia y los diez de T72— y la
+fauna abisal; del 3, fuera, los mamíferos y las aves del Karakórum). `formas.test.ts` falla si una especie de la librería
+no es forma ni dice por qué. **Quedan fuera** (`SIN_FORMA`): las **larvas, pupas y ninfas** (30: no son un cuerpo adulto;
+su adulto sí está) y las **hembras** del íbice, el markhor y el bharal (la forma es la especie, que ya está).
+
+En el mando van en **grupos**, un nivel más del menú árbol ([menu-arbol.md](menu-arbol.md)): su forma (Humana) y
+**Insectos** (17), **Tierra** (el 1, 30), **Agua** (el 2, 24) y **Alturas** (el 3 fuera, 18); el grupo con la forma de
+ahora, encendido. Nombres cortos para el botón (`CORTO`; el entero, sin paréntesis, en lo que dice: «tomas la forma de
+tiburón de Groenlandia»). Cada forma con dos colores de su paleta.
+
+**Cómo se ve**: un insecto, del largo de su estatura por su talla y con sus rasgos (pelo, cara, ropa), como en T54; **otra
+especie, tal cual** (sin rasgos suyos: pendiente) y con su **medida mayor** (el pulpo con sus brazos, la ballena con su
+cola) igual a su estatura por su talla, para que ninguna tape la escena (`adapters/three/forma-figura.ts`). Se anima con
+el gesto de su especie (andar, volar, nadar, calma; la animación de vuelo es de T79). Su vista, a media altura como en
+los insectos.
+
+![Formas nuevas en el santuario 3: pulpo, cerdo, orca, leopardo de las nieves, rape abisal, anaconda y la mantis con su pelo](../screenshots/t78-formas-nuevas.jpg)
+![El grupo «Agua» del Cambio de forma en el grimorio de 4 filas, con el pulpo tomado](../screenshots/t78-grimorio-formas-agua.jpg)
 
 ### API para el mando (T55)
 
@@ -450,6 +486,43 @@ g.elegir("cambio-de-forma", "abeja");     // toma esa forma; la natural («human
 `colores`; ninguna donde la forma no cambia, las naves) y elige con `elegir`. El de `ui/selector-formas.ts` queda para
 `lanzar` sin el mando. En el santuario 3 las pruebas tienen
 `codeshipS3.grimorio.activos`, `.forma`, `.formas` y `.elegirForma(id)`.
+
+## La formación (T78, D102) y la tabla periódica (D99)
+
+> «en el botón de rastrear se muestran las opciones pero no las consigo entender por el nombre, quizás nos falta una
+> modal de formación que muestre los hechizos como un árbol siendo que imagino que algunos hechizos dependen de otros y
+> se van desbloqueando siguiendo las ramas… al hacerles clic vemos su descripción»; «la idea original era que el
+> grimorio muestre la estructura de la tabla periódica pero quizás es demasiado?» (Berón, 2026-12-11)
+
+**Decisión**: el grimorio sigue siendo el **menú árbol** de casilleros fijos (para lanzar rápido, bajo el pulgar; ahora
+con 4 filas); la **tabla periódica** vive en la ventana **Formación**, donde se ven todos a la vez: ponerla en los
+casilleros devolvería el «Todos» que D69 quitó y movería los botones bajo el dedo.
+
+- **Dónde**: en la raíz del grimorio, el casillero verde **Formación** tras los catálogos. Ventana a pantalla completa
+  (como Misiones: cabecera con × de 44 px, Escape la cierra; el mando, el menú y la esquina se ocultan debajo).
+- **La tabla** (`magia/domain/formacion.ts` `tablaDeFormacion`): **columnas = familias** (los catálogos: Estado, Mundo,
+  Cuerpo, Elementos, cada uno de su color) y **filas = nivel** (lo hondo de su rama). Cada casilla, un símbolo de dos
+  letras como un elemento (Ta Talla, Vo Volar, Ec Eco) con su nivel en la esquina y su nombre. Líneas de lo que pide a lo
+  que abre (doradas si tiene los dos). **Dorada**: lo tiene; **borde a trazos**: al alcance (tiene lo que pide, o es
+  raíz); **apagada**: lejos.
+- **Al tocar una**: su nombre entero y lo que hace en dos palabras, si la tiene, **qué hace** claro («Marca con un haz de
+  luz a todos los seres a menos de 150 m, durante 15 s…»), **quién la enseña** («la manada de orcas, poderoso del
+  santuario 1, al quedar vinculados en su duelo amistoso»; «el pulpo, de los maestros del santuario 2»), de dónde sale
+  (lo de su especie) y su **rama** (de qué viene y qué abre). Texto llano, sin tarjeta (D70).
+- **El árbol (nuestro, ficción)** (`magia/data/formacion.ts`): raíces Talla, Rastrear, Impulso y Cuidar. **Volar ←
+  Impulso**, **Cambio de forma ← Talla**, **Seis manos ← Impulso**, **Rumbo de la danza ← Rastrear**, **Aire de las
+  cumbres ← Volar**, **Elemental ← Volar** (los maestros lo enseñan en el aire, sobre el mar). Las opciones, por reglas (una
+  nueva entra sola): Rastrear, una rama por lo que marca (personas, animales, todos) de más cerca a más lejos; Impulso,
+  tierra o agua, de menos a más; Cuidar, una por necesidad; Elemental, tierra → agua → aire → fuego; Talla, Gigante →
+  Colosal e Insecto; Cambio de forma, sus cuatro grupos. `formacion.test.ts` comprueba que no falta ningún hechizo ni
+  opción. **Hoy solo guía**: aprender no exige la rama (los maestros enseñan lo suyo como antes).
+- **Rastrear en el grimorio** (D102): sus opciones se llaman por **lo que marcan** («Personas», «Animales», «Todos») con
+  su **alcance debajo** («150 m»), ordenadas así; toda opción enseña bajo su nombre su nota («4,4 m», «anda ×1,6»). El
+  nombre de su especie («Eco de orca») sigue en lo que se lee y en la Formación.
+
+![La formación en el iPhone 13: la tabla y «Eco de orca» tocado; Rastrear en el grimorio por lo que marca](../screenshots/t78-formacion-movil.jpg)
+![La formación en escritorio: Estado, Mundo, Cuerpo y Elementos como bloques de la tabla periódica](../screenshots/t78-formacion-escritorio.jpg)
+![Rastrear en el grimorio: Personas, Animales y Todos con su alcance](../screenshots/t78-grimorio-rastrear.jpg)
 
 ## Se guarda
 
@@ -476,3 +549,5 @@ energía. Una partida de antes del grimorio aprende al cargarse los hechizos de 
 - En el 1, que alguien enseñe a volar (hoy, solo con el grimorio magnate); ¿o se aprende en el 3 con el puesto 6, el
   vuelo parabólico?
 - La talla de la jugadora: su paso y sus choques a su nueva talla.
+- T78: las formas que no son insectos, sin rasgos de quien las toma; ¿la formación debe **exigir** la rama para aprender
+  (hoy solo guía)? Pregunta para Berón.

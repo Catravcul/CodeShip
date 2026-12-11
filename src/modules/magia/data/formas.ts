@@ -1,18 +1,25 @@
 import { SPECS } from "@modules/fauna/data/morfologia/insectos-nave";
+import { MORFOLOGIAS } from "@modules/fauna/data/morfologia";
+import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { HUMANA, type Forma } from "../domain/formas";
 
 /**
- * LAS FORMAS DEL CAMBIO DE FORMA (T54, D49): la humana y las de los 17 insectos de la nave (las especies de los
- * maestros del santuario 3, en la librería de morfología: fauna/data/morfologia/insectos-nave.ts). Para todos los
- * integrantes, humanos o insectos: cada uno ve primero su forma natural (domain/formas.ts `formasPosibles`).
+ * LAS FORMAS DEL CAMBIO DE FORMA (T54, D49; T78, D99: «los nuevos animales se deben incorporar al hechizo de cambio de
+ * forma»). Salen de la librería de morfología (fauna/data/morfologia: `MORFOLOGIAS`), no de una lista a mano: toda
+ * especie con esqueleto es una forma, salvo las que `SIN_FORMA` deja fuera diciendo por qué (formas.test.ts falla si
+ * una especie nueva no está en ninguna de las dos). Para todos los integrantes, humanos o insectos: cada uno ve primero
+ * su forma natural (domain/formas.ts `formasPosibles`).
  *
- * Por qué estas y no los animales del santuario 1 o de fuera: son las que tienen un cuerpo que anda, vuela y hace sus
- * tareas con la escena (los maestros toman la humana y la deshacen cada día, D7) y las que se ven con rasgos de quien
- * las toma (rasgos-forma.ts); los vertebrados (el oso, el lobo, las aves…) quedan pendientes en grimorio.md.
+ * En el selector van en GRUPOS (`GRUPOS_FORMA`, un nivel más del menú árbol): los insectos de la nave (los maestros del 3)
+ * y, de los demás, uno por santuario con su elemento (reglas.md §1.6): Tierra (el 1: los poderosos, los maestros, el
+ * cerdo, la anaconda), Agua (el 2: sus maestros y la fauna abisal) y Alturas (el 3, fuera: mamíferos y aves del
+ * Karakórum).
  *
- * Los nombres, cortos (≤ 9 letras) para que quepan en un botón del mando.
+ * Con rasgos de quien la toma (su pelo, su cara, su ropa: rasgos-forma.ts), por ahora solo los insectos; las demás, la
+ * especie tal cual. Todas, del largo de su estatura por su talla (adapters/three/forma-figura.ts).
  */
 const CORTO: Readonly<Record<string, string>> = {
+  // Los insectos (T54): nombres cortos para un botón.
   abeja: "Abeja",
   abejorro: "Abejorro",
   avispon: "Avispón",
@@ -30,9 +37,100 @@ const CORTO: Readonly<Record<string, string>> = {
   asilido: "Asílido",
   libelula: "Libélula",
   mantis: "Mantis",
+  // T78: los de nombre largo cuyo primer nombre se repetiría o no diría nada (spell-pad-model.ts `corto`).
+  "pinguino-emperador": "Emperador",
+  pinguino: "Pingüino",
+  "zorro-artico": "Zorro ártico",
+  "lobo-artico": "Lobo",
+  "liebre-artica": "Liebre",
+  "buey-almizclero": "Buey",
+  "petrel-niveo": "Petrel",
+  "oso-polar": "Oso polar",
+  somniosus: "Groenlandia",
+  coscinasterias: "Estrella",
+  monorhaphis: "Esponja",
+  arctica: "Almeja",
+  lamellibrachia: "Gusano",
+  limulus: "Limulus",
+  turritopsis: "Inmortal",
+  "rape-abisal": "Rape",
+  "gamba-hidrotermal": "Gamba",
+  "cerdito-de-mar": "Cerdito",
+  "pez-linterna": "Linterna",
+  "medusa-atolla": "Atolla",
+  "pez-vibora": "Pez víbora",
+  "tiburon-duende": "Duende",
+  "calamar-vampiro": "Vampiro",
+  "pulpo-dumbo": "Dumbo",
+  "isopodo-gigante": "Isópodo",
+  ibice: "Íbice",
+  "quebrantahuesos": "Quebranta",
+  ardilla: "Ardilla",
+  perdiz: "Perdiz",
+  "macaco": "Macaco",
+  "ansar": "Ánsar",
+  "paloma": "Paloma",
+  "chova": "Chova",
+  "buitre": "Buitre",
+  "aguila": "Águila",
+  pulpo: "Pulpo",
+  hallucigenia: "Hallucig.",
+  treparriscos: "Treparr.",
 };
 
-export const FORMAS: readonly Forma[] = [{ id: HUMANA, nombre: "Humana", clase: "humana" }, ...SPECS.map((s) => ({ id: s.id, nombre: CORTO[s.id] ?? s.nombre, clase: "insecto" as const }))];
+/** Un grupo del selector de formas (un nivel del menú árbol). */
+export interface GrupoForma {
+  readonly id: string;
+  readonly nombre: string;
+  readonly titulo: string;
+}
+export const GRUPOS_FORMA: readonly GrupoForma[] = [
+  { id: "insectos", nombre: "Insectos", titulo: "Los insectos de la nave: los maestros del santuario 3" },
+  { id: "tierra", nombre: "Tierra", titulo: "El santuario 1 (terrestre): los poderosos, los maestros, el cerdo y la anaconda" },
+  { id: "agua", nombre: "Agua", titulo: "El santuario 2 (acuático): sus maestros y la fauna abisal" },
+  { id: "alturas", nombre: "Alturas", titulo: "El santuario 3, fuera (aire y alturas): los mamíferos y las aves del Karakórum" },
+];
+const GRUPO_DE_SANTUARIO: Readonly<Record<1 | 2 | 3, string>> = { 1: "tierra", 2: "agua", 3: "alturas" };
+
+/**
+ * Por qué una especie de la librería NO es una forma (undefined: lo es). Las larvas, las pupas y las ninfas no son un
+ * cuerpo adulto que se pueda tomar (su adulto sí está); las hembras de una especie que ya está, porque la forma es la
+ * especie (el macho, su figura de la librería).
+ */
+export function SIN_FORMA(m: Morfologia): string | undefined {
+  if (m.plan === "insecto-fase") return "una larva, pupa o ninfa: se toma la forma de su adulto";
+  if (m.id.endsWith("-hembra")) return "la hembra de una especie que ya es forma";
+  return undefined;
+}
+
+/** El nombre de una especie sin su paréntesis («Pulpo común (el gigante del globo)» → «Pulpo común»). */
+const limpio = (n: string) => n.replace(/\s*\(.*\)\s*$/, "");
+
+const INSECTOS = new Set(SPECS.map((s) => s.id));
+const deMorfologia = (m: Morfologia): Forma => ({
+  id: m.id,
+  nombre: CORTO[m.id] ?? limpio(m.nombre),
+  clase: INSECTOS.has(m.id) ? "insecto" : "animal",
+  grupo: INSECTOS.has(m.id) ? "insectos" : GRUPO_DE_SANTUARIO[m.santuario],
+});
+const orden = (f: Forma) => GRUPOS_FORMA.findIndex((g) => g.id === f.grupo);
+
+/** La humana y todas las especies de la librería que se pueden tomar, por grupos (los insectos, en su orden de la nave). */
+export const FORMAS: readonly Forma[] = [
+  { id: HUMANA, nombre: "Humana", clase: "humana" },
+  ...SPECS.map((s) => ({ id: s.id, nombre: CORTO[s.id] ?? s.nombre, clase: "insecto" as const, grupo: "insectos" })),
+  ...MORFOLOGIAS.filter((m) => !INSECTOS.has(m.id) && !SIN_FORMA(m))
+    .map(deMorfologia)
+    .sort((a, b) => orden(a) - orden(b)),
+];
+
+/** Las formas de un grupo, en su orden. */
+export const formasDelGrupo = (grupo: string): readonly Forma[] => FORMAS.filter((f) => f.grupo === grupo);
 
 /** El nombre de una forma (o su id). */
 export const nombreDeForma = (id: string): string => FORMAS.find((f) => f.id === id)?.nombre ?? id;
+/** Su nombre entero (el de la librería, sin paréntesis), para leerlo y en la formación. */
+export const nombreLargoDeForma = (id: string): string => {
+  const m = MORFOLOGIAS.find((x) => x.id === id);
+  return m ? limpio(m.nombre) : nombreDeForma(id);
+};

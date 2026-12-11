@@ -1,16 +1,74 @@
 import { describe, expect, it } from "vitest";
-import { FORMAS } from "./formas";
-import { morfologia } from "@modules/fauna/data/morfologia";
+import { FORMAS, GRUPOS_FORMA, SIN_FORMA, formasDelGrupo, nombreDeForma, nombreLargoDeForma } from "./formas";
+import { MORFOLOGIAS, morfologia } from "@modules/fauna/data/morfologia";
+import { corto } from "../../../ui/spell-pad-model";
+import { pose } from "@modules/fauna/data/morfologia/gestos";
 
 describe("T54: las formas del cambio de forma", () => {
-  it("la humana y los 17 insectos de la nave, cada uno en la librería de morfología, con nombres que caben en un botón", () => {
+  it("la humana primero y los 17 insectos de la nave, cada uno en la librería de morfología", () => {
     expect(FORMAS[0]).toMatchObject({ id: "humana", clase: "humana" });
-    expect(FORMAS.length).toBe(18);
-    for (const f of FORMAS.slice(1)) {
-      expect(morfologia(f.id)?.plan, f.id).toBe("insecto");
-      expect(f.clase).toBe("insecto");
-    }
-    for (const f of FORMAS) expect(f.nombre.length, f.nombre).toBeLessThanOrEqual(9);
+    const insectos = FORMAS.filter((f) => f.clase === "insecto");
+    expect(insectos.length).toBe(17);
+    for (const f of insectos) expect(morfologia(f.id)?.plan, f.id).toBe("insecto");
     expect(new Set(FORMAS.map((f) => f.id)).size).toBe(FORMAS.length);
+  });
+});
+
+describe("T78 (D99): el cambio de forma con todos los animales nuevos, sacados de la librería de morfología", () => {
+  it("ninguna especie con morfología queda fuera: o es una forma, o está en SIN_FORMA con su porqué", () => {
+    const ids = new Set(FORMAS.map((f) => f.id));
+    for (const m of MORFOLOGIAS) {
+      const fuera = SIN_FORMA(m);
+      expect(ids.has(m.id) || !!fuera, `${m.id} (${m.nombre}) no es una forma y no dice por qué`).toBe(true);
+      if (fuera) expect(ids.has(m.id), `${m.id} está fuera (${fuera}) y sin embargo es una forma`).toBe(false);
+    }
+  });
+
+  it("solo quedan fuera las larvas, pupas y ninfas (no son adultos) y las hembras de una especie que ya está", () => {
+    const fuera = MORFOLOGIAS.filter((m) => SIN_FORMA(m));
+    for (const m of fuera) expect(m.plan === "insecto-fase" || m.id.endsWith("-hembra"), m.id).toBe(true);
+    for (const m of fuera.filter((x) => x.id.endsWith("-hembra"))) expect(morfologia(m.id.replace(/-hembra$/, "")), m.id).toBeDefined();
+  });
+
+  it("están los maestros del 1, del 2 y del 3, la fauna abisal del 2, los poderosos del 1 y el cerdo", () => {
+    const ids = new Set(FORMAS.map((f) => f.id));
+    for (const id of ["gallina", "vaca", "oveja", "beagle", "macaco", "cerdo", "orca", "morsa", "oso-polar", "lobo-artico", "ballena", "anaconda", "pulpo", "hydra", "tardigrado", "hallucigenia", "celacanto", "nautilo", "rape-abisal", "calamar-vampiro", "tiburon-duende", "abeja", "mantis", "leopardo", "quebrantahuesos"])
+      expect(ids.has(id), id).toBe(true);
+  });
+
+  it("cada forma (salvo la humana) va en un grupo; los grupos, en el orden del selector, sin vacíos", () => {
+    for (const f of FORMAS.slice(1)) expect(GRUPOS_FORMA.map((g) => g.id), f.id).toContain(f.grupo);
+    for (const g of GRUPOS_FORMA) expect(formasDelGrupo(g.id).length, g.id).toBeGreaterThan(0);
+    expect(formasDelGrupo("insectos").every((f) => f.clase === "insecto")).toBe(true);
+    expect(formasDelGrupo("agua").map((f) => f.id)).toContain("pulpo");
+  });
+
+  it("el nombre bajo el icono (corto) se lee entero y no se repite dentro de su grupo", () => {
+    for (const g of GRUPOS_FORMA) {
+      const vistos = new Map<string, string>();
+      for (const f of formasDelGrupo(g.id)) {
+        const c = corto(f.nombre);
+        expect(c.length, `${f.id}: «${c}»`).toBeLessThanOrEqual(11);
+        expect(vistos.get(c), `${f.id} y ${vistos.get(c)} se ven igual: «${c}»`).toBeUndefined();
+        vistos.set(c, f.id);
+      }
+    }
+  });
+
+  it("su nombre sale de la librería (sin el paréntesis) y se busca por id", () => {
+    expect(nombreDeForma("pulpo")).toBe("Pulpo");
+    expect(nombreLargoDeForma("somniosus")).toBe("Tiburón de Groenlandia");
+    expect(nombreDeForma("somniosus")).not.toMatch(/\(/);
+    expect(nombreDeForma("nadie")).toBe("nadie");
+  });
+
+  it("cada forma se anima con lo que hace ella (andar, volar, nadar, calma) sin romperse", () => {
+    for (const f of FORMAS.slice(1)) {
+      const m = morfologia(f.id)!;
+      for (const g of ["andar", "volar", "nadar", "calma"] as const) {
+        const p = pose(m, g, 0.7);
+        expect(Number.isFinite(p.cuerpo.y), `${f.id} ${g}`).toBe(true);
+      }
+    }
   });
 });

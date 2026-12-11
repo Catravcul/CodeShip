@@ -91,10 +91,15 @@ describe("el modo «hechizos» (T55, D50: «ocultar los joysticks y pasar a llen
     expect(spellLayout(844, 390).slots).toHaveLength(32);
   });
 
-  it("casilleros fijos: 10 de pie a 375–390 px, 13 a 430, 32 tumbado y en escritorio", () => {
-    expect(spellLayout(375, 667).slots).toHaveLength(10);
-    expect(spellLayout(390, 664).slots).toHaveLength(10);
-    expect(spellLayout(430, 932).slots).toHaveLength(13);
+  it("T78 (D99: «el grimorio debería poder mostrar 4 filas de hechizos como mínimo»): 4 filas en todas las pantallas", () => {
+    expect(STAND_ROWS).toBeGreaterThanOrEqual(4);
+    for (const [w, h] of MORE) expect(new Set(spellLayout(w, h).slots.map((s) => Math.round(s.y))).size, `${w}×${h}`).toBeGreaterThanOrEqual(4);
+  });
+
+  it("casilleros fijos: 22 de pie a 375–390 px, 27 a 430, 32 tumbado y en escritorio", () => {
+    expect(spellLayout(375, 667).slots).toHaveLength(22);
+    expect(spellLayout(390, 664).slots).toHaveLength(22);
+    expect(spellLayout(430, 932).slots).toHaveLength(27);
     expect(spellLayout(844, 390).slots).toHaveLength(32);
     expect(spellLayout(1280, 800).slots).toHaveLength(32);
     for (const [w, h] of MORE) expect(spellLayout(w, h).slots.length, `${w}×${h}`).toBeGreaterThanOrEqual(8);

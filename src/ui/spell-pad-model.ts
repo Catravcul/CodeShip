@@ -120,6 +120,15 @@ export interface PadOpcion {
   readonly nota?: string;
   /** A longer name, read aloud. */
   readonly aria?: string;
+  /** T78 (D99): its group (`PadGrimorio.grupos`): the choices of one group go one level down the tree. */
+  readonly grupo?: string;
+}
+
+/** T78: a group of a spell's choices (the forms: Insectos, Tierra, Agua, Alturas), a node of the tree menu. */
+export interface PadGrupo {
+  readonly id: string;
+  readonly nombre: string;
+  readonly titulo: string;
 }
 
 /**
@@ -149,4 +158,25 @@ export interface PadGrimorio {
   opciones?(id: string): readonly PadOpcion[] | undefined;
   /** T54: choose one of them (a form; the natural one puts the spell out); without it, `lanzar(id, opcion)`. */
   elegir?(id: string, opcion: string): void;
+  /** T78 (D99): the groups of a spell's choices, in order; without them, all its choices in one level. */
+  grupos?(id: string): readonly PadGrupo[] | undefined;
+  /** T78 (D102): the «Formación» window (the spells as a tree of what leads to what); without it, no slot for it. */
+  formacion?(): void;
+}
+
+/** T78: one item of a spell's choices level: a choice, or a group of them (lit when it holds the one she has). */
+export type ItemOpcion = { readonly k: "opcion"; readonly o: PadOpcion } | { readonly k: "grupo"; readonly g: PadGrupo; readonly actual: boolean };
+
+/**
+ * T78 (D99: the forms of «Cambio de forma» are now ~90): a spell's choices as a level of the tree menu. With groups and
+ * none chosen, the loose choices (her natural form) then one node per group that has any; inside a group, its choices.
+ * A group that no longer exists, the first level.
+ */
+export function filaOpciones(ops: readonly PadOpcion[], grupos: readonly PadGrupo[] | undefined, grupo: string | undefined): readonly ItemOpcion[] {
+  if (!grupos?.length) return ops.map((o) => ({ k: "opcion" as const, o }));
+  if (grupo && grupos.some((g) => g.id === grupo)) return ops.filter((o) => o.grupo === grupo).map((o) => ({ k: "opcion" as const, o }));
+  return [
+    ...ops.filter((o) => !o.grupo || !grupos.some((g) => g.id === o.grupo)).map((o) => ({ k: "opcion" as const, o })),
+    ...grupos.filter((g) => ops.some((o) => o.grupo === g.id)).map((g) => ({ k: "grupo" as const, g, actual: ops.some((o) => o.grupo === g.id && !!o.actual) })),
+  ];
 }

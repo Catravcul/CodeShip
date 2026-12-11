@@ -2,7 +2,8 @@ import type * as THREE from "three";
 import { Grimorio, NO_SE_PUEDE, avisoSinEnergia, claveOpcion, ritmoDelCuerpo, type Hechizo, type LecturaEnergia, type NoSePuede } from "@modules/magia/domain/grimorio";
 import { TALLAS, TALLA_NATURAL, alElegirTalla, factorDeTalla, opcionesDeTalla } from "@modules/magia/domain/talla";
 import { CAMBIO_DE_FORMA, HECHIZOS, TALLA, VOLAR } from "@modules/magia/data/hechizos";
-import { FORMAS, nombreDeForma } from "@modules/magia/data/formas";
+import { FORMAS, GRUPOS_FORMA, nombreDeForma, nombreLargoDeForma } from "@modules/magia/data/formas";
+import { morfologia } from "@modules/fauna/data/morfologia";
 import { HUMANA, alElegirForma, opcionesDeForma, type OpcionForma } from "@modules/magia/domain/formas";
 import { SPECS } from "@modules/fauna/data/morfologia/insectos-nave";
 import { RASGOS_HUMANOS } from "@modules/fauna/data/morfologia/rasgos-forma";
@@ -19,6 +20,7 @@ import { GamePad, type PadGrimorio } from "./ui/game-pad";
 import { marcarActivos, spellIcon } from "./ui/spell-icons";
 import type { PadOpcion } from "./ui/spell-pad-model";
 import { SelectorFormas } from "./ui/selector-formas";
+import { FormacionWindow } from "./ui/formacion-window";
 import { FormaFigura, rasgosDeLook } from "./adapters/three/forma-figura";
 
 /**
@@ -150,7 +152,9 @@ export class GrimorioJugadora {
   /** Su talla ahora (1 la suya; la elegida en el selector, T56) y la que busca. */
   talla = 1;
   private objetivo = 1;
-  private lanzando: { id: string; t: number; dur: number; from: number } | undefined;
+  /** T78 (D100): el cambio de talla, aparte de la animación del hechizo (otro hechizo a la vez no lo deja a medias). */
+  private crece: { t: number; dur: number; from: number } | undefined;
+  private lanzando: { id: string; t: number; dur: number } | undefined;
   private reloj = 0;
   private visto: { s: Ser & { d: number }; col: number }[] = [];
   private miraSeres = 0;
@@ -395,6 +399,11 @@ export class GrimorioJugadora {
     const h = TALLA;
     const t = TALLAS.find((x) => x.id === id);
     if (!t) return false;
+    // T78 (D100): sin figura (las naves: cada sala es su escena) no hay talla que cambiar; antes pagaba y no se veía nada.
+    if (!this.formaFig) {
+      this.e.say(`«${h.nombre}»: aquí tu talla no cambia (en las naves cada sala es su propia escena)`, 3);
+      return false;
+    }
     const a = alElegirTalla(this.g.valor(h.id), id);
     if (a === "nada") {
       this.e.say(`«${h.nombre}»: ya tienes la talla ${t.nombre.toLowerCase()}`, 2);
@@ -402,7 +411,7 @@ export class GrimorioJugadora {
     }
     if (a === "cancelar") {
       this.g.cancelar(h.id);
-      this.objetivo = 1;
+      this.crecerA(1, h.duracionS);
       this.empezar(h.id, h.duracionS);
       this.e.say(`«${h.nombre}»: cancelado; vuelves a tu tamaño`, 3);
       this.refrescar();
@@ -417,7 +426,7 @@ export class GrimorioJugadora {
     const k = factorDeTalla(id, ALTO_M);
     const r = this.g.alternar(h.id, id);
     if (!r.ok) return this.no(h, r.por);
-    this.objetivo = k;
+    this.crecerA(k, h.duracionS);
     this.empezar(h.id, h.duracionS);
     const alto = opcionesDeTalla(id, ALTO_M).find((x) => x.id === id)!.nota;
     this.e.say(`«${h.nombre}»: ${k > 1 ? "creces" : "encoges"} a la talla ${t.nombre.toLowerCase()} (${alto}) hasta que la canceles (elige «Humana»)`, 4);
@@ -435,7 +444,7 @@ export class GrimorioJugadora {
     const activo = this.g.activo(h.id);
     sel.abrir(
       h.nombre,
-      activo ? `Ahora: ${nombreDeForma(this.forma)}. «Humana» cancela el hechizo y vuelves a tu forma.` : `Tomas la forma elegida y conservas ${RASGOS_HUMANOS.join(", ")}. Sin límite de tiempo: «Humana» lo cancela.`,
+      activo ? `Ahora: ${nombreDeForma(this.forma)}. «Humana» cancela el hechizo y vuelves a tu forma.` : `Tomas la forma elegida (de un insecto, con ${RASGOS_HUMANOS.join(", ")} tuyos). Sin límite de tiempo: «Humana» lo cancela.`,
       this.opcionesForma(),
       (id) => muestraDeForma(id),
       (id) => void this.elegirForma(id),
@@ -449,7 +458,7 @@ export class GrimorioJugadora {
     const h = CAMBIO_DE_FORMA;
     const a = alElegirForma(HUMANA, this.g.valor(h.id), id);
     if (a === "nada") {
-      this.e.say(`«${h.nombre}»: ya tienes la forma ${id === HUMANA ? "humana" : `de ${nombreDeForma(id).toLowerCase()}`}`, 2);
+      this.e.say(`«${h.nombre}»: ya tienes la forma ${id === HUMANA ? "humana" : `de ${nombreLargoDeForma(id).toLowerCase()}`}`, 2);
       return false;
     }
     if (!this.formaFig) return false;
@@ -467,7 +476,9 @@ export class GrimorioJugadora {
     const r = this.g.alternar(h.id, id);
     if (!r.ok) return this.no(h, r.por);
     this.empezar(h.id, h.duracionS);
-    this.e.say(`«${h.nombre}»: tomas la forma de ${nombreDeForma(id).toLowerCase()} y conservas ${RASGOS_HUMANOS.join(", ")}; hasta que la canceles (elige «Humana»)`, 4);
+    // T78: los insectos conservan sus rasgos (rasgos-forma.ts); las demás especies, tal cual.
+    const conserva = FORMAS.find((f) => f.id === id)?.clase === "insecto" ? ` y conservas ${RASGOS_HUMANOS.join(", ")}` : "";
+    this.e.say(`«${h.nombre}»: tomas la forma de ${nombreLargoDeForma(id).toLowerCase()}${conserva}; hasta que la canceles (elige «Humana»)`, 4);
     this.refrescar();
     return true;
   }
@@ -492,8 +503,14 @@ export class GrimorioJugadora {
     };
   }
 
+  /** T78: crece o encoge hasta `k` en `dur` s, desde la talla que tiene ahora (aunque esté a medio cambiar). */
+  private crecerA(k: number, dur: number): void {
+    this.objetivo = k;
+    this.crece = { t: 0, dur, from: this.talla };
+  }
+
   private empezar(id: string, dur: number): void {
-    this.lanzando = { id, t: 0, dur, from: this.talla };
+    this.lanzando = { id, t: 0, dur };
   }
 
   /**
@@ -520,6 +537,10 @@ export class GrimorioJugadora {
       // naves), ninguna: lanzarlo lo dice. T56: la Talla, sus tallas; los de opciones, las que conoce (con una sola, se
       // lanza sin selector).
       opciones: (id) => this.opcionesPad(id),
+      // T78 (D99): los grupos de las formas (Insectos, Tierra, Agua, Alturas).
+      grupos: (id) => (id === CAMBIO_DE_FORMA.id ? GRUPOS_FORMA : undefined),
+      // T78 (D102): la ventana de la formación (el árbol de los hechizos), desde la raíz del grimorio.
+      formacion: () => void FormacionWindow.abrir((k) => this.g.conoce(k)),
       elegir: (id, opcion) => {
         if (id === CAMBIO_DE_FORMA.id) this.elegirForma(opcion);
         else if (id === TALLA.id) this.elegirTalla(opcion);
@@ -544,7 +565,9 @@ export class GrimorioJugadora {
    * hechizo con opciones (D53; con una sola, ninguna: se lanza directamente). Cada opción con su nota (el alcance, el alto).
    */
   private opcionesPad(id: string): readonly PadOpcion[] | undefined {
-    if (id === CAMBIO_DE_FORMA.id) return this.formaFig ? this.opcionesForma().map((o) => ({ ...o, colores: muestraDeForma(o.id) })) : undefined;
+    // T78 (D99): las formas van en grupos (data/formas.ts `GRUPOS_FORMA`): un nivel más del menú árbol del mando.
+    if (id === CAMBIO_DE_FORMA.id) return this.formaFig ? this.opcionesForma().map((o) => ({ ...o, colores: muestraDeForma(o.id), aria: `Cambio de forma: ${o.etiqueta}${o.clase === "animal" ? ` (${nombreLargoDeForma(o.id)})` : ""}` })) : undefined;
+    if (id === TALLA.id && !this.formaFig) return undefined;
     if (id === TALLA.id)
       return opcionesDeTalla(this.g.valor(TALLA.id), ALTO_M).map((t) => ({
         id: t.id,
@@ -561,14 +584,28 @@ export class GrimorioJugadora {
     const ops = this.g.opcionesConocidas(id);
     if (ops.length < 2) return undefined;
     const ultima = this.ultima.get(id);
-    return ops.map((o) => ({
-      id: o.id,
-      nombre: o.corto,
-      icon: spellIcon(claveOpcion(id, o.id), false),
-      ...(o.id === ultima ? { actual: true } : {}),
-      ...(o.nota ? { nota: o.nota } : {}),
-      aria: `${h.nombre}: ${o.nombre} (${o.nota ?? ""}): ${o.efecto}`,
-    }));
+    // T78 (D102: «en el botón de rastrear se muestran las opciones pero no las consigo entender por el nombre»): las de
+    // Rastrear se llaman por lo que marcan (Personas, Animales, Todos) con su alcance debajo, ordenadas así; su nombre
+    // de especie («Eco de orca») sigue en lo que se lee y en la Formación.
+    const ver = ops.map((o) => {
+      const rv = o.mundo?.tipo === "revelar" ? o.mundo : undefined;
+      return {
+        o,
+        orden: rv ? ["personas", "animales", "seres"].indexOf(rv.que) * 1e6 + rv.radioM : 0,
+        nombre: rv ? (QUE_MARCA[rv.que] ?? o.corto) : o.corto,
+        nota: rv ? alcanceCorto(rv.radioM) : o.nota,
+      };
+    });
+    return ver
+      .sort((a, b) => a.orden - b.orden)
+      .map(({ o, nombre, nota }) => ({
+        id: o.id,
+        nombre,
+        icon: spellIcon(claveOpcion(id, o.id), false),
+        ...(o.id === ultima ? { actual: true } : {}),
+        ...(nota ? { nota } : {}),
+        aria: `${h.nombre}: ${o.nombre} (${o.nota ?? ""}): ${o.efecto}`,
+      }));
   }
 
   /**
@@ -615,19 +652,24 @@ export class GrimorioJugadora {
     this.g.magnate = this.e.magnate?.() ?? false;
     this.g.tick(dt, this.e.cuerpo ? ritmoDelCuerpo(this.e.cuerpo.satiety) : 1);
     this.activos.tick(dt);
-    // Berón (2026-12-11, sin restricciones): la talla ya no se cancela sola al entrar en un área humana o bajo algo.
-    if (this.objetivo === 1 && this.g.activo(TALLA.id) && !this.lanzando) this.objetivo = this.factorTalla;
-    if (this.objetivo !== 1 && !this.g.activo(TALLA.id)) this.objetivo = 1;
+    // Berón (2026-12-11, sin restricciones): la talla ya no se cancela sola al entrar en un área humana o bajo algo. Si el
+    // hechizo se apaga por otro lado (una prueba, `cancelar`), vuelve a su tamaño.
+    if (this.objetivo !== 1 && !this.g.activo(TALLA.id)) this.crecerA(1, TALLA.duracionS);
+    const c = this.crece;
+    if (c) {
+      c.t += dt;
+      const u = Math.min(1, c.t / c.dur);
+      this.talla = c.from + (this.objetivo - c.from) * (u * u * (3 - 2 * u));
+      if (u >= 1) this.crece = undefined;
+    } else this.talla = this.objetivo;
     this.efectos.empezar();
     const l = this.lanzando;
     if (l) {
       l.t += dt;
       const u = Math.min(1, l.t / l.dur);
-      if (l.id === TALLA.id) this.talla = l.from + (this.objetivo - l.from) * (u * u * (3 - 2 * u));
       this.efectos.poner(l.id, p, ALTO_M * this.talla, u);
       if (u >= 1) this.lanzando = undefined;
     }
-    if (!this.lanzando) this.talla = this.objetivo;
     // T48: lo que dura sobre su cuerpo se ve mientras dura (un aro a sus pies); «Seis manos», sus brazos de luz.
     const alto = ALTO_M * this.talla;
     for (const a of this.activos.lista) {
@@ -679,9 +721,18 @@ export class GrimorioJugadora {
   }
 }
 
+/** T78: lo que marca cada opción de Rastrear, en una palabra (su botón), y su alcance corto. */
+const QUE_MARCA: Readonly<Record<string, string>> = { personas: "Personas", animales: "Animales", seres: "Todos" };
+const alcanceCorto = (m: number) => (m < 1000 ? `${m}\u00a0m` : `${String(m / 1000).replace(".", ",")}\u00a0km`);
+
 /** T54: los dos colores de cada forma en el selector: los de su especie (la humana, el pelo y la camiseta de ella). */
 function muestraDeForma(id: string): readonly [number, number] {
   if (id === HUMANA) return [DOMENICA_LOOK.hair, DOMENICA_LOOK.top];
+  // T78: las demás especies, los dos primeros colores distintos de su paleta.
+  if (!SPECS.some((q) => q.id === id)) {
+    const cs = [...new Set(Object.values(morfologia(id)?.paleta ?? {}))];
+    return [cs[0] ?? 0x888888, cs[1] ?? cs[0] ?? 0x444444];
+  }
   // Los colores propios de la especie (sin los que insecto.ts rellena con los del tórax): sus élitros o sus alas de escamas
   // si los tiene, su abdomen y sus bandas.
   const p = SPECS.find((q) => q.id === id)?.paleta ?? {};

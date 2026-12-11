@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HECHIZOS } from "@modules/magia/data/hechizos";
-import { CATALOGOS, corto, cuentaPorCatalogo, grupoDe, pagina, paginar, textoEnergia, type PadHechizo } from "./spell-pad-model";
+import { CATALOGOS, corto, cuentaPorCatalogo, filaOpciones, grupoDe, pagina, paginar, textoEnergia, type PadHechizo } from "./spell-pad-model";
 import { entrar, filaArbol, nodoEn, rutaValida, volver } from "./menu-arbol";
 
 const h = (id: string, tipo?: string, extra: Partial<PadHechizo> = {}): PadHechizo => ({ id, nombre: id, efecto: "", ...(tipo ? { mundo: { tipo } } : {}), ...extra });
@@ -87,5 +87,30 @@ describe("T66 (D69): el menú árbol (ui/menu-arbol.ts)", () => {
     expect(nodoEn(arbol, ["a", "a2", "x"])?.id).toBe("x");
     expect(nodoEn(arbol, ["z"])).toBeUndefined();
     expect(rutaValida(arbol, ["a", "zz", "x"])).toEqual(["a"]);
+  });
+});
+
+describe("T78 (D99): las opciones de un hechizo en grupos, un nivel más del menú árbol", () => {
+  const ops = [
+    { id: "humana", nombre: "Humana", natural: true },
+    { id: "abeja", nombre: "Abeja", grupo: "insectos" },
+    { id: "orca", nombre: "Orca", grupo: "tierra", actual: true },
+    { id: "pulpo", nombre: "Pulpo", grupo: "agua" },
+  ];
+  const grupos = [
+    { id: "insectos", nombre: "Insectos", titulo: "" },
+    { id: "tierra", nombre: "Tierra", titulo: "" },
+    { id: "agua", nombre: "Agua", titulo: "" },
+    { id: "vacio", nombre: "Vacío", titulo: "" },
+  ];
+  it("sin grupo elegido: las opciones sueltas (la natural) y luego cada grupo con opciones, encendido el que tiene la de ahora", () => {
+    const f = filaOpciones(ops, grupos, undefined);
+    expect(f.map((x) => (x.k === "grupo" ? `g:${x.g.id}${x.actual ? "*" : ""}` : x.o.id))).toEqual(["humana", "g:insectos", "g:tierra*", "g:agua"]);
+  });
+  it("dentro de un grupo: solo sus opciones; sin grupos, todas", () => {
+    expect(filaOpciones(ops, grupos, "agua").map((x) => (x.k === "opcion" ? x.o.id : ""))).toEqual(["pulpo"]);
+    expect(filaOpciones(ops, undefined, undefined)).toHaveLength(4);
+    // Un grupo que ya no existe: vuelve al primer nivel.
+    expect(filaOpciones(ops, grupos, "nada")).toHaveLength(4);
   });
 });

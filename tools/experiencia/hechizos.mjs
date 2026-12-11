@@ -206,6 +206,8 @@ export async function hechizos(j) {
     const c = window.codeshipS3;
     c.grimorio.aprender("cambio-de-forma");
     c.grimorio.recargar();
+    // The bee's egg back to its start again (T78: the forms take longer now; her birth, a cinematic, would fall here).
+    c.abeja.k = 0.2;
     c.look(c.yaw + Math.PI * 0.75, -0.2);
   });
   // T55: in the spells mode its button opens the selector there, where the filters were.
@@ -213,8 +215,15 @@ export async function hechizos(j) {
   await abrirCon(j, "Cambio de forma");
   await j.tap(spell("Cambio de forma"), "Hechizo «Cambio de forma»");
   await p.waitForTimeout(400);
+  // T78 (D99): every species of the morphology library is a form (~90), in groups (one more level of the tree): her own
+  // form first, then Insectos, Tierra, Agua and Alturas.
+  const grupos = await p.evaluate(() => [...document.querySelectorAll('.switch-pad .hz-grupo[data-hz="grupo"]')].map((b) => b.dataset.v));
+  const sel0 = await selector(p);
+  j.check("T78 (D99): «Cambio de forma» abre su forma (humana) y los grupos de formas: Insectos, Tierra, Agua, Alturas", sel0.open && sel0.formas.join() === "humana" && grupos.join() === "insectos,tierra,agua,alturas", `${sel0.formas} · ${grupos}`);
+  await j.tap('.switch-pad .hz-grupo[data-v="insectos"]', "Grupo: Insectos");
   const sel = await selector(p);
-  // T66 (D69): the 18 choices fill the slots page by page («Más»).
+  sel.formas.unshift("humana");
+  // T66 (D69): the choices fill the slots page by page («Más»).
   const primera = [...sel.formas];
   for (let i = 0; i < 4 && (await p.evaluate(() => !!document.querySelector(".switch-pad .hz-mas"))); i++) {
     await j.tap(".switch-pad .hz-mas", "Más");
@@ -222,12 +231,13 @@ export async function hechizos(j) {
     if (f[0] === primera[0]) break;
     sel.formas.push(...f);
   }
-  j.check("«Cambio de forma» abre sus opciones en los casilleros (página a página con «Más»): su forma (humana) primero y los 17 insectos de la nave", sel.open && sel.formas.length === 18 && sel.formas[0] === "humana" && sel.formas.includes("abeja") && sel.formas.includes("mantis") && sel.ahora === "humana", sel.formas.join(", "));
+  j.check("«Cambio de forma» abre sus opciones en los casilleros (página a página con «Más»): su forma (humana) primero y los 17 insectos de la nave", sel.open && sel.formas.length === 18 && sel.formas[0] === "humana" && sel.formas.includes("abeja") && sel.formas.includes("mantis"), sel.formas.join(", "));
   await capture(j, "selector-formas", "El selector de formas");
   await j.tap('.switch-pad .hz-op[data-v="abeja"]', "Forma: Abeja");
   await p.waitForTimeout(300);
   const lit = await modo(p);
-  j.check("T55: el selector se cierra y «Cambio de forma» se ve encendido en su botón", !(await selector(p)).open && !!lit.spells.find((x) => x.id === "cambio-de-forma")?.on, JSON.stringify(lit.spells));
+  // T78 (D100: «a veces cierra el selector»): choosing keeps the choices on the slots, the one taken lit.
+  j.check("T78: el selector sigue abierto (para cambiar otra vez) con la abeja encendida", (await selector(p)).open && (await selector(p)).ahora === "abeja", JSON.stringify(lit.spells.filter((x) => x.on)));
   await j.tap(".ap-toggle", "Mover");
   await p.waitForTimeout(2500);
   s = await state(p);
@@ -239,7 +249,8 @@ export async function hechizos(j) {
   await abrirCon(j, "Abeja");
   await j.tap(spell("Abeja"), "Hechizo «✓ Abeja» (el Cambio de forma)");
   const sel2 = await selector(p);
-  j.check("con la forma tomada, el selector la marca como la de ahora", sel2.open && sel2.ahora === "abeja", JSON.stringify(sel2));
+  const g2 = await p.evaluate(() => document.querySelector(".switch-pad .hz-grupo.on")?.dataset.v ?? "");
+  j.check("con la forma tomada, el selector enciende su grupo (Insectos)", sel2.open && g2 === "insectos", `${JSON.stringify(sel2)} · ${g2}`);
   await j.tap('.switch-pad .hz-op[data-v="humana"]', "Forma: Humana (vuelve a su forma)");
   await j.tap(".ap-toggle", "Mover");
   await p.waitForTimeout(1500);
@@ -274,7 +285,11 @@ export async function hechizos(j) {
     rest ? `roca a ${(rest.y - rest.caida).toFixed(2)} m, suelo ${rest.suelo.toFixed(2)}` : `no se vio abierta (${rocks.length} fotogramas): ${saidRock}`,
   );
   await capture(j, "elemental-en-tierra", "La roca de «Tierra» en el suelo");
-  await j.setup("recupera la energía", () => window.codeshipS3.grimorio.recargar());
+  await j.setup("recupera la energía", () => {
+    window.codeshipS3.grimorio.recargar();
+    // T78: the bee's birth (a cinematic) kept off this part too.
+    window.codeshipS3.abeja.k = 0.2;
+  });
   const saidFire = await cast(j, "Elemental", "fuego");
   await p.waitForTimeout(1500);
   const fires = await p.evaluate(() => window.__t48.filter((q) => q.e === "fuego").length);
@@ -295,7 +310,10 @@ export async function hechizos(j) {
 
   // ── T55 (D50): the spells at hand. The switch goes to «Hechizos»: the sticks and the rings hide, the spells fill the
   // pad's area with their filters; «Estado» shows the state spells; Volar is lit while she flies and a tap puts it out.
-  await j.setup("recupera la energía", () => window.codeshipS3.grimorio.recargar());
+  await j.setup("recupera la energía", () => {
+    window.codeshipS3.grimorio.recargar();
+    window.codeshipS3.abeja.k = 0.2;
+  });
   await j.tap(".ap-toggle", "Hechizos");
   await p.waitForTimeout(300);
   for (let i = 0; i < 4 && (await p.evaluate(() => !!document.querySelector(".switch-pad .hz-volver"))); i++) await j.tap(".switch-pad .hz-volver", "Volver");

@@ -5,6 +5,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **Grimorio de 4 filas, todas las formas, la talla arreglada y la Formación (T78, D99, D100, D102)**: el Cambio de
+  forma toma las 89 especies de la librería de morfología (maestros y fauna del 1, del 2 y del 3, el cerdo, la anaconda;
+  fuera solo larvas, pupas, ninfas y hembras repetidas), en grupos Insectos, Tierra, Agua y Alturas; el grimorio, 4 filas
+  de casilleros de pie; la Talla ya no cierra su selector, cambia sin esperar el enfriamiento y crece también en el 1; la
+  ventana **Formación** (casillero verde en la raíz) enseña los hechizos como una tabla periódica en árbol (familias en
+  columnas, nivel en filas) con lo que hace cada uno y quién lo enseña; Rastrear se lee por lo que marca y su alcance
+  ([grimorio.md](docs/design/grimorio.md), [menu-arbol.md](docs/design/menu-arbol.md)).
 - **Pendientes del 2 y del 3 (T80, D103)**: el 2 enseña en su tablón el censo de la fauna abisal (vivos, crías, celo con
   su época, quién come a quién, cómo defienden las madres, últimos sucesos); el `Ecosystem` del 2 recibe celo, sexo,
   madres y `Defensas` (isópodo y gamba); huyen el 2 % del tiempo en vez del 62 %; la consola de la Planta de

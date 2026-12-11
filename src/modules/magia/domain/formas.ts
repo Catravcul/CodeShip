@@ -6,13 +6,16 @@
  * fauna/data/morfologia/rasgos-forma.ts. FICCIÓN.
  */
 
-export type ClaseForma = "humana" | "insecto";
+/** T78 (D99): «animal», cualquier otra especie de la librería de morfología (vertebrados, el pulpo, la fauna del 2…). */
+export type ClaseForma = "humana" | "insecto" | "animal";
 
 /** Una forma que se puede tomar: la humana o la de una especie (su id en la librería de morfología). */
 export interface Forma {
   readonly id: string;
   readonly nombre: string;
   readonly clase: ClaseForma;
+  /** T78: su grupo en el selector (data/formas.ts `GRUPOS_FORMA`); la humana, ninguno. */
+  readonly grupo?: string;
 }
 
 /** La forma humana (la natural de los humanos; la que toman los maestros para entrar en los pisos, D7). */

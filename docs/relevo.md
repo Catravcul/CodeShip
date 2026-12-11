@@ -1126,3 +1126,18 @@ todos en 🟩.
   «le toca …»).
 - **Procesos:** ninguno corriendo (vite 5227 parado).
 
+
+## Relevo 2026-12-11 — T60 nave-de-agua y T61 santuario-2 (PR #119)
+
+- **Hecho**: la nave llena de agua con burbujas de aire traspasables (`walk.ts` `Water.air`, `data/agua-nave.ts`) y el
+  santuario 2 jugable con la misma escena (`src/nivel-escena.ts`). Detalle: [montana-hueca.md](design/montana-hueca.md)
+  «La nave de agua».
+- **Queda para T62** (el 3 sin nave): en el 3 solo se quitó «Entrar» por las compuertas; las rutas de «Ir» aún entran a
+  los puestos de la nave (1–5, 7, 8, 9, 11–13). Al llevar los pisos a las nubes, quitar las compuertas y que el 3 no
+  construya la escena «dentro» (o solo con `NIVEL === 2`).
+- **Queda para T58** (murales-relieve): las esferas del sistema solar ya son burbujas de aire en el andar
+  (`moverAire`), pero su dibujo sigue siendo el de cristal: tomar `pielBurbuja` de `s3-pisos-esfera.ts`.
+- **Sueltos**: sin necesidad de aire (no se inventó: dentro de una burbuja se está «en aire», fuera «en agua»); en las
+  burbujas del sistema solar no hay suelo (se vuela o se flota en su fondo); la cabecera de la escena dice aún «Campus de
+  la montaña» también en el 2.
+- **Procesos**: ninguno (vite 5242 parado).

@@ -187,6 +187,13 @@ export class Journey {
 
   /** A player's tap on a visible control: fails the check if it is hidden or covered. */
   async tap(selector, what = selector) {
+    // T63 (D67): a unique event (a bee or an octopus born while she plays) is a cinematic that hides the whole
+    // interface but «Saltar» (ui/cinematica.ts): to tap anything else a player skips it first.
+    if (!selector.includes("cine-saltar") && (await this.page.evaluate(() => document.body.classList.contains("en-cinematica")).catch(() => false))) {
+      this.checks.push({ ok: true, name: "(jugadora) salta la cinemática de un evento único: «Saltar»", setup: true });
+      await this.page.locator(".cine-saltar").tap({ timeout: 5000 }).catch(() => this.page.evaluate(() => document.querySelector(".cine-saltar")?.click()));
+      await this.page.waitForTimeout(300);
+    }
     const onPad = await this.padFor(selector);
     if (onPad) selector = onPad;
     const loc = this.page.locator(selector).first();
@@ -211,7 +218,7 @@ export class Journey {
           const el = document.querySelector(sel);
           const r = el?.getBoundingClientRect();
           const top = r && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-          return top && top !== el && !el.contains(top) ? ` · encima: ${top.tagName.toLowerCase()}.${String(top.className).split(" ").join(".")}` : "";
+          return top && top !== el && !el.contains(top) ? ` · encima: ${top.tagName.toLowerCase()}.${String(top.className).split(" ").join(".")} · body.${document.body.className.split(" ").join(".")}` : "";
         }, selector)
         .catch(() => "");
       this.check(`se puede tocar «${what}»`, false, e.message.split("\n")[0] + over);

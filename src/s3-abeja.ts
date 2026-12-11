@@ -1,7 +1,9 @@
 import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { PUPA_AREA, pupaOfArea, rodeoPanal, suenoEnPanal, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
-import { advanceBee, beeLanded, nextBeeEggIn } from "@modules/aerial-sanctuary/domain/abeja";
+import { BEE_LIFE, advanceBee, beeLanded, nextBeeEggIn } from "@modules/aerial-sanctuary/domain/abeja";
+import { ritmoCine } from "@modules/cinematicas/domain/orbita";
+import { Cine } from "./ui/cinematica";
 import { HECHIZOS_ABEJA, NIVEL_ABEJA, TALLA_ABEJA_HUMANA, etapaAbeja, troncoDeReposo, vivaAbeja, type AbejaMiembro } from "@modules/aerial-sanctuary/domain/abeja-miembro";
 import { JornadaAbeja, areaDeAbeja, sitioAbejaEnPuesto, type EstadoAbeja } from "@modules/aerial-sanctuary/application/abeja-jornada";
 import { diaDelReloj } from "@modules/aerial-sanctuary/application/rotacion";
@@ -115,6 +117,30 @@ export class S3Abeja {
     ui.appendChild(this.card);
   }
 
+  /** T63: where each living bee is (the last frame), for the cinematic's camera once she has landed. */
+  private ultimos: { n: number; x: number; y: number; z: number }[] = [];
+  private readonly cineV = new THREE.Vector3();
+  /** T63: may a cinematic start now (not in a challenge; the scene says)? */
+  cineLibre: () => boolean = () => true;
+
+  /** T63 (D67): the camera follows her out of the cell, round her comb, to her trunk; «Saltar» lands her at once. */
+  private cine(): void {
+    const L = this.plan.cell.beeLength;
+    Cine.reproducir({
+      id: "abeja-nace",
+      radioM: Math.max(2, L * 1.5),
+      foco: () => {
+        if (this.k < BEE_LIFE.landed) return this.cellView.dondeAbeja(this.cineV);
+        const u = this.ultimos.find((q) => q.n === this.abejas.length) ?? this.ultimos[this.ultimos.length - 1];
+        return u ? { x: u.x, y: u.y, z: u.z } : undefined;
+      },
+      fin: () => this.k >= BEE_LIFE.landed,
+      alSaltar: () => {
+        this.k = Math.max(this.k, BEE_LIFE.landed - 1e-6);
+      },
+    });
+  }
+
   wire(_open: OpenChallenge, say: (text: string, seconds?: number) => void): void {
     this.say = say;
   }
@@ -140,6 +166,10 @@ export class S3Abeja {
     const minutes = Number(settings.value.abejaMinutes);
     const before = this.k;
     this.k = advanceBee(this.k, dt, minutes);
+    // T63 (D67): her emerging is a unique event: a camera cinematic from her cell to her trunk (the clock sped up to fit).
+    if (before < 1 && this.k >= 1 && this.cineLibre()) this.cine();
+    if (Cine.activa("abeja-nace") && this.k >= 1 && this.k < BEE_LIFE.landed && dt > 0)
+      this.k = Math.min(BEE_LIFE.landed, before + ritmoCine(BEE_LIFE.landed - before, Cine.quedanS - 1, (this.k - before) / dt) * dt);
     // Landed on her trunk: a new member of the sanctuary, born a sorceress of level 3 (D34).
     if (beeLanded(before, this.k)) {
       const n = this.abejas.length + 1;
@@ -155,6 +185,7 @@ export class S3Abeja {
     const dia = diaDelReloj(days);
     const estados = alive.map((a) => this.jornada.paso(dt, a, hour, dia));
     this.vivas.update(t, estados);
+    this.ultimos = estados.map((s, i) => ({ n: alive[i]!.n, x: s.x, y: s.y, z: s.z }));
     // The bee she is near (as a bee, within her length and a half; small and human, within 5 m), if any.
     let near: { s: EstadoAbeja; a: AbejaMiembro; d: number } | undefined;
     estados.forEach((s, i) => {

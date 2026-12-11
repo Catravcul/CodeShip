@@ -27,39 +27,24 @@ body.in-grimorio .vstick:not(.cam-stick > .vstick), body.in-grimorio .zg-pad { d
 .hz-btn.open { border-color: #fff; box-shadow: 0 0 0 3px #ffffff66, 0 2px 5px #0006; }
 .hz-mas { color: #fff; background: radial-gradient(circle at 40% 35%, #4a4f57e6, #1c1f24e6 70%); border-color: #ffffff60; }
 
-/* The filters: pills in a row above the band (standing) or in the middle above the switch (lying down). */
-.hz-bar { position: absolute; display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 4px; pointer-events: none; }
-.hz-f { flex: 1 1 auto; min-width: 56px; max-width: 110px; height: 44px; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0 3px; font: 600 10.5px/1 system-ui, sans-serif; letter-spacing: -0.01em; color: #f4ecff; background: #1c1228d9; border: 1.5px solid #c79cff80; border-radius: 22px; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 1px 4px #0006; }
-.hz-f .ap-ico svg { width: 13px; height: 13px; }
-.hz-f.on { color: #160628; background: #d9bcff; border-color: #f2e6ff; }
-.hz-empty { position: absolute; margin: 0; display: flex; align-items: center; justify-content: center; font: 600 12px/1.2 system-ui, sans-serif; color: #f4ecff; text-shadow: 0 1px 3px #000; pointer-events: none; }
+/* T63 (D64): the empty slots, always there (the same structure whatever she knows), dimmed as the pad's «sin asignar». */
+.hz-libre { opacity: 0.3; background: radial-gradient(circle at 40% 35%, #3a2a55cc, #1a1028cc 70%); border-style: dashed; pointer-events: none; box-shadow: none; }
+/* A choice of a spell (a form, a size…) in its slot: lit when it is the one she has. */
+.hz-op.on { opacity: 1; color: #1b0830; background: radial-gradient(circle at 40% 35%, #fff4c2, #ffc94a 72%); border-color: #fff8dc; }
+.hz-op.on span { text-shadow: none; font-weight: 800; }
+.hz-op.natural { border-color: #9fe8ff; }
+.hz-sw { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid #ffffffaa; }
 
-/* A spell's selector (T54: the forms of «Cambio de forma»): a card that grows up from the filters' place. */
-.hz-selector { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 8px; overflow-y: auto; color: #f4ecff; background: #160d22f0; border: 1.5px solid #c79cffaa; border-radius: 14px; box-shadow: 0 4px 14px #000a; pointer-events: auto; touch-action: pan-y; }
-.hz-selector header { display: flex; align-items: center; gap: 6px; font: 700 13px/1.2 system-ui, sans-serif; }
-.hz-selector header b { flex: 1; }
-.hz-selector .ap-ico svg { width: 18px; height: 18px; }
-.hz-x { width: 44px; height: 44px; margin: -6px -4px -6px 0; display: flex; align-items: center; justify-content: center; padding: 0; color: #fff; background: transparent; border: 0; pointer-events: auto; touch-action: none; }
-.hz-x svg { width: 18px; height: 18px; }
-.hz-ops { display: flex; flex-wrap: wrap; gap: 6px; }
-.hz-op { flex: 1 1 96px; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 4px 8px; font: 600 12px/1.15 system-ui, sans-serif; color: #f4ecff; background: #2a1840; border: 1.5px solid #c79cff80; border-radius: 12px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-.hz-op.on { color: #1b0830; background: #ffd76a; border-color: #fff8dc; }
-.hz-op span { display: flex; flex-direction: column; align-items: flex-start; }
-.hz-op small { font-size: 9px; font-weight: 500; opacity: 0.8; }
-.hz-sw { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #ffffffaa; }
-/* While a selector is open the pad comes over the HUD's arrow and labels (mission-guide.css: 9), under every window. */
-.switch-pad:has(.hz-selector) { z-index: 10; }
+/* T63 (D64): the tree menu's row (ui/menu-arbol.ts): round buttons like the spells, in ONE row; more than fit, it slides. */
+.hz-bar { position: absolute; display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; pointer-events: auto; touch-action: pan-x; }
+.hz-bar::-webkit-scrollbar { display: none; }
+.hz-f { flex: none; width: 44px; height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0; font: 600 8px/1 system-ui, sans-serif; letter-spacing: -0.02em; color: #f4ecff; background: radial-gradient(circle at 40% 35%, #4a3470e6, #1c1228e6 70%); border: 1.5px solid #c79cff99; border-radius: 50%; pointer-events: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; box-shadow: 0 1px 4px #0006; }
+.hz-f .ap-ico svg { width: 16px; height: 16px; }
+.hz-f span { white-space: nowrap; text-shadow: 0 1px 2px #000a; }
+.hz-f.on { color: #160628; background: radial-gradient(circle at 40% 35%, #f2e6ff, #d9bcff 72%); border-color: #f2e6ff; }
+.hz-f.on span { text-shadow: none; }
+.hz-f.vacio { opacity: 0.45; }
+.hz-volver { color: #fff; background: radial-gradient(circle at 40% 35%, #4a4f57e6, #1c1f24e6 70%); border-color: #ffffff70; }
+.hz-f.hit { scale: 0.92; }
+.hz-empty { margin: 0 0 0 6px; font: 600 12px/1.2 system-ui, sans-serif; color: #f4ecff; text-shadow: 0 1px 3px #000; pointer-events: none; white-space: nowrap; }
 
-/* T56 (D54: «¿qué sistema has colocado de energía mágica? … no la veo y tampoco sé cómo se recarga»): the magic energy's
-   bar over the filters: violet as the switch's ring, its fill going down at each spell and up again by itself; the words
-   say how much, when it is full and her body's pace (eating fills it faster). Orange when the spell whose selector is
-   open costs more than what is left (its cost, a white mark). */
-.hz-energia { --en: 1; --coste: 0; position: absolute; box-sizing: border-box; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1.5px solid #c79cffaa; border-radius: 10px; background: #160d22d9; box-shadow: 0 1px 4px #0006; pointer-events: none; }
-.hz-en-fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--en) * 100%); background: linear-gradient(90deg, #7a4fc4, #c79cff); transition: width 0.25s linear; }
-.hz-energia.baja .hz-en-fill, .hz-energia.falta .hz-en-fill { background: linear-gradient(90deg, #b5541c, #ffa04a); }
-.hz-en-cost { display: none; position: absolute; top: 0; bottom: 0; left: calc(var(--coste) * 100%); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 3px #000; }
-.hz-energia.con-coste .hz-en-cost { display: block; }
-.hz-en-txt { position: relative; font: 600 10px/1 system-ui, sans-serif; color: #fff; white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
-.hz-en-txt b { font-weight: 700; }
-.hz-en-txt em { font-style: normal; font-weight: 800; }
-.hz-en-txt small { font-size: 9.5px; font-weight: 500; }

@@ -46,14 +46,18 @@ toma el estilo activo naranja mientras se mantiene, como un interruptor encendid
 Dónde va cada botón: [ux-acciones.md](ux-acciones.md) («Los botones orbitan los joysticks»; D12: todas las filas con el
 hueco de la de arriba, `ui/pad-layout.ts`). Entre los joysticks, el conmutador **«Hechizos» / «Mover»** (tecla H; T55,
 D50): en el modo hechizos se ocultan los joysticks y sus botones y el área del mando se llena de hechizos (22 de pie, 32
-tumbado), con filtros encima (Todos, Estado, Mundo, Cuerpo, Elementos), selectores para los que tienen opciones y los de
+tumbado), con los catálogos encima como menú árbol (T63, D64: Estado, Mundo, Cuerpo, Elementos, sin «Todos»; [menu-arbol.md](menu-arbol.md)), las opciones de un hechizo en los mismos casilleros y los de
 estado encendidos mientras duran (`ui/spell-pad.ts`; [ux-acciones.md](ux-acciones.md) «El modo hechizos»). La esquina y
 la flecha de arriba no cambian: los hechizos solo ocupan la parte de abajo.
 
 **La energía mágica** (T56, D54: «no la veo y tampoco sé cómo se recarga»): en el modo hechizos, una **barra** sobre los
 filtros («Energía mágica 55 % · llena en 17 s · ×1,6: comer la acelera»; naranja por debajo del 30 % o si el hechizo
 del selector abierto cuesta más de lo que queda); en «mover», el **anillo** del conmutador (5 px, violeta, vivo dos
-veces por segundo). No va en la esquina: se mira donde se lanzan los hechizos. El sistema y el aviso cuando falta:
+veces por segundo). **T63 (D66)**: la barra se fue a la esquina: la línea **«Magia 62 % · llena en 23 s · ×1,6: comer la
+acelera»** bajo Fuerza física (naranja por debajo del 30 %), donde hay grimorio. **D65**: bajo ella, los **mensajes**
+(el aviso de cada escena, `.cab-toast`/`.toast`, y los de misión, `.ml-toast`) como letras sin fondo; la flecha de la
+misión baja si la esquina crece (`--hud-corner-bottom`). Fuera de la esquina (cabinas, EVA) los avisos tampoco tienen
+fondo. Los eventos únicos son cinemáticas: [cinematicas.md](cinematicas.md). El sistema y el aviso cuando falta:
 [grimorio.md](grimorio.md) §La energía mágica.
 
 Tareas = la jornada; Misiones = la historia (Berón). Dónde se usa:

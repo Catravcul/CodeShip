@@ -21,16 +21,28 @@ export interface PadHechizo {
 }
 
 export type Grupo = "estado" | "mundo" | "cuerpo" | "elementos";
-export type FiltroId = "todos" | Grupo;
+/** @deprecated T63 (D64): no «Todos» any more (Berón 2026-12-11); a filter is a catalogue. */
+export type FiltroId = Grupo;
 
-/** The filter buttons, in their order: what each shows, in a word and in a sentence. */
-export const FILTROS: readonly { readonly id: FiltroId; readonly nombre: string; readonly titulo: string }[] = [
-  { id: "todos", nombre: "Todos", titulo: "Todos tus hechizos" },
+/**
+ * THE CATALOGUES (T63, D64; Berón 2026-12-11: «quitar la opción "todos" pues debemos estar preparados para tener cientos de
+ * hechizos… utilizar los menú árbol»): the first level of the grimorio's tree menu (ui/menu-arbol.ts), round like the
+ * spells, in one row. Each one opens its spells; a catalogue may get its own sub-catalogues later (`hijos`).
+ */
+export interface Catalogo {
+  readonly id: Grupo;
+  readonly nombre: string;
+  readonly titulo: string;
+  readonly hijos?: readonly Catalogo[];
+}
+export const CATALOGOS: readonly Catalogo[] = [
   { id: "estado", nombre: "Estado", titulo: "Hechizos de estado: Talla, Volar, la forma; encendidos mientras duran, se apagan pulsándolos" },
   { id: "mundo", nombre: "Mundo", titulo: "Ver y saber del mundo: revelar seres, medir el aire, el rumbo" },
   { id: "cuerpo", nombre: "Cuerpo", titulo: "Tu cuerpo: andar, nadar y trepar mejor, cuidarte" },
   { id: "elementos", nombre: "Elementos", titulo: "Los elementales: fuego, agua, aire y tierra" },
 ];
+/** @deprecated T63: the catalogues. */
+export const FILTROS = CATALOGOS;
 
 const ESTADO = new Set(["talla", "volar", "forma"]);
 const MUNDO = new Set(["revelar", "medir", "rumbo"]);
@@ -44,28 +56,29 @@ export function grupoDe(h: PadHechizo): Grupo {
   return "cuerpo";
 }
 
-/** The filters worth showing: «Todos» and each group with a spell; none when everything is in one group. */
-export function filtrosCon(hs: readonly PadHechizo[]): FiltroId[] {
-  const hay = new Set(hs.map(grupoDe));
-  if (hay.size < 2) return [];
-  return FILTROS.filter((f) => f.id === "todos" || hay.has(f.id as Grupo)).map((f) => f.id);
+/** How many spells each catalogue holds (T63: every catalogue is shown always; an empty one, dimmed). */
+export function cuentaPorCatalogo(hs: readonly PadHechizo[]): ReadonlyMap<Grupo, number> {
+  const n = new Map<Grupo, number>(CATALOGOS.map((c) => [c.id, 0]));
+  for (const h of hs) n.set(grupoDe(h), (n.get(grupoDe(h)) ?? 0) + 1);
+  return n;
 }
 
-/** The spells of a filter. */
-export const delFiltro = (hs: readonly PadHechizo[], f: FiltroId): readonly PadHechizo[] => (f === "todos" ? hs : hs.filter((h) => grupoDe(h) === f));
+/** The spells of a catalogue, in the grimorio's order. */
+export const delFiltro = (hs: readonly PadHechizo[], f: Grupo): readonly PadHechizo[] => hs.filter((h) => grupoDe(h) === f);
 
 /**
- * The page of a filter that fits `cap` slots: all of them when they fit; otherwise the last slot turns into «Más» (the
- * next page, round again) and each page holds `cap − 1`.
+ * The page of a list that fits `cap` slots (a catalogue's spells, a spell's choices): all of them when they fit;
+ * otherwise the last slot turns into «Más» (the next page, round again) and each page holds `cap − 1`.
  */
-export function pagina(hs: readonly PadHechizo[], f: FiltroId, cap: number, page: number): { items: readonly PadHechizo[]; pages: number; page: number; mas: boolean } {
-  const list = delFiltro(hs, f);
+export function paginar<T>(list: readonly T[], cap: number, page: number): { items: readonly T[]; pages: number; page: number; mas: boolean } {
   if (list.length <= cap) return { items: list, pages: 1, page: 0, mas: false };
   const per = Math.max(1, cap - 1);
   const pages = Math.ceil(list.length / per);
   const p = Math.min(Math.max(0, page), pages - 1);
   return { items: list.slice(p * per, (p + 1) * per), pages, page: p, mas: true };
 }
+/** The page of a catalogue's spells. */
+export const pagina = (hs: readonly PadHechizo[], f: Grupo, cap: number, page: number) => paginar(delFiltro(hs, f), cap, page);
 
 /** First words that say nothing alone: the last one says more («Cambio de forma» → «Forma»). */
 const VAGAS = new Set(["Cambio"]);

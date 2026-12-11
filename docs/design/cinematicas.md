@@ -1,0 +1,39 @@
+# Las cinemáticas
+
+Berón (2026-12-11, D67): «para eventos únicos como el nacimiento del pulpo o la abeja, etc, se debe pasar a modo
+cinematográfico, de modo que se oculta toda la interfaz de usuario, se ofrece solo botón de "skip" y la cámara pasa a
+enfocar el evento; vamos a tener dos tipos de cinematográfica, la segunda sería pasar a mostrar un vídeo hiperrealista
+del evento».
+
+Un solo modo para todo el juego: `src/ui/cinematica.ts` (`Cine`), sus datos en
+`modules/cinematicas/data/cinematicas.ts` y la cámara (pura, con pruebas) en `modules/cinematicas/domain/orbita.ts`.
+
+## Tipo 1: de cámara
+
+- Se oculta **toda** la interfaz (`body.en-cinematica`: solo quedan el lienzo de la escena y «Saltar ▸▸»), con bandas
+  negras de cine arriba y abajo.
+- La cámara gira despacio alrededor del evento, algo por encima, a una distancia que lo ve entero (4 veces su tamaño,
+  entre 3 y 400 m), empezando desde donde estaba (no salta) y siguiéndolo si se mueve.
+- El evento se **acelera** para caber en su duración (16 s): un nacimiento real dura minutos (`ritmoCine`).
+- Acaba sola (el evento termina y la cámara se queda 2,5 s) o con **Saltar** (también Esc, Intro o Espacio), que
+  termina el evento al momento. Después, el mensaje del evento sale en la esquina del HUD (letras sin fondo).
+- No empieza si hay un reto abierto (ni pilotando a mano o en un duelo, en el 3).
+
+## Tipo 2: de vídeo
+
+- Preparado: un evento con `video` en `cinematicas.ts` reproduce ese archivo a pantalla completa con «Saltar»; si el
+  archivo falta o no carga, se ve la de cámara.
+- **Cómo poner un vídeo**: dejar el archivo (mp4 H.264 o webm, horizontal o vertical: se recorta para llenar la
+  pantalla) en `public/cinematicas/` y escribir su nombre, p. ej. `video: "pulpo-nace.mp4"`. Claude no genera vídeo:
+  Berón lo aporta (herramientas de vídeo por IA o su propio montaje) y lo subimos al proyecto.
+
+## Eventos
+
+| Id | Qué | Dónde | Tipo hoy |
+| --- | --- | --- | --- |
+| `pulpo-nace` | El pulpo sale del huevo, baja por el globo y la boquilla al mar | Santuario 1 (`sanctuary-one.ts`, `cinePulpo`) | Cámara |
+| `abeja-nace` | La abeja sale de su celda y vuela a su tronco | Santuario 3 (`s3-abeja.ts`, `cine`) | Cámara |
+
+Un evento nuevo: su entrada en `CINEMATICAS` y, en la escena, `Cine.reproducir({ id, foco, radioM, fin, alSaltar })`
+y `Cine.camara(camera, dt)` tras su propia cámara (las dos escenas ya lo llaman). T57 (la abeja nace del agujero
+negro) mantiene `abeja-nace`: su `foco` pasa a ser la abeja que sale del agujero.

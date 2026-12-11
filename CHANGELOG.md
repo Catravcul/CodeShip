@@ -5,6 +5,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El grimorio como menú árbol, los mensajes en la esquina y las cinemáticas (T63, D64–D67)**: los catálogos del
+  grimorio (Estado, Mundo, Cuerpo, Elementos; fuera «Todos») son esferas en una sola fila; al elegir uno se ocultan los
+  demás, sale «Volver» y sus hechizos llenan los casilleros, que ahora están siempre (los vacíos, atenuados como «sin
+  asignar»); las opciones de un hechizo (tallas, formas…) también van en los casilleros. Los mensajes ya no son
+  tarjetas con fondo: son letras en la esquina, bajo una nueva línea «Magia» (la barra del grimorio se fue allí). El
+  nacimiento del pulpo y el de la abeja son cinemáticas: se oculta la interfaz, solo «Saltar», la cámara gira alrededor;
+  preparado el tipo vídeo. [menu-arbol.md](docs/design/menu-arbol.md), [cinematicas.md](docs/design/cinematicas.md).
+
 - **El mínimo de hechizos y la energía visible (T56, D51–D54)**: de 30 hechizos a 10: los que compartían base son uno con
   selector (**Rastrear**: el eco de la orca, los bigotes de la morsa y ocho más, con su filtro y su alcance; **Impulso**,
   **Cuidar**, **Elemental**); cada especie enseña su opción y la abeja y el magnate los tienen enteros; las partidas

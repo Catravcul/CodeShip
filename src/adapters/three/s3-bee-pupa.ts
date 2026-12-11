@@ -183,6 +183,16 @@ export class BeePupaView {
     this.root.add(this.bee);
   }
 
+  /** T63 (D67): where the bee is now (world), for the cinematic of her birth; undefined while none is drawn. */
+  dondeAbeja(out: THREE.Vector3): THREE.Vector3 | undefined {
+    if (!this.bee.count || !this.bee.visible) return undefined;
+    const m = new THREE.Matrix4();
+    this.bee.getMatrixAt(0, m);
+    out.setFromMatrixPosition(m);
+    this.bee.updateWorldMatrix(true, false);
+    return out.applyMatrix4(this.bee.matrixWorld);
+  }
+
   /** One box in the cell's frame (adult lengths: `u` along the axis from the bottom, `v` up, `w` across), rotated. */
   private box(frame: THREE.Matrix4, u: number, v: number, w: number, su: number, sv: number, sw: number, color: THREE.Color, rx = 0, ry = 0, rz = 0): void {
     if (this.n >= BEE_BOXES) return;

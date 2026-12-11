@@ -1,5 +1,5 @@
 /* The mission guide (ui/mission-guide.ts, docs/design/guia-de-misiones.md): the microcosm's arrow and missions window, shared. */
-.guide-arrow { position: fixed; top: calc(124px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 9; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 20px; background: rgba(20, 28, 36, 0.72); color: #ffe2a8; font: 600 15px/1 ui-monospace, Menlo, monospace; pointer-events: none; }
+.guide-arrow { position: fixed; top: max(calc(124px + env(safe-area-inset-top)), calc(var(--hud-corner-bottom, 0px) + 8px)); left: 50%; transform: translateX(-50%); z-index: 9; display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 20px; background: rgba(20, 28, 36, 0.72); color: #ffe2a8; font: 600 15px/1 ui-monospace, Menlo, monospace; pointer-events: none; }
 .guide-arrow-head { display: inline-block; font-size: 22px; color: #ffb02a; transition: transform 0.15s linear; }
 body.in-duel .guide-arrow, body.in-missions .guide-arrow, body.in-tasks .guide-arrow, body.in-areas .guide-arrow, body.in-settings .guide-arrow { display: none !important; }
 .guide-window { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(8, 12, 18, 0.55); }

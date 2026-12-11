@@ -1554,6 +1554,8 @@ const grimorioEspacio = new GrimorioJugadora(new THREE.Group(), {
   sinVuelo: "en ingravidez ya flotas: aquí no hace falta volar",
   magnate: () => settings.value.grimorioMagnate,
 });
+// T63 (D66): the magic energy in the HUD corner, when she carries the magnate grimorio aboard.
+CornerHud.magia = () => (settings.value.grimorioMagnate ? grimorioEspacio.g.lectura() : undefined);
 function sharePad(): void {
   GamePad.share({
     areas: () => areasWindow.open(),

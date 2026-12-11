@@ -57,6 +57,8 @@ import { retosWord } from "@modules/chores/domain/palabra";
 import { nearest, type Reachable } from "@modules/sanctuary-one/domain/reach";
 import { CrewMember } from "@modules/crew/domain/crew-member";
 import { CornerHud, cornerHud } from "./ui/corner-hud";
+import { Cine } from "./ui/cinematica";
+import { ritmoCine } from "@modules/cinematicas/domain/orbita";
 import { AutoSave } from "@modules/saves/application/auto-save";
 import { TERRESTRE_LEVEL, type TerrestreState } from "@modules/saves/domain/terrestre-state";
 import { playSession, savedGames } from "./adapters/storage/saved-games";
@@ -1408,6 +1410,8 @@ const grimorio = new GrimorioJugadora(
   },
   (playSession().resume?.state as TerrestreState | undefined)?.grimorio,
 );
+// T63 (D66): the magic energy, the line under her needs in the HUD corner (ui/corner-hud.ts).
+CornerHud.magia = () => grimorio.g.lectura();
 grimorio.g.alAprender = () => autoSave.mark("reto");
 const padSetup: Parameters<typeof GamePad.use>[2] = {
   // The left Joy-Con's D-pad: ↑ / ↓ zoom (Berón: «los de zoom podrían ser los de la izquierda»).
@@ -1654,6 +1658,27 @@ function waterView(): void {
 
 let last = performance.now();
 let loaded = false;
+/**
+ * T63 (D67): the octopus's hatching as a camera cinematic: the camera follows the hatchling out of its egg, down the
+ * globe and through the nozzle into the sea, then the newborn; «Saltar» lets it out at once.
+ */
+const cineFoco = new THREE.Vector3();
+function cinePulpo(): void {
+  Cine.reproducir({
+    id: "pulpo-nace",
+    radioM: Math.max(2, GLOBE.embryo * 1.5),
+    foco: () => {
+      if (PULPO.k < EGG_LIFE.gone && PULPO.fig) return PULPO.fig.getWorldPosition(cineFoco);
+      const q = pulpos[pulpos.length - 1];
+      return q ? octopuses.donde(q, hour, day + hour / 24) : undefined;
+    },
+    fin: () => PULPO.k >= EGG_LIFE.gone,
+    alSaltar: () => {
+      PULPO.k = Math.max(PULPO.k, EGG_LIFE.gone - 1e-6);
+    },
+  });
+}
+
 function frame(now: number): void {
   const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
   last = now;
@@ -1682,6 +1707,8 @@ function frame(now: number): void {
     if (!challenge && !poderosos.active) refreshFlyPad();
     if (!steps.frame(dt, camera, rig, avatar)) updateCamera(dt);
   }
+  // T63 (D67): a unique event's cinematic takes the camera (ui/cinematica.ts).
+  Cine.camara(camera, dt);
   const next = hour + (24 * dt) / S1_DAY_REAL_S;
   if (next >= 24) {
     day++;
@@ -1706,11 +1733,15 @@ function frame(now: number): void {
   // A new egg only into a free globe: not while the anaconda's head or a sleeping octopus is in it (T40, D28).
   const pulpoAlGlobo = pulposCerca.some((q) => q.dentro || (q.aDormir && q.distancia < CERCA_GLOBO));
   PULPO.k = advanceEgg(PULPO.k, dt, Number(settings.value.pulpoMinutes), anacondaVista.libre && !pulpoAlGlobo);
+  // T63 (D67): the hatching is a unique event: a camera cinematic (the egg's clock sped up to fit it).
+  if (eggBefore < 1 && PULPO.k >= 1 && !challenge) cinePulpo();
+  if (Cine.activa("pulpo-nace") && PULPO.k >= 1 && PULPO.k < EGG_LIFE.gone && dt > 0)
+    PULPO.k = Math.min(EGG_LIFE.gone, eggBefore + ritmoCine(EGG_LIFE.gone - eggBefore, Cine.quedanS - 1, (PULPO.k - eggBefore) / dt) * dt);
   // Out of the globe, into the sea: a new member of the sanctuary (Berón 2026-11-29).
   if (eggBefore < EGG_LIFE.gone && PULPO.k >= EGG_LIFE.gone) {
     const n = pulpos.length + 1;
     pulpos = [...pulpos, { n, nacido: day + hour / 24, lecciones: [] }];
-    say(`Ha nacido el pulpo gigante n.º ${n}: ha salido del globo al mar. Es un bebé: enséñale a hablar, a dibujar y a usar sus brazos`, 9);
+    say(`Ha nacido el pulpo gigante n.º ${n}: ha salido del globo al mar. Es un bebé: enséñale a hablar, a dibujar y a usar sus brazos`, 12);
   }
   const vivos = pulpos.filter((q) => vivo(q, day + hour / 24));
   octopuses.update(dt, performance.now() / 1000, vivos, hour, day + hour / 24, teaching, anacondaVista.libre && !huevoEnGlobo());

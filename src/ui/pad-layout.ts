@@ -184,26 +184,36 @@ export function padLayoutCss(): string {
  * (the pad's are 44: the icon reads better), 8 px apart (more than `PAD_GAP`), in four rows. The filter bar goes above the
  * band, or in the middle above the switch when lying down; a spell's selector grows up from there.
  *
- * T56 (D53: fewer spells, 10 today; D54: the magic energy, seen): standing, the band has only the rows its spells need
- * (`n`), so the filters sit just above them with no hole between; over the filters, the magic energy's bar.
+ * T56 (D53: fewer spells, 10 today; D54: the magic energy, seen) gave the band only the rows its spells needed and an
+ * energy bar over the filters. T63 (D64, D66; Berón 2026-12-11) undid both: the band always has `STAND_ROWS` rows (the
+ * same structure whatever she knows: the empty slots show free), the filters are one row of spheres (the tree menu,
+ * ui/menu-arbol.ts) and the magic energy is a line of the HUD corner (ui/corner-hud.ts).
  */
 export const SPELL_BTN = 52;
 export const SPELL_GAP = 8;
 /** The grimorio's switch (action-pad.css `.ap-toggle`): 48 px, 10 px from the bottom, in the middle. */
 export const TOGGLE = { size: 48, bottom: 10 } as const;
-/** T56 (D54): the magic energy's bar, over the filters: its height. */
-export const ENERGIA_H = 20;
-/** A filter's pill: its narrowest, its height and the room between two. */
-export const PILL = { w: 64, h: 44, gap: 4 } as const;
+/**
+ * T63 (D64; Berón 2026-12-11: «los filtros del grimorio deberían caber en una fila… se les puede hacer esferas como los
+ * demás hechizos»): the tree menu's row (ui/menu-arbol.ts): round buttons of 44 px, 6 px apart, in ONE row; when there
+ * are more than fit, the row slides sideways (never a second row).
+ */
+export const FILA = { size: 44, gap: 6 } as const;
+/** @deprecated T63: the row's spheres (`FILA`); kept for the size of a sphere. */
+export const PILL = { w: FILA.size, h: FILA.size, gap: FILA.gap } as const;
 const STEP = SPELL_BTN + SPELL_GAP;
 const MARGIN = 8;
 const ROWS = 4;
+/**
+ * T63 (D64: «debemos mostrar siempre los casilleros de botón en el grimorio así como lo hacemos con los mandos… así el
+ * grimorio siempre muestra la misma estructura y solo cambian las asignaciones»): standing, the band always has these
+ * rows, whatever she knows; the empty slots show as free ones (like the pad's «sin asignar»).
+ */
+export const STAND_ROWS = 2;
 const BAND_COLS = 8;
 const CORNER_COLS = 4;
-/** The least height for a selector above the filters (its title and two rows of choices). */
-const SEL_MIN = 150;
-/** Lying down, the middle keeps room for two pills side by side. */
-const MID_MIN = 2 * PILL.w + PILL.gap;
+/** Lying down, the middle keeps room for at least three spheres side by side. */
+const MID_MIN = 3 * FILA.size + 2 * FILA.gap;
 
 export interface SpellSlot {
   /** Its place in the order (0: bottom left; rows go up). */
@@ -221,40 +231,23 @@ export interface Box {
 }
 export interface SpellLayout {
   readonly kind: "banda" | "esquinas";
+  /** The fixed slots (always the same for a screen: T63). */
   readonly slots: readonly SpellSlot[];
-  /** The filter bar. */
+  /** The tree menu's row (one row of spheres). */
   readonly bar: Box;
-  /** T56 (D54): the magic energy's bar, just over the filters. */
-  readonly energia: Box;
-  /**
-   * A spell's selector: as wide as the bar, from `bottom` up to `maxH`; above the bar when there is room for it
-   * (`keepsBar`: the filter stays in sight), else in its place.
-   */
-  readonly sel: { readonly x: number; readonly w: number; readonly bottom: number; readonly maxH: number; readonly keepsBar: boolean };
   /** The switch's circle. */
   readonly toggle: { readonly x: number; readonly y: number; readonly size: number };
 }
 
-/** Can `n` pills sit in the box, a row after another? */
+/** How many spheres of the row are seen at once in a box `w` wide (the rest, sliding). */
+export const spheresSeen = (w: number): number => Math.max(0, Math.floor((w + FILA.gap) / (FILA.size + FILA.gap)));
+/** @deprecated T63: one row always; true when `n` spheres are all seen without sliding. */
 export function pillsFit(b: { w: number; h: number }, n: number): boolean {
-  const per = Math.floor((b.w + PILL.gap) / (PILL.w + PILL.gap));
-  if (per < 1) return false;
-  const rows = Math.ceil(n / per);
-  return rows * PILL.h + (rows - 1) * PILL.gap <= b.h + 0.01;
+  return b.h + 0.01 >= FILA.size && spheresSeen(b.w) >= n;
 }
 
-/** The height of `n` pills in a box `w` wide. */
-const pillsH = (w: number, n: number) => {
-  const per = Math.max(1, Math.floor((w + PILL.gap) / (PILL.w + PILL.gap)));
-  const rows = Math.ceil(n / per);
-  return rows * PILL.h + (rows - 1) * PILL.gap;
-};
-
-/**
- * Where the spells, the filters, the energy and the selector go on a `w`×`h` screen (the filters: at most `filtros`, 5
- * today; `n`, the spells to place: standing, only the rows they need).
- */
-export function spellLayout(w: number, h: number, filtros = 5, n = Infinity): SpellLayout {
+/** Where the slots, the tree menu's row and the switch go on a `w`×`h` screen (the same whatever she knows: T63). */
+export function spellLayout(w: number, h: number): SpellLayout {
   const toggle = { x: w / 2, y: h - TOGGLE.bottom - TOGGLE.size / 2, size: TOGGLE.size };
   const rowY = (r: number) => toggle.y - r * STEP;
   const cells: { x: number; y: number }[] = [];
@@ -266,16 +259,8 @@ export function spellLayout(w: number, h: number, filtros = 5, n = Infinity): Sp
     const cols = Math.min(BAND_COLS, Math.floor((w - 2 * MARGIN + SPELL_GAP) / STEP));
     const gridW = cols * SPELL_BTN + (cols - 1) * SPELL_GAP;
     const x0 = (w - gridW) / 2 + SPELL_BTN / 2;
-    // T56: only the rows its spells need (at least one; the filters never jump while she plays: `n` changes only when
-    // she learns one).
-    let rows = 1;
-    for (let held = 0; rows <= ROWS; rows++) {
-      for (let c = 0; c < cols; c++) if (free({ x: x0 + c * STEP, y: rowY(rows - 1) })) held++;
-      if (held >= n || rows === ROWS) break;
-    }
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push({ x: x0 + c * STEP, y: rowY(r) });
-    const bh = pillsH(gridW, filtros);
-    bar = { x: (w - gridW) / 2, y: rowY(rows - 1) - SPELL_BTN / 2 - SPELL_GAP - bh, w: gridW, h: bh };
+    for (let r = 0; r < STAND_ROWS; r++) for (let c = 0; c < cols; c++) cells.push({ x: x0 + c * STEP, y: rowY(r) });
+    bar = { x: (w - gridW) / 2, y: rowY(STAND_ROWS - 1) - SPELL_BTN / 2 - SPELL_GAP - FILA.size, w: gridW, h: FILA.size };
   } else {
     kind = "esquinas";
     const rows = Math.max(1, Math.min(ROWS, Math.floor((toggle.y - SPELL_BTN / 2 - 70) / STEP) + 1));
@@ -287,15 +272,9 @@ export function spellLayout(w: number, h: number, filtros = 5, n = Infinity): Sp
       for (let c = 0; c < cols; c++) cells.push({ x: w - MARGIN - SPELL_BTN / 2 - (cols - 1 - c) * STEP, y: rowY(r) });
     }
     const x = blockW(cols) + SPELL_GAP;
-    const bw = w - 2 * x;
-    const bh = pillsH(bw, filtros);
-    bar = { x, y: toggle.y - TOGGLE.size / 2 - SPELL_GAP - bh, w: bw, h: bh };
+    bar = { x, y: toggle.y - TOGGLE.size / 2 - SPELL_GAP - FILA.size, w: w - 2 * x, h: FILA.size };
   }
   // Clear of the switch (with the spells' own gap).
   const slots = cells.filter(free).map((c, i) => ({ i, x: c.x, y: c.y, size: SPELL_BTN }));
-  const energia = { x: bar.x, y: bar.y - PILL.gap - ENERGIA_H, w: bar.w, h: ENERGIA_H };
-  const above = energia.y - SPELL_GAP;
-  const keepsBar = above - 70 >= SEL_MIN;
-  const bottom = keepsBar ? above : bar.y + bar.h;
-  return { kind, slots, bar, energia, sel: { x: bar.x, w: bar.w, bottom, maxH: Math.max(bar.h, Math.min(bottom - 70, 280)), keepsBar }, toggle };
+  return { kind, slots, bar, toggle };
 }

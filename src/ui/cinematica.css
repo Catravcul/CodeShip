@@ -1,0 +1,14 @@
+/* THE CINEMATIC MODE (T63, D67; ui/cinematica.ts, docs/design/cinematicas.md): the whole interface hides; only the
+   scene, «Saltar» and, for a video cinematic, its video. `visibility` so that the canvas (inside the scene's root) stays. */
+body.en-cinematica * { visibility: hidden !important; }
+body.en-cinematica canvas, body.en-cinematica .cine, body.en-cinematica .cine * { visibility: visible !important; }
+body.en-cinematica { cursor: default; }
+.cine { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
+.cine.hidden { display: none; }
+.cine-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; pointer-events: auto; }
+.cine-saltar { position: absolute; z-index: 2; right: calc(14px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); min-width: 96px; height: 44px; padding: 0 16px; font: 600 14px/1 system-ui, sans-serif; color: #fff; background: #0008; border: 1.5px solid #ffffff99; border-radius: 22px; pointer-events: auto; touch-action: manipulation; }
+/* Letterbox bars, the cinema look (over the scene, under «Saltar»). */
+.cine::before, .cine::after { content: ""; position: absolute; left: 0; right: 0; height: 9vh; background: #000; pointer-events: none; }
+.cine::before { top: 0; }
+.cine::after { bottom: 0; }
+.cine:has(.cine-video)::before, .cine:has(.cine-video)::after { display: none; }

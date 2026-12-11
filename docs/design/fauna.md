@@ -14,7 +14,7 @@ su bioma con cadena alimenticia. No lleva datos de ningún santuario: cada uno p
 | `domain/forage.ts` | Plantas como comida contable: horas de luz por latitud y día (modelo CBM de Forsythe 1995), crecimiento del fitoplancton por la temperatura (Eppley 1972), factor de estación (luz × calor), crecimiento logístico, lo que se puede comer sin pasar del margen (`takeable`) y el pastoreo (`graze`). Lo usa el bioma del santuario 3 | `FoodChain.cs` (fuentes) |
 | `domain/roam.ts` | Deambular por su territorio, función pura del tiempo | — |
 | `domain/animal-body.ts` | Cuerpos de cubos articulados. Siluetas por especie, como datos opcionales y sin cambiar las de antes: altura de patas, cola y partes altas de los cuadrúpedos (`LEG_H`, `TAIL`, `HIGH_PARTS`: íbice, markhor, bharal, marmota, pika, ardilla, leopardo, zorro) y aves por especie (`bodyPlan("ave", id)`: envergadura, cuello, pico y cola de quebrantahuesos, buitre, águila, chova, paloma, ánsar, treparriscos, cernícalo); **insectos** (`bodyPlan("insecto", id)`, santuario 3: cabeza, ojos, antenas, tórax, abdomen con bandas, 6 patas en trípode, 2 o 4 alas que baten con su propio `rate`, élitros; `larva-<id>` y `<id>-ninfa`); sin id, el cuerpo de siempre. El miriápodo (`miriapodo`: placas con lóbulos y dos pares de patas cada una, Arthropleura) y los insectos del Carbonífero (`meganeura`, `meganeuropsis`, `mazothairos` con alitas y pico, `cucaracha` con pronoto y cercos), la ninfa de efímera (branquias, tres colas) y las larvas acuáticas (`larva-tricoptero` en su estuche, `larva-quironomido`) ([carbonifero.md](carbonifero.md), [larvas-lago.md](larvas-lago.md)) | `Physiognomy` |
-| `domain/population.ts` | La regla de animales por persona (`ANIMALS_PER_HUMAN`, `allocate`, reparto 70 / 22 / 8 de Cold Sanctuary) con su `PopulationTable`: sin tabla, la del santuario 1; el santuario 3 pasa la suya (`S3_POPULATION`). T22: la orca guarda un grupo mínimo de 5 (una manada real, Pitman & Durban 2012) y el santuario 1 vive con 5 por persona ([duelo-amistoso.md](duelo-amistoso.md) §Santuario 1) | `PopulationPlan.cs` |
+| `domain/population.ts` | La regla de animales por persona (`ANIMALS_PER_HUMAN`, `allocate`, reparto 70 / 22 / 8 de Cold Sanctuary) con su `PopulationTable`: sin tabla, la del santuario 1; el santuario 3 pasa la suya (`S3_POPULATION`) y el 2 también (`S2_POPULATION`, T72). T22: la orca guarda un grupo mínimo de 5 (una manada real, Pitman & Durban 2012) y el santuario 1 vive con 5 por persona ([duelo-amistoso.md](duelo-amistoso.md) §Santuario 1) | `PopulationPlan.cs` |
 | `domain/globe-embryo.ts` | El embrión de los globos: etapas, rampas suaves y el reloj por minutos de un ajuste; lo usan el pulpo (santuario 1) y la abeja de la pupa (santuario 3, [pupa-abeja.md](pupa-abeja.md)) | — |
 | `application/ecosystem.ts` | Una ronda de decisiones para todos: huye de lo que teme y puede cazarlo; con hambre busca presas a su alcance (`rangeM`), las caza a toda velocidad hasta atraparlas o cansarse (`CHASE_S`), acierta como la especie real (`huntSuccess`) y devora; si falla, descansa. Las crías van con su madre. Un observador (la jugadora) asusta a los tímidos y nadie lo caza. Devuelve intenciones, presas cazadas y apareamientos; con `forage` (opcional) quien cuenta la comida dice cuánto comió cada uno y el hambre baja en proporción (`tickNeeds(…, fed)`); quien lo usa mueve y dibuja | `Animal.cs`, `Forager.cs` |
 
@@ -79,6 +79,14 @@ verticales, con fuente) y cómo se posa una figura en una superficie vertical (`
 `posaderoEnPrisma`, `poseEnPosadero`: de cara a ella, cabeza arriba, el dorso fuera). Lo usa la abeja gigante del
 santuario 3 (D20: «era muy raro verla en tierra firme»; [pupa-abeja.md](pupa-abeja.md)). Y la regla del catálogo propio
 obligatorio (D22, reglas.md §1.8): [morfologia.md](morfologia.md) §T38.
+
+## El santuario 2: la cadena abisal (T72, 2026-12-11)
+
+Berón (D86, D87): cada santuario con su cadena alimenticia, la regla de animales por persona y todo al doble. El 2 usa
+el mismo `Ecosystem` (deseos, caza, huida) y `allocate` con su tabla (`S2_POPULATION`, `aerial-sanctuary/data/
+fauna-s2.ts`): diez especies abisales sobre dos productores sin luz (el tapete de bacterias de las fuentes hidrotermales
+y la nieve marina) que comen los que no cazan por el `Forage`. Detalle: [santuario2.md](santuario2.md) §La fauna
+abisal y su cadena alimenticia.
 
 **Pendiente:** cuidar a otros (`tend`), percepción por sentidos y legibilidad, plantas como
 comida contable (el 3 con su bioma); pasar defensas al santuario 3.

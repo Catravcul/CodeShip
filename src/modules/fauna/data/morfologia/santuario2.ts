@@ -17,19 +17,19 @@ import { LADO, dato, real, supuesto, type Hueso, type Medida, type Morfologia, t
  */
 
 const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;
-const R = (a: V3, b: V3): readonly [V3, V3] => [a, b];
-const med = (que: string, fuente: Medida["fuente"]): Medida => ({ que, fuente });
+export const R = (a: V3, b: V3): readonly [V3, V3] => [a, b];
+export const med = (que: string, fuente: Medida["fuente"]): Medida => ({ que, fuente });
 /** Lo que dobla un segmento del tronco y un tramo de apéndice (rad; nuestro: lo justo para ondular y andar). */
-const SEG = R([-0.5, -0.5, -0.3], [0.5, 0.5, 0.3]);
-const APENDICE = R([-1.2, -0.6, -0.6], [1.2, 0.6, 0.6]);
+export const SEG = R([-0.5, -0.5, -0.3], [0.5, 0.5, 0.3]);
+export const APENDICE = R([-1.2, -0.6, -0.6], [1.2, 0.6, 0.6]);
 
-type Add = (h: Hueso) => void;
+export type Add = (h: Hueso) => void;
 
 /**
  * Un tronco de `n` segmentos hacia atrás (−z) desde `en` (o hacia arriba, +y, si `arriba`): `ancho(u)` y `alto(u)` en L
  * a lo largo (u de 0 delante a 1 detrás). Devuelve sus ids en orden.
  */
-function tronco(add: Add, n: number, largo: number, ancho: (u: number) => number, alto: (u: number) => number, color: string, en: V3 = [0, 0, 0], arriba = false, padre: string | null = null): string[] {
+export function tronco(add: Add, n: number, largo: number, ancho: (u: number) => number, alto: (u: number) => number, color: string, en: V3 = [0, 0, 0], arriba = false, padre: string | null = null): string[] {
   const tl = largo / n;
   const ids: string[] = [];
   for (let j = 0; j < n; j++) {
@@ -49,7 +49,7 @@ function tronco(add: Add, n: number, largo: number, ancho: (u: number) => number
  * afila hacia la punta), colgando hacia −y de su base (`en`, en el marco de `padre`), girado en reposo `reposo`. El
  * primer tramo lleva el giro de reposo; los demás, `curva`. Devuelve el id del último tramo.
  */
-function apendice(add: Add, base: string, padre: string, rol: Rol, s: -1 | 0 | 1, indice: number, en: V3, reposo: V3, piezas: number, largo: number, g: number, color: string, curva = 0, afila = 0.5): string {
+export function apendice(add: Add, base: string, padre: string, rol: Rol, s: -1 | 0 | 1, indice: number, en: V3, reposo: V3, piezas: number, largo: number, g: number, color: string, curva = 0, afila = 0.5): string {
   const l = largo / piezas;
   let p = padre;
   for (let i = 0; i < piezas; i++) {
@@ -380,5 +380,8 @@ export const CALAMAR_VAMPIRO: Morfologia = {
 
 /** Los del santuario 2 (los maestros sin el pulpo, que está en `pulpo.ts`, y la fauna abisal). */
 export const ANIMALES_S2: readonly Morfologia[] = [HYDRA, TARDIGRADO, HALLUCIGENIA, ISOPODO_GIGANTE, RAPE_ABISAL, CALAMAR_VAMPIRO];
-/** La fauna abisal que nada en el agua de la nave del santuario 2. */
-export const FAUNA_ABISAL: readonly string[] = [CALAMAR_VAMPIRO.id, RAPE_ABISAL.id, ISOPODO_GIGANTE.id];
+/**
+ * La fauna abisal que nada en el agua de la nave del santuario 2: la de T64 y (T72, D86) la que cierra su cadena
+ * alimenticia (`santuario2-mas.ts`; la cadena, aerial-sanctuary/data/fauna-s2.ts).
+ */
+export const FAUNA_ABISAL: readonly string[] = [CALAMAR_VAMPIRO.id, RAPE_ABISAL.id, ISOPODO_GIGANTE.id, "gamba-hidrotermal", "cerdito-de-mar", "pez-linterna", "medusa-atolla", "pez-vibora", "pulpo-dumbo", "tiburon-duende"];

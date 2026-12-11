@@ -105,3 +105,63 @@ calcula en `balanceS2` con las tasas de `TASAS_S2`.
 
 ![La planta de autosustento: bastidores de la ISS, espirulina y huerto LED en su burbuja](../screenshots/s2t65-planta.png)
 ![La boca del pozo de la esclusa en la roca excavada, bajo el cielo pintado](../screenshots/s2t65-esclusa-roca.png)
+
+## La fauna abisal y su cadena alimenticia (D86, D87, T72; 2026-12-11)
+
+Berón (2026-12-11 08:52): «en sanctuary2 imagino que faltan maestros y fauna… la fauna sí que está a medias y se puede
+completar… se debe reconstruir la cadena alimenticia abisal, es una regla que cada sanctuary cumpla con una cadena
+alimenticia además de la regla de animales por persona, y el duplicado de tamaño en la flora y fauna también es una
+regla que se aplica a todos los sanctuarys». La flora del 2 sigue en pausa (D86). Los maestros (de 4 a 15):
+[maestros-s2.md](maestros-s2.md).
+
+Datos: `aerial-sanctuary/data/fauna-s2.ts`. Vida: `application/fauna-abisal.ts` (`FaunaAbisal`, con el `Ecosystem` del
+módulo de fauna, [fauna.md](fauna.md)). Dibujo: `adapters/three/s2-fauna-abisal.ts`. Morfologías y conductas:
+`fauna/data/morfologia/santuario2.ts`, `santuario2-mas.ts`, `conductas-s2.ts`, `conductas-s2-mas.ts`. Pruebas:
+`application/fauna-abisal.test.ts`, `especies-en-escena.test.ts` (D22).
+
+### La cadena (real: Van Dover 2000; Smith et al. 2008)
+
+Sin luz, la vida del fondo empieza en la química de las fuentes hidrotermales y en lo que cae de arriba:
+
+| Nivel | Qué | Come | Fuente |
+| --- | --- | --- | --- |
+| Productores | **Tapete de bacterias** de las tres fuentes hidrotermales del fondo de la esfera (chimeneas negras con su humo) | sulfuro y oxígeno (quimiosíntesis) | Jannasch y Mottl 1985 |
+| Productores | **Nieve marina** (copos que caen por toda la esfera) | — (restos de lo que vive arriba) | Alldredge y Silver 1988 |
+| — | **Zooplancton** (copépodos) y los **restos** de los cazados | la nieve marina / se pudren | Steinberg et al. 2008 |
+| Presas | gamba de las fuentes (*Rimicaris exoculata*) | las bacterias que cultiva en las branquias | Zbinden et al. 2008 |
+| Presas | cerdito de mar (*Scotoplanes globosa*) y calamar vampiro (*Vampyroteuthis infernalis*) | la nieve marina | Miller et al. 2000; Hoving y Robison 2012 |
+| Presas | pez linterna (*Myctophum punctatum*) | el zooplancton | Wikipedia, Lanternfish |
+| Meso | isópodo gigante (*Bathynomus giganteus*) | carroña, nieve, y caza cerditos de mar | Wikipedia, *B. giganteus* |
+| Meso | medusa Atolla (*Atolla wyvillei*) y pulpo dumbo (*Grimpoteuthis*) | gambas | Wikipedia |
+| Meso | pez víbora (*Chauliodus sloani*) y rape abisal (*Melanocetus johnsonii*) | peces linterna y gambas | Sutton y Hopkins 1996; Pietsch 2009 |
+| Ápice | tiburón duende (*Mitsukurina owstoni*) | víboras, rapes, linternas, calamares, isópodos y dumbos | Nakaya et al. 2016 |
+
+**Cómo vive** (como el 1 y el 3: el `Ecosystem` de Cold Sanctuary): cada animal tiene hambre y cansancio; huye de quien
+puede cazarlo; los cazadores buscan, persiguen y atrapan a sus presas acertando como su especie (el 30–50 %) y las
+devoran; los demás comen de los productores, que se cuentan en kg y crecen, caen o se pudren (`ALIMENTOS_S2`); el
+isópodo, sin presa a mano, come restos. Un cazado deja sus restos y su sitio lo ocupa una cría a los 0,5 días de juego,
+que crece hasta adulta en uno (nuestro, la puesta resumida). El ecosistema decide en el plano; la altura la da cada
+modo: por el fondo de la esfera (el isópodo, el cerdito), en las fuentes (la gamba), a media agua (los demás; quien
+caza sube o baja hasta su presa). Siempre dentro del agua y fuera de las burbujas de aire (las de los pisos y las del
+sistema solar, `L.hollow.aire`). En una prueba de 4 días de juego cazan el rape, el pulpo dumbo, la Atolla y el pez
+víbora a las gambas, el isópodo a los cerditos y el tiburón a los peces linterna, y todos comen.
+
+**La regla de animales por persona** (`faunaS2Plan`, `allocate` de `fauna/domain/population.ts`, como el 1 y el 3): 12
+residentes (`RESIDENTES_S2`) × 3 (la K de Cold Sanctuary) = **36 animales**, 70 / 22 / 8 % por nivel y por el peso de
+cada especie, dos de cada una al menos: 9 gambas, 6 cerditos, 6 peces linterna, 3 calamares vampiro y 2 de cada
+cazador.
+
+**Al doble (D87)**: ×200 (T64 los ponía ×100) con un tope de 60 m de largo total (el doble de los 30 m de los gigantes):
+la gamba 10 m, el pez linterna 20, la Atolla 34, el cerdito 30, el rape 36, el calamar vampiro, el pulpo dumbo, el pez
+víbora, el isópodo y el tiburón duende, 60. La cadena se cuenta a su tamaño real (sus kg); solo se dibujan gigantes.
+El tope iguala al tiburón con el pez víbora a la vista (los dos 60 m); en la caza cuentan sus masas reales.
+
+En vivo (iPhone 13, T72): el isópodo gigante (rojo) cazando un cerdito de mar; a la izquierda, una fuente
+hidrotermal con su tapete de bacterias.
+
+![Isópodo cazando](../screenshots/s2t72-fauna-caza.jpg)
+
+### Lo que queda
+
+- Un ajuste «Animales por persona» propio del 2 (hoy K = 3 fija) y el censo de la cadena a la vista (como el del 3).
+- Las defensas de las madres (`Defensas`) y el celo con su época real: hoy el 2 no los pasa al `Ecosystem`.

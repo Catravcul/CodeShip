@@ -9,6 +9,8 @@ import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { profesoresDelDia, sitioEnClase } from "./clase-elementales";
 import { LECCIONES as LECCIONES_PULPO } from "@modules/sanctuary-one/data/pulpo-lecciones";
 import { S3_PER_HUMAN } from "../data/bioma";
+import { hechizoQueEnsena } from "@modules/magia/data/hechizos";
+import { NAVE } from "../data/montana";
 
 // La Vrksasana y las morfologías se calculan una vez (≈ 2 s en total).
 vi.setConfig({ testTimeout: 30000 });
@@ -535,22 +537,30 @@ describe("T64 (D64, D68): en el santuario 2 los maestros son criaturas acuática
   it("el 2: el pulpo, la hydra, el tardígrado y la hallucigenia, sin ningún insecto; el 3, sus 17 insectos", () => {
     expect(plan2.nivel).toBe(2);
     expect(plan2.puestos.map((p) => p.def.id)).toEqual(MAESTROS_S2.map((m) => m.id));
-    expect(plan2.puestos.map((p) => p.def.id).sort()).toEqual(["hallucigenia", "hydra", "pulpo", "tardigrado"]);
+    // T72 (D86): hasta 15, como los 14 del 1 y los 17 del 3; cada uno con su hechizo (una opción, D53) y su forma humana.
+    expect(plan2.puestos.length).toBe(15);
+    for (const id of ["hallucigenia", "hydra", "pulpo", "tardigrado", "anomalocaris", "opabinia", "rotifero", "paramecio", "xenofioforo", "nautilo", "sifonoforo", "kiwa", "riftia", "limulus", "celacanto"]) expect(plan2.puestos.map((p) => p.def.id), id).toContain(id);
+    for (const m of MAESTROS_S2) expect(hechizoQueEnsena(m.id)?.id, m.id).toBe(m.hechizo);
+    expect(new Set(MAESTROS_S2.map((m) => m.hechizo)).size).toBe(MAESTROS_S2.length);
+    for (const m of MAESTROS_S2) expect(hechizoQueEnsena(m.id)?.santuario, m.id).toBe(2);
     for (const p of plan2.puestos) expect(Object.keys(S3_PER_HUMAN), p.def.id).not.toContain(p.def.id);
     expect(maestrosPlan(3).puestos.map((p) => p.def.id)).toEqual(MAESTROS.map((m) => m.id));
     for (const m of MAESTROS_S2) expect(m.porque.length, m.id).toBeGreaterThan(10);
   });
 
-  it("gigantes con la regla de los insectos (×400, entre 1 y 30 m de largo total) y de pie con su forma humana", () => {
+  it("gigantes con la regla de los insectos (×400, entre 1 y 30 m de largo total), al doble (D87: entre 2 y 60 m), y de pie con su forma humana", () => {
     for (const p of plan2.puestos) {
       const total = LARGO_TOTAL_S2[p.def.id]!.value * factorGigante(p.def.id);
-      expect(total, p.def.id).toBeGreaterThanOrEqual(1 - 1e-9);
-      expect(total, p.def.id).toBeLessThanOrEqual(30 + 1e-9);
+      expect(total, p.def.id).toBeGreaterThanOrEqual(2 - 1e-9);
+      expect(total, p.def.id).toBeLessThanOrEqual(60 + 1e-9);
       expect(p.m.plan, p.def.id).toBe("insecto-humano");
       expect(p.est, p.def.id).toBeGreaterThan(1);
-      expect(p.est, p.def.id).toBeLessThan(30);
+      expect(p.est, p.def.id).toBeLessThan(70);
     }
-    expect(factorGigante("hydra")).toBe(400);
+    expect(factorGigante("hydra")).toBe(800);
+    expect(LARGO_TOTAL_S2["pulpo"]!.value * factorGigante("pulpo")).toBeCloseTo(60, 6);
+    // Caben en la esfera de agua de la nave (radio ~1 km) con holgura.
+    expect(Math.max(...plan2.puestos.map((p) => LARGO_TOTAL_S2[p.def.id]!.value * factorGigante(p.def.id)))).toBeLessThan(NAVE.r / 10);
   });
 
   it("cada uno tiene su grupo y su sitio en la rotación de las áreas y en el comedor (el del maestro del 3 de su orden)", () => {

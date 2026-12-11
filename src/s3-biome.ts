@@ -284,7 +284,7 @@ export interface CensusLook {
 export const LOOK = {
   // T81: the island is Galápagos': hot and rainy from January to May, the cool garúa from June to December (bioma-real.ts).
   fuera: { title: "Censo de la isla", where: "Estación de investigación", animals: "Fauna real de Galápagos (a tamaño real)", small: "Insectos y peces", plants: "Plantas, de la costa a la pampa", season: (m: number) => (m <= 5 ? "estación cálida" : "garúa") },
-  nave: { title: "Censo de la nave", where: "Criadero de insectos gigantes, dentro de la montaña", animals: "Animales", small: "Los pequeños", plants: "Plantas" },
+  nave: { title: "Censo de la nave", where: "Criadero de insectos gigantes", animals: "Animales", small: "Los pequeños", plants: "Plantas" },
 } as const satisfies Record<string, CensusLook>;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);

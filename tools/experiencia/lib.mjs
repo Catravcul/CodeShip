@@ -52,6 +52,8 @@ const SAMPLER = `(() => {
   const tick = (t) => { if (last) s.frames.push(t - last); last = t; requestAnimationFrame(tick); };
   requestAnimationFrame(tick);
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) s.longTasks.push({ at: e.startTime, ms: e.duration }); }).observe({ type: "longtask", buffered: true }); } catch {}
+  // When a cinematic last showed (T66: it hides the whole interface but «Saltar»): a tap it covered is tried again.
+  setInterval(() => { if (document.body?.classList.contains("en-cinematica")) window.__cineAt = performance.now(); }, 100);
 })();`;
 
 const pct = (xs, p) => {
@@ -186,7 +188,8 @@ export class Journey {
   }
 
   /** A player's tap on a visible control: fails the check if it is hidden or covered. */
-  async tap(selector, what = selector) {
+  async tap(selector, what = selector, again = false) {
+    const t0 = await this.page.evaluate(() => performance.now()).catch(() => 0);
     // T66 (D72): a unique event (a bee or an octopus born while she plays) is a cinematic that hides the whole
     // interface but «Saltar» (ui/cinematica.ts): to tap anything else a player skips it first.
     if (!selector.includes("cine-saltar") && (await this.page.evaluate(() => document.body.classList.contains("en-cinematica")).catch(() => false))) {
@@ -212,6 +215,9 @@ export class Journey {
       if (/data-act="(entrar|salir|subir|bajar)/.test(selector)) await this.throughHatches();
       return true;
     } catch (e) {
+      // A cinematic that began while she reached for it (a bee born as the clock jumps, PX-51 on CI run 48796554896)
+      // hid it: a player skips it and taps again, once.
+      if (!again && !selector.includes("cine-saltar") && (await this.page.evaluate((t) => (window.__cineAt ?? -1) >= t, t0).catch(() => false))) return this.tap(selector, what, true);
       // What lies on top of it, if anything (a tap that times out on a visible control is usually covered).
       const over = await this.page
         .evaluate((sel) => {
@@ -431,6 +437,29 @@ export class Journey {
       ok = (await this.tap(`.task-board .tb-settings [data-${k}="${v}"]`, `${k}: ${v}`)) && ok;
     }
     return (await this.tap('.task-board .board-head [data-view][aria-label="Volver a la lista de tareas"]', "Lista de tareas")) && ok;
+  }
+
+  /**
+   * Sanctuary 3 (T74, D90): how «Ir» travels (Viaje/Teletransporte) is in the Mapa's gear, the only place it is set
+   * there (the task board went: Tareas is the guide). Mapa › ⚙︎ › the choice › back to the map › ✕, with visible taps.
+   */
+  async s3Travel(mode = "teletransporte") {
+    let ok = await this.tap(".areas-btn", "Mapa");
+    ok = (await this.tap(".areas-window .ar-view", "Ajustes del mapa")) && ok;
+    ok = (await this.tap(`.areas-window [data-travel="${mode}"]`, `Mapa › ⚙︎ › ${mode === "viaje" ? "Viaje" : "Teletransporte"}`)) && ok;
+    ok = (await this.tap(".areas-window .ar-view", "Volver al mapa")) && ok;
+    return (await this.tap('.areas-window [aria-label="Cerrar el mapa"]', "Cerrar el mapa")) && ok;
+  }
+
+  /**
+   * Sanctuary 3 (T74, D90): Tareas (the pad's «+») is the guide; its «Misiones» view lists the initiation's tasks, each
+   * with «Ir». Opens it on Misiones and taps the task's «Ir» (`id`, e.g. "s3-puesto-2" or "s3-lanzamiento").
+   */
+  async s3Ir(id, what = `Ir: ${id}`) {
+    await this.tap(".s3-missions", "Tareas");
+    if (!(await this.page.locator('.guide-window:not(.hidden) [data-vista="0"].on').count())) await this.tap('.guide-window [data-vista="0"]', "Misiones");
+    const i = await this.page.evaluate((x) => window.codeshipS3.tasks.findIndex((t) => t.id === x), id);
+    return this.tap(`.guide-window [data-go="${i}"]`, what);
   }
 
   /**

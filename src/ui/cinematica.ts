@@ -1,6 +1,8 @@
 import type * as THREE from "three";
 import "./cinematica.css";
-import { CINEMATICAS, tipoDe, type CinematicaId } from "@modules/cinematicas/data/cinematicas";
+import { CINEMATICAS, NARRADORA, JUGADORA, tipoDe, type CinematicaId } from "@modules/cinematicas/data/cinematicas";
+import { dialogoEn, type LineaDialogo } from "@modules/cinematicas/domain/dialogo";
+import { Retrato } from "../adapters/three/retrato";
 import { anguloDesde, poseCine, type Punto } from "@modules/cinematicas/domain/orbita";
 
 /**
@@ -43,6 +45,11 @@ class CinematicaActiva {
   private started = false;
   private el: HTMLElement | undefined;
   private video: HTMLVideoElement | undefined;
+  /** T70: the dialogue area of a camera cinematic (its lines, the portrait). */
+  private lineas: readonly LineaDialogo[] = [];
+  private dlg: HTMLElement | undefined;
+  private retrato: Retrato | undefined;
+  private dicho = "";
 
   /** Is a cinematic playing (this one, if `id` is given)? */
   activa(id?: CinematicaId): boolean {
@@ -65,6 +72,9 @@ class CinematicaActiva {
     this.started = false;
     document.body.classList.add("en-cinematica");
     this.mostrar(def.titulo);
+    this.lineas = "dialogo" in def && def.dialogo ? def.dialogo : [];
+    this.dicho = "";
+    this.dlg?.classList.add("hidden");
     if (tipoDe(def) === "video" && "video" in def && def.video) this.ponerVideo(String(def.video));
     return true;
   }
@@ -118,12 +128,50 @@ class CinematicaActiva {
       camera.position.set(c.x, c.y, c.z);
       camera.lookAt(this.look.x, this.look.y, this.look.z);
     }
+    this.dialogo();
     if (this.cola < 0 && (ev.fin?.() || this.t >= this.dur)) this.cola = 0;
     if (this.cola >= 0 && (this.cola += dt) >= COLA_S) this.acabar();
     return true;
   }
 
+  /**
+   * T70 (Berón 2026-12-11, the Warcraft III model): at the bottom, the face of who speaks in 3D on the left (the Magnate
+   * narrates; Doménica says or thinks) and on the right their name and words, written as they say them.
+   */
+  private dialogo(): void {
+    const e = this.lineas.length ? dialogoEn(this.lineas, this.t) : undefined;
+    if (!e) return void this.dlg?.classList.add("hidden");
+    if (!this.dlg) {
+      const d = document.createElement("div");
+      d.className = "cine-dialogo hidden";
+      d.innerHTML = `<div class="cd-cara"></div><div class="cd-texto"><b class="cd-quien"></b><p class="cd-dice" aria-live="polite"></p></div>`;
+      this.retrato = new Retrato();
+      d.querySelector(".cd-cara")!.appendChild(this.retrato.canvas);
+      this.el!.appendChild(d);
+      this.dlg = d;
+    }
+    const d = this.dlg;
+    d.classList.remove("hidden");
+    this.el!.classList.add("con-dialogo");
+    const quien = e.linea.quien;
+    const nombre = quien === NARRADORA ? `${NARRADORA}, la Magnate` : quien === JUGADORA ? JUGADORA : quien;
+    const texto = e.linea.texto.slice(0, e.letras);
+    const clave = `${e.i}:${texto}`;
+    if (clave !== this.dicho) {
+      this.dicho = clave;
+      d.querySelector(".cd-quien")!.textContent = nombre;
+      const p = d.querySelector<HTMLElement>(".cd-dice")!;
+      p.textContent = texto;
+      p.classList.toggle("piensa", e.piensa);
+      d.dataset.quien = quien;
+    }
+    this.retrato!.mostrar(quien);
+    this.retrato!.frame(this.t, e.hablando, e.linea.expresion);
+  }
+
   private acabar(): void {
+    this.dlg?.classList.add("hidden");
+    this.el?.classList.remove("con-dialogo");
     const ev = this.ev;
     this.ev = undefined;
     this.quitarVideo();

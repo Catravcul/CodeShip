@@ -132,6 +132,8 @@ function paintMagia(k: Corner, hidden: boolean): void {
 function adoptMissionNotice(k: Corner): void {
   const ml = document.querySelector<HTMLElement>(".ml-toast");
   if (ml && ml.parentElement !== k.msgs) k.msgs.appendChild(ml);
+  // T70: and every standing notice of the scene (`.hud-aviso`: the maestros, the pupa's stage), wherever it was put.
+  for (const a of document.querySelectorAll<HTMLElement>(".hud-aviso")) if (a.parentElement !== k.msgs) k.msgs.appendChild(a);
 }
 
 const rows = (c: NeedsSource, cls = "hn-row") =>

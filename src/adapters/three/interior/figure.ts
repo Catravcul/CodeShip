@@ -246,6 +246,11 @@ export class CubeFigure {
    * lids and lashes, brows, nose, lips, jaw, beard) and the hair by its style, with glasses, cap, beanie, turban,
    * stole, necklace, earrings and a nose ring. Height is the caller's (the figure's group).
    */
+  /** The head's joint (T70: the dialogue's portrait puts its mouth and lids on it). */
+  get cabeza(): THREE.Group {
+    return this.head;
+  }
+
   dress(l: FigureLook): void {
     for (const o of this.drawn) o.parent?.remove(o);
     this.drawn = [];

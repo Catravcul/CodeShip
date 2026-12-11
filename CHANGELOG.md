@@ -5,6 +5,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **Diálogos en las cinemáticas, Tareas en el mando y el grimorio todo en casilleros (T70, D82–D86)**: en las
+  cinemáticas de cámara, abajo, la cara en 3D de quien habla (boca, parpadeo, expresiones) y sus palabras; la Magnate
+  narra. La cámara ya no pelea con la de la escena (no tambalea y sigue a la abeja). «+» es Tareas: Misiones o Jornada
+  (en el 3, el día con sus turnos). Sin B «Correr»/«Acelerar»: las marchas empiezan en andar/nadar. En el grimorio,
+  los catálogos y «Volver» ocupan los casilleros. [cinematicas.md](docs/design/cinematicas.md),
+  [menu-arbol.md](docs/design/menu-arbol.md)
+
 - **Los maestros del santuario 1 y el cerdo que nace en el globo (T69, D80, D81)**: la bolsa del cerdo cuelga en el
   centro del globo de agua y se ven sus fases (día a día en el HUD); al nacer baja nadando al mar y va a su robledal.
   14 maestros, uno de cada especie explotada por su carne, su piel o en experimentos (gallina, vaca, oveja, cabra,

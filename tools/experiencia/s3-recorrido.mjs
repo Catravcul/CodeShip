@@ -161,11 +161,13 @@ export async function s3Recorrido(j) {
   // 3. The task list: the initiation's posts of this island, each with «Ir»; she walks to post 2, the medical centre (the centrifuge seats her in its gondola on arrival).
   // (With s3-iniciacion-2 every post here has its challenge: the «En construcción» card is checked by PX-47's posts 10
   // and 13; post 6 went to the glacier.)
-  await j.tap(".s3-tasks", "Tareas");
-  const rows = await p.evaluate(() => [...document.querySelectorAll(".task-board [data-go]")].map((b) => b.dataset.go));
-  j.check("Tareas lista los puestos de la iniciación de esta isla, cada uno con «Ir»", rows.length >= 8 && rows.includes("s3-puesto-2"), rows.join(", "));
-  await capture(j, "tareas", "Santuario 3: la lista de tareas");
-  await j.tap('.task-board [data-go="s3-puesto-2"]', "Ir: Centro médico");
+  // T70 (D84): the list is the guide's «Misiones» view, from the pad's «+» Tareas (the view last seen: Misiones).
+  const goOf = (id) => p.evaluate((x) => window.codeshipS3.tasks.findIndex((t) => t.id === x), id);
+  await j.tap(".switch-pad .ap-plus", "+ Tareas");
+  const rows = await p.evaluate(() => [...document.querySelectorAll(".guide-window .mm-list [data-go]")].length);
+  j.check("Tareas › Misiones lista los puestos de la iniciación, cada uno con «Ir»", rows >= 8, String(rows));
+  await capture(j, "tareas", "Santuario 3: Tareas, vista Misiones");
+  await j.tap(`.guide-window [data-go="${await goOf("s3-puesto-2")}"]`, "Ir: Centro médico");
   const s2 = await until(j, (s) => s.mode !== "ruta" || s.bar, 3000);
   j.check("«Ir» la lleva andando (barra del viaje con «Parar»; sin joystick de moverse)", s2.mode === "ruta" && s2.stop && !s2.move, JSON.stringify({ mode: s2.mode, bar: s2.bar, move: s2.move }));
   const w1 = await track(j, (s) => s.mode === "libre", 330000, 3);
@@ -177,9 +179,8 @@ export async function s3Recorrido(j) {
   j.check("junto al puesto, el botón naranja del santuario 1: «Reto: <puesto>» (ui/interaction.ts)", /^Reto: /.test(act), act);
 
   // 4. A task on another island: she walks to the navigation machine and a notice says to fly there first.
-  await j.tap(".s3-tasks", "Tareas");
-  await j.taskSettings({ vehicle: "todos" });
-  await j.tap('.task-board [data-go="s3-puesto-6"]', "Ir: Vuelo parabólico (otra isla: el glaciar)");
+  await j.tap(".switch-pad .ap-plus", "+ Tareas");
+  await j.tap(`.guide-window [data-go="${await goOf("s3-puesto-6")}"]`, "Ir: Vuelo parabólico (otra isla: el glaciar)");
   const w2 = await track(j, (s) => s.mode === "libre", 330000, 3);
   const s3b = await s3(p);
   j.check("una tarea de otra isla la lleva andando a la máquina de navegación y un aviso dice que primero hay que volar (reglas §3.5)", w2.s.near === "nav-entrenamiento" && /volar/.test(s3b.toast), `${w2.s.near} · ${s3b.toast}`);

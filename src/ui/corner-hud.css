@@ -17,7 +17,7 @@ body.in-duel .hud-needs, body.in-tasks .hud-needs, body.in-areas .hud-needs, bod
 .hud-magia.low, .hud-magia.low b { color: #ffb347; }
 /* T66 (D70): the messages, the next lines: words with no background, like the status (never a card in the middle). */
 .hud-msgs { display: flex; flex-direction: column; gap: 2px; }
-.hud-corner .hud-msgs > .cab-toast, .hud-corner .hud-msgs > .toast, .hud-corner .hud-msgs > .ml-toast {
+.hud-corner .hud-msgs > .cab-toast, .hud-corner .hud-msgs > .toast, .hud-corner .hud-msgs > .ml-toast, .hud-corner .hud-msgs > .hud-aviso {
   position: static !important; inset: auto !important; transform: none !important; z-index: auto !important; width: auto !important; max-width: none !important;
   margin: 0; padding: 0; background: none !important; border: 0 !important; border-radius: 0; box-shadow: none !important;
   font: 11px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace !important; text-align: left !important; white-space: normal;
@@ -30,3 +30,7 @@ body.in-duel .hud-needs, body.in-tasks .hud-needs, body.in-areas .hud-needs, bod
 .hud-corner:has(.hud-msgs > .on) { max-width: min(420px, calc(100vw - 84px)); }
 /* Body states that hid the scene's notices keep hiding them in the corner. */
 body.in-island-nav .hud-msgs .cab-toast, body.in-tasks .hud-msgs .cab-toast, body.in-areas .hud-msgs .cab-toast { display: none; }
+/* T70 (Berón 2026-12-11: «me he acercado al tardígrado y pulpo y demás maestros y… me mostraban el mensaje con fondo»):
+   the scenes' standing notices (`.hud-aviso`: what a maestro near her says, the bee pupa's stage) are corner words too,
+   shown while they are not `.hidden`. */
+.hud-corner .hud-msgs > .hud-aviso:not(.hidden) { display: block; }

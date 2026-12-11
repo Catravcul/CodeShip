@@ -108,7 +108,7 @@ export class S3Abeja {
     this.vivas = new AbejasVivas();
     hall.add(this.vivas.root);
     this.tag = document.createElement("div");
-    this.tag.className = "s3-pupa-etapa hidden";
+    this.tag.className = "s3-pupa-etapa hud-aviso hidden";
     this.tag.setAttribute("role", "status");
     ui.appendChild(this.tag);
     // Her card (the orange button shows it near her: ui/machine-panel.ts), with her grimorio.

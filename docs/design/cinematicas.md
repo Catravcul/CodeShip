@@ -13,11 +13,33 @@ Un solo modo para todo el juego: `src/ui/cinematica.ts` (`Cine`), sus datos en
 - Se oculta **toda** la interfaz (`body.en-cinematica`: solo quedan el lienzo de la escena y «Saltar ▸▸»), con bandas
   negras de cine arriba y abajo.
 - La cámara gira despacio alrededor del evento, algo por encima, a una distancia que lo ve entero (4 veces su tamaño,
-  entre 3 y 400 m), empezando desde donde estaba (no salta) y siguiéndolo si se mueve.
+  entre 3 y 400 m). Empieza con un **corte** directo al evento (como en el cine) y lo sigue si se mueve.
+- **Sin pelea por la cámara** (T70, D85; Berón: «la cámara parecía tambalear, ¿existe una pelea por el control de la
+  cámara?»): la sí había. Cada fotograma la escena devuelve su cámara a Doménica y la cinemática se acercaba desde
+  ahí, así que la cámara iba y venía (con la abeja ni llegaba). Ahora la cinemática guarda su propia posición de un
+  fotograma a otro y nunca parte de la de la escena; y el balanceo del propio evento (nadar, aletear) se suaviza en el
+  punto al que mira, de modo que solo se mueve la órbita lenta.
 - El evento se **acelera** para caber en su duración (16 s): un nacimiento real dura minutos (`ritmoCine`).
 - Acaba sola (el evento termina y la cámara se queda 2,5 s) o con **Saltar** (también Esc, Intro o Espacio), que
   termina el evento al momento. Después, el mensaje del evento sale en la esquina del HUD (letras sin fondo).
 - No empieza si hay un reto abierto (ni pilotando a mano o en un duelo, en el 3).
+
+## El área de diálogo (T70, D86)
+
+Berón: «cuando se generan las animaciones que no son MP4 se debe mostrar en la parte baja un área de diálogo junto a
+una ventana que muestra la cara del personaje del jugador en 3d, la imagen iría a la izquierda y a la derecha se podría
+escribir lo que dice o piensa… la narradora es la magnate… es como el modelo de Warcraft 3».
+
+- Abajo, en lugar de la banda negra: a la izquierda el **retrato en 3D** de quien habla, enmarcado; a la derecha su
+  nombre (dorado) y sus palabras, que se escriben al decirlas. «Saltar» sube por encima.
+- El retrato (`adapters/three/retrato.ts`) es la cabeza de verdad del personaje (la figura esculpida del juego, su
+  `look`) en un lienzo pequeño propio: **abre la boca al hablar**, parpadea, asiente, y pone la **expresión** de la
+  línea (sonrisa, sorpresa: cabeza atrás y boca abierta; pensativa: ojos entornados y cabeza ladeada).
+- **La Magnate narra** (Nevaeh, «la Magnate»); Doménica dice o **piensa**: lo que va entre paréntesis sale en cursiva y
+  sin mover la boca. Sirve para cualquier personaje por su nombre.
+- Las líneas de cada cinemática, con su segundo y su expresión, en `cinematicas.ts` `dialogo`; el ritmo, la boca y
+  los párpados, puros en `modules/cinematicas/domain/dialogo.ts` (con pruebas).
+- Solo en las de cámara: un vídeo lleva su propio sonido y texto.
 
 ## Tipo 2: de vídeo
 

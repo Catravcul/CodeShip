@@ -10,15 +10,18 @@ código: `src/ui/menu-arbol.ts` (puro, con pruebas en `ui/spell-pad-model.test.t
 
 ## Cómo funciona
 
-| Nivel | La fila (una sola, botones redondos) | Lo de debajo |
-| --- | --- | --- |
-| Raíz | Las opciones de la raíz | Nada asignado: casilleros libres |
-| Dentro de una opción | **Volver** + la opción elegida, encendida (las demás se ocultan) + sus subopciones, si las tiene | Lo que guarda la opción |
-| Una hoja con opciones propias | **Volver** + el camino encendido + la hoja | Sus opciones |
+**Todo va en los casilleros** (T70, D82; Berón: «los botones de catálogo en el grimorio se supone que ocupan los
+mismos slots de los demás hechizos, no tienen un área propia y lo mismo pasaría para el botón de "volver"»): no hay
+fila aparte.
+
+| Nivel | Los casilleros |
+| --- | --- |
+| Raíz | Las opciones de la raíz (los catálogos), luego libres |
+| Dentro de una opción | El primero, **Volver** con el nombre de donde se está; luego sus subopciones y lo que guarda |
+| Una hoja con opciones propias | **Volver** con el nombre de la hoja; luego sus opciones |
 
 - `filaArbol(raiz, ruta)` dice qué va en la fila; `nodoEn`, dónde está; `entrar` y `volver` mueven la ruta;
   `rutaValida` corta una ruta que ya no existe (un catálogo que se va lleva un nivel arriba, nunca a la nada).
-- **Una sola fila**: si un día hay más opciones de las que caben, la fila se desliza de lado; nunca se parte en dos.
 - **Casilleros fijos**: debajo, siempre los mismos casilleros para una pantalla (como los botones del mando, asignados
   o «sin asignar»); solo cambia lo que hay en ellos. Si no caben, el último es «Más» (página siguiente).
 - Se recuerda la ruta al cerrar y abrir (se vuelve a donde se estaba).
@@ -31,4 +34,5 @@ código: `src/ui/menu-arbol.ts` (puro, con pruebas en `ui/spell-pad-model.test.t
   raíz = los catálogos (Estado, Mundo, Cuerpo, Elementos; sin «Todos», D69: «debemos estar preparados para tener
   cientos de hechizos»); un catálogo = sus hechizos en los casilleros; un hechizo con opciones (Talla, Cambio de forma,
   Rastrear, Impulso, Cuidar, Elemental) = sus opciones en los casilleros. Un catálogo vacío se ve atenuado.
-- Un catálogo puede tener subcatálogos (`Catalogo.hijos` en `ui/spell-pad-model.ts`): salen en la fila tras él.
+- Un catálogo puede tener subcatálogos (`Catalogo.hijos` en `ui/spell-pad-model.ts`): salen en sus casilleros, antes
+  de sus hechizos.

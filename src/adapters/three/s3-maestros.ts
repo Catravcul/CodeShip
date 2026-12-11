@@ -84,7 +84,7 @@ export class S3Maestros {
     islas.add(this.rootFuera);
     this.efectosFuera = new HechizoEfectos(this.rootFuera);
     this.tag = document.createElement("div");
-    this.tag.className = "s3-pupa-etapa s3-maestro hidden";
+    this.tag.className = "s3-pupa-etapa s3-maestro hud-aviso hidden";
     this.tag.setAttribute("role", "status");
     ui.appendChild(this.tag);
   }

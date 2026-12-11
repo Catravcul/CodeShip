@@ -1314,7 +1314,7 @@ todos en 🟩.
 - **Procesos:** ninguno (vite 5286 parado).
 ## Relevo 2026-12-11 — T83 `s2-sistema-solar` (D108)
 
-- **Rama / worktree:** `s2-sistema-solar` en `../codeship-s2-sistema-solar`, PR hacia `integracion`, sin fusionar.
+- **Rama / worktree:** `s2-sistema-solar` en `../codeship-s2-sistema-solar`, PR #149 hacia `integracion`, sin fusionar.
 - **Hecho:** el Sol del 2 a 85 m (¼), los planetas al triple; los rocosos giran en la eclíptica (131–483 m) y los cuatro
   gigantes, quietos fuera de ella (`QUIETOS`), llegan hasta ~980 m del centro. Los 21 pisos repartidos (`ESFERAS_CON_PISOS`,
   `ESFERAS_PISO`): Saturno 4 (especial, cima, Ciencias), Júpiter 8, Urano 4, Neptuno 4, Sol 1 (la planta). Terrazas de

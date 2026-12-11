@@ -12,7 +12,8 @@ export { ACCELERATE_X };
  * (held) takes her up and X (held) down, B «Acelerar» and the gears x1…x9 on L and R; she lands as soon as she touches
  * a floor, the ground, the top of something or the water (or when the spell is cast again: down until she touches).
  * The world's up is always hers: no walls or ceilings to walk on (that was the gravity control of 2026-11-28, gone).
- * Against a wall or under a roof she stops and slides along it; nothing is ever crossed. FICCIÓN.
+ * Against a wall or under a roof she stops and slides along it; nothing is ever crossed but the glass floors of the
+ * solar system's terraces (D108, T83: `Floor.pasable`), which stop her only when she lands on them. FICCIÓN.
  * The world is the walk world (walk.ts, the same WalkIndex as walking): its solids are boxes, its floors thin slabs,
  * its grounds (the mountain) and the hall's roof height fields.
  */
@@ -39,6 +40,8 @@ export interface Caja {
   readonly z1: number;
   /** The walk floor it is (its top is that floor). */
   readonly floor?: Floor;
+  /** Flying she goes through it; it stops her only when she lands on it, going down (D108: Floor.pasable). */
+  readonly pasable?: boolean;
 }
 /** A height field: a ground she lands on (sign 1, the mountain) or a roof she stays under (sign −1, the hall's). */
 export interface Field {
@@ -63,7 +66,7 @@ export function mundoVuelo(w: WalkWorld, roof?: Field): MundoVuelo {
   if (!m) cache.set(w, (m = new Map()));
   const hit = m.get(roof);
   if (hit) return hit;
-  const boxes: Caja[] = [...w.solids.map((s) => ({ x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, z0: s.z0, z1: s.z1 })), ...w.floors.map((f) => ({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y0: f.y - SLAB_M, y1: f.y, floor: f }))];
+  const boxes: Caja[] = [...w.solids.map((s) => ({ x0: s.x0, x1: s.x1, y0: s.y0, y1: s.y1, z0: s.z0, z1: s.z1 })), ...w.floors.map((f) => ({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y0: f.y - SLAB_M, y1: f.y, floor: f, ...(f.pasable ? { pasable: true } : {}) }))];
   const fields: Field[] = [...(w.grounds ?? []).map((g) => ({ id: g.id, sign: 1 as const, heightAt: (x: number, z: number) => g.heightAt(x, z) })), ...(roof ? [roof] : [])];
   const out = { walk: w, boxes, fields };
   m.set(roof, out);
@@ -91,9 +94,11 @@ const inBox = (b: Caja, p: Vec3, r = 0) => p.x > b.x0 - r && p.x < b.x1 + r && p
  * The first surface the segment from `a` along `d` (unit) meets within `max` m, its boxes swelled by `r` (her body):
  * where and which face. A box the segment starts inside does not count (the one she took off from).
  */
-function cast(w: MundoVuelo, a: Vec3, d: Vec3, max: number, r = 0): { t: number; contact: Contacto } | undefined {
+function cast(w: MundoVuelo, a: Vec3, d: Vec3, max: number, r = 0, posando = false): { t: number; contact: Contacto } | undefined {
   let best: { t: number; contact: Contacto } | undefined;
   for (const b of w.boxes) {
+    // A floor she goes through flying (D108): only landing, going down onto it.
+    if (b.pasable && !(posando && d.y < 0)) continue;
     if (inBox(b, a, r)) continue;
     let t0 = 0;
     let t1 = max;
@@ -318,7 +323,7 @@ export class VueloLibre {
       if (sp < 1e-9) return undefined;
       const d = scale(this.v, 1 / sp);
       const mid = add(this.at, { x: 0, y: 1, z: 0 }, G.midM);
-      const hit = cast(this.world(mid), mid, d, rest, G.radiusM);
+      const hit = cast(this.world(mid), mid, d, rest, G.radiusM, this.posar);
       if (!hit) {
         this.at = add(this.at, d, rest);
         return this.water();
@@ -356,7 +361,7 @@ export class VueloLibre {
     const hasta = p.y + G.midM - G.radiusM;
     let y = p.y;
     const w = this.world(p);
-    for (const b of w.boxes) if (p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1 && b.y1 > y && b.y1 <= hasta) y = b.y1;
+    for (const b of w.boxes) if (!b.pasable && p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1 && b.y1 > y && b.y1 <= hasta) y = b.y1;
     for (const f of w.fields) {
       if (f.sign < 0) continue;
       const h = f.heightAt(p.x, p.z);

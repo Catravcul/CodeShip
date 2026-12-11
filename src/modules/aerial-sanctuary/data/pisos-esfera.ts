@@ -4,24 +4,23 @@ import type { BareTree, FloorPlacer, FloorSpot } from "@modules/sanctuary-one/da
 import type { TowerSpec } from "@modules/sanctuary-one/data/site";
 
 /**
- * THE FLOORS IN THEIR BUBBLES INSIDE THE SUN (D79, T68; before, D43, D48, T51: round the hall's middle). Berón
- * (2026-12-11, D79): «existe incluso la posibilidad de investigar cómo fusionar las esferas del sistema solar con los
- * pisos-esfera, pues las esferas del sistema solar serán gigantescas y tienen varios pisos de modo que podrían tener
- * espacio disponible entre las estatuas y allí podrían entrar los pisos que ahora tienen su propia esfera».
+ * THE FLOORS IN THE SOLAR SYSTEM'S SPHERES (D108, T83; before, D79 and T68: all in the Sun but the special floor, in a
+ * sphere of its own; before, D43, D48, T51: round the hall's middle). Berón (2026-12-11, D79): «las esferas del sistema
+ * solar serán gigantescas y tienen varios pisos de modo que podrían tener espacio disponible entre las estatuas y allí
+ * podrían entrar los pisos que ahora tienen su propia esfera»; D95: «un piso metido en una esfera del sistema solar deja
+ * de tener su esfera propia»; D108: «repartir los pisos entre el sol y los planetas (la idea original), no casi todos en
+ * el sol ni uno en su propia esfera».
  *
- * Each floor of sanctuary 1's buildings (as it is: its plan, its things, its ring), the crown of Ciencias with its castles
- * and the plant of self-sufficiency (D65) float each in its bubble of air (D59, D60: in and out anywhere; inside one
- * breathes, walks on its glass floor and flies), now INSIDE THE SUN, the one sphere of the solar system that stands still
- * (D78: in the hall's middle; the planets go round it, and a floor going round would leave its routes, its masters and its
- * «Ir» behind): each on one of the Sun's four terraces of statues (data/estatuas.ts: the bands of its mural), its glass
- * floor at the terrace's ground, BEHIND the statues (the mural stands forward, its face to the south: data/centro-galactico.ts
- * `SOL`, `ESCALA.solPlano`), between one terrace and the next, its landing looking at the statues. Grouped by building,
- * each building by the story of its terrace (nuestro): Betesda (Jesus heals) holds Servicios' first floors and the crown
- * of Ciencias (the residence and the classroom); the good Samaritan and Zacchaeus (the road), Entrenamiento, the rest of
- * Servicios and the plant; the woman Jesus protects (the Temple), Ciencias and Producción; the sower (the field), the
- * Campos. The training's special floor, too big for the Sun (188 m of bubble), keeps a sphere of its own at an end the
- * solar system does not reach: up to the north (D79: «si alguno no cabe, su esfera propia en los extremos»).
- * FICCIÓN (nuestro). Checked in montana.test.ts (inside the Sun, none crossing another nor the statues' plane).
+ * Each floor of sanctuary 1's buildings (as it is: its plan, its things, its ring), the crown of Ciencias with its castles,
+ * the training's special floor and the plant of self-sufficiency (D65) stand on a terrace of glass (D95: a band of the
+ * mural, a floor across the whole sphere) of one of the spheres that stand still (D108: the Sun, 85 m, and the four
+ * giants, three times T68's; data/centro-galactico.ts `QUIETOS`: a floor cannot go round, its routes, its masters and its
+ * «Ir» would stay behind), BEHIND the statues (each still sphere's mural stands forward, its face to the south), its
+ * landing looking at them, in the sphere's air (no bubble of its own). Shared by size (nuestro): Saturn, the biggest
+ * (269 m), the two biggest floors, the special one (131 m round) and the crown of Ciencias, with Ciencias' two floors;
+ * Jupiter (201 m), Servicios and Producción; Uranus and Neptune (~122 m), Entrenamiento and the Campos, two by two on two
+ * terraces; the Sun (85 m), the plant. FICCIÓN (nuestro). Checked in montana.test.ts (each inside its sphere, behind its
+ * statues, on its terrace, none on another, room over each up to the next terrace) and pisos-esfera.test.ts.
  */
 
 /** A floor's sphere: which floor (its building and index, its crown or the special floor), where (hall-relative). */
@@ -41,64 +40,80 @@ export interface EsferaPisoDef {
   readonly hondo: number;
   /** Where its front and its landing look (azimuth, degrees); none: the hall's middle. */
   readonly mira?: number;
-  /** In the Sun: the terrace (its mural's band, 0 the top) it stands on. */
+  /** In a sphere of the solar system (D108: `ESFERAS_CON_PISOS`): which, and the terrace (its mural's band, 0 the top) it stands on. */
+  readonly esfera?: string;
   readonly terraza?: number;
 }
 
 /**
- * The Sun as the floors need it (copied here so this file loads before data/montana.ts; pisos-esfera.test.ts checks them
- * against data/centro-galactico.ts and data/estatuas.ts): its frame (its x to the hall's −x, its face, +z, to the hall's −z,
- * the south; its middle the hall's, at the lake's height 0) and its terraces' ground, m over its middle (its mural's bands).
+ * The still spheres as the floors need them (copied here so this file loads before data/montana.ts; pisos-esfera.test.ts
+ * checks them against data/centro-galactico.ts and data/estatuas.ts): each one's middle from the hall's (at the lake's
+ * height 0, the Sun's), its radius, its mural's plane (its face, +z of its frame, to the hall's −z, the south; its x to the
+ * hall's −x) and its terraces' ground, m over its middle (its mural's bands, top first). `mira`: where its floors look (the
+ * statues, to the south).
  */
-export const SOL_PARA_PISOS = { radio: 340, terrazas: [154.214, 24.096, -106.022, -234.534], plano: 102, mira: -90 } as const;
+export const ESFERAS_CON_PISOS = {
+  sol: { c: { x: 0, y: 0, z: 0 }, radio: 85, plano: 25.5, terrazas: [38.554, 6.024, -26.506, -58.634] },
+  jupiter: { c: { x: 320.354, y: 329.16, z: 320.354 }, radio: 201.28, plano: 60.383, terrazas: [99.021, 50.718, 2.415, -45.888, -94.191, -142.494] },
+  saturno: { c: { x: -394.722, y: -405.572, z: -394.722 }, radio: 269.24, plano: 80.773, terrazas: [49.018, -40.105, -129.229] },
+  urano: { c: { x: -511.382, y: 292.193, z: 511.382 }, radio: 122.75, plano: 36.825, terrazas: [60.757, 31.299, 1.841, -27.617, -57.075, -86.533] },
+  neptuno: { c: { x: 570.109, y: -293.453, z: -570.109 }, radio: 120.79, plano: 36.236, terrazas: [60.148, 31.161, 2.174, -26.813, -55.8, -84.787] },
+} as const;
+export type EsferaConPisos = keyof typeof ESFERAS_CON_PISOS;
+/** Where the floors in a sphere look: its statues, to the south (azimuth, degrees). */
+export const MIRA_ESTATUAS = -90;
+/** The Sun as the floors need it (T68's name; D108: one of `ESFERAS_CON_PISOS`). */
+export const SOL_PARA_PISOS = { ...ESFERAS_CON_PISOS.sol, mira: MIRA_ESTATUAS } as const;
 
 /**
- * A floor on the Sun's terrace `k` (data/estatuas.ts: its band's ground), at (`x`, `z`) m in the Sun's frame (x to the
- * right seen from its front, z towards its face, its middle at 0): its glass floor on the terrace, looking at the statues.
+ * A floor on terrace `k` of sphere `e` (its band's ground), at (`x`, `z`) m in the sphere's frame (x to the right seen
+ * from its front, z towards its face, its middle at 0): its glass floor on the terrace, looking at the statues.
  */
-function enElSol(base: Omit<EsferaPisoDef, "az" | "rH" | "y" | "mira" | "terraza">, k: number, x: number, z: number): EsferaPisoDef {
-  const wx = -x;
-  const wz = -z;
-  return { ...base, az: (Math.atan2(wz, wx) * 180) / Math.PI, rH: Math.hypot(wx, wz), y: SOL_PARA_PISOS.terrazas[k]! + base.hondo, mira: SOL_PARA_PISOS.mira, terraza: k };
+function enEsfera(base: Omit<EsferaPisoDef, "az" | "rH" | "y" | "mira" | "terraza" | "esfera">, e: EsferaConPisos, k: number, x: number, z: number): EsferaPisoDef {
+  const E = ESFERAS_CON_PISOS[e];
+  const wx = E.c.x - x;
+  const wz = E.c.z - z;
+  return { ...base, az: (Math.atan2(wz, wx) * 180) / Math.PI, rH: Math.hypot(wx, wz), y: E.c.y + E.terrazas[k]! + base.hondo, mira: MIRA_ESTATUAS, esfera: e, terraza: k };
 }
-const floorOf = (tower: string, piso: number, k: number, x: number, z: number): EsferaPisoDef => enElSol({ id: `${tower}:piso-${piso + 1}`, tower, piso, hondo: 16 }, k, x, z);
+const floorOf = (tower: string, piso: number, e: EsferaConPisos, k: number, x: number, z: number): EsferaPisoDef => enEsfera({ id: `${tower}:piso-${piso + 1}`, tower, piso, hondo: 16 }, e, k, x, z);
 
 /**
- * Every floor's bubble (nuestro, T68: laid by hand, the nearest to the statues first, with 30 m between bubbles at the
- * drawing's scale 1,5 and 8 m inside the Sun's glass; montana.test.ts checks them at both scales).
+ * Every floor (nuestro, T83: laid by hand for the game's scale, 1,5, and checked at 1 too in montana.test.ts): each
+ * floor's plate 8 m behind its sphere's statues and 8 m from another on the same terrace, inside its sphere with its
+ * glass round it and its things, ~20 m of air over it up to the next terrace.
  */
 export const ESFERAS_PISO: readonly EsferaPisoDef[] = [
-  // Terrace 1 (the good Samaritan, Zacchaeus): Entrenamiento.
-  floorOf("entrenamiento", 0, 1, -100, 8),
-  floorOf("entrenamiento", 1, 1, 100, 8),
-  floorOf("entrenamiento", 2, 1, -250, 8),
-  floorOf("entrenamiento", 3, 1, 250, 8),
-  // Terrace 3 (the sower): the Campos.
-  floorOf("campos", 0, 3, -46, 8),
-  floorOf("campos", 1, 3, 90, 8),
-  floorOf("campos", 2, 3, -158, -70),
-  floorOf("campos", 3, 3, 22, -110),
-  // Terrace 2 (the woman Jesus protects, at the Temple): Ciencias.
-  floorOf("ciencias", 0, 2, 0, 8),
-  floorOf("ciencias", 1, 2, -140, 8),
-  // Up to the north, out of the Sun (too big for it): the training's special floor, its front to the middle.
-  { id: "astronautas:piso-especial", tower: "astronautas", especial: true, az: 90, rH: 520, y: 480, hondo: 15 },
-  // Terrace 0 (Betesda) and 1: Servicios.
-  enElSol({ id: "servicios:piso-1", tower: "servicios", piso: 0, hondo: 16 }, 0, -182, -2),
-  enElSol({ id: "servicios:piso-2", tower: "servicios", piso: 1, hondo: 16 }, 0, 182, -2),
-  enElSol({ id: "servicios:piso-3", tower: "servicios", piso: 2, hondo: 16 }, 0, -134, -154),
-  floorOf("servicios", 3, 1, 172, -108),
-  floorOf("servicios", 4, 1, -192, -116),
-  // Terrace 2: Producción.
-  floorOf("produccion", 0, 2, 140, 8),
-  floorOf("produccion", 1, 2, -256, -64),
-  floorOf("produccion", 2, 2, 256, -64),
-  // Terrace 0: the crown of Ciencias with its castles (the residence and the classroom).
-  enElSol({ id: "ciencias:cima", tower: "ciencias", cima: true, hondo: 22 }, 0, 0, -28),
+  // Uranus (123 m): Entrenamiento, two on its terrace 2 and two on its terrace 4 (counted from the top, 1 the first).
+  floorOf("entrenamiento", 0, "urano", 1, -35, -5),
+  floorOf("entrenamiento", 1, "urano", 1, 35, -5),
+  floorOf("entrenamiento", 2, "urano", 3, -35, -5),
+  floorOf("entrenamiento", 3, "urano", 3, 35, -5),
+  // Neptune (121 m): the Campos, as Uranus.
+  floorOf("campos", 0, "neptuno", 1, -35, -5),
+  floorOf("campos", 1, "neptuno", 1, 35, -5),
+  floorOf("campos", 2, "neptuno", 3, -35, -5),
+  floorOf("campos", 3, "neptuno", 3, 35, -5),
+  // Saturn (269 m, the biggest): Ciencias' two floors on its lowest terrace.
+  floorOf("ciencias", 0, "saturno", 2, -50, -10),
+  floorOf("ciencias", 1, "saturno", 2, 50, -10),
+  // Saturn's middle terrace: the training's special floor (340 × 117 m at the game's scale), behind its statues.
+  enEsfera({ id: "astronautas:piso-especial", tower: "astronautas", especial: true, hondo: 15 }, "saturno", 1, 0, -10),
+  // Jupiter (201 m): Servicios' three big floors on its terrace 3; its other two and Producción's first on terrace 4
+  // (farther back, not over them); Producción's other two on terrace 5.
+  enEsfera({ id: "servicios:piso-1", tower: "servicios", piso: 0, hondo: 16 }, "jupiter", 2, -85, -10),
+  enEsfera({ id: "servicios:piso-2", tower: "servicios", piso: 1, hondo: 16 }, "jupiter", 2, 0, -10),
+  enEsfera({ id: "servicios:piso-3", tower: "servicios", piso: 2, hondo: 16 }, "jupiter", 2, 85, -10),
+  floorOf("servicios", 3, "jupiter", 3, -70, -80),
+  floorOf("servicios", 4, "jupiter", 3, 0, -80),
+  floorOf("produccion", 0, "jupiter", 3, 70, -80),
+  floorOf("produccion", 1, "jupiter", 4, -40, -10),
+  floorOf("produccion", 2, "jupiter", 4, 40, -10),
+  // Saturn's top terrace: the crown of Ciencias with its castles (the residence and the classroom).
+  enEsfera({ id: "ciencias:cima", tower: "ciencias", cima: true, hondo: 22 }, "saturno", 0, 0, -10),
 ];
 
-/** Where the plant of self-sufficiency stands (D65; data/fondo-marino.ts PLANTA_S2): terrace 1, behind Entrenamiento. */
-export const PLANTA_EN_EL_SOL = enElSol({ id: "autosustento:planta", tower: "autosustento", hondo: 14 }, 1, -36, -96);
+/** Where the plant of self-sufficiency stands (D65; data/fondo-marino.ts PLANTA_S2): in the Sun (D108: the only floor in it), on its terrace 3. */
+export const PLANTA_EN_EL_SOL = enEsfera({ id: "autosustento:planta", tower: "autosustento", hondo: 14 }, "sol", 2, 0, -12);
 
 /** The rules of a sphere (nuestro): room round its floor, its door (over the floor, its radius), its rim of glass. */
 export const ESFERA_PISO = {
@@ -227,21 +242,30 @@ export function cubierta(b: Burbuja, y: number, huecos: readonly Rect[] = [], ti
 /**
  * D95 (T76, Berón 2026-12-11: «las esferas mural… deberían tener pisos transparentes que cubran toda la esfera, es así que
  * adquieren espacio para meter pisos, y los pisos que se meten en esferas del sistema solar se supone que dejan de tener
- * esferas propias»). A floor in the Sun (on one of its terraces: `terraza`) has no bubble of its own: no skin, no air of
- * its own, no glass floor round it but the terrace's; it breathes the Sun's air. Its `Burbuja` (burbujaPiso) stays only
- * as the place of its landing and its door's side (where flights land: domain/vuelo-esferas.ts goes straight).
+ * esferas propias»). A floor in a sphere of the solar system (on one of its terraces: `terraza`; since D108 every one) has
+ * no bubble of its own: no skin, no air of its own, no glass floor round it but the terrace's; it breathes the sphere's
+ * air. Its `Burbuja` (burbujaPiso) stays only as the place of its landing and its door's side (where flights land:
+ * domain/vuelo-esferas.ts goes straight).
  */
 export const sinBurbujaPropia = (d: EsferaPisoDef): boolean => d.terraza !== undefined;
 
-/** The glass floors of the Sun's terraces in strips this wide, m (fewer boxes over its 680 m: walk.ts is indexed). */
+/** The glass floors of the spheres' terraces in strips this wide, m (fewer boxes: walk.ts is indexed). */
 export const TIRA_SOL_M = 8;
 
 /**
- * The Sun's terraces as whole floors of glass (D95): at each terrace's height, the Sun's whole round (in front of the
- * statues and behind them) to a hand past its skin, as walk.ts strips, less `huecos(k)` (the floors standing on it, and
- * whatever else covers it). The Sun's middle at (hx, 0, hz) (data/centro-galactico.ts: the hall's middle, the lake's 0).
+ * The terraces of the spheres that hold floors as whole floors of glass (D95, D108): at each terrace's height, the
+ * sphere's whole round (in front of the statues and behind them) to a hand past its skin, as walk.ts strips, less
+ * `huecos(e, k)` (the floors standing on it, and whatever else covers it). The hall's middle at (hx, 0, hz). Walked on;
+ * flying (D108) she goes through them (domain/vuelo-libre.ts: a floor `pasable` stops her only when she lands).
  */
-export function suelosDelSol(hx: number, hz: number, huecos: (k: number) => readonly Rect[] = () => []): { k: number; y: number; rects: Rect[] }[] {
-  const sol: Burbuja = { id: "sol", c: { x: hx, y: 0, z: hz }, r: SOL_PARA_PISOS.radio, puerta: { c: { x: hx, y: 0, z: hz }, r: 0, out: { x: 0, z: -1 } } };
-  return SOL_PARA_PISOS.terrazas.map((y, k) => ({ k, y, rects: cubierta(sol, y, huecos(k), TIRA_SOL_M) }));
+export function suelosDeEsferas(hx: number, hz: number, huecos: (e: EsferaConPisos, k: number) => readonly Rect[] = () => []): { e: EsferaConPisos; k: number; y: number; rects: Rect[] }[] {
+  return (Object.keys(ESFERAS_CON_PISOS) as EsferaConPisos[]).flatMap((e) => {
+    const E = ESFERAS_CON_PISOS[e];
+    const c = { x: hx + E.c.x, y: E.c.y, z: hz + E.c.z };
+    const b: Burbuja = { id: e, c, r: E.radio, puerta: { c, r: 0, out: { x: 0, z: -1 } } };
+    return E.terrazas.map((t, k) => ({ e, k, y: c.y + t, rects: cubierta(b, c.y + t, huecos(e, k), TIRA_SOL_M) }));
+  });
 }
+/** The Sun's alone (T76's). */
+export const suelosDelSol = (hx: number, hz: number, huecos: (k: number) => readonly Rect[] = () => []): { k: number; y: number; rects: Rect[] }[] =>
+  suelosDeEsferas(hx, hz, (e, k) => (e === "sol" ? huecos(k) : [])).filter((s) => s.e === "sol").map(({ k, y, rects }) => ({ k, y, rects }));

@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El sistema solar del 2, con el Sol pequeño (T83, D108)**: el Sol a ¼ (85 m) y los planetas al triple, hasta casi la
+  pared de la nave; los rocosos giran alrededor del Sol y los cuatro gigantes, quietos fuera de la eclíptica, guardan los
+  pisos repartidos con él (Saturno el especial, la cima y Ciencias; Júpiter Servicios y Producción; Urano Entrenamiento;
+  Neptuno Campos; el Sol la planta); las terrazas de cristal se pisan pero volando se atraviesan, y las estatuas también
+  ([montana-hueca.md](docs/design/montana-hueca.md)).
 - **Los humanos transformados siguen viéndose humanos (T85, D109)**: en cualquier forma del Cambio de forma (insecto,
   cuadrúpedo, ave, pez, pulpo…) Doménica conserva su cabeza con su cara y su pelo, su piel, su ropa y manos de cinco
   dedos; de la especie toma la postura, las proporciones y las extremidades (patas, alas, cola), y sus gestos y su vuelo.

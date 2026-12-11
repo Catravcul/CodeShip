@@ -166,11 +166,11 @@ for (const k of [1, 1.5]) {
     it("la sala de control de la NBL está en el piso alto, sobre la piscina, y se sube andando por su escalera", () => {
       const a = L.areas.find((q) => q.id === "entrenamiento:nbl-control")!;
       const pool = L.world.waters.find((w) => w.id === "nbl-piscina")!;
-      expect(a.centre.y).toBeGreaterThan(4);
+      expect(a.centre.y - pool.yTop).toBeGreaterThan(4);
       expect(a.centre.z - a.half.z).toBeGreaterThan(pool.z1);
       const top = byId.get(a.point)!;
       expect(placeAt(L.world, top.x, top.y, top.z)?.area).toBe("entrenamiento:nbl-control");
-      expect(F.some((f) => f.kind === "vidrio" && f.area === "entrenamiento:nbl" && f.y > 4)).toBe(true);
+      expect(F.some((f) => f.kind === "vidrio" && f.area === "entrenamiento:nbl" && f.y - pool.yTop > 4)).toBe(true);
     });
 
     it("el control de misión tiene la trinchera más baja y las cuatro filas", () => {

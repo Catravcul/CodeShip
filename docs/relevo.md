@@ -1312,6 +1312,21 @@ todos en 🟩.
 - **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary src/modules/fauna src/modules/magia`; en vivo,
   `codeshipS3.placeAt("bioma:estacion:censo")` y `codeshipS3.biome.real.poses()`.
 - **Procesos:** ninguno (vite 5286 parado).
+## Relevo 2026-12-11 — T83 `s2-sistema-solar` (D108)
+
+- **Rama / worktree:** `s2-sistema-solar` en `../codeship-s2-sistema-solar`, PR #149 hacia `integracion`, sin fusionar.
+- **Hecho:** el Sol del 2 a 85 m (¼), los planetas al triple; los rocosos giran en la eclíptica (131–483 m) y los cuatro
+  gigantes, quietos fuera de ella (`QUIETOS`), llegan hasta ~980 m del centro. Los 21 pisos repartidos (`ESFERAS_CON_PISOS`,
+  `ESFERAS_PISO`): Saturno 4 (especial, cima, Ciencias), Júpiter 8, Urano 4, Neptuno 4, Sol 1 (la planta). Terrazas de
+  cristal de las esferas con pisos se pisan y volando se atraviesan (`Floor.pasable`, `vuelo-libre.ts`).
+- **Cambios mínimos fuera de lo mío:** `walk.ts` (`Floor.pasable`), `vuelo-libre.ts`, `layout.ts` (`floor(…, pasable)`),
+  `montana.ts` (suelos de todas las esferas, `SPECIAL_FLOOR.y`), `application/sitio-aula.ts` (la vía a la litera empieza
+  en la celda abierta si el rellano no ve la siguiente esquina), pruebas de `agua-nave`, `fixtures`, `inventario`.
+- **Pendiente:** los gigantes no giran ni orbitan (guardan pisos); moverlos pediría un andar que se mueva con ellos.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/centro-galactico.test.ts src/modules/aerial-sanctuary/data/pisos-esfera.test.ts src/modules/aerial-sanctuary/data/montana.test.ts src/modules/aerial-sanctuary/domain/vuelo-libre.test.ts`;
+  en vivo (nivel 2) `codeshipS3.mirador("jupiter")`, `codeshipS3.placeAt("servicios:piso-2:rellano")`.
+- **Procesos:** ninguno (vite 5202 parado).
+
 ## Relevo 2026-12-11 — T85 `formas-humanas` (D109, PR #148)
 
 - **Hecho:** `humanoEnForma(especie, persona)` (`fauna/data/morfologia/humano-en-forma.ts`): cualquier forma con la cabeza,

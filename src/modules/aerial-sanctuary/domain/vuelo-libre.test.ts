@@ -242,3 +242,53 @@ describe("despegar en lo hondo de la nave llena de agua (D60): vuela bajo el agu
     expect(h.enAgua).toBe(false);
   });
 });
+
+describe("D108 (T83): los suelos de cristal de las esferas del sistema solar se pisan, pero no estorban al vuelo", () => {
+  // Un suelo de cristal pasable a 10 m sobre el suelo de la sala, y otro normal (de acero) al lado, a la misma altura.
+  const P: WalkWorld = {
+    floors: [
+      { id: "suelo", x0: -50, x1: 50, z0: -50, z1: 50, y: 0, area: "suelo" },
+      { id: "cristal", x0: -20, x1: 20, z0: -20, z1: 20, y: 10, area: "terraza", pasable: true },
+      { id: "acero", x0: 30, x1: 45, z0: -10, z1: 10, y: 10, area: "piso" },
+    ],
+    waters: [],
+    solids: [],
+  };
+  const mundo = () => mundoVuelo(P);
+
+  it("volando hacia arriba lo atraviesa (desde abajo) y hacia abajo también; uno de acero la para", () => {
+    const g = new VueloLibre(mundo);
+    g.takeOff(at(0, 0, 0), 0);
+    run(g, 4, { ...still, up: true });
+    expect(g.at.y).toBeGreaterThan(14);
+    run(g, 6, { ...still, down: true });
+    expect(g.at.y).toBeLessThan(6);
+    const h = new VueloLibre(mundo);
+    h.takeOff(at(38, 0, 0), 0);
+    run(h, 4, { ...still, up: true });
+    expect(h.at.y + VUELO.midM + VUELO.radiusM).toBeLessThan(10 - 0.3 + 0.05);
+  });
+
+  it("volando de lado a su altura lo cruza sin frenar; el canto de uno de acero sí la para", () => {
+    const g = new VueloLibre(mundo);
+    g.takeOff(at(-30, 0, 0), 0);
+    run(g, 1, still);
+    // Su cuerpo a la altura de la lámina de cristal (9,7–10 m): la cruza de lado a lado.
+    g.at = { ...g.at, y: 9.8 - VUELO.midM };
+    g.v = { x: 0, y: 0, z: 0 };
+    run(g, 10, { ...still, right: 1, yaw: 0 });
+    // Pasa todo el cristal y la para el canto del suelo de acero (x = 30).
+    expect(g.at.x).toBeGreaterThan(25);
+    expect(g.at.x).toBeLessThan(30);
+  });
+
+  it("al posarse (bajando) sí se posa en él, y se anda", () => {
+    const g = new VueloLibre(mundo);
+    g.takeOff(at(0, 0, 0), 0);
+    run(g, 4, { ...still, up: true });
+    expect(g.at.y).toBeGreaterThan(12);
+    const r = run(g, 6, { ...still, down: true, posar: true });
+    expect(r?.walk?.body.y).toBeCloseTo(10, 6);
+    expect(r?.walk?.body.area).toBe("terraza");
+  });
+});

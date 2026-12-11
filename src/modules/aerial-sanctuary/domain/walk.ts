@@ -20,6 +20,11 @@ export interface Floor extends Rect {
   readonly area: string;
   /** A ladder up to it (a bunk's): climbed («Trepar») from below, higher than a ledge, only where it stands. */
   readonly ladder?: Rect;
+  /**
+   * Walked on, but flying she goes through it (D108, T83: the glass floors of the solar system's terraces, which would
+   * stop every flight up or down through the spheres): it stops her only when she lands (domain/vuelo-libre.ts).
+   */
+  readonly pasable?: boolean;
 }
 
 export interface Water extends Rect {

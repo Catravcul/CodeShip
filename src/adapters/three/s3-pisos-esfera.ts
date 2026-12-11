@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { EsferaPiso } from "@modules/aerial-sanctuary/data/montana";
-import { radioCubierta } from "@modules/aerial-sanctuary/data/pisos-esfera";
+import { radioCubierta, sinBurbujaPropia } from "@modules/aerial-sanctuary/data/pisos-esfera";
 
 /**
  * THE FLOORS' SPHERES, drawn (D43, T51; data/pisos-esfera.ts; docs/design/montana-hueca.md «Los pisos en esferas»). Since
@@ -34,11 +34,12 @@ export function shellGeometry(e: EsferaPiso): THREE.BufferGeometry {
  * vertex) a silvery mirror towards its rim (total internal reflection) over a faint clear middle; seen from inside, the
  * water beyond it, blue-green, brighter at its rim. `time` moves its ripple (aerial-sanctuary.ts sets it).
  */
-export function pielBurbuja(): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
+export function pielBurbuja(movil = false): THREE.ShaderMaterial {
+  const m = new THREE.ShaderMaterial({
     uniforms: { time: { value: 0 } },
+    // `movil` (T76: the solar system's, which go round): a unit sphere scaled to its radius, its ball from its own matrix.
     vertexShader: `
-      attribute vec4 bola;
+      ${movil ? "" : "attribute vec4 bola;"}
       varying vec3 vN;
       varying vec3 vV;
       varying vec3 vP;
@@ -48,6 +49,7 @@ export function pielBurbuja(): THREE.ShaderMaterial {
         vN = normalize(mat3(modelMatrix) * normal);
         vV = normalize(cameraPosition - w.xyz);
         vP = w.xyz;
+        ${movil ? "vec4 bola = vec4((modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz, length(modelMatrix[0].xyz));" : ""}
         vIn = step(distance(cameraPosition, bola.xyz), bola.w);
         gl_Position = projectionMatrix * viewMatrix * w;
       }`,
@@ -73,12 +75,16 @@ export function pielBurbuja(): THREE.ShaderMaterial {
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+  m.name = "piel-burbuja";
+  return m;
 }
 
-/** All the bubbles of the floors: their skins and their floors of glass (D60: no doors). */
-export function buildPisosEsfera(esferas: readonly EsferaPiso[]): THREE.Group {
+/** All the bubbles of the floors out of the Sun: their skins and their floors of glass (D60: no doors). */
+export function buildPisosEsfera(todas: readonly EsferaPiso[]): THREE.Group {
   const g = new THREE.Group();
   g.name = "pisos-esfera";
+  // D95 (T76): a floor in the Sun has no bubble of its own (it stands on the Sun's terrace of glass: s3-estatuas.ts).
+  const esferas = todas.filter((e) => !sinBurbujaPropia(e.def));
   if (!esferas.length) return g;
   const shell = new THREE.Mesh(mergeGeometries(esferas.map(shellGeometry)), pielBurbuja());
   shell.name = "esferas-piel";

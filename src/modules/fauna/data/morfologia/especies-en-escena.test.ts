@@ -5,7 +5,8 @@ import { SPECIES } from "@modules/aerial-sanctuary/data/bioma";
 import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
 import { CARBON_SPECIES } from "@modules/aerial-sanctuary/data/carbonifero";
 import { LAKE_LARVAE, LARVAS_EN_LA_NAVE } from "@modules/aerial-sanctuary/data/larvas-lago";
-import { MAESTROS } from "@modules/aerial-sanctuary/data/maestros";
+import { MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
+import { FAUNA_ABISAL } from "./santuario2";
 import { ENCARGADOS } from "@modules/aerial-sanctuary/data/encargados";
 import { MODELS } from "@modules/sanctuary-one/data/catalog";
 import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
@@ -50,6 +51,9 @@ function especiesEnEscena(): Map<string, string> {
   for (const s of CARBON_SPECIES.filter((x) => x.kind === "animal")) add(s.id, "santuario 3, el Carbonífero");
   if (LARVAS_EN_LA_NAVE) for (const l of LAKE_LARVAE) add(l.id, "santuario 3, el lago");
   for (const m of MAESTROS) add(m.id, "santuario 3, maestro");
+  // T64: los maestros del 2 (criaturas acuáticas) y su fauna abisal.
+  for (const m of MAESTROS_S2) add(m.id, "santuario 2, maestro");
+  for (const id of FAUNA_ABISAL) add(id, "santuario 2, fauna abisal");
   for (const e of ENCARGADOS) add(e.id, "santuario 3, encargado");
   return out;
 }

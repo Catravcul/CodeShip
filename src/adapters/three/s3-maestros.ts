@@ -17,6 +17,8 @@ import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
  * D7: fuera de la montaña (su tiempo libre, la clase de elementales sobre el mar) se dibujan con las islas, con la forma
  * de su especie (su morfología de fauna, al mismo tamaño: deshacen su hechizo de forma humana al salir), en otras dos
  * mallas instanciadas. Solo se llena el sitio donde está ella (la nave o las islas: aerial-sanctuary.ts dibuja uno).
+ * T64: en el 2 son las criaturas acuáticas (data/maestros.ts MAESTROS_S2): fuera de las burbujas, en el agua de la nave,
+ * con la forma de su especie, nadando (lo que en el 3 vuela); dentro, con su forma humana.
  */
 const NUEVAS = 3;
 /** Fotogramas por segundo de cada tarea (las lentas, menos); andar y volar, por fase de su ciclo (se guardan siempre). */
@@ -128,10 +130,12 @@ export class S3Maestros {
       const efectos = enDentro ? this.efectos : this.efectosFuera;
       const p = this.vida.puesto(h.id);
       this.cercaCam = Math.min(this.cercaCam, Math.hypot(h.x - cam.x, h.y - cam.y, h.z - cam.z) - h.talla);
-      if (h.forma === "insecto") {
+      if (h.forma === "especie") {
         // Fuera, con la forma de su especie: su gesto natural, a su tamaño.
         const m = this.natural.get(h.id)!;
-        const g = h.gesto ?? "volar";
+        // T64: in the 2 they are water creatures: what flies in the 3 swims there.
+        const g0 = h.gesto ?? "volar";
+        const g = this.plan.nivel === 2 && (g0 === "volar" || g0 === "cernirse" || g0 === "planear") ? "nadar" : g0;
         const ciclo = 2;
         const tq = Math.round(((h.tt % ciclo) / ciclo) * 24) / 12;
         let key = `nat|${h.id}|${g}|${tq}`;

@@ -1,7 +1,7 @@
 import { START_HOUR, type Shift } from "../domain/roster";
 import { ENCARGADOS, type Encargado } from "../data/encargados";
 import { TRAINERS, type Trainer } from "../data/trainers";
-import { MAESTROS } from "../data/maestros";
+import { MAESTROS, MAESTROS_S2 } from "../data/maestros";
 import { AREAS_ROTACION, type AreaRotacion } from "../data/areas-nave";
 
 /**
@@ -87,16 +87,24 @@ export const INTEGRANTES_NAVE: readonly string[] = (() => {
   return out;
 })();
 const N_GRUPOS = AREAS_ROTACION.length;
+/**
+ * T64: el maestro k del santuario 2 (data/maestros.ts MAESTROS_S2) toma en la rotación y en el comedor el sitio del
+ * maestro k del 3: nunca están a la vez (cada uno vive en su santuario), y así ni las áreas ni el comedor pasan de su aforo.
+ */
+const enLugarDe = (id: string): string => {
+  const k = MAESTROS_S2.findIndex((m) => m.id === id);
+  return k >= 0 ? MAESTROS[k]!.id : id;
+};
 const IDX = new Map(INTEGRANTES_NAVE.map((id, i) => [id, i]));
 
 /** Su grupo (0–3), si está en la rotación. */
 export const grupoDe = (id: string): number | undefined => {
-  const i = IDX.get(id);
+  const i = IDX.get(enLugarDe(id));
   return i === undefined ? undefined : i % N_GRUPOS;
 };
 /** Su sitio dentro de su grupo (0–7): el que ocupa en el área que le toque (application/sitio-aula.ts `huecosEnArea`). */
 export const huecoDe = (id: string): number | undefined => {
-  const i = IDX.get(id);
+  const i = IDX.get(enLugarDe(id));
   return i === undefined ? undefined : Math.floor(i / N_GRUPOS);
 };
 
@@ -112,6 +120,6 @@ export function areaDe(id: string, hour: number, dia: number): AreaRotacion | un
 export const COMENSALES: readonly string[] = [...MAESTROS.map((m) => m.id), ...TRAINERS.filter((t) => t.base === "entrenamiento").map((t) => t.id)];
 /** Su sitio en el comedor (su orden entre los comensales). */
 export const asientoDe = (id: string): number | undefined => {
-  const i = COMENSALES.indexOf(id);
+  const i = COMENSALES.indexOf(enLugarDe(id));
   return i < 0 ? undefined : i;
 };

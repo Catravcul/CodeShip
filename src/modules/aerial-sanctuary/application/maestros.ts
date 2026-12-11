@@ -3,7 +3,7 @@ import { asiento, velocidadAndar, type TareaId } from "@modules/fauna/data/morfo
 import { TALLA } from "@modules/magia/data/hechizos";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import type { Elemento } from "@modules/magia/domain/elementales";
-import { FORMA_HUMANA, JORNADA_MAESTRO, LIBRE_TEXTO, TALLA_PUESTO, libreDe, type MaestrosPlan, type Libre, type Puesto, type QueHaceMaestro } from "../data/maestros";
+import { FORMA_HUMANA, JORNADA_MAESTRO, TALLA_PUESTO, libreDe, textosDe, type MaestrosPlan, type Libre, type Puesto, type QueHaceMaestro, type TextosMaestros } from "../data/maestros";
 import { AREAS_NAVE, COMEDOR_NAVE, QUE_EN_AREA, type AreaRotacion } from "../data/areas-nave";
 import { CARRERA } from "../domain/carrera";
 import { HOLLOW } from "../data/montana";
@@ -30,6 +30,9 @@ import { branchPerchOf, nestSites } from "../data/plantas-nave";
  * al volver, lo lanzan de nuevo antes de entrar. Fuera vuelan alrededor de la montaña, la exploran a pie o juegan con
  * sus animales (`libreDe`). D1: los puestos rotan cada día (application/rotacion.ts). Puro y determinista: el mundo
  * entra en el plan, las perchas y `fuera`; el estado se queda aquí.
+ * T64 (D64, D68): la misma jornada para los maestros del 2 (las criaturas acuáticas, `plan.nivel` 2): allí «fuera» es el
+ * agua de la nave, fuera de las burbujas (aerial-sanctuary.ts `planFuera`), donde son la criatura de su especie; sus
+ * rótulos, los de su santuario (data/maestros.ts `textosDe`).
  */
 export interface P3 {
   readonly x: number;
@@ -166,9 +169,9 @@ export interface Hace {
   readonly post?: number;
   /** Lanzando su hechizo de talla (T23) o el de su forma humana (D7): cuánto lleva de su animación, de 0 a 1. */
   readonly hechizo?: { readonly id: string; readonly u: number };
-  /** D7: fuera de la montaña (se dibuja con las islas), y con qué forma: la humana (dentro) o la de su especie (fuera). */
+  /** D7: fuera de la montaña (se dibuja con las islas), y con qué forma: la humana (dentro) o la de su especie (fuera; T64: en el 2, la criatura en el agua). */
   readonly fuera: boolean;
-  readonly forma: "humana" | "insecto";
+  readonly forma: "humana" | "especie";
   /** Con la forma de su especie: su gesto natural (fauna/data/morfologia/gestos.ts). */
   readonly gesto?: GestoId;
   /** En la clase de elementales: el que enseña, y si lo lanza en este paso. */
@@ -242,7 +245,7 @@ interface Estado {
   pos: P3;
   /** D7: fuera de la montaña, y su forma. */
   fuera: boolean;
-  forma: "humana" | "insecto";
+  forma: "humana" | "especie";
   /** Donde llegó a su sitio (para unir el viaje con cómo se mueve allí). */
   llegada?: P3;
   yaw: number;
@@ -328,6 +331,8 @@ export function lugarDeMaestro(id: string, hour: number, day: number, o: { reado
 /** Los maestros de la nave, con su jornada: `paso` cada fotograma. */
 export class Maestros {
   private readonly st = new Map<string, Estado>();
+  /** T64: lo que dicen sus rótulos en su santuario. */
+  readonly textos: TextosMaestros;
   /** Donde se le dibujó por última vez moviéndose en su sitio de fuera. */
   private readonly ultimo = new Map<string, P3>();
   /** Velocidad de su marcha (m/s, la de su zancada) y de su vuelo (m/s). */
@@ -355,6 +360,7 @@ export class Maestros {
     /** D7: lo de fuera de la montaña; sin él, no salen (el tiempo libre lo pasan en su rama, y la clase, en la pizarra). */
     public fuera?: Fuera,
   ) {
+    this.textos = textosDe(plan.nivel);
     for (const p of plan.puestos) this.vel.set(p.def.id, { anda: velocidadAndar(p.m) * p.escala, vuela: Math.min(60, Math.max(20, 3 * p.est)) });
   }
 
@@ -445,7 +451,7 @@ export class Maestros {
     const tarea = que === "yoga" ? (_e: number, c: number) => yogaEn(c) : que === "entrenar" ? (e: number) => entrenoEn(e) : fijo("senalar");
     const nombre = AREAS_NAVE[a].nombre;
     const sit = this.areaEn?.(p.def.id, a);
-    const hace = que === "yoga" ? (huecoDe(p.def.id) === 0 ? "guía el yoga desde la tarima" : "hace el yoga en su esterilla") : que === "entrenar" ? "entrena: se agacha, se levanta y hace el guerrero" : "prepara las lecciones del pulpo y enseña o aprende hechizos";
+    const hace = que === "yoga" ? (huecoDe(p.def.id) === 0 ? "guía el yoga desde la tarima" : "hace el yoga en su esterilla") : que === "entrenar" ? "entrena: se agacha, se levanta y hace el guerrero" : `prepara ${this.plan.nivel === 2 ? "sus clases" : "las lecciones del pulpo"} y enseña o aprende hechizos`;
     if (sit) return { key: `area|${a}|${Math.floor(hour)}|${Math.floor(day)}`, at: sit.spot, yaw: sit.yaw, rama: false, sala: nombre, entrada: sit.entrada, ...(sit.via ? { via: sit.via } : {}), ...(sit.talla ? { talla: sit.talla } : {}), label: `${de}: le toca ${nombre} (la rotación de las áreas), a talla humana: ${hace}`, tarea, que };
     const r = this.perchas.get(p.def.id)!.rama;
     return { key: `rama-${que}|${r.x}|${r.z}`, at: r, yaw: 0, rama: true, label: `${de}: sin sitio en ${nombre}, ${que === "yoga" ? "hace el yoga" : que === "entrenar" ? "entrena" : "prepara sus lecciones"} en su rama`, tarea, que };
@@ -460,7 +466,7 @@ export class Maestros {
     if (que === "juega" && !F.animales().length) que = "explora";
     if (que === "explora" && F.sitios.length < 2) que = "vuela";
     const key = `libre|${que}|${Math.floor(day)}`;
-    const label = `${de}: tiempo libre fuera de la montaña, en su forma de insecto: ${LIBRE_TEXTO[que]}`;
+    const label = `${de}: ${this.textos.tiempoLibre}: ${this.textos.libre[que]}`;
     const fijo = (t: TareaId) => () => ({ tarea: t, tt: 0 });
     if (que === "vuela") {
       const C = F.cielo;
@@ -640,7 +646,7 @@ export class Maestros {
       let s = this.st.get(p.def.id);
       if (!s) {
         // Al empezar, ya en su sitio (fuera, con la forma de su especie).
-        s = { pos: m.at, fuera: !!m.fuera, forma: m.fuera ? "insecto" : "humana", yaw: m.yaw, meta: m, ruta: [], i: 0, e: 0, quieto: 0 };
+        s = { pos: m.at, fuera: !!m.fuera, forma: m.fuera ? "especie" : "humana", yaw: m.yaw, meta: m, ruta: [], i: 0, e: 0, quieto: 0 };
         this.st.set(p.def.id, s);
       } else if (s.meta?.key !== m.key) {
         // A medio túnel o a medio hechizo de forma: los acaba ya.
@@ -650,7 +656,7 @@ export class Maestros {
           s.fuera = !!t0.fuera;
           s.i++;
         } else if (t0?.modo === "forma") {
-          s.forma = t0.quita ? "insecto" : "humana";
+          s.forma = t0.quita ? "especie" : "humana";
           s.pos = t0.a;
           s.i++;
         } else if (s.i >= s.ruta.length && s.meta?.mueve && s.llegada) {
@@ -658,7 +664,7 @@ export class Maestros {
           s.pos = this.ultimo.get(p.def.id) ?? s.pos;
         }
         // Su forma va con el lado: fuera, la de su especie; dentro, la humana (el hechizo a medias se acaba).
-        if (t0?.modo === "cruza" || t0?.modo === "forma") s.forma = s.fuera ? "insecto" : "humana";
+        if (t0?.modo === "cruza" || t0?.modo === "forma") s.forma = s.fuera ? "especie" : "humana";
         // En su rama (o volando hacia ella): sale volando. En su puesto (ya llegado): crece y sale por la entrada.
         const llego = s.i >= s.ruta.length;
         const modo = llego ? undefined : s.ruta[s.i]!.modo;
@@ -690,7 +696,7 @@ export class Maestros {
         dt -= t.dur - s.e;
         s.e = 0;
         s.pos = t.b;
-        if (t.modo === "forma") s.forma = t.quita ? "insecto" : "humana";
+        if (t.modo === "forma") s.forma = t.quita ? "especie" : "humana";
         else s.fuera = !!t.fuera;
         s.i++;
       }
@@ -704,13 +710,13 @@ export class Maestros {
         const comun = { id: p.def.id, que: m.que ?? tr.que, ...(m.post !== undefined ? { post: m.post } : {}) };
         if (t.modo === "cruza") {
           s.pos = t.a;
-          return { ...comun, x: t.a.x, y: t.a.y, z: t.a.z, yaw: s.yaw, tarea: "volar", tt: s.e, label: `${quien}: cruza el túnel de la compuerta`, anda: false, vuela: true, talla: p.est, oculto: true, fuera: s.fuera, forma: s.forma };
+          return { ...comun, x: t.a.x, y: t.a.y, z: t.a.z, yaw: s.yaw, tarea: "volar", tt: s.e, label: `${quien}: ${this.textos.cruza}`, anda: false, vuela: true, talla: p.est, oculto: true, fuera: s.fuera, forma: s.forma };
         }
         if (t.modo === "forma") {
           // Su hechizo de forma humana, delante de la compuerta, cerniéndose: a la mitad cambia de forma.
           s.pos = t.a;
-          const forma = (t.quita ? u < 0.5 : u >= 0.5) ? "humana" : "insecto";
-          const verbo = t.quita ? "sale de la montaña y deshace su hechizo de forma humana: fuera es un insecto" : "vuelve a la montaña y lanza su hechizo de forma humana para entrar";
+          const forma = (t.quita ? u < 0.5 : u >= 0.5) ? "humana" : "especie";
+          const verbo = t.quita ? this.textos.sale : this.textos.vuelve;
           return { ...comun, x: t.a.x, y: t.a.y, z: t.a.z, yaw: s.yaw, tarea: "volar", gesto: "cernirse", tt: s.e, label: `${quien}: ${verbo}`, anda: false, vuela: true, talla: p.est, oculto: false, fuera: true, forma, hechizo: { id: FORMA_HUMANA.id, u } };
         }
         if (t.modo === "encoge" || t.modo === "crece") {
@@ -725,9 +731,9 @@ export class Maestros {
         if (D > 0.05) s.yaw = Math.atan2(t.b.x - t.a.x, t.b.z - t.a.z);
         const vuela = t.modo === "vuela";
         const sale = m.fuera && !t.fuera;
-        const verbo = t.chico !== undefined ? (!t.sale ? `entra a la carrera, a talla humana, en ${m.sala ?? "su puesto"}` : "sale a talla humana") : vuela ? (sale ? "vuela a una compuerta para salir de la montaña" : t.fuera && !m.fuera ? "vuelve volando a la montaña" : m.ensena ? "vuela con los recién llegados a la clase sobre el mar" : m.fuera ? "vuela por fuera de la montaña" : m.entrada ? (m.post !== undefined ? `vuela a toda velocidad a su puesto ${m.post}` : `vuela a toda velocidad a ${m.sala ?? "su piso"}`) : "vuela a su rama") : "anda a su sitio";
+        const verbo = t.chico !== undefined ? (!t.sale ? `entra a la carrera, a talla humana, en ${m.sala ?? "su puesto"}` : "sale a talla humana") : vuela ? (sale ? this.textos.aSalir : t.fuera && !m.fuera ? this.textos.aVolver : m.ensena ? "vuela con los recién llegados a la clase sobre el mar" : m.fuera ? this.textos.porFuera : m.entrada ? (m.post !== undefined ? `vuela a toda velocidad a su puesto ${m.post}` : `vuela a toda velocidad a ${m.sala ?? "su piso"}`) : "vuela a su rama") : "anda a su sitio";
         // Andando, el reloj de la marcha es el del tramo: la zancada y lo que avanza van juntos.
-        return { ...comun, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, tarea: vuela ? "volar" : "andar-erguido", tt: s.e, label: `${quien}: ${verbo}`, anda: !vuela, vuela, talla: t.chico ?? p.est, oculto: false, fuera: !!t.fuera, forma: s.forma, ...(s.forma === "insecto" ? { gesto: vuela ? "volar" : "andar" } : {}) };
+        return { ...comun, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, tarea: vuela ? "volar" : "andar-erguido", tt: s.e, label: `${quien}: ${verbo}`, anda: !vuela, vuela, talla: t.chico ?? p.est, oculto: false, fuera: !!t.fuera, forma: s.forma, ...(s.forma === "especie" ? { gesto: vuela ? "volar" : "andar" } : {}) };
       }
       const e0 = s.quieto;
       s.quieto += dt;

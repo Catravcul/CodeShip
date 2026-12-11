@@ -39,7 +39,13 @@ export function poseOnFoot(
  * through it (Berón 2026-11-22: «cuando entro a nadar y veo el cielo parece que fuera oscuro… en la realidad creo que
  * es más transparente, dejando ver el exterior»): the background stays the sky and the fog is the sky tinted a little.
  */
-const UNDER = { mar: { color: 0x0e4f63, near: 0.5, far: 35, tint: 1 }, claro: { color: 0x8fd3e6, near: 40, far: 700, tint: 0.3 } } as const;
+const UNDER = {
+  mar: { color: 0x0e4f63, near: 0.5, far: 35, tint: 1 },
+  claro: { color: 0x8fd3e6, near: 40, far: 700, tint: 0.3 },
+  // The ship of sanctuary 2 full of clear water from pole to pole (D60, T60): blue-green, its far wall (2 km off) still
+  // there, faint; out of the bubbles of air, always this.
+  nave: { color: 0x3f9db5, near: 60, far: 1900, tint: 0.45 },
+} as const;
 /**
  * Natural water by depth (Berón 2026-11-22: «la luz llega de la superficie y mientras más profundo vaya será más oscuro…
  * si miro hacia el cielo bajo el mar conforme a la profundidad puedo ver más o menos detalles de lo que hace fuera»):

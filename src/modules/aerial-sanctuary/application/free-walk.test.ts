@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FreeWalk, CLIMB_S } from "./free-walk";
-import { surfaceAbove, type Body, type WalkWorld } from "../domain/walk";
+import { airAt, surfaceAbove, SWIM_DEPTH_M, type Body, type WalkWorld } from "../domain/walk";
 import { ACCELERATE_X, SPRINT_MS, SWIM_EASY_MS, SWIM_SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 
 /** A floor at 0, a high floor at 12 with no railing, a box to climb and a pool. */
@@ -240,5 +240,21 @@ describe("empujando contra un mueble no cae por el suelo", () => {
         if (b.y !== 12) fell.push(`z ${z.toFixed(2)} · ${a.toFixed(2)} rad → y ${b.y.toFixed(1)}`);
       }
     expect(fell).toEqual([]);
+  });
+});
+
+describe("la nave llena de agua (D59, D60): se entra nadando en una burbuja de aire por cualquier punto", () => {
+  const nave: WalkWorld = { floors: [], solids: [], waters: [{ id: "nave", x0: -100, x1: 100, z0: -100, z1: 100, yBottom: -100, yTop: 100, area: "nave", ball: { x: 0, y: 0, z: 0, r: 99 }, air: [{ x: 0, y: 0, z: -30, r: 10 }] }] };
+  it("nadando de lado contra su piel entra, cae al agua de su fondo y nada allí con la cabeza en el aire", () => {
+    const w = new FreeWalk(() => nave, { walk: 1.4, swim: 2 });
+    let b: Body = { x: 0, y: 0, z: 0, motion: "agua", area: "nave" };
+    for (let t = 0; t < 30 && b.z > -21; t += 0.05) {
+      const c = w.carry(0.05, b);
+      b = c.body;
+      if (!c.busy) b = w.move(0.05, b, { forward: 1, right: 0, yaw: 0, pitch: 0, run: false });
+    }
+    expect(b.z).toBeLessThan(-21);
+    expect(b.motion).toBe("agua");
+    expect(airAt(nave, b.x, b.y + SWIM_DEPTH_M + 0.1, b.z)).toBeDefined();
   });
 });

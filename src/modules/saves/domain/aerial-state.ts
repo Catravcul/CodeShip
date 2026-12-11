@@ -7,6 +7,11 @@ import { Grimorio } from "@modules/magia/domain/grimorio";
  * broken, keeps a new game's value. A game saved mid-flight or mid-lift is kept where the flight or the ride began.
  */
 export const AERIAL_LEVEL = 3;
+/**
+ * The Santuario Marino (level 2, D61, T61): the ship full of water, the same scene as the 3 (src/nivel-escena.ts), so
+ * the same state (`at.island` "entrenamiento": the ship is inside the training island's mountain).
+ */
+export const MARINO_LEVEL = 2;
 
 export const AERIAL_ISLANDS = ["entrenamiento", "lanzadera", "parque", "muelle", "plataforma", "glaciar", "bioma"] as const;
 export type AerialIsland = (typeof AERIAL_ISLANDS)[number];

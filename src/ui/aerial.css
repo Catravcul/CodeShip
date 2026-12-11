@@ -50,3 +50,6 @@ body.in-tasks .s3-pupa-etapa, body.in-areas .s3-pupa-etapa, body.in-settings .s3
 .s3-abeja-card .ab-ico { flex: none; color: #ffd27a; display: flex; }
 .s3-abeja-card .ab-ico svg { width: 18px; height: 18px; }
 @media (min-width: 521px) { .s3-abeja-card { max-height: 70vh; overflow-y: auto; } }
+/* D60 (T60): under the ship's water (the santuario 2), a blue-green veil over the view; cheap: no pass of its own. */
+.s3-bajo-agua { position: fixed; inset: 0; pointer-events: none; display: none; background: radial-gradient(ellipse at 50% 30%, rgba(70, 170, 195, 0.16), rgba(12, 70, 100, 0.34)); }
+.s3-bajo-agua.on { display: block; }

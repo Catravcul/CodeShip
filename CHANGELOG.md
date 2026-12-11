@@ -12,6 +12,15 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   base; si lo toca, «Volar» se lanza solo. Maestros, entrenadoras, puestos, retos, camas, mesas, la clase y Áreas «Ir»
   siguen en los pisos de las nubes; la nave (con la abeja) queda para el santuario 2 (D61).
   [santuario3-estructura.md](docs/design/santuario3-estructura.md) §4b, [nubes.md](docs/design/nubes.md).
+- **La nave de agua es el santuario 2 (T60, T61, D59–D61)**: el nivel 2 «Santuario Marino» se juega: carga la nave de la
+  montaña llena de agua de polo a polo, con su dibujo de carga y su partida. Cada piso y cada cuerpo del sistema solar es
+  una burbuja de aire sin cristal: se entra y se sale nadando o volando por cualquier punto; dentro se respira, se anda y
+  se vuela; fuera se nada (o se vuela bajo el agua con «Volar»). Todos vuelan derecho, sin puertas. El 3 ya no ofrece
+  «Entrar» en la montaña. [montana-hueca.md](docs/design/montana-hueca.md) «La nave de agua».
+- **Los murales en relieve y la Vía Láctea entera (T58, T59, D57, D63)**: el sistema solar vuelve a sus murales,
+  pintados igual que en la pared pero en relieve (fondo hundido, figuras y letras que salen), 3,5 veces más grandes que
+  las esferas de T50, ahora bajo el agujero negro. La Vía Láctea baja hasta el ecuador y su espejo llena la mitad de
+  abajo. [montana-hueca.md](docs/design/montana-hueca.md).
 - **T57: la abeja nace del agujero negro** (D55, D56, D58): fuera el panal y los árboles colosales (banderas
   `PANAL.activo` y `ARBOLES_COLOSALES.activos` para volver); la sombra de Sagitario A\* pasa de 24 a 90 m de radio
   (`AGUJERO_NEGRO_TALLA`, una bola negra opaca); la abeja (~86 m) se desarrolla dentro, sale de él volando y reposa y

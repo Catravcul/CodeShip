@@ -24,23 +24,23 @@ describe("the six levels of the start screen", () => {
     expect(y("espacio")).toBeGreaterThan(y("aereo"));
   });
 
-  it("1, 3 and 6 can be played; 1 and 3 say what is still being built; the rest come later", () => {
+  it("1, 2 (the ship of water, D61), 3 and 6 can be played; 1 and 3 say what is still being built; the rest come later", () => {
     const c = levelChoices(LEVELS);
-    expect(c.filter((x) => x.selectable).map((x) => x.number)).toEqual([1, 3, 6]);
-    expect(c.filter((x) => !x.locked).map((x) => x.number)).toEqual([1, 3, 6]);
+    expect(c.filter((x) => x.selectable).map((x) => x.number)).toEqual([1, 2, 3, 6]);
+    expect(c.filter((x) => !x.locked).map((x) => x.number)).toEqual([1, 2, 3, 6]);
     expect(LEVELS.find((l) => l.number === 3)!.desc).toMatch(/En construcción: los retos de los puestos de entrenamiento/);
     expect(LEVELS.find((l) => l.number === 1)!.desc).toMatch(/En construcción/);
-    for (const n of [2, 4, 5]) expect(c.find((x) => x.number === n)!.locked).toBe(SOON);
+    for (const n of [4, 5]) expect(c.find((x) => x.number === n)!.locked).toBe(SOON);
     expect(c.every((x) => x.action === "Jugar")).toBe(true);
   });
 
   it("the level of the newest kept game says «Continuar», only that one", () => {
-    for (const level of [3, 6]) {
+    for (const level of [2, 3, 6]) {
       const c = levelChoices(LEVELS, { level });
       expect(c.find((x) => x.number === level)!.action).toBe("Continuar");
       expect(c.filter((x) => x.action === "Continuar")).toHaveLength(1);
     }
-    expect(levelChoices(LEVELS, { level: 2 }).every((x) => x.action === "Jugar")).toBe(true);
+    expect(levelChoices(LEVELS, { level: 4 }).every((x) => x.action === "Jugar")).toBe(true);
   });
 });
 
@@ -57,10 +57,11 @@ describe("a sanctuary opened by surpassing the last one's most powerful creature
     expect(levelChoices(LEVELS).find((x) => x.number === 4)!.opened).toBeUndefined();
   });
 
-  it("sanctuary 2, opened by a game of 1 that surpassed its powerful ones (T22), says who opened it", () => {
+  it("sanctuary 2, opened by a game of 1 that surpassed its powerful ones (T22), is played since D61 (T61) with no opening; who opens it is still said", () => {
     const s2 = levelChoices(LEVELS, undefined, [2]).find((x) => x.number === 2)!;
-    expect(s2.opened).toBe(true);
-    expect(s2.locked).toBe(openedText(2));
+    expect(s2.opened).toBeUndefined();
+    expect(s2.locked).toBeUndefined();
+    expect(s2.selectable).toBe(true);
     expect(openedText(2)).toMatch(/poderosos del santuario 1/);
     expect(openedText(4)).toBe(OPENED);
   });

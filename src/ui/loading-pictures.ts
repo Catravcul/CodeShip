@@ -14,6 +14,35 @@ export interface LoadingPicture {
   readonly svg: string;
 }
 
+/**
+ * Sanctuary 2 (D61, T61): the ship full of water (D60), a great sphere of clear blue-green water in space, with its
+ * bubbles of air: the floors' (a floor of sanctuary 1 in each), the Sun's and the planets'; Doménica swimming to one,
+ * small bubbles rising.
+ */
+const SANTUARIO_2 = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 2: la nave, una esfera llena de agua clara con burbujas de aire, cada una con un piso, el Sol y los planetas en las suyas, y Doménica nadando hacia una">
+  <defs>
+    <radialGradient id="ld2-water" cx="0.45" cy="0.4" r="0.62"><stop offset="0" stop-color="#5fc3d6"/><stop offset="0.7" stop-color="#1f7f9c"/><stop offset="1" stop-color="#0c3a52"/></radialGradient>
+    <radialGradient id="ld2-air" cx="0.38" cy="0.32" r="0.7"><stop offset="0" stop-color="#ffffff" stop-opacity="0.08"/><stop offset="0.8" stop-color="#d8f2ff" stop-opacity="0.18"/><stop offset="1" stop-color="#f4fbff" stop-opacity="0.85"/></radialGradient>
+    <radialGradient id="ld2-sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff3b8"/><stop offset="0.6" stop-color="#ffc04a"/><stop offset="1" stop-color="#ff8a2e"/></radialGradient>
+  </defs>
+  <rect width="360" height="300" fill="#060a18"/>
+  <g fill="#e8f1f7" opacity="0.75">${Array.from({ length: 30 }, (_, i) => `<circle cx="${(i * 137) % 360}" cy="${(i * 71) % 300}" r="${i % 4 ? 0.6 : 1.1}"/>`).join("")}</g>
+  <!-- The ship: a sphere of water. -->
+  <circle cx="180" cy="150" r="132" fill="url(#ld2-water)"/>
+  <circle cx="180" cy="150" r="132" fill="none" stroke="#9fe3f0" stroke-opacity="0.5" stroke-width="2"/>
+  <!-- The floors' bubbles of air, a floor in each. -->
+  ${[[112, 96, 30], [252, 104, 26], [236, 214, 32], [118, 212, 24]].map(([x, y, r], i) => `<g class="ld3-bee" style="animation-delay:${i * 0.5}s"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ld2-air)"/><rect x="${x! - r! * 0.7}" y="${y! + r! * 0.25}" width="${r! * 1.4}" height="${Math.max(2, r! * 0.12)}" fill="#c8b48e"/><rect x="${x! - r! * 0.45}" y="${y! - r! * 0.1}" width="${r! * 0.35}" height="${r! * 0.35}" fill="#e6e0d0"/><rect x="${x! + r! * 0.1}" y="${y! - r! * 0.2}" width="${r! * 0.3}" height="${r! * 0.45}" fill="#d4cbb6"/></g>`).join("")}
+  <!-- The Sun and two planets in their bubbles, at the middle. -->
+  <circle cx="180" cy="152" r="17" fill="url(#ld2-sun)"/><circle cx="180" cy="152" r="21" fill="url(#ld2-air)"/>
+  <circle cx="148" cy="160" r="4" fill="#6f9fd8"/><circle cx="148" cy="160" r="7" fill="url(#ld2-air)"/>
+  <circle cx="214" cy="140" r="5" fill="#d8a46a"/><circle cx="214" cy="140" r="8" fill="url(#ld2-air)"/>
+  <!-- Doménica swimming towards a bubble. -->
+  <g class="ld3-dragonfly"><ellipse cx="160" cy="236" rx="11" ry="3.2" fill="#f0c8a0" transform="rotate(-24 160 236)"/><circle cx="171" cy="230" r="3" fill="#5a3a2a"/><path d="M151 241 l-7 3 M152 238 l-8 -1" stroke="#2f4f8f" stroke-width="2"/></g>
+  <!-- Small bubbles rising. -->
+  <g class="ld6-star" fill="none" stroke="#e8fbff" stroke-opacity="0.8">${Array.from({ length: 12 }, (_, i) => `<circle cx="${70 + ((i * 53) % 220)}" cy="${60 + ((i * 89) % 180)}" r="${1 + (i % 3)}"/>`).join("")}</g>
+</svg>`;
+
 /** Sanctuary 1: its ice caps and sea, the trees with their floors, the whales' globe with the octopus egg, a carpet crossing. */
 const SANTUARIO_1 = `
 <svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1: árboles con pisos sobre el mar entre los casquetes de hielo, y el globo de agua">
@@ -148,7 +177,7 @@ const SANTUARIO_6 = `
 /** Every level's loading drawing; `undefined` only for a level that does not start yet (its card says why). */
 export const PICTURES: Readonly<Record<LevelId, LoadingPicture | undefined>> = {
   terrestre: { title: "Santuario 1 · Terrestre", svg: SANTUARIO_1 },
-  marino: undefined,
+  marino: { title: "Santuario 2 · Marino", svg: SANTUARIO_2 },
   aereo: { title: "Santuario 3 · Aéreo", svg: SANTUARIO_3 },
   subterraneo: undefined,
   nucleo: undefined,

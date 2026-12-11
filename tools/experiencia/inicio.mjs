@@ -2,7 +2,7 @@
 // It comes before the game on every load: the map window (src/ui/map-window.ts) with the six sanctuaries on Cold
 // Sanctuary's «depth = danger» axis on top, which a finger turns and a pinch zooms (reglas.md §5.7), and a card for
 // each under it with its description and a 44 px button. 6 and 3 start (3's card still says its training challenges
-// are being built; its game: PX-45); 1, 2, 4 and 5 say «Próximamente». No tree menu: there is no game yet. «Jugar» on 6 starts the game of
+// are being built; its game: PX-45); 4 and 5 say «Próximamente» (2 is played since D61: the ship of water). No tree menu: there is no game yet. «Jugar» on 6 starts the game of
 // now; with a kept game the button is «Continuar» (the gear's saved games: PX-50). Captures in docs/screenshots/inicio-<pantalla>-movil.png.
 import { mkdirSync } from "node:fs";
 
@@ -90,9 +90,9 @@ export async function inicio(j) {
   // 2. The cards: one per sanctuary, with what it is and a 44 px button; 6 and 3 start.
   j.check("una tarjeta por santuario, cada una con su descripción y su botón de 44 px", s0.rows.length === 6 && s0.rows.every((r) => r.desc.length > 30 && r.gw >= 44 && r.gh >= 44), JSON.stringify(s0.rows.map((r) => [r.id, r.gw, r.gh])));
   const row = (s, id) => s.rows.find((r) => r.id === id);
-  j.check("se pueden jugar el 6 (Espacio), el 3 (Aéreo) y el 1 (Terrestre); el 6 empieza elegido", !row(s0, "espacio")?.off && !row(s0, "aereo")?.off && !row(s0, "terrestre")?.off && s0.rows.filter((r) => !r.off).length === 3 && s0.picked === "espacio" && row(s0, "espacio")?.on, JSON.stringify(s0.rows.map((r) => [r.id, r.off, r.on])));
+  j.check("se pueden jugar el 6 (Espacio), el 3 (Aéreo), el 2 (Marino: la nave de agua, D61) y el 1 (Terrestre); el 6 empieza elegido", !row(s0, "espacio")?.off && !row(s0, "aereo")?.off && !row(s0, "marino")?.off && !row(s0, "terrestre")?.off && s0.rows.filter((r) => !r.off).length === 4 && s0.picked === "espacio" && row(s0, "espacio")?.on, JSON.stringify(s0.rows.map((r) => [r.id, r.off, r.on])));
   j.check("el 3 dice en su descripción que los retos de entrenamiento están «En construcción», sin candado", !row(s0, "aereo")?.lock && /En construcción: los retos de los puestos de entrenamiento/.test(row(s0, "aereo")?.desc ?? ""), row(s0, "aereo")?.desc);
-  j.check("2, 4 y 5 dicen «Próximamente», con su candado; el 1 se juega (santuario 1)", ["marino", "subterraneo", "nucleo"].every((id) => row(s0, id)?.off && /⊘\s*Próximamente/.test(row(s0, id)?.lock ?? "")), JSON.stringify(s0.rows.map((r) => [r.id, r.lock])));
+  j.check("4 y 5 dicen «Próximamente», con su candado; el 1 y el 2 se juegan", ["subterraneo", "nucleo"].every((id) => row(s0, id)?.off && /⊘\s*Próximamente/.test(row(s0, id)?.lock ?? "")), JSON.stringify(s0.rows.map((r) => [r.id, r.lock])));
   await capture(j, "mapa", "Inicio: mapa de santuarios y tarjetas");
 
   // 3. A finger turns the map, a pinch zooms it in and out.
@@ -124,7 +124,7 @@ export async function inicio(j) {
   j.check("tocar el 3 en el mapa lo elige y su tarjeta se marca, con «Jugar» encendido", s5.picked === "aereo" && row(s5, "aereo")?.on && !row(s5, "aereo")?.off, JSON.stringify({ picked: s5.picked, air }));
   await capture(j, "girado", "Inicio: el mapa girado y el 3 elegido");
   // A tap on a later card does not pick it either (it is marked aria-disabled: a finger on it all the same).
-  await j.tapAt(p.locator('.start-screen .mw-pick[data-pick="marino"]'));
+  await j.tapAt(p.locator('.start-screen .mw-pick[data-pick="nucleo"]'));
   const s6 = await start(p);
   j.check("tocar la tarjeta de un santuario que viene más tarde no lo elige", s6.picked === "aereo" && !s6.game, s6.picked);
 
@@ -145,7 +145,7 @@ export async function inicio(j) {
   await p.waitForSelector(".start-screen:not(.hidden)", { timeout: 120000 });
   await p.waitForTimeout(500);
   const s7 = await start(p);
-  j.check("con una partida guardada, el botón del 6 dice «Continuar» (el único); el 3 y el 1 siguen con «Jugar»", row(s7, "espacio")?.action === "Continuar" && s7.rows.filter((r) => r.action === "Continuar").length === 1 && row(s7, "aereo")?.action === "Jugar" && row(s7, "terrestre")?.action === "Jugar" && s7.rows.filter((r) => !r.off).length === 3, JSON.stringify(s7.rows.map((r) => [r.id, r.action, r.off])));
+  j.check("con una partida guardada, el botón del 6 dice «Continuar» (el único); el 3, el 2 y el 1 siguen con «Jugar»", row(s7, "espacio")?.action === "Continuar" && s7.rows.filter((r) => r.action === "Continuar").length === 1 && row(s7, "aereo")?.action === "Jugar" && row(s7, "marino")?.action === "Jugar" && row(s7, "terrestre")?.action === "Jugar" && s7.rows.filter((r) => !r.off).length === 4, JSON.stringify(s7.rows.map((r) => [r.id, r.action, r.off])));
   await capture(j, "continuar", "Inicio con una partida guardada");
   await j.tap('.start-screen .mw-go[data-go="espacio"]', "Continuar");
   await p.waitForFunction(() => window.codeship, null, { timeout: 120000 }).catch(() => {});

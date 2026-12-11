@@ -226,3 +226,19 @@ describe("del agua al vuelo (Berón 2026-12-07: «no se puede pasar a volar desd
     expect(g.at.y).toBeGreaterThanOrEqual(0);
   });
 });
+
+describe("despegar en lo hondo de la nave llena de agua (D60): vuela bajo el agua donde está, sin subir a la superficie", () => {
+  const nave: WalkWorld = { floors: [], solids: [], waters: [{ id: "nave", x0: -500, x1: 500, z0: -500, z1: 500, yBottom: -500, yTop: 500, area: "nave", ball: { x: 0, y: 0, z: 0, r: 499 }, air: [{ x: 0, y: 60, z: 0, r: 20 }] }] };
+  it("a 100 m bajo la piel de una burbuja despega unos metros y sigue en el agua; justo bajo la piel, sale a la burbuja", () => {
+    const g = new VueloLibre(() => mundoVuelo(nave));
+    g.takeOff({ x: 0, y: -60, z: 0, motion: "agua", area: "nave" }, 0);
+    run(g, 3, still);
+    expect(g.at.y).toBeLessThan(-60 + VUELO.despegueM + 1);
+    expect(g.enAgua).toBe(true);
+    const h = new VueloLibre(() => mundoVuelo(nave));
+    h.takeOff({ x: 0, y: 40 - 1.45, z: 0, motion: "agua", area: "nave" }, 0);
+    run(h, 3, still);
+    expect(h.at.y).toBeGreaterThan(40);
+    expect(h.enAgua).toBe(false);
+  });
+});

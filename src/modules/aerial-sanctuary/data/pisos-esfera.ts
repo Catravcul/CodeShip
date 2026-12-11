@@ -1,4 +1,4 @@
-import type { Rect, Solid } from "../domain/walk";
+import type { Rect } from "../domain/walk";
 import type { Burbuja, P3 } from "../domain/vuelo-esferas";
 import type { BareTree, FloorPlacer, FloorSpot } from "@modules/sanctuary-one/data/layout";
 import type { TowerSpec } from "@modules/sanctuary-one/data/site";
@@ -11,7 +11,9 @@ import type { TowerSpec } from "@modules/sanctuary-one/data/site";
  * float each in a sphere of glass, still, round the hall's middle (Sagittarius A*, T50), no longer born from its wall:
  * a floor of glass at the floor's height fills the sphere's round (walked on, the floor's area), a rim of glass round it,
  * and one round DOOR facing the middle, where one flies in and out (domain/vuelo-esferas.ts; no carpets since D42).
- * Inside, one walks with the world's gravity, down to the floor. FICCIÓN (nuestro).
+ * Inside, one walks with the world's gravity, down to the floor. FICCIÓN (nuestro). Since D59 and D60 (T60) the sphere
+ * is a BUBBLE OF AIR in the ship full of water, with no glass and no door: in and out anywhere (data/montana.ts
+ * lakeWaters); the door (`puerta`) is only where its landing looks (the middle), and the glass floor stays.
  *
  * Where (nuestro, T51): a ring 620 m from the hall's axis at two heights (the spheres' middles at 100 and 260 m over the
  * lake), each building's floors together, zigzagging up and down, in the order their walls held them (Entrenamiento, the
@@ -141,6 +143,8 @@ export function burbujaPiso(d: EsferaPisoDef, r: number, hx: number, hz: number)
 
 /** The round of the sphere's glass floor (its radius at the floor's height), less a hand. */
 export const radioCubierta = (b: Burbuja, y: number): number => Math.sqrt(Math.max(0, b.r * b.r - (y - b.c.y) ** 2)) - 0.3;
+/** The strips of the glass floor reach this far past the bubble's skin (D60): off its edge she steps into the water, never into the air of the bubble under it, m. */
+const PASADA_PIEL_M = 0.8;
 
 /** The landing inside the door, on the glass floor at `y`: where one lands flying in and takes off flying out. */
 export function rellano(b: Burbuja, y: number): P3 {
@@ -160,39 +164,23 @@ function resta(r: Rect, h: Rect): Rect[] {
   return out;
 }
 
-/** The glass floor of a sphere at `y` as strips (walk.ts rectangles), less the holes (the floor it holds, which is its own). */
+/**
+ * The glass floor of a sphere at `y` as strips (walk.ts rectangles), less the holes (the floor it holds, which is its own).
+ * Since D60 the sphere is a bubble of air in the water: the strips cover its whole round at that height and a hand past
+ * its skin (each as long as the round at its edge nearer the middle), so that walking off it she goes into the water.
+ */
 export function cubierta(b: Burbuja, y: number, huecos: readonly Rect[] = []): Rect[] {
-  const R = radioCubierta(b, y);
+  const R = radioCubierta(b, y) + 0.3 + PASADA_PIEL_M;
   const n = Math.max(1, Math.ceil((2 * R) / ESFERA_PISO.tira));
   const out: Rect[] = [];
   for (let i = 0; i < n; i++) {
     const u0 = -R + (2 * R * i) / n;
     const u1 = -R + (2 * R * (i + 1)) / n;
-    const m = (u0 + u1) / 2;
+    const m = Math.min(Math.abs(u0), Math.abs(u1)) * (u0 < 0 && u1 > 0 ? 0 : 1);
     const h = Math.sqrt(Math.max(0, R * R - m * m));
     if (h < 0.5) continue;
     const strip = { x0: b.c.x + u0, x1: b.c.x + u1, z0: b.c.z - h, z1: b.c.z + h };
     out.push(...huecos.reduce<Rect[]>((acc, q) => acc.flatMap((s) => resta(s, q)), [strip]));
-  }
-  return out;
-}
-
-/** The rim of glass round the glass floor at `y` (solid, not drawn: the sphere's glass is), open at the door. */
-export function bordeCristal(b: Burbuja, y: number): Solid[] {
-  const E = ESFERA_PISO.borde;
-  const R = radioCubierta(b, y) + 0.6;
-  const n = Math.ceil((2 * Math.PI * R) / (2 * E.half));
-  const door = Math.atan2(b.puerta.out.z, b.puerta.out.x);
-  const open = Math.asin(Math.min(1, (b.puerta.r * 0.8) / R));
-  const out: Solid[] = [];
-  for (let i = 0; i < n; i++) {
-    const a = (i * 2 * Math.PI) / n;
-    let da = Math.abs(a - door) % (2 * Math.PI);
-    if (da > Math.PI) da = 2 * Math.PI - da;
-    if (da < open) continue;
-    const x = b.c.x + R * Math.cos(a);
-    const z = b.c.z + R * Math.sin(a);
-    out.push({ x0: x - E.half, x1: x + E.half, z0: z - E.half, z1: z + E.half, y0: y - 1.2, y1: y + E.alto });
   }
   return out;
 }

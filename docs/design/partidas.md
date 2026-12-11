@@ -46,8 +46,9 @@ claves antes de que el juego construya los interiores (la escala y la separació
 paso a `MIGRATIONS`; una partida más vieja sin paso sale como «antigua»; una de una versión más nueva, como «futura»,
 y no se toca.
 
-**Por niveles.** La ranura guarda el número del santuario. El 6 comprueba su estado con `checkSpaceState`; el 3 añadirá
-su comprobación en `STATE_CHECKS` (`saved-games.ts`) cuando se juegue (rama `s3-escena`). Mientras un santuario no se
+**Por niveles.** La ranura guarda el número del santuario. El 6 comprueba su estado con `checkSpaceState`; el 3 y el 2
+(la nave de agua, D61, T61: la misma escena, `src/nivel-escena.ts`) con `checkAerialState`, el 2 guardado como nivel
+`MARINO_LEVEL`; el 1 con `checkTerrestreState` (`STATE_CHECKS` en `saved-games.ts`). Mientras un santuario no se
 pueda jugar, sus partidas se listan con su candado y su porqué, sin «Jugar».
 
 Si reanudar una partida falla a medias, se sigue jugando **sin guardar**, para no estropear su ranura, y se avisa.

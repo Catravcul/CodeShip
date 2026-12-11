@@ -1267,9 +1267,9 @@ todos en 🟩.
   `?morfologia=turritopsis` (y `&humano`).
 - **Procesos:** ninguno corriendo.
 
-## Relevo 2026-12-11 — T79 vuelo-alas (D101, PR #PRN)
+## Relevo 2026-12-11 — T79 vuelo-alas (D101, PR #141)
 
-- **Rama / worktree:** `vuelo-alas` en `../codeship-vuelo-alas`, PR #PRN hacia `integracion`, sin fusionar.
+- **Rama / worktree:** `vuelo-alas` en `../codeship-vuelo-alas`, PR #141 hacia `integracion`, sin fusionar.
 - **Hecho:** `fauna/data/morfologia/gesto-forma.ts` (`vueloDe`, `gestoDeForma`, `morfologiaDeForma`, `seMueve`,
   `pasoVisibleHz`, `poseDeForma`): con «Volar» en el aire y bajo el agua (y cayendo) las aladas vuelan con sus alas y
   las sin alas reman; el paso andando va al ritmo de lo que avanza, con histéresis. `gestos.ts`: patas recogidas al

@@ -1233,3 +1233,20 @@ todos en 🟩.
   Galápagos (tortugas, iguanas, Scalesia, Opuntia) es otra tarea con `species-sheet`. La cima de la nube en rodillo
   es un rectángulo plano (de cerca, una losa blanca larga). `abeja-miembro.test.ts` falla en `integracion` desde T69
   (opciones de Rastrear 14 ≠ 10): no es de T67.
+
+## Relevo 2026-12-11 — T72 `s2-maestros-fauna` (D86, D87)
+
+- **Rama / worktree:** `s2-maestros-fauna` (PR hacia `integracion`, ver la fila T72 del plan).
+- **Pedido de Berón:** D86 y D87 en [plan-2026-12-11.md](plan-2026-12-11.md): maestros del 2 hasta ~14–17, fauna
+  abisal con cadena alimenticia real y animales por persona, todo al doble.
+- **Hecho:** 15 maestros (11 nuevos) con morfología, forma humana y opción de hechizo; 10 especies abisales con el
+  `Ecosystem` compartido (fuentes hidrotermales y nieve marina → filtradores y detritívoros → cazadores), 36 animales
+  (12 × 3), ×200 con tope de 60 m. Visto en vivo: cazas del isópodo, el rape, la Atolla y el pez víbora.
+- **Pendiente:** ajuste «Animales por persona» propio del 2 y censo a la vista; `Defensas` de las madres y celo con
+  su época; el tope de 60 m iguala tiburón duende y pez víbora a la vista; los maestros duermen en los rellanos a
+  talla gigante humana (hasta ~57 m), revisar si caben bien.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary src/modules/fauna src/modules/magia`; en vivo
+  `npx vite --port 5272`, elegir «marino» y mirar `window.codeshipS3.faunaAbisal.poses()`.
+- **Procesos:** ninguno corriendo.
+- **Ojo:** el primer arranque de vite puede dar 504 «Outdated Optimize Dep» al cargar `aerial-sanctuary.ts`; se
+  arregla reiniciando vite. La prueba de `conductas.test.ts` que recorre todas las acciones necesita 30 s.

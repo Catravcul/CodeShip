@@ -266,6 +266,10 @@ se comparan), T46 → T51:
 Menos llamadas (las estaciones eran varias cada una) y ~36 000 triángulos más en la peor vista: dentro del presupuesto
 de 400 llamadas.
 
+**Con T50 y T52 fusionados** (el centro galáctico, los cedros de la pared, las esferas-piso y sin alfombras ni raíces a
+flote), la misma herramienta, el 2026-12-11: centro 211 llamadas y 351 k triángulos; borde-tunel **286** y **475 k** (la
+peor vista; T50 solo, con las estaciones, 313 y 461 k); arbol 25 y 62 k; piso-esfera 140 y 447 k. Dentro del presupuesto.
+
 ## T50 (2026-12-10): el centro galáctico (D43)
 
 Los murales de la pared (una malla con un atlas de 3072 × 1536 dibujado al cargar, ~10 000 triángulos y sus órbitas de

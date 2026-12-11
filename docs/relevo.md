@@ -931,7 +931,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 ## Relevo 2026-12-11 — T51 pisos-esfera (D42, D43, D48, PR #PRNUM)
 
 - **Rama / worktree:** `pisos-esfera` en `../codeship-pisos-esfera`, PR #PRNUM hacia `integracion`, sin fusionar (lleva
-  fusionada `integracion` con T55 y el PR #112).
+  fusionada `integracion` con T55, el PR #112, T50 y T52).
 - **Hecho:** D42: fuera las estaciones de alfombras de la nave (pisos, bordes de túnel, raíces, piso especial, cima), su
   ventana y la alfombra como transporte dentro (`buildTowers` opción `carpets: false`; fuera los modelos
   `estacion-alfombras`/`res-alfombras` del 3). Sitios de vuelo (`HollowPlan.entradas`, puntos `fly` en `route.ts`): rellano
@@ -946,11 +946,16 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   (gancho `vuelo` en `ruta`: 6 líneas), `sitio-aula.ts` (`hollow.entradas`), `sitio-puesto.ts` (`!q.fly`),
   `abeja-jornada.ts` (ganchos `vuelo`/`salida`), `s3-biome.ts` y `s3-abeja.ts` (los cablean), `sanctuary-one/data/layout.ts`
   (`carpets`), `route.ts` (`fly`), `s3-mountain.ts` (sin `repisa-roca`), `tools/rendimiento-nave.mjs` (vista `piso-esfera`),
-  PX-45 (`s3-recorrido.mjs`: modo `volando`), PX-51 y PX-52 (puntos nuevos).
-- **Para T50:** las esferas quedan en `BANDA_PISOS` (cristal entre 500 y 940 m del eje y 30–440 m sobre el lago); el centro
-  y la mitad de abajo, libres. Si el sistema solar pasa por ahí, añadir sus esferas a `obstaculos` (`HollowPlan`) para que
-  los vuelos las rodeen. **Para T52:** mientras sigan los cedros, sus copas cruzan alguna esfera alta (los troncos no); los
-  vuelos planeados no rodean árboles (solo esferas y panal). **Para T53:** la rotación usa áreas por id (sin cambios).
+  PX-45 (`s3-recorrido.mjs`: modo `volando`), PX-49 (su última vista, desde el túnel sur), PX-51 y PX-52 (puntos nuevos;
+  PX-52 lanza la roca en el rellano de un piso de esfera), `area-scope.test.ts`, `area-category.test.ts`,
+  `s3-giant-trees.ts` y `arboles-colosales.ts` (sin las raíces a flote).
+- **Con T50 y T52 (fusionados):** las esferas quedan en `BANDA_PISOS` (cristal entre 500 y 940 m del eje y 30–440 m sobre
+  el lago); prueba con `libreDelSistemaSolar` y el disco del agujero negro, y ninguna madera de los cedros de la pared
+  dentro de una esfera (`montana.test.ts`). `MARCO.pisos` sale ya de `BANDA_PISOS` y se borraron las tres reservas de los
+  pisos de los muros; fuera las raíces a flote de los cedros del lago con sus estaciones (`raizFlotante`, `towerRafts`, su
+  dibujo y sus áreas «Raíz de …»; el «Simuladores y control» ya no sale en el alcance de Áreas: solo tenía su raíz). Los
+  vuelos planeados rodean las esferas y el panal (que tapa el disco del agujero negro), no los planetas en órbita ni los
+  cedros de la pared. **Para T53:** la rotación usa áreas por id (sin cambios).
 - **Para Berón:** propuesta para lo que liberan las alfombras: en el borde de cada túnel, una escuela de vuelo (aro de
   práctica y tablón que enseña Volar) o un mirador con el mapa vivo de la nave. ¿Se van también las alfombras de fuera (muelle
   aéreo, andenes de la lanzadera y el parque, la alfombra entre islas)?

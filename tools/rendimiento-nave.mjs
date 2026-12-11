@@ -31,9 +31,10 @@ const VIEWS = [
   // south tunnel's edge, stand where they were seen from.
   { name: "centro", put: [9000, 0, 8900], yaw: [9000, 9000], pitch: 0.15 },
   { name: "borde-tunel", at: "entrenamiento:compuerta-sur:tunel:estacion", yaw: 3.14, pitch: 0.12 },
-  // T37: Ciencias' cedar at half the base's radius (data/montana.ts TREE_SPOTS), from its root at the water; D36 (the
-  // sphere): at 512,5 m (before, 320 m: put [9126, 0, 8742], looking at [9140, 8712]), the same view of it.
-  { name: "arbol", put: [9211, 0, 8570], yaw: [9225, 8539], pitch: 0.55 },
+  // T52 (D44): the cedars are born from the wall; from the lake at the foot of the bee's tree (its long root comes down
+  // the wall at the south-west), up to it and its neighbours. Before (T37–T46), Ciencias' cedar at 512,5 m: put
+  // [9211, 0, 8570], looking at [9225, 8539], pitch 0.55.
+  { name: "arbol", put: [8600, 0, 8300], yaw: [8462, 8139], pitch: 0.6 },
   { name: "piso-muro", at: "campos:piso-1:estacion", yaw: [9000, 9000], pitch: 0.1 },
 ].filter((v) => !only || v.name === only);
 

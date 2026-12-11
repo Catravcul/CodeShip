@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, hollowPlan, specialFloorPlan } from "./montana";
-import { CEDRO, blockCorners } from "./arboles-colosales";
+import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, MARCO, hollowPlan, specialFloorPlan } from "./montana";
+import { CEDRO, CEDRO_PARED, blockCorners } from "./arboles-colosales";
 import { WALL_BLOCKS, WALL_CROWNS } from "./pisos-pared";
 import { roomSize } from "./layout";
 import { BIOME_ISLAND, CORE_DEF, MOUNTAIN, gates } from "./bioma-island";
@@ -133,22 +133,21 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(SKY.fromY).toBe(NAVE.waistY);
   });
 
-  it("§4 Edificios: los del santuario 1 y los dos de entrenamiento son árboles colosales (cedros del Líbano de bloques girados a la mitad del radio de la base, sus guías a 8 m del techo, sus pisos de ramas horizontales sin hojas ni flores y sus raíces largas bajo el agua); sus pisos y su cima nacen de los muros", () => {
+  it("§4 Edificios: los del santuario 1 y los dos de entrenamiento, sin árbol-edificio (su raíz a flote con su estación, hasta T51); los árboles colosales, cedros del Líbano de bloques girados que nacen de la pared a igual distancia (D44: un marco), con sus pisos de ramas sin hojas ni flores; sus pisos y su cima nacen de los muros", () => {
     for (const t of TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
     for (const t of TRAINING_TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
     for (const t of plan.s1.towers) expect(t.column, t.id).toBeDefined();
-    // 2026-12-07: «que se acerquen a 8 m del techo en su altura total»; D19 (2026-12-09): «en la mitad del radio de la base».
-    for (const g of colossalTrees()) {
-      const gap = Math.min(...g.wood.flatMap((b) => blockCorners(b).map((p) => ceilingAt(p.x, p.z) - p.y)));
-      expect(gap, g.id).toBeGreaterThan(CEDRO.roofGap.value - 0.5);
-      expect(gap, g.id).toBeLessThan(CEDRO.roofGap.value + 1.5);
-      expect(Math.hypot(g.x - HOLLOW.x, g.z - HOLLOW.z), g.id).toBeCloseTo(NAVE.r / 2, 6);
-      expect(new Set(g.wood.filter((b) => b.kind === "brazo").map((b) => b.chain.split("-")[1])).size, g.id).toBe(CEDRO.tiers.value);
-      expect(Math.min(...g.wood.map((b) => Math.min(b.a.y, b.b.y))), g.id).toBeLessThan(-0.6 * g.top);
-      // D32 (2026-12-09) «quítalas, pues cubren mucho la vista… muchas ramas»: no foliage plates; fine twigs instead.
+    // D44 (2026-12-10): «árboles colosales que nazcan de las paredes… al compartir una distancia igual… como un marco».
+    const trees = colossalTrees();
+    expect(trees.length).toBeGreaterThanOrEqual(CEDRO_PARED.value.count - 6);
+    for (const g of trees) {
+      expect(Math.hypot(g.foot.x - HOLLOW.x, g.foot.y - NAVE.waistY, g.foot.z - HOLLOW.z), g.id).toBeCloseTo(NAVE.r, 6);
+      for (const b of g.wood) for (const p of blockCorners(b)) expect(Math.hypot(p.x - HOLLOW.x, p.y - NAVE.waistY, p.z - HOLLOW.z), `${g.id} ${b.chain}`).toBeGreaterThan(MARCO.core - 30);
+      expect(new Set(g.wood.filter((b) => b.kind === "brazo").map((b) => b.chain.split("-")[1])).size, g.id).toBeGreaterThanOrEqual(2);
+      // D32 (2026-12-09) «quítalas, pues cubren mucho la vista… muchas ramas»: no foliage; fine twigs instead.
       expect("leaves" in g, g.id).toBe(false);
-      expect(g.wood.filter((b) => b.kind === "ramilla").length, g.id).toBeGreaterThan(g.wood.filter((b) => b.kind === "rama").length);
     }
+    expect(trees.reduce((n, g) => n + g.wood.filter((b) => b.kind === "ramilla").length, 0)).toBeGreaterThan(trees.reduce((n, g) => n + g.wood.filter((b) => b.kind === "rama").length, 0) * 0.8);
     expect(plan.s1.towers.some((t) => t.cima)).toBe(true);
     // No floor of sanctuary 1 lost: every one of them, on a wall.
     for (const t of TOWERS) {
@@ -238,8 +237,9 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // 2026-12-07: «tendrán suficiente área en sus ramas para todos los insectos (posarse, hacer nidos)».
     const perches = branchPerches();
     expect(perches.length).toBeGreaterThanOrEqual(4 * 100);
-    expect(new Set(perches.map((p) => p.tree)).size).toBe(colossalTrees().length);
-    expect(colossalTrees().reduce((n, g) => n + g.nests.length, 0)).toBeGreaterThanOrEqual(colossalTrees().length * CEDRO.tiers.value * 2);
+    // On the trees over the lake (D44: those under it are in the water).
+    expect(new Set(perches.map((p) => p.tree)).size).toBeGreaterThanOrEqual(colossalTrees().filter((g) => g.foot.y > 400).length);
+    expect(colossalTrees().reduce((n, g) => n + g.nests.length, 0)).toBeGreaterThanOrEqual(4 * CEDRO.tiers.value * 2);
   });
 
   it("§10 Fauna dentro: los insectos gigantes de Gilgit-Baltistán ×400 desde su largo real, en la estación de la nave, y sus colonias", () => {

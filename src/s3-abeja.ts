@@ -14,6 +14,9 @@ import type { Chore } from "@modules/chores/domain/chore";
 import { BeePupaView } from "./adapters/three/s3-bee-pupa";
 import { AbejasVivas } from "./adapters/three/s3-abeja";
 import { spellIcon } from "./ui/spell-icons";
+
+/** The middle of her comb's face that she leaves by (its cells' mouths: the south one, towards the gates). */
+const caraDelPanal = (P: { readonly panal: { readonly x: number; readonly caja: { readonly z0: number } } }) => ({ x: P.panal.x, z: P.panal.caja.z0 });
 import { settings } from "./ui/settings-store";
 
 type OpenChallenge = (chore: Chore, beat: (index: number, part: number) => void, done: (ok: boolean) => void) => void;
@@ -53,10 +56,11 @@ export class S3Abeja {
   constructor(hall: THREE.Object3D, ui: HTMLElement, L: S3Layout) {
     this.plan = pupaOfArea(L.areas.find((a) => a.id === PUPA_AREA)!);
     const P = this.plan;
-    // T38 (D20): she rests clinging to the trunk of the colossal tree nearest the middle, never on the ground; she sleeps
-    // on her comb (T25: data/pupa-abeja.ts suenoEnPanal; domain/abeja-miembro.ts troncoDeReposo).
+    // T38 (D20), T52 (D44): she rests clinging, head up, to the long root a cedar of the wall sends down it into the lake
+    // (the wall's bark nearest her comb's face), never on the ground; she sleeps on her comb (T25: data/pupa-abeja.ts
+    // suenoEnPanal; domain/abeja-miembro.ts troncoDeReposo).
     let tronco: PosaderoVertical | undefined | null = null;
-    const suTronco = () => (tronco === null ? (tronco = troncoDeReposo(colossalTrees(), P, P.galleryY, P.cell.beeLength)) : tronco);
+    const suTronco = () => (tronco === null ? (tronco = troncoDeReposo(colossalTrees(), caraDelPanal(P), P.galleryY, P.cell.beeLength)) : tronco);
     // T35 (no island, D18): born, she flies out of her cell, round her comb, to that trunk (T25).
     this.cellView = new BeePupaView(this.plan, () => {
       const t = suTronco();
@@ -133,9 +137,9 @@ export class S3Abeja {
     if (beeLanded(before, this.k)) {
       const n = this.abejas.length + 1;
       this.abejas = [...this.abejas, { n, nacido: days }];
-      const t = troncoDeReposo(colossalTrees(), this.plan, this.plan.galleryY, this.plan.cell.beeLength);
+      const t = troncoDeReposo(colossalTrees(), caraDelPanal(this.plan), this.plan.galleryY, this.plan.cell.beeLength);
       if (t) this.jornada.colocar(n, poseEnPosadero(t));
-      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ha salido de su celda del panal y ha volado a agarrarse al tronco de un cedro. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos del santuario 3, y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana, alta como los maestros`, 9);
+      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ha salido de su celda del panal y ha volado a agarrarse a la raíz de un cedro de la pared. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos del santuario 3, y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana, alta como los maestros`, 9);
     }
     const t = performance.now() / 1000;
     const look = this.cellView.update(this.k, t);

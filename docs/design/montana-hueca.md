@@ -44,6 +44,10 @@
 > de abajo. Los pisos nacen de su pared, centrados en el medio de cada lado; las compuertas, juntas en el sur; los cedros, a
 > la mitad del radio del ecuador (512,5 m). Ver «La esfera».
 
+> **v10 (2026-12-10, D44; T52)**: **los árboles colosales nacen de la pared**: fuera los siete cedros de pie en el lago;
+> 20 cedros nacen de la pared de la esfera, repartidos a igual distancia (una red de Fibonacci), y crecen hacia dentro
+> como un marco, lejos del centro (el agujero negro, el sistema solar y las esferas-piso). Ver «Árboles colosales».
+
 > «Los edificios de sanctuary3 no veo que se parezcan a los de coldsanctuary1… tomar los de sanctuary1 y migrarlos tal
 > cual dentro de la montaña, y luego… agregar los pisos especiales de sanctuary3… los de entrenamiento para ser
 > astronauta… el interior baja más del nivel del mar, como si se hubiera excavado… más ancho para que exista mayor
@@ -237,13 +241,13 @@ inventario §3; en vivo, PX-51.
   planetas pasan por el aire y bajo el agua (lo colorido bajo el agua de D31, a ratos). Todo queda a menos de **495 m del
   eje** (`LIBRE_DEL_EJE_M`; prueba): **las esferas-piso de T51** están en una banda de 540 a 930 m del eje y de 35 a 430 m
   de altura, y no se cruzan nunca (`libreDelSistemaSolar(p, r)` para quien construya alrededor, T51 y T52). Ni toca el
-  disco del agujero negro ni el panal (prueba). Hasta que T52 quite los cedros (a 512,5 m), el sistema solar pasa entre
-  sus raíces y sus ramas.
+  disco del agujero negro ni el panal (prueba). Los árboles de la pared (T52) guardan libres 790 m alrededor del centro
+  (`MARCO.core`): no se cruzan.
 - **Coste** (ver [rendimiento-nave.md](rendimiento-nave.md) §T50): el centro entero, ≤ 36 llamadas y ≤ 52 000 triángulos
   en la vista; las estatuas, una geometría por esfera; sin texturas grandes (los murales usaban un atlas de 3072 × 1536 y
   se dibujaban al cargar). El reloj del centro corre solo dentro de la nave.
 
-![D43 (T50): Sagitario A* en el centro, bajo el panal, y el sistema solar en sus esferas con sus órbitas de hilo (cámara libre a 120 m de alto desde el sur; sin los cedros, que quita T52)](../screenshots/s3t50-centro-galactico.png)
+![D43 (T50): Sagitario A* en el centro, bajo el panal, y el sistema solar en sus esferas con sus órbitas de hilo (cámara libre a 120 m de alto desde el sur; detrás, los árboles de la pared de T52)](../screenshots/s3t50-centro-galactico.png)
 ![D48 (T50): Júpiter de cerca: las doce escenas de Egipto como estatuas pintadas en las dos caras de su suelo; detrás, Saturno con sus anillos](../screenshots/s3t50-jupiter-estatuas.png)
 ![D48 (T50): el Sol con las historias de Jesús como grupos de estatuas (de frente, Betesda: Jesús, el de la camilla, el ciego y el niño; el sicómoro de Zaqueo; en la otra cara, cabeza abajo, las otras historias)](../screenshots/s3t50-sol-historias.png)
 
@@ -533,53 +537,63 @@ El hielo al pie de cada tronco (`<torre>:tronco` en el santuario 1) y su cubiert
 raíz en el lago, `entrenamiento:<torre>:pie` («Raíz de …»), y así lo dice el cartel (`montana.test.ts`). Los servicios del campus (Clínica, Laboratorio…) llevan
 a su piso del santuario 1, y el cartel dice el nombre de ese piso (Hospital, Laboratorios…); la residencia está en el muro norte.
 
-**Árboles colosales: cedros del Líbano** (T37, D19 y D24, Berón 2026-12-09: «buscaba árboles con ramas muy grandes y
-horizontales para que den la impresión de que dibujan las nubes del cielo… los insectos gigantes posados sobre las
-ramas… ¿a menos que quitemos hojas y flores?… ¿quizás deberían ser negros? ¿plateados? Y con largas raíces que parezcan
-más bien árboles invertidos… en la mitad del radio de la base»; D24: «el cedro»; antes, del 2026-12-07 al 2026-12-09,
-glicinias de racimos rosas, [../research/glicinia.md](../research/glicinia.md)). Los siete árboles (los cinco del
-santuario 1 y los dos del entrenamiento, `TRAINING_TOWERS`) son **árboles, no edificios** (`FloorPlacer.bare` en
-`buildTowers`).
+**Árboles colosales: cedros del Líbano que nacen de la pared** (T52, D44, Berón 2026-12-10: «retira los árboles
+colosales verticales; vamos a poner árboles colosales que nazcan de las paredes, de modo que cubran todas las paredes al
+compartir una distancia igual… el problema que tengo es que los árboles ganan demasiado protagonismo y no son tan
+geniales como los murales; ahora que nacerán en las paredes imagino que quedarán más como un marco o borde, dejando el
+protagonismo sobre el sistema solar, las esferas-piso y el agujero negro»). Antes (T37–T46, D19, D24: «el cedro»; D32:
+sin hojas), siete cedros de pie en el lago, uno por edificio, a la mitad del radio del ecuador (512,5 m) y de ~823 m de
+alto; antes aún, glicinias de racimos rosas ([../research/glicinia.md](../research/glicinia.md)).
 
-- **Dónde**: a la **mitad del radio del ecuador** (`TREE_RADIUS_M`: con la esfera, D36, **512,5 m** del centro; en el
-  rombo, 320 m, la mitad del de su base; antes, 370–445 m), cada uno en su rumbo (`TREE_SPOTS`, en el orden de antes) y
-  con un hueco al sur: las líneas de las tres compuertas al centro a 90 m (el panal de T25) no tocan ningún tronco ni rama
-  (`montana.test.ts`). Su altura llega a ~823 m (antes ~604): sus bloques, ramas y ramillas se alargan en proporción
-  (`CEDRO.blocks`, D36), así que cuestan lo mismo. Las copas empiezan por encima de esa línea y del paso de las alfombras
-  (170 m).
-- **La forma, la del cedro real** (`data/arboles-colosales.ts` `CEDRO`, con fuentes: Wikipedia «Cedrus libani», tras
-  Farjon 2010): tronco columnar y macizo (2,5 m por 40 m del real: 6,25 % de la altura), acampanado a ras del agua, que
-  a media altura se abre en **tres guías erguidas** (los viejos a cielo abierto); **cinco pisos de brazos horizontales**
-  (cinco por piso, girados de piso a piso), planos tras su primer tramo (≤ 12°), con sus ramas en el mismo plano; **copa
-  tabular** de adulto: el piso de arriba casi tan ancho como el de abajo hacia el centro, donde el techo lo deja; las
-  guías llegan a **8 m del techo**. Bloques de distintos tamaños, cada uno girado (como el `CubeTree.cs` de Cold
-  Sanctuary).
-- **Sin hojas ni flores, desnudos** (D32, T43; Berón 2026-12-09: «parece que los árboles tienen hojas, quítalas, pues
-  cubren mucho la vista; debemos ser capaces de ver árboles con muchas ramas y a la vez que dejen espacio para ver a
-  través de ellos»): fuera las placas planas del follaje de T37 (una por rama, plateadas). En su lugar, las **ramas de
-  segundo orden** del cedro real, densas y en un plano horizontal: cada rama (ahora un solo bloque) lleva **dos ramillas**
-  finas (0,7 m) a ~50° hacia delante, alternas (`CEDRO.twigs`), y los brazos van en bloques algo más largos. Desde abajo,
-  la madera de la copa tapa ~37 % de su planta (con las placas, ~76 %): se ve el cielo y los murales entre las ramas.
-- **Color: madera negra con reflejos plateados** (`s3-giant-trees.ts` `WOOD_SHADES`): la corteza real es gris oscura a
-  pardo negruzca; cada cara de un bloque toma su tono de hacia dónde mira (arriba, plata; a los lados, la corteza
-  oscura; debajo, casi negro), en Lambert, sin reflejos calculados. Se probó todo plateado (en vivo, T37): se fundía en
-  una masa gris y se perdían los pisos; el negro se recorta sobre el espacio y los murales.
-- **Raíces: un árbol invertido** (`CEDRO.roots`): bajo el agua transparente, la raíz principal baja hasta ~0,75 de la
-  altura (−400 a −460 m) y de ella salen **cuatro pisos de raíces largas y horizontales** (cinco por piso, con raíces
-  laterales), el espejo aproximado de la copa, sin pasar de las caras de abajo. Ficción (D19).
-- **Lo que cuelga de cada árbol**: sus sólidos (el tronco y la raíz principal, también bajo el agua: se nada
-  alrededor), su **estación del pie** sobre una raíz a ras del agua («Raíz de …», `entrenamiento:<torre>:pie`), con la que
-  se vuela a cualquier estación (los pisos del muro de su edificio la tienen enlazada: las alfombras siguen llegando a
-  sus puestos), y las **perchas** y nidos: cada brazo ancho y plano da una percha cada 8 m donde no pasa una rama o
-  ramilla por encima (`CEDRO.perch`, ~2 300 en los siete desde T43; `plantas-nave.ts` `branchPerches`, `branchPerchOf`,
-  `nestSites`): los maestros viven **en las ramas** de los cedros (cada uno hacia su lado de la nave: `perchasDe`):
-  duermen, comen, entrenan, hacen el yoga y descansan en ellas, y las sociales duermen en nidos bajo los brazos. Los pisos y la cima siguen en los muros (no dependen del sitio del árbol).
-- **La abeja** (T38, D20) reposa agarrada al tronco del cedro más cercano al centro (`troncoDeReposo` en
-  `src/s3-abeja.ts`, sin cambios: usa `split` y `trunkWidth` del cedro), a ras del agua, cabeza arriba.
-- **Coste** ([rendimiento-nave.md](rendimiento-nave.md) §T43): ~8 400 triángulos por árbol (las ramillas sin sus dos
-  tapas) y una llamada de dibujo: los siete, 58 600 triángulos y 7 llamadas (con las placas de T37, 66 800 y 14; antes,
-  las glicinias, 333 000–493 000 y 15–22).
+- **Dónde: a igual distancia por toda la pared** (`data/arboles-colosales.ts` `CEDRO_PARED`, `fibonacciDirs`): 24 pies
+  en una **red de Fibonacci** sobre la esfera (cada uno en medio de la misma área, 4πR²/24 ≈ 550 000 m²; su vecino más
+  cercano a **657–712 m** por la pared, media 696 m: `wallSpacing`), girada 40° para que ningún pie caiga en las
+  compuertas. **Crecen 20**: no crece donde la nave guarda sitio (`MARCO` en `data/montana.ts`, `marcoLibre`): los dos
+  del polo de abajo (el agujero negro y el sistema solar de T50, a menos de ~520 m del eje bajo 35 m de altura) y dos de
+  la banda de las esferas-piso de T51 (a 35–430 m de altura no se acercan a menos de 945 m del eje: arriba de ~300 m la
+  pared no deja hondura). Cada uno crece en **su parte de la pared** (más cerca de su pie que del de ningún otro, con
+  8 m de hueco): se reparten la pared como celdas.
+- **Un marco** (`MARCO`): ninguna madera a menos de **790 m del centro** (`core`: el centro es del agujero negro, las
+  estatuas y las esferas-piso); a 35–430 m de altura, ninguna a menos de 945 m del eje (allí los cedros son espalderas
+  pegadas a la pared, detrás de las esferas-piso); bajo 35 m, ninguna a menos de 520 m del eje; ninguna en la vista de
+  las compuertas al panal (al sur, ±18° y hasta 230 m: `montana.test.ts` traza las líneas de las tres compuertas al
+  centro a 90 m contra toda la madera) ni, **hasta que T51 los pase a sus esferas**, delante de los pisos nacidos de los
+  muros norte, este y oeste (±20°, hasta 210 m: `MARCO.reservas`, que T51 puede borrar). Llegan como mucho 230 m hacia
+  dentro (`reachIn`).
+- **La forma, la del cedro con la pared por suelo** (D24, D32): tronco columnar y macizo, **acampanado donde nace** de la
+  pared (su eje a menos de 10° de la normal), que a 0,4 de su hondura se abre en **tres guías erguidas**; **tres pisos de
+  brazos (cuatro por piso) paralelos a la pared**, sobre esferas concéntricas a la nave (en el techo, horizontales: las
+  ramas horizontales del cedro); cada brazo con sus ramas en su plano, una cada 44–60 m, y **una ramilla fina** en cada
+  rama (sin hojas ni flores: se ve a través; desde el centro, la copa tapa menos de una quinta parte de la pared detrás de
+  ella, prueba). Raíces medio hundidas en la roca alrededor del pie. Bloques girados (como el `CubeTree.cs` de Cold
+  Sanctuary), el doble de largos que los de T37. Sus fuentes, las de `CEDRO` (Wikipedia, «Cedrus libani», tras Farjon
+  2010).
+- **Color: madera negra con reflejos plateados** (sin cambios, `s3-giant-trees.ts` `WOOD_SHADES`): cada cara toma su tono
+  de hacia dónde mira. En la pared queda mejor que antes: los del techo, vistos desde abajo, son **encaje negro** sobre la
+  Vía Láctea; los de bajo el agua, vistos desde arriba, enseñan la plata de sus caras de arriba. Se pensó en plata para
+  todo (más «marco»), pero ya se probó en T37 y se funde en una masa gris; el negro se recorta y no compite con los
+  murales (capturas abajo).
+- **Lo que cuelga de ellos**: las **perchas** de los maestros (donde descansan en forma de insecto, D46): lo de arriba de
+  cada brazo de ≥ 2,4 m de ancho y ≤ 35° de pendiente, sobre el lago y el paso de las alfombras (> 190 m), sin madera en
+  sus 14 m de encima (`plantas-nave.ts` `branchPerches`, ~1 470; los nidos de las sociales bajo los brazos gruesos,
+  ~70). Los maestros duermen en los cedros del techo, a 740–930 m. Los **sólidos**: los bloques de tronco y guías bajo
+  190 m (se nada y se vuela alrededor). **La abeja** (T38, D20): el cedro con pie sobre 290 m más cerca de los rumbos
+  −122° o −58° (el sur, libre de esferas-piso y fuera de la vista de las compuertas) lleva **su raíz larga por la pared
+  hasta el lago** (`LakeRoot`): baja por la pared hasta 250 m y por su meridiano hasta dentro del agua; en ella reposa la
+  abeja agarrada, cabeza arriba, de cara a la nave (`reposo`; `troncoDeReposo` en `domain/abeja-miembro.ts`: la corteza
+  de pared más cercana a la cara sur de su panal). Hoy es `pared-4`, al suroeste (−122°); alrededor de su raíz, bajo
+  260 m, ninguna copa (su vuelo desde el panal: `pupa-abeja.test.ts`, siempre bajando y lejos de las ramas).
+- **Las raíces a flote** (hasta T51): cada edificio del santuario 1 y del entrenamiento ya no tiene árbol; en el sitio de
+  su cedro (`TREE_SPOTS`, 512,5 m) queda su estación del pie sobre una raíz a flote («Raíz de …»,
+  `arboles-colosales.ts` `raizFlotante`, `montana.ts` `towerRafts`), para no romper las rutas de las alfombras hasta que
+  D42 las quite. Para las alfombras es una columna hasta el techo (no rodean nada: no hay sólidos).
+- **Coste** ([rendimiento-nave.md](rendimiento-nave.md) §T52): los 20, con las raíces a flote, **~36 600 triángulos y 6
+  llamadas de dibujo** (una malla por cara hacia la que mira el pie: arriba, abajo y los cuatro lados), contra 58 600 y 7
+  de los siete cedros del lago.
 
+![D44 (T52): desde el borde del túnel sur, los cedros de la pared hacen un marco negro sobre la Vía Láctea; el panal, libre](../screenshots/s3t52-marco-entrada.png) ![La mantis y la cucaracha maestras duermen en los brazos de un cedro del techo](../screenshots/s3t52-maestro-rama.png) ![Bajo el agua clara: los cedros de la mitad de abajo y los murales del sistema solar](../screenshots/s3t52-bajo-el-agua.png)
+
+Antes (T37–T46):
 ![Un cedro sin hojas (D32): muchas ramas, y se ve a través](../screenshots/s3t43-cedro-sin-hojas.png) ![Un cedro entero y sus raíces bajo el agua transparente](../screenshots/s3t37-cedro-raices.png) ![La mantis maestra posada en un brazo de un cedro](../screenshots/s3t37-maestro-rama.png) ![Desde la compuerta sur hacia el centro](../screenshots/s3t37-entrada.png)
 
 **Los pisos nacen de la pared** (`data/pisos-pared.ts`; regla E2 en el santuario 3): `buildTowers` acepta un colocador

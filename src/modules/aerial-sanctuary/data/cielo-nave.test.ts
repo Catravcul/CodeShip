@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { HOLLOW, NAVE } from "./montana";
 import { sistemaSolarEn } from "./centro-galactico";
-import { DOME, GALAXY_ON_SKY, MILKY, SGR_A, SKY, domePoint, galaxyDome, milkyWay } from "./cielo-nave";
-import { sphereDir, spherePoint } from "./esfera";
+import { DOME, GALAXY_ON_SKY, MILKY, SGR_A, SKY, domePoint, domePointAbajo, galaxyDome, milkyWay } from "./cielo-nave";
+import { ESFERA, sphereDir, spherePoint } from "./esfera";
 
 const dist = (a: { x: number; y: number }, b: { x: number; y: number } = { x: 0, y: 0 }) => Math.hypot(a.x - b.x, a.y - b.y);
 /** The direction from the island of a point of the chart. */
@@ -25,10 +25,10 @@ describe("Toda la nave es el espacio: un solo cielo del pie de los muros al vér
     expect(len(apex)).toBeLessThan(1e-9);
     // x towards the east, y towards the north (seen from under it, north up, the east is on the right).
     const at = (t: number, f: number) => domePoint(spherePoint(sphereDir(t, f)));
-    expect(at(70, 90).y).toBeGreaterThan(0.8);
-    expect(at(70, 270).y).toBeLessThan(-0.8);
-    expect(at(70, 0).x).toBeGreaterThan(0.8);
-    expect(at(70, 180).x).toBeLessThan(-0.8);
+    expect(at(80, 90).y).toBeGreaterThan(0.8);
+    expect(at(80, 280).y).toBeLessThan(-0.8);
+    expect(at(80, 0).x).toBeGreaterThan(0.8);
+    expect(at(80, 180).x).toBeLessThan(-0.8);
     // On the sphere the chart is exact: its radius is the angle from the pole over thetaMaxDeg, never folded.
     for (const f of [0, 45, 133, 270])
       for (let t = 5; t <= 90; t += 5) expect(len(at(t, f))).toBeCloseTo(t / DOME.thetaMaxDeg, 9);
@@ -40,10 +40,10 @@ describe("Toda la nave es el espacio: un solo cielo del pie de los muros al vér
     expect(len(galaxyDome(m.sgrA))).toBeLessThan(1e-9);
     expect(SGR_A).toMatchObject({ x: HOLLOW.x, y: NAVE.apexY, z: HOLLOW.z });
     expect(len(domePoint(SGR_A))).toBeLessThan(1e-9);
-    // Its rim on the faces, inside the chart (not faded into the walls' dark), all round.
+    // D63 (T59): its rim nearly at the equator, inside the chart, all round.
     expect(len(galaxyDome({ x: MILKY.diameterLy / 2, y: 0 })) * DOME.thetaMaxDeg).toBeCloseTo(GALAXY_ON_SKY.rimDeg, 6);
-    expect(GALAXY_ON_SKY.rimDeg).toBeGreaterThan(55);
-    expect(GALAXY_ON_SKY.rimDeg).toBeLessThan(72);
+    expect(GALAXY_ON_SKY.rimDeg).toBeGreaterThan(82);
+    expect(GALAXY_ON_SKY.rimDeg).toBeLessThan(DOME.thetaMaxDeg);
     // The Sun's place, 27 000 ly out, towards the north face (in front of whoever comes in by the south gates).
     const sun = galaxyDome(m.sun);
     expect(sun.y).toBeGreaterThan(Math.abs(sun.x));
@@ -84,5 +84,26 @@ describe("La Vía Láctea y Sagitario A*", () => {
     expect(along("sagitario").some((r) => r < dist(m.sun))).toBe(true);
     const orion = m.arms.find((a) => a.id === "orion")!;
     expect(Math.min(...orion.pts.map((p) => dist(p, m.sun)))).toBeLessThan(600);
+  });
+
+  it("D63: la Vía Láctea envuelve la esfera entera: la de abajo es su espejo por el plano del lago (la galaxia vista desde su polo sur) y las dos se unen en el ecuador", () => {
+    expect(DOME.thetaMaxDeg).toBe(90);
+    const len = (p: { x: number; y: number }) => Math.hypot(p.x, p.y);
+    const C = ESFERA.centre;
+    for (const f of [0, 37, 90, 151, 222, 300]) {
+      const a = (f * Math.PI) / 180;
+      // On the equator both charts give the same point (no seam), at the chart's rim.
+      const eq = { x: C.x + Math.cos(a) * ESFERA.r, y: C.y, z: C.z + Math.sin(a) * ESFERA.r };
+      expect(domePointAbajo(eq).x).toBeCloseTo(domePoint(eq).x, 9);
+      expect(domePointAbajo(eq).y).toBeCloseTo(domePoint(eq).y, 9);
+      expect(len(domePoint(eq))).toBeCloseTo(1, 9);
+      // Under the lake, the mirror of the point over it.
+      const up = spherePoint(sphereDir(40, f));
+      const down = { x: up.x, y: 2 * C.y - up.y, z: up.z };
+      expect(domePointAbajo(down).x).toBeCloseTo(domePoint(up).x, 9);
+      expect(domePointAbajo(down).y).toBeCloseTo(domePoint(up).y, 9);
+    }
+    // Its lower pole, the galaxy's middle seen from the other side.
+    expect(len(domePointAbajo({ x: C.x, y: C.y - ESFERA.r, z: C.z }))).toBeLessThan(1e-9);
   });
 });

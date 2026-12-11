@@ -3,8 +3,8 @@ import { CULTURES, EGYPT_GODS, GARDINER, GLYPH_PHRASES, MURAL_FRAME, MURAL_PLANE
 
 const kinds = Object.keys(CULTURES) as ArtKind[];
 
-/** D2, D15, D31 and, since D43 (T50), statues: the planets keep their cultures and the Sun its stories (data/estatuas.ts, data/centro-galactico.ts). */
-describe("los murales, ahora estatuas en esferas (D43, D48): cada planeta con su cultura y el Sol con sus historias", () => {
+/** D2, D15, D31; D43 (T50) in spheres; D57 (T58) as on the wall, in relief: the planets keep their cultures and the Sun its stories. */
+describe("los murales, en relieve en sus esferas (D43, D57): cada planeta con su cultura y el Sol con sus historias", () => {
   it("los ocho planetas en su orden, con su diámetro real", () => {
     expect(MURAL_PLANETS.map((p) => p.id)).toEqual(["mercurio", "venus", "tierra", "marte", "jupiter", "saturno", "urano", "neptuno"]);
   });
@@ -32,7 +32,7 @@ describe("los murales, ahora estatuas en esferas (D43, D48): cada planeta con su
     expect(SANCTUARY_GOAL).toMatch(/protejan y cuiden y nutran/);
   });
 
-  it("D31: un mismo color neutro (el del suelo de piedra de las estatuas desde T50), sin el color propio de cada planeta ni la fotosfera del Sol", () => {
+  it("D31: un mismo color neutro (el del marco de piedra de cada mural), sin el color propio de cada planeta ni la fotosfera del Sol", () => {
     for (const p of MURAL_PLANETS) expect("colour" in p, p.id).toBe(false);
     expect("colour" in SUN_MURAL).toBe(false);
     // Neutral: hardly any hue (its channels within a few points of each other).
@@ -54,6 +54,11 @@ describe("los murales, ahora estatuas en esferas (D43, D48): cada planeta con su
     // Each planet's colour and real diameter (NASA).
     for (const p of MURAL_PLANETS) expect(p.diameter, p.id).toBeGreaterThan(0.3);
     expect(MURAL_PLANET_SOURCE).toMatch(/NASA/);
+  });
+
+  it("D57: la composición del mural de la pared (T36–T42): Júpiter, Venus, la Tierra y Marte con dos escenas por banda; Saturno con sus anillos pintados", () => {
+    expect(MURAL_PLANETS.filter((p) => p.perBand === 2).map((p) => p.id)).toEqual(["venus", "tierra", "marte", "jupiter"]);
+    expect(MURAL_PLANETS.filter((p) => p.ring).map((p) => [p.id, p.ring])).toEqual([["saturno", 1.45]]);
   });
 });
 

@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { GATE_TUNNEL, HOLLOW, NAVE, gateAlongWall } from "@modules/aerial-sanctuary/data/montana";
 import { GATE_H_M, GATE_HALF_M, gates } from "@modules/aerial-sanctuary/data/bioma-island";
-import { DOME, DOME_PER_LY, MILKY, SGR_A, domePoint, galaxyDome, milkyWay, type ChartPoint } from "@modules/aerial-sanctuary/data/cielo-nave";
+import { DOME, DOME_PER_LY, MILKY, SGR_A, domePoint, domePointAbajo, galaxyDome, milkyWay, type ChartPoint } from "@modules/aerial-sanctuary/data/cielo-nave";
 import { spherePoint } from "@modules/aerial-sanctuary/data/esfera";
 import { sphereSurface, type SphereGap } from "./s3-esfera";
 import { hallHit } from "@modules/aerial-sanctuary/data/muros-nave";
@@ -12,7 +12,7 @@ import { CONSTELLATIONS, CONSTELLATION_PULL_M, SKY_STARS, apexWorld, constellati
  * from the lake's surface to the apex (buildSky): the Milky Way as a map round where Sagittarius A* is on it, at the
  * apex, with the constellations round it (buildConstellations), on one canvas, the stars as points; a background (D43:
  * the black hole itself, in 3D, is in the sphere's middle with the solar system round it: s3-centro-galactico.ts). The
- * murals that were here (T24–T46) are statues in glass spheres since T50 (D43, D48: s3-estatuas.ts).
+ * murals that were here (T24–T46) are in glass spheres since T50 (D43), in relief since T58 (D57: s3-murales-relieve.ts).
  */
 
 type G = CanvasRenderingContext2D;
@@ -141,17 +141,18 @@ function armSamples(pts: readonly ChartPoint[], step: number): ChartPoint[] {
 /** How wide an arm is drawn, ly (ours: the major arms ~3000 ly of stars, the minor ones narrower). */
 const armWidth = (id: string, major: boolean) => (major ? 3000 : id === "orion" ? 1300 : 2200);
 
-/** Past this radius the chart fades to the dark of space (the walls' low part). */
-const CHART_FADE = 0.88;
+/** Past this radius the chart fades to the dark of space (D63: only its last rim, at the equator, where its mirror meets it). */
+const CHART_FADE = 0.985;
 
 /**
  * The Milky Way face on over the whole sky's chart (x east, y north; its middle the apex, where Sagittarius A* is since
  * D31: galaxyDome): the disc's glow, the arms of stars with their dust lanes on their inner side, pink nebulae and blue
  * clusters, the bar and the bulge, the globular clusters of the halo, the field stars; Sagittarius A* in the middle as
  * the EHT saw it, the constellations' names round it (their lines and stars are drawn in front: buildThreads), and the
- * Sun's place on the north face. Towards the chart's edge it fades into the dark (the walls' low part). Drawn once.
+ * Sun's place on the north face. Towards the chart's edge it fades into the dark (the equator). Drawn once. With no
+ * `rotulos`, neither words nor the Sun's place (the lower half's, D63: the galaxy seen from its other side, a mirror).
  */
-function drawGalaxy(g: G) {
+function drawGalaxy(g: G, rotulos = true) {
   const S = DOME_PX;
   const C = S / 2;
   const m = milkyWay();
@@ -240,6 +241,10 @@ function drawGalaxy(g: G) {
     disc(g, x, y, 0.9, "rgba(255,245,220,0.95)");
   }
   g.globalCompositeOperation = "source-over";
+  if (!rotulos) {
+    fadeEdge(g);
+    return;
+  }
   // Where Sagittarius A* is on the map (D31): the bulge's glow only; the black hole itself, in 3D, is in the sphere's
   // middle since D43 (T50: s3-centro-galactico.ts), so the EHT's ring painted here until then is gone.
   // Words, each turned to be read from the south gates (where everyone comes in; T24 turned them to the island, gone
@@ -305,7 +310,13 @@ function drawGalaxy(g: G) {
     if (a.id === "orion") continue;
     word(`Brazo de ${a.name}`, spot(a.pts.map(galaxyDome)), a.major ? 24 : 20, a.major ? "#dfe6ff" : "#f0d4e4");
   }
-  // The chart's edge fades into the dark of space (the walls' low part: past it, uv is held at its rim).
+  fadeEdge(g);
+}
+
+/** The chart's edge fades into the dark of space (its last rim: past it, uv is held at it). */
+function fadeEdge(g: G) {
+  const S = DOME_PX;
+  const C = S / 2;
   const fade = g.createRadialGradient(C, C, CHART_FADE * C, C, C, C);
   fade.addColorStop(0, "rgba(2,4,12,0)");
   fade.addColorStop(1, "rgba(2,4,12,1)");
@@ -345,6 +356,19 @@ export function skySurface(): THREE.BufferGeometry {
     },
     gateGaps(),
   );
+}
+
+/**
+ * The lower half's sky (D63, T59): the same galaxy seen from its other side, a mirror of the upper chart through the
+ * lake's plane (data/cielo-nave.ts domePointAbajo): the two meet on the equator. Before, a night of nebulae (s3-esfera.ts).
+ */
+export function lowerSkySurface(): THREE.BufferGeometry {
+  return sphereSurface(false, (p) => {
+    const d = domePointAbajo(p);
+    const r = Math.hypot(d.x, d.y);
+    const k = r > 0.995 ? 0.995 / r : 1;
+    return { u: (1 + d.x * k) / 2, v: (1 + d.y * k) / 2 };
+  });
 }
 
 /** Where the sky is seen from the island in a direction of its chart (|c| ≤ 1): the hall's surface there, a little in front. */
@@ -441,6 +465,19 @@ export function buildSky(): THREE.Group | null {
   const surface = new THREE.Mesh(skySurface(), new THREE.MeshBasicMaterial({ map: gt, side: THREE.DoubleSide, fog: false }));
   surface.name = "nave-cielo-via-lactea";
   group.add(surface);
+  // D63: the lower half, the same galaxy from its other side (its own canvas, without words: they would read mirrored).
+  const lc = document.createElement("canvas");
+  lc.width = lc.height = DOME_PX;
+  const lg = lc.getContext("2d");
+  if (lg) {
+    drawGalaxy(lg, false);
+    const lt = new THREE.CanvasTexture(lc);
+    lt.colorSpace = THREE.SRGBColorSpace;
+    lt.anisotropy = 4;
+    const lower = new THREE.Mesh(lowerSkySurface(), new THREE.MeshBasicMaterial({ map: lt, side: THREE.DoubleSide, fog: false }));
+    lower.name = "nave-cielo-via-lactea-abajo";
+    group.add(lower);
+  }
   // The stars first of all that is added (T36): the threads go over them, the lake's water after.
   for (const p of buildStars(12000, 900, 9000, 600)) {
     p.renderOrder = -3;

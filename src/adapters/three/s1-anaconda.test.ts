@@ -88,7 +88,7 @@ describe("la anaconda en la escena (T40)", () => {
     const cab = new THREE.Box3().setFromPoints(vertices(a.figura.root));
     expect(cab.max.y).toBeGreaterThan(WATER_Y + LOMO);
     expect(cab.max.y - WATER_Y).toBeLessThan(0.2 * (cab.max.y - cab.min.y));
-    const p = a.lomoAhora[600]!;
+    const p = a.lomoAhora[Math.floor(a.lomoAhora.length / 2)]!;
     const pisos = a.pisos(p.x, p.z);
     expect(pisos.length).toBeGreaterThan(5);
     for (const f of pisos) expect(f.y).toBeCloseTo(WATER_Y + LOMO, 3);
@@ -104,10 +104,10 @@ describe("la anaconda en la escena (T40)", () => {
     corre(a, 19, 5);
     const R = RECORRIDO_ANACONDA;
     const lomo = a.lomoAhora;
-    // On her circle, round the trees, her head and her tail far apart (more than a quarter of the circle between them).
+    // On her circle, round the trees, stretched along it (her head and tail her length apart: she never bites her tail).
     for (const p of lomo) expect(Math.abs(Math.hypot(p.x - R.x, p.z - R.z) - R.r)).toBeLessThan(1);
     const cola = lomo[lomo.length - 1]!;
-    expect(Math.hypot(a.cabeza.x - cola.x, a.cabeza.z - cola.z)).toBeGreaterThan(R.r * 1.4);
+    expect(Math.hypot(a.cabeza.x - cola.x, a.cabeza.z - cola.z)).toBeGreaterThan(0.9 * a.tam.largo);
     const lejos = (q: AnacondaVista) => {
       for (const p of q.lomoAhora) for (const t of TOWERS) expect(Math.hypot(p.x - t.x, p.z - t.z), t.id).toBeGreaterThan(60);
     };

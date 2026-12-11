@@ -12,6 +12,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   los catálogos y «Volver» ocupan los casilleros. Lo que dicen los maestros del 2 y el 3 (D84), en la esquina sin fondo. [cinematicas.md](docs/design/cinematicas.md),
   [menu-arbol.md](docs/design/menu-arbol.md)
 
+- **El cerdo y la anaconda a la misma escala (T71, D85)**: ×60 los dos; el cerdo adulto (96 m) cabe en el globo y su
+  robledal en la isla, y la anaconda pasa de 3,6 km a 276 m. [cerdo-gigante.md](docs/design/cerdo-gigante.md)
 - **El sistema solar gigante en el centro, los murales como estatuas y los pisos dentro del Sol (T68, D77–D79)**: el
   agujero negro baja al polo de abajo, opuesto a la Vía Láctea; el Sol (340 m) queda quieto en el centro de la nave y los
   planetas lo orbitan hasta 985 m. Cada esfera recrea su mural como estatuas en terrazas, con cada personaje en su sitio

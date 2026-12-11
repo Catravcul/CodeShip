@@ -162,115 +162,61 @@ export const INSECT_ROUTINES: Readonly<Record<string, Routine>> = {
   },
 };
 
-/** The mountain's real animals outside, at real size (data/bioma-real.ts): its metres are the mountain's. */
+/** The island's real animals outside (data/bioma-real.ts, Galápagos since T81): its metres are the island's. */
 export const REAL_ROUTINES: Readonly<Record<string, Routine>> = {
-  ibice: {
-    how: "trepa", hop: [15, 40], range: 120, herd: true,
-    day: [b("pastar", "suelo", "pace pasto y juncias en la ladera", [20, 40], 5, { go: "sube la ladera con el rebaño" }), b("descansar", "roca", "rumia tumbado en una repisa del cantil", [20, 40], 2, { go: "cruza la pared de repisa en repisa" })],
-    night: b("descansar", "roca", "duerme en una repisa del cantil", [60, 120], 1, { go: "sube al cantil para la noche" }),
-    source: `${W("Siberian ibex")} (pastan en rebaños por las laderas; descansan y duermen en los cantiles, a salvo)`,
+  tortuga: {
+    how: "anda", hop: [6, 18], range: 50,
+    day: [b("pastar", "suelo", "pace hierba y juncias en los pastos", [25, 45], 4, { go: "camina despacio hacia otra hierba" }), b("descansar", "suelo", "se baña en una poza de barro", [25, 45], 2, { go: "camina despacio a una poza" }), b("comer", "suelo", "come una penca de Opuntia caída", [15, 25], 1, { go: "camina despacio" })],
+    night: b("descansar", "suelo", "duerme metida en el caparazón, medio hundida en el barro", [60, 120], 1),
+    source: `${W("Galápagos tortoise")} (pasta despacio, se baña en las pozas de barro y agua de lluvia para refrescarse y librarse de parásitos; duerme medio hundida en el barro o bajo los arbustos); Blake et al. 2013, J. Anim. Ecol. 82`,
   },
-  markhor: {
-    how: "trepa", hop: [15, 40], range: 110, herd: true,
-    day: [b("pastar", "suelo", "ramonea los arbustos de la garganta", [20, 40], 5, { go: "camina por la pared de la garganta" }), b("descansar", "roca", "rumia a la sombra de una roca", [20, 40], 2, { go: "trepa por la pared de la garganta" })],
-    night: b("descansar", "roca", "duerme en un saliente", [60, 120], 1, { go: "sube a un saliente para la noche" }),
-    source: `${(`ADW, Capra falconeri`)} (pasta por la mañana y al atardecer; a mediodía descansa en los salientes)`,
-  },
-  bharal: {
-    how: "trepa", hop: [15, 40], range: 120, herd: true,
-    day: [b("pastar", "suelo", "pasta en la pradera con su rebaño", [20, 40], 5, { go: "camina con el rebaño a otra hierba" }), b("vigilar", "roca", "se queda inmóvil contra la roca", [10, 20], 2, { go: "sube a la roca" })],
-    night: b("descansar", "roca", "duerme en las rocas sobre la pradera", [60, 120], 1, { go: "sube a las rocas para la noche" }),
-    source: `${W("Bharal")} (pasta en las praderas junto a los cantiles; inmóvil contra la roca es casi invisible)`,
-  },
-  marmota: {
-    how: "anda", hop: [4, 12], range: 18,
-    day: [b("vigilar", "suelo", "vigila erguida junto a su madriguera", [6, 12], 2), b("pastar", "suelo", "pasta cerca de la madriguera", [10, 20], 3, { go: "trota por la pradera" })],
-    night: b("descansar", "nido", "duerme en su madriguera", [60, 120], 1, { go: "vuelve corriendo a la madriguera" }),
-    source: `${W("Long-tailed marmot")} (no se aleja de su madriguera; una vigila erguida y silba)`,
-  },
-  pika: {
-    how: "anda", hop: [3, 10], range: 15,
-    day: [b("comer", "suelo", "lleva hierba a su pila de heno", [5, 10], 3, { go: "corre entre las piedras" }), b("descansar", "roca", "toma el sol en una piedra", [6, 12], 2, { go: "corre entre las piedras" })],
-    night: b("descansar", "nido", "duerme entre las grietas de la pedrera", [60, 120], 1),
-    source: `${W("Large-eared pika")} (entre las grietas de la pedrera; junta heno para el invierno)`,
-  },
-  ardilla: {
-    how: "anda", hop: [20, 50], range: 60, nocturnal: true, hiddenByDay: true,
-    day: [b("comer", "suelo", "come agujas de pino y líquenes", [8, 15], 2, { go: "planea de un pino a otro con la membrana abierta" })],
-    night: b("descansar", "nido", "duerme en su cueva del cantil", [60, 120], 1),
-    source: `${W("Woolly flying squirrel")} (nocturna: de día duerme en las cuevas del cantil; de noche planea entre los árboles)`,
-  },
-  zorro: {
-    how: "anda", hop: [20, 60], range: 200, nocturnal: true,
-    day: [b("acecho", "suelo", "acecha ratones en la estepa y salta sobre ellos", [8, 15], 3, { go: "trota por la estepa" }), b("vigilar", "suelo", "escucha con las orejas tiesas", [5, 10], 1)],
+  "iguana-terrestre": {
+    how: "anda", hop: [8, 25], range: 60,
+    day: [b("descansar", "roca", "toma el sol en una roca", [15, 30], 3, { go: "camina a una roca al sol" }), b("comer", "suelo", "come pencas, flores y frutos de Opuntia caídos", [15, 25], 3, { go: "camina a otra Opuntia" }), b("vigilar", "suelo", "cabecea a otro macho de su territorio", [5, 10], 1)],
     night: b("descansar", "nido", "duerme en su madriguera", [60, 120], 1, { go: "vuelve a su madriguera" }),
-    source: `${W("Red fox")} (caza de noche y al alba; salta sobre los ratones que oye)`,
+    source: `${W("Galápagos land iguana")} (toma el sol por la mañana, come Opuntia y se mete en su madriguera de noche para no perder calor)`,
   },
-  leopardo: {
-    how: "trepa", hop: [40, 100], range: 300,
-    day: [b("vigilar", "roca", "marca las rocas con su olor", [6, 10], 2, { go: "recorre las crestas" }), b("acecho", "roca", "acecha tumbado sobre una roca", [20, 40], 3, { go: "recorre las crestas" })],
-    night: b("acecho", "roca", "patrulla de noche por los cantiles", [40, 80], 1, { go: "recorre las crestas de noche" }),
-    source: `${W("Snow leopard")}; Jackson et al. 2006, Wildlife Society Bulletin 34 (recorre crestas y cantiles marcando rocas; acecha desde arriba; activo al alba y al anochecer)`,
+  "iguana-marina": {
+    how: "anda", hop: [6, 20], range: 50, herd: true,
+    day: [b("descansar", "roca", "toma el sol en la lava negra, apiñada con otras", [20, 40], 4, { go: "camina por la lava con las otras" }), b("comer", "suelo", "pasta algas en las rocas de la orilla", [12, 24], 2, { go: "camina a la orilla" }), b("acicalarse", "roca", "estornuda la sal por la nariz", [4, 8], 1)],
+    night: b("descansar", "roca", "duerme apiñada con otras en la lava", [60, 120], 1),
+    source: `${W("Marine iguana")} (se calienta al sol en la lava, baja a comer algas con la marea baja y vuelve a calentarse; estornuda la sal; de noche duermen apiñadas)`,
   },
-  quebrantahuesos: {
-    how: "vuela", hop: [80, 200], range: 400,
-    day: [b("patrulla", "aire", "planea a lo largo de la garganta sin batir las alas", [20, 40], 4, { alt: 60 }), b("posado", "roca", "descansa en una repisa", [15, 30], 2, { go: "baja a posarse en una repisa" })],
-    night: b("descansar", "roca", "duerme en su repisa del cantil", [60, 120], 1, { go: "vuela a su repisa" }),
-    source: `${W("Bearded vulture")} (planea horas a lo largo de los valles buscando huesos; descansa en repisas)`,
+  lagartija: {
+    how: "anda", hop: [3, 10], range: 20,
+    day: [b("vigilar", "roca", "hace flexiones en una roca para marcar su territorio", [5, 10], 2), b("acecho", "suelo", "acecha insectos y corre a por ellos", [6, 12], 3, { go: "corre a otra piedra" }), b("descansar", "roca", "se calienta al sol", [6, 12], 1, { go: "corre a una piedra al sol" })],
+    night: b("descansar", "nido", "duerme bajo una piedra", [60, 120], 1, { go: "corre a esconderse bajo una piedra" }),
+    source: `${W("Microlophus")} (los machos hacen flexiones desde las rocas; acechan y corren a por los insectos; duermen bajo las piedras)`,
   },
-  buitre: {
-    how: "vuela", hop: [80, 220], range: 450, herd: true,
-    day: [b("termica", "aire", "sube en espiral en una térmica sin batir las alas", [25, 45], 4, { alt: 50, go: "planea a la siguiente térmica" }), b("posado", "roca", "descansa en la repisa de la colonia", [15, 30], 2, { go: "baja a la colonia" })],
-    night: b("descansar", "roca", "duerme en la repisa de la colonia", [60, 120], 1, { go: "vuelve a la colonia" }),
-    source: `${W("Himalayan vulture")} (sube en las térmicas y planea de una a otra; anida y duerme en colonias en los cantiles)`,
+  pinzon: {
+    how: "vuela", hop: [15, 45], range: 120, herd: true,
+    day: [b("comer", "suelo", "parte semillas de abrojo con el pico", [10, 20], 4, { go: "vuela en bandada a otro claro" }), b("posado", "planta", "canta posado en un arbusto", [6, 12], 1, { go: "vuela a un arbusto" })],
+    night: ROOST("duerme posado en un arbusto"),
+    source: `${W("Medium ground finch")} (come semillas en el suelo y canta desde los arbustos); Grant y Grant 2002, Science 296`,
   },
-  aguila: {
-    how: "vuela", hop: [80, 200], range: 450,
-    day: [b("termica", "aire", "da vueltas en la térmica buscando marmotas", [25, 45], 3, { alt: 70, go: "planea sobre la pradera" }), b("vigilar", "roca", "otea desde un risco", [15, 30], 2, { go: "baja a posarse en un risco" })],
-    night: b("descansar", "roca", "duerme en su risco", [60, 120], 1, { go: "vuela a su risco" }),
-    source: `${W("Golden eagle")} (planea en las térmicas y otea desde los riscos)`,
+  cucuve: {
+    how: "vuela", hop: [10, 30], range: 90,
+    day: [b("comer", "suelo", "corre por el suelo buscando insectos", [10, 20], 3, { go: "vuela bajo a otro arbusto" }), b("posado", "planta", "canta desde lo alto de un arbusto", [6, 12], 1), b("comer", "planta", "picotea una flor de Opuntia", [6, 12], 1, { go: "vuela a una Opuntia" })],
+    night: ROOST("duerme en un arbusto"),
+    source: `${W("Galápagos mockingbird")} (corre por el suelo más que vuela; come insectos y las flores de Opuntia; canta desde lo alto de los arbustos)`,
   },
-  cernicalo: {
-    how: "vuela", hop: [25, 60], range: 160,
-    day: [b("cernerse", "aire", "se cierne contra el viento mirando al suelo", [6, 12], 4, { alt: 14, go: "vuela a otro sitio de caza" }), b("vigilar", "roca", "otea desde una roca", [8, 16], 2, { go: "baja a una roca" })],
-    night: b("descansar", "roca", "duerme en una grieta del cantil", [60, 120], 1, { go: "vuela a su grieta" }),
-    source: `${W("Common kestrel")} (se cierne contra el viento a 10–20 m y cae sobre los topillos)`,
-  },
-  chova: {
-    how: "vuela", hop: [40, 120], range: 300, herd: true,
-    day: [b("bandada", "aire", "vuela en bandada sobre el cantil, acrobática", [12, 22], 3, { alt: 30 }), b("pastar", "suelo", "busca insectos andando por la pradera", [12, 22], 3, { go: "baja con la bandada a la pradera" })],
-    night: b("descansar", "roca", "duerme con la bandada en el cantil", [60, 120], 1, { go: "vuelve con la bandada al cantil" }),
-    source: `${W("Alpine chough")} (vuela en bandadas acrobáticas; come andando por los prados; duerme en grietas)`,
-  },
-  treparriscos: {
-    how: "trepa", hop: [6, 20], range: 50,
-    day: [b("trepar", "roca", "trepa por la pared abriendo las alas rojas", [8, 14], 4, { go: "revolotea a otro tramo de pared" })],
-    night: b("descansar", "roca", "duerme en una grieta de la pared", [60, 120], 1),
-    source: `${W("Wallcreeper")} (trepa a saltitos por las paredes de roca abriendo las alas; vuelo de mariposa)`,
-  },
-  perdiz: {
-    how: "anda", hop: [10, 30], range: 120, herd: true,
-    day: [b("pastar", "suelo", "sube andando la ladera mientras come", [15, 30], 4, { go: "sube andando la ladera" }), b("vigilar", "roca", "llama desde una roca", [6, 12], 1)],
-    night: b("descansar", "roca", "duerme en la ladera, entre las rocas", [60, 120], 1),
-    source: `${W("Himalayan snowcock")} (sube la ladera andando mientras come y escapa planeando ladera abajo)`,
-  },
-  paloma: {
+  piquero: {
     how: "vuela", hop: [40, 120], range: 260, herd: true,
-    day: [b("pastar", "suelo", "come semillas en bandada", [12, 22], 3, { go: "vuela en bandada a los campos" }), b("bandada", "aire", "vuela en bandada", [8, 14], 2, { alt: 25 }), b("posado", "roca", "descansa en su grieta del cantil", [10, 20], 1, { go: "vuelve al cantil" })],
-    night: b("descansar", "roca", "duerme en su grieta del cantil", [60, 120], 1, { go: "vuelve al cantil" }),
-    source: `${W("Snow pigeon")} (come en bandadas en los campos y duerme en los cantiles)`,
+    day: [b("patrulla", "aire", "busca peces volando sobre el agua", [15, 30], 3, { alt: 25 }), b("posado", "suelo", "descansa en la colonia, en el suelo", [15, 30], 2, { go: "baja a la colonia" }), b("vigilar", "suelo", "levanta una pata azul y luego la otra", [6, 12], 1, { go: "baja a la colonia" })],
+    night: b("descansar", "suelo", "duerme en la colonia", [60, 120], 1, { go: "vuelve a la colonia" }),
+    source: `${W("Blue-footed booby")} (vuela sobre el mar buscando bancos de peces y se lanza en picado; anida en el suelo de la costa; el macho enseña las patas)`,
   },
-  vencejo: {
-    how: "vuela", hop: [80, 200], range: 400,
-    day: [b("bandada", "aire", "caza insectos en vuelo, en círculos altos", [20, 40], 1, { alt: 45 })],
-    night: b("descansar", "roca", "duerme en su grieta del cantil", [60, 120], 1, { go: "vuela a su grieta" }),
-    source: `${W("Alpine swift")} (caza insectos al vuelo y pasa casi toda su vida en el aire)`,
+  fragata: {
+    how: "vuela", hop: [80, 200], range: 450,
+    day: [b("termica", "aire", "planea sin batir las alas sobre la costa", [25, 45], 4, { alt: 60, go: "planea a otra corriente" }), b("patrulla", "aire", "persigue a un piquero para robarle el pescado", [8, 16], 1, { alt: 20 }), b("posado", "planta", "descansa en un manglar", [15, 30], 1, { go: "baja a posarse en un manglar" })],
+    night: b("descansar", "planta", "duerme en el manglar", [60, 120], 1, { go: "vuela al manglar" }),
+    source: `${W("Magnificent frigatebird")} (pasa días en el aire planeando sin batir las alas; roba la comida a otras aves; duerme y anida en los manglares y arbustos de la costa)`,
   },
-  ansar: {
-    how: "vuela", hop: [60, 150], range: 300, herd: true,
-    day: [b("pastar", "suelo", "pasta en la pradera con la bandada", [15, 30], 3, { go: "vuela en bandada a otra pradera" }), b("bandada", "aire", "vuela en uve con la bandada", [12, 20], 1, { alt: 60 })],
-    night: b("descansar", "suelo", "duerme con la bandada", [60, 120], 1),
-    source: `${W("Bar-headed goose")} (pasta en las praderas en bandada; vuela en uve)`,
+  gavilan: {
+    how: "vuela", hop: [60, 160], range: 400,
+    day: [b("termica", "aire", "da vueltas sobre la ladera buscando lagartijas", [20, 40], 3, { alt: 50, go: "planea a otra ladera" }), b("vigilar", "roca", "otea desde una roca alta", [15, 30], 2, { go: "baja a posarse en una roca" })],
+    night: b("descansar", "roca", "duerme en su risco", [60, 120], 1, { go: "vuela a su risco" }),
+    source: `${W("Galápagos hawk")} (caza desde una percha alta o planeando; poco miedo a la gente)`,
   },
 };
 

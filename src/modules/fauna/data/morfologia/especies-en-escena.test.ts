@@ -3,6 +3,7 @@ import { MORFOLOGIAS, morfologia } from "./index";
 import { conductasDe } from "./conductas-catalogo";
 import { SPECIES } from "@modules/aerial-sanctuary/data/bioma";
 import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
+import { KARAKORUM_SPECIES } from "@modules/aerial-sanctuary/data/bioma-karakorum";
 import { CARBON_SPECIES } from "@modules/aerial-sanctuary/data/carbonifero";
 import { LAKE_LARVAE, LARVAS_EN_LA_NAVE } from "@modules/aerial-sanctuary/data/larvas-lago";
 import { MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
@@ -81,11 +82,11 @@ describe("D22: toda especie que aparece en una escena tiene su catálogo propio"
     }
     expect(fallos, fallos.join("\n")).toEqual([]);
     // Lo que se mira de verdad: los dos santuarios, sus colosales y sus insectos.
-    for (const id of ["anaconda", "cerdo", "gallina", "abeja", "oso-polar", "pinguino", "petrel-niveo", "ibice", "malamute"]) expect(todas.has(id), id).toBe(true);
+    for (const id of ["anaconda", "cerdo", "gallina", "abeja", "oso-polar", "pinguino", "petrel-niveo", "tortuga", "iguana-marina", "malamute"]) expect(todas.has(id), id).toBe(true);
   });
 
-  it("las hembras con figura propia (las cabras del 3) están en la librería y tienen sus conductas", () => {
-    for (const s of REAL_SPECIES.filter((x) => x.kind === "animal" && x.male !== undefined && x.male !== 1)) {
+  it("las hembras con figura propia (las cabras del Karakórum, retiradas de la isla en T81) están en la librería y tienen sus conductas", () => {
+    for (const s of KARAKORUM_SPECIES.filter((x) => x.kind === "animal" && x.male !== undefined && x.male !== 1)) {
       const h = `${s.id}-hembra`;
       if (!morfologia(h)) continue;
       expect(conductasDe(h).length, h).toBeGreaterThan(0);

@@ -447,12 +447,12 @@ altura de sus ojos (`GrimorioJugadora.ojo`). En las naves no cambia (cada sala e
 Las formas **salen de la librería de morfología** (`magia/data/formas.ts` `FORMAS`, de `MORFOLOGIAS`), no de una lista a
 mano: **90** con la humana (los 17 insectos de la nave; del 1, los poderosos, los maestros, el cerdo, la gallina, la
 anaconda y la fauna; del 2, sus maestros —el pulpo, la hydra, el tardígrado, la hallucigenia y los diez de T72— y la
-fauna abisal; del 3, fuera, los mamíferos y las aves del Karakórum). `formas.test.ts` falla si una especie de la librería
+fauna abisal; del 3, fuera, la fauna de Galápagos desde T81). `formas.test.ts` falla si una especie de la librería
 no es forma ni dice por qué. **Quedan fuera** (`SIN_FORMA`): las **larvas, pupas y ninfas** (30: no son un cuerpo adulto;
-su adulto sí está) y las **hembras** del íbice, el markhor y el bharal (la forma es la especie, que ya está).
+su adulto sí está), las **hembras** del íbice, el markhor y el bharal (la forma es la especie) y, desde T81, **los mamíferos y aves del Karakórum** (`RETIRADAS_S3`: su morfología sigue en la librería, pero ya no viven en ningún santuario).
 
 En el mando van en **grupos**, un nivel más del menú árbol ([menu-arbol.md](menu-arbol.md)): su forma (Humana) y
-**Insectos** (17), **Tierra** (el 1, 30), **Agua** (el 2, 24) y **Alturas** (el 3 fuera, 18); el grupo con la forma de
+**Insectos** (17), **Tierra** (el 1, 30), **Agua** (el 2, 24) y **Alturas** (el 3 fuera: los 9 de Galápagos desde T81); el grupo con la forma de
 ahora, encendido. Nombres cortos para el botón (`CORTO`; el entero, sin paréntesis, en lo que dice: «tomas la forma de
 tiburón de Groenlandia»). Cada forma con dos colores de su paleta.
 

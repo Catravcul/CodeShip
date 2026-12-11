@@ -23,17 +23,20 @@ const BATURA = "Eberhardt, Dickoré y Miehe 2007, Erdkunde 61(1): 93–112 (cint
 
 export const BIOME_ISLAND = {
   centre: fact({ x: 1450, z: 250 }, "licencia", "nuestro: en el mar del santuario 3, al este de la isla de entrenamiento y al sur del glaciar; sustituye a la isla subantártica (Berón, 2026-11-20)"),
-  station: fact({ x: 12, z: 6, y: 3.2 }, "licencia", "una cabaña de campo como las de los equipos del Snow Leopard Trust y del WWF-Pakistán en Khunjerab (cámaras, censos y nidos); su planta es nuestra"),
+  station: fact({ x: 12, z: 6, y: 3.2 }, "licencia", "una cabaña de campo como las de la Estación Científica Charles Darwin en Santa Cruz (censos de tortugas, iguanas y aves; T81); su planta es nuestra"),
 };
 
-/** The belts (real altitudes, Batura valley) with the words on the census and in Áreas. */
+/**
+ * The belts (their altitude bands, Batura valley, keep the island's frame) with the words on the census and in Áreas:
+ * since T81 the Galápagos vegetation zone each band falls in on this island (data/isla-galapagos.ts `zonaGalapagos`).
+ */
 export const BELTS: readonly Belt[] = [
-  { id: "submontano", label: "Estepa submontana", from: BELT_ALTITUDES.submontano, to: BELT_ALTITUDES.montano },
-  { id: "montano", label: "Bosque montano", from: BELT_ALTITUDES.montano, to: BELT_ALTITUDES.subalpino },
-  { id: "subalpino", label: "Límite del bosque (subalpino)", from: BELT_ALTITUDES.subalpino, to: BELT_ALTITUDES.alpino },
-  { id: "alpino", label: "Pradera alpina", from: BELT_ALTITUDES.alpino, to: BELT_ALTITUDES.subnival },
-  { id: "subnival", label: "Pedreras y crestas (subnival)", from: BELT_ALTITUDES.subnival, to: BELT_ALTITUDES.nival },
-  { id: "nival", label: "Nieves perpetuas (nival)", from: BELT_ALTITUDES.nival, to: 8000 },
+  { id: "submontano", label: "Costa y zona árida", from: BELT_ALTITUDES.submontano, to: BELT_ALTITUDES.montano },
+  { id: "montano", label: "Zona árida alta y transición", from: BELT_ALTITUDES.montano, to: BELT_ALTITUDES.subalpino },
+  { id: "subalpino", label: "Bosque de Scalesia", from: BELT_ALTITUDES.subalpino, to: BELT_ALTITUDES.alpino },
+  { id: "alpino", label: "Scalesia alta y pastos", from: BELT_ALTITUDES.alpino, to: BELT_ALTITUDES.subnival },
+  { id: "subnival", label: "Zona parda", from: BELT_ALTITUDES.subnival, to: BELT_ALTITUDES.nival },
+  { id: "nival", label: "Miconia y pampa", from: BELT_ALTITUDES.nival, to: 8000 },
 ];
 
 /** The trails to the gates of the mountain (Berón 2026-11-28; caves until then): up to the apron of the south gate,
@@ -195,17 +198,17 @@ export interface BiomeZone {
 
 /** The zones of the island, in its own frame (local m from its centre), each on a trail. */
 export const BIOME_ZONES: readonly BiomeZone[] = [
-  { id: "estacion", label: "Estación de investigación", desc: "Una cabaña de campo junto al río: dentro, el tablón del censo con cada especie, su cinturón, qué come y lo último que ha pasado; y las fichas del trabajo de campo", reality: "licencia", point: { x: -150, z: -470 }, r: 40 },
-  { id: "estepa", label: "Estepa de artemisa", desc: "Las laderas secas de abajo: artemisa, efedra y gramíneas, el hámster y el ratón de campo; el zorro y el cernícalo cazan aquí", reality: "real", point: { x: 100, z: -520 }, r: 90 },
-  { id: "rio", label: "Río de la garganta", desc: "Donde la garganta se abre al mar: espino amarillo en la grava del río, palomas nivales y chovas bebiendo", reality: "real", point: { x: -640, z: 72 }, r: 70 },
-  { id: "bosque", label: "Bosque de pino azul", desc: "Pino azul y pícea del Himalaya en la ladera umbría: la ardilla voladora lanuda planea de árbol en árbol al anochecer", reality: "real", point: { x: -330, z: -200 }, r: 110 },
-  { id: "enebral", label: "Enebral y abedules", desc: "El límite del bosque: enebros, abedules y sauces; el markhor baja aquí a ramonear", reality: "real", point: { x: -20, z: -250 }, r: 80 },
-  { id: "garganta", label: "Mirador de la garganta", desc: "El borde de una garganta de 160 m: markhores en sus paredes, el quebrantahuesos dejando caer huesos sobre las losas, treparriscos en la roca", reality: "real", point: { x: -355, z: 92 }, r: 90 },
-  { id: "pradera", label: "Pradera de las marmotas", desc: "Pradera alpina de juncias y plantas en cojín: colonias de marmotas de cola larga (duermen de septiembre a abril), bharales pastando y el águila real", reality: "real", point: { x: 290, z: -140 }, r: 90 },
-  { id: "pedrera", label: "Pedrera de las pikas", desc: "Un cono de piedras al pie de los cantiles: las pikas entre las grietas con su heno, la amapola azul", reality: "real", point: { x: 190, z: -84 }, r: 45 },
-  { id: "farallon", label: "Farallón de los íbices", desc: "El anillo de cantiles: íbices en las repisas, la colonia de buitres del Himalaya y las térmicas que los suben. Repisas para trepar (X)", reality: "real", point: { x: 120, z: -44 }, r: 70 },
-  { id: "cresta", label: "Collado de la perdiz nival", desc: "La cresta subnival: saussureas lanudas, la perdiz nival que baja corriendo y planea ladera abajo; por aquí pasa el ánsar indio", reality: "real", point: { x: 312, z: 72 }, r: 70 },
-  { id: "nieves", label: "Campo de nieve", desc: "La nieve bajo la cumbre: líquenes en la roca, colémbolos y arañas saltarinas que viven de lo que sube el viento", reality: "licencia", point: { x: 243, z: 113 }, r: 70 },
+  { id: "estacion", label: "Estación de investigación", desc: "Una cabaña de campo junto a la costa (como la Estación Científica Charles Darwin de Puerto Ayora, en Santa Cruz): dentro, el tablón del censo con cada especie, su zona, qué come y lo último que ha pasado; y las fichas del trabajo de campo", reality: "licencia", point: { x: -150, z: -470 }, r: 40 },
+  { id: "estepa", label: "Zona árida de las Opuntias", desc: "Las laderas secas de abajo: Opuntias gigantes, abrojo y hierbas de semilla; iguanas terrestres comiendo pencas caídas, pinzones partiendo semillas, saltamontes pintados", reality: "real", point: { x: 100, z: -520 }, r: 90 },
+  { id: "rio", label: "Caleta del manglar", desc: "Donde la garganta se abre al mar: manglar rojo, lava negra con iguanas marinas tomando el sol, la colonia de piqueros de patas azules y las fragatas planeando encima", reality: "real", point: { x: -640, z: 72 }, r: 70 },
+  { id: "bosque", label: "Bosque de palo santo", desc: "Palo santo gris en la estación seca y verde con las lluvias: lagartijas de lava haciendo flexiones en las rocas y cucuves corriendo por el suelo", reality: "real", point: { x: -330, z: -200 }, r: 110 },
+  { id: "enebral", label: "Bosque de Scalesia", desc: "Margaritas árbol de la zona húmeda, siempre en la garúa, cargadas de musgos y líquenes", reality: "real", point: { x: -20, z: -250 }, r: 80 },
+  { id: "garganta", label: "Mirador de la garganta", desc: "El borde de una garganta de 160 m de basalto: el gavilán de Galápagos planea a lo largo de ella buscando lagartijas", reality: "real", point: { x: -355, z: 92 }, r: 90 },
+  { id: "pradera", label: "Pastos de las tortugas", desc: "Pastos y pozas de barro de las tierras altas, como El Chato en Santa Cruz: tortugas gigantes pastando y bañándose; suben aquí en la estación seca", reality: "real", point: { x: 290, z: -140 }, r: 90 },
+  { id: "pedrera", label: "Pedregal de lava", desc: "Un cono de piedras de lava al pie de los cantiles, entre la Scalesia", reality: "real", point: { x: 190, z: -84 }, r: 45 },
+  { id: "farallon", label: "Farallón del gavilán", desc: "El anillo de cantiles de basalto: el gavilán otea desde lo alto y las térmicas lo suben. Repisas para trepar (X)", reality: "real", point: { x: 120, z: -44 }, r: 70 },
+  { id: "cresta", label: "Matorral de Miconia", desc: "La cresta alta: el cinturón de Miconia de hojas rojizas, empapado por la garúa", reality: "real", point: { x: 312, z: 72 }, r: 70 },
+  { id: "nieves", label: "Pampa de helechos", desc: "Lo más alto de la isla, sin árboles: helechos, helechos arborescentes, juncias y gramíneas en la niebla", reality: "licencia", point: { x: 243, z: 113 }, r: 70 },
 ];
 
 /** Climbing ledges up the farallón (local m: the foot of the cliff and the way up). */
@@ -359,7 +362,7 @@ export function buildBiomeIsland(b: IslandBuilder, k: number, helideckM: number)
     prev = s;
   }
   const rect = { x0: C.x - M.half.x * 1.15, x1: C.x + M.half.x * 1.15, z0: C.z - M.half.z * 1.15, z1: C.z + M.half.z * 1.15 };
-  b.area({ id: "bioma:isla", island: "bioma", label: "Isla de las alturas", desc: "Una montaña entera del Karakórum, del río a las nieves: estepa, bosque, praderas, pedreras, cantiles y una garganta; una cadena alimenticia viva de plantas, insectos, roedores, cabras, aves rapaces y el leopardo de las nieves", reality: "licencia", centre: { x: C.x, y: 200, z: C.z }, half: { x: (rect.x1 - rect.x0) / 2, y: 300, z: (rect.z1 - rect.z0) / 2 }, point: doorOut });
+  b.area({ id: "bioma:isla", island: "bioma", label: "Isla de las alturas", desc: "Una isla volcánica de Galápagos, de la costa de lava a la pampa: manglar, zona árida de Opuntias y palo santo, bosque de Scalesia, Miconia y pampa, cantiles y una garganta; una cadena alimenticia viva de algas y plantas, insectos y peces, tortugas gigantes, iguanas, pinzones, lagartijas, aves marinas y el gavilán de Galápagos", reality: "licencia", centre: { x: C.x, y: 200, z: C.z }, half: { x: (rect.x1 - rect.x0) / 2, y: 300, z: (rect.z1 - rect.z0) / 2 }, point: doorOut });
   const kiosk = { x: pad.x - hd - 2.5, z: pad.z - 4 };
   b.machine({ id: "nav-bioma", kind: "navegacion", island: "bioma", area: "bioma:helipuerto", label: "Máquina de navegación", what: "El mapa de las islas: helicóptero a la isla de entrenamiento", x: kiosk.x, y: hutY, z: kiosk.z }, padEdge);
   b.block("kiosco", { x0: kiosk.x - 1.7 - 0.5, x1: kiosk.x - 1.7 + 0.5, z0: kiosk.z - 0.5, z1: kiosk.z + 0.5, y0: hutY, y1: hutY + 1.3 });
@@ -367,7 +370,7 @@ export function buildBiomeIsland(b: IslandBuilder, k: number, helideckM: number)
   const padAt: IslandPad = { island: "bioma", at: { x: pad.x, y: hutY + 0.05, z: pad.z }, crafts: ["helicoptero"] };
   return {
     id: "bioma", name: "Isla de las alturas",
-    desc: "El bioma del aire y las alturas: una montaña del Karakórum del río a las nieves, con íbices y markhores en los cantiles, buitres en las térmicas, marmotas y pikas en las praderas y el leopardo de las nieves. El censo, en la estación de investigación",
+    desc: "El bioma del aire y las alturas: una isla volcánica de Galápagos de la costa a la pampa, con tortugas gigantes en los pastos, iguanas marinas en la lava, iguanas terrestres entre las Opuntias, piqueros y fragatas en la costa y el gavilán de Galápagos en los cantiles. El censo, en la estación de investigación",
     reality: "licencia", source: MOUNTAIN.source,
     rect, deckY: hutY, pad: padAt, arrival: "bioma:helipuerto:centro", nav: "m:nav-bioma",
     ground,

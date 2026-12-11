@@ -14,7 +14,7 @@ import { FUERA_S3, REAL_BIOME, REAL_DRAW_SCALE, REAL_POPULATION, realBiome, real
  */
 const animals = (def = REAL_BIOME) => def.species.filter((s): s is AnimalSpec => s.kind === "animal");
 
-describe("Reglas de todo santuario: el 3 (fuera, la Isla de las alturas)", () => {
+describe("Reglas de todo santuario: el 3 (fuera, la Isla de las alturas: Galápagos desde T81)", () => {
   it("(a) tiene su cadena alimenticia propia: productores, presas, depredadores medios y de ápice, y cada uno come lo que hay en su isla", () => {
     const ids = new Set([...REAL_BIOME.species.map((s) => s.id), ...REAL_BIOME.remains.map((r) => r.id)]);
     expect(REAL_BIOME.species.some((s) => s.kind === "planta")).toBe(true);
@@ -25,7 +25,7 @@ describe("Reglas de todo santuario: el 3 (fuera, la Isla de las alturas)", () =>
     }
     // Cada depredador de ápice caza a alguien de la isla, y cada herbívoro grande tiene quien lo cace o lo aproveche.
     for (const s of animals().filter((x) => x.trophic === 4)) expect(s.diet.some((f) => animals().some((a) => a.id === f.food)), s.id).toBe(true);
-    for (const id of ["ibice", "markhor", "bharal", "marmota", "pika"]) expect(animals().some((a) => a.diet.some((f) => f.food === id)), id).toBe(true);
+    for (const id of ["tortuga", "iguana-terrestre", "iguana-marina", "lagartija", "pinzon", "piquero"]) expect(animals().some((a) => a.diet.some((f) => f.food === id)), id).toBe(true);
   });
 
   it("(a) la cadena sigue viva dos años con la regla (3 y 5 por persona): ninguna especie residente falta más de once meses seguidos (la que se queda sin pareja la recupera de otro valle en su mes de cría)", () => {
@@ -75,6 +75,6 @@ describe("Reglas de todo santuario: el 3 (fuera, la Isla de las alturas)", () =>
         .filter(([h, p]) => tr[h] && tr[p] && canHunt(tr[h]!, predatorPower(tr[h]!, k), p, tr[p]!, k, "tierra", h))
         .map(([h, p]) => `${h}>${p}`);
     expect(pairs(REAL_DRAW_SCALE)).toEqual(pairs(1));
-    expect(defense(tr["ibice"]!, 2)).toBeGreaterThan(0);
+    expect(defense(tr["tortuga"]!, 2)).toBeGreaterThan(0);
   });
 });

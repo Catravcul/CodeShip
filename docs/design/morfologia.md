@@ -21,7 +21,8 @@ para recrear sus huesos; igual que con los humanos, su fase 2 sería recrearlos 
 | `…/insectos-nave.ts` | los 17 insectos gigantes de la nave (santuario 3) |
 | `…/santuario1.ts` | ballena jorobada, orca, delfín mular, foca de Weddell, oso polar, petrel níveo |
 | `…/santuario1-mas.ts` | (T19a) morsa, lobo y zorro árticos, liebre ártica, reno, buey almizclero, pingüinos de Adelia y emperador |
-| `…/santuario3-mamiferos.ts`, `…/santuario3-aves.ts` | (T19b) los 18 de fuera del santuario 3 (y las hembras de las tres cabras); sus piezas en `…/santuario3-comun.ts` |
+| `…/santuario3-mamiferos.ts`, `…/santuario3-aves.ts` | (T19b) los 18 del Karakórum que vivieron fuera del santuario 3 (y las hembras de las tres cabras); retirados en T81 (`RETIRADAS_S3`), su código se queda; sus piezas en `…/santuario3-comun.ts` |
+| `…/santuario3-galapagos.ts` | (T81) los 9 de Galápagos de fuera del santuario 3: la tortuga con su caparazón en capas, las tres de cuerpo de lagarto (`lagarto()`: cola en tramos, cresta, garras) y cinco aves con `aveS3`; sus conductas en `…/conductas-s3-galapagos.ts` |
 | `…/gestos-mas.ts` | (T19b) correr, planear, cernirse, trepar; las plumas que se abren, el patagio, la marmota erguida, el salto del zorro |
 | `…/insecto-fases.ts` | (T19a) las 13 larvas, 13 pupas y 4 ninfas de los insectos de la nave; `faseDe`, `cicloDe`, `gestoFase` |
 | `…/gestos.ts` | `pose(m, gesto, t)`: andar, volar, nadar, comer, alerta, calma; `gestoDe` (el más cercano que tenga) |

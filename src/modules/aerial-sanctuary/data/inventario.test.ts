@@ -72,7 +72,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(N.graph.points.find((p) => p.id === "entrenamiento:despegue")?.fly).toBeTruthy();
     expect(L.islands.find((i) => i.id === "bioma")?.name).toBe("Isla de las alturas");
     const ids = REAL_BIOME.species.map((s) => s.id);
-    for (const id of ["ibice", "markhor", "bharal", "leopardo", "quebrantahuesos", "marmota", "pika", "pino", "enebro"]) expect(ids, id).toContain(id);
+    for (const id of ["tortuga", "iguana-terrestre", "iguana-marina", "piquero", "fragata", "gavilan", "opuntia", "scalesia", "palo-santo"]) expect(ids, id).toContain(id); // T81: Galápagos
     expect(REAL_BIOME.drawScale ?? 1).toBe(2); // D87: fuera, al doble
     expect(inHall(plan.heli.x, plan.heli.z)).toBe(false);
     // Where she starts, no plants nor stones (Berón 2026-12-07: «veo muchas piedras y hierba»).

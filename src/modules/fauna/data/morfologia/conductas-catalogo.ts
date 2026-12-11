@@ -3,6 +3,7 @@ import { CONDUCTAS_S1 } from "./conductas-s1";
 import { CONDUCTAS_S1_MAS } from "./conductas-s1-mas";
 import { CONDUCTAS_S3_MAMIFEROS } from "./conductas-s3-mamiferos";
 import { CONDUCTAS_S3_AVES } from "./conductas-s3-aves";
+import { CONDUCTAS_S3_GALAPAGOS } from "./conductas-s3-galapagos";
 import { CONDUCTAS_ANACONDA } from "./conductas-anaconda";
 import { CONDUCTAS_MALAMUTE } from "./conductas-malamute";
 import { CONDUCTAS_CERDO } from "./conductas-cerdo";
@@ -14,12 +15,13 @@ import type { Categoria, Conducta } from "./conductas";
 /**
  * TODAS LAS CONDUCTAS (T18; docs/design/morfologia.md §Conductas): las de los 17 insectos de la nave, los animales del
  * santuario 1 y el pulpo; y (T20) las de las especies de T19a (`conductas-s1-mas.ts`) y de T19b, los mamíferos y las
- * aves de fuera del santuario 3 (`conductas-s3-mamiferos.ts`, `conductas-s3-aves.ts`); y (T38, D22) las de la anaconda
+ * aves de fuera del santuario 3 (`conductas-s3-mamiferos.ts`, `conductas-s3-aves.ts`; T81, la fauna de Galápagos de la isla:
+ * `conductas-s3-galapagos.ts`); y (T38, D22) las de la anaconda
  * (`conductas-anaconda.ts`) y del malamute, cuyo cachorro está en el piso de cría (`conductas-malamute.ts`); (T63, D67)
  * las del cerdo y las gallinas del santuario 1 (`conductas-cerdo.ts`); y (T64) las de
  * los del santuario 2: sus maestros y su fauna abisal (`conductas-s2.ts`; T72, los nuevos: `conductas-s2-mas.ts`).
  */
-export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES, ...CONDUCTAS_ANACONDA, ...CONDUCTAS_MALAMUTE, ...CONDUCTAS_CERDO, ...CONDUCTAS_S2, ...CONDUCTAS_S2_MAS, ...CONDUCTAS_EXPLOTADOS];
+export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES, ...CONDUCTAS_S3_GALAPAGOS, ...CONDUCTAS_ANACONDA, ...CONDUCTAS_MALAMUTE, ...CONDUCTAS_CERDO, ...CONDUCTAS_S2, ...CONDUCTAS_S2_MAS, ...CONDUCTAS_EXPLOTADOS];
 
 const POR_ESPECIE = new Map<string, Conducta[]>();
 const add = (especie: string, c: Conducta) => {

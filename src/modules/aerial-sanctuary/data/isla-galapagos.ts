@@ -6,8 +6,8 @@
  * Santiago's), and the vegetation zones by height, lower on the windward (south-east, the trade winds and the garúa)
  * than on the lee: littoral, arid (palo santo, Opuntia), transition, Scalesia forest, the brown zone, Miconia and the
  * fern-sedge pampa at the top. The real heights are Santa Cruz's, scaled to our summit (520 m): `ESCALA_GALAPAGOS`
- * (licencia). Its fauna and flora (the census) are still the Karakoram's (data/bioma-real.ts): changing them is another
- * task (docs/design/bioma-s3.md).
+ * (licencia). Its fauna and flora are Santa Cruz's too since T81 (data/bioma-real.ts: each species' habitat falls in its
+ * real zone, `zonaGalapagos`; docs/design/bioma-s3.md).
  */
 export const GALAPAGOS_SOURCES = {
   zonas: "Wiggins y Porter 1971, Flora of the Galápagos Islands (zonas litoral, árida, de transición, Scalesia, parda, Miconia y pampa de helechos y juncias); Shimizu 1997, «Altitudinal change in plant endemism, species turnover, and diversity on Isla Santa Cruz», Pacific Science 51(1): https://scholarspace.manoa.hawaii.edu/items/b9c03733-bb43-40d4-a2ff-dea4a02bb032; resumen con alturas (litoral 0–11 m, árida 11–122 m, transición 122–183 m, húmeda desde 183 m): https://web.mit.edu/12.000/www/m2008/teams/egilbert/ecosystems.html",

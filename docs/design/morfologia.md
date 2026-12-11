@@ -27,6 +27,8 @@ para recrear sus huesos; igual que con los humanos, su fase 2 sería recrearlos 
 | `…/gestos.ts` | `pose(m, gesto, t)`: andar, volar, nadar, comer, alerta, calma; `gestoDe` (el más cercano que tenga) |
 | `…/index.ts` | `MORFOLOGIAS`, `morfologia(id)`, `PENDIENTES` |
 | `…/anaconda.ts`, `…/serpiente.ts` | (T27, T38) la anaconda verde (plan «serpiente»: la cabeza y 40 tramos) y sus gestos |
+| `…/santuario2.ts`, `…/gestos-s2.ts`, `…/conductas-s2.ts` | (T64) los maestros acuáticos del santuario 2 (hydra, tardígrado, hallucigenia; plan «segmentado») y la fauna abisal (calamar vampiro, rape, isópodo gigante), con sus gestos y conductas — ver [maestros-s2](maestros-s2.md) |
+| `…/criatura-humana.ts` | (T64) la forma humana (1,85 m) del pulpo, la hydra, el tardígrado y la hallucigenia, con `insectoHumano` |
 | `…/morfologia.test.ts` | la prueba de la librería (abajo) |
 | `src/adapters/three/morfologia.ts` | `FiguraMorfologica`: dibuja y anima cualquier especie (un nodo por hueso con su bloque) |
 | `src/adapters/three/morfologia-instancias.ts` | en las escenas (T9b): `PoolMorfologico` (los bloques cercanos de una escena, instanciados) y `RebanoMorfologico` (cerca el esqueleto, lejos la figura simple) |

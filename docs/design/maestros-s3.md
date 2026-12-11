@@ -4,6 +4,9 @@
 > enseñará al pulpo, y son los maestros de sanctuary3… deberías adaptar las instalaciones para que puedan realizar las
 > tareas y desplazarse entre los objetos; tienen su jornada, su entrenamiento, comida y descanso».
 
+**D64 (T64, 2026-12-11): los insectos gigantes son del aire: son maestros solo en el 3.** En el 2 (la nave de agua) los
+maestros son criaturas acuáticas gigantes con forma humana, con esta misma jornada: [maestros-s2.md](maestros-s2.md).
+
 ![La escuela en la clase de yoga, la libélula en su esterilla, la mantis en Vrksasana, la abeja comiendo sentada, la mantis dormida en su glicinia, la abeja volando a la escuela](../screenshots/maestros-s3.jpg)
 
 **Quiénes (ficción).** Cada insecto gigante de la nave (uno por especie, ×400: de la mosca de la fruta, 1,2 m de pie, a

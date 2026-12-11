@@ -96,12 +96,15 @@ export class S3Biome {
     // The maestros, sleeping on the colossal trees' branches; they eat, train, do yoga and give class in the human
     // floors, at human size, each hour in the area the rotation gives them (D45, D46, T53: application/sitio-aula.ts);
     // out of the mountain (D7), with the islands. (The bee learns nothing from them: D34, T44.)
-    const plan = maestrosPlan();
+    // T64 (D64, D68): in the 2 (the water ship) the maestros are the giant water creatures; the insects, only in the 3.
+    const nave = L.hollow.escena === "nave";
+    const plan = maestrosPlan(nave ? 2 : 3);
     // D56 (T57): without the colossal trees, each rests and sleeps on a floor's sphere landing.
     // D62: on the clouds, on each floor's cloud's top beside its landing (montana.ts perchasEnNubes).
     const rellanos = L.hollow.entradas.filter((e) => e.esfera && e.kind !== "anillo");
     const perchas = L.hollow.escena === "nubes" ? perchasDe(plan, perchasEnNubes(L), "en la cima de la nube de un piso") : perchasDe(plan, rellanos);
-    this.maestros = new S3Maestros(hall, ui, plan, perchas, scene);
+    // T64: in the 2 their «outside» is the ship's water (they swim as their species): drawn with the hall.
+    this.maestros = new S3Maestros(hall, ui, plan, perchas, nave ? hall : scene);
     this.maestros.vida.areaEn = (id, a) => sitioEnArea(L, id, a);
     this.maestros.vida.comedorEn = (id) => sitioEnComedor(L, id);
     // D43 (T51): in and out of the floors' glass spheres by their doors (inside the hall; outside, straight); D62: round
@@ -212,7 +215,8 @@ export class S3Biome {
     // The maestros are drawn with the scene she sees: the hall also from its tunnels (not only over its floor).
     // D62: on the clouds there is one scene: the floors' and the islands' maestros are drawn at once.
     const nubes = this.L.hollow.escena === "nubes";
-    this.maestros.update(dt, hour, diaDelReloj(boardDays), camera.position, body, nubes ? "ambos" : inHallScene(body.x, body.z));
+    // T64: in the 2 their water and their bubbles are one scene too.
+    this.maestros.update(dt, hour, diaDelReloj(boardDays), camera.position, body, nubes || this.L.hollow.escena === "nave" ? "ambos" : inHallScene(body.x, body.z));
     const by = (q: { x: number; y: number; z: number } | undefined, r: number) => !!q && Math.hypot(body.x - q.x, body.z - q.z) < r && Math.abs(body.y - q.y) < 1;
     // The hall's hangs on the wall over the insectaries: read from a step farther.
     this.at = this.working ? "" : onStage && by(this.board, 2.4) ? "fuera" : (inside || nubes) && by(this.hallBoard, 3.2) ? "nave" : "";
@@ -240,7 +244,7 @@ export class S3Biome {
     // the hall (no plants since T35; the Carboniferous flora waits, D33). Its date on the hall's own season (NAVE_SEASON).
     const maestros = this.maestros.last.map((h) => ({ id: h.id, text: h.label }));
     const nave = (start + NAVE_SEASON.value) % 365;
-    this.card.innerHTML = censusHtml(st.def, [], [], dateLabel(st.day, nave), monthOfDay(st.day, nave), {}, undefined, undefined, { ...LOOK.nave, maestros });
+    this.card.innerHTML = censusHtml(st.def, [], [], dateLabel(st.day, nave), monthOfDay(st.day, nave), {}, undefined, undefined, { ...LOOK.nave, maestros, ...(this.maestros.plan.nivel === 2 ? { maestrosTitulo: "Los maestros: criaturas acuáticas gigantes con forma humana" } : {}) });
   }
 }
 
@@ -253,6 +257,8 @@ export interface CensusLook {
   readonly plants: string;
   /** D7: the hall's maestros (its only giant insects) and what each does now (the hall's board). */
   readonly maestros?: readonly { id: string; text: string }[];
+  /** T64: the board's heading for them (in the 2, the water creatures). */
+  readonly maestrosTitulo?: string;
 }
 export const LOOK = {
   fuera: { title: "Censo de la montaña", where: "Estación de investigación", animals: "Fauna real de la montaña (a tamaño real)", small: "Los pequeños", plants: "Plantas, de la estepa a las nieves" },
@@ -290,7 +296,7 @@ export function censusHtml(def: BiomeDef, rows: readonly CensusRow[], events: re
   };
   const group = (title: string, kind: CensusRow["kind"]) => (rows.some((r) => r.kind === kind) ? `<h4>${esc(title)}</h4><ul class="cz-list">${rows.filter((r) => r.kind === kind).map(row).join("")}</ul>` : "");
   // D7: in the hall the only giant insects are the maestros (insect-humans by their spell; out of the mountain, insects).
-  const maestros = look.maestros ? `<h4>Los maestros: los únicos insectos gigantes de la nave (${look.maestros.length})</h4><ul class="cz-list">${look.maestros.map((m) => `<li data-especie="maestro-${m.id}"><span>${esc(m.text)}</span></li>`).join("")}</ul>` : "";
+  const maestros = look.maestros ? `<h4>${look.maestrosTitulo ?? "Los maestros: los únicos insectos gigantes de la nave"} (${look.maestros.length})</h4><ul class="cz-list">${look.maestros.map((m) => `<li data-especie="maestro-${m.id}"><span>${esc(m.text)}</span></li>`).join("")}</ul>` : "";
   return `<div class="cm-head"><b>${esc(look.title)}</b><small>${esc(look.where)} · ${esc(date)} · ${SEASON(month)}</small></div>
 <div class="cz-body">${maestros}${group(look.animals, "animal")}${group(look.small, "banco")}${group(look.plants, "planta")}
 ${more ? `<h4>${esc(more.title)}</h4><ul class="cz-list">${more.rows.filter((r) => r.kind !== "planta").map(row).join("")}</ul><p class="cz-note"><small>${more.chain.map(esc).join(". ")}.</small></p>` : ""}

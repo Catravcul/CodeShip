@@ -8,6 +8,7 @@ import { FLOOR_PLANS, type FloorPlan } from "./floors";
 import { FLOOR_SIZE } from "./floors/kit";
 import { GLOBE, layerBoxes } from "./globo";
 import { EGG } from "../domain/pulpo";
+import { BOSQUE } from "./bosque-cerdo";
 import { RING } from "./floors/kit";
 import { bedTip, orchardTip } from "./floors/puntas";
 import { DRIFT, landscape } from "./paisaje";
@@ -868,7 +869,7 @@ export function embryoBox(): Solid {
 function aquarium(b: Built): void {
   const G = GLOBE;
   for (const l of G.layers) layerBoxes(l).forEach((q, n) => b.waters.push({ id: `${AQUARIUM_AREA}-${l.y0}-${n}`, ...q, yBottom: l.y0, yTop: l.y1, area: AQUARIUM_AREA }));
-  b.areas.push({ id: AQUARIUM_AREA, label: "El globo de agua", desc: `Una masa de agua que nace del mar entre los casquetes, se estrecha en su boquilla y se abre en una esfera de ${Math.round(2 * G.radio)} m de ancho: de uno en uno, duerme en ella el pulpo gigante, cuelga un huevo de pulpo o asoma la cabeza la anaconda`, x: G.x, y: G.centroY, z: G.z, detail: "completo" });
+  b.areas.push({ id: AQUARIUM_AREA, label: "El globo de agua", desc: `Una masa de agua que nace del mar entre los casquetes, se estrecha en su boquilla y se abre en una esfera de ${Math.round(2 * G.radio)} m de ancho: en ella descansa la cabeza la anaconda (el pulpo gigante se mudó al santuario 2: D66)`, x: G.x, y: G.centroY, z: G.z, detail: "completo" });
 }
 
 /** The dolphins' pods by the inner shores (site.ts DELFINES): at the surface, wandering their stretch of shore. */
@@ -940,6 +941,8 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
   }
   b.areas.push({ id: "mar", label: "El mar de las ballenas", desc: "El mar abierto: bajo el globo en el centro y, junto a las orillas de los casquetes y la isla, ballenas, orcas, delfines, focas y morsas", x: SEA.x, y: WATER_Y, z: SEA.z, detail: "completo" });
   aquarium(b);
+  // T63 (D67): the giant pig's oak wood on the land island, the land equivalent of the globe (data/bosque-cerdo.ts).
+  b.areas.push({ id: BOSQUE.id, label: BOSQUE.label, desc: BOSQUE.desc, x: BOSQUE.x, y: 0, z: BOSQUE.z, detail: "completo" });
   dolphins(b);
   for (const t of towers) buildTower(b, t, k);
   cutTrunkHoles(b);

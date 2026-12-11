@@ -1,4 +1,12 @@
-# El pulpo gigante del santuario 1
+# El pulpo gigante (antes del santuario 1; ahora del 2)
+
+> **T63 (2026-12-11, D66–D67): el pulpo deja el santuario 1** y se va al santuario 2 (más representativo del agua; lo
+> monta T64 `maestros-s2`). En el 1 lo sustituye el **cerdo gigante** con sus gallinas: ver
+> [cerdo-gigante.md](cerdo-gigante.md). El código del pulpo **no se borró**: queda desenganchado del 1 y listo para
+> reutilizar (`domain/pulpo.ts`, `domain/pulpo-miembro.ts`, `data/pulpo-lecciones.ts`, `adapters/three/s1-pulpo.ts`,
+> `s1-pulpo-huevo.ts`, la morfología `fauna/data/morfologia/pulpo.ts` con sus pruebas); el ajuste «Huevo de pulpo» y los
+> campos `pulpoK`/`pulpos` de la partida siguen. `sanctuary-one.ts` y `s1-models.ts` ya no lo crean; el globo de agua es
+> solo de la anaconda. Lo de abajo describe cómo era en el 1.
 
 Pedido de Berón (2026-11-29): «el pulpo… nace y comienza a retirar sus tentáculos hasta cubrir el área del globo, eso es
 incorrecto… siendo un recién nacido ya debería llegar a ocupar el porcentaje de área… una vez nacido, debería salir por

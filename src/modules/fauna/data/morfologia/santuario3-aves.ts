@@ -12,7 +12,7 @@ import { ALA, AVE_SUSTITUIDO, BLOQUES, PATA_AVE, PROP, W, adornoPar, ampliar, de
  * cernirse, correr, trepar (`gestos-mas.ts`). L es el largo total, del pico a la punta de la cola; las alas se miden por
  * la envergadura real (la prueba las compara al planear).
  */
-interface AveS3 {
+export interface AveS3 {
   readonly id: string;
   readonly nombre: string;
   readonly latin: string;
@@ -61,7 +61,7 @@ interface AveS3 {
 /** La base de la paleta de todas: el ojo oscuro con su brillo, la boca y la lengua, las garras. */
 const BASE = { ojo: 0x0a0806, pupila: 0x050505, boca: 0x8a4a50, lengua: 0xc07080, garras: 0x1a1612 };
 
-function aveS3(a: AveS3): Morfologia {
+export function aveS3(a: AveS3): Morfologia {
   const K = a.craneo;
   const cabeza: Cabeza = { craneo: K, mandibula: { l: K.l * 0.92 + a.pico.l, w: a.pico.w * 0.85, h: a.pico.h * 0.35 }, ojo: a.ojo, ojoEn: a.ojoEn ?? [0.95, 0.18, 0.55] };
   const sp: AveSpec = {

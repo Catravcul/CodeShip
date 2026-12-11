@@ -3,8 +3,9 @@ import { morfologia } from "@modules/fauna/data/morfologia";
 import { bloquesMundo, estatura, insectoHumano, marcos } from "@modules/fauna/data/morfologia/insecto-humano";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { INSECT_LENGTH, INSECT_SCALE } from "./bioma";
-import { fact } from "./sources";
+import { fact, type Fact } from "./sources";
 import { TALLA_HUMANA, type Proporcion } from "@modules/magia/domain/talla";
+import { FORMA_HUMANA_S2 } from "@modules/fauna/data/morfologia/criatura-humana";
 
 /**
  * LOS MAESTROS DEL SANTUARIO 3 (Berón, 2026-12-07: «los insectos de sanctuary3 son artificiales con inteligencia
@@ -19,6 +20,11 @@ import { TALLA_HUMANA, type Proporcion } from "@modules/magia/domain/talla";
  * los cedros solo duermen y descansan (las sociales duermen en los nidos bajo sus horquillas: plantas-nave.ts). La abeja
  * colosal ya no aprende de ellos: nace hechicera de nivel 3 (D34, T44: domain/abeja-miembro.ts).
  * Docs: docs/design/maestros-s3.md.
+ *
+ * T64 (Berón 2026-12-11, D64: «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3»; D68): los
+ * insectos son maestros SOLO en el 3. En el 2 (la nave de agua, bajo el fondo marino) los maestros son criaturas acuáticas
+ * gigantes con forma humana (`MAESTROS_S2`): el pulpo, la hydra, el tardígrado y la hallucigenia. La jornada, la rotación
+ * y lo demás son los mismos (application/maestros.ts), con los datos de su nivel (`maestrosDe`). docs/design/maestros-s2.md.
  */
 
 /** Un maestro: su especie, qué enseña y por qué (lo real de su especie), y las lecciones del pulpo que da. */
@@ -60,6 +66,48 @@ export const MAESTROS: readonly MaestroDef[] = [
   M("sirfido", "el sírfido", "el equilibrio", `se cierne inmóvil en el aire y sale disparado (${W("Episyrphus balteatus")})`, []),
   M("carronero", "el escarabajo enterrador", "cuidar de las crías", `la pareja cuida y alimenta a sus larvas (${W("Nicrophorus")})`, []),
 ];
+
+/**
+ * LOS MAESTROS DEL SANTUARIO 2 (T64, D66 y D68; docs/design/maestros-s2.md). Ficción: criaturas acuáticas gigantes con
+ * forma humana (fauna/data/morfologia/criatura-humana.ts), una por especie. Lo real: cada materia sale de lo que su
+ * especie hace de verdad (con su fuente). El pulpo, que en el santuario 1 aprendía de los insectos (sanctuary-one/data/
+ * pulpo-lecciones.ts), se muda al 2 y enseña; los demás no dan lecciones del pulpo (no tienen `lecciones`).
+ */
+export const MAESTROS_S2: readonly MaestroDef[] = [
+  M("pulpo", "el pulpo", "resolver problemas con todo el cuerpo", `dos tercios de sus neuronas están en los brazos, que tantean y deciden por su cuenta (Hochner 2012, Current Biology 22: R887–R892); aprende mirando a otro pulpo (Fiorito y Scotto 1992, Science 256: 545–547)`, []),
+  M("hydra", "la hydra", "regenerarse y cuidar el cuerpo", `no envejece (Martínez 1998, Experimental Gerontology 33: 217–225) y de un trozo vuelve a ser entera (Trembley 1744)`, []),
+  M("tardigrado", "el tardígrado", "resistir: el frío, la sequía y el vacío", `seco se hace un tonel y sobrevivió diez días al vacío del espacio (Jönsson et al. 2008, Current Biology 18: R729–R731)`, []),
+  M("hallucigenia", "la hallucigenia", "mirar del derecho y del revés (corregir los errores)", `la dibujaron del revés y con la cabeza en la cola (Conway Morris 1977); le dieron la vuelta en 1991 (Ramsköld y Hou) y le encontraron la cabeza en 2015 (Smith y Caron, Nature 523: 75–78)`, []),
+];
+
+/** Los maestros del santuario que se juega (T64): los insectos en el 3, las criaturas acuáticas en el 2. */
+export const maestrosDe = (nivel: 2 | 3): readonly MaestroDef[] => (nivel === 2 ? MAESTROS_S2 : MAESTROS);
+/** Un maestro de cualquiera de los dos santuarios, por su especie. */
+export const maestroDef = (id: string): MaestroDef | undefined => MAESTROS.find((m) => m.id === id) ?? MAESTROS_S2.find((m) => m.id === id);
+/** Su orden en la lista de su santuario (cada uno su sitio en las rotaciones y los turnos). */
+export const ordenMaestro = (id: string): number => {
+  const i = MAESTROS.findIndex((m) => m.id === id);
+  return i >= 0 ? i : MAESTROS_S2.findIndex((m) => m.id === id);
+};
+
+/**
+ * SU TAMAÑO GIGANTE (T64, nuestro; Berón 2026-11-25: los insectos ×400): la misma regla que los insectos, sobre su largo
+ * total real (con brazos y tentáculos), sin bajar de la mosca de la fruta gigante (1 m) ni pasar de la mantis gigante
+ * (30 m): el pulpo (1 m → 30 m), la hydra (2 cm con los tentáculos → 8 m), el tardígrado (0,7 mm → 1 m) y la
+ * hallucigenia (2,5 cm → 10 m). A talla humana, en los pisos, todos miden lo que una persona alta (`TALLA_PUESTO`).
+ */
+export const GIGANTE_S2 = { porReal: 400, minM: 1, maxM: 30 } as const;
+export const LARGO_TOTAL_S2: Readonly<Record<string, Fact<number>>> = {
+  pulpo: fact(1, "real", "Jereb et al. 2016, FAO Cephalopods of the World 3: Octopus vulgaris, brazos hasta ~1 m"),
+  hydra: fact(0.02, "real", "Wikipedia, Hydra (genus): la columna de ~10 mm extendida y los tentáculos, más largos que ella"),
+  tardigrado: fact(0.0007, "real", "Wikipedia, Milnesium tardigradum: ~0,7 mm"),
+  hallucigenia: fact(0.025, "real", "Smith y Caron 2015, Nature 523: 75–78: de 10 a 35 mm"),
+};
+/** Cuántas veces su tamaño real mide cada uno, gigante. */
+export const factorGigante = (id: string): number => {
+  const t = LARGO_TOTAL_S2[id]!.value;
+  return Math.min(GIGANTE_S2.maxM, Math.max(GIGANTE_S2.minM, t * GIGANTE_S2.porReal)) / t;
+};
 
 /** El maestro de una lección del pulpo, si la da uno. */
 export const maestroDeLeccion = (leccion: string): MaestroDef | undefined => MAESTROS.find((m) => m.lecciones.includes(leccion));
@@ -131,15 +179,57 @@ export const LIBRE_TEXTO: Readonly<Record<Libre, string>> = {
   explora: "explora la montaña a pie",
   juega: "juega con los animales de la montaña",
 };
+
+/**
+ * LO QUE DICEN SUS RÓTULOS en cada santuario (T64): en el 3, fuera de la montaña (o de la nube de su piso) son insectos;
+ * en el 2, fuera de las burbujas, en el agua de la nave, son la criatura de su especie: nadan, exploran el fondo de la
+ * esfera y juegan con la fauna abisal.
+ */
+export interface TextosMaestros {
+  readonly libre: Readonly<Record<Libre, string>>;
+  /** «tiempo libre fuera de la montaña, en su forma de insecto». */
+  readonly tiempoLibre: string;
+  readonly sale: string;
+  readonly vuelve: string;
+  readonly cruza: string;
+  readonly aSalir: string;
+  readonly aVolver: string;
+  readonly porFuera: string;
+}
+export const TEXTOS_S3: TextosMaestros = {
+  libre: LIBRE_TEXTO,
+  tiempoLibre: "tiempo libre fuera de la montaña, en su forma de insecto",
+  sale: "sale de la montaña y deshace su hechizo de forma humana: fuera es un insecto",
+  vuelve: "vuelve a la montaña y lanza su hechizo de forma humana para entrar",
+  cruza: "cruza el túnel de la compuerta",
+  aSalir: "vuela a una compuerta para salir de la montaña",
+  aVolver: "vuelve volando a la montaña",
+  porFuera: "vuela por fuera de la montaña",
+};
+export const TEXTOS_S2: TextosMaestros = {
+  libre: { vuela: "nada por el agua de la nave", explora: "explora el fondo de la esfera", juega: "juega con la fauna abisal" },
+  tiempoLibre: "tiempo libre en el agua de la nave, con la forma de su especie",
+  sale: "sale de la burbuja al agua y deshace su hechizo de forma humana: en el agua es la criatura de su especie",
+  vuelve: "vuelve a una burbuja y lanza su hechizo de forma humana para entrar",
+  cruza: "sale nadando por la puerta de la burbuja",
+  aSalir: "va a la puerta de una burbuja para salir al agua",
+  aVolver: "vuelve nadando a las burbujas",
+  porFuera: "nada por el agua de la nave",
+};
+export const textosDe = (nivel: 2 | 3): TextosMaestros => (nivel === 2 ? TEXTOS_S2 : TEXTOS_S3);
+
 /** Qué hace en su tiempo libre el día `day` (por turnos: cada día otra cosa, y no todos lo mismo). */
 export const libreDe = (id: string, day: number): Libre => {
-  const i = MAESTROS.findIndex((m) => m.id === id);
+  const i = ordenMaestro(id);
   const k = (((i + Math.floor(day)) % 3) + 3) % 3;
   return (["vuela", "explora", "juega"] as const)[k]!;
 };
 
-/** El maestro que guía el yoga el día `day` (por turnos). */
-export const guiaDelDia = (day: number): MaestroDef => MAESTROS[((Math.floor(day) % MAESTROS.length) + MAESTROS.length) % MAESTROS.length]!;
+/** El maestro que guía el yoga el día `day` (por turnos), entre los de su santuario. */
+export const guiaDelDia = (day: number, nivel: 2 | 3 = 3): MaestroDef => {
+  const L = maestrosDe(nivel);
+  return L[((Math.floor(day) % L.length) + L.length) % L.length]!;
+};
 
 /** Un maestro y su tamaño (m, en el mundo). */
 export interface Puesto {
@@ -159,6 +249,8 @@ export interface Puesto {
  */
 export interface MaestrosPlan {
   readonly puestos: readonly Puesto[];
+  /** T64: el santuario: el 3 (los insectos) o el 2 (las criaturas acuáticas). */
+  readonly nivel: 2 | 3;
 }
 
 /** La estatura humana con que se mide su escala humana (estatura / 1,7 m; nuestro). */
@@ -169,19 +261,21 @@ const MORF = new Map<string, { m: Morfologia; est: number; escala: number }>();
 export function maestroMorf(id: string): { m: Morfologia; est: number; escala: number } {
   let r = MORF.get(id);
   if (!r) {
-    const m = insectoHumano(morfologia(id)!);
-    const escala = INSECT_LENGTH[id]!.value * INSECT_SCALE.value;
+    // T64: los del 2, su forma humana (criatura-humana.ts) y su tamaño gigante (`factorGigante`), por su largo (L).
+    const s2 = FORMA_HUMANA_S2[id];
+    const m = s2 ?? insectoHumano(morfologia(id)!);
+    const escala = s2 ? morfologia(id)!.largo.valor * factorGigante(id) : INSECT_LENGTH[id]!.value * INSECT_SCALE.value;
     r = { m, escala, est: estatura(m) * escala };
     MORF.set(id, r);
   }
   return r;
 }
 
-/** Los 17 maestros con su tamaño (en el orden de MAESTROS). */
-export function maestrosPlan(): MaestrosPlan {
-  const puestos = MAESTROS.map((def) => {
+/** Los maestros de un santuario con su tamaño (en el orden de su lista): los 17 insectos del 3 o los 4 del 2 (T64). */
+export function maestrosPlan(nivel: 2 | 3 = 3): MaestrosPlan {
+  const puestos = maestrosDe(nivel).map((def) => {
     const d = maestroMorf(def.id);
     return { def, m: d.m, escala: d.escala, est: d.est, k: d.est / HUMANO_M };
   });
-  return { puestos };
+  return { puestos, nivel };
 }

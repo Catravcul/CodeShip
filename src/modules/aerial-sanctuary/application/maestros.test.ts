@@ -1,7 +1,7 @@
 import { ARBOLES_COLOSALES } from "../data/arboles-colosales";
 import { describe, expect, it, vi } from "vitest";
 import { Maestros, MAGIA_S, cadaCuantosFotogramas, perchasDe, yogaEn, SERIE_YOGA, type Fuera, type Hace, type SitioPuesto } from "./maestros";
-import { FORMA_HUMANA, MAESTROS, TALLA_PUESTO, maestrosPlan, libreDe, maestroDeLeccion } from "../data/maestros";
+import { FORMA_HUMANA, LARGO_TOTAL_S2, MAESTROS, MAESTROS_S2, TALLA_PUESTO, factorGigante, maestrosPlan, libreDe, maestroDeLeccion } from "../data/maestros";
 import { AREAS_NAVE, QUE_EN_AREA, type AreaRotacion } from "../data/areas-nave";
 import { areaDe, huecoDe } from "./rotacion";
 import { CARRERA } from "../domain/carrera";
@@ -338,7 +338,7 @@ describe("D7: fuera de la montaña son insectos (tiempo libre y la clase de elem
     expect(h.fuera).toBe(false);
     expect(h.forma).toBe("humana");
     let cambio: Hace | undefined;
-    for (let i = 0; i < 2000 && !(h.fuera && h.forma === "insecto" && !h.hechizo && !h.vuela); i++) {
+    for (let i = 0; i < 2000 && !(h.fuera && h.forma === "especie" && !h.hechizo && !h.vuela); i++) {
       h = de(M.paso(0.25, 20.1, 0), "abeja");
       if (vistas.at(-1) !== h.label) vistas.push(h.label);
       if (h.label.includes("cruza el túnel")) expect(h.oculto).toBe(true);
@@ -352,13 +352,13 @@ describe("D7: fuera de la montaña son insectos (tiempo libre y la clase de elem
       }
       // Fuera de la montaña y sin el hechizo a medias, siempre insecto.
       if (h.fuera && !h.hechizo && !h.oculto) {
-        expect(h.forma, h.label).toBe("insecto");
+        expect(h.forma, h.label).toBe("especie");
         expect(h.gesto, h.label).toBeDefined();
       }
     }
     expect(vistas.some((l) => l.includes("vuela a una compuerta"))).toBe(true);
     expect(vistas.some((l) => l.includes("deshace su hechizo de forma humana"))).toBe(true);
-    expect(cambio?.forma).toBe("insecto");
+    expect(cambio?.forma).toBe("especie");
     expect(h.label).toMatch(/tiempo libre fuera de la montaña, en su forma de insecto/);
   });
 
@@ -370,7 +370,7 @@ describe("D7: fuera de la montaña son insectos (tiempo libre y la clase de elem
     const que = new Set<string>();
     for (const h of hs) {
       expect(h.fuera, h.id).toBe(true);
-      expect(h.forma, h.id).toBe("insecto");
+      expect(h.forma, h.id).toBe("especie");
       const p = M.puesto(h.id);
       if (h.label.includes("vuela alrededor")) {
         que.add("vuela");
@@ -417,7 +417,7 @@ describe("D7: fuera de la montaña son insectos (tiempo libre y la clase de elem
     M.saltar();
     for (const h of M.paso(0.1, 20.5, 0)) {
       expect(h.fuera, h.id).toBe(true);
-      expect(h.forma, h.id).toBe("insecto");
+      expect(h.forma, h.id).toBe("especie");
     }
   });
 
@@ -460,7 +460,7 @@ describe("D7: fuera de la montaña son insectos (tiempo libre y la clase de elem
     for (const q of profs) {
       const h = de(hs, q.quien.id);
       expect(h.fuera, h.label).toBe(true);
-      expect(h.forma).toBe("insecto");
+      expect(h.forma).toBe("especie");
       expect(h.ensena, `${h.id} ${h.label}`).toBe(q.elemento);
       expect(h.slot).toBe(q.slot);
       expect(dist(h, sitioEnClase(CLASE_C, q.slot).at)).toBeLessThan(1);
@@ -526,5 +526,56 @@ describe("D62: sobre las nubes (sin cedros), duermen y descansan en la nube de u
     const s = { dentro: { x: 1000, y: 360, z: -1400 }, fuera: { x: 1000, y: 366, z: -1388 }, s: 0.4 };
     v.fuera = { salidas: [s], sitios: [{ x: 1500, y: 100, z: 200 }], cielo: { x: 1500, y: 300, z: 200, r: 400 }, suelo: () => 0, animales: () => [] };
     expect(() => v.paso(0.1, 15, 0)).not.toThrow();
+  });
+});
+
+describe("T64 (D64, D68): en el santuario 2 los maestros son criaturas acuáticas; los insectos, solo en el 3", () => {
+  const plan2 = maestrosPlan(2);
+  const perchas2 = perchasDe(plan2);
+  it("el 2: el pulpo, la hydra, el tardígrado y la hallucigenia, sin ningún insecto; el 3, sus 17 insectos", () => {
+    expect(plan2.nivel).toBe(2);
+    expect(plan2.puestos.map((p) => p.def.id)).toEqual(MAESTROS_S2.map((m) => m.id));
+    expect(plan2.puestos.map((p) => p.def.id).sort()).toEqual(["hallucigenia", "hydra", "pulpo", "tardigrado"]);
+    for (const p of plan2.puestos) expect(Object.keys(S3_PER_HUMAN), p.def.id).not.toContain(p.def.id);
+    expect(maestrosPlan(3).puestos.map((p) => p.def.id)).toEqual(MAESTROS.map((m) => m.id));
+    for (const m of MAESTROS_S2) expect(m.porque.length, m.id).toBeGreaterThan(10);
+  });
+
+  it("gigantes con la regla de los insectos (×400, entre 1 y 30 m de largo total) y de pie con su forma humana", () => {
+    for (const p of plan2.puestos) {
+      const total = LARGO_TOTAL_S2[p.def.id]!.value * factorGigante(p.def.id);
+      expect(total, p.def.id).toBeGreaterThanOrEqual(1 - 1e-9);
+      expect(total, p.def.id).toBeLessThanOrEqual(30 + 1e-9);
+      expect(p.m.plan, p.def.id).toBe("insecto-humano");
+      expect(p.est, p.def.id).toBeGreaterThan(1);
+      expect(p.est, p.def.id).toBeLessThan(30);
+    }
+    expect(factorGigante("hydra")).toBe(400);
+  });
+
+  it("cada uno tiene su grupo y su sitio en la rotación de las áreas y en el comedor (el del maestro del 3 de su orden)", () => {
+    for (const [k, m] of MAESTROS_S2.entries()) {
+      expect(huecoDe(m.id), m.id).toBe(huecoDe(MAESTROS[k]!.id));
+      expect(areaDe(m.id, 7, 3), m.id).toBe(areaDe(MAESTROS[k]!.id, 7, 3));
+    }
+  });
+
+  it("su jornada es la de los del 3: en el comedor a talla humana, y su tiempo libre en el agua con la forma de su especie", () => {
+    const AGUA: Fuera = { salidas: [{ dentro: { x: 9000, y: 20, z: 8330 }, fuera: { x: 9030, y: 20, z: 8330 } }], sitios: [{ x: 9100, y: -200, z: 8200 }, { x: 8900, y: -200, z: 8400 }], cielo: { x: 9000, y: 0, z: 8300, r: 300 }, suelo: () => -200, animales: () => [{ x: 9050, y: 0, z: 8350 }] };
+    const comedor = (id: string): SitioPuesto => ({ spot: { x: 9200 + MAESTROS_S2.findIndex((q) => q.id === id) * 1.2, y: 20, z: 9600 }, yaw: 0, entrada: { x: 9180, y: 21, z: 9560 }, fuera: false, talla: TALLA_PUESTO });
+    const M = new Maestros(plan2, perchas2, 60, undefined, AGUA);
+    M.comedorEn = comedor;
+    for (const h of M.paso(0.1, 11.5, 0)) {
+      expect(h.tarea, h.id).toBe("sentado-comer");
+      expect(h.talla, h.id).toBe(TALLA_PUESTO);
+      expect(h.forma).toBe("humana");
+    }
+    M.saltar();
+    for (const h of M.paso(0.1, 20.5, 0)) {
+      expect(h.fuera, h.id).toBe(true);
+      expect(h.forma, h.id).toBe("especie");
+      expect(h.label, h.id).toMatch(/agua de la nave/);
+      expect(h.label, h.id).not.toMatch(/insecto|montaña/);
+    }
   });
 });

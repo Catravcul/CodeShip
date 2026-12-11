@@ -35,7 +35,13 @@ export type V3 = readonly [number, number, number];
 /** «cefalopodo»: un pulpo, sin huesos: manto, cabeza y ocho brazos de segmentos blandos (`pulpo.ts`). */
 /** «insecto-fase»: la larva, la pupa o la ninfa de un insecto de la nave (`insecto-fases.ts`); su adulto, en `fase.de`. */
 /** «serpiente»: la anaconda del santuario 1 (`anaconda.ts`, T27): cabeza y una columna de vértebras en cadena, sin patas. */
-export type Plan = "insecto" | "cetaceo" | "pinnipedo" | "cuadrupedo" | "ave" | "insecto-humano" | "cefalopodo" | "insecto-fase" | "serpiente";
+/**
+ * «segmentado»: los del santuario 2 sin huesos de vertebrado (T64, `santuario2.ts`): un cuerpo en cadena de segmentos
+ * (la columna de la hydra, el tronco del tardígrado, de la hallucigenia y del isópodo, el del rape) con sus apéndices
+ * en cadena (patas lobópodas o de crustáceo, tentáculos, aletas) y sus adornos (espinas, garras, la esca). Gestos:
+ * `gestos-s2.ts`.
+ */
+export type Plan = "insecto" | "cetaceo" | "pinnipedo" | "cuadrupedo" | "ave" | "insecto-humano" | "cefalopodo" | "insecto-fase" | "serpiente" | "segmentado";
 
 /**
  * Qué es cada hueso (los gestos mueven por papel, y las pruebas cuentan las piezas). Insectos: los segmentos del eje,
@@ -63,6 +69,8 @@ export type Rol =
   // Lo que es solo aspecto (bandas, manchas, pliegues): sigue a su padre, sin articulación propia.
   // Lo propio de algunos vertebrados (T19a): cuernos y cornamentas, colmillos, pezuñas
   | "cuerno" | "colmillo" | "pezuna"
+  // T64, los del santuario 2 (santuario2.ts): segmentos del tronco, tentáculos, espinas, garras, la esca del rape
+  | "segmento" | "tentaculo" | "espina" | "garra" | "esca"
   // Larvas, pupas y ninfas (insecto-fases.ts): falsas patas de las orugas, la máscara de la ninfa de libélula, el
   // osmeterio de la oruga del Apolo, el capullo de seda
   | "falsa-pata" | "mascara" | "osmeterio" | "capullo"
@@ -166,7 +174,7 @@ export interface Morfologia {
   readonly id: string;
   readonly nombre: string;
   readonly latin: string;
-  readonly santuario: 1 | 3;
+  readonly santuario: 1 | 2 | 3;
   /** Dónde vive en el santuario («nave», «fuera», «mar»…). */
   readonly donde: string;
   readonly plan: Plan;

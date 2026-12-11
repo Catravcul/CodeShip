@@ -31,7 +31,8 @@ Un solo modo para todo el juego: `src/ui/cinematica.ts` (`Cine`), sus datos en
 
 | Id | Qué | Dónde | Tipo hoy |
 | --- | --- | --- | --- |
-| `pulpo-nace` | El pulpo sale del huevo, baja por el globo y la boquilla al mar | Santuario 1 (`sanctuary-one.ts`, `cinePulpo`) | Cámara |
+| `pulpo-nace` | El pulpo sale del huevo, baja por el globo y la boquilla al mar | Era del santuario 1; desde T63 (D66) el pulpo se fue al 2: queda para allí (T64) | Cámara |
+| `cerdo-nace` | Se rompe la bolsa en el nido del robledal, el lechón se pone en pie y sale andando | Santuario 1 (`sanctuary-one.ts`, `cineCerdo`; T63, D67) | Cámara |
 | `abeja-nace` | La abeja sale del agujero negro y vuela a su reposo | Santuario 3 (`s3-abeja.ts`, `cine`) | Cámara |
 
 Un evento nuevo: su entrada en `CINEMATICAS` y, en la escena, `Cine.reproducir({ id, foco, radioM, fin, alSaltar })`

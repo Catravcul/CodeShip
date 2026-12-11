@@ -119,7 +119,9 @@ Desde D61 (T61, 2026-12-11) la nave es el **santuario 2** (`src/nivel-escena.ts`
   piso especial del entrenamiento), con el mismo colocador (`placerEsferas` con otra lista; `buildTowers` del santuario 1)
   y sus retos, camas, mesas y el campus en sus pisos; **sin esfera, cristal ni losa** (D74: «las nubes ya ofrecen un
   suelo adecuado»: no se dibujan las losas de madera, los anillos, las riostras ni la losa de la cima; la cima de la
-  nube es su suelo).
+  nube es su suelo). **D105 (T84)**: «los anillos de pisos pasan a ser nubes»: la cima ya no es un disco blanco (que se
+  veía como un aro rígido alrededor de cada piso) sino una cima con borde de nube (`cimaDeNube`) sobre un cerco de
+  bultos del cúmulo ([nubes.md](nubes.md) §D105); inventario §4b.
 - **Dónde (D73, T67: «las nubes deben estar todas alrededor de la punta de la montaña»)**: decidido aquí, **un anillo**
   (no una espiral: así todos los pisos ven la cumbre y quedan a la misma distancia del despegue) de 640 m alrededor de la
   cumbre de la Isla de las alturas (`CENTRO_NUBES`, la cumbre), a 400–470 m (bajo la cumbre de 520 m: una corona justo

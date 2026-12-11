@@ -1,5 +1,4 @@
 import { LOBES, TOWERS, isLand, onMovedCap } from "./site";
-import { NIDO } from "./bosque-cerdo";
 import { DERIVA, VARADO, bergAt, clearRadius } from "./iceberg";
 
 /**
@@ -85,17 +84,13 @@ export function landscape(): LandItem[] {
         const a = R(0, Math.PI * 2), r = l.r * Math.sqrt(R(0.02, 0.85));
         const x = l.x + Math.sin(a) * r, z = l.z + Math.cos(a) * r;
         if (nearTrunk(x, z)) continue;
-        // T63: in the giant pig's oak wood (its nest and its leaf litter: data/bosque-cerdo.ts) only low moss cushions,
-        // no shrubs or ponds: the same plants, in the same order, as moss (the scene's indices do not move).
-        const bosque = Math.hypot(x - NIDO.x, z - NIDO.z) < NIDO.r + 36;
-        const o = (model: string): string => (bosque ? "tundra-musgo" : model);
         const kind = i % 6;
         if (kind === 5) {
-          out.push({ model: o("tundra-charca"), x, z, rot: R(0, 3), ...(bosque ? {} : { name: "Charca de tundra" }) });
-          for (let c = 0; c < 4; c++) out.push({ model: o("tundra-algodon"), x: x + R(-3.5, 3.5), z: z + R(-2.8, 2.8), rot: 0, ...(bosque ? {} : { name: "Algodón ártico" }) });
+          out.push({ model: "tundra-charca", x, z, rot: R(0, 3), name: "Charca de tundra" });
+          for (let c = 0; c < 4; c++) out.push({ model: "tundra-algodon", x: x + R(-3.5, 3.5), z: z + R(-2.8, 2.8), rot: 0, name: "Algodón ártico" });
         } else {
           out.push({ model: "tundra-musgo", x, z, rot: R(0, 3) });
-          out.push({ model: o(kind % 2 ? "tundra-sauce" : "tundra-dryas"), x: x + R(-1, 1), z: z + R(-1, 1), rot: R(0, 3), ...(bosque ? {} : { name: kind % 2 ? "Sauce ártico" : "Dríada de ocho pétalos" }) });
+          out.push({ model: kind % 2 ? "tundra-sauce" : "tundra-dryas", x: x + R(-1, 1), z: z + R(-1, 1), rot: R(0, 3), name: kind % 2 ? "Sauce ártico" : "Dríada de ocho pétalos" });
         }
       }
     }

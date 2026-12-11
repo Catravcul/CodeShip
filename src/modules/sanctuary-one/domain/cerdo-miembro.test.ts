@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { dondeCerdo, etapa, largoM, sabeTodo, tramoCerdo, vivo, VIDA_DIAS, aprender, siguienteLeccion, type CerdoMiembro } from "./cerdo-miembro";
+import { formaCerdo, HECHIZOS_DE_NACIMIENTO, JORNADA_CERDO, DIA_BEBE, nadoGigante, etapa, largoM, sabeTodo, tramoCerdo, vivo, VIDA_DIAS, aprender, siguienteLeccion, type CerdoMiembro } from "./cerdo-miembro";
 import { ADULTO_M, RECIEN_NACIDO_M } from "./cerdo";
 import { LECCIONES_CERDO, PASOS_LECCIONES_CERDO } from "../data/cerdo-lecciones";
-import { PUNTOS } from "../data/bosque-cerdo";
 import { MOTIONS, PROCEDURE_STEPS } from "../data/animaciones";
 import { procedureReto } from "../application/challenges";
-import { onLand } from "../data/site";
 
 const bebe: CerdoMiembro = { n: 1, nacido: 0, lecciones: [] };
 const sabio: CerdoMiembro = { ...bebe, lecciones: LECCIONES_CERDO.map((l) => l.id) };
@@ -37,14 +35,30 @@ describe("el cerdo gigante, miembro del santuario (T63, D67)", () => {
       expect(procedureReto(l.procedure).chore.exercises.length).toBe(l.procedure.steps.length);
     }
   });
-  it("duerme en el nido; cuando sabe todo tiene su jornada (huertos, bosque, guardia), siempre por tierra", () => {
+  it("D93: duerme, come y aprende en forma humana entre la gente; nada en el mar en su forma gigante; nace con sus hechizos", () => {
     expect(tramoCerdo(bebe, LECCIONES_CERDO, 2).que).toBe("dormir");
     expect(tramoCerdo(bebe, LECCIONES_CERDO, 10).que).toBe("aprender");
-    expect(tramoCerdo(sabio, LECCIONES_CERDO, 10).que).toBe("arar");
-    expect(dondeCerdo(sabio, LECCIONES_CERDO, 2, PUNTOS)).toEqual(PUNTOS.camas[0]);
-    for (let h = 0; h < 24; h += 0.25) for (const s of [0, 1, 2]) {
-      const p = dondeCerdo(sabio, LECCIONES_CERDO, h, PUNTOS, s);
-      expect(onLand(p.x, p.z), `${h} h, ${s}`).toBe(true);
+    expect(tramoCerdo(sabio, LECCIONES_CERDO, 10).que).toBe("guardia");
+    for (const t of [...DIA_BEBE, ...JORNADA_CERDO]) {
+      const humana = t.que === "dormir" || t.que === "comer" || t.que === "aprender";
+      expect(formaCerdo(t.que), t.label).toBe(humana ? "humana" : "gigante");
+      expect(t.label).toMatch(humana ? /forma humana/ : /mar/);
     }
+    // A baby: still has play at sea every day, and lessons twice.
+    expect(DIA_BEBE.filter((t) => t.que === "aprender").length).toBe(2);
+    expect(HECHIZOS_DE_NACIMIENTO.map((h) => h.id)).toEqual(["respirar-agua", "cambio-de-forma", "talla"]);
+  });
+  it("D93: su forma gigante sale de la orilla en línea recta y da la vuelta al santuario a su radio", () => {
+    const o = { x: 300, z: 0 };
+    expect(nadoGigante(o, 1500, 10, 0)).toMatchObject({ x: 300, z: 0 });
+    const fuera = nadoGigante(o, 1500, 10, 60);
+    expect(fuera.x).toBeCloseTo(900, 6);
+    expect(Math.sin(fuera.yaw)).toBeCloseTo(1, 6);
+    for (const tau of [200, 500, 900]) {
+      const q = nadoGigante(o, 1500, 10, tau);
+      expect(Math.hypot(q.x, q.z)).toBeCloseTo(1500, 6);
+    }
+    // Anticlockwise (from +x towards +z).
+    expect(nadoGigante(o, 1500, 10, 200).z).toBeGreaterThan(0);
   });
 });

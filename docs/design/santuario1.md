@@ -601,6 +601,22 @@ bucear y respirar), `data/viajes.ts` (los datos con fuente y los caminos), `appl
 - **No hecho**: el lomo de la anaconda sigue sin pisarse: los terrestres cruzan los canales a nado y no lo usan (está
   por fuera de los casquetes, a 314 m, y de adulta su lomo queda unos 15 m sobre el agua: haría falta una rampa).
 
+### Lista del 2026-12-11: el pulpo se va al santuario 2; el cerdo y las gallinas (T63)
+
+Decisiones D66–D67 de [plan-2026-12-11.md](../plan-2026-12-11.md): «el pulpo se moverá a sanctuary2 porque parece más
+representativo del agua… en sanctuary1… los cerdos son muy inteligentes y también las gallinas, y encajan aún más con la
+tierra además de ser animales que son torturados diariamente y merecen justicia y visibilidad».
+
+- **El pulpo deja el 1**: no hay huevo en el globo ni pulpos en el mar; su código queda desenganchado para el 2
+  ([pulpo-gigante.md](pulpo-gigante.md)). **El globo de agua sigue, solo para la anaconda** (su cabeza; ya no espera a
+  nadie).
+- **El cerdo gigante es la criatura emblema del 1**, con todo lo que tenía el pulpo: su hábitat (el **robledal del
+  cerdo**, un anillo de robles gigantes con un nido de hierba y ramas en la isla de tierra; nueva área en Mapa / Áreas),
+  su ciclo desde el embrión (114 días reales de gestación en su bolsa, en el nido), su vida de miembro (12 lecciones como
+  un bebé y su jornada de tierra: guardia de la isla, arar los huertos de la isla Sur hozando, buscar setas, barro,
+  cuidar de las gallinas), su HUD, su ajuste («Gestación del cerdo») y su partida. **8 gallinas** lo acompañan: escarban
+  de día y duermen en las ramas bajas de los robles. Todo en [cerdo-gigante.md](cerdo-gigante.md).
+
 ## Casquetes
 
 Los casquetes son la distribución de Cold Sanctuary (`PolarLandscapeBuilder.Islands`: círculos que se solapan, ficción

@@ -6,6 +6,7 @@ import { PULPO } from "./pulpo";
 import { HEMBRAS_S3, MAMIFEROS_S3 } from "./santuario3-mamiferos";
 import { AVES_S3 } from "./santuario3-aves";
 import { ANACONDA } from "./anaconda";
+import { CERDO_Y_GALLINAS } from "./cerdo";
 import { ANIMALES_S2 } from "./santuario2";
 import type { Morfologia, Plan } from "./tipos";
 
@@ -14,7 +15,7 @@ import type { Morfologia, Plan } from "./tipos";
  * sus medidas con fuente y sus gestos. `PENDIENTES` lista las que aún no tienen esqueleto propio (siguen con el cuerpo
  * de `fauna/domain/animal-body.ts`); la prueba falla si una especie de los santuarios no está en ninguna de las dos.
  */
-export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ANACONDA, ...ANIMALES_S2];
+export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ANACONDA, ...CERDO_Y_GALLINAS, ...ANIMALES_S2];
 
 const POR_ID = new Map(MORFOLOGIAS.map((m) => [m.id, m]));
 export const morfologia = (id: string): Morfologia | undefined => POR_ID.get(id);

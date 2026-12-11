@@ -5,6 +5,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El cerdo gigante y sus gallinas, en lugar del pulpo, en el santuario 1 (T63, D66–D67)**: el pulpo se va al 2 (su
+  código queda desenganchado para reutilizarlo); el globo de agua queda solo para la anaconda. En la isla de tierra, el
+  **robledal del cerdo** (nueva área): 6 robles gigantes, un nido de hierba y ramas y un revolcadero. En el nido crece el
+  embrión en su bolsa por los estadios reales de 114 días (ajuste «Gestación del cerdo»); nace, se pone en pie y sale
+  andando; es miembro: 12 lecciones (gruñidos, palanca, espejo, olfato…) y su jornada (guardia, arar los huertos,
+  setas, barro, las gallinas). 8 gallinas escarban de día y duermen en las ramas. Cerdo y gallina en la librería de
+  morfología con 8 y 7 conductas con fuente. su nacimiento es una cinemática como la de T66; [cerdo-gigante.md](docs/design/cerdo-gigante.md).
 - **Los maestros del santuario 2 (T64, D64, D66, D68)**: los insectos gigantes son del aire y solo son maestros en el 3;
   en la nave de agua del 2 enseñan el pulpo (se muda del 1), la hydra, el tardígrado y la hallucigenia (extinta),
   gigantes (×400 como los insectos, entre 1 y 30 m) y con forma humana (la misma transformación que los insecto-humanos,

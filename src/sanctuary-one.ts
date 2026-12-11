@@ -5,14 +5,17 @@ import { accionesDe } from "@modules/sanctuary-one/data/conductas-escena";
 import * as THREE from "three";
 import { WORLD_SCALE } from "@core/scale";
 import { moveJoystick } from "@core/realism";
-import { advance as advanceEgg, eggSolid, LIFE as EGG_LIFE, nextEggIn, stageAt as eggStage } from "@modules/sanctuary-one/domain/pulpo";
-import { aprender, etapa, sabeTodo, siguienteLeccion, tramoPulpo, vivo, type PulpoMiembro } from "@modules/sanctuary-one/domain/pulpo-miembro";
-import { LECCIONES, type Leccion } from "@modules/sanctuary-one/data/pulpo-lecciones";
-import { PulpoVivos } from "./adapters/three/s1-pulpo";
+// T63 (D66–D67): the octopus left sanctuary 1 for sanctuary 2 (its code stays, unhooked: domain/pulpo*.ts, s1-pulpo*.ts);
+// in its place, the giant pig of the oak wood and its hens (docs/design/cerdo-gigante.md).
+import { advance as advanceCerdo, LIFE as CERDO_LIFE, nextIn as nextCerdoIn, RECIEN_NACIDO_M, stageAt as cerdoStage } from "@modules/sanctuary-one/domain/cerdo";
+import { aprender, etapa, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
+import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
+import { BOSQUE_AREA, NIDO } from "@modules/sanctuary-one/data/bosque-cerdo";
+import { CerdoVivos } from "./adapters/three/s1-cerdo";
 import { AnacondaVista } from "./adapters/three/s1-anaconda";
-import { CERCA_GLOBO, tramoAnaconda, type PulpoCerca } from "@modules/sanctuary-one/domain/anaconda";
+import { tramoAnaconda } from "@modules/sanctuary-one/domain/anaconda";
 import { workOutfit } from "@modules/sanctuary-one/domain/ropa";
-import { AQUARIUM_AREA, buildS1Layout, embryoBox, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
+import { AQUARIUM_AREA, buildS1Layout, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
 import { GLOBE, globeDepth } from "@modules/sanctuary-one/data/globo";
 import { carpetRoute, type CarpetStation } from "@modules/sanctuary-one/data/alfombras";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
@@ -25,7 +28,7 @@ import { S1_DAY_REAL_S, S1_START_HOUR, activityAt, along, drift, flightSpeed, ha
 import { Wildlife } from "@modules/sanctuary-one/application/wildlife";
 import { staffPlaces, wayBetween, type Place } from "@modules/sanctuary-one/data/jornada";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
-import { buildS1Scene, PULPO } from "./adapters/three/s1-models";
+import { buildS1Scene } from "./adapters/three/s1-models";
 import { doneLoading } from "./ui/loading-screen";
 import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { textSign } from "./adapters/three/interior/sign";
@@ -112,14 +115,12 @@ const walkIndex = new WalkIndex(L.world);
 let bergSolid: { x0: number; x1: number; z0: number; z1: number; y0: number; y1: number } | undefined;
 /** Her height for the walk index (the solids of the floors far above and below are left out); set as she moves. */
 let nearY: number | undefined;
-/** The octopus egg's solid: only while the egg is whole (T12: no invisible box once it has hatched). */
-const EGG_BOX = embryoBox();
 const close = (s: { x0: number; x1: number; z0: number; z1: number }, x: number, z: number) => x > s.x0 - 64 && x < s.x1 + 64 && z > s.z0 - 64 && z < s.z1 + 64;
 /** The anaconda's back round a point, as floors (T40, D30: one walks and rides on it); set once she is made. */
 let anacondaPisos: (x: number, z: number) => Floor[] = () => [];
 const near = (x: number, z: number) => {
   const w = walkIndex.near(x, z, nearY);
-  const extra = [bergSolid, eggSolid(PULPO.k) ? EGG_BOX : undefined].filter((s): s is NonNullable<typeof s> => !!s && close(s, x, z));
+  const extra = [bergSolid].filter((s): s is NonNullable<typeof s> => !!s && close(s, x, z));
   const lomo = anacondaPisos(x, z);
   return extra.length || lomo.length ? { ...w, solids: extra.length ? [...w.solids, ...extra] : w.solids, floors: lomo.length ? [...w.floors, ...lomo] : w.floors } : w;
 };
@@ -880,30 +881,30 @@ function findAtHand(): Thing | undefined {
 }
 let warLabel: string | undefined;
 /**
- * The giant octopuses born of the globe (domain/pulpo-miembro.ts, Berón 2026-11-29): members of the sanctuary that live
- * in the sea, learn like a human baby (data/pulpo-lecciones.ts) and then have their own jornada (s1-pulpo.ts draws them).
+ * The giant pigs born in the oak wood's nest (T63, D67; domain/cerdo-miembro.ts): members of the sanctuary that live on
+ * the land island, learn like a human baby (data/cerdo-lecciones.ts) and then have their own jornada; their hens round
+ * them (s1-cerdo.ts draws the wood, the embryo, the pigs and the hens). What the octopus was here until it left (D66).
  */
-let pulpos: readonly PulpoMiembro[] = [];
-let teaching: { n: number; leccion: Leccion } | undefined;
-const octopuses = new PulpoVivos(world.root, L);
+let cerdos: readonly CerdoMiembro[] = [];
+/** The pig's gestation clock (domain/cerdo.ts: 0 conceived … 1 born … out of the nest). */
+const CERDO = { k: 0 };
+let teaching: { n: number; leccion: LeccionCerdo } | undefined;
+const pigs = new CerdoVivos(world.root);
 /**
- * The anaconda (T39, Berón 2026-12-09, D26 and D27): there before the octopus, grown up; she swims round the caps and
- * rests her head in the globe's middle while the octopus is not there, and takes it out when it comes to sleep
- * (domain/anaconda.ts, s1-anaconda.ts).
+ * The anaconda (T39, Berón 2026-12-09, D26 and D27): grown up; she swims round the caps and rests her head in the globe's
+ * middle (domain/anaconda.ts, s1-anaconda.ts). Since T63 the globe is hers alone: the octopus went to sanctuary 2.
  */
 const anacondaVista = new AnacondaVista(world.root);
 anacondaPisos = (x, z) => anacondaVista.pisos(x, z);
-let pulposCerca: PulpoCerca[] = [];
-/** An octopus egg (or its newborn leaving) is in the globe: nobody else goes in (T40, D28). */
-const huevoEnGlobo = (): boolean => PULPO.k < EGG_LIFE.gone;
-/** The octopus she is near (within its arms' reach and a bit), if any. */
-function pulpoCerca(): { p: PulpoMiembro; d: number } | undefined {
-  let best: { p: PulpoMiembro; d: number } | undefined;
-  for (const p of pulpos) {
+/** The pig she is near (within its length and a bit), if any. */
+function cerdoCerca(): { p: CerdoMiembro; d: number } | undefined {
+  let best: { p: CerdoMiembro; d: number } | undefined;
+  for (const p of cerdos) {
     if (!vivo(p, day + hour / 24)) continue;
-    const w = octopuses.donde(p, hour);
+    const w = pigs.donde(p.n);
+    if (!w) continue;
     const d = Math.hypot(w.x - body.x, w.z - body.z);
-    if (d < octopuses.span * 0.6 + 40 && (!best || d < best.d)) best = { p, d };
+    if (d < pigs.largo(p.n) * 0.8 + 30 && (!best || d < best.d)) best = { p, d };
   }
   return best;
 }
@@ -912,29 +913,29 @@ function anacondaLine(): string {
   const c = anacondaVista.cabeza;
   if (!c || Math.hypot(c.x - body.x, c.z - body.z) > 300) return "";
   const t = anacondaVista.tam;
-  return ` · Anaconda (${t.real.toFixed(1).replace(".", ",")} m reales, ${Math.round(t.largo)} m aquí): ${tramoAnaconda(hour, pulposCerca, huevoEnGlobo()).label}`;
+  return ` · Anaconda (${t.real.toFixed(1).replace(".", ",")} m reales, ${Math.round(t.largo)} m aquí): ${tramoAnaconda(hour).label}`;
 }
-function pulpoLine(): string {
-  const c = pulpoCerca();
+function cerdoLine(): string {
+  const c = cerdoCerca();
   if (!c) return "";
-  const t = tramoPulpo(c.p, LECCIONES, hour);
-  return ` · Pulpo n.º ${c.p.n}: ${etapa(c.p, day + hour / 24).label.split(" (")[0]}, ${c.p.lecciones.length}/${LECCIONES.length} lecciones · ${t.label}`;
+  const t = tramoCerdo(c.p, LECCIONES_CERDO, hour);
+  return ` · Cerdo n.º ${c.p.n} (${Math.round(pigs.largo(c.p.n))} m): ${etapa(c.p, day + hour / 24).label.split(" (")[0]}, ${c.p.lecciones.length}/${LECCIONES_CERDO.length} lecciones · ${t.label}`;
 }
-function pulpoAqui(): { label: string; run: () => void } | undefined {
-  const c = pulpoCerca();
-  if (!c || tramoPulpo(c.p, LECCIONES, hour).que === "dormir") return undefined;
-  const l = siguienteLeccion(c.p, LECCIONES);
+function cerdoAqui(): { label: string; run: () => void } | undefined {
+  const c = cerdoCerca();
+  if (!c || tramoCerdo(c.p, LECCIONES_CERDO, hour).que === "dormir") return undefined;
+  const l = siguienteLeccion(c.p, LECCIONES_CERDO);
   if (!l) return undefined;
   return {
-    label: `Enseñar al pulpo n.º ${c.p.n}: ${l.icon} ${l.procedure.title} (${c.p.lecciones.length + 1} de ${LECCIONES.length})`,
+    label: `Enseñar al cerdo n.º ${c.p.n}: ${l.icon} ${l.procedure.title} (${c.p.lecciones.length + 1} de ${LECCIONES_CERDO.length})`,
     run: () => {
       teaching = { n: c.p.n, leccion: l };
       openReto(procedureReto(l.procedure), (ok) => {
         teaching = undefined;
         if (!ok) return;
-        pulpos = pulpos.map((q) => (q.n === c.p.n ? aprender(q, LECCIONES, l.id) : q));
-        const now = pulpos.find((q) => q.n === c.p.n)!;
-        if (sabeTodo(now, LECCIONES)) say(`El pulpo n.º ${now.n} ya sabe todo lo que le hemos enseñado: desde hoy tiene su propia jornada (guardias, dar de comer a los depredadores del mar, revisar y reparar los árboles)`, 9);
+        cerdos = cerdos.map((q) => (q.n === c.p.n ? aprender(q, LECCIONES_CERDO, l.id) : q));
+        const now = cerdos.find((q) => q.n === c.p.n)!;
+        if (sabeTodo(now, LECCIONES_CERDO)) say(`El cerdo n.º ${now.n} ya sabe todo lo que le hemos enseñado: desde hoy tiene su propia jornada (guardia de la isla, arar los huertos, buscar setas, cuidar de las gallinas)`, 9);
       });
     },
   };
@@ -1022,7 +1023,7 @@ function updateAtHand(dt: number): void {
   const war = t || st || challenge || picker.isOpen ? undefined : crownPlay.offer(body);
   // Near a powerful one that would play or be cared for, that comes before its own challenges (s1-poderosos.ts).
   const pod = challenge || picker.isOpen ? undefined : poderosos.offer(body, iniciada(INICIACION, iniciacion));
-  const ini = challenge || picker.isOpen ? undefined : (iniciacionAqui() ?? (pod?.fuerte ? pod : t || st ? undefined : (pulpoAqui() ?? pod)));
+  const ini = challenge || picker.isOpen ? undefined : (iniciacionAqui() ?? (pod?.fuerte ? pod : t || st ? undefined : (cerdoAqui() ?? pod)));
   if (t?.i === atHand?.i && (t === undefined) === (atHand === undefined) && st === station && war?.label === warLabel && ini?.label === iniLabel) return;
   atHand = t;
   warLabel = war?.label;
@@ -1493,7 +1494,7 @@ let climbCheck = 0;
 /** The walk world round a point at its height (the flight asks at her height, not the frame's). */
 const nearAt = (x: number, z: number, y: number) => {
   const w = walkIndex.near(x, z, y);
-  const extra = [bergSolid, eggSolid(PULPO.k) ? EGG_BOX : undefined].filter((q): q is NonNullable<typeof q> => !!q && close(q, x, z));
+  const extra = [bergSolid].filter((q): q is NonNullable<typeof q> => !!q && close(q, x, z));
   return extra.length ? { ...w, solids: [...w.solids, ...extra] } : w;
 };
 const vuelo = new VueloLibre((p) => mundoVuelo(nearAt(p.x, p.z, p.y)));
@@ -1659,22 +1660,22 @@ function waterView(): void {
 let last = performance.now();
 let loaded = false;
 /**
- * T66 (D72): the octopus's hatching as a camera cinematic: the camera follows the hatchling out of its egg, down the
- * globe and through the nozzle into the sea, then the newborn; «Saltar» lets it out at once.
+ * T66 (D72), for the pig since T63: its birth as a camera cinematic: the camera follows the piglet as the sac breaks, it
+ * stands and walks out of the nest, then the newborn member; «Saltar» lets it out at once.
  */
 const cineFoco = new THREE.Vector3();
-function cinePulpo(): void {
+function cineCerdo(): void {
   Cine.reproducir({
-    id: "pulpo-nace",
-    radioM: Math.max(2, GLOBE.embryo * 1.5),
+    id: "cerdo-nace",
+    radioM: Math.max(2, RECIEN_NACIDO_M * 1.5),
     foco: () => {
-      if (PULPO.k < EGG_LIFE.gone && PULPO.fig) return PULPO.fig.getWorldPosition(cineFoco);
-      const q = pulpos[pulpos.length - 1];
-      return q ? octopuses.donde(q, hour, day + hour / 24) : undefined;
+      if (CERDO.k < CERDO_LIFE.gone) return pigs.embrionFig.getWorldPosition(cineFoco);
+      const q = cerdos[cerdos.length - 1];
+      return q ? pigs.donde(q.n) : undefined;
     },
-    fin: () => PULPO.k >= EGG_LIFE.gone,
+    fin: () => CERDO.k >= CERDO_LIFE.gone,
     alSaltar: () => {
-      PULPO.k = Math.max(PULPO.k, EGG_LIFE.gone - 1e-6);
+      CERDO.k = Math.max(CERDO.k, CERDO_LIFE.gone - 1e-6);
     },
   });
 }
@@ -1729,27 +1730,25 @@ function frame(now: number): void {
   const a = areaById.get(body.area);
   const hh = Math.floor(hour);
   const clock = `${hh}:${String(Math.floor((hour - hh) * 60)).padStart(2, "0")}`;
-  const eggBefore = PULPO.k;
-  // A new egg only into a free globe: not while the anaconda's head or a sleeping octopus is in it (T40, D28).
-  const pulpoAlGlobo = pulposCerca.some((q) => q.dentro || (q.aDormir && q.distancia < CERCA_GLOBO));
-  PULPO.k = advanceEgg(PULPO.k, dt, Number(settings.value.pulpoMinutes), anacondaVista.libre && !pulpoAlGlobo);
-  // T66 (D72): the hatching is a unique event: a camera cinematic (the egg's clock sped up to fit it).
-  if (eggBefore < 1 && PULPO.k >= 1 && !challenge) cinePulpo();
-  if (Cine.activa("pulpo-nace") && PULPO.k >= 1 && PULPO.k < EGG_LIFE.gone && dt > 0)
-    PULPO.k = Math.min(EGG_LIFE.gone, eggBefore + ritmoCine(EGG_LIFE.gone - eggBefore, Cine.quedanS - 1, (PULPO.k - eggBefore) / dt) * dt);
-  // Out of the globe, into the sea: a new member of the sanctuary (Berón 2026-11-29).
-  if (eggBefore < EGG_LIFE.gone && PULPO.k >= EGG_LIFE.gone) {
-    const n = pulpos.length + 1;
-    pulpos = [...pulpos, { n, nacido: day + hour / 24, lecciones: [] }];
-    say(`Ha nacido el pulpo gigante n.º ${n}: ha salido del globo al mar. Es un bebé: enséñale a hablar, a dibujar y a usar sus brazos`, 12);
+  // The giant pig's gestation in the oak wood's nest (domain/cerdo.ts), and the piglet that walks out of it.
+  const cerdoBefore = CERDO.k;
+  CERDO.k = advanceCerdo(CERDO.k, dt, Number(settings.value.cerdoMinutes));
+  // T66 (D72): the birth is a unique event: a camera cinematic (the clock sped up to fit it).
+  if (cerdoBefore < 1 && CERDO.k >= 1 && !challenge) cineCerdo();
+  if (Cine.activa("cerdo-nace") && CERDO.k >= 1 && CERDO.k < CERDO_LIFE.gone && dt > 0)
+    CERDO.k = Math.min(CERDO_LIFE.gone, cerdoBefore + ritmoCine(CERDO_LIFE.gone - cerdoBefore, Cine.quedanS - 1, (CERDO.k - cerdoBefore) / dt) * dt);
+  if (cerdoBefore < CERDO_LIFE.gone && CERDO.k >= CERDO_LIFE.gone) {
+    const n = cerdos.length + 1;
+    cerdos = [...cerdos, { n, nacido: day + hour / 24, lecciones: [] }];
+    say(`Ha nacido el cerdo gigante n.º ${n}: ha salido andando de su nido del robledal. Es un bebé: enséñale a hablar, a dibujar y a usar su hocico`, 12);
   }
-  const vivos = pulpos.filter((q) => vivo(q, day + hour / 24));
-  octopuses.update(dt, performance.now() / 1000, vivos, hour, day + hour / 24, teaching, anacondaVista.libre && !huevoEnGlobo());
-  pulposCerca = octopuses.cerca(vivos, hour);
-  anacondaVista.update(dt, performance.now() / 1000, hour, pulposCerca, huevoEnGlobo());
-  // In the globe, the octopus egg's stage (domain/pulpo.ts).
-  const wait = nextEggIn(PULPO.k, Number(settings.value.pulpoMinutes));
-  const egg = (body.area === AQUARIUM_AREA ? ` · ${wait !== undefined ? (wait > 0 ? `Globo vacío: el siguiente huevo en ${Math.ceil(wait / 60)} min` : "El siguiente huevo espera a que el globo quede libre") : `${PULPO.k < 1 ? "Huevo de pulpo" : "Pulpo"}: ${eggStage(PULPO.k).label}`}` : "") + anacondaLine() + pulpoLine() + crownPlay.frame(dt, body);
+  const vivos = cerdos.filter((q) => vivo(q, day + hour / 24));
+  pigs.update(dt, performance.now() / 1000, CERDO.k, vivos, hour, day + hour / 24, camera, teaching);
+  anacondaVista.update(dt, performance.now() / 1000, hour, [], false);
+  // In the wood, the embryo's stage (domain/cerdo.ts).
+  const wait = nextCerdoIn(CERDO.k, Number(settings.value.cerdoMinutes));
+  const enBosque = body.area === BOSQUE_AREA || Math.hypot(body.x - NIDO.x, body.z - NIDO.z) < NIDO.r + 60;
+  const egg = (enBosque ? ` · ${wait !== undefined ? `Nido vacío: la siguiente gestación en ${Math.ceil(wait / 60)} min` : `${CERDO.k < 1 ? "Embrión de cerdo" : "Lechón"}: ${cerdoStage(CERDO.k).label}`}` : "") + anacondaLine() + cerdoLine() + crownPlay.frame(dt, body);
   const where = `Santuario 1 · ${clock} · ${a ? (a.building && !a.label.includes(a.building) ? `${a.building} · ${a.label}` : a.label) : flying ? "Volando en alfombra" : body.motion === "agua" ? "En el agua" : "Hielo"}${egg}`;
   if (whereEl.textContent !== where) whereEl.textContent = where;
   // The sheet changes (HUD or panel view, a longer question): the stage follows the room it leaves.
@@ -1783,8 +1782,8 @@ if (session.resume) {
   if (typeof st.yaw === "number") yaw = st.yaw;
   domenica.restore(st.member);
   iniciacion = new Set(st.iniciacion ?? INICIACION.map((q) => q.id));
-  if (st.pulpoK !== undefined) PULPO.k = st.pulpoK;
-  pulpos = st.pulpos ?? [];
+  if (st.cerdoK !== undefined) CERDO.k = st.cerdoK;
+  cerdos = st.cerdos ?? [];
   poderosos.superados = new Set(st.poderosos ?? []);
   poderosos.vinculos = new Map(Object.entries(st.vinculos ?? {}));
   // Games saved before the grimorio held them: the spells of the powerful ones already bonded.
@@ -1797,7 +1796,7 @@ if (session.resume) {
 function saveNow(): boolean {
   autoSave.saved(performance.now() / 1000);
   if (!slot || micro) return false;
-  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() }, iniciacion: [...iniciacion], pulpoK: PULPO.k, pulpos, poderosos: [...poderosos.superados], vinculos: Object.fromEntries(poderosos.vinculos), grimorio: grimorio.g.snapshot() };
+  const state: TerrestreState = { day, hour, at: { x: body.x, y: body.y, z: body.z, area: body.area }, yaw, member: domenica.snapshot(), settings: { ajustes: settings.serialized() }, iniciacion: [...iniciacion], cerdoK: CERDO.k, cerdos, poderosos: [...poderosos.superados], vinculos: Object.fromEntries(poderosos.vinculos), grimorio: grimorio.g.snapshot() };
   const r = book.save(slot, { level: TERRESTRE_LEVEL, boardDay: day, summary: { vehicle: "Santuario 1", place: areaById.get(body.area)?.label ?? "Hielo" }, state });
   return r.ok;
 }
@@ -1806,5 +1805,5 @@ setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
 document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
 window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get pulpos() { return pulpos; }, set pulpos(v: readonly PulpoMiembro[]) { pulpos = v; }, pulpoAqui, octopuses, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, pulpo: PULPO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, vuelo, flyKeys: (up: boolean, down: boolean) => ((flyUp = up), (flyDown = down)), missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get cerdos() { return cerdos; }, set cerdos(v: readonly CerdoMiembro[]) { cerdos = v; }, cerdoAqui, pigs, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, cerdo: CERDO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, vuelo, flyKeys: (up: boolean, down: boolean) => ((flyUp = up), (flyDown = down)), missionsWindow, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

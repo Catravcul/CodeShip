@@ -36,8 +36,10 @@ describe("la librería de morfología", () => {
   it("tiene al menos cuatro animales del santuario 1, del largo de su modelo", () => {
     // El pulpo y la anaconda no están en el catálogo: nacen en el globo y los dibujan s1-pulpo.ts y s1-anaconda.ts a su
     // tamaño (pulpo.test.ts, anaconda.test.ts).
-    // El malamute (T38) tampoco: en el catálogo está su cachorro (`cachorro-malamute`), no el adulto.
-    const s1 = MORFOLOGIAS.filter((m) => m.santuario === 1 && m.id !== "pulpo" && m.id !== "anaconda" && m.id !== "malamute");
+    // El malamute (T38) tampoco: en el catálogo está su cachorro (`cachorro-malamute`), no el adulto. Ni el cerdo gigante
+    // y sus gallinas (T63), que dibuja s1-cerdo.ts a su tamaño (domain/cerdo.ts).
+    const fuera = ["pulpo", "anaconda", "malamute", "cerdo", "gallina"];
+    const s1 = MORFOLOGIAS.filter((m) => m.santuario === 1 && !fuera.includes(m.id));
     expect(s1.length).toBeGreaterThanOrEqual(4);
     for (const m of s1) expect(m.largo.valor, m.id).toBeCloseTo(Math.max(model(m.id).size.z, model(m.id).size.y), 3);
   });

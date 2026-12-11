@@ -43,7 +43,7 @@ const SANTUARIO_2 = `
   <g class="ld6-star" fill="none" stroke="#e8fbff" stroke-opacity="0.8">${Array.from({ length: 12 }, (_, i) => `<circle cx="${70 + ((i * 53) % 220)}" cy="${60 + ((i * 89) % 180)}" r="${1 + (i % 3)}"/>`).join("")}</g>
 </svg>`;
 
-/** Sanctuary 1: its ice caps and sea, the trees with their floors, the whales' globe with the octopus egg, a carpet crossing. */
+/** Sanctuary 1: its ice caps and sea, the trees with their floors, the whales' globe, the giant pig on the land (T63), a carpet crossing. */
 const SANTUARIO_1 = `
 <svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1: árboles con pisos sobre el mar entre los casquetes de hielo, y el globo de agua">
   <defs>
@@ -59,12 +59,11 @@ const SANTUARIO_1 = `
   <path d="M0 218 L0 300 L360 300 L360 214 L300 206 L250 214 L110 214 L60 204 Z" fill="url(#ld-sea)"/>
   <path d="M0 214 L58 202 L96 214 L0 226 Z M262 214 L300 204 L360 210 L360 224 Z" fill="#e6f2f8"/>
   <path class="ld-wave" d="M100 222 q10 -3 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#9fd6f0" stroke-width="1.2" fill="none" opacity="0.6"/>
-  <!-- The whales' globe on its nozzle, with the octopus egg in its belly. -->
+  <!-- The whales' globe on its nozzle (the anaconda's since T63: the octopus went to sanctuary 2). -->
   <path d="M168 214 C 172 190, 176 176, 178 160 L 190 160 C 192 176, 196 190, 200 214 Z" fill="#2b7fb0" opacity="0.6"/>
   <circle cx="184" cy="112" r="56" fill="url(#ld-globe)" stroke="#9fe0ff" stroke-opacity="0.5"/>
-  <ellipse class="ld-egg" cx="184" cy="114" rx="9" ry="22" fill="#d8f4ff" fill-opacity="0.25" stroke="#d8f4ff" stroke-opacity="0.6"/>
-  <ellipse cx="184" cy="120" rx="5" ry="10" fill="#bfe6a0"/>
-  <circle cx="184" cy="104" r="5" fill="#5fc2b8"/>
+  <!-- The giant pig on the land cap (T63, D67): its pink body, snout, ear, legs and curly tail. -->
+  <g class="ld-pig" fill="#f2a99a"><ellipse cx="316" cy="198" rx="18" ry="9"/><rect x="330" y="194" width="9" height="7" rx="2"/><path d="M326 190 l4 -6 l3 6 z"/><rect x="304" y="203" width="3" height="8"/><rect x="311" y="204" width="3" height="7"/><rect x="321" y="204" width="3" height="7"/><rect x="327" y="203" width="3" height="8"/><path d="M298 194 q-5 -3 -2 -6" stroke="#f2a99a" stroke-width="1.5" fill="none"/></g>
   <path class="ld-whale" d="M150 92 q10 -6 22 0 q-10 5 -22 0 m22 0 l6 -4 l-1 4 l1 4 z" fill="#2a4d6b"/>
   <!-- Trees: trunks with their floors and their crowns. -->
   ${tree(54, 214, 150, ["#c98a5a", "#8fb3c9", "#d9c38f", "#a7c98f"])}

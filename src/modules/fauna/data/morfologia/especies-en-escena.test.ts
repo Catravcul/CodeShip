@@ -30,10 +30,11 @@ const CRIA_DE: Readonly<Record<string, string>> = {
 };
 
 /**
- * Los colosales del globo del santuario 1 (Berón, D5): el pulpo (`s1-pulpo.ts`) y la anaconda (`s1-anaconda.ts`), que
- * no son modelos del catálogo. Un colosal nuevo se añade aquí.
+ * Los colosales del santuario 1, que no son modelos del catálogo: la anaconda del globo (`s1-anaconda.ts`) y, desde T63
+ * (D66–D67: el pulpo se fue al santuario 2), el cerdo gigante y sus gallinas del robledal (`s1-cerdo.ts`). Un colosal
+ * nuevo se añade aquí.
  */
-const COLOSALES_S1 = ["pulpo", "anaconda"];
+const COLOSALES_S1 = ["cerdo", "gallina", "anaconda"];
 
 /** Cada especie que sale en una escena, con dónde sale (para el mensaje). */
 function especiesEnEscena(): Map<string, string> {
@@ -43,7 +44,7 @@ function especiesEnEscena(): Map<string, string> {
   };
   for (const m of MODELS.filter((x) => x.category === "animal")) add(CRIA_DE[m.id] ?? m.id, `santuario 1, catálogo: ${m.id}`);
   for (const id of Object.values(SPECIES_MODEL)) add(id, "santuario 1, fauna (y los icebergs)");
-  for (const id of COLOSALES_S1) add(id, "santuario 1, el globo y el mar");
+  for (const id of COLOSALES_S1) add(id, "santuario 1, el globo, el mar y el robledal");
   for (const p of PODEROSOS) add(p.morf, `santuario 1, poderoso: ${p.id}`);
   for (const s of SPECIES.filter((x) => x.kind === "animal")) add(s.id, "santuario 3, la nave");
   for (const s of REAL_SPECIES.filter((x) => x.kind === "animal")) add(s.id, "santuario 3, fuera");
@@ -77,7 +78,7 @@ describe("D22: toda especie que aparece en una escena tiene su catálogo propio"
     }
     expect(fallos, fallos.join("\n")).toEqual([]);
     // Lo que se mira de verdad: los dos santuarios, sus colosales y sus insectos.
-    for (const id of ["anaconda", "pulpo", "abeja", "oso-polar", "pinguino", "petrel-niveo", "ibice", "malamute"]) expect(todas.has(id), id).toBe(true);
+    for (const id of ["anaconda", "cerdo", "gallina", "abeja", "oso-polar", "pinguino", "petrel-niveo", "ibice", "malamute"]) expect(todas.has(id), id).toBe(true);
   });
 
   it("las hembras con figura propia (las cabras del 3) están en la librería y tienen sus conductas", () => {

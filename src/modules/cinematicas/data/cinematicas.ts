@@ -21,6 +21,8 @@ export interface CinematicaDef {
 export const CINEMATICAS = {
   "pulpo-nace": { id: "pulpo-nace", titulo: "Nace un pulpo gigante", duracionS: 16 },
   "abeja-nace": { id: "abeja-nace", titulo: "Nace una abeja gigante", duracionS: 16 },
+  // T63 (D67): en el santuario 1 nace el cerdo gigante (el pulpo se fue al 2: su cinemática queda para allí).
+  "cerdo-nace": { id: "cerdo-nace", titulo: "Nace un cerdo gigante", duracionS: 16 },
 } as const satisfies Record<string, CinematicaDef>;
 export type CinematicaId = keyof typeof CINEMATICAS;
 

@@ -1187,3 +1187,14 @@ todos en 🟩.
   del 2; la abeja no tiene sitio en el 3; los vuelos rozan la nube de un piso; las burbujas del sistema solar no tienen
   suelo y aún se dibujan como cristal (pueden usar `pielBurbuja`); PX-49/PX-51 sin correr con todo junto.
 - **Procesos:** ninguno.
+
+## Relevo 2026-12-11 — T63 cerdo-s1 (D66–D67)
+
+- **Hecho:** el pulpo fuera del santuario 1 (código intacto y desenganchado: `domain/pulpo*.ts`, `data/pulpo-lecciones.ts`,
+  `adapters/three/s1-pulpo*.ts`, la cinemática `pulpo-nace`); en su lugar el cerdo gigante y 8 gallinas en el robledal de
+  la isla de tierra ([cerdo-gigante.md](design/cerdo-gigante.md)). El globo de agua queda solo para la anaconda.
+- **Para T64 (`maestros-s2`):** `s1-models.ts` ya no exporta `PULPO` ni crea el huevo; `HuevoPulpo` y `PulpoVivos` se
+  pueden montar en la escena del 2 tal cual (piden un globo: `GLOBE` de `data/globo.ts`). El ajuste `pulpoMinutes` y los
+  campos `pulpoK`/`pulpos` de la partida del 1 siguen (se ignoran en el 1).
+- **Queda:** cerdos y gallinas no son sólidos ni se apartan entre sí; los animales de la tundra merodean por el robledal.
+- **Procesos:** ninguno.

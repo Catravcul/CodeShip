@@ -35,14 +35,12 @@ export const NIDO = { x: TUNDRA.x, z: TUNDRA.z, r: ADULTO_M * 0.62 } as const;
  */
 export const ARBOLEDA = { ...onMovedCap(-125, -165), r: 30 } as const;
 
-/** The oaks grow with the pig (D85): they were made for it at ×40 (64–76 m), now `ESCALA` / 40 times that. */
-const K_ROBLE = ESCALA / 40;
 /** The oaks: a ring round the nest, each a little different (ours), but none in the birch grove. */
 export const ROBLES: readonly Roble[] = Array.from({ length: 7 }, (_, i) => {
   const a = (i / 7) * Math.PI * 2 + 0.3;
-  const r = NIDO.r + (18 + (i % 2) * 4) * K_ROBLE;
-  const alto = (64 + ((i * 7) % 5) * 3) * K_ROBLE;
-  return { x: NIDO.x + Math.cos(a) * r, z: NIDO.z + Math.sin(a) * r, alto, copa: (15 + (i % 3) * 2) * K_ROBLE, rama: alto * 0.42 };
+  const r = NIDO.r + 18 + (i % 2) * 4;
+  const alto = 64 + ((i * 7) % 5) * 3;
+  return { x: NIDO.x + Math.cos(a) * r, z: NIDO.z + Math.sin(a) * r, alto, copa: 15 + (i % 3) * 2, rama: alto * 0.42 };
 }).filter((o) => Math.hypot(o.x - ARBOLEDA.x, o.z - ARBOLEDA.z) > ARBOLEDA.r);
 
 /** The hens with it (ours: a small flock, as feral flocks of 4–30 round one cock; Nicol 2015). Their scale is the pig's. */

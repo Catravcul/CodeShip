@@ -63,7 +63,10 @@ export interface CuerpoQueCuida {
 export interface GrimorioEntorno {
   /** Lo que dice en pantalla. */
   say(text: string, seconds?: number): void;
-  /** ¿Está ahora en un área humana (una sala, un piso), o hay algo encima a menos de `alto` m? Entonces no crece. */
+  /**
+   * ¿Está ahora en un área humana (una sala, un piso), o hay algo encima a menos de `alto` m? Desde el 2026-12-11 no
+   * limita la talla (Berón: «ningún hechizo debe tener restricciones»); se guarda para cuando se quiera alguna.
+   */
   estrecho(alto: number): boolean;
   /** ¿Puede lanzar ahora (andando, sin reto ni viaje)? */
   libre(): boolean;
@@ -145,7 +148,6 @@ export class GrimorioJugadora {
   talla = 1;
   private objetivo = 1;
   private lanzando: { id: string; t: number; dur: number; from: number } | undefined;
-  private mira = 0;
   private reloj = 0;
   private visto: { s: Ser & { d: number }; col: number }[] = [];
   private miraSeres = 0;
@@ -402,11 +404,9 @@ export class GrimorioJugadora {
       this.e.say("Ahora no puedes lanzar hechizos", 2);
       return false;
     }
+    // Berón (2026-12-11): «ningún hechizo debe tener restricciones» (de momento): cambia de talla en cualquier sitio,
+    // volando, en el agua o en un área humana (antes solo de pie en un sitio abierto).
     const k = factorDeTalla(id, ALTO_M);
-    if (this.e.estrecho(Math.max(ALTO_M * k + 0.3, 0))) {
-      this.e.say(`«${h.nombre}»: aquí no cambias de talla (volando, en el agua, en un área humana o con algo encima); ponte de pie en un sitio abierto`, 4);
-      return false;
-    }
     const r = this.g.alternar(h.id, id);
     if (!r.ok) return this.no(h, r.por);
     this.objetivo = k;
@@ -607,19 +607,9 @@ export class GrimorioJugadora {
     this.g.magnate = this.e.magnate?.() ?? false;
     this.g.tick(dt, this.e.cuerpo ? ritmoDelCuerpo(this.e.cuerpo.satiety) : 1);
     this.activos.tick(dt);
-    // Crecida y en un sitio estrecho: el hechizo se cancela solo y la devuelve a su tamaño (sin coste), como a los insectos.
+    // Berón (2026-12-11, sin restricciones): la talla ya no se cancela sola al entrar en un área humana o bajo algo.
     if (this.objetivo === 1 && this.g.activo(TALLA.id) && !this.lanzando) this.objetivo = this.factorTalla;
     if (this.objetivo !== 1 && !this.g.activo(TALLA.id)) this.objetivo = 1;
-    if (this.objetivo > 1 && (this.mira -= dt) <= 0) {
-      this.mira = 0.25;
-      if (this.e.estrecho(ALTO_M * this.objetivo + 0.3)) {
-        this.objetivo = 1;
-        this.g.cancelar(TALLA.id);
-        this.refrescar();
-        this.empezar(TALLA.id, TALLA.duracionS);
-        this.e.say("Tu hechizo de talla te devuelve a tu tamaño para entrar en el área humana", 3);
-      }
-    }
     this.efectos.empezar();
     const l = this.lanzando;
     if (l) {

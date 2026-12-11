@@ -1,17 +1,19 @@
 import * as THREE from "three";
-import { AGUJERO_NEGRO, CUERPOS, discoNormal, miradorDe, orbitaAlrededorDelSol, sistemaSolarEn, type CuerpoEn } from "@modules/aerial-sanctuary/data/centro-galactico";
+import { AGUJERO_NEGRO, CUERPOS, discoNormal, orbitaAlrededorDelSol, sistemaSolarEn, type CuerpoEn } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { CULTURES, MURAL_PLANETS } from "@modules/aerial-sanctuary/data/muros-nave";
-import { estatuasDelMural } from "./s3-estatuas";
+import { estatuasDelMural, suelosDeCristal } from "./s3-estatuas";
+import { pielBurbuja } from "./s3-pisos-esfera";
 
 /**
  * THE GALACTIC CENTRE OF THE HALL (D43, T50; D77–D79, T68; data/centro-galactico.ts, docs/design/montana-hueca.md «El
  * sistema solar en el centro»): Sagittarius A* at the lower pole and, in the middle, the solar system: the Sun's sphere,
  * still, and round it the planets' going round it; each with its mural as statues on terraces (s3-estatuas.ts; the
- * Sun's terraces whole floors, where the sanctuary's floors stand behind its statues), turning by the real periods
- * compressed. A ring marks each sphere's front viewpoint (where its statues read as its mural). Cheap: the black hole is
- * three draw calls (its shadow, its ring and glow as the EHT's image, both turned to whoever looks, and its disc), each
- * sphere two or three (its statues in one mesh, its glass with added light: no sorting of transparencies; the Sun's
- * glow), the threads one, the names one each.
+ * terraces floors of glass across the whole sphere, D95, T76: the Sun's are walked on and the sanctuary's floors stand on
+ * them behind its statues), turning by the real periods compressed. No mark at the front viewpoints (D96: the gold rings
+ * that followed the spheres, out; `miradorDe` stays as data and as the test hook). Cheap: the black hole is three draw
+ * calls (its shadow, its ring and glow as the EHT's image, both turned to whoever looks, and its disc), each sphere three
+ * or four (its statues in one mesh, its floors of glass in one, its skin of a bubble of air in the water as the floors'
+ * (s3-pisos-esfera.ts `pielBurbuja`, D60); the Sun's glow), the threads one, the names one each.
  */
 
 const BILLBOARD_VS = /* glsl */ `
@@ -204,37 +206,13 @@ function estatuaMaterial(sol: boolean): THREE.ShaderMaterial {
   });
 }
 
-/** The front viewpoint's mark: a thin gold ring facing its sphere (data/centro-galactico.ts miradorDe). */
-const MIRADOR_MAT = new THREE.MeshBasicMaterial({ color: 0xf2c94c, fog: false });
-const MIRADOR_GEO = new THREE.TorusGeometry(1, 0.06, 6, 40);
-
-/** The glass: its rim bright and its middle clear (Fresnel), added light, so no sorting is needed. */
-const GLASS = new THREE.ShaderMaterial({
-  uniforms: { tint: { value: new THREE.Color(0xd8e2ec) } },
-  vertexShader: /* glsl */ `
-    varying vec3 vN;
-    varying vec3 vW;
-    void main() {
-      vN = normalize(mat3(modelMatrix) * normal);
-      vec4 w = modelMatrix * vec4(position, 1.0);
-      vW = w.xyz;
-      gl_Position = projectionMatrix * viewMatrix * w;
-    }
-  `,
-  fragmentShader: /* glsl */ `
-    uniform vec3 tint;
-    varying vec3 vN;
-    varying vec3 vW;
-    void main() {
-      float f = 1.0 - abs(dot(normalize(vN), normalize(cameraPosition - vW)));
-      gl_FragColor = vec4(tint * (0.03 + 0.85 * pow(f, 2.6)), 1.0);
-    }
-  `,
-  side: THREE.DoubleSide,
-  transparent: true,
-  depthWrite: false,
-  blending: THREE.AdditiveBlending,
-});
+/**
+ * The skin of each sphere (T76; before, glass with added light): a bubble of air in the ship's water (D60), the same as
+ * the floors' (s3-pisos-esfera.ts), its ball read from its own matrix as it goes round.
+ */
+const PIEL = pielBurbuja(true);
+/** The terraces' floors of glass (D95): clear, a faint blue-white, as the floors' glass (s3-pisos-esfera.ts). */
+const SUELO_CRISTAL = new THREE.MeshStandardMaterial({ color: 0xcfeaf6, transparent: true, opacity: 0.2, roughness: 0.08, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide });
 const SPHERE = new THREE.SphereGeometry(1, 40, 20);
 
 /** A name under a sphere (a sprite: always facing, its size in m). */
@@ -278,7 +256,6 @@ export class CentroGalactico {
   ritmo = 1;
   private readonly cuerpos = new Map<string, THREE.Group>();
   private readonly nombres = new Map<string, THREE.Object3D>();
-  private readonly miradores = new Map<string, THREE.Mesh>();
   private readonly mats: THREE.ShaderMaterial[] = [];
   private readonly anillo: THREE.Mesh;
   private readonly disco: THREE.Mesh;
@@ -307,14 +284,19 @@ export class CentroGalactico {
       const sol = c.id === "sol";
       const mat = estatuaMaterial(sol);
       this.mats.push(mat);
-      const st = new THREE.Mesh(estatuasDelMural(c.id, c.mural.r, c.mural.z, c.radio, sol), mat);
+      const st = new THREE.Mesh(estatuasDelMural(c.id, c.mural.r, c.mural.z, c.radio), mat);
       st.name = `estatuas-${c.id}`;
       if (at0.find((b) => b.id === c.id)!.ejes.y.y < 0) st.rotation.z = Math.PI;
-      g.add(st);
-      const glass = new THREE.Mesh(SPHERE, GLASS);
+      // D95 (T76): each terrace a floor of glass across the whole sphere, turned with its statues.
+      const suelos = new THREE.Mesh(suelosDeCristal(c.id, c.mural.r, c.radio), SUELO_CRISTAL);
+      suelos.name = `suelos-${c.id}`;
+      suelos.rotation.z = st.rotation.z;
+      suelos.renderOrder = 1;
+      g.add(st, suelos);
+      const glass = new THREE.Mesh(SPHERE, PIEL);
       glass.scale.setScalar(c.radio);
       glass.name = `vidrio-${c.id}`;
-      glass.renderOrder = 1;
+      glass.renderOrder = 2;
       g.add(glass);
       if (sol) g.add(brilloSol(c.radio));
       this.cuerpos.set(c.id, g);
@@ -326,11 +308,6 @@ export class CentroGalactico {
         this.nombres.set(c.id, label);
         this.root.add(label);
       }
-      const mark = new THREE.Mesh(MIRADOR_GEO, MIRADOR_MAT);
-      mark.name = `mirador-${c.id}`;
-      mark.scale.setScalar(Math.max(4, c.radio * 0.05));
-      this.miradores.set(c.id, mark);
-      this.root.add(mark);
     }
     this.orbitas = this.hilosOrbitas();
     this.root.add(this.orbitas);
@@ -364,6 +341,8 @@ export class CentroGalactico {
 
   update(dt: number): void {
     this.t += dt * this.ritmo;
+    // The skins' ripple runs on the real clock (also with the orbits stopped).
+    PIEL.uniforms.time!.value += dt;
     const t = this.t;
     const bodies = sistemaSolarEn(t);
     for (const b of bodies) {
@@ -372,10 +351,6 @@ export class CentroGalactico {
       const c = CUERPOS.find((q) => q.id === b.id)!;
       const w = Math.min(260, Math.max(30, c.radio * 2.2));
       this.nombres.get(b.id)?.position.set(b.centro.x, b.centro.y - c.alcance - w / 8 - 2, b.centro.z);
-      const m = miradorDe(b.id, t);
-      const mk = this.miradores.get(b.id)!;
-      mk.position.set(m.ojo.x, m.ojo.y, m.ojo.z);
-      mk.lookAt(m.mira.x, m.mira.y, m.mira.z);
     }
     const sol = bodies[0]!.centro;
     for (const m of this.mats) m.uniforms.sunPos!.value.set(sol.x, sol.y, sol.z);

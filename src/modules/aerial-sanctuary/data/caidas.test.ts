@@ -4,6 +4,7 @@ import { FreeWalk } from "../application/free-walk";
 import type { Body } from "../domain/walk";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import { dropLimit, hollowPlan, ISLAND_DROP_M } from "./montana";
+import { moverAire } from "./agua-nave";
 
 /**
  * Off every floor of the hall's tree-buildings (edificios-y-pisos.md E13; Berón 2026-11-26: «los pisos no deben tener
@@ -14,6 +15,8 @@ import { dropLimit, hollowPlan, ISLAND_DROP_M } from "./montana";
 const L = buildLayout(1);
 const plan = hollowPlan(L);
 const index = new WalkIndex(L.world);
+// The solar system's bubbles of air, as the scene puts them (data/agua-nave.ts): the floors in the Sun breathe its air (D95).
+moverAire(plan.aire, plan.aire.length, 0);
 
 /** Running from (x, z) on a floor at y0 the way `yaw`: into the water within `s` seconds? */
 function run(y0: number, yaw: number, x: number, z: number, s = 4): boolean {
@@ -38,6 +41,12 @@ describe("se puede tirar desde los pisos de los edificios-árbol de la nave (E13
       const out = e.burbuja.puerta.out;
       // Facing the middle, where the landing looks (yaw: her forward is −sin, −cos).
       const yaw = Math.atan2(-out.x, -out.z);
+      // D95 (T76): a floor in the Sun stands on its terrace's glass, side to side: off it she walks on, never into the water.
+      if (e.def.terraza !== undefined) {
+        expect(run(land.y, yaw, land.x, land.z), e.def.id).toBe(false);
+        fell++;
+        continue;
+      }
       if (run(land.y, yaw, land.x, land.z)) fell++;
       else throw new Error(`${e.def.id}: no sale al agua hacia el centro`);
       // To the back, across the floor and its furniture's way round: a long run; if a wall of its own stops her, well.

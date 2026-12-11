@@ -14,6 +14,15 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   el guerrero (una asana) por trotar en el sitio y nadie hace yoga fuera de la sala de yoga (`camas.test.ts`)
   ([maestros-s1.md](docs/design/maestros-s1.md), [maestros-s3.md](docs/design/maestros-s3.md),
   [maestros-s2.md](docs/design/maestros-s2.md), [cerdo-gigante.md](docs/design/cerdo-gigante.md)).
+- **Las formas aladas vuelan con sus alas; las marchas sin saltos (T79, D101)**: con «Volar» (en el aire y bajo el
+  agua) o cayendo, las formas con alas baten las suyas a su ritmo (la libélula, dos pares desfasados; la abeja, más
+  rápido que la libélula y la mariposa), con las patas recogidas y el cuerpo tendido; las que no tienen alas reman en el
+  aire. Andando, el paso de la forma va al ritmo de lo que avanza y no se corta al chocar; a x3–x9 las piernas y el
+  vaivén de la cámara ya no saltan, y en forma de insecto la cámara bota a su altura ([morfologia.md](docs/design/morfologia.md) §T79).
+- **El 2: las esferas del sistema solar con terrazas de cristal de lado a lado, y sin aros dorados (T76, D95, D96; PR #140)**:
+  cada banda de cada mural es un suelo de cristal que cubre la esfera entera (fuera las losas bajo las estatuas); en el
+  Sol se pisan de lado a lado y sus pisos ya no tienen burbuja propia (respiran su aire); fuera los aros dorados de los
+  miradores que seguían a las esferas; las esferas del sistema solar, con la piel de burbuja de aire.
 - **El 2: maestros con temática, «la vida que vence a la muerte», y su fauna al doble real (T75, D94, D87)**: 14
   maestros; entran la medusa inmortal, la estrella de mar que se divide, la esponja de vidrio (11 000 años), la almeja
   de Islandia (507), el tiburón de Groenlandia (~400) y el gusano de tubo de las filtraciones frías (250), cada uno con

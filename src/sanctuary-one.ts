@@ -1577,6 +1577,8 @@ const grimorio = new GrimorioJugadora(
     // T54 (D49): her figure for the «Cambio de forma», and where her body is (the gesture of her insect form).
     figura: { rig, humana: avatar.root },
     cuerpoEn: () => (vuelo.flying ? (vuelo.enAgua ? "agua" : "aire") : body.motion === "agua" ? "agua" : "suelo"),
+    volando: () => vuelo.flying,
+    cae: () => walk.falling,
   },
   (playSession().resume?.state as TerrestreState | undefined)?.grimorio,
 );
@@ -1780,7 +1782,7 @@ function updateCamera(dt: number): void {
   const moving = !!auto || walker.move().forward !== 0 || walker.move().right !== 0;
   const sprinting = !jump && moving && !auto && corre() && body.motion === "gravedad" && !flying && !vuelo.flying;
   // Felt in first person too: the head drops in the crouch and the landing, bobs with each sprint stride, and the view widens at speed.
-  const { hop, dip, fov: wide } = walk.feel(sprinting);
+  const { hop, dip, fov: wide } = walk.feel(sprinting, grimorio.ojo * Math.min(1, grimorio.talla));
   const fov = BASE_FOV + wide;
   if (Math.abs(camera.fov - fov) > 0.05) {
     camera.fov += (fov - camera.fov) * Math.min(1, 6 * dt);

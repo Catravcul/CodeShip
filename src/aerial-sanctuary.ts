@@ -55,6 +55,7 @@ import { buildFondoS2 } from "./adapters/three/s2-fondo";
 import { along, flightSpeed, route as carpetPath, type Route } from "@modules/sanctuary-one/domain/motion";
 import { applyReward, procedureReto } from "@modules/sanctuary-one/application/challenges";
 import { CrewMember } from "@modules/crew/domain/crew-member";
+import { Cine } from "./ui/cinematica";
 import { CornerHud, cornerHud } from "./ui/corner-hud";
 import { GuideArrow, GuideWindow, planLabel, planRect, planUnit } from "./ui/mission-guide";
 import { GuideBeacon } from "./adapters/three/guide-beacon";
@@ -652,6 +653,8 @@ biome.wire(openChallenge, say);
 // (drawn with the floors' life); in the 2 (the ship under the sea floor) she is no more.
 const abeja = NIVEL === 2 ? undefined : new S3Abeja(NUBES ? inside : nave, ui, L);
 abeja?.wire(openChallenge, say);
+// T66 (D72): her birth's cinematic only when nothing else holds the screen (a challenge, flying by hand, a duel).
+if (abeja) abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
 // T21: the maestros are the posts' encargados; in their task blocks each goes to its post (application/maestros.ts).
 biome.maestros.vida.puestoEn = sitioPuesto;
 // D7: out of the mountain they are insects: their free time outside and the class over the sea (application/maestros.ts Fuera).
@@ -1708,6 +1711,8 @@ const grimorio = new GrimorioJugadora(
   },
   (playSession().resume?.state as AerialState | undefined)?.grimorio,
 );
+// T66 (D71): the magic energy, the line under her needs in the HUD corner (ui/corner-hud.ts).
+CornerHud.magia = () => grimorio.g.lectura();
 // In sanctuary 3 there is magic (Berón 14:57): the reception teaches her the spell of size and to fly (T45, D35: the
 // humans of sanctuary 3 fly with their gravity control, now a spell); each insect bonded, its own.
 grimorio.aprender("talla");
@@ -2380,6 +2385,8 @@ function frame(now: number): void {
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.
   if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
+  // T66 (D72): a unique event's cinematic takes the camera (ui/cinematica.ts).
+  Cine.camara(camera, dt);
   updateBar();
   near = nearestMachine();
   renderCard();

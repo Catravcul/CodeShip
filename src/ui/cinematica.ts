@@ -1,0 +1,173 @@
+import type * as THREE from "three";
+import "./cinematica.css";
+import { CINEMATICAS, tipoDe, type CinematicaId } from "@modules/cinematicas/data/cinematicas";
+import { anguloDesde, poseCine, type Punto } from "@modules/cinematicas/domain/orbita";
+
+/**
+ * EL MODO CINEMATOGRÁFICO (T66, D72; Berón 2026-12-11: «para eventos únicos como el nacimiento del pulpo o la abeja,
+ * etc, se debe pasar a modo cinematográfico, de modo que se oculta toda la interfaz de usuario, se ofrece solo botón de
+ * "skip" y la cámara pasa a enfocar el evento»). Docs: docs/design/cinematicas.md. One for the whole game (`Cine`):
+ *
+ * - **De cámara**: `body.en-cinematica` hides every element of the interface but the scene's canvas and «Saltar»; each
+ *   frame the scene calls `Cine.camara(camera, dt)` after its own camera, which then orbits the event
+ *   (modules/cinematicas/domain/orbita.ts) and looks at it. The scene speeds the event up to fit (`Cine.ritmo`).
+ * - **De vídeo**: the event's file (modules/cinematicas/data/cinematicas.ts `video`, in public/cinematicas/) plays over
+ *   everything with «Saltar»; if it does not load, the camera one plays instead.
+ * Ends by itself (`duracionS`, or when the scene says the event is over: `fin`), or with «Saltar» (Esc, Enter or Space).
+ */
+export interface CineEvento {
+  readonly id: CinematicaId;
+  /** Where the event is now (world, m). */
+  foco(): Punto | undefined;
+  /** The subject's size, m (how far the camera stands). */
+  readonly radioM: number;
+  /** True when the event is over (the camera stays a moment more). */
+  fin?(): boolean;
+  /** «Saltar»: the scene finishes the event at once (it is born, landed…). */
+  alSaltar?(): void;
+  /** Once it ends, either way (the scene says what happened, in the HUD corner). */
+  alAcabar?(): void;
+}
+
+/** After the event is over, the camera stays this long on it, s. */
+const COLA_S = 2.5;
+
+class CinematicaActiva {
+  private ev: CineEvento | undefined;
+  private t = 0;
+  private cola = -1;
+  private a0 = 0;
+  private dur = 0;
+  private readonly look = { x: 0, y: 0, z: 0 };
+  private started = false;
+  private el: HTMLElement | undefined;
+  private video: HTMLVideoElement | undefined;
+
+  /** Is a cinematic playing (this one, if `id` is given)? */
+  activa(id?: CinematicaId): boolean {
+    return !!this.ev && (!id || this.ev.id === id);
+  }
+
+  /** Is the playing one a video (the scene need not move its camera)? */
+  get esVideo(): boolean {
+    return !!this.video;
+  }
+
+  /** Plays it (a second one waits for none: if one is playing, this one is skipped and its end said at once). */
+  reproducir(ev: CineEvento): boolean {
+    if (this.ev) return false;
+    const def = CINEMATICAS[ev.id];
+    this.ev = ev;
+    this.t = 0;
+    this.cola = -1;
+    this.dur = def.duracionS;
+    this.started = false;
+    document.body.classList.add("en-cinematica");
+    this.mostrar(def.titulo);
+    if (tipoDe(def) === "video" && "video" in def && def.video) this.ponerVideo(String(def.video));
+    return true;
+  }
+
+  /** How long is left of the camera cinematic, s (for the scene to speed its event up to fit). */
+  get quedanS(): number {
+    return Math.max(0.5, this.dur - this.t);
+  }
+
+  /** «Saltar». */
+  saltar(): void {
+    const ev = this.ev;
+    if (!ev) return;
+    ev.alSaltar?.();
+    this.acabar();
+  }
+
+  /**
+   * Each frame, after the scene placed its own camera: in a camera cinematic, puts it round the event looking at it.
+   * True while it drives the camera.
+   */
+  camara(camera: THREE.Camera, dt: number): boolean {
+    const ev = this.ev;
+    if (!ev) return false;
+    this.t += dt;
+    if (this.video) return false;
+    const f = ev.foco();
+    if (f) {
+      const c = camera.position;
+      if (!this.started) {
+        this.started = true;
+        this.a0 = anguloDesde(f, c);
+        Object.assign(this.look, f);
+      }
+      const p = poseCine(f, ev.radioM, this.t, this.a0);
+      const k = 1 - Math.exp(-2.5 * dt);
+      c.set(c.x + (p.x - c.x) * k, c.y + (p.y - c.y) * k, c.z + (p.z - c.z) * k);
+      const kl = 1 - Math.exp(-5 * dt);
+      this.look.x += (f.x - this.look.x) * kl;
+      this.look.y += (f.y - this.look.y) * kl;
+      this.look.z += (f.z - this.look.z) * kl;
+      camera.lookAt(this.look.x, this.look.y, this.look.z);
+    }
+    if (this.cola < 0 && (ev.fin?.() || this.t >= this.dur)) this.cola = 0;
+    if (this.cola >= 0 && (this.cola += dt) >= COLA_S) this.acabar();
+    return true;
+  }
+
+  private acabar(): void {
+    const ev = this.ev;
+    this.ev = undefined;
+    this.quitarVideo();
+    document.body.classList.remove("en-cinematica");
+    this.el?.classList.add("hidden");
+    ev?.alAcabar?.();
+  }
+
+  private mostrar(titulo: string): void {
+    if (!this.el) {
+      const el = document.createElement("div");
+      el.className = "cine hidden";
+      el.innerHTML = `<button class="cine-saltar" type="button" aria-label="Saltar la cinemática (Esc)">Saltar ▸▸</button>`;
+      el.querySelector("button")!.addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.saltar();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (!this.ev || e.repeat) return;
+        if (e.code === "Escape" || e.code === "Enter" || e.code === "Space") {
+          e.preventDefault();
+          e.stopPropagation();
+          this.saltar();
+        }
+      }, true);
+      document.body.appendChild(el);
+      this.el = el;
+    }
+    this.el.setAttribute("aria-label", titulo);
+    this.el.classList.remove("hidden");
+  }
+
+  private ponerVideo(file: string): void {
+    const v = document.createElement("video");
+    v.className = "cine-video";
+    v.src = `${import.meta.env.BASE_URL}cinematicas/${file}`;
+    v.playsInline = true;
+    v.autoplay = true;
+    v.addEventListener("ended", () => this.acabar());
+    // Not there (or it does not load): the camera one instead.
+    v.addEventListener("error", () => this.quitarVideo());
+    this.el!.prepend(v);
+    this.video = v;
+    void v.play().catch(() => {
+      v.muted = true;
+      return v.play().catch(() => this.quitarVideo());
+    });
+  }
+
+  private quitarVideo(): void {
+    this.video?.pause();
+    this.video?.remove();
+    this.video = undefined;
+  }
+}
+
+/** The game's cinematic mode (one: every scene uses it). */
+export const Cine = new CinematicaActiva();

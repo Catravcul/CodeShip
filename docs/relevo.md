@@ -928,9 +928,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   (arriba), `putAt(9000, 0, 7977)`, `look(3.14, -0.8)` (abajo).
 - **Procesos:** ninguno corriendo (vite 5223 parado).
 
-## Relevo 2026-12-11 — T51 pisos-esfera (D42, D43, D48, PR #PRNUM)
+## Relevo 2026-12-11 — T51 pisos-esfera (D42, D43, D48, PR #115)
 
-- **Rama / worktree:** `pisos-esfera` en `../codeship-pisos-esfera`, PR #PRNUM hacia `integracion`, sin fusionar (lleva
+- **Rama / worktree:** `pisos-esfera` en `../codeship-pisos-esfera`, PR #115 hacia `integracion`, sin fusionar (lleva
   fusionada `integracion` con T55, el PR #112, T50 y T52).
 - **Hecho:** D42: fuera las estaciones de alfombras de la nave (pisos, bordes de túnel, raíces, piso especial, cima), su
   ventana y la alfombra como transporte dentro (`buildTowers` opción `carpets: false`; fuera los modelos

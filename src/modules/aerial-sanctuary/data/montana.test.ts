@@ -4,8 +4,8 @@ import { buildLayout, roomSize as sizeOf } from "./layout";
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
 import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
 import { CENTRE_FREE_M, GATE_TUNNEL, LIP_M, RECINTO_VUELO, RING_TOP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, colossalTrees, MARCO, gateWallZ, hollowPlan, specialFloorPlan, sphereAt, sphereRing } from "./montana";
-import { ESFERAS_PISO, SOL_PARA_PISOS, sueloEsfera } from "./pisos-esfera";
-import { AGUJERO_NEGRO, SOL, dentroDelSol, libreDelSistemaSolar } from "./centro-galactico";
+import { ESFERAS_CON_PISOS, ESFERAS_PISO, SOL_PARA_PISOS, sueloEsfera } from "./pisos-esfera";
+import { AGUJERO_NEGRO, dentroDe } from "./centro-galactico";
 import { caminoDeVuelo, choca, dentro } from "../domain/vuelo-esferas";
 import { BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { heightAt } from "../domain/mountain";
@@ -143,7 +143,7 @@ for (const k of [1, 1.5]) {
       }
     });
 
-    it("el piso especial del entrenamiento: todas sus salas en una plataforma propia, en su esfera al norte, su frente hacia el centro, llena", () => {
+    it("el piso especial del entrenamiento: todas sus salas en una plataforma propia, en Saturno (D108), su frente hacia sus estatuas, llena", () => {
       const floor = L.areas.find((a) => a.id === SPECIAL_FLOOR.id)!;
       expect(floor.tower?.id).toBe(SPECIAL_FLOOR.tower);
       const def = ESFERAS_PISO.find((d) => d.especial)!;
@@ -154,7 +154,7 @@ for (const k of [1, 1.5]) {
       // Centred in its sphere, north of the middle; its front (its rooms' doors) towards the middle, and the door there.
       const box = { x0: Math.min(...slabs.map((f) => f.x0)), x1: Math.max(...slabs.map((f) => f.x1)), z0: Math.min(...slabs.map((f) => f.z0)), z1: Math.max(...slabs.map((f) => f.z1)) };
       expect((box.x0 + box.x1) / 2).toBeCloseTo(e.burbuja.c.x, 6);
-      expect(e.burbuja.c.z).toBeGreaterThan(HOLLOW.z + 500);
+      expect(def.esfera).toBe("saturno");
       expect(e.burbuja.puerta.out.z).toBeCloseTo(-1, 6);
       // No wooden floor of a tree under it: its platform is its own.
       expect(plan.s1.towers.some((t) => t.id === SPECIAL_FLOOR.tower && t.floors.length > 0)).toBe(false);
@@ -173,7 +173,7 @@ for (const k of [1, 1.5]) {
       expect(L.world.floors.some((f) => f.id.includes("rellano-alfombras"))).toBe(false);
     });
 
-    it("cada piso flota en su burbuja de aire alrededor del centro (D43, D60): dentro de ella entero, con su suelo de cristal y su rellano mirando al centro; ninguno en la pared", () => {
+    it("cada piso en una esfera del sistema solar (D43, D60, D95, D108): entero dentro de ella, con su suelo de cristal y su rellano mirando a sus estatuas; ninguno en la pared", () => {
       // Every floor and crown, the special floor and (D65) the plant of self-sufficiency.
       expect(plan.esferas.length).toBe(TOWERS.reduce((a, t) => a + t.floors.length + (t.cima ? 1 : 0), 0) + 2);
       for (const e of plan.esferas) {
@@ -217,28 +217,43 @@ for (const k of [1, 1.5]) {
           expect(v.y, `${id} borde`).toBeGreaterThan(e.suelo - 4);
         }
       }
-      // None crossing another (30 m between them). D79 (T68): all but the special floor inside the Sun, on a terrace of its
-      // statues, behind them (its mural stands forward, to the south), under the next terrace up; the special floor up to
-      // the north, clear of the solar system at every time and of the black hole.
-      for (const a of plan.esferas)
-        for (const c of plan.esferas) if (a !== c) expect(Math.hypot(a.burbuja.c.x - c.burbuja.c.x, a.burbuja.c.y - c.burbuja.c.y, a.burbuja.c.z - c.burbuja.c.z) - a.burbuja.r - c.burbuja.r, `${a.def.id} / ${c.def.id}`).toBeGreaterThan(30);
+      // D108 (T83): every floor in a sphere of the solar system that stands still (the Sun or a giant), on one of its
+      // terraces, behind its statues (its mural stands forward, to the south), its plate and its glass round it inside
+      // the sphere, its things too, none on another on the same terrace and ~20 m of air over each up to the next terrace.
+      const placa = (id: string) => {
+        const fs = L.world.floors.filter((f) => (f.area === id || f.area.startsWith(`${id}:`) || (id === SPECIAL_FLOOR.id && f.area.startsWith("entrenamiento:") && Math.abs(f.y - SPECIAL_FLOOR.y) < 0.05)) && !f.id.includes(":cubierta-"));
+        return { x0: Math.min(...fs.map((f) => f.x0)), x1: Math.max(...fs.map((f) => f.x1)), z0: Math.min(...fs.map((f) => f.z0)), z1: Math.max(...fs.map((f) => f.z1)) };
+      };
+      const esquinas = (r: { x0: number; x1: number; z0: number; z1: number }) => [[r.x0, r.z0], [r.x1, r.z0], [r.x0, r.z1], [r.x1, r.z1]] as const;
       for (const e of plan.esferas) {
-        const b = e.burbuja;
-        if (e.def.especial) {
-          expect(libreDelSistemaSolar(b.c, b.r), e.def.id).toBe(true);
-          expect(b.c.y - b.r, e.def.id).toBeGreaterThan(MARCO.pisos.y0);
-          expect(b.c.y + b.r, e.def.id).toBeLessThan(MARCO.pisos.y1);
-          expect(Math.hypot(b.c.x - HOLLOW.x, b.c.z - HOLLOW.z) + b.r, e.def.id).toBeLessThan(MARCO.pisos.rMin);
-          continue;
-        }
-        expect(dentroDelSol(b.c, b.r, 8), e.def.id).toBe(true);
+        const id = e.def.id;
+        const S = ESFERAS_CON_PISOS[e.def.esfera as keyof typeof ESFERAS_CON_PISOS];
+        expect(S, id).toBeDefined();
         const k = e.def.terraza!;
-        expect(e.suelo, e.def.id).toBeCloseTo(SOL_PARA_PISOS.terrazas[k]!, 6);
-        // Behind the statues' plane (the Sun's face to the south: its local z is the hall's −z).
-        expect(-(b.c.z - HOLLOW.z) + b.r, e.def.id).toBeLessThan(SOL_PARA_PISOS.plano - 30);
-        // Under the next terrace up (its band's bottom: the terraces 128,5 m apart, their ground ~22 m over the bottom).
-        if (k > 0) expect(b.c.y + b.r, e.def.id).toBeLessThan(SOL_PARA_PISOS.terrazas[k - 1]! - 22);
-        expect(Math.hypot(b.c.x - AGUJERO_NEGRO.centro.x, b.c.y - AGUJERO_NEGRO.centro.y, b.c.z - AGUJERO_NEGRO.centro.z) - b.r, e.def.id).toBeGreaterThan(AGUJERO_NEGRO.alcance + SOL.radio);
+        const c = { x: HOLLOW.x + S.c.x, y: S.c.y, z: HOLLOW.z + S.c.z };
+        expect(dentroDe(e.def.esfera!, c, 0), id).toBe(true);
+        expect(e.suelo, id).toBeCloseTo(c.y + S.terrazas[k]!, 6);
+        const p = placa(id);
+        const ronda = (y: number) => Math.sqrt(Math.max(0, S.radio ** 2 - (y - c.y) ** 2));
+        // Its plate and its things (16,4 m at most: the crown's castles) inside the sphere; its glass round it too.
+        for (const [x, z] of esquinas(p)) {
+          expect(Math.hypot(x - c.x, z - c.z), `${id} placa`).toBeLessThan(ronda(e.suelo) - 4);
+          expect(Math.hypot(x - c.x, z - c.z), `${id} alto`).toBeLessThan(ronda(e.suelo + 18) - 2);
+        }
+        for (const f of L.world.floors.filter((q) => q.id.startsWith(`${id}:cubierta-`))) for (const [x, z] of esquinas(f)) expect(Math.hypot(x - c.x, z - c.z), `${f.id}`).toBeLessThan(ronda(e.suelo) + 2);
+        // Behind the statues' plane (the sphere's face to the south, the hall's −z), by 8 m.
+        expect(p.z0, id).toBeGreaterThan(c.z - S.plano + 8 - 1e-6);
+        // The air over it: nothing of its own over 18 m, and the next terrace up at least 20 m over it.
+        const alto = Math.max(...L.world.solids.filter((q) => q.x1 > p.x0 && q.x0 < p.x1 && q.z1 > p.z0 && q.z0 < p.z1 && q.y0 > e.suelo - 1 && q.y0 < e.suelo + 18).map((q) => q.y1), e.suelo);
+        expect(alto - e.suelo, id).toBeLessThan(18);
+        if (k > 0) expect(c.y + S.terrazas[k - 1]!, id).toBeGreaterThan(alto + 4);
+        // None on another on the same terrace (8 m between their plates).
+        for (const o of plan.esferas)
+          if (o !== e && o.def.esfera === e.def.esfera && o.def.terraza === k) {
+            const q = placa(o.def.id);
+            expect(Math.max(q.x0 - p.x1, p.x0 - q.x1, q.z0 - p.z1, p.z0 - q.z1), `${id} / ${o.def.id}`).toBeGreaterThan(8 - 1e-6);
+          }
+        expect(Math.hypot(c.x - AGUJERO_NEGRO.centro.x, c.y - AGUJERO_NEGRO.centro.y, c.z - AGUJERO_NEGRO.centro.z) - S.radio, id).toBeGreaterThan(AGUJERO_NEGRO.alcance);
       }
       for (const t of colossalTrees())
         for (const w of t.wood) {

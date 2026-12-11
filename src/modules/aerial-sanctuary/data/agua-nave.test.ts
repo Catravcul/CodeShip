@@ -17,11 +17,11 @@ describe("la nave llena de agua con las burbujas del sistema solar (D60)", () =>
     const sol = sistemaSolarEn(0)[0]!.centro;
     expect(waterAt(w, sol.x, sol.y, sol.z)).toBeUndefined();
     expect(airAt(w, sol.x, sol.y, sol.z)?.r).toBe(CUERPOS[0]!.radio);
-    // D78 (T68): the Sun stays in the middle; a planet's bubble goes round with it.
-    const antes = sistemaSolarEn(0)[5]!.centro;
+    // D78 (T68): the Sun stays in the middle; a planet's bubble goes round with it (D108: Mars; the giants stand still).
+    const antes = sistemaSolarEn(0)[4]!.centro;
     moverAire(aire, 1, 20);
-    const luego = burbujasSistemaSolar(20)[5]!;
-    expect(Math.hypot(luego.x - antes.x, luego.z - antes.z)).toBeGreaterThan(CUERPOS[5]!.radio);
+    const luego = burbujasSistemaSolar(20)[4]!;
+    expect(Math.hypot(luego.x - antes.x, luego.z - antes.z)).toBeGreaterThan(CUERPOS[4]!.radio);
     expect(airAt(w, sol.x, sol.y, sol.z)?.r).toBe(CUERPOS[0]!.radio);
     expect(airAt(w, antes.x, antes.y, antes.z)).toBeUndefined();
     expect(airAt(w, luego.x, luego.y, luego.z)).toBeDefined();

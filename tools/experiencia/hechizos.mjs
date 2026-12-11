@@ -81,7 +81,18 @@ async function cast(j, name, opcion) {
   // T66: the catalogue that holds it.
   await abrirCon(j, name);
   let ok = await j.tap(spell(name), `Hechizo «${name}»`);
-  if (ok && opcion) ok = await j.tap(`.switch-pad .hz-op[data-v="${opcion}"]`, `${name}: ${opcion}`);
+  // T82 (D107): a spell with options and ranges (Talla, Rastrear, Impulso, Cuidar, Elemental): only that option marked
+  // («Todas» off first), then its run button.
+  const ajustes = () => p.evaluate(() => !!document.querySelector('.switch-pad .hz[data-nivel="ajustes"]'));
+  if (ok && opcion && (await ajustes())) {
+    if (await p.evaluate(() => !!document.querySelector(".switch-pad .hz-todas"))) {
+      if (!(await p.evaluate(() => !!document.querySelector(".switch-pad .hz-todas.on")))) await j.tap(".switch-pad .hz-todas", "Todas");
+      await j.tap(".switch-pad .hz-todas", "Todas: ninguna");
+    }
+    ok = await j.tap(`.switch-pad .hz-aj[data-v="${opcion}"]`, `${name}: ${opcion}`);
+    if (ok && opcion !== "humana") ok = await j.tap(".switch-pad .hz-ejecutar", `${name}: ejecutar`);
+  } else if (ok && opcion) ok = await j.tap(`.switch-pad .hz-op[data-v="${opcion}"]`, `${name}: ${opcion}`);
+  else if (ok && (await ajustes())) ok = await j.tap(".switch-pad .hz-ejecutar", `${name}: ejecutar`);
   await p.waitForTimeout(150);
   const said = await p.evaluate(() => document.querySelector(".cab-toast")?.textContent ?? "");
   if (await p.evaluate(() => document.body.classList.contains("in-grimorio"))) await j.tap(".ap-toggle", "Mover");
@@ -146,8 +157,13 @@ export async function hechizos(j) {
   const lv = await spellLabel(j, "Volar");
   j.check("T54: «Volar» queda activo (hechizo de estado) y el grimorio lo marca: «✓ Volar», «ACTIVO: púlsalo para cancelarlo»", s.activos.includes("volar") && /«✓ Volar»/.test(lv) && /ACTIVO/.test(lv), lv.slice(0, 90));
   const y1 = s.body.y;
-  await j.hold(S("A"), 1800);
-  s = await state(p);
+  // The climb is per simulated second and a frame counts 0,25 s at most: on a slow machine (CI, ~2 fps) 1,8 s held
+  // climbs less, so it holds A again (up to 4 times) until she rises or it is clear she does not.
+  for (let i = 0; i < 4; i++) {
+    await j.hold(S("A"), 1800);
+    s = await state(p);
+    if (!s.flying || s.body.y - y1 > 3) break;
+  }
   j.check("A mantenida sube", s.flying && s.body.y - y1 > 3, `${y1.toFixed(1)} → ${s.body.y.toFixed(1)} m`);
   const from = s.body;
   await j.stick(".vstick.s3-move", 0, -45, 1500);

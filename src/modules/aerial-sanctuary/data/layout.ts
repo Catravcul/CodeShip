@@ -255,8 +255,8 @@ class Builder {
   readonly walkChecks: WalkCheck[] = [];
   private n = 0;
 
-  floor(area: string, y: number, r: Rect, id = `f${this.n++}`): void {
-    this.floors.push({ id, area, y, ...r });
+  floor(area: string, y: number, r: Rect, id = `f${this.n++}`, pasable = false): void {
+    this.floors.push({ id, area, y, ...r, ...(pasable ? { pasable } : {}) });
   }
   water(w: Water): void {
     this.waters.push(w);

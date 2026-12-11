@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ALTURA_VUELO_L, PASO_MAX_HZ, gestoDeForma, morfologiaDeForma, pasoBaseHz, pasoVisibleHz, poseDeForma, seMueve, vueloDe, type EstadoForma } from "./gesto-forma";
 import { ritmoVisible } from "./gestos";
 import { MORFOLOGIAS, morfologia } from "./index";
-import { ESPECIES_FORMA, insectoConRasgosHumanos } from "./rasgos-forma";
+import { ESPECIES_FORMA } from "./rasgos-forma";
+import { humanoEnForma } from "./humano-en-forma";
 
 const M = (id: string) => morfologia(id)!;
 const volando = (en: EstadoForma["en"]): EstadoForma => ({ en, vuela: true, anda: true });
@@ -26,7 +27,7 @@ describe("T79 (D101): las formas con alas vuelan con las suyas; las demás «nad
 
   it("con «Volar», en el aire Y bajo el agua, la libélula, la abeja y las demás aladas vuelan (antes, bajo el agua, andaban)", () => {
     for (const id of ESPECIES_FORMA) {
-      const m = insectoConRasgosHumanos(id, DOMENICA);
+      const m = humanoEnForma(M(id), DOMENICA);
       const esperado = id === "hormiga" ? "nadar" : "volar";
       expect(gestoDeForma(m, volando("aire")), id).toBe(esperado);
       expect(gestoDeForma(m, volando("agua")), id).toBe(esperado);

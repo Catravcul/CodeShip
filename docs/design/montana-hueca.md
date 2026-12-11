@@ -234,6 +234,62 @@ Antes (el rombo, T35–T42):
 
 Antes (T35): ![La mitad de abajo a través del agua: Sagitario A* en la punta](../screenshots/s3t35-sagitario-abajo.png)
 
+## El Sol pequeño, los planetas al triple y los pisos repartidos (D108; T83, 2026-12-11)
+
+> «El sol del 2 es demasiado grande y se lleva todo el protagonismo: pásalo a ¼ de su tamaño y triplica el tamaño de las
+> demás esferas. El sistema solar casi puede tocar los bordes de la nave… Los pisos y estatuas deben ser traspasables
+> para no estorbar al vuelo. Repartir los pisos entre el sol y los planetas (la idea original), no casi todos en el sol
+> ni uno en su propia esfera» (Berón, 2026-12-11).
+
+![D108 (T83): desde el sur, el Sol pequeño en el centro y los planetas al triple; Júpiter y Urano arriba, Saturno y Neptuno abajo](../screenshots/s2t83-vista-sur.png)
+![D108 (T83): desde arriba, el Sol (con la planta dentro), los rocosos en sus órbitas y los gigantes alrededor](../screenshots/s2t83-vista-general.png)
+
+**Tamaños** (`ESCALA` y `QUIETOS` en `data/centro-galactico.ts`; ficción marcada, nuestro; las fuentes reales de las
+órbitas, polos y periodos se conservan en `CUERPOS`):
+
+| Esfera | Radio | Dónde | Pisos |
+| --- | --- | --- | --- |
+| Sol | **85 m** (¼ de los 340 m de T68) | quieto en el centro | la planta de autosustento (terraza 3) |
+| Mercurio, Venus, Tierra, Marte | 38, 60, 62, 45 m (×3) | **giran** alrededor del Sol en la eclíptica (órbitas de 131 a 483 m, cada una la anterior más los dos radios y 8 m) | ninguno (Marte, 45 m, no cabe un piso de ~40 m) |
+| Júpiter | 201 m (×3) | quieto: 560 m del Sol, 36° sobre la eclíptica, al noreste | Servicios (5) y Producción (3) |
+| Saturno | 269 m (×3, con anillos) | quieto: 690 m, 36° bajo la eclíptica, al suroeste | el piso especial, la cima de Ciencias y los dos pisos de Ciencias |
+| Urano | 123 m (×3) | quieto: 780 m, 22° sobre la eclíptica, al noroeste | Entrenamiento (4) |
+| Neptuno | 121 m (×3) | quieto: 858 m, 20° bajo la eclíptica, al sureste | Campos (4) |
+
+- **Por qué los gigantes quietos.** Al triple, los ocho planetas no caben en fila del Sol a la pared (sus esferas suman
+  ~1840 m de ancho en 1025 m de radio), y un piso no puede ir en una esfera que se mueve (sus rutas, sus maestros y su
+  «Ir» se quedarían atrás: el andar, `walk.ts`, son cajas quietas). Por eso, como el Sol en T68, las cuatro esferas que
+  guardan pisos están quietas, con su polo arriba y la cara de su mural al sur (`SOL_EJES`), fuera del plano de la
+  eclíptica, una en cada cuarto (`QUIETOS`), por orden real de distancia al Sol (Júpiter, Saturno, Urano, Neptuno). Su
+  «órbita» de hilo es el círculo horizontal por donde están. Los cuatro rocosos siguen girando y orbitando (el año de
+  Mercurio, 45 s): es el movimiento que se ve.
+- **Casi tocan la pared.** Neptuno llega a ~980 m del centro (la pared a 1025 m); Saturno pasa a ~490 m de Sagitario A\* y
+  todo queda a más de 100 m de la roca de la boca del pozo (`centro-galactico.test.ts`: ninguna esfera toca a otra, al
+  agujero negro, al pozo ni la pared, a ninguna hora). `libreDelSistemaSolar` es ahora el sitio de cada esfera (la quieta
+  donde está, la que gira en toda su órbita).
+- **Los pisos repartidos** (`data/pisos-esfera.ts` `ESFERAS_CON_PISOS`, `ESFERAS_PISO`): cada piso sobre una terraza de su
+  esfera (`enEsfera`), detrás de las estatuas (8 m), dentro de la esfera con su cristal alrededor, a 8 m de los otros de
+  su terraza y con ~20 m de aire hasta la terraza de encima (lo más alto de un piso son los 16 m de los castillos de la
+  cima). Por tamaño: el mayor (Saturno) los dos pisos más grandes; el Sol, ahora la menor de las cinco, solo la planta.
+  Ningún piso tiene esfera propia (D95): también el piso especial está en Saturno. Prueba: `montana.test.ts` (a las dos
+  escalas), `pisos-esfera.test.ts`.
+- **Traspasables al volar** (`Floor.pasable`, `domain/vuelo-libre.ts`): los suelos de cristal de las terrazas de las esferas
+  con pisos (y el cristal alrededor de cada piso) se siguen pisando andando, pero volando se atraviesan, hacia arriba, hacia
+  abajo y de lado; solo paran a quien se posa («Volar» cancelado, bajando). Las estatuas nunca tuvieron choque (son solo
+  dibujo): se atraviesan. Los pisos del santuario (sus placas de acero, paredes y muebles) siguen siendo sólidos.
+- **Visto en vivo (iPhone 13, T83).** Desde el sur, el Sol ya no domina: es la esfera pequeña del centro, con los rocosos
+  alrededor, y los gigantes llenan la nave. Volando desde un piso de Júpiter se sube atravesando la terraza de encima, y
+  se cruza una estatua de lado a lado.
+
+![D108 (T83): Júpiter desde su mirador, sus seis terrazas de estatuas egipcias y los pisos detrás](../screenshots/s2t83-jupiter-mirador.png)
+![D108 (T83): dentro de Júpiter, desde un piso de Servicios, sus estatuas por detrás](../screenshots/s2t83-dentro-de-jupiter.png)
+![D108 (T83): volando a través de una estatua de Júpiter, vista de espaldas al pasar](../screenshots/s2t83-estatua-atravesada.png)
+
+**Lo que queda.** Los gigantes no giran ni orbitan (es el precio de que guarden pisos); si Berón quiere verlos moverse
+haría falta que el andar se moviese con ellos. Los rocosos no tienen pisos.
+
+> **Antes (T68–T76, abajo).** El Sol de 340 m guardaba todos los pisos menos el especial, que tenía su esfera al norte.
+
 ## El sistema solar en el centro, los murales como estatuas y los pisos dentro (D77–D79; T68, 2026-12-11)
 
 > D77: los murales como estatuas 3D, por pisos, fieles al mural. D78: el agujero negro al polo opuesto a la Vía Láctea y

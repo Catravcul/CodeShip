@@ -54,7 +54,7 @@ escribir lo que dice o piensa… la narradora es la magnate… es como el modelo
 | Id | Qué | Dónde | Tipo hoy |
 | --- | --- | --- | --- |
 | `pulpo-nace` | El pulpo sale del huevo, baja por el globo y la boquilla al mar | Era del santuario 1; desde T63 (D66) el pulpo se fue al 2: queda para allí (T64) | Cámara |
-| `cerdo-nace` | Se rompe la bolsa en el nido del robledal, el lechón se pone en pie y sale andando | Santuario 1 (`sanctuary-one.ts`, `cineCerdo`; T63, D67) | Cámara |
+| `cerdo-nace` | Desde D104 (T84): primero repasa la gestación, 3 s por estadio con la narradora (`cerdo-feto.ts` `kRepaso`, `lineasRepaso`; la cámara se acerca a lo pequeño con `radioM` variable); luego se rompe la bolsa en el globo de agua y el lechón baja nadando al mar. `REPASO_S` + 16 s | Santuario 1 (`sanctuary-one.ts`, `cineCerdo`; T63, D67, D80, D104) | Cámara |
 | `abeja-nace` | La abeja sale del agujero negro y vuela a su reposo | Santuario 3 (`s3-abeja.ts`, `cine`) | Cámara |
 
 Un evento nuevo: su entrada en `CINEMATICAS` y, en la escena, `Cine.reproducir({ id, foco, radioM, fin, alSaltar })`

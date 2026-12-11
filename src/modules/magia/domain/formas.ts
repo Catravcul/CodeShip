@@ -57,3 +57,15 @@ export function alElegirForma(natural: string, actual: string | undefined, elegi
   if (elegida === ahora) return "nada";
   return elegida === natural ? "cancelar" : "tomar";
 }
+
+/**
+ * T85 (D109: «Doménica no es la única hechicera humana, los demás humanos también deben tener sus formas
+ * transformadas»): la forma propia de cada hechicera (de entre `opciones`), siempre la misma para ella (de su id) y
+ * repartida entre todas. Con ella vuelan sus viajes (adapters/three/s3-trainers.ts). FICCIÓN.
+ */
+export function formaPropia(id: string, opciones: readonly string[]): string | undefined {
+  if (!opciones.length) return undefined;
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return opciones[(h >>> 0) % opciones.length];
+}

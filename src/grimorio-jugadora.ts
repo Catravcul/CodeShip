@@ -1,6 +1,7 @@
 import type * as THREE from "three";
 import { Grimorio, NO_SE_PUEDE, avisoSinEnergia, claveOpcion, ritmoDelCuerpo, type Hechizo, type LecturaEnergia, type NoSePuede } from "@modules/magia/domain/grimorio";
-import { TALLAS, TALLA_NATURAL, alElegirTalla, factorDeTalla, opcionesDeTalla } from "@modules/magia/domain/talla";
+import { TALLAS, TALLA_NATURAL, alElegirTalla, altoDeTalla, factorDeTalla, opcionesDeTalla } from "@modules/magia/domain/talla";
+import { ajustesDe, alternarTodas, cuidarCuerpo, efectoDe, eleccionInicial, fijarPosicion, marcar, posicionDe, textoValor, todasMarcadas, type Ajustes, type CuerpoCuidable, type Eleccion } from "@modules/magia/domain/ajustes";
 import { CAMBIO_DE_FORMA, HECHIZOS, TALLA, VOLAR } from "@modules/magia/data/hechizos";
 import { FORMAS, GRUPOS_FORMA, nombreDeForma, nombreLargoDeForma } from "@modules/magia/data/formas";
 import { morfologia } from "@modules/fauna/data/morfologia";
@@ -8,7 +9,7 @@ import { HUMANA, alElegirForma, opcionesDeForma, type OpcionForma } from "@modul
 import { SPECS } from "@modules/fauna/data/morfologia/insectos-nave";
 import { RASGOS_HUMANOS } from "@modules/fauna/data/morfologia/rasgos-forma";
 import { DOMENICA_LOOK } from "@modules/sanctuary-one/data/looks";
-import { AIRE_FUENTE, EFECTO_DUELO_TEXTO, EfectosActivos, aireA, revelados, type Cuida, type EfectoDuelo, type Ser } from "@modules/magia/domain/efectos";
+import { AIRE_FUENTE, EFECTO_DUELO_TEXTO, EfectosActivos, aireA, revelados, type EfectoDuelo, type EfectoMundo, type Ser } from "@modules/magia/domain/efectos";
 import type { Lanzador, Mar } from "@modules/magia/domain/elementales";
 import { alPulsarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
@@ -18,7 +19,7 @@ import { HechizoMarcas } from "./adapters/three/hechizo-marcas";
 import { ElementalesVista } from "./adapters/three/elementales";
 import { GamePad, type PadGrimorio } from "./ui/game-pad";
 import { marcarActivos, spellIcon } from "./ui/spell-icons";
-import type { PadOpcion } from "./ui/spell-pad-model";
+import type { AjusteToque, PadAjustes, PadOpcion } from "./ui/spell-pad-model";
 import { SelectorFormas } from "./ui/selector-formas";
 import { FormacionWindow } from "./ui/formacion-window";
 import { FormaFigura, rasgosDeLook } from "./adapters/three/forma-figura";
@@ -51,16 +52,11 @@ const OJO_INSECTO = 0.5;
 /** Su estatura, m (la figura de Doménica). */
 const ALTO_M = 1.6;
 
-/** Lo que el cuerpo de ella deja hacer a los hechizos de cuidar (crew/domain/crew-member.ts `CrewMember`). */
-export interface CuerpoQueCuida {
-  readonly satiety: number;
-  readonly loneliness: number;
-  readonly stress: number;
-  readonly fitness: number;
-  rest(): void;
-  keepCompany(amount: number): void;
-  train(of: number): void;
-}
+/**
+ * Lo que el cuerpo de ella deja hacer a los hechizos de cuidar (crew/domain/crew-member.ts `CrewMember`); T82 (D107):
+ * llenar cada necesidad tanto como diga el range (magia/domain/ajustes.ts `cuidarCuerpo`).
+ */
+export type CuerpoQueCuida = CuerpoCuidable;
 
 export interface GrimorioEntorno {
   /** Lo que dice en pantalla. */
@@ -166,6 +162,8 @@ export class GrimorioJugadora {
   private readonly esActivo = (id: string) => this.g.activo(id);
   /** T56: la última opción elegida de cada hechizo con opciones (lanzarlo sin elegir, la repite). */
   private readonly ultima = new Map<string, string>();
+  /** T82 (D107): lo que eligió en cada hechizo con opciones y ranges (se recuerda al cerrar y abrir el grimorio). */
+  private readonly elecciones = new Map<string, Eleccion>();
 
   constructor(
     scene: THREE.Object3D,
@@ -247,6 +245,8 @@ export class GrimorioJugadora {
     if (!h) return false;
     if (h.mundo?.tipo === "talla") return opcion ? this.elegirTalla(opcion) : this.tallaHechizo(h);
     if (h.mundo?.tipo === "forma") return opcion ? this.elegirForma(opcion) : this.abrirFormas(h);
+    // T82 (D107): sin una opción de especie, un hechizo con ranges se lanza con lo elegido en ellos.
+    if (!opcion && !h.base && this.ajustesDe(h.id)) return this.ejecutar(h.id);
     if (h.opciones && !h.base) {
       const ops = this.g.opcionesConocidas(h.id);
       const o = ops.find((x) => x.id === (opcion ?? this.ultima.get(h!.id))) ?? ops[0];
@@ -264,15 +264,103 @@ export class GrimorioJugadora {
     return true;
   }
 
-  /** Lo que hace en el mundo (T31) y lo que dice. */
-  private efectoMundo(h: Hechizo): string {
-    const m = h.mundo;
+  /**
+   * T82 (D107): los ajustes de un hechizo (sus botones y sus ranges), con los límites de lo que sabe (las maneras de
+   * cada especie) y, en Rastrear, un botón por especie de animal de la escena; undefined si no tiene o no lo conoce.
+   */
+  private ajustesDe(id: string): { readonly h: Hechizo; readonly a: Ajustes } | undefined {
+    const h = this.g.def(id);
+    if (!h || h.base || !this.g.conoce(h.id)) return undefined;
+    if (h.id === TALLA.id && !this.formaFig) return undefined;
+    const conocidas = h.opciones ? this.g.opcionesConocidas(h.id) : [];
+    const especies = h.mundo?.tipo === "revelar" ? (this.e.seres?.() ?? []).filter((x) => x.clase === "animal").map((x) => x.especie ?? x.nombre) : [];
+    const a = ajustesDe(h, conocidas, especies);
+    return a ? { h, a } : undefined;
+  }
+
+  /** T82: lo que eligió en él (la de antes si sigue valiendo; la Talla activa, en el alto que tiene). */
+  private eleccionDe(h: Hechizo, a: Ajustes): Eleccion {
+    const previa = this.elecciones.get(h.id);
+    let e = eleccionInicial(a, previa);
+    if (!previa && h.id === TALLA.id && this.g.activo(TALLA.id)) {
+      const r = a.rangos[0]!;
+      e = fijarPosicion(a, e, r.id, posicionDe(r, altoDeTalla(this.tallaElegida, ALTO_M)));
+    }
+    this.elecciones.set(h.id, e);
+    return e;
+  }
+
+  /** T82: lo que enseña el mando de un hechizo con ranges (ui/spell-pad-model.ts `PadAjustes`). */
+  private padAjustes(id: string): PadAjustes | undefined {
+    const x = this.ajustesDe(id);
+    if (!x) return undefined;
+    const { h, a } = x;
+    const e = this.eleccionDe(h, a);
+    const tallaOn = this.g.activo(TALLA.id);
+    return {
+      opciones: a.opciones.map((o) => ({
+        id: o.id,
+        nombre: o.nombre,
+        ...(o.nota ? { nota: o.nota } : {}),
+        on: o.natural ? !tallaOn : e.marcadas.includes(o.id),
+        ...(o.natural ? { natural: true } : {}),
+        ...(h.id === TALLA.id ? { icon: spellIcon(`talla:${o.id}`, false) } : h.mundo?.tipo === "elemental" ? { icon: spellIcon(`elemental:${o.id}`, false) } : {}),
+      })),
+      ...(a.multiple ? { todas: { on: todasMarcadas(a, e) } } : {}),
+      rangos: a.rangos.map((r) => ({ id: r.id, nombre: r.nombre, pos: posicionDe(r, e.valores[r.id] ?? r.defecto), texto: textoValor(r, e.valores[r.id] ?? r.defecto), min: textoValor(r, r.min), max: textoValor(r, r.max) })),
+      ejecutar: { nombre: h.id === TALLA.id && tallaOn ? "Cambiar" : a.ejecutar },
+    };
+  }
+
+  /** T82: un toque en sus ajustes: una opción (la Talla humana la cancela), «Todas» o un range. */
+  private ajustar(id: string, t: AjusteToque): PadAjustes | undefined {
+    const x = this.ajustesDe(id);
+    if (!x) return undefined;
+    const { h, a } = x;
+    const e = this.eleccionDe(h, a);
+    if (t.k === "opcion" && a.opciones.find((o) => o.id === t.v)?.natural) {
+      if (h.id === TALLA.id) this.elegirTalla(t.v);
+      return this.padAjustes(id);
+    }
+    this.elecciones.set(h.id, t.k === "todas" ? alternarTodas(a, e) : t.k === "opcion" ? marcar(a, e, t.v) : fijarPosicion(a, e, t.v, t.pos));
+    return this.padAjustes(id);
+  }
+
+  /**
+   * T82 (D107): el botón de ejecución: lo lanza con lo elegido (sus opciones marcadas y el valor de sus ranges); el
+   * efecto escala con ellos (magia/domain/ajustes.ts `efectoDe`). True si se lanzó.
+   */
+  ejecutar(id: string): boolean {
+    const x = this.ajustesDe(id);
+    if (!x) return this.lanzar(id);
+    const { h, a } = x;
+    const e = this.eleccionDe(h, a);
+    const ef = efectoDe(h, a, e);
+    if (ef.tipo === "talla") return this.elegirTalla(e.marcadas[0] ?? String(ef.altoM ?? altoDeTalla(TALLA_POR_DEFECTO, ALTO_M)));
+    if (!this.e.libre()) {
+      this.e.say("Ahora no puedes lanzar hechizos", 2);
+      return false;
+    }
+    if (a.opciones.length && !e.marcadas.length) {
+      this.e.say(`«${h.nombre}»: marca al menos una opción (o «Todas»)`, 2.5);
+      return false;
+    }
+    if (ef.tipo === "elemental") return this.elementales_(h, ef);
+    const r = this.g.lanzar(h.id);
+    if (!r.ok) return this.no(h, r.por);
+    this.empezar(h.id, h.duracionS);
+    this.e.say(this.efectoMundo(h, ef), 5);
+    return true;
+  }
+
+  /** Lo que hace en el mundo (T31) y lo que dice. T82: `m`, el efecto con sus ranges (sin él, el suyo). */
+  private efectoMundo(h: Hechizo, m: EfectoMundo | undefined = h.mundo): string {
     const N = `«${h.nombre}»`;
     if (!m) return `${N}: ${h.efecto}`;
     this.activos.poner(h.id, m);
     if (m.tipo === "revelar") {
       this.miraSeres = 0;
-      const vs = revelados(this.e.seres?.() ?? [], this.pies, m.que, m.radioM);
+      const vs = revelados(this.e.seres?.() ?? [], this.pies, m.que, m.radioM, m.filtro);
       const [uno, varios] = m.que === "personas" ? ["integrante", "integrantes"] : m.que === "animales" ? ["animal", "animales"] : ["ser", "seres"];
       const cerca = vs[0];
       return cerca
@@ -289,7 +377,7 @@ export class GrimorioJugadora {
       if (!r) return `${N}: ahora no tienes misión a la que ir`;
       return `${N}: ${r.nombre}, a ${distancia(Math.hypot(r.x - this.pies.x, r.z - this.pies.z))}: sigue las chispas (${m.segundos} s)`;
     }
-    if (m.tipo === "cuidar") return `${N}: ${this.cuidar(m.que)}`;
+    if (m.tipo === "cuidar") return `${N}: ${this.cuidar(m.ques ?? [m.que], m.cantidad ?? CUIDADO_SIN_RANGE)}`;
     if (m.tipo === "cuerpo") {
       const que = [m.paso ? `andas ×${coma(m.paso, 1)}` : "", m.nado ? `nadas ×${coma(m.nado, 1)}` : ""].filter(Boolean).join(" y ");
       // Los de nadar, en tierra: que sepa que lo notará en el agua (el aro a sus pies dice que lo lleva).
@@ -299,23 +387,37 @@ export class GrimorioJugadora {
     return `${N}: ${h.efecto}`;
   }
 
-  /** Cuida su cuerpo (crew-member) y dice cuánto. */
-  private cuidar(que: Cuida): string {
+  /** Cuida su cuerpo (crew-member) y dice cuánto. T82 (D107): cada necesidad marcada, en `cantidad` (su range). */
+  private cuidar(ques: readonly EfectoCuida[], cantidad: number): string {
     const c = this.e.cuerpo;
     if (!c) return "aquí no notas nada";
-    if (que === "calma") {
-      const s = c.stress;
-      c.rest();
-      return `te calmas: estrés ${pct(s)} → ${pct(c.stress)}`;
-    }
-    if (que === "compania") {
-      const s = c.loneliness;
-      c.keepCompany(0.2);
-      return `te sientes acompañada: soledad ${pct(s)} → ${pct(c.loneliness)}`;
-    }
-    const f = c.fitness;
-    c.train(3);
-    return `tu cuerpo se fortalece: forma ${pct(f)} → ${pct(c.fitness)}`;
+    return ques
+      .map((q) => {
+        const r = cuidarCuerpo(c, q, cantidad);
+        const cambio = `${pct(r.antes)} → ${pct(r.despues)}`;
+        return q === "calma" ? `te calmas (estrés ${cambio})` : q === "compania" ? `te sientes acompañada (soledad ${cambio})` : q === "forma" ? `tu cuerpo se fortalece (forma ${cambio})` : `se te quita el hambre (saciedad ${cambio})`;
+      })
+      .join("; ");
+  }
+
+  /**
+   * T82 (D107): las esferas elementales marcadas, a la vez (un poco abiertas en abanico), del tamaño y el alcance de sus
+   * ranges; se pagan una vez (un hechizo, un enfriamiento).
+   */
+  private elementales_(h: Hechizo, ef: Extract<EfectoMundo, { tipo: "elemental" }>): boolean {
+    const els = ef.elementos?.length ? ef.elementos : [ef.elemento];
+    const r = this.g.lanzar(claveOpcion(h.id, els[0]!));
+    if (!r.ok) return this.no(h, r.por);
+    const mar = this.e.mar?.();
+    const base = this.lanzador();
+    els.forEach((el, i) => {
+      const l = { ...base, rumbo: base.rumbo + (i - (els.length - 1) / 2) * 0.14 };
+      this.elementales.lanzar(l, el, { ...(mar ? { mar } : {}), ajuste: { ...(ef.intensidad ? { intensidad: ef.intensidad } : {}), ...(ef.alcanceM ? { alcanceM: ef.alcanceM } : {}) } });
+    });
+    this.empezar(h.id, h.duracionS);
+    const k = ef.intensidad ?? 1;
+    this.e.say(`«${h.nombre}»: ${els.map((x) => ELEMENTALES_NOMBRE[x]).join(", ")} ×${coma(k, 1)} de tamaño, hasta ${Math.round(ef.alcanceM ?? 40)} m`, 3);
+    return true;
   }
 
   /**
@@ -397,8 +499,11 @@ export class GrimorioJugadora {
    */
   elegirTalla(id: string): boolean {
     const h = TALLA;
+    // T82 (D107): una talla fija o un alto libre («1.4», el de su range).
     const t = TALLAS.find((x) => x.id === id);
-    if (!t) return false;
+    const libre = !t && altoDeTalla(id, -1) > 0;
+    if (!t && !libre) return false;
+    const nombreT = t ? `la talla ${t.nombre.toLowerCase()}` : `${metros(altoDeTalla(id, ALTO_M))} de alto`;
     // T78 (D100): sin figura (las naves: cada sala es su escena) no hay talla que cambiar; antes pagaba y no se veía nada.
     if (!this.formaFig) {
       this.e.say(`«${h.nombre}»: aquí tu talla no cambia (en las naves cada sala es su propia escena)`, 3);
@@ -406,7 +511,7 @@ export class GrimorioJugadora {
     }
     const a = alElegirTalla(this.g.valor(h.id), id);
     if (a === "nada") {
-      this.e.say(`«${h.nombre}»: ya tienes la talla ${t.nombre.toLowerCase()}`, 2);
+      this.e.say(`«${h.nombre}»: ya tienes ${nombreT}`, 2);
       return false;
     }
     if (a === "cancelar") {
@@ -428,8 +533,8 @@ export class GrimorioJugadora {
     if (!r.ok) return this.no(h, r.por);
     this.crecerA(k, h.duracionS);
     this.empezar(h.id, h.duracionS);
-    const alto = opcionesDeTalla(id, ALTO_M).find((x) => x.id === id)!.nota;
-    this.e.say(`«${h.nombre}»: ${k > 1 ? "creces" : "encoges"} a la talla ${t.nombre.toLowerCase()} (${alto}) hasta que la canceles (elige «Humana»)`, 4);
+    const alto = metros(altoDeTalla(id, ALTO_M));
+    this.e.say(`«${h.nombre}»: ${k > 1 ? "creces" : "encoges"} a ${t ? `la talla ${t.nombre.toLowerCase()} (${alto})` : alto} hasta que la canceles (elige «Humana»)`, 4);
     this.refrescar();
     return true;
   }
@@ -444,7 +549,7 @@ export class GrimorioJugadora {
     const activo = this.g.activo(h.id);
     sel.abrir(
       h.nombre,
-      activo ? `Ahora: ${nombreDeForma(this.forma)}. «Humana» cancela el hechizo y vuelves a tu forma.` : `Tomas la forma elegida (de un insecto, con ${RASGOS_HUMANOS.join(", ")} tuyos). Sin límite de tiempo: «Humana» lo cancela.`,
+      activo ? `Ahora: ${nombreDeForma(this.forma)}. «Humana» cancela el hechizo y vuelves a tu forma.` : `Tomas la forma elegida y sigues viéndote tú (${RASGOS_HUMANOS.join(", ")}). Sin límite de tiempo: «Humana» lo cancela.`,
       this.opcionesForma(),
       (id) => muestraDeForma(id),
       (id) => void this.elegirForma(id),
@@ -476,8 +581,8 @@ export class GrimorioJugadora {
     const r = this.g.alternar(h.id, id);
     if (!r.ok) return this.no(h, r.por);
     this.empezar(h.id, h.duracionS);
-    // T78: los insectos conservan sus rasgos (rasgos-forma.ts); las demás especies, tal cual.
-    const conserva = FORMAS.find((f) => f.id === id)?.clase === "insecto" ? ` y conservas ${RASGOS_HUMANOS.join(", ")}` : "";
+    // T85 (D109): en cualquier forma sigue viéndose humana (humano-en-forma.ts).
+    const conserva = ` y conservas ${RASGOS_HUMANOS.join(", ")}`;
     this.e.say(`«${h.nombre}»: tomas la forma de ${nombreLargoDeForma(id).toLowerCase()}${conserva}; hasta que la canceles (elige «Humana»)`, 4);
     this.refrescar();
     return true;
@@ -519,7 +624,7 @@ export class GrimorioJugadora {
    * tiene: «✓ Abeja»), «ACTIVO» al principio de lo que hace y un disco verde en su icono (ui/spell-icons.ts).
    */
   pad(): PadGrimorioEstado {
-    const nombreActivo = (h: Hechizo) => (h.id === CAMBIO_DE_FORMA.id ? nombreDeForma(this.forma) : h.id === TALLA.id ? (TALLAS.find((t) => t.id === this.tallaElegida)?.nombre ?? h.nombre) : h.nombre);
+    const nombreActivo = (h: Hechizo) => (h.id === CAMBIO_DE_FORMA.id ? nombreDeForma(this.forma) : h.id === TALLA.id ? (TALLAS.find((t) => t.id === this.tallaElegida)?.nombre ?? metros(altoDeTalla(this.tallaElegida, ALTO_M))) : h.nombre);
     return {
       conocidos: () => {
         marcarActivos(this.esActivo);
@@ -537,6 +642,10 @@ export class GrimorioJugadora {
       // naves), ninguna: lanzarlo lo dice. T56: la Talla, sus tallas; los de opciones, las que conoce (con una sola, se
       // lanza sin selector).
       opciones: (id) => this.opcionesPad(id),
+      // T82 (D107): los hechizos con opciones y ranges (Rastrear, Impulso, Cuidar, Nutrir, Elemental, Talla).
+      ajustes: (id) => this.padAjustes(id),
+      ajustar: (id, t) => this.ajustar(id, t),
+      ejecutar: (id) => void this.ejecutar(id),
       // T78 (D99): los grupos de las formas (Insectos, Tierra, Agua, Alturas).
       grupos: (id) => (id === CAMBIO_DE_FORMA.id ? GRUPOS_FORMA : undefined),
       // T78 (D102): la ventana de la formación (el árbol de los hechizos), desde la raíz del grimorio.
@@ -568,6 +677,8 @@ export class GrimorioJugadora {
     // T78 (D99): las formas van en grupos (data/formas.ts `GRUPOS_FORMA`): un nivel más del menú árbol del mando.
     if (id === CAMBIO_DE_FORMA.id) return this.formaFig ? this.opcionesForma().map((o) => ({ ...o, colores: muestraDeForma(o.id), aria: `Cambio de forma: ${o.etiqueta}${o.clase === "animal" ? ` (${nombreLargoDeForma(o.id)})` : ""}` })) : undefined;
     if (id === TALLA.id && !this.formaFig) return undefined;
+    // T82 (D107): los de ranges no abren este selector (sus botones y sus ranges: `padAjustes`).
+    if (this.ajustesDe(id)) return undefined;
     if (id === TALLA.id)
       return opcionesDeTalla(this.g.valor(TALLA.id), ALTO_M).map((t) => ({
         id: t.id,
@@ -618,6 +729,8 @@ export class GrimorioJugadora {
     return {
       ...pad,
       lanzar: (id, opcion) => void this.lanzarEnDuelo(opcion ? claveOpcion(id, opcion) : id, aplicar),
+      // T82: en el duelo, el botón de ejecución lo lanza en el duelo (sus ranges no cambian lo que hace allí).
+      ejecutar: (id) => void this.lanzarEnDuelo(id, aplicar),
       // T56: en el duelo, elegir una opción (el eco, los bigotes…) la lanza en el duelo.
       elegir: (id, opcion) => (this.g.def(id)?.opciones ? void this.lanzarEnDuelo(claveOpcion(id, opcion), aplicar) : pad.elegir(id, opcion)),
       abierto: (on) => this.e.say(on ? "Grimorio: tus hechizos también juegan (ves venir, escudo, esquivar, calma…)" : "Mover: vuelven tus respuestas", 2),
@@ -699,7 +812,7 @@ export class GrimorioJugadora {
       this.miraSeres = 0.25;
       const todos = this.e.seres();
       const vistos = new Map<Ser, { s: Ser & { d: number }; col: number }>();
-      for (const r of rv) for (const s of revelados(todos, p, r.que, r.radioM)) if (!vistos.has(s)) vistos.set(s, { s, col: colorHechizo(r.id) });
+      for (const r of rv) for (const s of revelados(todos, p, r.que, r.radioM, r.filtro)) if (!vistos.has(s)) vistos.set(s, { s, col: colorHechizo(r.id) });
       this.visto = [...vistos.values()].sort((a, b) => a.s.d - b.s.d);
     }
     if (!rv.length) this.visto = [];
@@ -720,6 +833,12 @@ export class GrimorioJugadora {
     return this.visto.map((v) => ({ nombre: v.s.nombre, d: v.s.d }));
   }
 }
+
+/** T82: la necesidad que llena un hechizo de cuidar, y cuánto si no tiene range (los de una especie: «rastrear:eco»). */
+type EfectoCuida = Extract<EfectoMundo, { tipo: "cuidar" }>["que"];
+const CUIDADO_SIN_RANGE = 0.2;
+const ELEMENTALES_NOMBRE: Readonly<Record<string, string>> = { fuego: "fuego", agua: "agua", aire: "aire", tierra: "tierra" };
+const metros = (m: number) => (m < 1 ? `${Math.round(m * 100)} cm` : `${(Math.round(m * 10) / 10).toString().replace(".", ",")} m`);
 
 /** T78: lo que marca cada opción de Rastrear, en una palabra (su botón), y su alcance corto. */
 const QUE_MARCA: Readonly<Record<string, string>> = { personas: "Personas", animales: "Animales", seres: "Todos" };

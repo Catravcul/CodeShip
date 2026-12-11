@@ -76,10 +76,24 @@ export const TALLAS: readonly Talla[] = [
   { id: "colosal", nombre: "Colosal", altoM: 0.07 * 400, reality: "ficcion", fuente: "la mantis de la nave: 7 cm (real) ×400 = 28 m, el mayor insecto de la nave" },
 ];
 
+/** T82 (D107): la talla más pequeña y la más grande del range (las de `TALLAS`: de insecto a colosal). */
+export const TALLA_MIN_M = +Math.min(...TALLAS.flatMap((t) => (t.altoM ? [t.altoM] : []))).toFixed(2);
+export const TALLA_MAX_M = +Math.max(...TALLAS.flatMap((t) => (t.altoM ? [t.altoM] : []))).toFixed(2);
+
+/**
+ * El alto de una talla (m): el de una talla fija (`TALLAS`), o T82 (Berón 2026-12-11, D107: «Talla, valor libre con el
+ * range») un alto libre en metros («1.4»), dentro de `TALLA_MIN_M`–`TALLA_MAX_M`; la natural o una que no existe, `estatura`.
+ */
+export function altoDeTalla(valor: string, estatura: number): number {
+  const t = TALLAS.find((x) => x.id === valor);
+  if (t) return t.altoM ?? estatura;
+  const m = Number(valor);
+  return valor.trim() !== "" && Number.isFinite(m) && m > 0 ? Math.min(TALLA_MAX_M, Math.max(TALLA_MIN_M, m)) : estatura;
+}
+
 /** Lo que crece o encoge quien mide `estatura` m al tomar esa talla (1: la suya; una talla que no existe, también). */
 export function factorDeTalla(id: string, estatura: number): number {
-  const t = TALLAS.find((x) => x.id === id);
-  return t?.altoM !== undefined && estatura > 0 ? t.altoM / estatura : 1;
+  return estatura > 0 ? altoDeTalla(id, estatura) / estatura : 1;
 }
 
 const metros = (m: number) => (m < 1 ? `${Math.round(m * 100)} cm` : `${(Math.round(m * 10) / 10).toString().replace(".", ",")} m`);

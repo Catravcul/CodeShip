@@ -5,7 +5,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
-- **El 2: las esferas del sistema solar con terrazas de cristal de lado a lado, y sin aros dorados (T76, D95, D96)**:
+- **El 2: las esferas del sistema solar con terrazas de cristal de lado a lado, y sin aros dorados (T76, D95, D96; PR #140)**:
   cada banda de cada mural es un suelo de cristal que cubre la esfera entera (fuera las losas bajo las estatuas); en el
   Sol se pisan de lado a lado y sus pisos ya no tienen burbuja propia (respiran su aire); fuera los aros dorados de los
   miradores que seguían a las esferas; las esferas del sistema solar, con la piel de burbuja de aire.

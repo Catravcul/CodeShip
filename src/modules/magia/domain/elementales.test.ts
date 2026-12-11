@@ -9,10 +9,12 @@ const MAR: Mar = { agua: (_x, z) => (z > 100 ? 0 : undefined), suelo: (_x, z) =>
 const L = (y: number, z = 150, rumbo = Math.PI): Lanzador => ({ id: "domenica", desde: { x: 0, y, z }, rumbo });
 
 describe("los elementales (T31; D38: se lanzan en cualquier sitio; D7: los maestros los enseñan sobre el mar)", () => {
-  it("son cuatro, cada uno con su hechizo en el grimorio", () => {
+  it("son cuatro, cada uno con su hechizo en el grimorio (T56: una opción del «Elemental»)", () => {
     expect(ELEMENTOS).toEqual(["fuego", "agua", "aire", "tierra"]);
+    const g = new Grimorio(HECHIZOS);
     for (const e of ELEMENTOS) {
-      const h = HECHIZOS.find((x) => x.id === ELEMENTALES[e].hechizo);
+      expect(ELEMENTALES[e].hechizo).toBe(`elemental:${e}`);
+      const h = g.def(ELEMENTALES[e].hechizo);
       expect(h?.mundo, e).toEqual({ tipo: "elemental", elemento: e });
       expect(h?.duelo, e).toBeDefined();
     }

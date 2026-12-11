@@ -162,7 +162,7 @@ export async function s3Bioma(j) {
     const el = document.querySelector(".s3-abeja-card");
     return { open: !!el?.checkVisibility() && document.body.classList.contains("panel-on"), text: el?.innerText ?? "", spells: [...(el?.querySelectorAll("li[data-hechizo]") ?? [])].map((li) => li.dataset.hechizo) };
   });
-  j.check("junto a ella, el botón naranja abre su tarjeta: hechicera de nivel 3 y su grimorio con los hechizos del santuario 3 (el cambio de forma incluido, T54)", ac.open && /nivel 3/.test(ac.text) && ac.spells.length >= 24 && ac.spells.includes("cambio-de-forma") && ac.spells.includes("fuego"), `${ac.spells.length}: ${ac.text.slice(0, 160)}`);
+  j.check("junto a ella, el botón naranja abre su tarjeta: hechicera de nivel 3 y su grimorio con sus hechizos enteros (el cambio de forma incluido, T54; T56: 10, Rastrear y el Elemental con todas sus opciones)", ac.open && /nivel 3/.test(ac.text) && ac.spells.length >= 10 && ac.spells.includes("cambio-de-forma") && ac.spells.includes("elemental") && ac.spells.includes("rastrear"), `${ac.spells.length}: ${ac.text.slice(0, 160)}`);
   await capture(j, "abeja-hechicera", "La abeja hechicera en su puesto, con su grimorio");
   await j.tapInteraction("Cerrar la tarjeta de la abeja");
   const foot = "entrenamiento:pupa";

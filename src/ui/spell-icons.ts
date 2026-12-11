@@ -3,6 +3,8 @@
  * ui/icons.ts: each one draws what the spell takes from its insect (the size's two figures, the hornet's eye, the
  * mantis's arm…). A spell with no drawing of its own gets a star.
  */
+import { FUNDIDOS } from "@modules/magia/data/hechizos";
+
 const svg = (body: string) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 
 export const SPELL_ICON: Readonly<Record<string, string>> = {
@@ -10,6 +12,19 @@ export const SPELL_ICON: Readonly<Record<string, string>> = {
   talla: svg('<circle cx="7" cy="5" r="2.2"/><path d="M7 8v8M4 11h6M5 21l2-5 2 5"/><circle cx="18" cy="13" r="1.4"/><path d="M18 15v4M16.5 21l1.5-2 1.5 2"/><path d="M11 9l4 3M15 9v3h-3"/>'),
   /** T45: a figure flying up, with the lines of the air under her (the gravity control). */
   volar: svg('<circle cx="15" cy="5" r="2"/><path d="M14 8l-4 6M10 14l-3 2M12 11l4 2M10 14l2 4"/><path d="M3 20h5M5 17h3M14 21h6"/>'),
+  /** T56 (D52): the sizes of «Talla»: a little insect, her own figure, a big one, a colossus over a tree. */
+  "talla:insecto": svg('<ellipse cx="12" cy="14" rx="3" ry="4.5"/><circle cx="12" cy="7.5" r="2"/><path d="M11 6l-2-3M13 6l2-3M9 12l-4-2M15 12l4-2M9 15l-4 1M15 15l4 1M9.5 17.5l-3 3M14.5 17.5l3 3"/>'),
+  "talla:humana": svg('<circle cx="12" cy="4.5" r="2.5"/><path d="M12 7v8M7 10h10M9 22l3-7 3 7"/>'),
+  "talla:gigante": svg('<circle cx="12" cy="4" r="2.5"/><path d="M12 6.5v8M6 9.5h12M8.5 22l3.5-7.5 3.5 7.5"/><path d="M2 22h20M3 16v6M21 16v6"/>'),
+  "talla:colosal": svg('<circle cx="15" cy="3.5" r="2.2"/><path d="M15 6v8M10.5 9h9M12.5 22l2.5-8 2.5 8"/><path d="M5 22v-6M2.5 17.5L5 14l2.5 3.5M3 20l2-2.5 2 2.5M1 22h22"/>'),
+  /** T56 (D53): «Rastrear»: an eye with the waves of what it finds round it. */
+  rastrear: svg('<path d="M3 12s3.5-5 9-5 9 5 9 5-3.5 5-9 5-9-5-9-5z"/><circle cx="12" cy="12" r="2.2"/><path d="M1.5 6.5a12 12 0 0 1 3-2.5M22.5 6.5a12 12 0 0 0-3-2.5M1.5 17.5a12 12 0 0 0 3 2.5M22.5 17.5a12 12 0 0 1-3 2.5"/>'),
+  /** T56: «Impulso»: a figure running with the lines of speed behind. */
+  impulso: svg('<circle cx="15" cy="4" r="2"/><path d="M14 7l-3 5 4 3-1 6M11 12l-4 1M14 9l4 2"/><path d="M2 9h5M1 13h4M3 17h4"/>'),
+  /** T56: «Cuidar»: a heart held in two hands. */
+  cuidar: svg('<path d="M12 11.5s-4-2.6-4-5.2A2.2 2.2 0 0 1 12 5a2.2 2.2 0 0 1 4 1.3c0 2.6-4 5.2-4 5.2z"/><path d="M3 13l4 5h7l4-3M21 13l-3 2"/>'),
+  /** T56: «Elemental»: the four elements, a quarter each (fire, water, air, earth). */
+  elemental: svg('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><path d="M7.5 9.5c1-1.5 1.5-2.5 1-4 1.5 1 2 2.5 1.5 4M15 8.5a1.6 1.6 0 0 0 3.2 0c0-1.2-1.6-3-1.6-3s-1.6 1.8-1.6 3M5.5 15.5h4M6.5 17.5h3M14.5 17.5l2-2.5 2 2.5z"/>'),
   /** T44, T54: an insect's round head and antennae over a standing human figure, with the turning arrow of a change. */
   "cambio-de-forma": svg('<circle cx="10" cy="6" r="3"/><path d="M8 3.5L6 1M12 3.5l2-2.5M10 9v7M6 12h8M7.5 22l2.5-6 2.5 6"/><path d="M18 8a4 4 0 0 1 0 8M18 16l-2 1M18 16l1 2"/>'),
   /** A heart line (the body read at a glance). */
@@ -85,7 +100,10 @@ const MARCA = '<circle cx="20" cy="4.5" r="4.2" fill="#55d16a" stroke="none"/><p
  * A spell's icon (a star for one with no drawing); a state spell that is on carries its mark (`marca`: by default, the
  * player's grimorio; false for someone else's, as the bee's card).
  */
+/** T56: an option of a spell that joined others («rastrear:eco») draws what the spell it was drew (`FUNDIDOS`). */
+const ANTES: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(FUNDIDOS).map(([antes, clave]) => [clave, antes]));
+
 export const spellIcon = (id: string, marca = activo(id)): string => {
-  const i = SPELL_ICON[id] ?? svg('<path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/>');
+  const i = SPELL_ICON[id] ?? SPELL_ICON[ANTES[id] ?? ""] ?? svg('<path d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/>');
   return marca ? i.replace("</svg>", `${MARCA}</svg>`) : i;
 };

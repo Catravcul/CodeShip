@@ -58,7 +58,7 @@ export interface Mar {
 export interface ElementalDef {
   readonly elemento: Elemento;
   readonly nombre: string;
-  /** El id de su hechizo en el grimorio (data/hechizos.ts `HECHIZOS_ELEMENTALES`). */
+  /** Su hechizo en el grimorio: la opción del «Elemental» (data/hechizos.ts `ELEMENTAL`; T56: «elemental:fuego»). */
   readonly hechizo: string;
   /** Segundos que tarda en formarse en las manos. */
   readonly naceS: number;
@@ -80,10 +80,10 @@ export interface ElementalDef {
 }
 
 export const ELEMENTALES: Readonly<Record<Elemento, ElementalDef>> = {
-  fuego: { elemento: "fuego", nombre: "Fuego", hechizo: "fuego", naceS: 0.5, velocidadMS: 20, alcanceM: 40, radioM: 1.2, abiertoRadioM: 8, abiertoS: 1.4, caeM: 0, restoM: 0, color: 0xff6a10, como: "una bola de fuego que se abre en llamarada" },
-  agua: { elemento: "agua", nombre: "Agua", hechizo: "agua", naceS: 0.6, velocidadMS: 15, alcanceM: 32, radioM: 1.4, abiertoRadioM: 6, abiertoS: 1.6, caeM: 1e9, restoM: 0, color: 0x2f9bff, como: "una esfera de agua que se deshace en lluvia" },
-  aire: { elemento: "aire", nombre: "Aire", hechizo: "aire", naceS: 0.4, velocidadMS: 24, alcanceM: 45, radioM: 1.3, abiertoRadioM: 6, abiertoS: 2, caeM: 0, restoM: 0, color: 0xcff4ff, como: "un remolino que se abre en torbellino" },
-  tierra: { elemento: "tierra", nombre: "Tierra", hechizo: "tierra", naceS: 0.9, velocidadMS: 12, alcanceM: 25, radioM: 1.6, abiertoRadioM: 2.6, abiertoS: 3.5, caeM: 1e9, restoM: 1.5, color: 0x8a6a45, como: "una roca que se forma en las manos y cae" },
+  fuego: { elemento: "fuego", nombre: "Fuego", hechizo: "elemental:fuego", naceS: 0.5, velocidadMS: 20, alcanceM: 40, radioM: 1.2, abiertoRadioM: 8, abiertoS: 1.4, caeM: 0, restoM: 0, color: 0xff6a10, como: "una bola de fuego que se abre en llamarada" },
+  agua: { elemento: "agua", nombre: "Agua", hechizo: "elemental:agua", naceS: 0.6, velocidadMS: 15, alcanceM: 32, radioM: 1.4, abiertoRadioM: 6, abiertoS: 1.6, caeM: 1e9, restoM: 0, color: 0x2f9bff, como: "una esfera de agua que se deshace en lluvia" },
+  aire: { elemento: "aire", nombre: "Aire", hechizo: "elemental:aire", naceS: 0.4, velocidadMS: 24, alcanceM: 45, radioM: 1.3, abiertoRadioM: 6, abiertoS: 2, caeM: 0, restoM: 0, color: 0xcff4ff, como: "un remolino que se abre en torbellino" },
+  tierra: { elemento: "tierra", nombre: "Tierra", hechizo: "elemental:tierra", naceS: 0.9, velocidadMS: 12, alcanceM: 25, radioM: 1.6, abiertoRadioM: 2.6, abiertoS: 3.5, caeM: 1e9, restoM: 1.5, color: 0x8a6a45, como: "una roca que se forma en las manos y cae" },
 };
 
 /** La costumbre de los maestros (D7: «para evitar que afecten a la montaña»): lo mínimo sobre el agua y lejos de lo sólido. */

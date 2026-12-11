@@ -1,4 +1,4 @@
-import type { Hechizo } from "../domain/grimorio";
+import { claveOpcion, variante, type Hechizo, type OpcionHechizo } from "../domain/grimorio";
 import type { EfectoDuelo, EfectoMundo } from "../domain/efectos";
 import { ELEMENTALES, ELEMENTOS, type Elemento } from "../domain/elementales";
 
@@ -14,7 +14,7 @@ const CS = "Cold Sanctuary, docs/sistemas/capabilities-and-embodiment.md (Grimoi
 export const TALLA: Hechizo = {
   id: "talla",
   nombre: "Talla",
-  efecto: "cambia de tamaño: los insectos encogen a la talla humana para entrar en un área humana; tú creces a la de los insectos medianos donde cabes",
+  efecto: "cambia de tamaño: los insectos encogen a la talla humana para entrar en un área humana; tú eliges tu talla en su selector, de insecto (7 cm) a colosal (28 m), y la tuya lo cancela",
   coste: 0.25,
   enfriamientoS: 8,
   duracionS: 1.5,
@@ -22,7 +22,8 @@ export const TALLA: Hechizo = {
   realidad: "ficcion",
   inspiracion: `${CS}; T21: los encargados del santuario 3 encogen para entrar en sus puestos`,
   mundo: { tipo: "talla" },
-  // T54 (D49): de estado, sin límite de tiempo: crece al lanzarlo y vuelve a su tamaño al pulsarlo otra vez.
+  // T54 (D49): de estado, sin límite de tiempo; T56 (D52): su valor es la talla elegida en su selector (domain/talla.ts
+  // `TALLAS`); la natural lo cancela.
   estado: true,
   // Crecida aguanta mejor: los golpes apenas le hacen daño.
   duelo: "escudo",
@@ -37,7 +38,7 @@ export const TALLA: Hechizo = {
 export const VOLAR: Hechizo = {
   id: "volar",
   nombre: "Volar",
-  efecto: "despegas y vuelas hasta que lo canceles: el joystick te lleva, A sube y X baja (mantener); tocar el suelo o el agua no te posa (bajo el agua sigues volando); ZR «Al suelo» te baja a andar y A te vuelve a subir; púlsalo otra vez para cancelarlo",
+  efecto: "despegas y vuelas hasta que lo canceles: el joystick te lleva, A sube y X baja (mantener); tocar el suelo o el agua no te posa (bajo el agua sigues volando); para dejar de volar, púlsalo otra vez y bajas hasta posarte",
   coste: 0.15,
   enfriamientoS: 2,
   duracionS: 1,
@@ -82,7 +83,117 @@ export const FORMA_HUMANA = CAMBIO_DE_FORMA;
 const revelar = (que: "personas" | "animales" | "seres", radioM: number, segundos = 15): EfectoMundo => ({ tipo: "revelar", que, radioM, segundos });
 const cuerpo = (paso: number, nado: number, segundos = 20): EfectoMundo => ({ tipo: "cuerpo", ...(paso > 1 ? { paso } : {}), ...(nado > 1 ? { nado } : {}), segundos });
 
-/** El hechizo propio de un insecto encargado del santuario 3 (lo lanza en su duelo y lo enseña al quedar vinculado). */
+const ESPECIE = "la especie de quien lo enseña (aerial-sanctuary/data/encargados.ts)";
+const coma = (v: number) => String(v).replace(".", ",");
+const QUE: Readonly<Record<"personas" | "animales" | "seres", string>> = { personas: "integrantes", animales: "animales", seres: "todos" };
+/** Su alcance, sin cortarse en dos líneas (espacio duro entre el número y la unidad). */
+const alcance = (m: number) => (m < 1000 ? `${m}\u00a0m` : `${coma(m / 1000)}\u00a0km`);
+
+/**
+ * Una opción de un hechizo (T56, D53): la de una especie, con su id de cuando era un hechizo suelto (`antes`: las
+ * partidas viejas lo aprenden con la opción nueva). Su efecto en el mundo y en el duelo siguen siendo los de su especie.
+ */
+const op = (id: string, corto: string, antes: string, nombre: string, ensena: string, santuario: number, efecto: string, mundo: EfectoMundo, duelo: EfectoDuelo, especie: string, nota: string): OpcionHechizo => ({
+  id,
+  nombre,
+  corto,
+  efecto,
+  nota,
+  ensena,
+  santuario,
+  inspiracion: `${CS}; ${especie}`,
+  mundo,
+  duelo,
+  antes,
+});
+const nRevelar = (m: EfectoMundo) => (m.tipo === "revelar" ? `${QUE[m.que]}\u00a0· ${alcance(m.radioM)}` : "");
+const rv = (id: string, corto: string, antes: string, nombre: string, ensena: string, santuario: number, efecto: string, mundo: EfectoMundo, duelo: EfectoDuelo, especie = ESPECIE) =>
+  op(id, corto, antes, nombre, ensena, santuario, efecto, mundo, duelo, especie, nRevelar(mundo));
+const nCuerpo = (m: EfectoMundo) => (m.tipo === "cuerpo" ? [m.paso ? `anda\u00a0×${coma(m.paso)}` : "", m.nado ? `nada\u00a0×${coma(m.nado)}` : ""].filter(Boolean).join("\u00a0· ") : "");
+const cu = (id: string, corto: string, antes: string, nombre: string, ensena: string, efecto: string, mundo: EfectoMundo, duelo: EfectoDuelo) => op(id, corto, antes, nombre, ensena, 3, efecto, mundo, duelo, ESPECIE, nCuerpo(mundo));
+const NECESIDAD = { calma: "calma", compania: "compañía", forma: "forma física" } as const;
+const ci = (id: string, corto: string, antes: string, nombre: string, ensena: string, efecto: string, que: keyof typeof NECESIDAD, duelo: EfectoDuelo) =>
+  op(id, corto, antes, nombre, ensena, 3, efecto, { tipo: "cuidar", que }, duelo, ESPECIE, NECESIDAD[que]);
+
+/**
+ * T56 (Berón 2026-12-11, D53: «parece que algunos hechizos comparten la misma base, como bigotes y eco… ambos son solo
+ * para rastrear; es ideal tener el mínimo de hechizos; … que dicho hechizo tenga su selector de radio o filtro o lo
+ * necesario para que la orca y la morsa tengan su opción específica, mientras una hechicera puede usar el hechizo en
+ * todo su potencial»). **Rastrear**: los diez que revelaban seres alrededor (T31: un haz de luz sobre cada uno), cada
+ * uno ahora una opción con su filtro (integrantes, animales o todos) y su alcance. Cada especie enseña la suya; quien
+ * lo sabe entero (la abeja hechicera, el grimorio magnate) las tiene todas.
+ */
+export const RASTREAR: Hechizo = {
+  id: "rastrear",
+  nombre: "Rastrear",
+  efecto: "marca con un haz de luz a los seres de alrededor: elige qué (integrantes, animales o todos) y hasta dónde; cada especie te enseña su manera, y quien lo sabe entero las tiene todas",
+  coste: 0.3,
+  enfriamientoS: 20,
+  duracionS: 1.2,
+  santuario: 1,
+  realidad: "ficcion",
+  inspiracion: `${CS}; T56 (D53): los diez sentidos de las especies que rastreaban, en un hechizo`,
+  mundo: revelar("seres", 150),
+  duelo: "presagio",
+  opciones: [
+    rv("lectura", "Lectura", "lectura-del-cuerpo", "Lectura del cuerpo", "drosophila", 3, "ve las constantes de quien toca, como un reconocimiento entero de un vistazo", revelar("personas", 40), "presagio"),
+    rv("bigotes", "Bigotes", "bigotes-de-morsa", "Bigotes de morsa", "morsa", 1, "palpa en la oscuridad lo que hay en el fondo, cosa por cosa", revelar("animales", 30, 20), "presagio", "la morsa busca las almejas del fondo a ciegas con sus cientos de bigotes (Fay 1982)"),
+    rv("raptor", "Raptor", "brazo-raptor", "Brazo raptor", "mantis", 3, "mueve un brazo lejano como el suyo: capturar un Cygnus con Canadarm2", revelar("animales", 60), "descarga"),
+    rv("centinela", "Centinela", "centinela", "Centinela", "avispon", 3, "sabe quién llega y si cumple: la recepción y el tribunal", revelar("seres", 80), "presagio"),
+    rv("cuerda", "Cuerda", "cuerda-de-hormigas", "Cuerda de hormigas", "hormiga", 3, "une a un equipo para mover juntos algo grande, como los buzos con quien entrena en el traje", revelar("personas", 120), "vinculo"),
+    rv("eco", "Eco", "eco-de-orca", "Eco de orca", "orcas", 1, "ve con el eco lo que hay en el agua turbia o bajo el hielo", revelar("seres", 150), "presagio", "las orcas se orientan y cazan con ecolocalización (Ford 2009)"),
+    rv("rastro", "Rastro", "rastro", "Rastro del lobo", "lobo-solitario", 1, "sigue el rastro de quien busca aunque haya pasado hace horas", revelar("animales", 300), "presagio", "el lobo sigue rastros de muchos kilómetros con el olfato"),
+    rv("aullido", "Aullido", "aullido-de-la-manada", "Aullido de la manada", "lobos", 1, "reúne a su equipo desde lejos y lo mueve a la vez, como uno", revelar("personas", 500), "vinculo", "la manada se reúne aullando y caza coordinada (Mech & Boitani 2003)"),
+    rv("olfato", "Olfato", "olfato-del-oso", "Olfato del oso", "oso-polar", 1, "huele lo que se esconde bajo la nieve y el hielo, aunque esté lejos", revelar("animales", 1000), "calma", "el oso polar huele el respiradero de una foca bajo la nieve a más de un kilómetro (Stirling 1988)"),
+    rv("canto", "Canto", "canto-lejano", "Canto lejano", "ballena", 1, "habla con quien está muy lejos, a través del agua y del hielo", revelar("personas", 2000), "vinculo", "el canto de la jorobada se oye a decenas de kilómetros (Payne & McVay 1971)"),
+  ],
+};
+
+/** T56 (D53): **Impulso**: los seis que la hacían andar o nadar más deprisa un rato (T31, `cuerpo`), uno por especie. */
+export const IMPULSO: Hechizo = {
+  id: "impulso",
+  nombre: "Impulso",
+  efecto: "andas o nadas más deprisa un rato (un aro de su color gira a tus pies): elige la manera de cada especie, en tierra o en el agua",
+  coste: 0.3,
+  enfriamientoS: 20,
+  duracionS: 1.2,
+  santuario: 3,
+  realidad: "ficcion",
+  inspiracion: `${CS}; T56 (D53): los seis impulsos de las especies, en un hechizo`,
+  mundo: cuerpo(1.4, 1.2),
+  duelo: "esquiva",
+  opciones: [
+    cu("resorte", "Resorte", "resorte", "Resorte", "saltamontes", "aguanta las g apretando el cuerpo como sus patas cargadas", cuerpo(1.6, 1, 15), "esquiva"),
+    cu("halterio", "Halterio", "halterio", "Halterio", "mosca", "sabe dónde está arriba aunque no pese nada", cuerpo(1.4, 1.2), "escudo"),
+    cu("cercos", "Cercos", "viento-en-los-cercos", "Viento en los cercos", "cucaracha", "nota el viento en altura y sabe cuándo abortar un lanzamiento", cuerpo(1.3, 1), "presagio"),
+    cu("ninfa", "Ninfa", "chorro-de-ninfa", "Chorro de ninfa", "libelula", "nada y flota sin cansarse, y sale del agua", cuerpo(1, 2), "esquiva"),
+    cu("cernirse", "Cernirse", "cernirse", "Cernirse", "sirfido", "se queda quieta flotando sin peso", cuerpo(1, 1.6), "esquiva"),
+    cu("seda", "Seda", "hilo-de-seda", "Hilo de seda", "crisopa", "cose un traje a medida y lo cierra sin fugas", cuerpo(1, 1.5), "calma"),
+  ],
+};
+
+/** T56 (D53): **Cuidar**: los cuatro que cuidaban una necesidad de su cuerpo (T31, `cuidar`), uno por especie. */
+export const CUIDAR: Hechizo = {
+  id: "cuidar",
+  nombre: "Cuidar",
+  efecto: "cuida una necesidad de tu cuerpo (calma, compañía o forma física) y dice cuánto cambió: elige la manera de cada especie",
+  coste: 0.3,
+  enfriamientoS: 20,
+  duracionS: 1.2,
+  santuario: 3,
+  realidad: "ficcion",
+  inspiracion: `${CS}; T56 (D53): los cuidados de las especies, en un hechizo`,
+  mundo: { tipo: "cuidar", que: "calma" },
+  duelo: "calma",
+  opciones: [
+    ci("abrigo", "Abrigo", "abrigo-del-grupo", "Abrigo del grupo", "mariquita", "guarda el calor del cuerpo y lo reparte en el refugio", "compania", "calma"),
+    ci("pelo", "Pelo", "pelo-de-abejorro", "Pelo de abejorro", "abejorro", "abriga y presuriza: el aire del cuerpo no se escapa", "calma", "escudo"),
+    ci("uncion", "Unción", "uncion", "Unción", "carronero", "limpia y cuida, como en la enfermería", "calma", "aliento"),
+    ci("fuerza", "Fuerza", "fuerza-de-escarabajo", "Fuerza de escarabajo", "pelotero", "el cuerpo aguanta su peso muchas veces multiplicado", "forma", "escudo"),
+  ],
+};
+
+/** El hechizo propio de un insecto encargado del santuario 3 que no comparte base con otro (lo enseña al quedar vinculado). */
 const I = (ensena: string, id: string, nombre: string, efecto: string, mundo: EfectoMundo, duelo: EfectoDuelo): Hechizo => ({
   id,
   nombre,
@@ -93,94 +204,77 @@ const I = (ensena: string, id: string, nombre: string, efecto: string, mundo: Ef
   ensena,
   santuario: 3,
   realidad: "ficcion",
-  inspiracion: `${CS}; la especie de quien lo enseña (aerial-sanctuary/data/encargados.ts)`,
+  inspiracion: `${CS}; ${ESPECIE}`,
   mundo,
   duelo,
 });
-
-/** Los de los 17 insectos encargados (T21), en el orden de los maestros. */
-export const HECHIZOS_INSECTOS: readonly Hechizo[] = [
-  I("drosophila", "lectura-del-cuerpo", "Lectura del cuerpo", "ve las constantes de quien toca, como un reconocimiento entero de un vistazo", revelar("personas", 40), "presagio"),
-  I("saltamontes", "resorte", "Resorte", "aguanta las g apretando el cuerpo como sus patas cargadas", cuerpo(1.6, 1, 15), "esquiva"),
-  I("hormiga", "cuerda-de-hormigas", "Cuerda de hormigas", "une a un equipo para mover juntos algo grande, como los buzos con quien entrena en el traje", revelar("personas", 120), "vinculo"),
-  I("mariposa", "aire-de-las-cumbres", "Aire de las cumbres", "nota la falta de oxígeno antes que el cuerpo, y ve la piedra que no es de allí", { tipo: "medir", que: "aire" }, "aliento"),
-  I("mariquita", "abrigo-del-grupo", "Abrigo del grupo", "guarda el calor del cuerpo y lo reparte en el refugio", { tipo: "cuidar", que: "compania" }, "calma"),
-  I("crisopa", "hilo-de-seda", "Hilo de seda", "cose un traje a medida y lo cierra sin fugas", cuerpo(1, 1.5), "calma"),
-  I("abeja", "rumbo-de-la-danza", "Rumbo de la danza", "ve el rumbo y la distancia al blanco como en el baile, para acoplar o posarse", { tipo: "rumbo", segundos: 30 }, "presagio"),
-  I("abejorro", "pelo-de-abejorro", "Pelo de abejorro", "abriga y presuriza: el aire del cuerpo no se escapa", { tipo: "cuidar", que: "calma" }, "escudo"),
-  I("pelotero", "fuerza-de-escarabajo", "Fuerza de escarabajo", "el cuerpo aguanta su peso muchas veces multiplicado", { tipo: "cuidar", que: "forma" }, "escudo"),
-  I("avispon", "centinela", "Centinela", "sabe quién llega y si cumple: la recepción y el tribunal", revelar("seres", 80), "presagio"),
-  I("mantis", "brazo-raptor", "Brazo raptor", "mueve un brazo lejano como el suyo: capturar un Cygnus con Canadarm2", revelar("animales", 60), "descarga"),
-  I("cucaracha", "viento-en-los-cercos", "Viento en los cercos", "nota el viento en altura y sabe cuándo abortar un lanzamiento", cuerpo(1.3, 1), "presagio"),
-  // T48 (D39: «creo que el hechizo de 6 brazos no ha hecho nada»): antes solo andaba ×1,3, sin verse. El asílido caza en
-  // vuelo atrapando la presa con sus seis patas a la vez (una cesta de patas): a ella le salen cuatro brazos de luz.
-  I("asilido", "seis-manos", "Seis manos", "coordina varios mandos a la vez: le salen cuatro brazos de luz que trepan con ella y, en el duelo, bloquean solos mientras ella juega", { tipo: "manos", brazos: 4, trepaM: 5.2, trepaX: 2, segundos: 30 }, "manos"),
-  I("libelula", "chorro-de-ninfa", "Chorro de ninfa", "nada y flota sin cansarse, y sale del agua", cuerpo(1, 2), "esquiva"),
-  I("mosca", "halterio", "Halterio", "sabe dónde está arriba aunque no pese nada", cuerpo(1.4, 1.2), "escudo"),
-  I("sirfido", "cernirse", "Cernirse", "se queda quieta flotando sin peso", cuerpo(1, 1.6), "esquiva"),
-  I("carronero", "uncion", "Unción", "limpia y cuida, como en la enfermería", { tipo: "cuidar", que: "calma" }, "aliento"),
-];
-
-/**
- * T22: el de cada poderoso del santuario 1 (sanctuary-one/data/poderosos.ts), que lo enseña al quedar vinculado en el
- * duelo amistoso: lo que su especie hace de verdad, llevado al extremo. Ficción.
- */
-const P = (ensena: string, id: string, nombre: string, efecto: string, especie: string, mundo: EfectoMundo, duelo: EfectoDuelo): Hechizo => ({
-  id,
-  nombre,
-  efecto,
-  coste: 0.3,
-  enfriamientoS: 20,
-  duracionS: 1.2,
-  ensena,
-  santuario: 1,
-  realidad: "ficcion",
-  inspiracion: `${CS}; ${especie}`,
-  mundo,
-  duelo,
-});
-export const HECHIZOS_PODEROSOS_S1: readonly Hechizo[] = [
-  P("lobo-solitario", "rastro", "Rastro", "sigue el rastro de quien busca aunque haya pasado hace horas", "el lobo sigue rastros de muchos kilómetros con el olfato", revelar("animales", 300), "presagio"),
-  P("oso-polar", "olfato-del-oso", "Olfato del oso", "huele lo que se esconde bajo la nieve y el hielo, aunque esté lejos", "el oso polar huele el respiradero de una foca bajo la nieve a más de un kilómetro (Stirling 1988)", revelar("animales", 1000), "calma"),
-  P("morsa", "bigotes-de-morsa", "Bigotes de morsa", "palpa en la oscuridad lo que hay en el fondo, cosa por cosa", "la morsa busca las almejas del fondo a ciegas con sus cientos de bigotes (Fay 1982)", revelar("animales", 30, 20), "presagio"),
-  P("ballena", "canto-lejano", "Canto lejano", "habla con quien está muy lejos, a través del agua y del hielo", "el canto de la jorobada se oye a decenas de kilómetros (Payne & McVay 1971)", revelar("personas", 2000), "vinculo"),
-  P("lobos", "aullido-de-la-manada", "Aullido de la manada", "reúne a su equipo desde lejos y lo mueve a la vez, como uno", "la manada se reúne aullando y caza coordinada (Mech & Boitani 2003)", revelar("personas", 500), "vinculo"),
-  P("orcas", "eco-de-orca", "Eco de orca", "ve con el eco lo que hay en el agua turbia o bajo el hielo", "las orcas se orientan y cazan con ecolocalización (Ford 2009)", revelar("seres", 150), "presagio"),
-];
+export const AIRE_DE_LAS_CUMBRES = I("mariposa", "aire-de-las-cumbres", "Aire de las cumbres", "nota la falta de oxígeno antes que el cuerpo, y ve la piedra que no es de allí", { tipo: "medir", que: "aire" }, "aliento");
+export const RUMBO_DE_LA_DANZA = I("abeja", "rumbo-de-la-danza", "Rumbo de la danza", "ve el rumbo y la distancia al blanco como en el baile, para acoplar o posarse", { tipo: "rumbo", segundos: 30 }, "presagio");
+// T48 (D39: «creo que el hechizo de 6 brazos no ha hecho nada»): antes solo andaba ×1,3, sin verse. El asílido caza en
+// vuelo atrapando la presa con sus seis patas a la vez (una cesta de patas): a ella le salen cuatro brazos de luz.
+export const SEIS_MANOS = I("asilido", "seis-manos", "Seis manos", "coordina varios mandos a la vez: le salen cuatro brazos de luz que trepan con ella y, en el duelo, bloquean solos mientras ella juega", { tipo: "manos", brazos: 4, trepaM: 5.2, trepaX: 2, segundos: 30 }, "manos");
 
 /**
  * T31: los cuatro elementales (domain/elementales.ts; D7: los maestros los enseñan a los recién llegados en el aire,
- * sobre el mar; D38: se lanzan en cualquier sitio). Sin `ensena`: los enseña cualquier integrante que los sepa (D1). En el duelo, cada uno su juego: el
- * fuego, una luz que caza; el agua, la calma; el aire, esquivar; la tierra, un escudo. Ficción.
+ * sobre el mar; D38: se lanzan en cualquier sitio); T56 (D53): un hechizo, **Elemental**, con el elemento en su selector.
+ * Sin `ensena`: los enseña cualquier integrante que los sepa (D1), elemento a elemento («elemental:fuego»). En el duelo,
+ * cada uno su juego: el fuego, una luz que caza; el agua, la calma; el aire, esquivar; la tierra, un escudo. Ficción.
  */
 const DUELO_ELEMENTAL: Readonly<Record<Elemento, EfectoDuelo>> = { fuego: "descarga", agua: "calma", aire: "esquiva", tierra: "escudo" };
-export const HECHIZOS_ELEMENTALES: readonly Hechizo[] = ELEMENTOS.map((e) => ({
-  id: ELEMENTALES[e].hechizo,
-  nombre: ELEMENTALES[e].nombre,
-  efecto: `${ELEMENTALES[e].como}; se lanza en cualquier sitio (los maestros lo enseñan sobre el mar)`,
+export const ELEMENTAL: Hechizo = {
+  id: "elemental",
+  nombre: "Elemental",
+  efecto: "lanza un elemental desde tus manos hacia donde miras, en cualquier sitio (los maestros lo enseñan sobre el mar): elige fuego, agua, aire o tierra",
   coste: 0.35,
   enfriamientoS: 6,
   duracionS: 1,
   santuario: 3,
-  realidad: "ficcion" as const,
+  realidad: "ficcion",
   inspiracion: `${CS}; magic-metabolism-progression.md (la reserva en julios y elementos); D7 de Berón (2026-12-08)`,
-  mundo: { tipo: "elemental" as const, elemento: e },
-  duelo: DUELO_ELEMENTAL[e],
-}));
+  mundo: { tipo: "elemental", elemento: "fuego" },
+  duelo: "descarga",
+  opciones: ELEMENTOS.map((e) => ({
+    id: e,
+    nombre: ELEMENTALES[e].nombre,
+    corto: ELEMENTALES[e].nombre,
+    efecto: `${ELEMENTALES[e].como}; se lanza en cualquier sitio (los maestros lo enseñan sobre el mar)`,
+    nota: `${ELEMENTALES[e].alcanceM}\u00a0m`,
+    santuario: 3,
+    mundo: { tipo: "elemental" as const, elemento: e },
+    duelo: DUELO_ELEMENTAL[e],
+    antes: e,
+  })),
+};
 
 /**
- * Todos los hechizos del juego: la talla, volar y el cambio de forma primero, luego los de los insectos, los de los poderosos del santuario 1
- * y los elementales. Es el grimorio magnate (D35): un hechizo nuevo se añade aquí y entra solo en él
- * (hechizos.test.ts comprueba que ninguno queda fuera).
+ * Todos los hechizos del juego (T56, D53: el mínimo): los de estado (talla, volar, el cambio de forma), los del mundo
+ * (rastrear, el aire, el rumbo), los del cuerpo (impulso, seis manos, cuidar) y el elemental. Es el grimorio magnate
+ * (D35): un hechizo nuevo se añade aquí y entra solo en él (hechizos.test.ts comprueba que ninguno queda fuera).
  */
-export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, CAMBIO_DE_FORMA, ...HECHIZOS_INSECTOS, ...HECHIZOS_PODEROSOS_S1, ...HECHIZOS_ELEMENTALES];
+export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, CAMBIO_DE_FORMA, RASTREAR, AIRE_DE_LAS_CUMBRES, RUMBO_DE_LA_DANZA, IMPULSO, SEIS_MANOS, CUIDAR, ELEMENTAL];
+
+/**
+ * T56: los hechizos de antes que se fundieron en otro (su id de antes → «hechizo:opción»): la tabla de grimorio.md y las
+ * partidas viejas (domain/grimorio.ts `clave`).
+ */
+export const FUNDIDOS: Readonly<Record<string, string>> = Object.fromEntries(HECHIZOS.flatMap((h) => (h.opciones ?? []).filter((o) => o.antes).map((o) => [o.antes!, claveOpcion(h.id, o.id)])));
 
 /**
  * D35: lo que hace el grimorio magnate, en palabras (corto en la portada; entero en los ajustes generales). Cold
  * Sanctuary: la Magnate «conoce todos los hechizos» (docs/sistemas/jornada-y-rotacion.md).
  */
 export const MAGNATE_CORTO = `Como la Magnate: tu grimorio tiene los ${HECHIZOS.length} hechizos que existen, volar incluido, en todos los santuarios y en el espacio`;
-export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen (la talla, volar, el cambio de forma, los de los insectos, los de los poderosos y los elementales), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía y enfriamiento`;
+export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen, enteros, con todas sus opciones (la talla, volar, el cambio de forma, rastrear, impulso, cuidar, el elemental y los propios de algunos insectos), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía y enfriamiento`;
 
-/** El hechizo que enseña un ser (el de un insecto encargado). */
-export const hechizoQueEnsena = (quien: string): Hechizo | undefined => HECHIZOS.find((h) => h.ensena === quien);
+/**
+ * El hechizo que enseña un ser (un insecto encargado, un poderoso del 1). T56: si enseña una opción de un hechizo (la
+ * orca, el eco de «Rastrear»), esa opción vista como hechizo («rastrear:eco»; domain/grimorio.ts `variante`).
+ */
+export function hechizoQueEnsena(quien: string): Hechizo | undefined {
+  for (const h of HECHIZOS) {
+    if (h.ensena === quien) return h;
+    const o = h.opciones?.find((x) => x.ensena === quien);
+    if (o) return variante(h, o);
+  }
+  return undefined;
+}

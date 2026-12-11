@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAD, PAD_BUTTON, PAD_GAP, TOP_ROW, centres, gap, padLayoutCss, pillsFit, ringGaps, spellLayout, type PadLayout } from "./pad-layout";
+import { PAD, PAD_BUTTON, PAD_GAP, TOP_ROW, centres, gap, padLayoutCss, pillsFit, ringGaps, spellLayout, SPELL_BTN, SPELL_GAP, type PadLayout } from "./pad-layout";
 
 /** The widths the pad must hold from (a 375 px phone) up to a desktop, standing and lying down. */
 const SCREENS: readonly (readonly [number, number])[] = [
@@ -80,6 +80,26 @@ describe("el modo «hechizos» (T55, D50: «ocultar los joysticks y pasar a llen
   /** Also an iPhone SE lying down and a small landscape phone: the corners must still hold. */
   const MORE: readonly (readonly [number, number])[] = [...SCREENS, [568, 320], [640, 360], [932, 430]];
 
+  it("T56 (D53, D54): de pie, solo las filas que piden sus hechizos (los filtros justo encima, sin hueco) y la barra de la energía sobre los filtros", () => {
+    const todo = spellLayout(390, 664);
+    for (const [n, filas] of [[1, 1], [4, 1], [10, 2], [16, 3], [22, 4], [40, 4]] as const) {
+      const l = spellLayout(390, 664, 5, n);
+      const ys = new Set(l.slots.map((s) => Math.round(s.y)));
+      expect(ys.size, `${n}`).toBe(filas);
+      expect(l.slots.length, `${n}`).toBeGreaterThanOrEqual(Math.min(n, todo.slots.length));
+      // The bar right over the top row: the spells' gap, no more.
+      const top = Math.min(...l.slots.map((s) => s.y)) - SPELL_BTN / 2;
+      expect(top - (l.bar.y + l.bar.h), `${n}`).toBeCloseTo(SPELL_GAP, 5);
+      // The energy over the bar, as wide; the selector over the energy.
+      expect(l.energia.w).toBe(l.bar.w);
+      expect(l.energia.y + l.energia.h).toBeLessThanOrEqual(l.bar.y);
+      expect(l.energia.h).toBeGreaterThanOrEqual(16);
+      expect(l.sel.bottom).toBeLessThanOrEqual(l.energia.y - PAD_GAP);
+    }
+    // Lying down the corners keep their rows (the filters are in the middle).
+    expect(spellLayout(844, 390, 5, 10).slots).toHaveLength(32);
+  });
+
   it("caben la mayoría de los 30 hechizos a mano: 22 de pie a 375 px, 32 tumbado y en escritorio", () => {
     expect(spellLayout(375, 667).slots).toHaveLength(22);
     expect(spellLayout(390, 664).slots).toHaveLength(22);
@@ -137,8 +157,13 @@ describe("el modo «hechizos» (T55, D50: «ocultar los joysticks y pasar a llen
       expect(clear(l.toggle), "barra / conmutador").toBeGreaterThanOrEqual(PAD_GAP);
       // The selector grows up, as wide as the bar: above it when there is room (the filter stays in sight), else in its
       // place; it keeps the top of the screen free.
+      // T56: the energy's bar over the filters, inside the screen, clear of every spell.
+      const e = l.energia;
+      expect(e.y).toBeGreaterThanOrEqual(0);
+      expect(e.y + e.h).toBeLessThanOrEqual(b.y);
+      for (const s of l.slots) expect(Math.hypot(Math.max(e.x - s.x, 0, s.x - (e.x + e.w)), Math.max(e.y - s.y, 0, s.y - (e.y + e.h))) - s.size / 2, `energía / ${s.i}`).toBeGreaterThanOrEqual(PAD_GAP);
       if (l.sel.keepsBar) {
-        expect(l.sel.bottom).toBeLessThanOrEqual(b.y - PAD_GAP);
+        expect(l.sel.bottom).toBeLessThanOrEqual(e.y - PAD_GAP);
         expect(l.sel.maxH).toBeGreaterThanOrEqual(150);
       } else expect(l.sel.bottom).toBeCloseTo(b.y + b.h, 5);
       expect(l.sel.maxH).toBeGreaterThanOrEqual(b.h);

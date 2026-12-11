@@ -28,19 +28,21 @@ describe("la abeja gigante, miembro del santuario (Berón 2026-12-07)", () => {
     expect(vivaAbeja(nacida, 3.5 + VIDA_ABEJA)).toBe(false);
   });
 
-  it("D34: nace hechicera de nivel 3: su grimorio tiene al nacer todos los hechizos del santuario 3 del catálogo, sin aprender nada", () => {
+  it("D34: nace hechicera de nivel 3: su grimorio tiene al nacer los hechizos de los santuarios 1 a 3 del catálogo, enteros (T56, D53: todas sus opciones), sin aprender nada", () => {
     expect(NIVEL_ABEJA).toBe(3);
-    const del3 = HECHIZOS.filter((h) => h.santuario === 3).map((h) => h.id);
-    expect(HECHIZOS_ABEJA.map((h) => h.id)).toEqual(del3);
-    // Del catálogo, sin copias: la talla, volar, la forma humana, los 17 de los insectos y los 4 elementales.
-    for (const id of ["talla", "volar", FORMA_HUMANA.id, "rumbo-de-la-danza", "centinela", "fuego", "tierra"]) expect(del3, id).toContain(id);
-    expect(HECHIZOS_ABEJA.length).toBe(24);
+    const hasta3 = HECHIZOS.filter((h) => (h.santuario ?? 3) <= 3).map((h) => h.id);
+    expect(HECHIZOS_ABEJA.map((h) => h.id)).toEqual(hasta3);
+    // Del catálogo, sin copias: hoy los 10 (la talla, volar, el cambio de forma, rastrear, el aire, el rumbo, impulso,
+    // seis manos, cuidar y el elemental).
+    for (const id of ["talla", "volar", FORMA_HUMANA.id, "rumbo-de-la-danza", "rastrear", "elemental"]) expect(hasta3, id).toContain(id);
+    expect(HECHIZOS_ABEJA.length).toBe(10);
     for (const h of HECHIZOS_ABEJA) expect(HECHIZOS).toContain(h);
     const g = grimorioDeAbeja();
-    expect(g.conocidos.map((h) => h.id)).toEqual(del3);
+    expect(g.conocidos.map((h) => h.id)).toEqual(hasta3);
     expect(g.magnate).toBe(false);
-    // Ninguno de los de los poderosos del santuario 1.
-    expect(g.conoce("rastro")).toBe(false);
+    // Enteros: el centinela del avispón, el eco de la orca del 1 y el fuego, con sus ids de antes también.
+    for (const id of ["rastrear:centinela", "rastrear:eco", "centinela", "rastro", "elemental:fuego", "fuego"]) expect(g.conoce(id), id).toBe(true);
+    expect(g.opcionesConocidas("rastrear")).toHaveLength(10);
     expect(g.lanzar(FORMA_HUMANA.id).ok).toBe(true);
   });
 

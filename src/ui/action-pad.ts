@@ -82,6 +82,8 @@ export interface PadToggle {
   readonly on: boolean;
   /** The magic energy left, 0–1 (a ring round the switch). */
   readonly energy?: number;
+  /** T56 (D54): the energy in words, read aloud with the switch («Energía mágica 62 %»). */
+  readonly energyLabel?: string;
   press(): void;
 }
 
@@ -216,8 +218,9 @@ export class ActionPad {
     if (!t) return;
     el.classList.toggle("on", t.on);
     el.setAttribute("aria-pressed", String(t.on));
-    el.setAttribute("aria-label", `${t.aria} (${t.key.replace(/^Key/, "")})`);
+    el.setAttribute("aria-label", `${t.aria}${t.energyLabel ? `; ${t.energyLabel}` : ""} (${t.key.replace(/^Key/, "")})`);
     el.style.setProperty("--en", String(t.energy ?? 1));
+    el.classList.toggle("baja", (t.energy ?? 1) < 0.3);
     const html = `<i class="ap-ico">${t.icon}</i><span>${t.label}</span>`;
     if (el.innerHTML !== html) el.innerHTML = html;
   }

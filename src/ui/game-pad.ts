@@ -122,17 +122,25 @@ function syncToggle(): void {
           key: GRIMORIO_KEY,
           on: grimOpen,
           energy: g.energia(),
+          energyLabel: `Energía mágica ${Math.round(g.energia() * 100)} %`,
           press: () => setGrimorio(!grimOpen),
         }
       : undefined,
   );
 }
 
-/** The cooldowns, the state spells and the energy ring, a few times a second while in the spells mode. */
+/**
+ * The cooldowns, the state spells and the energy (its bar and the switch's ring), a few times a second while in the
+ * spells mode. T56 (D54: «no la veo»): the ring round the switch follows the energy while she moves too (twice a second).
+ */
 function tickGrimorio(): void {
-  if (!pad || !current?.grimorio || !grimOpen) return;
-  spells?.tick();
+  if (!pad || !current?.grimorio) return;
+  if (grimOpen) spells?.tick();
   syncToggle();
+}
+let ringTimer: number | undefined;
+function keepRing(): void {
+  if (ringTimer === undefined && current?.grimorio) ringTimer = window.setInterval(() => !grimOpen && tickGrimorio(), 500);
 }
 
 /** To the spells mode or back to moving. */
@@ -188,6 +196,7 @@ export const GamePad = {
     if (!pad) pad = new ActionPad(root, buttons(s), (k, on) => press(s, k, on));
     else pad.configure(buttons(s), (k, on) => press(s, k, on));
     syncToggle();
+    keepRing();
     pad.show(true);
     RootMenu.syncAll();
     return pad;

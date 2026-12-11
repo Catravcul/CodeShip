@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HECHIZOS } from "@modules/magia/data/hechizos";
-import { FILTROS, corto, filtrosCon, grupoDe, pagina, type PadHechizo } from "./spell-pad-model";
+import { FILTROS, corto, filtrosCon, grupoDe, pagina, textoEnergia, type PadHechizo } from "./spell-pad-model";
 
 const h = (id: string, tipo?: string, extra: Partial<PadHechizo> = {}): PadHechizo => ({ id, nombre: id, efecto: "", ...(tipo ? { mundo: { tipo } } : {}), ...extra });
 
@@ -24,7 +24,9 @@ describe("los hechizos del mando por grupos (T55, D50: «botones de tipo filtro�
     for (const x of HECHIZOS) n.set(grupoDe(x), (n.get(grupoDe(x)) ?? 0) + 1);
     for (const [g, c] of n) expect(c, g).toBeLessThanOrEqual(12);
     expect(n.get("estado")).toBe(3);
-    expect(n.get("elementos")).toBe(4);
+    expect(n.get("elementos")).toBe(1);
+    // T56 (D53): los 10 caben en una pantalla de pie sin «Más».
+    expect(pagina(HECHIZOS, "todos", 22, 0).mas).toBe(false);
   });
 
   it("enseña solo los filtros con algún hechizo, «Todos» primero; ninguno con un solo grupo", () => {
@@ -35,7 +37,8 @@ describe("los hechizos del mando por grupos (T55, D50: «botones de tipo filtro�
   });
 
   it("pagina cuando no caben: el último sitio pasa a «Más» y las páginas dan la vuelta", () => {
-    const todos = HECHIZOS;
+    // T56: el catálogo tiene hoy 10 (caben todos); la paginación, con 30 como antes.
+    const todos = [...HECHIZOS, ...Array.from({ length: 20 }, (_, i) => h(`otro-${i}`, "cuerpo"))];
     const p0 = pagina(todos, "todos", 22, 0);
     expect(p0.items).toHaveLength(21);
     expect(p0.mas).toBe(true);
@@ -59,5 +62,14 @@ describe("los hechizos del mando por grupos (T55, D50: «botones de tipo filtro�
     expect(corto("Viento en los cercos")).toBe("Viento");
     expect(corto("Cambio de forma")).toBe("Forma");
     for (const x of HECHIZOS) expect(corto(x.nombre).length, x.nombre).toBeLessThanOrEqual(12);
+  });
+});
+
+describe("T56 (D54): la barra de la energía mágica, en palabras", () => {
+  it("cuánto hay, cuándo se llena y el ritmo de su cuerpo (comer la acelera)", () => {
+    expect(textoEnergia({ fraccion: 0.62, ritmo: 1, llenaEnS: 22.8 })).toEqual({ pct: "62 %", cuando: "llena en 23 s", ritmo: "×1: comer la acelera" });
+    expect(textoEnergia({ fraccion: 1, ritmo: 2, llenaEnS: 0 })).toMatchObject({ pct: "100 %", cuando: "llena", ritmo: "bien comida ×2" });
+    expect(textoEnergia({ fraccion: 0.1, ritmo: 0.25, llenaEnS: 216 }).ritmo).toBe("con hambre ×0,3: come");
+    expect(textoEnergia({ fraccion: 0, ritmo: 0, llenaEnS: Infinity }).cuando).toBe("no se recarga");
   });
 });

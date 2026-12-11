@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HECHIZOS, HECHIZOS_ELEMENTALES, HECHIZOS_INSECTOS, HECHIZOS_PODEROSOS_S1, TALLA, hechizoQueEnsena } from "./hechizos";
+import { CUIDAR, ELEMENTAL, FUNDIDOS, HECHIZOS, IMPULSO, RASTREAR, TALLA, hechizoQueEnsena } from "./hechizos";
 import { TALLA_HUMANA } from "../domain/talla";
 
 describe("el catálogo de hechizos", () => {
@@ -16,32 +16,42 @@ describe("el catálogo de hechizos", () => {
       expect(h.inspiracion).toMatch(/Cold Sanctuary/);
     }
   });
-  it("la talla va primero y los 17 insectos enseñan uno cada uno", () => {
+  it("la talla va primero y los 17 insectos enseñan uno cada uno (un hechizo, o su opción de un hechizo compartido)", async () => {
+    const { ENCARGADOS } = await import("@modules/aerial-sanctuary/data/encargados");
     expect(HECHIZOS[0]).toBe(TALLA);
-    expect(HECHIZOS_INSECTOS).toHaveLength(17);
-    expect(new Set(HECHIZOS_INSECTOS.map((h) => h.ensena)).size).toBe(17);
-    expect(hechizoQueEnsena("avispon")?.nombre).toBe("Centinela");
+    const ensenados = ENCARGADOS.map((e) => hechizoQueEnsena(e.id));
+    expect(ensenados.every(Boolean)).toBe(true);
+    expect(new Set(ensenados.map((h) => h!.id)).size).toBe(17);
+    expect(hechizoQueEnsena("avispon")?.id).toBe("rastrear:centinela");
+    expect(hechizoQueEnsena("avispon")?.nombre).toBe("Rastrear · Centinela");
+    expect(hechizoQueEnsena("asilido")?.id).toBe("seis-manos");
     expect(hechizoQueEnsena("nadie")).toBeUndefined();
     expect(TALLA_HUMANA.value).toBe(1.85);
-  });
+  }, 30000);
 
-  it("cada poderoso del santuario 1 enseña uno al quedar vinculado (T22)", async () => {
+  it("cada poderoso del santuario 1 enseña el suyo al quedar vinculado (T22): su opción de «Rastrear»", async () => {
     const { PODEROSOS } = await import("@modules/sanctuary-one/data/poderosos");
-    expect(HECHIZOS_PODEROSOS_S1).toHaveLength(PODEROSOS.length);
     for (const p of PODEROSOS) expect(hechizoQueEnsena(p.id)?.santuario, p.id).toBe(1);
-    expect(hechizoQueEnsena("orcas")?.nombre).toBe("Eco de orca");
+    expect(new Set(PODEROSOS.map((p) => hechizoQueEnsena(p.id)!.id)).size).toBe(PODEROSOS.length);
+    expect(hechizoQueEnsena("orcas")?.id).toBe("rastrear:eco");
+    expect(hechizoQueEnsena("morsa")?.id).toBe("rastrear:bigotes");
   });
 });
 
 describe("lo que hace cada hechizo (T31, D10: «los hechizos deben tener efecto»)", () => {
-  it("todos tienen un efecto en el mundo y uno en el duelo", () => {
-    for (const h of HECHIZOS) {
+  /** Cada hechizo y cada opción suya, como hechizos. */
+  const TODOS = async () => {
+    const { variante } = await import("../domain/grimorio");
+    return HECHIZOS.flatMap((h) => [h, ...(h.opciones ?? []).map((o) => variante(h, o))]);
+  };
+  it("todos (y cada opción) tienen un efecto en el mundo y uno en el duelo", async () => {
+    for (const h of await TODOS()) {
       expect(h.mundo, h.id).toBeDefined();
       expect(h.duelo, h.id).toBeDefined();
     }
   });
-  it("los que duran, duran de 10 s a 1 min; los multiplicadores de su cuerpo, moderados", () => {
-    for (const h of HECHIZOS) {
+  it("los que duran, duran de 10 s a 1 min; los multiplicadores de su cuerpo, moderados", async () => {
+    for (const h of await TODOS()) {
       const m = h.mundo!;
       if (m.tipo === "revelar" || m.tipo === "rumbo" || m.tipo === "cuerpo") {
         expect(m.segundos, h.id).toBeGreaterThanOrEqual(10);
@@ -50,9 +60,9 @@ describe("lo que hace cada hechizo (T31, D10: «los hechizos deben tener efecto�
       if (m.tipo === "cuerpo") for (const k of [m.paso ?? 1, m.nado ?? 1]) expect(k, h.id).toBeLessThanOrEqual(2);
     }
   });
-  it("los elementales: cuatro, sin un maestro fijo (D1: los enseña cualquiera que los sepa)", () => {
-    expect(HECHIZOS_ELEMENTALES.map((h) => h.id)).toEqual(["fuego", "agua", "aire", "tierra"]);
-    for (const h of HECHIZOS_ELEMENTALES) expect(h.ensena).toBeUndefined();
+  it("los elementales: un hechizo con cuatro opciones, sin un maestro fijo (D1: los enseña cualquiera que los sepa)", () => {
+    expect(ELEMENTAL.opciones!.map((o) => o.id)).toEqual(["fuego", "agua", "aire", "tierra"]);
+    for (const o of ELEMENTAL.opciones!) expect(o.ensena).toBeUndefined();
   });
 });
 
@@ -79,14 +89,15 @@ describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
     expect(vistos).toBeGreaterThanOrEqual(HECHIZOS.length);
   });
 
-  it("los de los 17 insectos encargados, los 6 poderosos y los cuatro elementales están todos", async () => {
+  it("los de los 17 insectos encargados, los 6 poderosos y los cuatro elementales están todos (hechizos u opciones)", async () => {
     const { ENCARGADOS } = await import("@modules/aerial-sanctuary/data/encargados");
     const { PODEROSOS } = await import("@modules/sanctuary-one/data/poderosos");
     const { ELEMENTOS, ELEMENTALES } = await import("../domain/elementales");
-    const ids = new Set(HECHIZOS.map((h) => h.id));
-    for (const e of ENCARGADOS) expect(ids.has(e.hechizo.id), e.id).toBe(true);
+    const { Grimorio } = await import("../domain/grimorio");
+    const g = new Grimorio(HECHIZOS);
+    for (const e of ENCARGADOS) expect(g.def(e.hechizo.id), e.id).toBe(e.hechizo);
     for (const p of PODEROSOS) expect(hechizoQueEnsena(p.id), p.id).toBeDefined();
-    for (const e of ELEMENTOS) expect(ids.has(ELEMENTALES[e].hechizo), e).toBe(true);
+    for (const e of ELEMENTOS) expect(g.def(ELEMENTALES[e].hechizo)?.mundo, e).toEqual({ tipo: "elemental", elemento: e });
   });
 
   it("ningún hechizo se define fuera del catálogo (src/modules/magia/data/hechizos.ts)", async () => {
@@ -124,11 +135,49 @@ describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
     expect(HECHIZOS.filter((h) => h.estado).map((h) => h.id)).toEqual(["talla", "volar", "cambio-de-forma"]);
   });
 
-  it("el grimorio magnate los tiene todos (30 hoy)", async () => {
+  it("el grimorio magnate los tiene todos (10 hoy, de los 30 de antes), enteros: con todas sus opciones", async () => {
     const { Grimorio } = await import("../domain/grimorio");
     const g = new Grimorio(HECHIZOS);
     g.magnate = true;
     expect(g.conocidos).toEqual([...HECHIZOS]);
-    expect(HECHIZOS.length).toBe(30);
+    expect(HECHIZOS.length).toBe(10);
+    for (const h of HECHIZOS) expect(g.opcionesConocidas(h.id), h.id).toEqual(h.opciones ?? []);
+  });
+});
+
+describe("T56 (D53): el mínimo de hechizos: los que compartían base, fundidos en uno con su selector", () => {
+  it("de 30 a 10: Rastrear (10 opciones), Impulso (6), Cuidar (4) y Elemental (4); los 24 de antes, opciones con su id de antes", () => {
+    expect(RASTREAR.opciones).toHaveLength(10);
+    expect(IMPULSO.opciones).toHaveLength(6);
+    expect(CUIDAR.opciones).toHaveLength(4);
+    expect(ELEMENTAL.opciones).toHaveLength(4);
+    expect(Object.keys(FUNDIDOS)).toHaveLength(24);
+    expect(HECHIZOS.length + Object.keys(FUNDIDOS).length - 4).toBe(30);
+    expect(FUNDIDOS["eco-de-orca"]).toBe("rastrear:eco");
+    expect(FUNDIDOS["bigotes-de-morsa"]).toBe("rastrear:bigotes");
+    expect(FUNDIDOS.fuego).toBe("elemental:fuego");
+  });
+
+  it("cada opción comparte la base de su hechizo: el mismo tipo de efecto en el mundo; su nombre corto cabe en el selector y dice qué hace", () => {
+    for (const h of HECHIZOS) {
+      for (const o of h.opciones ?? []) {
+        expect(o.mundo?.tipo, `${h.id}:${o.id}`).toBe(h.mundo?.tipo);
+        expect(o.corto.length, o.id).toBeLessThanOrEqual(9);
+        expect(o.nota?.length ?? 0, o.id).toBeGreaterThan(1);
+      }
+      expect(new Set((h.opciones ?? []).map((o) => o.id)).size).toBe(h.opciones?.length ?? 0);
+    }
+    // Rastrear: el filtro (integrantes, animales, todos) y el alcance de cada uno.
+    expect(RASTREAR.opciones!.find((o) => o.id === "bigotes")?.nota).toBe("animales\u00a0· 30\u00a0m");
+    expect(RASTREAR.opciones!.find((o) => o.id === "canto")?.nota).toBe("integrantes\u00a0· 2\u00a0km");
+  });
+
+  it("una partida con los 30 ids de antes carga con los 10 de ahora", async () => {
+    const { Grimorio } = await import("../domain/grimorio");
+    const viejos = ["talla", "volar", "forma-humana", ...Object.keys(FUNDIDOS), "aire-de-las-cumbres", "rumbo-de-la-danza", "seis-manos"];
+    expect(viejos).toHaveLength(30);
+    const g = Grimorio.restore({ conocidos: viejos }, HECHIZOS);
+    expect(g.conocidos).toEqual([...HECHIZOS]);
+    for (const h of HECHIZOS) expect(g.opcionesConocidas(h.id), h.id).toEqual(h.opciones ?? []);
   });
 });

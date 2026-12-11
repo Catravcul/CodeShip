@@ -1,3 +1,4 @@
+import { Grimorio } from "@modules/magia/domain/grimorio";
 import { describe, expect, it } from "vitest";
 import { ENCARGADOS, CATEGORIA_ENCARGADO, RECEPCION, aNombre, encargadoById, encargadosDePuesto, puestosDe, tallaEnPuesto } from "./encargados";
 import { MAESTROS, TALLA_PUESTO, maestroMorf, proporcionMaestro } from "./maestros";
@@ -47,9 +48,11 @@ describe("los insectos gigantes, encargados del santuario 3 (T21)", () => {
 
 describe("su hechizo de talla (T23: magia/domain/talla.ts)", () => {
   const L = buildLayout(1);
-  it("su hechizo propio es del grimorio común, y lo enseña él", () => {
+  it("su hechizo propio es del grimorio común (T56: un hechizo o su opción de uno compartido, como «Rastrear»), y lo enseña él", () => {
+    const g = new Grimorio(HECHIZOS);
     for (const e of ENCARGADOS) {
-      expect(HECHIZOS).toContain(e.hechizo);
+      expect(g.def(e.hechizo.id), e.id).toBe(e.hechizo);
+      expect(HECHIZOS.map((h) => h.id), e.id).toContain(e.hechizo.base ?? e.hechizo.id);
       expect(e.hechizo.ensena).toBe(e.id);
     }
   });

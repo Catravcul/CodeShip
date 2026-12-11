@@ -86,9 +86,15 @@ export async function walkTo(j, x, z, stop) {
 /** The last metres to a machine with the move stick, as a thumb would; returns the machine she is at. */
 export async function stickTo(j, id) {
   const p = j.page;
-  const at = await p.evaluate((x) => window.codeshipS3.layout.machines.find((m) => m.id === x), id);
+  // Where one stands to use it (its point in the way graph), else the machine itself.
+  const at = await p.evaluate((x) => {
+    const L = window.codeshipS3.layout;
+    const m = L.machines.find((q) => q.id === x);
+    return L.graph.points.find((q) => q.id === m.point) ?? m;
+  }, id);
   let w;
-  for (let i = 0; i < 12; i++) {
+  // (Up to ~100 m: from the crew pad's tower to its navigation machine, PX-45.)
+  for (let i = 0; i < 40; i++) {
     w = await p.evaluate(() => ({ x: window.codeshipS3.body.x, z: window.codeshipS3.body.z, yaw: window.codeshipS3.yaw, near: window.codeshipS3.near }));
     if (w.near === id) break;
     const d = Math.hypot(at.x - w.x, at.z - w.z);
@@ -96,7 +102,7 @@ export async function stickTo(j, id) {
     const wz = (at.z - w.z) / d;
     const fwd = -(wx * Math.sin(w.yaw) + wz * Math.cos(w.yaw));
     const right = wx * Math.cos(w.yaw) - wz * Math.sin(w.yaw);
-    await j.stick(".vstick.s3-move", 45 * right, -45 * fwd, Math.min(1500, 250 + d * 250));
+    await j.stick(".vstick.s3-move", 45 * right, -45 * fwd, Math.min(3000, 250 + d * 250));
   }
   return (await p.evaluate(() => window.codeshipS3.near)) ?? w?.near;
 }

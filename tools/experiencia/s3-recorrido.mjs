@@ -2,9 +2,9 @@
 // with visible taps only. The start screen's «Jugar» on 3 puts Doménica on the campus's helipad, walking (gravity: the
 // left stick moves her, the right one the camera). Since D62 the 3 is over the clouds (no hollow mountain, no gates):
 // Tareas' «Ir» walks her to the take-off apron and flies her up to post 2 on the special floor's cloud (never a
-// teleport: the journey bar with «Parar»); a task on another island (the glacier) flies her there by herself; the
-// glacier's navigation machine opens the island window and «Volar», with the flight programmed on the sheet («Por
-// reto»), flies her in sight to the launch cap; there the Mapa's «Ir» takes her to the Electron's slab over its cloud
+// teleport: the journey bar with «Parar»); a task on another island (the launch, on the crew pad's cloud) flies her
+// there by herself; the Mapa flies her back to the campus's helipad, whose navigation machine opens the island window
+// and «Volar», with the flight programmed on the sheet («Por reto»), flies her in sight to the launch cap; there the Mapa's «Ir» takes her to the Electron's slab over its cloud
 // (D74: no tree nor lift), from where she sees the Electron and the crew pad's Falcon 9 ~1,1 km away. Captures in
 // docs/screenshots/s3-<paso>-movil.png.
 import { mkdirSync } from "node:fs";
@@ -184,19 +184,26 @@ export async function s3Recorrido(j) {
   j.check("junto al puesto, el botón naranja del santuario 1: «Reto: <puesto>» (ui/interaction.ts)", /^Reto: /.test(act), act);
 
   // 4. A task on another island (D62: «se vuela entre todas»): «Ir» takes her there by herself, flying, with no
-  // stop at the navigation machine (before D62 she walked to it and a notice said to fly first, reglas §3.5).
+  // stop at the navigation machine (before D62 she walked to it and a notice said to fly first, reglas §3.5). The
+  // launch's task: the crew pad's tower, on its colossal cloud. (Post 6, the glacier's Il-76, is not used: from there
+  // the walk to the glacier's helipad goes into the sea since D74; see the PR of this change.)
   await j.tap(".switch-pad .ap-plus", "+ Tareas");
-  await j.tap(`.guide-window [data-go="${await goOf("s3-puesto-6")}"]`, "Ir: Vuelo parabólico (otra isla: el glaciar)");
+  await j.tap(`.guide-window [data-go="${await goOf("s3-lanzamiento")}"]`, "Ir: Lanzamiento (otra isla: la plataforma de tripulación)");
   const w2 = await track(j, (s) => s.mode === "libre", 330000, 3);
-  j.check("una tarea de otra isla (el glaciar) la lleva sola, volando, sin pasar por la máquina de navegación (D62)", w2.s.island === "glaciar" && w2.modes.includes("volando") && w2.ok, `${w2.s.island} · ${w2.s.near} · ${JSON.stringify(w2.modes)} · ${w2.worst.toFixed(1)} m/s`);
+  j.check("una tarea de otra isla (la plataforma de tripulación) la lleva sola, volando, sin pasar por la máquina de navegación (D62)", w2.s.island === "plataforma" && w2.s.near === "plataforma-acceso" && w2.modes.includes("volando") && w2.ok, `${w2.s.island} · ${w2.s.near} · ${JSON.stringify(w2.modes)} · ${w2.worst.toFixed(1)} m/s`);
 
-  // 5. The navigation machine of the glacier's helipad: the last metres with the move stick, Panel › «Abrir
-  // navegación», the island window, «Volar» to the launch cap.
-  j.check("andando llega a la máquina de navegación del glaciar", (await stickTo(j, "nav-glaciar")) === "nav-glaciar");
+  // 5. Back to the campus's helipad with the Mapa's «Ir» (she flies by herself), the last metres to its navigation
+  // machine with the move stick, Panel › «Abrir navegación», the island window, «Volar» to the launch cap.
+  await j.tap(".areas-btn", "Mapa");
+  await j.tap('.areas-window [data-pick="entrenamiento:helipuerto"]', "Helipuerto del campus en el mapa");
+  await j.tap('.areas-window [data-area="entrenamiento:helipuerto"]', "Ir: Helipuerto del campus");
+  const back = await track(j, (s) => s.mode === "libre", 330000, 3);
+  j.check("el Mapa la lleva volando sola de vuelta al helipuerto del campus", back.s.body.area?.startsWith("entrenamiento:helipuerto") && back.modes.includes("volando") && back.ok, `${back.s.body.area} · ${JSON.stringify(back.modes)} · ${back.worst.toFixed(1)} m/s`);
+  j.check("andando llega a la máquina de navegación del helipuerto", (await stickTo(j, "nav-entrenamiento")) === "nav-entrenamiento");
   await j.showPanel(".s3-ui .cm-acts [data-act='nav']");
   await j.tap('.s3-ui .cm-acts [data-act="nav"]', "Abrir navegación");
   const nav = await p.evaluate(() => [...document.querySelectorAll(".island-nav .mw-row")].map((r) => ({ id: r.dataset.row, go: !r.querySelector(".mw-go").disabled, sub: r.querySelector(".mw-pick small")?.textContent ?? "" })));
-  j.check("la ventana de navegación lista las siete islas (con la de las alturas); la suya «Aquí», sin vuelo", nav.length === 7 && nav.find((r) => r.id === "glaciar")?.go === false && nav.filter((r) => r.go).length === 6, JSON.stringify(nav));
+  j.check("la ventana de navegación lista las siete islas (con la de las alturas); la suya «Aquí», sin vuelo", nav.length === 7 && nav.find((r) => r.id === "entrenamiento")?.go === false && nav.filter((r) => r.go).length === 6, JSON.stringify(nav));
   j.check("cada vuelo dice el aparato y su tiempo", nav.filter((r) => r.go).every((r) => /(Helicóptero|Alfombra).*\d+ (s|min)/.test(r.sub)), JSON.stringify(nav.map((r) => r.sub)));
   await capture(j, "navegacion", "Santuario 3: la máquina de navegación");
   await j.tap('.island-nav .mw-pick[data-pick="lanzadera"]', "Lanzadera en la lista");

@@ -1031,3 +1031,36 @@ todos en 🟩.
   `putAt(8590, 0, 8290)`, `look(…hacia (8462, 8139)…, 0.12)` a las 18:30 con una abeja (su raíz); `setHour(23)` y volar a
   ~(8860, 800, 8660) mirando a (8709, 8826) (la mantis en su rama).
 - **Procesos:** ninguno corriendo (vite 5232 parado).
+
+## Relevo 2026-12-10 — T53 rotacion-areas (D45, D46, D47, PR #110)
+
+- **Rama / worktree:** `rotacion-areas` en `../codeship-rotacion-areas`, PR #110 hacia `integracion`, sin fusionar.
+- **Hecho:** D45: `data/areas-nave.ts` define las áreas de la rotación, por su id y el de la estación de su piso, con su
+  aforo: la sala de yoga (`entrenamiento:piso-4`, 9), el gimnasio (`piso-1`, 30), la calistenia (`piso-2`, 20), el aula
+  (25) y el comedor (30). En `application/rotacion.ts`, `INTEGRANTES_NAVE` reúne a los 17 maestros, las 11 de la isla y 4
+  abejas, en 4 grupos de 8. `areaDe` da (g+h+d) mod 4, `huecoDe` el hueco de cada uno en su área y `asientoDe` su sitio
+  en el comedor. `roster.ts` añade `whereAt(…, areaAt)` y `Whereabouts` `area`: las entrenadoras entrenan, y sin turno
+  van, a su área. `areas-aforo.test.ts` comprueba el aforo con las jornadas de todos. D46: `lugarDeMaestro`; la jornada
+  nueva de los maestros (`JORNADA_MAESTRO` con `area`); `sitio-aula.ts` `huecosEnArea`, `asientosEnComedor`,
+  `sitioEnArea`, `sitioEnComedor`, que buscan los sitios en los muebles del piso, con los sólidos filtrados para ir
+  deprisa. La abeja va a su área de 16 a 18 (`areaDeAbeja`). D47: `domain/carrera.ts` (58,5 / 18 / 72 m/s); la usan los
+  maestros a talla humana, la abeja pequeña, `s3-trainers.ts` (con `fig.run`) y la gente del 1 (`sanctuary-one.ts`, que
+  ahora sale en ≤ 4 s). Arreglo: `Maestros.paso` compartía el `dt` entre maestros.
+- **Para Berón:**
+  - La segunda sala de entrenar es la calistenia, porque no hay otro gimnasio en la nave; el gimnasio propio del 3
+    (`entrenamiento:gimnasio`) queda sin uso en la jornada.
+  - Los aforos del gimnasio y la calistenia son nuestros.
+  - En las ramas los maestros duermen y descansan con su forma humana a su tamaño: no se pasan a la forma de insecto
+    dentro de la nave (es cosa de la magia, T54).
+- **Pendiente:**
+  - La clase de elementales (`s3-clase.ts`) devuelve a sus personas volando a su velocidad, no a la carrera.
+  - Tras saltar el reloj, alguna sigue «prestada» un rato.
+  - Fuera de la montaña los maestros siguen yendo a su velocidad.
+  - PX-46 y PX-47: ver el comentario del PR (PX-47 se cambió y se volvió a correr).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/application/{rotacion,areas-aforo,sitio-aula,maestros,abeja-jornada}.test.ts
+  src/modules/aerial-sanctuary/domain/{carrera,roster}.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts`. En
+  vivo: `codeshipS3.setHour(14.5)` y el aula (`entrenamiento:aulas`), `setHour(11.5)` y el comedor, `setHour(8.5)` y
+  `entrenamiento:piso-1`; `codeshipS3.crowd.positions()` (claves `area:…`) y `biome.maestros.last` (`que`, la etiqueta
+  «le toca …»).
+- **Procesos:** ninguno corriendo (vite 5227 parado).
+

@@ -12,6 +12,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-10
 
+- **Rotación de las áreas, pisos humanos y a la carrera (T53, D45–D47)**: el yoga, el entreno y la clase ya no juntan a
+  todos: los integrantes de la nave (maestros, entrenadoras y abejas) van en 4 grupos y cada hora cada grupo está en un
+  área distinta (sala de yoga, gimnasio, calistenia, aula), con su aforo, que nunca se supera; los maestros comen,
+  entrenan, hacen yoga y dan clase en esos pisos a talla humana (en las ramas solo duermen y descansan); en el 1 y el 3
+  todos van a sus puestos corriendo a 58,5 m/s. [santuario3-puestos.md](docs/design/santuario3-puestos.md), PX-47, PX-51.
 - **El centro galáctico del santuario 3 (T50, D43, D48)**: Sagitario A\* en el centro de la nave (sombra, anillo de
   fotones como la imagen del EHT y disco de acreción) y el Sol y los 8 planetas en esferas de vidrio con las escenas de sus
   murales como estatuas pintadas (las historias de Jesús en el Sol): giran sobre sus polos reales (Venus y Urano al revés),

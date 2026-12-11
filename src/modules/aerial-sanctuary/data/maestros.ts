@@ -14,9 +14,9 @@ import { TALLA_HUMANA, type Proporcion } from "@modules/magia/domain/talla";
  * (fauna/data/morfologia/insecto-humano.ts) que enseña. Lo real: cada materia sale de lo que su especie hace de verdad
  * (con su fuente), las posturas de yoga (Iyengar 1966) y los muebles a la medida humana escalados a su estatura.
  *
- * Sin escuela propia desde D34 (T43; antes, una tarima en el centro del lago): viven en las ramas de los cedros (comen,
- * entrenan, hacen yoga, descansan y duermen en ellas; las sociales duermen en los nidos bajo sus horquillas:
- * plantas-nave.ts) y dan sus clases en el piso de clase del campus, a talla humana (application/sitio-aula.ts). La abeja
+ * Sin escuela propia desde D34 (T43; antes, una tarima en el centro del lago). D46 (T53): comen, entrenan, hacen yoga y dan
+ * clase en los pisos humanos de la nave, a talla humana (data/areas-nave.ts, application/sitio-aula.ts); en las ramas de
+ * los cedros solo duermen y descansan (las sociales duermen en los nidos bajo sus horquillas: plantas-nave.ts). La abeja
  * colosal ya no aprende de ellos: nace hechicera de nivel 3 (D34, T44: domain/abeja-miembro.ts).
  * Docs: docs/design/maestros-s3.md.
  */
@@ -64,33 +64,37 @@ export const MAESTROS: readonly MaestroDef[] = [
 /** El maestro de una lección del pulpo, si la da uno. */
 export const maestroDeLeccion = (leccion: string): MaestroDef | undefined => MAESTROS.find((m) => m.lecciones.includes(leccion));
 
-/** Lo que hace a cada hora. */
-export type QueHaceMaestro = "dormir" | "desayuno" | "entrenar" | "yoga" | "clase" | "comida" | "descanso" | "cena" | "puesto" | "libre";
+/** Lo que hace a cada hora («area»: la de la rotación, D45; «yoga», «entrenar» y «clase»: lo que hace en ella). */
+export type QueHaceMaestro = "dormir" | "desayuno" | "entrenar" | "yoga" | "clase" | "area" | "comida" | "descanso" | "cena" | "puesto" | "libre";
 
 /**
  * SU JORNADA (licencia: las horas son nuestras, sobre el día de la tripulación de la ISS: unas 8,5 h de sueño, ~2 h de
- * ejercicio y las comidas juntos; NASA, «Daily life aboard the ISS»). El yoga lo guía cada día uno, por turnos.
+ * ejercicio y las comidas juntos; NASA, «Daily life aboard the ISS»).
  * T21 (Berón 14:57, «son los encargados del sanctuary3… realizan jornadas»): sus horas de trabajo son las de la jornada
- * de los miembros (domain/roster.ts, la de las entrenadoras): entrenamiento 8–9 y 14–15, tareas 9–11, 12–14 y 15–16 y
- * comida 11–12. En las tareas cada uno va a su **puesto** del entrenamiento de astronauta si tiene turno en ese bloque
- * (data/encargados.ts); si no, prepara en el aula las lecciones del pulpo. De 16 a 18, la clase en el aula (con la abeja
- * hechicera, que enseña o escucha: D34) o, si le toca, los elementales sobre el mar a los recién llegados (D7: application/clase-elementales.ts).
- * D7 (Berón 2026-12-08: «en su tiempo libre salen a volar, explorar y jugar con los animales»): de 20 a 21:30, su tiempo
- * libre, fuera de la montaña, en su forma de insecto (`FORMA_HUMANA`).
+ * de los miembros (domain/roster.ts, la de las entrenadoras): tareas 9–11, 12–14 y 15–16 y comida 11–12. En las tareas
+ * cada uno va a su **puesto** del entrenamiento de astronauta si tiene turno en ese bloque (data/encargados.ts).
+ * D45 (Berón 2026-12-10: «en lugar de ser horas estáticas para todo el mundo se pueden juntar a la rotación de tareas, de
+ * modo que nunca se llenarían»): el yoga, el entreno y la clase ya no son a la vez para todos: en sus horas de **área**
+ * (7–9, 14–15, 18–19, y 16–18 si hoy no enseña los elementales) y en las de tareas sin turno, cada uno va al área que le
+ * da la rotación (application/rotacion.ts `areaDe`: la sala de yoga, el gimnasio, la calistenia o el aula), con su grupo.
+ * D46 («se supone que usan las mismas construcciones humanas; de hecho suelen pasar mayoritariamente en su forma
+ * humana»): comen y hacen todo eso en los pisos humanos (data/areas-nave.ts), a talla humana; las ramas, solo para
+ * dormir y descansar. De 16 a 18, si le toca, los elementales sobre el mar a los recién llegados (D7:
+ * application/clase-elementales.ts). D7 (Berón 2026-12-08: «en su tiempo libre salen a volar, explorar y jugar con los
+ * animales»): de 20 a 21:30, su tiempo libre, fuera de la montaña, en su forma de insecto (`FORMA_HUMANA`).
  */
 export const JORNADA_MAESTRO: readonly Tramo<QueHaceMaestro>[] = [
   { desde: 0, que: "dormir", label: "duerme en su rama del cedro" },
-  { desde: 6, que: "desayuno", label: "desayuna sentado en su rama" },
-  { desde: 7, que: "yoga", label: "yoga en su rama, todos a la vez" },
-  { desde: 8, que: "entrenar", label: "entrena en su rama: se agacha, se levanta y hace el guerrero" },
+  { desde: 6, que: "desayuno", label: "desayuna en el comedor, a talla humana" },
+  { desde: 7, que: "area", label: "en el área que le da la rotación (yoga, gimnasio, calistenia o aula), a talla humana" },
   { desde: 9, que: "puesto", label: "dirige su puesto del entrenamiento de astronauta" },
-  { desde: 11, que: "comida", label: "come sentado en su rama" },
+  { desde: 11, que: "comida", label: "come en el comedor, a talla humana" },
   { desde: 12, que: "puesto", label: "dirige su puesto del entrenamiento de astronauta" },
-  { desde: 14, que: "entrenar", label: "entrena en su rama: se agacha, se levanta y hace el guerrero" },
+  { desde: 14, que: "area", label: "en el área que le da la rotación (yoga, gimnasio, calistenia o aula), a talla humana" },
   { desde: 15, que: "puesto", label: "dirige su puesto del entrenamiento de astronauta" },
-  { desde: 16, que: "clase", label: "en el aula (el piso de clase), a talla humana, prepara las lecciones del pulpo" },
-  { desde: 18, que: "yoga", label: "yoga de la tarde en su rama" },
-  { desde: 19, que: "cena", label: "cena sentado en su rama" },
+  { desde: 16, que: "clase", label: "si le toca, enseña los elementales sobre el mar; si no, en el área que le da la rotación (el aula, entre otras)" },
+  { desde: 18, que: "area", label: "en el área que le da la rotación (yoga, gimnasio, calistenia o aula), a talla humana" },
+  { desde: 19, que: "cena", label: "cena en el comedor, a talla humana" },
   { desde: 20, que: "libre", label: "tiempo libre fuera de la montaña" },
   { desde: 21.5, que: "descanso", label: "descansa sentado en su rama" },
   { desde: 22, que: "dormir", label: "duerme en su rama del cedro" },
@@ -150,8 +154,8 @@ export interface Puesto {
 
 /**
  * LOS MAESTROS EN LA NAVE (D34, T43; Berón 2026-12-09: «no recuerdo haber pedido que den clases en una tarima de la isla;
- * se supone que ya tenemos un piso de clase»): sin escuela propia. Viven en las ramas de los cedros (comen, entrenan y
- * hacen yoga en su rama, a su tamaño) y dan clase en el piso de clase a talla humana (application/sitio-aula.ts).
+ * se supone que ya tenemos un piso de clase»): sin escuela propia. Duermen y descansan en las ramas de los cedros, a su
+ * tamaño; lo demás lo hacen en los pisos humanos a talla humana (D46, T53: application/sitio-aula.ts).
  */
 export interface MaestrosPlan {
   readonly puestos: readonly Puesto[];

@@ -3,7 +3,7 @@ import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { PUPA_AREA, pupaOfArea, rodeoPanal, suenoEnPanal, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { advanceBee, beeLanded, nextBeeEggIn } from "@modules/aerial-sanctuary/domain/abeja";
 import { HECHIZOS_ABEJA, NIVEL_ABEJA, TALLA_ABEJA_HUMANA, etapaAbeja, troncoDeReposo, vivaAbeja, type AbejaMiembro } from "@modules/aerial-sanctuary/domain/abeja-miembro";
-import { JornadaAbeja, aulaDeAbeja, sitioAbejaEnPuesto, type EstadoAbeja } from "@modules/aerial-sanctuary/application/abeja-jornada";
+import { JornadaAbeja, areaDeAbeja, sitioAbejaEnPuesto, type EstadoAbeja } from "@modules/aerial-sanctuary/application/abeja-jornada";
 import { diaDelReloj } from "@modules/aerial-sanctuary/application/rotacion";
 import type { SitioPuesto } from "@modules/aerial-sanctuary/application/maestros";
 import { sitioDePuesto } from "@modules/aerial-sanctuary/application/sitio-puesto";
@@ -91,7 +91,7 @@ export class S3Abeja {
       bocas: L.hollow.gates.map((g) => g.in),
       posts,
       puesto,
-      aula: (n) => aulaDeAbeja(L, n),
+      area: (n, a) => areaDeAbeja(L, n, a),
       rodeo: (a, b) => rodeoPanal(P.panal, a, b, 0.6 * largo),
     });
     this.vivas = new AbejasVivas();

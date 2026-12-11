@@ -26,7 +26,7 @@ import { CENSUS_BOARD } from "@modules/aerial-sanctuary/data/campus-fixtures";
 import { PUPA_AREA, pupaOfArea, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { maestrosPlan } from "@modules/aerial-sanctuary/data/maestros";
 import { perchasDe } from "@modules/aerial-sanctuary/application/maestros";
-import { sitiosEnAula } from "@modules/aerial-sanctuary/application/sitio-aula";
+import { sitioEnArea, sitioEnComedor } from "@modules/aerial-sanctuary/application/sitio-aula";
 import { diaDelReloj } from "@modules/aerial-sanctuary/application/rotacion";
 import { S3Maestros } from "./adapters/three/s3-maestros";
 
@@ -90,12 +90,13 @@ export class S3Biome {
     scene.add(this.view.root);
     // The bee's comb: built into the hollow with the campus (data/montana.ts); read here from its area.
     this.pupaAt = pupaOfArea(L.areas.find((a) => a.id === PUPA_AREA)!);
-    // The maestros, resting on the colossal trees' branches; their classes in the class floor (D34: application/
-    // sitio-aula.ts); out of the mountain (D7), with the islands. (The bee learns nothing from them: D34, T44.)
+    // The maestros, sleeping on the colossal trees' branches; they eat, train, do yoga and give class in the human
+    // floors, at human size, each hour in the area the rotation gives them (D45, D46, T53: application/sitio-aula.ts);
+    // out of the mountain (D7), with the islands. (The bee learns nothing from them: D34, T44.)
     const plan = maestrosPlan();
     this.maestros = new S3Maestros(hall, ui, plan, perchasDe(plan), scene);
-    let aula: ReturnType<typeof sitiosEnAula> | undefined;
-    this.maestros.vida.aulaEn = (id) => (aula ??= sitiosEnAula(L, plan.puestos.map((p) => p.def.id))).get(id);
+    this.maestros.vida.areaEn = (id, a) => sitioEnArea(L, id, a);
+    this.maestros.vida.comedorEn = (id) => sitioEnComedor(L, id);
     this.points = [];
     const p = L.graph.points.find((q) => q.id === "bioma:estacion:censo")!;
     this.board = { x: p.x, y: p.y, z: p.z };

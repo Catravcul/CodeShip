@@ -162,7 +162,10 @@ export async function s3Iniciacion(j) {
   // 3. Post 1: the tribunal (Karen).
   await goPost(j, 1, "Llegada y selección");
   const card1 = (await j.texts(".s3-ui .cab-machine:not(.hidden) .cm-who"))[0] ?? "";
-  j.check("la tarjeta del puesto 1 dice quién da el reto: Karen, de turno", /Karen, de turno/.test(card1) && !/camino/.test(card1), card1);
+  // Karen on day 0; the posts rotate every day (D1), and the jump to 9:12 may be the next day's on a slow runner.
+  const de1 = await p.evaluate(() => window.codeshipS3.trainerOf(1) ?? "");
+  const nombre1 = de1.charAt(0).toUpperCase() + de1.slice(1);
+  j.check(`la tarjeta del puesto 1 dice quién da el reto: ${nombre1 || "Karen"}, de turno`, !!de1 && new RegExp(`${nombre1}, de turno`).test(card1) && !/camino/.test(card1), `${card1} (${de1})`);
   await capture(j, "tribunal", "Puesto 1: la tarjeta del tribunal");
   // «Paso a paso»: each block placed right is acted at once.
   await j.tap('.s3-ui .cab-machine:not(.hidden) [data-act="reto"]', "Empezar el reto: Selección");

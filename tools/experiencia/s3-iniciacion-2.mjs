@@ -265,11 +265,18 @@ export async function s3Iniciacion2(j) {
   const c6 = await doPost(j, 6, "Puesto 6, vuelo parabólico", "parabolico", w6.nombre, []);
   j.check("el Il-76MDK despega, sube a 6000 m, entra a 2 g, flota en ingravidez y aterriza, con ella dentro", ["despegue", "subida", "ingravidez", "salida", "aterrizaje"].every((f) => c6.phases.has(f)) && c6.maxPlaneY >= 5800 && Math.max(...c6.herYs) >= 5800 && c6.reads.has("2,0 g") && c6.reads.has("0,0 g"), JSON.stringify({ phases: [...c6.phases], maxPlaneY: c6.maxPlaneY, herMaxY: Math.max(...c6.herYs), reads: [...c6.reads] }));
 
-  // 4. Lunch: nobody on shift at post 6; the card says when the next shift starts. A trainer sets off early.
+  // 4. Lunch: nobody on shift at post 6; the card says when the next shift starts. A trainer sets off early (at most a
+  // quarter of an hour from her post) and, D47 (T53, Berón 2026-12-10: «deben correr a sus puestos de trabajo a máxima
+  // velocidad»), runs: she is at the camp by 11.
   await p.evaluate(() => window.codeshipS3.setHour(10.75));
   await p.waitForTimeout(1500);
   const early = await p.evaluate((id) => ({ hour: window.codeshipS3.hour, ella: window.codeshipS3.crowd.positions().find((c) => c.id === id) }), w6.persona);
-  j.check(`antes de las 11 ${w6.nombre} ya sale hacia el campamento para comer a su hora (no anda más deprisa)`, early.hour < 11 && early.ella?.key === "cruce", JSON.stringify(early));
+  let llega = early;
+  for (let k = 0; k < 120 && !(llega.ella?.key === "cruce" && llega.ella.there); k++) {
+    await p.waitForTimeout(250);
+    llega = await p.evaluate((id) => ({ hour: window.codeshipS3.hour, ella: window.codeshipS3.crowd.positions().find((c) => c.id === id) }), w6.persona);
+  }
+  j.check(`antes de las 11 ${w6.nombre} ya sale hacia el campamento para comer y llega corriendo a su hora`, early.hour < 11 && early.ella?.key === "cruce" && !!llega.ella?.there && llega.hour < 11.02, JSON.stringify({ early, llega }));
   await p.evaluate(() => window.codeshipS3.setHour(11.3));
   await j.showPanel(".s3-ui .cm-why");
   const lunch = await p.evaluate(() => ({ who: window.codeshipS3.trainerOf(6) ?? null, card: document.querySelector(".s3-ui .cab-machine:not(.hidden) .cm-why")?.textContent ?? "", off: !!document.querySelector('.s3-ui .cab-machine:not(.hidden) [data-act="reto"][disabled]') }));

@@ -29,15 +29,32 @@ export interface Shift {
   readonly mediodia?: number;
 }
 
-/** Where a trainer is at hour `h`: at a post, at the gym (training), or at the crossroads (lunch, free time). */
-export type Whereabouts = { readonly kind: "puesto"; readonly post: number } | { readonly kind: "gimnasio" } | { readonly kind: "cruce" };
+/**
+ * Where a trainer is at hour `h`: at a post, training (at the gym, or since D45 in the area the rotation gives her that
+ * hour: application/rotacion.ts `areaDe`; also in a block of tasks with no shift), or at the crossroads (lunch, free
+ * time: the campus restaurant).
+ */
+export type Whereabouts = { readonly kind: "puesto"; readonly post: number } | { readonly kind: "gimnasio" } | { readonly kind: "area"; readonly area: string } | { readonly kind: "cruce" };
 
-export function whereAt(shift: Shift, h: number): Whereabouts {
+/**
+ * D45 (Berón 2026-12-10: «en lugar de ser horas estáticas para todo el mundo se pueden juntar a la rotación de tareas»):
+ * her training area at hour `h`, if she is in the rotation (the island's trainers); without it, the gym (the glacier's
+ * camp).
+ */
+export type AreaAt = (h: number) => string | undefined;
+
+export function whereAt(shift: Shift, h: number, areaAt?: AreaAt): Whereabouts {
   const part = dayPart(h);
-  if (part === "entrenamiento") return { kind: "gimnasio" };
+  if (part === "entrenamiento") {
+    const area = areaAt?.(h);
+    return area ? { kind: "area", area } : { kind: "gimnasio" };
+  }
   const block = taskBlock(h);
   const post = block && shift[block];
-  return post ? { kind: "puesto", post } : { kind: "cruce" };
+  if (post) return { kind: "puesto", post };
+  // D45: in a block of tasks with no shift, she joins the rotation (her area that hour), like the maestros.
+  const area = block ? areaAt?.(h) : undefined;
+  return area ? { kind: "area", area } : { kind: "cruce" };
 }
 
 /** Who gives post `post`'s challenge at hour `h`: the trainer on shift there, if any (else the post pauses). */
@@ -78,15 +95,15 @@ export function nextShift<T extends { readonly id: string; readonly shift: Shift
  * leaves a post shift at most `POST_LEAVE_EARLY_H` early. She never
  * walks faster: the walks are measured on the paths at walking pace on the board clock.
  */
-export function leaveFor(shift: Shift, h: number, at: Whereabouts | undefined, walkH: (to: Whereabouts, from?: Whereabouts) => number): Whereabouts {
-  const now = whereAt(shift, h);
+export function leaveFor(shift: Shift, h: number, at: Whereabouts | undefined, walkH: (to: Whereabouts, from?: Whereabouts) => number, areaAt?: AreaAt): Whereabouts {
+  const now = whereAt(shift, h, areaAt);
   const t1 = nextChange(h);
-  const next = whereAt(shift, t1 + 1e-6);
+  const next = whereAt(shift, t1 + 1e-6, areaAt);
   if (same(next, now)) return now;
   if (at && same(at, next)) return next;
   if (next.kind !== "puesto") {
     const t2 = nextChange(t1 + 1e-6);
-    const after = whereAt(shift, t2 + 1e-6);
+    const after = whereAt(shift, t2 + 1e-6, areaAt);
     if (after.kind === "puesto" && h + walkH(next) + walkH(after, next) > t2) {
       if (at && same(at, after)) return after;
       return t2 - h <= walkH(after) ? after : now;
@@ -100,7 +117,7 @@ export function leaveFor(shift: Shift, h: number, at: Whereabouts | undefined, w
 /** How early (board hours) she may leave a post shift for lunch, training or free time. */
 export const POST_LEAVE_EARLY_H = 0.25;
 
-const same = (a: Whereabouts, b: Whereabouts) => a.kind === b.kind && (a.kind !== "puesto" || (b.kind === "puesto" && a.post === b.post));
+const same = (a: Whereabouts, b: Whereabouts) => a.kind === b.kind && (a.kind !== "puesto" || (b.kind === "puesto" && a.post === b.post)) && (a.kind !== "area" || (b.kind === "area" && a.area === b.area));
 
 /** The board hour from the board days played: a new game starts at 9:00, when the first block of tasks begins. */
 export const START_HOUR = 9;

@@ -78,9 +78,11 @@ insecto a colosal, con tamaños del juego:
 | Colosal | 28 m | la mantis de la nave, 7 cm ×400: el mayor insecto de la nave |
 
 Sigue siendo **de estado** (T54): la talla elegida dura hasta que elige «Humana»; el botón dice «✓ Gigante» mientras dura.
-Solo cambia de talla **de pie en un sitio abierto**: no en un área humana (una sala, el piso del entrenamiento), bajo un
-sólido o un piso a menos de su nueva altura, en el agua ni volando; si crecida entra en un sitio así, **su hechizo la
-devuelve sola a su tamaño** («para entrar en el área humana»), como a los insectos, y el hechizo se cancela. Desde T56
+**Sin restricciones** (Berón, 2026-12-11: «ningún hechizo debe tener restricciones, en un futuro podríamos establecer
+alguna pero de momento no está contemplado»): cambia de talla en cualquier sitio, volando, en el agua o en un área
+humana, y nada la devuelve sola a su tamaño (antes solo de pie en un sitio abierto, y se encogía sola al entrar en un
+área humana; `GrimorioEntorno.estrecho` queda para cuando se quiera algún límite). Lo único que impide lanzar es lo
+del propio grimorio (no conocerlo, enfriándose, sin energía) y estar en un reto o un duelo. Desde T56
 su figura crece y encoge **desde los pies** (antes desde la pelvis: pequeña flotaba y grande se hundía) y la cámara baja
 con ella. Por ahora cambia su figura, su vista y la cámara; su paso y sus choques siguen siendo los suyos
 (`src/grimorio-jugadora.ts` `elegirTalla`). `lanzar("talla")` sin elegir (una tecla, una prueba) toma «Gigante».

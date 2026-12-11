@@ -869,7 +869,7 @@ export function embryoBox(): Solid {
 function aquarium(b: Built): void {
   const G = GLOBE;
   for (const l of G.layers) layerBoxes(l).forEach((q, n) => b.waters.push({ id: `${AQUARIUM_AREA}-${l.y0}-${n}`, ...q, yBottom: l.y0, yTop: l.y1, area: AQUARIUM_AREA }));
-  b.areas.push({ id: AQUARIUM_AREA, label: "El globo de agua", desc: `Una masa de agua que nace del mar entre los casquetes, se estrecha en su boquilla y se abre en una esfera de ${Math.round(2 * G.radio)} m de ancho: en ella descansa la cabeza la anaconda (el pulpo gigante se mudó al santuario 2: D66)`, x: G.x, y: G.centroY, z: G.z, detail: "completo" });
+  b.areas.push({ id: AQUARIUM_AREA, label: "El globo de agua", desc: `Una masa de agua que nace del mar entre los casquetes, se estrecha en su boquilla y se abre en una esfera de ${Math.round(2 * G.radio)} m de ancho: en su centro crece el embrión del cerdo gigante en su bolsa, fase a fase, hasta que nace y baja nadando al mar (D80); cuando no hay bolsa, descansa en ella la cabeza la anaconda (el pulpo gigante se mudó al santuario 2: D66)`, x: G.x, y: G.centroY, z: G.z, detail: "completo" });
 }
 
 /** The dolphins' pods by the inner shores (site.ts DELFINES): at the surface, wandering their stretch of shore. */

@@ -7,10 +7,9 @@ import { WORLD_SCALE } from "@core/scale";
 import { moveJoystick } from "@core/realism";
 // T63 (D66–D67): the octopus left sanctuary 1 for sanctuary 2 (its code stays, unhooked: domain/pulpo*.ts, s1-pulpo*.ts);
 // in its place, the giant pig of the oak wood and its hens (docs/design/cerdo-gigante.md).
-import { advance as advanceCerdo, LIFE as CERDO_LIFE, nextIn as nextCerdoIn, RECIEN_NACIDO_M, stageAt as cerdoStage } from "@modules/sanctuary-one/domain/cerdo";
+import { advance as advanceCerdo, cerdoAt, LIFE as CERDO_LIFE, nextIn as nextCerdoIn, RECIEN_NACIDO_M, stageAt as cerdoStage } from "@modules/sanctuary-one/domain/cerdo";
 import { aprender, etapa, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
-import { BOSQUE_AREA, NIDO } from "@modules/sanctuary-one/data/bosque-cerdo";
 import { CerdoVivos } from "./adapters/three/s1-cerdo";
 import { AnacondaVista } from "./adapters/three/s1-anaconda";
 import { tramoAnaconda } from "@modules/sanctuary-one/domain/anaconda";
@@ -26,7 +25,9 @@ import { blocked, placeAt, waterAt, type Body, type Floor } from "@modules/aeria
 import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
 import { S1_DAY_REAL_S, S1_START_HOUR, activityAt, along, drift, flightSpeed, hash01, route, shuttle, wanderAt, type Activity, type Route } from "@modules/sanctuary-one/domain/motion";
 import { Wildlife } from "@modules/sanctuary-one/application/wildlife";
-import { staffPlaces, wayBetween, type Place } from "@modules/sanctuary-one/data/jornada";
+import { maestroPlaces, staffPlaces, wayBetween, type Place } from "@modules/sanctuary-one/data/jornada";
+import { MAESTROS_S1, pradoDe, type MaestroS1 } from "@modules/sanctuary-one/data/maestros";
+import { MaestroAnimal, vestirAnimal } from "./adapters/three/s1-maestros";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import { buildS1Scene } from "./adapters/three/s1-models";
 import { doneLoading } from "./ui/loading-screen";
@@ -179,6 +180,8 @@ interface Person {
   role?: { x: number; y: number; z: number; yaw: number; motion: string };
   /** Dressed for the current block of the day. */
   dressed?: boolean;
+  /** D81: a master of sanctuary 1 (data/maestros.ts): its data and its animal form. */
+  maestro?: { readonly m: MaestroS1; readonly animal: MaestroAnimal };
 }
 
 /**
@@ -228,6 +231,42 @@ for (const i of L.instances) {
   const p: Person = { f, g, sign: s, plan, act, at: plan[act], s: 0, stride: 0, wait: 0, carpet, name: i.name };
   settle(p);
   people.push(p);
+}
+/**
+ * D81: the masters of sanctuary 1 (data/maestros.ts, docs/design/maestros-s1.md): one of each exploited species, with
+ * the staff's jornada in their human form (s1-maestros.ts: the staff's figure with their species' head and tail) and,
+ * asleep and in their free time, giant in their animal form on their meadow of the land island.
+ */
+maestroPlaces(L, MAESTROS_S1, pradoDe).forEach((plan, i) => {
+  const m = MAESTROS_S1[i]!;
+  const f = new CubeFigure(m.humana.piel, m.humana.ropa, m.humana.piel);
+  f.dress({ hairStyle: "rapado", hair: m.humana.piel, skin: m.humana.piel, eyes: 0x1a120c, beard: "ninguna", build: 0.15, top: m.humana.ropa, pants: m.humana.pantalon, shoes: 0x2a2420, jaw: 0.8 });
+  vestirAnimal(f, m.id);
+  const g = new THREE.Group();
+  g.scale.setScalar(m.humana.altura / FIGURE_HEIGHT_M);
+  g.add(f.root);
+  scene.add(g);
+  const sign = textSign(m.nombre);
+  sign.scale.multiplyScalar(0.5);
+  scene.add(sign);
+  const act = activityAt(hour);
+  const carpet = carpetMesh(RUGS[(people.length + i) % RUGS.length]!);
+  g.add(carpet);
+  const animal = new MaestroAnimal(m, scene, f.root);
+  const p: Person = { f, g, sign, plan, act, at: plan[act], s: 0, stride: 0, wait: 0, carpet, name: m.nombre, maestro: { m, animal } };
+  settle(p);
+  people.push(p);
+});
+/** D81: each master's form: the animal one, giant, at its meadow (asleep or free); the human one elsewhere and on the way. */
+function formaMaestro(p: Person, dt: number, i: number): void {
+  const mm = p.maestro;
+  if (!mm) return;
+  const fuera = !p.way && p.wait <= 0 && (p.act === "dormir" || p.act === "libre") && !p.role;
+  mm.animal.tomar(fuera ? "animal" : "humana");
+  const t = workClock + i * 1.7;
+  const accion = p.act === "dormir" ? "dormir" : Math.floor(t / 6) % 2 ? "comer" : "calma";
+  mm.animal.update(dt, t, p.g.position, p.g.rotation.y, accion);
+  if (p.sign) p.sign.position.y = p.g.position.y + (fuera ? mm.animal.largoM * 0.75 : 2.1);
 }
 
 /** What each solved step of a challenge looks like (the ships' «Pasos visibles», chores/application/step-visuals.ts). */
@@ -332,6 +371,7 @@ function movePeople(dt: number): void {
     }
     p.f.update(dt);
   });
+  people.forEach((p, i) => formaMaestro(p, dt, i));
 }
 
 // The animals: the wandering ones walk their territories (domain/motion.ts wanderAt), all move their jointed
@@ -913,6 +953,42 @@ const pigs = new CerdoVivos(world.root);
  */
 const anacondaVista = new AnacondaVista(world.root);
 anacondaPisos = (x, z) => anacondaVista.pisos(x, z);
+/** D81: the master she is near (in human form, 4 m; in its animal form, its length), if any. */
+function maestroCerca(): Person | undefined {
+  let best: Person | undefined;
+  let bd = Infinity;
+  for (const p of people) {
+    if (!p.maestro || !p.g.visible) continue;
+    const r = p.maestro.animal.forma === "animal" ? p.maestro.animal.largoM * 0.8 : 4;
+    const d = Math.hypot(p.g.position.x - body.x, p.g.position.y - body.y, p.g.position.z - body.z);
+    if (d < r && d < bd) (best = p), (bd = d);
+  }
+  return best;
+}
+function maestroLine(): string {
+  const p = maestroCerca();
+  if (!p?.maestro) return "";
+  const m = p.maestro.m;
+  const h = hechizoQueEnsena(m.id);
+  return ` · ${m.nombre}, maestra del santuario (${p.maestro.animal.forma === "animal" ? "en su forma de animal" : "en forma humana"}): ${m.materia}${h ? `; enseña «${h.nombre}»` : ""}`;
+}
+/** D81: near a master: learn its spell; once known, hear its story (what we take from its species, and its life). */
+function maestroAqui(): { label: string; run: () => void } | undefined {
+  const p = maestroCerca();
+  if (!p?.maestro || p.act === "dormir") return undefined;
+  const m = p.maestro.m;
+  const h = hechizoQueEnsena(m.id);
+  if (h && !grimorio.g.conoce(h.id))
+    return {
+      label: `Aprender «${h.nombre}» de ${m.el}`,
+      run: () => {
+        if (!grimorio.aprender(h.id)) return;
+        GamePad.refreshGrimorio();
+        say(`${m.nombre} te enseña «${h.nombre}»: ${h.efecto}`, 8);
+      },
+    };
+  return { label: `Escuchar a ${m.el}`, run: () => say(`${m.nombre}: «De los míos, ${m.explotacion.texto}. ${m.vida[0]!.toUpperCase()}${m.vida.slice(1)}. Aquí vivo mi vida y enseño ${m.materia}»`, 14) };
+}
 /** The pig she is near (within its length and a bit), if any. */
 function cerdoCerca(): { p: CerdoMiembro; d: number } | undefined {
   let best: { p: CerdoMiembro; d: number } | undefined;
@@ -1040,7 +1116,7 @@ function updateAtHand(dt: number): void {
   const war = t || st || challenge || picker.isOpen ? undefined : crownPlay.offer(body);
   // Near a powerful one that would play or be cared for, that comes before its own challenges (s1-poderosos.ts).
   const pod = challenge || picker.isOpen ? undefined : poderosos.offer(body, iniciada(INICIACION, iniciacion));
-  const ini = challenge || picker.isOpen ? undefined : (iniciacionAqui() ?? (pod?.fuerte ? pod : t || st ? undefined : (cerdoAqui() ?? pod)));
+  const ini = challenge || picker.isOpen ? undefined : (iniciacionAqui() ?? (pod?.fuerte ? pod : t || st ? undefined : (cerdoAqui() ?? maestroAqui() ?? pod)));
   if (t?.i === atHand?.i && (t === undefined) === (atHand === undefined) && st === station && war?.label === warLabel && ini?.label === iniLabel) return;
   atHand = t;
   warLabel = war?.label;
@@ -1680,8 +1756,8 @@ function waterView(): void {
 let last = performance.now();
 let loaded = false;
 /**
- * T66 (D72), for the pig since T63: its birth as a camera cinematic: the camera follows the piglet as the sac breaks, it
- * stands and walks out of the nest, then the newborn member; «Saltar» lets it out at once.
+ * T66 (D72), for the pig since T63: its birth as a camera cinematic: the camera follows the piglet as the sac breaks in
+ * the water globe (D80), it swims down the nozzle to the sea, then the newborn member swimming ashore; «Saltar» lets it out at once.
  */
 const cineFoco = new THREE.Vector3();
 function cineCerdo(): void {
@@ -1760,15 +1836,17 @@ function frame(now: number): void {
   if (cerdoBefore < CERDO_LIFE.gone && CERDO.k >= CERDO_LIFE.gone) {
     const n = cerdos.length + 1;
     cerdos = [...cerdos, { n, nacido: day + hour / 24, lecciones: [] }];
-    say(`Ha nacido el cerdo gigante n.º ${n}: ha salido andando de su nido del robledal. Es un bebé: enséñale a hablar, a dibujar y a usar su hocico`, 12);
+    say(`Ha nacido el cerdo gigante n.º ${n}: ha bajado nadando del globo de agua y va a su robledal. Es un bebé: enséñale a hablar, a dibujar y a usar su hocico`, 12);
   }
   const vivos = cerdos.filter((q) => vivo(q, day + hour / 24));
   pigs.update(dt, performance.now() / 1000, CERDO.k, vivos, hour, day + hour / 24, camera, teaching);
-  anacondaVista.update(dt, performance.now() / 1000, hour, [], false);
+  // D80: while the pig's sac is in the globe (and its piglet swimming out) she keeps her head out of it.
+  anacondaVista.update(dt, performance.now() / 1000, hour, [], CERDO.k < CERDO_LIFE.gone);
   // In the wood, the embryo's stage (domain/cerdo.ts).
   const wait = nextCerdoIn(CERDO.k, Number(settings.value.cerdoMinutes));
-  const enBosque = body.area === BOSQUE_AREA || Math.hypot(body.x - NIDO.x, body.z - NIDO.z) < NIDO.r + 60;
-  const egg = (enBosque ? ` · ${wait !== undefined ? `Nido vacío: la siguiente gestación en ${Math.ceil(wait / 60)} min` : `${CERDO.k < 1 ? "Embrión de cerdo" : "Lechón"}: ${cerdoStage(CERDO.k).label}`}` : "") + anacondaLine() + cerdoLine() + crownPlay.frame(dt, body);
+  // D80: the sac is in the water globe; its line shows by the globe (in it, or anywhere near it).
+  const enGlobo = body.area === AQUARIUM_AREA || Math.hypot(body.x - GLOBE.x, body.z - GLOBE.z) < GLOBE.radio + 40;
+  const egg = (enGlobo ? ` · ${wait !== undefined ? `Globo sin bolsa: la siguiente gestación del cerdo en ${Math.ceil(wait / 60)} min` : `${CERDO.k < 1 ? `Embrión de cerdo, día ${Math.floor(cerdoAt(CERDO.k).dia)} de 114` : "Lechón"}: ${cerdoStage(CERDO.k).label}`}` : "") + anacondaLine() + cerdoLine() + maestroLine() + crownPlay.frame(dt, body);
   const where = `Santuario 1 · ${clock} · ${a ? (a.building && !a.label.includes(a.building) ? `${a.building} · ${a.label}` : a.label) : flying ? "Volando en alfombra" : body.motion === "agua" ? "En el agua" : "Hielo"}${egg}`;
   if (whereEl.textContent !== where) whereEl.textContent = where;
   // The sheet changes (HUD or panel view, a longer question): the stage follows the room it leaves.

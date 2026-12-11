@@ -116,6 +116,16 @@ const ci = (id: string, corto: string, antes: string, nombre: string, ensena: st
   op(id, corto, antes, nombre, ensena, 3, efecto, { tipo: "cuidar", que }, duelo, ESPECIE, NECESIDAD[que]);
 
 /**
+ * D81: las opciones que enseñan los maestros del santuario 1 (los animales explotados, sanctuary-one/data/maestros.ts):
+ * lo que su especie hace de verdad (su fuente, en `especie`), llevado al extremo. Sin un id de antes (son nuevas).
+ */
+const M1 = "un maestro del santuario 1 (sanctuary-one/data/maestros.ts)";
+const m1 = (id: string, corto: string, nombre: string, ensena: string, efecto: string, mundo: EfectoMundo, duelo: EfectoDuelo, especie: string): OpcionHechizo => {
+  const nota = mundo.tipo === "revelar" ? nRevelar(mundo) : mundo.tipo === "cuerpo" ? nCuerpo(mundo) : mundo.tipo === "cuidar" ? NECESIDAD[mundo.que as keyof typeof NECESIDAD] : "";
+  return { id, nombre, corto, efecto, nota, ensena, santuario: 1, inspiracion: `${CS}; ${M1}: ${especie}`, mundo, duelo };
+};
+
+/**
  * T56 (Berón 2026-12-11, D53: «parece que algunos hechizos comparten la misma base, como bigotes y eco… ambos son solo
  * para rastrear; es ideal tener el mínimo de hechizos; … que dicho hechizo tenga su selector de radio o filtro o lo
  * necesario para que la orca y la morsa tengan su opción específica, mientras una hechicera puede usar el hechizo en
@@ -146,6 +156,10 @@ export const RASTREAR: Hechizo = {
     rv("aullido", "Aullido", "aullido-de-la-manada", "Aullido de la manada", "lobos", 1, "reúne a su equipo desde lejos y lo mueve a la vez, como uno", revelar("personas", 500), "vinculo", "la manada se reúne aullando y caza coordinada (Mech & Boitani 2003)"),
     rv("olfato", "Olfato", "olfato-del-oso", "Olfato del oso", "oso-polar", 1, "huele lo que se esconde bajo la nieve y el hielo, aunque esté lejos", revelar("animales", 1000), "calma", "el oso polar huele el respiradero de una foca bajo la nieve a más de un kilómetro (Stirling 1988)"),
     rv("canto", "Canto", "canto-lejano", "Canto lejano", "ballena", 1, "habla con quien está muy lejos, a través del agua y del hielo", revelar("personas", 2000), "vinculo", "el canto de la jorobada se oye a decenas de kilómetros (Payne & McVay 1971)"),
+    m1("alarma", "Alarma", "Doble alarma", "gallina", "distingue el peligro que viene del cielo del que viene por tierra y lo marca", revelar("seres", 200), "presagio", "la gallina tiene una alarma para las rapaces y otra para los zorros (Evans, Evans y Marler 1993)"),
+    m1("caras", "Caras", "Mil caras", "oveja", "reconoce a cada integrante de lejos, aunque lo viera hace años", revelar("personas", 300), "vinculo", "la oveja recuerda 50 caras dos años (Kendrick et al. 2001)"),
+    m1("oido", "Oído", "Oído bajo la nieve", "zorro-artico", "oye a los animales escondidos bajo la nieve o la tierra", revelar("animales", 400), "presagio", "el zorro ártico oye a los lemmings bajo la nieve y salta sobre ellos"),
+    m1("sabueso", "Sabueso", "Nariz de sabueso", "beagle", "sigue el rastro de una persona hasta donde esté", revelar("personas", 800), "presagio", "el beagle, sabueso de jauría, sigue rastros con la nariz pegada al suelo"),
   ],
 };
 
@@ -169,6 +183,11 @@ export const IMPULSO: Hechizo = {
     cu("ninfa", "Ninfa", "chorro-de-ninfa", "Chorro de ninfa", "libelula", "nada y flota sin cansarse, y sale del agua", cuerpo(1, 2), "esquiva"),
     cu("cernirse", "Cernirse", "cernirse", "Cernirse", "sirfido", "se queda quieta flotando sin peso", cuerpo(1, 1.6), "esquiva"),
     cu("seda", "Seda", "hilo-de-seda", "Hilo de seda", "crisopa", "cose un traje a medida y lo cierra sin fugas", cuerpo(1, 1.5), "calma"),
+    m1("risco", "Risco", "Pezuña de risco", "cabra", "sube por las cuestas y las rocas como por un llano", cuerpo(1.6, 1), "esquiva", "la cabra trepa riscos casi verticales y sube a los árboles del argán"),
+    m1("remo", "Remo", "Remo palmeado", "pato", "nada empujando con los pies como con remos", cuerpo(1, 1.8), "esquiva", "el pato nada empujando con sus patas palmeadas"),
+    m1("carrera", "Carrera", "Carrera del pavo", "pavo", "corre muy deprisa un rato corto", cuerpo(1.8, 1, 15), "esquiva", "el pavo salvaje corre hasta 40 km/h"),
+    m1("brinco", "Brinco", "Brinco de alegría", "conejo", "salta y corre en zigzag, contenta", cuerpo(1.7, 1, 12), "esquiva", "el conejo da brincos girando en el aire (el «binky») y huye en zigzag"),
+    m1("buceo", "Buceo", "Buceo del visón", "vison", "bucea y nada deprisa", cuerpo(1, 2), "esquiva", "el visón bucea hasta 5 m para pescar (y en las granjas no tiene agua)"),
   ],
 };
 
@@ -190,6 +209,11 @@ export const CUIDAR: Hechizo = {
     ci("pelo", "Pelo", "pelo-de-abejorro", "Pelo de abejorro", "abejorro", "abriga y presuriza: el aire del cuerpo no se escapa", "calma", "escudo"),
     ci("uncion", "Unción", "uncion", "Unción", "carronero", "limpia y cuida, como en la enfermería", "calma", "aliento"),
     ci("fuerza", "Fuerza", "fuerza-de-escarabajo", "Fuerza de escarabajo", "pelotero", "el cuerpo aguanta su peso muchas veces multiplicado", "forma", "escudo"),
+    m1("amiga", "Amiga", "Mejor amiga", "vaca", "con una amiga al lado, el pulso y el miedo bajan", { tipo: "cuidar", que: "compania" }, "calma", "la vaca con su compañera preferida tiene menos estrés (McLennan 2013)"),
+    m1("empatia", "Empatía", "Empatía", "raton", "siente lo que siente quien está a tu lado", { tipo: "cuidar", que: "compania" }, "vinculo", "el ratón siente el dolor de su compañero (Langford et al. 2006)"),
+    m1("risa", "Risa", "Risa de rata", "rata", "una risa que calma y une", { tipo: "cuidar", que: "calma" }, "calma", "la rata ríe con las cosquillas (Panksepp y Burgdorf 2003)"),
+    m1("vitamina", "Vitamina", "Vitamina C", "cobaya", "el cuerpo recupera la forma con lo que come", { tipo: "cuidar", que: "forma" }, "aliento", "la cobaya, como nosotros, necesita vitamina C de la comida"),
+    m1("acicalar", "Acicalar", "Acicalarse", "macaco", "acicala y calma a quien está a tu lado", { tipo: "cuidar", que: "compania" }, "calma", "los macacos se acicalan horas para hacer amigos y calmarse (Dunbar 1991)"),
   ],
 };
 

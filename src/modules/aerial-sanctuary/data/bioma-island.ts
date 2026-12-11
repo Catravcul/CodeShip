@@ -7,6 +7,7 @@ import { altitudeOf, beltOf, heightAt, landRadius, walkableAt, type Belt, type M
 import { AIR_BIOME, BELT_ALTITUDES, SPECIES } from "./bioma";
 import { NEEDED as S1_DOOR, PASSAGE } from "@modules/sanctuary-one/data/paso";
 import { fact } from "./sources";
+import { CONOS_TOBA } from "./isla-galapagos";
 
 /**
  * THE AIR ISLAND (docs/design/bioma-s3.md): sanctuary 3's biome is the air and the heights (Berón, 2026-11-20), so its
@@ -79,6 +80,8 @@ const NATURAL: MountainDef = {
     baseAltitudeM: 2400,
     altitudePerM: 9,
     walkSlope: 0.66,
+    // D75 (T67): the tuff cones of a Galápagos island by the shore (data/isla-galapagos.ts).
+    conos: CONOS_TOBA,
 };
 
 /**

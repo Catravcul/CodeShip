@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BELTS, BIOME_ZONES, MOUNTAIN, beltAt } from "../data/bioma-island";
-import { altitudeOf, bankAt, beltOf, gorgeAt, heightAt, heightOfAltitude, keptClear, slopeAt, tempAtAltitude, walkableAt, type MountainDef } from "./mountain";
+import { altitudeOf, conoAt, bankAt, beltOf, gorgeAt, heightAt, heightOfAltitude, keptClear, slopeAt, tempAtAltitude, walkableAt, type MountainDef } from "./mountain";
 
 const M = MOUNTAIN.value;
 
@@ -84,3 +84,15 @@ describe("the mountain of the air island", () => {
   });
 });
 
+
+describe("D75 (T67): un cono de toba junto a la costa", () => {
+  const c = { x: 0, z: 0, r: 100, h: 40, crater: 20 };
+  it("su borde es lo más alto, su cráter hundido, y baja a cero en su pie", () => {
+    expect(conoAt(c, 35, 0)).toBeCloseTo(40, 6);
+    expect(conoAt(c, 0, 0)).toBeCloseTo(20, 6);
+    expect(conoAt(c, 70, 0)).toBeLessThan(40);
+    expect(conoAt(c, 70, 0)).toBeGreaterThan(0);
+    expect(conoAt(c, 100, 0)).toBe(0);
+    expect(conoAt(c, 0, 150)).toBe(0);
+  });
+});

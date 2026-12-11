@@ -11,8 +11,9 @@ import { S3_SOURCES as S } from "./sources";
 import { furnishHelipad, furnishRoom, type PlacedFixture, type WalkCheck } from "./fixtures";
 import { furnishCampus } from "./campus-fixtures";
 import { CAMPUS_ROOMS } from "./campus";
-import { buildHollow, HOLLOW, type EscenaPisos, type HollowPlan, type RoomSize } from "./montana";
-import { RING_NUBES_M } from "./pisos-nube";
+import { buildHollow, HOLLOW, type EntradaVuelo, type EscenaPisos, type HollowPlan, type RoomSize } from "./montana";
+import { NUBE_PISO, NUBE_PISTA, NUBES_ESTRUCTURAS, RING_NUBES_M, centroEstructura, centroPista, type NubeEstructuraId } from "./pisos-nube";
+import { cubierta, esquinaMasLejos } from "./pisos-esfera";
 import { BIOME_ISLAND, buildBiomeIsland, CORE_DEF, INNER_HALF } from "./bioma-island";
 
 /**
@@ -177,6 +178,27 @@ export interface S3Layout {
   readonly hollow: HollowPlan;
   /** Walks that must go through (each sub-room and platform is walkable: reglas.md §2.1). */
   readonly walkChecks: readonly WalkCheck[];
+  /**
+   * D74 (T67), the 3 only: what stood on the sea, each on its cloud round the summit (their clouds to draw), and the
+   * areas whose floor is the cloud's top (not drawn as a slab).
+   */
+  readonly nubes?: { readonly estructuras: readonly NubeEstructura[]; readonly sinLosa: readonly string[] };
+}
+
+/** A structure's cloud (D74, T67): its middle, its flat top and its round (`r`) or its rectangle (the runway's roll cloud), its depth. */
+export interface NubeEstructura {
+  readonly id: string;
+  readonly island: IslandId;
+  readonly label: string;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly r: number;
+  readonly rect?: Rect;
+  readonly grosor: number;
+  readonly colosal: boolean;
+  /** Its decks' areas: the cloud's top is their floor (not drawn). */
+  readonly decks: readonly string[];
 }
 
 // ── Small helpers ──
@@ -510,28 +532,13 @@ function buildTree(b: Builder, t: TreeSpec): { roofY: number; crownY?: number; s
   let crownY: number | undefined;
   if (t.crownRise) {
     crownY = rootHeight + t.crownRise;
-    const pad = `${t.id}:plataforma`;
-    const sl = CROWN.slab.value;
-    for (const r of subtractAll(around(o.x, o.z, sl.half), [around(o.x, o.z, sl.hole), around(cab.x, cab.z, CAB)])) b.floor(pad, crownY, r);
-    b.block("hormigon", { ...around(o.x, o.z, sl.half), y0: crownY - sl.thick, y1: crownY - 0.05 }, false);
-    // The crown's pillars from the roof, the deluge tank, the umbilical tower, the shield and the rocket on its table.
+    // The crown's pillars from the roof.
     const p = CROWN.pillars.value;
+    const sl = CROWN.slab.value;
     for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) b.block("hormigon", { ...around(o.x + sx * p.at, o.z + sz * p.at, p.size / 2), y0: rootHeight, y1: crownY - sl.thick });
-    const dt = CROWN.delugeTank.value;
-    b.block("deposito", { ...around(o.x + dt.x, o.z + dt.z, dt.w / 2), y0: crownY, y1: crownY + dt.h });
-    b.block("escudo", { ...R(o.x + sl.half, o.x + sl.half + 1.5, o.z - sl.half, o.z + sl.half), y0: crownY, y1: crownY + CROWN.shieldM.value });
-    b.block("cubeta", { ...R(o.x - sl.half, o.x + sl.half, o.z + sl.half - 0.5, o.z + sl.half), y0: crownY, y1: crownY + 1.5 });
-    b.block("cubeta", { ...R(o.x - sl.half, o.x - sl.half + 0.5, o.z - sl.half, o.z + sl.half), y0: crownY, y1: crownY + 1.5 });
-    b.block("torre-umbilical", { ...around(o.x + 4.5, o.z - 4.5, 1), y0: crownY, y1: crownY + CROWN.umbilicalM.value }, true);
-    b.block("cohete", { ...around(o.x, o.z, ELECTRON.diameterM.value / 2 + 0.1), y0: crownY, y1: crownY + ELECTRON.heightM.value + 1.2 }, false);
-    b.solids.push({ ...around(o.x, o.z, 2.2), y0: crownY - 0.1, y1: crownY + 20 });
-    b.props.push({ kind: "electron", x: o.x, y: crownY + 1.2, z: o.z, label: "Electron" });
-    b.props.push({ kind: "umbilical", x: o.x + 4.5, y: crownY, z: o.z - 4.5 });
-    b.props.push({ kind: "deflector", x: o.x, y: crownY, z: o.z });
-    const Lp = landing(crownY, "Plataforma de lanzamiento", pad);
-    const look = b.point(`${pad}:mirador`, o.x - 7, crownY, o.z + 6);
+    const look = buildCrownPad(b, t.island, t.id, o, crownY, cab);
+    const Lp = landing(crownY, "Plataforma de lanzamiento", `${t.id}:plataforma`);
     b.link(Lp, look);
-    b.area({ id: pad, island: t.island, label: "Plataforma de lanzamiento (corona)", desc: `La corona sobre el techo, con el Electron en su mesa: deflector, trinchera, diluvio, cubeta y escudo. Regla de altura de Cold Sanctuary (ficción): ningún pad real está en alto`, reality: "ficcion", centre: { x: o.x, y: crownY + 5, z: o.z }, half: { x: sl.half, y: 5, z: sl.half }, point: look });
   }
   b.lifts.push({ id: t.id, island: t.island, building: t.building, x: cab.x, z: cab.z, half: CAB, stops });
   // The lift: consecutive stops are linked (ridden, not walked).
@@ -541,10 +548,53 @@ function buildTree(b: Builder, t: TreeSpec): { roofY: number; crownY?: number; s
   return { roofY: rootHeight, crownY, shape: { building: t.building, rootHeight, waterTop, floors: floorsShape, tips: tipsShape, tubes, crownY } };
 }
 
+/**
+ * The launch pad (Cold Sanctuary's crown) at `crownY` round `o`: its slab with the flame hole, the deluge tank, the
+ * shield, the umbilical tower and the Electron on its table; its area and its lookout point (returned). On the launch
+ * tree's roof, open for its lift's shaft (`cab`); on the clouds (D74), on its cap, where the trunk was.
+ */
+function buildCrownPad(b: Builder, island: IslandId, id: string, o: { x: number; z: number }, crownY: number, cab?: { x: number; z: number }): string {
+  const pad = `${id}:plataforma`;
+  const sl = CROWN.slab.value;
+  for (const r of subtractAll(around(o.x, o.z, sl.half), [around(o.x, o.z, sl.hole), ...(cab ? [around(cab.x, cab.z, CAB)] : [])])) b.floor(pad, crownY, r);
+  b.block("hormigon", { ...around(o.x, o.z, sl.half), y0: crownY - sl.thick, y1: crownY - 0.05 }, false);
+  // The deluge tank, the umbilical tower, the shield and the rocket on its table.
+  const dt = CROWN.delugeTank.value;
+  b.block("deposito", { ...around(o.x + dt.x, o.z + dt.z, dt.w / 2), y0: crownY, y1: crownY + dt.h });
+  b.block("escudo", { ...R(o.x + sl.half, o.x + sl.half + 1.5, o.z - sl.half, o.z + sl.half), y0: crownY, y1: crownY + CROWN.shieldM.value });
+  b.block("cubeta", { ...R(o.x - sl.half, o.x + sl.half, o.z + sl.half - 0.5, o.z + sl.half), y0: crownY, y1: crownY + 1.5 });
+  b.block("cubeta", { ...R(o.x - sl.half, o.x - sl.half + 0.5, o.z - sl.half, o.z + sl.half), y0: crownY, y1: crownY + 1.5 });
+  b.block("torre-umbilical", { ...around(o.x + 4.5, o.z - 4.5, 1), y0: crownY, y1: crownY + CROWN.umbilicalM.value }, true);
+  b.block("cohete", { ...around(o.x, o.z, ELECTRON.diameterM.value / 2 + 0.1), y0: crownY, y1: crownY + ELECTRON.heightM.value + 1.2 }, false);
+  b.solids.push({ ...around(o.x, o.z, 2.2), y0: crownY - 0.1, y1: crownY + 20 });
+  b.props.push({ kind: "electron", x: o.x, y: crownY + 1.2, z: o.z, label: "Electron" });
+  b.props.push({ kind: "umbilical", x: o.x + 4.5, y: crownY, z: o.z - 4.5 });
+  b.props.push({ kind: "deflector", x: o.x, y: crownY, z: o.z });
+  const look = b.point(`${pad}:mirador`, o.x - 7, crownY, o.z + 6);
+  b.area({ id: pad, island, label: cab ? "Plataforma de lanzamiento (corona)" : "Plataforma de lanzamiento", desc: cab ? `La corona sobre el techo, con el Electron en su mesa: deflector, trinchera, diluvio, cubeta y escudo. Regla de altura de Cold Sanctuary (ficción): ningún pad real está en alto` : `La losa de lanzamiento en el casquete, donde estaba el tronco del árbol desmontado (D74), con el Electron en su mesa: deflector, trinchera, diluvio, cubeta y escudo. La nube la sube sobre la franja de las aves (ficción)`, reality: "ficcion", centre: { x: o.x, y: crownY + 5, z: o.z }, half: { x: sl.half, y: 5, z: sl.half }, point: look });
+  return look;
+}
+
+/**
+ * D74 (T67): a floor of a dismantled tree-building on its own cloud: no trunk, lift nor slab (the cloud's flat top is its
+ * floor), only what stood on it: its machine. Built at (o.x, 0, o.z), the floor's middle; its middle point (returned).
+ */
+function pisoEnNube(b: Builder, island: IslandId, area: string, building: string, name: string, desc: string, o: { x: number; z: number }, machine: Omit<MachineDef, "island" | "area" | "x" | "y" | "z" | "point">): string {
+  const FS = TREE.floorSize.value;
+  const rect = around(o.x, o.z, FS / 2);
+  b.floor(area, 0, rect);
+  const centre = b.point(`${area}:centro`, o.x, 0, o.z);
+  b.machine({ ...machine, island, area, x: o.x - 4, y: 0, z: o.z }, centre);
+  b.area({ id: area, island, label: `${name} (${building}, sobre su nube)`, desc: `${desc}. El edificio-árbol se desmontó (D74): este piso, el único con algo, está sobre su propia nube`, reality: "ficcion", centre: { x: o.x, y: 3, z: o.z }, half: { x: FS / 2, y: 3, z: FS / 2 }, point: centre });
+  return centre;
+}
+
 /** A cap of Cold Sanctuary: square deck on the sea, a parapet with a gap, a hole for the trunk. */
-function buildCap(b: Builder, island: IslandId, c: { x: number; z: number }, half: number, holeHalf: number, gapSide: "e" | "n"): void {
+function buildCap(b: Builder, island: IslandId, c: { x: number; z: number }, half: number, holeHalf: number, gapSide: "e" | "n", pretil = true): void {
   const area = `${island}:casquete`;
-  for (const r of subtract(around(c.x, c.z, half), around(c.x, c.z, holeHalf))) b.floor(area, 0, r);
+  for (const r of holeHalf > 0 ? subtract(around(c.x, c.z, half), around(c.x, c.z, holeHalf)) : [around(c.x, c.z, half)]) b.floor(area, 0, r);
+  // On a cloud (D74) no parapet: the cloud's edge stops her as an island's (montana.ts dropLimit).
+  if (!pretil) return;
   const H = SITE.parapetM.value;
   const sides = [
     { axis: "x" as const, at: c.z + half - 0.5, from: c.x - half, to: c.x + half, gap: gapSide === "n" },
@@ -923,6 +973,43 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   pads.push({ island: "entrenamiento", at: { x: heliC.x, y: hy, z: heliC.z }, crafts: ["helicoptero"] });
   furnishHelipad(b, "entrenamiento:helipuerto", heliC, hd, hy);
 
+  // ── D74 (T67): on the clouds (the 3), what stood on the sea goes, each on a cloud of its own, round the summit ──
+  const nubes = escena === "nubes";
+  const estructuras: NubeEstructura[] = [];
+  /** Where each island went (its offset), to carry its pads, its rect and its places with it. */
+  const off = new Map<IslandId, { dx: number; dy: number; dz: number }>();
+  const sh = (isl: IslandId, p: { x: number; z: number }) => ({ x: p.x + (off.get(isl)?.dx ?? 0), z: p.z + (off.get(isl)?.dz ?? 0) });
+  const shY = (isl: IslandId, y: number) => y + (off.get(isl)?.dy ?? 0);
+  const shR = (isl: IslandId, r: Rect): Rect => {
+    const o = off.get(isl);
+    return o ? { x0: r.x0 + o.dx, x1: r.x1 + o.dx, z0: r.z0 + o.dz, z1: r.z1 + o.dz } : r;
+  };
+  /**
+   * Carries what was built since `m` (round `o`, its deck at `deckY`) onto its cloud (pisos-nube.ts NUBES_ESTRUCTURAS):
+   * its deck on the cloud's flat top; the cloud's top round it is walked on (floors `…:cubierta-n`, drawn as the
+   * cloud) and its deck is not drawn (D74: «las nubes ya ofrecen un suelo adecuado»).
+   */
+  const aNube = (m: ReturnType<Builder["mark"]>, id: NubeEstructuraId, island: IslandId, o: { x: number; z: number }, deckY: number, decks: readonly string[]): { dx: number; dy: number; dz: number } => {
+    const N = NUBES_ESTRUCTURAS[id];
+    const c = centroEstructura(id);
+    const d = { dx: c.x - o.x, dy: N.cima - deckY, dz: c.z - o.z };
+    b.move(m, d.dx, d.dy, d.dz);
+    const own = b.floors.slice(m.floors).filter((f) => Math.abs(f.y - N.cima) < 0.05);
+    const r = esquinaMasLejos(own, c.x, c.z) + NUBE_PISO.margen;
+    const bub = { id, c: { x: c.x, y: N.cima, z: c.z }, r, puerta: { c: { x: c.x, y: N.cima, z: c.z }, r: 0, out: { x: 1, z: 0 } } };
+    cubierta(bub, N.cima, own).forEach((q, i) => b.floor(decks[0]!, N.cima, q, `${id}:nube:cubierta-${i}`));
+    estructuras.push({ id, island, label: N.label, x: c.x, y: N.cima, z: c.z, r, grosor: N.grosor, colosal: N.colosal, decks });
+    return d;
+  };
+  /** Makes `point` a place one flies to and from (D42): linked by air with every other (montana.ts entradas). */
+  const porAire = (point: string, id: string, label: string, building: string) => {
+    const i = b.points.findIndex((p) => p.id === point);
+    const p = (b.points[i] = { ...b.points[i]!, fly: id });
+    const h = Math.hypot(p.x - hollow.centro.x, p.z - hollow.centro.z) || 1;
+    for (const e of hollow.entradas) b.link(e.point, point);
+    (hollow.entradas as EntradaVuelo[]).push({ id, area: id, tower: "nube", building, label, kind: "nube", x: p.x, y: p.y, z: p.z, out: { x: (p.x - hollow.centro.x) / h, z: (p.z - hollow.centro.z) / h }, point });
+  };
+
   // ── The aerial sanctuary: three caps of Cold Sanctuary at their coordinates, with all their magic ──
   const L = SITE.launch.value;
   const E = SITE.energy.value;
@@ -940,7 +1027,8 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   const wide = (o: { x: number; z: number }, x: number, z: number) => ({ x: o.x + (x - o.x) * k, z: o.z + (z - o.z) * k });
   const LH = SITE.launchCapHalf.value;
   const launchMark = b.mark();
-  buildCap(b, "lanzadera", L, LH, TREE.waterHalf.value + TREE.wall.value, "e");
+  // (On a cloud, D74: its tree dismantled, the launch pad on the cap where its trunk was.)
+  buildCap(b, "lanzadera", L, LH, nubes ? CROWN.slab.value.half : TREE.waterHalf.value + TREE.wall.value, "e", !nubes);
   const lAnden = b.point("lanzadera:anden", L.x + LH - 14, 0, L.z);
   const lHeli = { x: L.x + 33, z: L.z - 33 };
   b.floor("lanzadera:casquete", 0.05, around(lHeli.x, lHeli.z, hd));
@@ -951,8 +1039,9 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   const lMid = b.point("lanzadera:camino", L.x + 20, 0, L.z - 18);
   b.link(lHeliPt, lMid, lGround);
   b.link(lAnden, lMid);
-  buildTree(b, { id: "lanzadera-arbol", island: "lanzadera", building: "Lanzadera de cohetes", site: L, firstY: launchFirst, floors: ["Fábrica de cohetes", "Control de misión", "Garaje de la lanzadera", "Piso libre"], floorDesc: ["Etapas del Electron en sus cunas, la carga útil y el puente grúa (integración horizontal, real)", "Doce puestos en tres filas y la pantalla de 16 × 5 m: la preparación del Electron; al lanzar se vacía (está a menos de 300 m) y la cuenta atrás se sigue desde la isla de entrenamiento (puesto 10)", "Plaza del submarino de obra: trae las etapas por el fondo abierto del tronco (ficción de Cold Sanctuary)", "Un piso del árbol todavía sin uso"], tip: "Mirador de la punta", floorMachines: [undefined, { id: "lanzadera-control", kind: "puesto", label: "Control de misión de la lanzadera", what: "Vacío al lanzar: la regla de los 300 m saca a todos del árbol; el lanzamiento se sigue desde el control de misión de la isla de entrenamiento (puesto 10)" }], crownRise: CROWN.padRiseM.value, groundLink: lGround });
-  const crownY = launchFirst + TREE.levelGap.value + TREE.tipRise.value + TREE.ringH.value + 7 + CROWN.padRiseM.value;
+  if (!nubes) buildTree(b, { id: "lanzadera-arbol", island: "lanzadera", building: "Lanzadera de cohetes", site: L, firstY: launchFirst, floors: ["Fábrica de cohetes", "Control de misión", "Garaje de la lanzadera", "Piso libre"], floorDesc: ["Etapas del Electron en sus cunas, la carga útil y el puente grúa (integración horizontal, real)", "Doce puestos en tres filas y la pantalla de 16 × 5 m: la preparación del Electron; al lanzar se vacía (está a menos de 300 m) y la cuenta atrás se sigue desde la isla de entrenamiento (puesto 10)", "Plaza del submarino de obra: trae las etapas por el fondo abierto del tronco (ficción de Cold Sanctuary)", "Un piso del árbol todavía sin uso"], tip: "Mirador de la punta", floorMachines: [undefined, { id: "lanzadera-control", kind: "puesto", label: "Control de misión de la lanzadera", what: "Vacío al lanzar: la regla de los 300 m saca a todos del árbol; el lanzamiento se sigue desde el control de misión de la isla de entrenamiento (puesto 10)" }], crownRise: CROWN.padRiseM.value, groundLink: lGround });
+  if (nubes) b.link(buildCrownPad(b, "lanzadera", "lanzadera-arbol", L, 0), lMid);
+  let crownY = nubes ? 0 : launchFirst + TREE.levelGap.value + TREE.tipRise.value + TREE.ringH.value + 7 + CROWN.padRiseM.value;
   b.area({ id: "lanzadera:casquete", island: "lanzadera", label: "Casquete de la lanzadera", desc: "El casquete artificial de 110 × 110 m con su pretil, los depósitos de LOX y RP-1 al aire, el polvorín, el helipuerto y el andén de las alfombras", reality: "ficcion", centre: { x: L.x, y: 1, z: L.z }, half: { x: LH, y: 1, z: LH }, point: lAnden });
   b.machine({ id: "nav-lanzadera", kind: "navegacion", island: "lanzadera", area: "lanzadera:casquete", label: "Máquina de navegación", what: "El mapa de las islas: alfombra al muelle o al parque, helicóptero a la isla de entrenamiento", x: L.x + LH - 14, y: 0, z: L.z + 5 }, lAnden);
   b.block("kiosco", { ...around(L.x + LH - 11.8, L.z + 5, 0.5), y0: 0, y1: 1.3 });
@@ -964,18 +1053,29 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   }
   b.block("polvorin", { ...around(L.x + apart, L.z + apart, 3, 2), y0: 0, y1: 2.6 });
   b.widen(launchMark, L, k);
-  pads.push({ island: "lanzadera", at: { ...wide(L, lHeli.x, lHeli.z), y: 0.05 }, crafts: ["alfombra", "helicoptero"] });
+  if (nubes) {
+    off.set("lanzadera", aNube(launchMark, "lanzadera", "lanzadera", L, 0, ["lanzadera:casquete"]));
+    crownY += off.get("lanzadera")!.dy;
+    porAire(lAnden, "lanzadera:nube", "Lanzadera de cohetes (su nube)", "Lanzadera de cohetes");
+    // The tree's only floor with something on it: the mission control, on its own cloud.
+    const ctl = b.mark();
+    const pc = pisoEnNube(b, "lanzadera", "lanzadera-arbol:piso-1-2", "Lanzadera de cohetes", "Control de misión", "Doce puestos en tres filas y la pantalla de 16 × 5 m: la preparación del Electron; al lanzar se vacía y la cuenta atrás se sigue desde el control de misión del campus (puesto 10)", L, { id: "lanzadera-control", kind: "puesto", label: "Control de misión de la lanzadera", what: "Vacío al lanzar: la regla de los 300 m saca a todos de su nube; el lanzamiento se sigue desde el control de misión del campus (puesto 10)" });
+    b.widen(ctl, L, k);
+    aNube(ctl, "lanzadera-control", "lanzadera", L, 0, ["lanzadera-arbol:piso-1-2"]);
+    porAire(pc, "lanzadera-arbol:piso-1-2", "Control de misión de la lanzadera", "Lanzadera de cohetes");
+  }
+  pads.push({ island: "lanzadera", at: { ...sh("lanzadera", wide(L, lHeli.x, lHeli.z)), y: shY("lanzadera", 0.05) }, crafts: ["alfombra", "helicoptero"] });
 
   const EH = SITE.energyCapHalf.value;
   const energyMark = b.mark();
-  buildCap(b, "parque", E, EH, TREE.waterHalf.value + TREE.wall.value, "e");
+  buildCap(b, "parque", E, EH, nubes ? 0 : TREE.waterHalf.value + TREE.wall.value, "e", !nubes);
   const eAnden = b.point("parque:anden", E.x + EH - 12, 0, E.z + 30);
   b.props.push({ kind: "carpet-pad", x: E.x + EH - 12, y: 0.02, z: E.z + 30 });
   const eGround = b.point("parque:pie", E.x - 5, 0, E.z - 18);
   const eMid = b.point("parque:camino", E.x + 40, 0, E.z - 18);
   const eMid2 = b.point("parque:camino2", E.x + 40, 0, E.z + 30);
   b.link(eAnden, eMid2, eMid, eGround);
-  buildTree(b, { id: "parque-arbol", island: "parque", building: "Parque Energético", site: E, firstY: TREE.energyFirstY.value, floors: ["Control de energía", "Garaje del parque", "Taller de paneles", "Piso libre"], floorDesc: ["Los puestos del reparto de cargas y la pantalla del balance: reactor, sol, viento, marea, baterías y paradas por las aves", "Plaza del submarino de obra: trae las mesas y las palas (ficción de Cold Sanctuary)", "Bancos de los paneles y los repuestos", "Un piso del árbol todavía sin uso"], tip: "Mirador de fauna", floorMachines: [{ id: "parque-control", kind: "puesto", label: "Control de energía", what: "El balance: sol, viento, marea, baterías y las paradas por aves" }], groundLink: eGround });
+  if (!nubes) buildTree(b, { id: "parque-arbol", island: "parque", building: "Parque Energético", site: E, firstY: TREE.energyFirstY.value, floors: ["Control de energía", "Garaje del parque", "Taller de paneles", "Piso libre"], floorDesc: ["Los puestos del reparto de cargas y la pantalla del balance: reactor, sol, viento, marea, baterías y paradas por las aves", "Plaza del submarino de obra: trae las mesas y las palas (ficción de Cold Sanctuary)", "Bancos de los paneles y los repuestos", "Un piso del árbol todavía sin uso"], tip: "Mirador de fauna", floorMachines: [{ id: "parque-control", kind: "puesto", label: "Control de energía", what: "El balance: sol, viento, marea, baterías y las paradas por aves" }], groundLink: eGround });
   b.area({ id: "parque:casquete", island: "parque", label: "Casquete del parque energético", desc: "240 × 240 m: el campo solar, tres aerogeneradores E-33 en las esquinas, la mareal piloto y el almacén de baterías", reality: "ficcion", centre: { x: E.x, y: 1, z: E.z }, half: { x: EH, y: 1, z: EH }, point: eAnden });
   b.machine({ id: "nav-parque", kind: "navegacion", island: "parque", area: "parque:casquete", label: "Máquina de navegación", what: "El mapa de las islas: alfombra al muelle o a la lanzadera", x: E.x + EH - 12, y: 0, z: E.z + 35 }, eAnden);
   b.block("kiosco", { ...around(E.x + EH - 9.8, E.z + 35, 0.5), y0: 0, y1: 1.3 });
@@ -987,7 +1087,8 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
     b.block("torre", { ...around(E.x + x, E.z + z, 2), y0: 0, y1: TURBINE.value.hubM }, true);
     b.props.push({ kind: "turbine", x: E.x + x, y: 0, z: E.z + z, label: `Aerogenerador ${i + 1}` });
   }
-  for (let i = 0; i < TIDAL_UNITS.value; i++) b.props.push({ kind: "tidal", x: E.x - EH - 7, y: SEA_Y - 8, z: E.z - 30 + i * 60 });
+  // (The tidal units are in the sea: none on a cloud, D74.)
+  if (!nubes) for (let i = 0; i < TIDAL_UNITS.value; i++) b.props.push({ kind: "tidal", x: E.x - EH - 7, y: SEA_Y - 8, z: E.z - 30 + i * 60 });
   const installedTables = tablesFor(FLOORS_KW.value, SOLAR.value);
   const T = TABLE.value;
   let n = 0;
@@ -1006,6 +1107,15 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
     b.props.push({ kind: "battery", x, y: 0, z });
   }
   b.widen(energyMark, E, k);
+  if (nubes) {
+    off.set("parque", aNube(energyMark, "parque", "parque", E, 0, ["parque:casquete"]));
+    porAire(eAnden, "parque:nube", "Parque energético (su nube colosal)", "Parque Energético");
+    const ctl = b.mark();
+    const pc = pisoEnNube(b, "parque", "parque-arbol:piso-1-0", "Parque Energético", "Control de energía", "Los puestos del reparto de cargas y la pantalla del balance: reactor, sol, viento, marea, baterías y paradas por las aves", E, { id: "parque-control", kind: "puesto", label: "Control de energía", what: "El balance: sol, viento, baterías y las paradas por aves" });
+    b.widen(ctl, E, k);
+    aNube(ctl, "parque-control", "parque", E, 0, ["parque-arbol:piso-1-0"]);
+    porAire(pc, "parque-arbol:piso-1-0", "Control de energía", "Parque Energético");
+  }
 
   const dz = SITE.dockSize.value;
   const dockMark = b.mark();
@@ -1016,7 +1126,7 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
     ...wallWithGaps({ axis: "z", at: Dk.x - dz.x / 2 + 0.5, from: Dk.z - dz.z / 2, to: Dk.z + dz.z / 2, y0: -3, y1: SITE.parapetM.value, thick: 1, gaps: [{ from: Dk.z - 3, to: Dk.z + 3 }] }),
     ...wallWithGaps({ axis: "z", at: Dk.x + dz.x / 2 - 0.5, from: Dk.z - dz.z / 2, to: Dk.z + dz.z / 2, y0: -3, y1: SITE.parapetM.value, thick: 1 }),
   ])
-    b.block("pretil", w);
+    if (!nubes) b.block("pretil", w);
   const dPad = b.point("muelle:pista", Dk.x - 6, 0, Dk.z);
   b.props.push({ kind: "carpet-pad", x: Dk.x - 6, y: 0.02, z: Dk.z });
   b.area({ id: "muelle:muelle", island: "muelle", label: "Muelle aéreo", desc: "El muelle de las alfombras voladoras de Cold Sanctuary (32 × 24 m): de aquí salen a la lanzadera y al parque", reality: "ficcion", centre: { x: Dk.x, y: 1, z: Dk.z }, half: { x: dz.x / 2, y: 1, z: dz.z / 2 }, point: dPad });
@@ -1024,8 +1134,12 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   b.block("kiosco", { ...around(Dk.x + 6.2, Dk.z, 0.5), y0: 0, y1: 1.3 });
   b.props.push({ kind: "nav-machine", x: Dk.x + 6.2, y: 0, z: Dk.z, rot: -Math.PI / 2 });
   b.widen(dockMark, Dk, k);
-  pads.push({ island: "muelle", at: { ...wide(Dk, Dk.x - 6, Dk.z), y: 0.02 }, crafts: ["alfombra"] });
-  pads.push({ island: "parque", at: { ...wide(E, E.x + EH - 12, E.z + 30), y: 0.02 }, crafts: ["alfombra"] });
+  if (nubes) {
+    off.set("muelle", aNube(dockMark, "muelle", "muelle", Dk, 0, ["muelle:muelle"]));
+    porAire(dPad, "muelle:nube", "Muelle aéreo (su nube)", "Muelle aéreo");
+  }
+  pads.push({ island: "muelle", at: { ...sh("muelle", wide(Dk, Dk.x - 6, Dk.z)), y: shY("muelle", 0.02) }, crafts: ["alfombra"] });
+  pads.push({ island: "parque", at: { ...sh("parque", wide(E, E.x + EH - 12, E.z + 30)), y: shY("parque", 0.02) }, crafts: ["alfombra"] });
 
   // ── The crew pad on the sea: Falcon 9 with Crew Dragon (real vehicles; a Falcon 9 from the sea is licence) ──
   const C = CREW_PAD.at.value;
@@ -1033,8 +1147,9 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   const cy = CREW_PAD.deckM.value;
   const crewMark = b.mark();
   b.floor("plataforma:cubierta", cy, around(C.x, C.z, cs.x / 2, cs.z / 2));
-  b.block("plataforma", { ...around(C.x, C.z, cs.x / 2, cs.z / 2), y0: SEA_Y - 4, y1: cy - 0.05 }, false);
-  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) b.block("columna", { ...around(C.x + sx * (cs.x / 2 - 8), C.z + sz * (cs.z / 2 - 8), 5), y0: -30, y1: cy - 2 }, false);
+  // (On a cloud, D74, no hull nor columns in the sea: the cloud holds its deck.)
+  if (!nubes) b.block("plataforma", { ...around(C.x, C.z, cs.x / 2, cs.z / 2), y0: SEA_Y - 4, y1: cy - 0.05 }, false);
+  if (!nubes) for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) b.block("columna", { ...around(C.x + sx * (cs.x / 2 - 8), C.z + sz * (cs.z / 2 - 8), 5), y0: -30, y1: cy - 2 }, false);
   const fx = C.x + cs.x / 2 - 25;
   b.solids.push({ ...around(fx, C.z, 4), y0: cy, y1: cy + 80 });
   b.props.push({ kind: "falcon9", x: fx, y: cy, z: C.z, label: "Falcon 9 · Crew Dragon" });
@@ -1052,7 +1167,11 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   b.props.push({ kind: "nav-machine", x: cHeli.x + hd + 5.2, y: cy, z: cHeli.z + 6, rot: -Math.PI / 2 });
   b.machine({ id: "plataforma-acceso", kind: "lanzamiento", island: "plataforma", area: "plataforma:cubierta", label: "Torre de acceso de la tripulación", what: "Con el traje puesto (puesto 13): la torre, el brazo de acceso y la sala blanca, la cuenta atrás, el ascenso y la cita en órbita", x: fx - 6, y: cy, z: C.z + 9 }, cRocket);
   b.widen(crewMark, C, k);
-  pads.push({ island: "plataforma", at: { ...wide(C, cHeli.x, cHeli.z), y: cy + 0.05 }, crafts: ["helicoptero"] });
+  if (nubes) {
+    off.set("plataforma", aNube(crewMark, "plataforma", "plataforma", C, cy, ["plataforma:cubierta"]));
+    porAire(cWalk, "plataforma:nube", "Plataforma de tripulación (su nube colosal)", "Plataforma de tripulación");
+  }
+  pads.push({ island: "plataforma", at: { ...sh("plataforma", wide(C, cHeli.x, cHeli.z)), y: shY("plataforma", cy + 0.05) }, crafts: ["helicoptero"] });
 
 
   // ── The glacier (off the islands, reached by helicopter): a blue-ice runway like Union Glacier's (where Il-76s land)
@@ -1073,15 +1192,18 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   const survival = gr(-1475, -1455, -95, -60);
   const gPad = g(-1440, -5);
   const gPadR = around(gPad.x, gPad.z, hd);
-  const glHalls = [runway, apron, camp, field, survival, gPadR];
-  for (const r of subtractAll(gr(-gh.x, gh.x, -gh.z, gh.z), glHalls)) b.floor("glaciar:hielo", 0, r);
+  // (On the clouds, D74, the runway and its apron go to a roll cloud over the glacier: the ice is whole under them.)
+  const glHalls = nubes ? [camp, field, survival, gPadR] : [runway, apron, camp, field, survival, gPadR];
+  // On the clouds (D74) the runway left: the ice only round the camp, its posts and its helipad (a small glacier).
+  const hielo = nubes ? gr(-1560, -1340, -190, 90) : gr(-gh.x, gh.x, -gh.z, gh.z);
+  for (const r of subtractAll(hielo, glHalls)) b.floor("glaciar:hielo", 0, r);
   b.floor("glaciar:pista", 0, runway);
   b.floor("glaciar:pista", 0, apron);
   b.floor("glaciar:campamento", 0, camp);
   b.floor("glaciar:hielo-azul", 0, field);
   b.floor("glaciar:supervivencia", 0, survival);
   b.floor("glaciar:helipuerto", 0.05, gPadR);
-  b.block("hielo", { ...gr(-gh.x, gh.x, -gh.z, gh.z), y0: -8, y1: -0.26 }, false);
+  b.block("hielo", { ...hielo, y0: -8, y1: -0.26 }, false);
   b.props.push({ kind: "helideck", x: gPad.x, y: 0.05, z: gPad.z, size: { x: hd * 2, y: 0.1, z: hd * 2 } });
   // The Il-76MDK on the apron, nose east to the runway; the ladder of its rear left side door to the south.
   const ac = g(-1380, -82);
@@ -1105,12 +1227,15 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   const gField = b.point("glaciar:hielo-azul:borde", G.x - 1445, 0, G.z - 56);
   const gSurv = b.point("glaciar:supervivencia:borde", G.x - 1457, 0, G.z - 80);
   b.link(gPadMid, gPadEdge, gCamp);
-  b.link(gCamp, gStairs);
-  b.link(gCamp, gTail, gApron);
+  if (nubes) b.link(gApron, gTail, gStairs);
+  else {
+    b.link(gCamp, gStairs);
+    b.link(gCamp, gTail, gApron);
+  }
   b.link(gCamp, gField);
   b.link(gCamp, gSurv);
   const outdoor = (id: string, label: string, desc: string, reality: Reality, r: Rect, point: string) => b.area({ id, island: "glaciar", label, desc, reality, centre: { x: (r.x0 + r.x1) / 2, y: 8, z: (r.z0 + r.z1) / 2 }, half: { x: (r.x1 - r.x0) / 2, y: 8, z: (r.z1 - r.z0) / 2 }, point });
-  outdoor("glaciar:hielo", "Glaciar", "El hielo alrededor de la pista y del campamento (fuera de las islas: la pista no cabe en ellas)", "licencia", gr(-gh.x, gh.x, -gh.z, gh.z), gCamp);
+  outdoor("glaciar:hielo", "Glaciar", nubes ? "El hielo alrededor del campamento (la pista, en su nube en rodillo: D74)" : "El hielo alrededor de la pista y del campamento (fuera de las islas: la pista no cabe en ellas)", "licencia", hielo, gCamp);
   outdoor("glaciar:pista", "Pista de hielo azul", `Una pista de hielo azul de ${rw.length} × ${rw.width} m como la de Union Glacier, con el Il-76MDK del Centro Gagarin en su plataforma (puesto 6)`, "real", R(Math.min(runway.x0, apron.x0), runway.x1, runway.z0, apron.z1), gApron);
   outdoor("glaciar:campamento", "Campamento del glaciar", "La tienda comedor y las tiendas Scott de la gente del glaciar, que entrena y come aquí", "real", camp, gCamp);
   outdoor("glaciar:hielo-azul", "Campo de hielo azul", "Donde el viento deja el hielo desnudo y aparecen los meteoritos: la búsqueda de ANSMET en motos de nieve (puesto 11)", "real", field, gField);
@@ -1126,6 +1251,34 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   // The plane keeps its true size (only its place is widened): its fuselage is solid.
   const acW = wide(G, ac.x, ac.z);
   b.solids.push({ ...around(acW.x, acW.z, plane.length / 2, fuselage / 2), y0: 0, y1: 6.2 });
+  if (nubes) {
+    // D74 (T67): the runway (a construction: «la pista de aterrizaje también es una construcción») and its apron with the
+    // Il-76MDK, on a roll cloud to the north of the summit (pisos-nube.ts NUBE_PISTA); the glacier, ice, stays.
+    const P = NUBE_PISTA;
+    const W = (r: Rect): Rect => ({ x0: G.x + (r.x0 - G.x) * k, x1: G.x + (r.x1 - G.x) * k, z0: G.z + (r.z0 - G.z) * k, z1: G.z + (r.z1 - G.z) * k });
+    const rwW = W(runway);
+    const apW = W(apron);
+    const c = centroPista();
+    const d = { dx: c.x - (rwW.x0 + rwW.x1) / 2, dy: P.cima, dz: c.z - (rwW.z0 + rwW.z1) / 2 };
+    const inside = (x: number, z: number) => [rwW, apW].some((r) => x >= r.x0 - 0.01 && x <= r.x1 + 0.01 && z >= r.z0 - 0.01 && z <= r.z1 + 0.01);
+    const mv = <T extends Rect>(r: T): T => ({ ...r, x0: r.x0 + d.dx, x1: r.x1 + d.dx, z0: r.z0 + d.dz, z1: r.z1 + d.dz });
+    const pts = new Set([gApron, gTail, gStairs]);
+    for (let i = glMark.floors; i < b.floors.length; i++) if (b.floors[i]!.area === "glaciar:pista") b.floors[i] = { ...mv(b.floors[i]!), y: b.floors[i]!.y + d.dy };
+    for (let i = glMark.points; i < b.points.length; i++) if (pts.has(b.points[i]!.id)) b.points[i] = { ...b.points[i]!, x: b.points[i]!.x + d.dx, y: b.points[i]!.y + d.dy, z: b.points[i]!.z + d.dz };
+    for (let i = glMark.props; i < b.props.length; i++) if (b.props[i]!.kind === "il76") b.props[i] = { ...b.props[i]!, x: b.props[i]!.x + d.dx, y: b.props[i]!.y + d.dy, z: b.props[i]!.z + d.dz };
+    for (let i = glMark.machines; i < b.machines.length; i++) if (b.machines[i]!.id === "glaciar-avion") b.machines[i] = { ...b.machines[i]!, x: b.machines[i]!.x + d.dx, y: b.machines[i]!.y + d.dy, z: b.machines[i]!.z + d.dz };
+    for (let i = glMark.solids; i < b.solids.length; i++) {
+      const q = b.solids[i]!;
+      if (inside((q.x0 + q.x1) / 2, (q.z0 + q.z1) / 2)) b.solids[i] = { ...mv(q), y0: q.y0 + d.dy, y1: q.y1 + d.dy };
+    }
+    for (let i = glMark.areas; i < b.areas.length; i++) if (b.areas[i]!.id === "glaciar:pista") b.areas[i] = { ...b.areas[i]!, centre: { x: b.areas[i]!.centre.x + d.dx, y: b.areas[i]!.centre.y + d.dy, z: b.areas[i]!.centre.z + d.dz }, floorY: P.cima };
+    // The roll cloud's flat top round the runway and its apron, walked on.
+    const top = mv({ x0: Math.min(rwW.x0, apW.x0) - P.margen, x1: Math.max(rwW.x1, apW.x1) + P.margen, z0: Math.min(rwW.z0, apW.z0) - P.margen, z1: Math.max(rwW.z1, apW.z1) + P.margen });
+    subtractAll(top, [mv(rwW), mv(apW)]).forEach((q, i) => b.floor("glaciar:pista", P.cima, q, `glaciar:pista:nube:cubierta-${i}`));
+    estructuras.push({ id: "pista", island: "glaciar", label: "Pista de hielo azul (su nube en rodillo)", x: (top.x0 + top.x1) / 2, y: P.cima, z: (top.z0 + top.z1) / 2, r: 0, rect: top, grosor: P.grosor, colosal: true, decks: [] });
+    porAire(gApron, "glaciar:pista:nube", "Pista de hielo azul (su nube en rodillo)", "Glaciar");
+    porAire(gPadMid, "glaciar:helipuerto:vuelo", "Glaciar (su helipuerto)", "Glaciar");
+  }
   pads.push({ island: "glaciar", at: { ...wide(G, gPad.x, gPad.z), y: 0.05 }, crafts: ["helicoptero"] });
 
   // ── The biome's island (docs/design/bioma-s3.md): data/bioma-island.ts ──
@@ -1140,18 +1293,18 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
 
   const islands: IslandDef[] = [
     { id: "entrenamiento", name: hollow.escena === "nubes" ? "Campus sobre las nubes" : "La nave de agua", desc: hollow.escena === "nubes" ? "El campus de los astronautas en el cielo, sobre las nubes (D62): las instalaciones reales de formación (la piscina NBL, la centrífuga, las maquetas, el control de misión, el centro médico) en el piso especial, y los servicios del campus (residencia, restaurante, clínica, aulas, biblioteca, laboratorio, crianza, huerto, taller) en los pisos de los edificios-árbol del santuario 1 tal cual, cada piso sobre su propia nube; se llega volando desde la explanada de la cara sur de la montaña" : "La nave del Santuario Marino (D61): una esfera llena de agua clara con Sagitario A* en el centro, el sistema solar y los pisos en burbujas de aire donde se respira (D60). El campus de los astronautas: las instalaciones reales de formación (la piscina NBL, la centrífuga, las maquetas, el control de misión, el centro médico) y los servicios del campus (residencia, restaurante, clínica, aulas, biblioteca, laboratorio, crianza, huerto, taller) en los edificios-árbol del santuario 1 tal cual (y dos más con los pisos de entrenamiento) y la pupa de la abeja: una nave excavada bajo el nivel del mar. Se entra por las compuertas de la cara sur", reality: "ficcion", source: S.ours, rect: hollow.escena === "nubes" ? around(hollow.centro.x, hollow.centro.z, RING_NUBES_M + 260) : around(HOLLOW.x, HOLLOW.z, INNER_HALF), deckY: hy, pad: pads[0]!, arrival: "entrenamiento:helipuerto:centro", nav: "m:nav-entrenamiento" },
-    { id: "lanzadera", name: "Lanzadera de cohetes", desc: "El casquete de Cold Sanctuary con su edificio-árbol de agua, el ascensor del tronco y la corona del Electron en lo alto (con toda su magia)", reality: "ficcion", source: S.csBuilder, rect: around(L.x, L.z, LH * k), deckY: 0, pad: pads[1]!, arrival: "lanzadera:helipuerto", nav: "m:nav-lanzadera" },
-    { id: "parque", name: "Parque energético", desc: "El casquete del parque: el árbol bajo, el campo solar, los tres E-33 de Ross Island con su parada por aves y la mareal piloto", reality: "ficcion", source: S.csBuilder, rect: around(E.x, E.z, EH * k), deckY: 0, pad: pads.find((p) => p.island === "parque")!, arrival: "parque:anden", nav: "m:nav-parque" },
-    { id: "muelle", name: "Muelle aéreo", desc: "El muelle de las alfombras voladoras de Cold Sanctuary", reality: "ficcion", source: S.csBuilder, rect: around(Dk.x, Dk.z, (dz.x / 2) * k, (dz.z / 2) * k), deckY: 0, pad: pads.find((p) => p.island === "muelle")!, arrival: "muelle:pista", nav: "m:nav-muelle" },
-    { id: "plataforma", name: "Plataforma de tripulación", desc: "El Falcon 9 con la Crew Dragon en una plataforma en el mar, a ~1,1 km: la distancia de seguridad de un cohete tripulado", reality: "licencia", source: S.odyssey, rect: around(C.x, C.z, (cs.x / 2) * k, (cs.z / 2) * k), deckY: cy, pad: pads.find((p) => p.island === "plataforma")!, arrival: "plataforma:helipuerto", nav: "m:nav-plataforma" },
-    { id: "glaciar", name: "Glaciar", desc: "Un glaciar fuera de las islas con una pista de hielo azul como la de Union Glacier: el Il-76MDK de ingravidez, la búsqueda de meteoritos y la supervivencia en frío", reality: "licencia", source: S.blueIce, rect: around(G.x, G.z, gh.x * k, gh.z * k), deckY: 0, pad: pads.find((p) => p.island === "glaciar")!, arrival: "glaciar:helipuerto:centro", nav: "m:nav-glaciar" },
+    { id: "lanzadera", name: "Lanzadera de cohetes", desc: nubes ? "El casquete de Cold Sanctuary sobre su nube colosal alrededor de la cumbre (D74): los depósitos de LOX y RP-1, el polvorín, el helipuerto y, donde estaba el tronco de su árbol (desmontado), la losa de lanzamiento con el Electron; su control de misión, en otra nube" : "El casquete de Cold Sanctuary con su edificio-árbol de agua, el ascensor del tronco y la corona del Electron en lo alto (con toda su magia)", reality: "ficcion", source: S.csBuilder, rect: shR("lanzadera", around(L.x, L.z, LH * k)), deckY: shY("lanzadera", 0), pad: pads[1]!, arrival: "lanzadera:helipuerto", nav: "m:nav-lanzadera" },
+    { id: "parque", name: "Parque energético", desc: nubes ? "El casquete del parque sobre su nube colosal alrededor de la cumbre (D74): el campo solar, los tres E-33 de Ross Island con su parada por aves y las baterías; su árbol, desmontado, y su control de energía, en otra nube" : "El casquete del parque: el árbol bajo, el campo solar, los tres E-33 de Ross Island con su parada por aves y la mareal piloto", reality: "ficcion", source: S.csBuilder, rect: shR("parque", around(E.x, E.z, EH * k)), deckY: shY("parque", 0), pad: pads.find((p) => p.island === "parque")!, arrival: "parque:anden", nav: "m:nav-parque" },
+    { id: "muelle", name: "Muelle aéreo", desc: "El muelle de las alfombras voladoras de Cold Sanctuary", reality: "ficcion", source: S.csBuilder, rect: shR("muelle", around(Dk.x, Dk.z, (dz.x / 2) * k, (dz.z / 2) * k)), deckY: shY("muelle", 0), pad: pads.find((p) => p.island === "muelle")!, arrival: "muelle:pista", nav: "m:nav-muelle" },
+    { id: "plataforma", name: "Plataforma de tripulación", desc: nubes ? "El Falcon 9 con la Crew Dragon en su plataforma, sobre una nube colosal alrededor de la cumbre (D74)" : "El Falcon 9 con la Crew Dragon en una plataforma en el mar, a ~1,1 km: la distancia de seguridad de un cohete tripulado", reality: "licencia", source: S.odyssey, rect: shR("plataforma", around(C.x, C.z, (cs.x / 2) * k, (cs.z / 2) * k)), deckY: shY("plataforma", cy), pad: pads.find((p) => p.island === "plataforma")!, arrival: "plataforma:helipuerto", nav: "m:nav-plataforma" },
+    { id: "glaciar", name: "Glaciar", desc: nubes ? "Un glaciar pequeño en el mar con el campamento, la búsqueda de meteoritos y la supervivencia en frío; su pista de hielo azul con el Il-76MDK, en una nube en rodillo al norte de la cumbre (D74)" : "Un glaciar fuera de las islas con una pista de hielo azul como la de Union Glacier: el Il-76MDK de ingravidez, la búsqueda de meteoritos y la supervivencia en frío", reality: "licencia", source: S.blueIce, rect: nubes ? { x0: G.x + (hielo.x0 - G.x) * k, x1: G.x + (hielo.x1 - G.x) * k, z0: G.z + (hielo.z0 - G.z) * k, z1: G.z + (hielo.z1 - G.z) * k } : around(G.x, G.z, gh.x * k, gh.z * k), deckY: 0, pad: pads.find((p) => p.island === "glaciar")!, arrival: "glaciar:helipuerto:centro", nav: "m:nav-glaciar" },
     biomeDef,
   ];
 
   const inhabited = [
     { id: "campus de la montaña", ...around(BIOME_ISLAND.centre.value.x + CORE_DEF.x, BIOME_ISLAND.centre.value.z + CORE_DEF.z, CORE_DEF.half) },
-    { id: "Parque Energético (tronco)", ...around(E.x, E.z, (TREE.waterHalf.value + TREE.wall.value) * k) },
-    { id: "muelle aéreo", ...around(Dk.x, Dk.z, (dz.x / 2) * k, (dz.z / 2) * k) },
+    nubes ? { id: "Parque Energético (control de energía)", ...around(centroEstructura("parque-control").x, centroEstructura("parque-control").z, (TREE.floorSize.value / 2) * k) } : { id: "Parque Energético (tronco)", ...around(E.x, E.z, (TREE.waterHalf.value + TREE.wall.value) * k) },
+    { id: "muelle aéreo", ...shR("muelle", around(Dk.x, Dk.z, (dz.x / 2) * k, (dz.z / 2) * k)) },
     { id: "campamento del glaciar", ...around(G.x + (-1440) * k, G.z + -80 * k, 15 * k, 15 * k) },
     { id: "estación del bioma", ...around(biome.pad.at.x - 47, biome.pad.at.z, 10 * k) },
   ];
@@ -1166,13 +1319,14 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
     graph: { points: b.points, links: b.links },
     props: b.props,
     blocks: b.blocks,
-    crown: { y: crownY, why: need.why, x: L.x, z: L.z },
+    crown: { y: crownY, why: need.why, ...sh("lanzadera", L) },
     start: "entrenamiento:helipuerto:centro",
     inhabited,
     installedTables,
     fixtures: b.fixtures,
     walkChecks: b.walkChecks,
     hollow,
+    ...(nubes ? { nubes: { estructuras, sinLosa: estructuras.flatMap((e) => e.decks) } } : {}),
   };
 }
 

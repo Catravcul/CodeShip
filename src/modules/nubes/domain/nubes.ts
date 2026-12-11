@@ -264,72 +264,31 @@ export interface RectPlano {
 }
 
 /**
- * BANKS OF CLOUD ROUND A BASE ON THE SEA OF CLOUDS (D62: «los edificios árbol y demás estructuras que veo sobre el mar
- * también deben migrarse a nubes»): low lumps hugging its edge, `aparte` m out of it (they never cover its deck), at most
- * `alto` m over the sea of clouds at `y`; one every ~45 m of its edge (at most 32).
+ * A ROLL CLOUD under a long strip (D74, T67: the glacier's runway on its cloud): a long horizontal tube (WMO 2017, the
+ * species volutus; the Morning Glory), its top flat just under the strip (`top`), `thick` m deep, as wide as the strip's
+ * short side and running its whole length along its long side: a row of round lumps every ~100 m along it, a flat top
+ * over them and a greyer belly.
  */
-export function bancosAlrededor(seed: number, r: RectPlano, o: { readonly y: number; readonly alto: number; readonly aparte: number }): Cloud[] {
+export function nubeRodillo(seed: number, r: RectPlano, top: number, thick: number): Cloud {
   const R = rng(seed);
-  const w = r.x1 - r.x0;
-  const d = r.z1 - r.z0;
-  const per = 2 * (w + d);
-  const n = Math.min(32, Math.max(8, Math.round(per / 45)));
-  const out: Cloud[] = [];
+  const alongX = r.x1 - r.x0 >= r.z1 - r.z0;
+  const len = alongX ? r.x1 - r.x0 : r.z1 - r.z0;
+  const wid = alongX ? r.z1 - r.z0 : r.x1 - r.x0;
+  const c = { x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2 };
+  const cy = top - thick / 2;
+  const puffs: Puff[] = [];
+  const put = (u: number, v: number, su: number, sv: number, sy: number, yTop: number, shade: number) =>
+    puffs.push({ dx: alongX ? u : v, dy: yTop - sy - cy, dz: alongX ? v : u, sx: alongX ? su : sv, sy, sz: alongX ? sv : su, shade });
+  const n = Math.max(2, Math.ceil(len / 100));
   for (let i = 0; i < n; i++) {
-    // Along the edge: its point and its way out.
-    let u = ((i + R() * 0.5) / n) * per;
-    let x: number;
-    let z: number;
-    let nx = 0;
-    let nz = 0;
-    if (u < w) [x, z, nz] = [r.x0 + u, r.z0, -1];
-    else if ((u -= w) < d) [x, z, nx] = [r.x1, r.z0 + u, 1];
-    else if ((u -= d) < w) [x, z, nz] = [r.x1 - u, r.z1, 1];
-    else [x, z, nx] = [r.x0, r.z1 - (u - w), -1];
-    const sx = 14 + 12 * R();
-    const sz = 10 + 8 * R();
-    const sy = o.alto * (0.55 + 0.25 * R());
-    const off = o.aparte + 0.5 + Math.max(sx, sz) * 0.5;
-    const c = { x: x + nx * off, z: z + nz * off };
-    const top = o.y + o.alto * (0.7 + 0.3 * R());
-    const puffs: Puff[] = [{ dx: 0, dy: top - sy - o.y, dz: 0, sx, sy, sz, shade: 0.95 }];
-    // A smaller lump beside it, further out.
-    const s2 = { sx: sx * 0.7, sy: sy * 0.75, sz: sz * 0.7 };
-    puffs.push({ dx: nx * s2.sx * 0.8 + nz * sx * 0.6, dy: top - 0.5 - s2.sy - o.y - sy * 0.2, dz: nz * s2.sz * 0.8 + nx * sz * 0.6, ...s2, shade: 0.9 });
-    out.push({ kind: "estratocumulo", x: c.x, y: o.y, z: c.z, puffs });
+    const u = -len / 2 + (len * (i + 0.5)) / n;
+    // Its flat top (under the strip), its round body and its belly.
+    put(u, 0, (len / n) * 0.75, wid * 0.5, 0.1 * thick, top - 0.3, 1);
+    const s = thick * (0.4 + 0.05 * R());
+    put(u + (R() - 0.5) * 20, (R() - 0.5) * wid * 0.3, Math.max(s, (len / n) * 0.7), Math.max(s, wid * 0.55), s, top - 0.3 - R() * 4, 0.92 + 0.06 * R());
+    put(u, 0, (len / n) * 0.6, wid * 0.4, 0.16 * thick, top - thick + 0.32 * thick, 0.74 + 0.04 * R());
   }
-  return out;
-}
-
-/**
- * THE SEA OF CLOUDS (D62): stratocumulus seen from above, a sheet of low lumps to the horizon (as the sea of clouds
- * under the trade-wind inversion, WMO; ours: at the sea's level, the sea drawn as the sheet's top), `count` cells of
- * flat lumps at most `alto` m over `y`, in a square of `half` m round (0, 0), none reaching into `avoid` (the islands).
- */
-export function marDeNubes(seed: number, o: { readonly half: number; readonly count: number; readonly y: number; readonly alto: number; readonly width: readonly [number, number] }, avoid: readonly RectPlano[]): Cloud[] {
-  const R = rng(seed);
-  const out: Cloud[] = [];
-  for (let tries = 0; out.length < o.count && tries < o.count * 300; tries++) {
-    const x = (R() * 2 - 1) * o.half;
-    const z = (R() * 2 - 1) * o.half;
-    const w = lerp(o.width[0], o.width[1], R());
-    const n = 3 + Math.floor(R() * 2);
-    const puffs: Puff[] = [];
-    for (let i = 0; i < n; i++) {
-      const a = R() * Math.PI * 2;
-      const d = i === 0 ? 0 : (0.2 + 0.2 * R()) * w;
-      const sx = (w / 2) * (i === 0 ? 0.7 : 0.4 + 0.2 * R());
-      const sz = sx * (0.6 + 0.3 * R());
-      const sy = Math.min(o.alto / 0.7 - 1e-3, o.alto * (0.8 + 0.5 * R()));
-      puffs.push({ dx: Math.cos(a) * d, dy: -0.3 * sy, dz: Math.sin(a) * d, sx, sy, sz, shade: 0.9 + 0.1 * R() });
-    }
-    const reach = Math.max(...puffs.map((p) => Math.hypot(p.dx, p.dz) + Math.max(p.sx, p.sz)));
-    const clear = avoid.every((r) => Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1)) > reach);
-    const apart = out.every((c) => Math.hypot(c.x - x, c.z - z) > w * 0.7);
-    if (!clear || !apart) continue;
-    out.push({ kind: "estratocumulo", x, y: o.y, z, puffs });
-  }
-  return out;
+  return { kind: "rodillo", x: c.x, y: cy, z: c.z, puffs };
 }
 
 /** How many puffs (instances) a sky has. */

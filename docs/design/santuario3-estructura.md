@@ -19,19 +19,26 @@ Etiquetas: **real** (con fuente), **licencia**, **ficción**, **nuestro**. Las p
 > §2, §3, §4 de los árboles y las esferas, §7, §8) **pasa al santuario 2** (D61, T61): sus filas y comprobaciones siguen
 > aquí, con la colocación «nave» (`buildLayout(k, "nave")`), hasta que T61 las mueva. El 3 se construye con
 > `buildLayout(k, "nubes")` (`aerial-sanctuary.ts` `ESCENA_PISOS`).
+>
+> **D73–D76 (T67, 2026-12-11 07:29)**: las nubes con los pisos, **todas alrededor de la cumbre**; los edificios-árbol
+> **desmontados** (sus pisos con algo, a su nube, sin losa); lo que estaba sobre el mar (casquetes, muelle, plataforma,
+> la pista) **sobre nubes**, colosales las grandes; la isla con **aspecto de isla de Galápagos**; el mar, **de agua**
+> otra vez (§1, §4b, §11).
 
 ## Mapa (desde D62)
 
 ```
-El 3, una sola escena (sobre las nubes)
-├─ Islas sobre el mar de nubes (el mar dibujado como la cima de una capa de estratocúmulos, con bancos de nube
-│  alrededor de cada base): lanzadera y parque (edificios-árbol), muelle aéreo, plataforma de tripulación, glaciar
-├─ Isla de las alturas (montaña maciza, sin compuertas ni túneles): flora y fauna reales, cabaña, helipuerto del campus
-│  en la explanada de la cara sur, y a su lado el «Despegue a las nubes» (de allí se vuela a los pisos y se vuelve)
-└─ Pisos sobre las nubes (al sur de la montaña, anillo de 800 m alrededor de (1350, −1500), a 330–400 m): cada piso
-   sobre su propio cúmulo de cima plana: los 18 del santuario 1 tal cual, la cima de Ciencias con los castillos (la
-   residencia y el aula, al norte) y el piso especial (al sur); su rellano mira al centro del anillo; se llega volando.
-   Los maestros duermen en la cima de las nubes de los pisos; las entrenadoras y los maestros trabajan en los pisos
+El 3, una sola escena (las nubes alrededor de la cumbre, D73–D76)
+├─ El mar, de agua (D76). Isla de las alturas con aspecto de isla de Galápagos (D75: coladas y costa de lava negra,
+│  playas blancas, conos de toba, zonas de vegetación por altura), maciza, sin compuertas: flora y fauna reales del
+│  Karakórum (por ahora), cabaña, helipuerto del campus en la explanada de la cara sur y a su lado el «Despegue a las
+│  nubes»; un glaciar pequeño en el mar con su campamento, meteoritos y supervivencia
+├─ Corona de 640 m alrededor de la cumbre, a 400–470 m: cada piso sobre su cúmulo, sin losa: los 18 del santuario 1,
+│  la cima de Ciencias (al sur, delante del despegue) y el piso especial (al norte); la nube de la abeja junto a la cima
+└─ Anillo de 1 050 m, más bajo: lo que estaba sobre el mar, cada uno en su nube (colosales las grandes): el casquete
+   de la lanzadera con el Electron donde estaba el tronco, el parque, el muelle, la plataforma de tripulación y los dos
+   controles (los únicos pisos con algo de los edificios-árbol, desmontados); al norte, la pista de hielo azul con el
+   Il-76MDK en una nube en rodillo. Se vuela entre todas (lo que tocaría la montaña sube por encima de la cumbre)
 ```
 
 ### Antes de D62: la nave dentro de la montaña (pasa al santuario 2)
@@ -60,13 +67,13 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
 
 | Elemento | Qué es | Petición | Prueba / recorrido |
 |---|---|---|---|
-| Islas del santuario 3 | Entrenamiento (helipuerto del campus), lanzadera, parque energético, muelle aéreo, plataforma de tripulación, glaciar | 2026-11-18 | [santuario3-escena.md](santuario3-escena.md); PX-45 |
-| Isla de las alturas | Montaña del Karakórum de Hunza (1600 × 1200 m), cinturones, cantiles, garganta, senderos | 2026-11-20 | `bioma-island.test.ts`; PX-51 |
+| Islas del santuario 3 | Entrenamiento (helipuerto del campus), lanzadera, parque energético, muelle aéreo, plataforma de tripulación, glaciar. **Desde D74 (T67)**, lanzadera, parque, muelle y plataforma, cada uno sobre su nube alrededor de la cumbre (§4b); el glaciar, pequeño, en el mar (su pista, en su nube) | 2026-11-18; 2026-12-11 (D74) | [santuario3-escena.md](santuario3-escena.md); PX-45; `pisos-nube.test.ts` |
+| Isla de las alturas | Montaña del Karakórum de Hunza (1600 × 1200 m), cinturones, cantiles, garganta, senderos. **Con aspecto de isla de Galápagos (D75, T67)**: la misma montaña (la corona de nubes la rodea) con la costa y las coladas de lava negra, playas de arena blanca, tres conos de toba ocre junto a la costa (`domain/mountain.ts` `conoAt`) y las zonas de vegetación de Santa Cruz por altura, más bajas a barlovento (sureste): litoral, árida, transición, Scalesia, parda, Miconia, pampa (`data/isla-galapagos.ts`, con fuente); sin nieve | 2026-11-20; 2026-12-11 (D75) «¿la isla se podría cambiar para que tenga más aspecto de isla Galápagos?» | `bioma-island.test.ts`, `isla-galapagos.test.ts`; PX-51; captura `s3t67-isla-galapagos.png` |
 | Flora y fauna reales fuera, **a tamaño real** | Íbice, markhor, bharal, leopardo de las nieves, quebrantahuesos, buitres, marmotas, pikas…; pino azul, enebro… (`data/bioma-real.ts`, cada una con fuente) | 2026-11-28 «volver a dejar sobre la montaña su flora y fauna real» | inventario §1; PX-51 |
 | Cabaña de investigación | Tablón del censo de fuera (solo fauna y flora reales) y mesa de campo (colmenas, transecto, trampas) | 2026-11-19 | PX-51 |
 | Helipuerto del campus | Fuera, en la explanada de la cara sur (la de la compuerta sur hasta D62); a su lado, el **Despegue a las nubes** (`entrenamiento:despegue`, un sitio de vuelo) | 2026-11-28; 2026-12-11 (D62) | inventario §1; PX-46 |
 | Montaña maciza | Desde fuera no tiene túneles ni cuevas; desde D62 tampoco los portales de las compuertas (en el 3) | 2026-11-28; 2026-12-07; 2026-12-11 | `montana.test.ts`, inventario §2 |
-| **El mar de nubes** (D62, T62) | El mar del 3 dibujado como la cima de un mar de nubes (estratocúmulos vistos desde arriba, lomas bajas) y **bancos de nube** pegados a cada base sobre el mar (casquetes de los edificios-árbol, parque, muelle, plataforma, glaciar), sin tapar sus cubiertas; si ella lo toca, «Volar» se lanza solo | 2026-12-11 «los edificios árbol y demás estructuras que veo sobre el mar también deben migrarse a nubes» | `nubes/data/nubes.test.ts`, `nubes/domain/nubes.test.ts`; [nubes.md](nubes.md); captura `s3t62-base-sobre-mar-de-nubes.png` |
+| **El mar, de agua** (D76, T67) | El mar alrededor de la isla vuelve a ser agua (el mar de nubes de T62, retirado: §11); si ella cae, nada | 2026-12-11 (D76) «el agua que rodeaba la isla se convirtió en nubes y eso no está contemplado, debe volver a ser agua» | `nubes/data/nubes.test.ts` (sin estratocúmulos), inventario §4b; [nubes.md](nubes.md) |
 | **Explanada despejada** | Donde empieza el juego (helipuerto), en los umbrales de las compuertas y en sus senderos, ni piedras ni hierba (`keptClear`) | 2026-12-07 «veo muchas piedras y hierba» | inventario §1, `mountain.test.ts` |
 | **Nubes del Karakórum** (D8, T29) | Fuera, alrededor de la cumbre de la Isla de las alturas: lenticulares apiladas sobre ella, la nube estandarte al este (sotavento) y cúmulos orográficos en la ladera oeste (barlovento); reales, con fuente; una llamada de dibujo. **Dentro de la nave no hay nubes** (es el espacio) | 2026-12-08 «nubes en los santuarios 1 y 3» | `nubes/data/nubes.test.ts`; [nubes.md](nubes.md) |
 
@@ -104,23 +111,51 @@ Desde D61 (T61, 2026-12-11) la nave es el **santuario 2** (`src/nivel-escena.ts`
 | **El centro, despejado** (D18, T35; D34, T43) | Sin isla ni tarima: bajo el panal, solo el lago transparente. La isla de hierba con sus plantas y su estación, y la tarima del centro de T35 con su estación, el posadero de la abeja y la escuela de los maestros: §11 | 2026-12-09 «quita la isla…»; «no recuerdo haber pedido que den clases en una tarima de la isla; se supone que ya tenemos un piso de clase» | inventario §3, §7, §11; `montana.test.ts`, `pupa-abeja.test.ts` |
 | Caídas | Dentro, sin límite (de un piso al de abajo o al agua; del borde de un túnel al lago) | 2026-11-26 E13 | `caidas.test.ts`, `esfera.test.ts` |
 
-## §4b Los pisos sobre sus nubes (D62, T62): el 3
+## §4b Los pisos sobre sus nubes, alrededor de la cumbre (D62, T62; D73–D76, T67): el 3
 
 - **Cada piso sobre su propia nube** (2026-12-11 «pasamos los pisos a sus propias nubes»;
   [`data/pisos-nube.ts`](../../src/modules/aerial-sanctuary/data/pisos-nube.ts) `PISOS_NUBE`): los mismos 20 pisos que
   las esferas de la nave (los 18 del santuario 1 tal cual, la cima de Ciencias con sus castillos —residencia y aula— y el
   piso especial del entrenamiento), con el mismo colocador (`placerEsferas` con otra lista; `buildTowers` del santuario 1)
-  y sus retos, camas, mesas y el campus en sus pisos; **sin esfera ni cristal**. Un anillo de 800 m alrededor de
-  (1350, −1500), en el mar al sur de la Isla de las alturas, lejos de toda isla y de la plataforma; cada piso a 330–400 m
-  (bajo la cumbre de 520 m, sobre todo lo de las islas): la cima al norte (junto a la explanada), Entrenamiento, Campos y
-  Ciencias al este, Servicios y Producción al oeste, el piso especial solo al sur.
+  y sus retos, camas, mesas y el campus en sus pisos; **sin esfera, cristal ni losa** (D74: «las nubes ya ofrecen un
+  suelo adecuado»: no se dibujan las losas de madera, los anillos, las riostras ni la losa de la cima; la cima de la
+  nube es su suelo).
+- **Dónde (D73, T67: «las nubes deben estar todas alrededor de la punta de la montaña»)**: decidido aquí, **un anillo**
+  (no una espiral: así todos los pisos ven la cumbre y quedan a la misma distancia del despegue) de 640 m alrededor de la
+  cumbre de la Isla de las alturas (`CENTRO_NUBES`, la cumbre), a 400–470 m (bajo la cumbre de 520 m: una corona justo
+  bajo la punta; el cuerpo de cada nube, sobre la ladera sin tocarla). En orden, desde el sur: la cima de Ciencias,
+  delante de la explanada donde se despega; la nube de la abeja (§7); Entrenamiento, los Campos y Ciencias al este; el
+  piso especial al norte; Servicios y Producción al oeste (`AZ_CORONA`: cada uno con el sitio que ocupa su nube). Antes
+  (T62) era un anillo de 800 m sobre el mar al sur, a 330–400 m.
 - **La nube**: un cúmulo de cima plana bajo cada piso (`nubes/domain/nubes.ts` `cumuloBajoPiso`), 70–95 m de hondo; su
   cima, un disco 14 m más allá de la esquina más lejana del piso, **se anda** (sus suelos `:cubierta-`, dibujados por
   `adapters/three/s3-pisos-nube.ts`); su borde la para como el de una isla (10 m, `dropLimit`): andando no se cae.
-- **Su rellano** mira al centro del anillo: allí se aterriza y de allí se despega. Sitios de vuelo: el rellano de cada
-  piso, el frente de cada anillo y el Despegue a las nubes de la explanada, todos enlazados (Áreas «Ir»). Un vuelo rodea
-  las nubes de los otros pisos (`caminoDeVuelo`, con su «bola» como obstáculo y su rellano como puerta; `recintoVuelo`).
-- Prueba: inventario §4b, `pisos-nube.test.ts`. Capturas: `s3t62-pisos-en-nubes.png`, `s3t62-volar-y-andar.png`.
+- **Los edificios-árbol, desmontados (D74)**: los de Cold Sanctuary sobre el mar (la lanzadera y el parque) ya no tienen
+  tronco de agua, ascensor, ramas, puntas ni techo. Sus pisos con algo pasan, cada uno, a su nube: el **Control de misión**
+  (`lanzadera-control`) y el **Control de energía** (`parque-control`), los dos únicos con máquina; los demás (fábrica de
+  cohetes, garajes del submarino, taller de paneles y pisos libres) no tenían nada construido, solo su nombre, y
+  desaparecen. Los del santuario 1 ya estaban cada piso en su nube, sin tronco.
+- **Lo que estaba sobre el mar, sobre nubes (D74)**, en un segundo anillo de 1 050 m alrededor de la cumbre, más bajo
+  (330–390 m) para no tapar la corona (`NUBES_ESTRUCTURAS`): el **casquete de la lanzadera** con sus depósitos, el
+  polvorín y el helipuerto, y la **plataforma de lanzamiento con el Electron donde estaba el tronco** (decidido aquí: la
+  nube la sube sobre la franja de las aves, lo que pedía la regla de altura; el control de misión, a más de 300 m, en su
+  nube); el **casquete del parque** (campo solar, los tres E-33, baterías; la mareal, que va en el mar, fuera); el
+  **muelle aéreo**; la **plataforma de tripulación** con el Falcon 9 (sin casco ni columnas; queda a ~0,45 km de los pisos,
+  no a 1,1 km: ficción). Sus cubiertas son la cima de su nube (no se dibujan; sin pretiles: el borde de la nube la
+  para) y la cima alrededor se anda. **Nubes colosales** para las grandes: congestos y cumulonimbos calvos de 170–240 m
+  de hondo y hasta ~270 m de radio (2–3 km reales a 1:9, OMM). Sus islas se mueven con ellas (rectángulo, cubierta y
+  helipuerto: el helicóptero sigue volando a ellas).
+- **La pista de aterrizaje, en una nube en rodillo (D74)**: la pista de hielo azul de 3 km y su plataforma con el
+  Il-76MDK (el puesto 6) en una nube en rodillo (volutus, como la Morning Glory) 1 300 m al norte de la cumbre, a 340 m
+  (`NUBE_PISTA`). El glaciar es hielo, no una construcción: se queda en el mar, ya pequeño, con el campamento, la
+  búsqueda de meteoritos, la supervivencia y su helipuerto. **El helipuerto del campus** está en la explanada de la
+  montaña (en tierra, no sobre el mar): se queda.
+- **Volar**: sitios de vuelo: el rellano de cada piso (mira a la cumbre), el Despegue a las nubes, y desde T67 la nube
+  de cada estructura, los dos controles, la pista y el helipuerto del glaciar, todos enlazados (Áreas «Ir»). Un vuelo
+  cuya recta tocaría la montaña o la nube de la abeja **sube en vertical por encima de la cumbre (570 m), cruza y baja**
+  (`domain/vuelo-esferas.ts` `Recinto.crucero`, `suelo`); entre nubes vecinas, recto.
+- Prueba: inventario §4b, `pisos-nube.test.ts`, `vuelo-esferas.test.ts`. Capturas: `s3t67-nubes-alrededor-cumbre.png`,
+  `s3t67-pista-nube-rodillo.png` (antes `s3t62-pisos-en-nubes.png`).
 
 ## §4 Árboles colosales y pisos en esferas (la nave: pasa al 2)
 
@@ -192,8 +227,9 @@ Detalle de las salas: [santuario3-detalle.md](santuario3-detalle.md) (PX-49), [s
 ## §7 La abeja: nace en su nube, en el centro de los pisos del 3
 
 > **D64 (T65, 2026-12-11: «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3, ahora la abeja
-> pasaría a nacer en una nube»)**: la abeja es del 3. Nace dentro de **su nube**, un cúmulo congesto en el centro del
-> anillo de los pisos (`NUBE_ABEJA`, cima a 480 m), con la boca de su celda hacia la cima de Ciencias. Sale volando y
+> pasaría a nacer en una nube»)**: la abeja es del 3. Nace dentro de **su nube**, un cúmulo congesto (`NUBE_ABEJA`);
+> desde D73 (T67) en la corona alrededor de la cumbre, junto a la cima de Ciencias (antes en el centro del anillo), cima a
+> 500 m, con la boca de su celda hacia la cima de Ciencias. Sale volando y
 > reposa y duerme agarrada al flanco de la nube, cabeza arriba (`nubeDeReposo`). Su área («La abeja: nace en su nube»)
 > sale en el Mapa del 3, y su «Ir» lleva al rellano de la cima. En la nave (el 2) ya no hay nada de ella. Prueba:
 > inventario §7, `pupa-abeja.test.ts` (D64), `abeja-miembro.test.ts`. Detalle: [pupa-abeja.md](pupa-abeja.md).
@@ -307,9 +343,12 @@ las aves suben en las térmicas, planean y se posan con las alas plegadas. Los �
 | Qué | Cuándo y cita | Prueba de que no vuelve |
 |---|---|---|
 | **El relieve de los murales** (T58, `s3-murales-relieve.ts`), **el Sol que orbitaba el agujero negro** con su camino, `SOL_GALACTICO`, `ZONA_SISTEMA_SOLAR`, `TECHO_SISTEMA_M`, y **el anillo de pisos** alrededor del centro (`BANDA_PISOS`): los murales vuelven a ser estatuas, por terrazas fieles al mural; el Sol, quieto en el centro; el agujero negro, al polo de abajo; los pisos, dentro del Sol (§3) | 2026-12-11 (D77) murales como estatuas por pisos; (D78) «agujero negro opuesto» a la Vía Láctea y el sistema solar en el centro; (D79) los pisos dentro de las esferas | inventario §3; `centro-galactico.test.ts`, `estatuas.test.ts`, `montana.test.ts` |
+| **El mar de nubes y los bancos de nube** (T62: el plano del mar dibujado como la cima de un mar de estratocúmulos, sus lomas y los bancos alrededor de cada base; «Volar» que se lanzaba solo al tocarlo): el mar vuelve a ser agua | 2026-12-11 07:29 (D76) «el agua que rodeaba la isla se convirtió en nubes y eso no está contemplado, debe volver a ser agua» | `nubes/data/nubes.test.ts` (sin estratocúmulos en el 3), inventario §4b |
+| **Los edificios-árbol de la lanzadera y del parque** (sus troncos de agua, ascensores, ramas, puntas, techos y la corona sobre el techo) y **sus pisos vacíos** (fábrica de cohetes, garajes, taller de paneles, pisos libres); **las losas** de los pisos del santuario 1 sobre sus nubes; **los pretiles** de los casquetes y del muelle, el casco y las columnas de la plataforma y la mareal (en el 3) | 2026-12-11 07:29 (D74) «los edificio-árbol se supone que se desmontan, y sus pisos que no estén vacíos pasan a nubes; las nubes ya ofrecen un suelo adecuado de modo que los pisos no requieren suelo» | `pisos-nube.test.ts` (D74), inventario §4b |
+| **El anillo de pisos sobre el mar al sur de la isla** (T62) y **el glaciar grande** (3,3 km, con la pista): los pisos, en la corona alrededor de la cumbre; la pista, en su nube en rodillo | 2026-12-11 07:29 (D73) «las nubes deben estar todas alrededor de la punta de la montaña»; (D74) «la pista de aterrizaje también es una construcción… pasa a una nube» | `pisos-nube.test.ts`, inventario §4b |
 | **La abeja en la nave** (nacía del agujero negro y reposaba en la pared de la nave, T57; desde D61 se había ido con la nave al 2): ahora nace en su nube del 3 (§7) | 2026-12-11 (D64) «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3, ahora la abeja pasaría a nacer en una nube» | inventario §7 (sin área ni mirador en la nave), `pupa-abeja.test.ts` |
 | **El interior de la montaña en el 3** (la nave: su esfera, su lago, los cedros de la pared, el centro galáctico, los murales y las esferas de los pisos) **y sus tres compuertas con sus portales y túneles**: el 3 pasa a estar sobre las nubes; los pisos, cada uno sobre su nube (§4b); la nave, al santuario 2 | 2026-12-11 (D62) «quitamos el interior de la montaña y pasamos los pisos a sus propias nubes»; (D61) «esta nave se va a mover a sanctuary2» | inventario §2, §4b; `pisos-nube.test.ts` |
-| **El mar de agua del 3** (dibujado como agua azul): ahora un mar de nubes, con bancos alrededor de cada base | 2026-12-11 (D62) «los edificios árbol y demás estructuras que veo sobre el mar también deben migrarse a nubes» | `nubes/data/nubes.test.ts` |
+| ~~**El mar de agua del 3**~~ (T62 lo hizo un mar de nubes): **vuelve** con D76 (T67), arriba | 2026-12-11 (D62); deshecho 07:29 (D76) | `nubes/data/nubes.test.ts` |
 | **El cristal de las esferas** (el borde de cristal del suelo de cada piso, `bordeCristal`, y el cristal que paraba al volar, `cristal`), **sus puertas** (el aro de luz y el hueco; los vuelos por puerta y porche) y **el lago a media esfera** con su superficie en el ecuador: las esferas pasan a ser burbujas de aire traspasables en la nave llena de agua (§3) | 2026-12-11 (D59) «las esferas deben ser traspasables»; (D60) «vas a llenar la nave de agua» | inventario §3, `montana.test.ts`, `pisos-esfera.test.ts`, `vuelo-esferas.test.ts` |
 | **Las estatuas del sistema solar** (T50: las figuras de cada escena en el suelo de su esfera, `data/estatuas.ts`, `domain/estatuas.ts`, `s3-estatuas.ts`): pasan a murales en relieve, con la pintura y la composición de cada mural (§3) | 2026-12-11 (D57) «que de frente se vean idénticos al mural, pero con profundidad» | inventario §3; `muros-nave.test.ts`, `centro-galactico.test.ts` |
 | **La isla central** (`ISLE`, `entrenamiento:isla`: 560 m de hierba) con su estación de alfombras, sus ~410 plantas del Carbonífero (anillos, bosque y jardín de helechos de la pupa) y el bosque en Áreas | 2026-12-09 (D18) «quita la isla de modo que es más fácil ver las paredes y punta de abajo» | inventario §3, §9, §11; `plantas-nave.test.ts` |

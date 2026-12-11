@@ -1,7 +1,8 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { AnimalSpec, BiomeDef } from "@modules/aerial-sanctuary/data/bioma";
-import { BELTS, BIOME_ISLAND, BIOME_ZONES, HUT_Y, MOUNTAIN, hutPoint } from "@modules/aerial-sanctuary/data/bioma-island";
+import { BIOME_ISLAND, BIOME_ZONES, HUT_Y, MOUNTAIN, hutPoint } from "@modules/aerial-sanctuary/data/bioma-island";
+import { CONOS_TOBA, zonaGalapagos, type ZonaGalapagos } from "@modules/aerial-sanctuary/data/isla-galapagos";
 import { altitudeOf, fbm, gorgeAt, heightAt, keptClear, slopeAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { hash01 } from "@modules/fauna/domain/roam";
 import type { Pose } from "@modules/aerial-sanctuary/application/biome-life";
@@ -49,12 +50,18 @@ const SCREE = { x: 175, z: -75, r: 55 };
 const inScree = (lx: number, lz: number): number => Math.max(0, 1 - Math.hypot(lx - SCREE.x, lz - SCREE.z) / SCREE.r);
 
 /** Belt colours (ours, from photographs of the Hunza valley sides). */
-const BELT_COLOR: Readonly<Record<string, number>> = { submontano: 0xb09a6a, montano: 0x5d6a3c, subalpino: 0x6c7a44, alpino: 0x7f9a4c, subnival: 0x8c877e, nival: 0xeef1f4 };
-const ROCK = new THREE.Color(0x6e665d);
+/** D75 (T67): each Galápagos zone's colour (nuestro, from photographs of Santa Cruz: grey palo santo, green Scalesia, yellow-green pampa). */
+const ZONA_COLOR: Readonly<Record<ZonaGalapagos["id"], number>> = { litoral: 0x6f6a5e, arida: 0x8f8778, transicion: 0x77804f, scalesia: 0x3f6a33, parda: 0x6f6845, miconia: 0x557a38, pampa: 0x93a656 };
+/** Black basalt: young lava (pāhoehoe, ʻaʻā) and the steep rock. */
+const LAVA = new THREE.Color(0x272524);
+const BASALT = new THREE.Color(0x3a3634);
+/** Ochre palagonite tuff of the cones. */
+const TUFF = new THREE.Color(0xb3864e);
+/** The bearings of the young flows from the summit, radians (nuestro). */
+const LAVA_FLOWS = [-2.4, -0.9, 0.5, 2.0];
 const TRAIL = new THREE.Color(0xb8a888);
-const SAND = new THREE.Color(0xa49c88);
+const SAND = new THREE.Color(0xe8dfc8);
 const GRAVEL = new THREE.Color(0x8d8a84);
-const SCREE_COLOR = new THREE.Color(0x938c80);
 
 interface Placed {
   readonly x: number;
@@ -114,31 +121,43 @@ export class BiomeScene {
     return heightAt(this.M, x, z);
   }
 
-  /** The colour of the ground at local (x, z): its belt, bare rock where it is steep, the trails, the river's gravel. */
+  /**
+   * The colour of the ground at local (x, z): D75 (T67), a Galápagos island (data/isla-galapagos.ts): its vegetation zone
+   * by height (lower on the windward, south-east side), black basalt where it is steep, on the lava coast and on the
+   * young flows down its flanks, white sand on a few beaches, ochre tuff on the cones, the trails and the river's gravel.
+   */
   private groundColor(x: number, z: number, y: number, slope: number, c: THREE.Color): THREE.Color {
-    const alt = altitudeOf(this.M, y);
     const n = fbm(x, z, 25, 2, 3);
-    // Between belts the colours blend over ~150 real metres.
-    let belt = BELTS[0]!;
-    for (const b of BELTS) if (alt >= b.from - 75) belt = b;
-    const i = BELTS.indexOf(belt);
-    c.setHex(BELT_COLOR[belt.id]!);
-    if (i > 0) {
-      const t = Math.min(1, Math.max(0, (alt - (belt.from - 75)) / 150));
-      c.lerpColors(new THREE.Color(BELT_COLOR[BELTS[i - 1]!.id]!), new THREE.Color(BELT_COLOR[belt.id]!), t);
-    }
-    // Patchy snow in the subnival belt (hollows and north faces), none on the steep rock.
-    if (belt.id === "subnival" && n > 0.15) c.lerp(new THREE.Color(BELT_COLOR.nival!), Math.min(1, (n - 0.15) * 3));
+    const dx = x - this.M.peak.x;
+    const dz = z - this.M.peak.z;
+    const d = Math.hypot(dx, dz) || 1;
+    const barlovento = 0.5 + 0.5 * ((dx * 0.707 - dz * 0.707) / d);
+    const zona = zonaGalapagos(y + n * 12, barlovento);
+    c.setHex(ZONA_COLOR[zona.id]);
+    // The dry season's patchiness: lighter and darker patches of the same zone.
+    c.offsetHSL(0, 0, n * 0.06);
+    // Young lava flows: tongues of black from the upper slopes to the sea, along a few bearings (nuestro).
+    const ang = Math.atan2(dz, dx);
+    const wob = fbm(x, z, 60, 2, 2) * 2.2;
+    let flow = -1;
+    for (const f of LAVA_FLOWS) flow = Math.max(flow, Math.cos((ang - f) * 9 + wob));
+    if (flow > 0.82 && y < 380 && y > 1.2) c.lerp(LAVA, Math.min(1, (flow - 0.82) * 9));
     const rock = Math.min(1, Math.max(0, (slope - 0.75) / 0.6));
-    if (rock > 0) c.lerp(ROCK, belt.id === "nival" ? rock * 0.8 : rock);
-    // The scree cone: grey stones over the meadow, thinning at its edge.
-    const scree = inScree(x, z);
-    if (scree > 0) c.lerp(SCREE_COLOR, Math.min(1, scree * 2.2));
-    if (y < 0.9) c.lerp(SAND, Math.min(1, (0.9 - y) / 0.6));
+    if (rock > 0) c.lerp(BASALT, rock);
+    // The tuff cones: ochre palagonite.
+    for (const k of CONOS_TOBA) {
+      const u = Math.hypot(x - k.x, z - k.z) / k.r;
+      if (u < 1) c.lerp(TUFF, Math.min(1, (1 - u) * 2.2));
+    }
+    // The coast: black lava, but white sand in a few coves.
+    if (y < 6) {
+      const beach = fbm(x, z, 140, 2, 7) > 0.18;
+      c.lerp(beach ? SAND : LAVA, Math.min(1, (6 - y) / 4));
+    }
     const g = gorgeAt(this.M, x, z);
     if (g.q < this.M.gorgeFloorHalf + 1 && y < g.floor + 1.5) c.copy(GRAVEL);
     if (this.trailDist(x, z) < 2.2) c.lerp(TRAIL, 0.75);
-    return c.offsetHSL(0.01 * n, 0, n * 0.05);
+    return c;
   }
 
   /** Distance to the nearest trail (local m). */

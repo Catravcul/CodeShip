@@ -1225,3 +1225,11 @@ todos en 🟩.
 - **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data src/adapters/three/s3-estatuas.test.ts src/adapters/three/s3-murales-lienzo.test.ts`; en vivo, `codeshipS3.mirador("sol")` (o el id de un planeta) lleva al mirador.
 - **Procesos:** ninguno corriendo (vite 5262 parado).
 - **Ojo:** `SOL_PARA_PISOS` copia las terrazas del Sol para evitar un ciclo de importación; una prueba de `pisos-esfera.test.ts` comprueba que coinciden. Ejes del Sol: mundo = (C.x − x, y, C.z − z).
+## Relevo 2026-12-11 — T67 `s3-cima-nubes` (PR #129)
+
+- Hecho: D73–D76 (nubes alrededor de la cumbre, edificios-árbol desmontados, estructuras en nubes colosales, pista en
+  nube en rodillo, isla con aspecto de Galápagos, mar de agua).
+- Queda: la flora y la fauna de la Isla de las alturas siguen siendo del Karakórum (pinos, íbices…): pasarlas a
+  Galápagos (tortugas, iguanas, Scalesia, Opuntia) es otra tarea con `species-sheet`. La cima de la nube en rodillo
+  es un rectángulo plano (de cerca, una losa blanca larga). `abeja-miembro.test.ts` falla en `integracion` desde T69
+  (opciones de Rastrear 14 ≠ 10): no es de T67.

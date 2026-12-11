@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El sistema solar gigante en el centro, los murales como estatuas y los pisos dentro del Sol (T68, D77–D79)**: el
+  agujero negro baja al polo de abajo, opuesto a la Vía Láctea; el Sol (340 m) queda quieto en el centro de la nave y los
+  planetas lo orbitan hasta 985 m. Cada esfera recrea su mural como estatuas en terrazas, con cada personaje en su sitio
+  y su pose, legible desde un mirador marcado con un aro de oro. Los pisos del santuario y la planta de autosustento
+  están dentro del Sol, detrás de sus estatuas; el piso especial, en su esfera arriba al norte. Se retira el relieve de
+  T58.
 - **El 3: las nubes alrededor de la cumbre, el mar de agua y la isla de Galápagos (T67, D73–D76)**: los 20 pisos, cada uno
   en su nube y sin losa, forman una corona de 640 m alrededor de la cumbre, a 400–470 m, con la nube de la abeja junto a
   la cima de Ciencias. Los edificios-árbol de la lanzadera y del parque se desmontan: sus dos controles van a su nube y

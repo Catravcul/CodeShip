@@ -43,6 +43,7 @@ import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
 import { HOLLOW, NAVE, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, dropLimit, inHallScene, isHallLake, recintoVuelo, type EscenaPisos } from "@modules/aerial-sanctuary/data/montana";
 import { caminoDeVuelo, porche } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { moverAire } from "@modules/aerial-sanctuary/data/agua-nave";
+import { miradorDe } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { nivelEscena } from "./nivel-escena";
 import { S2FaunaAbisal } from "./adapters/three/s2-fauna-abisal";
 import { maestroDef } from "@modules/aerial-sanctuary/data/maestros";
@@ -2680,6 +2681,16 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   putAt(x: number, y: number, z: number) {
     const b = placeAt(worldAt(x, z, y), x, y, z);
     if (b) body = b;
+    return !!b;
+  },
+  /** Test hook (T68, D77): stand at a sphere's front viewpoint and look at it (`centro.ritmo = 0` first, for a still view). */
+  mirador(id: string) {
+    const m = miradorDe(id, centro.t);
+    const b = placeAt(worldAt(m.ojo.x, m.ojo.z, m.ojo.y), m.ojo.x, m.ojo.y, m.ojo.z);
+    if (b) body = b;
+    const d = { x: m.mira.x - m.ojo.x, y: m.mira.y - m.ojo.y, z: m.mira.z - m.ojo.z };
+    yaw = Math.atan2(-d.x, -d.z);
+    pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
     return !!b;
   },
   /** Which place is drawn («fuera», «dentro») and a gate passed (as its orange button). */

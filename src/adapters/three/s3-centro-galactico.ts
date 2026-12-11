@@ -1,19 +1,18 @@
 import * as THREE from "three";
-import { AGUJERO_NEGRO, CUERPOS, SOL_GALACTICO, discoNormal, orbitaAlrededorDelSol, periodo, sistemaSolarEn, solEn, type CuerpoEn } from "@modules/aerial-sanctuary/data/centro-galactico";
+import { AGUJERO_NEGRO, CUERPOS, discoNormal, miradorDe, orbitaAlrededorDelSol, sistemaSolarEn, type CuerpoEn } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { CULTURES, MURAL_PLANETS } from "@modules/aerial-sanctuary/data/muros-nave";
-import { MURALES } from "./s3-murales-lienzo";
-import { muralEnRelieve } from "./s3-murales-relieve";
+import { estatuasDelMural } from "./s3-estatuas";
 
 /**
- * THE GALACTIC CENTRE OF THE HALL (D43, D48, T50; data/centro-galactico.ts, docs/design/montana-hueca.md «El centro
- * galáctico»): Sagittarius A* in the sphere's middle and, under it, the solar system of glass spheres going round its
- * axis, each with its mural in relief (D57, T58: s3-murales-relieve.ts; Saturn's rings painted on it, as on the wall),
- * turning and orbiting by the real periods compressed. Cheap: the black hole is three draw calls (its shadow, its ring
- * and glow as the EHT's image, both turned to whoever looks, and its disc), each sphere two (its mural in one mesh, its
- * glass with added light: no sorting of transparencies), the threads one each, the names one each.
+ * THE GALACTIC CENTRE OF THE HALL (D43, T50; D77–D79, T68; data/centro-galactico.ts, docs/design/montana-hueca.md «El
+ * sistema solar en el centro»): Sagittarius A* at the lower pole and, in the middle, the solar system: the Sun's sphere,
+ * still, and round it the planets' going round it; each with its mural as statues on terraces (s3-estatuas.ts; the
+ * Sun's terraces whole floors, where the sanctuary's floors stand behind its statues), turning by the real periods
+ * compressed. A ring marks each sphere's front viewpoint (where its statues read as its mural). Cheap: the black hole is
+ * three draw calls (its shadow, its ring and glow as the EHT's image, both turned to whoever looks, and its disc), each
+ * sphere two or three (its statues in one mesh, its glass with added light: no sorting of transparencies; the Sun's
+ * glow), the threads one, the names one each.
  */
-
-// ─── Sagittarius A* ───
 
 const BILLBOARD_VS = /* glsl */ `
   uniform float size;
@@ -134,17 +133,32 @@ function disco(): THREE.Mesh {
 
 // ─── The spheres ───
 
-/** The Sun's soft warm glow round its glass (it is a star), turned to whoever looks: added light. */
+/** The Sun's soft warm glow round its glass (it is a star), turned to whoever looks, not seen from inside it: added light. */
 function brilloSol(radio: number): THREE.Mesh {
-  const k = 3.4;
+  const k = 1.3;
   const m = new THREE.ShaderMaterial({
-    uniforms: { size: { value: radio * k } },
-    vertexShader: BILLBOARD_VS,
+    uniforms: { size: { value: radio * k }, radio: { value: radio } },
+    vertexShader: /* glsl */ `
+      uniform float size;
+      uniform float radio;
+      varying vec2 vUv;
+      varying float vIn;
+      void main() {
+        vUv = position.xy;
+        vec3 o = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+        vIn = step(distance(cameraPosition, o), radio);
+        vec4 mv = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+        mv.xy += position.xy * size;
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
     fragmentShader: /* glsl */ `
       varying vec2 vUv;
+      varying float vIn;
       void main() {
+        if (vIn > 0.5) discard;
         float r = length(vUv) * ${k.toFixed(2)};
-        float I = 0.32 * exp(-pow((r - 1.0) / 0.22, 2.0)) + 0.2 * exp(-max(r - 1.0, 0.0) / 0.8) * step(0.96, r);
+        float I = 0.22 * exp(-pow((r - 1.0) / 0.06, 2.0)) + 0.12 * exp(-max(r - 1.0, 0.0) / 0.12) * step(0.98, r);
         gl_FragColor = vec4(vec3(1.0, 0.78, 0.42) * I, 1.0);
       }
     `,
@@ -158,6 +172,41 @@ function brilloSol(radio: number): THREE.Mesh {
   mesh.renderOrder = 2;
   return mesh;
 }
+
+/** The statues lit by the Sun (each planet's day side) or, the Sun's, from within (an even warm light). */
+function estatuaMaterial(sol: boolean): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { sunPos: { value: new THREE.Vector3() } },
+    vertexColors: true,
+    vertexShader: /* glsl */ `
+      varying vec3 vN;
+      varying vec3 vW;
+      varying vec3 vC;
+      void main() {
+        vC = color;
+        vN = normalize(mat3(modelMatrix) * normal);
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vW = w.xyz;
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 sunPos;
+      varying vec3 vN;
+      varying vec3 vW;
+      varying vec3 vC;
+      void main() {
+        vec3 n = normalize(vN);
+        ${sol ? "float l = 0.72 + 0.2 * (0.5 + 0.5 * n.y) + 0.16 * max(dot(n, normalize(cameraPosition - vW)), 0.0);" : "float l = 0.55 + 0.25 * max(dot(n, normalize(cameraPosition - vW)), 0.0) + 0.45 * max(dot(n, normalize(sunPos - vW)), 0.0);"}
+        gl_FragColor = vec4(pow(vC, vec3(1.0 / 2.2)) * l, 1.0);
+      }
+    `,
+  });
+}
+
+/** The front viewpoint's mark: a thin gold ring facing its sphere (data/centro-galactico.ts miradorDe). */
+const MIRADOR_MAT = new THREE.MeshBasicMaterial({ color: 0xf2c94c, fog: false });
+const MIRADOR_GEO = new THREE.TorusGeometry(1, 0.06, 6, 40);
 
 /** The glass: its rim bright and its middle clear (Fresnel), added light, so no sorting is needed. */
 const GLASS = new THREE.ShaderMaterial({
@@ -229,14 +278,11 @@ export class CentroGalactico {
   ritmo = 1;
   private readonly cuerpos = new Map<string, THREE.Group>();
   private readonly nombres = new Map<string, THREE.Object3D>();
+  private readonly miradores = new Map<string, THREE.Mesh>();
   private readonly mats: THREE.ShaderMaterial[] = [];
-  /** Each sphere's mural (its up flipped where its pole points down, so it stands upright: turning the same way). */
-  private readonly murales = new Map<string, THREE.Mesh>();
   private readonly anillo: THREE.Mesh;
   private readonly disco: THREE.Mesh;
   private readonly orbitas: THREE.LineSegments;
-  private readonly camino: THREE.LineSegments;
-  private caminoT = -Infinity;
 
   constructor() {
     this.root.name = "centro-galactico";
@@ -249,52 +295,52 @@ export class CentroGalactico {
     bh.add(sombra(), this.disco, this.anillo);
     const n = nombre("Sagitario A*", "agujero negro · 4,3 millones de soles", 220);
     if (n) {
-      n.position.set(0, -AGUJERO_NEGRO.sombra * 1.7, 0);
+      n.position.set(0, AGUJERO_NEGRO.sombra * 1.9, 0);
       bh.add(n);
     }
     this.root.add(bh);
-    // The spheres, each with its mural in relief, its plane through its pole (its up the pole's upper end).
     const at0 = sistemaSolarEn(0);
     for (const c of CUERPOS) {
       const g = new THREE.Group();
       g.name = `esfera-${c.id}`;
-      const d = MURALES.find((m) => m.id === c.id)!;
-      const mural = muralEnRelieve(d, c.mural.r);
-      if (mural) {
-        if (at0.find((b) => b.id === c.id)!.ejes.y.y < 0) mural.rotation.z = Math.PI;
-        this.mats.push(mural.material as THREE.ShaderMaterial);
-        this.murales.set(c.id, mural);
-        g.add(mural);
-      }
+      // Its statues (upright where its pole points down: turned half round its face, so it reads the same).
+      const sol = c.id === "sol";
+      const mat = estatuaMaterial(sol);
+      this.mats.push(mat);
+      const st = new THREE.Mesh(estatuasDelMural(c.id, c.mural.r, c.mural.z, c.radio, sol), mat);
+      st.name = `estatuas-${c.id}`;
+      if (at0.find((b) => b.id === c.id)!.ejes.y.y < 0) st.rotation.z = Math.PI;
+      g.add(st);
       const glass = new THREE.Mesh(SPHERE, GLASS);
       glass.scale.setScalar(c.radio);
       glass.name = `vidrio-${c.id}`;
       glass.renderOrder = 1;
       g.add(glass);
-      if (c.id === "sol") g.add(brilloSol(c.radio));
+      if (sol) g.add(brilloSol(c.radio));
       this.cuerpos.set(c.id, g);
       this.root.add(g);
       const planet = MURAL_PLANETS.find((p) => p.id === c.id);
-      const label = nombre(c.name, planet ? CULTURES[planet.kind].name : "Jesús de Nazaret", Math.max(14, c.radio * 2.6));
+      const label = nombre(c.name, planet ? CULTURES[planet.kind].name : "Jesús de Nazaret", Math.min(260, Math.max(30, c.radio * 2.2)));
       if (label) {
         label.name = `nombre-${c.id}`;
         this.nombres.set(c.id, label);
         this.root.add(label);
       }
+      const mark = new THREE.Mesh(MIRADOR_GEO, MIRADOR_MAT);
+      mark.name = `mirador-${c.id}`;
+      mark.scale.setScalar(Math.max(4, c.radio * 0.05));
+      this.miradores.set(c.id, mark);
+      this.root.add(mark);
     }
-    // The threads: the planets' orbits round the Sun (they go with it), and the Sun's own path round the black hole.
     this.orbitas = this.hilosOrbitas();
-    this.camino = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
-    this.camino.name = "hilo-camino-del-sol";
-    this.camino.frustumCulled = false;
-    this.root.add(this.orbitas, this.camino);
+    this.root.add(this.orbitas);
     this.update(0);
   }
 
   private hilosOrbitas(): THREE.LineSegments {
     const pos: number[] = [];
     for (const c of CUERPOS) {
-      const pts = orbitaAlrededorDelSol(c, 160);
+      const pts = orbitaAlrededorDelSol(c, 240);
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i]!;
         const b = pts[(i + 1) % pts.length]!;
@@ -306,27 +352,6 @@ export class CentroGalactico {
     const l = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: HILO, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
     l.name = "hilos-orbitas";
     return l;
-  }
-
-  /** The Sun's path for half a galactic year behind it and ahead (its bob through the lake), fading at both ends. */
-  private caminoDelSol(t: number) {
-    const P = periodo(SOL_GALACTICO.periodoAños * 365.25);
-    const N = 240;
-    const pos: number[] = [];
-    const col: number[] = [];
-    let prev = solEn(t - P * 0.48);
-    for (let i = 1; i <= N; i++) {
-      const u = -0.48 + (0.96 * i) / N;
-      const p = solEn(t + P * u);
-      const k = Math.max(0, 1 - Math.abs(u) / 0.48) ** 0.6;
-      pos.push(prev.x, prev.y, prev.z, p.x, p.y, p.z);
-      col.push(HILO.r * k, HILO.g * k, HILO.b * k, HILO.r * k, HILO.g * k, HILO.b * k);
-      prev = p;
-    }
-    const g = this.camino.geometry;
-    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-    g.computeBoundingSphere();
   }
 
   private readonly basis = new THREE.Matrix4();
@@ -345,16 +370,17 @@ export class CentroGalactico {
       const g = this.cuerpos.get(b.id)!;
       this.poner(g, b);
       const c = CUERPOS.find((q) => q.id === b.id)!;
-      this.nombres.get(b.id)?.position.set(b.centro.x, b.centro.y - c.alcance - Math.max(14, c.radio * 2.6) / 8 - 1, b.centro.z);
+      const w = Math.min(260, Math.max(30, c.radio * 2.2));
+      this.nombres.get(b.id)?.position.set(b.centro.x, b.centro.y - c.alcance - w / 8 - 2, b.centro.z);
+      const m = miradorDe(b.id, t);
+      const mk = this.miradores.get(b.id)!;
+      mk.position.set(m.ojo.x, m.ojo.y, m.ojo.z);
+      mk.lookAt(m.mira.x, m.mira.y, m.mira.z);
     }
     const sol = bodies[0]!.centro;
     for (const m of this.mats) m.uniforms.sunPos!.value.set(sol.x, sol.y, sol.z);
     this.orbitas.position.set(sol.x, sol.y, sol.z);
     (this.anillo.material as THREE.ShaderMaterial).uniforms.time!.value = t;
     (this.disco.material as THREE.ShaderMaterial).uniforms.time!.value = t;
-    if (Math.abs(t - this.caminoT) > 1) {
-      this.caminoT = t;
-      this.caminoDelSol(t);
-    }
   }
 }

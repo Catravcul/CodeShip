@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { angleDeg, circular, comprimido, eclipticaAEcuatorial, ecuatorialAGalactica, galacticaAEsfera, giro, poloDe, type V3 } from "./orbitas";
+import { OBLICUIDAD_J2000, angleDeg, circular, comprimido, eclipticaAEcuatorial, eclipticaAEsfera, ecuatorialAEcliptica, ecuatorialAGalactica, galacticaAEsfera, giro, poloDe, type V3 } from "./orbitas";
 
 const len = (v: V3) => Math.hypot(v.x, v.y, v.z);
 const RAD = Math.PI / 180;
@@ -64,5 +64,23 @@ describe("órbitas: el cielo real pasado a la esfera (D43, T50)", () => {
     expect(angleDeg(c, d)).toBeCloseTo(180, 6);
     // The meridian starts at the node of the body's equator on the sky's equator (IAU): in that equator.
     expect(Math.abs(e0.x.z)).toBeLessThan(1e-9);
+  });
+
+  it("D78 (T68): de ecuatoriales a la eclíptica (la vuelta de eclipticaAEcuatorial) y de la eclíptica a la nave (su norte arriba)", () => {
+    const v = { x: 0.3, y: -0.5, z: 0.81 };
+    const w = ecuatorialAEcliptica(eclipticaAEcuatorial(v));
+    expect(w.x).toBeCloseTo(v.x, 12);
+    expect(w.y).toBeCloseTo(v.y, 12);
+    expect(w.z).toBeCloseTo(v.z, 12);
+    // The ecliptic's north pole, up; a turn (right-handed): x × y = z stays so in the hall.
+    const n = eclipticaAEsfera({ x: 0, y: 0, z: 1 });
+    expect(angleDeg(n, { x: 0, y: 1, z: 0 })).toBeCloseTo(0, 9);
+    const x = eclipticaAEsfera({ x: 1, y: 0, z: 0 });
+    const y = eclipticaAEsfera({ x: 0, y: 1, z: 0 });
+    expect(x.y * y.z - x.z * y.y).toBeCloseTo(n.x, 12);
+    expect(x.z * y.x - x.x * y.z).toBeCloseTo(n.y, 12);
+    expect(x.x * y.y - x.y * y.x).toBeCloseTo(n.z, 12);
+    // The Earth's pole, 23,44° from the hall's vertical.
+    expect(angleDeg(eclipticaAEsfera(ecuatorialAEcliptica({ x: 0, y: 0, z: 1 })), { x: 0, y: 1, z: 0 })).toBeCloseTo(OBLICUIDAD_J2000, 6);
   });
 });

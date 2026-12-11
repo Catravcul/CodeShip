@@ -1,51 +1,61 @@
 import { describe, expect, it } from "vitest";
-import { AGUJERO_NEGRO, CUERPOS, ECLIPTICA, ESCALA, ESFERAS_SISTEMA_SOLAR, SOL_GALACTICO, TECHO_SISTEMA_M, ZONA_SISTEMA_SOLAR, alcanceSistema, discoNormal, libreDelSistemaSolar, muralRadio, orbitaAlrededorDelSol, periodo, sistemaSolarEn, solEn } from "./centro-galactico";
+import { AGUJERO_NEGRO, CUERPOS, ECLIPTICA, ESCALA, ESFERAS_SISTEMA_SOLAR, SOL, SOL_EJES, alcanceSistema, dentroDelSol, discoNormal, grosorSistema, libreDelSistemaSolar, miradorDe, muralRadio, orbitaAlrededorDelSol, periodo, sistemaSolarEn, solEn } from "./centro-galactico";
 import { ESFERA, fromCentre } from "./esfera";
 import { MURAL_PLANETS } from "./muros-nave";
-import { celdaPlan } from "./pupa-abeja";
 import { angleDeg, eclipticaAEcuatorial, poloDe } from "../domain/orbitas";
 
 const RAD = Math.PI / 180;
 const dist = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-/** A sweep of the game's time: a galactic year and some, every half second. */
-const TIMES = Array.from({ length: 6400 }, (_, i) => i * 0.5);
+/** A sweep of the game's time: Neptune's year and some, every half second. */
+const TIMES = Array.from({ length: 2400 }, (_, i) => i * 0.5);
 
-describe("D43 (T50): Sagitario A* en el centro, el sistema solar de esferas que orbita a su alrededor", () => {
-  it("el agujero negro en el centro de la esfera, con su sombra, su disco desde la órbita estable más interna y su fuente real", () => {
-    expect(AGUJERO_NEGRO.centro).toEqual(ESFERA.centre);
+describe("D78 (T68): el agujero negro al polo de abajo; el sistema solar, quieto en el centro y gigante", () => {
+  it("Sagitario A* al polo opuesto a la Vía Láctea (abajo), dentro de la nave, con su sombra, su disco y su fuente real", () => {
+    expect(AGUJERO_NEGRO.centro.x).toBe(ESFERA.centre.x);
+    expect(AGUJERO_NEGRO.centro.z).toBe(ESFERA.centre.z);
+    expect(AGUJERO_NEGRO.centro.y).toBeLessThan(ESFERA.centre.y - 0.75 * ESFERA.r);
+    expect(fromCentre(AGUJERO_NEGRO.centro) + AGUJERO_NEGRO.alcance).toBeLessThan(ESFERA.r - 20);
     expect(AGUJERO_NEGRO.discoDentro / AGUJERO_NEGRO.sombra).toBeCloseTo(6 / Math.sqrt(27), 9);
-    // D58 (T57): the shadow grew to 90 m and the disc stops short of the solar system (T50: 3 shadows out, of 24 m).
-    expect(AGUJERO_NEGRO.discoFuera).toBeGreaterThan(1.6 * AGUJERO_NEGRO.sombra);
+    expect(AGUJERO_NEGRO.discoFuera).toBeGreaterThan(AGUJERO_NEGRO.discoDentro + 30);
     expect(AGUJERO_NEGRO.alcance).toBeGreaterThan(AGUJERO_NEGRO.discoFuera);
     expect(AGUJERO_NEGRO.source).toMatch(/Event Horizon Telescope/);
-    // Nearly in the galaxy's plane (the lake), leaning a little towards the gates.
     expect(angleDeg(discoNormal(), { x: 0, y: 1, z: 0 })).toBeLessThan(15);
-    expect(discoNormal().z).toBeLessThan(0);
   });
 
-  it("el Sol y los ocho planetas, en su orden, con la escala de T36 (raíz cuadrada); cada esfera, del tamaño de su mural (D57)", () => {
+  it("el Sol en el centro de la nave, quieto a toda hora, y su cara al sur (las compuertas y el pozo)", () => {
+    for (const t of [0, 13, 600]) {
+      const s = sistemaSolarEn(t)[0]!;
+      expect(s.centro).toEqual(ESFERA.centre);
+      expect(s.ejes).toEqual(SOL_EJES);
+    }
+    expect(solEn(99)).toEqual(ESFERA.centre);
+    expect(SOL_EJES.z).toEqual({ x: 0, y: 0, z: -1 });
+  });
+
+  it("las esferas, mucho más grandes: el Sol el mayor (340 m), los planetas tan grandes como caben hasta ESCALA.alcance", () => {
     expect(CUERPOS.map((c) => c.id)).toEqual(["sol", ...MURAL_PLANETS.map((p) => p.id)]);
-    const r = (id: string) => CUERPOS.find((c) => c.id === id)!.mural.r;
-    // The murals' angles from the middle went by the square root (T36): their radii nearly so (sin of small angles).
-    expect(r("jupiter") / r("mercurio")).toBeGreaterThan(0.9 * Math.sqrt(11.21 / 0.383));
-    expect(r("jupiter") / r("mercurio")).toBeLessThan(Math.sqrt(11.21 / 0.383));
-    // On the wall Mercury's mural was ~80 m and Jupiter's ~423 m in radius; here ESCALA.parte of that.
+    expect(SOL.radio).toBeCloseTo(ESCALA.solRadio, 9);
+    const r = (id: string) => CUERPOS.find((c) => c.id === id)!;
+    // T58 (D57): the Sun's sphere 21,9 m, Jupiter's 42,5 m, Mercury's 8,1 m.
+    expect(SOL.radio).toBeGreaterThan(10 * 21.9);
+    expect(r("jupiter").radio).toBeGreaterThan(1.5 * 42.5);
+    expect(r("mercurio").radio).toBeGreaterThan(1.5 * 8.1);
+    for (const c of CUERPOS.slice(1)) expect(c.radio).toBeLessThan(SOL.radio);
+    // The murals' sizes on the wall still set the planets' (the square root of T36): Jupiter's 423 m, Mercury's 80 m.
     expect(muralRadio("mercurio") / ESCALA.parte).toBeCloseTo(80.4, 0);
     expect(muralRadio("jupiter") / ESCALA.parte).toBeCloseTo(422.6, 0);
-    expect(muralRadio("sol") / ESCALA.parte).toBeCloseTo(217.6, 0);
-    // Much bigger than T50's statues (Jupiter's sphere 12 m, Mercury's 2,25 m).
-    expect(r("jupiter")).toBeGreaterThan(3 * 12.2);
-    expect(r("mercurio")).toBeGreaterThan(3 * 2.25);
-    // Each sphere round its mural (Saturn: its painted rings), and so the data for T60 (D60: the bubbles).
-    for (const c of CUERPOS) expect(c.radio, c.id).toBeCloseTo(c.mural.r * c.mural.sx * ESCALA.aire, 9);
-    expect(CUERPOS.find((c) => c.id === "saturno")!.mural.sx).toBe(1.45);
+    // They fill the hall: Neptune's sphere reaches ESCALA.alcance from the middle.
+    expect(alcanceSistema()).toBeCloseTo(ESCALA.alcance, 6);
+    for (const c of CUERPOS.slice(1)) expect(c.radio, c.id).toBeCloseTo(c.mural.r * c.mural.sx * ESCALA.aire, 9);
+    // The Sun's mural forward of its middle (its floors behind it), inside its glass with the same air round it.
+    expect(Math.hypot(SOL.mural.r * ESCALA.aire, SOL.mural.z)).toBeCloseTo(SOL.radio, 9);
+    expect(r("saturno").mural.sx).toBe(1.45);
     expect(ESFERAS_SISTEMA_SOLAR).toEqual(CUERPOS.map((c) => ({ id: c.id, radio: c.radio })));
-    // Each orbit farther than the one before.
     const a = CUERPOS.filter((c) => c.orbita).map((c) => c.orbita!.a);
     expect([...a].sort((p, q) => p - q)).toEqual(a);
   });
 
-  it("cada esfera gira sobre su polo real (IAU) en su sentido: la oblicuidad que sale es la de la NASA (Venus y Urano, al revés)", () => {
+  it("cada planeta gira sobre su polo real (IAU) en su sentido: la oblicuidad que sale es la de la NASA (Venus y Urano, al revés)", () => {
     for (const c of CUERPOS.filter((q) => q.orbita)) {
       const o = c.orbita!;
       const n = eclipticaAEcuatorial({ x: Math.sin(o.incDeg * RAD) * Math.sin(o.nodeDeg * RAD), y: -Math.sin(o.incDeg * RAD) * Math.cos(o.nodeDeg * RAD), z: Math.cos(o.incDeg * RAD) });
@@ -53,72 +63,43 @@ describe("D43 (T50): Sagitario A* en el centro, el sistema solar de esferas que 
       const spin = c.diaDias < 0 ? { x: -p.x, y: -p.y, z: -p.z } : p;
       expect(Math.abs(angleDeg(spin, n) - c.oblicuidad), c.id).toBeLessThan(1);
     }
-    const sol = CUERPOS[0]!;
-    expect(angleDeg(poloDe(sol.polo.ra, sol.polo.dec), eclipticaAEcuatorial({ x: 0, y: 0, z: 1 }))).toBeCloseTo(7.25, 0);
     expect(CUERPOS.filter((c) => c.diaDias < 0).map((c) => c.id)).toEqual(["venus", "urano"]);
+    // In the hall: the ecliptic is level, so the Earth's pole leans 23,4° from the vertical.
+    const tierra = sistemaSolarEn(3).find((b) => b.id === "tierra")!;
+    expect(angleDeg(tierra.ejes.y, { x: 0, y: 1, z: 0 })).toBeCloseTo(23.4, 0);
   });
 
-  it("los periodos reales comprimidos por una ley: un año, un minuto; el día de la Tierra ~18 s; el año galáctico ~47 min", () => {
+  it("los periodos reales comprimidos por una ley: un año, un minuto; el día de la Tierra ~18 s", () => {
     expect(periodo(365.25)).toBeCloseTo(60, 6);
     const dia = (id: string) => periodo(CUERPOS.find((c) => c.id === id)!.diaDias);
     expect(dia("tierra")).toBeGreaterThan(15);
     expect(dia("tierra")).toBeLessThan(22);
     expect(dia("venus")).toBeLessThan(-40);
-    expect(dia("sol")).toBeGreaterThan(30);
-    const galaxia = periodo(SOL_GALACTICO.periodoAños * 365.25);
-    expect(galaxia / 60).toBeGreaterThan(40);
-    expect(galaxia / 60).toBeLessThan(55);
-    // The planets: every one seen to move (under 3 min a year), the inner ones faster.
     const año = CUERPOS.filter((c) => c.añoDias).map((c) => periodo(c.añoDias!));
     expect(Math.max(...año)).toBeLessThan(180);
     expect([...año].sort((p, q) => p - q)).toEqual(año);
   });
 
-  it("la eclíptica a ~60° del plano de la galaxia (el lago), como la real; desde las compuertas (al sur) sus órbitas se ven abiertas", () => {
-    expect(angleDeg(ECLIPTICA.z, { x: 0, y: 1, z: 0 })).toBeCloseTo(60.2, 0);
-    expect(angleDeg(ECLIPTICA.z, { x: 0, y: 0, z: -1 })).toBeLessThan(35);
+  it("la eclíptica es el nivel de la nave (su norte arriba): los planetas pasan alrededor del Sol, nunca bajo él hasta el agujero negro", () => {
+    expect(angleDeg(ECLIPTICA.z, { x: 0, y: 1, z: 0 })).toBeLessThan(1e-9);
+    expect(grosorSistema()).toBeLessThan(200);
   });
 
-  it("el Sol gira alrededor del eje de la nave bajo el agujero negro y sube y baja a través de su plano medio", () => {
-    const P = periodo(SOL_GALACTICO.periodoVerticalAños * 365.25);
-    const mid = AGUJERO_NEGRO.centro.y - SOL_GALACTICO.hondo;
-    const ys = Array.from({ length: 200 }, (_, i) => solEn((i * P) / 200).y - mid);
-    expect(Math.max(...ys)).toBeCloseTo(SOL_GALACTICO.amplitud, 1);
-    expect(Math.min(...ys)).toBeCloseTo(-SOL_GALACTICO.amplitud, 1);
-    // Going up now (Bennett & Bovy 2019).
-    expect(solEn(1).y).toBeGreaterThan(solEn(0).y);
-  });
-
-  it("ninguna esfera toca a otra, ni al agujero negro, ni sale de la nave, y todas quedan bajo TECHO_SISTEMA_M (los pisos de T51 y el disco, encima)", () => {
+  it("ninguna esfera toca a otra, ni al agujero negro, ni sale de la nave", () => {
     for (const t of TIMES) {
       const s = sistemaSolarEn(t);
       for (let i = 0; i < s.length; i++) {
         const A = CUERPOS[i]!;
         const p = s[i]!.centro;
-        expect(dist(p, AGUJERO_NEGRO.centro), `${A.id} ${t}`).toBeGreaterThan(1.5 * AGUJERO_NEGRO.sombra + A.alcance);
-        expect(p.y + A.alcance, `${A.id} ${t}`).toBeLessThan(AGUJERO_NEGRO.centro.y - TECHO_SISTEMA_M);
-        expect(fromCentre(p) + A.alcance).toBeLessThan(ESFERA.r - 30);
+        expect(dist(p, AGUJERO_NEGRO.centro), `${A.id} ${t}`).toBeGreaterThan(AGUJERO_NEGRO.alcance + A.alcance + 50);
+        expect(fromCentre(p) + A.alcance, `${A.id} ${t}`).toBeLessThan(ESFERA.r - 30);
+        expect(Math.abs(p.y - ESFERA.centre.y) + A.alcance, `${A.id} ${t}`).toBeLessThanOrEqual(i === 0 ? SOL.radio + 1e-9 : grosorSistema() + 1e-9);
         for (let j = i + 1; j < s.length; j++) expect(dist(p, s[j]!.centro), `${A.id}–${CUERPOS[j]!.id} ${t}`).toBeGreaterThan(A.alcance + CUERPOS[j]!.alcance);
       }
     }
   });
 
-  it("D58: el agujero negro, mucho más grande que la abeja que nace de él (su sombra, más del doble de su largo)", () => {
-    const L = celdaPlan().beeLength;
-    expect(L).toBeGreaterThan(80);
-    expect(2 * AGUJERO_NEGRO.sombra).toBeGreaterThan(2 * L);
-    expect(AGUJERO_NEGRO.discoDentro).toBeGreaterThan(AGUJERO_NEGRO.sombra);
-    expect(AGUJERO_NEGRO.discoFuera).toBeGreaterThan(AGUJERO_NEGRO.discoDentro + 30);
-    expect(AGUJERO_NEGRO.alcance).toBeGreaterThan(AGUJERO_NEGRO.discoFuera);
-  });
-
-  it("el disco del agujero negro queda sobre el sistema solar (todo él a más de TECHO_SISTEMA_M bajo su centro no llega)", () => {
-    const n = discoNormal();
-    const dip = AGUJERO_NEGRO.discoFuera * Math.sqrt(1 - n.y * n.y);
-    expect(dip).toBeLessThan(TECHO_SISTEMA_M);
-  });
-
-  it("cada esfera gira: su polo quieto, su meridiano da la vuelta en su día comprimido", () => {
+  it("cada planeta gira: su polo quieto, su meridiano da la vuelta en su día comprimido", () => {
     const i = CUERPOS.findIndex((c) => c.id === "tierra");
     const d = periodo(CUERPOS[i]!.diaDias);
     const a = sistemaSolarEn(10)[i]!.ejes;
@@ -127,15 +108,26 @@ describe("D43 (T50): Sagitario A* en el centro, el sistema solar de esferas que 
     expect(angleDeg(a.x, b.x)).toBeCloseTo(90, 4);
   });
 
-  it("la zona del sistema solar para quien construye alrededor (T51): contiene cada esfera siempre; fuera de ella, libre", () => {
-    expect(ZONA_SISTEMA_SOLAR.centro.y + ZONA_SISTEMA_SOLAR.tubo).toBeLessThanOrEqual(AGUJERO_NEGRO.centro.y - TECHO_SISTEMA_M);
-    for (const t of TIMES.filter((_, k) => k % 50 === 0))
-      sistemaSolarEn(t).forEach((b, i) => expect(libreDelSistemaSolar(b.centro, CUERPOS[i]!.alcance), b.id).toBe(false));
-    // T51's floors (aviso de la sesión principal): a ring at 620 m, its spheres ~65 m, at 100 and 260 m over the lake.
+  it("la zona del sistema solar: ninguna esfera está libre de ella; dentro del Sol, lo que cabe en él", () => {
+    for (const t of TIMES.filter((_, k) => k % 50 === 0)) sistemaSolarEn(t).forEach((b, i) => expect(libreDelSistemaSolar(b.centro, CUERPOS[i]!.alcance), b.id).toBe(false));
     const C = ESFERA.centre;
-    for (let k = 0; k < 360; k += 15)
-      for (const y of [100, 260]) expect(libreDelSistemaSolar({ x: C.x + 620 * Math.cos(k * RAD), y, z: C.z + 620 * Math.sin(k * RAD) }, 65)).toBe(true);
-    expect(alcanceSistema()).toBeLessThan(ZONA_SISTEMA_SOLAR.tubo);
+    expect(libreDelSistemaSolar({ x: C.x, y: C.y + 600, z: C.z }, 50)).toBe(true);
+    expect(libreDelSistemaSolar(AGUJERO_NEGRO.centro, AGUJERO_NEGRO.alcance)).toBe(true);
+    expect(dentroDelSol({ x: C.x + 100, y: C.y, z: C.z }, 50)).toBe(true);
+    expect(dentroDelSol({ x: C.x + 300, y: C.y, z: C.z }, 50)).toBe(false);
+  });
+
+  it("D77: el mirador de cada esfera, de frente a su cara, dentro de la nave y fuera de la esfera (el del Sol, al sur, viéndolo entero)", () => {
+    for (const t of [0, 7.3, 41])
+      for (const c of CUERPOS) {
+        const m = miradorDe(c.id, t);
+        expect(fromCentre(m.ojo), `${c.id} ${t}`).toBeLessThan(ESFERA.r - 14);
+        expect(dist(m.ojo, m.mira), `${c.id} ${t}`).toBeGreaterThan(c.radio);
+      }
+    const sol = miradorDe("sol", 0);
+    expect(sol.ojo.z).toBeLessThan(ESFERA.centre.z - 600);
+    // Seen whole across a phone held upright (46°).
+    expect(Math.atan(SOL.mural.r / (sol.d - SOL.mural.z)) * 2).toBeLessThan(46 * RAD);
   });
 
   it("las órbitas de hilo: un círculo por planeta alrededor del Sol, en su radio", () => {

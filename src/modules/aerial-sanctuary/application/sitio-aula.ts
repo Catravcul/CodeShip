@@ -238,7 +238,9 @@ export function camasEnResidencia(L: S3Layout): readonly SitioPuesto[] {
       const pie = turn(R.litera.x + dx, R.pieZ);
       const w = floorWay(floors, things, st, pie, { near: 1.2 });
       if (!w) continue;
-      const via = [{ x: st.x, y, z: st.z }, ...w.slice(1).map((q) => ({ x: q.x, y, z: q.z }))];
+      // (Its first point is the landing itself, or the open cell next to it when the landing cannot see the next corner.)
+      const desde = Math.hypot(w[0]!.x - st.x, w[0]!.z - st.z) < 1e-6 ? 1 : 0;
+      const via = [{ x: st.x, y, z: st.z }, ...w.slice(desde).map((q) => ({ x: q.x, y, z: q.z }))];
       const spot = { x: cama.x, y: it.y + R.colchonY, z: cama.z };
       out.push({ spot, yaw: it.rot + Math.PI, entrada, fuera: false, via, talla: TALLA_PUESTO });
     }

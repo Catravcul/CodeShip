@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El sistema solar del 2, con el Sol pequeño (T83, D108)**: el Sol a ¼ (85 m) y los planetas al triple, hasta casi la
+  pared de la nave; los rocosos giran alrededor del Sol y los cuatro gigantes, quietos fuera de la eclíptica, guardan los
+  pisos repartidos con él (Saturno el especial, la cima y Ciencias; Júpiter Servicios y Producción; Urano Entrenamiento;
+  Neptuno Campos; el Sol la planta); las terrazas de cristal se pisan pero volando se atraviesan, y las estatuas también
+  ([montana-hueca.md](docs/design/montana-hueca.md)).
 - **La Isla de las alturas, de Galápagos (T81, D103)**: la flora y la fauna del santuario 3 fuera son ahora las de Santa
   Cruz, cada una con su ficha y fuente: tortugas gigantes, iguanas terrestres y marinas, lagartija de lava, pinzones,
   cucuves, piqueros de patas azules, fragatas y el gavilán como ápice; Opuntia, palo santo, Scalesia, Miconia, manglar,

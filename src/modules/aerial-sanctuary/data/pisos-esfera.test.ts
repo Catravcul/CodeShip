@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { TOWERS } from "@modules/sanctuary-one/data/site";
-import { ESFERAS_PISO, PLANTA_EN_EL_SOL, SOL_PARA_PISOS, burbujaPiso, sinBurbujaPropia, suelosDelSol, centroEsfera, cubierta, ladoHaciaCentro, radioCubierta, radioPara, rellano, sueloEsfera } from "./pisos-esfera";
+import { ESFERAS_CON_PISOS, ESFERAS_PISO, PLANTA_EN_EL_SOL, SOL_PARA_PISOS, burbujaPiso, sinBurbujaPropia, suelosDeEsferas, suelosDelSol, centroEsfera, cubierta, ladoHaciaCentro, radioCubierta, radioPara, rellano, sueloEsfera } from "./pisos-esfera";
 import { dentro } from "../domain/vuelo-esferas";
-import { ESCALA, SOL, SOL_EJES } from "./centro-galactico";
+import { CON_PISOS, CUERPOS, ESCALA, SOL, SOL_EJES, sistemaSolarEn, terrazasDe } from "./centro-galactico";
 import { ESFERA } from "./esfera";
 import { muralEnEstatuas } from "./estatuas";
 
@@ -34,10 +34,10 @@ describe("los pisos en esferas de cristal alrededor del centro (D43, D48)", () =
     // D79 (T68): inside the Sun it looks at the statues (south), not at the middle.
     expect(b.puerta.out.x).toBeCloseTo(0, 9);
     expect(b.puerta.out.z).toBeCloseTo(-1, 9);
+    // D108 (T83): the special floor too, in Saturn.
     const esp = ESFERAS_PISO.find((q) => q.especial)!;
     const be = burbujaPiso(esp, 100, 0, 0);
-    const ce = centroEsfera(esp, 0, 0);
-    expect(be.puerta.out.x * -ce.x + be.puerta.out.z * -ce.z).toBeCloseTo(Math.hypot(ce.x, ce.z), 6);
+    expect(be.puerta.out.z).toBeCloseTo(-1, 9);
     const y = sueloEsfera(d);
     const l = rellano(b, y);
     expect(dentro(b, l)).toBe(true);
@@ -59,31 +59,59 @@ describe("los pisos en esferas de cristal alrededor del centro (D43, D48)", () =
     for (const q of strips) for (const [x, z] of [[q.x0, q.z0], [q.x1, q.z1], [q.x0, q.z1], [q.x1, q.z0]] as const) expect(Math.hypot(x - c.x, z - c.z)).toBeLessThan(R + 6);
   });
 
-  it("D79 (T68): el Sol que usan los pisos es el de centro-galactico y estatuas (su radio, su cara al sur, sus terrazas)", () => {
+  it("D108 (T83): las esferas que usan los pisos son las de centro-galactico y estatuas (su sitio, su radio, su cara al sur, sus terrazas)", () => {
+    expect(Object.keys(ESFERAS_CON_PISOS)).toEqual(CON_PISOS.map((c) => c.id));
     expect(SOL_PARA_PISOS.radio).toBe(SOL.radio);
-    expect(SOL_PARA_PISOS.plano).toBeCloseTo(SOL.mural.z, 9);
     expect(SOL_EJES.x).toEqual({ x: -1, y: 0, z: 0 });
     expect(SOL_EJES.z).toEqual({ x: 0, y: 0, z: -1 });
     expect(ESFERA.centre.y).toBe(0);
-    muralEnEstatuas("sol").pisos.forEach((p, k) => expect(SOL_PARA_PISOS.terrazas[k]!, `${k}`).toBeCloseTo(p.suelo * SOL.mural.r, 2));
     expect(ESCALA.solPlano * ESCALA.solRadio).toBeCloseTo(SOL_PARA_PISOS.plano, 9);
-    // Every floor but the special one, and the plant, on a terrace of the Sun with its glass floor on it.
-    for (const d of [...ESFERAS_PISO.filter((q) => !q.especial), PLANTA_EN_EL_SOL]) {
-      expect(d.terraza, d.id).toBeDefined();
-      expect(sueloEsfera(d), d.id).toBeCloseTo(SOL_PARA_PISOS.terrazas[d.terraza!]!, 9);
+    const at = sistemaSolarEn(0);
+    for (const c of CON_PISOS) {
+      const E = ESFERAS_CON_PISOS[c.id as keyof typeof ESFERAS_CON_PISOS];
+      const m = at.find((b) => b.id === c.id)!;
+      expect(E.radio, c.id).toBeCloseTo(c.radio, 2);
+      expect(E.plano, c.id).toBeCloseTo(c.mural.z, 2);
+      expect(E.c.x, c.id).toBeCloseTo(m.centro.x - ESFERA.centre.x, 2);
+      expect(E.c.y, c.id).toBeCloseTo(m.centro.y - ESFERA.centre.y, 2);
+      expect(E.c.z, c.id).toBeCloseTo(m.centro.z - ESFERA.centre.z, 2);
+      expect(m.ejes, c.id).toEqual(SOL_EJES);
+      terrazasDe(c.id).forEach((y, k) => expect(E.terrazas[k]!, `${c.id} ${k}`).toBeCloseTo(y, 2));
+      expect(muralEnEstatuas(c.id).pisos.length, c.id).toBe(E.terrazas.length);
+    }
+    // Every floor and the plant on a terrace of its sphere, with its glass floor on it.
+    for (const d of [...ESFERAS_PISO, PLANTA_EN_EL_SOL]) {
+      expect(d.esfera, d.id).toBeDefined();
+      const E = ESFERAS_CON_PISOS[d.esfera as keyof typeof ESFERAS_CON_PISOS];
+      expect(sueloEsfera(d), d.id).toBeCloseTo(E.c.y + E.terrazas[d.terraza!]!, 9);
     }
   });
 
+  it("D108: los pisos repartidos entre el Sol y los planetas por tamaño; ninguno en su propia esfera ni casi todos en el Sol", () => {
+    const todos = [...ESFERAS_PISO, PLANTA_EN_EL_SOL];
+    const en = (id: string) => todos.filter((d) => d.esfera === id).length;
+    expect(Object.fromEntries(CON_PISOS.map((c) => [c.id, en(c.id)]))).toEqual({ sol: 1, jupiter: 8, saturno: 4, urano: 4, neptuno: 4 });
+    expect(todos.every((d) => d.esfera !== undefined)).toBe(true);
+    // The two biggest floors (the special one and the crown) in the biggest sphere; the Sun, now the smallest of them, the fewest.
+    const mayor = [...CON_PISOS].sort((a, b) => b.radio - a.radio)[0]!;
+    expect(ESFERAS_PISO.find((d) => d.especial)!.esfera).toBe(mayor.id);
+    expect(ESFERAS_PISO.find((d) => d.cima)!.esfera).toBe(mayor.id);
+    expect(Math.min(...CON_PISOS.map((c) => c.radio))).toBe(SOL.radio);
+    for (const c of CON_PISOS) expect(en("sol"), c.id).toBeLessThanOrEqual(en(c.id));
+    // The rocky planets (they go round) hold none.
+    for (const c of CUERPOS.filter((q) => !q.quieto)) expect(en(c.id), c.id).toBe(0);
+  });
+
   it("D95 (T76): en el Sol, cada terraza es un suelo de cristal de lado a lado; los pisos dentro, sin burbuja propia", () => {
-    // Every floor in the Sun (and the plant) stands on its terrace's glass, in the Sun's air: no bubble of its own; the
-    // special floor, out of the solar system, keeps its own.
-    for (const d of [...ESFERAS_PISO, PLANTA_EN_EL_SOL]) expect(sinBurbujaPropia(d), d.id).toBe(!d.especial);
+    // Every floor (and the plant) stands on its terrace's glass, in its sphere's air: no bubble of its own (D108: the
+    // special floor too, in Saturn).
+    for (const d of [...ESFERAS_PISO, PLANTA_EN_EL_SOL]) expect(sinBurbujaPropia(d), d.id).toBe(true);
     const hole = { x0: -30, x1: 30, z0: 40, z1: 90 };
     const suelos = suelosDelSol(0, 0, (k) => (k === 1 ? [hole] : []));
     expect(suelos.map((s) => s.y)).toEqual([...SOL_PARA_PISOS.terrazas]);
     for (const s of suelos) {
       const R = Math.sqrt(SOL_PARA_PISOS.radio ** 2 - s.y ** 2);
-      expect(s.rects.length, `${s.k}`).toBeGreaterThan(20);
+      expect(s.rects.length, `${s.k}`).toBeGreaterThan(10);
       // The whole round of the Sun at the terrace's height, before the statues and behind them, to a hand past its skin.
       for (let a = 0; a < 2 * Math.PI; a += 0.04)
         for (const f of [0, 0.3, 0.6, 0.9, 0.995]) {
@@ -92,6 +120,21 @@ describe("los pisos en esferas de cristal alrededor del centro (D43, D48)", () =
           expect(s.rects.some((q) => p.x >= q.x0 && p.x <= q.x1 && p.z >= q.z0 && p.z <= q.z1), `${s.k} ${a.toFixed(2)} ${f}`).toBe(!inHole);
         }
       for (const q of s.rects) for (const [x, z] of [[q.x0, q.z0], [q.x1, q.z1], [q.x0, q.z1], [q.x1, q.z0]] as const) expect(Math.hypot(x, z)).toBeLessThan(R + 10);
+    }
+  });
+
+  it("D108 (T83): también los gigantes con pisos: cada terraza un suelo de cristal de lado a lado, en su sitio", () => {
+    const suelos = suelosDeEsferas(0, 0);
+    expect(suelos.length).toBe(Object.values(ESFERAS_CON_PISOS).reduce((n, e) => n + e.terrazas.length, 0));
+    for (const s of suelos.filter((q) => q.e !== "sol")) {
+      const E = ESFERAS_CON_PISOS[s.e];
+      expect(s.y).toBeCloseTo(E.c.y + E.terrazas[s.k]!, 9);
+      const R = Math.sqrt(E.radio ** 2 - E.terrazas[s.k]! ** 2);
+      for (let a = 0; a < 2 * Math.PI; a += 0.1)
+        for (const f of [0, 0.5, 0.95]) {
+          const p = { x: E.c.x + Math.cos(a) * R * f, z: E.c.z + Math.sin(a) * R * f };
+          expect(s.rects.some((q) => p.x >= q.x0 && p.x <= q.x1 && p.z >= q.z0 && p.z <= q.z1), `${s.e} ${s.k} ${a.toFixed(1)} ${f}`).toBe(true);
+        }
     }
   });
 });

@@ -161,6 +161,21 @@ export class CrewMember implements Patient {
     this._stress = clamp01(this._stress - amount / 2);
   }
 
+  /** T82 (D107, magic: «Cuidar», «Nutrir»): stress down by `amount` (0–1). */
+  calm(amount: number): void {
+    this._stress = clamp01(this._stress - Math.max(0, amount));
+  }
+
+  /** T82: fitness up by `amount` (0–1). */
+  strengthen(amount: number): void {
+    this._fitness = clamp01(this._fitness + Math.max(0, amount));
+  }
+
+  /** T82: satiety up by `amount` (a day's food is 1; up to 1.2, as eating). */
+  nourish(amount: number): void {
+    this._satiety = Math.min(1.2, this._satiety + Math.max(0, amount));
+  }
+
   /** A night in a quiet cabin. */
   rest(): void {
     this._stress = clamp01(this._stress - CREW_TUNING.restCalm);

@@ -1,7 +1,7 @@
 import "./spell-pad.css";
 import { spellIcon } from "./spell-icons";
 import { spellLayout, type SpellLayout, type SpellSlot } from "./pad-layout";
-import { CATALOGOS, corto, cuentaPorCatalogo, delFiltro, filaOpciones, grupoDe, paginar, type Catalogo, type Grupo, type PadGrimorio, type PadGrupo, type PadHechizo, type PadOpcion } from "./spell-pad-model";
+import { CATALOGOS, corto, cuentaPorCatalogo, delFiltro, filaAjustes, filaOpciones, grupoDe, libres, paginar, type Catalogo, type Grupo, type PadAjusteOpcion, type PadAjustes, type PadGrimorio, type PadGrupo, type PadHechizo, type PadOpcion } from "./spell-pad-model";
 import { entrar, nodoEn, rutaValida, volver } from "./menu-arbol";
 
 const svg = (body: string) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -19,6 +19,9 @@ const BACK_ICON = svg('<path d="M19 12H5M11 6l-6 6 6 6"/>');
 /** T78 (D102): «Formación», the spells as a tree (a trunk and its branches). */
 const FORMACION_ICON = svg('<circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="19" r="2.2"/><circle cx="12" cy="13" r="2"/><path d="M12 7.2V11M10.6 14.4 7.4 17.2M13.4 14.4l3.2 2.8"/>');
 /** T78 (D99): a group of choices (the forms of a sanctuary): a little set of circles. */
+/** T82 (D107): the run button (a spark going out) and «Todas» (a ticked box). */
+const EJECUTAR_ICON = svg('<path d="M5 19 15 9"/><path d="M14 4l1.2 3.3L18.5 8.5l-3.3 1.2L14 13l-1.2-3.3L9.5 8.5l3.3-1.2z"/>');
+const TODAS_ICON = svg('<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="m7.5 12 3 3 6-6"/>');
 const GRUPO_ICON = svg('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/>');
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -66,6 +69,12 @@ export class SpellPad {
     this.el.className = "hz hidden";
     parent.appendChild(this.el);
     this.el.addEventListener("pointerdown", (e) => {
+      // T82 (D107): a range is dragged (no preventDefault), but the touch never reaches the scene.
+      if ((e.target as HTMLElement).closest(".hz-rangos")) {
+        e.stopPropagation();
+        this.onTap(e);
+        return;
+      }
       const t = (e.target as HTMLElement).closest<HTMLElement>("[data-hz]");
       if (!t || !this.g) return;
       e.preventDefault();
@@ -74,6 +83,13 @@ export class SpellPad {
       t.classList.add("hit");
       window.setTimeout(() => t.classList.remove("hit"), 160);
       this.act(t.dataset.hz!, t.dataset.v ?? "");
+    });
+    // T82: moving a range changes only its value and the lit options (no redraw: the finger keeps the thumb).
+    this.el.addEventListener("input", (e) => {
+      const r = (e.target as HTMLElement).closest<HTMLInputElement>("input[data-rango]");
+      if (!r || !this.g || !this.selFor) return;
+      const a = this.g.ajustar?.(this.selFor, { k: "rango", v: r.dataset.rango!, pos: Number(r.value) / RANGO_PASOS });
+      if (a) this.pintarAjustes(a);
     });
     const relayout = () => this.g && this.render();
     window.addEventListener("resize", relayout);
@@ -131,6 +147,13 @@ export class SpellPad {
       this.grupo = v;
       this.page = 0;
     } else if (what === "formacion") g.formacion?.();
+    else if (what === "ajuste" || what === "todas") {
+      // T82 (D107): an option on/off, or «Todas» (toggle); the level stays.
+      if (this.selFor) g.ajustar?.(this.selFor, what === "todas" ? { k: "todas" } : { k: "opcion", v });
+    } else if (what === "ejecutar") {
+      // T82: cast it with what is chosen; the level stays (its cooldown shows on the button), «Volver» goes back.
+      if (this.selFor) g.ejecutar?.(this.selFor);
+    }
     else if (what === "opcion") {
       // T78 (Berón 2026-12-11, D100: «a veces cierra el selector y a veces no cambian el tamaño»): choosing a size or a
       // form (a state spell) keeps the choices on the slots, the one taken lit, so she can change again («Volver» goes
@@ -148,7 +171,7 @@ export class SpellPad {
       }
     } else if (what === "hechizo") {
       const ops = g.opciones?.(v);
-      if (ops?.length) {
+      if (g.ajustes?.(v) || ops?.length) {
         this.selFor = v;
         this.grupo = undefined;
         this.page = 0;
@@ -168,17 +191,20 @@ export class SpellPad {
     this.ruta = rutaValida(CATALOGOS, this.ruta);
     const cat = nodoEn(CATALOGOS, this.ruta);
     const sel = this.selFor && cat ? all.find((h) => h.id === this.selFor) : undefined;
-    const ops = sel ? (g.opciones?.(sel.id) ?? []) : [];
-    if (!sel || !ops.length) this.selFor = undefined;
+    const aj = sel ? g.ajustes?.(sel.id) : undefined;
+    const ops = sel && !aj ? (g.opciones?.(sel.id) ?? []) : [];
+    if (!sel || (!ops.length && !aj)) this.selFor = undefined;
     const grupos = this.selFor ? g.grupos?.(this.selFor) : undefined;
     if (!this.selFor || !grupos?.some((x) => x.id === this.grupo)) this.grupo = undefined;
     // T74 (Berón 2026-12-11: «los botones de catálogo… ocupan los mismos slots de los demás hechizos, no tienen un área
     // propia, y lo mismo el botón de "volver"»): everything goes in the slots. At the root, the catalogues; inside, slot
     // 0 is «Volver» (with the name of where she is) and then the sub-catalogues and the spells, or the spell's choices.
-    type It = { k: "cat"; c: Catalogo } | { k: "hechizo"; h: PadHechizo } | { k: "opcion"; o: PadOpcion } | { k: "grupo"; g: PadGrupo; actual: boolean } | { k: "formacion" };
+    type It = { k: "cat"; c: Catalogo } | { k: "hechizo"; h: PadHechizo } | { k: "opcion"; o: PadOpcion } | { k: "grupo"; g: PadGrupo; actual: boolean } | { k: "formacion" } | { k: "ejecutar" } | { k: "todas"; on: boolean } | { k: "ajuste"; o: PadAjusteOpcion };
     // T78 (D102): at the root, after the catalogues, «Formación» (the window with the spells as a tree).
     const list: readonly It[] = this.selFor
-      ? filaOpciones(ops, grupos, this.grupo)
+      ? aj
+        ? filaAjustes(aj)
+        : filaOpciones(ops, grupos, this.grupo)
       : cat
         ? [...(cat.hijos ?? []).map((c) => ({ k: "cat" as const, c })), ...delFiltro(all, cat.id).map((h) => ({ k: "hechizo" as const, h }))]
         : [...CATALOGOS.map((c) => ({ k: "cat" as const, c })), ...(g.formacion ? [{ k: "formacion" as const }] : [])];
@@ -187,7 +213,7 @@ export class SpellPad {
     this.page = pg.page;
     this.pages = pg.pages;
     this.el.dataset.kind = L.kind;
-    this.el.dataset.nivel = this.selFor ? "opciones" : cat ? "catalogo" : "raiz";
+    this.el.dataset.nivel = this.selFor ? (aj ? "ajustes" : "opciones") : cat ? "catalogo" : "raiz";
     if (this.grupo) this.el.dataset.grupo = this.grupo;
     else delete this.el.dataset.grupo;
     const html: string[] = [];
@@ -216,24 +242,37 @@ export class SpellPad {
       } else if (it.k === "hechizo") {
         html.push(this.slotHtml(it.h, i, s));
         items.push({ hz: "hechizo", v: it.h.id });
+      } else if (it.k === "ejecutar") {
+        const key = i < DIGITS.length ? ` (${DIGITS[i]!.slice(5)})` : "";
+        const n = aj!.ejecutar.nombre;
+        html.push(`<button class="hz-btn hz-ejecutar" data-hz="ejecutar" data-v="${esc(sel!.id)}" style="${pos(s)}" aria-label="${esc(`${n}: lánzalo con lo elegido${key}`)}" title="${esc(n)}"><i class="ap-ico">${EJECUTAR_ICON}</i><span${n.length > 8 ? ' class="l"' : ""}>${esc(n)}</span><s class="ap-cd" aria-hidden="true"></s></button>`);
+        items.push({ hz: "ejecutar", v: sel!.id });
+      } else if (it.k === "todas") {
+        const key = i < DIGITS.length ? ` (${DIGITS[i]!.slice(5)})` : "";
+        html.push(`<button class="hz-btn hz-op hz-todas${it.on ? " on" : ""}" data-hz="todas" style="${pos(s)}" aria-pressed="${it.on}" aria-label="${esc(`Todas: ${it.on ? "desmarcarlas" : "marcarlas"}${key}`)}" title="Todas"><i class="ap-ico">${TODAS_ICON}</i><span>Todas</span></button>`);
+        items.push({ hz: "todas", v: "" });
+      } else if (it.k === "ajuste") {
+        html.push(this.ajusteHtml(sel!, it.o, i, s));
+        items.push({ hz: "ajuste", v: it.o.id });
       } else {
         html.push(this.opcionHtml(sel!, it.o, i, s));
         items.push({ hz: "opcion", v: it.o.id });
       }
     });
-    let used = pg.items.length + fijo;
     if (pg.mas) {
       const s = L.slots[L.slots.length - 1]!;
       html.push(`<button class="hz-btn hz-mas" data-hz="mas" style="${pos(s)}" aria-label="Más: página ${pg.page + 2 > pg.pages ? 1 : pg.page + 2} de ${pg.pages} (.)"><i class="ap-ico">${MORE_ICON}</i><span>Más ${pg.page + 1}/${pg.pages}</span></button>`);
-      used = L.slots.length;
     }
-    // Every slot is always there; the empty ones show free (as the pad's «sin asignar»).
-    for (let i = used; i < L.slots.length; i++) html.push(`<span class="hz-btn hz-libre" style="${pos(L.slots[i]!)}" aria-hidden="true"></span>`);
+    // Every slot is always there; the empty ones show free (as the pad's «sin asignar»). T82 (D106): on a paged level
+    // too (the last page, with fewer than fit: the free ones go between its items and «Más»).
+    for (const i of libres(pg.items.length, fijo, L.slots.length, pg.mas)) html.push(`<span class="hz-btn hz-libre" style="${pos(L.slots[i]!)}" aria-hidden="true"></span>`);
+    // T82 (D107): the ranges, above all the slots, from end to end (intensity, reach, size).
+    if (aj?.rangos.length) html.push(this.rangosHtml(aj, L.slots));
     if (!all.length) html.push(`<p class="hz-empty" style="${box(L.bar)}">Grimorio vacío: aún no conoces hechizos</p>`);
     this.items = items;
     this.el.innerHTML = html.join("");
     this.slotEls.clear();
-    for (const b of this.el.querySelectorAll<HTMLButtonElement>('.hz-btn[data-hz="hechizo"]')) this.slotEls.set(b.dataset.v!, b);
+    for (const b of this.el.querySelectorAll<HTMLButtonElement>('.hz-btn[data-hz="hechizo"], .hz-btn[data-hz="ejecutar"]')) this.slotEls.set(b.dataset.v!, b);
     this.tick();
   }
 
@@ -258,6 +297,46 @@ export class SpellPad {
     return `<button class="hz-btn hz-op${op.actual ? " on" : ""}${op.natural ? " natural" : ""}${bajo ? " con-nota" : ""}" data-hz="opcion" data-v="${esc(op.id)}" style="${pos(s)}" aria-pressed="${!!op.actual}" aria-label="${esc(aria)}" title="${esc(`${op.nombre}${nota ? ` · ${nota}` : ""}`)}">${ico}<span${n.length > 8 ? ' class="l"' : ""}>${esc(n)}</span>${bajo}</button>`;
   }
 
+  /** T82 (D107): one option of a spell with ranges (a species to track, a need, an element, a fixed size): on when marked. */
+  private ajusteHtml(h: PadHechizo, o: PadAjusteOpcion, i: number, s: SpellSlot): string {
+    const key = i < DIGITS.length ? ` (${DIGITS[i]!.slice(5)})` : "";
+    const n = corto(o.nombre);
+    const bajo = o.nota ? `<small>${esc(o.nota)}</small>` : "";
+    const aria = `${this.nombres.get(h.id) ?? h.nombre}: ${o.nombre}${o.nota ? ` (${o.nota})` : ""}${o.natural ? "" : o.on ? ", marcada" : ", sin marcar"}${key}`;
+    return `<button class="hz-btn hz-op hz-aj${o.on ? " on" : ""}${o.natural ? " natural" : ""}${bajo ? " con-nota" : ""}" data-hz="ajuste" data-v="${esc(o.id)}" style="${pos(s)}" aria-pressed="${o.on}" aria-label="${esc(aria)}" title="${esc(`${o.nombre}${o.nota ? ` · ${o.nota}` : ""}`)}"><i class="ap-ico">${o.icon ?? spellIcon(h.id)}</i><span${n.length > 8 ? ' class="l"' : ""}>${esc(n)}</span>${bajo}</button>`;
+  }
+
+  /** T82 (D107): the ranges, one per line, over the whole width of the slots, just above the top row. */
+  private rangosHtml(a: PadAjustes, slots: readonly SpellSlot[]): string {
+    const half = slots[0]!.size / 2;
+    const x0 = Math.min(...slots.map((q) => q.x)) - half;
+    const x1 = Math.max(...slots.map((q) => q.x)) + half;
+    const top = Math.min(...slots.map((q) => q.y)) - half - 8 - a.rangos.length * RANGO_ALTO;
+    const filas = a.rangos
+      .map(
+        (r) =>
+          `<label class="hz-rango"><span class="n">${esc(r.nombre)}</span><b data-rango-texto="${esc(r.id)}">${esc(r.texto)}</b><input type="range" min="0" max="${RANGO_PASOS}" step="1" value="${Math.round(r.pos * RANGO_PASOS)}" data-rango="${esc(r.id)}" aria-label="${esc(`${r.nombre}: de ${r.min} a ${r.max}`)}"><i class="e">${esc(r.min)}</i><i class="e r">${esc(r.max)}</i></label>`,
+      )
+      .join("");
+    return `<div class="hz-rangos" style="${box({ x: x0, y: top, w: x1 - x0, h: a.rangos.length * RANGO_ALTO })}">${filas}</div>`;
+  }
+
+  /** T82: after a range moved, its value in words and which fixed options are lit (a size that matches). */
+  private pintarAjustes(a: PadAjustes): void {
+    for (const r of a.rangos) {
+      const b = this.el.querySelector(`[data-rango-texto="${CSS.escape(r.id)}"]`);
+      if (b && b.textContent !== r.texto) b.textContent = r.texto;
+    }
+    for (const o of a.opciones) {
+      const b = this.el.querySelector<HTMLElement>(`.hz-aj[data-v="${CSS.escape(o.id)}"]`);
+      if (!b) continue;
+      b.classList.toggle("on", o.on);
+      b.setAttribute("aria-pressed", String(o.on));
+    }
+    const t = this.el.querySelector(".hz-todas");
+    if (t && a.todas) t.classList.toggle("on", a.todas.on);
+  }
+
   /** T74: a catalogue in its slot, round like the spells (an empty one, dimmed). */
   private catHtml(c: Catalogo, n: number, i: number, s: SpellSlot): string {
     const key = i < DIGITS.length ? ` (${DIGITS[i]!.slice(5)})` : "";
@@ -270,7 +349,8 @@ export class SpellPad {
     if (!g) return;
     for (const [id, el] of this.slotEls) {
       const e = g.estado(id);
-      const on = !!g.activo?.(id);
+      // T82: the run button of a spell with ranges shows its cooldown, never lit (its options say what is on).
+      const on = el.dataset.hz !== "ejecutar" && !!g.activo?.(id);
       // On, its cooldown does not matter: putting it out is free.
       el.style.setProperty("--cd", on ? "0" : String(Math.max(0, Math.min(1, e.fraccion))));
       const cd = el.querySelector(".ap-cd");
@@ -284,6 +364,9 @@ export class SpellPad {
   }
 }
 
+/** T82: the steps of a range input (its position, 0–1, ×1000) and the height of one range line, px. */
+const RANGO_PASOS = 1000;
+const RANGO_ALTO = 38;
 const hex = (c: number) => `#${(c & 0xffffff).toString(16).padStart(6, "0")}`;
 const r = (v: number) => Math.round(v * 10) / 10;
 const pos = (s: { x: number; y: number; size: number }) => `left:${r(s.x - s.size / 2)}px;top:${r(s.y - s.size / 2)}px`;

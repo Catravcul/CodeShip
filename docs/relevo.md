@@ -1326,3 +1326,14 @@ todos en 🟩.
 - **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/centro-galactico.test.ts src/modules/aerial-sanctuary/data/pisos-esfera.test.ts src/modules/aerial-sanctuary/data/montana.test.ts src/modules/aerial-sanctuary/domain/vuelo-libre.test.ts`;
   en vivo (nivel 2) `codeshipS3.mirador("jupiter")`, `codeshipS3.placeAt("servicios:piso-2:rellano")`.
 - **Procesos:** ninguno (vite 5202 parado).
+
+## Relevo 2026-12-11 — T85 `formas-humanas` (D109, PR #148)
+
+- **Hecho:** `humanoEnForma(especie, persona)` (`fauna/data/morfologia/humano-en-forma.ts`): cualquier forma con la cabeza,
+  la cara, el pelo, la piel, la ropa y las manos de cinco dedos de la persona sobre el esqueleto de la especie. Doménica en
+  todas; las entrenadoras del 3 vuelan sus viajes en su forma propia alada (`formaPropia`, `FORMAS_ALADAS`, `s3-trainers.ts`).
+  Galería `?morfologia=<id>&persona=<nombre>`.
+- **Pendiente:** (1) las formas de las entrenadoras no se inclinan al subir o bajar, y se ven ~100 llamadas por forma (por eso
+  solo hay 5 a la vez, a menos de 70 m). (2) En el pulpo y las medusas, la cabeza humana sustituye la cabeza o la campana:
+  se lee rara. (3) La clase de elementales (`s3-clase.ts`) sigue con las personas en su figura de siempre.
+- **Procesos:** ninguno (vite 5204 parado).

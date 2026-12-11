@@ -8,6 +8,7 @@
  * `public/cinematicas/` y escribiendo su nombre en `video`; mientras falte (o si no carga), se ve la de cámara.
  */
 import type { LineaDialogo } from "../domain/dialogo";
+import { lineasRepaso, REPASO_S } from "@modules/sanctuary-one/domain/cerdo-feto";
 
 export type TipoCinematica = "camara" | "video";
 
@@ -51,14 +52,16 @@ export const CINEMATICAS = {
     ],
   },
   // T63 (D67): en el santuario 1 nace el cerdo gigante (el pulpo se fue al 2: su cinemática queda para allí).
+  // D104: primero repasa su gestación, estadio a estadio (la cámara se acerca a lo pequeño), luego el parto.
   "cerdo-nace": {
     id: "cerdo-nace",
     titulo: "Nace un cerdo gigante",
-    duracionS: 16,
+    duracionS: REPASO_S + 16,
     dialogo: [
-      { quien: NARRADORA, texto: "En el globo de agua ha crecido el embrión de un cerdo gigante.", en: 0.6 },
-      { quien: JUGADORA, texto: "¡Está bajando por la boquilla hacia el mar!", en: 5.5, expresion: "sorpresa" },
-      { quien: NARRADORA, texto: "Nadará hasta la orilla. Desde hoy es uno más del santuario.", en: 10.5, expresion: "sonrisa" },
+      ...lineasRepaso().map((l) => ({ quien: NARRADORA, texto: l.texto, en: l.en })),
+      { quien: NARRADORA, texto: "En el globo de agua ha crecido el embrión de un cerdo gigante. Se rompe la bolsa.", en: REPASO_S + 0.6 },
+      { quien: JUGADORA, texto: "¡Está bajando por la boquilla hacia el mar!", en: REPASO_S + 5.5, expresion: "sorpresa" },
+      { quien: NARRADORA, texto: "Nadará hasta la orilla. Desde hoy es uno más del santuario.", en: REPASO_S + 10.5, expresion: "sonrisa" },
     ],
   },
 } as const satisfies Record<string, CinematicaDef>;

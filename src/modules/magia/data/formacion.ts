@@ -12,6 +12,9 @@ import { MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
  * EL ÁRBOL DE LA FORMACIÓN (T78, D102): de qué cuelga cada hechizo y cada opción. NUESTRO (ficción, licencia de juego):
  * Cold Sanctuary no tiene ramas de hechizos; estas siguen lo que pide un cuerpo antes de lo siguiente.
  *
+ * T82 (D107): Rastrear, Impulso, Cuidar, Elemental y Talla son un hechizo con botones de opción y ranges; sus opciones
+ * aquí son las maneras que enseña cada especie (qué botón abren y hasta dónde sube el range). Nutrir ← Cuidar.
+ *
  * - **Raíces**: Talla, Impulso, Cuidar y Rastrear (lo primero que se aprende: la recepción del 3 enseña la talla; las
  *   especies, sus maneras de rastrear, de moverse y de cuidarse).
  * - **Ramas de los hechizos** (`REQUISITO`): Volar ← Impulso (primero moverse deprisa, luego despegar); Cambio de forma ←
@@ -33,6 +36,7 @@ export const REQUISITO: Readonly<Record<string, string>> = {
   "rumbo-de-la-danza": "rastrear",
   "aire-de-las-cumbres": "volar",
   elemental: "volar",
+  nutrir: "cuidar",
 };
 const PORQUE_HECHIZO: Readonly<Record<string, string>> = {
   volar: "primero moverse deprisa, luego despegar",
@@ -41,6 +45,7 @@ const PORQUE_HECHIZO: Readonly<Record<string, string>> = {
   "rumbo-de-la-danza": "primero saber dónde están, luego saber ir",
   "aire-de-las-cumbres": "el aire de las cumbres se nota volando",
   elemental: "los maestros lo enseñan en el aire, sobre el mar (D7)",
+  nutrir: "primero cuidar el cuerpo, luego llenarle el estómago",
 };
 const RAMA: Readonly<Record<string, string>> = { personas: "de las personas", animales: "de los animales", seres: "de todos los seres", tierra: "de tierra", agua: "del agua", calma: "de la calma", compania: "de la compañía", forma: "de la forma física" };
 const ORDEN_ELEMENTOS = ["tierra", "agua", "aire", "fuego"];
@@ -67,6 +72,7 @@ const ENSENA_HECHIZO: Readonly<Record<string, string>> = {
   impulso: "cada especie, su manera (abajo); entero, la abeja hechicera o el grimorio magnate",
   cuidar: "cada especie, su manera (abajo); entero, la abeja hechicera o el grimorio magnate",
   elemental: "los maestros, sobre el mar, elemento a elemento; cualquiera que lo sepa (D1)",
+  nutrir: "cualquiera que lo sepa (D1): la abeja hechicera; tú, con el grimorio magnate",
 };
 
 const QUIEN: Readonly<Record<string, string>> = { personas: "las personas (los integrantes)", animales: "los animales", seres: "todos los seres" };
@@ -75,17 +81,28 @@ const NECESIDAD: Readonly<Record<string, string>> = { calma: "tu calma", compani
 const coma = (v: number) => String(v).replace(".", ",");
 const alcance = (m: number) => (m < 1000 ? `${m} m` : `${coma(m / 1000)} km`);
 
-/** Lo que hace una opción, claro (D102: «no las consigo entender por el nombre»). */
+const xx = (v: number) => `×${coma(v)}`;
+/** T82 (D107): el botón que abre cada necesidad en «Cuidar». */
+const BOTON_NECESIDAD: Readonly<Record<string, string>> = { calma: "Calma", compania: "Compañía", forma: "Salud" };
+
+/**
+ * Lo que hace una opción, claro (D102: «no las consigo entender por el nombre»). T82 (D107): ya no es un botón suelto,
+ * es una manera que se aprende de una especie: dice qué botón abre y hasta dónde sube el range del hechizo.
+ */
 function queHaceOpcion(h: Hechizo, o: OpcionHechizo): { que: string; nota?: string; rama?: string } {
   const m = o.mundo;
-  if (m?.tipo === "revelar") return { que: `Marca con un haz de luz a ${QUIEN[m.que]} a menos de ${alcance(m.radioM)}, durante ${m.segundos} s, y dice cuántos hay y el más cercano.`, nota: `${QUIEN_CORTO[m.que]} · ${alcance(m.radioM)}`, rama: m.que };
+  if (m?.tipo === "revelar") {
+    const boton = m.que === "personas" ? "el botón Personas" : m.que === "animales" ? "un botón por cada especie de animal" : "el botón Personas y uno por cada especie de animal";
+    return { que: `Marca con un haz de luz a ${QUIEN[m.que]} a menos de ${alcance(m.radioM)}, durante ${m.segundos} s, y dice cuántos hay y el más cercano. Aprenderla da a «Rastrear» ${boton} y sube su range de alcance hasta ${alcance(m.radioM)}.`, nota: `${QUIEN_CORTO[m.que]} · ${alcance(m.radioM)}`, rama: m.que };
+  }
   if (m?.tipo === "cuerpo") {
     const partes = [m.paso && m.paso > 1 ? `andas ×${coma(m.paso)} más deprisa` : "", m.nado && m.nado > 1 ? `nadas ×${coma(m.nado)} más deprisa` : ""].filter(Boolean);
     const tierra = (m.paso ?? 1) >= (m.nado ?? 1);
-    return { que: `Durante ${m.segundos} s ${partes.join(" y ")} (un aro de su color gira a tus pies).`, nota: partes.join(" · ").replace(/ más deprisa/g, ""), rama: tierra ? "tierra" : "agua" };
+    const botones = [m.paso && m.paso > 1 ? `Correr (hasta ${xx(m.paso)})` : "", m.nado && m.nado > 1 ? `Nadar (hasta ${xx(m.nado)})` : ""].filter(Boolean).join(" y ");
+    return { que: `Durante ${m.segundos} s ${partes.join(" y ")} (un aro de su color gira a tus pies). Aprenderla da a «Impulso» el botón ${botones}: su range de velocidad llega hasta ahí.`, nota: partes.join(" · ").replace(/ más deprisa/g, ""), rama: tierra ? "tierra" : "agua" };
   }
-  if (m?.tipo === "cuidar") return { que: `Cuida ${NECESIDAD[m.que] ?? m.que} y te dice cuánto cambió.`, nota: m.que === "compania" ? "compañía" : m.que === "forma" ? "forma física" : "calma", rama: m.que };
-  if (m?.tipo === "elemental") return { que: `Lanza ${ELEMENTALES[m.elemento].como} desde tus manos hacia donde miras, en cualquier sitio (alcance ${ELEMENTALES[m.elemento].alcanceM} m).` };
+  if (m?.tipo === "cuidar") return { que: `Cuida ${NECESIDAD[m.que] ?? m.que} y te dice cuánto cambió. Aprenderla da a «Cuidar» el botón ${BOTON_NECESIDAD[m.que] ?? m.que}; cuánto llena lo dice su range de intensidad.`, nota: m.que === "compania" ? "compañía" : m.que === "forma" ? "forma física" : "calma", rama: m.que };
+  if (m?.tipo === "elemental") return { que: `Lanza ${ELEMENTALES[m.elemento].como} desde tus manos hacia donde miras, en cualquier sitio. Aprenderlo da a «Elemental» el botón ${ELEMENTALES[m.elemento].nombre}; su tamaño y hasta dónde vuela (de 10 a 90 m), los ranges de intensidad y alcance.` };
   return { que: o.efecto || h.efecto };
 }
 
@@ -123,7 +140,7 @@ function nodosDeOpciones(h: Hechizo, familia: string): NodoBase[] {
 /** Las tallas del selector (la natural no: es quitar el hechizo): Gigante → Colosal, e Insecto. */
 function nodosDeTalla(familia: string): NodoBase[] {
   const t = (id: string) => TALLAS.find((x) => x.id === id)!;
-  const n = (id: string, padre: string, porque: string): NodoBase => ({ id: `talla:${id}`, nombre: `Talla ${t(id).nombre.toLowerCase()}`, corto: t(id).nombre, familia, padre, que: `Te vuelves de ${alcance(t(id).altoM!)} de alto hasta que elijas «Humana» (tu talla). De dónde sale: ${t(id).fuente}.`, nota: alcance(t(id).altoM!), clave: TALLA.id, porque });
+  const n = (id: string, padre: string, porque: string): NodoBase => ({ id: `talla:${id}`, nombre: `Talla ${t(id).nombre.toLowerCase()}`, corto: t(id).nombre, familia, padre, que: `Un botón de talla fija: pone el range de la Talla en ${alcance(+t(id).altoM!.toFixed(2))} (el range deja cualquier alto de 7 cm a 28 m) y «Tomar» te vuelve de ese alto hasta que elijas «Humana» (tu talla). De dónde sale: ${t(id).fuente}.`, nota: alcance(t(id).altoM!), clave: TALLA.id, porque });
   return TALLAS.filter((x) => x.id !== TALLA_NATURAL).map((x) => (x.id === "colosal" ? n(x.id, "talla:gigante", "primero gigante, luego colosal") : n(x.id, TALLA.id, "una talla del selector")));
 }
 

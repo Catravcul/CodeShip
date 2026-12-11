@@ -60,3 +60,15 @@ body.in-grimorio .vstick:not(.cam-stick > .vstick), body.in-grimorio .zg-pad { d
 .hz-op.on small { text-shadow: none; }
 /* T78 (D102): «Formación» at the root, among the catalogues (a tree, greener). */
 .hz-btn.hz-formacion { background: radial-gradient(circle at 40% 35%, #4f9a78e6, #1d4a38e6 70%); border-color: #b8f0d4cc; }
+
+/* T82 (D107): a spell with options and ranges. The run button (greener) and «Todas»; the ranges, above all the slots,
+   from end to end (Berón: «arriba de todos los botones un range de extremo a extremo para la intensidad»). */
+.hz-btn.hz-ejecutar { background: radial-gradient(circle at 40% 35%, #4fb08ae6, #1d5a40e6 70%); border-color: #c4f7dccc; }
+.hz-btn.hz-todas:not(.on) { background: radial-gradient(circle at 40% 35%, #8a68c8e6, #3a2560e6 70%); }
+.hz-rangos { position: absolute; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 0 8px; border-radius: 12px; background: #1a1028d9; border: 1px solid #c79cff66; box-shadow: 0 2px 6px #0007; pointer-events: auto; touch-action: none; }
+.hz-rango { display: flex; flex-wrap: wrap; align-items: center; height: 38px; color: #f4ecff; font: 600 11px/1 system-ui, sans-serif; text-shadow: 0 1px 2px #000a; user-select: none; -webkit-user-select: none; }
+.hz-rango .e { order: 1; font-style: normal; font-size: 9px; opacity: 0.7; }
+.hz-rango .n { order: 2; margin-left: auto; margin-right: 4px; }
+.hz-rango b { order: 3; margin-right: auto; color: #ffd76a; font-weight: 800; }
+.hz-rango .e.r { order: 4; }
+.hz-rango input { order: 5; flex: 0 0 100%; width: 100%; height: 20px; margin: 1px 0 0; accent-color: #ffc94a; touch-action: none; }

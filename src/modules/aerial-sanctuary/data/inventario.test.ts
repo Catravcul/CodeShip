@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
 import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, MARCO, hollowPlan, specialFloorPlan } from "./montana";
 import { CEDRO, CEDRO_PARED, blockCorners } from "./arboles-colosales";
-import { ESFERAS_PISO } from "./pisos-esfera";
-import { CENTRO_NUBES, PISOS_NUBE, RING_NUBES_M } from "./pisos-nube";
+import { ESFERAS_PISO, radioCubierta } from "./pisos-esfera";
+import { CENTRO_NUBES, PISOS_NUBE, RING_NUBES_M, cimaDeNube } from "./pisos-nube";
 import { roomSize } from "./layout";
 import { BIOME_ISLAND, CORE_DEF, MOUNTAIN, gates } from "./bioma-island";
 import { keptClear } from "../domain/mountain";
@@ -235,6 +235,14 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     for (const id of Object.keys(CAMPUS_IN_S1)) expect(N.areas.find((a) => a.id === `entrenamiento:${id}`), id).toBeDefined();
     // From the islands (the helipad's apron) one flies to every floor's landing and back (Áreas «Ir»).
     for (const e of P.entradas) expect(shortestWay(N.graph, "entrenamiento:helipuerto:centro", e.point), e.id).toBeDefined();
+    // D105 (T84) «los anillos de pisos del 3 pasan a ser nubes»: round each floor, no flat white disc (a ring) but a cloud's
+    // top, its edge in round lumps, its deck all inside.
+    P.esferas.forEach((e, i) => {
+      const r = radioCubierta(e.burbuja, e.suelo) + 0.3;
+      const d = cimaDeNube({ x: 0, z: 0 }, r, i).map((p) => Math.hypot(p.x, p.z));
+      expect(Math.min(...d), e.def.id).toBeGreaterThanOrEqual(r - 1e-6);
+      expect(Math.max(...d) - Math.min(...d), e.def.id).toBeGreaterThan(r * 0.05);
+    });
   });
 
   it("§5 Pisos: las salas de entrenamiento en su piso especial lleno, el criadero en el piso de cría del santuario 1 y los servicios del campus en sus pisos", () => {

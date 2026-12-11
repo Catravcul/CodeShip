@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FORMAS, GRUPOS_FORMA, SIN_FORMA, formasDelGrupo, nombreDeForma, nombreLargoDeForma } from "./formas";
+import { FORMAS, FORMAS_ALADAS, GRUPOS_FORMA, SIN_FORMA, formasDelGrupo, nombreDeForma, nombreLargoDeForma } from "./formas";
 import { MORFOLOGIAS, RETIRADAS_S3, morfologia } from "@modules/fauna/data/morfologia";
 import { corto } from "../../../ui/spell-pad-model";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
@@ -73,5 +73,13 @@ describe("T78 (D99): el cambio de forma con todos los animales nuevos, sacados d
         expect(Number.isFinite(p.cuerpo.y), `${f.id} ${g}`).toBe(true);
       }
     }
+  });
+
+  it("T85 (D109): las formas aladas (las que vuelan con sus alas: para los viajes de las hechiceras) salen de los datos", () => {
+    expect(FORMAS_ALADAS).toContain("abeja");
+    expect(FORMAS_ALADAS).toContain("libelula");
+    expect(FORMAS_ALADAS).not.toContain("hormiga");
+    expect(FORMAS_ALADAS).not.toContain("lobo-artico");
+    for (const id of FORMAS_ALADAS) expect(FORMAS.some((f) => f.id === id), id).toBe(true);
   });
 });

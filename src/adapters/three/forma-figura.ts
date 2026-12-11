@@ -1,15 +1,17 @@
 import * as THREE from "three";
 import { FiguraMorfologica } from "./morfologia";
-import { ESPECIES_FORMA, insectoConRasgosHumanos, type RasgosPersona } from "@modules/fauna/data/morfologia/rasgos-forma";
+import { ESPECIES_FORMA, type RasgosPersona } from "@modules/fauna/data/morfologia/rasgos-forma";
+import { humanoEnForma } from "@modules/fauna/data/morfologia/humano-en-forma";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { gestoDeForma, pasoBaseHz, pasoVisibleHz, poseDeForma, seMueve, type EstadoForma } from "@modules/fauna/data/morfologia/gesto-forma";
 import { HUMANA } from "@modules/magia/domain/formas";
-import type { Look } from "@modules/sanctuary-one/data/looks";
+import { lookOf, type Look } from "@modules/sanctuary-one/data/looks";
 
 /**
- * LA FORMA DE ELLA CON EL «CAMBIO DE FORMA» (T54, D49; docs/design/grimorio.md §Cambio de forma). En su forma natural
- * (humana) se ve su figura de siempre; en la de un insecto, el insecto de la librería de morfología con sus rasgos
- * humanos (rasgos-forma.ts: su pelo, su cara y su ropa), del largo de su estatura por su talla, en el mismo `rig` (sigue
+ * LA FORMA DE UNA PERSONA CON EL «CAMBIO DE FORMA» (T54, D49; docs/design/grimorio.md §Cambio de forma): Doménica y, desde
+ * T85 (D109), las demás hechiceras (s3-trainers.ts). En su forma natural (humana) se ve su figura de siempre; en la de
+ * cualquier especie, ELLA con el esqueleto de la especie (humano-en-forma.ts: su cara, su pelo, su piel, su ropa y sus
+ * dedos, en la postura y con las extremidades de la especie), del largo de su estatura por su talla, en el mismo `rig` (sigue
  * su sitio, su giro y la primera persona). Una figura por forma, hecha la primera vez que se toma (≈ 150 bloques); se
  * anima con el gesto de lo que hace (T79, D101: fauna/data/morfologia/gesto-forma.ts): con «Volar», en el aire o bajo
  * el agua, las aladas vuelan con sus alas y las patas recogidas y las demás nadan en el aire; andando, el paso va al
@@ -46,9 +48,11 @@ export class FormaFigura {
     if (id !== HUMANA) {
       let f = this.hechas.get(id);
       if (!f) {
-        // T78 (D99): un insecto de la nave, con sus rasgos; cualquier otra especie de la librería, tal cual.
-        const m = ESPECIES_FORMA.includes(id) ? insectoConRasgosHumanos(id, this.rasgos) : morfologia(id);
-        if (!m) return void (this.humana.visible = true);
+        // T85 (D109): cualquier especie de la librería con SU figura humana (cara, pelo, piel, ropa y dedos) en la
+        // postura y con las extremidades de la especie (humano-en-forma.ts).
+        const sp = morfologia(id);
+        if (!sp) return void (this.humana.visible = true);
+        const m = humanoEnForma(sp, this.rasgos);
         f = new FiguraMorfologica(m);
         f.root.name = `forma-${id}`;
         // T78: un insecto mide su largo (sin patas ni antenas, como en T54); otra especie, su medida mayor entera (el
@@ -84,15 +88,27 @@ export class FormaFigura {
   }
 }
 
-/** Los rasgos de una persona de su `Look` (sanctuary-one/data/looks.ts): pelo, piel, ojos, labios, camiseta. */
+/**
+ * Los rasgos de una persona de su `Look` (sanctuary-one/data/looks.ts): pelo, piel, ojos, labios, y su ropa entera
+ * (T85: camiseta o chaqueta, mangas, pantalón o falda, botas, zapatos), barba, gafas y gorro.
+ */
 export function rasgosDeLook(id: string, l: Look): RasgosPersona {
-  return {
-    id,
-    pelo: l.hair,
-    piel: l.skin,
-    ojos: l.eyes,
-    ...(l.lips !== undefined ? { labios: l.lips } : {}),
-    ropa: l.top,
-    peloLargo: /largo|melena|rizado|bob/.test(l.hairStyle ?? ""),
-  };
+  const o: { -readonly [K in keyof RasgosPersona]?: RasgosPersona[K] } = {};
+  const torso = l.jacket ?? l.vest ?? l.top;
+  o.mangas = l.sleeveless ? l.skin : (l.jacket ?? l.sleeves ?? l.top);
+  o.antebrazos = l.sleeveless ? l.skin : (l.jacket ?? l.sleeves ?? l.skin);
+  o.pantalon = l.skirt && !l.skirt.tights ? l.skin : l.pants;
+  o.cadera = l.skirt?.color ?? l.pants;
+  o.espinillas = l.boots ?? (l.shorts || (l.skirt && !l.skirt.tights) ? l.skin : l.pants);
+  o.zapatos = l.boots ?? l.shoes;
+  if (l.lips !== undefined) o.labios = l.lips;
+  if (l.bangs) o.flequillo = true;
+  if (l.beard !== "ninguna") o.barba = true;
+  if (l.glasses !== undefined) o.gafas = l.glasses;
+  const gorro = l.beanie ?? l.cap?.[0] ?? l.turban?.[0] ?? (l.hairStyle === "gorro-cocinero" ? 0xf4f4f2 : undefined);
+  if (gorro !== undefined) o.gorro = gorro;
+  return { id, pelo: l.hair, piel: l.skin, ojos: l.eyes, ropa: torso, peloLargo: /largo|melena|rizado|bob|coleta/.test(l.hairStyle ?? ""), ...o };
 }
+
+/** Los rasgos de alguien por su nombre (su `Look`, o uno variado de su nombre como en Cold Sanctuary). */
+export const rasgosDe = (nombre: string): RasgosPersona => rasgosDeLook(nombre.toLowerCase().normalize("NFD").replace(/[^a-z]/g, ""), lookOf(nombre));

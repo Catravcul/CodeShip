@@ -15,6 +15,9 @@ import { pasosConVuelo } from "@modules/aerial-sanctuary/application/ruta-voland
 import { RECINTO_VUELO, obstaculosVuelo } from "@modules/aerial-sanctuary/data/montana";
 import { textSign } from "./interior/sign";
 import type { Actor } from "./s3-stage";
+import { FormaFigura, rasgosDeLook } from "./forma-figura";
+import { FORMAS_ALADAS } from "@modules/magia/data/formas";
+import { HUMANA, formaPropia } from "@modules/magia/domain/formas";
 
 /**
  * The trainers of sanctuary 3 in the scene (data/trainers.ts, domain/roster.ts): simple cube figures that go along the
@@ -34,6 +37,15 @@ const WALK_MS = CARRERA.corre;
  * flying pose (CubeFigure.fly).
  */
 const FLY_MS = CARRERA.vuela;
+/**
+ * T85 (D109, Berón 2026-12-11: «Doménica no es la única hechicera humana, los demás humanos también deben tener sus
+ * formas transformadas»): las entrenadoras son hechiceras (D1), y vuelan sus viajes en su FORMA PROPIA (una alada,
+ * `formaPropia`), siguiendo viéndose ellas (humano-en-forma.ts: su cara, su pelo, su ropa, sus dedos), con el vuelo de
+ * su especie (D101). Solo cerca de la cámara (cada forma son ~100 bloques; lejos, su figura de siempre) y unas pocas a
+ * la vez.
+ */
+const FORMA_CERCA_M = 70;
+const FORMAS_A_LA_VEZ = 5;
 type WayStep = { x: number; y: number; z: number; fly?: boolean };
 
 interface Walker {
@@ -50,6 +62,10 @@ interface Walker {
   via?: string;
   /** The waypoints from that point in to her spot. */
   out?: readonly { x: number; y: number; z: number }[];
+  /** T85: what holds her own figure (hidden while she is in her form), her form (made the first time) and whether she is near enough to take it. */
+  readonly cuerpo: THREE.Group;
+  forma?: FormaFigura;
+  cerca: boolean;
 }
 
 const farAt = new THREE.Vector3();
@@ -91,7 +107,9 @@ export class TrainerCrowd {
       if (own) fig.dress(own);
       const rig = new THREE.Group();
       fig.root.scale.setScalar(t.heightM / 1.6 * 0.92);
-      rig.add(fig.root);
+      const cuerpo = new THREE.Group();
+      cuerpo.add(fig.root);
+      rig.add(cuerpo);
       const sign = textSign(t.name);
       sign.scale.multiplyScalar(0.7);
       sign.position.y = t.heightM + 0.45;
@@ -99,7 +117,7 @@ export class TrainerCrowd {
       this.root.add(rig);
       // Far off, the figure merged in one draw call (figura-lejana.ts, T17).
       this.far.push({ f: new FarFigure(fig.root, rig), rig });
-      return { who: t, actor: { rig, fig }, key: "", path: [], i: 0, face: 0, stride: 0, lent: false };
+      return { who: t, actor: { rig, fig }, key: "", path: [], i: 0, face: 0, stride: 0, lent: false, cuerpo, cerca: false };
     };
     for (const t of people) {
       const w = make(t);
@@ -220,6 +238,35 @@ export class TrainerCrowd {
       rig.visible = shown(farAt.x, farAt.z);
       if (rig.visible) f.update(cam, farAt);
     }
+    // T85: las más cercanas de las que vuelan toman su forma (las demás, su figura de siempre).
+    const vuelan = this.walkers
+      .filter((w) => !w.lent && w.actor.rig.visible && !!w.path[w.i]?.fly)
+      .map((w) => ({ w, d: w.actor.rig.getWorldPosition(farAt).distanceTo(cam) }))
+      .filter((x) => x.d < FORMA_CERCA_M)
+      .sort((a, b) => a.d - b.d)
+      .slice(0, FORMAS_A_LA_VEZ);
+    for (const w of this.walkers) w.cerca = vuelan.some((x) => x.w === w);
+  }
+
+  /** T85: her own form (a winged one, always the same: `formaPropia`), made the first time she takes it. */
+  private formaDe(w: Walker): FormaFigura {
+    if (!w.forma) {
+      const t = w.who;
+      const own = namedLook(t.name);
+      const rasgos = own ? rasgosDeLook(t.id, own) : { id: t.id, pelo: t.hair, piel: t.skin, ojos: 0x2a1c12, ropa: t.clothes, peloLargo: t.longHair };
+      w.forma = new FormaFigura(w.actor.rig, w.cuerpo, rasgos);
+    }
+    return w.forma;
+  }
+
+  /** T85: the form trainer `id` flies in (her own), for the journeys and the tests. */
+  formaPropia(id: string): string | undefined {
+    return formaPropia(id, FORMAS_ALADAS);
+  }
+
+  /** T85: the form she has now (`humana` = her own figure). */
+  formaAhora(id: string): string {
+    return this.walkers.find((q) => q.who.id === id)?.forma?.forma ?? HUMANA;
   }
 
   update(dt: number, hour: number): void {
@@ -268,6 +315,10 @@ export class TrainerCrowd {
   private step(w: Walker, dt: number): void {
     const rig = w.actor.rig;
     const target = w.path[w.i];
+    // T85: in the air (near the camera) in her own winged form; on her feet, her own figure.
+    const forma = target?.fly && w.cerca ? formaPropia(w.who.id, FORMAS_ALADAS) : undefined;
+    if (forma) this.formaDe(w).poner(forma);
+    else w.forma?.poner(HUMANA);
     if (!target) {
       w.actor.fig.walk(w.stride, 0);
       rig.rotation.y = w.face;
@@ -291,7 +342,8 @@ export class TrainerCrowd {
         if (d > 0.01) rig.rotation.y = Math.atan2(dx, dz);
       }
       w.stride += dt * 6;
-      w.actor.fig.fly(w.stride, true, { climb: Math.atan2(dy, Math.max(d, 1e-6)), superhero: true });
+      if (forma) w.forma!.update(dt, w.who.heightM, { en: "aire", vuela: true, rapidezMs: FLY_MS });
+      else w.actor.fig.fly(w.stride, true, { climb: Math.atan2(dy, Math.max(d, 1e-6)), superhero: true });
       return;
     }
     const go = WALK_MS * dt;
@@ -339,6 +391,8 @@ export class TrainerCrowd {
     const w = this.walkers.find((q) => q.who.id === id);
     if (!w) return undefined;
     w.lent = on;
+    // Lent, she is moved as her own figure (the stage and the class pose it).
+    w.forma?.poner(HUMANA);
     return w.actor;
   }
 

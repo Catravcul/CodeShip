@@ -4,6 +4,7 @@ import { poseAccion } from "@modules/fauna/data/morfologia/conductas-poses";
 import type { Accion } from "@modules/fauna/data/morfologia/conductas";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { cerdoAt, RECIEN_NACIDO_M, SACO } from "@modules/sanctuary-one/domain/cerdo";
+import { esqueletoFeto, fetoForma, poseFeto } from "@modules/sanctuary-one/domain/cerdo-feto";
 import { GLOBE } from "@modules/sanctuary-one/data/globo";
 import { WATER_Y } from "@modules/sanctuary-one/data/site";
 import { FiguraMorfologica } from "./morfologia";
@@ -42,6 +43,8 @@ export class CerdoVivos {
   private readonly cam = new THREE.Vector3();
   private readonly caja = new THREE.Box3();
   private readonly tmp = new THREE.Vector3();
+  /** The day its skeleton was last reshaped to (D104: the fetus's proportions; 114 the piglet's). */
+  private diaForma = -1;
 
   constructor(parent: THREE.Object3D) {
     this.g.name = "cerdo-gigante";
@@ -51,7 +54,7 @@ export class CerdoVivos {
     this.saco = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), new THREE.MeshStandardMaterial({ color: 0xe8d8d0, emissive: 0x5a3a36, transparent: true, opacity: 0.32, roughness: 0.2, depthWrite: false, side: THREE.DoubleSide }));
     this.saco.scale.set(SACO.ancho / 2, SACO.ancho / 2.4, SACO.largo / 2);
     this.saco.position.set(GLOBE.huevo.x, GLOBE.huevo.y, GLOBE.huevo.z);
-    this.blasto = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mat(0xf0c8c0, { transparent: true, opacity: 0.8 }));
+    this.blasto = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mat(0xf0c8c0, { transparent: true, opacity: 0.6, emissive: 0x402a26 }));
     this.blasto.position.copy(this.saco.position);
     for (const k of Object.keys(CERDO.paleta)) this.piel[k] = this.embrion.materialPropio(k, { transparent: true });
     this.g.add(this.saco, this.blasto, this.embrion.root);
@@ -60,6 +63,10 @@ export class CerdoVivos {
   /** The embryo and newborn's figure (the camera of its birth's cinematic follows it). */
   get embrionFig(): THREE.Object3D {
     return this.embrion.root;
+  }
+  /** The sac's middle (where the replay of its gestation is looked at, D104). */
+  get sacoEn(): THREE.Vector3 {
+    return this.saco.position;
   }
   /** A pig's giant figure (for the tests and the hooks), if it has one. */
   gigante(n: number): FiguraMorfologica | undefined {
@@ -105,16 +112,25 @@ export class CerdoVivos {
     // The early conceptus: a ball that stretches into a thread (days 11–12), then gives way to the body.
     this.blasto.visible = p.blasto > 0.005 && !gone;
     const b = p.blasto * SACO.ancho;
-    this.blasto.scale.set(b / Math.sqrt(p.hilo), b / Math.sqrt(p.hilo), b * p.hilo * 0.5);
+    // A ball (the morula, the blastocyst) that stretches into a thread up to 3 times its width (days 11–12).
+    this.blasto.scale.set(b / Math.sqrt(p.hilo), b / Math.sqrt(p.hilo), b * Math.max(1, p.hilo * 0.5));
     const fig = this.embrion;
     fig.root.visible = p.largo > 0 && !gone;
     if (!fig.root.visible) return;
+    // D104: the fetus's own proportions (big head, limb buds, no hooves or bristles yet), reshaped each half day.
+    const dia = p.curl > 0.5 ? Math.round(p.dia * 2) / 2 : 114;
+    if (dia !== this.diaForma) {
+      this.diaForma = dia;
+      fig.remodelar(esqueletoFeto(CERDO.esqueleto, fetoForma(dia)));
+    }
     const largo = p.largo * RECIEN_NACIDO_M;
     fig.root.scale.setScalar(largo);
     // Pale and see-through as an embryo, its pink skin as it grows (palido 1 … 0).
     for (const [key, m] of Object.entries(this.piel)) {
-      m.color.set(0xf4e4e0).lerp(new THREE.Color(CERDO.paleta[key] ?? 0xffffff), 1 - p.palido);
-      m.opacity = 1 - p.palido * 0.35;
+      m.color.set(0xf0b4aa).lerp(new THREE.Color(CERDO.paleta[key] ?? 0xffffff), 1 - p.palido);
+      m.opacity = 1 - p.palido * 0.2;
+      // A glow of its own, so it is seen in the globe's dark water through the sac (D104).
+      m.emissive.set(0x3a2420).multiplyScalar(0.6 + 0.6 * p.palido);
     }
     // Curled in the sac, lying on its side; born (D80), it swims down the globe's nozzle, on its axis, to the sea's
     // surface under it (its back out of the water), and from there it swims on (its giant form, update).
@@ -122,9 +138,10 @@ export class CerdoVivos {
     const y = p.curl > 0.5 ? this.saco.position.y - largo * 0.25 : this.saco.position.y + (mar - this.saco.position.y) * p.sale;
     fig.root.position.set(GLOBE.huevo.x, y, GLOBE.huevo.z);
     // Head down while it dives along the nozzle, level again at the surface.
-    fig.root.rotation.set(p.curl > 0.5 ? 0 : (Math.PI / 2.4) * Math.sin(Math.PI * Math.min(1, p.sale * 1.1)), 0, p.curl > 0.5 ? Math.PI / 2 : 0);
+    // D104: curled upright in the sac (no longer on its side), so its C (head on its chest) is seen from the side.
+    fig.root.rotation.set(p.curl > 0.5 ? 0 : (Math.PI / 2.4) * Math.sin(Math.PI * Math.min(1, p.sale * 1.1)), 0, 0);
     const a: Accion | GestoId = p.curl > 0.5 ? "dormir" : p.sale > 0 ? "andar" : "alerta";
-    fig.aplicar(poseAccion(CERDO, a, t));
+    fig.aplicar(p.curl > 0.5 ? poseFeto(fetoForma(p.dia)) : poseAccion(CERDO, a, t));
     if (p.curl > 0.5) {
       // Curled in the sac: its whole posed body, centred in it, and never out of it (a little room to spare).
       fig.root.updateMatrixWorld(true);

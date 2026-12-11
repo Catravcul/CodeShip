@@ -238,6 +238,15 @@ export function cumuloBajoPiso(seed: number, top: { readonly x: number; readonly
     puffs.push({ dx: Math.cos(a) * d, dy: yTop - sy - cy, dz: Math.sin(a) * d, sx, sy, sz, shade });
   // Its top: one broad flat puff, just under the floor.
   put(0, 0, 0.88 * r, 0.88 * r, 0.12 * thick, top.y - 0.3, 1);
+  // D105 (T84, Berón 2026-12-11 18:19: «los anillos de pisos del 3 pasan a ser nubes»): its rim, a ring of round lumps
+  // whose tops reach just under the floor and bulge out past its top's lumpy edge (contornoNubeRedonda), so from the side
+  // it is a cloud's edge, not a plate's.
+  const nb = BORDE_BULTOS;
+  for (let i = 0; i < nb; i++) {
+    const s = r * (0.26 + 0.1 * R());
+    const sy = Math.min(s * 0.8, thick * 0.3);
+    put((i * 2 * Math.PI) / nb + (R() - 0.5) * 0.15, r * (0.9 + 0.06 * R()), s, s * (0.85 + 0.2 * R()), sy, top.y - 0.3 - R() * 1.5, 0.99);
+  }
   // Its body: lumps of every size round it at every depth (a cauliflower's sides), each within the cloud's depth; the
   // higher, the whiter.
   for (let i = 0; i < 11; i++) {
@@ -253,6 +262,30 @@ export function cumuloBajoPiso(seed: number, top: { readonly x: number; readonly
     put((i * 2 * Math.PI) / 3 + R(), 0.32 * r, 0.62 * r, 0.58 * r, sy, top.y - thick + 2 * sy, 0.72 + 0.04 * R());
   }
   return { kind: "cumulo", x: top.x, y: cy, z: top.z, puffs };
+}
+
+/** D105 (T84): how many round lumps make the rim of a floor's cumulus. */
+export const BORDE_BULTOS = 16;
+
+/**
+ * D105 (T84): THE TOP OF A FLOOR'S CLOUD, ROUND BUT A CLOUD (not a disc: «los anillos de pisos pasan a ser nubes»): the
+ * outline of the flat top round a floor's deck of radius `r` centred at `c`: all of the deck inside, and round it a row of
+ * round lumps about `lobulo` m across bulging out up to `lobulo` past it, each a little different. Counter-clockwise (x, z).
+ */
+export function contornoNubeRedonda(c: { readonly x: number; readonly z: number }, r: number, lobulo: number, seed = 1): { x: number; z: number }[] {
+  const R = rng(seed);
+  const n = Math.max(8, Math.round((2 * Math.PI * r) / lobulo));
+  const alto = Array.from({ length: n }, () => lobulo * (0.4 + 0.55 * R()));
+  const res = 6;
+  const pts: { x: number; z: number }[] = [];
+  for (let i = 0; i < n * res; i++) {
+    const k = Math.floor(i / res);
+    const f = (i % res) / res;
+    const d = r + alto[k]! * Math.sin(Math.PI * f) ** 0.7;
+    const a = (i / (n * res)) * 2 * Math.PI;
+    pts.push({ x: c.x + Math.cos(a) * d, z: c.z + Math.sin(a) * d });
+  }
+  return pts;
 }
 
 /** A rectangle on the plan, world m. */

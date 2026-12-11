@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HECHIZOS } from "@modules/magia/data/hechizos";
-import { CATALOGOS, corto, cuentaPorCatalogo, filaOpciones, grupoDe, pagina, paginar, textoEnergia, type PadHechizo } from "./spell-pad-model";
+import { CATALOGOS, corto, cuentaPorCatalogo, filaAjustes, filaOpciones, grupoDe, libres, pagina, paginar, textoEnergia, type PadAjustes, type PadHechizo } from "./spell-pad-model";
 import { entrar, filaArbol, nodoEn, rutaValida, volver } from "./menu-arbol";
 
 const h = (id: string, tipo?: string, extra: Partial<PadHechizo> = {}): PadHechizo => ({ id, nombre: id, efecto: "", ...(tipo ? { mundo: { tipo } } : {}), ...extra });
@@ -112,5 +112,33 @@ describe("T78 (D99): las opciones de un hechizo en grupos, un nivel más del men
     expect(filaOpciones(ops, undefined, undefined)).toHaveLength(4);
     // Un grupo que ya no existe: vuelve al primer nivel.
     expect(filaOpciones(ops, grupos, "nada")).toHaveLength(4);
+  });
+});
+
+describe("T82 (D106): los casilleros vacíos también al paginar", () => {
+  it("en la última página, con menos que casilleros, los que sobran salen libres (antes no: «Más» los tapaba todos)", () => {
+    // 10 casilleros, «Volver» en el 0, 15 hechizos: 8 por página y «Más» en el 9.
+    const ultima = paginar(Array.from({ length: 15 }, (_, i) => i), 9, 1);
+    expect(ultima.items).toHaveLength(7);
+    expect(ultima.mas).toBe(true);
+    expect(libres(ultima.items.length, 1, 10, ultima.mas)).toEqual([8]);
+    const primera = paginar(Array.from({ length: 15 }, (_, i) => i), 9, 0);
+    expect(libres(primera.items.length, 1, 10, primera.mas)).toEqual([]);
+    // Sin paginar, como en los catálogos: los que sobran hasta el último.
+    expect(libres(3, 1, 10, false)).toEqual([4, 5, 6, 7, 8, 9]);
+    const muchos = paginar(Array.from({ length: 19 }, (_, i) => i), 9, 2);
+    expect(libres(muchos.items.length, 1, 10, muchos.mas)).toEqual([4, 5, 6, 7, 8]);
+  });
+});
+
+describe("T82 (D107): un hechizo con opciones y ranges en los casilleros", () => {
+  const a = (n: number, todas = true): PadAjustes => ({ opciones: Array.from({ length: n }, (_, i) => ({ id: `o${i}`, nombre: `O${i}`, on: i === 0 })), ...(todas ? { todas: { on: false } } : {}), rangos: [], ejecutar: { nombre: "Rastrear" } });
+  it("el botón de ejecución primero (siempre en la primera página), luego «Todas» y una por opción", () => {
+    expect(filaAjustes(a(3)).map((x) => x.k)).toEqual(["ejecutar", "todas", "ajuste", "ajuste", "ajuste"]);
+    // Una sola opción, o una sola a la vez (la Talla): sin «Todas».
+    expect(filaAjustes(a(1)).map((x) => x.k)).toEqual(["ejecutar", "ajuste"]);
+    expect(filaAjustes(a(3, false)).map((x) => x.k)).toEqual(["ejecutar", "ajuste", "ajuste", "ajuste"]);
+    // Nutrir: solo su range y el botón.
+    expect(filaAjustes(a(0)).map((x) => x.k)).toEqual(["ejecutar"]);
   });
 });

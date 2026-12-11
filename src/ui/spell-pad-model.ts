@@ -77,6 +77,17 @@ export function paginar<T>(list: readonly T[], cap: number, page: number): { ite
   const p = Math.min(Math.max(0, page), pages - 1);
   return { items: list.slice(p * per, (p + 1) * per), pages, page: p, mas: true };
 }
+/**
+ * T82 (Berón 2026-12-11 18:19, D106: «al paginar y llegar a una página con menos hechizos que slots, no se muestran los
+ * slots vacíos»): the slots left free on a page (shown dimmed, «sin asignar»): after `fijo` («Volver») and the page's
+ * items, up to the last slot, or up to «Más» when it is there (the last slot is «Más» on every page, the last included).
+ */
+export function libres(items: number, fijo: number, total: number, mas: boolean): number[] {
+  const out: number[] = [];
+  for (let i = fijo + items; i < total - (mas ? 1 : 0); i++) out.push(i);
+  return out;
+}
+
 /** The page of a catalogue's spells. */
 export const pagina = (hs: readonly PadHechizo[], f: Grupo, cap: number, page: number) => paginar(delFiltro(hs, f), cap, page);
 
@@ -162,6 +173,55 @@ export interface PadGrimorio {
   grupos?(id: string): readonly PadGrupo[] | undefined;
   /** T78 (D102): the «Formación» window (the spells as a tree of what leads to what); without it, no slot for it. */
   formacion?(): void;
+  /**
+   * T82 (D107): a spell with options and ranges (Rastrear, Impulso, Cuidar, Nutrir, Elemental, Talla): what its level
+   * shows; undefined, it has none (it is cast straight away, or opens `opciones`).
+   */
+  ajustes?(id: string): PadAjustes | undefined;
+  /** T82: an option tapped (on/off), «Todas» (toggle), or a range moved to `pos` (0–1): what the level shows now. */
+  ajustar?(id: string, a: AjusteToque): PadAjustes | undefined;
+  /** T82: the run button: cast it with what is chosen. */
+  ejecutar?(id: string): void;
+}
+
+/** T82 (D107): one option button of a spell with ranges (on when marked). */
+export interface PadAjusteOpcion {
+  readonly id: string;
+  readonly nombre: string;
+  readonly nota?: string;
+  readonly on: boolean;
+  /** Its natural state (the human size): it puts the spell out. */
+  readonly natural?: boolean;
+  readonly icon?: string;
+}
+/** T82: one range, from end to end above the slots: where it is (0–1) and its value in words. */
+export interface PadRango {
+  readonly id: string;
+  readonly nombre: string;
+  readonly pos: number;
+  readonly texto: string;
+  readonly min: string;
+  readonly max: string;
+}
+export interface PadAjustes {
+  readonly opciones: readonly PadAjusteOpcion[];
+  /** «Todas» (with several options that can go together): on when all are marked. */
+  readonly todas?: { readonly on: boolean };
+  readonly rangos: readonly PadRango[];
+  /** The run button's name («Rastrear», «Lanzar», «Tomar») and two words under it. */
+  readonly ejecutar: { readonly nombre: string; readonly nota?: string };
+}
+export type AjusteToque = { readonly k: "opcion"; readonly v: string } | { readonly k: "todas" } | { readonly k: "rango"; readonly v: string; readonly pos: number };
+
+/** T82: one slot of a spell's ranges level: the run button, «Todas», or an option. */
+export type ItemAjuste = { readonly k: "ejecutar" } | { readonly k: "todas"; readonly on: boolean } | { readonly k: "ajuste"; readonly o: PadAjusteOpcion };
+
+/**
+ * T82 (D107): the slots of a spell with ranges, after «Volver»: the run button first (always on the first page), then
+ * «Todas» (when there is more than one option that goes together), then one per option.
+ */
+export function filaAjustes(a: PadAjustes): readonly ItemAjuste[] {
+  return [{ k: "ejecutar" }, ...(a.todas && a.opciones.filter((o) => !o.natural).length > 1 ? [{ k: "todas" as const, on: a.todas.on }] : []), ...a.opciones.map((o) => ({ k: "ajuste" as const, o }))];
 }
 
 /** T78: one item of a spell's choices level: a choice, or a group of them (lit when it holds the one she has). */

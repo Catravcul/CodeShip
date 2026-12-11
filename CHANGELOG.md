@@ -11,6 +11,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   extremo a extremo: el alcance, la velocidad, cuánto llena, el tamaño y el alcance de las esferas, la talla a cualquier
   alto (7 cm–28 m). Nuevo **Nutrir**, que sacia el hambre. Lo aprendido de cada especie pone el máximo del range. Al
   paginar, los casilleros vacíos de la última página salen «sin asignar».
+- **El feto del cerdo se ve, y los pisos del 3 sin anillos (T84, D104, D105)**: la cinemática del nacimiento del cerdo
+  repasa primero su gestación (27 s, 3 s por estadio, con la narradora diciendo el día y lo que pasa): cigoto, blastocisto,
+  el hilo de los días 11–12, la fijación, el embrión con su cabeza enorme y los esbozos de las patas, el feto enroscado en
+  C, pezuñas y orejas, a punto de nacer, y después el parto; la cámara se acerca a lo pequeño. El feto tiene sus
+  proporciones de cada día (`cerdo-feto.ts`). En el 3, la cima de cada nube de piso ya no es un disco blanco (un anillo
+  rígido alrededor del piso) sino una cima de nube con el borde en bultos sobre un cerco de bultos del cúmulo
+  ([cerdo-gigante.md](docs/design/cerdo-gigante.md), [nubes.md](docs/design/nubes.md)).
 - **La Isla de las alturas, de Galápagos (T81, D103)**: la flora y la fauna del santuario 3 fuera son ahora las de Santa
   Cruz, cada una con su ficha y fuente: tortugas gigantes, iguanas terrestres y marinas, lagartija de lava, pinzones,
   cucuves, piqueros de patas azules, fragatas y el gavilán como ápice; Opuntia, palo santo, Scalesia, Miconia, manglar,

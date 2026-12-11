@@ -1,6 +1,7 @@
 import { radioCubierta, type EsferaPisoDef } from "./pisos-esfera";
 import type { Burbuja } from "../domain/vuelo-esferas";
 import { BIOME_ISLAND, MOUNTAIN } from "./bioma-island";
+import { contornoNubeRedonda } from "@modules/nubes/domain/nubes";
 
 /**
  * THE FLOORS ON THEIR OWN CLOUDS (D62, T62; Berón 2026-12-11: «sanctuary3 debería ser temática de aire, de modo que pasa a
@@ -183,3 +184,12 @@ export function cuerposDeNube(esferas: readonly { readonly burbuja: Burbuja; rea
     return { id: `nube:${e.def.id}`, c: { x: e.burbuja.c.x, y: e.suelo - 1 - r, z: e.burbuja.c.z }, r, puerta: { c: { x: 0, y: -1e6, z: 0 }, r: 0, out: { x: 0, z: 1 } } };
   });
 }
+
+/**
+ * D105 (T84, Berón 2026-12-11 18:19: «los anillos de pisos del 3 pasan a ser nubes»): each floor's cloud top was a flat
+ * white disc round its deck (from afar, a ring round every floor, with the plate's edge): now it is a cloud's top, its edge
+ * in round lumps (`LOBULO_CIMA` of its radius) over its cumulus's rim of lumps (nubes.ts `cumuloBajoPiso`). Its deck all
+ * inside; the clouds of the structures round the summit, the same.
+ */
+export const LOBULO_CIMA = 0.3;
+export const cimaDeNube = (c: { readonly x: number; readonly z: number }, r: number, i: number): { x: number; z: number }[] => contornoNubeRedonda(c, r, LOBULO_CIMA * r, 7 + i);

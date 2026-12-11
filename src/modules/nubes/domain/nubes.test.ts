@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cellLayer, contornoNube, cumuloBajoPiso, estandarte, lenticulares, nubeRodillo, orograficas, puffCount, wrapAround, type CellLayer, type Cloud } from "./nubes";
+import { cellLayer, contornoNube, contornoNubeRedonda, cumuloBajoPiso, estandarte, lenticulares, nubeRodillo, orograficas, puffCount, wrapAround, type CellLayer, type Cloud } from "./nubes";
 
 const SC: CellLayer = { kind: "estratocumulo", count: 12, half: 2000, base: 700, thick: 220, width: [300, 600], puffs: [4, 6], shade: [0.82, 1] };
 
@@ -188,4 +188,35 @@ describe("D103 (T80): la cima de la nube en rodillo, con forma de nube (no un re
       expect(Math.max(...lado) - Math.min(...lado)).toBeGreaterThan(L * 0.3);
     });
   }
+});
+
+describe("D105 (T84): sin anillos rígidos alrededor de los pisos del 3: su cima y su borde, de nube", () => {
+  it("la cima de cada piso: todo su suelo dentro, el borde en bultos redondos (no un círculo)", () => {
+    const c = { x: 1200, z: -300 };
+    const r = 55;
+    const L = 0.3 * r;
+    const poly = contornoNubeRedonda(c, r, L, 4);
+    expect(poly.length).toBeGreaterThan(60);
+    const d = poly.map((p) => Math.hypot(p.x - c.x, p.z - c.z));
+    for (const x of d) expect(x).toBeGreaterThanOrEqual(r - 1e-9);
+    expect(Math.max(...d)).toBeLessThanOrEqual(r + L);
+    // No es un círculo: el radio va y viene en cada bulto.
+    expect(Math.max(...d) - Math.min(...d)).toBeGreaterThan(L * 0.3);
+    expect(contornoNubeRedonda(c, r, L, 4)).toEqual(poly);
+  });
+
+  it("el cúmulo bajo un piso acaba en un borde de bultos redondos que asoman bajo la cima (no un plato con canto)", () => {
+    const top = { x: 100, y: 350, z: -40 };
+    const r = 60;
+    const c = cumuloBajoPiso(11, top, r, 80);
+    // Los bultos del borde: su cima casi a la del piso, su centro cerca del borde y redondos (tan altos como anchos, o casi).
+    const borde = c.puffs.filter((p) => c.y + p.dy + p.sy > 345 && Math.hypot(p.dx, p.dz) > 0.8 * r);
+    expect(borde.length).toBeGreaterThanOrEqual(10);
+    for (const p of borde) expect(p.sy / Math.max(p.sx, p.sz)).toBeGreaterThan(0.5);
+    // Rodean todo el piso: ningún hueco de más de 45° sin bulto.
+    const az = borde.map((p) => Math.atan2(p.dz, p.dx)).sort((a, b) => a - b);
+    for (let i = 0; i < az.length; i++) expect(((az[(i + 1) % az.length]! - az[i]! + 2 * Math.PI) % (2 * Math.PI)) || 2 * Math.PI).toBeLessThan(Math.PI / 4);
+    // Y salen más allá de la cima de bultos (que no se vea su canto desde el lado).
+    expect(Math.min(...borde.map((p) => Math.hypot(p.dx, p.dz) + Math.max(p.sx, p.sz)))).toBeGreaterThan(r * 1.05);
+  });
 });

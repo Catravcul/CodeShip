@@ -1,7 +1,7 @@
 import "./spell-pad.css";
 import { spellIcon } from "./spell-icons";
 import { spellLayout, type SpellLayout, type SpellSlot } from "./pad-layout";
-import { CATALOGOS, corto, cuentaPorCatalogo, delFiltro, grupoDe, paginar, type Catalogo, type Grupo, type PadGrimorio, type PadHechizo, type PadOpcion } from "./spell-pad-model";
+import { CATALOGOS, corto, cuentaPorCatalogo, delFiltro, filaOpciones, grupoDe, paginar, type Catalogo, type Grupo, type PadGrimorio, type PadGrupo, type PadHechizo, type PadOpcion } from "./spell-pad-model";
 import { entrar, nodoEn, rutaValida, volver } from "./menu-arbol";
 
 const svg = (body: string) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
@@ -16,6 +16,10 @@ const FILTRO_ICON: Readonly<Record<Grupo, string>> = {
 export const STICK_ICON = svg('<circle cx="12" cy="8" r="3.5"/><path d="M12 11.5V16"/><rect x="4" y="16" width="16" height="5" rx="2.5"/>');
 const MORE_ICON = svg('<path d="M5 12h14M13 6l6 6-6 6"/>');
 const BACK_ICON = svg('<path d="M19 12H5M11 6l-6 6 6 6"/>');
+/** T78 (D102): «Formación», the spells as a tree (a trunk and its branches). */
+const FORMACION_ICON = svg('<circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="19" r="2.2"/><circle cx="12" cy="13" r="2"/><path d="M12 7.2V11M10.6 14.4 7.4 17.2M13.4 14.4l3.2 2.8"/>');
+/** T78 (D99): a group of choices (the forms of a sanctuary): a little set of circles. */
+const GRUPO_ICON = svg('<circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/>');
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 /** The keys of the first ten slots of the screen (1–9, 0). */
@@ -45,6 +49,8 @@ export class SpellPad {
   private pages = 1;
   /** The spell whose choices fill the slots (the tree's last level), if any. */
   private selFor: string | undefined;
+  /** T78 (D99): the group of its choices open now (the forms of one sanctuary), if it has groups. */
+  private grupo: string | undefined;
   /** What the slots hold now, in order (for the keys). */
   private items: readonly { readonly hz: string; readonly v: string }[] = [];
   private readonly slotEls = new Map<string, HTMLButtonElement>();
@@ -92,6 +98,7 @@ export class SpellPad {
   open(g: PadGrimorio | undefined): void {
     this.g = g;
     this.selFor = undefined;
+    this.grupo = undefined;
     this.el.classList.toggle("hidden", !g);
     if (g) this.render();
     else {
@@ -115,14 +122,26 @@ export class SpellPad {
       this.selFor = undefined;
       this.page = 0;
     } else if (what === "volver") {
-      if (this.selFor) this.selFor = undefined;
+      if (this.grupo) this.grupo = undefined;
+      else if (this.selFor) this.selFor = undefined;
       else this.ruta = volver(this.ruta);
       this.page = 0;
     } else if (what === "mas") this.page = (this.page + 1) % this.pages;
-    else if (what === "opcion") {
-      const id = this.selFor;
-      this.selFor = undefined;
+    else if (what === "grupo") {
+      this.grupo = v;
       this.page = 0;
+    } else if (what === "formacion") g.formacion?.();
+    else if (what === "opcion") {
+      // T78 (Berón 2026-12-11, D100: «a veces cierra el selector y a veces no cambian el tamaño»): choosing a size or a
+      // form (a state spell) keeps the choices on the slots, the one taken lit, so she can change again («Volver» goes
+      // back); a spell that is cast (Rastrear, Elemental…) goes back to its catalogue, where its cooldown shows.
+      const id = this.selFor;
+      const h = id ? g.conocidos().find((x) => x.id === id) : undefined;
+      if (!h || grupoDe(h) !== "estado") {
+        this.selFor = undefined;
+        this.grupo = undefined;
+        this.page = 0;
+      }
       if (id) {
         if (g.elegir) g.elegir(id, v);
         else g.lanzar(id, v);
@@ -131,6 +150,7 @@ export class SpellPad {
       const ops = g.opciones?.(v);
       if (ops?.length) {
         this.selFor = v;
+        this.grupo = undefined;
         this.page = 0;
       } else g.lanzar(v);
     }
@@ -150,26 +170,32 @@ export class SpellPad {
     const sel = this.selFor && cat ? all.find((h) => h.id === this.selFor) : undefined;
     const ops = sel ? (g.opciones?.(sel.id) ?? []) : [];
     if (!sel || !ops.length) this.selFor = undefined;
+    const grupos = this.selFor ? g.grupos?.(this.selFor) : undefined;
+    if (!this.selFor || !grupos?.some((x) => x.id === this.grupo)) this.grupo = undefined;
     // T74 (Berón 2026-12-11: «los botones de catálogo… ocupan los mismos slots de los demás hechizos, no tienen un área
     // propia, y lo mismo el botón de "volver"»): everything goes in the slots. At the root, the catalogues; inside, slot
     // 0 is «Volver» (with the name of where she is) and then the sub-catalogues and the spells, or the spell's choices.
-    type It = { k: "cat"; c: Catalogo } | { k: "hechizo"; h: PadHechizo } | { k: "opcion"; o: PadOpcion };
+    type It = { k: "cat"; c: Catalogo } | { k: "hechizo"; h: PadHechizo } | { k: "opcion"; o: PadOpcion } | { k: "grupo"; g: PadGrupo; actual: boolean } | { k: "formacion" };
+    // T78 (D102): at the root, after the catalogues, «Formación» (the window with the spells as a tree).
     const list: readonly It[] = this.selFor
-      ? ops.map((o) => ({ k: "opcion" as const, o }))
+      ? filaOpciones(ops, grupos, this.grupo)
       : cat
         ? [...(cat.hijos ?? []).map((c) => ({ k: "cat" as const, c })), ...delFiltro(all, cat.id).map((h) => ({ k: "hechizo" as const, h }))]
-        : CATALOGOS.map((c) => ({ k: "cat" as const, c }));
+        : [...CATALOGOS.map((c) => ({ k: "cat" as const, c })), ...(g.formacion ? [{ k: "formacion" as const }] : [])];
     const fijo = cat ? 1 : 0;
     const pg = paginar(list, L.slots.length - fijo, this.page);
     this.page = pg.page;
     this.pages = pg.pages;
     this.el.dataset.kind = L.kind;
     this.el.dataset.nivel = this.selFor ? "opciones" : cat ? "catalogo" : "raiz";
+    if (this.grupo) this.el.dataset.grupo = this.grupo;
+    else delete this.el.dataset.grupo;
     const html: string[] = [];
     const items: { hz: string; v: string }[] = [];
     const cuenta = cuentaPorCatalogo(all);
     if (cat) {
-      const donde = sel ? (this.nombres.get(sel.id) ?? sel.nombre) : cat.nombre;
+      const enGrupo = this.grupo ? grupos?.find((x) => x.id === this.grupo)?.nombre : undefined;
+      const donde = enGrupo ?? (sel ? (this.nombres.get(sel.id) ?? sel.nombre) : cat.nombre);
       html.push(`<button class="hz-btn hz-volver" data-hz="volver" data-cat="${cat.id}" style="${pos(L.slots[0]!)}" aria-label="Volver (,): estás en «${esc(donde)}»" title="Volver"><i class="ap-ico">${BACK_ICON}</i><span${corto(donde).length > 8 ? ' class="l"' : ""}>${esc(corto(donde))}</span></button>`);
       items.push({ hz: "volver", v: "" });
     }
@@ -179,6 +205,14 @@ export class SpellPad {
       if (it.k === "cat") {
         html.push(this.catHtml(it.c, cuenta.get(it.c.id) ?? 0, i, s));
         items.push({ hz: "cat", v: it.c.id });
+      } else if (it.k === "formacion") {
+        html.push(`<button class="hz-btn hz-cat hz-formacion" data-hz="formacion" style="${pos(s)}" aria-label="Formación: todos los hechizos como un árbol, los que tienes y qué hace cada uno${i < DIGITS.length ? ` (${DIGITS[i]!.slice(5)})` : ""}" title="Formación: el árbol de los hechizos"><i class="ap-ico">${FORMACION_ICON}</i><span class="l">Formación</span></button>`);
+        items.push({ hz: "formacion", v: "" });
+      } else if (it.k === "grupo") {
+        const key = i < DIGITS.length ? ` (${DIGITS[i]!.slice(5)})` : "";
+        const n = ops.filter((o) => o.grupo === it.g.id).length;
+        html.push(`<button class="hz-btn hz-cat hz-grupo${it.actual ? " on" : ""}" data-hz="grupo" data-v="${esc(it.g.id)}" style="${pos(s)}" aria-label="${esc(`${it.g.nombre} (${n}): ${it.g.titulo}${it.actual ? "; aquí está la de ahora" : ""}${key}`)}" title="${esc(it.g.titulo)}"><i class="ap-ico">${GRUPO_ICON}</i><span${it.g.nombre.length > 8 ? ' class="l"' : ""}>${esc(it.g.nombre)}</span></button>`);
+        items.push({ hz: "grupo", v: it.g.id });
       } else if (it.k === "hechizo") {
         html.push(this.slotHtml(it.h, i, s));
         items.push({ hz: "hechizo", v: it.h.id });
@@ -219,7 +253,9 @@ export class SpellPad {
     const aria = `${op.aria ?? `${this.nombres.get(h.id) ?? h.nombre}: ${op.etiqueta ?? op.nombre}`}${nota ? ` (${nota})` : ""}${key}`;
     const ico = op.icon ? `<i class="ap-ico">${op.icon}</i>` : op.colores ? `<i class="hz-sw" style="background:linear-gradient(135deg, ${hex(op.colores[0])} 50%, ${hex(op.colores[1])} 50%)"></i>` : `<i class="ap-ico">${spellIcon(h.id)}</i>`;
     const n = corto(op.nombre);
-    return `<button class="hz-btn hz-op${op.actual ? " on" : ""}${op.natural ? " natural" : ""}" data-hz="opcion" data-v="${esc(op.id)}" style="${pos(s)}" aria-pressed="${!!op.actual}" aria-label="${esc(aria)}" title="${esc(`${op.nombre}${nota ? ` · ${nota}` : ""}`)}">${ico}<span${n.length > 8 ? ' class="l"' : ""}>${esc(n)}</span></button>`;
+    // T78 (D102: «las opciones… no las consigo entender por el nombre»): what it does, in two words, under its name.
+    const bajo = op.nota ? `<small>${esc(op.nota)}</small>` : "";
+    return `<button class="hz-btn hz-op${op.actual ? " on" : ""}${op.natural ? " natural" : ""}${bajo ? " con-nota" : ""}" data-hz="opcion" data-v="${esc(op.id)}" style="${pos(s)}" aria-pressed="${!!op.actual}" aria-label="${esc(aria)}" title="${esc(`${op.nombre}${nota ? ` · ${nota}` : ""}`)}">${ico}<span${n.length > 8 ? ' class="l"' : ""}>${esc(n)}</span>${bajo}</button>`;
   }
 
   /** T74: a catalogue in its slot, round like the spells (an empty one, dimmed). */

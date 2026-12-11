@@ -465,7 +465,11 @@ function moveAnimals(dt: number): void {
 const avatar = personFigure("Doménica");
 avatar.root.scale.setScalar(0.92);
 const rig = new THREE.Group();
-rig.add(avatar.root);
+// T78 (D100: «los cambios de talla… a veces no cambian el tamaño»): her size (the «Talla» spell) scales from her feet, as
+// in sanctuary 3; before, in this sanctuary only the camera knew of it and her figure kept its size.
+const tallaRig = new THREE.Group();
+tallaRig.add(avatar.root);
+rig.add(tallaRig);
 scene.add(rig);
 // The powerful ones (T22, s1-poderosos.ts): the friendly duel with the bear, the walrus, the whales, the wolves and the orcas.
 const poderosos = new PoderososPlay(root, scene, world.animals, wild, avatar, rig, {
@@ -1789,17 +1793,20 @@ function updateCamera(dt: number): void {
   if (flying) walk.facing = rideYaw;
   else if ((auto || !thirdPerson) && !crownPlay.riding) walk.facing = yaw;
   rig.rotation.y = (thirdPerson || flying ? walk.facing : yaw) + Math.PI;
-  // T54: in an insect form her eyes are lower (grimorio.ojo).
-  let eye = body.y + hop + EYE_M * grimorio.ojo + dip;
+  // T54: in an insect form her eyes are lower (grimorio.ojo); T78: the eye and the camera's distance grow with her size.
+  const T = grimorio.talla;
+  tallaRig.scale.setScalar(T);
+  let eye = body.y + hop + EYE_M * T * grimorio.ojo + dip;
   // Swimming at the surface her eyes are just out of the water (Berón 2026-11-20: «en primera persona la cámara
   // muestra todo blanco… y oculta el agua»): at the surface's own height the water is seen edge on, so not at all.
   const sw = body.motion === "agua" ? waterAt(near(body.x, body.z), body.x, body.y, body.z) : undefined;
   if (sw && Math.abs(eye - sw.yTop) < EYE_OVER_WATER_M) eye = sw.yTop + EYE_OVER_WATER_M;
   // Seen from behind the camera rises only a little with the jump, so she is seen to leave the floor (Berón 2026-11-28).
   if (thirdPerson) {
-    const d = camDist;
-    camera.position.set(body.x + Math.sin(yaw) * d * Math.cos(pitch), eye - hop * 0.75 + 0.4 - Math.sin(pitch) * d, body.z + Math.cos(yaw) * d * Math.cos(pitch));
-    camera.lookAt(body.x, eye - hop * 0.75 - 0.2, body.z);
+    const d = camDist * T;
+    const k = Math.min(1, T);
+    camera.position.set(body.x + Math.sin(yaw) * d * Math.cos(pitch), eye - hop * 0.75 + 0.4 * k - Math.sin(pitch) * d, body.z + Math.cos(yaw) * d * Math.cos(pitch));
+    camera.lookAt(body.x, eye - hop * 0.75 - 0.2 * k, body.z);
     rig.visible = true;
   } else {
     camera.position.set(body.x, eye, body.z);

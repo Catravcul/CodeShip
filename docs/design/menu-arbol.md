@@ -18,7 +18,8 @@ fila aparte.
 | --- | --- |
 | Raíz | Las opciones de la raíz (los catálogos), luego libres |
 | Dentro de una opción | El primero, **Volver** con el nombre de donde se está; luego sus subopciones y lo que guarda |
-| Una hoja con opciones propias | **Volver** con el nombre de la hoja; luego sus opciones |
+| Una hoja con opciones propias | **Volver** con el nombre de la hoja; luego sus opciones (o sus grupos, T78) |
+| Un grupo de opciones (T78) | **Volver** con el nombre del grupo; luego sus opciones |
 
 - `filaArbol(raiz, ruta)` dice qué va en la fila; `nodoEn`, dónde está; `entrar` y `volver` mueven la ruta;
   `rutaValida` corta una ruta que ya no existe (un catálogo que se va lleva un nivel arriba, nunca a la nada).
@@ -34,5 +35,11 @@ fila aparte.
   raíz = los catálogos (Estado, Mundo, Cuerpo, Elementos; sin «Todos», D69: «debemos estar preparados para tener
   cientos de hechizos»); un catálogo = sus hechizos en los casilleros; un hechizo con opciones (Talla, Cambio de forma,
   Rastrear, Impulso, Cuidar, Elemental) = sus opciones en los casilleros. Un catálogo vacío se ve atenuado.
+- T78: en la raíz, tras los catálogos, **Formación** (abre la ventana del árbol de los hechizos, [grimorio.md](grimorio.md)
+  §La formación). Las opciones de un hechizo pueden ir en **grupos** (`PadGrimorio.grupos`, `filaOpciones` en
+  `ui/spell-pad-model.ts`): el primer nivel, las sueltas (su forma natural) y un casillero por grupo (encendido el que
+  guarda la de ahora); dentro, «Volver» con el nombre del grupo y sus opciones (el Cambio de forma: Insectos, Tierra,
+  Agua, Alturas). **Elegir una talla o una forma no cierra el nivel** (D100): queda encendida y se puede cambiar otra
+  vez; «Volver» sale. Una opción que se lanza (Rastrear, Elemental…) vuelve al catálogo, donde se ve su enfriamiento. Cada opción enseña su nota bajo el nombre («150 m», «4,4 m»).
 - Un catálogo puede tener subcatálogos (`Catalogo.hijos` en `ui/spell-pad-model.ts`): salen en sus casilleros, antes
   de sus hechizos.

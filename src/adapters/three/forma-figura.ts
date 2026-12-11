@@ -1,6 +1,7 @@
-import type * as THREE from "three";
+import * as THREE from "three";
 import { FiguraMorfologica } from "./morfologia";
-import { insectoConRasgosHumanos, type RasgosPersona } from "@modules/fauna/data/morfologia/rasgos-forma";
+import { ESPECIES_FORMA, insectoConRasgosHumanos, type RasgosPersona } from "@modules/fauna/data/morfologia/rasgos-forma";
+import { morfologia } from "@modules/fauna/data/morfologia";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { HUMANA } from "@modules/magia/domain/formas";
 import type { Look } from "@modules/sanctuary-one/data/looks";
@@ -15,6 +16,9 @@ import type { Look } from "@modules/sanctuary-one/data/looks";
 export class FormaFigura {
   private fig: FiguraMorfologica | undefined;
   private readonly hechas = new Map<string, FiguraMorfologica>();
+  /** T78: lo que se escala cada forma para que su medida mayor sea su estatura (1 en los insectos: su largo). */
+  private readonly medida = new Map<string, number>();
+  private k = 1;
   private t = 0;
   /** La forma que se ve ahora (`humana` = su figura de siempre). */
   forma = HUMANA;
@@ -26,7 +30,7 @@ export class FormaFigura {
     private readonly rasgos: RasgosPersona,
   ) {}
 
-  /** Cambia a la forma `id` (la humana o la de un insecto de la nave). */
+  /** Cambia a la forma `id` (la humana, la de un insecto de la nave o, T78, la de cualquier especie de la librería). */
   poner(id: string): void {
     if (id === this.forma) return;
     this.forma = id;
@@ -35,13 +39,23 @@ export class FormaFigura {
     if (id !== HUMANA) {
       let f = this.hechas.get(id);
       if (!f) {
-        f = new FiguraMorfologica(insectoConRasgosHumanos(id, this.rasgos));
+        // T78 (D99): un insecto de la nave, con sus rasgos; cualquier otra especie de la librería, tal cual.
+        const m = ESPECIES_FORMA.includes(id) ? insectoConRasgosHumanos(id, this.rasgos) : morfologia(id);
+        if (!m) return void (this.humana.visible = true);
+        f = new FiguraMorfologica(m);
         f.root.name = `forma-${id}`;
+        // T78: un insecto mide su largo (sin patas ni antenas, como en T54); otra especie, su medida mayor entera (el
+        // pulpo con sus brazos, la ballena con su cola), para que ninguna tape la escena.
+        f.root.scale.setScalar(1);
+        f.root.updateMatrixWorld(true);
+        const t = new THREE.Box3().setFromObject(f.root).getSize(new THREE.Vector3());
+        this.medida.set(id, ESPECIES_FORMA.includes(id) ? 1 : 1 / Math.max(0.2, t.x, t.y, t.z));
         this.rig.add(f.root);
         this.hechas.set(id, f);
       }
       f.root.visible = true;
       this.fig = f;
+      this.k = this.medida.get(id) ?? 1;
     }
     this.humana.visible = !this.fig;
   }
@@ -51,7 +65,7 @@ export class FormaFigura {
     const f = this.fig;
     if (!f) return;
     this.t += dt;
-    f.root.scale.setScalar(largoM);
+    f.root.scale.setScalar(largoM * this.k);
     f.animar(gesto, this.t);
   }
 }

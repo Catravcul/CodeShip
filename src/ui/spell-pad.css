@@ -52,3 +52,11 @@ body.in-grimorio .vstick:not(.cam-stick > .vstick), body.in-grimorio .zg-pad { d
 .hz-cat { background: radial-gradient(circle at 40% 35%, #8a68c8e6, #3a2560e6 70%); border-color: #e3ccffcc; }
 .hz-cat.vacio { opacity: 0.45; }
 .hz-btn.hz-volver { background: radial-gradient(circle at 40% 35%, #4a4f57e6, #1c1f24e6 70%); border-color: #ffffff80; }
+
+/* T78 (D102): a choice says what it does under its name («40 m», «anda ×1,6»); its icon a little smaller to make room. */
+.hz-op.con-nota { gap: 0; }
+.hz-op.con-nota .ap-ico svg, .hz-op.con-nota .hz-sw { width: 16px; height: 16px; }
+.hz-op small { font: 600 7px/1 system-ui, sans-serif; white-space: nowrap; opacity: 0.9; max-width: 48px; overflow: hidden; text-overflow: clip; text-shadow: 0 1px 2px #000a; }
+.hz-op.on small { text-shadow: none; }
+/* T78 (D102): «Formación» at the root, among the catalogues (a tree, greener). */
+.hz-btn.hz-formacion { background: radial-gradient(circle at 40% 35%, #4f9a78e6, #1d4a38e6 70%); border-color: #b8f0d4cc; }

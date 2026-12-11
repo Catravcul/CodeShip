@@ -207,9 +207,10 @@ const ROWS = 4;
 /**
  * T66 (D69: «debemos mostrar siempre los casilleros de botón en el grimorio así como lo hacemos con los mandos… así el
  * grimorio siempre muestra la misma estructura y solo cambian las asignaciones»): standing, the band always has these
- * rows, whatever she knows; the empty slots show as free ones (like the pad's «sin asignar»).
+ * rows, whatever she knows; the empty slots show as free ones (like the pad's «sin asignar»). T78 (D99: «el grimorio
+ * debería poder mostrar 4 filas de hechizos como mínimo»): four, as lying down.
  */
-export const STAND_ROWS = 2;
+export const STAND_ROWS = 4;
 const BAND_COLS = 8;
 const CORNER_COLS = 4;
 /** Lying down, the middle keeps room for at least three spheres side by side. */

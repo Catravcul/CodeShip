@@ -338,12 +338,23 @@ export class Grimorio {
    * cancela (gratis, aunque se esté enfriando o falte energía: nunca se queda una atrapada en un estado). Si no, se
    * activa con `valor` (una forma), pagando como `lanzar`; otro valor estando activo es otro lanzamiento. Un hechizo que
    * no es de estado se lanza sin más (`cancelado` false) y no queda activo.
+   *
+   * T78 (Berón 2026-12-11, D100: «los cambios de talla… a veces no cambian el tamaño»): activo, pasar a otro valor (de
+   * Gigante a Colosal, de abeja a mantis) no espera a su enfriamiento: paga su energía y vuelve a enfriarse.
    */
   alternar(id: string, valor?: string, partes: readonly string[] = []): Alternancia {
     const h = this.def(id);
     if (h?.estado && this.enEstado.has(id) && (valor === undefined || this.enEstado.get(id) === valor)) {
       this.enEstado.delete(id);
       return { ok: true, hechizo: h, cancelado: true };
+    }
+    if (h?.estado && this.enEstado.has(id)) {
+      if (!this.conoce(id, partes)) return { ok: false, por: "no-lo-conoce" };
+      if (this.energia + 1e-9 < h.coste) return { ok: false, por: "sin-energia" };
+      this.energia = clamp01(this.energia - h.coste);
+      this.listoEn.set(this.enfria(id), this.reloj + h.enfriamientoS);
+      this.enEstado.set(id, valor ?? "");
+      return { ok: true, hechizo: h, cancelado: false };
     }
     const r = this.lanzar(id, partes);
     if (!r.ok) return r;

@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
-import { PUPA_AREA, paredDeReposo, pupaOfArea, rodeoPanal, suenoEnPanal, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
+import { PUPA_AREA, pupaOfArea, reposoDeAbeja, rodeoPanal, suenoEnPanal, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
+import { NUBE_ABEJA } from "@modules/aerial-sanctuary/data/pisos-nube";
 import { AGUJERO_NEGRO } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { BEE_LIFE, advanceBee, beeLanded, nextBeeEggIn } from "@modules/aerial-sanctuary/domain/abeja";
 import { ritmoCine } from "@modules/cinematicas/domain/orbita";
@@ -11,7 +12,7 @@ import { diaDelReloj } from "@modules/aerial-sanctuary/application/rotacion";
 import type { SitioPuesto } from "@modules/aerial-sanctuary/application/maestros";
 import { sitioDePuesto } from "@modules/aerial-sanctuary/application/sitio-puesto";
 import { STAGED_POSTS, stageFor } from "@modules/aerial-sanctuary/data/stages";
-import { RECINTO_VUELO, obstaculosVuelo, ceilingAt, colossalTrees } from "@modules/aerial-sanctuary/data/montana";
+import { obstaculosVuelo, ceilingAt, colossalTrees } from "@modules/aerial-sanctuary/data/montana";
 import { caminoDeVuelo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { poseEnPosadero, type PosaderoVertical } from "@modules/fauna/domain/posadero";
 import type { Chore } from "@modules/chores/domain/chore";
@@ -86,20 +87,23 @@ export class S3Abeja {
       return !!st && !sitioDePuesto(L, st).fuera;
     });
     const largo = P.cell.beeLength;
+    // D64 (T65): in sanctuary 3 she lives by her cloud: she keeps watch over it and carries to the take-off on the mountain.
+    const nube = P.cell.cuna?.tipo === "nube";
+    const despegue = L.hollow.entradas.filter((e) => e.kind === "despegue").map((e) => ({ x: e.x, y: e.y + largo, z: e.z }));
     this.jornada = new JornadaAbeja({
       largo,
       agua: P.galleryY,
       centro: { x: P.x, z: P.z },
-      panal: (n) => (P.panal ? suenoEnPanal(P.panal, n) : paredDeReposo(n)),
+      panal: (n) => (P.panal ? suenoEnPanal(P.panal, n) : reposoDeAbeja(P.cell, n)),
       tronco: suTronco,
-      techo: ceilingAt,
-      bocas: L.hollow.gates.map((g) => g.in),
+      techo: nube ? () => NUBE_ABEJA.cima + 3 * largo + 40 : ceilingAt,
+      bocas: nube ? despegue : L.hollow.gates.map((g) => g.in),
       posts,
       puesto,
       area: (n, a) => areaDeAbeja(L, n, a),
       ...(P.panal ? { rodeo: (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => rodeoPanal(P.panal!, a, b, 0.6 * largo) } : {}),
       // D59 (T60): straight through the floors' bubbles of air, in and out anywhere (round the black hole only).
-      vuelo: (a, b) => caminoDeVuelo(a, b, obstaculosVuelo(L), RECINTO_VUELO),
+      vuelo: (a, b) => caminoDeVuelo(a, b, obstaculosVuelo(L), L.hollow.recinto),
     });
     this.vivas = new AbejasVivas();
     hall.add(this.vivas.root);
@@ -173,9 +177,9 @@ export class S3Abeja {
     if (beeLanded(before, this.k)) {
       const n = this.abejas.length + 1;
       this.abejas = [...this.abejas, { n, nacido: days }];
-      const t = troncoDeReposo(colossalTrees(), caraDelPanal(this.plan), this.plan.galleryY, this.plan.cell.beeLength) ?? (this.plan.panal ? undefined : paredDeReposo(1));
+      const t = troncoDeReposo(colossalTrees(), caraDelPanal(this.plan), this.plan.galleryY, this.plan.cell.beeLength) ?? (this.plan.panal ? undefined : reposoDeAbeja(this.plan.cell, 1));
       if (t) this.jornada.colocar(n, poseEnPosadero(t));
-      const de = this.plan.panal ? "ha salido de su celda del panal y ha volado a agarrarse a la raíz de un cedro de la pared" : "ha salido del agujero negro y ha volado a agarrarse a la pared de la nave, sobre el lago";
+      const de = this.plan.panal ? "ha salido de su celda del panal y ha volado a agarrarse a la raíz de un cedro de la pared" : this.plan.cell.cuna?.tipo === "nube" ? "ha salido de su nube, en el centro de los pisos, y ha volado a agarrarse a su flanco" : "ha salido del agujero negro y ha volado a agarrarse a la pared de la nave, sobre el lago";
       this.say?.(`Ha nacido la abeja gigante n.º ${n}: ${de}. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos enteros (con todas sus opciones), y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana, alta como los maestros`, 9);
     }
     const t = performance.now() / 1000;
@@ -201,12 +205,16 @@ export class S3Abeja {
     const C = camera.position;
     const B = P.panal?.caja;
     const A = AGUJERO_NEGRO;
+    const cuna = P.cell.cuna;
+    const enNube = cuna?.tipo === "nube";
+    const alcance = enNube ? NUBE_ABEJA.r : A.alcance;
     const underCell = B
       ? Math.hypot(Math.max(B.x0 - C.x, 0, C.x - B.x1), Math.max(B.y0 - C.y, 0, C.y - B.y1), Math.max(B.z0 - C.z, 0, C.z - B.z1)) < 2 * P.cell.beeLength
-      : Math.hypot(C.x - A.centro.x, C.y - A.centro.y, C.z - A.centro.z) < A.alcance + 2 * P.cell.beeLength;
+      : Math.hypot(C.x - (cuna ?? A.centro).x, C.y - (cuna ?? A.centro).y, C.z - (cuna ?? A.centro).z) < alcance + 2 * P.cell.beeLength;
     const wait = nextBeeEggIn(this.k, minutes);
-    const donde = B ? `Celda de la abeja, en su panal a ${Math.round(P.cell.midY)} m` : "La abeja, dentro del agujero negro";
-    const cell = by || underCell ? (wait !== undefined ? `${B ? "Celda de la abeja · vacía: otro huevo" : "El agujero negro · otra abeja nacerá"} en ${Math.ceil(wait / 60)} min` : `${donde} · ${look.stage.label}`) : "";
+    const donde = B ? `Celda de la abeja, en su panal a ${Math.round(P.cell.midY)} m` : enNube ? "La abeja, dentro de su nube" : "La abeja, dentro del agujero negro";
+    const otra = B ? "Celda de la abeja · vacía: otro huevo" : enNube ? "Su nube · otra abeja nacerá" : "El agujero negro · otra abeja nacerá";
+    const cell = by || underCell ? (wait !== undefined ? `${otra} en ${Math.ceil(wait / 60)} min` : `${donde} · ${look.stage.label}`) : "";
     const text = [cell, near ? this.line(near.a, near.s) : ""].filter(Boolean).join(" · ");
     if (this.tag.textContent !== text) this.tag.textContent = text;
     this.tag.classList.toggle("hidden", !text);
@@ -214,7 +222,22 @@ export class S3Abeja {
   }
 
   private line(a: AbejaMiembro, s: EstadoAbeja): string {
-    return `Abeja n.º ${a.n}, hechicera de nivel ${NIVEL_ABEJA}: ${etapaAbeja(a, this.now).label.split(" (")[0]} · ${s.label}`;
+    return `Abeja n.º ${a.n}, hechicera de nivel ${NIVEL_ABEJA}: ${etapaAbeja(a, this.now).label.split(" (")[0]} · ${this.dice(s.label)}`;
+  }
+
+  /**
+   * What she does, said where she is: the day's labels (domain/abeja-miembro.ts JORNADA_ABEJA) speak of the ship's wall;
+   * by her cloud (D64) they say her cloud.
+   */
+  private dice(label: string): string {
+    if (this.plan.cell.cuna?.tipo !== "nube") return label;
+    return label
+      .replace(/la pared de la nave/g, "el flanco de su nube")
+      .replace(/su sitio de la pared/g, "su sitio en la nube")
+      .replace(/, sobre el lago/g, "")
+      .replace(/vigila la nave/g, "vigila su nube")
+      .replace(/bajo el techo/g, "sobre ella")
+      .replace(/las bocas de los túneles/g, "el despegue de la montaña");
   }
 
   /** Near a bee: her card (who she is, what she does and her grimorio), shown by the orange button. */
@@ -232,7 +255,7 @@ export class S3Abeja {
     const hs = HECHIZOS_ABEJA.map((h) => `<li data-hechizo="${h.id}" title="${esc(h.efecto)}"><span class="ab-ico">${spellIcon(h.id, false)}</span><span>${esc(h.nombre)}</span></li>`).join("");
     this.card.innerHTML =
       `<div class="cm-head"><b>Abeja n.º ${c.a.n} · hechicera de nivel ${NIVEL_ABEJA}</b><small>${esc(etapaAbeja(c.a, this.now).label.split(" (")[0] ?? "")} · ${forma}</small></div>` +
-      `<p class="cm-who">Ahora ${esc(c.s.label)}.</p>` +
+      `<p class="cm-who">Ahora ${esc(this.dice(c.s.label))}.</p>` +
       `<p class="cm-who">Nació sabiendo todas las tareas del santuario 3 (sus ${STAGED_POSTS.length} puestos: cada día lleva otros) y todos sus hechizos, sin lecciones.</p>` +
       `<h4 class="ab-h">Su grimorio: los ${HECHIZOS_ABEJA.length} hechizos, enteros (todas sus opciones)</h4><ul class="ab-grimorio">${hs}</ul>`;
   }

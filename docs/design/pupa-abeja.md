@@ -1,4 +1,27 @@
-# La abeja gigante del santuario 3: nace del agujero negro del centro de la nave y su vida de miembro
+# La abeja gigante del santuario 3: nace en su nube y su vida de miembro
+
+> **2026-12-11 (T65)**: Berón (D64): «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3, ahora
+> la abeja pasaría a nacer en una nube». La abeja vive en el **santuario 3, sobre las nubes**, y en el 2 (la nave bajo el
+> fondo del mar) ya no aparece: ni su área, ni su mirador, ni su jornada (`aerial-sanctuary.ts` no la crea en el nivel 2).
+> - **Su nube** (`NUBE_ABEJA`, `data/pisos-nube.ts`): un **cúmulo congesto** (la clase es real, WMO) en el centro del
+>   anillo de los pisos, que se ve desde todos ellos. Tiene 280 m de alto, la cima a 480 m (sobre los pisos, de 330 a 400 m,
+>   y bajo la cima de la montaña, de 520 m) y un cuerpo de 110 m de radio. La dibuja la misma forma de cúmulo que la de cada
+>   piso, más honda (`cieloSobreLasNubes`, `torres`). Los vuelos del 3 la rodean (`nube-abeja` en `obstaculos`).
+> - **Nace dentro de ella** (`celdaEnNube`): es la misma celda de obrera a su tamaño (~86 m de abeja), con su desarrollo
+>   real escondido en la nube. La boca mira a la cima de Ciencias (el piso más cerca del despegue) y 35° arriba, 30 m
+>   dentro del flanco. Al nacer sale de la nube y va a su flanco (`bajadaAbeja`, la curva de antes, ahora llegando desde
+>   fuera).
+> - **Reposa y duerme agarrada al flanco de su nube** (`nubeDeReposo`; `domain/abeja-miembro.ts` `flancoDeNube`):
+>   cabeza arriba, mirando hacia fuera, a 100 m bajo la cima y, nunca en el suelo. Las siguientes van al lado, a 1,4
+>   largos; cuando se llena una vuelta, la siguiente va más abajo. Que una nube la sostenga es ficción, como las nubes
+>   de los pisos (D62).
+> - **Su jornada en el 3**: vigila alrededor de su nube, sobre la cima, y carga hasta el despegue de la montaña. Los
+>   puestos, la clase y su forma humana no cambian.
+> - **Mapa**: «La abeja: nace en su nube». Su «Ir» lleva al rellano de la cima de Ciencias, de cara a la nube.
+> - El agujero negro sigue en la nave del 2 con su tamaño (D58), y `celdaEnAgujero` y `paredDeReposo` siguen en el
+>   código. Lo de abajo es la historia hasta T57.
+>
+> ![La abeja agarrada al flanco de su nube, entre los pisos del 3](../screenshots/s3t65-abeja-en-su-nube.png)
 
 > **2026-12-11 (T57)**: Berón (D55): «el panal me parece que pedí que se quitase; la abeja debe nacer del agujero negro»;
 > (D56) «también se pueden quitar momentáneamente los árboles colosales»; (D58) «como la abeja nacerá del agujero negro,

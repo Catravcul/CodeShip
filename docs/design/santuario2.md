@@ -1,0 +1,104 @@
+# El santuario 2: la nave de agua
+
+El santuario 2 (Santuario Marino, nivel 2) es la nave de la montaña: una esfera llena de agua con burbujas de aire para
+cada construcción ([montana-hueca.md](montana-hueca.md) «La nave de agua», D59–D61). Es la misma escena que el 3
+(`src/aerial-sanctuary.ts` con `nivelEscena() === 2`, layout «nave»). Cada tema tiene su sección.
+
+## Fondo marino y autosustento (D65, T65; 2026-12-11)
+
+Berón (2026-12-11): «la nave que ha pasado a sanctuary2 en teoría está bajo el fondo marino, es una excavación sobre la
+superficie del fondo marino… la idea será esta de qué se basa en una esfera bajo tierra que está llena de agua y tiene
+burbujas gigantes para cada construcción, se deben implementar medidas como las estipuladas en coldsanctuary para que
+sanctuary2 sea autosustentable».
+
+Datos: `src/modules/aerial-sanctuary/data/fondo-marino.ts`. Balance del día: `domain/autosustento-s2.ts`. Montaje en la
+nave: `data/planta-s2.ts`. Dibujo: `adapters/three/s2-fondo.ts`. Pruebas: `fondo-marino.test.ts`,
+`autosustento-s2.test.ts`, inventario §4 y `montana.test.ts`.
+
+### Dónde está
+
+Es lo que Cold Sanctuary (CS) ya decidió para su Santuario Marino. Fuentes: `world-topology-and-planes.md` §3.1, y
+`sitio-nuclear.md` §4, §9, §12, §16, §20, §21, §25 y §26.
+
+| Dato | Valor | Etiqueta | Fuente |
+| --- | --- | --- | --- |
+| Mar encima | **500 m** | real | CS §9 y §20 (`SeaRule.MarineDepth`): la plataforma del mar de Ross, de más de 500 m de media ([Ross Sea](https://en.wikipedia.org/wiki/Ross_Sea)). |
+| Roca entre el fondo y la cima de la esfera | **60 m** | real | [SFR de Forsmark](https://en.wikipedia.org/wiki/Forsmark_Nuclear_Power_Plant): un almacén a 60 m bajo el fondo del Báltico desde 1988. Lo mismo que las cavernas de CS §4. |
+| Cotas bajo el mar | fondo −500; cima de la esfera −560; centro −1585; base −2610 m | — | Calculadas (`cotasS2`): 500 + 60 + el radio de la nave (1025 m). |
+| La excavación | una esfera de 2,05 km excavada en la roca | **ficción** | La mayor caverna excavada para el público mide 61 m de ancho ([Gjøvik](https://en.wikipedia.org/wiki/Gj%C3%B8vik_Olympic_Cavern_Hall)). |
+| Presión en la cima | ~57 bar | real | ~1 bar cada 10 m de agua. |
+| Burbujas a 1 atmósfera | — | **ficción** | CS §3.1: «membrana mágica». Sin ella, el aire de cada burbuja estaría a la presión de su agua, como en el moon pool de [Aquarius](https://en.wikipedia.org/wiki/Aquarius_Reef_Base) (19 m, 2,9 bar). |
+
+**Cómo se entra** (`ENTRADA_S2`, ficción construida con precedentes reales):
+
+1. En el fondo, a 500 m, hay una casa de esclusa con un **moon pool**. Es un pozo abierto en su suelo, como el de Aquarius: el
+   submarino sale a la superficie dentro de la casa.
+2. Desde ella baja un **pozo** de 60 m por la roca, con su revestimiento de hormigón (CS §4: «pozo… con una esclusa»).
+3. Al pie del pozo hay una **esclusa de agua** con dos compuertas. Se cambia el agua de mar (−1,8 °C, salada) por el agua
+   clara de la nave antes de abrir la compuerta de dentro.
+4. El pozo entra en la esfera a 24° del polo de arriba, por el sur. Bajo la boca, amarrado en el agua de la esfera, espera el submarino del santuario 1, un Triton
+   3300/3 que baja hasta 1000 m ([Triton](https://en.wikipedia.org/wiki/Triton_Submarines)).
+5. En el juego, la boca del pozo es un sitio de vuelo, la **«Esclusa de la nave»**, y está en Áreas.
+
+**Cómo se ve la excavación.** La pared de la esfera es roca excavada. Su revestimiento sigue pintado con el cielo, porque
+Berón quiere el agujero negro, el sistema solar y la Vía Láctea en la nave. Alrededor de la boca del pozo (70 m) se
+cortó la pintura y se ve la roca desnuda: basalto oscuro con bultos. Ahí están el brocal de hormigón, su anillo de luces,
+y la compuerta de la esclusa, que cierra la boca a ras de la roca (acero, con su aro amarillo y su volante); el pozo
+queda detrás, porque el cielo pintado tapa todo lo que hay más allá de la pared. Si
+Berón prefiere ver más roca (toda la pared, o una banda en el ecuador), es cambiar `ENTRADA_S2.rocaR`.
+
+### Lo que la hace habitable y autosustentable
+
+Se toma la **base habitable** de CS (§21 fase 2, §26): **12 residentes fijos** con dormitorios, despensa, invernadero
+de 276 m², enfermería y taller. Cada sistema lleva su etiqueta y su fuente (`AUTOSUSTENTO_S2`). El balance del día se
+calcula en `balanceS2` con las tasas de `TASAS_S2`.
+
+| Sistema | Instalación | Qué hace (12 personas, al día) | Dónde | Etiqueta | Fuente |
+| --- | --- | --- | --- | --- | --- |
+| Aire (O₂) | **Generador de oxígeno** (OGA y Sabatier, bastidor de la ISS) | Electrólisis del agua de la nave: el O₂ que no dan las plantas, ~2,5 kg (~20 kWh, ~2,9 kg de agua). Sacar el aire disuelto del agua costaría 20 veces más. | Planta | real | CS §16 (7,7 kWh/kg); [ISS ECLSS](https://en.wikipedia.org/wiki/ISS_ECLSS) |
+| CO₂ | **Bastidor de aire** (CDRA y TCCS) | Quita el CO₂ que no toman las plantas (~2,5 de 12,5 kg) y los contaminantes traza. | Planta | real | [BVAD](https://ntrs.nasa.gov/citations/20180001338) |
+| Agua | **Recuperación de agua** (UPA, WPA y BPA) | El 98 % de los ~46 kg del día vuelve a ser potable. | Planta | real | [NASA 2023](https://phys.org/news/2023-06-nasa-recovery-milestone-international-space.pdf) |
+| Agua | **Ósmosis inversa** del agua de mar | Repone lo que se pierde (~4 kg, ~0,01 kWh) y el agua que sale con cada paso de la esclusa. | Casa de la esclusa | real | CS §16 (~3 kWh/m³) |
+| Energía | **Microrreactor** en su caverna | Da la corriente de todo, ~5 MWe, con 60 m de roca encima. En las cavernas no se anda. | Roca | en desarrollo | CS §4 y §25; [Halden](https://en.wikipedia.org/wiki/Halden_Reactor) |
+| Energía | **Pozos geotérmicos** bajo la esfera | La roca sube ~30 °C por km: ~62 °C en la base y ~107 °C con 1,5 km más de pozo. Basta para un ciclo orgánico de Rankine como el de Chena (74 °C). | Roca | real | [Gradiente](https://en.wikipedia.org/wiki/Geothermal_gradient), [Chena](https://en.wikipedia.org/wiki/Chena_Hot_Springs_Resort) |
+| Calor | **Control térmico** (lazos de agua y termosifón) | Lleva el calor de las máquinas y de los LED al fondo del mar, sin bomba. | Planta | real | CS §4 |
+| Comida | **Huerto vertical con LED** | 20 estantes de cuatro pisos: 288 m², 23 m² por persona (Lunar Palace 1). Da ~6,5 kg de O₂ y toma su CO₂. | Planta | real | CS §16 y §26; [BPC](https://ntrs.nasa.gov/citations/20040089951) |
+| Comida | **Fotobiorreactores de espirulina** | Cuatro arpas (48 m²): proteína de suplemento y ~0,8 kg de O₂. | Planta | real | [MELiSSA](https://en.wikipedia.org/wiki/MELiSSA) |
+| Residuos | **Compostadores** y bucle de residuos | Paja y restos vuelven a CO₂ y abono. | Planta | en desarrollo | [Lunar Palace 365](https://www.biorxiv.org/content/10.1101/2021.01.12.426282v1.full-text) |
+
+- **Sin granjas de animales.** No hay acuaponía con peces para comer ni gallinas. CS construye «sin hacerles daño»
+  (`docs/areas/construccion-sostenible.md` de CS), y su refugio ya dijo no a las gallinas (§16): comen cinco veces lo que dan y
+  ensucian el aire cerrado. La comida es de plantas y espirulina (`SIN_ANIMALES_DE_GRANJA`).
+- **La planta en el juego.** Es una burbuja más (`PLANTA_S2`, «Planta de autosustento»), entre los pisos del este y el
+  piso especial (azimut 62°, a 620 m del eje y 140 m de alto). Tiene un piso de acero de 40 × 40 m, como todos los
+  pisos (reglas §2.9), sin nada a más de 6 m de algo (§2.10). Lleva:
+  - los **bastidores de la ISS** en fila en el borde norte, los mismos modelos de la estación (`eclss-racks.ts`);
+  - las **arpas de espirulina** y su cuadro;
+  - **20 estantes LED** en cuatro filas;
+  - el dosificador y dos compostadores.
+
+  Los modelos son del santuario 1 (Producción y la fachada de fotobiorreactores) y los dibuja su escena, como las cosas
+  de sus pisos.
+- **Retos.** Cada máquina con reto da «Empezar el reto» con el botón naranja (`RETOS_S2`). Los retos son los mismos de
+  siempre:
+  - de la ISS: la bomba del OGA, los lechos de zeolita del CDRA, el lecho de multifiltración de la WPA y la bomba del
+    lazo térmico;
+  - del santuario 1: la solución nutritiva del huerto vertical y el cuidado de los fotobiorreactores.
+- **Mapa y Áreas.** Aparecen:
+  - el edificio «Planta de autosustento», con la planta y una entrada por máquina (su «Ir» lleva junto a ella);
+  - la «Esclusa de la nave»;
+  - el microrreactor, los pozos geotérmicos y la ósmosis, con su «Ir» a la esclusa.
+
+  El santuario 3, sobre las nubes, no tiene nada de esto.
+
+### Lo que queda
+
+- Que la planta lleve las cuentas en marcha: las máquinas que se desajustan y el balance que baja si no se atienden,
+  como la pestaña Vida de la estación ([autosustento.md](autosustento.md)). Hoy el balance es un dato y los retos no
+  cambian nada.
+- Dormitorios, despensa, enfermería y taller de la base de CS. Hoy los dan los pisos del santuario 1 que ya están en la
+  nave (residencia, restaurante, clínica, taller).
+- Que la casa de la esclusa y el moon pool se vean por dentro. Hoy solo se ven el pozo y la compuerta de dentro.
+
+![La planta de autosustento: bastidores de la ISS, espirulina y huerto LED en su burbuja](../screenshots/s2t65-planta.png)
+![La boca del pozo de la esclusa en la roca excavada, bajo el cielo pintado](../screenshots/s2t65-esclusa-roca.png)

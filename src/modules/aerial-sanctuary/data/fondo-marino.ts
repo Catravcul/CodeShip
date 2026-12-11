@@ -1,0 +1,240 @@
+import type { Reality } from "@core/reality";
+import { PLANTAS, TRABAJO, type Procedure } from "@modules/sanctuary-one/data/retos";
+import { failureMode } from "@modules/life-support/data/eclss-machines";
+import type { RackKind } from "@modules/life-support/domain/eclss";
+import { balanceS2, type TasasS2 } from "../domain/autosustento-s2";
+import { INNER_HALF } from "./bioma-island";
+import type { EsferaPisoDef } from "./pisos-esfera";
+
+/**
+ * SANCTUARY 2 UNDER THE SEA FLOOR (D65, T65; Berón 2026-12-11: «la nave que ha pasado a sanctuary2 en teoría está bajo el
+ * fondo marino, es una excavación sobre la superficie del fondo marino… una esfera bajo tierra que está llena de agua y
+ * tiene burbujas gigantes para cada construcción, se deben implementar medidas como las estipuladas en coldsanctuary
+ * para que sanctuary2 sea autosustentable»). Where the ship is, how one gets in, and the real systems that keep it
+ * alive, each with its source and its label. docs/design/santuario2.md «Fondo marino y autosustento».
+ *
+ * Cold Sanctuary (CS) put its Santuario Marino under the sea: a sea 500 m deep (docs/areas/sitio-nuclear.md §9, §20:
+ * `SeaRule.MarineDepth`, the Ross Sea's shelf), caverns with 60 m of rock over them (§4, like Forsmark's SFR), a
+ * refuge for a month with air and water made from the sea (§12, §16) that grows into a base one can live in (§21 phase
+ * 2, §26: dormitories, pantry, greenhouse of 276 m², workshop). Here that is the ship: a sphere dug out of the rock
+ * under the sea floor, full of water, with a bubble of air for each building.
+ */
+
+const CS = "Cold Sanctuary";
+export const FUENTES_S2 = {
+  marCs: `${CS}, docs/areas/sitio-nuclear.md §9 y §20 (SeaRule.MarineDepth = 500 m: la plataforma del mar de Ross, de más de 500 m de media) y docs/sistemas/world-topology-and-planes.md §3.1 (el santuario marino, bajo el agua: burbuja, cúpula, moon pool)`,
+  rossSea: "https://en.wikipedia.org/wiki/Ross_Sea (plataforma continental de unos 500 m de hondo)",
+  forsmark: `https://en.wikipedia.org/wiki/Forsmark_Nuclear_Power_Plant (SFR: almacén excavado a 60 m bajo el fondo del Báltico, en servicio desde 1988); ${CS}, sitio-nuclear.md §4`,
+  halden: `https://en.wikipedia.org/wiki/Halden_Reactor (25 MW térmicos en una caverna con 100 m de roca encima, 1958–2018); ${CS}, sitio-nuclear.md §4 y §25`,
+  gjovik: "https://en.wikipedia.org/wiki/Gj%C3%B8vik_Olympic_Cavern_Hall (la mayor caverna excavada para el público: 91 × 61 × 25 m)",
+  aquarius: "https://en.wikipedia.org/wiki/Aquarius_Reef_Base (hábitat a 19 m con su moon pool: el agua no entra porque el aire de dentro está a la presión del mar)",
+  triton: `https://en.wikipedia.org/wiki/Triton_Submarines (Triton 3300/3: tres plazas, hasta 1000 m); ${CS}, el submarino de obra (Submarine.cs)`,
+  refugio: `${CS}, docs/areas/sitio-nuclear.md §12, §16 y §26 (refugio para 12 un mes: electrólisis, ósmosis, espirulina, hojas; fase 2: invernadero de 276 m², 23 m² por persona como Lunar Palace 1)`,
+  electrolisis: `${CS}, sitio-nuclear.md §16 (electrólisis: 7,7 kWh por kg de O₂, lo que hacen los submarinos; sacar aire de las burbujas del agua costaría 20 veces más); https://en.wikipedia.org/wiki/ISS_ECLSS (OGA)`,
+  osmosis: `${CS}, sitio-nuclear.md §16 (ósmosis inversa: ~3 kWh/m³); https://en.wikipedia.org/wiki/Reverse_osmosis_plant`,
+  bvad: "Anderson et al. (2018), NASA BVAD: https://ntrs.nasa.gov/citations/20180001338 (0,816 kg de O₂ y 1,04 kg de CO₂ por persona y día)",
+  agua98: "NASA (2023), el ECLSS de la ISS recupera el 98 % del agua: https://phys.org/news/2023-06-nasa-recovery-milestone-international-space.pdf",
+  bpc: "NASA Biomass Production Chamber: https://ntrs.nasa.gov/citations/20040089951 (20 m² × 1200 días → 540 kg de O₂)",
+  lunarPalace: "Lunar Palace 365: https://www.biorxiv.org/content/10.1101/2021.01.12.426282v1.full-text (bucle de residuos: degrada el 67 %, el 99,7 % del N vuelve)",
+  melissa: "ESA MELiSSA: https://en.wikipedia.org/wiki/MELiSSA; planta piloto (Limnospira): https://frontiersin.org/articles/10.3389/fspas.2023.1178332/full",
+  geotermia: "https://en.wikipedia.org/wiki/Geothermal_gradient (25–30 °C por km de roca); https://en.wikipedia.org/wiki/Chena_Hot_Springs_Resort (central de ciclo orgánico de Rankine con agua a 74 °C, 400 kW)",
+  construccion: `${CS}, docs/areas/construccion-sostenible.md («el santuario es autosustentable: lo que se construye sale de plantas cultivadas aquí y, cuando es de animales, sin hacerles daño»)`,
+} as const;
+
+/** Where the ship is (D65): the sea over it, the rock between the sea floor and its top, m. */
+export const FONDO_MARINO = {
+  /** The sea's depth over the ship: Cold Sanctuary's Santuario Marino (the Ross Sea's shelf), m. */
+  marM: { value: 500, reality: "real" as Reality, source: `${FUENTES_S2.marCs}; ${FUENTES_S2.rossSea}` },
+  /** Rock left over the sphere's top: like Forsmark's SFR under the Baltic and CS's caverns (§4), m. */
+  rocaEncimaM: { value: 60, reality: "real" as Reality, source: FUENTES_S2.forsmark },
+  /** The sea floor's water: −1,8 °C (CS §20, the Ross Sea's sonda). */
+  aguaFondoC: -1.8,
+  /**
+   * The excavation: a sphere of rock of NAVE.r dug out from the sea floor down. FICCIÓN: the biggest cavern dug for
+   * people is 61 m across (Gjøvik); this one is 2 km.
+   */
+  excavacion: { reality: "ficcion" as Reality, source: `nuestro (D65); comparar: ${FUENTES_S2.gjovik}` },
+  /**
+   * The bubbles keep one atmosphere: FICCIÓN, CS's «membrana mágica» (world-topology §3.1). Without it each bubble's air
+   * would be at its water's pressure (tens of bar), as in Aquarius' moon pool (19 m, 2,9 bar).
+   */
+  burbujas: { reality: "ficcion" as Reality, source: `${CS}, world-topology-and-planes.md §3.1 (burbuja de aire alimentada por un conducto de gas o membrana mágica); ${FUENTES_S2.aquarius}` },
+} as const;
+
+/** The ship's levels under the sea's surface (negative), m: the sea floor, the sphere's top, middle and bottom. */
+export function cotasS2(): { readonly fondo: number; readonly cima: number; readonly centro: number; readonly base: number; readonly presionCimaBar: number } {
+  const fondo = -FONDO_MARINO.marM.value;
+  const cima = fondo - FONDO_MARINO.rocaEncimaM.value;
+  const centro = cima - INNER_HALF;
+  const base = centro - INNER_HALF;
+  // Sea water: ~1 bar every 10 m, plus the air's.
+  return { fondo, cima, centro, base, presionCimaBar: 1 + -cima / 10 };
+}
+
+/**
+ * HOW ONE GETS IN (D65): a lock-house on the sea floor with a MOON POOL (an open well in its floor, as in Aquarius) where
+ * the submarine surfaces; from it, a shaft through the 60 m of rock (CS §4: «pozo… con una esclusa») to the sphere's top,
+ * with a WATER LOCK at its foot (two gates: the sea's cold salt water is changed for the ship's clear water before the
+ * inner gate, at the shaft's mouth, opens). The shaft comes into the sphere `polarDeg` from its upper pole (Sagittarius A*'s, painted there),
+ * towards `azDeg` (the south, the old gates' side). Ours, from those precedents.
+ */
+export const ENTRADA_S2 = {
+  polarDeg: 24,
+  azDeg: -90,
+  /** The shaft's radius (the submarine, 4,6 m long, passes upright with room) and its lining, m. */
+  pozoR: 9,
+  revestimiento: 1.2,
+  /** Bare rock round its mouth inside the sphere (the lining of the painted sky is cut there), m. */
+  rocaR: 70,
+  submarino: "sub-obra",
+  /**
+   * The lock's inner gate closes the shaft's mouth, flush with the rock (the sphere's wall: 4 m of the painting's lining
+   * cut there); the submarine, out of the lock, waits moored in the water this far in from the wall, m.
+   */
+  submarinoDentro: 16,
+  reality: "ficcion" as Reality,
+  source: `nuestro (D65), con ${FUENTES_S2.aquarius}; ${FUENTES_S2.forsmark}; ${FUENTES_S2.triton}`,
+} as const;
+
+/** The rates the balance uses, each from its source (domain/autosustento-s2.ts). */
+export const TASAS_S2: TasasS2 = {
+  o2PorPersona: 0.816,
+  co2PorPersona: 1.04,
+  aguaPorPersona: 3.8,
+  recuperaAgua: 0.98,
+  kwhPorKgO2: 7.7,
+  // CS §16: ~10 g/m²·día de espirulina; 1,6 kg de O₂ por kg de biomasa (planta piloto MELiSSA: 0,37 kg de O₂ por 0,23 kg).
+  o2EspirulinaM2: 0.016,
+  // Four harps of 3 × 4 m (sanctuary 1's fotobio-modulo).
+  areaEspirulina: 4 * 12,
+  cultivoPorPersona: 23,
+  // An LED rack: 4 tiers of 3 × 1,2 m (sanctuary 1's vf-rack).
+  areaPorRack: 4 * 3 * 1.2,
+  // BPC: 540 kg / (20 m² × 1200 días).
+  o2CultivoM2: 540 / (20 * 1200),
+  kwhPorM3Osmosis: 3,
+};
+/** Who lives there: CS's base habitable when finished (§26: 12 residentes fijos). */
+export const RESIDENTES_S2 = { value: 12, reality: "ficcion" as Reality, source: FUENTES_S2.refugio };
+/** The day's balance of the 12 (domain/autosustento-s2.ts). */
+export const BALANCE_S2 = balanceS2(TASAS_S2, RESIDENTES_S2.value);
+
+export type SistemaS2 = "aire" | "co2" | "agua" | "energia" | "comida" | "residuos" | "acceso";
+/** Where it is: in the plant's bubble, in the rock round the sphere, or at the entrance. */
+export type DondeS2 = "planta" | "roca" | "entrada";
+
+export interface InstalacionS2 {
+  readonly id: string;
+  readonly sistema: SistemaS2;
+  readonly nombre: string;
+  /** What it does, in one line, with its numbers. */
+  readonly que: string;
+  readonly donde: DondeS2;
+  readonly reality: Reality;
+  readonly source: string;
+  /** Its challenge (RETOS_S2), if it has a machine in the plant. */
+  readonly reto?: string;
+}
+
+const B = BALANCE_S2;
+const r1 = (v: number) => String(Math.round(v * 10) / 10).replace(".", ",");
+const r0 = (v: number) => String(Math.round(v));
+
+/** What keeps sanctuary 2 alive (D65), each with its source and label (reglas.md §1.1). */
+export const AUTOSUSTENTO_S2: readonly InstalacionS2[] = [
+  { id: "s2-oga", sistema: "aire", nombre: "Generador de oxígeno (OGA y Sabatier)", que: `Electrólisis del agua de la nave: ${r1(B.o2.electrolisis)} kg de O₂ al día (lo que no dan las plantas), ${r0(B.electrolisisKwh)} kWh y ${r1(B.electrolisisAgua)} kg de agua; el Sabatier recupera agua del CO₂ con su hidrógeno`, donde: "planta", reality: "real", source: FUENTES_S2.electrolisis, reto: "s2-oxigeno" },
+  { id: "s2-cdra", sistema: "co2", nombre: "Bastidor de aire (CDRA y TCCS)", que: `Quita de las burbujas el CO₂ que las plantas no toman (${r1(B.co2.depurador)} de ${r1(B.co2.exhala)} kg al día) y los contaminantes traza`, donde: "planta", reality: "real", source: `${FUENTES_S2.bvad}; https://en.wikipedia.org/wiki/ISS_ECLSS`, reto: "s2-aire" },
+  { id: "s2-wrs", sistema: "agua", nombre: "Recuperación de agua (UPA, WPA y BPA)", que: `Orina, condensado y agua de aseo vuelven a ser agua potable: el 98 % de los ${r0(RESIDENTES_S2.value * TASAS_S2.aguaPorPersona)} kg del día`, donde: "planta", reality: "real", source: FUENTES_S2.agua98, reto: "s2-agua" },
+  { id: "s2-osmosis", sistema: "agua", nombre: "Ósmosis inversa del agua de mar", que: `En la casa de la esclusa: repone con agua de mar desalada lo que se pierde (${r1(B.aguaPerdida)} kg al día, ${r1(B.osmosisKwh)} kWh) y el agua de la nave que sale con cada paso de la esclusa; a 500 m el mar empuja más que lo que pide la membrana`, donde: "entrada", reality: "real", source: FUENTES_S2.osmosis },
+  { id: "s2-itcs", sistema: "energia", nombre: "Control térmico (lazos de agua y termosifón)", que: "Lleva el calor de las máquinas y de los LED a un intercambiador en el fondo del mar: el agua caliente sube sola por el termosifón, sin bomba (CS §4)", donde: "planta", reality: "real", source: `${CS}, sitio-nuclear.md §4 (bucle de termosifón al intercambiador del lecho); https://en.wikipedia.org/wiki/ISS_ECLSS`, reto: "s2-termico" },
+  { id: "s2-reactor", sistema: "energia", nombre: "Microrreactor en su caverna", que: "La corriente de todo: un microrreactor de ~5 MWe en una caverna con 60 m de roca, junto a la de sus residuos; en las cavernas no se anda (CS §4, §25)", donde: "roca", reality: "en-desarrollo", source: FUENTES_S2.halden },
+  { id: "s2-geotermia", sistema: "energia", nombre: "Pozos geotérmicos desde el fondo de la esfera", que: `La roca se calienta ~30 °C por km: en la base de la esfera (${r0(-cotasS2().base)} m bajo el mar, ${r1((-cotasS2().base - FONDO_MARINO.marM.value) / 1000)} km bajo el fondo) está a ~${r0(geotermiaC(-cotasS2().base - FONDO_MARINO.marM.value))} °C; pozos 1,5 km más hondos llegan a ~${r0(geotermiaC(-cotasS2().base - FONDO_MARINO.marM.value + 1500))} °C, de sobra para un ciclo orgánico de Rankine como el de Chena (74 °C)`, donde: "roca", reality: "real", source: FUENTES_S2.geotermia },
+  { id: "s2-huerto", sistema: "comida", nombre: "Huerto vertical con LED", que: `${B.racks} estantes de cuatro pisos: ${r0(B.areaCultivo)} m² de cultivo, 23 m² por persona (Lunar Palace 1, CS §16 y §26); dan ${r1(B.o2.cultivos)} kg de O₂ al día y toman su CO₂`, donde: "planta", reality: "real", source: `${FUENTES_S2.refugio}; ${FUENTES_S2.bpc}`, reto: "s2-huerto" },
+  { id: "s2-fotobio", sistema: "comida", nombre: "Fotobiorreactores de espirulina", que: `Cuatro arpas de tubos de vidrio (48 m²): proteína de suplemento y ${r1(B.o2.espirulina)} kg de O₂ al día`, donde: "planta", reality: "real", source: FUENTES_S2.melissa, reto: "s2-fotobio" },
+  { id: "s2-compost", sistema: "residuos", nombre: "Compostadores y bucle de residuos", que: "La paja, las raíces y los restos vuelven a CO₂ y abono para el huerto (el bucle de Lunar Palace degrada el 67 % y devuelve casi todo el nitrógeno)", donde: "planta", reality: "en-desarrollo", source: FUENTES_S2.lunarPalace },
+  { id: "s2-esclusa", sistema: "acceso", nombre: "Moon pool, pozo y esclusa de agua", que: `El submarino (Triton 3300/3, hasta 1000 m) sale a la superficie en el moon pool de la casa de la esclusa, en el fondo a ${FONDO_MARINO.marM.value} m; baja por el pozo de ${FONDO_MARINO.rocaEncimaM.value} m de roca y entra en la nave por la esclusa de agua (se cambia el agua de mar, a −1,8 °C, por la de la nave)`, donde: "entrada", reality: "ficcion", source: ENTRADA_S2.source, reto: "s2-inmersion" },
+];
+
+/** The rock's temperature `kmBajoFondo`… m under the sea floor (the sea floor's water, −1,8 °C, plus 30 °C a km). */
+export function geotermiaC(mBajoFondo: number): number {
+  return FONDO_MARINO.aguaFondoC + 0.03 * mBajoFondo;
+}
+
+/**
+ * No fish farming (aquaponics with fish to eat) nor hens: CS builds «sin hacer daño» to animals and its refuge said no
+ * to hens (§16: they eat five times what they give, and foul the closed air). The food is plants and spirulina.
+ */
+export const SIN_ANIMALES_DE_GRANJA = { reality: "real" as Reality, source: `${FUENTES_S2.construccion}; ${FUENTES_S2.refugio}` } as const;
+
+/** A life-support failure of the ISS as a challenge here (the same procedure: data/eclss-machines.ts). */
+function deAveria(id: string, failure: string, palabra: string, wrongFrom: string): Procedure {
+  const f = failureMode(failure)!;
+  const w = failureMode(wrongFrom)!;
+  return { id, title: `${f.name}: ${f.spare.name.toLowerCase()}`, scenario: f.symptom, steps: f.steps, wrong: w.steps.slice(0, 2), kind: "trabajar", reward: "salud", reality: "real", source: f.source, palabra };
+}
+
+/**
+ * The plant's challenges (D65): the ISS's own repairs for its racks (life-support/data/eclss-machines.ts) and sanctuary
+ * 1's for its crops, spirulina and submarine (sanctuary-one/data/retos.ts), the same procedures.
+ */
+export const RETOS_S2: Readonly<Record<string, Procedure>> = {
+  "s2-oxigeno": deAveria("s2-oxigeno", "oga-bomba", "Oxígeno", "cdra-lechos"),
+  "s2-aire": deAveria("s2-aire", "cdra-lechos", "Aire", "wpa-lecho-mf"),
+  "s2-agua": deAveria("s2-agua", "wpa-lecho-mf", "Agua", "oga-bomba"),
+  "s2-termico": deAveria("s2-termico", "itcs-bomba", "Térmico", "upa-destilacion"),
+  "s2-huerto": PLANTAS.vertical,
+  "s2-fotobio": PLANTAS.fotobio,
+  "s2-inmersion": TRABAJO.submarino,
+};
+
+/** The plant's bubble (D65): a floor of 40 × 40 m like every floor (reglas.md §2.9), between the east floors and the special one. */
+export const PLANTA_S2 = {
+  def: { id: "autosustento:planta", tower: "autosustento", az: 62, rH: 620, y: 140, hondo: 14 } satisfies EsferaPisoDef,
+  half: 20,
+  label: "Planta de autosustento",
+  reality: "ficcion" as Reality,
+  source: "nuestro (D65): una burbuja más, como la de cada construcción; sus máquinas, reales",
+} as const;
+
+/** A piece of the plant: sanctuary 1's model (`model`) or an ISS rack (`rack`), at (x, z) from the floor's middle, turned `rot`. */
+export interface PiezaPlanta {
+  readonly id: string;
+  readonly model?: string;
+  readonly rack?: RackKind;
+  readonly x: number;
+  readonly z: number;
+  readonly rot: number;
+  /** Its footprint (w along its x, d along its z before turning) and height, m: a solid one walks round. */
+  readonly w: number;
+  readonly d: number;
+  readonly h: number;
+  /** The machine it is (AUTOSUSTENTO_S2 id), for the first piece of each. */
+  readonly maquina?: string;
+}
+
+/**
+ * The plant's floor (ours): the ISS racks in a row along its north edge facing in, the spirulina's harps beside them,
+ * the LED racks in four rows of five over the rest, the dosing unit and the compost bins at the ends. Each thing within
+ * 6 m of the next (reglas.md §2.10) and 2 m apart where they are used (§2.5).
+ */
+export function piezasPlanta(): PiezaPlanta[] {
+  const out: PiezaPlanta[] = [];
+  const racks: [string, RackKind, number, number][] = [
+    ["s2-oga", "ogs", -15, 1.05],
+    ["s2-cdra", "ar", -11, 1.05],
+    ["s2-wrs", "wrs", -6.5, 2.1],
+    ["s2-itcs", "itcs", -2, 1.05],
+  ];
+  for (const [id, rack, x, w] of racks) out.push({ id, rack, x, z: 15, rot: Math.PI, w, d: 0.86, h: 2, maquina: id });
+  [3, 7, 11, 15].forEach((x, i) => out.push({ id: `fotobio-${i + 1}`, model: "fotobio-modulo", x, z: 15.5, rot: Math.PI, w: 3.2, d: 0.9, h: 4.6, ...(i === 0 ? { maquina: "s2-fotobio" } : {}) }));
+  out.push({ id: "fotobio-cuadro", model: "fotobio-cuadro", x: 18.6, z: 15.5, rot: Math.PI, w: 1.2, d: 0.5, h: 2.4 });
+  let n = 0;
+  for (const z of [-16, -10, -4, 2])
+    for (const x of [-14, -7, 0, 7, 14]) {
+      out.push({ id: `vf-rack-${++n}`, model: "vf-rack", x, z, rot: 0, w: 3.2, d: 1.4, h: 2, ...(n === 1 ? { maquina: "s2-huerto" } : {}) });
+    }
+  out.push({ id: "vf-dosificador", model: "vf-dosificador", x: -18, z: 8.5, rot: Math.PI / 2, w: 2.4, d: 1.2, h: 1.6 });
+  out.push({ id: "compost-1", model: "vf-compostador", x: 18.4, z: 8.5, rot: -Math.PI / 2, w: 1.2, d: 1, h: 0.9, maquina: "s2-compost" });
+  out.push({ id: "compost-2", model: "vf-compostador", x: 18.4, z: -7, rot: -Math.PI / 2, w: 1.2, d: 1, h: 0.9 });
+  return out;
+}

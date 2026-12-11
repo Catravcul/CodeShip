@@ -11,6 +11,8 @@ import { keptClear } from "../domain/mountain";
 import { TOWERS } from "@modules/sanctuary-one/data/site";
 import { CAMPUS_IN_S1, CAMPUS_RETOS } from "./campus";
 import { PUPA_AREA, PUPA_POINT } from "./pupa-abeja";
+import { PLANTA_S2 } from "./fondo-marino";
+import { NUBE_ABEJA } from "./pisos-nube";
 import { TARIMA } from "./fixtures";
 import { AULA, asientosEnComedor, huecosEnArea, sitiosEnAula } from "../application/sitio-aula";
 import { AREAS_NAVE, AREAS_ROTACION, COMEDOR_NAVE, QUE_EN_AREA } from "./areas-nave";
@@ -179,7 +181,10 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
       t.floors.forEach((_, i) => expect(plan.esferas.some((e) => e.def.tower === t.id && e.def.piso === i), `${t.id} ${i}`).toBe(true));
       if (t.cima) expect(plan.esferas.some((e) => e.def.tower === t.id && e.def.cima), t.id).toBe(true);
     }
-    expect(plan.esferas.length).toBe(ESFERAS_PISO.length);
+    // And (D65, T65) the 2's plant of self-sufficiency in a bubble of its own (data/fondo-marino.ts).
+    expect(plan.esferas.length).toBe(ESFERAS_PISO.length + 1);
+    expect(plan.esferas.some((e) => e.def.id === PLANTA_S2.def.id)).toBe(true);
+    expect(N.hollow.esferas.some((e) => e.def.id === PLANTA_S2.def.id)).toBe(false);
   });
 
   it("§4b D62: el 3 sobre las nubes: cada piso (los del santuario 1, la cima de Ciencias y el piso especial) sobre su propia nube en el cielo, sin esfera ni cristal; sin nave, ni lago, ni árboles colosales; el mar, un mar de nubes", () => {
@@ -241,20 +246,22 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     for (const a of plan.entradas) for (const b of plan.entradas) if (a !== b) expect(links.has(`${a.point}|${b.point}`) || links.has(`${b.point}|${a.point}`), `${a.id} → ${b.id}`).toBe(true);
   });
 
-  it("§7 La abeja: nace del agujero negro del centro de la nave (D55; antes, T25–T52, su panal a 90 m: D3, D13), con la boca de su celda de cara a las compuertas; sin posadero ni tarima debajo (D34): su mirador, el borde del túnel sur", () => {
-    // 2026-12-11 (D55) «el panal me parece que pedí que se quitase; la abeja debe nacer del agujero negro».
-    expect(plan.pupa.panal).toBeUndefined();
-    const c = plan.pupa.cell;
-    expect(Math.hypot(c.x - AGUJERO_NEGRO.centro.x, c.y - AGUJERO_NEGRO.centro.y, c.z - AGUJERO_NEGRO.centro.z)).toBeLessThan(AGUJERO_NEGRO.sombra);
-    expect(c.nz).toBe(-1);
-    const p = area(PUPA_AREA)!;
-    expect(Math.hypot(p.centre.x - HOLLOW.x, p.centre.z - HOLLOW.z)).toBeLessThan(1);
-    expect(area(`${PUPA_AREA}-jardin`)).toBeUndefined();
-    expect(L.world.floors.some((f) => f.area === PUPA_AREA)).toBe(false);
-    expect(plan.pupa.galleryY).toBeCloseTo(GIANT.deckY + TARIMA.rise, 6);
-    // Its «Ir»: the lookout at the south tunnel's edge, from its carpet station.
+  it("§7 La abeja: los insectos gigantes son del aire (D64): nace en su nube, en el centro del anillo de los pisos del 3, con la boca de su celda hacia la cima de Ciencias; reposa y duerme en el flanco de su nube; en la nave (el 2) ya no está", () => {
+    // 2026-12-11 (D64) «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3, ahora la abeja pasaría a nacer en una nube».
+    const P = N.hollow.pupa;
+    expect(P.panal).toBeUndefined();
+    expect(P.cell.cuna?.tipo).toBe("nube");
+    expect(Math.hypot(P.cell.x - NUBE_ABEJA.x, P.cell.z - NUBE_ABEJA.z)).toBeLessThan(NUBE_ABEJA.r);
+    const p = N.areas.find((a) => a.id === PUPA_AREA)!;
+    expect(Math.hypot(p.centre.x - NUBE_ABEJA.x, p.centre.z - NUBE_ABEJA.z)).toBeLessThan(1);
     expect(p.point).toBe(PUPA_POINT);
-    expect(shortestWay(L.graph, "entrenamiento:compuerta-sur:tunel:borde", PUPA_POINT)).toBeDefined();
+    expect(shortestWay(N.graph, "entrenamiento:despegue", PUPA_POINT)).toBeDefined();
+    expect(N.hollow.obstaculos.some((o) => o.id === "nube-abeja")).toBe(true);
+    // In the ship (sanctuary 2): nothing of her (no area, no lookout).
+    expect(area(PUPA_AREA)).toBeUndefined();
+    expect(area(`${PUPA_AREA}-jardin`)).toBeUndefined();
+    expect(L.graph.points.some((q) => q.id === PUPA_POINT)).toBe(false);
+    expect(L.world.floors.some((f) => f.area === PUPA_AREA)).toBe(false);
   });
 
   it("§7b La abeja nace hechicera de nivel 3 (D34): sabe los hechizos del 3 sin lecciones; en las clases y los pisos, en su forma humana (1,85 m, D41), con su sitio en el aula", () => {
@@ -412,7 +419,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
     expect(L.world.floors.some((f) => /^base:/.test(f.area) || /:pie$/.test(f.area) && f.x1 - f.x0 > 12)).toBe(false);
     expect(plan.s1.walls.length).toBe(0);
-    for (const m of ["fotobio-modulo", "fotobio-columna", "fotobio-cuadro", "marco-puerta-tronco", "estacion-mascaras"]) expect(plan.s1.instances.some((i) => i.model === m), m).toBe(false);
+    // (The 2's plant has its own spirulina harps: D65.)
+    for (const m of ["fotobio-modulo", "fotobio-columna", "fotobio-cuadro", "marco-puerta-tronco", "estacion-mascaras"]) expect(plan.s1.instances.some((i) => i.model === m && i.area !== PLANTA_S2.def.id), m).toBe(false);
   });
 
   it("§12 Personas y retos: las entrenadoras y cada reto trazado como compuesto", () => {

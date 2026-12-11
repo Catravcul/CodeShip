@@ -188,11 +188,15 @@ Detalle de las salas: [santuario3-detalle.md](santuario3-detalle.md) (PX-49), [s
 - Prueba: inventario §6, `montana.test.ts` («sin alfombras…», «cada vuelo… sale y entra por las puertas…»),
   `vuelo-esferas.test.ts`, `ruta-volando.test.ts`. Captura: `s3t51-entrando-volando.png`.
 
-## §7 La abeja: su panal flotando a 90 m en el centro de la nave y su posadero
+## §7 La abeja: nace en su nube, en el centro de los pisos del 3
 
-> **D62**: la abeja vive en la nave (nace del agujero negro y reposa en su pared: T57) y se va con ella al santuario 2 (D61). En el 3
-> sobre las nubes no se la ve: su jornada sigue en la nave (`aerial-sanctuary.ts` la dibuja en el grupo de la nave, que en
-> el 3 no se pinta) y sus puestos son los de la nave; su área no sale en el Mapa del 3.
+> **D64 (T65, 2026-12-11: «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3, ahora la abeja
+> pasaría a nacer en una nube»)**: la abeja es del 3. Nace dentro de **su nube**, un cúmulo congesto en el centro del
+> anillo de los pisos (`NUBE_ABEJA`, cima a 480 m), con la boca de su celda hacia la cima de Ciencias. Sale volando y
+> reposa y duerme agarrada al flanco de la nube, cabeza arriba (`nubeDeReposo`). Su área («La abeja: nace en su nube»)
+> sale en el Mapa del 3, y su «Ir» lleva al rellano de la cima. En la nave (el 2) ya no hay nada de ella. Prueba:
+> inventario §7, `pupa-abeja.test.ts` (D64), `abeja-miembro.test.ts`. Detalle: [pupa-abeja.md](pupa-abeja.md).
+> Antes (D62), la abeja se fue con la nave al 2; lo de abajo es la historia.
 
 **Desde T57 (D55, D56, D58, 2026-12-11: «el panal me parece que pedí que se quitase; la abeja debe nacer del agujero
 negro»)**: sin panal ni árboles (`PANAL.activo`, `ARBOLES_COLOSALES.activos` los devuelven). Su celda de cría está
@@ -301,6 +305,7 @@ las aves suben en las térmicas, planean y se posan con las alas plegadas. Los �
 
 | Qué | Cuándo y cita | Prueba de que no vuelve |
 |---|---|---|
+| **La abeja en la nave** (nacía del agujero negro y reposaba en la pared de la nave, T57; desde D61 se había ido con la nave al 2): ahora nace en su nube del 3 (§7) | 2026-12-11 (D64) «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3, ahora la abeja pasaría a nacer en una nube» | inventario §7 (sin área ni mirador en la nave), `pupa-abeja.test.ts` |
 | **El interior de la montaña en el 3** (la nave: su esfera, su lago, los cedros de la pared, el centro galáctico, los murales y las esferas de los pisos) **y sus tres compuertas con sus portales y túneles**: el 3 pasa a estar sobre las nubes; los pisos, cada uno sobre su nube (§4b); la nave, al santuario 2 | 2026-12-11 (D62) «quitamos el interior de la montaña y pasamos los pisos a sus propias nubes»; (D61) «esta nave se va a mover a sanctuary2» | inventario §2, §4b; `pisos-nube.test.ts` |
 | **El mar de agua del 3** (dibujado como agua azul): ahora un mar de nubes, con bancos alrededor de cada base | 2026-12-11 (D62) «los edificios árbol y demás estructuras que veo sobre el mar también deben migrarse a nubes» | `nubes/data/nubes.test.ts` |
 | **El cristal de las esferas** (el borde de cristal del suelo de cada piso, `bordeCristal`, y el cristal que paraba al volar, `cristal`), **sus puertas** (el aro de luz y el hueco; los vuelos por puerta y porche) y **el lago a media esfera** con su superficie en el ecuador: las esferas pasan a ser burbujas de aire traspasables en la nave llena de agua (§3) | 2026-12-11 (D59) «las esferas deben ser traspasables»; (D60) «vas a llenar la nave de agua» | inventario §3, `montana.test.ts`, `pisos-esfera.test.ts`, `vuelo-esferas.test.ts` |

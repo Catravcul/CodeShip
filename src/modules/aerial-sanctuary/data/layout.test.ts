@@ -244,6 +244,8 @@ describe("Datos del santuario 3", () => {
     const built = /:(lago|montana|orilla|isla|centro|compuerta-|starship|pupa|piso-especial|maestros)|:pie$/;
     const s1 = new Set(L.hollow.s1.areas.map((a) => a.id));
     for (const a of L.areas) {
+      // The 2's plant (D65): each with its own system's label (data/fondo-marino.ts, fondo-marino.test.ts).
+      if (a.id.startsWith("autosustento:")) continue;
       if (a.island === "entrenamiento") expect(a.reality, a.id).toBe(built.test(a.id) || s1.has(a.id) ? "ficcion" : "real");
       if (a.island === "lanzadera" || a.island === "parque" || a.island === "muelle") expect(a.reality, a.id).toBe("ficcion");
     }

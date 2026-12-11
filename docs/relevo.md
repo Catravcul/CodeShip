@@ -1188,6 +1188,23 @@ todos en 🟩.
   suelo y aún se dibujan como cristal (pueden usar `pielBurbuja`); PX-49/PX-51 sin correr con todo junto.
 - **Procesos:** ninguno.
 
+## Relevo 2026-12-11 08:00 — T65: el 2 bajo el fondo marino; la abeja en su nube del 3
+
+- **Rama / worktree:** `s2-fondo-autosustento` (PR #126 hacia `integracion`).
+- **Pedido de Berón:** D64 (la abeja nace en una nube del 3) y D65 (el 2 bajo el fondo marino, autosustentable);
+  [design/santuario2.md](design/santuario2.md) § «Fondo marino y autosustento».
+- **Hecho:** la Planta de autosustento con 11 instalaciones con fuente y reto; la esclusa y la roca alrededor del pozo;
+  `NUBE_ABEJA` con su celda, su reposo y su sueño en el flanco; la abeja fuera del 2.
+- **Pendiente:**
+  1. Llevar en vivo el balance de la planta (O2, agua, kWh) a un panel.
+  2. Dormitorios y comedor para los 12 residentes.
+  3. El interior de la esclusa: entrar al pozo y subir al submarino.
+  4. La cinemática del nacimiento de la abeja (T66) no se ha revisado en vivo con la celda en la nube.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary`, y `npx vite --port <p>` con nivel 2 (lugar
+  «autosustento:planta») y nivel 3 (lugar «ciencias:cima»).
+- **Procesos:** ninguno.
+- **Ojo:** el cielo pintado de la nave (r+1.1) tapa todo lo que hay más allá de la pared, así que lo que se vea del pozo
+  tiene que quedar a ras de la roca o dentro de la esfera.
 ## Relevo 2026-12-11 — T63 cerdo-s1 (D66–D67)
 
 - **Hecho:** el pulpo fuera del santuario 1 (código intacto y desenganchado: `domain/pulpo*.ts`, `data/pulpo-lecciones.ts`,

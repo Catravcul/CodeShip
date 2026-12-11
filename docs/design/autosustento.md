@@ -1,5 +1,8 @@
 # Autosustento: el módulo agrícola y el laboratorio de biología
 
+> El santuario 2 (la nave bajo el fondo marino) tiene su propia planta, con las medidas de Cold Sanctuary:
+> [santuario2.md](santuario2.md) «Fondo marino y autosustento» (D65, T65).
+
 Petición del diseñador (2026-11-13): que el área agrícola dé **todo lo que pueda** (comida, oxígeno, materia prima para fabricar), que la estación sea **lo más autosuficiente posible** y que un **laboratorio de biología** use sistemas vivos para sostener los recursos.
 
 La biología se queda a nivel de juego: entradas y salidas por hora, potencia, masa, rendimientos medidos y su fuente. No hay protocolos de laboratorio ni condiciones de cultivo; los retos hablan de energía, balance y a qué sistema va cada salida.

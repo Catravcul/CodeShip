@@ -150,6 +150,12 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
 
 ## La nave de agua y sus burbujas de aire (D59, D60; T60, 2026-12-11) — el santuario 2 (D61; T61)
 
+> **D65 (T65)**: la nave está **bajo el fondo marino**. Es una esfera excavada en la roca, con 60 m de roca bajo un mar
+> de 500 m, y se entra por un pozo con su esclusa de agua desde un moon pool. Es autosustentable con las medidas de Cold
+> Sanctuary: la planta de autosustento en su burbuja, el microrreactor y los pozos geotérmicos en la roca, y la ósmosis.
+> Alrededor de la boca del pozo se ve la roca excavada; el resto de la pared sigue pintada con el cielo. D64: la abeja ya
+> no está en la nave (nace en su nube del 3). Todo en [santuario2.md](santuario2.md) «Fondo marino y autosustento».
+
 Berón (2026-12-11): «las esferas deben ser traspasables» (D59); «vas a llenar la nave de agua, de modo que las esferas
 de sistema solar y pisos serían burbujas de agua donde se puede entrar para respirar» (D60); «esta nave se va a mover a
 sanctuary2 pues veo que encaja mejor allí» (D61).

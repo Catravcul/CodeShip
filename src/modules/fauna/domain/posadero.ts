@@ -62,8 +62,8 @@ export interface PosaderoVertical {
   readonly z: number;
   readonly nx: number;
   readonly nz: number;
-  /** Qué superficie es (el tronco de un árbol, la pared de un panal o de una celda, una roca). */
-  readonly superficie: "tronco" | "panal" | "roca";
+  /** Qué superficie es (el tronco de un árbol, la pared de un panal o de una celda, una roca, el flanco de una nube: D64). */
+  readonly superficie: "tronco" | "panal" | "roca" | "nube";
 }
 
 /**

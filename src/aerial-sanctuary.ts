@@ -51,6 +51,9 @@ import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-isl
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { CAMPUS_RETOS } from "@modules/aerial-sanctuary/data/campus";
+import { RETOS_S2 } from "@modules/aerial-sanctuary/data/fondo-marino";
+import { NUBE_ABEJA } from "@modules/aerial-sanctuary/data/pisos-nube";
+import { buildFondoS2 } from "./adapters/three/s2-fondo";
 import { along, flightSpeed, route as carpetPath, type Route } from "@modules/sanctuary-one/domain/motion";
 import { applyReward, procedureReto } from "@modules/sanctuary-one/application/challenges";
 import { CrewMember } from "@modules/crew/domain/crew-member";
@@ -228,10 +231,13 @@ nave.add(giantTrees);
 // D43 (T50): Sagittarius A* in the middle and the solar system of glass spheres with their statues round it (s3-centro-galactico.ts).
 const centro = new CentroGalactico();
 nave.add(centro.root);
+// D65 (T65): the 2 is dug under the sea floor: its plant's ISS racks and the rock round its entrance's shaft (s2-fondo.ts).
+const fondoS2 = NIVEL === 2 ? buildFondoS2({ x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r }) : undefined;
+if (fondoS2) nave.add(fondoS2.root);
 // The Karakoram's clouds round the island's summit (D8): outside only, inside the mountain is space (nubes.ts). D62: on
 // the clouds, also each floor's cumulus, the banks round the bases on the sea and the sea of clouds' lumps.
 const islandRects = L.islands.filter((i) => i.id !== "entrenamiento").map((i) => i.rect);
-outside.add(nubesS3(NUBES ? [L.hollow.esferas.map((e) => ({ x: e.burbuja.c.x, y: e.suelo, z: e.burbuja.c.z, r: radioCubierta(e.burbuja, e.suelo) })), islandRects.filter((r) => r !== islandById.get("bioma")!.rect), islandRects, SEA_Y] : undefined).mesh);
+outside.add(nubesS3(NUBES ? [L.hollow.esferas.map((e) => ({ x: e.burbuja.c.x, y: e.suelo, z: e.burbuja.c.z, r: radioCubierta(e.burbuja, e.suelo) })), islandRects.filter((r) => r !== islandById.get("bioma")!.rect), islandRects, SEA_Y, [{ x: NUBE_ABEJA.x, y: NUBE_ABEJA.cima, z: NUBE_ABEJA.z, r: NUBE_ABEJA.r, grosor: NUBE_ABEJA.grosor }]] : undefined).mesh);
 const parts = buildProps(L);
 for (const o of [...parts.root.children]) (inHall(o.position.x, o.position.z) ? inside : outside).add(o);
 /** Where she is drawn: «fuera» (the islands) or «dentro» (the hall). */
@@ -647,10 +653,12 @@ const biome = new S3Biome(outside, ui, L, inside);
 for (const p of biome.points) byPoint.set(p.id, p);
 biome.wire(openChallenge, say);
 // The giant bee: her comb at the hall's middle and the bees born of it, sorceresses of level 3 and members (s3-abeja.ts, D34).
-const abeja = new S3Abeja(nave, ui, L);
-abeja.wire(openChallenge, say);
+// D64 (T65): the giant insects are the air's: the bee lives in sanctuary 3, born of her cloud among the floors' clouds
+// (drawn with the floors' life); in the 2 (the ship under the sea floor) she is no more.
+const abeja = NIVEL === 2 ? undefined : new S3Abeja(NUBES ? inside : nave, ui, L);
+abeja?.wire(openChallenge, say);
 // T66 (D72): her birth's cinematic only when nothing else holds the screen (a challenge, flying by hand, a duel).
-abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
+if (abeja) abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
 // T21: the maestros are the posts' encargados; in their task blocks each goes to its post (application/maestros.ts).
 biome.maestros.vida.puestoEn = sitioPuesto;
 // T64 (D68): in the 2, the deep-sea fauna swims in the ship's water (application/fauna-abisal.ts); the maestros play with it.
@@ -920,9 +928,11 @@ function frameActo(dt: number, m: Extract<Mode, { kind: "acto" }>): void {
 const serviceSteps = new StepShow();
 scene.add(serviceSteps.root);
 
+/** A service's challenge: the campus's (data/campus.ts) or, in sanctuary 2, its plant's (data/fondo-marino.ts RETOS_S2, D65). */
+const retoDeServicio = (id: string) => CAMPUS_RETOS[id] ?? RETOS_S2[id];
 /** A campus service's challenge (data/campus.ts CAMPUS_RETOS), on the sheet like every other, acted out at the service. */
 function startService(m: MachineDef): void {
-  const q = m.reto ? CAMPUS_RETOS[m.reto] : undefined;
+  const q = m.reto ? retoDeServicio(m.reto) : undefined;
   if (!q) return;
   const r = procedureReto(q);
   mode = { kind: "reto", what: r.chore.id };
@@ -1580,7 +1590,7 @@ function renderCard(): void {
   }
   else if (m.kind === "cama") acts = `<button class="primary" data-act="dormir">Dormir 8 horas</button>`;
   else if (m.kind === "comedor") acts = `<button class="primary" data-act="comer">Comer</button>`;
-  else if (m.kind === "servicio" && m.reto && CAMPUS_RETOS[m.reto]) acts = `<button class="primary" data-act="servicio" data-title="${esc(CAMPUS_RETOS[m.reto]!.title)}">Empezar el reto</button>`;
+  else if (m.kind === "servicio" && m.reto && retoDeServicio(m.reto)) acts = `<button class="primary" data-act="servicio" data-title="${esc(retoDeServicio(m.reto)!.title)}">Empezar el reto</button>`;
   else if (ready && !who) {
     acts = `<button data-act="reto" data-title="${esc(postTitle)}" data-why="${esc(pauseText(m.post!))}" disabled>Empezar el reto</button>`;
     why = `<p class="cm-why"><b aria-hidden="true">⏸</b> ${esc(pauseText(m.post!))}${passed.has(m.post!) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>`;
@@ -1615,7 +1625,7 @@ card.addEventListener("click", (e) => {
     days += 8 / 24;
     crowd.jumped();
     biome.maestros.vida.saltar();
-    abeja.saltar();
+    abeja?.saltar();
     say(`Ocho horas de sueño: son las ${clockText(hour())}`);
   });
   if (act === "comer" && mode.kind === "libre") return startActo(m, "silla", "sit", 8, "Comiendo", () => say("Comida del día: hecha (dos al día)"));
@@ -1888,7 +1898,7 @@ if (session.resume) for (const id of (session.resume.state as AerialState).insec
 for (const id of superados) grimorio.aprender(encargadoById(id)!.hechizo.id);
 // Her needs as they were (a game saved before they were kept starts with a new game's).
 if (session.resume) domenica.restore((session.resume.state as AerialState).member);
-if (session.resume) abeja.restore(session.resume.state as AerialState);
+if (session.resume) abeja?.restore(session.resume.state as AerialState);
 // D1: each goes to her post of today (the posts rotate every day: application/rotacion.ts); D45: to train, and in a
 // block with no shift, to the area the rotation gives her that hour; D46: she eats at her seat of the restaurant.
 const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDelDia(t.id, dia())!.shift, {
@@ -1916,7 +1926,7 @@ function saveNow(reason: string): boolean {
   const from = mode.kind === "vuelo" ? (mode.legs[0]!.from as IslandId) : mode.kind === "mano" ? mode.from : undefined;
   const at = from ? byPoint.get(islandById.get(from)!.arrival)! : body;
   const isl = from ?? island();
-  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), insectos: [...superados].sort(), grimorio: grimorio.g.snapshot(), member: domenica.snapshot(), ...abeja.snapshot() };
+  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), insectos: [...superados].sort(), grimorio: grimorio.g.snapshot(), member: domenica.snapshot(), ...abeja?.snapshot() };
   const area = L.areas.find((a) => a.id === body.area)?.label ?? ISLAND_NAME[isl];
   const r = book.save(slot, { level: NIVEL === 2 ? MARINO_LEVEL : AERIAL_LEVEL, boardDay: boardDayOf(days), summary: { vehicle: ISLAND_NAME[isl], place: area }, state });
   lastSaved = { reason, ok: r.ok, ...(r.ok ? {} : { why: r.why }) };
@@ -2414,6 +2424,7 @@ function frame(now: number): void {
   lightHollow();
   if (place === "dentro") {
     centro.update(dt);
+    fondoS2?.tick(dt);
     moverAire(L.hollow.aire, aireFijas, centro.t);
     if (pielPisos) pielPisos.uniforms.time!.value = clock;
   }
@@ -2421,7 +2432,7 @@ function frame(now: number): void {
   biome.update(dt, days, hour(), body, clock, camera, yaw);
   faunaAbisal?.update(clock, camera.position);
   clase.update(dt, hour(), dia(), body);
-  abeja.update(dt, days, hour(), body, camera);
+  abeja?.update(dt, days, hour(), body, camera);
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.
   if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
@@ -2430,7 +2441,7 @@ function frame(now: number): void {
   updateBar();
   near = nearestMachine();
   renderCard();
-  if (!biome.offer() && !abeja.offer() && !offerMicro() && !offerCarpets()) machinePanel.tick();
+  if (!biome.offer() && !abeja?.offer() && !offerMicro() && !offerCarpets()) machinePanel.tick();
   const isl = island();
   sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
   const area = L.areas.find((a) => a.id === body.area)?.label;
@@ -2535,7 +2546,7 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
     days += ((((h - hour()) % 24) + 24) % 24) / 24;
     crowd.jumped();
     biome.maestros.vida.saltar();
-    abeja.saltar();
+    abeja?.saltar();
   },
   /** The exercise on the sheet now (the journeys' oracle). */
   get exercise() {

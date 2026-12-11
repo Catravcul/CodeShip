@@ -626,6 +626,8 @@ export function buildProps(L: S3Layout): SceneParts {
   // Signs over the areas and the machines (white text on a dark plate), scaled up to read from afar outdoors.
   for (const a of L.areas) {
     if (a.id.endsWith(":tronco")) continue;
+    // The 2's plant (D65): its machines carry their own signs; what is in the rock or on the sea floor, none.
+    if (a.id.startsWith("autosustento:s2-")) continue;
     const s = textSign(a.label.replace(/ \(.*\)$/, ""));
     const far = a.half.x > 30 ? 6 : 3;
     s.scale.multiplyScalar(far);

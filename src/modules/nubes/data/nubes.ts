@@ -140,13 +140,16 @@ export const SOBRE_LAS_NUBES = {
 
 /**
  * The 3's clouds over the sea of clouds (world m): a cumulus under each floor (`pisos`: its middle, its floor's height,
- * the round of its top), banks round each base on the sea (`bases`) and the sea's lumps clear of every island (`islas`).
+ * the round of its top), banks round each base on the sea (`bases`), the sea's lumps clear of every island (`islas`) and
+ * towering cumulus of their own depth (`torres`: the bee's cloud, D64).
  */
-export function cieloSobreLasNubes(pisos: readonly { readonly x: number; readonly y: number; readonly z: number; readonly r: number }[], bases: readonly RectPlano[], islas: readonly RectPlano[], marY: number): Cloud[] {
+export function cieloSobreLasNubes(pisos: readonly { readonly x: number; readonly y: number; readonly z: number; readonly r: number }[], bases: readonly RectPlano[], islas: readonly RectPlano[], marY: number, torres: readonly { readonly x: number; readonly y: number; readonly z: number; readonly r: number; readonly grosor: number }[] = []): Cloud[] {
   const S = SOBRE_LAS_NUBES;
   const [t0, t1] = S.cumulo.thick;
   return [
     ...pisos.map((p, i) => cumuloBajoPiso(S.seed + i, p, p.r, t0 + ((i * 7) % (t1 - t0 + 1)))),
+    // D64: towering cumulus (cumulus congestus) of their own depth, as the bee's cloud: the same shape, deeper.
+    ...torres.map((t, i) => cumuloBajoPiso(S.seed + 300 + i, t, t.r, t.grosor)),
     ...bases.flatMap((b, i) => bancosAlrededor(S.seed + 100 + i, b, { y: marY, alto: S.bancos.alto, aparte: S.bancos.aparte })),
     ...marDeNubes(S.seed + 200, { half: S.mar.half, count: S.mar.count, y: marY, alto: S.mar.alto, width: S.mar.width }, islas),
   ];

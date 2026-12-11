@@ -72,7 +72,7 @@ export class S3Biome {
   readonly notebook: { when: string; text: string }[] = [];
 
   /** The bee's comb at the hollow's middle (data/pupa-abeja.ts; the bee and her cell: s3-abeja.ts). */
-  readonly pupaAt: PupaPlan;
+  readonly pupaAt: PupaPlan | undefined;
   /**
    * The hall's giant insects as MAESTROS (T11, Berón 2026-12-07: «son artificiales con inteligencia humana… son los
    * maestros de sanctuary3»): insect-humans with their jornada (data/maestros.ts). Nothing else lives in the hall: no
@@ -90,7 +90,9 @@ export class S3Biome {
     this.view = new BiomeScene(L.k, REAL_BIOME);
     scene.add(this.view.root);
     // The bee's comb: built into the hollow with the campus (data/montana.ts); read here from its area.
-    this.pupaAt = pupaOfArea(L.areas.find((a) => a.id === PUPA_AREA)!);
+    // D64: the bee's (her cloud's) only in sanctuary 3.
+    const pupaArea = L.areas.find((a) => a.id === PUPA_AREA);
+    this.pupaAt = pupaArea ? pupaOfArea(pupaArea) : undefined;
     // The maestros, sleeping on the colossal trees' branches; they eat, train, do yoga and give class in the human
     // floors, at human size, each hour in the area the rotation gives them (D45, D46, T53: application/sitio-aula.ts);
     // out of the mountain (D7), with the islands. (The bee learns nothing from them: D34, T44.)

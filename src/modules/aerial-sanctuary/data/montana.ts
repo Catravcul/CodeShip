@@ -9,14 +9,16 @@ import { heightAt } from "../domain/mountain";
 import { floorWay } from "../domain/floor-way";
 import { APRON_M, BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, INNER_HALF, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { fact } from "./sources";
-import { buildPupa, pupaSolid, type PupaPlan } from "./pupa-abeja";
+import { buildPupa, centroNube, pupaSolid, type PupaPlan } from "./pupa-abeja";
 import { AGUJERO_NEGRO_TALLA } from "./agujero-negro";
 import { CAMPUS_IN_S1 } from "./campus";
+import { buildPlantaS2, plantaEnAreas } from "./planta-s2";
+import { PLANTA_S2 } from "./fondo-marino";
 import { CRIADERO } from "./criadero";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { BANDA_PISOS, ESFERAS_PISO, burbujaPiso, centroEsfera, cubierta, esquinaMasLejos, placerEsferas, radioPara, rellano, sueloEsfera, type EsferaPisoDef } from "./pisos-esfera";
 import type { Burbuja, Recinto } from "../domain/vuelo-esferas";
-import { CENTRO_NUBES, CIELO_NUBES, NUBE_PISO, PISOS_NUBE, enLasNubes } from "./pisos-nube";
+import { CENTRO_NUBES, CIELO_NUBES, NUBE_ABEJA, NUBE_PISO, PISOS_NUBE, enLasNubes } from "./pisos-nube";
 import type { BareTree } from "@modules/sanctuary-one/data/layout";
 import { ARBOLES_COLOSALES, CEDRO_PARED, fibonacciDirs, wallTree, type ColossalTree, type V3 } from "./arboles-colosales";
 
@@ -598,7 +600,8 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // D62: on the clouds the floors are round the ring of clouds' middle, in the 3's sky; in the hall, round its middle.
   const nubes = escena === "nubes";
   const H = nubes ? { ...HOLLOW, x: CENTRO_NUBES.x, z: CENTRO_NUBES.z } : HOLLOW;
-  const DEFS = nubes ? PISOS_NUBE : ESFERAS_PISO;
+  // D65 (T65): in the ship, one more bubble, the plant that keeps sanctuary 2 alive (data/fondo-marino.ts).
+  const DEFS: readonly EsferaPisoDef[] = nubes ? PISOS_NUBE : [...ESFERAS_PISO, PLANTA_S2.def];
   const C = BIOME_ISLAND.centre.value;
   const pt = (id: string) => b.points.find((p) => p.id === id)!;
   const setPoint = (id: string, extra: Partial<WayPoint>) => {
@@ -673,6 +676,10 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   }
   const sfBuilding = towerLabel.get(SF.tower) ?? SF.tower;
 
+  // ── D65 (T65): the plant of sanctuary 2's self-sufficiency, a floor of 40 × 40 m in a bubble of its own (data/fondo-marino.ts):
+  // sanctuary 1's crops, spirulina and compost (drawn by its scene, as its floors' things) and the ISS racks (the scene's) ──
+  const planta = nubes ? undefined : buildPlantaS2(b, TL.instances as Instance[], H, { x: H.x, y: N.waistY, z: H.z, r: N.r });
+
   // ── The spheres (D43): each sized to hold its floor (and its ring, or the crown's castles), with its glass floor round
   // it, its rim of glass and its door to the middle; inside the door, the landing one flies to ──
   const esferas: EsferaPiso[] = [];
@@ -690,8 +697,8 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     // A bubble of air (D59, D60): no glass that stops (its rim of glass, retired), in and out anywhere; round a cloud's
     // top, nothing: its edge stops her as an island's (dropLimit).
     if (!nubes) aire.push({ ...bub.c, r: bub.r });
-    const building = towerLabel.get(d.tower) ?? d.tower;
-    const label = d.especial ? `${sfBuilding} · ${SF.label}` : TL.areas.find((a) => a.id === d.id)?.label ?? d.id;
+    const building = towerLabel.get(d.tower) ?? (d.id === PLANTA_S2.def.id ? PLANTA_S2.label : d.tower);
+    const label = d.especial ? `${sfBuilding} · ${SF.label}` : TL.areas.find((a) => a.id === d.id)?.label ?? (d.id === PLANTA_S2.def.id ? PLANTA_S2.label : d.id);
     esferas.push({ def: d, burbuja: bub, suelo: y, label });
     const r = rellano(bub, y);
     const point = b.point(`${d.id}:rellano`, r.x, y, r.z);
@@ -894,13 +901,19 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     gateList.push({ id: g.id, label: g.label, out: { x, y: gy, z: z - 1.5, point: outP }, in: { x: ix, y: 0, z: t0 + 2.5, point: inP } });
   }
 
+  // The plant's machines (each with its challenge) and its areas, and the entrance's (D65).
+  if (planta) plantaEnAreas(b, planta, { x: H.x, y: N.waistY, z: H.z, r: N.r }, entradas, entradaDe, walkNear, areaBox);
+
   // ── The bee's comb at the hall's middle (data/pupa-abeja.ts); no deck under it (D34): its lookout is the south tunnel's edge ──
   // (On the clouds, D62, the comb stays in the hall, which goes with the bee to sanctuary 2 (D61): its lookout is a
   // point of its own there, joined to nothing of the 3.)
   const south = gateList.find((g) => g.id === "sur") ?? gateList[0];
   const lookFrom = south ? `entrenamiento:compuerta-${south.id}:tunel:borde` : b.point("entrenamiento:pupa:nave", HOLLOW.x, 0, gateWallZ(HOLLOW.x) - 3);
   const lookX = south?.in.x ?? HOLLOW.x;
-  const pupa = buildPupa(b, { x: lookX, y: 0, z: gateWallZ(lookX) + LIP_M / 2, from: lookFrom });
+  // D64 (T65): on the clouds the bee is born of her cloud at the ring's middle (data/pisos-nube.ts NUBE_ABEJA), seen from
+  // the crown's landing (its lookout); in the ship (sanctuary 2) she is no more.
+  const cimaNube = nubes ? entradas.find((e) => e.id === "ciencias:cima") : undefined;
+  const pupa = cimaNube ? buildPupa(b, { x: cimaNube.x, y: cimaNube.y, z: cimaNube.z, from: cimaNube.point }, escena) : buildPupa(b, { x: lookX, y: 0, z: gateWallZ(lookX) + LIP_M / 2, from: lookFrom }, escena);
 
   // ── D62: on the clouds, the take-off from the islands: the mountain's apron, where the south gate's mouth was (its
   // helipad is joined to it, data/layout.ts); from it one flies to every floor's landing and lands back ──
@@ -940,7 +953,9 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     ? { id: "panal", c: { x: (caja.x0 + caja.x1) / 2, y: (caja.y0 + caja.y1) / 2, z: (caja.z0 + caja.z1) / 2 }, r: Math.hypot(caja.x1 - caja.x0, caja.y1 - caja.y0, caja.z1 - caja.z0) / 2, puerta: sinPuerta }
     : { id: "agujero-negro", c: { x: H.x, y: N.waistY, z: H.z }, r: AGUJERO_NEGRO_TALLA.alcance, puerta: sinPuerta };
   // (On the clouds, D62, the hall's middle is not in the 3's sky: the floors' clouds alone.)
-  const obstaculos = nubes ? esferas.map((e) => e.burbuja) : [...esferas.map((e) => e.burbuja), centro];
+  // D64: on the clouds, also the bee's cloud at the ring's middle (its body, no door).
+  const nubeAbeja: Burbuja = { id: "nube-abeja", c: centroNube(), r: NUBE_ABEJA.r - 10, puerta: sinPuerta };
+  const obstaculos = nubes ? [...esferas.map((e) => e.burbuja), nubeAbeja] : [...esferas.map((e) => e.burbuja), centro];
   const recinto: Recinto = nubes ? { c: { x: H.x, y: 0, z: H.z }, r: CIELO_NUBES.r, minY: CIELO_NUBES.minY } : RECINTO_VUELO;
   const acceso = nubes ? "entrenamiento:despegue" : `entrenamiento:compuerta-${sur.id}:boca`;
   return { escena, centro: { x: H.x, z: H.z }, recinto, acceso, trees, entradas, esferas, obstaculos, aire, heli, pupa, gates: gateList, s1: TL, s1Floors };

@@ -14,6 +14,7 @@ import { NEEDED as S1_DOOR, PASSAGE } from "@modules/sanctuary-one/data/paso";
 import { blocked, placeAt, step } from "../domain/walk";
 import { shortestWay } from "../domain/route";
 import { pupaSolid } from "./pupa-abeja";
+import { PLANTA_S2 } from "./fondo-marino";
 import { CEDRO_PARED, blockFrame, fibonacciDirs, inBlock, wallSpacing } from "./arboles-colosales";
 
 for (const k of [1, 1.5]) {
@@ -172,7 +173,8 @@ for (const k of [1, 1.5]) {
     });
 
     it("cada piso flota en su burbuja de aire alrededor del centro (D43, D60): dentro de ella entero, con su suelo de cristal y su rellano mirando al centro; ninguno en la pared", () => {
-      expect(plan.esferas.length).toBe(TOWERS.reduce((a, t) => a + t.floors.length + (t.cima ? 1 : 0), 0) + 1);
+      // Every floor and crown, the special floor and (D65) the plant of self-sufficiency.
+      expect(plan.esferas.length).toBe(TOWERS.reduce((a, t) => a + t.floors.length + (t.cima ? 1 : 0), 0) + 2);
       for (const e of plan.esferas) {
         const b = e.burbuja;
         const id = e.def.id;
@@ -387,7 +389,7 @@ for (const k of [1, 1.5]) {
         expect(t.frame.length, t.id).toBe(0);
         expect(plan.s1.walls.length).toBe(0);
         for (const m of ["marco-puerta-tronco", "estacion-mascaras", "fotobio-modulo", "fotobio-columna", "fotobio-cuadro"])
-          expect(plan.s1.instances.some((i) => i.model === m), m).toBe(false);
+          expect(plan.s1.instances.some((i) => i.model === m && i.area !== PLANTA_S2.def.id), m).toBe(false);
         expect(plan.s1.instances.some((i) => i.area === `${t.id}:tronco`), t.id).toBe(false);
         // Its root afloat with its carpet station (T52) went with D42: nothing where its tree stood.
         expect(L.areas.some((a) => a.id === `entrenamiento:${t.id}:pie` || a.id === `raiz:${t.id}`), t.id).toBe(false);

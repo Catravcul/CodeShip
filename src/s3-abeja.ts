@@ -183,7 +183,7 @@ export class S3Abeja {
     if (key === this.cardKey) return;
     this.cardKey = key;
     const forma = c.s.forma === "humana" ? `en su forma humana (${String(TALLA_ABEJA_HUMANA.value).replace(".", ",")} m)` : `en su forma de abeja (${Math.round(this.plan.cell.beeLength)} m)`;
-    const hs = HECHIZOS_ABEJA.map((h) => `<li data-hechizo="${h.id}" title="${esc(h.efecto)}"><span class="ab-ico">${spellIcon(h.id)}</span><span>${esc(h.nombre)}</span></li>`).join("");
+    const hs = HECHIZOS_ABEJA.map((h) => `<li data-hechizo="${h.id}" title="${esc(h.efecto)}"><span class="ab-ico">${spellIcon(h.id, false)}</span><span>${esc(h.nombre)}</span></li>`).join("");
     this.card.innerHTML =
       `<div class="cm-head"><b>Abeja n.º ${c.a.n} · hechicera de nivel ${NIVEL_ABEJA}</b><small>${esc(etapaAbeja(c.a, this.now).label.split(" (")[0] ?? "")} · ${forma}</small></div>` +
       `<p class="cm-who">Ahora ${esc(c.s.label)}.</p>` +

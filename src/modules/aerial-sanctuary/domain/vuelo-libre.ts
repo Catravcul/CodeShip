@@ -169,6 +169,8 @@ export const VUELO = {
   radiusM: 0.35,
   /** Taking off, she rises by herself this high over where she stood (or just out of the water), m. */
   despegueM: 2,
+  /** T54 (D49): flying under water, the water slows her to this much of her speed (ficción). */
+  aguaX: 0.5,
 } as const;
 
 /** On her feet (walking or swimming) or in the air. */
@@ -184,6 +186,12 @@ export interface VueloInput {
   readonly down: boolean;
   /** Acelerar (B on), × ACCELERATE_X on the gear. */
   readonly fast?: boolean;
+  /**
+   * T54 (D49): landing (ZR «Al suelo», or the spell cancelled): only then does touching a floor, the ground, the top of
+   * something or the water put her back on her feet (walking or swimming). Without it she keeps flying: along the floor
+   * (skimming it) and under the water.
+   */
+  readonly posar?: boolean;
 }
 
 /** A frame of flight: her feet, and back on her feet (walking or swimming) if she touched down. */
@@ -208,6 +216,10 @@ export class VueloLibre {
   private riseTo: number | undefined;
   /** Out of the water: until her feet are over it, the water does not take her back. */
   private outOfWater = false;
+  /** T54 (D49): flying under the water now (she keeps flying there; the scene poses her swimming). */
+  enAgua = false;
+  /** This frame she lands on what she touches (`VueloInput.posar`). */
+  private posar = false;
 
   constructor(
     /** The world round a point (the walk world near it, with the roof over it). */
@@ -247,6 +259,7 @@ export class VueloLibre {
   /** Back on her feet where she is (a route, a carpet, a gate moved her): no flight any more. */
   stop(): void {
     this.state = "suelo";
+    this.enAgua = false;
     this.v = ZERO;
     this.riseTo = undefined;
     this.outOfWater = false;
@@ -255,6 +268,7 @@ export class VueloLibre {
   /** One frame in the air (nothing on her feet). */
   step(dt: number, i: VueloInput): VueloPaso {
     if (this.state !== "vuelo") return { at: this.at };
+    this.posar = !!i.posar;
     const G = VUELO;
     const mag = Math.min(1, Math.hypot(i.forward, i.right));
     const s = Math.sin(i.yaw);
@@ -262,7 +276,7 @@ export class VueloLibre {
     const h = { x: -s * i.forward + c * i.right, y: 0, z: -c * i.forward - s * i.right };
     const hl = Math.hypot(h.x, h.z);
     if (mag > 1e-3) this.facing = Math.atan2(-h.x, -h.z);
-    const g = this.gear * (i.fast ? ACCELERATE_X : 1);
+    const g = this.gear * (i.fast ? ACCELERATE_X : 1) * (this.enAgua ? G.aguaX : 1);
     if (this.riseTo !== undefined && this.at.y >= this.riseTo - 0.05) this.riseTo = undefined;
     // Taking off she rises by herself until `riseTo`, slowing down as she gets there (A still takes her higher).
     let climb = ((i.up ? 1 : 0) - (i.down ? 1 : 0)) * G.climbMs * g;
@@ -284,6 +298,7 @@ export class VueloLibre {
       left -= m / sp;
       const r = this.move(m);
       if (r) return r;
+      if (!this.posar) this.sobre();
     }
     return { at: this.at };
   }
@@ -306,8 +321,12 @@ export class VueloLibre {
       this.at = add(this.at, d, t);
       rest -= t;
       const n = normalOf(hit.contact, add(mid, d, hit.t));
-      // Something under her that faces up (a floor, the ground, the top of a box): she lands on it.
-      if (n.y > 0.7 && d.y < 0.3) return this.land(hit.contact);
+      // Something under her that faces up (a floor, the ground, the top of a box): landing, she lands on it; else
+      // (T54, D49) she keeps flying, her feet on it, and slides along it like along a wall.
+      if (n.y > 0.7 && d.y < 0.3) {
+        if (this.posar) return this.land(hit.contact);
+        this.at = { ...this.at, y: Math.max(this.at.y, this.top(hit.contact)) };
+      }
       // A wall or a roof: she stops against it and slides along it.
       // (What is left of the move shrinks with her speed: the same time, at the slower speed along it.)
       const into = dot(this.v, n);
@@ -318,6 +337,34 @@ export class VueloLibre {
       if (this.riseTo !== undefined && n.y < -0.7) this.riseTo = undefined;
     }
     return this.water();
+  }
+
+  /**
+   * T54 (D49), flying on (not landing): her body is a ball round her middle, so her feet could sink a little into what
+   * is under her before the ball touches it. What faces up between her feet and the bottom of the ball lifts her feet
+   * onto it and stops her going down: she skims the floor, the ground or the top of a box.
+   */
+  private sobre(): void {
+    const G = VUELO;
+    const p = this.at;
+    const hasta = p.y + G.midM - G.radiusM;
+    let y = p.y;
+    const w = this.world(p);
+    for (const b of w.boxes) if (p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1 && b.y1 > y && b.y1 <= hasta) y = b.y1;
+    for (const f of w.fields) {
+      if (f.sign < 0) continue;
+      const h = f.heightAt(p.x, p.z);
+      if (h !== undefined && h > y && h <= hasta) y = h;
+    }
+    if (y > p.y) {
+      this.at = { ...p, y };
+      if (this.v.y < 0) this.v = { ...this.v, y: 0 };
+    }
+  }
+
+  /** The height of what faces up under her (a box's top, the ground under her feet). */
+  private top(c: Contacto): number {
+    return c.kind === "campo" ? (c.field.heightAt(this.at.x, this.at.z) ?? this.at.y) : c.box.y1;
   }
 
   private land(c: Contacto): VueloPaso {
@@ -331,16 +378,29 @@ export class VueloLibre {
     return { at: feet, walk: { body: { x: feet.x, y: feet.y, z: feet.z, motion: "gravedad", area: b.floor?.area ?? "" }, ...(floor ? { floor } : {}) } };
   }
 
-  /** Into water (her middle under its surface): she swims. Just out of it after taking off, not yet. */
+  /**
+   * Into water (her middle under its surface): landing, she swims; else (T54, D49) she keeps flying in it, slower, and
+   * not through its bottom. Just out of it after taking off, not yet.
+   */
   private water(): VueloPaso | undefined {
     const p = this.at;
     const w = this.world(p).walk;
-    const v = waterAt(w, p.x, p.y + VUELO.midM, p.z);
+    const v = waterAt(w, p.x, p.y + VUELO.midM, p.z) ?? waterAt(w, p.x, p.y, p.z);
     if (this.outOfWater) {
       if (!v || p.y > v.yTop) this.outOfWater = false;
+      this.enAgua = false;
       return undefined;
     }
-    if (!v || !(p.y + VUELO.midM < v.yTop - 0.2) || !(p.y + VUELO.midM > v.yBottom)) return undefined;
+    const dentro = !!v && p.y + VUELO.midM < v.yTop - 0.2 && p.y + VUELO.midM > v.yBottom;
+    if (!this.posar) {
+      this.enAgua = dentro;
+      if (v && p.y < v.yBottom) {
+        this.at = { ...p, y: v.yBottom };
+        if (this.v.y < 0) this.v = { ...this.v, y: 0 };
+      }
+      return undefined;
+    }
+    if (!v || !dentro) return undefined;
     const y = Math.max(v.yBottom, Math.min(v.yTop - SWIM_DEPTH_M, p.y));
     this.stop();
     return { at: p, walk: { body: { x: p.x, y, z: p.z, motion: "agua", area: v.area } } };

@@ -118,10 +118,10 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
 | B | Correr (sprint); en el agua, **Acelerar** (crol rápido) | Correr; en el agua y volando, **Acelerar** | apagado |
 | A | Saltar; volando (hechizo «Volar», grimorio magnate), **Subir** (mantener), como en el 3 | Saltar; volando (hechizo «Volar», T48: despega al lanzarlo), **Subir** (mantener) | apagado |
 | X | Trepar; volando, **Bajar** | Trepar; volando, **Bajar** (mantener) | apagado |
-| ZR | libre; volando, **Posarse** (tecla F), como en el 3 | libre; volando, **Posarse** (tecla F: baja hasta tocar el suelo o el agua; T48, D40: sin control gravitatorio, [grimorio.md](grimorio.md) §Volar) | apagado |
+| ZR | libre; volando, **Al suelo** (tecla F), como en el 3 | libre; volando, **Al suelo** (tecla F: baja hasta tocar el suelo o el agua y anda o nada con el vuelo activo, A «Subir» la vuelve a subir; T48, D40, T54: [grimorio.md](grimorio.md) §Volar) | apagado |
 | L / R | **Marcha − / +** corriendo y nadando (y buceando), teclas `[` `]` | **Marcha − / +** corriendo, nadando y volando | apagados |
 | Y, ZL, ← → | apagados | apagados | apagados |
-| Grimorio (entre los joysticks, tecla H) | el grimorio: los hechizos de los poderosos; con el grimorio magnate, todos | el grimorio: la derecha pasa a ser los hechizos (con el magnate, todos) | solo con el grimorio magnate (T45): todos los hechizos |
+| «Hechizos» / «Mover» (entre los joysticks, tecla H; T55) | el modo hechizos: los de los poderosos; con el grimorio magnate, todos | el modo hechizos: se ocultan los joysticks y el área del mando se llena de hechizos (con el magnate, todos) | solo con el grimorio magnate (T45): todos los hechizos |
 | «+» | Misiones | Misiones | Tareas |
 | «−» | Áreas | Áreas | Áreas |
 | Captura | Vista (1.ª/3.ª) | Vista | Vista |
@@ -178,20 +178,57 @@ cubiertas de la Starship, la estación, la cabina del LM y el puente) usan el mi
   | **iPhone SE (3, centrífuga)** | **0 g, vertical** | **0 g, horizontal** | **Escritorio** |
   | ![](../screenshots/mandos-orbita-s3-iphone-se.png) | ![](../screenshots/mandos-orbita-0g-vertical.png) | ![](../screenshots/mandos-orbita-0g-horizontal.png) | ![](../screenshots/mandos-orbita-escritorio.png) |
 
-- **El grimorio** (Berón, 2026-12-07 17:53: «un toggle que podría ser un botón al tope bajo de la pantalla y en medio
-  de los pads, y reemplaza los controles actuales por los botones de hechizos»; [grimorio.md](grimorio.md)). Un botón
-  redondo de 48 px abajo en el centro, entre los dos joysticks (`.ap-toggle`, tecla **H**), con el libro abierto y un
-  anillo con la energía mágica que queda. Al tocarlo se vuelve violeta («Mando») y los ocho botones de la derecha (A, X,
-  Y, B, R, L, ZR, ZL) pasan a ser los **hechizos** que conoce, en el orden del grimorio: cada uno con su icono
-  (`ui/spell-icons.ts`), su nombre corto debajo, el nombre y el efecto como nombre accesible, la tecla 1–8, y su
-  **enfriamiento**: una sombra que se vacía en redondo con los segundos que faltan (gris si no se puede: enfriándose o
-  sin energía). Con más de ocho, ◀ ▶ de la cruceta pasan la página. Los joysticks y la izquierda (zoom, Misiones,
-  Ajustes, Mapa, Vista) siguen igual. Otro toque (o H) devuelve el mando. Es una capa sobre los botones del nivel
-  (`ActionPad.overlay`): el nivel sigue poniendo los suyos debajo y vuelven como estén. Comprobado sin solapes ni
-  bordes, con todos ≥ 44 px, en iPhone 13 vertical y horizontal, iPhone SE vertical y horizontal y 1280 × 800:
+- **El modo hechizos** (T55, D50; Berón, 2026-12-10 19:03: «es muy importante mostrar directamente la mayoría de
+  hechizos, por lo cual imagino que también se deberían utilizar los botones de la izquierda, ¿no? Quizás incluso se
+  pueden ocultar los joysticks y pasar a llenar de botones el área de los mandos; también sirve la idea de tener
+  selectores, y quizás se pueden colocar botones de tipo filtro»). Antes (T23, 2026-12-07: «un toggle… en medio de los
+  pads, y reemplaza los controles actuales por los botones de hechizos») el grimorio ponía ocho hechizos en los botones
+  de la derecha, con ◀ ▶ para pasar página: con el magnate, 30 hechizos en cuatro páginas.
 
-  ![El mando con las marchas a la derecha; el grimorio con sus hechizos; nadando en el santuario 1 con sus marchas; el
-  avispón crece con su hechizo de talla al salir de su puesto](../screenshots/t23-grimorio-mando.jpg)
+  - **Cómo se cambia de modo**: el mismo botón redondo de 48 px abajo en el centro, entre los joysticks (`.ap-toggle`,
+    tecla **H**), con el anillo de la energía mágica. En «mover» muestra el libro y dice **«Hechizos»**; un toque pasa
+    al modo hechizos y el botón, violeta, muestra un joystick y dice **«Mover»**; otro toque (o H) vuelve. Se eligió
+    ese botón y no un gesto (deslizar, mantener) porque ya está donde Berón lo pidió, se ve, dice lo que hará y no se
+    dispara sin querer al mover el joystick. Al despegar con «Volar» se vuelve solo a «mover» (abajo).
+  - **Qué se ve**: se ocultan los dos joysticks, sus anillos de botones (`.switch-pad.hechizos .sp-side`) y, en las naves,
+    la cruceta de saltos de 0 g; el área del mando se llena de **botones de hechizo** (`ui/spell-pad.ts`), redondos de
+    52 px (los del mando miden 44: el icono se lee mejor), con su icono (`ui/spell-icons.ts`: desde T55 también los seis
+    de los poderosos y los cuatro elementales, que tenían la estrella), su nombre corto, su enfriamiento (la sombra que se
+    vacía con los segundos) y gris si no se puede. Teclas 1–9 y 0 para los diez primeros.
+  - **Dónde y cuántos** (`ui/pad-layout.ts` `spellLayout`): de pie, una **banda** de lado a lado en cuatro filas con un
+    hueco alrededor del conmutador: **22 hechizos a mano** de 375 a 414 px (seis columnas), 27 a 430 px; tumbado y en
+    escritorio, las **dos esquinas** donde estaban los joysticks (cuatro columnas por lado; tres en un móvil pequeño),
+    con la escena libre en el centro: **32 a mano**. Se llenan de abajo arriba (junto a los pulgares y el conmutador),
+    cada fila de izquierda a derecha. Si un filtro tiene más de los que caben, el último sitio es **«Más»** (página
+    siguiente). Hoy hay 30 hechizos: tumbado caben todos; de pie, 21 en «Todos» y el resto con «Más» o con un filtro.
+  - **Filtros** (`ui/spell-pad-model.ts`, puro con pruebas): una fila de pastillas encima de la banda (tumbado, en el
+    centro encima del conmutador): **Todos · Estado · Mundo · Cuerpo · Elementos**. Estado: Talla, Volar y la forma
+    (D49, T54: o lo que el grimorio marque `estado`); Mundo: ver y saber (revelar seres, medir el aire, el rumbo: 12);
+    Cuerpo: andar, nadar, trepar y cuidarse (11); Elementos: fuego, agua, aire y tierra. Ningún grupo pasa de 12, así
+    que con un filtro todos los suyos caben en una pantalla. Solo salen los filtros con algún hechizo, y ninguno si todo
+    cae en un grupo. Teclas «,» y «.».
+  - **Selectores**: un hechizo con opciones (el **Cambio de forma** de T54: la humana y los 17 insectos de la nave) lleva
+    un triangulito; al tocarlo se abre su **selector** en el mando, encima de los filtros (que siguen a la vista; si no
+    hay sitio, tumbado en un móvil pequeño, en su lugar), crece hacia arriba hasta 70 px del borde, con su ✕ y Esc, y
+    pasa por encima de la flecha de la misión mientras está abierto. Cada forma con los dos colores de su especie, «tu
+    forma» en la humana y «ahora» en la que tiene encendida; elegir una la toma y la humana lo cancela
+    (`PadGrimorio.opciones` / `elegir`, que T54 da en `grimorio-jugadora.ts` `pad()`). El selector propio del grimorio
+    (`ui/selector-formas.ts`, arriba) sigue para quien lo lance sin el mando (teclado, pruebas).
+  - **Al despegar** con «Volar» desde el modo hechizos se vuelve solo a «Mover»: para volar hacen falta el joystick, A
+    «Subir», X «Bajar» y ZR «Al suelo» (T54: Volar ya no se apaga al tocar el suelo). Pulsar «Volar» otra vez (encendido)
+    lo cancela y se queda en hechizos.
+  - **Los de estado** (Talla, Volar, Cambio de forma; D49) llevan un pequeño círculo arriba a la derecha; **encendidos**
+    (dorados, con un halo que late, el disco verde con ✓ del grimorio en su icono y `aria-pressed`) mientras duran:
+    crecida, volando (aunque esté posada con ZR), en otra forma («✓ Abeja»), sin la cuenta del enfriamiento
+    (`PadGrimorio.activo`, T54). Pulsarlos otra vez los apaga (el Cambio de forma: «Humana» en su selector).
+  - **Separación**: `ui/pad-layout.test.ts` comprueba de 375 px a 1920 px, de pie y tumbado (también 568×320, 640×360 y
+    932×430), que ningún hechizo se solapa con otro (8 px o más de borde a borde, más que los 3,6 de T33), ni con el
+    conmutador, ni con la barra de filtros, ni sale de la pantalla, y que los cinco filtros caben en su barra. Visto en
+    vivo (iPhone 13 de pie y tumbado, iPhone SE, 1280 × 800): sin solapes ni nada fuera de la pantalla.
+
+  | Mover | Hechizos (joysticks ocultos), «Todos» | Filtro «Estado» y el selector del Cambio de forma (T54) |
+  | --- | --- | --- |
+  | ![](../screenshots/t55-mando-mover.jpg) | ![](../screenshots/t55-mando-hechizos.jpg) | ![](../screenshots/t55-mando-filtro-selector.jpg) |
 
 - **La Y dice de qué va el reto en una palabra** (Berón, 2026-11-25; [reglas.md](reglas.md) §5.2): «Boxeo» junto a los
   sacos, «Cocina» en la cocina, «Natación», «Hipoxia», «Centrífuga» en los puestos del 3, «Fauna» en la mesa de campo,

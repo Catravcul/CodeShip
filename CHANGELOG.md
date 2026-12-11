@@ -3,6 +3,13 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-11
+
+- **PX-51 y PX-52 en verde**: PX-51 lleva al borde del túnel sur como preparación (andarlo pasaba de 30 s en CI y,
+  andando, el menú se oculta: «Mapa» no se podía tocar); PX-52 vuelve sobre tierra antes de bajar (el joystick la
+  dejaba sobre el lago: ahí lo de debajo es el agua y la Talla no crece) y mide A desde donde se posó. El texto de
+  «Talla» dice ya que tú creces. [grimorio.md](docs/design/grimorio.md), PX-51, PX-52.
+
 ## 2026-12-10
 
 - **Rotación de las áreas, pisos humanos y a la carrera (T53, D45–D47)**: el yoga, el entreno y la clase ya no juntan a
@@ -10,6 +17,21 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   área distinta (sala de yoga, gimnasio, calistenia, aula), con su aforo, que nunca se supera; los maestros comen,
   entrenan, hacen yoga y dan clase en esos pisos a talla humana (en las ramas solo duermen y descansan); en el 1 y el 3
   todos van a sus puestos corriendo a 58,5 m/s. [santuario3-puestos.md](docs/design/santuario3-puestos.md), PX-47, PX-51.
+- **Los hechizos a mano en el mando (T55, D50)**: el botón entre los joysticks (H) cambia entre «Mover» y «Hechizos»; en
+  hechizos se ocultan los joysticks y sus botones y el área del mando se llena de hechizos (22 de pie, 32 tumbado), con
+  filtros (Todos, Estado, Mundo, Cuerpo, Elementos), el selector de formas del Cambio de forma en el mando y los de estado encendidos
+  mientras duran (se apagan pulsándolos); iconos propios para los poderosos y los elementales.
+  [ux-acciones.md](docs/design/ux-acciones.md) «El modo hechizos», PX-52.
+- **La nave del santuario 3 es una esfera (D36, T46)**: 1025 m de radio (el de las puntas del rombo: cabe entero), con el
+  lago en su ecuador; arriba Sagitario A\* y la Vía Láctea, abajo, bajo el agua transparente, el Sol y los planetas; los
+  pisos nacen de su pared centrados en cada lado y apilados, con repisas de piedra; las compuertas, juntas en el sur; los
+  cedros a 512,5 m ([montana-hueca.md](docs/design/montana-hueca.md) «La esfera»; `data/esfera.ts`, `s3-esfera.ts`).
+- **Hechizos de estado y Cambio de forma (T54, D49)**: Volar, Talla y Cambio de forma duran hasta que se pulsan otra vez
+  en el grimorio (salen «✓ Volar», «✓ Talla», «✓ Abeja», con un disco verde en el icono); volar no se apaga al tocar el
+  suelo ni bajo el agua (ZR «Al suelo» la deja andar o nadar y A «Subir» la vuelve a subir); «Forma humana» pasa a
+  «Cambio de forma», con un selector (la humana y los 17 insectos de la nave); Doménica en forma de insecto conserva su
+  pelo, su cara y su camiseta, y los maestros en forma humana sus antenas, colores y alas. [grimorio.md](docs/design/grimorio.md),
+  [morfologia.md](docs/design/morfologia.md), PX-52.
 - **La abeja a 1,85 m (T49, D41)**: en su forma humana mide como los maestros (antes 1,5 m): toma la misma talla humana
   (`TALLA_HUMANA`), y entra y sale de sus puestos y del aula igual. [pupa-abeja.md](docs/design/pupa-abeja.md), PX-51.
 - **Hechizos libres (T48, D38–D40)**: los elementales se lanzan en cualquier sitio (se abren en lo primero que tocan y la

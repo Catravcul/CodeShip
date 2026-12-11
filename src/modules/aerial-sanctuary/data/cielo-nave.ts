@@ -26,7 +26,7 @@ import { MURAL_EYE } from "./muros-nave";
  * apex (D31), with the real constellations round it (data/constelaciones.ts); the Sun's place in it, 27 000 años luz
  * towards the north face, marked small. Past the chart's edge (the walls' low part) the dark of space with stars. The
  * solar system (the Sun's and the planets' murals, data/muros-nave.ts) is under the lake since D31, on the lower half
- * (data/rombo.ts), its night sky. The four star systems' windows of T16 were retired with D2.
+ * (data/esfera.ts, the sphere's lower half since D36), its night sky. The four star systems' windows of T16 were retired with D2.
  */
 
 export type Reality = "real" | "en desarrollo";
@@ -35,7 +35,7 @@ export type Reality = "real" | "en desarrollo";
 export const SKY = {
   /**
    * Where this sky starts on the walls: the lake's surface, the rhombus' waist (D17, T35). Under it, the lower half's
-   * own sky (data/rombo.ts, adapters/three/s3-rombo.ts), a night with the Sun's mural at its point (D31); no lake's bed
+   * own sky (data/esfera.ts, adapters/three/s3-esfera.ts), a night with the Sun's mural at its point (D31); no lake's bed
    * any more (before D17 the sky went down the walls to −40 m and over the bed, «con estrellas y oscuridad»).
    */
   fromY: NAVE.waistY,
@@ -51,7 +51,7 @@ export const SKY = {
 export const DOME = {
   /** The island's middle, as the murals' (data/muros-nave.ts MURAL_EYE). */
   eye: MURAL_EYE,
-  /** The chart's edge (~79° is the corners' top): past it, on the walls' low part and the bed, plain space. */
+  /** The chart's edge (on the sphere, D36: 178 m over the lake): past it, down to the lake, plain space. */
   thetaMaxDeg: 80,
 } as const;
 
@@ -63,41 +63,6 @@ export function domePoint(p: { x: number; y: number; z: number }): ChartPoint {
   if (h < 1e-9) return { x: 0, y: 0 };
   const r = Math.atan2(h, p.y - DOME.eye.y) / ((DOME.thetaMaxDeg * Math.PI) / 180);
   return { x: (dx / h) * r, y: (dz / h) * r };
-}
-
-/** Which face of the roof is over plan point (dx, dz) from the middle (as the walls: 0 south, 1 east, 2 north, 3 west). */
-export function roofFace(dx: number, dz: number): number {
-  if (Math.abs(dz) >= Math.abs(dx)) return dz < 0 ? 0 : 2;
-  return dx > 0 ? 1 : 3;
-}
-
-/** The four walls' corners in the hall's order (as data/muros-nave.ts WALL_CORNERS). */
-const CORNERS = [
-  { x: HOLLOW.x - NAVE.half, z: HOLLOW.z - NAVE.half },
-  { x: HOLLOW.x + NAVE.half, z: HOLLOW.z - NAVE.half },
-  { x: HOLLOW.x + NAVE.half, z: HOLLOW.z + NAVE.half },
-  { x: HOLLOW.x - NAVE.half, z: HOLLOW.z + NAVE.half },
-] as const;
-/** A face's slope length, wall top to apex, m. */
-export const FACE_SLANT = Math.hypot(NAVE.half, NAVE.apexY - NAVE.wallTopY);
-
-/**
- * World (x, y, z) of face coordinates: `u` m along the wall from its middle (left to right seen from inside, as the
- * murals), `s` m up the slope from the wall's top; `depth` m under the face's plane.
- */
-export function facePoint(face: number, u: number, s: number, depth = 0): { x: number; y: number; z: number } {
-  const a = CORNERS[face]!;
-  const b = CORNERS[(face + 1) % 4]!;
-  const ax = (b.x - a.x) / (2 * NAVE.half);
-  const az = (b.z - a.z) / (2 * NAVE.half);
-  const mx = (a.x + b.x) / 2;
-  const mz = (a.z + b.z) / 2;
-  const t = s / FACE_SLANT;
-  return {
-    x: mx + ax * u + (HOLLOW.x - mx) * t,
-    y: NAVE.wallTopY + (NAVE.apexY - NAVE.wallTopY) * t - depth,
-    z: mz + az * u + (HOLLOW.z - mz) * t,
-  };
 }
 
 /** A point on the chart (x east, y north), or of the galaxy in light-years. */

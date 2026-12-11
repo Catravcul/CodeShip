@@ -36,6 +36,11 @@ export const CEDRO = {
   levelDeg: fact(12, "real", "Wikipedia, «Cedrus libani»: las ramas de primer orden crecen y se extienden horizontales; las de segundo orden, densas, en un plano horizontal"),
   /** Under the roof over its highest point (Berón 2026-12-07: «que se acerquen a 8 m del techo en su altura total»), m. */
   roofGap: fact(8, "ficcion", "Berón 2026-12-07"),
+  /**
+   * Its blocks as long as in a tree of `refH` m or longer, in proportion to its height (D36: in the sphere the cedars are
+   * ~880 m, not ~600; the same number of blocks, so the same cost: rendimiento-nave.md).
+   */
+  blocks: fact({ refH: 604 }, "ficcion", "nuestro (D36): los cedros de la esfera, con los bloques de los de 604 m del rombo"),
   /** The longest a limb may be, m (ours: the hall's room between neighbours). */
   maxReach: fact(200, "ficcion", "nuestro"),
   /** The bark: dark grey to blackish (the real), with silver glints where it faces the light (ours, D19 «¿negros? ¿plateados?»). */
@@ -224,6 +229,7 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
       return { r, R: (a: number, b: number) => a + (b - a) * r() };
     };
     const split = C.fork.value * H;
+    const blockScale = Math.max(1, H / C.blocks.value.refH);
     const Ds = C.width.value * H;
     const depth = C.roots.value.depth * H;
     const collar = 0.05 * H;
@@ -243,7 +249,7 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
     const chain = (kind: WoodKind, id: string, pts: readonly V3[], wOf: (u: number, p: V3) => number, step: [number, number], turn0: number) => {
       const s = seq(`cadena:${id}`);
       const out: (WoodBlock & { u0: number; u1: number })[] = [];
-      for (const st of stretches(pts, () => s.R(step[0], step[1]))) {
+      for (const st of stretches(pts, () => s.R(step[0], step[1]) * blockScale)) {
         const um = (st.u0 + st.u1) / 2;
         const w = wOf(um, add(st.a, sub(st.b, st.a), 0.5)) * s.R(0.9, 1.08);
         const v = sub(st.b, st.a);
@@ -363,7 +369,7 @@ export function colossalTree(at: { readonly id: string; readonly x: number; read
       const s = seq(`ramas:${n}`);
       const total = blocks.reduce((a, b) => a + blockFrame(b).len, 0);
       let side = s.r() < 0.5 ? 1 : -1;
-      for (let at0 = 0.3 * total; at0 < 0.94 * total; at0 += s.R(11, 16)) {
+      for (let at0 = 0.3 * total; at0 < 0.94 * total; at0 += s.R(11, 16) * blockScale) {
         // The fork on the limb, `at0` m along it.
         let acc = 0;
         const b = blocks.find((q) => (acc += blockFrame(q).len) >= at0) ?? blocks.at(-1)!;

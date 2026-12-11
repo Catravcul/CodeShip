@@ -1,4 +1,4 @@
-import { HOLLOW, NAVE, ceilingAt, floorAt } from "./montana";
+import { HOLLOW, NAVE } from "./montana";
 
 /**
  * THE ART ON THE HALL'S WALLS (docs/design/montana-hueca.md «Muros: murales en registros»; the roof's sky: cielo-nave.ts).
@@ -284,7 +284,7 @@ export interface Vec {
  * son un distintivo del planeta».
  *
  * The composition (nuestro): eight round murals, one a planet, and the Sun at the lower point (D31). Each is a disc as seen from the
- * middle of the lake's surface (MURAL_EYE, the eye of the sky's charts too: data/cielo-nave.ts DOME, data/rombo.ts
+ * middle of the lake's surface (MURAL_EYE, the eye of the sky's charts too: data/cielo-nave.ts DOME, data/esfera.ts
  * NADIR), so from there they are round wherever they fall (a wall, a face, above or under the lake); painted
  * MURAL_SCALE.pullM in front of the sky, with no rim (D16). Sizes (D15): a disc's angular radius grows with the real
  * diameter to the power k (0.5, the square root): Mercury is under a fifth of Jupiter (to scale, 1/29; T24's 0.15 left it
@@ -531,24 +531,14 @@ export function muralCoords(d: MuralDisc, q: Vec): { u: number; v: number; r: nu
   return { u, v, r: Math.hypot(u / d.sx, v / d.sy) };
 }
 
-/** Where a ray from the eye meets the hall's walls or roof, or the lower half's walls and faces (D17, T35). */
+/** Where a ray from the eye meets the hall's sphere (D36; before, the rhombus' walls, faces and lower half). */
 export function hallHit(dir: Vec): Vec {
   const n = unit(dir);
   const E = MURAL_EYE;
-  const inside = (t: number) => {
-    const x = E.x + n.x * t;
-    const y = E.y + n.y * t;
-    const z = E.z + n.z * t;
-    return Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z)) < NAVE.half && y < ceilingAt(x, z) && y > floorAt(x, z);
-  };
-  let lo = 0;
-  let hi = 4 * NAVE.apexY;
-  for (let i = 0; i < 48; i++) {
-    const t = (lo + hi) / 2;
-    if (inside(t)) lo = t;
-    else hi = t;
-  }
-  return { x: E.x + n.x * lo, y: E.y + n.y * lo, z: E.z + n.z * lo };
+  const d = { x: E.x - HOLLOW.x, y: E.y - NAVE.waistY, z: E.z - HOLLOW.z };
+  const b = dot(n, d);
+  const t = -b + Math.sqrt(Math.max(0, b * b - dot(d, d) + NAVE.r * NAVE.r));
+  return { x: E.x + n.x * t, y: E.y + n.y * t, z: E.z + n.z * t };
 }
 
 /** The world point of disc coordinates: on the hall's walls or roof, MURAL_SCALE.pullM towards the eye. */
@@ -574,58 +564,3 @@ export function orbitPoints(thetaDeg: number, n: number): Vec[] {
     return { x: h.x - d.x * k, y: h.y - d.y * k, z: h.z - d.z * k };
   });
 }
-
-/** A rectangle on a wall: `u` m along it from its first corner (as the hall's walls are drawn), `y` m over the sea. */
-export interface WallRect {
-  readonly wall: number;
-  readonly u0: number;
-  readonly u1: number;
-  readonly y0: number;
-  readonly y1: number;
-}
-
-/** The four walls' corners, in the order the hall draws them (adapters/three/s3-mountain.ts), and their length. */
-const X0 = HOLLOW.x - NAVE.half;
-const X1 = HOLLOW.x + NAVE.half;
-const Z0 = HOLLOW.z - NAVE.half;
-const Z1 = HOLLOW.z + NAVE.half;
-export const WALL_CORNERS: readonly { readonly x: number; readonly z: number }[] = [
-  { x: X0, z: Z0 },
-  { x: X1, z: Z0 },
-  { x: X1, z: Z1 },
-  { x: X0, z: Z1 },
-];
-export const WALL_LEN = 2 * NAVE.half;
-
-/** World (x, y, z) of a point on a wall. */
-export function wallPoint(wall: number, u: number, y: number): { x: number; y: number; z: number } {
-  const a = WALL_CORNERS[wall]!;
-  const b = WALL_CORNERS[(wall + 1) % 4]!;
-  const t = u / WALL_LEN;
-  return { x: a.x + (b.x - a.x) * t, y, z: a.z + (b.z - a.z) * t };
-}
-
-/** Where a box (world, x/y/z ranges) touches a wall (within `near` m of it), as a rectangle on that wall. */
-export function wallRectOf(box: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number }, near = 3): WallRect[] {
-  const out: WallRect[] = [];
-  const along = (wall: number, p0: number, p1: number) => {
-    const a = WALL_CORNERS[wall]!;
-    const b = WALL_CORNERS[(wall + 1) % 4]!;
-    const horiz = a.z === b.z;
-    const s = horiz ? Math.sign(b.x - a.x) : Math.sign(b.z - a.z);
-    const o = horiz ? a.x : a.z;
-    const u0 = (p0 - o) * s;
-    const u1 = (p1 - o) * s;
-    out.push({ wall, u0: Math.min(u0, u1), u1: Math.max(u0, u1), y0: box.y0, y1: box.y1 });
-  };
-  const spanX = box.x1 > X0 && box.x0 < X1;
-  const spanZ = box.z1 > Z0 && box.z0 < Z1;
-  const clampX = (v: number) => Math.min(X1, Math.max(X0, v));
-  const clampZ = (v: number) => Math.min(Z1, Math.max(Z0, v));
-  if (spanX && box.z0 <= Z0 + near && box.z1 >= Z0 - near) along(0, clampX(box.x0), clampX(box.x1));
-  if (spanZ && box.x1 >= X1 - near && box.x0 <= X1 + near) along(1, clampZ(box.z0), clampZ(box.z1));
-  if (spanX && box.z1 >= Z1 - near && box.z0 <= Z1 + near) along(2, clampX(box.x0), clampX(box.x1));
-  if (spanZ && box.x0 <= X0 + near && box.x1 >= X0 - near) along(3, clampZ(box.z0), clampZ(box.z1));
-  return out;
-}
-

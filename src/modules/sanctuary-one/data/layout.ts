@@ -894,8 +894,8 @@ function scatter(i: number, radius: number): { x: number; z: number } {
  * The carpet stations (alfombras.ts): on a landing out of each floor's and ring's edge, on each crown and at each foot,
  * each with its landing as a floor and its pad as a catalogue instance. `sky`: the level's own sky way (else sanctuary 1's).
  */
-function stationsOf(b: Built, sky?: number): CarpetStation[] {
-  const carpets = carpetStations({ areas: b.areas, towers: b.towers, floors: b.floors, waters: b.waters, solids: b.solids }, sky);
+function stationsOf(b: Built, sky?: number, roof?: (x: number, z: number) => number): CarpetStation[] {
+  const carpets = carpetStations({ areas: b.areas, towers: b.towers, floors: b.floors, waters: b.waters, solids: b.solids }, sky, roof);
   for (const st of carpets) {
     if (st.landing) b.floors.push({ id: `${st.area}-rellano-alfombras`, ...st.landing, y: st.y, area: st.area });
     const where = st.kind === "piso" ? { edificio: st.tower, piso: st.area } : { edificio: st.tower };
@@ -914,10 +914,10 @@ export type TowersLayout = Pick<S1Layout, "k" | "world" | "instances" | "areas" 
  * cual» into its mountain this way (Berón 2026-11-28; docs/design/montana-hueca.md), with its own sky way under the
  * hall's roof.
  */
-export function buildTowers(towers: readonly TowerSpec[], k = 1, o: Overrides = OVERRIDES, opts: { readonly woodGrid?: number; readonly sky?: number; readonly trunkTo?: (x: number, z: number) => number; readonly placer?: FloorPlacer } = {}): TowersLayout {
+export function buildTowers(towers: readonly TowerSpec[], k = 1, o: Overrides = OVERRIDES, opts: { readonly woodGrid?: number; readonly sky?: number; readonly trunkTo?: (x: number, z: number) => number; readonly placer?: FloorPlacer; readonly roof?: (x: number, z: number) => number } = {}): TowersLayout {
   const b: Built = { o, grid: opts.woodGrid ?? FRAME.grid, floors: [], waters: [], solids: [], walls: [], instances: [], areas: [], towers: [] };
   for (const t of towers) buildTower(b, t, k, opts.trunkTo, opts.placer);
-  const carpets = stationsOf(b, opts.sky);
+  const carpets = stationsOf(b, opts.sky, opts.roof);
   return { k, world: { floors: b.floors, waters: b.waters, solids: b.solids }, instances: b.instances, areas: b.areas, towers: b.towers, walls: b.walls, carpets };
 }
 

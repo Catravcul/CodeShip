@@ -841,6 +841,93 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 - **Pendiente:** nada de T49. Las capturas de T44 en `pupa-abeja.md` siguen enseñando 1,5 m (marcadas así).
 - **Procesos:** ninguno corriendo (vite 5226 parado).
 
+## Relevo 2026-12-10 — T54 hechizos-estado (D49, PR #109)
+
+- **Rama / worktree:** `hechizos-estado` en `../codeship-hechizos-estado`, PR #109 hacia `integracion`, sin fusionar.
+- **Hecho:** hechizos de estado (`Hechizo.estado`: talla, volar, cambio-de-forma; `Grimorio.alternar`, `cancelar`,
+  `activo`, `valor`, `activos`; `RENOMBRADOS` para partidas con «forma-humana»). El grimorio los marca «✓ …», con
+  «ACTIVO…» en el nombre accesible y un disco verde en el icono (`ui/spell-icons.ts` `marcarActivos`,
+  `GamePad.refreshGrimorio`), sin tocar el mando. Volar (`magia/domain/vuelo.ts` `alPulsarVolar`, `MANDO_POSADA`;
+  `VueloLibre` con `posar`, `enAgua`, `VUELO.aguaX`, `sobre`): no se posa al tocar nada salvo con ZR «Al suelo» (anda o
+  nada con el hechizo activo; A «Subir») o al cancelarlo. Cambio de forma (`CAMBIO_DE_FORMA`, alias `FORMA_HUMANA`;
+  `magia/domain/formas.ts`, `data/formas.ts`; selector `ui/selector-formas.ts`; figura `adapters/three/forma-figura.ts`;
+  cámara a sus ojos, `GrimorioJugadora.ojo`). Rasgos: `fauna/data/morfologia/rasgos-forma.ts` (tabla en morfologia.md
+  §T54). API para T55: `PadGrimorioEstado` (grimorio.md §API para el mando).
+- **Cambios mínimos fuera de lo mío:** `aerial-sanctuary.ts` y `sanctuary-one.ts` (A «Subir», `posar`, `figura`,
+  `cuerpoEn`, el ojo, ganchos `codeshipS3.grimorio.activos/forma/formas/elegirForma`), `s3-abeja.ts` (una línea:
+  `spellIcon(id, false)`), `s3-bioma.mjs` (PX-51: `cambio-de-forma`), docs `gravedad-s3.md`, `santuario3-estructura.md`,
+  `ux-acciones.md` (ZR «Al suelo»), `casos.md`. Sin tocar `s3-maestros.ts` ni las jornadas.
+- **Para Berón:** ¿le valen ZR «Al suelo» + A «Subir» para andar o nadar con el vuelo activo? ¿Añadimos formas de
+  vertebrados (oso, lobo, aves) al selector? ¿Debe guardarse en la partida el estado (volar, talla, la forma)?
+- **Pendiente:** el estado no se guarda; con forma de insecto, su paso y sus choques siguen siendo los suyos; las
+  antenas oscuras de la abeja se ven poco sobre el suelo oscuro.
+- **Cómo seguir:** `npx vitest run src/modules/magia src/modules/fauna/data/morfologia/rasgos-forma.test.ts
+  src/modules/aerial-sanctuary/domain/vuelo-libre.test.ts`; en vivo `codeshipS3.grimorio.lanzar("volar")`,
+  `.activos`, `.elegirForma("abeja")`, `.formas`; PX-52 (`EXPERIENCIA_SIN_REGISTRO=1 node tools/experiencia/run.mjs PX-52`
+  tras `npx vite build`).
+- **Procesos:** ninguno corriendo (vite 5228 parado).
+
+## Relevo 2026-12-10 — T55 mando-hechizos (D50, PR #108)
+
+- **Rama / worktree:** `mando-hechizos` en `../codeship-mando-hechizos`, PR #108 hacia `integracion`, sin fusionar.
+- **Hecho:** el conmutador entre los joysticks (H) cambia entre «Mover» y «Hechizos» (`ui/game-pad.ts`,
+  `body.in-grimorio`); en hechizos se ocultan joysticks, anillos y la cruceta de 0 g y el área del mando se llena de
+  hechizos (`ui/spell-pad.ts` + `spell-pad.css`): 22 de pie (375–414 px), 32 tumbado/escritorio (`spellLayout` en
+  `ui/pad-layout.ts`, con pruebas de solapes y bordes), de abajo arriba; «Más» si no caben. Filtros Todos · Estado ·
+  Mundo · Cuerpo · Elementos y páginas en `ui/spell-pad-model.ts` (puro, con pruebas; ahí también `PadGrimorio` y
+  `PadOpcion`). Selector para un hechizo con `opciones` (elige con `elegir`, o `lanzar(id, opcion)`). Los de estado,
+  dorados mientras `activo`. Fuera `ActionPad.overlay`/`cooldown`. Iconos de los 6 poderosos y los 4 elementales.
+- **Cambios mínimos fuera de lo mío:** `src/grimorio-jugadora.ts` (`activo` en `pad()`: talla crecida, volando; textos
+  del modo), `ui/spell-icons.ts`, `reglas.md` §5.1, `grimorio.md` §El conmutador, `architecture.md`, PX-52.
+- **T54 enganchado (fusión de `integracion` tras el PR #109):** `pad()` de `grimorio-jugadora.ts` es el
+  `PadGrimorioEstado` de T54 con dos retoques: los activos conservan su hechizo (`{ ...h, nombre: «✓ …» }`, para que no
+  cambien de filtro) y `opciones` da los colores de cada forma (`colores`) y nada en las naves. El Cambio de forma abre
+  el selector del mando (encima de los filtros; `ui/selector-formas.ts` queda para `lanzar` sin el mando). Al despegar
+  desde el modo hechizos se vuelve a «Mover» (comentario al día en `volarAqui` del 1 y del 3). PX-52 juega el selector
+  del mando; 1/1 en local, PX-44 1/1.
+- **Para Berón:** ¿le basta el botón «Hechizos»/«Mover» o prefiere también un gesto? Con pocos hechizos queda hueco entre
+  los filtros y los botones (los filtros no se mueven para no saltar bajo el dedo).
+- **Cómo seguir:** `npx vitest run src/ui/pad-layout.test.ts src/ui/spell-pad-model.test.ts`; en vivo el ajuste
+  magnate de la portada, `.ap-toggle`, `.hz-f[data-v=estado]`, `.hz-btn[data-v=talla]`; PX-52
+  (`EXPERIENCIA_SIN_REGISTRO=1 node tools/experiencia/run.mjs PX-52` tras `npx vite build`).
+- **Procesos:** ninguno corriendo (vite 5229 parado).
+
+## Relevo 2026-12-10 — T46 esfera-s3 (D36, PR #111)
+
+- **Rama / worktree:** `esfera-s3` en `../codeship-esfera-s3`, PR #111 hacia `integracion`, sin fusionar (lleva
+  fusionada `integracion` con T47 y T48).
+- **Hecho:** la nave del 3 es una **esfera de 1025 m de radio** (el de las puntas del rombo: cabe entero, sus esquinas a
+  927 m), centrada en la superficie del lago. Para T50–T52: `data/esfera.ts` `ESFERA` (`centre`, `r`, `waterY`),
+  `spherePoint`, `sphereDir`; en `data/montana.ts` `NAVE.r`, `sphereAt(y)`, `ceilingAt`/`floorAt` (la esfera; el techo
+  nunca bajo `RING_TOP_M`, 40 m), `inHollow` (dentro de la esfera), `lakeWaters` (un agua redonda: `Water.ball` de
+  `walk.ts`, nuevo y con prueba), `sphereRing` (la pared como sólidos junto al lago: 1080 cajas) y `sphereRingHigh` (bandas hasta
+  178 m, solo en el mundo de las alfombras, `flightWorld`), `wallLedges` (repisas de piedra entre los pisos y la pared),
+  `gateAlongWall`/`gateWallZ` (las tres compuertas juntas en el sur, a 60 m). Dibujo: `adapters/three/s3-esfera.ts`
+  `sphereSurface` (semiesfera de 32 × 96, sus puntos 1,1 m fuera) para las dos mitades; arriba `s3-wall-art.ts`
+  `skySurface` con `gateGaps`. Murales, órbitas, Vía Láctea y constelaciones siguen por ángulos desde el centro
+  (`hallHit` = rayo a la esfera): sin cambios de datos.
+- **Recolocado:** los pisos, centrados en el medio de cada lado y apilados (`pisos-pared.ts` `WALL_BLOCKS`, `wallBack`):
+  norte piso especial 14 m (`specialFloorPlan` con `pieces`) y Servicios 56–100; este Entrenamiento 12–34, Campos 78–100,
+  Ciencias 122; oeste Producción 12–34 y la cima 78; sur, solo las compuertas. Los cedros a R/2 = 512,5 m (~823 m de
+  alto; `CEDRO.blocks`: bloques y ramas más largos en proporción, mismo coste). Las estaciones de los pisos eligen su
+  carril bajo el techo (`carpetStations(…, roof)` en `alfombras.ts`, y `buildTowers` opción `roof`).
+- **Cambios mínimos fuera de lo mío:** `walk.ts` (`Water.ball`), `floor-way.ts` (los tramos rectos guardan el radio del
+  cuerpo de las cosas, no solo de las celdas: el camino de la abeja rozaba un marco; `buildLayout` tarda ~1,3× lo de
+  antes por esto y por el anillo), `pupa-abeja.ts` `rodeoPanal` (iba
+  y venía entre dos esquinas), `alfombras.ts`/`layout.ts` del 1 (el `roof`), `bioma-island.ts` (`INNER_HALF` 1025),
+  `arboles-colosales.ts` (`CEDRO.blocks`), `tools/rendimiento-nave.mjs` (vista «arbol»), PX-51 (`s3-bioma.mjs`).
+- **Para T50–T52 (D41–D44):** quedan sin pulir, porque se rehacen: los pisos en la pared, sus repisas y estaciones, los
+  cedros, los murales en la pared. Las cajas de `sphereRing` y las repisas sobran si los pisos salen de la pared.
+- **Visto en vivo:** desde el borde del túnel sur, Sagitario A\* y la Vía Láctea arriba, el panal y los cedros, y bajo
+  el agua Júpiter; arriba, Sagitario A\* en el polo con las constelaciones; abajo, el Sol con sus historias y las órbitas
+  de hilo. Volando contra la pared con el control gravitatorio de antes se posaba en las cajas del anillo (1–2 m fuera
+  de la esfera); T48 ya lo quitó. Nadando hacia fuera y abajo no sale de la bola.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/esfera.test.ts src/modules/aerial-sanctuary/data/montana.test.ts
+  src/modules/aerial-sanctuary/data/pisos-pared.test.ts src/adapters/three/s3-esfera.test.ts src/adapters/three/s3-mountain.test.ts`;
+  en vivo `codeshipS3.putAt(9000, 0, 7972)`, `look(3.14, 0.3)` (la entrada), `putAt(9000, 0, 8700)`, `look(3.14, 1.25)`
+  (arriba), `putAt(9000, 0, 7977)`, `look(3.14, -0.8)` (abajo).
+- **Procesos:** ninguno corriendo (vite 5223 parado).
+
 ## Relevo 2026-12-10 — T53 rotacion-areas (D45, D46, D47, PR #110)
 
 - **Rama / worktree:** `rotacion-areas` en `../codeship-rotacion-areas`, PR #110 hacia `integracion`, sin fusionar.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
 import { GATE_H_M, GATE_HALF_M, gates } from "./bioma-island";
-import { GATE_TUNNEL, HOLLOW, NAVE, ceilingAt, floorAt, gateAlongWall } from "./montana";
+import { GATE_TUNNEL, HOLLOW, NAVE, gateAlongWall } from "./montana";
 import {
   CULTURES,
   EGYPT_GODS,
@@ -23,8 +23,6 @@ import {
   muralDiscs,
   muralPoint,
   orbitPoints,
-  wallPoint,
-  wallRectOf,
   type ArtKind,
   type MuralDisc,
   type Vec,
@@ -37,7 +35,7 @@ const roofSide = (p: Vec) => {
   if (Math.abs(dz) >= Math.abs(dx)) return dz < 0 ? 0 : 2;
   return dx > 0 ? 1 : 3;
 };
-const insideHall = (p: Vec) => Math.max(Math.abs(p.x - HOLLOW.x), Math.abs(p.z - HOLLOW.z)) < NAVE.half && p.y < ceilingAt(p.x, p.z) && p.y > floorAt(p.x, p.z);
+const insideHall = (p: Vec) => Math.hypot(p.x - HOLLOW.x, p.y - NAVE.waistY, p.z - HOLLOW.z) < NAVE.r;
 /** The disc coordinates of a direction (for muralPoint). */
 const uvOf = (d: MuralDisc, q: Vec): [number, number] => {
   const c = muralCoords(d, q);
@@ -45,9 +43,8 @@ const uvOf = (d: MuralDisc, q: Vec): [number, number] => {
 };
 
 const L = buildLayout(1);
-// Whatever stands on the walls today: the floors born from them (from their walking face to a storey over it).
-const onWalls: ReturnType<typeof wallRectOf> = [];
-for (const f of L.world.floors) onWalls.push(...wallRectOf({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y0: f.y - 2, y1: f.y + 8 }));
+// Whatever stands on the sphere's wall today: the floors born from it (D36: within 12 m of it), all over the lake.
+const onWalls = L.world.floors.filter((f) => Math.hypot(Math.max(Math.abs(f.x0 - HOLLOW.x), Math.abs(f.x1 - HOLLOW.x)), Math.max(Math.abs(f.z0 - HOLLOW.z), Math.abs(f.z1 - HOLLOW.z))) > NAVE.r - 12 && f.y > 1);
 const kinds = Object.keys(CULTURES) as ArtKind[];
 const discs = muralDiscs();
 const sun = discs.find((d) => d.id === "sol")!;
@@ -138,7 +135,7 @@ describe("D2, D15–D17, D31: los murales son planetas a escala que orbitan el S
     // its top a few metres under it; some down on the lower faces.
     const ys = (d: MuralDisc) => outline(d, 1.06).map((q) => hallHit(q).y);
     for (const d of discs) expect(Math.max(...ys(d)), d.id).toBeLessThan(NAVE.waistY - 5);
-    expect(planets.filter((d) => Math.min(...ys(d)) < NAVE.wallFootY - 100).length, "hasta las caras de abajo").toBeGreaterThanOrEqual(4);
+    expect(planets.filter((d) => Math.min(...ys(d)) < -300).length, "hasta la mitad de abajo").toBeGreaterThanOrEqual(4);
     // Their orbits under it too.
     for (const d of planets) expect(Math.max(...orbitPoints(d.thetaDeg, 96).map((p) => p.y)), d.id).toBeLessThan(NAVE.waistY - 5);
   });
@@ -166,7 +163,7 @@ describe("D2, D15–D17, D31: los murales son planetas a escala que orbitan el S
 
   it("pegados a la nave por dentro, sin tapar la boca de ningún túnel ni esconder su centro tras un piso del muro", () => {
     const top = GATE_H_M + GATE_TUNNEL.value.clear;
-    const z0 = HOLLOW.z - NAVE.half;
+    const z0 = HOLLOW.z - NAVE.r + 30;
     for (const d of discs) {
       for (const q of outline(d, 1, 12)) {
         const p = muralPoint(d, ...uvOf(d, q));
@@ -182,11 +179,10 @@ describe("D2, D15–D17, D31: los murales son planetas a escala que orbitan el S
           const inMouth = h.z < z0 + 2 && h.y > -2 && h.y < top + 6 && gates().some((g) => Math.abs(h.x - gateAlongWall(g.x)) < GATE_HALF_M + 6);
           expect(inMouth, `${d.id} tapa una compuerta`).toBe(false);
         }
+      // Under the lake, under every floor born from the wall: none hides its middle.
       const c = hallHit(muralDir(d, 0, 0));
-      for (const r of onWalls) {
-        const behind = wallRectOf({ x0: c.x - 1, x1: c.x + 1, z0: c.z - 1, z1: c.z + 1, y0: c.y, y1: c.y }).some((w) => w.wall === r.wall && w.u0 < r.u1 && w.u1 > r.u0 && c.y > r.y0 && c.y < r.y1);
-        expect(behind, `${d.id} tras un piso`).toBe(false);
-      }
+      expect(onWalls.length).toBeGreaterThan(10);
+      for (const r of onWalls) expect(c.y, `${d.id} tras ${r.id}`).toBeLessThan(r.y - 2);
     }
   });
 
@@ -268,12 +264,5 @@ describe("Las culturas de los murales y sus escenas (montana-hueca.md)", () => {
     for (const c of codes) expect(c).toMatch(/^(Aa|[A-IK-Z])\d+[A-Z]?$/);
   });
 
-  it("wallPoint y wallRectOf están de acuerdo", () => {
-    const p = wallPoint(2, 100, 50);
-    const r = wallRectOf({ x0: p.x - 1, x1: p.x + 1, y0: 40, y1: 60, z0: p.z - 1, z1: p.z });
-    expect(r).toHaveLength(1);
-    expect(r[0]!.wall).toBe(2);
-    expect((r[0]!.u0 + r[0]!.u1) / 2).toBeCloseTo(100, 6);
-    expect(wallRectOf({ x0: 0, x1: 10, y0: 0, y1: 5, z0: 0, z1: 10 })).toEqual([]);
-  });
+
 });

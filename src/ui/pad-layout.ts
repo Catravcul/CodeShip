@@ -173,3 +173,112 @@ export function padLayoutCss(): string {
     `@media (pointer: fine) and (min-width: 900px) and (orientation: landscape) and (max-height: 500px) {\n${sideCss(PAD.zeroGDeskLandscape.left, zg)}\n}`,
   ].join("\n");
 }
+
+// --- T55 (D50): the spells mode ------------------------------------------------------------------------------------------
+/**
+ * Berón (2026-12-10 19:03): «es muy importante mostrar directamente la mayoría de hechizos, por lo cual imagino que también
+ * se deberían utilizar los botones de la izquierda, ¿no? Quizás incluso se pueden ocultar los joysticks y pasar a llenar
+ * de botones el área de los mandos». In the spells mode the sticks and their rings hide and the area of the pad fills with
+ * spell buttons (ui/spell-pad.ts): standing, a band across the bottom (a hole round the switch); lying down and on a
+ * desktop, the two bottom corners, where the sticks were, with the scene free in the middle. Each button is round, 52 px
+ * (the pad's are 44: the icon reads better), 8 px apart (more than `PAD_GAP`), in four rows. The filter bar goes above the
+ * band, or in the middle above the switch when lying down; a spell's selector grows up from there.
+ */
+export const SPELL_BTN = 52;
+export const SPELL_GAP = 8;
+/** The grimorio's switch (action-pad.css `.ap-toggle`): 48 px, 10 px from the bottom, in the middle. */
+export const TOGGLE = { size: 48, bottom: 10 } as const;
+/** A filter's pill: its narrowest, its height and the room between two. */
+export const PILL = { w: 64, h: 44, gap: 4 } as const;
+const STEP = SPELL_BTN + SPELL_GAP;
+const MARGIN = 8;
+const ROWS = 4;
+const BAND_COLS = 8;
+const CORNER_COLS = 4;
+/** The least height for a selector above the filters (its title and two rows of choices). */
+const SEL_MIN = 150;
+/** Lying down, the middle keeps room for two pills side by side. */
+const MID_MIN = 2 * PILL.w + PILL.gap;
+
+export interface SpellSlot {
+  /** Its place in the order (0: bottom left; rows go up). */
+  readonly i: number;
+  readonly x: number;
+  readonly y: number;
+  readonly size: number;
+}
+/** A box on the screen, from its top left. */
+export interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+export interface SpellLayout {
+  readonly kind: "banda" | "esquinas";
+  readonly slots: readonly SpellSlot[];
+  /** The filter bar. */
+  readonly bar: Box;
+  /**
+   * A spell's selector: as wide as the bar, from `bottom` up to `maxH`; above the bar when there is room for it
+   * (`keepsBar`: the filter stays in sight), else in its place.
+   */
+  readonly sel: { readonly x: number; readonly w: number; readonly bottom: number; readonly maxH: number; readonly keepsBar: boolean };
+  /** The switch's circle. */
+  readonly toggle: { readonly x: number; readonly y: number; readonly size: number };
+}
+
+/** Can `n` pills sit in the box, a row after another? */
+export function pillsFit(b: { w: number; h: number }, n: number): boolean {
+  const per = Math.floor((b.w + PILL.gap) / (PILL.w + PILL.gap));
+  if (per < 1) return false;
+  const rows = Math.ceil(n / per);
+  return rows * PILL.h + (rows - 1) * PILL.gap <= b.h + 0.01;
+}
+
+/** The height of `n` pills in a box `w` wide. */
+const pillsH = (w: number, n: number) => {
+  const per = Math.max(1, Math.floor((w + PILL.gap) / (PILL.w + PILL.gap)));
+  const rows = Math.ceil(n / per);
+  return rows * PILL.h + (rows - 1) * PILL.gap;
+};
+
+/** Where the spells, the filters and the selector go on a `w`×`h` screen (the filters: at most `filtros`, 5 today). */
+export function spellLayout(w: number, h: number, filtros = 5): SpellLayout {
+  const toggle = { x: w / 2, y: h - TOGGLE.bottom - TOGGLE.size / 2, size: TOGGLE.size };
+  const rowY = (r: number) => toggle.y - r * STEP;
+  const cells: { x: number; y: number }[] = [];
+  let bar: Box;
+  let kind: SpellLayout["kind"];
+  if (w < h) {
+    kind = "banda";
+    const cols = Math.min(BAND_COLS, Math.floor((w - 2 * MARGIN + SPELL_GAP) / STEP));
+    const gridW = cols * SPELL_BTN + (cols - 1) * SPELL_GAP;
+    const x0 = (w - gridW) / 2 + SPELL_BTN / 2;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < cols; c++) cells.push({ x: x0 + c * STEP, y: rowY(r) });
+    const bh = pillsH(gridW, filtros);
+    bar = { x: (w - gridW) / 2, y: rowY(ROWS - 1) - SPELL_BTN / 2 - SPELL_GAP - bh, w: gridW, h: bh };
+  } else {
+    kind = "esquinas";
+    const rows = Math.max(1, Math.min(ROWS, Math.floor((toggle.y - SPELL_BTN / 2 - 70) / STEP) + 1));
+    let cols = CORNER_COLS;
+    const blockW = (c: number) => MARGIN + c * SPELL_BTN + (c - 1) * SPELL_GAP;
+    while (cols > 1 && w - 2 * blockW(cols) - 2 * SPELL_GAP < Math.max(MID_MIN, TOGGLE.size)) cols--;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) cells.push({ x: MARGIN + SPELL_BTN / 2 + c * STEP, y: rowY(r) });
+      for (let c = 0; c < cols; c++) cells.push({ x: w - MARGIN - SPELL_BTN / 2 - (cols - 1 - c) * STEP, y: rowY(r) });
+    }
+    const x = blockW(cols) + SPELL_GAP;
+    const bw = w - 2 * x;
+    const bh = pillsH(bw, filtros);
+    bar = { x, y: toggle.y - TOGGLE.size / 2 - SPELL_GAP - bh, w: bw, h: bh };
+  }
+  // Clear of the switch (with the spells' own gap).
+  const slots = cells
+    .filter((c) => gap({ ...c, size: SPELL_BTN }, toggle) >= SPELL_GAP)
+    .map((c, i) => ({ i, x: c.x, y: c.y, size: SPELL_BTN }));
+  const above = bar.y - SPELL_GAP;
+  const keepsBar = above - 70 >= SEL_MIN;
+  const bottom = keepsBar ? above : bar.y + bar.h;
+  return { kind, slots, bar, sel: { x: bar.x, w: bar.w, bottom, maxH: Math.max(bar.h, Math.min(bottom - 70, 280)), keepsBar }, toggle };
+}

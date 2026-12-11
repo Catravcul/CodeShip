@@ -35,29 +35,43 @@ export interface WallBlock {
   readonly y0: number;
 }
 /**
- * Ours (2026-11-28): each building on the wall it faced from its tree (Servicios north, Entrenamiento and the Árbol de
- * los Campos east, Ciencias south, Producción west), clear of the residence (north wall's middle), the training
- * platform (north wall's west half) and the gates' docks (south wall's middle, at the lake).
+ * Ours (2026-11-28; D36, 2026-12-10: the sphere): each building on the wall it faced from its tree (Servicios north,
+ * Entrenamiento and the Árbol de los Campos east, Producción west; Ciencias, south until D36, east). Since the hall is a sphere (D36) a
+ * floor's square meets its round wall well only near the middle of each of its four sides (the floors keep their
+ * square plan: walk.ts boxes), so each wall's blocks are centred on its middle and stacked: on the north the training
+ * platform (14 m) and Servicios over it; on the east Entrenamiento, the Campos over it and Ciencias over them; on the
+ * west Producción and the crown of Ciencias over it. The south is the gates' (nothing over their tunnels' mouths: from
+ * them the hall is seen whole).
  */
 export const WALL_BLOCKS: readonly WallBlock[] = [
-  { tower: "servicios", wall: "n", along: 225, y0: 12 },
-  { tower: "entrenamiento", wall: "e", along: 115, y0: 12 },
-  { tower: "campos", wall: "e", along: -115, y0: 12 },
-  { tower: "ciencias", wall: "s", along: -240, y0: 12 },
-  { tower: "produccion", wall: "w", along: -170, y0: 12 },
+  { tower: "servicios", wall: "n", along: 0, y0: 56 },
+  { tower: "entrenamiento", wall: "e", along: 0, y0: 12 },
+  { tower: "campos", wall: "e", along: 0, y0: 78 },
+  { tower: "ciencias", wall: "e", along: 0, y0: 122 },
+  { tower: "produccion", wall: "w", along: 0, y0: 12 },
 ];
 /** The crown's giant floor of a building (Ciencias' residence crown with its castles): its wall and place. */
-export const WALL_CROWNS: readonly WallBlock[] = [{ tower: "ciencias", wall: "w", along: 170, y0: 30 }];
+export const WALL_CROWNS: readonly WallBlock[] = [{ tower: "ciencias", wall: "w", along: 0, y0: 78 }];
 
 /** Between two floors of a level along the wall, m (ours: the 2 m of separation and a jump between them). */
 export const WALL_GAP_M = 6;
 
-/** A spot on a wall, hall-relative: its centre `along` it (the world's x on the north and south walls, z on the others), `out` from it (into the hall), at `y`. */
+/** The sphere's horizontal radius at height `y` over the lake (data/montana.ts sphereAt), m. */
+const wallRadius = (y: number) => Math.sqrt(Math.max(0, INNER_HALF * INNER_HALF - y * y));
+
+/**
+ * Where the back of a square floor (half side `half`) centred `along` its wall meets the sphere at height `y`: its
+ * corner farther from the wall's middle touches it (D36), so no part of the floor goes into the rock; between its back
+ * and the wall, nearer the middle, its ledge (data/montana.ts wallLedges). Distance from the hall's middle, m.
+ */
+export const wallBack = (along: number, half: number, y: number): number => Math.sqrt(Math.max(0, wallRadius(y) ** 2 - (Math.abs(along) + half) ** 2));
+
+/** A spot on a wall, hall-relative: its centre `along` it (the world's x on the north and south walls, z on the others), `out` from it (into the hall: half its square), at `y`. */
 export function onWallSpot(wall: WallId, along: number, out: number, y: number): FloorSpot {
   const s = WALL_SIDE[wall];
   // Each side's frame: its −z is the wall's face; its x runs along it (the world's x or z, turned with the side).
   const lx = s === 1 || s === 2 ? -along : along;
-  const p = side(s, lx, -INNER_HALF + out);
+  const p = side(s, lx, -wallBack(along, out, y) + out);
   return { c: { x: p.x, z: p.z }, y, side: s };
 }
 

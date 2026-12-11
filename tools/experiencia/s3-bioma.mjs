@@ -86,10 +86,12 @@ export async function s3Bioma(j) {
 
   let maxCalls = 0;
   // ── The bee's comb seen from the entrance (D13, Berón 2026-12-09: «lo que quiero es que sea visible desde la entrada»):
-  // «Ir» to the south gate's tunnel, out to its edge over the lake (as «Ir» walks), looking at the hall's middle.
+  // «Ir» to the south gate's tunnel, out to its edge over the lake, looking at the hall's middle.
   let went = await goArea(j, "entrenamiento:compuerta-sur:tunel", "Túnel de la compuerta sur");
-  await p.evaluate(() => window.codeshipS3.walkTo("entrenamiento:compuerta-sur:tunel:estacion"));
-  for (let i = 0; i < 60 && (await p.evaluate(() => window.codeshipS3.mode)) !== "libre"; i++) await p.waitForTimeout(500);
+  // Out to the edge as a setup, not walked: the walk down the tunnel took over 30 s on CI's slow frames, and while she
+  // walks the menu hides (in-journey), so «Mapa» could not be tapped (CI 2026-12-11).
+  await j.setup("la llevamos al borde del túnel, su estación de alfombras", () => window.codeshipS3.placeAt("entrenamiento:compuerta-sur:tunel:estacion"));
+  await p.waitForTimeout(800);
   await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
   const mid = await p.evaluate(() => ({ x: window.codeshipS3.abeja.plan.panal.x, z: window.codeshipS3.abeja.plan.panal.z }));
   await lookAt(j, mid.x, mid.z);
@@ -160,7 +162,7 @@ export async function s3Bioma(j) {
     const el = document.querySelector(".s3-abeja-card");
     return { open: !!el?.checkVisibility() && document.body.classList.contains("panel-on"), text: el?.innerText ?? "", spells: [...(el?.querySelectorAll("li[data-hechizo]") ?? [])].map((li) => li.dataset.hechizo) };
   });
-  j.check("junto a ella, el botón naranja abre su tarjeta: hechicera de nivel 3 y su grimorio con los hechizos del santuario 3 (la forma humana incluida)", ac.open && /nivel 3/.test(ac.text) && ac.spells.length >= 24 && ac.spells.includes("forma-humana") && ac.spells.includes("fuego"), `${ac.spells.length}: ${ac.text.slice(0, 160)}`);
+  j.check("junto a ella, el botón naranja abre su tarjeta: hechicera de nivel 3 y su grimorio con los hechizos del santuario 3 (el cambio de forma incluido, T54)", ac.open && /nivel 3/.test(ac.text) && ac.spells.length >= 24 && ac.spells.includes("cambio-de-forma") && ac.spells.includes("fuego"), `${ac.spells.length}: ${ac.text.slice(0, 160)}`);
   await capture(j, "abeja-hechicera", "La abeja hechicera en su puesto, con su grimorio");
   await j.tapInteraction("Cerrar la tarjeta de la abeja");
   const foot = "entrenamiento:pupa";
@@ -273,16 +275,30 @@ export async function s3Bioma(j) {
     await j.tap(".reto-picker .rp-close, .reto-picker [aria-label='Cerrar']", "Cerrar la mesa de campo").catch(() => {});
   }
 
-  // ── T35 (D17, D18, D23): no island; under the clear lake, the rhombus' lower half with Sagittarius A* at its point.
-  // D33: no Carboniferous forest. D32: the cedars bare, no foliage plates.
-  const rombo = await p.evaluate(() => {
+  // ── D36 (T46): the hall is a sphere: under the clear lake its lower half (the Sun's night), over it the upper one with
+  // Sagittarius A*, both round the lake's middle. T35 (D18): no island. D33: no Carboniferous forest. D32: the cedars bare.
+  const esfera = await p.evaluate(() => {
     const c = window.codeshipS3;
     let scene = c.rig;
     while (scene.parent) scene = scene.parent;
-    const low = scene.getObjectByName("nave-rombo-abajo");
-    return { abajo: !!low && low.children.length >= 3, bosque: c.layout.areas.some((a) => a.id === "entrenamiento:bosque-carbonifero"), isla: c.layout.areas.some((a) => a.id === "entrenamiento:isla"), carbonifero: !!scene.getObjectByName("carbonifero"), follaje: !!scene.getObjectByName("arbol-follaje") };
+    const low = scene.getObjectByName("nave-esfera-abajo");
+    const sky = scene.getObjectByName("nave-cielo-via-lactea");
+    const radius = (o) => {
+      if (!o) return [0, 0];
+      const p = o.geometry.getAttribute("position");
+      let lo = Infinity;
+      let hi = -Infinity;
+      for (let i = 0; i < p.count; i += 97) {
+        const r = Math.hypot(p.getX(i) - 9000, p.getY(i), p.getZ(i) - 9000);
+        lo = Math.min(lo, r);
+        hi = Math.max(hi, r);
+      }
+      return [lo, hi];
+    };
+    return { abajo: !!low && low.children.length >= 3, arriba: radius(sky), suelo: radius(low?.getObjectByName("nave-abajo-noche")), bosque: c.layout.areas.some((a) => a.id === "entrenamiento:bosque-carbonifero"), isla: c.layout.areas.some((a) => a.id === "entrenamiento:isla"), carbonifero: !!scene.getObjectByName("carbonifero"), follaje: !!scene.getObjectByName("arbol-follaje") };
   });
-  j.check("la nave es un rombo: su mitad de abajo, bajo el agua clara, con Sagitario A*; sin isla, sin bosque del Carbonífero (D33) y cedros sin placas del follaje (D32)", rombo.abajo && !rombo.bosque && !rombo.isla && !rombo.carbonifero && !rombo.follaje, JSON.stringify(rombo));
+  const round = (r) => r[0] > 1025 && r[1] < 1028;
+  j.check("la nave es una esfera (D36): su mitad de abajo, bajo el agua clara, y la de arriba con Sagitario A*, a 1025 m del centro; sin isla, sin bosque del Carbonífero (D33) y cedros sin placas del follaje (D32)", esfera.abajo && round(esfera.arriba) && round(esfera.suelo) && !esfera.bosque && !esfera.isla && !esfera.carbonifero && !esfera.follaje, JSON.stringify(esfera));
   // The giant insects of the hall are its MAESTROS (T11, data/maestros.ts): insect-humans with their jornada. D34: no
   // school. D45, D46 (T53, Berón 2026-12-10: «en lugar de ser horas estáticas para todo el mundo se pueden juntar a la
   // rotación de tareas»; «usan las mismas construcciones humanas»): at 7 each does the yoga, trains or gives class in the

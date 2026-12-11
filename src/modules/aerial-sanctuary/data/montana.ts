@@ -15,7 +15,7 @@ import { buildPupa, type PupaPlan } from "./pupa-abeja";
 import { CAMPUS_IN_S1 } from "./campus";
 import { CRIADERO } from "./criadero";
 import { CENSUS_BOARD } from "./campus-fixtures";
-import { wallPlacer } from "./pisos-pared";
+import { wallBack, wallPlacer } from "./pisos-pared";
 import { colossalTree, type ColossalTree } from "./arboles-colosales";
 
 /**
@@ -34,39 +34,49 @@ import { colossalTree, type ColossalTree } from "./arboles-colosales";
  * edificio directamente»). Everything here is ficción (the hall, the trees) holding real rooms.
  */
 
+/**
+ * THE RHOMBUS the sphere replaced (D17, T35, 2026-12-09 to 2026-12-10): 1280 m a side, walls 200 m over and under the
+ * lake, faces at ~52° (the pyramid's outside, CORE_DEF: 335 m over 260 m) up to its apex and down to its nadir, m.
+ */
+export const RHOMBUS = { half: 640, wall: 200, point: 200 + Math.round((640 * CORE_DEF.height) / CORE_DEF.half) } as const;
+
 /** The hall inside the mountain, in a part of the plan of its own (no island is near: it is another scene). */
 export const NAVE = {
   x: 9000,
   z: 9000,
-  /** Half its floor: room for sanctuary 1's ring of buildings (≈ 400 m from the middle) and their floors, m. */
+  /**
+   * THE SPHERE (D36, Berón 2026-12-10: «¿puedes cambiar el rombo a una esfera?»): its radius, m. As high over the lake and
+   * as deep under it as the rhombus' points (RHOMBUS.point, 1025 m), so the rhombus fits in it whole (its base's corners
+   * are 927 m from the middle): the cedars keep their height, the lake its depth, the floors their walls.
+   */
+  r: INNER_HALF,
+  /** Half the square that holds the sphere (for whoever asks for the hall's square: Áreas, the scene's reach), m. */
   half: INNER_HALF,
   /**
-   * THE RHOMBUS' WAIST (D17, Berón 2026-12-09: «reemplaza la pirámide por un rombo, la pirámide tiene una sola punta
-   * vertical, ¿no? Ahora pasará a tener también una igual hacia abajo»): the lake's surface, where the upper half (walls
-   * and pyramid up to the apex) is mirrored into the lower half (walls and pyramid down to the nadir), m.
+   * THE EQUATOR (D17, D23, D36): the lake's surface, the sphere's middle. Over it, air (the upper half, its pole
+   * Sagittarius A*'s); under it, the clear water of the lower half (its pole the Sun's), m.
    */
   waistY: 0,
-  /**
-   * The walls' top and the roof's apex: a pyramid ending in a point (Berón 2026-11-28: «se supone que es una pirámide
-   * pero no veo que su cima sea una punta»), its faces as steep as the mountain's pyramid outside (CORE_DEF: 335 m over
-   * 260 m, ~52°, the Great Pyramid's slope), m.
-   */
-  wallTopY: 200,
-  apexY: 200 + Math.round((INNER_HALF * CORE_DEF.height) / CORE_DEF.half),
-  /** The lower half, the upper one mirrored in the waist: its walls' foot and its point (Sagittarius A*'s, data/rombo.ts), m. */
-  wallFootY: -200,
-  nadirY: -(200 + Math.round((INNER_HALF * CORE_DEF.height) / CORE_DEF.half)),
-  /**
-   * Its lowest point: the nadir (before D17, a rock floor 40 m under the sea: «el interior baja más del nivel del mar,
-   * como si se hubiera excavado»; the colossal trees stood on that old bed, −40 m, until T37), m.
-   */
-  bottomY: -(200 + Math.round((INNER_HALF * CORE_DEF.height) / CORE_DEF.half)),
-  /** The carpets' sky way, over every building and the pupa, under the roof (montana.test.ts checks both), m. */
+  /** The upper pole (Sagittarius A*'s, data/cielo-nave.ts SGR_A), m. */
+  apexY: INNER_HALF,
+  /** The lower pole (the Sun's mural, data/muros-nave.ts), m. */
+  nadirY: -INNER_HALF,
+  /** Its lowest point: the lower pole (before D17, a rock floor 40 m under the sea; the colossal trees stood on it until T37), m. */
+  bottomY: -INNER_HALF,
+  /** The carpets' sky way, over every floor and the comb, under the cedars' crowns (montana.test.ts checks both), m. */
   skyY: 170,
-  /** How far from its middle the hall's scene reaches (aerial-sanctuary.ts `inHall`: 60 m past the walls): the gates'
-   * tunnels are in it, m. */
+  /** How far from its middle the hall's scene reaches (aerial-sanctuary.ts `inHall`: 60 m past the sphere): the gates' tunnels are in it, m. */
   sceneHalf: INNER_HALF + 60,
 } as const;
+
+/** The sphere's horizontal radius at height `y` (0 past its poles), m. */
+export const sphereAt = (y: number): number => Math.sqrt(Math.max(0, NAVE.r * NAVE.r - (y - NAVE.waistY) ** 2));
+/**
+ * The sphere's wall is held by solids from the lake up to this height (sphereRing: there it is nearly upright, and the
+ * gates' tunnels come through it); over it, by its roof (ceilingAt, never under it, so the tunnels are under a roof), m.
+ */
+export const RING_TOP_M = 40;
+const RING_R = sphereAt(RING_TOP_M);
 
 /**
  * THE GATES' TUNNELS (Berón 2026-12-07: «las puertas al interior están en el aire, imagino que se las debería crear como
@@ -86,35 +96,25 @@ export const HOLLOW = {
   floorY: NAVE.bottomY,
   lakeTop: WATER_Y,
 } as const;
-/** The roof's height over world (x, z). */
-export const ceilingAt = (x: number, z: number): number => {
-  const d = Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z));
-  return NAVE.wallTopY + (NAVE.apexY - NAVE.wallTopY) * Math.max(0, 1 - d / NAVE.half);
-};
-/** The lower half's surface under world (x, z): the roof mirrored in the waist (D17), down to the nadir at the middle. */
-export const floorAt = (x: number, z: number): number => 2 * NAVE.waistY - ceilingAt(x, z);
+/**
+ * The roof's height over world (x, z): the upper half of the sphere; never under RING_TOP_M (near its wall, where the
+ * ring of solids holds it, and in the gates' tunnels).
+ */
+export const ceilingAt = (x: number, z: number): number => NAVE.waistY + Math.sqrt(NAVE.r * NAVE.r - Math.min(Math.hypot(x - HOLLOW.x, z - HOLLOW.z), RING_R) ** 2);
+/** The lower half's surface under world (x, z): the sphere's (D36), down to the lower pole at the middle; the lake's surface past it. */
+export const floorAt = (x: number, z: number): number => NAVE.waistY - Math.sqrt(Math.max(0, NAVE.r * NAVE.r - (x - HOLLOW.x) ** 2 - (z - HOLLOW.z) ** 2));
 
-/** How deep each layer of the lake's water is under the lower walls (ours: the faces step in ~15 m a layer). */
-export const LAKE_LAYER_M = 20;
 /**
  * THE LAKE, the whole lower half (D23, Berón 2026-12-09: «agua transparente, es importante porque una regla de los
- * sanctuarys es que sean autosustentables»): its surface where it was (sanctuary 1's sea level); under it, the water
- * fills the rhombus' lower half: one box between the lower walls down to their foot, then layers `LAKE_LAYER_M` deep,
- * each as wide as the faces at its bottom (so no water is outside them: one swimming down meets the stepped faces), to
- * near the nadir. Each is `lago-montana…`: clear, drawn once as the lake (aerial-sanctuary.ts), flown over by the carpets.
+ * sanctuarys es que sean autosustentables»; D36: the sphere's): its surface where it was (sanctuary 1's sea level), its
+ * water the sphere's lower half, half a metre inside its wall (a round water: walk.ts Water.ball), down to its pole.
+ * Clear, drawn once as the lake (aerial-sanctuary.ts), flown over by the carpets.
  */
 export function lakeWaters(): Water[] {
-  const ih = NAVE.half - 0.5;
-  const out: Water[] = [{ id: "lago-montana", x0: HOLLOW.x - ih, x1: HOLLOW.x + ih, z0: HOLLOW.z - ih, z1: HOLLOW.z + ih, yBottom: NAVE.wallFootY, yTop: HOLLOW.lakeTop, area: "entrenamiento:lago" }];
-  for (let top = NAVE.wallFootY, i = 1; top > NAVE.nadirY + 1; top -= LAKE_LAYER_M, i++) {
-    const bottom = Math.max(NAVE.nadirY, top - LAKE_LAYER_M);
-    const h = (NAVE.half * (bottom - NAVE.nadirY)) / (NAVE.wallFootY - NAVE.nadirY) - 0.5;
-    if (h < 2) break;
-    out.push({ id: `lago-montana:${i}`, x0: HOLLOW.x - h, x1: HOLLOW.x + h, z0: HOLLOW.z - h, z1: HOLLOW.z + h, yBottom: bottom, yTop: top, area: "entrenamiento:lago" });
-  }
-  return out;
+  const R = NAVE.r;
+  return [{ id: "lago-montana", x0: HOLLOW.x - R, x1: HOLLOW.x + R, z0: HOLLOW.z - R, z1: HOLLOW.z + R, yBottom: NAVE.nadirY, yTop: HOLLOW.lakeTop, area: "entrenamiento:lago", ball: { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: R - 0.5 } }];
 }
-/** Is this water the hall's lake (any of its layers)? */
+/** Is this water the hall's lake (any of its layers: the rhombus' had them)? */
 export const isHallLake = (id: string): boolean => id === "lago-montana" || id.startsWith("lago-montana:");
 
 /**
@@ -123,11 +123,11 @@ export const isHallLake = (id: string): boolean => id === "lago-montana" || id.s
  * gates' docks stood on it (retired with D14, 2026-12-09: «se deben quitar los puentes»). No fauna and no plants (Berón
  * 2026-11-28: «he visto que haz puesto fauna en el anillo del borde de la piramide y es incorrecto»).
  */
-export const SHORE = { inner: 600, y: 0 } as const;
-/** Is world (x, z) in the band along the hall's walls? */
+export const SHORE = { inner: NAVE.r - 40, y: 0 } as const;
+/** Is world (x, z) in the band along the hall's wall? */
 export const onShore = (x: number, z: number): boolean => {
-  const d = Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z));
-  return d >= SHORE.inner && d < NAVE.half - 1;
+  const d = Math.hypot(x - HOLLOW.x, z - HOLLOW.z);
+  return d >= SHORE.inner && d < NAVE.r - 1;
 };
 /*
  * THE ISLAND AT THE MIDDLE was retired with D18 (Berón 2026-12-09: «quita la isla de modo que es más fácil ver las
@@ -146,14 +146,14 @@ export const HOLLOW_INSIDE = {
   floorY: HOLLOW.floorY,
   lakeTop: HOLLOW.lakeTop,
   half: NAVE.half,
+  r: NAVE.r,
   apexY: NAVE.apexY,
   ceilingAt,
   floorAt,
   centreFree: CENTRE_FREE_M,
 } as const;
-/** Is world (x, y, z) inside the hall (over its floor, under its roof)? */
-export const inHollow = (x: number, y: number, z: number): boolean =>
-  Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z)) < NAVE.half && y >= floorAt(x, z) - 1 && y < ceilingAt(x, z);
+/** Is world (x, y, z) inside the hall (inside its sphere)? */
+export const inHollow = (x: number, y: number, z: number): boolean => Math.hypot(x - HOLLOW.x, y - NAVE.waistY, z - HOLLOW.z) < NAVE.r + 0.5;
 /**
  * Is the hall the scene drawn at (x, z)? Its square and 60 m round it (the gates' tunnels): from a tunnel's mouth she sees
  * the hall, and the hall's life (its maestros) is drawn with it (aerial-sanctuary.ts `showPlace`, s3-biome.ts).
@@ -226,10 +226,10 @@ export const SPECIAL_FLOOR: SpecialFloorDef = {
 /** The walkways of the special floor: between rooms, along the wall, at its ends and in front (its station's), m (ours). */
 export const SPECIAL = { gap: 3, back: 4, end: 3, front: 6 } as const;
 /**
- * How far from the hall's middle the trees' crowns may reach (m, on the plan's square): short of the floors born from
- * the walls (their deepest, with its ring and landings, is under 80 m) by a margin (ours).
+ * How far from the hall's middle the trees' crowns may reach (m, on the plan: a circle): short of the floors born from
+ * the sphere's wall (their deepest, with its ring and landings, is under 80 m) by a margin (ours).
  */
-export const CROWN_REACH = { wallsM: NAVE.half - 95, neighbourGapM: 12, maxM: 200 } as const;
+export const CROWN_REACH = { wallsM: NAVE.r - 95, neighbourGapM: 12, maxM: 200 } as const;
 /**
  * WHERE THE CEDARS STAND (T37, D19: «sin isla los árboles colosales pueden acercarse más al centro… la idea imagino que
  * sería que estén en la mitad del radio de la base»): each tree of a building at half the base's radius from the middle
@@ -260,9 +260,12 @@ export function colossalTrees(): readonly ColossalTree[] {
     const room = (az: number) => {
       const c = Math.cos(az);
       const s = Math.sin(az);
-      const ex = c > 1e-6 ? (CROWN_REACH.wallsM - (t.x - HOLLOW.x)) / c : c < -1e-6 ? (-CROWN_REACH.wallsM - (t.x - HOLLOW.x)) / c : Infinity;
-      const ez = s > 1e-6 ? (CROWN_REACH.wallsM - (t.z - HOLLOW.z)) / s : s < -1e-6 ? (-CROWN_REACH.wallsM - (t.z - HOLLOW.z)) / s : Infinity;
-      let m = Math.min(CROWN_REACH.maxM, ex, ez);
+      // Out to the circle CROWN_REACH.wallsM from the middle (the sphere's wall, short of its floors).
+      const px = t.x - HOLLOW.x;
+      const pz = t.z - HOLLOW.z;
+      const along = px * c + pz * s;
+      const toWall = -along + Math.sqrt(Math.max(0, along * along - (px * px + pz * pz) + CROWN_REACH.wallsM ** 2));
+      let m = Math.min(CROWN_REACH.maxM, toWall);
       for (const o of specs) {
         if (o === t) continue;
         const d = Math.hypot(o.x - t.x, o.z - t.z);
@@ -295,7 +298,7 @@ export interface PlacedTree {
 export const flownOver = (w: Water): boolean => w.id !== "mar" && !isHallLake(w.id);
 /** The world as the carpets inside the mountain plan their flights (sanctuary 1's carpetRoute). */
 export function flightWorld(L: { readonly world: { readonly floors: readonly Floor[]; readonly waters: readonly Water[]; readonly solids: readonly Solid[] }; readonly hollow: HollowPlan }) {
-  return { floors: L.world.floors, waters: L.world.waters.filter(flownOver), solids: L.world.solids, towers: L.hollow.towers };
+  return { floors: L.world.floors, waters: L.world.waters.filter(flownOver), solids: [...L.world.solids, ...sphereRingHigh()], towers: L.hollow.towers };
 }
 
 /**
@@ -415,40 +418,153 @@ function lane(g: Grid, x: number, z: number, y: number): { x: number; z: number;
   return { x, z, lo, hi };
 }
 
-/** The special floor laid out on the north wall (hall-relative world plan): its platform's square and its rooms. */
-export function specialFloorPlan(def: SpecialFloorDef, size: (id: string) => RoomSize): { rect: Rect; rooms: { id: string; x: number; z: number; rect: Rect }[]; roomArea: number } {
+/**
+ * The special floor laid out on the north wall (hall-relative world plan), centred on its middle (D36: where the round
+ * wall is nearly square to it): its columns of rooms, each with its back as near the wall as its outer corner lets it
+ * (wallBack), its platform's pieces (one a column, with half the walkway to the next) and their bounding square.
+ */
+export function specialFloorPlan(def: SpecialFloorDef, size: (id: string) => RoomSize): { rect: Rect; pieces: Rect[]; rooms: { id: string; x: number; z: number; rect: Rect }[]; roomArea: number } {
   const S = SPECIAL;
-  const face = NAVE.half;
-  const rooms: { id: string; x: number; z: number; rect: Rect }[] = [];
-  let x = -NAVE.half + S.end;
-  let depth = 0;
-  for (const col of def.cols) {
+  const cols = def.cols.map((col) => {
     const rows = col.map((ids) => ids.map(size));
     const rowW = rows.map((r) => r.reduce((a, q) => a + 2 * q.hx, 0) + S.gap * (r.length - 1));
-    const colW = Math.max(...rowW);
+    return { col, rows, rowW, w: Math.max(...rowW) };
+  });
+  const W = cols.reduce((a, c) => a + c.w, 0) + S.gap * (cols.length - 1) + 2 * S.end;
+  const rooms: { id: string; x: number; z: number; rect: Rect }[] = [];
+  const pieces: Rect[] = [];
+  let x = -W / 2 + S.end;
+  cols.forEach((c, ci) => {
+    const x0 = ci === 0 ? -W / 2 : x - S.gap / 2;
+    const x1 = ci === cols.length - 1 ? x + c.w + S.end : x + c.w + S.gap / 2;
+    const face = wallBack((x0 + x1) / 2, (x1 - x0) / 2, def.y);
     let z = face - S.back;
-    col.forEach((ids, i) => {
-      const r = rows[i]!;
+    c.col.forEach((ids, i) => {
+      const r = c.rows[i]!;
       const d = Math.max(...r.map((q) => 2 * q.hz));
-      let rx = x + (colW - rowW[i]!) / 2;
+      let rx = x + (c.w - c.rowW[i]!) / 2;
       ids.forEach((id, j) => {
         const q = r[j]!;
-        const c = { x: rx + q.hx, z: z - d / 2 };
-        rooms.push({ id, ...c, rect: around(c.x, c.z, q.hx, q.hz) });
+        const at = { x: rx + q.hx, z: z - d / 2 };
+        rooms.push({ id, ...at, rect: around(at.x, at.z, q.hx, q.hz) });
         rx += 2 * q.hx + S.gap;
       });
       z -= d + S.gap;
     });
-    depth = Math.max(depth, face - S.back - (z + S.gap));
-    x += colW + S.gap;
-  }
-  const rect = { x0: -NAVE.half, x1: x - S.gap + S.end, z0: face - S.back - depth - S.front, z1: face };
+    pieces.push({ x0, x1, z0: z + S.gap - S.front, z1: face });
+    x += c.w + S.gap;
+  });
+  const rect = { x0: -W / 2, x1: W / 2, z0: Math.min(...pieces.map((q) => q.z0)), z1: Math.max(...pieces.map((q) => q.z1)) };
   const roomArea = rooms.reduce((a, r) => a + (r.rect.x1 - r.rect.x0) * (r.rect.z1 - r.rect.z0), 0);
-  return { rect, rooms, roomArea };
+  return { rect, pieces, rooms, roomArea };
 }
 
-/** Where a gate (local x on the mountain's face) opens in the hall's south wall: its place along the wall as on the face. */
-export const gateAlongWall = (gx: number): number => HOLLOW.x + ((gx - CORE_DEF.x) / CORE_DEF.half) * (NAVE.half * 0.46);
+/**
+ * Where a gate (local x on the mountain's face) opens in the hall's south wall: in the same order as on the face, close
+ * together round the wall's middle (D36: there the round wall is nearly square to the tunnels, which keep their straight
+ * box: 60 m between them, 16 m of rock between their concrete).
+ */
+export const GATE_SPREAD_M = 130;
+export const gateAlongWall = (gx: number): number => HOLLOW.x + ((gx - CORE_DEF.x) / CORE_DEF.half) * GATE_SPREAD_M;
+/**
+ * Where a gate's tunnel (centred at world x `ix`) comes out of the sphere, at the lake: its far side's meeting with the
+ * wall, so its whole mouth is in the hall (its near side goes a little past the wall: at most ~2,5 m). World z.
+ */
+export const gateWallZ = (ix: number): number => HOLLOW.z - Math.sqrt(NAVE.r * NAVE.r - (Math.abs(ix - HOLLOW.x) + GATE_HALF_M) ** 2);
+
+/**
+ * The rings of solids round the sphere (ours): near the lake, `n` square boxes `half` m each from `y0` to RING_TOP_M + 2
+ * (she walks, swims and flies there); over it, up to over the carpets' sky way, `bands` of coarser boxes (`nHigh`,
+ * `halfHigh`), each as far out as the sphere is at its lower edge (none goes into the hall), so no carpet's way goes
+ * round anything through the wall.
+ */
+export const RING = { n: 1080, half: 8, y0: -3, nHigh: 360, halfHigh: 14, bands: [80, 120, 150, NAVE.skyY + 8] } as const;
+/**
+ * THE SPHERE'S WALL AS SOLIDS (D36): from just under the lake's surface to over RING_TOP_M, where the wall is nearly
+ * upright, a ring of square boxes just outside the sphere (each touches it at most: none goes into the hall),
+ * overlapping so nothing passes between them; cut where each gate's tunnel comes through (its concrete walls, solid,
+ * close it beside). Over RING_TOP_M the roof holds her (ceilingAt; for the carpets, sphereRingHigh); under the lake,
+ * its water's ball.
+ */
+export function sphereRing(): Solid[] {
+  const T = GATE_TUNNEL.value;
+  const top = GATE_H_M + T.clear + T.roof;
+  const mouths: Rect[] = gates().map((g) => {
+    const ix = gateAlongWall(g.x);
+    return { x0: ix - GATE_HALF_M, x1: ix + GATE_HALF_M, z0: -Infinity, z1: HOLLOW.z };
+  });
+  const out: Solid[] = [];
+  const ring = (n: number, h: number, r: number, each: (box: Rect) => void) => {
+    for (let i = 0; i < n; i++) {
+      const a = (i * 2 * Math.PI) / n;
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      const k = r + h * (Math.abs(c) + Math.abs(s));
+      each({ x0: HOLLOW.x + k * c - h, x1: HOLLOW.x + k * c + h, z0: HOLLOW.z + k * s - h, z1: HOLLOW.z + k * s + h });
+    }
+  };
+  ring(RING.n, RING.half, NAVE.r, (box) => {
+    const cut = subtractAll(box, mouths);
+    if (cut.length === 1 && cut[0] === box) out.push({ ...box, y0: RING.y0, y1: RING_TOP_M + 2 });
+    else {
+      for (const q of cut) out.push({ ...q, y0: RING.y0, y1: RING_TOP_M + 2 });
+      out.push({ ...box, y0: top, y1: RING_TOP_M + 2 });
+    }
+  });
+  return out;
+}
+let highRing: readonly Solid[] | undefined;
+/**
+ * Over the ring by the lake, up to over the carpets' sky way: bands of coarser boxes, each as far out as the sphere is at
+ * its lower edge (none goes into the hall), so no carpet's way goes round anything through the wall (flightWorld). Not in
+ * the walk world: there, over RING_TOP_M, the roof holds her (ceilingAt). The same every time (computed once).
+ */
+export function sphereRingHigh(): readonly Solid[] {
+  if (highRing) return highRing;
+  const out: Solid[] = [];
+  let y0 = RING_TOP_M + 2;
+  for (const y1 of RING.bands) {
+    const lo = y0;
+    const h = RING.halfHigh;
+    for (let i = 0; i < RING.nHigh; i++) {
+      const a = (i * 2 * Math.PI) / RING.nHigh;
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      const k = sphereAt(lo) + h * (Math.abs(c) + Math.abs(s));
+      out.push({ x0: HOLLOW.x + k * c - h, x1: HOLLOW.x + k * c + h, z0: HOLLOW.z + k * s - h, z1: HOLLOW.z + k * s + h, y0: lo, y1 });
+    }
+    y0 = y1;
+  }
+  return (highRing = out);
+}
+
+/**
+ * THE LEDGES (D36): a floor born from the sphere's wall touches it with the back corner farther from the wall's middle
+ * (pisos-pared.ts wallBack); between the rest of its back and the round wall, a ledge of stone 4 m a strip, a floor of the
+ * same area at its height, out to half a metre into the wall. `wall`: the side it is born from (n, s, e, w).
+ */
+export function wallLedges(r: Rect, y: number, wall: "n" | "s" | "e" | "w"): Rect[] {
+  const R = Math.sqrt(Math.max(0, NAVE.r * NAVE.r - (y - NAVE.waistY) ** 2));
+  const ns = wall === "n" || wall === "s";
+  const a0 = ns ? r.x0 - HOLLOW.x : r.z0 - HOLLOW.z;
+  const a1 = ns ? r.x1 - HOLLOW.x : r.z1 - HOLLOW.z;
+  const back = wall === "n" ? r.z1 - HOLLOW.z : wall === "s" ? HOLLOW.z - r.z0 : wall === "e" ? r.x1 - HOLLOW.x : HOLLOW.x - r.x0;
+  const out: Rect[] = [];
+  const n = Math.max(1, Math.ceil((a1 - a0) / 4));
+  for (let i = 0; i < n; i++) {
+    const u0 = a0 + ((a1 - a0) * i) / n;
+    const u1 = a0 + ((a1 - a0) * (i + 1)) / n;
+    const near = u0 <= 0 && u1 >= 0 ? 0 : Math.min(Math.abs(u0), Math.abs(u1));
+    const reach = Math.sqrt(Math.max(0, R * R - near * near)) + 0.5;
+    if (reach - back < 0.6) continue;
+    const [p0, p1] = [back, reach];
+    if (wall === "n") out.push({ x0: HOLLOW.x + u0, x1: HOLLOW.x + u1, z0: HOLLOW.z + p0, z1: HOLLOW.z + p1 });
+    else if (wall === "s") out.push({ x0: HOLLOW.x + u0, x1: HOLLOW.x + u1, z0: HOLLOW.z - p1, z1: HOLLOW.z - p0 });
+    else if (wall === "e") out.push({ x0: HOLLOW.x + p0, x1: HOLLOW.x + p1, z0: HOLLOW.z + u0, z1: HOLLOW.z + u1 });
+    else out.push({ x0: HOLLOW.x - p1, x1: HOLLOW.x - p0, z0: HOLLOW.z + u0, z1: HOLLOW.z + u1 });
+  }
+  return out;
+}
 
 /** The tree-buildings of the hall: sanctuary 1's as they are (at their places round the middle) and the training ones. */
 export function naveTowers(): TowerSpec[] {
@@ -489,20 +605,11 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   const ih = N.half - 0.5;
   // The lake: the rhombus' whole lower half, clear (D17, D23: lakeWaters).
   for (const w of lakeWaters()) b.water(w);
-  // The south wall is open where the gates' tunnels come through it (from the lake up to their roof).
+  // The sphere's wall near the lake, held by a ring of solids (sphereRing), open where the gates' tunnels come through it;
+  // over it, the roof (ceilingAt).
   const T = GATE_TUNNEL.value;
   const tunnelTop = GATE_H_M + T.clear;
-  const openings = gates().map((g) => gateAlongWall(g.x)).sort((a, c) => a - c);
-  let from = -N.half - 4;
-  for (const ix of openings) {
-    b.solid({ x0: H.x + from, x1: ix - GATE_HALF_M, z0: H.z - N.half - 4, z1: H.z - N.half, y0: H.floorY - 1, y1: N.apexY });
-    b.solid({ x0: ix - GATE_HALF_M, x1: ix + GATE_HALF_M, z0: H.z - N.half - 4, z1: H.z - N.half, y0: H.floorY - 1, y1: -0.02 });
-    b.solid({ x0: ix - GATE_HALF_M, x1: ix + GATE_HALF_M, z0: H.z - N.half - 4, z1: H.z - N.half, y0: tunnelTop, y1: N.apexY });
-    from = ix + GATE_HALF_M - H.x;
-  }
-  b.solid({ x0: H.x + from, x1: H.x + N.half + 4, z0: H.z - N.half - 4, z1: H.z - N.half, y0: H.floorY - 1, y1: N.apexY });
-  for (const [x0, x1, z0, z1] of [[-N.half - 4, N.half + 4, N.half, N.half + 4], [-N.half - 4, -N.half, -N.half, N.half], [N.half, N.half + 4, -N.half, N.half]] as const)
-    b.solid({ x0: H.x + x0, x1: H.x + x1, z0: H.z + z0, z1: H.z + z1, y0: H.floorY - 1, y1: N.apexY });
+  for (const q of sphereRing()) b.solid(q);
 
   // ── The tree-buildings: sanctuary 1's as they are, with their floors born from the walls (data/pisos-pared.ts), and
   // the training ones. Every tree is a colossal column up to the roof (Berón 2026-11-28: «los edificios vuelven a
@@ -510,7 +617,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   const specs = naveTowers();
   // Each is a colossal cedar (data/arboles-colosales.ts): a tree, not a building (FloorPlacer.bare).
   const grown = new Map(colossalTrees().map((c) => [c.id, c]));
-  const TL = buildTowers(specs, k, undefined, { sky: N.skyY, placer: { ...wallPlacer(H.x, H.z, k), bare: (t) => grown.get(t.id) } });
+  const TL = buildTowers(specs, k, undefined, { sky: N.skyY, roof: ceilingAt, placer: { ...wallPlacer(H.x, H.z, k), bare: (t) => grown.get(t.id) } });
   // The cría floor becomes the giant insects' breeding floor (data/criadero.ts): the same plan, its pieces swapped.
   const crInst = TL.instances as Instance[];
   crInst.forEach((it, i) => {
@@ -529,22 +636,41 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   }
   for (const w of TL.world.waters) b.water(w);
   for (const s of TL.world.solids) b.solid(s);
+  // The ledges between the floors born from the wall and the round wall (D36: wallLedges).
+  const ledges = (area: string, y: number, r: Rect) => {
+    const cx = (r.x0 + r.x1) / 2 - H.x;
+    const cz = (r.z0 + r.z1) / 2 - H.z;
+    const wall = Math.abs(cz) >= Math.abs(cx) ? (cz > 0 ? "n" : "s") : cx > 0 ? "e" : "w";
+    const far = wall === "n" ? r.z1 - H.z : wall === "s" ? H.z - r.z0 : wall === "e" ? r.x1 - H.x : H.x - r.x0;
+    if (sphereAt(y) - far > 12) return;
+    wallLedges(r, y, wall).forEach((q, i) => {
+      b.floor(area, y, q, `${area}:repisa-${Math.round(y)}-${Math.round(q.x0)}-${Math.round(q.z0)}-${i}`);
+      b.block("repisa-roca", { ...q, y0: y - 1.6, y1: y - 0.26 }, false);
+    });
+  };
+  for (const f of TL.world.floors) if (!f.area.endsWith(":tronco") && !f.area.startsWith("base:") && !f.area.startsWith("raiz:")) ledges(f.area, f.y, f);
   const towerLabel = new Map(TL.towers.map((t) => [t.id, t.building]));
 
   // ── The special floor of the training on the north wall: its platform of steel made of its rooms (SPECIAL_FLOOR) ──
   const SF = SPECIAL_FLOOR;
   const sfPlan = specialFloorPlan(SF, size);
-  const sfRect = { x0: H.x + sfPlan.rect.x0, x1: H.x + sfPlan.rect.x1, z0: H.z + sfPlan.rect.z0, z1: H.z + sfPlan.rect.z1 };
-  const sfRooms = sfPlan.rooms.map((r) => ({ ...r, x: H.x + r.x, z: H.z + r.z, rect: { x0: H.x + r.rect.x0, x1: H.x + r.rect.x1, z0: H.z + r.rect.z0, z1: H.z + r.rect.z1 } }));
+  const shift = (r: Rect): Rect => ({ x0: H.x + r.x0, x1: H.x + r.x1, z0: H.z + r.z0, z1: H.z + r.z1 });
+  const sfRect = shift(sfPlan.rect);
+  const sfPieces = sfPlan.pieces.map(shift);
+  const sfRooms = sfPlan.rooms.map((r) => ({ ...r, x: H.x + r.x, z: H.z + r.z, rect: shift(r.rect) }));
   for (const r of sfRooms) buildRoom(r.id, { x: r.x, y: SF.y, z: r.z });
-  for (const q of subtractAll(sfRect, sfRooms.map((r) => r.rect))) {
-    b.floor(SF.id, SF.y, q);
-    b.block("plataforma-especial", { ...q, y0: SF.y - 0.5, y1: SF.y - 0.02 }, false);
+  for (const piece of sfPieces) {
+    for (const q of subtractAll(piece, sfRooms.map((r) => r.rect))) {
+      b.floor(SF.id, SF.y, q);
+      b.block("plataforma-especial", { ...q, y0: SF.y - 0.5, y1: SF.y - 0.02 }, false);
+    }
+    // Its brackets from the wall under the platform (a steel cantilever every 24 m, ours), drawn only.
+    for (let x = piece.x0 + 6; x < piece.x1 - 2; x += 24) b.block("mensula", { x0: x - 0.4, x1: x + 0.4, z0: piece.z0 + 4, z1: piece.z1, y0: SF.y - 3.2, y1: SF.y - 0.5 }, false);
   }
-  // Its brackets from the wall under the platform (a steel cantilever every 24 m, ours), drawn only.
-  for (let x = sfRect.x0 + 6; x < sfRect.x1 - 2; x += 24) b.block("mensula", { x0: x - 0.4, x1: x + 0.4, z0: sfRect.z0 + 4, z1: sfRect.z1, y0: SF.y - 3.2, y1: SF.y - 0.5 }, false);
+  for (const piece of sfPieces) ledges(SF.id, SF.y, piece);
   // Its carpet station: an appendix out of its front edge, in front of its first column.
-  const sfLand = { x0: sfRooms[0]!.x - STATION_PAD.x / 2 - 0.4, x1: sfRooms[0]!.x + STATION_PAD.x / 2 + 0.4, z0: sfRect.z0 - STATION_PAD.z - 0.6, z1: sfRect.z0 };
+  const sfFront = sfPieces[0]!.z0;
+  const sfLand = { x0: sfRooms[0]!.x - STATION_PAD.x / 2 - 0.4, x1: sfRooms[0]!.x + STATION_PAD.x / 2 + 0.4, z0: sfFront - STATION_PAD.z - 0.6, z1: sfFront };
   b.floor(SF.id, SF.y, sfLand, `${SF.id}-rellano-alfombras`);
   const sfPad = { x: (sfLand.x0 + sfLand.x1) / 2, z: (sfLand.z0 + sfLand.z1) / 2 };
   const sfBuilding = towerLabel.get(SF.tower) ?? SF.tower;
@@ -709,7 +835,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     // Inside: the tunnel through the mountain, from the leaf (its south end) north to the hall's south wall (its place
     // along the wall as on the face), and the dock on the lake with its carpet station.
     const ix = gateAlongWall(g.x);
-    const wall = H.z - N.half;
+    const wall = gateWallZ(ix);
     const t0 = wall - T.length;
     const tArea = `${area}:tunel`;
     b.floor(tArea, 0, { x0: ix - half, x1: ix + half, z0: t0, z1: wall });
@@ -749,7 +875,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // Berón 2026-12-09: «no recuerdo haber pedido que den clases en una tarima de la isla; se supone que ya tenemos un piso
   // de clase»): its lookout is the south tunnel's edge ──
   const south = gateList.find((g) => g.id === "sur") ?? gateList[0]!;
-  const pupa = buildPupa(b, { x: south.in.x, y: 0, z: H.z - N.half + LIP_M / 2, from: `entrenamiento:compuerta-${south.id}:tunel:estacion` });
+  const pupa = buildPupa(b, { x: south.in.x, y: 0, z: gateWallZ(south.in.x) + LIP_M / 2, from: `entrenamiento:compuerta-${south.id}:tunel:estacion` });
 
   // ── The stations of the gates: their lanes, found from what was built ──
   const g = new Grid(obstaclesOf({ floors: b.floors, waters: b.waters.filter(flownOver), solids: b.solids }));
@@ -770,8 +896,8 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   const towers: CarpetTower[] = [...TL.towers.map((t) => ({ id: t.id, x: t.x, z: t.z, rootHeight: t.rootHeight, ...(t.column !== undefined ? { column: t.column } : {}) })), ...own.filter((s) => !s.floor).map((s) => ({ id: s.tower, x: s.x, z: s.z, rootHeight: s.y }))];
 
   const firstDock = gateList[0]!.in.point;
-  b.area({ id: "entrenamiento:lago", island: "entrenamiento", label: "Lago de la nave", desc: `La mitad de abajo del rombo, toda de agua transparente (el santuario se sostiene solo): bajo la superficie se ven sus muros y sus caras de espacio hasta la punta de abajo, ${Math.round(-N.nadirY)} m más honda, con Sagitario A*; la luz viene de todas partes, sin sombras`, reality: "ficcion", centre: { x: H.x, y: N.nadirY / 2, z: H.z }, half: { x: ih, y: -N.nadirY / 2, z: ih }, point: firstDock });
-  b.area({ id: "entrenamiento:montana", island: "entrenamiento", label: "Nave de la montaña", desc: `La nave dentro de la montaña, un rombo (${Math.round(2 * N.half)} m de lado y ${Math.round(N.apexY - N.nadirY)} m de punta a punta): arriba, el Sol en su punta; abajo, bajo el agua clara, Sagitario A* en la otra; los pisos del santuario 1 tal cual y el piso especial del entrenamiento, nacidos de sus muros; los árboles colosales; y en el centro, sobre el lago, el panal de la abeja`, reality: "ficcion", centre: { x: H.x, y: (N.apexY + N.nadirY) / 2, z: H.z }, half: { x: ih, y: (N.apexY - N.nadirY) / 2, z: ih }, point: firstDock });
+  b.area({ id: "entrenamiento:lago", island: "entrenamiento", label: "Lago de la nave", desc: `La mitad de abajo de la esfera, toda de agua transparente (el santuario se sostiene solo): bajo la superficie se ve su pared de espacio hasta su fondo, ${Math.round(-N.nadirY)} m más hondo, con el Sol y los planetas; la luz viene de todas partes, sin sombras`, reality: "ficcion", centre: { x: H.x, y: N.nadirY / 2, z: H.z }, half: { x: ih, y: -N.nadirY / 2, z: ih }, point: firstDock });
+  b.area({ id: "entrenamiento:montana", island: "entrenamiento", label: "Nave de la montaña", desc: `La nave dentro de la montaña, una esfera de ${Math.round(2 * N.r)} m de diámetro con el lago en su ecuador: arriba, Sagitario A* con la Vía Láctea; abajo, bajo el agua clara, el Sol y los planetas; los pisos del santuario 1 tal cual y el piso especial del entrenamiento, nacidos de su pared; los árboles colosales; y en el centro, sobre el lago, el panal de la abeja`, reality: "ficcion", centre: { x: H.x, y: (N.apexY + N.nadirY) / 2, z: H.z }, half: { x: ih, y: (N.apexY - N.nadirY) / 2, z: ih }, point: firstDock });
 
   // ── The campus's helipad: outside, on the apron of the south gate ──
   const sur = gates()[0]!;

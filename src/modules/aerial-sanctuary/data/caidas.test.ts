@@ -3,7 +3,7 @@ import { buildLayout } from "./layout";
 import { FreeWalk } from "../application/free-walk";
 import { blocked, type Body } from "../domain/walk";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
-import { HOLLOW, NAVE, dropLimit, hollowPlan, ISLAND_DROP_M } from "./montana";
+import { HOLLOW, dropLimit, hollowPlan, ISLAND_DROP_M } from "./montana";
 
 /**
  * Off every floor of the hall's tree-buildings (edificios-y-pisos.md E13; Berón 2026-11-26: «los pisos no deben tener
@@ -42,9 +42,11 @@ describe("se puede tirar desde los pisos de los edificios-árbol de la nave (E13
         for (const yaw of [0, Math.PI / 2, Math.PI, -Math.PI / 2]) {
           const fx = Math.round(-Math.sin(yaw));
           const fz = Math.round(-Math.cos(yaw));
-          // Not the side the wall holds it by (its floors are born from the hall's walls, data/pisos-pared.ts).
-          const edge = fx > 0 ? r.x1 - (HOLLOW.x + NAVE.half) : fx < 0 ? HOLLOW.x - NAVE.half - r.x0 : fz > 0 ? r.z1 - (HOLLOW.z + NAVE.half) : HOLLOW.z - NAVE.half - r.z0;
-          if (Math.abs(edge) < 1) continue;
+          // Not the side the wall holds it by (its floors are born from the sphere's wall, data/pisos-pared.ts; D36).
+          const dx = cx - HOLLOW.x;
+          const dz = cz - HOLLOW.z;
+          const toWall = Math.abs(dz) >= Math.abs(dx) ? { x: 0, z: Math.sign(dz) } : { x: Math.sign(dx), z: 0 };
+          if (fx === toWall.x && fz === toWall.z) continue;
           const pts: [number, number][] = [];
           for (let k = 1; k <= 9; k++) {
             const u = k / 10;

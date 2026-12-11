@@ -4,10 +4,11 @@
 
 Todo esto es **ficción** (los humanos del santuario 3 vuelan). Desde T48 (D40) **volar es un vuelo sencillo**, sin cambio
 de gravedad: el hechizo «Volar» del grimorio despega; en el aire el joystick «Moverse» la lleva, **A mantenido sube, X
-mantenido baja**, ZR «Posarse» la baja hasta tocar; se posa al tocar un suelo, lo alto de algo o el agua. Todo el detalle
-(mando, despegue, posarse, por qué A/X): [grimorio.md](grimorio.md) §Volar. Código: `aerial-sanctuary/domain/vuelo-libre.ts`
+mantenido baja**. Desde T54 (D49) es un **hechizo de estado**: sigue activo hasta que se pulsa otra vez en el grimorio;
+tocar el suelo no la posa (vuela a ras) y bajo el agua sigue volando; ZR «Al suelo» la deja andar o nadar con el vuelo
+activo (A «Subir» la vuelve a subir). Todo el detalle (mando, despegue, posarse, por qué A/X): [grimorio.md](grimorio.md) §Volar. Código: `aerial-sanctuary/domain/vuelo-libre.ts`
 (`VueloLibre`, `VUELO`, `FLY_GEARS`; pruebas en `vuelo-libre.test.ts`), `magia/domain/vuelo.ts` (`alLanzarVolar`,
-`MANDO_VUELO`), y en las escenas `vuelo`, `frameFly`, `endFlight`, `refreshPad` (3) / `refreshFlyPad` (1). Igual en los
+`alPulsarVolar`, `MANDO_VUELO`, `MANDO_POSADA`), y en las escenas `vuelo`, `frameFly`, `endFlight`, `refreshPad` (3) / `refreshFlyPad` (1). Igual en los
 santuarios 1 y 3.
 
 ## Quitado (T48, D40): el control gravitatorio
@@ -31,8 +32,8 @@ helicóptero son transporte. Ningún recorrido PX lo usaba; PX-52 prueba el vuel
 
 | Estado | Cómo se entra | Qué hace el joystick y el mando |
 | --- | --- | --- |
-| **En el suelo o nadando** | Sin volar, o al posarse | Andar, correr, saltar, trepar y nadar como siempre (`free-walk.ts`): A «Saltar», X «Trepar», ZR libre |
-| **Vuelo** | El hechizo «Volar» del grimorio (sube sola ~2 m; del agua, sale de ella primero) | El joystick la lleva en horizontal hacia donde mira la cámara; **A (mantener) sube, X (mantener) baja**; **B «Acelerar»** multiplica la marcha por ~2,2; **L y R** la marcha (x1, x3, x6, x9); **ZR «Posarse»** (o «Volar» otra vez) baja recta hasta tocar. Se posa en el primer suelo, terreno, tapa de algo o agua que toca; las paredes y el techo la paran |
+| **En el suelo o nadando** | Sin volar, o al posarse con ZR | Andar, correr, saltar, trepar y nadar como siempre (`free-walk.ts`): A «Saltar» (con el vuelo activo, **A «Subir»** la vuelve a subir), X «Trepar», ZR libre |
+| **Vuelo** | El hechizo «Volar» del grimorio (sube sola ~2 m; del agua, sale de ella primero), o A «Subir» con el hechizo activo | El joystick la lleva en horizontal hacia donde mira la cámara; **A (mantener) sube, X (mantener) baja**; **B «Acelerar»** multiplica la marcha por ~2,2; **L y R** la marcha (x1, x3, x6, x9); **ZR «Al suelo»** baja recta hasta tocar y la deja andando o nadando con el hechizo activo; «Volar» otra vez lo cancela (baja hasta tocar). Tocar un suelo, el terreno o la tapa de algo no la posa (vuela a ras); en el agua sigue volando, a la mitad de velocidad; las paredes y el techo la paran |
 
 Velocidades (ficción, razonables): en marcha x1, 8 m/s en horizontal (un ciclista rápido), 5 m/s subiendo o bajando (un
 ascensor rápido), aceleración 3 m/s² (≈ 0,3 g; un ascensor arranca a 1–1,5). `VUELO` en el dominio.
@@ -95,12 +96,15 @@ mantenerse en el agua.
 - **El mismo mundo de caminar**: las colisiones usan el `WalkIndex` de siempre (`worldAt`). Cada sólido es una caja, cada
   suelo una losa fina (se puede volar por debajo); el terreno de la montaña (`grounds`) y **el techo de la nave**
   (`ceilingAt`, un campo de alturas que no se cruza) son campos de alturas (`mundoVuelo`).
-- **Posarse**: lo que toca con la cara hacia arriba (normal con y > 0,7) la posa: un suelo o el terreno, a andar; la tapa
-  de un sólido, también, y esa tapa pasa a ser un suelo (`walk.climbed`, como lo que se trepa). El agua: a nadar.
+- **Posarse** (solo con `VueloInput.posar`: ZR «Al suelo» o el hechizo cancelado, T54): lo que toca con la cara hacia
+  arriba (normal con y > 0,7) la posa: un suelo o el terreno, a andar; la tapa de un sólido, también, y esa tapa pasa a ser
+  un suelo (`walk.climbed`, como lo que se trepa). El agua: a nadar. **Sin posar**, lo que mira arriba la sostiene: sus
+  pies suben a ello si se hundían en el radio de su cuerpo (`sobre`) y se desliza como contra una pared; en el agua sigue
+  volando (`enAgua`, ×`aguaX`) sin cruzar su fondo.
 - **Paredes y techo**: le quitan la parte de la velocidad que va contra ellos (se desliza), y lo que queda del cuadro va a
   la velocidad nueva (el cuadro se cuenta en tiempo, no en metros).
 - **Un viaje la posa**: una ruta, un ascensor, una alfombra o algo que la mueve lejos (teletransporte, compuerta,
-  partida) acaba el vuelo (`endFlight`).
+  partida) acaba el vuelo (`endFlight`); el hechizo sigue activo (A «Subir» la vuelve a subir).
 - Idea de partida (2026-11-28) tomada de Cold Sanctuary, `Assets/Scripts/Avatar/SurfaceWalker.cs` («gravedad relativa a la
   normal de la superficie»); de ella queda solo su modo de vuelo con subir y bajar.
 

@@ -14,7 +14,7 @@ const CS = "Cold Sanctuary, docs/sistemas/capabilities-and-embodiment.md (Grimoi
 export const TALLA: Hechizo = {
   id: "talla",
   nombre: "Talla",
-  efecto: "cambia de tamaño: encoge a la talla humana para entrar en un área humana y recupera el suyo al salir",
+  efecto: "cambia de tamaño: los insectos encogen a la talla humana para entrar en un área humana; tú creces a la de los insectos medianos donde cabes",
   coste: 0.25,
   enfriamientoS: 8,
   duracionS: 1.5,
@@ -22,6 +22,8 @@ export const TALLA: Hechizo = {
   realidad: "ficcion",
   inspiracion: `${CS}; T21: los encargados del santuario 3 encogen para entrar en sus puestos`,
   mundo: { tipo: "talla" },
+  // T54 (D49): de estado, sin límite de tiempo: crece al lanzarlo y vuelve a su tamaño al pulsarlo otra vez.
+  estado: true,
   // Crecida aguanta mejor: los golpes apenas le hacen daño.
   duelo: "escudo",
 };
@@ -35,7 +37,7 @@ export const TALLA: Hechizo = {
 export const VOLAR: Hechizo = {
   id: "volar",
   nombre: "Volar",
-  efecto: "despegas y vuelas: el joystick te lleva, A sube y X baja (mantener), ZR o tocar el suelo te posa; lánzalo otra vez para bajar",
+  efecto: "despegas y vuelas hasta que lo canceles: el joystick te lleva, A sube y X baja (mantener); tocar el suelo o el agua no te posa (bajo el agua sigues volando); ZR «Al suelo» te baja a andar y A te vuelve a subir; púlsalo otra vez para cancelarlo",
   coste: 0.15,
   enfriamientoS: 2,
   duracionS: 1,
@@ -43,30 +45,38 @@ export const VOLAR: Hechizo = {
   realidad: "ficcion",
   inspiracion: `${CS}; capabilities-and-embodiment.md: «moverse = piernas o levitación»; los humanos del santuario 3 vuelan (Berón 2026-11-28); sin cambio de gravedad (D40, 2026-12-10)`,
   mundo: { tipo: "volar" },
+  // T54 (D49: «no deja de volar ni aunque toque suelo ni aunque esté bajo el agua… hacer clic de nuevo sobre el hechizo
+  // para cancelarlo»): de estado, sin límite de tiempo.
+  estado: true,
   // Alzar el vuelo aparta del golpe.
   duelo: "esquiva",
 };
 
 /**
  * T44: el hechizo de forma humana (D7, Berón 2026-12-08: los insectos gigantes «tienen forma humana por un hechizo que
- * desactivan al salir de la montaña»): dentro de la montaña son insecto-humanos; fuera, insectos. La abeja colosal, que
- * nace hechicera de nivel 3 (D34), lo usa para hacerse pequeña y entrar en las clases y los pisos. Sin efecto en quien ya
- * es humana: solo se ve.
+ * desactivan al salir de la montaña»); T54 (2026-12-10, D49: «es un cambio a cualquier forma, no solo la humana; al
+ * hacerle clic debería servir como un selector, mostrando las formas posibles»): el **Cambio de forma**, de estado. Su
+ * valor es la forma tomada (domain/formas.ts, data/formas.ts: la humana y los 17 insectos de la nave); volver a la
+ * natural lo cancela. Cada forma conserva rasgos de quien la toma (fauna/data/morfologia/rasgos-forma.ts). Los maestros
+ * y la abeja lo usan para entrar en los pisos en forma humana y salir con la de su especie.
  */
-export const FORMA_HUMANA: Hechizo = {
-  id: "forma-humana",
-  nombre: "Forma humana",
-  efecto: "un insecto gigante toma la forma humana (erguida, con brazos y manos) para vivir y entrar en los pisos de la montaña; fuera la deshace",
+export const CAMBIO_DE_FORMA: Hechizo = {
+  id: "cambio-de-forma",
+  nombre: "Cambio de forma",
+  efecto: "tomas otra forma (la humana o la de un insecto de la nave) y conservas rasgos tuyos; elige en el selector, y tu forma natural para volver",
   coste: 0.2,
   enfriamientoS: 6,
   duracionS: 1.5,
   santuario: 3,
   realidad: "ficcion",
-  inspiracion: `${CS}; D7 de Berón (2026-12-08): los maestros toman forma humana dentro de la montaña; D34 (2026-12-09): la abeja se transforma en su forma humana pequeña`,
+  inspiracion: `${CS}; D7 de Berón (2026-12-08): los maestros toman forma humana dentro de la montaña; D34 (2026-12-09): la abeja se transforma en su forma humana; D49 (2026-12-10): un cambio a cualquier forma, conservando rasgos`,
   mundo: { tipo: "forma" },
+  estado: true,
   // Cambiar de forma despista al otro.
   duelo: "esquiva",
 };
+/** T44: el nombre de antes (los maestros y la abeja lo usan para tomar la forma humana y deshacerla, D7). */
+export const FORMA_HUMANA = CAMBIO_DE_FORMA;
 
 // T31: lo que hace cada uno (domain/efectos.ts). Los segundos y los multiplicadores, nuestros.
 const revelar = (que: "personas" | "animales" | "seres", radioM: number, segundos = 15): EfectoMundo => ({ tipo: "revelar", que, radioM, segundos });
@@ -159,18 +169,18 @@ export const HECHIZOS_ELEMENTALES: readonly Hechizo[] = ELEMENTOS.map((e) => ({
 }));
 
 /**
- * Todos los hechizos del juego: la talla, volar y la forma humana primero, luego los de los insectos, los de los poderosos del santuario 1
+ * Todos los hechizos del juego: la talla, volar y el cambio de forma primero, luego los de los insectos, los de los poderosos del santuario 1
  * y los elementales. Es el grimorio magnate (D35): un hechizo nuevo se añade aquí y entra solo en él
  * (hechizos.test.ts comprueba que ninguno queda fuera).
  */
-export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, FORMA_HUMANA, ...HECHIZOS_INSECTOS, ...HECHIZOS_PODEROSOS_S1, ...HECHIZOS_ELEMENTALES];
+export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, CAMBIO_DE_FORMA, ...HECHIZOS_INSECTOS, ...HECHIZOS_PODEROSOS_S1, ...HECHIZOS_ELEMENTALES];
 
 /**
  * D35: lo que hace el grimorio magnate, en palabras (corto en la portada; entero en los ajustes generales). Cold
  * Sanctuary: la Magnate «conoce todos los hechizos» (docs/sistemas/jornada-y-rotacion.md).
  */
 export const MAGNATE_CORTO = `Como la Magnate: tu grimorio tiene los ${HECHIZOS.length} hechizos que existen, volar incluido, en todos los santuarios y en el espacio`;
-export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen (la talla, volar, la forma humana, los de los insectos, los de los poderosos y los elementales), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía y enfriamiento`;
+export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen (la talla, volar, el cambio de forma, los de los insectos, los de los poderosos y los elementales), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía y enfriamiento`;
 
 /** El hechizo que enseña un ser (el de un insecto encargado). */
 export const hechizoQueEnsena = (quien: string): Hechizo | undefined => HECHIZOS.find((h) => h.ensena === quien);

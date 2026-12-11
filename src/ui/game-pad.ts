@@ -1,7 +1,10 @@
-import { ActionPad, type ActionPadButton, type PadKey } from "./action-pad";
+import { ActionPad, swallowGhostClick, type ActionPadButton, type PadKey } from "./action-pad";
 import { RootMenu, type Interaction } from "./root-menu";
 import { ICON } from "./icons";
-import { spellIcon } from "./spell-icons";
+import { SpellPad, STICK_ICON } from "./spell-pad";
+import type { PadGrimorio } from "./spell-pad-model";
+
+export type { PadGrimorio, PadHechizo, PadOpcion } from "./spell-pad-model";
 
 /** A level's own button (Correr, Saltar, Trepar): what it does when pressed (a toggle or a hold also when let go). */
 export interface PadMove extends ActionPadButton {
@@ -30,30 +33,14 @@ export interface PadSetup {
   readonly moves?: readonly PadMove[];
   /** True while something is on top of the level (a challenge): only the zoom answers. */
   paused?(): boolean;
-  /** The grimorio (T23): with it, the switch between the sticks shows and swaps the right-hand buttons for spells. */
+  /**
+   * The grimorio (T23): with it, the switch between the sticks shows; a tap goes to the spells mode (T55, D50: the sticks
+   * hide and the spells fill the pad's area, ui/spell-pad.ts) and another comes back.
+   */
   readonly grimorio?: PadGrimorio;
 }
 
-/**
- * What the pad needs of a level's grimorio (magia/domain/grimorio.ts): the spells she knows, each one's cooldown, the
- * magic energy left, and casting one.
- */
-export interface PadGrimorio {
-  conocidos(): readonly { readonly id: string; readonly nombre: string; readonly efecto: string }[];
-  /** What is left of its cooldown (1 just cast, 0 ready), the seconds, and whether it can be cast now. */
-  estado(id: string): { readonly fraccion: number; readonly falta: number; readonly listo: boolean };
-  energia(): number;
-  lanzar(id: string): void;
-  /** Opened or closed (the level may say so). */
-  abierto?(on: boolean): void;
-}
-
-/**
- * The spells' slots on the right-hand buttons (the inner ring first, then the shoulders) and their keys (1–8). With
- * more than eight, ◀ ▶ on the left D-pad turn the page.
- */
-export const SPELL_SLOTS = ["A", "X", "Y", "B", "R", "L", "ZR", "ZL"] as const;
-/** The grimorio's switch key (H, «hechizos»). */
+/** The switch's key (H, «hechizos»). */
 export const GRIMORIO_KEY = "KeyH";
 
 /** The general buttons' jobs and keys, the same in every level. */
@@ -108,21 +95,30 @@ function buttons(s: PadSetup): ActionPadButton[] {
   return out;
 }
 
-// --- The grimorio (T23; Berón 2026-12-07 17:53) ------------------------------------------------------------------------
+// --- The grimorio (T23; Berón 2026-12-07 17:53) and the spells mode (T55, D50) ---------------------------------------
+/**
+ * Berón (2026-12-10 19:03): «es muy importante mostrar directamente la mayoría de hechizos… quizás incluso se pueden
+ * ocultar los joysticks y pasar a llenar de botones el área de los mandos». The switch between the sticks (H) changes
+ * between two modes: «Mover» (the sticks and the Switch's buttons, as always) and «Hechizos» (the sticks and their rings
+ * hide, the spells fill the pad's area with their filters and selectors: ui/spell-pad.ts). `body.in-grimorio` while in
+ * the spells mode.
+ */
 let grimOpen = false;
-let grimPage = 0;
 let grimTimer: number | undefined;
+let spells: SpellPad | undefined;
 
-/** The switch between the sticks: shown when the level has a grimorio; lit while it is open. */
+/** The switch between the sticks: shown when the level has a grimorio; lit while in the spells mode. */
 function syncToggle(): void {
   if (!pad) return;
   const g = current?.grimorio;
   pad.toggle(
     g
       ? {
-          label: grimOpen ? "Mando" : "Grimorio",
-          aria: grimOpen ? "Cerrar el grimorio: vuelven los botones del mando" : `Abrir el grimorio: los botones de la derecha pasan a ser tus hechizos (${g.conocidos().length})`,
-          icon: ICON.grimorio,
+          label: grimOpen ? "Mover" : "Hechizos",
+          aria: grimOpen
+            ? "Volver a mover: vuelven los joysticks y los botones del mando"
+            : `Hechizos: se ocultan los joysticks y el área del mando se llena con tus hechizos (${g.conocidos().length})`,
+          icon: grimOpen ? STICK_ICON : ICON.grimorio,
           key: GRIMORIO_KEY,
           on: grimOpen,
           energy: g.energia(),
@@ -132,62 +128,30 @@ function syncToggle(): void {
   );
 }
 
-/** The spells of the page on the right-hand buttons (and ◀ ▶ to turn it when there are more than eight). */
-function layGrimorio(): void {
-  const g = current?.grimorio;
-  if (!pad || !g || !grimOpen) return;
-  const all = g.conocidos();
-  const pages = Math.max(1, Math.ceil(all.length / SPELL_SLOTS.length));
-  grimPage = Math.min(grimPage, pages - 1);
-  const page = all.slice(grimPage * SPELL_SLOTS.length, (grimPage + 1) * SPELL_SLOTS.length);
-  const out: ActionPadButton[] = SPELL_SLOTS.map((letter, i) => {
-    const h = page[i];
-    if (!h) return { letter, label: "", blank: true, ...(i === 0 && !all.length ? { aria: "El grimorio está vacío: aún no conoces hechizos" } : {}) };
-    const short = h.nombre.split(" ")[0]!.length > 9 ? h.nombre.split(" ")[0]! : h.nombre.length > 11 ? h.nombre.split(" ")[0]! : h.nombre;
-    return { letter, label: short, aria: `Hechizo «${h.nombre}»: ${h.efecto}`, icon: spellIcon(h.id), key: `Digit${i + 1}` };
-  });
-  if (pages > 1) {
-    out.push({ letter: "left", label: "Página", aria: `Hechizos: página anterior (${grimPage + 1} de ${pages})`, key: "Comma" });
-    out.push({ letter: "right", label: "Página", aria: `Hechizos: página siguiente (${grimPage + 1} de ${pages})`, key: "Period" });
-  }
-  pad.overlay(out, (k) => {
-    if (k === "left" || k === "right") {
-      grimPage = (grimPage + (k === "left" ? pages - 1 : 1)) % pages;
-      return layGrimorio();
-    }
-    const h = page[SPELL_SLOTS.indexOf(k as (typeof SPELL_SLOTS)[number])];
-    if (h) g.lanzar(h.id);
-    tickGrimorio();
-  });
-  tickGrimorio();
-}
-
-/** Each spell's cooldown and the energy ring, a few times a second while it is open. */
+/** The cooldowns, the state spells and the energy ring, a few times a second while in the spells mode. */
 function tickGrimorio(): void {
-  const g = current?.grimorio;
-  if (!pad || !g || !grimOpen) return;
-  const all = g.conocidos();
-  const page = all.slice(grimPage * SPELL_SLOTS.length, (grimPage + 1) * SPELL_SLOTS.length);
-  page.forEach((h, i) => {
-    const e = g.estado(h.id);
-    pad!.cooldown(SPELL_SLOTS[i]!, e.fraccion, e.falta > 0.05 ? `${Math.ceil(e.falta)}` : "", e.listo);
-  });
+  if (!pad || !current?.grimorio || !grimOpen) return;
+  spells?.tick();
   syncToggle();
 }
 
-/** Open or close the grimorio: the right-hand buttons become the spells she knows, and come back. */
+/** To the spells mode or back to moving. */
 function setGrimorio(on: boolean): void {
   const g = current?.grimorio;
   if (on && !g) return;
   if (on === grimOpen) return;
   grimOpen = on;
   document.body.classList.toggle("in-grimorio", on);
+  pad?.el.classList.toggle("hechizos", on);
   if (grimTimer !== undefined) window.clearInterval(grimTimer);
   grimTimer = undefined;
-  if (on) {
-    layGrimorio();
-    grimTimer = window.setInterval(tickGrimorio, 150);
-  } else pad?.overlay(undefined);
+  if (on && pad && !spells) {
+    const p = pad;
+    spells = new SpellPad(p.el, (e) => swallowGhostClick(p.el, e));
+    p.adopt(spells.el);
+  }
+  spells?.open(on ? g : undefined);
+  if (on) grimTimer = window.setInterval(tickGrimorio, 150);
   syncToggle();
   g?.abierto?.(on);
 }
@@ -238,20 +202,20 @@ export const GamePad = {
     RootMenu.syncAll();
   },
 
-  /** Open or close the grimorio (its switch, or the key H). */
+  /** To the spells mode or back to moving (its switch, or the key H). */
   grimorio(on: boolean): void {
     setGrimorio(on);
   },
 
-  /** Is the grimorio open now? */
+  /** Is the spells mode on now? */
   get grimorioOpen(): boolean {
     return grimOpen;
   },
 
-  /** The spells she knows changed (she learnt one): their buttons again. */
+  /** The spells she knows changed (she learnt one, a state spell went on or off): their buttons again. */
   refreshGrimorio(): void {
-    if (grimOpen) layGrimorio();
-    else syncToggle();
+    if (grimOpen) spells?.render();
+    syncToggle();
   },
 
   /** The pad, if a scene has it now. */

@@ -220,3 +220,26 @@ Medido con `tools/rendimiento-nave.mjs` (SwiftShader, pixelRatio 2), antes → d
 | piso-muro | 287 → 275 | 508 k → 495 k | 12,4 → 17,9 | 298 → 458 |
 
 (Los tiempos de SwiftShader varían mucho de una pasada a otra; las llamadas y los triángulos son los del móvil.)
+
+## T46 (2026-12-10): la esfera (D36)
+
+La nave pasa del rombo a una esfera de 1025 m ([montana-hueca.md](montana-hueca.md) «La esfera»): el cielo de muros y
+caras (~6 400 triángulos) y la mitad de abajo del rombo (~5 700) pasan a dos semiesferas de 32 × 96 (~6 100 cada una, una
+llamada cada una); los cedros, ~823 m de alto en vez de ~604, alargan sus bloques y sus ramas en proporción
+(`CEDRO.blocks`): los siete siguen por debajo de 67 000 triángulos y una llamada cada uno (`rendimiento-nave.test.ts`). Los
+pisos se apilan en el medio de cada lado: desde la vista «piso-muro» se ven muchos menos; desde el centro y desde las
+compuertas, mirando al norte, la pila del norte (el piso especial y Servicios) queda delante.
+
+Medido con `tools/rendimiento-nave.mjs` (SwiftShader, pixelRatio 2), las dos compilaciones seguidas, sin otra carga,
+antes → después:
+
+| Vista | Llamadas | Triángulos | GPU ms |
+| --- | --- | --- | --- |
+| centro | 71 → 246 | 274 k → 334 k | 380 → 262 |
+| borde-tunel | 238 → 278 | 353 k → 419 k | 418 → 313 |
+| arbol (su cedro, en su sitio nuevo) | 34 → 32 | 134 k → 141 k | — |
+| piso-muro | 275 → 106 | 495 k → 400 k | 437 → 282 |
+| **la peor vista** | **275 → 278** | **495 k → 419 k** | **437 → 313** |
+
+La peor vista queda igual en llamadas (dentro del presupuesto de 400) y mejor en triángulos y en GPU. `buildLayout`
+tarda ~1,3× lo de antes (el anillo de sólidos de la pared y los tramos de `floorWay` que miran las cosas).

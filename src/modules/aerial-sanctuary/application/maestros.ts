@@ -41,6 +41,8 @@ export interface P3 {
 export interface Perchas {
   readonly rama: P3;
   readonly cama: P3 & { readonly nido: boolean };
+  /** D56: sin árboles, dónde están (dicho tras «duerme» o «descansa»), en vez de su rama. */
+  readonly donde?: string;
 }
 
 /** La serie de yoga de la clase (s): el upa-yoga de cuello y hombros y las cuatro asanas (insecto-humano-tareas.ts). */
@@ -73,9 +75,10 @@ export function entrenoEn(e: number): { tarea: TareaId; tt: number } {
 
 /**
  * Las perchas de cada maestro, repartidas por los cedros (cada uno hacia su lado de la nave, por su orden): una rama
- * distinta; las sociales, un nido cada una (los más cerca del centro).
+ * distinta; las sociales, un nido cada una (los más cerca del centro). D56 (T57: sin árboles colosales por ahora): sin
+ * rama, cada uno el más cercano libre de los `sinArboles` (los rellanos de las esferas-piso; sin ellos, en el aire).
  */
-export function perchasDe(plan: MaestrosPlan): Map<string, Perchas> {
+export function perchasDe(plan: MaestrosPlan, sinArboles: readonly P3[] = []): Map<string, Perchas> {
   const out = new Map<string, Perchas>();
   const usadas = new Set<string>();
   const nidos = [...nestSites()];
@@ -93,9 +96,15 @@ export function perchasDe(plan: MaestrosPlan): Map<string, Perchas> {
         rama = { x: r.x, y: r.y, z: r.z };
       }
     }
-    rama ??= { x: hacia.x, y: 200, z: hacia.z };
+    if (!rama) {
+      const libres = sinArboles.filter((q) => !usadas.has(`${q.x},${q.z}`));
+      const q = libres.reduce<P3 | undefined>((a, b) => (!a || Math.hypot(b.x - hacia.x, b.z - hacia.z) < Math.hypot(a.x - hacia.x, a.z - hacia.z) ? b : a), undefined);
+      if (q) usadas.add(`${q.x},${q.z}`);
+      rama = q ? { x: q.x, y: q.y, z: q.z } : { x: hacia.x, y: 200, z: hacia.z };
+    }
     const nd = p.def.nido ? nidos.shift() : undefined;
-    out.set(p.def.id, { rama, cama: nd ? { x: nd.x, y: nd.y, z: nd.z, nido: true } : { ...rama, nido: false } });
+    const enRellano = sinArboles.some((q) => q.x === rama!.x && q.y === rama!.y && q.z === rama!.z);
+    out.set(p.def.id, { rama, cama: nd ? { x: nd.x, y: nd.y, z: nd.z, nido: true } : { ...rama, nido: false }, ...(enRellano ? { donde: "en el rellano de una esfera-piso (sin árboles colosales)" } : {}) });
   });
   return out;
 }
@@ -369,7 +378,7 @@ export class Maestros {
         const c = per.cama;
         // En el nido, acurrucado dentro, colgado bajo la horquilla.
         const at = c.nido ? { x: c.x, y: c.y - p.est * 0.55, z: c.z } : c;
-        return { key: `dormir|${c.x}|${c.z}`, at, yaw: 0, rama: true, label: `${de}: ${c.nido ? "duerme en un nido colgado bajo un brazo del cedro" : tr.label}`, tarea: fijo("dormir") };
+        return { key: `dormir|${c.x}|${c.z}`, at, yaw: 0, rama: true, label: `${de}: ${c.nido ? "duerme en un nido colgado bajo un brazo del cedro" : per.donde ? `duerme ${per.donde}` : tr.label}`, tarea: fijo("dormir") };
       }
       case "libre":
         if (this.fuera) return this.libre(p, day, de);
@@ -377,7 +386,7 @@ export class Maestros {
       case "descanso": {
         const r = per.rama;
         const at = { x: r.x, y: r.y - asiento(p.m, "descansar").y * p.escala, z: r.z };
-        return { key: `rama|${r.x}|${r.z}`, at, yaw: 0, rama: true, label: `${de}: ${tr.que === "libre" ? "descansa sentado en su rama" : tr.label}`, tarea: fijo("descansar") };
+        return { key: `rama|${r.x}|${r.z}`, at, yaw: 0, rama: true, label: `${de}: ${per.donde ? `descansa ${per.donde}` : tr.que === "libre" ? "descansa sentado en su rama" : tr.label}`, tarea: fijo("descansar") };
       }
       case "desayuno":
       case "comida":
@@ -387,7 +396,7 @@ export class Maestros {
         if (sit) return { key: `comedor|${tr.desde}`, at: sit.spot, yaw: sit.yaw, rama: false, sala: COMEDOR_NAVE.nombre, entrada: sit.entrada, ...(sit.via ? { via: sit.via } : {}), ...(sit.talla ? { talla: sit.talla } : {}), label: `${de}: ${tr.label}`, tarea: fijo("sentado-comer") };
         const r = per.rama;
         const at = { x: r.x, y: r.y - asiento(p.m).y * p.escala, z: r.z };
-        return { key: `come|${r.x}|${r.z}`, at, yaw: 0, rama: true, label: `${de}: come sentado en su rama (sin comedor)`, tarea: fijo("sentado-comer") };
+        return { key: `come|${r.x}|${r.z}`, at, yaw: 0, rama: true, label: `${de}: ${per.donde ? `come ${per.donde}` : "come sentado en su rama"} (sin comedor)`, tarea: fijo("sentado-comer") };
       }
       case "area":
       case "entrenar":

@@ -82,8 +82,8 @@ export const beeLifeShare = (minutes: number): number => BEE_LIFE.landed - 1 + N
 export const FLY_SHARE = BEE_LIFE.landed - 1;
 /** After emerging, what the cell shows. */
 export const BEE_AFTER: readonly BeeStage[] = [
-  { at: BEE_LIFE.out, day: BEE_LIFE.out * BEE_TOTAL_DAYS, phase: "adulta", label: "Sale volando de su panal y va a agarrarse al tronco de un árbol colosal" },
-  { at: BEE_LIFE.landed, day: BEE_LIFE.landed * BEE_TOTAL_DAYS, phase: "adulta", label: "La celda, vacía: la reina pondrá otro huevo dentro de una hora" },
+  { at: BEE_LIFE.out, day: BEE_LIFE.out * BEE_TOTAL_DAYS, phase: "adulta", label: "Sale volando del agujero negro y va a agarrarse a la pared de la nave (D55: sin panal ni árboles)" },
+  { at: BEE_LIFE.landed, day: BEE_LIFE.landed * BEE_TOTAL_DAYS, phase: "adulta", label: "La celda, vacía: dentro de una hora empieza otro huevo" },
 ];
 
 /** The worker's cell (adult lengths) and the egg. */

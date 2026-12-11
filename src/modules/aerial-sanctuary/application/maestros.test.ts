@@ -1,3 +1,4 @@
+import { ARBOLES_COLOSALES } from "../data/arboles-colosales";
 import { describe, expect, it, vi } from "vitest";
 import { Maestros, MAGIA_S, cadaCuantosFotogramas, perchasDe, yogaEn, SERIE_YOGA, type Fuera, type Hace, type SitioPuesto } from "./maestros";
 import { FORMA_HUMANA, MAESTROS, TALLA_PUESTO, maestrosPlan, libreDe, maestroDeLeccion } from "../data/maestros";
@@ -39,7 +40,22 @@ describe("sin escuela propia (D34, T43: sin tarima en el centro)", () => {
     expect("tarima" in plan).toBe(false);
   });
 
-  it("cada maestro tiene su rama en un árbol colosal; las sociales, su nido", () => {
+  it("D56 (sin árboles colosales): cada maestro descansa y duerme en un rellano distinto, el más cercano a su lado de la nave", () => {
+    const rellanos = Array.from({ length: 20 }, (_, i) => ({ x: 9000 + 600 * Math.cos(i * 0.3), y: 84 + (i % 2) * 160, z: 9000 + 600 * Math.sin(i * 0.3) }));
+    const q = perchasDe(plan, rellanos);
+    const usados = new Set<string>();
+    for (const m of MAESTROS) {
+      const r = q.get(m.id)!;
+      if (ARBOLES_COLOSALES.activos) continue;
+      expect(rellanos.some((s) => s.x === r.rama.x && s.y === r.rama.y && s.z === r.rama.z), m.id).toBe(true);
+      expect(r.cama.nido, m.id).toBe(false);
+      expect(r.donde, m.id).toMatch(/rellano/);
+      usados.add(`${r.rama.x},${r.rama.z}`);
+    }
+    if (!ARBOLES_COLOSALES.activos) expect(usados.size).toBe(MAESTROS.length);
+  });
+
+  it.runIf(ARBOLES_COLOSALES.activos)("cada maestro tiene su rama en un árbol colosal; las sociales, su nido", () => {
     const ramas = new Set<string>();
     for (const m of MAESTROS) {
       const q = perchas.get(m.id)!;

@@ -75,25 +75,26 @@ export type TramoAbeja = Tramo<TareaAbeja>;
  * HER JORNADA (D34: «cumple una jornada»; D1: a member like any other). The hours are ours (supuesto) on the members'
  * working day (domain/roster.ts, Cold Sanctuary's WorkRoster: tasks 9–11, 12–14 and 15–16, lunch 11–12) and the
  * maestros' class 16–18 (data/maestros.ts): at the posts and in the class, in her human form (1,85 m, D41), in the floors; the
- * rest as a bee and at her size: asleep on her comb (bees sleep at night on the comb, hanging along the vertical: Kaiser
- * 1988, J. Comp. Physiol. A 163; Klein et al. 2014, PLoS ONE 9: e102316), eating and resting clinging to her cedar's
- * trunk, on watch under the roof, carrying loads, dancing on the trunk.
+ * rest as a bee and at her size. D55, D56 (T57; Berón 2026-12-11: no comb, no colossal trees for now): asleep, eating,
+ * resting and dancing clinging head up to the hall's wall over the lake (bees sleep hanging along the vertical: Kaiser
+ * 1988, J. Comp. Physiol. A 163; Klein et al. 2014, PLoS ONE 9: e102316; they eat the nectar in their crop: Winston
+ * 1987), on watch under the roof, carrying loads. Before (T25–T52): asleep on her comb, eating on her cedar's root.
  */
 export const JORNADA_ABEJA: readonly TramoAbeja[] = [
-  { desde: 0, que: "dormir", label: "duerme agarrada a su panal de cera, en el centro de la nave" },
-  { desde: 6, que: "comer", label: "desayuna agarrada a la raíz de su cedro de la pared: lame la mielada de la corteza" },
+  { desde: 0, que: "dormir", label: "duerme agarrada a la pared de la nave, cabeza arriba, sobre el lago" },
+  { desde: 6, que: "comer", label: "desayuna agarrada a la pared de la nave: el néctar que guardó en su buche" },
   { desde: 7, que: "vigilar", label: "vigila la nave: vuela en círculos bajo el techo" },
-  { desde: 8, que: "bailar", label: "baila en la raíz de su cedro de la pared: dice a los maestros dónde hay flores" },
+  { desde: 8, que: "bailar", label: "baila en la pared de la nave: dice a los maestros dónde hay flores" },
   { desde: 9, que: "puesto", label: "en su forma humana, en un puesto del entrenamiento" },
-  { desde: 11, que: "comer", label: "come agarrada a la raíz de su cedro de la pared: la mielada de la corteza" },
+  { desde: 11, que: "comer", label: "come agarrada a la pared de la nave: el néctar de su buche" },
   { desde: 12, que: "puesto", label: "en su forma humana, en un puesto del entrenamiento" },
-  { desde: 14, que: "cargar", label: "lleva cargas entre la raíz de su cedro y las bocas de los túneles" },
+  { desde: 14, que: "cargar", label: "lleva cargas entre su sitio de la pared y las bocas de los túneles" },
   { desde: 15, que: "puesto", label: "en su forma humana, en un puesto del entrenamiento" },
   { desde: 16, que: "clase", label: "en su forma humana, en el área que le da la rotación (el aula, la sala de yoga, el gimnasio o la calistenia)" },
-  { desde: 18, que: "descansar", label: "descansa agarrada a la raíz de su cedro de la pared, cabeza arriba" },
-  { desde: 19, que: "comer", label: "cena agarrada a la raíz de su cedro de la pared: la mielada de la corteza" },
+  { desde: 18, que: "descansar", label: "descansa agarrada a la pared de la nave, cabeza arriba" },
+  { desde: 19, que: "comer", label: "cena agarrada a la pared de la nave: el néctar de su buche" },
   { desde: 20, que: "vigilar", label: "vigila la nave de noche: vuela en círculos bajo el techo" },
-  { desde: 22, que: "dormir", label: "duerme agarrada a su panal de cera, en el centro de la nave" },
+  { desde: 22, que: "dormir", label: "duerme agarrada a la pared de la nave, cabeza arriba, sobre el lago" },
 ];
 
 /** What she does at an hour (any hour: it wraps round 24). */
@@ -105,12 +106,12 @@ export const tramoAbeja = (hour: number): TramoAbeja => tramoEn(JORNADA_ABEJA, h
  * (fauna/domain/posadero.ts REPOSO). In the floors (a post's room, the classroom) she is in her human form (D34, D41),
  * walking on their floor as the maestros do at human size.
  */
-export type DondeAbeja = "panal" | "tronco" | "aire" | "piso" | "suelo";
+export type DondeAbeja = "panal" | "tronco" | "pared" | "aire" | "piso" | "suelo";
 export const SITIO_ABEJA: Readonly<Record<TareaAbeja, { readonly donde: DondeAbeja; readonly fuente: string }>> = {
-  dormir: { donde: "panal", fuente: "Klein et al. 2014, PLoS ONE 9: e102316: las obreras duermen en el panal (las viejas fuera de las celdas, colgando a lo largo de la vertical); Kaiser 1988" },
-  comer: { donde: "tronco", fuente: "real: las abejas recogen la mielada de los pulgones de la corteza de los árboles, como Cinara en los pinos (miel de bosque): https://en.wikipedia.org/wiki/Honeydew_(secretion)" },
-  descansar: { donde: "tronco", fuente: "Seeley 2010, Honeybee Democracy: el enjambre reposa colgado de ramas y troncos" },
-  bailar: { donde: "tronco", fuente: "von Frisch 1967, The Dance Language and Orientation of Bees: la danza se baila en una superficie vertical (el panal), y el ángulo de la carrera con la vertical es el de las flores con el sol" },
+  dormir: { donde: "pared", fuente: "Klein et al. 2014, PLoS ONE 9: e102316: las obreras duermen colgando a lo largo de la vertical (en el panal, que ya no está: D55); Kaiser 1988" },
+  comer: { donde: "pared", fuente: "Winston 1987: la obrera lleva néctar en su buche (estómago de la miel) y lo comparte; en la pared, ficción (D55, D56: sin panal ni árboles)" },
+  descansar: { donde: "pared", fuente: "Seeley 2010, Honeybee Democracy: el enjambre reposa colgado de ramas, troncos y paredes de roca" },
+  bailar: { donde: "pared", fuente: "von Frisch 1967, The Dance Language and Orientation of Bees: la danza se baila en una superficie vertical (el panal), y el ángulo de la carrera con la vertical es el de las flores con el sol" },
   vigilar: { donde: "aire", fuente: "Winston 1987: las guardianas vigilan y vuelan ante la entrada" },
   cargar: { donde: "aire", fuente: "Winston 1987: llevan néctar, polen y agua volando" },
   puesto: { donde: "piso", fuente: "ficción, D34 (Berón 2026-12-09): «puede transformarse en su forma humana pequeña y entrar en las clases y demás pisos»; D1: los puestos rotan" },
@@ -193,4 +194,21 @@ export function paredDePanal(panal: { readonly x: number; readonly y: number; re
   const lado = i % 2 === 0 ? 1 : -1;
   const pasos = [2, 3, 1][Math.floor(i / 4) % 3]!;
   return { x: panal.x + lado * pasos * panal.paso, y: panal.y, z: panal.z + nz * panal.grosor, nx: 0, nz, superficie: "panal" };
+}
+
+/**
+ * D55, D56 (T57; Berón 2026-12-11: «el panal me parece que pedí que se quitase»; «también se pueden quitar
+ * momentáneamente los árboles colosales»): with neither comb nor trunks, she clings head up to the hall's wall (a sphere,
+ * `nave`: its middle and radius), never on the ground (D20). Bee `n` at height `y`: the first at azimuth `azDeg` (degrees
+ * from +x towards +z), the next ones beside her, one to each side by turns, `paso` m apart along the wall; a hand in from
+ * it, her normal level into the hall.
+ */
+export function paredDeNave(nave: { readonly x: number; readonly y: number; readonly z: number; readonly r: number }, azDeg: number, y: number, paso: number, n: number): PosaderoVertical {
+  const i = Math.max(0, Math.round(n) - 1);
+  const k = i === 0 ? 0 : i % 2 === 1 ? (i + 1) / 2 : -i / 2;
+  const R = Math.sqrt(Math.max(0, nave.r * nave.r - (y - nave.y) ** 2)) - 0.3;
+  const a = (azDeg * Math.PI) / 180 + (k * paso) / R;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return { x: nave.x + R * c, y, z: nave.z + R * s, nx: -c, nz: -s, superficie: "roca" };
 }

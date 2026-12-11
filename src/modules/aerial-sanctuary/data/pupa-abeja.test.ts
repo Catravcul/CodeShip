@@ -5,9 +5,11 @@ import { blockCorners, blockFrame } from "./arboles-colosales";
 import { CELL } from "../domain/abeja";
 import { troncoDeReposo } from "../domain/abeja-miembro";
 import { poseEnPosadero } from "@modules/fauna/domain/posadero";
-import { PANAL, PUPA_AREA, PUPA_POINT, PUPA_RULES, bajadaAbeja, celdaPlan, hollowObstacles, panalPlan, pupaOfArea, pupaPlan, pupaSolid, rodeoPanal, suenoEnPanal, type CeldaPanal } from "./pupa-abeja";
+import { PANAL, PUPA_AREA, PUPA_POINT, PUPA_RULES, REPOSO_ABEJA, bajadaAbeja, celdaPlan, paredDeReposo, hollowObstacles, panalPlan, pupaOfArea, pupaPlan, pupaSolid, rodeoPanal, suenoEnPanal, type CeldaPanal } from "./pupa-abeja";
 import { placeAt, step, type Body, type WalkWorld } from "../domain/walk";
 import { shortestWay } from "../domain/route";
+import { AGUJERO_NEGRO } from "./centro-galactico";
+import { ESFERA } from "./esfera";
 
 function walk(w: WalkWorld, from: Body, to: { x: number; z: number }): Body {
   let b = from;
@@ -25,10 +27,11 @@ function walk(w: WalkWorld, from: Body, to: { x: number; z: number }): Body {
 const L = buildLayout(1.5);
 const area = L.areas.find((a) => a.id === PUPA_AREA)!;
 const p = pupaOfArea(area);
-const P = p.panal;
+/** The comb (D55: off; its plan stays to put it back: PANAL.activo). */
+const P = p.panal ?? panalPlan();
 const trees = colossalTrees();
 /** The middle of the comb's face she leaves by (the south, towards the gates): her trunk is the wall's bark nearest it (D44). */
-const cara = { x: p.panal.x, z: p.panal.caja.z0 };
+const cara = { x: P.x, z: P.caja.z0 };
 /** Every point of the colossal trees (wood corners; bare since D32) with how far its mass reaches round it. */
 const treePts = (only?: string) => {
   const pts: { x: number; y: number; z: number; pad: number }[] = [];
@@ -47,7 +50,7 @@ const hexD = (c: CeldaPanal) => {
   return (Math.abs(q) + Math.abs(row) + Math.abs(q + row)) / 2;
 };
 
-describe("el panal de la abeja: un panal real de cera, semitransparente, a 90 m en el centro de la nave y visible desde la entrada (pupa-abeja.md, D3, D13)", () => {
+describe.runIf(PANAL.activo)("el panal de la abeja (sin él desde D55; PANAL.activo lo vuelve a poner): un panal real de cera, semitransparente, a 90 m en el centro de la nave y visible desde la entrada (pupa-abeja.md, D3, D13)", () => {
   it("es un panal vertical de dos caras con celdas hexagonales de obrera (dos paredes verticales, subidas 13°), centrado en el eje, con la celda de cría a 90 m", () => {
     // D13 (Berón 2026-12-09): «el panal puede ir a 90m supongo, lo que quiero es que sea visible desde la entrada».
     expect(P.x).toBeCloseTo(HOLLOW.x, 6);
@@ -314,5 +317,88 @@ describe("el panal de la abeja: un panal real de cera, semitransparente, a 90 m 
     expect(narrow.gallery.x1).toBeLessThan(HOLLOW.x + 20);
     expect(narrow.cell).toEqual(p.cell);
     expect(hollowObstacles({ floors: [], solids: [] })).toEqual([]);
+  });
+});
+
+describe("D55 (T57): sin panal, la abeja nace del agujero negro; reposa y duerme agarrada a la pared de la nave, nunca en el suelo", () => {
+  const C = AGUJERO_NEGRO.centro;
+  const Lb = p.cell.beeLength;
+  const d3 = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  const mouth = { x: p.cell.x, y: p.cell.y + p.cell.h * Math.sin(p.cell.tilt), z: p.cell.z + p.cell.nz * p.cell.h * Math.cos(p.cell.tilt) };
+
+  it("el panal no está (D55: «el panal me parece que pedí que se quitase»), ni su sólido en la nave", () => {
+    expect(PANAL.activo).toBe(false);
+    expect(p.panal).toBeUndefined();
+    expect(L.world.solids.some((s) => s.x0 === P.caja.x0 && s.x1 === P.caja.x1 && s.y0 === P.caja.y0)).toBe(false);
+    expect(L.hollow.obstaculos.some((o) => o.id === "panal")).toBe(false);
+  });
+
+  it("su celda de cría está dentro del agujero negro, con la boca hacia las compuertas (el sur), por encima del lago; mide lo mismo (~86 m)", () => {
+    expect(Lb).toBeGreaterThan(80);
+    expect(Lb).toBeLessThan(92);
+    const base = { x: p.cell.x, y: p.cell.y, z: p.cell.z };
+    expect(d3(base, C)).toBeLessThan(AGUJERO_NEGRO.sombra);
+    // The whole cell (its walls round its axis) and the bee inside it: within the shadow, hidden.
+    expect(d3(mouth, C) + p.cell.r).toBeLessThan(AGUJERO_NEGRO.sombra + 1e-6);
+    expect(p.cell.nz).toBe(-1);
+    expect(mouth.z).toBeLessThan(base.z);
+    expect(mouth.y).toBeGreaterThan(ESFERA.waterY + 0.3 * Lb);
+  });
+
+  it("sale volando del agujero negro: de su celda, fuera de la sombra, hasta su sitio en la pared; sobre el lago y sin tocar las esferas de los pisos", () => {
+    const fin = poseEnPosadero(paredDeReposo(1));
+    const s0 = bajadaAbeja(p, 0, fin);
+    expect(d3(s0, C)).toBeLessThan(AGUJERO_NEGRO.sombra + Lb);
+    const end = bajadaAbeja(p, 1, fin);
+    expect(d3(end, fin)).toBeLessThan(1e-6);
+    const esferas = L.hollow.esferas.map((e) => e.burbuja);
+    let prev = d3(s0, C);
+    for (let i = 1; i <= 200; i++) {
+      const b = bajadaAbeja(p, i / 200, fin);
+      const r = d3(b, C);
+      // Out and away from it all the way (never back into the shadow), over the water.
+      expect(r, `f ${i / 200}`).toBeGreaterThanOrEqual(prev - 1e-6);
+      prev = r;
+      expect(b.y, `f ${i / 200}`).toBeGreaterThan(ESFERA.waterY + 0.3 * Lb);
+      for (const e of esferas) expect(d3(b, e.c), `${e.id} f ${i / 200}`).toBeGreaterThan(e.r + Lb / 2);
+      expect(Number.isFinite(b.ang)).toBe(true);
+    }
+    expect(d3(bajadaAbeja(p, 0.2, fin), C)).toBeGreaterThan(AGUJERO_NEGRO.sombra + Lb / 2);
+  });
+
+  it("reposa y duerme agarrada, cabeza arriba, a la pared de la nave (roca), sobre el lago: cada abeja en su sitio, lejos de las compuertas y de los pisos", () => {
+    const sitios = Array.from({ length: 8 }, (_, i) => paredDeReposo(i + 1));
+    for (const q of sitios) {
+      expect(q.superficie).toBe("roca");
+      // On the wall: as far from the sphere's middle as its radius (a hand in), its normal into the hall, level.
+      expect(d3(q, ESFERA.centre)).toBeGreaterThan(ESFERA.r - 3);
+      expect(d3(q, ESFERA.centre)).toBeLessThanOrEqual(ESFERA.r);
+      expect(Math.hypot(q.nx, q.nz)).toBeCloseTo(1, 6);
+      expect(q.nx * (HOLLOW.x - q.x) + q.nz * (HOLLOW.z - q.z)).toBeGreaterThan(0.99 * Math.hypot(HOLLOW.x - q.x, HOLLOW.z - q.z));
+      // Never on the ground nor in the water: her abdomen clear of it.
+      expect(q.y - ESFERA.waterY).toBeGreaterThan(0.55 * Lb);
+      // Clear of the gates (the south, ± REPOSO_ABEJA's margin) and of the floors' spheres.
+      const az = (Math.atan2(q.z - HOLLOW.z, q.x - HOLLOW.x) * 180) / Math.PI;
+      expect(Math.abs(az + 90)).toBeGreaterThan(20);
+      for (const e of L.hollow.esferas) expect(d3(q, e.burbuja.c), e.def.id).toBeGreaterThan(e.burbuja.r + Lb);
+    }
+    for (let i = 0; i < sitios.length; i++) for (let j = i + 1; j < sitios.length; j++) expect(d3(sitios[i]!, sitios[j]!)).toBeGreaterThan(Lb);
+    expect(REPOSO_ABEJA.source).toMatch(/D55/);
+  });
+
+  it("su área en el Mapa es la del agujero negro (de donde nace), y su «Ir» lleva al mirador del borde del túnel sur", () => {
+    expect(area.label).toMatch(/agujero negro/);
+    expect(area.desc).not.toMatch(/panal/);
+    expect(area.centre.x).toBeCloseTo(HOLLOW.x, 6);
+    expect(area.centre.z).toBeCloseTo(HOLLOW.z, 6);
+    expect(area.point).toBe(PUPA_POINT);
+    expect(shortestWay(L.graph, "entrenamiento:compuerta-sur:tunel:borde", PUPA_POINT)).toBeDefined();
+  });
+
+  it("los vuelos de la nave rodean el agujero negro (su disco) en vez del panal", () => {
+    const o = L.hollow.obstaculos.find((q) => q.id === "agujero-negro")!;
+    expect(o).toBeDefined();
+    expect(d3(o.c, C)).toBeLessThan(1e-6);
+    expect(o.r).toBeGreaterThanOrEqual(AGUJERO_NEGRO.alcance);
   });
 });

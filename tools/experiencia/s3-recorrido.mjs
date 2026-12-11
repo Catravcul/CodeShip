@@ -131,9 +131,16 @@ export async function s3Recorrido(j) {
     const gear = [...document.querySelectorAll(".rm-root")].some((g) => g.checkVisibility());
     return { on, all, gear };
   });
-  j.check("los mandos de la Switch del santuario 1: los 16 botones; Correr, Saltar, Trepar, zoom, + Misiones, − Mapa, captura Vista, inicio Ajustes", pad.all === 16 && ["Correr", "Saltar", "Trepar", "Acercar", "Alejar", "Misiones", "Mapa", "Vista", "Ajustes"].every((l) => pad.on.some((o) => o.startsWith(l))), JSON.stringify(pad.on));
-  // Tareas is not on the pad (its «+» is Misiones): it stays in the root menu, whose gear shows for it.
-  j.check("Tareas, que no está en el mando, sigue a mano en el menú árbol (su engranaje se ve)", pad.gear);
+  j.check("los mandos de la Switch del santuario 1: los 16 botones; Saltar, Trepar, zoom, + Tareas, − Mapa, captura Vista, inicio Ajustes, sin «Correr» (T74: las marchas)", pad.all === 16 && ["Saltar", "Trepar", "Acercar", "Alejar", "Tareas", "Mapa", "Vista", "Ajustes"].every((l) => pad.on.some((o) => o.startsWith(l))) && !pad.on.some((o) => /^(Correr|Acelerar)/.test(o)), JSON.stringify(pad.on));
+  // T74: Tareas is the pad's «+» (Misiones | Jornada): no task list in the gear menu.
+  j.check("Tareas está en el mando, no en el engranaje", (await p.locator(".s3-tasks").count()) === 0);
+  await j.tap(".switch-pad .ap-plus", "+ Tareas");
+  const g1 = await p.evaluate(() => ({ title: document.querySelector(".guide-window:not(.hidden) .mm-head b")?.textContent ?? "", tabs: [...document.querySelectorAll(".guide-window .mm-vistas button")].map((b) => `${b.textContent}${b.classList.contains("on") ? "*" : ""}`), rows: document.querySelectorAll(".guide-window .mm-list li").length }));
+  j.check("«+» abre la Jornada (el día con sus turnos) y el conmutador Misiones | Jornada", g1.title.startsWith("Jornada") && g1.tabs.join() === "Misiones,Jornada*" && g1.rows > 3, JSON.stringify(g1));
+  await j.tap('.guide-window .mm-vistas [data-vista="0"]', "Misiones");
+  const g2 = await p.evaluate(() => document.querySelector(".guide-window:not(.hidden) .mm-head b")?.textContent ?? "");
+  j.check("el conmutador cambia a las Misiones (la iniciación) en la misma ventana", g2.startsWith("Misiones"), g2);
+  await j.tap(".guide-window [data-close]", "Cerrar");
   const jump0 = await p.evaluate(() => window.codeshipS3.body.y);
   await j.tap(".switch-pad .ap-a", "A: Saltar");
   const jumped = await p.evaluate(() => new Promise((r) => { let top = 0; const t0 = performance.now(); const f = () => { top = Math.max(top, window.codeshipS3.rig.position.y); if (performance.now() - t0 < 1500) requestAnimationFrame(f); else r(top); }; f(); }));
@@ -154,11 +161,13 @@ export async function s3Recorrido(j) {
   // 3. The task list: the initiation's posts of this island, each with «Ir»; she walks to post 2, the medical centre (the centrifuge seats her in its gondola on arrival).
   // (With s3-iniciacion-2 every post here has its challenge: the «En construcción» card is checked by PX-47's posts 10
   // and 13; post 6 went to the glacier.)
-  await j.tap(".s3-tasks", "Tareas");
-  const rows = await p.evaluate(() => [...document.querySelectorAll(".task-board [data-go]")].map((b) => b.dataset.go));
-  j.check("Tareas lista los puestos de la iniciación de esta isla, cada uno con «Ir»", rows.length >= 8 && rows.includes("s3-puesto-2"), rows.join(", "));
-  await capture(j, "tareas", "Santuario 3: la lista de tareas");
-  await j.tap('.task-board [data-go="s3-puesto-2"]', "Ir: Centro médico");
+  // T74 (D90): the list is the guide's «Misiones» view, from the pad's «+» Tareas (the view last seen: Misiones).
+  const goOf = (id) => p.evaluate((x) => window.codeshipS3.tasks.findIndex((t) => t.id === x), id);
+  await j.tap(".switch-pad .ap-plus", "+ Tareas");
+  const rows = await p.evaluate(() => [...document.querySelectorAll(".guide-window .mm-list [data-go]")].length);
+  j.check("Tareas › Misiones lista los puestos de la iniciación, cada uno con «Ir»", rows >= 8, String(rows));
+  await capture(j, "tareas", "Santuario 3: Tareas, vista Misiones");
+  await j.tap(`.guide-window [data-go="${await goOf("s3-puesto-2")}"]`, "Ir: Centro médico");
   const s2 = await until(j, (s) => s.mode !== "ruta" || s.bar, 3000);
   j.check("«Ir» la lleva andando (barra del viaje con «Parar»; sin joystick de moverse)", s2.mode === "ruta" && s2.stop && !s2.move, JSON.stringify({ mode: s2.mode, bar: s2.bar, move: s2.move }));
   const w1 = await track(j, (s) => s.mode === "libre", 330000, 3);
@@ -170,9 +179,8 @@ export async function s3Recorrido(j) {
   j.check("junto al puesto, el botón naranja del santuario 1: «Reto: <puesto>» (ui/interaction.ts)", /^Reto: /.test(act), act);
 
   // 4. A task on another island: she walks to the navigation machine and a notice says to fly there first.
-  await j.tap(".s3-tasks", "Tareas");
-  await j.taskSettings({ vehicle: "todos" });
-  await j.tap('.task-board [data-go="s3-puesto-6"]', "Ir: Vuelo parabólico (otra isla: el glaciar)");
+  await j.tap(".switch-pad .ap-plus", "+ Tareas");
+  await j.tap(`.guide-window [data-go="${await goOf("s3-puesto-6")}"]`, "Ir: Vuelo parabólico (otra isla: el glaciar)");
   const w2 = await track(j, (s) => s.mode === "libre", 330000, 3);
   const s3b = await s3(p);
   j.check("una tarea de otra isla la lleva andando a la máquina de navegación y un aviso dice que primero hay que volar (reglas §3.5)", w2.s.near === "nav-entrenamiento" && /volar/.test(s3b.toast), `${w2.s.near} · ${s3b.toast}`);

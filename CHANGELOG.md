@@ -5,6 +5,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **Diálogos en las cinemáticas, Tareas en el mando y el grimorio todo en casilleros (T74, D88–D92)**: en las
+  cinemáticas de cámara, abajo, la cara en 3D de quien habla (boca, parpadeo, expresiones) y sus palabras; la Magnate
+  narra. La cámara ya no pelea con la de la escena (no tambalea y sigue a la abeja). «+» es Tareas: Misiones o Jornada
+  (en el 3, el día con sus turnos). Sin B «Correr»/«Acelerar»: las marchas empiezan en andar/nadar. En el grimorio,
+  los catálogos y «Volver» ocupan los casilleros. Lo que dicen los maestros del 2 y el 3 (D84), en la esquina sin fondo. [cinematicas.md](docs/design/cinematicas.md),
+  [menu-arbol.md](docs/design/menu-arbol.md)
+
 - **El cerdo y la anaconda a la misma escala (T71, D85)**: ×60 los dos; el cerdo adulto (96 m) cabe en el globo y su
   robledal en la isla, y la anaconda pasa de 3,6 km a 276 m. [cerdo-gigante.md](docs/design/cerdo-gigante.md)
 - **El sistema solar gigante en el centro, los murales como estatuas y los pisos dentro del Sol (T68, D77–D79)**: el

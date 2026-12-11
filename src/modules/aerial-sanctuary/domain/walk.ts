@@ -37,7 +37,21 @@ export interface Water extends Rect {
    * A round water (the sphere's lake inside the mountain, D36): its water is only inside this ball, the rest of its box
    * is not water (swimming she never leaves the ball). Its surface is still `yTop`.
    */
-  readonly ball?: { readonly x: number; readonly y: number; readonly z: number; readonly r: number };
+  readonly ball?: Ball;
+  /**
+   * Bubbles of air in it (D59, D60, T60: the ship full of water, each sphere of the solar system and each floor's sphere
+   * a bubble to breathe in): no water inside them; under one, its skin is the surface. Read each time (a moving bubble,
+   * the solar system's, is the same object moved: the scene keeps the array up to date).
+   */
+  readonly air?: readonly Ball[];
+}
+
+/** A ball: its middle and radius, m. */
+export interface Ball {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly r: number;
 }
 
 export interface Solid extends Rect {
@@ -102,8 +116,39 @@ export const SWIM_BODY_M = 0.6;
 export const SWIM_DEPTH_M = 1.45;
 
 const inside = (r: Rect, x: number, z: number) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
-/** Whether (x, z) at height `y` (held at its surface) is in a water: in its box and, for a round one, in its ball. */
-const inWater = (v: Water, x: number, y: number, z: number) => inside(v, x, z) && (!v.ball || Math.hypot(x - v.ball.x, Math.min(y, v.yTop) - v.ball.y, z - v.ball.z) <= v.ball.r);
+const inBall = (b: Ball, x: number, y: number, z: number) => Math.hypot(x - b.x, y - b.y, z - b.z) < b.r;
+/** The bubble of air of a water that holds (x, y, z), if any. */
+const bubbleOf = (v: Water, x: number, y: number, z: number) => v.air?.find((b) => inBall(b, x, y, z));
+/**
+ * Whether (x, z) at height `y` (held at its surface) is in a water: in its box and, for a round one, in its ball; never
+ * in one of its bubbles of air.
+ */
+const inWater = (v: Water, x: number, y: number, z: number) => {
+  if (!inside(v, x, z)) return false;
+  const h = Math.min(y, v.yTop);
+  return (!v.ball || Math.hypot(x - v.ball.x, h - v.ball.y, z - v.ball.z) <= v.ball.r) && !bubbleOf(v, x, h, z);
+};
+
+/** The bubble of air (of a water's, D60) that (x, y, z) is in, if any: there she breathes, walks and flies. */
+export function airAt(w: WalkWorld, x: number, y: number, z: number): Ball | undefined {
+  for (const v of w.waters) {
+    if (!v.air?.length || !inside(v, x, z) || y < v.yBottom || y > v.yTop) continue;
+    const b = bubbleOf(v, x, y, z);
+    if (b) return b;
+  }
+  return undefined;
+}
+
+/** The skin of the bubbles of a water over (x, z) from under their middles at `y`: the surface there (Infinity: none). */
+function skinOver(v: Water, x: number, y: number, z: number): number {
+  let top = Infinity;
+  for (const b of v.air ?? []) {
+    const h = Math.hypot(x - b.x, z - b.z);
+    if (h >= b.r || y >= b.y) continue;
+    top = Math.min(top, b.y - Math.sqrt(b.r * b.r - h * h));
+  }
+  return top;
+}
 
 /** The grounds under (x, z) as floors there (a small square at the ground's height), where they can be stood on. */
 export function groundFloors(w: WalkWorld, x: number, z: number): Floor[] {
@@ -146,6 +191,14 @@ const OUT_FROM_ABOVE_M = 2.4;
  */
 export function dropTo(w: WalkWorld, x: number, y: number, z: number, extra: readonly Floor[] = []): Body | undefined {
   const f = allFloors(w, x, z, extra).filter((q) => inside(q, x, z) && q.y < y - STEP_M && !inOpen(w, x, q.y, z)).sort((a, c) => c.y - a.y)[0];
+  // In a bubble of air (D60): onto its floor, or onto the water of its bottom (its skin), where she swims breathing.
+  for (const q of w.waters) {
+    const b = inside(q, x, z) && y >= q.yBottom && y <= q.yTop ? bubbleOf(q, x, y, z) : undefined;
+    if (!b) continue;
+    const bottom = b.y - Math.sqrt(Math.max(0, b.r * b.r - (x - b.x) ** 2 - (z - b.z) ** 2));
+    if (f && f.y >= bottom) return { x, y: f.y, z, motion: "gravedad", area: f.area };
+    return { x, y: Math.max(q.yBottom, bottom - SWIM_DEPTH_M), z, motion: "agua", area: q.area };
+  }
   const v = w.waters.filter((q) => inWater(q, x, Math.min(y, q.yTop), z) && q.yBottom < y && (!f || q.yTop > f.y)).sort((a, c) => c.yTop - a.yTop)[0];
   if (v && (!f || v.yTop >= f.y)) return { x, y: swimY(v, Math.min(y, v.yTop)), z, motion: "agua", area: v.area };
   return f ? { x, y: f.y, z, motion: "gravedad", area: f.area } : undefined;
@@ -157,6 +210,13 @@ export function waterAt(w: WalkWorld, x: number, y: number, z: number): Water | 
 }
 
 const swimY = (v: Water, y: number, top = v.yTop) => Math.max(v.yBottom, Math.min(top - SWIM_DEPTH_M, y));
+
+/** The surface over her at (x, y, z) in a water: its top (or its layers'), or the skin of a bubble of air over her (D60). */
+export function surfaceAt(w: WalkWorld, v: Water, x: number, y: number, z: number): number {
+  return Math.min(surfaceAbove(w, v, x, z), skinOver(v, x, y, z));
+}
+/** How far up a bubble's skin holds her at its surface (more: she is going into the bubble, not up to it), m. */
+const SKIN_HOLD_M = 1;
 
 /**
  * The surface over (x, z) from a water up: its top, or the top of the waters stacked on it (a tall water in layers,
@@ -183,7 +243,7 @@ function settle(w: WalkWorld, b: Body, x: number, y: number, z: number, extra: r
     // No floor within a step: into the water if there is some here (off a quay, through a trunk's door).
     const v = waterAt(w, x, b.y, z);
     if (!v) return undefined;
-    const sy = swimY(v, b.y);
+    const sy = swimY(v, b.y, surfaceAt(w, v, x, b.y, z));
     return blocked(w, x, sy, z) ? undefined : { x, y: sy, z, motion: "agua", area: v.area };
   }
   // Swimming: out onto a floor near her (a quay at the surface, a doorway at her height), or on in the water.
@@ -191,11 +251,19 @@ function settle(w: WalkWorld, b: Body, x: number, y: number, z: number, extra: r
   if (out && !blocked(w, x, out.y, z)) return { x, y: out.y, z, motion: "gravedad", area: out.area };
   // The water that holds her depth first (in a water of stacked layers, the one under the boundary she is going down
   // past: the rhombus' lake, D17), else the highest within a step.
+  // Up against a bubble's skin (D60) she stays at it, her head in its air; far past it she is going into the bubble.
+  const held = (q: Water) => {
+    const skin = skinOver(q, x, b.y, z) - SWIM_DEPTH_M;
+    return y <= skin ? y : y - skin <= SKIN_HOLD_M ? skin : undefined;
+  };
   const v = w.waters
-    .filter((q) => inWater(q, x, Math.max(y, q.yBottom), z) && y >= q.yBottom - STEP_M && y <= q.yTop + STEP_M)
+    .filter((q) => {
+      const yy = held(q);
+      return yy !== undefined && inWater(q, x, Math.max(yy, q.yBottom), z) && y >= q.yBottom - STEP_M && y <= q.yTop + STEP_M;
+    })
     .sort((a, c) => Number(c.yBottom <= y) - Number(a.yBottom <= y) || c.yTop - a.yTop)[0];
   if (!v) return undefined;
-  const sy = swimY(v, y, surfaceAbove(w, v, x, z));
+  const sy = swimY(v, held(v)!, Math.min(surfaceAbove(w, v, x, z), skinOver(v, x, b.y, z)));
   // Lying in the water she fits where standing she would not (the top of a doorway).
   return blocked(w, x, sy, z, SWIM_BODY_M) ? undefined : { x, y: sy, z, motion: "agua", area: v.area };
 }
@@ -220,7 +288,7 @@ export function placeAt(w: WalkWorld, x: number, y: number, z: number): Body | u
   const f = floorAt(w, x, y, z);
   if (f) return { x, y: f.y, z, motion: "gravedad", area: f.area };
   const v = waterAt(w, x, y, z);
-  return v ? { x, y: swimY(v, y), z, motion: "agua", area: v.area } : undefined;
+  return v ? { x, y: swimY(v, y, surfaceAt(w, v, x, y, z)), z, motion: "agua", area: v.area } : undefined;
 }
 
 /** A wall along one side of a rectangle, with doorways (gaps along it, from its start), as solids. */

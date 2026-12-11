@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **La nave de agua es el santuario 2 (T60, T61, D59–D61)**: el nivel 2 «Santuario Marino» se juega: carga la nave de la
+  montaña llena de agua de polo a polo, con su dibujo de carga y su partida. Cada piso y cada cuerpo del sistema solar es
+  una burbuja de aire sin cristal: se entra y se sale nadando o volando por cualquier punto; dentro se respira, se anda y
+  se vuela; fuera se nada (o se vuela bajo el agua con «Volar»). Todos vuelan derecho, sin puertas. El 3 ya no ofrece
+  «Entrar» en la montaña. [montana-hueca.md](docs/design/montana-hueca.md) «La nave de agua».
 - **El mínimo de hechizos y la energía visible (T56, D51–D54)**: de 30 hechizos a 10: los que compartían base son uno con
   selector (**Rastrear**: el eco de la orca, los bigotes de la morsa y ocho más, con su filtro y su alcance; **Impulso**,
   **Cuidar**, **Elemental**); cada especie enseña su opción y la abeja y el magnate los tienen enteros; las partidas

@@ -86,14 +86,16 @@ describe("Sagitario A* en el centro de la esfera, el Sol a su alrededor (D43, T5
   });
 });
 
-describe("el lago es la mitad de abajo, de agua transparente (D23, D36)", () => {
-  it("su superficie sigue al nivel de antes y su agua es la mitad de abajo de la esfera, sin salirse de ella", () => {
+describe("el agua es la esfera entera, transparente (D23, D36, D60)", () => {
+  it("llena la esfera de polo a polo, sin salirse de ella, con las burbujas de aire que se le den", () => {
     const ws = lakeWaters();
     expect(ws.length).toBe(1);
     const w = ws[0]!;
-    expect(w.yTop).toBe(HOLLOW.lakeTop);
+    expect(w.yTop).toBe(NAVE.apexY);
     expect(w.yBottom).toBe(NAVE.nadirY);
     expect(w.ball).toEqual({ x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: ESFERA.r - 0.5 });
+    const aire = [{ x: 0, y: 0, z: 0, r: 5 }];
+    expect(lakeWaters(aire)[0]!.air).toBe(aire);
   });
 });
 

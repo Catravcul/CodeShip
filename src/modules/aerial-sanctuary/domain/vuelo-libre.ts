@@ -1,4 +1,4 @@
-import { waterAt, SWIM_DEPTH_M, type Body, type Floor, type WalkWorld } from "./walk";
+import { surfaceAt, waterAt, SWIM_DEPTH_M, type Body, type Floor, type WalkWorld } from "./walk";
 import { GEARS, gearShift, type Gear } from "./gears";
 import { ACCELERATE_X } from "@modules/sanctuary-one/domain/effort";
 
@@ -154,6 +154,8 @@ export type FlyGear = Gear;
 
 /** How she flies (ficción, docs/design/grimorio.md §Volar). */
 export const VUELO = {
+  /** Taking off under water, out of it if its surface is this near, m (deeper she flies in it: D60, nuestro). */
+  salirDelAguaM: 12,
   /** In gear x1: across, m/s (a brisk cyclist's), and up or down, m/s (a fast lift's). */
   flyMs: 8,
   climbMs: 5,
@@ -242,9 +244,13 @@ export class VueloLibre {
     let from = b.y;
     this.outOfWater = false;
     if (b.motion === "agua") {
-      const w = waterAt(this.world(b).walk, b.x, b.y, b.z);
-      if (w) {
-        from = w.yTop;
+      const ww = this.world(b).walk;
+      const w = waterAt(ww, b.x, b.y, b.z);
+      // Near the surface (a pool's dive, or under a bubble's skin, D60) out of the water; deep in it (the ship full of
+      // water, its surface hundreds of metres up), she flies in the water from where she is.
+      const top = w && surfaceAt(ww, w, b.x, b.y, b.z);
+      if (top !== undefined && top - b.y <= VUELO.salirDelAguaM) {
+        from = top;
         this.outOfWater = true;
       }
     }

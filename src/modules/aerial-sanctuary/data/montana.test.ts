@@ -5,7 +5,7 @@ import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
 import { CENTRE_FREE_M, GATE_TUNNEL, LIP_M, RECINTO_VUELO, RING_TOP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, colossalTrees, MARCO, gateWallZ, hollowPlan, specialFloorPlan, sphereAt, sphereRing } from "./montana";
 import { BANDA_PISOS, ESFERAS_PISO, sueloEsfera } from "./pisos-esfera";
 import { AGUJERO_NEGRO, libreDelSistemaSolar } from "./centro-galactico";
-import { caminoDeVuelo, choca, cristal, dentro } from "../domain/vuelo-esferas";
+import { caminoDeVuelo, choca, dentro } from "../domain/vuelo-esferas";
 import { BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { heightAt } from "../domain/mountain";
 import { CAMPUS_IN_S1 } from "./campus";
@@ -20,15 +20,18 @@ for (const k of [1, 1.5]) {
     const L = buildLayout(k);
     const plan = hollowPlan(L);
 
-    it("es otra escena: una esfera más ancha que la montaña (D36), su mitad de abajo de agua transparente bajo el lago y lejos de todas las islas", () => {
+    it("es otra escena: una esfera más ancha que la montaña (D36), llena de agua transparente de polo a polo con sus burbujas de aire (D60) y lejos de todas las islas", () => {
       expect(2 * NAVE.r).toBeGreaterThan(2 * CORE_DEF.half);
       expect(NAVE.bottomY).toBe(NAVE.nadirY);
       expect(NAVE.apexY - NAVE.waistY).toBe(NAVE.r);
       expect(NAVE.waistY - NAVE.nadirY).toBe(NAVE.r);
       const lakes = L.world.waters.filter((w) => isHallLake(w.id));
       expect(lakes.length).toBe(1);
-      expect(lakes[0]!.yTop).toBe(WATER_Y);
+      expect(lakes[0]!.yTop).toBe(NAVE.apexY);
       expect(lakes[0]!.yBottom).toBe(NAVE.nadirY);
+      // Its bubbles of air: one per floor's sphere (the solar system's, the scene's: agua-nave.test.ts).
+      expect(lakes[0]!.air).toBe(L.hollow.aire);
+      expect(L.hollow.aire.length).toBe(L.hollow.esferas.length);
       expect(lakes[0]!.ball).toMatchObject({ x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z });
       for (const i of L.islands) {
         if (i.id === "entrenamiento") continue;
@@ -167,7 +170,7 @@ for (const k of [1, 1.5]) {
       expect(L.world.floors.some((f) => f.id.includes("rellano-alfombras"))).toBe(false);
     });
 
-    it("cada piso flota en su esfera de cristal alrededor del centro (D43): dentro de ella entero, con su suelo de cristal, su borde y su puerta al centro; ninguno en la pared", () => {
+    it("cada piso flota en su burbuja de aire alrededor del centro (D43, D60): dentro de ella entero, con su suelo de cristal y su rellano mirando al centro; ninguno en la pared", () => {
       expect(plan.esferas.length).toBe(TOWERS.reduce((a, t) => a + t.floors.length + (t.cima ? 1 : 0), 0) + 1);
       for (const e of plan.esferas) {
         const b = e.burbuja;
@@ -177,7 +180,7 @@ for (const k of [1, 1.5]) {
         for (const f of fs) for (const [x, z] of [[f.x0, f.z0], [f.x1, f.z0], [f.x0, f.z1], [f.x1, f.z1]]) expect(Math.hypot(x! - b.c.x, f.y - b.c.y, z! - b.c.z), `${f.id}`).toBeLessThan(b.r - 1);
         const things = plan.s1.instances.filter((i) => i.area === id || i.area.startsWith(`${id}:`));
         for (const i of things) expect(Math.hypot(i.x - b.c.x, i.y - b.c.y, i.z - b.c.z), `${id} ${i.model}`).toBeLessThan(b.r);
-        // Its glass floor: she stands on it all round the floor, and the rim keeps her in but at the door.
+        // Its glass floor: she stands on it all round the floor (no rim since D59: off its edge, into the water).
         const deck = L.world.floors.filter((f) => f.id.startsWith(`${id}:cubierta-`));
         expect(deck.length, id).toBeGreaterThan(5);
         const land = plan.entradas.find((q) => q.id === id)!;
@@ -188,17 +191,18 @@ for (const k of [1, 1.5]) {
         expect(b.puerta.out.x * (toMid.x / l) + b.puerta.out.z * (toMid.z / l), id).toBeGreaterThan(0.999);
         expect(Math.hypot(b.puerta.c.x - b.c.x, b.puerta.c.y - b.c.y, b.puerta.c.z - b.c.z), id).toBeCloseTo(b.r, 6);
         expect(b.puerta.c.y, id).toBeGreaterThan(e.suelo);
-        // Walking from the landing out through the door she leaves the glass floor (and drops: she flies); walking the
-        // other way, to the back, the rim stops her before its edge.
+        // Walking from the landing towards the middle she leaves the glass floor; walking the other way, to the back, she
+        // walks off its edge into the water (D59, D60: the bubble's skin stops nothing), just under the skin.
         let w = placeAt(L.world, land.x, land.y + 0.1, land.z)!;
         for (let i = 0; i < 30; i++) w = step(L.world, w, { dx: b.puerta.out.x * 0.5, dz: b.puerta.out.z * 0.5 });
         expect(Math.hypot(w.x - b.c.x, w.z - b.c.z), id).toBeGreaterThan(Math.hypot(land.x - b.c.x, land.z - b.c.z) + 4);
         const back = { x: b.c.x - b.puerta.out.x * (Math.hypot(land.x - b.c.x, land.z - b.c.z) - 2), z: b.c.z - b.puerta.out.z * (Math.hypot(land.x - b.c.x, land.z - b.c.z) - 2) };
         let v = placeAt(L.world, back.x, e.suelo + 0.1, back.z);
         if (v) {
-          for (let i = 0; i < 40; i++) v = step(L.world, v, { dx: -b.puerta.out.x * 0.5, dz: -b.puerta.out.z * 0.5 });
-          expect(Math.hypot(v.x - b.c.x, v.z - b.c.z), `${id} borde`).toBeLessThan(b.r);
-          expect(v.y, `${id} borde`).toBeCloseTo(e.suelo, 1);
+          for (let i = 0; i < 60 && v.motion === "gravedad"; i++) v = step(L.world, v, { dx: -b.puerta.out.x * 0.5, dz: -b.puerta.out.z * 0.5 });
+          expect(v.motion, `${id} borde`).toBe("agua");
+          expect(Math.hypot(v.x - b.c.x, v.y - b.c.y, v.z - b.c.z), `${id} borde`).toBeGreaterThan(b.r - 0.5);
+          expect(v.y, `${id} borde`).toBeGreaterThan(e.suelo - 4);
         }
       }
       // None crossing another, none in the wall, none to the south (the gates'), all in their band (BANDA_PISOS: T50, T52).
@@ -275,7 +279,7 @@ for (const k of [1, 1.5]) {
       expect(way.at(-1)!.id).toBe("ciencias:cima:rellano");
     });
 
-    it("cada vuelo entre dos sitios sale y entra por las puertas, rodea las demás esferas y el panal y queda en la nave, sobre el lago", () => {
+    it("cada vuelo entre dos sitios va derecho por el agua, atravesando las burbujas (D59), rodea solo el panal y queda en la nave", () => {
       const bs = burbujas(L);
       const obs = obstaculosVuelo(L);
       expect(obs.length).toBe(bs.length + 1);
@@ -286,13 +290,10 @@ for (const k of [1, 1.5]) {
           if (s === t) continue;
           flights++;
           const w = caminoDeVuelo(s, t, obs, RECINTO_VUELO);
-          for (let i = 1; i < w.length; i++) {
-            const q = cristal(w[i - 1]!, w[i]!, bs);
-            if (q) bad.push(`${s.id} → ${t.id}: cristal de ${q.id}`);
-            const own = obs.filter((b) => b.id === s.esfera || b.id === t.esfera);
-            if (i > 2 && i < w.length - 2 && choca(w[i - 1]!, w[i]!, obs, 0, own)) bad.push(`${s.id} → ${t.id}: atraviesa ${choca(w[i - 1]!, w[i]!, obs, 0, own)!.id}`);
-          }
-          for (const p of w) if (p.y < HOLLOW.lakeTop - 0.5 || p.y > ceilingAt(p.x, p.z) - 2) bad.push(`${s.id} → ${t.id}: fuera (${p.y.toFixed(0)})`);
+          const balls = obs.filter((b) => b.puerta.r <= 0);
+          for (let i = 1; i < w.length; i++) if (choca(w[i - 1]!, w[i]!, balls)) bad.push(`${s.id} → ${t.id}: atraviesa ${choca(w[i - 1]!, w[i]!, balls)!.id}`);
+          if (!choca(s, t, balls, 6)) expect(w).toEqual([s, t]);
+          for (const p of w) if (p.y < NAVE.nadirY || p.y > ceilingAt(p.x, p.z) - 2) bad.push(`${s.id} → ${t.id}: fuera (${p.y.toFixed(0)})`);
         }
       expect(flights).toBeGreaterThan(500);
       expect(bad.slice(0, 10)).toEqual([]);

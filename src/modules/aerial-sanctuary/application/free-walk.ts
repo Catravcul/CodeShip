@@ -1,4 +1,4 @@
-import { blocked, dropTo, floorAt, step, SWIM_BODY_M, waterAt, type Body, type Floor, type WalkWorld } from "../domain/walk";
+import { airAt, blocked, dropTo, floorAt, step, SWIM_BODY_M, waterAt, type Body, type Floor, type WalkWorld } from "../domain/walk";
 import { climbTarget, GRAVITY_MS2, type Climb } from "@modules/sanctuary-one/domain/climb";
 import { gearShift, type Gear } from "../domain/gears";
 import { ACCELERATE_X, JUMP_V0_MS, jumpAt, LAND_S, SPRINT_MS, STANDING_JUMP_MS, type JumpStage } from "@modules/sanctuary-one/domain/effort";
@@ -286,7 +286,9 @@ export class FreeWalk {
         const z = b.z + (dz / len) * 0.5;
         const w = this.world(x, z);
         const to = waterAt(w, x, b.y, z) || blocked(w, x, b.y, z, SWIM_BODY_M) ? undefined : dropTo(w, x, b.y, z, this.climbed);
-        if (to?.motion === "gravedad" && b.y - to.y <= DOOR_DROP_M) this.fall = { x, z, y: b.y, vy: 0, to };
+        // Into a bubble of air (D59, D60: through its skin anywhere): she falls onto its floor or the water of its bottom.
+        if (to && airAt(w, x, b.y, z)) this.fall = { x, z, y: b.y, vy: 0, to };
+        else if (to?.motion === "gravedad" && b.y - to.y <= DOOR_DROP_M) this.fall = { x, z, y: b.y, vy: 0, to };
       }
     }
     // Off the edge of a floor with no railing (Berón 2026-11-19: «es fácil tirarse abajo»): she falls. Also when the

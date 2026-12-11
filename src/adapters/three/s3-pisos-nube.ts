@@ -4,19 +4,22 @@ import type { EsferaPiso } from "@modules/aerial-sanctuary/data/montana";
 import { radioCubierta } from "@modules/aerial-sanctuary/data/pisos-esfera";
 import type { NubeEstructura } from "@modules/aerial-sanctuary/data/layout";
 import { contornoNube } from "@modules/nubes/domain/nubes";
+import { cimaDeNube } from "@modules/aerial-sanctuary/data/pisos-nube";
 
 /** The lumps round the roll cloud's top, m (of the order of its puffs from above: nubes.ts nubeRodillo). */
 const LOBULO_RODILLO = 36;
 
 /**
  * THE FLOORS' CLOUDS, DRAWN (D62, T62; docs/design/nubes.md): the flat top of each floor's cumulus, where she walks round
- * the floor (its `:cubierta-` floors, montana.ts), as one merged mesh of discs (one draw call, ~40 triangles a floor);
+ * the floor (its `:cubierta-` floors, montana.ts), as one merged mesh (one draw call, ~120 triangles a floor; since D105 its edge in lumps, no disc);
  * the cumulus' body under it is a cloud of the sky's (adapters/three/nubes.ts, one draw call with the rest). Since D76
  * (T67) the sea is drawn as water again (T62 drew it as the top of a sea of clouds).
  */
 export function buildCimasNube(esferas: readonly EsferaPiso[], otras: readonly NubeEstructura[] = []): THREE.Mesh {
+  // D105 (T84): not a disc (a white ring round each floor) but a cloud's top, its edge in round lumps.
+  let n = 0;
   const disco = (x: number, y: number, z: number, r: number) => {
-    const g = new THREE.CircleGeometry(r, 40);
+    const g = new THREE.ShapeGeometry(new THREE.Shape(cimaDeNube({ x: 0, z: 0 }, r, n++).map((p) => new THREE.Vector2(p.x, -p.z))), 2);
     g.rotateX(-Math.PI / 2);
     g.translate(x, y - 0.05, z);
     return g;

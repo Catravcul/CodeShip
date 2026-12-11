@@ -7,6 +7,7 @@ import { WORLD_SCALE } from "@core/scale";
 import { moveJoystick } from "@core/realism";
 // T63 (D66–D67): the octopus left sanctuary 1 for sanctuary 2 (its code stays, unhooked: domain/pulpo*.ts, s1-pulpo*.ts);
 // in its place, the giant pig of the oak wood and its hens (docs/design/cerdo-gigante.md).
+import { kRepaso, radioVista, REPASO_S, vistaRepaso } from "@modules/sanctuary-one/domain/cerdo-feto";
 import { advance as advanceCerdo, cerdoAt, LIFE as CERDO_LIFE, nextIn as nextCerdoIn, RECIEN_NACIDO_M, stageAt as cerdoStage } from "@modules/sanctuary-one/domain/cerdo";
 import { ANCHO_CERDO, aprender, etapa, fueraDelCerdo, formaCerdo, largoM as largoCerdo, nadoGigante, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
@@ -1851,20 +1852,29 @@ let loaded = false;
  * the water globe (D80), it swims down the nozzle to the sea, then the newborn member swimming ashore; «Saltar» lets it out at once.
  */
 const cineFoco = new THREE.Vector3();
+/** D104: seconds into the replay of its gestation that opens the cinematic (Infinity when not replaying). */
+let repasoS = Infinity;
+const repasando = (): boolean => repasoS < REPASO_S && Cine.activa("cerdo-nace");
 function cineCerdo(): void {
-  Cine.reproducir({
+  const ok = Cine.reproducir({
     id: "cerdo-nace",
-    radioM: Math.max(2, RECIEN_NACIDO_M * 1.5),
+    // D104: first close to the conceptus and the fetus as they grow (an 8 m embryo was a dot from 400 m), then the piglet.
+    get radioM() {
+      return repasando() ? radioVista(vistaRepaso(repasoS)) : Math.max(2, RECIEN_NACIDO_M * 1.5);
+    },
     foco: () => {
+      if (repasando()) return cineFoco.copy(pigs.sacoEn);
       if (CERDO.k < CERDO_LIFE.gone) return pigs.embrionFig.getWorldPosition(cineFoco);
       const q = cerdos[cerdos.length - 1];
       return q ? (() => { const w = cerdoEn(q.n, gigantesAhora); return w ? cineFoco.set(w.x, w.y, w.z) : undefined; })() : undefined;
     },
     fin: () => CERDO.k >= CERDO_LIFE.gone,
     alSaltar: () => {
+      repasoS = Infinity;
       CERDO.k = Math.max(CERDO.k, CERDO_LIFE.gone - 1e-6);
     },
   });
+  if (ok) repasoS = 0;
 }
 
 function frame(now: number): void {
@@ -1922,7 +1932,10 @@ function frame(now: number): void {
   CERDO.k = advanceCerdo(CERDO.k, dt, Number(settings.value.cerdoMinutes));
   // T66 (D72): the birth is a unique event: a camera cinematic (the clock sped up to fit it).
   if (cerdoBefore < 1 && CERDO.k >= 1 && !challenge) cineCerdo();
-  if (Cine.activa("cerdo-nace") && CERDO.k >= 1 && CERDO.k < CERDO_LIFE.gone && dt > 0)
+  // D104: the cinematic first replays its gestation, stage by stage (domain/cerdo-feto.ts); the birth waits for it.
+  const repaso = repasando();
+  if (repaso) (repasoS += dt), (CERDO.k = Math.min(CERDO.k, 1));
+  else if (Cine.activa("cerdo-nace") && CERDO.k >= 1 && CERDO.k < CERDO_LIFE.gone && dt > 0)
     CERDO.k = Math.min(CERDO_LIFE.gone, cerdoBefore + ritmoCine(CERDO_LIFE.gone - cerdoBefore, Cine.quedanS - 1, (CERDO.k - cerdoBefore) / dt) * dt);
   if (cerdoBefore < CERDO_LIFE.gone && CERDO.k >= CERDO_LIFE.gone) {
     const n = cerdos.length + 1;
@@ -1932,7 +1945,7 @@ function frame(now: number): void {
   }
   gigantesAhora = gigantes();
   wild.solidos = [...gigantesAhora.values()].filter((g) => g.visible);
-  pigs.update(dt, performance.now() / 1000, CERDO.k, gigantesAhora, hour, camera);
+  pigs.update(dt, performance.now() / 1000, repaso ? kRepaso(repasoS) : CERDO.k, gigantesAhora, hour, camera);
   // D80: while the pig's sac is in the globe (and its piglet swimming out) she keeps her head out of it.
   anacondaVista.update(dt, performance.now() / 1000, hour, [], CERDO.k < CERDO_LIFE.gone);
   // In the wood, the embryo's stage (domain/cerdo.ts).
@@ -1997,5 +2010,5 @@ setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
 document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
 window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get cerdos() { return cerdos; }, set cerdos(v: readonly CerdoMiembro[]) { cerdos = v; }, cerdoAqui, pigs, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, cerdo: CERDO, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, vuelo, flyKeys: (up: boolean, down: boolean) => ((flyUp = up), (flyDown = down)), missionsWindow, openTareas, openMissions, openJornada, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get cerdos() { return cerdos; }, set cerdos(v: readonly CerdoMiembro[]) { cerdos = v; }, cerdoAqui, pigs, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, cerdo: CERDO, get repasoS() { return repasoS; }, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, vuelo, flyKeys: (up: boolean, down: boolean) => ((flyUp = up), (flyDown = down)), missionsWindow, openTareas, openMissions, openJornada, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

@@ -20,11 +20,14 @@ fila aparte.
 | Dentro de una opción | El primero, **Volver** con el nombre de donde se está; luego sus subopciones y lo que guarda |
 | Una hoja con opciones propias | **Volver** con el nombre de la hoja; luego sus opciones (o sus grupos, T78) |
 | Un grupo de opciones (T78) | **Volver** con el nombre del grupo; luego sus opciones |
+| Un hechizo con ranges (T82) | **Volver**; el botón de ejecución, «Todas», una por opción; sus ranges encima de los casilleros |
 
 - `filaArbol(raiz, ruta)` dice qué va en la fila; `nodoEn`, dónde está; `entrar` y `volver` mueven la ruta;
   `rutaValida` corta una ruta que ya no existe (un catálogo que se va lleva un nivel arriba, nunca a la nada).
 - **Casilleros fijos**: debajo, siempre los mismos casilleros para una pantalla (como los botones del mando, asignados
-  o «sin asignar»); solo cambia lo que hay en ellos. Si no caben, el último es «Más» (página siguiente).
+  o «sin asignar»); solo cambia lo que hay en ellos. Si no caben, el último es «Más» (página siguiente). T82 (D106): en
+  la última página, con menos que casilleros, los que sobran también salen «sin asignar» (`libres` en
+  `ui/spell-pad-model.ts`), entre lo suyo y «Más».
 - Se recuerda la ruta al cerrar y abrir (se vuelve a donde se estaba).
 - Teclas: 1–9 y 0, los diez primeros casilleros (en la raíz, las opciones de la fila); «,», Esc o Retroceso, Volver;
   «.», Más.

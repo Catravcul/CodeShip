@@ -37,7 +37,7 @@ debe volver a ser agua». Datos en `data/nubes.ts` (`SOBRE_LAS_NUBES`, `cieloSob
 
 | Qué | Nube (real) | Cómo | Fuente / etiqueta |
 |---|---|---|---|
-| Bajo cada piso (20), en una corona de 640 m alrededor de la cumbre, a 400–470 m | **Cúmulo** (mediocris) | Cima plana justo bajo el suelo del piso (la cima es un disco que se anda; el piso **sin losa**), cuerpo de bultos a toda la hondura, base plana y gris; 70–95 m de hondo (0,6–0,9 km reales a la escala 1:9 de la montaña) | OMM, «Cumulus», «Mediocris»; que sostenga un piso, **ficción** |
+| Bajo cada piso (20), en una corona de 640 m alrededor de la cumbre, a 400–470 m | **Cúmulo** (mediocris) | Cima plana justo bajo el suelo del piso (se anda; el piso **sin losa**; desde D105 su borde en bultos, no un disco), un cerco de 16 bultos redondos en su borde, cuerpo de bultos a toda la hondura, base plana y gris; 70–95 m de hondo (0,6–0,9 km reales a la escala 1:9 de la montaña) | OMM, «Cumulus», «Mediocris»; que sostenga un piso, **ficción** |
 | La abeja (D64), en la corona junto a la cima de Ciencias, cima a 500 m | **Cúmulo congesto** | Más hondo (280 m) que ancho | OMM, «Congestus» |
 | Casquetes de la lanzadera y del parque, plataforma de tripulación (anillo de 1 050 m, 330–360 m) | **Nubes colosales** (congesto, cumulonimbo calvo) | El mismo cúmulo, de 170–240 m de hondo y hasta ~270 m de radio (2–3 km reales) | OMM, «Congestus», «Calvus»; **ficción** que sostengan una estructura |
 | Muelle aéreo, control de misión y control de energía (mismo anillo, 380–390 m) | **Cúmulo** | 85–90 m de hondo | Igual |
@@ -97,3 +97,16 @@ Antes (T62, retirado): ![Santuario 3 (D62): los pisos sobre sus nubes al sur, so
   no un rectángulo.
 
 ![La cima de la nube en rodillo con su borde de bultos (T80)](../screenshots/t80-s3-cima-rodillo.jpg)
+
+## D105 (T84): sin anillos alrededor de los pisos
+
+Berón (2026-12-11 18:19): «los anillos de pisos del 3 pasan a ser nubes». Interpretado así (visto en vivo): la cima de
+cada nube de piso era un **disco blanco plano** (`CircleGeometry`) más ancho que el piso, sobre un bulto plano del
+cúmulo; de cerca y de lejos se leía como un aro o plato rígido alrededor de cada piso. Ahora la cima tiene el contorno
+de una nube (`nubes/domain/nubes.ts` `contornoNubeRedonda`, `aerial-sanctuary/data/pisos-nube.ts` `cimaDeNube`: todo el
+suelo del piso dentro y bultos de ~0,3 del radio que salen hasta un bulto más) y el cúmulo acaba en un cerco de
+`BORDE_BULTOS` (16) bultos redondos que asoman bajo ella (`cumuloBajoPiso`), así que de lado se ve el borde de una nube,
+no el canto de un plato. Lo mismo las nubes redondas de las estructuras del anillo de 1 050 m. Sin llamadas de dibujo de
+más (los bultos son instancias; la cima, ~120 triángulos por piso). Pruebas: `nubes.test.ts` (D105), inventario §4b.
+
+![Antes (el disco, un anillo alrededor del piso) y después: la cima y el borde de nube (iPhone 13)](../screenshots/t84-pisos-nube-sin-anillos.png)

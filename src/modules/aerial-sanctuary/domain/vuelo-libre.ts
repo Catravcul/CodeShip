@@ -187,7 +187,7 @@ export interface VueloInput {
   /** Acelerar (B on), × ACCELERATE_X on the gear. */
   readonly fast?: boolean;
   /**
-   * T54 (D49): landing (ZR «Al suelo», or the spell cancelled): only then does touching a floor, the ground, the top of
+   * T54 (D49): landing (the spell cancelled; T56, D51: no ZR): only then does touching a floor, the ground, the top of
    * something or the water put her back on her feet (walking or swimming). Without it she keeps flying: along the floor
    * (skimming it) and under the water.
    */

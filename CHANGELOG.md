@@ -5,6 +5,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El cerdo y la anaconda a la misma escala (T71, D84)**: ×60 los dos; el cerdo adulto (96 m) cabe en el globo y su
+  robledal en la isla, y la anaconda pasa de 3,6 km a 276 m. [cerdo-gigante.md](docs/design/cerdo-gigante.md)
 - **Santuario 1 al doble y la cobra (T70, D82, D83)**: animales y plantas de fuera dos veces más grandes; la tierra
   crece hasta ocupar lo que los casquetes y los icebergs juntos, y el anillo se abre 70 m; la anaconda baila como una
   cobra al asomar la cabeza en el globo. [santuario1.md](docs/design/santuario1.md)

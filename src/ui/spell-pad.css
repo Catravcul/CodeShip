@@ -49,3 +49,17 @@ body.in-grimorio .vstick:not(.cam-stick > .vstick), body.in-grimorio .zg-pad { d
 .hz-sw { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #ffffffaa; }
 /* While a selector is open the pad comes over the HUD's arrow and labels (mission-guide.css: 9), under every window. */
 .switch-pad:has(.hz-selector) { z-index: 10; }
+
+/* T56 (D54: «¿qué sistema has colocado de energía mágica? … no la veo y tampoco sé cómo se recarga»): the magic energy's
+   bar over the filters: violet as the switch's ring, its fill going down at each spell and up again by itself; the words
+   say how much, when it is full and her body's pace (eating fills it faster). Orange when the spell whose selector is
+   open costs more than what is left (its cost, a white mark). */
+.hz-energia { --en: 1; --coste: 0; position: absolute; box-sizing: border-box; overflow: hidden; display: flex; align-items: center; justify-content: center; border: 1.5px solid #c79cffaa; border-radius: 10px; background: #160d22d9; box-shadow: 0 1px 4px #0006; pointer-events: none; }
+.hz-en-fill { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--en) * 100%); background: linear-gradient(90deg, #7a4fc4, #c79cff); transition: width 0.25s linear; }
+.hz-energia.baja .hz-en-fill, .hz-energia.falta .hz-en-fill { background: linear-gradient(90deg, #b5541c, #ffa04a); }
+.hz-en-cost { display: none; position: absolute; top: 0; bottom: 0; left: calc(var(--coste) * 100%); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 3px #000; }
+.hz-energia.con-coste .hz-en-cost { display: block; }
+.hz-en-txt { position: relative; font: 600 10px/1 system-ui, sans-serif; color: #fff; white-space: nowrap; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.hz-en-txt b { font-weight: 700; }
+.hz-en-txt em { font-style: normal; font-weight: 800; }
+.hz-en-txt small { font-size: 9.5px; font-weight: 500; }

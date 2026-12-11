@@ -330,7 +330,7 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
 
 ## Relevo 2026-12-11 06:30 — sesión principal: a mitad del plan del 2026-12-10 (seguir en otra sesión)
 
-**Léelo entero antes de nada.** Plan vivo: [plan-2026-12-10.md](plan-2026-12-10.md) (D36–D58, T46–T58). Antes:
+**Léelo entero antes de nada.** Plan vivo: [plan-2026-12-11.md](plan-2026-12-11.md) (D59–D63, T57–T62; antes [plan-2026-12-10.md](plan-2026-12-10.md), D36–D58). Antes:
 [plan-2026-12-09b.md](plan-2026-12-09b.md), [plan-2026-12-09.md](plan-2026-12-09.md), [plan-2026-12-08.md](plan-2026-12-08.md),
 todos en 🟩.
 

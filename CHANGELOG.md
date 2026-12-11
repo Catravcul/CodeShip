@@ -10,6 +10,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   (`AGUJERO_NEGRO_TALLA`, una bola negra opaca); la abeja (~86 m) se desarrolla dentro, sale de él volando y reposa y
   duerme agarrada a la pared de la nave sobre el lago; los maestros, sin ramas, en los rellanos de las esferas-piso.
   [pupa-abeja.md](docs/design/pupa-abeja.md), [montana-hueca.md](docs/design/montana-hueca.md).
+- **El mínimo de hechizos y la energía visible (T56, D51–D54)**: de 30 hechizos a 10: los que compartían base son uno con
+  selector (**Rastrear**: el eco de la orca, los bigotes de la morsa y ocho más, con su filtro y su alcance; **Impulso**,
+  **Cuidar**, **Elemental**); cada especie enseña su opción y la abeja y el magnate los tienen enteros; las partidas
+  viejas cargan con los nuevos. **Talla** abre un selector (Insecto 7 cm, Humana, Gigante 4,4 m, Colosal 28 m) y crece
+  desde los pies. Fuera ZR «Al suelo»: se deja de volar cancelando «Volar». La **energía mágica** se ve: una barra sobre
+  los filtros (cuánta, en cuánto se llena, «comer la acelera») y el anillo del conmutador; sin energía, el aviso dice
+  cuánto falta y cuándo. [grimorio.md](docs/design/grimorio.md), PX-52.
 - **PX-51 y PX-52 en verde**: PX-51 lleva al borde del túnel sur como preparación (andarlo pasaba de 30 s en CI y,
   andando, el menú se oculta: «Mapa» no se podía tocar); PX-52 vuelve sobre tierra antes de bajar (el joystick la
   dejaba sobre el lago: ahí lo de debajo es el agua y la Talla no crece) y mide A desde donde se posó. El texto de

@@ -215,3 +215,118 @@ describe("T54 (D49): los hechizos de estado, sin límite de tiempo: se activan a
     expect(g.conoce("cambio-de-forma")).toBe(true);
   });
 });
+
+describe("T56 (D53): un hechizo con opciones («Rastrear»): cada especie enseña su opción; la hechicera, el hechizo entero", () => {
+  const O = (id: string, ensena: string, antes: string, que: "personas" | "animales" | "seres", radioM: number) => ({
+    id,
+    nombre: `${id} de ${ensena}`,
+    corto: id,
+    efecto: `rastrea ${que} a ${radioM} m`,
+    ensena,
+    antes,
+    mundo: { tipo: "revelar" as const, que, radioM, segundos: 15 },
+    duelo: "presagio" as const,
+  });
+  const RASTREAR = H("rastrear", 0.3, 20, { opciones: [O("eco", "orcas", "eco-de-orca", "seres", 150), O("bigotes", "morsa", "bigotes-de-morsa", "animales", 30), O("centinela", "avispon", "centinela", "seres", 80)] });
+  const CAT2 = [H("talla", 0.2, 6), RASTREAR];
+
+  it("aprender una opción («rastrear:eco») hace conocer el hechizo y solo esa opción", () => {
+    const g = new Grimorio(CAT2);
+    expect(g.aprender("rastrear:eco")).toBe(true);
+    expect(g.aprender("rastrear:eco")).toBe(false);
+    expect(g.conoce("rastrear")).toBe(true);
+    expect(g.conoce("rastrear:eco")).toBe(true);
+    expect(g.conoce("rastrear:bigotes")).toBe(false);
+    expect(g.opcionesConocidas("rastrear").map((o) => o.id)).toEqual(["eco"]);
+    expect(g.conocidos.map((h) => h.id)).toEqual(["rastrear"]);
+    expect(g.aprender("rastrear:nada")).toBe(false);
+  });
+
+  it("aprender el hechizo entero («rastrear»): todas sus opciones, como una hechicera", () => {
+    const g = new Grimorio(CAT2, { conocidos: ["rastrear:eco"] });
+    expect(g.aprender("rastrear")).toBe(true);
+    expect(g.opcionesConocidas("rastrear").map((o) => o.id)).toEqual(["eco", "bigotes", "centinela"]);
+    expect(g.aprender("rastrear:bigotes")).toBe(false);
+    expect(g.snapshot().conocidos).toEqual(["rastrear"]);
+  });
+
+  it("el grimorio magnate tiene todas las opciones sin aprenderlas", () => {
+    const g = new Grimorio(CAT2);
+    g.magnate = true;
+    expect(g.opcionesConocidas("rastrear")).toHaveLength(3);
+    expect(g.snapshot().conocidos).toEqual([]);
+  });
+
+  it("una opción es un hechizo (para el duelo y los textos): el coste, el enfriamiento y la animación del suyo; su efecto, el de la especie", () => {
+    const g = new Grimorio(CAT2);
+    const v = g.def("rastrear:bigotes")!;
+    expect(v).toMatchObject({ id: "rastrear:bigotes", base: "rastrear", opcion: "bigotes", coste: 0.3, enfriamientoS: 20, ensena: "morsa", mundo: { tipo: "revelar", que: "animales", radioM: 30, segundos: 15 } });
+    expect(v.nombre).toBe("rastrear · bigotes de morsa");
+    // La misma pieza cada vez (quien la guarda, como los encargados, puede compararla).
+    expect(g.def("rastrear:bigotes")).toBe(v);
+    expect(new Grimorio(CAT2).def("rastrear:bigotes")).toBe(v);
+  });
+
+  it("lanzar una opción paga el hechizo y enfría el hechizo entero (es uno solo)", () => {
+    const g = new Grimorio(CAT2, { conocidos: ["rastrear"] });
+    const r = g.lanzar("rastrear:eco");
+    expect(r.ok && r.hechizo.id).toBe("rastrear:eco");
+    expect(g.energia).toBeCloseTo(0.7);
+    expect(g.falta("rastrear")).toBe(20);
+    expect(g.porQueNo("rastrear:bigotes")).toBe("enfriandose");
+    expect(g.fraccion("rastrear:centinela")).toBe(1);
+  });
+
+  it("lanzarlo sin opción lanza la primera que conoce; una opción que no conoce no se lanza", () => {
+    const g = new Grimorio(CAT2, { conocidos: ["rastrear:bigotes"] });
+    expect(g.lanzar("rastrear:eco")).toEqual({ ok: false, por: "no-lo-conoce" });
+    const r = g.lanzar("rastrear");
+    expect(r.ok && r.hechizo.id).toBe("rastrear:bigotes");
+  });
+
+  it("una partida con los ids de antes («eco-de-orca», «centinela») carga con los nuevos", () => {
+    const g = Grimorio.restore({ conocidos: ["eco-de-orca", "centinela", "talla"] }, CAT2);
+    expect(g.opcionesConocidas("rastrear").map((o) => o.id)).toEqual(["eco", "centinela"]);
+    expect(g.conoce("talla")).toBe(true);
+    expect(g.snapshot().conocidos).toEqual(["talla", "rastrear:eco", "rastrear:centinela"]);
+    // Y quien aún pide por el id de antes (una prueba, un recorrido) lo encuentra.
+    expect(g.conoce("bigotes-de-morsa")).toBe(false);
+    expect(g.aprender("bigotes-de-morsa")).toBe(true);
+    expect(g.conoce("rastrear:bigotes")).toBe(true);
+    expect(g.def("eco-de-orca")?.id).toBe("rastrear:eco");
+  });
+});
+
+describe("T56 (D54): la energía mágica, visible: cuánto hay, cuánto falta y cuándo se llena", () => {
+  it("lectura: la fracción, el ritmo del cuerpo y los segundos hasta llenarse", async () => {
+    const { lecturaEnergia } = await import("./grimorio");
+    expect(lecturaEnergia(0.5, 1)).toEqual({ fraccion: 0.5, ritmo: 1, porS: RESERVA.recuperaPorS, llenaEnS: 30 });
+    expect(lecturaEnergia(0.5, 2).llenaEnS).toBeCloseTo(15);
+    expect(lecturaEnergia(1, 2).llenaEnS).toBe(0);
+    expect(lecturaEnergia(0, 0).llenaEnS).toBe(Infinity);
+    expect(lecturaEnergia(1.4, 1).fraccion).toBe(1);
+  });
+
+  it("el grimorio recuerda el ritmo del último tick; sin energía dice cuánto falta y cuántos segundos para tenerla", () => {
+    const g = new Grimorio(CAT, { conocidos: ["centinela"], energia: 0.1 });
+    g.tick(0.5, 2);
+    expect(g.ritmo).toBe(2);
+    expect(g.lectura().llenaEnS).toBeCloseTo((1 - g.energia) / (RESERVA.recuperaPorS * 2));
+    expect(g.porQueNo("centinela")).toBe("sin-energia");
+    expect(g.faltaEnergia("centinela")).toBeCloseTo(0.3 - g.energia);
+    expect(g.esperaEnergia("centinela")).toBeCloseTo((0.3 - g.energia) / (RESERVA.recuperaPorS * 2));
+    g.recargar(1);
+    expect(g.faltaEnergia("centinela")).toBe(0);
+    expect(g.esperaEnergia("centinela")).toBe(0);
+  });
+
+  it("el aviso de sin energía, en palabras: cuánto tiene, cuánto cuesta, en cuánto la tendrá y que comer la recarga más deprisa", async () => {
+    const { avisoSinEnergia } = await import("./grimorio");
+    const t = avisoSinEnergia({ energia: 0.12, coste: 0.3, ritmo: 1 });
+    expect(t).toMatch(/12 %/);
+    expect(t).toMatch(/30 %/);
+    expect(t).toMatch(/11 s/);
+    expect(t).toMatch(/com/);
+    expect(avisoSinEnergia({ energia: 0.12, coste: 0.3, ritmo: 0.25 })).toMatch(/hambre/);
+  });
+});

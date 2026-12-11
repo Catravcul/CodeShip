@@ -1461,8 +1461,8 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
       if (walk.shiftGear(dir) !== was) say(`Marcha x${walk.gear}: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo`, 2);
       showRunGears(true);
     }),
-    // T48 (D40): flying, ZR «Posarse» lands her (down until she touches); on her feet it is free.
-    { letter: "ZR", ...MANDO_VUELO.ZR, key: "KeyF", run: (on) => on && vuelo.flying && volarAqui.hacer("aterrizar") },
+    // T56 (D51: «no entiendo para qué sirve ZR; si quiero dejar de volar simplemente lo cancelo en el grimorio»): no ZR
+    // «Al suelo»: she stops flying by cancelling «Volar»; ZR stays free in the air as on her feet.
   ],
   // The grimorio (T23): the same switch as in sanctuary 3; here, the spells the powerful ones teach her (T22).
   grimorio: grimorio.pad(),
@@ -1495,7 +1495,7 @@ const nearAt = (x: number, z: number, y: number) => {
 const vuelo = new VueloLibre((p) => mundoVuelo(nearAt(p.x, p.z, p.y)));
 let flyUp = false;
 let flyDown = false;
-/** Landing (cast again in the air, or ZR «Posarse»): down until she touches a floor or the water. */
+/** Landing (cast again in the air): down until she touches a floor or the water. */
 let aterrizando = false;
 /** Back on her feet where she is (landed, or a teleport moved her): the flight is over. */
 function endFlight(): void {
@@ -1523,7 +1523,7 @@ const volarAqui = {
 /** A frame in the air (aerial-sanctuary/domain/vuelo-libre.ts); landing, straight down until she touches. */
 function frameFly(dt: number): void {
   const mv = walker.move();
-  // T54 (D49): touching the floor or the water lands her only when landing (ZR «Al suelo», or «Volar» cancelled).
+  // T54 (D49): touching the floor or the water lands her only when landing («Volar» cancelled; T56, D51: no ZR).
   const r = vuelo.step(dt, { forward: aterrizando ? 0 : mv.forward, right: aterrizando ? 0 : mv.right, yaw, up: flyUp && !aterrizando, down: flyDown || aterrizando, fast: pad.isOn("B"), posar: aterrizando });
   if (r.walk) {
     // Touched down: on the top of something it is a floor to walk on, as what she climbs.
@@ -1537,7 +1537,7 @@ function frameFly(dt: number): void {
   walk.facing = vuelo.facing;
 }
 let flyPadKey = "";
-/** A, X, B and ZR in the air: «Subir», «Bajar» (held), «Acelerar», «Al suelo», and the gear on L and R; on foot, as always (A «Subir» with «Volar» on). */
+/** A, X and B in the air: «Subir», «Bajar» (held), «Acelerar» (ZR free: T56, D51), and the gear on L and R; on foot, as always (A «Subir» with «Volar» on). */
 function refreshFlyPad(): void {
   const air = vuelo.flying;
   const k = `${air}|${aterrizando}|${vuelo.gear}|${body.motion}|${grimorio.vuela}`;
@@ -1546,9 +1546,8 @@ function refreshFlyPad(): void {
   if (air) {
     pad.setButton("A", { letter: "A", ...MANDO_VUELO.A, key: "Space" });
     pad.setButton("X", { letter: "X", ...MANDO_VUELO.X, key: "KeyC" });
-    pad.setButton("ZR", { letter: "ZR", ...MANDO_VUELO.ZR, key: "KeyF" });
+    pad.setButton("ZR", undefined);
     pad.enable("X", true);
-    pad.enable("ZR", !aterrizando);
     pad.setButton("B", runButton("aire"));
     showGears(pad, (t) => walker.moveTag(t), vuelo.gear, "vuelo");
     return;

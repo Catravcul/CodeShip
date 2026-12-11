@@ -77,6 +77,18 @@ export function corto(nombre: string): string {
   return w.charAt(0).toUpperCase() + w.slice(1);
 }
 
+/**
+ * T56 (D54): the energy bar's words: how much there is, when it is full and how her body paces it (eating fills it
+ * faster). Pure.
+ */
+export function textoEnergia(r: { readonly fraccion: number; readonly ritmo: number; readonly llenaEnS: number }): { readonly pct: string; readonly cuando: string; readonly ritmo: string } {
+  const pct = `${Math.round(Math.min(1, Math.max(0, r.fraccion)) * 100)} %`;
+  const cuando = r.fraccion >= 0.995 ? "llena" : Number.isFinite(r.llenaEnS) ? `llena en ${Math.ceil(r.llenaEnS)} s` : "no se recarga";
+  const x = (Math.round(r.ritmo * 10) / 10).toString().replace(".", ",");
+  const ritmo = r.ritmo >= 1.9 ? `bien comida ×${x}` : r.ritmo < 0.9 ? `con hambre ×${x}: come` : `×${x}: comer la acelera`;
+  return { pct, cuando, ritmo };
+}
+
 /** One choice of a spell's selector (T54: the forms of «Cambio de forma»). */
 export interface PadOpcion {
   readonly id: string;
@@ -91,6 +103,8 @@ export interface PadOpcion {
   readonly colores?: readonly [number, number];
   /** What its button says, when not just its name (T54: «Humana: vuelves a tu forma»). */
   readonly etiqueta?: string;
+  /** T56: two words under its name (what it reaches: «animales · 30 m»; a size: «4,4 m»). */
+  readonly nota?: string;
   /** A longer name, read aloud. */
   readonly aria?: string;
 }
@@ -105,6 +119,13 @@ export interface PadGrimorio {
   /** What is left of its cooldown (1 just cast, 0 ready), the seconds, and whether it can be cast now. */
   estado(id: string): { readonly fraccion: number; readonly falta: number; readonly listo: boolean };
   energia(): number;
+  /**
+   * T56 (D54: «no la veo y tampoco sé cómo se recarga»): the energy read whole for its bar: the share, her body's pace
+   * (well fed, ×2; hungry, ×0,25) and the seconds until it is full.
+   */
+  recarga?(): { readonly fraccion: number; readonly ritmo: number; readonly llenaEnS: number };
+  /** T56: what a spell costs (0–1), to mark it on the bar. */
+  coste?(id: string): number;
   /** Cast it (with the choice of its selector, if it has one). */
   lanzar(id: string, opcion?: string): void;
   /** Opened or closed (the level may say so). */

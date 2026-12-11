@@ -1,7 +1,7 @@
 import "./spell-pad.css";
 import { spellIcon } from "./spell-icons";
 import { spellLayout, type SpellLayout } from "./pad-layout";
-import { FILTROS, corto, filtrosCon, grupoDe, pagina, type FiltroId, type PadGrimorio, type PadHechizo, type PadOpcion } from "./spell-pad-model";
+import { FILTROS, corto, filtrosCon, grupoDe, pagina, textoEnergia, type FiltroId, type PadGrimorio, type PadHechizo, type PadOpcion } from "./spell-pad-model";
 
 const svg = (body: string) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 /** The filters' drawings: a grid (all), a switch (state), a globe (the world), a figure (the body), a flame (the elements). */
@@ -29,6 +29,11 @@ const DIGITS = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Dig
  * when a filter has more than fit, the last slot is «Más» (the next page). A spell with choices (T54: «Cambio de forma»)
  * opens its selector where the filters were. Keys: 1–9 and 0 cast the first ten, «,» and «.» change the filter, Esc closes
  * the selector.
+ *
+ * T56 (D52, D53): «Talla» and the spells that joined others («Rastrear», «Impulso», «Cuidar», «Elemental») open their
+ * selector too, each choice with two words under it (`PadOpcion.nota`: what it reaches, how tall). D54 («no la veo y
+ * tampoco sé cómo se recarga»): over the filters, the **magic energy's bar**: how much is left, when it is full and
+ * her body's pace (eating fills it faster); a spell that costs more than what is left shows its cost on the bar.
  */
 export class SpellPad {
   readonly el: HTMLElement;
@@ -42,6 +47,8 @@ export class SpellPad {
   private readonly slotEls = new Map<string, HTMLButtonElement>();
   /** Each spell's own name (T54 renames one that is on: «✓ Abeja» for «Cambio de forma»): the selector's title. */
   private readonly nombres = new Map<string, string>();
+  /** T56 (D54): the energy bar's parts, updated by `tick`. */
+  private energiaEl: HTMLElement | undefined;
 
   constructor(
     parent: HTMLElement,
@@ -129,8 +136,9 @@ export class SpellPad {
   render(): void {
     const g = this.g;
     if (!g) return;
-    const L = spellLayout(window.innerWidth, window.innerHeight);
     const all = g.conocidos();
+    // T56: standing, only the rows these spells need (the filters just above them).
+    const L = spellLayout(window.innerWidth, window.innerHeight, 5, all.length);
     for (const h of all) if (!h.nombre.startsWith("✓")) this.nombres.set(h.id, h.nombre);
     this.filtros = filtrosCon(all);
     if (!this.filtros.includes(this.filtro)) this.filtro = "todos";
@@ -153,7 +161,8 @@ export class SpellPad {
     if (selOpen) top = this.selHtml(sel, ops, L);
     if (!all.length) top = `<p class="hz-empty" style="${box(L.bar)}">Grimorio vacío: aún no conoces hechizos</p>`;
     else if (this.filtros.length && (!selOpen || L.sel.keepsBar)) top += this.barHtml(all, L);
-    this.el.innerHTML = slots.join("") + top;
+    this.el.innerHTML = slots.join("") + this.energiaHtml(L) + top;
+    this.energiaEl = this.el.querySelector<HTMLElement>(".hz-energia") ?? undefined;
     this.slotEls.clear();
     for (const b of this.el.querySelectorAll<HTMLButtonElement>(".hz-btn[data-v]")) this.slotEls.set(b.dataset.v!, b);
     this.tick();
@@ -167,6 +176,11 @@ export class SpellPad {
     const key = i < DIGITS.length ? ` (${DIGITS[i]!.slice(5)})` : "";
     const aria = `Hechizo «${h.nombre}»: ${h.efecto}${sel ? "; abre su selector" : ""}${key}`;
     return `<button class="hz-btn${estado ? " hz-estado" : ""}${sel ? " hz-sel-on" : ""}${this.selFor === h.id ? " open" : ""}" data-hz="hechizo" data-v="${esc(h.id)}" style="${pos(s)}" aria-label="${esc(aria)}" title="${esc(h.nombre)}"${estado ? ' aria-pressed="false"' : ""}><i class="ap-ico">${spellIcon(h.id)}</i><span${corto(h.nombre).length > 8 ? ' class="l"' : ""}>${esc(corto(h.nombre))}</span>${sel ? '<em class="hz-tri" aria-hidden="true"></em>' : ""}<s class="ap-cd" aria-hidden="true"></s></button>`;
+  }
+
+  /** T56 (D54): the magic energy's bar (its fill, the cost of the spell whose selector is open, its words). */
+  private energiaHtml(L: SpellLayout): string {
+    return `<div class="hz-energia" role="meter" aria-valuemin="0" aria-valuemax="100" style="${box(L.energia)}"><i class="hz-en-fill"></i><i class="hz-en-cost"></i><span class="hz-en-txt"><b>Energía mágica</b> <em></em> · <small></small></span></div>`;
   }
 
   private barHtml(all: readonly PadHechizo[], L: SpellLayout): string {
@@ -183,17 +197,43 @@ export class SpellPad {
     const o = ops
       .map(
         (op) =>
-          `<button class="hz-op${op.actual ? " on" : ""}" data-hz="opcion" data-v="${esc(op.id)}" aria-pressed="${!!op.actual}" aria-label="${esc(op.aria ?? `${h.nombre}: ${op.etiqueta ?? op.nombre}`)}">${op.icon ? `<i class="ap-ico">${op.icon}</i>` : op.colores ? `<i class="hz-sw" style="background:linear-gradient(135deg, ${hex(op.colores[0])} 50%, ${hex(op.colores[1])} 50%)"></i>` : ""}<span>${esc(op.nombre)}${op.natural ? "<small>tu forma</small>" : op.actual ? "<small>ahora</small>" : ""}</span></button>`,
+          `<button class="hz-op${op.actual ? " on" : ""}" data-hz="opcion" data-v="${esc(op.id)}" aria-pressed="${!!op.actual}" aria-label="${esc(op.aria ?? `${h.nombre}: ${op.etiqueta ?? op.nombre}`)}">${op.icon ? `<i class="ap-ico">${op.icon}</i>` : op.colores ? `<i class="hz-sw" style="background:linear-gradient(135deg, ${hex(op.colores[0])} 50%, ${hex(op.colores[1])} 50%)"></i>` : ""}<span>${esc(op.nombre)}${op.nota ? `<small>${esc(op.nota)}</small>` : op.natural ? "<small>tu forma</small>" : op.actual ? "<small>ahora</small>" : ""}</span></button>`,
       )
       .join("");
     const s = L.sel;
     return `<div class="hz-selector" role="dialog" aria-label="${esc(h.nombre)}: elige" style="left:${r(s.x)}px;width:${r(s.w)}px;bottom:${r(window.innerHeight - s.bottom)}px;max-height:${r(s.maxH)}px"><header><i class="ap-ico">${spellIcon(h.id)}</i><b>${esc(this.nombres.get(h.id) ?? h.nombre.replace(/^✓\s*/, ""))}</b><button class="hz-x" data-hz="cerrar" aria-label="Cerrar el selector (Esc)">${CLOSE_ICON}</button></header><div class="hz-ops">${o}</div></div>`;
   }
 
-  /** Each spell's cooldown and whether a state spell is on, a few times a second. */
+  /**
+   * T56 (D54): the energy bar: its fill (orange when the spell whose selector is open costs more than what is left) and
+   * its words (how much, when it is full, her body's pace); the open spell's cost, marked on it.
+   */
+  private tickEnergia(g: PadGrimorio): void {
+    const el = this.energiaEl;
+    if (!el) return;
+    const r = g.recarga?.() ?? { fraccion: g.energia(), ritmo: 1, llenaEnS: NaN };
+    const t = textoEnergia(r);
+    const f = Math.max(0, Math.min(1, r.fraccion));
+    const coste = this.selFor ? (g.coste?.(this.selFor) ?? 0) : 0;
+    el.style.setProperty("--en", f.toFixed(3));
+    el.style.setProperty("--coste", coste.toFixed(3));
+    el.classList.toggle("falta", coste > f + 1e-9);
+    el.classList.toggle("baja", f < 0.3);
+    el.classList.toggle("con-coste", coste > 0);
+    const em = el.querySelector("em");
+    const sm = el.querySelector("small");
+    if (em && em.textContent !== t.pct) em.textContent = t.pct;
+    const rest = `${t.cuando} · ${t.ritmo}`;
+    if (sm && sm.textContent !== rest) sm.textContent = rest;
+    el.setAttribute("aria-valuenow", String(Math.round(f * 100)));
+    el.setAttribute("aria-label", `Energía mágica: ${t.pct}, ${t.cuando}; se recarga sola, al ritmo de tu cuerpo (${t.ritmo}): bien comida, al doble; con hambre, a un cuarto`);
+  }
+
+  /** Each spell's cooldown, whether a state spell is on and the energy bar, a few times a second. */
   tick(): void {
     const g = this.g;
     if (!g) return;
+    this.tickEnergia(g);
     for (const [id, el] of this.slotEls) {
       const e = g.estado(id);
       const on = !!g.activo?.(id);

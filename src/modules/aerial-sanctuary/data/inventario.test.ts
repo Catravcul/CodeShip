@@ -217,7 +217,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // entrar en las clases y demás pisos, y cumple una jornada; no hace falta que nadie le enseñe».
     expect(NIVEL_ABEJA).toBe(3);
     expect(HECHIZOS_ABEJA.map((h) => h.id)).toContain(FORMA_HUMANA.id);
-    expect(HECHIZOS_ABEJA.length).toBeGreaterThanOrEqual(24);
+    // T56 (D53): the minimum of spells, merged by shared base (10 in the 3, each with its options).
+    expect(HECHIZOS_ABEJA.length).toBeGreaterThanOrEqual(10);
     const humana = JORNADA_ABEJA.filter((t) => FORMA_ABEJA[t.que] === "humana").map((t) => t.que);
     expect(new Set(humana)).toEqual(new Set(["puesto", "clase"]));
     expect(aulaDeAbeja(L, 1)).toBeDefined();

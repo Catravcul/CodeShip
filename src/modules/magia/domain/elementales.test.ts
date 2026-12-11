@@ -110,3 +110,16 @@ describe("los elementales (T31; D38: se lanzan en cualquier sitio; D7: los maest
     expect(ensenar(alumna, new Grimorio(HECHIZOS), "fuego")).toBe("aprendido");
   });
 });
+
+describe("bajo el agua (la nave llena de agua del 2; Berón 2026-12-11: «todas han ido hacia arriba»)", () => {
+  // El agua sube a 50 m; ella está a 10 m, dentro; el suelo, a 0.
+  const dentro: Mar = { agua: () => 50, suelo: () => 0 };
+  it("va hacia su frente, no sube a la superficie, y lo que cae cae al suelo", () => {
+    for (const e of ["fuego", "tierra"] as const) {
+      const t = trayecto({ ...L(10, 0, 0), inclinacion: 0 }, e, dentro);
+      expect(t.hasta.y, e).toBeCloseTo(10, 5);
+      expect(Math.hypot(t.hasta.x, t.hasta.z), e).toBeGreaterThan(5);
+      expect(t.bajo, e).toBe(0);
+    }
+  });
+});

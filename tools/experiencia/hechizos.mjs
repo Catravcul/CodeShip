@@ -113,6 +113,10 @@ export async function hechizos(j) {
   s = await state(p);
   j.check("X mantenida baja", s.body.y < y2 - 0.3, `${y2.toFixed(1)} → ${s.body.y.toFixed(1)} m`);
   await capture(j, "volar", "Volando con el mando nuevo");
+  // Back over the land she took off from (the joystick took her ~7 m on, over the hall's lake; D49 and grimorio.md:
+  // over water «lo de debajo» is the water, and the Talla does not grow in it): the joystick back the same.
+  await j.stick(".vstick.s3-move", 0, 45, 1500);
+  await p.waitForTimeout(400);
   // T54 (D49: «no deja de volar ni aunque toque suelo»): X held all the way down, she touches the floor and keeps flying.
   await j.hold(S("X"), 4500);
   await p.waitForTimeout(400);
@@ -125,10 +129,11 @@ export async function hechizos(j) {
   s = await state(p);
   const landed = await pad(p);
   j.check("ZR «Al suelo» la posa (anda) sin apagar el hechizo: A pasa a «Subir»", !s.flying && s.activos.includes("volar") && /^Subir/.test(landed.A), `y ${s.body.y.toFixed(2)} · ${s.body.motion} · ${landed.A} · ${s.activos}`);
+  const yLanded = s.body.y;
   await j.tap(S("A"), "A «Subir»");
   await p.waitForTimeout(1500);
   s = await state(p);
-  j.check("posada con el vuelo activo, A la vuelve a subir (gratis)", s.flying && s.body.y - y0 > 0.8, `y ${s.body.y.toFixed(2)}`);
+  j.check("posada con el vuelo activo, A la vuelve a subir (gratis)", s.flying && s.body.y - yLanded > 0.8, `y ${yLanded.toFixed(2)} → ${s.body.y.toFixed(2)}`);
   await cast(j, "Volar");
   for (let i = 0; i < 40 && (await state(p)).flying; i++) await p.waitForTimeout(400);
   s = await state(p);

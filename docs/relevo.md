@@ -328,6 +328,46 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   del repo, un puerto de vite por agente; al fusionar, `CHANGELOG` y plan se resuelven quedándose con ambos lados y una sola
   sección del día.
 
+## Relevo 2026-12-11 06:30 — sesión principal: a mitad del plan del 2026-12-10 (seguir en otra sesión)
+
+**Léelo entero antes de nada.** Plan vivo: [plan-2026-12-10.md](plan-2026-12-10.md) (D36–D58, T46–T58). Antes:
+[plan-2026-12-09b.md](plan-2026-12-09b.md), [plan-2026-12-09.md](plan-2026-12-09.md), [plan-2026-12-08.md](plan-2026-12-08.md),
+todos en 🟩.
+
+- **Fusionado hoy y ayer:** T46 esfera (#111), T47 anaconda (#105), T48 hechizos libres (#106), T49 abeja 1,85 m (#107),
+  T50 centro galáctico (#113), T52 árboles de pared (#114), T54 hechizos de estado (#109), T55 mando de hechizos (#108).
+  Otra sesión de Berón fusionó también #90, #97 y #112 (recorridos PX).
+- **Lanzadas en la sesión anterior, sin terminar al escribir esto** (cada una en su rama; se les pidió subir su avance
+  con commits «WIP …» y abrir su PR al acabar, con su relevo). Mira en GitHub sus PR y ramas:
+  - **T51 `pisos-esfera`**: pisos en esferas transparentes quietas alrededor del agujero negro (banda 540–930 m del eje,
+    35–430 m de alto: `ESFERAS_PISO`, `BANDA_PISOS` en `data/pisos-esfera.ts`) y fuera las alfombras del 3. Pendiente
+    que avisó T52: borrar las reservas de pisos en `MARCO` y las raíces a flote con estaciones (si T57 ya quitó los árboles,
+    sobra); una prueba que cruce sus esferas con `libreDelSistemaSolar` de T50.
+  - **T53 `rotacion-areas`**: clases, gimnasio y yoga en la rotación con aforo; maestros en las construcciones humanas
+    en forma humana; todos a la carrera. Tenía PX-46/PX-47 por correr.
+  - **T56 `hechizos-minimos`**: sin ZR, Talla con selector, fundir hechizos (Rastrear = Eco de orca + Bigotes de morsa…),
+    energía mágica visible.
+  - **T57 `abeja-agujero-negro`**: fuera el panal y los árboles colosales (que se puedan volver a poner), agujero negro
+    mucho mayor que la abeja (~86 m), la abeja nace de él.
+  Si una rama no tiene PR ni avances recientes, el agente se perdió: relánzala con su fila del plan y [agentes.md](agentes.md).
+- **Por lanzar:** **T58 `murales-relieve`** tras T57 (necesita el tamaño final del agujero negro): el sistema solar 3D
+  vuelve a la composición de cada mural de T36/T42 **vista de frente igual, con profundidad (relieve)**, al tamaño de
+  mural, dentro de su esfera transparente que rota y orbita (T50 inventó escenas y las hizo pequeñas: D57 lo corrige).
+- **Esperando a Berón:** ¿vertebrados en el selector de formas?; el Sol mayor que la mitad pedida (T50); estatuas cabeza
+  abajo en la otra cara del suelo (lo resolverá T58 con el relieve de frente); probar T32 en su iPhone (`?prueba`).
+- **Cómo fusionar (lo aprendido):** en el worktree de la rama, `git fetch origin integracion && git merge FETCH_HEAD`;
+  si chocan docs, `python3 tools/fusionar-docs.py Tnn <PR>` (plan y CHANGELOG) y `docs/relevo.md` dejando los dos lados;
+  otros choques, a mano mirando ambos lados; `git grep '^<<<<<<< '` vacío; `npx tsc --noEmit`, `npm run lint:arch`,
+  `npm run check:docs` y `npx vitest run` de lo tocado (la suite entera tarda >10 min con agentes corriendo;
+  `sanctuary-one/application/wildlife.test.ts` agota los 5 s si la máquina va cargada: sola pasa); empujar la fusión y
+  `gh api -X PUT repos/Catravcul/CodeShip/pulls/<n>/merge -f merge_method=merge` (si da 405 «conflicts» justo tras
+  empujar, esperar unos segundos: GitHub recalcula). Luego fila del plan a 🟩 PR #n, línea en el Registro, borrar worktree.
+- **Ojo:** el CI tarda 4–5 h; los recorridos en local con `EXPERIENCIA_SIN_REGISTRO=1 node tools/experiencia/run.mjs
+  PX-nn` tras `npx vite build` (si falta el Chromium de Playwright, enlazar `/usr/bin/google-chrome` en la ruta que pide;
+  `npm install --no-save playwright@1` si no está). Nunca `pkill` amplio: hay servidores de otros agentes. Máximo 4
+  agentes a la vez: con más se agota el límite de uso de Berón (pasó el 2026-12-10 a las 22:30).
+- **Procesos:** ninguno propio; los de los agentes de arriba, en su sesión.
+
 ## Relevo 2026-12-09 22:55 — sesión principal: plan de la tarde hecho (T40–T45)
 
 - **Seguir por aquí (2026-12-10 17:55):** [plan-2026-12-10.md](plan-2026-12-10.md) (D36–D40, T46–T48).
@@ -1030,3 +1070,36 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `putAt(8590, 0, 8290)`, `look(…hacia (8462, 8139)…, 0.12)` a las 18:30 con una abeja (su raíz); `setHour(23)` y volar a
   ~(8860, 800, 8660) mirando a (8709, 8826) (la mantis en su rama).
 - **Procesos:** ninguno corriendo (vite 5232 parado).
+
+## Relevo 2026-12-10 — T53 rotacion-areas (D45, D46, D47, PR #110)
+
+- **Rama / worktree:** `rotacion-areas` en `../codeship-rotacion-areas`, PR #110 hacia `integracion`, sin fusionar.
+- **Hecho:** D45: `data/areas-nave.ts` define las áreas de la rotación, por su id y el de la estación de su piso, con su
+  aforo: la sala de yoga (`entrenamiento:piso-4`, 9), el gimnasio (`piso-1`, 30), la calistenia (`piso-2`, 20), el aula
+  (25) y el comedor (30). En `application/rotacion.ts`, `INTEGRANTES_NAVE` reúne a los 17 maestros, las 11 de la isla y 4
+  abejas, en 4 grupos de 8. `areaDe` da (g+h+d) mod 4, `huecoDe` el hueco de cada uno en su área y `asientoDe` su sitio
+  en el comedor. `roster.ts` añade `whereAt(…, areaAt)` y `Whereabouts` `area`: las entrenadoras entrenan, y sin turno
+  van, a su área. `areas-aforo.test.ts` comprueba el aforo con las jornadas de todos. D46: `lugarDeMaestro`; la jornada
+  nueva de los maestros (`JORNADA_MAESTRO` con `area`); `sitio-aula.ts` `huecosEnArea`, `asientosEnComedor`,
+  `sitioEnArea`, `sitioEnComedor`, que buscan los sitios en los muebles del piso, con los sólidos filtrados para ir
+  deprisa. La abeja va a su área de 16 a 18 (`areaDeAbeja`). D47: `domain/carrera.ts` (58,5 / 18 / 72 m/s); la usan los
+  maestros a talla humana, la abeja pequeña, `s3-trainers.ts` (con `fig.run`) y la gente del 1 (`sanctuary-one.ts`, que
+  ahora sale en ≤ 4 s). Arreglo: `Maestros.paso` compartía el `dt` entre maestros.
+- **Para Berón:**
+  - La segunda sala de entrenar es la calistenia, porque no hay otro gimnasio en la nave; el gimnasio propio del 3
+    (`entrenamiento:gimnasio`) queda sin uso en la jornada.
+  - Los aforos del gimnasio y la calistenia son nuestros.
+  - En las ramas los maestros duermen y descansan con su forma humana a su tamaño: no se pasan a la forma de insecto
+    dentro de la nave (es cosa de la magia, T54).
+- **Pendiente:**
+  - La clase de elementales (`s3-clase.ts`) devuelve a sus personas volando a su velocidad, no a la carrera.
+  - Tras saltar el reloj, alguna sigue «prestada» un rato.
+  - Fuera de la montaña los maestros siguen yendo a su velocidad.
+  - PX-46 y PX-47: ver el comentario del PR (PX-47 se cambió y se volvió a correr).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/application/{rotacion,areas-aforo,sitio-aula,maestros,abeja-jornada}.test.ts
+  src/modules/aerial-sanctuary/domain/{carrera,roster}.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts`. En
+  vivo: `codeshipS3.setHour(14.5)` y el aula (`entrenamiento:aulas`), `setHour(11.5)` y el comedor, `setHour(8.5)` y
+  `entrenamiento:piso-1`; `codeshipS3.crowd.positions()` (claves `area:…`) y `biome.maestros.last` (`que`, la etiqueta
+  «le toca …»).
+- **Procesos:** ninguno corriendo (vite 5227 parado).
+

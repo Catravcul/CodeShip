@@ -144,7 +144,7 @@ puesto el encargado vuela a la esfera del piso del entrenamiento y entra por su 
 de cristal; sin alfombras, D42: vuela por las puertas, `application/maestros.ts` `vuelo`), lanza su **hechizo de talla**
 (el del grimorio, T23: [grimorio.md](grimorio.md)) en el aire delante del piso, se le ve encoger con su efecto a la talla que cabe por la puerta y bajo el techo de su sala
 (la humana, 1,85 m, para los 17), y **entra a talla humana** por los caminos del piso y la puerta de la sala hasta su
-sitio, junto a la persona de turno, sin atravesar muros, puertas ni muebles (`application/sitio-puesto.ts`, con su prueba); al
+sitio (corriendo desde D47), junto a la persona de turno, sin atravesar muros, puertas ni muebles (`application/sitio-puesto.ts`, con su prueba); al
 acabar el turno sale igual y vuelve a crecer en la entrada antes de irse volando. Los del glaciar salen por la
 compuerta sur y no se les dibuja en la nave (`application/maestros.ts`, `SitioPuesto`).
 
@@ -153,11 +153,56 @@ compuerta sur y no se les dibuja en la nave (`application/maestros.ts`, `SitioPu
 hechizo (va a su grimorio: T23); «**Insectos superados n/17**» en la tarjeta y en Misiones; con los 17 se abre el santuario 4 (se guarda en la
 partida). Un puesto ganado: «✓ Superaste al avispón».
 
+## La rotación de las áreas, las construcciones humanas y la carrera (T53: D45, D46, D47)
+
+> Berón, 2026-12-10 19:03: D45 «¿el aula es muy pequeña? ¿Eso se debe a que en alguna hora entra todo el mundo? Entonces le
+> falta la rotación de las demás áreas; lo mismo se puede hacer con el gym y yoga: en lugar de ser horas estáticas para
+> todo el mundo se pueden juntar a la rotación de tareas, de modo que nunca se llenarían». D46 «se supone que usan las
+> mismas construcciones humanas; de hecho suelen pasar mayoritariamente en su forma humana». D47 «todos los miembros de
+> los sanctuarys deben correr a sus puestos de trabajo a máxima velocidad».
+
+**Las áreas** (`data/areas-nave.ts`): los pisos humanos de la nave, por su id de Áreas y el de la estación de su piso
+(nunca por coordenadas: T51 los moverá a esferas), cada uno con su **aforo** (de sus muebles reales, o nuestro):
+
+| Área | Piso (id) | Aforo | De dónde |
+| --- | --- | --- | --- |
+| La sala de yoga | `entrenamiento:piso-4` («Salas» de Entrenamiento) | 9 | real: 8 esterillas y la tarima de quien guía |
+| El gimnasio | `entrenamiento:piso-1` | 30 | nuestro (unas 70 máquinas) |
+| La calistenia, el parkour y el crossfit | `entrenamiento:piso-2` | 20 | nuestro |
+| El aula | `entrenamiento:aulas` (cima de Ciencias) | 25 | real: 24 pupitres y la mesa del profesor |
+| El comedor | `entrenamiento:restaurante` (anillo del Restaurante, `servicios:piso-1:anillo`) | 30 | real: «el comedor gourmet para 30» |
+
+No hay sala propia de entrenamiento de fuerza aparte del gimnasio: la calistenia (su piso vecino) hace de segunda. **La
+rotación** (`application/rotacion.ts`: `INTEGRANTES_NAVE`, `grupoDe`, `areaDe`): los integrantes de la nave (los 17
+maestros, las 11 entrenadoras de la isla y hasta 4 abejas hechiceras; D1, todos iguales) van en **4 grupos mezclados de
+8**; a la hora *h* del día *d* el grupo *g* está en el área (*g* + *h* + *d*) mod 4: en cada hora cada grupo en un área
+distinta, que cambia cada hora y cada día. Así a un área va como mucho un grupo (8), por debajo de su aforo; cada uno
+tiene su hueco en cada área (el de su orden en su grupo, `huecoDe`: en la sala de yoga, una esterilla o la tarima, que
+guía) y su asiento en el comedor (`asientoDe`; comen todos a la vez, 28 ≤ 30). Quién va a su área y cuándo: las
+entrenadoras al entrenar (8–9 y 14–15) y en un bloque de tareas sin turno; los maestros en sus horas de área (7–9, 14 y
+18), de 16 a 18 si no enseñan los elementales, y sin turno; la abeja, de 16 a 18. Lo prueba `areas-aforo.test.ts`: en
+ninguna hora de ningún día un área ni el comedor pasan de su aforo. Los sitios (`application/sitio-aula.ts`
+`huecosEnArea`, `asientosEnComedor`): en el suelo del piso, libres, a 1,1 m de los demás y a los que se llega sin
+atravesar nada (`sitio-aula.test.ts`, a escala 1 y 1,5). Los grupos y el orden son nuestros (**licencia**); la gente del
+glaciar entrena y come en su campamento.
+
+**Los maestros en las construcciones humanas** (D46): comen en el comedor y hacen el yoga, el entreno y la clase en su
+área, a talla humana con su hechizo, como en su puesto ([maestros-s3.md](maestros-s3.md)); en las ramas de los cedros
+solo duermen y descansan. Fuera de la montaña siguen siendo insectos (D7). No se tocó el hechizo de forma (T54).
+
+**A la carrera** (D47, `domain/carrera.ts`): los integrantes de los santuarios 1 y 3 van a sus puestos y áreas a la
+velocidad más alta del juego: el sprint real (6,5 m/s) en la marcha ×9, **58,5 m/s** a pie; 18 m/s nadando y 72 m/s
+volando (las personas entre estaciones, los maestros a su tamaño hacia un piso). Corren con la postura de correr. En el 1,
+salen de su sitio a los pocos segundos de cambiar su jornada (antes, hasta un minuto real); las alfombras siguen con su
+vuelo.
+
 ## Entrenadoras
 
 Personas de Cold Sanctuary cuyo oficio encaja (`data/trainers.ts`, de `Professions.cs` y `docs/personajes`), con su aspecto
 atestiguado como figuras de cubos sencillas y su nombre encima. Su jornada es la de `WorkRoster` (desde el 2026-11-05):
-entrenamiento 8–9 y 14–15, tareas 9–11, 12–14 y 15–16, comida 11–12, libre desde las 16 (`domain/roster.ts`). Qué puesto cubre cada
+entrenamiento 8–9 y 14–15, tareas 9–11, 12–14 y 15–16, comida 11–12, libre desde las 16 (`domain/roster.ts`); desde
+T53 entrenan en el área que les da la rotación (abajo, «La rotación de las áreas»), y en un bloque de tareas sin turno
+van también a ella. Qué puesto cubre cada
 una es nuestro (**licencia**); la tabla es el día 0: desde D1 rotan cada día entre las de su base (arriba, «Los puestos
 rotan»). De 16 a 18, si les toca, enseñan los elementales sobre el mar ([santuario3-iniciacion.md](santuario3-iniciacion.md)
 «La clase de elementales»):
@@ -184,9 +229,11 @@ rotan»). De 16 a 18, si les toca, enseñan los elementales sobre el mar ([santu
 Adaguchi y Andrea se quedan cada uno en su piscina todo el día (hasta la fase 6 el puesto 3 era de Luciana, que pasó al control de misión, su oficio en Cold Sanctuary): desde que el puesto 3 está en la piscina de supervivencia, ir
 de una piscina a otra pasando por la comida no cabe en la hora de comer, y se saltarían la comida.
 
-Entrenando están en el gimnasio; a comer y libres, en el cruce de la isla (la gente del glaciar, en su campamento). Van andando por
-los caminos (1,4 m/s) y entran a su sitio por la puerta de la sala, sin atravesar muebles; **salen antes** para llegar a su hora al
-siguiente sitio (miden el camino y salen cuando ya no cabe en lo que queda: `leaveFor`), sin andar más deprisa. El turno del puesto va primero: si ir a
+Entrenando están en el área que les da la rotación (D45); a comer y libres, en el restaurante del campus, cada una en su
+asiento del comedor (D46; la gente del glaciar, en su campamento). **Van corriendo** por los caminos a la velocidad más
+alta del juego (D47: 58,5 m/s; entre estaciones, volando a 72 m/s) y entran a su sitio por la puerta de la sala, sin
+atravesar muebles; salen a tiempo para llegar a su hora al siguiente sitio (miden el camino y salen cuando ya no cabe en
+lo que queda: `leaveFor`). El turno del puesto va primero: si ir a
 comer o a entrenar y volver no cabe antes de su siguiente turno, se queda en su puesto, y de su puesto sale como mucho un cuarto de hora antes (pregunta 7).
 Tras un salto del reloj (dormir, la hora de una prueba) cada una va a donde la pone su día, sin contar dónde estaba: antes,
 quien se saltaba la comida (en la nave el restaurante queda a ~600 m, 1,4 h de camino) seguía en su puesto de la tarde
@@ -222,14 +269,15 @@ en (−230, 210) y cuenta como habitado en la prueba de los 300 m.
 ## Preguntas abiertas para Berón
 
 1. **Quién cubre cada puesto** es nuestro: Cold Sanctuary da los oficios, no estos turnos. ¿Vale el reparto de la tabla?
-2. ~~Andando a escala de tiempo~~ — respondida (salen antes, sin andar más deprisa).
+2. ~~Andando a escala de tiempo~~ — respondida (salen antes, sin andar más deprisa); desde D47 van corriendo.
 3. ~~La Magnate~~ — respondida (sin sustituta: el puesto espera al siguiente turno).
 4. **El glaciar** está fuera de las islas, a ~2 km al norte, con todo a escala ×1,5 como las islas. ¿Le vale el sitio, o lo prefiere
    como una isla más del archipiélago?
 5. **Parábolas a 600 m** sobre el hielo (las reales a ~6–7,5 km) y la subida de la centrífuga a 1,5 g/s en la escena (la real a
    0,1 g/s, la de la pregunta): el tiempo de los pasos se comprime. ¿Vale así?
 6. **Quién cubre los puestos 5–12** también es nuestro (oficios de Cold Sanctuary): ¿vale el reparto?
-7. **Andar con el reloj del juego**: una hora del juego dura un minuto y se anda a 1,4 m/s, así que una hora son ~84 m. De
+7. ~~**Andar con el reloj del juego**~~ — respondida por D47 (2026-12-10: «deben correr a sus puestos de trabajo a máxima
+   velocidad»): van corriendo a 58,5 m/s, así que del puesto al comedor o a su área tardan segundos. Lo de antes: una hora del juego dura un minuto y se anda a 1,4 m/s, así que una hora son ~84 m. De
    un puesto de la isla de entrenamiento al cruce donde se come hay ~100 m por los caminos (más de una hora del juego) y al
    gimnasio ~200 m (~2,4 horas), más que la comida (1 hora) o el entrenamiento (1 hora). Saliendo antes, sin andar más
    deprisa, quien da un puesto lo dejaría casi todo el turno vacío. Mientras, el turno del puesto va primero: si ir a comer

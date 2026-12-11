@@ -10,7 +10,8 @@ import { TOWERS } from "@modules/sanctuary-one/data/site";
 import { CAMPUS_IN_S1, CAMPUS_RETOS } from "./campus";
 import { PUPA_AREA, PUPA_POINT } from "./pupa-abeja";
 import { TARIMA } from "./fixtures";
-import { AULA, sitiosEnAula } from "../application/sitio-aula";
+import { AULA, asientosEnComedor, huecosEnArea, sitiosEnAula } from "../application/sitio-aula";
+import { AREAS_NAVE, AREAS_ROTACION, COMEDOR_NAVE, QUE_EN_AREA } from "./areas-nave";
 import { shortestWay } from "../domain/route";
 import { LAKE_LARVAE, LARVAS_EN_LA_NAVE, naveLake } from "./larvas-lago";
 import { larvaHome } from "../domain/larvas-lago";
@@ -267,16 +268,26 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
         }
   });
 
-  it("§10b Los maestros: los insectos gigantes son insecto-humanos artificiales con su jornada; viven en las ramas y dan clase en el piso de clase (el aula del campus), sin escuela en el centro (D34)", () => {
+  it("§10b Los maestros: los insectos gigantes son insecto-humanos artificiales con su jornada; duermen en las ramas y lo demás lo hacen en los pisos humanos a talla humana (D46), el yoga, el entreno y la clase por la rotación de las áreas (D45), sin escuela en el centro (D34)", () => {
     // 2026-12-07: «son artificiales con inteligencia humana, ya saben lo que se le enseñará al pulpo, y son los maestros».
     expect(MAESTROS.length).toBe(airBiome(1).species.filter((s) => s.kind === "animal").length);
     for (const m of MAESTROS) for (const l of m.lecciones) expect(maestroDeLeccion(l)?.id, l).toBe(m.id);
-    for (const q of ["dormir", "desayuno", "entrenar", "yoga", "clase", "comida", "descanso", "cena", "libre"]) expect(JORNADA_MAESTRO.some((t) => t.que === q), q).toBe(true);
+    for (const q of ["dormir", "desayuno", "area", "clase", "comida", "descanso", "cena", "libre"]) expect(JORNADA_MAESTRO.some((t) => t.que === q), q).toBe(true);
     // D34 (2026-12-09) «se supone que ya tenemos un piso de clase»: their classes in the campus's classroom, at human size.
     expect(area("entrenamiento:maestros")).toBeUndefined();
     expect(area(AULA.area)).toBeDefined();
     expect(sitiosEnAula(L, MAESTROS.map((m) => m.id)).size).toBe(MAESTROS.length);
-    expect(JORNADA_MAESTRO.find((t) => t.que === "clase")?.label).toMatch(/aula/);
+    // D45 (2026-12-10) «en lugar de ser horas estáticas para todo el mundo se pueden juntar a la rotación de tareas»: the
+    // yoga room, the gym, the calisthenics and the classroom, each with its capacity; D46 «usan las mismas construcciones
+    // humanas»: those floors and the restaurant, by their ids.
+    expect(new Set(Object.values(QUE_EN_AREA))).toEqual(new Set(["yoga", "entrenar", "clase"]));
+    for (const a of AREAS_ROTACION) {
+      expect(area(AREAS_NAVE[a].area), a).toBeDefined();
+      expect(huecosEnArea(L, a).length, a).toBe(AREAS_NAVE[a].aforo);
+    }
+    expect(asientosEnComedor(L).length).toBe(COMEDOR_NAVE.aforo);
+    for (const q of ["desayuno", "comida", "cena"]) expect(JORNADA_MAESTRO.find((t) => t.que === q)?.label, q).toMatch(/comedor/);
+    expect(JORNADA_MAESTRO.find((t) => t.que === "dormir")?.label).toMatch(/rama/);
   });
 
   it("§10c Los encargados: los insectos gigantes dirigen los puestos del entrenamiento y hay que superarlos en un duelo amistoso para el santuario 4", () => {

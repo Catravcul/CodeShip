@@ -1,6 +1,6 @@
 import { REAL_ONLY } from "@core/realism";
 import type { GameSettings, StartCamera } from "@modules/settings/domain/settings";
-import { START_CAMERAS, ANIMALS_PER_PERSON, INSECTS_PER_PERSON, PULPO_MINUTES, ABEJA_MINUTES, WOOD_GRIDS } from "@modules/settings/domain/settings";
+import { START_CAMERAS, ANIMALS_PER_PERSON, INSECTS_PER_PERSON, PULPO_MINUTES, ABEJA_MINUTES, CERDO_MINUTES, WOOD_GRIDS } from "@modules/settings/domain/settings";
 import { MAGNATE_TEXT } from "@modules/magia/data/hechizos";
 import { settings } from "./settings-store";
 import "./settings.css";
@@ -80,9 +80,16 @@ const ROWS: readonly Row[] = [
   {
     key: "pulpoMinutes",
     label: "Huevo de pulpo",
-    help: "Santuario 1: cuánto tarda en nacer el pulpo del globo de agua, pasando por sus estadios. Para verlo, 1 o 3 minutos; como sería en el juego, 2 horas",
+    help: "Cuánto tarda en nacer el pulpo gigante, pasando por sus estadios (se mudó del santuario 1 al 2: D66). Para verlo, 1 o 3 minutos; como sería en el juego, 2 horas",
     value: (s) => (s.pulpoMinutes === "120" ? "2 horas" : `${s.pulpoMinutes} min`),
     next: (s) => PULPO_MINUTES[(PULPO_MINUTES.indexOf(s.pulpoMinutes) + 1) % PULPO_MINUTES.length]!,
+  },
+  {
+    key: "cerdoMinutes",
+    label: "Gestación del cerdo",
+    help: "Santuario 1: cuánto tarda el cerdo gigante en pasar de embrión a lechón en su nido del robledal (114 días reales), por sus estadios. Para verlo, 1 o 3 minutos; como sería en el juego, 2 horas",
+    value: (s) => (s.cerdoMinutes === "120" ? "2 horas" : `${s.cerdoMinutes} min`),
+    next: (s) => CERDO_MINUTES[(CERDO_MINUTES.indexOf(s.cerdoMinutes) + 1) % CERDO_MINUTES.length]!,
   },
   {
     key: "abejaMinutes",

@@ -9,7 +9,6 @@ import { textSign } from "./interior/sign";
 import { AnimalHerd } from "./animal-bodies";
 import { PoolMorfologico, RebanoMorfologico, tempoDe } from "./morfologia-instancias";
 import { morfologia } from "@modules/fauna/data/morfologia";
-import { HuevoPulpo } from "./s1-pulpo-huevo";
 
 /**
  * Sanctuary 1 drawn from its layout (docs/design/santuario1.md). Every catalogue model is ONE geometry and one
@@ -462,7 +461,6 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
     globe.name = "globo-ballenas";
     globe.renderOrder = 2;
     root.add(globe);
-    root.add(embryo());
   }
 
   add(L.walls.map((s) => box(s.x0, s.x1, s.y0, s.y1, s.z0, s.z1)), mat(0x8fd8ff, { transparent: true, opacity: 0.18, roughness: 0.1, depthWrite: false }), "acrilico");
@@ -575,20 +573,4 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
       }
     },
   };
-}
-
-/** The octopus egg's clock (sanctuary-one.ts advances it every frame, seen or not, by the settings' duration). */
-export const PULPO: { k: number; fig?: THREE.Object3D } = { k: 0 };
-
-/**
- * The octopus egg in the whales' globe and the newborn that leaves it (s1-pulpo-huevo.ts: one model all along, the
- * morphology library's octopus). Built once; each frame (onBeforeRender of its chorion, drawn even off screen) it poses
- * the octopus at the egg's clock.
- */
-function embryo(): THREE.Object3D {
-  const h = new HuevoPulpo();
-  // T66 (D72): the hatchling, for the camera of its birth's cinematic (ui/cinematica.ts).
-  PULPO.fig = h.fig.root;
-  h.shell.onBeforeRender = () => void h.update(PULPO.k, performance.now() / 1000);
-  return h.g;
 }

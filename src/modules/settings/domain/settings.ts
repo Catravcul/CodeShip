@@ -45,6 +45,9 @@ export const PULPO_MINUTES: readonly PulpoMinutes[] = ["1", "3", "10", "120"];
 /** How long sanctuary 3's honeybee in its pupa (the hollow pyramid's middle) takes from egg to adult, minutes (its sibling: the same choices). */
 export type AbejaMinutes = PulpoMinutes;
 export const ABEJA_MINUTES: readonly AbejaMinutes[] = PULPO_MINUTES;
+/** How long sanctuary 1's giant pig takes from the embryo to birth in its nest (T63, D67; the same choices). */
+export type CerdoMinutes = PulpoMinutes;
+export const CERDO_MINUTES: readonly CerdoMinutes[] = PULPO_MINUTES;
 /** What the first input of a session was. */
 export type FirstInput = "tecla" | "toque" | "raton";
 
@@ -77,6 +80,7 @@ export interface GameSettings {
   readonly insectsPerPerson: InsectsPerPerson;
   readonly pulpoMinutes: PulpoMinutes;
   readonly abejaMinutes: AbejaMinutes;
+  readonly cerdoMinutes: CerdoMinutes;
   /**
    * D35 (Berón 2026-12-09: «actívame el grimorio magnate… lo puedes crear como un ajuste de la página portada»): su
    * grimorio tiene todos los hechizos que existen, en todos los santuarios y en el espacio (magia/domain/grimorio.ts).
@@ -112,6 +116,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   insectsPerPerson: "1",
   pulpoMinutes: "3",
   abejaMinutes: "3",
+  cerdoMinutes: "3",
   grimorioMagnate: false,
 };
 
@@ -176,6 +181,7 @@ export function parseSettings(raw: string | null, env: { touchCapable: boolean; 
     insectsPerPerson: oneOf(o?.insectsPerPerson, INSECTS_PER_PERSON, DEFAULT_SETTINGS.insectsPerPerson),
     pulpoMinutes: oneOf(o?.pulpoMinutes, PULPO_MINUTES, DEFAULT_SETTINGS.pulpoMinutes),
     abejaMinutes: oneOf(o?.abejaMinutes, ABEJA_MINUTES, DEFAULT_SETTINGS.abejaMinutes),
+    cerdoMinutes: oneOf(o?.cerdoMinutes, CERDO_MINUTES, DEFAULT_SETTINGS.cerdoMinutes),
     grimorioMagnate: bool(o?.grimorioMagnate, DEFAULT_SETTINGS.grimorioMagnate),
   };
 }

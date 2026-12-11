@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alElegirForma, formasPosibles, opcionesDeForma, type Forma } from "./formas";
+import { alElegirForma, formaPropia, formasPosibles, opcionesDeForma, type Forma } from "./formas";
 
 const TODAS: readonly Forma[] = [
   { id: "humana", nombre: "Humana", clase: "humana" },
@@ -35,5 +35,14 @@ describe("T54 (D49): el cambio de forma, «un cambio a cualquier forma»; al pul
     expect(alElegirForma("humana", "abeja", "abeja")).toBe("nada");
     expect(alElegirForma("humana", "abeja", "mantis")).toBe("tomar");
     expect(alElegirForma("abeja", undefined, "humana")).toBe("tomar");
+  });
+
+  it("T85 (D109): cada hechicera tiene su forma propia, siempre la misma, y no todas la misma", () => {
+    const aladas = ["abeja", "libelula", "mariposa", "fragata", "piquero", "mosca"];
+    expect(formaPropia("karen", aladas)).toBe(formaPropia("karen", aladas));
+    expect(aladas).toContain(formaPropia("karen", aladas));
+    const quienes = ["karen", "julian", "linduarda", "lizmibet", "adaguchi", "luciana", "andrea", "tote"];
+    expect(new Set(quienes.map((q) => formaPropia(q, aladas))).size).toBeGreaterThanOrEqual(3);
+    expect(formaPropia("karen", [])).toBeUndefined();
   });
 });

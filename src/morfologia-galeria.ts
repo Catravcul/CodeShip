@@ -9,6 +9,8 @@ import { conductaDe, conductasDe, enCategoria } from "@modules/fauna/data/morfol
 import { estatura, insectoHumano } from "@modules/fauna/data/morfologia/insecto-humano";
 import { FORMA_HUMANA_S2 } from "@modules/fauna/data/morfologia/criatura-humana";
 import { TAREA, TAREAS, poseTarea, type TareaId } from "@modules/fauna/data/morfologia/insecto-humano-tareas";
+import { humanoEnForma } from "@modules/fauna/data/morfologia/humano-en-forma";
+import { rasgosDe } from "./adapters/three/forma-figura";
 
 /**
  * LA GALERÍA DE MORFOLOGÍA (docs/design/morfologia.md): una escena de desarrollo, fuera de los santuarios, que se abre
@@ -16,6 +18,8 @@ import { TAREA, TAREAS, poseTarea, type TareaId } from "@modules/fauna/data/morf
  * se ve entero, con sus gestos, su ficha de medidas con fuente (real o supuesto) y sus articulaciones. Se gira con el
  * dedo y se acerca con el pellizco. Cada insecto tiene su botón «Insecto-humano» (T10): el mismo insecto erguido sobre
  * dos piernas y con cuatro brazos con mano, con sus tareas y sus clases de yoga (`?morfologia=<id>&humano&tarea=<id>`).
+ * T85 (D109): «Persona» enseña la forma de esa especie que toma una persona (`&persona=Doménica`, o cualquier nombre):
+ * su cara, su pelo, su piel, su ropa y sus dedos en la postura y con las extremidades de la especie (humano-en-forma.ts).
  */
 /*
  * CONDUCTAS (T18): «Conductas» enseña las de la especie (`conductas*.ts`): una escena con todo su reparto (madre y
@@ -48,6 +52,8 @@ let gesto: GestoId = (q.get("gesto") as GestoId) || "andar";
 let huesos = q.has("huesos");
 let humano = q.has("humano");
 let tarea: TareaId = (q.get("tarea") as TareaId) || "tadasana";
+/** T85: la persona transformada en la especie que se ve (null: la especie tal cual). */
+let persona: string | null = q.get("persona");
 const HUMANOS = new Map<string, Morfologia>();
 /** T64: los insectos y los maestros del santuario 2 (criatura-humana.ts) tienen forma humana. */
 const conHumana = (m: Morfologia): boolean => m.plan === "insecto" || !!FORMA_HUMANA_S2[m.id];
@@ -60,7 +66,8 @@ const humanoDe = (m: Morfologia): Morfologia => {
 /** La especie que se ve: el insecto o su insecto-humano. */
 const actual = (): Morfologia => {
   const m = ORDEN[idx]!;
-  return humano && conHumana(m) ? humanoDe(m) : m;
+  if (humano && conHumana(m)) return humanoDe(m);
+  return persona ? humanoEnForma(m, rasgosDe(persona)) : m;
 };
 let alto = 0;
 /** La altura del centro de la figura en reposo (T20: los pingüinos, erguidos, se cortaban por arriba). */
@@ -358,6 +365,13 @@ function mostrar(): void {
         mostrar();
       }),
     );
+  if (!cond && !humano)
+    gestos.appendChild(
+      boton("Persona", !!persona, () => {
+        persona = persona ? null : "Doménica";
+        mostrar();
+      }),
+    );
   if (!cond)
     gestos.appendChild(
       boton("Huesos", huesos, () => {
@@ -404,7 +418,7 @@ function mostrar(): void {
   ficha.style.maxHeight = `calc(100vh - ${y + 160}px)`;
   rotulo.firstElementChild!.textContent = cond ? momento : "";
   const fs = `${filtro.s ? `&s=${filtro.s}` : ""}${filtro.plan ? `&plan=${filtro.plan}` : ""}${filtro.cat ? `&cat=${filtro.cat}` : ""}`;
-  history.replaceState(null, "", `?morfologia=${base.id}&${cond ? `conducta=${cond.id}` : humano ? `humano&tarea=${tarea}` : `gesto=${gesto}`}${huesos && !cond ? "&huesos" : ""}${fs}`);
+  history.replaceState(null, "", `?morfologia=${base.id}&${cond ? `conducta=${cond.id}` : humano ? `humano&tarea=${tarea}` : `gesto=${gesto}`}${huesos && !cond ? "&huesos" : ""}${persona && !humano && !cond ? `&persona=${encodeURIComponent(persona)}` : ""}${fs}`);
 }
 prev.onclick = (): void => {
   idx = (idx + ORDEN.length - 1) % ORDEN.length;

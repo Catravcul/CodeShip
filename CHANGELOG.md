@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **Los humanos transformados siguen viéndose humanos (T85, D109)**: en cualquier forma del Cambio de forma (insecto,
+  cuadrúpedo, ave, pez, pulpo…) Doménica conserva su cabeza con su cara y su pelo, su piel, su ropa y manos de cinco
+  dedos; de la especie toma la postura, las proporciones y las extremidades (patas, alas, cola), y sus gestos y su vuelo.
+  A cuatro patas apoya las manos con los dedos en el suelo. Las entrenadoras del 3, hechiceras, vuelan sus viajes en su
+  propia forma alada con su propio aspecto. Galería: `?morfologia=<id>&persona=<nombre>`
+  ([morfologia.md](docs/design/morfologia.md)).
 - **La Isla de las alturas, de Galápagos (T81, D103)**: la flora y la fauna del santuario 3 fuera son ahora las de Santa
   Cruz, cada una con su ficha y fuente: tortugas gigantes, iguanas terrestres y marinas, lagartija de lava, pinzones,
   cucuves, piqueros de patas azules, fragatas y el gavilán como ápice; Opuntia, palo santo, Scalesia, Miconia, manglar,

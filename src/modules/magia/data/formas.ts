@@ -1,6 +1,7 @@
 import { SPECS } from "@modules/fauna/data/morfologia/insectos-nave";
 import { MORFOLOGIAS, RETIRADAS_S3 } from "@modules/fauna/data/morfologia";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
+import { vueloDe } from "@modules/fauna/data/morfologia/gesto-forma";
 import { HUMANA, type Forma } from "../domain/formas";
 
 /**
@@ -138,3 +139,9 @@ export const nombreLargoDeForma = (id: string): string => {
   const m = MORFOLOGIAS.find((x) => x.id === id);
   return m ? limpio(m.nombre) : nombreDeForma(id);
 };
+
+/**
+ * T85 (D109): las formas que vuelan batiendo sus alas (`vueloDe`: alas en el esqueleto y el gesto de volar de su
+ * especie): las de los viajes en el aire de las hechiceras (domain/formas.ts `formaPropia`).
+ */
+export const FORMAS_ALADAS: readonly string[] = FORMAS.filter((f) => f.id !== HUMANA && vueloDe(MORFOLOGIAS.find((m) => m.id === f.id)!) === "aleteo").map((f) => f.id);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { TOWERS } from "@modules/sanctuary-one/data/site";
-import { ESFERAS_PISO, PLANTA_EN_EL_SOL, SOL_PARA_PISOS, burbujaPiso, centroEsfera, cubierta, ladoHaciaCentro, radioCubierta, radioPara, rellano, sueloEsfera } from "./pisos-esfera";
+import { ESFERAS_PISO, PLANTA_EN_EL_SOL, SOL_PARA_PISOS, burbujaPiso, sinBurbujaPropia, suelosDelSol, centroEsfera, cubierta, ladoHaciaCentro, radioCubierta, radioPara, rellano, sueloEsfera } from "./pisos-esfera";
 import { dentro } from "../domain/vuelo-esferas";
 import { ESCALA, SOL, SOL_EJES } from "./centro-galactico";
 import { ESFERA } from "./esfera";
@@ -71,6 +71,27 @@ describe("los pisos en esferas de cristal alrededor del centro (D43, D48)", () =
     for (const d of [...ESFERAS_PISO.filter((q) => !q.especial), PLANTA_EN_EL_SOL]) {
       expect(d.terraza, d.id).toBeDefined();
       expect(sueloEsfera(d), d.id).toBeCloseTo(SOL_PARA_PISOS.terrazas[d.terraza!]!, 9);
+    }
+  });
+
+  it("D95 (T76): en el Sol, cada terraza es un suelo de cristal de lado a lado; los pisos dentro, sin burbuja propia", () => {
+    // Every floor in the Sun (and the plant) stands on its terrace's glass, in the Sun's air: no bubble of its own; the
+    // special floor, out of the solar system, keeps its own.
+    for (const d of [...ESFERAS_PISO, PLANTA_EN_EL_SOL]) expect(sinBurbujaPropia(d), d.id).toBe(!d.especial);
+    const hole = { x0: -30, x1: 30, z0: 40, z1: 90 };
+    const suelos = suelosDelSol(0, 0, (k) => (k === 1 ? [hole] : []));
+    expect(suelos.map((s) => s.y)).toEqual([...SOL_PARA_PISOS.terrazas]);
+    for (const s of suelos) {
+      const R = Math.sqrt(SOL_PARA_PISOS.radio ** 2 - s.y ** 2);
+      expect(s.rects.length, `${s.k}`).toBeGreaterThan(20);
+      // The whole round of the Sun at the terrace's height, before the statues and behind them, to a hand past its skin.
+      for (let a = 0; a < 2 * Math.PI; a += 0.04)
+        for (const f of [0, 0.3, 0.6, 0.9, 0.995]) {
+          const p = { x: Math.cos(a) * R * f, z: Math.sin(a) * R * f };
+          const inHole = s.k === 1 && p.x > hole.x0 && p.x < hole.x1 && p.z > hole.z0 && p.z < hole.z1;
+          expect(s.rects.some((q) => p.x >= q.x0 && p.x <= q.x1 && p.z >= q.z0 && p.z <= q.z1), `${s.k} ${a.toFixed(2)} ${f}`).toBe(!inHole);
+        }
+      for (const q of s.rects) for (const [x, z] of [[q.x0, q.z0], [q.x1, q.z1], [q.x0, q.z1], [q.x1, q.z0]] as const) expect(Math.hypot(x, z)).toBeLessThan(R + 10);
     }
   });
 });

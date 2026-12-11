@@ -265,13 +265,13 @@ no cambian. Los objetos de las escenas (sicomoro, barca, puente, camilla) se tal
 se apoyan en ellos (`apoyo`). Dibujo: `adapters/three/s3-estatuas.ts` (las losas recortadas a la esfera; en el Sol, la
 terraza solo detrás del plano del mural, para que desde abajo no tape las de arriba).
 
-**El mirador.** Delante de cada esfera, un aro de oro marca el punto desde donde se lee el mural de frente
-(`miradorDe`: el mural entero en el campo vertical de 46° del iPhone, a 15 m del vidrio). En pruebas,
-`codeshipS3.mirador(id)` lleva allí.
+**El mirador.** El punto desde donde se lee el mural de frente (`miradorDe`: el mural entero en el campo vertical de
+46° del iPhone, a 15 m del vidrio). En pruebas, `codeshipS3.mirador(id)` lleva allí. Hasta T76 lo marcaba un aro de
+oro que seguía a cada esfera; D96 lo quitó (ya no se dibuja ninguna marca).
 
 ![El Sol desde su mirador: sus cuatro bandas de historias como terrazas de estatuas](../screenshots/s2t68-mirador-sol.png)
 
-**Los pisos dentro (D79).** Todos los pisos caben en el Sol, detrás de sus estatuas: cada burbuja apoya su suelo en una
+**Los pisos dentro (D79; desde T76 sin burbuja propia, abajo).** Todos los pisos caben en el Sol, detrás de sus estatuas: cada burbuja apoya su suelo en una
 terraza (`SOL_PARA_PISOS`, `enElSol`), queda detrás del plano del mural y bajo la terraza de arriba, a 30 m de agua de
 las demás (`montana.test.ts`). Su puerta mira al sur, al mirador. El gimnasio, los campos y servicios arriba; ciencias y
 producción, abajo; la planta de autosustento (T65), en la terraza 1. **El piso especial** (188 m de radio) no cabe:
@@ -279,6 +279,42 @@ tiene su esfera propia arriba al norte (az 90, 480 m de alto). Los planetas no l
 burbujas de aire traspasables (D59, D60): vuelos, Mapa/Áreas «Ir», maestros y misiones no cambian.
 
 ![El gimnasio en su burbuja, dentro del Sol](../screenshots/s2t68-piso-en-el-sol.png)
+
+### Las terrazas de cristal de lado a lado y los pisos sin burbuja propia (D95, D96; T76, 2026-12-11)
+
+> «Las esferas mural parece que tienen pisos pequeños para que entren los personajes, pero deberían tener pisos
+> transparentes que cubran toda la esfera, es así que adquieren espacio para meter pisos, y los pisos que se meten en
+> esferas del sistema solar se supone que dejan de tener esferas propias … veo unos aros dorados que siguen a las esferas
+> del sistema solar?» (Berón, 2026-12-11).
+
+- **Terrazas de cristal** (`adapters/three/s3-estatuas.ts` `suelosDeCristal`): cada banda del mural de cada esfera (el
+  Sol y los ocho planetas) es un suelo de cristal que cubre la esfera entera a la altura de su suelo pintado (su círculo
+  a esa altura, a 0,4 m de la piel). Fuera las losas de piedra bajo las estatuas y su canto gris: las estatuas pisan el
+  cristal; solo la que el mural pinta más alta (una loma, una orilla) conserva su peana. Una malla por esfera, que gira
+  con sus estatuas.
+- **Se pisan en el Sol** (`data/pisos-esfera.ts` `suelosDelSol`, `data/montana.ts`): sus cuatro terrazas son suelos del
+  andar (`walk.ts`, en tiras de 8 m, `sol:terraza-<n>:cubierta-<i>`, área `sol:terraza-<n>`) de lado a lado, delante de
+  las estatuas y detrás, menos lo que ya cubren los pisos. Arregla el pendiente de T68 («las terrazas del Sol no se
+  pisan»): de un piso se sale andando a su terraza, y en el aire del Sol se cae a la terraza de abajo, no al agua.
+- **Los pisos del Sol sin burbuja propia** (`sinBurbujaPropia`: los que tienen `terraza`, también la planta de
+  autosustento): ni piel, ni suelo ni borde de cristal propios, ni aire propio (respiran el del Sol, que es una burbuja
+  de `agua-nave.ts`). Su `Burbuja` queda solo como el sitio de su rellano y de su puerta (los vuelos van derechos, D59) y
+  el trozo de terraza que la rodea lleva su área (el letrero dice en qué piso se está). Solo el piso especial, fuera del
+  sistema solar al norte, conserva su burbuja.
+- **¿Pisos en los planetas?** No hacen falta: todos caben en el Sol (T68). Y un planeta orbita (Mercurio, a ~50 m/s) y
+  gira sobre su polo inclinado (Urano, 98°): sus terrazas se ven pero no se pisan, porque el andar (`walk.ts`) son cajas
+  quietas y horizontales. Llevar pisos a un planeta pediría que el andar la llevase con él (pendiente si Berón lo pide).
+- **Fuera los aros dorados** (D96): eran las marcas de los miradores (`TorusGeometry` dorado delante de cada esfera, que
+  la seguía al orbitar); no eran los anillos de Saturno (los de su mural son pintura, no un toro).
+- **Piel de burbuja** (pendiente de T60/T58): el vidrio de las esferas del sistema solar es ahora la piel de una burbuja
+  de aire en el agua (`pielBurbuja(true)` de `s3-pisos-esfera.ts`, con su centro y radio sacados de su matriz porque se
+  mueven), la misma que la del piso especial.
+- **Cabecera del 2**: el área de la nave se llama «La nave de agua» (antes «Nave de la montaña»; el 2 está bajo el fondo
+  marino, D65); el letrero de arriba ya decía «La nave de agua».
+
+![D95 (T76): el Sol desde su mirador, sus terrazas de cristal de lado a lado con las estatuas y los pisos encima, sin burbujas](../screenshots/s2t76-sol-terrazas-cristal.png)
+![D96 (T76): Júpiter y Saturno con su piel de burbuja y sus terrazas de cristal, sin aros dorados](../screenshots/s2t76-sin-aros-dorados.png)
+![D95 (T76): de pie en la terraza de arriba del Sol, en su aire, junto a una estatua](../screenshots/s2t76-en-la-terraza-del-sol.png)
 
 ## Los murales en relieve y la Vía Láctea entera (D57, D63; T58, T59, 2026-12-11)
 

@@ -43,3 +43,34 @@ en vigor; estas tres se añaden el 2026-11-25.)
 1. **Los botones del mando orbitan su joystick** (Berón, 2026-11-25: «debido a la dificultad de alcanzar los botones de los mandos vamos a moverlos para que orbiten los joysticks»). Todos los botones del mando de la Switch, en todos los niveles (es el mismo mando, `ui/game-pad.ts` sobre `ui/action-pad.ts`), van en dos anillos alrededor de su joystick, en un arco hacia el interior y hacia arriba de la pantalla, nunca fuera del borde: alrededor de «Moverse», la cruceta en el anillo de dentro y «+», inicio, «−» y captura en el de fuera (lo que abre una ventana: Misiones, Ajustes, Mapa, Vista); alrededor de «Mirar», A, X, Y y B dentro y ZR, R, L y ZL fuera, con las **marchas en L y R** para cambiarlas sin soltar el joystick de moverse (Berón, 2026-12-07 17:53: «debería poder cambiar marchas mientras me muevo… el cambio de marchas debería pasar a los botones de la derecha y podemos mover ajuste/misiones a la izquierda»). Abajo en el centro, entre los dos joysticks, el **conmutador «Hechizos» / «Mover»** (48 px, tecla H; T55, D50): en el modo hechizos se ocultan los joysticks y sus anillos y el área del mando se llena de botones de hechizo, con filtros y selectores, y otro toque vuelve ([ux-acciones.md](ux-acciones.md) «El modo hechizos»; [grimorio.md](grimorio.md)); sus botones (52 px) guardan 8 px entre sí y con el conmutador y los filtros. El de dentro queda a un pulgar del joystick sin soltarlo. Cada botón mide al menos 44 px (Y, naranja, 54 px), ninguno toca al joystick, a otro botón ni a la cruceta de saltos de 0 g (`.zg-pad`), alrededor de la cual orbitan los de la izquierda en las naves; en vertical y en horizontal, de 375 px (iPhone SE) a escritorio. El teclado sigue igual.
 2. **El botón de reto dice en una palabra de qué va el reto** (Berón, 2026-11-25: «en lugar de decir reto podría decir en una palabra de qué se trata el reto, como por ejemplo "cocina", "boxeo"»). La Y del mando y el botón naranja dicen una sola palabra con mayúscula («Cocina», «Boxeo», «Natación», «Hipoxia», «Centrífuga», «Yoga»); el nombre completo («Reto: Sacos pesados») queda como nombre accesible. La da una sola función para todos los niveles, `retoWord` (`modules/chores/domain/palabra.ts`, con pruebas), desde el dato del reto: su campo `palabra` si lo tiene (solo donde no se puede deducir), su id, su título o el de la máquina, y su tipo. Un sitio con varios retos dice la palabra del primero si son del mismo tipo y «Retos» si no. Un reto nuevo debe dar una palabra propia (nunca «Reto»): lo comprueba `palabra.test.ts` para todos los del santuario 1 y los puestos del 3.
 3. **Todos los santuarios son equivalentes: cada uno tiene su pantalla de carga** (Berón, 2026-11-25: «se ha agregado una pantalla de carga a sanctuary1, habría que agregar una a los demás sanctuarys, como regla todos los sanctuarys deben ser equivalentes»). Al elegir un nivel sale su dibujo (SVG, el mismo estilo para todos, `ui/loading-pictures.ts`) con «Cargando…» hasta que el juego dibuja su primer fotograma y llama a `doneLoading()`. `PICTURES` lleva una clave por cada id de nivel (`LevelId` de `modules/levels/data/levels.ts`: un nivel nuevo no compila sin ella) y `loading-pictures.test.ts` falla si un nivel jugable no tiene dibujo. Lo que tenga un santuario y sea de todos (pantalla de carga, mando, botón de reto, Mapa) lo tienen todos.
+
+## 6. Reglas de todo santuario
+
+Berón, 2026-12-11 (D87): «es una regla que cada sanctuary cumpla con una cadena alimenticia además de la regla de animales
+por persona, y el duplicado de tamaño en la flora y fauna también es una regla que se aplica a todos los sanctuarys». Las
+tres valen para **todos** los santuarios, sin excepciones; un santuario nuevo no se da por hecho sin ellas. Cada santuario
+tiene su prueba `reglas-santuario` que las comprueba sobre sus datos.
+
+1. **Cada santuario tiene su cadena alimenticia propia**, con las especies reales de su bioma (§1.6): productores (o el
+   aporte de fuera, como la carroña que llega), presas, depredadores medios y de ápice; cada animal come lo que hay en su
+   santuario, cada depredador de ápice caza a alguien de allí y cada presa tiene quien la cace. La cadena sigue viva: con
+   el ajuste más bajo y el de por defecto ninguna especie residente falta más de once meses seguidos (la que se queda sin
+   pareja la recupera de otro valle en su mes de cría, el efecto rescate de `aerial-sanctuary/domain/bioma.ts`).
+2. **La regla de animales por persona**: la fauna de cada santuario es **K × personas** del santuario (el ajuste
+   «Animales por persona», 3–6, **5** por defecto, el mismo para todos), repartida como el `PopulationPlan` de Cold
+   Sanctuary (`fauna/domain/population.ts` `allocate`): 70 % presas, 22 % medios, 8 % ápice, dentro de cada nivel por el
+   peso de cada especie, y cada especie con su grupo mínimo viable (dos, o el suyo). El 1, con las tablas de Cold
+   Sanctuary (`plan`, personal + Doménica); el 3, fuera, con `realPlan` (`aerial-sanctuary/data/bioma-real.ts`: los
+   entrenadores + Doménica; los pesos son los rebaños y bandadas que tenía la isla); sus 17 maestros insectos siguen su
+   ajuste propio, «Insectos gigantes por persona» (1 por defecto: uno de cada especie).
+3. **La flora y la fauna de fuera, al doble de su tamaño real** (D82 en el 1, D87 en todos): fuera de los edificios y
+   los pisos (en el 1, el mar, los casquetes, la tierra y los icebergs; en el 3, la Isla de las alturas), cada animal y
+   cada planta viva se dibuja ×2, con un **tope de 20 m** para los animales (el más grande crece hasta donde cabe). La
+   biología sigue real (masas, raciones, días): solo crecen el dibujo y las distancias que trae, y quién caza a quién no
+   cambia. Los maestros no son fauna (los insectos del 3 ya son ×400 y se quedan así), ni lo que hay en los pisos.
+
+| Santuario | Cadena | Por persona | Al doble | Prueba |
+| --- | --- | --- | --- | --- |
+| 1 | Cold Sanctuary: osos, lobos y orcas sobre focas, pingüinos, renos… (`rasgos.ts`) | `plan` (5 × personal) | `overrides.ts` `fuera` | `sanctuary-one/data/reglas-santuario.test.ts` |
+| 2 | La abisal (T72, rama `s2-maestros-fauna`) | pendiente de T72 | pendiente de T72 | `aerial-sanctuary/data/reglas-s2.test.ts` (`it.todo`, se activa al fusionar T72) |
+| 3 | La del Karakórum fuera (`bioma-real.ts`) | `realPlan` (5 × entrenadores) | `FUERA_S3`, `REAL_DRAW_SCALE` | `aerial-sanctuary/data/reglas-santuario.test.ts` |

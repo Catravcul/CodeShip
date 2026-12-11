@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HECHIZOS } from "@modules/magia/data/hechizos";
-import { FILTROS, corto, filtrosCon, grupoDe, pagina, textoEnergia, type PadHechizo } from "./spell-pad-model";
+import { CATALOGOS, corto, cuentaPorCatalogo, grupoDe, pagina, paginar, textoEnergia, type PadHechizo } from "./spell-pad-model";
+import { entrar, filaArbol, nodoEn, rutaValida, volver } from "./menu-arbol";
 
 const h = (id: string, tipo?: string, extra: Partial<PadHechizo> = {}): PadHechizo => ({ id, nombre: id, efecto: "", ...(tipo ? { mundo: { tipo } } : {}), ...extra });
 
@@ -15,7 +16,7 @@ describe("los hechizos del mando por grupos (T55, D50: «botones de tipo filtro�
     for (const t of ["revelar", "medir", "rumbo"]) expect(grupoDe(h("x", t))).toBe("mundo");
     for (const t of ["cuerpo", "cuidar", "manos"]) expect(grupoDe(h("x", t))).toBe("cuerpo");
     expect(grupoDe(h("sin-efecto"))).toBe("cuerpo");
-    const ids = FILTROS.map((f) => f.id);
+    const ids = CATALOGOS.map((f) => f.id);
     for (const x of HECHIZOS) expect(ids).toContain(grupoDe(x));
   });
 
@@ -25,33 +26,28 @@ describe("los hechizos del mando por grupos (T55, D50: «botones de tipo filtro�
     for (const [g, c] of n) expect(c, g).toBeLessThanOrEqual(12);
     expect(n.get("estado")).toBe(3);
     expect(n.get("elementos")).toBe(1);
-    // T56 (D53): los 10 caben en una pantalla de pie sin «Más».
-    expect(pagina(HECHIZOS, "todos", 22, 0).mas).toBe(false);
+    // T66: cada catálogo cabe en los 10 casilleros de pie sin «Más».
+    for (const c of CATALOGOS) expect(pagina(HECHIZOS, c.id, 10, 0).mas, c.id).toBe(false);
   });
 
-  it("enseña solo los filtros con algún hechizo, «Todos» primero; ninguno con un solo grupo", () => {
-    expect(filtrosCon([])).toEqual([]);
-    expect(filtrosCon([h("talla", "talla"), h("volar", "volar")])).toEqual([]);
-    expect(filtrosCon([h("talla", "talla"), h("fuego", "elemental")])).toEqual(["todos", "estado", "elementos"]);
-    expect(filtrosCon(HECHIZOS)).toEqual(["todos", "estado", "mundo", "cuerpo", "elementos"]);
+  it("T66 (D69): sin «Todos»; los cuatro catálogos siempre, cada uno con cuántos tiene", () => {
+    expect(CATALOGOS.map((c) => c.id)).toEqual(["estado", "mundo", "cuerpo", "elementos"]);
+    expect([...cuentaPorCatalogo([]).values()]).toEqual([0, 0, 0, 0]);
+    const n = cuentaPorCatalogo([h("talla", "talla"), h("fuego", "elemental")]);
+    expect(n.get("estado")).toBe(1);
+    expect(n.get("mundo")).toBe(0);
   });
 
   it("pagina cuando no caben: el último sitio pasa a «Más» y las páginas dan la vuelta", () => {
-    // T56: el catálogo tiene hoy 10 (caben todos); la paginación, con 30 como antes.
-    const todos = [...HECHIZOS, ...Array.from({ length: 20 }, (_, i) => h(`otro-${i}`, "cuerpo"))];
-    const p0 = pagina(todos, "todos", 22, 0);
-    expect(p0.items).toHaveLength(21);
+    const muchos = Array.from({ length: 30 }, (_, i) => h(`otro-${i}`, "cuerpo"));
+    const p0 = paginar(muchos, 10, 0);
+    expect(p0.items).toHaveLength(9);
     expect(p0.mas).toBe(true);
-    expect(p0.pages).toBe(2);
-    const p1 = pagina(todos, "todos", 22, 1);
-    expect(p1.items.map((x) => x.id)).toEqual(todos.slice(21).map((x) => x.id));
-    expect(pagina(todos, "todos", 22, 5).page).toBe(1);
-    // Con 32 sitios (tumbado) caben todos sin «Más».
-    const ancho = pagina(todos, "todos", 32, 0);
-    expect(ancho.items).toHaveLength(todos.length);
-    expect(ancho.mas).toBe(false);
-    // Un filtro: solo los suyos, en el orden del grimorio.
-    expect(pagina(todos, "estado", 22, 0).items.map((x) => x.id)).toEqual(["talla", "volar", "cambio-de-forma"]);
+    expect(p0.pages).toBe(4);
+    expect(paginar(muchos, 10, 3).items.map((x) => x.id)).toEqual(muchos.slice(27).map((x) => x.id));
+    expect(paginar(muchos, 10, 9).page).toBe(3);
+    expect(paginar(muchos, 32, 0).mas).toBe(false);
+    expect(pagina([...HECHIZOS, ...muchos], "estado", 10, 0).items.map((x) => x.id)).toEqual(["talla", "volar", "cambio-de-forma"]);
   });
 
   it("acorta el nombre a lo que cabe bajo el icono", () => {
@@ -71,5 +67,25 @@ describe("T56 (D54): la barra de la energía mágica, en palabras", () => {
     expect(textoEnergia({ fraccion: 1, ritmo: 2, llenaEnS: 0 })).toMatchObject({ pct: "100 %", cuando: "llena", ritmo: "bien comida ×2" });
     expect(textoEnergia({ fraccion: 0.1, ritmo: 0.25, llenaEnS: 216 }).ritmo).toBe("con hambre ×0,3: come");
     expect(textoEnergia({ fraccion: 0, ritmo: 0, llenaEnS: Infinity }).cuando).toBe("no se recarga");
+  });
+});
+
+describe("T66 (D69): el menú árbol (ui/menu-arbol.ts)", () => {
+  const arbol = [{ id: "a", hijos: [{ id: "a1" }, { id: "a2", hijos: [{ id: "x" }] }] }, { id: "b" }];
+  it("en la raíz muestra sus opciones; dentro, «Volver», la elegida y sus subopciones (las demás se ocultan)", () => {
+    expect(filaArbol(arbol, [])).toEqual({ volver: false, actual: undefined, opciones: arbol });
+    const f = filaArbol(arbol, ["a"]);
+    expect(f.volver).toBe(true);
+    expect(f.actual?.id).toBe("a");
+    expect(f.opciones.map((o) => o.id)).toEqual(["a1", "a2"]);
+    expect(filaArbol(arbol, ["b"]).opciones).toEqual([]);
+  });
+  it("entra, vuelve y corta una ruta que ya no existe", () => {
+    expect(entrar(["a"], "a2")).toEqual(["a", "a2"]);
+    expect(volver(["a", "a2"])).toEqual(["a"]);
+    expect(volver([])).toEqual([]);
+    expect(nodoEn(arbol, ["a", "a2", "x"])?.id).toBe("x");
+    expect(nodoEn(arbol, ["z"])).toBeUndefined();
+    expect(rutaValida(arbol, ["a", "zz", "x"])).toEqual(["a"]);
   });
 });

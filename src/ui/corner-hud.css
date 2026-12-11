@@ -9,3 +9,24 @@ body.in-duel .hud-needs, body.in-tasks .hud-needs, body.in-areas .hud-needs, bod
 /* In the flight HUD (ui/hud.ts) the needs keep showing on phones (its small rows are hidden there). */
 .hud .hn-flight { font-size: 11px; opacity: 0.9; }
 .hud .hn-flight .low, .hud .hn-flight .low b { color: #ffb347; }
+
+/* T66 (D71): the magic energy, the line under the needs (where there is a grimorio). */
+.hud-magia { font: 11px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: #e2ccff; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 0 6px #9b5cff88; opacity: 0.92; }
+.hud-magia[hidden] { display: none; }
+.hud-magia b { font-weight: 600; color: #f4ecff; }
+.hud-magia.low, .hud-magia.low b { color: #ffb347; }
+/* T66 (D70): the messages, the next lines: words with no background, like the status (never a card in the middle). */
+.hud-msgs { display: flex; flex-direction: column; gap: 2px; }
+.hud-corner .hud-msgs > .cab-toast, .hud-corner .hud-msgs > .toast, .hud-corner .hud-msgs > .ml-toast {
+  position: static !important; inset: auto !important; transform: none !important; z-index: auto !important; width: auto !important; max-width: none !important;
+  margin: 0; padding: 0; background: none !important; border: 0 !important; border-radius: 0; box-shadow: none !important;
+  font: 11px/1.4 ui-monospace, "SF Mono", Menlo, Consolas, monospace !important; text-align: left !important; white-space: normal;
+  color: #fff3c4 !important; text-shadow: 0 0 2px #000, 0 1px 3px #000, 0 0 6px #000a; pointer-events: none !important;
+}
+.hud-corner .hud-msgs > :not(.on) { display: none; }
+.hud-corner .hud-msgs > .ml-toast.secundaria { color: #9dffc6 !important; }
+.hud-corner .hud-msgs > .ml-toast.anunciada { color: #cfe9ff !important; }
+/* The corner is narrow for the messages: they may take a little more width than the status. */
+.hud-corner:has(.hud-msgs > .on) { max-width: min(420px, calc(100vw - 84px)); }
+/* Body states that hid the scene's notices keep hiding them in the corner. */
+body.in-island-nav .hud-msgs .cab-toast, body.in-tasks .hud-msgs .cab-toast, body.in-areas .hud-msgs .cab-toast { display: none; }

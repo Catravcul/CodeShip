@@ -299,6 +299,59 @@ export async function s3Bioma(j) {
   });
   const round = (r) => r[0] > 1025 && r[1] < 1028;
   j.check("la nave es una esfera (D36): su mitad de abajo, bajo el agua clara, y la de arriba con Sagitario A*, a 1025 m del centro; sin isla, sin bosque del Carbonífero (D33) y cedros sin placas del follaje (D32)", esfera.abajo && round(esfera.arriba) && round(esfera.suelo) && !esfera.bosque && !esfera.isla && !esfera.carbonifero && !esfera.follaje, JSON.stringify(esfera));
+  // ── D43, D48 (T50): Sagittarius A* in the sphere's middle, the Sun and the planets in glass spheres with their statues,
+  // turning and going round (the Sun round the black hole, the planets round the Sun); no murals on the wall.
+  const centro = await p.evaluate(async () => {
+    const c = window.codeshipS3;
+    let scene = c.rig;
+    while (scene.parent) scene = scene.parent;
+    const bh = scene.getObjectByName("sagitario-a");
+    const sol = scene.getObjectByName("esfera-sol");
+    const tierra = scene.getObjectByName("esfera-tierra");
+    const at = (o) => ({ x: o.position.x, y: o.position.y, z: o.position.z });
+    // Its clock runs only inside the hall: she goes to the south tunnel's edge for a moment, then back.
+    const back = { x: c.body.x, y: c.body.y, z: c.body.z };
+    c.putAt(9000, 0, 7977);
+    await new Promise((r) => setTimeout(r, 1500));
+    const a = { sol: at(sol), tierra: at(tierra), q: tierra.quaternion.clone() };
+    await new Promise((r) => setTimeout(r, 2500));
+    const after = { sol: at(sol), tierra: at(tierra) };
+    c.putAt(back.x, back.y, back.z);
+    const d = (p, q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z);
+    const esferas = ["sol", "mercurio", "venus", "tierra", "marte", "jupiter", "saturno", "urano", "neptuno"].filter((id) => scene.getObjectByName(`esfera-${id}`)?.getObjectByName(`estatuas-${id}`)?.geometry.getAttribute("position").count > 100).length;
+    return {
+      enElCentro: !!bh && Math.hypot(bh.position.x - 9000, bh.position.y, bh.position.z - 9000) < 1,
+      esferas,
+      solSeMueve: d(after.sol, a.sol) > 0.5,
+      tierraOrbita: d(after.tierra, a.tierra) > 2,
+      tierraGira: tierra.quaternion.angleTo(a.q) > 0.05,
+      murales: !!scene.getObjectByName("nave-murales-planetas"),
+    };
+  });
+  j.check("D43 (T50): Sagitario A* en el centro; el Sol y los 8 planetas en esferas de vidrio con sus estatuas (D48), que giran y orbitan; sin murales en la pared", centro.enElCentro && centro.esferas === 9 && centro.solSeMueve && centro.tierraOrbita && centro.tierraGira && !centro.murales, JSON.stringify(centro));
+  // ── D44 (T52): the colossal trees are born from the wall, a frame round the hall: one mesh per side it faces (at most 6
+  // draw calls), all their wood far from the middle (the black hole's, the solar system's and the floors' spheres').
+  const marco = await p.evaluate(() => {
+    const c = window.codeshipS3;
+    let scene = c.rig;
+    while (scene.parent) scene = scene.parent;
+    const g = scene.getObjectByName("arboles-colosales");
+    const meshes = g ? g.children.filter((o) => o.isMesh) : [];
+    let near = Infinity;
+    let far = 0;
+    for (const m of meshes) {
+      const pos = m.geometry.getAttribute("position");
+      for (let i = 0; i < pos.count; i += 7) {
+        // (The roots afloat of the buildings, until T51: at the lake's surface, 512,5 m from the middle.)
+        if (Math.abs(pos.getY(i) + 3.1) < 3.2 && Math.hypot(pos.getX(i) - 9000, pos.getZ(i) - 9000) < 560) continue;
+        const r = Math.hypot(pos.getX(i) - 9000, pos.getY(i), pos.getZ(i) - 9000);
+        near = Math.min(near, r);
+        far = Math.max(far, r);
+      }
+    }
+    return { meshes: meshes.length, names: meshes.map((m) => m.name), near: Math.round(near), far: Math.round(far), viejos: !!scene.getObjectByName("arbol-colosal:ciencias") };
+  });
+  j.check("los árboles colosales nacen de la pared como un marco (D44): a más de 760 m del centro y hasta la pared (sus pies y raíces, hundidos en la roca), en 6 mallas como mucho, sin los cedros de pie en el lago", marco.meshes >= 4 && marco.meshes <= 6 && marco.near > 760 && marco.far < 1085 && !marco.viejos, JSON.stringify(marco));
   // The giant insects of the hall are its MAESTROS (T11, data/maestros.ts): insect-humans with their jornada. D34: no
   // school. D45, D46 (T53, Berón 2026-12-10: «en lugar de ser horas estáticas para todo el mundo se pueden juntar a la
   // rotación de tareas»; «usan las mismas construcciones humanas»): at 7 each does the yoga, trains or gives class in the
@@ -357,7 +410,7 @@ export async function s3Bioma(j) {
   }
   const awake = await p.evaluate(() => window.codeshipS3.biome.maestros.last.filter((h) => !(h.tarea === "dormir" && h.y > 100)).map((h) => `${h.label} (${Math.round(h.x)}, ${Math.round(h.y)}, ${Math.round(h.z)})`));
   j.check("de noche los maestros duermen en las ramas de los árboles colosales (las sociales, en su nido)", perched === 17, `${perched}${awake.length ? `; ${awake.join("; ")}` : ""}`);
-  await capture(j, "insectos-posados", "Los maestros duermen en las ramas de los cedros");
+  await capture(j, "insectos-posados", "Los maestros duermen en las ramas de los cedros de la pared");
   await p.evaluate(() => {
     window.codeshipS3.setHour(12);
     window.codeshipS3.biome.skip(15.8);

@@ -17,6 +17,17 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   área distinta (sala de yoga, gimnasio, calistenia, aula), con su aforo, que nunca se supera; los maestros comen,
   entrenan, hacen yoga y dan clase en esos pisos a talla humana (en las ramas solo duermen y descansan); en el 1 y el 3
   todos van a sus puestos corriendo a 58,5 m/s. [santuario3-puestos.md](docs/design/santuario3-puestos.md), PX-47, PX-51.
+- **El centro galáctico del santuario 3 (T50, D43, D48)**: Sagitario A\* en el centro de la nave (sombra, anillo de
+  fotones como la imagen del EHT y disco de acreción) y el Sol y los 8 planetas en esferas de vidrio con las escenas de sus
+  murales como estatuas pintadas (las historias de Jesús en el Sol): giran sobre sus polos reales (Venus y Urano al revés),
+  los planetas orbitan al Sol y el Sol a Sagitario A\* (periodos reales a la raíz quinta: un año, un minuto; la galaxia, 47
+  min), cruzando el lago; fuera los murales de la pared.
+- **Los árboles colosales nacen de la pared (T52, D44)**: fuera los siete cedros de pie en el lago; 20 cedros nacen de la
+  pared de la esfera, repartidos a igual distancia (24 pies en una red de Fibonacci, vecinos a 657–712 m; no crecen los
+  del agujero negro y la banda de las esferas-piso), y crecen hacia dentro como un marco negro con reflejos plateados, a
+  más de 790 m del centro y fuera de la vista de las compuertas. Los maestros duermen en las ramas de los del techo; la
+  abeja descansa en la raíz larga que uno baja por la pared hasta el lago. Más barato: 6 llamadas y ~36 600 triángulos
+  (antes 7 y 58 600). [montana-hueca.md](docs/design/montana-hueca.md)
 - **Los hechizos a mano en el mando (T55, D50)**: el botón entre los joysticks (H) cambia entre «Mover» y «Hechizos»; en
   hechizos se ocultan los joysticks y sus botones y el área del mando se llena de hechizos (22 de pie, 32 tumbado), con
   filtros (Todos, Estado, Mundo, Cuerpo, Elementos), el selector de formas del Cambio de forma en el mando y los de estado encendidos

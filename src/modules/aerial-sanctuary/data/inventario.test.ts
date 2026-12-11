@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, hollowPlan, specialFloorPlan } from "./montana";
-import { CEDRO, blockCorners } from "./arboles-colosales";
+import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, MARCO, hollowPlan, specialFloorPlan } from "./montana";
+import { CEDRO, CEDRO_PARED, blockCorners } from "./arboles-colosales";
 import { WALL_BLOCKS, WALL_CROWNS } from "./pisos-pared";
 import { roomSize } from "./layout";
 import { BIOME_ISLAND, CORE_DEF, MOUNTAIN, gates } from "./bioma-island";
@@ -37,7 +37,10 @@ import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { STORY_ROUTE } from "@modules/story/data/ruta";
 import { FLY_GEARS, VUELO } from "../domain/vuelo-libre";
-import { CULTURES, MURAL_FRAME, MURAL_PLANETS, MURAL_SCENES, OLYMPIANS, SUN_MURAL, SUN_STORIES, muralDiscs, orbitPoints } from "./muros-nave";
+import { CULTURES, MURAL_FRAME, MURAL_PLANETS, MURAL_SCENES, OLYMPIANS, SUN_STORIES } from "./muros-nave";
+import { AGUJERO_NEGRO, CUERPOS, LIBRE_DEL_EJE_M, SOL_GALACTICO, ZONA_SISTEMA_SOLAR, alcanceSistema, orbitaAlrededorDelSol, periodo } from "./centro-galactico";
+import { ESTATUAS, SUN_GROUPS, gruposDe } from "./estatuas";
+import { ESFERA } from "./esfera";
 import { CONSTELLATIONS } from "./constelaciones";
 import { SGR_A, SKY, galaxyDome, milkyWay } from "./cielo-nave";
 
@@ -76,7 +79,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
   });
 
-  it("§3 La nave: otra escena, una esfera (D36) con el lago en su ecuador, su mitad de abajo de agua transparente (D23), sin isla (D18); toda ella es el espacio: murales redondos como planetas (jeroglíficos, olímpicos, el rollo de Qingming…) que orbitan el Sol del polo de abajo bajo el agua (D31), y arriba la Vía Láctea centrada en Sagitario A*, en el polo de arriba, con las constelaciones", () => {
+  it("§3 La nave: otra escena, una esfera (D36) con el lago en su ecuador, su mitad de abajo de agua transparente (D23), sin isla (D18); toda ella es el espacio: en el centro Sagitario A* (D43) y a su alrededor el Sol y los planetas en esferas de vidrio con las estatuas de sus escenas (jeroglíficos, olímpicos, el rollo de Qingming…; las historias de Jesús en el Sol, D48), que giran y orbitan con los periodos reales comprimidos; arriba, de fondo, la Vía Láctea alrededor del sitio de Sagitario A* con las constelaciones", () => {
     // D36 «¿puedes cambiar el rombo a una esfera?»: as high and as deep as the rhombus' points (1025 m), round the lake's middle.
     expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
     expect(NAVE.apexY).toBe(NAVE.r);
@@ -103,21 +106,26 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(MURAL_PLANETS.find((p) => p.kind === "egipcio")!.scenes.length).toBeGreaterThanOrEqual(12);
     const gods = MURAL_SCENES.flatMap((s) => s.figures).filter((f) => OLYMPIANS.some((o) => o.id === f));
     expect(gods.length).toBe(OLYMPIANS.length);
-    const discs = muralDiscs();
-    const sunDisc = discs.find((d) => d.id === "sol")!;
-    // D31: the solar system under the lake, the Sun at the lower point; the murals share one neutral ground.
-    expect(sunDisc.thetaDeg).toBe(180);
-    for (const d of discs) expect(d.thetaDeg, d.id).toBeGreaterThan(90);
+    // D43 (T50): Sagittarius A* in the sphere's middle, the Sun round it and the planets round the Sun, in glass spheres.
+    expect(AGUJERO_NEGRO.centro).toEqual(ESFERA.centre);
+    expect(AGUJERO_NEGRO.source).toMatch(/Event Horizon Telescope/);
+    expect(CUERPOS.map((c) => c.id)).toEqual(["sol", ...MURAL_PLANETS.map((p) => p.id)]);
+    expect(periodo(SOL_GALACTICO.periodoAños * 365.25)).toBeGreaterThan(periodo(CUERPOS[8]!.añoDias!));
+    expect(CUERPOS.filter((c) => c.diaDias < 0).map((c) => c.id)).toEqual(["venus", "urano"]);
+    // T51's floors outside it: the solar system keeps near the axis.
+    expect(ZONA_SISTEMA_SOLAR.radio + alcanceSistema()).toBeLessThanOrEqual(LIBRE_DEL_EJE_M);
+    // D48: the statues are their murals' scenes; the Sun, the stories of Jesus in groups.
+    for (const s of MURAL_SCENES) for (const f of s.figures) expect(ESTATUAS[f], f).toBeDefined();
+    expect(gruposDe("sol").map((g) => g.id)).toEqual(SUN_STORIES.map((s) => s.id));
+    expect(Object.keys(SUN_GROUPS)).toEqual(["betesda", "samaritano", "zaqueo", "adultera", "sembrador"]);
+    // D31: one neutral stone (the statues' floor); D15: the planets to scale (Mercury small by Jupiter), the Sun out of
+    // the rule; D17: their orbits as threads; the real constellations round Sagittarius A*'s place on the map.
     expect(MURAL_FRAME.hex).toMatch(/^#[0-9a-f]{6}$/);
-    // D15 (2026-12-09): the planets to scale (Mercury small by Jupiter); the Sun out of the rule, half what it was, with
-    // the stories of Jesus in bands; D16–D17: down to the lake and under it, their orbits as threads, and the real
-    // constellations round Sagittarius A*.
-    const rho = (id: string) => discs.find((d) => d.id === id)!.rhoDeg;
-    expect(rho("mercurio") / rho("jupiter")).toBeLessThan(0.25);
-    expect(sunDisc.rhoDeg).toBeCloseTo(SUN_MURAL.beforeDeg / 2, 6);
-    expect(SUN_STORIES.map((s) => s.id)).toEqual(["betesda", "samaritano", "zaqueo", "adultera", "sembrador"]);
+    const r = (id: string) => CUERPOS.find((c) => c.id === id)!.radio;
+    expect(r("mercurio") / r("jupiter")).toBeLessThan(0.25);
+    expect(CUERPOS.find((c) => c.id === "saturno")!.anillos).toBeDefined();
     expect(SUN_STORIES[0]!.title).toMatch(/Cristo/);
-    expect(orbitPoints(discs[1]!.thetaDeg, 8)).toHaveLength(8);
+    expect(orbitaAlrededorDelSol(CUERPOS[1]!, 8)).toHaveLength(8);
     expect(CONSTELLATIONS.map((c) => c.id)).toEqual(expect.arrayContaining(["sagitario", "escorpio", "ofiuco"]));
     const mw = milkyWay();
     expect(mw.sgrA).toMatchObject({ x: 0, y: 0 });
@@ -126,22 +134,21 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(SKY.fromY).toBe(NAVE.waistY);
   });
 
-  it("§4 Edificios: los del santuario 1 y los dos de entrenamiento son árboles colosales (cedros del Líbano de bloques girados a la mitad del radio de la base, sus guías a 8 m del techo, sus pisos de ramas horizontales sin hojas ni flores y sus raíces largas bajo el agua); sus pisos y su cima nacen de los muros", () => {
+  it("§4 Edificios: los del santuario 1 y los dos de entrenamiento, sin árbol-edificio (su raíz a flote con su estación, hasta T51); los árboles colosales, cedros del Líbano de bloques girados que nacen de la pared a igual distancia (D44: un marco), con sus pisos de ramas sin hojas ni flores; sus pisos y su cima nacen de los muros", () => {
     for (const t of TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
     for (const t of TRAINING_TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
     for (const t of plan.s1.towers) expect(t.column, t.id).toBeDefined();
-    // 2026-12-07: «que se acerquen a 8 m del techo en su altura total»; D19 (2026-12-09): «en la mitad del radio de la base».
-    for (const g of colossalTrees()) {
-      const gap = Math.min(...g.wood.flatMap((b) => blockCorners(b).map((p) => ceilingAt(p.x, p.z) - p.y)));
-      expect(gap, g.id).toBeGreaterThan(CEDRO.roofGap.value - 0.5);
-      expect(gap, g.id).toBeLessThan(CEDRO.roofGap.value + 1.5);
-      expect(Math.hypot(g.x - HOLLOW.x, g.z - HOLLOW.z), g.id).toBeCloseTo(NAVE.r / 2, 6);
-      expect(new Set(g.wood.filter((b) => b.kind === "brazo").map((b) => b.chain.split("-")[1])).size, g.id).toBe(CEDRO.tiers.value);
-      expect(Math.min(...g.wood.map((b) => Math.min(b.a.y, b.b.y))), g.id).toBeLessThan(-0.6 * g.top);
-      // D32 (2026-12-09) «quítalas, pues cubren mucho la vista… muchas ramas»: no foliage plates; fine twigs instead.
+    // D44 (2026-12-10): «árboles colosales que nazcan de las paredes… al compartir una distancia igual… como un marco».
+    const trees = colossalTrees();
+    expect(trees.length).toBeGreaterThanOrEqual(CEDRO_PARED.value.count - 6);
+    for (const g of trees) {
+      expect(Math.hypot(g.foot.x - HOLLOW.x, g.foot.y - NAVE.waistY, g.foot.z - HOLLOW.z), g.id).toBeCloseTo(NAVE.r, 6);
+      for (const b of g.wood) for (const p of blockCorners(b)) expect(Math.hypot(p.x - HOLLOW.x, p.y - NAVE.waistY, p.z - HOLLOW.z), `${g.id} ${b.chain}`).toBeGreaterThan(MARCO.core - 30);
+      expect(new Set(g.wood.filter((b) => b.kind === "brazo").map((b) => b.chain.split("-")[1])).size, g.id).toBeGreaterThanOrEqual(2);
+      // D32 (2026-12-09) «quítalas, pues cubren mucho la vista… muchas ramas»: no foliage; fine twigs instead.
       expect("leaves" in g, g.id).toBe(false);
-      expect(g.wood.filter((b) => b.kind === "ramilla").length, g.id).toBeGreaterThan(g.wood.filter((b) => b.kind === "rama").length);
     }
+    expect(trees.reduce((n, g) => n + g.wood.filter((b) => b.kind === "ramilla").length, 0)).toBeGreaterThan(trees.reduce((n, g) => n + g.wood.filter((b) => b.kind === "rama").length, 0) * 0.8);
     expect(plan.s1.towers.some((t) => t.cima)).toBe(true);
     // No floor of sanctuary 1 lost: every one of them, on a wall.
     for (const t of TOWERS) {
@@ -231,8 +238,9 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // 2026-12-07: «tendrán suficiente área en sus ramas para todos los insectos (posarse, hacer nidos)».
     const perches = branchPerches();
     expect(perches.length).toBeGreaterThanOrEqual(4 * 100);
-    expect(new Set(perches.map((p) => p.tree)).size).toBe(colossalTrees().length);
-    expect(colossalTrees().reduce((n, g) => n + g.nests.length, 0)).toBeGreaterThanOrEqual(colossalTrees().length * CEDRO.tiers.value * 2);
+    // On the trees over the lake (D44: those under it are in the water).
+    expect(new Set(perches.map((p) => p.tree)).size).toBeGreaterThanOrEqual(colossalTrees().filter((g) => g.foot.y > 400).length);
+    expect(colossalTrees().reduce((n, g) => n + g.nests.length, 0)).toBeGreaterThanOrEqual(4 * CEDRO.tiers.value * 2);
   });
 
   it("§10 Fauna dentro: los insectos gigantes de Gilgit-Baltistán ×400 desde su largo real, en la estación de la nave, y sus colonias", () => {

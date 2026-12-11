@@ -14,7 +14,7 @@ import type { P3, SitioPuesto } from "./maestros";
 /**
  * LA JORNADA DE LA ABEJA HECHICERA (D34, Berón 2026-12-09: «puede transformarse en su forma humana pequeña y entrar en las
  * clases y demás pisos, y cumple una jornada»; docs/design/pupa-abeja.md). Dónde está cada abeja miembro a cada hora y en
- * qué forma: a su tamaño, como abeja, en la nave (duerme en su panal, come y descansa agarrada al tronco de su cedro,
+ * qué forma: a su tamaño, como abeja, en la nave (duerme en su panal, come y descansa agarrada a la raíz de su cedro de la pared,
  * vigila y carga volando: domain/abeja-miembro.ts JORNADA_ABEJA); en sus puestos (D1: rotan, `puestoDeAbeja`) y en la clase
  * (el aula del campus, T43), en su forma humana, a 1,85 m como los maestros (D41). Para entrar en un piso vuela como abeja hasta delante de él, lanza
  * el hechizo de forma humana de los maestros (D7, magia/data/hechizos.ts FORMA_HUMANA) mientras baja a su entrada
@@ -202,14 +202,14 @@ export class JornadaAbeja {
       case "puesto": {
         const post = puestoDeAbeja(dia, hour, M.posts);
         const sitio = post !== undefined ? M.puesto(post) : undefined;
-        if (post === undefined || !sitio || sitio.fuera) return enTronco(tr.que, "hoy no tiene puesto en la nave: descansa agarrada al tronco de su cedro");
+        if (post === undefined || !sitio || sitio.fuera) return enTronco(tr.que, "hoy no tiene puesto en la nave: descansa agarrada a la raíz de su cedro de la pared");
         return { key: `puesto|${post}|${Math.floor(dia)}|${hour < 11 ? 0 : hour < 14 ? 1 : 2}`, que: tr.que, label: `en su forma humana, ayuda en el puesto ${post} del entrenamiento (hoy le toca; los puestos rotan)`, forma: "humana", sitio, tarea: "senalar", post, sala: "puesto" };
       }
       case "clase": {
         // D45: el área que le da la rotación esta hora (con su grupo); en el aula enseña o aprende, en las demás entrena o hace el yoga.
         const area = areaDe(idAbeja(a.n), hour, dia);
         const sitio = area ? M.area(a.n, area) : undefined;
-        if (!area || !sitio) return enTronco(tr.que, "sin sitio en su área: descansa agarrada al tronco de su cedro");
+        if (!area || !sitio) return enTronco(tr.que, "sin sitio en su área: descansa agarrada a la raíz de su cedro de la pared");
         const key = `area|${area}|${Math.floor(hour)}|${Math.floor(dia)}`;
         if (area === "aula") {
           const c = claseDeAbeja(dia);

@@ -19,11 +19,14 @@ describe("Las plantas de la nave, retiradas con la isla (D18, T35: estaban sobre
 });
 
 describe("Posarse y anidar en las ramas de los árboles colosales (Berón 2026-12-07: «suficiente área en sus ramas para todos los insectos»)", () => {
-  it("hay perchas y nidos en todos los árboles, más que insectos en el ajuste más alto", () => {
+  it("hay perchas y nidos en los árboles de la pared de arriba (sobre el lago), más que insectos en el ajuste más alto", () => {
     const most = Math.max(...ANIMALS_PER_PERSON.map(Number)) * 25;
     expect(branchPerches().length).toBeGreaterThanOrEqual(PER_PERCH * most);
-    for (const t of colossalTrees()) expect(branchPerches().some((p) => p.tree === t.id), t.id).toBe(true);
-    expect(nestSites().length).toBeGreaterThanOrEqual(colossalTrees().length * 10);
+    const high = colossalTrees().filter((t) => t.foot.y > 400 && t.depth > 150);
+    expect(high.length).toBeGreaterThanOrEqual(4);
+    for (const t of high) expect(branchPerches().some((p) => p.tree === t.id), t.id).toBe(true);
+    for (const p of branchPerches()) expect(p.y).toBeGreaterThan(NAVE.skyY + 20);
+    expect(nestSites().length).toBeGreaterThanOrEqual(high.length * 8);
   });
 
   it("desde cualquier hogar del anillo de la nave hay una rama a su alcance, y la semilla los reparte por varias ramas", () => {

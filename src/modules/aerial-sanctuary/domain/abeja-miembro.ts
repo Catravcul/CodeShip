@@ -17,7 +17,7 @@
  * 1987, cap. 6). A member, she takes the long end. A day of the sanctuary is a day of her life. She does not grow: an
  * insect has its adult size from its last moult (real). Her human intelligence and her magic are ficción.
  */
-import { posaderoEnTronco, type PosaderoVertical } from "@modules/fauna/domain/posadero";
+import type { PosaderoVertical } from "@modules/fauna/domain/posadero";
 import { etapaEn, tamanoEn, tramoEn, vivoEn, type EtapaVida, type MiembroAnimal, type Tramo } from "@modules/fauna/domain/miembro-animal";
 import { HECHIZOS } from "@modules/magia/data/hechizos";
 import { Grimorio, type Hechizo } from "@modules/magia/domain/grimorio";
@@ -80,17 +80,17 @@ export type TramoAbeja = Tramo<TareaAbeja>;
  */
 export const JORNADA_ABEJA: readonly TramoAbeja[] = [
   { desde: 0, que: "dormir", label: "duerme agarrada a su panal de cera, en el centro de la nave" },
-  { desde: 6, que: "comer", label: "desayuna agarrada al tronco de su cedro: lame la mielada de la corteza" },
+  { desde: 6, que: "comer", label: "desayuna agarrada a la raíz de su cedro de la pared: lame la mielada de la corteza" },
   { desde: 7, que: "vigilar", label: "vigila la nave: vuela en círculos bajo el techo" },
-  { desde: 8, que: "bailar", label: "baila en el tronco de su cedro: dice a los maestros dónde hay flores" },
+  { desde: 8, que: "bailar", label: "baila en la raíz de su cedro de la pared: dice a los maestros dónde hay flores" },
   { desde: 9, que: "puesto", label: "en su forma humana, en un puesto del entrenamiento" },
-  { desde: 11, que: "comer", label: "come agarrada al tronco de su cedro: la mielada de la corteza" },
+  { desde: 11, que: "comer", label: "come agarrada a la raíz de su cedro de la pared: la mielada de la corteza" },
   { desde: 12, que: "puesto", label: "en su forma humana, en un puesto del entrenamiento" },
-  { desde: 14, que: "cargar", label: "lleva cargas entre su cedro y las bocas de los túneles" },
+  { desde: 14, que: "cargar", label: "lleva cargas entre la raíz de su cedro y las bocas de los túneles" },
   { desde: 15, que: "puesto", label: "en su forma humana, en un puesto del entrenamiento" },
   { desde: 16, que: "clase", label: "en su forma humana, en el área que le da la rotación (el aula, la sala de yoga, el gimnasio o la calistenia)" },
-  { desde: 18, que: "descansar", label: "descansa agarrada al tronco de su cedro, cabeza arriba" },
-  { desde: 19, que: "comer", label: "cena agarrada al tronco de su cedro: la mielada de la corteza" },
+  { desde: 18, que: "descansar", label: "descansa agarrada a la raíz de su cedro de la pared, cabeza arriba" },
+  { desde: 19, que: "comer", label: "cena agarrada a la raíz de su cedro de la pared: la mielada de la corteza" },
   { desde: 20, que: "vigilar", label: "vigila la nave de noche: vuela en círculos bajo el techo" },
   { desde: 22, que: "dormir", label: "duerme agarrada a su panal de cera, en el centro de la nave" },
 ];
@@ -147,21 +147,36 @@ export function claseDeAbeja(dia: number): ClaseAbeja {
 }
 
 /**
- * Her trunk: the colossal tree nearest the hall's middle (whatever trees stand there: T37's), on its side towards the
- * middle (towards her comb), her feet `0,7 L` over the ground so her abdomen is clear of
- * it, and her head under the trunk's fork. Undefined with no trees.
+ * A stretch of bark down the wall a giant insect can cling to head up (D44: the long root of a cedar of the wall, coming
+ * down it into the lake): from `y0` to `y1`, facing the hall (nx, nz, horizontal), its surface at height y `at(y)`.
  */
-export function troncoDeReposo(
-  trees: readonly { readonly x: number; readonly z: number; readonly split: number; trunkWidth(y: number): number }[],
-  centro: { readonly x: number; readonly z: number },
-  suelo: number,
-  largo: number,
-): PosaderoVertical | undefined {
-  let best: (typeof trees)[number] | undefined;
-  for (const t of trees) if (!best || Math.hypot(t.x - centro.x, t.z - centro.z) < Math.hypot(best.x - centro.x, best.z - centro.z)) best = t;
+export interface CortezaDeReposo {
+  readonly y0: number;
+  readonly y1: number;
+  readonly nx: number;
+  readonly nz: number;
+  at(y: number): { readonly x: number; readonly z: number };
+}
+
+/**
+ * Her trunk (D44: «el tronco de pared más cercano al panal»): of the trees with bark she can cling to (their `reposo`),
+ * the one nearest `panal` (the comb's face she leaves by) on the plan, facing the hall, her feet `0,55–0,7 L` over the
+ * ground so her abdomen is clear of it, and her head under where the root leaves the wall. Undefined with none. Before
+ * (T38–T46): the trunk of the standing cedar nearest the hall's middle.
+ */
+export function troncoDeReposo(trees: readonly { readonly reposo?: CortezaDeReposo }[], panal: { readonly x: number; readonly z: number }, suelo: number, largo: number): PosaderoVertical | undefined {
+  let best: { c: CortezaDeReposo; y: number; d: number } | undefined;
+  for (const t of trees) {
+    const c = t.reposo;
+    if (!c) continue;
+    const y = Math.max(suelo + 0.55 * largo, c.y0, Math.min(suelo + 0.7 * largo, c.y1 - 0.45 * largo));
+    const p = c.at(y);
+    const d = Math.hypot(p.x - panal.x, p.z - panal.z);
+    if (!best || d < best.d) best = { c, y, d };
+  }
   if (!best) return undefined;
-  const y = Math.max(suelo + 0.55 * largo, Math.min(suelo + 0.7 * largo, best.split - 0.45 * largo));
-  return posaderoEnTronco({ x: best.x, z: best.z, ancho: (h) => best.trunkWidth(h) }, y, centro);
+  const p = best.c.at(best.y);
+  return { x: p.x, y: best.y, z: p.z, nx: best.c.nx, nz: best.c.nz, superficie: "tronco" };
 }
 
 /**

@@ -928,6 +928,70 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   (arriba), `putAt(9000, 0, 7977)`, `look(3.14, -0.8)` (abajo).
 - **Procesos:** ninguno corriendo (vite 5223 parado).
 
+## Relevo 2026-12-11 — T50 centro-galactico (D43, D48, PR #113)
+
+- **Rama / worktree:** `centro-galactico` en `../codeship-centro-galactico`, PR #113 hacia `integracion`, sin fusionar.
+- **Hecho:** Sagitario A\* en el centro de la esfera (`data/centro-galactico.ts` `AGUJERO_NEGRO`: sombra de 24 m, anillo
+  de fotones como el EHT y disco de acreción hasta 130 m, 12° hacia las compuertas; dibujo `adapters/three/s3-centro-galactico.ts`,
+  3 llamadas) y el sistema solar en esferas de vidrio (luz sumada) con las escenas de sus murales como **estatuas pintadas**
+  (`data/estatuas.ts`, `domain/estatuas.ts`, `adapters/three/s3-estatuas.ts`: 174 figuras de los planetas y 26 del Sol, en
+  las dos caras de un suelo fino de piedra). Movimiento real (`domain/orbitas.ts`): polos IAU, días y años reales a la raíz
+  quinta (un año, un minuto; la galaxia 47 min), Venus y Urano al revés, la eclíptica a 60° del lago, el Sol sube y baja a
+  través del agua. Fuera los murales de la pared, su atlas, sus órbitas en la pared, la imagen pintada de Sagitario A\*
+  arriba y `s3-sol-historias.ts`; las constelaciones pasan a `buildSky`. `aerial-sanctuary.ts`: 3 líneas (crear, mover
+  dentro de la nave, gancho `codeshipS3.centro` con `t` y `ritmo`).
+- **Para T51 y T52:** el sistema solar queda a menos de 495 m del eje a toda hora (`LIBRE_DEL_EJE_M`, `ZONA_SISTEMA_SOLAR`,
+  `libreDelSistemaSolar(p, r)`; prueba con el anillo de T51 a 620 m); el disco del agujero negro, hasta `AGUJERO_NEGRO.alcance`
+  (138 m). Cuando entre `data/pisos-esfera.ts`, conviene una prueba que cruce `ESFERAS_PISO` con `libreDelSistemaSolar`.
+  T52 (fusionada) guarda libres 790 m alrededor del centro: sus árboles no cruzan el sistema solar.
+- **Pendiente / preguntar a Berón:** el panal de la abeja (90 m, sobre el eje) tapa al agujero negro desde arriba y lo
+  limita (el disco no puede subir); si el protagonista es el agujero negro, quizá el panal a otro sitio. Las estatuas de los
+  planetas pequeños miden ~1 m (escala ^0,5 de T36 y el sitio que deja T51). El Sol, del tamaño de Júpiter (D15 lo quería
+  la mitad en el mural). La mitad de las escenas, cabeza abajo en la otra cara del suelo.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/centro-galactico.test.ts src/modules/aerial-sanctuary/domain/orbitas.test.ts src/modules/aerial-sanctuary/domain/estatuas.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts`;
+  en vivo `codeshipS3.centro.t = 0; codeshipS3.centro.ritmo = 0` (quieto; la captura 1, con una cámara libre en
+  (8950, 120, 8400) mirando a (8890, 12, 9000); las de cerca, desde el marco de cada esfera) y `putAt(9000, 0, 7977)`, `look(3.14, 0.08)`
+  (desde el borde del túnel: el agujero negro bajo el panal y el sistema solar a la derecha); rendimiento con
+  `node tools/rendimiento-nave.mjs --partes` (parte `centro`).
+- **Procesos:** ninguno corriendo (vite 5230 parado).
+
+## Relevo 2026-12-11 — T52 arboles-pared (D44, PR #114)
+
+- **Rama / worktree:** `arboles-pared` en `../codeship-arboles-pared`, PR #114 hacia `integracion`, sin fusionar (lleva
+  fusionada `integracion` con el PR #112).
+- **Hecho:** fuera los siete cedros de pie en el lago. `data/arboles-colosales.ts`: `CEDRO_PARED` (24 pies en una red de
+  Fibonacci girada 40°, `fibonacciDirs`, `wallSpacing`: vecinos a 657–712 m), `wallTree` (un cedro que nace de la pared:
+  tronco acampanado, tres guías, tres pisos de cuatro brazos sobre esferas concéntricas, una ramilla por rama, raíces
+  sobre la roca; cada uno en su celda de la pared), `LakeRoot` (la raíz larga de uno hasta el lago), `raizFlotante`.
+  `data/montana.ts`: `MARCO` (lo que guardan libre: núcleo de 790 m, banda de T51, cilindro de T50, compuertas y, hasta
+  T51, los pisos de los muros), `marcoLibre`, `colossalTrees` (20 crecen; dos pasadas: la segunda con el sitio de la
+  abeja), `towerRafts` (la raíz a flote de cada edificio con su estación del pie, en `TREE_SPOTS`). Dibujo: una malla por
+  cara (`faceOf`), 6 llamadas y ~36 600 triángulos (antes 7 y 58 600).
+- **La abeja:** `troncoDeReposo` (domain) toma ahora la `CortezaDeReposo` de cada árbol (`reposo`) y elige la más
+  cercana a la cara sur del panal (`s3-abeja.ts` `caraDelPanal`): la raíz larga de `pared-4`, al suroeste (−122°), a
+  ~60 m. Visto en vivo: a las 18:30 descansa agarrada a ella, cabeza arriba. Textos de su jornada: «la raíz de su cedro
+  de la pared».
+- **Los maestros:** `perchasDe` sin cambios; duermen en los cedros del techo (740–930 m). PX-51 lo comprueba.
+- **Cambios mínimos fuera de lo mío:** `domain/abeja-miembro.ts` y `application/abeja-jornada.ts` (textos y
+  `troncoDeReposo`), pruebas (`montana`, `inventario`, `pupa-abeja`, `plantas-nave`, `rendimiento-nave`,
+  `abeja-jornada`), `tools/rendimiento-nave.mjs` (vista «arbol» al pie del cedro de la abeja), PX-51 (`s3-bioma.mjs`: el
+  marco; `presupuestos.mjs`, `casos.md`). En `montana.ts` solo lo de los árboles (bloque de `TREE_SPOTS`, `MARCO`,
+  `colossalTrees`, `towerRafts` y la línea de `bare` en `buildHollow`).
+- **Para T51:** cuando los pisos salgan de los muros, borrar las tres `MARCO.reservas` de `pisos-*` (entonces crecen más
+  árboles en esas zonas) y, si `data/pisos-esfera.ts` exporta `BANDA_PISOS`, usarla en `MARCO.pisos` en vez de mis números
+  (35–430 m, 945 m del eje). Al quitar las estaciones de alfombras (D42), borrar `towerRafts`/`raizFlotante` y el `bare`
+  de `buildHollow`. **Para T50:** el agujero negro y el sistema solar caben en `MARCO.negro` (bajo 35 m, a menos de 520 m
+  del eje) y en el núcleo de 790 m; si necesita más, cambiar esos números (los árboles se recortan solos).
+- **Para Berón:** forma y color decididos con capturas: se queda el negro con reflejos plateados (en el techo es encaje
+  negro sobre la Vía Láctea; abajo enseñan la plata). Si quiere más árboles (o menos), es `CEDRO_PARED.count`.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/arboles-colosales.test.ts
+  src/modules/aerial-sanctuary/data/montana.test.ts src/modules/aerial-sanctuary/data/pupa-abeja.test.ts
+  src/modules/aerial-sanctuary/data/inventario.test.ts src/adapters/three/rendimiento-nave.test.ts`; en vivo
+  `codeshipS3.placeAt("entrenamiento:compuerta-sur:tunel:estacion")`, `look(3.14, 0.12)` (el marco desde la entrada);
+  `putAt(8590, 0, 8290)`, `look(…hacia (8462, 8139)…, 0.12)` a las 18:30 con una abeja (su raíz); `setHour(23)` y volar a
+  ~(8860, 800, 8660) mirando a (8709, 8826) (la mantis en su rama).
+- **Procesos:** ninguno corriendo (vite 5232 parado).
+
 ## Relevo 2026-12-10 — T53 rotacion-areas (D45, D46, D47, PR #110)
 
 - **Rama / worktree:** `rotacion-areas` en `../codeship-rotacion-areas`, PR #110 hacia `integracion`, sin fusionar.

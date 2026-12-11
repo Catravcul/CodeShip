@@ -23,13 +23,13 @@ Fuera (escena «fuera»)                          Dentro (escena «dentro», NAV
 │  plataforma de tripulación, glaciar           │  santuario 1 tal cual (2 por nivel, en molinete), la cima de Ciencias con los
 └─ Isla de las alturas (montaña maciza):        │  castillos (oeste: la residencia) y el piso especial (norte); repisas de piedra
    flora y fauna reales a tamaño real,          ├─ Al pie de la pared, agua (sin fauna)
-   cabaña con censo y mesa de campo,            ├─ 7 árboles colosales (5 del santuario 1 + 2 de entrenamiento): cedros
-   3 compuertas-portal, cara sur ── «Entrar» ──►│  a 512,5 m del centro, pisos de ramas sin hojas (D32), negros, raíces en el lago
+   cabaña con censo y mesa de campo,            ├─ Árboles colosales: 20 cedros que nacen de la pared (D44), repartidos a igual
+   3 compuertas-portal, cara sur ── «Entrar» ──►│  distancia (Fibonacci), un marco de pisos de ramas sin hojas (D32), negros
                                                 ├─ Lago: toda la mitad de abajo, agua transparente (D23)
                                                 ├─ Túneles (48 m, con luces) de las 3 compuertas («Salir»), sin muelle: estación de alfombras al borde (D14)
                                                 └─ Sin isla (D18) ni tarima (D34): en el centro, solo el lago; encima, el panal
                                                    de la abeja flota en el eje a 90 m, de cara a las compuertas. Los maestros
-                                                   viven en las ramas de los cedros y dan clase en el aula del campus (cima de
+                                                   duermen en las ramas de los cedros y dan clase en el aula del campus (cima de
                                                    Ciencias), a talla humana
 ```
 
@@ -74,18 +74,25 @@ Prueba: inventario §2, `montana.test.ts`. Recorrido: PX-51 (entra por la compue
 
 ## §4 Árboles colosales y pisos de los muros
 
-- **Siete árboles colosales: cedros del Líbano** (T37, D19, D24, 2026-12-09; antes glicinias): los cinco del santuario 1
-  (Servicios, Entrenamiento, Ciencias, Producción, Árbol de los Campos) y los dos del entrenamiento (`TRAINING_TOWERS`),
-  a la **mitad del radio del ecuador** (512,5 m con la esfera, D36; 320 m en el rombo; `TREE_SPOTS`) con un hueco al sur que deja ver el centro desde las
-  compuertas, cada uno un **árbol y no un edificio** (`FloorPlacer.bare`): tronco columnar de bloques girados que se abre
-  en tres guías hasta **8 m del techo**, cinco **pisos de brazos horizontales** y copa tabular, **sin hojas ni flores ni
-  placas del follaje** (D32, T43: «quítalas, pues cubren mucho la vista… árboles con muchas ramas y a la vez que dejen
-  espacio para ver a través»: en cada rama, ramillas finas en su plano; desde abajo la madera tapa ~37 % de la copa, con
-  las placas ~76 %), **madera negra con reflejos plateados** y **raíces largas** bajo el agua
-  transparente, como un árbol invertido; su **estación del pie sobre una raíz** («Raíz de …») y las perchas de los
-  maestros en sus brazos. Datos: `data/arboles-colosales.ts` (`CEDRO`, con fuentes) y `montana.ts` `colossalTrees`;
-  dibujo: `adapters/three/s3-giant-trees.ts`; detalle en [montana-hueca.md](montana-hueca.md). Prueba: inventario §4,
-  `arboles-colosales.test.ts`, `montana.test.ts` (la vista de las compuertas al centro).
+- **Árboles colosales: cedros del Líbano que nacen de la pared** (T52, D44, 2026-12-10: «retira los árboles colosales
+  verticales; vamos a poner árboles colosales que nazcan de las paredes, de modo que cubran todas las paredes al
+  compartir una distancia igual… quedarán más como un marco o borde, dejando el protagonismo sobre el sistema solar, las
+  esferas-piso y el agujero negro»; antes, T37–T46, siete cedros de pie en el lago a 512,5 m del centro): **24 pies en
+  una red de Fibonacci** sobre la esfera (la misma parte de la pared cada uno; sus vecinos a 657–712 m, `wallSpacing`),
+  de los que **crecen 20**: los otros 4 caen donde la nave guarda sitio (el polo de abajo, del agujero negro y el sistema
+  solar de T50; la banda de las esferas-piso de T51, donde no queda hondura). Crecen hacia dentro, **como un marco**:
+  nada a menos de **790 m del centro** (`MARCO.core`), entre 35 y 430 m de altura nada a menos de 945 m del eje (allí son
+  espalderas pegadas a la pared, detrás de las esferas-piso), bajo 35 m nada a menos de 520 m del eje (el agujero
+  negro), y nada en la vista de las compuertas ni (hasta T51) delante de los pisos de los muros (`MARCO.reservas`). Cada
+  uno en su parte de la pared (más cerca de su pie que de ningún otro). El lenguaje de D24/D32: tronco columnar acampanado
+  que se abre en tres guías, **tres pisos de brazos paralelos a la pared** (en el techo, horizontales), una ramilla por
+  rama, sin hojas, **madera negra con reflejos plateados**; raíces sobre la roca alrededor del pie. Uno lleva **su raíz
+  larga por la pared hasta el lago**: ahí descansa la abeja. Donde estaban los cedros del lago queda la **raíz a flote**
+  de cada edificio con su estación del pie («Raíz de …»), hasta que T51 quite las alfombras (D42). Datos:
+  `data/arboles-colosales.ts` (`CEDRO`, `CEDRO_PARED`, `wallTree`), `montana.ts` (`MARCO`, `colossalTrees`,
+  `towerRafts`); dibujo: `adapters/three/s3-giant-trees.ts` (una malla por cara: 6 llamadas, ~36 600 triángulos);
+  detalle en [montana-hueca.md](montana-hueca.md). Prueba: inventario §4, `arboles-colosales.test.ts`, `montana.test.ts`
+  (el marco y la vista de las compuertas al centro), PX-51.
 - **Los pisos nacen de los muros** (2026-11-28 «los pisos se deben pasar a nacer directamente de las paredes de la
   pirámide… los pisos se mantienen y también las reglas de separación»; `data/pisos-pared.ts`): cada piso del santuario 1,
   tal cual (plano, muebles, anillo, tornapuntas, estación de alfombras), sale del muro como salía de la cara del tronco,
@@ -126,14 +133,14 @@ dentro»; D13, 2026-12-09: «el panal puede ir a 90m supongo, lo que quiero es q
 panal real de cera semitransparente, de dos caras (19 celdas hexagonales en cada una, con dos paredes verticales y
 subidas 13°; miel operculada arriba, un anillo de polen y celdas limpias alrededor de la cría), **flota en el eje de la
 nave con su celda de cría a 90 m** sobre el lago y **su cara sur hacia las compuertas**: se ve entero desde el borde del túnel
-de cada compuerta (con los cedros de T37). En
-esa celda vive una obrera de *Apis cerana* sus 19 días reales; al nacer sale por la boca, rodea el panal y va al tronco
-donde reposa agarrada (T38, D20: `bajadaAbeja` con su fin); duerme agarrada a la cara del panal. **Sin posadero ni tarima
+de cada compuerta (con los cedros de la pared, D44). En
+esa celda vive una obrera de *Apis cerana* sus 19 días reales; al nacer sale por la boca, rodea el panal y va a la raíz
+larga de un cedro de la pared, donde reposa agarrada (T38, D20, D44: `bajadaAbeja` con su fin); duerme agarrada a la cara del panal. **Sin posadero ni tarima
 debajo** (D34, T43): bajo el panal, el lago; su área del Mapa es la del panal y su «Ir» lleva al **mirador**, el borde del
 túnel de la compuerta sur (`PUPA_POINT`); sus maestros le enseñan junto a su tronco, cerniéndose ante ella.
 **La abeja, miembro del santuario**: su vida de obrera y, desde D34 (T44, 2026-12-09: «ya nace como una hechicera nivel
 3… cumple una jornada; no hace falta que nadie le enseñe»), **nace hechicera de nivel 3**: sin lecciones, su grimorio con
-los 24 hechizos del 3 y todas las tareas; su jornada de integrante: duerme en el panal, come y descansa en su cedro,
+los 24 hechizos del 3 y todas las tareas; su jornada de integrante: duerme en el panal, come y descansa en la raíz de su cedro de la pared,
 vigila, carga y baila como abeja, y en sus puestos (rotan) y en la clase del aula, **en su forma humana** (1,85 m
 como los maestros, D41; el hechizo de forma humana de los maestros, el «Cambio de forma» desde T54); junto a ella, el botón naranja abre su tarjeta con su grimorio. Se guarda en la
 partida. Ajuste «Duración del desarrollo de la abeja».
@@ -176,10 +183,10 @@ espacio para posarse»; «en el centro existe una isla con toda la flora y fauna
 los cuatro lados de la isla con ≥ 15 % cada uno; el bosque con ≥ 40 árboles en 120 m), inventario §9.
 
 **Las ramas de los árboles colosales** (2026-12-07 «tendrán suficiente área en sus ramas para todos los insectos
-(posarse, hacer nidos)»; D19, 2026-12-09: «los insectos gigantes posados sobre las ramas»): cada brazo de los cedros de
-≥ 2,4 m de ancho y ≤ 35° de pendiente da una percha cada 8 m donde no pasa una rama o ramilla por encima
-(`plantas-nave.ts` `branchPerches`, ~2 300 en los siete árboles desde que no hay placas, T43), y bajo los brazos gruesos, donde nace una rama, hay
-sitios para nidos colgados (`nestSites`, ~400). `branchPerchOf(x, z, semilla)` da una de
+(posarse, hacer nidos)»; D19, 2026-12-09: «los insectos gigantes posados sobre las ramas»): cada brazo de los cedros de la pared, sobre el lago y el paso de las alfombras, de
+≥ 2,4 m de ancho y ≤ 35° de pendiente da una percha cada 8 m sin madera en sus 14 m de encima
+(`plantas-nave.ts` `branchPerches`, ~1 470 en los cedros de la pared desde D44; ~2 300 en los siete del lago, T43), y bajo los brazos gruesos, donde nace una rama, hay
+sitios para nidos colgados (`nestSites`, ~70). `branchPerchOf(x, z, semilla)` da una de
 las más cercanas a un hogar (repartidas por la semilla); `perchOf` la da cuando una rama está más cerca que cualquier
 planta. (Las plantas del Carbonífero, que se quedaban como perchas bajas, esperan desde D33.)
 
@@ -224,6 +231,7 @@ las aves suben en las térmicas, planean y se posan con las alas plegadas. Los �
 |---|---|---|
 | **La isla central** (`ISLE`, `entrenamiento:isla`: 560 m de hierba) con su estación de alfombras, sus ~410 plantas del Carbonífero (anillos, bosque y jardín de helechos de la pupa) y el bosque en Áreas | 2026-12-09 (D18) «quita la isla de modo que es más fácil ver las paredes y punta de abajo» | inventario §3, §9, §11; `plantas-nave.test.ts` |
 | **La tarima del centro** (T35: `CENTRE_DECK`, `entrenamiento:centro`, ~210 × 200 m) con su estación de alfombras, el posadero de la abeja con sus tablas (`PUPA_GARDEN_AREA`) y la **Escuela de los maestros** (`entrenamiento:maestros`: una calle por maestro con esterilla, carga, mesa, taburete y pizarra): las clases pasan al aula del campus, el resto de su jornada a sus ramas (§10) | 2026-12-09 (D34) «los insectos maestros: no recuerdo haber pedido que den clases en una tarima de la isla; se supone que ya tenemos un piso de clase» | inventario §3, §7, §10b, §11; `pupa-abeja.test.ts`, `maestros.test.ts` |
+| **Los cedros de pie en el lago** (siete, a 512,5 m del centro, ~823 m de alto, con raíces de árbol invertido) | 2026-12-10 (D44) «retira los árboles colosales verticales; vamos a poner árboles colosales que nazcan de las paredes» | inventario §4; `montana.test.ts` |
 | **Las placas del follaje** de los cedros (una por rama, plateadas, T37) | 2026-12-09 (D32) «parece que los árboles tienen hojas, quítalas, pues cubren mucho la vista» | inventario §4; `arboles-colosales.test.ts` |
 | **La flora del Carbonífero** en la nave (su escena y su cadena, y las plantas del censo de la nave que no se dibujaban): en espera, solo sus datos (§9) | 2026-12-09 (D33) «no vamos a incorporar la flora carbonífera hasta próximo aviso» | inventario §9; PX-51 |
 | **Los muelles de los túneles** («puentes»: 48 × 34 m de cada túnel hacia la isla); sus estaciones de alfombras pasan al borde de cada túnel | 2026-12-09 (D14) «se deben quitar los puentes, las alfombras voladoras pueden ir al borde del túnel» | inventario §2, §11; `montana.test.ts` |

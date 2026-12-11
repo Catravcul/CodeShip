@@ -126,7 +126,7 @@ describe("la jornada de la abeja hechicera (D34, T44)", () => {
     const s = J.paso(0.1, A, 9.5, 0);
     expect(s.forma).toBe("abeja");
     expect(s.que).toBe("puesto");
-    expect(s.label).toMatch(/tronco/);
+    expect(s.label).toMatch(/raíz de su cedro/);
   });
 
   it("en el aula: un día enseña un hechizo del 3 (señalando), otro escucha como alumna", () => {

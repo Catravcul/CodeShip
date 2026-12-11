@@ -12,6 +12,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-10
 
+- **Los árboles colosales nacen de la pared (T52, D44)**: fuera los siete cedros de pie en el lago; 20 cedros nacen de la
+  pared de la esfera, repartidos a igual distancia (24 pies en una red de Fibonacci, vecinos a 657–712 m; no crecen los
+  del agujero negro y la banda de las esferas-piso), y crecen hacia dentro como un marco negro con reflejos plateados, a
+  más de 790 m del centro y fuera de la vista de las compuertas. Los maestros duermen en las ramas de los del techo; la
+  abeja descansa en la raíz larga que uno baja por la pared hasta el lago. Más barato: 6 llamadas y ~36 600 triángulos
+  (antes 7 y 58 600). [montana-hueca.md](docs/design/montana-hueca.md)
 - **Los hechizos a mano en el mando (T55, D50)**: el botón entre los joysticks (H) cambia entre «Mover» y «Hechizos»; en
   hechizos se ocultan los joysticks y sus botones y el área del mando se llena de hechizos (22 de pie, 32 tumbado), con
   filtros (Todos, Estado, Mundo, Cuerpo, Elementos), el selector de formas del Cambio de forma en el mando y los de estado encendidos

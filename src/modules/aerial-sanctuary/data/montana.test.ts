@@ -3,7 +3,7 @@ import { buildLayout, roomSize as sizeOf } from "./layout";
 import { carpetRoute, Grid, obstaclesOf, STATION_PAD } from "@modules/sanctuary-one/data/alfombras";
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
 import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
-import { CENTRE_FREE_M, GATE_TUNNEL, LIP_M, RING_TOP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, colossalTrees, flightTouches, flightWorld, gateWallZ, hollowPlan, specialFloorPlan, sphereAt, sphereRing, sphereRingHigh } from "./montana";
+import { CENTRE_FREE_M, GATE_TUNNEL, LIP_M, RING_TOP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, ceilingAt, colossalTrees, MARCO, towerRafts, flightTouches, flightWorld, gateWallZ, hollowPlan, specialFloorPlan, sphereAt, sphereRing, sphereRingHigh } from "./montana";
 import { BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { heightAt } from "../domain/mountain";
 import { CAMPUS_IN_S1 } from "./campus";
@@ -11,7 +11,7 @@ import { NEEDED as S1_DOOR, PASSAGE } from "@modules/sanctuary-one/data/paso";
 import { blocked, placeAt, step } from "../domain/walk";
 import { shortestWay } from "../domain/route";
 import { pupaSolid } from "./pupa-abeja";
-import { blockCorners, blockFrame } from "./arboles-colosales";
+import { CEDRO_PARED, blockFrame, fibonacciDirs, inBlock, wallSpacing } from "./arboles-colosales";
 
 for (const k of [1, 1.5]) {
   describe(`La nave dentro de la montaña a escala ${k} (montana-hueca.md)`, () => {
@@ -269,39 +269,60 @@ for (const k of [1, 1.5]) {
       }
     });
 
-    it("desde cada compuerta se ve el centro a 90 m (el panal) sin un tronco ni una rama delante (T35 avisó: el de Ciencias lo tapaba)", () => {
-      const inBlock = (b: ReturnType<typeof colossalTrees>[number]["wood"][number], p: { x: number; y: number; z: number }) => {
-        const f = blockFrame(b);
-        const d = { x: p.x - f.c.x, y: p.y - f.c.y, z: p.z - f.c.z };
-        const dot = (u: { x: number; y: number; z: number }) => d.x * u.x + d.y * u.y + d.z * u.z;
-        return Math.abs(dot(f.ay)) < f.len / 2 && Math.abs(dot(f.ax)) < b.w / 2 && Math.abs(dot(f.az)) < b.d / 2;
-      };
+    it("desde cada compuerta se ve el centro a 90 m (el panal) sin un tronco ni una rama delante (T35 avisó: el de Ciencias lo tapaba; D44: los de la pared)", () => {
       const eye = { x: HOLLOW.x, y: 90, z: HOLLOW.z };
-      // Only the blocks that come down to the line's height (the crowns are far over it: checked by the limbs', branches' and twigs' heights).
-      const low = colossalTrees().flatMap((t) => t.wood.filter((b) => Math.min(...blockCorners(b).map((q) => q.y)) < eye.y + 5).map((b) => ({ t: t.id, b })));
-      for (const t of colossalTrees()) {
-        for (const b of t.wood) if (b.kind === "brazo" || b.kind === "rama" || b.kind === "ramilla") expect(Math.min(b.a.y, b.b.y), `${t.id} ${b.chain}`).toBeGreaterThan(eye.y + 20);
-      }
+      const wood = colossalTrees().flatMap((t) => t.wood.map((b) => ({ t: t.id, b })));
       for (const g of plan.gates) {
         const from = { x: g.in.x, y: g.in.y + 1.7, z: g.in.z };
         const n = Math.ceil(Math.hypot(eye.x - from.x, eye.z - from.z));
         const hits: string[] = [];
-        for (const { t, b } of low)
-          for (let i = 0; i <= n; i += 2) {
-            const u = i / n;
-            if (inBlock(b, { x: from.x + (eye.x - from.x) * u, y: from.y + (eye.y - from.y) * u, z: from.z + (eye.z - from.z) * u })) hits.push(`${t} ${b.chain}`);
-          }
+        for (let i = 0; i <= n; i += 2) {
+          const u = i / n;
+          const p = { x: from.x + (eye.x - from.x) * u, y: from.y + (eye.y - from.y) * u, z: from.z + (eye.z - from.z) * u };
+          for (const { t, b } of wood) if (inBlock(b, p)) hits.push(`${t} ${b.chain}`);
+        }
         expect(hits, `${g.id} → centro`).toEqual([]);
       }
     });
 
-    it("todos los edificios son árboles colosales, cedros cuyas guías llegan a 8 m del techo (su cima, en un muro), sin nada de árbol-edificio", () => {
+    it("los árboles colosales nacen de la pared como un marco (D44): repartidos por toda ella a igual distancia, fuera del centro, de la banda de las esferas-piso (T51), del agujero negro (T50) y de la vista de las compuertas", () => {
+      const trees = colossalTrees();
+      const P = CEDRO_PARED.value;
+      expect(trees.length).toBeGreaterThanOrEqual(P.count - 6);
+      // Over the lake and under it, and all round.
+      expect(trees.filter((t) => t.foot.y > 400).length).toBeGreaterThanOrEqual(5);
+      expect(trees.filter((t) => t.foot.y < 0).length).toBeGreaterThanOrEqual(5);
+      const quads = new Set(trees.map((t) => Math.floor(((Math.atan2(t.foot.z - HOLLOW.z, t.foot.x - HOLLOW.x) + Math.PI) / (Math.PI / 2)) % 4)));
+      expect(quads.size).toBe(4);
+      const sp = wallSpacing(fibonacciDirs(P.count, P.turnDeg), NAVE.r);
+      expect(sp.max / sp.min).toBeLessThan(1.1);
+      for (const t of trees) {
+        for (const b of t.wood) {
+          const c = blockFrame(b).c;
+          const h = Math.hypot(c.x - HOLLOW.x, c.z - HOLLOW.z);
+          expect(Math.hypot(h, c.y - NAVE.waistY), `${t.id} ${b.chain}`).toBeGreaterThan(MARCO.core);
+          if (b.chain === "tronco" || b.kind === "raiz") continue;
+          if (c.y > MARCO.pisos.y0 && c.y < MARCO.pisos.y1) expect(h, `${t.id} ${b.chain}`).toBeGreaterThan(MARCO.pisos.rMin);
+          if (c.y < MARCO.negro.y1) expect(h, `${t.id} ${b.chain}`).toBeGreaterThan(MARCO.negro.rMax);
+        }
+      }
+      // One brings its long root down the wall into the lake, in the south (no floors' spheres there): the bee's.
+      const roots = trees.filter((t) => t.reposo);
+      expect(roots.length).toBe(1);
+      const r = roots[0]!.reposo!.at(60);
+      const az = (Math.atan2(r.z - HOLLOW.z, r.x - HOLLOW.x) * 180) / Math.PI;
+      expect(az).toBeGreaterThan(-130);
+      expect(az).toBeLessThan(-50);
+      expect(Math.abs(az + 90)).toBeGreaterThan(18);
+    });
+
+    it("ningún edificio es un árbol-edificio: cada uno, su raíz a flote con su estación (T52, hasta T51), una columna para las alfombras (su cima, en un muro)", () => {
       const s1 = buildTowers(TOWERS, k);
-      const grown = colossalTrees();
+      const rafts = towerRafts();
       for (const t of plan.s1.towers) {
         if (t.cima) expect(t.cima.y + GIANT.headroom, t.id).toBeLessThan(ceilingAt((t.cima.rect.x0 + t.cima.rect.x1) / 2, (t.cima.rect.z0 + t.cima.rect.z1) / 2));
-        const g = grown.find((q) => q.id === t.id)!;
-        expect(t.column, t.id).toBeCloseTo(g.top, 6);
+        expect(t.column, t.id).toBeCloseTo(rafts.get(t.id)!.top, 6);
+        expect(t.column!, t.id).toBeGreaterThan(NAVE.apexY);
         if (!t.cima) expect(plan.stations.some((s) => s.id === `${t.id}:techo:alfombras`), t.id).toBe(false);
         // No trunk of water, acrylic, doors, masks, photobioreactors nor base (Berón 2026-12-07: «residuos de los árboles-edificio»).
         expect(L.world.waters.some((w) => w.id === `${t.id}-tronco`), t.id).toBe(false);

@@ -2,7 +2,8 @@ import { LEVELS } from "@modules/levels/data/levels";
 import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import { isRecord } from "@core/snapshot";
 import { cannotResume, savedGames, startSession } from "./adapters/storage/saved-games";
-import { AERIAL_LEVEL, aerialOpens } from "@modules/saves/domain/aerial-state";
+import { AERIAL_LEVEL, MARINO_LEVEL, aerialOpens } from "@modules/saves/domain/aerial-state";
+import { fijarNivelEscena } from "./nivel-escena";
 import { TERRESTRE_LEVEL, terrestreOpens } from "@modules/saves/domain/terrestre-state";
 import { showLoading } from "./ui/loading-screen";
 import { StartScreen } from "./ui/start-screen";
@@ -10,8 +11,9 @@ import { withMagnate } from "./ui/settings-magnate";
 
 /**
  * The page's entry: the start screen first, on every load (Berón, 2026-11-18; docs/design/santuario3-iniciacion.md
- * §5), and the game only once a level is chosen: the space sanctuary (6, main.ts) or the aerial one (3,
- * aerial-sanctuary.ts, docs/design/santuario3-escena.md). The games
+ * §5), and the game only once a level is chosen: the space sanctuary (6, main.ts), the aerial one (3,
+ * aerial-sanctuary.ts, docs/design/santuario3-escena.md) or the marine one (2: the same scene in the ship of water,
+ * src/nivel-escena.ts). The games
  * are saved on this device (docs/design/partidas.md): «Continuar» resumes the newest one, and the screen's gear
  * lists them (choose, delete) with «Jugar sin partida guardada».
  */
@@ -68,10 +70,10 @@ const start = new StartScreen(
     remove: (id) => book.remove(id),
     freeSlot: () => book.newSlot(),
     // Sanctuary 4 opens once a game of 3 has surpassed its 17 giant insects (T21); 2, once a game of 1 surpassed the whale (T22).
-    opened: () => [...new Set(book.list().slots.flatMap((s) => (s.level === AERIAL_LEVEL ? aerialOpens(s.state) : s.level === TERRESTRE_LEVEL ? terrestreOpens(s.state) : [])))],
+    opened: () => [...new Set(book.list().slots.flatMap((s) => (s.level === AERIAL_LEVEL || s.level === MARINO_LEVEL ? aerialOpens(s.state) : s.level === TERRESTRE_LEVEL ? terrestreOpens(s.state) : [])))],
   },
   (level, choice) => {
-    if (level.id !== "espacio" && level.id !== "aereo" && level.id !== "terrestre") return;
+    if (level.id !== "espacio" && level.id !== "aereo" && level.id !== "marino" && level.id !== "terrestre") return;
     // How long the player looked at the start screen is not loading time (tools/experiencia measures from here).
     performance.mark("codeship-inicio-elegido");
     if (choice.kind === "continuar") {
@@ -81,7 +83,9 @@ const start = new StartScreen(
     start.close();
     // Every sanctuary its loading screen until its first frame (reglas.md §5.3: all sanctuaries equivalent).
     showLoading(level.id);
-    void (level.id === "aereo" ? import("./aerial-sanctuary") : level.id === "terrestre" ? import("./sanctuary-one") : import("./main"));
+    // The 2 (D61, T61) is the aerial scene too, inside the ship of water: its level is fixed before it loads.
+    if (level.id === "marino") fijarNivelEscena(2);
+    void (level.id === "aereo" || level.id === "marino" ? import("./aerial-sanctuary") : level.id === "terrestre" ? import("./sanctuary-one") : import("./main"));
   },
 );
 // La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).

@@ -1,4 +1,4 @@
-import type { Body, Floor, Rect, Solid, Water } from "../domain/walk";
+import type { Ball, Body, Floor, Rect, Solid, Water } from "../domain/walk";
 import type { WayPoint } from "../domain/route";
 import type { AreaDef, MachineDef, Prop, RoomDef } from "./layout";
 import { buildTowers, type Instance, type TowersLayout } from "@modules/sanctuary-one/data/layout";
@@ -14,7 +14,7 @@ import { AGUJERO_NEGRO_TALLA } from "./agujero-negro";
 import { CAMPUS_IN_S1 } from "./campus";
 import { CRIADERO } from "./criadero";
 import { CENSUS_BOARD } from "./campus-fixtures";
-import { BANDA_PISOS, ESFERAS_PISO, bordeCristal, burbujaPiso, centroEsfera, cubierta, esquinaMasLejos, placerEsferas, radioPara, rellano, sueloEsfera, type EsferaPisoDef } from "./pisos-esfera";
+import { BANDA_PISOS, ESFERAS_PISO, burbujaPiso, centroEsfera, cubierta, esquinaMasLejos, placerEsferas, radioPara, rellano, sueloEsfera, type EsferaPisoDef } from "./pisos-esfera";
 import type { Burbuja } from "../domain/vuelo-esferas";
 import type { BareTree } from "@modules/sanctuary-one/data/layout";
 import { ARBOLES_COLOSALES, CEDRO_PARED, fibonacciDirs, wallTree, type ColossalTree, type V3 } from "./arboles-colosales";
@@ -106,14 +106,16 @@ export const ceilingAt = (x: number, z: number): number => NAVE.waistY + Math.sq
 export const floorAt = (x: number, z: number): number => NAVE.waistY - Math.sqrt(Math.max(0, NAVE.r * NAVE.r - (x - HOLLOW.x) ** 2 - (z - HOLLOW.z) ** 2));
 
 /**
- * THE LAKE, the whole lower half (D23, Berón 2026-12-09: «agua transparente, es importante porque una regla de los
- * sanctuarys es que sean autosustentables»; D36: the sphere's): its surface where it was (sanctuary 1's sea level), its
- * water the sphere's lower half, half a metre inside its wall (a round water: walk.ts Water.ball), down to its pole.
- * Clear, drawn once as the lake (aerial-sanctuary.ts), flown over by the carpets.
+ * THE WATER OF THE SHIP, the whole sphere (D60, T60, Berón 2026-12-11: «vas a llenar la nave de agua, de modo que las
+ * esferas de sistema solar y pisos serían burbujas de agua donde se puede entrar para respirar»; before, D23 and D36: the
+ * lower half, a clear lake): clear water half a metre inside its wall (a round water: walk.ts Water.ball), from pole to
+ * pole, less its bubbles of air (`aire`: each floor's sphere, filled in by buildHollow, and the solar system's, moved
+ * by the scene: data/agua-nave.ts). Out of them one swims (or flies in the water with «Volar»); in them one breathes,
+ * walks and flies.
  */
-export function lakeWaters(): Water[] {
+export function lakeWaters(aire: readonly Ball[] = []): Water[] {
   const R = NAVE.r;
-  return [{ id: "lago-montana", x0: HOLLOW.x - R, x1: HOLLOW.x + R, z0: HOLLOW.z - R, z1: HOLLOW.z + R, yBottom: NAVE.nadirY, yTop: HOLLOW.lakeTop, area: "entrenamiento:lago", ball: { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: R - 0.5 } }];
+  return [{ id: "lago-montana", x0: HOLLOW.x - R, x1: HOLLOW.x + R, z0: HOLLOW.z - R, z1: HOLLOW.z + R, yBottom: NAVE.nadirY, yTop: NAVE.apexY, area: "entrenamiento:lago", ball: { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: R - 0.5 }, air: aire }];
 }
 /** Is this water the hall's lake (any of its layers: the rhombus' had them)? */
 export const isHallLake = (id: string): boolean => id === "lago-montana" || id.startsWith("lago-montana:");
@@ -420,6 +422,11 @@ export interface HollowPlan {
   readonly esferas: readonly EsferaPiso[];
   /** What a flight goes round (domain/vuelo-esferas.ts): the spheres and, at the middle, the comb (a ball round its box). */
   readonly obstaculos: readonly Burbuja[];
+  /**
+   * The bubbles of air of the ship's water (D60; walk.ts Water.air, the same array): the floors' spheres, then whatever
+   * the scene adds and moves (the solar system's spheres: data/agua-nave.ts).
+   */
+  readonly aire: Ball[];
   /** Where the helipad of the campus is (outside, on the apron of the south gate). */
   readonly heli: { readonly x: number; readonly y: number; readonly z: number; readonly half: number };
   /** The bee's pupa at the middle (data/pupa-abeja.ts). */
@@ -581,7 +588,9 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   };
   // ── The hall: its lake over the whole floor, its walls (solid) ──
   const ih = N.half - 0.5;
-  for (const w of lakeWaters()) b.water(w);
+  // The bubbles of air of the ship's water (D60): the floors' spheres below; the solar system's, the scene's (agua-nave.ts).
+  const aire: Ball[] = [];
+  for (const w of lakeWaters(aire)) b.water(w);
   // The sphere's wall near the lake, held by a ring of solids (sphereRing), open where the gates' tunnels come through it;
   // over it, the roof (ceilingAt).
   const T = GATE_TUNNEL.value;
@@ -656,7 +665,8 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     // Its glass floor, less the floor it holds at its height (the floor's own).
     const holes = own.filter((f) => !("y" in f) || Math.abs((f as Floor).y - y) < 0.05);
     cubierta(bub, y, holes).forEach((q, i) => b.floor(d.id, y, q, `${d.id}:cubierta-${i}`));
-    for (const q of bordeCristal(bub, y)) b.solid(q);
+    // A bubble of air (D59, D60): no glass that stops (its rim of glass, retired), in and out anywhere.
+    aire.push({ ...bub.c, r: bub.r });
     const building = towerLabel.get(d.tower) ?? d.tower;
     const label = d.especial ? `${sfBuilding} · ${SF.label}` : TL.areas.find((a) => a.id === d.id)?.label ?? d.id;
     esferas.push({ def: d, burbuja: bub, suelo: y, label });
@@ -869,8 +879,8 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   for (let i = 0; i < entradas.length; i++) for (let j = i + 1; j < entradas.length; j++) b.link(entradas[i]!.point, entradas[j]!.point);
 
   const firstDock = gateList[0]!.in.point;
-  b.area({ id: "entrenamiento:lago", island: "entrenamiento", label: "Lago de la nave", desc: `La mitad de abajo de la esfera, toda de agua transparente (el santuario se sostiene solo): bajo la superficie se ve su pared de espacio hasta su fondo, ${Math.round(-N.nadirY)} m más hondo, con el Sol y los planetas; la luz viene de todas partes, sin sombras`, reality: "ficcion", centre: { x: H.x, y: N.nadirY / 2, z: H.z }, half: { x: ih, y: -N.nadirY / 2, z: ih }, point: firstDock });
-  b.area({ id: "entrenamiento:montana", island: "entrenamiento", label: "Nave de la montaña", desc: `La nave dentro de la montaña, una esfera de ${Math.round(2 * N.r)} m de diámetro con el lago en su ecuador: arriba, Sagitario A* con la Vía Láctea; abajo, bajo el agua clara, el Sol y los planetas; alrededor del centro, ${esferas.length} esferas de cristal quietas, cada una con un piso del santuario 1 tal cual o el piso especial del entrenamiento, y su puerta hacia el centro (se entra volando); ${colossalTrees().length ? "los árboles colosales; " : ""}y en el centro, ${pupa.panal ? "sobre el lago, el panal de la abeja" : "Sagitario A*, del que nace la abeja gigante"}`, reality: "ficcion", centre: { x: H.x, y: (N.apexY + N.nadirY) / 2, z: H.z }, half: { x: ih, y: (N.apexY - N.nadirY) / 2, z: ih }, point: firstDock });
+  b.area({ id: "entrenamiento:lago", island: "entrenamiento", label: "Agua de la nave", desc: `La esfera entera, llena de agua transparente de polo a polo (el santuario se sostiene solo; D60): se nada, o se vuela bajo el agua con «Volar»; se respira en las burbujas de aire, la de cada piso y la de cada cuerpo del sistema solar; la luz viene de todas partes, sin sombras`, reality: "ficcion", centre: { x: H.x, y: (N.apexY + N.nadirY) / 2, z: H.z }, half: { x: ih, y: (N.apexY - N.nadirY) / 2, z: ih }, point: firstDock });
+  b.area({ id: "entrenamiento:montana", island: "entrenamiento", label: "Nave de la montaña", desc: `La nave dentro de la montaña, una esfera de ${Math.round(2 * N.r)} m de diámetro llena de agua clara: arriba, Sagitario A* con la Vía Láctea; en medio, el Sol y los planetas, cada uno en su burbuja de aire; alrededor del centro, ${esferas.length} burbujas de aire quietas, cada una con un piso del santuario 1 tal cual o el piso especial del entrenamiento (se entra y se sale nadando o volando por cualquier punto); ${colossalTrees().length ? "los árboles colosales; " : ""}y en el centro, ${pupa.panal ? "el panal de la abeja" : "Sagitario A*, del que nace la abeja gigante"}`, reality: "ficcion", centre: { x: H.x, y: (N.apexY + N.nadirY) / 2, z: H.z }, half: { x: ih, y: (N.apexY - N.nadirY) / 2, z: ih }, point: firstDock });
 
   // ── The campus's helipad: outside, on the apron of the south gate ──
   const sur = gates()[0]!;
@@ -883,12 +893,12 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     ? { id: "panal", c: { x: (caja.x0 + caja.x1) / 2, y: (caja.y0 + caja.y1) / 2, z: (caja.z0 + caja.z1) / 2 }, r: Math.hypot(caja.x1 - caja.x0, caja.y1 - caja.y0, caja.z1 - caja.z0) / 2, puerta: sinPuerta }
     : { id: "agujero-negro", c: { x: H.x, y: N.waistY, z: H.z }, r: AGUJERO_NEGRO_TALLA.alcance, puerta: sinPuerta };
   const obstaculos = [...esferas.map((e) => e.burbuja), centro];
-  return { trees, entradas, esferas, obstaculos, heli, pupa, gates: gateList, s1: TL, s1Floors };
+  return { trees, entradas, esferas, obstaculos, aire, heli, pupa, gates: gateList, s1: TL, s1Floors };
 }
 
-/** The spheres' glass and doors, for whoever flies by hand (domain/vuelo-esferas.ts cristal). */
+/** The floors' spheres, bubbles of air since D60 (domain/vuelo-esferas.ts). */
 export const burbujas = (L: { readonly hollow: HollowPlan }): readonly Burbuja[] => L.hollow.esferas.map((e) => e.burbuja);
 /** What a planned flight goes round (domain/vuelo-esferas.ts caminoDeVuelo): the spheres and the comb. */
 export const obstaculosVuelo = (L: { readonly hollow: HollowPlan }): readonly Burbuja[] => L.hollow.obstaculos;
-/** Where flights inside the hall may go: inside the sphere, over the lake (domain/vuelo-esferas.ts Recinto). */
-export const RECINTO_VUELO = { c: { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z }, r: NAVE.r, minY: HOLLOW.lakeTop + 3 } as const;
+/** Where flights inside the hall may go: inside the sphere, all of it water since D60 (domain/vuelo-esferas.ts Recinto). */
+export const RECINTO_VUELO = { c: { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z }, r: NAVE.r, minY: NAVE.nadirY + 15 } as const;

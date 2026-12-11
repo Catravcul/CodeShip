@@ -4,7 +4,7 @@ import { ACTION_REACH_M } from "@core/spacing";
 import { moveJoystick } from "@core/realism";
 import { BOARD_DAYS_PER_REAL_S } from "@core/board-time";
 import { buildLayout, islandOf, roomDoor, type IslandDef, type IslandId, type LiftDef, type MachineDef } from "@modules/aerial-sanctuary/data/layout";
-import { easeStep, placeAt, step, waterAt, type Body } from "@modules/aerial-sanctuary/domain/walk";
+import { airAt, easeStep, placeAt, step, waterAt, type Body } from "@modules/aerial-sanctuary/domain/walk";
 import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
 import { nearestPoint, shortestWay, type WayPoint } from "@modules/aerial-sanctuary/domain/route";
 import { cabHeight, liftPhase, liftSeconds } from "@modules/aerial-sanctuary/domain/lift";
@@ -39,8 +39,10 @@ import { beatsFor } from "@modules/aerial-sanctuary/domain/station-beat";
 import { handHover, handStart, handStep, handTap, type HandControl, type HandState } from "@modules/aerial-sanctuary/domain/hand-flight";
 import { HAND } from "@modules/aerial-sanctuary/data/facts";
 import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
-import { HOLLOW, NAVE, RECINTO_VUELO, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, dropLimit, inHallScene, isHallLake } from "@modules/aerial-sanctuary/data/montana";
-import { caminoDeVuelo, cristal } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
+import { HOLLOW, NAVE, RECINTO_VUELO, SPECIAL_FLOOR, obstaculosVuelo, ceilingAt, dropLimit, inHallScene, isHallLake } from "@modules/aerial-sanctuary/data/montana";
+import { caminoDeVuelo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
+import { moverAire } from "@modules/aerial-sanctuary/data/agua-nave";
+import { nivelEscena } from "./nivel-escena";
 import { ACCELERATE_X, VUELO, VueloLibre, mundoVuelo, type Field } from "@modules/aerial-sanctuary/domain/vuelo-libre";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
@@ -59,7 +61,7 @@ import type { AreaMap, AreaNode, AreaScope } from "@modules/tasks/application/ar
 import type { Task } from "@modules/tasks/application/task-list";
 import { AutoSave } from "@modules/saves/application/auto-save";
 import { boardDayOf } from "@modules/saves/domain/space-state";
-import { AERIAL_LEVEL, ISLAND_NAME, type AerialState } from "@modules/saves/domain/aerial-state";
+import { AERIAL_LEVEL, ISLAND_NAME, MARINO_LEVEL, type AerialState } from "@modules/saves/domain/aerial-state";
 import { playSession, savedGames } from "./adapters/storage/saved-games";
 import { bird, buildBlocks, buildFloors, buildProps, buildSea, buildWater, carpet, helicopter } from "./adapters/three/aerial-models";
 import { buildFixtures } from "./adapters/three/s3-fixtures";
@@ -128,6 +130,12 @@ import { doneLoading, showLoading } from "./ui/loading-screen";
 const root = document.getElementById("app")!;
 document.body.classList.add("in-s3", "in-room");
 const L = buildLayout(WORLD_SCALE);
+/**
+ * D61 (T61): the same scene is level 3 (the islands) or level 2, the Santuario Marino (src/nivel-escena.ts): the 2 starts
+ * inside the ship full of water and never goes out (no gates, no islands); the 3 has no gates into the ship (T62 takes
+ * the rest of it out of the 3).
+ */
+const NIVEL = nivelEscena();
 const byPoint = new Map(L.graph.points.map((p) => [p.id, p]));
 const islandById = new Map(L.islands.map((i) => [i.id, i]));
 const crafts: Readonly<Record<Craft, CraftSpec>> = { helicoptero: CRAFT.helicoptero.value, alfombra: CRAFT.alfombra.value };
@@ -177,9 +185,21 @@ const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 
 outside.add(buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina"))), buildFloors(floorsOut), buildWater(watersOut), buildBlocks(L.blocks.filter((q) => !inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => !inHall(f.x, f.z))));
 inside.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
 // The floors' glass spheres round the middle, with their doors (D43, T51: s3-pisos-esfera.ts).
-inside.add(buildPisosEsfera(L.hollow.esferas));
+const pisosEsfera = buildPisosEsfera(L.hollow.esferas);
+inside.add(pisosEsfera);
+const pielPisos = (pisosEsfera.getObjectByName("esferas-piel") as THREE.Mesh | undefined)?.material as THREE.ShaderMaterial | undefined;
+/** The ship's water's bubbles of air (D60): the floors' first (still), then the solar system's (moved with it each frame). */
+const aireFijas = L.hollow.aire.length;
+/** The veil of the ship's water over the view (ui/aerial.css .s3-bajo-agua): on while the eye is in its water, off in a bubble. */
+const bajoAgua = document.createElement("div");
+bajoAgua.className = "s3-bajo-agua";
+renderer.domElement.insertAdjacentElement("afterend", bajoAgua);
+moverAire(L.hollow.aire, aireFijas, 0);
 // Sanctuary 1's buildings, drawn by sanctuary 1's own code (its lake is its sea round them).
-inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true }, merge: true }).root);
+const s1Hall = buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true }, merge: true }).root;
+// D60 (T60): the ship is water from pole to pole: no lake's surface at its equator.
+for (const n of ["mar", "mar-desde-abajo"]) s1Hall.getObjectByName(n)?.removeFromParent();
+inside.add(s1Hall);
 // The colossal trees, cedars of Lebanon up to near the roof, their roots in the clear lake (s3-giant-trees.ts).
 const giantTrees = buildGiantTrees(L.hollow.trees);
 inside.add(giantTrees);
@@ -276,7 +296,7 @@ function worldAt(x: number, z: number, y: number = body?.y ?? 0): WalkWorld {
   if (!g) withGround.set(w, (g = { ...w, grounds: L.world.grounds }));
   return g;
 }
-const startPoint = byPoint.get(L.start)!;
+const startPoint = byPoint.get(NIVEL === 2 ? (L.hollow.entradas.find((e) => e.id === "entrenamiento:piso-1")?.point ?? L.start) : L.start)!;
 let body: Body = placeAt(worldAt(startPoint.x, startPoint.z, startPoint.y), startPoint.x, startPoint.y, startPoint.z)!;
 let yaw = Math.PI;
 let pitch = -0.08;
@@ -383,7 +403,8 @@ function toggleView(): void {
 // No service repeats between islands: Tareas, Áreas and the carpets list the whole sanctuary, their gear only
 // Viaje/Teletransporte (task-settings.ts `wholePlace`; Berón 2026-11-28).
 wholePlace("Todo el santuario");
-const tasks = initiationTasks(L);
+// D61 (T61): in the 2, the initiation's posts in the ship (the others are the 3's islands').
+const tasks = initiationTasks(L).filter((t) => NIVEL !== 2 || (t.place.spot === "isla" && inHall(byPoint.get(t.place.point)?.x ?? 0, byPoint.get(t.place.point)?.z ?? 0)));
 const taskBoard = new TaskBoard(root, () => tasks, () => island());
 // Not on the pad: its «+» is Misiones (the story), so Tareas (the day) stays in the root menu, where a player reaches it.
 menu.add({ className: "s3-tasks", icon: ICON.tasks, label: "Tareas", key: "T", window: "tareas", order: 1 }, () => taskBoard.open());
@@ -681,6 +702,8 @@ function walkTo(target: string, label: string, then?: () => void): boolean {
 /** «Ir» (tasks, Áreas): the whole way on foot by default; another island is flown to from its navigation machine. */
 function goTo(point: string, label: string, to: IslandId, from: "Tareas" | "el Mapa", then?: () => void): void {
   if (mode.kind === "vuelo") return say("Primero tiene que aterrizar");
+  const there = byPoint.get(point);
+  if (NIVEL === 2 && there && !inHall(there.x, there.z)) return say(`${label} está en el santuario 3 (las islas): el 2 es la nave`, 5);
   if (settings.value.taskTravel === "teletransporte") {
     mode = { kind: "libre" };
     fade();
@@ -722,7 +745,6 @@ function startRide(lift: LiftDef, from: number, to: number, then?: () => void): 
 // --- Flying in the hall (D42, D43, T51): no carpets; everyone flies. Between two places one flies from (a floor's landing
 // in its glass sphere, a tunnel's edge, a cedar's root) she flies by herself, in sight (no teleport), out and in by the
 // spheres' doors and round them (domain/vuelo-esferas.ts), with her flying pose ---------------------------------------
-const esferasVuelo = burbujas(L);
 /** Her ride when the way flies her (nuestro): the trainers' x6 of the spell's flight (domain/vuelo-libre.ts). */
 const VUELO_RUTA = { cruise: VUELO.flyMs * 6, accel: 8, start: 2, turn: 6 } as const;
 /** «Servicios · piso 2», «Compuerta sur». */
@@ -762,9 +784,11 @@ function offerCarpets(): boolean {
  * through it to its dock in the hall; on the dock inside, «Salir» takes her out (a scene change: lightHollow).
  */
 function offerGate(): boolean {
-  if (mode.kind !== "libre" || duel.visible) return false;
+  // D61 (T61): the 2 is the ship alone (no gates out); the 3 has no ship (no «Entrar»; T62 takes the gates away).
+  if (mode.kind !== "libre" || duel.visible || NIVEL === 2) return false;
+  const sides: readonly ("fuera" | "dentro")[] = ["dentro"];
   for (const g of L.hollow.gates)
-    for (const side of ["fuera", "dentro"] as const) {
+    for (const side of sides) {
       const p = g[side === "fuera" ? "out" : "in"];
       if (Math.hypot(body.x - p.x, body.z - p.z) > 5 || Math.abs(body.y - p.y) > 2) continue;
       RootMenu.interact({ icon: ICON.carpet, label: side === "fuera" ? `Entrar por la ${g.label.toLowerCase()}` : `Salir por la ${g.label.toLowerCase()}`, word: side === "fuera" ? "Entrar" : "Salir", onClick: () => passGate(g.id, side) });
@@ -1809,7 +1833,7 @@ function saveNow(reason: string): boolean {
   const isl = from ?? island();
   const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), insectos: [...superados].sort(), grimorio: grimorio.g.snapshot(), member: domenica.snapshot(), ...abeja.snapshot() };
   const area = L.areas.find((a) => a.id === body.area)?.label ?? ISLAND_NAME[isl];
-  const r = book.save(slot, { level: AERIAL_LEVEL, boardDay: boardDayOf(days), summary: { vehicle: ISLAND_NAME[isl], place: area }, state });
+  const r = book.save(slot, { level: NIVEL === 2 ? MARINO_LEVEL : AERIAL_LEVEL, boardDay: boardDayOf(days), summary: { vehicle: ISLAND_NAME[isl], place: area }, state });
   lastSaved = { reason, ok: r.ok, ...(r.ok ? {} : { why: r.why }) };
   if (!r.ok) say(r.why);
   return r.ok;
@@ -1962,6 +1986,9 @@ function frameFree(dt: number): void {
   const c = walk.carry(dt, body);
   body = c.body;
   if (c.busy) return;
+  // D60: a bubble of air going round (the solar system's) that comes over her as she swims takes her in: she falls to
+  // its bottom's water.
+  if (body.motion === "agua" && place === "dentro" && airAt(worldAt(body.x, body.z), body.x, body.y, body.z)) return void (body = walk.fallFrom(body));
   if ((climbCheck -= dt) <= 0) {
     climbCheck = 0.3;
     pad.enable("X", !!walk.climbAhead(body, yaw, grimorio.trepa?.maxM));
@@ -1986,21 +2013,10 @@ function frameFly(dt: number): void {
     say(`${body.motion === "agua" ? "Al agua: nadas" : "Te posas"}${grimorio.vuela ? "; «Volar» sigue activo (A te sube)" : ""}`, 2);
     return;
   }
-  // D43 (T51): the floors' spheres are glass; she flies in and out only by their doors (domain/vuelo-esferas.ts).
-  if (place === "dentro" && cristal(was, r.at, esferasVuelo)) {
-    vuelo.at = was;
-    vuelo.v = { x: 0, y: 0, z: 0 };
-    body = { x: was.x, y: was.y, z: was.z, motion: "gravedad", area: body.area };
-    if (clock - glassSaid > 4) {
-      glassSaid = clock;
-      say("Es el cristal de la esfera: se entra y se sale por su puerta, la que mira al centro", 3);
-    }
-    return;
-  }
+  // D59 (T60): the spheres are bubbles of air, no glass: she flies in and out anywhere.
   body = { x: r.at.x, y: r.at.y, z: r.at.z, motion: "gravedad", area: body.area };
   walk.facing = vuelo.facing;
 }
-let glassSaid = -Infinity;
 
 function frameBirds(dt: number): void {
   // Inside the mountain the sky's birds are not drawn: nothing to move (the phone's frame).
@@ -2175,7 +2191,9 @@ function updateCamera(dt: number): void {
     rig.visible = false;
   }
   const cw = waterAt(worldAt(camera.position.x, camera.position.z, camera.position.y), camera.position.x, camera.position.y, camera.position.z);
-  underwater.set(!!cw && camera.position.y < cw.yTop && camera.position.y > cw.yBottom && (isClearWater(cw.id) ? "claro" : true));
+  const under = !!cw && camera.position.y < cw.yTop && camera.position.y > cw.yBottom;
+  underwater.set(under && (isClearWater(cw.id) ? "nave" : true));
+  bajoAgua.classList.toggle("on", under && isClearWater(cw.id));
   avatar.wearMask(body.motion === "agua" || (vuelo.flying && vuelo.enAgua));
   // Flying (T48) she swims through the air (CubeFigure.fly), laid along her way, arms ahead in x6 and x9; still, she
   // floats upright.
@@ -2302,7 +2320,11 @@ function frame(now: number): void {
   if (caption.textContent !== cap) caption.textContent = cap;
   frameBirds(dt);
   lightHollow();
-  if (place === "dentro") centro.update(dt);
+  if (place === "dentro") {
+    centro.update(dt);
+    moverAire(L.hollow.aire, aireFijas, centro.t);
+    if (pielPisos) pielPisos.uniforms.time!.value = clock;
+  }
   guideMission(dt);
   biome.update(dt, days, hour(), body, clock, camera, yaw);
   clase.update(dt, hour(), dia(), body);
@@ -2354,7 +2376,7 @@ window.addEventListener("resize", () => {
 window.addEventListener("keydown", (e) => {
   if (e.code === "KeyV" && !e.repeat && !(e.target as HTMLElement).closest("input, textarea")) toggleView();
 });
-say("Campus de la montaña: empieza la iniciación. Muévete con el joystick; las misiones están en «+» del mando y la flecha te guía", 6);
+say(NIVEL === 2 ? "La nave de agua: empieza la iniciación. Fuera de las burbujas se nada; dentro de ellas se respira, se anda y se vuela. Las misiones están en «+» del mando" : "Campus de la montaña: empieza la iniciación. Muévete con el joystick; las misiones están en «+» del mando y la flecha te guía", 6);
 // The hall's shaders, made behind the loading screen (precalentar.ts, T17).
 void warmUp(renderer, inside, camera, [hemi, sun], new THREE.Fog(HALL_SKY, HALL_FOG.near, HALL_FOG.far));
 requestAnimationFrame(frame);

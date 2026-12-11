@@ -3,8 +3,8 @@ import { caminoDeVuelo, type Burbuja, type Recinto } from "../domain/vuelo-esfer
 
 /**
  * A WAY WALKED AND FLOWN (D42, D43, T51): sanctuary 3's hall has no carpets; between two places one flies from and lands
- * on (`WayPoint.fly`: a floor's landing in its sphere, a tunnel's edge, a cedar's root) everyone flies, the way round the
- * spheres and through their doors (domain/vuelo-esferas.ts). The way's points as steps, each flown one marked.
+ * on (`WayPoint.fly`: a floor's landing in its sphere, a tunnel's edge, a cedar's root) everyone flies, straight: through the water
+ * of the ship and its bubbles of air (D59, D60; domain/vuelo-esferas.ts). The way's points as steps, each flown one marked.
  */
 export interface PasoRuta {
   readonly x: number;

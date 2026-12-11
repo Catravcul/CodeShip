@@ -79,7 +79,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
   });
 
-  it("§3 La nave: otra escena, una esfera (D36) con el lago en su ecuador, su mitad de abajo de agua transparente (D23), sin isla (D18); toda ella es el espacio: en el centro Sagitario A* (D43) y a su alrededor el Sol y los planetas en esferas de vidrio con las estatuas de sus escenas (jeroglíficos, olímpicos, el rollo de Qingming…; las historias de Jesús en el Sol, D48), que giran y orbitan con los periodos reales comprimidos; arriba, de fondo, la Vía Láctea alrededor del sitio de Sagitario A* con las constelaciones", () => {
+  it("§3 La nave: otra escena, una esfera (D36) llena de agua transparente de polo a polo (D23, D60) con burbujas de aire traspasables en cada piso y en cada cuerpo del sistema solar (D59, D60), sin isla (D18); toda ella es el espacio: en el centro Sagitario A* (D43) y a su alrededor el Sol y los planetas en esferas de vidrio con las estatuas de sus escenas (jeroglíficos, olímpicos, el rollo de Qingming…; las historias de Jesús en el Sol, D48), que giran y orbitan con los periodos reales comprimidos; arriba, de fondo, la Vía Láctea alrededor del sitio de Sagitario A* con las constelaciones", () => {
     // D36 «¿puedes cambiar el rombo a una esfera?»: as high and as deep as the rhombus' points (1025 m), round the lake's middle.
     expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
     expect(NAVE.apexY).toBe(NAVE.r);
@@ -87,8 +87,9 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(NAVE.nadirY).toBe(-NAVE.apexY);
     expect(floorAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.nadirY);
     expect(ceilingAt(HOLLOW.x + 600, HOLLOW.z + 300)).toBeCloseTo(Math.sqrt(NAVE.r ** 2 - 600 ** 2 - 300 ** 2), 6);
-    // D23 «agua transparente»: the lake's surface where it was, its water the sphere's whole lower half.
-    expect(L.world.waters.find((w) => w.id === "lago-montana")).toMatchObject({ yTop: HOLLOW.lakeTop, yBottom: NAVE.nadirY, ball: { r: NAVE.r - 0.5 } });
+    // D23 «agua transparente», D60 «vas a llenar la nave de agua»: the whole sphere, with a bubble of air per floor.
+    expect(L.world.waters.find((w) => w.id === "lago-montana")).toMatchObject({ yTop: NAVE.apexY, yBottom: NAVE.nadirY, ball: { r: NAVE.r - 0.5 } });
+    expect(L.world.waters.find((w) => w.id === "lago-montana")!.air).toHaveLength(L.hollow.esferas.length);
     // D18 «quita la isla»: no island nor grass; D34 (T43) «no recuerdo haber pedido que den clases en una tarima de la
     // isla»: no deck either: under the comb, only the lake (§11).
     expect(area("entrenamiento:isla")).toBeUndefined();

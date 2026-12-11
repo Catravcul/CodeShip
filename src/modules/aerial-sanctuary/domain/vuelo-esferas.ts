@@ -1,10 +1,12 @@
 /**
  * FLYING AMONG THE FLOORS' SPHERES (D42, D43, D48, T51; Berón 2026-12-10: «retira las estaciones de alfombras del santuario
  * 3; como aquí todos saben volar no hacen falta» and «alrededor se pueden crear esferas transparentes que contengan cada
- * una uno de los pisos flotando»; the spheres stand still, to fly in and out of). Each floor of the hall floats in a glass
- * sphere (data/pisos-esfera.ts) with one round door facing the middle: in and out only through it. Pure: the way a flyer
- * takes from one point to another (out of its sphere by its door, round the spheres in the way, in by the door of the
- * other), and the glass that stops her when she flies by hand (she passes only through a door). FICCIÓN.
+ * una uno de los pisos flotando»; the spheres stand still, to fly in and out of). Each floor of the hall floats in its
+ * sphere (data/pisos-esfera.ts). Since D59 and D60 (T60, Berón 2026-12-11: «las esferas deben ser traspasables»; «vas a
+ * llenar la nave de agua… las esferas… serían burbujas… donde se puede entrar para respirar») a sphere is a bubble of air
+ * in the water, no glass: in and out anywhere, so a flight goes STRAIGHT through them (the door, `puerta`, is only where
+ * its landing faces: the middle). Only a ball with no door (`puerta.r` 0: the bee's comb, while there is one) is gone
+ * round. Pure. FICCIÓN.
  */
 
 export interface P3 {
@@ -105,50 +107,14 @@ function rodeo(a: P3, b: P3, bs: readonly Burbuja[], R: Recinto | undefined, n: 
 }
 
 /**
- * The way a flyer takes from `a` to `b` (both ends included): out of the sphere `a` is in by its door and its porch, round
- * every sphere in the way (keeping `VUELO_ESFERAS.margen` from its glass), and in by the door of the sphere `b` is in.
- * Inside one sphere, straight.
+ * The way a flyer takes from `a` to `b` (both ends included): straight, through the bubbles (D59: «traspasables»), round
+ * only a ball with no door in the way (keeping `VUELO_ESFERAS.margen` from it; never one `a` or `b` is in or next to).
  */
 export function caminoDeVuelo(a: P3, b: P3, bs: readonly Burbuja[], R?: Recinto): P3[] {
-  const A = burbujaDe(bs, a);
-  const B = burbujaDe(bs, b);
-  if (A && A === B) return [a, b];
-  const head: P3[] = [a];
-  const tail: P3[] = [b];
-  let from = a;
-  let to = b;
-  if (A) {
-    head.push(A.puerta.c, porche(A));
-    from = porche(A);
-  }
-  if (B) {
-    tail.unshift(porche(B), B.puerta.c);
-    to = porche(B);
-  }
-  // A point just outside a sphere (closer than the margin, as the maestros' entrance in front of a door) is its porch's
-  // business: the way round starts from where it is.
   const n = { left: VUELO_ESFERAS.vueltas };
-  const near = bs.filter((q) => dist(from, q.c) < q.r + VUELO_ESFERAS.margen || dist(to, q.c) < q.r + VUELO_ESFERAS.margen);
-  const mid = rodeo(from, to, bs.filter((q) => !near.includes(q)), R, n);
-  return [...head, ...mid, ...tail];
+  const balls = bs.filter((q) => q.puerta.r <= 0 && dist(a, q.c) >= q.r + VUELO_ESFERAS.margen && dist(b, q.c) >= q.r + VUELO_ESFERAS.margen);
+  return [a, ...rodeo(a, b, balls, R, n), b];
 }
 
 /** The length of a way, m. */
 export const largo = (pts: readonly P3[]): number => pts.reduce((s, p, i) => (i ? s + dist(pts[i - 1]!, p) : 0), 0);
-
-/**
- * Flying by hand from `a` to `b`: does she cross the glass of a sphere anywhere but through its door? Then the sphere
- * (she stays where she was); else undefined.
- */
-export function cristal(a: P3, b: P3, bs: readonly Burbuja[]): Burbuja | undefined {
-  for (const q of bs) {
-    const ia = dentro(q, a);
-    const ib = dentro(q, b);
-    if (ia === ib) continue;
-    // Where the step meets the glass.
-    const t = ia ? 1 - (corte(b, a, q.c, q.r) ?? 0) : (corte(a, b, q.c, q.r) ?? 0);
-    const x = add(a, sub(b, a), t);
-    if (dist(x, q.puerta.c) > q.puerta.r) return q;
-  }
-  return undefined;
-}

@@ -928,9 +928,9 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   (arriba), `putAt(9000, 0, 7977)`, `look(3.14, -0.8)` (abajo).
 - **Procesos:** ninguno corriendo (vite 5223 parado).
 
-## Relevo 2026-12-11 — T50 centro-galactico (D43, D48, PR #PRNUM)
+## Relevo 2026-12-11 — T50 centro-galactico (D43, D48, PR #113)
 
-- **Rama / worktree:** `centro-galactico` en `../codeship-centro-galactico`, PR #PRNUM hacia `integracion`, sin fusionar.
+- **Rama / worktree:** `centro-galactico` en `../codeship-centro-galactico`, PR #113 hacia `integracion`, sin fusionar.
 - **Hecho:** Sagitario A\* en el centro de la esfera (`data/centro-galactico.ts` `AGUJERO_NEGRO`: sombra de 24 m, anillo
   de fotones como el EHT y disco de acreción hasta 130 m, 12° hacia las compuertas; dibujo `adapters/three/s3-centro-galactico.ts`,
   3 llamadas) y el sistema solar en esferas de vidrio (luz sumada) con las escenas de sus murales como **estatuas pintadas**

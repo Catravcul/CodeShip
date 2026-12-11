@@ -42,6 +42,11 @@ export interface Overrides {
   readonly edificio: Readonly<Record<string, Override & { readonly modelos?: Readonly<Record<string, Override>> }>>;
   readonly piso: Readonly<Record<string, Override & { readonly modelos?: Readonly<Record<string, Override>> }>>;
   readonly personas: { readonly todas?: PersonOverride; readonly nombres?: Readonly<Record<string, PersonOverride>> };
+  /**
+   * D82: what lives OUTSIDE the tree-buildings (the sea, the caps, the island, the icebergs; not the floors nor the water
+   * trunks): the scale of its animals and of its living flora (`flora`: model ids), on top of the other rules.
+   */
+  readonly fuera?: { readonly animales?: number; /** No animal grows past this length (m): the whale would not fit up the trunks' water. */ readonly animalMaxM?: number; readonly flora?: number; readonly floraModelos?: readonly string[] };
 }
 
 /** The rules in force (ballet and dojo are finished: Berón 2026-11-19, everything done to review). */
@@ -52,6 +57,9 @@ export const OVERRIDES: Overrides = {
   edificio: {},
   piso: {},
   personas: {},
+  // D82 (Berón 2026-12-11 08:24: «puedes duplicar el tamaño de todos los animales, pues ahora mismo están todos a escala
+  // no? Y lo mismo con la flora»): outside, every animal and every living plant twice its real size.
+  fuera: { animales: 2, animalMaxM: 20, flora: 2, floraModelos: ["tundra-algodon", "tundra-dryas", "tundra-sauce", "tundra-musgo", "liquen-viento", "abedul-isla"] },
 };
 
 /** The rule for one model on one floor (`piso` = area id «tower:piso-n», `edificio` = tower id), merged field by field. */

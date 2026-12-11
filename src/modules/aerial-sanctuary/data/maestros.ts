@@ -189,7 +189,7 @@ export type QueHaceMaestro = "dormir" | "desayuno" | "entrenar" | "yoga" | "clas
  * animales»): de 20 a 21:30, su tiempo libre, fuera de la montaña, en su forma de insecto (`FORMA_HUMANA`).
  */
 export const JORNADA_MAESTRO: readonly Tramo<QueHaceMaestro>[] = [
-  { desde: 0, que: "dormir", label: "duerme en su rama del cedro" },
+  { desde: 0, que: "dormir", label: "duerme en su cama de la Residencia, a talla humana" },
   { desde: 6, que: "desayuno", label: "desayuna en el comedor, a talla humana" },
   { desde: 7, que: "area", label: "en el área que le da la rotación (yoga, gimnasio, calistenia o aula), a talla humana" },
   { desde: 9, que: "puesto", label: "dirige su puesto del entrenamiento de astronauta" },
@@ -201,8 +201,8 @@ export const JORNADA_MAESTRO: readonly Tramo<QueHaceMaestro>[] = [
   { desde: 18, que: "area", label: "en el área que le da la rotación (yoga, gimnasio, calistenia o aula), a talla humana" },
   { desde: 19, que: "cena", label: "cena en el comedor, a talla humana" },
   { desde: 20, que: "libre", label: "tiempo libre fuera de la montaña" },
-  { desde: 21.5, que: "descanso", label: "descansa sentado en su rama" },
-  { desde: 22, que: "dormir", label: "duerme en su rama del cedro" },
+  { desde: 21.5, que: "descanso", label: "descansa en su cama de la Residencia" },
+  { desde: 22, que: "dormir", label: "duerme en su cama de la Residencia, a talla humana" },
 ];
 export const JORNADA_FUENTE = fact(1, "licencia", "nuestro: las horas de la jornada de los maestros, sobre el día de la tripulación de la ISS (NASA: ~8,5 h de sueño, ~2 h de ejercicio diario, comidas juntos) y, desde T21, los bloques de tareas de la jornada de los miembros (WorkRoster de Cold Sanctuary)");
 

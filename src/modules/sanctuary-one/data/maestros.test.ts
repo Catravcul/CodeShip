@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAESTROS_S1, giganteM, pradoDe, GIGANTE_MAX_M, GIGANTE_MIN_M } from "./maestros";
-import { WORK_FLOORS, TRAINING_FLOORS, maestroPlaces } from "./jornada";
+import { WORK_FLOORS, TRAINING_FLOORS, cerdoPlaces, maestroPlaces, staffPlaces } from "./jornada";
 import { onLand } from "./site";
 import { buildS1Layout } from "./layout";
 import { morfologia } from "@modules/fauna/data/morfologia";
@@ -34,7 +34,7 @@ describe("D81: los maestros del santuario 1, uno de cada especie explotada", () 
     expect(new Set(MAESTROS_S1.map((m) => m.hechizo)).size).toBe(MAESTROS_S1.length);
   });
 
-  it("hace la jornada del 1: su piso de tareas y de entreno existen; come en el restaurante; duerme en su prado", () => {
+  it("hace la jornada del 1: su piso de tareas y de entreno existen; come en el restaurante; su tiempo libre, en su prado", () => {
     const L = buildS1Layout();
     const plans = maestroPlaces(L, MAESTROS_S1, pradoDe);
     MAESTROS_S1.forEach((m, i) => {
@@ -43,8 +43,30 @@ describe("D81: los maestros del santuario 1, uno de cada especie explotada", () 
       const p = plans[i]!;
       expect(L.areas.find((a) => a.id === p.tareas.area)?.furnish, m.id).toBe(m.trabajo);
       expect(L.areas.find((a) => a.id === p.comida.area)?.furnish, m.id).toBe("restaurante");
-      expect(p.dormir.area.startsWith("tierra:"), m.id).toBe(true);
+      expect(p.libre.area.startsWith("tierra:"), m.id).toBe(true);
     });
+  });
+
+  it("T77 (D98): duerme en su cama, en una litera de un aposento libre de la Residencia, tumbado, y no en su prado", () => {
+    const L = buildS1Layout();
+    const plans = maestroPlaces(L, MAESTROS_S1, pradoDe);
+    const home = L.areas.find((a) => a.furnish === "residencia-cima")!;
+    const libres = L.instances.filter((q) => q.area === home.id && q.model.startsWith("res-habitacion") && q.name?.startsWith("Aposento libre"));
+    const camas = [...plans.map((p) => p.dormir), ...[1, 2, 3, 4, 5].map((n) => cerdoPlaces(L, n).dormir), ...[...staffPlaces(L).values()].map((p) => p.dormir)];
+    MAESTROS_S1.forEach((m, i) => {
+      const d = plans[i]!.dormir;
+      expect(d.area, m.id).toBe(home.id);
+      expect(d.pose, m.id).toBe("supine");
+      // En la litera (3,6 × 2,1 m en el marco del aposento: x −2,6, z 2,3), sobre el colchón de abajo.
+      const en = libres.some((it) => {
+        const dx = d.x - it.x, dz = d.z - it.z, c = Math.cos(it.rot), s = Math.sin(it.rot);
+        return Math.abs(dx * c - dz * s + 2.6) <= 1.8 && Math.abs(dx * s + dz * c - 2.3) <= 1.05 && Math.abs(d.y - (it.y + 0.85)) < 0.01;
+      });
+      expect(en, m.id).toBe(true);
+    });
+    // Nadie comparte plaza: los maestros, los cerdos en su forma humana y la gente.
+    for (let i = 0; i < camas.length; i++)
+      for (let j = i + 1; j < camas.length; j++) expect(Math.hypot(camas[i]!.x - camas[j]!.x, camas[i]!.z - camas[j]!.z, camas[i]!.y - camas[j]!.y), `${i}–${j}`).toBeGreaterThan(0.8);
   });
 
   it("gigantes (×40, de 4 a 24 m) en su prado de la isla de tierra, en tierra y sin pisarse", () => {

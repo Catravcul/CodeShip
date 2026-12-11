@@ -208,9 +208,9 @@ function resta(r: Rect, h: Rect): Rect[] {
  * Since D60 the sphere is a bubble of air in the water: the strips cover its whole round at that height and a hand past
  * its skin (each as long as the round at its edge nearer the middle), so that walking off it she goes into the water.
  */
-export function cubierta(b: Burbuja, y: number, huecos: readonly Rect[] = []): Rect[] {
+export function cubierta(b: Burbuja, y: number, huecos: readonly Rect[] = [], tira: number = ESFERA_PISO.tira): Rect[] {
   const R = radioCubierta(b, y) + 0.3 + PASADA_PIEL_M;
-  const n = Math.max(1, Math.ceil((2 * R) / ESFERA_PISO.tira));
+  const n = Math.max(1, Math.ceil((2 * R) / tira));
   const out: Rect[] = [];
   for (let i = 0; i < n; i++) {
     const u0 = -R + (2 * R * i) / n;
@@ -222,4 +222,26 @@ export function cubierta(b: Burbuja, y: number, huecos: readonly Rect[] = []): R
     out.push(...huecos.reduce<Rect[]>((acc, q) => acc.flatMap((s) => resta(s, q)), [strip]));
   }
   return out;
+}
+
+/**
+ * D95 (T76, Berón 2026-12-11: «las esferas mural… deberían tener pisos transparentes que cubran toda la esfera, es así que
+ * adquieren espacio para meter pisos, y los pisos que se meten en esferas del sistema solar se supone que dejan de tener
+ * esferas propias»). A floor in the Sun (on one of its terraces: `terraza`) has no bubble of its own: no skin, no air of
+ * its own, no glass floor round it but the terrace's; it breathes the Sun's air. Its `Burbuja` (burbujaPiso) stays only
+ * as the place of its landing and its door's side (where flights land: domain/vuelo-esferas.ts goes straight).
+ */
+export const sinBurbujaPropia = (d: EsferaPisoDef): boolean => d.terraza !== undefined;
+
+/** The glass floors of the Sun's terraces in strips this wide, m (fewer boxes over its 680 m: walk.ts is indexed). */
+export const TIRA_SOL_M = 8;
+
+/**
+ * The Sun's terraces as whole floors of glass (D95): at each terrace's height, the Sun's whole round (in front of the
+ * statues and behind them) to a hand past its skin, as walk.ts strips, less `huecos(k)` (the floors standing on it, and
+ * whatever else covers it). The Sun's middle at (hx, 0, hz) (data/centro-galactico.ts: the hall's middle, the lake's 0).
+ */
+export function suelosDelSol(hx: number, hz: number, huecos: (k: number) => readonly Rect[] = () => []): { k: number; y: number; rects: Rect[] }[] {
+  const sol: Burbuja = { id: "sol", c: { x: hx, y: 0, z: hz }, r: SOL_PARA_PISOS.radio, puerta: { c: { x: hx, y: 0, z: hz }, r: 0, out: { x: 0, z: -1 } } };
+  return SOL_PARA_PISOS.terrazas.map((y, k) => ({ k, y, rects: cubierta(sol, y, huecos(k), TIRA_SOL_M) }));
 }

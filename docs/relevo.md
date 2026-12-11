@@ -1282,3 +1282,18 @@ todos en 🟩.
 - **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/application/fauna-abisal.test.ts src/modules/aerial-sanctuary/data/reglas-s2.test.ts src/modules/aerial-sanctuary/domain/autosustento-s2.test.ts src/modules/aerial-sanctuary/data/fondo-marino.test.ts src/modules/aerial-sanctuary/data/pisos-nube.test.ts src/modules/nubes src/modules/sanctuary-one/domain/cerdo-miembro.test.ts`;
   en vivo (nivel 2) `codeshipS3.placeAt("autosustento:consola:junto")` y `placeAt("m:s2-submarino")` + «Subir al submarino».
 - **Procesos:** ninguno (vite 5285 parado).
+## Relevo 2026-12-11 — T79 vuelo-alas (D101, PR #141)
+
+- **Rama / worktree:** `vuelo-alas` en `../codeship-vuelo-alas`, PR #141 hacia `integracion`, sin fusionar.
+- **Hecho:** `fauna/data/morfologia/gesto-forma.ts` (`vueloDe`, `gestoDeForma`, `morfologiaDeForma`, `seMueve`,
+  `pasoVisibleHz`, `poseDeForma`): con «Volar» en el aire y bajo el agua (y cayendo) las aladas vuelan con sus alas y
+  las sin alas reman; el paso andando va al ritmo de lo que avanza, con histéresis. `gestos.ts`: patas recogidas al
+  volar (insectos), adultos que reman al nadar, `ritmoVisible` logarítmico. `free-walk.ts`: `STRIDE_MAX_HZ` y
+  `feel(sprinting, ojos)`. Causa de los saltos con las marchas: la zancada (piernas y vaivén de la cámara) a 7–20
+  ciclos/s a x3–x9, a 30–60 fps salía al azar; el paso de la forma no seguía la velocidad y saltaba a «calma» al chocar.
+- **Cambios mínimos fuera de lo mío:** `grimorio-jugadora.ts` (`volando?()`, `cae?()` en el entorno, `gestoForma`, la
+  llamada a `FormaFigura.update`), `aerial-sanctuary.ts` y `sanctuary-one.ts` (`volando`, `cae`, `feel(…, ojo)`, gancho
+  `codeshipS3.grimorio.gestoForma`).
+- **Pendiente:** con forma de insecto los choques siguen siendo los de su cuerpo humano (sus alas atraviesan paredes);
+  en el 1 no se miró en vivo (el código es el mismo).
+- **Procesos:** ninguno (vite 5284 parado).

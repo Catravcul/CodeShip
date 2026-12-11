@@ -67,7 +67,9 @@ describe("D65 (T65): el santuario 2 está bajo el fondo marino y se sostiene sol
     const bub = plan.esferas.find((e) => e.def.id === PLANTA_S2.def.id)!;
     expect(bub).toBeDefined();
     expect(bub.label).toBe(PLANTA_S2.label);
-    expect(L.hollow.aire.some((a) => Math.hypot(a.x - bub.burbuja.c.x, a.y - bub.burbuja.c.y, a.z - bub.burbuja.c.z) < 1e-6)).toBe(true);
+    // D95 (T76): in the Sun, on its terrace's glass, it breathes the Sun's air (no bubble of its own).
+    expect(bub.def.terraza).toBeDefined();
+    expect(L.hollow.aire.some((a) => Math.hypot(a.x - bub.burbuja.c.x, a.y - bub.burbuja.c.y, a.z - bub.burbuja.c.z) < 1e-6)).toBe(false);
   });
 
   it("sus máquinas tienen su reto (los de la ISS y los del santuario 1, los mismos) y salen en Áreas con la planta", () => {

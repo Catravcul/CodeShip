@@ -70,10 +70,13 @@ export function yogaEn(e: number): { tarea: TareaId; tt: number } {
   }
   return { tarea: "tadasana", tt: 0 };
 }
-/** El entrenamiento (s): 20 s levantando su carga y 22 de guerrero, una y otra vez. */
+/**
+ * El entrenamiento (s): 20 s levantando su carga y 22 trotando en el sitio, una y otra vez. T77 (D98: «he visto a los
+ * maestros haciendo yoga en pisos que no son el de yoga»): ya sin el guerrero (Virabhadrasana), que es del yoga.
+ */
 export function entrenoEn(e: number): { tarea: TareaId; tt: number } {
   const u = ((e % 42) + 42) % 42;
-  return u < 20 ? { tarea: "coger", tt: u } : { tarea: "virabhadrasana-1", tt: u - 20 };
+  return u < 20 ? { tarea: "coger", tt: u } : { tarea: "andar-erguido", tt: u - 20 };
 }
 
 /**
@@ -346,6 +349,11 @@ export class Maestros {
   /** D46: su sitio en el comedor (application/sitio-aula.ts `asientosEnComedor`); sin él, come en su rama. */
   comedorEn?: (id: string) => SitioPuesto | undefined;
   /**
+   * T77 (D98): su cama en un aposento de la Residencia (application/sitio-aula.ts `camasEnResidencia`): duerme y descansa
+   * en ella a talla humana, en su forma humana; sin ella, en su rama (o su rellano, o la nube de un piso).
+   */
+  camaEn?: (id: string) => SitioPuesto | undefined;
+  /**
    * D43 (T51): los pisos flotan en esferas de cristal con su puerta: el camino volando de un punto a otro de la nave
    * (ambos incluidos), por las puertas (domain/vuelo-esferas.ts caminoDeVuelo). Sin él, derecho.
    */
@@ -384,6 +392,12 @@ export class Maestros {
     const per = this.perchas.get(p.def.id)!;
     const de = `${p.def.nombre[0]!.toUpperCase()}${p.def.nombre.slice(1)}, ${p.def.nombre.startsWith("el ") ? "maestro" : "maestra"} de ${p.def.materia}`.replace(/ de el /, " del ");
     const fijo = (t: TareaId) => (e: number) => ({ tarea: t, tt: e });
+    // T77 (D98): duerme y descansa en su cama de la Residencia, a talla humana (entra como en su puesto).
+    const cama = tr.que === "dormir" || tr.que === "descanso" ? this.camaEn?.(p.def.id) : undefined;
+    if (cama) {
+      const duerme = tr.que === "dormir";
+      return { key: `cama|${tr.que}`, at: cama.spot, yaw: cama.yaw, rama: false, sala: "su aposento de la Residencia", entrada: cama.entrada, ...(cama.via ? { via: cama.via } : {}), ...(cama.talla ? { talla: cama.talla } : {}), label: `${de}: ${duerme ? "duerme en su cama de la Residencia, a talla humana" : "descansa en su cama de la Residencia antes de dormir"}`, tarea: fijo(duerme ? "dormir" : "descansar") };
+    }
     switch (tr.que) {
       case "dormir": {
         const c = per.cama;
@@ -419,7 +433,7 @@ export class Maestros {
         const sit = post !== undefined ? this.puestoEn?.(post, p.def.id) : undefined;
         if (post !== undefined && sit) {
           const key = `puesto|${post}`;
-          if (sit.fuera) return { key, at: sit.entrada, yaw: 0, rama: false, post, entrada: sit.entrada, oculto: true, label: `${de}: dirige el puesto ${post}, fuera de la nave`, tarea: fijo("tadasana") };
+          if (sit.fuera) return { key, at: sit.entrada, yaw: 0, rama: false, post, entrada: sit.entrada, oculto: true, label: `${de}: dirige el puesto ${post}, fuera de la nave`, tarea: fijo("de-pie") };
           return { key, at: sit.spot, yaw: sit.yaw, rama: false, post, sala: `su puesto ${post}`, entrada: sit.entrada, ...(sit.via ? { via: sit.via } : {}), ...(sit.talla ? { talla: sit.talla } : {}), label: `${de}: encargado del puesto ${post}`, tarea: fijo("senalar") };
         }
         // D45: sin puesto en este bloque, al área que le da la rotación (se junta a la rotación de tareas).
@@ -453,8 +467,10 @@ export class Maestros {
     const sit = this.areaEn?.(p.def.id, a);
     const hace = que === "yoga" ? (huecoDe(p.def.id) === 0 ? "guía el yoga desde la tarima" : "hace el yoga en su esterilla") : que === "entrenar" ? "entrena: se agacha, se levanta y hace el guerrero" : `prepara ${this.plan.nivel === 2 ? "sus clases" : "las lecciones del pulpo"} y enseña o aprende hechizos`;
     if (sit) return { key: `area|${a}|${Math.floor(hour)}|${Math.floor(day)}`, at: sit.spot, yaw: sit.yaw, rama: false, sala: nombre, entrada: sit.entrada, ...(sit.via ? { via: sit.via } : {}), ...(sit.talla ? { talla: sit.talla } : {}), label: `${de}: le toca ${nombre} (la rotación de las áreas), a talla humana: ${hace}`, tarea, que };
+    // T77 (D98): sin sitio en su área no hace el yoga ni entrena fuera de ella: descansa en su rama (o prepara sus lecciones).
     const r = this.perchas.get(p.def.id)!.rama;
-    return { key: `rama-${que}|${r.x}|${r.z}`, at: r, yaw: 0, rama: true, label: `${de}: sin sitio en ${nombre}, ${que === "yoga" ? "hace el yoga" : que === "entrenar" ? "entrena" : "prepara sus lecciones"} en su rama`, tarea, que };
+    if (que === "clase") return { key: `rama-${que}|${r.x}|${r.z}`, at: r, yaw: 0, rama: true, label: `${de}: sin sitio en ${nombre}, prepara sus lecciones en su rama`, tarea, que };
+    return { key: `rama-${que}|${r.x}|${r.z}`, at: r, yaw: 0, rama: true, label: `${de}: sin sitio en ${nombre}, no ${que === "yoga" ? "hace el yoga" : "entrena"} fuera de él: descansa en su rama`, tarea: fijo("descansar"), que };
   }
 
   /** D7: su tiempo libre fuera de la montaña, en su forma de insecto: vuela, explora o juega con los animales. */

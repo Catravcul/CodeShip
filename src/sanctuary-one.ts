@@ -236,8 +236,8 @@ for (const i of L.instances) {
 }
 /**
  * D81: the masters of sanctuary 1 (data/maestros.ts, docs/design/maestros-s1.md): one of each exploited species, with
- * the staff's jornada in their human form (s1-maestros.ts: the staff's figure with their species' head and tail) and,
- * asleep and in their free time, giant in their animal form on their meadow of the land island.
+ * the staff's jornada in their human form (s1-maestros.ts: the staff's figure with their species' head and tail), asleep
+ * in their bed of the Residencia (T77, D98) and, in their free time, giant in their animal form on their meadow.
  */
 maestroPlaces(L, MAESTROS_S1, pradoDe).forEach((plan, i) => {
   const m = MAESTROS_S1[i]!;
@@ -259,14 +259,15 @@ maestroPlaces(L, MAESTROS_S1, pradoDe).forEach((plan, i) => {
   settle(p);
   people.push(p);
 });
-/** D81: each master's form: the animal one, giant, at its meadow (asleep or free); the human one elsewhere and on the way. */
+/** D81: each master's form: the animal one, giant, at its meadow (free time); the human one elsewhere, asleep and on the way. */
 function formaMaestro(p: Person, dt: number, i: number): void {
   const mm = p.maestro;
   if (!mm) return;
-  const fuera = !p.way && p.wait <= 0 && (p.act === "dormir" || p.act === "libre") && !p.role;
+  // T77 (D98): they sleep in their bed in their human form; only their free time is spent giant on their meadow.
+  const fuera = !p.way && p.wait <= 0 && p.act === "libre" && !p.role;
   mm.animal.tomar(fuera ? "animal" : "humana");
   const t = workClock + i * 1.7;
-  const accion = p.act === "dormir" ? "dormir" : Math.floor(t / 6) % 2 ? "comer" : "calma";
+  const accion = Math.floor(t / 6) % 2 ? "comer" : "calma";
   mm.animal.update(dt, t, p.g.position, p.g.rotation.y, accion);
   if (p.sign) p.sign.position.y = p.g.position.y + (fuera ? mm.animal.largoM * 0.75 : 2.1);
 }
@@ -1576,6 +1577,8 @@ const grimorio = new GrimorioJugadora(
     // T54 (D49): her figure for the «Cambio de forma», and where her body is (the gesture of her insect form).
     figura: { rig, humana: avatar.root },
     cuerpoEn: () => (vuelo.flying ? (vuelo.enAgua ? "agua" : "aire") : body.motion === "agua" ? "agua" : "suelo"),
+    volando: () => vuelo.flying,
+    cae: () => walk.falling,
   },
   (playSession().resume?.state as TerrestreState | undefined)?.grimorio,
 );
@@ -1785,7 +1788,7 @@ function updateCamera(dt: number): void {
   const moving = !!auto || walker.move().forward !== 0 || walker.move().right !== 0;
   const sprinting = !jump && moving && !auto && corre() && body.motion === "gravedad" && !flying && !vuelo.flying;
   // Felt in first person too: the head drops in the crouch and the landing, bobs with each sprint stride, and the view widens at speed.
-  const { hop, dip, fov: wide } = walk.feel(sprinting);
+  const { hop, dip, fov: wide } = walk.feel(sprinting, grimorio.ojo * Math.min(1, grimorio.talla));
   const fov = BASE_FOV + wide;
   if (Math.abs(camera.fov - fov) > 0.05) {
     camera.fov += (fov - camera.fov) * Math.min(1, 6 * dt);

@@ -135,7 +135,7 @@ describe("su jornada", () => {
         expect(h.que, h.id).toBe(QUE_EN_AREA[a]);
         expect(h.label).toContain(AREAS_NAVE[a].nombre);
         if (QUE_EN_AREA[a] === "yoga") expect(SERIE_YOGA.map((x) => x.tarea)).toContain(h.tarea);
-        else if (QUE_EN_AREA[a] === "entrenar") expect(["coger", "virabhadrasana-1"]).toContain(h.tarea);
+        else if (QUE_EN_AREA[a] === "entrenar") expect(["coger", "andar-erguido"]).toContain(h.tarea);
         else expect(h.tarea).toBe("senalar");
       }
       // Nunca todos en la misma: al menos tres áreas, y ninguna por encima de su aforo.
@@ -157,13 +157,14 @@ describe("su jornada", () => {
     }
   });
 
-  it("sin sitios en las áreas (otro trazado), lo de su área lo hace en su rama, a su tamaño", () => {
+  it("sin sitios en las áreas (otro trazado), espera en su rama, a su tamaño; T77 (D98): sin hacer el yoga ni entrenar fuera de su área", () => {
     const M = nuevo();
     const h = M.paso(0.1, 8.5, 0).find((q) => q.id === "mantis")!;
     const a = areaDe("mantis", 8.5, 0)!;
     expect(dist(h, rama("mantis"))).toBeLessThan(1e-6);
     expect(h.que).toBe(QUE_EN_AREA[a]);
     expect(h.label).toMatch(/en su rama/);
+    if (QUE_EN_AREA[a] !== "clase") expect(h.tarea).toBe("descansar");
   });
 
   it("del nido (duerme) al desayuno vuela a su rama en arco y se sienta", () => {

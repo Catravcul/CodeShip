@@ -106,7 +106,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(ceilingAt(HOLLOW.x + 600, HOLLOW.z + 300)).toBeCloseTo(Math.sqrt(NAVE.r ** 2 - 600 ** 2 - 300 ** 2), 6);
     // D23 «agua transparente», D60 «vas a llenar la nave de agua»: the whole sphere, with a bubble of air per floor.
     expect(L.world.waters.find((w) => w.id === "lago-montana")).toMatchObject({ yTop: NAVE.apexY, yBottom: NAVE.nadirY, ball: { r: NAVE.r - 0.5 } });
-    expect(L.world.waters.find((w) => w.id === "lago-montana")!.air).toHaveLength(L.hollow.esferas.length);
+    // D95 (T76): the floors in the Sun breathe its air; only the special floor's bubble is the floors' own.
+    expect(L.world.waters.find((w) => w.id === "lago-montana")!.air).toHaveLength(L.hollow.esferas.filter((e) => e.def.terraza === undefined).length);
     // D18 «quita la isla»: no island nor grass; D34 (T43) «no recuerdo haber pedido que den clases en una tarima de la
     // isla»: no deck either: under the comb, only the lake (§11).
     expect(area("entrenamiento:isla")).toBeUndefined();
@@ -302,7 +303,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
       for (let i = 0; i < s.drawn; i++) {
         const h = larvaHome(s, i, lake, s.size.z * INSECT_SCALE.value);
         expect(inHall(h.x, h.z), `${s.id} ${i}`).toBe(true);
-        expect(L.world.floors.some((f) => h.x > f.x0 && h.x < f.x1 && h.z > f.z0 && h.z < f.z1 && f.y > lake.floorY), `${s.id} ${i} bajo un suelo`).toBe(false);
+        // (The Sun's terraces of glass, D95, high over the bottom, are not a floor over it.)
+        expect(L.world.floors.some((f) => !f.id.startsWith("sol:terraza-") && h.x > f.x0 && h.x < f.x1 && h.z > f.z0 && h.z < f.z1 && f.y > lake.floorY), `${s.id} ${i} bajo un suelo`).toBe(false);
         expect(lake.floorY).toBeGreaterThan(lago.yBottom);
       }
   });
@@ -340,7 +342,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
         }
   });
 
-  it("§10b Los maestros: los insectos gigantes son insecto-humanos artificiales con su jornada; duermen en las ramas y lo demás lo hacen en los pisos humanos a talla humana (D46), el yoga, el entreno y la clase por la rotación de las áreas (D45), sin escuela en el centro (D34)", () => {
+  it("§10b Los maestros: los insectos gigantes son insecto-humanos artificiales con su jornada; duermen en su cama de la Residencia (D98) y lo demás lo hacen en los pisos humanos a talla humana (D46), el yoga, el entreno y la clase por la rotación de las áreas (D45), sin escuela en el centro (D34)", () => {
     // 2026-12-07: «son artificiales con inteligencia humana, ya saben lo que se le enseñará al pulpo, y son los maestros».
     expect(MAESTROS.length).toBe(airBiome(1).species.filter((s) => s.kind === "animal").length);
     for (const m of MAESTROS) for (const l of m.lecciones) expect(maestroDeLeccion(l)?.id, l).toBe(m.id);
@@ -369,7 +371,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
     expect(asientosEnComedor(L).length).toBe(COMEDOR_NAVE.aforo);
     for (const q of ["desayuno", "comida", "cena"]) expect(JORNADA_MAESTRO.find((t) => t.que === q)?.label, q).toMatch(/comedor/);
-    expect(JORNADA_MAESTRO.find((t) => t.que === "dormir")?.label).toMatch(/rama/);
+    // T77 (D98): duermen en su cama de la Residencia, no en las ramas ni los rellanos.
+    expect(JORNADA_MAESTRO.find((t) => t.que === "dormir")?.label).toMatch(/cama de la Residencia/);
   });
 
   it("§10c Los encargados: los insectos gigantes dirigen los puestos del entrenamiento y hay que superarlos en un duelo amistoso para el santuario 4", () => {

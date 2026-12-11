@@ -1868,6 +1868,8 @@ const grimorio = new GrimorioJugadora(
     // T54 (D49): her figure for the «Cambio de forma», and where her body is (the gesture of her insect form).
     figura: { rig, humana: avatar.root },
     cuerpoEn: () => (vuelo.flying ? (vuelo.enAgua ? "agua" : "aire") : body.motion === "agua" ? "agua" : "suelo"),
+    volando: () => vuelo.flying,
+    cae: () => walk.falling,
   },
   (playSession().resume?.state as AerialState | undefined)?.grimorio,
 );
@@ -2348,7 +2350,7 @@ function updateCamera(dt: number): void {
   const moving = mode.kind === "ruta" || walker.move().forward !== 0 || walker.move().right !== 0;
   const sprinting = free && !vuelo.flying && !walk.jump && moving && corre() && body.motion === "gravedad";
   // Felt as in sanctuary 1: the jump lifts her, the head dips in the crouch and bobs at a sprint, the view widens.
-  const { hop, dip, fov: wide } = walk.feel(sprinting);
+  const { hop, dip, fov: wide } = walk.feel(sprinting, grimorio.ojo * Math.min(1, grimorio.talla));
   const fov = BASE_FOV + wide;
   if (Math.abs(camera.fov - fov) > 0.05) {
     camera.fov += (fov - camera.fov) * Math.min(1, 6 * dt);
@@ -2690,6 +2692,10 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
     },
     get forma() {
       return grimorio.forma;
+    },
+    /** T79 (D101): el gesto de su forma ahora (volar, nadar, andar, calma…). */
+    get gestoForma() {
+      return grimorio.gestoForma;
     },
     get formas() {
       return grimorio.opcionesForma();

@@ -7,9 +7,9 @@
  * D80 (Berón 2026-12-11 08:10: «el cerdo reemplazaría al pulpo de modo que nacería en el globo de agua y se vería como pasa
  * por sus fases prenatales»): the amniotic sac hangs in the WATER GLOBE's middle, where the octopus egg hung (data/globo.ts
  * `GLOBE.huevo`), and the embryo grows there through its real stages (ficción: without a mother; the amniotic fluid and
- * the globe's water, one). At birth the sac breaks, the piglet swims down the globe's nozzle to the sea and swims ashore
- * to **its oak wood** (data/bosque-cerdo.ts), where it lives and sleeps in the nest of branches and grass that real sows
- * build (Jensen 1986): a new member of the sanctuary (cerdo-miembro.ts). The globe then has no sac for an hour of real
+ * the globe's water, one). At birth the sac breaks and the piglet swims down the globe's nozzle to the sea: a new member
+ * of the sanctuary (cerdo-miembro.ts; D93: it swims the sea in its giant form and sleeps in a bed of the Residencia in
+ * its human form; the oak wood, its nest and its hens are gone, D93 and D97). The globe then has no sac for an hour of real
  * time, then a new one.
  *
  * Pure: what happens at a moment `k` (0 conceived … 1 born … LIFE.gone out of the nest). Its body is ONE model all along,
@@ -44,7 +44,7 @@ export const STAGES: readonly CerdoStage[] = [
   { at: k(75), dia: 75, label: "Las cerdas y la piel; crece deprisa (gana dos tercios de su peso en el último mes)" },
   { at: k(110), dia: 110, label: "A punto de nacer" },
   { at: 1, dia: 114, label: "Parto: se rompe la bolsa en el agua del globo y nace el lechón" },
-  { at: 1.03, dia: 114, label: "El lechón baja nadando por la boquilla del globo al mar y va a su robledal" },
+  { at: 1.03, dia: 114, label: "El lechón baja nadando por la boquilla del globo al mar y nada por el mar" },
   { at: 1.1, dia: 114, label: "El globo, sin bolsa: la siguiente, dentro de una hora" },
 ];
 

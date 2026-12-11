@@ -28,7 +28,7 @@ import { CENSUS_BOARD } from "@modules/aerial-sanctuary/data/campus-fixtures";
 import { PUPA_AREA, pupaOfArea, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { maestrosPlan } from "@modules/aerial-sanctuary/data/maestros";
 import { perchasDe } from "@modules/aerial-sanctuary/application/maestros";
-import { sitioEnArea, sitioEnComedor } from "@modules/aerial-sanctuary/application/sitio-aula";
+import { camasEnResidencia, sitioEnArea, sitioEnComedor } from "@modules/aerial-sanctuary/application/sitio-aula";
 import { diaDelReloj } from "@modules/aerial-sanctuary/application/rotacion";
 import { S3Maestros } from "./adapters/three/s3-maestros";
 import { censoS2, type FaunaAbisal } from "@modules/aerial-sanctuary/application/fauna-abisal";
@@ -113,6 +113,10 @@ export class S3Biome {
     this.maestros = new S3Maestros(hall, ui, plan, perchas, nave ? hall : scene);
     this.maestros.vida.areaEn = (id, a) => sitioEnArea(L, id, a);
     this.maestros.vida.comedorEn = (id) => sitioEnComedor(L, id);
+    // T77 (D98): duermen a talla humana en las literas de los aposentos de la Residencia, no en rellanos ni nubes.
+    const camas = camasEnResidencia(L);
+    const orden = plan.puestos.map((p) => p.def.id);
+    this.maestros.vida.camaEn = (id) => camas[orden.indexOf(id)];
     // D43 (T51): in and out of the floors' glass spheres by their doors (inside the hall; outside, straight); D62: round
     // the floors' clouds and onto their landings.
     this.maestros.vida.vuelo = (a, b) => (enLosPisos(L, a.x, a.z, a.y) && enLosPisos(L, b.x, b.z, b.y) ? caminoDeVuelo(a, b, obstaculosVuelo(L), recintoVuelo(L)) : [a, b]);

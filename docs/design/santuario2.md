@@ -99,8 +99,9 @@ calcula en `balanceS2` con las tasas de `TASAS_S2`.
 - Que la planta lleve las cuentas en marcha: las máquinas que se desajustan y el balance que baja si no se atienden,
   como la pestaña Vida de la estación ([autosustento.md](autosustento.md)). Hoy el balance es un dato y los retos no
   cambian nada.
-- Dormitorios, despensa, enfermería y taller de la base de CS. Hoy los dan los pisos del santuario 1 que ya están en la
-  nave (residencia, restaurante, clínica, taller).
+- Despensa, enfermería y taller propios de la base de CS. Hoy los dan los pisos del santuario 1 que ya están en la nave
+  (restaurante, clínica, taller). Los dormitorios y el comedor ya se usan (T77, D98): las literas de los aposentos de la
+  Residencia (240 plazas) y el comedor para 30, para los 12 residentes y los 14 maestros; los maestros duermen allí.
 - ~~Que la casa de la esclusa y el moon pool se vean por dentro~~: hecho en T80 (abajo).
 
 ### El balance en vivo y el interior de la esclusa (D103, T80)

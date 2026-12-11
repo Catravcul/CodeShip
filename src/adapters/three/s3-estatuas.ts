@@ -1,7 +1,7 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { ArtKind } from "@modules/aerial-sanctuary/data/muros-nave";
 import { ESTATUAS, culturaDe, muralEnEstatuas, type Animal, type Estatua, type Objeto, type Persona } from "@modules/aerial-sanctuary/data/estatuas";
-import { MURAL_FRAME } from "@modules/aerial-sanctuary/data/muros-nave";
 
 /**
  * THE MURALS AS STATUES (D77, T68; data/estatuas.ts; the figures' blocks, from T50): each sphere's mural recreated in 3D,
@@ -521,15 +521,16 @@ const PERFIL = 0.95;
 /** Who the painting shows from the front (the Buddhas, the bodhisattvas, the goddess, Tláloc, the stele, the thousand Buddhas). */
 const DE_FRENTE = new Set(["buda", "buda-ensenando", "buda-halo", "bodisatva", "padmapani", "diosa", "tlaloc", "glifos", "mil-budas"]);
 
-/** How deep a terrace's slab is (each side of the mural's plane), in its band's heights. */
+/** How deep a statue's plinth is (each side of the mural's plane), in its band's heights. */
 export const FONDO_TERRAZA = 0.22;
 
 /**
- * A sphere's mural as statues on terraces, in the sphere's own frame (y its pole, its mural's face +z, its plane at
- * z = `plano` m; x to the right seen from the front), its body radius `r` m, inside its sphere of radius `R`: one
- * geometry. `disco`: each terrace a whole floor across the sphere (the Sun's: its floors stand on them, D79).
+ * A sphere's mural as statues (D77) in the sphere's own frame (y its pole, its mural's face +z, its plane at z = `plano`
+ * m; x to the right seen from the front), its body radius `r` m, inside its sphere of radius `R`: one geometry. Since D95
+ * (T76) no slab of stone under each band: the statues stand on the terrace's floor of glass across the whole sphere
+ * (`suelosDeCristal`); only a figure the painting sets higher (a hill, a bank) keeps its plinth.
  */
-export function estatuasDelMural(id: string, r: number, plano = 0, R = r * 1.06, disco = false): THREE.BufferGeometry {
+export function estatuasDelMural(id: string, r: number, plano = 0, R = r * 1.06): THREE.BufferGeometry {
   const t = new Talla();
   const pal = PALETAS[culturaDe(id)];
   const m = muralEnEstatuas(id);
@@ -539,29 +540,7 @@ export function estatuasDelMural(id: string, r: number, plano = 0, R = r * 1.06,
   for (const piso of m.pisos) {
     const hr = (piso.arriba - piso.abajo) * r;
     const fondo = FONDO_TERRAZA * hr;
-    const y0 = piso.abajo * r;
     const ys = piso.suelo * r;
-    // The slab under the statues (the painted ground), as wide as the band where the sphere lets it, and its front edge of the frame's grey.
-    const yFar = Math.max(Math.abs(y0), Math.abs(ys));
-    const half = Math.min((piso.ancho * r) / 2, Math.sqrt(Math.max(0, (R - 1) ** 2 - yFar ** 2 - (Math.abs(plano) + fondo + 0.04 * hr) ** 2)));
-    t.box([0, (y0 + ys) / 2, plano], [2 * half, Math.max(0.3, ys - y0), 2 * fondo], pal.piedra);
-    t.box([0, y0 + 0.06 * hr, plano + fondo + 0.02 * hr], [2 * half, 0.12 * hr, 0.04 * hr], MURAL_FRAME.hex);
-    if (disco) {
-      // The terrace across the sphere BEHIND the statues (where the floors stand, D79), in strips: in front of them, nothing
-      // (from the viewpoint, under a terrace up, a whole floor would hide its statues' feet).
-      const rr = Math.sqrt(Math.max(0, R * R - ys * ys)) - 1;
-      const back = plano - fondo;
-      const n = 24;
-      for (let i = 0; i < n; i++) {
-        const xa = -rr + (2 * rr * i) / n;
-        const xb = xa + (2 * rr) / n;
-        const xm = Math.max(Math.abs(xa), Math.abs(xb));
-        const zc = Math.sqrt(Math.max(0, rr * rr - xm * xm));
-        const z1 = Math.min(back, zc);
-        if (z1 <= -zc + 0.5) continue;
-        t.box([(xa + xb) / 2, ys - 0.75, (z1 - zc) / 2], [xb - xa, 1.5, z1 + zc], MURAL_FRAME.hex);
-      }
-    }
     for (const s of piso.estatuas) {
       const e = ESTATUAS[s.token]!;
       const h = s.alto * r;
@@ -601,4 +580,27 @@ export function estatuasDelMural(id: string, r: number, plano = 0, R = r * 1.06,
     }
   }
   return t.geometry();
+}
+
+/** The glass floors' rings (nuestro): enough for a smooth rim from close by, few triangles for the phone. */
+const SUELO_SEGS = 72;
+
+/**
+ * D95 (T76, Berón 2026-12-11: «las esferas mural… deberían tener pisos transparentes que cubran toda la esfera»): each
+ * terrace of a sphere's mural a floor of glass across the whole sphere at its ground's height (its round there, a hand
+ * inside its skin), in the sphere's frame, as `estatuasDelMural`. In the Sun they are walked on (data/pisos-esfera.ts
+ * `suelosDelSol`) and its floors stand on them; in a planet (it orbits and turns) they are seen.
+ */
+export function suelosDeCristal(id: string, r: number, R = r * 1.06): THREE.BufferGeometry {
+  const parts = muralEnEstatuas(id).pisos.map((piso) => {
+    const ys = piso.suelo * r;
+    const d = new THREE.CircleGeometry(Math.sqrt(Math.max(0, R * R - ys * ys)) - 0.4, SUELO_SEGS);
+    d.rotateX(-Math.PI / 2);
+    d.translate(0, ys, 0);
+    d.deleteAttribute("uv");
+    return d;
+  });
+  const g = mergeGeometries(parts);
+  for (const d of parts) d.dispose();
+  return g;
 }

@@ -12,6 +12,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   base; si lo toca, «Volar» se lanza solo. Maestros, entrenadoras, puestos, retos, camas, mesas, la clase y Áreas «Ir»
   siguen en los pisos de las nubes; la nave (con la abeja) queda para el santuario 2 (D61).
   [santuario3-estructura.md](docs/design/santuario3-estructura.md) §4b, [nubes.md](docs/design/nubes.md).
+- **T57: la abeja nace del agujero negro** (D55, D56, D58): fuera el panal y los árboles colosales (banderas
+  `PANAL.activo` y `ARBOLES_COLOSALES.activos` para volver); la sombra de Sagitario A\* pasa de 24 a 90 m de radio
+  (`AGUJERO_NEGRO_TALLA`, una bola negra opaca); la abeja (~86 m) se desarrolla dentro, sale de él volando y reposa y
+  duerme agarrada a la pared de la nave sobre el lago; los maestros, sin ramas, en los rellanos de las esferas-piso.
+  [pupa-abeja.md](docs/design/pupa-abeja.md), [montana-hueca.md](docs/design/montana-hueca.md).
 - **El mínimo de hechizos y la energía visible (T56, D51–D54)**: de 30 hechizos a 10: los que compartían base son uno con
   selector (**Rastrear**: el eco de la orca, los bigotes de la morsa y ocho más, con su filtro y su alcance; **Impulso**,
   **Cuidar**, **Elemental**); cada especie enseña su opción y la abeja y el magnate los tienen enteros; las partidas

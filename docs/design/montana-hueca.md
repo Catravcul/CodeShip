@@ -63,6 +63,13 @@
 > puerta hacia él; todos vuelan (ella, las entrenadoras, los maestros y la abeja). Ver «Los pisos en esferas» y «Volar
 > en la nave».
 
+> **v12 (2026-12-11, D55, D56, D58; T57)**: **sin panal ni árboles colosales, y un agujero negro mucho más grande**.
+> Berón: «el panal me parece que pedí que se quitase; la abeja debe nacer del agujero negro»; «también se pueden quitar
+> momentáneamente los árboles colosales»; «como la abeja nacerá del agujero negro, supongo que deberá ser mucho más
+> grande, ¿no?». La sombra de Sagitario A\* pasa de 24 a **90 m de radio** (180 m de ancho; la abeja mide ~86 m) y la
+> abeja nace dentro de él y sale volando (ver «El centro galáctico» y [pupa-abeja.md](pupa-abeja.md)). Banderas para
+> volver: `PANAL.activo` (`data/pupa-abeja.ts`) y `ARBOLES_COLOSALES.activos` (`data/arboles-colosales.ts`).
+
 > «Los edificios de sanctuary3 no veo que se parezcan a los de coldsanctuary1… tomar los de sanctuary1 y migrarlos tal
 > cual dentro de la montaña, y luego… agregar los pisos especiales de sanctuary3… los de entrenamiento para ser
 > astronauta… el interior baja más del nivel del mar, como si se hubiera excavado… más ancho para que exista mayor
@@ -125,8 +132,9 @@ lo que la acompaña en cada paso; ocultar la otra raíz cuesta lo mismo al dibuj
 - **El centro, despejado** (D34, T43; Berón 2026-12-09: «no recuerdo haber pedido que den clases en una tarima de la
   isla; se supone que ya tenemos un piso de clase»): sin isla (D18) ni la tarima de madera que T35 dejó flotando en su
   lugar (el posadero de la abeja, sus tablas y la escuela de los maestros, ~210 × 200 m, con su estación de alfombras).
-  Bajo el panal, solo el lago. Su área del Mapa es la del panal, y su «Ir» lleva al mirador del borde del túnel sur
-  (`PUPA_POINT`). Los maestros dan clase en el aula del campus (cima de Ciencias) y viven en las ramas de los cedros.
+  En el centro, solo el lago y el agujero negro (sin panal desde D55). Su área del Mapa es «La abeja: nace del agujero
+  negro», y su «Ir» lleva al mirador del borde del túnel sur (`PUPA_POINT`). Los maestros dan clase en el aula del campus
+  (cima de Ciencias); sin árboles (D56) descansan y duermen en los rellanos de las esferas-piso (`perchasDe`).
 - **Retirado (D18): Isla central** (`ISLE`, área `entrenamiento:isla`): una isla artificial redonda de 280 m de radio alrededor de la
   pupa, al nivel del lago, hecha de franjas de **hierba** de 8 m (2026-11-28: «debería ser de hierba no?»): el suelo de los insectos gigantes con sus colonias, las
   plantas en seis anillos, el bosque del Carbonífero más espeso y el criadero ([santuario3-estructura.md](santuario3-estructura.md)
@@ -202,16 +210,22 @@ nave) y `adapters/three/s3-estatuas.ts`. Pruebas: `centro-galactico.test.ts`, `o
 inventario §3; en vivo, PX-51.
 
 - **Sagitario A\* en el centro de la esfera** (`AGUJERO_NEGRO`, en `ESFERA.centre`, sobre la superficie del lago),
-  el protagonista: una **sombra negra** de 24 m de radio, su **anillo de fotones** naranja con **tres nudos** más
+  el protagonista: una **sombra negra** de **90 m de radio** (D58, T57; antes 24 m), una bola negra opaca que esconde a la
+  abeja mientras se desarrolla dentro (D55), su **anillo de fotones** naranja con **tres nudos** más
   brillantes que giran despacio y un resplandor, como la imagen del EHT (2022), siempre de cara a quien mira; y su
-  **disco de acreción** desde la órbita estable más interna (6 GM/c², 1,15 sombras) hasta 130 m, blanco por dentro y
+  **disco de acreción** desde la órbita estable más interna (6 GM/c², 1,15 sombras: 104 m) hasta 155 m (antes 130 m), blanco por dentro y
   rojo por fuera, con estelas en espiral que giran más deprisa dentro (Kepler) y más brillante por el lado que viene hacia
   quien mira (efecto Doppler). Casi en el plano de la galaxia (el lago), inclinado 12° hacia las compuertas: desde ellas se
   ve casi de canto, una línea de luz que cruza la sombra bajo el anillo, como Gargantúa; desde arriba, casi de frente.
   Medio sumergido: su mitad de abajo se ve a través del agua. Real: su masa (4,3 millones de soles, GRAVITY 2022), su
   imagen (EHT 2022) y sus proporciones (sombra √27 GM/c², Bardeen 1973); su tamaño, nuestro. Tres llamadas de dibujo.
-  **No sube más** porque el panal de la abeja (T25, D13) está encima, a 90 m, con sus celdas desde 27 m: el disco
-  inclinado no lo toca (prueba) y la sombra queda debajo.
+  **Su tamaño, en una constante** (`AGUJERO_NEGRO_TALLA`, `data/agujero-negro.ts`, sin importaciones; la reexporta
+  `centro-galactico.ts`): `sombra` **90 m**, `discoFuera` **155 m** y `alcance` **163 m** (nada del sistema solar, de
+  los pisos ni de los vuelos más cerca de su centro). D58 (Berón 2026-12-11: «como la abeja nacerá del agujero negro,
+  supongo que deberá ser mucho más grande, ¿no?»): su sombra mide más del doble que la abeja (~86 m;
+  `centro-galactico.test.ts`). El disco no crece más porque el sistema solar gira a su alrededor a menos de 495 m del eje
+  (su planeta más cercano pasa a ~176 m del centro): T58 (los murales en relieve) construye alrededor de `alcance`.
+  Desde T57 no hay panal encima (D55); antes no subía porque el panal estaba a 90 m.
 - **El sistema solar en esferas de vidrio** (`CUERPOS`): el Sol y los 8 planetas, cada uno una esfera transparente (el
   marco: vidrio de luz sumada, brillante en el borde y claro en el centro, sin ordenar transparencias) con un **suelo
   fino de piedra** gris (`MURAL_FRAME`, el gris común de D31) en su ecuador y el borde del color de su cultura (el del Sol,
@@ -552,6 +566,10 @@ El hielo al pie de cada tronco (`<torre>:tronco` en el santuario 1) y su cubiert
 raíz en el lago, `entrenamiento:<torre>:pie` («Raíz de …»), y así lo dice el cartel (`montana.test.ts`). Los servicios del campus (Clínica, Laboratorio…) llevan
 a su piso del santuario 1, y el cartel dice el nombre de ese piso (Hospital, Laboratorios…); la residencia está en el muro norte.
 
+> **Quitados por ahora (D56, T57; Berón 2026-12-11: «también se pueden quitar momentáneamente los árboles
+> colosales»)**: `ARBOLES_COLOSALES.activos = false` (`data/arboles-colosales.ts`): `colossalTrees()` no da ninguno, no se
+> dibujan, los maestros van a los rellanos de las esferas-piso y la abeja a la pared. Con `true` vuelve todo lo de abajo.
+
 **Árboles colosales: cedros del Líbano que nacen de la pared** (T52, D44, Berón 2026-12-10: «retira los árboles
 colosales verticales; vamos a poner árboles colosales que nazcan de las paredes, de modo que cubran todas las paredes al
 compartir una distancia igual… el problema que tengo es que los árboles ganan demasiado protagonismo y no son tan
@@ -638,7 +656,8 @@ repisas ni cajas de la pared, sin estación de alfombras ni puerta de tronco.
   lago; el sistema solar que orbita Sagitario A\* (T50) queda a menos de 495 m del eje y ninguna esfera lo toca nunca
   (`libreDelSistemaSolar`, `montana.test.ts`), ni el disco del agujero negro; los cedros de la pared (T52) guardan esa
   banda (`MARCO.pisos`, de `BANDA_PISOS`) y ninguna madera entra en una esfera (prueba). El sistema solar se mueve: los
-  vuelos planeados rodean las esferas y el panal (que cubre el disco del agujero negro), no los planetas.
+  vuelos planeados rodean las esferas y el panal (que cubre el disco del agujero negro), no los planetas. Sin panal (D55,
+  T57), rodean el agujero negro: una bola de `AGUJERO_NEGRO_TALLA.alcance` (163 m).
 - **Coste** (dibujo `adapters/three/s3-pisos-esfera.ts`): tres llamadas para todas (las 20 cáscaras en una malla de
   40 × 24 sin el hueco de la puerta, con un fresnel para que se lea su redondo contra el espacio; los aros de las puertas;
   los suelos de cristal y sus bordes), ~67 000 triángulos, transparentes y sin sombras. Para andar (escala 1,5): ~2 300

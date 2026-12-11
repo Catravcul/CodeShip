@@ -10,6 +10,7 @@ import { floorWay } from "../domain/floor-way";
 import { APRON_M, BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, INNER_HALF, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { fact } from "./sources";
 import { buildPupa, pupaSolid, type PupaPlan } from "./pupa-abeja";
+import { AGUJERO_NEGRO_TALLA } from "./agujero-negro";
 import { CAMPUS_IN_S1 } from "./campus";
 import { CRIADERO } from "./criadero";
 import { CENSUS_BOARD } from "./campus-fixtures";
@@ -17,7 +18,7 @@ import { BANDA_PISOS, ESFERAS_PISO, bordeCristal, burbujaPiso, centroEsfera, cub
 import type { Burbuja, Recinto } from "../domain/vuelo-esferas";
 import { CENTRO_NUBES, CIELO_NUBES, NUBE_PISO, PISOS_NUBE, enLasNubes } from "./pisos-nube";
 import type { BareTree } from "@modules/sanctuary-one/data/layout";
-import { CEDRO_PARED, fibonacciDirs, wallTree, type ColossalTree, type V3 } from "./arboles-colosales";
+import { ARBOLES_COLOSALES, CEDRO_PARED, fibonacciDirs, wallTree, type ColossalTree, type V3 } from "./arboles-colosales";
 
 /**
  * INSIDE THE MOUNTAIN (docs/design/montana-hueca.md; Berón 2026-11-25, rebuilt 2026-11-28): a scene of its own, entered
@@ -303,6 +304,8 @@ let hallTrees: readonly ColossalTree[] | undefined;
  */
 export function colossalTrees(): readonly ColossalTree[] {
   if (hallTrees) return hallTrees;
+  // D56 (T57): none for now (ARBOLES_COLOSALES.activos puts them back).
+  if (!ARBOLES_COLOSALES.activos) return (hallTrees = []);
   const P = CEDRO_PARED.value;
   const C = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z };
   const feet = fibonacciDirs(P.count, P.turnDeg);
@@ -915,14 +918,19 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     b.area({ id: "entrenamiento:nubes", island: "entrenamiento", label: "Pisos sobre las nubes", desc: `${esferas.length} pisos en el cielo del santuario, cada uno sobre su propia nube (un cúmulo de cima plana que la sostiene, ${Math.round(Math.min(...esferas.map((e) => e.suelo)))}–${Math.round(top)} m sobre el mar de nubes): los del santuario 1 tal cual, la cima de Ciencias con sus castillos y el piso especial del entrenamiento; se llega volando`, reality: "ficcion", centre: { x: H.x, y: top / 2, z: H.z }, half: { x: R, y: top / 2, z: R }, point: entradaDe("ciencias:cima")?.point ?? firstDock });
   }
   if (!nubes) b.area({ id: "entrenamiento:lago", island: "entrenamiento", label: "Lago de la nave", desc: `La mitad de abajo de la esfera, toda de agua transparente (el santuario se sostiene solo): bajo la superficie se ve su pared de espacio hasta su fondo, ${Math.round(-N.nadirY)} m más hondo, con el Sol y los planetas; la luz viene de todas partes, sin sombras`, reality: "ficcion", centre: { x: H.x, y: N.nadirY / 2, z: H.z }, half: { x: ih, y: -N.nadirY / 2, z: ih }, point: firstDock });
-  if (!nubes) b.area({ id: "entrenamiento:montana", island: "entrenamiento", label: "Nave de la montaña", desc: `La nave dentro de la montaña, una esfera de ${Math.round(2 * N.r)} m de diámetro con el lago en su ecuador: arriba, Sagitario A* con la Vía Láctea; abajo, bajo el agua clara, el Sol y los planetas; alrededor del centro, ${esferas.length} esferas de cristal quietas, cada una con un piso del santuario 1 tal cual o el piso especial del entrenamiento, y su puerta hacia el centro (se entra volando); los árboles colosales; y en el centro, sobre el lago, el panal de la abeja`, reality: "ficcion", centre: { x: H.x, y: (N.apexY + N.nadirY) / 2, z: H.z }, half: { x: ih, y: (N.apexY - N.nadirY) / 2, z: ih }, point: firstDock });
+  if (!nubes) b.area({ id: "entrenamiento:montana", island: "entrenamiento", label: "Nave de la montaña", desc: `La nave dentro de la montaña, una esfera de ${Math.round(2 * N.r)} m de diámetro con el lago en su ecuador: arriba, Sagitario A* con la Vía Láctea; abajo, bajo el agua clara, el Sol y los planetas; alrededor del centro, ${esferas.length} esferas de cristal quietas, cada una con un piso del santuario 1 tal cual o el piso especial del entrenamiento, y su puerta hacia el centro (se entra volando); ${colossalTrees().length ? "los árboles colosales; " : ""}y en el centro, ${pupa.panal ? "sobre el lago, el panal de la abeja" : "Sagitario A*, del que nace la abeja gigante"}`, reality: "ficcion", centre: { x: H.x, y: (N.apexY + N.nadirY) / 2, z: H.z }, half: { x: ih, y: (N.apexY - N.nadirY) / 2, z: ih }, point: firstDock });
 
   // ── The campus's helipad: outside, on the apron of the south gate ──
   const heli = { x: C.x + sur.x, y: heightAt(MOUNTAIN.value, sur.x, sur.z - APRON_M) + 0.05, z: C.z + sur.z - APRON_M, half: heliHalf };
-  // What a flight goes round: the spheres and the comb at the middle (its box as a ball, no door: never flown into).
+  // What a flight goes round: the spheres and, at the middle, the comb (its box as a ball, no door: never flown into) or,
+  // without it (D55), the black hole with its disc (data/agujero-negro.ts).
   const caja = pupaSolid(pupa);
-  const panal: Burbuja = { id: "panal", c: { x: (caja.x0 + caja.x1) / 2, y: (caja.y0 + caja.y1) / 2, z: (caja.z0 + caja.z1) / 2 }, r: Math.hypot(caja.x1 - caja.x0, caja.y1 - caja.y0, caja.z1 - caja.z0) / 2, puerta: { c: { x: 0, y: -1e6, z: 0 }, r: 0, out: { x: 0, z: 1 } } };
-  const obstaculos = [...esferas.map((e) => e.burbuja), panal];
+  const sinPuerta = { c: { x: 0, y: -1e6, z: 0 }, r: 0, out: { x: 0, z: 1 } };
+  const centro: Burbuja = caja
+    ? { id: "panal", c: { x: (caja.x0 + caja.x1) / 2, y: (caja.y0 + caja.y1) / 2, z: (caja.z0 + caja.z1) / 2 }, r: Math.hypot(caja.x1 - caja.x0, caja.y1 - caja.y0, caja.z1 - caja.z0) / 2, puerta: sinPuerta }
+    : { id: "agujero-negro", c: { x: HOLLOW.x, y: N.waistY, z: HOLLOW.z }, r: AGUJERO_NEGRO_TALLA.alcance, puerta: sinPuerta };
+  // (On the clouds, D62, the hall's middle is not in the 3's sky: the floors' clouds alone.)
+  const obstaculos = nubes ? esferas.map((e) => e.burbuja) : [...esferas.map((e) => e.burbuja), centro];
   const recinto: Recinto = nubes ? { c: { x: H.x, y: 0, z: H.z }, r: CIELO_NUBES.r, minY: CIELO_NUBES.minY } : RECINTO_VUELO;
   const acceso = nubes ? "entrenamiento:despegue" : `entrenamiento:compuerta-${sur.id}:boca`;
   return { escena, centro: { x: H.x, z: H.z }, recinto, acceso, trees, entradas, esferas, obstaculos, heli, pupa, gates: gateList, s1: TL, s1Floors };

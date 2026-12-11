@@ -49,7 +49,7 @@ function sombra(): THREE.Mesh {
  * with three brighter knots, slowly going round, and a faint glow out from it. Added light.
  */
 function anillo(): THREE.Mesh {
-  const k = 4.2;
+  const k = 5.5;
   const m = new THREE.ShaderMaterial({
     uniforms: { size: { value: AGUJERO_NEGRO.sombra * k }, time: { value: 0 } },
     vertexShader: BILLBOARD_VS,
@@ -62,7 +62,7 @@ function anillo(): THREE.Mesh {
         float a = atan(vUv.y, vUv.x);
         float ring = exp(-pow((r - 1.12) / 0.13, 2.0));
         float knots = 0.65 + 0.55 * pow(0.5 + 0.5 * cos(3.0 * a - time * 0.35), 3.0);
-        float glow = 0.32 * exp(-(r - 1.0) / 0.55) + 0.07 * exp(-(r - 1.0) / 2.2);
+        float glow = 0.38 * exp(-(r - 1.0) / 0.6) + 0.1 * exp(-(r - 1.0) / 2.4);
         vec3 c = vec3(1.0, 0.62, 0.22) * glow + mix(vec3(1.0, 0.45, 0.1), vec3(1.0, 0.93, 0.72), ring) * ring * knots * 1.6;
         gl_FragColor = vec4(c, 1.0);
       }
@@ -142,7 +142,7 @@ function disco(): THREE.Mesh {
 
 /** The Sun's soft warm glow round its glass (it is a star), turned to whoever looks: added light. */
 function brilloSol(radio: number): THREE.Mesh {
-  const k = 2.6;
+  const k = 3.4;
   const m = new THREE.ShaderMaterial({
     uniforms: { size: { value: radio * k } },
     vertexShader: BILLBOARD_VS,
@@ -150,7 +150,7 @@ function brilloSol(radio: number): THREE.Mesh {
       varying vec2 vUv;
       void main() {
         float r = length(vUv) * ${k.toFixed(2)};
-        float I = 0.38 * exp(-pow((r - 1.0) / 0.22, 2.0)) + 0.16 * exp(-max(r - 1.0, 0.0) / 0.55) * step(0.96, r);
+        float I = 0.32 * exp(-pow((r - 1.0) / 0.22, 2.0)) + 0.2 * exp(-max(r - 1.0, 0.0) / 0.8) * step(0.96, r);
         gl_FragColor = vec4(vec3(1.0, 0.78, 0.42) * I, 1.0);
       }
     `,

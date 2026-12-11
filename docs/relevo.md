@@ -927,3 +927,29 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   en vivo `codeshipS3.putAt(9000, 0, 7972)`, `look(3.14, 0.3)` (la entrada), `putAt(9000, 0, 8700)`, `look(3.14, 1.25)`
   (arriba), `putAt(9000, 0, 7977)`, `look(3.14, -0.8)` (abajo).
 - **Procesos:** ninguno corriendo (vite 5223 parado).
+
+## Relevo 2026-12-11 — T50 centro-galactico (D43, D48, PR #PRNUM)
+
+- **Rama / worktree:** `centro-galactico` en `../codeship-centro-galactico`, PR #PRNUM hacia `integracion`, sin fusionar.
+- **Hecho:** Sagitario A\* en el centro de la esfera (`data/centro-galactico.ts` `AGUJERO_NEGRO`: sombra de 24 m, anillo
+  de fotones como el EHT y disco de acreción hasta 130 m, 12° hacia las compuertas; dibujo `adapters/three/s3-centro-galactico.ts`,
+  3 llamadas) y el sistema solar en esferas de vidrio (luz sumada) con las escenas de sus murales como **estatuas pintadas**
+  (`data/estatuas.ts`, `domain/estatuas.ts`, `adapters/three/s3-estatuas.ts`: 174 figuras de los planetas y 26 del Sol, en
+  las dos caras de un suelo fino de piedra). Movimiento real (`domain/orbitas.ts`): polos IAU, días y años reales a la raíz
+  quinta (un año, un minuto; la galaxia 47 min), Venus y Urano al revés, la eclíptica a 60° del lago, el Sol sube y baja a
+  través del agua. Fuera los murales de la pared, su atlas, sus órbitas en la pared, la imagen pintada de Sagitario A\*
+  arriba y `s3-sol-historias.ts`; las constelaciones pasan a `buildSky`. `aerial-sanctuary.ts`: 3 líneas (crear, mover
+  dentro de la nave, gancho `codeshipS3.centro` con `t` y `ritmo`).
+- **Para T51 y T52:** el sistema solar queda a menos de 495 m del eje a toda hora (`LIBRE_DEL_EJE_M`, `ZONA_SISTEMA_SOLAR`,
+  `libreDelSistemaSolar(p, r)`; prueba con el anillo de T51 a 620 m); el disco del agujero negro, hasta `AGUJERO_NEGRO.alcance`
+  (138 m). Cuando entre `data/pisos-esfera.ts`, conviene una prueba que cruce `ESFERAS_PISO` con `libreDelSistemaSolar`.
+  Los cedros (T52 los quita) aún cruzan el sistema solar.
+- **Pendiente / preguntar a Berón:** el panal de la abeja (90 m, sobre el eje) tapa al agujero negro desde arriba y lo
+  limita (el disco no puede subir); si el protagonista es el agujero negro, quizá el panal a otro sitio. Las estatuas de los
+  planetas pequeños miden ~1 m (escala ^0,5 de T36 y el sitio que deja T51). El Sol, del tamaño de Júpiter (D15 lo quería
+  la mitad en el mural). La mitad de las escenas, cabeza abajo en la otra cara del suelo.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/centro-galactico.test.ts src/modules/aerial-sanctuary/domain/orbitas.test.ts src/modules/aerial-sanctuary/domain/estatuas.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts`;
+  en vivo `codeshipS3.centro.t = 0; codeshipS3.centro.ritmo = 0` (quieto) y `putAt(9000, 0, 7977)`, `look(3.14, 0.08)`
+  (desde el borde del túnel: el agujero negro bajo el panal y el sistema solar a la derecha); rendimiento con
+  `node tools/rendimiento-nave.mjs --partes` (parte `centro`).
+- **Procesos:** ninguno corriendo (vite 5230 parado).

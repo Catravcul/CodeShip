@@ -243,3 +243,27 @@ antes → después:
 
 La peor vista queda igual en llamadas (dentro del presupuesto de 400) y mejor en triángulos y en GPU. `buildLayout`
 tarda ~1,3× lo de antes (el anillo de sólidos de la pared y los tramos de `floorWay` que miran las cosas).
+
+## T50 (2026-12-10): el centro galáctico (D43)
+
+Los murales de la pared (una malla con un atlas de 3072 × 1536 dibujado al cargar, ~10 000 triángulos y sus órbitas de
+hilo) pasan a Sagitario A\* en el centro y el sistema solar en esferas con estatuas ([montana-hueca.md](montana-hueca.md)
+«El centro galáctico»): el agujero negro, 3 llamadas (sombra, anillo y disco, sin texturas); cada esfera, sus estatuas en
+una geometría (vertex colors, un sombreador propio que las ilumina desde el Sol) y su vidrio de luz sumada (sin ordenar);
+Saturno, sus anillos; el brillo del Sol; los hilos de las órbitas y el camino del Sol; los nombres (sprites de 512 × 128).
+Las ~200 estatuas, ~1 300 bloques: unos 50 000 triángulos.
+
+Medido con `tools/rendimiento-nave.mjs` (SwiftShader, pixelRatio 2; nueva parte `centro` en `--partes`), T46 → T50, y lo
+que cuesta el centro en cada vista (escondiéndolo):
+
+| Vista | Llamadas | Triángulos | el centro: llamadas | el centro: triángulos |
+| --- | --- | --- | --- | --- |
+| centro | 246 → 251 | 334 k → 326 k | 6 | 2 k |
+| borde-tunel | 278 → 313 | 419 k → 461 k | 29 | 41 k |
+| arbol | 32 → 35 | 141 k → 131 k | 4 | 0 |
+| piso-muro | 106 → 141 | 400 k → 441 k | 36 | 51 k |
+| **la peor vista** | **278 → 313** | **419 k → 461 k** | **36** | **51 k** |
+
+Dentro del presupuesto (400 llamadas, 1 M de triángulos). El tiempo de GPU del centro, en el ruido de SwiftShader con la
+máquina cargada (±100 ms entre pasadas); su CPU, la de 9 cuerpos por fotograma (despreciable). La carga deja de dibujar el
+atlas de los murales.

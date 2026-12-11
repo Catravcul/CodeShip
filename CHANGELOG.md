@@ -12,6 +12,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-10
 
+- **El centro galáctico del santuario 3 (T50, D43, D48)**: Sagitario A\* en el centro de la nave (sombra, anillo de
+  fotones como la imagen del EHT y disco de acreción) y el Sol y los 8 planetas en esferas de vidrio con las escenas de sus
+  murales como estatuas pintadas (las historias de Jesús en el Sol): giran sobre sus polos reales (Venus y Urano al revés),
+  los planetas orbitan al Sol y el Sol a Sagitario A\* (periodos reales a la raíz quinta: un año, un minuto; la galaxia, 47
+  min), cruzando el lago; fuera los murales de la pared.
 - **Los hechizos a mano en el mando (T55, D50)**: el botón entre los joysticks (H) cambia entre «Mover» y «Hechizos»; en
   hechizos se ocultan los joysticks y sus botones y el área del mando se llena de hechizos (22 de pie, 32 tumbado), con
   filtros (Todos, Estado, Mundo, Cuerpo, Elementos), el selector de formas del Cambio de forma en el mando y los de estado encendidos

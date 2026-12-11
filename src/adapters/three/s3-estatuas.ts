@@ -110,7 +110,7 @@ const PALETAS: Record<ArtKind | "evangelio", Paleta> = {
   teotihuacan: { piel: "#c06a4a", pelo: "#2a140e", ropas: ["#f1e6d2", "#3a7fb0", "#e3b24c"], acento: "#3e8a5a", oro: "#e3b24c", madera: "#7a2219", hoja: "#3e8a5a", piedra: "#b2392b" },
   ajanta: { piel: "#b9774a", pelo: "#2a160c", ropas: ["#efe4cc", "#9a2e1e", "#3a5e9a", "#4f6a36"], acento: "#9a2e1e", oro: "#e2b54a", madera: "#5a3a22", hoja: "#4f6a36", piedra: "#8a6a50" },
   dunhuang: { piel: "#e8c8a0", pelo: "#3a2418", ropas: ["#3a66a8", "#c0482e", "#3f9a6a", "#f2ead8"], acento: "#c0482e", oro: "#e0b24a", madera: "#6a3a22", hoja: "#3f9a6a", piedra: "#2f7a72" },
-  evangelio: { piel: "#e8b98e", pelo: "#5a3a22", ropas: ["#7a6a9a", "#5f7f4f", "#b07a3a", "#3f6d8f", "#d8c8a8"], acento: "#b4322a", oro: "#f2c94c", madera: "#8a5a34", hoja: "#4f7a3a", piedra: "#cbb994" },
+  evangelio: { piel: "#e8b98e", pelo: "#5a3a22", ropas: ["#7a6a9a", "#5f7f4f", "#b07a3a", "#3f6d8f", "#d8c8a8"], acento: "#e0b040", oro: "#f2c94c", madera: "#8a5a34", hoja: "#4f7a3a", piedra: "#cbb994" },
 };
 const SKIN_EG: Record<NonNullable<Persona["piel"]>, string> = { negro: "#2a2420", verde: "#3c7c4b", rojo: "#a8452c", ocre: "#d9a95a", azul: "#2e5c9e" };
 

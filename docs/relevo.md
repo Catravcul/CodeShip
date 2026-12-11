@@ -328,6 +328,46 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   del repo, un puerto de vite por agente; al fusionar, `CHANGELOG` y plan se resuelven quedándose con ambos lados y una sola
   sección del día.
 
+## Relevo 2026-12-11 06:30 — sesión principal: a mitad del plan del 2026-12-10 (seguir en otra sesión)
+
+**Léelo entero antes de nada.** Plan vivo: [plan-2026-12-10.md](plan-2026-12-10.md) (D36–D58, T46–T58). Antes:
+[plan-2026-12-09b.md](plan-2026-12-09b.md), [plan-2026-12-09.md](plan-2026-12-09.md), [plan-2026-12-08.md](plan-2026-12-08.md),
+todos en 🟩.
+
+- **Fusionado hoy y ayer:** T46 esfera (#111), T47 anaconda (#105), T48 hechizos libres (#106), T49 abeja 1,85 m (#107),
+  T50 centro galáctico (#113), T52 árboles de pared (#114), T54 hechizos de estado (#109), T55 mando de hechizos (#108).
+  Otra sesión de Berón fusionó también #90, #97 y #112 (recorridos PX).
+- **Lanzadas en la sesión anterior, sin terminar al escribir esto** (cada una en su rama; se les pidió subir su avance
+  con commits «WIP …» y abrir su PR al acabar, con su relevo). Mira en GitHub sus PR y ramas:
+  - **T51 `pisos-esfera`**: pisos en esferas transparentes quietas alrededor del agujero negro (banda 540–930 m del eje,
+    35–430 m de alto: `ESFERAS_PISO`, `BANDA_PISOS` en `data/pisos-esfera.ts`) y fuera las alfombras del 3. Pendiente
+    que avisó T52: borrar las reservas de pisos en `MARCO` y las raíces a flote con estaciones (si T57 ya quitó los árboles,
+    sobra); una prueba que cruce sus esferas con `libreDelSistemaSolar` de T50.
+  - **T53 `rotacion-areas`**: clases, gimnasio y yoga en la rotación con aforo; maestros en las construcciones humanas
+    en forma humana; todos a la carrera. Tenía PX-46/PX-47 por correr.
+  - **T56 `hechizos-minimos`**: sin ZR, Talla con selector, fundir hechizos (Rastrear = Eco de orca + Bigotes de morsa…),
+    energía mágica visible.
+  - **T57 `abeja-agujero-negro`**: fuera el panal y los árboles colosales (que se puedan volver a poner), agujero negro
+    mucho mayor que la abeja (~86 m), la abeja nace de él.
+  Si una rama no tiene PR ni avances recientes, el agente se perdió: relánzala con su fila del plan y [agentes.md](agentes.md).
+- **Por lanzar:** **T58 `murales-relieve`** tras T57 (necesita el tamaño final del agujero negro): el sistema solar 3D
+  vuelve a la composición de cada mural de T36/T42 **vista de frente igual, con profundidad (relieve)**, al tamaño de
+  mural, dentro de su esfera transparente que rota y orbita (T50 inventó escenas y las hizo pequeñas: D57 lo corrige).
+- **Esperando a Berón:** ¿vertebrados en el selector de formas?; el Sol mayor que la mitad pedida (T50); estatuas cabeza
+  abajo en la otra cara del suelo (lo resolverá T58 con el relieve de frente); probar T32 en su iPhone (`?prueba`).
+- **Cómo fusionar (lo aprendido):** en el worktree de la rama, `git fetch origin integracion && git merge FETCH_HEAD`;
+  si chocan docs, `python3 tools/fusionar-docs.py Tnn <PR>` (plan y CHANGELOG) y `docs/relevo.md` dejando los dos lados;
+  otros choques, a mano mirando ambos lados; `git grep '^<<<<<<< '` vacío; `npx tsc --noEmit`, `npm run lint:arch`,
+  `npm run check:docs` y `npx vitest run` de lo tocado (la suite entera tarda >10 min con agentes corriendo;
+  `sanctuary-one/application/wildlife.test.ts` agota los 5 s si la máquina va cargada: sola pasa); empujar la fusión y
+  `gh api -X PUT repos/Catravcul/CodeShip/pulls/<n>/merge -f merge_method=merge` (si da 405 «conflicts» justo tras
+  empujar, esperar unos segundos: GitHub recalcula). Luego fila del plan a 🟩 PR #n, línea en el Registro, borrar worktree.
+- **Ojo:** el CI tarda 4–5 h; los recorridos en local con `EXPERIENCIA_SIN_REGISTRO=1 node tools/experiencia/run.mjs
+  PX-nn` tras `npx vite build` (si falta el Chromium de Playwright, enlazar `/usr/bin/google-chrome` en la ruta que pide;
+  `npm install --no-save playwright@1` si no está). Nunca `pkill` amplio: hay servidores de otros agentes. Máximo 4
+  agentes a la vez: con más se agota el límite de uso de Berón (pasó el 2026-12-10 a las 22:30).
+- **Procesos:** ninguno propio; los de los agentes de arriba, en su sesión.
+
 ## Relevo 2026-12-09 22:55 — sesión principal: plan de la tarde hecho (T40–T45)
 
 - **Seguir por aquí (2026-12-10 17:55):** [plan-2026-12-10.md](plan-2026-12-10.md) (D36–D40, T46–T48).
@@ -928,6 +968,72 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   (arriba), `putAt(9000, 0, 7977)`, `look(3.14, -0.8)` (abajo).
 - **Procesos:** ninguno corriendo (vite 5223 parado).
 
+## Relevo 2026-12-11 — T51 pisos-esfera (D42, D43, D48, PR #115)
+
+- **Rama / worktree:** `pisos-esfera` en `../codeship-pisos-esfera`, PR #115 hacia `integracion`, sin fusionar (lleva
+  fusionada `integracion` con T55, el PR #112, T50 y T52).
+- **Hecho:** D42: fuera las estaciones de alfombras de la nave (pisos, bordes de túnel, raíces, piso especial, cima), su
+  ventana y la alfombra como transporte dentro (`buildTowers` opción `carpets: false`; fuera los modelos
+  `estacion-alfombras`/`res-alfombras` del 3). Sitios de vuelo (`HollowPlan.entradas`, puntos `fly` en `route.ts`): rellano
+  de cada esfera, frente de cada anillo, borde de cada túnel (`…:tunel:borde`), todos
+  enlazados. D43/D48: `data/pisos-esfera.ts` (`ESFERAS_PISO`, `placerEsferas`, `burbujaPiso`, `cubierta`, `bordeCristal`,
+  `rellano`, `BANDA_PISOS`): 20 esferas quietas (anillo a 620 m del eje, centros a 100 y 260 m; el piso especial al norte a
+  740 m y 240 m, radio ~188 m; la cima a 212°), puerta al centro, suelo y borde de cristal. Vuelo:
+  `domain/vuelo-esferas.ts` (`caminoDeVuelo` por puertas y porches rodeando esferas y el panal; `cristal` para volar a
+  mano) y `application/ruta-volando.ts`. Dibujo `adapters/three/s3-pisos-esfera.ts` (3 llamadas). Fuera `pisos-pared.ts`,
+  `wallLedges`, `sphereRingHigh`, `flightWorld`.
+- **Cambios mínimos fuera de lo mío:** `s3-trainers.ts` (`stepsOf` → `pasosConVuelo`, avisar a T53), `application/maestros.ts`
+  (gancho `vuelo` en `ruta`: 6 líneas), `sitio-aula.ts` (`hollow.entradas`), `sitio-puesto.ts` (`!q.fly`),
+  `abeja-jornada.ts` (ganchos `vuelo`/`salida`), `s3-biome.ts` y `s3-abeja.ts` (los cablean), `sanctuary-one/data/layout.ts`
+  (`carpets`), `route.ts` (`fly`), `s3-mountain.ts` (sin `repisa-roca`), `tools/rendimiento-nave.mjs` (vista `piso-esfera`),
+  PX-45 (`s3-recorrido.mjs`: modo `volando`), PX-49 (su última vista, desde el túnel sur), PX-51 y PX-52 (puntos nuevos;
+  PX-52 lanza la roca en el rellano de un piso de esfera), `area-scope.test.ts`, `area-category.test.ts`,
+  `s3-giant-trees.ts` y `arboles-colosales.ts` (sin las raíces a flote).
+- **Con T50 y T52 (fusionados):** las esferas quedan en `BANDA_PISOS` (cristal entre 500 y 940 m del eje y 30–440 m sobre
+  el lago); prueba con `libreDelSistemaSolar` y el disco del agujero negro, y ninguna madera de los cedros de la pared
+  dentro de una esfera (`montana.test.ts`). `MARCO.pisos` sale ya de `BANDA_PISOS` y se borraron las tres reservas de los
+  pisos de los muros; fuera las raíces a flote de los cedros del lago con sus estaciones (`raizFlotante`, `towerRafts`, su
+  dibujo y sus áreas «Raíz de …»; el «Simuladores y control» ya no sale en el alcance de Áreas: solo tenía su raíz). Los
+  vuelos planeados rodean las esferas y el panal (que tapa el disco del agujero negro), no los planetas en órbita ni los
+  cedros de la pared. **Para T53:** la rotación usa áreas por id (sin cambios).
+- **Para Berón:** propuesta para lo que liberan las alfombras: en el borde de cada túnel, una escuela de vuelo (aro de
+  práctica y tablón que enseña Volar) o un mirador con el mapa vivo de la nave. ¿Se van también las alfombras de fuera (muelle
+  aéreo, andenes de la lanzadera y el parque, la alfombra entre islas)?
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/domain/vuelo-esferas.test.ts
+  src/modules/aerial-sanctuary/application/ruta-volando.test.ts src/modules/aerial-sanctuary/data/pisos-esfera.test.ts
+  src/modules/aerial-sanctuary/data/montana.test.ts src/modules/aerial-sanctuary/data/caidas.test.ts
+  src/modules/aerial-sanctuary/data/inventario.test.ts`; en vivo `codeshipS3.placeAt("campos:piso-1:rellano")`,
+  `walkTo("campos:piso-2:rellano")` (vuela por las puertas), `placeAt("entrenamiento:compuerta-sur:tunel:borde")`,
+  `look(3.14, 0.14)` (las esferas desde la entrada), tecla V (tercera persona).
+- **Procesos:** ninguno corriendo (vite 5231 parado).
+
+## Relevo 2026-12-11 — T50 centro-galactico (D43, D48, PR #113)
+
+- **Rama / worktree:** `centro-galactico` en `../codeship-centro-galactico`, PR #113 hacia `integracion`, sin fusionar.
+- **Hecho:** Sagitario A\* en el centro de la esfera (`data/centro-galactico.ts` `AGUJERO_NEGRO`: sombra de 24 m, anillo
+  de fotones como el EHT y disco de acreción hasta 130 m, 12° hacia las compuertas; dibujo `adapters/three/s3-centro-galactico.ts`,
+  3 llamadas) y el sistema solar en esferas de vidrio (luz sumada) con las escenas de sus murales como **estatuas pintadas**
+  (`data/estatuas.ts`, `domain/estatuas.ts`, `adapters/three/s3-estatuas.ts`: 174 figuras de los planetas y 26 del Sol, en
+  las dos caras de un suelo fino de piedra). Movimiento real (`domain/orbitas.ts`): polos IAU, días y años reales a la raíz
+  quinta (un año, un minuto; la galaxia 47 min), Venus y Urano al revés, la eclíptica a 60° del lago, el Sol sube y baja a
+  través del agua. Fuera los murales de la pared, su atlas, sus órbitas en la pared, la imagen pintada de Sagitario A\*
+  arriba y `s3-sol-historias.ts`; las constelaciones pasan a `buildSky`. `aerial-sanctuary.ts`: 3 líneas (crear, mover
+  dentro de la nave, gancho `codeshipS3.centro` con `t` y `ritmo`).
+- **Para T51 y T52:** el sistema solar queda a menos de 495 m del eje a toda hora (`LIBRE_DEL_EJE_M`, `ZONA_SISTEMA_SOLAR`,
+  `libreDelSistemaSolar(p, r)`; prueba con el anillo de T51 a 620 m); el disco del agujero negro, hasta `AGUJERO_NEGRO.alcance`
+  (138 m). Cuando entre `data/pisos-esfera.ts`, conviene una prueba que cruce `ESFERAS_PISO` con `libreDelSistemaSolar`.
+  T52 (fusionada) guarda libres 790 m alrededor del centro: sus árboles no cruzan el sistema solar.
+- **Pendiente / preguntar a Berón:** el panal de la abeja (90 m, sobre el eje) tapa al agujero negro desde arriba y lo
+  limita (el disco no puede subir); si el protagonista es el agujero negro, quizá el panal a otro sitio. Las estatuas de los
+  planetas pequeños miden ~1 m (escala ^0,5 de T36 y el sitio que deja T51). El Sol, del tamaño de Júpiter (D15 lo quería
+  la mitad en el mural). La mitad de las escenas, cabeza abajo en la otra cara del suelo.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/centro-galactico.test.ts src/modules/aerial-sanctuary/domain/orbitas.test.ts src/modules/aerial-sanctuary/domain/estatuas.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts`;
+  en vivo `codeshipS3.centro.t = 0; codeshipS3.centro.ritmo = 0` (quieto; la captura 1, con una cámara libre en
+  (8950, 120, 8400) mirando a (8890, 12, 9000); las de cerca, desde el marco de cada esfera) y `putAt(9000, 0, 7977)`, `look(3.14, 0.08)`
+  (desde el borde del túnel: el agujero negro bajo el panal y el sistema solar a la derecha); rendimiento con
+  `node tools/rendimiento-nave.mjs --partes` (parte `centro`).
+- **Procesos:** ninguno corriendo (vite 5230 parado).
+
 ## Relevo 2026-12-11 — T52 arboles-pared (D44, PR #114)
 
 - **Rama / worktree:** `arboles-pared` en `../codeship-arboles-pared`, PR #114 hacia `integracion`, sin fusionar (lleva
@@ -964,3 +1070,36 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   `putAt(8590, 0, 8290)`, `look(…hacia (8462, 8139)…, 0.12)` a las 18:30 con una abeja (su raíz); `setHour(23)` y volar a
   ~(8860, 800, 8660) mirando a (8709, 8826) (la mantis en su rama).
 - **Procesos:** ninguno corriendo (vite 5232 parado).
+
+## Relevo 2026-12-10 — T53 rotacion-areas (D45, D46, D47, PR #110)
+
+- **Rama / worktree:** `rotacion-areas` en `../codeship-rotacion-areas`, PR #110 hacia `integracion`, sin fusionar.
+- **Hecho:** D45: `data/areas-nave.ts` define las áreas de la rotación, por su id y el de la estación de su piso, con su
+  aforo: la sala de yoga (`entrenamiento:piso-4`, 9), el gimnasio (`piso-1`, 30), la calistenia (`piso-2`, 20), el aula
+  (25) y el comedor (30). En `application/rotacion.ts`, `INTEGRANTES_NAVE` reúne a los 17 maestros, las 11 de la isla y 4
+  abejas, en 4 grupos de 8. `areaDe` da (g+h+d) mod 4, `huecoDe` el hueco de cada uno en su área y `asientoDe` su sitio
+  en el comedor. `roster.ts` añade `whereAt(…, areaAt)` y `Whereabouts` `area`: las entrenadoras entrenan, y sin turno
+  van, a su área. `areas-aforo.test.ts` comprueba el aforo con las jornadas de todos. D46: `lugarDeMaestro`; la jornada
+  nueva de los maestros (`JORNADA_MAESTRO` con `area`); `sitio-aula.ts` `huecosEnArea`, `asientosEnComedor`,
+  `sitioEnArea`, `sitioEnComedor`, que buscan los sitios en los muebles del piso, con los sólidos filtrados para ir
+  deprisa. La abeja va a su área de 16 a 18 (`areaDeAbeja`). D47: `domain/carrera.ts` (58,5 / 18 / 72 m/s); la usan los
+  maestros a talla humana, la abeja pequeña, `s3-trainers.ts` (con `fig.run`) y la gente del 1 (`sanctuary-one.ts`, que
+  ahora sale en ≤ 4 s). Arreglo: `Maestros.paso` compartía el `dt` entre maestros.
+- **Para Berón:**
+  - La segunda sala de entrenar es la calistenia, porque no hay otro gimnasio en la nave; el gimnasio propio del 3
+    (`entrenamiento:gimnasio`) queda sin uso en la jornada.
+  - Los aforos del gimnasio y la calistenia son nuestros.
+  - En las ramas los maestros duermen y descansan con su forma humana a su tamaño: no se pasan a la forma de insecto
+    dentro de la nave (es cosa de la magia, T54).
+- **Pendiente:**
+  - La clase de elementales (`s3-clase.ts`) devuelve a sus personas volando a su velocidad, no a la carrera.
+  - Tras saltar el reloj, alguna sigue «prestada» un rato.
+  - Fuera de la montaña los maestros siguen yendo a su velocidad.
+  - PX-46 y PX-47: ver el comentario del PR (PX-47 se cambió y se volvió a correr).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/application/{rotacion,areas-aforo,sitio-aula,maestros,abeja-jornada}.test.ts
+  src/modules/aerial-sanctuary/domain/{carrera,roster}.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts`. En
+  vivo: `codeshipS3.setHour(14.5)` y el aula (`entrenamiento:aulas`), `setHour(11.5)` y el comedor, `setHour(8.5)` y
+  `entrenamiento:piso-1`; `codeshipS3.crowd.positions()` (claves `area:…`) y `biome.maestros.last` (`que`, la etiqueta
+  «le toca …»).
+- **Procesos:** ninguno corriendo (vite 5227 parado).
+

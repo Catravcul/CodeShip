@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { ABEJAS_EN_ROTACION, COMENSALES, INTEGRANTES_NAVE, areaDe, asientoDe, grupoDe, huecoDe, idAbeja } from "./rotacion";
+import { AREAS_NAVE, AREAS_ROTACION, COMEDOR_NAVE, type AreaRotacion } from "../data/areas-nave";
 import { diaDelReloj, encargadosDelDia, entrenadorasDelDia, rotar } from "./rotacion";
 import { ENCARGADOS } from "../data/encargados";
 import { TRAINERS } from "../data/trainers";
+import { MAESTROS } from "../data/maestros";
 import { POSTS } from "./initiation";
 import { START_HOUR, boardHour, trainerFor } from "../domain/roster";
 
@@ -62,5 +65,49 @@ describe("los puestos rotan (D1, Berón 2026-12-08: «los puestos rotan en la jo
     for (let d = 0; d < 20; d++)
       for (const p of POSTS)
         for (let h = 0; h < 24; h += 0.5) expect(!!trainerFor(encargadosDelDia(d), p.n, h), `día ${d} puesto ${p.n} ${h} h`).toBe(!!trainerFor(entrenadorasDelDia(d), p.n, h));
+  });
+});
+
+describe("D45: las áreas también rotan («en lugar de ser horas estáticas para todo el mundo… nunca se llenarían»)", () => {
+  it("en la rotación están los 17 maestros, las entrenadoras de la isla y hasta 4 abejas, en 4 grupos mezclados de 8", () => {
+    const isla = TRAINERS.filter((t) => t.base === "entrenamiento");
+    expect(INTEGRANTES_NAVE.length).toBe(17 + isla.length + ABEJAS_EN_ROTACION);
+    expect(new Set(INTEGRANTES_NAVE).size).toBe(INTEGRANTES_NAVE.length);
+    // Los del glaciar entrenan en su campamento: no entran.
+    for (const t of TRAINERS.filter((q) => q.base === "glaciar")) expect(grupoDe(t.id)).toBeUndefined();
+    const tam = [0, 1, 2, 3].map((g) => INTEGRANTES_NAVE.filter((id) => grupoDe(id) === g));
+    for (const g of tam) {
+      expect(g.length).toBeLessThanOrEqual(Math.ceil(INTEGRANTES_NAVE.length / 4));
+      // D1, todos iguales: en cada grupo hay maestros y personas.
+      expect(g.some((id) => MAESTROS.some((m) => m.id === id))).toBe(true);
+      expect(g.some((id) => isla.some((t) => t.id === id))).toBe(true);
+    }
+    // Cada uno con su sitio dentro del grupo, sin repetir.
+    for (const g of tam) expect(new Set(g.map(huecoDe)).size).toBe(g.length);
+  });
+  it("en cada hora de cada día cada grupo está en un área distinta: a cada área va un grupo como mucho, por debajo de su aforo", () => {
+    const max = Math.max(...[0, 1, 2, 3].map((g) => INTEGRANTES_NAVE.filter((id) => grupoDe(id) === g).length));
+    for (const a of AREAS_ROTACION) expect(max, a).toBeLessThanOrEqual(AREAS_NAVE[a].aforo);
+    for (let d = 0; d < 40; d++)
+      for (let h = 0; h < 24; h += 0.5) {
+        const por = new Map<string, number>();
+        for (const id of INTEGRANTES_NAVE) {
+          const a = areaDe(id, h, d)!;
+          por.set(a, (por.get(a) ?? 0) + 1);
+        }
+        for (const [a, n] of por) expect(n, `${a} ${d}/${h}`).toBeLessThanOrEqual(AREAS_NAVE[a as AreaRotacion].aforo);
+      }
+  });
+  it("cambia cada hora y cada día: en cuatro horas seguidas cada uno pasa por las cuatro áreas", () => {
+    const id = INTEGRANTES_NAVE[0]!;
+    expect(new Set([7, 8, 9, 10].map((h) => areaDe(id, h, 0))).size).toBe(4);
+    expect(areaDe(id, 8, 1)).not.toBe(areaDe(id, 8, 0));
+    expect(areaDe(id, 8.9, 0)).toBe(areaDe(id, 8, 0));
+    expect(areaDe("nadie", 8, 0)).toBeUndefined();
+  });
+  it("todos los que comen en la nave caben en el comedor a la vez (para 30), cada uno en su sitio", () => {
+    expect(COMENSALES.length).toBeLessThanOrEqual(COMEDOR_NAVE.aforo);
+    expect(new Set(COMENSALES.map(asientoDe)).size).toBe(COMENSALES.length);
+    expect(asientoDe(idAbeja(1))).toBeUndefined();
   });
 });

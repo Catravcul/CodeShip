@@ -100,7 +100,7 @@ ya no usa sus lecciones (D34).
 | 8–9 | bailar | la danza del meneo en el tronco (von Frisch 1967) · abeja |
 | 9–11, 12–14, 15–16 | puesto | **en un puesto del entrenamiento**, junto a la entrenadora y el encargado (`sitioAbejaEnPuesto`: su sitio libre, apartado de ellos y de los sitios de la jugadora); **rotan** (D1, `puestoDeAbeja`: cada bloque otro, cada día los tres siguientes; en 4 días ha llevado los 10 de la nave; los del glaciar quedan fuera) · humana (1,85 m) |
 | 14–15 | cargar | entre la raíz de su cedro y las bocas de los túneles · abeja |
-| 16–18 | clase | **en el aula del campus** (T43), en su sitio, detrás de los 17 maestros (`aulaDeAbeja`); un día **enseña** uno de sus hechizos (por turnos, todos) y otro es **alumna** (`claseDeAbeja`; D1: todos enseñan) · humana (1,85 m) |
+| 16–18 | clase | **cada hora, el área que le da la rotación** (D45, T53: `areaDe`, con su grupo; el aula, la sala de yoga, el gimnasio o la calistenia; `areaDeAbeja`); en el aula un día **enseña** uno de sus hechizos (por turnos, todos) y otro es **alumna** (`claseDeAbeja`; D1: todos enseñan); en las demás, el yoga o el entreno · humana (1,85 m) |
 | 18–19 | descansar | agarrada a la raíz de su cedro de la pared (D44), cabeza arriba · abeja |
 
 - **Nunca se posa en el suelo como abeja** (T38, D20: `SITIO_ABEJA`: panal, tronco, aire o piso, nunca suelo); en los

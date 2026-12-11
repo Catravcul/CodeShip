@@ -137,8 +137,9 @@ const SHOTS = [
   { id: "entrenamiento:clinica", title: "Clínica de medicina de vuelo", sign: "Hospital", at: "servicios:piso-2", label: "clinica", look: { centre: "servicios:piso-2" }, stand: 4, pitch: -0.15, kinds: [] },
   { id: "entrenamiento:laboratorio", title: "Laboratorio de muestras", sign: "Laboratorios", at: "ciencias:piso-1", label: "laboratorio", look: { centre: "ciencias:piso-1" }, stand: 4, pitch: -0.12, kinds: [] },
   { id: "entrenamiento:taller", title: "Taller de prototipos", sign: "Mecánica y garaje", at: "produccion:piso-2", label: "taller", look: { centre: "produccion:piso-2" }, stand: 4, pitch: -0.12, kinds: [] },
-  // Inside the mountain, from the foot of sanctuary 1's training tree: the lake, the buildings and their carpet stations.
-  { id: "entrenamiento:entrenamiento:pie", title: "Raíz de Entrenamiento", label: "montana", look: { centre: "entrenamiento:lago" }, stand: 0, pitch: 0.1, kinds: [] },
+  // Inside the mountain, from the south gate's tunnel: the comb at the middle and the floors' glass spheres round it (D43,
+  // T51; before, from the root of the training's tree with its carpet station, gone with D42).
+  { id: "entrenamiento:compuerta-sur:tunel", title: "Túnel de la compuerta sur", label: "montana", look: { centre: "entrenamiento:pupa" }, stand: 0, pitch: 0.1, kinds: [] },
 ];
 
 export async function s3Detalle(j) {

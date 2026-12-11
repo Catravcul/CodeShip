@@ -22,7 +22,8 @@ import { launchHandover, HANDOVER_LEVEL } from "@modules/saves/domain/launch-han
 import { TRAINERS, trainerById } from "@modules/aerial-sanctuary/data/trainers";
 import { ENCARGADOS, Nombre, RECEPCION, aNombre, encargadoById, encargadosDePuesto, type Encargado } from "@modules/aerial-sanctuary/data/encargados";
 import { encargadoDe, dueloEn, papelDe, progresoInsectos } from "@modules/aerial-sanctuary/application/encargados";
-import { diaDelReloj, encargadoDelDia, encargadosDelDia, entrenadoraDelDia, entrenadorasDelDia } from "@modules/aerial-sanctuary/application/rotacion";
+import { areaDe, diaDelReloj, encargadoDelDia, encargadosDelDia, entrenadoraDelDia, entrenadorasDelDia } from "@modules/aerial-sanctuary/application/rotacion";
+import { sitioEnArea, sitioEnComedor } from "@modules/aerial-sanctuary/application/sitio-aula";
 import { claseSobreElMar } from "@modules/aerial-sanctuary/application/clase-elementales";
 import { S3Clase } from "./s3-clase";
 import { dueloDe } from "@modules/aerial-sanctuary/data/duelos-insectos";
@@ -38,13 +39,13 @@ import { beatsFor } from "@modules/aerial-sanctuary/domain/station-beat";
 import { handHover, handStart, handStep, handTap, type HandControl, type HandState } from "@modules/aerial-sanctuary/domain/hand-flight";
 import { HAND } from "@modules/aerial-sanctuary/data/facts";
 import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
-import { HOLLOW, NAVE, SPECIAL_FLOOR, ceilingAt, dropLimit, flightWorld, inHallScene, isHallLake } from "@modules/aerial-sanctuary/data/montana";
+import { HOLLOW, NAVE, RECINTO_VUELO, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, dropLimit, inHallScene, isHallLake } from "@modules/aerial-sanctuary/data/montana";
+import { caminoDeVuelo, cristal } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { ACCELERATE_X, VUELO, VueloLibre, mundoVuelo, type Field } from "@modules/aerial-sanctuary/domain/vuelo-libre";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { CAMPUS_RETOS } from "@modules/aerial-sanctuary/data/campus";
-import { carpetRoute } from "@modules/sanctuary-one/data/alfombras";
 import { along, flightSpeed, route as carpetPath, type Route } from "@modules/sanctuary-one/domain/motion";
 import { applyReward, procedureReto } from "@modules/sanctuary-one/application/challenges";
 import { CrewMember } from "@modules/crew/domain/crew-member";
@@ -63,14 +64,13 @@ import { playSession, savedGames } from "./adapters/storage/saved-games";
 import { bird, buildBlocks, buildFloors, buildProps, buildSea, buildWater, carpet, helicopter } from "./adapters/three/aerial-models";
 import { buildFixtures } from "./adapters/three/s3-fixtures";
 import { buildMountain, isClearWater } from "./adapters/three/s3-mountain";
+import { buildPisosEsfera } from "./adapters/three/s3-pisos-esfera";
+import { CentroGalactico } from "./adapters/three/s3-centro-galactico";
 import { nubesS3 } from "./adapters/three/nubes";
 import { buildS1Scene } from "./adapters/three/s1-models";
 import { buildGiantTrees } from "./adapters/three/s3-giant-trees";
 import { warmUp } from "./adapters/three/precalentar";
 import { DynamicResolution, depthOptions } from "./adapters/three/resolucion-dinamica";
-import { CarpetStationsView } from "./adapters/three/carpet-stations";
-import { CarpetStations } from "./ui/carpet-stations";
-import { carpetTravel } from "./ui/carpet-travel";
 import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { Walker } from "./adapters/input/walker";
 import { RootMenu } from "./ui/root-menu";
@@ -170,16 +170,22 @@ scene.add(outside, inside);
 const inHall = inHallScene;
 const s1Waters = new Set(L.hollow.s1.world.waters.map((w) => w.id));
 const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0));
-const floorsIn = L.world.floors.filter((f) => inHall(f.x0, f.z0) && !L.hollow.s1Floors.has(f.id));
+// The floors of glass of the spheres are drawn with them (s3-pisos-esfera.ts), not as boxes.
+const floorsIn = L.world.floors.filter((f) => inHall(f.x0, f.z0) && !L.hollow.s1Floors.has(f.id) && !f.id.includes(":cubierta-"));
 const watersOut = L.world.waters.filter((w) => !inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000);
 const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 < 4000 && !s1Waters.has(w.id) && !isHallLake(w.id));
 outside.add(buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina"))), buildFloors(floorsOut), buildWater(watersOut), buildBlocks(L.blocks.filter((q) => !inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => !inHall(f.x, f.z))));
 inside.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
+// The floors' glass spheres round the middle, with their doors (D43, T51: s3-pisos-esfera.ts).
+inside.add(buildPisosEsfera(L.hollow.esferas));
 // Sanctuary 1's buildings, drawn by sanctuary 1's own code (its lake is its sea round them).
 inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true }, merge: true }).root);
 // The colossal trees, cedars of Lebanon up to near the roof, their roots in the clear lake (s3-giant-trees.ts).
 const giantTrees = buildGiantTrees(L.hollow.trees);
 inside.add(giantTrees);
+// D43 (T50): Sagittarius A* in the middle and the solar system of glass spheres with their statues round it (s3-centro-galactico.ts).
+const centro = new CentroGalactico();
+inside.add(centro.root);
 // The Karakoram's clouds round the island's summit (D8): outside only, inside the mountain is space (nubes.ts).
 outside.add(nubesS3().mesh);
 const parts = buildProps(L);
@@ -317,8 +323,8 @@ type Mode =
   | { kind: "reto"; what: string }
   /** Flying by hand (reglas.md §3.6, «Manual»). */
   | { kind: "mano"; s: HandState; to: IslandId; from: IslandId }
-  /** A carpet between two stations of the hollow mountain (data/montana.ts), flown like sanctuary 1's. */
-  | { kind: "alfombra"; r: Route; s: number; label: string; then: () => void }
+  /** Flying by herself between two places of the hall (D42, T51: no carpets), round the spheres and through their doors. */
+  | { kind: "volando"; r: Route; s: number; label: string; then: () => void; climb: number }
   /** Sleeping in her bed or eating at the table: her pose there for a while, then the clock moves on. */
   | { kind: "acto"; pose: string; t: number; seconds: number; label: string; at: { x: number; y: number; z: number; yaw: number; up?: { x: number; y: number; z: number } }; then: () => void }
   /** A friendly duel with an insect in charge (T21; duelo-amistoso/domain/duelo.ts): she and it face to face. */
@@ -645,7 +651,7 @@ function planFuera(): Fuera & { readonly salidas: readonly { dentro: { x: number
 
 // --- Going somewhere -------------------------------------------------------------------------------------------------
 function stop(why?: string): void {
-  if (mode.kind === "vuelo" || mode.kind === "alfombra") return;
+  if (mode.kind === "vuelo" || mode.kind === "volando") return;
   if (mode.kind === "ascensor" && !mode.calling) return;
   mode = { kind: "libre" };
   if (why) say(why);
@@ -713,32 +719,32 @@ function startRide(lift: LiftDef, from: number, to: number, then?: () => void): 
   mode = { kind: "ascensor", lift, from, to, t: 0, calling: false, ...(then ? { then } : {}) };
 }
 
-// --- The carpets of the hollow mountain (data/montana.ts): station to station, in sight (no teleport) ---------------
-const carpetWorld = flightWorld(L);
-const stationById = new Map(L.hollow.stations.map((s) => [s.id, s]));
+// --- Flying in the hall (D42, D43, T51): no carpets; everyone flies. Between two places one flies from (a floor's landing
+// in its glass sphere, a tunnel's edge, a cedar's root) she flies by herself, in sight (no teleport), out and in by the
+// spheres' doors and round them (domain/vuelo-esferas.ts), with her flying pose ---------------------------------------
+const esferasVuelo = burbujas(L);
+/** Her ride when the way flies her (nuestro): the trainers' x6 of the spell's flight (domain/vuelo-libre.ts). */
+const VUELO_RUTA = { cruise: VUELO.flyMs * 6, accel: 8, start: 2, turn: 6 } as const;
 /** «Servicios · piso 2», «Compuerta sur». */
-const stationName = (id: string) => {
-  const s = stationById.get(id);
-  return !s ? id : s.building && !s.building.toLowerCase().includes(s.label.toLowerCase()) ? `${s.building} · ${s.label.toLowerCase()}` : s.building || s.label;
+const entradaName = (point: string) => {
+  const e = L.hollow.entradas.find((q) => q.point === point);
+  return !e ? point : e.building && !e.label.toLowerCase().includes(e.building.toLowerCase()) ? `${e.building} · ${e.label.toLowerCase()}` : e.label;
 };
-function flyCarpet(from: string, to: string, then: () => void): void {
-  const a = stationById.get(from);
-  const b = stationById.get(to);
-  if (!a || !b) return then();
-  mode = { kind: "alfombra", r: carpetPath(carpetRoute(carpetWorld, a, b, L.hollow.sky)), s: 0, label: stationName(b.id), then };
+function flyBetween(from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }, label: string, then: () => void): void {
+  const pts = caminoDeVuelo(from, to, obstaculosVuelo(L), RECINTO_VUELO).map((p) => ({ x: p.x, y: p.y, z: p.z, fly: true }));
+  mode = { kind: "volando", r: carpetPath(pts), s: 0, label, then, climb: 0 };
 }
-function frameCarpet(dt: number, m: Extract<Mode, { kind: "alfombra" }>): void {
-  // Like a car: speeding up and slowing down (sanctuary 1's domain/motion.ts flightSpeed).
-  m.s += flightSpeed(m.r, m.s) * dt;
+function frameVolando(dt: number, m: Extract<Mode, { kind: "volando" }>): void {
+  // Like the trainers: speeding up and slowing down, slower at the turns (sanctuary 1's domain/motion.ts flightSpeed).
+  const before = { x: body.x, y: body.y, z: body.z };
+  m.s += flightSpeed(m.r, m.s, VUELO_RUTA) * dt;
   const q = along(m.r, m.s);
-  rug.group.visible = true;
-  rug.group.position.set(q.x, q.y, q.z);
-  if (!Number.isNaN(q.yaw)) rug.group.rotation.y = q.yaw;
-  body = { ...body, x: q.x, y: q.y + 0.08, z: q.z };
-  avatar.pose("lotus");
-  avatar.update(dt);
+  body = { ...body, x: q.x, y: q.y, z: q.z, motion: "gravedad" };
+  const h = Math.hypot(q.x - before.x, q.z - before.z);
+  if (h > 1e-3) walk.facing = Math.atan2(-(q.x - before.x), -(q.z - before.z));
+  m.climb = Math.atan2(q.y - before.y, Math.max(h, 1e-3));
+  walk.stride += h;
   if (!q.done) return;
-  rug.group.visible = false;
   const e = m.r.points[m.r.points.length - 1]!;
   body = placeAt(worldAt(e.x, e.z, e.y), e.x, e.y + 0.05, e.z) ?? body;
   mode = { kind: "libre" };
@@ -746,72 +752,9 @@ function frameCarpet(dt: number, m: Extract<Mode, { kind: "alfombra" }>): void {
   m.then();
 }
 
-// The stations as sanctuary 1's (ui/carpet-stations.ts, adapters/three/carpet-stations.ts; Berón 2026-11-26: «las
-// estaciones de alfombras… reutiliza el código de S1»): the pad with its two floating carpets and the orrery; on it the
-// orange button «Volar» (Y). Two kinds (Berón 2026-11-28): a FLOOR's carpets go to the other stations of its building
-// (the same map window as sanctuary 1); the gates', the feet's, the crowns' and the Starship's are «entre edificios»:
-// they open Áreas of the hall, with its filters, and fly straight to wherever is chosen (its route planned then, one
-// flight a trip: sanctuary 1's carpetRoute, a few ms).
-const s1Stations = new Set(L.hollow.s1.carpets.map((c) => c.id));
-const carpetsView = new CarpetStationsView(inside, L.hollow.stations, { pads: (st) => !s1Stations.has(st.id) });
-const carpets = new CarpetStations(root, {
-  vehicle: "entrenamiento",
-  stations: L.hollow.stations,
-  node: (s) => ({ label: stationName(s.id), desc: L.areas.find((a) => a.id === s.area)?.desc ?? "Estación de alfombras", category: s.building }),
-  destinations: (from) => L.hollow.stations.filter((s) => s.id !== from.id && s.tower === from.tower),
-  teleport: (to) => {
-    fade();
-    body = placeAt(worldAt(to.x, to.z, to.y), to.x, to.y + 0.05, to.z) ?? body;
-    yaw = Math.atan2(to.out.x, to.out.z);
-    mode = { kind: "libre" };
-    say(`En ${stationName(to.id)}`);
-  },
-  fly: (from, to) => {
-    const st = stationById.get(from.id);
-    const dest = stationById.get(to.id);
-    if (!st || !dest) return;
-    flyCarpet(st.id, dest.id, () => say(`En ${stationName(dest.id)}`));
-  },
-});
-/** The «entre edificios» station she stands on (or whose window is open). */
-let hallStation: (typeof L.hollow.stations)[number] | undefined;
-/** Áreas of the hall (the areas inside the mountain, with Áreas' own filters by building and floor). */
-function hallMap(): AreaMap | undefined {
-  const all = areaMap();
-  if (!all) return undefined;
-  return { ...all, nodes: all.nodes.filter((n) => inHall(n.centre.x, n.centre.z) && n.id !== hallStation?.area) };
-}
-const hallCarpets = new AreasWindow(root, {
-  kind: { title: "Alfombras", window: "alfombras", bodyClass: "in-carpets", className: "carpets-window" },
-  here: () => "entrenamiento",
-  map: () => hallMap(),
-  row: (n) => ({ action: "Volar", actionLabel: `Volar a ${n.label}` }),
-  travel: { get: () => carpetTravel.get(hallStation?.id ?? ""), set: (v) => hallStation && carpetTravel.set(hallStation.id, v), heading: "Desde esta estación", help: "Ajuste propio de esta estación de alfombras: cada una guarda el suyo." },
-  go: (n) => flyToArea(n.goal, n.label),
-});
-/** From an «entre edificios» station, straight to an area of the hall: one flight to its station, then on foot. */
-function flyToArea(point: string, label: string): void {
-  const st = hallStation;
-  if (!st) return;
-  if (carpetTravel.get(st.id) === "teletransporte") {
-    fade();
-    mode = { kind: "libre" };
-    if (placeAtPoint(point)) say(`En ${label}`);
-    return;
-  }
-  const pts = shortestWay(L.graph, st.point, point);
-  if (!pts) return say("Las alfombras no llegan allí");
-  mode = { kind: "ruta", pts, i: 0, label, still: 0, then: () => say(`En ${label}`) };
-}
-/** On a station's pad, free: its «Volar» on the orange button. */
+/** No carpet stations in the hall (D42): only the gates' «Entrar» and «Salir» on the orange button. */
 function offerCarpets(): boolean {
-  const at = mode.kind === "libre" && !duel.visible ? carpets.at(body.x, body.y, body.z) : undefined;
-  const st = at && stationById.get(at.id);
-  if (st || !carpets.window.visible) carpets.station = st;
-  if (st || !hallCarpets.visible) hallStation = st?.reach === "santuario" ? st : undefined;
-  if (!st) return offerGate();
-  RootMenu.interact(st.reach === "santuario" ? carpets.button(st, () => ((hallStation = st), hallCarpets.open())) : carpets.button(st));
-  return true;
+  return offerGate();
 }
 
 /**
@@ -1837,8 +1780,13 @@ for (const id of superados) grimorio.aprender(encargadoById(id)!.hechizo.id);
 // Her needs as they were (a game saved before they were kept starts with a new game's).
 if (session.resume) domenica.restore((session.resume.state as AerialState).member);
 if (session.resume) abeja.restore(session.resume.state as AerialState);
-// D1: each walks to her post of today (the posts rotate every day: application/rotacion.ts).
-const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDelDia(t.id, dia())!.shift);
+// D1: each goes to her post of today (the posts rotate every day: application/rotacion.ts); D45: to train, and in a
+// block with no shift, to the area the rotation gives her that hour; D46: she eats at her seat of the restaurant.
+const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDelDia(t.id, dia())!.shift, {
+  areaOf: (t, h) => areaDe(t.id, h, dia()),
+  areaSpot: (id, a) => sitioEnArea(L, id, a),
+  comedorSpot: (id) => sitioEnComedor(L, id),
+});
 scene.add(crowd.root);
 // D7: the class of elementals over the sea, 16–18 (s3-clase.ts): the maestros and the people of the day teach the newcomers.
 const clase = new S3Clase(outside, fueraPlan.clase, {
@@ -1928,13 +1876,13 @@ function frameRoute(dt: number, m: Extract<Mode, { kind: "ruta" }>): void {
     });
     return;
   }
-  // At a carpet pad whose next point is another pad: one flight, straight to the last pad of the run (never hops
-  // seen one by one: Berón 2026-11-28, «llevan a cualquier edificio directamente»).
-  if (next && target.carpet && next.carpet) {
+  // At a place one flies from whose next point is another (D42, T51: no carpets): one flight, to the last of the run,
+  // round the spheres and through their doors.
+  if (next && target.fly && next.fly) {
     let j = m.i + 1;
-    while (m.pts[j + 1]?.carpet) j++;
+    while (m.pts[j + 1]?.fly) j++;
     const rest = { ...m, i: j + 1, still: 0 };
-    flyCarpet(target.carpet, m.pts[j]!.carpet!, () => {
+    flyBetween(target, m.pts[j]!, entradaName(m.pts[j]!.id), () => {
       if (rest.i < rest.pts.length) mode = rest;
       else rest.then?.();
     });
@@ -2027,6 +1975,7 @@ function frameFree(dt: number): void {
 /** A frame in the air (T48, aerial-sanctuary/domain/vuelo-libre.ts); landing, straight down until she touches. */
 function frameFly(dt: number): void {
   const mv = walker.move();
+  const was = vuelo.at;
   // T54 (D49): touching the floor or the water lands her only when landing («Volar» cancelled; T56, D51: no ZR).
   const r = vuelo.step(dt, { forward: aterrizando ? 0 : mv.forward, right: aterrizando ? 0 : mv.right, yaw, up: flyUp && !aterrizando, down: flyDown || aterrizando, fast: pad.isOn("B"), posar: aterrizando });
   if (r.walk) {
@@ -2037,9 +1986,21 @@ function frameFly(dt: number): void {
     say(`${body.motion === "agua" ? "Al agua: nadas" : "Te posas"}${grimorio.vuela ? "; «Volar» sigue activo (A te sube)" : ""}`, 2);
     return;
   }
+  // D43 (T51): the floors' spheres are glass; she flies in and out only by their doors (domain/vuelo-esferas.ts).
+  if (place === "dentro" && cristal(was, r.at, esferasVuelo)) {
+    vuelo.at = was;
+    vuelo.v = { x: 0, y: 0, z: 0 };
+    body = { x: was.x, y: was.y, z: was.z, motion: "gravedad", area: body.area };
+    if (clock - glassSaid > 4) {
+      glassSaid = clock;
+      say("Es el cristal de la esfera: se entra y se sale por su puerta, la que mira al centro", 3);
+    }
+    return;
+  }
   body = { x: r.at.x, y: r.at.y, z: r.at.z, motion: "gravedad", area: body.area };
   walk.facing = vuelo.facing;
 }
+let glassSaid = -Infinity;
 
 function frameBirds(dt: number): void {
   // Inside the mountain the sky's birds are not drawn: nothing to move (the phone's frame).
@@ -2185,7 +2146,7 @@ function updateCamera(dt: number): void {
     avatar.update(dt);
     return;
   }
-  if (mode.kind === "vuelo" || mode.kind === "mano" || mode.kind === "alfombra" || (mode.kind === "reto" && (heli.group.visible || rug.group.visible))) {
+  if (mode.kind === "vuelo" || mode.kind === "mano" || (mode.kind === "reto" && (heli.group.visible || rug.group.visible))) {
     // A chase view of the craft; the camera stick turns round it (reglas.md §3.8: the camera is never stuck).
     const isRug = rug.group.visible;
     const craft = isRug ? rug.group : heli.group;
@@ -2219,8 +2180,8 @@ function updateCamera(dt: number): void {
   // Flying (T48) she swims through the air (CubeFigure.fly), laid along her way, arms ahead in x6 and x9; still, she
   // floats upright.
   const v = vuelo.v;
-  const flying = free && vuelo.flying ? { climb: Math.atan2(v.y, Math.hypot(v.x, v.z)), superhero: vuelo.gear >= 6 } : undefined;
-  poseOnFoot(avatar, walk, { body, moving: flying ? Math.hypot(v.x, v.y, v.z) > 0.8 : moving, sprinting, lotus: settingsPanel.visible, clock, flying }, dt);
+  const flying = free && vuelo.flying ? { climb: Math.atan2(v.y, Math.hypot(v.x, v.z)), superhero: vuelo.gear >= 6 } : mode.kind === "volando" ? { climb: mode.climb, superhero: true } : undefined;
+  poseOnFoot(avatar, walk, { body, moving: flying ? mode.kind === "volando" || Math.hypot(v.x, v.y, v.z) > 0.8 : moving, sprinting, lotus: settingsPanel.visible, clock, flying }, dt);
 }
 
 /** The fixed eye of the open post's stage (inside the hypobaric chamber), if it has one. */
@@ -2252,7 +2213,7 @@ function lightHollow(): void {
 }
 
 function updateBar(): void {
-  const busy = mode.kind === "ruta" || mode.kind === "ascensor" || mode.kind === "vuelo" || mode.kind === "alfombra" || mode.kind === "acto";
+  const busy = mode.kind === "ruta" || mode.kind === "ascensor" || mode.kind === "vuelo" || mode.kind === "volando" || mode.kind === "acto";
   bar.classList.toggle("hidden", !busy);
   document.body.classList.toggle("in-journey", busy);
   if (!busy) return;
@@ -2274,13 +2235,13 @@ function updateBar(): void {
     const far = Math.hypot(last.x - body.x, last.z - body.z);
     text = `<b>${leg.craft === "helicoptero" ? "Helicóptero" : "Alfombra"} a ${esc(islandById.get(leg.to as IslandId)!.name)}</b><small>${ph === "despegue" ? "Despegando" : ph === "aterrizaje" ? "Aterrizando" : "En vuelo"} · ${far < 1000 ? `${Math.round(far)} m` : `${(Math.round(far / 100) / 10).toLocaleString("es-ES")} km`} · ${duration(left)}</small>`;
   }
-  else if (mode.kind === "alfombra") {
+  else if (mode.kind === "volando") {
     const left = Math.max(0, mode.r.length - mode.s);
-    text = `<b>Alfombra a ${esc(mode.label)}</b><small>En vuelo · ${Math.round(left)} m</small>`;
+    text = `<b>Volando a ${esc(mode.label)}</b><small>En vuelo · ${Math.round(left)} m</small>`;
   } else if (mode.kind === "acto") text = `<b>${esc(mode.label)}</b><small>${Math.ceil(mode.seconds - mode.t)} s</small>`;
   if (barText.innerHTML !== text) barText.innerHTML = text;
   // Mid-air or in a moving cab there is nothing to stop: it lands or arrives first.
-  barStop.hidden = mode.kind === "vuelo" || mode.kind === "alfombra" || (mode.kind === "ascensor" && !mode.calling);
+  barStop.hidden = mode.kind === "vuelo" || mode.kind === "volando" || (mode.kind === "ascensor" && !mode.calling);
 }
 
 /** Test hook (dev builds or `?prueba`): the last frame's draw calls and triangles, and the game's clock (its steps, s), for tools/experiencia. */
@@ -2315,7 +2276,7 @@ function frame(now: number): void {
   else if (m.kind === "ascensor") frameLift(dt, m);
   else if (m.kind === "vuelo") frameFlight(dt, m);
   else if (m.kind === "mano") frameHand(dt, m);
-  else if (m.kind === "alfombra") frameCarpet(dt, m);
+  else if (m.kind === "volando") frameVolando(dt, m);
   else if (m.kind === "acto") frameActo(dt, m);
   else if (m.kind === "duelo") frameDuelo(dt, m);
   else if (m.kind === "reto") {
@@ -2330,7 +2291,7 @@ function frame(now: number): void {
       endPost = undefined;
       e();
     }
-  } else if (!duel.visible && !nav.visible && !settingsPanel.visible && !taskBoard.visible && !areasWindow.visible && !carpets.window.visible && !hallCarpets.visible) frameFree(dt);
+  } else if (!duel.visible && !nav.visible && !settingsPanel.visible && !taskBoard.visible && !areasWindow.visible) frameFree(dt);
   if (mode.kind === "vuelo" || mode.kind === "mano") avatar.pose("lotus");
   grimorio.frame(dt, body);
   tallaRig.scale.setScalar(grimorio.talla);
@@ -2341,6 +2302,7 @@ function frame(now: number): void {
   if (caption.textContent !== cap) caption.textContent = cap;
   frameBirds(dt);
   lightHollow();
+  if (place === "dentro") centro.update(dt);
   guideMission(dt);
   biome.update(dt, days, hour(), body, clock, camera, yaw);
   clase.update(dt, hour(), dia(), body);
@@ -2351,7 +2313,6 @@ function frame(now: number): void {
   updateBar();
   near = nearestMachine();
   renderCard();
-  carpetsView.update(dt, clock, body.x, body.y, body.z);
   if (!biome.offer() && !abeja.offer() && !offerMicro() && !offerCarpets()) machinePanel.tick();
   const isl = island();
   sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
@@ -2409,7 +2370,6 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   tasks,
   taskBoard,
   areasWindow,
-  carpets,
   nav,
   islandChoices,
   get body() {
@@ -2446,6 +2406,8 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   sims,
   crowd,
   handPad,
+  /** T50: the galactic centre (its clock `t`, its pace `ritmo`). */
+  centro,
   get hour() {
     return hour();
   },
@@ -2589,11 +2551,10 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
     if (b) body = b;
     return !!b;
   },
-  /** Which place is drawn («fuera», «dentro»), the hall's carpets window and a gate passed (as its orange button). */
+  /** Which place is drawn («fuera», «dentro») and a gate passed (as its orange button). */
   get place() {
     return place;
   },
-  hallCarpets,
   passGate,
   /** Test hook: her needs (saved with the game). */
   domenica,

@@ -914,10 +914,11 @@ export type TowersLayout = Pick<S1Layout, "k" | "world" | "instances" | "areas" 
  * cual» into its mountain this way (Berón 2026-11-28; docs/design/montana-hueca.md), with its own sky way under the
  * hall's roof.
  */
-export function buildTowers(towers: readonly TowerSpec[], k = 1, o: Overrides = OVERRIDES, opts: { readonly woodGrid?: number; readonly sky?: number; readonly trunkTo?: (x: number, z: number) => number; readonly placer?: FloorPlacer; readonly roof?: (x: number, z: number) => number } = {}): TowersLayout {
+export function buildTowers(towers: readonly TowerSpec[], k = 1, o: Overrides = OVERRIDES, opts: { readonly woodGrid?: number; readonly sky?: number; readonly trunkTo?: (x: number, z: number) => number; readonly placer?: FloorPlacer; readonly roof?: (x: number, z: number) => number; readonly carpets?: boolean } = {}): TowersLayout {
   const b: Built = { o, grid: opts.woodGrid ?? FRAME.grid, floors: [], waters: [], solids: [], walls: [], instances: [], areas: [], towers: [] };
   for (const t of towers) buildTower(b, t, k, opts.trunkTo, opts.placer);
-  const carpets = stationsOf(b, opts.sky, opts.roof);
+  // Sanctuary 3's hall has none (D42, T51: «como aquí todos saben volar no hacen falta»).
+  const carpets = opts.carpets === false ? [] : stationsOf(b, opts.sky, opts.roof);
   return { k, world: { floors: b.floors, waters: b.waters, solids: b.solids }, instances: b.instances, areas: b.areas, towers: b.towers, walls: b.walls, carpets };
 }
 

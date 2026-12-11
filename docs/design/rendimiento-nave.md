@@ -23,7 +23,7 @@ los siete árboles colosales vistos de lejos quepan en 550 000 triángulos (hoy 
 | isla | estación de alfombras de la isla | al norte, por la isla |
 | muelle-sur | muelle de la compuerta sur | al norte: toda la nave, los siete árboles |
 | arbol | en el lago al pie del árbol de Ciencias | arriba, a su copa |
-| piso-muro | estación del piso 1 de Campos (muro este, 12 m) | al centro: la peor vista |
+| piso-esfera | rellano del piso 1 de Campos (en su esfera, al este, 84 m; antes «piso-muro») | al centro: la peor vista |
 
 En la nube Chromium dibuja con SwiftShader (por software, ~2 fps): sus fps y tiempos solo se comparan consigo mismos y
 varían mucho con la carga de la máquina (otros agentes en paralelo). Las llamadas, los triángulos y los programas son
@@ -243,6 +243,56 @@ antes → después:
 
 La peor vista queda igual en llamadas (dentro del presupuesto de 400) y mejor en triángulos y en GPU. `buildLayout`
 tarda ~1,3× lo de antes (el anillo de sólidos de la pared y los tramos de `floorWay` que miran las cosas).
+
+## T51 (2026-12-11): sin alfombras, los pisos en esferas de cristal (D42, D43)
+
+Fuera las estaciones de alfombras (cada una con su andén, sus dos alfombras y su planetario) y las repisas de la pared;
+entran las 20 esferas de los pisos ([montana-hueca.md](montana-hueca.md) «Los pisos en esferas»): tres llamadas para
+todas (cáscaras de 40 × 24 sin el hueco de la puerta, aros de las puertas, suelos y bordes de cristal), ~67 000
+triángulos, transparentes. Para andar, ~2 300 cajas del borde de cristal y ~1 070 tiras del suelo de cristal (escala 1,5);
+`buildLayout` tarda lo mismo (~1,7 s en `node`, sin los carriles de las alfombras). Cada vuelo planeado, ~0,1 ms.
+
+Medido con `tools/rendimiento-nave.mjs` (SwiftShader, pixelRatio 2; con un recorrido PX corriendo a la vez: los ms no
+se comparan), T46 → T51:
+
+| Vista | Llamadas | Triángulos |
+| --- | --- | --- |
+| centro | 246 → 209 | 334 k → 380 k |
+| borde-tunel | 278 → 265 | 419 k → 455 k |
+| arbol | 32 → 32 | 141 k → 197 k (las esferas detrás de su cedro) |
+| piso-muro → piso-esfera (el rellano del piso 1 de los Campos, mirando al centro) | 106 → 112 | 400 k → 427 k |
+| **la peor vista** | **278 → 265** | **419 k → 455 k** |
+
+Menos llamadas (las estaciones eran varias cada una) y ~36 000 triángulos más en la peor vista: dentro del presupuesto
+de 400 llamadas.
+
+**Con T50 y T52 fusionados** (el centro galáctico, los cedros de la pared, las esferas-piso y sin alfombras ni raíces a
+flote), la misma herramienta, el 2026-12-11: centro 211 llamadas y 351 k triángulos; borde-tunel **286** y **475 k** (la
+peor vista; T50 solo, con las estaciones, 313 y 461 k); arbol 25 y 62 k; piso-esfera 140 y 447 k. Dentro del presupuesto.
+
+## T50 (2026-12-10): el centro galáctico (D43)
+
+Los murales de la pared (una malla con un atlas de 3072 × 1536 dibujado al cargar, ~10 000 triángulos y sus órbitas de
+hilo) pasan a Sagitario A\* en el centro y el sistema solar en esferas con estatuas ([montana-hueca.md](montana-hueca.md)
+«El centro galáctico»): el agujero negro, 3 llamadas (sombra, anillo y disco, sin texturas); cada esfera, sus estatuas en
+una geometría (vertex colors, un sombreador propio que las ilumina desde el Sol) y su vidrio de luz sumada (sin ordenar);
+Saturno, sus anillos; el brillo del Sol; los hilos de las órbitas y el camino del Sol; los nombres (sprites de 512 × 128).
+Las ~200 estatuas, ~1 300 bloques: unos 50 000 triángulos.
+
+Medido con `tools/rendimiento-nave.mjs` (SwiftShader, pixelRatio 2; nueva parte `centro` en `--partes`), T46 → T50, y lo
+que cuesta el centro en cada vista (escondiéndolo):
+
+| Vista | Llamadas | Triángulos | el centro: llamadas | el centro: triángulos |
+| --- | --- | --- | --- | --- |
+| centro | 246 → 251 | 334 k → 326 k | 6 | 2 k |
+| borde-tunel | 278 → 313 | 419 k → 461 k | 29 | 41 k |
+| arbol | 32 → 35 | 141 k → 131 k | 4 | 0 |
+| piso-muro | 106 → 141 | 400 k → 441 k | 36 | 51 k |
+| **la peor vista** | **278 → 313** | **419 k → 461 k** | **36** | **51 k** |
+
+Dentro del presupuesto (400 llamadas, 1 M de triángulos). El tiempo de GPU del centro, en el ruido de SwiftShader con la
+máquina cargada (±100 ms entre pasadas); su CPU, la de 9 cuerpos por fotograma (despreciable). La carga deja de dibujar el
+atlas de los murales.
 
 ## T52 (2026-12-11): los cedros nacen de la pared (D44)
 

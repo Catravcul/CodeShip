@@ -89,7 +89,7 @@ export const JORNADA_ABEJA: readonly TramoAbeja[] = [
   { desde: 12, que: "puesto", label: "en su forma humana, en un puesto del entrenamiento" },
   { desde: 14, que: "cargar", label: "lleva cargas entre la raíz de su cedro y las bocas de los túneles" },
   { desde: 15, que: "puesto", label: "en su forma humana, en un puesto del entrenamiento" },
-  { desde: 16, que: "clase", label: "en su forma humana, en el aula del campus (el piso de clase)" },
+  { desde: 16, que: "clase", label: "en su forma humana, en el área que le da la rotación (el aula, la sala de yoga, el gimnasio o la calistenia)" },
   { desde: 18, que: "descansar", label: "descansa agarrada a la raíz de su cedro de la pared, cabeza arriba" },
   { desde: 19, que: "comer", label: "cena agarrada a la raíz de su cedro de la pared: la mielada de la corteza" },
   { desde: 20, que: "vigilar", label: "vigila la nave de noche: vuela en círculos bajo el techo" },
@@ -114,7 +114,7 @@ export const SITIO_ABEJA: Readonly<Record<TareaAbeja, { readonly donde: DondeAbe
   vigilar: { donde: "aire", fuente: "Winston 1987: las guardianas vigilan y vuelan ante la entrada" },
   cargar: { donde: "aire", fuente: "Winston 1987: llevan néctar, polen y agua volando" },
   puesto: { donde: "piso", fuente: "ficción, D34 (Berón 2026-12-09): «puede transformarse en su forma humana pequeña y entrar en las clases y demás pisos»; D1: los puestos rotan" },
-  clase: { donde: "piso", fuente: "ficción, D34: entra en las clases; el piso de clase es el aula del campus (T43, application/sitio-aula.ts)" },
+  clase: { donde: "piso", fuente: "ficción, D34: entra en las clases; D45 (T53): cada hora, el área que le da la rotación (el aula del campus, la sala de yoga, el gimnasio o la calistenia: application/rotacion.ts)" },
 };
 
 /** Her form at each task: in the floors, human and small (D34); elsewhere, a bee at her size. */

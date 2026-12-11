@@ -45,27 +45,31 @@ tarima de la isla; se supone que ya tenemos un piso de clase»). La escuela de T
 esterilla, carga, mesa, taburete y pizarra) se fue con la tarima del centro. **Sus clases, en el piso de clase**: el
 aula del campus (`CAMPUS_IN_S1.aulas`, el aula de la cima de Ciencias, la del santuario 1, nacida del muro oeste a 30 m;
 `application/sitio-aula.ts`): como en su puesto, vuelan a la estación de la cima, se encogen a la talla humana con su
-hechizo y entran andando por los caminos del piso hasta un sitio libre del aula, mirando a la pizarra. **Lo demás de su
-jornada, en su rama** (a su tamaño): comen sentados en ella, entrenan y hacen el yoga de pie en ella. Ya no enseñan a la abeja
-(D34, T44: nace sabiéndolo todo; antes, junto a su tronco, `MaestrosPlan.abeja`). Pendiente de Berón: si quiere
-también el yoga, las comidas o el entrenamiento en pisos (la sala de yoga, el restaurante, el gimnasio).
+hechizo y entran por los caminos del piso hasta un sitio libre del aula, mirando a la pizarra. Ya no enseñan a la abeja
+(D34, T44: nace sabiéndolo todo; antes, junto a su tronco, `MaestrosPlan.abeja`).
+
+**Las construcciones humanas y la rotación (T53).** D46 (Berón 2026-12-10: «se supone que usan las mismas construcciones
+humanas; de hecho suelen pasar mayoritariamente en su forma humana»): **comen, entrenan, hacen el yoga y dan clase en los
+pisos humanos de la nave, a talla humana**, no en las ramas: el comedor (el anillo del Restaurante), la sala de yoga (el
+piso «Salas» de Entrenamiento), el gimnasio, la calistenia y el aula ([santuario3-puestos.md](santuario3-puestos.md) «La
+rotación de las áreas»). En las ramas solo duermen y descansan. D45 («en lugar de ser horas estáticas para todo el mundo
+se pueden juntar a la rotación de tareas, de modo que nunca se llenarían»): el yoga, el entreno y la clase ya no son a la
+vez para todos: cada hora de área (y cada bloque de tareas sin turno) cada uno va al área que le da la rotación, con su
+grupo. D47: a sus puestos y áreas van a la carrera (vuelan a toda velocidad y, a talla humana, corren a 58,5 m/s).
 
 | Hora | Qué | Dónde y cómo |
 | --- | --- | --- |
 | 22–6 | dormir | acurrucado en su rama de un cedro (`branchPerchOf`); las sociales (abeja, abejorro, avispón, hormiga), dentro de un nido colgado bajo una horquilla (`nestSites`), dibujado de cera, papel o agujas |
-| 6 | desayuno | sentado en su rama, las piernas colgando (tarea `sentado-comer`) |
-| 7 y 18 | yoga | de pie en su rama, todos a la vez (la misma serie: cuello, hombros, Tadasana, Vrksasana, Virabhadrasana I, Balasana), con el **guía del día** (por turnos) |
-| 8 y 14 | entrenar | en su rama: se agacha (`coger`) 20 s y hace el guerrero 22 s (el entrenamiento de la jornada de los miembros) |
-| 9–11, 12–14 y 15–16 | puesto | vuela a la entrada del piso del entrenamiento, se encoge a talla humana con su hechizo y dirige su puesto en su sala; sin turno en ese bloque, prepara lecciones en el aula |
-| 11 | comida | sentado en su rama |
-| 16–18 | clase | **en el aula del campus (el piso de clase), a talla humana**, prepara las lecciones del pulpo, con la abeja hechicera en su forma humana pequeña (un día les enseña un hechizo y otro es alumna: T44); **si hoy le toca (D7), sale a enseñar su elemental a los recién llegados sobre el mar** ([santuario3-iniciacion.md](santuario3-iniciacion.md) «La clase de elementales») |
-| 19 | cena | sentado en su rama |
+| 6, 11 y 19 | desayuno, comida, cena | **en el comedor**, a talla humana, cada uno en su sitio junto a una mesa (tarea `sentado-comer`; `sitioEnComedor`); sin comedor, en su rama |
+| 7–9, 14 y 18 | área | **en el área que le da la rotación** (`areaDe`), a talla humana: en la sala de yoga la serie (cuello, hombros, Tadasana, Vrksasana, Virabhadrasana I, Balasana; quien tiene el primer sitio, en la tarima, la guía), en el gimnasio y la calistenia se agacha (`coger`) y hace el guerrero, en el aula prepara las lecciones del pulpo y enseña o aprende hechizos (D1) |
+| 9–11, 12–14 y 15–16 | puesto | vuela a la entrada del piso del entrenamiento, se encoge a talla humana con su hechizo y dirige su puesto en su sala; sin turno en ese bloque, a su área de la rotación |
+| 16–18 | clase | **si hoy le toca (D7), sale a enseñar su elemental a los recién llegados sobre el mar** ([santuario3-iniciacion.md](santuario3-iniciacion.md) «La clase de elementales»); si no, cada hora su área de la rotación (el aula una de ellas, con la abeja hechicera si le toca la misma) |
 | 20–21:30 | libre | **fuera de la montaña, en su forma de insecto** (D7): vuela alrededor de la montaña, la explora a pie o juega con sus animales (abajo) |
 | 21:30 | descanso | vuelve, y sentado en su rama con las piernas colgando |
 
 **Se mueven de verdad** (`application/maestros.ts`): a su tamaño, de un sitio a otro vuelan en arco (sin escuela no
-andan: antes andaban por ella a la velocidad de su zancada); a talla humana, dentro de un piso (su puesto, el aula),
-andan por sus caminos (T23).
+andan: antes andaban por ella a la velocidad de su zancada); a un piso, a toda velocidad (D47); a talla humana, dentro de
+un piso, corren por sus caminos (T23) a la velocidad más alta del juego (`domain/carrera.ts`).
 
 ## Fuera de la montaña son insectos (D7, T26)
 
@@ -95,8 +99,8 @@ larvas del lago se quitaron (inventario §11): el tablón del criadero cuenta a 
 ## La escuela (retirada con D34, T43)
 
 Era una tarima al norte del posadero de la abeja, en el centro de la nave, con una calle por maestro a la medida humana
-escalada a su estatura (esterilla, patio con su pesa rusa, mesa, taburete y pizarra). Ahora: sus clases en el aula del
-campus a talla humana, lo demás en sus ramas (arriba). Captura: `s3b-maestros-aula-movil.png` (PX-51).
+escalada a su estatura (esterilla, patio con su pesa rusa, mesa, taburete y pizarra). Ahora (T53): todo lo de su jornada en los pisos humanos a
+talla humana, salvo dormir y descansar (arriba). Captura: `s3b-maestros-aula-movil.png` (PX-51).
 
 ## Dibujo y rendimiento (`adapters/three/s3-maestros.ts`)
 
@@ -127,9 +131,11 @@ Fuera, con los 17 en su tiempo libre alrededor de la montaña: 94 llamadas miran
 
 ## Pruebas
 
-`application/maestros.test.ts` (materias y lecciones, sin escuela, perchas y nidos, la jornada en sus ramas, el yoga
-sincronizado, a su tamaño siempre volando, el aula a talla humana),
-`application/sitio-aula.test.ts` (un sitio libre para cada uno en el aula y su camino sin atravesar nada),
+`application/maestros.test.ts` (materias y lecciones, sin escuela, perchas y nidos, duermen en sus ramas, comen en el
+comedor, cada uno en su área de la rotación, el yoga sincronizado con su guía en la tarima, a su tamaño siempre volando,
+a talla humana corriendo sin pasar de la carrera), `application/areas-aforo.test.ts` (ningún área ni el comedor pasan de
+su aforo en ninguna hora de ningún día), `application/sitio-aula.test.ts` (un sitio libre para cada uno en el aula, los
+huecos de cada área y del comedor, y su camino sin atravesar nada),
 `fauna/data/morfologia/insecto-humano.test.ts` (las tareas nuevas, la Vrksasana, la cola recta, la velocidad), inventario
 §10b; recorrido PX-51.
 

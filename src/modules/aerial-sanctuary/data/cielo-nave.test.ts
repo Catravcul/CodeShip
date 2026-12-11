@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HOLLOW, NAVE } from "./montana";
-import { muralDiscs, muralPoint } from "./muros-nave";
+import { sistemaSolarEn } from "./centro-galactico";
 import { DOME, GALAXY_ON_SKY, MILKY, SGR_A, SKY, domePoint, galaxyDome, milkyWay } from "./cielo-nave";
 import { sphereDir, spherePoint } from "./esfera";
 
@@ -35,7 +35,7 @@ describe("Toda la nave es el espacio: un solo cielo del pie de los muros al vér
     expect(DOME.thetaMaxDeg).toBeLessThanOrEqual(90);
   });
 
-  it("D31: la Vía Láctea, un mapa centrado en Sagitario A* en el vértice; el sitio del Sol hacia la cara norte; ningún mural en el techo", () => {
+  it("D31: la Vía Láctea, un mapa centrado en Sagitario A* en el vértice; el sitio del Sol hacia la cara norte; el sistema solar, lejos del techo (D43)", () => {
     const m = milkyWay();
     expect(len(galaxyDome(m.sgrA))).toBeLessThan(1e-9);
     expect(SGR_A).toMatchObject({ x: HOLLOW.x, y: NAVE.apexY, z: HOLLOW.z });
@@ -50,8 +50,8 @@ describe("Toda la nave es el espacio: un solo cielo del pie de los muros al vér
     // Off the north–south axis, so the bee's cell on the axis does not hide it from the south gates.
     expect(Math.abs(sun.x)).toBeGreaterThan(0.1);
     expect(len(sun) * DOME.thetaMaxDeg).toBeCloseTo((GALAXY_ON_SKY.rimDeg * MILKY.sunLy) / (MILKY.diameterLy / 2), 6);
-    // No mural over the galaxy: the solar system is under the lake (D31).
-    for (const d of muralDiscs()) expect(muralPoint(d, 0, 0).y, d.id).toBeLessThan(NAVE.waistY);
+    // Nothing of the solar system on the sky: it goes round the black hole in the middle (D43, T50), far under the roof.
+    for (const b of sistemaSolarEn(0)) expect(b.centro.y, b.id).toBeLessThan(NAVE.apexY / 2);
     // No mirror: the arms still trail (clockwise seen from under the north galactic pole).
     const a = galaxyDome({ x: 1000, y: 0 });
     const b = galaxyDome({ x: 0, y: 1000 });

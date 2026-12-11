@@ -3,12 +3,13 @@ import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { PUPA_AREA, pupaOfArea, rodeoPanal, suenoEnPanal, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { advanceBee, beeLanded, nextBeeEggIn } from "@modules/aerial-sanctuary/domain/abeja";
 import { HECHIZOS_ABEJA, NIVEL_ABEJA, TALLA_ABEJA_HUMANA, etapaAbeja, troncoDeReposo, vivaAbeja, type AbejaMiembro } from "@modules/aerial-sanctuary/domain/abeja-miembro";
-import { JornadaAbeja, aulaDeAbeja, sitioAbejaEnPuesto, type EstadoAbeja } from "@modules/aerial-sanctuary/application/abeja-jornada";
+import { JornadaAbeja, areaDeAbeja, sitioAbejaEnPuesto, type EstadoAbeja } from "@modules/aerial-sanctuary/application/abeja-jornada";
 import { diaDelReloj } from "@modules/aerial-sanctuary/application/rotacion";
 import type { SitioPuesto } from "@modules/aerial-sanctuary/application/maestros";
 import { sitioDePuesto } from "@modules/aerial-sanctuary/application/sitio-puesto";
 import { STAGED_POSTS, stageFor } from "@modules/aerial-sanctuary/data/stages";
-import { ceilingAt, colossalTrees } from "@modules/aerial-sanctuary/data/montana";
+import { RECINTO_VUELO, burbujas, obstaculosVuelo, ceilingAt, colossalTrees } from "@modules/aerial-sanctuary/data/montana";
+import { burbujaDe, caminoDeVuelo, porche } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { poseEnPosadero, type PosaderoVertical } from "@modules/fauna/domain/posadero";
 import type { Chore } from "@modules/chores/domain/chore";
 import { BeePupaView } from "./adapters/three/s3-bee-pupa";
@@ -91,8 +92,14 @@ export class S3Abeja {
       bocas: L.hollow.gates.map((g) => g.in),
       posts,
       puesto,
-      aula: (n) => aulaDeAbeja(L, n),
+      area: (n, a) => areaDeAbeja(L, n, a),
       rodeo: (a, b) => rodeoPanal(P.panal, a, b, 0.6 * largo),
+      // D43 (T51): in and out of the floors' glass spheres by their doors.
+      vuelo: (a, b) => caminoDeVuelo(a, b, obstaculosVuelo(L), RECINTO_VUELO),
+      salida: (p) => {
+        const q = burbujaDe(burbujas(L), p);
+        return q ? [q.puerta.c, porche(q)] : [];
+      },
     });
     this.vivas = new AbejasVivas();
     hall.add(this.vivas.root);

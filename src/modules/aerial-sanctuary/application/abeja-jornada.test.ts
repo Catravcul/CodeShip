@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "../data/layout";
-import { MAESTROS, FORMA_HUMANA } from "../data/maestros";
-import { encargadosDelDia } from "./rotacion";
+import { FORMA_HUMANA } from "../data/maestros";
 import { stageFor, STAGED_POSTS } from "../data/stages";
 import { sitioDePuesto } from "./sitio-puesto";
-import { libreEnPiso, sitiosEnAula } from "./sitio-aula";
 import { TALLA_ABEJA_HUMANA, puestoDeAbeja } from "../domain/abeja-miembro";
-import { ABEJA_VEL, JornadaAbeja, aulaDeAbeja, lejosDe, sitioAbejaEnPuesto, type EstadoAbeja, type MundoAbeja } from "./abeja-jornada";
+import { AREAS_NAVE, AREAS_ROTACION } from "../data/areas-nave";
+import { INTEGRANTES_NAVE, areaDe, encargadosDelDia, grupoDe, idAbeja } from "./rotacion";
+import { libreEnPiso, sitioEnArea } from "./sitio-aula";
+import { CARRERA } from "../domain/carrera";
+import { ABEJA_VEL, JornadaAbeja, areaDeAbeja, aulaDeAbeja, lejosDe, sitioAbejaEnPuesto, type EstadoAbeja, type MundoAbeja } from "./abeja-jornada";
 import type { SitioPuesto } from "./maestros";
 
 const LARGO = 86;
@@ -32,10 +34,12 @@ const mundo = (extra: Partial<MundoAbeja> = {}): MundoAbeja => ({
   bocas: [{ x: 0, y: 12, z: -600 }],
   posts: [1, 2, 6],
   puesto: (post) => (post === 6 ? { ...sitio(500, 500), fuera: true } : sitio(post === 1 ? -400 : 400, 600)),
-  aula: () => sitio(-600, 0),
+  area: () => sitio(-600, 0),
   ...extra,
 });
 const A = { n: 1, nacido: 0 };
+/** D45: la hora de la tarde (16 o 17) en que a la abeja 1 le toca el aula el día `dia`. */
+const horaDeAula = (dia: number): number => [16.5, 17.5].find((h) => areaDe(idAbeja(1), h, dia) === "aula")!;
 
 /** Pasos de `dt` s desde la hora `h0` hasta `h1` (cada hora del santuario dura `segHora` s). */
 function corre(J: JornadaAbeja, h0: number, h1: number, dia = 0, dt = 0.25, segHora = 60): EstadoAbeja[] {
@@ -47,7 +51,7 @@ function corre(J: JornadaAbeja, h0: number, h1: number, dia = 0, dt = 0.25, segH
 describe("la jornada de la abeja hechicera (D34, T44)", () => {
   it("al cargar una partida, ya está donde le toca: en la clase, en su forma humana, en su sitio del aula", () => {
     const J = new JornadaAbeja(mundo());
-    const s = J.paso(0.1, A, 16.5, 0);
+    const s = J.paso(0.1, A, horaDeAula(0), 0);
     expect(s.forma).toBe("humana");
     expect(s.talla).toBeCloseTo(TALLA_ABEJA_HUMANA.value, 9);
     expect(s.x).toBeCloseTo(-600, 6);
@@ -131,16 +135,33 @@ describe("la jornada de la abeja hechicera (D34, T44)", () => {
 
   it("en el aula: un día enseña un hechizo del 3 (señalando), otro escucha como alumna", () => {
     const J = new JornadaAbeja(mundo());
-    const a = J.paso(0.1, A, 16.5, 0);
+    const a = J.paso(0.1, A, horaDeAula(0), 0);
     J.saltar();
-    const b = J.paso(0.1, A, 16.5, 1);
+    const b = J.paso(0.1, A, horaDeAula(1), 1);
     expect(a.label).toMatch(/enseña/);
     expect(a.tarea).toBe("senalar");
     expect(b.label).toMatch(/alumna/);
   });
 
+  it("D45: de 16 a 18, cada hora el área que le da la rotación con su grupo: el aula una hora, otra área la otra", () => {
+    const J = new JornadaAbeja(mundo());
+    const vistas = [16.5, 17.5].map((h) => {
+      J.saltar();
+      return J.paso(0.1, A, h, 0);
+    });
+    const otra = vistas.find((v) => v.sala === "area")!;
+    expect(otra.forma).toBe("humana");
+    expect(otra.label).toMatch(/le toca por la rotación/);
+    expect(otra.label).toContain(AREAS_NAVE[areaDe(idAbeja(1), [16.5, 17.5][vistas.indexOf(otra)]!, 0)!].nombre);
+    expect(vistas.some((v) => v.sala === "aula")).toBe(true);
+  });
+
+  it("D47: pequeña, entra a la carrera (la velocidad más alta del juego), no andando", () => {
+    expect(ABEJA_VEL.chica.anda).toBe(CARRERA.corre);
+    expect(ABEJA_VEL.chica.vuela).toBe(CARRERA.vuela);
+  });
+
   it("vuela a su velocidad y, si el reloj salta, aparece donde le toca", () => {
-    expect(ABEJA_VEL.vuela).toBeGreaterThan(ABEJA_VEL.chica.vuela);
     const J = new JornadaAbeja(mundo());
     J.colocar(1, { x: 0, y: 60, z: 280, yaw: 0, pitch: -Math.PI / 2 });
     const s = J.paso(0.1, A, 3, 0);
@@ -179,15 +200,18 @@ describe("sus sitios en la nave de verdad (buildLayout)", () => {
     }
   });
 
-  it("en el aula tiene su sitio, aparte de los 17 maestros (cabe: hay sitio para más)", () => {
-    const S = sitiosEnAula(L, MAESTROS.map((m) => m.id));
-    const s = aulaDeAbeja(L, 1)!;
-    expect(s).toBeDefined();
-    expect(s.talla).toBe(T);
-    for (const q of S.values()) expect(Math.hypot(s.spot.x - q.spot.x, s.spot.z - q.spot.z)).toBeGreaterThan(1);
-    expect(enSuelo(s.spot)).toBe(true);
-    const otra = aulaDeAbeja(L, 2)!;
-    expect(Math.hypot(s.spot.x - otra.spot.x, s.spot.z - otra.spot.z)).toBeGreaterThan(1);
+  it("en cada área tiene su sitio, aparte de los de su grupo (D45: el hueco de su orden), a su talla", () => {
+    for (const a of AREAS_ROTACION) {
+      const s = areaDeAbeja(L, 1, a)!;
+      expect(s, a).toBeDefined();
+      expect(s.talla).toBe(T);
+      expect(enSuelo(s.spot), a).toBe(true);
+      for (const id of INTEGRANTES_NAVE) if (id !== idAbeja(1) && grupoDe(id) === grupoDe(idAbeja(1))) {
+        const q = sitioEnArea(L, id, a)!;
+        expect(Math.hypot(s.spot.x - q.spot.x, s.spot.z - q.spot.z), `${a} ${id}`).toBeGreaterThan(1);
+      }
+    }
+    expect(aulaDeAbeja(L, 2)).toBeDefined();
   });
 
   it("delante de cada piso se transforma en el aire, sin meterse en él (su cuerpo de abeja, fuera del piso)", () => {

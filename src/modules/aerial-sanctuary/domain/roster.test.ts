@@ -69,6 +69,24 @@ describe("la jornada de Cold Sanctuary (WorkRoster) y quién da cada reto", () =
     expect(leaveFor({ manana: 11, mediodia: 11 }, 10.95, { kind: "puesto", post: 11 }, near)).toEqual({ kind: "cruce" });
   });
 
+  it("D45: al entrenar, en el área que le da la rotación (cada hora la suya); sin rotación, el gimnasio", () => {
+    const lind = TRAINERS.find((t) => t.id === "linduarda")!.shift;
+    const area = (h: number) => (Math.floor(h) === 8 ? "yoga" : "calistenia");
+    expect(whereAt(lind, 8.5, area)).toEqual({ kind: "area", area: "yoga" });
+    expect(whereAt(lind, 14.5, area)).toEqual({ kind: "area", area: "calistenia" });
+    expect(whereAt(lind, 9.5, area)).toEqual({ kind: "puesto", post: 2 });
+    expect(whereAt(lind, 8.5, () => undefined)).toEqual({ kind: "gimnasio" });
+    // En un bloque de tareas sin turno, también a su área (se junta a la rotación); comiendo o libre, al cruce.
+    expect(whereAt({ mediodia: 1 }, 9.5, area)).toEqual({ kind: "area", area: "calistenia" });
+    expect(whereAt({ mediodia: 1 }, 9.5)).toEqual({ kind: "cruce" });
+    expect(whereAt(lind, 11.5, area)).toEqual({ kind: "cruce" });
+    expect(whereAt(lind, 17, area)).toEqual({ kind: "cruce" });
+    // Sale de su puesto a tiempo hacia su área, y allí se queda; otra área no es la misma.
+    expect(leaveFor(lind, 13.95, { kind: "puesto", post: 4 }, () => 0.1, area)).toEqual({ kind: "area", area: "calistenia" });
+    expect(leaveFor(lind, 14.2, { kind: "area", area: "calistenia" }, () => 0.1, area)).toEqual({ kind: "area", area: "calistenia" });
+    expect(leaveFor(lind, 14.2, { kind: "area", area: "yoga" }, () => 0.1, area)).toEqual({ kind: "area", area: "calistenia" });
+  });
+
   it("la partida empieza a las 9:00; un día de a bordo son 24 horas", () => {
     expect(boardHour(0)).toBe(9);
     expect(clockText(boardHour(0.5 / 24))).toBe("9:30");

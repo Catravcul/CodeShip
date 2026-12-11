@@ -556,21 +556,3 @@ export function wallTree(id: string, k: number, room: WallRoom, lake?: LakeRoot)
   return { id, foot: F, axis: a, depth: D, wood, perches, nests, solids, ...(reposo ? { reposo } : {}) };
 }
 
-/**
- * A ROOT AFLOAT (T52): where a building's tree stood in the lake until D44 its carpet station stays (until D42 takes the
- * carpets out of the hall, T51), on a piece of root at the surface: its landing, no solids, and the root drawn under it.
- * `top`: what the carpets take it for (a column up to the roof: they fly round nothing there).
- */
-export function raizFlotante(at: { readonly id: string; readonly x: number; readonly z: number }, toward: number, top: number): { foot: { x: number; z: number; landing: Rect }; solids: Solid[]; top: number; wood: WoodBlock } {
-  const HP = 5.6;
-  const landing = { x0: at.x - HP, x1: at.x + HP, z0: at.z - HP, z1: at.z + HP };
-  const c = Math.cos(toward);
-  const s = Math.sin(toward);
-  const L = HP + 4;
-  return {
-    foot: { x: at.x, z: at.z, landing },
-    solids: [],
-    top,
-    wood: { kind: "raiz", chain: `raiz-flotante-${at.id}`, a: { x: at.x - c * L, y: -3.1, z: at.z - s * L }, b: { x: at.x + c * L, y: -3.1, z: at.z + s * L }, w: 2 * HP + 1.5, d: 6, turn: 0 },
-  };
-}

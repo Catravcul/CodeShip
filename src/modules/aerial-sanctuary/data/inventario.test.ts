@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
 import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, MARCO, hollowPlan, specialFloorPlan } from "./montana";
 import { CEDRO, CEDRO_PARED, blockCorners } from "./arboles-colosales";
-import { WALL_BLOCKS, WALL_CROWNS } from "./pisos-pared";
+import { ESFERAS_PISO } from "./pisos-esfera";
 import { roomSize } from "./layout";
 import { BIOME_ISLAND, CORE_DEF, MOUNTAIN, gates } from "./bioma-island";
 import { keptClear } from "../domain/mountain";
@@ -10,7 +10,8 @@ import { TOWERS } from "@modules/sanctuary-one/data/site";
 import { CAMPUS_IN_S1, CAMPUS_RETOS } from "./campus";
 import { PUPA_AREA, PUPA_POINT } from "./pupa-abeja";
 import { TARIMA } from "./fixtures";
-import { AULA, sitiosEnAula } from "../application/sitio-aula";
+import { AULA, asientosEnComedor, huecosEnArea, sitiosEnAula } from "../application/sitio-aula";
+import { AREAS_NAVE, AREAS_ROTACION, COMEDOR_NAVE, QUE_EN_AREA } from "./areas-nave";
 import { shortestWay } from "../domain/route";
 import { LAKE_LARVAE, LARVAS_EN_LA_NAVE, naveLake } from "./larvas-lago";
 import { larvaHome } from "../domain/larvas-lago";
@@ -36,7 +37,10 @@ import { RETO_COMPOUNDS } from "./retos-trazos";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { STORY_ROUTE } from "@modules/story/data/ruta";
 import { FLY_GEARS, VUELO } from "../domain/vuelo-libre";
-import { CULTURES, MURAL_FRAME, MURAL_PLANETS, MURAL_SCENES, OLYMPIANS, SUN_MURAL, SUN_STORIES, muralDiscs, orbitPoints } from "./muros-nave";
+import { CULTURES, MURAL_FRAME, MURAL_PLANETS, MURAL_SCENES, OLYMPIANS, SUN_STORIES } from "./muros-nave";
+import { AGUJERO_NEGRO, CUERPOS, LIBRE_DEL_EJE_M, SOL_GALACTICO, ZONA_SISTEMA_SOLAR, alcanceSistema, orbitaAlrededorDelSol, periodo } from "./centro-galactico";
+import { ESTATUAS, SUN_GROUPS, gruposDe } from "./estatuas";
+import { ESFERA } from "./esfera";
 import { CONSTELLATIONS } from "./constelaciones";
 import { SGR_A, SKY, galaxyDome, milkyWay } from "./cielo-nave";
 
@@ -71,11 +75,11 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
       expect(area(`entrenamiento:compuerta-${g.id}:tunel`), g.id).toBeDefined();
       expect(L.blocks.some((q) => q.look === "portal-compuerta" && q.x0 < g.out.x && q.x1 > g.out.x), g.id).toBe(true);
       expect(inHall(g.out.x, g.out.z), g.id).toBe(false);
-      expect(plan.stations.some((s) => s.id === `entrenamiento:compuerta-${g.id}:tunel:alfombras`), g.id).toBe(true);
+      expect(plan.entradas.some((s) => s.id === `entrenamiento:compuerta-${g.id}:tunel` && s.kind === "tunel"), g.id).toBe(true);
     }
   });
 
-  it("§3 La nave: otra escena, una esfera (D36) con el lago en su ecuador, su mitad de abajo de agua transparente (D23), sin isla (D18); toda ella es el espacio: murales redondos como planetas (jeroglíficos, olímpicos, el rollo de Qingming…) que orbitan el Sol del polo de abajo bajo el agua (D31), y arriba la Vía Láctea centrada en Sagitario A*, en el polo de arriba, con las constelaciones", () => {
+  it("§3 La nave: otra escena, una esfera (D36) con el lago en su ecuador, su mitad de abajo de agua transparente (D23), sin isla (D18); toda ella es el espacio: en el centro Sagitario A* (D43) y a su alrededor el Sol y los planetas en esferas de vidrio con las estatuas de sus escenas (jeroglíficos, olímpicos, el rollo de Qingming…; las historias de Jesús en el Sol, D48), que giran y orbitan con los periodos reales comprimidos; arriba, de fondo, la Vía Láctea alrededor del sitio de Sagitario A* con las constelaciones", () => {
     // D36 «¿puedes cambiar el rombo a una esfera?»: as high and as deep as the rhombus' points (1025 m), round the lake's middle.
     expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
     expect(NAVE.apexY).toBe(NAVE.r);
@@ -102,21 +106,26 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(MURAL_PLANETS.find((p) => p.kind === "egipcio")!.scenes.length).toBeGreaterThanOrEqual(12);
     const gods = MURAL_SCENES.flatMap((s) => s.figures).filter((f) => OLYMPIANS.some((o) => o.id === f));
     expect(gods.length).toBe(OLYMPIANS.length);
-    const discs = muralDiscs();
-    const sunDisc = discs.find((d) => d.id === "sol")!;
-    // D31: the solar system under the lake, the Sun at the lower point; the murals share one neutral ground.
-    expect(sunDisc.thetaDeg).toBe(180);
-    for (const d of discs) expect(d.thetaDeg, d.id).toBeGreaterThan(90);
+    // D43 (T50): Sagittarius A* in the sphere's middle, the Sun round it and the planets round the Sun, in glass spheres.
+    expect(AGUJERO_NEGRO.centro).toEqual(ESFERA.centre);
+    expect(AGUJERO_NEGRO.source).toMatch(/Event Horizon Telescope/);
+    expect(CUERPOS.map((c) => c.id)).toEqual(["sol", ...MURAL_PLANETS.map((p) => p.id)]);
+    expect(periodo(SOL_GALACTICO.periodoAños * 365.25)).toBeGreaterThan(periodo(CUERPOS[8]!.añoDias!));
+    expect(CUERPOS.filter((c) => c.diaDias < 0).map((c) => c.id)).toEqual(["venus", "urano"]);
+    // T51's floors outside it: the solar system keeps near the axis.
+    expect(ZONA_SISTEMA_SOLAR.radio + alcanceSistema()).toBeLessThanOrEqual(LIBRE_DEL_EJE_M);
+    // D48: the statues are their murals' scenes; the Sun, the stories of Jesus in groups.
+    for (const s of MURAL_SCENES) for (const f of s.figures) expect(ESTATUAS[f], f).toBeDefined();
+    expect(gruposDe("sol").map((g) => g.id)).toEqual(SUN_STORIES.map((s) => s.id));
+    expect(Object.keys(SUN_GROUPS)).toEqual(["betesda", "samaritano", "zaqueo", "adultera", "sembrador"]);
+    // D31: one neutral stone (the statues' floor); D15: the planets to scale (Mercury small by Jupiter), the Sun out of
+    // the rule; D17: their orbits as threads; the real constellations round Sagittarius A*'s place on the map.
     expect(MURAL_FRAME.hex).toMatch(/^#[0-9a-f]{6}$/);
-    // D15 (2026-12-09): the planets to scale (Mercury small by Jupiter); the Sun out of the rule, half what it was, with
-    // the stories of Jesus in bands; D16–D17: down to the lake and under it, their orbits as threads, and the real
-    // constellations round Sagittarius A*.
-    const rho = (id: string) => discs.find((d) => d.id === id)!.rhoDeg;
-    expect(rho("mercurio") / rho("jupiter")).toBeLessThan(0.25);
-    expect(sunDisc.rhoDeg).toBeCloseTo(SUN_MURAL.beforeDeg / 2, 6);
-    expect(SUN_STORIES.map((s) => s.id)).toEqual(["betesda", "samaritano", "zaqueo", "adultera", "sembrador"]);
+    const r = (id: string) => CUERPOS.find((c) => c.id === id)!.radio;
+    expect(r("mercurio") / r("jupiter")).toBeLessThan(0.25);
+    expect(CUERPOS.find((c) => c.id === "saturno")!.anillos).toBeDefined();
     expect(SUN_STORIES[0]!.title).toMatch(/Cristo/);
-    expect(orbitPoints(discs[1]!.thetaDeg, 8)).toHaveLength(8);
+    expect(orbitaAlrededorDelSol(CUERPOS[1]!, 8)).toHaveLength(8);
     expect(CONSTELLATIONS.map((c) => c.id)).toEqual(expect.arrayContaining(["sagitario", "escorpio", "ofiuco"]));
     const mw = milkyWay();
     expect(mw.sgrA).toMatchObject({ x: 0, y: 0 });
@@ -125,7 +134,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(SKY.fromY).toBe(NAVE.waistY);
   });
 
-  it("§4 Edificios: los del santuario 1 y los dos de entrenamiento, sin árbol-edificio (su raíz a flote con su estación, hasta T51); los árboles colosales, cedros del Líbano de bloques girados que nacen de la pared a igual distancia (D44: un marco), con sus pisos de ramas sin hojas ni flores; sus pisos y su cima nacen de los muros", () => {
+  it("§4 Edificios: los del santuario 1 y los dos de entrenamiento, sin árbol-edificio ni nada en el lago (sin raíz a flote ni estación: D42, T51); los árboles colosales, cedros del Líbano de bloques girados que nacen de la pared a igual distancia (D44: un marco), con sus pisos de ramas sin hojas ni flores; sus pisos y su cima, cada uno en su esfera de cristal alrededor del centro (D43)", () => {
     for (const t of TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
     for (const t of TRAINING_TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
     for (const t of plan.s1.towers) expect(t.column, t.id).toBeDefined();
@@ -141,13 +150,14 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
     expect(trees.reduce((n, g) => n + g.wood.filter((b) => b.kind === "ramilla").length, 0)).toBeGreaterThan(trees.reduce((n, g) => n + g.wood.filter((b) => b.kind === "rama").length, 0) * 0.8);
     expect(plan.s1.towers.some((t) => t.cima)).toBe(true);
-    // No floor of sanctuary 1 lost: every one of them, on a wall.
+    // No floor of sanctuary 1 lost: every one of them, in its glass sphere (D43, T51: no longer on the walls).
     for (const t of TOWERS) {
       const here = plan.s1.towers.find((q) => q.id === t.id)!;
       expect(here.floors.length, t.id).toBe(t.floors.length);
-      expect(WALL_BLOCKS.some((b) => b.tower === t.id), t.id).toBe(true);
-      if (t.cima) expect(WALL_CROWNS.some((b) => b.tower === t.id), t.id).toBe(true);
+      t.floors.forEach((_, i) => expect(plan.esferas.some((e) => e.def.tower === t.id && e.def.piso === i), `${t.id} ${i}`).toBe(true));
+      if (t.cima) expect(plan.esferas.some((e) => e.def.tower === t.id && e.def.cima), t.id).toBe(true);
     }
+    expect(plan.esferas.length).toBe(ESFERAS_PISO.length);
   });
 
   it("§5 Pisos: las salas de entrenamiento en su piso especial lleno, el criadero en el piso de cría del santuario 1 y los servicios del campus en sus pisos", () => {
@@ -172,10 +182,15 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(plan.s1.instances.some((f) => f.name === CENSUS_BOARD && f.area === CRIADERO.area && inHall(f.x, f.z)), "el tablón del censo en el criadero").toBe(true);
   });
 
-  it("§6 Alfombras: estación en el pie de cada edificio y al borde de cada túnel, que vuelan a cualquier edificio (la de la tarima del centro se fue con ella, D34)", () => {
-    for (const g of plan.gates) expect(plan.stations.some((s) => s.id === `entrenamiento:compuerta-${g.id}:tunel:alfombras` && s.reach === "santuario"), g.id).toBe(true);
-    for (const t of plan.s1.towers) expect(plan.stations.some((s) => s.tower === t.id && s.kind === "pie" && s.reach === "santuario"), t.id).toBe(true);
-    expect(plan.stations.filter((s) => s.kind === "piso").length).toBeGreaterThan(20);
+  it("§6 Volar en vez de alfombras (D42): sin estaciones (ni las raíces a flote de T52); de cada rellano de esfera y borde de túnel se vuela a cualquier otro, entrando y saliendo por las puertas", () => {
+    expect(plan.s1.carpets.length).toBe(0);
+    expect(plan.s1.instances.some((i) => i.model === "estacion-alfombras" || i.model === "res-alfombras")).toBe(false);
+    expect(L.graph.points.some((p) => p.carpet)).toBe(false);
+    for (const g of plan.gates) expect(plan.entradas.some((s) => s.id === `entrenamiento:compuerta-${g.id}:tunel` && s.kind === "tunel"), g.id).toBe(true);
+    for (const t of plan.s1.towers) expect(L.areas.some((a) => a.id === `entrenamiento:${t.id}:pie`), t.id).toBe(false);
+    for (const e of plan.esferas) expect(plan.entradas.some((s) => s.esfera === e.def.id && s.kind !== "anillo"), e.def.id).toBe(true);
+    const links = new Set(L.graph.links.map(([a, b]) => `${a}|${b}`));
+    for (const a of plan.entradas) for (const b of plan.entradas) if (a !== b) expect(links.has(`${a.point}|${b.point}`) || links.has(`${b.point}|${a.point}`), `${a.id} → ${b.id}`).toBe(true);
   });
 
   it("§7 La abeja: su panal semitransparente flotando a 90 m en el centro de la nave (D3, D13), con su celda de cría de cara a las compuertas; sin posadero ni tarima debajo (D34): su mirador, el borde del túnel sur", () => {
@@ -193,7 +208,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(plan.pupa.galleryY).toBeCloseTo(GIANT.deckY + TARIMA.rise, 6);
     // Its «Ir»: the lookout at the south tunnel's edge, from its carpet station.
     expect(p.point).toBe(PUPA_POINT);
-    expect(shortestWay(L.graph, "entrenamiento:compuerta-sur:tunel:estacion", PUPA_POINT)).toBeDefined();
+    expect(shortestWay(L.graph, "entrenamiento:compuerta-sur:tunel:borde", PUPA_POINT)).toBeDefined();
   });
 
   it("§7b La abeja nace hechicera de nivel 3 (D34): sabe los hechizos del 3 sin lecciones; en las clases y los pisos, en su forma humana (1,85 m, D41), con su sitio en el aula", () => {
@@ -201,7 +216,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // entrar en las clases y demás pisos, y cumple una jornada; no hace falta que nadie le enseñe».
     expect(NIVEL_ABEJA).toBe(3);
     expect(HECHIZOS_ABEJA.map((h) => h.id)).toContain(FORMA_HUMANA.id);
-    expect(HECHIZOS_ABEJA.length).toBeGreaterThanOrEqual(24);
+    // T56 (D53): the minimum of spells, merged by shared base (10 in the 3, each with its options).
+    expect(HECHIZOS_ABEJA.length).toBeGreaterThanOrEqual(10);
     const humana = JORNADA_ABEJA.filter((t) => FORMA_ABEJA[t.que] === "humana").map((t) => t.que);
     expect(new Set(humana)).toEqual(new Set(["puesto", "clase"]));
     expect(aulaDeAbeja(L, 1)).toBeDefined();
@@ -253,16 +269,26 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
         }
   });
 
-  it("§10b Los maestros: los insectos gigantes son insecto-humanos artificiales con su jornada; viven en las ramas y dan clase en el piso de clase (el aula del campus), sin escuela en el centro (D34)", () => {
+  it("§10b Los maestros: los insectos gigantes son insecto-humanos artificiales con su jornada; duermen en las ramas y lo demás lo hacen en los pisos humanos a talla humana (D46), el yoga, el entreno y la clase por la rotación de las áreas (D45), sin escuela en el centro (D34)", () => {
     // 2026-12-07: «son artificiales con inteligencia humana, ya saben lo que se le enseñará al pulpo, y son los maestros».
     expect(MAESTROS.length).toBe(airBiome(1).species.filter((s) => s.kind === "animal").length);
     for (const m of MAESTROS) for (const l of m.lecciones) expect(maestroDeLeccion(l)?.id, l).toBe(m.id);
-    for (const q of ["dormir", "desayuno", "entrenar", "yoga", "clase", "comida", "descanso", "cena", "libre"]) expect(JORNADA_MAESTRO.some((t) => t.que === q), q).toBe(true);
+    for (const q of ["dormir", "desayuno", "area", "clase", "comida", "descanso", "cena", "libre"]) expect(JORNADA_MAESTRO.some((t) => t.que === q), q).toBe(true);
     // D34 (2026-12-09) «se supone que ya tenemos un piso de clase»: their classes in the campus's classroom, at human size.
     expect(area("entrenamiento:maestros")).toBeUndefined();
     expect(area(AULA.area)).toBeDefined();
     expect(sitiosEnAula(L, MAESTROS.map((m) => m.id)).size).toBe(MAESTROS.length);
-    expect(JORNADA_MAESTRO.find((t) => t.que === "clase")?.label).toMatch(/aula/);
+    // D45 (2026-12-10) «en lugar de ser horas estáticas para todo el mundo se pueden juntar a la rotación de tareas»: the
+    // yoga room, the gym, the calisthenics and the classroom, each with its capacity; D46 «usan las mismas construcciones
+    // humanas»: those floors and the restaurant, by their ids.
+    expect(new Set(Object.values(QUE_EN_AREA))).toEqual(new Set(["yoga", "entrenar", "clase"]));
+    for (const a of AREAS_ROTACION) {
+      expect(area(AREAS_NAVE[a].area), a).toBeDefined();
+      expect(huecosEnArea(L, a).length, a).toBe(AREAS_NAVE[a].aforo);
+    }
+    expect(asientosEnComedor(L).length).toBe(COMEDOR_NAVE.aforo);
+    for (const q of ["desayuno", "comida", "cena"]) expect(JORNADA_MAESTRO.find((t) => t.que === q)?.label, q).toMatch(/comedor/);
+    expect(JORNADA_MAESTRO.find((t) => t.que === "dormir")?.label).toMatch(/rama/);
   });
 
   it("§10c Los encargados: los insectos gigantes dirigen los puestos del entrenamiento y hay que superarlos en un duelo amistoso para el santuario 4", () => {
@@ -326,7 +352,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // 2026-12-09 D34 «no recuerdo haber pedido que den clases en una tarima de la isla»: no deck at the middle, nor its
     // station, its boards, the bee's perch nor the maestros' school.
     for (const id of ["entrenamiento:centro", `${PUPA_AREA}-jardin`, "entrenamiento:maestros"]) expect(area(id), id).toBeUndefined();
-    expect(plan.stations.some((s) => s.id === "entrenamiento:centro:alfombras")).toBe(false);
+    expect(plan.entradas.some((s) => s.id === "entrenamiento:centro")).toBe(false);
     expect(L.world.floors.some((f) => inHall(f.x0, f.z0) && Math.hypot((f.x0 + f.x1) / 2 - HOLLOW.x, (f.z0 + f.z1) / 2 - HOLLOW.z) < 250 && Math.abs(f.y) < 5)).toBe(false);
     // 2026-12-07: «residuos de los árboles-edificio como una plataforma base, una fila inicial de agua y los generadores de oxígeno».
     for (const t of plan.s1.towers) {
@@ -368,6 +394,6 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(bed?.seat).toBeDefined();
     expect(Math.abs(bed!.y - cima.y)).toBeLessThan(0.1);
     expect(L.machines.find((m) => m.id === "residencia-sueno")?.reto).toBe("sueno");
-    expect(plan.stations.some((s) => s.area === "ciencias:cima" && s.reach === "santuario")).toBe(true);
+    expect(plan.entradas.some((s) => s.area === "ciencias:cima" && s.kind === "cima")).toBe(true);
   });
 });

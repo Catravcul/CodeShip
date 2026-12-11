@@ -5,31 +5,36 @@ import type { Stage } from "@modules/aerial-sanctuary/data/stages";
 import type { Trainer } from "@modules/aerial-sanctuary/data/trainers";
 import { shortestWay, nearestPoint, type WayPoint } from "@modules/aerial-sanctuary/domain/route";
 import { leaveFor, whereAt, type Shift, type Whereabouts } from "@modules/aerial-sanctuary/domain/roster";
+import { CARRERA } from "@modules/aerial-sanctuary/domain/carrera";
+import { AREAS_NAVE, COMEDOR_NAVE, type AreaRotacion } from "@modules/aerial-sanctuary/data/areas-nave";
+import type { SitioPuesto } from "@modules/aerial-sanctuary/application/maestros";
 import { BOARD_HOURS_PER_REAL_S } from "@core/board-time";
 import { CubeFigure } from "./interior/figure";
 import { FarFigure } from "./figura-lejana";
-import { VUELO } from "@modules/aerial-sanctuary/domain/vuelo-libre";
+import { pasosConVuelo } from "@modules/aerial-sanctuary/application/ruta-volando";
+import { RECINTO_VUELO, obstaculosVuelo } from "@modules/aerial-sanctuary/data/montana";
 import { textSign } from "./interior/sign";
 import type { Actor } from "./s3-stage";
 
 /**
- * The trainers of sanctuary 3 in the scene (data/trainers.ts, domain/roster.ts): simple cube figures that walk the
- * island's paths at a walking pace to where their shift puts them (their post, the gym to train, the crossroads to
- * eat or when free; on the glacier, its camp) and stand there. Each sets off early enough to be there when her
- * shift starts (`leaveFor`: the walk is timed on the board clock). Each carries her name over her head, so she is
- * seen at the post from afar.
+ * The trainers of sanctuary 3 in the scene (data/trainers.ts, domain/roster.ts): simple cube figures that go along the
+ * paths to where their shift puts them (their post; to train, the area the rotation gives them that hour, D45; the
+ * campus restaurant to eat or when free; on the glacier, its camp) and stand there. Each sets off early enough to be
+ * there when her shift starts (`leaveFor`: the way is timed on the board clock). Each carries her name over her head,
+ * so she is seen at the post from afar.
+ * D47 (Berón 2026-12-10: «todos los miembros de los sanctuarys deben correr a sus puestos de trabajo a máxima
+ * velocidad»): they never walk: they run at the game's top speed (domain/carrera.ts), with the running pose.
  */
-const WALK_MS = 1.4;
+const WALK_MS = CARRERA.corre;
 /**
- * Between two carpet stations of the hollow mountain they fly by themselves, and very fast (Berón ronda 5: «los
- * humanos en este sanctuary1 pueden volar y muy rápido de modo que lo hacen en lugar de usar las alfombras»): her
- * flight.s gear x6 (domain/vuelo-libre.ts, ficción), with the shared flying pose (CubeFigure.fly). The
- * carpets stay for her.
+ * Between two places of the hollow mountain one flies from and lands on (a floor's landing in its glass sphere, a
+ * tunnel's edge: D42, D43, T51; no carpets) they fly by themselves, and very fast (Berón ronda 5: «los humanos en este
+ * sanctuary1 pueden volar y muy rápido de modo que lo hacen en lugar de usar las alfombras»), out and in by the spheres'
+ * doors (application/ruta-volando.ts): since D47 at the flight's top gear (domain/carrera.ts, ficción), with the shared
+ * flying pose (CubeFigure.fly).
  */
-const FLY_MS = VUELO.flyMs * 6;
+const FLY_MS = CARRERA.vuela;
 type WayStep = { x: number; y: number; z: number; fly?: boolean };
-/** The way points as steps: a step from one carpet pad to the next is flown. */
-const stepsOf = (way: readonly WayPoint[]): WayStep[] => way.map((p, i) => ({ x: p.x, y: p.y, z: p.z, ...(p.carpet && way[i - 1]?.carpet ? { fly: true } : {}) }));
 
 interface Walker {
   readonly who: Trainer;
@@ -53,11 +58,21 @@ export class TrainerCrowd {
   readonly root = new THREE.Group();
   /** Her shift today (D1: the posts rotate every day, application/rotacion.ts); by default, her own. */
   shiftOf: (t: Trainer) => Shift = (t) => t.shift;
+  /** D45: her area of the rotation at hour `h` (application/rotacion.ts `areaDe`); without it, the gym. */
+  areaOf?: (t: Trainer, h: number) => AreaRotacion | undefined;
+  /** D45, D46: her place in an area of the rotation and at the restaurant (application/sitio-aula.ts). */
+  areaSpot?: (id: string, a: AreaRotacion) => SitioPuesto | undefined;
+  comedorSpot?: (id: string) => SitioPuesto | undefined;
   private readonly walkers: Walker[] = [];
   /** Each trainer's merged double, drawn when the camera is far (figura-lejana.ts). */
   private readonly far: { f: FarFigure; rig: THREE.Group }[] = [];
   /** Walking metres between two of a trainer's places (by key), measured once on the paths. */
   private readonly metres = new Map<string, number>();
+
+  /** The way points as steps: from one place one flies from to the next, flown (round the spheres, by their doors). */
+  private stepsOf(way: readonly WayPoint[]): WayStep[] {
+    return pasosConVuelo(way, obstaculosVuelo(this.L), RECINTO_VUELO);
+  }
 
   constructor(
     private readonly L: S3Layout,
@@ -65,8 +80,10 @@ export class TrainerCrowd {
     people: readonly Trainer[],
     hour: number,
     shiftOf?: (t: Trainer) => Shift,
+    rotacion?: { areaOf: (t: Trainer, h: number) => AreaRotacion | undefined; areaSpot: (id: string, a: AreaRotacion) => SitioPuesto | undefined; comedorSpot: (id: string) => SitioPuesto | undefined },
   ) {
     if (shiftOf) this.shiftOf = shiftOf;
+    if (rotacion) Object.assign(this, rotacion);
     const make = (t: Trainer): Walker => {
       // Each dressed as themself (the same looks as sanctuary 1, from Berón's photos); the rest in their trainer's colours.
       const fig = new CubeFigure(t.skin, t.clothes, t.hair, t.longHair);
@@ -88,8 +105,9 @@ export class TrainerCrowd {
       const w = make(t);
       this.walkers.push(w);
       // At the start of the game each is already where her shift puts her.
-      const spot = this.spotOf(w, whereAt(this.shiftOf(t), hour));
-      w.key = this.keyOf(whereAt(this.shiftOf(t), hour));
+      const where = whereAt(this.shiftOf(t), hour, this.areaAt(w));
+      const spot = this.spotOf(w, where);
+      w.key = this.keyOf(where);
       if (spot.via) w.via = spot.via;
       if (spot.then) w.out = spot.then;
       w.actor.rig.position.set(spot.x, spot.y, spot.z);
@@ -98,7 +116,20 @@ export class TrainerCrowd {
   }
 
   private keyOf(w: Whereabouts): string {
-    return w.kind === "puesto" ? `puesto:${w.post}` : w.kind;
+    return w.kind === "puesto" ? `puesto:${w.post}` : w.kind === "area" ? `area:${w.area}` : w.kind;
+  }
+
+  /** Her area of the rotation at each hour (D45), if any. */
+  private areaAt(w: Walker): ((h: number) => string | undefined) | undefined {
+    const f = this.areaOf;
+    return f && ((h) => f(w.who, h));
+  }
+
+  /** A place of a human floor (an area of the rotation, the restaurant) as a spot: by its floor's entrance (its sphere's door, T51). */
+  private sitioSpot(sit: SitioPuesto, piso: string): { x: number; y: number; z: number; face: number; via?: string; then?: readonly { x: number; y: number; z: number }[] } | undefined {
+    const st = this.L.hollow.entradas.find((q) => q.area === piso);
+    if (!st) return undefined;
+    return { ...sit.spot, face: sit.yaw, via: st.point, then: sit.via ?? [] };
   }
 
   /** Where a trainer stands for these whereabouts (each her own spot at the gym and the crossroads; on the glacier, the camp). */
@@ -114,11 +145,19 @@ export class TrainerCrowd {
       const a = (n / Math.max(1, this.walkers.length)) * Math.PI * 2 + (where.kind === "gimnasio" ? 0.4 : 0);
       return { x: c.x + Math.cos(a) * 3 * k, y: c.y, z: c.z + Math.sin(a) * 3 * k, face: a + Math.PI, via: c.id };
     }
-    if (where.kind === "gimnasio") {
+    if (where.kind === "area") {
+      const sit = this.areaSpot?.(w.who.id, where.area as AreaRotacion);
+      const sp = sit && this.sitioSpot(sit, AREAS_NAVE[where.area as AreaRotacion].piso);
+      if (sp) return sp;
+    }
+    if (where.kind === "gimnasio" || where.kind === "area") {
       const p = this.L.graph.points.find((q) => q.id === "entrenamiento:gimnasio:dentro")!;
       return { x: p.x + 1.5 * k, y: p.y, z: p.z - 2.5 * k + (n % 8) * 1.0 * k, face: Math.PI / 2, via: p.id };
     }
-    // Off shift (lunch, rest) they are at the campus restaurant, inside the mountain (montana-hueca.md).
+    // Off shift (lunch, rest) they are at the campus restaurant, inside the mountain (montana-hueca.md): D46, at their seat.
+    const seat = this.comedorSpot?.(w.who.id);
+    const sp = seat && this.sitioSpot(seat, COMEDOR_NAVE.piso);
+    if (sp) return sp;
     const c = this.L.graph.points.find((q) => q.id === "entrenamiento:restaurante:dentro") ?? this.L.graph.points.find((q) => q.id === "entrenamiento:cruce")!;
     const a = (n / Math.max(1, this.walkers.length)) * Math.PI * 2;
     return { x: c.x + Math.cos(a) * 2.2, y: c.y, z: c.z + Math.sin(a) * 2.2, face: a + Math.PI, via: c.id };
@@ -153,7 +192,7 @@ export class TrainerCrowd {
   /** Metres from `p` (reached from way point `via` by the waypoints `out`) along the paths to `spot`. */
   private pathMetres(p: { x: number; z: number }, via: string | undefined, out: readonly { x: number; z: number }[] | undefined, spot: { x: number; z: number; via?: string; then?: readonly { x: number; z: number }[] }): number {
     const way = via && spot.via ? shortestWay(this.L.graph, via, spot.via) : undefined;
-    const pts: { x: number; z: number; fly?: boolean }[] = [...[...(out ?? [])].reverse(), ...stepsOf(way ?? []), ...(spot.then ?? []), spot];
+    const pts: { x: number; z: number; fly?: boolean }[] = [...[...(out ?? [])].reverse(), ...this.stepsOf(way ?? []), ...(spot.then ?? []), spot];
     let m = 0;
     for (const q of pts) {
       // Flown metres count as the walk they save (flying is faster).
@@ -193,8 +232,8 @@ export class TrainerCrowd {
       // Nor are her walks measured from there: halfway to lunch (an eta of hours along the way she was going), the
       // next morning's post looked too far and she settled at her midday post instead, so post 4 waited for
       // Lizmibet all morning (PX-46 on CI run 46326076325). After a jump they start where her day puts her now.
-      const fromNow = this.settle ? whereAt(this.shiftOf(w.who), hour) : undefined;
-      const where = leaveFor(this.shiftOf(w.who), hour, at, (to, from) => this.walkHours(w, to, from ?? fromNow));
+      const fromNow = this.settle ? whereAt(this.shiftOf(w.who), hour, this.areaAt(w)) : undefined;
+      const where = leaveFor(this.shiftOf(w.who), hour, at, (to, from) => this.walkHours(w, to, from ?? fromNow), this.areaAt(w));
       const key = this.keyOf(where);
       if (key !== w.key) {
         w.key = key;
@@ -204,7 +243,7 @@ export class TrainerCrowd {
         if (spot.via) w.via = spot.via;
         // Out the way she came in (her post's waypoints backwards), along the paths, then in to the new place.
         const out = [...(w.out ?? [])].reverse();
-        w.path = [...out, ...stepsOf(way ?? []), ...(spot.then ?? []), { x: spot.x, y: spot.y, z: spot.z }];
+        w.path = [...out, ...this.stepsOf(way ?? []), ...(spot.then ?? []), { x: spot.x, y: spot.y, z: spot.z }];
         w.out = spot.then;
         w.i = 0;
         w.face = spot.face;
@@ -223,7 +262,7 @@ export class TrainerCrowd {
 
   /** Where she stands now, as whereabouts (from her key). */
   private placeOf(w: Walker): Whereabouts {
-    return w.key.startsWith("puesto:") ? { kind: "puesto", post: Number(w.key.slice(7)) } : w.key === "gimnasio" ? { kind: "gimnasio" } : { kind: "cruce" };
+    return w.key.startsWith("puesto:") ? { kind: "puesto", post: Number(w.key.slice(7)) } : w.key.startsWith("area:") ? { kind: "area", area: w.key.slice(5) } : w.key === "gimnasio" ? { kind: "gimnasio" } : { kind: "cruce" };
   }
 
   private step(w: Walker, dt: number): void {
@@ -265,8 +304,9 @@ export class TrainerCrowd {
       rig.position.y += (target.y - rig.position.y) * Math.min(1, go / Math.max(d, 1e-6));
       rig.rotation.y = Math.atan2(dx, dz);
     }
-    w.stride += go * 3;
-    w.actor.fig.walk(w.stride, 1);
+    // D47: running (a sprint's cadence: the stride does not follow the fiction's speed).
+    w.stride += dt * 14;
+    w.actor.fig.run(w.stride);
   }
 
   /** Whether trainer `id` is standing at post `post` now (not on her way). */

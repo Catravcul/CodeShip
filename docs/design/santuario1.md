@@ -617,6 +617,22 @@ tierra además de ser animales que son torturados diariamente y merecen justicia
   cuidar de las gallinas), su HUD, su ajuste («Gestación del cerdo») y su partida. **8 gallinas** lo acompañan: escarban
   de día y duermen en las ramas bajas de los robles. Todo en [cerdo-gigante.md](cerdo-gigante.md).
 
+### Lista del 2026-12-11 (08:24): fauna y flora al doble, tierra = hielo, la cobra (T70)
+
+Decisiones D82–D83 de [plan-2026-12-11.md](../plan-2026-12-11.md): «puedes duplicar el tamaño de todos los animales…
+y lo mismo con la flora… las islas de tierra deberían ocupar el mismo espacio que los casquetes y iceberg juntos; la
+serpiente cuando sube la cabeza por el globo debería bailar como una cobra».
+
+- **Animales y plantas de fuera, al doble** (`overrides.ts` `fuera`: animales ×2 con tope de 20 m, flora ×2 de la tundra
+  y el abedul; dentro de los edificios todo sigue a escala). Los comederos y las rutas del mar miden con su escala
+  (`viajes.ts` `escalaMar`).
+- **La tierra ocupa lo que el hielo**: `CAP_SCALE.tierra` 1,1 → 1,34 (sus lóbulos ~110 000 m², los casquetes más los dos
+  icebergs) y todo el anillo se abre `CRECE_D82` = 70 m hacia fuera (orilla de fuera de los casquetes, edificios-árbol y
+  caminos de la anaconda). El mar del medio y el pie del globo salen más anchos; las ballenas se mudaron a las orillas
+  de Norte y de la isla para no quedar bajo él.
+- **La anaconda baila como una cobra** al asomar la cabeza en el globo (`domain/anaconda.ts` `bailaCobra`, `BAILE_COBRA`):
+  se mece de lado a lado y dibuja un ocho, sola, sin flauta.
+
 ## Casquetes
 
 Los casquetes son la distribución de Cold Sanctuary (`PolarLandscapeBuilder.Islands`: círculos que se solapan, ficción

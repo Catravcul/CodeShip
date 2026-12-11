@@ -48,8 +48,8 @@ describe("los marinos se pasean por las orillas y suben a la cima bajo el agua (
         for (const r of [0, w.r + L2]) {
           const x = w.x + r * Math.cos((a * Math.PI) / 180);
           const z = w.z + r * Math.sin((a * Math.PI) / 180);
-          expect(onLand(x, z), `${i.name} en el hielo`).toBe(false);
-          expect(enGlobo(x, -1, z), `${i.name} bajo el globo`).toBe(false);
+          expect(onLand(x, z), `${i.name} en el hielo ${Math.round(w.x)},${Math.round(w.z)}`).toBe(false);
+          expect(enGlobo(x, -1, z), `${i.name} bajo el globo ${Math.round(w.x)},${Math.round(w.z)}`).toBe(false);
         }
       const deg = (Math.atan2(w.z, w.x) * 180) / Math.PI;
       expect(orillas(deg)!.dentro - Math.hypot(w.x, w.z), i.name).toBeLessThan(65);

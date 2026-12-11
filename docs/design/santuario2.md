@@ -99,9 +99,30 @@ calcula en `balanceS2` con las tasas de `TASAS_S2`.
 - Que la planta lleve las cuentas en marcha: las máquinas que se desajustan y el balance que baja si no se atienden,
   como la pestaña Vida de la estación ([autosustento.md](autosustento.md)). Hoy el balance es un dato y los retos no
   cambian nada.
-- Dormitorios, despensa, enfermería y taller de la base de CS. Hoy los dan los pisos del santuario 1 que ya están en la
-  nave (residencia, restaurante, clínica, taller).
-- Que la casa de la esclusa y el moon pool se vean por dentro. Hoy solo se ven el pozo y la compuerta de dentro.
+- Despensa, enfermería y taller propios de la base de CS. Hoy los dan los pisos del santuario 1 que ya están en la nave
+  (restaurante, clínica, taller). Los dormitorios y el comedor ya se usan (T77, D98): las literas de los aposentos de la
+  Residencia (240 plazas) y el comedor para 30, para los 12 residentes y los 14 maestros; los maestros duermen allí.
+- ~~Que la casa de la esclusa y el moon pool se vean por dentro~~: hecho en T80 (abajo).
+
+### El balance en vivo y el interior de la esclusa (D103, T80)
+
+- **Consola de la planta** (`CONSOLA_PLANTA`, un puesto de operador del 1 entre los bastidores y el huerto; lugar
+  «autosustento:consola» en el Mapa): al estar junto a ella, su tarjeta (`src/s2-consola-planta.ts`, como el tablón del
+  censo, nunca un modal en una puerta) da el balance de esta hora (`domain/autosustento-s2.ts balanceEnHora`): O₂ que se
+  respira, el de las plantas y la espirulina (solo con los LED encendidos, 16 h de 6:00 a 22:00: Kozai et al. 2019), el
+  del electrolizador y el **tanque de O₂** (guarda un día de reserva; se llena de día y cubre la noche); el agua usada,
+  la recuperada (98 %), la del electrolizador y la desalada; los kW de ahora y los kWh del día. Sumado el día, todo da el
+  balance diario (`autosustento-s2.test.ts`).
+- **La esclusa por dentro** (`data/planta-s2.ts viajeEsclusa`, dibujo en `s2-fondo.ts`): el submarino (ahora su propia
+  malla, ya no un mueble fijo) espera amarrado bajo el pozo; su máquina «Subir al submarino: la esclusa y el pozo» lo lleva
+  con ella sentada en la cúpula: la compuerta interior se abre (dos hojas que se meten en la roca), entra en la cámara, se
+  cierra y se cambia el agua de la nave por la del mar (las dos compuertas nunca abiertas a la vez), se abre la exterior y
+  sube los ~164 m del pozo (lámparas cada 10 m y una escala en la pared) hasta el moon pool de la casa de la esclusa en el
+  fondo del mar; luego baja y vuelve al amarre. La cámara lo sigue desde abajo, por dentro del pozo. El cielo pintado
+  tiene un agujero donde entra el pozo (`abrirCieloAlPozo`): antes lo tapaba todo.
+
+![La consola de la planta con el balance de esta hora](../screenshots/t80-s2-consola-planta.jpg)
+![El submarino sube por el pozo: lámparas, escala y la compuerta exterior](../screenshots/t80-s2-esclusa-pozo.jpg)
 
 ![La planta de autosustento: bastidores de la ISS, espirulina y huerto LED en su burbuja](../screenshots/s2t65-planta.png)
 ![La boca del pozo de la esclusa en la roca excavada, bajo el cielo pintado](../screenshots/s2t65-esclusa-roca.png)
@@ -172,5 +193,23 @@ del oasis; la estrella de mar maestra (gigante) en su tiempo libre, en el agua s
 
 ### Lo que queda
 
-- El censo de la cadena a la vista (como el tablón del 3: hoy solo `window.codeshipS3.faunaAbisal`).
-- Las defensas de las madres (`Defensas`) y el celo con su época real: hoy el 2 no los pasa al `Ecosystem`.
+- ~~El censo a la vista, `Defensas` y celo, menos miedo, tallas que se distinguen~~: hecho en T80 (abajo).
+
+### Censo, celo, defensas y miedo (D103, T80)
+
+- **Censo a la vista**: el tablón de la nave del 2 («Censo del santuario 2», en el piso de cría) muestra primero la
+  fauna abisal (`censoS2`, `abisalHtml` de `s3-biome.ts`): por nivel trófico, cuántos nadan y cuántas crías, los que están
+  en celo y las que esperan cría, su época, qué come y quién lo come, cómo defienden las madres y los últimos sucesos
+  (cazas, apareamientos, nacimientos); luego los maestros.
+- **Celo con su época** (`CELO_S2`): la gamba de las fuentes en diciembre y enero (sus hembras llevan huevos de enero a
+  abril: Methou et al. 2022); las demás, todo el año con un mes propio cada adulto (el abismo no tiene estaciones; donde no
+  se sabe, `supuesto`). Va con el calendario del tablón. El `Ecosystem` del 2 ya recibe sexo, celo y madre: cortejan, se
+  aparean y la cría que ocupa el sitio de un cazado nace junto a una hembra de su especie (la preñada primero).
+- **Las madres** (`DEFENSAS_S2`): solo las que llevan a sus crías encima (el isópodo gigante, con su marsupio; la gamba,
+  con la puesta bajo el abdomen, en el enjambre); las demás no cuidan a sus crías, con su motivo (`SIN_DEFENSA_S2`).
+- **Menos miedo**: los sentidos a oscuras alcanzan 6 m + 4 cuerpos (antes 60 m + 8: en un oasis de 50 m todos veían a
+  todos y el 62 % del tiempo huían); ahora huye ~2 % del tiempo y siguen las cazas (`fauna-abisal.test.ts`).
+- **Tallas**: ninguna especie llega al tope de 20 m: cada una al doble de su largo real (el tiburón duende, 70 veces la
+  gamba), probado.
+
+![El censo del santuario 2 con la fauna abisal](../screenshots/t80-s2-censo-abisal.jpg)

@@ -28,9 +28,10 @@ import { CENSUS_BOARD } from "@modules/aerial-sanctuary/data/campus-fixtures";
 import { PUPA_AREA, pupaOfArea, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { maestrosPlan } from "@modules/aerial-sanctuary/data/maestros";
 import { perchasDe } from "@modules/aerial-sanctuary/application/maestros";
-import { sitioEnArea, sitioEnComedor } from "@modules/aerial-sanctuary/application/sitio-aula";
+import { camasEnResidencia, sitioEnArea, sitioEnComedor } from "@modules/aerial-sanctuary/application/sitio-aula";
 import { diaDelReloj } from "@modules/aerial-sanctuary/application/rotacion";
 import { S3Maestros } from "./adapters/three/s3-maestros";
+import { censoS2, type FaunaAbisal } from "@modules/aerial-sanctuary/application/fauna-abisal";
 
 /** The sheet of a challenge (aerial-sanctuary.ts `openChallenge`): `beat` on each right step, `done` on closing. */
 type OpenChallenge = (chore: Chore, beat: (index: number, part: number) => void, done: (ok: boolean) => void) => void;
@@ -48,6 +49,8 @@ export class S3Biome {
   private offset = 0;
   private readonly card: HTMLElement;
   private cardKey = "";
+  /** D103 (T80): in the 2, the deep-sea fauna whose census the hall's board shows (aerial-sanctuary.ts sets it). */
+  abisal?: FaunaAbisal;
   private readonly board: { x: number; y: number; z: number };
   /** The hall's census board, in the breeding room (data/campus-fixtures.ts CENSUS_BOARD): its floor's height. */
   readonly hallBoard?: { x: number; y: number; z: number };
@@ -110,6 +113,10 @@ export class S3Biome {
     this.maestros = new S3Maestros(hall, ui, plan, perchas, nave ? hall : scene);
     this.maestros.vida.areaEn = (id, a) => sitioEnArea(L, id, a);
     this.maestros.vida.comedorEn = (id) => sitioEnComedor(L, id);
+    // T77 (D98): duermen a talla humana en las literas de los aposentos de la Residencia, no en rellanos ni nubes.
+    const camas = camasEnResidencia(L);
+    const orden = plan.puestos.map((p) => p.def.id);
+    this.maestros.vida.camaEn = (id) => camas[orden.indexOf(id)];
     // D43 (T51): in and out of the floors' glass spheres by their doors (inside the hall; outside, straight); D62: round
     // the floors' clouds and onto their landings.
     this.maestros.vida.vuelo = (a, b) => (enLosPisos(L, a.x, a.z, a.y) && enLosPisos(L, b.x, b.z, b.y) ? caminoDeVuelo(a, b, obstaculosVuelo(L), recintoVuelo(L)) : [a, b]);
@@ -128,6 +135,12 @@ export class S3Biome {
     this.desk = this.view.deskAt;
     scene.add(this.steps.root);
     this.picker = new RetoPicker(ui);
+  }
+
+  /** The hall's month (1–12) on its board's calendar (NAVE_SEASON): the 2's deep-sea fauna's rut goes by it (T80). */
+  mesNave(): number {
+    const st = this.real.state;
+    return monthOfDay(st.day, (st.def.startDayOfYear + NAVE_SEASON.value) % 365);
   }
 
   /** The challenge sheet and the toast of aerial-sanctuary.ts (one line there). */
@@ -231,7 +244,8 @@ export class S3Biome {
 
   private renderCard(): void {
     const st = this.real.state;
-    const key = this.near ? `${this.at}|${Math.floor(st.day * 2)}|${st.events.length}|${st.events.at(-1)?.text}|${this.notebook.length}` : "";
+    const ab = this.abisal && this.at === "nave" ? `|${this.abisal.eventos.length}|${this.abisal.eventos.at(-1)?.texto}|${this.abisal.mes()}` : "";
+    const key = this.near ? `${this.at}|${Math.floor(st.day * 2)}|${st.events.length}|${st.events.at(-1)?.text}|${this.notebook.length}${ab}` : "";
     if (key === this.cardKey) return;
     this.cardKey = key;
     this.card.classList.toggle("hidden", !this.near);
@@ -247,7 +261,7 @@ export class S3Biome {
     // the hall (no plants since T35; the Carboniferous flora waits, D33). Its date on the hall's own season (NAVE_SEASON).
     const maestros = this.maestros.last.map((h) => ({ id: h.id, text: h.label }));
     const nave = (start + NAVE_SEASON.value) % 365;
-    this.card.innerHTML = censusHtml(st.def, [], [], dateLabel(st.day, nave), monthOfDay(st.day, nave), {}, undefined, undefined, { ...LOOK.nave, maestros, ...(this.maestros.plan.nivel === 2 ? { maestrosTitulo: "Los maestros: criaturas acuáticas gigantes con forma humana" } : {}) });
+    this.card.innerHTML = censusHtml(st.def, [], [], dateLabel(st.day, nave), monthOfDay(st.day, nave), {}, undefined, undefined, { ...LOOK.nave, maestros, ...(this.maestros.plan.nivel === 2 ? { maestrosTitulo: "Los maestros: criaturas acuáticas gigantes con forma humana", title: "Censo del santuario 2", where: "La nave bajo el fondo marino" } : {}), ...(this.abisal ? { extra: abisalHtml(this.abisal) } : {}) });
   }
 }
 
@@ -262,6 +276,8 @@ export interface CensusLook {
   readonly maestros?: readonly { id: string; text: string }[];
   /** T64: the board's heading for them (in the 2, the water creatures). */
   readonly maestrosTitulo?: string;
+  /** D103 (T80): more of the board, after the maestros (in the 2, its deep-sea fauna). */
+  readonly extra?: string;
 }
 export const LOOK = {
   fuera: { title: "Censo de la montaña", where: "Estación de investigación", animals: "Fauna real de la montaña (a tamaño real)", small: "Los pequeños", plants: "Plantas, de la estepa a las nieves" },
@@ -301,9 +317,29 @@ export function censusHtml(def: BiomeDef, rows: readonly CensusRow[], events: re
   // D7: in the hall the only giant insects are the maestros (insect-humans by their spell; out of the mountain, insects).
   const maestros = look.maestros ? `<h4>${look.maestrosTitulo ?? "Los maestros: los únicos insectos gigantes de la nave"} (${look.maestros.length})</h4><ul class="cz-list">${look.maestros.map((m) => `<li data-especie="maestro-${m.id}"><span>${esc(m.text)}</span></li>`).join("")}</ul>` : "";
   return `<div class="cm-head"><b>${esc(look.title)}</b><small>${esc(look.where)} · ${esc(date)} · ${SEASON(month)}</small></div>
-<div class="cz-body">${maestros}${group(look.animals, "animal")}${group(look.small, "banco")}${group(look.plants, "planta")}
+<div class="cz-body">${look.extra ?? ""}${maestros}${group(look.animals, "animal")}${group(look.small, "banco")}${group(look.plants, "planta")}
 ${more ? `<h4>${esc(more.title)}</h4><ul class="cz-list">${more.rows.filter((r) => r.kind !== "planta").map(row).join("")}</ul><p class="cz-note"><small>${more.chain.map(esc).join(". ")}.</small></p>` : ""}
 ${notebook ? `<h4>Cuaderno de campo (la mesa de campo)</h4><ul class="cz-events cz-notebook">${notebook.map((e) => `<li><small>${esc(e.when)}</small> ${esc(e.text)}</li>`).join("") || "<li>Aún nada anotado: las colmenas, el transecto de mariposas y las trampas se hacen en la mesa</li>"}</ul>` : ""}
 ${look.maestros && !events.length ? "" : `<h4>Últimos sucesos</h4><ul class="cz-events">${events.map((e) => `<li><small>${esc(e.when)}</small> ${esc(e.text)}</li>`).join("") || "<li>Aún nada</li>"}</ul>`}
 <p class="cz-note"><small>Un año de la montaña dura 28 días de juego (Cold Sanctuary): cada día de juego son unos 13 días de vida.</small></p></div>`;
+}
+
+const NIVEL_S2 = { presa: "Presas: comen las fuentes y la nieve marina", meso: "Cazadores del medio", apice: "El de arriba" } as const;
+/**
+ * D103 (T80): the 2's deep-sea fauna on the hall's board, as the 3's hut board: each species with how many swim now
+ * (the young apart), its rut and its season, the pregnant ones, what it eats and who eats it, how its mothers defend
+ * their young; the last events (hunts, matings, births). application/fauna-abisal.ts censoS2.
+ */
+export function abisalHtml(f: FaunaAbisal): string {
+  const filas = censoS2(f);
+  const grupo = (nivel: keyof typeof NIVEL_S2) =>
+    `<h4>${NIVEL_S2[nivel]}</h4><ul class="cz-list">${filas
+      .filter((r) => r.nivel === nivel)
+      .map(
+        (r) =>
+          `<li data-especie="${r.id}"><span class="cz-name">${esc(r.nombre[0]!.toUpperCase() + r.nombre.slice(1))}</span><span><b class="cz-n">${r.vivos}</b>${r.crias ? ` · crías ${r.crias}` : ""}${r.enCelo ? ` · <b class="cz-celo">en celo ${r.enCelo}</b>` : ""}${r.prenadas ? ` · esperan cría ${r.prenadas}` : ""}</span><small>Celo: ${esc(r.epoca)}</small><small>Come: ${esc(r.come.join(", "))}</small>${r.loComen.length ? `<small>Lo comen: ${esc(r.loComen.join(", "))}</small>` : ""}<small>Las madres: ${esc(r.madres)}</small>${r.cazados || r.nacidos ? `<small>Cazados ${r.cazados} · nacidos ${r.nacidos}</small>` : ""}</li>`,
+      )
+      .join("")}</ul>`;
+  const ev = f.eventos.slice(-8).reverse();
+  return `<h4>La fauna abisal (${filas.reduce((a, r) => a + r.vivos, 0)}, en los oasis de las fuentes)</h4>${grupo("presa")}${grupo("meso")}${grupo("apice")}<h4>Últimos sucesos del abismo</h4><ul class="cz-events">${ev.map((e) => `<li>${esc(e.texto)}</li>`).join("") || "<li>Aún nada</li>"}</ul>`;
 }

@@ -1,4 +1,11 @@
-# El cerdo gigante y sus gallinas (santuario 1)
+# El cerdo gigante (santuario 1)
+
+> **D97 (T77, 2026-12-11): fuera las gallinas.** Berón: «las gallinas nunca se pidieron, se deben retirar solo nos
+> quedamos con la gallina maestra». Se retiraron las 8 gallinas ×40 de la tundra (`data/bosque-cerdo.ts` y su prueba,
+> y su dibujo en `s1-cerdo.ts`); la lección «Cuidar de las gallinas» pasa a «La alarma de la gallina maestra»
+> (`cer-alarma`, Evans et al. 1993). La gallina sigue solo como maestra del 1 ([maestros-s1.md](maestros-s1.md)). Lo que
+> abajo diga de las gallinas ya no vale. El cerdo duerme en su forma humana en una cama de un aposento libre de la
+> Residencia (`data/jornada.ts` `camaLibre`, desde la plaza 15).
 
 > **D85 y D93 (2026-12-11 09:02–09:34, lo que manda ahora):** el cerdo va **a la escala de la anaconda (×776,
 > `domain/emblema.ts`)**: su bolsa (326 m) cuelga en el globo (560 m); al nacer mide 217 m y de adulto 1,2 km, así que
@@ -129,5 +136,7 @@ escala del cerdo. De día escarban y picotean en un lazo lento por la hojarasca 
 ## Pendiente
 
 - Varios cerdos duermen juntos en el nido, pero no se apartan entre sí al andar (pueden cruzarse en el bosque).
-- Los cerdos y las gallinas no son sólidos (se atraviesan andando); la bolsa del embrión tampoco.
+- Desde T80 (D103) el cerdo gigante que nada en el mar es sólido (`fueraDelCerdo`: una cápsula de su largo y 0,4 de
+  ancho): ella lo rodea nadando y los animales del mar no lo atraviesan (`Wildlife.solidos`). En forma humana no hace
+  falta (anda como el personal); la bolsa del embrión sigue sin serlo. Las gallinas las retira T77.
 - Los animales de la tundra (renos, bueyes, lobos…) merodean también por el robledal.

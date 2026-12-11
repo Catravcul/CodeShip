@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
 import { HOLLOW, NAVE, hollowPlan } from "./montana";
 import { AUTOSUSTENTO_S2, BALANCE_S2, ENTRADA_S2, FONDO_MARINO, PLANTA_S2, RETOS_S2, SIN_ANIMALES_DE_GRANJA, cotasS2, geotermiaC, piezasPlanta } from "./fondo-marino";
-import { bocaDelPozo, plantaEnMundo } from "./planta-s2";
+import { bocaDelPozo, compuertasAbiertas, enElPozo, enViaje, largoPozo, plantaEnMundo, viajeEsclusa } from "./planta-s2";
 import { retoWord } from "@modules/chores/domain/palabra";
 import { shortestWay } from "../domain/route";
 
@@ -67,11 +67,13 @@ describe("D65 (T65): el santuario 2 está bajo el fondo marino y se sostiene sol
     const bub = plan.esferas.find((e) => e.def.id === PLANTA_S2.def.id)!;
     expect(bub).toBeDefined();
     expect(bub.label).toBe(PLANTA_S2.label);
-    expect(L.hollow.aire.some((a) => Math.hypot(a.x - bub.burbuja.c.x, a.y - bub.burbuja.c.y, a.z - bub.burbuja.c.z) < 1e-6)).toBe(true);
+    // D95 (T76): in the Sun, on its terrace's glass, it breathes the Sun's air (no bubble of its own).
+    expect(bub.def.terraza).toBeDefined();
+    expect(L.hollow.aire.some((a) => Math.hypot(a.x - bub.burbuja.c.x, a.y - bub.burbuja.c.y, a.z - bub.burbuja.c.z) < 1e-6)).toBe(false);
   });
 
   it("sus máquinas tienen su reto (los de la ISS y los del santuario 1, los mismos) y salen en Áreas con la planta", () => {
-    const ms = L.machines.filter((m) => m.area.startsWith("autosustento:"));
+    const ms = L.machines.filter((m) => m.area.startsWith("autosustento:") && m.kind === "servicio");
     const conReto = AUTOSUSTENTO_S2.filter((s) => s.reto && s.donde === "planta");
     expect(ms.map((m) => m.id).sort()).toEqual(conReto.map((s) => s.id).sort());
     for (const m of ms) {
@@ -104,8 +106,38 @@ describe("D65 (T65): el santuario 2 está bajo el fondo marino y se sostiene sol
     const e = plan.entradas.find((q) => q.id === "autosustento:esclusa")!;
     expect(e).toBeDefined();
     expect(shortestWay(L.graph, "entrenamiento:piso-1:rellano", e.point)).toBeDefined();
-    const sub = plan.s1.instances.find((i) => i.model === ENTRADA_S2.submarino && i.area === "autosustento:esclusa");
-    expect(sub).toBeDefined();
-    expect(Math.hypot(sub!.x - E.x, sub!.z - E.z)).toBeLessThan(NAVE.r);
+    // T80: el submarino se dibuja aparte (sube y baja por el pozo); su amarre, en el agua de la nave, y su máquina allí.
+    const amarre = enElPozo(E, -ENTRADA_S2.submarinoDentro);
+    expect(Math.hypot(amarre.x - E.x, amarre.y - E.y, amarre.z - E.z)).toBeLessThan(NAVE.r);
+    const sub = L.machines.find((q) => q.kind === "submarino")!;
+    expect(sub.area).toBe("autosustento:esclusa");
+    expect(shortestWay(L.graph, "entrenamiento:piso-1:rellano", sub.point)).toBeDefined();
+  });
+
+  it("D103 (T80): el interior de la esclusa: del amarre a la cámara, el cambio de agua y el pozo hasta el moon pool en el fondo del mar, y vuelta", () => {
+    const E = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r };
+    const largo = largoPozo(E);
+    // El pozo llega al fondo del mar: 60 m de roca sobre la cima de la esfera.
+    expect(enElPozo(E, largo).y).toBeCloseTo(E.y + E.r + FONDO_MARINO.rocaEncimaM.value, 6);
+    expect(largo).toBeGreaterThan(FONDO_MARINO.rocaEncimaM.value);
+    const up = viajeEsclusa(E);
+    expect(up[0]!.desde).toBe(-ENTRADA_S2.submarinoDentro);
+    expect(up.some((q) => q.desde === q.hasta && /cambia el agua/.test(q.label))).toBe(true);
+    expect(up.at(-1)!.label).toMatch(/moon pool/);
+    // Sube sin saltos: cada tramo empieza donde acaba el anterior.
+    for (let i = 1; i < up.length; i++) expect(up[i]!.desde).toBe(up[i - 1]!.hasta);
+    const total = up.reduce((a, q) => a + q.s, 0);
+    expect(enViaje(up, total + 1).fin).toBe(true);
+    expect(enViaje(up, 0).k).toBe(-ENTRADA_S2.submarinoDentro);
+    // Las dos compuertas nunca abiertas a la vez, y cerradas mientras se cambia el agua.
+    for (let t = 0; t < total; t += 0.25) {
+      const v = enViaje(up, t);
+      const c = compuertasAbiertas(v.k, /cambia el agua/.test(v.label));
+      expect(c.interior && c.exterior, `t=${t}`).toBe(false);
+      if (/cambia el agua/.test(v.label)) expect(c.interior || c.exterior).toBe(false);
+    }
+    const down = viajeEsclusa(E, false);
+    expect(down[0]!.desde).toBeCloseTo(up.at(-1)!.hasta, 6);
+    expect(down.at(-1)!.hasta).toBe(-ENTRADA_S2.submarinoDentro);
   });
 });

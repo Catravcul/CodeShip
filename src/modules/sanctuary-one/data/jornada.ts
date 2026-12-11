@@ -71,6 +71,41 @@ const ROLES: Readonly<Record<string, { tareas?: string; entrenamiento?: string }
   Neo: { tareas: "residencia-cima", entrenamiento: "funcional" },
 };
 
+/**
+ * A place on the lower bed of an aposento's bunk (models/residencia.ts: «cama-litera de 8», four places below at 0,9 m
+ * from x −3,95 to −1,25 of the room's frame, z 2,3), lying (as Cold Sanctuary's people sleep), turned with the room.
+ * `k` 0–3 below, 4–7 above (3,2 m up: the upper bed). Without the room, at the crown, standing.
+ */
+function bunkAt(L: S1Layout, label: string, k: number): Place {
+  const home = L.areas.find((a) => a.furnish === "residencia-cima")!;
+  const cabin = L.instances.find((q) => q.area === home.id && q.model.startsWith("res-habitacion") && q.name === label);
+  if (!cabin) return { area: home.id, x: home.x, y: home.y, z: home.z, yaw: 0, pose: "stand" };
+  const dx = -3.95 + (k % 4) * 0.9;
+  const dz = 2.3;
+  const c = Math.cos(cabin.rot);
+  const s = Math.sin(cabin.rot);
+  return { area: home.id, x: cabin.x + dx * c + dz * s, y: cabin.y + 0.85 + (k >= 4 ? 3.2 : 0), z: cabin.z - dx * s + dz * c, yaw: cabin.rot + Math.PI, pose: "supine" };
+}
+
+/** The free aposentos of the Residencia's crown (ROOM_OWNERS has 25; the crown has 30). */
+const FREE_ROOMS = [26, 27, 28, 29, 30] as const;
+/**
+ * T77 (D98, Berón 2026-12-11: «deberían usar las camas, y esto va para los maestros de todos los sanctuaries y los
+ * animales emblema pues al poder tomar forma humana, son categorizados como humanos y deben aprovechar todas las
+ * instalaciones»): the `k`-th bed of the free aposentos, the lower beds of the five first (20) and then the upper ones
+ * (20 more). Shared out (ours): 0 the staff without a room (Sadhguru), 1–14 the masters (data/maestros.ts), from 15 the
+ * pigs in their human form (`cerdoPlaces`).
+ */
+export function camaLibre(L: S1Layout, k: number): Place {
+  const j = ((k % 40) + 40) % 40;
+  const room = FREE_ROOMS[j % 5]!;
+  const plaza = Math.floor(j / 5);
+  return bunkAt(L, `Aposento libre ${room}`, plaza);
+}
+/** The first bed of the masters and of the pigs among the free ones. */
+export const CAMA_MAESTRO_0 = 1;
+export const CAMA_CERDO_0 = 15;
+
 /** Each person's place for each activity. */
 export function staffPlaces(L: S1Layout): Map<string, Record<Activity, Place>> {
   const byFurnish = new Map(L.areas.filter((a) => a.furnish).map((a) => [a.furnish!, a]));
@@ -85,18 +120,10 @@ export function staffPlaces(L: S1Layout): Map<string, Record<Activity, Place>> {
   STAFF.forEach((name, i) => {
     // Their room: the one whose owners include them (Tote is JefeConstruccion), else a free one.
     const who = name === "JefeConstruccion" ? "Tote" : name === "Nevaeh" ? "la Magnate" : name;
-    let room = ROOM_OWNERS.findIndex((o) => o.split(/, | y /).includes(who));
-    if (room < 0) room = 25 + (i % 5);
+    const room = ROOM_OWNERS.findIndex((o) => o.split(/, | y /).includes(who));
     // Her aposento in a castle of the Residencia's crown (castillos.ts, 2026-11-24): its bunk, turned with the room.
-    const home = byFurnish.get("residencia-cima")!;
-    const label = ROOM_OWNERS[room] ? `Aposento de ${ROOM_OWNERS[room]}` : `Aposento libre ${room + 1}`;
-    const cabin = L.instances.find((q) => q.area === home.id && q.model.startsWith("res-habitacion") && q.name === label);
-    const lane = (ROOM_OWNERS[room]?.split(/, | y /).indexOf(who) ?? 0) * 0.9 - 1.35;
-    const turn = (dx: number, dz: number) => ({ x: dx * Math.cos(cabin!.rot) + dz * Math.sin(cabin!.rot), z: -dx * Math.sin(cabin!.rot) + dz * Math.cos(cabin!.rot) });
-    const off = cabin ? turn(-2.6 + lane, 2.3) : { x: 0, z: 0 };
-    const bed: Place = cabin
-      ? { area: home.id, x: cabin.x + off.x, y: cabin.y + 0.85, z: cabin.z + off.z, yaw: cabin.rot + Math.PI, pose: "supine" }
-      : { area: home.id, x: home.x, y: home.y, z: home.z, yaw: 0, pose: "stand" };
+    // Without a room of their own (Sadhguru), the first place of the free aposentos (`camaLibre`).
+    const bed = room >= 0 ? bunkAt(L, `Aposento de ${ROOM_OWNERS[room]}`, ROOM_OWNERS[room]!.split(/, | y /).indexOf(who)) : camaLibre(L, 0);
     const role = ROLES[name];
     const train = role?.entrenamiento ?? TRAINING_FLOORS[i % TRAINING_FLOORS.length]!;
     const free: Place = i % 2 ? at("residencia-cima", i, "stand") : { area: hub.id, x: hub.x + Math.cos(i) * 10, y: 0, z: hub.z + Math.sin(i) * 10, yaw: -i, pose: "stand" };
@@ -187,8 +214,8 @@ const RING_WALK_M = (CROWN.walk + CROWN.arena) / 2;
 
 /**
  * D81: the places of the masters of sanctuary 1 (data/maestros.ts): their work floor and training floor, the restaurant
- * for meals as everyone, and their meadow on the land island (`prado`) to sleep and spend their free time there in their
- * animal form (the scene turns them into it on arrival).
+ * for meals as everyone, their meadow on the land island (`prado`) to spend their free time there in their animal form
+ * (the scene turns them into it on arrival) and (T77, D98) their bed in the Residencia, in their human form.
  */
 export function maestroPlaces(L: S1Layout, ms: readonly { readonly trabajo: string; readonly entreno: string }[], prado: (i: number) => { x: number; z: number; yaw: number }): Record<Activity, Place>[] {
   const byFurnish = new Map(L.areas.filter((a) => a.furnish).map((a) => [a.furnish!, a]));
@@ -204,7 +231,8 @@ export function maestroPlaces(L: S1Layout, ms: readonly { readonly trabajo: stri
     const area = land.reduce((b, a) => (Math.hypot(a.x - p.x, a.z - p.z) < Math.hypot(b.x - p.x, b.z - p.z) ? a : b), land[0]!);
     const out: Place = { area: area.id, x: p.x, y: 0, z: p.z, yaw: p.yaw, pose: "stand" };
     return {
-      dormir: out,
+      // T77 (D98): asleep in their bed of a free aposento of the Residencia, in their human form (no more on the meadow).
+      dormir: camaLibre(L, CAMA_MAESTRO_0 + i),
       libre: out,
       desayuno: at("restaurante", 2000 + i * 3),
       comida: at("restaurante", 2000 + i * 3),
@@ -228,14 +256,8 @@ export function cerdoPlaces(L: S1Layout, n: number): Record<Activity, Place> {
     const a = byFurnish.get(furnish)!;
     return spotAt(things.get(a.id) ?? [], k, a, pose);
   };
-  const home = byFurnish.get("residencia-cima")!;
-  const room = 29 - (n % 5);
-  const cabin = L.instances.find((q) => q.area === home.id && q.model.startsWith("res-habitacion") && q.name === `Aposento libre ${room + 1}`);
-  // Its bunk, as the staff's (staffPlaces): the first lane of the room, turned with it.
-  const off = cabin ? { x: -3.95 * Math.cos(cabin.rot) + 2.3 * Math.sin(cabin.rot), z: 3.95 * Math.sin(cabin.rot) + 2.3 * Math.cos(cabin.rot) } : { x: 0, z: 0 };
-  const bed: Place = cabin
-    ? { area: home.id, x: cabin.x + off.x, y: cabin.y + 0.85, z: cabin.z + off.z, yaw: cabin.rot + Math.PI, pose: "supine" }
-    : at("residencia-cima", 4000 + n, "stand");
+  // Its bed among the free aposentos' (`camaLibre`, after the masters').
+  const bed = camaLibre(L, CAMA_CERDO_0 + ((Math.max(1, n) - 1) % (40 - CAMA_CERDO_0)));
   const deg = CAP_RING["Centro"]!.a;
   const r = (orillas(deg)?.fuera ?? 300) - 3;
   const orilla: Place = { area: "hielo:Centro", x: r * Math.cos((deg * Math.PI) / 180), y: 0, z: r * Math.sin((deg * Math.PI) / 180), yaw: Math.PI / 2 - (deg * Math.PI) / 180, pose: "stand" };

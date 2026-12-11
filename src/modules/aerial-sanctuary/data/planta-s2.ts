@@ -1,7 +1,7 @@
 import type { Rect } from "../domain/walk";
 import type { WayPoint } from "../domain/route";
 import type { Instance } from "@modules/sanctuary-one/data/layout";
-import { AUTOSUSTENTO_S2, BALANCE_S2, ENTRADA_S2, FONDO_MARINO, PLANTA_S2, RESIDENTES_S2, cotasS2, piezasPlanta, type PiezaPlanta } from "./fondo-marino";
+import { AUTOSUSTENTO_S2, BALANCE_S2, CONSOLA_PLANTA, ENTRADA_S2, FONDO_MARINO, PLANTA_S2, RESIDENTES_S2, cotasS2, piezasPlanta, type PiezaPlanta } from "./fondo-marino";
 import { centroEsfera, sueloEsfera } from "./pisos-esfera";
 import type { EntradaVuelo, HollowBuilder } from "./montana";
 
@@ -64,6 +64,7 @@ const NOMBRES: Readonly<Record<string, string>> = {
   "vf-rack-1": "Huerto vertical de la nave",
   "vf-dosificador": "Dosificador de la solución nutritiva",
   "compost-1": "Compostadores",
+  [CONSOLA_PLANTA.id]: CONSOLA_PLANTA.nombre,
 };
 
 /**
@@ -82,9 +83,9 @@ export function buildPlantaS2(b: HollowBuilder, instances: Instance[], H: { read
     b.solid({ ...huella(p), y0: P.y, y1: P.y + p.h });
     if (p.model) instances.push({ model: p.model, x: p.wx, y: P.y, z: p.wz, rot: p.rot, area: id, ...(NOMBRES[p.id] ? { name: NOMBRES[p.id]! } : {}) });
   }
-  // The submarine (sanctuary 1's, Triton 3300/3), out of the lock, moored in the water under the shaft's mouth.
-  const m = bocaDelPozo(E, ENTRADA_S2.submarinoDentro);
-  instances.push({ model: ENTRADA_S2.submarino, x: m.x, y: m.y - 1.2, z: m.z, rot: Math.atan2(-m.dir.x, -m.dir.z), area: "autosustento:esclusa", name: "Submarino de la esclusa (Triton 3300/3)" });
+  // The submarine (sanctuary 1's, Triton 3300/3) is drawn apart (adapters/three/s2-fondo.ts), as it goes up and down the
+  // shaft (D103, T80: `viajeEsclusa`); it waits moored in the water under the shaft's mouth.
+  void E;
   return { ...P, rect };
 }
 
@@ -126,6 +127,11 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
     if (s.reto) b.machine({ id: s.id, kind: "servicio", island: "entrenamiento", area, label: s.nombre, what: s.que, x: e.x, y: e.y, z: e.z, reto: s.reto }, end);
     b.area({ id: area, island: "entrenamiento", label: s.nombre, desc: s.que, reality: s.reality, centre: { x: p.wx, y: P.y + p.h / 2, z: p.wz }, half: { x: p.w / 2, y: p.h / 2, z: p.d / 2 }, point: end, floorY: P.y, tower });
   }
+  // D103 (T80): the console with the live balance, a place of its own in the Map.
+  const con = P.piezas.find((p) => p.id === CONSOLA_PLANTA.id);
+  const cEnd = con && walkNear("autosustento:consola", st.point, { x: con.wx, z: con.wz }, "autosustento:consola:junto", box);
+  if (con && cEnd)
+    b.area({ id: "autosustento:consola", island: "entrenamiento", label: CONSOLA_PLANTA.nombre, desc: "Sus pantallas dan el balance de la planta hora a hora: el O₂ que se respira y el que dan las plantas (con los LED encendidos), el electrolizador y el tanque; el agua usada, la recuperada y la desalada; los kW de ahora y los kWh del día", reality: "real", centre: { x: con.wx, y: P.y + 0.65, z: con.wz }, half: { x: 0.9, y: 0.65, z: 0.45 }, point: cEnd, floorY: P.y, tower });
   // The entrance: the shaft's mouth in the sphere (in the water, 20 m in), where one flies to and from.
   const m = bocaDelPozo(E, 20);
   const pid = b.point("autosustento:esclusa", m.x, m.y, m.z);
@@ -133,6 +139,8 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
   (b.points as WayPoint[])[i] = { ...b.points[i]!, fly: "autosustento:esclusa" };
   const out = { x: -m.dir.x, z: -m.dir.z };
   const l = Math.hypot(out.x, out.z) || 1;
+  // D103 (T80): the submarine moored there takes her into the lock and up the shaft to the moon pool, and back.
+  b.machine({ id: "s2-submarino", kind: "submarino", island: "entrenamiento", area: "autosustento:esclusa", label: "Submarino de la esclusa (Triton 3300/3)", what: "Sube a bordo: entra en la esclusa, se cambia el agua y sube por el pozo hasta el moon pool de la casa de la esclusa, en el fondo del mar; luego vuelve", x: m.x, y: m.y, z: m.z }, pid);
   entradas.push({ id: "autosustento:esclusa", area: "autosustento:esclusa", tower: tower.id, building: tower.label, label: "Esclusa de la nave", kind: "tunel", x: m.x, y: m.y, z: m.z, out: { x: out.x / l, z: out.z / l }, point: pid });
   const K = cotasS2();
   const esclusa = inst.get("s2-esclusa")!;
@@ -150,4 +158,84 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
   // What is in the rock round the sphere and in the lock-house on the sea floor: no walking there (CS §4), its area by the shaft.
   for (const s of AUTOSUSTENTO_S2.filter((q) => q.donde !== "planta" && q.id !== "s2-esclusa"))
     b.area({ id: `autosustento:${s.id}`, island: "entrenamiento", label: s.nombre, desc: `${s.que} (${s.donde === "roca" ? "en la roca, fuera de la esfera: no se entra" : "en la casa de la esclusa, en el fondo del mar"})`, reality: s.reality, centre: { x: m.x, y: m.y, z: m.z }, half: { x: 2, y: 2, z: 2 }, point: pid, tower });
+}
+
+/**
+ * THE LOCK AND THE SHAFT INSIDE (D103, T80; relevo de T65: «el interior de la esclusa: entrar al pozo y subir al
+ * submarino»). Along the shaft's axis (`k` m from its mouth in the sphere, out and up; negative: in the sphere's water):
+ * the submarine's mooring, the lock's inner gate at the mouth, the lock chamber where the ship's water is changed for the
+ * sea's, its outer gate, the shaft up through the rock and the moon pool of the lock-house on the sea floor. Real, from
+ * Aquarius' moon pool and the locks of the ships' docks (ENTRADA_S2.source); the lengths, ours.
+ */
+export const ESCLUSA_S2 = {
+  /** The inner gate (flush with the rock, the painted sky's lining cut there: s2-fondo.ts ROCA + 1). */
+  compuertaInterior: 5,
+  /** The lock chamber, between the two gates (the submarine, 4,6 m, fits with room). */
+  camara: 14,
+  compuertaExterior: 24,
+  /** The water's change in the chamber, s of the scene (ours: a few minutes, shortened). */
+  cambioAguaS: 6,
+  /** Its speed in the shaft, m/s (Triton 3300/3: up to ~3 nudos, 1,5 m/s; here, quicker to see it all). */
+  velocidad: 6,
+  /** The lock-house's room over the moon pool: its half side and height, m. */
+  casaHalf: 16,
+  casaAlto: 8,
+} as const;
+
+/** The shaft's length along its axis, from its mouth in the sphere `E` up to the sea floor (60 m of rock over the sphere's top). */
+export function largoPozo(E: EsferaNave): number {
+  const b = bocaDelPozo(E, 0);
+  return (E.y + E.r + FONDO_MARINO.rocaEncimaM.value - b.y) / b.dir.y;
+}
+
+/** A point `k` m along the shaft's axis from its mouth (out and up; negative: in the sphere). */
+export function enElPozo(E: EsferaNave, k: number): { readonly x: number; readonly y: number; readonly z: number } {
+  const b = bocaDelPozo(E, 0);
+  return { x: b.x + b.dir.x * k, y: b.y + b.dir.y * k, z: b.z + b.dir.z * k };
+}
+
+/** A leg of the ride: from `desde` to `hasta` (k along the axis) in `s` seconds, with what she sees. */
+export interface TramoEsclusa {
+  readonly desde: number;
+  readonly hasta: number;
+  readonly s: number;
+  readonly label: string;
+}
+
+/** The ride in the submarine: up from the mooring to the moon pool (`subir`), or back down. */
+export function viajeEsclusa(E: EsferaNave, subir = true): TramoEsclusa[] {
+  const X = ESCLUSA_S2;
+  const v = X.velocidad;
+  const amarre = -ENTRADA_S2.submarinoDentro;
+  const arriba = largoPozo(E) + 1;
+  const t = (a: number, b: number) => Math.abs(b - a) / v;
+  const up: TramoEsclusa[] = [
+    { desde: amarre, hasta: X.camara, s: t(amarre, X.camara), label: "La compuerta interior se abre: el submarino entra en la esclusa" },
+    { desde: X.camara, hasta: X.camara, s: X.cambioAguaS, label: `Esclusa cerrada: se cambia el agua de la nave por la del mar (${FONDO_MARINO.aguaFondoC.toLocaleString("es-ES")} °C)` },
+    { desde: X.camara, hasta: arriba, s: t(X.camara, arriba), label: `Se abre la compuerta exterior: sube por el pozo, ${Math.round(arriba)} m por la roca` },
+    { desde: arriba, hasta: arriba, s: 6, label: `El moon pool de la casa de la esclusa, en el fondo del mar a ${FONDO_MARINO.marM.value} m` },
+  ];
+  if (subir) return up;
+  return [
+    { desde: arriba, hasta: X.camara, s: t(arriba, X.camara), label: "Baja por el pozo hacia la esclusa" },
+    { desde: X.camara, hasta: X.camara, s: X.cambioAguaS, label: "Esclusa cerrada: se cambia el agua del mar por la de la nave" },
+    { desde: X.camara, hasta: amarre, s: t(X.camara, amarre), label: "Se abre la compuerta interior: el submarino vuelve a su amarre en la nave" },
+  ];
+}
+
+/** Where the submarine is `t` s into the ride (k along the axis), the leg's label, and whether it is over. */
+export function enViaje(tramos: readonly TramoEsclusa[], t: number): { readonly k: number; readonly label: string; readonly fin: boolean } {
+  let r = t;
+  for (const q of tramos) {
+    if (r <= q.s) return { k: q.desde + (q.hasta - q.desde) * (q.s > 0 ? r / q.s : 1), label: q.label, fin: false };
+    r -= q.s;
+  }
+  const last = tramos.at(-1)!;
+  return { k: last.hasta, label: last.label, fin: true };
+}
+
+/** Is each gate open with the submarine at `k`? The inner one while it passes the mouth; the outer one, above the chamber. */
+export function compuertasAbiertas(k: number, cambiando: boolean): { readonly interior: boolean; readonly exterior: boolean } {
+  const X = ESCLUSA_S2;
+  return { interior: !cambiando && k < X.camara - 0.5 && k > -ENTRADA_S2.submarinoDentro + 2, exterior: !cambiando && k > X.camara + 0.5 && k < X.compuertaExterior + 8 };
 }

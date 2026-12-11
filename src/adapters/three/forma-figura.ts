@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { FiguraMorfologica } from "./morfologia";
 import { ESPECIES_FORMA, insectoConRasgosHumanos, type RasgosPersona } from "@modules/fauna/data/morfologia/rasgos-forma";
 import { morfologia } from "@modules/fauna/data/morfologia";
-import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
+import { gestoDeForma, pasoBaseHz, pasoVisibleHz, poseDeForma, seMueve, type EstadoForma } from "@modules/fauna/data/morfologia/gesto-forma";
 import { HUMANA } from "@modules/magia/domain/formas";
 import type { Look } from "@modules/sanctuary-one/data/looks";
 
@@ -11,7 +11,9 @@ import type { Look } from "@modules/sanctuary-one/data/looks";
  * (humana) se ve su figura de siempre; en la de un insecto, el insecto de la librería de morfología con sus rasgos
  * humanos (rasgos-forma.ts: su pelo, su cara y su ropa), del largo de su estatura por su talla, en el mismo `rig` (sigue
  * su sitio, su giro y la primera persona). Una figura por forma, hecha la primera vez que se toma (≈ 150 bloques); se
- * anima con el gesto de lo que hace (andar, volar, calma; nadando, el de su especie más cercano).
+ * anima con el gesto de lo que hace (T79, D101: fauna/data/morfologia/gesto-forma.ts): con «Volar», en el aire o bajo
+ * el agua, las aladas vuelan con sus alas y las patas recogidas y las demás nadan en el aire; andando, el paso va al
+ * ritmo de lo que avanza (con las marchas) y no salta de andar a quieta al chocar.
  */
 export class FormaFigura {
   private fig: FiguraMorfologica | undefined;
@@ -20,6 +22,11 @@ export class FormaFigura {
   private readonly medida = new Map<string, number>();
   private k = 1;
   private t = 0;
+  /** El reloj del paso: avanza al ritmo de lo que anda (`pasoVisibleHz`), así el paso no salta al cambiar de marcha. */
+  private tPaso = 0;
+  private anda = false;
+  /** El gesto del último fotograma (para las pruebas en vivo). */
+  gesto = "";
   /** La forma que se ve ahora (`humana` = su figura de siempre). */
   forma = HUMANA;
 
@@ -60,13 +67,20 @@ export class FormaFigura {
     this.humana.visible = !this.fig;
   }
 
-  /** Cada fotograma: su largo (m: su estatura por su talla) y el gesto de lo que hace. */
-  update(dt: number, largoM: number, gesto: GestoId): void {
+  /**
+   * Cada fotograma: su largo (m: su estatura por su talla), dónde está su cuerpo (suelo, agua, aire), si vuela con
+   * «Volar» o cae, y su rapidez (m/s, la de sus pies).
+   */
+  update(dt: number, largoM: number, c: { readonly en: EstadoForma["en"]; readonly vuela: boolean; readonly cae?: boolean; readonly rapidezMs: number }): void {
     const f = this.fig;
     if (!f) return;
     this.t += dt;
+    this.anda = seMueve(this.anda, c.rapidezMs);
+    const g = gestoDeForma(f.m, { en: c.en, vuela: c.vuela, cae: c.cae ?? false, anda: this.anda });
+    this.gesto = g;
+    if (g === "andar") this.tPaso += (dt * pasoVisibleHz(f.m, c.rapidezMs, largoM * this.k)) / pasoBaseHz(f.m);
     f.root.scale.setScalar(largoM * this.k);
-    f.animar(gesto, this.t);
+    f.aplicar(poseDeForma(f.m, g, g === "andar" ? this.tPaso : this.t));
   }
 }
 

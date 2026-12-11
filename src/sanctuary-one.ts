@@ -8,7 +8,7 @@ import { moveJoystick } from "@core/realism";
 // T63 (D66–D67): the octopus left sanctuary 1 for sanctuary 2 (its code stays, unhooked: domain/pulpo*.ts, s1-pulpo*.ts);
 // in its place, the giant pig of the oak wood and its hens (docs/design/cerdo-gigante.md).
 import { advance as advanceCerdo, cerdoAt, LIFE as CERDO_LIFE, nextIn as nextCerdoIn, RECIEN_NACIDO_M, stageAt as cerdoStage } from "@modules/sanctuary-one/domain/cerdo";
-import { aprender, etapa, formaCerdo, largoM as largoCerdo, nadoGigante, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
+import { ANCHO_CERDO, aprender, etapa, fueraDelCerdo, formaCerdo, largoM as largoCerdo, nadoGigante, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
 import { CerdoVivos, type GiganteAhora } from "./adapters/three/s1-cerdo";
 import { AnacondaVista } from "./adapters/three/s1-anaconda";
@@ -236,8 +236,8 @@ for (const i of L.instances) {
 }
 /**
  * D81: the masters of sanctuary 1 (data/maestros.ts, docs/design/maestros-s1.md): one of each exploited species, with
- * the staff's jornada in their human form (s1-maestros.ts: the staff's figure with their species' head and tail) and,
- * asleep and in their free time, giant in their animal form on their meadow of the land island.
+ * the staff's jornada in their human form (s1-maestros.ts: the staff's figure with their species' head and tail), asleep
+ * in their bed of the Residencia (T77, D98) and, in their free time, giant in their animal form on their meadow.
  */
 maestroPlaces(L, MAESTROS_S1, pradoDe).forEach((plan, i) => {
   const m = MAESTROS_S1[i]!;
@@ -259,14 +259,15 @@ maestroPlaces(L, MAESTROS_S1, pradoDe).forEach((plan, i) => {
   settle(p);
   people.push(p);
 });
-/** D81: each master's form: the animal one, giant, at its meadow (asleep or free); the human one elsewhere and on the way. */
+/** D81: each master's form: the animal one, giant, at its meadow (free time); the human one elsewhere, asleep and on the way. */
 function formaMaestro(p: Person, dt: number, i: number): void {
   const mm = p.maestro;
   if (!mm) return;
-  const fuera = !p.way && p.wait <= 0 && (p.act === "dormir" || p.act === "libre") && !p.role;
+  // T77 (D98): they sleep in their bed in their human form; only their free time is spent giant on their meadow.
+  const fuera = !p.way && p.wait <= 0 && p.act === "libre" && !p.role;
   mm.animal.tomar(fuera ? "animal" : "humana");
   const t = workClock + i * 1.7;
-  const accion = p.act === "dormir" ? "dormir" : Math.floor(t / 6) % 2 ? "comer" : "calma";
+  const accion = Math.floor(t / 6) % 2 ? "comer" : "calma";
   mm.animal.update(dt, t, p.g.position, p.g.rotation.y, accion);
   if (p.sign) p.sign.position.y = p.g.position.y + (fuera ? mm.animal.largoM * 0.75 : 2.1);
 }
@@ -1580,6 +1581,8 @@ const grimorio = new GrimorioJugadora(
     // T54 (D49): her figure for the «Cambio de forma», and where her body is (the gesture of her insect form).
     figura: { rig, humana: avatar.root },
     cuerpoEn: () => (vuelo.flying ? (vuelo.enAgua ? "agua" : "aire") : body.motion === "agua" ? "agua" : "suelo"),
+    volando: () => vuelo.flying,
+    cae: () => walk.falling,
   },
   (playSession().resume?.state as TerrestreState | undefined)?.grimorio,
 );
@@ -1769,6 +1772,12 @@ function frameFree(dt: number): void {
   if (frameAuto(dt)) return;
   const mv = walker.move();
   body = walk.move(dt, body, { ...mv, yaw, pitch, run: corre(), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
+  // D103 (T80): the giant pig swimming in the sea is solid: she swims round it, never through it.
+  for (const g of gigantesAhora.values()) {
+    if (!g.visible || Math.abs(body.y - WATER_Y) > g.largo * ANCHO_CERDO * 1.5) continue;
+    const q = fueraDelCerdo(body, g, 0.4);
+    if (q !== body) body = { ...body, x: q.x, z: q.z };
+  }
   syncRunButton();
   if (crownPlay.tryEnter(body, mv.forward !== 0 || mv.right !== 0)) say("¡Al tobogán!", 1.5);
 }
@@ -1783,7 +1792,7 @@ function updateCamera(dt: number): void {
   const moving = !!auto || walker.move().forward !== 0 || walker.move().right !== 0;
   const sprinting = !jump && moving && !auto && corre() && body.motion === "gravedad" && !flying && !vuelo.flying;
   // Felt in first person too: the head drops in the crouch and the landing, bobs with each sprint stride, and the view widens at speed.
-  const { hop, dip, fov: wide } = walk.feel(sprinting);
+  const { hop, dip, fov: wide } = walk.feel(sprinting, grimorio.ojo * Math.min(1, grimorio.talla));
   const fov = BASE_FOV + wide;
   if (Math.abs(camera.fov - fov) > 0.05) {
     camera.fov += (fov - camera.fov) * Math.min(1, 6 * dt);
@@ -1922,6 +1931,7 @@ function frame(now: number): void {
     say(`Ha nacido el cerdo gigante n.º ${n}: ha bajado nadando del globo de agua al mar. Nace con hechizos (respirar bajo el agua, Cambio de forma y Talla): en forma humana duerme en la residencia y come con todos. Es un bebé instintivo: enséñale a hablar, a dibujar y a usar su hocico`, 12);
   }
   gigantesAhora = gigantes();
+  wild.solidos = [...gigantesAhora.values()].filter((g) => g.visible);
   pigs.update(dt, performance.now() / 1000, CERDO.k, gigantesAhora, hour, camera);
   // D80: while the pig's sac is in the globe (and its piglet swimming out) she keeps her head out of it.
   anacondaVista.update(dt, performance.now() / 1000, hour, [], CERDO.k < CERDO_LIFE.gone);

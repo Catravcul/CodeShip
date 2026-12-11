@@ -12,6 +12,33 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   ventana **Formación** (casillero verde en la raíz) enseña los hechizos como una tabla periódica en árbol (familias en
   columnas, nivel en filas) con lo que hace cada uno y quién lo enseña; Rastrear se lee por lo que marca y su alcance
   ([grimorio.md](docs/design/grimorio.md), [menu-arbol.md](docs/design/menu-arbol.md)).
+- **Pendientes del 2 y del 3 (T80, D103)**: el 2 enseña en su tablón el censo de la fauna abisal (vivos, crías, celo con
+  su época, quién come a quién, cómo defienden las madres, últimos sucesos); el `Ecosystem` del 2 recibe celo, sexo,
+  madres y `Defensas` (isópodo y gamba); huyen el 2 % del tiempo en vez del 62 %; la consola de la Planta de
+  autosustento da el balance de cada hora (O₂ con su tanque, agua, kW y kWh); el submarino entra en la esclusa, cambia el
+  agua y sube por el pozo hasta el moon pool (el cielo pintado se abre en el pozo). En el 3, la cima de la nube en rodillo
+  tiene borde de nube y los vuelos rodean el cuerpo de la nube de cada piso. En el 1, el cerdo gigante que nada es sólido.
+  La isla del 3 a Galápagos queda planeada, sin hacer ([santuario2.md](docs/design/santuario2.md),
+  [nubes.md](docs/design/nubes.md), [bioma-s3.md](docs/design/bioma-s3.md)).
+
+- **Maestros en camas, yoga solo en su sala y sin gallinas (T77, D97, D98)**: fuera las 8 gallinas ×40 de la tundra
+  del 1 (queda solo la gallina maestra; la lección del cerdo «Cuidar de las gallinas» pasa a «La alarma de la gallina
+  maestra»). Los maestros de los tres santuarios y los emblemas duermen a talla humana y en su forma humana en las
+  literas de los aposentos de la Residencia: en el 1 en los aposentos libres (con los cerdos), en el 2 y el 3 en la
+  cima de Ciencias (ya no en su prado, los rellanos ni las nubes); la abeja hechicera duerme allí y come en el
+  comedor. El 2 ya tiene dormitorios (240 plazas) y comedor (30) para sus 12 residentes y 14 maestros. El entreno deja
+  el guerrero (una asana) por trotar en el sitio y nadie hace yoga fuera de la sala de yoga (`camas.test.ts`)
+  ([maestros-s1.md](docs/design/maestros-s1.md), [maestros-s3.md](docs/design/maestros-s3.md),
+  [maestros-s2.md](docs/design/maestros-s2.md), [cerdo-gigante.md](docs/design/cerdo-gigante.md)).
+- **Las formas aladas vuelan con sus alas; las marchas sin saltos (T79, D101)**: con «Volar» (en el aire y bajo el
+  agua) o cayendo, las formas con alas baten las suyas a su ritmo (la libélula, dos pares desfasados; la abeja, más
+  rápido que la libélula y la mariposa), con las patas recogidas y el cuerpo tendido; las que no tienen alas reman en el
+  aire. Andando, el paso de la forma va al ritmo de lo que avanza y no se corta al chocar; a x3–x9 las piernas y el
+  vaivén de la cámara ya no saltan, y en forma de insecto la cámara bota a su altura ([morfologia.md](docs/design/morfologia.md) §T79).
+- **El 2: las esferas del sistema solar con terrazas de cristal de lado a lado, y sin aros dorados (T76, D95, D96; PR #140)**:
+  cada banda de cada mural es un suelo de cristal que cubre la esfera entera (fuera las losas bajo las estatuas); en el
+  Sol se pisan de lado a lado y sus pisos ya no tienen burbuja propia (respiran su aire); fuera los aros dorados de los
+  miradores que seguían a las esferas; las esferas del sistema solar, con la piel de burbuja de aire.
 - **El 2: maestros con temática, «la vida que vence a la muerte», y su fauna al doble real (T75, D94, D87)**: 14
   maestros; entran la medusa inmortal, la estrella de mar que se divide, la esponja de vidrio (11 000 años), la almeja
   de Islandia (507), el tiburón de Groenlandia (~400) y el gusano de tubo de las filtraciones frías (250), cada uno con

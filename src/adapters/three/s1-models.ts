@@ -120,6 +120,11 @@ function geometryOf(d: ModelDef, plain = false): THREE.BufferGeometry {
   return g.getAttribute("color") && !plain ? g : paint(g, plain ? 0xffffff : d.color);
 }
 
+/** One model as its own mesh, at its true size, standing on y = 0, front towards −z (T80: the 2's submarine that moves). */
+export function modelMesh(d: ModelDef): THREE.Mesh {
+  return new THREE.Mesh(geometryOf(d), modelMaterial(d));
+}
+
 function shapeOf(d: ModelDef): THREE.BufferGeometry {
   const { x, y, z } = d.size;
   switch (d.shape) {

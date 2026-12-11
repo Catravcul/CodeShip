@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cellLayer, cumuloBajoPiso, estandarte, lenticulares, nubeRodillo, orograficas, puffCount, wrapAround, type CellLayer, type Cloud } from "./nubes";
+import { cellLayer, contornoNube, cumuloBajoPiso, estandarte, lenticulares, nubeRodillo, orograficas, puffCount, wrapAround, type CellLayer, type Cloud } from "./nubes";
 
 const SC: CellLayer = { kind: "estratocumulo", count: 12, half: 2000, base: 700, thick: 220, width: [300, 600], puffs: [4, 6], shade: [0.82, 1] };
 
@@ -157,4 +157,35 @@ describe("D62: los cúmulos de los pisos; D74: la nube en rodillo de la pista (D
     expect(nubeRodillo(9, r, 340, 110)).toEqual(c);
   });
 
+});
+
+describe("D103 (T80): la cima de la nube en rodillo, con forma de nube (no un rectángulo)", () => {
+  const dentro = (p: { x: number; z: number }, poly: readonly { x: number; z: number }[]) => {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i]!;
+      const b = poly[j]!;
+      if (a.z > p.z !== b.z > p.z && p.x < ((b.x - a.x) * (p.z - a.z)) / (b.z - a.z) + a.x) c = !c;
+    }
+    return c;
+  };
+  for (const r of [{ x0: -600, x1: 600, z0: -40, z1: 40 }, { x0: 100, x1: 160, z0: -500, z1: 500 }]) {
+    it(`la pista entera dentro, el borde en bultos redondos que salen como mucho un bulto: ${JSON.stringify(r)}`, () => {
+      const L = 30;
+      const poly = contornoNube(r, L);
+      expect(poly.length).toBeGreaterThan(60);
+      for (let x = r.x0; x <= r.x1; x += (r.x1 - r.x0) / 20) for (let z = r.z0; z <= r.z1; z += (r.z1 - r.z0) / 8) expect(dentro({ x, z }, poly), `${x},${z}`).toBe(true);
+      const cx = (r.x0 + r.x1) / 2;
+      const cz = (r.z0 + r.z1) / 2;
+      const hx = (r.x1 - r.x0) / 2;
+      const hz = (r.z1 - r.z0) / 2;
+      // Fuera del rectángulo, sin pasar de su media anchura y un bulto más.
+      const lejos = poly.map((p) => Math.max(Math.abs(p.x - cx) - hx, Math.abs(p.z - cz) - hz));
+      for (const d of lejos) expect(d).toBeGreaterThan(0);
+      expect(Math.max(...lejos)).toBeLessThanOrEqual(Math.min(hx, hz) + L * 1.4);
+      // No es un rectángulo: el borde va y viene (sus bultos).
+      const lado = poly.filter((p) => (hx >= hz ? Math.abs(p.x - cx) < hx * 0.8 : Math.abs(p.z - cz) < hz * 0.8)).map((p) => (hx >= hz ? Math.abs(p.z - cz) : Math.abs(p.x - cx)));
+      expect(Math.max(...lado) - Math.min(...lado)).toBeGreaterThan(L * 0.3);
+    });
+  }
 });

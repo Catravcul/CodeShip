@@ -57,7 +57,7 @@ export const LECCIONES_CERDO: readonly LeccionCerdo[] = [
     procedure: P("cer-conversar", "Conversar", "Que te cuente su día", [
       "le preguntas qué ha hecho",
       "te cuenta lo que ha encontrado en el bosque",
-      "le preguntas por las gallinas",
+      "le preguntas por los maestros",
       "responde y te pregunta a ti",
     ], ["le haces solo preguntas de sí o no", "terminas tú sus frases"], "CDC, «Learn the Signs. Act Early» (conversa en frases, 3–4 años)"),
   },
@@ -85,7 +85,7 @@ export const LECCIONES_CERDO: readonly LeccionCerdo[] = [
       "dibujas un círculo y él lo copia",
       "dibujas una cruz y la copia",
       "dibuja un cerdo con un círculo y cuatro patas",
-      "dibuja una gallina a su lado",
+      "dibuja a la gallina maestra a su lado",
     ], ["le das la forma hecha", "le pides un dibujo realista"], "Gesell (copiar un círculo hacia los 3 años y una cruz hacia los 4); Lowenfeld y Brittain 1987 (preesquema)"),
   },
   {
@@ -125,13 +125,15 @@ export const LECCIONES_CERDO: readonly LeccionCerdo[] = [
     ], ["le asustas para que desconfíe", "le das de comer cualquiera"], "Tanida y Nagano 1998, Applied Animal Behaviour Science 56: 249–260 (los cerdos distinguen a su cuidador de un extraño)"),
   },
   {
-    id: "cer-gallinas", icon: "🐔", area: "entrenar", muestra: "andar",
-    procedure: P("cer-gallinas", "Cuidar de las gallinas", "Sus compañeras: que las cuide sin asustarlas", [
-      "anda despacio entre ellas",
-      "se para cuando una se le cruza",
-      "las acompaña al atardecer a los robles",
-      "vigila mientras suben a dormir",
-    ], ["corre entre ellas", "les quita el grano"], "Ficción (D67, su jornada); las gallinas duermen en alto, como el gallo bankiva en los árboles: https://en.wikipedia.org/wiki/Red_junglefowl"),
+    // T77 (D97, Berón 2026-12-11: «las gallinas nunca se pidieron, se deben retirar solo nos quedamos con la gallina
+    // maestra»): ya no cuida de una bandada; aprende de la gallina maestra su doble alarma.
+    id: "cer-alarma", icon: "🐔", area: "entrenar", muestra: "andar",
+    procedure: P("cer-alarma", "La alarma de la gallina maestra", "Que distinga el peligro del cielo del de tierra", [
+      "la gallina maestra le enseña sus dos alarmas",
+      "oye la del cielo y se esconde bajo techo",
+      "oye la de tierra y se pone alerta",
+      "avisa con un gruñido a quien está cerca",
+    ], ["corre a ciegas con cualquier alarma", "no hace caso a la gallina"], "Evans, Evans y Marler 1993, Animal Behaviour 46: 23–38 (la gallina da una alarma para las rapaces y otra para los depredadores de tierra); que se la enseñe al cerdo, ficción (D97)"),
   },
 ];
 

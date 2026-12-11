@@ -35,8 +35,12 @@ export function gestoDe(m: Morfologia, g: GestoId): GestoId {
   return m.movimiento.gestos[0]!;
 }
 
-/** Hz que se ven: lo muy rápido (las alas de una abeja) se dibuja a 12 Hz como mucho. */
-export const ritmoVisible = (hz: number): number => (hz > 20 ? 12 : Math.min(hz, 12) * 0.6);
+/**
+ * Hz que se ven: lo lento, a 0,6 de su ritmo; lo rápido (10 aleteos/s o más), en escala logarítmica hasta unos 12 Hz,
+ * para que se distinga el batido de la abeja (250/s → 12,3) del de la libélula (38/s → 8,6) y el de la mariposa (10/s →
+ * 6) sin pasar de lo que se ve a 30–60 fotogramas por segundo (T79, D101; antes todo lo de más de 20/s iba a 12).
+ */
+export const ritmoVisible = (hz: number): number => (hz <= 10 ? hz * 0.6 : 1.5 + 4.5 * Math.log10(hz));
 
 export function pose(m: Morfologia, pedido: GestoId, t: number, tempo = 1): Pose {
   // Los insecto-humanos hacen sus tareas (insecto-humano-tareas.ts): andar erguido, coger, enseñar, Tadasana.
@@ -135,12 +139,13 @@ function insecto(m: Morfologia, g: GestoId, t: number, put: Put, rol: Rol, escal
       // Los halterios a contratiempo de las alas (dípteros braquíceros).
       for (const h of rol("halterio")) put(h.id, [0, 0, -0.9 * Math.sin(phi)]);
       for (const h of rol("elitro")) put(h.id, [0, -0.45, 0.9]);
-      // Las patas recogidas.
+      // Las patas recogidas (T79, D101): echadas atrás y alzadas hasta el vientre, las tibias plegadas hacia dentro (al
+      // borde de su rango): ni cuelgan bajo el cuerpo ni se abren como al andar (gesto-forma.test.ts lo mide).
       for (const c of rol("coxa")) {
         const base = c.id.replace(/-coxa$/, "");
-        put(c.id, [0, 0.2, 0]);
-        put(`${base}-femur`, [0, 0, -0.35]);
-        put(`${base}-tibia`, [0, 0, 0.3]);
+        put(c.id, [0, 0.7, 0.5]);
+        put(`${base}-femur`, [0, 0, 0.6]);
+        put(`${base}-tibia`, [0, 0, -0.45]);
       }
       antenas(-0.25, 0);
       abdomen(0.06, 1.2, -0.05);
@@ -155,10 +160,14 @@ function insecto(m: Morfologia, g: GestoId, t: number, put: Put, rol: Rol, escal
         put(h.id, [0.04 * Math.sin(TAU * 1.2 * t - i * 0.4), 0, 0]);
         escala[h.id] = [1 - 0.12 * bombeo, 1 - 0.12 * bombeo, 1];
       });
+      // El adulto (una forma tomada que nada, o vuela sin alas con «Volar», T79) rema con las patas, de atrás adelante y
+      // cada par a destiempo, como los escarabajos de agua; la ninfa las lleva recogidas.
+      const rema = m.fase ? 0 : 0.35;
       for (const c of rol("coxa")) {
         const base = c.id.replace(/-coxa$/, "");
-        put(c.id, [0, 0.5, 0]);
-        put(`${base}-femur`, [0, 0, -0.4]);
+        const ph = TAU * 1.2 * t - (c.indice ?? 0) * 0.9;
+        put(c.id, [0, 0.5 - rema * Math.sin(ph), 0]);
+        put(`${base}-femur`, [0, 0, -0.4 + rema * 0.5 * Math.max(0, Math.cos(ph))]);
         put(`${base}-tibia`, [0, 0, 0.35]);
       }
       antenas(-0.1, 0);

@@ -87,7 +87,7 @@ const ROWS: readonly Row[] = [
   {
     key: "cerdoMinutes",
     label: "Gestación del cerdo",
-    help: "Santuario 1: cuánto tarda el cerdo gigante en pasar de embrión a lechón en su nido del robledal (114 días reales), por sus estadios. Para verlo, 1 o 3 minutos; como sería en el juego, 2 horas",
+    help: "Santuario 1: cuánto tarda el cerdo gigante en pasar de embrión a lechón en su bolsa del globo de agua (114 días reales), por sus estadios. Para verlo, 1 o 3 minutos; como sería en el juego, 2 horas",
     value: (s) => (s.cerdoMinutes === "120" ? "2 horas" : `${s.cerdoMinutes} min`),
     next: (s) => CERDO_MINUTES[(CERDO_MINUTES.indexOf(s.cerdoMinutes) + 1) % CERDO_MINUTES.length]!,
   },

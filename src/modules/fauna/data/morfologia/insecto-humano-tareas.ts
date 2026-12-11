@@ -19,7 +19,7 @@ import { VRKSASANA_RESUELTA } from "./vrksasana-resuelta";
 export type TareaId =
   | "cuello-flexion" | "cuello-giro" | "cuello-lado" | "cuello-rueda" | "hombros-rueda"
   | "tadasana" | "vrksasana" | "virabhadrasana-1" | "balasana"
-  | "andar-erguido" | "coger" | "senalar"
+  | "andar-erguido" | "coger" | "senalar" | "de-pie"
   | "sentado-comer" | "descansar" | "dormir" | "volar";
 
 export interface Tarea {
@@ -53,6 +53,8 @@ export const TAREAS: readonly Tarea[] = [
   T("balasana", "Balasana (el niño)", "Niño", "yoga", "suelo", "De rodillas, sentado sobre los talones, el tronco sobre los muslos y la frente en el suelo; los brazos de arriba estirados delante, los de abajo junto al cuerpo", real("Yoga Journal, «Child's Pose (Balasana)»; Cold Sanctuary, Yoga Namaskar (YogaNamaskar.cs): Balasana al final")),
   T("andar-erguido", "Andar erguido", "Andar", "tarea", "suelo", "Marcha bípeda: las piernas alternas y los cuatro brazos a contratiempo, el tronco gira un poco", supuesto("nuestro, como la marcha humana (≈ 105 pasos/min)")),
   T("coger", "Coger del suelo", "Coger", "tarea", "dos", "Se agacha doblando caderas y rodillas, las manos de abajo cierran los dedos sobre el objeto y lo suben; las de arriba equilibran", supuesto("nuestro")),
+  // T77 (D98): de pie y quieto fuera del yoga (en el aula escuchando, esperando en un duelo): no es la Tadasana.
+  T("de-pie", "De pie, escuchando", "De pie", "tarea", "dos", "De pie y quieto, los pies algo abiertos, los brazos sueltos a los lados y la cabeza atenta; respira tranquilo", supuesto("nuestro")),
   T("senalar", "Enseñar señalando", "Señalar", "tarea", "dos", "Señala con el índice derecho de arriba, mira a la pizarra y a la clase; las manos de abajo explican con las palmas abiertas y las mandíbulas hablan", supuesto("nuestro")),
   // T11, la jornada de los maestros (aerial-sanctuary/data/maestros.ts): comer sentado, descansar, dormir y volar.
   T("sentado-comer", "Comer sentado a la mesa", "Comer", "tarea", "sentado", "Sentado en su taburete, los muslos horizontales y los pies en el suelo; los brazos de arriba apoyados en la mesa, los de abajo llevan la comida a la boca por turnos y las mandíbulas mastican", supuesto("nuestro, como una persona sentada a la mesa (silla de 45 cm, mesa de 74 cm)")),
@@ -64,7 +66,7 @@ export const TAREAS: readonly Tarea[] = [
 export const TAREA = (id: TareaId): Tarea => TAREAS.find((x) => x.id === id)!;
 
 /** Los gestos de la librería en el insecto-humano. */
-export const TAREA_DE_GESTO: Readonly<Record<GestoId, TareaId>> = { andar: "andar-erguido", volar: "volar", nadar: "andar-erguido", comer: "coger", alerta: "senalar", calma: "tadasana", correr: "andar-erguido", trepar: "andar-erguido", planear: "volar", cernirse: "volar" };
+export const TAREA_DE_GESTO: Readonly<Record<GestoId, TareaId>> = { andar: "andar-erguido", volar: "volar", nadar: "andar-erguido", comer: "coger", alerta: "senalar", calma: "de-pie", correr: "andar-erguido", trepar: "andar-erguido", planear: "volar", cernirse: "volar" };
 
 const TAU = Math.PI * 2;
 /** Hz que se ven (como `ritmoVisible` de gestos.ts, que importa este archivo). */
@@ -174,6 +176,12 @@ export function poseTarea(m: Morfologia, id: TareaId, t: number): Pose {
       respira();
       break;
     }
+    case "de-pie":
+      put("cabeza", [-0.05, 0, 0]);
+      for (const s of lados) for (const par of BRAZOS) put(hueso.hombro(par, s), [0, 0, -0.1]);
+      antenas(-0.05, 0);
+      respira(0.5);
+      break;
     // ── Asanas (Iyengar 1966). ──
     case "tadasana":
       put("cabeza", [-0.1, 0, 0]);

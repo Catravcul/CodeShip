@@ -10,6 +10,7 @@ import { model } from "../data/catalog";
 import type { Instance } from "../data/layout";
 import { WATER_Y } from "../data/site";
 import { DEFENSAS_S1, type PlanViaje } from "../data/viajes";
+import { fueraDelCerdo, type CuerpoGigante } from "../domain/cerdo-miembro";
 import { TRUNK_HALF } from "../data/paso";
 import { enViaje, respirar, type FaseRespira, type FaseViaje, type ModoTramo } from "../domain/viajes";
 
@@ -182,7 +183,22 @@ export class Wildlife {
     }
     for (const [it, a] of this.now) if (it.life?.mother === undefined) this.move(it, a, dt, t);
     for (const [it, a] of this.now) if (it.life?.mother !== undefined) this.move(it, a, dt, t);
+    // D103 (T80): the giant pigs swimming in the sea are solid: nothing of the sea swims through them.
+    if (this.solidos.length)
+      for (const [it, a] of this.now) {
+        if (it.area !== "mar" || a.scale <= 0) continue;
+        const sz = model(it.model).size;
+        const r = (Math.max(sz.x, sz.z) * a.scale) / 2;
+        for (const c of this.solidos) {
+          const q = fueraDelCerdo(a, c, r);
+          a.x = q.x;
+          a.z = q.z;
+        }
+      }
   }
+
+  /** The giant pigs in the sea now (sanctuary-one.ts sets them each frame): the animals keep out of their bodies. */
+  solidos: readonly CuerpoGigante[] = [];
 
   /** Its age, size and name today; 0 size while its place waits for a birth. */
   private live(it: Instance, a: AnimalNow, day: number): void {

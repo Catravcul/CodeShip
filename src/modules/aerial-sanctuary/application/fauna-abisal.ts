@@ -1,8 +1,10 @@
 import { Ecosystem, type Agent, type Intent } from "@modules/fauna/application/ecosystem";
 import { EAT_PER_DAY } from "@modules/fauna/domain/desires";
 import { hash01 } from "@modules/fauna/domain/roam";
+import { monthOf } from "@modules/fauna/domain/life-cycle";
+import { sexOf, type Sex } from "@modules/fauna/domain/mating";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
-import { ALIMENTOS_S2, ESPECIES_S2, escalaS2, especieS2, faunaS2Plan, largoDibujoS2, rasgosS2, type AlimentoS2, type EspecieS2 } from "../data/fauna-s2";
+import { ALIMENTOS_S2, DEFENSAS_S2, ESPECIES_S2, SIN_DEFENSA_S2, enCeloS2, epocaCeloS2, escalaS2, especieS2, faunaS2Plan, largoDibujoS2, rasgosS2, type AlimentoS2, type EspecieS2 } from "../data/fauna-s2";
 
 /**
  * LA FAUNA ABISAL VIVA DEL SANTUARIO 2 (T64; T72, D86: «se debe reconstruir la cadena alimenticia abisal»;
@@ -77,11 +79,16 @@ interface Bicho {
   tt: number;
   /** Su altura de crucero (a media agua). */
   y0: number;
+  readonly sexo: Sex;
+  /** Su madre (las crías, mientras lo son: la siguen y ella las defiende si su especie lo hace). */
+  madre?: number;
+  /** Se apareó: su próxima cría nace de ella. */
+  prenada?: boolean;
 }
 
 export interface Evento {
   readonly dia: number;
-  readonly que: "caza" | "nace";
+  readonly que: "caza" | "nace" | "aparea";
   readonly cazador?: string;
   readonly presa?: string;
   readonly texto: string;
@@ -95,6 +102,8 @@ export class FaunaAbisal {
   readonly eventos: Evento[] = [];
   private acum = 0;
   private dia = 0;
+  /** El día del año en que empieza su reloj (0: el 1 de enero). */
+  readonly dia0: number;
   /** Las chimeneas de las fuentes (en el fondo). */
   readonly fuentes: { x: number; y: number; z: number }[] = [];
 
@@ -103,11 +112,13 @@ export class FaunaAbisal {
     private readonly aire: () => readonly Bola[] = () => [],
     plan: ReadonlyMap<string, number> = faunaS2Plan(),
     seed = 1,
+    dia0 = 0,
   ) {
+    this.dia0 = dia0;
     this.kg = Object.fromEntries(ALIMENTOS_S2.map((a) => [a.id, a.kg0])) as Record<AlimentoS2, number>;
     const traits = Object.fromEntries(ESPECIES_S2.map((e) => [e.id, rasgosS2(e)]));
     const names = Object.fromEntries(ESPECIES_S2.map((e) => [e.id, e.nombre]));
-    this.eco = new Ecosystem(traits, names);
+    this.eco = new Ecosystem(traits, names, {}, {}, DEFENSAS_S2);
     for (let k = 0; k < FUENTES_S2; k++) {
       const a = (2 * Math.PI * k) / FUENTES_S2 + 0.4;
       const rho = E.r * 0.3;
@@ -120,7 +131,7 @@ export class FaunaAbisal {
       for (let i = 0; i < (plan.get(e.id) ?? 0); i++) {
         const h = this.casa(e, n * 31 + seed);
         const y0 = this.suelo(h.x, h.z) + 6 + OASIS_ALTO_M * hash01(n + seed * 7, 4);
-        const b: Bicho = { n, id: `${e.id}:${i}`, e, x: h.x, y: 0, z: h.z, yaw: 2 * Math.PI * hash01(n, 5), home: h, desde: -CRECER_DIAS, muerto: false, tt: 0, y0 };
+        const b: Bicho = { n, id: `${e.id}:${i}`, e, x: h.x, y: 0, z: h.z, yaw: 2 * Math.PI * hash01(n, 5), home: h, desde: -CRECER_DIAS, muerto: false, tt: 0, y0, sexo: sexOf(n + seed * 101) };
         n++;
         b.y = this.alturaDe(b, b.x, b.z);
         this.salir(b);
@@ -190,6 +201,39 @@ export class FaunaAbisal {
     }
   }
 
+  /** El calendario de la escena (el del tablón: su mes, 1–12); sin él, el suyo desde `dia0`. */
+  calendario?: () => number;
+
+  /** El mes (1–12) de su reloj. */
+  mes(): number {
+    return this.calendario?.() ?? monthOf(this.dia, this.dia0);
+  }
+
+  /** La madre de una cría que nace: una hembra adulta viva de su especie; la que se apareó, primero; la más cercana a su casa. */
+  private madrePara(b: Bicho): Bicho | undefined {
+    let best: Bicho | undefined;
+    let bd = Infinity;
+    for (const o of this.bichos) {
+      if (o === b || o.muerto || o.e !== b.e || o.sexo !== "hembra" || this.talla(o) < 1) continue;
+      const d = Math.hypot(o.x - b.home.x, o.z - b.home.z) - (o.prenada ? 1e6 : 0);
+      if (d < bd) {
+        bd = d;
+        best = o;
+      }
+    }
+    return best;
+  }
+
+  /** ¿Está en celo ahora? (Los adultos de su especie en su época.) */
+  enCelo(b: Bicho): boolean {
+    return !b.muerto && this.talla(b) >= 1 && enCeloS2(b.e.id, b.n, this.mes());
+  }
+
+  /** Su tamaño sobre el adulto, desde fuera (el censo). */
+  tallaDe(b: Bicho): number {
+    return this.talla(b);
+  }
+
   /** Su tamaño sobre el adulto (una cría crece hasta él). */
   private talla(b: Bicho): number {
     return Math.max(0.4, Math.min(1, 0.4 + (0.6 * (this.dia - b.desde)) / CRECER_DIAS));
@@ -233,17 +277,34 @@ export class FaunaAbisal {
     for (const b of this.bichos)
       if (b.muerto && this.dia >= b.desde) {
         b.muerto = false;
-        b.x = b.home.x;
-        b.z = b.home.z;
-        b.y = this.alturaDe(b, b.x, b.z);
+        // D103 (T80): nace de una hembra adulta de su especie, junto a ella (la que se apareó, si la hay).
+        const m = this.madrePara(b);
+        b.madre = m?.n;
+        if (m) m.prenada = false;
+        const a = 2 * Math.PI * hash01(b.n, this.eventos.length + 3);
+        const L = largoDibujoS2(b.e.id);
+        b.x = m ? m.x + Math.sin(a) * L * 2 : b.home.x;
+        b.z = m ? m.z + Math.cos(a) * L * 2 : b.home.z;
+        b.y = m ? m.y : this.alturaDe(b, b.x, b.z);
         b.intent = undefined;
         this.salir(b);
-        this.eventos.push({ dia: this.dia, que: "nace", presa: b.e.id, texto: `nace ${b.e.nombre}` });
+        this.eventos.push({ dia: this.dia, que: "nace", presa: b.e.id, texto: m ? `nace una cría de ${b.e.nombre.replace(/^una? /, "")} junto a su madre` : `nace ${b.e.nombre}` });
       }
     if (this.acum >= DECIDE_S) {
       const ddDecide = (dd * this.acum) / Math.max(dt, 1e-9);
-      const agentes: Agent[] = this.bichos.map((b) => ({ id: b.n, species: b.e.id, x: b.x, z: b.z, home: b.home, scale: b.muerto ? 0 : this.talla(b), young: this.talla(b) < 0.7, inWater: true }));
+      const mes = this.mes();
+      const agentes: Agent[] = this.bichos.map((b) => {
+        const talla = b.muerto ? 0 : this.talla(b);
+        const cria = talla > 0 && talla < 1;
+        const madre = cria && b.madre !== undefined && !this.bichos[b.madre]!.muerto ? b.madre : undefined;
+        return { id: b.n, species: b.e.id, x: b.x, z: b.z, home: b.home, scale: talla, young: talla < 0.7, inWater: true, sex: b.sexo, estrus: talla >= 1 && enCeloS2(b.e.id, b.n, mes), ...(madre !== undefined ? { mother: madre } : {}) };
+      });
       const r = this.eco.step(this.acum, ddDecide, t, agentes, (a, m) => this.comer(a, m));
+      for (const m of r.matings) {
+        const h = this.bichos[m.female]!;
+        h.prenada = true;
+        this.eventos.push({ dia: this.dia, que: "aparea", presa: h.e.id, texto: `${h.e.nombre} se aparea` });
+      }
       this.acum = 0;
       for (const b of this.bichos) {
         b.intent = r.intents.get(b.n);
@@ -318,3 +379,54 @@ export class FaunaAbisal {
 
 /** Su escala de dibujo: el largo de su morfología por esto (D87, T75: ×2 con el tope de 20 m). */
 export const escalaAbisal = escalaS2;
+
+/** Una fila del censo de la fauna abisal (D103, T80: «el censo de la fauna del 2 a la vista, como el tablón del 3»). */
+export interface FilaCensoS2 {
+  readonly id: string;
+  readonly nombre: string;
+  readonly nivel: EspecieS2["nivel"];
+  /** Los que nadan ahora, y de ellos las crías. */
+  readonly vivos: number;
+  readonly crias: number;
+  /** Los adultos en celo ahora y las hembras que esperan cría. */
+  readonly enCelo: number;
+  readonly prenadas: number;
+  /** Su época de celo, en palabras. */
+  readonly epoca: string;
+  /** Lo que come (alimentos y presas) y quién lo come, en palabras. */
+  readonly come: readonly string[];
+  readonly loComen: readonly string[];
+  /** Cazados y nacidos (de los eventos que se guardan). */
+  readonly cazados: number;
+  readonly nacidos: number;
+  /** Cómo defienden las madres a sus crías (o por qué no). */
+  readonly madres: string;
+}
+
+const sinArticulo = (s: string): string => s.replace(/^una? /, "");
+
+/** El censo de la fauna abisal tal como está ahora: una fila por especie, por niveles (presas, meso, ápice). */
+export function censoS2(f: FaunaAbisal): FilaCensoS2[] {
+  const alimento = new Map(ALIMENTOS_S2.map((a) => [a.id, a.nombre.replace(/^(el|la|los|las) /, "")]));
+  return ESPECIES_S2.map((e) => {
+    const suyos = f.bichos.filter((b) => b.e === e && !b.muerto);
+    const crias = suyos.filter((b) => f.tallaDe(b) < 1).length;
+    const ev = f.eventos.filter((x) => x.presa === e.id);
+    const def = DEFENSAS_S2[e.id];
+    return {
+      id: e.id,
+      nombre: sinArticulo(e.nombre),
+      nivel: e.nivel,
+      vivos: suyos.length,
+      crias,
+      enCelo: suyos.filter((b) => f.enCelo(b)).length,
+      prenadas: suyos.filter((b) => b.prenada).length,
+      epoca: epocaCeloS2(e.id),
+      come: [...(e.caza ?? []).map((p) => sinArticulo(especieS2(p)!.nombre)), ...(e.come ?? []).map((a) => alimento.get(a)!)],
+      loComen: ESPECIES_S2.filter((x) => x.caza?.includes(e.id)).map((x) => sinArticulo(x.nombre)),
+      cazados: ev.filter((x) => x.que === "caza").length,
+      nacidos: ev.filter((x) => x.que === "nace").length,
+      madres: def ? def.verb : (SIN_DEFENSA_S2[e.id] ?? ""),
+    };
+  });
+}

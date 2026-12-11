@@ -48,3 +48,4 @@ body.panel-on:has(.s3-abeja-card:not(.hidden)) .s3-pupa-etapa { display: none !i
 /* D60 (T60): under the ship's water (the santuario 2), a blue-green veil over the view; cheap: no pass of its own. */
 .s3-bajo-agua { position: fixed; inset: 0; pointer-events: none; display: none; background: radial-gradient(ellipse at 50% 30%, rgba(70, 170, 195, 0.16), rgba(12, 70, 100, 0.34)); }
 .s3-bajo-agua.on { display: block; }
+.s3-censo .cz-celo { color: #ff9bd2; }

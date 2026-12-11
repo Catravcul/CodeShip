@@ -106,6 +106,9 @@ export interface GrimorioEntorno {
   figura?: { readonly rig: THREE.Object3D; readonly humana: THREE.Object3D };
   /** T54: dónde está su cuerpo: en el suelo, en el agua o en el aire (el gesto de su forma de insecto). */
   cuerpoEn?(): "suelo" | "agua" | "aire";
+  /** T79 (D101): ¿vuela con «Volar» (en el aire o bajo el agua) o cae de un borde? (el gesto de vuelo de su forma). */
+  volando?(): boolean;
+  cae?(): boolean;
 }
 
 /**
@@ -192,6 +195,11 @@ export class GrimorioJugadora {
    * T54: lo que se baja su vista en la forma que tiene (1 en la humana; un insecto de su largo tiene los ojos a la mitad
    * de su altura): la cámara (primera y tercera persona) mira desde ahí.
    */
+  /** T79: el gesto de su forma ahora (prueba en vivo; vacío en la humana). */
+  get gestoForma(): string {
+    return this.forma === HUMANA ? "" : (this.formaFig?.gesto ?? "");
+  }
+
   get ojo(): number {
     return this.forma === HUMANA ? 1 : OJO_INSECTO;
   }
@@ -679,7 +687,7 @@ export class GrimorioJugadora {
     if (f) {
       f.poner(this.forma);
       const en = this.e.cuerpoEn?.() ?? "suelo";
-      f.update(dt, ALTO_M * this.talla, en === "aire" ? "volar" : en === "agua" ? "nadar" : this.rapidez > 0.4 ? "andar" : "calma");
+      f.update(dt, ALTO_M * this.talla, { en, vuela: this.e.volando?.() ?? en === "aire", cae: this.e.cae?.() ?? false, rapidezMs: this.rapidez });
     }
   }
 

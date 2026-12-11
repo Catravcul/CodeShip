@@ -1,156 +1,173 @@
 import { describe, expect, it } from "vitest";
-import { CEDRO, blockCorners, blockFrame, colossalTree, type ColossalTree } from "./arboles-colosales";
+import { CEDRO, CEDRO_PARED, blockCorners, blockFrame, fibonacciDirs, inBlock, wallSpacing, wallTree, type V3, type WallRoom } from "./arboles-colosales";
 
-/** A rhombus like the hall's (52°): its roof up to the apex over (0, 0), its floor the mirror down to the nadir. */
-const roof = (x: number, z: number) => 200 + 825 * Math.max(0, 1 - Math.max(Math.abs(x), Math.abs(z)) / 640);
-const floor = (x: number, z: number) => -roof(x, z);
-const SKY = 170;
-const tree = (x: number, z: number, room = 150): ColossalTree =>
-  colossalTree({ id: `t${x}`, x, z }, { roof, floor, room: () => room, toward: Math.atan2(-z, -x), sky: SKY });
-const slopeDeg = (b: ColossalTree["wood"][number]) => (Math.asin(Math.min(1, Math.abs(blockFrame(b).ay.y))) * 180) / Math.PI;
+/** A sphere like the hall's (R 1025 m round the origin), its middle kept clear within 790 m, a sector kept clear too. */
+const R = 1025;
+const C = { x: 0, y: 0, z: 0 };
+const dist = (p: V3) => Math.hypot(p.x, p.y, p.z);
+const sector = (p: V3) => p.y < 200 && Math.abs(Math.atan2(p.z, p.x) + Math.PI / 2) < 0.3;
+const feet = fibonacciDirs(24, 40);
+const room: WallRoom = { centre: C, r: R, feet, free: (p, m) => dist(p) >= 790 + m && !sector(p), waterY: 0, sky: 170 };
+const grow = (k: number, lake?: { az: number; joinY: number }) => wallTree(`t${k}`, k, room, lake);
+const slopeDeg = (b: { a: V3; b: V3 }) => (Math.asin(Math.min(1, Math.abs(blockFrame(b as never).ay.y))) * 180) / Math.PI;
 
-describe("árboles colosales: cedros del Líbano de bloques girados (T37, D19, D24)", () => {
-  // At half the base's radius (320 m from the middle), on the axis east.
-  const t = tree(320, 0);
+describe("árboles colosales de la pared: cedros del Líbano de bloques girados que nacen de la pared (T52, D44)", () => {
+  const trees = feet.map((_, k) => grow(k)).filter((t) => t !== undefined);
+  // The highest: born near the upper pole, hanging into the hall.
+  const t = grow(0)!;
   const crown = t.wood.filter((b) => b.kind !== "raiz");
-  const roots = t.wood.filter((b) => b.kind === "raiz");
 
-  it("lo más alto llega a 8 m del techo (las guías de su copa); nada pasa del techo ni de las caras de abajo", () => {
-    const gaps = t.wood.flatMap((b) => blockCorners(b).map((p) => roof(p.x, p.z) - p.y));
-    expect(Math.min(...gaps)).toBeGreaterThan(CEDRO.roofGap.value - 0.5);
-    expect(Math.min(...gaps)).toBeLessThan(CEDRO.roofGap.value + 1.5);
-    for (const b of roots) for (const p of blockCorners(b)) expect(p.y - floor(p.x, p.z), b.chain).toBeGreaterThan(CEDRO.roofGap.value - 0.5);
+  it("repartidos a igual distancia: una red de Fibonacci, cada pie con la misma parte de la pared (sus vecinos a 657–712 m)", () => {
+    const sp = wallSpacing(feet, R);
+    expect(sp.min).toBeGreaterThan(650);
+    expect(sp.max).toBeLessThan(720);
+    expect(sp.max / sp.min).toBeLessThan(1.1);
+    for (const u of feet) expect(Math.hypot(u.x, u.y, u.z)).toBeCloseTo(1, 9);
+    // As many over the equator as under it.
+    expect(feet.filter((u) => u.y > 0).length).toBe(12);
+    expect(CEDRO_PARED.value.count).toBeGreaterThanOrEqual(20);
   });
 
-  it("un tronco columnar y macizo (2,5 m por 40 m del real) que se abre en guías erguidas, como los viejos a cielo abierto", () => {
-    const H = t.top;
-    expect(t.trunkWidth(t.split - 1) / H).toBeGreaterThan(0.8 * CEDRO.width.value);
-    expect(t.trunkWidth(1) / t.trunkWidth(t.split - 1), "acampanado a ras del agua").toBeGreaterThanOrEqual(CEDRO.flare.value - 0.01);
+  it("nace de la pared y crece hacia dentro, como un marco: nada entra en el centro ni en lo que la nave guarda libre, ni sale de la pared", () => {
+    for (const g of trees) {
+      expect(dist(g.foot)).toBeCloseTo(R, 6);
+      expect(-(g.axis.x * g.foot.x + g.axis.y * g.foot.y + g.axis.z * g.foot.z) / R, g.id).toBeGreaterThan(Math.cos((CEDRO_PARED.value.tiltDeg * Math.PI) / 180) - 1e-9);
+      expect(g.depth).toBeLessThanOrEqual(CEDRO_PARED.value.reachIn);
+      for (const b of g.wood) {
+        const f = blockFrame(b);
+        if (b.kind === "raiz" || b.chain === "tronco") continue;
+        expect(dist(f.c), `${g.id} ${b.chain}`).toBeGreaterThan(790);
+        expect(dist(f.c), `${g.id} ${b.chain}`).toBeLessThan(R - CEDRO.roofGap.value + 1e-6);
+        expect(sector(f.c), `${g.id} ${b.chain}`).toBe(false);
+      }
+    }
+  });
+
+  it("cada uno en su parte de la pared: ninguna rama pasa a la de otro", () => {
+    for (const g of trees) {
+      const own = feet[Number(g.id.slice(1))]!;
+      for (const b of g.wood) {
+        if (b.kind === "tallo") continue;
+        const p = blockFrame(b).c;
+        const l = dist(p);
+        const dir = { x: p.x / l, y: p.y / l, z: p.z / l };
+        const a = Math.acos(dir.x * own.x + dir.y * own.y + dir.z * own.z);
+        for (const v of feet) if (v !== own) expect(Math.acos(dir.x * v.x + dir.y * v.y + dir.z * v.z), `${g.id} ${b.chain}`).toBeGreaterThan(a - 1e-9);
+      }
+    }
+  });
+
+  it("un tronco columnar y macizo, acampanado donde nace, que se abre en guías erguidas (D24)", () => {
+    const trunk = t.wood.filter((b) => b.chain === "tronco");
+    expect(trunk.length).toBeGreaterThan(0);
+    expect(trunk[0]!.w).toBeGreaterThan(trunk.at(-1)!.w * 1.2);
     const leaders = new Set(t.wood.filter((b) => b.kind === "tallo" && b.chain.startsWith("guia")).map((b) => b.chain));
     expect(leaders.size).toBe(CEDRO.leaders.value);
-    for (const b of t.wood.filter((q) => q.kind === "tallo")) expect(slopeDeg(b), b.chain).toBeGreaterThan(60);
+    // Erect: along its axis.
+    for (const b of t.wood.filter((q) => q.kind === "tallo")) {
+      const f = blockFrame(b);
+      expect(Math.abs(f.ay.x * t.axis.x + f.ay.y * t.axis.y + f.ay.z * t.axis.z), b.chain).toBeGreaterThan(Math.cos((30 * Math.PI) / 180));
+    }
   });
 
-  it("ramas en pisos horizontales: cada piso a su altura, sus brazos planos y largos, sus ramas en el mismo plano", () => {
+  it("ramas en pisos paralelos a la pared (la del techo, horizontales): cada brazo casi a la misma distancia del centro, sus ramas en el mismo plano", () => {
     const limbs = new Map<string, typeof crown>();
     for (const b of crown.filter((q) => q.kind === "brazo")) limbs.set(b.chain, [...(limbs.get(b.chain) ?? []), b]);
-    const tiers = new Set([...limbs.keys()].map((k) => k.split("-")[1]));
-    expect(tiers.size).toBe(CEDRO.tiers.value);
+    expect(new Set([...limbs.keys()].map((k) => k.split("-")[1])).size).toBe(CEDRO.tiers.value);
     expect(limbs.size).toBeGreaterThanOrEqual(CEDRO.tiers.value * (CEDRO.limbs.value - 1));
     let longest = 0;
     for (const [id, bs] of limbs) {
-      const a = bs[0]!.a;
-      const reach = Math.max(...bs.map((b) => Math.hypot(b.b.x - t.x, b.b.z - t.z)));
+      const r0 = dist(bs[0]!.a);
+      const reach = Math.max(...bs.map((b) => dist({ x: b.b.x - bs[0]!.a.x, y: b.b.y - bs[0]!.a.y, z: b.b.z - bs[0]!.a.z })));
       longest = Math.max(longest, reach);
-      // Level after its first stretch: no block steeper than the rule, and the whole limb within a few metres of height.
-      for (const b of bs.slice(1)) expect(slopeDeg(b), id).toBeLessThanOrEqual(CEDRO.levelDeg.value);
-      expect(Math.max(...bs.map((b) => Math.abs(b.b.y - a.y))), id).toBeLessThan(0.12 * reach + 4);
+      for (const b of bs) expect(Math.abs(dist(b.b) - r0), id).toBeLessThan(0.08 * reach + 6);
     }
-    expect(longest, "brazos enormes").toBeGreaterThan(0.85 * 150);
-    for (const b of crown.filter((q) => q.kind === "rama")) expect(slopeDeg(b), b.chain).toBeLessThanOrEqual(CEDRO.levelDeg.value);
+    expect(longest, "brazos enormes").toBeGreaterThan(200);
+    // Near the upper pole the tiers are level: its limbs and branches flat (a cedar's).
+    for (const b of crown.filter((q) => q.kind === "brazo" || q.kind === "rama")) expect(slopeDeg(b), b.chain).toBeLessThan(40);
   });
 
-  it("copa tabular de adulto: el piso de arriba casi tan ancho como el más ancho (hacia el centro, donde hay techo)", () => {
-    const reachOf = (tier: number) => Math.max(0, ...crown.filter((b) => b.kind === "brazo" && b.chain.startsWith(`brazo-${tier}-`)).map((b) => Math.hypot(b.b.x - t.x, b.b.z - t.z)));
-    const all = Array.from({ length: CEDRO.tiers.value }, (_, i) => reachOf(i));
-    expect(all.at(-1)!).toBeGreaterThan(0.6 * Math.max(...all));
-  });
-
-  it("la copa no baja al paso de las alfombras: bajo él, solo el tronco", () => {
-    for (const b of crown) {
-      if (b.kind === "tallo") continue;
-      for (const p of blockCorners(b)) expect(p.y, b.chain).toBeGreaterThan(SKY + 20);
-    }
-  });
-
-  it("raíces largas bajo el agua: un árbol invertido, espejo aproximado de la copa", () => {
-    for (const b of roots) for (const p of blockCorners(b)) expect(p.y, b.chain).toBeLessThan(0);
-    const deepest = Math.min(...roots.flatMap((b) => blockCorners(b).map((p) => p.y)));
-    expect(-deepest).toBeGreaterThan(CEDRO.roots.value.depth * 0.85 * t.top);
-    const rootLimbs = new Set(roots.filter((b) => b.chain.startsWith("raiz-brazo")).map((b) => b.chain.split("-")[2]));
-    expect(rootLimbs.size, "pisos de raíces").toBe(CEDRO.roots.value.tiers);
-    const spread = (bs: typeof roots) => Math.max(...bs.map((b) => Math.hypot(b.b.x - t.x, b.b.z - t.z)));
-    expect(spread(roots)).toBeGreaterThan(0.6 * spread(crown));
-    for (const b of roots.filter((q) => q.chain.startsWith("raiz-brazo"))) expect(slopeDeg(b), b.chain).toBeLessThanOrEqual(CEDRO.levelDeg.value + 10);
-  });
-
-  it("sin hojas ni flores ni placas del follaje (D32): ramillas finas y planas en los pisos, más de una y media por rama", () => {
+  it("sin hojas ni flores (D32): una ramilla fina por rama, y deja ver a través", () => {
     expect("leaves" in t).toBe(false);
     const ramas = crown.filter((b) => b.kind === "rama");
     const ramillas = crown.filter((b) => b.kind === "ramilla");
-    expect(ramillas.length).toBeGreaterThanOrEqual(1.5 * ramas.length);
-    for (const b of ramillas) {
-      expect(Math.max(b.w, b.d)).toBeLessThanOrEqual(1);
-      expect(slopeDeg(b), b.chain).toBeLessThanOrEqual(CEDRO.levelDeg.value);
-      for (const p of blockCorners(b)) expect(p.y, b.chain).toBeGreaterThan(SKY + 20);
-    }
-  });
-
-  it("deja ver a través (D32): desde abajo, la madera de la copa tapa menos de la mitad de su planta (con las placas de T37, ~76 %)", () => {
-    const blocks = crown.filter((b) => b.kind === "brazo" || b.kind === "rama" || b.kind === "ramilla");
-    const R = 150;
+    expect(ramas.length).toBeGreaterThan(20);
+    expect(ramillas.length).toBeGreaterThanOrEqual(0.8 * ramas.length);
+    for (const b of ramillas) expect(Math.max(b.w, b.d)).toBeLessThanOrEqual(1);
+    // From below (the hall's middle), its crown hides less than a fifth of the wall behind it within 300 m of its foot.
     let hit = 0;
     let n = 0;
-    for (let x = -R; x <= R; x += 3)
-      for (let z = -R; z <= R; z += 3) {
-        if (Math.hypot(x, z) > R || Math.hypot(x, z) < 12) continue;
+    const blocks = crown.filter((b) => b.kind === "brazo" || b.kind === "rama" || b.kind === "ramilla");
+    for (let x = -300; x <= 300; x += 10)
+      for (let z = -300; z <= 300; z += 10) {
+        if (Math.hypot(x, z) > 300 || Math.hypot(x, z) < 40) continue;
         n++;
-        const px = t.x + x;
-        const pz = t.z + z;
-        const covered = blocks.some((b) => {
-          const f = blockFrame(b);
-          const h = Math.hypot(f.ay.x, f.ay.z) || 1;
-          const dx = px - f.c.x;
-          const dz = pz - f.c.z;
-          return Math.abs((dx * f.ay.x + dz * f.ay.z) / h) < (f.len * h) / 2 && Math.abs((-dx * f.ay.z + dz * f.ay.x) / h) < Math.max(b.w, b.d) / 2;
-        });
-        if (covered) hit++;
+        const top = { x: t.foot.x + x, y: 0, z: t.foot.z + z };
+        const d = Math.hypot(top.x, top.z);
+        if (d >= R) continue;
+        const wall = { ...top, y: Math.sqrt(R * R - d * d) };
+        let seen = false;
+        for (let k = 0; k <= 60 && !seen; k++) {
+          const p = { x: (wall.x * k) / 60, y: (wall.y * k) / 60, z: (wall.z * k) / 60 };
+          if (dist(p) < 790) continue;
+          if (blocks.some((b) => inBlock(b, p))) seen = true;
+        }
+        if (seen) hit++;
       }
-    expect(hit / n).toBeLessThan(0.5);
+    expect(hit / n).toBeLessThan(0.2);
   });
 
-  it("barato: menos de 1 400 bloques de madera por árbol", () => {
-    expect(t.wood.length).toBeLessThan(1400);
+  it("raíces sobre la pared alrededor de su pie, medio hundidas en la roca", () => {
+    const roots = t.wood.filter((b) => b.chain.startsWith("raiz-pared"));
+    expect(new Set(roots.map((b) => b.chain)).size).toBeGreaterThanOrEqual(3);
+    for (const b of roots) expect(Math.abs(dist(blockFrame(b).c) - R), b.chain).toBeLessThan(b.w);
   });
 
-  it("no pasa de su sitio: ningún bloque más lejos del eje que lo que le deja la nave", () => {
-    const small = tree(-250, -200, 90);
-    for (const b of small.wood)
-      for (const p of [b.a, b.b]) expect(Math.hypot(p.x + 250, p.z + 200)).toBeLessThan(90 + 12);
-  });
-
-  it("perchas sobre los brazos para los maestros (sin rama ni ramilla encima: en lo desnudo del brazo) y nidos colgados bajo ellos", () => {
+  it("perchas sobre los brazos que miran arriba, sobre el lago y el paso de las alfombras, sin madera encima; nidos colgados bajo ellos", () => {
     expect(t.perches.length).toBeGreaterThan(100);
-    const over = t.wood.filter((b) => b.kind === "rama" || b.kind === "ramilla");
+    const others = t.wood.filter((b) => b.kind !== "raiz");
     for (const p of t.perches) {
       expect(p.width).toBeGreaterThanOrEqual(CEDRO.perch.value.minWidth);
       expect(p.slopeDeg).toBeLessThanOrEqual(CEDRO.perch.value.maxSlopeDeg);
-      expect(p.y).toBeGreaterThan(SKY + 20);
-      for (const b of over) {
-        const f = blockFrame(b);
-        if (f.c.y - p.y < 0.5 || f.c.y - p.y > CEDRO.perch.value.headroomM) continue;
-        const h = Math.hypot(f.ay.x, f.ay.z) || 1;
-        const dx = p.x - f.c.x;
-        const dz = p.z - f.c.z;
-        const inside = Math.abs((dx * f.ay.x + dz * f.ay.z) / h) < (f.len * h) / 2 + 1 && Math.abs((-dx * f.ay.z + dz * f.ay.x) / h) < b.w / 2 + 1;
-        expect(inside, `percha (${p.x.toFixed(0)}, ${p.y.toFixed(0)}, ${p.z.toFixed(0)}) bajo ${b.chain}`).toBe(false);
-      }
+      expect(p.y).toBeGreaterThan(room.sky + 20);
+      // Her headroom: no wood just over her feet.
+      for (const h of [2, 6, 10]) expect(others.some((b) => inBlock(b, { x: p.x, y: p.y + h, z: p.z })), `percha (${p.x.toFixed(0)}, ${p.y.toFixed(0)}, ${p.z.toFixed(0)})`).toBe(false);
     }
     expect(t.nests.length).toBeGreaterThanOrEqual(CEDRO.tiers.value * 2);
-    for (const n of t.nests) expect(n.y).toBeGreaterThan(SKY + 10);
+    // Under the water, none.
+    for (const g of trees) if (g.foot.y < -200) expect(g.perches.length, g.id).toBe(0);
   });
 
-  it("su pie: un rellano sobre una raíz, a ras del agua y libre de su tronco, con el cielo despejado hasta las alfombras", () => {
-    const L = t.foot.landing;
-    expect(L.x1 - L.x0).toBeGreaterThan(9.6);
-    for (const s of t.solids) {
-      const hit = s.x0 < L.x1 && s.x1 > L.x0 && s.z0 < L.z1 && s.z1 > L.z0 && s.y0 < SKY && s.y1 > 0;
-      expect(hit).toBe(false);
+  it("donde la pared deja poco sitio (o lo guarda la nave) no crece: ningún árbol de menos de su hondura mínima", () => {
+    for (const g of trees) expect(g.depth).toBeGreaterThanOrEqual(CEDRO_PARED.value.minDepth);
+    const thin: WallRoom = { ...room, free: (p, m) => dist(p) >= 1010 + m };
+    expect(wallTree("x", 0, thin)).toBeUndefined();
+  });
+
+  it("uno lleva su raíz larga por la pared hasta el lago: la corteza donde se agarra la abeja, vertical y mirando a la nave", () => {
+    const k = feet.findIndex((u) => u.y * R > 400 && u.y * R < 600);
+    const g = grow(k, { az: Math.atan2(feet[k]!.z, feet[k]!.x) + 0.2, joinY: 250 })!;
+    const root = g.wood.filter((b) => b.chain === "raiz-lago");
+    expect(Math.min(...root.flatMap((b) => blockCorners(b).map((q) => q.y)))).toBeLessThan(room.waterY - 5);
+    const c = g.reposo!;
+    expect(c.y0).toBeGreaterThan(room.waterY);
+    expect(c.y1).toBeGreaterThan(c.y0 + 100);
+    for (const y of [c.y0, (c.y0 + c.y1) / 2, c.y1]) {
+      const p = c.at(y);
+      const q = { x: p.x, y, z: p.z };
+      // On the bark: out of the wood by less than a metre and a half, facing the middle.
+      expect(root.some((b) => inBlock(b, q)), `${y}`).toBe(false);
+      expect(root.some((b) => inBlock(b, { x: q.x - c.nx * 1.5, y, z: q.z - c.nz * 1.5 })), `${y}`).toBe(true);
+      expect(c.nx * p.x + c.nz * p.z).toBeLessThan(0);
     }
-    expect(t.solids.some((s) => s.y0 < -50), "el tronco de las raíces, también sólido bajo el agua").toBe(true);
+    expect(grow(k)!.reposo).toBeUndefined();
+  });
+
+  it("barato: menos de 260 bloques por árbol", () => {
+    for (const g of trees) expect(g.wood.length, g.id).toBeLessThan(260);
   });
 
   it("es el mismo árbol cada vez", () => {
-    expect(JSON.stringify(tree(320, 0).wood.slice(0, 40))).toBe(JSON.stringify(t.wood.slice(0, 40)));
+    expect(JSON.stringify(grow(0)!.wood.slice(0, 40))).toBe(JSON.stringify(t.wood.slice(0, 40)));
   });
 });

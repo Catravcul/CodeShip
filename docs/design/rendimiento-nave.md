@@ -265,3 +265,50 @@ se comparan), T46 → T51:
 
 Menos llamadas (las estaciones eran varias cada una) y ~36 000 triángulos más en la peor vista: dentro del presupuesto
 de 400 llamadas.
+
+## T50 (2026-12-10): el centro galáctico (D43)
+
+Los murales de la pared (una malla con un atlas de 3072 × 1536 dibujado al cargar, ~10 000 triángulos y sus órbitas de
+hilo) pasan a Sagitario A\* en el centro y el sistema solar en esferas con estatuas ([montana-hueca.md](montana-hueca.md)
+«El centro galáctico»): el agujero negro, 3 llamadas (sombra, anillo y disco, sin texturas); cada esfera, sus estatuas en
+una geometría (vertex colors, un sombreador propio que las ilumina desde el Sol) y su vidrio de luz sumada (sin ordenar);
+Saturno, sus anillos; el brillo del Sol; los hilos de las órbitas y el camino del Sol; los nombres (sprites de 512 × 128).
+Las ~200 estatuas, ~1 300 bloques: unos 50 000 triángulos.
+
+Medido con `tools/rendimiento-nave.mjs` (SwiftShader, pixelRatio 2; nueva parte `centro` en `--partes`), T46 → T50, y lo
+que cuesta el centro en cada vista (escondiéndolo):
+
+| Vista | Llamadas | Triángulos | el centro: llamadas | el centro: triángulos |
+| --- | --- | --- | --- | --- |
+| centro | 246 → 251 | 334 k → 326 k | 6 | 2 k |
+| borde-tunel | 278 → 313 | 419 k → 461 k | 29 | 41 k |
+| arbol | 32 → 35 | 141 k → 131 k | 4 | 0 |
+| piso-muro | 106 → 141 | 400 k → 441 k | 36 | 51 k |
+| **la peor vista** | **278 → 313** | **419 k → 461 k** | **36** | **51 k** |
+
+Dentro del presupuesto (400 llamadas, 1 M de triángulos). El tiempo de GPU del centro, en el ruido de SwiftShader con la
+máquina cargada (±100 ms entre pasadas); su CPU, la de 9 cuerpos por fotograma (despreciable). La carga deja de dibujar el
+atlas de los murales.
+
+## T52 (2026-12-11): los cedros nacen de la pared (D44)
+
+Fuera los siete cedros de pie en el lago (~8 400 triángulos y una llamada cada uno: 58 600 y 7); en su lugar, 20 cedros
+que nacen de la pared ([montana-hueca.md](montana-hueca.md) «Árboles colosales»), cada uno de 75–210 bloques (bloques
+el doble de largos, tres pisos de cuatro brazos y una ramilla por rama), y las siete raíces a flote de los edificios.
+Todo va en **una malla por cara** hacia la que mira el pie (arriba, abajo y los cuatro lados): **6 llamadas y ~36 600
+triángulos** (`rendimiento-nave.test.ts`: menos de 58 600 y 6 llamadas). Una cara fuera de pantalla no se dibuja.
+
+Medido con `tools/rendimiento-nave.mjs --partes` (SwiftShader, pixelRatio 2; la vista «arbol» pasa al pie del cedro de
+la abeja, mirando a su raíz y su copa), lo que cuestan los árboles en cada vista, antes (lo medido en T46, con los siete cedros; no en la misma tanda) →
+después:
+
+| Vista | Llamadas de la vista | Triángulos de la vista | Los árboles: llamadas | Los árboles: triángulos |
+| --- | --- | --- | --- | --- |
+| centro | 246 → 245 | 334 k → 310 k | 7 → 6 | 58,6 k → 36,4 k |
+| borde-tunel | 278 → 273 | 419 k → 352 k | 7 → 6 | 58,6 k → 36,6 k |
+| arbol (otro sitio) | 32 → 30 | 141 k → 123 k | — → 4 | — → 24,7 k |
+| piso-muro | 106 → 99 | 400 k → 317 k | 7 → 6 | 58,6 k → 36,6 k |
+| **la peor vista** | **278 → 273** | **419 k → 352 k** | | |
+
+En GPU (SwiftShader, ruidoso), quitar los árboles ahorra 5–135 ms según la vista (antes, desde el pie de un cedro,
+~37 % del tiempo). `colossalTrees` tarda ~0,15 s la primera vez (dos pasadas: la segunda con el sitio de la abeja).

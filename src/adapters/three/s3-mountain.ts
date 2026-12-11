@@ -3,16 +3,17 @@ import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { ceilingAt, isHallLake } from "@modules/aerial-sanctuary/data/montana";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
-import { buildMurals, buildSky } from "./s3-wall-art";
+import { buildSky } from "./s3-wall-art";
 import { buildLowerHalf } from "./s3-esfera";
 
 /**
  * The hall inside the mountain (docs/design/montana-hueca.md, santuario3-estructura.md), a scene of its own, and all of
  * it space (D2, Berón 2026-12-08: «La pirámide del santuario 3 es el espacio. Quita las paredes con respiraderos que hay
  * entre los murales… El suelo de la pirámide también es espacio, con estrellas y oscuridad»): no station panels; one sky
- * from the walls' foot to the apex and on the lake's bed, the Milky Way centred on the Sun, with the dark of space and
- * its stars under it, seen through the clear water too (s3-wall-art.ts buildSky); over it the murals, round as planets,
- * orbiting the apex, where the Sun's mural is (buildMurals). The light is even from every side with no visible lamp
+ * from the walls' foot to the apex and on the lake's bed, the Milky Way round where Sagittarius A* is on it, with the
+ * dark of space and its stars under it, seen through the clear water too (s3-wall-art.ts buildSky, s3-esfera.ts); in the
+ * middle, the black hole and the solar system of glass spheres with their statues (D43, T50: s3-centro-galactico.ts,
+ * added by aerial-sanctuary.ts, which moves it). The light is even from every side with no visible lamp
  * (aerial-sanctuary.ts `lightHollow`). Sanctuary 1's buildings are drawn by sanctuary 1's own scene code
  * (adapters/three/s1-models.ts); the gates' leaves, docks and the training rooms are blocks of the layout
  * (aerial-models.ts buildBlocks, their looks in MOUNTAIN_LOOKS below).
@@ -121,8 +122,5 @@ export function buildMountain(L: S3Layout): THREE.Group {
   // The sphere's lower half (D36: s3-esfera.ts): space under the clear lake, the night of the Sun at its pole.
   const lower = buildLowerHalf();
   if (lower) g.add(lower);
-  // The murals (data/muros-nave.ts): the planets and the Sun at the lower pole, under the lake, over the sky.
-  const murals = buildMurals();
-  if (murals) g.add(murals);
   return g;
 }

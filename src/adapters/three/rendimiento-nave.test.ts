@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { colossalTrees } from "@modules/aerial-sanctuary/data/montana";
+import { colossalTrees, naveTowers } from "@modules/aerial-sanctuary/data/montana";
 import { buildGiantTrees, woodOf } from "./s3-giant-trees";
 import { bakeFigure, FarFigure, FIGURE_FAR_M } from "./figura-lejana";
 import { depthOptions, initialResolution, RESOLUTION_RULE, stepResolution } from "./resolucion-dinamica";
@@ -9,10 +9,10 @@ import { CubeFigure } from "./interior/figure";
 /** T17 (docs/design/rendimiento-nave.md): what the hall draws less of, and that it still draws all of it. */
 const tris = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position!.count) / 3;
 
-describe("presupuesto de los árboles colosales (T37: cedros; D32, T43: sin placas del follaje; que no vuelva a subir)", () => {
-  it("los siete, enteros (madera, ramas y ramillas), en menos de 67 000 triángulos (con las placas de T37, 66 800) y una llamada de dibujo cada uno (antes, glicinias: 333 000–493 000 y 15–22)", () => {
+describe("presupuesto de los árboles colosales (T52, D44: cedros de la pared; no más que los siete cedros de T43–T46)", () => {
+  it("todos los de la pared, enteros (madera, ramas, ramillas y raíces), y las raíces a flote, en menos de 58 600 triángulos y 6 llamadas de dibujo, una por cara (los siete cedros del lago: 58 600 y 7; antes, glicinias: 333 000–493 000 y 15–22)", () => {
     const def = colossalTrees();
-    const g = buildGiantTrees(def.map((t) => ({ def: { id: t.id, label: t.id }, x: 0, z: 0, top: 0 })));
+    const g = buildGiantTrees(naveTowers().map((t) => ({ def: { id: t.id, label: t.id }, x: t.x, z: t.z, top: 0 })));
     let n = 0;
     let calls = 0;
     g.traverse((o) => {
@@ -21,11 +21,12 @@ describe("presupuesto de los árboles colosales (T37: cedros; D32, T43: sin plac
       calls++;
       n += tris(m.geometry) * ((m as THREE.InstancedMesh).isInstancedMesh ? (m as THREE.InstancedMesh).count : 1);
     });
-    expect(n).toBeLessThan(67_000);
-    expect(calls).toBe(def.length);
+    expect(def.length).toBeGreaterThan(15);
+    expect(n).toBeLessThan(58_600);
+    expect(calls).toBeLessThanOrEqual(6);
   });
   it("la madera, negra con reflejos plateados: arriba plata, a los lados la corteza oscura, debajo casi negro", () => {
-    const geo = woodOf(colossalTrees()[0]!);
+    const geo = woodOf(colossalTrees()[0]!.wood);
     const n = geo.attributes.normal!;
     const c = geo.attributes.color!;
     const lum = (i: number) => 0.3 * c.getX(i) + 0.6 * c.getY(i) + 0.1 * c.getZ(i);

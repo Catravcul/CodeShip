@@ -7,7 +7,8 @@ import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import { HOLLOW, NAVE, RHOMBUS, ceilingAt, floorAt, inHollow, lakeWaters } from "./montana";
 import { SGR_A } from "./cielo-nave";
 import { ESFERA, NADIR, fromCentre, nadirPoint, sizes, sphereDir, spherePoint } from "./esfera";
-import { hallHit, muralDiscs, muralPoint } from "./muros-nave";
+import { hallHit } from "./muros-nave";
+import { AGUJERO_NEGRO, CUERPOS } from "./centro-galactico";
 import { BIOME_ISLAND, CORE_DEF, MOUNTAIN } from "./bioma-island";
 import { heightAt } from "../domain/mountain";
 
@@ -65,12 +66,10 @@ describe("la nave es una esfera con el lago en su ecuador (D36)", () => {
   });
 });
 
-describe("el Sol en el polo de abajo, frente a Sagitario A* en el de arriba (D31, D36)", () => {
-  it("el mural del Sol en el eje, en el fondo; Sagitario A* arriba", () => {
-    const sun = muralPoint(muralDiscs().find((d) => d.id === "sol")!, 0, 0);
-    expect(sun.x).toBeCloseTo(HOLLOW.x, 6);
-    expect(sun.z).toBeCloseTo(HOLLOW.z, 6);
-    expect(sun.y).toBeLessThan(NAVE.nadirY + 3);
+describe("Sagitario A* en el centro de la esfera, el Sol a su alrededor (D43, T50); su sitio en el mapa de arriba (D31, D36)", () => {
+  it("el agujero negro en el centro, el sistema solar en sus esferas; arriba, el sitio de Sagitario A* en el mapa de la Vía Láctea", () => {
+    expect(AGUJERO_NEGRO.centro).toEqual(ESFERA.centre);
+    expect(CUERPOS[0]!.id).toBe("sol");
     expect(SGR_A).toMatchObject({ x: HOLLOW.x, y: NAVE.apexY, z: HOLLOW.z });
     expect(SGR_A.source).toMatch(/GRAVITY/);
   });

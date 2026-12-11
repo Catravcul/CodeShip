@@ -1,72 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildLayout } from "./layout";
-import { GATE_H_M, GATE_HALF_M, gates } from "./bioma-island";
-import { GATE_TUNNEL, HOLLOW, NAVE, gateAlongWall } from "./montana";
-import {
-  CULTURES,
-  EGYPT_GODS,
-  GARDINER,
-  GLYPH_PHRASES,
-  MURAL_EYE,
-  MURAL_FRAME,
-  MURAL_PLANETS,
-  MURAL_PLANET_SOURCE,
-  MURAL_SCALE,
-  MURAL_SCENES,
-  OLYMPIANS,
-  SANCTUARY_GOAL,
-  SUN_MURAL,
-  SUN_STORIES,
-  hallHit,
-  muralCoords,
-  muralDir,
-  muralDiscs,
-  muralPoint,
-  orbitPoints,
-  type ArtKind,
-  type MuralDisc,
-  type Vec,
-} from "./muros-nave";
+import { CULTURES, EGYPT_GODS, GARDINER, GLYPH_PHRASES, MURAL_FRAME, MURAL_PLANETS, MURAL_PLANET_SOURCE, MURAL_SCENES, OLYMPIANS, SANCTUARY_GOAL, SUN_MURAL, SUN_STORIES, type ArtKind } from "./muros-nave";
 
-/** Which side of the hall a point is towards (0 south, 1 east, 2 north, 3 west), as the walls. */
-const roofSide = (p: Vec) => {
-  const dx = p.x - HOLLOW.x;
-  const dz = p.z - HOLLOW.z;
-  if (Math.abs(dz) >= Math.abs(dx)) return dz < 0 ? 0 : 2;
-  return dx > 0 ? 1 : 3;
-};
-const insideHall = (p: Vec) => Math.hypot(p.x - HOLLOW.x, p.y - NAVE.waistY, p.z - HOLLOW.z) < NAVE.r;
-/** The disc coordinates of a direction (for muralPoint). */
-const uvOf = (d: MuralDisc, q: Vec): [number, number] => {
-  const c = muralCoords(d, q);
-  return [c.u, c.v];
-};
-
-const L = buildLayout(1);
-// Whatever stands on the sphere's wall today: the floors born from it (D36: within 12 m of it), all over the lake.
-const onWalls = L.world.floors.filter((f) => Math.hypot(Math.max(Math.abs(f.x0 - HOLLOW.x), Math.abs(f.x1 - HOLLOW.x)), Math.max(Math.abs(f.z0 - HOLLOW.z), Math.abs(f.z1 - HOLLOW.z))) > NAVE.r - 12 && f.y > 1);
 const kinds = Object.keys(CULTURES) as ArtKind[];
-const discs = muralDiscs();
-const sun = discs.find((d) => d.id === "sol")!;
-const planets = discs.filter((d) => d.id !== "sol");
-const ORDER = ["mercurio", "venus", "tierra", "marte", "jupiter", "saturno", "urano", "neptuno"];
-/** A disc's outline (its body, `grow` times as big), as directions from the eye. */
-const outline = (d: MuralDisc, grow = 1, n = 48) =>
-  Array.from({ length: n }, (_, k) => {
-    const a = (k * 2 * Math.PI) / n;
-    return muralDir(d, Math.sin(a) * d.sx * grow, Math.cos(a) * d.sy * grow);
-  });
-const deg = (a: Vec, b: Vec) => (Math.acos(Math.max(-1, Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z))) * 180) / Math.PI;
-describe("D2, D15–D17, D31: los murales son planetas a escala que orbitan el Sol de la punta de abajo, bajo el agua (Berón 2026-12-08 y 2026-12-09)", () => {
-  it("un mural por planeta, en su orden; en la punta de abajo el Sol (D31), fuera de la regla: la mitad de grande que antes (D15)", () => {
-    expect(planets.map((d) => d.id)).toEqual(ORDER);
-    expect(sun.thetaDeg).toBe(180);
-    expect(SUN_MURAL.beforeDeg).toBeCloseTo(10.5 * (109.2 / 0.383) ** 0.15, 1);
-    expect(sun.rhoDeg).toBeCloseTo(SUN_MURAL.beforeDeg / 2, 6);
-    // Out of the rule: to scale it would be ~10 Jupiters; here smaller than Jupiter.
-    expect(sun.rhoDeg).toBeLessThan(planets.find((d) => d.id === "jupiter")!.rhoDeg);
-  });
 
+/** D2, D15, D31 and, since D43 (T50), statues: the planets keep their cultures and the Sun its stories (data/estatuas.ts, data/centro-galactico.ts). */
+describe("los murales, ahora estatuas en esferas (D43, D48): cada planeta con su cultura y el Sol con sus historias", () => {
+  it("los ocho planetas en su orden, con su diámetro real", () => {
+    expect(MURAL_PLANETS.map((p) => p.id)).toEqual(["mercurio", "venus", "tierra", "marte", "jupiter", "saturno", "urano", "neptuno"]);
+  });
   it("el Sol muestra varias historias por fila, como Júpiter (D15): curar, abrir los ojos (otros pueblos, robar), proteger a la mujer y las parábolas", () => {
     const ids = SUN_STORIES.map((s) => s.id);
     expect(ids).toEqual(["betesda", "samaritano", "zaqueo", "adultera", "sembrador"]);
@@ -91,57 +32,7 @@ describe("D2, D15–D17, D31: los murales son planetas a escala que orbitan el S
     expect(SANCTUARY_GOAL).toMatch(/protejan y cuiden y nutran/);
   });
 
-  it("a escala entre planetas (D15): radio ∝ diámetro^k con k ≈ 0,5; Mercurio claramente pequeño junto a Júpiter y Saturno, y todos se leen", () => {
-    const k = MURAL_SCALE.k;
-    expect(k).toBeGreaterThanOrEqual(0.45);
-    expect(k).toBeLessThanOrEqual(0.6);
-    const merc = planets[0]!;
-    for (const d of planets) {
-      const body = MURAL_PLANETS.find((b) => b.id === d.id)!;
-      expect(d.rhoDeg / merc.rhoDeg, d.id).toBeCloseTo((body.diameter / MURAL_PLANETS[0]!.diameter) ** k, 6);
-    }
-    const rho = (id: string) => planets.find((d) => d.id === id)!.rhoDeg;
-    // T24 had Mercury at 60 % of Jupiter («extremadamente grande junto a Júpiter»): now under a quarter.
-    expect(rho("mercurio") / rho("jupiter")).toBeLessThan(0.25);
-    expect(rho("mercurio") / rho("saturno")).toBeLessThan(0.25);
-    expect(rho("tierra") / rho("jupiter")).toBeLessThan(0.35);
-    const by = [...planets].sort((a, b) => a.rhoDeg - b.rhoDeg).map((d) => d.id);
-    expect(by.at(-1)).toBe("jupiter");
-    expect(by[0]).toBe("mercurio");
-    // All read: the smallest is still ~9° across from the middle (over 100 m on the hall), each band over 25 m tall.
-    for (const d of planets) {
-      expect(d.rhoDeg, d.id).toBeGreaterThanOrEqual(4.5);
-      const bands = Math.ceil(d.scenes.length / d.perBand);
-      const top = muralPoint(d, 0, 0.8);
-      const bottom = muralPoint(d, 0, -0.8);
-      expect(Math.hypot(top.x - bottom.x, top.y - bottom.y, top.z - bottom.z) / bands, d.id).toBeGreaterThan(25);
-    }
-  });
-
-  it("orbitan el Sol de la punta de abajo: cada uno más lejos que el anterior, por las cuatro paredes, todos bajo el agua y hasta las caras de abajo (D16, D17, D31)", () => {
-    // Measured from the Sun (at the lower point, 180° from the apex).
-    const fromSun = (d: MuralDisc) => 180 - d.thetaDeg;
-    for (let i = 1; i < planets.length; i++) expect(fromSun(planets[i]!), planets[i]!.id).toBeGreaterThan(fromSun(planets[i - 1]!));
-    const sides = new Set(planets.map((d) => roofSide(muralPoint(d, 0, 0))));
-    expect(sides).toEqual(new Set([0, 1, 2, 3]));
-    // The Sun wraps the lower point: its middle is the nadir, and it reads upright from the south gates looking down
-    // (its top towards the north wall).
-    const c = muralPoint(sun, 0, 0);
-    expect(c.x).toBeCloseTo(HOLLOW.x, 6);
-    expect(c.z).toBeCloseTo(HOLLOW.z, 6);
-    expect(c.y).toBeLessThan(NAVE.nadirY + 3);
-    expect(muralPoint(sun, 0, 0.5).z).toBeGreaterThan(c.z + 50);
-    // D31 «lo más colorido bajo el agua»: every mural wholly under the lake's surface (seen through the clear water),
-    // its top a few metres under it; some down on the lower faces.
-    const ys = (d: MuralDisc) => outline(d, 1.06).map((q) => hallHit(q).y);
-    for (const d of discs) expect(Math.max(...ys(d)), d.id).toBeLessThan(NAVE.waistY - 5);
-    expect(planets.filter((d) => Math.min(...ys(d)) < -300).length, "hasta la mitad de abajo").toBeGreaterThanOrEqual(4);
-    // Their orbits under it too.
-    for (const d of planets) expect(Math.max(...orbitPoints(d.thetaDeg, 96).map((p) => p.y)), d.id).toBeLessThan(NAVE.waistY - 5);
-  });
-
-  it("D31: sin color de fondo propio: todos los marcos (casquetes, cinturones, separaciones) de un mismo color neutro que resalta las escenas; los anillos de Saturno se quedan", () => {
-    for (const d of discs) expect("colour" in d, d.id).toBe(false);
+  it("D31: un mismo color neutro (el del suelo de piedra de las estatuas desde T50), sin el color propio de cada planeta ni la fotosfera del Sol", () => {
     for (const p of MURAL_PLANETS) expect("colour" in p, p.id).toBe(false);
     expect("colour" in SUN_MURAL).toBe(false);
     // Neutral: hardly any hue (its channels within a few points of each other).
@@ -149,68 +40,6 @@ describe("D2, D15–D17, D31: los murales son planetas a escala que orbitan el S
     const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
     expect(Math.max(...rgb) - Math.min(...rgb)).toBeLessThanOrEqual(24);
     expect(MURAL_FRAME.why.length).toBeGreaterThan(20);
-    expect(planets.find((d) => d.id === "saturno")!.sx).toBeGreaterThan(1.3);
-  });
-
-  it("no se tocan entre sí ni con el Sol (con su anillo, Saturno)", () => {
-    for (const a of discs)
-      for (const b of discs) {
-        if (a === b) continue;
-        for (const q of outline(a, 1.06)) expect(muralCoords(b, q).r, `${a.id} toca ${b.id}`).toBeGreaterThan(1.06);
-      }
-    expect(planets.find((d) => d.id === "saturno")!.sx).toBeGreaterThan(1.3);
-  });
-
-  it("pegados a la nave por dentro, sin tapar la boca de ningún túnel ni esconder su centro tras un piso del muro", () => {
-    const top = GATE_H_M + GATE_TUNNEL.value.clear;
-    const z0 = HOLLOW.z - NAVE.r + 30;
-    for (const d of discs) {
-      for (const q of outline(d, 1, 12)) {
-        const p = muralPoint(d, ...uvOf(d, q));
-        expect(insideHall(p), d.id).toBe(true);
-        // At most a couple of metres in front of the walls or the roof.
-        const h = hallHit(q);
-        expect(Math.hypot(h.x - p.x, h.y - p.y, h.z - p.z), d.id).toBeLessThan(MURAL_SCALE.pullM + 0.5);
-      }
-      // Its whole body (and Saturn's rings) clear of the gates' mouths on the south wall.
-      for (let i = 0; i <= 10; i++)
-        for (const q of outline(d, (i / 10) * 1.06, 48)) {
-          const h = hallHit(q);
-          const inMouth = h.z < z0 + 2 && h.y > -2 && h.y < top + 6 && gates().some((g) => Math.abs(h.x - gateAlongWall(g.x)) < GATE_HALF_M + 6);
-          expect(inMouth, `${d.id} tapa una compuerta`).toBe(false);
-        }
-      // Under the lake, under every floor born from the wall: none hides its middle.
-      const c = hallHit(muralDir(d, 0, 0));
-      expect(onWalls.length).toBeGreaterThan(10);
-      for (const r of onWalls) expect(c.y, `${d.id} tras ${r.id}`).toBeLessThan(r.y - 2);
-    }
-  });
-
-  it("sus órbitas, un hilo alrededor del eje del Sol (D17): sobre las paredes, a la distancia de su planeta del vértice", () => {
-    for (const d of planets) {
-      const ring = orbitPoints(d.thetaDeg, 96);
-      expect(ring).toHaveLength(96);
-      for (const p of ring) {
-        expect(insideHall(p), d.id).toBe(true);
-        const v = { x: p.x - MURAL_EYE.x, y: p.y - MURAL_EYE.y, z: p.z - MURAL_EYE.z };
-        const theta = (Math.acos(v.y / Math.hypot(v.x, v.y, v.z)) * 180) / Math.PI;
-        expect(theta, d.id).toBeCloseTo(d.thetaDeg, 4);
-        const h = hallHit(v);
-        expect(Math.hypot(h.x - p.x, h.y - p.y, h.z - p.z), d.id).toBeLessThan(MURAL_SCALE.pullM);
-      }
-      // Its planet's middle sits on it.
-      const c = muralPoint(d, 0, 0);
-      expect(Math.min(...orbitPoints(d.thetaDeg, 720).map((p) => Math.hypot(p.x - c.x, p.y - c.y, p.z - c.z))), d.id).toBeLessThan(40);
-    }
-  });
-
-  it("muralCoords es la inversa de muralDir", () => {
-    for (const d of discs)
-      for (const [u, v] of [[0, 0], [0.5, 0.2], [-0.3, -0.9], [1.2, 0]] as const) {
-        const c = muralCoords(d, muralDir(d, u, v));
-        expect(c.u, d.id).toBeCloseTo(u, 6);
-        expect(c.v, d.id).toBeCloseTo(v, 6);
-      }
   });
 
   it("todas las escenas, cada una una vez y en un planeta de su cultura; la que más tiene (Egipto), en Júpiter", () => {
@@ -227,6 +56,7 @@ describe("D2, D15–D17, D31: los murales son planetas a escala que orbitan el S
     expect(MURAL_PLANET_SOURCE).toMatch(/NASA/);
   });
 });
+
 
 describe("Las culturas de los murales y sus escenas (montana-hueca.md)", () => {
   it("Egipto: doce escenas en las bandas de Júpiter, con humanos y dioses con cabeza de animal", () => {

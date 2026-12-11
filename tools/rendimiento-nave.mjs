@@ -3,7 +3,7 @@
 // hall and, at four fixed views, counts the draw calls, triangles, shader programs and textures, the frames per second,
 // the CPU time of the frame's parts (render, fauna, the trainers) and the GPU time of a frame (a timer query, where the
 // browser has one). With --shots it also saves a picture of each view.
-// --partes: at each view, each part hidden by itself (the trainers, the colossal trees, the maestros) and
+// --partes: at each view, each part hidden by itself (the trainers, the colossal trees, the maestros, T50's galactic centre) and
 // what that saves (T32, D11).
 // --ab: each part hidden, pixel ratios 1,5 and 1 and the old logarithmic depth buffer against the view as it is, GPU and
 // render CPU interleaved (the machine's load weighs the same on all). --pr <n>: the pixel ratio drawn (2 by default, the
@@ -31,14 +31,16 @@ const VIEWS = [
   // south tunnel's edge, stand where they were seen from.
   { name: "centro", put: [9000, 0, 8900], yaw: [9000, 9000], pitch: 0.15 },
   { name: "borde-tunel", at: "entrenamiento:compuerta-sur:tunel:borde", yaw: 3.14, pitch: 0.12 },
-  // T37: Ciencias' cedar at half the base's radius (data/montana.ts TREE_SPOTS), from its root at the water; D36 (the
-  // sphere): at 512,5 m (before, 320 m: put [9126, 0, 8742], looking at [9140, 8712]), the same view of it.
-  { name: "arbol", put: [9211, 0, 8570], yaw: [9225, 8539], pitch: 0.55 },
+  // T52 (D44): the cedars are born from the wall; from the lake at the foot of the bee's tree (its long root comes down
+  // the wall at the south-west), up to it and its neighbours. Before (T37–T46), Ciencias' cedar at 512,5 m: put
+  // [9211, 0, 8570], looking at [9225, 8539], pitch 0.55.
+  { name: "arbol", put: [8600, 0, 8300], yaw: [8462, 8139], pitch: 0.6 },
+  // T51 (D43): the landing of the Campos' first floor in its glass sphere, looking at the middle (before, «piso-muro»).
   { name: "piso-esfera", at: "campos:piso-1:rellano", yaw: [9000, 9000], pitch: 0.1 },
 ].filter((v) => !only || v.name === only);
 
 /** The parts hidden one at a time (--partes). */
-const PARTS = ["humanos", "arboles", "maestros"];
+const PARTS = ["humanos", "arboles", "maestros", "centro"];
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROME ?? "/usr/bin/google-chrome",
@@ -140,7 +142,7 @@ await page.evaluate((pr) => {
   while (scene.parent) scene = scene.parent;
   const inside = scene.children.find((o) => o.name === "dentro");
   const find = (n) => inside.getObjectByName(n);
-  window.__parts = { humanos: [c.crowd.root], arboles: [find("arboles-colosales")], maestros: [find("maestros")] };
+  window.__parts = { humanos: [c.crowd.root], arboles: [find("arboles-colosales")], maestros: [find("maestros")], centro: [find("centro-galactico")] };
   window.__hide = (part, on) => {
     for (const o of window.__parts[part] ?? []) {
       // The trees' own LOD sets their parts' visibility every frame: hide the root of each.

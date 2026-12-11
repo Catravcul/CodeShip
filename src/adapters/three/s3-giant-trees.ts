@@ -1,21 +1,22 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { PlacedTree } from "@modules/aerial-sanctuary/data/montana";
-import { colossalTrees } from "@modules/aerial-sanctuary/data/montana";
-import { blockFrame, type ColossalTree } from "@modules/aerial-sanctuary/data/arboles-colosales";
+import { NAVE, colossalTrees } from "@modules/aerial-sanctuary/data/montana";
+import { blockFrame, type WoodBlock } from "@modules/aerial-sanctuary/data/arboles-colosales";
 
 /**
- * THE COLOSSAL TREES OF THE HALL, DRAWN: cedars of Lebanon (T37, D19, D24; data/arboles-colosales.ts). Each tree is one
- * mesh: its wood (every block of its trunk, leaders, limbs, branches, twigs and roots, merged). Bare (D32, Berón
- * 2026-12-09: «quítalas, pues cubren mucho la vista»: the flat plates of T37 that hinted the foliage are gone; fine twigs
- * in the tiers instead, with room to see through). Per tree, so a tree off screen is not drawn.
+ * THE COLOSSAL TREES OF THE HALL, DRAWN: cedars of Lebanon born from the sphere's wall (T52, D44; data/arboles-colosales.ts
+ * wallTree, data/montana.ts colossalTrees), a frame round the hall. Bare (D32: fine twigs in the tiers, with room to see
+ * through). Their wood is merged into one mesh for each of the six ways a foot can face (up, down and the four sides,
+ * `faceOf`): at most six draw calls, and a side off screen is not drawn; the roots afloat that keep the buildings'
+ * carpet stations (until T51) go with the side they are on.
  *
  * Its colour (D19: «¿quizás deberían ser negros? ¿plateados?»): black wood with silver glints. The real bark is dark
  * grey to blackish (CEDRO.bark); every face of a block takes its shade from where it faces: up, silver (as if it caught
- * the light of the space round it), on the sides the dark bark, underneath near black. The plates, glaucous silver (the
- * real needles are light to glaucous green): seen from below against the dark space they read as the clouds the
- * branches draw. All silver was tried too (T37, live): wood and plates melt into one grey mass and the tiers are lost.
- * Lambert (T32): no reflections computed, the glints are in the colours.
+ * the light of the space round it), on the sides the dark bark, underneath near black. On the wall it reads as a frame:
+ * from below, the trees of the upper half are black lace against the stars; from above, those under the clear water
+ * catch the silver on their tops. All silver was tried too (T37, live): wood melts into one grey mass and the tiers are
+ * lost. Lambert (T32): no reflections computed, the glints are in the colours.
  */
 
 /** Deterministic noise (the same bark every time). */
@@ -75,14 +76,14 @@ export const WOOD_SHADES = { arriba: 0x9aa4b0, lado: 0x2e2d31, abajo: 0x151517 }
 
 const m4 = new THREE.Matrix4();
 
-/** One tree's wood: every block a box from its frame (data/arboles-colosales.ts blockFrame), merged, each face its shade. */
-export function woodOf(t: ColossalTree): THREE.BufferGeometry {
+/** Wood: every block a box from its frame (data/arboles-colosales.ts blockFrame), merged, each face its shade. */
+export function woodOf(blocks: readonly WoodBlock[]): THREE.BufferGeometry {
   const up = new THREE.Color(WOOD_SHADES.arriba);
   const side = new THREE.Color(WOOD_SHADES.lado);
   const down = new THREE.Color(WOOD_SHADES.abajo);
   const col = new THREE.Color();
   const geos: THREE.BufferGeometry[] = [];
-  for (const b of t.wood) {
+  for (const b of blocks) {
     const f = blockFrame(b);
     let g = new THREE.BoxGeometry(b.w, f.len, b.d).toNonIndexed();
     // A twig's two end caps (a few cm² each, never seen) are left out: 8 triangles instead of 12 (D32: no more than the plates cost).
@@ -118,21 +119,29 @@ export function woodOf(t: ColossalTree): THREE.BufferGeometry {
   return out;
 }
 
-/** All the colossal trees of the hall (the cedars of data/montana.ts colossalTrees), one mesh each. */
-export function buildGiantTrees(trees: readonly PlacedTree[]): THREE.Group {
+/** Which of the six ways a direction faces most: up, down, east, west, north or south. */
+export function faceOf(d: { x: number; y: number; z: number }): "arriba" | "abajo" | "este" | "oeste" | "norte" | "sur" {
+  const ax = Math.abs(d.x);
+  const ay = Math.abs(d.y);
+  const az = Math.abs(d.z);
+  if (ay >= ax && ay >= az) return d.y > 0 ? "arriba" : "abajo";
+  if (ax >= az) return d.x > 0 ? "este" : "oeste";
+  return d.z > 0 ? "norte" : "sur";
+}
+
+/** All the colossal trees of the hall (data/montana.ts colossalTrees): one mesh per face. (The buildings' roots afloat went with D42, T51.) */
+export function buildGiantTrees(_trees: readonly PlacedTree[]): THREE.Group {
   const g = new THREE.Group();
   g.name = "arboles-colosales";
   const map = barkTexture();
   const woodMat = new THREE.MeshLambertMaterial({ vertexColors: true, ...(map ? { map } : {}) });
-  const ids = new Set(trees.map((t) => t.def.id));
-  for (const t of colossalTrees()) {
-    if (!ids.has(t.id)) continue;
-    const tree = new THREE.Group();
-    tree.name = `arbol-colosal:${t.id}`;
-    const wood = new THREE.Mesh(woodOf(t), woodMat);
-    wood.name = "arbol-madera";
-    tree.add(wood);
-    g.add(tree);
+  const byFace = new Map<string, WoodBlock[]>();
+  const put = (face: string, bs: readonly WoodBlock[]) => byFace.set(face, [...(byFace.get(face) ?? []), ...bs]);
+  for (const t of colossalTrees()) put(faceOf({ x: t.foot.x - NAVE.x, y: t.foot.y - NAVE.waistY, z: t.foot.z - NAVE.z }), t.wood);
+  for (const [face, bs] of byFace) {
+    const wood = new THREE.Mesh(woodOf(bs), woodMat);
+    wood.name = `arboles-pared:${face}`;
+    g.add(wood);
   }
   return g;
 }

@@ -27,6 +27,8 @@ const area = L.areas.find((a) => a.id === PUPA_AREA)!;
 const p = pupaOfArea(area);
 const P = p.panal;
 const trees = colossalTrees();
+/** The middle of the comb's face she leaves by (the south, towards the gates): her trunk is the wall's bark nearest it (D44). */
+const cara = { x: p.panal.x, z: p.panal.caja.z0 };
 /** Every point of the colossal trees (wood corners; bare since D32) with how far its mass reaches round it. */
 const treePts = (only?: string) => {
   const pts: { x: number; y: number; z: number; pad: number }[] = [];
@@ -168,7 +170,7 @@ describe("el panal de la abeja: un panal real de cera, semitransparente, a 90 m 
     for (const g of L.hollow.gates) expect(seen[g.id], `${g.id}: ${JSON.stringify(seen)}`).toBeGreaterThan(0.9);
   }, 60000);
 
-  it("ni el panal ni el vuelo de la recién nacida a su tronco tocan los árboles colosales; sale por la boca de su celda, rodea el panal y acaba agarrada al tronco, siempre bajando", () => {
+  it("ni el panal ni el vuelo de la recién nacida a su tronco tocan los árboles colosales; sale por la boca de su celda, rodea el panal y acaba agarrada a la raíz larga de un cedro de la pared (D44), siempre bajando", () => {
     const Lb = p.cell.beeLength;
     const clear = PUPA_RULES.treeClear;
     const pts = treePts();
@@ -176,7 +178,7 @@ describe("el panal de la abeja: un panal real de cera, semitransparente, a 90 m 
     // The comb: no tree within `clear` of its box (plan), at its heights.
     for (const q of pts) if (q.y + q.pad > P.caja.y0 - clear && q.y - q.pad < P.caja.y1 + clear) expect(toComb(q.x, q.z) - q.pad, `${q.x.toFixed(0)}, ${q.y.toFixed(0)}, ${q.z.toFixed(0)}`).toBeGreaterThan(clear);
     // Her way: from her cell's mouth (her middle 0,6 of her length out, along its tilted axis) to her trunk (T38).
-    const t = troncoDeReposo(trees, p, p.galleryY, Lb)!;
+    const t = troncoDeReposo(trees, cara, p.galleryY, Lb)!;
     const fin = poseEnPosadero(t);
     const c = p.cell;
     const s0 = bajadaAbeja(p, 0, fin);
@@ -190,7 +192,8 @@ describe("el panal de la abeja: un panal real de cera, semitransparente, a 90 m 
     expect(end.x).toBeCloseTo(fin.x, 6);
     expect(end.y).toBeCloseTo(fin.y, 6);
     expect(end.z).toBeCloseTo(fin.z, 6);
-    const own = trees.reduce((a, b) => (Math.hypot(b.x - p.x, b.z - p.z) < Math.hypot(a.x - p.x, a.z - p.z) ? b : a));
+    // Her tree: the one whose long root comes down the wall (D44).
+    const own = trees.find((q) => q.reposo)!;
     const others = trees.filter((t) => t !== own).flatMap((t) => treePts(t.id));
     const ownWood = own.wood.map((b) => ({ f: blockFrame(b), b }));
     let prev = Infinity;
@@ -238,7 +241,7 @@ describe("el panal de la abeja: un panal real de cera, semitransparente, a 90 m 
   it("una abeja miembro que vuela de un sitio a otro rodea el panal en vez de atravesarlo (de su tronco a dormir en su cara sur, y de vuelta)", () => {
     const Lb = p.cell.beeLength;
     const m = 0.6 * Lb;
-    const t = poseEnPosadero(troncoDeReposo(trees, p, p.galleryY, Lb)!);
+    const t = poseEnPosadero(troncoDeReposo(trees, cara, p.galleryY, Lb)!);
     const sleep = poseEnPosadero(suenoEnPanal(P, 1));
     const crosses = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => {
       for (let i = 0; i <= 200; i++) {

@@ -64,6 +64,7 @@ import { bird, buildBlocks, buildFloors, buildProps, buildSea, buildWater, carpe
 import { buildFixtures } from "./adapters/three/s3-fixtures";
 import { buildMountain, isClearWater } from "./adapters/three/s3-mountain";
 import { buildPisosEsfera } from "./adapters/three/s3-pisos-esfera";
+import { CentroGalactico } from "./adapters/three/s3-centro-galactico";
 import { nubesS3 } from "./adapters/three/nubes";
 import { buildS1Scene } from "./adapters/three/s1-models";
 import { buildGiantTrees } from "./adapters/three/s3-giant-trees";
@@ -181,6 +182,9 @@ inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLL
 // The colossal trees, cedars of Lebanon up to near the roof, their roots in the clear lake (s3-giant-trees.ts).
 const giantTrees = buildGiantTrees(L.hollow.trees);
 inside.add(giantTrees);
+// D43 (T50): Sagittarius A* in the middle and the solar system of glass spheres with their statues round it (s3-centro-galactico.ts).
+const centro = new CentroGalactico();
+inside.add(centro.root);
 // The Karakoram's clouds round the island's summit (D8): outside only, inside the mountain is space (nubes.ts).
 outside.add(nubesS3().mesh);
 const parts = buildProps(L);
@@ -2285,6 +2289,7 @@ function frame(now: number): void {
   if (caption.textContent !== cap) caption.textContent = cap;
   frameBirds(dt);
   lightHollow();
+  if (place === "dentro") centro.update(dt);
   guideMission(dt);
   biome.update(dt, days, hour(), body, clock, camera, yaw);
   clase.update(dt, hour(), dia(), body);
@@ -2388,6 +2393,8 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   sims,
   crowd,
   handPad,
+  /** T50: the galactic centre (its clock `t`, its pace `ritmo`). */
+  centro,
   get hour() {
     return hour();
   },

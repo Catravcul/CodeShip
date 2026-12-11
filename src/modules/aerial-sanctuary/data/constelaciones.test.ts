@@ -15,7 +15,6 @@ import {
   skyChart,
   skyStar,
 } from "./constelaciones";
-import { muralCoords, muralDiscs } from "./muros-nave";
 import { DOME, domePoint } from "./cielo-nave";
 
 const deg = (c: { x: number; y: number }) => Math.hypot(c.x, c.y) * DOME.thetaMaxDeg;
@@ -89,11 +88,6 @@ describe("D17, D31: las constelaciones reales alrededor de Sagitario A*, en la p
     const d = apexDir({ x: 0, y: 0 });
     expect(d).toEqual({ x: 0, y: 1, z: 0 });
     expect(apexWorld({ x: 0, y: 0 }, 0)).toMatchObject({ x: expect.closeTo(HOLLOW.x, 3), y: expect.closeTo(NAVE.apexY, 1), z: expect.closeTo(HOLLOW.z, 3) });
-  });
-
-  it("ningún planeta tapa una estrella de las constelaciones", () => {
-    for (const s of SKY_STARS)
-      for (const m of muralDiscs()) expect(muralCoords(m, apexDir(chartOf(s.hip))).r, `${m.id} tapa ${s.name || s.hip}`).toBeGreaterThan(1.05);
   });
 
   it("baratas: menos de 1 000 tramos de línea", () => {

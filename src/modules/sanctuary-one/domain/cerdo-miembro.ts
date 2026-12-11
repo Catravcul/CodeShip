@@ -100,3 +100,39 @@ export function nadoGigante(orilla: P2, R: number, vel: number, tau: number): { 
   // Anticlockwise: its heading is the circle's tangent (−sin, cos).
   return { x: Math.cos(a) * R, z: Math.sin(a) * R, yaw: Math.atan2(-Math.sin(a), Math.cos(a)) };
 }
+
+/** The giant pig's body on the plan: where it is, which way it faces and how long it is (m). */
+export interface CuerpoGigante {
+  readonly x: number;
+  readonly z: number;
+  readonly yaw: number;
+  readonly largo: number;
+}
+/** Its body's half width over its length (a pig's trunk, ~0,4 of its length across: nuestro, of its morphology). */
+export const ANCHO_CERDO = 0.2;
+
+/**
+ * THE GIANT PIG IS SOLID (D103, T80; relevo de T63: «cerdos y gallinas no son sólidos ni se apartan entre sí»): a point
+ * `p` with a body of radius `r` that would be inside the pig (a capsule along its length, `ANCHO_CERDO` of it each side)
+ * is put back on its skin, by the shortest way out; outside, it stays where it is.
+ */
+export function fueraDelCerdo(p: P2, c: CuerpoGigante, r = 0): P2 {
+  const fx = Math.sin(c.yaw);
+  const fz = Math.cos(c.yaw);
+  const dx = p.x - c.x;
+  const dz = p.z - c.z;
+  const half = c.largo / 2;
+  const rad = c.largo * ANCHO_CERDO;
+  const along = Math.max(-(half - rad), Math.min(half - rad, dx * fx + dz * fz));
+  const qx = c.x + fx * along;
+  const qz = c.z + fz * along;
+  const ox = p.x - qx;
+  const oz = p.z - qz;
+  const d = Math.hypot(ox, oz);
+  const min = rad + r;
+  if (d >= min) return p;
+  // Right on its axis: out to its side.
+  const ux = d > 1e-6 ? ox / d : fz;
+  const uz = d > 1e-6 ? oz / d : -fx;
+  return { x: qx + ux * min, z: qz + uz * min };
+}

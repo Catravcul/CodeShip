@@ -8,7 +8,7 @@ import { moveJoystick } from "@core/realism";
 // T63 (D66–D67): the octopus left sanctuary 1 for sanctuary 2 (its code stays, unhooked: domain/pulpo*.ts, s1-pulpo*.ts);
 // in its place, the giant pig of the oak wood and its hens (docs/design/cerdo-gigante.md).
 import { advance as advanceCerdo, cerdoAt, LIFE as CERDO_LIFE, nextIn as nextCerdoIn, RECIEN_NACIDO_M, stageAt as cerdoStage } from "@modules/sanctuary-one/domain/cerdo";
-import { aprender, etapa, formaCerdo, largoM as largoCerdo, nadoGigante, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
+import { ANCHO_CERDO, aprender, etapa, fueraDelCerdo, formaCerdo, largoM as largoCerdo, nadoGigante, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
 import { CerdoVivos, type GiganteAhora } from "./adapters/three/s1-cerdo";
 import { AnacondaVista } from "./adapters/three/s1-anaconda";
@@ -1765,6 +1765,12 @@ function frameFree(dt: number): void {
   if (frameAuto(dt)) return;
   const mv = walker.move();
   body = walk.move(dt, body, { ...mv, yaw, pitch, run: corre(), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
+  // D103 (T80): the giant pig swimming in the sea is solid: she swims round it, never through it.
+  for (const g of gigantesAhora.values()) {
+    if (!g.visible || Math.abs(body.y - WATER_Y) > g.largo * ANCHO_CERDO * 1.5) continue;
+    const q = fueraDelCerdo(body, g, 0.4);
+    if (q !== body) body = { ...body, x: q.x, z: q.z };
+  }
   syncRunButton();
   if (crownPlay.tryEnter(body, mv.forward !== 0 || mv.right !== 0)) say("¡Al tobogán!", 1.5);
 }
@@ -1915,6 +1921,7 @@ function frame(now: number): void {
     say(`Ha nacido el cerdo gigante n.º ${n}: ha bajado nadando del globo de agua al mar. Nace con hechizos (respirar bajo el agua, Cambio de forma y Talla): en forma humana duerme en la residencia y come con todos. Es un bebé instintivo: enséñale a hablar, a dibujar y a usar su hocico`, 12);
   }
   gigantesAhora = gigantes();
+  wild.solidos = [...gigantesAhora.values()].filter((g) => g.visible);
   pigs.update(dt, performance.now() / 1000, CERDO.k, gigantesAhora, hour, camera);
   // D80: while the pig's sac is in the globe (and its piglet swimming out) she keeps her head out of it.
   anacondaVista.update(dt, performance.now() / 1000, hour, [], CERDO.k < CERDO_LIFE.gone);

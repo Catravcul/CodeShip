@@ -61,7 +61,7 @@ export interface AreaDef {
   readonly tower?: { readonly id: string; readonly label: string };
 }
 
-export type MachineKind = "navegacion" | "ascensor" | "esterilla" | "puesto" | "simulador" | "lanzamiento" | "cama" | "comedor" | "servicio" | "alfombra";
+export type MachineKind = "navegacion" | "ascensor" | "esterilla" | "puesto" | "simulador" | "lanzamiento" | "cama" | "comedor" | "servicio" | "alfombra" | "submarino";
 
 export interface MachineDef {
   readonly id: string;

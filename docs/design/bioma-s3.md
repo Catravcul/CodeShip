@@ -79,6 +79,28 @@ cambian los colores por vértice del suelo (las mismas llamadas de dibujo) y tre
 enebros, artemisa) siguen siendo las reales del Karakórum; pasarlas a especies de Galápagos (tortugas gigantes,
 iguanas, Scalesia, Opuntia…) es otra tarea, con `species-sheet`.
 
+**Plan para pasarla a Galápagos (D103, T80: no hecho; queda para una tarea propia).** Es el tamaño de T19b: cada animal
+nuevo pide su ficha en `bioma-real.ts` (ciclo de vida, dieta, población por persona, todo con fuente), su morfología de
+bloques (`fauna/data/morfologia/santuario3-*.ts`; la tortuga pide un caparazón y las iguanas un cuerpo de lagarto que hoy
+no tiene el cuadrúpedo de `vertebrado.ts`), cinco conductas o más con fuente (`especies-en-escena.test.ts`), sus rutinas
+(`bioma-real-conducta.ts`), sus hábitats en los cinturones de la isla (ya en zonas de Galápagos: `isla-galapagos.ts`), el
+clima (hoy Gilgit) y los trabajos de la mesa de campo (hoy colmenas de abeja asiática, apolos y escarabajos). Cambiar solo
+la flora dejaría a los íbices comiendo Opuntia; por eso va todo junto. La lista propuesta, de Santa Cruz (fuentes:
+Wikipedia de cada especie; Jackson 1993, «Galápagos: A Natural History»; Charles Darwin Foundation, «Galapagos Species
+Checklist»):
+- **Productores**: Opuntia echios (zona árida), palo santo (Bursera graveolens), Scalesia pedunculata (bosque), Miconia
+  robinsoniana, pampa de helechos y juncias, manglar (Rhizophora mangle), algas rojas y verdes de la orilla (para la
+  iguana marina), semillas (Tribulus cistoides, de los pinzones).
+- **Insectos y bancos**: saltamontes pintado (Schistocerca melanocera), abejorro carpintero (Xylocopa darwini, el único
+  polinizador nativo grande: la mesa de campo), peces de superficie (para piqueros y fragatas, fuera de la isla: `away`).
+- **Presas**: tortuga gigante de Santa Cruz (Chelonoidis porteri), iguana terrestre (Conolophus subcristatus), iguana
+  marina (Amblyrhynchus cristatus), pinzón terrestre mediano (Geospiza fortis), lagartija de lava (Microlophus
+  indefatigabilis).
+- **Meso**: piquero patas azules (Sula nebouxii), fragata magnífica (Fregata magnificens, roba a los piqueros), cucuve
+  (Mimus parvulus).
+- **Ápice**: gavilán de Galápagos (Buteo galapagoensis: lagartijas, crías de iguana y de tortuga, carroña).
+Las reglas: cadena (reglas-s3 en verde), animales por persona y ×2 (`FUERA_S3`; la tortuga de ~1,5 m queda en 3 m).
+
 Centro (1450, 250), 1600 × 1200 m, sin escalar (ya es gigante; solo la cabaña y el helipuerto crecen con la escala de
 presentación). **Licencia**: 1 m de la isla son 9 m de ladera real; la playa son 2 400 m y la cumbre, a 520 m sobre el
 mar, 5 080 m. Cada zona cae en su cinturón real (Batura): submontano hasta 2 700 m, montano hasta 3 500, subalpino

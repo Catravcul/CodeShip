@@ -129,5 +129,7 @@ escala del cerdo. De día escarban y picotean en un lazo lento por la hojarasca 
 ## Pendiente
 
 - Varios cerdos duermen juntos en el nido, pero no se apartan entre sí al andar (pueden cruzarse en el bosque).
-- Los cerdos y las gallinas no son sólidos (se atraviesan andando); la bolsa del embrión tampoco.
+- Desde T80 (D103) el cerdo gigante que nada en el mar es sólido (`fueraDelCerdo`: una cápsula de su largo y 0,4 de
+  ancho): ella lo rodea nadando y los animales del mar no lo atraviesan (`Wildlife.solidos`). En forma humana no hace
+  falta (anda como el personal); la bolsa del embrión sigue sin serlo. Las gallinas las retira T77.
 - Los animales de la tundra (renos, bueyes, lobos…) merodean también por el robledal.

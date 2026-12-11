@@ -36,6 +36,9 @@ export interface BalanceS2 {
   /** Water lost a day (not recovered, plus the electrolyser's), kg, and the desalination's energy to put it back, kWh. */
   readonly aguaPerdida: number;
   readonly osmosisKwh: number;
+  /** Water used a day by all, kg, and the share the recovery gives back. */
+  readonly aguaUsan: number;
+  readonly recuperaAgua: number;
   /** LED racks the crops take, and their area, m². */
   readonly racks: number;
   readonly areaCultivo: number;
@@ -65,7 +68,63 @@ export function balanceS2(t: TasasS2, residentes: number, racks?: number): Balan
     co2: { exhala, plantas, depurador: exhala - plantas },
     aguaPerdida,
     osmosisKwh: (aguaPerdida / 1000) * t.kwhPorM3Osmosis,
+    aguaUsan: n * t.aguaPorPersona,
+    recuperaAgua: t.recuperaAgua,
     racks: nRacks,
     areaCultivo,
+  };
+}
+
+/**
+ * THE PLANT'S LIVE BALANCE (D103, T80; relevo de T65: «llevar en vivo el balance de la planta (O2, agua, kWh) a un
+ * panel»): the day's balance hour by hour, for the plant's console. The LED of the crops and the spirulina's lamps are on
+ * `LUZ.horas` a day (from `LUZ.desde`): only then do the plants give O₂; the people breathe all day; the electrolyser runs
+ * steady, and the O₂ tank takes the light hours' surplus and gives it back at night, holding a day's O₂ as reserve.
+ */
+export const LUZ = { desde: 6, horas: 16, reality: "real" as const, source: "16 h de luz al día, el fotoperiodo habitual de la lechuga en granjas verticales (Kozai, Niu y Takagaki 2019, «Plant Factory», 2.ª ed., Academic Press); el horario, nuestro" };
+
+export interface BalanceHora {
+  /** Are the grow lights on? */
+  readonly luz: boolean;
+  /** O₂, kg/h (and the tank, kg). */
+  readonly o2: { readonly respiran: number; readonly plantas: number; readonly electrolisis: number; readonly tanque: number };
+  /** Water, kg/h: used, recovered, split by the electrolyser, topped up by desalination. */
+  readonly agua: { readonly usan: number; readonly recupera: number; readonly electrolisis: number; readonly osmosis: number };
+  /** Power now, kW. */
+  readonly kw: { readonly electrolisis: number; readonly osmosis: number };
+  /** Energy since midnight, kWh. */
+  readonly kwhHoy: number;
+}
+
+const enLuz = (h: number): boolean => {
+  const x = (((h - LUZ.desde) % 24) + 24) % 24;
+  return x < LUZ.horas;
+};
+/** Hours of light from midnight to `h` (0–24). */
+const horasLuz = (h: number): number => {
+  const a = LUZ.desde;
+  const b = a + LUZ.horas;
+  const tramo = (x: number) => Math.max(0, Math.min(x, b) - a) + Math.max(0, Math.min(x, b - 24));
+  return tramo(h);
+};
+
+/** The balance `b` at hour `hora` (0–24) of the day. */
+export function balanceEnHora(b: BalanceS2, hora: number): BalanceHora {
+  const h = Math.max(0, Math.min(24, hora));
+  const luz = enLuz(h);
+  const plantasDia = b.o2.cultivos + b.o2.espirulina;
+  const respiran = b.o2.necesita / 24;
+  const electrolisis = b.o2.electrolisis / 24;
+  // The tank: a day's O₂ in reserve, plus what has gone in since the lights' lowest point (the end of the night).
+  const cum = (x: number) => (plantasDia * horasLuz(x)) / LUZ.horas + (electrolisis - respiran) * x;
+  const fin = LUZ.desde;
+  const tanque = b.o2.necesita + cum(h) - cum(fin) + (h < fin ? cum(24) : 0);
+  const usan = b.aguaUsan / 24;
+  return {
+    luz,
+    o2: { respiran, plantas: luz ? plantasDia / LUZ.horas : 0, electrolisis, tanque },
+    agua: { usan, recupera: usan * b.recuperaAgua, electrolisis: b.electrolisisAgua / 24, osmosis: b.aguaPerdida / 24 },
+    kw: { electrolisis: b.electrolisisKwh / 24, osmosis: b.osmosisKwh / 24 },
+    kwhHoy: ((b.electrolisisKwh + b.osmosisKwh) * h) / 24,
   };
 }

@@ -52,9 +52,11 @@ import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-isl
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { CAMPUS_RETOS } from "@modules/aerial-sanctuary/data/campus";
-import { RETOS_S2 } from "@modules/aerial-sanctuary/data/fondo-marino";
+import { ENTRADA_S2, RETOS_S2 } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { NUBE_ABEJA } from "@modules/aerial-sanctuary/data/pisos-nube";
-import { buildFondoS2 } from "./adapters/three/s2-fondo";
+import { abrirCieloAlPozo, buildFondoS2 } from "./adapters/three/s2-fondo";
+import { S2ConsolaPlanta } from "./s2-consola-planta";
+import { enElPozo, enViaje, viajeEsclusa } from "@modules/aerial-sanctuary/data/planta-s2";
 import { along, flightSpeed, route as carpetPath, type Route } from "@modules/sanctuary-one/domain/motion";
 import { applyReward, procedureReto } from "@modules/sanctuary-one/application/challenges";
 import { CrewMember } from "@modules/crew/domain/crew-member";
@@ -239,7 +241,12 @@ const centro = new CentroGalactico();
 nave.add(centro.root);
 // D65 (T65): the 2 is dug under the sea floor: its plant's ISS racks and the rock round its entrance's shaft (s2-fondo.ts).
 const fondoS2 = NIVEL === 2 ? buildFondoS2({ x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r }) : undefined;
-if (fondoS2) nave.add(fondoS2.root);
+if (fondoS2) {
+  nave.add(fondoS2.root);
+  // D103 (T80): the painted sky open where the shaft comes in (its inside, the lock and the submarine are seen).
+  const cielo = nave.getObjectByName("nave-cielo-via-lactea");
+  if (cielo instanceof THREE.Mesh) abrirCieloAlPozo(cielo, { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r });
+}
 // The Karakoram's clouds round the island's summit (D8): outside only, inside the mountain is space (nubes.ts). D62, D73,
 // D74: on the clouds, also each floor's cumulus round the summit, the bee's, the structures' (colossal for the big ones)
 // and the runway's roll cloud; no sea of clouds any more (D76).
@@ -383,7 +390,7 @@ type Mode =
   /** Flying by herself between two places of the hall (D42, T51: no carpets), round the spheres and through their doors. */
   | { kind: "volando"; r: Route; s: number; label: string; then: () => void; climb: number }
   /** Sleeping in her bed or eating at the table: her pose there for a while, then the clock moves on. */
-  | { kind: "acto"; pose: string; t: number; seconds: number; label: string; at: { x: number; y: number; z: number; yaw: number; up?: { x: number; y: number; z: number } }; then: () => void }
+  | { kind: "acto"; pose: string; t: number; seconds: number; label: string; at: { x: number; y: number; z: number; yaw: number; up?: { x: number; y: number; z: number } }; then: () => void; mover?: (t: number) => void; alParar?: () => void; dist?: number; mira?: { x: number; y: number; z: number } }
   /** A friendly duel with an insect in charge (T21; duelo-amistoso/domain/duelo.ts): she and it face to face. */
   | { kind: "duelo"; d: DueloAmistoso; e: Encargado; fig: EncargadoFigura; her: { x: number; y: number; z: number }; it: { x: number; y: number; z: number }; dodge: number; dodgeT: number; lunge: number; t: number; done: boolean };
 let mode: Mode = { kind: "libre" };
@@ -720,6 +727,13 @@ biome.maestros.vida.puestoEn = sitioPuesto;
 // T64 (D68): in the 2, the deep-sea fauna swims in the ship's water (application/fauna-abisal.ts); the maestros play with it.
 // T72 (D86): its food chain lives with fauna's Ecosystem (hunts, flights, grazing), out of the bubbles of air.
 const faunaAbisal = NIVEL === 2 ? new S2FaunaAbisal(inside, L.hollow.recinto, () => L.hollow.aire, Number(settings.value.animalsPerPerson)) : undefined;
+// D103 (T80): the plant's console shows its live balance (O₂, water, kWh) when she stands at it (s2-consola-planta.ts).
+const consolaS2 = NIVEL === 2 ? new S2ConsolaPlanta(ui, HOLLOW.x, HOLLOW.z) : undefined;
+// D103 (T80): its census on the hall's board, as the 3's.
+if (faunaAbisal) {
+  biome.abisal = faunaAbisal.vida;
+  faunaAbisal.vida.calendario = () => biome.mesNave();
+}
 // D7: out of the mountain they are insects: their free time outside and the class over the sea (application/maestros.ts Fuera).
 // T64: in the 2, «outside» is the ship's water, out of the bubbles: there they are their water species (planFuera).
 const marFuera = marDeMundo((x, z) => worldAt(x, z, 0), SEA_Y, inHall);
@@ -820,6 +834,7 @@ function nombreMaestro(id: string): string {
 function stop(why?: string): void {
   if (mode.kind === "vuelo" || mode.kind === "volando") return;
   if (mode.kind === "ascensor" && !mode.calling) return;
+  if (mode.kind === "acto") mode.alParar?.();
   mode = { kind: "libre" };
   if (why) say(why);
 }
@@ -968,11 +983,47 @@ function startActo(m: MachineDef, kind: "cama" | "silla", pose: string, seconds:
 }
 function frameActo(dt: number, m: Extract<Mode, { kind: "acto" }>): void {
   m.t += dt;
+  m.mover?.(m.t);
   if (m.t < m.seconds) return;
   mode = { kind: "libre" };
   avatar.pose("stand");
   fade();
   m.then();
+}
+
+/**
+ * D103 (T80): the 2's submarine takes her into the water lock and up the shaft to the moon pool of the lock-house on the
+ * sea floor, and back (data/planta-s2.ts viajeEsclusa; drawn by s2-fondo.ts): seated in its dome, the route seen as it
+ * goes (the gates opening, the water's change, the shaft's lamps and ladder, the lock-house).
+ */
+function startEsclusa(): void {
+  if (!fondoS2) return;
+  const E = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r };
+  const ride = (subir: boolean, then: () => void) => {
+    const tramos = viajeEsclusa(E, subir);
+    const seconds = tramos.reduce((a, q) => a + q.s, 0);
+    const v0 = enViaje(tramos, 0);
+    const seat = fondoS2.submarino(v0.k, false);
+    // Seen from outside the submarine (its dome would fill the view), and if she stops it, back at its mooring.
+    const m: Extract<Mode, { kind: "acto" }> = { kind: "acto", pose: "sit", t: 0, seconds, label: v0.label, at: { ...seat }, then, alParar: () => fondoS2.submarino(-ENTRADA_S2.submarinoDentro, false) };
+    m.mover = (t) => {
+      const v = enViaje(tramos, t);
+      const s = fondoS2.submarino(v.k, /cambia el agua/.test(v.label));
+      m.at = { x: s.x, y: s.y, z: s.z, yaw: s.yaw };
+      m.label = v.label;
+      // From under it, along the shaft (inside the shaft's 9 m of radius), a little to its side.
+      const c = enElPozo(E, v.k - 13);
+      m.mira = { x: c.x + 3, y: c.y, z: c.z + 2 };
+    };
+    mode = m;
+  };
+  fade();
+  ride(true, () =>
+    ride(false, () => {
+      fondoS2.submarino(viajeEsclusa(E, false).at(-1)!.hasta, false);
+      say("De vuelta en la nave: el submarino, en su amarre bajo el pozo");
+    }),
+  );
 }
 
 /**
@@ -1646,6 +1697,7 @@ function renderCard(): void {
     why = suited ? `<p class="cm-who">La tripulación eres tú: ${esc(launchStepText())}</p>` : `<p class="cm-why"><b aria-hidden="true">⊘</b> Primero, el traje: puesto 13, en la sala de trajes de la isla de entrenamiento</p>`;
   }
   else if (m.kind === "cama") acts = `<button class="primary" data-act="dormir">Dormir 8 horas</button>`;
+  else if (m.kind === "submarino") acts = `<button class="primary" data-act="submarino">Subir al submarino: la esclusa y el pozo</button>`;
   else if (m.kind === "comedor") acts = `<button class="primary" data-act="comer">Comer</button>`;
   else if (m.kind === "servicio" && m.reto && retoDeServicio(m.reto)) acts = `<button class="primary" data-act="servicio" data-title="${esc(retoDeServicio(m.reto)!.title)}">Empezar el reto</button>`;
   else if (ready && !who) {
@@ -1687,6 +1739,7 @@ card.addEventListener("click", (e) => {
   });
   if (act === "comer" && mode.kind === "libre") return startActo(m, "silla", "sit", 8, "Comiendo", () => say("Comida del día: hecha (dos al día)"));
   if (act === "servicio" && mode.kind === "libre") return startService(m);
+  if (act === "submarino" && (mode.kind === "libre" || mode.kind === "ruta")) return startEsclusa();
   if (act.startsWith("sim:") && mode.kind === "libre") {
     mode = { kind: "reto", what: "simulador" };
     simAt = m.id;
@@ -2308,12 +2361,14 @@ function updateCamera(dt: number): void {
     // In bed or at the table: seen from beside her; the camera stick turns round her.
     const a = mode.at;
     rig.position.set(a.x, a.y, a.z);
-    const d = 3.2;
+    const d = mode.dist ?? 3.2;
     // In a bed on the wall (the residence's), all in the wall's frame: she lies on it, the camera turns over it.
     const fq = a.up ? new THREE.Quaternion().setFromUnitVectors(Y_AXIS, new THREE.Vector3(a.up.x, a.up.y, a.up.z)) : new THREE.Quaternion();
     rig.quaternion.copy(fq).multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, a.yaw));
     const off = new THREE.Vector3(Math.sin(yaw) * d * Math.cos(pitch), 1.6 - Math.sin(pitch) * d, Math.cos(yaw) * d * Math.cos(pitch)).applyQuaternion(fq);
     camera.position.set(a.x + off.x, a.y + off.y, a.z + off.z);
+    // A camera of its own (the 2's submarine in its shaft: from below, along the shaft).
+    if (mode.mira) camera.position.set(mode.mira.x, mode.mira.y, mode.mira.z);
     camera.up.copy(Y_AXIS).applyQuaternion(fq);
     camera.lookAt(new THREE.Vector3(0, 0.5, 0).applyQuaternion(fq).add(rig.position));
     camera.up.set(0, 1, 0);
@@ -2488,6 +2543,7 @@ function frame(now: number): void {
   }
   guideMission(dt);
   biome.update(dt, days, hour(), body, clock, camera, yaw);
+  consolaS2?.update(body, hour());
   faunaAbisal?.update(dt, dt * BOARD_DAYS_PER_REAL_S, clock, camera.position);
   clase.update(dt, hour(), dia(), body);
   abeja?.update(dt, days, hour(), body, camera);

@@ -1,5 +1,7 @@
 import { allocate, type PopulationTable, type Trophic } from "@modules/fauna/domain/population";
 import type { Traits } from "@modules/fauna/domain/predation";
+import type { Defensas } from "@modules/fauna/domain/defensa";
+import { hash01 } from "@modules/fauna/domain/roam";
 import { fact, type Fact } from "./sources";
 import { RESIDENTES_S2 } from "./fondo-marino";
 
@@ -150,10 +152,69 @@ export function rasgosS2(e: EspecieS2): Traits {
     diet: e.caza ? "carnivoro" : "omnivoro",
     medium: "agua",
     runMs: e.carrera * L,
-    senseM: 60 + 8 * L,
+    senseM: 6 + 4 * L,
     huntSuccess: e.acierto ?? 0,
     hungerPerDay: e.hambre,
     rangeM: 500,
     eats: e.caza ?? [],
   };
 }
+
+/**
+ * EL CELO Y SU ÉPOCA EN EL 2 (D103, T80; relevos de T72 y T75): cada especie, en los meses en que se aparea la de
+ * verdad (`meses`); sin `meses`, la especie se reproduce todo el año y cada adulto tiene su propio mes (lo real para la
+ * mayoría de los animales del abismo, sin estaciones: Young 2003, «Reproduction», en Tyler (ed.), Ecosystems of the
+ * Deep Oceans, Elsevier). Solo los adultos (las crías no) entran en celo.
+ */
+export interface CeloS2 {
+  readonly meses?: readonly number[];
+  readonly fuente: string;
+}
+export const CELO_S2: Readonly<Record<string, CeloS2>> = {
+  "gamba-hidrotermal": { meses: [12, 1], fuente: "real: las hembras llevan los huevos de enero a abril (Methou et al. 2022, Ecology and Evolution 12: e9076, doi:10.1002/ece3.9076); el celo, justo antes (supuesto)" },
+  "cerdito-de-mar": { fuente: "supuesto: no se conoce su época; las holoturias del abismo, sin estaciones, suelen reproducirse todo el año (Young 2003)" },
+  "pez-linterna": { fuente: "supuesto: desova en una época larga, con picos según el mar (Wikipedia, Lanternfish); aquí, todo el año" },
+  "calamar-vampiro": { fuente: "real: se reproduce muchas veces a lo largo de la vida, sin época (Hoving et al. 2015, Current Biology 25: R322–R323)" },
+  "isopodo-gigante": { fuente: "supuesto: no se conoce su época (Wikipedia, Bathynomus giganteus); aquí, todo el año" },
+  "medusa-atolla": { fuente: "supuesto: no se conoce su época; aquí, todo el año" },
+  "pulpo-dumbo": { fuente: "real: los pulpos cirrados desovan de continuo, con huevos de todas las edades a la vez (Villanueva 1992, Marine Biology 114: 265–275)" },
+  "pez-vibora": { fuente: "supuesto: no se conoce bien su época (Wikipedia, Sloane's viperfish); aquí, todo el año" },
+  "rape-abisal": { fuente: "supuesto: no se conoce su época (Pietsch 2009, Oceanic Anglerfishes); aquí, todo el año" },
+  "tiburon-duende": { fuente: "supuesto: casi nada se sabe de su reproducción (Wikipedia, Goblin shark); aquí, todo el año" },
+};
+const MES_NOMBRE = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+/** Su época en palabras («diciembre y enero», «todo el año»). */
+export function epocaCeloS2(id: string): string {
+  const m = CELO_S2[id]?.meses;
+  if (!m?.length) return "todo el año (cada adulto, su mes)";
+  const n = m.map((x) => MES_NOMBRE[x - 1]!);
+  return n.length === 1 ? n[0]! : `${n.slice(0, -1).join(", ")} y ${n.at(-1)}`;
+}
+/** ¿Está en celo el animal `n` de la especie `id` en el mes `mes` (1–12)? (Solo los adultos: quien llama lo mira.) */
+export function enCeloS2(id: string, n: number, mes: number): boolean {
+  const m = CELO_S2[id]?.meses;
+  return m?.length ? m.includes(mes) : 1 + Math.floor(hash01(n, 12) * 12) === mes;
+}
+
+/**
+ * LAS MADRES QUE DEFIENDEN A SUS CRÍAS EN EL 2 (D10, D103, T80; fauna/domain/defensa.ts, como el 1). En el abismo casi
+ * ninguna cuida a sus crías: solo las que las llevan encima. Las demás, fuera, con su motivo (`SIN_DEFENSA_S2`).
+ */
+export const DEFENSAS_S2: Defensas = {
+  "isopodo-gigante": { verb: "se enrosca sobre sus mancas, la coraza hacia fuera", cria: "se mete bajo el vientre de su madre", alcanceM: 4 },
+  "gamba-hidrotermal": { verb: "se aparta con su puesta bajo el abdomen, metida en el enjambre", cria: "se esconde en el enjambre, junto a su madre", alcanceM: 2, enGrupo: true },
+};
+export const DEFENSAS_S2_FUENTES: Readonly<Record<string, string>> = {
+  "isopodo-gigante": "real: la hembra lleva los huevos en su bolsa (marsupio) y las crías salen como mancas, adultos en pequeño (Wikipedia, Bathynomus giganteus); que se enrosque sobre ellas, nuestro (es como se defiende de adulto)",
+  "gamba-hidrotermal": "real: las hembras llevan la puesta pegada bajo el abdomen y viven en enjambres de miles sobre las chimeneas (Methou et al. 2022); que el enjambre la cubra, nuestro",
+};
+export const SIN_DEFENSA_S2: Readonly<Record<string, string>> = {
+  "cerdito-de-mar": "suelta los huevos al agua y no los cuida (real, las holoturias del abismo: Young 2003)",
+  "pez-linterna": "desova en el agua, sin cuidar la puesta (real: Wikipedia, Lanternfish)",
+  "calamar-vampiro": "suelta los huevos al agua, sin cuidarlos (real: Hoving et al. 2015)",
+  "medusa-atolla": "sus larvas viven solas en el plancton (real, las medusas del abismo)",
+  "pulpo-dumbo": "pone los huevos uno a uno sobre corales y piedras y los deja (real: Villanueva 1992)",
+  "pez-vibora": "desova en el agua; las larvas viven solas (real: Wikipedia, Sloane's viperfish)",
+  "rape-abisal": "suelta los huevos en una cinta que flota, sin cuidarla (real: Pietsch 2009)",
+  "tiburon-duende": "nace ya formado y vive solo desde el principio (supuesto, como los demás tiburones sin placenta: Wikipedia, Goblin shark)",
+};

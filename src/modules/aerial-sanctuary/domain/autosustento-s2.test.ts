@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { balanceS2, type TasasS2 } from "./autosustento-s2";
+import { balanceEnHora, balanceS2, type TasasS2 } from "./autosustento-s2";
 
 const T: TasasS2 = {
   o2PorPersona: 0.816,
@@ -48,5 +48,43 @@ describe("balanceS2 (D65: el santuario 2 se sostiene solo)", () => {
     expect(b.o2.necesita).toBe(0);
     expect(b.electrolisisKwh).toBe(0);
     expect(b.racks).toBe(0);
+  });
+});
+
+describe("balanceEnHora (D103, T80: el balance en vivo en la consola de la planta)", () => {
+  const b = balanceS2(T, 12);
+  it("a lo largo del día, lo que se hace de O₂ es lo que se respira: el tanque vuelve a donde estaba y nunca baja de su reserva", () => {
+    let o2 = 0;
+    let min = Infinity;
+    for (let h = 0; h < 24; h += 0.25) {
+      const v = balanceEnHora(b, h);
+      o2 += (v.o2.plantas + v.o2.electrolisis - v.o2.respiran) * 0.25;
+      min = Math.min(min, v.o2.tanque);
+    }
+    expect(o2).toBeCloseTo(0, 6);
+    expect(balanceEnHora(b, 0).o2.tanque).toBeCloseTo(balanceEnHora(b, 24).o2.tanque, 6);
+    expect(min).toBeGreaterThanOrEqual(b.o2.necesita - 1e-9);
+  });
+  it("de noche (LED apagados) las plantas no dan O₂ y el tanque cubre; de día sobra y se llena", () => {
+    const noche = balanceEnHora(b, 2);
+    const dia = balanceEnHora(b, 12);
+    expect(noche.luz).toBe(false);
+    expect(noche.o2.plantas).toBe(0);
+    expect(dia.luz).toBe(true);
+    expect(dia.o2.plantas + dia.o2.electrolisis).toBeGreaterThan(dia.o2.respiran);
+    expect(noche.o2.electrolisis).toBeLessThan(noche.o2.respiran);
+  });
+  it("agua y energía: lo de cada hora suma lo del día", () => {
+    let kwh = 0;
+    let repone = 0;
+    for (let h = 0; h < 24; h++) {
+      const v = balanceEnHora(b, h + 0.5);
+      kwh += v.kw.electrolisis + v.kw.osmosis;
+      repone += v.agua.osmosis;
+      expect(v.agua.recupera).toBeCloseTo(v.agua.usan * T.recuperaAgua, 9);
+    }
+    expect(kwh).toBeCloseTo(b.electrolisisKwh + b.osmosisKwh, 6);
+    expect(repone).toBeCloseTo(b.aguaPerdida, 6);
+    expect(balanceEnHora(b, 12).kwhHoy).toBeCloseTo((b.electrolisisKwh + b.osmosisKwh) / 2, 6);
   });
 });

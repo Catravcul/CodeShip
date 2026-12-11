@@ -293,3 +293,68 @@ export function nubeRodillo(seed: number, r: RectPlano, top: number, thick: numb
 
 /** How many puffs (instances) a sky has. */
 export const puffCount = (clouds: readonly Cloud[]): number => clouds.reduce((n, c) => n + c.puffs.length, 0);
+
+/**
+ * THE ROLL CLOUD'S TOP AS A CLOUD, NOT A SLAB (D103, T80; relevo de T67: «la cima de la nube en rodillo es un rectángulo
+ * plano»): the outline of its flat top round the strip `r`: the strip itself (where she walks) all inside, and round it
+ * a row of round lumps `lobulo` m across, as the roll's puffs seen from above, bulging out up to `lobulo` past the strip
+ * (its ends round, each lump of a slightly different size). Counter-clockwise points on the plan (x, z).
+ */
+export function contornoNube(r: RectPlano, lobulo: number, seed = 1): { x: number; z: number }[] {
+  const R = rng(seed);
+  const cx = (r.x0 + r.x1) / 2;
+  const cz = (r.z0 + r.z1) / 2;
+  const hx = (r.x1 - r.x0) / 2;
+  const hz = (r.z1 - r.z0) / 2;
+  // A stadium round the rectangle (its ends half-circles of the short side), then lumps on its edge.
+  const alongX = hx >= hz;
+  const a = alongX ? hx : hz;
+  const b = alongX ? hz : hx;
+  const rr = b + lobulo * 0.35;
+  const recto = a;
+  const per = 4 * recto + 2 * Math.PI * rr;
+  const n = Math.max(8, Math.round(per / lobulo));
+  const pts: { x: number; z: number }[] = [];
+  const res = 6;
+  // The bulge of each lump: a half-sine over its length, its height a little random.
+  const alto = Array.from({ length: n }, () => lobulo * (0.35 + 0.3 * R()));
+  const total = n * res;
+  for (let i = 0; i < total; i++) {
+    const s = (i / total) * per;
+    const k = Math.floor(i / res);
+    const f = (i % res) / res;
+    const bump = alto[k]! * Math.sin(Math.PI * f) ** 0.7;
+    // Where s falls on the stadium: bottom straight, right end, top straight, left end.
+    let u: number;
+    let v: number;
+    let nu: number;
+    let nv: number;
+    if (s < 2 * recto) {
+      u = -recto + s;
+      v = -rr;
+      nu = 0;
+      nv = -1;
+    } else if (s < 2 * recto + Math.PI * rr) {
+      const t = (s - 2 * recto) / rr - Math.PI / 2;
+      u = recto + Math.cos(t) * rr;
+      v = Math.sin(t) * rr;
+      nu = Math.cos(t);
+      nv = Math.sin(t);
+    } else if (s < 4 * recto + Math.PI * rr) {
+      u = recto - (s - 2 * recto - Math.PI * rr);
+      v = rr;
+      nu = 0;
+      nv = 1;
+    } else {
+      const t = (s - 4 * recto - Math.PI * rr) / rr + Math.PI / 2;
+      u = -recto + Math.cos(t) * rr;
+      v = Math.sin(t) * rr;
+      nu = Math.cos(t);
+      nv = Math.sin(t);
+    }
+    u += nu * bump;
+    v += nv * bump;
+    pts.push(alongX ? { x: cx + u, z: cz + v } : { x: cx + v, z: cz - u });
+  }
+  return alongX ? pts : pts.reverse();
+}

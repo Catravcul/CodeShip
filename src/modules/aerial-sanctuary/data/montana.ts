@@ -18,7 +18,7 @@ import { CRIADERO } from "./criadero";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { ESFERAS_PISO, burbujaPiso, centroEsfera, cubierta, esquinaMasLejos, placerEsferas, radioPara, rellano, sueloEsfera, type EsferaPisoDef } from "./pisos-esfera";
 import type { Burbuja, Recinto } from "../domain/vuelo-esferas";
-import { CENTRO_NUBES, CIELO_NUBES, NUBE_ABEJA, NUBE_PISO, PISOS_NUBE, enLasNubes } from "./pisos-nube";
+import { CENTRO_NUBES, CIELO_NUBES, NUBE_ABEJA, NUBE_PISO, PISOS_NUBE, cuerposDeNube, enLasNubes } from "./pisos-nube";
 import type { BareTree } from "@modules/sanctuary-one/data/layout";
 import { ARBOLES_COLOSALES, CEDRO_PARED, fibonacciDirs, wallTree, type ColossalTree, type V3 } from "./arboles-colosales";
 
@@ -956,7 +956,8 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // (On the clouds, D62, the hall's middle is not in the 3's sky: the floors' clouds alone.)
   // D64: on the clouds, also the bee's cloud beside the crown of Ciencias (its body, no door).
   const nubeAbeja: Burbuja = { id: "nube-abeja", c: centroNube(), r: NUBE_ABEJA.r - 10, puerta: sinPuerta };
-  const obstaculos = nubes ? [...esferas.map((e) => e.burbuja), nubeAbeja] : [...esferas.map((e) => e.burbuja), centro];
+  // D103 (T80): on the clouds, also each floor's cloud body under its bubble (data/pisos-nube.ts cuerposDeNube).
+  const obstaculos = nubes ? [...esferas.map((e) => e.burbuja), ...cuerposDeNube(esferas), nubeAbeja] : [...esferas.map((e) => e.burbuja), centro];
   // D73 (T67): round the summit, what would meet the mountain (its ground) or the bee's cloud flies over the summit.
   const recinto: Recinto = nubes ? { c: { x: H.x, y: 0, z: H.z }, r: CIELO_NUBES.r, minY: CIELO_NUBES.minY, crucero: CIELO_NUBES.crucero, suelo: (x, z) => Math.max(0, heightAt(MOUNTAIN.value, x - C.x, z - C.z)) } : RECINTO_VUELO;
   const acceso = nubes ? "entrenamiento:despegue" : `entrenamiento:compuerta-${sur.id}:boca`;

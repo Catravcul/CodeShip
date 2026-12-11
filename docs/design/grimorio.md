@@ -442,6 +442,10 @@ alas plegadas a la espalda y el abdomen con su banda](../screenshots/t54-maestro
 ![Doménica en forma de abeja: su pelo lavanda, su cara (piel, ojos, labios) y su camiseta verde en el tórax; el abdomen
 con sus bandas, las alas, las antenas y los ojos compuestos de la abeja](../screenshots/t54-domenica-forma-abeja.jpg)
 
+**Desde T85 (D109)** una persona en cualquier forma sigue siendo ella: su cabeza con su cara y su pelo, su piel, su ropa
+y manos de cinco dedos, con la postura y las extremidades de la especie ([morfologia.md](morfologia.md) §T85); las
+entrenadoras del 3 vuelan en su forma propia. La captura de arriba es de antes.
+
 **Hechizos de estado** (`Hechizo.estado`: **Volar, Talla y Cambio de forma**; `hechizos.test.ts`): sin límite de tiempo.
 `Grimorio.alternar(id, valor?)` los **activa** (paga su energía y se enfría, como `lanzar`) o, si ya están activos, los
 **cancela** (gratis, aunque se estén enfriando o falte energía: nunca se queda nadie atrapado en un estado);

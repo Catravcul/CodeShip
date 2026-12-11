@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **Los humanos transformados siguen viéndose humanos (T85, D109)**: en cualquier forma del Cambio de forma (insecto,
+  cuadrúpedo, ave, pez, pulpo…) Doménica conserva su cabeza con su cara y su pelo, su piel, su ropa y manos de cinco
+  dedos; de la especie toma la postura, las proporciones y las extremidades (patas, alas, cola), y sus gestos y su vuelo.
+  A cuatro patas apoya las manos con los dedos en el suelo. Las entrenadoras del 3, hechiceras, vuelan sus viajes en su
+  propia forma alada con su propio aspecto. Galería: `?morfologia=<id>&persona=<nombre>`
+  ([morfologia.md](docs/design/morfologia.md)).
 - **Hechizos con opciones y ranges, y Nutrir (T82, D106, D107)**: Rastrear, Impulso, Cuidar, Elemental y Talla ya no
   enseñan una versión por especie: un botón por opción (cada especie de animal de la escena y Personas; Correr y Nadar;
   Calma, Compañía y Salud; cada elemento; las tallas fijas), «Todas» (toggle), el de ejecución y, arriba, un range de

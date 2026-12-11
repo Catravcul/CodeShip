@@ -549,7 +549,7 @@ export class GrimorioJugadora {
     const activo = this.g.activo(h.id);
     sel.abrir(
       h.nombre,
-      activo ? `Ahora: ${nombreDeForma(this.forma)}. «Humana» cancela el hechizo y vuelves a tu forma.` : `Tomas la forma elegida (de un insecto, con ${RASGOS_HUMANOS.join(", ")} tuyos). Sin límite de tiempo: «Humana» lo cancela.`,
+      activo ? `Ahora: ${nombreDeForma(this.forma)}. «Humana» cancela el hechizo y vuelves a tu forma.` : `Tomas la forma elegida y sigues viéndote tú (${RASGOS_HUMANOS.join(", ")}). Sin límite de tiempo: «Humana» lo cancela.`,
       this.opcionesForma(),
       (id) => muestraDeForma(id),
       (id) => void this.elegirForma(id),
@@ -581,8 +581,8 @@ export class GrimorioJugadora {
     const r = this.g.alternar(h.id, id);
     if (!r.ok) return this.no(h, r.por);
     this.empezar(h.id, h.duracionS);
-    // T78: los insectos conservan sus rasgos (rasgos-forma.ts); las demás especies, tal cual.
-    const conserva = FORMAS.find((f) => f.id === id)?.clase === "insecto" ? ` y conservas ${RASGOS_HUMANOS.join(", ")}` : "";
+    // T85 (D109): en cualquier forma sigue viéndose humana (humano-en-forma.ts).
+    const conserva = ` y conservas ${RASGOS_HUMANOS.join(", ")}`;
     this.e.say(`«${h.nombre}»: tomas la forma de ${nombreLargoDeForma(id).toLowerCase()}${conserva}; hasta que la canceles (elige «Humana»)`, 4);
     this.refrescar();
     return true;

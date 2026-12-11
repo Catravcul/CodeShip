@@ -360,7 +360,7 @@ sin modelos nuevos: `…/morfologia/rasgos-forma.ts` (con su prueba `rasgos-form
 
 | Función | Qué |
 | --- | --- |
-| `insectoConRasgosHumanos(especie, persona)` | el insecto de la nave con **el pelo** de la persona (un casquete detrás de las antenas, las sienes y, si lo lleva largo, la melena por la nuca), **su cara** (la cabeza del color de su piel, con sus ojos —blanco e iris— y sus labios delante, entre los ojos compuestos) y **su ropa** (el tórax del color de su camiseta). El abdomen, las alas, las antenas, los ojos compuestos y las patas siguen siendo de la especie. Son 8–9 bloques más (adornos de `insecto.ts`) y otra paleta |
+| `humanoEnForma(especie, persona)` (T85, abajo) | una persona en la forma de **cualquier** especie: ella con la postura y las extremidades de la especie (sustituye a `insectoConRasgosHumanos`, que solo ponía pelo, cara y camiseta sobre el insecto) |
 | `insectoEnFormaHumana(especie)` | su insecto-humano (T10), con la paleta de su especie |
 | `insectoConColoresDe(destino, origen)` | el cuerpo del otro con los colores de su cutícula |
 | `RASGOS_ESPECIE` | lo que mejor se lee en el móvil de cada especie en su forma humana (abajo) |
@@ -390,6 +390,40 @@ clara, camiseta verde.
 | Mosca ladrona | la barba (mystax) y los ojos grandes; abdomen largo |
 | Libélula | cuerpo dorado y abdomen largo como una cola; cuatro alas a la espalda |
 | Mantis | verde, con los brazos raptores de espinas y la cabeza triangular |
+
+## Un humano transformado sigue siendo humano (T85, D109)
+
+Berón, 2026-12-11: «Doménica no es la única hechicera humana, los demás humanos también deben tener sus formas
+transformadas; que los humanos conserven caras y cabello en formas insecto sería ideal; de hecho me parece que los
+animales e insectos lo único que cambian es su postura y quizás composición ósea, entonces los humanos serían igual…
+podrían ganar extremidades, cambiar proporciones y postura/estructura, pero seguirían viéndose como humanos, con ropa,
+piel, dedos, etc.». Una sola función, de los datos de la especie, para cualquier especie y cualquier persona:
+`…/morfologia/humano-en-forma.ts` `humanoEnForma(m, persona)` (prueba `humano-en-forma.test.ts`). FICCIÓN.
+
+| De la especie | De la persona |
+| --- | --- |
+| el esqueleto entero: articulaciones, ids, reposos y rangos (la postura: cuadrúpedo, a seis patas, alada, reptante, de aletas), así que **anda, vuela (D101), nada y come con los gestos de su especie** | **la cabeza**: humana, erguida y mirando al frente (su giro de reposo deshace el del cuello), del 13 % de la medida mayor del cuerpo; ojos (blanco, iris de su color, pupila), cejas, nariz, labios, orejas |
+| lo que gana: alas (sus membranas y manchas), cola (de piel), antenas (del color de su pelo), plumas (del color de su ropa), tentáculos y brazos blandos (de piel), aletas (la caudal, del pantalón: sirena) | **el pelo**: casquete (o gorro), sienes, nuca; melena si es largo; flequillo, barba y gafas si los lleva |
+| — | **la ropa**: tronco con la camiseta (o chaqueta, chaleco), cadera y patas de atrás con el pantalón o la falda, mangas y antebrazos (piel o manga larga), pies calzados (zapatos o botas) |
+| — | **las manos**: cada extremidad delantera (patas 1 y 2 de un insecto, manos de los vertebrados, punta del ala, aleta pectoral) acaba en una mano de piel con **cuatro dedos y un pulgar**; si la mano llega al suelo, los dedos se apoyan planos en él (el cuadrúpedo anda sobre las manos) |
+
+Fuera: lo de la cara del animal (ojos compuestos, ocelos, mandíbulas, palpos, probóscide, pico, hocico, orejas,
+cuernos, colmillos) y las garras, uñas y pezuñas. Las extremidades y el tronco se engruesan a lo menos de una persona
+(en cabezas: brazo 0,4, muslo 0,46, tronco 1,3 × 1,05); la forma se asienta en el suelo. Unos 20 bloques más que la
+especie (≤ 250 bloques, 12 triángulos cada uno: por debajo de los 5 000–7 500 de una persona). Se calcula una vez por
+especie y persona. Los rasgos salen de su `Look` (`rasgosDeLook`, `rasgosDe(nombre)` en
+`adapters/three/forma-figura.ts`). Galería: `?morfologia=<id>&persona=Doménica` (o cualquier nombre), botón «Persona».
+
+![Doménica en forma de abeja (arriba) y de lobo ártico (abajo), en vivo en el 3: su cara, su pelo lavanda, su camiseta
+verde, su pantalón y sus zapatos; manos de cinco dedos (las del lobo, apoyadas en el suelo)](../screenshots/t85-domenica-abeja-lobo.jpg)
+![Galería: Kushal en forma de fragata (gorro, gafas, barba, chaleco; plumas del color de su ropa), Doménica en forma de
+libélula volando y Karen en forma de pulpo](../screenshots/t85-galeria-fragata-libelula-pulpo.jpg)
+![Ivelyna, entrenadora del 3, volando su viaje en su forma propia (pato), detrás de Doménica](../screenshots/t85-ivelyna-forma-pato.jpg)
+
+**Quién se transforma**: Doménica con el «Cambio de forma» (todas las especies, `forma-figura.ts`) y las entrenadoras
+del 3 (hechiceras, D1), que vuelan sus viajes en su **forma propia** (`magia/domain/formas.ts` `formaPropia`: una de
+`FORMAS_ALADAS`, siempre la misma para cada una), cerca de la cámara (70 m) y cinco a la vez como mucho
+(`adapters/three/s3-trainers.ts`); lejos o prestadas a un reto o a la clase, su figura de siempre.
 
 ## El gesto de una forma tomada: vuelo propio y paso con las marchas (T79)
 

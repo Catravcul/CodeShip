@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **Las tres reglas de todo santuario y el 3 al doble (T73, D87)**: [reglas.md](docs/design/reglas.md) §6 fija para todos
+  los santuarios su cadena alimenticia propia, la regla de animales por persona y la flora y la fauna de fuera al doble
+  (tope de 20 m), con una prueba `reglas-santuario` por santuario (la del 2, preparada con `it.todo` para T72). En el 3,
+  la fauna y la flora de la Isla de las alturas van ×2 (íbices de 2,6 m, pinos de ~28 m) y su fauna pasa a 5 por persona
+  (`realPlan`); los maestros insectos siguen ×400 ([bioma-s3.md](docs/design/bioma-s3.md)).
 - **El sistema solar gigante en el centro, los murales como estatuas y los pisos dentro del Sol (T68, D77–D79)**: el
   agujero negro baja al polo de abajo, opuesto a la Vía Láctea; el Sol (340 m) queda quieto en el centro de la nave y los
   planetas lo orbitan hasta 985 m. Cada esfera recrea su mural como estatuas en terrazas, con cada personaje en su sitio

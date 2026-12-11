@@ -66,14 +66,14 @@ const area = (id: string) => L.areas.find((a) => a.id === id);
 const inHall = (x: number, z: number) => Math.max(Math.abs(x - HOLLOW.x), Math.abs(z - HOLLOW.z)) < NAVE.half;
 
 describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
-  it("§1 Fuera: la Isla de las alturas con su fauna y flora reales a tamaño real, y el helipuerto en la explanada de la cara sur (donde estaba la compuerta sur; de allí se despega a las nubes, D62)", () => {
+  it("§1 Fuera: la Isla de las alturas con su fauna y flora reales al doble (D87), y el helipuerto en la explanada de la cara sur (donde estaba la compuerta sur; de allí se despega a las nubes, D62)", () => {
     expect(N.islands.find((i) => i.id === "bioma")?.name).toBe("Isla de las alturas");
     expect(N.hollow.heli).toEqual(plan.heli);
     expect(N.graph.points.find((p) => p.id === "entrenamiento:despegue")?.fly).toBeTruthy();
     expect(L.islands.find((i) => i.id === "bioma")?.name).toBe("Isla de las alturas");
     const ids = REAL_BIOME.species.map((s) => s.id);
     for (const id of ["ibice", "markhor", "bharal", "leopardo", "quebrantahuesos", "marmota", "pika", "pino", "enebro"]) expect(ids, id).toContain(id);
-    expect(REAL_BIOME.drawScale ?? 1).toBe(1);
+    expect(REAL_BIOME.drawScale ?? 1).toBe(2); // D87: fuera, al doble
     expect(inHall(plan.heli.x, plan.heli.z)).toBe(false);
     // Where she starts, no plants nor stones (Berón 2026-12-07: «veo muchas piedras y hierba»).
     expect(keptClear(MOUNTAIN.value, plan.heli.x - BIOME_ISLAND.centre.value.x, plan.heli.z - BIOME_ISLAND.centre.value.z)).toBe(true);

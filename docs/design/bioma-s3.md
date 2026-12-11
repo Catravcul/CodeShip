@@ -1,5 +1,17 @@
 # Santuario 3: el bioma del aire y las alturas (rama `bioma-aire`)
 
+> **2026-12-11 (D87, T73; Berón: «el duplicado de tamaño en la flora y fauna también es una regla que se aplica a todos
+> los sanctuarys»)**: fuera, en la Isla de las alturas, la **fauna real y la flora dibujada van al doble** de su tamaño
+> real, como el 1 (T70): `FUERA_S3` (`data/bioma-real.ts`: animales ×2 con tope de 20 m, flora ×2) y `REAL_DRAW_SCALE`
+> (el `drawScale` del bioma real: el buitre de 2,9 m de envergadura vuela con 5,8 m; el pino azul, de ~14 a ~28 m, y por
+> eso se aparta el doble de los senderos). Las crías se dibujan a la escala de sus padres. La biología sigue real; quién
+> caza a quién no cambia (lo prueba `reglas-santuario.test.ts`). Las rocas, las piedras y los huesos no son flora. **Los
+> maestros insectos no**: ya son ×400 y no son fauna de fuera, sino maestros de la nave (la regla de T70 fue «fauna y
+> flora de fuera»). Y la fauna de fuera pasa a la **regla de animales por persona** (`realPlan`: K × (entrenadores +
+> Doménica), 5 por defecto con el ajuste «Animales por persona»; los pesos son los rebaños de antes, así que la cadena
+> guarda sus proporciones): 85 animales (antes, 128 residentes y 22 de paso). Las tres reglas generales: [reglas.md](reglas.md) §6.
+> En vivo (iPhone 13): [íbices al doble](../screenshots/t73-s3-ibices-al-doble.png), [el bosque de pino azul al doble](../screenshots/t73-s3-pinos-al-doble.png).
+
 > **2026-12-08 (D7, T26)**: en la nave **solo viven los 17 maestros** (Berón: «en el santuario 3 solo existen los insectos
 > gigantes maestros»): la cadena de insectos gigantes de la isla central y las larvas del lago se quitaron; de ella quedan
 > las plantas (`naveVida`, el censo del criadero). Lo que sigue sobre sus insectos, colonias y su cadena es historia, y los

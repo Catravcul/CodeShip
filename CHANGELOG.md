@@ -5,6 +5,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El 3: las nubes alrededor de la cumbre, el mar de agua y la isla de Galápagos (T67, D73–D76)**: los 20 pisos, cada uno
+  en su nube y sin losa, forman una corona de 640 m alrededor de la cumbre, a 400–470 m, con la nube de la abeja junto a
+  la cima de Ciencias. Los edificios-árbol de la lanzadera y del parque se desmontan: sus dos controles van a su nube y
+  los pisos vacíos desaparecen. Más fuera, en nubes colosales, van los casquetes (el Electron donde estaba el tronco), el
+  muelle y la plataforma del Falcon 9. La pista de hielo azul con el Il-76MDK va en una nube en rodillo al norte; el
+  glaciar queda pequeño en el mar. El mar vuelve a ser agua y ella nada si cae. Los vuelos que tocarían la montaña pasan
+  por encima de la cumbre. La isla tiene costa y coladas de lava negra, playas blancas, conos de toba y las zonas de
+  vegetación de Santa Cruz.
 - **El santuario 2, bajo el fondo marino y autosustentable; la abeja, en su nube del 3 (T65, D64, D65)**: la nave es
   una esfera excavada en la roca, con 60 m de roca bajo un mar de 500 m (Cold Sanctuary). Se entra por un pozo con su
   esclusa de agua, que se ve en la roca desnuda alrededor de su boca, con el submarino esperando. Una burbuja nueva, la

@@ -39,6 +39,8 @@ export interface MountainDef {
   readonly altitudePerM: number;
   /** Steepest ground she walks on (rad). */
   readonly walkSlope: number;
+  /** D75 (T67): tuff cones by the shore (their middle, foot's radius, rim's height and crater's floor over the sea): `conoAt`. */
+  readonly conos?: readonly Cono[];
   /** Ground kept clear of plants and loose stones (the start's apron, the gates' sills and the ways to them). */
   readonly clear?: readonly ClearDef[];
   /** The hollow pyramid buried under the mountain and its caves (Berón 2026-11-25), if it has one. */
@@ -304,10 +306,28 @@ export function heightAt(m: MountainDef, x: number, z: number): number {
   return g;
 }
 
+/** A tuff cone (D75): a ring rim round an open crater, its flanks easing to its foot. */
+export interface Cono {
+  readonly x: number;
+  readonly z: number;
+  readonly r: number;
+  readonly h: number;
+  readonly crater: number;
+}
+/** A tuff cone's height at (x, z) over the sea (0 off its foot): its rim at 0,35 of its radius, its crater's floor inside. */
+export function conoAt(c: Cono, x: number, z: number): number {
+  const u = Math.hypot(x - c.x, z - c.z) / c.r;
+  if (u >= 1) return 0;
+  const RIM = 0.35;
+  if (u >= RIM) return c.h * Math.pow(Math.cos(((u - RIM) / (1 - RIM)) * (Math.PI / 2)), 1.6);
+  return c.crater + (c.h - c.crater) * Math.pow(u / RIM, 2.5);
+}
+
 /** The ground before the pyramid was buried in it. */
 function natural(m: MountainDef, x: number, z: number): number {
   // The flats win over the trails that leave them (a trail starts at the flat's height and climbs from its edge).
-  const h = levelled(m, x, z, trails(m, x, z, massif(m, x, z)));
+  let h = levelled(m, x, z, trails(m, x, z, massif(m, x, z)));
+  for (const c of m.conos ?? []) if (Math.hypot(x - c.x, z - c.z) < c.r) h = Math.max(h, conoAt(c, x, z));
   const g = gorgeAt(m, x, z);
   const depth = h - g.floor;
   if (depth <= 0) return h;

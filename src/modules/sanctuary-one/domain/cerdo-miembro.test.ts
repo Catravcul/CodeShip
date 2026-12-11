@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formaCerdo, HECHIZOS_DE_NACIMIENTO, JORNADA_CERDO, DIA_BEBE, nadoGigante, etapa, largoM, sabeTodo, tramoCerdo, vivo, VIDA_DIAS, aprender, siguienteLeccion, type CerdoMiembro } from "./cerdo-miembro";
+import { ANCHO_CERDO, fueraDelCerdo, formaCerdo, HECHIZOS_DE_NACIMIENTO, JORNADA_CERDO, DIA_BEBE, nadoGigante, etapa, largoM, sabeTodo, tramoCerdo, vivo, VIDA_DIAS, aprender, siguienteLeccion, type CerdoMiembro } from "./cerdo-miembro";
 import { ADULTO_M, RECIEN_NACIDO_M } from "./cerdo";
 import { LECCIONES_CERDO, PASOS_LECCIONES_CERDO } from "../data/cerdo-lecciones";
 import { MOTIONS, PROCEDURE_STEPS } from "../data/animaciones";
@@ -60,5 +60,25 @@ describe("el cerdo gigante, miembro del santuario (T63, D67)", () => {
     }
     // Anticlockwise (from +x towards +z).
     expect(nadoGigante(o, 1500, 10, 200).z).toBeGreaterThan(0);
+  });
+});
+
+describe("D103 (T80): el cerdo gigante es sólido", () => {
+  const c = { x: 100, z: 50, yaw: 0, largo: 40 };
+  it("lo que entraría en su cuerpo sale a su piel por el camino más corto; lo de fuera no se mueve", () => {
+    // Fuera, a su lado: igual.
+    expect(fueraDelCerdo({ x: 100 + 9, z: 50 }, c)).toEqual({ x: 109, z: 50 });
+    // Dentro, junto a su costado: a su costado (8 m de radio, ANCHO_CERDO × 40).
+    const a = fueraDelCerdo({ x: 103, z: 55 }, c);
+    expect(a.x).toBeCloseTo(100 + 40 * ANCHO_CERDO, 6);
+    expect(a.z).toBeCloseTo(55, 6);
+    // Con su propio cuerpo (r), un poco más lejos.
+    expect(fueraDelCerdo({ x: 103, z: 55 }, c, 2).x).toBeCloseTo(110, 6);
+    // Delante del hocico: delante.
+    const b = fueraDelCerdo({ x: 100, z: 50 + 19 }, c);
+    expect(b.z).toBeGreaterThan(50 + 19);
+    // Girado: su largo va por donde mira.
+    const g = fueraDelCerdo({ x: 105, z: 52 }, { ...c, yaw: Math.PI / 2 });
+    expect(Math.abs(g.z - 50)).toBeCloseTo(8, 6);
   });
 });

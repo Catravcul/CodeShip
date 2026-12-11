@@ -5,6 +5,15 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **Pendientes del 2 y del 3 (T80, D103)**: el 2 enseña en su tablón el censo de la fauna abisal (vivos, crías, celo con
+  su época, quién come a quién, cómo defienden las madres, últimos sucesos); el `Ecosystem` del 2 recibe celo, sexo,
+  madres y `Defensas` (isópodo y gamba); huyen el 2 % del tiempo en vez del 62 %; la consola de la Planta de
+  autosustento da el balance de cada hora (O₂ con su tanque, agua, kW y kWh); el submarino entra en la esclusa, cambia el
+  agua y sube por el pozo hasta el moon pool (el cielo pintado se abre en el pozo). En el 3, la cima de la nube en rodillo
+  tiene borde de nube y los vuelos rodean el cuerpo de la nube de cada piso. En el 1, el cerdo gigante que nada es sólido.
+  La isla del 3 a Galápagos queda planeada, sin hacer ([santuario2.md](docs/design/santuario2.md),
+  [nubes.md](docs/design/nubes.md), [bioma-s3.md](docs/design/bioma-s3.md)).
+
 - **Maestros en camas, yoga solo en su sala y sin gallinas (T77, D97, D98)**: fuera las 8 gallinas ×40 de la tundra
   del 1 (queda solo la gallina maestra; la lección del cerdo «Cuidar de las gallinas» pasa a «La alarma de la gallina
   maestra»). Los maestros de los tres santuarios y los emblemas duermen a talla humana y en su forma humana en las

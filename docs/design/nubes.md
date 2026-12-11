@@ -91,5 +91,9 @@ Antes (T62, retirado): ![Santuario 3 (D62): los pisos sobre sus nubes al sur, so
 - El tiempo no cambia: siempre el mismo cielo (sin días cubiertos, ventisca ni cielo despejado).
 - El 3 no tiene día y noche (su cielo es fijo); las nubes tampoco.
 - Desde muy cerca (en vuelo dentro de una nube) las bocanadas se ven por dentro como nada: no hay niebla de nube. En el
-  3 los vuelos rozan el cuerpo de la nube de un piso (su bola de vuelo es la de su cima).
-- La cima de la nube en rodillo es un rectángulo plano: de cerca se ve como una losa blanca larga.
+  3, desde T80 los vuelos rodean el cuerpo de la nube de cada piso (`cuerposDeNube`: una bola sin puerta bajo su burbuja,
+  tan honda como su cúmulo; antes 143 de 1326 vuelos entre entradas y perchas la cruzaban).
+- Desde T80 la cima de la nube en rodillo tiene forma de nube (`contornoNube`: bultos redondos alrededor de la pista),
+  no un rectángulo.
+
+![La cima de la nube en rodillo con su borde de bultos (T80)](../screenshots/t80-s3-cima-rodillo.jpg)

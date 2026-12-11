@@ -1,4 +1,5 @@
-import type { EsferaPisoDef } from "./pisos-esfera";
+import { radioCubierta, type EsferaPisoDef } from "./pisos-esfera";
+import type { Burbuja } from "../domain/vuelo-esferas";
 import { BIOME_ISLAND, MOUNTAIN } from "./bioma-island";
 
 /**
@@ -166,3 +167,19 @@ export const NUBE_ABEJA = {
   bocaDentro: 30,
   source: "nuestro (D64, T65); la clase de nube, real: WMO, International Cloud Atlas (2017), Cumulus congestus",
 } as const;
+
+/** The depth of the `i`-th floor's cumulus (in the floors' order), m: as the sky draws it (nubes/data/nubes.ts cieloSobreLasNubes). */
+export const grosorNubePiso = (i: number): number => NUBE_PISO.grosor[0] + ((i * 7) % (NUBE_PISO.grosor[1] - NUBE_PISO.grosor[0] + 1));
+
+/**
+ * THE FLOORS' CLOUD BODIES, WHAT A FLIGHT GOES ROUND (D103, T80; relevo de T62: «los vuelos rozan el cuerpo de la nube de
+ * un piso: su bola es la de su cima»): under each floor's bubble, a ball without a door as big as its cumulus (its body's
+ * lumps reach ~0,78 of its top's radius out, and its depth down), its top just under the floor; the flights go round it
+ * (domain/vuelo-esferas.ts caminoDeVuelo) instead of through the cloud.
+ */
+export function cuerposDeNube(esferas: readonly { readonly burbuja: Burbuja; readonly suelo: number; readonly def: { readonly id: string } }[]): Burbuja[] {
+  return esferas.map((e, i) => {
+    const r = Math.max(0.78 * radioCubierta(e.burbuja, e.suelo), grosorNubePiso(i) / 2);
+    return { id: `nube:${e.def.id}`, c: { x: e.burbuja.c.x, y: e.suelo - 1 - r, z: e.burbuja.c.z }, r, puerta: { c: { x: 0, y: -1e6, z: 0 }, r: 0, out: { x: 0, z: 1 } } };
+  });
+}

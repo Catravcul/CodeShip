@@ -197,6 +197,13 @@ export const PLANTA_S2 = {
   source: "nuestro (D65): una burbuja más, como la de cada construcción; sus máquinas, reales",
 } as const;
 
+/**
+ * The plant's console (D103, T80): an operator's desk with three screens (sanctuary 1's `guardia-consola`), between the
+ * LED racks and the ISS racks; standing at it, its screens show the live balance (domain/autosustento-s2.ts
+ * balanceEnHora). Never a modal at a door: on its console (Berón, D103).
+ */
+export const CONSOLA_PLANTA = { id: "s2-consola", nombre: "Consola de la planta: el balance en vivo", x: 0, z: 8.5 } as const;
+
 /** A piece of the plant: sanctuary 1's model (`model`) or an ISS rack (`rack`), at (x, z) from the floor's middle, turned `rot`. */
 export interface PiezaPlanta {
   readonly id: string;
@@ -237,5 +244,7 @@ export function piezasPlanta(): PiezaPlanta[] {
   out.push({ id: "vf-dosificador", model: "vf-dosificador", x: -18, z: 8.5, rot: Math.PI / 2, w: 2.4, d: 1.2, h: 1.6 });
   out.push({ id: "compost-1", model: "vf-compostador", x: 18.4, z: 8.5, rot: -Math.PI / 2, w: 1.2, d: 1, h: 0.9, maquina: "s2-compost" });
   out.push({ id: "compost-2", model: "vf-compostador", x: 18.4, z: -7, rot: -Math.PI / 2, w: 1.2, d: 1, h: 0.9 });
+  // D103 (T80): the plant's console, in the free aisle in front of the racks: its screens show the live balance.
+  out.push({ id: CONSOLA_PLANTA.id, model: "guardia-consola", x: CONSOLA_PLANTA.x, z: CONSOLA_PLANTA.z, rot: 0, w: 1.8, d: 0.9, h: 1.3 });
   return out;
 }

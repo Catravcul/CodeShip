@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout, SEA_Y } from "./layout";
 import { ESFERAS_PISO } from "./pisos-esfera";
-import { ALTO_PISOS, CENTRO_NUBES, NUBE_PISO, NUBE_PISTA, NUBES_ESTRUCTURAS, PISOS_NUBE, RING_ESTRUCTURAS_M, RING_NUBES_M, enLasNubes } from "./pisos-nube";
+import { ALTO_PISOS, CENTRO_NUBES, NUBE_PISO, NUBE_PISTA, NUBES_ESTRUCTURAS, PISOS_NUBE, RING_ESTRUCTURAS_M, RING_NUBES_M, enLasNubes, grosorNubePiso } from "./pisos-nube";
 import { BIOME_ISLAND, MOUNTAIN } from "./bioma-island";
-import { dropLimit, isHallLake, inHallScene } from "./montana";
+import { dropLimit, isHallLake, inHallScene, obstaculosVuelo, perchasEnNubes, recintoVuelo } from "./montana";
 import { reachable, shortestWay } from "../domain/route";
 import { heightAt } from "../domain/mountain";
-import { burbujaDe } from "../domain/vuelo-esferas";
+import { burbujaDe, caminoDeVuelo } from "../domain/vuelo-esferas";
 
 /** D62 (T62): el santuario 3 sobre las nubes: cada piso sobre su propia nube, sin la nave ni sus compuertas. */
 describe("los pisos sobre sus nubes (D62)", () => {
@@ -156,4 +156,45 @@ describe("los pisos sobre sus nubes (D62)", () => {
       });
     });
   }
+});
+
+describe("D103 (T80): los vuelos no rozan el cuerpo de la nube de un piso", () => {
+  it("cada nube de piso es un obstáculo sin puerta bajo su burbuja, y ningún vuelo entre sus rellanos la cruza", () => {
+    const L = buildLayout(1, "nubes");
+    const cuerpos = obstaculosVuelo(L).filter((b) => b.id.startsWith("nube:"));
+    expect(cuerpos.length).toBe(L.hollow.esferas.length);
+    for (const [i, e] of L.hollow.esferas.entries()) {
+      const c = cuerpos[i]!;
+      // Su cima justo bajo el piso; tan honda como su cúmulo.
+      expect(c.c.y + c.r).toBeLessThan(e.suelo);
+      expect(2 * c.r).toBeGreaterThanOrEqual(grosorNubePiso(i) - 1e-9);
+    }
+    const seg = (p: { x: number; y: number; z: number }, a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => {
+      const d = { x: b.x - a.x, y: b.y - a.y, z: b.z - a.z };
+      const l2 = d.x * d.x + d.y * d.y + d.z * d.z || 1;
+      const t = Math.max(0, Math.min(1, ((p.x - a.x) * d.x + (p.y - a.y) * d.y + (p.z - a.z) * d.z) / l2));
+      return Math.hypot(a.x + d.x * t - p.x, a.y + d.y * t - p.y, a.z + d.z * t - p.z);
+    };
+    // Entre todas las entradas (rellanos, despegue, estructuras) y las perchas de los maestros en las cimas: antes de T80,
+    // 143 de 1326 vuelos cruzaban el cuerpo de la nube de otro piso.
+    const rellanos = [...L.hollow.entradas, ...perchasEnNubes(L)];
+    let malos = 0;
+    let n = 0;
+    for (let i = 0; i < rellanos.length; i++)
+      for (let j = i + 1; j < rellanos.length; j++) {
+        const a = rellanos[i]!;
+        const b = rellanos[j]!;
+        const pts = caminoDeVuelo(a, b, obstaculosVuelo(L), recintoVuelo(L));
+        n++;
+        for (const c of cuerpos) {
+          if (Math.hypot(a.x - c.c.x, a.y - c.c.y, a.z - c.c.z) < c.r + 6 || Math.hypot(b.x - c.c.x, b.y - c.c.y, b.z - c.c.z) < c.r + 6) continue;
+          if (pts.some((p, k) => k > 0 && seg(c.c, pts[k - 1]!, p) < c.r - 0.5)) {
+            malos++;
+            break;
+          }
+        }
+      }
+    expect(n).toBeGreaterThan(1000);
+    expect(malos).toBe(0);
+  });
 });

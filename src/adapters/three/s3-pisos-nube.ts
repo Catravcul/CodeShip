@@ -3,6 +3,10 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import type { EsferaPiso } from "@modules/aerial-sanctuary/data/montana";
 import { radioCubierta } from "@modules/aerial-sanctuary/data/pisos-esfera";
 import type { NubeEstructura } from "@modules/aerial-sanctuary/data/layout";
+import { contornoNube } from "@modules/nubes/domain/nubes";
+
+/** The lumps round the roll cloud's top, m (of the order of its puffs from above: nubes.ts nubeRodillo). */
+const LOBULO_RODILLO = 36;
 
 /**
  * THE FLOORS' CLOUDS, DRAWN (D62, T62; docs/design/nubes.md): the flat top of each floor's cumulus, where she walks round
@@ -23,9 +27,11 @@ export function buildCimasNube(esferas: readonly EsferaPiso[], otras: readonly N
     // cloud (a long flat top round the runway, which is drawn: blue ice).
     ...otras.map((e) => {
       if (!e.rect) return disco(e.x, e.y, e.z, e.r + 0.8);
-      const g = new THREE.PlaneGeometry(e.rect.x1 - e.rect.x0, e.rect.z1 - e.rect.z0);
+      // D103 (T80): its top in the shape of a cloud (round lumps all round the strip), not a flat rectangle.
+      const shape = new THREE.Shape(contornoNube(e.rect, LOBULO_RODILLO).map((p) => new THREE.Vector2(p.x, -p.z)));
+      const g = new THREE.ShapeGeometry(shape, 2);
       g.rotateX(-Math.PI / 2);
-      g.translate((e.rect.x0 + e.rect.x1) / 2, e.y - 0.08, (e.rect.z0 + e.rect.z1) / 2);
+      g.translate(0, e.y - 0.08, 0);
       return g;
     }),
   ];

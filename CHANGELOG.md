@@ -3,6 +3,13 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-11
+
+- **PX-51 y PX-52 en verde**: PX-51 lleva al borde del túnel sur como preparación (andarlo pasaba de 30 s en CI y,
+  andando, el menú se oculta: «Mapa» no se podía tocar); PX-52 vuelve sobre tierra antes de bajar (el joystick la
+  dejaba sobre el lago: ahí lo de debajo es el agua y la Talla no crece) y mide A desde donde se posó. El texto de
+  «Talla» dice ya que tú creces. [grimorio.md](docs/design/grimorio.md), PX-51, PX-52.
+
 ## 2026-12-10
 
 - **Los hechizos a mano en el mando (T55, D50)**: el botón entre los joysticks (H) cambia entre «Mover» y «Hechizos»; en

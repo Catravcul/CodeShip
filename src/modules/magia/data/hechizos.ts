@@ -14,7 +14,7 @@ const CS = "Cold Sanctuary, docs/sistemas/capabilities-and-embodiment.md (Grimoi
 export const TALLA: Hechizo = {
   id: "talla",
   nombre: "Talla",
-  efecto: "cambia de tamaño: encoge a la talla humana para entrar en un área humana y recupera el suyo al salir",
+  efecto: "cambia de tamaño: los insectos encogen a la talla humana para entrar en un área humana; tú creces a la de los insectos medianos donde cabes",
   coste: 0.25,
   enfriamientoS: 8,
   duracionS: 1.5,

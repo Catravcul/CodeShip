@@ -154,8 +154,13 @@ export function trayecto(l: Lanzador, e: Elemento, mundo: Mar): { readonly hasta
   const d = adelante(l);
   const n = Math.max(1, Math.ceil(def.alcanceM / PASO_TRAYECTO_M));
   const en = (t: number): Vec3 => ({ x: a.x + d.x * t, y: a.y + d.y * t, z: a.z + d.z * t });
+  // Lanzado bajo el agua (la nave llena de agua del santuario 2; Berón 2026-12-11: «dentro de la nave… todas han ido
+  // hacia arriba»), el agua no es lo que toca: va por ella hacia donde mira y solo la para lo sólido.
+  const w0 = mundo.agua(a.x, a.z);
+  const sumergida = w0 !== undefined && a.y < w0;
+  const agua = (x: number, z: number) => (sumergida ? undefined : mundo.agua(x, z));
   const toca = (p: Vec3) => {
-    const w = mundo.agua(p.x, p.z);
+    const w = agua(p.x, p.z);
     return p.y < mundo.suelo(p.x, p.z, p.y) || (w !== undefined && p.y < w);
   };
   let hasta = en(def.alcanceM);
@@ -166,13 +171,13 @@ export function trayecto(l: Lanzador, e: Elemento, mundo: Mar): { readonly hasta
     // Se abre antes de tocarlo, a su radio de vuelo (y nunca detrás de las manos), y por encima del suelo o del agua
     // (a ras de suelo no se abre medio enterrado).
     const q = en(Math.max(0, t - PASO_TRAYECTO_M - def.radioM));
-    const w = mundo.agua(q.x, q.z);
+    const w = agua(q.x, q.z);
     const encima = Math.max(mundo.suelo(q.x, q.z, q.y + def.radioM), w ?? -Infinity) + def.radioM;
     hasta = { ...q, y: Math.max(q.y, encima) };
     choca = true;
     break;
   }
-  const w = mundo.agua(hasta.x, hasta.z);
+  const w = agua(hasta.x, hasta.z);
   const bajo = Math.max(mundo.suelo(hasta.x, hasta.z, hasta.y), w ?? -Infinity);
   return { hasta, choca, bajo: Math.min(bajo, hasta.y) };
 }

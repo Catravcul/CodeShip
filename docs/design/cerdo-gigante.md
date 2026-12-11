@@ -1,5 +1,22 @@
 # El cerdo gigante (santuario 1)
 
+> **D104 (T84, 2026-12-11 18:19): se ve el feto y sus etapas.** Berón: «la animación debe mostrar el feto y las demás
+> etapas (no se ven)». Por qué no se veían: la cinemática `cerdo-nace` empezaba en el parto (k = 1), con el lechón ya
+> hecho; las etapas pasaban antes, en los minutos del ajuste, sin nadie mirando; y la cámara de la cinemática se ponía a
+> 400 m (el tamaño de la bolsa), donde un embrión de 8 m es un punto. Además el «feto» era el cerdo adulto encogido (sin
+> la cabeza grande, sin esbozos, con las patas estiradas, tumbado de lado). Ahora (`domain/cerdo-feto.ts`):
+> - **Repaso de la gestación** al empezar la cinemática (`kRepaso`, `REPASO_S` = 27 s, 3 s por estadio prenatal): el
+>   reloj del dibujo va del cigoto al día 114 parándose en cada estadio, y la narradora dice «Día N: …» de cada uno
+>   (`lineasRepaso`); el parto espera a que acabe. La cámara mira a la bolsa y se acerca a lo que hay
+>   (`radioVista`: el cigoto de cerca, el lechón entero). «Saltar» lo salta todo.
+> - **Las proporciones del feto** de cada día (`fetoForma`, `esqueletoFeto`; supuesto con Patten 1948, Marrable 1971 y
+>   Evans y Sack 1973): la cabeza ~1,9 veces la del lechón el día 21 y bajando, esbozos de patas desde el 18, hocico y
+>   orejas del 25–50, pezuñas del 40–52, mamas del 35–60, cerdas del 75–100. Enroscado en C (`poseFeto`: la cabeza sobre
+>   el pecho, la grupa recogida, codos y rodillas doblados), menos al crecer; derecho en la bolsa (no de lado), así la C se
+>   ve de perfil. El blastocisto, una bola translúcida que se estira en hilo. Pruebas: `cerdo-feto.test.ts`.
+>
+> ![La cinemática del nacimiento: del cigoto al parto (iPhone 13)](../screenshots/t84-cerdo-gestacion-cine.png)
+
 > **D97 (T77, 2026-12-11): fuera las gallinas.** Berón: «las gallinas nunca se pidieron, se deben retirar solo nos
 > quedamos con la gallina maestra». Se retiraron las 8 gallinas ×40 de la tundra (`data/bosque-cerdo.ts` y su prueba,
 > y su dibujo en `s1-cerdo.ts`); la lección «Cuidar de las gallinas» pasa a «La alarma de la gallina maestra»

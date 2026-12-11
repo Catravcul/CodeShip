@@ -4,7 +4,7 @@ import { buildLayout } from "./layout";
 import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, MARCO, hollowPlan, specialFloorPlan } from "./montana";
 import { CEDRO, CEDRO_PARED, blockCorners } from "./arboles-colosales";
 import { ESFERAS_PISO } from "./pisos-esfera";
-import { PISOS_NUBE } from "./pisos-nube";
+import { CENTRO_NUBES, PISOS_NUBE, RING_NUBES_M } from "./pisos-nube";
 import { roomSize } from "./layout";
 import { BIOME_ISLAND, CORE_DEF, MOUNTAIN, gates } from "./bioma-island";
 import { keptClear } from "../domain/mountain";
@@ -187,7 +187,15 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(N.hollow.esferas.some((e) => e.def.id === PLANTA_S2.def.id)).toBe(false);
   });
 
-  it("§4b D62: el 3 sobre las nubes: cada piso (los del santuario 1, la cima de Ciencias y el piso especial) sobre su propia nube en el cielo, sin esfera ni cristal; sin nave, ni lago, ni árboles colosales; el mar, un mar de nubes", () => {
+  it("§4b D62, D73–D76: el 3 sobre las nubes: cada piso (los del santuario 1, la cima de Ciencias y el piso especial) sobre su propia nube, en una corona alrededor de la cumbre, sin esfera, cristal ni losa; los edificios-árbol desmontados, y lo que estaba sobre el mar (casquetes, muelle, plataforma, pista) sobre nubes, colosales las grandes; el mar, de agua", () => {
+    // 2026-12-11 07:29 (D73) «las nubes deben estar todas alrededor de la punta de la montaña»; (D74) «los edificio-árbol se
+    // supone que se desmontan, y sus pisos que no estén vacíos pasan a nubes… la pista de aterrizaje también… a una nube»;
+    // (D76) «el agua que rodeaba la isla se convirtió en nubes… debe volver a ser agua».
+    for (const e of N.hollow.esferas) expect(Math.hypot(e.burbuja.c.x - CENTRO_NUBES.x, e.burbuja.c.z - CENTRO_NUBES.z), e.def.id).toBeCloseTo(RING_NUBES_M, 3);
+    expect(N.lifts).toHaveLength(0);
+    expect(N.props.some((q) => q.kind === "tree" || q.kind === "lift-shaft")).toBe(false);
+    expect(N.nubes!.estructuras.map((e) => e.id).sort()).toEqual(["lanzadera", "lanzadera-control", "muelle", "parque", "parque-control", "pista", "plataforma"]);
+    expect(N.world.waters.find((w) => w.id === "mar")).toBeDefined();
     const P = N.hollow;
     expect(P.escena).toBe("nubes");
     for (const t of TOWERS) {

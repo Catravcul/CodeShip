@@ -27,7 +27,7 @@ export function sitioDePuesto(L: S3Layout, st: Stage, quien?: string): SitioPues
   const t = st.trainer;
   const spot = { x: t.x - Math.cos(t.face) * 0.9, y: t.y, z: t.z + Math.sin(t.face) * 0.9 };
   // D62: on the clouds, the posts on the floors are «dentro» (the floors' life), as in the hall.
-  const fuera = !enLosPisos(L, t.x, t.z);
+  const fuera = !enLosPisos(L, t.x, t.z, t.y);
   const gate = L.hollow.gates[0];
   const talla = quien && encargadoById(quien) ? tallaEnPuesto(quien, st.room) : undefined;
   if (fuera) return { spot, yaw: t.face, entrada: gate ? { x: gate.in.x, y: gate.in.y + 12, z: gate.in.z } : { x: spot.x, y: spot.y + 2, z: spot.z }, fuera, ...(talla ? { talla } : {}) };

@@ -6,7 +6,7 @@ import { CELL } from "../domain/abeja";
 import { troncoDeReposo } from "../domain/abeja-miembro";
 import { poseEnPosadero } from "@modules/fauna/domain/posadero";
 import { PANAL, PUPA_AREA, PUPA_POINT, PUPA_RULES, bajadaAbeja, celdaPlan, hollowObstacles, nubeDeReposo, panalPlan, pupaOfArea, pupaPlan, pupaSolid, reposoDeAbeja, rodeoPanal, suenoEnPanal, type CeldaPanal } from "./pupa-abeja";
-import { CENTRO_NUBES, NUBE_ABEJA } from "./pisos-nube";
+import { CENTRO_NUBES, NUBE_ABEJA, RING_NUBES_M } from "./pisos-nube";
 import { placeAt, step, type Body, type WalkWorld } from "../domain/walk";
 import { shortestWay } from "../domain/route";
 import { AGUJERO_NEGRO } from "./centro-galactico";
@@ -339,9 +339,8 @@ describe("D64 (T65): los insectos gigantes son del aire: la abeja nace en su nub
     expect(PANAL.activo).toBe(false);
   });
 
-  it("su nube: un cúmulo congesto en el centro del anillo de los pisos, más alto que ellos y bajo la cima de la montaña, sin tocar sus nubes", () => {
-    expect(N.x).toBe(CENTRO_NUBES.x);
-    expect(N.z).toBe(CENTRO_NUBES.z);
+  it("su nube: un cúmulo congesto en la corona de nubes alrededor de la cumbre (D73), junto a la cima de Ciencias, más alto que ellos y bajo la cima de la montaña, sin tocar sus nubes", () => {
+    expect(Math.hypot(N.x - CENTRO_NUBES.x, N.z - CENTRO_NUBES.z)).toBeCloseTo(RING_NUBES_M, 6);
     expect(N.cima).toBeGreaterThan(Math.max(...L.hollow.esferas.map((q) => q.suelo)));
     expect(N.cima).toBeLessThan(520);
     expect(N.grosor).toBeGreaterThan(2 * N.r);
@@ -358,11 +357,12 @@ describe("D64 (T65): los insectos gigantes son del aire: la abeja nace en su nub
       expect(q.y).toBeGreaterThan(N.cima - N.grosor);
       expect(q.y).toBeLessThan(N.cima);
     }
-    // Its mouth towards the crown's floor (+z, the north) and up.
-    expect(e.z).toBeGreaterThan(0.7);
+    // Its mouth towards the crown's floor (on the plan, within 20°) and up.
     expect(e.y).toBeGreaterThan(0.4);
     const cima = L.hollow.entradas.find((q) => q.id === "ciencias:cima")!;
     expect((cima.x - N.x) * e.x + (cima.z - N.z) * e.z).toBeGreaterThan(0);
+    const cimaE = L.hollow.esferas.find((q) => q.def.id === "ciencias:cima")!.burbuja.c;
+    expect(((cimaE.x - N.x) * e.x + (cimaE.z - N.z) * e.z) / Math.hypot(cimaE.x - N.x, cimaE.z - N.z) / Math.hypot(e.x, e.z)).toBeGreaterThan(Math.cos((20 * Math.PI) / 180));
   });
 
   it("sale volando de su nube hasta su sitio en el flanco: fuera de la nube enseguida y sin tocar las nubes de los pisos", () => {

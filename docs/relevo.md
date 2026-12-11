@@ -1215,3 +1215,12 @@ todos en 🟩.
   campos `pulpoK`/`pulpos` de la partida del 1 siguen (se ignoran en el 1).
 - **Queda:** cerdos y gallinas no son sólidos ni se apartan entre sí; los animales de la tundra merodean por el robledal.
 - **Procesos:** ninguno.
+
+## Relevo 2026-12-11 — T67 `s3-cima-nubes` (PR #129)
+
+- Hecho: D73–D76 (nubes alrededor de la cumbre, edificios-árbol desmontados, estructuras en nubes colosales, pista en
+  nube en rodillo, isla con aspecto de Galápagos, mar de agua).
+- Queda: la flora y la fauna de la Isla de las alturas siguen siendo del Karakórum (pinos, íbices…): pasarlas a
+  Galápagos (tortugas, iguanas, Scalesia, Opuntia) es otra tarea con `species-sheet`. La cima de la nube en rodillo
+  es un rectángulo plano (de cerca, una losa blanca larga). `abeja-miembro.test.ts` falla en `integracion` desde T69
+  (opciones de Rastrear 14 ≠ 10): no es de T67.

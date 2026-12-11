@@ -64,3 +64,30 @@ export const CIELO_NUBES = { r: 3200, minY: 25 } as const;
 
 /** Is (x, z) among the floors' clouds (the ring and 200 m round it: clear of the mountain and the crew pad)? Their life is drawn there with the islands. */
 export const enLasNubes = (x: number, z: number): boolean => Math.hypot(x - CENTRO_NUBES.x, z - CENTRO_NUBES.z) < RING_NUBES_M + 200;
+
+/**
+ * THE BEE'S CLOUD (D64, T65; Berón 2026-12-11: «los insectos gigantes pertenecen al aire por lo cual se quedan en
+ * sanctuary3, ahora la abeja pasaría a nacer en una nube»): a towering cumulus (cumulus congestus, WMO: its tops rise
+ * well over its base, «cauliflower» towers) at the ring's middle, where every floor sees it (as the comb was seen from
+ * every gate, D13). Her brood cell is inside it, unseen; she comes out of it and rests and sleeps clinging to its
+ * flank, never on the ground (D20). Its middle on the plan, its top and depth, and the radius of its flank (her place),
+ * m. FICCIÓN (nuestro), as the floors' clouds that hold them; the kind, real.
+ */
+export const NUBE_ABEJA = {
+  x: CENTRO_NUBES.x,
+  z: CENTRO_NUBES.z,
+  /** Its flat-ish top, over the floors (330–400 m) and under the mountain's summit (520 m). */
+  cima: 480,
+  /** Its depth: a congestus is deeper than it is wide. */
+  grosor: 280,
+  /** Its body's radius (its lumps bulge past it). */
+  r: 110,
+  /** Where the bees cling: their flank's radius, and the first one's azimuth and height under the top. */
+  flanco: 118,
+  reposoAz: 70,
+  reposoBajoCima: 100,
+  /** The cell's mouth: its azimuth (to the crown, the floor nearest the take-off) and how far in from the flank. */
+  bocaAz: 90,
+  bocaDentro: 30,
+  source: "nuestro (D64, T65); la clase de nube, real: WMO, International Cloud Atlas (2017), Cumulus congestus",
+} as const;

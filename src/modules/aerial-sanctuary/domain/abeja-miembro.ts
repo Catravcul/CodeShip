@@ -212,3 +212,24 @@ export function paredDeNave(nave: { readonly x: number; readonly y: number; read
   const s = Math.sin(a);
   return { x: nave.x + R * c, y, z: nave.z + R * s, nx: -c, nz: -s, superficie: "roca" };
 }
+
+/**
+ * D64 (T65; Berón 2026-12-11: «los insectos gigantes pertenecen al aire… la abeja pasaría a nacer en una nube»): in
+ * sanctuary 3 she clings head up to the flank of her cloud (data/pisos-nube.ts NUBE_ABEJA: its middle on the plan and
+ * the flank's radius `r`), never on the ground (D20). Bee `n` at height `y`: the first at azimuth `azDeg` (degrees from
+ * +x towards +z), the next ones beside her, one to each side by turns, `paso` m apart round the flank; her normal level
+ * and out of the cloud; when a round is full, the next round `paso` lower. That a cloud holds her: ficción (as the floors'
+ * clouds hold them, D62).
+ */
+export function flancoDeNube(nube: { readonly x: number; readonly z: number; readonly r: number }, azDeg: number, y: number, paso: number, n: number): PosaderoVertical {
+  // As many round the flank as fit `paso` apart; then the next round, `paso` lower.
+  const porVuelta = Math.max(1, Math.floor((2 * Math.PI * nube.r) / paso));
+  const j = Math.max(0, Math.round(n) - 1);
+  const vuelta = Math.floor(j / porVuelta);
+  const i = j % porVuelta;
+  const k = i === 0 ? 0 : i % 2 === 1 ? (i + 1) / 2 : -i / 2;
+  const a = (azDeg * Math.PI) / 180 + (k * 2 * Math.PI) / porVuelta;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return { x: nube.x + nube.r * c, y: y - vuelta * paso, z: nube.z + nube.r * s, nx: c, nz: s, superficie: "nube" };
+}

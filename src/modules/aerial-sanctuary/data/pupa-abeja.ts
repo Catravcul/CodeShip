@@ -1,11 +1,12 @@
 import type { Rect, Solid } from "../domain/walk";
 import type { AreaDef } from "./layout";
 import { CELL } from "../domain/abeja";
-import { GIANT, HOLLOW, NAVE, type HollowBuilder } from "./montana";
+import { GIANT, HOLLOW, NAVE, type EscenaPisos, type HollowBuilder } from "./montana";
+import { NUBE_ABEJA } from "./pisos-nube";
 import { AGUJERO_NEGRO_TALLA } from "./agujero-negro";
 import { TARIMA } from "./fixtures";
 import { INNER_HALF } from "./bioma-island";
-import { paredDeNave, paredDePanal } from "../domain/abeja-miembro";
+import { flancoDeNube, paredDeNave, paredDePanal } from "../domain/abeja-miembro";
 import { poseEnPosadero, type PosaderoVertical } from "@modules/fauna/domain/posadero";
 
 /**
@@ -131,6 +132,8 @@ export interface CeldaPlan {
    * mouth (south and up by `tilt`).
    */
   readonly eje?: { readonly x: number; readonly y: number; readonly z: number };
+  /** What holds the cell unseen (no comb): the black hole (D55) or, since D64, her cloud in sanctuary 3; its middle. */
+  readonly cuna?: { readonly tipo: "agujero" | "nube"; readonly x: number; readonly y: number; readonly z: number };
 }
 
 export interface PupaPlan {
@@ -221,11 +224,33 @@ export function celdaEnAgujero(): CeldaPlan {
   const C = centroAgujero();
   const m = AGUJERO_NEGRO_TALLA.sombra - r - CUNA_AGUJERO.adentro;
   const base = { x: C.x + eje.x * (m - h), y: C.y + eje.y * (m - h), z: C.z + eje.z * (m - h) };
-  return { x: base.x, y: base.y, z: base.z, nz: -1, midY: base.y + (eje.y * h) / 2, r, h, tilt: e, beeLength, eje };
+  return { x: base.x, y: base.y, z: base.z, nz: -1, midY: base.y + (eje.y * h) / 2, r, h, tilt: e, beeLength, eje, cuna: { tipo: "agujero", ...C } };
 }
 
-/** The brood cell: in the middle of the comb's south face, or (D55, no comb) in the black hole. */
-export const celdaPlan = (): CeldaPlan => (PANAL.activo ? celdaDePanal(panalPlan()) : celdaEnAgujero());
+/** Her cloud's middle (data/pisos-nube.ts NUBE_ABEJA): on its axis, half way down its body. */
+export const centroNube = () => ({ x: NUBE_ABEJA.x, y: NUBE_ABEJA.cima - NUBE_ABEJA.grosor / 2, z: NUBE_ABEJA.z });
+
+/**
+ * HER CLOUD AS HER CRADLE (D64, T65; Berón 2026-12-11: «la abeja pasaría a nacer en una nube»): her brood cell (the same
+ * worker's cell at her size) inside her cloud in sanctuary 3's sky, its axis level towards the crown's floor (the floor
+ * nearest the take-off: NUBE_ABEJA.bocaAz) and up by CUNA_AGUJERO.elevDeg, its mouth `bocaDentro` m inside the cloud's
+ * flank: she develops in it unseen and at birth comes out of the cloud. Ours.
+ */
+export function celdaEnNube(): CeldaPlan {
+  const r = PUPA_RULES.r;
+  const beeLength = (Math.sqrt(3) * r) / CELL.width;
+  const h = CELL.depth * beeLength;
+  const e = (CUNA_AGUJERO.elevDeg * Math.PI) / 180;
+  const az = (NUBE_ABEJA.bocaAz * Math.PI) / 180;
+  const eje = { x: Math.cos(e) * Math.cos(az), y: Math.sin(e), z: Math.cos(e) * Math.sin(az) };
+  const C = centroNube();
+  const m = NUBE_ABEJA.r - NUBE_ABEJA.bocaDentro;
+  const base = { x: C.x + eje.x * (m - h), y: C.y + eje.y * (m - h), z: C.z + eje.z * (m - h) };
+  return { x: base.x, y: base.y, z: base.z, nz: eje.z < 0 ? -1 : 1, midY: base.y + (eje.y * h) / 2, r, h, tilt: e, beeLength, eje, cuna: { tipo: "nube", ...C } };
+}
+
+/** The brood cell: in the middle of the comb's south face, or (no comb) in the black hole (D55) or, in sanctuary 3, her cloud (D64). */
+export const celdaPlan = (escena: EscenaPisos = "nave"): CeldaPlan => (PANAL.activo ? celdaDePanal(panalPlan()) : escena === "nubes" ? celdaEnNube() : celdaEnAgujero());
 
 /**
  * WHERE SHE RESTS AND SLEEPS WITHOUT COMB NOR TRUNKS (D55, D56; T38, D20: never on the ground): clinging head up to the
@@ -239,6 +264,14 @@ export function paredDeReposo(n: number): PosaderoVertical {
   const R = REPOSO_ABEJA;
   return paredDeNave({ ...centroAgujero(), r: NAVE.r }, R.azDeg, HOLLOW.lakeTop + R.sobreAgua * L, R.paso * L, n);
 }
+
+/** Bee `n`'s place on her cloud's flank (D64; domain/abeja-miembro.ts flancoDeNube): where she rests and sleeps. */
+export function nubeDeReposo(n: number): PosaderoVertical {
+  const N = NUBE_ABEJA;
+  return flancoDeNube({ x: N.x, z: N.z, r: N.flanco }, N.reposoAz, N.cima - N.reposoBajoCima, REPOSO_ABEJA.paso * celdaEnNube().beeLength, n);
+}
+/** Where bee `n` rests and sleeps with no comb: by her cradle (her cloud, D64, or the hall's wall, D55). */
+export const reposoDeAbeja = (cell: Pick<CeldaPlan, "cuna">, n: number): PosaderoVertical => (cell.cuna?.tipo === "nube" ? nubeDeReposo(n) : paredDeReposo(n));
 
 /**
  * Where bee `n` sleeps: clinging head up to her comb's face (domain/abeja-miembro.ts paredDePanal), her middle at the
@@ -328,7 +361,7 @@ const smooth = (f: number) => f * f * (3 - 2 * f);
  */
 export function bajadaAbeja(p: Pick<PupaPlan, "panal" | "cell">, f: number, fin?: { readonly x: number; readonly y: number; readonly z: number }): { x: number; y: number; z: number; ang: number } {
   const P = p.panal;
-  const at = (g: number) => (P ? wayAt({ panal: P, cell: p.cell }, Math.max(0, Math.min(1, g)), fin) : salidaDelAgujero(p.cell, Math.max(0, Math.min(1, g)), fin ?? poseEnPosadero(paredDeReposo(1))));
+  const at = (g: number) => (P ? wayAt({ panal: P, cell: p.cell }, Math.max(0, Math.min(1, g)), fin) : salidaDelAgujero(p.cell, Math.max(0, Math.min(1, g)), fin ?? poseEnPosadero(reposoDeAbeja(p.cell, 1))));
   const a = at(f);
   const e = 1e-3;
   const b = f < 1 - e ? at(f + e) : at(f - e);
@@ -345,14 +378,16 @@ function salidaDelAgujero(C: CeldaPlan, f: number, fin: { readonly x: number; re
   const e = C.eje ?? { x: 0, y: Math.sin(C.tilt), z: C.nz * Math.cos(C.tilt) };
   const out = C.h + 0.6 * L;
   const s = { x: C.x + e.x * out, y: C.y + e.y * out, z: C.z + e.z * out };
-  const c = centroAgujero();
+  const c = C.cuna ?? centroAgujero();
   const dx = fin.x - c.x;
   const dz = fin.z - c.z;
   const d = Math.hypot(dx, dz) || 1;
   const k1 = 2 * L;
   const k2 = 2 * L;
   const p1 = { x: s.x + e.x * k1, y: s.y + e.y * k1, z: s.z + e.z * k1 };
-  const p2 = { x: fin.x - (dx / d) * k2, y: fin.y, z: fin.z - (dz / d) * k2 };
+  // She comes in to her place from the side she clings on: from the hall to its wall (towards the wall), from outside to her cloud's flank (D64).
+  const lado = C.cuna?.tipo === "nube" ? 1 : -1;
+  const p2 = { x: fin.x + lado * (dx / d) * k2, y: fin.y, z: fin.z + lado * (dz / d) * k2 };
   const u = 1 - f;
   const b0 = u * u * u;
   const b1 = 3 * u * u * f;
@@ -398,12 +433,18 @@ function wayAt(p: { readonly panal: PanalPlan; readonly cell: CeldaPlan }, f: nu
 }
 
 /** The perch at the hollow's middle in the room `obstacles` leave it, and the cell over it. */
-export function pupaPlan(obstacles: readonly Box[]): PupaPlan {
+export function pupaPlan(obstacles: readonly Box[], escena: EscenaPisos = "nave"): PupaPlan {
   const R = PUPA_RULES;
+  const panal = PANAL.activo ? panalPlan() : undefined;
+  const cell = panal ? celdaDePanal(panal) : celdaPlan(escena);
+  // D64: in sanctuary 3 her middle is her cloud's, her «level» its base.
+  if (!panal && escena === "nubes") {
+    const g = R.stance * cell.beeLength;
+    const gallery = { x0: NUBE_ABEJA.x - g, x1: NUBE_ABEJA.x + g, z0: NUBE_ABEJA.z - g, z1: NUBE_ABEJA.z + g };
+    return { x: NUBE_ABEJA.x, z: NUBE_ABEJA.z, gallery, galleryY: NUBE_ABEJA.cima - NUBE_ABEJA.grosor, island: grow(gallery, R.island), cell };
+  }
   const x = HOLLOW.x;
   const z = HOLLOW.z;
-  const panal = PANAL.activo ? panalPlan() : undefined;
-  const cell = panal ? celdaDePanal(panal) : celdaEnAgujero();
   const free = Math.min(INNER_HALF, ...obstacles.map((o) => dist(o, x, z)));
   // The perch: a tarima over the island's ground (at the lake's level, as the trees' decks), as wide as her stance.
   const galleryY = GIANT.deckY + TARIMA.rise;
@@ -416,7 +457,9 @@ export function pupaPlan(obstacles: readonly Box[]): PupaPlan {
 export function pupaOfArea(a: Pick<AreaDef, "centre" | "half" | "floorY">): PupaPlan {
   const g = a.half.x;
   const gallery = { x0: a.centre.x - g, x1: a.centre.x + g, z0: a.centre.z - g, z1: a.centre.z + g };
-  return { x: a.centre.x, z: a.centre.z, gallery, galleryY: a.floorY ?? GIANT.deckY + TARIMA.rise, island: grow(gallery, PUPA_RULES.island), cell: celdaPlan(), ...(PANAL.activo ? { panal: panalPlan() } : {}) };
+  // D64: her area at her cloud is sanctuary 3's.
+  const escena: EscenaPisos = Math.hypot(a.centre.x - NUBE_ABEJA.x, a.centre.z - NUBE_ABEJA.z) < 1 ? "nubes" : "nave";
+  return { x: a.centre.x, z: a.centre.z, gallery, galleryY: a.floorY ?? GIANT.deckY + TARIMA.rise, island: grow(gallery, PUPA_RULES.island), cell: celdaPlan(escena), ...(PANAL.activo ? { panal: panalPlan() } : {}) };
 }
 
 /**
@@ -424,8 +467,10 @@ export function pupaOfArea(a: Pick<AreaDef, "centre" | "half" | "floorY">): Pupa
  * flights): the comb as a solid (one flying stops at it; the carpets go round it), its area in the Map and its lookout,
  * at the south tunnel's edge facing it (D34: no perch nor deck under it).
  */
-export function buildPupa(b: HollowBuilder, lookout: { readonly x: number; readonly y: number; readonly z: number; readonly from: string }): PupaPlan {
-  const p = pupaPlan(hollowObstacles(b));
+export function buildPupa(b: HollowBuilder, lookout: { readonly x: number; readonly y: number; readonly z: number; readonly from: string }, escena: EscenaPisos = "nave"): PupaPlan {
+  const p = pupaPlan(hollowObstacles(b), escena);
+  // D64 (T65): the giant insects are the air's: the bee lives in sanctuary 3, born of her cloud; in the ship (sanctuary 2) nothing of her.
+  if (!p.panal && escena === "nave") return p;
   // The comb, floating (drawn by the scene: adapters/three/s3-bee-pupa.ts); none since D55.
   const solid = pupaSolid(p);
   if (solid) b.block("oculto", solid);
@@ -434,6 +479,21 @@ export function buildPupa(b: HollowBuilder, lookout: { readonly x: number; reado
   const c = p.cell;
   const P = p.panal;
   const etapas = "huevo, larva, prepupa, pupa y adulta";
+  if (!P && escena === "nubes") {
+    const N = NUBE_ABEJA;
+    b.area({
+      id: PUPA_AREA,
+      island: "entrenamiento",
+      label: "La abeja: nace en su nube",
+      desc: `En el centro del anillo de los pisos, su nube: un cúmulo congesto de ${N.grosor} m de alto, con la cima a ${N.cima} m sobre el mar de nubes. Dentro, sin que se vea, se desarrolla una obrera gigante de abeja asiática (Apis cerana, ~${Math.round(c.beeLength)} m) por sus etapas reales (${etapas}); al nacer sale volando de la nube hacia la cima de Ciencias y va a agarrarse a su flanco, cabeza arriba, donde reposa y duerme (los insectos gigantes son del aire, D64)`,
+      reality: "ficcion",
+      centre: { x: p.x, y: N.cima - N.grosor / 2, z: p.z },
+      half: { x: p.gallery.x1 - p.x, y: N.grosor / 2, z: p.gallery.z1 - p.z },
+      point: PUPA_POINT,
+      floorY: p.galleryY,
+    });
+    return p;
+  }
   b.area({
     id: PUPA_AREA,
     island: "entrenamiento",

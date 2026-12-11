@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HECHIZOS } from "@modules/magia/data/hechizos";
 import { TALLA_HUMANA } from "@modules/magia/domain/talla";
 import { FORMA_HUMANA, TALLA_PUESTO } from "../data/maestros";
-import { CLASE_ABEJA, FORMA_ABEJA, HECHIZOS_ABEJA, JORNADA_ABEJA, NIVEL_ABEJA, SITIO_ABEJA, TALLA_ABEJA_HUMANA, claseDeAbeja, grimorioDeAbeja, paredDePanal, paredDeNave, puestoDeAbeja, troncoDeReposo, ETAPAS_ABEJA, VIDA_ABEJA, etapaAbeja, tamanoAbeja, tramoAbeja, vivaAbeja, type AbejaMiembro } from "./abeja-miembro";
+import { CLASE_ABEJA, FORMA_ABEJA, HECHIZOS_ABEJA, JORNADA_ABEJA, NIVEL_ABEJA, SITIO_ABEJA, TALLA_ABEJA_HUMANA, claseDeAbeja, grimorioDeAbeja, paredDePanal, paredDeNave, flancoDeNube, puestoDeAbeja, troncoDeReposo, ETAPAS_ABEJA, VIDA_ABEJA, etapaAbeja, tamanoAbeja, tramoAbeja, vivaAbeja, type AbejaMiembro } from "./abeja-miembro";
 
 const nacida: AbejaMiembro = { n: 1, nacido: 3.5 };
 
@@ -175,5 +175,32 @@ describe("la abeja gigante, miembro del santuario (Berón 2026-12-07)", () => {
     // No two of the first eight on the same spot.
     const sitios = Array.from({ length: 8 }, (_, i) => paredDePanal(panal, i + 1));
     for (let i = 0; i < 8; i++) for (let j = i + 1; j < 8; j++) expect(Math.hypot(sitios[i]!.x - sitios[j]!.x, sitios[i]!.z - sitios[j]!.z), `${i + 1}/${j + 1}`).toBeGreaterThan(10);
+  });
+});
+
+describe("D64 (T65): la abeja reposa y duerme agarrada al flanco de su nube, cabeza arriba, nunca en el suelo", () => {
+  const nube = { x: 100, z: -50, r: 80 };
+  it("la primera, en su azimut, en el flanco de la nube, mirando hacia fuera (su cuerpo fuera de la nube)", () => {
+    const a = flancoDeNube(nube, 90, 300, 120, 1);
+    expect(a.x).toBeCloseTo(100, 6);
+    expect(a.z).toBeCloseTo(-50 + 80, 6);
+    expect(a.y).toBe(300);
+    expect(a.nx).toBeCloseTo(0, 9);
+    expect(a.nz).toBeCloseTo(1, 9);
+    expect(a.superficie).toBe("nube");
+  });
+  it("las siguientes, a un lado y a otro por turnos, a `paso` m por el flanco, cada una mirando hacia fuera", () => {
+    const sitios = [1, 2, 3, 4].map((n) => flancoDeNube(nube, 90, 300, 60, n));
+    for (const q of sitios) {
+      expect(Math.hypot(q.x - nube.x, q.z - nube.z)).toBeCloseTo(80, 6);
+      expect(q.nx * (q.x - nube.x) + q.nz * (q.z - nube.z)).toBeCloseTo(80, 6);
+    }
+    expect(Math.sign(sitios[1]!.x - 100)).toBe(-Math.sign(sitios[2]!.x - 100));
+    for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) expect(Math.hypot(sitios[i]!.x - sitios[j]!.x, sitios[i]!.z - sitios[j]!.z)).toBeGreaterThan(55);
+  });
+  it("cuando una vuelta del flanco está llena, la siguiente va `paso` más abajo: nunca dos demasiado juntas", () => {
+    const sitios = Array.from({ length: 20 }, (_, i) => flancoDeNube(nube, 90, 300, 120, i + 1));
+    for (let i = 0; i < 20; i++) for (let j = i + 1; j < 20; j++) expect(Math.hypot(sitios[i]!.x - sitios[j]!.x, sitios[i]!.y - sitios[j]!.y, sitios[i]!.z - sitios[j]!.z)).toBeGreaterThan(100);
+    expect(Math.min(...sitios.map((q) => q.y))).toBeLessThan(300);
   });
 });

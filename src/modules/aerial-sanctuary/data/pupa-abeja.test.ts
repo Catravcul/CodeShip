@@ -5,7 +5,8 @@ import { blockCorners, blockFrame } from "./arboles-colosales";
 import { CELL } from "../domain/abeja";
 import { troncoDeReposo } from "../domain/abeja-miembro";
 import { poseEnPosadero } from "@modules/fauna/domain/posadero";
-import { PANAL, PUPA_AREA, PUPA_POINT, PUPA_RULES, REPOSO_ABEJA, bajadaAbeja, celdaPlan, paredDeReposo, hollowObstacles, panalPlan, pupaOfArea, pupaPlan, pupaSolid, rodeoPanal, suenoEnPanal, type CeldaPanal } from "./pupa-abeja";
+import { PANAL, PUPA_AREA, PUPA_POINT, PUPA_RULES, bajadaAbeja, celdaPlan, hollowObstacles, nubeDeReposo, panalPlan, pupaOfArea, pupaPlan, pupaSolid, reposoDeAbeja, rodeoPanal, suenoEnPanal, type CeldaPanal } from "./pupa-abeja";
+import { CENTRO_NUBES, NUBE_ABEJA } from "./pisos-nube";
 import { placeAt, step, type Body, type WalkWorld } from "../domain/walk";
 import { shortestWay } from "../domain/route";
 import { AGUJERO_NEGRO } from "./centro-galactico";
@@ -24,7 +25,9 @@ function walk(w: WalkWorld, from: Body, to: { x: number; z: number }): Body {
   return b;
 }
 
-const L = buildLayout(1.5);
+// D64 (T65): the bee lives in sanctuary 3, on the clouds; the ship (sanctuary 2) has nothing of her.
+const L = buildLayout(1.5, "nubes");
+const NAVE_L = buildLayout(1.5);
 const area = L.areas.find((a) => a.id === PUPA_AREA)!;
 const p = pupaOfArea(area);
 /** The comb (D55: off; its plan stays to put it back: PANAL.activo). */
@@ -320,85 +323,91 @@ describe.runIf(PANAL.activo)("el panal de la abeja (sin él desde D55; PANAL.act
   });
 });
 
-describe("D55 (T57): sin panal, la abeja nace del agujero negro; reposa y duerme agarrada a la pared de la nave, nunca en el suelo", () => {
-  const C = AGUJERO_NEGRO.centro;
+describe("D64 (T65): los insectos gigantes son del aire: la abeja nace en su nube del santuario 3, reposa y duerme agarrada a su flanco, nunca en el suelo; en el 2 ya no está", () => {
+  const N = NUBE_ABEJA;
+  const eje = { x: N.x, z: N.z };
   const Lb = p.cell.beeLength;
   const d3 = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-  const mouth = { x: p.cell.x, y: p.cell.y + p.cell.h * Math.sin(p.cell.tilt), z: p.cell.z + p.cell.nz * p.cell.h * Math.cos(p.cell.tilt) };
+  const plano = (a: { x: number; z: number }) => Math.hypot(a.x - eje.x, a.z - eje.z);
+  const e = p.cell.eje!;
+  const mouth = { x: p.cell.x + e.x * p.cell.h, y: p.cell.y + e.y * p.cell.h, z: p.cell.z + e.z * p.cell.h };
+  const esferas = L.hollow.esferas.map((q) => q.burbuja);
 
-  it("el panal no está (D55: «el panal me parece que pedí que se quitase»), ni su sólido en la nave", () => {
+  it("en la nave (el santuario 2) no queda nada de ella: ni su área, ni su mirador", () => {
+    expect(NAVE_L.areas.some((a) => a.id === PUPA_AREA)).toBe(false);
+    expect(NAVE_L.graph.points.some((q) => q.id === PUPA_POINT)).toBe(false);
     expect(PANAL.activo).toBe(false);
-    expect(p.panal).toBeUndefined();
-    expect(L.world.solids.some((s) => s.x0 === P.caja.x0 && s.x1 === P.caja.x1 && s.y0 === P.caja.y0)).toBe(false);
-    expect(L.hollow.obstaculos.some((o) => o.id === "panal")).toBe(false);
   });
 
-  it("su celda de cría está dentro del agujero negro, con la boca hacia las compuertas (el sur), por encima del lago; mide lo mismo (~86 m)", () => {
+  it("su nube: un cúmulo congesto en el centro del anillo de los pisos, más alto que ellos y bajo la cima de la montaña, sin tocar sus nubes", () => {
+    expect(N.x).toBe(CENTRO_NUBES.x);
+    expect(N.z).toBe(CENTRO_NUBES.z);
+    expect(N.cima).toBeGreaterThan(Math.max(...L.hollow.esferas.map((q) => q.suelo)));
+    expect(N.cima).toBeLessThan(520);
+    expect(N.grosor).toBeGreaterThan(2 * N.r);
+    for (const q of esferas) expect(plano(q.c) - q.r, q.id).toBeGreaterThan(N.flanco + 2 * Lb);
+  });
+
+  it("su celda de cría está dentro de su nube, sin verse, con la boca hacia la cima de Ciencias y arriba; mide lo mismo (~86 m)", () => {
     expect(Lb).toBeGreaterThan(80);
     expect(Lb).toBeLessThan(92);
-    const base = { x: p.cell.x, y: p.cell.y, z: p.cell.z };
-    expect(d3(base, C)).toBeLessThan(AGUJERO_NEGRO.sombra);
-    // The whole cell (its walls round its axis) and the bee inside it: within the shadow, hidden.
-    expect(d3(mouth, C) + p.cell.r).toBeLessThan(AGUJERO_NEGRO.sombra + 1e-6);
-    expect(p.cell.nz).toBe(-1);
-    expect(mouth.z).toBeLessThan(base.z);
-    expect(mouth.y).toBeGreaterThan(ESFERA.waterY + 0.3 * Lb);
+    expect(p.cell.cuna?.tipo).toBe("nube");
+    expect(plano(p.cell) + p.cell.r).toBeLessThan(N.r);
+    expect(plano(mouth) + p.cell.r).toBeLessThan(N.r);
+    for (const q of [p.cell, mouth]) {
+      expect(q.y).toBeGreaterThan(N.cima - N.grosor);
+      expect(q.y).toBeLessThan(N.cima);
+    }
+    // Its mouth towards the crown's floor (+z, the north) and up.
+    expect(e.z).toBeGreaterThan(0.7);
+    expect(e.y).toBeGreaterThan(0.4);
+    const cima = L.hollow.entradas.find((q) => q.id === "ciencias:cima")!;
+    expect((cima.x - N.x) * e.x + (cima.z - N.z) * e.z).toBeGreaterThan(0);
   });
 
-  it("sale volando del agujero negro: de su celda, fuera de la sombra, hasta su sitio en la pared; sobre el lago y sin tocar las esferas de los pisos", () => {
-    const fin = poseEnPosadero(paredDeReposo(1));
-    const s0 = bajadaAbeja(p, 0, fin);
-    expect(d3(s0, C)).toBeLessThan(AGUJERO_NEGRO.sombra + Lb);
+  it("sale volando de su nube hasta su sitio en el flanco: fuera de la nube enseguida y sin tocar las nubes de los pisos", () => {
+    const fin = poseEnPosadero(reposoDeAbeja(p.cell, 1));
     const end = bajadaAbeja(p, 1, fin);
     expect(d3(end, fin)).toBeLessThan(1e-6);
-    const esferas = L.hollow.esferas.map((e) => e.burbuja);
-    let prev = d3(s0, C);
+    expect(d3(bajadaAbeja(p, 0, fin), mouth)).toBeLessThan(Lb);
     for (let i = 1; i <= 200; i++) {
-      const b = bajadaAbeja(p, i / 200, fin);
-      const r = d3(b, C);
-      // Out and away from it all the way (never back into the shadow), over the water.
-      expect(r, `f ${i / 200}`).toBeGreaterThanOrEqual(prev - 1e-6);
-      prev = r;
-      expect(b.y, `f ${i / 200}`).toBeGreaterThan(ESFERA.waterY + 0.3 * Lb);
-      for (const e of esferas) expect(d3(b, e.c), `${e.id} f ${i / 200}`).toBeGreaterThan(e.r + Lb / 2);
+      const f = i / 200;
+      const b = bajadaAbeja(p, f, fin);
+      if (f >= 0.25) expect(plano(b), `f ${f}`).toBeGreaterThan(N.r);
+      expect(b.y, `f ${f}`).toBeGreaterThan(N.cima - N.grosor);
+      for (const q of esferas) expect(d3(b, q.c), `${q.id} f ${f}`).toBeGreaterThan(q.r + Lb / 2);
       expect(Number.isFinite(b.ang)).toBe(true);
     }
-    expect(d3(bajadaAbeja(p, 0.2, fin), C)).toBeGreaterThan(AGUJERO_NEGRO.sombra + Lb / 2);
   });
 
-  it("reposa y duerme agarrada, cabeza arriba, a la pared de la nave (roca), sobre el lago: cada abeja en su sitio, lejos de las compuertas y de los pisos", () => {
-    const sitios = Array.from({ length: 8 }, (_, i) => paredDeReposo(i + 1));
+  it("reposa y duerme agarrada, cabeza arriba, al flanco de su nube: cada abeja en su sitio, mirando hacia fuera, nunca en el suelo", () => {
+    const sitios = Array.from({ length: 8 }, (_, i) => reposoDeAbeja(p.cell, i + 1));
+    expect(sitios).toEqual(Array.from({ length: 8 }, (_, i) => nubeDeReposo(i + 1)));
     for (const q of sitios) {
-      expect(q.superficie).toBe("roca");
-      // On the wall: as far from the sphere's middle as its radius (a hand in), its normal into the hall, level.
-      expect(d3(q, ESFERA.centre)).toBeGreaterThan(ESFERA.r - 3);
-      expect(d3(q, ESFERA.centre)).toBeLessThanOrEqual(ESFERA.r);
-      expect(Math.hypot(q.nx, q.nz)).toBeCloseTo(1, 6);
-      expect(q.nx * (HOLLOW.x - q.x) + q.nz * (HOLLOW.z - q.z)).toBeGreaterThan(0.99 * Math.hypot(HOLLOW.x - q.x, HOLLOW.z - q.z));
-      // Never on the ground nor in the water: her abdomen clear of it.
-      expect(q.y - ESFERA.waterY).toBeGreaterThan(0.55 * Lb);
-      // Clear of the gates (the south, ± REPOSO_ABEJA's margin) and of the floors' spheres.
-      const az = (Math.atan2(q.z - HOLLOW.z, q.x - HOLLOW.x) * 180) / Math.PI;
-      expect(Math.abs(az + 90)).toBeGreaterThan(20);
-      for (const e of L.hollow.esferas) expect(d3(q, e.burbuja.c), e.def.id).toBeGreaterThan(e.burbuja.r + Lb);
+      expect(q.superficie).toBe("nube");
+      expect(plano(q)).toBeCloseTo(N.flanco, 6);
+      expect(q.nx * (q.x - N.x) + q.nz * (q.z - N.z)).toBeCloseTo(N.flanco, 6);
+      expect(q.y).toBeGreaterThan(N.cima - N.grosor + Lb / 2);
+      expect(q.y).toBeLessThan(N.cima);
+      for (const b of esferas) expect(d3(q, b.c), b.id).toBeGreaterThan(b.r + Lb);
     }
     for (let i = 0; i < sitios.length; i++) for (let j = i + 1; j < sitios.length; j++) expect(d3(sitios[i]!, sitios[j]!)).toBeGreaterThan(Lb);
-    expect(REPOSO_ABEJA.source).toMatch(/D55/);
   });
 
-  it("su área en el Mapa es la del agujero negro (de donde nace), y su «Ir» lleva al mirador del borde del túnel sur", () => {
-    expect(area.label).toMatch(/agujero negro/);
-    expect(area.desc).not.toMatch(/panal/);
-    expect(area.centre.x).toBeCloseTo(HOLLOW.x, 6);
-    expect(area.centre.z).toBeCloseTo(HOLLOW.z, 6);
+  it("su área en el Mapa es su nube (de donde nace), y su «Ir» lleva al rellano de la cima de Ciencias, de cara a ella", () => {
+    expect(area.label).toMatch(/nube/);
+    expect(area.desc).not.toMatch(/panal|agujero/);
+    expect(area.centre.x).toBeCloseTo(N.x, 6);
+    expect(area.centre.z).toBeCloseTo(N.z, 6);
     expect(area.point).toBe(PUPA_POINT);
-    expect(shortestWay(L.graph, "entrenamiento:compuerta-sur:tunel:borde", PUPA_POINT)).toBeDefined();
+    expect(shortestWay(L.graph, "entrenamiento:despegue", PUPA_POINT)).toBeDefined();
   });
 
-  it("los vuelos de la nave rodean el agujero negro (su disco) en vez del panal", () => {
-    const o = L.hollow.obstaculos.find((q) => q.id === "agujero-negro")!;
+  it("los vuelos del 3 rodean su nube", () => {
+    const o = L.hollow.obstaculos.find((q) => q.id === "nube-abeja")!;
     expect(o).toBeDefined();
-    expect(d3(o.c, C)).toBeLessThan(1e-6);
-    expect(o.r).toBeGreaterThanOrEqual(AGUJERO_NEGRO.alcance);
+    expect(plano(o.c)).toBeLessThan(1e-6);
+    expect(o.r).toBeGreaterThan(N.r / 2);
+    expect(o.r).toBeLessThan(N.flanco);
   });
 });

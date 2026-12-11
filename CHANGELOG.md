@@ -5,6 +5,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El santuario 2, bajo el fondo marino y autosustentable; la abeja, en su nube del 3 (T65, D64, D65)**: la nave es
+  una esfera excavada en la roca, con 60 m de roca bajo un mar de 500 m (Cold Sanctuary). Se entra por un pozo con su
+  esclusa de agua, que se ve en la roca desnuda alrededor de su boca, con el submarino esperando. Una burbuja nueva, la
+  **Planta de autosustento**, lleva los bastidores de la ISS (oxígeno, aire, agua, térmico), la espirulina, 20 estantes
+  de huerto LED y compostadores, cada uno con su reto. En Áreas también salen el microrreactor, la geotermia y la
+  ósmosis, cada uno con su fuente. Sin granjas de animales. La abeja deja la nave: nace dentro de un cúmulo congesto en
+  el centro de los pisos del 3 y duerme agarrada a su flanco. [santuario2.md](docs/design/santuario2.md),
+  [pupa-abeja.md](docs/design/pupa-abeja.md).
 - **El santuario 3, sobre las nubes (T62, D62)**: sin interior de montaña ni compuertas; los 20 pisos (los del santuario
   1 tal cual, la cima de Ciencias con sus castillos y el piso especial) flotan cada uno sobre su propio cúmulo en el
   cielo, al sur de la Isla de las alturas, y se llega volando desde la explanada de la cara sur («Despegue a las

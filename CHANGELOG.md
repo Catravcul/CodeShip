@@ -12,6 +12,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-10
 
+- **Santuario 3: sin alfombras y los pisos en esferas de cristal (T51, D42, D43, D48)**: fuera las estaciones de alfombras
+  de la nave (pisos, bordes de los túneles, raíces) y su ventana: todos vuelan (ella con el «Ir», las entrenadoras, los
+  maestros y la abeja, por las puertas). Cada piso del santuario 1, la cima de los castillos y el piso especial flotan en
+  su esfera de cristal quieta alrededor del centro (20, en un anillo a 620 m del eje y dos alturas), con su suelo de
+  cristal y una puerta con aro de luz hacia el centro; a mano, el cristal la para salvo en la puerta.
+  [montana-hueca.md](docs/design/montana-hueca.md) «Los pisos en esferas» y «Volar en la nave».
 - **Los hechizos a mano en el mando (T55, D50)**: el botón entre los joysticks (H) cambia entre «Mover» y «Hechizos»; en
   hechizos se ocultan los joysticks y sus botones y el área del mando se llena de hechizos (22 de pie, 32 tumbado), con
   filtros (Todos, Estado, Mundo, Cuerpo, Elementos), el selector de formas del Cambio de forma en el mando y los de estado encendidos

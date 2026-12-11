@@ -927,3 +927,37 @@ Dos agentes nunca tocan el mismo archivo a la vez; si hace falta, uno espera al 
   en vivo `codeshipS3.putAt(9000, 0, 7972)`, `look(3.14, 0.3)` (la entrada), `putAt(9000, 0, 8700)`, `look(3.14, 1.25)`
   (arriba), `putAt(9000, 0, 7977)`, `look(3.14, -0.8)` (abajo).
 - **Procesos:** ninguno corriendo (vite 5223 parado).
+
+## Relevo 2026-12-11 — T51 pisos-esfera (D42, D43, D48, PR #PRNUM)
+
+- **Rama / worktree:** `pisos-esfera` en `../codeship-pisos-esfera`, PR #PRNUM hacia `integracion`, sin fusionar (lleva
+  fusionada `integracion` con T55 y el PR #112).
+- **Hecho:** D42: fuera las estaciones de alfombras de la nave (pisos, bordes de túnel, raíces, piso especial, cima), su
+  ventana y la alfombra como transporte dentro (`buildTowers` opción `carpets: false`; fuera los modelos
+  `estacion-alfombras`/`res-alfombras` del 3). Sitios de vuelo (`HollowPlan.entradas`, puntos `fly` en `route.ts`): rellano
+  de cada esfera, frente de cada anillo, borde de cada túnel (`…:tunel:borde`), raíz de cada cedro (`…:pie:raiz`), todos
+  enlazados. D43/D48: `data/pisos-esfera.ts` (`ESFERAS_PISO`, `placerEsferas`, `burbujaPiso`, `cubierta`, `bordeCristal`,
+  `rellano`, `BANDA_PISOS`): 20 esferas quietas (anillo a 620 m del eje, centros a 100 y 260 m; el piso especial al norte a
+  740 m y 240 m, radio ~188 m; la cima a 212°), puerta al centro, suelo y borde de cristal. Vuelo:
+  `domain/vuelo-esferas.ts` (`caminoDeVuelo` por puertas y porches rodeando esferas y el panal; `cristal` para volar a
+  mano) y `application/ruta-volando.ts`. Dibujo `adapters/three/s3-pisos-esfera.ts` (3 llamadas). Fuera `pisos-pared.ts`,
+  `wallLedges`, `sphereRingHigh`, `flightWorld`.
+- **Cambios mínimos fuera de lo mío:** `s3-trainers.ts` (`stepsOf` → `pasosConVuelo`, avisar a T53), `application/maestros.ts`
+  (gancho `vuelo` en `ruta`: 6 líneas), `sitio-aula.ts` (`hollow.entradas`), `sitio-puesto.ts` (`!q.fly`),
+  `abeja-jornada.ts` (ganchos `vuelo`/`salida`), `s3-biome.ts` y `s3-abeja.ts` (los cablean), `sanctuary-one/data/layout.ts`
+  (`carpets`), `route.ts` (`fly`), `s3-mountain.ts` (sin `repisa-roca`), `tools/rendimiento-nave.mjs` (vista `piso-esfera`),
+  PX-45 (`s3-recorrido.mjs`: modo `volando`), PX-51 y PX-52 (puntos nuevos).
+- **Para T50:** las esferas quedan en `BANDA_PISOS` (cristal entre 500 y 940 m del eje y 30–440 m sobre el lago); el centro
+  y la mitad de abajo, libres. Si el sistema solar pasa por ahí, añadir sus esferas a `obstaculos` (`HollowPlan`) para que
+  los vuelos las rodeen. **Para T52:** mientras sigan los cedros, sus copas cruzan alguna esfera alta (los troncos no); los
+  vuelos planeados no rodean árboles (solo esferas y panal). **Para T53:** la rotación usa áreas por id (sin cambios).
+- **Para Berón:** propuesta para lo que liberan las alfombras: en el borde de cada túnel, una escuela de vuelo (aro de
+  práctica y tablón que enseña Volar) o un mirador con el mapa vivo de la nave. ¿Se van también las alfombras de fuera (muelle
+  aéreo, andenes de la lanzadera y el parque, la alfombra entre islas)?
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/domain/vuelo-esferas.test.ts
+  src/modules/aerial-sanctuary/application/ruta-volando.test.ts src/modules/aerial-sanctuary/data/pisos-esfera.test.ts
+  src/modules/aerial-sanctuary/data/montana.test.ts src/modules/aerial-sanctuary/data/caidas.test.ts
+  src/modules/aerial-sanctuary/data/inventario.test.ts`; en vivo `codeshipS3.placeAt("campos:piso-1:rellano")`,
+  `walkTo("campos:piso-2:rellano")` (vuela por las puertas), `placeAt("entrenamiento:compuerta-sur:tunel:borde")`,
+  `look(3.14, 0.14)` (las esferas desde la entrada), tecla V (tercera persona).
+- **Procesos:** ninguno corriendo (vite 5231 parado).

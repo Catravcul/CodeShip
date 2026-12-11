@@ -36,8 +36,6 @@ export const MOUNTAIN_LOOKS: Record<string, THREE.Material> = {
   "marco-tunel": mat(0x8a857a),
   "suelo-tunel": mat(0x7e786e),
   "luz-tunel": mat(0xfff4d6, { emissive: 0xfff0c8, emissiveIntensity: 1.6 }),
-  // The ledges of stone between the floors born from the sphere's wall and the wall (D36, montana.ts wallLedges).
-  "repisa-roca": mat(0x6f6a62, { flatShading: true }),
 };
 
 /** The lake (all its layers, the rhombus' lower half): clear and light, so the lower half shows through it (D23). */

@@ -89,7 +89,7 @@ export async function s3Bioma(j) {
   let went = await goArea(j, "entrenamiento:compuerta-sur:tunel", "Túnel de la compuerta sur");
   // Out to the edge as a setup, not walked: the walk down the tunnel took over 30 s on CI's slow frames, and while she
   // walks the menu hides (in-journey), so «Mapa» could not be tapped (CI 2026-12-11).
-  await j.setup("la llevamos al borde del túnel, su estación de alfombras", () => window.codeshipS3.placeAt("entrenamiento:compuerta-sur:tunel:estacion"));
+  await j.setup("la llevamos al borde del túnel, de donde se sale volando", () => window.codeshipS3.placeAt("entrenamiento:compuerta-sur:tunel:borde"));
   await p.waitForTimeout(800);
   await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
   const mid = await p.evaluate(() => ({ x: window.codeshipS3.abeja.plan.panal.x, z: window.codeshipS3.abeja.plan.panal.z }));

@@ -7,7 +7,9 @@
 > para hacer de maestro de sanctuary1 con sus hechizos y capacidad para adquirir forma humana y cumplir con las tareas
 > de sanctuary1, me parece que otros animales explotados son el conejo y la rata?»
 
-![El embrión del cerdo en su bolsa en el globo de agua (día 72); la vaca en forma humana en el piso de los huertos; la vaca gigante durmiendo en su prado de la isla](../screenshots/maestros-s1.png)
+![El embrión del cerdo en su bolsa en el globo de agua (día 72); la vaca en forma humana en el piso de los huertos; la vaca gigante en su prado de la isla (hoy, su tiempo libre; desde T77 duerme en su cama)](../screenshots/maestros-s1.png)
+
+![T77, de noche (iPhone 13): en el 1, los maestros tumbados en las literas de un aposento libre de la Residencia; en el 2, la hydra y los demás maestros en la litera; en el 3, la hormiga y los insectos, a talla humana](../screenshots/maestros-camas.png)
 
 ## D80: el cerdo nace en el globo de agua
 
@@ -52,9 +54,14 @@ vida y lo que enseña.
 
 **Su jornada**: la de los integrantes (`domain/motion.ts` `WORKDAY`, `data/jornada.ts` `maestroPlaces`): desayuno y
 comida en el restaurante, entrenamiento en su piso, tareas en su piso de trabajo haciendo sus retos, a la carrera y en
-alfombra como todos. **Duermen y pasan su tiempo libre en su forma de animal, gigantes** (×40, de 4 a 24 m: `giganteM`),
-en su prado de la isla de tierra (dos por lóbulo, menos la tundra del cerdo: `pradoDe`); al llegar toman su forma con el
-Cambio de forma y al irse vuelven a la humana (`adapters/three/s1-maestros.ts` `MaestroAnimal`).
+alfombra como todos. **Duermen en su cama** (T77, D98, Berón 2026-12-11: «deberían usar las camas… al poder tomar forma
+humana, son categorizados como humanos y deben aprovechar todas las instalaciones»): tumbados en su forma humana en una
+plaza de abajo de la litera de un aposento libre de la Residencia (`data/jornada.ts` `camaLibre`: la 0 para quien no
+tiene aposento, Sadhguru; de la 1 a la 14 los maestros; desde la 15 los cerdos). **Pasan su tiempo libre en su forma de
+animal, gigantes** (×40, de 4 a 24 m: `giganteM`), en su prado de la isla de tierra (dos por lóbulo, menos la tundra:
+`pradoDe`); al llegar toman su forma con el Cambio de forma y al irse vuelven a la humana
+(`adapters/three/s1-maestros.ts` `MaestroAnimal`). Ninguno hace yoga fuera de un piso de yoga (sus entrenos son de
+gimnasio, calistenia, combate y salas).
 
 **Su forma humana** (`vestirAnimal`): la figura de los integrantes con su pelo o sus plumas por piel, la cabeza de su
 especie (el cráneo de la librería de morfología, con su hocico, orejas, cuernos, pico o cresta) y su cola.

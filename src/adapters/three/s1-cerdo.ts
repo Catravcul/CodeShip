@@ -1,10 +1,9 @@
 import * as THREE from "three";
-import { CERDO, GALLINA, GALLINA_L } from "@modules/fauna/data/morfologia/cerdo";
+import { CERDO } from "@modules/fauna/data/morfologia/cerdo";
 import { poseAccion } from "@modules/fauna/data/morfologia/conductas-poses";
 import type { Accion } from "@modules/fauna/data/morfologia/conductas";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { cerdoAt, RECIEN_NACIDO_M, SACO } from "@modules/sanctuary-one/domain/cerdo";
-import { CORRAL, DORMIDERO, GALLINA_M, GALLINAS } from "@modules/sanctuary-one/data/bosque-cerdo";
 import { GLOBE } from "@modules/sanctuary-one/data/globo";
 import { WATER_Y } from "@modules/sanctuary-one/data/site";
 import { FiguraMorfologica } from "./morfologia";
@@ -40,7 +39,6 @@ export class CerdoVivos {
   private readonly saco: THREE.Mesh;
   private readonly blasto: THREE.Mesh;
   private readonly gigantes = new Map<number, { fig: FiguraMorfologica; cambio: number; visto: boolean }>();
-  private readonly gallinas: { fig: FiguraMorfologica; at: THREE.Vector3; yaw: number }[] = [];
   private readonly cam = new THREE.Vector3();
   private readonly caja = new THREE.Box3();
   private readonly tmp = new THREE.Vector3();
@@ -57,12 +55,6 @@ export class CerdoVivos {
     this.blasto.position.copy(this.saco.position);
     for (const k of Object.keys(CERDO.paleta)) this.piel[k] = this.embrion.materialPropio(k, { transparent: true });
     this.g.add(this.saco, this.blasto, this.embrion.root);
-    for (let i = 0; i < GALLINAS; i++) {
-      const fig = new FiguraMorfologica(GALLINA, { escala: GALLINA_M / GALLINA_L });
-      const at = new THREE.Vector3(CORRAL.x + Math.cos(i) * CORRAL.r * 0.5, 0, CORRAL.z + Math.sin(i) * CORRAL.r * 0.5);
-      this.g.add(fig.root);
-      this.gallinas.push({ fig, at, yaw: 0 });
-    }
   }
 
   /** The embryo and newborn's figure (the camera of its birth's cinematic follows it). */
@@ -72,10 +64,6 @@ export class CerdoVivos {
   /** A pig's giant figure (for the tests and the hooks), if it has one. */
   gigante(n: number): FiguraMorfologica | undefined {
     return this.gigantes.get(n)?.fig;
-  }
-  /** Where the hens are (world m). */
-  get gallinasEn(): readonly THREE.Vector3[] {
-    return this.gallinas.map((q) => q.at);
   }
 
   /** Each frame: the embryo (gestation clock `k`), the pigs' giant forms (`vivos`, by number), the hens. */
@@ -107,7 +95,6 @@ export class CerdoVivos {
       // Giant, it is seen from afar: its pose always (it is one figure).
       v.fig.aplicar(poseAccion(CERDO, a.accion, t + n));
     }
-    this.gallinasEn_(dt, t, hour, cerca);
   }
 
   private embrionEn(k: number, t: number): void {
@@ -149,37 +136,5 @@ export class CerdoVivos {
       const c = this.caja.setFromObject(fig.root).getCenter(this.tmp);
       fig.root.position.add(this.saco.position).sub(c);
     }
-  }
-
-  private gallinasEn_(dt: number, t: number, hour: number, cerca: (p: THREE.Vector3) => boolean): void {
-    // To their sleeping place at dusk (19:00), huddled there till dawn (6:00); by day each forages a slow loop of its own
-    // on the tundra, pausing to scratch and peck (real: Nicol 2015).
-    const noche = hour >= 19 || hour < 6;
-    this.gallinas.forEach((h, i) => {
-      let meta: THREE.Vector3;
-      if (noche) {
-        const a = (i / GALLINAS) * Math.PI * 2;
-        meta = new THREE.Vector3(DORMIDERO.x + Math.cos(a) * GALLINA_M * 0.45, 0, DORMIDERO.z + Math.sin(a) * GALLINA_M * 0.45);
-      } else {
-        const fase = t * 0.03 + i * 1.7;
-        const c = { x: CORRAL.x + Math.cos(i * 0.8) * CORRAL.r * 0.5, z: CORRAL.z + Math.sin(i * 0.8) * CORRAL.r * 0.5 };
-        meta = new THREE.Vector3(c.x + Math.cos(fase) * 10, 0, c.z + Math.sin(fase * 1.3) * 10);
-      }
-      const dx = meta.x - h.at.x;
-      const dz = meta.z - h.at.z;
-      const d = Math.hypot(dx, dz);
-      const va = d > 2;
-      if (va) {
-        const s = Math.min(d, dt * (d > 40 ? 9 : 3));
-        h.at.x += (dx / d) * s;
-        h.at.z += (dz / d) * s;
-        h.yaw = Math.atan2(dx, dz);
-      }
-      const ciclo = (t * 0.25 + i * 0.37) % 3;
-      const a: Accion = noche && !va ? "dormir" : va && d > 40 ? "andar" : ciclo < 1 ? "andar" : ciclo < 2 ? "excavar" : "comer";
-      h.fig.root.position.copy(h.at);
-      h.fig.root.rotation.y = h.yaw;
-      if (cerca(h.at)) h.fig.aplicar(poseAccion(GALLINA, a, t + i));
-    });
   }
 }

@@ -5,6 +5,15 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **Maestros en camas, yoga solo en su sala y sin gallinas (T77, D97, D98)**: fuera las 8 gallinas ×40 de la tundra
+  del 1 (queda solo la gallina maestra; la lección del cerdo «Cuidar de las gallinas» pasa a «La alarma de la gallina
+  maestra»). Los maestros de los tres santuarios y los emblemas duermen a talla humana y en su forma humana en las
+  literas de los aposentos de la Residencia: en el 1 en los aposentos libres (con los cerdos), en el 2 y el 3 en la
+  cima de Ciencias (ya no en su prado, los rellanos ni las nubes); la abeja hechicera duerme allí y come en el
+  comedor. El 2 ya tiene dormitorios (240 plazas) y comedor (30) para sus 12 residentes y 14 maestros. El entreno deja
+  el guerrero (una asana) por trotar en el sitio y nadie hace yoga fuera de la sala de yoga (`camas.test.ts`)
+  ([maestros-s1.md](docs/design/maestros-s1.md), [maestros-s3.md](docs/design/maestros-s3.md),
+  [maestros-s2.md](docs/design/maestros-s2.md), [cerdo-gigante.md](docs/design/cerdo-gigante.md)).
 - **Las formas aladas vuelan con sus alas; las marchas sin saltos (T79, D101)**: con «Volar» (en el aire y bajo el
   agua) o cayendo, las formas con alas baten las suyas a su ritmo (la libélula, dos pares desfasados; la abeja, más
   rápido que la libélula y la mariposa), con las patas recogidas y el cuerpo tendido; las que no tienen alas reman en el

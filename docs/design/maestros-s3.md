@@ -55,20 +55,27 @@ hechizo y entran por los caminos del piso hasta un sitio libre del aula, mirando
 humanas; de hecho suelen pasar mayoritariamente en su forma humana»): **comen, entrenan, hacen el yoga y dan clase en los
 pisos humanos de la nave, a talla humana**, no en las ramas: el comedor (el anillo del Restaurante), la sala de yoga (el
 piso «Salas» de Entrenamiento), el gimnasio, la calistenia y el aula ([santuario3-puestos.md](santuario3-puestos.md) «La
-rotación de las áreas»). En las ramas solo duermen y descansan. D45 («en lugar de ser horas estáticas para todo el mundo
+rotación de las áreas»). **T77 (D98, Berón 2026-12-11: «deberían usar las camas… deben aprovechar todas las
+instalaciones»): duermen y descansan en su cama**, una plaza de abajo de una litera de un aposento de la Residencia (la
+cima de Ciencias), a talla humana (`sitio-aula.ts` `camasEnResidencia`, `Maestros.camaEn`); ya no en las ramas, los
+nidos, los rellanos ni la nube de un piso. La abeja hechicera también: duerme en su cama y come en el comedor en su
+forma humana (`camaDeAbeja`, `comedorDeAbeja`). **El yoga solo en la sala de yoga**: el entreno ya no hace el guerrero
+(Virabhadrasana, una asana), sino que levanta su carga y trota en el sitio; sin sitio en su área no hace el yoga ni
+entrena en su rama (descansa); en el aula la alumna está «de pie» (tarea `de-pie`, no Tadasana); `camas.test.ts` lo
+prueba hora a hora en el 2 y el 3. D45 («en lugar de ser horas estáticas para todo el mundo
 se pueden juntar a la rotación de tareas, de modo que nunca se llenarían»): el yoga, el entreno y la clase ya no son a la
 vez para todos: cada hora de área (y cada bloque de tareas sin turno) cada uno va al área que le da la rotación, con su
 grupo. D47: a sus puestos y áreas van a la carrera (vuelan a toda velocidad y, a talla humana, corren a 58,5 m/s).
 
 | Hora | Qué | Dónde y cómo |
 | --- | --- | --- |
-| 22–6 | dormir | acurrucado en su rama de un cedro (`branchPerchOf`); las sociales (abeja, abejorro, avispón, hormiga), dentro de un nido colgado bajo una horquilla (`nestSites`), dibujado de cera, papel o agujas |
+| 22–6 | dormir | **en su cama de la Residencia**, a talla humana, acurrucado en su plaza de la litera (T77, D98); sin Residencia (otro trazado), en su rama o su nido |
 | 6, 11 y 19 | desayuno, comida, cena | **en el comedor**, a talla humana, cada uno en su sitio junto a una mesa (tarea `sentado-comer`; `sitioEnComedor`); sin comedor, en su rama |
-| 7–9, 14 y 18 | área | **en el área que le da la rotación** (`areaDe`), a talla humana: en la sala de yoga la serie (cuello, hombros, Tadasana, Vrksasana, Virabhadrasana I, Balasana; quien tiene el primer sitio, en la tarima, la guía), en el gimnasio y la calistenia se agacha (`coger`) y hace el guerrero, en el aula prepara las lecciones del pulpo y enseña o aprende hechizos (D1) |
+| 7–9, 14 y 18 | área | **en el área que le da la rotación** (`areaDe`), a talla humana: en la sala de yoga la serie (cuello, hombros, Tadasana, Vrksasana, Virabhadrasana I, Balasana; quien tiene el primer sitio, en la tarima, la guía), en el gimnasio y la calistenia se agacha (`coger`) y trota en el sitio (T77: sin el guerrero, que es del yoga), en el aula prepara las lecciones del pulpo y enseña o aprende hechizos (D1) |
 | 9–11, 12–14 y 15–16 | puesto | vuela a la entrada del piso del entrenamiento, se encoge a talla humana con su hechizo y dirige su puesto en su sala; sin turno en ese bloque, a su área de la rotación |
 | 16–18 | clase | **si hoy le toca (D7), sale a enseñar su elemental a los recién llegados sobre el mar** ([santuario3-iniciacion.md](santuario3-iniciacion.md) «La clase de elementales»); si no, cada hora su área de la rotación (el aula una de ellas, con la abeja hechicera si le toca la misma) |
 | 20–21:30 | libre | **fuera de la montaña, en su forma de insecto** (D7): vuela alrededor de la montaña, la explora a pie o juega con sus animales (abajo) |
-| 21:30 | descanso | vuelve, y sentado en su rama con las piernas colgando |
+| 21:30 | descanso | vuelve y descansa sentado en su cama de la Residencia (T77) |
 
 **Se mueven de verdad** (`application/maestros.ts`): a su tamaño, de un sitio a otro vuelan en arco (sin escuela no
 andan: antes andaban por ella a la velocidad de su zancada); a un piso, a toda velocidad (D47); a talla humana, dentro de

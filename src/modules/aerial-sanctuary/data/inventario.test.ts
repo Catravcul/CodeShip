@@ -342,7 +342,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
         }
   });
 
-  it("§10b Los maestros: los insectos gigantes son insecto-humanos artificiales con su jornada; duermen en las ramas y lo demás lo hacen en los pisos humanos a talla humana (D46), el yoga, el entreno y la clase por la rotación de las áreas (D45), sin escuela en el centro (D34)", () => {
+  it("§10b Los maestros: los insectos gigantes son insecto-humanos artificiales con su jornada; duermen en su cama de la Residencia (D98) y lo demás lo hacen en los pisos humanos a talla humana (D46), el yoga, el entreno y la clase por la rotación de las áreas (D45), sin escuela en el centro (D34)", () => {
     // 2026-12-07: «son artificiales con inteligencia humana, ya saben lo que se le enseñará al pulpo, y son los maestros».
     expect(MAESTROS.length).toBe(airBiome(1).species.filter((s) => s.kind === "animal").length);
     for (const m of MAESTROS) for (const l of m.lecciones) expect(maestroDeLeccion(l)?.id, l).toBe(m.id);
@@ -371,7 +371,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
     expect(asientosEnComedor(L).length).toBe(COMEDOR_NAVE.aforo);
     for (const q of ["desayuno", "comida", "cena"]) expect(JORNADA_MAESTRO.find((t) => t.que === q)?.label, q).toMatch(/comedor/);
-    expect(JORNADA_MAESTRO.find((t) => t.que === "dormir")?.label).toMatch(/rama/);
+    // T77 (D98): duermen en su cama de la Residencia, no en las ramas ni los rellanos.
+    expect(JORNADA_MAESTRO.find((t) => t.que === "dormir")?.label).toMatch(/cama de la Residencia/);
   });
 
   it("§10c Los encargados: los insectos gigantes dirigen los puestos del entrenamiento y hay que superarlos en un duelo amistoso para el santuario 4", () => {

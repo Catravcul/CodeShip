@@ -69,6 +69,8 @@ export function poseAccion(m: Morfologia, a: Accion, t: number): Pose {
   if (!esExtra(a)) return pose(m, "calma", t);
   if (m.plan === "cefalopodo") return enRango(m, pulpo(a, t));
   if (m.plan === "serpiente") return enRango(m, accionSerpiente(a, t));
+  // T64: los del santuario 2 sin huesos de vertebrado hacen sus acciones con su gesto más cercano (gestos-s2.ts).
+  if (m.plan === "segmentado") return enRango(m, accionSegmentado(m, a, t));
   const base = pose(m, gestoDe(m, BASE[a]), t);
   const by = new Map(m.esqueleto.map((h) => [h.id, h]));
   const giro: Record<string, [number, number, number]> = {};
@@ -426,4 +428,35 @@ function enroscado(p: Pose, t: number): Pose {
     giro[id] = j === 0 ? [0.25 - 0.9, g[1], g[2]] : [0.42 + 0.02 * Math.sin(t * 0.8 + j), g[1], g[2]];
   }
   return { ...p, giro };
+}
+
+/**
+ * T64: las acciones de los del plan «segmentado» (santuario2.ts): con su gesto más cercano; dormir y estar quieto, la
+ * calma muy lenta y el cuerpo bajado; morder, comer; luchar y amenazar, la alerta; poner y excavar, andar despacio.
+ */
+function accionSegmentado(m: Morfologia, a: AccionExtra, t: number): Pose {
+  switch (a) {
+    case "dormir":
+    case "quieto":
+    case "tumbado":
+    case "incubar": {
+      const p = pose(m, "calma", t * 0.3);
+      return { ...p, cuerpo: { ...p.cuerpo, y: p.cuerpo.y - 0.02 } };
+    }
+    case "morder":
+    case "mamar":
+      return pose(m, "comer", t);
+    case "luchar":
+    case "amenaza":
+    case "embestir":
+    case "abalanzarse":
+    case "erguido":
+      return pose(m, "alerta", t * 1.5);
+    case "poner":
+    case "excavar":
+    case "acicalar":
+      return pose(m, gestoDe(m, "andar"), t * 0.4);
+    default:
+      return pose(m, gestoDe(m, BASE[a]), t);
+  }
 }

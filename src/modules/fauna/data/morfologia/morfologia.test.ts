@@ -9,7 +9,8 @@ import { model } from "@modules/sanctuary-one/data/catalog";
 
 const insectos = MORFOLOGIAS.filter((m) => m.plan === "insecto");
 /** Los de cuatro patas o aletas (la serpiente, sin patas ni párpados, tiene su prueba: conductas.test.ts T38). */
-const vertebrados = MORFOLOGIAS.filter((m) => m.plan !== "insecto" && m.plan !== "cefalopodo" && m.plan !== "insecto-fase" && m.plan !== "serpiente");
+/** T64: los del santuario 2 sin huesos de vertebrado (plan «segmentado») tienen su prueba en santuario2.test.ts. */
+const vertebrados = MORFOLOGIAS.filter((m) => m.plan !== "insecto" && m.plan !== "cefalopodo" && m.plan !== "insecto-fase" && m.plan !== "serpiente" && m.plan !== "segmentado");
 /** Las pupas no comen ni andan (insecto-fases.ts, con su propia prueba). */
 const comen = MORFOLOGIAS.filter((m) => m.fase?.etapa !== "pupa");
 const n = (m: Morfologia, rol: Rol): number => m.esqueleto.filter((h) => h.rol === rol).length;

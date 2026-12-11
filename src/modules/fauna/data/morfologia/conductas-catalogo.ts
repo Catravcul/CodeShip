@@ -5,15 +5,17 @@ import { CONDUCTAS_S3_MAMIFEROS } from "./conductas-s3-mamiferos";
 import { CONDUCTAS_S3_AVES } from "./conductas-s3-aves";
 import { CONDUCTAS_ANACONDA } from "./conductas-anaconda";
 import { CONDUCTAS_MALAMUTE } from "./conductas-malamute";
+import { CONDUCTAS_S2 } from "./conductas-s2";
 import type { Categoria, Conducta } from "./conductas";
 
 /**
  * TODAS LAS CONDUCTAS (T18; docs/design/morfologia.md §Conductas): las de los 17 insectos de la nave, los animales del
  * santuario 1 y el pulpo; y (T20) las de las especies de T19a (`conductas-s1-mas.ts`) y de T19b, los mamíferos y las
  * aves de fuera del santuario 3 (`conductas-s3-mamiferos.ts`, `conductas-s3-aves.ts`); y (T38, D22) las de la anaconda
- * (`conductas-anaconda.ts`) y del malamute, cuyo cachorro está en el piso de cría (`conductas-malamute.ts`).
+ * (`conductas-anaconda.ts`) y del malamute, cuyo cachorro está en el piso de cría (`conductas-malamute.ts`); y (T64) las de
+ * los del santuario 2: sus maestros y su fauna abisal (`conductas-s2.ts`).
  */
-export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES, ...CONDUCTAS_ANACONDA, ...CONDUCTAS_MALAMUTE];
+export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES, ...CONDUCTAS_ANACONDA, ...CONDUCTAS_MALAMUTE, ...CONDUCTAS_S2];
 
 const POR_ESPECIE = new Map<string, Conducta[]>();
 const add = (especie: string, c: Conducta) => {

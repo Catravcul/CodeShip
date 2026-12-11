@@ -21,7 +21,7 @@ import { INSECT_LENGTH, INSECT_SCALE, NAVE_SEASON, airBiome, carbonBiome, naveBi
 import { CRIADERO, ATTRACTANTS } from "./criadero";
 import { REAL_BIOME } from "./bioma-real";
 import { CROWDS } from "./bioma-crowd";
-import { FORMA_HUMANA, JORNADA_MAESTRO, MAESTROS, maestroDeLeccion } from "./maestros";
+import { FORMA_HUMANA, JORNADA_MAESTRO, MAESTROS, maestroDeLeccion, maestrosPlan } from "./maestros";
 import { encargadosDelDia, entrenadorasDelDia } from "../application/rotacion";
 import { CLASE, profesoresDelDia } from "../application/clase-elementales";
 import { CATEGORIA_ENCARGADO, ENCARGADOS, encargadosDePuesto } from "./encargados";
@@ -320,6 +320,10 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // 2026-12-07: «son artificiales con inteligencia humana, ya saben lo que se le enseñará al pulpo, y son los maestros».
     expect(MAESTROS.length).toBe(airBiome(1).species.filter((s) => s.kind === "animal").length);
     for (const m of MAESTROS) for (const l of m.lecciones) expect(maestroDeLeccion(l)?.id, l).toBe(m.id);
+    // D64 (T64, 2026-12-11): «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3»: el 3 tiene
+    // sus 17 insectos; el 2 (la nave de agua), sus criaturas acuáticas (docs/design/maestros-s2.md), ningún insecto.
+    expect(maestrosPlan(3).puestos.map((p) => p.def.id)).toEqual(MAESTROS.map((m) => m.id));
+    expect(maestrosPlan(2).puestos.some((p) => MAESTROS.some((m) => m.id === p.def.id))).toBe(false);
     for (const q of ["dormir", "desayuno", "area", "clase", "comida", "descanso", "cena", "libre"]) expect(JORNADA_MAESTRO.some((t) => t.que === q), q).toBe(true);
     // D34 (2026-12-09) «se supone que ya tenemos un piso de clase»: their classes in the campus's classroom, at human size.
     expect(area("entrenamiento:maestros")).toBeUndefined();

@@ -41,6 +41,8 @@ export interface P3 {
 export interface Perchas {
   readonly rama: P3;
   readonly cama: P3 & { readonly nido: boolean };
+  /** D62: where it is, for its labels, when it is no branch of a cedar («su nube»). */
+  readonly donde?: string;
 }
 
 /** La serie de yoga de la clase (s): el upa-yoga de cuello y hombros y las cuatro asanas (insecto-humano-tareas.ts). */
@@ -73,10 +75,20 @@ export function entrenoEn(e: number): { tarea: TareaId; tt: number } {
 
 /**
  * Las perchas de cada maestro, repartidas por los cedros (cada uno hacia su lado de la nave, por su orden): una rama
- * distinta; las sociales, un nido cada una (los más cerca del centro).
+ * distinta; las sociales, un nido cada una (los más cerca del centro). D62 (el 3 sobre las nubes, sin cedros): `sitios`,
+ * un sitio en la cima de la nube de cada piso; cada uno el suyo, por su orden (sin horquilla, sin nidos colgados).
  */
-export function perchasDe(plan: MaestrosPlan): Map<string, Perchas> {
+export function perchasDe(plan: MaestrosPlan, sitios?: readonly P3[]): Map<string, Perchas> {
   const out = new Map<string, Perchas>();
+  if (sitios?.length) {
+    plan.puestos.forEach((p, i) => {
+      const s = sitios[i % sitios.length]!;
+      const rama = { x: s.x, y: s.y, z: s.z };
+      // On the cloud's top, all alike (no fork to hang a nest from).
+      out.set(p.def.id, { rama, cama: { ...rama, nido: false }, donde: "su nube" });
+    });
+    return out;
+  }
   const usadas = new Set<string>();
   const nidos = [...nestSites()];
   const c = { x: HOLLOW.x, z: HOLLOW.z };
@@ -106,8 +118,12 @@ export function perchasDe(plan: MaestrosPlan): Map<string, Perchas> {
  * (sus sitios ahora) y el centro de la clase de elementales sobre el mar.
  */
 export interface Fuera {
-  /** Cada compuerta: su boca en la nave (en el aire, sobre su muelle) y fuera (delante de la cara de la montaña). */
-  readonly salidas: readonly { readonly dentro: P3; readonly fuera: P3 }[];
+  /**
+   * Cada compuerta: su boca en la nave (en el aire, sobre su muelle) y fuera (delante de la cara de la montaña); D62 (el
+   * 3 sobre las nubes, sin compuertas): delante de la nube de cada piso, donde cambian de forma, y `s`, lo que tardan en
+   * pasar (sin túnel: un instante).
+   */
+  readonly salidas: readonly { readonly dentro: P3; readonly fuera: P3; readonly s?: number }[];
   /** Sitios del suelo de la montaña para explorar a pie. */
   readonly sitios: readonly P3[];
   /** Por donde vuelan: alrededor de este centro, a este radio (m) y por encima de esta altura. */
@@ -362,6 +378,8 @@ export class Maestros {
     const P = this.plan;
     const tr = tramoEn(JORNADA_MAESTRO, hour);
     const per = this.perchas.get(p.def.id)!;
+    // D62: on the clouds, its cloud instead of its branch.
+    const lab = (t: string) => (per.donde ? t.replace(/su rama( del cedro)?/, per.donde) : t);
     const de = `${p.def.nombre[0]!.toUpperCase()}${p.def.nombre.slice(1)}, ${p.def.nombre.startsWith("el ") ? "maestro" : "maestra"} de ${p.def.materia}`.replace(/ de el /, " del ");
     const fijo = (t: TareaId) => (e: number) => ({ tarea: t, tt: e });
     switch (tr.que) {
@@ -369,7 +387,7 @@ export class Maestros {
         const c = per.cama;
         // En el nido, acurrucado dentro, colgado bajo la horquilla.
         const at = c.nido ? { x: c.x, y: c.y - p.est * 0.55, z: c.z } : c;
-        return { key: `dormir|${c.x}|${c.z}`, at, yaw: 0, rama: true, label: `${de}: ${c.nido ? "duerme en un nido colgado bajo un brazo del cedro" : tr.label}`, tarea: fijo("dormir") };
+        return { key: `dormir|${c.x}|${c.z}`, at, yaw: 0, rama: true, label: `${de}: ${c.nido ? "duerme en un nido colgado bajo un brazo del cedro" : lab(tr.label)}`, tarea: fijo("dormir") };
       }
       case "libre":
         if (this.fuera) return this.libre(p, day, de);
@@ -377,7 +395,7 @@ export class Maestros {
       case "descanso": {
         const r = per.rama;
         const at = { x: r.x, y: r.y - asiento(p.m, "descansar").y * p.escala, z: r.z };
-        return { key: `rama|${r.x}|${r.z}`, at, yaw: 0, rama: true, label: `${de}: ${tr.que === "libre" ? "descansa sentado en su rama" : tr.label}`, tarea: fijo("descansar") };
+        return { key: `rama|${r.x}|${r.z}`, at, yaw: 0, rama: true, label: `${de}: ${lab(tr.que === "libre" ? "descansa sentado en su rama" : tr.label)}`, tarea: fijo("descansar") };
       }
       case "desayuno":
       case "comida":
@@ -512,7 +530,7 @@ export class Maestros {
   }
 
   /** La compuerta más cerca de `a`, por su boca de dentro o de fuera. */
-  private salidaCerca(a: P3, lado: "dentro" | "fuera"): { dentro: P3; fuera: P3 } | undefined {
+  private salidaCerca(a: P3, lado: "dentro" | "fuera"): { dentro: P3; fuera: P3; s?: number } | undefined {
     const S = this.fuera?.salidas ?? [];
     return [...S].sort((x, y) => Math.hypot(x[lado].x - a.x, x[lado].z - a.z) - Math.hypot(y[lado].x - a.x, y[lado].z - a.z))[0];
   }
@@ -533,13 +551,14 @@ export class Maestros {
       const boca: Meta = { key: "salida", at: g.dentro, yaw: 0, rama: true, label: m.label, tarea: m.tarea };
       return [
         ...this.ruta(p, a, enRama, boca, desde, true),
-        { modo: "cruza", a: g.dentro, b: g.fuera, dur: TUNEL_S, fuera: true },
+        { modo: "cruza", a: g.dentro, b: g.fuera, dur: g.s ?? TUNEL_S, fuera: true },
         { modo: "forma", a: g.fuera, b: g.fuera, dur: FORMA_HUMANA.duracionS, fuera: true, quita: true },
         vuelaFuera(g.fuera, m.at),
       ];
     }
-    const g = this.salidaCerca(a, "fuera")!;
-    return [vuelaFuera(a, g.fuera), { modo: "forma", a: g.fuera, b: g.fuera, dur: FORMA_HUMANA.duracionS, fuera: true, quita: false }, { modo: "cruza", a: g.fuera, b: g.dentro, dur: TUNEL_S }, ...this.ruta(p, g.dentro, true, m, undefined, true)];
+    const g = this.salidaCerca(a, "fuera");
+    if (!g) return [vuelaFuera(a, m.at)];
+    return [vuelaFuera(a, g.fuera), { modo: "forma", a: g.fuera, b: g.fuera, dur: FORMA_HUMANA.duracionS, fuera: true, quita: false }, { modo: "cruza", a: g.fuera, b: g.dentro, dur: g.s ?? TUNEL_S }, ...this.ruta(p, g.dentro, true, m, undefined, true)];
   }
 
   /**

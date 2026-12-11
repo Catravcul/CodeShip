@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CLOUD_KINDS, ETAGES_POLAR_M, KARAKORUM, ANTARTIDA, cieloAntartida, cieloKarakorum } from "./nubes";
+import { CLOUD_KINDS, ETAGES_POLAR_M, KARAKORUM, ANTARTIDA, SOBRE_LAS_NUBES, cieloAntartida, cieloKarakorum, cieloSobreLasNubes } from "./nubes";
 import { puffCount } from "../domain/nubes";
 import { GLOBE } from "@modules/sanctuary-one/data/globo";
 
@@ -51,5 +51,29 @@ describe("sanctuary 3, the Karakoram: lenticular, banner and orographic clouds r
   });
   it("is cheap: at most 60 puffs", () => {
     expect(puffCount(sky)).toBeLessThanOrEqual(60);
+  });
+});
+
+describe("D62: sanctuary 3 over the clouds: a cumulus under each floor, banks round each base and the sea of clouds", () => {
+  const pisos = Array.from({ length: 20 }, (_, i) => ({ x: i * 300, y: 330 + i * 3, z: 0, r: 60 }));
+  const bases = [{ x0: -615, x1: -505, z0: -55, z1: 55 }, { x0: -50, x1: 3250, z0: 1440, z1: 1960 }];
+  const sky = cieloSobreLasNubes(pisos, bases, bases, -0.6);
+  it("real kinds: cumulus under the floors, stratocumulus for the sea and its banks", () => {
+    expect(new Set(sky.map((c) => c.kind))).toEqual(new Set(["cumulo", "estratocumulo"]));
+    expect(sky.filter((c) => c.kind === "cumulo")).toHaveLength(pisos.length);
+  });
+  it("each cumulus as deep as a mediocris over 9 (70–95 m), its top under its floor", () => {
+    for (const c of sky.filter((q) => q.kind === "cumulo")) {
+      const hi = Math.max(...c.puffs.map((p) => c.y + p.dy + p.sy));
+      const lo = Math.min(...c.puffs.map((p) => c.y + p.dy - p.sy));
+      expect(hi - lo).toBeGreaterThanOrEqual(SOBRE_LAS_NUBES.cumulo.thick[0] - 1);
+      expect(hi - lo).toBeLessThanOrEqual(SOBRE_LAS_NUBES.cumulo.thick[1]);
+    }
+  });
+  it("the sea's lumps and banks stay low (a few metres over the sea; the banks, beside the decks)", () => {
+    for (const c of sky.filter((q) => q.kind === "estratocumulo")) for (const p of c.puffs) expect(c.y + p.dy + p.sy).toBeLessThanOrEqual(-0.6 + Math.max(SOBRE_LAS_NUBES.bancos.alto, SOBRE_LAS_NUBES.mar.alto) + 1e-6);
+  });
+  it("is cheap on the phone: one draw call, at most 1 000 puffs with the Karakoram's", () => {
+    expect(puffCount(sky) + 60).toBeLessThanOrEqual(1000);
   });
 });

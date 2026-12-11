@@ -10,6 +10,11 @@ tocar el suelo no la posa (vuela a ras) y bajo el agua sigue volando; se deja de
 `alPulsarVolar`, `MANDO_VUELO`, `MANDO_POSADA`), y en las escenas `vuelo`, `frameFly`, `endFlight`, `refreshPad` (3) / `refreshFlyPad` (1). Igual en los
 santuarios 1 y 3.
 
+**El mar de nubes no sostiene (D62, T62, 2026-12-11)**: en el 3, sobre las nubes, si ella toca el mar (bajando de una
+isla o posándose volando sobre él), «Volar» se lanza solo y la saca (`aerial-sanctuary.ts` `frameFree`). Las nubes de los
+pisos sí la sostienen: se anda por su cima y su borde la para como el de una isla (10 m, `dropLimit`). Detalle:
+[nubes.md](nubes.md) «El 3 sobre las nubes».
+
 ## Quitado (T48, D40): el control gravitatorio
 
 El **control gravitatorio** (Berón, 2026-11-28: «los humanos tienen una habilidad que da la impresión de que juegan con

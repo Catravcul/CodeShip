@@ -3,6 +3,7 @@ import { WORLD_SCALE } from "@core/scale";
 import { ACTION_REACH_M } from "@core/spacing";
 import { moveJoystick } from "@core/realism";
 import { BOARD_DAYS_PER_REAL_S } from "@core/board-time";
+import { radioCubierta } from "@modules/aerial-sanctuary/data/pisos-esfera";
 import { buildLayout, islandOf, roomDoor, type IslandDef, type IslandId, type LiftDef, type MachineDef } from "@modules/aerial-sanctuary/data/layout";
 import { easeStep, placeAt, step, waterAt, type Body } from "@modules/aerial-sanctuary/domain/walk";
 import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
@@ -39,8 +40,8 @@ import { beatsFor } from "@modules/aerial-sanctuary/domain/station-beat";
 import { handHover, handStart, handStep, handTap, type HandControl, type HandState } from "@modules/aerial-sanctuary/domain/hand-flight";
 import { HAND } from "@modules/aerial-sanctuary/data/facts";
 import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
-import { HOLLOW, NAVE, RECINTO_VUELO, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, dropLimit, inHallScene, isHallLake } from "@modules/aerial-sanctuary/data/montana";
-import { caminoDeVuelo, cristal } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
+import { HOLLOW, NAVE, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, dropLimit, inHallScene, isHallLake, recintoVuelo, type EscenaPisos } from "@modules/aerial-sanctuary/data/montana";
+import { caminoDeVuelo, cristal, porche } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { ACCELERATE_X, VUELO, VueloLibre, mundoVuelo, type Field } from "@modules/aerial-sanctuary/domain/vuelo-libre";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
@@ -67,6 +68,7 @@ import { buildMountain, isClearWater } from "./adapters/three/s3-mountain";
 import { buildPisosEsfera } from "./adapters/three/s3-pisos-esfera";
 import { CentroGalactico } from "./adapters/three/s3-centro-galactico";
 import { nubesS3 } from "./adapters/three/nubes";
+import { buildCimasNube, marDeNubes } from "./adapters/three/s3-pisos-nube";
 import { buildS1Scene } from "./adapters/three/s1-models";
 import { buildGiantTrees } from "./adapters/three/s3-giant-trees";
 import { warmUp } from "./adapters/three/precalentar";
@@ -127,7 +129,14 @@ import { doneLoading, showLoading } from "./ui/loading-screen";
  */
 const root = document.getElementById("app")!;
 document.body.classList.add("in-s3", "in-room");
-const L = buildLayout(WORLD_SCALE);
+/**
+ * D62 (T62): sanctuary 3 over the clouds: its floors each on its own cloud in the sky, with no hall inside the mountain
+ * (data/pisos-nube.ts); «nave» keeps them in the hall's glass spheres (the hall goes to sanctuary 2: D61, T61).
+ */
+const ESCENA_PISOS: EscenaPisos = "nubes";
+const L = buildLayout(WORLD_SCALE, ESCENA_PISOS);
+/** The floors are on the clouds: the islands' scene is the only one (no gates, no hall). */
+const NUBES = L.hollow.escena === "nubes";
 const byPoint = new Map(L.graph.points.map((p) => [p.id, p]));
 const islandById = new Map(L.islands.map((i) => [i.id, i]));
 const crafts: Readonly<Record<Craft, CraftSpec>> = { helicoptero: CRAFT.helicoptero.value, alfombra: CRAFT.alfombra.value };
@@ -165,29 +174,44 @@ const outside = new THREE.Group();
 outside.name = "fuera";
 const inside = new THREE.Group();
 inside.name = "dentro";
-inside.visible = false;
+inside.visible = NUBES;
 scene.add(outside, inside);
+/**
+ * What only the hall has (its walls, lake, spheres, cedars, the galactic centre): in `inside`, or, on the clouds (D62),
+ * in a group never drawn (the hall is the 2's: T61). `inside` then holds only the floors' life (the maestros at human
+ * size) and is drawn with the islands.
+ */
+const nave = NUBES ? new THREE.Group() : inside;
 const inHall = inHallScene;
 const s1Waters = new Set(L.hollow.s1.world.waters.map((w) => w.id));
-const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0));
+// (On the clouds, D62, the floors are sanctuary 1's to draw, and the clouds' tops round them s3-pisos-nube.ts's.)
+const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0) && !(NUBES && (L.hollow.s1Floors.has(f.id) || f.id.includes(":cubierta-"))));
 // The floors of glass of the spheres are drawn with them (s3-pisos-esfera.ts), not as boxes.
 const floorsIn = L.world.floors.filter((f) => inHall(f.x0, f.z0) && !L.hollow.s1Floors.has(f.id) && !f.id.includes(":cubierta-"));
-const watersOut = L.world.waters.filter((w) => !inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000);
+const watersOut = L.world.waters.filter((w) => (!inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000) && !(NUBES && s1Waters.has(w.id)));
 const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 < 4000 && !s1Waters.has(w.id) && !isHallLake(w.id));
-outside.add(buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina"))), buildFloors(floorsOut), buildWater(watersOut), buildBlocks(L.blocks.filter((q) => !inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => !inHall(f.x, f.z))));
-inside.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
-// The floors' glass spheres round the middle, with their doors (D43, T51: s3-pisos-esfera.ts).
-inside.add(buildPisosEsfera(L.hollow.esferas));
-// Sanctuary 1's buildings, drawn by sanctuary 1's own code (its lake is its sea round them).
-inside.add(buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true }, merge: true }).root);
+const seaMesh = buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina")));
+// D62: the sea drawn as the top of a sea of clouds (its lumps and the banks round the bases: nubesS3 below).
+outside.add(NUBES ? marDeNubes(seaMesh) : seaMesh, buildFloors(floorsOut), buildWater(watersOut), buildBlocks(L.blocks.filter((q) => !inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => !inHall(f.x, f.z))));
+nave.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
+// The floors' glass spheres round the middle, with their doors (D43, T51: s3-pisos-esfera.ts); on the clouds, the
+// flat tops of their cumulus (D62, s3-pisos-nube.ts).
+if (NUBES) outside.add(buildCimasNube(L.hollow.esferas));
+else nave.add(buildPisosEsfera(L.hollow.esferas));
+// Sanctuary 1's buildings, drawn by sanctuary 1's own code (its lake is its sea round them; on the clouds, no sea).
+const s1Scene = buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true }, merge: true }).root;
+if (NUBES) for (const n of ["mar", "mar-desde-abajo"]) s1Scene.getObjectByName(n)?.removeFromParent();
+(NUBES ? outside : nave).add(s1Scene);
 // The colossal trees, cedars of Lebanon up to near the roof, their roots in the clear lake (s3-giant-trees.ts).
 const giantTrees = buildGiantTrees(L.hollow.trees);
-inside.add(giantTrees);
+nave.add(giantTrees);
 // D43 (T50): Sagittarius A* in the middle and the solar system of glass spheres with their statues round it (s3-centro-galactico.ts).
 const centro = new CentroGalactico();
-inside.add(centro.root);
-// The Karakoram's clouds round the island's summit (D8): outside only, inside the mountain is space (nubes.ts).
-outside.add(nubesS3().mesh);
+nave.add(centro.root);
+// The Karakoram's clouds round the island's summit (D8): outside only, inside the mountain is space (nubes.ts). D62: on
+// the clouds, also each floor's cumulus, the banks round the bases on the sea and the sea of clouds' lumps.
+const islandRects = L.islands.filter((i) => i.id !== "entrenamiento").map((i) => i.rect);
+outside.add(nubesS3(NUBES ? [L.hollow.esferas.map((e) => ({ x: e.burbuja.c.x, y: e.suelo, z: e.burbuja.c.z, r: radioCubierta(e.burbuja, e.suelo) })), islandRects.filter((r) => r !== islandById.get("bioma")!.rect), islandRects, SEA_Y] : undefined).mesh);
 const parts = buildProps(L);
 for (const o of [...parts.root.children]) (inHall(o.position.x, o.position.z) ? inside : outside).add(o);
 /** Where she is drawn: «fuera» (the islands) or «dentro» (the hall). */
@@ -475,7 +499,8 @@ function areaMap(): AreaMap {
   const nodes: AreaNode[] = [];
   const byKind = new Map<string, { kind: string; label: string; options: { id: string; label: string }[] }>();
   for (const isl of L.islands) {
-    const areas = L.areas.filter((a) => a.island === isl.id);
+    // (D62: on the clouds, nothing of the hall: the bee's comb stays in it, with the 2.)
+    const areas = L.areas.filter((a) => a.island === isl.id && !(NUBES && inHall(a.centre.x, a.centre.z)));
     // The island's hierarchy (domain/area-scope.ts): its buildings and their floors.
     const tree = s3AreaScopes(areas);
     for (const sc of tree.scopes) {
@@ -599,7 +624,7 @@ const biome = new S3Biome(outside, ui, L, inside);
 for (const p of biome.points) byPoint.set(p.id, p);
 biome.wire(openChallenge, say);
 // The giant bee: her comb at the hall's middle and the bees born of it, sorceresses of level 3 and members (s3-abeja.ts, D34).
-const abeja = new S3Abeja(inside, ui, L);
+const abeja = new S3Abeja(nave, ui, L);
 abeja.wire(openChallenge, say);
 // T21: the maestros are the posts' encargados; in their task blocks each goes to its post (application/maestros.ts).
 biome.maestros.vida.puestoEn = sitioPuesto;
@@ -614,8 +639,15 @@ biome.maestros.vida.fuera = fueraPlan;
  * gate where every element is safe: application/clase-elementales.ts).
  */
 let animalesEn: { clock: number; list: readonly { x: number; y: number; z: number }[] } = { clock: -1, list: [] };
-function planFuera(): Fuera & { readonly salidas: readonly { dentro: { x: number; y: number; z: number }; fuera: { x: number; y: number; z: number } }[] } {
-  const salidas = L.hollow.gates.map((g) => ({ dentro: { x: g.in.x, y: g.in.y + 25, z: g.in.z + 40 }, fuera: { x: g.out.x, y: g.out.y + 25, z: g.out.z - 45 } }));
+function planFuera(): Fuera & { readonly salidas: readonly { dentro: { x: number; y: number; z: number }; fuera: { x: number; y: number; z: number }; s?: number }[] } {
+  // D62: on the clouds no gates: they change shape in the air in front of each floor's cloud (its porch), in a moment.
+  const salidas = NUBES
+    ? L.hollow.esferas.map((e) => {
+        const p = porche(e.burbuja);
+        const o = e.burbuja.puerta.out;
+        return { dentro: { ...p }, fuera: { x: p.x + o.x * 12, y: p.y + 6, z: p.z + o.z * 12 }, s: 0.4 };
+      })
+    : L.hollow.gates.map((g) => ({ dentro: { x: g.in.x, y: g.in.y + 25, z: g.in.z + 40 }, fuera: { x: g.out.x, y: g.out.y + 25, z: g.out.z - 45 } }));
   const C = BIOME_ISLAND.centre.value;
   const isl = L.islands.find((i) => i.id === "bioma")!.rect;
   const sitios: { x: number; y: number; z: number }[] = [];
@@ -631,7 +663,8 @@ function planFuera(): Fuera & { readonly salidas: readonly { dentro: { x: number
     sitios.push({ x, y, z });
   }
   const top = marFuera.suelo(PEAK.x, PEAK.z);
-  const sur = salidas[0]?.fuera ?? { x: C.x, y: 0, z: C.z };
+  const despegue = byPoint.get("entrenamiento:despegue");
+  const sur = (NUBES ? despegue && { x: despegue.x, y: despegue.y + 25, z: despegue.z } : salidas[0]?.fuera) ?? { x: C.x, y: 0, z: C.z };
   return {
     salidas,
     sitios,
@@ -731,7 +764,7 @@ const entradaName = (point: string) => {
   return !e ? point : e.building && !e.label.toLowerCase().includes(e.building.toLowerCase()) ? `${e.building} · ${e.label.toLowerCase()}` : e.label;
 };
 function flyBetween(from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }, label: string, then: () => void): void {
-  const pts = caminoDeVuelo(from, to, obstaculosVuelo(L), RECINTO_VUELO).map((p) => ({ x: p.x, y: p.y, z: p.z, fly: true }));
+  const pts = caminoDeVuelo(from, to, obstaculosVuelo(L), recintoVuelo(L)).map((p) => ({ x: p.x, y: p.y, z: p.z, fly: true }));
   mode = { kind: "volando", r: carpetPath(pts), s: 0, label, then, climb: 0 };
 }
 function frameVolando(dt: number, m: Extract<Mode, { kind: "volando" }>): void {
@@ -1970,6 +2003,13 @@ function frameFree(dt: number): void {
   const before = body;
   body = walk.move(dt, body, { ...mv, yaw, pitch, run: pad.isOn("B"), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
   if (!walk.falling && !walk.climbing && walk.jumpClock < 0) body = easeStep(before, body, dt);
+  // D62: the sea is a sea of clouds, which holds no one: touching it, «Volar» is cast by itself and lifts her out of it
+  // (gravedad-s3.md; the clouds under the floors hold her: their edge stops her as an island's).
+  if (NUBES && body.motion === "agua" && body.area === "mar" && vuelo.takeOff(body, yaw)) {
+    walk.facing = yaw;
+    refreshPad();
+    say("El mar de nubes no sostiene: «Volar» se lanza solo (A sube, X baja)", 4);
+  }
 }
 
 /** A frame in the air (T48, aerial-sanctuary/domain/vuelo-libre.ts); landing, straight down until she touches. */

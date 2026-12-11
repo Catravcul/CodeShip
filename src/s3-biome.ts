@@ -21,7 +21,7 @@ import type { AreaDef } from "@modules/aerial-sanctuary/data/layout";
 import type { WayPoint } from "@modules/aerial-sanctuary/domain/route";
 import { heightAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { MOUNTAIN, beltAt } from "@modules/aerial-sanctuary/data/bioma-island";
-import { RECINTO_VUELO, obstaculosVuelo, inHallScene, inHollow } from "@modules/aerial-sanctuary/data/montana";
+import { enLosPisos, perchasEnNubes, obstaculosVuelo, inHallScene, inHollow, recintoVuelo } from "@modules/aerial-sanctuary/data/montana";
 import { caminoDeVuelo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { CENSUS_BOARD } from "@modules/aerial-sanctuary/data/campus-fixtures";
 import { PUPA_AREA, pupaOfArea, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
@@ -95,11 +95,13 @@ export class S3Biome {
     // floors, at human size, each hour in the area the rotation gives them (D45, D46, T53: application/sitio-aula.ts);
     // out of the mountain (D7), with the islands. (The bee learns nothing from them: D34, T44.)
     const plan = maestrosPlan();
-    this.maestros = new S3Maestros(hall, ui, plan, perchasDe(plan), scene);
+    // D62: on the clouds (no cedars), each perches and sleeps on a floor's cloud (montana.ts perchasEnNubes).
+    this.maestros = new S3Maestros(hall, ui, plan, perchasDe(plan, perchasEnNubes(L)), scene);
     this.maestros.vida.areaEn = (id, a) => sitioEnArea(L, id, a);
     this.maestros.vida.comedorEn = (id) => sitioEnComedor(L, id);
-    // D43 (T51): in and out of the floors' glass spheres by their doors (inside the hall; outside, straight).
-    this.maestros.vida.vuelo = (a, b) => (inHallScene(a.x, a.z) && inHallScene(b.x, b.z) ? caminoDeVuelo(a, b, obstaculosVuelo(L), RECINTO_VUELO) : [a, b]);
+    // D43 (T51): in and out of the floors' glass spheres by their doors (inside the hall; outside, straight); D62: round
+    // the floors' clouds and onto their landings.
+    this.maestros.vida.vuelo = (a, b) => (enLosPisos(L, a.x, a.z) && enLosPisos(L, b.x, b.z) ? caminoDeVuelo(a, b, obstaculosVuelo(L), recintoVuelo(L)) : [a, b]);
     this.points = [];
     const p = L.graph.points.find((q) => q.id === "bioma:estacion:censo")!;
     this.board = { x: p.x, y: p.y, z: p.z };
@@ -203,10 +205,12 @@ export class S3Biome {
     }
     // The maestros, the hall's only giant insects (D7): their day goes on wherever she is; drawn where she is.
     // The maestros are drawn with the scene she sees: the hall also from its tunnels (not only over its floor).
-    this.maestros.update(dt, hour, diaDelReloj(boardDays), camera.position, body, inHallScene(body.x, body.z));
+    // D62: on the clouds there is one scene: the floors' and the islands' maestros are drawn at once.
+    const nubes = this.L.hollow.escena === "nubes";
+    this.maestros.update(dt, hour, diaDelReloj(boardDays), camera.position, body, nubes ? "ambos" : inHallScene(body.x, body.z));
     const by = (q: { x: number; y: number; z: number } | undefined, r: number) => !!q && Math.hypot(body.x - q.x, body.z - q.z) < r && Math.abs(body.y - q.y) < 1;
     // The hall's hangs on the wall over the insectaries: read from a step farther.
-    this.at = this.working ? "" : onStage && by(this.board, 2.4) ? "fuera" : inside && by(this.hallBoard, 3.2) ? "nave" : "";
+    this.at = this.working ? "" : onStage && by(this.board, 2.4) ? "fuera" : (inside || nubes) && by(this.hallBoard, 3.2) ? "nave" : "";
     this.near = !!this.at;
     this.nearDesk = onStage && !this.working && !this.near && Math.hypot(body.x - this.desk.x, body.z - this.desk.z) < 1.9 && Math.abs(body.y - this.desk.y) < 1;
     if (!this.nearDesk && this.picker.isOpen) this.picker.close();

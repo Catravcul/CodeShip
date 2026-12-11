@@ -5,6 +5,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El santuario 3, sobre las nubes (T62, D62)**: sin interior de montaña ni compuertas; los 20 pisos (los del santuario
+  1 tal cual, la cima de Ciencias con sus castillos y el piso especial) flotan cada uno sobre su propio cúmulo en el
+  cielo, al sur de la Isla de las alturas, y se llega volando desde la explanada de la cara sur («Despegue a las
+  nubes»); se anda por la cima de la nube y su borde la para. El mar es un mar de nubes, con bancos alrededor de cada
+  base; si lo toca, «Volar» se lanza solo. Maestros, entrenadoras, puestos, retos, camas, mesas, la clase y Áreas «Ir»
+  siguen en los pisos de las nubes; la nave (con la abeja) queda para el santuario 2 (D61).
+  [santuario3-estructura.md](docs/design/santuario3-estructura.md) §4b, [nubes.md](docs/design/nubes.md).
 - **El mínimo de hechizos y la energía visible (T56, D51–D54)**: de 30 hechizos a 10: los que compartían base son uno con
   selector (**Rastrear**: el eco de la orca, los bigotes de la morsa y ocho más, con su filtro y su alcance; **Impulso**,
   **Cuidar**, **Elemental**); cada especie enseña su opción y la abeja y el magnate los tienen enteros; las partidas

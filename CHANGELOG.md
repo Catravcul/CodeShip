@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El sistema solar gigante en el centro, los murales como estatuas y los pisos dentro del Sol (T68, D77–D79)**: el
+  agujero negro baja al polo de abajo, opuesto a la Vía Láctea; el Sol (340 m) queda quieto en el centro de la nave y los
+  planetas lo orbitan hasta 985 m. Cada esfera recrea su mural como estatuas en terrazas, con cada personaje en su sitio
+  y su pose, legible desde un mirador marcado con un aro de oro. Los pisos del santuario y la planta de autosustento
+  están dentro del Sol, detrás de sus estatuas; el piso especial, en su esfera arriba al norte. Se retira el relieve de
+  T58.
 - **El santuario 2, bajo el fondo marino y autosustentable; la abeja, en su nube del 3 (T65, D64, D65)**: la nave es
   una esfera excavada en la roca, con 60 m de roca bajo un mar de 500 m (Cold Sanctuary). Se entra por un pozo con su
   esclusa de agua, que se ve en la roca desnuda alrededor de su boca, con el submarino esperando. Una burbuja nueva, la

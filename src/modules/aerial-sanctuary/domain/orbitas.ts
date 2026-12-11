@@ -51,6 +51,16 @@ export function eclipticaAEcuatorial(v: V3): V3 {
   const e = OBLICUIDAD_J2000 * RAD;
   return { x: v.x, y: v.y * Math.cos(e) - v.z * Math.sin(e), z: v.y * Math.sin(e) + v.z * Math.cos(e) };
 }
+/** Equatorial (J2000) to ecliptic (J2000): the turn back. */
+export function ecuatorialAEcliptica(v: V3): V3 {
+  const e = OBLICUIDAD_J2000 * RAD;
+  return { x: v.x, y: v.y * Math.cos(e) + v.z * Math.sin(e), z: -v.y * Math.sin(e) + v.z * Math.cos(e) };
+}
+/**
+ * The ecliptic to the hall (D78, T68: the solar system in the sphere's middle, its plane the hall's level): the
+ * ecliptic's north pole up (hall y), the equinox along the hall's x, the ecliptic's y along the hall's −z (a turn).
+ */
+export const eclipticaAEsfera = (v: V3): V3 => ({ x: v.x, y: v.z, z: -v.y });
 
 /**
  * Equatorial (ICRS/J2000) to galactic: the Hipparcos matrix (ESA 1997, The Hipparcos and Tycho Catalogues, vol. 1,

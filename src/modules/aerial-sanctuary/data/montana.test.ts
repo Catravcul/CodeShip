@@ -4,8 +4,8 @@ import { buildLayout, roomSize as sizeOf } from "./layout";
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
 import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
 import { CENTRE_FREE_M, GATE_TUNNEL, LIP_M, RECINTO_VUELO, RING_TOP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, colossalTrees, MARCO, gateWallZ, hollowPlan, specialFloorPlan, sphereAt, sphereRing } from "./montana";
-import { BANDA_PISOS, ESFERAS_PISO, sueloEsfera } from "./pisos-esfera";
-import { AGUJERO_NEGRO, libreDelSistemaSolar } from "./centro-galactico";
+import { ESFERAS_PISO, SOL_PARA_PISOS, sueloEsfera } from "./pisos-esfera";
+import { AGUJERO_NEGRO, SOL, dentroDelSol, libreDelSistemaSolar } from "./centro-galactico";
 import { caminoDeVuelo, choca, dentro } from "../domain/vuelo-esferas";
 import { BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { heightAt } from "../domain/mountain";
@@ -138,7 +138,6 @@ for (const k of [1, 1.5]) {
       for (const e of plan.esferas) {
         const b = e.burbuja;
         expect(Math.hypot(b.c.x - HOLLOW.x, b.c.y - NAVE.waistY, b.c.z - HOLLOW.z) + b.r, e.def.id).toBeLessThan(NAVE.r - 40);
-        expect(b.c.y - b.r, e.def.id).toBeGreaterThan(HOLLOW.lakeTop + 20);
       }
     });
 
@@ -188,8 +187,8 @@ for (const k of [1, 1.5]) {
         expect(deck.length, id).toBeGreaterThan(5);
         const land = plan.entradas.find((q) => q.id === id)!;
         expect(placeAt(L.world, land.x, land.y + 0.1, land.z)?.area, id).toBe(id);
-        // Its door faces the middle (on the plan) and is in the glass, over the floor.
-        const toMid = { x: HOLLOW.x - b.c.x, z: HOLLOW.z - b.c.z };
+        // Its door faces the middle (on the plan; D79, T68: in the Sun, the statues, to the south) and is in the glass, over the floor.
+        const toMid = e.def.mira === undefined ? { x: HOLLOW.x - b.c.x, z: HOLLOW.z - b.c.z } : { x: Math.cos((e.def.mira * Math.PI) / 180), z: Math.sin((e.def.mira * Math.PI) / 180) };
         const l = Math.hypot(toMid.x, toMid.z);
         expect(b.puerta.out.x * (toMid.x / l) + b.puerta.out.z * (toMid.z / l), id).toBeGreaterThan(0.999);
         expect(Math.hypot(b.puerta.c.x - b.c.x, b.puerta.c.y - b.c.y, b.puerta.c.z - b.c.z), id).toBeCloseTo(b.r, 6);
@@ -208,29 +207,28 @@ for (const k of [1, 1.5]) {
           expect(v.y, `${id} borde`).toBeGreaterThan(e.suelo - 4);
         }
       }
-      // None crossing another, none in the wall, none to the south (the gates'), all in their band (BANDA_PISOS: T50, T52).
+      // None crossing another (30 m between them). D79 (T68): all but the special floor inside the Sun, on a terrace of its
+      // statues, behind them (its mural stands forward, to the south), under the next terrace up; the special floor up to
+      // the north, clear of the solar system at every time and of the black hole.
       for (const a of plan.esferas)
         for (const c of plan.esferas) if (a !== c) expect(Math.hypot(a.burbuja.c.x - c.burbuja.c.x, a.burbuja.c.y - c.burbuja.c.y, a.burbuja.c.z - c.burbuja.c.z) - a.burbuja.r - c.burbuja.r, `${a.def.id} / ${c.def.id}`).toBeGreaterThan(30);
       for (const e of plan.esferas) {
         const b = e.burbuja;
-        const h = Math.hypot(b.c.x - HOLLOW.x, b.c.z - HOLLOW.z);
-        expect(h - b.r, e.def.id).toBeGreaterThan(BANDA_PISOS.rMin);
-        expect(h + b.r, e.def.id).toBeLessThan(BANDA_PISOS.rMax);
-        expect(b.c.y - b.r, e.def.id).toBeGreaterThan(BANDA_PISOS.yMin);
-        expect(b.c.y + b.r, e.def.id).toBeLessThan(BANDA_PISOS.yMax);
-        const az = (Math.atan2(b.c.z - HOLLOW.z, b.c.x - HOLLOW.x) * 180) / Math.PI;
-        const half = (Math.asin(b.r / h) * 180) / Math.PI;
-        expect(Math.abs(az + 90) - half, e.def.id).toBeGreaterThan(BANDA_PISOS.surLibreDeg);
-      }
-      // Clear of the solar system that orbits Sagittarius A* (T50, at every time) and of the black hole's disc; and the
-      // cedars of the wall keep out of their band (T52, MARCO).
-      for (const e of plan.esferas) {
-        expect(libreDelSistemaSolar(e.burbuja.c, e.burbuja.r), e.def.id).toBe(true);
-        expect(Math.hypot(e.burbuja.c.x - AGUJERO_NEGRO.centro.x, e.burbuja.c.y - AGUJERO_NEGRO.centro.y, e.burbuja.c.z - AGUJERO_NEGRO.centro.z) - e.burbuja.r, e.def.id).toBeGreaterThan(AGUJERO_NEGRO.discoFuera);
-        const h = Math.hypot(e.burbuja.c.x - HOLLOW.x, e.burbuja.c.z - HOLLOW.z);
-        expect(e.burbuja.c.y - e.burbuja.r, e.def.id).toBeGreaterThan(MARCO.pisos.y0);
-        expect(e.burbuja.c.y + e.burbuja.r, e.def.id).toBeLessThan(MARCO.pisos.y1);
-        expect(h + e.burbuja.r, e.def.id).toBeLessThan(MARCO.pisos.rMin);
+        if (e.def.especial) {
+          expect(libreDelSistemaSolar(b.c, b.r), e.def.id).toBe(true);
+          expect(b.c.y - b.r, e.def.id).toBeGreaterThan(MARCO.pisos.y0);
+          expect(b.c.y + b.r, e.def.id).toBeLessThan(MARCO.pisos.y1);
+          expect(Math.hypot(b.c.x - HOLLOW.x, b.c.z - HOLLOW.z) + b.r, e.def.id).toBeLessThan(MARCO.pisos.rMin);
+          continue;
+        }
+        expect(dentroDelSol(b.c, b.r, 8), e.def.id).toBe(true);
+        const k = e.def.terraza!;
+        expect(e.suelo, e.def.id).toBeCloseTo(SOL_PARA_PISOS.terrazas[k]!, 6);
+        // Behind the statues' plane (the Sun's face to the south: its local z is the hall's −z).
+        expect(-(b.c.z - HOLLOW.z) + b.r, e.def.id).toBeLessThan(SOL_PARA_PISOS.plano - 30);
+        // Under the next terrace up (its band's bottom: the terraces 128,5 m apart, their ground ~22 m over the bottom).
+        if (k > 0) expect(b.c.y + b.r, e.def.id).toBeLessThan(SOL_PARA_PISOS.terrazas[k - 1]! - 22);
+        expect(Math.hypot(b.c.x - AGUJERO_NEGRO.centro.x, b.c.y - AGUJERO_NEGRO.centro.y, b.c.z - AGUJERO_NEGRO.centro.z) - b.r, e.def.id).toBeGreaterThan(AGUJERO_NEGRO.alcance + SOL.radio);
       }
       for (const t of colossalTrees())
         for (const w of t.wood) {
@@ -256,17 +254,20 @@ for (const k of [1, 1.5]) {
       }
     });
 
-    it("el centro de la nave queda libre para la pupa: ningún piso, tronco ni estación en su radio salvo la propia pupa", () => {
-      // No deck since D34 (T43): only the comb floats there.
-      const pupa = (area: string) => area === "entrenamiento:pupa";
+    it("el centro de la nave es del Sol (D78, D79): en su radio, solo los pisos que están dentro de él; ningún tronco ni estación", () => {
+      // No deck since D34 (T43); no bee since D64 (T65): the floors in the Sun (T68) are the only floors there.
+      const enSol = new Set(plan.esferas.filter((e) => e.def.terraza !== undefined).map((e) => e.def.id));
+      const pupa = (area: string) => area === "entrenamiento:pupa" || enSol.has(area) || [...enSol].some((id) => area.startsWith(`${id}:`));
       const near = (r: { x0: number; x1: number; z0: number; z1: number }) => Math.hypot(Math.max(r.x0 - HOLLOW.x, 0, HOLLOW.x - r.x1), Math.max(r.z0 - HOLLOW.z, 0, HOLLOW.z - r.z1)) < CENTRE_FREE_M;
       const inside = (y0: number, y1: number) => y1 > HOLLOW.lakeTop - 1 && y0 < HOLLOW_INSIDE.apexY;
       const huge = (r: { x0: number; x1: number }) => r.x1 - r.x0 > 2 * NAVE.half;
       expect(L.world.floors.filter((f) => inside(f.y, f.y) && near(f) && !pupa(f.area) && !huge(f)).map((f) => f.area)).toEqual([]);
       const cell = pupaSolid(plan.pupa);
       const isCell = (q: { x0: number; x1: number; z0: number; z1: number }) => !!cell && q.x0 >= cell.x0 - 1e-6 && q.x1 <= cell.x1 + 1e-6 && q.z0 >= cell.z0 - 1e-6 && q.z1 <= cell.z1 + 1e-6;
-      expect(L.world.solids.filter((q) => inside(q.y0, q.y1) && near(q) && !isCell(q) && !huge(q)).map((q) => JSON.stringify(q))).toEqual([]);
-      for (const st of plan.entradas) expect(Math.hypot(st.x - HOLLOW.x, st.z - HOLLOW.z), st.id).toBeGreaterThan(CENTRE_FREE_M);
+      const bubbles = plan.esferas.filter((e) => enSol.has(e.def.id)).map((e) => e.burbuja);
+      const inBubble = (q: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number }) => bubbles.some((b) => Math.hypot((q.x0 + q.x1) / 2 - b.c.x, (q.y0 + q.y1) / 2 - b.c.y, (q.z0 + q.z1) / 2 - b.c.z) < b.r);
+      expect(L.world.solids.filter((q) => inside(q.y0, q.y1) && near(q) && !isCell(q) && !huge(q) && !inBubble(q)).map((q) => JSON.stringify(q))).toEqual([]);
+      for (const st of plan.entradas) if (!enSol.has(st.area)) expect(Math.hypot(st.x - HOLLOW.x, st.z - HOLLOW.z), st.id).toBeGreaterThan(CENTRE_FREE_M);
     });
 
     it("sin alfombras (D42): de cada sitio de vuelo (rellanos de las esferas y de sus anillos, bordes de los túneles) se vuela a cualquier otro", () => {

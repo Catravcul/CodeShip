@@ -67,8 +67,9 @@ describe("la nave es una esfera con el lago en su ecuador (D36)", () => {
 });
 
 describe("Sagitario A* en el centro de la esfera, el Sol a su alrededor (D43, T50); su sitio en el mapa de arriba (D31, D36)", () => {
-  it("el agujero negro en el centro, el sistema solar en sus esferas; arriba, el sitio de Sagitario A* en el mapa de la Vía Láctea", () => {
-    expect(AGUJERO_NEGRO.centro).toEqual(ESFERA.centre);
+  it("D78: el agujero negro en el polo de abajo, opuesto al sitio de Sagitario A* en el mapa de la Vía Láctea de arriba; el Sol en el centro", () => {
+    expect(AGUJERO_NEGRO.centro).toMatchObject({ x: ESFERA.centre.x, z: ESFERA.centre.z });
+    expect(AGUJERO_NEGRO.centro.y).toBeLessThan(ESFERA.centre.y - 0.75 * ESFERA.r);
     expect(CUERPOS[0]!.id).toBe("sol");
     expect(SGR_A).toMatchObject({ x: HOLLOW.x, y: NAVE.apexY, z: HOLLOW.z });
     expect(SGR_A.source).toMatch(/GRAVITY/);

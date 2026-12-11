@@ -11,8 +11,9 @@ import { CONSTELLATIONS, CONSTELLATION_PULL_M, SKY_STARS, apexWorld, constellati
  * The sky of the hall, which is all space (D2; data/cielo-nave.ts, docs/design/montana-hueca.md): the upper half's sky
  * from the lake's surface to the apex (buildSky): the Milky Way as a map round where Sagittarius A* is on it, at the
  * apex, with the constellations round it (buildConstellations), on one canvas, the stars as points; a background (D43:
- * the black hole itself, in 3D, is in the sphere's middle with the solar system round it: s3-centro-galactico.ts). The
- * murals that were here (T24–T46) are in glass spheres since T50 (D43), in relief since T58 (D57: s3-murales-relieve.ts).
+ * the black hole itself, in 3D, is at the sphere's lower pole since D78, the solar system in its middle:
+ * s3-centro-galactico.ts). The murals that were here (T24–T46) are in spheres since T50 (D43), as statues since T68 (D77:
+ * s3-estatuas.ts).
  */
 
 type G = CanvasRenderingContext2D;

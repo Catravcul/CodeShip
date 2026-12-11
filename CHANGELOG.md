@@ -3,8 +3,20 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-11
+
+- **PX-51 y PX-52 en verde**: PX-51 lleva al borde del túnel sur como preparación (andarlo pasaba de 30 s en CI y,
+  andando, el menú se oculta: «Mapa» no se podía tocar); PX-52 vuelve sobre tierra antes de bajar (el joystick la
+  dejaba sobre el lago: ahí lo de debajo es el agua y la Talla no crece) y mide A desde donde se posó. El texto de
+  «Talla» dice ya que tú creces. [grimorio.md](docs/design/grimorio.md), PX-51, PX-52.
+
 ## 2026-12-10
 
+- **Los hechizos a mano en el mando (T55, D50)**: el botón entre los joysticks (H) cambia entre «Mover» y «Hechizos»; en
+  hechizos se ocultan los joysticks y sus botones y el área del mando se llena de hechizos (22 de pie, 32 tumbado), con
+  filtros (Todos, Estado, Mundo, Cuerpo, Elementos), el selector de formas del Cambio de forma en el mando y los de estado encendidos
+  mientras duran (se apagan pulsándolos); iconos propios para los poderosos y los elementales.
+  [ux-acciones.md](docs/design/ux-acciones.md) «El modo hechizos», PX-52.
 - **La nave del santuario 3 es una esfera (D36, T46)**: 1025 m de radio (el de las puntas del rombo: cabe entero), con el
   lago en su ecuador; arriba Sagitario A\* y la Vía Láctea, abajo, bajo el agua transparente, el Sol y los planetas; los
   pisos nacen de su pared centrados en cada lado y apilados, con repisas de piedra; las compuertas, juntas en el sur; los

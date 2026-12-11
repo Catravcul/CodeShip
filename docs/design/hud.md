@@ -44,7 +44,11 @@ El mando compartido (`ui/action-pad.ts`): un botón de mantener (A «Subir» y X
 toma el estilo activo naranja mientras se mantiene, como un interruptor encendido (Berón, ronda 5). «−» abre el **Mapa**
 (antes «Áreas»: [areas.md](areas.md)); con Correr o en vuelo, L y R son las marchas ([gravedad-s3.md](gravedad-s3.md)).
 Dónde va cada botón: [ux-acciones.md](ux-acciones.md) («Los botones orbitan los joysticks»; D12: todas las filas con el
-hueco de la de arriba, `ui/pad-layout.ts`).
+hueco de la de arriba, `ui/pad-layout.ts`). Entre los joysticks, el conmutador **«Hechizos» / «Mover»** (tecla H; T55,
+D50): en el modo hechizos se ocultan los joysticks y sus botones y el área del mando se llena de hechizos (22 de pie, 32
+tumbado), con filtros encima (Todos, Estado, Mundo, Cuerpo, Elementos), selectores para los que tienen opciones y los de
+estado encendidos mientras duran (`ui/spell-pad.ts`; [ux-acciones.md](ux-acciones.md) «El modo hechizos»). La esquina y
+la flecha de arriba no cambian: los hechizos solo ocupan la parte de abajo.
 
 Tareas = la jornada; Misiones = la historia (Berón). Dónde se usa:
 

@@ -85,10 +85,12 @@ export async function s3Bioma(j) {
 
   let maxCalls = 0;
   // ── The bee's comb seen from the entrance (D13, Berón 2026-12-09: «lo que quiero es que sea visible desde la entrada»):
-  // «Ir» to the south gate's tunnel, out to its edge over the lake (as «Ir» walks), looking at the hall's middle.
+  // «Ir» to the south gate's tunnel, out to its edge over the lake, looking at the hall's middle.
   let went = await goArea(j, "entrenamiento:compuerta-sur:tunel", "Túnel de la compuerta sur");
-  await p.evaluate(() => window.codeshipS3.walkTo("entrenamiento:compuerta-sur:tunel:estacion"));
-  for (let i = 0; i < 60 && (await p.evaluate(() => window.codeshipS3.mode)) !== "libre"; i++) await p.waitForTimeout(500);
+  // Out to the edge as a setup, not walked: the walk down the tunnel took over 30 s on CI's slow frames, and while she
+  // walks the menu hides (in-journey), so «Mapa» could not be tapped (CI 2026-12-11).
+  await j.setup("la llevamos al borde del túnel, su estación de alfombras", () => window.codeshipS3.placeAt("entrenamiento:compuerta-sur:tunel:estacion"));
+  await p.waitForTimeout(800);
   await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
   const mid = await p.evaluate(() => ({ x: window.codeshipS3.abeja.plan.panal.x, z: window.codeshipS3.abeja.plan.panal.z }));
   await lookAt(j, mid.x, mid.z);

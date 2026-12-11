@@ -1749,7 +1749,7 @@ const volarAqui = {
     if (a === "despegar") {
       if (!vuelo.takeOff(body, yaw)) return "aquí no puedes despegar";
       walk.facing = yaw;
-      // The grimorio closes by itself: A «Subir» and X «Bajar» are where the spells were.
+      // Back to «Mover» by itself (T55): the sticks carry her, A «Subir» and X «Bajar».
       GamePad.grimorio(false);
       return void refreshPad();
     }

@@ -108,7 +108,7 @@ export interface PadGrimorioEstado extends PadGrimorio {
   /** Los ids de los activos, en el orden del catálogo. */
   activos(): readonly string[];
   /** Las opciones de un hechizo con selector (el Cambio de forma: sus formas), o undefined si no lo tiene. */
-  opciones(id: string): readonly OpcionForma[] | undefined;
+  opciones(id: string): readonly (OpcionForma & { readonly colores?: readonly [number, number] })[] | undefined;
   /** Elige una opción (una forma): la natural cancela el hechizo. */
   elegir(id: string, opcion: string): void;
 }
@@ -437,7 +437,7 @@ export class GrimorioJugadora {
     return {
       conocidos: () => {
         marcarActivos(this.esActivo);
-        return this.g.conocidos.map((h) => (this.g.activo(h.id) ? { id: h.id, nombre: `✓ ${h.id === CAMBIO_DE_FORMA.id ? nombreDeForma(this.forma) : h.nombre}`, efecto: `ACTIVO: púlsalo para cancelarlo${h.id === CAMBIO_DE_FORMA.id ? " (elige «Humana»)" : ""}. ${h.efecto}` } : h));
+        return this.g.conocidos.map((h) => (this.g.activo(h.id) ? { ...h, nombre: `✓ ${h.id === CAMBIO_DE_FORMA.id ? nombreDeForma(this.forma) : h.nombre}`, efecto: `ACTIVO: púlsalo para cancelarlo${h.id === CAMBIO_DE_FORMA.id ? " (elige «Humana»)" : ""}. ${h.efecto}` } : h));
       },
       estado: (id) => ({ fraccion: this.g.fraccion(id), falta: this.g.falta(id), listo: this.g.activo(id) || !this.g.porQueNo(id), activo: this.g.activo(id) }),
       energia: () => this.g.energia,
@@ -445,7 +445,9 @@ export class GrimorioJugadora {
       deEstado: (id) => !!this.g.def(id)?.estado,
       activo: (id) => this.g.activo(id),
       activos: () => this.g.activos.map((h) => h.id),
-      opciones: (id) => (id === CAMBIO_DE_FORMA.id ? this.opcionesForma() : undefined),
+      // T55: el mando abre su propio selector con ellas (con los colores de cada forma); donde la forma no cambia (las
+      // naves), ninguna: lanzarlo lo dice.
+      opciones: (id) => (id === CAMBIO_DE_FORMA.id && this.formaFig ? this.opcionesForma().map((o) => ({ ...o, colores: muestraDeForma(o.id) })) : undefined),
       elegir: (id, opcion) => {
         if (id === CAMBIO_DE_FORMA.id) this.elegirForma(opcion);
       },
@@ -453,11 +455,11 @@ export class GrimorioJugadora {
         this.e.say(
           on
             ? this.g.magnate
-              ? `Grimorio magnate: los ${this.g.conocidos.length} hechizos que existen, a la derecha (◀ ▶ pasan la página)`
+              ? `Grimorio magnate: los ${this.g.conocidos.length} hechizos que existen, a mano; los filtros los agrupan`
               : this.g.conocidos.length
-                ? "Grimorio: tus hechizos, a la derecha"
+                ? "Hechizos: tus hechizos, a mano («Mover» vuelve a los joysticks)"
                 : "Grimorio vacío: aún no conoces hechizos"
-            : "Mando: vuelven tus botones",
+            : "Mover: vuelven los joysticks",
           2.5,
         ),
     };
@@ -472,7 +474,7 @@ export class GrimorioJugadora {
     return {
       ...this.pad(),
       lanzar: (id) => void this.lanzarEnDuelo(id, aplicar),
-      abierto: (on) => this.e.say(on ? "Grimorio: tus hechizos también juegan (ves venir, escudo, esquivar, calma…)" : "Mando: vuelven tus respuestas", 2),
+      abierto: (on) => this.e.say(on ? "Grimorio: tus hechizos también juegan (ves venir, escudo, esquivar, calma…)" : "Mover: vuelven tus respuestas", 2),
     };
   }
 

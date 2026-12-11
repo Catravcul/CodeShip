@@ -53,11 +53,10 @@ body.has-switch-pad .root-menu .rm-icon[data-pad] { display: none; }
 .ap-btn.alert span.xl { font-size: 8px; letter-spacing: -0.03em; }
 @keyframes ap-alert { 50% { box-shadow: 0 0 0 7px #ff8a1e22, 0 2px 4px #0005; } }
 
-/* THE GRIMORIO (T23; Berón 2026-12-07 17:53: «un toggle… al tope bajo de la pantalla y en medio de los pads, y reemplaza
-   los controles actuales por los botones de hechizos»). Its switch: round, 48 px, at the bottom between the sticks (their
-   centres are 84 px from each side: the gap between them is wide enough from 375 px up); a ring round it is the magic
-   energy left. Open, it is violet and the right-hand buttons are the spells she knows: each with its icon, its name and
-   its cooldown, a shade that empties round and the seconds left. */
+/* THE SWITCH BETWEEN THE STICKS (T23; Berón 2026-12-07 17:53: «un toggle… al tope bajo de la pantalla y en medio de los
+   pads»; T55, D50: «Mover» / «Hechizos»). Round, 48 px, at the bottom between the sticks (their centres are 84 px from
+   each side: the gap between them is wide enough from 375 px up); a ring round it is the magic energy left. In the spells
+   mode it is violet, says «Mover», and the sticks hide while the spells fill the pad's area (spell-pad.css). */
 .ap-toggle { --en: 1; position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); width: 48px; height: 48px; margin-left: -24px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; color: #fff; border: 2px solid #ffffff40; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #4a4f57cc, #1c1f24cc 70%); box-shadow: 0 0 0 3px #1c1f2488, 0 2px 4px #0005; opacity: 0.8; pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
 .ap-toggle::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(#c79cff calc(var(--en) * 360deg), #ffffff22 0); -webkit-mask: radial-gradient(circle, transparent 27px, #000 28px); mask: radial-gradient(circle, transparent 27px, #000 28px); pointer-events: none; }
 .ap-toggle.hidden { display: none; }
@@ -66,8 +65,5 @@ body.has-switch-pad .root-menu .rm-icon[data-pad] { display: none; }
 .ap-ico { display: flex; font-style: normal; line-height: 0; }
 .ap-ico svg { width: 20px; height: 20px; }
 .ap-toggle .ap-ico svg { width: 22px; height: 22px; }
-.ap-btn.spell { opacity: 0.92; color: #f4ecff; background: radial-gradient(circle at 40% 35%, #6b4aa0dd, #2a1840dd 70%); border-color: #c79cffaa; }
-.ap-btn.spell.idle { opacity: 0.55; }
-.ap-btn.spell span { font-size: 8px; }
-/* The cooldown shade: --cd (0–1) is set on the button (action-pad.ts cooldown) and inherited. */
-.ap-btn .ap-cd { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#000a calc(var(--cd, 0) * 360deg), transparent 0); display: flex; align-items: center; justify-content: center; font: 700 12px/1 system-ui, sans-serif; text-decoration: none; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; }
+/* A spell's cooldown shade (spell-pad.ts): --cd (0–1) is set on the button and inherited. */
+.hz-btn .ap-cd { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#000a calc(var(--cd, 0) * 360deg), transparent 0); display: flex; align-items: center; justify-content: center; font: 700 12px/1 system-ui, sans-serif; text-decoration: none; color: #fff; text-shadow: 0 1px 2px #000; pointer-events: none; }

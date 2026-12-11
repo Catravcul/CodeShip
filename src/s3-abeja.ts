@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
-import { PUPA_AREA, pupaOfArea, rodeoPanal, suenoEnPanal, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
+import { PUPA_AREA, paredDeReposo, pupaOfArea, rodeoPanal, suenoEnPanal, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
+import { AGUJERO_NEGRO } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { advanceBee, beeLanded, nextBeeEggIn } from "@modules/aerial-sanctuary/domain/abeja";
 import { HECHIZOS_ABEJA, NIVEL_ABEJA, TALLA_ABEJA_HUMANA, etapaAbeja, troncoDeReposo, vivaAbeja, type AbejaMiembro } from "@modules/aerial-sanctuary/domain/abeja-miembro";
 import { JornadaAbeja, areaDeAbeja, sitioAbejaEnPuesto, type EstadoAbeja } from "@modules/aerial-sanctuary/application/abeja-jornada";
@@ -16,8 +17,8 @@ import { BeePupaView } from "./adapters/three/s3-bee-pupa";
 import { AbejasVivas } from "./adapters/three/s3-abeja";
 import { spellIcon } from "./ui/spell-icons";
 
-/** The middle of her comb's face that she leaves by (its cells' mouths: the south one, towards the gates). */
-const caraDelPanal = (P: { readonly panal: { readonly x: number; readonly caja: { readonly z0: number } } }) => ({ x: P.panal.x, z: P.panal.caja.z0 });
+/** The middle of the face she leaves by: her comb's (its cells' mouths: the south one), or her cell's in the black hole (D55). */
+const caraDelPanal = (P: PupaPlan) => (P.panal ? { x: P.panal.x, z: P.panal.caja.z0 } : { x: P.cell.x, z: P.cell.z - P.cell.h });
 import { settings } from "./ui/settings-store";
 
 type OpenChallenge = (chore: Chore, beat: (index: number, part: number) => void, done: (ok: boolean) => void) => void;
@@ -59,7 +60,8 @@ export class S3Abeja {
     const P = this.plan;
     // T38 (D20), T52 (D44): she rests clinging, head up, to the long root a cedar of the wall sends down it into the lake
     // (the wall's bark nearest her comb's face), never on the ground; she sleeps on her comb (T25: data/pupa-abeja.ts
-    // suenoEnPanal; domain/abeja-miembro.ts troncoDeReposo).
+    // suenoEnPanal; domain/abeja-miembro.ts troncoDeReposo). D55, D56 (T57): with neither, she rests and sleeps on the
+    // hall's wall over the lake (data/pupa-abeja.ts paredDeReposo), and is born of the black hole.
     let tronco: PosaderoVertical | undefined | null = null;
     const suTronco = () => (tronco === null ? (tronco = troncoDeReposo(colossalTrees(), caraDelPanal(P), P.galleryY, P.cell.beeLength)) : tronco);
     // T35 (no island, D18): born, she flies out of her cell, round her comb, to that trunk (T25).
@@ -86,14 +88,14 @@ export class S3Abeja {
       largo,
       agua: P.galleryY,
       centro: { x: P.x, z: P.z },
-      panal: (n) => suenoEnPanal(P.panal, n),
+      panal: (n) => (P.panal ? suenoEnPanal(P.panal, n) : paredDeReposo(n)),
       tronco: suTronco,
       techo: ceilingAt,
       bocas: L.hollow.gates.map((g) => g.in),
       posts,
       puesto,
       area: (n, a) => areaDeAbeja(L, n, a),
-      rodeo: (a, b) => rodeoPanal(P.panal, a, b, 0.6 * largo),
+      ...(P.panal ? { rodeo: (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => rodeoPanal(P.panal!, a, b, 0.6 * largo) } : {}),
       // D43 (T51): in and out of the floors' glass spheres by their doors.
       vuelo: (a, b) => caminoDeVuelo(a, b, obstaculosVuelo(L), RECINTO_VUELO),
       salida: (p) => {
@@ -144,9 +146,10 @@ export class S3Abeja {
     if (beeLanded(before, this.k)) {
       const n = this.abejas.length + 1;
       this.abejas = [...this.abejas, { n, nacido: days }];
-      const t = troncoDeReposo(colossalTrees(), caraDelPanal(this.plan), this.plan.galleryY, this.plan.cell.beeLength);
+      const t = troncoDeReposo(colossalTrees(), caraDelPanal(this.plan), this.plan.galleryY, this.plan.cell.beeLength) ?? (this.plan.panal ? undefined : paredDeReposo(1));
       if (t) this.jornada.colocar(n, poseEnPosadero(t));
-      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ha salido de su celda del panal y ha volado a agarrarse a la raíz de un cedro de la pared. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos del santuario 3, y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana, alta como los maestros`, 9);
+      const de = this.plan.panal ? "ha salido de su celda del panal y ha volado a agarrarse a la raíz de un cedro de la pared" : "ha salido del agujero negro y ha volado a agarrarse a la pared de la nave, sobre el lago";
+      this.say?.(`Ha nacido la abeja gigante n.º ${n}: ${de}. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos del santuario 3, y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana, alta como los maestros`, 9);
     }
     const t = performance.now() / 1000;
     const look = this.cellView.update(this.k, t);
@@ -168,10 +171,14 @@ export class S3Abeja {
     const g = P.gallery;
     const by = body.area === PUPA_AREA || (body.x > g.x0 - 12 && body.x < g.x1 + 12 && body.z > g.z0 - 12 && body.z < g.z1 + 12);
     const C = camera.position;
-    const B = P.panal.caja;
-    const underCell = Math.hypot(Math.max(B.x0 - C.x, 0, C.x - B.x1), Math.max(B.y0 - C.y, 0, C.y - B.y1), Math.max(B.z0 - C.z, 0, C.z - B.z1)) < 2 * P.cell.beeLength;
+    const B = P.panal?.caja;
+    const A = AGUJERO_NEGRO;
+    const underCell = B
+      ? Math.hypot(Math.max(B.x0 - C.x, 0, C.x - B.x1), Math.max(B.y0 - C.y, 0, C.y - B.y1), Math.max(B.z0 - C.z, 0, C.z - B.z1)) < 2 * P.cell.beeLength
+      : Math.hypot(C.x - A.centro.x, C.y - A.centro.y, C.z - A.centro.z) < A.alcance + 2 * P.cell.beeLength;
     const wait = nextBeeEggIn(this.k, minutes);
-    const cell = by || underCell ? (wait !== undefined ? `Celda de la abeja · vacía: otro huevo en ${Math.ceil(wait / 60)} min` : `Celda de la abeja, en su panal a ${Math.round(P.cell.midY)} m · ${look.stage.label}`) : "";
+    const donde = B ? `Celda de la abeja, en su panal a ${Math.round(P.cell.midY)} m` : "La abeja, dentro del agujero negro";
+    const cell = by || underCell ? (wait !== undefined ? `${B ? "Celda de la abeja · vacía: otro huevo" : "El agujero negro · otra abeja nacerá"} en ${Math.ceil(wait / 60)} min` : `${donde} · ${look.stage.label}`) : "";
     const text = [cell, near ? this.line(near.a, near.s) : ""].filter(Boolean).join(" · ");
     if (this.tag.textContent !== text) this.tag.textContent = text;
     this.tag.classList.toggle("hidden", !text);

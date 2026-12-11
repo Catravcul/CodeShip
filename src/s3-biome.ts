@@ -95,7 +95,9 @@ export class S3Biome {
     // floors, at human size, each hour in the area the rotation gives them (D45, D46, T53: application/sitio-aula.ts);
     // out of the mountain (D7), with the islands. (The bee learns nothing from them: D34, T44.)
     const plan = maestrosPlan();
-    this.maestros = new S3Maestros(hall, ui, plan, perchasDe(plan), scene);
+    // D56 (T57): without the colossal trees, each rests and sleeps on a floor's sphere landing.
+    const rellanos = L.hollow.entradas.filter((e) => e.esfera && e.kind !== "anillo");
+    this.maestros = new S3Maestros(hall, ui, plan, perchasDe(plan, rellanos), scene);
     this.maestros.vida.areaEn = (id, a) => sitioEnArea(L, id, a);
     this.maestros.vida.comedorEn = (id) => sitioEnComedor(L, id);
     // D43 (T51): in and out of the floors' glass spheres by their doors (inside the hall; outside, straight).

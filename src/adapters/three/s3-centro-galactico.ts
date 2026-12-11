@@ -25,22 +25,13 @@ const BILLBOARD_VS = /* glsl */ `
   }
 `;
 
-/** The shadow: a black disc turned to whoever looks, writing depth (the disc's far side goes behind it). */
+/**
+ * The shadow: a black ball (from every side a black disc, as the EHT saw it), opaque and writing depth: the disc's far
+ * side goes behind it, and the bee developing inside it (D55, T57: data/pupa-abeja.ts celdaEnAgujero) is hidden.
+ */
 function sombra(): THREE.Mesh {
-  const m = new THREE.ShaderMaterial({
-    uniforms: { size: { value: AGUJERO_NEGRO.sombra } },
-    vertexShader: BILLBOARD_VS,
-    fragmentShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() {
-        if (length(vUv) > 1.0) discard;
-        gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
-      }
-    `,
-  });
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), m);
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(AGUJERO_NEGRO.sombra, 48, 24), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
   mesh.name = "sgra-sombra";
-  mesh.frustumCulled = false;
   return mesh;
 }
 
@@ -49,7 +40,8 @@ function sombra(): THREE.Mesh {
  * with three brighter knots, slowly going round, and a faint glow out from it. Added light.
  */
 function anillo(): THREE.Mesh {
-  const k = 5.5;
+  // How far its glow reaches, in shadows (T50: 5,5 round a shadow of 24 m; 2,6 round D58's 90 m).
+  const k = 2.6;
   const m = new THREE.ShaderMaterial({
     uniforms: { size: { value: AGUJERO_NEGRO.sombra * k }, time: { value: 0 } },
     vertexShader: BILLBOARD_VS,
@@ -62,7 +54,8 @@ function anillo(): THREE.Mesh {
         float a = atan(vUv.y, vUv.x);
         float ring = exp(-pow((r - 1.12) / 0.13, 2.0));
         float knots = 0.65 + 0.55 * pow(0.5 + 0.5 * cos(3.0 * a - time * 0.35), 3.0);
-        float glow = 0.38 * exp(-(r - 1.0) / 0.6) + 0.1 * exp(-(r - 1.0) / 2.4);
+        // Faded to nothing before the quad's edge (no square round it).
+        float glow = (0.38 * exp(-(r - 1.0) / 0.6) + 0.1 * exp(-(r - 1.0) / 2.4)) * (1.0 - smoothstep(${(0.55 * k).toFixed(2)}, ${k.toFixed(2)}, r));
         vec3 c = vec3(1.0, 0.62, 0.22) * glow + mix(vec3(1.0, 0.45, 0.1), vec3(1.0, 0.93, 0.72), ring) * ring * knots * 1.6;
         gl_FragColor = vec4(c, 1.0);
       }

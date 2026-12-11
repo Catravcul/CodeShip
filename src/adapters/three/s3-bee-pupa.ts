@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { BEE_EGG, BEE_LIFE, CELL, LARVA, beeAt, larvaShape, type BeeLook } from "@modules/aerial-sanctuary/domain/abeja";
-import { PANAL, bajadaAbeja, type PanalPlan, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
+import { PANAL, bajadaAbeja, type CeldaPlan, type PanalPlan, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 
 /**
  * The bee's comb drawn (docs/design/pupa-abeja.md; T25, D3: «un panal real, semitransparente para ver el desarrollo
@@ -16,6 +16,10 @@ import { PANAL, bajadaAbeja, type PanalPlan, type PupaPlan } from "@modules/aeri
  * one sees it; no sorting, all one colour); the cells' rims (opaque, so the lattice reads from the gates), and what the
  * cells keep (honey, pollen, the honey's white caps) with their opaque bottoms (but the brood cell's column, seen
  * through) are two more opaque instanced meshes; then the bee and her cap.
+ *
+ * D55 (T57): without the comb (data/pupa-abeja.ts PANAL.activo), only the bee and her cap are drawn, in her cell inside the
+ * black hole (its shadow, an opaque black ball, hides her: s3-centro-galactico.ts); at birth she comes out of it and
+ * flies to her place on the hall's wall (bajadaAbeja). 2 draw calls.
  */
 /** How it floats: up and down by this much, m, once every this many seconds (ours). */
 const FLOAT = { m: 1.2, s: 14 };
@@ -99,6 +103,12 @@ export function cellFrame(P: PanalPlan, c: { readonly cara: -1 | 1; readonly x: 
   return out.multiplyMatrices(T, R).multiply(S);
 }
 
+/** The brood cell's frame in the black hole (D55): its base's middle, its axis (+z) along `eje` to its mouth, world m. */
+export function celdaEnAgujeroFrame(c: CeldaPlan, out = new THREE.Matrix4()): THREE.Matrix4 {
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-c.tilt, c.nz < 0 ? Math.PI : 0, 0, "YXZ"));
+  return out.compose(new THREE.Vector3(c.x, c.y, c.z), q, new THREE.Vector3(1, 1, 1));
+}
+
 export class BeePupaView {
   readonly root = new THREE.Group();
   private readonly bee: THREE.InstancedMesh;
@@ -125,48 +135,53 @@ export class BeePupaView {
     this.L = p.cell.beeLength;
     this.root.name = "pupa-abeja";
     const Pn = p.panal;
-    const cells = Pn.celdas;
-    const scale = (sx: number, sy: number, sz: number) => new THREE.Matrix4().makeScale(sx, sy, sz);
-    const at = (z: number) => new THREE.Matrix4().makeTranslation(0, 0, z);
-    const F = new THREE.Matrix4();
-    // Every cell's walls and base: one translucent instanced mesh.
-    const walls = new THREE.InstancedMesh(cellTube(), new THREE.MeshStandardMaterial({ color: WAX.pared, roughness: 0.45, transparent: true, opacity: WAX.opacidad, depthWrite: false }), cells.length);
-    walls.name = "panal-paredes";
-    walls.renderOrder = 4;
-    // Their rims, opaque: the lattice one sees from the gates.
-    const rims = new THREE.InstancedMesh(rimRing(RIM.ancho / Pn.r, RIM.hondo / Pn.h), new THREE.MeshStandardMaterial({ color: WAX.borde, roughness: 0.7 }), cells.length);
-    rims.name = "panal-bordes";
-    cells.forEach((c, i) => {
-      cellFrame(Pn, c, F);
-      walls.setMatrixAt(i, this.M.multiplyMatrices(F, scale(Pn.r, Pn.r, Pn.h)));
-      rims.setMatrixAt(i, this.M.multiplyMatrices(F, scale(Pn.r, Pn.r, Pn.h)));
-    });
-    // What they keep: honey and its white caps, pollen of its colours (the brood cell and the cleaned ones, nothing);
-    // and their bases, opaque wax (one sees a cell's bottom, not through it), but for the brood cell and the one behind
-    // it: through those two the bee shows from either face.
-    const fill: { m: THREE.Matrix4; color: number }[] = [];
-    const brood = cells.find((c) => c.contenido === "cria")!;
-    for (const c of cells) {
-      cellFrame(Pn, c, F);
-      const ri = Pn.r - RIM.ancho;
-      if (c.x !== brood.x || c.y !== brood.y) fill.push({ m: F.clone().multiply(scale(Pn.r, Pn.r, BASE_M)), color: WAX.fondo });
-      if (c.contenido === "miel") fill.push({ m: F.clone().multiply(scale(ri, ri, FILL.miel * Pn.h)), color: WAX.miel });
-      if (c.contenido === "polen") fill.push({ m: F.clone().multiply(scale(ri, ri, FILL.polen * Pn.h)), color: PANAL.polen[c.polen ?? 0]! });
-      if (c.operculada) fill.push({ m: F.clone().multiply(at(Pn.h - RIM.hondo - FILL.tapa)).multiply(scale(ri, ri, FILL.tapa)), color: WAX.tapa });
+    if (Pn) {
+      const cells = Pn.celdas;
+      const scale = (sx: number, sy: number, sz: number) => new THREE.Matrix4().makeScale(sx, sy, sz);
+      const at = (z: number) => new THREE.Matrix4().makeTranslation(0, 0, z);
+      const F = new THREE.Matrix4();
+      // Every cell's walls and base: one translucent instanced mesh.
+      const walls = new THREE.InstancedMesh(cellTube(), new THREE.MeshStandardMaterial({ color: WAX.pared, roughness: 0.45, transparent: true, opacity: WAX.opacidad, depthWrite: false }), cells.length);
+      walls.name = "panal-paredes";
+      walls.renderOrder = 4;
+      // Their rims, opaque: the lattice one sees from the gates.
+      const rims = new THREE.InstancedMesh(rimRing(RIM.ancho / Pn.r, RIM.hondo / Pn.h), new THREE.MeshStandardMaterial({ color: WAX.borde, roughness: 0.7 }), cells.length);
+      rims.name = "panal-bordes";
+      cells.forEach((c, i) => {
+        cellFrame(Pn, c, F);
+        walls.setMatrixAt(i, this.M.multiplyMatrices(F, scale(Pn.r, Pn.r, Pn.h)));
+        rims.setMatrixAt(i, this.M.multiplyMatrices(F, scale(Pn.r, Pn.r, Pn.h)));
+      });
+      // What they keep: honey and its white caps, pollen of its colours (the brood cell and the cleaned ones, nothing);
+      // and their bases, opaque wax (one sees a cell's bottom, not through it), but for the brood cell and the one behind
+      // it: through those two the bee shows from either face.
+      const fill: { m: THREE.Matrix4; color: number }[] = [];
+      const brood = cells.find((c) => c.contenido === "cria")!;
+      for (const c of cells) {
+        cellFrame(Pn, c, F);
+        const ri = Pn.r - RIM.ancho;
+        if (c.x !== brood.x || c.y !== brood.y) fill.push({ m: F.clone().multiply(scale(Pn.r, Pn.r, BASE_M)), color: WAX.fondo });
+        if (c.contenido === "miel") fill.push({ m: F.clone().multiply(scale(ri, ri, FILL.miel * Pn.h)), color: WAX.miel });
+        if (c.contenido === "polen") fill.push({ m: F.clone().multiply(scale(ri, ri, FILL.polen * Pn.h)), color: PANAL.polen[c.polen ?? 0]! });
+        if (c.operculada) fill.push({ m: F.clone().multiply(at(Pn.h - RIM.hondo - FILL.tapa)).multiply(scale(ri, ri, FILL.tapa)), color: WAX.tapa });
+      }
+      const keep = new THREE.InstancedMesh(hexPrism(), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }), Math.max(1, fill.length));
+      keep.name = "panal-contenido";
+      fill.forEach((f, i) => {
+        keep.setMatrixAt(i, f.m);
+        keep.setColorAt(i, this.c.set(f.color));
+      });
+      keep.count = fill.length;
+      for (const m of [walls, rims, keep]) {
+        m.instanceMatrix.needsUpdate = true;
+        this.root.add(m);
+      }
+      // The brood cell (the middle of the south face).
+      cellFrame(Pn, brood, this.cell);
+    } else {
+      // D55 (T57): no comb; the brood cell is in the black hole, turned (not sheared), hidden by its shadow.
+      celdaEnAgujeroFrame(p.cell, this.cell);
     }
-    const keep = new THREE.InstancedMesh(hexPrism(), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }), Math.max(1, fill.length));
-    keep.name = "panal-contenido";
-    fill.forEach((f, i) => {
-      keep.setMatrixAt(i, f.m);
-      keep.setColorAt(i, this.c.set(f.color));
-    });
-    keep.count = fill.length;
-    for (const m of [walls, rims, keep]) {
-      m.instanceMatrix.needsUpdate = true;
-      this.root.add(m);
-    }
-    // The brood cell (the middle of the south face).
-    cellFrame(Pn, brood, this.cell);
     const r = (CELL.width * this.L) / Math.sqrt(3);
     // The wax cap (slightly domed in a worker's cell: a flat hexagon here), translucent so the pupa shows through.
     const capGeo = hexPrism().translate(0, 0, -0.5).scale(r - RIM.ancho, r - RIM.ancho, 1.2);
@@ -216,7 +231,7 @@ export class BeePupaView {
     const p = beeAt(k);
     this.n = 0;
     // Floating (the bee flying down rises and sinks with it: never more than FLOAT.m off her way).
-    this.root.position.y = FLOAT.m * Math.sin((2 * Math.PI * t) / FLOAT.s);
+    this.root.position.y = this.p.panal ? FLOAT.m * Math.sin((2 * Math.PI * t) / FLOAT.s) : 0;
     // Landed on her trunk, she is a member (s3-abeja.ts draws her): the cell is empty until the next egg.
     if (k >= BEE_LIFE.landed) {
       this.cap.visible = false;

@@ -1,11 +1,12 @@
 import type { Rect, Solid } from "../domain/walk";
 import type { AreaDef } from "./layout";
 import { CELL } from "../domain/abeja";
-import { GIANT, HOLLOW, type HollowBuilder } from "./montana";
+import { GIANT, HOLLOW, NAVE, type HollowBuilder } from "./montana";
+import { AGUJERO_NEGRO_TALLA } from "./agujero-negro";
 import { TARIMA } from "./fixtures";
 import { INNER_HALF } from "./bioma-island";
-import { paredDePanal } from "../domain/abeja-miembro";
-import type { PosaderoVertical } from "@modules/fauna/domain/posadero";
+import { paredDeNave, paredDePanal } from "../domain/abeja-miembro";
+import { poseEnPosadero, type PosaderoVertical } from "@modules/fauna/domain/posadero";
 
 /**
  * THE BEE'S COMB AND HER PERCH (Berón 2026-11-26; 2026-12-07: «que se cree en una celda de miel… y que salga desde allí
@@ -22,6 +23,12 @@ import type { PosaderoVertical } from "@modules/fauna/domain/posadero";
  * la isla»): under the comb, only the lake. Her plan keeps the middle on the lake's level (`gallery`, `galleryY`: the
  * footprint the perch had), for the trunk she rests on (domain/abeja-miembro.ts troncoDeReposo); its area in the Map is
  * the comb's, and its «Ir» takes her to the lookout at the south tunnel's edge, facing it.
+ *
+ * D55 (T57; Berón 2026-12-11: «el panal me parece que pedí que se quitase; la abeja debe nacer del agujero negro»): the
+ * comb is gone (`PANAL.activo`: its plan stays, to put it back). Her brood cell is now INSIDE the black hole at the
+ * hall's middle (data/agujero-negro.ts: its shadow, 180 m across, hides it), its mouth to the gates: she lives her real
+ * development in it unseen, and at birth comes out of the black hole (`salidaDelAgujero`) and flies to her place on
+ * the hall's wall (`paredDeReposo`: no comb nor trunks, D55, D56), where she rests and sleeps, never on the ground.
  *
  * The cells keep the size the cell had under the apex (PUPA_RULES.r, with the proportions of a real worker cell, ~4,5 mm
  * wide, ~11 mm deep: CELL), and the bee is as long as that makes her (ficción, like the octopus's egg of sanctuary 1's
@@ -54,6 +61,11 @@ export const PUPA_RULES = {
  * The comb (T25): how high, its rows and its midrib. Its cells are a worker's (CELL) at the bee's size (PUPA_RULES.r).
  */
 export const PANAL = {
+  /**
+   * Whether the comb is there (D55, Berón 2026-12-11: «el panal me parece que pedí que se quitase»): false, she is born
+   * of the black hole and sleeps on the wall; true puts the comb back as T25–T52 had it (her cell in it, asleep on it).
+   */
+  activo: false as boolean,
   /** Height of the brood cell's middle over the lake, m (D13, Berón 2026-12-09: «el panal puede ir a 90m»). */
   alto: 90,
   /**
@@ -114,6 +126,11 @@ export interface CeldaPlan {
   readonly tilt: number;
   /** The bee's adult length here (the cell's proportions: CELL). */
   readonly beeLength: number;
+  /**
+   * In the black hole (D55): the cell turned (not sheared as in a comb), its axis this unit vector from its base to its
+   * mouth (south and up by `tilt`).
+   */
+  readonly eje?: { readonly x: number; readonly y: number; readonly z: number };
 }
 
 export interface PupaPlan {
@@ -125,9 +142,9 @@ export interface PupaPlan {
   readonly galleryY: number;
   /** Round it, the square its boards had (a footprint). */
   readonly island: Rect;
-  /** The brood cell, and the comb it is in, floating over it. */
+  /** The brood cell, and the comb it is in, floating over it (none since D55: the cell is in the black hole). */
   readonly cell: CeldaPlan;
-  readonly panal: PanalPlan;
+  readonly panal?: PanalPlan;
 }
 const grow = (r: Rect, m: number): Rect => ({ x0: r.x0 - m, x1: r.x1 + m, z0: r.z0 - m, z1: r.z1 + m });
 
@@ -185,8 +202,43 @@ export function celdaDePanal(P: PanalPlan): CeldaPlan {
   const beeLength = P.ancho / CELL.width;
   return { x: P.x, y: P.y - (P.h * Math.tan(P.tilt)) / 2, z: P.z - PANAL.septo / 2, nz: -1, midY: P.y, r: P.r, h: P.h, tilt: P.tilt, beeLength };
 }
-/** The brood cell, in the middle of the comb's south face. */
-export const celdaPlan = (): CeldaPlan => celdaDePanal(panalPlan());
+/**
+ * THE BLACK HOLE AS HER CRADLE (D55, D58): where it is, and how her cell lies in it: its axis `elevDeg` up from the
+ * south (the gates), its mouth `adentro` m inside the shadow's edge past the cell's corner radius (the cell, the larva
+ * and the pupa all hidden in it). Ours.
+ */
+export const CUNA_AGUJERO = { elevDeg: 35, adentro: 1, source: "nuestro (D55, T57): la celda dentro de la sombra, la boca al sur y arriba, sobre el lago" } as const;
+/** The black hole's middle (data/centro-galactico.ts AGUJERO_NEGRO.centro: the sphere's middle). */
+const centroAgujero = () => ({ x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z });
+
+/** Her brood cell inside the black hole (D55): a worker's cell at her size, its mouth to the south and up, hidden in the shadow. */
+export function celdaEnAgujero(): CeldaPlan {
+  const r = PUPA_RULES.r;
+  const beeLength = (Math.sqrt(3) * r) / CELL.width;
+  const h = CELL.depth * beeLength;
+  const e = (CUNA_AGUJERO.elevDeg * Math.PI) / 180;
+  const eje = { x: 0, y: Math.sin(e), z: -Math.cos(e) };
+  const C = centroAgujero();
+  const m = AGUJERO_NEGRO_TALLA.sombra - r - CUNA_AGUJERO.adentro;
+  const base = { x: C.x + eje.x * (m - h), y: C.y + eje.y * (m - h), z: C.z + eje.z * (m - h) };
+  return { x: base.x, y: base.y, z: base.z, nz: -1, midY: base.y + (eje.y * h) / 2, r, h, tilt: e, beeLength, eje };
+}
+
+/** The brood cell: in the middle of the comb's south face, or (D55, no comb) in the black hole. */
+export const celdaPlan = (): CeldaPlan => (PANAL.activo ? celdaDePanal(panalPlan()) : celdaEnAgujero());
+
+/**
+ * WHERE SHE RESTS AND SLEEPS WITHOUT COMB NOR TRUNKS (D55, D56; T38, D20: never on the ground): clinging head up to the
+ * hall's wall over the lake, X,
+ * her middle `sobreAgua` of her length over the water; more bees beside her, `paso` lengths apart. Ours.
+ */
+export const REPOSO_ABEJA = { azDeg: -140, sobreAgua: 0.65, paso: 1.4, source: "nuestro (D55, D56, T57: sin panal ni árboles; al suroeste, cerca de donde bajaba la raíz de su cedro, T52)" } as const;
+/** Bee `n`'s place on the hall's wall (domain/abeja-miembro.ts paredDeNave). */
+export function paredDeReposo(n: number): PosaderoVertical {
+  const L = celdaEnAgujero().beeLength;
+  const R = REPOSO_ABEJA;
+  return paredDeNave({ ...centroAgujero(), r: NAVE.r }, R.azDeg, HOLLOW.lakeTop + R.sobreAgua * L, R.paso * L, n);
+}
 
 /**
  * Where bee `n` sleeps: clinging head up to her comb's face (domain/abeja-miembro.ts paredDePanal), her middle at the
@@ -275,14 +327,40 @@ const smooth = (f: number) => f * f * (3 - 2 * f);
  * with none, her comb's south face beside the brood cell (where she sleeps).
  */
 export function bajadaAbeja(p: Pick<PupaPlan, "panal" | "cell">, f: number, fin?: { readonly x: number; readonly y: number; readonly z: number }): { x: number; y: number; z: number; ang: number } {
-  const at = (g: number) => wayAt(p, Math.max(0, Math.min(1, g)), fin);
+  const P = p.panal;
+  const at = (g: number) => (P ? wayAt({ panal: P, cell: p.cell }, Math.max(0, Math.min(1, g)), fin) : salidaDelAgujero(p.cell, Math.max(0, Math.min(1, g)), fin ?? poseEnPosadero(paredDeReposo(1))));
   const a = at(f);
   const e = 1e-3;
   const b = f < 1 - e ? at(f + e) : at(f - e);
   const s = f < 1 - e ? 1 : -1;
   return { ...a, ang: Math.atan2(s * (b.x - a.x), s * (b.z - a.z)) };
 }
-function wayAt(p: Pick<PupaPlan, "panal" | "cell">, f: number, fin?: { readonly x: number; readonly y: number; readonly z: number }): { x: number; y: number; z: number } {
+/**
+ * Out of the black hole (D55): from just out of her cell's mouth (her middle 0,6 of her length past it, in the shadow's
+ * edge) on along its axis, away from it, then round to her place on the wall, coming in to it square from the hall: a
+ * cubic curve, ever farther from the black hole.
+ */
+function salidaDelAgujero(C: CeldaPlan, f: number, fin: { readonly x: number; readonly y: number; readonly z: number }): { x: number; y: number; z: number } {
+  const L = C.beeLength;
+  const e = C.eje ?? { x: 0, y: Math.sin(C.tilt), z: C.nz * Math.cos(C.tilt) };
+  const out = C.h + 0.6 * L;
+  const s = { x: C.x + e.x * out, y: C.y + e.y * out, z: C.z + e.z * out };
+  const c = centroAgujero();
+  const dx = fin.x - c.x;
+  const dz = fin.z - c.z;
+  const d = Math.hypot(dx, dz) || 1;
+  const k1 = 2 * L;
+  const k2 = 2 * L;
+  const p1 = { x: s.x + e.x * k1, y: s.y + e.y * k1, z: s.z + e.z * k1 };
+  const p2 = { x: fin.x - (dx / d) * k2, y: fin.y, z: fin.z - (dz / d) * k2 };
+  const u = 1 - f;
+  const b0 = u * u * u;
+  const b1 = 3 * u * u * f;
+  const b2 = 3 * u * f * f;
+  const b3 = f * f * f;
+  return { x: b0 * s.x + b1 * p1.x + b2 * p2.x + b3 * fin.x, y: b0 * s.y + b1 * p1.y + b2 * p2.y + b3 * fin.y, z: b0 * s.z + b1 * p1.z + b2 * p2.z + b3 * fin.z };
+}
+function wayAt(p: { readonly panal: PanalPlan; readonly cell: CeldaPlan }, f: number, fin?: { readonly x: number; readonly y: number; readonly z: number }): { x: number; y: number; z: number } {
   const C = p.cell;
   const P = p.panal;
   const L = C.beeLength;
@@ -324,21 +402,21 @@ export function pupaPlan(obstacles: readonly Box[]): PupaPlan {
   const R = PUPA_RULES;
   const x = HOLLOW.x;
   const z = HOLLOW.z;
-  const panal = panalPlan();
-  const cell = celdaDePanal(panal);
+  const panal = PANAL.activo ? panalPlan() : undefined;
+  const cell = panal ? celdaDePanal(panal) : celdaEnAgujero();
   const free = Math.min(INNER_HALF, ...obstacles.map((o) => dist(o, x, z)));
   // The perch: a tarima over the island's ground (at the lake's level, as the trees' decks), as wide as her stance.
   const galleryY = GIANT.deckY + TARIMA.rise;
   const g = Math.min(free - R.clear, R.stance * cell.beeLength);
   const gallery = { x0: x - g, x1: x + g, z0: z - g, z1: z + g };
-  return { x, z, gallery, galleryY, island: grow(gallery, R.island), cell, panal };
+  return { x, z, gallery, galleryY, island: grow(gallery, R.island), cell, ...(panal ? { panal } : {}) };
 }
 
 /** The perch as its area tells it (the scene reads it from the layout: data/layout.ts areas), and the cell. */
 export function pupaOfArea(a: Pick<AreaDef, "centre" | "half" | "floorY">): PupaPlan {
   const g = a.half.x;
   const gallery = { x0: a.centre.x - g, x1: a.centre.x + g, z0: a.centre.z - g, z1: a.centre.z + g };
-  return { x: a.centre.x, z: a.centre.z, gallery, galleryY: a.floorY ?? GIANT.deckY + TARIMA.rise, island: grow(gallery, PUPA_RULES.island), cell: celdaPlan(), panal: panalPlan() };
+  return { x: a.centre.x, z: a.centre.z, gallery, galleryY: a.floorY ?? GIANT.deckY + TARIMA.rise, island: grow(gallery, PUPA_RULES.island), cell: celdaPlan(), ...(PANAL.activo ? { panal: panalPlan() } : {}) };
 }
 
 /**
@@ -348,19 +426,23 @@ export function pupaOfArea(a: Pick<AreaDef, "centre" | "half" | "floorY">): Pupa
  */
 export function buildPupa(b: HollowBuilder, lookout: { readonly x: number; readonly y: number; readonly z: number; readonly from: string }): PupaPlan {
   const p = pupaPlan(hollowObstacles(b));
-  // The comb, floating (drawn by the scene: adapters/three/s3-bee-pupa.ts).
-  b.block("oculto", pupaSolid(p));
+  // The comb, floating (drawn by the scene: adapters/three/s3-bee-pupa.ts); none since D55.
+  const solid = pupaSolid(p);
+  if (solid) b.block("oculto", solid);
   b.point(PUPA_POINT, lookout.x, lookout.y, lookout.z);
   b.link(lookout.from, PUPA_POINT);
   const c = p.cell;
   const P = p.panal;
+  const etapas = "huevo, larva, prepupa, pupa y adulta";
   b.area({
     id: PUPA_AREA,
     island: "entrenamiento",
-    label: "La abeja: su panal",
-    desc: `Flotando en el centro de la nave, a ${Math.round(c.midY - GIANT.deckY)} m sobre el lago, el panal de cera semitransparente de la abeja gigante (${P.celdas.length} celdas hexagonales de ${Math.round(P.ancho)} m en sus dos caras, con polen y miel operculada), con la cara hacia las compuertas: en el centro de esa cara, su celda de cría, donde nace una obrera de abeja asiática (Apis cerana) por sus etapas reales: huevo, larva, prepupa, pupa y adulta; al nacer roe el opérculo, sale volando, rodea el panal y va a agarrarse al tronco de un árbol colosal. Se ve entero desde el borde del túnel de cada compuerta`,
+    label: P ? "La abeja: su panal" : "La abeja: nace del agujero negro",
+    desc: P
+      ? `Flotando en el centro de la nave, a ${Math.round(c.midY - GIANT.deckY)} m sobre el lago, el panal de cera semitransparente de la abeja gigante (${P.celdas.length} celdas hexagonales de ${Math.round(P.ancho)} m en sus dos caras, con polen y miel operculada), con la cara hacia las compuertas: en el centro de esa cara, su celda de cría, donde nace una obrera de abeja asiática (Apis cerana) por sus etapas reales: ${etapas}; al nacer roe el opérculo, sale volando, rodea el panal y va a agarrarse al tronco de un árbol colosal. Se ve entero desde el borde del túnel de cada compuerta`
+      : `En el centro de la nave, Sagitario A*, el agujero negro (su sombra, ${Math.round(2 * AGUJERO_NEGRO_TALLA.sombra)} m de ancho): dentro, sin que se vea, se desarrolla una obrera gigante de abeja asiática (Apis cerana, ~${Math.round(c.beeLength)} m) por sus etapas reales (${etapas}); al nacer sale volando del agujero negro hacia las compuertas y va a agarrarse a la pared de la nave sobre el lago, donde reposa y duerme`,
     reality: "ficcion",
-    centre: { x: p.x, y: c.midY, z: p.z },
+    centre: { x: p.x, y: P ? c.midY : NAVE.waistY, z: p.z },
     half: { x: p.gallery.x1 - p.x, y: 2, z: p.gallery.z1 - p.z },
     point: PUPA_POINT,
     floorY: p.galleryY,
@@ -368,5 +450,5 @@ export function buildPupa(b: HollowBuilder, lookout: { readonly x: number; reado
   return p;
 }
 
-/** The comb as a solid: its box (nothing over it). */
-export const pupaSolid = (p: Pick<PupaPlan, "panal">): Solid => p.panal.caja;
+/** The comb as a solid: its box (nothing over it); none without it (D55). */
+export const pupaSolid = (p: Pick<PupaPlan, "panal">): Solid | undefined => p.panal?.caja;

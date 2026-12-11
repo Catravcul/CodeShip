@@ -1,3 +1,4 @@
+import { ARBOLES_COLOSALES } from "@modules/aerial-sanctuary/data/arboles-colosales";
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
 import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, MARCO, hollowPlan, specialFloorPlan } from "./montana";
@@ -139,8 +140,10 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     for (const t of TRAINING_TOWERS) expect(plan.s1.towers.some((q) => q.id === t.id), t.id).toBe(true);
     for (const t of plan.s1.towers) expect(t.column, t.id).toBeDefined();
     // D44 (2026-12-10): «árboles colosales que nazcan de las paredes… al compartir una distancia igual… como un marco».
+    // D56 (2026-12-11): «también se pueden quitar momentáneamente los árboles colosales» (ARBOLES_COLOSALES.activos).
     const trees = colossalTrees();
-    expect(trees.length).toBeGreaterThanOrEqual(CEDRO_PARED.value.count - 6);
+    if (!ARBOLES_COLOSALES.activos) expect(trees).toEqual([]);
+    else expect(trees.length).toBeGreaterThanOrEqual(CEDRO_PARED.value.count - 6);
     for (const g of trees) {
       expect(Math.hypot(g.foot.x - HOLLOW.x, g.foot.y - NAVE.waistY, g.foot.z - HOLLOW.z), g.id).toBeCloseTo(NAVE.r, 6);
       for (const b of g.wood) for (const p of blockCorners(b)) expect(Math.hypot(p.x - HOLLOW.x, p.y - NAVE.waistY, p.z - HOLLOW.z), `${g.id} ${b.chain}`).toBeGreaterThan(MARCO.core - 30);
@@ -148,7 +151,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
       // D32 (2026-12-09) «quítalas, pues cubren mucho la vista… muchas ramas»: no foliage; fine twigs instead.
       expect("leaves" in g, g.id).toBe(false);
     }
-    expect(trees.reduce((n, g) => n + g.wood.filter((b) => b.kind === "ramilla").length, 0)).toBeGreaterThan(trees.reduce((n, g) => n + g.wood.filter((b) => b.kind === "rama").length, 0) * 0.8);
+    if (trees.length) expect(trees.reduce((n, g) => n + g.wood.filter((b) => b.kind === "ramilla").length, 0)).toBeGreaterThan(trees.reduce((n, g) => n + g.wood.filter((b) => b.kind === "rama").length, 0) * 0.8);
     expect(plan.s1.towers.some((t) => t.cima)).toBe(true);
     // No floor of sanctuary 1 lost: every one of them, in its glass sphere (D43, T51: no longer on the walls).
     for (const t of TOWERS) {
@@ -193,14 +196,12 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     for (const a of plan.entradas) for (const b of plan.entradas) if (a !== b) expect(links.has(`${a.point}|${b.point}`) || links.has(`${b.point}|${a.point}`), `${a.id} → ${b.id}`).toBe(true);
   });
 
-  it("§7 La abeja: su panal semitransparente flotando a 90 m en el centro de la nave (D3, D13), con su celda de cría de cara a las compuertas; sin posadero ni tarima debajo (D34): su mirador, el borde del túnel sur", () => {
-    // 2026-12-08 (D3) «la celda de la abeja pasa a ser un panal real, semitransparente para ver el desarrollo dentro»;
-    // 2026-12-09 (D13) «el panal puede ir a 90m supongo, lo que quiero es que sea visible desde la entrada».
-    const P = plan.pupa.panal;
-    expect(Math.hypot(P.x - HOLLOW.x, P.z - HOLLOW.z)).toBeLessThan(1e-6);
-    expect(plan.pupa.cell.midY - GIANT.deckY).toBeCloseTo(90, 6);
-    expect(P.celdas.filter((c) => c.contenido === "cria").map((c) => c.cara)).toEqual([-1]);
-    expect(P.caja.y0 - GIANT.deckY).toBeGreaterThan(20);
+  it("§7 La abeja: nace del agujero negro del centro de la nave (D55; antes, T25–T52, su panal a 90 m: D3, D13), con la boca de su celda de cara a las compuertas; sin posadero ni tarima debajo (D34): su mirador, el borde del túnel sur", () => {
+    // 2026-12-11 (D55) «el panal me parece que pedí que se quitase; la abeja debe nacer del agujero negro».
+    expect(plan.pupa.panal).toBeUndefined();
+    const c = plan.pupa.cell;
+    expect(Math.hypot(c.x - AGUJERO_NEGRO.centro.x, c.y - AGUJERO_NEGRO.centro.y, c.z - AGUJERO_NEGRO.centro.z)).toBeLessThan(AGUJERO_NEGRO.sombra);
+    expect(c.nz).toBe(-1);
     const p = area(PUPA_AREA)!;
     expect(Math.hypot(p.centre.x - HOLLOW.x, p.centre.z - HOLLOW.z)).toBeLessThan(1);
     expect(area(`${PUPA_AREA}-jardin`)).toBeUndefined();
@@ -241,7 +242,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // in the scene, its forest nor the hall's census (src/s3-biome.ts; PX-51).
     expect(NAVE_TREES.length).toBe(5);
     expect(L.areas.some((a) => a.id === "entrenamiento:bosque-carbonifero")).toBe(false);
-    // 2026-12-07: «tendrán suficiente área en sus ramas para todos los insectos (posarse, hacer nidos)».
+    // 2026-12-07: «tendrán suficiente área en sus ramas para todos los insectos (posarse, hacer nidos)»; sin árboles (D56), ninguna.
+    if (!ARBOLES_COLOSALES.activos) return expect(branchPerches()).toEqual([]);
     const perches = branchPerches();
     expect(perches.length).toBeGreaterThanOrEqual(4 * 100);
     // On the trees over the lake (D44: those under it are in the water).
@@ -324,7 +326,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // planets' murals are the solar system now), no sand on the lake's bed (adapters/three/s3-mountain.test.ts).
     expect(SKY.fromY).toBe(NAVE.waistY);
     expect("window" in SKY).toBe(false);
-    expect(plan.pupa.panal.caja.y1).toBeLessThan(NAVE.apexY - 300);
+    expect(plan.pupa.cell.midY).toBeLessThan(NAVE.apexY - 300);
     expect(L.areas.some((a) => /starship/i.test(a.id))).toBe(false);
     // 2026-11-28: «he visto que quedó en anillos de tierra en el borde la pirámide, quitarlo».
     expect(L.world.floors.some((f) => f.area === "entrenamiento:orilla")).toBe(false);

@@ -1,3 +1,4 @@
+import { ARBOLES_COLOSALES } from "@modules/aerial-sanctuary/data/arboles-colosales";
 import { describe, expect, it } from "vitest";
 import { buildLayout, roomSize as sizeOf } from "./layout";
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
@@ -257,7 +258,7 @@ for (const k of [1, 1.5]) {
       const huge = (r: { x0: number; x1: number }) => r.x1 - r.x0 > 2 * NAVE.half;
       expect(L.world.floors.filter((f) => inside(f.y, f.y) && near(f) && !pupa(f.area) && !huge(f)).map((f) => f.area)).toEqual([]);
       const cell = pupaSolid(plan.pupa);
-      const isCell = (q: { x0: number; x1: number; z0: number; z1: number }) => q.x0 >= cell.x0 - 1e-6 && q.x1 <= cell.x1 + 1e-6 && q.z0 >= cell.z0 - 1e-6 && q.z1 <= cell.z1 + 1e-6;
+      const isCell = (q: { x0: number; x1: number; z0: number; z1: number }) => !!cell && q.x0 >= cell.x0 - 1e-6 && q.x1 <= cell.x1 + 1e-6 && q.z0 >= cell.z0 - 1e-6 && q.z1 <= cell.z1 + 1e-6;
       expect(L.world.solids.filter((q) => inside(q.y0, q.y1) && near(q) && !isCell(q) && !huge(q)).map((q) => JSON.stringify(q))).toEqual([]);
       for (const st of plan.entradas) expect(Math.hypot(st.x - HOLLOW.x, st.z - HOLLOW.z), st.id).toBeGreaterThan(CENTRE_FREE_M);
     });
@@ -344,7 +345,7 @@ for (const k of [1, 1.5]) {
       }
     });
 
-    it("los árboles colosales nacen de la pared como un marco (D44): repartidos por toda ella a igual distancia, fuera del centro, de la banda de las esferas-piso (T51), del agujero negro (T50) y de la vista de las compuertas", () => {
+    it.runIf(ARBOLES_COLOSALES.activos)("(sin árboles desde D56) los árboles colosales nacen de la pared como un marco (D44): repartidos por toda ella a igual distancia, fuera del centro, de la banda de las esferas-piso (T51), del agujero negro (T50) y de la vista de las compuertas", () => {
       const trees = colossalTrees();
       const P = CEDRO_PARED.value;
       expect(trees.length).toBeGreaterThanOrEqual(P.count - 6);

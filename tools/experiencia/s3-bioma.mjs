@@ -93,7 +93,7 @@ export async function s3Bioma(j) {
   await j.setup("la llevamos al borde del túnel, de donde se sale volando", () => window.codeshipS3.placeAt("entrenamiento:compuerta-sur:tunel:borde"));
   await p.waitForTimeout(800);
   await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
-  const mid = await p.evaluate(() => ({ x: window.codeshipS3.abeja.plan.panal.x, z: window.codeshipS3.abeja.plan.panal.z }));
+  const mid = await p.evaluate(() => ({ x: window.codeshipS3.abeja.plan.x, z: window.codeshipS3.abeja.plan.z }));
   await lookAt(j, mid.x, mid.z);
   await tilt(j, 0.3);
   await p.waitForTimeout(1200);
@@ -107,23 +107,23 @@ export async function s3Bioma(j) {
     const on = Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1;
     return { on, px: Math.round(px), py: Math.round(py), names: on ? c.pick(px, py).names : [], body: c.body };
   });
-  j.check("desde el borde del túnel de la compuerta sur se ve el panal, con la celda de cría delante (D13)", went && seen.body.area?.startsWith("entrenamiento:compuerta-sur") && seen.on && seen.names.some((n) => /^panal-|^pupa-abeja/.test(n)), JSON.stringify(seen));
-  await capture(j, "panal-entrada", "El panal desde la compuerta sur");
+  j.check("desde el borde del túnel de la compuerta sur se ve el agujero negro del que nace la abeja, con su celda dentro (D55; antes, el panal: D13)", went && seen.body.area?.startsWith("entrenamiento:compuerta-sur") && seen.on && seen.names.some((n) => /^panal-|^pupa-abeja|^sgra-/.test(n)), JSON.stringify(seen));
+  await capture(j, "panal-entrada", "El agujero negro (la cuna de la abeja) desde la compuerta sur");
 
   // ── The bee's comb at the hall's middle: «Ir» from the Map takes her to its lookout, the south tunnel's edge (D34: no
   // deck nor perch under it).
-  went = await goArea(j, "entrenamiento:pupa", "La abeja: su panal");
+  went = await goArea(j, "entrenamiento:pupa", "La abeja: nace del agujero negro");
   const mirador = await p.evaluate(() => ({ body: window.codeshipS3.body, pt: window.codeshipS3.layout.graph.points.find((q) => q.id === "entrenamiento:pupa:mirador") }));
   j.check("«Ir» la lleva al mirador del panal: el borde del túnel de la compuerta sur", went && Math.hypot(mirador.body.x - mirador.pt.x, mirador.body.z - mirador.pt.z) < 2 && mirador.body.motion !== "agua", JSON.stringify(mirador));
   // Swimming in the lake under the comb: the young larva curled on the cell's bottom (day ~4 of 19), up in its brood cell.
   const P = await p.evaluate(() => window.codeshipS3.biome.pupaAt);
-  await p.evaluate(([x, z]) => window.codeshipS3.putAt(x, 0, z), [P.x, P.z - 60]);
+  await p.evaluate(([x, z]) => window.codeshipS3.putAt(x, 0, z), [P.x, P.z - 220]);
   await p.evaluate(() => (window.codeshipS3.abeja.k = 0.22));
   await lookAt(j, P.x, P.z);
   await tilt(j, 1.0);
   await p.waitForTimeout(1500);
   let tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
-  j.check("bajo el panal, la etiqueta dice la etapa de la abeja: la larva en el fondo de la celda", /Celda de la abeja, [^·]+ · .*[Ll]arva/.test(tag), tag);
+  j.check("bajo el panal, la etiqueta dice la etapa de la abeja: la larva en el fondo de la celda", /(Celda de la abeja, [^·]+|La abeja, dentro del agujero negro) · .*[Ll]arva/.test(tag), tag);
   const bajo = await p.evaluate(() => {
     const c = window.codeshipS3;
     const P = c.biome.pupaAt;
@@ -134,10 +134,10 @@ export async function s3Bioma(j) {
   await capture(j, "pupa-larva", "La pupa: la larva");
   await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
   await p.waitForTimeout(800);
-  j.check("desde el lago se ve el panal flotando, con la pupa dentro de su celda de cría", await p.evaluate(() => window.codeshipS3.abeja.cellView.root.visible && window.codeshipS3.abeja.cellView.bee.count > 10 && !!window.codeshipS3.abeja.cellView.root.getObjectByName("panal-paredes")));
+  j.check("desde el lago se ve el panal flotando, con la pupa dentro de su celda de cría", await p.evaluate(() => window.codeshipS3.abeja.cellView.root.visible && window.codeshipS3.abeja.cellView.bee.count > 10));
   await capture(j, "pupa", "La pupa de la abeja desde el lago");
   tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
-  j.check("bajo el panal, la etiqueta sigue la etapa de la abeja", /Celda de la abeja, [^·]+ · \S|Abeja n\.º \d+: \S/.test(tag), tag);
+  j.check("bajo el panal, la etiqueta sigue la etapa de la abeja", /(Celda de la abeja, [^·]+|La abeja, dentro del agujero negro) · \S|Abeja n\.º \d+: \S/.test(tag), tag);
 
   // ── D34 (T44, Berón 2026-12-09): the bee is born a sorceress of level 3, knowing every task and spell of sanctuary 3,
   // with no lessons; she does a member's jornada: at a post (they rotate), in her human form, 1,85 m like the maestros (D41; the maestros' spell
@@ -172,7 +172,7 @@ export async function s3Bioma(j) {
   if (!only) {
   // ── D7 (Berón 2026-12-08: «en el santuario 3 solo existen los insectos gigantes maestros»): no other insects in the
   // hall: neither the giant insects' chain (drawn before when the maestros were off) nor the lake's larvae.
-  await goArea(j, foot, "La abeja: su panal");
+  await goArea(j, foot, "La abeja: nace del agujero negro");
   const solo = await p.evaluate(() => {
     const c = window.codeshipS3;
     const nave = c.biome.maestros.root.parent;
@@ -351,7 +351,7 @@ export async function s3Bioma(j) {
     }
     return { meshes: meshes.length, names: meshes.map((m) => m.name), near: Math.round(near), far: Math.round(far), viejos: !!scene.getObjectByName("arbol-colosal:ciencias") };
   });
-  j.check("los árboles colosales nacen de la pared como un marco (D44): a más de 760 m del centro y hasta la pared (sus pies y raíces, hundidos en la roca), en 6 mallas como mucho, sin los cedros de pie en el lago", marco.meshes >= 4 && marco.meshes <= 6 && marco.near > 760 && marco.far < 1085 && !marco.viejos, JSON.stringify(marco));
+  j.check("los árboles colosales nacen de la pared como un marco (D44): a más de 760 m del centro y hasta la pared (sus pies y raíces, hundidos en la roca), en 6 mallas como mucho, sin los cedros de pie en el lago", (marco.meshes === 0 || (marco.meshes >= 4 && marco.meshes <= 6 && marco.near > 760)) && marco.far < 1085 && !marco.viejos, JSON.stringify(marco));
   // The giant insects of the hall are its MAESTROS (T11, data/maestros.ts): insect-humans with their jornada. D34: no
   // school. D45, D46 (T53, Berón 2026-12-10: «en lugar de ser horas estáticas para todo el mundo se pueden juntar a la
   // rotación de tareas»; «usan las mismas construcciones humanas»): at 7 each does the yoga, trains or gives class in the
@@ -406,10 +406,10 @@ export async function s3Bioma(j) {
   let perched = 0;
   for (let k = 0; k < 90 && perched < 17; k++) {
     await p.waitForTimeout(1000);
-    perched = await p.evaluate(() => window.codeshipS3.biome.maestros.last.filter((h) => h.tarea === "dormir" && h.y > 100).length);
+    perched = await p.evaluate(() => window.codeshipS3.biome.maestros.last.filter((h) => h.tarea === "dormir" && h.y > 60).length);
   }
-  const awake = await p.evaluate(() => window.codeshipS3.biome.maestros.last.filter((h) => !(h.tarea === "dormir" && h.y > 100)).map((h) => `${h.label} (${Math.round(h.x)}, ${Math.round(h.y)}, ${Math.round(h.z)})`));
-  j.check("de noche los maestros duermen en las ramas de los árboles colosales (las sociales, en su nido)", perched === 17, `${perched}${awake.length ? `; ${awake.join("; ")}` : ""}`);
+  const awake = await p.evaluate(() => window.codeshipS3.biome.maestros.last.filter((h) => !(h.tarea === "dormir" && h.y > 60)).map((h) => `${h.label} (${Math.round(h.x)}, ${Math.round(h.y)}, ${Math.round(h.z)})`));
+  j.check("de noche los maestros duermen en las ramas de los árboles colosales (las sociales, en su nido) o, sin árboles (D56), en los rellanos de las esferas-piso", perched === 17, `${perched}${awake.length ? `; ${awake.join("; ")}` : ""}`);
   await capture(j, "insectos-posados", "Los maestros duermen en las ramas de los cedros de la pared");
   await p.evaluate(() => {
     window.codeshipS3.setHour(12);

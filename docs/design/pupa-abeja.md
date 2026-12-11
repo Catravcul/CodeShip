@@ -1,4 +1,25 @@
-# La abeja gigante del santuario 3: su panal flotando en el centro de la nave y su vida de miembro
+# La abeja gigante del santuario 3: nace del agujero negro del centro de la nave y su vida de miembro
+
+> **2026-12-11 (T57)**: Berón (D55): «el panal me parece que pedí que se quitase; la abeja debe nacer del agujero negro»;
+> (D56) «también se pueden quitar momentáneamente los árboles colosales»; (D58) «como la abeja nacerá del agujero negro,
+> supongo que deberá ser mucho más grande, ¿no?». **Sin panal ni árboles** (banderas para volver: `PANAL.activo` en
+> `data/pupa-abeja.ts`, `ARBOLES_COLOSALES.activos` en `data/arboles-colosales.ts`). El agujero negro crece a una sombra de
+> **90 m de radio** (`AGUJERO_NEGRO_TALLA`, `data/agujero-negro.ts`; la abeja mide ~86 m), una bola negra opaca.
+> - **Nace del agujero negro**: su celda de cría (la misma: una celda de obrera a su tamaño) está **dentro de la sombra**
+>   (`celdaEnAgujero`, `CUNA_AGUJERO`): girada 35° hacia arriba desde el sur, su boca a 1 m del borde de la sombra
+>   contando el radio de la celda; su desarrollo real (huevo, larva, prepupa, pupa) pasa dentro, sin verse. Al nacer sale
+>   por la boca, **sale del agujero negro** hacia las compuertas y vuela (`bajadaAbeja` → `salidaDelAgujero`: una curva
+>   cúbica, cada vez más lejos del centro, sobre el lago y lejos de las esferas-piso) a su sitio en la pared.
+> - **Reposa y duerme en la pared de la nave** (`paredDeReposo`, `REPOSO_ABEJA`; `domain/abeja-miembro.ts`
+>   `paredDeNave`): agarrada cabeza arriba a la roca de la pared, al suroeste (−140°), a 0,65 de su largo sobre el lago;
+>   las siguientes, a su lado, a 1,4 largos. Ahí duerme, come, descansa y baila (`SITIO_ABEJA`: «pared»); **nunca en el
+>   suelo** (D20). Nuestro: Berón puede preferir otro sitio (sin panal ni troncos, la pared es la superficie vertical que
+>   queda; real, la abeja reposa colgada a lo largo de la vertical).
+> - Los vuelos de la nave rodean el agujero negro (una bola de 163 m, `obstaculosVuelo`) en vez del panal; el Mapa dice
+>   «La abeja: nace del agujero negro» y su «Ir» sigue llevando al mirador del borde del túnel sur.
+> - Lo de abajo (el panal, la raíz de su cedro) es la historia hasta T52; con las banderas a `true` vuelve.
+>
+> ![Desde el borde del túnel sur: el agujero negro, 180 m de sombra](../screenshots/s3t57-agujero-negro-desde-compuerta.png) ![La abeja recién nacida sale del agujero negro](../screenshots/s3t57-abeja-sale-del-agujero-negro.png) ![Reposa agarrada a la pared de la nave, cabeza arriba, junto a otra](../screenshots/s3t57-abeja-reposa-en-la-pared.png)
 
 > **2026-12-10 (T49)**: Berón (D41): «la abeja puede tomar los 1,85 de los demás insectos; dije pequeña porque la
 > estaba comparando con su tamaño natural». En su forma humana mide **1,85 m, como los maestros**: `TALLA_ABEJA_HUMANA`
@@ -120,7 +141,8 @@ ya no usa sus lecciones (D34).
 | `aerial-sanctuary/domain/abeja.ts` | El desarrollo: 18 etapas con su día, `beeAt(k)` (todo continuo), la salida y la bajada (`BEE_LIFE`), la hora vacía, `advanceBee`, `CELL` |
 | `aerial-sanctuary/domain/abeja-miembro.ts` | Su vida de obrera, su grimorio de nivel 3, su forma humana (1,85 m, D41), su jornada, sus puestos que rotan y su clase |
 | `aerial-sanctuary/application/abeja-jornada.ts` | Dónde está cada hora y en qué forma (`JornadaAbeja`), su sitio en cada puesto y en el aula, el hechizo de forma humana delante de cada piso |
-| `aerial-sanctuary/data/pupa-abeja.ts` | `PANAL` y `panalPlan` (el panal: sus celdas, lo que guarda cada una, su caja), `celdaPlan` (su celda de cría), `bajadaAbeja` (su vuelo al nacer, alrededor del panal hasta su tronco), `suenoEnPanal` (dónde duerme), `rodeoPanal` (por dónde vuela una abeja miembro para no atravesarlo), `pupaPlan` (el centro y el nivel del lago, para su tronco), `buildPupa` (el sólido del panal, su área y su mirador en el borde del túnel sur) |
+| `aerial-sanctuary/data/agujero-negro.ts` | `AGUJERO_NEGRO_TALLA` (T57, D58): la sombra (90 m), el disco (155 m) y el alcance (163 m) del agujero negro |
+| `aerial-sanctuary/data/pupa-abeja.ts` | T57: `PANAL.activo`, `celdaEnAgujero` y `CUNA_AGUJERO` (su celda en el agujero negro), `REPOSO_ABEJA` y `paredDeReposo` (su sitio en la pared); `PANAL` y `panalPlan` (el panal: sus celdas, lo que guarda cada una, su caja), `celdaPlan` (su celda de cría), `bajadaAbeja` (su vuelo al nacer, alrededor del panal hasta su tronco), `suenoEnPanal` (dónde duerme), `rodeoPanal` (por dónde vuela una abeja miembro para no atravesarlo), `pupaPlan` (el centro y el nivel del lago, para su tronco), `buildPupa` (el sólido del panal, su área y su mirador en el borde del túnel sur) |
 | `adapters/three/s3-bee-pupa.ts` | El panal flotando (paredes translúcidas, bordes, miel, polen, opérculos y fondos: tres mallas instanciadas) y la abeja de cajas en su celda de cría, saliendo y volando |
 | `adapters/three/s3-abeja.ts` | Las abejas miembro: como abeja o en su forma humana, y el anillo de su hechizo |
 | `src/s3-abeja.ts` | El reloj de la celda, los nacimientos, la etiqueta, su tarjeta con su grimorio y lo que se guarda |

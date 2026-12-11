@@ -16,7 +16,6 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   (en el 3, el día con sus turnos). Sin B «Correr»/«Acelerar»: las marchas empiezan en andar/nadar. En el grimorio,
   los catálogos y «Volver» ocupan los casilleros. Lo que dicen los maestros del 2 y el 3 (D84), en la esquina sin fondo. [cinematicas.md](docs/design/cinematicas.md),
   [menu-arbol.md](docs/design/menu-arbol.md)
-
 - **La anaconda vuelve a su tamaño (T71, D85)**: se deshace la escala común ×60 (Berón solo quería encogerla si el
   cerdo no cabía en el globo, y su bolsa sí cabe). Falta decidir dónde vive el cerdo a esa escala.
 - **El sistema solar gigante en el centro, los murales como estatuas y los pisos dentro del Sol (T68, D77–D79)**: el

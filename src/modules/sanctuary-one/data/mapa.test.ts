@@ -1,5 +1,4 @@
 import type { Body } from "@modules/aerial-sanctuary/domain/walk";
-import { ESCALA_EMBLEMA } from "../domain/emblema";
 import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
 import { WalkIndex } from "./walk-index";
 import { describe, expect, it } from "vitest";
@@ -10,8 +9,9 @@ import { DERIVA, VARADO, bergSolids } from "./iceberg";
 import { DRIFT } from "./paisaje";
 import { ESFERA, GLOBE, GLOBE_CELL, NECK_R, buildGlobe, cuerpoEsfera, globeDepth, globeTopAt, layerBoxes } from "./globo";
 import { TRUNK_HALF } from "./paso";
-import { EGG, RECIEN_NACIDO_M, span } from "../domain/pulpo";
-import { LOMO, anchoA, cabeHolgada, tamanoAnaconda } from "../domain/anaconda";
+import { EGG, ML_ADULTO, RECIEN_NACIDO_M, span } from "../domain/pulpo";
+import { LOMO, anchoA, cabeHolgada, escalaAnaconda, tamanoAnaconda } from "../domain/anaconda";
+import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 
 /** The map in rings (Berón 2026-11-21): the whales' sea in the middle, the caps round it, the trees on bases at the edge. */
@@ -271,10 +271,10 @@ describe("el mapa en anillos", () => {
 
   it("su recorrido (T47, D37): un círculo por fuera de los edificios-árbol y los icebergs donde su cuerpo sumergido no toca nada y su largo cabe holgado (no se muerde la cola)", () => {
     const R = RECORRIDO_ANACONDA;
-    const t = tamanoAnaconda(ESCALA_EMBLEMA);
+    const t = tamanoAnaconda(escalaAnaconda(proporciones(DIAS.adulto).cabeza * ML_ADULTO));
     expect(cabeHolgada(t.largo, R.r)).toBe(true);
-    // At the emblem scale (D85, with the pig) she would fit her old ring too; her way stays round the trees.
-    expect(cabeHolgada(t.largo, ANILLO_ANACONDA.r)).toBe(true);
+    // Her old ring was too short for her: 1,8 laps.
+    expect(cabeHolgada(t.largo, ANILLO_ANACONDA.r)).toBe(false);
     // Her half-width at a depth under the top of her back (LOMO over the water).
     const medio = (hondo: number) => anchoA(t.grosor / 2, hondo + WATER_Y + LOMO) / 2;
     for (const esc of [1, 1.5]) {

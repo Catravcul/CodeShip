@@ -6,12 +6,13 @@ import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { TRUNK_ROOT_Y } from "@modules/sanctuary-one/data/layout";
 import { DRIFT, landscape } from "@modules/sanctuary-one/data/paisaje";
 import { DERIVA, VARADO, bergHalf } from "@modules/sanctuary-one/data/iceberg";
-import { BAILE_COBRA, DIBUJO, LOMO, aOrilla, anchoA, anilloDesde, asomarse, bailaCobra, giroDentro, holguraRadio, llevar, lomoPisos, radioLibre, tamanoAnaconda, usoGlobo, type Obstaculo, type P3, type PuntoLomo, type PulpoCerca, type TareaAnaconda } from "@modules/sanctuary-one/domain/anaconda";
+import { ML_ADULTO } from "@modules/sanctuary-one/domain/pulpo";
+import { BAILE_COBRA, DIBUJO, LOMO, aOrilla, anchoA, anilloDesde, asomarse, bailaCobra, escalaAnaconda, giroDentro, holguraRadio, llevar, lomoPisos, radioLibre, tamanoAnaconda, usoGlobo, type Obstaculo, type P3, type PuntoLomo, type PulpoCerca, type TareaAnaconda } from "@modules/sanctuary-one/domain/anaconda";
 import { ANACONDA, CABEZA_ANCHO, esqueletoAnaconda, grosorEn, proporcionesAnaconda } from "@modules/fauna/data/morfologia/anaconda";
+import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import type { Floor } from "@modules/aerial-sanctuary/domain/walk";
 import { FiguraMorfologica } from "./morfologia";
-import { ESCALA_EMBLEMA } from "@modules/sanctuary-one/domain/emblema";
 
 /**
  * The anaconda of sanctuary 1 (domain/anaconda.ts): there before the octopus, grown up (T39, D26), her head as wide as
@@ -25,8 +26,7 @@ import { ESCALA_EMBLEMA } from "@modules/sanctuary-one/domain/emblema";
  * octopus egg is in it, and out of the shore when she wakes.
  */
 /** Her scale: her head as wide as the grown octopus' head (D26, T40). */
-/** Her scale: the emblem creatures' (D85, with the pig). */
-const ESCALA = ESCALA_EMBLEMA;
+const ESCALA = escalaAnaconda(proporciones(DIAS.adulto).cabeza * ML_ADULTO);
 /** The way's points, m apart. */
 const PASO = 2;
 /** How fast she swims, m/s (ficción: her size; a lap of her way round the trees in under five minutes). */

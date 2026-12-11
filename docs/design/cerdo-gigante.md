@@ -53,11 +53,23 @@ huevo: `tramoAnaconda(hour)` sin pulpos). Su descripción en Áreas lo dice.
   robles y 6 robles de 64–76 m con su rama baja (a ~28 m) donde duermen las gallinas. Al sur queda la **arboleda de
   abedules** de la isla (Cold Sanctuary, `BuildIceFlora`): ningún roble se pone en ella (`ARBOLEDA`). En el robledal la
   tundra es solo musgo (sus sauces, dríadas y charcas pasan a musgo, sin mover los índices de la escena).
-- **Ficción, y así se marca**: un bosque sobre la tundra ártica; el tamaño (D85, Berón 2026-12-11: «a escala con la
-  anaconda»): el cerdo y la anaconda van a la misma escala, ×60 (`domain/emblema.ts` `ESCALA_EMBLEMA`): el cerdo ≈17 m
-  al nacer y 96 m adulto (54 m a la cruz), cabe en el globo (560 m) y su robledal en la isla; la anaconda 276 m de largo
-  y 13 m de grueso (antes ×776, 3,6 km: a esa escala el cerdo mediría 1,2 km). Las gallinas, también ×60 (27 m); los
-  robles crecen con él (×1,5: 96–114 m).
+- **Ficción, y así se marca**: un bosque sobre la tundra ártica; el tamaño: el cerdo ×40 (≈11 m al nacer, 64 m adulto,
+  36 m a la cruz), las gallinas ×40 (18 m) y los robles de 70 m (un roble real tiene 25–35 m; ×40 no cabría en la isla).
+  Sin madre: el embrión crece solo en su bolsa, como el huevo del pulpo colgaba solo en su globo.
+
+## El ciclo, desde el embrión (`domain/cerdo.ts`)
+
+Estadios reales (Wikipedia, Domestic pig; Geisert et al. 1982, Biol. Reprod. 27: 925; Evans y Sack 1973, Anat. Histol.
+Embryol. 2: 11): cigoto y mórula (día 0); blastocisto que sale de la zona pelúcida (6); **se estira en un hilo de hasta
+un metro** (11–12); se fija y empieza la placenta epiteliocorial (14); organogénesis, late el corazón, esbozos de las
+patas (18); feto con forma de cerdo y huesos que osifican (35); pezuñas, orejas y disco del hocico (50); cerdas y piel,
+crece deprisa (75); a punto de nacer (110); **parto** (114). El largo del feto sigue la curva de Evans y Sack
+(supuesto: ~1 cm el día 21, ~8 cm el 50, ~28 cm al nacer). Un solo modelo de principio a fin: el cerdo de la librería
+de morfología, pálido y translúcido de embrión, rosado al crecer, enroscado de lado en la bolsa; al nacer se pone en pie
+y sale andando del nido. Cada cambio es continuo (`cerdo.test.ts`).
+
+## Miembro del santuario (`domain/cerdo-miembro.ts`)
+
 - **Su vida de cerdo** (real): lechón que mamaría hasta las 9–17 semanas (en las granjas lo destetan a las 3–4),
   joven (maduro a los 5–8 meses), adulto, mayor desde los 10 años; vive unos 15 años (15–20). **En una granja lo habrían
   matado a los ~6 meses** con ~110 kg: aquí vive su vida entera; la etiqueta de su etapa adulta lo dice (D67: «merecen

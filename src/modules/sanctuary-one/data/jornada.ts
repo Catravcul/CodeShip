@@ -184,3 +184,32 @@ export function wayBetween(L: S1Layout, a: Place, b: Place): Waypoint[] {
 
 /** How far out from the trunk's axis she walks round a crown's pillow ring (its middle). */
 const RING_WALK_M = (CROWN.walk + CROWN.arena) / 2;
+
+/**
+ * D81: the places of the masters of sanctuary 1 (data/maestros.ts): their work floor and training floor, the restaurant
+ * for meals as everyone, and their meadow on the land island (`prado`) to sleep and spend their free time there in their
+ * animal form (the scene turns them into it on arrival).
+ */
+export function maestroPlaces(L: S1Layout, ms: readonly { readonly trabajo: string; readonly entreno: string }[], prado: (i: number) => { x: number; z: number; yaw: number }): Record<Activity, Place>[] {
+  const byFurnish = new Map(L.areas.filter((a) => a.furnish).map((a) => [a.furnish!, a]));
+  const things = new Map<string, Instance[]>();
+  for (const i of L.instances) if (!FLOORISH.test(i.model) && model(i.model).shape !== "figura" && !i.wander) things.set(i.area, [...(things.get(i.area) ?? []), i]);
+  const at = (furnish: string, n: number): Place => {
+    const a = byFurnish.get(furnish)!;
+    return spotAt(things.get(a.id) ?? [], n, a, "stand");
+  };
+  const land = L.areas.filter((a) => a.id.startsWith("tierra:"));
+  return ms.map((m, i) => {
+    const p = prado(i);
+    const area = land.reduce((b, a) => (Math.hypot(a.x - p.x, a.z - p.z) < Math.hypot(b.x - p.x, b.z - p.z) ? a : b), land[0]!);
+    const out: Place = { area: area.id, x: p.x, y: 0, z: p.z, yaw: p.yaw, pose: "stand" };
+    return {
+      dormir: out,
+      libre: out,
+      desayuno: at("restaurante", 2000 + i * 3),
+      comida: at("restaurante", 2000 + i * 3),
+      entrenamiento: at(m.entreno, 500 + i * 5),
+      tareas: at(m.trabajo, 300 + i * 7),
+    };
+  });
+}

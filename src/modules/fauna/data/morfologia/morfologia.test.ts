@@ -1,3 +1,4 @@
+import { EXPLOTADOS } from "./explotados";
 import { describe, expect, it } from "vitest";
 import { MORFOLOGIAS, PENDIENTES, morfologia } from "./index";
 import { pose, gestoDe } from "./gestos";
@@ -38,7 +39,8 @@ describe("la librería de morfología", () => {
     // tamaño (pulpo.test.ts, anaconda.test.ts).
     // El malamute (T38) tampoco: en el catálogo está su cachorro (`cachorro-malamute`), no el adulto. Ni el cerdo gigante
     // y sus gallinas (T63), que dibuja s1-cerdo.ts a su tamaño (domain/cerdo.ts).
-    const fuera = ["pulpo", "anaconda", "malamute", "cerdo", "gallina"];
+    // Ni los maestros del 1 (D81, explotados.ts), que dibuja s1-maestros.ts a su tamaño gigante (data/maestros.ts).
+    const fuera = ["pulpo", "anaconda", "malamute", "cerdo", "gallina", ...EXPLOTADOS.map((m) => m.id)];
     const s1 = MORFOLOGIAS.filter((m) => m.santuario === 1 && !fuera.includes(m.id));
     expect(s1.length).toBeGreaterThanOrEqual(4);
     for (const m of s1) expect(m.largo.valor, m.id).toBeCloseTo(Math.max(model(m.id).size.z, model(m.id).size.y), 3);

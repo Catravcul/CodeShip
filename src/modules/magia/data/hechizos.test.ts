@@ -147,9 +147,11 @@ describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
 
 describe("T56 (D53): el mínimo de hechizos: los que compartían base, fundidos en uno con su selector", () => {
   it("de 30 a 10: Rastrear (10 opciones), Impulso (6), Cuidar (4) y Elemental (4); los 24 de antes, opciones con su id de antes", () => {
-    expect(RASTREAR.opciones).toHaveLength(10);
-    expect(IMPULSO.opciones).toHaveLength(6);
-    expect(CUIDAR.opciones).toHaveLength(4);
+    // D81: más las de los 14 maestros del santuario 1 (4 en Rastrear, 5 en Impulso, 5 en Cuidar), sin id de antes.
+    expect(RASTREAR.opciones).toHaveLength(10 + 4);
+    expect(IMPULSO.opciones).toHaveLength(6 + 5);
+    expect(CUIDAR.opciones).toHaveLength(4 + 5);
+    expect([...RASTREAR.opciones!, ...IMPULSO.opciones!, ...CUIDAR.opciones!].filter((o) => !o.antes)).toHaveLength(14);
     expect(ELEMENTAL.opciones).toHaveLength(4);
     expect(Object.keys(FUNDIDOS)).toHaveLength(24);
     expect(HECHIZOS.length + Object.keys(FUNDIDOS).length - 4).toBe(30);
@@ -178,6 +180,7 @@ describe("T56 (D53): el mínimo de hechizos: los que compartían base, fundidos 
     expect(viejos).toHaveLength(30);
     const g = Grimorio.restore({ conocidos: viejos }, HECHIZOS);
     expect(g.conocidos).toEqual([...HECHIZOS]);
-    for (const h of HECHIZOS) expect(g.opcionesConocidas(h.id), h.id).toEqual(h.opciones ?? []);
+    // Las de antes; las nuevas de los maestros del 1 (D81) no estaban.
+    for (const h of HECHIZOS) expect(g.opcionesConocidas(h.id), h.id).toEqual((h.opciones ?? []).filter((o) => o.antes));
   });
 });

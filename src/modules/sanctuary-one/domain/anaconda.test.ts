@@ -120,7 +120,7 @@ describe("el globo, de uno en uno (T40, D28: «la regla es que no están al mism
     expect(usoGlobo(12, [lejos])).toBe("globo");
     expect(usoGlobo(12, [deGuardia])).toBe("globo");
     expect(usoGlobo(12, [], true)).toBe("nadar");
-    expect(tramoAnaconda(12, [], true).label).toMatch(/huevo/);
+    expect(tramoAnaconda(12, [], true).label).toMatch(/bolsa|embrión/);
     expect(usoGlobo(6.1, [{ aDormir: false, dentro: true, distancia: 0 }])).toBe("nadar");
   });
 

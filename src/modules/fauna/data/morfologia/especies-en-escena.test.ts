@@ -11,6 +11,7 @@ import { ENCARGADOS } from "@modules/aerial-sanctuary/data/encargados";
 import { MODELS } from "@modules/sanctuary-one/data/catalog";
 import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
 import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
+import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
 
 /**
  * EL CATÁLOGO PROPIO OBLIGATORIO (T38; Berón 2026-12-09, D22: «la anaconda y cada animal que se vaya a agregar debe
@@ -46,6 +47,8 @@ function especiesEnEscena(): Map<string, string> {
   for (const id of Object.values(SPECIES_MODEL)) add(id, "santuario 1, fauna (y los icebergs)");
   for (const id of COLOSALES_S1) add(id, "santuario 1, el globo, el mar y el robledal");
   for (const p of PODEROSOS) add(p.morf, `santuario 1, poderoso: ${p.id}`);
+  // D81: los maestros del 1 (los animales explotados, data/maestros.ts).
+  for (const m of MAESTROS_S1) add(m.id, "santuario 1, maestro");
   for (const s of SPECIES.filter((x) => x.kind === "animal")) add(s.id, "santuario 3, la nave");
   for (const s of REAL_SPECIES.filter((x) => x.kind === "animal")) add(s.id, "santuario 3, fuera");
   for (const s of CARBON_SPECIES.filter((x) => x.kind === "animal")) add(s.id, "santuario 3, el Carbonífero");

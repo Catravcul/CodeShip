@@ -4,11 +4,13 @@
  * torturados diariamente y merecen justicia y visibilidad»). It takes the place of the octopus of the water globe (which
  * went to sanctuary 2, D66: domain/pulpo.ts stays, unhooked, for it); docs/design/cerdo-gigante.md.
  *
- * Its habitat, the land equivalent of the globe (ours, D67): **the oak wood of the pig** (data/bosque-cerdo.ts), a ring of
- * giant oaks on the land island round a nest of branches and grass, as real sows build before farrowing (Jensen 1986).
- * In the nest lies the amniotic sac where the embryo grows through its real stages (ficción: without a mother, as the
- * octopus egg hung alone in its globe); at birth the sac breaks, the piglet stands within minutes and walks out of the
- * nest: a new member of the sanctuary (cerdo-miembro.ts). The nest then stays empty an hour of real time, then a new sac.
+ * D80 (Berón 2026-12-11 08:10: «el cerdo reemplazaría al pulpo de modo que nacería en el globo de agua y se vería como pasa
+ * por sus fases prenatales»): the amniotic sac hangs in the WATER GLOBE's middle, where the octopus egg hung (data/globo.ts
+ * `GLOBE.huevo`), and the embryo grows there through its real stages (ficción: without a mother; the amniotic fluid and
+ * the globe's water, one). At birth the sac breaks, the piglet swims down the globe's nozzle to the sea and swims ashore
+ * to **its oak wood** (data/bosque-cerdo.ts), where it lives and sleeps in the nest of branches and grass that real sows
+ * build (Jensen 1986): a new member of the sanctuary (cerdo-miembro.ts). The globe then has no sac for an hour of real
+ * time, then a new one.
  *
  * Pure: what happens at a moment `k` (0 conceived … 1 born … LIFE.gone out of the nest). Its body is ONE model all along,
  * the morphology library's pig (fauna/data/morfologia/cerdo.ts), scaled to its length at that age.
@@ -40,12 +42,12 @@ export const STAGES: readonly CerdoStage[] = [
   { at: k(50), dia: 50, label: "Pezuñas, orejas y el disco del hocico; se mueve" },
   { at: k(75), dia: 75, label: "Las cerdas y la piel; crece deprisa (gana dos tercios de su peso en el último mes)" },
   { at: k(110), dia: 110, label: "A punto de nacer" },
-  { at: 1, dia: 114, label: "Parto: se rompe la bolsa y nace el lechón, que se pone en pie en minutos" },
-  { at: 1.03, dia: 114, label: "El lechón sale andando del nido a explorar" },
-  { at: 1.1, dia: 114, label: "El nido, vacío: la siguiente bolsa, dentro de una hora" },
+  { at: 1, dia: 114, label: "Parto: se rompe la bolsa en el agua del globo y nace el lechón" },
+  { at: 1.03, dia: 114, label: "El lechón baja nadando por la boquilla del globo al mar y va a su robledal" },
+  { at: 1.1, dia: 114, label: "El globo, sin bolsa: la siguiente, dentro de una hora" },
 ];
 
-/** After birth: out of the sac (k 1 → OUT), standing, walking out of the nest (→ GONE). */
+/** After birth: out of the sac (k 1 → OUT), swimming down the globe's nozzle into the sea (→ GONE). */
 export const LIFE = { out: 1.02, gone: 1.1 } as const;
 /** Real minutes the nest stays empty before the next one. */
 export const NEXT_MINUTES = 60;
@@ -95,7 +97,7 @@ export interface CerdoLook {
   readonly curl: number;
   /** The sac: 1 whole … 0 gone. */
   readonly saco: number;
-  /** Out of the nest: 0 in it … 1 at its edge, walking out. */
+  /** Out of the globe: 0 in the sac's place … 1 at the sea's surface under the nozzle, swimming. */
   readonly sale: number;
 }
 

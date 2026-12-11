@@ -7,6 +7,7 @@ import { CONDUCTAS_ANACONDA } from "./conductas-anaconda";
 import { CONDUCTAS_MALAMUTE } from "./conductas-malamute";
 import { CONDUCTAS_CERDO } from "./conductas-cerdo";
 import { CONDUCTAS_S2 } from "./conductas-s2";
+import { CONDUCTAS_EXPLOTADOS } from "./conductas-explotados";
 import type { Categoria, Conducta } from "./conductas";
 
 /**
@@ -17,7 +18,7 @@ import type { Categoria, Conducta } from "./conductas";
  * las del cerdo y las gallinas del santuario 1 (`conductas-cerdo.ts`); y (T64) las de
  * los del santuario 2: sus maestros y su fauna abisal (`conductas-s2.ts`).
  */
-export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES, ...CONDUCTAS_ANACONDA, ...CONDUCTAS_MALAMUTE, ...CONDUCTAS_CERDO, ...CONDUCTAS_S2];
+export const CONDUCTAS: readonly Conducta[] = [...CONDUCTAS_S1, ...CONDUCTAS_INSECTOS, ...CONDUCTAS_S1_MAS, ...CONDUCTAS_S3_MAMIFEROS, ...CONDUCTAS_S3_AVES, ...CONDUCTAS_ANACONDA, ...CONDUCTAS_MALAMUTE, ...CONDUCTAS_CERDO, ...CONDUCTAS_S2, ...CONDUCTAS_EXPLOTADOS];
 
 const POR_ESPECIE = new Map<string, Conducta[]>();
 const add = (especie: string, c: Conducta) => {

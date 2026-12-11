@@ -119,8 +119,8 @@ export const JORNADA_ANACONDA: readonly TramoAnaconda[] = [
 ];
 /** When the octopus takes the globe she swims round instead. */
 export const NADA_POR_EL_PULPO: TramoAnaconda = { desde: 0, que: "nadar", label: "Ha dejado el globo al pulpo, que duerme en él: nada alrededor de los casquetes" };
-/** When an octopus egg is in the globe (or its newborn leaving it) she waits outside. */
-export const NADA_POR_EL_HUEVO: TramoAnaconda = { desde: 0, que: "nadar", label: "Hay un huevo de pulpo en el globo: espera fuera, nadando, a que nazca y salga la cría" };
+/** When a young one grows in the globe (since D80 the pig's sac; before, the octopus egg) or its newborn leaves it, she waits outside. */
+export const NADA_POR_EL_HUEVO: TramoAnaconda = { desde: 0, que: "nadar", label: "Hay una bolsa con un embrión de cerdo en el globo: espera fuera, nadando, a que nazca y salga el lechón" };
 
 /** Who is in the globe (or on their way in or out): her head, a sleeping octopus (or one coming to sleep), the egg. */
 export interface EnGlobo {

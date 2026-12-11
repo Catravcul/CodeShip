@@ -6,8 +6,9 @@ import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import { cerdoAt, RECIEN_NACIDO_M, SACO } from "@modules/sanctuary-one/domain/cerdo";
 import { dondeCerdo, largoM, tramoCerdo, type CerdoMiembro, type P2 } from "@modules/sanctuary-one/domain/cerdo-miembro";
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
-import { BARRO, CUNA, GALLINA_M, GALLINAS, NIDO, PUNTOS, ROBLES } from "@modules/sanctuary-one/data/bosque-cerdo";
+import { BARRO, GALLINA_M, GALLINAS, NIDO, PUNTOS, ROBLES } from "@modules/sanctuary-one/data/bosque-cerdo";
 import { onLand } from "@modules/sanctuary-one/data/site";
+import { GLOBE } from "@modules/sanctuary-one/data/globo";
 import { FiguraMorfologica } from "./morfologia";
 
 /**
@@ -118,10 +119,11 @@ export class CerdoVivos {
     this.g.add(barro);
     ROBLES.forEach((r, i) => this.g.add(roble(r, i)));
 
-    // The embryo in its sac, in the nest's middle.
-    this.saco = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), new THREE.MeshStandardMaterial({ color: 0xe8d8d0, transparent: true, opacity: 0.32, roughness: 0.2, depthWrite: false, side: THREE.DoubleSide }));
+    // D80: the embryo in its sac, hanging in the water globe's middle (where the octopus egg hung, GLOBE.huevo). A faint
+    // glow of its own, so its stages are seen in the globe's dark water from its edge.
+    this.saco = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), new THREE.MeshStandardMaterial({ color: 0xe8d8d0, emissive: 0x5a3a36, transparent: true, opacity: 0.32, roughness: 0.2, depthWrite: false, side: THREE.DoubleSide }));
     this.saco.scale.set(SACO.ancho / 2, SACO.ancho / 2.4, SACO.largo / 2);
-    this.saco.position.set(CUNA.x, 1.6 + SACO.ancho / 2.4, CUNA.z);
+    this.saco.position.set(GLOBE.huevo.x, GLOBE.huevo.y, GLOBE.huevo.z);
     this.blasto = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mat(0xf0c8c0, { transparent: true, opacity: 0.8 }));
     this.blasto.position.copy(this.saco.position);
     for (const k of Object.keys(CERDO.paleta)) this.piel[k] = this.embrion.materialPropio(k, { transparent: true });
@@ -164,8 +166,8 @@ export class CerdoVivos {
       if (!v) {
         const fig = new FiguraMorfologica(CERDO);
         this.g.add(fig.root);
-        // It takes over from the newborn where that one left the nest.
-        v = { fig, at: new THREE.Vector3(CUNA.x, 0, CUNA.z + NIDO.r * 0.4), yaw: 0, largo: RECIEN_NACIDO_M };
+        // It takes over from the newborn where that one reached the sea, under the globe's nozzle (D80), and swims ashore.
+        v = { fig, at: new THREE.Vector3(GLOBE.x, 0, GLOBE.z), yaw: 0, largo: RECIEN_NACIDO_M };
         this.vivos.set(p.n, v);
       }
       v.largo = largoM(p, ahora);
@@ -215,11 +217,13 @@ export class CerdoVivos {
       m.color.set(0xf4e4e0).lerp(new THREE.Color(CERDO.paleta[key] ?? 0xffffff), 1 - p.palido);
       m.opacity = 1 - p.palido * 0.35;
     }
-    // Curled in the sac, lying on its side; born, it stands and walks out of the nest.
-    // Born, it walks out of the nest the short way (away from the beds), towards +z.
-    const fuera = p.sale * NIDO.r * 0.4;
-    fig.root.position.set(CUNA.x, p.curl > 0.5 ? this.saco.position.y - largo * 0.25 : 1.6, CUNA.z + fuera);
-    fig.root.rotation.set(0, 0, p.curl > 0.5 ? Math.PI / 2 : 0);
+    // Curled in the sac, lying on its side; born (D80), it swims down the globe's nozzle, on its axis, to the sea's
+    // surface under it (its back out of the water), and from there ashore (update).
+    const mar = -largo * 0.32;
+    const y = p.curl > 0.5 ? this.saco.position.y - largo * 0.25 : this.saco.position.y + (mar - this.saco.position.y) * p.sale;
+    fig.root.position.set(GLOBE.huevo.x, y, GLOBE.huevo.z);
+    // Head down while it dives along the nozzle, level again at the surface.
+    fig.root.rotation.set(p.curl > 0.5 ? 0 : (Math.PI / 2.4) * Math.sin(Math.PI * Math.min(1, p.sale * 1.1)), 0, p.curl > 0.5 ? Math.PI / 2 : 0);
     const a: Accion | GestoId = p.curl > 0.5 ? "dormir" : p.sale > 0 ? "andar" : "alerta";
     fig.aplicar(poseAccion(CERDO, a, t));
     if (p.curl > 0.5) {

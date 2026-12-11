@@ -2,7 +2,8 @@ import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { BIOME_ISLAND } from "@modules/aerial-sanctuary/data/bioma-island";
 import { BiomeLife, biomeGeo } from "@modules/aerial-sanctuary/application/biome-life";
-import { REAL_BIOME } from "@modules/aerial-sanctuary/data/bioma-real";
+import { realBiome } from "@modules/aerial-sanctuary/data/bioma-real";
+import { settings } from "./ui/settings-store";
 import { census, count, mass, dateLabel, monthOfDay, type CensusRow } from "@modules/aerial-sanctuary/domain/bioma";
 import type { BiomeDef, SwarmSpec } from "@modules/aerial-sanctuary/data/bioma";
 import { CROWDS } from "@modules/aerial-sanctuary/data/bioma-crowd";
@@ -40,7 +41,7 @@ type OpenChallenge = (chore: Chore, beat: (index: number, part: number) => void,
  * its card shows only through the orange button when she stands at the board (reglas.md §5.8), like any machine's.
  */
 export class S3Biome {
-  /** The mountain's real fauna outside, at real size (data/bioma-real.ts), drawn with the mountain and its flora. */
+  /** The mountain's real fauna outside, twice its real size (D87; data/bioma-real.ts), drawn with the mountain and its flora. */
   readonly real: BiomeLife;
   readonly view: BiomeScene;
   /** Game days added by the test hook (`skip`) to the board clock. */
@@ -86,8 +87,10 @@ export class S3Biome {
   /** `scene`: the islands' root; `hall`: the hall's inside the mountain (aerial-sanctuary.ts draws one at a time). */
   constructor(scene: THREE.Object3D, ui: HTMLElement, private readonly L: S3Layout, hall: THREE.Object3D = scene) {
     // Outside, the mountain's real fauna and flora (Berón 2026-11-28: «volver a dejar sobre la montaña su flora y fauna real»).
-    this.real = new BiomeLife(biomeGeo(L.k), 5, REAL_BIOME);
-    this.view = new BiomeScene(L.k, REAL_BIOME);
+    // D87: under the rule of animals per person (the setting «Animales por persona», as in sanctuary 1) and drawn ×2.
+    const real = realBiome(Number(settings.value.animalsPerPerson));
+    this.real = new BiomeLife(biomeGeo(L.k), 5, real);
+    this.view = new BiomeScene(L.k, real);
     scene.add(this.view.root);
     // The bee's comb: built into the hollow with the campus (data/montana.ts); read here from its area.
     // D64: the bee's (her cloud's) only in sanctuary 3.

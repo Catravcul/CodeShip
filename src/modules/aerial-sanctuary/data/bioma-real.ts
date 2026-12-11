@@ -1,5 +1,6 @@
-import type { BiomeDef, BiomeSpec, RemainsSpec } from "./bioma";
-import { CLIMATE } from "./bioma";
+import { allocate, type PopulationTable, type Trophic } from "@modules/fauna/domain/population";
+import type { AnimalSpec, BiomeDef, BiomeSpec, RemainsSpec } from "./bioma";
+import { CLIMATE, s3People } from "./bioma";
 
 /**
  * THE MOUNTAIN'S REAL FAUNA, BACK OUTSIDE (Berón 2026-11-28: «todos los insectos gigantes estarían dentro de la montaña
@@ -314,13 +315,61 @@ export const REAL_REMAINS: readonly RemainsSpec[] = [
  * The climate of the valley floor: Gilgit (1 500 m, 35,9°N), mean of the daily maximum and minimum of each month
  * (Wikipedia, Gilgit: Pakistan Meteorological Department); higher up, the standard lapse rate (domain/mountain.ts).
 
-/** The mountain's real biome outside (drawn at real size: no ×400). Day 0 is 20 November (Berón's day). */
-export const REAL_BIOME: BiomeDef = {
-  id: "montana-real",
-  name: "Karakórum (Hunza–Nagar): fauna real",
-  species: REAL_SPECIES,
-  remains: REAL_REMAINS,
-  climate: CLIMATE,
-  startDayOfYear: 323,
-  elsewhere: "a otra parte de la cordillera",
+/**
+ * D87 (Berón 2026-12-11: «el duplicado de tamaño en la flora y fauna también es una regla que se aplica a todos los
+ * sanctuarys»): OUTSIDE (the Isla de las alturas: its real fauna and its drawn flora; not the maestros of the hall, nor
+ * the floors in the clouds), every animal and every plant twice its real size, as sanctuary 1's `fuera` (T70, D82,
+ * sanctuary-one/data/overrides.ts) with its same cap: no animal drawn longer than 20 m. The biology stays real (masses,
+ * rations, days); only the drawing, and the distances it brings, grow. docs/design/reglas.md §6.
+ */
+export const FUERA_S3 = { animales: 2, animalMaxM: 20, flora: 2 } as const;
+
+const ANIMALS_REAL = REAL_SPECIES.filter((s): s is AnimalSpec => s.kind === "animal");
+/** The largest real body outside (m: wingspan, length or height, whichever is largest). */
+const LARGEST_REAL_M = Math.max(...ANIMALS_REAL.map((s) => Math.max(s.size.x, s.size.y, s.size.z)));
+/** The draw scale outside: ×2, unless the largest would pass the cap (then as much as fits under it). */
+export const REAL_DRAW_SCALE = Math.min(FUERA_S3.animales, FUERA_S3.animalMaxM / LARGEST_REAL_M);
+
+/**
+ * THE RULE OF ANIMALS PER PERSON OUTSIDE (D87: «la regla de animales por persona», for every sanctuary; the same as
+ * sanctuary 1's, Cold Sanctuary's PopulationPlan, fauna/domain/population.ts `allocate`): K animals per person of
+ * sanctuary 3 (the setting «Animales por persona», 5 by default, shared with sanctuary 1), shared out 70 / 22 / 8 % by
+ * trophic level and inside a level by each species' weight; two of each at least. The weights are the herds and flocks
+ * the island had (each species' start, a visitor's flock), so the proportions of the food chain stay; each keeps its
+ * headroom (cap ÷ start) to grow.
+ */
+export const ANIMALS_PER_PERSON_S3 = 5;
+const levelOf = (t: number): Trophic => (t >= 4 ? "apice" : t === 3 ? "meso" : "presa");
+export const REAL_POPULATION: PopulationTable = {
+  perHuman: Object.fromEntries(ANIMALS_REAL.map((s) => [s.id, s.visitor ? s.visitor.count : s.start])),
+  level: Object.fromEntries(ANIMALS_REAL.map((s) => [s.id, levelOf(s.trophic)])),
 };
+
+/** How many of each animal live outside for `k` per person: species → individuals (the visitors: their flock). */
+export function realPlan(k: number = ANIMALS_PER_PERSON_S3, people = s3People()): Map<string, number> {
+  return allocate(Math.max(0, k * people), ANIMALS_REAL.map((s) => s.id), REAL_POPULATION).counts;
+}
+
+/** The mountain's real biome outside for `k` animals per person, drawn ×2 (D87). Day 0 is 20 November (Berón's day). */
+export function realBiome(k: number = ANIMALS_PER_PERSON_S3): BiomeDef {
+  const n = realPlan(k);
+  const species = REAL_SPECIES.map((s): BiomeSpec => {
+    if (s.kind !== "animal") return s;
+    const c = n.get(s.id) ?? 0;
+    if (s.visitor) return { ...s, cap: Math.max(c, Math.round((c * s.cap) / s.visitor.count)), visitor: { ...s.visitor, count: c } };
+    return { ...s, start: c, cap: Math.max(c, Math.round((c * s.cap) / Math.max(1, s.start))) };
+  });
+  return {
+    id: `montana-real-${k}`,
+    name: "Karakórum (Hunza–Nagar): fauna real",
+    species,
+    remains: REAL_REMAINS,
+    climate: CLIMATE,
+    startDayOfYear: 323,
+    elsewhere: "a otra parte de la cordillera",
+    drawScale: REAL_DRAW_SCALE,
+  };
+}
+
+/** The real biome at the default 5 per person. */
+export const REAL_BIOME: BiomeDef = realBiome();

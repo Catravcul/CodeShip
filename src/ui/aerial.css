@@ -15,9 +15,7 @@ body.in-tasks .cab-where, body.in-areas .cab-where, body.in-settings .cab-where 
 .s3-ui .cab-toast { top: 42vh; }
 .journey-bar.s3-bar { width: calc(100vw - 244px); min-width: 140px; max-width: 300px; }
 body.in-island-nav .cab-toast, body.in-tasks .cab-toast, body.in-areas .cab-toast { display: none; }
-/* A post's challenge (s3-iniciacion-1): what the step on screen is doing, over the scene and above the sheet. */
-.s3-caption { position: fixed; top: calc(44px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); z-index: 11; max-width: min(92vw, 520px); box-sizing: border-box; padding: 6px 12px; border-radius: 10px; background: #05141cdd; border: 1px solid #58d6ff66; color: #d8f6ff; font-size: 13px; text-align: center; pointer-events: none; }
-.s3-caption.hidden { display: none; }
+/* A post's challenge (s3-iniciacion-1): what the step on screen is doing: T71 (D84), a corner line (`.hud-aviso`). */
 .cab-machine .cm-who { margin: 0; font-size: 12px; color: #d8f6ff; }
 .cab-machine .cm-who .cm-ok { color: #37e07a; }
 body.in-duel .vstick.s3-move, body.in-duel .cab-machine, body.in-duel .s3-bar { display: none !important; }
@@ -37,11 +35,8 @@ body.has-rcs-pad .vstick.s3-move { display: none !important; }
 /* Every census row wraps inside a 390 px phone (long numbers and names never push it wider). */
 .s3-censo .cz-list li > *, .s3-censo .cz-events li { overflow-wrap: anywhere; min-width: 0; }
 .s3-censo .cz-seen { color: #ffe3a8; }
-/* The bee of the pupa: its stage now, under the place tag (s3-biome.ts, docs/design/pupa-abeja.md). */
-.s3-pupa-etapa { position: fixed; top: calc(46px + env(safe-area-inset-top)); left: 12px; max-width: min(calc(100vw - 84px), 420px); box-sizing: border-box; padding: 5px 10px; border-radius: 10px; background: #05141cc4; color: #fff3c8; font-size: 12px; pointer-events: none; z-index: 5; }
-.s3-pupa-etapa.hidden { display: none; }
-body.in-tasks .s3-pupa-etapa, body.in-areas .s3-pupa-etapa, body.in-settings .s3-pupa-etapa, body.panel-on:has(.s3-abeja-card:not(.hidden)) .s3-pupa-etapa { display: none; }
-.s3-pupa-etapa.s3-maestro { top: 38vh; background: #1c1405c4; color: #e8f4ff; }
+/* The bee of the pupa's stage and the maestro near her: corner lines (`.hud-aviso`, T74 and T71), hidden while her card is open. */
+body.panel-on:has(.s3-abeja-card:not(.hidden)) .s3-pupa-etapa { display: none !important; }
 /* T44 (D34): la tarjeta de la abeja hechicera, con su grimorio (dos columnas: icono y nombre; lo que hace, al tocarlo). */
 .s3-abeja-card .ab-h { margin: 2px 0 0; font-size: 12px; color: #9fe3ff; }
 .s3-abeja-card .ab-grimorio { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }

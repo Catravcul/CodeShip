@@ -14,6 +14,15 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   de la nieve marina; 36 animales por la regla de animales por persona (12 residentes × 3). Maestros y fauna al doble
   (hasta 60 m). [santuario2.md](docs/design/santuario2.md), [maestros-s2.md](docs/design/maestros-s2.md)
 
+- **Las tres reglas de todo santuario y el 3 al doble (T73, D87)**: [reglas.md](docs/design/reglas.md) §6 fija para todos
+  los santuarios su cadena alimenticia propia, la regla de animales por persona y la flora y la fauna de fuera al doble
+  (tope de 20 m), con una prueba `reglas-santuario` por santuario (la del 2, preparada con `it.todo` para T72). En el 3,
+  la fauna y la flora de la Isla de las alturas van ×2 (íbices de 2,6 m, pinos de ~28 m) y su fauna pasa a 5 por persona
+  (`realPlan`); los maestros insectos siguen ×400 ([bioma-s3.md](docs/design/bioma-s3.md)).
+- **El cerdo, a la escala de la anaconda (T71, D85, D93)**: su bolsa (326 m) cuelga en el globo; nace de 217 m y crece
+  hasta 1,2 km, nadando en el mar alrededor del santuario. Como los maestros toma forma humana (cabeza de cerdo) para
+  dormir en la residencia, comer en el restaurante y aprender; nace con Respirar bajo el agua, Cambio de forma y Talla.
+  Fuera el nido y los robles; las gallinas siguen en la tundra. [cerdo-gigante.md](docs/design/cerdo-gigante.md)
 - **Diálogos en las cinemáticas, Tareas en el mando y el grimorio todo en casilleros (T74, D88–D92)**: en las
   cinemáticas de cámara, abajo, la cara en 3D de quien habla (boca, parpadeo, expresiones) y sus palabras; la Magnate
   narra. La cámara ya no pelea con la de la escena (no tambalea y sigue a la abeja). «+» es Tareas: Misiones o Jornada
@@ -21,6 +30,9 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   los catálogos y «Volver» ocupan los casilleros. Lo que dicen los maestros del 2 y el 3 (D84), en la esquina sin fondo. [cinematicas.md](docs/design/cinematicas.md),
   [menu-arbol.md](docs/design/menu-arbol.md)
 
+- **El paso de un reto, también en la esquina sin fondo (T71, D84)**: era la última tarjeta con fondo de los santuarios
+  (arriba en el centro); ahora es una línea más de los mensajes, como lo que dicen los maestros y la etapa de la pupa,
+  y una prueba impide volver a ponerles fondo. [hud.md](docs/design/hud.md)
 - **La anaconda vuelve a su tamaño (T71, D85)**: se deshace la escala común ×60 (Berón solo quería encogerla si el
   cerdo no cabía en el globo, y su bolsa sí cabe). Falta decidir dónde vive el cerdo a esa escala.
 - **El sistema solar gigante en el centro, los murales como estatuas y los pisos dentro del Sol (T68, D77–D79)**: el

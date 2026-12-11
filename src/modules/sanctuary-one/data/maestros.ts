@@ -193,8 +193,8 @@ export function giganteM(id: string): number {
 }
 
 /**
- * Dónde duerme y pasa su tiempo libre, en su forma de animal: la isla de tierra (sus lóbulos, menos la tundra del
- * robledal del cerdo), dos por lóbulo, a un lado y otro de su centro (nuestro).
+ * Dónde duerme y pasa su tiempo libre, en su forma de animal: la isla de tierra (sus lóbulos, menos la tundra de las
+ * gallinas), dos por lóbulo, a un lado y otro de su centro (nuestro).
  */
 const PRADOS = ["Isla:Valle", "Isla:Bahia", "Isla:Istmo", "Isla:Cabo", "Isla:Poniente", "Isla:Meseta", "Isla:Lomas"];
 export function pradoDe(i: number): { x: number; z: number; yaw: number } {

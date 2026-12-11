@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { AnimalSpec, BiomeDef } from "@modules/aerial-sanctuary/data/bioma";
 import { BIOME_ISLAND, BIOME_ZONES, HUT_Y, MOUNTAIN, hutPoint } from "@modules/aerial-sanctuary/data/bioma-island";
+import { FUERA_S3 } from "@modules/aerial-sanctuary/data/bioma-real";
 import { CONOS_TOBA, zonaGalapagos, type ZonaGalapagos } from "@modules/aerial-sanctuary/data/isla-galapagos";
 import { altitudeOf, fbm, gorgeAt, heightAt, keptClear, slopeAt } from "@modules/aerial-sanctuary/domain/mountain";
 import { hash01 } from "@modules/fauna/domain/roam";
@@ -32,6 +33,8 @@ const CHUNKS = 4;
 export const PLANT_BUDGET = { pino: 900, abedul: 160, enebro: 420, artemisa: 700, espino: 140, roca: 900, pradera: 1400, cojines: 500, amapola: 120, saussurea: 140, piedras: 1800 } as const;
 /** Near-camera plants (sedges, cushions, flowers) are scattered this far (m), and again when she moved this far. */
 const NEAR_PLANTS_M = 70;
+/** D87: the living flora outside, twice its size (as sanctuary 1's, T70); the stones and the rocks are not flora. */
+const F = FUERA_S3.flora;
 const NEAR_MOVE_M = 8;
 /** The grid offsets within `r` cells, nearest first (cached by radius). */
 const RINGS = new Map<number, readonly (readonly [number, number])[]>();
@@ -360,19 +363,20 @@ export class BiomeScene {
     const trunk = BiomeScene.paintGeo(new THREE.CylinderGeometry(0.18, 0.3, 4, 5).translate(0, 2, 0), 0x4a3828);
     const tiers = [0, 1, 2, 3].map((k) => BiomeScene.paintGeo(new THREE.ConeGeometry(2.6 - k * 0.55, 4.2 - k * 0.5, 7).translate(0, 4 + k * 3, 0), k % 2 ? 0x2f4a2e : 0x2a4429));
     const pine = mergeGeometries([trunk, ...tiers]);
-    // Not on the trails nor the hut's flat (a blue pine is 30–50 m in Rakaposhi's forest; drawn ~14 m).
-    const clear = (lx: number, lz: number) => this.trailDist(lx, lz) > 6 && Math.hypot(lx + 150, lz + 470) > 60;
+    // Not on the trails nor the hut's flat (a blue pine is 30–50 m in Rakaposhi's forest; drawn ~14 m, ×2 since D87:
+    // ~28 m, so it keeps twice as far from the trails).
+    const clear = (lx: number, lz: number) => this.trailDist(lx, lz) > 6 * F && Math.hypot(lx + 150, lz + 470) > 60;
     const pines = this.sample(11, 11, PLANT_BUDGET.pino, (alt, slope, lx, lz) => alt > 2850 && alt < 3600 && slope < 0.95 && clear(lx, lz) && hash01(Math.round(lx * 3), Math.round(lz * 3)) < 0.8 + (lz < 0 ? 0 : -0.3));
     this.addKind("pino", pines, pine, mat(0xffffff, { vertexColors: true, flatShading: true }), (p, f, m) => {
       q.setFromAxisAngle(up, p.r);
-      const s = p.s * (0.85 + 0.15 * Math.min(1, f));
+      const s = F * p.s * (0.85 + 0.15 * Math.min(1, f));
       m.compose(v.set(p.x, p.y - 0.3, p.z), q, sc.set(s, s * (1 + 0.3 * hash01(Math.round(p.x), 7)), s));
     });
     const birch = mergeGeometries([BiomeScene.paintGeo(new THREE.CylinderGeometry(0.1, 0.16, 5, 5).translate(0, 2.5, 0), 0xe6e0d4), BiomeScene.paintGeo(new THREE.IcosahedronGeometry(1.8, 0).scale(1, 1.3, 1).translate(0, 5.4, 0), 0xffffff)]);
     const birches = this.sample(17, 12, PLANT_BUDGET.abedul, (alt, slope, lx, lz) => alt > 3450 && alt < 3950 && slope < 0.9 && clear(lx, lz));
     this.addKind("abedul", birches, birch, mat(0x8fae5a, { vertexColors: true, flatShading: true }), (p, f, m) => {
       q.setFromAxisAngle(up, p.r);
-      m.compose(v.set(p.x, p.y - 0.2, p.z), q, sc.setScalar(p.s * (0.8 + 0.2 * Math.min(1, f))));
+      m.compose(v.set(p.x, p.y - 0.2, p.z), q, sc.setScalar(F * p.s * (0.8 + 0.2 * Math.min(1, f))));
     });
   }
 
@@ -382,16 +386,16 @@ export class BiomeScene {
     const v = new THREE.Vector3();
     const sc = new THREE.Vector3();
     const up = new THREE.Vector3(0, 1, 0);
-    const clear = (lx: number, lz: number) => this.trailDist(lx, lz) > 3 && Math.hypot(lx + 150, lz + 470) > 50;
+    const clear = (lx: number, lz: number) => this.trailDist(lx, lz) > 3 * F && Math.hypot(lx + 150, lz + 470) > 50;
     const juniper = new THREE.DodecahedronGeometry(1, 0).scale(1.4, 0.8, 1.2).translate(0, 0.5, 0);
     this.addKind("enebro", this.sample(9, 21, PLANT_BUDGET.enebro, (alt, slope, lx, lz) => alt > 3300 && alt < 4250 && slope < 1 && clear(lx, lz)), juniper, mat(0x3c5a3a, { flatShading: true }), (p, f, m) => {
       q.setFromAxisAngle(up, p.r);
-      m.compose(v.set(p.x, p.y - 0.15, p.z), q, sc.setScalar(p.s * (0.6 + 0.4 * Math.min(1.2, f))));
+      m.compose(v.set(p.x, p.y - 0.15, p.z), q, sc.setScalar(F * p.s * (0.6 + 0.4 * Math.min(1.2, f))));
     });
     const bush = new THREE.SphereGeometry(0.5, 6, 4, 0, Math.PI * 2, 0, Math.PI / 2);
     this.addKind("artemisa", this.sample(7, 22, PLANT_BUDGET.artemisa, (alt, slope, lx, lz) => alt < 2850 && slope < 0.8 && clear(lx, lz)), bush, mat(0x9aa08a, { flatShading: true }), (p, f, m) => {
       q.setFromAxisAngle(up, p.r);
-      const s = p.s * (0.5 + 0.5 * Math.min(1.2, f));
+      const s = F * p.s * (0.5 + 0.5 * Math.min(1.2, f));
       m.compose(v.set(p.x, p.y - 0.05, p.z), q, sc.set(s * 1.3, s * 0.9, s * 1.1));
     });
     // Sea buckthorn: a silvery bush with orange berries, in the river's gravel (Hippophae).
@@ -402,7 +406,7 @@ export class BiomeScene {
     });
     this.addKind("espino", river, buck, mat(0x9aa898, { vertexColors: true, flatShading: true }), (p, f, m) => {
       q.setFromAxisAngle(up, p.r);
-      m.compose(v.set(p.x, p.y, p.z), q, sc.setScalar(p.s * (0.7 + 0.3 * Math.min(1, f))));
+      m.compose(v.set(p.x, p.y, p.z), q, sc.setScalar(F * p.s * (0.7 + 0.3 * Math.min(1, f))));
     });
   }
 
@@ -416,10 +420,10 @@ export class BiomeScene {
     const kinds: [string, THREE.BufferGeometry, THREE.Material, number, (alt: number, slope: number, lx: number, lz: number) => boolean, number, number][] = [
       // The scree: loose stones over the cones below the cliffs and the subnival slopes.
       ["piedras", stone, mat(0x8f887e, { flatShading: true }), PLANT_BUDGET.piedras, (alt, slope, lx, lz) => (alt > 4600 && slope > 0.35) || inScree(lx, lz) > 0, 1.1, 1],
-      ["pradera", tuft, mat(0x8aa64e, { side: THREE.DoubleSide }), PLANT_BUDGET.pradera, (alt, slope) => alt > 3700 && alt < 4700 && slope < 0.75, 1.6, 1],
-      ["cojines", cushion, mat(0x5f8a3e, { flatShading: true }), PLANT_BUDGET.cojines, (alt, slope) => alt > 3900 && alt < 5000 && slope < 0.8, 2.6, 1],
-      ["amapola", poppy, mat(0xffffff, { vertexColors: true, flatShading: true }), PLANT_BUDGET.amapola, (alt, slope, lx, lz) => alt > 4250 && alt < 4800 && slope < 0.9 && Math.hypot(lx - 190, lz + 84) < 70, 3.2, 1],
-      ["saussurea", saussurea, mat(0xffffff, { vertexColors: true }), PLANT_BUDGET.saussurea, (alt, slope) => alt > 4700 && alt < 5250 && slope < 0.9, 3.5, 1],
+      ["pradera", tuft, mat(0x8aa64e, { side: THREE.DoubleSide }), PLANT_BUDGET.pradera, (alt, slope) => alt > 3700 && alt < 4700 && slope < 0.75, 1.6, F],
+      ["cojines", cushion, mat(0x5f8a3e, { flatShading: true }), PLANT_BUDGET.cojines, (alt, slope) => alt > 3900 && alt < 5000 && slope < 0.8, 2.6, F],
+      ["amapola", poppy, mat(0xffffff, { vertexColors: true, flatShading: true }), PLANT_BUDGET.amapola, (alt, slope, lx, lz) => alt > 4250 && alt < 4800 && slope < 0.9 && Math.hypot(lx - 190, lz + 84) < 70, 3.2, F],
+      ["saussurea", saussurea, mat(0xffffff, { vertexColors: true }), PLANT_BUDGET.saussurea, (alt, slope) => alt > 4700 && alt < 5250 && slope < 0.9, 3.5, F],
     ];
     for (const [id, geo, m, cap, ok, spacing, size] of kinds) {
       const mesh = new THREE.InstancedMesh(geo, m, cap);
@@ -485,8 +489,8 @@ export class BiomeScene {
         shape === "insecto"
           ? { id: s.nymph ? `${s.id}-ninfa` : `larva-${s.id}`, shape, size: big(s.size), color: s.color, category: "animal", group: "bioma" }
           : shape === "cuadrupedo"
-            ? { id: s.id, shape, size: s.size, color: s.color, category: "animal", group: "bioma" }
-            : { id: "polluelo-pinguino", shape: "pinguino", size: { x: s.size.z * 0.6, y: s.size.z * 0.9, z: s.size.z * 0.6 }, color: 0x8a8070, category: "animal", group: "bioma" };
+            ? { id: s.id, shape, size: big(s.size), color: s.color, category: "animal", group: "bioma" }
+            : { id: "polluelo-pinguino", shape: "pinguino", size: big({ x: s.size.z * 0.6, y: s.size.z * 0.9, z: s.size.z * 0.6 }), color: 0x8a8070, category: "animal", group: "bioma" };
       const extra = NEAR_CAP[s.id] ?? { adult: 0, young: 0 };
       const n = Math.ceil(s.cap * 1.6) + s.young * 3 + extra.adult;
       // The wild goats' males (bigger by their `male`) carry the big horns; the females and the kids, the short ones.

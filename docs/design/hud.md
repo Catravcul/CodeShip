@@ -57,8 +57,15 @@ veces por segundo). **T66 (D71)**: la barra se fue a la esquina: la línea **«M
 acelera»** bajo Fuerza física (naranja por debajo del 30 %), donde hay grimorio. **D70**: bajo ella, los **mensajes**
 (el aviso de cada escena, `.cab-toast`/`.toast`, y los de misión, `.ml-toast`) como letras sin fondo; la flecha de la
 misión baja si la esquina crece (`--hud-corner-bottom`). Fuera de la esquina (cabinas, EVA) los avisos tampoco tienen
-fondo. Los eventos únicos son cinemáticas: [cinematicas.md](cinematicas.md). El sistema y el aviso cuando falta:
+fondo. **D84 (T74, T71)**: los avisos propios de cada escena de los santuarios (lo que dice el maestro cercano del 2 y el
+3, la etapa de la pupa, el paso de un reto en curso) llevan `.hud-aviso` y la esquina los adopta como líneas sin fondo;
+si aún no hay esquina, también son letras sin fondo arriba a la izquierda. Nunca una tarjeta: lo vigila
+`tools/mensajes-esquina.test.mjs` (todo `role="status"` de las escenas del 1, 2 y 3 es `.cab-toast` o `.hud-aviso`, y
+ninguna regla de CSS les pone fondo, borde ni sombra). Los eventos únicos son cinemáticas: [cinematicas.md](cinematicas.md). El sistema y el aviso cuando falta:
 [grimorio.md](grimorio.md) §La energía mágica.
+
+![Junto al pulpo en la nave de agua (santuario 2, iPhone 13): lo que dice, una línea más de la esquina, sin fondo](../screenshots/s2t71-maestro-esquina.png)
+![Junto a la mosca de la fruta en el campus sobre las nubes (santuario 3): igual](../screenshots/s3t71-maestro-esquina.png)
 
 Tareas = la jornada; Misiones = la historia (Berón). Dónde se usa:
 

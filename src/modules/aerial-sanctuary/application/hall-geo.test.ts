@@ -34,8 +34,8 @@ describe("el marco de los insectos gigantes dentro de la montaña: el anillo don
 });
 
 describe("fuera, la fauna real de la montaña (bioma-real.ts)", () => {
-  it("son los animales de Khunjerab a tamaño real (sin ×400), cada uno con su fuente, y ningún insecto gigante", () => {
-    expect(REAL_BIOME.drawScale ?? 1).toBe(1);
+  it("son los animales de Khunjerab al doble de su tamaño real (D87; sin ×400), cada uno con su fuente, y ningún insecto gigante", () => {
+    expect(REAL_BIOME.drawScale ?? 1).toBe(2); // D87: fuera, al doble
     const animals = REAL_BIOME.species.filter((s) => s.kind === "animal");
     expect(animals.map((s) => s.id)).toEqual(expect.arrayContaining(["ibice", "markhor", "leopardo", "quebrantahuesos", "marmota"]));
     for (const s of REAL_BIOME.species) expect(s.source.length, s.id).toBeGreaterThan(10);

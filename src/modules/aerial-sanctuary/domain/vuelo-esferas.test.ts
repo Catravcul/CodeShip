@@ -43,3 +43,35 @@ describe("volar entre las esferas de los pisos: burbujas traspasables (D59, D60)
     for (const q of [A, B, C]) expect(d(porche(q), q.c) - q.r).toBeGreaterThan(VUELO_ESFERAS.margen);
   });
 });
+
+describe("volar alrededor de la cumbre (D73, T67): lo que tocaría la montaña o una nube sin puerta sube a la altura de crucero", () => {
+  // A cone of a mountain: 500 m at (0, 0), down to the sea at 500 m from it.
+  const suelo = (x: number, z: number) => Math.max(0, 500 - Math.hypot(x, z));
+  const R = { c: { x: 0, y: 0, z: 0 }, r: 3000, minY: 20, crucero: 560, suelo };
+  const a: P3 = { x: -300, y: 210, z: 0 };
+  const b: P3 = { x: 600, y: 420, z: 0 };
+
+  it("si la recta cruza el monte: sube en vertical hasta el crucero, cruza por encima y baja en vertical", () => {
+    const w = caminoDeVuelo(a, b, [], R);
+    expect(w).toHaveLength(4);
+    expect(w[1]).toEqual({ x: a.x, y: 560, z: a.z });
+    expect(w[2]).toEqual({ x: b.x, y: 560, z: b.z });
+    for (let i = 1; i < w.length; i++)
+      for (let t = 0; t <= 1; t += 0.05) {
+        const p = { x: w[i - 1]!.x + (w[i]!.x - w[i - 1]!.x) * t, y: w[i - 1]!.y + (w[i]!.y - w[i - 1]!.y) * t, z: w[i - 1]!.z + (w[i]!.z - w[i - 1]!.z) * t };
+        expect(p.y).toBeGreaterThanOrEqual(suelo(p.x, p.z) - 1e-6);
+      }
+  });
+
+  it("si la recta va libre por el cielo, recta (de nube a nube vecina)", () => {
+    const c: P3 = { x: 600, y: 420, z: 200 };
+    expect(caminoDeVuelo(b, c, [], R)).toEqual([b, c]);
+  });
+
+  it("una nube sin puerta en medio (la de la abeja): también por encima", () => {
+    const nube: Burbuja = { id: "nube", c: { x: 600, y: 300, z: 300 }, r: 100, puerta: { c: { x: 0, y: -1e6, z: 0 }, r: 0, out: { x: 0, z: 1 } } };
+    const c: P3 = { x: 600, y: 330, z: 600 };
+    const w = caminoDeVuelo(b, c, [nube], R);
+    expect(w.map((p) => p.y)).toEqual([420, 560, 560, 330]);
+  });
+});

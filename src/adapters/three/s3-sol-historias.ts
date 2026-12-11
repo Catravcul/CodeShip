@@ -47,12 +47,18 @@ function poly(g: G, pts: readonly Pt[], colour: string, stroke?: string, w = 1) 
     g.stroke();
   }
 }
+/** For the statues' test (data/estatuas.ts): each figure's place as painted (the top-level `fig` calls), while set. */
+let registro: { u: number; v: number; h: number; dir: number }[] | null = null;
+let hondo = 0;
 function fig(g: G, cx: number, base: number, h: number, dir: number, draw: () => void) {
+  if (registro && hondo === 0) registro.push({ u: cx, v: base, h, dir });
+  hondo++;
   g.save();
   g.translate(cx, base);
   g.scale((dir * h) / 100, h / 100);
   draw();
   g.restore();
+  hondo--;
 }
 function puff(g: G, x: number, y: number, r: number, colour: string, mid?: string) {
   const grad = g.createRadialGradient(x, y, 0, x, y, r);
@@ -383,3 +389,14 @@ export function drawSunStory(g: G, id: string, x0: number, y0: number, w: number
 
 /** The stories this file draws (data/muros-nave.ts SUN_STORIES ids). */
 export const SUN_STORY_IDS = Object.keys(STORIES);
+
+/** The figures a story paints in a box W × 160 (their middle across, their feet, their height, their way), with `g` any canvas (a stand-in in tests). */
+export function figurasDelSolDibujadas(g: G, id: string, W: number): { u: number; v: number; h: number; dir: number }[] {
+  registro = [];
+  try {
+    drawSunStory(g, id, 0, 0, W, 160);
+    return registro;
+  } finally {
+    registro = null;
+  }
+}

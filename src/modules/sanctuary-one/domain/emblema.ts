@@ -1,5 +1,5 @@
 /**
- * The emblem creatures' common scale (D84, Berón 2026-12-11 08:52: «el cerdo al ser animal emblema se debe crear a escala
+ * The emblem creatures' common scale (D85, Berón 2026-12-11 08:52: «el cerdo al ser animal emblema se debe crear a escala
  * con la anaconda… si no entra [en el globo] se puede hacer más pequeños hasta que quepa y se haría también más pequeña
  * a la anaconda de forma que mantengan escala»). Ficción, ours: both are `ESCALA_EMBLEMA` times their real size. The
  * anaconda was ×776 (her head as wide as the octopus' mantle): a pig at that scale would be 1,2 km long, wider than the

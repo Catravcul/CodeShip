@@ -31,6 +31,23 @@ export interface Recinto {
   readonly c: P3;
   readonly r: number;
   readonly minY: number;
+  /**
+   * D73 (T67): the 3's sky round the summit: the ground under it (world m) and the cruise over the summit, m. A flight
+   * whose straight way would meet the ground or a ball with no door climbs straight up to the cruise, crosses and comes
+   * straight down (nuestro: as a helicopter takes off and lands).
+   */
+  readonly suelo?: (x: number, z: number) => number;
+  readonly crucero?: number;
+}
+
+/** Does the segment a→b go under the ground (`suelo`, sampled every ~10 m) anywhere? */
+function bajoSuelo(a: P3, b: P3, suelo: (x: number, z: number) => number): boolean {
+  const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 10));
+  for (let i = 1; i < n; i++) {
+    const t = i / n;
+    if (a.y + (b.y - a.y) * t < suelo(a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t) + 2) return true;
+  }
+  return false;
 }
 
 /** The rules of a flight (nuestro): the room kept from a sphere's glass, how far out of a door it starts its way. */
@@ -113,6 +130,10 @@ function rodeo(a: P3, b: P3, bs: readonly Burbuja[], R: Recinto | undefined, n: 
 export function caminoDeVuelo(a: P3, b: P3, bs: readonly Burbuja[], R?: Recinto): P3[] {
   const n = { left: VUELO_ESFERAS.vueltas };
   const balls = bs.filter((q) => q.puerta.r <= 0 && dist(a, q.c) >= q.r + VUELO_ESFERAS.margen && dist(b, q.c) >= q.r + VUELO_ESFERAS.margen);
+  if (R?.crucero !== undefined && (choca(a, b, balls, VUELO_ESFERAS.margen) || (R.suelo && bajoSuelo(a, b, R.suelo)))) {
+    const y = Math.max(R.crucero, a.y, b.y);
+    return [a, { x: a.x, y, z: a.z }, { x: b.x, y, z: b.z }, b];
+  }
   return [a, ...rodeo(a, b, balls, R, n), b];
 }
 

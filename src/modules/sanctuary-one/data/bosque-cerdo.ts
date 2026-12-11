@@ -35,7 +35,7 @@ export const NIDO = { x: TUNDRA.x, z: TUNDRA.z, r: ADULTO_M * 0.62 } as const;
  */
 export const ARBOLEDA = { ...onMovedCap(-125, -165), r: 30 } as const;
 
-/** The oaks grow with the pig (D84): they were made for it at ×40 (64–76 m), now `ESCALA` / 40 times that. */
+/** The oaks grow with the pig (D85): they were made for it at ×40 (64–76 m), now `ESCALA` / 40 times that. */
 const K_ROBLE = ESCALA / 40;
 /** The oaks: a ring round the nest, each a little different (ours), but none in the birch grove. */
 export const ROBLES: readonly Roble[] = Array.from({ length: 7 }, (_, i) => {

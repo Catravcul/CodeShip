@@ -1,13 +1,13 @@
 import { CULTURES, EGYPT_GODS, GLYPH_PHRASES, MURAL_FRAME, MURAL_PLANETS, MURAL_SCENES, OLYMPIANS, SUN_STORIES, type ArtKind, type EgyptGod, type MuralScene, type Olympian } from "@modules/aerial-sanctuary/data/muros-nave";
+import { repartir } from "@modules/aerial-sanctuary/data/estatuas";
 import { drawSunStory } from "./s3-sol-historias";
 
 /**
- * THE MURALS' PAINTING (D2, D15–D17, D31; back with D57, T58: docs/design/montana-hueca.md «Los murales en relieve»): the
- * murals of seven cultures, round as planets, and the Sun's, painted on a canvas EXACTLY as they were on the hall's wall
- * (T36–T42, until T50 made them statues: this is that painting, brought back from git), and with it their RELIEF: a
- * height for every pixel (`pintarMural`), so the mural seen from the front is the same picture and has depth
- * (s3-murales-relieve.ts builds it). The height: each scene's ground at the bottom, the stone frame a little up, its
- * figures (whatever is not its ground colour) standing out from it, rounded; the writing on the caps raised.
+ * THE MURALS' PAINTING (D2, D15–D17, D31; back with D57, T58): the murals of seven cultures, round as planets, and the
+ * Sun's, painted on a canvas EXACTLY as they were on the hall's wall (T36–T42). Since D77 (T68) they are recreated as
+ * STATUES (data/estatuas.ts, s3-estatuas.ts), each figure where this painting puts it: the painting is the reference, and
+ * s3-murales-lienzo.test.ts checks every statue against its own drawing calls (`figurasDibujadas`). `pintarMural` (the
+ * disc with its relief heights, T58) is no longer drawn in the hall (T58's relief, retired: s3-murales-relieve.ts).
  *
  * Each figure is drawn in its own unit box (`fig`): 100 units tall, feet at 0, facing +x, so one drawing serves both
  * directions and every size; each scene at its own size (160 px tall), then laid on its planet's band.
@@ -57,12 +57,18 @@ function poly(g: G, pts: readonly Pt[], colour: string, stroke?: string, w = 1) 
 }
 /** Draw in a figure's unit box: 100 units tall, feet at (0, 0), facing +x (dir −1 mirrors it). */
 function fig(g: G, cx: number, base: number, h: number, dir: number, draw: () => void) {
+  if (registro && hondo === 0) registro.push({ u: cx, v: base, h, dir });
+  hondo++;
   g.save();
   g.translate(cx, base);
   g.scale((dir * h) / 100, h / 100);
   draw();
   g.restore();
+  hondo--;
 }
+/** For the statues' test (data/estatuas.ts): each figure's place as painted (the top-level `fig` calls), while set. */
+let registro: { u: number; v: number; h: number; dir: number }[] | null = null;
+let hondo = 0;
 /** A small deterministic random, so each register is the same every time it is drawn. */
 function rng(seed: number) {
   let s = (seed * 2654435761) >>> 0 || 1;
@@ -618,21 +624,8 @@ const EG_PROPS: Record<string, (g: G) => void> = {
   },
 };
 
-/** The weight of a token on the register (how much width it takes). */
-const WIDE: Record<string, number> = { barca: 2.6, apofis: 1.6, arado: 1.4, balanza: 1.2, ammit: 1.1, vaca: 1.4, jinete: 1.6, elefante: 1.8, ciervo: 1.5, jaguar: 1.6, coyote: 1.3, feitian: 1.6, apsara: 1.5, "jinete-dh": 1.5, peplo: 1.2 };
-
-/** A register's figures laid out over its width: centres and slot widths. */
-function layout(figs: readonly string[], x0: number, w: number) {
-  const ws = figs.map((f) => WIDE[f] ?? 1);
-  const sum = ws.reduce((a, b) => a + b, 0);
-  let x = x0;
-  return figs.map((f, i) => {
-    const sw = (w * ws[i]!) / sum;
-    const c = x + sw / 2;
-    x += sw;
-    return { f, c, sw };
-  });
-}
+/** A register's figures laid out over its width: data/estatuas.ts `repartir` (the statues stand where these are painted). */
+const layout = repartir;
 
 /** A column of signs (Gardiner's list) going down from y, k signs of side s. */
 function glyphColumn(g: G, cx: number, y: number, s: number, signs: readonly string[]) {
@@ -1968,3 +1961,15 @@ export function pintarMural(d: MuralDisc, px: number): { color: HTMLCanvasElemen
 
 /** How far a mural's painting reaches past its body, in body radii: its painted edge's soft pixel (D16: no rim). */
 export const BORDE = 1.015;
+
+/** The figures a planet's scene paints in a box W × 160 (their middle across, their feet, their height, their way), with `g` any canvas (a stand-in in tests). Greek scenes paint each figure twice (its shadow first): both are listed. */
+export function figurasDibujadas(g: G, id: string, W: number): { u: number; v: number; h: number; dir: number }[] {
+  const sc = MURAL_SCENES.find((s) => s.id === id)!;
+  registro = [];
+  try {
+    DRAW[sc.kind](g, 0, 0, W, SCENE_H, sc);
+    return registro;
+  } finally {
+    registro = null;
+  }
+}

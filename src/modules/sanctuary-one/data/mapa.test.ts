@@ -273,7 +273,7 @@ describe("el mapa en anillos", () => {
     const R = RECORRIDO_ANACONDA;
     const t = tamanoAnaconda(ESCALA_EMBLEMA);
     expect(cabeHolgada(t.largo, R.r)).toBe(true);
-    // At the emblem scale (D84, with the pig) she would fit her old ring too; her way stays round the trees.
+    // At the emblem scale (D85, with the pig) she would fit her old ring too; her way stays round the trees.
     expect(cabeHolgada(t.largo, ANILLO_ANACONDA.r)).toBe(true);
     // Her half-width at a depth under the top of her back (LOMO over the water).
     const medio = (hondo: number) => anchoA(t.grosor / 2, hondo + WATER_Y + LOMO) / 2;

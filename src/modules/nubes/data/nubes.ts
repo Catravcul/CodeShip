@@ -1,5 +1,5 @@
 import type { Reality } from "@core/reality";
-import { bancosAlrededor, cellLayer, cumuloBajoPiso, estandarte, lenticulares, marDeNubes, orograficas, type CellLayer, type Cloud, type RectPlano, type Wind } from "../domain/nubes";
+import { cellLayer, cumuloBajoPiso, estandarte, lenticulares, nubeRodillo, orograficas, type CellLayer, type Cloud, type RectPlano, type Wind } from "../domain/nubes";
 
 /**
  * THE CLOUDS OF EACH CLIMATE (D8, Berón 2026-12-08: «nubes en los santuarios 1 y 3»), real kinds with their sources:
@@ -68,6 +68,20 @@ export const CLOUD_KINDS: Readonly<Record<string, CloudKind>> = {
     reality: "real",
     source: `${WMO}, «Orographic influence on the windward side» (el aire forzado a subir por la ladera de barlovento se condensa en nubes pegadas a ella, bajo la cumbre): https://cloudatlas.wmo.int/en/orographic-influences-on-the-windward-side.html`,
   },
+  colosal: {
+    id: "colosal",
+    nombre: "Nubes colosales (cúmulos congestos y cumulonimbos calvos)",
+    etage: "bajo",
+    reality: "real",
+    source: `${WMO}, «Congestus» (cúmulos de gran desarrollo vertical, en torres como coliflores) y «Cumulonimbus calvus» (la cima aún sin yunque; de varios kilómetros de ancho y de alto): https://cloudatlas.wmo.int/en/clouds-species-congestus.html, https://cloudatlas.wmo.int/en/clouds-species-calvus.html. A escala 1:9 como la montaña; que sostengan una estructura, ficción (D74)`,
+  },
+  rodillo: {
+    id: "rodillo",
+    nombre: "Nube en rodillo (volutus)",
+    etage: "bajo",
+    reality: "real",
+    source: `${WMO}, «Volutus» (nube baja, horizontal y alargada en forma de tubo, separada de las demás; la Morning Glory del golfo de Carpentaria llega a 1 000 km de largo): https://cloudatlas.wmo.int/en/clouds-species-volutus.html. Que sostenga la pista, ficción (D74)`,
+  },
 };
 
 /**
@@ -119,38 +133,40 @@ export function cieloKarakorum(peak: { x: number; y: number; z: number }, ground
 }
 
 /**
- * SANCTUARY 3 OVER THE CLOUDS (D62, T62; Berón 2026-12-11: «sanctuary3 debería ser temática de aire… pasamos los pisos a
- * sus propias nubes, y los edificios árbol y demás estructuras que veo sobre el mar también deben migrarse a nubes»):
- * - each floor on a CUMULUS of its own (`cumulo`): its flat top at the floor, ~70–95 m deep (the mountain's 1:9, as the
- *   Karakoram's clouds: a mediocris of 0,6–0,9 km);
- * - the sea drawn as the top of a SEA OF CLOUDS (stratocumulus seen from above, `estratocumulo`: the sea's plane white
- *   with low lumps over it, to the horizon) and BANKS of it hugging every base on the sea (the tree-buildings' caps, the
- *   park, the dock, the crew pad, the glacier), never over their decks.
+ * SANCTUARY 3, ITS FLOORS ON CLOUDS ROUND THE SUMMIT (D62, T62; D73–D76, T67): each floor on a CUMULUS of its own (its
+ * flat top at the floor, ~70–95 m deep: the mountain's 1:9, as the Karakoram's clouds: a mediocris of 0,6–0,9 km); the
+ * bee's and the big structures' on COLOSSAL clouds (congestus and cumulonimbus calvus, as deep as they are wide); the
+ * runway on a ROLL CLOUD (volutus). Since D76 the sea is water again: no sea of clouds nor banks round the bases (T62).
  * Kinds real (WMO); their places and that they hold her, ours (ficción). One draw call with the Karakoram's (still).
  */
 export const SOBRE_LAS_NUBES = {
   seed: 6220,
   /** The floors' cumulus: their depth (min, max), m. */
   cumulo: { thick: [70, 95] as const },
-  /** The sea of clouds' lumps: how many, how far round (m), how high over the sea at most and how wide. */
-  mar: { count: 110, half: 4200, alto: 9, width: [140, 320] as const },
-  /** The banks round each base: how high over the sea at most, how far from its edge. */
-  bancos: { alto: 8, aparte: 3 },
 } as const;
 
+/** A cloud with a flat top at (x, y, z), `r` m round and `grosor` m deep, a colossal one if `colosal`. */
+export interface NubeTorre {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly r: number;
+  readonly grosor: number;
+  readonly colosal?: boolean;
+}
+
 /**
- * The 3's clouds over the sea of clouds (world m): a cumulus under each floor (`pisos`: its middle, its floor's height,
- * the round of its top), banks round each base on the sea (`bases`), the sea's lumps clear of every island (`islas`) and
- * towering cumulus of their own depth (`torres`: the bee's cloud, D64).
+ * The 3's clouds round the summit (world m): a cumulus under each floor (`pisos`: its middle, its floor's height, the
+ * round of its top), the clouds of their own depth (`torres`: the bee's, the structures': colossal ones for the big)
+ * and the roll clouds under long strips (`rodillos`: the runway's).
  */
-export function cieloSobreLasNubes(pisos: readonly { readonly x: number; readonly y: number; readonly z: number; readonly r: number }[], bases: readonly RectPlano[], islas: readonly RectPlano[], marY: number, torres: readonly { readonly x: number; readonly y: number; readonly z: number; readonly r: number; readonly grosor: number }[] = []): Cloud[] {
+export function cieloSobreLasNubes(pisos: readonly { readonly x: number; readonly y: number; readonly z: number; readonly r: number }[], torres: readonly NubeTorre[] = [], rodillos: readonly { readonly rect: RectPlano; readonly y: number; readonly grosor: number }[] = []): Cloud[] {
   const S = SOBRE_LAS_NUBES;
   const [t0, t1] = S.cumulo.thick;
   return [
     ...pisos.map((p, i) => cumuloBajoPiso(S.seed + i, p, p.r, t0 + ((i * 7) % (t1 - t0 + 1)))),
-    // D64: towering cumulus (cumulus congestus) of their own depth, as the bee's cloud: the same shape, deeper.
-    ...torres.map((t, i) => cumuloBajoPiso(S.seed + 300 + i, t, t.r, t.grosor)),
-    ...bases.flatMap((b, i) => bancosAlrededor(S.seed + 100 + i, b, { y: marY, alto: S.bancos.alto, aparte: S.bancos.aparte })),
-    ...marDeNubes(S.seed + 200, { half: S.mar.half, count: S.mar.count, y: marY, alto: S.mar.alto, width: S.mar.width }, islas),
+    // D64: towering cumulus (cumulus congestus) of their own depth, as the bee's cloud; D74: the colossal ones.
+    ...torres.map((t, i) => ({ ...cumuloBajoPiso(S.seed + 300 + i, t, t.r, t.grosor), ...(t.colosal ? { kind: "colosal" } : {}) })),
+    ...rodillos.map((q, i) => nubeRodillo(S.seed + 400 + i, q.rect, q.y, q.grosor)),
   ];
 }

@@ -104,14 +104,14 @@ describe("el globo esfera: el pulpo adulto dormido, enroscado, y la cabeza de la
     expect(2 * A + 0.17 * RECIEN_NACIDO_M + (DORMIDO_BOLA.hasta - DORMIDO_BOLA.desde) * U).toBeGreaterThan(2 * ESFERA.r);
   });
 
-  it("la anaconda (a la escala del cerdo, D84) sube el cuello por la boquilla y asoma la cabeza a nivel en el centro, sin salirse del agua", () => {
+  it("la anaconda (a la escala del cerdo, D85) sube el cuello por la boquilla y asoma la cabeza a nivel en el centro, sin salirse del agua", () => {
     const esc = ESCALA_EMBLEMA;
     const t = tamanoAnaconda(esc);
     const y = WATER_Y + LOMO;
     const a = Math.atan2(GLOBE.z, GLOBE.x) + 0.3;
     const camino = asomarse(a, { x: 0, z: 0, r: 318 }, GLOBE, y, GLOBE.centroY, t.cabezaLargo, 2);
     // What of her is over the sea fits through the nozzle (her girth there is less than its width); at the emblem
-    // scale (D84) all of her does, and her whole body is shorter than the way up, so she leaves her ring to rise.
+    // scale (D85) all of her does, and her whole body is shorter than the way up, so she leaves her ring to rise.
     const dentro = camino.filter((p) => p.y > WATER_Y);
     expect(asomaHasta(GLOBE.neckWide, esc)).toBeGreaterThanOrEqual(Math.min(t.largo, dentro.length * 2));
     // Every bit of her over the sea is in the globe's water: her head in the middle and her neck down the nozzle.

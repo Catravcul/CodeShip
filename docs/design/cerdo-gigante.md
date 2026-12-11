@@ -53,7 +53,7 @@ huevo: `tramoAnaconda(hour)` sin pulpos). Su descripción en Áreas lo dice.
   robles y 6 robles de 64–76 m con su rama baja (a ~28 m) donde duermen las gallinas. Al sur queda la **arboleda de
   abedules** de la isla (Cold Sanctuary, `BuildIceFlora`): ningún roble se pone en ella (`ARBOLEDA`). En el robledal la
   tundra es solo musgo (sus sauces, dríadas y charcas pasan a musgo, sin mover los índices de la escena).
-- **Ficción, y así se marca**: un bosque sobre la tundra ártica; el tamaño (D84, Berón 2026-12-11: «a escala con la
+- **Ficción, y así se marca**: un bosque sobre la tundra ártica; el tamaño (D85, Berón 2026-12-11: «a escala con la
   anaconda»): el cerdo y la anaconda van a la misma escala, ×60 (`domain/emblema.ts` `ESCALA_EMBLEMA`): el cerdo ≈17 m
   al nacer y 96 m adulto (54 m a la cruz), cabe en el globo (560 m) y su robledal en la isla; la anaconda 276 m de largo
   y 13 m de grueso (antes ×776, 3,6 km: a esa escala el cerdo mediría 1,2 km). Las gallinas, también ×60 (27 m); los

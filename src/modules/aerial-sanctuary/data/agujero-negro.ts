@@ -19,3 +19,12 @@ export const AGUJERO_NEGRO_TALLA = {
   source: "nuestro (D58, Berón 2026-12-11: «deberá ser mucho más grande»; la abeja mide ~86 m)",
   label: "ficcion",
 } as const;
+
+/**
+ * WHERE IT IS (D78, T68; Berón 2026-12-11: «puedes mover el agujero negro al extremo opuesto a la vía láctea y que el
+ * sistema solar vaya en el centro»): at the sphere's lower pole, opposite the Milky Way painted overhead (T59), its
+ * middle `bajoCentro` m under the hall's middle (its reach 30 m short of the wall of 1025 m: centro-galactico.test.ts).
+ * The bee is no longer born of it (D64, T65): nothing needs it in the middle.
+ */
+export const AGUJERO_NEGRO_POLO = { bajoCentro: 832, source: "nuestro (D78)", label: "ficcion" } as const;
+

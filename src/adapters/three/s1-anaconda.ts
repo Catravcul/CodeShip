@@ -25,7 +25,7 @@ import { ESCALA_EMBLEMA } from "@modules/sanctuary-one/domain/emblema";
  * octopus egg is in it, and out of the shore when she wakes.
  */
 /** Her scale: her head as wide as the grown octopus' head (D26, T40). */
-/** Her scale: the emblem creatures' (D84, with the pig). */
+/** Her scale: the emblem creatures' (D85, with the pig). */
 const ESCALA = ESCALA_EMBLEMA;
 /** The way's points, m apart. */
 const PASO = 2;

@@ -55,7 +55,7 @@ export const NEXT_MINUTES = 60;
 export const lifeShare = (minutes: number): number => LIFE.gone - 1 + NEXT_MINUTES / Math.max(1e-6, minutes);
 
 /**
- * Its size (ficción, D67: the giant pig; D84: at the anaconda's scale, `ESCALA_EMBLEMA`): `ESCALA` times a real pig. The real one: ~1,6 m head and body grown up (the
+ * Its size (ficción, D67: the giant pig; D85: at the anaconda's scale, `ESCALA_EMBLEMA`): `ESCALA` times a real pig. The real one: ~1,6 m head and body grown up (the
  * library's `CERDO_L`); a newborn piglet ~1,1–1,5 kg and ~28 cm (`RECIEN_NACIDO_REAL`, Wikipedia, Domestic pig). So
  * here ~28 m at birth and 160 m grown up (90 m at the withers).
  */

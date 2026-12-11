@@ -1126,3 +1126,20 @@ todos en 🟩.
   «le toca …»).
 - **Procesos:** ninguno corriendo (vite 5227 parado).
 
+## Relevo 2026-12-11 — T58 murales-relieve y T59 via-lactea-entera (D57, D63, PR #121)
+
+- **Rama / worktree:** `cielo-nave-t57` en `/root/codeship-cielo-nave-t57` (PR #121 hacia `integracion`).
+- **Pedido de Berón:** D57 (murales en 3D de su tamaño, idénticos de frente, con profundidad) y D63 (la Vía Láctea da la
+  vuelta entera): [plan-2026-12-11.md](plan-2026-12-11.md), [design/montana-hueca.md](design/montana-hueca.md).
+- **Hecho:** murales en relieve (`s3-murales-lienzo.ts`, `s3-murales-relieve.ts`, `s3-sol-historias.ts`), a 0,095 de su
+  tamaño en la pared, el sistema solar 535 m bajo Sagitario A\*; fuera las estatuas; Vía Láctea hasta el ecuador y su
+  espejo abajo (`domePointAbajo`, `lowerSkySurface`). T57 lo hizo otro agente (PR #118): mi primer intento de T57 se
+  descartó al fusionar.
+- **Pendiente:** T60 debe leer los radios de `ESFERAS_SISTEMA_SOLAR` (y el centro de cada una con `sistemaSolarEn(t)`);
+  con la nave llena de agua (T60), revisar el tinte del agua sobre los murales y la mitad de abajo de la Vía Láctea.
+  Recorrido PX-51 no corrido con esto.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data/centro-galactico.test.ts src/modules/aerial-sanctuary/data/cielo-nave.test.ts src/modules/aerial-sanctuary/data/muros-nave.test.ts src/modules/aerial-sanctuary/data/inventario.test.ts`; en vivo `npx vite --port 5241`.
+- **Procesos:** ninguno corriendo.
+- **Ojo:** la textura de cada mural se pinta en un lienzo al arrancar (1024 px los grandes, 512 los chicos); el
+  relieve sale del color de cada zona (`ALTO` en `s3-murales-lienzo.ts`), no de datos aparte.
+

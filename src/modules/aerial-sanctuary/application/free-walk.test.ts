@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FreeWalk, CLIMB_S } from "./free-walk";
+import { FreeWalk, CLIMB_S, STRIDE_MAX_HZ } from "./free-walk";
 import { airAt, surfaceAbove, SWIM_DEPTH_M, type Body, type WalkWorld } from "../domain/walk";
 import { ACCELERATE_X, SPRINT_MS, SWIM_EASY_MS, SWIM_SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 
@@ -256,5 +256,29 @@ describe("la nave llena de agua (D59, D60): se entra nadando en una burbuja de a
     expect(b.z).toBeLessThan(-21);
     expect(b.motion).toBe("agua");
     expect(airAt(nave, b.x, b.y + SWIM_DEPTH_M + 0.1, b.z)).toBeDefined();
+  });
+});
+
+describe("T79 (D101): las marchas no hacen saltar el paso ni la cámara", () => {
+  const big: WalkWorld = { floors: [{ id: "suelo", x0: -2000, x1: 2000, z0: -2000, z1: 2000, y: 0, area: "suelo" }], waters: [], solids: [] };
+  const ciclosPorS = (gear: number) => {
+    const w = new FreeWalk(() => big, { walk: 1.6, swim: 2.2 });
+    const s0 = w.stride;
+    run(w, at(0, 0, 1500), 1, { forward: 1, right: 0, yaw: 0, pitch: 0, run: true, gear });
+    return (w.stride - s0) / (2 * Math.PI);
+  };
+
+  it("x1 sigue siendo su zancada real (~2,25 ciclos/s); x3–x9 no pasan de STRIDE_MAX_HZ (antes, a x9, 20 ciclos/s: a 30–60 fps las piernas y el vaivén de la cámara saltaban al azar)", () => {
+    expect(ciclosPorS(1)).toBeCloseTo((SPRINT_MS * 2.2) / (2 * Math.PI), 1);
+    for (const g of [3, 6, 9]) expect(ciclosPorS(g)).toBeLessThanOrEqual(STRIDE_MAX_HZ + 1e-6);
+    expect(ciclosPorS(9)).toBeGreaterThan(ciclosPorS(1));
+  });
+
+  it("el vaivén de la cabeza al correr se escala con la altura de sus ojos (en forma de insecto, más bajo)", () => {
+    const w = new FreeWalk(() => big, { walk: 1.6, swim: 2.2 });
+    w.stride = 1;
+    const humana = w.feel(true).dip;
+    const insecto = w.feel(true, 0.5).dip;
+    expect(insecto).toBeCloseTo(humana * 0.5, 6);
   });
 });

@@ -44,6 +44,14 @@ export interface WalkInput {
   readonly boost?: number;
 }
 
+/**
+ * The fastest her gait is drawn, cycles/s (T79, D101: «las marchas causaban resultados raros… dejaba la animación de
+ * correr y parecía dar saltos de lugar»): x1 is her real sprint (~2,3 cycles/s); x3–x9 (fiction) went to 7–20 cycles/s,
+ * and at 30–60 frames a second the legs and the head's bob (the camera) jumped at random. Faster than this, the stride
+ * stays at this pace (the body still goes as fast as the gear says).
+ */
+export const STRIDE_MAX_HZ = 3.5;
+
 /** Climbing up: hands first, then she pulls herself up, s. */
 export const CLIMB_S = 0.9;
 
@@ -305,17 +313,18 @@ export class FreeWalk {
       const to = blocked(w, x, b.y, z) || floorAt(w, x, b.y, z, this.climbed) ? undefined : dropTo(w, x, b.y, z, this.climbed);
       if (to && b.y - to.y <= this.dropLimit(b, to)) this.fall = { x, z, y: b.y, vy: 0, to };
     }
-    this.stride += Math.hypot(body.x - b.x, swim ? body.y - b.y : 0, body.z - b.z) * (i.run && !swim ? 2.2 : 3);
+    this.stride += Math.min(Math.hypot(body.x - b.x, swim ? body.y - b.y : 0, body.z - b.z) * (i.run && !swim ? 2.2 : 3), 2 * Math.PI * STRIDE_MAX_HZ * dt);
     return body;
   }
 
   /**
    * How it feels in the camera: the feet's height in a jump, the head's dip (the crouch and the landing, each sprint
-   * stride) and how much the view widens at a sprint, degrees.
+   * stride) and how much the view widens at a sprint, degrees. The head's dip scales with her eyes' height (`eyes`: 1
+   * for her own; lower in an insect form, T79), so a small body's view does not bob a human's 6 cm.
    */
-  feel(sprinting: boolean): { hop: number; dip: number; fov: number } {
+  feel(sprinting: boolean, eyes = 1): { hop: number; dip: number; fov: number } {
     const j = this.jump;
-    const dip = j && (j.stage === "agacharse" || j.stage === "amortiguar") ? -0.28 : sprinting ? -0.05 + 0.06 * Math.abs(Math.cos(this.stride)) : 0;
+    const dip = eyes * (j && (j.stage === "agacharse" || j.stage === "amortiguar") ? -0.28 : sprinting ? -0.05 + 0.06 * Math.abs(Math.cos(this.stride)) : 0);
     return { hop: j?.height ?? 0, dip, fov: sprinting ? 9 : 0 };
   }
 }

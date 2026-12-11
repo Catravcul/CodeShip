@@ -390,6 +390,39 @@ clara, camiseta verde.
 | Libélula | cuerpo dorado y abdomen largo como una cola; cuatro alas a la espalda |
 | Mantis | verde, con los brazos raptores de espinas y la cabeza triangular |
 
+## El gesto de una forma tomada: vuelo propio y paso con las marchas (T79)
+
+Berón, 2026-12-11 (D101): «me he convertido en libélula y parece que no vuela correctamente, parece que está caminando…
+debería realizar su propia animación de volar… usar las alas y quizás recoger las patas? En animales que no vuelan sí
+que la animación es como nadar pero en los que ya son voladores deberían tener su propia animación de vuelo… con el
+cuerpo de libélula en un piso humano las marchas… dejaba la animación de correr y parecía dar saltos de lugar».
+Puro, en `…/morfologia/gesto-forma.ts` (prueba `gesto-forma.test.ts`); lo usa `adapters/three/forma-figura.ts`.
+
+| Qué hace su cuerpo | Gesto | De dónde sale |
+| --- | --- | --- |
+| Con «Volar», en el aire **o bajo el agua**, o cayendo de un borde, con alas | `volar` de su especie: su aleteo, los dos pares desfasados de la libélula (`desfaseAlas`), los halterios a contratiempo, las patas recogidas (echadas atrás y alzadas al vientre) y el cuerpo tendido a la altura de su pecho (`ALTURA_VUELO_L`, no 0,7 L sobre la peana como en la galería) | `vueloDe(m)`: alas en el esqueleto (alas, élitros, plumas, patagio) y el gesto «volar»/«cernirse» (aleteo) o «planear» (planeo) de su especie |
+| Con «Volar» y sin alas (la hormiga) | `nadar` en el aire, remando con las patas, como la figura humana | `morfologiaDeForma`: a los insectos se les añade «nadar» (FICCIÓN: antes caían en «andar») |
+| Bajo el agua sin «Volar» | `nadar` | |
+| En el suelo | `andar` con el paso al ritmo de lo que avanza (una zancada de `ZANCADA_L` = 0,6 largos por ciclo, entre su paso de siempre y `PASO_MAX_HZ` = 6 Hz), o `calma` con histéresis (`seMueve`: arranca a 0,5 m/s, para a 0,2) | antes, el paso iba a su ritmo de siempre (2 Hz la libélula) aunque corriera a x9, y al chocar o en un fotograma lento saltaba de andar a quieta |
+
+**El batido que se ve** (`ritmoVisible`, gestos.ts): hasta 10 aleteos/s, a 0,6 de su ritmo; más rápido, en escala
+logarítmica (1,5 + 4,5·log10 Hz) hasta ~12 Hz: la abeja (250/s) bate a 12,3, la mosca (190/s) a 11,8, la libélula
+(38/s) a 8,6 y la mariposa (10/s) a 6 (antes todo lo de más de 20/s iba igual, a 12).
+
+**Las marchas sin saltos** (`free-walk.ts`): la zancada que mueve las piernas de la figura humana y el vaivén de la
+cámara al correr se queda en `STRIDE_MAX_HZ` = 3,5 ciclos/s (x1, su esprint real, va a 2,3; a x3–x9 iba a 7–20 y, a
+30–60 fotogramas por segundo, las piernas y la cámara saltaban al azar); y ese vaivén se escala con la altura de sus ojos
+(`feel(sprinting, ojos)`: en forma de insecto, la mitad), para que la figura no bote en la vista de 3.ª persona.
+
+En vivo (iPhone 13, 3.ª persona): la libélula vuela con sus cuatro alas desfasadas en el campus del 3 y bajo el agua de
+la nave del 2; la abeja, con las patas atrás; la hormiga rema en el aire; la libélula corre con las marchas en un piso
+humano sin cortar el paso. Ganchos: `codeshipS3.grimorio.gestoForma`, `GrimorioJugadora.gestoForma`.
+
+![T79: la libélula volando (de lado), bajo el agua del 2, la abeja, la hormiga y la libélula corriendo con las marchas](../screenshots/t79-vuelo-alas.jpg)
+
+Las formas de vertebrados que añada el catálogo (T78, D99) toman su vuelo de los mismos datos: las aves que vuelan,
+«volar» con sus alas y las patas recogidas; la ardilla voladora, «planear»; las demás, nadar si su especie nada.
+
 ## Conductas (T18)
 
 Berón, 2026-12-07 (14:09): «parece que el oso polar no tiene cara; sería ideal que la galería muestre más comportamientos

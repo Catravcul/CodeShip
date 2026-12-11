@@ -5,6 +5,10 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **El cerdo, a la escala de la anaconda (T71, D85, D93)**: su bolsa (326 m) cuelga en el globo; nace de 217 m y crece
+  hasta 1,2 km, nadando en el mar alrededor del santuario. Como los maestros toma forma humana (cabeza de cerdo) para
+  dormir en la residencia, comer en el restaurante y aprender; nace con Respirar bajo el agua, Cambio de forma y Talla.
+  Fuera el nido y los robles; las gallinas siguen en la tundra. [cerdo-gigante.md](docs/design/cerdo-gigante.md)
 - **Diálogos en las cinemáticas, Tareas en el mando y el grimorio todo en casilleros (T74, D88–D92)**: en las
   cinemáticas de cámara, abajo, la cara en 3D de quien habla (boca, parpadeo, expresiones) y sus palabras; la Magnate
   narra. La cámara ya no pelea con la de la escena (no tambalea y sigue a la abeja). «+» es Tareas: Misiones o Jornada

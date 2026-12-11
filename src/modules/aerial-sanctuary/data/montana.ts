@@ -16,7 +16,7 @@ import { CAMPUS_IN_S1 } from "./campus";
 import { CRIADERO } from "./criadero";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { wallBack, wallPlacer } from "./pisos-pared";
-import { colossalTree, type ColossalTree } from "./arboles-colosales";
+import { CEDRO_PARED, fibonacciDirs, raizFlotante, wallTree, type ColossalTree, type V3 } from "./arboles-colosales";
 
 /**
  * INSIDE THE MOUNTAIN (docs/design/montana-hueca.md; Berón 2026-11-25, rebuilt 2026-11-28): a scene of its own, entered
@@ -226,57 +226,115 @@ export const SPECIAL_FLOOR: SpecialFloorDef = {
 /** The walkways of the special floor: between rooms, along the wall, at its ends and in front (its station's), m (ours). */
 export const SPECIAL = { gap: 3, back: 4, end: 3, front: 6 } as const;
 /**
- * How far from the hall's middle the trees' crowns may reach (m, on the plan: a circle): short of the floors born from
- * the sphere's wall (their deepest, with its ring and landings, is under 80 m) by a margin (ours).
- */
-export const CROWN_REACH = { wallsM: NAVE.r - 95, neighbourGapM: 12, maxM: 200 } as const;
-/**
- * WHERE THE CEDARS STAND (T37, D19: «sin isla los árboles colosales pueden acercarse más al centro… la idea imagino que
- * sería que estén en la mitad del radio de la base»): each tree of a building at half the base's radius from the middle
- * (`TREE_RADIUS_M`), at its azimuth (degrees from east towards north, +z), round the middle in the order they stood
- * before, with a gap to the south: the lines from the three gates to the comb at the middle stay clear of every trunk
- * (T35: from the south-east gate, Ciencias' trunk stood in the way). Before (until 2026-12-09), at sanctuary 1's
- * distances, 370–445 m.
+ * WHERE THE CEDARS STOOD (T37–T46): one for each building, at half the equator's radius (`TREE_RADIUS_M`, 512,5 m), at
+ * its azimuth (degrees from east towards north, +z), with a gap to the south. Since D44 (T52) the cedars are born from
+ * the wall (`colossalTrees`); here stays each building's root afloat with its carpet station (arboles-colosales.ts
+ * raizFlotante), until D42 takes the carpets out of the hall (T51).
  */
 export const TREE_RADIUS_M = NAVE.half / 2;
 export const TREE_SPOTS: Readonly<Record<string, number>> = { campos: -13, entrenamiento: 39, servicios: 90, astronautas: 141, "astronautas-salas": 193, produccion: 244, ciencias: 296 };
-/** Where a tree of a building stands in the hall (world x, z). */
+/** Where a building's root afloat is in the hall (world x, z). */
 export function treeSpot(id: string): { x: number; z: number } {
   const az = TREE_SPOTS[id];
   if (az === undefined) throw new Error(`árbol colosal sin sitio: ${id}`);
   const a = (az * Math.PI) / 180;
   return { x: NAVE.x + TREE_RADIUS_M * Math.cos(a), z: NAVE.z + TREE_RADIUS_M * Math.sin(a) };
 }
+
+/** A sector of the wall's shell kept clear of the cedars' crowns: azimuths `az` ± `half` (degrees from east towards north), heights `y0`–`y1`. */
+export interface Reserva {
+  readonly id: string;
+  readonly az: number;
+  readonly half: number;
+  readonly y0: number;
+  readonly y1: number;
+  readonly why: string;
+}
+/**
+ * THE FRAME (D44, Berón 2026-12-10: «se debe tener cuidado de que el sistema solar se vea bien… ahora que nacerán en las
+ * paredes imagino que quedarán más como un marco o borde, dejando el protagonismo sobre el sistema solar, las
+ * esferas-piso y el agujero negro»): what the cedars of the wall keep clear, m (ours). `core`: nothing of them nearer
+ * the sphere's middle (it is the statues', the black hole's and the floors' spheres'). `pisos`: the band of the floors'
+ * spheres (T51: 540–930 m from the axis, 35–430 m over the lake), so between those heights a cedar keeps farther from the
+ * axis than `rMin`: there they grow flat against the wall, a border behind the spheres. `negro`: the black hole and the
+ * solar system (T50: within ~500 m of the axis, in the lower half). `reservas`: the gates' view of the comb (the south,
+ * also free of floors' spheres) and, until T51 takes them off, the floors born from the wall on the north, east and west.
+ */
+export const MARCO = {
+  core: 790,
+  pisos: { y0: 35 - 10, y1: 430 + 10, rMin: 945 },
+  negro: { y1: 35, rMax: 520 },
+  reservas: [
+    { id: "compuertas", az: -90, half: 18, y0: -40, y1: 230, why: "la vista desde las compuertas al panal (T25) y sus túneles" },
+    { id: "pisos-norte", az: 90, half: 20, y0: -10, y1: 210, why: "los pisos nacidos del muro norte, hasta que T51 los pase a sus esferas" },
+    { id: "pisos-este", az: 0, half: 20, y0: -10, y1: 210, why: "los pisos nacidos del muro este, hasta T51" },
+    { id: "pisos-oeste", az: 180, half: 20, y0: -10, y1: 210, why: "los pisos nacidos del muro oeste, hasta T51" },
+  ] as readonly Reserva[],
+  /**
+   * The bee's rest (D20, D44): the long root of the cedar nearest one of these azimuths comes down the wall to the lake
+   * at it, in the south (free of floors' spheres) beside the gates' view; round it, under `y1`, no crown (her way from
+   * the comb to the root).
+   */
+  abeja: { azs: [-122, -58], half: 8, y1: 260, joinY: 250 },
+  source: "nuestro (T52, D44); las bandas de T50 y T51, de la sesión principal (2026-12-11)",
+} as const;
+
+const azDeg = (p: V3) => (Math.atan2(p.z - HOLLOW.z, p.x - HOLLOW.x) * 180) / Math.PI;
+const azOff = (a: number, b: number) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
+/** Whether wood may be within `m` m of `p` (the frame's rules, MARCO; `extra`: more sectors kept clear). */
+export function marcoLibre(p: V3, m: number, extra: readonly Reserva[] = []): boolean {
+  const dx = p.x - HOLLOW.x;
+  const dz = p.z - HOLLOW.z;
+  const dy = p.y - NAVE.waistY;
+  if (Math.hypot(dx, dy, dz) < MARCO.core + m) return false;
+  const h = Math.hypot(dx, dz);
+  if (p.y > MARCO.pisos.y0 - m && p.y < MARCO.pisos.y1 + m && h < MARCO.pisos.rMin + m) return false;
+  if (p.y < MARCO.negro.y1 + m && h < MARCO.negro.rMax + m) return false;
+  const az = azDeg(p);
+  for (const r of [...MARCO.reservas, ...extra]) if (p.y > r.y0 - m && p.y < r.y1 + m && azOff(az, r.az) < r.half + (m / Math.max(h, 1)) * (180 / Math.PI)) return false;
+  return true;
+}
+
 let hallTrees: readonly ColossalTree[] | undefined;
 /**
- * THE COLOSSAL TREES: cedars of Lebanon (T37, D19, D24: data/arboles-colosales.ts; before, wisterias): one for each of
- * sanctuary 1's and the training's buildings (`TREE_SPOTS`), its leaders up to 8 m under the roof, its crown kept off the
- * walls' floors and off its neighbours', its roots down into the clear lower half. The same every time (computed once).
+ * THE COLOSSAL TREES (D44, T52): cedars of Lebanon born from the sphere's wall (data/arboles-colosales.ts wallTree) at
+ * the points of a Fibonacci lattice (CEDRO_PARED: the same share of the wall each), growing into the hall as a frame
+ * (MARCO); one of them, the nearest to the bee's azimuths, with its long root down the wall into the lake. A foot in what
+ * the frame keeps clear grows no tree (its share stays bare). The same every time (computed once).
  */
 export function colossalTrees(): readonly ColossalTree[] {
   if (hallTrees) return hallTrees;
-  const specs = naveTowers();
-  hallTrees = specs.map((t) => {
-    const room = (az: number) => {
-      const c = Math.cos(az);
-      const s = Math.sin(az);
-      // Out to the circle CROWN_REACH.wallsM from the middle (the sphere's wall, short of its floors).
-      const px = t.x - HOLLOW.x;
-      const pz = t.z - HOLLOW.z;
-      const along = px * c + pz * s;
-      const toWall = -along + Math.sqrt(Math.max(0, along * along - (px * px + pz * pz) + CROWN_REACH.wallsM ** 2));
-      let m = Math.min(CROWN_REACH.maxM, toWall);
-      for (const o of specs) {
-        if (o === t) continue;
-        const d = Math.hypot(o.x - t.x, o.z - t.z);
-        const off = Math.abs(Math.atan2(Math.sin(Math.atan2(o.z - t.z, o.x - t.x) - az), Math.cos(Math.atan2(o.z - t.z, o.x - t.x) - az)));
-        if (off < 1.1) m = Math.min(m, d / 2 - CROWN_REACH.neighbourGapM);
-      }
-      return m;
-    };
-    return colossalTree({ id: t.id, x: t.x, z: t.z }, { roof: ceilingAt, floor: floorAt, room, toward: Math.atan2(HOLLOW.z - t.z, HOLLOW.x - t.x), sky: NAVE.skyY });
+  const P = CEDRO_PARED.value;
+  const C = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z };
+  const feet = fibonacciDirs(P.count, P.turnDeg);
+  const foot = (u: V3) => ({ x: C.x + u.x * NAVE.r, y: C.y + u.y * NAVE.r, z: C.z + u.z * NAVE.r });
+  // The bee's tree: of the trees that grow with their feet over her root's join, the nearest (along the wall) to one of
+  // her azimuths.
+  const B = MARCO.abeja;
+  const base = { centre: C, r: NAVE.r, feet, free: (p: V3, m: number) => marcoLibre(p, m), waterY: HOLLOW.lakeTop, sky: NAVE.skyY };
+  let bee: { k: number; az: number; d: number } | undefined;
+  feet.forEach((u, k) => {
+    const f = foot(u);
+    if (f.y < B.joinY + 40 || f.y > 700 || !wallTree(`pared-${k}`, k, base)) return;
+    for (const az of B.azs) {
+      const a = (az * Math.PI) / 180;
+      const wy = (B.joinY - C.y) / NAVE.r;
+      const h = Math.sqrt(1 - wy * wy);
+      const d = Math.acos(Math.max(-1, Math.min(1, u.x * h * Math.cos(a) + u.y * wy + u.z * h * Math.sin(a))));
+      if (!bee || d < bee.d) bee = { k, az, d };
+    }
+  });
+  const beeSector: Reserva[] = bee ? [{ id: "abeja", az: bee.az, half: B.half, y0: -Infinity, y1: B.y1, why: "el camino de la abeja del panal a su raíz" }] : [];
+  const room = { ...base, free: (p: V3, m: number) => marcoLibre(p, m, beeSector) };
+  hallTrees = feet.flatMap((_, k) => {
+    const t = wallTree(`pared-${k}`, k, room, bee && bee.k === k ? { az: (bee.az * Math.PI) / 180, joinY: B.joinY } : undefined);
+    return t ? [t] : [];
   });
   return hallTrees;
+}
+/** Each building's root afloat at its old tree's spot (T52; arboles-colosales.ts raizFlotante): its carpet station's landing. */
+export function towerRafts(): Map<string, ReturnType<typeof raizFlotante>> {
+  return new Map(naveTowers().map((t) => [t.id, raizFlotante({ id: t.id, x: t.x, z: t.z }, Math.atan2(HOLLOW.z - t.z, HOLLOW.x - t.x), NAVE.apexY + 10)]));
 }
 export interface RoomSize {
   readonly hx: number;
@@ -615,9 +673,11 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // the training ones. Every tree is a colossal column up to the roof (Berón 2026-11-28: «los edificios vuelven a
   // reemplazarse por árboles colosales que sirven de columnas»): its trunk to the roof's lowest point over it.
   const specs = naveTowers();
-  // Each is a colossal cedar (data/arboles-colosales.ts): a tree, not a building (FloorPlacer.bare).
-  const grown = new Map(colossalTrees().map((c) => [c.id, c]));
-  const TL = buildTowers(specs, k, undefined, { sky: N.skyY, roof: ceilingAt, placer: { ...wallPlacer(H.x, H.z, k), bare: (t) => grown.get(t.id) } });
+  // Each is no building but its root afloat with its carpet station (T52: the cedars are on the wall; FloorPlacer.bare).
+  const rafts = towerRafts();
+  const TL = buildTowers(specs, k, undefined, { sky: N.skyY, roof: ceilingAt, placer: { ...wallPlacer(H.x, H.z, k), bare: (t) => rafts.get(t.id) } });
+  // The cedars of the wall stand in the way near the lake (their trunks: swimming, flying, the carpets).
+  for (const t of colossalTrees()) for (const q of t.solids) b.solid(q);
   // The cría floor becomes the giant insects' breeding floor (data/criadero.ts): the same plan, its pieces swapped.
   const crInst = TL.instances as Instance[];
   crInst.forEach((it, i) => {

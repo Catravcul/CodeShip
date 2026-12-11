@@ -243,3 +243,26 @@ antes → después:
 
 La peor vista queda igual en llamadas (dentro del presupuesto de 400) y mejor en triángulos y en GPU. `buildLayout`
 tarda ~1,3× lo de antes (el anillo de sólidos de la pared y los tramos de `floorWay` que miran las cosas).
+
+## T52 (2026-12-11): los cedros nacen de la pared (D44)
+
+Fuera los siete cedros de pie en el lago (~8 400 triángulos y una llamada cada uno: 58 600 y 7); en su lugar, 20 cedros
+que nacen de la pared ([montana-hueca.md](montana-hueca.md) «Árboles colosales»), cada uno de 75–210 bloques (bloques
+el doble de largos, tres pisos de cuatro brazos y una ramilla por rama), y las siete raíces a flote de los edificios.
+Todo va en **una malla por cara** hacia la que mira el pie (arriba, abajo y los cuatro lados): **6 llamadas y ~36 600
+triángulos** (`rendimiento-nave.test.ts`: menos de 58 600 y 6 llamadas). Una cara fuera de pantalla no se dibuja.
+
+Medido con `tools/rendimiento-nave.mjs --partes` (SwiftShader, pixelRatio 2; la vista «arbol» pasa al pie del cedro de
+la abeja, mirando a su raíz y su copa), lo que cuestan los árboles en cada vista, antes (lo medido en T46, con los siete cedros; no en la misma tanda) →
+después:
+
+| Vista | Llamadas de la vista | Triángulos de la vista | Los árboles: llamadas | Los árboles: triángulos |
+| --- | --- | --- | --- | --- |
+| centro | 246 → 245 | 334 k → 310 k | 7 → 6 | 58,6 k → 36,4 k |
+| borde-tunel | 278 → 273 | 419 k → 352 k | 7 → 6 | 58,6 k → 36,6 k |
+| arbol (otro sitio) | 32 → 30 | 141 k → 123 k | — → 4 | — → 24,7 k |
+| piso-muro | 106 → 99 | 400 k → 317 k | 7 → 6 | 58,6 k → 36,6 k |
+| **la peor vista** | **278 → 273** | **419 k → 352 k** | | |
+
+En GPU (SwiftShader, ruidoso), quitar los árboles ahorra 5–135 ms según la vista (antes, desde el pie de un cedro,
+~37 % del tiempo). `colossalTrees` tarda ~0,15 s la primera vez (dos pasadas: la segunda con el sitio de la abeja).

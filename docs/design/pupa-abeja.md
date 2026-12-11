@@ -13,7 +13,7 @@
 > tronco): al nacer su grimorio tiene **los 24 hechizos del santuario 3** del catálogo y sabe los 13 puestos. **Cumple una
 > jornada** como un integrante más: en sus puestos (rotan, D1) y en la clase del aula del campus, **en su forma humana**
 > (1,85 m desde D41, como los maestros; en T44, 1,5 m; con el hechizo de forma humana de los maestros, D7); el resto, como abeja: duerme en su panal, come y
-> descansa en el tronco de su cedro, vigila, carga y baila. Más abajo, «La hechicera de nivel 3».
+> descansa en la raíz de su cedro de la pared, vigila, carga y baila. Más abajo, «La hechicera de nivel 3».
 
 ![La abeja n.º 1 en su forma humana pequeña (1,5 m, T44; hoy 1,85 m), en el puesto 1 (reconocimiento médico), junto a la entrenadora y el avispón](../screenshots/s3t44-abeja-forma-humana-puesto.png) ![Su tarjeta (botón naranja junto a ella): su grimorio de nivel 3](../screenshots/s3t44-abeja-grimorio-nivel3.png)
 
@@ -50,9 +50,11 @@ en *A. mellifera* (Winston 1987, *The Biology of the Honey Bee*); en *A. cerana*
    obrera (que el panal flote: ficción). El huevo de pie en el fondo, sobre el septo; la larva en C en el fondo;
    operculada al día 8 (su opérculo es translúcido para ver la pupa); la pupa tumbada con la cabeza hacia el opérculo.
 2. **Emergencia**: roe el opérculo desde dentro (real, Winston 1987), **sale por la boca** a lo largo de su eje (hacia
-   el sur), sigue un poco hacia fuera y **rodea el panal** a media abeja de su caja (en planta) hasta el **tronco** donde
-   reposa (T38, D20; `bajadaAbeja` con su fin), siempre bajando y a más de 40 m de aire de troncos, brazos y follaje de
-   los demás árboles colosales (los cedros de T37) (`PUPA_RULES.treeClear`, prueba). Sin árboles, acaba en la cara del panal, donde
+   el sur), sigue un poco hacia fuera y **rodea el panal** a media abeja de su caja (en planta) hasta la **raíz larga** que
+   un cedro de la pared baja hasta el lago, al suroeste (D44, T52: la corteza de pared más cercana a la cara sur del
+   panal, `troncoDeReposo`; antes, el tronco del cedro del lago más cercano al centro), donde reposa (T38, D20;
+   `bajadaAbeja` con su fin), siempre bajando y a más de 40 m de aire de las ramas de los demás árboles colosales
+   (`PUPA_RULES.treeClear`, prueba). Sin árboles, acaba en la cara del panal, donde
    duerme. Una obrera recién nacida no vuela hasta sus vuelos de orientación: ficción.
 3. Al posarse es **miembro del santuario** (aviso «Ha nacido la abeja gigante n.º 1…»). La celda queda **vacía una hora
    real** y la reina pone otro huevo (como el globo del pulpo); la etiqueta dice cuánto falta.
@@ -93,13 +95,13 @@ ya no usa sus lecciones (D34).
 | Horas | Qué | Dónde y en qué forma |
 | --- | --- | --- |
 | 22–6 | dormir | agarrada a la cara de su panal, cabeza arriba (`suenoEnPanal`; Kaiser 1988, Klein et al. 2014) · abeja |
-| 6–7, 11–12, 19–20 | comer | agarrada al tronco de su cedro, lame la mielada de la corteza (`troncoDeReposo`) · abeja |
+| 6–7, 11–12, 19–20 | comer | agarrada a la raíz de su cedro de la pared (D44), lame la mielada de la corteza (`troncoDeReposo`) · abeja |
 | 7–8, 20–22 | vigilar | en círculos bajo el techo · abeja |
 | 8–9 | bailar | la danza del meneo en el tronco (von Frisch 1967) · abeja |
 | 9–11, 12–14, 15–16 | puesto | **en un puesto del entrenamiento**, junto a la entrenadora y el encargado (`sitioAbejaEnPuesto`: su sitio libre, apartado de ellos y de los sitios de la jugadora); **rotan** (D1, `puestoDeAbeja`: cada bloque otro, cada día los tres siguientes; en 4 días ha llevado los 10 de la nave; los del glaciar quedan fuera) · humana (1,85 m) |
-| 14–15 | cargar | entre su cedro y las bocas de los túneles · abeja |
+| 14–15 | cargar | entre la raíz de su cedro y las bocas de los túneles · abeja |
 | 16–18 | clase | **en el aula del campus** (T43), en su sitio, detrás de los 17 maestros (`aulaDeAbeja`); un día **enseña** uno de sus hechizos (por turnos, todos) y otro es **alumna** (`claseDeAbeja`; D1: todos enseñan) · humana (1,85 m) |
-| 18–19 | descansar | agarrada al tronco de su cedro, cabeza arriba · abeja |
+| 18–19 | descansar | agarrada a la raíz de su cedro de la pared (D44), cabeza arriba · abeja |
 
 - **Nunca se posa en el suelo como abeja** (T38, D20: `SITIO_ABEJA`: panal, tronco, aire o piso, nunca suelo); en los
   pisos anda en su forma humana, como los maestros a talla humana. Volando, **rodea el panal** (`rodeoPanal`).
@@ -253,7 +255,7 @@ de sus puestos y del aula igual que antes (vuela delante del piso, lanza el hech
 
 **2026-12-09 (T44)**: la abeja **nace hechicera de nivel 3**: al salir de su celda ya sabe los 24 hechizos del santuario 3
 y todas sus tareas, así que **nadie le da lecciones** (las quité, con el maestro que se le ponía delante en su tronco).
-**Cumple su jornada** como un integrante más: duerme en su panal, come y descansa agarrada a su cedro, vigila, carga y
+**Cumple su jornada** como un integrante más: duerme en su panal, come y descansa agarrada a la raíz de su cedro de la pared, vigila, carga y
 baila como abeja; y en las horas de tareas y en la clase vuela hasta el piso, **lanza el hechizo de forma humana de los
 maestros**, se hace **pequeña (1,5 m)** y entra andando: cada bloque a otro puesto (rotan) y por la tarde al aula, donde
 un día enseña un hechizo y otro es alumna. Junto a ella, el botón naranja enseña su grimorio. ¿Te parece bien 1,5 m para

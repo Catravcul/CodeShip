@@ -111,16 +111,25 @@ describe("la abeja gigante, miembro del santuario (Berón 2026-12-07)", () => {
     expect(SITIO_ABEJA.bailar.fuente).toMatch(/von Frisch 1967/);
   });
 
-  it("su tronco: el del árbol más cercano al centro, en su lado hacia el centro, el abdomen sobre el suelo y la cabeza bajo la horquilla", () => {
-    const tree = (x: number, z: number) => ({ x, z, split: 130, trunkWidth: (y: number) => 60 - y * 0.1 });
-    const p = troncoDeReposo([tree(300, 0), tree(0, 200), tree(-500, 0)], { x: 0, z: 0 }, 0, 86)!;
-    // The tree at (0, 200), on its side towards (0, 0).
+  it("su tronco: la corteza de pared más cercana al panal (D44: la raíz larga que baja por la pared al lago), mirando a la nave, el abdomen sobre el suelo y la cabeza bajo donde la raíz deja la pared", () => {
+    // Two roots down a wall round (0, 0) of radius 1000, at azimuths 0 and 90°; a tree without one.
+    const root = (az: number) => ({
+      reposo: { y0: 1, y1: 240, nx: -Math.cos(az), nz: -Math.sin(az), at: (y: number) => ({ x: Math.cos(az) * (990 - y * 0.01), z: Math.sin(az) * (990 - y * 0.01) }) },
+    });
+    const p = troncoDeReposo([root(0), {}, root(Math.PI / 2)], { x: 0, z: 300 }, 0, 86)!;
+    // The one at 90° (nearer the comb's face at (0, 300)), facing the hall.
     expect(p.x).toBeCloseTo(0, 6);
     expect(p.nz).toBeCloseTo(-1, 6);
-    expect(p.z).toBeCloseTo(200 - (60 - p.y * 0.1) / 2, 6);
+    expect(p.z).toBeCloseTo(990 - p.y * 0.01, 6);
+    expect(p.superficie).toBe("tronco");
     expect(p.y - 0.55 * 86).toBeGreaterThan(0);
-    expect(p.y + 0.45 * 86).toBeLessThanOrEqual(130 + 1e-9);
+    expect(p.y).toBeLessThanOrEqual(0.7 * 86 + 1e-9);
+    // Never under the root's lowest point nor with her head over where it leaves the wall.
+    const low = troncoDeReposo([{ reposo: { ...root(0).reposo, y1: 95 } }], { x: 0, z: 0 }, 0, 86)!;
+    expect(low.y + 0.45 * 86).toBeLessThanOrEqual(95 + 1e-9);
+    expect(low.y).toBeLessThan(0.7 * 86);
     expect(troncoDeReposo([], { x: 0, z: 0 }, 0, 86)).toBeUndefined();
+    expect(troncoDeReposo([{}], { x: 0, z: 0 }, 0, 86)).toBeUndefined();
   });
 
   it("duerme en la cara de su panal (T25, D3), agarrada a los bordes de las celdas, cabeza arriba: las dos primeras en la cara sur (la de la entrada), a los lados de la celda de cría; las siguientes en la cara norte", () => {

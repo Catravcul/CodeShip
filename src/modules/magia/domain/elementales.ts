@@ -86,6 +86,17 @@ export const ELEMENTALES: Readonly<Record<Elemento, ElementalDef>> = {
   tierra: { elemento: "tierra", nombre: "Tierra", hechizo: "elemental:tierra", naceS: 0.9, velocidadMS: 12, alcanceM: 25, radioM: 1.6, abiertoRadioM: 2.6, abiertoS: 3.5, caeM: 1e9, restoM: 1.5, color: 0x8a6a45, como: "una roca que se forma en las manos y cae" },
 };
 
+/**
+ * T82 (Berón 2026-12-11, D107: «las esferas elementales, intensidad + alcance»): un elemental a la medida de sus ranges:
+ * `intensidad` multiplica su tamaño (al volar, abierto y lo que cae) y `alcanceM` es hasta dónde vuela. Puro.
+ */
+export function escalarElemental(def: ElementalDef, a: { readonly intensidad?: number; readonly alcanceM?: number } = {}): ElementalDef {
+  const k = a.intensidad !== undefined && a.intensidad > 0 ? a.intensidad : 1;
+  const alcanceM = a.alcanceM !== undefined && a.alcanceM > 0 ? a.alcanceM : def.alcanceM;
+  if (k === 1 && alcanceM === def.alcanceM) return def;
+  return { ...def, alcanceM, radioM: def.radioM * k, abiertoRadioM: def.abiertoRadioM * k, restoM: def.restoM * k };
+}
+
 /** La costumbre de los maestros (D7: «para evitar que afecten a la montaña»): lo mínimo sobre el agua y lejos de lo sólido. */
 export const SOBRE_EL_MAR = {
   /** Altura mínima sobre el agua de todo el camino, m: en el aire. */
@@ -106,9 +117,9 @@ export function adelante(l: Lanzador): Vec3 {
 }
 
 /** Donde se abre: su alcance hacia donde mira. */
-export function destino(l: Lanzador, e: Elemento): Vec3 {
+export function destino(l: Lanzador, e: Elemento, def: ElementalDef = ELEMENTALES[e]): Vec3 {
   const d = adelante(l);
-  const a = ELEMENTALES[e].alcanceM;
+  const a = def.alcanceM;
   return { x: l.desde.x + d.x * a, y: l.desde.y + d.y * a, z: l.desde.z + d.z * a };
 }
 
@@ -148,8 +159,7 @@ const PASO_TRAYECTO_M = 0.5;
  * que toca (lo sólido, una pared, el suelo, el agua), y allí se abre, a su radio de lo que toca (`choca`). `bajo`: la
  * altura del suelo o del agua bajo donde se abre (a donde cae lo que cae).
  */
-export function trayecto(l: Lanzador, e: Elemento, mundo: Mar): { readonly hasta: Vec3; readonly choca: boolean; readonly bajo: number } {
-  const def = ELEMENTALES[e];
+export function trayecto(l: Lanzador, e: Elemento, mundo: Mar, def: ElementalDef = ELEMENTALES[e]): { readonly hasta: Vec3; readonly choca: boolean; readonly bajo: number } {
   const a = l.desde;
   const d = adelante(l);
   const n = Math.max(1, Math.ceil(def.alcanceM / PASO_TRAYECTO_M));
@@ -205,11 +215,13 @@ export class ElementalVivo {
     readonly elemento: Elemento,
     /** El mundo de la escena: se abre en lo primero que toca y lo que cae, cae a su suelo o a su agua (D38). */
     mundo?: Mar,
+    /** T82 (D107): su tamaño y su alcance, los de sus ranges (`escalarElemental`); sin ellos, los suyos. */
+    ajuste?: { readonly intensidad?: number; readonly alcanceM?: number },
   ) {
-    this.def = ELEMENTALES[elemento];
+    this.def = escalarElemental(ELEMENTALES[elemento], ajuste);
     this.desde = quien.desde;
-    const t = mundo ? trayecto(quien, elemento, mundo) : undefined;
-    this.hasta = t?.hasta ?? destino(quien, elemento);
+    const t = mundo ? trayecto(quien, elemento, mundo, this.def) : undefined;
+    this.hasta = t?.hasta ?? destino(quien, elemento, this.def);
     this.choca = t?.choca ?? false;
     this.aguaBajo = t?.bajo;
   }

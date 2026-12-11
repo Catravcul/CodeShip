@@ -14,7 +14,7 @@ const CS = "Cold Sanctuary, docs/sistemas/capabilities-and-embodiment.md (Grimoi
 export const TALLA: Hechizo = {
   id: "talla",
   nombre: "Talla",
-  efecto: "cambia de tamaño: los insectos encogen a la talla humana para entrar en un área humana; tú eliges tu talla en su selector, de insecto (7 cm) a colosal (28 m), y la tuya lo cancela",
+  efecto: "cambia de tamaño: los insectos encogen a la talla humana para entrar en un área humana; tú eliges tu talla con su range, a cualquier alto de 7 cm (insecto) a 28 m (colosal), o con un botón de talla fija (Insecto, Gigante, Colosal) que mueve el range; «Tomar» la toma y «Humana» (la tuya) lo cancela",
   coste: 0.25,
   enfriamientoS: 8,
   duracionS: 1.5,
@@ -143,7 +143,7 @@ const m2 = (id: string, corto: string, nombre: string, ensena: string, efecto: s
 export const RASTREAR: Hechizo = {
   id: "rastrear",
   nombre: "Rastrear",
-  efecto: "marca con un haz de luz a los seres de alrededor: elige qué (integrantes, animales o todos) y hasta dónde; cada especie te enseña su manera, y quien lo sabe entero las tiene todas",
+  efecto: "marca con un haz de luz a los seres de alrededor: un botón por quién (Personas, y cada especie de animal que haya en la escena), «Todas» las marca o desmarca, el range de arriba es el alcance (de 10 m hasta lo que te enseñaron) y «Rastrear» lo lanza; cada especie te enseña su manera (a quién y hasta dónde), y quien lo sabe entero llega a todo",
   coste: 0.3,
   enfriamientoS: 20,
   duracionS: 1.2,
@@ -177,7 +177,7 @@ export const RASTREAR: Hechizo = {
 export const IMPULSO: Hechizo = {
   id: "impulso",
   nombre: "Impulso",
-  efecto: "andas o nadas más deprisa un rato (un aro de su color gira a tus pies): elige la manera de cada especie, en tierra o en el agua",
+  efecto: "corres o nadas más deprisa 20 s (un aro de su color gira a tus pies): marca Correr, Nadar o «Todas», y el range de arriba es la velocidad (de ×1,1 hasta lo que te enseñaron); «Impulso» lo lanza",
   coste: 0.3,
   enfriamientoS: 20,
   duracionS: 1.2,
@@ -207,7 +207,7 @@ export const IMPULSO: Hechizo = {
 export const CUIDAR: Hechizo = {
   id: "cuidar",
   nombre: "Cuidar",
-  efecto: "cuida una necesidad de tu cuerpo (calma, compañía o forma física) y dice cuánto cambió: elige la manera de cada especie",
+  efecto: "llena las necesidades de tu cuerpo que marques (Calma: baja el estrés; Compañía: baja la soledad; Salud: sube la forma física; «Todas» las marca o desmarca) y dice cuánto cambió; el range de arriba es la intensidad, cuánto llena (del 10 al 100 %); «Cuidar» lo lanza",
   coste: 0.3,
   enfriamientoS: 20,
   duracionS: 1.2,
@@ -269,7 +269,7 @@ const DUELO_ELEMENTAL: Readonly<Record<Elemento, EfectoDuelo>> = { fuego: "desca
 export const ELEMENTAL: Hechizo = {
   id: "elemental",
   nombre: "Elemental",
-  efecto: "lanza un elemental desde tus manos hacia donde miras, en cualquier sitio (los maestros lo enseñan sobre el mar): elige fuego, agua, aire o tierra",
+  efecto: "lanza esferas elementales desde tus manos hacia donde miras, en cualquier sitio (los maestros lo enseñan sobre el mar): marca fuego, agua, aire o tierra (o «Todas», a la vez); arriba, dos ranges: la intensidad (su tamaño, ×0,5 a ×2) y el alcance (10 a 90 m); «Lanzar» las lanza",
   coste: 0.35,
   enfriamientoS: 6,
   duracionS: 1,
@@ -292,11 +292,31 @@ export const ELEMENTAL: Hechizo = {
 };
 
 /**
+ * T82 (Berón 2026-12-11 18:19, D107: «un hechizo nuevo "Nutrir" que sacia el hambre»): llena la saciedad de su cuerpo
+ * tanto como diga su range (domain/ajustes.ts `cuidarCuerpo`). Sin especie que lo enseñe (cualquiera que lo sepa; con el
+ * grimorio magnate se tiene). FICCIÓN: Cold Sanctuary llena la reserva mágica comiendo; aquí, al revés, la magia llena
+ * el estómago (y con él, la energía mágica se recupera más deprisa: grimorio.ts `ritmoDelCuerpo`).
+ */
+export const NUTRIR: Hechizo = {
+  id: "nutrir",
+  nombre: "Nutrir",
+  efecto: "sacia tu hambre: el range de arriba es la intensidad, cuánto llena tu saciedad (del 10 al 100 % de un día de comida); «Nutrir» lo lanza. Saciada, tu energía mágica se recupera más deprisa",
+  coste: 0.3,
+  enfriamientoS: 30,
+  duracionS: 1.2,
+  santuario: 1,
+  realidad: "ficcion",
+  inspiracion: `${CS}; magic-metabolism-progression.md (comer llena la reserva); D107 de Berón (2026-12-11)`,
+  mundo: { tipo: "cuidar", que: "hambre" },
+  duelo: "aliento",
+};
+
+/**
  * Todos los hechizos del juego (T56, D53: el mínimo): los de estado (talla, volar, el cambio de forma), los del mundo
  * (rastrear, el aire, el rumbo), los del cuerpo (impulso, seis manos, cuidar) y el elemental. Es el grimorio magnate
  * (D35): un hechizo nuevo se añade aquí y entra solo en él (hechizos.test.ts comprueba que ninguno queda fuera).
  */
-export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, CAMBIO_DE_FORMA, RASTREAR, AIRE_DE_LAS_CUMBRES, RUMBO_DE_LA_DANZA, IMPULSO, SEIS_MANOS, CUIDAR, ELEMENTAL];
+export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, CAMBIO_DE_FORMA, RASTREAR, AIRE_DE_LAS_CUMBRES, RUMBO_DE_LA_DANZA, IMPULSO, SEIS_MANOS, CUIDAR, NUTRIR, ELEMENTAL];
 
 /**
  * T56: los hechizos de antes que se fundieron en otro (su id de antes → «hechizo:opción»): la tabla de grimorio.md y las
@@ -309,7 +329,7 @@ export const FUNDIDOS: Readonly<Record<string, string>> = Object.fromEntries(HEC
  * Sanctuary: la Magnate «conoce todos los hechizos» (docs/sistemas/jornada-y-rotacion.md).
  */
 export const MAGNATE_CORTO = `Como la Magnate: tu grimorio tiene los ${HECHIZOS.length} hechizos que existen, volar incluido, en todos los santuarios y en el espacio`;
-export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen, enteros, con todas sus opciones (la talla, volar, el cambio de forma, rastrear, impulso, cuidar, el elemental y los propios de algunos insectos), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía y enfriamiento`;
+export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen, enteros, con todas sus opciones (la talla, volar, el cambio de forma, rastrear, impulso, cuidar, nutrir, el elemental y los propios de algunos insectos), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía y enfriamiento`;
 
 /**
  * El hechizo que enseña un ser (un insecto encargado, un poderoso del 1). T56: si enseña una opción de un hechizo (la

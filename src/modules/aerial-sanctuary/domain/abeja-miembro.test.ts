@@ -32,10 +32,10 @@ describe("la abeja gigante, miembro del santuario (Berón 2026-12-07)", () => {
     expect(NIVEL_ABEJA).toBe(3);
     const hasta3 = HECHIZOS.filter((h) => (h.santuario ?? 3) <= 3).map((h) => h.id);
     expect(HECHIZOS_ABEJA.map((h) => h.id)).toEqual(hasta3);
-    // Del catálogo, sin copias: hoy los 10 (la talla, volar, el cambio de forma, rastrear, el aire, el rumbo, impulso,
-    // seis manos, cuidar y el elemental).
+    // Del catálogo, sin copias: hoy los 11 (la talla, volar, el cambio de forma, rastrear, el aire, el rumbo, impulso,
+    // seis manos, cuidar, nutrir (T82) y el elemental).
     for (const id of ["talla", "volar", FORMA_HUMANA.id, "rumbo-de-la-danza", "rastrear", "elemental"]) expect(hasta3, id).toContain(id);
-    expect(HECHIZOS_ABEJA.length).toBe(10);
+    expect(HECHIZOS_ABEJA.length).toBe(11);
     for (const h of HECHIZOS_ABEJA) expect(HECHIZOS).toContain(h);
     const g = grimorioDeAbeja();
     expect(g.conocidos.map((h) => h.id)).toEqual(hasta3);

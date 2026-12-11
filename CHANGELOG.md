@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **Hechizos con opciones y ranges, y Nutrir (T82, D106, D107)**: Rastrear, Impulso, Cuidar, Elemental y Talla ya no
+  enseñan una versión por especie: un botón por opción (cada especie de animal de la escena y Personas; Correr y Nadar;
+  Calma, Compañía y Salud; cada elemento; las tallas fijas), «Todas» (toggle), el de ejecución y, arriba, un range de
+  extremo a extremo: el alcance, la velocidad, cuánto llena, el tamaño y el alcance de las esferas, la talla a cualquier
+  alto (7 cm–28 m). Nuevo **Nutrir**, que sacia el hambre. Lo aprendido de cada especie pone el máximo del range. Al
+  paginar, los casilleros vacíos de la última página salen «sin asignar».
 - **El feto del cerdo se ve, y los pisos del 3 sin anillos (T84, D104, D105)**: la cinemática del nacimiento del cerdo
   repasa primero su gestación (27 s, 3 s por estadio, con la narradora diciendo el día y lo que pasa): cigoto, blastocisto,
   el hilo de los días 11–12, la fijación, el embrión con su cabeza enorme y los esbozos de las patas, el feto enroscado en

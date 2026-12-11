@@ -42,7 +42,7 @@ export interface GuideContent {
   /** More buttons under the list (the microcosm's portal). */
   readonly extra?: readonly { readonly label: string; readonly run: () => void; readonly dark?: boolean }[];
   /**
-   * T70 (Berón 2026-12-11: «dos modales, una que muestra las misiones y otra que muestra la jornada (tareas)», with a
+   * T74 (Berón 2026-12-11: «dos modales, una que muestra las misiones y otra que muestra la jornada (tareas)», with a
    * toggle): the views of this window, as a row of tabs under its title; tapping one runs it (it opens its content here).
    */
   readonly vistas?: readonly { readonly label: string; readonly on: boolean; run(): void }[];
@@ -106,7 +106,7 @@ export class GuideWindow {
     const me = c.me ? `<circle class="mm-me" cx="${X(c.me.x)}" cy="${X(c.me.z)}" r="${X(4.5 * u)}" stroke-width="${X(1.5 * u)}"/>` : "";
     const rows = c.steps
       .map((s, i) => {
-        // T70: `go: ""` is a step with nothing to go to (free time, a class that comes to her).
+        // T74: `go: ""` is a step with nothing to go to (free time, a class that comes to her).
         const btn = s.go === "" && !s.locked ? "" : s.locked ? `<span class="mm-lock" title="${esc(s.locked)}">🔒 ${esc(s.locked)}</span>` : `<button data-go="${i}" aria-label="${esc(`${s.go ?? (s.state === "done" ? "Volver" : "Ir")}: ${s.text}`)}">${esc(s.go ?? (s.state === "done" ? "Volver" : "Ir"))}</button>`;
         return `<li class="${s.state}"><span class="mm-pic" aria-hidden="true">${s.icon}</span><span class="mm-text"><b>${i + 1}.</b> ${esc(s.text)}${s.detail ? ` <em>· ${esc(s.detail)}</em>` : ""}</span>${btn}</li>`;
       })

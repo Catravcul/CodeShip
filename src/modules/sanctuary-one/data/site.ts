@@ -72,8 +72,15 @@ export const SEA = { x: 0, z: 0, r: 100 } as const;
  * anaconda's way (`ANILLO_ANACONDA`). Sur and the island go side by side (they touch); the rest leave narrow channels
  * between them, which the anaconda's back bridges. Ours (the shapes are Cold Sanctuary's).
  */
-export const CAPS_OUT = 290;
-export const CAP_SCALE = { hielo: 1.3, tierra: 1.1 } as const;
+/**
+ * D82 (Berón 2026-12-11 08:24: «las islas de tierra deberían ocupar el mismo espacio que los casquetes y iceberg juntos»,
+ * with the animals and the flora twice as big): the land grows (`CAP_SCALE.tierra` 1,1 → 1,34: its lobes' area, ~110 000
+ * m², that of the ice caps and the two icebergs together) and so the whole ring grows outwards by `CRECE_D82` m: the
+ * caps' outer shore, the trees and the anaconda's ways.
+ */
+export const CRECE_D82 = 70;
+export const CAPS_OUT = 290 + CRECE_D82;
+export const CAP_SCALE = { hielo: 1.3, tierra: 1.34 } as const;
 export const CAP_RING: Readonly<Record<string, { readonly rot: number; readonly a: number }>> = {
   Centro: { rot: 15, a: -14.3 },
   BosqueNorte: { rot: 10, a: 34.8 },
@@ -92,7 +99,7 @@ export const CAP_RING: Readonly<Record<string, { readonly rot: number; readonly 
  * between the caps' plates (out to 295,3 m) and the trees' bases (from 341,1 m) without touching them (mapa.test.ts).
  * Since T47 she swims out round the trees (`RECORRIDO_ANACONDA`); this ring is the free water the sea animals use.
  */
-export const ANILLO_ANACONDA = { x: 0, z: 0, r: 318, ancho: 44 } as const;
+export const ANILLO_ANACONDA = { x: 0, z: 0, r: 318 + CRECE_D82, ancho: 44 } as const;
 /**
  * The anaconda's way since T47 (Berón 2026-12-10, D37: «parece que se mordiera la cola; quizás es muy larga, entonces se
  * puede plantear que nade alrededor de los edificios-árbol para que tenga más espacio»): a circle out beyond the
@@ -103,7 +110,7 @@ export const ANILLO_ANACONDA = { x: 0, z: 0, r: 318, ancho: 44 } as const;
  * 65 % of the 5,5 km round, so her tail stays ~2 km behind her head (`cabeHolgada`). `ANILLO_ANACONDA` stays as the
  * water between the caps and the trees (the sea animals' channels, T28 and T41). Ours (mapa.test.ts).
  */
-export const RECORRIDO_ANACONDA = { x: 0, z: 0, r: 880 } as const;
+export const RECORRIDO_ANACONDA = { x: 0, z: 0, r: 880 + CRECE_D82 } as const;
 /**
  * A tree's base at sea (Berón 2026-11-21, ours): square like its trunk (Berón 2026-11-22: «las bases de los edificios
  * árbol no deben ser circulares»), 10 m to walk round the trunk, and its hull's depth under the deck, m.
@@ -114,7 +121,7 @@ export const BASE = { walk: 10, hull: 3 } as const;
  * from its nearest cap as on 2026-11-21 (Berón 2026-11-22: «el espacio entre edificios-árbol y los casquetes e islas se
  * debe disminuir a la mitad, para disminuir trayectos»), m.
  */
-export const TREE_RING_R: Readonly<Record<string, number>> = { servicios: 371, entrenamiento: 388, ciencias: 408, produccion: 435, campos: 414, residencia: 379 };
+export const TREE_RING_R: Readonly<Record<string, number>> = Object.fromEntries(Object.entries({ servicios: 371, entrenamiento: 388, ciencias: 408, produccion: 435, campos: 414, residencia: 379 }).map(([k, r]) => [k, r + CRECE_D82]));
 
 const capScale = (cap: string): number => (cap === "Sur" || cap === "Isla" ? CAP_SCALE.tierra : CAP_SCALE.hielo);
 /** A cap's frame on the ring: its Cold Sanctuary centre (by area), scale, turn, and the radius of its centre. */
@@ -579,17 +586,17 @@ export const DELFINES: readonly { readonly deg: number; readonly off: number; re
 ];
 export const NESTS: readonly Nest[] = [
   land("Bear", -180 + 19, -140, 12),
-  // Whales: two families, by the shores of Norte and Sur where the water before the caps is widest (T41: none lives in
+  // Whales: two families, by the shores of Norte and the island (D82: out of reach of the globe's wider foot) (T41: none lives in
   // the globe any more).
-  shore("Whale", 120, 30, 10),
-  shore("Seal", 20, 12, 6),
+  shore("Whale", 95, 20, 4),
+  shore("Seal", 35, 12, 6),
   shore("Seal", 180, 12, 6),
   shore("Seal", 300, 12, 6),
-  shore("Whale", 275, 60, 10),
+  shore("Whale", 240, 40, 6),
   land("Penguin", 60, -22, 6),
   land("Penguin", 66, -19, 6),
   shore("Orca", 285, 30, 12),
-  shore("Walrus", 60, 20, 6),
+  shore("Walrus", 75, 20, 6),
   shore("Walrus", 330, 14, 6),
   { species: "EmperorPenguin", x: EMPEROR.x - 3, z: EMPEROR.z + 2, radius: 5, marine: false },
   { species: "EmperorPenguin", x: EMPEROR.x + 3, z: EMPEROR.z - 2, radius: 5, marine: false },

@@ -30,7 +30,7 @@ export function runWord(m: Medium): "Correr" | "Acelerar" {
 }
 
 /**
- * LAS MARCHAS SIN «ACELERAR» (T70; Berón 2026-12-11: «el botón de acelerar ya no hace falta porque tenemos directamente
+ * LAS MARCHAS SIN «ACELERAR» (T74; Berón 2026-12-11: «el botón de acelerar ya no hace falta porque tenemos directamente
  * los botones de marchas de modo que lo podemos quitar para correr, nadar y volar»). B deja de existir: en tierra y en
  * el agua la primera marcha es su paso de siempre (andar, nadar) y las siguientes son correr / el crol rápido × x1, x3,
  * x6, x9; en el aire, las marchas de vuelo de siempre (x1…x9). L y R las cambian siempre (no solo corriendo).

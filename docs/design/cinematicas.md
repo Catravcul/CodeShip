@@ -14,7 +14,7 @@ Un solo modo para todo el juego: `src/ui/cinematica.ts` (`Cine`), sus datos en
   negras de cine arriba y abajo.
 - La cámara gira despacio alrededor del evento, algo por encima, a una distancia que lo ve entero (4 veces su tamaño,
   entre 3 y 400 m). Empieza con un **corte** directo al evento (como en el cine) y lo sigue si se mueve.
-- **Sin pelea por la cámara** (T70, D85; Berón: «la cámara parecía tambalear, ¿existe una pelea por el control de la
+- **Sin pelea por la cámara** (T74, D91; Berón: «la cámara parecía tambalear, ¿existe una pelea por el control de la
   cámara?»): la sí había. Cada fotograma la escena devuelve su cámara a Doménica y la cinemática se acercaba desde
   ahí, así que la cámara iba y venía (con la abeja ni llegaba). Ahora la cinemática guarda su propia posición de un
   fotograma a otro y nunca parte de la de la escena; y el balanceo del propio evento (nadar, aletear) se suaviza en el
@@ -24,7 +24,7 @@ Un solo modo para todo el juego: `src/ui/cinematica.ts` (`Cine`), sus datos en
   termina el evento al momento. Después, el mensaje del evento sale en la esquina del HUD (letras sin fondo).
 - No empieza si hay un reto abierto (ni pilotando a mano o en un duelo, en el 3).
 
-## El área de diálogo (T70, D86)
+## El área de diálogo (T74, D92)
 
 Berón: «cuando se generan las animaciones que no son MP4 se debe mostrar en la parte baja un área de diálogo junto a
 una ventana que muestra la cara del personaje del jugador en 3d, la imagen iría a la izquierda y a la derecha se podría

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MARCHAS_N, Marchas } from "./gears";
 
-describe("T70: las marchas sin «Acelerar» (Berón 2026-12-11)", () => {
+describe("T74: las marchas sin «Acelerar» (Berón 2026-12-11)", () => {
   it("la primera marcha es su paso; luego correr (o el crol) × x1, x3, x6, x9", () => {
     const m = new Marchas();
     expect(m.etiqueta("suelo")).toBe("andar");

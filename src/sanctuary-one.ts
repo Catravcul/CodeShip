@@ -778,7 +778,7 @@ function iniciacionCosa(q: (typeof INICIACION)[number]) {
   return area && it ? { area, it } : undefined;
 }
 /**
- * T70 (Berón 2026-12-11: «el botón de tareas debería estar entre los controles… dos modales, una que muestra las misiones
+ * T74 (Berón 2026-12-11: «el botón de tareas debería estar entre los controles… dos modales, una que muestra las misiones
  * y otra que muestra la jornada (tareas)»): the pad's «+» Tareas opens the guide in the view last seen, and its toggle
  * switches between Misiones (the story: her initiation, then the powerful ones) and Jornada (the workday's missions).
  */
@@ -1539,7 +1539,7 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
         walk.startJump(body, mv.forward !== 0 || mv.right !== 0, corre());
       },
     },
-    // T70 (Berón 2026-12-11): no B «Correr»/«Acelerar»: L and R are always the gears (the first on foot is walking, in
+    // T74 (Berón 2026-12-11): no B «Correr»/«Acelerar»: L and R are always the gears (the first on foot is walking, in
     // the water swimming; then running / the fast crawl × x1…x9; in the air, the flight's: domain/gears.ts Marchas).
     ...gearMoves((dir) => {
       if (vuelo.flying) {
@@ -1566,7 +1566,7 @@ const padSetup: Parameters<typeof GamePad.use>[2] = {
   grimorio: grimorio.pad(),
 };
 const pad = GamePad.use(root, "santuario-1", padSetup);
-/** T70: the gears on foot and in the water (the first, her pace), without B (domain/gears.ts `Marchas`). */
+/** T74: the gears on foot and in the water (the first, her pace), without B (domain/gears.ts `Marchas`). */
 const marchas = new Marchas();
 const medioMarcha = (): MedioMarcha => (body.motion === "agua" ? "agua" : "suelo");
 /** Running (or the fast crawl): a gear above her pace; flying, never (the flight has its own gears). */

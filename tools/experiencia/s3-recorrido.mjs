@@ -131,8 +131,8 @@ export async function s3Recorrido(j) {
     const gear = [...document.querySelectorAll(".rm-root")].some((g) => g.checkVisibility());
     return { on, all, gear };
   });
-  j.check("los mandos de la Switch del santuario 1: los 16 botones; Saltar, Trepar, zoom, + Tareas, − Mapa, captura Vista, inicio Ajustes, sin «Correr» (T70: las marchas)", pad.all === 16 && ["Saltar", "Trepar", "Acercar", "Alejar", "Tareas", "Mapa", "Vista", "Ajustes"].every((l) => pad.on.some((o) => o.startsWith(l))) && !pad.on.some((o) => /^(Correr|Acelerar)/.test(o)), JSON.stringify(pad.on));
-  // T70: Tareas is the pad's «+» (Misiones | Jornada): no task list in the gear menu.
+  j.check("los mandos de la Switch del santuario 1: los 16 botones; Saltar, Trepar, zoom, + Tareas, − Mapa, captura Vista, inicio Ajustes, sin «Correr» (T74: las marchas)", pad.all === 16 && ["Saltar", "Trepar", "Acercar", "Alejar", "Tareas", "Mapa", "Vista", "Ajustes"].every((l) => pad.on.some((o) => o.startsWith(l))) && !pad.on.some((o) => /^(Correr|Acelerar)/.test(o)), JSON.stringify(pad.on));
+  // T74: Tareas is the pad's «+» (Misiones | Jornada): no task list in the gear menu.
   j.check("Tareas está en el mando, no en el engranaje", (await p.locator(".s3-tasks").count()) === 0);
   await j.tap(".switch-pad .ap-plus", "+ Tareas");
   const g1 = await p.evaluate(() => ({ title: document.querySelector(".guide-window:not(.hidden) .mm-head b")?.textContent ?? "", tabs: [...document.querySelectorAll(".guide-window .mm-vistas button")].map((b) => `${b.textContent}${b.classList.contains("on") ? "*" : ""}`), rows: document.querySelectorAll(".guide-window .mm-list li").length }));
@@ -161,7 +161,7 @@ export async function s3Recorrido(j) {
   // 3. The task list: the initiation's posts of this island, each with «Ir»; she walks to post 2, the medical centre (the centrifuge seats her in its gondola on arrival).
   // (With s3-iniciacion-2 every post here has its challenge: the «En construcción» card is checked by PX-47's posts 10
   // and 13; post 6 went to the glacier.)
-  // T70 (D84): the list is the guide's «Misiones» view, from the pad's «+» Tareas (the view last seen: Misiones).
+  // T74 (D90): the list is the guide's «Misiones» view, from the pad's «+» Tareas (the view last seen: Misiones).
   const goOf = (id) => p.evaluate((x) => window.codeshipS3.tasks.findIndex((t) => t.id === x), id);
   await j.tap(".switch-pad .ap-plus", "+ Tareas");
   const rows = await p.evaluate(() => [...document.querySelectorAll(".guide-window .mm-list [data-go]")].length);

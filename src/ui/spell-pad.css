@@ -48,7 +48,7 @@ body.in-grimorio .vstick:not(.cam-stick > .vstick), body.in-grimorio .zg-pad { d
 .hz-f.hit { scale: 0.92; }
 .hz-empty { margin: 0 0 0 6px; font: 600 12px/1.2 system-ui, sans-serif; color: #f4ecff; text-shadow: 0 1px 3px #000; pointer-events: none; white-space: nowrap; }
 
-/* T70 (Berón 2026-12-11): the catalogues and «Volver» live in the slots, like the spells (no row of their own). */
+/* T74 (Berón 2026-12-11): the catalogues and «Volver» live in the slots, like the spells (no row of their own). */
 .hz-cat { background: radial-gradient(circle at 40% 35%, #8a68c8e6, #3a2560e6 70%); border-color: #e3ccffcc; }
 .hz-cat.vacio { opacity: 0.45; }
 .hz-btn.hz-volver { background: radial-gradient(circle at 40% 35%, #4a4f57e6, #1c1f24e6 70%); border-color: #ffffff80; }

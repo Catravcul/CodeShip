@@ -45,8 +45,8 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
     meaning: "La lista de tareas",
     usedIn: [
       { where: "Menú de vuelo: tareas", file: "src/adapters/three/flight-view.ts" },
-      { where: "Santuario 3: Tareas (Misiones | Jornada, T70)", file: "src/aerial-sanctuary.ts" },
-      { where: "Santuario 1: Tareas (Misiones | Jornada, T70)", file: "src/sanctuary-one.ts" },
+      { where: "Santuario 3: Tareas (Misiones | Jornada, T74)", file: "src/aerial-sanctuary.ts" },
+      { where: "Santuario 1: Tareas (Misiones | Jornada, T74)", file: "src/sanctuary-one.ts" },
       { where: "Estación: tareas", file: "src/station-interior.ts" },
       { where: "Ventanas de mapa: volver a la lista", file: "src/ui/map-window.ts" },
       { where: "Lista de tareas: volver", file: "src/ui/task-board.ts" },

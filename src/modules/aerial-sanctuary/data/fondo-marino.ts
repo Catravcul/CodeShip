@@ -4,7 +4,7 @@ import { failureMode } from "@modules/life-support/data/eclss-machines";
 import type { RackKind } from "@modules/life-support/domain/eclss";
 import { balanceS2, type TasasS2 } from "../domain/autosustento-s2";
 import { INNER_HALF } from "./bioma-island";
-import type { EsferaPisoDef } from "./pisos-esfera";
+import { PLANTA_EN_EL_SOL, type EsferaPisoDef } from "./pisos-esfera";
 
 /**
  * SANCTUARY 2 UNDER THE SEA FLOOR (D65, T65; Berón 2026-12-11: «la nave que ha pasado a sanctuary2 en teoría está bajo el
@@ -189,7 +189,8 @@ export const RETOS_S2: Readonly<Record<string, Procedure>> = {
 
 /** The plant's bubble (D65): a floor of 40 × 40 m like every floor (reglas.md §2.9), between the east floors and the special one. */
 export const PLANTA_S2 = {
-  def: { id: "autosustento:planta", tower: "autosustento", az: 62, rH: 620, y: 140, hondo: 14 } satisfies EsferaPisoDef,
+  // D79 (T68): inside the Sun, on its terrace 1 behind Entrenamiento (before, its own bubble at 62°, 620 m, 140 m).
+  def: PLANTA_EN_EL_SOL satisfies EsferaPisoDef,
   half: 20,
   label: "Planta de autosustento",
   reality: "ficcion" as Reality,

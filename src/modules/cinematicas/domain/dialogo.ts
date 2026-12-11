@@ -1,5 +1,5 @@
 /**
- * EL ÁREA DE DIÁLOGO DE LAS CINEMÁTICAS (T70; Berón 2026-12-11: «cuando se generan las animaciones que no son MP4 se
+ * EL ÁREA DE DIÁLOGO DE LAS CINEMÁTICAS (T74; Berón 2026-12-11: «cuando se generan las animaciones que no son MP4 se
  * debe mostrar en la parte baja un área de diálogo junto a una ventana que muestra la cara del personaje… la imagen iría
  * a la izquierda y a la derecha se podría escribir lo que dice o piensa… la narradora es la magnate»; modelo de
  * Warcraft III). Lo puro: qué línea va a cada segundo, cuántas letras se ven, y cómo se mueven la boca y los párpados

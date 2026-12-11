@@ -265,13 +265,13 @@ export interface Vec {
 }
 
 /**
- * THE MURALS, IN RELIEF IN THEIR SPHERES (D43, D57; before, D2, D15–D17, D31: round murals on the hall's wall, one a
- * planet, the Sun's at the lower pole; T50: statues). Berón (2026-12-10): «los murales pasen a ser objetos 3D… dentro de
+ * THE MURALS, AS STATUES IN THEIR SPHERES (D43, D77; before, D2, D15–D17, D31: round murals on the hall's wall, one a
+ * planet, the Sun's at the lower pole; T50: statues in rings; T58: in relief). Berón (2026-12-10): «los murales pasen a ser objetos 3D… dentro de
  * esferas transparentes que harían de marco; las esferas deben rotar y orbitar similar a los planetas reales»; D57
  * (2026-12-11): «…al convertirse en 3D deberían seguir viéndose igual de frente, pero con profundidad». Each planet keeps
- * its culture and its scenes in its bands (MURAL_PLANETS), painted as on the wall and carved in relief
- * (adapters/three/s3-murales-lienzo.ts, s3-murales-relieve.ts) in its glass sphere; the spheres go round the Sun, which
- * goes round Sagittarius A* (data/centro-galactico.ts: their sizes, orbits and turns). What stays here: the scenes, the cultures, the planets' order and the sky's eye (MURAL_EYE,
+ * its culture and its scenes in its bands (MURAL_PLANETS), as painted on the wall (adapters/three/s3-murales-lienzo.ts)
+ * and recreated as statues band by band where the painting has each figure (D77, T68: data/estatuas.ts) in its sphere;
+ * the planets go round the Sun, still in the hall's middle (D78: data/centro-galactico.ts: their sizes, orbits and turns). What stays here: the scenes, the cultures, the planets' order and the sky's eye (MURAL_EYE,
  * the sphere's middle, from which the charts are drawn: data/cielo-nave.ts, data/constelaciones.ts, `hallHit`).
  */
 export const MURAL_EYE: Vec = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z };

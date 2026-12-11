@@ -10,7 +10,7 @@ código: `src/ui/menu-arbol.ts` (puro, con pruebas en `ui/spell-pad-model.test.t
 
 ## Cómo funciona
 
-**Todo va en los casilleros** (T70, D82; Berón: «los botones de catálogo en el grimorio se supone que ocupan los
+**Todo va en los casilleros** (T74, D88; Berón: «los botones de catálogo en el grimorio se supone que ocupan los
 mismos slots de los demás hechizos, no tienen un área propia y lo mismo pasaría para el botón de "volver"»): no hay
 fila aparte.
 

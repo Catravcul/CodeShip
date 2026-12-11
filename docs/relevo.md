@@ -1215,3 +1215,21 @@ todos en 🟩.
   campos `pulpoK`/`pulpos` de la partida del 1 siguen (se ignoran en el 1).
 - **Queda:** cerdos y gallinas no son sólidos ni se apartan entre sí; los animales de la tundra merodean por el robledal.
 - **Procesos:** ninguno.
+
+## Relevo 2026-12-11 — T68 sistema-solar-estatuas (D77–D79, PR #131)
+
+- **Rama / worktree:** `sistema-solar-estatuas` (PR #131 hacia `integracion`).
+- **Pedido de Berón:** D77–D79 en `docs/plan-2026-12-11.md`; detalle en [design/montana-hueca.md](design/montana-hueca.md) «El sistema solar en el centro…».
+- **Hecho:** agujero negro al polo de abajo; Sol de 340 m quieto en el centro y planetas hasta 985 m; murales como estatuas por terrazas (`data/estatuas.ts`, probado contra las llamadas del pintor) con mirador; pisos y planta dentro del Sol, el especial arriba al norte; relieve de T58 retirado.
+- **Pendiente:** las terrazas del Sol no se pisan (al salir del suelo de una burbuja se cae al aire del Sol, sin suelo hasta su terraza); el Sol no gira (sus pisos irían con él); los planetas no llevan pisos porque orbitan; PX-49/PX-51 sin correr con la escala nueva; los rótulos de los planetas lejanos se leen poco desde lejos.
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/data src/adapters/three/s3-estatuas.test.ts src/adapters/three/s3-murales-lienzo.test.ts`; en vivo, `codeshipS3.mirador("sol")` (o el id de un planeta) lleva al mirador.
+- **Procesos:** ninguno corriendo (vite 5262 parado).
+- **Ojo:** `SOL_PARA_PISOS` copia las terrazas del Sol para evitar un ciclo de importación; una prueba de `pisos-esfera.test.ts` comprueba que coinciden. Ejes del Sol: mundo = (C.x − x, y, C.z − z).
+## Relevo 2026-12-11 — T67 `s3-cima-nubes` (PR #129)
+
+- Hecho: D73–D76 (nubes alrededor de la cumbre, edificios-árbol desmontados, estructuras en nubes colosales, pista en
+  nube en rodillo, isla con aspecto de Galápagos, mar de agua).
+- Queda: la flora y la fauna de la Isla de las alturas siguen siendo del Karakórum (pinos, íbices…): pasarlas a
+  Galápagos (tortugas, iguanas, Scalesia, Opuntia) es otra tarea con `species-sheet`. La cima de la nube en rodillo
+  es un rectángulo plano (de cerca, una losa blanca larga). `abeja-miembro.test.ts` falla en `integracion` desde T69
+  (opciones de Rastrear 14 ≠ 10): no es de T67.

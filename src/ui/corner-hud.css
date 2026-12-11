@@ -30,7 +30,7 @@ body.in-duel .hud-needs, body.in-tasks .hud-needs, body.in-areas .hud-needs, bod
 .hud-corner:has(.hud-msgs > .on) { max-width: min(420px, calc(100vw - 84px)); }
 /* Body states that hid the scene's notices keep hiding them in the corner. */
 body.in-island-nav .hud-msgs .cab-toast, body.in-tasks .hud-msgs .cab-toast, body.in-areas .hud-msgs .cab-toast { display: none; }
-/* T70 (Berón 2026-12-11: «me he acercado al tardígrado y pulpo y demás maestros y… me mostraban el mensaje con fondo»):
+/* T74 (Berón 2026-12-11: «me he acercado al tardígrado y pulpo y demás maestros y… me mostraban el mensaje con fondo»):
    the scenes' standing notices (`.hud-aviso`: what a maestro near her says, the bee pupa's stage) are corner words too,
    shown while they are not `.hidden`. */
 .hud-corner .hud-msgs > .hud-aviso:not(.hidden) { display: block; }

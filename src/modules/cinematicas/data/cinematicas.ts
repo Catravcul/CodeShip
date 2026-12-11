@@ -19,7 +19,7 @@ export interface CinematicaDef {
   /** El vídeo (en public/cinematicas/), si lo hay: entonces la cinemática es de vídeo. */
   readonly video?: string;
   /**
-   * T70: lo que se dice en la de cámara, en el área de diálogo de abajo (domain/dialogo.ts): la Magnate narra y
+   * T74: lo que se dice en la de cámara, en el área de diálogo de abajo (domain/dialogo.ts): la Magnate narra y
    * Doménica dice o piensa (entre paréntesis).
    */
   readonly dialogo?: readonly LineaDialogo[];

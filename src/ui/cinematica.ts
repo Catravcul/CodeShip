@@ -45,7 +45,7 @@ class CinematicaActiva {
   private started = false;
   private el: HTMLElement | undefined;
   private video: HTMLVideoElement | undefined;
-  /** T70: the dialogue area of a camera cinematic (its lines, the portrait). */
+  /** T74: the dialogue area of a camera cinematic (its lines, the portrait). */
   private lineas: readonly LineaDialogo[] = [];
   private dlg: HTMLElement | undefined;
   private retrato: Retrato | undefined;
@@ -113,7 +113,7 @@ class CinematicaActiva {
         // Straight to the event: a cut, as in cinema (easing from her, far away, lost the start of the event).
         Object.assign(c, poseCine(f, ev.radioM, 0, this.a0));
       }
-      // T70 (Berón 2026-12-11, the pig's birth: «la cámara parecía tambalear… ¿una pelea por el control de la cámara?»):
+      // T74 (Berón 2026-12-11, the pig's birth: «la cámara parecía tambalear… ¿una pelea por el control de la cámara?»):
       // the camera never eases from where the scene left it (that was the fight); and the event's own sway (a body that
       // swims, flaps or bobs) is smoothed out of the point it looks at, so only the slow orbit moves the frame.
       const kl = 1 - Math.exp(-3 * dt);
@@ -135,7 +135,7 @@ class CinematicaActiva {
   }
 
   /**
-   * T70 (Berón 2026-12-11, the Warcraft III model): at the bottom, the face of who speaks in 3D on the left (the Magnate
+   * T74 (Berón 2026-12-11, the Warcraft III model): at the bottom, the face of who speaks in 3D on the left (the Magnate
    * narrates; Doménica says or thinks) and on the right their name and words, written as they say them.
    */
   private dialogo(): void {

@@ -4,7 +4,7 @@ import { buildLayout } from "./layout";
 import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, MARCO, hollowPlan, specialFloorPlan } from "./montana";
 import { CEDRO, CEDRO_PARED, blockCorners } from "./arboles-colosales";
 import { ESFERAS_PISO } from "./pisos-esfera";
-import { PISOS_NUBE } from "./pisos-nube";
+import { CENTRO_NUBES, PISOS_NUBE, RING_NUBES_M } from "./pisos-nube";
 import { roomSize } from "./layout";
 import { BIOME_ISLAND, CORE_DEF, MOUNTAIN, gates } from "./bioma-island";
 import { keptClear } from "../domain/mountain";
@@ -42,7 +42,8 @@ import { CENSUS_BOARD } from "./campus-fixtures";
 import { STORY_ROUTE } from "@modules/story/data/ruta";
 import { FLY_GEARS, VUELO } from "../domain/vuelo-libre";
 import { CULTURES, MURAL_FRAME, MURAL_PLANETS, MURAL_SCENES, OLYMPIANS, SUN_STORIES } from "./muros-nave";
-import { AGUJERO_NEGRO, CUERPOS, SOL_GALACTICO, TECHO_SISTEMA_M, ZONA_SISTEMA_SOLAR, orbitaAlrededorDelSol, periodo } from "./centro-galactico";
+import { AGUJERO_NEGRO, CUERPOS, SOL, miradorDe, orbitaAlrededorDelSol, sistemaSolarEn } from "./centro-galactico";
+import { muralEnEstatuas } from "./estatuas";
 import { ESFERA } from "./esfera";
 import { CONSTELLATIONS } from "./constelaciones";
 import { DOME, GALAXY_ON_SKY, SGR_A, SKY, domePoint, domePointAbajo, galaxyDome, milkyWay } from "./cielo-nave";
@@ -95,7 +96,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
   });
 
-  it("§3 La nave: otra escena, una esfera (D36) llena de agua transparente de polo a polo (D23, D60) con burbujas de aire traspasables en cada piso y en cada cuerpo del sistema solar (D59, D60), sin isla (D18); toda ella es el espacio: en el centro Sagitario A* (D43) y a su alrededor el Sol y los planetas en esferas de vidrio con las estatuas de sus escenas (jeroglíficos, olímpicos, el rollo de Qingming…; las historias de Jesús en el Sol, D48), que giran y orbitan con los periodos reales comprimidos; arriba, de fondo, la Vía Láctea alrededor del sitio de Sagitario A* con las constelaciones", () => {
+  it("§3 La nave: otra escena, una esfera (D36) llena de agua transparente de polo a polo (D23, D60) con burbujas de aire traspasables en cada piso y en cada cuerpo del sistema solar (D59, D60), sin isla (D18); toda ella es el espacio: en el centro el Sol, gigante y quieto (D78), y a su alrededor los planetas en sus burbujas, cada una con su mural recreado en estatuas piso por piso como está pintado (D77: jeroglíficos, olímpicos, el rollo de Qingming…; las historias de Jesús en el Sol), que giran y orbitan con los periodos reales comprimidos; los pisos del santuario dentro del Sol, detrás de sus estatuas (D79); Sagitario A* en el polo de abajo, opuesto a la Vía Láctea (D78); arriba, de fondo, la Vía Láctea con las constelaciones", () => {
     // D36 «¿puedes cambiar el rombo a una esfera?»: as high and as deep as the rhombus' points (1025 m), round the lake's middle.
     expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
     expect(NAVE.apexY).toBe(NAVE.r);
@@ -123,17 +124,25 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(MURAL_PLANETS.find((p) => p.kind === "egipcio")!.scenes.length).toBeGreaterThanOrEqual(12);
     const gods = MURAL_SCENES.flatMap((s) => s.figures).filter((f) => OLYMPIANS.some((o) => o.id === f));
     expect(gods.length).toBe(OLYMPIANS.length);
-    // D43 (T50): Sagittarius A* in the sphere's middle, the Sun round it and the planets round the Sun, in glass spheres.
-    expect(AGUJERO_NEGRO.centro).toEqual(ESFERA.centre);
+    // D78 (T68): Sagittarius A* at the lower pole (opposite the Milky Way overhead); the Sun in the middle, still, and the
+    // planets round it in their bubbles.
+    expect(AGUJERO_NEGRO.centro.y).toBeLessThan(ESFERA.centre.y - 0.75 * ESFERA.r);
     expect(AGUJERO_NEGRO.source).toMatch(/Event Horizon Telescope/);
     expect(CUERPOS.map((c) => c.id)).toEqual(["sol", ...MURAL_PLANETS.map((p) => p.id)]);
-    expect(periodo(SOL_GALACTICO.periodoAños * 365.25)).toBeGreaterThan(periodo(CUERPOS[8]!.añoDias!));
+    expect(sistemaSolarEn(123)[0]!.centro).toEqual(ESFERA.centre);
     expect(CUERPOS.filter((c) => c.diaDias < 0).map((c) => c.id)).toEqual(["venus", "urano"]);
-    // D57 (T58): under the black hole (where the murals were since D31), its disc and T51's floors over it.
-    expect(ZONA_SISTEMA_SOLAR.centro.y + ZONA_SISTEMA_SOLAR.tubo).toBeLessThanOrEqual(AGUJERO_NEGRO.centro.y - TECHO_SISTEMA_M);
-    // D57: each sphere holds its mural as on the wall, in relief (adapters/three/s3-murales-*.ts), with its sizes; the
-    // Sun's with the stories of Jesus in bands.
-    for (const c of CUERPOS) expect(c.mural.r, c.id).toBeGreaterThan(7);
+    // D78: the spheres much bigger (T58: the Sun's 21,9 m, Jupiter's 42,5 m), the Sun the biggest.
+    expect(SOL.radio).toBeGreaterThan(300);
+    expect(CUERPOS.find((c) => c.id === "jupiter")!.radio).toBeGreaterThan(60);
+    // D77: each sphere holds its mural as statues on terraces, band by band, where the painting has each figure (its test:
+    // data/estatuas.test.ts and adapters/three/s3-murales-lienzo.test.ts), seen whole from its front viewpoint.
+    for (const c of CUERPOS) {
+      expect(c.mural.r, c.id).toBeGreaterThan(12);
+      expect(muralEnEstatuas(c.id).pisos.flatMap((p) => p.estatuas).length, c.id).toBeGreaterThan(5);
+      expect(miradorDe(c.id, 0).d, c.id).toBeGreaterThan(c.radio);
+    }
+    // D79: the floors (but the special one) inside the Sun.
+    expect(L.hollow.esferas.filter((e) => e.def.terraza !== undefined).length).toBe(L.hollow.esferas.length - 1);
     expect(SUN_STORIES.map((s) => s.id)).toEqual(["betesda", "samaritano", "zaqueo", "adultera", "sembrador"]);
     // D31: one neutral stone (the murals' frame); D15: the planets to scale (Mercury small by Jupiter), the Sun out of
     // the rule; D17: their orbits as threads; the real constellations round Sagittarius A*'s place on the map.
@@ -187,7 +196,15 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(N.hollow.esferas.some((e) => e.def.id === PLANTA_S2.def.id)).toBe(false);
   });
 
-  it("§4b D62: el 3 sobre las nubes: cada piso (los del santuario 1, la cima de Ciencias y el piso especial) sobre su propia nube en el cielo, sin esfera ni cristal; sin nave, ni lago, ni árboles colosales; el mar, un mar de nubes", () => {
+  it("§4b D62, D73–D76: el 3 sobre las nubes: cada piso (los del santuario 1, la cima de Ciencias y el piso especial) sobre su propia nube, en una corona alrededor de la cumbre, sin esfera, cristal ni losa; los edificios-árbol desmontados, y lo que estaba sobre el mar (casquetes, muelle, plataforma, pista) sobre nubes, colosales las grandes; el mar, de agua", () => {
+    // 2026-12-11 07:29 (D73) «las nubes deben estar todas alrededor de la punta de la montaña»; (D74) «los edificio-árbol se
+    // supone que se desmontan, y sus pisos que no estén vacíos pasan a nubes… la pista de aterrizaje también… a una nube»;
+    // (D76) «el agua que rodeaba la isla se convirtió en nubes… debe volver a ser agua».
+    for (const e of N.hollow.esferas) expect(Math.hypot(e.burbuja.c.x - CENTRO_NUBES.x, e.burbuja.c.z - CENTRO_NUBES.z), e.def.id).toBeCloseTo(RING_NUBES_M, 3);
+    expect(N.lifts).toHaveLength(0);
+    expect(N.props.some((q) => q.kind === "tree" || q.kind === "lift-shaft")).toBe(false);
+    expect(N.nubes!.estructuras.map((e) => e.id).sort()).toEqual(["lanzadera", "lanzadera-control", "muelle", "parque", "parque-control", "pista", "plataforma"]);
+    expect(N.world.waters.find((w) => w.id === "mar")).toBeDefined();
     const P = N.hollow;
     expect(P.escena).toBe("nubes");
     for (const t of TOWERS) {

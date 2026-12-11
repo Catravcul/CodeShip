@@ -6,7 +6,7 @@ const L: LineaDialogo[] = [
   { quien: "jugadora", texto: "(qué grande)", en: 3 },
 ];
 
-describe("el diálogo de las cinemáticas (T70)", () => {
+describe("el diálogo de las cinemáticas (T74)", () => {
   it("nada antes de la primera línea; luego la última que empezó, escribiéndose", () => {
     expect(dialogoEn(L, 0.5)).toBeUndefined();
     const a = dialogoEn(L, 1 + 2 / LETRAS_S)!;

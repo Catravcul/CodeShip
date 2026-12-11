@@ -52,6 +52,21 @@ Dickoré y Miehe 2007) y los bosques húmedos del Rakaposhi.
 
 ## La isla
 
+**Aspecto de isla de Galápagos (D75, T67, 2026-12-11; Berón: «¿la isla se podría cambiar para que tenga más aspecto de
+isla Galápagos?»)**: decidido aquí, **cambia el aspecto, no la forma**: la montaña y su cumbre se quedan (la corona de
+nubes con los pisos la rodea, D73). Como un volcán en escudo basáltico de Santa Cruz (864 m, escalado a nuestros 520 m:
+×0,6, licencia; [`data/isla-galapagos.ts`](../../src/modules/aerial-sanctuary/data/isla-galapagos.ts)): el suelo se
+colorea por **las zonas de vegetación de Santa Cruz** (litoral 0–11 m, árida con palo santo y Opuntia hasta 122 m,
+transición hasta 183 m, bosque de Scalesia, zona parda, Miconia y la pampa de helechos y juncias en lo alto; Wiggins y
+Porter 1971; Shimizu 1997), **más bajas a barlovento** (el sureste, los alisios y la garúa) que a sotavento (×1,7); **sin
+nieve**; **costa de lava negra** con algunas **playas de arena blanca**; **cuatro coladas jóvenes** de lava negra
+(pāhoehoe, ʻaʻā) por los flancos; la roca empinada, basalto oscuro; y **tres conos de toba** de palagonita ocre junto a
+la costa (como Bartolomé), con su borde y su cráter (`domain/mountain.ts` `conoAt`, en el suelo: se andan). Barato: solo
+cambian los colores por vértice del suelo (las mismas llamadas de dibujo) y tres conos en el campo de alturas.
+**Lo que no cambia todavía**: la flora y la fauna (el censo, los cinturones de Áreas y las plantas dibujadas: pinos,
+enebros, artemisa) siguen siendo las reales del Karakórum; pasarlas a especies de Galápagos (tortugas gigantes,
+iguanas, Scalesia, Opuntia…) es otra tarea, con `species-sheet`.
+
 Centro (1450, 250), 1600 × 1200 m, sin escalar (ya es gigante; solo la cabaña y el helipuerto crecen con la escala de
 presentación). **Licencia**: 1 m de la isla son 9 m de ladera real; la playa son 2 400 m y la cumbre, a 520 m sobre el
 mar, 5 080 m. Cada zona cae en su cinturón real (Batura): submontano hasta 2 700 m, montano hasta 3 500, subalpino

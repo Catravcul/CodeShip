@@ -109,7 +109,7 @@ export class S3Biome {
     this.maestros.vida.comedorEn = (id) => sitioEnComedor(L, id);
     // D43 (T51): in and out of the floors' glass spheres by their doors (inside the hall; outside, straight); D62: round
     // the floors' clouds and onto their landings.
-    this.maestros.vida.vuelo = (a, b) => (enLosPisos(L, a.x, a.z) && enLosPisos(L, b.x, b.z) ? caminoDeVuelo(a, b, obstaculosVuelo(L), recintoVuelo(L)) : [a, b]);
+    this.maestros.vida.vuelo = (a, b) => (enLosPisos(L, a.x, a.z, a.y) && enLosPisos(L, b.x, b.z, b.y) ? caminoDeVuelo(a, b, obstaculosVuelo(L), recintoVuelo(L)) : [a, b]);
     this.points = [];
     const p = L.graph.points.find((q) => q.id === "bioma:estacion:censo")!;
     this.board = { x: p.x, y: p.y, z: p.z };

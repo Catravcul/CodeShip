@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bancosAlrededor, cellLayer, cumuloBajoPiso, estandarte, lenticulares, marDeNubes, orograficas, puffCount, wrapAround, type CellLayer, type Cloud } from "./nubes";
+import { cellLayer, cumuloBajoPiso, estandarte, lenticulares, nubeRodillo, orograficas, puffCount, wrapAround, type CellLayer, type Cloud } from "./nubes";
 
 const SC: CellLayer = { kind: "estratocumulo", count: 12, half: 2000, base: 700, thick: 220, width: [300, 600], puffs: [4, 6], shade: [0.82, 1] };
 
@@ -124,7 +124,7 @@ describe("the mountain's clouds (Karakórum): orographic, lenticular and banner"
   });
 });
 
-describe("D62: los cúmulos de los pisos, los bancos alrededor de las bases y el mar de nubes", () => {
+describe("D62: los cúmulos de los pisos; D74: la nube en rodillo de la pista (D76: sin bancos ni mar de nubes)", () => {
   it("un cúmulo bajo un piso: su cima, bajo el suelo del piso; su cuerpo, de su grosor y más ancho que el suelo", () => {
     const c = cumuloBajoPiso(11, { x: 100, y: 350, z: -40 }, 60, 80);
     expect(c.kind).toBe("cumulo");
@@ -142,34 +142,19 @@ describe("D62: los cúmulos de los pisos, los bancos alrededor de las bases y el
     expect(cumuloBajoPiso(11, { x: 100, y: 350, z: -40 }, 60, 80)).toEqual(c);
   });
 
-  it("los bancos alrededor de una base: pegados a su borde, sin taparla, poco más altos que el mar", () => {
-    const r = { x0: -50, x1: 50, z0: -30, z1: 30 };
-    const cs = bancosAlrededor(3, r, { y: -0.6, alto: 6, aparte: 4 });
-    expect(cs.length).toBeGreaterThan(6);
-    for (const c of cs) {
-      const s = span(c);
-      expect(s.hi).toBeLessThanOrEqual(-0.6 + 6 + 1e-6);
-      for (const p of c.puffs) {
-        const x = c.x + p.dx;
-        const z = c.z + p.dz;
-        // Its middle out of the base and near its edge.
-        expect(x < r.x0 - 4 || x > r.x1 + 4 || z < r.z0 - 4 || z > r.z1 + 4).toBe(true);
-        expect(Math.max(r.x0 - x, x - r.x1, r.z0 - z, z - r.z1)).toBeLessThan(80);
-      }
-    }
+  it("D74 (T67): una nube en rodillo (volutus) bajo una franja larga: su cima plana bajo ella, de su grosor, a lo largo de toda la franja", () => {
+    const r = { x0: -2000, x1: 2000, z0: 100, z1: 220 };
+    const c = nubeRodillo(9, r, 340, 110);
+    expect(c.kind).toBe("rodillo");
+    const s = span(c);
+    expect(s.hi).toBeLessThanOrEqual(340);
+    expect(s.hi).toBeGreaterThan(335);
+    expect(s.lo).toBeGreaterThanOrEqual(340 - 110 - 1e-6);
+    expect(s.lo).toBeLessThan(340 - 80);
+    // It covers the strip end to end, every 100 m, and is cheap.
+    for (let x = r.x0; x <= r.x1; x += 100) expect(c.puffs.some((p) => Math.abs(c.x + p.dx - x) < p.sx && c.y + p.dy + p.sy > 330), String(x)).toBe(true);
+    expect(c.puffs.length).toBeLessThan(160);
+    expect(nubeRodillo(9, r, 340, 110)).toEqual(c);
   });
 
-  it("el mar de nubes: lomas bajas sobre el mar, lejos de las islas", () => {
-    const isla = { x0: 0, x1: 400, z0: 0, z1: 400 };
-    const cs = marDeNubes(5, { half: 3000, count: 60, y: -0.6, alto: 5, width: [120, 260] }, [isla]);
-    expect(cs.length).toBe(60);
-    for (const c of cs) {
-      const s = span(c);
-      expect(s.hi).toBeLessThanOrEqual(-0.6 + 5 + 1e-6);
-      const reach = Math.max(...c.puffs.map((p) => Math.hypot(p.dx, p.dz) + Math.max(p.sx, p.sz)));
-      const dx = Math.max(isla.x0 - c.x, 0, c.x - isla.x1);
-      const dz = Math.max(isla.z0 - c.z, 0, c.z - isla.z1);
-      expect(Math.hypot(dx, dz)).toBeGreaterThan(reach);
-    }
-  });
 });

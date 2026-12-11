@@ -12,7 +12,7 @@ body.en-cinematica { cursor: default; }
 .cine::before { top: 0; }
 .cine::after { bottom: 0; }
 .cine:has(.cine-video)::before, .cine:has(.cine-video)::after { display: none; }
-/* T70: the dialogue area (the Warcraft III model): at the bottom, the face in 3D on the left, name and words on the
+/* T74: the dialogue area (the Warcraft III model): at the bottom, the face in 3D on the left, name and words on the
    right; «Saltar» goes above it. It takes the place of the bottom letterbox bar. */
 .cine.con-dialogo::after { display: none; }
 .cine-dialogo { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 14px; align-items: flex-start; padding: 10px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); background: linear-gradient(#0b0d10e6, #000f); border-top: 2px solid #b08a4a; pointer-events: none; }

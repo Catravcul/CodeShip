@@ -5,7 +5,7 @@ import { DOMENICA_LOOK, lookOf, type Look } from "@modules/sanctuary-one/data/lo
 import { bocaEn, parpadoEn, type Expresion } from "@modules/cinematicas/domain/dialogo";
 
 /**
- * EL RETRATO DEL ÁREA DE DIÁLOGO (T70; Berón 2026-12-11: «una ventana que muestra la cara del personaje del jugador en
+ * EL RETRATO DEL ÁREA DE DIÁLOGO (T74; Berón 2026-12-11: «una ventana que muestra la cara del personaje del jugador en
  * 3d… también se podría usar esta ui para mostrar caras de otros personajes articulando y mostrando expresiones»; el
  * modelo de Warcraft III). La cabeza de verdad del personaje (la misma figura esculpida del juego, interior/figure.ts)
  * en su propio lienzo pequeño, con una boca que se abre al hablar, párpados que parpadean y la cabeza que asiente,

@@ -25,7 +25,7 @@ body.in-duel .guide-arrow, body.in-missions .guide-arrow, body.in-tasks .guide-a
 .guide-window .mm-lock { max-width: 40%; font-size: 12px; color: #8a5a32; text-align: right; }
 .guide-window .mm-extra { width: 100%; margin-top: 6px; }
 .guide-window .mm-extra.dark { background: #1a1a2e; }
-/* T70: the toggle Misiones | Jornada under the title (two views of the same window). */
+/* T74: the toggle Misiones | Jornada under the title (two views of the same window). */
 .guide-window .mm-vistas { display: flex; gap: 6px; margin-bottom: 8px; }
 .guide-window .mm-vistas button { flex: 1; min-height: 44px; border: 2px solid #b5583a; border-radius: 22px; background: transparent; color: inherit; font: inherit; }
 .guide-window .mm-vistas button.on { background: #b5583a; color: #fff; }

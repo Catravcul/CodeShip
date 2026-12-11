@@ -25,7 +25,7 @@ const DIGITS = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Dig
  * THE SPELLS MODE (T55, D50): over the pad, with the sticks and their rings hidden (ui/game-pad.ts), the pad's area
  * holds the grimorio (ui/pad-layout.ts `spellLayout`).
  *
- * T66 (D69) made it a TREE MENU (ui/menu-arbol.ts, docs/design/menu-arbol.md) and T70 (Berón 2026-12-11: «los botones
+ * T66 (D69) made it a TREE MENU (ui/menu-arbol.ts, docs/design/menu-arbol.md) and T74 (Berón 2026-12-11: «los botones
  * de catálogo… ocupan los mismos slots de los demás hechizos, no tienen un área propia, y lo mismo el botón de
  * "volver"») put the whole tree in the fixed slots (always the same ones for a screen; the empty ones show free):
  * - **At the root**, the catalogues (Estado, Mundo, Cuerpo, Elementos; `CATALOGOS`, an empty one dimmed), round.
@@ -150,7 +150,7 @@ export class SpellPad {
     const sel = this.selFor && cat ? all.find((h) => h.id === this.selFor) : undefined;
     const ops = sel ? (g.opciones?.(sel.id) ?? []) : [];
     if (!sel || !ops.length) this.selFor = undefined;
-    // T70 (Berón 2026-12-11: «los botones de catálogo… ocupan los mismos slots de los demás hechizos, no tienen un área
+    // T74 (Berón 2026-12-11: «los botones de catálogo… ocupan los mismos slots de los demás hechizos, no tienen un área
     // propia, y lo mismo el botón de "volver"»): everything goes in the slots. At the root, the catalogues; inside, slot
     // 0 is «Volver» (with the name of where she is) and then the sub-catalogues and the spells, or the spell's choices.
     type It = { k: "cat"; c: Catalogo } | { k: "hechizo"; h: PadHechizo } | { k: "opcion"; o: PadOpcion };
@@ -222,7 +222,7 @@ export class SpellPad {
     return `<button class="hz-btn hz-op${op.actual ? " on" : ""}${op.natural ? " natural" : ""}" data-hz="opcion" data-v="${esc(op.id)}" style="${pos(s)}" aria-pressed="${!!op.actual}" aria-label="${esc(aria)}" title="${esc(`${op.nombre}${nota ? ` · ${nota}` : ""}`)}">${ico}<span${n.length > 8 ? ' class="l"' : ""}>${esc(n)}</span></button>`;
   }
 
-  /** T70: a catalogue in its slot, round like the spells (an empty one, dimmed). */
+  /** T74: a catalogue in its slot, round like the spells (an empty one, dimmed). */
   private catHtml(c: Catalogo, n: number, i: number, s: SpellSlot): string {
     const key = i < DIGITS.length ? ` (${DIGITS[i]!.slice(5)})` : "";
     return `<button class="hz-btn hz-cat${n ? "" : " vacio"}" data-hz="cat" data-v="${c.id}" style="${pos(s)}" aria-label="Catálogo «${c.nombre}» (${n}): ${esc(c.titulo)}${key}" title="${esc(c.titulo)}"><i class="ap-ico">${FILTRO_ICON[c.id]}</i><span${c.nombre.length > 8 ? ' class="l"' : ""}>${c.nombre}</span></button>`;

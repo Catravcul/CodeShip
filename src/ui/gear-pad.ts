@@ -40,7 +40,7 @@ export function runButton(m: Medium): ActionPadButton {
 }
 
 /**
- * T70: the gears on foot and in the water without B (domain/gears.ts `Marchas`): always on L and R, the gear's word over
+ * T74: the gears on foot and in the water without B (domain/gears.ts `Marchas`): always on L and R, the gear's word over
  * the stick («andar», «correr», «x3»… or «nadar», «crol», «x3»…).
  */
 export function showMarcha(pad: ActionPad, tag: (text: string | undefined) => void, label: string, what: string): void {

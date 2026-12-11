@@ -234,7 +234,55 @@ Antes (el rombo, T35–T42):
 
 Antes (T35): ![La mitad de abajo a través del agua: Sagitario A* en la punta](../screenshots/s3t35-sagitario-abajo.png)
 
+## El sistema solar en el centro, los murales como estatuas y los pisos dentro (D77–D79; T68, 2026-12-11)
+
+> D77: los murales como estatuas 3D, por pisos, fieles al mural. D78: el agujero negro al polo opuesto a la Vía Láctea y
+> el sistema solar en el centro, mucho más grande. D79: los pisos del santuario dentro de las esferas del sistema solar.
+
+![El sistema solar gigante desde lejos: el Sol en el centro con sus terrazas de estatuas y los pisos dentro](../screenshots/s2t68-sistema-solar-lejos.png)
+
+**Dónde (D78).** El **Sol**, quieto en el centro de la nave (`solEn` = `ESFERA` centro). Los planetas lo orbitan con los
+periodos comprimidos de antes (`domain/orbitas.ts`) en la **eclíptica**, que es el plano horizontal de la nave
+(`eclipticaAEsfera`). **Sagitario A\*** baja al polo de abajo, 832 m bajo el centro (`AGUJERO_NEGRO_POLO`), opuesto a la
+Vía Láctea del techo. Su obstáculo de vuelo va con él. Nada lo necesitaba ya en el centro: la abeja nace en su nube del 3
+(D64).
+
+**Escala** (`ESCALA` en `data/centro-galactico.ts`, calculada y probada en `centro-galactico.test.ts`):
+
+| Dato | Valor | Por qué |
+| --- | --- | --- |
+| Radio del vidrio del Sol | **340 m** | Lo justo para que quepan las 4 terrazas de estatuas y, detrás, los pisos con 30 m de agua entre burbujas. |
+| Mural del Sol | 102 m adelantado hacia el sur (0,3 del radio); radio de mural ≈ 306 m | Deja detrás de cada terraza el hondo de los pisos. |
+| Planetas | radio = `parte` (≈ 0,15) × su mural; Júpiter ≈ 68 m, Saturno ≈ 91 m con anillos | `parte` sale de que Neptuno, el más lejano, llegue a **985 m** del centro (40 m de la pared de 1025 m). |
+| Órbitas | de Mercurio (justo fuera del Sol) a Neptuno (≈ 940 m) | Repartidas en raíz del semieje real para que todas se vean. Ficción de escala. |
+| Grosor del disco | ≈ 126 m | La losa que `libreDelSistemaSolar` guarda para quien construya alrededor. |
+
+**Las estatuas (D77).** Cada esfera recrea su mural como estatuas: sus bandas son **terrazas** (`data/estatuas.ts`,
+`muralEnEstatuas`) y cada personaje está en su terraza, en su orden, a la altura y con la orientación con que se pinta
+(`figurasPintadas` reproduce cada `draw*` de `s3-murales-lienzo.ts` y `s3-sol-historias.ts`; la prueba
+`s3-murales-lienzo.test.ts` compara los datos con las llamadas reales del pintor). Las historias, posiciones y personajes
+no cambian. Los objetos de las escenas (sicomoro, barca, puente, camilla) se tallan aparte y las figuras que iban en ellos
+se apoyan en ellos (`apoyo`). Dibujo: `adapters/three/s3-estatuas.ts` (las losas recortadas a la esfera; en el Sol, la
+terraza solo detrás del plano del mural, para que desde abajo no tape las de arriba).
+
+**El mirador.** Delante de cada esfera, un aro de oro marca el punto desde donde se lee el mural de frente
+(`miradorDe`: el mural entero en el campo vertical de 46° del iPhone, a 15 m del vidrio). En pruebas,
+`codeshipS3.mirador(id)` lleva allí.
+
+![El Sol desde su mirador: sus cuatro bandas de historias como terrazas de estatuas](../screenshots/s2t68-mirador-sol.png)
+
+**Los pisos dentro (D79).** Todos los pisos caben en el Sol, detrás de sus estatuas: cada burbuja apoya su suelo en una
+terraza (`SOL_PARA_PISOS`, `enElSol`), queda detrás del plano del mural y bajo la terraza de arriba, a 30 m de agua de
+las demás (`montana.test.ts`). Su puerta mira al sur, al mirador. El gimnasio, los campos y servicios arriba; ciencias y
+producción, abajo; la planta de autosustento (T65), en la terraza 1. **El piso especial** (188 m de radio) no cabe:
+tiene su esfera propia arriba al norte (az 90, 480 m de alto). Los planetas no llevan pisos porque orbitan. Siguen siendo
+burbujas de aire traspasables (D59, D60): vuelos, Mapa/Áreas «Ir», maestros y misiones no cambian.
+
+![El gimnasio en su burbuja, dentro del Sol](../screenshots/s2t68-piso-en-el-sol.png)
+
 ## Los murales en relieve y la Vía Láctea entera (D57, D63; T58, T59, 2026-12-11)
+
+> **Antes (hasta T68).** El relieve de los murales se retiró en T68 (D77): ahora son estatuas por terrazas (arriba).
 
 > «Los murales en 3D: se supone que los murales conservarían su tamaño, pero parece que al convertirlos en esferas se
 > han hecho muy pequeños… que de frente se vean idénticos al mural, pero con profundidad» (D57); «la Vía Láctea debe dar
@@ -265,6 +313,8 @@ Antes (T35): ![La mitad de abajo a través del agua: Sagitario A* en la punta](.
 ![D63 (T59): la Vía Láctea arriba y su espejo abajo; Sagitario A\* en medio y el sistema solar debajo](../screenshots/s3t59-via-lactea-entera.png)
 
 ## El centro galáctico: Sagitario A\* y el sistema solar de esferas con estatuas (hasta T58; D43, D48; T50, 2026-12-10)
+
+> **Antes (hasta T68).** El Sol ya no orbita el agujero negro: está quieto en el centro y Sagitario A\* en el polo de abajo (D78, arriba).
 
 > «Los murales pasen a ser objetos 3D, ¿quizás estatuas? Y estarían dentro de esferas transparentes que harían de marco;
 > las esferas deben rotar y orbitar similar a los planetas reales, y el Sol también, pues tengo entendido que el Sol

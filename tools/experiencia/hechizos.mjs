@@ -95,7 +95,7 @@ const modo = (p) =>
     sticks: [...document.querySelectorAll(".vstick")].filter((e) => e.checkVisibility()).length,
     rings: [...document.querySelectorAll(".switch-pad .ap-btn")].filter((e) => e.checkVisibility()).length,
     spells: [...document.querySelectorAll(".switch-pad .hz-btn[data-v]:not(.hz-cat)")].filter((e) => e.checkVisibility()).map((e) => ({ id: e.dataset.v, on: e.classList.contains("on"), pressed: e.getAttribute("aria-pressed") })),
-    // T70: the catalogs are in the slots (no row of their own); inside one, slot 0 is «Volver» with its name.
+    // T74: the catalogs are in the slots (no row of their own); inside one, slot 0 is «Volver» with its name.
     filters: [...document.querySelectorAll('.switch-pad .hz-cat[data-hz="cat"]')].filter((e) => e.checkVisibility()).map((e) => e.dataset.v),
     filtro: document.querySelector(".switch-pad .hz-volver")?.dataset.cat ?? "",
     libres: [...document.querySelectorAll(".switch-pad .hz-libre")].length,
@@ -142,7 +142,7 @@ export async function hechizos(j) {
   let s = await state(p);
   const air = await pad(p);
   j.check("«Volar» del grimorio la despega sola (unos 2 m) y cierra el grimorio", s.flying && !s.grimorio && s.body.y - y0 > 1.2, `y ${s.body.y.toFixed(2)} (desde ${y0.toFixed(2)}) · grimorio ${s.grimorio}`);
-  j.check("en el aire: A «Subir», X «Bajar» (mantener); T56 (D51): ZR libre, como en el suelo (sin «Al suelo»); T70: B libre (las marchas aceleran)", /^Subir/.test(air.A) && /^Bajar/.test(air.X) && /sin asignar/.test(air.ZR) && /sin asignar/.test(air.B), JSON.stringify(air));
+  j.check("en el aire: A «Subir», X «Bajar» (mantener); T56 (D51): ZR libre, como en el suelo (sin «Al suelo»); T74: B libre (las marchas aceleran)", /^Subir/.test(air.A) && /^Bajar/.test(air.X) && /sin asignar/.test(air.ZR) && /sin asignar/.test(air.B), JSON.stringify(air));
   const lv = await spellLabel(j, "Volar");
   j.check("T54: «Volar» queda activo (hechizo de estado) y el grimorio lo marca: «✓ Volar», «ACTIVO: púlsalo para cancelarlo»", s.activos.includes("volar") && /«✓ Volar»/.test(lv) && /ACTIVO/.test(lv), lv.slice(0, 90));
   const y1 = s.body.y;
@@ -301,14 +301,14 @@ export async function hechizos(j) {
   for (let i = 0; i < 4 && (await p.evaluate(() => !!document.querySelector(".switch-pad .hz-volver"))); i++) await j.tap(".switch-pad .hz-volver", "Volver");
   let m5 = await modo(p);
   j.check(
-    "T70: «Hechizos» oculta los joysticks y los botones del mando; en la raíz del menú árbol, los cuatro catálogos en los primeros casilleros (sin «Todos» ni área propia) y los demás, libres",
+    "T74: «Hechizos» oculta los joysticks y los botones del mando; en la raíz del menú árbol, los cuatro catálogos en los primeros casilleros (sin «Todos» ni área propia) y los demás, libres",
     m5.on && m5.sticks === 0 && m5.rings === 0 && m5.spells.length === 0 && m5.filters.join() === "estado,mundo,cuerpo,elementos" && m5.libres >= 6 && /Mover/.test(m5.toggle),
     JSON.stringify(m5),
   );
   await capture(j, "modo-hechizos", "El modo «hechizos»");
   await j.tap('.switch-pad .hz-cat[data-hz="cat"][data-v="estado"]', "Catálogo «Estado»");
   m5 = await modo(p);
-  j.check("T70: el catálogo «Estado» ocupa los casilleros: el primero es «Volver» con su nombre y los demás solo los de estado (Talla, Volar, Cambio de forma); sin catálogos aparte", m5.filtro === "estado" && m5.filters.length === 0 && m5.spells.length === 3 && m5.spells.every((x) => ["talla", "volar", "cambio-de-forma"].includes(x.id)), JSON.stringify(m5.spells));
+  j.check("T74: el catálogo «Estado» ocupa los casilleros: el primero es «Volver» con su nombre y los demás solo los de estado (Talla, Volar, Cambio de forma); sin catálogos aparte", m5.filtro === "estado" && m5.filters.length === 0 && m5.spells.length === 3 && m5.spells.every((x) => ["talla", "volar", "cambio-de-forma"].includes(x.id)), JSON.stringify(m5.spells));
   await j.tap(spell("Volar"), "Hechizo «Volar»");
   await p.waitForTimeout(1800);
   const back = await modo(p);

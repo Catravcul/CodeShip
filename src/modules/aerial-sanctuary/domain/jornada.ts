@@ -1,7 +1,7 @@
 import type { Shift, TaskBlock } from "./roster";
 
 /**
- * T70 (Berón 2026-12-11: «debemos tener dos modales, una que muestra las misiones y otra que muestra la jornada
+ * T74 (Berón 2026-12-11: «debemos tener dos modales, una que muestra las misiones y otra que muestra la jornada
  * (tareas)»): Doménica's day in sanctuaries 2 and 3, the view «Jornada» of the missions guide. The same working day
  * as everyone's (roster.ts `dayPart`): training, three blocks of tasks (the posts that have someone on shift today, per
  * the rotation), lunch, the class of elementals over the sea (D7, 16–18) and free time. The story (her initiation, post

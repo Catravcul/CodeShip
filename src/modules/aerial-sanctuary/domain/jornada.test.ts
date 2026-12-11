@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BLOQUES_JORNADA, estadoBloque, puestosDeTurno } from "./jornada";
 import { dayPart, taskBlock } from "./roster";
 
-describe("la jornada de Doménica (T70)", () => {
+describe("la jornada de Doménica (T74)", () => {
   it("sus bloques siguen el día de todos (roster.dayPart) y no dejan huecos de 8 a 24", () => {
     let h = 8;
     for (const b of BLOQUES_JORNADA) {

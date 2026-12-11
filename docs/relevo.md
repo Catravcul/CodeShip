@@ -1297,9 +1297,9 @@ todos en 🟩.
 - **Pendiente:** con forma de insecto los choques siguen siendo los de su cuerpo humano (sus alas atraviesan paredes);
   en el 1 no se miró en vivo (el código es el mismo).
 - **Procesos:** ninguno (vite 5284 parado).
-## Relevo 2026-12-11 — T81 `s3-galapagos` (D103)
+## Relevo 2026-12-11 — T81 `s3-galapagos` (D103, PR #145)
 
-- **Rama / worktree:** `s3-galapagos` en `../codeship-s3-galapagos`, PR hacia `integracion` (fila T81 del plan), sin fusionar.
+- **Rama / worktree:** `s3-galapagos` en `../codeship-s3-galapagos`, PR #145 hacia `integracion`, sin fusionar.
 - **Hecho:** `bioma-real.ts` con las especies de Santa Cruz (9 animales, 9 plantas, 3 bancos, carroña) y el clima de
   Puerto Ayora; las del Karakórum en `bioma-karakorum.ts` (solo pruebas). Morfología `santuario3-galapagos.ts`
   (tortuga con caparazón, `lagarto()`, aves) y `conductas-s3-galapagos.ts`; rutinas, rasgos, cortejos, rivalidades y

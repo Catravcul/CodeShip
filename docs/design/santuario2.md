@@ -1,5 +1,15 @@
 # El santuario 2: la nave de agua
 
+> **2026-12-12 (D119, D122–D130, [plan-2026-12-12.md](../plan-2026-12-12.md)) manda sobre lo de abajo donde difiera.**
+> Los tres ejes del 2: la **planta nuclear**, el **entrenamiento de piloto** (los puestos de formación vienen del 3; al
+> acabarlos se da el permiso del cohete del 3) y el **fondo más profundo del mar** (la fosa de las Sandwich del Sur, 8 265 m,
+> en lugar de los 500 m del mar de Ross), más los pisos estándar. La nave tiene **dos compuertas sin túnel**: la de arriba
+> (en la punta, donde hoy está el centro de la Vía Láctea) sale al fondo del mar, y la otra lleva a la planta nuclear,
+> cada una a su escena. La planta, real y a escala, separada por la roca (Cold Sanctuary `sitio-nuclear.md` §4 y §25). En
+> la esfera: fuera las estatuas y sus terrazas (quedan las esferas), planetas que caben en su órbita, todo (también el Sol)
+> quieto o igual de lento, y el agujero negro transparente para ver las fases del emblema. Protector del 2: por decidir
+> (recomendado el calamar colosal, con el pulpo de emblema). Tareas T95–T101.
+
 El santuario 2 (Santuario Marino, nivel 2) es la nave de la montaña: una esfera llena de agua con burbujas de aire para
 cada construcción ([montana-hueca.md](montana-hueca.md) «La nave de agua», D59–D61). Es la misma escena que el 3
 (`src/aerial-sanctuary.ts` con `nivelEscena() === 2`, layout «nave»). Cada tema tiene su sección.

@@ -1,5 +1,7 @@
 # Santuario 3: los puestos de la iniciación, entrenadoras, glaciar y vuelos (ramas `s3-iniciacion-1` y `-2`)
 
+> **2026-12-12 (D119):** estos puestos pasan al **santuario 2**; al acabarlos se da el permiso para tomar el cohete del 3. El vuelo parabólico del Il-76 (y su pista) se cambia por el entrenamiento en flotabilidad neutra en el agua de la nave. Tarea T95 de [plan-2026-12-12.md](../plan-2026-12-12.md).
+
 Las fases 4 y 5 de [santuario3-iniciacion.md](santuario3-iniciacion.md) §5.3, con las respuestas de Berón del 2026-11-18 (vuelos con
 dos modos, escala para todas las áreas, el muelle fuera de los 300 m; sin sustituta fuera del turno; salen antes en vez de andar más
 deprisa). Casos AER-10 a AER-15 (fase 4) y AER-16 a AER-23 (fase 5) en [casos.md](../qa/casos.md); recorridos PX-46

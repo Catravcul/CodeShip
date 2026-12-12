@@ -1,0 +1,53 @@
+/* The microcosm's story cards (src/microcosmos-academia.ts); its arrow and missions window are the shared mission guide (mission-guide.css). */
+.micro-card {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translate(-50%, -50%) scale(0.9);
+  width: min(86vw, 360px);
+  padding: 16px;
+  border-radius: 16px;
+  background: rgba(245, 236, 214, 0.95);
+  color: #2a2018;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.4s, transform 0.4s;
+  pointer-events: none;
+  font-family: Georgia, "Times New Roman", serif;
+}
+.micro-card.on {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.micro-card-pic {
+  font-size: 64px;
+  line-height: 1.1;
+}
+.micro-card-lead {
+  font-size: 13px;
+  color: #8a5a32;
+  margin: 6px 0 4px;
+  letter-spacing: 0.04em;
+}
+.micro-card-text {
+  font-size: 16px;
+}
+.micro-card-strip {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  font-size: 20px;
+}
+.micro-card-strip span {
+  opacity: 0.35;
+}
+.micro-card-strip span.done {
+  opacity: 0.9;
+  filter: grayscale(0.6);
+}
+.micro-card-strip span.now {
+  opacity: 1;
+  transform: scale(1.3);
+}

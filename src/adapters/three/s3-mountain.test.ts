@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest";
+import * as THREE from "three";
+import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
+import { HOLLOW, NAVE, ceilingAt } from "@modules/aerial-sanctuary/data/montana";
+import { SKY } from "@modules/aerial-sanctuary/data/cielo-nave";
+import { GATE_HALF_M, gates } from "@modules/aerial-sanctuary/data/bioma-island";
+import { gateAlongWall } from "@modules/aerial-sanctuary/data/montana";
+import { buildMountain } from "./s3-mountain";
+import { skySurface } from "./s3-wall-art";
+import { SPHERE_MESH_OUT_M } from "./s3-esfera";
+
+/** D2 (Berón 2026-12-08): «La pirámide del santuario 3 es el espacio. Quita las paredes con respiraderos… El suelo de la
+ * pirámide también es espacio, con estrellas y oscuridad». */
+describe("la nave es el espacio: sin paneles; un cielo en cada mitad de la esfera (montana-hueca.md, D36)", () => {
+  it("ni muros de paneles ni fondo de arena", () => {
+    const g = buildMountain(buildLayout(1));
+    expect(g.children.filter((o) => o.name.startsWith("nave-muro"))).toEqual([]);
+    expect(g.getObjectByName("nave-techo-0")).toBeUndefined();
+    expect(g.getObjectByName("nave-fondo")).toBeUndefined();
+    // No canvas in the tests: the skies (s3-wall-art.ts, s3-esfera.ts) build with a document only.
+    // The columns' collars, if any, stay under the roof.
+    const box = new THREE.Box3();
+    for (const o of g.children.filter((c) => c.name.startsWith("columna-"))) expect(box.setFromObject(o).min.y, o.name).toBeLessThan(ceilingAt(o.position.x, o.position.z));
+  });
+
+  it("la superficie del cielo de arriba es la mitad de arriba de la esfera, del lago a su polo, abierta en las compuertas, en una sola malla (D36)", () => {
+    const geo = skySurface();
+    const p = geo.getAttribute("position");
+    const uv = geo.getAttribute("uv");
+    let top = -Infinity;
+    let low = Infinity;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i);
+      const y = p.getY(i);
+      const z = p.getZ(i);
+      top = Math.max(top, y);
+      low = Math.min(low, y);
+      expect(Math.hypot(x - HOLLOW.x, y - NAVE.waistY, z - HOLLOW.z)).toBeCloseTo(NAVE.r + SPHERE_MESH_OUT_M, 2);
+      expect(uv.getX(i)).toBeGreaterThanOrEqual(0);
+      expect(uv.getX(i)).toBeLessThanOrEqual(1);
+      expect(uv.getY(i)).toBeGreaterThanOrEqual(0);
+      expect(uv.getY(i)).toBeLessThanOrEqual(1);
+    }
+    expect(top).toBeCloseTo(NAVE.apexY + SPHERE_MESH_OUT_M, 2);
+    expect(low).toBeCloseTo(SKY.fromY, 6);
+    // Open where the gates' tunnels come through: no triangle of it in front of a tunnel's mouth, above the water.
+    const holes = gates().map((q) => gateAlongWall(q.x));
+    for (let i = 0; i < p.count; i += 3) {
+      const cx = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3;
+      const cy = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3;
+      const cz = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3;
+      if (cz > HOLLOW.z - NAVE.r + 50 || cy < 0 || cy > 10) continue;
+      for (const ix of holes) expect(Math.abs(cx - ix), `${cx} ${cy}`).toBeGreaterThan(GATE_HALF_M);
+    }
+    // Cheap: a few thousand triangles.
+    expect(p.count / 3).toBeLessThan(10_000);
+  });
+});

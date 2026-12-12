@@ -1,0 +1,96 @@
+import { LEVELS } from "@modules/levels/data/levels";
+import type { SaveSlot } from "@modules/saves/domain/save-slot";
+import { isRecord } from "@core/snapshot";
+import { cannotResume, savedGames, startSession } from "./adapters/storage/saved-games";
+import { AERIAL_LEVEL, MARINO_LEVEL, aerialOpens } from "@modules/saves/domain/aerial-state";
+import { fijarNivelEscena } from "./nivel-escena";
+import { TERRESTRE_LEVEL, terrestreOpens } from "@modules/saves/domain/terrestre-state";
+import { showLoading } from "./ui/loading-screen";
+import { StartScreen } from "./ui/start-screen";
+import { withMagnate } from "./ui/settings-magnate";
+
+/**
+ * The page's entry: the start screen first, on every load (Berón, 2026-11-18; docs/design/santuario3-iniciacion.md
+ * §5), and the game only once a level is chosen: the space sanctuary (6, main.ts), the aerial one (3,
+ * aerial-sanctuary.ts, docs/design/santuario3-escena.md) or the marine one (2: the same scene in the ship of water,
+ * src/nivel-escena.ts). The games
+ * are saved on this device (docs/design/partidas.md): «Continuar» resumes the newest one, and the screen's gear
+ * lists them (choose, delete) with «Jugar sin partida guardada».
+ */
+const book = savedGames();
+
+/** A kept game's settings go back to their keys before the game reads them (scale and spacing build the interiors). */
+function restoreSettings(slot: SaveSlot): void {
+  const s = isRecord(slot.state) ? slot.state.settings : undefined;
+  if (!isRecord(s)) return;
+  try {
+    if (typeof s.ajustes === "string") {
+      // The grimorio magnate is the start screen's (D35): the kept game's settings do not change it.
+      localStorage.setItem("codeship.ajustes", withMagnate(s.ajustes));
+      // The challenge view (HUD or panel) keeps its own key too (duel-view.ts).
+      const view = (JSON.parse(s.ajustes) as { challengeView?: unknown }).challengeView;
+      if (view === "hud" || view === "panel") localStorage.setItem("codeship.retos-ui", view === "hud" ? "compacta" : "panel");
+    }
+    if (typeof s.pasoAPaso === "boolean") localStorage.setItem("codeship.retos-ordenar", s.pasoAPaso ? "pasos" : "todo");
+    if (typeof s.aterrizaje === "string") localStorage.setItem("codeship.aterrizaje", s.aterrizaje);
+  } catch {
+    /* private mode: the game applies them itself */
+  }
+}
+
+/**
+ * From level 3's launch to level 6 (docs/design/partidas.md, «Del 3 al 6»): the aerial sanctuary wrote the slot as a
+ * level-6 hand-over and left its id here before reloading; the space game starts from it at once, with no start screen.
+ */
+const NEXT_KEY = "codeship.seguir";
+function goOn(): boolean {
+  let id: string | null = null;
+  try {
+    id = sessionStorage.getItem(NEXT_KEY);
+    sessionStorage.removeItem(NEXT_KEY);
+  } catch {
+    return false;
+  }
+  const slot = id ? book.list().slots.find((s) => s.id === id) : undefined;
+  if (!slot || cannotResume(slot)) return false;
+  restoreSettings(slot);
+  startSession({ slotId: slot.id, resume: slot });
+  performance.mark("codeship-inicio-elegido");
+  showLoading("espacio");
+  void import("./main");
+  return true;
+}
+
+const start = new StartScreen(
+  document.body,
+  LEVELS,
+  {
+    list: () => book.list(),
+    why: cannotResume,
+    remove: (id) => book.remove(id),
+    freeSlot: () => book.newSlot(),
+    // Sanctuary 4 opens once a game of 3 has surpassed its 17 giant insects (T21); 2, once a game of 1 surpassed the whale (T22).
+    opened: () => [...new Set(book.list().slots.flatMap((s) => (s.level === AERIAL_LEVEL || s.level === MARINO_LEVEL ? aerialOpens(s.state) : s.level === TERRESTRE_LEVEL ? terrestreOpens(s.state) : [])))],
+  },
+  (level, choice) => {
+    if (level.id !== "espacio" && level.id !== "aereo" && level.id !== "marino" && level.id !== "terrestre") return;
+    // How long the player looked at the start screen is not loading time (tools/experiencia measures from here).
+    performance.mark("codeship-inicio-elegido");
+    if (choice.kind === "continuar") {
+      restoreSettings(choice.slot);
+      startSession({ slotId: choice.slot.id, resume: choice.slot });
+    } else startSession({ slotId: book.newSlot(), resume: undefined });
+    start.close();
+    // Every sanctuary its loading screen until its first frame (reglas.md §5.3: all sanctuaries equivalent).
+    showLoading(level.id);
+    // The 2 (D61, T61) is the aerial scene too, inside the ship of water: its level is fixed before it loads.
+    if (level.id === "marino") fijarNivelEscena(2);
+    void (level.id === "aereo" || level.id === "marino" ? import("./aerial-sanctuary") : level.id === "terrestre" ? import("./sanctuary-one") : import("./main"));
+  },
+);
+// La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).
+if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");
+else if (!goOn()) start.open();
+performance.mark("codeship-inicio");
+// Test hook, only in dev builds or with `?prueba` (tools/experiencia/inicio.mjs reads the map's view).
+if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipInicio: StartScreen }).codeshipInicio = start;

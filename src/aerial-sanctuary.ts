@@ -1,0 +1,2860 @@
+import * as THREE from "three";
+import { WORLD_SCALE } from "@core/scale";
+import { ACTION_REACH_M } from "@core/spacing";
+import { moveJoystick } from "@core/realism";
+import { BOARD_DAYS_PER_REAL_S } from "@core/board-time";
+import { radioCubierta } from "@modules/aerial-sanctuary/data/pisos-esfera";
+import { buildLayout, islandOf, roomDoor, type IslandDef, type IslandId, type LiftDef, type MachineDef } from "@modules/aerial-sanctuary/data/layout";
+import { airAt, easeStep, placeAt, step, waterAt, type Body } from "@modules/aerial-sanctuary/domain/walk";
+import { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
+import { nearestPoint, shortestWay, type WayPoint } from "@modules/aerial-sanctuary/domain/route";
+import { cabHeight, liftPhase, liftSeconds } from "@modules/aerial-sanctuary/domain/lift";
+import { legPose, planTrip, tripSeconds, type Craft, type CraftSpec, type Leg } from "@modules/aerial-sanctuary/domain/travel";
+import { RUNNING, scan, type StopState } from "@modules/aerial-sanctuary/domain/energy";
+import { AIR_BIRDS, BIRD_HOME, BIRD_STOP, CRAFT, LIFT, TURBINE } from "@modules/aerial-sanctuary/data/facts";
+import { IN_CONSTRUCTION, LAUNCH_TASK, READY_POSTS, initiationTasks } from "@modules/aerial-sanctuary/application/initiation";
+import { stationFor } from "@modules/aerial-sanctuary/application/stations";
+import { flightChore } from "@modules/aerial-sanctuary/application/flight-program";
+import { launchStage, stageFor, STAGED_POSTS, type Stage } from "@modules/aerial-sanctuary/data/stages";
+import { launchChallenges } from "@modules/aerial-sanctuary/application/launch";
+import { missingBeforeLaunch, nextLaunchStep, type LaunchStep } from "@modules/aerial-sanctuary/domain/launch-sequence";
+import { BENNU_TRIP } from "@modules/aerial-sanctuary/data/facts";
+import { launchHandover, HANDOVER_LEVEL } from "@modules/saves/domain/launch-handover";
+import { TRAINERS, trainerById } from "@modules/aerial-sanctuary/data/trainers";
+import { ENCARGADOS, Nombre, RECEPCION, aNombre, encargadoById, encargadosDePuesto, type Encargado } from "@modules/aerial-sanctuary/data/encargados";
+import { encargadoDe, dueloEn, papelDe, progresoInsectos } from "@modules/aerial-sanctuary/application/encargados";
+import { areaDe, diaDelReloj, encargadoDelDia, encargadosDelDia, entrenadoraDelDia, entrenadorasDelDia } from "@modules/aerial-sanctuary/application/rotacion";
+import { sitioEnArea, sitioEnComedor } from "@modules/aerial-sanctuary/application/sitio-aula";
+import { claseSobreElMar } from "@modules/aerial-sanctuary/application/clase-elementales";
+import { S3Clase } from "./s3-clase";
+import { dueloDe } from "@modules/aerial-sanctuary/data/duelos-insectos";
+import { DueloAmistoso, type Accion } from "@modules/duelo-amistoso/domain/duelo";
+import type { EfectoDuelo } from "@modules/magia/domain/efectos";
+import { DueloView } from "./ui/duelo-view";
+import type { Fuera, SitioPuesto } from "@modules/aerial-sanctuary/application/maestros";
+import { sitioDePuesto } from "@modules/aerial-sanctuary/application/sitio-puesto";
+import { EncargadoFigura } from "./adapters/three/s3-encargado-figura";
+import { helperSpot } from "./adapters/three/s3-stage";
+import { boardHour, clockText, nextShift, trainerFor } from "@modules/aerial-sanctuary/domain/roster";
+import { beatsFor } from "@modules/aerial-sanctuary/domain/station-beat";
+import { handHover, handStart, handStep, handTap, type HandControl, type HandState } from "@modules/aerial-sanctuary/domain/hand-flight";
+import { HAND } from "@modules/aerial-sanctuary/data/facts";
+import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
+import { HOLLOW, NAVE, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, dropLimit, inHallScene, isHallLake, recintoVuelo, type EscenaPisos } from "@modules/aerial-sanctuary/data/montana";
+import { caminoDeVuelo, porche } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
+import { moverAire } from "@modules/aerial-sanctuary/data/agua-nave";
+import { miradorDe } from "@modules/aerial-sanctuary/data/centro-galactico";
+import { nivelEscena } from "./nivel-escena";
+import { S2FaunaAbisal } from "./adapters/three/s2-fauna-abisal";
+import { maestroDef } from "@modules/aerial-sanctuary/data/maestros";
+import { ACCELERATE_X, VUELO, VueloLibre, mundoVuelo, type Field } from "@modules/aerial-sanctuary/domain/vuelo-libre";
+import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
+import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
+import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
+import { CAMPUS_RETOS } from "@modules/aerial-sanctuary/data/campus";
+import { ENTRADA_S2, RETOS_S2 } from "@modules/aerial-sanctuary/data/fondo-marino";
+import { NUBE_ABEJA } from "@modules/aerial-sanctuary/data/pisos-nube";
+import { abrirCieloAlPozo, buildFondoS2 } from "./adapters/three/s2-fondo";
+import { S2ConsolaPlanta } from "./s2-consola-planta";
+import { enElPozo, enViaje, viajeEsclusa } from "@modules/aerial-sanctuary/data/planta-s2";
+import { along, flightSpeed, route as carpetPath, type Route } from "@modules/sanctuary-one/domain/motion";
+import { applyReward, procedureReto } from "@modules/sanctuary-one/application/challenges";
+import { CrewMember } from "@modules/crew/domain/crew-member";
+import { Cine } from "./ui/cinematica";
+import { CornerHud, cornerHud } from "./ui/corner-hud";
+import { GuideArrow, GuideWindow, planLabel, planRect, planUnit, type GuideStep } from "./ui/mission-guide";
+import { BLOQUES_JORNADA, estadoBloque, puestosDeTurno, type QueJornada } from "@modules/aerial-sanctuary/domain/jornada";
+import { GuideBeacon } from "./adapters/three/guide-beacon";
+import { planBox, stepStates } from "@modules/missions/domain/guia";
+import { ChoreRun, type Chore } from "@modules/chores/domain/chore";
+import type { Answer } from "@modules/mind-duel/domain/exercise";
+import type { AreaMap, AreaNode, AreaScope } from "@modules/tasks/application/areas";
+import type { Task } from "@modules/tasks/application/task-list";
+import { AutoSave } from "@modules/saves/application/auto-save";
+import { boardDayOf } from "@modules/saves/domain/space-state";
+import { AERIAL_LEVEL, ISLAND_NAME, MARINO_LEVEL, type AerialState } from "@modules/saves/domain/aerial-state";
+import { playSession, savedGames } from "./adapters/storage/saved-games";
+import { bird, buildBlocks, buildFloors, buildProps, buildSea, buildWater, carpet, helicopter } from "./adapters/three/aerial-models";
+import { buildFixtures } from "./adapters/three/s3-fixtures";
+import { buildMountain, isClearWater } from "./adapters/three/s3-mountain";
+import { buildPisosEsfera } from "./adapters/three/s3-pisos-esfera";
+import { CentroGalactico } from "./adapters/three/s3-centro-galactico";
+import { nubesS3 } from "./adapters/three/nubes";
+import { buildCimasNube } from "./adapters/three/s3-pisos-nube";
+import { buildS1Scene } from "./adapters/three/s1-models";
+import { buildGiantTrees } from "./adapters/three/s3-giant-trees";
+import { warmUp } from "./adapters/three/precalentar";
+import { DynamicResolution, depthOptions } from "./adapters/three/resolucion-dinamica";
+import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
+import { Walker } from "./adapters/input/walker";
+import { RootMenu } from "./ui/root-menu";
+import { RetoPicker } from "./ui/reto-picker";
+import { chooseReto, offerReto } from "./ui/interaction";
+import { SimTanks } from "./adapters/three/sim-tank";
+import { MICROCOSMOS, SIM_TANK } from "@modules/sanctuary-one/data/simulacion";
+import { MicroHost } from "./micro-host";
+import { ICON } from "./ui/icons";
+import { MachinePanel } from "./ui/machine-panel";
+import { GamePad } from "./ui/game-pad";
+import { GrimorioJugadora, marDeMundo } from "./grimorio-jugadora";
+import { MANDO_POSADA, MANDO_VUELO, alLanzarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
+import { gearMoves, showGears, showMarcha } from "./ui/gear-pad";
+import { Marchas, runGearMs, type MedioMarcha } from "@modules/aerial-sanctuary/domain/gears";
+import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
+import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
+import { s3AreaScopes } from "@modules/aerial-sanctuary/domain/area-scope";
+import { s3AreaCategory } from "@modules/aerial-sanctuary/domain/area-category";
+import { AreasWindow } from "./ui/areas-window";
+import { SettingsPanel } from "./ui/settings-panel";
+import { settings } from "./ui/settings-store";
+import { wholePlace } from "./ui/task-settings";
+import { IslandNavWindow, flightMode, type IslandChoice } from "./ui/island-nav";
+import { DuelView, type SessionText } from "./ui/duel-view";
+import { TraceView, openTraceChallenge } from "./ui/trace-view";
+import { compoundForChore } from "@modules/aerial-sanctuary/data/retos-trazos";
+import { RcsPad } from "./ui/rcs-pad";
+import { S3Stage } from "./adapters/three/s3-stage";
+import { focusReto, framePair, roomAlong, roomiestYaw, sheetLens } from "./adapters/three/interior/reto-focus";
+import { StepShow } from "./adapters/three/interior/step-show";
+import { sheetBand } from "./ui/sheet-band";
+import { stepAnimation } from "@modules/sanctuary-one/application/animations";
+import { TrainerCrowd } from "./adapters/three/s3-trainers";
+import { S3Rigs } from "./adapters/three/s3-rigs";
+import { S3Simulators, paintRendezvous, paintSimScreen, type SimKind } from "./s3-simulators";
+import { S3Launch } from "./adapters/three/s3-launch";
+import { S3Biome } from "./s3-biome";
+import { S3Abeja } from "./s3-abeja";
+import { armMoves } from "@modules/robotics/application/arm-chores";
+import "./ui/lander-cabin.css";
+import "./ui/journey.css";
+import "./ui/acciones.css";
+import "./ui/aerial.css";
+import { doneLoading, showLoading } from "./ui/loading-screen";
+
+/**
+ * Sanctuary 3, the aerial sanctuary (Berón, 2026-11-18; docs/design/santuario3-escena.md): Cold Sanctuary's aerial
+ * islands with all their magic (the water tree-buildings and their lift, the carpet dock, the Electron's crown, the
+ * energy park) and a real training island, where Doménica starts her initiation. She walks with gravity and swims in
+ * the water (the stick moves her: core/realism.ts), «Ir» walks the whole way, the lift is ridden, and the islands are
+ * joined by flights chosen at each island's navigation machine and seen from take-off to landing.
+ */
+const root = document.getElementById("app")!;
+document.body.classList.add("in-s3", "in-room");
+/**
+ * D61 (T61): the same scene is level 3 (the islands) or level 2, the Santuario Marino (src/nivel-escena.ts): the 2 starts
+ * inside the ship full of water and never goes out (no gates, no islands).
+ */
+const NIVEL = nivelEscena();
+/**
+ * D62 (T62): sanctuary 3 over the clouds: its floors each on its own cloud in the sky, with no hall inside the mountain
+ * (data/pisos-nube.ts); the 2 keeps them in the ship's spheres, bubbles of air in its water (D60, D61).
+ */
+const ESCENA_PISOS: EscenaPisos = NIVEL === 2 ? "nave" : "nubes";
+const L = buildLayout(WORLD_SCALE, ESCENA_PISOS);
+/** The floors are on the clouds: the islands' scene is the only one (no gates, no hall). */
+const NUBES = L.hollow.escena === "nubes";
+const byPoint = new Map(L.graph.points.map((p) => [p.id, p]));
+const islandById = new Map(L.islands.map((i) => [i.id, i]));
+const crafts: Readonly<Record<Craft, CraftSpec>> = { helicoptero: CRAFT.helicoptero.value, alfombra: CRAFT.alfombra.value };
+const pads = L.islands.map((i) => i.pad);
+
+// --- The scene ------------------------------------------------------------------------------------------------------
+const renderer = new THREE.WebGLRenderer({ antialias: true, ...depthOptions(new URLSearchParams(location.search).get("profundidad")) });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+/** Fewer pixels only when the phone cannot keep up and fewer pixels pay (resolucion-dinamica.ts, T17, T32). */
+const dynRes = new DynamicResolution(renderer);
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.domElement.className = "s3-canvas";
+root.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const SKY = 0x9fd0f0;
+scene.background = new THREE.Color(SKY);
+scene.fog = new THREE.Fog(SKY, 900, 5200);
+const hemi = new THREE.HemisphereLight(0xdff2ff, 0x5d6b4f, 1.3);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 1.7);
+sun.position.set(-400, 900, 300);
+scene.add(sun);
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 7000);
+camera.rotation.order = "YXZ";
+const BASE_FOV = camera.fov;
+/** Under water (the pools, the trees' water trunks): the same view as sanctuary 1 (adapters/three/walk-look.ts). */
+const underwater = new UnderwaterView(scene);
+/**
+ * TWO PLACES (montana-hueca.md, Berón 2026-11-28: «el interior de la montaña podría ser un cambio de escena»): the
+ * islands outside, and the hall inside the mountain, far off on the plan; only the one she is in is drawn (the other's
+ * root is hidden: nothing of it is rendered), with the loading screen between them as a scene change. She and what
+ * goes with her (the craft, the rug, the trainers, the posts' stages) stay in the scene, drawn where they are.
+ */
+const outside = new THREE.Group();
+outside.name = "fuera";
+const inside = new THREE.Group();
+inside.name = "dentro";
+inside.visible = NUBES;
+scene.add(outside, inside);
+/**
+ * What only the hall has (its walls, lake, spheres, cedars, the galactic centre): in `inside`, or, on the clouds (D62),
+ * in a group never drawn (the hall is the 2's: T61). `inside` then holds only the floors' life (the maestros at human
+ * size) and is drawn with the islands.
+ */
+const nave = NUBES ? new THREE.Group() : inside;
+const inHall = inHallScene;
+const s1Waters = new Set(L.hollow.s1.world.waters.map((w) => w.id));
+// (On the clouds, D62, the floors are sanctuary 1's to draw, and the clouds' tops round them s3-pisos-nube.ts's.)
+// D74 (T67): the decks of what went onto clouds are not drawn either: the cloud's top is their floor.
+const sinLosa = new Set(L.nubes?.sinLosa ?? []);
+const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0) && !(NUBES && (L.hollow.s1Floors.has(f.id) || f.id.includes(":cubierta-") || sinLosa.has(f.area))));
+// The floors of glass of the spheres are drawn with them (s3-pisos-esfera.ts), not as boxes.
+const floorsIn = L.world.floors.filter((f) => inHall(f.x0, f.z0) && !L.hollow.s1Floors.has(f.id) && !f.id.includes(":cubierta-"));
+const watersOut = L.world.waters.filter((w) => (!inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000) && !(NUBES && s1Waters.has(w.id)));
+const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 < 4000 && !s1Waters.has(w.id) && !isHallLake(w.id));
+const seaMesh = buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina")));
+// D76 (T67): the sea is water again round the island (T62 had drawn it as a sea of clouds).
+outside.add(seaMesh, buildFloors(floorsOut), buildWater(watersOut), buildBlocks(L.blocks.filter((q) => !inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => !inHall(f.x, f.z))));
+nave.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
+// The floors' bubbles round the middle (D43, T51, D60: s3-pisos-esfera.ts); on the clouds, the flat tops of their
+// cumulus (D62, s3-pisos-nube.ts).
+if (NUBES) outside.add(buildCimasNube(L.hollow.esferas, L.nubes?.estructuras));
+const pisosEsfera = NUBES ? undefined : buildPisosEsfera(L.hollow.esferas);
+if (pisosEsfera) nave.add(pisosEsfera);
+const pielPisos = (pisosEsfera?.getObjectByName("esferas-piel") as THREE.Mesh | undefined)?.material as THREE.ShaderMaterial | undefined;
+/** The ship's water's bubbles of air (D60): the floors' first (still), then the solar system's (moved with it each frame). */
+const aireFijas = L.hollow.aire.length;
+/** The veil of the ship's water over the view (ui/aerial.css .s3-bajo-agua): on while the eye is in its water, off in a bubble. */
+const bajoAgua = document.createElement("div");
+bajoAgua.className = "s3-bajo-agua";
+renderer.domElement.insertAdjacentElement("afterend", bajoAgua);
+moverAire(L.hollow.aire, aireFijas, 0);
+// Sanctuary 1's buildings, drawn by sanctuary 1's own code. D60 (T60): the ship is water from pole to pole, and on the
+// clouds (D62) there is no sea: no lake's surface either way.
+const s1Hall = buildS1Scene(L.hollow.s1, { globe: false, sea: { x: HOLLOW.x, z: HOLLOW.z, size: 2 * NAVE.half, clear: true }, merge: true }).root;
+for (const n of ["mar", "mar-desde-abajo"]) s1Hall.getObjectByName(n)?.removeFromParent();
+// D74 (T67): on the clouds the floors need no slab («las nubes ya ofrecen un suelo adecuado»): no wooden slabs, rings,
+// braces nor the crown's slab; the cloud's top is their floor.
+if (NUBES) for (const n of ["losas", "anillos", "armazon", "cima-losa"]) for (let o = s1Hall.getObjectByName(n); o; o = s1Hall.getObjectByName(n)) o.removeFromParent();
+(NUBES ? outside : nave).add(s1Hall);
+// The colossal trees, cedars of Lebanon up to near the roof, their roots in the clear lake (s3-giant-trees.ts).
+const giantTrees = buildGiantTrees(L.hollow.trees);
+nave.add(giantTrees);
+// D43 (T50): Sagittarius A* in the middle and the solar system of glass spheres with their statues round it (s3-centro-galactico.ts).
+const centro = new CentroGalactico();
+nave.add(centro.root);
+// D65 (T65): the 2 is dug under the sea floor: its plant's ISS racks and the rock round its entrance's shaft (s2-fondo.ts).
+const fondoS2 = NIVEL === 2 ? buildFondoS2({ x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r }) : undefined;
+if (fondoS2) {
+  nave.add(fondoS2.root);
+  // D103 (T80): the painted sky open where the shaft comes in (its inside, the lock and the submarine are seen).
+  const cielo = nave.getObjectByName("nave-cielo-via-lactea");
+  if (cielo instanceof THREE.Mesh) abrirCieloAlPozo(cielo, { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r });
+}
+// The Karakoram's clouds round the island's summit (D8): outside only, inside the mountain is space (nubes.ts). D62, D73,
+// D74: on the clouds, also each floor's cumulus round the summit, the bee's, the structures' (colossal for the big ones)
+// and the runway's roll cloud; no sea of clouds any more (D76).
+const estructuras = L.nubes?.estructuras ?? [];
+outside.add(nubesS3(NUBES ? [L.hollow.esferas.map((e) => ({ x: e.burbuja.c.x, y: e.suelo, z: e.burbuja.c.z, r: radioCubierta(e.burbuja, e.suelo) })), [{ x: NUBE_ABEJA.x, y: NUBE_ABEJA.cima, z: NUBE_ABEJA.z, r: NUBE_ABEJA.r, grosor: NUBE_ABEJA.grosor }, ...estructuras.filter((e) => !e.rect).map((e) => ({ x: e.x, y: e.y, z: e.z, r: e.r, grosor: e.grosor, colosal: e.colosal }))], estructuras.filter((e) => e.rect).map((e) => ({ rect: e.rect!, y: e.y, grosor: e.grosor }))] : undefined).mesh);
+const parts = buildProps(L);
+for (const o of [...parts.root.children]) (inHall(o.position.x, o.position.z) ? inside : outside).add(o);
+/** Where she is drawn: «fuera» (the islands) or «dentro» (the hall). */
+let place: "fuera" | "dentro" = "fuera";
+let placeShown = -1;
+function showPlace(p: "fuera" | "dentro"): void {
+  if (p === place) return;
+  place = p;
+  inside.visible = p === "dentro";
+  outside.visible = p === "fuera";
+  const c = p === "dentro" ? HALL_SKY : SKY;
+  scene.background = new THREE.Color(c);
+  scene.fog = p === "dentro" ? new THREE.Fog(HALL_SKY, HALL_FOG.near, HALL_FOG.far) : new THREE.Fog(SKY, 900, 5200);
+  // The scene change: the loading screen for a moment (ui/loading-screen.ts), gone after the first frames there.
+  showLoading("aereo", root);
+  placeShown = 2;
+  // Its geometry and textures going up to the GPU are not its cost: the dynamic resolution does not count them (T32).
+  dynRes.pause(performance.now());
+}
+/**
+ * The hall's fog and background: the dark of space (T32, 2026-12-08), no longer cream: since T24 the hall is space (its
+ * sky, the lake's bed), and a cream fog lit up what is far against the dark. Far things (the far walls' floors, ~1–2 km)
+ * sink a little into the dark; under 1,2 km nothing changes.
+ */
+const HALL_SKY = 0x0a0d1c;
+const HALL_FOG = { near: 1200, far: 4800 } as const;
+
+const avatar = personFigure("Doménica");
+avatar.root.scale.setScalar(0.92);
+const rig = new THREE.Group();
+/**
+ * T56 (D52): her size scales from her feet (the rig's origin), not from her pelvis (the figure's root, at its height):
+ * before, small she floated and big she sank into the floor.
+ */
+const tallaRig = new THREE.Group();
+tallaRig.add(avatar.root);
+rig.add(tallaRig);
+scene.add(rig);
+const EYE_M = 1.45;
+
+// The flying craft: one of each, shown only while she flies.
+const heli = helicopter();
+const rug = carpet();
+heli.group.visible = rug.group.visible = false;
+scene.add(heli.group, rug.group);
+
+// The birds of the air (Cold Sanctuary's ColdBirds: AirBudget), circling south of the launch cap; the albatrosses
+// range as far as the energy park, where the turbines stop for them (EnergyRule's bird stop).
+const park = islandById.get("parque")!.rect;
+const parkC = { x: (park.x0 + park.x1) / 2, z: (park.z0 + park.z1) / 2 };
+const home = { x: L.crown.x, z: L.crown.z + BIRD_HOME.value.dz };
+interface Flier {
+  readonly g: THREE.Group;
+  readonly wings: THREE.Mesh[];
+  readonly phase: number;
+  readonly speed: number;
+  readonly r: number;
+  readonly y: number;
+  readonly far: boolean;
+}
+const birds: Flier[] = [];
+const COLORS: Record<string, number> = { PolarSkua: 0x6b5a48, CapePetrel: 0xf0f0f0, WanderingAlbatross: 0xfafafa, ArcticTern: 0xe6e9ec };
+for (const s of AIR_BIRDS)
+  for (let i = 0; i < s.count; i++) {
+    const b = bird(s.wingspanM, COLORS[s.id] ?? 0xffffff);
+    // Sky birds: outside only (in the hall they were still drawn, fogged, behind its walls: T17).
+    outside.add(b.group);
+    const n = birds.length;
+    birds.push({ g: b.group, wings: b.wings, phase: n * 1.7, speed: 9 + (n % 3), r: BIRD_HOME.value.radius * (0.6 + 0.1 * (n % 5)), y: 40 + 12 * n, far: s.id === "WanderingAlbatross" });
+  }
+const turbineStops: StopState[] = parts.turbines.map(() => RUNNING);
+let scanAt = 0;
+
+// --- Her ---------------------------------------------------------------------------------------------------------------
+/**
+ * The walk world round a point (sanctuary 1's WalkIndex, santuario1.md §Rendimiento): the hall holds sanctuary 1's
+ * buildings with all their furniture, thousands of solids, so a step scans only the cells round her (and the biome's
+ * ground, everywhere).
+ */
+const walkIndex = new WalkIndex(L.world);
+const withGround = new WeakMap<WalkWorld, WalkWorld>();
+function worldAt(x: number, z: number, y: number = body?.y ?? 0): WalkWorld {
+  const w = walkIndex.near(x, z, y);
+  if (!L.world.grounds?.length) return w;
+  let g = withGround.get(w);
+  if (!g) withGround.set(w, (g = { ...w, grounds: L.world.grounds }));
+  return g;
+}
+const startPoint = byPoint.get(NIVEL === 2 ? (L.hollow.entradas.find((e) => e.id === "entrenamiento:piso-1")?.point ?? L.start) : L.start)!;
+let body: Body = placeAt(worldAt(startPoint.x, startPoint.z, startPoint.y), startPoint.x, startPoint.y, startPoint.z)!;
+let yaw = Math.PI;
+let pitch = -0.08;
+/**
+ * Walking, sprinting (Correr), swimming, jumping, climbing and dropping off an edge with the Switch pad: the same moves
+ * as sanctuary 1 (aerial-sanctuary/application/free-walk.ts), at this island's walking and swimming pace. Off a
+ * tree's floor in the hollow mountain she jumps down to the floor below or the lake, as in sanctuary 1 (E13); off an
+ * island's edge a drop is at most 10 m (data/montana.ts dropLimit).
+ */
+const WALK_MS = 1.4;
+const SWIM_MS = 0.9;
+const walk = new FreeWalk((x, z) => worldAt(x, z), { walk: WALK_MS, swim: SWIM_MS, maxDrop: dropLimit }, Math.PI);
+/**
+ * FLYING, the spell «Volar» (T45, T48; Berón 2026-12-10, D40: «vamos a quitar el cambio de gravedad, nos quedamos con
+ * un volar más normal y fácil de usar»; docs/design/grimorio.md §Volar; ficción): cast, she takes off; in the air the
+ * stick carries her, A held up, X held down; cancelled (T56, D51: no ZR), she lands on the floor, top or water below. No
+ * walls or ceilings to walk on any more. The same walk world (WalkIndex), and the hall's roof to stay under.
+ */
+const ROOF: Field = { id: "techo-nave", sign: -1, heightAt: (x, z) => (inHall(x, z) ? ceilingAt(x, z) : undefined) };
+const vuelo = new VueloLibre((p) => mundoVuelo(worldAt(p.x, p.z, p.y), inHall(p.x, p.z) ? ROOF : undefined));
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+let flyUp = false;
+let flyDown = false;
+/** Landing (the spell «Volar» cancelled in the air): down until she touches a floor or the water. */
+let aterrizando = false;
+/** Back on her feet where she is (landed, or a route, a gate, a teleport moved her): the flight is over. */
+function endFlight(): void {
+  if (vuelo.flying) walk.facing = vuelo.facing;
+  vuelo.stop();
+  aterrizando = false;
+  flyUp = flyDown = false;
+  refreshPad();
+}
+let thirdPerson = settings.value.walkView === "tercera";
+let clock = 0;
+let days = 0;
+
+type Mode =
+  | { kind: "libre" }
+  | { kind: "ruta"; pts: WayPoint[]; i: number; label: string; then?: () => void; still: number }
+  | { kind: "ascensor"; lift: LiftDef; from: number; to: number; t: number; calling: boolean; then?: () => void }
+  | { kind: "vuelo"; legs: Leg[]; i: number; t: number; to: IslandId }
+  /** A post's challenge or a flight's program on the sheet, acted out at its place. */
+  | { kind: "reto"; what: string }
+  /** Flying by hand (reglas.md §3.6, «Manual»). */
+  | { kind: "mano"; s: HandState; to: IslandId; from: IslandId }
+  /** Flying by herself between two places of the hall (D42, T51: no carpets), round the spheres and through their doors. */
+  | { kind: "volando"; r: Route; s: number; label: string; then: () => void; climb: number }
+  /** Sleeping in her bed or eating at the table: her pose there for a while, then the clock moves on. */
+  | { kind: "acto"; pose: string; t: number; seconds: number; label: string; at: { x: number; y: number; z: number; yaw: number; up?: { x: number; y: number; z: number } }; then: () => void; mover?: (t: number) => void; alParar?: () => void; dist?: number; mira?: { x: number; y: number; z: number } }
+  /** A friendly duel with an insect in charge (T21; duelo-amistoso/domain/duelo.ts): she and it face to face. */
+  | { kind: "duelo"; d: DueloAmistoso; e: Encargado; fig: EncargadoFigura; her: { x: number; y: number; z: number }; it: { x: number; y: number; z: number }; dodge: number; dodgeT: number; lunge: number; t: number; done: boolean };
+let mode: Mode = { kind: "libre" };
+const cabAt = new Map(L.lifts.map((l) => [l.id, 0]));
+
+const island = (): IslandId => islandOf(L, body.area) ?? "entrenamiento";
+
+// --- The HUD -------------------------------------------------------------------------------------------------------------
+const ui = document.createElement("div");
+ui.className = "room-ui s3-ui";
+ui.innerHTML = `<div class="cab-where" aria-live="polite"></div><div class="cab-machine hidden" role="region" aria-label="Máquina"></div><div class="cab-toast" role="status"></div><div class="cab-fade"></div>`;
+root.appendChild(ui);
+const whereEl = ui.querySelector<HTMLElement>(".cab-where")!;
+// The HUD corner: where-line and her needs, small words with no background (ui/corner-hud.ts, docs/design/hud.md).
+cornerHud(whereEl);
+/** Doménica's needs, as in sanctuary 1 (crew/domain/crew-member.ts): the campus services and the posts move them. */
+const domenica = new CrewMember("Doménica", "domenica");
+CornerHud.crew = () => domenica;
+const card = ui.querySelector<HTMLElement>(".cab-machine")!;
+const toast = ui.querySelector<HTMLElement>(".cab-toast")!;
+const fadeEl = ui.querySelector<HTMLElement>(".cab-fade")!;
+let toastUntil = 0;
+function say(text: string, seconds = 4): void {
+  toast.textContent = text;
+  toast.classList.add("on");
+  toastUntil = clock + seconds;
+}
+function fade(): void {
+  fadeEl.classList.remove("go");
+  void fadeEl.offsetWidth;
+  fadeEl.classList.add("go");
+}
+
+// The journey bar: what she is doing by herself, the time left and «Parar» (reglas.md §3.3).
+const bar = document.createElement("div");
+bar.className = "journey-bar s3-bar hidden";
+bar.setAttribute("role", "status");
+bar.innerHTML = `<span class="jb-text"></span><button class="jb-stop" aria-label="Parar el viaje">Parar</button>`;
+root.appendChild(bar);
+const barText = bar.querySelector<HTMLElement>(".jb-text")!;
+const barStop = bar.querySelector<HTMLButtonElement>(".jb-stop")!;
+barStop.addEventListener("click", () => stop("Parada aquí: los mandos son tuyos"));
+
+const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Moverse" }, moveJoystick("santuario-aereo"));
+walker.camera = camera;
+walker.enabled = true;
+
+const menu = new RootMenu(ui, "cab-menu", "Menú");
+const viewBtn = menu.add({ className: "s3-view", icon: ICON.eye, label: `Vista: ${thirdPerson ? "3ª" : "1ª"} persona`, key: "V", order: 0, pad: true }, () => toggleView());
+function toggleView(): void {
+  thirdPerson = !thirdPerson;
+  menu.relabel(viewBtn, `Vista: ${thirdPerson ? "3ª" : "1ª"} persona`, "V");
+}
+// No service repeats between islands: Tareas, Áreas and the carpets list the whole sanctuary, their gear only
+// Viaje/Teletransporte (task-settings.ts `wholePlace`; Berón 2026-11-28).
+wholePlace("Todo el santuario");
+// D61 (T61): in the 2, the initiation's posts in the ship (the others are the 3's islands').
+const tasks = initiationTasks(L).filter((t) => NIVEL !== 2 || (t.place.spot === "isla" && inHall(byPoint.get(t.place.point)?.x ?? 0, byPoint.get(t.place.point)?.z ?? 0)));
+
+// --- Misiones: the initiation, the story of this sanctuary, in the mission guide (ui/mission-guide.ts) ---------------
+// Berón 2026-11-28: «las tareas que son parte de la jornada y las misiones que son para avanzar en la historia, las
+// misiones deben aprovechar el sistema y modal del microcosmos». The initiation's posts in their order, then the launch:
+// a coloured plan of the islands with each post numbered, the list with «Ir», and the arrow and beam to the next one.
+const missionsWindow = new GuideWindow(root, { window: "misiones", bodyClass: "in-missions" });
+const POST_ICON: Record<number, string> = { 1: "📋", 2: "🩺", 3: "🏊", 4: "🫁", 5: "🌀", 6: "✈️", 7: "🤿", 8: "🕹️", 9: "🦾", 10: "🚀", 11: "☄️", 12: "🏕️", 13: "👩‍🚀" };
+const machineOfTask = (t: Task) => (t.place.spot === "isla" ? L.machines.find((m) => m.point === (t.place as { point: string }).point) : undefined);
+/** The step she is on: the first post not passed in the initiation's order, then the launch. */
+function missionStep(): number {
+  const i = tasks.findIndex((t) => t.id !== LAUNCH_TASK && !passed.has(Number(t.id.replace("s3-puesto-", ""))));
+  return i < 0 ? tasks.length - 1 : i;
+}
+/**
+ * The campus is a hall inside the mountain, built far off in the world (montana.ts HOLLOW): on the plan it is drawn
+ * where the mountain stands, and from outside the arrow leads to the nearest gate (and from inside, out through one).
+ */
+const PEAK = { x: BIOME_ISLAND.centre.value.x + MOUNTAIN.value.peak.x, z: BIOME_ISLAND.centre.value.z + MOUNTAIN.value.peak.z };
+const toPlan = (p: { x: number; z: number }) => (inHall(p.x, p.z) ? { x: p.x - HOLLOW.x + PEAK.x, z: p.z - HOLLOW.z + PEAK.z } : { x: p.x, z: p.z });
+const rectToPlan = (r: { x0: number; x1: number; z0: number; z1: number }) => {
+  const a = toPlan({ x: r.x0, z: r.z0 });
+  const b = toPlan({ x: r.x1, z: r.z1 });
+  return { x0: a.x, x1: b.x, z0: a.z, z1: b.z };
+};
+/** Where the arrow leads for a target: itself, or the nearest gate when it is on the other side of the mountain's wall. */
+function wayTo(t: { x: number; z: number }): { x: number; z: number } {
+  const inT = inHall(t.x, t.z);
+  if (inT === inHall(body.x, body.z)) return t;
+  const side = (g: (typeof L.hollow.gates)[number]) => (inT ? g.out : g.in);
+  const g = [...L.hollow.gates].sort((a, b) => Math.hypot(side(a).x - body.x, side(a).z - body.z) - Math.hypot(side(b).x - body.x, side(b).z - body.z))[0];
+  return g ? side(g) : t;
+}
+const s3Plan = (() => {
+  const box = planBox(L.islands.map((i) => rectToPlan(i.rect)));
+  const u = planUnit(box);
+  const COLOR: Record<string, string> = { entrenamiento: "#9fc27a", lanzadera: "#c9b48e", parque: "#7fae5a", muelle: "#b8a888", plataforma: "#a8a8a8", glaciar: "#eef7fb", bioma: "#6f9a4a" };
+  const svg = L.islands.map((i) => ({ ...i, rect: rectToPlan(i.rect) })).map((i) => `${planRect(i.rect, COLOR[i.id] ?? "#9fc27a", `rx="${(6 * u).toFixed(1)}" stroke="#4a5a3a" stroke-width="${u.toFixed(1)}"`)}${planLabel((i.rect.x0 + i.rect.x1) / 2, i.rect.z0 - 3 * u, i.name, u, "#fff")}`).join("");
+  return { box, ground: "#3f86a8", svg };
+})();
+/**
+ * T74 (Berón 2026-12-11: «el botón de tareas debería estar entre los controles… dos modales, una que muestra las misiones
+ * y otra que muestra la jornada (tareas)»): the pad's «+» Tareas opens this window in the view last seen; its toggle
+ * switches between Misiones (the initiation, the story) and Jornada (her day: domain/jornada.ts). No task list in the
+ * gear menu any more.
+ */
+let vistaGuia: "misiones" | "jornada" = "jornada";
+const vistasGuia = (on: "misiones" | "jornada") => [
+  { label: "Misiones", on: on === "misiones", run: () => openMissions() },
+  { label: "Jornada", on: on === "jornada", run: () => openJornada() },
+];
+function openTareas(): void {
+  if (missionsWindow.visible) return missionsWindow.close();
+  return vistaGuia === "misiones" ? openMissions() : openJornada();
+}
+const JORNADA_ICON: Record<QueJornada, string> = { entrenamiento: "🧘", tareas: "📋", comida: "🍽️", clase: "🔥", libre: "🌙" };
+const JORNADA_TEXT: Record<Exclude<QueJornada, "tareas">, string> = { entrenamiento: "Entrenamiento con la gente del día", comida: "Comida en el comedor", clase: "Clase de elementales sobre el mar", libre: "Libre: comer, descansar, volar o repasar" };
+/** Her day (T74): each block in its hours; in a block of tasks, each post with someone on shift today, with «Ir». */
+function openJornada(): void {
+  vistaGuia = "jornada";
+  const h = hour();
+  const hoy = entrenadorasDelDia(dia());
+  const filas: { step: GuideStep; go?: () => void }[] = [];
+  const machineOf = (kind: string) => L.machines.find((m) => m.kind === kind && (NIVEL !== 2 || inHall(m.x, m.z)));
+  for (const b of BLOQUES_JORNADA) {
+    const st = estadoBloque(b, h);
+    const horas = `${clockText(b.desde)}–${clockText(b.hasta)}`;
+    if (b.que !== "tareas") {
+      const m = b.que === "comida" ? machineOf("comedor") : b.que === "entrenamiento" ? machineOf("esterilla") : undefined;
+      filas.push({ step: { icon: JORNADA_ICON[b.que], text: JORNADA_TEXT[b.que], detail: horas, at: m ? toPlan(m) : undefined, state: st, go: m ? "Ir" : "" }, go: m && (() => goTo(m.point, m.label, m.island as IslandId, "Tareas")) });
+      continue;
+    }
+    const posts = puestosDeTurno(hoy, b.turno!).filter((n) => tasks.some((t) => t.id === `s3-puesto-${n}`));
+    for (const n of posts) {
+      const t = tasks.find((q) => q.id === `s3-puesto-${n}`)!;
+      const m = machineOfTask(t);
+      const enc = encargadosDelDia(dia()).filter((e) => e.shift[b.turno!] === n).map((e) => e.nombre);
+      const gente = [...enc, ...hoy.filter((p) => p.shift[b.turno!] === n).map((p) => p.name)].join(" y ");
+      filas.push({ step: { icon: POST_ICON[n] ?? "📋", text: t.title.replace(/^\d+\. /, ""), detail: `${horas}${gente ? ` · de turno: ${gente}` : ""}${passed.has(n) ? " · ✓ superado" : ""}`, at: m ? toPlan(m) : undefined, state: passed.has(n) && st !== "now" ? "done" : st, go: "Ir" }, go: () => goToTask(t) });
+    }
+  }
+  missionsWindow.open({
+    title: `Jornada · día ${dia() + 1} · ${clockText(h)}`,
+    vistas: vistasGuia("jornada"),
+    plan: s3Plan,
+    steps: filas.map((f) => f.step),
+    me: toPlan(body),
+    onGo: (i) => filas[i]?.go?.(),
+  });
+}
+function openMissions(): void {
+  vistaGuia = "misiones";
+  const states = stepStates(tasks.length, missionStep(), new Set(tasks.flatMap((t, i) => (passed.has(Number(t.id.replace("s3-puesto-", ""))) ? [i] : []))));
+  missionsWindow.open({
+    title: `Misiones · la iniciación de Doménica · ${progresoInsectos(superados).texto}`,
+    vistas: vistasGuia("misiones"),
+    plan: s3Plan,
+    steps: tasks.map((t, i) => {
+      const m = machineOfTask(t);
+      const post = Number(t.id.replace("s3-puesto-", ""));
+      // D1: who directs it today (the posts rotate every day).
+      const enc = t.id === LAUNCH_TASK ? "" : encargadosDelDia(dia()).filter((e) => e.shift.manana === post || e.shift.mediodia === post).map((e) => e.nombre).join(" y ");
+      return { icon: t.id === LAUNCH_TASK ? "🛰️" : POST_ICON[post] ?? "•", text: t.title.replace(/^\d+\. /, ""), detail: m ? `${islandById.get(m.island)!.name} · ${m.label}${enc ? ` · encargados: ${enc}` : ""}` : undefined, at: m ? toPlan(m) : undefined, state: states[i]! };
+    }),
+    me: toPlan(body),
+    onGo: (i) => goToTask(tasks[i]!),
+  });
+}
+menu.add({ className: "s3-missions", icon: ICON.tasks, label: "Tareas", key: "T", window: "misiones", order: 1, pad: true }, () => openTareas());
+const missionArrow = new GuideArrow(ui);
+const missionBeacon = new GuideBeacon(2);
+scene.add(missionBeacon.root);
+/** Each frame: the arrow and the beam to the next post (not inside the mountain, nor in a challenge or a flight). */
+function guideMission(dt: number): void {
+  const t = tasks[missionStep()];
+  const m = t && machineOfTask(t);
+  const show = m && mode.kind === "libre" && Math.hypot(m.x - body.x, m.z - body.z) > 6 ? m : undefined;
+  // The beam stands over the post where it is (in the hall or outside: the beacon is in both places' scene).
+  missionBeacon.update(dt, show && { x: show.x, y: show.y, z: show.z });
+  const post = t ? Number(t.id.replace("s3-puesto-", "")) : 0;
+  missionArrow.point(body, show && wayTo(show), yaw, t?.id === LAUNCH_TASK ? "🛰️" : POST_ICON[post] ?? "");
+}
+
+/**
+ * Áreas: every area of the sanctuary, every island (no island filter: wholePlace above), each with its building and
+ * floor kept for its category chip. Built once. The campus's outside (the helipad, the gates' sills) is drawn on the map
+ * just south of the hall, as it lies about the south gate: the hall is far off on the plan (another scene), the map shows
+ * them as one place.
+ */
+let wholeMap: AreaMap | undefined;
+/** A point of island `isl` on the map (the training island's outside is drawn by the hollow mountain's south gate). */
+function mapPoint(c: { x: number; y: number; z: number }, isl: string): { x: number; y: number; z: number } {
+  const sur = L.hollow.gates[0];
+  return isl !== "entrenamiento" || !sur || inHall(c.x, c.z) ? c : { x: sur.in.x + (c.x - sur.out.x), y: c.y - sur.out.y, z: sur.in.z - 40 + (c.z - sur.out.z) };
+}
+function areaMap(): AreaMap {
+  if (wholeMap) return wholeMap;
+  const nodes: AreaNode[] = [];
+  const byKind = new Map<string, { kind: string; label: string; options: { id: string; label: string }[] }>();
+  for (const isl of L.islands) {
+    // (D62: on the clouds, nothing of the hall: the bee's comb stays in it, with the 2.)
+    const areas = L.areas.filter((a) => a.island === isl.id && !(NUBES && inHall(a.centre.x, a.centre.z)));
+    // The island's hierarchy (domain/area-scope.ts): its buildings and their floors.
+    const tree = s3AreaScopes(areas);
+    for (const sc of tree.scopes) {
+      const into = byKind.get(sc.kind) ?? byKind.set(sc.kind, { kind: sc.kind, label: sc.label, options: [] }).get(sc.kind)!;
+      for (const o of sc.options) if (!into.options.some((x) => x.id === o.id)) into.options.push(o);
+    }
+    const onMap = (c: { x: number; y: number; z: number }) => mapPoint(c, isl.id);
+    for (const a of areas) {
+      const scope = tree.of(a.id);
+      nodes.push({ id: a.id, label: a.label, desc: a.desc, goal: a.point, fixture: a.point, centre: onMap(a.centre), half: a.half, category: s3AreaCategory(a), scope: { ...scope, isla: a.island } });
+    }
+  }
+  const scopes: AreaScope[] = [...byKind.values()];
+  wholeMap = { vehicle: "entrenamiento", nodes, links: [], scopes };
+  return wholeMap;
+}
+const islandOfArea = new Map(L.areas.map((a) => [a.id, a.island]));
+const areasWindow = new AreasWindow(root, {
+  here: () => island(),
+  map: areaMap,
+  at: () => L.areas.find((a) => a.id === body.area)?.id,
+  go: (n) => goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "el Mapa"),
+  // «Personajes» (Berón ronda 5): the people of sanctuary 1 who are here (the trainers), where each is now.
+  people: () => [
+    ...crowd.positions().map((q) => {
+      const t = trainerById(q.id);
+      const hoy = entrenadoraDelDia(q.id, dia())!.shift;
+      const turno = [hoy.manana, hoy.mediodia].filter((x): x is number => x !== undefined);
+      const enClase = clase?.estado(dia()).personas.find((x) => x.id === q.id);
+      // D1: an integrant like the insects (no «ayudante»), her post today (they rotate); D7: teaching over the sea.
+      return { id: q.id, name: t.name, desc: `Integrante · ${t.trade.split(":")[0]}${turno.length ? ` · hoy, puesto ${[...new Set(turno)].join(" y ")}` : ""}${enClase ? " · enseña los elementales sobre el mar" : q.flying ? " · volando" : q.there ? "" : " · de camino"}`, at: mapPoint(q, t.base) };
+    }),
+    // T21: the 17 giant insects, the sanctuary's encargados (members with their role and their day).
+    ...biome.maestros.last.map((h) => {
+      const e = encargadoById(h.id);
+      const at = h.oculto && h.post !== undefined ? stages.get(h.post)?.trainer : undefined;
+      // T64: the 2's maestros (the water creatures) are no encargados: their materia and what they do now.
+      if (!e) return { id: `insecto:${h.id}`, name: nombreMaestro(h.id), desc: `Maestro · ${maestroDef(h.id)?.materia ?? ""} · ahora: ${h.label.split(": ").slice(1).join(": ")}`, at: mapPoint(h, "entrenamiento") };
+      return { id: `insecto:${h.id}`, name: Nombre(e), desc: `${papelDe(encargadoDelDia(e.id, dia()) ?? e)} · ahora: ${h.label.split(": ").slice(1).join(": ")}${superados.has(e.id) ? " · ✓ superado" : ""}`, at: at ? mapPoint(at, "glaciar") : mapPoint(h, h.fuera ? "bioma" : "entrenamiento") };
+    }),
+  ],
+  goPerson: (id) => goToTrainer(id),
+});
+/** «Ir» to a trainer (the Mapa's «Personajes»): to the way point nearest to where she is now. */
+function goToTrainer(id: string): void {
+  if (id.startsWith("insecto:")) {
+    const h = biome.maestros.last.find((x) => x.id === id.slice(8));
+    const at = h?.oculto && h.post !== undefined ? stages.get(h.post)?.trainer : h;
+    const p = at && nearestPoint(L.graph, at);
+    // D7: out of the mountain (its free time, the class over the sea), to the way point nearest it, on its island.
+    const isla = h?.fuera ? (L.islands.find((i) => i.id === p?.id.split(":")[0])?.id ?? "bioma") : h?.oculto ? "glaciar" : "entrenamiento";
+    if (p && h) goTo(p.id, nombreMaestro(h.id), isla, "el Mapa");
+    return;
+  }
+  const q = crowd.positions().find((r) => r.id === id);
+  const p = q && nearestPoint(L.graph, q);
+  if (!q || !p) return;
+  const t = trainerById(id);
+  goTo(p.id, t.name, t.base, "el Mapa");
+}
+RootMenu.global({ className: "areas-btn", icon: ICON.areas, label: "Mapa", window: "areas", order: 2, pad: true }, () => areasWindow.open()).show(true);
+const machinePanel = new MachinePanel(root);
+const settingsPanel = new SettingsPanel(root);
+settingsPanel.addRow({ id: "s3-inicio", label: "Pantalla de inicio", help: "Guarda la partida y vuelve a la pantalla de inicio para elegir otro santuario o partida («Continuar» la devuelve aquí)", value: () => "Ir", next: () => (saveNow("ocultar"), location.reload()) });
+const nav = new IslandNavWindow(root);
+nav.onFly = (to) => fly(to as IslandId);
+
+// The challenges' sheet (the same as on board), the posts' stages and the trainers.
+const duel = new DuelView(root);
+// Sanctuary 3's challenges are drawn as compounds, like a magic wand (docs/design/retos-trazos.md).
+const trace = new TraceView(root, duel);
+const SHEET: SessionText = { title: "", progress: "Pasos", lives: "Intentos", order: "Ordena los pasos", submit: "Hacerlo", ok: "Paso hecho", bad: "Así no: inténtalo otra vez", sheet: true };
+const stages = new Map<number, Stage>(STAGED_POSTS.map((p) => [p, stageFor(L, p)!]));
+const stage = new S3Stage([...stages.values()]);
+scene.add(stage.root);
+// The machines that move while a phase-5 post is acted (the centrifuge, the Il-76MDK, the simulators' screens).
+const rigs = new S3Rigs(parts, stages, L.k);
+scene.add(rigs.root);
+// Phase 6: post 10's Electron and her own Falcon 9 (s3-launch.ts).
+const padStage = launchStage(L);
+const launch = new S3Launch(parts, L, stages.get(10), padStage);
+scene.add(launch.root);
+launch.painter = paintRendezvous;
+stage.mounts = new Map([...rigs.mounts, ...launch.mounts]);
+stage.onCue = (c) => {
+  rigs.cue(c);
+  launch.cue(c);
+};
+rigs.painter = paintSimScreen;
+// Post 8's simulators flown by hand (Dragon's docking, the LM's landing).
+const lmBlock = L.blocks.find((q) => q.look === "lm-maqueta")!;
+const sims = new S3Simulators(root, scene, stages.get(8)!, { x: (lmBlock.x0 + lmBlock.x1) / 2, y: 0, z: (lmBlock.z0 + lmBlock.z1) / 2 });
+/** The machine whose simulator she is flying (its sign comes back when she is done). */
+let simAt = "";
+sims.onSay = (t) => say(t, 6);
+sims.onEnd = () => {
+  if (simAt === "lanzamiento" && launchAt) {
+    const m = launchAt;
+    launchAt = undefined;
+    simAt = "";
+    if (sims.lastDockOk) return docked(m);
+    return scrub(m, sims.lastDockOk === false ? "Contacto fuera de los límites del IDSS: la Dragon se aparta; el lanzamiento se repite desde la torre" : "Cita a mano sin terminar: el lanzamiento se repite desde la torre");
+  }
+  signsOff(simAt, false);
+  mode = { kind: "libre" };
+  cardKey = "";
+};
+/** The camera stick's turn round a moving machine's view. */
+let rigTurn = 0;
+const caption = document.createElement("div");
+// T71 (D84): a challenge's step is a corner line too (`.hud-aviso`, ui/corner-hud.ts), never a card over the scene.
+caption.className = "s3-caption hud-aviso hidden";
+caption.setAttribute("role", "status");
+root.appendChild(caption);
+/** The board hour now (a new game starts at 9:00; one hour is one real minute). */
+const hour = () => boardHour(days);
+/** The day of the board clock (changes at midnight): the posts rotate every day (D1, application/rotacion.ts). */
+const dia = () => diaDelReloj(days);
+const passed = new Set<number>();
+/** The giant insects she has surpassed (passed each one's exam at its post; T21, data/encargados.ts). */
+const superados = new Set<string>();
+// The biome's island: its living food chain and the census board (s3-biome.ts, docs/design/bioma-s3.md).
+const biome = new S3Biome(outside, ui, L, inside);
+for (const p of biome.points) byPoint.set(p.id, p);
+biome.wire(openChallenge, say);
+// The giant bee: her comb at the hall's middle and the bees born of it, sorceresses of level 3 and members (s3-abeja.ts, D34).
+// D64 (T65): the giant insects are the air's: the bee lives in sanctuary 3, born of her cloud among the floors' clouds
+// (drawn with the floors' life); in the 2 (the ship under the sea floor) she is no more.
+const abeja = NIVEL === 2 ? undefined : new S3Abeja(NUBES ? inside : nave, ui, L);
+abeja?.wire(openChallenge, say);
+// T66 (D72): her birth's cinematic only when nothing else holds the screen (a challenge, flying by hand, a duel).
+if (abeja) abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
+// T21: the maestros are the posts' encargados; in their task blocks each goes to its post (application/maestros.ts).
+biome.maestros.vida.puestoEn = sitioPuesto;
+// T64 (D68): in the 2, the deep-sea fauna swims in the ship's water (application/fauna-abisal.ts); the maestros play with it.
+// T72 (D86): its food chain lives with fauna's Ecosystem (hunts, flights, grazing), out of the bubbles of air.
+const faunaAbisal = NIVEL === 2 ? new S2FaunaAbisal(inside, L.hollow.recinto, () => L.hollow.aire, Number(settings.value.animalsPerPerson)) : undefined;
+// D103 (T80): the plant's console shows its live balance (O₂, water, kWh) when she stands at it (s2-consola-planta.ts).
+const consolaS2 = NIVEL === 2 ? new S2ConsolaPlanta(ui, HOLLOW.x, HOLLOW.z) : undefined;
+// D103 (T80): its census on the hall's board, as the 3's.
+if (faunaAbisal) {
+  biome.abisal = faunaAbisal.vida;
+  faunaAbisal.vida.calendario = () => biome.mesNave();
+}
+// D7: out of the mountain they are insects: their free time outside and the class over the sea (application/maestros.ts Fuera).
+// T64: in the 2, «outside» is the ship's water, out of the bubbles: there they are their water species (planFuera).
+const marFuera = marDeMundo((x, z) => worldAt(x, z, 0), SEA_Y, inHall);
+const fueraPlan = planFuera();
+biome.maestros.vida.fuera = fueraPlan;
+/**
+ * What is out of the mountain for the maestros (D7), on the islands' coordinates: the gates (their mouth in the hall,
+ * up over its dock, and outside before the mountain's face), places of the mountain to walk, the sky round its summit,
+ * the ground, the mountain's animals (where they are now) and the class's place over the sea (the nearest to the south
+ * gate where every element is safe: application/clase-elementales.ts).
+ */
+let animalesEn: { clock: number; list: readonly { x: number; y: number; z: number }[] } = { clock: -1, list: [] };
+function planFuera(): Fuera & { readonly salidas: readonly { dentro: { x: number; y: number; z: number }; fuera: { x: number; y: number; z: number }; s?: number }[] } {
+  if (NIVEL === 2) return planAgua();
+  // D62: on the clouds no gates: they change shape in the air in front of each floor's cloud (its porch), in a moment.
+  const salidas = NUBES
+    ? L.hollow.esferas.map((e) => {
+        const p = porche(e.burbuja);
+        const o = e.burbuja.puerta.out;
+        return { dentro: { ...p }, fuera: { x: p.x + o.x * 12, y: p.y + 6, z: p.z + o.z * 12 }, s: 0.4 };
+      })
+    : L.hollow.gates.map((g) => ({ dentro: { x: g.in.x, y: g.in.y + 25, z: g.in.z + 40 }, fuera: { x: g.out.x, y: g.out.y + 25, z: g.out.z - 45 } }));
+  const C = BIOME_ISLAND.centre.value;
+  const isl = L.islands.find((i) => i.id === "bioma")!.rect;
+  const sitios: { x: number; y: number; z: number }[] = [];
+  // Places of the mountain, from its foot to high up, spread over it (on land, out of its gates' way).
+  for (let k = 0; sitios.length < 14 && k < 400; k++) {
+    const a = k * 2.399963;
+    const r = 120 + ((k * 53) % 520);
+    const x = C.x + Math.sin(a) * r;
+    const z = C.z + Math.cos(a) * r;
+    if (x < isl.x0 || x > isl.x1 || z < isl.z0 || z > isl.z1 || marFuera.agua(x, z) !== undefined) continue;
+    const y = marFuera.suelo(x, z);
+    if (y < SEA_Y + 8 || salidas.some((g) => Math.hypot(g.fuera.x - x, g.fuera.z - z) < 60)) continue;
+    sitios.push({ x, y, z });
+  }
+  const top = marFuera.suelo(PEAK.x, PEAK.z);
+  const despegue = byPoint.get("entrenamiento:despegue");
+  const sur = (NUBES ? despegue && { x: despegue.x, y: despegue.y + 25, z: despegue.z } : salidas[0]?.fuera) ?? { x: C.x, y: 0, z: C.z };
+  return {
+    salidas,
+    sitios,
+    cielo: { x: PEAK.x, y: Math.max(top * 0.6, 120), z: PEAK.z, r: 520 },
+    suelo: (x, z) => marFuera.suelo(x, z),
+    // The mountain's animals, once a frame (17 maestros ask).
+    animales: () => {
+      if (animalesEn.clock !== clock) animalesEn = { clock, list: biome.real.poses().filter((q) => !q.hidden) };
+      return animalesEn.list;
+    },
+    ...(() => {
+      const c = claseSobreElMar(sur, marFuera);
+      return c ? { clase: c } : {};
+    })(),
+  };
+}
+
+/**
+ * T64 (D64, D68): the 2's «outside» for its maestros, the water creatures: the ship's water out of the bubbles. They go
+ * out by a floor-bubble's door (a moment: no tunnel) and, in the water before it, undo their human form; they swim round
+ * the sphere (`cielo`), explore its bottom (`sitios`, `suelo`) or play with the deep-sea fauna (`animales`). No class
+ * over the sea: the 2 has no sea above (D65).
+ */
+function planAgua(): Fuera & { readonly salidas: readonly { dentro: { x: number; y: number; z: number }; fuera: { x: number; y: number; z: number }; s?: number }[] } {
+  const E = L.hollow.recinto;
+  const salidas = L.hollow.esferas.map((e) => {
+    const p = porche(e.burbuja);
+    const o = e.burbuja.puerta.out;
+    return { dentro: { ...p }, fuera: { x: p.x + o.x * 30, y: p.y, z: p.z + o.z * 30 }, s: 0.6 };
+  });
+  /** The sphere's bottom under (x, z): its wall, a little in. */
+  const fondo = (x: number, z: number): number => E.c.y - Math.sqrt(Math.max(0, E.r * E.r - (x - E.c.x) ** 2 - (z - E.c.z) ** 2)) * 0.96;
+  const sitios: { x: number; y: number; z: number }[] = [];
+  for (let k = 0; sitios.length < 14 && k < 200; k++) {
+    const a = k * 2.399963;
+    const r = E.r * (0.15 + 0.5 * ((k * 0.37) % 1));
+    const x = E.c.x + Math.sin(a) * r;
+    const z = E.c.z + Math.cos(a) * r;
+    sitios.push({ x, y: fondo(x, z), z });
+  }
+  return {
+    salidas,
+    sitios,
+    cielo: { x: E.c.x, y: E.c.y - E.r * 0.35, z: E.c.z, r: E.r * 0.55 },
+    suelo: fondo,
+    animales: () => faunaAbisal?.poses() ?? [],
+  };
+}
+
+/** A maestro's name for the Mapa and the spells (T64: in the 2 they are no insects in charge, so no Encargado). */
+function nombreMaestro(id: string): string {
+  const e = encargadoById(id);
+  if (e) return Nombre(e);
+  const d = maestroDef(id);
+  return d ? `${d.nombre[0]!.toUpperCase()}${d.nombre.slice(1)}` : id;
+}
+
+// --- Going somewhere -------------------------------------------------------------------------------------------------
+function stop(why?: string): void {
+  if (mode.kind === "vuelo" || mode.kind === "volando") return;
+  if (mode.kind === "ascensor" && !mode.calling) return;
+  if (mode.kind === "acto") mode.alParar?.();
+  mode = { kind: "libre" };
+  if (why) say(why);
+}
+
+/** Put her at a point of the way graph at once (the teleport the player chose, or a landing). */
+function placeAtPoint(id: string): boolean {
+  const p = byPoint.get(id);
+  const b = p && placeAt(worldAt(p.x, p.z, p.y), p.x, p.y, p.z);
+  if (!b) return false;
+  body = b;
+  return true;
+}
+
+/** Walk her by herself along the shortest way to a point of her island; `then` on arrival. */
+function walkTo(target: string, label: string, then?: () => void): boolean {
+  const from = nearestPoint(L.graph, body);
+  const pts = from && shortestWay(L.graph, from.id, target);
+  if (!pts) {
+    say("Desde aquí no hay camino a pie");
+    return false;
+  }
+  mode = { kind: "ruta", pts, i: 0, label, ...(then ? { then } : {}), still: 0 };
+  return true;
+}
+
+/** «Ir» (tasks, Áreas): the whole way on foot by default; another island is flown to from its navigation machine. */
+function goTo(point: string, label: string, to: IslandId, from: "Tareas" | "el Mapa", then?: () => void): void {
+  if (mode.kind === "vuelo") return say("Primero tiene que aterrizar");
+  const there = byPoint.get(point);
+  if (NIVEL === 2 && there && !inHall(there.x, there.z)) return say(`${label} está en el santuario 3 (las islas): el 2 es la nave`, 5);
+  if (settings.value.taskTravel === "teletransporte") {
+    mode = { kind: "libre" };
+    fade();
+    say(`Teletransporte (elegido en ${from})`);
+    if (placeAtPoint(point)) then?.();
+    return;
+  }
+  const here = island();
+  const start = to !== here ? nearestPoint(L.graph, body) : undefined;
+  if (start && shortestWay(L.graph, start.id, point)) return void walkTo(point, label, then);
+  if (to !== here) {
+    // A task on another island never makes a craft fly by itself (reglas.md §3.5): she walks to the navigation machine.
+    const name = islandById.get(to)!.name;
+    walkTo(islandById.get(here)!.nav, `Hacia la máquina de navegación`, () => say(`${label} está en ${name}: primero hay que volar allí desde la máquina de navegación (Panel › Abrir navegación)`, 7));
+    return;
+  }
+  walkTo(point, label, then);
+}
+
+function goToTask(t: Task): void {
+  if (t.place.spot !== "isla") return;
+  if (t.id === LAUNCH_TASK) return goTo(t.place.point, t.title, t.place.vehicle as IslandId, "Tareas", () => say(`En la torre de acceso: Panel › «Empezar el lanzamiento»${passed.has(13) ? "" : " (antes, el traje: puesto 13)"}`, 6));
+  const post = Number(t.id.replace("s3-puesto-", ""));
+  goTo(t.place.point, t.title, t.place.vehicle as IslandId, "Tareas", () => say(READY_POSTS.includes(post) ? `En: ${t.title}. Panel › «Empezar el reto»` : `En: ${t.title}. ${IN_CONSTRUCTION}`, 6));
+}
+
+/** Ride a tree's lift from the stop she is at to another (the cab comes first if it is elsewhere). */
+function ride(lift: LiftDef, from: number, to: number, then?: () => void): void {
+  if (from === to) return void then?.();
+  const at = cabAt.get(lift.id) ?? 0;
+  mode = { kind: "ascensor", lift, from: at, to: from, t: 0, calling: at !== from, then: () => startRide(lift, from, to, then) };
+  if (at === from) startRide(lift, from, to, then);
+}
+function startRide(lift: LiftDef, from: number, to: number, then?: () => void): void {
+  cabAt.set(lift.id, from);
+  mode = { kind: "ascensor", lift, from, to, t: 0, calling: false, ...(then ? { then } : {}) };
+}
+
+// --- Flying in the hall (D42, D43, T51): no carpets; everyone flies. Between two places one flies from (a floor's landing
+// in its glass sphere, a tunnel's edge, a cedar's root) she flies by herself, in sight (no teleport), out and in by the
+// spheres' doors and round them (domain/vuelo-esferas.ts), with her flying pose ---------------------------------------
+/** Her ride when the way flies her (nuestro): the trainers' x6 of the spell's flight (domain/vuelo-libre.ts). */
+const VUELO_RUTA = { cruise: VUELO.flyMs * 6, accel: 8, start: 2, turn: 6 } as const;
+/** «Servicios · piso 2», «Compuerta sur». */
+const entradaName = (point: string) => {
+  const e = L.hollow.entradas.find((q) => q.point === point);
+  return !e ? point : e.building && !e.label.toLowerCase().includes(e.building.toLowerCase()) ? `${e.building} · ${e.label.toLowerCase()}` : e.label;
+};
+function flyBetween(from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }, label: string, then: () => void): void {
+  const pts = caminoDeVuelo(from, to, obstaculosVuelo(L), recintoVuelo(L)).map((p) => ({ x: p.x, y: p.y, z: p.z, fly: true }));
+  mode = { kind: "volando", r: carpetPath(pts), s: 0, label, then, climb: 0 };
+}
+function frameVolando(dt: number, m: Extract<Mode, { kind: "volando" }>): void {
+  // Like the trainers: speeding up and slowing down, slower at the turns (sanctuary 1's domain/motion.ts flightSpeed).
+  const before = { x: body.x, y: body.y, z: body.z };
+  m.s += flightSpeed(m.r, m.s, VUELO_RUTA) * dt;
+  const q = along(m.r, m.s);
+  body = { ...body, x: q.x, y: q.y, z: q.z, motion: "gravedad" };
+  const h = Math.hypot(q.x - before.x, q.z - before.z);
+  if (h > 1e-3) walk.facing = Math.atan2(-(q.x - before.x), -(q.z - before.z));
+  m.climb = Math.atan2(q.y - before.y, Math.max(h, 1e-3));
+  walk.stride += h;
+  if (!q.done) return;
+  const e = m.r.points[m.r.points.length - 1]!;
+  body = placeAt(worldAt(e.x, e.z, e.y), e.x, e.y + 0.05, e.z) ?? body;
+  mode = { kind: "libre" };
+  avatar.pose("stand");
+  m.then();
+}
+
+/** No carpet stations in the hall (D42): only the gates' «Entrar» and «Salir» on the orange button. */
+function offerCarpets(): boolean {
+  return offerGate();
+}
+
+/**
+ * The gates of the mountain (montana-hueca.md): at a gate's sill outside, the orange button «Entrar» takes her
+ * through it to its dock in the hall; on the dock inside, «Salir» takes her out (a scene change: lightHollow).
+ */
+function offerGate(): boolean {
+  // D61 (T61): the 2 is the ship alone (no gates out); the 3 has no ship (no «Entrar»; T62 takes the gates away).
+  if (mode.kind !== "libre" || duel.visible || NIVEL === 2) return false;
+  const sides: readonly ("fuera" | "dentro")[] = ["dentro"];
+  for (const g of L.hollow.gates)
+    for (const side of sides) {
+      const p = g[side === "fuera" ? "out" : "in"];
+      if (Math.hypot(body.x - p.x, body.z - p.z) > 5 || Math.abs(body.y - p.y) > 2) continue;
+      RootMenu.interact({ icon: ICON.carpet, label: side === "fuera" ? `Entrar por la ${g.label.toLowerCase()}` : `Salir por la ${g.label.toLowerCase()}`, word: side === "fuera" ? "Entrar" : "Salir", onClick: () => passGate(g.id, side) });
+      return true;
+    }
+  return false;
+}
+function passGate(id: string, from: "fuera" | "dentro"): void {
+  const g = L.hollow.gates.find((q) => q.id === id);
+  if (!g) return;
+  const to = from === "fuera" ? g.in : g.out;
+  placeAtPoint(to.point);
+  yaw = from === "fuera" ? Math.PI : 0;
+  mode = { kind: "libre" };
+  say(from === "fuera" ? `Dentro de la montaña: ${g.label.toLowerCase()}` : `Fuera: ${g.label.toLowerCase()}`);
+}
+
+/** Sleep or eat at a campus machine: in the nearest bed or chair, for a few seconds of the scene. */
+function startActo(m: MachineDef, kind: "cama" | "silla", pose: string, seconds: number, label: string, then: () => void): void {
+  let best: { f: (typeof L.fixtures)[number]; d: number } | undefined;
+  for (const f of L.fixtures) {
+    if (f.kind !== kind || Math.abs(f.y - m.y) > 1) continue;
+    const d = Math.hypot(f.x - m.x, f.z - m.z);
+    if (d < 4 && (!best || d < best.d)) best = { f, d };
+  }
+  const f = best?.f;
+  // On sanctuary 1's floors (a bunk of the aposentos, a chair at the table) the machine says where she lies or sits.
+  const at = m.seat ? { ...m.seat } : f ? { x: f.x, y: f.y + (kind === "cama" ? f.h : 0), z: f.z, yaw: (f.rot * Math.PI) / 2 } : { x: body.x, y: body.y, z: body.z, yaw };
+  fade();
+  mode = { kind: "acto", pose, t: 0, seconds, label, at, then };
+}
+function frameActo(dt: number, m: Extract<Mode, { kind: "acto" }>): void {
+  m.t += dt;
+  m.mover?.(m.t);
+  if (m.t < m.seconds) return;
+  mode = { kind: "libre" };
+  avatar.pose("stand");
+  fade();
+  m.then();
+}
+
+/**
+ * D103 (T80): the 2's submarine takes her into the water lock and up the shaft to the moon pool of the lock-house on the
+ * sea floor, and back (data/planta-s2.ts viajeEsclusa; drawn by s2-fondo.ts): seated in its dome, the route seen as it
+ * goes (the gates opening, the water's change, the shaft's lamps and ladder, the lock-house).
+ */
+function startEsclusa(): void {
+  if (!fondoS2) return;
+  const E = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r };
+  const ride = (subir: boolean, then: () => void) => {
+    const tramos = viajeEsclusa(E, subir);
+    const seconds = tramos.reduce((a, q) => a + q.s, 0);
+    const v0 = enViaje(tramos, 0);
+    const seat = fondoS2.submarino(v0.k, false);
+    // Seen from outside the submarine (its dome would fill the view), and if she stops it, back at its mooring.
+    const m: Extract<Mode, { kind: "acto" }> = { kind: "acto", pose: "sit", t: 0, seconds, label: v0.label, at: { ...seat }, then, alParar: () => fondoS2.submarino(-ENTRADA_S2.submarinoDentro, false) };
+    m.mover = (t) => {
+      const v = enViaje(tramos, t);
+      const s = fondoS2.submarino(v.k, /cambia el agua/.test(v.label));
+      m.at = { x: s.x, y: s.y, z: s.z, yaw: s.yaw };
+      m.label = v.label;
+      // From under it, along the shaft (inside the shaft's 9 m of radius), a little to its side.
+      const c = enElPozo(E, v.k - 13);
+      m.mira = { x: c.x + 3, y: c.y, z: c.z + 2 };
+    };
+    mode = m;
+  };
+  fade();
+  ride(true, () =>
+    ride(false, () => {
+      fondoS2.submarino(viajeEsclusa(E, false).at(-1)!.hasta, false);
+      say("De vuelta en la nave: el submarino, en su amarre bajo el pozo");
+    }),
+  );
+}
+
+/**
+ * The campus services' stage (Berón 2026-11-28: «he realizado el reto de dar una clase en el aula y no he visto la
+ * animación, asegúrate que se encuadre la cámara»): the ships' and sanctuary 1's step player (StepShow, reto-focus.ts),
+ * as at the biome's field table. She stands at the service facing it, the camera past her right shoulder in the band
+ * the sheet leaves, and each step drawn is acted out with sanctuary 1's animation of that step
+ * (application/animations.ts `stepAnimation`: its gesture or, by the step's verb, the step player's action).
+ */
+const serviceSteps = new StepShow();
+scene.add(serviceSteps.root);
+
+/** A service's challenge: the campus's (data/campus.ts) or, in sanctuary 2, its plant's (data/fondo-marino.ts RETOS_S2, D65). */
+const retoDeServicio = (id: string) => CAMPUS_RETOS[id] ?? RETOS_S2[id];
+/** A campus service's challenge (data/campus.ts CAMPUS_RETOS), on the sheet like every other, acted out at the service. */
+function startService(m: MachineDef): void {
+  const q = m.reto ? retoDeServicio(m.reto) : undefined;
+  if (!q) return;
+  const r = procedureReto(q);
+  mode = { kind: "reto", what: r.chore.id };
+  focusReto(serviceSteps, camera, body, yaw, { x: m.x, y: m.y, z: m.z, sy: 1 });
+  // Its sign hangs over the service: hidden while it is acted, as at the posts.
+  signsOff(m.id, true);
+  openChallenge(
+    r.chore,
+    (index, part) => {
+      const acts = stepAnimation(r, undefined, index).acts;
+      const act = acts[part] ?? (part === 0 ? acts[0] : undefined);
+      if (act) serviceSteps.play([act]);
+    },
+    (ok) => {
+      serviceSteps.clear();
+      signsOff(m.id, false);
+      avatar.pose("stand");
+      mode = { kind: "libre" };
+      say(ok ? `${q.title}: superado. ${applyReward(domenica, r.reward)}` : `${q.title}: sin terminar`);
+    },
+  );
+}
+
+/** Fly to another island: walk to her pad, board, and fly each leg in sight (no teleport). */
+function fly(to: IslandId): void {
+  const here = island();
+  const legs = planTrip(here, to, pads, crafts);
+  if (!legs?.length) return say("No hay vuelo de aquí a esa isla");
+  const pad = islandById.get(here)!.arrival;
+  walkTo(pad, "Hacia el helipuerto", () => {
+    if (flightMode() === "manual") return takeControls(here, to, legs[0]!.craft);
+    // «Por reto»: the flight is programmed on the sheet, then the autopilot flies it in sight.
+    const name = (id: string) => islandById.get(id as IslandId)!.name;
+    const chore = flightChore(legs, crafts, name);
+    mode = { kind: "reto", what: chore.id };
+    showCraftOnPad(legs[0]!);
+    openChallenge(chore, (b) => {
+      if (b === 0) heliSpin = 1;
+    }, (ok) => {
+      heliSpin = 0;
+      if (ok) {
+        mode = { kind: "vuelo", legs, i: 0, t: 0, to };
+        say("Programa correcto: despega el piloto automático");
+      } else {
+        heli.group.visible = rug.group.visible = false;
+        mode = { kind: "libre" };
+        say("Vuelo sin programar: sigue en el helipuerto");
+      }
+    });
+  });
+}
+
+/** The craft waits on her pad while she programs it, the rotor starting once it is started. */
+let heliSpin = 0;
+function showCraftOnPad(leg: Leg): void {
+  const craft = leg.craft === "helicoptero" ? heli : rug;
+  heli.group.visible = leg.craft === "helicoptero";
+  rug.group.visible = leg.craft === "alfombra";
+  craft.group.position.set(leg.a.x, leg.a.y, leg.a.z);
+  craft.group.rotation.y = Math.atan2(leg.b.x - leg.a.x, leg.b.z - leg.a.z);
+}
+
+/**
+ * A chore on the sheet: `beat(index, part)` when a step (or, step by step, one block of an order) is answered right;
+ * `done(ok)` when it closes.
+ */
+function openChallenge(chore: Chore, beat: (index: number, part: number) => void, done: (ok: boolean) => void): void {
+  const compound = compoundForChore(chore.id);
+  if (compound) return openTraceChallenge(trace, chore, compound, beat, done);
+  const run = new ChoreRun(chore);
+  const seen = new Map<number, number>();
+  duel.onClose = () => {
+    duel.onClose = undefined;
+    duel.onRightPick = undefined;
+    done(run.status === "done");
+  };
+  duel.show(
+    {
+      get current() {
+        return run.current;
+      },
+      get progress() {
+        return run.step;
+      },
+      goal: run.steps,
+      get lives() {
+        return run.mistakesLeft;
+      },
+      maxLives: run.maxMistakes,
+    },
+    { ...SHEET, title: chore.title },
+    (ans: Answer) => {
+      const index = run.step;
+      const ok = run.submit(ans);
+      if (ok) {
+        // The parts of an order not yet seen step by step, then the rest.
+        const ex = chore.exercises[index]!;
+        const parts = ex.kind === "order" ? ex.solution.length : 1;
+        for (let p = seen.get(index) ?? 0; p < parts; p++) beat(index, p);
+        seen.set(index, parts);
+      }
+      return { ok };
+    },
+  );
+  duel.onRightPick = (id, slot) => {
+    const index = run.step;
+    if (run.current?.id !== id) return;
+    const from = seen.get(index) ?? 0;
+    for (let p = from; p <= slot; p++) beat(index, p);
+    seen.set(index, Math.max(from, slot + 1));
+  };
+}
+
+// --- The training posts' challenges (application/stations.ts) --------------------------------------------------------
+/** Who gives post `post`'s challenge now: the trainer on shift there, if any (else the post waits for the next shift). */
+const trainerOf = (post: number) => trainerFor(entrenadorasDelDia(dia()), post, hour());
+/**
+ * The next shift at a post: today's, or (past the last one) tomorrow's, with tomorrow's people (D1: the posts rotate at
+ * midnight, application/rotacion.ts).
+ */
+function nextShiftAt(post: number): { at: number; id: string; dia: number } | undefined {
+  const h = hour();
+  const hoy = nextShift(entrenadorasDelDia(dia()), post, h);
+  if (hoy && hoy.at < 24) return { ...hoy, dia: dia() };
+  const man = nextShift(entrenadorasDelDia(dia() + 1), post, 0);
+  return man && { at: man.at + 24, id: man.id, dia: dia() + 1 };
+}
+/** «Sin turno ahora: el siguiente empieza a las 12:00, con el escarabajo pelotero y Fausto». */
+function pauseText(post: number): string {
+  const next = nextShiftAt(post);
+  const e = next && encargadoDe(post, (next.at % 24) + 1e-6, next.dia);
+  const when = next ? `el siguiente empieza a las ${clockText(next.at)}${next.at >= 24 ? " de mañana" : ""}, con ${e ? `${e.nombre} y ${trainerById(next.id).name}` : trainerById(next.id).name}` : "nadie tiene turno aquí";
+  return `Sin turno a las ${clockText(hour())}: ${when}. Mientras, puede comer, descansar o hacer otras tareas`;
+}
+let stageTrainer: string | undefined;
+
+// --- The insects in charge of the posts (T21, data/encargados.ts; docs/design/santuario3-puestos.md «Encargados») ----
+const sitios = new Map<string, SitioPuesto | undefined>();
+/**
+ * Where a post's insect in charge stands in its room at human size, where it flies in to shrink with its spell of size,
+ * and its way in at human size (T23: application/sitio-puesto.ts, tested not to cross walls, doors or furniture).
+ */
+function sitioPuesto(post: number, quien?: string): SitioPuesto | undefined {
+  const key = `${post}|${quien ?? ""}`;
+  if (sitios.has(key)) return sitios.get(key);
+  const st = stages.get(post);
+  const r = st ? sitioDePuesto(L, st, quien) : undefined;
+  sitios.set(key, r);
+  return r;
+}
+const encargadoFigs = new Map<string, EncargadoFigura>();
+/** The insect's figure for a challenge's stage, at human size; the hall's drawing of it waits meanwhile. */
+function encargadoFig(e: Encargado, aparece: boolean): EncargadoFigura {
+  let f = encargadoFigs.get(e.id);
+  if (!f) {
+    f = new EncargadoFigura(e.id, e.nombre);
+    encargadoFigs.set(e.id, f);
+    scene.add(f.rig);
+  }
+  f.rig.visible = true;
+  if (aparece) f.aparece();
+  biome.maestros.prestado = e.id;
+  return f;
+}
+// --- The friendly duel (T21, Berón 16:30; docs/design/duelo-amistoso.md) -------------------------------------------
+const dueloView = new DueloView(root);
+/** Her answers on the pad (reglas.md §5.1): defence while an attack comes, kindness between attacks. */
+const DUELO_PAD: readonly { letter: "A" | "B" | "X" | "Y" | "L" | "R" | "ZR" | "left" | "right"; label: string; aria: string; key: string; a: Accion }[] = [
+  { letter: "B", label: "Bloquear", aria: "Bloquear el golpe (los hechizos no se bloquean)", key: "KeyB", a: "bloquear" },
+  { letter: "left", label: "Esquivar", aria: "Esquivar hacia la izquierda", key: "ArrowLeft", a: "esquivar-izquierda" },
+  { letter: "right", label: "Esquivar", aria: "Esquivar hacia la derecha", key: "ArrowRight", a: "esquivar-derecha" },
+  { letter: "A", label: "Recibir", aria: "Recibir el ataque a propósito, para que atine y no se frustre", key: "Space", a: "recibir" },
+  { letter: "Y", label: "Caricia", aria: "Una caricia", key: "KeyE", a: "caricia" },
+  { letter: "X", label: "Jugar", aria: "Jugar: moverle la mano para que la cace", key: "KeyC", a: "juego" },
+  { letter: "L", label: "Broma", aria: "Una broma", key: "KeyQ", a: "broma" },
+  { letter: "R", label: "Alabar", aria: "Alabarle y engrandecerle", key: "KeyR", a: "alabar" },
+  { letter: "ZR", label: "Premio", aria: "Darle un premio comestible", key: "KeyG", a: "premio" },
+];
+const HER_ANSWER: Readonly<Record<string, string>> = { bloquear: "brace", recibir: "reach", caricia: "reach-one", juego: "stand-hands", broma: "arms-up", alabar: "arms-up", premio: "reach-one" };
+function startDuelo(m: MachineDef): void {
+  const post = m.post!;
+  // T64 (D64): the giant insects belong to the air: their friendly duels are the 3's; the 2 has no insects.
+  if (NIVEL === 2) return say("Los insectos gigantes son del santuario 3: aquí, en el 2, no hay duelos con ellos", 5);
+  const d0 = dueloEn(post, hour(), passed, superados, dia());
+  if (d0.kind !== "listo") return say(dueloText(d0), 6);
+  const who = trainerOf(post);
+  if (!who || !crowd.atPost(who, post)) return say(`${who ? trainerById(who).name : "Quien dirige el puesto con el insecto"} viene de camino: el duelo, cuando llegue`, 4);
+  const c = dueloDe(d0.e.id)!;
+  const fig = encargadoFig(d0.e, !!sitioPuesto(post)?.fuera);
+  // Face to face, 2,4 m apart, towards where it stands at its post.
+  const sp = sitioPuesto(post)?.spot;
+  let dx = sp ? sp.x - body.x : -Math.sin(yaw);
+  let dz = sp ? sp.z - body.z : -Math.cos(yaw);
+  const n = Math.hypot(dx, dz) || 1;
+  dx /= n;
+  dz /= n;
+  const her = { x: body.x, y: body.y, z: body.z };
+  const it = { x: body.x + dx * 2.4, y: body.y, z: body.z + dz * 2.4 };
+  fig.rig.position.set(it.x, it.y, it.z);
+  fig.rig.rotation.set(0, Math.atan2(-dx, -dz), 0);
+  fig.hace("tadasana");
+  mode = { kind: "duelo", d: new DueloAmistoso(c), e: d0.e, fig, her, it, dodge: 0, dodgeT: 0, lunge: 0, t: 0, done: false };
+  // The camera side on to the two of them.
+  yaw = Math.atan2(dx, dz) + Math.PI / 2;
+  pitch = -0.12;
+  dueloView.open();
+  dueloView.onSalir = () => endDuelo("Duelo dejado: se puede volver a retar cuando quieras");
+  dueloView.onFin = () => endDuelo();
+  GamePad.use(root, "duelo-amistoso", {
+    zoom: (dir) => walker.holdZoom(dir),
+    moves: DUELO_PAD.map((b) => ({ letter: b.letter, label: b.label, aria: b.aria, key: b.key, run: (on: boolean) => on && duelAct(b.a) })),
+    // T31: her spells play too (magia/domain/efectos.ts EfectoDuelo), paid with her magic energy.
+    grimorio: grimorio.padDuelo((ef, h) => duelSpell(ef, h.nombre)),
+  });
+}
+/** T31: a spell in the duel (duelo-amistoso/domain/duelo.ts `hechizo`): its effect, and her dodge if it dodged for her. */
+function duelSpell(ef: EfectoDuelo, nombre: string): void {
+  if (mode.kind !== "duelo" || mode.done) return;
+  const had = mode.d.ataque;
+  mode.d.hechizo(ef, nombre);
+  if (had && mode.d.ultimo?.como === "esquivado") {
+    mode.dodge = had.def.lado === "izquierda" ? 1 : -1;
+    mode.dodgeT = 0.7;
+    avatar.pose("lunge");
+    duelHit(mode, "esquivado");
+  } else avatar.pose("arms-up");
+  if (mode.d.resultado) duelOver(mode);
+}
+function duelAct(a: Accion): void {
+  if (mode.kind !== "duelo" || mode.done) return;
+  const r = mode.d.actuar(a);
+  if (r.como === "esquivado" || (a.startsWith("esquivar") && r.como === "golpe")) {
+    mode.dodge = a === "esquivar-izquierda" ? -1 : 1;
+    mode.dodgeT = 0.7;
+    avatar.pose("lunge");
+  } else if (HER_ANSWER[a] && r.como !== "ahora-no" && r.como !== "sin-ataque") avatar.pose(HER_ANSWER[a]!);
+  if (r.ataque) duelHit(mode, r.como);
+  if (mode.d.resultado) duelOver(mode);
+}
+/** An attack resolved: it lunges in; if it hits, she staggers. */
+function duelHit(m: Extract<Mode, { kind: "duelo" }>, como: string): void {
+  m.lunge = 0.5;
+  m.fig.hace(como === "bloqueado" || como === "esquivado" ? "tadasana" : "senalar");
+  if (como === "golpe" || como === "sin-respuesta") avatar.pose("sit-dizzy");
+}
+function duelOver(m: Extract<Mode, { kind: "duelo" }>): void {
+  if (m.done) return;
+  m.done = true;
+  const r = m.d.resultado!;
+  let text = "";
+  if (r === "vinculada") {
+    superados.add(m.e.id);
+    // Her spell into the grimorio (T23): it shows on the pad's spells.
+    grimorio.aprender(m.e.hechizo.id);
+    GamePad.refreshGrimorio();
+    autoSave.mark("reto");
+    const pr = progresoInsectos(superados);
+    text = `${Nombre(m.e)} queda satisfecho y vinculado: te enseña su hechizo «${m.e.hechizo.nombre}» (${m.e.hechizo.efecto}). ${pr.texto}${pr.abierto ? ". ¡Se abre el santuario 4!" : ""}`;
+    m.fig.hace("tadasana");
+  } else if (r === "cansada") text = `${Nombre(m.e)} descargó su tensión pero sin vincularse: la próxima vez, más caricias, juegos, alabanzas y premios`;
+  else if (r === "agotada") text = `${Nombre(m.e)} te ha agotado: descansa y vuelve a jugar`;
+  else text = `${Nombre(m.e)} se frustró y se va: déjale atinar alguna vez (A, recibir) y alábale`;
+  dueloView.acabar(r, text);
+}
+function endDuelo(text?: string): void {
+  if (mode.kind !== "duelo") return;
+  mode.fig.rig.visible = false;
+  biome.maestros.prestado = undefined;
+  dueloView.close();
+  mode = { kind: "libre" };
+  cardKey = "";
+  avatar.pose("stand");
+  GamePad.use(root, "santuario-3", padSetup);
+  flyPadKey = "";
+  refreshPad();
+  if (text) say(text, 4);
+}
+/** Each frame of the duel: its clock, the attack it winds up and her dodge, the two of them face to face. */
+function frameDuelo(dt: number, m: Extract<Mode, { kind: "duelo" }>): void {
+  m.t += dt;
+  if (!m.done) {
+    for (const ev of m.d.tick(dt)) {
+      if (ev.tipo === "aviso") m.fig.hace((ev.ataque.gesto ?? "senalar") as Parameters<EncargadoFigura["hace"]>[0]);
+      else if (ev.tipo === "resuelto") duelHit(m, ev.r.como);
+    }
+    if (m.d.resultado) duelOver(m);
+  }
+  m.dodgeT = Math.max(0, m.dodgeT - dt);
+  m.lunge = Math.max(0, m.lunge - dt);
+  const dx = m.it.x - m.her.x;
+  const dz = m.it.z - m.her.z;
+  const n = Math.hypot(dx, dz) || 1;
+  // Her dodge: a step to the side and back.
+  const side = m.dodge * Math.sin((Math.PI * m.dodgeT) / 0.7) * 0.8;
+  rig.position.set(m.her.x + (dz / n) * side * -1, m.her.y, m.her.z + (dx / n) * side);
+  rig.rotation.set(0, Math.atan2(dx, dz), 0);
+  // It lunges at her as the attack lands, and steps back.
+  const at = m.d.ataque;
+  const wind = at ? Math.max(0, 1 - at.queda / 0.35) : 0;
+  const reach = Math.max(wind, Math.sin((Math.PI * m.lunge) / 0.5)) * 1.1;
+  m.fig.rig.position.set(m.it.x - (dx / n) * reach, m.it.y, m.it.z - (dz / n) * reach);
+  m.fig.update(dt);
+  avatar.update(dt);
+  if (!m.done) dueloView.pintar(m.e.nombre, m.d.estado, m.d.criatura.tension, m.d.umbral, m.d.ataque, m.d.ultimo);
+}
+
+/** What the card says of the friendly duel at a post now. */
+function dueloText(d: ReturnType<typeof dueloEn>): string {
+  switch (d.kind) {
+    case "sin-turno":
+      return "Sin encargado de turno: el duelo espera a su turno";
+    case "en-otro":
+      return `${Nombre({ nombre: aNombre(d.e) })} se le reta en el puesto ${d.post}`;
+    case "entrena-antes":
+      return `${Nombre(d.e)} aceptará tu duelo amistoso cuando superes el reto de este puesto`;
+    case "superado":
+      return `✓ Superaste ${aNombre(d.e)}: su hechizo «${d.e.hechizo.nombre}» (${d.e.hechizo.efecto})`;
+    case "listo":
+      return `${Nombre(d.e)} acepta tu duelo amistoso: si queda satisfecho y vinculado, te enseña su hechizo «${d.e.hechizo.nombre}»`;
+  }
+  return "";
+}
+
+function startPost(m: MachineDef): void {
+  const post = m.post!;
+  const st = stationFor(post);
+  const where = stages.get(post);
+  if (!st || !where) return say(IN_CONSTRUCTION);
+  // The suit-up is the first step of her launch day: every other post first (docs/design/santuario3-lanzamiento.md).
+  const missing = post === 13 ? missingBeforeLaunch(passed) : [];
+  if (missing.length) return say(`Antes del traje, los demás puestos: faltan ${missing.join(", ")}`, 6);
+  const who = trainerOf(post);
+  if (!who) return say(pauseText(post), 6);
+  const t = trainerById(who);
+  if (!crowd.atPost(who, post)) return say(`${t.name}, de turno, viene de camino y prepara la sala: llega en ${duration(crowd.etaS(who))}`, 5);
+  const e = encargadoDe(post, hour(), dia());
+  mode = { kind: "reto", what: st.chore.id };
+  stageTrainer = who;
+  const helper = crowd.lend(who, true);
+  // The insect in charge gives the challenge (T21); the human on shift helps (she runs the machines).
+  const insect = e ? encargadoFig(e, !!sitioPuesto(post)?.fuera) : undefined;
+  stage.open(where, { rig, fig: avatar }, insect?.actor ?? helper, insect ? helper : undefined);
+  rigs.begin(post);
+  if (post === 10) launch.begin("electron");
+  rigTurn = 0;
+  // Side on to the line from her to the trainer (both in a phone's narrow view), from the side with more room; the
+  // camera stick turns round them.
+  const her0 = Object.values(where.her)[0] ?? where.lap?.from;
+  const side = her0 && Math.hypot(where.trainer.x - her0.x, where.trainer.z - her0.z) > 0.5 ? Math.atan2(where.trainer.x - her0.x, where.trainer.z - her0.z) + Math.PI / 2 : stage.startFace + Math.PI / 2;
+  yaw = roomiestYaw(L.areas.find((q) => q.id === where.room), postCentre(where), side);
+  pitch = 0;
+  signsOff(m.id, true);
+  rig.visible = true;
+  say(e ? `${Nombre(e)} te da el reto; ayuda ${t.name}` : `${t.name} te da el reto`, 3);
+  openChallenge(
+    st.chore,
+    (index, part) => {
+      stage.play(beatsFor(st.beats, index, part).slice(0, 1));
+      // Robotics: the arm's move of the block just placed, on the simulator's screens.
+      const move = post === 9 ? armMoves(st.chore, index)[part] : undefined;
+      if (move) rigs.armPlay([move]);
+    },
+    (ok) => {
+      stage.finish();
+      if (ok) {
+        passed.add(post);
+        autoSave.mark("reto");
+        // A post of the initiation is training: strength (sanctuary 1's reward «fuerza»).
+        say(`Puesto ${post} superado: ${st.chore.title}. ${applyReward(domenica, "fuerza")}${e && e.duelo === post && !superados.has(e.id) ? `. ${Nombre(e)} ya acepta tu duelo amistoso` : ""}`, 5);
+      } else say("Reto sin terminar: se puede repetir cuando quieras", 4);
+      // The last beats play out, then she is back where she started it.
+      endPost = () => {
+        stage.clear();
+        rigs.end(ok);
+        launch.end();
+        signsOff(m.id, false);
+        crowd.lend(stageTrainer ?? "", false);
+        stageTrainer = undefined;
+        if (insect) insect.rig.visible = false;
+        biome.maestros.prestado = undefined;
+        mode = { kind: "libre" };
+        cardKey = "";
+      };
+      if (!ok) endPost();
+    },
+  );
+}
+let endPost: (() => void) | undefined;
+
+// --- Her launch day at the crew pad (application/launch.ts; docs/design/santuario3-lanzamiento.md) ------------------------
+/** The steps of the day done in this attempt (a scrub starts it again from the tower). */
+let launchDone: LaunchStep[] = ["traje"];
+const LAUNCH_STEP_TEXT: Record<LaunchStep, string> = { traje: "el traje", torre: "la torre, el brazo de acceso y la sala blanca", "cuenta-atras": "la cuenta atrás", ascenso: "el ascenso", acople: "la cita con la Starship" };
+function launchStepText(): string {
+  const next = nextLaunchStep(new Set(launchDone));
+  return next ? `sigue ${LAUNCH_STEP_TEXT[next]}` : "acoplada";
+}
+/** The pad's stage with her first spot first (she starts each step where the last left her). */
+function padFor(first: Stage["her"] extends Partial<Record<infer K, unknown>> ? K : never): Stage {
+  const st = padStage!;
+  const { [first]: spot, ...rest } = st.her;
+  return { ...st, her: { [first]: spot, ...rest } };
+}
+function startLaunch(m: MachineDef): void {
+  if (!padStage) return;
+  if (!passed.has(13)) return say("Primero, el traje (puesto 13)");
+  launchDone = ["traje"];
+  signsOff(m.id, true);
+  runLaunchStep(m, nextLaunchStep(new Set(launchDone))!);
+}
+function runLaunchStep(m: MachineDef, step: LaunchStep): void {
+  if (step === "acople" && flightMode() === "manual") return dockByHand(m);
+  const c = launchChallenges().find((x) => x.step === step)!;
+  mode = { kind: "reto", what: c.chore.id };
+  launch.begin(step === "traje" ? "torre" : step);
+  stage.open(padFor(c.beats[0]![0]!.her), { rig, fig: avatar }, undefined);
+  rigTurn = 0;
+  rig.visible = true;
+  say(`Lanzamiento: ${LAUNCH_STEP_TEXT[step]}`, 3);
+  openChallenge(
+    c.chore,
+    (index, part) => stage.play(beatsFor(c.beats, index, part).slice(0, 1)),
+    (ok) => {
+      stage.finish();
+      if (ok) {
+        launchDone = [...launchDone, step];
+        const next = nextLaunchStep(new Set(launchDone));
+        endPost = () => {
+          stage.clear();
+          if (next) runLaunchStep(m, next);
+          else docked(m);
+        };
+        return;
+      }
+      scrub(m, `Lanzamiento suspendido en ${LAUNCH_STEP_TEXT[step]}: se vuelve a empezar desde la torre`);
+    },
+  );
+}
+/** A scrub: off the rocket, back on the pad's deck, the day to start again. */
+function scrub(m: MachineDef, why: string): void {
+  stage.clear();
+  launch.end();
+  launchDone = ["traje"];
+  signsOff(m.id, false);
+  placeAtPoint("plataforma:cohete");
+  mode = { kind: "libre" };
+  cardKey = "";
+  say(why, 6);
+}
+/** «Manual» (the flights' setting): the rendezvous's last 20 m by hand, on Dragon's touchscreen pad (post 8's). */
+function dockByHand(m: MachineDef): void {
+  mode = { kind: "reto", what: "simulador" };
+  simAt = "lanzamiento";
+  launch.begin("acople");
+  launch.cue({ kind: "falcon", phase: "cita", step: "A mano desde el Waypoint 2 (20 m)", rangeM: 20 });
+  const seat = launch.mounts.get("dragon-real")!;
+  seat.updateWorldMatrix(true, false);
+  const p = seat.getWorldPosition(new THREE.Vector3());
+  rigTurn = 0;
+  sims.start("acople", { rig, fig: avatar }, { fromM: 20, title: "Crew Dragon · cita con la Starship, a mano", seat: { x: p.x, y: p.y, z: p.z, face: padStage!.her["dragon-real"]!.face } });
+  launchAt = m;
+}
+let launchAt: MachineDef | undefined;
+/** Docked to the Starship in low orbit: the level-3 game becomes a level-6 one (partidas.md, «Del 3 al 6»). */
+function docked(m: MachineDef): void {
+  launch.end();
+  signsOff(m.id, false);
+  mode = { kind: "reto", what: "acoplada" };
+  const state = launchHandover(days, passed, BENNU_TRIP.days.value);
+  let id = slot ?? book.newSlot();
+  if (id) {
+    const r = book.save(id, { level: HANDOVER_LEVEL, boardDay: boardDayOf(days), summary: { vehicle: "Starship", place: "Crucero a Bennu" }, state });
+    lastSaved = { reason: "lanzamiento", ok: r.ok, ...(r.ok ? {} : { why: r.why }) };
+    if (!r.ok) id = undefined;
+  }
+  if (!id) {
+    mode = { kind: "libre" };
+    return say("Acoplada, pero no hay ranura libre para seguir en el nivel 6: borra una partida en el engranaje del inicio", 8);
+  }
+  slot = undefined;
+  handedOver = id;
+  say("Acoplada a la Starship en órbita baja: sigue el viaje a Bennu (nivel 6)", 6);
+  try {
+    sessionStorage.setItem("codeship.seguir", id);
+  } catch {
+    /* private mode: the start screen's «Continuar» resumes it */
+  }
+  if (!reloadHeld && !new URLSearchParams(location.search).has("sin-recarga")) window.setTimeout(leaveForLevel6, 3500);
+}
+/** A test hook holds the reload into the Starship (the journey captures the rendezvous first, then goes on). */
+let reloadHeld = false;
+/** The level-3 page is over: its loop stops and the GPU is let go before the reload (CI 2026-12-01, PX-48: a reload
+ * that still drew the whole sanctuary, murals and insects included, left the page busy past the screenshot's 30 s). */
+let leaving = false;
+function leaveForLevel6(): void {
+  if (leaving) return;
+  leaving = true;
+  showLoading("espacio", root);
+  renderer.dispose();
+  renderer.forceContextLoss();
+  location.reload();
+}
+/** The slot the game was handed over in (level 6 now: this page no longer saves into it). */
+let handedOver: string | undefined;
+/** The machine's and the room's signs hang over the post: hidden while its challenge is acted. */
+function signsOff(machine: string, off: boolean): void {
+  const m = scene.getObjectByName(`cartel-m:${machine}`);
+  if (m) m.visible = !off;
+}
+
+// --- Flying by hand (reglas.md §3.6, «Manual») ------------------------------------------------------------------------
+const TAP: Record<string, HandControl> = { "t:z:-1": "ciclico-adelante", "t:z:1": "ciclico-atras", "t:x:-1": "ciclico-izquierda", "t:x:1": "ciclico-derecha", "t:y:1": "colectivo-arriba", "t:y:-1": "colectivo-abajo", "r:y:1": "pedal-izquierdo", "r:y:-1": "pedal-derecho" };
+const handPad = new RcsPad(root, {
+  cls: "s3-hand-pad",
+  helicopter: true,
+  endLabel: "Dejar los mandos",
+  note: "Mandos de un helicóptero (S-92): el cíclico inclina el rotor, el colectivo sube o baja y los pedales giran el morro; la alfombra los imita. Cada toque, un paso (nuestro)",
+  translate: (a, sg) => handInput(TAP[`t:${a}:${sg}`]),
+  rotate: (a, sg) => handInput(TAP[`r:${a}:${sg}`]),
+  stop: () => {
+    if (mode.kind === "mano") mode.s = handHover(mode.s);
+  },
+  end: () => leaveControls(),
+});
+function handInput(c: HandControl | undefined): void {
+  if (mode.kind !== "mano" || !c) return;
+  mode.s = handTap(mode.s, c, HAND[mode.s.craft].value);
+}
+
+function takeControls(from: IslandId, to: IslandId, craft: Craft): void {
+  const pad = islandById.get(from)!.pad;
+  const dest = islandById.get(to)!.pad;
+  const s = handStart(craft, pad, Math.atan2(dest.at.x - pad.at.x, dest.at.z - pad.at.z));
+  mode = { kind: "mano", s, to, from };
+  handPad.show(true);
+  yaw = s.heading + Math.PI;
+  pitch = -0.15;
+  say(`${craft === "helicoptero" ? "A los mandos del S-92" : "En la alfombra"}: colectivo + para despegar; aterriza despacio en ${islandById.get(to)!.name}`, 6);
+}
+
+function leaveControls(): void {
+  if (mode.kind !== "mano") return;
+  const s = mode.s;
+  if (!s.onGround) return say("Primero hay que posarse: colectivo − despacio sobre un helipuerto o un andén");
+  if (!s.landedOn) return say("Aquí no se puede bajar: posa en el círculo de un helipuerto o el andén de las alfombras");
+  const from = mode.from;
+  heli.group.visible = rug.group.visible = false;
+  handPad.show(false);
+  const dest = islandById.get(s.landedOn as IslandId)!;
+  placeAtPoint(dest.arrival);
+  yaw = Math.atan2(-((dest.rect.x0 + dest.rect.x1) / 2 - body.x), -((dest.rect.z0 + dest.rect.z1) / 2 - body.z));
+  pitch = 0;
+  mode = { kind: "libre" };
+  avatar.pose("stand");
+  say(s.landedOn === from ? "Fuera de los mandos, donde despegó" : `En ${dest.name}`);
+}
+
+function frameHand(dt: number, m: Extract<Mode, { kind: "mano" }>): void {
+  const lim = HAND[m.s.craft].value;
+  const world = { floors: L.world.floors, solids: L.world.solids, seaY: SEA_Y, pads };
+  // Small steps, so a fast craft never jumps a wall.
+  const n = Math.max(1, Math.ceil((Math.hypot(m.s.vFwd, m.s.vSide, m.s.vUp) * dt) / 2));
+  for (let i = 0; i < n; i++) m.s = handStep(m.s, dt / n, world, lim);
+  const craft = m.s.craft === "helicoptero" ? heli : rug;
+  heli.group.visible = m.s.craft === "helicoptero";
+  rug.group.visible = m.s.craft === "alfombra";
+  craft.group.position.set(m.s.x, m.s.y, m.s.z);
+  craft.group.rotation.y = m.s.heading;
+  heli.rotor.rotation.y += dt * (m.s.onGround && m.s.ask.up <= 0 ? 8 : 20);
+  craft.seat.getWorldPosition(tmp);
+  body = { ...body, x: tmp.x, y: tmp.y - 0.45, z: tmp.z };
+  const dest = islandById.get(m.to)!.pad.at;
+  const dist = Math.hypot(dest.x - m.s.x, dest.z - m.s.z);
+  const brg = ((Math.atan2(dest.x - m.s.x, dest.z - m.s.z) - m.s.heading) * 180) / Math.PI;
+  const rel = Math.round(((brg % 360) + 540) % 360 - 180);
+  const fmt = (v: number) => (Math.round(v * 10) / 10).toLocaleString("es-ES");
+  handPad.update({
+    title: m.s.onGround ? (m.s.landedOn ? `Posada en ${islandById.get(m.s.landedOn as IslandId)!.name}` : "Posada (fuera de un helipuerto)") : `En vuelo hacia ${islandById.get(m.to)!.name}`,
+    head: ["Ahora", "Pedido"],
+    rows: [
+      { label: "Adelante", cells: [{ text: `${Math.round(m.s.vFwd * 3.6)} km/h` }, { text: `${Math.round(m.s.ask.fwd * lim.fwdStepMs * 3.6)} km/h` }] },
+      { label: "Lado", cells: [{ text: `${fmt(m.s.vSide)} m/s` }, { text: `${fmt(m.s.ask.side * lim.fwdStepMs)} m/s` }] },
+      { label: "Vertical", cells: [{ text: `${fmt(m.s.vUp)} m/s`, ...(m.s.vUp < -lim.touchdownMs ? { ok: false } : {}) }, { text: `${fmt(m.s.ask.up * lim.climbStepMs)} m/s` }] },
+    ],
+    lines: [`Altura ${Math.round(m.s.y - SEA_Y)} m sobre el mar · destino a ${dist < 1000 ? `${Math.round(dist)} m` : `${fmt(dist / 1000)} km`}, ${rel === 0 ? "de frente" : rel > 0 ? `${rel}° a la izquierda` : `${-rel}° a la derecha`}`, m.s.bump === "rotor" ? "▲ El rotor toca algo: atrás o arriba" : m.s.bump === "mar" ? "Sobre el mar: estacionario más bajo (no se amara)" : m.s.bump === "dura" ? "▲ Demasiado deprisa para posarse: colectivo − de un paso" : m.s.onGround && m.s.landedOn ? "«Dejar los mandos» para bajar" : ""],
+  });
+}
+
+function islandChoices(): IslandChoice[] {
+  const here = island();
+  return L.islands.map((i: IslandDef) => {
+    const legs = i.id === here ? undefined : planTrip(here, i.id, pads, crafts);
+    const how = legs && `${[...new Set(legs.map((l) => (l.craft === "helicoptero" ? "Helicóptero S-92" : "Alfombra")))].join(" y ")} · ${duration(tripSeconds(legs))}${legs.length > 1 ? ` · escala en ${islandById.get(legs[0]!.to as IslandId)!.name}` : ""}`;
+    return {
+      id: i.id,
+      name: i.name,
+      desc: i.desc,
+      ...(how ? { how } : {}),
+      ...(i.id === here ? { locked: "Estás aquí" } : legs ? {} : { locked: "Sin vuelo desde aquí" }),
+      here: i.id === here,
+      x0: i.rect.x0,
+      x1: i.rect.x1,
+      z0: i.rect.z0,
+      z1: i.rect.z1,
+      y: i.deckY,
+      pad: i.pad.at,
+    };
+  });
+}
+
+const duration = (s: number) => (s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`);
+
+// --- The machines ----------------------------------------------------------------------------------------------------
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+let near: MachineDef | undefined;
+let cardKey = "";
+function nearestMachine(): MachineDef | undefined {
+  if (mode.kind !== "libre" && mode.kind !== "ruta") return undefined;
+  let best: { m: MachineDef; d: number } | undefined;
+  const reach = Math.max(ACTION_REACH_M * L.k, 0.9);
+  for (const m of L.machines) {
+    // On a wall (the residence's) it is reached in 3D: its «height» there is along the wall's normal.
+    if (!m.up && Math.abs(m.y - body.y) > 1) continue;
+    const d = m.up ? Math.hypot(m.x - body.x, m.y - body.y, m.z - body.z) : Math.hypot(m.x - body.x, m.z - body.z);
+    if (d <= reach && (!best || d < best.d)) best = { m, d };
+  }
+  return best?.m;
+}
+function renderCard(): void {
+  const m = near;
+  const ready = m?.post !== undefined && READY_POSTS.includes(m.post);
+  const who = ready ? trainerOf(m!.post!) : undefined;
+  const there = ready && !!who && crowd.atPost(who, m!.post!);
+  // The pause's text changes with the clock only at a change of shift: the hour in the key is enough.
+  const ex = ready && who ? dueloEn(m!.post!, hour(), passed, superados, dia()) : undefined;
+  const key = m ? `${m.id}|${mode.kind}|${who}|${there}|${ready && passed.has(m.post!)}|${ready && !who ? Math.floor(hour() * 60) : ""}|${passed.has(13)}|${launchDone.join()}|${ex?.kind}|${superados.size}` : "";
+  if (key === cardKey) return;
+  cardKey = key;
+  card.classList.toggle("hidden", !m);
+  if (!m) return;
+  let acts = "";
+  let why = "";
+  // The post's challenge by its name in the choice of the orange button (ui/machine-panel.ts).
+  const postTitle = (m.post !== undefined && stationFor(m.post)?.chore.title) || m.label;
+  if (m.kind === "navegacion") acts = `<button class="primary" data-act="nav">Abrir navegación</button>`;
+  else if (m.kind === "ascensor" && m.lift) {
+    const lift = L.lifts.find((l) => l.id === m.lift!.id)!;
+    acts = lift.stops.map((s, i) => (i === m.lift!.stop ? "" : `<button data-act="stop:${i}" aria-label="Ascensor a ${esc(s.label)}">${esc(s.label)}</button>`)).join("");
+  } else if (m.kind === "esterilla") acts = `<button class="primary" data-act="ajustes">Sentarse: ajustes</button>`;
+  else if (m.kind === "simulador") acts = "";
+  else if (m.kind === "lanzamiento") {
+    const suited = passed.has(13);
+    acts = `<button class="${suited ? "primary" : ""}" data-act="lanzar"${suited ? "" : ` disabled data-why="Primero, el traje: puesto 13, en la sala de trajes de la isla de entrenamiento"`}>Empezar el lanzamiento</button>`;
+    why = suited ? `<p class="cm-who">La tripulación eres tú: ${esc(launchStepText())}</p>` : `<p class="cm-why"><b aria-hidden="true">⊘</b> Primero, el traje: puesto 13, en la sala de trajes de la isla de entrenamiento</p>`;
+  }
+  else if (m.kind === "cama") acts = `<button class="primary" data-act="dormir">Dormir 8 horas</button>`;
+  else if (m.kind === "submarino") acts = `<button class="primary" data-act="submarino">Subir al submarino: la esclusa y el pozo</button>`;
+  else if (m.kind === "comedor") acts = `<button class="primary" data-act="comer">Comer</button>`;
+  else if (m.kind === "servicio" && m.reto && retoDeServicio(m.reto)) acts = `<button class="primary" data-act="servicio" data-title="${esc(retoDeServicio(m.reto)!.title)}">Empezar el reto</button>`;
+  else if (ready && !who) {
+    acts = `<button data-act="reto" data-title="${esc(postTitle)}" data-why="${esc(pauseText(m.post!))}" disabled>Empezar el reto</button>`;
+    why = `<p class="cm-why"><b aria-hidden="true">⏸</b> ${esc(pauseText(m.post!))}${passed.has(m.post!) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>`;
+  } else if (ready && who) {
+    const t = trainerById(who);
+    const e = encargadoDe(m.post!, hour(), dia());
+    // D1: the insect and the person on shift are equals (no «ayudante»); the posts rotate every day.
+    const con = e ? `${Nombre(e)} y ${t.name}` : t.name;
+    acts = `<button class="primary" data-act="reto" data-title="${esc(postTitle)}" data-detail="${esc(`${con}${there ? "" : ", que viene de camino"}${passed.has(m.post!) ? " · ✓ superado: repetirlo" : ""}`)}">${passed.has(m.post!) ? "Repetir el reto" : "Empezar el reto"}</button>`;
+    // The friendly duel with the insect in charge (T21, Berón 16:30): winning it surpasses the insect.
+    if (ex?.kind === "listo") acts += `<button data-act="duelo" data-title="Duelo amistoso" data-detail="${esc(`Con ${ex.e.nombre}: bloquea, esquiva o recibe sus ataques y respóndele con cariño. ${progresoInsectos(superados).texto}`)}">Duelo amistoso</button>`;
+    why = `<p class="cm-who">Hoy lo dirigen <b>${esc(e ? Nombre(e) : t.name)}</b>${e ? ` y <b>${esc(t.name)}</b>` : ""}, de turno${there ? "" : " · viene de camino"}${passed.has(m.post!) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>${ex ? `<p class="cm-who">${esc(dueloText(ex))} · ${esc(progresoInsectos(superados).texto)}</p>` : ""}`;
+  } else {
+    acts = `<button data-act="reto" data-why="${esc(IN_CONSTRUCTION)}" disabled>Empezar el reto</button>`;
+    why = `<p class="cm-why"><b aria-hidden="true">⊘</b> ${esc(IN_CONSTRUCTION)}</p>`;
+  }
+  // Post 8's simulators: practice by hand any time (it is the simulator: no trainer needed).
+  if (m.id === "dragon-simulador") acts += `<button data-act="sim:acople">Practicar el acople</button>`;
+  if (m.id === "lm-simulador") acts += `<button class="primary" data-act="sim:alunizaje">Practicar el alunizaje (LM)</button>`;
+  card.innerHTML = `<div class="cm-head"><b>${esc(m.label)}</b><small>${esc(m.what)}</small></div>${why}<div class="cm-acts">${acts}</div>`;
+}
+card.addEventListener("click", (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-act]");
+  const m = near;
+  if (!b || b.disabled || !m) return;
+  const act = b.dataset.act!;
+  if (act === "nav") return nav.open(islandChoices());
+  if (act === "reto" && m.post !== undefined) return startPost(m);
+  if (act === "duelo" && m.post !== undefined && mode.kind === "libre") return startDuelo(m);
+  if (act === "lanzar" && mode.kind === "libre") return startLaunch(m);
+  if (act === "dormir" && mode.kind === "libre") return startActo(m, "cama", "supine", 6, "Durmiendo", () => {
+    days += 8 / 24;
+    crowd.jumped();
+    biome.maestros.vida.saltar();
+    abeja?.saltar();
+    say(`Ocho horas de sueño: son las ${clockText(hour())}`);
+  });
+  if (act === "comer" && mode.kind === "libre") return startActo(m, "silla", "sit", 8, "Comiendo", () => say("Comida del día: hecha (dos al día)"));
+  if (act === "servicio" && mode.kind === "libre") return startService(m);
+  if (act === "submarino" && (mode.kind === "libre" || mode.kind === "ruta")) return startEsclusa();
+  if (act.startsWith("sim:") && mode.kind === "libre") {
+    mode = { kind: "reto", what: "simulador" };
+    simAt = m.id;
+    signsOff(m.id, true);
+    rig.visible = true;
+    return sims.start(act.slice(4) as SimKind, { rig, fig: avatar });
+  }
+  if (act === "ajustes") {
+    avatar.pose("lotus");
+    return settingsPanel.open("Esterilla del gimnasio, isla de entrenamiento");
+  }
+  if (act.startsWith("stop:") && m.lift) {
+    const lift = L.lifts.find((l) => l.id === m.lift!.id)!;
+    ride(lift, m.lift.stop, Number(act.slice(5)));
+  }
+});
+settingsPanel.onClose = () => avatar.pose("stand");
+
+// --- The microcosms (docs/design/microcosmos.md): the hall holds sanctuary 1's Informática floor as it is, and its great
+// tank takes her into them as in sanctuary 1 (Berón 2026-12-07: «He visto la lista de microcosmos en la piscina y creo
+// que ninguna ha funcionado»: here the tank was only drawn). The shared host (src/micro-host.ts) loads, runs and lets
+// go of each; out through its portal she is back in front of the tank.
+const simTanks = new SimTanks(scene, L.hollow.s1.instances.filter((i) => i.model === "simulador"), root);
+const microPicker = new RetoPicker(root);
+const MICRO_MACHINE = "Máquina de simulación";
+/** From the tank's centre: its door is 6,4 m out on sanctuary 1's plan, drawn bigger on the floor (`plan`). */
+const MICRO_REACH_M = SIM_TANK.half * 2.6;
+let microTank: number | undefined;
+const microHost = new MicroHost({
+  root,
+  renderer,
+  camera,
+  walker,
+  duel,
+  sheet: SHEET,
+  reward: (r) => applyReward(domenica, r),
+  openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Microcosmos, botón de inicio del mando")),
+  changed: (m) => {
+    ui.style.display = m ? "none" : "";
+    if (m) {
+      bar.classList.add("hidden");
+      caption.classList.add("hidden");
+    }
+  },
+  back: () => backFromMicro(),
+});
+/** The tank at hand, when she is free on her feet on its floor. */
+function tankAtHand(): number | undefined {
+  if (mode.kind !== "libre" || vuelo.flying || duel.visible) return undefined;
+  return simTanks.nearest(body.x, body.z, MICRO_REACH_M, body.y);
+}
+/** At the tank: its list of microcosms on the orange button (the same as sanctuary 1's machine). */
+function offerMicro(): boolean {
+  const i = tankAtHand();
+  if (i === undefined) return false;
+  offerReto(MICRO_MACHINE, () => chooseReto(microPicker, MICRO_MACHINE, MICROCOSMOS.map((mc) => ({ title: mc.title, detail: mc.detail, run: () => enterMicro(i, mc.id) }))), "Simulación");
+  return true;
+}
+/** Into the tank (her way in and the camera round it, adapters/three/sim-tank.ts), then into the microcosm. */
+function enterMicro(i: number, id: string): void {
+  RootMenu.interact(undefined);
+  void microHost.load();
+  mode = { kind: "reto", what: "microcosmos" };
+  rig.rotation.set(0, 0, 0);
+  rig.visible = true;
+  simTanks.enter(i, body, () => {
+    say("Entrando en el microcosmos…", 2);
+    microTank = i;
+    void microHost.enter(id);
+  });
+}
+/** Back through its portal: in front of the tank, on her feet, with the pad. */
+function backFromMicro(): void {
+  const out = microTank !== undefined ? simTanks.frontOf(microTank) : undefined;
+  const b = out && placeAt(worldAt(out.x, out.z, out.y), out.x, out.y, out.z);
+  if (b) body = b;
+  mode = { kind: "libre" };
+  cardKey = "";
+  GamePad.use(root, "santuario-3", padSetup);
+  say("De vuelta en el santuario, delante de la máquina", 3);
+}
+
+// --- The grimorio (T23, grimorio-jugadora.ts; docs/design/grimorio.md): her spells, on the pad's switch ---------------
+/** A human area (a room, a floor) or something above her lower than `alto`: she does not grow there (her spell of size). */
+function estrecho(alto: number): boolean {
+  if (vuelo.flying || body.motion === "agua") return true;
+  // A room (the training's and the campus's: their door and height are human, layout.ts roomDoor) or the training floor.
+  const a = body.area ?? "";
+  if (a === SPECIAL_FLOOR.id || (a.startsWith("entrenamiento:") && roomDoor(a.slice("entrenamiento:".length)))) return true;
+  // Something over her lower than she would be: a solid or a floor above.
+  const r = 0.6;
+  const w = worldAt(body.x, body.z);
+  const over = (q: { x0: number; x1: number; z0: number; z1: number }) => body.x > q.x0 - r && body.x < q.x1 + r && body.z > q.z0 - r && body.z < q.z1 + r;
+  return w.solids.some((q) => q.y0 > body.y + 1.7 && q.y0 < body.y + alto && over(q)) || w.floors.some((f) => f.y > body.y + 1.7 && f.y < body.y + alto + 0.3 && over(f));
+}
+const grimorio = new GrimorioJugadora(
+  scene,
+  {
+    say,
+    estrecho,
+    libre: () => mode.kind === "libre" && !duel.visible,
+    // T31 (D10, the spells do something): who is round her (the trainers, the giant insects, the mountain's animals),
+    // her mission, her body, the sea (the elementals, only in the air over the sea: D7) and where she looks.
+    seres: () => [
+      ...crowd.positions().map((q) => ({ x: q.x, y: q.y, z: q.z, nombre: trainerById(q.id).name, clase: "persona" as const })),
+      ...biome.maestros.last.filter((h) => !h.oculto).map((h) => ({ x: h.x, y: h.y, z: h.z, nombre: nombreMaestro(h.id), clase: "persona" as const })),
+      ...(inHall(body.x, body.z) ? [] : biome.real.poses().filter((q) => !q.hidden).map((q) => ({ x: q.x, y: q.y, z: q.z, nombre: q.label.split(":")[0]!.split(",")[0]!, clase: "animal" as const }))),
+    ],
+    rumbo: () => {
+      const t = tasks[missionStep()];
+      const m = t && machineOfTask(t);
+      // In the other place (the hall or outside), to the gate on the way (as the mission's arrow).
+      const w = m && wayTo(m);
+      return m && w ? { x: w.x, y: w === m ? m.y : body.y, z: w.z, nombre: w === m ? t.title : `${t.title} (por la compuerta)` } : undefined;
+    },
+    cuerpo: domenica,
+    nivelDelMar: SEA_Y,
+    // T48 (D38): the elementals are cast anywhere, inside the mountain too: the world they touch and fall onto.
+    mar: () => marDeMundo((x, z) => worldAt(x, z), SEA_Y, inHall),
+    cuerpoMira: () => walk.facing,
+    trepando: () => walk.climbing,
+    mirada: () => ({ rumbo: yaw, inclinacion: pitch }),
+    // T45 (D35): flying is a spell («Volar»), with the gravity control of this scene; and the grimorio magnate.
+    volar: { accion: () => volarAqui.accion(), hacer: (a) => volarAqui.hacer(a) },
+    magnate: () => settings.value.grimorioMagnate,
+    // T54 (D49): her figure for the «Cambio de forma», and where her body is (the gesture of her insect form).
+    figura: { rig, humana: avatar.root },
+    cuerpoEn: () => (vuelo.flying ? (vuelo.enAgua ? "agua" : "aire") : body.motion === "agua" ? "agua" : "suelo"),
+    volando: () => vuelo.flying,
+    cae: () => walk.falling,
+  },
+  (playSession().resume?.state as AerialState | undefined)?.grimorio,
+);
+// T66 (D71): the magic energy, the line under her needs in the HUD corner (ui/corner-hud.ts).
+CornerHud.magia = () => grimorio.g.lectura();
+// In sanctuary 3 there is magic (Berón 14:57): the reception teaches her the spell of size and to fly (T45, D35: the
+// humans of sanctuary 3 fly with their gravity control, now a spell); each insect bonded, its own.
+grimorio.aprender("talla");
+grimorio.aprender("volar");
+grimorio.g.alAprender = () => autoSave.mark("reto");
+
+// --- The Switch controls (ui/game-pad.ts): the same as sanctuary 1; «+» is Tareas (Misiones | Jornada, T74) ---------
+const padSetup: Parameters<typeof GamePad.use>[2] = {
+  grimorio: grimorio.pad(),
+  zoom: (dir) => walker.holdZoom(dir),
+  plus: { label: "Tareas", open: () => openTareas() },
+  areas: () => areasWindow.open(),
+  view: () => toggleView(),
+  home: () => {
+    if (settingsPanel.visible) return settingsPanel.close();
+    avatar.pose("lotus");
+    settingsPanel.open("Santuario 3, botón de inicio del mando");
+  },
+  // During a post's challenge or a ride only the zoom answers (the pad hides on the sheet, the flights and the trips).
+  paused: () => mode.kind !== "libre" || duel.visible,
+  moves: [
+    // Flying, X held goes down (B is Acelerar, as on foot: Berón 2026-12-07); else it climbs (higher with «Seis manos»).
+    { letter: "X", label: "Trepar", key: "KeyC", run: (on) => (vuelo.flying ? void (flyDown = on) : on && (walk.startClimb(body, yaw, grimorio.trepa) || say(`Nada que trepar delante (hasta ${(grimorio.trepa?.maxM ?? 2.6).toFixed(1).replace(".", ",")} m)`, 2))) },
+    {
+      letter: "A",
+      label: "Saltar",
+      key: "Space",
+      run: (on) => {
+        // Flying, A held goes up; else it jumps. T54 (D49): with «Volar» on, on her feet or swimming, A takes her up again.
+        if (vuelo.flying) return void (flyUp = on);
+        if (!on) return;
+        if (grimorio.vuela && volarAqui.accion() === "despegar") return void (!volarAqui.hacer("despegar") && (flyUp = true));
+        const mv = walker.move();
+        walk.startJump(body, mv.forward !== 0 || mv.right !== 0, corre());
+      },
+    },
+    // T74 (Berón 2026-12-11): no B «Correr»/«Acelerar»: L and R are the gears everywhere (the first on foot is walking,
+    // in the water swimming; then running / the fast crawl × x1…x9; in the air, the flight's: domain/gears.ts Marchas).
+    ...gearMoves((dir) => shiftGear(dir)),
+    // T56 (D51: «no entiendo para qué sirve ZR; si quiero dejar de volar simplemente lo cancelo en el grimorio»): no ZR
+    // «Al suelo»: she stops flying by cancelling «Volar»; ZR stays free in the air as on her feet.
+  ],
+};
+const pad = GamePad.use(root, "santuario-3", padSetup);
+let climbCheck = 0;
+
+/** T45 (D35), T48 (D40): the spell «Volar» in this scene (magia/domain/vuelo.ts): take off, or land. */
+const volarAqui = {
+  accion: () => alLanzarVolar({ volando: vuelo.flying }),
+  hacer: (a: AccionVolar): string | undefined => {
+    if (a === "despegar") {
+      if (!vuelo.takeOff(body, yaw)) return "aquí no puedes despegar";
+      walk.facing = yaw;
+      // Back to «Mover» by itself (T55): the sticks carry her, A «Subir» and X «Bajar».
+      GamePad.grimorio(false);
+      return void refreshPad();
+    }
+    aterrizando = true;
+    refreshPad();
+    return undefined;
+  },
+};
+/** T74: the gears on foot and in the water (the first, her pace), without B (domain/gears.ts `Marchas`). */
+const marchas = new Marchas();
+const medioMarcha = (): MedioMarcha => (body.motion === "agua" ? "agua" : "suelo");
+/** Running (or the fast crawl): a gear above her pace; flying, never (the flight has its own gears). */
+const corre = (): boolean => !vuelo.flying && marchas.corre(medioMarcha());
+/** One gear up or down (◀ ▶), shown over the moving stick. */
+function shiftGear(dir: 1 | -1): void {
+  if (vuelo.flying) {
+    const was = vuelo.gear;
+    if (vuelo.shiftGear(dir) !== was) say(`Marcha x${vuelo.gear}: ${(VUELO.flyMs * vuelo.gear).toFixed(0)} m/s`, 2);
+  } else {
+    const m = medioMarcha();
+    if (!marchas.shift(m, dir)) return;
+    if (m === "agua") {
+      walk.swimGear = marchas.gear("agua");
+      say(`Marcha «${marchas.etiqueta("agua")}»: ${(SWIM_MS * (marchas.corre("agua") ? ACCELERATE_X : 1) * walk.swimGear).toFixed(1).replace(".", ",")} m/s nadando`, 2);
+    } else {
+      walk.gear = marchas.gear("suelo");
+      say(`Marcha «${marchas.etiqueta("suelo")}»${marchas.corre("suelo") ? `: ${runGearMs(SPRINT_MS, walk.gear).toFixed(1).replace(".", ",")} m/s corriendo` : ""}`, 2);
+    }
+  }
+  flyPadKey = "";
+  refreshPad();
+}
+/**
+ * A, X and B change in the air (T48, D40; magia/domain/vuelo.ts `MANDO_VUELO`): held, A «Subir» and X «Bajar» (T56,
+ * D51: ZR free, as on foot), and L/R the gear, shown over the moving stick. B is the run toggle everywhere: «Correr» on foot,
+ * «Acelerar» swimming and flying (Berón 2026-12-07), lit as it was. On her feet, A «Saltar», X «Trepar», ZR free, and
+ * L/R free again unless she runs or swims (the flying gear is kept for the next flight).
+ */
+let flyPadKey = "";
+function refreshPad(): void {
+  const flying = vuelo.flying;
+  const k = `${flying}|${aterrizando}|${vuelo.gear}|${marchas.i.suelo}|${marchas.i.agua}|${body.motion}|${grimorio.vuela}`;
+  if (k === flyPadKey) return;
+  flyPadKey = k;
+  if (flying) {
+    pad.setButton("A", { letter: "A", ...MANDO_VUELO.A, key: "Space" });
+    pad.setButton("X", { letter: "X", ...MANDO_VUELO.X, key: "KeyC" });
+    pad.setButton("ZR", undefined);
+    pad.enable("X", true);
+    pad.setButton("B", undefined);
+    showGears(pad, (t) => walker.moveTag(t), vuelo.gear, "vuelo");
+  } else {
+    flyUp = flyDown = false;
+    // T54 (D49): with «Volar» on, A «Subir» takes her up again (free); else it jumps.
+    pad.setButton("A", grimorio.vuela ? { letter: "A", ...MANDO_POSADA.A, key: "Space" } : { letter: "A", label: "Saltar", key: "Space" });
+    pad.setButton("X", { letter: "X", label: "Trepar", key: "KeyC" });
+    pad.setButton("ZR", undefined);
+    pad.setButton("B", undefined);
+    // T74: always the gears, from her pace up.
+    const m = medioMarcha();
+    showMarcha(pad, (t) => walker.moveTag(t), marchas.etiqueta(m), m === "agua" ? "nado" : "paso");
+  }
+}
+
+// --- Saving (docs/design/partidas.md) ----------------------------------------------------------------------------------
+const book = savedGames();
+const autoSave = new AutoSave();
+const session = playSession();
+let slot = session.slotId;
+let lastIsland = island();
+if (session.resume) {
+  const s = session.resume.state as AerialState;
+  days = s.boardDays;
+  const b = placeAt(worldAt(s.at.x, s.at.z, s.at.y), s.at.x, s.at.y + 0.01, s.at.z);
+  if (b) body = b;
+  if (typeof s.yaw === "number") yaw = s.yaw;
+  say(`Partida ${session.resume.id} recuperada: ${session.resume.summary.vehicle} · ${session.resume.summary.place}`, 5);
+} else if (!slot) say("Las ranuras de partidas están llenas: esta partida no se guarda (borra una en el engranaje del inicio)", 6);
+// A new game: the reception of the initiation (T21), by the insects in charge under the Magnate.
+else say(`${RECEPCION.texto}. Para pasar al santuario 4, supera a los ${ENCARGADOS.length} insectos gigantes en sus exámenes`, 7);
+let lastSaved: { reason: string; ok: boolean; why?: string } | undefined;
+if (session.resume) for (const n of (session.resume.state as AerialState).posts ?? []) passed.add(n);
+if (session.resume) for (const id of (session.resume.state as AerialState).insectos ?? []) if (encargadoById(id)) superados.add(id);
+// Games saved before the grimorio: the spells of the insects already bonded.
+for (const id of superados) grimorio.aprender(encargadoById(id)!.hechizo.id);
+// Her needs as they were (a game saved before they were kept starts with a new game's).
+if (session.resume) domenica.restore((session.resume.state as AerialState).member);
+if (session.resume) abeja?.restore(session.resume.state as AerialState);
+// D1: each goes to her post of today (the posts rotate every day: application/rotacion.ts); D45: to train, and in a
+// block with no shift, to the area the rotation gives her that hour; D46: she eats at her seat of the restaurant.
+const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDelDia(t.id, dia())!.shift, {
+  areaOf: (t, h) => areaDe(t.id, h, dia()),
+  areaSpot: (id, a) => sitioEnArea(L, id, a),
+  comedorSpot: (id) => sitioEnComedor(L, id),
+});
+scene.add(crowd.root);
+// D7: the class of elementals over the sea, 16–18 (s3-clase.ts): the maestros and the people of the day teach the newcomers.
+const clase = new S3Clase(outside, fueraPlan.clase, {
+  mar: () => marFuera,
+  salidas: fueraPlan.salidas,
+  dentroDeLaNave: inHall,
+  crowd,
+  maestros: biome.maestros,
+  alumna: grimorio.g,
+  say,
+  nombre: (id) => (encargadoById(id) ? Nombre(encargadoById(id)!) : trainerById(id).name),
+  libre: () => mode.kind === "libre" && !duel.visible,
+});
+function saveNow(reason: string): boolean {
+  autoSave.saved(clock);
+  if (!slot) return false;
+  // Mid-flight or mid-ride she is kept where it began: a pad or a lift stop is a place to come back to.
+  const from = mode.kind === "vuelo" ? (mode.legs[0]!.from as IslandId) : mode.kind === "mano" ? mode.from : undefined;
+  const at = from ? byPoint.get(islandById.get(from)!.arrival)! : body;
+  const isl = from ?? island();
+  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), insectos: [...superados].sort(), grimorio: grimorio.g.snapshot(), member: domenica.snapshot(), ...abeja?.snapshot() };
+  const area = L.areas.find((a) => a.id === body.area)?.label ?? ISLAND_NAME[isl];
+  const r = book.save(slot, { level: NIVEL === 2 ? MARINO_LEVEL : AERIAL_LEVEL, boardDay: boardDayOf(days), summary: { vehicle: ISLAND_NAME[isl], place: area }, state });
+  lastSaved = { reason, ok: r.ok, ...(r.ok ? {} : { why: r.why }) };
+  if (!r.ok) say(r.why);
+  return r.ok;
+}
+document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow("ocultar"));
+window.addEventListener("pagehide", () => saveNow("ocultar"));
+
+// --- Each frame ------------------------------------------------------------------------------------------------------
+const tmp = new THREE.Vector3();
+const focusAt = new THREE.Vector3();
+const camPos = new THREE.Vector3();
+const camAt = new THREE.Vector3();
+const camUp = new THREE.Vector3(0, 1, 0);
+
+/** Move her by up to `d` metres towards (x, y, z), in small steps; true when there. */
+function moveToward(p: { x: number; y: number; z: number }, d: number): boolean {
+  let left = d;
+  while (left > 1e-6) {
+    const dx = p.x - body.x;
+    const dz = p.z - body.z;
+    const dy = body.motion === "agua" ? p.y - body.y : 0;
+    const dist = Math.hypot(dx, dy, dz);
+    if (dist < 0.05) return true;
+    const s = Math.min(0.25, left, dist) / dist;
+    let next = step(worldAt(body.x, body.z), body, { dx: dx * s, dy: dy * s, dz: dz * s });
+    if (next === body && body.motion === "agua" && Math.abs(dy) > 0.05) next = step(worldAt(body.x, body.z), body, { dx: 0, dy: Math.sign(dy) * Math.min(0.25, Math.abs(dy)), dz: 0 });
+    if (next === body) return false;
+    if (Math.hypot(dx, dz) > 0.05) yaw = Math.atan2(-dx, -dz);
+    body = next;
+    left -= 0.25;
+  }
+  const close = Math.hypot(p.x - body.x, p.z - body.z) < 0.08 && (body.motion !== "agua" || Math.abs(p.y - body.y) < 0.3);
+  return close;
+}
+
+function frameRoute(dt: number, m: Extract<Mode, { kind: "ruta" }>): void {
+  const target = m.pts[m.i]!;
+  const before = { x: body.x, y: body.y, z: body.z };
+  const prev = body;
+  const there = moveToward(target, (body.motion === "agua" ? SWIM_MS : WALK_MS) * dt);
+  // Onto a tarima (0,18 m, E18) she steps up, not teleports: her height follows at STEP_RISE_MS.
+  body = easeStep(prev, body, dt);
+  walk.stride += Math.hypot(body.x - before.x, body.z - before.z) * 3;
+  m.still = Math.hypot(body.x - before.x, body.y - before.y, body.z - before.z) < 1e-4 ? m.still + dt : 0;
+  if (!there && m.still > 1.5) {
+    // Stuck on a corner (should not happen: layout.test.ts walks every link): stop and give her the controls.
+    mode = { kind: "libre" };
+    return say("Se ha quedado atascada: sigue tú con el joystick");
+  }
+  if (!there) return;
+  // At a lift stop whose next point is a stop of the same lift: that edge is ridden, to the last stop in a row.
+  const next = m.pts[m.i + 1];
+  if (next && target.lift && next.lift && target.lift.id === next.lift.id) {
+    const lift = L.lifts.find((l) => l.id === target.lift!.id)!;
+    let j = m.i + 1;
+    while (m.pts[j + 1]?.lift?.id === lift.id) j++;
+    const rest = { ...m, i: j + 1, still: 0 };
+    ride(lift, target.lift.stop, m.pts[j]!.lift!.stop, () => {
+      if (rest.i < rest.pts.length) mode = rest;
+      else {
+        mode = { kind: "libre" };
+        rest.then?.();
+      }
+    });
+    return;
+  }
+  // At a place one flies from whose next point is another (D42, T51: no carpets): one flight, to the last of the run,
+  // round the spheres and through their doors.
+  if (next && target.fly && next.fly) {
+    let j = m.i + 1;
+    while (m.pts[j + 1]?.fly) j++;
+    const rest = { ...m, i: j + 1, still: 0 };
+    flyBetween(target, m.pts[j]!, entradaName(m.pts[j]!.id), () => {
+      if (rest.i < rest.pts.length) mode = rest;
+      else rest.then?.();
+    });
+    return;
+  }
+  // Through a gate of the mountain: from its sill outside to its dock in the hall, or back (a scene change).
+  if (next && target.gate && next.gate === target.gate) {
+    placeAtPoint(next.id);
+    m.i += 2;
+    m.still = 0;
+    if (m.i >= m.pts.length) {
+      mode = { kind: "libre" };
+      m.then?.();
+    }
+    return;
+  }
+  m.i++;
+  if (m.i >= m.pts.length) {
+    mode = { kind: "libre" };
+    m.then?.();
+  }
+}
+
+function frameLift(dt: number, m: Extract<Mode, { kind: "ascensor" }>): void {
+  m.t += dt;
+  const a = m.lift.stops[m.from]!.y;
+  const b = m.lift.stops[m.to]!.y;
+  const y = cabHeight(a, b, m.t, LIFT.value);
+  parts.cabs.get(m.lift.id)?.position.setY(y);
+  if (!m.calling) body = { ...body, x: m.lift.x, z: m.lift.z, y };
+  if (m.t >= liftSeconds(Math.abs(b - a), LIFT.value)) {
+    cabAt.set(m.lift.id, m.to);
+    const then = m.then;
+    if (!m.calling) {
+      placeAtPoint(m.lift.stops[m.to]!.point);
+      mode = { kind: "libre" };
+    }
+    then?.();
+  }
+}
+
+function frameFlight(dt: number, m: Extract<Mode, { kind: "vuelo" }>): void {
+  const leg = m.legs[m.i]!;
+  const c = crafts[leg.craft];
+  m.t += dt;
+  const pose = legPose(leg, m.t, c);
+  const craft = leg.craft === "helicoptero" ? heli : rug;
+  heli.group.visible = leg.craft === "helicoptero";
+  rug.group.visible = leg.craft === "alfombra";
+  craft.group.position.set(pose.x, pose.y, pose.z);
+  craft.group.rotation.y = pose.heading;
+  heli.rotor.rotation.y += dt * 20;
+  craft.seat.getWorldPosition(tmp);
+  body = { ...body, x: tmp.x, y: tmp.y - 0.45, z: tmp.z };
+  if (m.t >= leg.seconds) {
+    m.i++;
+    m.t = 0;
+    if (m.i >= m.legs.length) {
+      heli.group.visible = rug.group.visible = false;
+      const dest = islandById.get(m.to)!;
+      placeAtPoint(dest.arrival);
+      // Out of the craft she faces the island (its middle: the tree on a cap, the deck on the sea pad).
+      yaw = Math.atan2(-((dest.rect.x0 + dest.rect.x1) / 2 - body.x), -((dest.rect.z0 + dest.rect.z1) / 2 - body.z));
+      pitch = 0;
+      mode = { kind: "libre" };
+      avatar.pose("stand");
+      fade();
+      say(`En ${islandById.get(m.to)!.name}`);
+    }
+  }
+}
+
+function frameFree(dt: number): void {
+  // Moved by something else (a teleport, a gate, a saved game) while flying: on her feet there.
+  if (vuelo.flying && Math.hypot(vuelo.at.x - body.x, vuelo.at.y - body.y, vuelo.at.z - body.z) > 2) endFlight();
+  if (vuelo.flying) return frameFly(dt);
+  const c = walk.carry(dt, body);
+  body = c.body;
+  if (c.busy) return;
+  // D60: a bubble of air going round (the solar system's) that comes over her as she swims takes her in: she falls to
+  // its bottom's water.
+  if (body.motion === "agua" && place === "dentro" && airAt(worldAt(body.x, body.z), body.x, body.y, body.z)) return void (body = walk.fallFrom(body));
+  if ((climbCheck -= dt) <= 0) {
+    climbCheck = 0.3;
+    pad.enable("X", !!walk.climbAhead(body, yaw, grimorio.trepa?.maxM));
+  }
+  const mv = walker.move();
+  const before = body;
+  body = walk.move(dt, body, { ...mv, yaw, pitch, run: corre(), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
+  if (!walk.falling && !walk.climbing && walk.jumpClock < 0) body = easeStep(before, body, dt);
+  // (D76, T67: the sea is water again: falling into it she swims, as on the other levels. T62 had cast «Volar» by itself
+  // on touching its sea of clouds.)
+}
+
+/** A frame in the air (T48, aerial-sanctuary/domain/vuelo-libre.ts); landing, straight down until she touches. */
+function frameFly(dt: number): void {
+  const mv = walker.move();
+  const was = vuelo.at;
+  // T54 (D49): touching the floor or the water lands her only when landing («Volar» cancelled; T56, D51: no ZR).
+  const r = vuelo.step(dt, { forward: aterrizando ? 0 : mv.forward, right: aterrizando ? 0 : mv.right, yaw, up: flyUp && !aterrizando, down: flyDown || aterrizando, fast: false, posar: aterrizando });
+  if (r.walk) {
+    // Touched down: on the top of something (a box, a bed) it is a floor to walk on, as what she climbs.
+    if (r.walk.floor) walk.climbed.push({ ...r.walk.floor, area: body.area });
+    body = { ...r.walk.body, area: r.walk.body.area || body.area };
+    endFlight();
+    say(`${body.motion === "agua" ? "Al agua: nadas" : "Te posas"}${grimorio.vuela ? "; «Volar» sigue activo (A te sube)" : ""}`, 2);
+    return;
+  }
+  // D59 (T60): the spheres are bubbles of air, no glass: she flies in and out anywhere.
+  body = { x: r.at.x, y: r.at.y, z: r.at.z, motion: "gravedad", area: body.area };
+  walk.facing = vuelo.facing;
+}
+
+function frameBirds(dt: number): void {
+  // Inside the mountain the sky's birds are not drawn: nothing to move (the phone's frame).
+  if (place === "dentro") return;
+  for (const b of birds) {
+    const a = (clock * b.speed) / b.r + b.phase;
+    let x = home.x + Math.cos(a) * b.r;
+    let z = home.z + Math.sin(a) * b.r;
+    if (b.far) {
+      // The albatross ranges between its home and the energy park, and back.
+      const u = 0.5 - 0.5 * Math.cos(clock / 90 + b.phase);
+      x = x + (parkC.x - home.x) * u;
+      z = z + (parkC.z - home.z) * u;
+    }
+    const nx = home.x + Math.cos(a + 0.05) * b.r - (home.x + Math.cos(a) * b.r);
+    const nz = home.z + Math.sin(a + 0.05) * b.r - (home.z + Math.sin(a) * b.r);
+    b.g.position.set(x, b.y + Math.sin(clock * 0.3 + b.phase) * 6, z);
+    b.g.rotation.y = Math.atan2(nx, nz);
+    const flap = Math.sin(clock * 6 + b.phase) * 0.5;
+    b.wings.forEach((w, i) => (w.rotation.z = i ? -flap : flap));
+  }
+  // Once a second, each turbine looks for birds (EnergySite.ScanNow): one within 200 m stops it.
+  if (clock >= scanAt) {
+    scanAt = clock + 1;
+    parts.turbines.forEach((t, i) => {
+      const hub = { x: t.x, y: t.group.position.y + TURBINE.value.hubM, z: t.z };
+      const d = birds.map((b) => Math.hypot(b.g.position.x - hub.x, b.g.position.y - hub.y, b.g.position.z - hub.z));
+      turbineStops[i] = scan(turbineStops[i]!, clock, d, BIRD_STOP.value);
+    });
+  }
+  parts.turbines.forEach((t, i) => {
+    if (!turbineStops[i]!.stopped) t.rotor.rotation.z += dt * 2.5;
+  });
+  for (const r of parts.rotors) r.rotation.y += dt * 1.2;
+  void dt;
+}
+
+let sideMoves = -1;
+let sideTurned = false;
+/** The middle of a post's pair: her first spot and the trainer. */
+function postCentre(st: Stage): { x: number; z: number } {
+  const her = Object.values(st.her)[0] ?? st.lap!.from;
+  return { x: (her.x + st.trainer.x) / 2, z: (her.z + st.trainer.z) / 2 };
+}
+/**
+ * The shared lens over the band the sheet leaves (reto-focus.ts), on while any challenge's sheet is open (the posts,
+ * the services, the flights, the field table): measured from the sheet itself (sheet-band.ts), so the panel and the
+ * HUD view each frame the stage in their own free band, and measured again when the sheet changes (the view toggled).
+ */
+let lensOn = false;
+let lensKey = "";
+let lensFrame = 0;
+function retoLens(force = false): void {
+  const want = duel.visible;
+  if (!force && want === lensOn && (!want || (lensFrame++ & 15) !== 0)) return;
+  const band = want ? sheetBand() : undefined;
+  const key = want ? (band ? `${Math.round(band.top)}-${Math.round(band.bottom)}` : "-") : "";
+  if (!force && want === lensOn && key === lensKey) return;
+  lensOn = want;
+  lensKey = key;
+  sheetLens(camera, want, band ? { band } : {});
+}
+function updateCamera(dt: number): void {
+  const look = walker.look(dt);
+  if (mode.kind === "reto" && serviceSteps.framing) {
+    // A campus service: she and the service in the band; the camera stick turns round her (reglas.md §3.8).
+    serviceSteps.orbit(-look.yaw, look.pitch);
+    serviceSteps.frame(dt, camera, rig, avatar);
+    return;
+  }
+  yaw += look.yaw;
+  pitch = Math.max(-1.3, Math.min(1.3, pitch + look.pitch));
+  if (mode.kind === "duelo") {
+    // Side on to the two of them; the camera stick turns round them.
+    const c = { x: (mode.her.x + mode.it.x) / 2, y: mode.her.y + 1, z: (mode.her.z + mode.it.z) / 2 };
+    const d = 4.6;
+    camera.position.set(c.x + Math.sin(yaw) * d * Math.cos(pitch), c.y + 0.5 - Math.sin(pitch) * d, c.z + Math.cos(yaw) * d * Math.cos(pitch));
+    camera.lookAt(c.x, c.y, c.z);
+    rig.visible = true;
+    return;
+  }
+  // At a simulator, or on a moving machine (the gondola, the plane): its own view; the stick turns round it.
+  if (mode.kind === "reto" && (sims.busy ? sims.eye(camPos, camAt) || launch.eye(camPos, camAt, (rigTurn += look.yaw), rig.position) : stage.active && (launch.busy ? launch.eye(camPos, camAt, (rigTurn += look.yaw), rig.position) : rigs.eye(camPos, camAt, (rigTurn += look.yaw), camUp, rig.position)))) {
+    if (sims.busy) camUp.set(0, 1, 0);
+    camera.position.copy(camPos);
+    camera.up.copy(camUp);
+    camera.lookAt(camAt);
+    camera.up.set(0, 1, 0);
+    rig.visible = sims.kind !== "alunizaje";
+    return;
+  }
+  if (mode.kind === "reto" && stage.active) {
+    // Each beat that moves them, the camera eases side on to her and the trainer again, unless the stick turned it.
+    if (stage.moves !== sideMoves) {
+      sideMoves = stage.moves;
+      sideTurned = false;
+    }
+    if (look.yaw !== 0) sideTurned = true;
+    const side = stage.sideYaw();
+    const room = L.areas.find((q) => q.id === stage.room);
+    const apart = stage.focus(focusAt);
+    if (side !== undefined && !sideTurned) {
+      // Of the two sides, the nearer one with room for the shot.
+      const near = (g: number) => Math.atan2(Math.sin(g - yaw), Math.cos(g - yaw));
+      const opts = [side, side + Math.PI].map((g) => ({ g, turn: near(g), room: room ? roomAlong(room, focusAt, g) : 9 }));
+      opts.sort((u, v) => (u.room >= 4 ? 0 : 1) - (v.room >= 4 ? 0 : 1) || Math.abs(u.turn) - Math.abs(v.turn));
+      yaw += opts[0]!.turn * Math.min(1, dt * 2.5);
+    }
+    // The post's challenge: the camera frames her and the trainer (reto-focus.ts, framePair), in the strip the sheet
+    // leaves (the shared lens); the camera stick turns round them.
+    yaw = framePair(camera, focusAt, apart, yaw, pitch, room, look.yaw !== 0, dt, stagesEye());
+    rig.visible = true;
+    return;
+  }
+  const free = mode.kind === "libre";
+  const moving = mode.kind === "ruta" || walker.move().forward !== 0 || walker.move().right !== 0;
+  const sprinting = free && !vuelo.flying && !walk.jump && moving && corre() && body.motion === "gravedad";
+  // Felt as in sanctuary 1: the jump lifts her, the head dips in the crouch and bobs at a sprint, the view widens.
+  const { hop, dip, fov: wide } = walk.feel(sprinting, grimorio.ojo * Math.min(1, grimorio.talla));
+  const fov = BASE_FOV + wide;
+  if (Math.abs(camera.fov - fov) > 0.05) {
+    camera.fov += (fov - camera.fov) * Math.min(1, 6 * dt);
+    camera.updateProjectionMatrix();
+  }
+  if (!free || !thirdPerson) walk.facing = yaw;
+  rig.position.set(body.x, body.y + hop, body.z);
+  rig.rotation.set(0, (thirdPerson ? walk.facing : yaw) + Math.PI, 0);
+  if (mode.kind === "acto") {
+    // In bed or at the table: seen from beside her; the camera stick turns round her.
+    const a = mode.at;
+    rig.position.set(a.x, a.y, a.z);
+    const d = mode.dist ?? 3.2;
+    // In a bed on the wall (the residence's), all in the wall's frame: she lies on it, the camera turns over it.
+    const fq = a.up ? new THREE.Quaternion().setFromUnitVectors(Y_AXIS, new THREE.Vector3(a.up.x, a.up.y, a.up.z)) : new THREE.Quaternion();
+    rig.quaternion.copy(fq).multiply(new THREE.Quaternion().setFromAxisAngle(Y_AXIS, a.yaw));
+    const off = new THREE.Vector3(Math.sin(yaw) * d * Math.cos(pitch), 1.6 - Math.sin(pitch) * d, Math.cos(yaw) * d * Math.cos(pitch)).applyQuaternion(fq);
+    camera.position.set(a.x + off.x, a.y + off.y, a.z + off.z);
+    // A camera of its own (the 2's submarine in its shaft: from below, along the shaft).
+    if (mode.mira) camera.position.set(mode.mira.x, mode.mira.y, mode.mira.z);
+    camera.up.copy(Y_AXIS).applyQuaternion(fq);
+    camera.lookAt(new THREE.Vector3(0, 0.5, 0).applyQuaternion(fq).add(rig.position));
+    camera.up.set(0, 1, 0);
+    rig.visible = true;
+    avatar.pose(mode.pose);
+    avatar.update(dt);
+    return;
+  }
+  if (mode.kind === "vuelo" || mode.kind === "mano" || (mode.kind === "reto" && (heli.group.visible || rug.group.visible))) {
+    // A chase view of the craft; the camera stick turns round it (reglas.md §3.8: the camera is never stuck).
+    const isRug = rug.group.visible;
+    const craft = isRug ? rug.group : heli.group;
+    const dist = isRug ? 9 : 34;
+    const c = craft.position;
+    camera.position.set(c.x + Math.sin(yaw) * dist * Math.cos(pitch - 0.25), c.y + 4 + Math.sin(0.25 - pitch) * dist, c.z + Math.cos(yaw) * dist * Math.cos(pitch - 0.25));
+    camera.lookAt(c.x, c.y + 2, c.z);
+    rig.visible = isRug;
+    return;
+  }
+  // Her size (her spell of size, T23): the eye and the camera's distance grow with her.
+  const T = grimorio.talla;
+  // T54: in an insect form her eyes are lower (grimorio.ojo).
+  const eye = body.y + hop + EYE_M * T * grimorio.ojo + dip;
+  // Seen from behind the camera rises only a little with the jump, so she is seen to leave the floor (Berón 2026-11-28).
+  if (thirdPerson) {
+    const d = 3.6 * T;
+    // T56 (D52): small (the «Insecto» size, 7 cm) the camera's lift shrinks with her, so that she is still in sight.
+    const k = Math.min(1, T);
+    camera.position.set(body.x + Math.sin(yaw) * d * Math.cos(pitch), eye - hop * 0.75 + 0.4 * k - Math.sin(pitch) * d, body.z + Math.cos(yaw) * d * Math.cos(pitch));
+    camera.lookAt(body.x, eye - hop * 0.75 - 0.2 * k, body.z);
+    rig.visible = true;
+  } else {
+    camera.position.set(body.x, eye, body.z);
+    camera.rotation.set(pitch, yaw, 0);
+    rig.visible = false;
+  }
+  const cw = waterAt(worldAt(camera.position.x, camera.position.z, camera.position.y), camera.position.x, camera.position.y, camera.position.z);
+  const under = !!cw && camera.position.y < cw.yTop && camera.position.y > cw.yBottom;
+  underwater.set(under && (isClearWater(cw.id) ? "nave" : true));
+  bajoAgua.classList.toggle("on", under && isClearWater(cw.id));
+  avatar.wearMask(body.motion === "agua" || (vuelo.flying && vuelo.enAgua));
+  // Flying (T48) she swims through the air (CubeFigure.fly), laid along her way, arms ahead in x6 and x9; still, she
+  // floats upright.
+  const v = vuelo.v;
+  const flying = free && vuelo.flying ? { climb: Math.atan2(v.y, Math.hypot(v.x, v.z)), superhero: vuelo.gear >= 6 } : mode.kind === "volando" ? { climb: mode.climb, superhero: true } : undefined;
+  poseOnFoot(avatar, walk, { body, moving: flying ? mode.kind === "volando" || Math.hypot(v.x, v.y, v.z) > 0.8 : moving, sprinting, lotus: settingsPanel.visible, clock, flying }, dt);
+}
+
+/** The fixed eye of the open post's stage (inside the hypobaric chamber), if it has one. */
+function stagesEye(): { x: number; y: number; z: number } | undefined {
+  for (const st of stages.values()) if (mode.kind === "reto" && stationFor(st.post)?.chore.id === mode.what) return st.eye;
+  return undefined;
+}
+
+/**
+ * Inside the mountain (montana-hueca.md): bright and without shadows, the light even from every side (the panels of
+ * the roof), the haze the walls' colour. The place she is in is the one drawn (`showPlace`): through a gate, a
+ * teleport or a saved game, it changes with her.
+ */
+function lightHollow(): void {
+  if (placeShown > 0 && --placeShown === 0) doneLoading();
+  const p = inHall(body.x, body.z) ? "dentro" : "fuera";
+  if (p === place) return;
+  showPlace(p);
+  const inside = p === "dentro";
+  // Inside, the same light from above and below (Berón 2026-11-28: «hay luz siendo emitida de todas direcciones…
+  // incluso bajo el agua… no es visible que haya emisión de luz pero se ve todo claro»): no lamp, no shadow.
+  hemi.intensity = inside ? 2.4 : 1.3;
+  hemi.color.set(inside ? 0xfffcf4 : 0xdff2ff);
+  hemi.groundColor.set(inside ? 0xf4efe4 : 0x5d6b4f);
+  sun.intensity = inside ? 0.15 : 1.7;
+  // The fog's reach too: the hall's (HALL_FOG) or the islands' (T32: before, the hall's was lost here).
+  if (inside) underwater.setSky(HALL_SKY, HALL_FOG.near, HALL_FOG.far);
+  else underwater.setSky(SKY, 900, 5200);
+}
+
+function updateBar(): void {
+  const busy = mode.kind === "ruta" || mode.kind === "ascensor" || mode.kind === "vuelo" || mode.kind === "volando" || mode.kind === "acto";
+  bar.classList.toggle("hidden", !busy);
+  document.body.classList.toggle("in-journey", busy);
+  if (!busy) return;
+  let text = "";
+  if (mode.kind === "ruta") {
+    const last = mode.pts[mode.pts.length - 1]!;
+    const left = Math.hypot(last.x - body.x, last.y - body.y, last.z - body.z);
+    text = `<b>${esc(mode.label)}</b><small>Andando · ${Math.round(left)} m</small>`;
+  } else if (mode.kind === "ascensor") {
+    const rise = Math.abs(mode.lift.stops[mode.to]!.y - mode.lift.stops[mode.from]!.y);
+    const left = Math.max(0, liftSeconds(rise, LIFT.value) - mode.t);
+    const phase = liftPhase(rise, mode.t, LIFT.value);
+    text = mode.calling ? `<b>Llamando al ascensor</b><small>Baja a por ella · ${Math.ceil(left)} s</small>` : `<b>Ascensor a ${esc(mode.lift.stops[mode.to]!.label)}</b><small>${phase === "viajando" ? "Viajando" : phase === "cerrando" ? "Cerrando puertas" : "Abriendo puertas"} · ${Math.ceil(left)} s</small>`;
+  } else if (mode.kind === "vuelo") {
+    const leg = mode.legs[mode.i]!;
+    const left = tripSeconds(mode.legs.slice(mode.i)) - mode.t;
+    const ph = legPose(leg, mode.t, crafts[leg.craft]).phase;
+    const last = mode.legs[mode.legs.length - 1]!.b;
+    const far = Math.hypot(last.x - body.x, last.z - body.z);
+    text = `<b>${leg.craft === "helicoptero" ? "Helicóptero" : "Alfombra"} a ${esc(islandById.get(leg.to as IslandId)!.name)}</b><small>${ph === "despegue" ? "Despegando" : ph === "aterrizaje" ? "Aterrizando" : "En vuelo"} · ${far < 1000 ? `${Math.round(far)} m` : `${(Math.round(far / 100) / 10).toLocaleString("es-ES")} km`} · ${duration(left)}</small>`;
+  }
+  else if (mode.kind === "volando") {
+    const left = Math.max(0, mode.r.length - mode.s);
+    text = `<b>Volando a ${esc(mode.label)}</b><small>En vuelo · ${Math.round(left)} m</small>`;
+  } else if (mode.kind === "acto") text = `<b>${esc(mode.label)}</b><small>${Math.ceil(mode.seconds - mode.t)} s</small>`;
+  if (barText.innerHTML !== text) barText.innerHTML = text;
+  // Mid-air or in a moving cab there is nothing to stop: it lands or arrives first.
+  barStop.hidden = mode.kind === "vuelo" || mode.kind === "volando" || (mode.kind === "ascensor" && !mode.calling);
+}
+
+/** Test hook (dev builds or `?prueba`): the last frame's draw calls and triangles, and the game's clock (its steps, s), for tools/experiencia. */
+const frameStats = import.meta.env.DEV || new URLSearchParams(location.search).has("prueba") ? { calls: 0, triangles: 0, frames: 0, clock: 0 } : null;
+if (frameStats) {
+  renderer.info.autoReset = false;
+  (window as unknown as { __codeshipFrame: typeof frameStats }).__codeshipFrame = frameStats;
+}
+let firstFrame = true;
+let last = performance.now();
+function frame(now: number): void {
+  // rAF can hand a time a little before the first `last`: never a negative step.
+  const dt = Math.max(0, Math.min(0.25, (now - last) / 1000));
+  last = now;
+  dynRes.frame(now);
+  // Inside a microcosm: only it moves and is drawn (the sanctuary waits as it was).
+  if (microHost.frame(dt)) {
+    if (!leaving) requestAnimationFrame(frame);
+    return;
+  }
+  clock += dt;
+  days += dt * BOARD_DAYS_PER_REAL_S;
+  // A journey (a route, a lift, a carpet, a flight) takes her off a wall or out of the air: walking again first.
+  if (mode.kind !== "libre" && mode.kind !== "acto" && mode.kind !== "reto" && vuelo.flying) endFlight();
+  refreshPad();
+  domenica.tick(dt * BOARD_DAYS_PER_REAL_S, 0.5, 1);
+  const m = mode;
+  // The moving machines first: she rides them where they are this frame.
+  rigs.update(dt, renderer);
+  launch.update(dt, renderer);
+  if (m.kind === "ruta") frameRoute(dt, m);
+  else if (m.kind === "ascensor") frameLift(dt, m);
+  else if (m.kind === "vuelo") frameFlight(dt, m);
+  else if (m.kind === "mano") frameHand(dt, m);
+  else if (m.kind === "volando") frameVolando(dt, m);
+  else if (m.kind === "acto") frameActo(dt, m);
+  else if (m.kind === "duelo") frameDuelo(dt, m);
+  else if (m.kind === "reto") {
+    if (sims.busy) {
+      sims.update(dt);
+      avatar.update(dt);
+    }
+    stage.update(dt);
+    if (heliSpin) heli.rotor.rotation.y += dt * 12;
+    if (endPost && !stage.busy && !duel.visible) {
+      const e = endPost;
+      endPost = undefined;
+      e();
+    }
+  } else if (!duel.visible && !nav.visible && !settingsPanel.visible && !areasWindow.visible) frameFree(dt);
+  if (mode.kind === "vuelo" || mode.kind === "mano") avatar.pose("lotus");
+  grimorio.frame(dt, body);
+  tallaRig.scale.setScalar(grimorio.talla);
+  crowd.update(dt, hour());
+  // While the sheet is open only it and the scene show (reglas.md §4.3): the caption only once it closes.
+  const cap = mode.kind === "reto" && !duel.visible ? (stage.caption && rigs.readout ? `${stage.caption} · ${rigs.readout}` : stage.caption) : "";
+  caption.classList.toggle("hidden", !cap);
+  if (caption.textContent !== cap) caption.textContent = cap;
+  frameBirds(dt);
+  lightHollow();
+  if (place === "dentro") {
+    centro.update(dt);
+    fondoS2?.tick(dt);
+    moverAire(L.hollow.aire, aireFijas, centro.t);
+    if (pielPisos) pielPisos.uniforms.time!.value = clock;
+  }
+  guideMission(dt);
+  biome.update(dt, days, hour(), body, clock, camera, yaw);
+  consolaS2?.update(body, hour());
+  faunaAbisal?.update(dt, dt * BOARD_DAYS_PER_REAL_S, clock, camera.position);
+  clase.update(dt, hour(), dia(), body);
+  abeja?.update(dt, days, hour(), body, camera);
+  retoLens();
+  // Going into the tank: her way in and the camera round it, nothing else moves her.
+  if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
+  // T66 (D72): a unique event's cinematic takes the camera (ui/cinematica.ts).
+  Cine.camara(camera, dt);
+  updateBar();
+  near = nearestMachine();
+  renderCard();
+  if (!biome.offer() && !abeja?.offer() && !offerMicro() && !offerCarpets()) machinePanel.tick();
+  const isl = island();
+  sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
+  const area = L.areas.find((a) => a.id === body.area)?.label;
+  const flying = mode.kind === "vuelo" || (mode.kind === "mano" && !mode.s.onGround);
+  const where = `${clockText(hour())} · ${vuelo.flying ? `Volando x${vuelo.gear} · ` : ""}` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islandById.get(isl)!.name} · Ascensor del tronco` : `${islandById.get(isl)!.name}${area && area !== islandById.get(isl)!.name ? ` · ${area}` : ""}`);
+  if (whereEl.textContent !== where) whereEl.textContent = where;
+  if (toastUntil && clock > toastUntil) {
+    toast.classList.remove("on");
+    toastUntil = 0;
+  }
+  if (isl !== lastIsland && mode.kind === "libre") {
+    lastIsland = isl;
+    autoSave.mark("llegada");
+  }
+  const due = autoSave.due(clock);
+  if (due) saveNow(due);
+  crowd.lod(camera.position, (x, z) => inHall(x, z) === (place === "dentro"));
+  renderer.render(scene, camera);
+  if (frameStats) {
+    frameStats.calls = renderer.info.render.calls;
+    frameStats.triangles = renderer.info.render.triangles;
+    frameStats.frames++;
+    frameStats.clock = clock;
+    renderer.info.reset();
+  }
+  if (firstFrame) {
+    firstFrame = false;
+    performance.mark("codeship-primer-fotograma"); doneLoading(); // its loading screen goes (ui/loading-screen.ts)
+    dynRes.pause(now, 5);
+  }
+  if (!leaving) requestAnimationFrame(frame);
+}
+autoSave.saved(0);
+window.addEventListener("resize", () => {
+  retoLens(true);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+window.addEventListener("keydown", (e) => {
+  if (e.code === "KeyV" && !e.repeat && !(e.target as HTMLElement).closest("input, textarea")) toggleView();
+});
+say(NIVEL === 2 ? "La nave de agua: empieza la iniciación. Fuera de las burbujas se nada; dentro de ellas se respira, se anda y se vuela. Las misiones están en «+» del mando" : "Campus sobre las nubes: empieza la iniciación. Muévete con el joystick; las misiones están en «+» del mando y la flecha te guía", 6);
+// The hall's shaders, made behind the loading screen (precalentar.ts, T17).
+void warmUp(renderer, inside, camera, [hemi, sun], new THREE.Fog(HALL_SKY, HALL_FOG.near, HALL_FOG.far));
+requestAnimationFrame(frame);
+
+// Test hook for the experience suite (only in dev builds or with `?prueba`) (tools/experiencia/s3-recorrido.mjs) and the QA cases.
+if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
+  layout: L,
+  renderer,
+  scene,
+  dynRes,
+  camera,
+  rig,
+  tasks,
+  missionsWindow,
+  openTareas,
+  areasWindow,
+  nav,
+  islandChoices,
+  get body() {
+    return body;
+  },
+  get yaw() {
+    return yaw;
+  },
+  get mode() {
+    return mode.kind;
+  },
+  get pitch() {
+    return pitch;
+  },
+  get island() {
+    return island();
+  },
+  get near() {
+    return near?.id;
+  },
+  get thirdPerson() {
+    return thirdPerson;
+  },
+  get turbines() {
+    return turbineStops;
+  },
+  get lastSaved() {
+    return lastSaved;
+  },
+  duel,
+  trace,
+  stage,
+  rigs,
+  sims,
+  crowd,
+  handPad,
+  /** T50: the galactic centre (its clock `t`, its pace `ritmo`). */
+  centro,
+  /** T64: the 2's deep-sea fauna, for the live checks (the maestros: `biome.maestros`). */
+  faunaAbisal,
+  get hour() {
+    return hour();
+  },
+  /** Jump the board clock to hour `h` (later today or tomorrow). */
+  setHour(h: number) {
+    days += ((((h - hour()) % 24) + 24) % 24) / 24;
+    crowd.jumped();
+    biome.maestros.vida.saltar();
+    abeja?.saltar();
+  },
+  /** The exercise on the sheet now (the journeys' oracle). */
+  get exercise() {
+    return (duel as unknown as { duel?: { current?: unknown } }).duel?.current;
+  },
+  get hand() {
+    return mode.kind === "mano" ? mode.s : undefined;
+  },
+  get passed() {
+    return [...passed];
+  },
+  /** T23: her grimorio (the spells she knows, casting one, her size) and the pad's switch. */
+  grimorio: {
+    get conocidos() {
+      return grimorio.g.conocidos.map((h) => h.id);
+    },
+    get energia() {
+      return grimorio.g.energia;
+    },
+    get talla() {
+      return grimorio.talla;
+    },
+    /** T54 (D49): the state spells on now, the form she has, the selector's options and choosing one. */
+    get activos() {
+      return grimorio.g.activos.map((h) => h.id);
+    },
+    get forma() {
+      return grimorio.forma;
+    },
+    /** T79 (D101): el gesto de su forma ahora (volar, nadar, andar, calma…). */
+    get gestoForma() {
+      return grimorio.gestoForma;
+    },
+    get formas() {
+      return grimorio.opcionesForma();
+    },
+    elegirForma: (id: string) => grimorio.elegirForma(id),
+    /** T56 (D52, D53): with a choice (a size, an option: «rastrear», "eco"); the size she has chosen. */
+    lanzar: (id: string, opcion?: string) => grimorio.lanzar(id, opcion),
+    get tallaElegida() {
+      return grimorio.tallaElegida;
+    },
+    /** T31: learn one (the elementals: what T26's masters teach), what it reveals now, her pace and the elementals in the air. */
+    aprender: (id: string) => {
+      const r = grimorio.aprender(id);
+      GamePad.refreshGrimorio();
+      return r;
+    },
+    get revelando() {
+      return grimorio.revelando;
+    },
+    get paso() {
+      return { paso: grimorio.paso, nado: grimorio.nado, activos: grimorio.activos.lista };
+    },
+    get elementales() {
+      return grimorio.elementales.vivos.map((v) => ({ elemento: v.elemento, fase: v.fase, pos: v.pos, caida: v.caida }));
+    },
+    /** T48 (D39): «Seis manos» now (its arms of light drawn, how high she climbs) and whether its arms are shown. */
+    get manos() {
+      return { activo: grimorio.activos.manos, trepa: grimorio.trepa, visibles: grimorio.brazos.root.visible };
+    },
+    /** Fill her magic energy (live checks). */
+    recargar: () => grimorio.g.recargar(1),
+    /** The sea under (x, z) for the elementals (its height, or undefined on land). */
+    marEn: (x: number, z: number) => marDeMundo((qx, qz) => worldAt(qx, qz), SEA_Y, inHall).agua(x, z),
+    /** T48: what is solid under (x, y, z) for the elementals (they open on it and what falls rests on it). */
+    sueloEn: (x: number, z: number, y?: number) => marDeMundo((qx, qz) => worldAt(qx, qz), SEA_Y, inHall).suelo(x, z, y),
+    /** In the duel: cast a spell there (as the pad does). */
+    duelo: (id: string) => grimorio.lanzarEnDuelo(id, (ef, h) => duelSpell(ef, h.nombre)),
+    abrir: (on: boolean) => GamePad.grimorio(on),
+    get abierto() {
+      return GamePad.grimorioOpen;
+    },
+  },
+  /** T21: the insects surpassed, and the one in charge of a post now. */
+  get superados() {
+    return [...superados];
+  },
+  encargadoDe: (post: number) => encargadoDe(post, hour(), dia())?.id,
+  /** D1: the day of the board clock (the posts rotate every day) and who has post `post`'s shift at hour `h` today. */
+  get dia() {
+    return dia();
+  },
+  turnoHoy: (post: number, h: number) => {
+    const persona = trainerFor(entrenadorasDelDia(dia()), post, h);
+    return { insecto: encargadoDe(post, h, dia())?.id, persona, nombre: persona && trainerById(persona).name };
+  },
+  /** D7: the class of elementals over the sea (s3-clase.ts) and what is out of the mountain for the maestros. */
+  clase: {
+    estado: () => clase.estado(dia()),
+    fuera: () => fueraPlan,
+  },
+  /** Test hook: the friendly duel now (its state, the attack it winds up, how it ended) and her answer. */
+  get duelo() {
+    return mode.kind === "duelo" ? { id: mode.e.id, estado: mode.d.estado, ataque: mode.d.ataque && { ...mode.d.ataque.def, queda: mode.d.ataque.queda }, resultado: mode.d.resultado, ultimo: mode.d.ultimo?.como } : undefined;
+  },
+  duelAct: (a: Accion) => duelAct(a),
+  /** Test hook: these insects surpassed. */
+  superar(ids: string[]) {
+    for (const id of ids) if (encargadoById(id)) {
+      superados.add(id);
+      grimorio.aprender(encargadoById(id)!.hechizo.id);
+    }
+    GamePad.refreshGrimorio();
+    cardKey = "";
+  },
+  trainerOf,
+  launch,
+  get launchDone() {
+    return [...launchDone];
+  },
+  get handedOver() {
+    return handedOver;
+  },
+  /** Test hook: once docked, wait for `goOnToLevel6` instead of reloading by itself 3,5 s later. */
+  holdReload() {
+    reloadHeld = true;
+  },
+  goOnToLevel6: () => leaveForLevel6(),
+  /** Test hook: these posts passed (the journeys reach the launch without replaying every post). */
+  passPosts(ns: number[]) {
+    for (const n of ns) passed.add(n);
+    cardKey = "";
+  },
+  cabY: (id: string) => parts.cabs.get(id)?.position.y,
+  craftY: () => (heli.group.visible ? heli.group.position.y : rug.group.visible ? rug.group.position.y : undefined),
+  saveNow,
+  biome,
+  abeja,
+  /** Test hook: walk her by herself to a way point (as «Ir» does), or put her there at once. */
+  walkTo: (id: string) => walkTo(id, "Prueba"),
+  placeAt: placeAtPoint,
+  /** Test hook: put her at a world point (in the lake she swims there). */
+  putAt(x: number, y: number, z: number) {
+    const b = placeAt(worldAt(x, z, y), x, y, z);
+    if (b) body = b;
+    return !!b;
+  },
+  /** Test hook (T68, D77): stand at a sphere's front viewpoint and look at it (`centro.ritmo = 0` first, for a still view). */
+  mirador(id: string) {
+    const m = miradorDe(id, centro.t);
+    const b = placeAt(worldAt(m.ojo.x, m.ojo.z, m.ojo.y), m.ojo.x, m.ojo.y, m.ojo.z);
+    if (b) body = b;
+    const d = { x: m.mira.x - m.ojo.x, y: m.mira.y - m.ojo.y, z: m.mira.z - m.ojo.z };
+    yaw = Math.atan2(-d.x, -d.z);
+    pitch = Math.atan2(d.y, Math.hypot(d.x, d.z));
+    return !!b;
+  },
+  /** Which place is drawn («fuera», «dentro») and a gate passed (as its orange button). */
+  get place() {
+    return place;
+  },
+  passGate,
+  /** Test hook: her needs (saved with the game). */
+  domenica,
+  /** Test hook: what is drawn at a point of the screen (its names up to the scene). */
+  pick(px: number, py: number) {
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2((px / window.innerWidth) * 2 - 1, -(py / window.innerHeight) * 2 + 1), camera);
+    const hit = ray.intersectObjects(scene.children, true).find((h) => h.object.visible);
+    const names: string[] = [];
+    for (let o: THREE.Object3D | null = hit?.object ?? null; o; o = o.parent) names.push(o.name || o.type);
+    return { names, at: hit?.point };
+  },
+  /** Flying (T48, the spell «Volar»): its state, and A / X held in the air (`flyKeys`). */
+  vuelo,
+  get stick() {
+    return walker.move();
+  },
+  flyKeys(up: boolean, down: boolean) {
+    flyUp = up;
+    flyDown = down;
+  },
+  /** Test hook: the microcosm open, out of it (as its portal), and in front of the tank into microcosm `k`. */
+  get micro() {
+    return microHost.current;
+  },
+  leaveMicro: () => microHost.leave(),
+  microAt(k = 0) {
+    const mc = MICROCOSMOS[k];
+    const out = simTanks.frontOf(0);
+    const b = out && placeAt(worldAt(out.x, out.z, out.y), out.x, out.y, out.z);
+    if (!mc || !b) return false;
+    body = b;
+    mode = { kind: "libre" };
+    enterMicro(0, mc.id);
+    return true;
+  },
+  /** Test hook: where the camera looks (yaw, pitch). */
+  look(y: number, p: number) {
+    yaw = y;
+    pitch = p;
+  },
+};

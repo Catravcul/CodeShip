@@ -1,0 +1,51 @@
+/* Sanctuary 3 (src/aerial-sanctuary.ts, docs/design/santuario3-escena.md): the full-screen scene, its two sticks
+   (moving her and the camera: core/realism.ts, gravity and water), and the island navigation window over it. */
+.s3-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+body.in-s3 .vstick.s3-move, body.in-s3 .vstick.s3-look { display: block; }
+body.in-s3 .vstick.s3-move span { color: #9fe8c4; }
+/* The journey bar takes the bottom left while she goes by herself: the move stick hides there (journey.css). */
+body.in-journey .vstick.s3-move { display: none !important; }
+/* The island navigation window covers the screen: nothing of the scene's HUD over it. */
+body.in-island-nav .root-menu, body.in-island-nav .cab-machine, body.in-island-nav .vstick:not(.island-nav .vstick), body.in-island-nav .cab-where, body.in-island-nav .journey-bar { display: none !important; }
+body.in-tasks .cab-where, body.in-areas .cab-where, body.in-settings .cab-where { display: none; }
+.cm-why b { font-weight: 700; margin-right: 4px; }
+/* On a phone: the place tag clear of the tree menu's gear, the notices under the menu's column, and the journey
+   bar clear of the camera's + / − (the move stick it replaces is hidden while she goes by herself). */
+.s3-ui .cab-where { max-width: calc(100vw - 84px); box-sizing: border-box; }
+.s3-ui .cab-toast { top: 42vh; }
+.journey-bar.s3-bar { width: calc(100vw - 244px); min-width: 140px; max-width: 300px; }
+body.in-island-nav .cab-toast, body.in-tasks .cab-toast, body.in-areas .cab-toast { display: none; }
+/* A post's challenge (s3-iniciacion-1): what the step on screen is doing: T71 (D84), a corner line (`.hud-aviso`). */
+.cab-machine .cm-who { margin: 0; font-size: 12px; color: #d8f6ff; }
+.cab-machine .cm-who .cm-ok { color: #37e07a; }
+body.in-duel .vstick.s3-move, body.in-duel .cab-machine, body.in-duel .s3-bar { display: none !important; }
+/* Flying by hand: the pad replaces the move stick; the place tag stays at the top. */
+body.has-rcs-pad .vstick.s3-move { display: none !important; }
+/* The biome's census board (s3-biome.ts, docs/design/bioma-s3.md). */
+.s3-censo .cz-body h4 { margin: 6px 0 2px; font-size: 12px; color: #9fe3ff; }
+.s3-censo .cz-list, .s3-censo .cz-events { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.s3-censo .cz-list li { display: flex; flex-direction: column; padding: 4px 0; border-bottom: 1px solid #7fdcff22; font-size: 12px; }
+.s3-censo .cz-name { font-weight: 600; color: #e6f7ff; }
+.s3-censo .cz-name i { font-weight: 400; color: #9bb7c4; }
+.s3-censo .cz-n { color: #ffd27a; }
+.s3-censo .cz-hungry { color: #ff9b7a; }
+.s3-censo small { color: #b8d3de; }
+.s3-censo .cz-events li { font-size: 12px; }
+@media (min-width: 521px) { .s3-censo { max-height: 70vh; overflow-y: auto; } }
+/* Every census row wraps inside a 390 px phone (long numbers and names never push it wider). */
+.s3-censo .cz-list li > *, .s3-censo .cz-events li { overflow-wrap: anywhere; min-width: 0; }
+.s3-censo .cz-seen { color: #ffe3a8; }
+/* The bee of the pupa's stage and the maestro near her: corner lines (`.hud-aviso`, T74 and T71), hidden while her card is open. */
+body.panel-on:has(.s3-abeja-card:not(.hidden)) .s3-pupa-etapa { display: none !important; }
+/* T44 (D34): la tarjeta de la abeja hechicera, con su grimorio (dos columnas: icono y nombre; lo que hace, al tocarlo). */
+.s3-abeja-card .ab-h { margin: 2px 0 0; font-size: 12px; color: #9fe3ff; }
+.s3-abeja-card .ab-grimorio { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
+.s3-abeja-card .ab-grimorio li { display: flex; gap: 6px; align-items: center; padding: 2px 0; border-bottom: 1px solid #7fdcff22; font-size: 12px; min-width: 0; color: #ffe7a8; }
+.s3-abeja-card .ab-grimorio li span:last-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s3-abeja-card .ab-ico { flex: none; color: #ffd27a; display: flex; }
+.s3-abeja-card .ab-ico svg { width: 18px; height: 18px; }
+@media (min-width: 521px) { .s3-abeja-card { max-height: 70vh; overflow-y: auto; } }
+/* D60 (T60): under the ship's water (the santuario 2), a blue-green veil over the view; cheap: no pass of its own. */
+.s3-bajo-agua { position: fixed; inset: 0; pointer-events: none; display: none; background: radial-gradient(ellipse at 50% 30%, rgba(70, 170, 195, 0.16), rgba(12, 70, 100, 0.34)); }
+.s3-bajo-agua.on { display: block; }
+.s3-censo .cz-celo { color: #ff9bd2; }

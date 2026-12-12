@@ -1,0 +1,94 @@
+# Fauna compartida (`src/modules/fauna`)
+
+Lo que hace vivir a los animales de cualquier santuario. Viene de Cold Sanctuary (Berón 2026-11-19: «quizás se puede
+importar lógica de cold-sanctuary para recrear animales inteligentes»). El santuario 1 lo usa y el 3 lo reutiliza para
+su bioma con cadena alimenticia. No lleva datos de ningún santuario: cada uno pasa sus especies con fuente.
+
+| Pieza | Qué hace | De Cold Sanctuary |
+|---|---|---|
+| `domain/life-cycle.ts` | Etapas (cría, joven, adulto, anciano), crecimiento desde el tamaño al nacer, edad en una familia. `lifeAt`: muere de viejo y su sitio espera a la próxima época de partos | `StageProfile.cs`, `Reproduction.cs` (Calendar) |
+| `domain/ethogram.ts` | Lo que hace en calma, según su especie: quieto, pacer, pasear, patrullar, apiñarse, seguir a la madre | `Ethogram.cs` |
+| `domain/desires.ts` | Hambre y cansancio. Gana el deseo más fuerte (comer = el hambre, descansar = el cansancio, seguir 0,35, hábitos 0,2, volver 0,12 × lejanía); el miedo es un reflejo que gana a todo | `DesireCatalog.cs`, `ThreatResponder.cs` |
+| `domain/predation.ts` | Quién caza a quién por stats: poder = masa, fuerza, coraza, agilidad + arma; defensa = masa, fuerza, coraza; la manada suma (`packFactor`). Solo caza en su medio (tierra, agua, ambos, aire) y lo que come (`eats`) | `Predation.cs` |
+| `domain/mating.ts` | Celo: solo adultos y solo en su época real (partos − gestación, con implantación diferida: el oso se aparea en abril para parir en diciembre). Sexo fijo por animal. Deseo «aparearse» (peso 0,6): busca al del otro sexo en celo, cortejan `COURT_S` con la conducta real de su especie y la hembra queda preñada. Rivalidad: dos machos libres junto a la misma hembra se enfrentan `RIVAL_S` como su especie (choques de cabezas, colmillos, boxeo); gana el más fuerte por stats con algo de suerte y el otro se aleja y queda fuera del celo `BEATEN_S` | `EstrusState.cs`, deseo `mate` |
+| `domain/forage.ts` | Plantas como comida contable: horas de luz por latitud y día (modelo CBM de Forsythe 1995), crecimiento del fitoplancton por la temperatura (Eppley 1972), factor de estación (luz × calor), crecimiento logístico, lo que se puede comer sin pasar del margen (`takeable`) y el pastoreo (`graze`). Lo usa el bioma del santuario 3 | `FoodChain.cs` (fuentes) |
+| `domain/roam.ts` | Deambular por su territorio, función pura del tiempo | — |
+| `domain/animal-body.ts` | Cuerpos de cubos articulados. Siluetas por especie, como datos opcionales y sin cambiar las de antes: altura de patas, cola y partes altas de los cuadrúpedos (`LEG_H`, `TAIL`, `HIGH_PARTS`: íbice, markhor, bharal, marmota, pika, ardilla, leopardo, zorro) y aves por especie (`bodyPlan("ave", id)`: envergadura, cuello, pico y cola de quebrantahuesos, buitre, águila, chova, paloma, ánsar, treparriscos, cernícalo); **insectos** (`bodyPlan("insecto", id)`, santuario 3: cabeza, ojos, antenas, tórax, abdomen con bandas, 6 patas en trípode, 2 o 4 alas que baten con su propio `rate`, élitros; `larva-<id>` y `<id>-ninfa`); sin id, el cuerpo de siempre. El miriápodo (`miriapodo`: placas con lóbulos y dos pares de patas cada una, Arthropleura) y los insectos del Carbonífero (`meganeura`, `meganeuropsis`, `mazothairos` con alitas y pico, `cucaracha` con pronoto y cercos), la ninfa de efímera (branquias, tres colas) y las larvas acuáticas (`larva-tricoptero` en su estuche, `larva-quironomido`) ([carbonifero.md](carbonifero.md), [larvas-lago.md](larvas-lago.md)) | `Physiognomy` |
+| `domain/population.ts` | La regla de animales por persona (`ANIMALS_PER_HUMAN`, `allocate`, reparto 70 / 22 / 8 de Cold Sanctuary) con su `PopulationTable`: sin tabla, la del santuario 1; el santuario 3 pasa la suya (`S3_POPULATION`) y el 2 también (`S2_POPULATION`, T72). T22: la orca guarda un grupo mínimo de 5 (una manada real, Pitman & Durban 2012) y el santuario 1 vive con 5 por persona ([duelo-amistoso.md](duelo-amistoso.md) §Santuario 1) | `PopulationPlan.cs` |
+| `domain/globe-embryo.ts` | El embrión de los globos: etapas, rampas suaves y el reloj por minutos de un ajuste; lo usan el pulpo (santuario 1) y la abeja de la pupa (santuario 3, [pupa-abeja.md](pupa-abeja.md)) | — |
+| `application/ecosystem.ts` | Una ronda de decisiones para todos: huye de lo que teme y puede cazarlo; con hambre busca presas a su alcance (`rangeM`), las caza a toda velocidad hasta atraparlas o cansarse (`CHASE_S`), acierta como la especie real (`huntSuccess`) y devora; si falla, descansa. Las crías van con su madre. Un observador (la jugadora) asusta a los tímidos y nadie lo caza. Devuelve intenciones, presas cazadas y apareamientos; con `forage` (opcional) quien cuenta la comida dice cuánto comió cada uno y el hambre baja en proporción (`tickNeeds(…, fed)`); quien lo usa mueve y dibuja | `Animal.cs`, `Forager.cs` |
+
+**La librería de morfología** (`data/morfologia/`, [morfologia.md](morfologia.md), 2026-12-07): cada especie como
+esqueleto de bloques articulados con su cara, medidas con fuente y gestos (andar, volar, nadar, comer, alerta, calma);
+la dibuja `adapters/three/morfologia.ts` y se ve en la galería `?morfologia`. En las escenas (T9b), cerca de la cámara
+las especies que la tienen se dibujan con su esqueleto haciendo el gesto de lo que hacen (`domain/gesto-conducta.ts`,
+`adapters/three/morfologia-instancias.ts`); lejos, y las demás especies, con `animal-body.ts`.
+
+**Cómo lo usa un santuario:** sus datos de especies (`Traits` con fuente, `LifeCycle`, `SpeciesEthogram`, nombres para
+los verbos) y un adaptador que llama a `Ecosystem.step` unas 4 veces por segundo y mueve los cuerpos hacia `to` a
+`speed`. Ejemplo: `sanctuary-one/application/wildlife.ts` (cuando una presa muere, su sitio espera a la siguiente
+época de partos de su especie).
+
+En el santuario 1 un sitio vacío (muerto de viejo o cazado) solo se llena en la época de partos si una hembra de su
+especie se apareó y lleva la cría; si no, espera otra temporada.
+
+## Las madres defienden a sus crías (T28, 2026-12-08)
+
+Berón (D10): «que las madres defiendan a sus crías». `domain/defensa.ts` y, opcional, el último argumento de
+`Ecosystem` (`Defensas` por especie; sin él nada cambia: el santuario 3 aún no las pasa). Antes de decidir, cada cría
+con su madre cerca mira qué la amenaza: un cazador que podría llevársela, la jugadora para las especies que plantan cara
+a la gente (`contraObservador`, a la mitad del alcance) o un macho adulto de su especie (`contraMachos`: el oso polar).
+La madre se pone entre la cría y la amenaza mirándola (`defender`), su manada con ella si su especie lo hace (`enGrupo`:
+el círculo de los bueyes almizcleros alrededor de los terneros) y la cría se queda detrás de ella (`refugiarse`). Un
+cazador deja en paz a la cría si la guardia le devuelve al menos el 70 % de su poder, manada incluida (`DISUADE`,
+supuesto: los lobos casi nunca insisten contra un círculo formado, Mech 1970; Tener 1965); una cría sola, sin su madre
+cerca, no tiene quien la defienda. Cómo lo hace cada especie del santuario 1 (real, con fuente y su conducta de la
+galería) está en `sanctuary-one/data/viajes.ts` (`DEFENSAS_S1`, `DEFENSAS_FUENTES`): la osa bufa con la cabeza baja, los
+bueyes forman el círculo, la morsa planta cara con los colmillos, la ballena da coletazos entre su cría y las orcas
+(conducta nueva en la galería, Pitman et al. 2017), el pingüino de Adelia pica y da aletazos, el emperador guarda al
+pollo sobre las patas, la zorra y la loba gruñen delante de los cachorros (dos conductas nuevas: «Defiende a sus
+cachorros», «Defienden la guarida»), el petrel escupe aceite. No defienden (real): la liebre ártica (los lebratos se
+esconden solos), el reno (huye en piña con la cría), la foca y la orca (nada amenaza aquí a sus crías).
+
+![La osa se planta delante de su osezno y bufa a Doménica](../screenshots/s1-t28-osa-defiende.jpg)
+
+## En escena, las conductas de la galería (T28)
+
+`domain/gesto-conducta.ts` `accionDeConducta`: además del gesto, la figura puede hacer una acción de las conductas de la
+galería (`conductas-poses.ts`: amenazar, embestir, saltar fuera del agua, dar coletazos, escupir, dormir…). Cada
+santuario dice cuál hace cada especie para cada cosa (`sanctuary-one/data/conductas-escena.ts`: la osa que defiende hace
+la «amenaza» de su conducta «Defiende a las crías»; la liebre que rivaliza, el «luchar» de «Boxean en primavera»); su
+prueba comprueba que la conducta existe y que alguien de su especie hace esa acción en ella. El pool de cerca
+(`morfologia-instancias.ts` `ponerAccion`) guarda esas poses por especie, acción e instante; lejos, la figura simple
+hace el gesto del que parte la acción (`gestoDeAccion`).
+
+## Los marinos, por las orillas y a la cima bajo el agua (T41, 2026-12-09)
+
+Berón (D29): «quitases a los animales marinos del globo de agua y en su lugar se paseen por las orillas de los casquetes
+e islas y que suban por el edificio-casa para llegar a la cima bajo el agua, donde se colocaría su mejor comida». Es del
+santuario 1 (`sanctuary-one/data/viajes.ts`, `application/wildlife.ts`); la fauna compartida no cambia. Detalle, medidas
+y capturas: [santuario1.md](santuario1.md) §Lista del 2026-12-09 (noche). La mejor comida de cada marino (`COMIDA_MARINA`,
+real): la jorobada, kril antártico (Nowacek et al. 2011); la orca, austromerluza antártica (orcas del tipo C, Pitman &
+Ensor 2003); el delfín mular, peces y calamares (ADW); la foca de Weddell, peces de plata (Plötz 1986); la morsa,
+almejas (Fay 1982).
+
+## Dónde reposa cada especie (T38, 2026-12-09)
+
+`domain/posadero.ts`: las especies que no reposan en el suelo (`REPOSO`: la abeja y la mosca, en superficies
+verticales, con fuente) y cómo se posa una figura en una superficie vertical (`PosaderoVertical`, `posaderoEnTronco`,
+`posaderoEnPrisma`, `poseEnPosadero`: de cara a ella, cabeza arriba, el dorso fuera). Lo usa la abeja gigante del
+santuario 3 (D20: «era muy raro verla en tierra firme»; [pupa-abeja.md](pupa-abeja.md)). Y la regla del catálogo propio
+obligatorio (D22, reglas.md §1.8): [morfologia.md](morfologia.md) §T38.
+
+## El santuario 2: la cadena abisal (T72, 2026-12-11)
+
+Berón (D86, D87): cada santuario con su cadena alimenticia, la regla de animales por persona y todo al doble. El 2 usa
+el mismo `Ecosystem` (deseos, caza, huida) y `allocate` con su tabla (`S2_POPULATION`, `aerial-sanctuary/data/
+fauna-s2.ts`): diez especies abisales sobre dos productores sin luz (el tapete de bacterias de las fuentes hidrotermales
+y la nieve marina) que comen los que no cazan por el `Forage`. Detalle: [santuario2.md](santuario2.md) §La fauna
+abisal y su cadena alimenticia. T75: al doble de su tamaño real con el tope de 20 m (antes ×200), con el ajuste
+«Animales por persona» de todos (5: 60 animales) y en los oasis de las fuentes; sus tres reglas, en
+`aerial-sanctuary/data/reglas-s2.test.ts`.
+
+**Pendiente:** cuidar a otros (`tend`), percepción por sentidos y legibilidad, plantas como
+comida contable (el 3 con su bioma); pasar defensas al santuario 3.

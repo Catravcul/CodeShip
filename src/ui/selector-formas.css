@@ -1,0 +1,44 @@
+/* T54: el selector del «Cambio de forma» (ui/selector-formas.ts). Arriba, sobre la escena, sin llegar a los botones del
+   mando (que empiezan a media pantalla en vertical): los joysticks y los botones quedan libres; si no cabe, se desliza. */
+.selector-formas {
+  position: fixed;
+  left: 50%;
+  top: max(10px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 16px));
+  max-height: calc(48vh - 16px);
+  overflow-y: auto;
+  z-index: 30;
+  background: rgba(16, 20, 32, 0.97);
+  color: #f2f0f6;
+  border: 1px solid rgba(181, 124, 255, 0.6);
+  border-radius: 14px;
+  padding: 6px 10px 8px;
+  font: 14px/1.3 system-ui, sans-serif;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+.selector-formas.hidden { display: none; }
+.selector-formas header { display: flex; align-items: center; justify-content: space-between; }
+.selector-formas header b { font-size: 16px; }
+.selector-formas p { margin: 0 0 6px; font-size: 12px; opacity: 0.85; }
+.selector-formas .sf-x { width: 44px; height: 44px; border: 0; border-radius: 22px; background: rgba(255, 255, 255, 0.12); color: inherit; font-size: 24px; }
+.selector-formas .sf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
+.selector-formas .sf-grid button {
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 6px;
+  text-align: left;
+  padding: 4px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+  font: inherit;
+}
+.selector-formas .sf-grid button i { grid-row: 1 / span 2; width: 22px; height: 22px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.4); }
+.selector-formas .sf-grid button small { grid-column: 2; font-size: 11px; opacity: 0.8; }
+.selector-formas .sf-grid button.natural { border-color: rgba(255, 255, 255, 0.45); }
+.selector-formas .sf-grid button.actual { background: rgba(85, 209, 106, 0.22); border-color: #55d16a; }

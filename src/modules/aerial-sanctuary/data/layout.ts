@@ -1262,7 +1262,8 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
     const d = { dx: c.x - (rwW.x0 + rwW.x1) / 2, dy: P.cima, dz: c.z - (rwW.z0 + rwW.z1) / 2 };
     const inside = (x: number, z: number) => [rwW, apW].some((r) => x >= r.x0 - 0.01 && x <= r.x1 + 0.01 && z >= r.z0 - 0.01 && z <= r.z1 + 0.01);
     const mv = <T extends Rect>(r: T): T => ({ ...r, x0: r.x0 + d.dx, x1: r.x1 + d.dx, z0: r.z0 + d.dz, z1: r.z1 + d.dz });
-    const pts = new Set([gApron, gTail, gStairs]);
+    // (The post's own machine point too: «Ir» to post 6 went to the ice under the cloud, PX-47 2026-12-11.)
+    const pts = new Set([gApron, gTail, gStairs, "m:glaciar-avion"]);
     for (let i = glMark.floors; i < b.floors.length; i++) if (b.floors[i]!.area === "glaciar:pista") b.floors[i] = { ...mv(b.floors[i]!), y: b.floors[i]!.y + d.dy };
     for (let i = glMark.points; i < b.points.length; i++) if (pts.has(b.points[i]!.id)) b.points[i] = { ...b.points[i]!, x: b.points[i]!.x + d.dx, y: b.points[i]!.y + d.dy, z: b.points[i]!.z + d.dz };
     for (let i = glMark.props; i < b.props.length; i++) if (b.props[i]!.kind === "il76") b.props[i] = { ...b.props[i]!, x: b.props[i]!.x + d.dx, y: b.props[i]!.y + d.dy, z: b.props[i]!.z + d.dz };

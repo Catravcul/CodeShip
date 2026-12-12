@@ -133,6 +133,11 @@ describe("los pisos sobre sus nubes (D62)", () => {
         for (const f of L.world.floors.filter((q) => q.area === "glaciar:pista")) expect(f.y, f.id).toBeCloseTo(NUBE_PISTA.cima, 6);
         expect(L.props.find((q) => q.kind === "il76")!.y).toBeCloseTo(NUBE_PISTA.cima, 6);
         expect(L.machines.find((q) => q.id === "glaciar-avion")!.y).toBeCloseTo(NUBE_PISTA.cima, 6);
+        // «Ir» al puesto 6 (Tareas) lleva al punto de su máquina: sube con ella a la nube, no se queda en el hielo (PX-47).
+        for (const m of L.machines) {
+          const pt = L.graph.points.find((q) => q.id === `m:${m.id}`);
+          if (pt) expect(Math.hypot(pt.x - m.x, pt.z - m.z) + Math.abs(pt.y - m.y), m.id).toBeLessThan(40);
+        }
         for (const id of ["glaciar:campamento", "glaciar:hielo-azul", "glaciar:supervivencia", "glaciar:helipuerto"]) expect(L.world.floors.find((f) => f.area === id)!.y, id).toBeLessThan(1);
       });
 

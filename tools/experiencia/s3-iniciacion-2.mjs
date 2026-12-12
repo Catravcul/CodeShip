@@ -112,7 +112,10 @@ async function morning(j, n) {
 
 async function goPost(j, n, title) {
   await j.s3Ir(`s3-puesto-${n}`, `Ir: ${title}`);
-  await until(j, (s) => s.mode === "libre" && s.near, 30000);
+  // D74: the glacier's Il-76MDK is on its roll cloud, a flight away: wait for her at this post's own machine, not at
+  // any machine she passes (its point went up with the cloud: layout.ts, PX-47 2026-12-11).
+  const id = await j.page.evaluate((n) => window.codeshipS3.layout.machines.find((m) => m.kind === "puesto" && m.post === n)?.id, n);
+  await j.untilArrived(async () => { const s = await s3(j.page); return { ...s, body: { x: s.rig[0], y: s.rig[1], z: s.rig[2] } }; }, (s) => s.mode === "libre" && s.near === id, 300000);
   await j.showPanel(".s3-ui .cm-who");
 }
 

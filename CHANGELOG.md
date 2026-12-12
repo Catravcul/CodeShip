@@ -5,6 +5,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-11
 
+- **«Ir» al puesto 6 sube a la nube de la pista**: el punto del Il-76MDK se quedaba en el hielo, bajo la nube en
+  rodillo (D74), y ella no llegaba a la escalerilla; ahora sube con la pista (PX-47).
 - **El sistema solar del 2, con el Sol pequeño (T83, D108)**: el Sol a ¼ (85 m) y los planetas al triple, hasta casi la
   pared de la nave; los rocosos giran alrededor del Sol y los cuatro gigantes, quietos fuera de la eclíptica, guardan los
   pisos repartidos con él (Saturno el especial, la cima y Ciencias; Júpiter Servicios y Producción; Urano Entrenamiento;

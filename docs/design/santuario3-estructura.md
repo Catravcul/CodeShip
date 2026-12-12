@@ -1,5 +1,17 @@
 # La estructura del santuario 3: todo lo que debe tener (documento canónico)
 
+> **2026-12-12 (D110–D121, [plan-2026-12-12.md](../plan-2026-12-12.md)) manda sobre lo de abajo donde difiera.**
+> Dos zonas en escenas aparte: el **reino de las nubes** a ~40 km (pisos y nacimiento de la abeja; cielo negro, abajo el mar
+> de nubes a ~12 km y, entre sus huecos, el mar y los continentes) y la **isla** bajo las nubes. No se vuela de una a otra:
+> el mar de nubes es la puerta (al caer del reino, ~2 min, o al subir desde la isla, se pregunta si se quiere pasar). Los
+> pisos dejan las nubes y vuelven a su suelo y sus anillos de madera. El 3 tiene: pisos estándar, **molinos** que son
+> edificios-árbol colosales (base en el mar, hélice ≥ 310 m en una cara, a la altura de la corriente en chorro; desde la
+> isla, columnas que suben a las nubes), el **lanzacohetes** a escala como edificio-árbol de agua, y la **hidráulica** (el
+> agua cae del reino a una estructura en la isla). El **entrenamiento de piloto se va al 2** (con la pista y el Il-76): el
+> 2 da el permiso y el 3 sigue siendo la unión con el 6. Sin más transporte que el cohete (todos vuelan). La abeja nace en
+> una **esfera blanquecina transparente**. El protector del 3 es el **dragón de drones**, que vuela alrededor del reino.
+> Tareas T88–T94.
+
 > Berón, 2026-11-28: «lee bien este mensaje y utilízalo para detallar en docs la estructura de sanctuary3 así evitamos
 > que se pierdan features cuando se hagan cambios como acaba de pasar».
 

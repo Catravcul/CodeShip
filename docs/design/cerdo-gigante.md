@@ -1,5 +1,7 @@
 # El cerdo gigante (santuario 1)
 
+> **2026-12-12 (D127, D128):** las etapas de la gestación se rehacen con los datos reales (Penn State, Evans y Sack 1973, UNSW Pig Development) y al nacer debe parecer un lechón recién nacido; un solo factor de escala para todos los emblemas. Tareas T99 y T100 de [plan-2026-12-12.md](../plan-2026-12-12.md).
+
 > **D104 (T84, 2026-12-11 18:19): se ve el feto y sus etapas.** Berón: «la animación debe mostrar el feto y las demás
 > etapas (no se ven)». Por qué no se veían: la cinemática `cerdo-nace` empezaba en el parto (k = 1), con el lechón ya
 > hecho; las etapas pasaban antes, en los minutos del ajuste, sin nadie mirando; y la cámara de la cinemática se ponía a

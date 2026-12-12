@@ -1,5 +1,7 @@
 # La abeja gigante del santuario 3: nace en su nube y su vida de miembro
 
+> **2026-12-12 (D120, D128):** la abeja nace en una **esfera blanquecina transparente** (ya no en una nube) para ver todas sus fases, y va a la misma escala que los demás emblemas. Tareas T94 y T99 de [plan-2026-12-12.md](../plan-2026-12-12.md).
+
 > **2026-12-11 (T65)**: Berón (D64): «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3, ahora
 > la abeja pasaría a nacer en una nube». La abeja vive en el **santuario 3, sobre las nubes**, y en el 2 (la nave bajo el
 > fondo del mar) ya no aparece: ni su área, ni su mirador, ni su jornada (`aerial-sanctuary.ts` no la crea en el nivel 2).

@@ -10,6 +10,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   margen; los 21 pisos, uno sobre otro en su propio cristal, en el Sol, Júpiter, Saturno, Urano y Neptuno; todo quieto
   (un solo giro para todo, a 0 hasta que el andar acompañe a las esferas); Sagitario A\* es un velo oscuro transparente
   con el sitio limpio donde nacerá el cangrejo herradura ([montana-hueca.md](docs/design/montana-hueca.md)).
+- **El cerdo, con sus fases reales (T100, D127)**: el repaso de su gestación muestra ahora cada fase real con su día y
+  su tamaño real ×776: el cigoto (0,15 mm → 12 cm) con sus dos pronúcleos, 2, 4 y 8 células, la mórula, el blastocisto
+  hueco, la eclosión, el alargamiento del día 11 (de bola de 1 cm a hilo de 15 cm en 2–3 h) y el hilo de un metro
+  plegado en la bolsa (776 m), el disco embrionario, el embrión en C con somitas, corazón que late, arcos, yemas y ojos,
+  el feto y, al nacer, **un lechón recién nacido** (cabeza grande, hocico corto, ojos grandes y abiertos, patas largas y
+  finas, orejas pequeñas, cola sin rizo, cordón umbilical) que al crecer toma las proporciones del adulto. Fuentes: UNSW
+  Pig Development, Penn State, Evans y Sack 1973, Ross et al. 2003, van der Weijden et al. 2021
+  ([cerdo-gigante.md](docs/design/cerdo-gigante.md)).
 
 ## 2026-12-11
 

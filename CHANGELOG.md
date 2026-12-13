@@ -5,6 +5,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-13
 
+- **La nave del 2, bajo la fosa de las Sandwich del Sur, y su compuerta de arriba (T96, D123, D124)**: la nave está bajo
+  la Factorian Deep (7 434 m, ~744 bar, −0,05 °C; el plan decía 8 265 m, que es la Meteor Deep, en el Atlántico). La
+  esclusa pasa a la punta de arriba de la esfera, sin pozo: el submarino, ahora el DSV Limiting Factor, la cruza y la
+  escena cambia al fondo de la fosa (cargada aparte), a oscuras: los conos de sus focos, el plancton que se enciende, las
+  chimeneas con su brillo rojo débil, un volcán con lava al rojo y la fauna hadal de esa fosa (holoturias Elpidia,
+  anfípodos Hirondellea y Eurythenes, el pez caracol) con su cadena; «Volver» junto a la compuerta. El mecanismo
+  «compuerta → otra escena» (`src/compuerta-host.ts`) queda listo para la planta nuclear (T97)
+  ([santuario2.md](docs/design/santuario2.md)).
 - **La esfera del 2, limpia (T98, D126)**: fuera las estatuas y sus terrazas (quedan las burbujas); todo el sistema solar
   encogido por un solo factor (0,73), cada planeta sobre su órbita en la eclíptica y dentro de la nave con 150 m de
   margen; los 21 pisos, uno sobre otro en su propio cristal, en el Sol, Júpiter, Saturno, Urano y Neptuno; todo quieto

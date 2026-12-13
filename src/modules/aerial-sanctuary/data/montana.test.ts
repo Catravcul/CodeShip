@@ -305,7 +305,8 @@ for (const k of [1, 1.5]) {
       const bubbles = plan.esferas.filter((e) => enSol.has(e.def.id)).map((e) => e.burbuja);
       const inBubble = (q: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number }) => bubbles.some((b) => Math.hypot((q.x0 + q.x1) / 2 - b.c.x, (q.y0 + q.y1) / 2 - b.c.y, (q.z0 + q.z1) / 2 - b.c.z) < b.r);
       expect(L.world.solids.filter((q) => inside(q.y0, q.y1) && near(q) && !isCell(q) && !huge(q) && !inBubble(q)).map((q) => JSON.stringify(q))).toEqual([]);
-      for (const st of plan.entradas) if (!enSol.has(st.area)) expect(Math.hypot(st.x - HOLLOW.x, st.z - HOLLOW.z), st.id).toBeGreaterThan(CENTRE_FREE_M);
+      // D124 (T96): the upper gate's lock is at the sphere's top, on the axis but ~1 km over the Sun: it does not count.
+      for (const st of plan.entradas) if (!enSol.has(st.area) && st.area !== "autosustento:esclusa") expect(Math.hypot(st.x - HOLLOW.x, st.z - HOLLOW.z), st.id).toBeGreaterThan(CENTRE_FREE_M);
     });
 
     it("sin alfombras (D42): de cada sitio de vuelo (rellanos de las esferas y de sus anillos, bordes de los túneles) se vuela a cualquier otro", () => {

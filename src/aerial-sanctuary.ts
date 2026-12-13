@@ -93,6 +93,7 @@ import { chooseReto, offerReto } from "./ui/interaction";
 import { SimTanks } from "./adapters/three/sim-tank";
 import { MICROCOSMOS, SIM_TANK } from "@modules/sanctuary-one/data/simulacion";
 import { MicroHost } from "./micro-host";
+import { CompuertaHost } from "./compuerta-host";
 import { ICON } from "./ui/icons";
 import { MachinePanel } from "./ui/machine-panel";
 import { GamePad } from "./ui/game-pad";
@@ -1011,20 +1012,70 @@ function startEsclusa(): void {
       const s = fondoS2.submarino(v.k, /cambia el agua/.test(v.label));
       m.at = { x: s.x, y: s.y, z: s.z, yaw: s.yaw };
       m.label = v.label;
-      // From under it, along the shaft (inside the shaft's 9 m of radius), a little to its side.
+      // From under it, along the lock's axis, a little to its side.
       const c = enElPozo(E, v.k - 13);
       m.mira = { x: c.x + 3, y: c.y, z: c.z + 2 };
     };
     mode = m;
   };
   fade();
-  ride(true, () =>
-    ride(false, () => {
-      fondoS2.submarino(viajeEsclusa(E, false).at(-1)!.hasta, false);
-      say("De vuelta en la nave: el submarino, en su amarre bajo el pozo");
-    }),
-  );
+  // D124 (T96): no tunnel: past the outer gate, the trench's own scene (src/fondo-hadal.ts, through src/compuerta-host.ts).
+  void compuertaHost.load(COMPUERTA_ARRIBA);
+  ride(true, () => {
+    say("Cruzando la compuerta…", 2);
+    void compuertaHost.enter(COMPUERTA_ARRIBA);
+  });
 }
+/** D124 (T96): the upper gate's id (data/compuertas.ts). */
+const COMPUERTA_ARRIBA = "compuerta-arriba";
+/**
+ * D124 (T96): the gates' host. Through a gate, its scene (loaded apart) takes the frame; back through the same gate, the
+ * submarine comes in through the lock to its mooring.
+ */
+const compuertaHost = new CompuertaHost({
+  root,
+  renderer,
+  camera,
+  walker,
+  openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Fondo de la fosa, botón de inicio del mando")),
+  changed: (e) => {
+    ui.style.display = e ? "none" : "";
+    if (e) {
+      bar.classList.add("hidden");
+      caption.classList.add("hidden");
+    }
+  },
+  back: () => {
+    GamePad.use(root, "santuario-3", padSetup);
+    if (!fondoS2) return;
+    const E = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r };
+    const tramos = viajeEsclusa(E, false);
+    const seconds = tramos.reduce((a, q) => a + q.s, 0);
+    const seat = fondoS2.submarino(tramos[0]!.desde, false);
+    const m: Extract<Mode, { kind: "acto" }> = {
+      kind: "acto",
+      pose: "sit",
+      t: 0,
+      seconds,
+      label: tramos[0]!.label,
+      at: { ...seat },
+      then: () => {
+        fondoS2.submarino(tramos.at(-1)!.hasta, false);
+        say("De vuelta en la nave: el submarino, en su amarre bajo la compuerta de arriba");
+      },
+      alParar: () => fondoS2.submarino(-ENTRADA_S2.submarinoDentro, false),
+    };
+    m.mover = (t) => {
+      const v = enViaje(tramos, t);
+      const s = fondoS2.submarino(v.k, /cambia el agua/.test(v.label));
+      m.at = { x: s.x, y: s.y, z: s.z, yaw: s.yaw };
+      m.label = v.label;
+      const c = enElPozo(E, v.k - 13);
+      m.mira = { x: c.x + 3, y: c.y, z: c.z + 2 };
+    };
+    mode = m;
+  },
+});
 
 /**
  * The campus services' stage (Berón 2026-11-28: «he realizado el reto de dar una clase en el aula y no he visto la
@@ -2493,7 +2544,7 @@ function frame(now: number): void {
   last = now;
   dynRes.frame(now);
   // Inside a microcosm: only it moves and is drawn (the sanctuary waits as it was).
-  if (microHost.frame(dt)) {
+  if (microHost.frame(dt) || compuertaHost.frame(dt)) {
     if (!leaving) requestAnimationFrame(frame);
     return;
   }
@@ -2608,6 +2659,8 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   layout: L,
   renderer,
   scene,
+  /** D124 (T96): cruzar una compuerta (data/compuertas.ts) y su escena abierta. */
+  compuertas: { enter: (id: string) => compuertaHost.enter(id), leave: () => compuertaHost.leave(), get current() { return compuertaHost.current; }, esclusa: () => startEsclusa() },
   dynRes,
   camera,
   rig,

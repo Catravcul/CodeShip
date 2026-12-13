@@ -8,6 +8,8 @@ import { CARBON_SPECIES } from "@modules/aerial-sanctuary/data/carbonifero";
 import { LAKE_LARVAE, LARVAS_EN_LA_NAVE } from "@modules/aerial-sanctuary/data/larvas-lago";
 import { MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
 import { FAUNA_ABISAL } from "./santuario2";
+import { FAUNA_HADAL } from "./santuario2-hadal";
+import { ESPECIES_HADAL } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { ENCARGADOS } from "@modules/aerial-sanctuary/data/encargados";
 import { MODELS } from "@modules/sanctuary-one/data/catalog";
 import { SPECIES_MODEL } from "@modules/sanctuary-one/data/site";
@@ -58,6 +60,9 @@ function especiesEnEscena(): Map<string, string> {
   // T64: los maestros del 2 (criaturas acuáticas) y su fauna abisal.
   for (const m of MAESTROS_S2) add(m.id, "santuario 2, maestro");
   for (const id of FAUNA_ABISAL) add(id, "santuario 2, fauna abisal");
+  // T96 (D123): la fauna hadal del fondo de la fosa (la escena de la compuerta de arriba).
+  for (const e of ESPECIES_HADAL) add(e.id, "santuario 2, fondo de la fosa");
+  for (const id of FAUNA_HADAL) add(id, "santuario 2, fondo de la fosa");
   for (const e of ENCARGADOS) add(e.id, "santuario 3, encargado");
   return out;
 }

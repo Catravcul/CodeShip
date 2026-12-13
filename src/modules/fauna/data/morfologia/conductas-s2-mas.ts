@@ -12,8 +12,8 @@ const W = (pg: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${pg
 const PI = Math.PI;
 const HONDO = 4;
 
-type C = readonly [categoria: Categoria, id: string, nombre: string, describe: string, fuente: string];
-interface Especie {
+export type C = readonly [categoria: Categoria, id: string, nombre: string, describe: string, fuente: string];
+export interface Especie {
   readonly id: string;
   /** Fijo (no nada: el gusano de tubo, el xenofióforo): las escenas sin desplazarse. */
   readonly fijo?: boolean;
@@ -26,7 +26,7 @@ interface Especie {
   readonly cs: readonly C[];
 }
 
-function conducta(e: Especie, [categoria, id, nombre, describe, fuente]: C): Conducta {
+export function conducta(e: Especie, [categoria, id, nombre, describe, fuente]: C): Conducta {
   const base = { id, especie: e.id, categoria, nombre, describe, fuente: real(fuente), medio: "agua" as const, superficie: HONDO, duracion: 10 };
   const va = e.fijo ? "calma" : "nadar";
   const cria = (n = 0) =>

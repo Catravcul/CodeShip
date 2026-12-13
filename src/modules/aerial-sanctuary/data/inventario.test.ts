@@ -539,10 +539,9 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
 
   it("§15 El protector del 3 (D121, T94): el dragón de drones, 48 drones reales que dibujan un dragón y rodean el reino; su hangar con sus plataformas de carga y su ficha en el Mapa", () => {
     // Berón 2026-12-12 (D121): «el protector del 3: el dragón de drones… la contraparte de la anaconda del 1, vuela alrededor del reino».
-    const R = buildLayout(1.5, "nubes");
-    const a = R.areas.find((q) => q.id === DRAGON_AREA)!;
+    const a = N.areas.find((q) => q.id === DRAGON_AREA)!;
     expect(a.label).toMatch(/protector/);
-    expect(R.graph.points.some((q) => q.id === DRAGON_POINT)).toBe(true);
+    expect(N.graph.points.some((q) => q.id === DRAGON_POINT)).toBe(true);
     const f = formacionDragon(DRAGON_CFG, 0);
     expect(f.length).toBe(48);
     expect(new Set(f.map((q) => q.parte))).toEqual(new Set(["cabeza", "ojo", "cuerpo", "ala"]));

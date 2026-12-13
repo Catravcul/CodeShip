@@ -1,13 +1,13 @@
 // PX-48 The whole initiation's last phase (docs/design/santuario3-lanzamiento.md, s3-lanzamiento), on an iPhone 13
-// with visible taps. Before the other posts, the suit-up waits. Posts 1–9, 11 and 12 are marked passed by the test
-// hook (PX-46 and PX-47 play them); then at 9:00 Luciana gives post 10 in mission control (the Electron rises off the
-// launch tree's crown on the front screen) and Irosene post 13 in the suit-up room (suit, helmet, umbilical, leak
-// check). She flies «Por reto» to the crew pad and, at the tower, her launch day: the access arm and the white room,
-// the countdown (the arm swings away), the ascent (the first stage falls away, Dragon alone) and the rendezvous by
-// challenge (Dragon's display at each waypoint). Docked, the slot becomes a level-6 game and the page goes on in the
-// Starship, with the cruise to Bennu running. Captures in docs/screenshots/px48-<paso>-movil.png.
+// with visible taps. D119 (T95): the training's ten posts are the 2's cuartel, which gives the permit for the 3's
+// rocket: a saved game of the 2 holds it (PX-46 and PX-47 play the posts there). In the 3, Irosene gives post 13 in the
+// suit-up room (suit, helmet, umbilical, leak check). «Ir» flies her to the launch pad in the kingdom (D116, T91: a
+// water tree-building at LC-39A's true size) and, at the tower, her launch day: the access arm and the white room at
+// the arm's real level, the countdown (the arm swings away), the deluge and the liftoff off this pad, the ascent (the
+// first stage falls away, Dragon alone) and the rendezvous by challenge (Dragon's display at each waypoint). Docked, the
+// slot becomes a level-6 game and the page goes on in the Starship, with the cruise to Bennu running. Captures in
+// docs/screenshots/px48-<paso>-movil.png.
 import { mkdirSync } from "node:fs";
-import { goArea, stickTo } from "./s3-detalle.mjs";
 
 async function capture(j, label) {
   await j.page.waitForTimeout(400);
@@ -37,7 +37,7 @@ const oracle = () => window.codeshipS3.exercise ?? window.codeshipS3.trace?.stat
 /** Gathers in the page, every 150 ms, what the launches show (the beats are faster than a capture). */
 const watch = (p) =>
   p.evaluate(() => {
-    const seen = (window.__px48 = { things: [], ePhases: [], eRise: 0, screen: false, fPhases: [], fRise: 0, arm: 0, sep: false, display: false, herY: 0 });
+    const seen = (window.__px48 = { things: [], ePhases: [], eRise: 0, screen: false, fPhases: [], fRise: 0, arm: 0, sep: false, display: false, herY: 0, diluvio: false, fFrom: null });
     const add = (a, v) => v && !a.includes(v) && a.push(v);
     window.__px48timer = setInterval(() => {
       const c = window.codeshipS3;
@@ -52,6 +52,8 @@ const watch = (p) =>
       seen.screen ||= !!l.screen?.visible;
       if (l.active === "falcon") add(seen.fPhases, l.fPhase);
       if (l.falcon) seen.fRise = Math.max(seen.fRise, l.falcon.position.y - l.fRest.y);
+      if (l.falcon) seen.fFrom = { x: l.fRest.x, y: l.fRest.y, z: l.fRest.z };
+      seen.diluvio ||= !!l.diluvio?.visible;
       seen.arm = Math.max(seen.arm, l.pivot.rotation.y);
       seen.sep ||= !!l.parts.first && l.parts.first.position.y < -5;
       seen.display ||= !!l.display?.mesh.visible;
@@ -124,6 +126,10 @@ async function post(j, n, title, who, label) {
 
 export async function iniciacionCompleta(j) {
   const p = j.page;
+  // D119 (T95): the permit for the 3's rocket is in a saved game of the 2 (its ten posts of the cuartel done).
+  await j.setup("una partida del 2 con el permiso del cohete (los diez puestos del cuartel: PX-46 y PX-47)", () =>
+    localStorage.setItem("codeship.partida.9", JSON.stringify({ format: 1, level: 2, savedAt: new Date().toISOString(), boardDay: 3, summary: { vehicle: "Santuario Marino", place: "Cuartel de entrenamiento" }, state: { posts: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], permisoCohete: true } })),
+  );
   await j.tap('.start-screen .mw-pick[data-pick="aereo"]', "Tarjeta: Santuario Aéreo");
   await j.tap('.start-screen .mw-go[data-go="aereo"]', "Jugar: Santuario Aéreo");
   await p.waitForFunction(() => window.codeshipS3, null, { timeout: 120000 });
@@ -134,39 +140,22 @@ export async function iniciacionCompleta(j) {
   // «Ir» by teleport: in the 3 it is set in the Mapa's gear (T74).
   await j.s3Travel("teletransporte");
 
-  // 1. Who gives posts 10 and 13 at 9:00; the suit-up waits for the other posts.
-  const of = await p.evaluate(() => [10, 13].map((n) => window.codeshipS3.trainerOf(n)));
-  j.check("a las 9 dan los puestos 10 y 13 Luciana (control de misión) e Irosene (los trajes)", of.join() === "luciana,irosene", of.join());
-  await goPost(j, 13, "Integración y lanzamiento");
-  await j.showPanel(".s3-ui .cm-who");
-  await j.tap('.s3-ui .cab-machine:not(.hidden) [data-act="reto"]', "Empezar el reto: el traje, antes de tiempo");
-  const wait = (await j.texts(".s3-ui .cab-toast.on"))[0] ?? "";
-  j.check("antes de los demás puestos el traje espera: dice cuáles faltan", /faltan 1, 2, 3/.test(wait) && (await s3(p)).mode === "libre", wait);
-  await p.evaluate(() => window.codeshipS3.passPosts([1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12]));
+  // 1. Who gives post 13 at 9:00; the cuartel's posts are the 2's.
+  const of = await p.evaluate(() => window.codeshipS3.trainerOf(13));
+  j.check("a las 9 da el puesto 13 Irosene (los trajes)", of === "irosene", of);
+  const tasks = await p.evaluate(() => window.codeshipS3.tasks.map((t) => t.id));
+  j.check("en el 3 no quedan los puestos del cuartel (1–10): son del 2", !tasks.some((id) => /^s3-puesto-([1-9]|10)$/.test(id)), tasks.join(", "));
 
-  // 2. Post 10: an Electron from mission control (Luciana).
-  const e = await post(j, 10, "Puesto 10, control de misión", "Luciana", "electron");
-  j.check("en la pantalla grande del control de misión el Electron carga, despega y sube", e.screen && ["carga", "despegue"].every((f) => e.ePhases.includes(f)) && e.eRise > 20, JSON.stringify({ screen: e.screen, phases: e.ePhases, rise: e.eRise }));
-
-  // 3. Post 13: the suit-up (Irosene).
+  // 2. Post 13: the suit-up (Irosene), with the permit of the 2.
   const t = await post(j, 13, "Puesto 13, el traje de la Crew Dragon", "Irosene", "traje");
-  j.check("el traje se ve: el casco, el umbilical al puesto de pruebas y la lista de la comprobación de fugas", ["casco-ss", "umbilical", "lista"].every((k) => t.things.includes(k)), t.things.join(", "));
+  j.check("con el permiso del 2, el traje se ve: el casco, el umbilical al puesto de pruebas y la lista de la comprobación de fugas", ["casco-ss", "umbilical", "lista"].every((k) => t.things.includes(k)), t.things.join(", "));
 
-  // 4. To the crew pad, «Por reto»: Áreas (by teleport) to the campus's helipad at the south cave's mouth (PX-45 walks
-  // the ~400 m from the trees), the last metres to the navigation machine with the move stick (since D62 «Ir» to
-  // another island flies her there by herself), the program, the flight in sight.
-  await goArea(j, "entrenamiento:helipuerto", "Helipuerto del campus");
-  j.check("andando llega a la máquina de navegación del helipuerto", (await stickTo(j, "nav-entrenamiento")) === "nav-entrenamiento");
-  await j.showPanel(".s3-ui .cm-acts [data-act='nav']");
-  await j.tap('.s3-ui .cm-acts [data-act="nav"]', "Abrir navegación");
-  await j.tap('.island-nav .mw-pick[data-pick="plataforma"]', "Plataforma de tripulación en la lista");
-  await j.tap('.island-nav .mw-go[data-fly="plataforma"]', "Volar a la plataforma");
-  await until(j, (s) => s.mode === "reto", 60000);
-  await solve(j, "El vuelo a la plataforma, programado");
-  await j.endSheet();
-  const flown = await until(j, (s) => s.mode === "libre" && s.island === "plataforma", 240000);
-  j.check("el helicóptero aterriza en la plataforma de tripulación", flown.island === "plataforma", flown.island);
-
+  // 3. «Ir» to the launch: she flies to the pad in the kingdom (D118: no helicopter; everyone flies), its tower.
+  const pad = await p.evaluate(() => {
+    const P = window.codeshipS3.layout.lanzacohetes;
+    return P && { deck: P.cubiertaY, cohete: P.cohete, cols: P.arbol.towers.length };
+  });
+  j.check("la plataforma de lanzamiento es un edificio-árbol de agua: dos columnas del santuario 1 bajo su cubierta (D116)", pad?.cols === 2, JSON.stringify(pad));
   // 5. At the tower: the launch card.
   await j.s3Ir("s3-lanzamiento", "Ir: Lanzamiento (la torre de acceso)");
   const tower = await j.untilArrived(() => s3(p), (s) => s.mode === "libre" && s.near === "plataforma-acceso", 300000);
@@ -191,7 +180,8 @@ export async function iniciacionCompleta(j) {
   const f = await seenNow(p);
   const inS3 = () => p.evaluate(() => !!window.codeshipS3).catch(() => false);
   if (await inS3()) await capture(j, "cita");
-  j.check("por el brazo de acceso a la sala blanca, a la altura de la escotilla de la Dragon (más de 60 m sobre la cubierta)", f.herY > 22 + 60, JSON.stringify({ herY: f.herY }));
+  j.check("por el brazo de acceso a la sala blanca, a la altura real del brazo de la 39A (~81 m sobre la cubierta)", f.herY > pad.deck + 75, JSON.stringify({ herY: f.herY, deck: pad.deck }));
+  j.check("el Falcon 9 sale de esta plataforma, sobre su soporte encima de la trinchera, con el diluvio", !!f.fFrom && Math.hypot(f.fFrom.x - pad.cohete.x, f.fFrom.z - pad.cohete.z) < 1 && Math.abs(f.fFrom.y - pad.cohete.y) < 1 && f.diluvio, JSON.stringify({ from: f.fFrom, cohete: pad.cohete, diluvio: f.diluvio }));
   j.check("el brazo se retira, el Falcon 9 despega, la 1.ª etapa se separa y la Dragon queda sola en órbita", f.arm > 1 && f.fRise > 100 && f.sep && ["despegue", "separacion", "orbita"].every((x) => f.fPhases.includes(x)), JSON.stringify({ arm: f.arm, rise: f.fRise, sep: f.sep, phases: f.fPhases }));
   j.check("en la cita, la pantalla de la Dragon ante su asiento con la cámara de acople", f.display && f.fPhases.includes("cita"), JSON.stringify({ display: f.display }));
   j.check("con el traje y el casco de la Crew Dragon durante todo el día", ["casco-ss"].every((k) => f.things.includes(k)), f.things.join(", "));
@@ -206,7 +196,7 @@ export async function iniciacionCompleta(j) {
     if (!handedOver) await p.waitForTimeout(500);
   }
   const slot = await p.evaluate((id) => JSON.parse(localStorage.getItem(`codeship.partida.${id}`) ?? "null"), handedOver);
-  j.check("acoplada: la partida pasa al nivel 6 en la misma ranura, con los días y los puestos, y el crucero a Bennu por hacer", slot?.level === 6 && slot?.state?.fromLaunch?.cruiseDays === 816 && slot.state.fromLaunch.posts.length === 13, JSON.stringify(slot).slice(0, 300));
+  j.check("acoplada: la partida pasa al nivel 6 en la misma ranura, con los días y los puestos, y el crucero a Bennu por hacer", slot?.level === 6 && slot?.state?.fromLaunch?.cruiseDays === 816 && slot.state.fromLaunch.posts.includes(13), JSON.stringify(slot).slice(0, 300));
   await p.waitForFunction(() => window.codeship?.cruise, null, { timeout: 120000 });
   await p.waitForTimeout(2500);
   const cruise = await p.evaluate(() => ({ active: window.codeship.cruise.active, left: window.codeship.cruise.left, field: window.codeship.field.group.visible, chip: document.querySelector(".cruise-chip")?.textContent ?? "", trayecto: window.codeship.tripStatus()?.destination ?? null, start: !!document.querySelector(".start-screen:not(.hidden)") }));

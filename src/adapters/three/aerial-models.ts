@@ -55,7 +55,7 @@ const LOOK: Record<string, THREE.Material> = {
   repisa: mat(0x6e665d, { flatShading: true }),
 };
 
-const FLOOR_LOOK: Record<string, number> = { entrenamiento: 0x7f9a62, lanzadera: 0xd2d7dc, parque: 0xd2d7dc, muelle: 0xc7ccd1, plataforma: 0x77706a, glaciar: 0xf1f5f8, bioma: 0x6f7f4a };
+const FLOOR_LOOK: Record<string, number> = { entrenamiento: 0x7f9a62, lanzadera: 0xd2d7dc, parque: 0xd2d7dc, muelle: 0xc7ccd1, plataforma: 0x77706a, glaciar: 0xf1f5f8, bioma: 0x6f7f4a, dragon: 0x8a5a32 };
 /** The wind-swept blue ice (the runway and the meteorite field) against the snow around. */
 const BLUE_ICE = 0x9cc8e0;
 
@@ -521,7 +521,8 @@ export function buildProps(L: S3Layout): SceneParts {
         falcon = at(falcon9(), p) as THREE.Group;
         break;
       case "crew-tower":
-        at(crewTower(), p);
+        // D116 (T91): the 3's LC-39A tower (sized) is drawn with its pad (s3-lanzacohetes.ts).
+        if (!p.size) at(crewTower(), p);
         break;
       case "umbilical":
         at(umbilical(), p);
@@ -646,7 +647,7 @@ export function buildProps(L: S3Layout): SceneParts {
   }
   const f9 = L.props.find((p) => p.kind === "falcon9");
   if (f9) {
-    const s = textSign("Falcon 9 · Crew Dragon (plataforma de tripulación)");
+    const s = textSign(L.lanzacohetes ? "Lanzacohetes · Falcon 9 · Crew Dragon" : "Falcon 9 · Crew Dragon (plataforma de tripulación)");
     s.scale.multiplyScalar(40);
     s.position.set(f9.x, f9.y + 95, f9.z);
     root.add(s);

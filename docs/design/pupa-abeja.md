@@ -1,11 +1,27 @@
-# La abeja gigante del santuario 3: nace en su nube y su vida de miembro
+# La abeja gigante del santuario 3: nace en su esfera y su vida de miembro
 
 > **2026-12-13 (D128, T99, hecho):** la abeja va a la **escala común de los emblemas** (`fauna/domain/emblema.ts`
 > `ESCALA_EMBLEMA`, ×776, la del cerdo y el cangrejo herradura): una obrera real de 10,7 mm → **~8,3 m**
-> (`data/pupa-abeja.ts` `LARGO_ABEJA`, `PUPA_RULES.r` sale de ella). Donde abajo dice ~86 m, hoy son ~8,3 m. Su salida
-> de la nube se alarga lo que la nube pide (nuestro). [emblemas-y-protectores.md](emblemas-y-protectores.md).
+> (`data/pupa-abeja.ts` `LARGO_ABEJA`, `PUPA_RULES.r` sale de ella). Donde abajo dice ~86 m, hoy son ~8,3 m. Su esfera (1,3 largos de radio) mengua con ella. [emblemas-y-protectores.md](emblemas-y-protectores.md).
 
-> **2026-12-12 (D120, D128):** la abeja nace en una **esfera blanquecina transparente** (ya no en una nube) para ver todas sus fases, y va a la misma escala que los demás emblemas. Tareas T94 y T99 de [plan-2026-12-12.md](../plan-2026-12-12.md).
+> **2026-12-13 (T94, D120; Berón 2026-12-12: «la abeja nace en una esfera blanquecina transparente» para ver todas sus
+> fases)**: hecho. Su nube se quitó; en su sitio del reino de las nubes (junto a la cima de Ciencias, `NUBE_ABEJA` guarda
+> el lugar) hay una **esfera de bruma blanquecina y translúcida** (`ESFERA_ABEJA`, `esferaAbeja`, `data/pupa-abeja.ts`):
+> de 1,3 largos de abeja de radio (con la escala común, T99: ~11 m),
+> más lechosa hacia el borde y casi clara en el centro (Fresnel; `s3-bee-pupa.ts` `esferaLechosa`). Ficción (nuestro).
+> - **Dentro se ven todas sus fases** (huevo, larva, prepupa, pupa, adulta; *Apis*, reales: tablas de abajo): en el centro
+>   de la esfera, su celda de cría de cera translúcida con su borde (`celdaEnEsfera`), la boca hacia la cima de Ciencias y
+>   35° arriba, para que desde allí se vea dentro (una celda real va casi horizontal: nuestro). El dibujo de la celda ya
+>   mira a donde apunta su eje (antes solo al norte o al sur).
+> - **Al nacer** sale por la boca, **atraviesa la bruma** y se agarra a la esfera **por fuera**, cabeza arriba, donde
+>   reposa y duerme (`esferaDeReposo`; `domain/abeja-miembro.ts` `flancoDeEsfera`: en el ecuador, mirando al cielo
+>   abierto; llena una vuelta, la de arriba y la de abajo hasta 60°; llena la esfera, un paso más afuera).
+> - Los vuelos del reino la rodean (`esfera-abeja` en `obstaculos`). El Mapa dice «La abeja: nace en su esfera» y su «Ir»
+>   sigue llevando al rellano de la cima. Su jornada dice «su esfera» donde decía «su nube».
+>
+> ![La esfera blanquecina de la abeja en el reino, con su celda de cera y la prepupa dentro](../screenshots/s3t94-abeja-en-su-esfera.png)
+>
+> Lo de abajo (la nube, D64) es la historia.
 
 > **2026-12-11 (T65)**: Berón (D64): «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3, ahora
 > la abeja pasaría a nacer en una nube». La abeja vive en el **santuario 3, sobre las nubes**, y en el 2 (la nave bajo el

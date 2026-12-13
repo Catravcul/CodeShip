@@ -4,7 +4,7 @@
 > Los tres ejes del 2: la **planta nuclear**, el **entrenamiento de piloto** (los puestos de formación vienen del 3; al
 > acabarlos se da el permiso del cohete del 3) y el **fondo más profundo del mar** (la fosa de las Sandwich del Sur, la Factorian Deep, 7 434 m —el plan decía 8 265 m, la Meteor Deep, que está en el Atlántico—,
 > en lugar de los 500 m del mar de Ross), más los pisos estándar. La nave tiene **dos compuertas sin túnel**: la de arriba
-> (en la punta, donde estaba el centro de la Vía Láctea) sale al fondo del mar (**hecho en T96**: «Las compuertas y el fondo de la fosa»; la fosa a 7 434 m, la Factorian Deep), y la otra lleva a la planta nuclear,
+> (en la punta, donde estaba el centro de la Vía Láctea) sale al fondo del mar (**hecho en T96**: «Las compuertas y el fondo de la fosa»; la fosa a 7 434 m, la Factorian Deep), y la otra lleva a la planta nuclear (**hecho en T97**: [planta-nuclear.md](planta-nuclear.md)),
 > cada una a su escena. La planta, real y a escala, separada por la roca (Cold Sanctuary `sitio-nuclear.md` §4 y §25). En
 > la esfera: fuera las estatuas y sus terrazas (quedan las esferas), planetas que caben en su órbita, todo (también el Sol)
 > quieto o igual de lento, y el agujero negro transparente para ver las fases del emblema. Protector del 2: el **kraken**
@@ -234,7 +234,7 @@ carroña; «Volver» junto a la compuerta trae de vuelta por la esclusa.
 
 ### Lo que queda
 
-- La segunda compuerta (la planta nuclear, T97) con el mismo mecanismo.
+- ~~La segunda compuerta~~: hecha en T97, ver [planta-nuclear.md](planta-nuclear.md).
 - Más vida en la columna de agua hadal (gambas decápodas, ofiuras) y su censo en el tablón.
 - Una cabina por dentro del Limiting Factor (hoy se le ve desde fuera).
 

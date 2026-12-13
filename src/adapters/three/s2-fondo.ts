@@ -26,7 +26,7 @@ export interface FondoS2 {
 }
 
 /** A spherical band of radius `r` round `dir`, from `hueco` to `ang` rad off it (open in the middle), seen from inside. */
-function casquete(r: number, hueco: number, ang: number, dir: THREE.Vector3, mat: THREE.Material): THREE.Mesh {
+export function casquete(r: number, hueco: number, ang: number, dir: THREE.Vector3, mat: THREE.Material): THREE.Mesh {
   const g = new THREE.SphereGeometry(r, 128, 28, 0, Math.PI * 2, hueco, ang - hueco);
   // Its rock: lumps in and out (deterministic), and a colour that varies.
   const pos = g.attributes.position as THREE.BufferAttribute;

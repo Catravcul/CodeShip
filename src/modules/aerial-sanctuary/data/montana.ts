@@ -9,7 +9,7 @@ import { heightAt } from "../domain/mountain";
 import { floorWay } from "../domain/floor-way";
 import { APRON_M, BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, INNER_HALF, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { fact } from "./sources";
-import { buildPupa, centroNube, pupaSolid, type PupaPlan } from "./pupa-abeja";
+import { buildPupa, centroNube, esferaAbeja, pupaSolid, type PupaPlan } from "./pupa-abeja";
 import { buildEmblemaS2 } from "./emblema-s2";
 import { AGUJERO_NEGRO_POLO, AGUJERO_NEGRO_TALLA } from "./agujero-negro";
 import { CAMPUS_IN_S1 } from "./campus";
@@ -20,7 +20,7 @@ import { CRIADERO } from "./criadero";
 import { CENSUS_BOARD } from "./campus-fixtures";
 import { ESFERAS_CON_PISOS, ESFERAS_PISO, burbujaPiso, centroEsfera, cubierta, esquinaMasLejos, placerEsferas, radioPara, rellano, sinBurbujaPropia, sueloEsfera, type EsferaPisoDef } from "./pisos-esfera";
 import type { Burbuja, Recinto } from "../domain/vuelo-esferas";
-import { CENTRO_NUBES, CIELO_NUBES, NUBE_ABEJA, NUBE_PISO, PISOS_NUBE, cuerposDeNube, enLasNubes } from "./pisos-nube";
+import { CENTRO_NUBES, CIELO_NUBES, NUBE_PISO, PISOS_NUBE, cuerposDeNube, enLasNubes } from "./pisos-nube";
 import type { BareTree } from "@modules/sanctuary-one/data/layout";
 import { ARBOLES_COLOSALES, CEDRO_PARED, fibonacciDirs, wallTree, type ColossalTree, type V3 } from "./arboles-colosales";
 
@@ -232,6 +232,19 @@ export const SPECIAL_FLOOR: SpecialFloorDef = {
     [["control"], ["gimnasio"], ["trajes"]],
   ],
 };
+/**
+ * D119 (T95), T91: the 3 keeps, of the special floor, only the suit-up room (post 13, the launch day's first step) and the
+ * gym (the crew's daily training, no post): the rooms of the cuartel's ten posts are sanctuary 2's (its «nave» keeps
+ * them all). Nuestro.
+ */
+export const SALAS_ESPECIAL_S3: readonly string[] = ["gimnasio", "trajes"];
+/** Its name in the 3 (T91): what is left of it. */
+const SF_LABEL_S3 = "Gimnasio y sala de trajes";
+/** The special floor as the 3 builds it: its columns with only `SALAS_ESPECIAL_S3`. */
+export const especialDelS3 = (def: SpecialFloorDef): SpecialFloorDef => ({
+  ...def,
+  cols: def.cols.map((col) => col.map((row) => row.filter((id) => SALAS_ESPECIAL_S3.includes(id))).filter((row) => row.length)).filter((col) => col.length),
+});
 /** The walkways of the special floor: between rooms, along the wall, at its ends and in front (its station's), m (ours). */
 export const SPECIAL = { gap: 3, back: 4, end: 3, front: 6 } as const;
 /**
@@ -664,7 +677,8 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   const sfDef = DEFS.find((d) => d.especial)!;
   // Its floor's height: its sphere's (SPECIAL_FLOOR.y, in the hall) or its cloud's top.
   const sfY = sueloEsfera(sfDef);
-  const sfPlan = specialFloorPlan(SF, size);
+  // In the 3 (D119, T91) only the suit-up room and the gym: the cuartel's rooms are the 2's.
+  const sfPlan = specialFloorPlan(nubes ? especialDelS3(SF) : SF, size);
   const sfC = centroEsfera(sfDef, H.x, H.z);
   const off = { x: sfC.x - (sfPlan.rect.x0 + sfPlan.rect.x1) / 2, z: sfC.z - (sfPlan.rect.z0 + sfPlan.rect.z1) / 2 };
   const shift = (r: Rect): Rect => ({ x0: off.x + r.x0, x1: off.x + r.x1, z0: off.z + r.z0, z1: off.z + r.z1 });
@@ -706,7 +720,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     // own: it breathes the sphere's air.
     if (!enEsfera && !nubes) aire.push({ ...bub.c, r: bub.r });
     const building = towerLabel.get(d.tower) ?? (d.id === PLANTA_S2.def.id ? PLANTA_S2.label : d.tower);
-    const label = d.especial ? `${sfBuilding} · ${nubes ? SF.label : CUARTEL_S2.label}` : TL.areas.find((a) => a.id === d.id)?.label ?? (d.id === PLANTA_S2.def.id ? PLANTA_S2.label : d.id);
+    const label = d.especial ? `${sfBuilding} · ${nubes ? SF_LABEL_S3 : CUARTEL_S2.label}` : TL.areas.find((a) => a.id === d.id)?.label ?? (d.id === PLANTA_S2.def.id ? PLANTA_S2.label : d.id);
     esferas.push({ def: d, burbuja: bub, suelo: y, label });
     const r = rellano(bub, y);
     const point = b.point(`${d.id}:rellano`, r.x, y, r.z);
@@ -796,7 +810,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // The special floor in Áreas, and the way from its landing to each room's door.
   const sfE = entradaDe(SF.id)!;
   const sfP = sfE.point;
-  b.area({ id: SF.id, island: "entrenamiento", label: `${sfBuilding} · ${nubes ? SF.label : CUARTEL_S2.label}`, desc: `${nubes ? SF.desc.replace("en su esfera de cristal al norte", "sobre su nube al norte de la cumbre") : SF.desc}, a ${Math.round(sfY - H.lakeTop)} m sobre ${nubes ? "el mar" : "el lago"}: ${sfRooms.map((r) => room(r.id).label).join(", ")}`, reality: "ficcion", centre: { x: (sfRect.x0 + sfRect.x1) / 2, y: sfY + 1, z: (sfRect.z0 + sfRect.z1) / 2 }, half: { x: (sfRect.x1 - sfRect.x0) / 2, y: 1, z: (sfRect.z1 - sfRect.z0) / 2 }, point: sfP, floorY: sfY, tower: { id: SF.tower, label: sfBuilding } });
+  b.area({ id: SF.id, island: "entrenamiento", label: `${sfBuilding} · ${nubes ? SF_LABEL_S3 : CUARTEL_S2.label}`, desc: `${nubes ? SF.desc.replace("en su esfera de cristal al norte", "sobre su nube al norte de la cumbre") : SF.desc}, a ${Math.round(sfY - H.lakeTop)} m sobre ${nubes ? "el mar" : "el lago"}: ${sfRooms.map((r) => room(r.id).label).join(", ")}`, reality: "ficcion", centre: { x: (sfRect.x0 + sfRect.x1) / 2, y: sfY + 1, z: (sfRect.z0 + sfRect.z1) / 2 }, half: { x: (sfRect.x1 - sfRect.x0) / 2, y: 1, z: (sfRect.z1 - sfRect.z0) / 2 }, point: sfP, floorY: sfY, tower: { id: SF.tower, label: sfBuilding } });
   const sfBox = { x0: Math.min(sfRect.x0, sfE.x), x1: Math.max(sfRect.x1, sfE.x), z0: Math.min(sfRect.z0, sfE.z), z1: Math.max(sfRect.z1, sfE.z) };
   for (const r of sfRooms) {
     if (!walkWay(SF.id, sfP, `entrenamiento:${r.id}:fuera`, sfBox)) b.link(sfP, `entrenamiento:${r.id}:fuera`);
@@ -920,7 +934,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   const south = gateList.find((g) => g.id === "sur") ?? gateList[0];
   const lookFrom = south ? `entrenamiento:compuerta-${south.id}:tunel:borde` : b.point("entrenamiento:pupa:nave", HOLLOW.x, 0, gateWallZ(HOLLOW.x) - 3);
   const lookX = south?.in.x ?? HOLLOW.x;
-  // D64 (T65): on the clouds the bee is born of her cloud at the ring's middle (data/pisos-nube.ts NUBE_ABEJA: in the crown round the summit since D73), seen from
+  // D64 (T65): on the clouds the bee is born in her sphere (D120; her cloud until then) (data/pisos-nube.ts NUBE_ABEJA: in the crown round the summit since D73), seen from
   // the crown's landing (its lookout); in the ship (sanctuary 2) she is no more.
   const cimaNube = nubes ? entradas.find((e) => e.id === "ciencias:cima") : undefined;
   // T101 (D129, D130): in the ship (sanctuary 2), the emblem's (the horseshoe crab, born in the black hole) and the
@@ -966,8 +980,9 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     ? { id: "panal", c: { x: (caja.x0 + caja.x1) / 2, y: (caja.y0 + caja.y1) / 2, z: (caja.z0 + caja.z1) / 2 }, r: Math.hypot(caja.x1 - caja.x0, caja.y1 - caja.y0, caja.z1 - caja.z0) / 2, puerta: sinPuerta }
     : { id: "agujero-negro", c: { x: H.x, y: N.waistY - AGUJERO_NEGRO_POLO.bajoCentro, z: H.z }, r: AGUJERO_NEGRO_TALLA.alcance, puerta: sinPuerta };
   // (On the clouds, D62, the hall's middle is not in the 3's sky: the floors' clouds alone.)
-  // D64: on the clouds, also the bee's cloud beside the crown of Ciencias (its body, no door).
-  const nubeAbeja: Burbuja = { id: "nube-abeja", c: centroNube(), r: NUBE_ABEJA.r - 10, puerta: sinPuerta };
+  // D64, D120 (T94): on the clouds, also the bee's sphere beside the crown of Ciencias (no door: one flies round it).
+  const esf = esferaAbeja();
+  const nubeAbeja: Burbuja = { id: "esfera-abeja", c: { x: esf.x, y: esf.y, z: esf.z }, r: esf.r + 4, puerta: sinPuerta };
   // D103 (T80): on the clouds, also each floor's cloud body under its bubble (data/pisos-nube.ts cuerposDeNube).
   const obstaculos = nubes ? [...esferas.map((e) => e.burbuja), ...cuerposDeNube(esferas), nubeAbeja] : [...esferas.map((e) => e.burbuja), centro];
   // D73 (T67): round the summit, what would meet the mountain (its ground) or the bee's cloud flies over the summit.

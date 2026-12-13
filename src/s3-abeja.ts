@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
-import { PUPA_AREA, PUPA_POINT, pupaOfArea, reposoDeAbeja, rodeoPanal, suenoEnPanal, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
-import { NUBE_ABEJA } from "@modules/aerial-sanctuary/data/pisos-nube";
+import { PUPA_AREA, PUPA_POINT, esferaAbeja, pupaOfArea, reposoDeAbeja, rodeoPanal, suenoEnPanal, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { AGUJERO_NEGRO } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { BEE_LIFE, advanceBee, beeLanded, nextBeeEggIn } from "@modules/aerial-sanctuary/domain/abeja";
 import { ritmoCine } from "@modules/cinematicas/domain/orbita";
@@ -90,8 +89,9 @@ export class S3Abeja {
       return !!st && !sitioDePuesto(L, st).fuera;
     });
     const largo = P.cell.beeLength;
-    // D64 (T65): in sanctuary 3 she lives by her cloud: she keeps watch over it and carries to the take-off on the mountain.
-    const nube = P.cell.cuna?.tipo === "nube";
+    // D64 (T65), D120 (T94): in sanctuary 3 she lives by her sphere: she keeps watch over it and carries to the take-off.
+    const nube = P.cell.cuna?.tipo === "esfera";
+    const esfera = esferaAbeja(P.cell.beeLength);
     const despegue = L.hollow.entradas.filter((e) => e.kind === "despegue").map((e) => ({ x: e.x, y: e.y + largo, z: e.z }));
     this.jornada = new JornadaAbeja({
       largo,
@@ -99,7 +99,7 @@ export class S3Abeja {
       centro: { x: P.x, z: P.z },
       panal: (n) => (P.panal ? suenoEnPanal(P.panal, n) : reposoDeAbeja(P.cell, n)),
       tronco: suTronco,
-      techo: nube ? () => NUBE_ABEJA.cima + 3 * largo + 40 : ceilingAt,
+      techo: nube ? () => esfera.y + esfera.r + 3 * largo + 40 : ceilingAt,
       bocas: nube ? despegue : L.hollow.gates.map((g) => g.in),
       posts,
       puesto,
@@ -185,7 +185,7 @@ export class S3Abeja {
       this.abejas = [...this.abejas, { n, nacido: days }];
       const t = troncoDeReposo(colossalTrees(), caraDelPanal(this.plan), this.plan.galleryY, this.plan.cell.beeLength) ?? (this.plan.panal ? undefined : reposoDeAbeja(this.plan.cell, 1));
       if (t) this.jornada.colocar(n, poseEnPosadero(t));
-      const de = this.plan.panal ? "ha salido de su celda del panal y ha volado a agarrarse a la raíz de un cedro de la pared" : this.plan.cell.cuna?.tipo === "nube" ? "ha salido de su nube, en el centro de los pisos, y ha volado a agarrarse a su flanco" : "ha salido del agujero negro y ha volado a agarrarse a la pared de la nave, sobre el lago";
+      const de = this.plan.panal ? "ha salido de su celda del panal y ha volado a agarrarse a la raíz de un cedro de la pared" : this.plan.cell.cuna?.tipo === "esfera" ? "ha salido de su celda, ha atravesado su esfera blanquecina y se ha agarrado a ella por fuera" : "ha salido del agujero negro y ha volado a agarrarse a la pared de la nave, sobre el lago";
       this.say?.(`Ha nacido la abeja gigante n.º ${n}: ${de}. Nace hechicera de nivel ${NIVEL_ABEJA}: sabe todas las tareas y los ${HECHIZOS_ABEJA.length} hechizos enteros (con todas sus opciones), y desde hoy cumple su jornada; en las clases y los pisos, en su forma humana, alta como los maestros`, 9);
     }
     const t = performance.now() / 1000;
@@ -214,14 +214,14 @@ export class S3Abeja {
     const B = P.panal?.caja;
     const A = AGUJERO_NEGRO;
     const cuna = P.cell.cuna;
-    const enNube = cuna?.tipo === "nube";
-    const alcance = enNube ? NUBE_ABEJA.r : A.alcance;
+    const enNube = cuna?.tipo === "esfera";
+    const alcance = enNube ? esferaAbeja(P.cell.beeLength).r : A.alcance;
     const underCell = B
       ? Math.hypot(Math.max(B.x0 - C.x, 0, C.x - B.x1), Math.max(B.y0 - C.y, 0, C.y - B.y1), Math.max(B.z0 - C.z, 0, C.z - B.z1)) < 2 * P.cell.beeLength
       : Math.hypot(C.x - (cuna ?? A.centro).x, C.y - (cuna ?? A.centro).y, C.z - (cuna ?? A.centro).z) < alcance + 2 * P.cell.beeLength;
     const wait = nextBeeEggIn(this.k, minutes);
-    const donde = B ? `Celda de la abeja, en su panal a ${Math.round(P.cell.midY)} m` : enNube ? "La abeja, dentro de su nube" : "La abeja, dentro del agujero negro";
-    const otra = B ? "Celda de la abeja · vacía: otro huevo" : enNube ? "Su nube · otra abeja nacerá" : "El agujero negro · otra abeja nacerá";
+    const donde = B ? `Celda de la abeja, en su panal a ${Math.round(P.cell.midY)} m` : enNube ? "La abeja, en su esfera" : "La abeja, dentro del agujero negro";
+    const otra = B ? "Celda de la abeja · vacía: otro huevo" : enNube ? "Su esfera · otra abeja nacerá" : "El agujero negro · otra abeja nacerá";
     const cell = by || underCell ? (wait !== undefined ? `${otra} en ${Math.ceil(wait / 60)} min` : `${donde} · ${look.stage.label}`) : "";
     const text = [cell, near ? this.line(near.a, near.s) : ""].filter(Boolean).join(" · ");
     if (this.tag.textContent !== text) this.tag.textContent = text;
@@ -235,15 +235,15 @@ export class S3Abeja {
 
   /**
    * What she does, said where she is: the day's labels (domain/abeja-miembro.ts JORNADA_ABEJA) speak of the ship's wall;
-   * by her cloud (D64) they say her cloud.
+   * by her sphere (D120; her cloud, D64, until then) they say her sphere.
    */
   private dice(label: string): string {
-    if (this.plan.cell.cuna?.tipo !== "nube") return label;
+    if (this.plan.cell.cuna?.tipo !== "esfera") return label;
     return label
-      .replace(/la pared de la nave/g, "el flanco de su nube")
-      .replace(/su sitio de la pared/g, "su sitio en la nube")
+      .replace(/la pared de la nave/g, "su esfera")
+      .replace(/su sitio de la pared/g, "su sitio en la esfera")
       .replace(/, sobre el lago/g, "")
-      .replace(/vigila la nave/g, "vigila su nube")
+      .replace(/vigila la nave/g, "vigila su esfera")
       .replace(/bajo el techo/g, "sobre ella")
       .replace(/las bocas de los túneles/g, "el despegue de la montaña");
   }

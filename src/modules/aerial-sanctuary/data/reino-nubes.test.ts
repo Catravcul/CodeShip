@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { CAPA_ISLA, LLEGADA, REINO, RETIRADO_S3, alturaReino, areaRetirada, bordeReino, enLaPuerta, mundoDeZona, yReino, zonaDeArea } from "./reino-nubes";
+import { CAPA_ISLA, LLEGADA, REINO, RETIRADO_S3, alturaReino, areaRetirada, bordeReino, enLaPuerta, mundoDeZona, recintoDeZona, yReino, zonaDeArea } from "./reino-nubes";
+import { caminoDeVuelo } from "../domain/vuelo-esferas";
 import { floorAt } from "../domain/walk";
 
 const L = buildLayout(1.5, "nubes");
@@ -54,5 +55,33 @@ describe("el 3 en dos escenas (D110–D112, T88)", () => {
     expect(areaRetirada("entrenamiento:helipuerto")).toBe(true);
     expect(areaRetirada("entrenamiento:despegue")).toBe(false);
     expect(RETIRADO_S3.props).toEqual(expect.arrayContaining(["il76", "helideck", "carpet-pad"]));
+  });
+});
+
+describe("T94 (pendiente de T88): en el reino los vuelos planeados ya no suben a la cota de la cumbre, porque allí no hay montaña", () => {
+  const R = recintoDeZona(L.hollow.recinto, "reino");
+  const entradas = L.hollow.entradas.filter((e) => (zonaArea.get(e.area) ?? "reino") === "reino" && !areaRetirada(e.area));
+  it("el reino vuela sin el suelo de la montaña ni su cota de crucero; la isla sigue con ellos", () => {
+    expect(R.suelo).toBeUndefined();
+    expect(R.crucero).toBeUndefined();
+    expect(recintoDeZona(L.hollow.recinto, "isla")).toBe(L.hollow.recinto);
+    expect(L.hollow.recinto.crucero).toBe(570);
+  });
+  it("entre los sitios del reino, cada vuelo queda bajo los 570 m y rodea lo que no tiene puerta (la esfera de la abeja)", () => {
+    const bolas = L.hollow.obstaculos.filter((q) => q.puerta.r <= 0);
+    expect(entradas.length).toBeGreaterThan(15);
+    for (const a of entradas)
+      for (const b of entradas) {
+        if (a === b) continue;
+        const pts = caminoDeVuelo(a, b, L.hollow.obstaculos, R);
+        expect(Math.max(...pts.map((q) => q.y)), `${a.id} → ${b.id}`).toBeLessThan(570);
+        for (const q of pts.slice(1, -1)) expect(q.y, `${a.id} → ${b.id}`).toBeGreaterThan(R.minY);
+        const esf = bolas.find((q) => q.id === "esfera-abeja")!;
+        for (let i = 1; i < pts.length; i++)
+          for (let t = 0; t <= 1; t += 0.05) {
+            const p = { x: pts[i - 1]!.x + (pts[i]!.x - pts[i - 1]!.x) * t, y: pts[i - 1]!.y + (pts[i]!.y - pts[i - 1]!.y) * t, z: pts[i - 1]!.z + (pts[i]!.z - pts[i - 1]!.z) * t };
+            expect(Math.hypot(p.x - esf.c.x, p.y - esf.c.y, p.z - esf.c.z), `${a.id} → ${b.id}`).toBeGreaterThan(esf.r);
+          }
+      }
   });
 });

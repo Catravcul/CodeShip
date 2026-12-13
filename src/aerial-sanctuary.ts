@@ -29,6 +29,7 @@ import { areaDe, diaDelReloj, encargadoDelDia, encargadosDelDia, entrenadoraDelD
 import { sitioEnArea, sitioEnComedor } from "@modules/aerial-sanctuary/application/sitio-aula";
 import { claseSobreElMar } from "@modules/aerial-sanctuary/application/clase-elementales";
 import { S3Clase } from "./s3-clase";
+import { montarMolinos } from "./s3-molinos";
 import { dueloDe } from "@modules/aerial-sanctuary/data/duelos-insectos";
 import { DueloAmistoso, type Accion } from "@modules/duelo-amistoso/domain/duelo";
 import type { EfectoDuelo } from "@modules/magia/domain/efectos";
@@ -47,7 +48,7 @@ import { caminoDeVuelo, porche } from "@modules/aerial-sanctuary/domain/vuelo-es
 import { moverAire } from "@modules/aerial-sanctuary/data/agua-nave";
 import { miradorDe } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { ZONA_KEY, llegadaEscena, nivelEscena, zonaEscena } from "./nivel-escena";
-import { CAIDA_X, CAPA_ISLA, LLEGADA, PUERTA, REINO, RETIRADO_S3, alturaReino, areaRetirada, bordeReino, enLaPuerta, mundoDeZona, yReino, zonaDeArea, zonaDePunto, type CaidaX, type LlegadaZona, type ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
+import { CAIDA_X, CAPA_ISLA, LLEGADA, PUERTA, REINO, RETIRADO_S3, alturaReino, areaRetirada, bordeReino, enLaPuerta, mundoDeZona, recintoDeZona, yReino, zonaDeArea, zonaDePunto, type CaidaX, type LlegadaZona, type ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
 import { aire, caer, type Caida } from "@modules/aerial-sanctuary/domain/caida-libre";
 import { CieloReino, capaNubesIsla } from "./adapters/three/reino-cielo";
 import { S2FaunaAbisal } from "./adapters/three/s2-fauna-abisal";
@@ -58,10 +59,11 @@ import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { CAMPUS_RETOS } from "@modules/aerial-sanctuary/data/campus";
 import { ENTRADA_S2, RETOS_S2 } from "@modules/aerial-sanctuary/data/fondo-marino";
-import { CENTRO_NUBES, NUBE_ABEJA } from "@modules/aerial-sanctuary/data/pisos-nube";
+import { CENTRO_NUBES } from "@modules/aerial-sanctuary/data/pisos-nube";
 import { abrirCieloAlPozo, buildFondoS2 } from "./adapters/three/s2-fondo";
+import { compuertaPlantaNave } from "./adapters/three/s2-compuerta-planta";
 import { S2ConsolaPlanta } from "./s2-consola-planta";
-import { enElPozo, enViaje, viajeEsclusa } from "@modules/aerial-sanctuary/data/planta-s2";
+import { PUNTO_COMPUERTA_PLANTA, enElPozo, enViaje, viajeEsclusa } from "@modules/aerial-sanctuary/data/planta-s2";
 import { along, flightSpeed, route as carpetPath, type Route } from "@modules/sanctuary-one/domain/motion";
 import { applyReward, procedureReto } from "@modules/sanctuary-one/application/challenges";
 import { CrewMember } from "@modules/crew/domain/crew-member";
@@ -128,9 +130,12 @@ import { TrainerCrowd } from "./adapters/three/s3-trainers";
 import { S3Rigs } from "./adapters/three/s3-rigs";
 import { S3Simulators, paintRendezvous, paintSimScreen, type SimKind } from "./s3-simulators";
 import { S3Launch } from "./adapters/three/s3-launch";
+import { delLanzacohetes } from "@modules/aerial-sanctuary/data/lanzacohetes";
 import { S3Biome } from "./s3-biome";
 import { S3Abeja } from "./s3-abeja";
 import { S2Emblema } from "./s2-emblema";
+import { DragonDronesVista } from "./adapters/three/s3-dragon-drones";
+import { DRAGON_AREA } from "@modules/aerial-sanctuary/data/dragon-drones";
 import { armMoves } from "@modules/robotics/application/arm-chores";
 import "./ui/lander-cabin.css";
 import "./ui/journey.css";
@@ -181,6 +186,8 @@ const ZONA: ZonaS3 | undefined = (() => {
 })();
 const REINO_Z = ZONA === "reino";
 const ISLA_Z = ZONA === "isla";
+// T94: in the kingdom no mountain: planned flights no longer climb to the summit's cruise (data/reino-nubes.ts recintoDeZona).
+if (REINO_Z) Object.assign(L.hollow, { recinto: recintoDeZona(L.hollow.recinto, ZONA) });
 /** Whether a thing at (x, y, z) (of area `area`) is in this page's zone (always, in the 2). */
 const enZona = (p: { readonly x: number; readonly y: number; readonly z: number }, area?: string): boolean => !ZONA || (((area && zonaArea.get(area)) || zonaDePunto(p, SUELO_ISLA)) === ZONA && !(area && areaRetirada(area)));
 /** The zone's walk world (D110: only what is in it; in the kingdom, the void under it). */
@@ -241,10 +248,10 @@ const sinLosa = new Set(L.nubes?.sinLosa ?? []);
 const fMid = (f: { x0: number; x1: number; z0: number; z1: number }, y: number) => ({ x: (f.x0 + f.x1) / 2, y, z: (f.z0 + f.z1) / 2 });
 // D113 (T89): in the kingdom the floors leave their clouds: the structures' decks are drawn again, and each cloud's top
 // round a floor is its wooden deck (sanctuary 1's planks, woodDeck), not a cloud.
-const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0) && enZona(fMid(f, f.y), f.area) && !(NUBES && (L.hollow.s1Floors.has(f.id) || f.id.includes(":cubierta-") || (!REINO_Z && sinLosa.has(f.area)))));
+const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0) && enZona(fMid(f, f.y), f.area) && !(L.lanzacohetes && delLanzacohetes(f.area)) && !(NUBES && (L.hollow.s1Floors.has(f.id) || f.id.includes(":cubierta-") || (!REINO_Z && sinLosa.has(f.area)))));
 // The floors of glass of the spheres are drawn with them (s3-pisos-esfera.ts), not as boxes.
 const floorsIn = L.world.floors.filter((f) => inHall(f.x0, f.z0) && !L.hollow.s1Floors.has(f.id) && !f.id.includes(":cubierta-"));
-const watersOut = L.world.waters.filter((w) => (!inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000) && !(NUBES && s1Waters.has(w.id)) && (!ZONA || WORLD.waters.includes(w)));
+const watersOut = L.world.waters.filter((w) => (!inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000) && !(L.lanzacohetes && delLanzacohetes(w.area)) && !(NUBES && s1Waters.has(w.id)) && (!ZONA || WORLD.waters.includes(w)));
 const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 < 4000 && !s1Waters.has(w.id) && !isHallLake(w.id));
 const seaMesh = buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina") && enZona(fMid(w, w.yTop), w.area)));
 // D76 (T67): the sea is water again round the island (T62 had drawn it as a sea of clouds).
@@ -291,14 +298,17 @@ if (fondoS2) {
   // D103 (T80): the painted sky open where the shaft comes in (its inside, the lock and the submarine are seen).
   const cielo = nave.getObjectByName("nave-cielo-via-lactea");
   if (cielo instanceof THREE.Mesh) abrirCieloAlPozo(cielo, { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r });
+  // T97 (D125): the second gate, to the nuclear plant, in the wall (s2-compuerta-planta.ts).
+  nave.add(compuertaPlantaNave({ x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r }));
 }
 // The Karakoram's clouds round the island's summit (D8): outside only, inside the mountain is space (nubes.ts). D62, D73,
 // D74: on the clouds, also each floor's cumulus round the summit, the bee's, the structures' (colossal for the big ones)
 // and the runway's roll cloud; no sea of clouds any more (D76).
 const estructuras = L.nubes?.estructuras ?? [];
-// D110 (T88): in the kingdom only the bee's cloud (T94 makes it a sphere); on the island, the Karakoram's round its summit.
-if (ZONA) outside.add(nubesS3(REINO_Z ? [[], [{ x: NUBE_ABEJA.x, y: NUBE_ABEJA.cima, z: NUBE_ABEJA.z, r: NUBE_ABEJA.r, grosor: NUBE_ABEJA.grosor }], []] : undefined, ISLA_Z).mesh);
-else outside.add(nubesS3(NUBES ? [L.hollow.esferas.map((e) => ({ x: e.burbuja.c.x, y: e.suelo, z: e.burbuja.c.z, r: radioCubierta(e.burbuja, e.suelo) })), [{ x: NUBE_ABEJA.x, y: NUBE_ABEJA.cima, z: NUBE_ABEJA.z, r: NUBE_ABEJA.r, grosor: NUBE_ABEJA.grosor }, ...estructuras.filter((e) => !e.rect).map((e) => ({ x: e.x, y: e.y, z: e.z, r: e.r, grosor: e.grosor, colosal: e.colosal }))], estructuras.filter((e) => e.rect).map((e) => ({ rect: e.rect!, y: e.y, grosor: e.grosor }))] : undefined).mesh);
+// D110 (T88): on the island, the Karakoram's round its summit; in the kingdom none (D120, T94: the bee is born in her
+// sphere, s3-bee-pupa.ts, no more in a cloud).
+if (ISLA_Z) outside.add(nubesS3(undefined, true).mesh);
+else if (!ZONA) outside.add(nubesS3(NUBES ? [L.hollow.esferas.map((e) => ({ x: e.burbuja.c.x, y: e.suelo, z: e.burbuja.c.z, r: radioCubierta(e.burbuja, e.suelo) })), [...estructuras.filter((e) => !e.rect).map((e) => ({ x: e.x, y: e.y, z: e.z, r: e.r, grosor: e.grosor, colosal: e.colosal }))], estructuras.filter((e) => e.rect).map((e) => ({ rect: e.rect!, y: e.y, grosor: e.grosor }))] : undefined).mesh);
 const parts = buildProps(L);
 // D110, D118 (T88, T93): only what is in the zone, and none of the helipads, carpets nor the Il-76.
 for (const o of [...parts.root.children]) {
@@ -393,6 +403,8 @@ for (const s of AIR_BIRDS)
     const n = birds.length;
     birds.push({ g: b.group, wings: b.wings, phase: n * 1.7, speed: 9 + (n % 3), r: BIRD_HOME.value.radius * (0.6 + 0.1 * (n % 5)), y: 40 + 12 * n, far: s.id === "WanderingAlbatross" });
   }
+// T90, T92: the molinos-árbol (their tops in the kingdom; the columns, rotors and the fall of water on the island): s3-molinos.ts.
+const molinos = montarMolinos({ zona: ZONA, world: WORLD, parent: outside, k: WORLD_SCALE });
 const turbineStops: StopState[] = parts.turbines.map(() => RUNNING);
 let scanAt = 0;
 
@@ -870,6 +882,8 @@ scene.add(rigs.root);
 const padStage = launchStage(L);
 const launch = new S3Launch(parts, L, stages.get(10), padStage);
 scene.add(launch.root);
+// D116 (T91): the launch pad is the kingdom's.
+if (ISLA_Z) launch.pad?.removeFromParent();
 launch.painter = paintRendezvous;
 // D119 (T95): post 6 in the 2, the spacewalk run in the ship's water (the ISS section and the safety divers).
 const nblAgua = stages.get(6) ? new S2NblAgua(stages.get(6)!) : undefined;
@@ -882,8 +896,9 @@ stage.onCue = (c) => {
 };
 rigs.painter = paintSimScreen;
 // Post 8's simulators flown by hand (Dragon's docking, the LM's landing).
-const lmBlock = L.blocks.find((q) => q.look === "lm-maqueta")!;
-const sims = new S3Simulators(root, scene, stages.get(8)!, { x: (lmBlock.x0 + lmBlock.x1) / 2, y: 0, z: (lmBlock.z0 + lmBlock.z1) / 2 });
+// (T91: the 3 has no simulators' rooms, the cuartel's are the 2's: there only the launch's rendezvous by hand, in her seat.)
+const lmBlock = L.blocks.find((q) => q.look === "lm-maqueta");
+const sims = new S3Simulators(root, scene, (stages.get(8) ?? padStage)!, lmBlock ? { x: (lmBlock.x0 + lmBlock.x1) / 2, y: 0, z: (lmBlock.z0 + lmBlock.z1) / 2 } : { x: 0, y: -9000, z: 0 });
 /** The machine whose simulator she is flying (its sign comes back when she is done). */
 let simAt = "";
 sims.onSay = (t) => say(t, 6);
@@ -926,6 +941,9 @@ const abeja = NIVEL === 2 ? undefined : new S3Abeja(NUBES ? inside : nave, ui, L
 abeja?.wire(openChallenge, say);
 // T66 (D72): her birth's cinematic only when nothing else holds the screen (a challenge, flying by hand, a duel).
 if (abeja) abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
+// D121 (T94): the kingdom's protector, the dragon of drones, flies round it and rests in its hangar (s3-dragon-drones.ts).
+const dragon = REINO_Z ? new DragonDronesVista() : undefined;
+if (dragon) inside.add(dragon.root);
 // T21: the maestros are the posts' encargados; in their task blocks each goes to its post (application/maestros.ts).
 biome.maestros.vida.puestoEn = sitioPuesto;
 // T64 (D68): in the 2, the deep-sea fauna swims in the ship's water (application/fauna-abisal.ts); the maestros play with it.
@@ -1240,6 +1258,14 @@ function startEsclusa(): void {
 }
 /** D124 (T96): the upper gate's id (data/compuertas.ts). */
 const COMPUERTA_ARRIBA = "compuerta-arriba";
+/** T97 (D125): the nuclear plant's gate, and its place in the water in front of it (data/planta-s2.ts). */
+const COMPUERTA_PLANTA_ID = "compuerta-planta";
+/** T97: through the plant's gate: its lock fills, empties on the other side, and the plant's scene opens. */
+function cruzarCompuertaPlanta(): void {
+  fade();
+  say("La esclusa de la compuerta se cierra y se vacía…", 2);
+  void compuertaHost.enter(COMPUERTA_PLANTA_ID);
+}
 /**
  * D124 (T96): the gates' host. Through a gate, its scene (loaded apart) takes the frame; back through the same gate, the
  * submarine comes in through the lock to its mooring.
@@ -1249,7 +1275,13 @@ const compuertaHost = new CompuertaHost({
   renderer,
   camera,
   walker,
-  openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Fondo de la fosa, botón de inicio del mando")),
+  openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Tras la compuerta, botón de inicio del mando")),
+  // T97: the board clock and the machines' challenges (on the ship's sheet) for the scene behind the gate.
+  hora: () => hour(),
+  reto: (q, beat, done) => {
+    const r = procedureReto(q);
+    openChallenge(r.chore, beat, (ok) => done(ok, ok ? `${q.title}: superado. ${applyReward(domenica, r.reward)}` : `${q.title}: sin terminar`));
+  },
   changed: (e) => {
     ui.style.display = e ? "none" : "";
     if (e) {
@@ -1257,8 +1289,15 @@ const compuertaHost = new CompuertaHost({
       caption.classList.add("hidden");
     }
   },
-  back: () => {
+  back: (c) => {
     GamePad.use(root, "santuario-3", padSetup);
+    // T97: back from the nuclear plant, in the water in front of its gate.
+    if (c.destino === "planta-nuclear") {
+      placeAtPoint(PUNTO_COMPUERTA_PLANTA);
+      mode = { kind: "libre" };
+      say("De vuelta en la nave: la esclusa se ha llenado con el agua de la nave");
+      return;
+    }
     if (!fondoS2) return;
     const E = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r };
     const tramos = viajeEsclusa(E, false);
@@ -1986,6 +2025,7 @@ function renderCard(): void {
   }
   else if (m.kind === "cama") acts = `<button class="primary" data-act="dormir">Dormir 8 horas</button>`;
   else if (m.kind === "submarino") acts = `<button class="primary" data-act="submarino">Subir al submarino: la esclusa y el pozo</button>`;
+  else if (m.kind === "compuerta") acts = `<button class="primary" data-act="compuerta">Cruzar la compuerta: la planta nuclear</button>`;
   else if (m.kind === "comedor") acts = `<button class="primary" data-act="comer">Comer</button>`;
   else if (m.kind === "servicio" && m.reto && retoDeServicio(m.reto)) acts = `<button class="primary" data-act="servicio" data-title="${esc(retoDeServicio(m.reto)!.title)}">Empezar el reto</button>`;
   else if (m.post !== undefined && otroSantuario(m.post)) {
@@ -2034,6 +2074,7 @@ card.addEventListener("click", (e) => {
   if (act === "comer" && mode.kind === "libre") return startActo(m, "silla", "sit", 8, "Comiendo", () => say("Comida del día: hecha (dos al día)"));
   if (act === "servicio" && mode.kind === "libre") return startService(m);
   if (act === "submarino" && (mode.kind === "libre" || mode.kind === "ruta")) return startEsclusa();
+  if (act === "compuerta" && (mode.kind === "libre" || mode.kind === "ruta")) return cruzarCompuertaPlanta();
   if (act.startsWith("sim:") && mode.kind === "libre") {
     mode = { kind: "reto", what: "simulador" };
     simAt = m.id;
@@ -2575,6 +2616,7 @@ function frameBirds(dt: number): void {
       turbineStops[i] = scan(turbineStops[i]!, clock, d, BIRD_STOP.value);
     });
   }
+  molinos?.update(dt);
   parts.turbines.forEach((t, i) => {
     if (!turbineStops[i]!.stopped) t.rotor.rotation.z += dt * 2.5;
   });
@@ -2873,6 +2915,7 @@ function frame(now: number): void {
   clase.update(dt, hour(), dia(), body);
   abeja?.update(dt, days, hour(), body, camera);
   emblemaS2?.update(dt, hour(), camera, body);
+  dragon?.update(clock, dt);
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.
   if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
@@ -2887,7 +2930,8 @@ function frame(now: number): void {
   const area = L.areas.find((a) => a.id === body.area)?.label;
   const flying = mode.kind === "vuelo" || (mode.kind === "mano" && !mode.s.onGround);
   const where = `${clockText(hour())} · ${vuelo.flying ? `Volando x${vuelo.gear} · ` : ""}` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islandById.get(isl)!.name} · Ascensor del tronco` : `${islandById.get(isl)!.name}${area && area !== islandById.get(isl)!.name ? ` · ${area}` : ""}`);
-  if (whereEl.textContent !== where) whereEl.textContent = where;
+  const enHangar = dragon && body.area === DRAGON_AREA ? ` · Dragón: ${dragon.fase === "recarga" ? `cargando ${Math.round(100 * dragon.bateria)} %, despega en ${Math.ceil(dragon.quedaS / 60)} min` : dragon.fase === "ronda" ? `de ronda, vuelve en ${Math.ceil(dragon.quedaS / 60)} min` : dragon.fase === "aterriza" ? "aterrizando" : "despegando"}` : "";
+  if (whereEl.textContent !== where + enHangar) whereEl.textContent = where + enHangar;
   if (toastUntil && clock > toastUntil) {
     toast.classList.remove("on");
     toastUntil = 0;
@@ -2943,6 +2987,8 @@ requestAnimationFrame(frame);
 // Test hook for the experience suite (only in dev builds or with `?prueba`) (tools/experiencia/s3-recorrido.mjs) and the QA cases.
 if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   layout: L,
+  // D121 (T94): the dragon of drones (its phase, battery and drones).
+  dragon,
   // D110, D112 (T88): the zone, the fall and the door.
   zona: ZONA,
   get caida() {

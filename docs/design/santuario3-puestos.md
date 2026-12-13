@@ -5,6 +5,8 @@
 > **permiso** para tomar el cohete del 3. El puesto 6 ya no es el vuelo parabólico del Il-76: es la **flotabilidad neutra
 > en el agua de la nave**. En el 3 quedan el traje (13) y el lanzamiento, con el permiso, y el campo del glaciar (11 y 12)
 > mientras siga. Lo de abajo sobre el Il-76, la pista y el glaciar es historia (T93 los quita de la escena del 3).
+> **T91 (2026-12-13)**: las salas del cuartel ya no están en la escena del 3 (del piso especial quedan el gimnasio y la
+> sala de trajes); los recorridos PX-46 y PX-47 juegan el cuartel en el 2 y PX-48 lanza en el 3 con su permiso.
 
 Las fases 4 y 5 de [santuario3-iniciacion.md](santuario3-iniciacion.md) §5.3, con las respuestas de Berón del 2026-11-18 (vuelos con
 dos modos, escala para todas las áreas, el muelle fuera de los 300 m; sin sustituta fuera del turno; salen antes en vez de andar más

@@ -250,6 +250,11 @@ export interface TowerSpec {
    * the NBL's pool hall (docs/design/montana-hueca.md). Sanctuary 1's own towers leave it out.
    */
   readonly square?: number;
+  /**
+   * A side of the trunk (0–3, before `quarter`) that never carries a floor: sanctuary 3's molinos-árbol keep it for the
+   * rotor (T90, D115: «la hélice ocupa una cara»). The floors go on round the other three. Sanctuary 1's leave it out.
+   */
+  readonly freeSide?: number;
 }
 
 const FIRST_Y = 64;

@@ -1,5 +1,6 @@
 import { fact } from "./sources";
 import type { Floor, Solid, Water, WalkWorld } from "../domain/walk";
+import type { Recinto } from "../domain/vuelo-esferas";
 
 /**
  * THE 3 IN TWO SCENES (D110–D112, T88; Berón 2026-12-12: «el reino de las nubes (arriba: los pisos y el nacimiento de la
@@ -132,3 +133,14 @@ export function enLaPuerta(zona: ZonaS3, s: { readonly alturaM?: number; readonl
 /** The fall's time setting (nuestro): real by default, or compressed. */
 export const CAIDA_X = [1, 4, 10] as const;
 export type CaidaX = (typeof CAIDA_X)[number];
+
+/**
+ * Where planned flights may go in a zone (T94, pending from T88): in the kingdom there is no mountain, so its flights
+ * neither feel the island's ground nor climb to the cruise over the summit (570 m): they go straight and round what has
+ * no door (the bee's sphere, D120). The island keeps the plan's (its mountain is there).
+ */
+export const recintoDeZona = (R: Recinto, zona: ZonaS3 | undefined): Recinto => {
+  if (zona !== "reino") return R;
+  const { suelo: _s, crucero: _c, ...resto } = R;
+  return resto;
+};

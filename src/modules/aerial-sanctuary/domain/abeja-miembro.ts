@@ -233,3 +233,36 @@ export function flancoDeNube(nube: { readonly x: number; readonly z: number; rea
   const s = Math.sin(a);
   return { x: nube.x + nube.r * c, y: y - vuelta * paso, z: nube.z + nube.r * s, nx: c, nz: s, superficie: "nube" };
 }
+
+/**
+ * D120 (T94; Berón 2026-12-12: «la abeja nace en una esfera blanquecina transparente»): bee `n` clings head up to the
+ * outside of her sphere (`e`: its middle and radius), her middle `fuera` m out of it, never on the ground (D20). The first
+ * at azimuth `azDeg` (degrees from +x towards +z) on its equator; the next ones beside her, one to each side by turns,
+ * `paso` m apart; a full round, the next round up, then down, `paso` along the sphere, up to 60° from the equator (higher
+ * the sphere is too steep to cling head up); the sphere full, they cling to those before, a `paso` farther out. Her
+ * normal is level (head up). That a bubble of mist holds her: ficción (nuestro).
+ */
+export function flancoDeEsfera(e: { readonly x: number; readonly y: number; readonly z: number; readonly r: number }, azDeg: number, paso: number, n: number, fuera = 0): PosaderoVertical {
+  const R0 = e.r + fuera;
+  const dLat = paso / R0;
+  const lats: number[] = [0];
+  for (let k = 1; k * dLat <= Math.PI / 3 + 1e-9; k++) lats.push(k * dLat, -k * dLat);
+  const porVuelta = (lat: number, R: number) => Math.max(1, Math.floor((2 * Math.PI * R * Math.cos(lat)) / paso));
+  let j = Math.max(0, Math.round(n) - 1);
+  for (let capa = 0; ; capa++) {
+    const R = R0 + capa * paso;
+    for (const lat of lats) {
+      const m = porVuelta(lat, R);
+      if (j >= m) {
+        j -= m;
+        continue;
+      }
+      const k = j === 0 ? 0 : j % 2 === 1 ? (j + 1) / 2 : -j / 2;
+      const a = (azDeg * Math.PI) / 180 + (k * 2 * Math.PI) / m + (lat === 0 ? 0 : Math.PI / m);
+      const c = Math.cos(a);
+      const s = Math.sin(a);
+      const rh = R * Math.cos(lat);
+      return { x: e.x + rh * c, y: e.y + R * Math.sin(lat), z: e.z + rh * s, nx: c, nz: s, superficie: "esfera" };
+    }
+  }
+}

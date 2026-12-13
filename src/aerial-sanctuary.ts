@@ -60,8 +60,9 @@ import { CAMPUS_RETOS } from "@modules/aerial-sanctuary/data/campus";
 import { ENTRADA_S2, RETOS_S2 } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { CENTRO_NUBES, NUBE_ABEJA } from "@modules/aerial-sanctuary/data/pisos-nube";
 import { abrirCieloAlPozo, buildFondoS2 } from "./adapters/three/s2-fondo";
+import { compuertaPlantaNave } from "./adapters/three/s2-compuerta-planta";
 import { S2ConsolaPlanta } from "./s2-consola-planta";
-import { enElPozo, enViaje, viajeEsclusa } from "@modules/aerial-sanctuary/data/planta-s2";
+import { PUNTO_COMPUERTA_PLANTA, enElPozo, enViaje, viajeEsclusa } from "@modules/aerial-sanctuary/data/planta-s2";
 import { along, flightSpeed, route as carpetPath, type Route } from "@modules/sanctuary-one/domain/motion";
 import { applyReward, procedureReto } from "@modules/sanctuary-one/application/challenges";
 import { CrewMember } from "@modules/crew/domain/crew-member";
@@ -290,6 +291,8 @@ if (fondoS2) {
   // D103 (T80): the painted sky open where the shaft comes in (its inside, the lock and the submarine are seen).
   const cielo = nave.getObjectByName("nave-cielo-via-lactea");
   if (cielo instanceof THREE.Mesh) abrirCieloAlPozo(cielo, { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r });
+  // T97 (D125): the second gate, to the nuclear plant, in the wall (s2-compuerta-planta.ts).
+  nave.add(compuertaPlantaNave({ x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r }));
 }
 // The Karakoram's clouds round the island's summit (D8): outside only, inside the mountain is space (nubes.ts). D62, D73,
 // D74: on the clouds, also each floor's cumulus round the summit, the bee's, the structures' (colossal for the big ones)
@@ -1236,6 +1239,14 @@ function startEsclusa(): void {
 }
 /** D124 (T96): the upper gate's id (data/compuertas.ts). */
 const COMPUERTA_ARRIBA = "compuerta-arriba";
+/** T97 (D125): the nuclear plant's gate, and its place in the water in front of it (data/planta-s2.ts). */
+const COMPUERTA_PLANTA_ID = "compuerta-planta";
+/** T97: through the plant's gate: its lock fills, empties on the other side, and the plant's scene opens. */
+function cruzarCompuertaPlanta(): void {
+  fade();
+  say("La esclusa de la compuerta se cierra y se vacía…", 2);
+  void compuertaHost.enter(COMPUERTA_PLANTA_ID);
+}
 /**
  * D124 (T96): the gates' host. Through a gate, its scene (loaded apart) takes the frame; back through the same gate, the
  * submarine comes in through the lock to its mooring.
@@ -1245,7 +1256,13 @@ const compuertaHost = new CompuertaHost({
   renderer,
   camera,
   walker,
-  openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Fondo de la fosa, botón de inicio del mando")),
+  openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Tras la compuerta, botón de inicio del mando")),
+  // T97: the board clock and the machines' challenges (on the ship's sheet) for the scene behind the gate.
+  hora: () => hour(),
+  reto: (q, beat, done) => {
+    const r = procedureReto(q);
+    openChallenge(r.chore, beat, (ok) => done(ok, ok ? `${q.title}: superado. ${applyReward(domenica, r.reward)}` : `${q.title}: sin terminar`));
+  },
   changed: (e) => {
     ui.style.display = e ? "none" : "";
     if (e) {
@@ -1253,8 +1270,15 @@ const compuertaHost = new CompuertaHost({
       caption.classList.add("hidden");
     }
   },
-  back: () => {
+  back: (c) => {
     GamePad.use(root, "santuario-3", padSetup);
+    // T97: back from the nuclear plant, in the water in front of its gate.
+    if (c.destino === "planta-nuclear") {
+      placeAtPoint(PUNTO_COMPUERTA_PLANTA);
+      mode = { kind: "libre" };
+      say("De vuelta en la nave: la esclusa se ha llenado con el agua de la nave");
+      return;
+    }
     if (!fondoS2) return;
     const E = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r };
     const tramos = viajeEsclusa(E, false);
@@ -1982,6 +2006,7 @@ function renderCard(): void {
   }
   else if (m.kind === "cama") acts = `<button class="primary" data-act="dormir">Dormir 8 horas</button>`;
   else if (m.kind === "submarino") acts = `<button class="primary" data-act="submarino">Subir al submarino: la esclusa y el pozo</button>`;
+  else if (m.kind === "compuerta") acts = `<button class="primary" data-act="compuerta">Cruzar la compuerta: la planta nuclear</button>`;
   else if (m.kind === "comedor") acts = `<button class="primary" data-act="comer">Comer</button>`;
   else if (m.kind === "servicio" && m.reto && retoDeServicio(m.reto)) acts = `<button class="primary" data-act="servicio" data-title="${esc(retoDeServicio(m.reto)!.title)}">Empezar el reto</button>`;
   else if (m.post !== undefined && otroSantuario(m.post)) {
@@ -2030,6 +2055,7 @@ card.addEventListener("click", (e) => {
   if (act === "comer" && mode.kind === "libre") return startActo(m, "silla", "sit", 8, "Comiendo", () => say("Comida del día: hecha (dos al día)"));
   if (act === "servicio" && mode.kind === "libre") return startService(m);
   if (act === "submarino" && (mode.kind === "libre" || mode.kind === "ruta")) return startEsclusa();
+  if (act === "compuerta" && (mode.kind === "libre" || mode.kind === "ruta")) return cruzarCompuertaPlanta();
   if (act.startsWith("sim:") && mode.kind === "libre") {
     mode = { kind: "reto", what: "simulador" };
     simAt = m.id;

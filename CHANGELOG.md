@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-13
 
+- **La planta nuclear del 2, real y a escala (T97, D125)**: la segunda compuerta de la nave (pared este, tras 60 m de roca)
+  lleva a su escena: acceso con pórticos de contaminación, la Central (sala de control, pozo del eVinci de 5 MWe, diésel,
+  almacén seco, ventilación HEPA) y la Planta Atómica (TRIGA de 1 MW en su piscina de 7,3 m con Cherenkov, ciclotrón y
+  FDG, péndulo de Foucault de 67 m); 4 retos con botón naranja, Irosene y Lizmibet de turno, Mapa y energía del 2
+  ([planta-nuclear.md](docs/design/planta-nuclear.md)).
 - **El 3 en dos escenas: el reino de las nubes y la isla (T88, T89, T93; D110–D113, D118, D119)**: el reino a ~40 km
   (pisos, abeja, estructuras; cielo negro con el Sol, la curva de la Tierra y el mar de nubes a 12 km con huecos al mar)
   y la isla de Galápagos con la capa de nubes encima, cada una cargada aparte. Saltar del reino es una caída real

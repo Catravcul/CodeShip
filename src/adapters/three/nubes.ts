@@ -111,10 +111,11 @@ export const nubesS1 = (): Nubes => new Nubes(cieloAntartida(), { fogScale: 0.33
  * `sobre` (D62), also the floors' cumulus, the banks round the bases and the sea of clouds' lumps
  * (data/nubes.ts `cieloSobreLasNubes`): the same one draw call.
  */
-export function nubesS3(sobre?: Parameters<typeof cieloSobreLasNubes>): Nubes {
+export function nubesS3(sobre?: Parameters<typeof cieloSobreLasNubes>, karakorum = true): Nubes {
   const C = BIOME_ISLAND.centre.value;
   const m = MOUNTAIN.value;
   const ground = (x: number, z: number) => heightAt(m, x - C.x, z - C.z);
   const peak = { x: C.x + m.peak.x, z: C.z + m.peak.z };
-  return new Nubes([...cieloKarakorum({ ...peak, y: ground(peak.x, peak.z) }, ground), ...(sobre ? cieloSobreLasNubes(...sobre) : [])]);
+  // D110 (T88): the kingdom of the clouds, at ~40 km, has no Karakoram clouds round a summit (the island's).
+  return new Nubes([...(karakorum ? cieloKarakorum({ ...peak, y: ground(peak.x, peak.z) }, ground) : []), ...(sobre ? cieloSobreLasNubes(...sobre) : [])]);
 }

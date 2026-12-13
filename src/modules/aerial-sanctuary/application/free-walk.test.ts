@@ -216,6 +216,15 @@ describe("agua en capas (el globo del santuario 1, Berón 2026-11-22)", () => {
     expect(run(w, b, 3, { forward: 0, right: 0, yaw: 0, pitch: 0, run: false }).y).toBe(0);
     expect(w.fallFrom(at(0, 0.3, 30)).y).toBe(0);
   });
+  it("D112: otra cosa puede llevarse su caída (la caída real fuera del reino del 3): deja de caer y no aterriza", () => {
+    const w = new FreeWalk(() => W, { walk: 1.6, swim: 2.2 });
+    const b = w.fallFrom(at(0, 20, 30));
+    expect(w.falling).toBe(true);
+    w.stopFall();
+    expect(w.falling).toBe(false);
+    expect(w.landing).toBe(false);
+    expect(w.carry(0.1, b)).toEqual({ body: b, busy: false });
+  });
 });
 
 describe("empujando contra un mueble no cae por el suelo", () => {

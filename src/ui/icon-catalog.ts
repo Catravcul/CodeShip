@@ -80,7 +80,7 @@ export const ICON_CATALOG: Readonly<Record<keyof typeof ICON, IconEntry>> = {
     ],
   },
   route: { drawing: "Un camino de puntos a una meta", meaning: "Un viaje o una ruta", usedIn: [{ where: "Santuario 6: navegación", file: "src/main.ts" }] },
-  door: { drawing: "Una escotilla cuadrada con su volante", meaning: "Abrir o cruzar una escotilla", usedIn: [{ where: "Estación: escotilla", file: "src/station-interior.ts" }] },
+  door: { drawing: "Una escotilla cuadrada con su volante", meaning: "Abrir o cruzar una escotilla", usedIn: [{ where: "Estación: escotilla", file: "src/station-interior.ts" }, { where: "Santuario 3: la puerta del mar de nubes («Bajar», «Subir»)", file: "src/aerial-sanctuary.ts" }] },
   locked: { drawing: "La escotilla con un candado", meaning: "Cerrado o bloqueado", usedIn: [{ where: "Estación: escotilla cerrada", file: "src/station-interior.ts" }] },
   food: { drawing: "Un cuenco humeante", meaning: "Comer o cocinar", usedIn: [{ where: "Estación: comida", file: "src/station-interior.ts" }, { where: "Santuario 1: dar de comer a un poderoso para ganar su vínculo", file: "src/s1-poderosos.ts" }] },
   bed: { drawing: "Un saco de dormir", meaning: "Dormir", usedIn: [{ where: "Estación: dormir", file: "src/station-interior.ts" }] },

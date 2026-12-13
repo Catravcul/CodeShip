@@ -3,7 +3,7 @@ import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import { isRecord } from "@core/snapshot";
 import { cannotResume, savedGames, startSession } from "./adapters/storage/saved-games";
 import { AERIAL_LEVEL, MARINO_LEVEL, aerialOpens } from "@modules/saves/domain/aerial-state";
-import { fijarNivelEscena } from "./nivel-escena";
+import { ZONA_KEY, fijarNivelEscena, fijarZonaEscena, type LlegadaEscena, type ZonaEscena } from "./nivel-escena";
 import { TERRESTRE_LEVEL, terrestreOpens } from "@modules/saves/domain/terrestre-state";
 import { showLoading } from "./ui/loading-screen";
 import { StartScreen } from "./ui/start-screen";
@@ -61,6 +61,38 @@ function goOn(): boolean {
   return true;
 }
 
+/**
+ * Through the door of the sea of clouds (D112, T88): the 3's page saved the game and left the zone to load here before
+ * reloading; the other zone of the 3 starts from it at once, with no start screen.
+ */
+function goThroughClouds(): boolean {
+  let raw: string | null = null;
+  try {
+    raw = sessionStorage.getItem(ZONA_KEY);
+    sessionStorage.removeItem(ZONA_KEY);
+  } catch {
+    return false;
+  }
+  if (!raw) return false;
+  let p: { slot?: string; zona?: ZonaEscena; como?: LlegadaEscena; punto?: string };
+  try {
+    p = JSON.parse(raw) as typeof p;
+  } catch {
+    return false;
+  }
+  if (p.zona !== "reino" && p.zona !== "isla") return false;
+  const slot = p.slot ? book.list().slots.find((s) => s.id === p.slot) : undefined;
+  if (slot && !cannotResume(slot)) {
+    restoreSettings(slot);
+    startSession({ slotId: slot.id, resume: slot });
+  } else startSession({ slotId: p.slot ?? book.newSlot(), resume: undefined });
+  fijarZonaEscena(p.zona, { como: p.como ?? "mapa", ...(p.punto ? { punto: p.punto } : {}) });
+  performance.mark("codeship-inicio-elegido");
+  showLoading("aereo");
+  void import("./aerial-sanctuary");
+  return true;
+}
+
 const start = new StartScreen(
   document.body,
   LEVELS,
@@ -90,7 +122,7 @@ const start = new StartScreen(
 );
 // La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).
 if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");
-else if (!goOn()) start.open();
+else if (!goOn() && !goThroughClouds()) start.open();
 performance.mark("codeship-inicio");
 // Test hook, only in dev builds or with `?prueba` (tools/experiencia/inicio.mjs reads the map's view).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipInicio: StartScreen }).codeshipInicio = start;

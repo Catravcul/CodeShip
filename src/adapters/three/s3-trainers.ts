@@ -232,10 +232,10 @@ export class TrainerCrowd {
    * Each trainer jointed near the camera, merged far (T17: some twenty draw calls each → one); and only those in the
    * place drawn (`shown`: inside the hall or out on the islands), never one behind the mountain's walls.
    */
-  lod(cam: THREE.Vector3, shown: (x: number, z: number) => boolean): void {
+  lod(cam: THREE.Vector3, shown: (x: number, z: number, y: number) => boolean): void {
     for (const { f, rig } of this.far) {
       rig.getWorldPosition(farAt);
-      rig.visible = shown(farAt.x, farAt.z);
+      rig.visible = shown(farAt.x, farAt.z, farAt.y);
       if (rig.visible) f.update(cam, farAt);
     }
     // T85: las más cercanas de las que vuelan toman su forma (las demás, su figura de siempre).

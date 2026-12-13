@@ -3,6 +3,8 @@
 Berón (D8): «nubes en los santuarios 1 y 3.» Nubes reales para el clima de cada uno, baratas de dibujar en el móvil.
 Dentro de la pirámide del 3 no hay nubes (es el espacio, D2): solo fuera de la montaña. **Desde D62 (2026-12-11) el 3 está
 sobre las nubes**, desde D73 alrededor de la cumbre, con el mar de agua (abajo); la nave, sin nubes, pasa al santuario 2 (D61).
+**Desde D110–D113 (T88, T89, 2026-12-13) el 3 son dos escenas**: en el reino (~40 km) los pisos ya no van sobre nubes y
+abajo está el mar de nubes; en la isla, las del Karakórum y la capa de nubes encima (ver el final).
 
 ## Qué nubes y por qué (todas **reales**, con su fuente en `modules/nubes/data/nubes.ts`)
 
@@ -110,3 +112,19 @@ no el canto de un plato. Lo mismo las nubes redondas de las estructuras del anil
 más (los bultos son instancias; la cima, ~120 triángulos por piso). Pruebas: `nubes.test.ts` (D105), inventario §4b.
 
 ![Antes (el disco, un anillo alrededor del piso) y después: la cima y el borde de nube (iPhone 13)](../screenshots/t84-pisos-nube-sin-anillos.png)
+
+## D110–D113 (T88, T89, 2026-12-13): el mar de nubes del reino y la capa sobre la isla
+
+Berón (2026-12-12): «el reino se recrea a ~40 km… abajo solo el mar de nubes (~12 km) y, entre sus huecos, el mar y los
+continentes»; «El mar de nubes es la puerta»; «Los pisos dejan las nubes».
+
+| Qué | Dónde | Cómo | Fuente / etiqueta |
+|---|---|---|---|
+| **Mar de nubes** visto desde el reino | Cima a 12 km sobre el mar, 28 km bajo los pisos; un 22 % de huecos | Una sola pasada a pantalla completa detrás de todo (`adapters/three/reino-cielo.ts` `CieloReino`): cada píxel busca su rayo contra la esfera de la Tierra (6 371 km) y la del mar de nubes; la nube es ruido de valor (fbm, celdas de ~22 km y detalle de ~4 km), blanca al sol con un borde suave en los huecos; por los huecos, el mar y alguna costa; la bruma azul crece con la distancia y una franja azul marca la curva del horizonte; el cielo, negro, con el Sol. Sin geometría (a 700 km del horizonte una esfera de triángulos se combaría) | Las cimas de las capas profundas y los yunques llegan a la tropopausa, 12–16 km en el trópico (OMM, «Cumulonimbus», «Cirrostratus»): **real** el orden; la capa plana y su dibujo, **nuestro** |
+| **Capa de nubes sobre la isla** | Base a 1 200 m y cima a 1 333 m de la escena (10,8 y 12 km a la escala 1:9 de la montaña), 14 km de lado alrededor de la cumbre | Dos planos (`capaNubesIsla`): la base gris vista desde abajo y la cima blanca, con huecos redondos al cielo (una textura de lienzo repetida como máscara); su base es el techo del vuelo: al llegar, la pregunta de la puerta | **nuestro** (la escala, la de la montaña) |
+| **Nubes de los pisos** (cúmulos, cimas) | Retiradas del reino (D113): los pisos, en su madera | `aerial-sanctuary.ts` no dibuja `buildCimasNube` ni los cúmulos de los pisos en ninguna zona; el reino solo dibuja la nube de la abeja (`nubesS3(…, karakorum=false)`), la isla solo las del Karakórum | — |
+
+Pruebas: `aerial-sanctuary/data/reino-nubes.test.ts`, inventario §14. Captura:
+
+![Cayendo del reino al mar de nubes: la curva de la Tierra, el cielo negro y los huecos al mar (iPhone 13)](../screenshots/s3t88-caida-mar-de-nubes.png)
+

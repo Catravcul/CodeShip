@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-13
 
+- **El 3 en dos escenas: el reino de las nubes y la isla (T88, T89, T93; D110–D113, D118, D119)**: el reino a ~40 km
+  (pisos, abeja, estructuras; cielo negro con el Sol, la curva de la Tierra y el mar de nubes a 12 km con huecos al mar)
+  y la isla de Galápagos con la capa de nubes encima, cada una cargada aparte. Saltar del reino es una caída real
+  (~2 min, altura, km/h y Mach en la barra; ajuste ×4/×10) que acaba en «¿Bajar a la isla?»; en la isla, subir volando
+  hasta la capa pregunta «¿Subir al reino de las nubes?». Los pisos dejan sus nubes y vuelven a su madera; fuera
+  helicóptero, helipuertos, alfombras, la pista y el Il-76 ([santuario3-estructura.md](docs/design/santuario3-estructura.md) §14).
 - **El Cuartel de entrenamiento en el santuario 2** (T95, D119): los puestos 1–10 se hacen en el piso especial de la nave,
   que en el 2 se llama «Cuartel de entrenamiento»; el puesto 6 es ahora la flotabilidad neutra en el agua de la nave (la
   grúa de la NBL la baja junto a un tramo de la ISS, con dos buzos de seguridad; 7 h de agua por hora de paseo, NASA) y

@@ -30,6 +30,8 @@ import { encargadosDelDia, entrenadorasDelDia } from "../application/rotacion";
 import { CLASE, profesoresDelDia } from "../application/clase-elementales";
 import { CATEGORIA_ENCARGADO, ENCARGADOS, encargadosDePuesto } from "./encargados";
 import { DUELOS_INSECTOS } from "./duelos-insectos";
+import { CAPA_ISLA, LLEGADA, REINO, RETIRADO_S3, areaRetirada, mundoDeZona, zonaDeArea } from "./reino-nubes";
+import { caidaEntera } from "../domain/caida-libre";
 import { POSTS } from "../application/initiation";
 import { INSECTOS_A_SUPERAR } from "@modules/saves/domain/aerial-state";
 import { FORMA_ABEJA, HECHIZOS_ABEJA, JORNADA_ABEJA, NIVEL_ABEJA } from "../domain/abeja-miembro";
@@ -506,5 +508,29 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(Math.abs(bed!.y - cima.y)).toBeLessThan(0.1);
     expect(L.machines.find((m) => m.id === "residencia-sueno")?.reto).toBe("sueno");
     expect(plan.entradas.some((s) => s.area === "ciencias:cima" && s.kind === "cima")).toBe(true);
+  });
+
+  it("§14 D110–D113, D118, D119 (T88, T89, T93): el 3 en dos escenas, el reino de las nubes (40 km: pisos, abeja, estructuras; los pisos en su madera) y la isla (montaña, despegue, glaciar); el mar de nubes es la puerta; sin helipuertos, alfombras, pista ni Il-76", () => {
+    // Berón 2026-12-12: «el reino de las nubes (arriba: los pisos y el nacimiento de la abeja) y la isla bajo las nubes… Dos escenas».
+    const N = buildLayout(1.5, "nubes");
+    const suelo = (x: number, z: number) => N.world.grounds?.map((g) => g.heightAt(x, z)).find((y) => y !== undefined);
+    const zona = new Map(N.areas.map((a) => [a.id, zonaDeArea(a, suelo)]));
+    for (const id of ["ciencias:cima", "astronautas:piso-especial", "entrenamiento:pupa", "lanzadera:casquete", "plataforma:cubierta"]) expect(zona.get(id), id).toBe("reino");
+    for (const id of ["entrenamiento:despegue", "bioma:estacion", "glaciar:campamento"]) expect(zona.get(id), id).toBe("isla");
+    expect(REINO.alturaM.value).toBe(40000);
+    expect(REINO.marNubesM.value).toBe(12000);
+    expect(CAPA_ISLA.base).toBeGreaterThan(520 + 600);
+    expect(N.graph.points.some((q) => q.id === LLEGADA.reino) && N.graph.points.some((q) => q.id === LLEGADA.isla)).toBe(true);
+    // D112: from 40 to 12 km, ~2 min of real fall (domain/caida-libre.ts).
+    expect(caidaEntera(40000, 12000).segundos).toBeGreaterThan(100);
+    expect(caidaEntera(40000, 12000).segundos).toBeLessThan(170);
+    // In the kingdom, the void under it; on the island, the sea and the mountain.
+    const reino = mundoDeZona(N.world, "reino", (a) => zona.get(a), suelo);
+    expect(reino.floors.some((f) => f.area === "reino:vacio")).toBe(true);
+    expect(reino.grounds).toBeUndefined();
+    // D118, D119 (T93): no helipad, carpet dock, runway nor Il-76 in the 3 (post 6 stays as data, inert: T95 takes it to the 2).
+    for (const id of ["glaciar:pista", "entrenamiento:helipuerto", "glaciar:helipuerto", "muelle:muelle"]) expect(areaRetirada(id), id).toBe(true);
+    expect(RETIRADO_S3.props).toEqual(expect.arrayContaining(["il76", "helideck", "carpet-pad", "nav-machine"]));
+    expect(RETIRADO_S3.inertes).toContain("glaciar-avion");
   });
 });

@@ -3,6 +3,15 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-13
+
+- **El Cuartel de entrenamiento en el santuario 2** (T95, D119): los puestos 1–10 se hacen en el piso especial de la nave,
+  que en el 2 se llama «Cuartel de entrenamiento»; el puesto 6 es ahora la flotabilidad neutra en el agua de la nave (la
+  grúa de la NBL la baja junto a un tramo de la ISS, con dos buzos de seguridad; 7 h de agua por hora de paseo, NASA) y
+  al acabar los diez se concede el permiso del cohete del 3, guardado en la partida; sin él, el traje y la torre del 3
+  dicen que primero hay que completar el entrenamiento en el 2
+  ([santuario3-puestos.md](docs/design/santuario3-puestos.md)).
+
 ## 2026-12-11
 
 - **«Ir» al puesto 6 sube a la nube de la pista**: el punto del Il-76MDK se quedaba en el hielo, bajo la nube en

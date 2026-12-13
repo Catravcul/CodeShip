@@ -273,7 +273,9 @@ export async function s3Iniciacion(j) {
   await j.tap(".island-nav .mw-gear", "Volver a las islas");
   await j.tap('.island-nav .mw-pick[data-pick="entrenamiento"]', "Isla de entrenamiento en la lista");
   await j.tap('.island-nav .mw-go[data-fly="entrenamiento"]', "Volar a la isla de entrenamiento");
-  const h0 = await until(j, (s) => s.mode === "mano", 60000);
+  // She first walks from the machine to the pad: on a slow runner that took over a minute (CI 2026-12-13), so wait while
+  // she is still on her way (untilArrived), not a fixed time.
+  const h0 = await j.untilArrived(() => s3(p), (s) => s.mode === "mano", 60000);
   const pad = await p.evaluate(() => [...document.querySelectorAll(".s3-hand-pad button")].map((b) => b.getAttribute("aria-label")));
   j.check("«Manual»: los mandos del helicóptero en el pad: cíclico, colectivo y pedales", h0.mode === "mano" && ["Cíclico adelante", "Colectivo arriba: subir", "Pedal izquierdo: morro a la izquierda"].every((l) => pad.includes(l)), pad.join(", "));
   const tapPad = (label, n = 1) => (async () => {

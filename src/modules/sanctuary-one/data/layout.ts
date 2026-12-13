@@ -289,13 +289,22 @@ export interface BareTree {
   readonly foot: { readonly x: number; readonly z: number; readonly landing: Rect };
 }
 
+/** How many levels a tree's floors take: two a level, or, with a side kept free (TowerSpec.freeSide), one on its levels. */
+export function levelsOf(t: Pick<TowerSpec, "floors" | "freeSide">): number {
+  if (t.freeSide === undefined) return Math.max(1, Math.ceil(t.floors.length / FLOORS_PER_LEVEL));
+  let n = 0;
+  let l = 0;
+  while (n < t.floors.length) n += (++l % 2 === 1 ? [0, 2] : [1, 3]).filter((s) => s !== t.freeSide).length;
+  return Math.max(1, l);
+}
+
 function buildTower(b: Built, t: TowerSpec, k: number, trunkTo?: (x: number, z: number) => number, placer?: FloorPlacer): void {
   const WH = TRUNK_HALF;
   const OH = WH + TREE.wall.value;
   const gap = TREE.levelGap.value;
   const FS = towerSquare(t) * k;
   const door = TREE.door.value;
-  const levels = Math.max(1, Math.ceil(t.floors.length / FLOORS_PER_LEVEL));
+  const levels = levelsOf(t);
   const levelY = (l: number) => t.firstY + (l - 1) * gap;
   const tipY = (l: number) => levelY(l) + TREE.tipRise.value;
   const rootHeight = levelY(levels) + TREE.tipRise.value + TREE.ringH.value + 7;
@@ -382,6 +391,7 @@ function buildTower(b: Built, t: TowerSpec, k: number, trunkTo?: (x: number, z: 
     const floorSides = l % 2 === 1 ? [0, 2] : [1, 3];
     const branchSides = l % 2 === 1 ? [1, 3] : [0, 2];
     for (const s of floorSides) {
+      if (s === t.freeSide) continue;
       const f = t.floors[fi++];
       if (!f) continue;
       const area = `${t.id}:piso-${fi}`;
@@ -466,7 +476,7 @@ function buildTower(b: Built, t: TowerSpec, k: number, trunkTo?: (x: number, z: 
         }
       }
     }
-    for (const s of placer?.noBranches ? [] : branchSides) {
+    for (const s of placer?.noBranches ? [] : branchSides.filter((q) => q !== t.freeSide)) {
       const th = ORCHARD_BRANCH.halfWidth;
       const thH = ORCHARD_BRANCH.halfHeight;
       const mx = TREE.mouthX.value;

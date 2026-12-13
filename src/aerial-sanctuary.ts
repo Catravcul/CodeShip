@@ -29,6 +29,7 @@ import { areaDe, diaDelReloj, encargadoDelDia, encargadosDelDia, entrenadoraDelD
 import { sitioEnArea, sitioEnComedor } from "@modules/aerial-sanctuary/application/sitio-aula";
 import { claseSobreElMar } from "@modules/aerial-sanctuary/application/clase-elementales";
 import { S3Clase } from "./s3-clase";
+import { montarMolinos } from "./s3-molinos";
 import { dueloDe } from "@modules/aerial-sanctuary/data/duelos-insectos";
 import { DueloAmistoso, type Accion } from "@modules/duelo-amistoso/domain/duelo";
 import type { EfectoDuelo } from "@modules/magia/domain/efectos";
@@ -395,6 +396,8 @@ for (const s of AIR_BIRDS)
     const n = birds.length;
     birds.push({ g: b.group, wings: b.wings, phase: n * 1.7, speed: 9 + (n % 3), r: BIRD_HOME.value.radius * (0.6 + 0.1 * (n % 5)), y: 40 + 12 * n, far: s.id === "WanderingAlbatross" });
   }
+// T90, T92: the molinos-árbol (their tops in the kingdom; the columns, rotors and the fall of water on the island): s3-molinos.ts.
+const molinos = montarMolinos({ zona: ZONA, world: WORLD, parent: outside, k: WORLD_SCALE });
 const turbineStops: StopState[] = parts.turbines.map(() => RUNNING);
 let scanAt = 0;
 
@@ -2597,6 +2600,7 @@ function frameBirds(dt: number): void {
       turbineStops[i] = scan(turbineStops[i]!, clock, d, BIRD_STOP.value);
     });
   }
+  molinos?.update(dt);
   parts.turbines.forEach((t, i) => {
     if (!turbineStops[i]!.stopped) t.rotor.rotation.z += dt * 2.5;
   });

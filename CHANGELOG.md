@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-13
 
+- **Los molinos-árbol y la hidráulica del 3 (T90, T92; D115, D117)**: dos edificios-árbol del 1 colosales (la
+  demanda de ~1 MW + 1 de reserva) sustituyen a los E-33, con la hélice del Dongfang de 26 MW (310 m) en una cara, a la
+  altura de la corriente en chorro (26 MW con el aire de 10 km, ISA); desde la isla, columnas que suben a las nubes con
+  su hélice; en el reino, su parte alta con 3 pisos. El agua cae desde las nubes a una torre con su vaso y una casa de
+  máquinas con dos Pelton (el salto de Bieudron). [molinos-arbol.md](docs/design/molinos-arbol.md).
 - **La planta nuclear del 2, real y a escala (T97, D125)**: la segunda compuerta de la nave (pared este, tras 60 m de roca)
   lleva a su escena: acceso con pórticos de contaminación, la Central (sala de control, pozo del eVinci de 5 MWe, diésel,
   almacén seco, ventilación HEPA) y la Planta Atómica (TRIGA de 1 MW en su piscina de 7,3 m con Cherenkov, ciclotrón y

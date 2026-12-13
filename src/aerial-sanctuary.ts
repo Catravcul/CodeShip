@@ -236,7 +236,7 @@ if (NUBES) for (const n of ["losas", "anillos", "armazon", "cima-losa"]) for (le
 // The colossal trees, cedars of Lebanon up to near the roof, their roots in the clear lake (s3-giant-trees.ts).
 const giantTrees = buildGiantTrees(L.hollow.trees);
 nave.add(giantTrees);
-// D43 (T50): Sagittarius A* in the middle and the solar system of glass spheres with their statues round it (s3-centro-galactico.ts).
+// D43 (T50), D126 (T98): Sagittarius A* (see-through) at the lower pole and the solar system's bubbles, each on its orbit (s3-centro-galactico.ts).
 const centro = new CentroGalactico();
 nave.add(centro.root);
 // D65 (T65): the 2 is dug under the sea floor: its plant's ISS racks and the rock round its entrance's shaft (s2-fondo.ts).

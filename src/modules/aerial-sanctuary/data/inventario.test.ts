@@ -42,8 +42,7 @@ import { CENSUS_BOARD } from "./campus-fixtures";
 import { STORY_ROUTE } from "@modules/story/data/ruta";
 import { FLY_GEARS, VUELO } from "../domain/vuelo-libre";
 import { CULTURES, MURAL_FRAME, MURAL_PLANETS, MURAL_SCENES, OLYMPIANS, SUN_STORIES } from "./muros-nave";
-import { AGUJERO_NEGRO, CUERPOS, SOL, alcanceSistema, miradorDe, orbitaAlrededorDelSol, sistemaSolarEn } from "./centro-galactico";
-import { muralEnEstatuas } from "./estatuas";
+import { AGUJERO_NEGRO, AGUJERO_NEGRO_VELO, CUERPOS, ESCALA, MOVIMIENTO, NACIMIENTO_EMBLEMA_S2, SOL, alcanceSistema, miradorDe, orbitaAlrededorDelSol, sistemaSolarEn } from "./centro-galactico";
 import { ESFERA } from "./esfera";
 import { CONSTELLATIONS } from "./constelaciones";
 import { DOME, GALAXY_ON_SKY, SGR_A, SKY, domePoint, domePointAbajo, galaxyDome, milkyWay } from "./cielo-nave";
@@ -96,7 +95,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
   });
 
-  it("§3 La nave: otra escena, una esfera (D36) llena de agua transparente de polo a polo (D23, D60) con burbujas de aire traspasables en cada piso y en cada cuerpo del sistema solar (D59, D60), sin isla (D18); toda ella es el espacio: en el centro el Sol, quieto (D78) y pequeño (D108), y a su alrededor, hasta casi la pared, los planetas al triple en sus burbujas, cada una con su mural recreado en estatuas piso por piso como está pintado (D77: jeroglíficos, olímpicos, el rollo de Qingming…; las historias de Jesús en el Sol), los rocosos giran y orbitan con los periodos reales comprimidos; los pisos del santuario repartidos entre el Sol y los gigantes quietos, detrás de sus estatuas (D79, D108); Sagitario A* en el polo de abajo, opuesto a la Vía Láctea (D78); arriba, de fondo, la Vía Láctea con las constelaciones", () => {
+  it("§3 La nave: otra escena, una esfera (D36) llena de agua transparente de polo a polo (D23, D60) con burbujas de aire traspasables en cada piso y en cada cuerpo del sistema solar (D59, D60), sin isla (D18); toda ella es el espacio: en el centro el Sol (D78), pequeño (D108), y a su alrededor los planetas en sus burbujas, cada uno en su órbita, todo el sistema encogido por un solo factor y quieto, sin estatuas ni terrazas (D126); los pisos del santuario repartidos entre el Sol y los gigantes, uno sobre otro (D79, D108, D126); Sagitario A* en el polo de abajo, opuesto a la Vía Láctea (D78), transparente, con el sitio limpio donde nacerá el emblema del 2 (D126, D130); arriba, de fondo, la Vía Láctea con las constelaciones", () => {
     // D36 «¿puedes cambiar el rombo a una esfera?»: as high and as deep as the rhombus' points (1025 m), round the lake's middle.
     expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
     expect(NAVE.apexY).toBe(NAVE.r);
@@ -106,8 +105,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(ceilingAt(HOLLOW.x + 600, HOLLOW.z + 300)).toBeCloseTo(Math.sqrt(NAVE.r ** 2 - 600 ** 2 - 300 ** 2), 6);
     // D23 «agua transparente», D60 «vas a llenar la nave de agua»: the whole sphere, with a bubble of air per floor.
     expect(L.world.waters.find((w) => w.id === "lago-montana")).toMatchObject({ yTop: NAVE.apexY, yBottom: NAVE.nadirY, ball: { r: NAVE.r - 0.5 } });
-    // D95 (T76): the floors in the Sun breathe its air; only the special floor's bubble is the floors' own.
-    expect(L.world.waters.find((w) => w.id === "lago-montana")!.air).toHaveLength(L.hollow.esferas.filter((e) => e.def.terraza === undefined).length);
+    // D95 (T76), D108: the floors in the solar system's spheres breathe their air (none has a bubble of its own).
+    expect(L.world.waters.find((w) => w.id === "lago-montana")!.air).toHaveLength(L.hollow.esferas.filter((e) => e.def.esfera === undefined).length);
     // D18 «quita la isla»: no island nor grass; D34 (T43) «no recuerdo haber pedido que den clases en una tarima de la
     // isla»: no deck either: under the comb, only the lake (§11).
     expect(area("entrenamiento:isla")).toBeUndefined();
@@ -132,31 +131,35 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(CUERPOS.map((c) => c.id)).toEqual(["sol", ...MURAL_PLANETS.map((p) => p.id)]);
     expect(sistemaSolarEn(123)[0]!.centro).toEqual(ESFERA.centre);
     expect(CUERPOS.filter((c) => c.diaDias < 0).map((c) => c.id)).toEqual(["venus", "urano"]);
-    // D78: the spheres much bigger (T58: the Sun's 21,9 m, Jupiter's 42,5 m); D108 (T83): the Sun ¼ of T68's (85 m) and
-    // the planets three times, the giants bigger than the Sun; the solar system nearly touching the wall.
-    expect(SOL.radio).toBe(85);
-    expect(CUERPOS.find((c) => c.id === "jupiter")!.radio).toBeGreaterThan(200);
+    // D78: the spheres much bigger (T58: the Sun's 21,9 m, Jupiter's 42,5 m); D108 (T83): the Sun ¼ of T68's and the
+    // planets three times; D126 (T98): all of it shrunk by one factor (orbits and radii), each planet on its orbit, the
+    // whole system inside the ship with room to spare; still (one turn for all: MOVIMIENTO, 0).
+    expect(SOL.radio).toBeCloseTo(85 * ESCALA.factor, 9);
+    expect(ESCALA.factor).toBeLessThan(1);
     expect(CUERPOS.filter((c) => c.radio > SOL.radio).map((c) => c.id)).toEqual(["jupiter", "saturno", "urano", "neptuno"]);
-    expect(alcanceSistema()).toBeGreaterThan(ESFERA.r - 50);
-    // D77: each sphere holds its mural as statues on terraces, band by band, where the painting has each figure (its test:
-    // data/estatuas.test.ts and adapters/three/s3-murales-lienzo.test.ts), seen whole from its front viewpoint.
-    for (const c of CUERPOS) {
-      expect(c.mural.r, c.id).toBeGreaterThan(12);
-      expect(muralEnEstatuas(c.id).pisos.flatMap((p) => p.estatuas).length, c.id).toBeGreaterThan(5);
-      expect(miradorDe(c.id, 0).d, c.id).toBeGreaterThan(c.radio);
-    }
-    // D79, D108: every floor in a sphere of the solar system (the Sun and the four giants, which stand still), none in
-    // its own sphere, nor almost all in the Sun.
-    expect(L.hollow.esferas.every((e) => e.def.terraza !== undefined && e.def.esfera !== undefined)).toBe(true);
+    expect(alcanceSistema()).toBeLessThan(ESFERA.r - ESCALA.margenPared);
+    for (const c of CUERPOS.slice(1)) expect(c.orbita!.a + c.radio, c.id).toBeLessThan(ESFERA.r - ESCALA.margenPared);
+    expect(MOVIMIENTO.vueltaHoras).toBe(0);
+    expect(sistemaSolarEn(3600)).toEqual(sistemaSolarEn(0));
+    // D126: no statues nor terraces (the bubbles stay), each seen whole from its front viewpoint; the black hole see-through
+    // with the birthplace of the 2's emblem clean inside it (D130).
+    expect(L.world.floors.some((f) => f.area.includes(":terraza-"))).toBe(false);
+    for (const c of CUERPOS) expect(miradorDe(c.id, 0).d, c.id).toBeGreaterThan(c.radio);
+    expect(AGUJERO_NEGRO_VELO.opacidad).toBeLessThanOrEqual(0.3);
+    expect(NACIMIENTO_EMBLEMA_S2.radio).toBeLessThan(AGUJERO_NEGRO.sombra);
+    // D79, D108, D126: every floor in a sphere of the solar system (the Sun and the four giants), none in its own
+    // sphere, nor almost all in one; none lost (the 17 floors, the 3 big ones, the crown, the special floor, the plant).
+    expect(L.hollow.esferas.every((e) => e.def.esfera !== undefined)).toBe(true);
+    expect(L.hollow.esferas.length).toBe(21);
     expect(new Set(L.hollow.esferas.map((e) => e.def.esfera))).toEqual(new Set(["sol", "jupiter", "saturno", "urano", "neptuno"]));
-    expect(L.hollow.esferas.filter((e) => e.def.esfera === "sol").length).toBe(1);
+    expect(L.hollow.esferas.filter((e) => e.def.esfera === "sol").length).toBe(3);
     expect(SUN_STORIES.map((s) => s.id)).toEqual(["betesda", "samaritano", "zaqueo", "adultera", "sembrador"]);
     // D31: one neutral stone (the murals' frame); D15: the planets to scale (Mercury small by Jupiter), the Sun out of
     // the rule; D17: their orbits as threads; the real constellations round Sagittarius A*'s place on the map.
     expect(MURAL_FRAME.hex).toMatch(/^#[0-9a-f]{6}$/);
     const r = (id: string) => CUERPOS.find((c) => c.id === id)!.radio;
     expect(r("mercurio") / r("jupiter")).toBeLessThan(0.25);
-    expect(CUERPOS.find((c) => c.id === "saturno")!.mural.sx).toBeGreaterThan(1);
+    expect(CUERPOS.find((c) => c.id === "saturno")!.sx).toBeGreaterThan(1);
     expect(SUN_STORIES[0]!.title).toMatch(/Cristo/);
     expect(orbitaAlrededorDelSol(CUERPOS[1]!, 8)).toHaveLength(8);
     expect(CONSTELLATIONS.map((c) => c.id)).toEqual(expect.arrayContaining(["sagitario", "escorpio", "ofiuco"]));

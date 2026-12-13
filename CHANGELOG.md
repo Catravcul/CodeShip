@@ -3,6 +3,14 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-13
+
+- **La esfera del 2, limpia (T98, D126)**: fuera las estatuas y sus terrazas (quedan las burbujas); todo el sistema solar
+  encogido por un solo factor (0,73), cada planeta sobre su órbita en la eclíptica y dentro de la nave con 150 m de
+  margen; los 21 pisos, uno sobre otro en su propio cristal, en el Sol, Júpiter, Saturno, Urano y Neptuno; todo quieto
+  (un solo giro para todo, a 0 hasta que el andar acompañe a las esferas); Sagitario A\* es un velo oscuro transparente
+  con el sitio limpio donde nacerá el cangrejo herradura ([montana-hueca.md](docs/design/montana-hueca.md)).
+
 ## 2026-12-11
 
 - **«Ir» al puesto 6 sube a la nube de la pista**: el punto del Il-76MDK se quedaba en el hielo, bajo la nube en

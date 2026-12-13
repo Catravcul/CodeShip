@@ -11,6 +11,12 @@
 > 2 da el permiso y el 3 sigue siendo la unión con el 6. Sin más transporte que el cohete (todos vuelan). La abeja nace en
 > una **esfera blanquecina transparente**. El protector del 3 es el **dragón de drones**, que vuela alrededor del reino.
 > Tareas T88–T94.
+>
+> **Hecho (T88, T89, T93, 2026-12-13)**: dos zonas con el mismo código (`src/nivel-escena.ts` `zonaEscena`, como el
+> nivel; `aerial-sanctuary/data/reino-nubes.ts`): el **reino** (los pisos, la abeja y las estructuras que estaban en
+> nubes; sin montaña ni mar, cielo negro, Sol, curva de la Tierra y el mar de nubes 28 km más abajo con huecos al mar:
+> `adapters/three/reino-cielo.ts`) y la **isla** (la montaña, el despegue, el glaciar y la capa de nubes encima). La
+> puerta, la caída real y lo retirado: §14. Los pisos, con su madera otra vez (§4b). Ver §Mapa.
 
 > Berón, 2026-11-28: «lee bien este mensaje y utilízalo para detallar en docs la estructura de sanctuary3 así evitamos
 > que se pierdan features cuando se hagan cambios como acaba de pasar».
@@ -37,7 +43,23 @@ Etiquetas: **real** (con fuente), **licencia**, **ficción**, **nuestro**. Las p
 > la pista) **sobre nubes**, colosales las grandes; la isla con **aspecto de isla de Galápagos**; el mar, **de agua**
 > otra vez (§1, §4b, §11).
 
-## Mapa (desde D62)
+## Mapa (desde D110, T88: dos escenas)
+
+```
+El 3, dos zonas (el mismo aerial-sanctuary.ts con un parámetro de zona; cada una se carga aparte, con su pantalla de carga)
+├─ Reino de las nubes (~40 km; nuevo juego: empieza aquí, en el rellano de la cima de Ciencias)
+│  ├─ Los 20 pisos en su corona (los 18 del santuario 1, la cima de Ciencias, el piso especial) sobre su suelo de
+│  │  madera (losas, anillos y la losa de la cima del 1; su rellano alrededor, en tablas: D113, T89), sin nubes
+│  ├─ La nube de la abeja (T94 la hará esfera) y lo que estaba en nubes: casquetes de la lanzadera y del parque, los dos
+│  │  controles y la plataforma de tripulación, sobre sus cubiertas (sin muelle de alfombras ni pista: D118, D119)
+│  └─ Vacío alrededor; cielo negro con el Sol; abajo, la curva de la Tierra y el mar de nubes (cima a 12 km) con huecos
+│     por los que se ve el mar. Saltar o volar bajo el borde = la caída real (~2 min) → «¿Bajar a la isla?»
+└─ La isla (al nivel del mar): la Isla de las alturas con aspecto de Galápagos, su flora y fauna, la cabaña, el
+   «Despegue a las nubes», el glaciar pequeño con su campamento; arriba, la capa de nubes (base a 1 200 m: 10,8 km a
+   la escala 1:9 de la montaña) con huecos al cielo. Subir volando hasta ella → «¿Subir al reino de las nubes?»
+```
+
+### Antes de D110: una sola escena (D62–D76)
 
 ```
 El 3, una sola escena (las nubes alrededor de la cumbre, D73–D76)
@@ -209,6 +231,12 @@ Desde D61 (T61, 2026-12-11) la nave es el **santuario 2** (`src/nivel-escena.ts`
 - Reglas E1–E17: [edificios-y-pisos.md](edificios-y-pisos.md). Prueba: inventario §4, `montana.test.ts` («cada piso
   flota en su esfera…», «los árboles colosales nacen de la pared…»), `caidas.test.ts`.
 
+> **D113 (T89, 2026-12-13): en el reino los pisos dejan sus nubes.** Ni cúmulo bajo cada piso ni cima de nube: los
+> pisos conservan las losas, los anillos y la losa de la cima del santuario 1 (`buildS1Scene`, sin copiar; solo se
+> quita el armazón, cuyos postes iban a un tronco que aquí no hay) y la cima de nube que se andaba alrededor pasa a ser
+> su **rellano de madera** (las mismas tablas del 1: `s1-models.ts` `woodDeck`). Las estructuras vuelven a dibujar su
+> cubierta. Sin límite de caída en el reino: del borde se salta al vacío (§14). Captura `s3t89-reino-pisos-madera.png`.
+
 ## §5 Pisos y salas
 
 | Piso | Dónde | Prueba |
@@ -238,6 +266,10 @@ Detalle de las salas: [santuario3-detalle.md](santuario3-detalle.md) (PX-49), [s
   nubes de los pisos y entran por su rellano; si toca el mar de nubes, «Volar» se lanza solo ([nubes.md](nubes.md)).
 - Prueba: inventario §6, `montana.test.ts` («sin alfombras…», «cada vuelo… sale y entra por las puertas…»),
   `vuelo-esferas.test.ts`, `ruta-volando.test.ts`. Captura: `s3t51-entrando-volando.png`.
+
+- **D118 (T93, 2026-12-13): sin ningún transporte salvo el cohete** en las dos zonas: ni alfombras, ni el muelle aéreo,
+  ni el helicóptero S-92 ni sus helipuertos y máquinas de navegación (`data/reino-nubes.ts` `RETIRADO_S3`). Todos
+  vuelan: ella con «Volar» o el «Ir», las integrantes y los maestros solos.
 
 ## §7 La abeja: nace en su nube, en el centro de los pisos del 3
 
@@ -357,6 +389,9 @@ las aves suben en las térmicas, planean y se posan con las alas plegadas. Los �
 
 | Qué | Cuándo y cita | Prueba de que no vuelve |
 |---|---|---|
+| **El helicóptero S-92, los helipuertos** (del campus, de la lanzadera, de la plataforma y del glaciar) **y las máquinas de navegación**, **las alfombras y el muelle aéreo**, y **la pista de hielo azul con el Il-76MDK** (su nube en rodillo): sus datos siguen en el plano (las pruebas de los puestos y el entrenamiento del 2, T95); el 3 no los dibuja ni los anda; el puesto 6 (el Il-76) queda **inerte** en el 3 | 2026-12-12 (D118) «fuera cualquier alfombra o transporte que no sea el cohete, porque todos sus miembros vuelan»; (D119) «la pista y el Il-76 se van con él» | inventario §14; `reino-nubes.test.ts` |
+| **Las nubes bajo los pisos** (los cúmulos y sus cimas que se andaban) y las de las estructuras, en el reino | 2026-12-12 (D113) «vuelven a su suelo de madera y sus anillos de madera… de momento dejarán de ir sobre nubes» | inventario §14; captura `s3t89-reino-pisos-madera.png` |
+| **El 3 en una sola escena** (los pisos alrededor de la cumbre de la isla) | 2026-12-12 (D110) «No es posible volar de una a otra porque la distancia es colosal. Dos escenas» | inventario §14 |
 | **El relieve de los murales** (T58, `s3-murales-relieve.ts`), **el Sol que orbitaba el agujero negro** con su camino, `SOL_GALACTICO`, `ZONA_SISTEMA_SOLAR`, `TECHO_SISTEMA_M`, y **el anillo de pisos** alrededor del centro (`BANDA_PISOS`): los murales vuelven a ser estatuas, por terrazas fieles al mural; el Sol, quieto en el centro; el agujero negro, al polo de abajo; los pisos, dentro del Sol (§3) | 2026-12-11 (D77) murales como estatuas por pisos; (D78) «agujero negro opuesto» a la Vía Láctea y el sistema solar en el centro; (D79) los pisos dentro de las esferas | inventario §3; `centro-galactico.test.ts`, `estatuas.test.ts`, `montana.test.ts` |
 | **El mar de nubes y los bancos de nube** (T62: el plano del mar dibujado como la cima de un mar de estratocúmulos, sus lomas y los bancos alrededor de cada base; «Volar» que se lanzaba solo al tocarlo): el mar vuelve a ser agua | 2026-12-11 07:29 (D76) «el agua que rodeaba la isla se convirtió en nubes y eso no está contemplado, debe volver a ser agua» | `nubes/data/nubes.test.ts` (sin estratocúmulos en el 3), inventario §4b |
 | **Los edificios-árbol de la lanzadera y del parque** (sus troncos de agua, ascensores, ramas, puntas, techos y la corona sobre el techo) y **sus pisos vacíos** (fábrica de cohetes, garajes, taller de paneles, pisos libres); **las losas** de los pisos del santuario 1 sobre sus nubes; **los pretiles** de los casquetes y del muelle, el casco y las columnas de la plataforma y la mareal (en el 3) | 2026-12-11 07:29 (D74) «los edificio-árbol se supone que se desmontan, y sus pisos que no estén vacíos pasan a nubes; las nubes ya ofrecen un suelo adecuado de modo que los pisos no requieren suelo» | `pisos-nube.test.ts` (D74), inventario §4b |
@@ -409,7 +444,7 @@ las aves suben en las térmicas, planean y se posan con las alas plegadas. Los �
 |---|---|---|
 | Entrenadoras | **Integrantes iguales a los insectos** (D1, 2026-12-08: «todos los integrantes saben hacer todo… no son ayudantes, son iguales»): dirigen cada puesto con su insecto, **rotan cada día** entre las de su base y **enseñan los elementales** sobre el mar cuando les toca (§10); 16 con su oficio y turnos; entre sitios de vuelo **vuelan solas y muy rápido** (marcha x6, 48 m/s, con la animación de vuelo `CubeFigure.fly`), por las puertas de las esferas (D42, D43: sin alfombras) | [santuario3-puestos.md](santuario3-puestos.md); `adapters/three/s3-trainers.ts`; inventario §12; PX-46, PX-47 |
 | Retos de la iniciación (13 puestos + lanzamiento) | Cada reto trazado como compuesto químico real; Vista HUD / Vista panel y la cámara encuadra | `retos-trazos.test.ts`, inventario §12; PX-46–48 |
-| Helicóptero S-92 y vuelos entre islas | Aterrizaje a mano en el helipuerto | [aterrizaje.md](aterrizaje.md); PX-46 |
+| ~~Helicóptero S-92 y vuelos entre islas~~ | **Retirado del 3 (D118, T93)**: sin helicóptero, helipuertos ni máquinas de navegación; el aterrizaje a mano (puesto «Manual») se va con el entrenamiento al 2 (D119, T95) | §11, §14; [aterrizaje.md](aterrizaje.md) |
 | Lanzamiento y paso al santuario 6 | Falcon 9 / Dragon, cita con la Starship en órbita | [santuario3-lanzamiento.md](santuario3-lanzamiento.md); PX-48 |
 | **Historia: del 3 directo al 6** (ficción) | En modo historia Doménica pasa del santuario 3 directo al 6 (el 3 es la puerta del 6: su lanzamiento lleva allí), despidiéndose de los amigos que siguen a otros santuarios: Kushal sigue al 4 (`story/data/ruta.ts` `STORY_ROUTE`) | Berón ronda 5 «Domenica en modo historia pasará directo de sanctuary3 a sanctuary6… Kushal que seguirá a sanctuary4» | inventario §12 |
 | Interfaz | Mandos de la Switch (los botones mantenidos, en naranja), Tareas («+»), **Mapa** («−», antes «Áreas») con filtros, chip **«Personajes»** (las entrenadoras donde están; «Ir» va a ella) y alcance isla → edificio → piso (sin ventana de alfombras dentro desde D42), etiqueta de la etapa de la pupa o de la larva, tablones del censo | [santuario3-escena.md](santuario3-escena.md); PX-45, PX-51 |
@@ -435,3 +470,16 @@ portal). Al fusionarlas, añadir aquí sus elementos y sus comprobaciones.
 ![Los cedros sin hojas (D32): muchas ramas y se ve a través](../screenshots/s3t43-cedro-sin-hojas.png) ![El centro despejado desde la entrada (D34)](../screenshots/s3t43-centro-despejado.png)
 
 ![Antes: columna con ramas pequeñas](../screenshots/s3t7-antes-movil.png) ![La estación del pie sobre una raíz](../screenshots/s3t7-raiz-movil.png) ![La copa: brazos, ramas colgantes y racimos rosas](../screenshots/s3t7-copa-movil.png) ![El Árbol de los Campos](../screenshots/s3t7-glicinia-campos-movil.png)
+
+## §14 Dos escenas y la puerta del mar de nubes (D110–D112, T88, 2026-12-13)
+
+| Elemento | Detalle | Prueba / recorrido |
+|---|---|---|
+| **Zona** (como el nivel) | `src/nivel-escena.ts` (`zonaEscena`, `ZONA_KEY`); `aerial-sanctuary.ts` `ZONA`: la de la puerta, `?zona=reino\|isla`, la guardada (`AerialState.zona`), la de su sitio guardado, o el reino (partida nueva). Cada zona dibuja y anda solo lo suyo (`mundoDeZona`, `zonaDeArea`: alto en el cielo y lejos del suelo de la montaña = reino) | `reino-nubes.test.ts`, inventario §14 |
+| **El reino a ~40 km** (real: Eustace 41 422 m, Baumgartner 38 969 m) | Sin montaña, mar, pájaros ni nubes del Karakórum; cielo negro con el Sol; la Tierra real (radio 6 371 km) con su curva, la franja azul del aire en el horizonte y el mar de nubes con cima a **12 km** y un 22 % de huecos por los que se ve el mar y alguna costa (trazado por píxel, `reino-cielo.ts`); el aire de 1 atm alrededor de los pisos es la membrana mágica (ficción) | captura `s3t88-caida-mar-de-nubes.png` |
+| **La caída real** (D112) | Bajo el borde del reino (30 m bajo su piso más bajo; andando o saltando del borde, sin límite de caída, o volando hacia abajo) acaba la membrana y empieza la caída con física real: la atmósfera estándar de 1976 y la gravedad con la altura (`domain/caida-libre.ts`): **de 40 a 12 km, 128 s**, máximo 1 362 km/h (Mach 1,26, como Baumgartner: 1 357,6 km/h). La barra muestra altura, km/h, Mach y segundos. Ajuste «Caída del reino»: tiempo real (por defecto), ×4 o ×10 (nuestro) | `caida-libre.test.ts` |
+| **La pregunta** | A 800 m sobre la cima del mar de nubes se para (ficción) y pregunta «¿Bajar a la isla?» en la esquina: **Y naranja «Bajar»** → carga la isla y llega bajo las nubes planeando hasta el Despegue; **A «Volver al reino»** → de vuelta al último suelo del reino. En la isla, volar hasta la base de la capa (techo de vuelo a 1 200 m) pregunta «¿Subir al reino de las nubes?»: Y «Subir» → carga el reino y sube desde debajo hasta la cima de Ciencias; bajando (X), se queda. Sin modal (reglas §1.2) | `reino-nubes.test.ts` |
+| **Cambio de zona** | Guarda la partida con su llegada en la otra zona y recarga la página (`boot.ts` `goThroughClouds`, como el paso al 6), con la pantalla de carga | en vivo (Playwright, 2026-12-13) |
+| **Mapa** | Dos entradas, «Reino de las nubes (40 km)» y «La isla (bajo las nubes)», y el filtro «Zona»; el «Ir» a algo de la otra zona carga esa zona (por la puerta; nuestro) | en vivo |
+| **Lo que falta** (nuestro, pendiente) | Las integrantes en sus horas libres sobre el mar y la clase de elementales (16–18 h) se calculan en las dos zonas: en el reino no se ven las que están en la isla y al revés, pero no se van de una a otra por la puerta. Los vuelos planeados del reino aún suben a la cota de la cumbre (570 m) al cruzar, aunque allí no hay montaña | — |
+

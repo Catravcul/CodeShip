@@ -20,6 +20,10 @@ describe("the aerial sanctuary's saved state (level 3)", () => {
     expect(checkAerialState({ ...ok, posts: "1" })).toBe("puestos ilegibles");
     expect(checkAerialState({ ...ok, member: { satiety: 0.4, loneliness: 0.2, fitness: 0.6 } })).toBeUndefined();
     expect(checkAerialState({ ...ok, member: "x" })).toBe("necesidades ilegibles");
+    // D110 (T88): the zone of the 3 (the kingdom or the island); an old game without it is read by her place.
+    expect(checkAerialState({ ...ok, zona: "reino" })).toBeUndefined();
+    expect(checkAerialState({ ...ok, zona: "isla" })).toBeUndefined();
+    expect(checkAerialState({ ...ok, zona: "luna" })).toBe("zona ilegible");
     // The bee's cell and the giant bees born of it (as sanctuary 1's octopuses).
     expect(checkAerialState({ ...ok, abejaK: 0.4, abejas: [{ n: 1, nacido: 2.5, lecciones: ["abe-balbuceo"] }] })).toBeUndefined();
     // D34 (T44): sin lecciones; una partida de antes, con ellas, se sigue leyendo.

@@ -112,6 +112,12 @@ export class FreeWalk {
   get falling(): boolean {
     return !!this.fall;
   }
+  /** Something else carries her fall from here (sanctuary 3's real fall out of the kingdom, D112): the walk's ends. */
+  stopFall(): void {
+    this.fall = undefined;
+    this.jumpT = -1;
+    this.landT = -1;
+  }
   /** Absorbing a landing now (after a fall). */
   get landing(): boolean {
     return this.landT >= 0;

@@ -15,3 +15,26 @@ export function fijarNivelEscena(n: NivelEscena): void {
 
 /** The level the aerial scene plays: 2 (the ship) or 3 (the islands). */
 export const nivelEscena = (): NivelEscena => nivel;
+
+/**
+ * WHICH ZONE OF THE 3 (D110, T88; Berón 2026-12-12: «el reino de las nubes… y la isla bajo las nubes… Dos escenas»): the
+ * same scene loads the kingdom of the clouds (~40 km: the floors, the bee) or the island (at sea level), like the level.
+ * Passing the door (the sea of clouds) saves the game and loads the page again into the other zone (boot.ts reads
+ * `ZONA_KEY`), arriving as it was passed: falling from above, flying up from below, or from the Mapa.
+ */
+export type ZonaEscena = "reino" | "isla";
+export type LlegadaEscena = "cayendo" | "subiendo" | "mapa";
+export const ZONA_KEY = "codeship.zona-s3";
+
+let zona: ZonaEscena | undefined;
+let llegada: { como: LlegadaEscena; punto?: string } | undefined;
+
+/** boot.ts: the zone to load (and how she arrives), before `import("./aerial-sanctuary")`. */
+export function fijarZonaEscena(z: ZonaEscena, l?: { como: LlegadaEscena; punto?: string }): void {
+  zona = z;
+  llegada = l;
+}
+/** The zone fixed by the door, if any (else the saved game's, or her place's, or the kingdom: aerial-sanctuary.ts). */
+export const zonaEscena = (): ZonaEscena | undefined => zona;
+/** How she arrives through the door, if she came by it. */
+export const llegadaEscena = (): { como: LlegadaEscena; punto?: string } | undefined => llegada;

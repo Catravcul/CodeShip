@@ -507,6 +507,8 @@ export function buildProps(L: S3Layout): SceneParts {
     o.position.set(p.x, p.y, p.z);
     if (p.rot) o.rotation.y = p.rot;
     if (p.plan && !trueSize.has(p.kind)) o.scale.set(p.plan, 1, p.plan);
+    // Its kind, for a scene that leaves some out (D118, T93: the 3 without helipads, carpets nor the Il-76).
+    o.userData.prop = p.kind;
     root.add(o);
     return o;
   };

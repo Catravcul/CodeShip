@@ -109,6 +109,18 @@ const woodMat = (c: number, o: Partial<THREE.MeshStandardMaterialParameters> = {
 };
 
 /**
+ * D113 (T89): a wooden deck of sanctuary 1's floors (its plank texture and slab colour, the same as `losas`) for floors
+ * drawn elsewhere: the 3's floors' landings round their slabs in the kingdom of the clouds. One mesh.
+ */
+export function woodDeck(rects: readonly { readonly x0: number; readonly x1: number; readonly z0: number; readonly z1: number; readonly y: number }[], name = "suelo-madera"): THREE.Mesh {
+  const geos = rects.map((r) => woodUV(box(r.x0, r.x1, r.y - 0.6, r.y - 0.01, r.z0, r.z1)));
+  const m = new THREE.Mesh(geos.length ? mergeGeometries(geos) : new THREE.BufferGeometry(), woodMat(0x9a6a40));
+  for (const g of geos) g.dispose();
+  m.name = name;
+  return m;
+}
+
+/**
  * A model's geometry at its true size, standing on y = 0, its front towards −z, with vertex colours (each part of a
  * composite its own; `plain` paints it all white, for a recoloured copy whose material carries the colour).
  */

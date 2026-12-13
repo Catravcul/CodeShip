@@ -40,7 +40,7 @@ const POSTS: Readonly<Record<number, string>> = {
   3: "Natación",
   4: "Hipoxia",
   5: "Centrífuga",
-  6: "Ingravidez",
+  6: "Buceo",
   7: "Inmersión",
   8: "Simulador",
   9: "Robótica",
@@ -100,6 +100,8 @@ const BY_TEXT: readonly Rule[] = [
   [/hipobaric|hipoxia/, "Hipoxia"],
   [/centrifuga/, "Centrífuga"],
   [/parabolic|ingravidez/, "Ingravidez"],
+  // D119 (T95): post 6 of the 2, neutral buoyancy in the ship's water (before the pool's, which is post 7).
+  [/agua de la nave/, "Buceo"],
   [/flotabilidad|\bnbl\b/, "Inmersión"],
   [/robotica|brazo|canadarm|cygnus/, "Robótica"],
   [/simulador|acople|alunizaje/, "Simulador"],

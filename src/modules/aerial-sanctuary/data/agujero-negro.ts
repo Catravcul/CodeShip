@@ -24,7 +24,24 @@ export const AGUJERO_NEGRO_TALLA = {
  * WHERE IT IS (D78, T68; Berón 2026-12-11: «puedes mover el agujero negro al extremo opuesto a la vía láctea y que el
  * sistema solar vaya en el centro»): at the sphere's lower pole, opposite the Milky Way painted overhead (T59), its
  * middle `bajoCentro` m under the hall's middle (its reach 30 m short of the wall of 1025 m: centro-galactico.test.ts).
- * The bee is no longer born of it (D64, T65): nothing needs it in the middle.
+ * The bee is no longer born of it (D64, T65); the 2's emblem is (D130: `NACIMIENTO_EMBLEMA_S2`).
  */
 export const AGUJERO_NEGRO_POLO = { bajoCentro: 832, source: "nuestro (D78)", label: "ficcion" } as const;
 
+
+/**
+ * SEEN THROUGH (D126, T98; Berón 2026-12-12: «el agujero negro, transparente, con poca oscuridad, para ver claras las
+ * fases del animal emblema del 2»). Its shadow is no longer an opaque black ball but a dark veil: a ball of `color` at
+ * `opacidad` (adapters/three/s3-centro-galactico.ts `sombra`), that darkens little what is inside it and lets it be seen
+ * clearly from every side; its photon ring and its disc as before (outside the shadow). FICCIÓN marcada (nuestro): the
+ * real shadow lets no light out.
+ */
+export const AGUJERO_NEGRO_VELO = { color: 0x0a0c16, opacidad: 0.22, source: "nuestro (D126, T98)", label: "ficcion" } as const;
+
+/**
+ * THE BIRTHPLACE OF THE 2'S EMBLEM (D126, D130; T98 leaves it clean, T101 builds it): the horseshoe crab (*Limulus
+ * polyphemus*) is born inside the black hole and grows through its real phases there. The place: a ball of `radio` m
+ * round the black hole's middle (data/centro-galactico.ts `AGUJERO_NEGRO.centro`) with nothing in it (no sphere, no
+ * floor, no disc: the disc starts 1,15 shadows out), seen through the veil. Checked in centro-galactico.test.ts.
+ */
+export const NACIMIENTO_EMBLEMA_S2 = { radio: 80, source: "nuestro (D126, D130; T98)", label: "ficcion" } as const;

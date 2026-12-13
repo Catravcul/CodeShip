@@ -11,6 +11,33 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   (~2 min, altura, km/h y Mach en la barra; ajuste ×4/×10) que acaba en «¿Bajar a la isla?»; en la isla, subir volando
   hasta la capa pregunta «¿Subir al reino de las nubes?». Los pisos dejan sus nubes y vuelven a su madera; fuera
   helicóptero, helipuertos, alfombras, la pista y el Il-76 ([santuario3-estructura.md](docs/design/santuario3-estructura.md) §14).
+- **El Cuartel de entrenamiento en el santuario 2** (T95, D119): los puestos 1–10 se hacen en el piso especial de la nave,
+  que en el 2 se llama «Cuartel de entrenamiento»; el puesto 6 es ahora la flotabilidad neutra en el agua de la nave (la
+  grúa de la NBL la baja junto a un tramo de la ISS, con dos buzos de seguridad; 7 h de agua por hora de paseo, NASA) y
+  al acabar los diez se concede el permiso del cohete del 3, guardado en la partida; sin él, el traje y la torre del 3
+  dicen que primero hay que completar el entrenamiento en el 2
+  ([santuario3-puestos.md](docs/design/santuario3-puestos.md)).
+- **La nave del 2, bajo la fosa de las Sandwich del Sur, y su compuerta de arriba (T96, D123, D124)**: la nave está bajo
+  la Factorian Deep (7 434 m, ~744 bar, −0,05 °C; el plan decía 8 265 m, que es la Meteor Deep, en el Atlántico). La
+  esclusa pasa a la punta de arriba de la esfera, sin pozo: el submarino, ahora el DSV Limiting Factor, la cruza y la
+  escena cambia al fondo de la fosa (cargada aparte), a oscuras: los conos de sus focos, el plancton que se enciende, las
+  chimeneas con su brillo rojo débil, un volcán con lava al rojo y la fauna hadal de esa fosa (holoturias Elpidia,
+  anfípodos Hirondellea y Eurythenes, el pez caracol) con su cadena; «Volver» junto a la compuerta. El mecanismo
+  «compuerta → otra escena» (`src/compuerta-host.ts`) queda listo para la planta nuclear (T97)
+  ([santuario2.md](docs/design/santuario2.md)).
+- **La esfera del 2, limpia (T98, D126)**: fuera las estatuas y sus terrazas (quedan las burbujas); todo el sistema solar
+  encogido por un solo factor (0,73), cada planeta sobre su órbita en la eclíptica y dentro de la nave con 150 m de
+  margen; los 21 pisos, uno sobre otro en su propio cristal, en el Sol, Júpiter, Saturno, Urano y Neptuno; todo quieto
+  (un solo giro para todo, a 0 hasta que el andar acompañe a las esferas); Sagitario A\* es un velo oscuro transparente
+  con el sitio limpio donde nacerá el cangrejo herradura ([montana-hueca.md](docs/design/montana-hueca.md)).
+- **El cerdo, con sus fases reales (T100, D127)**: el repaso de su gestación muestra ahora cada fase real con su día y
+  su tamaño real ×776: el cigoto (0,15 mm → 12 cm) con sus dos pronúcleos, 2, 4 y 8 células, la mórula, el blastocisto
+  hueco, la eclosión, el alargamiento del día 11 (de bola de 1 cm a hilo de 15 cm en 2–3 h) y el hilo de un metro
+  plegado en la bolsa (776 m), el disco embrionario, el embrión en C con somitas, corazón que late, arcos, yemas y ojos,
+  el feto y, al nacer, **un lechón recién nacido** (cabeza grande, hocico corto, ojos grandes y abiertos, patas largas y
+  finas, orejas pequeñas, cola sin rizo, cordón umbilical) que al crecer toma las proporciones del adulto. Fuentes: UNSW
+  Pig Development, Penn State, Evans y Sack 1973, Ross et al. 2003, van der Weijden et al. 2021
+  ([cerdo-gigante.md](docs/design/cerdo-gigante.md)).
 
 ## 2026-12-11
 

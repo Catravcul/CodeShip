@@ -7,8 +7,8 @@ export interface Punto {
   readonly y: number;
   readonly z: number;
 }
-/** How far from the subject (its size × 4, between 3 m and 400 m), how high (a third of that) and how fast it turns (rad/s). */
-export const ORBITA = { veces: 4, minM: 3, maxM: 400, alto: 0.33, giro: 0.22 } as const;
+/** How far from the subject (its size × 4, between 0,2 m —D127: the pig's zygote, 12 cm— and 400 m), how high (a third of that) and how fast it turns (rad/s). */
+export const ORBITA = { veces: 4, minM: 0.2, maxM: 400, alto: 0.33, giro: 0.22 } as const;
 
 export function distanciaCine(radioM: number): number {
   return Math.min(ORBITA.maxM, Math.max(ORBITA.minM, radioM * ORBITA.veces));

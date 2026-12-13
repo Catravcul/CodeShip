@@ -24,13 +24,13 @@ import { LADO, dato, real, supuesto, type Hueso, type Morfologia, type Rol, type
 const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;
 const LADOS = [-1, 1] as const;
 /** Una boca que se abre hacia abajo (rol «mandibula»). */
-const BOCA = R([0, 0, 0], [0.7, 0, 0]);
+export const BOCA = R([0, 0, 0], [0.7, 0, 0]);
 /** Dos piezas que se abren de lado (rol «mandibula-insecto»: los trofos, las quelíceras, las mandíbulas). */
 const PINZA = R([0, -0.5, 0], [0, 0.5, 0]);
 const ALETA = R([0, -0.5, -0.6], [0, 0.5, 0.6]);
-const CABEZA = R([-0.4, -0.4, -0.3], [0.4, 0.4, 0.3]);
-const blando = (add: Add): Add => (h) => add({ blando: true, ...h });
-const pieza = (id: string, padre: string, rol: Rol, lado: -1 | 0 | 1, en: V3, centro: V3, tam: V3, color: string, mas: Partial<Hueso> = {}): Hueso => ({ id, padre, rol, lado, en, reposo: [0, 0, 0], centro, tam, color, ...mas });
+export const CABEZA = R([-0.4, -0.4, -0.3], [0.4, 0.4, 0.3]);
+export const blando = (add: Add): Add => (h) => add({ blando: true, ...h });
+export const pieza = (id: string, padre: string, rol: Rol, lado: -1 | 0 | 1, en: V3, centro: V3, tam: V3, color: string, mas: Partial<Hueso> = {}): Hueso => ({ id, padre, rol, lado, en, reposo: [0, 0, 0], centro, tam, color, ...mas });
 
 interface Ficha {
   readonly id: string;
@@ -47,7 +47,7 @@ interface Ficha {
   readonly come: Morfologia["movimiento"]["come"];
   readonly medidas: Morfologia["medidas"];
 }
-const ficha = (f: Ficha): Morfologia => ({
+export const ficha = (f: Ficha): Morfologia => ({
   id: f.id,
   nombre: f.maestro ? `${f.nombre} (maestro del santuario 2)` : f.nombre,
   latin: f.latin,
@@ -60,14 +60,14 @@ const ficha = (f: Ficha): Morfologia => ({
   movimiento: { gestos: f.gestos, pasoHz: dato(f.pasoHz, supuesto("nuestro: el ritmo para verse, despacio como en las profundidades")), marcha: f.marcha, come: f.come },
   medidas: f.medidas,
 });
-const NADA = ["nadar", "comer", "alerta", "calma"] as const;
-const ANDA = ["andar", "nadar", "comer", "alerta", "calma"] as const;
+export const NADA = ["nadar", "comer", "alerta", "calma"] as const;
+export const ANDA = ["andar", "nadar", "comer", "alerta", "calma"] as const;
 
 /**
  * Un pez: el tronco de `n` segmentos con su cabeza delante y la boca abajo (que se abre), dos ojos, las pectorales, la
  * dorsal y la caudal. Medidas en L. Devuelve los segmentos (para lo propio de cada uno).
  */
-function pez(add: Add, o: { n: number; tronco: number; ancho: number; alto: number; cabeza: V3; ojo: number; boca: number; cola: V3; color?: string }): string[] {
+export function pez(add: Add, o: { n: number; tronco: number; ancho: number; alto: number; cabeza: V3; ojo: number; boca: number; cola: V3; color?: string }): string[] {
   const c = o.color ?? "piel";
   const segs = tronco(add, o.n, o.tronco, (u) => o.ancho * (1 - 0.7 * u), (u) => o.alto * (1 - 0.6 * u), c, [0, 0.3, 0.5 - o.cabeza[2]]);
   add(pieza("cabeza", segs[0]!, "cabeza", 0, [0, 0, 0], [0, 0, o.cabeza[2] / 2], o.cabeza, c, { rango: CABEZA }));
@@ -85,7 +85,7 @@ function pez(add: Add, o: { n: number; tronco: number; ancho: number; alto: numb
  * Un crustáceo o un quelicerado: el caparazón (tres segmentos), el abdomen (`abdomen` segmentos) y su abanico de la
  * cola; las patas (`patas` pares, de tres tramos), las antenas y las piezas de la boca (que se abren de lado).
  */
-function crustaceo(add: Add, o: { ancho: number; alto: number; abdomen: number; patas: number; pata: number; antena: number; colorCap?: string }): string[] {
+export function crustaceo(add: Add, o: { ancho: number; alto: number; abdomen: number; patas: number; pata: number; antena: number; colorCap?: string }): string[] {
   const c = o.colorCap ?? "caparazon";
   const n = 3 + o.abdomen;
   const segs = tronco(add, n, 0.9, (u) => (u < 3 / n ? o.ancho : o.ancho * (0.8 - 0.4 * (u - 3 / n))), (u) => (u < 3 / n ? o.alto : o.alto * 0.7), c, [0, 0.22, 0.5]);

@@ -234,7 +234,71 @@ Antes (el rombo, T35–T42):
 
 Antes (T35): ![La mitad de abajo a través del agua: Sagitario A* en la punta](../screenshots/s3t35-sagitario-abajo.png)
 
+## La esfera limpia (D126; T98, 2026-12-13)
+
+> «Fuera las estatuas y sus terrazas (se quedan las esferas); los planetas, más pequeños, para que todos entren en su
+> órbita (hoy algunos colosales se salen); el movimiento: o se quita, o todos (también el Sol) se mueven tan despacio que
+> no estorbe; el agujero negro, transparente, con poca oscuridad» (D126, plan-2026-12-12). Manda sobre T83, T76 y T68
+> (abajo) donde difieran.
+
+![D126 (T98): desde el sur, el Sol en el centro con sus pisos, cada planeta en su órbita, Saturno con el piso especial y, abajo, Sagitario A*](../screenshots/s2t98-vista-sur.png)
+![D126 (T98): Sagitario A*, un velo oscuro que deja ver lo de dentro: allí nacerá el emblema del 2](../screenshots/s2t98-agujero.png)
+
+- **Sin estatuas ni terrazas.** Cada esfera del sistema solar es solo su burbuja de aire (`pielBurbuja`) y su nombre;
+  debajo del nombre, los edificios cuyos pisos guarda («Saturno · piso especial · Ciencias»). Fuera `s3-estatuas.ts` (las
+  estatuas y los suelos de cristal de lado a lado) y, del andar, las tiras `<esfera>:terraza-<n>`. `data/estatuas.ts` y
+  los lienzos de los murales quedan como datos (sus pruebas siguen), sin dibujarse en la nave.
+- **Cada planeta en su órbita, todo con un factor** (`ESCALA.factor` en `data/centro-galactico.ts`, **0,73**, nuestro):
+  el sistema de T83 (radios y distancias: los rocosos en fila, los gigantes a 560–858 m) encogido por igual, y los
+  gigantes bajados a la eclíptica. Cada planeta está sobre su hilo (un círculo a nivel); el más lejano (Neptuno, 626 m
+  + 88 m) llega a ~715 m del centro, con más de `margenPared` (150 m) hasta la pared. Prueba: `centro-galactico.test.ts`
+  («cada planeta en su órbita…», para cada planeta y para cada punto de su órbita). Por qué 0,73 y no menos: Saturno
+  guarda el piso especial (339 × 117 m, su cristal ~188 m alrededor): su burbuja necesita ~196 m. En fila no caben (las
+  burbujas suman ~1 340 m de ancho): los gigantes pisan las vueltas de los rocosos, cada uno en un sitio (`SITIO`: los
+  rocosos en los cuatro ejes, los gigantes entre ellos) y ninguno toca a otro.
+
+| Esfera | Radio | Órbita | Pisos (de abajo arriba; nivel = su suelo sobre el centro de la esfera) |
+| --- | --- | --- | --- |
+| Sol | 62 m | centro | la planta de autosustento (−32), Servicios 4 (−10) y 5 (+14) |
+| Mercurio, Venus, Tierra, Marte | 28, 44, 45, 33 m | 96, 174, 269, 352 m | ninguno (el cristal de un piso mide ~51 m de radio) |
+| Júpiter | 147 m | 409 m | Servicios 1–3 (−70, −46, −22), Producción 1 y 2 lado a lado (+2), Producción 3 (+26) |
+| Saturno | 197 m (con anillos) | 504 m | el piso especial (−15), la cima de Ciencias (+9), Ciencias 1 y 2 lado a lado (+33) |
+| Urano | 90 m | 569 m | Entrenamiento 1–4 (−48, −24, 0, +24); libre un quinto nivel (+48) |
+| Neptuno | 88 m | 626 m | Campos 1–4 (−48, −24, 0, +24) |
+
+- **Los pisos, uno sobre otro** (`data/pisos-esfera.ts`, `ESFERAS_PISO`, `PLANTA_EN_EL_SOL`): ninguno se pierde (21: 17
+  estándar, los 3 grandes de Servicios, la cima, el especial y la planta; `inventario.test.ts`). Al quitar las terrazas,
+  cada piso vuelve a tener su propio suelo de cristal (`cubierta`, ~8 m más allá de su placa; se pisa y volando se
+  atraviesa) sin burbuja propia: respira el aire de su esfera. Al menos 4 m de aire entre lo más alto de un piso (18 m)
+  y el de encima; los de un mismo nivel, a 8 m o más. De su borde se cae al cristal del de abajo o al agua del fondo de la
+  burbuja. El rellano y la puerta, al sur (`MIRA_SUR`). Pruebas: `montana.test.ts` (a escala 1 y 1,5), `caidas.test.ts`.
+- **El movimiento, uno para todo** (`MOVIMIENTO.vueltaHoras`, `giroEn`): cada planeta alrededor del Sol, cada esfera (el
+  Sol también) sobre su eje y el disco y el anillo del agujero negro, todos al mismo ángulo por segundo: el sistema gira
+  como un solo cuerpo y nada se acerca a nada. **Por defecto 0: todo quieto** (nuestro, T98). El plan elegía «muy despacio
+  y todos igual», pero los pisos van dentro de las esferas y el andar (`walk.ts`), los maestros, sus rutas y «Ir» son
+  cajas y puntos quietos: girando, la esfera dejaría atrás su piso. Para ponerlo en marcha (p. ej. 6: una vuelta en 6 h de
+  juego, Mercurio a ~4 cm por minuto) falta que el andar vaya con las esferas (pendiente). El brillo de la piel de las
+  burbujas sigue ondulando: es el agua, no algo que se mueva. Los datos reales (polos, días, años, inclinaciones) se
+  guardan en `CUERPOS` (`real`) y `LEY`, sin usarse para mover.
+- **El agujero negro, transparente** (`AGUJERO_NEGRO_VELO` en `data/agujero-negro.ts`): su sombra ya no es una bola negra
+  opaca sino un velo oscuro (0x0a0c16 al 22 %, por las dos caras, sin escribir profundidad); se ven las estrellas y lo que
+  haya dentro. El anillo de fotones y el disco, como antes, giran con el sistema (quietos).
+- **El sitio del emblema del 2** (`NACIMIENTO_EMBLEMA_S2`, D130): una bola de 80 m de radio en el centro del agujero
+  negro (dentro de la sombra de 90 m, antes del disco, que empieza a 104 m), sin esfera, piso ni disco; ahí nacerá el
+  cangrejo herradura (lo monta T101). Prueba: `centro-galactico.test.ts`. Ojo: el vuelo rodea el agujero negro
+  (`AGUJERO_NEGRO.alcance`); para entrar a verlo, T101 tendrá que abrirlo.
+- **Visto en vivo (iPhone 13, T98).** Desde el sur se lee el sistema entero en el centro de la nave: el Sol pequeño con
+  sus tres pisos, los rocosos y los gigantes sobre sus hilos, Saturno con el piso especial y la cima, y abajo el agujero
+  negro con su anillo. Desde arriba, las órbitas concéntricas y, a través del Sol, Sagitario A\*. Dentro del velo se ven
+  las estrellas.
+
+**Lo que queda.** El movimiento (cuando el andar acompañe a las esferas); los hilos de los gigantes cruzan las burbujas
+de otros (es el precio de que quepan); si Berón quiere los planetas aún más pequeños, el piso especial tendría que salir
+de Saturno.
+
 ## El Sol pequeño, los planetas al triple y los pisos repartidos (D108; T83, 2026-12-11)
+
+> **Desde T98 (D126, arriba)**: sin estatuas ni terrazas, todo encogido por 0,73, cada planeta en su órbita y quieto.
 
 > «El sol del 2 es demasiado grande y se lleva todo el protagonismo: pásalo a ¼ de su tamaño y triplica el tamaño de las
 > demás esferas. El sistema solar casi puede tocar los bordes de la nave… Los pisos y estatuas deben ser traspasables

@@ -16,8 +16,9 @@
  * the morphology library's pig (fauna/data/morfologia/cerdo.ts), scaled to its length at that age.
  */
 import { ESCALA_EMBLEMA } from "./emblema";
-import { advanceCycle, ramp, smooth, stageIn, type EmbryoStage } from "@modules/fauna/domain/globe-embryo";
+import { advanceCycle, ramp, stageIn, type EmbryoStage } from "@modules/fauna/domain/globe-embryo";
 import { CERDO_L } from "@modules/fauna/data/morfologia/cerdo";
+import { ALARGA, conceptoAt, tramos, type Concepto } from "./cerdo-concepto";
 
 export interface CerdoStage extends EmbryoStage {
   /** The day of gestation it starts. */
@@ -29,21 +30,34 @@ export const GESTACION_DIAS = 114;
 const k = (dia: number): number => dia / GESTACION_DIAS;
 
 /**
- * Its real stages (pig embryology: Geisert et al. 1982, Biol. Reprod. 27: 925 —the conceptus stretches into a thread
- * of up to a metre on days 11–12—; Evans y Sack 1973, Anat. Histol. Embryol. 2: 11 —the prenatal calendar of domestic
- * mammals—; Wikipedia, Domestic pig).
+ * Its real stages (D127, T100: each with its day; their sizes and sources in cerdo-concepto.ts and `largoReal`): the cell
+ * stages in the oviduct, the blastocyst, its astonishing elongation into a thread (days 11–12), implantation, the embryo
+ * with its somites and limb buds, the fetus and its features, and the newborn piglet. Days: van der Weijden et al. 2021
+ * (BMC Genomics 22: 139); Ross et al. 2003 (Reprod. Biol. Endocrinol. 1: 23); UNSW Embryology «Pig Development»
+ * (Carnegie stages in pig days); Penn State Extension «Developmental milestones during pig gestation» (bones 35–45,
+ * placenta 77, fully formed 90, reserves 110–115); Evans y Sack 1973 (Anat. Histol. Embryol. 2: 11; 5 cm at 40 days,
+ * 21 cm at 80).
  */
 export const STAGES: readonly CerdoStage[] = [
-  { at: 0, dia: 0, label: "Cigoto y mórula: las primeras divisiones" },
-  { at: k(6), dia: 6, label: "Blastocisto: sale de su envoltura (zona pelúcida)" },
-  { at: k(11), dia: 11, label: "Se estira en un hilo de hasta un metro (días 11–12)" },
-  { at: k(14), dia: 14, label: "Se fija: empieza la placenta (epiteliocorial)" },
-  { at: k(18), dia: 18, label: "Organogénesis: somitas, el corazón late, esbozos de las patas" },
-  { at: k(35), dia: 35, label: "Feto: ya tiene la forma de un cerdo; los huesos empiezan a osificarse" },
-  { at: k(50), dia: 50, label: "Pezuñas, orejas y el disco del hocico; se mueve" },
-  { at: k(75), dia: 75, label: "Las cerdas y la piel; crece deprisa (gana dos tercios de su peso en el último mes)" },
-  { at: k(110), dia: 110, label: "A punto de nacer" },
-  { at: 1, dia: 114, label: "Parto: se rompe la bolsa en el agua del globo y nace el lechón" },
+  { at: 0, dia: 0, label: "Cigoto: una sola célula de 0,15 mm, con su envoltura (la zona pelúcida)" },
+  { at: k(1), dia: 1, label: "2 células: la primera división, en el oviducto" },
+  { at: k(2), dia: 2, label: "4 células: baja por el oviducto hacia el útero" },
+  { at: k(3), dia: 3, label: "8 células: empiezan a compactarse" },
+  { at: k(4), dia: 4, label: "Mórula: una bola maciza de 16 a 32 células" },
+  { at: k(5), dia: 5, label: "Blastocisto: una bola hueca con un grupo de células dentro (el futuro cerdo)" },
+  { at: k(7), dia: 7, label: "Sale de la zona pelúcida (eclosión) y crece: de 0,2 mm a 1 cm en cuatro días" },
+  { at: k(ALARGA.desde), dia: 11, label: "Se alarga: de bola de 1 cm a tubo de 3 cm y a hilo de 15 cm en 2–3 horas" },
+  { at: k(ALARGA.hilo + 0.3), dia: 12, label: "Un hilo de hasta un metro, plegado; avisa a la madre de que está preñada" },
+  { at: k(14), dia: 14, label: "Se fija (implantación); el embrión, un disco de 2 mm con sus primeras somitas" },
+  { at: k(16), dia: 16, label: "Se curva; el tubo neural se cierra y el corazón empieza a latir" },
+  { at: k(17.5), dia: 17, label: "Yemas de los miembros (delanteros el 17, traseros el 18) y ~30 somitas" },
+  { at: k(21.5), dia: 21, label: "1 cm: ojos, las placas de las manos, la cola" },
+  { at: k(32.5), dia: 32, label: "Feto (2,5 cm): ya tiene hocico, orejas y dedos" },
+  { at: k(40), dia: 40, label: "5 cm: los huesos se calcifican (días 35–45)" },
+  { at: k(52), dia: 52, label: "Las pezuñas, el disco del hocico y las orejas; se mueve" },
+  { at: k(80), dia: 80, label: "21 cm; crece deprisa: gana dos tercios de su peso en el último mes" },
+  { at: k(95), dia: 95, label: "Formado del todo, con pelo fino; guarda energía para nacer" },
+  { at: 1, dia: 114, label: "Parto: nace el lechón (~1,4 kg y ~28 cm), con los ojos abiertos; se rompe la bolsa en el globo" },
   { at: 1.03, dia: 114, label: "El lechón baja nadando por la boquilla del globo al mar y nada por el mar" },
   { at: 1.1, dia: 114, label: "El globo, sin bolsa: la siguiente, dentro de una hora" },
 ];
@@ -56,7 +70,7 @@ export const lifeShare = (minutes: number): number => LIFE.gone - 1 + NEXT_MINUT
 
 /**
  * Its size (ficción, D67: the giant pig; D85: at the anaconda's scale, `ESCALA_EMBLEMA`): `ESCALA` times a real pig. The real one: ~1,6 m head and body grown up (the
- * library's `CERDO_L`); a newborn piglet ~1,1–1,5 kg and ~28 cm (`RECIEN_NACIDO_REAL`, Wikipedia, Domestic pig). So
+ * library's `CERDO_L`); a newborn piglet ~1,1–1,5 kg and ~28 cm crown–rump (`RECIEN_NACIDO_REAL`, Wikipedia, Domestic pig; UNSW: 900–1600 g). So
  * here ~217 m at birth and ~1,2 km grown up; its sac, 326 m, in the globe (560 m).
  */
 export const ESCALA = ESCALA_EMBLEMA;
@@ -65,18 +79,25 @@ export const RECIEN_NACIDO_M = RECIEN_NACIDO_REAL * ESCALA;
 export const ADULTO_M = CERDO_L * ESCALA;
 
 /**
- * Its length as a share of the newborn's at a day of gestation (supuesto, from the curves of Evans y Sack 1973: ~1 cm at
- * day 21, ~2,5 cm at 35, ~8 cm at 50, ~15 cm at 70, ~22 cm at 90, ~28 cm at birth). Before day 18 there is no body.
+ * Its real length (m, crown–rump) on a day of gestation, from the first body (the embryonic disc, day 13,5) to birth:
+ * ~2 mm on day 14 and ~1 cm on 21,5 (supuesto, the Carnegie stages' sizes at UNSW's pig days), 11,7–14 mm on day 22
+ * (Keibel 1897), 5 cm on 40 and 21 cm on 80 (Evans y Sack 1973), ~28 cm at birth (`RECIEN_NACIDO_REAL`); between them,
+ * straight lines (supuesto). Before day 13,5 there is no body (the conceptus: cerdo-concepto.ts).
  */
-const CRL: readonly (readonly [number, number])[] = [[18, 0.02], [21, 0.036], [35, 0.09], [50, 0.29], [70, 0.54], [90, 0.79], [114, 1]];
-export function largoFeto(dia: number): number {
-  if (dia < CRL[0]![0]) return 0;
-  for (let i = 1; i < CRL.length; i++) {
-    const [d0, a] = CRL[i - 1]!;
-    const [d1, b] = CRL[i]!;
-    if (dia <= d1) return a + ((b - a) * (dia - d0)) / (d1 - d0);
-  }
-  return 1;
+const CRL: readonly (readonly [number, number])[] = [[13.5, 0.0015], [14, 0.002], [16, 0.0035], [18, 0.006], [21.5, 0.01], [22, 0.012], [32.5, 0.025], [40, 0.05], [50, 0.085], [60, 0.125], [80, 0.21], [100, 0.26], [114, 0.28]];
+export function largoReal(dia: number): number {
+  return dia < CRL[0]![0] ? 0 : tramos(dia, CRL);
+}
+/** The same as a share of the newborn's (0 before it has a body … 1). */
+export const largoFeto = (dia: number): number => largoReal(dia) / RECIEN_NACIDO_REAL;
+
+/** What is seen: the cells, the blastocyst, the thread, the early embryo (before it looks like a pig), the fetus, the piglet. */
+export type Fase = "celulas" | "blastocisto" | "hilo" | "embrion" | "feto" | "lechon";
+/** The early embryo (cerdo-concepto.ts `embrionForma`) gives way to the pig-shaped fetus on this day. */
+export const DIA_FETO = 22;
+export function faseDe(dia: number, kk = dia / GESTACION_DIAS): Fase {
+  if (kk >= 1) return "lechon";
+  return dia < 5 ? "celulas" : dia < ALARGA.desde ? "blastocisto" : dia < 13.5 ? "hilo" : dia < DIA_FETO ? "embrion" : "feto";
 }
 
 /** The amniotic sac (m): long and wide enough for the piglet curled at birth (ours: 1,5 × 1 of the newborn). */
@@ -87,11 +108,11 @@ export interface CerdoLook {
   readonly stage: CerdoStage;
   /** Its day of gestation (114 from birth on). */
   readonly dia: number;
+  readonly fase: Fase;
   /** Its length as a share of the newborn's (0 before it has a body). */
   readonly largo: number;
-  /** The early conceptus (before the body): its size as a share of the sac (0 none), and how stretched (1 a ball … long). */
-  readonly blasto: number;
-  readonly hilo: number;
+  /** The conceptus (real sizes, m): its cells, the blastocyst, the thread; `visible` 0 once it has gone. */
+  readonly concepto: Concepto;
   /** How pale it is (1 translucent embryo … 0 its pink skin). */
   readonly palido: number;
   /** Curled in the sac (1) … stretched standing (0). */
@@ -113,9 +134,9 @@ export function cerdoAt(kIn: number): CerdoLook {
   return {
     stage: stageAt(kk),
     dia,
+    fase: faseDe(dia, kk),
     largo: largoFeto(dia),
-    blasto: kk < k(18) ? ramp(kk, 0, k(6), 0.04, 0.08) : ramp(kk, k(18), k(22), 0.08, 0),
-    hilo: ramp(kk, k(9), k(12), 1, 6) * (1 - smooth((kk - k(14)) / k(4))) + smooth((kk - k(14)) / k(4)),
+    concepto: conceptoAt(dia),
     palido: ramp(kk, k(35), k(80), 1, 0),
     curl: 1 - ramp(kk, 1, LIFE.out, 0, 1),
     saco: 1 - ramp(kk, 1, 1.02, 0, 1),

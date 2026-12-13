@@ -32,7 +32,9 @@ Código: `application/launch.ts` (los retos), `domain/launch-sequence.ts` (el or
 - **Reto**: ponerse el traje, guantes y casco, conectar el umbilical, comprobar fugas y salir; la trampa es salir sin
   comprobar las fugas (la misma regla que el EMU, [paseo-espacial.md](paseo-espacial.md)). La pregunta: sale a T−3 h 22 min
   (Crew-5), ¿cuánto falta para el despegue?
-- **Antes**: el traje espera a los puestos 1–12; la tarjeta dice cuáles faltan.
+- **Antes**: el traje y la torre esperan al **permiso del cohete** (D119, T95: los diez puestos del Cuartel de
+  entrenamiento del santuario 2, `saves/domain/permiso-cohete.ts`); sin él, la tarjeta dice que primero hay que completar
+  el entrenamiento en el 2. (Hasta T95, el traje esperaba a los puestos 1–12.)
 - Fuentes: [Spaceflight Now, Crew-5](https://spaceflightnow.com/2022/10/05/crew-5-mission-timeline/), [Everyday Astronaut, Demo-2](https://everydayastronaut.com/crew-dragon-timeline/) (unos 38 min de traje).
 
 ## Su día de lanzamiento, en la plataforma

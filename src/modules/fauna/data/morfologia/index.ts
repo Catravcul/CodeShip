@@ -10,6 +10,7 @@ import { ANACONDA } from "./anaconda";
 import { CERDO_Y_GALLINAS } from "./cerdo";
 import { ANIMALES_S2 } from "./santuario2";
 import { FAUNA_S2_MAS, MAESTROS_S2_MAS } from "./santuario2-mas";
+import { FAUNA_HADAL_MORF } from "./santuario2-hadal";
 import { EXPLOTADOS } from "./explotados";
 import type { Morfologia, Plan } from "./tipos";
 
@@ -18,7 +19,7 @@ import type { Morfologia, Plan } from "./tipos";
  * sus medidas con fuente y sus gestos. `PENDIENTES` lista las que aún no tienen esqueleto propio (siguen con el cuerpo
  * de `fauna/domain/animal-body.ts`); la prueba falla si una especie de los santuarios no está en ninguna de las dos.
  */
-export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ...GALAPAGOS_S3, ANACONDA, ...CERDO_Y_GALLINAS, ...ANIMALES_S2, ...MAESTROS_S2_MAS, ...FAUNA_S2_MAS, ...EXPLOTADOS];
+export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ...GALAPAGOS_S3, ANACONDA, ...CERDO_Y_GALLINAS, ...ANIMALES_S2, ...MAESTROS_S2_MAS, ...FAUNA_S2_MAS, ...FAUNA_HADAL_MORF, ...EXPLOTADOS];
 
 /**
  * T81 (D103): las especies del Karakórum que vivían fuera del santuario 3 hasta que la isla pasó a Galápagos. Siguen en

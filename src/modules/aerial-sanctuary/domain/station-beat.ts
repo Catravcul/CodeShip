@@ -22,6 +22,11 @@ export type HerSpot =
   | "fondo" // on the pool's floor by the ISS mock-up
   | "junto-gondola" // standing by the centrifuge's gondola
   | "gondola" // strapped in the centrifuge's gondola (it spins with the arm)
+  | "plataforma-agua" // on the NBL's crane platform at the cuartel's edge, over the ship's water (sanctuary 2, post 6)
+  | "agua-viaje" // on the way down to the water or back up (a mount: the platform's crane carries her)
+  | "agua-neutra" // weighed neutral in the ship's water, at the near end of the ISS section
+  | "agua-pasamanos" // hand over hand along the section's handrails (a mount: she moves along it)
+  | "agua-tarea" // at the far end, changing the box (ORU)
   | "avion-escalerilla" // at the foot of the Il-76MDK's stairs
   | "avion-asiento" // in a seat at the back of the Il-76MDK's cabin
   | "avion-suelo" // lying on the padded floor of the test zone (the 2 g phases)
@@ -101,6 +106,8 @@ export type ThingSpot = "mesa" | "mano-ella" | "mano-entrenador" | "brazo" | "pe
 export type RigCue =
   | { readonly kind: "centrifuga"; readonly g: number }
   | { readonly kind: "avion"; readonly phase: "parado" | "despegue" | "subida" | "tiron" | "ingravidez" | "salida" | "aterrizaje"; readonly g: number }
+  /** Post 6 in sanctuary 2 (D119): the spacewalk run in the ship's water, with its two safety divers. */
+  | { readonly kind: "nbl-agua"; readonly phase: "bajada" | "neutra" | "enganche" | "pasamanos" | "tarea" | "subida" }
   | { readonly kind: "pantalla"; readonly show: "lanzamiento" | "aborto" | "acople" | "fallo" | "reentrada" | "alunizaje" }
   /** The Electron on the crown, seen on mission control's front screens (post 10). */
   | { readonly kind: "electron"; readonly phase: "parado" | "carga" | "despegue" | "vuelo" }

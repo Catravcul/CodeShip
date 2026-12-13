@@ -14,9 +14,10 @@ import { AGUJERO_NEGRO_POLO, AGUJERO_NEGRO_TALLA } from "./agujero-negro";
 import { CAMPUS_IN_S1 } from "./campus";
 import { buildPlantaS2, plantaEnAreas } from "./planta-s2";
 import { PLANTA_S2 } from "./fondo-marino";
+import { CUARTEL_S2, cuartelAguaEnAreas } from "./cuartel-s2";
 import { CRIADERO } from "./criadero";
 import { CENSUS_BOARD } from "./campus-fixtures";
-import { ESFERAS_CON_PISOS, ESFERAS_PISO, burbujaPiso, centroEsfera, cubierta, esquinaMasLejos, placerEsferas, radioPara, rellano, sinBurbujaPropia, sueloEsfera, suelosDeEsferas, type EsferaPisoDef } from "./pisos-esfera";
+import { ESFERAS_CON_PISOS, ESFERAS_PISO, burbujaPiso, centroEsfera, cubierta, esquinaMasLejos, placerEsferas, radioPara, rellano, sinBurbujaPropia, sueloEsfera, type EsferaPisoDef } from "./pisos-esfera";
 import type { Burbuja, Recinto } from "../domain/vuelo-esferas";
 import { CENTRO_NUBES, CIELO_NUBES, NUBE_ABEJA, NUBE_PISO, PISOS_NUBE, cuerposDeNube, enLasNubes } from "./pisos-nube";
 import type { BareTree } from "@modules/sanctuary-one/data/layout";
@@ -220,7 +221,7 @@ export const SPECIAL_FLOOR: SpecialFloorDef = {
   id: "astronautas:piso-especial",
   tower: "astronautas",
   label: "Centro de entrenamiento",
-  desc: "El piso especial del entrenamiento de astronautas, en la terraza del medio de Saturno, detrás de sus estatuas: todas sus salas reales en una plataforma de acero, sin margen vacío",
+  desc: "El piso especial del entrenamiento de astronautas, bajo el centro de Saturno, en su cristal: todas sus salas reales en una plataforma de acero, sin margen vacío",
   // On Saturn's middle terrace (data/pisos-esfera.ts ESFERAS_PISO; D108, T83: before, in a sphere of its own up to the north).
   y: sueloEsfera(ESFERAS_PISO.find((d) => d.especial)!),
   cols: [
@@ -686,8 +687,6 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // it, its rim of glass and its door to the middle; inside the door, the landing one flies to ──
   const esferas: EsferaPiso[] = [];
   const entradas: EntradaVuelo[] = [];
-  /** What covers each terrace of the spheres that hold floors already (its floors and their places on it). */
-  const huecosEsfera = new Map<string, Rect[]>();
   for (const d of DEFS) {
     const c = centroEsfera(d, H.x, H.z);
     const y = sueloEsfera(d);
@@ -698,19 +697,15 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     // Its glass floor (on a cloud, the cloud's flat top that holds her), less the floor it holds at its height.
     const holes = own.filter((f) => !("y" in f) || Math.abs((f as Floor).y - y) < 0.05);
     const deck = cubierta(bub, y, holes);
-    // D108 (T83): in a sphere of the solar system, the glass round it is the terrace's: flying, she goes through it.
+    // D108 (T83), D126 (T98): in a sphere of the solar system its deck is its own glass (no terraces): flying, she goes through it.
     const enEsfera = !nubes && sinBurbujaPropia(d);
     deck.forEach((q, i) => b.floor(d.id, y, q, `${d.id}:cubierta-${i}`, enEsfera));
     // A bubble of air (D59, D60): no glass that stops (its rim of glass, retired), in and out anywhere; round a cloud's
-    // top, nothing: its edge stops her as an island's (dropLimit). D95 (T76): in the Sun, none of its own: it stands on
-    // its terrace's glass in the Sun's air (its round of glass above, only the floor's place on the terrace: its area).
-    // D108 (T83): every floor in a sphere of the solar system (the Sun or a giant), on its terrace, in its air.
-    if (enEsfera) {
-      const key = `${d.esfera}:${d.terraza}`;
-      huecosEsfera.set(key, [...(huecosEsfera.get(key) ?? []), ...holes, ...deck]);
-    } else if (!nubes) aire.push({ ...bub.c, r: bub.r });
+    // top, nothing: its edge stops her as an island's (dropLimit). D95, D108: in a sphere of the solar system, none of its
+    // own: it breathes the sphere's air.
+    if (!enEsfera && !nubes) aire.push({ ...bub.c, r: bub.r });
     const building = towerLabel.get(d.tower) ?? (d.id === PLANTA_S2.def.id ? PLANTA_S2.label : d.tower);
-    const label = d.especial ? `${sfBuilding} · ${SF.label}` : TL.areas.find((a) => a.id === d.id)?.label ?? (d.id === PLANTA_S2.def.id ? PLANTA_S2.label : d.id);
+    const label = d.especial ? `${sfBuilding} · ${nubes ? SF.label : CUARTEL_S2.label}` : TL.areas.find((a) => a.id === d.id)?.label ?? (d.id === PLANTA_S2.def.id ? PLANTA_S2.label : d.id);
     esferas.push({ def: d, burbuja: bub, suelo: y, label });
     const r = rellano(bub, y);
     const point = b.point(`${d.id}:rellano`, r.x, y, r.z);
@@ -725,10 +720,6 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
       entradas.push({ id: ringArea, area: ringArea, tower: d.tower, building, label: TL.areas.find((a) => a.id === ringArea)?.label ?? ringArea, kind: "anillo", x: (front.x0 + front.x1) / 2, y: front.y, z: (front.z0 + front.z1) / 2, out: bub.puerta.out, point: p, esfera: d.id });
     }
   }
-  // D95 (T76): each terrace of the Sun a whole floor of glass, side to side (its statues and its floors stand on it); D108
-  // (T83): of every sphere holding floors. Walked on; flying, she goes through them (Floor.pasable: they stop her only
-  // when she lands).
-  if (!nubes) for (const t of suelosDeEsferas(H.x, H.z, (e, k) => huecosEsfera.get(`${e}:${k}`) ?? [])) t.rects.forEach((q, i) => b.floor(`${t.e}:terraza-${t.k + 1}`, t.y, q, `${t.e}:terraza-${t.k + 1}:cubierta-${i}`, true));
   const entradaDe = (area: string) => entradas.find((e) => e.area === area);
 
   // The ways across a floor (domain/floor-way.ts): round the furniture standing on it, never through it.
@@ -804,7 +795,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // The special floor in Áreas, and the way from its landing to each room's door.
   const sfE = entradaDe(SF.id)!;
   const sfP = sfE.point;
-  b.area({ id: SF.id, island: "entrenamiento", label: `${sfBuilding} · ${SF.label}`, desc: `${nubes ? SF.desc.replace("en su esfera de cristal al norte", "sobre su nube al norte de la cumbre") : SF.desc}, a ${Math.round(sfY - H.lakeTop)} m sobre ${nubes ? "el mar" : "el lago"}: ${sfRooms.map((r) => room(r.id).label).join(", ")}`, reality: "ficcion", centre: { x: (sfRect.x0 + sfRect.x1) / 2, y: sfY + 1, z: (sfRect.z0 + sfRect.z1) / 2 }, half: { x: (sfRect.x1 - sfRect.x0) / 2, y: 1, z: (sfRect.z1 - sfRect.z0) / 2 }, point: sfP, floorY: sfY, tower: { id: SF.tower, label: sfBuilding } });
+  b.area({ id: SF.id, island: "entrenamiento", label: `${sfBuilding} · ${nubes ? SF.label : CUARTEL_S2.label}`, desc: `${nubes ? SF.desc.replace("en su esfera de cristal al norte", "sobre su nube al norte de la cumbre") : SF.desc}, a ${Math.round(sfY - H.lakeTop)} m sobre ${nubes ? "el mar" : "el lago"}: ${sfRooms.map((r) => room(r.id).label).join(", ")}`, reality: "ficcion", centre: { x: (sfRect.x0 + sfRect.x1) / 2, y: sfY + 1, z: (sfRect.z0 + sfRect.z1) / 2 }, half: { x: (sfRect.x1 - sfRect.x0) / 2, y: 1, z: (sfRect.z1 - sfRect.z0) / 2 }, point: sfP, floorY: sfY, tower: { id: SF.tower, label: sfBuilding } });
   const sfBox = { x0: Math.min(sfRect.x0, sfE.x), x1: Math.max(sfRect.x1, sfE.x), z0: Math.min(sfRect.z0, sfE.z), z1: Math.max(sfRect.z1, sfE.z) };
   for (const r of sfRooms) {
     if (!walkWay(SF.id, sfP, `entrenamiento:${r.id}:fuera`, sfBox)) b.link(sfP, `entrenamiento:${r.id}:fuera`);
@@ -919,6 +910,8 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
 
   // The plant's machines (each with its challenge) and its areas, and the entrance's (D65).
   if (planta) plantaEnAreas(b, planta, { x: H.x, y: N.waistY, z: H.z, r: N.r }, entradas, entradaDe, walkNear, areaBox);
+  // D119 (T95): in the ship the special floor is the 2's Cuartel de entrenamiento; its post 6 in the water beside it.
+  if (!nubes) cuartelAguaEnAreas(b, walkNear, { x: (sfRect.x0 + sfRect.x1) / 2, z: (sfRect.z0 + sfRect.z1) / 2 }, [...aire, ...Object.values(ESFERAS_CON_PISOS).map((e) => ({ x: H.x + e.c.x, y: e.c.y, z: H.z + e.c.z, r: e.radio }))], { x: H.x, y: N.waistY, z: H.z, r: N.r });
 
   // ── The bee's comb at the hall's middle (data/pupa-abeja.ts); no deck under it (D34): its lookout is the south tunnel's edge ──
   // (On the clouds, D62, the comb stays in the hall, which goes with the bee to sanctuary 2 (D61): its lookout is a
@@ -957,7 +950,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     b.area({ id: "entrenamiento:nubes", island: "entrenamiento", label: "Pisos sobre las nubes", desc: `${esferas.length} pisos en el cielo del santuario, cada uno sobre su propia nube (un cúmulo de cima plana que la sostiene, ${Math.round(Math.min(...esferas.map((e) => e.suelo)))}–${Math.round(top)} m sobre el mar, alrededor de la cumbre de la Isla de las alturas): los del santuario 1 tal cual, la cima de Ciencias con sus castillos y el piso especial del entrenamiento; se llega volando`, reality: "ficcion", centre: { x: H.x, y: top / 2, z: H.z }, half: { x: R, y: top / 2, z: R }, point: entradaDe("ciencias:cima")?.point ?? firstDock });
   }
   if (!nubes) b.area({ id: "entrenamiento:lago", island: "entrenamiento", label: "Agua de la nave", desc: `La esfera entera, llena de agua transparente de polo a polo (el santuario se sostiene solo; D60): se nada, o se vuela bajo el agua con «Volar»; se respira en las burbujas de aire, la de cada cuerpo del sistema solar (los pisos, en las del Sol y de los cuatro gigantes); la luz viene de todas partes, sin sombras`, reality: "ficcion", centre: { x: H.x, y: (N.apexY + N.nadirY) / 2, z: H.z }, half: { x: ih, y: (N.apexY - N.nadirY) / 2, z: ih }, point: firstDock });
-  if (!nubes) b.area({ id: "entrenamiento:montana", island: "entrenamiento", label: "La nave de agua", desc: `La nave excavada bajo el fondo marino (D65), una esfera de ${Math.round(2 * N.r)} m de diámetro llena de agua clara: arriba, la Vía Láctea; en el centro, el Sol, una burbuja de aire de ${Math.round(2 * ESFERAS_CON_PISOS.sol.radio)} m, y a su alrededor, hasta casi la pared, los ocho planetas, cada uno en su burbuja con su mural en estatuas en terrazas de cristal de lado a lado (se pisan, y volando se atraviesan); los cuatro rocosos giran alrededor del Sol, y los cuatro gigantes, el triple de grandes que el Sol, están quietos y guardan, como él, los ${esferas.length} pisos del santuario detrás de sus estatuas (sin burbuja propia); abajo, en el polo, Sagitario A* (se entra y se sale nadando o volando por cualquier punto)${colossalTrees().length ? "; los árboles colosales" : ""}`, reality: "ficcion", centre: { x: H.x, y: (N.apexY + N.nadirY) / 2, z: H.z }, half: { x: ih, y: (N.apexY - N.nadirY) / 2, z: ih }, point: firstDock });
+  if (!nubes) b.area({ id: "entrenamiento:montana", island: "entrenamiento", label: "La nave de agua", desc: `La nave excavada bajo el fondo marino (D65), una esfera de ${Math.round(2 * N.r)} m de diámetro llena de agua clara: arriba, la Vía Láctea; en el centro, el Sol, una burbuja de aire de ${Math.round(2 * ESFERAS_CON_PISOS.sol.radio)} m, y a su alrededor los ocho planetas, cada uno en su órbita y en su burbuja de aire, todos quietos; el Sol y los cuatro gigantes guardan los ${esferas.length} pisos del santuario, uno sobre otro en su cristal (sin burbuja propia); abajo, en el polo, Sagitario A*, un velo oscuro que deja ver dentro (se entra y se sale nadando o volando por cualquier punto)${colossalTrees().length ? "; los árboles colosales" : ""}`, reality: "ficcion", centre: { x: H.x, y: (N.apexY + N.nadirY) / 2, z: H.z }, half: { x: ih, y: (N.apexY - N.nadirY) / 2, z: ih }, point: firstDock });
 
   // ── The campus's helipad: outside, on the apron of the south gate ──
   const heli = { x: C.x + sur.x, y: heightAt(MOUNTAIN.value, sur.x, sur.z - APRON_M) + 0.05, z: C.z + sur.z - APRON_M, half: heliHalf };

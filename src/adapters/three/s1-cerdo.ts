@@ -3,8 +3,9 @@ import { CERDO } from "@modules/fauna/data/morfologia/cerdo";
 import { poseAccion } from "@modules/fauna/data/morfologia/conductas-poses";
 import type { Accion } from "@modules/fauna/data/morfologia/conductas";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
-import { cerdoAt, RECIEN_NACIDO_M, SACO } from "@modules/sanctuary-one/domain/cerdo";
-import { esqueletoFeto, fetoForma, poseFeto } from "@modules/sanctuary-one/domain/cerdo-feto";
+import { ADULTO_M, cerdoAt, ESCALA, largoReal, RECIEN_NACIDO_M, SACO, type CerdoLook } from "@modules/sanctuary-one/domain/cerdo";
+import { blastomeros, embrionForma, HILO_GROSOR_M, lineaEmbrion } from "@modules/sanctuary-one/domain/cerdo-concepto";
+import { esqueletoFeto, fetoForma, formaCria, poseFeto, rutaHilo } from "@modules/sanctuary-one/domain/cerdo-feto";
 import { GLOBE } from "@modules/sanctuary-one/data/globo";
 import { WATER_Y } from "@modules/sanctuary-one/data/site";
 import { FiguraMorfologica } from "./morfologia";
@@ -38,8 +39,30 @@ export class CerdoVivos {
   private readonly embrion = new FiguraMorfologica(CERDO);
   private readonly piel: Record<string, THREE.MeshStandardMaterial> = {};
   private readonly saco: THREE.Mesh;
+  /** D127: the conceptus (real sizes × ESCALA): the zona, its cells and their nuclei, the blastocyst, the thread. */
+  private readonly concepto = new THREE.Group();
+  private readonly zona: THREE.Mesh;
+  private readonly celulas: THREE.Mesh[] = [];
+  private readonly pronucleos: THREE.Mesh[] = [];
   private readonly blasto: THREE.Mesh;
-  private readonly gigantes = new Map<number, { fig: FiguraMorfologica; cambio: number; visto: boolean }>();
+  private readonly masaInterna: THREE.Mesh;
+  private readonly hilo: THREE.Mesh;
+  private readonly hiloIndices: number;
+  private readonly largoRuta: number;
+  private readonly medioRuta: THREE.Vector3;
+  private readonly disco: THREE.Mesh;
+  /** D127: the early embryo (days 13,5–22): its body, somites, heart, arches, limb buds and eyes. */
+  private readonly temprano = new THREE.Group();
+  private readonly segmentos: THREE.Mesh[] = [];
+  private readonly somitas: THREE.InstancedMesh;
+  private readonly corazon: THREE.Mesh;
+  private readonly arcos: THREE.Mesh[] = [];
+  private readonly yemas: THREE.Mesh[] = [];
+  private readonly ojos: THREE.Mesh[] = [];
+  /** D127: the newborn's umbilical cord, hanging from its belly. */
+  private readonly cordon: THREE.Mesh;
+  private readonly m4 = new THREE.Matrix4();
+  private readonly gigantes = new Map<number, { fig: FiguraMorfologica; cambio: number; visto: boolean; forma: number }>();
   private readonly cam = new THREE.Vector3();
   private readonly caja = new THREE.Box3();
   private readonly tmp = new THREE.Vector3();
@@ -54,10 +77,44 @@ export class CerdoVivos {
     this.saco = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 18), new THREE.MeshStandardMaterial({ color: 0xe8d8d0, emissive: 0x5a3a36, transparent: true, opacity: 0.32, roughness: 0.2, depthWrite: false, side: THREE.DoubleSide }));
     this.saco.scale.set(SACO.ancho / 2, SACO.ancho / 2.4, SACO.largo / 2);
     this.saco.position.set(GLOBE.huevo.x, GLOBE.huevo.y, GLOBE.huevo.z);
-    this.blasto = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), mat(0xf0c8c0, { transparent: true, opacity: 0.6, emissive: 0x402a26 }));
-    this.blasto.position.copy(this.saco.position);
+    // D127: the conceptus at the sac's middle, at its real size × ESCALA (a zygote of 12 cm; a thread of 776 m).
+    const celula = mat(0xf4e4d8, { transparent: true, opacity: 0.82, emissive: 0x5a4038, roughness: 0.5 });
+    const nucleo = mat(0xa07868, { emissive: 0x3a2420 });
+    const esfera = new THREE.SphereGeometry(1, 20, 14);
+    this.zona = new THREE.Mesh(esfera, new THREE.MeshStandardMaterial({ color: 0xe8f0f4, emissive: 0x3a4448, transparent: true, opacity: 0.28, roughness: 0.3, depthWrite: false, side: THREE.DoubleSide }));
+    for (let i = 0; i < 32; i++) this.celulas.push(new THREE.Mesh(esfera, celula));
+    for (let i = 0; i < 2; i++) this.pronucleos.push(new THREE.Mesh(esfera, nucleo));
+    this.blasto = new THREE.Mesh(esfera, mat(0xf0d0c4, { transparent: true, opacity: 0.45, emissive: 0x4a302a, depthWrite: false, side: THREE.DoubleSide }));
+    this.masaInterna = new THREE.Mesh(esfera, celula);
+    const ruta = rutaHilo();
+    const curva = new THREE.CatmullRomCurve3(ruta.map((q) => new THREE.Vector3(...q)));
+    // 1 mm thick (HILO_GROSOR_M) × ESCALA: 0,8 m.
+    const tubo = new THREE.TubeGeometry(curva, ruta.length * 2, (HILO_GROSOR_M / 2) * ESCALA, 6, false);
+    this.largoRuta = curva.getLength();
+    this.medioRuta = curva.getPointAt(0.5);
+    this.hiloIndices = tubo.index!.count;
+    // Self-lit (ours): a 0,8 m thread is seen from 200 m in the globe's dark water only if it glows.
+    this.hilo = new THREE.Mesh(tubo, mat(0xffe0d4, { emissive: 0xe08070, roughness: 0.5 }));
+    this.disco = new THREE.Mesh(esfera, mat(0xfff0e0, { emissive: 0x6a5040 }));
+    this.concepto.add(this.zona, ...this.celulas, ...this.pronucleos, this.blasto, this.masaInterna, this.hilo, this.disco);
+    this.concepto.position.copy(this.saco.position);
+    // The early embryo: built once, placed each frame along its centre line (cerdo-concepto.ts).
+    const carne = mat(0xf2d0c6, { transparent: true, opacity: 0.9, emissive: 0x5a3832, roughness: 0.55 });
+    for (let i = 0; i < 26; i++) this.segmentos.push(new THREE.Mesh(esfera, carne));
+    this.somitas = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat(0xe8b4a8, { emissive: 0x5a3028 }), 96);
+    this.corazon = new THREE.Mesh(esfera, mat(0xc84a48, { emissive: 0x601818 }));
+    for (let i = 0; i < 3; i++) this.arcos.push(new THREE.Mesh(esfera, carne));
+    for (let i = 0; i < 4; i++) this.yemas.push(new THREE.Mesh(esfera, carne));
+    for (let i = 0; i < 2; i++) this.ojos.push(new THREE.Mesh(esfera, mat(0x3a2a2a, { emissive: 0x100808 })));
+    this.temprano.add(...this.segmentos, this.somitas, this.corazon, ...this.arcos, ...this.yemas, ...this.ojos);
+    this.temprano.position.copy(this.saco.position);
     for (const k of Object.keys(CERDO.paleta)) this.piel[k] = this.embrion.materialPropio(k, { transparent: true });
-    this.g.add(this.saco, this.blasto, this.embrion.root);
+    // The cord: a soft pink tube from the navel (real: it hangs from the newborn and dries in days); ~12 cm of a 28 cm piglet.
+    this.cordon = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.016, 0.14, 8).translate(0, -0.07, 0), mat(0xd89088, { emissive: 0x3a2020 }));
+    this.cordon.position.set(0, -0.12, 0.06);
+    this.cordon.rotation.x = 0.35;
+    this.embrion.nodo("columna-1")?.add(this.cordon);
+    this.g.add(this.saco, this.concepto, this.temprano, this.embrion.root);
   }
 
   /** The embryo and newborn's figure (the camera of its birth's cinematic follows it). */
@@ -85,7 +142,7 @@ export class CerdoVivos {
         const fig = new FiguraMorfologica(CERDO);
         fig.root.name = `cerdo-gigante-${n}`;
         this.g.add(fig.root);
-        v = { fig, cambio: 1, visto: false };
+        v = { fig, cambio: 1, visto: false, forma: -1 };
         this.gigantes.set(n, v);
       }
       // Its form changes with the spell: the giant grows from small in a second and a half (as the masters').
@@ -96,6 +153,9 @@ export class CerdoVivos {
       v.cambio = Math.min(1, v.cambio + dt / CAMBIO_S);
       const e = 0.05 + 0.95 * (1 - (1 - v.cambio) ** 3);
       v.fig.root.scale.setScalar(a.largo * e);
+      // D127: a piglet keeps its newborn's proportions (big head, long legs), growing into the grown pig's.
+      const t = Math.round(Math.min(1, Math.max(0, (a.largo - RECIEN_NACIDO_M) / (ADULTO_M - RECIEN_NACIDO_M))) * 50) / 50;
+      if (t !== v.forma) (v.forma = t), v.fig.remodelar(esqueletoFeto(CERDO.esqueleto, formaCria(t)));
       // Swimming: its back out of the water (pigs swim well; real), the rest under it.
       v.fig.root.position.set(a.x, WATER_Y - a.largo * e * 0.32, a.z);
       v.fig.root.rotation.y = a.yaw;
@@ -109,13 +169,11 @@ export class CerdoVivos {
     const gone = k >= 1.1;
     this.saco.visible = p.saco > 0.01 && !gone;
     (this.saco.material as THREE.MeshStandardMaterial).opacity = 0.32 * p.saco;
-    // The early conceptus: a ball that stretches into a thread (days 11–12), then gives way to the body.
-    this.blasto.visible = p.blasto > 0.005 && !gone;
-    const b = p.blasto * SACO.ancho;
-    // A ball (the morula, the blastocyst) that stretches into a thread up to 3 times its width (days 11–12).
-    this.blasto.scale.set(b / Math.sqrt(p.hilo), b / Math.sqrt(p.hilo), b * Math.max(1, p.hilo * 0.5));
+    this.conceptoEn(p, gone);
+    this.tempranoEn(p, gone, t);
+    this.cordon.visible = p.fase === "lechon";
     const fig = this.embrion;
-    fig.root.visible = p.largo > 0 && !gone;
+    fig.root.visible = (p.fase === "feto" || p.fase === "lechon") && !gone;
     if (!fig.root.visible) return;
     // D104: the fetus's own proportions (big head, limb buds, no hooves or bristles yet), reshaped each half day.
     const dia = p.curl > 0.5 ? Math.round(p.dia * 2) / 2 : 114;
@@ -153,5 +211,147 @@ export class CerdoVivos {
       const c = this.caja.setFromObject(fig.root).getCenter(this.tmp);
       fig.root.position.add(this.saco.position).sub(c);
     }
+  }
+
+  /** D127: the cells, the blastocyst and the thread, at their real size × ESCALA (cerdo-concepto.ts). */
+  private conceptoEn(p: CerdoLook, gone: boolean): void {
+    const c = p.concepto;
+    const ve = !gone && c.visible > 0.01 && p.fase !== "lechon";
+    this.concepto.visible = ve;
+    if (!ve) return;
+    const R = (c.ancho / 2) * ESCALA;
+    const celulas = c.celulas;
+    // The zona pellucida round the cells and the blastocyst until it hatches (day 7): a clear shell that opens.
+    this.zona.visible = c.zona > 0.01;
+    this.zona.scale.setScalar(R * (1 + 0.15 * (1 - c.zona)));
+    (this.zona.material as THREE.MeshStandardMaterial).opacity = 0.28 * c.zona;
+    const bs = blastomeros(celulas);
+    const dentro = R * 0.8;
+    this.celulas.forEach((m, i) => {
+      const b = bs[i];
+      m.visible = !!b;
+      if (b) m.position.set(b.en[0] * dentro, b.en[1] * dentro, b.en[2] * dentro), m.scale.setScalar(b.r * dentro * (celulas >= 16 ? 1.15 : 1));
+    });
+    // The zygote's two pronuclei (the mother's and the father's), side by side before they join.
+    this.pronucleos.forEach((m, i) => {
+      m.visible = celulas === 1;
+      m.position.set((i ? 1 : -1) * dentro * 0.18, 0.05 * dentro, dentro * 0.2);
+      m.scale.setScalar(dentro * 0.16);
+    });
+    // The blastocyst: a hollow ball of thin cells with its inner cell mass (the future pig) on one side; it stretches.
+    const bola = celulas === 0 && c.largo / c.ancho < 4;
+    const larga = Math.max(1, c.largo / c.ancho);
+    this.blasto.visible = bola;
+    this.masaInterna.visible = bola && c.cavidad > 0.2;
+    if (bola) {
+      const r = c.zona > 0.5 ? dentro : R;
+      this.blasto.scale.set(r, r, r * larga);
+      this.masaInterna.scale.set(r * 0.42, r * 0.3, r * 0.42 * Math.min(larga, 2));
+      this.masaInterna.position.set(0, r * 0.66, 0);
+    }
+    // The thread: today's length round the path's middle (it grows both ways), 1 mm thick × ESCALA.
+    const hilo = celulas === 0 && !bola;
+    this.hilo.visible = hilo;
+    this.disco.visible = hilo || (bola && larga > 1.5);
+    if (hilo) {
+      const share = Math.min(1, (c.largo * ESCALA) / this.largoRuta);
+      // TubeGeometry lays its indices segment by segment (6 radial quads × 6 indices each).
+      const segs = this.hiloIndices / 36;
+      const n = Math.max(1, Math.round(segs * share));
+      this.hilo.geometry.setDrawRange(Math.floor((segs - n) / 2) * 36, n * 36);
+      const m = this.hilo.material as THREE.MeshStandardMaterial;
+      m.transparent = c.visible < 1;
+      m.opacity = c.visible;
+      this.disco.position.copy(this.medioRuta);
+    } else this.disco.position.set(0, 0, 0);
+    // The embryonic disc on the thread's middle (~1 mm), from which the embryo grows.
+    this.disco.scale.set(0.0012 * ESCALA, 0.0004 * ESCALA, 0.0016 * ESCALA);
+  }
+
+  /** D127: the early embryo (days 13,5–22) along its centre line: a disc, then a C with somites, heart, arches, buds, eyes. */
+  private tempranoEn(p: CerdoLook, gone: boolean, t: number): void {
+    const ve = !gone && p.fase === "embrion";
+    this.temprano.visible = ve;
+    if (!ve) return;
+    const f = embrionForma(p.dia);
+    const L = largoReal(p.dia) * ESCALA;
+    const plano = 0.3 + 0.7 * (1 - f.plano);
+    const ancho = 1 + 0.8 * f.plano;
+    // Centred in the sac: the centre line's middle at the sac's middle.
+    let cy = 0, cz = 0;
+    for (let i = 0; i <= 10; i++) {
+      const q = lineaEmbrion(f.flexion, i / 10);
+      cy += q[0] / 11;
+      cz += q[1] / 11;
+    }
+    const at = (s: number) => {
+      const q = lineaEmbrion(f.flexion, s);
+      const a = Math.max(1e-4, f.flexion * 1.55 * Math.PI) * (s - 0.5);
+      // Its point (m, from the sac's middle) and its back's direction (y, z).
+      return { y: (q[0] - cy) * L, z: (q[1] - cz) * L, ny: Math.cos(a), nz: Math.sin(a) };
+    };
+    const cab = f.cabeza;
+    const radio = (s: number): number => {
+      if (s < 0.15) return 0.055 * (0.35 + (0.65 * s) / 0.15) * (0.5 + 0.5 * f.cola);
+      if (s <= 1 - cab) return 0.055;
+      const h = (s - (1 - cab)) / cab;
+      return 0.055 + 0.085 * Math.sin(Math.min(1, h * 1.4) * (Math.PI / 2)) * (h > 0.85 ? Math.cos(((h - 0.85) / 0.15) * (Math.PI / 2.4)) : 1);
+    };
+    const n = this.segmentos.length;
+    this.segmentos.forEach((m, i) => {
+      const s = i / (n - 1);
+      const q = at(s);
+      const r = radio(s) * L;
+      m.position.set(0, q.y, q.z);
+      m.rotation.set(-Math.atan2(q.nz, q.ny), 0, 0);
+      m.scale.set(r * ancho, r * plano, r * 1.1);
+    });
+    // The somites: pairs of blocks along its back, formed from the neck towards the tail.
+    let k = 0;
+    for (let i = 0; i < f.somitas && k < 95; i++) {
+      const s = 0.68 - (i * 0.52) / 44;
+      const q = at(s);
+      const r = radio(s) * L;
+      for (const x of [-1, 1]) {
+        this.tmp.set(x * r * 0.45 * ancho, q.y + q.ny * r * 0.7 * plano, q.z + q.nz * r * 0.7);
+        this.m4.compose(this.tmp, new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.atan2(q.nz, q.ny), 0, 0)), new THREE.Vector3(0.028 * L, 0.02 * L, 0.016 * L));
+        this.somitas.setMatrixAt(k++, this.m4);
+      }
+    }
+    this.somitas.count = k;
+    this.somitas.instanceMatrix.needsUpdate = true;
+    // Under its head: the heart (it beats, ~2 a second here: ours) and the pharyngeal arches.
+    const qc = at(0.7);
+    const rc = radio(0.7) * L;
+    this.corazon.visible = f.corazon > 0.02;
+    this.corazon.position.set(0, qc.y - qc.ny * rc * 1.2, qc.z - qc.nz * rc * 1.2);
+    this.corazon.scale.setScalar(0.065 * L * f.corazon * (1 + 0.12 * Math.max(0, Math.sin(t * Math.PI * 4))));
+    this.arcos.forEach((m, i) => {
+      const q = at(0.8 + i * 0.045);
+      const r = radio(0.8 + i * 0.045) * L;
+      const v = Math.min(1, Math.max(0, f.arcos - i));
+      m.visible = v > 0.02;
+      m.position.set(0, q.y - q.ny * r * 0.85, q.z - q.nz * r * 0.85);
+      m.scale.set(r * 0.9, 0.03 * L * v, 0.022 * L * v);
+    });
+    // The limb buds: forelimbs (day 17) and hind limbs (day 18), paddles by day 21–22.
+    this.yemas.forEach((m, i) => {
+      const delante = i < 2;
+      const b = delante ? f.brazos : f.piernas;
+      const s = delante ? 0.6 : 0.3;
+      const q = at(s);
+      const r = radio(s) * L;
+      m.visible = b > 0.02;
+      m.position.set((i % 2 ? 1 : -1) * r * 0.95 * ancho, q.y - q.ny * r * 0.3, q.z - q.nz * r * 0.3);
+      m.scale.set(0.02 * L * b, (0.025 + 0.05 * b) * L * b, (0.03 + 0.03 * b) * L);
+    });
+    // The eyes: dark spots on the head's sides from day ~18.
+    const qo = at(0.93);
+    const ro = radio(0.93) * L;
+    this.ojos.forEach((m, i) => {
+      m.visible = f.ojo > 0.02;
+      m.position.set((i ? 1 : -1) * ro * 0.82 * ancho, qo.y, qo.z);
+      m.scale.setScalar(0.028 * L * f.ojo);
+    });
   }
 }

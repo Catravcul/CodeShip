@@ -18,6 +18,19 @@ const index = new WalkIndex(L.world);
 // The solar system's bubbles of air, as the scene puts them (data/agua-nave.ts): the floors in the Sun breathe its air (D95).
 moverAire(plan.aire, plan.aire.length, 0);
 
+/** Running from (x, z) on a floor at y0 the way `yaw` for `s` seconds: where she ends. */
+function runTo(y0: number, yaw: number, x: number, z: number, s = 8): Body {
+  const walk = new FreeWalk((wx, wz) => index.near(wx, wz, b.y), { walk: 1.6, swim: 1.2, maxDrop: dropLimit }, yaw);
+  let b: Body = { x, y: y0, z, motion: "gravedad", area: "" };
+  for (let t = 0; t < s; t += 0.1) {
+    const c = walk.carry(0.1, b);
+    b = c.body;
+    if (b.motion === "agua") return b;
+    if (!c.busy) b = walk.move(0.1, b, { forward: 1, right: 0, yaw, pitch: 0, run: true });
+  }
+  return b;
+}
+
 /** Running from (x, z) on a floor at y0 the way `yaw`: into the water within `s` seconds? */
 function run(y0: number, yaw: number, x: number, z: number, s = 4): boolean {
   let y = y0;
@@ -41,9 +54,11 @@ describe("se puede tirar desde los pisos de los edificios-árbol de la nave (E13
       const out = e.burbuja.puerta.out;
       // Facing the middle, where the landing looks (yaw: her forward is −sin, −cos).
       const yaw = Math.atan2(-out.x, -out.z);
-      // D95 (T76): a floor in the Sun stands on its terrace's glass, side to side: off it she walks on, never into the water.
-      if (e.def.terraza !== undefined) {
-        expect(run(land.y, yaw, land.x, land.z), e.def.id).toBe(false);
+      // D126 (T98): a floor in a sphere of the solar system stands on its own glass in the sphere's air (no terraces): off
+      // its edge she drops, onto the glass of a floor under it or into the water at the sphere's bottom.
+      if (e.def.esfera !== undefined) {
+        const end = runTo(land.y, yaw, land.x, land.z);
+        expect(end.motion === "agua" || end.y < land.y - 3, `${e.def.id}: ${end.motion} ${end.y.toFixed(1)}`).toBe(true);
         fell++;
         continue;
       }

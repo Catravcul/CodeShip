@@ -43,6 +43,11 @@ export interface AerialState {
   readonly grimorio?: unknown;
   /** D110 (T88): the zone of the 3 she is in, the kingdom of the clouds or the island (src/nivel-escena.ts). Missing: by her place. */
   readonly zona?: "reino" | "isla";
+  /**
+   * D119 (T95): the permit to take sanctuary 3's rocket, given in the 2 once the cuartel's ten posts are passed
+   * (permiso-cohete.ts). Missing: not yet (or derived from `posts`).
+   */
+  readonly permisoCohete?: boolean;
 }
 
 /**
@@ -73,6 +78,7 @@ export function checkAerialState(s: unknown): string | undefined {
   if (s.insectos !== undefined && !(Array.isArray(s.insectos) && s.insectos.every((x) => typeof x === "string"))) return "insectos superados ilegibles";
   if (s.grimorio !== undefined && !Grimorio.legible(s.grimorio)) return "grimorio ilegible";
   if (s.zona !== undefined && s.zona !== "reino" && s.zona !== "isla") return "zona ilegible";
+  if (s.permisoCohete !== undefined && typeof s.permisoCohete !== "boolean") return "permiso ilegible";
   return undefined;
 }
 

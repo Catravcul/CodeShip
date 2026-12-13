@@ -5,7 +5,7 @@ import { blockCorners, blockFrame } from "./arboles-colosales";
 import { CELL } from "../domain/abeja";
 import { troncoDeReposo } from "../domain/abeja-miembro";
 import { poseEnPosadero } from "@modules/fauna/domain/posadero";
-import { PANAL, PUPA_AREA, PUPA_POINT, PUPA_RULES, bajadaAbeja, celdaPlan, esferaAbeja, esferaDeReposo, hollowObstacles, panalPlan, pupaOfArea, pupaPlan, pupaSolid, reposoDeAbeja, rodeoPanal, suenoEnPanal, type CeldaPanal } from "./pupa-abeja";
+import { LARGO_ABEJA, PANAL, PUPA_AREA, PUPA_POINT, PUPA_RULES, bajadaAbeja, celdaPlan, esferaAbeja, esferaDeReposo, hollowObstacles, panalPlan, pupaOfArea, pupaPlan, pupaSolid, reposoDeAbeja, rodeoPanal, suenoEnPanal, type CeldaPanal } from "./pupa-abeja";
 import { CENTRO_NUBES, NUBE_ABEJA, RING_NUBES_M } from "./pisos-nube";
 import { placeAt, step, type Body, type WalkWorld } from "../domain/walk";
 import { shortestWay } from "../domain/route";
@@ -346,9 +346,10 @@ describe("D120 (T94), D64: la abeja nace en su esfera blanquecina transparente d
     for (const q of esferas) expect(d3(q.c, E) - q.r - E.r, q.id).toBeGreaterThan(Lb);
   });
 
-  it("su celda de cría está entera dentro de la esfera, en su centro, con la boca hacia la cima de Ciencias y arriba; mide lo mismo (~86 m)", () => {
-    expect(Lb).toBeGreaterThan(80);
-    expect(Lb).toBeLessThan(92);
+  it("su celda de cría está entera dentro de la esfera, en su centro, con la boca hacia la cima de Ciencias y arriba; mide lo que el emblema común le da (D128: ~8,3 m)", () => {
+    expect(Lb).toBeCloseTo(LARGO_ABEJA, 6);
+    expect(Lb).toBeGreaterThan(8);
+    expect(Lb).toBeLessThan(9);
     expect(p.cell.cuna?.tipo).toBe("esfera");
     for (const q of [p.cell, mouth]) expect(d3(q, E) + p.cell.r).toBeLessThan(E.r);
     const mid = { x: (p.cell.x + mouth.x) / 2, y: (p.cell.y + mouth.y) / 2, z: (p.cell.z + mouth.z) / 2 };

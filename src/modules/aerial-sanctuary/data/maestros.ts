@@ -50,6 +50,13 @@ export interface MaestroDef {
   readonly hechizo?: string;
   /** T75: su especie vive fija en el fondo (la esponja de vidrio, el gusano de tubo): en su tiempo libre no nada, va al fondo. */
   readonly fijo?: boolean;
+  /**
+   * T101 (D130): no es maestro sino el ANIMAL EMBLEMA de su santuario en su forma humana (el cangrejo herradura del 2):
+   * vive como ellos (duerme en su cama, come en el comedor, va a las áreas, donde aprende), no enseña ni guía el yoga y
+   * su tiempo libre lo pasa en su aposento: su forma de especie, de adulto, vive en el fondo de la fosa (D128: a la escala
+   * de los emblemas no cabe en la nave).
+   */
+  readonly emblema?: boolean;
 }
 
 const W = (p: string) => `Wikipedia, ${p}`;
@@ -95,6 +102,8 @@ export const MAESTROS_S2: readonly MaestroDef[] = [
   // ── Resistir lo imposible ──
   M2("tardigrado", "el tardígrado", "resistir: el frío, la sequía y el vacío", `seco se hace un tonel y sobrevivió diez días al vacío del espacio (Jönsson et al. 2008, Current Biology 18: R729–R731)`, "cuidar:tonel"),
   M2("rotifero", "el rotífero", "volver a empezar tras una pausa larga", `unos rotíferos congelados 24 000 años en el permafrost despertaron y se reprodujeron (Shmakova et al. 2021, Current Biology 31: R712–R713)`, "cuidar:despertar"),
+  // T101 (D130): el gusano de Pompeya entra por el cangrejo herradura, que pasa a emblema del 2 (EMBLEMA_S2).
+  M2("alvinella", "el gusano de Pompeya", "aguantar el calor: el cuidado mutuo que protege", `vive con la cola en agua de hasta 50 °C y la cabeza a ~22 °C, en las chimeneas negras de la dorsal del Pacífico Oriental, a ~2 500 m (Ravaux et al. 2013, PLoS ONE 8: e64074; Wikipedia, Pompeii worm); lo cubre un vellón de bacterias que él alimenta con moco y que lo protege (Grzymski et al. 2008, PNAS 105: 17516–17521)`, "cuidar:vellon", true),
   // ── Vivir siglos y milenios ──
   M2("monorhaphis", "la esponja de vidrio", "la memoria larga: guardar lo vivido capa a capa", `el animal más viejo que se conoce: unos 11 000 años, contados en las capas de su espícula de vidrio de hasta 3 m (Jochum et al. 2012, Chemical Geology 300–301: 143–151); las espículas de las esponjas de vidrio llevan la luz como fibras ópticas (Sundar et al. 2003, Nature 424: 899–900)`, "rastrear:vidrio", true),
   M2("arctica", "la almeja de Islandia", "guardarse a tiempo: el descanso que alarga la vida", `«Ming» vivió 507 años (Butler et al. 2013, Palaeogeography, Palaeoclimatology, Palaeoecology 373: 141–151); se entierra y cierra días enteros con el metabolismo casi parado (Strahl et al. 2011, Comparative Biochemistry and Physiology A 158: 513–519)`, "cuidar:concha"),
@@ -102,10 +111,23 @@ export const MAESTROS_S2: readonly MaestroDef[] = [
   M2("lamellibrachia", "el gusano de tubo", "cultivar con otros: la cooperación que dura siglos", `vive de 170 a 250 años (Bergquist, Williams y Fisher 2000, Nature 403: 499–500) con sus bacterias, a las que devuelve sulfato por las raíces para que le hagan sulfuro (Cordes et al. 2005, PLoS Biology 3: e77)`, "cuidar:raices", true),
   // ── El linaje que no muere: sobrevivir a las extinciones ──
   M2("nautilo", "el nautilo", "el equilibrio: subir y bajar sin esfuerzo", `regula su flotación con las cámaras de su concha y sube y baja cientos de metros cada día (Dunstan et al. 2011, PLoS ONE 6: e16312); su linaje ha pasado por las grandes extinciones en ~500 millones de años (Wikipedia, Nautilus)`, "impulso:flotar"),
-  M2("limulus", "el cangrejo herradura", "curar y cuidar la salud", `un linaje de más de 445 millones de años (Rudkin, Young y Nowlan 2008, Palaeontology 51: 1–9); con su sangre azul se hace el LAL, que detecta las toxinas de las bacterias en vacunas y medicinas (Levin y Bang 1964)`, "cuidar:sangre-azul"),
   M2("celacanto", "el celacanto", "la paciencia: vivir despacio", `se creía extinto hace 66 millones de años hasta 1938; vive unos 100 años y su gestación dura unos cinco (Mahé et al. 2021, Current Biology 31: 3621–3628)`, "cuidar:paciencia"),
   M2("hallucigenia", "la hallucigenia", "mirar del derecho y del revés (corregir los errores)", `extinta hace ~500 millones de años, su cuerpo blando quedó en la piedra de Burgess; la dibujaron del revés (Conway Morris 1977), le dieron la vuelta (Ramsköld y Hou 1991) y le encontraron la cabeza: era pariente de los gusanos aterciopelados, su linaje que sigue vivo (Smith y Caron 2015, Nature 523: 75–78)`, "rastrear:reves"),
 ];
+
+/**
+ * EL EMBLEMA DEL 2 EN SU FORMA HUMANA (D130, T101; docs/design/emblemas-y-protectores.md): el cangrejo herradura, que
+ * nace en el agujero negro (domain/limulo.ts) y dentro de la nave vive como los maestros, en su forma humana, sin
+ * enseñar: aprende. Va en el plan de los maestros del 2 (`maestrosPlan(2)`), detrás de ellos; no cuenta entre ellos.
+ */
+export const EMBLEMA_S2: MaestroDef = {
+  id: "limulus",
+  nombre: "el cangrejo herradura",
+  materia: "aprender: el emblema del santuario",
+  porque: `su sangre azul (la hemocianina) da el LAL, la prueba de las toxinas de las bacterias en vacunas y medicinas (Levin y Bang 1964); por ella se capturan cientos de miles al año y muere entre el 10 y el 30 % de los sangrados (ASMFC; Wikipedia, Horseshoe crab); su linaje tiene más de 445 millones de años (Rudkin, Young y Nowlan 2008)`,
+  lecciones: [],
+  emblema: true,
+};
 
 /**
  * LOS RETIRADOS DEL 2 (T75, D94: «deben seguir una temática»): los de T72 que no encajan en «la vida que vence a la
@@ -124,11 +146,13 @@ export const RETIRADOS_S2: Readonly<Record<string, string>> = {
 /** Los maestros del santuario que se juega (T64): los insectos en el 3, las criaturas acuáticas en el 2. */
 export const maestrosDe = (nivel: 2 | 3): readonly MaestroDef[] => (nivel === 2 ? MAESTROS_S2 : MAESTROS);
 /** Un maestro de cualquiera de los dos santuarios, por su especie. */
-export const maestroDef = (id: string): MaestroDef | undefined => MAESTROS.find((m) => m.id === id) ?? MAESTROS_S2.find((m) => m.id === id);
+export const maestroDef = (id: string): MaestroDef | undefined => MAESTROS.find((m) => m.id === id) ?? MAESTROS_S2.find((m) => m.id === id) ?? (id === EMBLEMA_S2.id ? EMBLEMA_S2 : undefined);
 /** Su orden en la lista de su santuario (cada uno su sitio en las rotaciones y los turnos). */
 export const ordenMaestro = (id: string): number => {
   const i = MAESTROS.findIndex((m) => m.id === id);
-  return i >= 0 ? i : MAESTROS_S2.findIndex((m) => m.id === id);
+  if (i >= 0) return i;
+  const j = MAESTROS_S2.findIndex((m) => m.id === id);
+  return j >= 0 || id !== EMBLEMA_S2.id ? j : MAESTROS_S2.length;
 };
 
 /**
@@ -152,6 +176,7 @@ export const LARGO_TOTAL_S2: Readonly<Record<string, Fact<number>>> = {
   rotifero: fact(0.0004, "real", "Wikipedia, Bdelloidea: Philodina roseola, ~0,4 mm"),
   nautilo: fact(0.25, "real", "Wikipedia, Chambered nautilus: la concha hasta ~20 cm, más los tentáculos"),
   limulus: fact(0.6, "real", "Wikipedia, Atlantic horseshoe crab: la hembra, hasta 60 cm con el telson"),
+  alvinella: fact(0.13, "real", "Wikipedia, Pompeii worm: ~10 cm, hasta 13 cm"),
   turritopsis: fact(0.0045, "real", "Wikipedia, Turritopsis dohrnii: la campana, ~4,5 mm"),
   coscinasterias: fact(0.2, "real", "Wikipedia, Coscinasterias tenuispina: hasta ~20 cm de diámetro"),
   somniosus: fact(6.4, "real", "Wikipedia, Greenland shark: hasta 6,4 m"),
@@ -332,7 +357,8 @@ export function maestroMorf(id: string): { m: Morfologia; est: number; escala: n
 
 /** Los maestros de un santuario con su tamaño (en el orden de su lista): los 17 insectos del 3 o los 15 del 2 (T64, T72). */
 export function maestrosPlan(nivel: 2 | 3 = 3): MaestrosPlan {
-  const puestos = maestrosDe(nivel).map((def) => {
+  // T101 (D130): en el 2, detrás de los maestros, su emblema en su forma humana (EMBLEMA_S2).
+  const puestos = [...maestrosDe(nivel), ...(nivel === 2 ? [EMBLEMA_S2] : [])].map((def) => {
     const d = maestroMorf(def.id);
     return { def, m: d.m, escala: d.escala, est: d.est, k: d.est / HUMANO_M };
   });

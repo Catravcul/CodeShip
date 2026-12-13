@@ -9,6 +9,9 @@ import { pose } from "@modules/fauna/data/morfologia/gestos";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { PoolMorfologico } from "./adapters/three/morfologia-instancias";
 import { limitingFactor } from "./adapters/three/limiting-factor";
+import { FiguraMorfologica } from "./adapters/three/morfologia";
+import { LIMULO, adultoLimulo } from "@modules/aerial-sanctuary/domain/limulo";
+import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { GamePad } from "./ui/game-pad";
 import { RootMenu } from "./ui/root-menu";
 
@@ -35,6 +38,9 @@ const CICLO = 4;
 const DIA_POR_S = 1 / 2400;
 
 const fmt = (n: number): string => Math.round(n).toLocaleString("es-ES");
+
+/** Where the adult emblem lies (nuestro: clear of the hatch, the volcano and the vents; its head 3 m short of the hatch's x). */
+export const EMBLEMA_HADAL = { x: 3 - 0.5 * 0.6 * ESCALA_EMBLEMA, z: 110 } as const;
 
 export function crearEscena(host: CompuertaEscenaHost, c: CompuertaS2): EscenaCompuerta {
   return new FondoHadal(host, c);
@@ -82,7 +88,7 @@ class FondoHadal implements EscenaCompuerta {
     s.fog = new THREE.FogExp2(0x000000, 0.011);
     // Lo poco que se ve sin focos: nada; una luz casi nula para que las siluetas no sean agujeros (nuestro).
     s.add(new THREE.HemisphereLight(0x0a1622, 0x000000, 0.05));
-    s.add(this.fondo(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona());
+    s.add(this.fondo(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona(), this.emblema());
     const v = this.volcan();
     s.add(v.g);
     this.lavaLuz = v.luz;
@@ -280,6 +286,23 @@ class FondoHadal implements EscenaCompuerta {
   }
 
   /** La carroña que cayó: un pez muerto en el sedimento, donde acuden los anfípodos. */
+  /**
+   * T101 (D130): el emblema del 2, el cangrejo herradura adulto, a la escala común de los emblemas (×776: 466 m), medio
+   * enterrado en el sedimento contra la pared del antearco, la cabeza hacia la compuerta (salió por ella de la nave).
+   */
+  private emblema(): THREE.Object3D {
+    const f = new FiguraMorfologica(morfologia("limulus")!);
+    const L = adultoLimulo();
+    f.root.scale.setScalar(L);
+    const x = EMBLEMA_HADAL.x;
+    const z = EMBLEMA_HADAL.z;
+    f.root.position.set(x, alturaFosa(x, z) - 0.04 * L, z);
+    f.root.rotation.y = Math.PI / 2;
+    f.aplicar(pose(f.m, "calma", 0));
+    f.root.name = "emblema-limulo-adulto";
+    return f.root;
+  }
+
   private carrona(): THREE.Mesh {
     const g = new THREE.CapsuleGeometry(0.5, 2.6, 4, 10);
     g.rotateZ(Math.PI / 2);
@@ -320,6 +343,7 @@ class FondoHadal implements EscenaCompuerta {
 <small>${FOSA.profundidad.source}</small>
 <p><b>La luz.</b> Sin sol: por debajo de ~${fmt(L.sinSol.value)} m no llega. Los focos del Limiting Factor (diez LED de 20 000 lm) hacen conos que el agua dispersa y apaga. El plancton se enciende al rozarlo; las chimeneas brillan rojo, débil; la lava del volcán, al rojo vivo al salir. Sin infrarrojo: el agua lo absorbe.</p>
 <p><b>La cadena.</b> Todo viene de arriba: la nieve marina y la carroña.</p><ul>${fauna}</ul>
+<p><b>El emblema del santuario 2.</b> Contra la pared del antearco, medio enterrado, el cangrejo herradura adulto (${LIMULO.latin}): nació en el agujero negro de la nave y salió por esta compuerta cuando ya no cabía; aquí mide ${fmt(adultoLimulo())} m (60 cm de verdad, ×${ESCALA_EMBLEMA} como todos los emblemas). Dentro de la nave vive en su forma humana. Su sangre es azul; cada año se sangran ~${fmt(LIMULO.sangradosAlAno)} para el LAL y muere entre el ${Math.round(LIMULO.muerenMin * 100)} y el ${Math.round(LIMULO.muerenMax * 100)} % (ASMFC).</p>
 <p>Xenofióforos sobre el sedimento: protistas gigantes, no animales. El pez más hondo visto: ${fmt(RECORD_PEZ.value)} m (otra fosa).</p>
 <p><small>${L.chimeneas.source}<br>${L.lava.source}<br>${L.bioluminiscencia.source}<br>${L.infrarrojo.source}<br>${FOSA.source}</small></p>`;
     g.style.display = "block";

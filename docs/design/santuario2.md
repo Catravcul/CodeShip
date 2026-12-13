@@ -14,6 +14,17 @@ El santuario 2 (Santuario Marino, nivel 2) es la nave de la montaña: una esfera
 cada construcción ([montana-hueca.md](montana-hueca.md) «La nave de agua», D59–D61). Es la misma escena que el 3
 (`src/aerial-sanctuary.ts` con `nivelEscena() === 2`, layout «nave»). Cada tema tiene su sección.
 
+## El emblema y el protector (D129, D130, T101; 2026-12-13)
+
+Todo en [emblemas-y-protectores.md](emblemas-y-protectores.md). El **emblema** del 2 es el **cangrejo herradura**
+(*Limulus polyphemus*: sangre azul, el LAL, ~600 000 sangrados al año y un 10–30 % que muere): nace en el agujero negro
+transparente y pasa allí sus fases reales (huevo, embrión, larva «trilobites», mudas) a la escala común (×776); cuando
+ya no cabe sale por la compuerta de arriba al fondo de la fosa, donde yace el adulto (466 m); dentro de la nave vive en
+su forma humana con los maestros (duerme, come, aprende). Su cinemática repasa sus fases. El **protector** es el
+**kraken** (ficticio, con el cuerpo del calamar colosal, ×90): guarda la cuna rondando el agujero negro sin entrar, ronda
+la nave de día y acecha de noche. Los dos tienen su área en el Mapa. El **pulpo** queda solo de maestro, y el maestro que
+entra por el cangrejo es el **gusano de Pompeya** ([maestros-s2.md](maestros-s2.md)).
+
 ## El Cuartel de entrenamiento (D119, T95; 2026-12-13)
 
 El piso especial del entrenamiento de la nave es en el 2 el **Cuartel de entrenamiento**: sus diez puestos (1–10) con

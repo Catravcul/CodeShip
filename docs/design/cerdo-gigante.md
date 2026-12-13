@@ -9,6 +9,9 @@
 > ![Las fases reales del cerdo en su bolsa del globo, del cigoto al recién nacido (iPhone 13)](../screenshots/t100-cerdo-fases.png)
 
 > **2026-12-12 (D128):** un solo factor de escala para todos los emblemas (T99 de [plan-2026-12-12.md](../plan-2026-12-12.md)).
+> **Hecho (T99, 2026-12-13):** `ESCALA_EMBLEMA` vive en `fauna/domain/emblema.ts` (común a todos los santuarios;
+> `sanctuary-one/domain/emblema.ts` lo reexporta) y lo usan el cerdo, la abeja del 3 (~8,3 m) y el cangrejo herradura
+> del 2; cambiarlo cambia a todos (`fauna/domain/emblema.test.ts`). [emblemas-y-protectores.md](emblemas-y-protectores.md).
 
 > **D104 (T84, 2026-12-11 18:19): se ve el feto y sus etapas.** Berón: «la animación debe mostrar el feto y las demás
 > etapas (no se ven)». Por qué no se veían: la cinemática `cerdo-nace` empezaba en el parto (k = 1), con el lechón ya

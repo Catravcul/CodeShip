@@ -1,7 +1,7 @@
 import { START_HOUR, type Shift } from "../domain/roster";
 import { ENCARGADOS, type Encargado } from "../data/encargados";
 import { TRAINERS, type Trainer } from "../data/trainers";
-import { MAESTROS, MAESTROS_S2 } from "../data/maestros";
+import { EMBLEMA_S2, MAESTROS, MAESTROS_S2 } from "../data/maestros";
 import { AREAS_ROTACION, type AreaRotacion } from "../data/areas-nave";
 
 /**
@@ -91,8 +91,10 @@ const N_GRUPOS = AREAS_ROTACION.length;
  * T64: el maestro k del santuario 2 (data/maestros.ts MAESTROS_S2) toma en la rotación y en el comedor el sitio del
  * maestro k del 3: nunca están a la vez (cada uno vive en su santuario), y así ni las áreas ni el comedor pasan de su aforo.
  */
+// T101 (D130): y el emblema del 2 en su forma humana, detrás de ellos (el 15.º del 2 toma el sitio del 15.º del 3).
+const PLAN_S2: readonly string[] = [...MAESTROS_S2.map((m) => m.id), EMBLEMA_S2.id];
 const enLugarDe = (id: string): string => {
-  const k = MAESTROS_S2.findIndex((m) => m.id === id);
+  const k = PLAN_S2.indexOf(id);
   return k >= 0 ? MAESTROS[k]!.id : id;
 };
 const IDX = new Map(INTEGRANTES_NAVE.map((id, i) => [id, i]));

@@ -102,6 +102,28 @@ const ESPECIES: readonly Especie[] = [
     ],
   },
   {
+    // T101 (D130): el maestro que entra por el cangrejo herradura (que pasa a emblema).
+    id: "alvinella", fijo: true, come: { forma: "burbujas", mide: 0.3, nombre: "las bacterias de la fuente" }, cria: { mide: 0.05, nombre: "un embrión" }, refugio: { forma: "barro", nombre: "su tubo en la chimenea" },
+    cs: [
+      ["alimentacion", "tentaculos", "Recoge bacterias con los tentáculos", "Saca del tubo sus tentáculos con cilios y recoge las bacterias y la materia del agua de la fuente.", W("Pompeii_worm")],
+      ["defensa", "calor", "La cola en el agua caliente", "Vive con la cola en agua de hasta 50 °C y la cabeza a ~22 °C, en el borde de las chimeneas negras.", "Ravaux et al. 2013, PLoS ONE 8: e64074"],
+      ["social", "vellon", "Su vellón de bacterias", "Alimenta con moco a las bacterias de su espalda, que le forman un vellón de hasta 1 cm y limpian el agua de la fuente.", "Grzymski et al. 2008, PNAS 105: 17516–17521"],
+      ["nido", "tubo", "Su tubo en la chimenea", "Vive en un tubo de capas como de contrachapado, pegado a la pared de la chimenea, con otros cientos.", W("Pompeii_worm")],
+      ["reproduccion", "embrion-frio", "Sus embriones, en lo frío", "Sus embriones solo se desarrollan entre 2 y 20 °C: lejos del calor donde viven sus padres.", W("Pompeii_worm")],
+    ],
+  },
+  {
+    // T101 (D129, D130): el protector del 2, el kraken, con las conductas reales del calamar colosal.
+    id: "kraken", come: { forma: "pez", mide: 0.6, nombre: "una merluza negra", presa: true }, cria: { mide: 0.02, nombre: "un huevo", huevo: true },
+    cs: [
+      ["caza", "acecho", "Caza al acecho", "Espera quieto en la oscuridad y atrapa al pez que pasa con los ganchos de los tentáculos.", W("Colossal_squid")],
+      ["alimentacion", "poco", "Come muy poco", "Su metabolismo es tan lento que un adulto de 500 kg tendría bastante con ~30 g de presa al día.", "Rosa y Seibel 2010, Journal of the Marine Biological Association of the UK 90: 1375–1378"],
+      ["defensa", "ojos", "Ve venir al cachalote", "Sus ojos, los más grandes del reino animal, ven a lo lejos la luz que encienden los cachalotes al cazar.", "Nilsson et al. 2012, Current Biology 22: 683–688"],
+      ["sueno", "flotar", "Flota sin gastar", "Pasa horas a media agua, quieto, con las aletas apenas moviéndose.", W("Colossal_squid")],
+      ["reproduccion", "profundo", "Los jóvenes, arriba", "Los jóvenes viven cerca de la superficie y bajan al crecer; los adultos, de 200 a 4 000 m.", W("Colossal_squid")],
+    ],
+  },
+  {
     id: "celacanto", come: { forma: "pez", mide: 0.2, nombre: "un pez", presa: true }, cria: { mide: 0.2, nombre: "una cría" }, refugio: { forma: "cueva", nombre: "su cueva de lava" },
     cs: [
       ["caza", "aspirar", "Aspira a sus presas", "De noche deriva cerca del fondo y, al notar un pez con su órgano rostral (electrorrecepción), abre la boca de golpe y lo aspira.", W("Coelacanth")],

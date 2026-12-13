@@ -9,7 +9,8 @@ import { heightAt } from "../domain/mountain";
 import { floorWay } from "../domain/floor-way";
 import { APRON_M, BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, INNER_HALF, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { fact } from "./sources";
-import { buildPupa, esferaAbeja, pupaSolid, type PupaPlan } from "./pupa-abeja";
+import { buildPupa, centroNube, esferaAbeja, pupaSolid, type PupaPlan } from "./pupa-abeja";
+import { buildEmblemaS2 } from "./emblema-s2";
 import { AGUJERO_NEGRO_POLO, AGUJERO_NEGRO_TALLA } from "./agujero-negro";
 import { CAMPUS_IN_S1 } from "./campus";
 import { buildPlantaS2, plantaEnAreas } from "./planta-s2";
@@ -936,6 +937,9 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // D64 (T65): on the clouds the bee is born in her sphere (D120; her cloud until then) (data/pisos-nube.ts NUBE_ABEJA: in the crown round the summit since D73), seen from
   // the crown's landing (its lookout); in the ship (sanctuary 2) she is no more.
   const cimaNube = nubes ? entradas.find((e) => e.id === "ciencias:cima") : undefined;
+  // T101 (D129, D130): in the ship (sanctuary 2), the emblem's (the horseshoe crab, born in the black hole) and the
+  // protector's (the kraken) entries in the Mapa (data/emblema-s2.ts).
+  if (!nubes) buildEmblemaS2(b, lookFrom, (id, area) => setPoint(id, { fly: area }));
   const pupa = cimaNube ? buildPupa(b, { x: cimaNube.x, y: cimaNube.y, z: cimaNube.z, from: cimaNube.point }, escena) : buildPupa(b, { x: lookX, y: 0, z: gateWallZ(lookX) + LIP_M / 2, from: lookFrom }, escena);
 
   // ── D62: on the clouds, the take-off from the islands: the mountain's apron, where the south gate's mouth was (its

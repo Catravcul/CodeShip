@@ -15,7 +15,7 @@
  * Pure: what happens at a moment `k` (0 conceived … 1 born … LIFE.gone out of the nest). Its body is ONE model all along,
  * the morphology library's pig (fauna/data/morfologia/cerdo.ts), scaled to its length at that age.
  */
-import { ESCALA_EMBLEMA } from "./emblema";
+import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { advanceCycle, ramp, stageIn, type EmbryoStage } from "@modules/fauna/domain/globe-embryo";
 import { CERDO_L } from "@modules/fauna/data/morfologia/cerdo";
 import { ALARGA, conceptoAt, tramos, type Concepto } from "./cerdo-concepto";

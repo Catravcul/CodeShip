@@ -5,6 +5,14 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-13
 
+- **Los emblemas a una sola escala y el emblema y el protector del 2 (T99, T101; D128–D130)**: `ESCALA_EMBLEMA` (×776)
+  pasa a `fauna/domain/emblema.ts` y la usan el cerdo, la abeja (~8,3 m, antes ~86 m) y el cangrejo herradura; el
+  **cangrejo herradura** es el emblema del 2: nace en el agujero negro transparente y pasa sus fases reales (huevo,
+  embrión, larva «trilobites», 17 mudas), sale por la compuerta de arriba al fondo de la fosa (el adulto, 466 m) y vive
+  dentro en su forma humana; su cinemática repasa sus fases y cuenta lo de su sangre azul y el LAL. El **kraken** (cuerpo
+  del calamar colosal, ×90) es el protector: ronda la cuna, la nave y acecha de noche. Los dos, en el Mapa. El gusano de
+  Pompeya entra de maestro por el cangrejo ([emblemas-y-protectores.md](docs/design/emblemas-y-protectores.md)).
+
 - **La abeja nace en su esfera y el dragón de drones guarda el reino (T94; D120, D121)**: en el reino, la nube de la
   abeja pasa a ser una esfera blanquecina translúcida con su celda de cera dentro, donde se ven sus fases reales; al
   nacer la atraviesa y se agarra a ella por fuera. El protector del 3: 48 drones de espectáculo reales (Verge Aero X7)

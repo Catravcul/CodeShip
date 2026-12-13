@@ -1,9 +1,13 @@
 # La abeja gigante del santuario 3: nace en su esfera y su vida de miembro
 
+> **2026-12-13 (D128, T99, hecho):** la abeja va a la **escala común de los emblemas** (`fauna/domain/emblema.ts`
+> `ESCALA_EMBLEMA`, ×776, la del cerdo y el cangrejo herradura): una obrera real de 10,7 mm → **~8,3 m**
+> (`data/pupa-abeja.ts` `LARGO_ABEJA`, `PUPA_RULES.r` sale de ella). Donde abajo dice ~86 m, hoy son ~8,3 m. Su esfera (1,3 largos de radio) mengua con ella. [emblemas-y-protectores.md](emblemas-y-protectores.md).
+
 > **2026-12-13 (T94, D120; Berón 2026-12-12: «la abeja nace en una esfera blanquecina transparente» para ver todas sus
 > fases)**: hecho. Su nube se quitó; en su sitio del reino de las nubes (junto a la cima de Ciencias, `NUBE_ABEJA` guarda
 > el lugar) hay una **esfera de bruma blanquecina y translúcida** (`ESFERA_ABEJA`, `esferaAbeja`, `data/pupa-abeja.ts`):
-> de 1,3 largos de abeja de radio (~112 m; crece o mengua con ella cuando llegue la escala común de emblemas, T99, D128),
+> de 1,3 largos de abeja de radio (con la escala común, T99: ~11 m),
 > más lechosa hacia el borde y casi clara en el centro (Fresnel; `s3-bee-pupa.ts` `esferaLechosa`). Ficción (nuestro).
 > - **Dentro se ven todas sus fases** (huevo, larva, prepupa, pupa, adulta; *Apis*, reales: tablas de abajo): en el centro
 >   de la esfera, su celda de cría de cera translúcida con su borde (`celdaEnEsfera`), la boca hacia la cima de Ciencias y
@@ -14,7 +18,6 @@
 >   abierto; llena una vuelta, la de arriba y la de abajo hasta 60°; llena la esfera, un paso más afuera).
 > - Los vuelos del reino la rodean (`esfera-abeja` en `obstaculos`). El Mapa dice «La abeja: nace en su esfera» y su «Ir»
 >   sigue llevando al rellano de la cima. Su jornada dice «su esfera» donde decía «su nube».
-> - Su tamaño no cambia aquí (~86 m): lo unifica T99 (D128).
 >
 > ![La esfera blanquecina de la abeja en el reino, con su celda de cera y la prepupa dentro](../screenshots/s3t94-abeja-en-su-esfera.png)
 >
@@ -132,8 +135,8 @@ ya no usa sus lecciones (D34).
   recién nacida (limpia celdas, días 0–3), nodriza (3–12), constructora (12–18), guardiana (18–21) y pecoreadora (21–).
   Vive **140 días**, lo de una obrera de invierno (las de verano, 5–6 semanas). **No crece**: un insecto sale de su
   última muda con su tamaño (real).
-- **Su tamaño**: el de su celda (radio de 21 m; 91 m de hondo; las celdas del panal, iguales): **~86 m** (×8 000 aprox.;
-  ficción).
+- **Su tamaño**: desde D128 (T99) la escala común de los emblemas: **~8,3 m** (×776, como el cerdo; su celda, de
+  2,0 m de radio y 8,7 m de hondo). Antes, el de su celda de 21 m de radio, ~86 m (×8 000 aprox.; ficción).
 - **Se guarda** en la partida del santuario 3 (`abejaK`, `abejas`: `saves/domain/aerial-state.ts`); las partidas de antes
   con `lecciones` se siguen leyendo (se descartan).
 - Dibujada con la abeja de la librería de morfología (`fauna/data/morfologia`, *Apis cerana*) a su tamaño, con sus gestos;

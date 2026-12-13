@@ -1,12 +1,12 @@
-// PX-47 Sanctuary 3, initiation phase 5 (docs/design/santuario3-iniciacion.md §5.3, s3-iniciacion-2), on an iPhone
-// 13 with visible taps only. At 9:00 the trainers on shift give posts 5, 6, 8, 9, 11 and 12. She goes (teleport, chosen
-// in the Mapa's gear) to each: the centrifuge spins up to 4–5 g with her reclined in the gondola; the Il-76MDK
-// takes off from the glacier's blue-ice runway, climbs to 6000 m, pulls 2 g and floats her; the Dragon simulator's screen shows each
-// rehearsal; she docks Dragon by hand inside the IDSS limits and, in the LM simulator's hall, lands the LM by hand inside its gear's; the robotics
-// trainer's screens show the Canadarm2 capturing the Cygnus; the meteorite search and the cold-survival school are
-// acted on the glacier with their things. At lunch the post waits for the next shift, and a trainer sets off early to
-// be at her next place on time; after lunch she waits for each midday trainer at her post (11, 12, 9, 8), and the hand
-// practices come last (their walks move the clock on). Captures in docs/screenshots/s3i2-<paso>-movil.png.
+// PX-47 Sanctuary 2's cuartel, initiation phase 5 (D119, T95, T91: the training's posts 1–10 are the 2's Cuartel de
+// entrenamiento; docs/design/santuario3-puestos.md), on an iPhone 13 with visible taps only. At 9:00 the trainers on
+// shift give posts 5, 6, 8 and 9. She goes (teleport, chosen in the Mapa's gear) to each: the centrifuge spins up to
+// 4–5 g with her reclined in the gondola; post 6 lowers her into the ship's water by the ISS section, with its two
+// safety divers; the Dragon simulator's screen shows each rehearsal; she docks Dragon by hand inside the IDSS limits and,
+// in the LM simulator's hall, lands the LM by hand inside its gear's; the robotics trainer's screens show the Canadarm2
+// capturing the Cygnus; post 10, an Electron from mission control on its front screen. At lunch the post waits for the
+// next shift; after lunch she waits for each midday trainer at her post (9, 8, 10); with the ten done, the permit for
+// the 3's rocket. Captures in docs/screenshots/s3i2-<paso>-movil.png.
 import { mkdirSync } from "node:fs";
 import { goArea, walkTo } from "./s3-detalle.mjs";
 
@@ -235,21 +235,21 @@ async function tapPad(j, label) {
 export async function s3Iniciacion2(j) {
   const p = j.page;
   padChecked.clear();
-  await j.tap('.start-screen .mw-pick[data-pick="aereo"]', "Tarjeta: Santuario Aéreo");
-  await j.tap('.start-screen .mw-go[data-go="aereo"]', "Jugar: Santuario Aéreo");
+  // D119 (T95): the training's posts are the 2's cuartel.
+  await j.tap('.start-screen .mw-pick[data-pick="marino"]', "Tarjeta: Santuario Marino");
+  await j.tap('.start-screen .mw-go[data-go="marino"]', "Jugar: Santuario Marino");
   await p.waitForFunction(() => window.codeshipS3, null, { timeout: 120000 });
   await p.waitForFunction(() => performance.getEntriesByName("codeship-primer-fotograma").length > 0, null, { timeout: 60000 }).catch(() => {});
   await j.detectGpu();
   await p.waitForTimeout(1200);
   await j.resetPerf();
 
-  // 1. At 9:00, who gives each phase-5 post.
+  // 1. At 9:00, who gives each phase-5 post of the cuartel.
   const start = await p.evaluate(() => {
     const c = window.codeshipS3;
-    return { hour: c.hour, of: [5, 6, 8, 9, 11, 12].map((n) => c.trainerOf(n)), crowd: c.crowd.positions() };
+    return { hour: c.hour, of: [5, 6, 8, 9].map((n) => c.trainerOf(n)) };
   });
-  j.check("a las 9 dan los retos 5, 6, 8, 9, 11 y 12 Fausto, Ivelyna, David, Adonis, Amykhuz y Gohageneis", start.of.join() === "fausto,ivelyna,david,adonis,amykhuz,gohageneis", start.of.join());
-  j.check("la gente del glaciar empieza en sus puestos del glaciar", ["ivelyna", "amykhuz", "gohageneis"].every((id) => start.crowd.find((c) => c.id === id)?.there), JSON.stringify(start.crowd.filter((c) => ["ivelyna", "amykhuz", "gohageneis"].includes(c.id))));
+  j.check("a las 9 dan los retos 5, 6, 8 y 9 del cuartel Fausto, Malena, David y Adonis", start.of.join() === "fausto,malena,david,adonis", start.of.join());
   await j.s3Travel("teletransporte");
 
   // 2. Post 5: the centrifuge (Fausto on day 0; D1: the posts rotate every day, so whoever has it today).
@@ -258,42 +258,20 @@ export async function s3Iniciacion2(j) {
   const c5 = await doPost(j, 5, "Puesto 5, centrífuga", "centrifuga", w5.nombre, ["sensores", "boton"]);
   j.check("la centrífuga gira con ella en la góndola y sube a 4–5 g", c5.maxG >= 4 && c5.armTurn > 3, JSON.stringify({ maxG: c5.maxG, armTurn: c5.armTurn, reads: [...c5.reads] }));
 
-  // 3. Post 6: the parabolic flight from the glacier (Ivelyna on day 0).
+  // 3. Post 6: neutral buoyancy in the ship's water (D119), from the NBL's crane platform (Malena, all day in the 2).
   const w6 = await morning(j, 6);
-  await goPost(j, 6, "Vuelo parabólico");
-  const isl6 = (await s3(p)).island;
-  j.check("el puesto 6 está en el glaciar, junto al Il-76MDK de la pista de hielo azul", isl6 === "glaciar", isl6);
-  const c6 = await doPost(j, 6, "Puesto 6, vuelo parabólico", "parabolico", w6.nombre, []);
-  j.check("el Il-76MDK despega, sube a 6000 m, entra a 2 g, flota en ingravidez y aterriza, con ella dentro", ["despegue", "subida", "ingravidez", "salida", "aterrizaje"].every((f) => c6.phases.has(f)) && c6.maxPlaneY >= 5800 && Math.max(...c6.herYs) >= 5800 && c6.reads.has("2,0 g") && c6.reads.has("0,0 g"), JSON.stringify({ phases: [...c6.phases], maxPlaneY: c6.maxPlaneY, herMaxY: Math.max(...c6.herYs), reads: [...c6.reads] }));
+  await goPost(j, 6, "Flotabilidad neutra en el agua de la nave");
+  const deck6 = (await s3(p)).rig[1];
+  const c6 = await doPost(j, 6, "Puesto 6, flotabilidad neutra en el agua de la nave", "agua-nave", w6.nombre, []);
+  j.check("el puesto 6 la baja al agua de la nave, junto al tramo de la ISS (más abajo que la plataforma)", Math.min(...c6.herYs) < deck6 - 3, JSON.stringify({ deck6, min: Math.min(...c6.herYs) }));
 
-  // 4. Lunch: nobody on shift at post 6; the card says when the next shift starts. A trainer sets off early (at most a
-  // quarter of an hour from her post) and, D47 (T53, Berón 2026-12-10: «deben correr a sus puestos de trabajo a máxima
-  // velocidad»), runs: she is at the camp by 11.
-  await p.evaluate(() => window.codeshipS3.setHour(10.75));
-  await p.waitForTimeout(1500);
-  const early = await p.evaluate((id) => ({ hour: window.codeshipS3.hour, ella: window.codeshipS3.crowd.positions().find((c) => c.id === id) }), w6.persona);
-  let llega = early;
-  for (let k = 0; k < 120 && !(llega.ella?.key === "cruce" && llega.ella.there); k++) {
-    await p.waitForTimeout(250);
-    llega = await p.evaluate((id) => ({ hour: window.codeshipS3.hour, ella: window.codeshipS3.crowd.positions().find((c) => c.id === id) }), w6.persona);
-  }
-  j.check(`antes de las 11 ${w6.nombre} ya sale hacia el campamento para comer y llega corriendo a su hora`, early.hour < 11 && early.ella?.key === "cruce" && !!llega.ella?.there && llega.hour < 11.02, JSON.stringify({ early, llega }));
+  // 4. Lunch: nobody on shift at post 5; the card says when the next shift starts.
   await p.evaluate(() => window.codeshipS3.setHour(11.3));
+  await goPost(j, 5, "Centrífuga");
   await j.showPanel(".s3-ui .cm-why");
-  const lunch = await p.evaluate(() => ({ who: window.codeshipS3.trainerOf(6) ?? null, card: document.querySelector(".s3-ui .cab-machine:not(.hidden) .cm-why")?.textContent ?? "", off: !!document.querySelector('.s3-ui .cab-machine:not(.hidden) [data-act="reto"][disabled]') }));
-  // Since T21 the post is run by its insect in charge and a person, equals since D1: «con la mosca y Malena».
-  const w6b = await quien(j, 6, 12.5);
-  j.check(`a la hora de comer el puesto 6 espera: la tarjeta dice que el siguiente turno empieza a las 12:00, con su insecto y ${w6b.nombre}`, lunch.who === null && lunch.off && new RegExp(`el siguiente empieza a las 12:00, con [^.]*${w6b.nombre}`).test(lunch.card), JSON.stringify(lunch));
-  await capture(j, "pausa", "Puesto 6 a la hora de comer");
-  // 5. After lunch, post 11: meteorites on the blue ice (Amykhuz).
-  const w11 = await onShift(j, 11);
-  await goPost(j, 11, "Geología");
-  await doPost(j, 11, "Puesto 11, meteoritos en el hielo azul", "meteoritos", w11.nombre, ["moto-nieve", "meteorito", "gps", "etiqueta", "contador", "camara-foto", "libro", "pinzas", "bolsa", "cinta", "bandera"]);
-
-  // 6. Post 12: cold survival (Nesvitor at midday).
-  const w12 = await onShift(j, 12);
-  await goPost(j, 12, "Supervivencia en frío");
-  await doPost(j, 12, "Puesto 12, supervivencia en frío", "frio", w12.nombre, ["tienda-scott", "muro-nieve", "zanja-techo", "hornillo", "olla", "radio-hf", "antena"]);
+  const lunch = await p.evaluate(() => ({ who: window.codeshipS3.trainerOf(5) ?? null, card: document.querySelector(".s3-ui .cab-machine:not(.hidden) .cm-why")?.textContent ?? "", off: !!document.querySelector('.s3-ui .cab-machine:not(.hidden) [data-act="reto"][disabled]') }));
+  j.check("a la hora de comer el puesto 5 espera: la tarjeta dice que el siguiente turno empieza a las 12:00", lunch.who === null && lunch.off && /el siguiente empieza a las 12:00/.test(lunch.card), JSON.stringify(lunch));
+  await capture(j, "pausa", "Puesto 5 a la hora de comer");
 
   // 7. Post 9: robotics (Adonis) — the Canadarm2 capture on the trainer's screens.
   const w9 = await onShift(j, 9);
@@ -409,6 +387,21 @@ export async function s3Iniciacion2(j) {
   const toastL = (await j.texts(".s3-ui .cab-toast.on"))[0] ?? "";
   j.check("el LM toca dentro de los límites del tren (3,05 m/s y 1,22 m/s): posada", !!m?.landed?.ok && /Posada/.test(toastL), JSON.stringify({ landed: m?.landed, toastL }));
   await until(j, (q) => q.mode === "libre", 15000);
+
+  // 9. Post 10: an Electron from mission control (on its front screen), then the permit (the other posts by the hook:
+  // PX-46 plays 1, 2, 3, 4 and 7).
+  await p.evaluate(() => window.codeshipS3.passPosts([1, 2, 3, 4, 7]));
+  const w10 = await onShift(j, 10);
+  await goPost(j, 10, "Control de misión");
+  await p.evaluate(() => {
+    window.__px47screen = false;
+    window.__px47t = setInterval(() => (window.__px47screen ||= !!window.codeshipS3.launch?.screen?.visible), 150);
+  });
+  await doPost(j, 10, "Puesto 10, control de misión", "electron", w10.nombre, []);
+  const screen = await p.evaluate(() => (clearInterval(window.__px47t), window.__px47screen));
+  j.check("en la pantalla grande del control de misión, el Electron", screen, String(screen));
+  const permiso = await p.evaluate(() => window.codeshipS3.passed);
+  j.check("con los diez puestos del cuartel, el permiso del cohete del 3", [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].every((n) => permiso.includes(n)), JSON.stringify(permiso));
 
   j.check("sin errores en la página", j.errors.length === 0, j.errors.slice(0, 3).join(" | "));
 }

@@ -1,7 +1,9 @@
+import { N_MOLINOS, POTENCIA_MOLINO_KW, buildMolinos } from "./molinos-arbol";
+import { HIDRAULICA, PELTON, buildHidraulica } from "./hidraulica-s3";
 import { ARBOLES_COLOSALES } from "@modules/aerial-sanctuary/data/arboles-colosales";
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, TRAINING_TOWERS, ceilingAt, colossalTrees, MARCO, hollowPlan, specialFloorPlan } from "./montana";
+import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, SALAS_ESPECIAL_S3, TRAINING_TOWERS, ceilingAt, colossalTrees, MARCO, hollowPlan, specialFloorPlan } from "./montana";
 import { CEDRO, CEDRO_PARED, blockCorners } from "./arboles-colosales";
 import { ESFERAS_PISO, radioCubierta } from "./pisos-esfera";
 import { CENTRO_NUBES, PISOS_NUBE, RING_NUBES_M, cimaDeNube } from "./pisos-nube";
@@ -240,7 +242,9 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(N.areas.find((a) => a.id === "entrenamiento:nubes")).toBeDefined();
     // The special floor's rooms at its cloud's height; the campus's services on their floors.
     const sf = P.esferas.find((e) => e.def.especial)!;
-    for (const id of SPECIAL_FLOOR.cols.flat(2)) expect(N.areas.find((a) => a.id === `entrenamiento:${id}`)?.floorY, id).toBe(sf.suelo);
+    // T91 (D119): in the 3 only the suit-up room stays; the cuartel's rooms are the 2's (its «nave» keeps them).
+    for (const id of SPECIAL_FLOOR.cols.flat(2)) expect(N.areas.find((a) => a.id === `entrenamiento:${id}`)?.floorY, id).toBe(SALAS_ESPECIAL_S3.includes(id) ? sf.suelo : undefined);
+    expect(N.machines.filter((m) => m.post !== undefined && m.post >= 1 && m.post <= 10 && m.area.startsWith("entrenamiento:")).map((m) => `${m.id}@${m.area}`), "ningún puesto del cuartel en el 3").toEqual([]);
     for (const id of Object.keys(CAMPUS_IN_S1)) expect(N.areas.find((a) => a.id === `entrenamiento:${id}`), id).toBeDefined();
     // From the islands (the helipad's apron) one flies to every floor's landing and back (Áreas «Ir»).
     for (const e of P.entradas) expect(shortestWay(N.graph, "entrenamiento:helipuerto:centro", e.point), e.id).toBeDefined();
@@ -537,7 +541,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(RETIRADO_S3.inertes).toContain("glaciar-avion");
   });
 
-  it("§15 El protector del 3 (D121, T94): el dragón de drones, 48 drones reales que dibujan un dragón y rodean el reino; su hangar con sus plataformas de carga y su ficha en el Mapa", () => {
+  it("§17 El protector del 3 (D121, T94): el dragón de drones, 48 drones reales que dibujan un dragón y rodean el reino; su hangar con sus plataformas de carga y su ficha en el Mapa", () => {
     // Berón 2026-12-12 (D121): «el protector del 3: el dragón de drones… la contraparte de la anaconda del 1, vuela alrededor del reino».
     const a = N.areas.find((q) => q.id === DRAGON_AREA)!;
     expect(a.label).toMatch(/protector/);
@@ -549,5 +553,41 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(padsDragon().length).toBe(48);
     // Only in the 3's kingdom: the 2's ship has none.
     expect(area(DRAGON_AREA)).toBeUndefined();
+  });
+
+  it("§16 D116 (T91): el lanzacohetes del reino, un edificio-árbol de agua con la 39A a escala real, y del cuartel en el 3 solo el gimnasio y los trajes (D119)", () => {
+    // Berón 2026-12-12: «la plataforma también es un edificio-árbol con relleno de agua… despegar desde 40 km sale del 99 % de la atmósfera».
+    const N = buildLayout(1.5, "nubes");
+    const P = N.lanzacohetes!;
+    expect(P.arbol.towers.length).toBe(2);
+    expect(P.arbol.towers.every((t) => t.frame.length > 0 && t.tips.length === 2)).toBe(true);
+    expect(N.world.waters.some((w) => w.area === "lanzacohetes-columna-1:tronco")).toBe(true);
+    expect(N.props.find((q) => q.kind === "falcon9")!.y).toBe(P.cohete.y);
+    expect(N.props.find((q) => q.kind === "crew-tower")!.size?.y).toBeCloseTo(105.8, 1);
+    expect(N.areas.some((a) => a.id === "plataforma:trinchera")).toBe(true);
+    expect(N.machines.some((m) => m.id === "plataforma-acceso" && m.y === P.cubiertaY)).toBe(true);
+    // The cuartel's rooms are the 2's: in the 3 only the gym and the suit-up room of the special floor.
+    expect(SALAS_ESPECIAL_S3).toEqual(["gimnasio", "trajes"]);
+    expect(N.areas.some((a) => a.id === "entrenamiento:nbl")).toBe(false);
+    expect(buildLayout(1.5).areas.some((a) => a.id === "entrenamiento:nbl")).toBe(true);
+  });
+
+  it("§15 D115, D117 (T90, T92): los molinos-árbol (edificios-árbol del 1 con la hélice del Dongfang en una cara, en la corriente en chorro) sustituyen a los E-33, y la hidráulica recoge en la isla el agua que cae de las nubes", () => {
+    // Berón 2026-12-12: «los molinos pasan a ser edificios-árbol colosales… la hélice ocupa una cara» (D115).
+    const N = buildLayout(1.5, "nubes");
+    expect(N.props.some((p) => p.kind === "turbine")).toBe(false);
+    expect(N_MOLINOS).toBeGreaterThanOrEqual(2);
+    const isla = buildMolinos("isla", 1.5);
+    const reino = buildMolinos("reino", 1.5);
+    expect(isla.mecanismos).toHaveLength(N_MOLINOS);
+    for (const m of isla.mecanismos) expect(m.rotorR * 2).toBeGreaterThanOrEqual(310);
+    for (const t of isla.torres.towers) expect(t.column).toBeGreaterThan(CAPA_ISLA.cima);
+    expect(reino.torres.world.floors.filter((f) => /^molino-\d:piso-\d+$/.test(f.id))).toHaveLength(3 * N_MOLINOS);
+    expect(POTENCIA_MOLINO_KW).toBe(26000);
+    // D117: the catch structure with its Peltons (Bieudron's head).
+    const h = buildHidraulica(1.5);
+    expect(h.torre.towers).toHaveLength(1);
+    expect(PELTON.saltoBrutoM.value).toBe(1883);
+    expect(HIDRAULICA.caidaDesde).toBe(CAPA_ISLA.base);
   });
 });

@@ -184,10 +184,13 @@ export async function s3Detalle(j) {
     const c = window.codeshipS3;
     return { areas: c.layout.areas.filter((a) => a.island === "entrenamiento").map((a) => a.id), k: c.layout.k };
   });
-  j.check("Áreas tiene las salas nuevas: la sala de control de la NBL, la cámara hiperbárica, Orion, la piscina de supervivencia, los simuladores de Dragon y del LM y el centro de robótica", ["entrenamiento:nbl-control", "entrenamiento:nbl-hiperbarica", "entrenamiento:svmf-orion", "entrenamiento:supervivencia", "entrenamiento:simulador-dragon", "entrenamiento:simulador-lm", "entrenamiento:robotica"].every((a) => data.areas.includes(a)), data.areas.join(", "));
+  // T91 (D119): the cuartel's rooms (NBL, simulators, robotics, centrifuge, medical, SVMF, survival, control) are the 2's;
+  // the 3 keeps the gym and the suit-up room of its special floor. Their shots are skipped here.
+  const cuartel = ["entrenamiento:nbl-control", "entrenamiento:nbl-hiperbarica", "entrenamiento:svmf-orion", "entrenamiento:supervivencia", "entrenamiento:simulador-dragon", "entrenamiento:simulador-lm", "entrenamiento:robotica"];
+  j.check("las salas del cuartel ya no están en el 3 (son del santuario 2: T95, T91); quedan el gimnasio y la sala de trajes", cuartel.every((a) => !data.areas.includes(a)) && ["entrenamiento:gimnasio", "entrenamiento:trajes"].every((a) => data.areas.includes(a)), data.areas.join(", "));
 
   let maxCalls = 0;
-  for (const sh of SHOTS) {
+  for (const sh of SHOTS.filter((q) => data.areas.includes(q.id) || !q.id.startsWith("entrenamiento:") || q.at)) {
     const went = await goArea(j, sh.id, sh.title, sh.sign, sh.at);
     const st = await s3(p);
     j.check(`«Ir» la lleva a ${sh.title}${sh.sign ? ` (${sh.sign})` : ""}`, went && st.mode === "libre" && st.where.includes((sh.sign ?? sh.title).replace(/ \(.*\)$/, "")), st.where);

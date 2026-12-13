@@ -121,6 +121,18 @@ export function woodDeck(rects: readonly { readonly x0: number; readonly x1: num
 }
 
 /**
+ * D116 (T91): solid boxes of the trees' wood (the planks and colour of their frame, `armazon`) for what is built of it
+ * elsewhere: the 3's launch pad's deck and service tower (adapters/three/s3-lanzacohetes.ts). One mesh.
+ */
+export function woodBlocks(solids: readonly { readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number; readonly z0: number; readonly z1: number }[], name: string, color = 0x6b4526): THREE.Mesh {
+  const geos = solids.map((q) => woodUV(box(q.x0, q.x1, q.y0, q.y1, q.z0, q.z1)));
+  const m = new THREE.Mesh(geos.length ? mergeGeometries(geos) : new THREE.BufferGeometry(), woodMat(color));
+  for (const g of geos) g.dispose();
+  m.name = name;
+  return m;
+}
+
+/**
  * A model's geometry at its true size, standing on y = 0, its front towards −z, with vertex colours (each part of a
  * composite its own; `plain` paints it all white, for a recoloured copy whose material carries the colour).
  */

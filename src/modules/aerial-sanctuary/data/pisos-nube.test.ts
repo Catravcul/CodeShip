@@ -115,7 +115,9 @@ describe("los pisos sobre sus nubes (D62)", () => {
         for (const id of ["lanzadera", "parque", "muelle", "plataforma"] as const) {
           const i = L.islands.find((q) => q.id === id)!;
           const e = E.find((q) => q.id === id)!;
-          expect(i.deckY, id).toBeCloseTo(e.y, 6);
+          // D116 (T91): the launch pad's deck stands on its columns, over its cloud, by the height rule.
+          if (id === "plataforma") expect(i.deckY, id).toBeGreaterThan(e.y + 100);
+          else expect(i.deckY, id).toBeCloseTo(e.y, 6);
           expect(Math.hypot((i.rect.x0 + i.rect.x1) / 2 - e.x, (i.rect.z0 + i.rect.z1) / 2 - e.z), id).toBeLessThan(e.r);
           expect(i.pad.at.y, id).toBeGreaterThan(e.y - 0.01);
         }

@@ -581,7 +581,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(SALAS_ESPECIAL_S3).toEqual(["gimnasio", "trajes"]);
     expect(N.areas.some((a) => a.id === "entrenamiento:nbl")).toBe(false);
     expect(buildLayout(1.5).areas.some((a) => a.id === "entrenamiento:nbl")).toBe(true);
-  });
+  }, 30000); // CI es ~3× más lenta (5 s por defecto)
 
   it("§15 D115, D117 (T90, T92): los molinos-árbol (edificios-árbol del 1 con la hélice del Dongfang en una cara, en la corriente en chorro) sustituyen a los E-33, y la hidráulica recoge en la isla el agua que cae de las nubes", () => {
     // Berón 2026-12-12: «los molinos pasan a ser edificios-árbol colosales… la hélice ocupa una cara» (D115).

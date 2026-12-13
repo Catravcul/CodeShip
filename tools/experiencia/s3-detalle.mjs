@@ -151,7 +151,7 @@ const SHOTS = [
   { id: "entrenamiento:medico", title: "Centro médico y de selección", label: "medico-espera", look: { kind: "mostrador" }, stand: 6, pitch: -0.12, kinds: [] },
   { id: "entrenamiento:medico-hipobarica", title: "Cámara hipobárica", label: "hipobarica", look: { dx: -6 }, stand: 0, back: 1, pitch: -0.15, kinds: [] },
   { id: "entrenamiento:supervivencia", title: "Supervivencia en el agua", label: "supervivencia", go: { pool: "supervivencia-piscina" }, look: { kind: "mets" }, stand: 0, back: 0.5, pitch: -0.25, kinds: ["mets", "balsa", "izado", "silla-socorrista", "chalecos"] },
-  { id: "entrenamiento:helipuerto", title: "Helipuerto", label: "helipuerto", look: { kind: "manga" }, stand: 10, pitch: -0.15, kinds: [] },
+  // D118, T93: no helicopter in the 3 (only the rocket): its helipad and take-off apron are not shot here.
   // The campus's services, inside the mountain on sanctuary 1's floors that do them (the sign says the floor's own
   // name in sanctuary 1, `sign`, and she stands in its area, `at`) (montana-hueca.md: the dining room, the hospital,
   // the laboratories, the workshop): sanctuary 1's furniture, not fixtures. The residence is the crown of the castles
@@ -161,10 +161,6 @@ const SHOTS = [
   { id: "entrenamiento:clinica", title: "Clínica de medicina de vuelo", sign: "Hospital", at: "servicios:piso-2", label: "clinica", look: { centre: "servicios:piso-2" }, stand: 4, pitch: -0.15, kinds: [] },
   { id: "entrenamiento:laboratorio", title: "Laboratorio de muestras", sign: "Laboratorios", at: "ciencias:piso-1", label: "laboratorio", look: { centre: "ciencias:piso-1" }, stand: 4, pitch: -0.12, kinds: [] },
   { id: "entrenamiento:taller", title: "Taller de prototipos", sign: "Mecánica y garaje", at: "produccion:piso-2", label: "taller", look: { centre: "produccion:piso-2" }, stand: 4, pitch: -0.12, kinds: [] },
-  // D62: no inside of the mountain (nor its south gate's tunnel): from the take-off apron on the south face, the clouds
-  // with the floors round the summit and the bee's cloud by the crown (D64, D73). The apron is on the helipad's ground:
-  // its sign says «Helipuerto del campus».
-  { id: "entrenamiento:despegue", title: "Despegue a las nubes", sign: "Helipuerto del campus", at: "entrenamiento:helipuerto", label: "nubes", look: { centre: "entrenamiento:pupa" }, stand: 0, pitch: 0.15, kinds: [] },
 ];
 
 export async function s3Detalle(j) {

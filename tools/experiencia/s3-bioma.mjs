@@ -30,9 +30,12 @@ async function goArea(j, id, title) {
   await j.tap(".areas-window .ar-view", "Volver al mapa");
   await j.tap(`.areas-window [data-pick="${id}"]`, `${title} en el mapa`);
   const ok = await j.tap(`.areas-window [data-area="${id}"]`, `Ir: ${title}`);
-  for (let i = 0; i < 40 && (await j.page.evaluate(() => window.codeshipS3.mode)) !== "libre"; i++) await j.page.waitForTimeout(500);
-  await j.page.waitForTimeout(600);
-  return ok && (await j.page.evaluate(() => window.codeshipS3.mode)) === "libre";
+  // D110 (T88): an area in the other zone of the 3 (the kingdom or the island) reloads the page through the cloud layer.
+  const mode = () => j.page.evaluate(() => window.codeshipS3?.mode ?? null).catch(() => null);
+  await j.page.waitForTimeout(800);
+  for (let i = 0; i < 240 && (await mode()) !== "libre"; i++) await j.page.waitForTimeout(500);
+  await j.page.waitForTimeout(1200);
+  return ok && (await mode()) === "libre";
 }
 
 async function capture(j, label, title) {
@@ -110,13 +113,13 @@ export async function s3Bioma(j) {
   j.check("desde el mirador se ve la nube de la abeja, donde está su celda (D64; antes el agujero negro, D55, y el panal, D13)", seen.on && seen.names.length > 0, JSON.stringify(seen));
   // At the lookout the label says the cell's stage (s3-abeja.ts: her area or her lookout).
   let tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
-  j.check("en el mirador, la etiqueta dice la etapa de la abeja: la larva en el fondo de la celda", /La abeja, dentro de su nube · .*[Ll]arva/.test(tag), tag);
+  j.check("en el mirador, la etiqueta dice la etapa de la abeja: la larva en el fondo de la celda", /La abeja, (dentro de su nube|en su esfera) · .*[Ll]arva/.test(tag), tag);
   maxCalls = Math.max(maxCalls, await p.evaluate(() => window.__codeshipFrame?.calls ?? 0));
   await capture(j, "pupa-larva", "La nube de la abeja: la larva");
   await p.evaluate(() => (window.codeshipS3.abeja.k = 12 / 19));
   await p.waitForTimeout(800);
   tag = await p.evaluate(() => document.querySelector(".s3-pupa-etapa:not(.hidden)")?.textContent ?? "");
-  j.check("la etiqueta sigue la etapa de la abeja", /La abeja, dentro de su nube · \S|Su nube · otra abeja|Abeja n\.º \d+: \S/.test(tag), tag);
+  j.check("la etiqueta sigue la etapa de la abeja", /La abeja, (dentro de su nube|en su esfera) · \S|Su nube · otra abeja|Abeja n\.º \d+: \S/.test(tag), tag);
   await capture(j, "pupa", "La nube de la abeja con la pupa");
 
   // ── D34 (T44, Berón 2026-12-09): the bee is born a sorceress of level 3, knowing every task and spell of sanctuary 3,
@@ -133,8 +136,13 @@ export async function s3Bioma(j) {
   await p.evaluate(() => {
     const c = window.codeshipS3;
     const s = c.abeja.vivas.last[0];
-    c.putAt(s.x + Math.sin(s.yaw) * 3, s.y + 0.05, s.z + Math.cos(s.yaw) * 3);
-    c.look(s.yaw, -0.2);
+    // D119: her post 13 is the suits' room, whose machine also takes the orange button: stand on her far side from it.
+    const m = c.layout.machines.find((q) => q.id === "trajes-puesto");
+    const dx = m ? s.x - m.x : Math.sin(s.yaw);
+    const dz = m ? s.z - m.z : Math.cos(s.yaw);
+    const L = Math.hypot(dx, dz) || 1;
+    c.putAt(s.x + (dx / L) * 2, s.y + 0.05, s.z + (dz / L) * 2);
+    c.look(Math.atan2(dx, dz), -0.2);
   });
   await p.waitForTimeout(1200);
   await j.showPanel(".s3-abeja-card");
@@ -262,7 +270,7 @@ export async function s3Bioma(j) {
   // rotación de tareas»; «usan las mismas construcciones humanas»): at 7 each does the yoga, trains or gives class in the
   // area the rotation gives him (the yoga room, the gym, the calisthenics or the classroom), at human size; never all in
   // the same one.
-  await goArea(j, "entrenamiento:despegue", "Despegue a las nubes");
+  await goArea(j, "ciencias:cima", "Cima de Ciencias"); // (D118: no take-off apron any more)
   await p.evaluate(() => window.codeshipS3.setHour(7.1));
   let ms;
   // (A jump of the clock puts each where his day puts him; a few seconds to draw them.)

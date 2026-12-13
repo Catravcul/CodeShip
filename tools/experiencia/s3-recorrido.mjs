@@ -1,14 +1,12 @@
 // PX-45 Sanctuary 3, the aerial sanctuary (Berón, 2026-11-18; docs/design/santuario3-estructura.md), on an iPhone 13
-// with visible taps only. The start screen's «Jugar» on 3 puts Doménica on the campus's helipad, walking (gravity: the
-// left stick moves her, the right one the camera). Since D62 the 3 is over the clouds (no hollow mountain, no gates):
-// Tareas' «Ir» walks her to the take-off apron and flies her up to post 2 on the special floor's cloud (never a
-// teleport: the journey bar with «Parar»); a task on another island (the launch, on the crew pad's cloud) flies her
-// there by herself; the Mapa flies her back to the campus's helipad, whose navigation machine opens the island window
-// and «Volar», with the flight programmed on the sheet («Por reto»), flies her in sight to the launch cap; there the Mapa's «Ir» takes her to the Electron's slab over its cloud
-// (D74: no tree nor lift), from where she sees the Electron and the crew pad's Falcon 9 ~1,1 km away. Captures in
-// docs/screenshots/s3-<paso>-movil.png.
+// with visible taps only. Since the plan of 2026-12-12 (D110–D119) the 3 is two scenes: the kingdom of the clouds at
+// 40 km and, under the sea of clouds, the island; the training went to the 2 and its only transport is the rocket. The
+// start screen's «Jugar» on 3 puts Doménica on the Sciences' top in the kingdom, walking (gravity: the left stick moves
+// her, the right one the camera). Tareas' «Ir» flies and walks her to post 13, the suits' room (never a teleport: the
+// journey bar with «Parar»); a task on the island (post 11, the glacier's meteorites) takes her through the cloud layer
+// to the other scene; the Mapa's «Ir» to the crew pad brings her back up to the kingdom, where the Mapa shows every area
+// of the 3 with its category chips. Captures in docs/screenshots/s3-<paso>-movil.png.
 import { mkdirSync } from "node:fs";
-import { stickTo } from "./s3-detalle.mjs";
 
 async function capture(j, label, title) {
   await j.page.waitForTimeout(500);
@@ -98,21 +96,6 @@ async function track(j, ok, ms, maxMs) {
   return { s, worst, at, gates, modes: [...modes], ok: worst <= maxMs };
 }
 
-/** Turn the camera with its stick (visible drags) until it looks at a prop of the layout. */
-async function face(j, kind) {
-  const p = j.page;
-  for (let i = 0; i < 14; i++) {
-    const diff = await p.evaluate((k) => {
-      const c = window.codeshipS3;
-      const t = c.layout.props.find((x) => x.kind === k);
-      const want = Math.atan2(-(t.x - c.body.x), -(t.z - c.body.z));
-      return Math.atan2(Math.sin(want - c.yaw), Math.cos(want - c.yaw));
-    }, kind);
-    if (Math.abs(diff) < 0.12) return;
-    await j.stick(".vstick.s3-look", diff > 0 ? -40 : 40, 0, Math.min(1200, 200 + Math.abs(diff) * 450));
-  }
-}
-
 export async function s3Recorrido(j) {
   const p = j.page;
   // 1. The start screen: «Jugar» on 3.
@@ -124,10 +107,11 @@ export async function s3Recorrido(j) {
   await p.waitForTimeout(1500);
   await j.resetPerf();
   const s0 = await s3(p);
-  j.check("«Jugar» en el 3 empieza el santuario aéreo: Doménica en el helipuerto de la isla de entrenamiento, andando", s0?.island === "entrenamiento" && s0.body.area === "entrenamiento:helipuerto" && s0.body.motion === "gravedad", JSON.stringify(s0?.body));
+  const zona0 = await p.evaluate(() => window.codeshipS3.zona);
+  j.check("«Jugar» en el 3 empieza el santuario aéreo: Doménica en la cima de Ciencias del reino de las nubes, andando (D110)", zona0 === "reino" && s0?.body.area === "ciencias:cima" && s0.body.motion === "gravedad", JSON.stringify({ zona0, ...s0?.body }));
   j.check("con gravedad hay dos joysticks: «Moverse» la mueve a ella y «Mirar» la cámara", s0.move && s0.look, JSON.stringify({ move: s0.move, look: s0.look }));
   j.check("no queda la pantalla de inicio ni la partida del espacio", await p.evaluate(() => !document.querySelector(".start-screen:not(.hidden)") && !window.codeship));
-  await capture(j, "inicio", "Santuario 3: el helipuerto de la isla de entrenamiento");
+  await capture(j, "inicio", "Santuario 3: la cima de Ciencias del reino");
   // The same Switch controls as sanctuary 1 (ui/game-pad.ts, reglas.md §5.7): every button there, the general ones on −, +, capture and home.
   const pad = await p.evaluate(() => {
     const on = [...document.querySelectorAll(".switch-pad:not(.hidden) .ap-btn:not(.free)")].map((b) => b.getAttribute("aria-label"));
@@ -154,88 +138,56 @@ export async function s3Recorrido(j) {
   await j.stick(".vstick.s3-move", 0, -45, 2500);
   const s1 = await s3(p);
   const walked = Math.hypot(s1.body.x - s0.body.x, s1.body.z - s0.body.z);
-  j.check("el joystick «Moverse» la hace andar por la isla", walked > 1 && s1.body.motion === "gravedad", `${walked.toFixed(2)} m`);
+  j.check("el joystick «Moverse» la hace andar por el reino", walked > 1 && s1.body.motion === "gravedad", `${walked.toFixed(2)} m`);
   await j.stick(".vstick.s3-look", 40, 0, 900);
   const s1b = await p.evaluate(() => window.codeshipS3.yaw);
   j.check("el joystick «Mirar» gira la cámara", Math.abs(s1b - Math.PI) > 0.05, String(s1b));
   await j.tap(".s3-view", "Vista: 3ª persona");
-  await capture(j, "tercera", "Santuario 3: en tercera persona en la isla de entrenamiento");
+  await capture(j, "tercera", "Santuario 3: en tercera persona en el reino");
   await j.tap(".s3-view", "Vista: 1ª persona");
 
-  // 3. The task list: the initiation's posts of this island, each with «Ir»; she walks to post 2, the medical centre (the centrifuge seats her in its gondola on arrival).
-  // (With s3-iniciacion-2 every post here has its challenge: the «En construcción» card is checked by PX-47's posts 10
-  // and 13; post 6 went to the glacier.)
+  // 3. The task list: the 3's missions, each with «Ir» (D119: the training's posts went to the 2; here the meteorites,
+  // the cold survival, the suits and the launch). «Ir» to post 13, the suits' room: she flies to its floor and walks in.
   // T74 (D90): the list is the guide's «Misiones» view, from the pad's «+» Tareas (the view last seen: Misiones).
   const goOf = (id) => p.evaluate((x) => window.codeshipS3.tasks.findIndex((t) => t.id === x), id);
   await j.tap(".switch-pad .ap-plus", "+ Tareas");
-  const rows = await p.evaluate(() => [...document.querySelectorAll(".guide-window .mm-list [data-go]")].length);
-  j.check("Tareas › Misiones lista los puestos de la iniciación, cada uno con «Ir»", rows >= 8, String(rows));
+  const rows = await p.evaluate(() => ({ rows: document.querySelectorAll(".guide-window .mm-list [data-go]").length, tasks: window.codeshipS3.tasks.length }));
+  j.check("Tareas › Misiones lista las misiones del 3, cada una con «Ir»", rows.rows >= 4 && rows.rows === rows.tasks, JSON.stringify(rows));
   await capture(j, "tareas", "Santuario 3: Tareas, vista Misiones");
-  await j.tap(`.guide-window [data-go="${await goOf("s3-puesto-2")}"]`, "Ir: Centro médico");
-  const s2 = await until(j, (s) => s.mode !== "ruta" || s.bar, 3000);
-  j.check("«Ir» la lleva andando (barra del viaje con «Parar»; sin joystick de moverse)", s2.mode === "ruta" && s2.stop && !s2.move, JSON.stringify({ mode: s2.mode, bar: s2.bar, move: s2.move }));
+  await j.tap(`.guide-window [data-go="${await goOf("s3-puesto-13")}"]`, "Ir: Integración y lanzamiento (la sala de trajes)");
+  const s2 = await until(j, (s) => s.bar, 5000);
+  j.check("«Ir» la lleva sola (barra del viaje con «Parar»; sin joystick de moverse)", ["ruta", "volando"].includes(s2.mode) && s2.stop && !s2.move, JSON.stringify({ mode: s2.mode, bar: s2.bar, move: s2.move }));
   const w1 = await track(j, (s) => s.mode === "libre", 330000, 3);
-  const post2 = await p.evaluate(() => window.codeshipS3.layout.machines.filter((m) => m.post === 2).map((m) => m.id));
-  j.check("llega al puesto 2 sin saltos (nunca más rápido que andando o volando)", post2.includes(w1.s.near) && w1.ok, `${w1.s.near} · ${w1.worst.toFixed(2)} m/s ${w1.at}`);
-  // D62: no gates nor hollow mountain; the special floor is on its cloud: she walks to the take-off apron and flies up.
-  j.check("el camino al puesto 2 anda y vuela sola a la nube del piso especial, sin compuertas (D62)", w1.modes.includes("ruta") && w1.modes.includes("volando") && w1.gates.length === 0, JSON.stringify({ modes: w1.modes, gates: w1.gates }));
-  await capture(j, "puesto", "Santuario 3: el puesto 2 y su tarjeta");
+  j.check("llega a la sala de trajes sin saltos (nunca más rápido que andando o volando), volando y andando", w1.s.near === "trajes-puesto" && w1.ok && w1.modes.includes("ruta") && w1.modes.includes("volando"), `${w1.s.near} · ${w1.worst.toFixed(2)} m/s ${w1.at} · ${JSON.stringify(w1.modes)}`);
+  await capture(j, "puesto", "Santuario 3: el puesto 13 y su tarjeta");
   const act = await j.interactionLabel();
   j.check("junto al puesto, el botón naranja del santuario 1: «Reto: <puesto>» (ui/interaction.ts)", /^Reto: /.test(act), act);
 
-  // 4. A task on another island (D62: «se vuela entre todas»): «Ir» takes her there by herself, flying, with no
-  // stop at the navigation machine (before D62 she walked to it and a notice said to fly first, reglas §3.5). The
-  // launch's task: the crew pad's tower, on its colossal cloud. (Post 6, the glacier's Il-76, is not used: from there
-  // the walk to the glacier's helipad goes into the sea since D74; see the PR of this change.)
+  // 4. A task on the island (D110, D112): «Ir» says she crosses the cloud layer and takes her to the other scene.
+  const zone = async (want) => {
+    await p.waitForFunction((z) => window.codeshipS3?.zona === z, want, { timeout: 120000 }).catch(() => {});
+    await p.waitForTimeout(1500);
+    return s3(p);
+  };
   await j.tap(".switch-pad .ap-plus", "+ Tareas");
-  await j.tap(`.guide-window [data-go="${await goOf("s3-lanzamiento")}"]`, "Ir: Lanzamiento (otra isla: la plataforma de tripulación)");
-  const w2 = await track(j, (s) => s.mode === "libre", 330000, 3);
-  j.check("una tarea de otra isla (la plataforma de tripulación) la lleva sola, volando, sin pasar por la máquina de navegación (D62)", w2.s.island === "plataforma" && w2.s.near === "plataforma-acceso" && w2.modes.includes("volando") && w2.ok, `${w2.s.island} · ${w2.s.near} · ${JSON.stringify(w2.modes)} · ${w2.worst.toFixed(1)} m/s`);
+  await j.tap(`.guide-window [data-go="${await goOf("s3-puesto-11")}"]`, "Ir: Meteoritos en hielo azul (en la isla)");
+  const cross = await until(j, (s) => /capa de nubes/.test(s.toast), 5000);
+  j.check("una tarea de la isla dice que cruza la capa de nubes", /capa de nubes/.test(cross?.toast ?? ""), cross?.toast);
+  const i1 = await zone("isla");
+  j.check("y la deja en la isla, junto al puesto 11 del glaciar", i1?.island === "glaciar" && i1.near === "glaciar-meteoritos", JSON.stringify(i1 && { island: i1.island, near: i1.near, area: i1.body.area }));
+  await capture(j, "isla", "Santuario 3: la isla, en el glaciar");
 
-  // 5. Back to the campus's helipad with the Mapa's «Ir» (she flies by herself), the last metres to its navigation
-  // machine with the move stick, Panel › «Abrir navegación», the island window, «Volar» to the launch cap.
+  // 5. The Mapa's «Ir» to the crew pad, in the kingdom: back up through the clouds.
   await j.tap(".areas-btn", "Mapa");
-  await j.tap('.areas-window [data-pick="entrenamiento:helipuerto"]', "Helipuerto del campus en el mapa");
-  await j.tap('.areas-window [data-area="entrenamiento:helipuerto"]', "Ir: Helipuerto del campus");
-  const back = await track(j, (s) => s.mode === "libre", 330000, 3);
-  j.check("el Mapa la lleva volando sola de vuelta al helipuerto del campus", back.s.body.area?.startsWith("entrenamiento:helipuerto") && back.modes.includes("volando") && back.ok, `${back.s.body.area} · ${JSON.stringify(back.modes)} · ${back.worst.toFixed(1)} m/s`);
-  j.check("andando llega a la máquina de navegación del helipuerto", (await stickTo(j, "nav-entrenamiento")) === "nav-entrenamiento");
-  await j.showPanel(".s3-ui .cm-acts [data-act='nav']");
-  await j.tap('.s3-ui .cm-acts [data-act="nav"]', "Abrir navegación");
-  const nav = await p.evaluate(() => [...document.querySelectorAll(".island-nav .mw-row")].map((r) => ({ id: r.dataset.row, go: !r.querySelector(".mw-go").disabled, sub: r.querySelector(".mw-pick small")?.textContent ?? "" })));
-  j.check("la ventana de navegación lista las siete islas (con la de las alturas); la suya «Aquí», sin vuelo", nav.length === 7 && nav.find((r) => r.id === "entrenamiento")?.go === false && nav.filter((r) => r.go).length === 6, JSON.stringify(nav));
-  j.check("cada vuelo dice el aparato y su tiempo", nav.filter((r) => r.go).every((r) => /(Helicóptero|Alfombra).*\d+ (s|min)/.test(r.sub)), JSON.stringify(nav.map((r) => r.sub)));
-  await capture(j, "navegacion", "Santuario 3: la máquina de navegación");
-  await j.tap('.island-nav .mw-pick[data-pick="lanzadera"]', "Lanzadera en la lista");
-  await j.tap('.island-nav .mw-go[data-fly="lanzadera"]', "Volar a la Lanzadera");
-  // «Por reto» (the navigation's gear; reglas §3.6): the flight is programmed on the sheet, then flown in sight (PX-46).
-  await j.untilArrived(() => s3(p), (s) => s.mode === "reto" || s.mode === "vuelo", 60000);
-  if ((await s3(p)).mode === "reto") {
-    await j.waitDuel(30000);
-    for (let i = 0; i < 3 && (await p.evaluate(() => window.codeshipS3.exercise ?? window.codeshipS3.trace?.state)); i++) {
-      await j.answer(() => window.codeshipS3.exercise ?? window.codeshipS3.trace?.state, true);
-      await p.waitForTimeout(500);
-    }
-    // The sheet of options closes with «Continuar»; the drawing (retos-trazos.md) closes by itself.
-    if (await p.locator(".duel:not(.hidden) button.end").count()) await j.tap(".duel button.end", "Continuar");
-  }
-  const f0 = await until(j, (s) => s.mode === "vuelo", 30000);
-  j.check("camina al helipuerto y despega: se ve el vuelo (sin teletransporte)", f0.mode === "vuelo", f0.mode);
-  const f1 = await until(j, (s) => s.mode === "vuelo" && s.craftY > 40, 40000);
-  j.check("el helicóptero sube a su altura de crucero", f1.craftY > 40, String(f1.craftY));
-  await capture(j, "vuelo", "Santuario 3: en vuelo a la lanzadera");
-  // At most twice the S-92's cruise (78 m/s, facts.ts), the margin the walks have (1,4 m/s against 3): the samples are
-  // taken between frames and a frame late or early makes one look up to ×1,7 faster (131 m/s locally); the island hop
-  // is ~1 km, so a teleport still shows.
-  const f2 = await track(j, (s) => s.mode === "libre", 150000, 160);
-  j.check("aterriza en la lanzadera, andando, sin saltos mayores que el vuelo", f2.s.island === "lanzadera" && f2.s.body.motion === "gravedad" && f2.ok, `${f2.s.island} · ${f2.worst.toFixed(1)} m/s ${f2.at}`);
-  await capture(j, "lanzadera", "Santuario 3: en la lanzadera");
+  await j.tap('.areas-window [data-pick="plataforma:cubierta"]', "Plataforma de tripulación en el mapa");
+  await j.tap('.areas-window [data-area="plataforma:cubierta"]', "Ir: Plataforma de tripulación");
+  const r1 = await zone("reino");
+  const r2 = r1 && (await j.untilArrived(() => s3(p), (s) => s?.mode === "libre" && s.body.area === "plataforma:cubierta", 120000));
+  j.check("el Mapa la sube al reino, a la plataforma de tripulación", r2?.body.area === "plataforma:cubierta", JSON.stringify(r2?.body));
 
-  // 6. Mapa: «Ir» to the Electron's pad. D74: the trees dismantled, the Electron stands on the cap's slab over its cloud,
-  // where the trunk was: no lift nor crown at 182 m any more.
+  // 6. Mapa: the 3 has no repeated services (areas.md, 2026-11-28): the gear holds only Viaje/Teletransporte, and the
+  // list shows every area of both scenes, with its category chips.
   await j.tap(".areas-btn", "Mapa");
-  // Sanctuary 3 has no repeated services (areas.md, 2026-11-28): the gear holds only Viaje/Teletransporte, and the list
-  // shows every area of every island, with its category chips.
   await j.tap(".areas-window .ar-view", "Ajustes del mapa");
   const gear = await p.evaluate(() => ({ travel: document.querySelectorAll(".areas-window [data-travel]").length, isle: document.querySelectorAll(".areas-window [data-vehicle]").length, scope: document.querySelectorAll(".areas-window [data-scope-kind]").length }));
   j.check("Áreas del santuario 3: el engranaje solo tiene Viaje/Teletransporte (sin isla ni edificio)", gear.travel === 2 && gear.isle === 0 && gear.scope === 0, JSON.stringify(gear));
@@ -246,27 +198,7 @@ export async function s3Recorrido(j) {
     const areas = [...document.querySelectorAll(".areas-window [data-area]")].map((b) => b.dataset.area);
     return { areas, isles: [...new Set(areas.map((a) => isle.get(a)))], chips: document.querySelectorAll(".areas-window [data-cat]").length };
   });
-  const isles = new Set(all.isles);
-  j.check("la lista enseña todo el santuario (varias islas) con sus chips de categoría", isles.size >= 3 && all.chips > 1 && all.areas.includes("lanzadera-arbol:plataforma"), `${isles.size} islas · ${all.areas.length} áreas · ${all.chips} chips`);
-  await j.tap('.areas-window [data-pick="lanzadera-arbol:plataforma"]', "Plataforma de lanzamiento en el mapa");
-  await capture(j, "areas", "Santuario 3: las áreas de la lanzadera");
-  await j.tap('.areas-window [data-area="lanzadera-arbol:plataforma"]', "Ir: Plataforma de lanzamiento");
-  const r3 = await j.untilArrived(() => s3(p), (s) => s.mode === "libre" && s.body.area === "lanzadera-arbol:plataforma", 240000);
-  j.check("el Mapa la lleva a la losa del Electron, en el casquete sobre su nube (D74: sin árbol ni ascensor)", r3.mode === "libre" && r3.body.area === "lanzadera-arbol:plataforma", JSON.stringify(r3.body));
-
-  // 7. The Electron at hand and, to the south-east, the sea pad with the Falcon 9 ~1,1 km away.
-  await j.tap(".s3-view", "Vista: 3ª persona");
-  const view = await p.evaluate(() => {
-    const c = window.codeshipS3;
-    const f9 = c.layout.props.find((x) => x.kind === "falcon9");
-    return { d: Math.hypot(f9.x - c.layout.crown.x, f9.z - c.layout.crown.z), f9 };
-  });
-  j.check("el Falcon 9 de la plataforma está a ~1,1 km o más", view.d > 1000, `${view.d.toFixed(0)} m`);
-  await face(j, "electron");
-  await j.stick(".vstick.s3-look", 0, -40, 700);
-  await capture(j, "electron", "Santuario 3: el Electron en su losa");
-  await j.stick(".vstick.s3-look", 0, 40, 700);
-  await face(j, "falcon9");
-  await capture(j, "plataforma-mar", "Santuario 3: la plataforma del Falcon 9 vista desde la losa del Electron");
+  j.check("la lista enseña todo el santuario (el reino y la isla) con sus chips de categoría", all.isles.length >= 3 && all.chips > 1 && all.areas.includes("glaciar:hielo-azul") && all.areas.includes("ciencias:cima"), `${all.isles.length} islas · ${all.areas.length} áreas · ${all.chips} chips`);
+  await capture(j, "areas", "Santuario 3: el Mapa");
   j.check("sin errores en la página", j.errors.length === 0, j.errors.slice(0, 3).join(" | "));
 }

@@ -91,7 +91,8 @@ export async function inicio(j) {
   j.check("una tarjeta por santuario, cada una con su descripción y su botón de 44 px", s0.rows.length === 6 && s0.rows.every((r) => r.desc.length > 30 && r.gw >= 44 && r.gh >= 44), JSON.stringify(s0.rows.map((r) => [r.id, r.gw, r.gh])));
   const row = (s, id) => s.rows.find((r) => r.id === id);
   j.check("se pueden jugar el 6 (Espacio), el 3 (Aéreo), el 2 (Marino: la nave de agua, D61) y el 1 (Terrestre); el 6 empieza elegido", !row(s0, "espacio")?.off && !row(s0, "aereo")?.off && !row(s0, "marino")?.off && !row(s0, "terrestre")?.off && s0.rows.filter((r) => !r.off).length === 4 && s0.picked === "espacio" && row(s0, "espacio")?.on, JSON.stringify(s0.rows.map((r) => [r.id, r.off, r.on])));
-  j.check("el 3 dice en su descripción que los retos de entrenamiento están «En construcción», sin candado", !row(s0, "aereo")?.lock && /En construcción: los retos de los puestos de entrenamiento/.test(row(s0, "aereo")?.desc ?? ""), row(s0, "aereo")?.desc);
+  // Plan 2026-12-12 (D119): el entrenamiento pasó al 2; el 3 dice lo que le falta (el dragón como protector).
+  j.check("el 3 dice en su descripción lo que está «En construcción», sin candado", !row(s0, "aereo")?.lock && /En construcción: /.test(row(s0, "aereo")?.desc ?? ""), row(s0, "aereo")?.desc);
   j.check("4 y 5 dicen «Próximamente», con su candado; el 1 y el 2 se juegan", ["subterraneo", "nucleo"].every((id) => row(s0, id)?.off && /⊘\s*Próximamente/.test(row(s0, id)?.lock ?? "")), JSON.stringify(s0.rows.map((r) => [r.id, r.lock])));
   await capture(j, "mapa", "Inicio: mapa de santuarios y tarjetas");
 

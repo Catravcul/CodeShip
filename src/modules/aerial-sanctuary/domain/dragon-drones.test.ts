@@ -73,7 +73,7 @@ describe("D121 (T94): el dragón de drones del 3, 48 drones de espectáculo real
     const head = q.find((p) => p.parte === "cabeza")!;
     expect(Math.atan2(head.z, head.x)).toBeGreaterThan(Math.PI / 2 - 0.1);
     expect(Math.atan2(head.z, head.x)).toBeLessThan(Math.PI / 2 + 0.2);
-  });
+  }, 30000); // CI es ~3× más lenta (5 s por defecto)
 
   it("nunca dos drones a menos de 2 m (la separación de seguridad de un espectáculo; nuestro)", () => {
     const c = cicloDragon(cfg);

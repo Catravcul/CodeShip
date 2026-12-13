@@ -66,6 +66,8 @@ const CORTO: Readonly<Record<string, string>> = {
   "calamar-vampiro": "Vampiro",
   "pulpo-dumbo": "Dumbo",
   "isopodo-gigante": "Isópodo",
+  "hirondellea-dubia": "Hirondellea",
+  "eurythenes-andhakarae": "Eurythenes",
   ibice: "Íbice",
   "quebrantahuesos": "Quebranta",
   ardilla: "Ardilla",

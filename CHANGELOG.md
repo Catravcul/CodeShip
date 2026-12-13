@@ -5,6 +5,11 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-13
 
+- **Recorridos del 3 al día con el plan 2026-12-12**: PX-45 recorre el reino de las nubes y cruza a la isla por la capa de
+  nubes; PX-49 sin helipuerto; PX-51 cruza de zona y lee la abeja en su esfera; los anfípodos del 2 con nombre corto propio.
+
+## 2026-12-13
+
 - **Los emblemas a una sola escala y el emblema y el protector del 2 (T99, T101; D128–D130)**: `ESCALA_EMBLEMA` (×776)
   pasa a `fauna/domain/emblema.ts` y la usan el cerdo, la abeja (~8,3 m, antes ~86 m) y el cangrejo herradura; el
   **cangrejo herradura** es el emblema del 2: nace en el agujero negro transparente y pasa sus fases reales (huevo,

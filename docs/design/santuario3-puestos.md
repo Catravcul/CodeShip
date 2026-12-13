@@ -1,6 +1,10 @@
 # Santuario 3: los puestos de la iniciación, entrenadoras, glaciar y vuelos (ramas `s3-iniciacion-1` y `-2`)
 
-> **2026-12-12 (D119):** estos puestos pasan al **santuario 2**; al acabarlos se da el permiso para tomar el cohete del 3. El vuelo parabólico del Il-76 (y su pista) se cambia por el entrenamiento en flotabilidad neutra en el agua de la nave. Tarea T95 de [plan-2026-12-12.md](../plan-2026-12-12.md).
+> **2026-12-12 (D119), hecho en T95 (2026-12-13):** los puestos 1 a 10 son del **Cuartel de entrenamiento del santuario 2**
+> (el piso especial, en la nave de agua; abajo, «El cuartel en el 2 y el permiso del cohete»); al acabarlos se da el
+> **permiso** para tomar el cohete del 3. El puesto 6 ya no es el vuelo parabólico del Il-76: es la **flotabilidad neutra
+> en el agua de la nave**. En el 3 quedan el traje (13) y el lanzamiento, con el permiso, y el campo del glaciar (11 y 12)
+> mientras siga. Lo de abajo sobre el Il-76, la pista y el glaciar es historia (T93 los quita de la escena del 3).
 
 Las fases 4 y 5 de [santuario3-iniciacion.md](santuario3-iniciacion.md) §5.3, con las respuestas de Berón del 2026-11-18 (vuelos con
 dos modos, escala para todas las áreas, el muelle fuera de los 300 m; sin sustituta fuera del turno; salen antes en vez de andar más
@@ -25,11 +29,43 @@ mando; en la cámara hipobárica mira desde la esquina de la escotilla.
 | 2 | Reconocimiento médico | Báscula, tensión sentada, ECG tumbada, tabla de la vista | ¿Qué sale de rango? 148/92 > 140/90 (estatura 62–75 pulgadas, vista corregible a 20/20) | Báscula, manguito en el brazo en la camilla, electrodos tumbada, la tabla en la pared; la doctora va con ella de una a otra | NASA FS-2011-11-057-JSC |
 | 3 | Natación y supervivencia | 3 × 25 m, mono y zapatillas, otros 3 × 25 m, 10 min flotando, balsa, izado | ¿Cuántos metros? dos bucles de 3 × 25 m = 150 m | Los largos nadados en la piscina, el mono, flotando, la balsa salvavidas y el arnés con su cable hasta el carril | NASA FS-2011-11-057-JSC; Pensacola (DVIDS 2022) |
 | 4 | Cámara hipobárica | Prerrespirar O₂, subir a 25 000 pies, quitarse la máscara, anotar síntomas, ponérsela, bajar | Tiempo de consciencia útil: 3–5 min a 25 000 pies (1–2 a 30 000, 20–30 a 18 000) | Sentada en el banco de la cámara, la máscara puesta, en la mano, mareada con la lista; la entrenadora dentro como observadora | FAA AC 61-107B |
+| 6 | Flotabilidad neutra en el agua de la nave (D119) | Bajar al agua en la plataforma de la grúa con el traje lastrado, los dos buzos de seguridad comprueban que ni sube ni baja, enganchar la cuerda de seguridad, avanzar mano a mano por los pasamanos, cambiar la caja (ORU) del final, volver a la plataforma. Trampa: soltar la cuerda para ir más deprisa | Bucle: 7 h en el agua por cada hora de paseo; un paseo de 6 h = 42 h | La grúa la baja desde la plataforma de la NBL (borde oeste del cuartel) al agua de la nave, junto a un tramo de la ISS hundido allí (24 m de estructura con pasamanos amarillos, un nodo y la caja azul); dos buzos de seguridad a su lado con sus burbujas; avanza por los pasamanos, cambia la caja y la grúa la sube. La cámara va a su lado en el agua | NASA, *What is a spacewalk?* (7 h por hora; paseos de 5–8 h); ESA, *Spacewalk training* (carreras de ~5 h, pesos o flotadores); NASA, podcast «Neutral Buoyancy» (dos buzos de seguridad, uno de utilidad y uno de cámara); NBL (Wikipedia; ficha FS-NBL-508c) |
 | 7 | Flotabilidad neutra (NBL) | Los pasos del EMU del paseo espacial (`DONNING_STEPS`): LCVG, pantalón, torso rígido, guantes y casco, fugas | Sube 2 kg: los buzos añaden 2 kg de plomo (si baja, espuma) | Se viste en el borde (colores del traje, casco), y en el fondo junto a la maqueta con el lastre en la cintura | NASA, ficha del NBL; Wikipedia NBL |
 
 El puesto 3 está en la piscina de supervivencia, con el METS, la balsa y el izado («Prueba de natación y supervivencia en el agua»): la prueba de natación y la supervivencia en el agua se hacen allí (Pensacola), no en la NBL; el 7 sigue en «Piscina NBL». Los puestos 10 y
 13 siguen «En construcción» (rama `s3-lanzamiento`). Un puesto superado lo dice su tarjeta (✓ Superado; en la elección del botón naranja, «superado: repetirlo») y queda en la partida (`posts` del estado
 del 3).
+
+## El cuartel en el 2 y el permiso del cohete (D119, T95)
+
+> Berón, 2026-12-12: el entrenamiento pasa al 2, «que tiene más pinta de espacio exterior»; al terminarlo, el permiso para
+> tomar el cohete del 3; el 3 sigue siendo la unión con el 6.
+
+- **Dónde**: el piso especial del entrenamiento (`SPECIAL_FLOOR`, en la terraza del medio de Saturno de la nave) se llama
+  en el 2 **«Cuartel de entrenamiento»** (`data/cuartel-s2.ts` `CUARTEL_S2`; en el Mapa, «Entrenamiento de astronautas ·
+  Cuartel de entrenamiento», con sus salas: NBL, centro médico, supervivencia en el agua, centrífuga, simuladores de
+  Dragon y del LM, robótica, control de misión, SVMF, gimnasio y trajes). Es la misma escena (`aerial-sanctuary.ts` con
+  `nivelEscena() === 2`); no se movió de sitio: ya era su piso propio dentro de la burbuja de Saturno (nuestro: si
+  Berón lo quiere en una burbuja aparte, es cambiar su `EsferaPisoDef`).
+- **Qué puestos**: en el 2, los **diez del cuartel** (1–10), en el orden 1, 2, 3, 4, 5, 7, 6, 9, 8, 10 (el 6 tras vestirse
+  y lastrarse en la piscina del 7). En el 3, el traje (13) y el lanzamiento, y el campo del glaciar (11 y 12) si su
+  escena lo sigue teniendo; sin ellos para el permiso (nuestro: no hay hielo en la nave de agua). Lo dice
+  `application/initiation.ts` `postsOf`; en el 3 la tarjeta de un puesto del cuartel dice que se hace en el 2, y en el 2
+  la del traje, que es en el 3.
+- **El puesto 6 en el agua de la nave**: su máquina, «Plataforma al agua de la nave», en la cubierta de la NBL junto al
+  borde oeste del cuartel (`nbl-agua`); el tramo de la ISS, en el agua a 18 m de la burbuja (`cuartel:agua-nave` en el
+  Mapa; `aguaDeCuartel` lo busca recto hacia fuera, fuera de toda burbuja y dentro de la esfera). Escena:
+  `data/stages.ts` `aguaStage`; dibujo y buzos: `adapters/three/s2-nbl-agua.ts`. Real: las maquetas a escala real de
+  la NBL, los buzos (2 de seguridad, 1 de utilidad, 1 de cámara), el traje lastrado, 7 h de agua por hora de paseo;
+  nuestro: el tramo de 24 m y su sitio, y la médica de turno en la plataforma (Malena, en el 2 todo el día). El compuesto
+  que se dibuja: el nitrógeno (en la NBL se bucea con aire y nitrox).
+- **El permiso** (`saves/domain/permiso-cohete.ts`): al superar el último de los diez en el 2, «permiso concedido», y la
+  partida del 2 lo guarda (`permisoCohete`). El 3 lo busca en su propia partida o en cualquier partida del 2 (o del 3
+  con los diez puestos ya superados, las de antes). Sin él, la tarjeta del traje y la de la torre de acceso dicen: «Sin
+  permiso para el cohete: primero hay que completar el entrenamiento en el Cuartel de entrenamiento del santuario 2
+  (puestos 1 a 10)». Con él, el traje y luego el lanzamiento, como antes.
+
+![El puesto 6 en el agua de la nave: la tarjeta en la plataforma de la NBL y el paso por los pasamanos con los dos buzos](../screenshots/t95-s2-nbl-agua.jpg)
 
 ## Puestos de la fase 5 (`s3-iniciacion-2`)
 
@@ -103,8 +139,8 @@ lleva cada uno es nuestro (**licencia**), por lo que su especie hace de verdad (
 | apolo del Himalaya | 11 Meteoritos · 4 Hipobárica | vive entre piedras de pedreras de 3000–5000 m | Aire de las cumbres | 4 |
 | langosta | 5 Centrífuga · — | su salto de catapulta, de muchas g (Bennet-Clark 1975) | Resorte | 5 |
 | escarabajo pelotero | — · 5 Centrífuga | de los insectos más fuertes por su peso (Knell y Allen 2004) | Fuerza de escarabajo | 5 |
-| sírfido | 6 Vuelo parabólico · — | se cierne inmóvil en el aire | Cernirse | 6 |
-| mosca | — · 6 Vuelo parabólico | sus halterios son giroscopios (Pringle 1948) | Halterio | 6 |
+| sírfido | 6 Agua de la nave (antes, vuelo parabólico) · — | se cierne inmóvil en el aire | Cernirse | 6 |
+| mosca | — · 6 Agua de la nave (antes, vuelo parabólico) | sus halterios son giroscopios (Pringle 1948) | Halterio | 6 |
 | hormiga | 7 NBL · 7 | llevan juntas cargas que ninguna movería sola (Gelblum et al. 2015) | Cuerda de hormigas | 7 |
 | abeja | 8 Simuladores · 8 | aterriza manteniendo constante la velocidad de la imagen (Srinivasan et al. 2000); la danza | Rumbo de la danza | 8 |
 | mantis | 9 Robótica · — | captura con sus brazos raptores | Brazo raptor | 9 |
@@ -222,9 +258,9 @@ rotan»). De 16 a 18, si les toca, enseñan los elementales sobre el mar ([santu
 | Fausto | Mecánico (la consola de la centrífuga) | 5 Centrífuga | 5 Centrífuga |
 | David | Informática | 8 Simuladores | 8 Simuladores |
 | Adonis | Informática | 9 Robótica | 9 Robótica |
-| Ivelyna | Pediatra (médica a bordo; glaciar) | 6 Vuelo parabólico | — |
-| Malena | Pediatra (médica a bordo; glaciar) | — | 6 Vuelo parabólico |
-| Amykhuz | Química (glaciar) | 11 Meteoritos | 11 Meteoritos |
+| Ivelyna | Pediatra (médica del campamento del glaciar; T95) | — | 11 Meteoritos |
+| Malena | Pediatra (médica de la NBL; pasa a la nave en T95) | 6 Agua de la nave | 6 Agua de la nave |
+| Amykhuz | Química (glaciar) | 11 Meteoritos | — |
 | Gohageneis | Guardia (glaciar) | 12 Frío | — |
 | Nesvitor | Guardia y agricultor (glaciar) | — | 12 Frío |
 

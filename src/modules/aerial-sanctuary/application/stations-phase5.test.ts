@@ -38,7 +38,9 @@ describe("Puestos 5, 6, 8, 9, 11 y 12: retos de la fase 5", () => {
   it("las respuestas buenas llevan los números reales", () => {
     const text = (n: number) => JSON.stringify(byPost(n).chore);
     expect(text(5)).toMatch(/30 s/);
-    expect(text(6)).toMatch(/4 min 10 s/);
+    // D119 (T95): 6 h de paseo × 7 h en la NBL por hora de paseo (NASA).
+    expect(text(6)).toMatch(/42 h/);
+    expect(byPost(6).machine).toBe("nbl-agua");
     expect(text(11)).toMatch(/210 m/);
     expect(text(12)).toMatch(/al sur/);
   });

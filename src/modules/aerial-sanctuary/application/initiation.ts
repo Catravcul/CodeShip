@@ -1,6 +1,8 @@
 import type { Task } from "@modules/tasks/application/task-list";
 import type { S3Layout } from "../data/layout";
 import { ENCARGADOS, RECEPCION } from "../data/encargados";
+import { NBL_AGUA_MAQUINA } from "../data/cuartel-s2";
+import { PUESTOS_DEL_PERMISO } from "@modules/saves/domain/permiso-cohete";
 
 /**
  * Doménica's initiation as tasks (docs/design/santuario3-iniciacion.md §4.1–4.2): the thirteen posts in their order,
@@ -15,8 +17,9 @@ export const POSTS: readonly { readonly n: number; readonly title: string; reado
   { n: 3, title: "Natación y supervivencia en el agua", machine: "supervivencia-piscina", copies: "prueba de la NASA; Pensacola y Fairchild" },
   { n: 4, title: "Cámara hipobárica", machine: "medico-hipobarica", copies: "cámaras de Sonny Carter" },
   { n: 5, title: "Centrífuga", machine: "centrifuga-gondola", copies: "NASTAR y los perfiles de Dragon" },
-  { n: 6, title: "Vuelo parabólico", machine: "glaciar-avion", copies: "Il-76MDK del Centro Gagarin, desde una pista de hielo azul como la de Union Glacier" },
   { n: 7, title: "Piscina de flotabilidad neutra", machine: "nbl-piscina", copies: "NBL de Houston" },
+  // D119 (T95): the Il-76's parabolic flight becomes the NBL's spacewalk run in the ship's water (after the pool's suit-up).
+  { n: 6, title: "Flotabilidad neutra en el agua de la nave", machine: NBL_AGUA_MAQUINA, copies: "el paseo de práctica de la NBL de Houston, con sus buzos de seguridad" },
   { n: 9, title: "Robótica", machine: "robotica-puesto", copies: "Centro de entrenamiento en robótica de la CSA (estación igual que la de la ISS)" },
   { n: 11, title: "Geología: meteoritos en hielo azul", machine: "glaciar-meteoritos", copies: "ANSMET" },
   { n: 12, title: "Supervivencia en frío", machine: "glaciar-supervivencia", copies: "Happy Camper, la escuela de campo antártica de EE. UU." },
@@ -35,17 +38,31 @@ export const READY_POSTS: readonly number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11
 export const LAUNCH_TASK = "s3-lanzamiento";
 const LAUNCH_MACHINE = "plataforma-acceso";
 
-export function initiationTasks(layout: S3Layout): Task[] {
+/**
+ * D119 (T95): which sanctuary does which posts. The 2 (the ship) has the Cuartel de entrenamiento: the ten posts that
+ * give the permit for the 3's rocket (saves/domain/permiso-cohete.ts). The 3 keeps the glacier's field training (11 and
+ * 12, where they still are) and the launch day: the suit-up (13) and the launch, with the permit.
+ */
+export function postsOf(nivel: 2 | 3): readonly number[] {
+  return nivel === 2 ? PUESTOS_DEL_PERMISO : POSTS.map((p) => p.n).filter((n) => !PUESTOS_DEL_PERMISO.includes(n));
+}
+
+/** The posts of the cuartel (sanctuary 2): in the 3 their machines say they are done in the 2. */
+export const enElCuartel = (post: number): boolean => PUESTOS_DEL_PERMISO.includes(post);
+
+export function initiationTasks(layout: S3Layout, nivel: 2 | 3 = 3): Task[] {
+  const posts = postTasks(layout, postsOf(nivel));
+  if (nivel === 2) return posts;
   const tower = layout.machines.find((q) => q.id === LAUNCH_MACHINE);
   if (!tower) throw new Error(`Falta la máquina ${LAUNCH_MACHINE} del lanzamiento`);
   const launch: Task = {
     id: LAUNCH_TASK,
     group: "iniciacion",
-    title: `${POSTS.length + 1}. Lanzamiento`,
+    title: `${posts.length + 1}. Lanzamiento`,
     detail: `${tower.label}, en la plataforma de tripulación: con el traje puesto (puesto 13), la torre, el brazo de acceso y la sala blanca, la cuenta atrás, el ascenso y la cita con la Starship en órbita baja; después, el viaje a Bennu`,
     place: { vehicle: tower.island, spot: "isla", area: tower.area, point: tower.point },
   };
-  return [...postTasks(layout), launch];
+  return [...posts, launch];
 }
 
 /**
@@ -60,8 +77,10 @@ function duelosEn(post: number): string {
 /** D1 (Berón 2026-12-08): «todos los integrantes saben hacer todo… las entrenadoras humanas no son ayudantes, son iguales». */
 export const DIRIGEN = "Lo dirigen juntos un insecto encargado y una persona de turno, iguales; los puestos rotan cada día (quién está hoy lo dice su máquina)";
 
-function postTasks(layout: S3Layout): Task[] {
-  return POSTS.map((p, i) => {
+function postTasks(layout: S3Layout, which: readonly number[]): Task[] {
+  // The glacier's posts (11, 12) only where the 3 still has their machines; the cuartel's must all be there.
+  const here = POSTS.filter((p) => which.includes(p.n) && (enElCuartel(p.n) || p.n === 13 || layout.machines.some((q) => q.id === p.machine)));
+  return here.map((p, i) => {
     const m = layout.machines.find((q) => q.id === p.machine);
     if (!m) throw new Error(`Falta la máquina ${p.machine} del puesto ${p.n}`);
     return {

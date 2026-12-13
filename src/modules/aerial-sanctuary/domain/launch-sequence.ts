@@ -2,7 +2,8 @@
  * Her own launch, the last post of the initiation (docs/design/santuario3-lanzamiento.md; post 13): the steps of a
  * Crew Dragon crew's day in their order, each a challenge, and what each asks before it. Pure.
  *
- * - «traje»: the suit-up at the crew building (post 13's machine, with its trainer); only once posts 1–12 are passed.
+ * - «traje»: the suit-up at the crew building (post 13's machine, with its trainer); since D119 (T95) only with the
+ *   permit of sanctuary 2's cuartel (saves/domain/permiso-cohete.ts; before, once posts 1–12 were passed).
  * - she flies to the crew pad (by hand or by program, like any flight: not a step of its own here);
  * - «torre»: up the tower, across the crew access arm and the white room, into Dragon, the hatch closed;
  * - «cuenta-atras»: the arm away, the escape system armed, the propellant loaded, liftoff;

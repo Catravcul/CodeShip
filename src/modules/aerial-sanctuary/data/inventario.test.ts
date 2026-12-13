@@ -15,6 +15,8 @@ import { PLANTA_S2 } from "./fondo-marino";
 import { NUBE_ABEJA } from "./pisos-nube";
 import { TARIMA } from "./fixtures";
 import { AULA, asientosEnComedor, huecosEnArea, sitiosEnAula } from "../application/sitio-aula";
+import { PUESTOS_DEL_PERMISO } from "@modules/saves/domain/permiso-cohete";
+import { postsOf } from "../application/initiation";
 import { AREAS_NAVE, AREAS_ROTACION, COMEDOR_NAVE, QUE_EN_AREA } from "./areas-nave";
 import { shortestWay } from "../domain/route";
 import { LAKE_LARVAE, LARVAS_EN_LA_NAVE, naveLake } from "./larvas-lago";
@@ -249,6 +251,10 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     for (const id of ["nbl", "svmf", "centrifuga", "supervivencia", "gimnasio", "trajes", "simulador-dragon", "simulador-lm", "robotica", "control", "medico", "crianza"]) expect(area(`entrenamiento:${id}`), id).toBeDefined();
     // The special floor: its own platform, all the training rooms on it, full (rooms over two thirds of it).
     expect(area(SPECIAL_FLOOR.id)).toBeDefined();
+    // D119 (T95): in the ship (the 2) it is the Cuartel de entrenamiento, with post 6 in the ship's water beside it.
+    expect(area(SPECIAL_FLOOR.id)?.label).toContain("Cuartel de entrenamiento");
+    expect(area("cuartel:agua-nave")).toBeDefined();
+    expect(L.machines.find((m) => m.id === "nbl-agua")?.post).toBe(6);
     for (const id of SPECIAL_FLOOR.cols.flat(2)) expect(area(`entrenamiento:${id}`)?.floorY, id).toBe(SPECIAL_FLOOR.y);
     const sp = specialFloorPlan(SPECIAL_FLOOR, (id) => roomSize(id, 1));
     expect(sp.roomArea / sp.pieces.reduce((a, q) => a + (q.x1 - q.x0) * (q.z1 - q.z0), 0)).toBeGreaterThan(0.66);
@@ -468,6 +474,9 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(RETO_COMPOUNDS.length).toBeGreaterThan(10);
     // They are on the map's «Personajes» chip (ronda 5).
     expect(PEOPLE_CATEGORY).toBe("Personajes");
+    // D119 (T95): the cuartel's ten posts give the permit for the 3's rocket; the 3 keeps the suit-up and the launch.
+    expect(PUESTOS_DEL_PERMISO).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(postsOf(3)).toContain(13);
   });
 
   it("§12 Historia: Doménica pasa directo del santuario 3 al 6 y se despide de Kushal, que sigue al 4", () => {

@@ -12,12 +12,14 @@ import { cabHeight, liftPhase, liftSeconds } from "@modules/aerial-sanctuary/dom
 import { legPose, planTrip, tripSeconds, type Craft, type CraftSpec, type Leg } from "@modules/aerial-sanctuary/domain/travel";
 import { RUNNING, scan, type StopState } from "@modules/aerial-sanctuary/domain/energy";
 import { AIR_BIRDS, BIRD_HOME, BIRD_STOP, CRAFT, LIFT, TURBINE } from "@modules/aerial-sanctuary/data/facts";
-import { IN_CONSTRUCTION, LAUNCH_TASK, READY_POSTS, initiationTasks } from "@modules/aerial-sanctuary/application/initiation";
+import { IN_CONSTRUCTION, LAUNCH_TASK, READY_POSTS, enElCuartel, initiationTasks } from "@modules/aerial-sanctuary/application/initiation";
+import { SIN_PERMISO, faltanParaElPermiso, permisoEnPartidas } from "@modules/saves/domain/permiso-cohete";
+import { S2NblAgua } from "./adapters/three/s2-nbl-agua";
 import { stationFor } from "@modules/aerial-sanctuary/application/stations";
 import { flightChore } from "@modules/aerial-sanctuary/application/flight-program";
 import { launchStage, stageFor, STAGED_POSTS, type Stage } from "@modules/aerial-sanctuary/data/stages";
 import { launchChallenges } from "@modules/aerial-sanctuary/application/launch";
-import { missingBeforeLaunch, nextLaunchStep, type LaunchStep } from "@modules/aerial-sanctuary/domain/launch-sequence";
+import { nextLaunchStep, type LaunchStep } from "@modules/aerial-sanctuary/domain/launch-sequence";
 import { BENNU_TRIP } from "@modules/aerial-sanctuary/data/facts";
 import { launchHandover, HANDOVER_LEVEL } from "@modules/saves/domain/launch-handover";
 import { TRAINERS, trainerById } from "@modules/aerial-sanctuary/data/trainers";
@@ -448,7 +450,7 @@ function toggleView(): void {
 // Viaje/Teletransporte (task-settings.ts `wholePlace`; Berón 2026-11-28).
 wholePlace("Todo el santuario");
 // D61 (T61): in the 2, the initiation's posts in the ship (the others are the 3's islands').
-const tasks = initiationTasks(L).filter((t) => NIVEL !== 2 || (t.place.spot === "isla" && inHall(byPoint.get(t.place.point)?.x ?? 0, byPoint.get(t.place.point)?.z ?? 0)));
+const tasks = initiationTasks(L, NIVEL).filter((t) => NIVEL !== 2 || (t.place.spot === "isla" && inHall(byPoint.get(t.place.point)?.x ?? 0, byPoint.get(t.place.point)?.z ?? 0)));
 
 // --- Misiones: the initiation, the story of this sanctuary, in the mission guide (ui/mission-guide.ts) ---------------
 // Berón 2026-11-28: «las tareas que son parte de la jornada y las misiones que son para avanzar en la historia, las
@@ -662,7 +664,8 @@ const duel = new DuelView(root);
 // Sanctuary 3's challenges are drawn as compounds, like a magic wand (docs/design/retos-trazos.md).
 const trace = new TraceView(root, duel);
 const SHEET: SessionText = { title: "", progress: "Pasos", lives: "Intentos", order: "Ordena los pasos", submit: "Hacerlo", ok: "Paso hecho", bad: "Así no: inténtalo otra vez", sheet: true };
-const stages = new Map<number, Stage>(STAGED_POSTS.map((p) => [p, stageFor(L, p)!]));
+// D119 (T95): post 6 (the ship's water) only in the 2.
+const stages = new Map<number, Stage>(STAGED_POSTS.flatMap((p) => { const st = stageFor(L, p); return st ? [[p, st] as const] : []; }));
 const stage = new S3Stage([...stages.values()]);
 scene.add(stage.root);
 // The machines that move while a phase-5 post is acted (the centrifuge, the Il-76MDK, the simulators' screens).
@@ -673,9 +676,13 @@ const padStage = launchStage(L);
 const launch = new S3Launch(parts, L, stages.get(10), padStage);
 scene.add(launch.root);
 launch.painter = paintRendezvous;
-stage.mounts = new Map([...rigs.mounts, ...launch.mounts]);
+// D119 (T95): post 6 in the 2, the spacewalk run in the ship's water (the ISS section and the safety divers).
+const nblAgua = stages.get(6) ? new S2NblAgua(stages.get(6)!) : undefined;
+if (nblAgua) scene.add(nblAgua.root);
+stage.mounts = new Map([...rigs.mounts, ...launch.mounts, ...(nblAgua?.mounts ?? [])]);
 stage.onCue = (c) => {
   rigs.cue(c);
+  nblAgua?.cue(c);
   launch.cue(c);
 };
 rigs.painter = paintSimScreen;
@@ -1370,8 +1377,10 @@ function startPost(m: MachineDef): void {
   const where = stages.get(post);
   if (!st || !where) return say(IN_CONSTRUCTION);
   // The suit-up is the first step of her launch day: every other post first (docs/design/santuario3-lanzamiento.md).
-  const missing = post === 13 ? missingBeforeLaunch(passed) : [];
-  if (missing.length) return say(`Antes del traje, los demás puestos: faltan ${missing.join(", ")}`, 6);
+  const lejos = otroSantuario(post);
+  if (lejos) return say(lejos, 6);
+  // The suit-up is the launch day's first step: with the permit, given in the 2's cuartel (D119, T95).
+  if (post === 13 && !tengoPermiso()) return say(SIN_PERMISO, 7);
   const who = trainerOf(post);
   if (!who) return say(pauseText(post), 6);
   const t = trainerById(who);
@@ -1384,6 +1393,7 @@ function startPost(m: MachineDef): void {
   const insect = e ? encargadoFig(e, !!sitioPuesto(post)?.fuera) : undefined;
   stage.open(where, { rig, fig: avatar }, insect?.actor ?? helper, insect ? helper : undefined);
   rigs.begin(post);
+  if (post === 6) nblAgua?.begin(rig);
   if (post === 10) launch.begin("electron");
   rigTurn = 0;
   // Side on to the line from her to the trainer (both in a phone's narrow view), from the side with more room; the
@@ -1407,7 +1417,10 @@ function startPost(m: MachineDef): void {
       stage.finish();
       if (ok) {
         passed.add(post);
+        const nuevoPermiso = NIVEL === 2 && !permisoGuardado && !faltanParaElPermiso(passed).length;
+        if (nuevoPermiso) permisoGuardado = true;
         autoSave.mark("reto");
+        if (nuevoPermiso) setTimeout(() => say("Entrenamiento completo: permiso concedido para tomar el cohete del santuario 3 (queda en la partida). Elige el santuario 3 en el inicio: allí, el traje y el lanzamiento", 9), 5200);
         // A post of the initiation is training: strength (sanctuary 1's reward «fuerza»).
         say(`Puesto ${post} superado: ${st.chore.title}. ${applyReward(domenica, "fuerza")}${e && e.duelo === post && !superados.has(e.id) ? `. ${Nombre(e)} ya acepta tu duelo amistoso` : ""}`, 5);
       } else say("Reto sin terminar: se puede repetir cuando quieras", 4);
@@ -1415,6 +1428,7 @@ function startPost(m: MachineDef): void {
       endPost = () => {
         stage.clear();
         rigs.end(ok);
+        nblAgua?.end();
         launch.end();
         signsOff(m.id, false);
         crowd.lend(stageTrainer ?? "", false);
@@ -1429,6 +1443,18 @@ function startPost(m: MachineDef): void {
   );
 }
 let endPost: (() => void) | undefined;
+
+/** D119 (T95): the permit for the 3's rocket (saves/domain/permiso-cohete.ts), kept or earned in this game. */
+let permisoGuardado = false;
+function tengoPermiso(): boolean {
+  return permisoGuardado || !faltanParaElPermiso(passed).length;
+}
+/** Why post `post` is not done in this sanctuary (D119: the cuartel's ten in the 2; the suit-up and the glacier, in the 3). */
+function otroSantuario(post: number): string | undefined {
+  if (NIVEL === 3 && enElCuartel(post)) return "Este puesto se hace en el Cuartel de entrenamiento del santuario 2 (la nave de agua): allí se gana el permiso del cohete";
+  if (NIVEL === 2 && !enElCuartel(post)) return post === 13 ? "El traje es el día del lanzamiento: en el santuario 3, con el permiso que da este cuartel" : "Este puesto es del santuario 3";
+  return undefined;
+}
 
 // --- Her launch day at the crew pad (application/launch.ts; docs/design/santuario3-lanzamiento.md) ------------------------
 /** The steps of the day done in this attempt (a scrub starts it again from the tower). */
@@ -1446,6 +1472,7 @@ function padFor(first: Stage["her"] extends Partial<Record<infer K, unknown>> ? 
 }
 function startLaunch(m: MachineDef): void {
   if (!padStage) return;
+  if (!tengoPermiso()) return say(SIN_PERMISO, 7);
   if (!passed.has(13)) return say("Primero, el traje (puesto 13)");
   launchDone = ["traje"];
   signsOff(m.id, true);
@@ -1691,7 +1718,10 @@ function renderCard(): void {
     acts = lift.stops.map((s, i) => (i === m.lift!.stop ? "" : `<button data-act="stop:${i}" aria-label="Ascensor a ${esc(s.label)}">${esc(s.label)}</button>`)).join("");
   } else if (m.kind === "esterilla") acts = `<button class="primary" data-act="ajustes">Sentarse: ajustes</button>`;
   else if (m.kind === "simulador") acts = "";
-  else if (m.kind === "lanzamiento") {
+  else if (m.kind === "lanzamiento" && !tengoPermiso()) {
+    acts = `<button data-act="lanzar" disabled data-why="${esc(SIN_PERMISO)}">Empezar el lanzamiento</button>`;
+    why = `<p class="cm-why"><b aria-hidden="true">⊘</b> ${esc(SIN_PERMISO)}</p>`;
+  } else if (m.kind === "lanzamiento") {
     const suited = passed.has(13);
     acts = `<button class="${suited ? "primary" : ""}" data-act="lanzar"${suited ? "" : ` disabled data-why="Primero, el traje: puesto 13, en la sala de trajes de la isla de entrenamiento"`}>Empezar el lanzamiento</button>`;
     why = suited ? `<p class="cm-who">La tripulación eres tú: ${esc(launchStepText())}</p>` : `<p class="cm-why"><b aria-hidden="true">⊘</b> Primero, el traje: puesto 13, en la sala de trajes de la isla de entrenamiento</p>`;
@@ -1700,7 +1730,13 @@ function renderCard(): void {
   else if (m.kind === "submarino") acts = `<button class="primary" data-act="submarino">Subir al submarino: la esclusa y el pozo</button>`;
   else if (m.kind === "comedor") acts = `<button class="primary" data-act="comer">Comer</button>`;
   else if (m.kind === "servicio" && m.reto && retoDeServicio(m.reto)) acts = `<button class="primary" data-act="servicio" data-title="${esc(retoDeServicio(m.reto)!.title)}">Empezar el reto</button>`;
-  else if (ready && !who) {
+  else if (m.post !== undefined && otroSantuario(m.post)) {
+    acts = `<button data-act="reto" data-why="${esc(otroSantuario(m.post)!)}" disabled>Empezar el reto</button>`;
+    why = `<p class="cm-why"><b aria-hidden="true">⊘</b> ${esc(otroSantuario(m.post)!)}${passed.has(m.post) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>`;
+  } else if (m.post === 13 && !tengoPermiso()) {
+    acts = `<button data-act="reto" data-why="${esc(SIN_PERMISO)}" disabled>Empezar el reto</button>`;
+    why = `<p class="cm-why"><b aria-hidden="true">⊘</b> ${esc(SIN_PERMISO)}</p>`;
+  } else if (ready && !who) {
     acts = `<button data-act="reto" data-title="${esc(postTitle)}" data-why="${esc(pauseText(m.post!))}" disabled>Empezar el reto</button>`;
     why = `<p class="cm-why"><b aria-hidden="true">⏸</b> ${esc(pauseText(m.post!))}${passed.has(m.post!) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>`;
   } else if (ready && who) {
@@ -2011,6 +2047,8 @@ if (session.resume) {
 else say(`${RECEPCION.texto}. Para pasar al santuario 4, supera a los ${ENCARGADOS.length} insectos gigantes en sus exámenes`, 7);
 let lastSaved: { reason: string; ok: boolean; why?: string } | undefined;
 if (session.resume) for (const n of (session.resume.state as AerialState).posts ?? []) passed.add(n);
+// D119 (T95): the permit for the 3's rocket, kept by the 2's game; the 3 also finds it in any game of the 2.
+permisoGuardado = !!(session.resume?.state as AerialState | undefined)?.permisoCohete || (NIVEL === 3 && permisoEnPartidas(book.list().slots));
 if (session.resume) for (const id of (session.resume.state as AerialState).insectos ?? []) if (encargadoById(id)) superados.add(id);
 // Games saved before the grimorio: the spells of the insects already bonded.
 for (const id of superados) grimorio.aprender(encargadoById(id)!.hechizo.id);
@@ -2044,7 +2082,7 @@ function saveNow(reason: string): boolean {
   const from = mode.kind === "vuelo" ? (mode.legs[0]!.from as IslandId) : mode.kind === "mano" ? mode.from : undefined;
   const at = from ? byPoint.get(islandById.get(from)!.arrival)! : body;
   const isl = from ?? island();
-  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), insectos: [...superados].sort(), grimorio: grimorio.g.snapshot(), member: domenica.snapshot(), ...abeja?.snapshot() };
+  const state: AerialState = { boardDays: days, at: { x: at.x, y: at.y, z: at.z, island: isl }, yaw, k: L.k, settings: { ajustes: settings.serialized() }, posts: [...passed].sort((a, b) => a - b), ...(tengoPermiso() ? { permisoCohete: true } : {}), insectos: [...superados].sort(), grimorio: grimorio.g.snapshot(), member: domenica.snapshot(), ...abeja?.snapshot() };
   const area = L.areas.find((a) => a.id === body.area)?.label ?? ISLAND_NAME[isl];
   const r = book.save(slot, { level: NIVEL === 2 ? MARINO_LEVEL : AERIAL_LEVEL, boardDay: boardDayOf(days), summary: { vehicle: ISLAND_NAME[isl], place: area }, state });
   lastSaved = { reason, ok: r.ok, ...(r.ok ? {} : { why: r.why }) };
@@ -2314,7 +2352,7 @@ function updateCamera(dt: number): void {
     return;
   }
   // At a simulator, or on a moving machine (the gondola, the plane): its own view; the stick turns round it.
-  if (mode.kind === "reto" && (sims.busy ? sims.eye(camPos, camAt) || launch.eye(camPos, camAt, (rigTurn += look.yaw), rig.position) : stage.active && (launch.busy ? launch.eye(camPos, camAt, (rigTurn += look.yaw), rig.position) : rigs.eye(camPos, camAt, (rigTurn += look.yaw), camUp, rig.position)))) {
+  if (mode.kind === "reto" && (sims.busy ? sims.eye(camPos, camAt) || launch.eye(camPos, camAt, (rigTurn += look.yaw), rig.position) : stage.active && (launch.busy ? launch.eye(camPos, camAt, (rigTurn += look.yaw), rig.position) : (rigs.eye(camPos, camAt, (rigTurn += look.yaw), camUp, rig.position) || (!!nblAgua && (camUp.set(0, 1, 0), nblAgua.eye(camPos, camAt, rigTurn))))))) {
     if (sims.busy) camUp.set(0, 1, 0);
     camera.position.copy(camPos);
     camera.up.copy(camUp);
@@ -2506,6 +2544,7 @@ function frame(now: number): void {
   const m = mode;
   // The moving machines first: she rides them where they are this frame.
   rigs.update(dt, renderer);
+  nblAgua?.update(dt);
   launch.update(dt, renderer);
   if (m.kind === "ruta") frameRoute(dt, m);
   else if (m.kind === "ascensor") frameLift(dt, m);
@@ -2786,6 +2825,7 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   /** Test hook: these posts passed (the journeys reach the launch without replaying every post). */
   passPosts(ns: number[]) {
     for (const n of ns) passed.add(n);
+    if (!faltanParaElPermiso(passed).length) permisoGuardado = true;
     cardKey = "";
   },
   cabY: (id: string) => parts.cabs.get(id)?.position.y,

@@ -11,6 +11,16 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
   Falcon 9 en su soporte y el diluvio al despegar; de ahí sale el lanzamiento de la fase 6 (a 40 km, el 99,7 % del aire
   queda abajo). En el 3, del piso especial solo quedan el gimnasio y la sala de trajes; PX-46 y PX-47 juegan el cuartel
   en el 2 y PX-48 lanza con el permiso de una partida del 2 ([santuario3-lanzamiento.md](docs/design/santuario3-lanzamiento.md)).
+- **Los molinos-árbol y la hidráulica del 3 (T90, T92; D115, D117)**: dos edificios-árbol del 1 colosales (la
+  demanda de ~1 MW + 1 de reserva) sustituyen a los E-33, con la hélice del Dongfang de 26 MW (310 m) en una cara, a la
+  altura de la corriente en chorro (26 MW con el aire de 10 km, ISA); desde la isla, columnas que suben a las nubes con
+  su hélice; en el reino, su parte alta con 3 pisos. El agua cae desde las nubes a una torre con su vaso y una casa de
+  máquinas con dos Pelton (el salto de Bieudron). [molinos-arbol.md](docs/design/molinos-arbol.md).
+- **La planta nuclear del 2, real y a escala (T97, D125)**: la segunda compuerta de la nave (pared este, tras 60 m de roca)
+  lleva a su escena: acceso con pórticos de contaminación, la Central (sala de control, pozo del eVinci de 5 MWe, diésel,
+  almacén seco, ventilación HEPA) y la Planta Atómica (TRIGA de 1 MW en su piscina de 7,3 m con Cherenkov, ciclotrón y
+  FDG, péndulo de Foucault de 67 m); 4 retos con botón naranja, Irosene y Lizmibet de turno, Mapa y energía del 2
+  ([planta-nuclear.md](docs/design/planta-nuclear.md)).
 - **El 3 en dos escenas: el reino de las nubes y la isla (T88, T89, T93; D110–D113, D118, D119)**: el reino a ~40 km
   (pisos, abeja, estructuras; cielo negro con el Sol, la curva de la Tierra y el mar de nubes a 12 km con huecos al mar)
   y la isla de Galápagos con la capa de nubes encima, cada una cargada aparte. Saltar del reino es una caída real

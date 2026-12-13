@@ -62,7 +62,7 @@ export interface AreaDef {
   readonly tower?: { readonly id: string; readonly label: string };
 }
 
-export type MachineKind = "navegacion" | "ascensor" | "esterilla" | "puesto" | "simulador" | "lanzamiento" | "cama" | "comedor" | "servicio" | "alfombra" | "submarino";
+export type MachineKind = "navegacion" | "ascensor" | "esterilla" | "puesto" | "simulador" | "lanzamiento" | "cama" | "comedor" | "servicio" | "alfombra" | "submarino" | "compuerta";
 
 export interface MachineDef {
   readonly id: string;
@@ -1135,13 +1135,14 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   const eMid2 = b.point("parque:camino2", E.x + 40, 0, E.z + 30);
   b.link(eAnden, eMid2, eMid, eGround);
   if (!nubes) buildTree(b, { id: "parque-arbol", island: "parque", building: "Parque Energético", site: E, firstY: TREE.energyFirstY.value, floors: ["Control de energía", "Garaje del parque", "Taller de paneles", "Piso libre"], floorDesc: ["Los puestos del reparto de cargas y la pantalla del balance: reactor, sol, viento, marea, baterías y paradas por las aves", "Plaza del submarino de obra: trae las mesas y las palas (ficción de Cold Sanctuary)", "Bancos de los paneles y los repuestos", "Un piso del árbol todavía sin uso"], tip: "Mirador de fauna", floorMachines: [{ id: "parque-control", kind: "puesto", label: "Control de energía", what: "El balance: sol, viento, marea, baterías y las paradas por aves" }], groundLink: eGround });
-  b.area({ id: "parque:casquete", island: "parque", label: "Casquete del parque energético", desc: "240 × 240 m: el campo solar, tres aerogeneradores E-33 en las esquinas, la mareal piloto y el almacén de baterías", reality: "ficcion", centre: { x: E.x, y: 1, z: E.z }, half: { x: EH, y: 1, z: EH }, point: eAnden });
+  b.area({ id: "parque:casquete", island: "parque", label: "Casquete del parque energético", desc: nubes ? "240 × 240 m: el campo solar y el almacén de baterías; el viento lo dan los molinos-árbol, cuya hélice gira en la corriente en chorro (10 km)" : "240 × 240 m: el campo solar, tres aerogeneradores E-33 en las esquinas, la mareal piloto y el almacén de baterías", reality: "ficcion", centre: { x: E.x, y: 1, z: E.z }, half: { x: EH, y: 1, z: EH }, point: eAnden });
   b.machine({ id: "nav-parque", kind: "navegacion", island: "parque", area: "parque:casquete", label: "Máquina de navegación", what: "El mapa de las islas: alfombra al muelle o a la lanzadera", x: E.x + EH - 12, y: 0, z: E.z + 35 }, eAnden);
   b.block("kiosco", { ...around(E.x + EH - 9.8, E.z + 35, 0.5), y0: 0, y1: 1.3 });
   b.props.push({ kind: "nav-machine", x: E.x + EH - 9.8, y: 0, z: E.z + 35, rot: -Math.PI / 2 });
   const H = EH - 16;
   const corners = [[-H, H], [H, H], [-H, -H]] as const;
-  for (let i = 0; i < TURBINES.value; i++) {
+  // T90 (D115): in the 3 the E-33 give way to the molinos-árbol (data/molinos-arbol.ts), drawn by their zone.
+  for (let i = 0; i < (nubes ? 0 : TURBINES.value); i++) {
     const [x, z] = corners[i]!;
     b.block("torre", { ...around(E.x + x, E.z + z, 2), y0: 0, y1: TURBINE.value.hubM }, true);
     b.props.push({ kind: "turbine", x: E.x + x, y: 0, z: E.z + z, label: `Aerogenerador ${i + 1}` });

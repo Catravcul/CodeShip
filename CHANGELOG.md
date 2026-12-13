@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-13
 
+- **El lanzacohetes del reino, un edificio-árbol de agua con la 39A a escala real (T91, D116)**: dos columnas del
+  santuario 1 (tronco de agua, armazón, ramas y puntas) bajo una cubierta de madera a la altura de la regla de Cold
+  Sanctuary; encima, la torre fija de 105,8 m, el brazo de acceso a 80,8 m, la trinchera de 149 m con su deflector, el
+  Falcon 9 en su soporte y el diluvio al despegar; de ahí sale el lanzamiento de la fase 6 (a 40 km, el 99,7 % del aire
+  queda abajo). En el 3, del piso especial solo quedan el gimnasio y la sala de trajes; PX-46 y PX-47 juegan el cuartel
+  en el 2 y PX-48 lanza con el permiso de una partida del 2 ([santuario3-lanzamiento.md](docs/design/santuario3-lanzamiento.md)).
 - **Los molinos-árbol y la hidráulica del 3 (T90, T92; D115, D117)**: dos edificios-árbol del 1 colosales (la
   demanda de ~1 MW + 1 de reserva) sustituyen a los E-33, con la hélice del Dongfang de 26 MW (310 m) en una cara, a la
   altura de la corriente en chorro (26 MW con el aire de 10 km, ISA); desde la isla, columnas que suben a las nubes con

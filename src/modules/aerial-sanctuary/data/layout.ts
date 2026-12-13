@@ -15,6 +15,7 @@ import { buildHollow, HOLLOW, type EntradaVuelo, type EscenaPisos, type HollowPl
 import { NUBE_PISO, NUBE_PISTA, NUBES_ESTRUCTURAS, RING_NUBES_M, centroEstructura, centroPista, type NubeEstructuraId } from "./pisos-nube";
 import { cubierta, esquinaMasLejos } from "./pisos-esfera";
 import { BIOME_ISLAND, buildBiomeIsland, CORE_DEF, INNER_HALF } from "./bioma-island";
+import { DISTANCIA_MINIMA_M, LC39A, planLanzacohetes, solidosLanzacohetes, type LanzacohetesPlan } from "./lanzacohetes";
 
 /**
  * Sanctuary 3 as the scene and the rules see it (docs/design/santuario3-escena.md): the islands, their floors, water
@@ -183,6 +184,8 @@ export interface S3Layout {
    * areas whose floor is the cloud's top (not drawn as a slab).
    */
   readonly nubes?: { readonly estructuras: readonly NubeEstructura[]; readonly sinLosa: readonly string[] };
+  /** D116 (T91), the 3 only: the launch pad of phase 6, a water tree-building at true size (data/lanzacohetes.ts). */
+  readonly lanzacohetes?: LanzacohetesPlan;
 }
 
 /** A structure's cloud (D74, T67): its middle, its flat top and its round (`r`) or its rectangle (the runway's roll cloud), its depth. */
@@ -609,6 +612,62 @@ function buildCap(b: Builder, island: IslandId, c: { x: number; z: number }, hal
 }
 
 // ── The training island's buildings (real facilities; interiors drawn k times bigger on the plan) ──
+/**
+ * D116 (T91): the 3's launch pad in the kingdom, a water tree-building at true size (data/lanzacohetes.ts): sanctuary 1's
+ * columns (their trunks, branches, tips and bases, walked and swum as there) on the structure's colossal cloud, the
+ * deck over their roofs by Cold Sanctuary's height rule, and LC-39A on it: the Falcon 9 on its launch mount over the
+ * flame trench, the fixed service structure with the crew access arm (s3-launch.ts) and the deluge. `alNube` puts what
+ * was built since a mark on its cloud (its bases on the cloud's top), `porAire` makes a place one flies to.
+ */
+function buildLanzacohetes(b: Builder, alNube: (m: ReturnType<Builder["mark"]>) => void, porAire: (point: string, id: string, label: string, building: string) => void, pads: IslandPad[]): LanzacohetesPlan {
+  const N = NUBES_ESTRUCTURAS.plataforma;
+  const o = centroEstructura("plataforma");
+  // What stands in the sky round it (the floors, their castles, the other structures): the rule's «lo más alto».
+  const cosas = [
+    ...b.floors.filter((f) => f.y > 300).map((f) => ({ label: f.area, topY: f.y })),
+    ...b.solids.filter((q) => q.y0 > 300).map((q) => ({ label: "lo más alto de los pisos", topY: q.y1 })),
+  ];
+  const P = planLanzacohetes(o, N.cima, cosas);
+  const m = b.mark();
+  // The columns: sanctuary 1's tree-buildings, carried onto the cloud (their roofs are under the deck: not walked).
+  const e = P.en;
+  for (const f of P.arbol.world.floors) if (!f.area.endsWith(":techo")) b.floor(f.area, f.y + e.y, { x0: f.x0 + e.x, x1: f.x1 + e.x, z0: f.z0 + e.z, z1: f.z1 + e.z }, f.id);
+  for (const w of P.arbol.world.waters) b.water({ ...w, x0: w.x0 + e.x, x1: w.x1 + e.x, z0: w.z0 + e.z, z1: w.z1 + e.z, yBottom: w.yBottom + e.y, yTop: w.yTop + e.y });
+  for (const q of P.arbol.world.solids) b.solid({ ...q, x0: q.x0 + e.x, x1: q.x1 + e.x, z0: q.z0 + e.z, z1: q.z1 + e.z, y0: q.y0 + e.y, y1: q.y1 + e.y });
+  for (const a of P.arbol.areas) {
+    const pt = b.point(`${a.id}:punto`, a.x + e.x, a.y + e.y, a.z + e.z);
+    const half = a.id.endsWith(":tronco") ? { x: 16, y: (P.roofY - e.y) / 2, z: 16 } : { x: 26, y: 2, z: 26 };
+    b.area({ id: a.id, island: "plataforma", label: `${a.label} · Lanzacohetes`, desc: `${a.desc} (una columna del lanzacohetes, D116)`, reality: "ficcion", centre: { x: a.x + e.x, y: a.id.endsWith(":tronco") ? (P.roofY + e.y) / 2 : a.y + e.y, z: a.z + e.z }, half, point: pt });
+  }
+  // The deck round the trench, the trench's floor, and what stands on the deck.
+  const y = P.cubiertaY;
+  P.cubierta.forEach((r, i) => b.floor("plataforma:cubierta", y, r, `plataforma:cubierta-losa-${i}`));
+  const T = P.trinchera;
+  b.floor("plataforma:trinchera", T.y0, T, "plataforma:trinchera-fondo");
+  for (const q of solidosLanzacohetes(P)) b.solid(q);
+  const c = P.cohete;
+  const t = P.torre;
+  b.props.push({ kind: "falcon9", x: c.x, y: c.y, z: c.z, label: "Falcon 9 · Crew Dragon" });
+  b.props.push({ kind: "crew-tower", x: t.x, y, z: t.z, size: { x: t.lado, y: t.alto, z: t.lado } });
+  const deck = { x0: Math.min(...P.cubierta.map((r) => r.x0)), x1: Math.max(...P.cubierta.map((r) => r.x1)), z0: Math.min(...P.cubierta.map((r) => r.z0)), z1: Math.max(...P.cubierta.map((r) => r.z1)) };
+  const cWalk = b.point("plataforma:centro", c.x, y, T.z1 + 1.5);
+  const cRocket = b.point("plataforma:cohete", t.x + t.lado / 2 + 2, y, t.z + t.lado / 2 + 2);
+  const cTrench = b.point("plataforma:trinchera:fondo", c.x, T.y0, (T.z0 + T.z1) / 2);
+  b.link(cWalk, cRocket);
+  b.area({ id: "plataforma:cubierta", island: "plataforma", label: "Lanzacohetes · plataforma de lanzamiento", desc: `La plataforma de la Crew Dragon a escala real, como la 39A: el Falcon 9 (70 m) sobre su soporte encima de la trinchera de llamas (${T.z1 - T.z0 > 0 ? (T.z1 - T.z0).toFixed(0) : 0} × ${(T.x1 - T.x0).toFixed(1)} × ${LC39A.trinchera.value.hondo} m), la torre fija de ${LC39A.torreM.value} m con el brazo de acceso a ${LC39A.brazoM.value} m y el diluvio; sobre dos columnas de agua que son edificios-árbol, a ${Math.round(y - N.cima)} m sobre su nube por la regla de altura (${P.altura.why}) y a más de ${DISTANCIA_MINIMA_M} m de los pisos`, reality: "licencia", centre: { x: (deck.x0 + deck.x1) / 2, y: y + 2, z: (deck.z0 + deck.z1) / 2 }, half: { x: (deck.x1 - deck.x0) / 2, y: 2, z: (deck.z1 - deck.z0) / 2 }, point: cWalk, floorY: y });
+  b.area({ id: "plataforma:trinchera", island: "plataforma", label: "Trinchera de llamas", desc: `La trinchera bajo el cohete (${LC39A.trinchera.value.largo} × ${LC39A.trinchera.value.ancho} × ${LC39A.trinchera.value.hondo} m, como la de la 39A) con su deflector en V bajo el soporte: lleva el chorro y el agua del diluvio lejos del cohete`, reality: "real", centre: { x: (T.x0 + T.x1) / 2, y: T.y0 + 2, z: (T.z0 + T.z1) / 2 }, half: { x: (T.x1 - T.x0) / 2, y: 2, z: (T.z1 - T.z0) / 2 }, point: cTrench, floorY: T.y0 });
+  b.machine({ id: "plataforma-acceso", kind: "lanzamiento", island: "plataforma", area: "plataforma:cubierta", label: "Torre de acceso de la tripulación", what: "Con el traje puesto (puesto 13): la torre, el brazo de acceso y la sala blanca, la cuenta atrás, el ascenso y la cita en órbita", x: t.x + t.lado / 2 + 1, y, z: t.z + t.lado / 2 + 1 }, cRocket);
+  // Its bases on the cloud's top, which is walked round them (its «pie»); its own point there.
+  alNube(m);
+  const base = P.arbol.towers[0]!.base;
+  const pie = b.point("plataforma:pie:punto", (base.x0 + base.x1) / 2 + e.x, N.cima, base.z0 + e.z - 6);
+  b.area({ id: "plataforma:pie", island: "plataforma", label: "Lanzacohetes · el pie de sus columnas", desc: "La cima de su nube colosal, alrededor de las bases negras de las dos columnas de agua (se entra al tronco por su puerta)", reality: "ficcion", centre: { x: o.x, y: N.cima + 1, z: o.z }, half: { x: 60, y: 1, z: 100 }, point: pie, floorY: N.cima });
+  b.link(pie, cWalk);
+  porAire(cWalk, "plataforma:nube", "Lanzacohetes (la plataforma de lanzamiento)", "Lanzacohetes");
+  pads.push({ island: "plataforma", at: { x: c.x, y, z: T.z1 + 1.5 }, crafts: ["helicoptero"] });
+  return P;
+}
+
 export interface RoomItem {
   readonly look: string;
   readonly x: number;
@@ -1147,33 +1206,31 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   const cs = CREW_PAD.size.value;
   const cy = CREW_PAD.deckM.value;
   const crewMark = b.mark();
-  b.floor("plataforma:cubierta", cy, around(C.x, C.z, cs.x / 2, cs.z / 2));
-  // (On a cloud, D74, no hull nor columns in the sea: the cloud holds its deck.)
-  if (!nubes) b.block("plataforma", { ...around(C.x, C.z, cs.x / 2, cs.z / 2), y0: SEA_Y - 4, y1: cy - 0.05 }, false);
-  if (!nubes) for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) b.block("columna", { ...around(C.x + sx * (cs.x / 2 - 8), C.z + sz * (cs.z / 2 - 8), 5), y0: -30, y1: cy - 2 }, false);
-  const fx = C.x + cs.x / 2 - 25;
-  b.solids.push({ ...around(fx, C.z, 4), y0: cy, y1: cy + 80 });
-  b.props.push({ kind: "falcon9", x: fx, y: cy, z: C.z, label: "Falcon 9 · Crew Dragon" });
-  b.block("torre-acceso", { ...around(fx, C.z + 9, 3.5), y0: cy, y1: cy + 77 }, true);
-  b.props.push({ kind: "crew-tower", x: fx, y: cy, z: C.z + 9 });
-  const cHeli = { x: C.x - cs.x / 2 + 18, z: C.z };
-  b.props.push({ kind: "helideck", x: cHeli.x, y: cy + 0.05, z: cHeli.z, size: { x: hd * 2, y: 0.1, z: hd * 2 } });
-  const cHeliPt = b.point("plataforma:helipuerto", cHeli.x, cy, cHeli.z);
-  const cWalk = b.point("plataforma:centro", C.x, cy, C.z - 15);
-  const cRocket = b.point("plataforma:cohete", fx - 12, cy, C.z - 12);
-  b.link(cHeliPt, cWalk, cRocket);
-  b.area({ id: "plataforma:cubierta", island: "plataforma", label: "Plataforma de tripulación", desc: `Plataforma semisumergible como la Odyssey de Sea Launch (132,9 × 67 m), con el Falcon 9 y la Crew Dragon y su torre de acceso: a ~1,1 km de todo lo habitado`, reality: "licencia", centre: { x: C.x, y: cy + 2, z: C.z }, half: { x: cs.x / 2, y: 2, z: cs.z / 2 }, point: cWalk });
-  b.machine({ id: "nav-plataforma", kind: "navegacion", island: "plataforma", area: "plataforma:cubierta", label: "Máquina de navegación", what: "El mapa de las islas: helicóptero a la isla de entrenamiento o a la lanzadera", x: cHeli.x + hd + 3, y: cy, z: cHeli.z + 6 }, cWalk);
-  b.block("kiosco", { ...around(cHeli.x + hd + 5.2, cHeli.z + 6, 0.5), y0: cy, y1: cy + 1.3 });
-  b.props.push({ kind: "nav-machine", x: cHeli.x + hd + 5.2, y: cy, z: cHeli.z + 6, rot: -Math.PI / 2 });
-  b.machine({ id: "plataforma-acceso", kind: "lanzamiento", island: "plataforma", area: "plataforma:cubierta", label: "Torre de acceso de la tripulación", what: "Con el traje puesto (puesto 13): la torre, el brazo de acceso y la sala blanca, la cuenta atrás, el ascenso y la cita en órbita", x: fx - 6, y: cy, z: C.z + 9 }, cRocket);
-  b.widen(crewMark, C, k);
-  if (nubes) {
-    off.set("plataforma", aNube(crewMark, "plataforma", "plataforma", C, cy, ["plataforma:cubierta"]));
-    porAire(cWalk, "plataforma:nube", "Plataforma de tripulación (su nube colosal)", "Plataforma de tripulación");
+  let lanzacohetes: LanzacohetesPlan | undefined;
+  if (nubes) lanzacohetes = buildLanzacohetes(b, (m) => off.set("plataforma", aNube(m, "plataforma", "plataforma", centroEstructura("plataforma"), NUBES_ESTRUCTURAS.plataforma.cima, ["plataforma:pie"])), porAire, pads);
+  else {
+    b.floor("plataforma:cubierta", cy, around(C.x, C.z, cs.x / 2, cs.z / 2));
+    b.block("plataforma", { ...around(C.x, C.z, cs.x / 2, cs.z / 2), y0: SEA_Y - 4, y1: cy - 0.05 }, false);
+    for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]] as const) b.block("columna", { ...around(C.x + sx * (cs.x / 2 - 8), C.z + sz * (cs.z / 2 - 8), 5), y0: -30, y1: cy - 2 }, false);
+    const fx = C.x + cs.x / 2 - 25;
+    b.solids.push({ ...around(fx, C.z, 4), y0: cy, y1: cy + 80 });
+    b.props.push({ kind: "falcon9", x: fx, y: cy, z: C.z, label: "Falcon 9 · Crew Dragon" });
+    b.block("torre-acceso", { ...around(fx, C.z + 9, 3.5), y0: cy, y1: cy + 77 }, true);
+    b.props.push({ kind: "crew-tower", x: fx, y: cy, z: C.z + 9 });
+    const cHeli = { x: C.x - cs.x / 2 + 18, z: C.z };
+    b.props.push({ kind: "helideck", x: cHeli.x, y: cy + 0.05, z: cHeli.z, size: { x: hd * 2, y: 0.1, z: hd * 2 } });
+    const cHeliPt = b.point("plataforma:helipuerto", cHeli.x, cy, cHeli.z);
+    const cWalk = b.point("plataforma:centro", C.x, cy, C.z - 15);
+    const cRocket = b.point("plataforma:cohete", fx - 12, cy, C.z - 12);
+    b.link(cHeliPt, cWalk, cRocket);
+    b.area({ id: "plataforma:cubierta", island: "plataforma", label: "Plataforma de tripulación", desc: `Plataforma semisumergible como la Odyssey de Sea Launch (132,9 × 67 m), con el Falcon 9 y la Crew Dragon y su torre de acceso: a ~1,1 km de todo lo habitado`, reality: "licencia", centre: { x: C.x, y: cy + 2, z: C.z }, half: { x: cs.x / 2, y: 2, z: cs.z / 2 }, point: cWalk });
+    b.machine({ id: "nav-plataforma", kind: "navegacion", island: "plataforma", area: "plataforma:cubierta", label: "Máquina de navegación", what: "El mapa de las islas: helicóptero a la isla de entrenamiento o a la lanzadera", x: cHeli.x + hd + 3, y: cy, z: cHeli.z + 6 }, cWalk);
+    b.block("kiosco", { ...around(cHeli.x + hd + 5.2, cHeli.z + 6, 0.5), y0: cy, y1: cy + 1.3 });
+    b.props.push({ kind: "nav-machine", x: cHeli.x + hd + 5.2, y: cy, z: cHeli.z + 6, rot: -Math.PI / 2 });
+    b.machine({ id: "plataforma-acceso", kind: "lanzamiento", island: "plataforma", area: "plataforma:cubierta", label: "Torre de acceso de la tripulación", what: "Con el traje puesto (puesto 13): la torre, el brazo de acceso y la sala blanca, la cuenta atrás, el ascenso y la cita en órbita", x: fx - 6, y: cy, z: C.z + 9 }, cRocket);
+    b.widen(crewMark, C, k);
+    pads.push({ island: "plataforma", at: { ...sh("plataforma", wide(C, cHeli.x, cHeli.z)), y: shY("plataforma", cy + 0.05) }, crafts: ["helicoptero"] });
   }
-  pads.push({ island: "plataforma", at: { ...sh("plataforma", wide(C, cHeli.x, cHeli.z)), y: shY("plataforma", cy + 0.05) }, crafts: ["helicoptero"] });
-
 
   // ── The glacier (off the islands, reached by helicopter): a blue-ice runway like Union Glacier's (where Il-76s land)
   // with the Il-76MDK on its apron, a field camp, a blue-ice field for the meteorite search and the cold-survival site ──
@@ -1298,7 +1355,7 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
     { id: "lanzadera", name: "Lanzadera de cohetes", desc: nubes ? "El casquete de Cold Sanctuary sobre su nube colosal alrededor de la cumbre (D74): los depósitos de LOX y RP-1, el polvorín, el helipuerto y, donde estaba el tronco de su árbol (desmontado), la losa de lanzamiento con el Electron; su control de misión, en otra nube" : "El casquete de Cold Sanctuary con su edificio-árbol de agua, el ascensor del tronco y la corona del Electron en lo alto (con toda su magia)", reality: "ficcion", source: S.csBuilder, rect: shR("lanzadera", around(L.x, L.z, LH * k)), deckY: shY("lanzadera", 0), pad: pads[1]!, arrival: "lanzadera:helipuerto", nav: "m:nav-lanzadera" },
     { id: "parque", name: "Parque energético", desc: nubes ? "El casquete del parque sobre su nube colosal alrededor de la cumbre (D74): el campo solar, los tres E-33 de Ross Island con su parada por aves y las baterías; su árbol, desmontado, y su control de energía, en otra nube" : "El casquete del parque: el árbol bajo, el campo solar, los tres E-33 de Ross Island con su parada por aves y la mareal piloto", reality: "ficcion", source: S.csBuilder, rect: shR("parque", around(E.x, E.z, EH * k)), deckY: shY("parque", 0), pad: pads.find((p) => p.island === "parque")!, arrival: "parque:anden", nav: "m:nav-parque" },
     { id: "muelle", name: "Muelle aéreo", desc: "El muelle de las alfombras voladoras de Cold Sanctuary", reality: "ficcion", source: S.csBuilder, rect: shR("muelle", around(Dk.x, Dk.z, (dz.x / 2) * k, (dz.z / 2) * k)), deckY: shY("muelle", 0), pad: pads.find((p) => p.island === "muelle")!, arrival: "muelle:pista", nav: "m:nav-muelle" },
-    { id: "plataforma", name: "Plataforma de tripulación", desc: nubes ? "El Falcon 9 con la Crew Dragon en su plataforma, sobre una nube colosal alrededor de la cumbre (D74)" : "El Falcon 9 con la Crew Dragon en una plataforma en el mar, a ~1,1 km: la distancia de seguridad de un cohete tripulado", reality: "licencia", source: S.odyssey, rect: shR("plataforma", around(C.x, C.z, (cs.x / 2) * k, (cs.z / 2) * k)), deckY: shY("plataforma", cy), pad: pads.find((p) => p.island === "plataforma")!, arrival: "plataforma:helipuerto", nav: "m:nav-plataforma" },
+    { id: "plataforma", name: "Plataforma de tripulación", desc: nubes ? "El lanzacohetes del reino (D116): la plataforma de la Crew Dragon a escala real, sobre dos columnas de agua que son edificios-árbol, en su nube colosal; de aquí sale el Falcon 9 de la fase 6" : "El Falcon 9 con la Crew Dragon en una plataforma en el mar, a ~1,1 km: la distancia de seguridad de un cohete tripulado", reality: "licencia", source: S.odyssey, rect: lanzacohetes ? { x0: lanzacohetes.cohete.x - 16, x1: lanzacohetes.cohete.x + 16, z0: lanzacohetes.torre.z - 10, z1: lanzacohetes.trinchera.z1 + 3 } : shR("plataforma", around(C.x, C.z, (cs.x / 2) * k, (cs.z / 2) * k)), deckY: lanzacohetes?.cubiertaY ?? shY("plataforma", cy), pad: pads.find((p) => p.island === "plataforma")!, arrival: nubes ? "plataforma:centro" : "plataforma:helipuerto", nav: "m:nav-plataforma" },
     { id: "glaciar", name: "Glaciar", desc: nubes ? "Un glaciar pequeño en el mar con el campamento, la búsqueda de meteoritos y la supervivencia en frío; su pista de hielo azul con el Il-76MDK, en una nube en rodillo al norte de la cumbre (D74)" : "Un glaciar fuera de las islas con una pista de hielo azul como la de Union Glacier: el Il-76MDK de ingravidez, la búsqueda de meteoritos y la supervivencia en frío", reality: "licencia", source: S.blueIce, rect: nubes ? { x0: G.x + (hielo.x0 - G.x) * k, x1: G.x + (hielo.x1 - G.x) * k, z0: G.z + (hielo.z0 - G.z) * k, z1: G.z + (hielo.z1 - G.z) * k } : around(G.x, G.z, gh.x * k, gh.z * k), deckY: 0, pad: pads.find((p) => p.island === "glaciar")!, arrival: "glaciar:helipuerto:centro", nav: "m:nav-glaciar" },
     biomeDef,
   ];
@@ -1329,6 +1386,7 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
     walkChecks: b.walkChecks,
     hollow,
     ...(nubes ? { nubes: { estructuras, sinLosa: estructuras.flatMap((e) => e.decks) } } : {}),
+    ...(lanzacohetes ? { lanzacohetes } : {}),
   };
 }
 

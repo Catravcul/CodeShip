@@ -1,5 +1,10 @@
 # Santuario 3 · fase 6: el lanzamiento (`s3-lanzamiento`)
 
+> **2026-12-13 (D116, T91; D119, T95)**: el lanzamiento sale del **lanzacohetes del reino de las nubes**, un edificio-árbol
+> de agua con la 39A a escala real (abajo, «El lanzacohetes del reino»). Los puestos 1–10 (también el 10, el Electron) son
+> del Cuartel de entrenamiento del santuario 2, que da el permiso; en el 3 quedan el traje (13) y el lanzamiento. Sin
+> helicóptero (D118): a la plataforma se va volando («Ir»). Lo de abajo sobre el puesto 10 y el helicóptero es historia.
+
 La última fase de la iniciación ([santuario3-iniciacion.md](santuario3-iniciacion.md) §4 y §5.3): los puestos 10 y 13, su
 propio lanzamiento en una Crew Dragon sobre un Falcon 9 desde la plataforma de tripulación, la cita con la Starship en
 órbita baja y el paso al santuario 6. Recorrido: PX-48 `iniciacion-completa`. Casos: AER-27 a AER-30.
@@ -8,6 +13,34 @@ Código: `application/launch.ts` (los retos), `domain/launch-sequence.ts` (el or
 (`ELECTRON_COUNTDOWN`, `ELECTRON_FLIGHT`, `CREW_DAY`, `RENDEZVOUS`, `BENNU_TRIP`), `data/stages.ts` (puestos 10 y 13 y
 `launchStage`), `adapters/three/s3-launch.ts` (el Electron, el Falcon 9, el brazo, la pantalla de la Dragon),
 `saves/domain/launch-handover.ts` (del 3 al 6), `src/bennu-cruise.ts` (el crucero).
+
+## El lanzacohetes del reino (D116, T91, 2026-12-13)
+
+> Berón, 2026-12-12: «la plataforma también es un edificio-árbol con relleno de agua (la torre de la Starship mide 146 m;
+> la plataforma de Cold Sanctuary sube por la regla de altura). Despegar desde 40 km sale del 99 % de la atmósfera».
+
+Código: `data/lanzacohetes.ts` (los datos y el plano), `domain/lanzamiento-alto.ts` (el aire de debajo y la regla de
+altura en el reino), `data/layout.ts` `buildLanzacohetes` (lo que se anda), `adapters/three/s3-lanzacohetes.ts` (el
+dibujo; lo añade `s3-launch.ts`, que enciende el diluvio). Pruebas: `data/lanzacohetes.test.ts`,
+`domain/lanzamiento-alto.test.ts`, inventario §15. Captura: `docs/screenshots/t91-lanzacohetes.jpg`.
+
+| Pieza | Qué es | Etiqueta, fuente |
+| --- | --- | --- |
+| **Dónde** | En el reino de las nubes (~40 km), sobre la nube colosal de la plataforma de tripulación (`NUBES_ESTRUCTURAS.plataforma`, cima a 345 m de la escena), a unos 480 m de los pisos | nuestro; regla de distancia de Cold Sanctuary (≥ 300 m de todo edificio-árbol e isla: `LaunchHeightRule.MinDistance`) |
+| **Las columnas** | Dos edificios-árbol del santuario 1 hechos con su propio código (`buildTowers`, sin copiar): tronco de agua (con su acrílico y la puerta de abajo con las máscaras), armazón de madera, ramas a sus dos puntas de frutales, base negra sobre la nube. Sin pisos (la regla de los 300 m los vaciaría al lanzar); sus puntas quedan fuera de la cubierta | ficción de Cold Sanctuary (los edificios-árbol); D116 |
+| **La cubierta** | Madera de 14 m de grueso sobre los techos de las columnas, de 32 × ~190 m; en ella, la trinchera. Su altura por **la regla de altura de Cold Sanctuary**: ≥ lo más alto de alrededor + 30 m (hoy, lo más alto de los pisos, 472 m → **502 m** de la escena, ~40 067 m reales); un elemento nuevo más alto la hace subir. La franja de las aves es la del ave más alta vista, un buitre de Rüppell a 11,3 km: a 40 km no vuela ninguna | regla: real en su origen (FAA 14 CFR 420, Cold Sanctuary `LaunchHeightRule`); ave: Laybourne (1974), *The Wilson Bulletin* 86 (4) |
+| **La trinchera de llamas** | 149,4 × 17,7 × 12,8 m (490 × 58 × 42 pies), desde 8 m detrás del cohete; en su fondo el deflector en V de acero y hormigón refractario, bajo el soporte | real: NASA KSC, ficha *Launch Complex 39* (LC39-08) |
+| **El soporte** | El Falcon 9 (70 m) sobre su soporte de 15 m encima de la trinchera: así la escotilla de la Dragon queda a la altura real del brazo | real el cohete; la altura del soporte, nuestra (sale de la del brazo) |
+| **La torre fija** | 105,8 m hasta la punta del pararrayos (347 pies), una columna de la madera de los árboles con su agua dentro hasta el nivel del brazo (+8 m) y el pararrayos de acero encima; 12,2 m de lado | altura real (NASA KSC); su forma y su planta, nuestras |
+| **El brazo de acceso** | A **80,8 m** sobre la cubierta (el nivel de 265 pies), de 25 m hasta la sala blanca junto a la escotilla; gira hacia la torre antes de cargar el propulsante (`s3-launch.ts`) | real: Space.com (2018) |
+| **El diluvio** | Seis toberas alrededor del soporte; el agua sale justo antes del encendido y se ve en la trinchera mientras el cohete sube (sus primeros 20 s). Real en la 39A: depósito de 88,4 m con 1 136 m³ y un pico de 56,8 m³/s 9 s después del despegue (cifras del transbordador; SpaceX usa menos). Aquí el agua sube por los troncos (unos 140 000 m³ cada uno: de sobra) | real los datos; el agua de los troncos, nuestra |
+| **Despegar desde 40 km** | A 40 km queda abajo el **99,7 %** del aire (presión de la atmósfera estándar de 1976: `atmosferaDebajo`). Es lo que buscan los lanzamientos desde el aire: el Pegasus XL lo suelta el L-1011 a 11,9 km (~80 % del aire abajo) y los *rockoons* de Van Allen (1952) colgaban de un globo que subía a ~21 km (~96 %). El cohete sigue siendo el Falcon 9 entero (la reducción de propulsante que daría no se usa: nuestro) | real: NASA (2016, CYGNSS), Wikipedia *Rockoon*, U.S. Standard Atmosphere 1976 |
+
+![El lanzacohetes del reino: las dos columnas de agua, la cubierta con la trinchera, el Falcon 9 en su soporte y la torre fija con el brazo](../screenshots/t91-lanzacohetes.jpg)
+
+Lo **nuestro**: la cubierta de madera y su grueso, la torre como columna de agua, las dos columnas y su separación (120 m),
+el soporte de 15 m, el agua del diluvio desde los troncos. La plataforma de tripulación de antes (la Odyssey sobre su nube)
+queda solo en el plano de la nave (`buildLayout(k, "nave")`).
 
 ## Puesto 10: un Electron desde el control de misión
 
@@ -39,7 +72,8 @@ Código: `application/launch.ts` (los retos), `domain/launch-sequence.ts` (el or
 
 ## Su día de lanzamiento, en la plataforma
 
-A la plataforma se va **en helicóptero** desde la navegación (por reto o a mano, como todo vuelo). En la torre,
+A la plataforma se va **volando** («Ir» del lanzamiento o del Mapa: D118, sin helicóptero), a la cubierta del
+lanzacohetes del reino; antes, en helicóptero desde la navegación. En la torre,
 «Empezar el lanzamiento» (solo con el traje). La tripulación es ella: nadie da estos retos. Cada paso es un reto y se
 encadena con el siguiente; un reto sin terminar **suspende** el lanzamiento (vuelve a la cubierta y se empieza desde la torre).
 
@@ -68,9 +102,9 @@ los límites del IDSS que el simulador del puesto 8 (`dockPractice(20)`). Fuera 
 
 ## Lo nuestro y lo que falta (huecos)
 
-- **Nuestro**: el control del puesto 10 en la isla de entrenamiento; la sala de trajes y su distribución (los sillones salen
-  de las fotos de la Demo-2; su sitio no); el helicóptero a la plataforma (la tripulación real va en coche a la 39A); la
-  plataforma en el mar en lugar de la 39A (licencia); la forma de la torre, del brazo y de la sala blanca; la altura de la
+- **Nuestro**: el control del puesto 10 (hoy en el cuartel del 2); la sala de trajes y su distribución (los sillones salen
+  de las fotos de la Demo-2; su sitio no); el vuelo a la plataforma (la tripulación real va en coche a la 39A); la
+  plataforma en el reino en lugar de la 39A en Florida (licencia; antes, en el mar); la forma de la torre, del brazo y de la sala blanca; la altura de la
   escotilla sobre el maletero; las aceleraciones que se ven al despegar; la Starship como blanco de la cita (la Dragon real
   se acopla a la ISS); el crucero de la Starship con la duración de OSIRIS-REx (licencia); el crucero apretado en 10 min.
 - **Sin fuente**: los límites de viento y nubes del Electron (Rocket Lab no los publica: el reto no los usa); el empuje al

@@ -1,14 +1,12 @@
-// PX-46 Sanctuary 3, initiation phase 4 (docs/design/santuario3-iniciacion.md §5.3, s3-iniciacion-1), on an iPhone
-// 13 with visible taps only. A new game starts at 9:00 with Cold Sanctuary's trainers at their posts (WorkRoster's
-// working day). She goes (teleport, chosen in the Mapa's gear, since PX-45 walks) to posts 1, 2, 3, 4 and 7; at each
-// the card says who gives the challenge (the trainer on shift), and the challenge is a code challenge whose steps
-// are acted out at the post: the folder before the tribunal, the cuff and the ECG on the couch, the lengths of the
-// survival pool, the raft and the hoist, the mask in the hypobaric chamber, the EMU and the divers' lead at the bottom of the
-// NBL. At lunch nobody is on shift and the post waits: the card says when the next shift starts. Then the island flights: «Por reto» (the flight
-// programmed on the sheet, then flown by itself in sight) and «Manual» (the S-92's cyclic, collective and pedals on
-// the pad, landed by hand on the other island's helipad). Captures in docs/screenshots/s3i-<paso>-movil.png.
+// PX-46 Sanctuary 2's cuartel, initiation phase 4 (D119, T95, T91: the training's posts 1–10 are the 2's Cuartel de
+// entrenamiento; docs/design/santuario3-puestos.md), on an iPhone 13 with visible taps only. A new game of the 2 starts
+// at 9:00 with Cold Sanctuary's trainers at their posts (WorkRoster's working day). She goes (teleport, chosen in the
+// Mapa's gear) to posts 1, 2, 3, 4 and 7; at each the card says who gives the challenge (the trainer on shift), and the
+// challenge's steps are acted out at the post: the folder before the tribunal, the cuff and the ECG on the couch, the
+// lengths of the survival pool, the raft and the hoist, the mask in the hypobaric chamber, the EMU and the divers' lead
+// at the bottom of the NBL. At lunch nobody is on shift and the post waits: the card says when the next shift starts.
+// (The island flights by helicopter went with D118: everyone flies.) Captures in docs/screenshots/s3i-<paso>-movil.png.
 import { mkdirSync } from "node:fs";
-import { goArea, stickTo } from "./s3-detalle.mjs";
 
 async function capture(j, label, title, overlaps = true) {
   await j.page.waitForTimeout(400);
@@ -136,8 +134,9 @@ async function doPost(j, n, title, label, expectThings) {
 
 export async function s3Iniciacion(j) {
   const p = j.page;
-  await j.tap('.start-screen .mw-pick[data-pick="aereo"]', "Tarjeta: Santuario Aéreo");
-  await j.tap('.start-screen .mw-go[data-go="aereo"]', "Jugar: Santuario Aéreo");
+  // D119 (T95): the training's posts are the 2's cuartel.
+  await j.tap('.start-screen .mw-pick[data-pick="marino"]', "Tarjeta: Santuario Marino");
+  await j.tap('.start-screen .mw-go[data-go="marino"]', "Jugar: Santuario Marino");
   await p.waitForFunction(() => window.codeshipS3, null, { timeout: 120000 });
   await p.waitForFunction(() => performance.getEntriesByName("codeship-primer-fotograma").length > 0, null, { timeout: 60000 }).catch(() => {});
   await j.detectGpu();
@@ -153,7 +152,7 @@ export async function s3Iniciacion(j) {
   j.check("a las 9 da cada reto quien está de turno en él: Karen, Linduarda, Andrea, Lizmibet y Adaguchi", start.of.join() === "karen,linduarda,andrea,lizmibet,adaguchi", start.of.join());
   j.check("cada entrenadora de turno ya está en su puesto", ["karen", "linduarda", "andrea", "lizmibet", "adaguchi"].every((id) => start.crowd.find((c) => c.id === id && c.key.startsWith("puesto:"))?.there), JSON.stringify(start.crowd.filter((c) => ["karen", "linduarda", "andrea", "lizmibet", "adaguchi"].includes(c.id))));
 
-  // 2. «Ir» by teleport (PX-45 walks the island): in the 3 it is set in the Mapa's gear (T74).
+  // 2. «Ir» by teleport: it is set in the Mapa's gear (T74).
   await j.s3Travel("teletransporte");
 
   // 3. Post 1: the tribunal (Karen).
@@ -219,155 +218,5 @@ export async function s3Iniciacion(j) {
   j.check("a la hora de comer nadie está de turno: el puesto espera y la tarjeta dice cuándo empieza el siguiente turno y con quién", lunch.who === null && lunch.off && /Sin turno a las 11:\d\d: el siguiente empieza a las 12:00, con \S+/.test(lunch.card), JSON.stringify(lunch));
   await capture(j, "pausa", "El puesto 2 a la hora de comer: espera al siguiente turno");
 
-  // 9. Flight «Por reto»: the gear of the navigation window, the program on the sheet, the flight in sight.
-  // Áreas (still by teleport) to the campus's helipad at the south cave's mouth: PX-45 walks the ~400 m from the
-  // trees, which on a slow runner takes many minutes. Then the last metres to the navigation machine with the move
-  // stick (since D62 «Ir» to another island flies her there by herself: it no longer stops at the machine).
-  await goArea(j, "entrenamiento:helipuerto", "Helipuerto del campus");
-  j.check("andando llega a la máquina de navegación del helipuerto", (await stickTo(j, "nav-entrenamiento")) === "nav-entrenamiento");
-  await j.showPanel(".s3-ui .cm-acts [data-act='nav']");
-  await j.tap('.s3-ui .cm-acts [data-act="nav"]', "Abrir navegación");
-  await j.tap(".island-nav .mw-gear", "Ajustes del vuelo");
-  const modes = await j.texts(".island-nav .mw-settings [data-mode]");
-  j.check("el engranaje de la navegación ofrece los dos modos de vuelo: «Por reto» y «Manual» (reglas §3.6)", modes.join() === "Por reto,Manual", modes.join());
-  await j.tap('.island-nav .mw-settings [data-mode="reto"]', "Por reto");
-  await capture(j, "vuelo-modos", "Navegación: los modos de vuelo");
-  await j.tap(".island-nav .mw-gear", "Volver a las islas");
-  await j.tap('.island-nav .mw-pick[data-pick="lanzadera"]', "Lanzadera en la lista");
-  await j.tap('.island-nav .mw-go[data-fly="lanzadera"]', "Volar a la Lanzadera");
-  await until(j, (s) => s.mode === "reto", 60000);
-  await j.waitDuel(60000);
-  const prog = await p.evaluate(oracle);
-  if (await j.tracing()) {
-    // Drawn (retos-trazos.md): the program is the kerosene's compound, its steps counted at the foot.
-    const tr = await p.evaluate(() => ({ title: document.querySelector(".trace .trace-title")?.textContent ?? "", name: document.querySelector(".trace .trace-name")?.textContent ?? "", steps: document.querySelector(".trace .trace-steps")?.textContent ?? "" }));
-    j.check("«Por reto»: en el helipuerto se programa el vuelo, dibujando el queroseno del S-92 paso a paso", /Programar el vuelo/.test(tr.title) && /queroseno/i.test(tr.name) && /Pasos 0\/[1-9]/.test(tr.steps), JSON.stringify(tr));
-  } else j.check("«Por reto»: en el helipuerto se programa el vuelo (pasos reales del helicóptero)", prog?.kind === "order" && /arrancar los motores/.test(JSON.stringify(prog.blocks)), JSON.stringify(prog?.blocks?.map((b) => b.pseudo)));
-  await capture(j, "vuelo-reto", "El programa del vuelo en la hoja, con el S-92 en el helipuerto", false);
-  for (let i = 0; i < 3 && (await p.evaluate(oracle)); i++) {
-    await j.answer(oracle, true);
-    await p.waitForTimeout(600);
-  }
-  await j.endSheet();
-  const f1 = await until(j, (s) => s.mode === "vuelo" && s.craftY > 40, 60000);
-  j.check("con el programa bien, el piloto automático despega y se ve el vuelo", f1.mode === "vuelo" && f1.craftY > 40, JSON.stringify({ mode: f1.mode, y: f1.craftY }));
-  const bar = (await j.texts(".s3-bar .jb-text"))[0] ?? "";
-  j.check("la barra del vuelo dice adónde va, la distancia y el tiempo que falta (reglas §3.9)", /Lanzadera/.test(bar) && /\d+ (m|km)/.test(bar) && /\d+ (s|min)/.test(bar), bar);
-  await capture(j, "vuelo-auto", "En vuelo programado a la lanzadera");
-  const f2 = await until(j, (s) => s.mode === "libre", 150000);
-  j.check("aterriza en la lanzadera", f2.island === "lanzadera", f2.island);
-
-  // 10. Flight «Manual»: the S-92's cyclic, collective and pedals on the pad, landed by hand on the training island.
-  // First, on foot (Áreas) from the helipad to the launch cap's navigation machine by the carpet platform.
-  await j.tap(".areas-btn", "Mapa");
-  await j.tap('.areas-window [data-pick="lanzadera:casquete"]', "Casquete de la lanzadera en el mapa");
-  await j.tap('.areas-window [data-area="lanzadera:casquete"]', "Ir: Casquete de la lanzadera");
-  await until(j, (s) => s.mode === "libre" && s.body.area === "lanzadera:casquete", 90000);
-  // The machine stands a few metres from the platform: the last steps with the move stick, as a thumb would.
-  const atNav = await stickTo(j, "nav-lanzadera");
-  j.check("andando llega a la máquina de navegación de la lanzadera", atNav === "nav-lanzadera", atNav);
-  await j.showPanel(".s3-ui .cm-acts [data-act='nav']");
-  await j.tap('.s3-ui .cm-acts [data-act="nav"]', "Abrir navegación");
-  await j.tap(".island-nav .mw-gear", "Ajustes del vuelo");
-  await j.tap('.island-nav .mw-settings [data-mode="manual"]', "Manual");
-  await j.tap(".island-nav .mw-gear", "Volver a las islas");
-  await j.tap('.island-nav .mw-pick[data-pick="entrenamiento"]', "Isla de entrenamiento en la lista");
-  await j.tap('.island-nav .mw-go[data-fly="entrenamiento"]', "Volar a la isla de entrenamiento");
-  // She first walks from the machine to the pad: on a slow runner that took over a minute (CI 2026-12-13), so wait while
-  // she is still on her way (untilArrived), not a fixed time.
-  const h0 = await j.untilArrived(() => s3(p), (s) => s.mode === "mano", 60000);
-  const pad = await p.evaluate(() => [...document.querySelectorAll(".s3-hand-pad button")].map((b) => b.getAttribute("aria-label")));
-  j.check("«Manual»: los mandos del helicóptero en el pad: cíclico, colectivo y pedales", h0.mode === "mano" && ["Cíclico adelante", "Colectivo arriba: subir", "Pedal izquierdo: morro a la izquierda"].every((l) => pad.includes(l)), pad.join(", "));
-  const tapPad = (label, n = 1) => (async () => {
-    for (let i = 0; i < n; i++) await j.tap(`.s3-hand-pad button[aria-label="${label}"]`, label);
-  })();
-  await tapPad("Colectivo arriba: subir", 4);
-  const up = await until(j, (s) => s.hand && s.hand.y > 40, 40000);
-  j.check("el colectivo la sube: despega del helipuerto", up.hand && !up.hand.onGround && up.hand.y > 40, JSON.stringify(up.hand && { y: up.hand.y }));
-  // The campus's helipad is up the mountain, at the south cave's mouth (y ≈ 112, montana-hueca.md): she leaves the cap
-  // low (the launch tree's decks are over its pad: the rotor stops at 132 m) and, within 600 m of the campus, climbs to
-  // 55 m over the pad before going on, to come in from above, not against the mountain's flank (the rotor stopped
-  // there at 132 m too).
-  const dest = await p.evaluate(() => window.codeshipS3.layout.islands.find((i) => i.id === "entrenamiento").pad.at);
-  await tapPad("Anular giros y velocidad");
-  await capture(j, "manual", "Vuelo manual: el pad con cíclico, colectivo y pedales");
-  // Fly by the numbers: nose to the pad with the pedals, cyclic forward, slow down near it and come down slowly.
-  const rel = (h) => {
-    const want = Math.atan2(dest.x - h.x, dest.z - h.z);
-    return Math.atan2(Math.sin(want - h.heading), Math.cos(want - h.heading));
-  };
-  const dist = (h) => Math.hypot(dest.x - h.x, dest.z - h.z);
-  let h = (await s3(p)).hand;
-  const t0 = Date.now();
-  while (h && !h.onGround && Date.now() - t0 < 420000) {
-    const d = dist(h);
-    const r = rel(h);
-    const yawAsk = h.ask.yaw;
-    const high = d >= 600 || h.y > dest.y + 45;
-    // The pedals stop the turn within ~7° of the pad: the rotor's lag carries it on a little, and a tighter aim made it
-    // swing ±20° around the pad for minutes, never close enough to fly on (the campus's helipad, 144 m short).
-    // In the last 32 m she no longer turns (turning near it made her swing past it for minutes): the cyclic moves her
-    // forward, back or sideways onto it.
-    const wantYaw = d <= 32 && high ? 0 : Math.abs(r) < 0.12 ? 0 : r > 0 ? 1 : -1;
-    if (yawAsk < wantYaw) await tapPad("Pedal izquierdo: morro a la izquierda");
-    else if (yawAsk > wantYaw) await tapPad("Pedal derecho: morro a la derecha");
-    // The cyclic's speed by where she would stop: the rotor lags (3 s) and each tap is one step a turn of this loop
-    // (≈ 1 s on a phone), so from 8 steps (78 m/s) she flies ~1 km before hovering. Judged by the bare distance she
-    // overshot the campus by 800 m and spent the 7 minutes coming back (CI run 48259326472, 115 m short).
-    const dStop = d - Math.max(0, h.vFwd) * (3.5 + 1.2 * Math.max(0, h.ask.fwd));
-    const fwdWant = Math.abs(r) > 0.45 || (!high && d > 8) ? 0 : dStop > 600 ? 8 : dStop > 250 ? 3 : dStop > 32 ? 1 : 0;
-    const fwdNow = h.ask.fwd;
-    if (fwdNow < fwdWant) await tapPad("Cíclico adelante");
-    else if (fwdNow > fwdWant) await tapPad("Cíclico atrás");
-    // Hovering short of the pad: a nudge of cyclic, then level it again (a pilot's small corrections).
-    // At any height clear of what stands round the deck (≥ 4 m over it): low down, a nudge is quicker than climbing back
-    // up to come round again (CI run 46117242755 hovered 9 m off the centre, going up and down, until the time ran out).
-    // Only outside the 8 m where the collective takes her down (below): nudging from 6 m held her at 7–8 m from the
-    // centre, never coming down, until the time ran out (a local run of CI run 48259326472's fix).
-    if (h.y > dest.y + 4 && d >= 8 && d <= 32 && !(h.ask.up < 0 && d < 9.5) && Math.hypot(h.vFwd, h.vSide) < 0.8 && h.ask.fwd === 0 && h.ask.side === 0) {
-      // The pad ahead (+) or behind, and to her left (+) or right: a nudge along the longer of the two.
-      const ahead = d * Math.cos(r);
-      const left = d * Math.sin(r);
-      const along = Math.abs(ahead) >= Math.abs(left);
-      const m = along ? ahead : left;
-      await tapPad(along ? (m > 0 ? "Cíclico adelante" : "Cíclico atrás") : m > 0 ? "Cíclico a la izquierda" : "Cíclico a la derecha");
-      // The rotor lags (3 s): once moving at v it still coasts ≈ v·3 m after the stick is centred, and the tap takes a
-      // moment, so she centres it when what she has flown plus that coast reaches the pad.
-      const from = { x: h.x, z: h.z };
-      const t1 = Date.now();
-      let g = (await s3(p)).hand;
-      while (g && Date.now() - t1 < 8000 && Math.hypot(g.x - from.x, g.z - from.z) + Math.hypot(g.vFwd, g.vSide) * 3.5 < Math.abs(m)) {
-        await p.waitForTimeout(100);
-        g = (await s3(p)).hand;
-      }
-      // Centred at once: the journey's checks on a tap (its size, what covers it) take a second or two, and the rotor
-      // gathers speed meanwhile (the same button passed them a moment ago).
-      await p.locator('.s3-hand-pad button[aria-label="Anular giros y velocidad"]').tap({ timeout: 15000 });
-      // Then she waits for it to stop before looking again.
-      const t2 = Date.now();
-      do {
-        await p.waitForTimeout(300);
-        h = (await s3(p)).hand;
-      } while (h && Date.now() - t2 < 15000 && Math.hypot(h.vFwd, h.vSide) > 0.3);
-      continue;
-    }
-    // Over the pad (it lands within 10 m of its centre, and from all that circle the rotor clears what stands round
-    // the deck: data/layout.test.ts) and slow: down, the last metres at 1,5 m/s. Once coming down she keeps coming down
-    // while within 9,5 m: with one edge at 8 m, a drift across it sent her back up and down again until the time ran
-    // out (CI run 45888147207, 7,9 m from the centre).
-    const over = d < 8 || (d < 9.5 && h.ask.up < 0);
-    // Within 32 m and not yet over it she holds her height, at least 6 m over the deck (the nudges above bring her over
-    // it); farther, she climbs to cruise.
-    const upWant = over && Math.hypot(h.vFwd, h.vSide) < 1 ? (h.y - dest.y > 15 ? -3 : -1) : !over && ((d > 32 && d < 600 && h.y < dest.y + 55) || (d <= 32 && h.y < dest.y + 6)) ? 2 : 0;
-    if (h.ask.up > upWant) await tapPad("Colectivo abajo: bajar");
-    else if (h.ask.up < upWant) await tapPad("Colectivo arriba: subir");
-    await p.waitForTimeout(500);
-    h = (await s3(p)).hand;
-  }
-  j.check("se posa despacio en el helipuerto de la isla de entrenamiento", !!h?.onGround && h.landedOn === "entrenamiento", JSON.stringify(h && { onGround: h.onGround, landedOn: h.landedOn, d: dist(h) }));
-  await tapPad("Dejar los mandos");
-  const out = await until(j, (s) => s.mode === "libre", 10000);
-  j.check("«Dejar los mandos» la baja en la isla de entrenamiento", out.mode === "libre" && out.island === "entrenamiento", JSON.stringify({ mode: out.mode, island: out.island }));
-  await capture(j, "manual-fin", "De vuelta en la isla de entrenamiento tras el vuelo manual");
   j.check("sin errores en la página", j.errors.length === 0, j.errors.slice(0, 3).join(" | "));
 }

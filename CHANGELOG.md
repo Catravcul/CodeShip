@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-13
 
+- **El Cuartel de entrenamiento en el santuario 2** (T95, D119): los puestos 1–10 se hacen en el piso especial de la nave,
+  que en el 2 se llama «Cuartel de entrenamiento»; el puesto 6 es ahora la flotabilidad neutra en el agua de la nave (la
+  grúa de la NBL la baja junto a un tramo de la ISS, con dos buzos de seguridad; 7 h de agua por hora de paseo, NASA) y
+  al acabar los diez se concede el permiso del cohete del 3, guardado en la partida; sin él, el traje y la torre del 3
+  dicen que primero hay que completar el entrenamiento en el 2
+  ([santuario3-puestos.md](docs/design/santuario3-puestos.md)).
 - **La nave del 2, bajo la fosa de las Sandwich del Sur, y su compuerta de arriba (T96, D123, D124)**: la nave está bajo
   la Factorian Deep (7 434 m, ~744 bar, −0,05 °C; el plan decía 8 265 m, que es la Meteor Deep, en el Atlántico). La
   esclusa pasa a la punta de arriba de la esfera, sin pozo: el submarino, ahora el DSV Limiting Factor, la cruza y la

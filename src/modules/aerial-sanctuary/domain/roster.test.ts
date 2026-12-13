@@ -29,7 +29,7 @@ describe("la jornada de Cold Sanctuary (WorkRoster) y quién da cada reto", () =
     expect(trainerFor(TRAINERS, 1, 9.5)).toBe("karen");
     expect(trainerFor(TRAINERS, 1, 13)).toBe("julian");
     expect(trainerFor(TRAINERS, 1, 11.5)).toBeUndefined();
-    expect(trainerFor(TRAINERS, 6, 9.5)).toBe("ivelyna");
+    expect(trainerFor(TRAINERS, 6, 9.5)).toBe("malena"); // D119 (T95): Malena, la médica de la NBL, todo el día
     expect(trainerFor(TRAINERS, 6, 12.5)).toBe("malena");
     expect(trainerFor(TRAINERS, 10, 9.5)).toBe("luciana");
     expect(trainerFor(TRAINERS, 13, 12.5)).toBe("irosene");
@@ -40,7 +40,7 @@ describe("la jornada de Cold Sanctuary (WorkRoster) y quién da cada reto", () =
     expect(nextChange(16.5)).toBe(32);
     expect(nextShift(TRAINERS, 1, 11.5)).toEqual({ at: 12, id: "julian" });
     // After 16, tomorrow's first block of tasks (9:00), past the morning's training.
-    expect(nextShift(TRAINERS, 6, 17)).toEqual({ at: 33, id: "ivelyna" });
+    expect(nextShift(TRAINERS, 6, 17)).toEqual({ at: 33, id: "malena" });
     expect(nextShift(TRAINERS, 10, 11.5)).toEqual({ at: 12, id: "luciana" });
   });
 

@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { POSTS, initiationTasks, IN_CONSTRUCTION, READY_POSTS } from "./initiation";
+import { POSTS, initiationTasks, IN_CONSTRUCTION, READY_POSTS, postsOf } from "./initiation";
 import { buildLayout } from "../data/layout";
 import { reachable } from "../domain/route";
 
 describe("La iniciación como tareas (santuario3-iniciacion.md §4)", () => {
   const L = buildLayout(1.5);
-  const tasks = initiationTasks(L);
-  it("los trece puestos, en el orden de §4.2", () => {
-    expect(POSTS.map((p) => p.n)).toEqual([1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 8, 10, 13]);
+  // All thirteen (the 3's and the 2's lists together, as the posts are numbered).
+  const tasks = [...initiationTasks(L, 2), ...initiationTasks(L, 3)];
+  it("los trece puestos, en el orden de §4.2 (D119: el 6, el agua de la nave, tras la piscina del 7)", () => {
+    expect(POSTS.map((p) => p.n)).toEqual([1, 2, 3, 4, 5, 7, 6, 9, 11, 12, 8, 10, 13]);
     expect(tasks).toHaveLength(14);
     expect(tasks.at(-1)!.id).toBe("s3-lanzamiento");
     expect(tasks.at(-1)!.place.vehicle).toBe("plataforma");
@@ -32,8 +33,23 @@ describe("La iniciación como tareas (santuario3-iniciacion.md §4)", () => {
   });
 });
 
+describe("D119 (T95): el cuartel en el 2, el día del lanzamiento en el 3", () => {
+  const nave = buildLayout(1.5, "nave");
+  it("el 2 tiene los diez puestos del cuartel, sin el traje ni el lanzamiento", () => {
+    const t2 = initiationTasks(nave, 2);
+    expect(t2.map((t) => t.id)).toEqual([1, 2, 3, 4, 5, 7, 6, 9, 8, 10].map((n) => `s3-puesto-${n}`));
+    expect(t2[0]!.title).toMatch(/^1\. /);
+  });
+  it("el 3 deja el campo del glaciar (si sigue), el traje y el lanzamiento", () => {
+    expect(postsOf(3)).toEqual([11, 12, 13]);
+    const t3 = initiationTasks(nave, 3).map((t) => t.id);
+    expect(t3.slice(-2)).toEqual(["s3-puesto-13", "s3-lanzamiento"]);
+    expect(t3.some((id) => id === "s3-puesto-1" || id === "s3-puesto-6")).toBe(false);
+  });
+});
+
 describe("la llevan los insectos encargados, bajo la Magnate (T21)", () => {
-  const tasks = initiationTasks(buildLayout(1.5));
+  const tasks = [...initiationTasks(buildLayout(1.5), 2), ...initiationTasks(buildLayout(1.5), 3)];
   it("el primer puesto dice la recepción del avispón de parte de la Magnate; cada puesto, su encargado y su duelo", () => {
     expect(tasks[0]!.detail).toMatch(/avispón.*Magnate/);
     const t5 = tasks.find((t) => t.id === "s3-puesto-5")!;

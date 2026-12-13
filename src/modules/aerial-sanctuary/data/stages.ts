@@ -1,5 +1,6 @@
 import type { HerSpot, Thing } from "../domain/station-beat";
 import type { S3Layout } from "./layout";
+import { NBL_AGUA, NBL_AGUA_AREA, NBL_AGUA_MAQUINA } from "./cuartel-s2";
 
 /**
  * Where each post's challenge is acted out (domain/station-beat.ts), at its room's real furniture: her spots, the
@@ -94,9 +95,6 @@ const PLANS: Readonly<Record<number, Plan>> = {
   // 3/4 Destiny mock-up at (4, 0) (floor 0,3 m up, hatch to the west); its three screens before her; the instructor
   // behind her shoulder.
   9: { room: "entrenamiento:robotica", her: { "robotica-puesto": [4.4, 0.3, 0.15, N] }, trainer: [5.7, 0.3, -0.45, -0.6], trainerVia: [[0, 0, 0, E], [5.7, 0.3, 0, E]], anchors: { pantalla: [4.4, 1.8, 1.0], mandos: [4.4, 1.05, 0.7] } },
-  // The runway's apron on the glacier: the Il-76MDK (nose east) at (−1380, −82) of the glacier, its stairs to the
-  // south, aft; the plan is the runway area's (its centre at (0, −107,5)). In flight she and the coach ride the cabin.
-  6: { room: "glaciar:pista", door: "glaciar:pista:escalerilla", her: { "avion-escalerilla": [-1395, 0, 14, N], "avion-asiento": [-1380, 2.2, 25.5, E], "avion-suelo": [-1380, 2.2, 25.5, E], "avion-flotando": [-1380, 2.2, 25.5, E] }, mounted: ["avion-asiento", "avion-suelo", "avion-flotando"], trainer: [-1392, 0, 12.5, N], anchors: {} },
   // The blue-ice field (its centre at (−1260, −10) of the glacier): the line of snowmobiles to the west.
   11: { room: "glaciar:hielo-azul", door: "glaciar:hielo-azul:borde", her: { moto: [-14, 0, 0, E], meteorito: [0, 0, 0, E] }, trainer: [0.8, 0, 1.5, S], anchors: { "moto-nieve": [-2.6, 0, -1.6], meteorito: [0.75, 0, 0], gps: [0.55, 0, 0.35], bandera: [1.3, 0, 0.6] } },
   // The cold-survival site (its centre at (−1442,5, 55) of the glacier): the wind from the south (−z).
@@ -146,8 +144,39 @@ export function launchStage(layout: S3Layout): Stage | undefined {
   };
 }
 
+/**
+ * Post 6 in sanctuary 2 (D119, T95; data/cuartel-s2.ts): from the crane's platform on the NBL's deck (its machine) down
+ * into the ship's water, weighed neutral at the near end of the ISS section, along its handrails and at the box at its
+ * far end; the trainer (the NBL's doctor) stays on the platform, as the test director stays out of the water. Undefined
+ * where there is no ship's water (the 3).
+ */
+export function aguaStage(layout: S3Layout): Stage | undefined {
+  const m = layout.machines.find((q) => q.id === NBL_AGUA_MAQUINA);
+  const a = layout.areas.find((q) => q.id === NBL_AGUA_AREA);
+  if (!m || !a) return undefined;
+  const h = Math.hypot(a.centre.x - m.x, a.centre.z - m.z) || 1;
+  const d = { x: (a.centre.x - m.x) / h, z: (a.centre.z - m.z) / h };
+  const L2 = NBL_AGUA.maqueta.value.largo / 2;
+  const face = Math.atan2(d.x, d.z);
+  const at = (k: number, side = 0): StageSpot => ({ x: a.centre.x + d.x * k - d.z * side, y: a.centre.y, z: a.centre.z + d.z * k + d.x * side, face });
+  // She floats beside the section (its side, 1,6 m out), on its handrails.
+  const cerca = at(-L2 + 1, 1.8);
+  return {
+    post: 6,
+    room: "entrenamiento:nbl",
+    door: "entrenamiento:nbl:dentro",
+    mounted: ["agua-viaje", "agua-pasamanos"],
+    her: { "plataforma-agua": { x: m.x, y: m.y, z: m.z, face }, "agua-viaje": cerca, "agua-neutra": cerca, "agua-pasamanos": at(0, 1.8), "agua-tarea": at(L2 - 1.5, 1.8) },
+    trainer: { x: m.x - d.z * 1.6, y: m.y, z: m.z + d.x * 1.6, face },
+    trainerVia: [],
+    beside: {},
+    anchors: {},
+  };
+}
+
 /** The stage of post `post` in this layout (undefined for a post with no challenge yet). */
 export function stageFor(layout: S3Layout, post: number): Stage | undefined {
+  if (post === 6) return aguaStage(layout);
   const p = PLANS[post];
   if (!p) return undefined;
   const area = layout.areas.find((a) => a.id === p.room);
@@ -178,4 +207,4 @@ export function stageFor(layout: S3Layout, post: number): Stage | undefined {
 }
 
 /** The posts acted out. */
-export const STAGED_POSTS: readonly number[] = Object.keys(PLANS).map(Number).sort((a, b) => a - b);
+export const STAGED_POSTS: readonly number[] = [...Object.keys(PLANS).map(Number), 6].sort((a, b) => a - b);

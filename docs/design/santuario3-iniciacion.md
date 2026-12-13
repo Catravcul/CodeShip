@@ -1,5 +1,9 @@
 # Santuario 3 (aéreo): la iniciación de Doménica y la pantalla de inicio
 
+> **2026-12-13 (D119, T95):** la formación (puestos 1–10) se hace en el **Cuartel de entrenamiento del santuario 2**; el
+> puesto 6 es la flotabilidad neutra en el agua de la nave (ya no el vuelo parabólico). Al acabarla, el permiso del cohete
+> del 3, donde quedan el traje (13) y el lanzamiento. Ver [santuario3-puestos.md](santuario3-puestos.md).
+
 Petición de Berón (2026-11-18), resumida:
 
 - investigar de verdad cómo se selecciona, se inicia y se entrena a un astronauta, para diseñar con eso la iniciación y el entrenamiento de Doménica;

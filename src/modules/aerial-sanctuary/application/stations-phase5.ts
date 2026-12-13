@@ -3,13 +3,14 @@ import { armChore } from "@modules/robotics/application/arm-chores";
 import { IDSS_CONTACT_LIMITS } from "@modules/mothership/data/mothership";
 import type { Beat } from "../domain/station-beat";
 import { S3_SOURCES as S } from "../data/sources";
-import { ANSMET, CENTRIFUGE, COLD, GLACIER, TRAINING, ZERO_G } from "../data/facts";
+import { ANSMET, CENTRIFUGE, COLD, TRAINING } from "../data/facts";
+import { NBL_AGUA, NBL_AGUA_MAQUINA } from "../data/cuartel-s2";
 import { block, choice, num, order } from "./challenge-kit";
 import type { Station } from "./stations";
 
 /**
  * The challenges of posts 5, 6, 8, 9, 11 and 12 of the initiation (docs/design/santuario3-iniciacion.md §4.1; phase 5,
- * `s3-iniciacion-2`): the centrifuge, the parabolic flight from the glacier's blue-ice runway, the Dragon simulator,
+ * `s3-iniciacion-2`): the centrifuge, neutral buoyancy in the ship.s water (D119: the Il-76.s flight went), the Dragon simulator,
  * the robotics trainer (the Canadarm2 capture of the Cupola, reused), the meteorite search on the blue ice and cold
  * survival. Real steps and numbers with their sources; the beats say what is seen at the post as each is answered.
  */
@@ -74,58 +75,59 @@ function centrifuge(): Station {
   };
 }
 
-// ── 6. The parabolic flight (the Il-76MDK of the Gagarin centre, from the glacier's blue-ice runway) ──
-const PARABOLIC_STEPS = [
-  "subir por la escalerilla de la puerta lateral y atarse en los asientos de atrás",
-  "despegar de la pista de hielo azul",
-  "subir a 6000 m",
-  "entrada a 2 g, tumbada en el suelo acolchado",
-  "unos 25 s de ingravidez: soltarse y flotar",
-  "salida a 2 g, tumbada otra vez",
-  "repetir hasta 10 parábolas",
-  "volver a los asientos y aterrizar",
+// ── 6. Neutral buoyancy in the ship's water (D119, T95: in sanctuary 2 it takes the Il-76's place; the NBL's run) ──
+export const NBL_AGUA_STEPS = [
+  "bajar al agua en la plataforma de la grúa, con el traje lastrado",
+  "los dos buzos de seguridad comprueban que ni sube ni baja",
+  "enganchar la cuerda de seguridad a la maqueta",
+  "avanzar mano a mano por los pasamanos",
+  "cambiar la caja (ORU) del final del tramo",
+  "volver a la plataforma: la grúa la sube",
 ];
 
-/** «4 min 10 s». */
-export const minSec = (s: number): string => `${Math.floor(s / 60)} min ${s % 60} s`;
-
-function parabolic(): Station {
-  const z = ZERO_G;
-  const total = z.parabolas.value * z.weightlessS.value;
+function nblAgua(): Station {
+  const n = NBL_AGUA;
+  const ratio = n.horasPorHora.value;
+  const paseo = n.paseoH.value;
+  const total = ratio * paseo;
+  const bz = n.buzos.value;
+  const suit = [{ thing: "torso-emu", at: "cuerpo" }, { thing: "casco", at: "cara" }, { thing: "plomo", at: "cintura" }] as const;
+  const Q = (phase: Extract<NonNullable<Beat["rig"]>, { kind: "nbl-agua" }>["phase"]) => ({ kind: "nbl-agua", phase }) as const;
   return {
     post: 6,
-    machine: "glaciar-avion",
-    sources: [S.il76Gctc, S.il76Altitude, S.il76, S.training, S.blueIce],
+    machine: NBL_AGUA_MAQUINA,
+    sources: [n.horasPorHora.source, n.carreraH.source, S.nblPodcast, S.nblSheet, S.nbl],
     chore: {
       id: "s3:puesto-6",
       kind: "iniciacion",
-      title: "Vuelo parabólico",
-      scenario: `El Il-76MDK del Centro Gagarin desde una pista de hielo azul de ${GLACIER.runway.value.length} m: hasta ${z.parabolas.value} parábolas entre ${z.floorM.value} y ${z.topM.value} m, ${num(z.pullG.value)} g, unos ${z.weightlessS.value} s sin peso y ${num(z.pullG.value)} g`,
+      title: "Flotabilidad neutra en el agua de la nave",
+      scenario: `El paseo espacial de práctica de la NBL de Houston, en el agua de la nave: el traje lastrado hasta que ni sube ni baja, ${bz.seguridad} buzos de seguridad, uno de utilidad y uno de cámara, y un tramo de la ISS junto al cuartel; una carrera dura unas ${n.carreraH.value} h`,
       exercises: [
-        order("s3-parabolico-pasos", `Atada en el despegue y el aterrizaje; tumbada a ${num(z.pullG.value)} g; suelta solo en la ingravidez`, PARABOLIC_STEPS, `soltarse del suelo durante la entrada a ${num(z.pullG.value)} g`),
+        order("s2-nbl-agua-pasos", "Siempre enganchada a la maqueta; los buzos a su lado; se vuelve por la plataforma", NBL_AGUA_STEPS, "soltar la cuerda de seguridad para ir más deprisa"),
         choice(
-          "s3-parabolico-total",
-          { concept: 2, skill: "predecir", idea: "Un bucle por parábola: cada una suma su ingravidez", question: "¿Cuánta ingravidez suma el vuelo?", code: [block("a", "ingravidez = 0", "let ingravidez = 0;"), block("b", `para cada parábola de ${z.parabolas.value}: ingravidez = ingravidez + ${z.weightlessS.value} s`, `for (let p = 0; p < ${z.parabolas.value}; p++) ingravidez += ${z.weightlessS.value};`)] },
-          minSec(total),
-          [`${z.parabolas.value} s`, minSec(total * 2), minSec(total / 2)],
+          "s2-nbl-agua-horas",
+          { concept: 2, skill: "predecir", idea: `La NASA entrena ${ratio} h en el agua por cada hora de paseo: un bucle por hora`, question: `¿Cuántas horas en el agua para un paseo de ${paseo} h?`, code: [block("a", "horas = 0", "let horas = 0;"), block("b", `para cada hora del paseo de ${paseo}: horas = horas + ${ratio}`, `for (let h = 0; h < ${paseo}; h++) horas += ${ratio};`)] },
+          `${total} h`,
+          [`${ratio + paseo} h`, `${paseo} h`, `${total + ratio} h`],
         ),
       ],
     },
     beats: [
       [
-        B("avion-asiento", "sentada", "ayuda", "Sube por la escalerilla de la puerta lateral y se ata atrás", [], { kind: "avion", phase: "parado", g: 1 }),
-        B("avion-asiento", "sentada", "mira", `Despega de la pista de hielo azul (${GLACIER.runway.value.length} m)`, [], { kind: "avion", phase: "despegue", g: 1 }),
-        B("avion-asiento", "sentada", "mira", `Sube a ${z.floorM.value} m`, [], { kind: "avion", phase: "subida", g: 1 }),
-        B("avion-suelo", "tumbada", "mira", `Entrada: ${num(z.pullG.value)} g, el morro arriba`, [], { kind: "avion", phase: "tiron", g: z.pullG.value }),
-        B("avion-flotando", "neutra", "mira", `Unos ${z.weightlessS.value} s de ingravidez: flota`, [], { kind: "avion", phase: "ingravidez", g: 0 }),
-        B("avion-suelo", "tumbada", "mira", `Salida: otra vez ${num(z.pullG.value)} g, tumbada`, [], { kind: "avion", phase: "salida", g: z.pullG.value }),
-        B("avion-flotando", "neutra", "mira", `Así hasta ${z.parabolas.value} parábolas`, [], { kind: "avion", phase: "ingravidez", g: 0 }, 2),
-        B("avion-asiento", "sentada", "mira", "Atada otra vez: aterriza en el hielo", [], { kind: "avion", phase: "aterrizaje", g: 1 }),
+        B("agua-viaje", "neutra", "ayuda", "La grúa la baja al agua de la nave, con el traje lastrado", [...suit], Q("bajada")),
+        B("agua-neutra", "neutra", "mira", `Los ${bz.seguridad} buzos de seguridad, uno a cada lado: ni sube ni baja`, [...suit], Q("neutra")),
+        B("agua-neutra", "mano-adelante", "mira", "Engancha la cuerda de seguridad al pasamanos", [...suit], Q("enganche")),
+        B("agua-pasamanos", "mano-adelante", "mira", "Mano a mano por los pasamanos amarillos del tramo", [...suit], Q("pasamanos")),
+        B("agua-tarea", "mano-adelante", "mira", "Cambia la caja (ORU) del final del tramo", [...suit], Q("tarea")),
+        B("agua-viaje", "neutra", "mira", "De vuelta a la plataforma: la grúa la sube", [...suit], Q("subida")),
       ],
-      [B("avion-flotando", "neutra", "escribe", `${z.parabolas.value} × ${z.weightlessS.value} s: ${minSec(total)} sin peso`, [], { kind: "avion", phase: "ingravidez", g: 0 })],
+      [B("agua-tarea", "neutra", "escribe", `${paseo} h de paseo × ${ratio} h en el agua: ${total} h`, [...suit], Q("tarea"))],
     ],
   };
 }
+
+/** «4 min 10 s». */
+export const minSec = (s: number): string => `${Math.floor(s / 60)} min ${s % 60} s`;
 
 // ── 8. The simulators (Dragon's at Hawthorne: rehearsals with failures ever harder; the IDSS contact limits) ──
 const SIM_STEPS = [
@@ -302,5 +304,5 @@ function cold(): Station {
 
 /** Posts 5, 6, 8, 9, 11 and 12, by post. */
 export function phase5Stations(): Station[] {
-  return [centrifuge(), parabolic(), simulators(), robotics(), geology(), cold()];
+  return [centrifuge(), nblAgua(), simulators(), robotics(), geology(), cold()];
 }

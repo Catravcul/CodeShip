@@ -41,6 +41,11 @@ export interface AerialState {
   readonly insectos?: readonly string[];
   /** Her grimorio (T23, magia/domain/grimorio.ts `snapshot`): the spells she knows and her magic energy. Missing: a new one. */
   readonly grimorio?: unknown;
+  /**
+   * D119 (T95): the permit to take sanctuary 3's rocket, given in the 2 once the cuartel's ten posts are passed
+   * (permiso-cohete.ts). Missing: not yet (or derived from `posts`).
+   */
+  readonly permisoCohete?: boolean;
 }
 
 /**
@@ -70,6 +75,7 @@ export function checkAerialState(s: unknown): string | undefined {
   if (s.abejas !== undefined && (!Array.isArray(s.abejas) || s.abejas.some((a) => !isRecord(a) || !num(a.n) || !num(a.nacido) || (a.lecciones !== undefined && (!Array.isArray(a.lecciones) || a.lecciones.some((x) => typeof x !== "string")))))) return "abejas ilegibles";
   if (s.insectos !== undefined && !(Array.isArray(s.insectos) && s.insectos.every((x) => typeof x === "string"))) return "insectos superados ilegibles";
   if (s.grimorio !== undefined && !Grimorio.legible(s.grimorio)) return "grimorio ilegible";
+  if (s.permisoCohete !== undefined && typeof s.permisoCohete !== "boolean") return "permiso ilegible";
   return undefined;
 }
 

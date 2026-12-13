@@ -14,6 +14,14 @@ El santuario 2 (Santuario Marino, nivel 2) es la nave de la montaña: una esfera
 cada construcción ([montana-hueca.md](montana-hueca.md) «La nave de agua», D59–D61). Es la misma escena que el 3
 (`src/aerial-sanctuary.ts` con `nivelEscena() === 2`, layout «nave»). Cada tema tiene su sección.
 
+## El Cuartel de entrenamiento (D119, T95; 2026-12-13)
+
+El piso especial del entrenamiento de la nave es en el 2 el **Cuartel de entrenamiento**: sus diez puestos (1–10) con
+sus entrenadoras, sus encargados y sus salas reales. El puesto 6 es la **flotabilidad neutra en el agua de la nave**: la
+grúa de la NBL la baja al agua, junto a un tramo de la ISS hundido allí, con dos buzos de seguridad (NASA: 7 h de agua por
+hora de paseo). Al superar los diez, el **permiso** para tomar el cohete del santuario 3 queda en la partida. Detalle:
+[santuario3-puestos.md](santuario3-puestos.md) «El cuartel en el 2 y el permiso del cohete».
+
 ## Fondo marino y autosustento (D65, T65; 2026-12-11)
 
 Berón (2026-12-11): «la nave que ha pasado a sanctuary2 en teoría está bajo el fondo marino, es una excavación sobre la

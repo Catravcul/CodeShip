@@ -18,7 +18,7 @@ export const RETO_COMPOUNDS: readonly RetoCompound[] = [
   { match: "s3:puesto-3", compound: "fluoresceina", why: "El tinte marcador del equipo de supervivencia en el agua: la fluoresceína tiñe el mar de verde para que la vean desde el aire" },
   { match: "s3:puesto-4", compound: "oxigeno", why: "En la cámara hipobárica se prerrespira oxígeno y se aprende qué pasa sin él (hipoxia) al quitarse la máscara" },
   { match: "s3:puesto-5", compound: "glucosa", why: "En la centrífuga la sangre baja a las piernas y el cerebro se queda sin oxígeno ni glucosa, su único combustible: así llega el G-LOC" },
-  { match: "s3:puesto-6", compound: "escopolamina", why: "Contra el mareo de las parábolas, la NASA da escopolamina a quien vuela en el avión de gravedad reducida" },
+  { match: "s3:puesto-6", compound: "nitrogeno", why: "D119: el paseo de práctica en el agua de la nave; en la NBL se bucea con aire y con nitrox, aire con menos nitrógeno para alargar las horas bajo el agua (NASA, Neutral Buoyancy Laboratory)" },
   { match: "s3:puesto-7", compound: "agua", why: "La flotabilidad neutra es en agua: la piscina NBL de Houston, con el traje lastrado para no subir ni bajar" },
   { match: "s3:puesto-8", compound: "tetroxido", why: "El oxidante hipergólico de los motores Draco de la Dragon y del motor de descenso del LM: el N₂O₄ arde al tocar su combustible" },
   { match: "s3:puesto-9", compound: "epoxi", why: "Las vigas de Canadarm2 son de fibra de carbono en resina; el BADGE es la resina epoxi más común de esos compuestos (la del brazo no está publicada)" },

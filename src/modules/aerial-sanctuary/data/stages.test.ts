@@ -25,7 +25,9 @@ for (const k of [1, 1.5]) {
         const room = L.areas.find((a) => a.id === s.room)!;
         const spots = [...Object.entries(s.her), ["entrenador", s.trainer] as const, ...Object.entries(s.beside).map(([key, q]) => [`entrenador junto a ${key}`, q] as const), ...(s.lap ? [["largo-desde", s.lap.from] as const, ["largo-hasta", s.lap.to] as const] : [])];
         for (const [name, p] of spots) {
-          expect(inside(room, p!.x, p!.z), `${post} ${name}`).toBe(true);
+          // D119 (T95): post 6 goes out of its room into the ship's water, by the ISS section (its own area).
+          const where = String(name).startsWith("agua-") ? L.areas.find((a) => a.id === "cuartel:agua-nave")! : room;
+          expect(inside(where, p!.x, p!.z), `${post} ${name}`).toBe(true);
           // On a rig (the gondola, the plane's cabin) she rides it: its own body is not in anyone's way.
           if (s.mounted.includes(name as never)) continue;
           // Lying on the couch, seated on the couch's edge or in the raft, she rests on it: only the body above it counts.

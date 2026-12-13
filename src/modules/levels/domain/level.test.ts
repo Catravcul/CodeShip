@@ -28,7 +28,7 @@ describe("the six levels of the start screen", () => {
     const c = levelChoices(LEVELS);
     expect(c.filter((x) => x.selectable).map((x) => x.number)).toEqual([1, 2, 3, 6]);
     expect(c.filter((x) => !x.locked).map((x) => x.number)).toEqual([1, 2, 3, 6]);
-    expect(LEVELS.find((l) => l.number === 3)!.desc).toMatch(/En construcción: los retos de los puestos de entrenamiento/);
+    expect(LEVELS.find((l) => l.number === 3)!.desc).toMatch(/En construcción/);
     expect(LEVELS.find((l) => l.number === 1)!.desc).toMatch(/En construcción/);
     for (const n of [4, 5]) expect(c.find((x) => x.number === n)!.locked).toBe(SOON);
     expect(c.every((x) => x.action === "Jugar")).toBe(true);

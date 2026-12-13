@@ -3,6 +3,17 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-13
+
+- **La nave del 2, bajo la fosa de las Sandwich del Sur, y su compuerta de arriba (T96, D123, D124)**: la nave está bajo
+  la Factorian Deep (7 434 m, ~744 bar, −0,05 °C; el plan decía 8 265 m, que es la Meteor Deep, en el Atlántico). La
+  esclusa pasa a la punta de arriba de la esfera, sin pozo: el submarino, ahora el DSV Limiting Factor, la cruza y la
+  escena cambia al fondo de la fosa (cargada aparte), a oscuras: los conos de sus focos, el plancton que se enciende, las
+  chimeneas con su brillo rojo débil, un volcán con lava al rojo y la fauna hadal de esa fosa (holoturias Elpidia,
+  anfípodos Hirondellea y Eurythenes, el pez caracol) con su cadena; «Volver» junto a la compuerta. El mecanismo
+  «compuerta → otra escena» (`src/compuerta-host.ts`) queda listo para la planta nuclear (T97)
+  ([santuario2.md](docs/design/santuario2.md)).
+
 ## 2026-12-11
 
 - **«Ir» al puesto 6 sube a la nube de la pista**: el punto del Il-76MDK se quedaba en el hielo, bajo la nube en

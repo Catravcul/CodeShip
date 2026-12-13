@@ -2,9 +2,9 @@
 
 > **2026-12-12 (D119, D122–D130, [plan-2026-12-12.md](../plan-2026-12-12.md)) manda sobre lo de abajo donde difiera.**
 > Los tres ejes del 2: la **planta nuclear**, el **entrenamiento de piloto** (los puestos de formación vienen del 3; al
-> acabarlos se da el permiso del cohete del 3) y el **fondo más profundo del mar** (la fosa de las Sandwich del Sur, 8 265 m,
+> acabarlos se da el permiso del cohete del 3) y el **fondo más profundo del mar** (la fosa de las Sandwich del Sur, la Factorian Deep, 7 434 m —el plan decía 8 265 m, la Meteor Deep, que está en el Atlántico—,
 > en lugar de los 500 m del mar de Ross), más los pisos estándar. La nave tiene **dos compuertas sin túnel**: la de arriba
-> (en la punta, donde hoy está el centro de la Vía Láctea) sale al fondo del mar, y la otra lleva a la planta nuclear,
+> (en la punta, donde estaba el centro de la Vía Láctea) sale al fondo del mar (**hecho en T96**: «Las compuertas y el fondo de la fosa»; la fosa a 7 434 m, la Factorian Deep), y la otra lleva a la planta nuclear,
 > cada una a su escena. La planta, real y a escala, separada por la roca (Cold Sanctuary `sitio-nuclear.md` §4 y §25). En
 > la esfera: fuera las estatuas y sus terrazas (quedan las esferas), planetas que caben en su órbita, todo (también el Sol)
 > quieto o igual de lento, y el agujero negro transparente para ver las fases del emblema. Protector del 2: el **kraken**
@@ -32,14 +32,15 @@ Es lo que Cold Sanctuary (CS) ya decidió para su Santuario Marino. Fuentes: `wo
 
 | Dato | Valor | Etiqueta | Fuente |
 | --- | --- | --- | --- |
-| Mar encima | **500 m** | real | CS §9 y §20 (`SeaRule.MarineDepth`): la plataforma del mar de Ross, de más de 500 m de media ([Ross Sea](https://en.wikipedia.org/wiki/Ross_Sea)). |
+| Mar encima | **7 434 m** (D123, T96; antes 500 m, el mar de Ross de CS §9 y §20) | real | La **Factorian Deep** de la fosa de las Sandwich del Sur, el punto más hondo del océano Austral: Vescovo bajó el 4-02-2019 en el DSV Limiting Factor (Five Deeps; Bongiovanni et al. 2021: 7 434 ± 13 m). El plan decía 8 265 m: es la Meteor Deep, la más honda de la fosa, pero queda al norte de 60°S, en el Atlántico (**nuestro**: el dato real manda; cambiable). Es la única zona hadal bajo cero (−0,05 °C). |
 | Roca entre el fondo y la cima de la esfera | **60 m** | real | [SFR de Forsmark](https://en.wikipedia.org/wiki/Forsmark_Nuclear_Power_Plant): un almacén a 60 m bajo el fondo del Báltico desde 1988. Lo mismo que las cavernas de CS §4. |
-| Cotas bajo el mar | fondo −500; cima de la esfera −560; centro −1585; base −2610 m | — | Calculadas (`cotasS2`): 500 + 60 + el radio de la nave (1025 m). |
+| Cotas bajo el mar | fondo −7 434; cima de la esfera −7 494; centro −8 519; base −9 544 m | — | Calculadas (`cotasS2`): 7 434 + 60 + el radio de la nave (1025 m). |
 | La excavación | una esfera de 2,05 km excavada en la roca | **ficción** | La mayor caverna excavada para el público mide 61 m de ancho ([Gjøvik](https://en.wikipedia.org/wiki/Gj%C3%B8vik_Olympic_Cavern_Hall)). |
-| Presión en la cima | ~57 bar | real | ~1 bar cada 10 m de agua. |
+| Presión en la cima | ~750 bar (~744 en el fondo de la fosa) | real | ~1 bar cada 10 m de agua (`presionBar`). |
 | Burbujas a 1 atmósfera | — | **ficción** | CS §3.1: «membrana mágica». Sin ella, el aire de cada burbuja estaría a la presión de su agua, como en el moon pool de [Aquarius](https://en.wikipedia.org/wiki/Aquarius_Reef_Base) (19 m, 2,9 bar). |
 
-**Cómo se entra** (`ENTRADA_S2`, ficción construida con precedentes reales):
+**Cómo se entra** (`ENTRADA_S2`, ficción construida con precedentes reales). **Desde T96 (D124) manda «Las compuertas»
+(abajo)**: la esclusa está en la punta de arriba de la esfera, sin pozo ni casa de la esclusa; lo de esta lista es T65–T80:
 
 1. En el fondo, a 500 m, hay una casa de esclusa con un **moon pool**. Es un pozo abierto en su suelo, como el de Aquarius: el
    submarino sale a la superficie dentro de la casa.
@@ -71,9 +72,9 @@ calcula en `balanceS2` con las tasas de `TASAS_S2`.
 | Aire (O₂) | **Generador de oxígeno** (OGA y Sabatier, bastidor de la ISS) | Electrólisis del agua de la nave: el O₂ que no dan las plantas, ~2,5 kg (~20 kWh, ~2,9 kg de agua). Sacar el aire disuelto del agua costaría 20 veces más. | Planta | real | CS §16 (7,7 kWh/kg); [ISS ECLSS](https://en.wikipedia.org/wiki/ISS_ECLSS) |
 | CO₂ | **Bastidor de aire** (CDRA y TCCS) | Quita el CO₂ que no toman las plantas (~2,5 de 12,5 kg) y los contaminantes traza. | Planta | real | [BVAD](https://ntrs.nasa.gov/citations/20180001338) |
 | Agua | **Recuperación de agua** (UPA, WPA y BPA) | El 98 % de los ~46 kg del día vuelve a ser potable. | Planta | real | [NASA 2023](https://phys.org/news/2023-06-nasa-recovery-milestone-international-space.pdf) |
-| Agua | **Ósmosis inversa** del agua de mar | Repone lo que se pierde (~4 kg, ~0,01 kWh) y el agua que sale con cada paso de la esclusa. | Casa de la esclusa | real | CS §16 (~3 kWh/m³) |
+| Agua | **Ósmosis inversa** del agua de mar | Repone lo que se pierde (~4 kg, ~0,01 kWh) y el agua que sale con cada paso de la esclusa. A 7 434 m el mar empuja ~744 bar, diez veces lo que aguanta una membrana (55–80 bar): una válvula reductora baja la presión antes de ella y una turbina recupera la energía (T96). | Esclusa | real | CS §16 (~3 kWh/m³); [Reverse osmosis](https://en.wikipedia.org/wiki/Reverse_osmosis) |
 | Energía | **Microrreactor** en su caverna | Da la corriente de todo, ~5 MWe, con 60 m de roca encima. En las cavernas no se anda. | Roca | en desarrollo | CS §4 y §25; [Halden](https://en.wikipedia.org/wiki/Halden_Reactor) |
-| Energía | **Pozos geotérmicos** bajo la esfera | La roca sube ~30 °C por km: ~62 °C en la base y ~107 °C con 1,5 km más de pozo. Basta para un ciclo orgánico de Rankine como el de Chena (74 °C). | Roca | real | [Gradiente](https://en.wikipedia.org/wiki/Geothermal_gradient), [Chena](https://en.wikipedia.org/wiki/Chena_Hot_Springs_Resort) |
+| Energía | **Pozos geotérmicos** bajo la esfera | La roca sube ~30 °C por km desde los −0,05 °C del fondo: ~63 °C en la base y ~108 °C con 1,5 km más de pozo. Basta para un ciclo orgánico de Rankine como el de Chena (74 °C). | Roca | real | [Gradiente](https://en.wikipedia.org/wiki/Geothermal_gradient), [Chena](https://en.wikipedia.org/wiki/Chena_Hot_Springs_Resort) |
 | Calor | **Control térmico** (lazos de agua y termosifón) | Lleva el calor de las máquinas y de los LED al fondo del mar, sin bomba. | Planta | real | CS §4 |
 | Comida | **Huerto vertical con LED** | 20 estantes de cuatro pisos: 288 m², 23 m² por persona (Lunar Palace 1). Da ~6,5 kg de O₂ y toma su CO₂. | Planta | real | CS §16 y §26; [BPC](https://ntrs.nasa.gov/citations/20040089951) |
 | Comida | **Fotobiorreactores de espirulina** | Cuatro arpas (48 m²): proteína de suplemento y ~0,8 kg de O₂. | Planta | real | [MELiSSA](https://en.wikipedia.org/wiki/MELiSSA) |
@@ -136,6 +137,85 @@ calcula en `balanceS2` con las tasas de `TASAS_S2`.
 
 ![La planta de autosustento: bastidores de la ISS, espirulina y huerto LED en su burbuja](../screenshots/s2t65-planta.png)
 ![La boca del pozo de la esclusa en la roca excavada, bajo el cielo pintado](../screenshots/s2t65-esclusa-roca.png)
+
+## Las compuertas y el fondo de la fosa (D123, D124, T96; 2026-12-13)
+
+Datos: `data/compuertas.ts` (las compuertas), `data/fondo-hadal.ts` (el sitio, la luz, el submarino y la fauna hadal),
+`data/fondo-marino.ts` y `data/planta-s2.ts` (cotas, esclusa). Vida: `application/fauna-hadal.ts`. Escena: `src/fondo-hadal.ts`,
+cargada aparte por `src/compuerta-host.ts`. Submarino: `adapters/three/limiting-factor.ts`. Pruebas: `fondo-marino.test.ts`,
+`application/fauna-hadal.test.ts`, `especies-en-escena.test.ts`.
+
+### La compuerta de arriba
+
+- **Dónde**: en la punta de arriba de la esfera, donde estaba pintado Sagitario A\* (`ENTRADA_S2.polarDeg = 0`). Alrededor,
+  70 m de roca desnuda (`rocaR`) que tapan el disco pintado de Sagitario A\*: la compuerta queda en el centro de la Vía
+  Láctea (nuestro; no se tocó `cielo-nave.ts`, la pintura sigue igual debajo).
+- **Sin túnel (D124)**: la esclusa de T80 sin su pozo de 60 m ni su casa en el fondo. El submarino amarrado debajo
+  («Subir al submarino», o «Ir» a la «Esclusa de la nave») entra por la compuerta interior, se cierra, se cambia el agua
+  de la nave por la del mar (−0,05 °C, ~744 bar; las dos compuertas nunca abiertas a la vez) y, al abrirse la exterior,
+  **la escena cambia** al fondo de la fosa. Para volver, el botón naranja **«Volver»** junto a la compuerta del fondo: el
+  submarino entra por la esclusa y vuelve a su amarre.
+- **El submarino** es el **DSV Limiting Factor** (Triton 36000/2), el que bajó a la Factorian Deep: piloto y observador en
+  una esfera de titanio de 1,5 m, 4,6 × 1,9 × 3,7 m, certificado a 11 000 m, diez focos LED de 20 000 lm. El Triton
+  3300/3 de antes no pasa de 1 000 m. Los colores del carenado, nuestros.
+
+### El mecanismo genérico «compuerta → otra escena» (para T97)
+
+1. Su fila en `COMPUERTAS_S2` (`data/compuertas.ts`): id, nombre, `destino` (añadir el valor a `DestinoCompuerta`, p. ej.
+   `"planta-nuclear"`, ya previsto), dónde en la esfera (`polarDeg`, `azDeg`; `dondeCompuerta` da el punto) y el texto al cruzar.
+2. Su escena en `src/<destino>.ts`, que exporta `crearEscena(host, compuerta)` y devuelve un `EscenaCompuerta`
+   (`scene`, `frame(dt)`, `dispose()`). El `host` le da el renderer, la cámara, el `walker` (joysticks) y `exit()`.
+   Toma el mando con `GamePad.use` y lo suelta en `dispose` (como `src/fondo-hadal.ts`).
+3. Su `import()` en `ESCENAS_COMPUERTA` (`src/compuerta-host.ts`): el trozo se descarga solo al cruzar.
+4. En la nave, lo que la cruza (una máquina, un sitio) llama a `compuertaHost.enter(id)` (en `src/aerial-sanctuary.ts`);
+   al volver, `back(compuerta)` deja a la jugadora en la nave (hoy, el viaje de vuelta por la esclusa de arriba; la de
+   abajo pondrá el suyo). En vivo: `window.codeshipS3.compuertas.enter(id)` / `.leave()` / `.current`.
+
+### El fondo de la fosa (la escena)
+
+Un fondo plano de sedimento (una cuenca del eje de la fosa, 840 × 280 m) y las paredes que suben a los lados. Ella pilota
+el Limiting Factor: «Moverse» lo lleva hacia donde mira, «Mirar» lo gira, **A sube, X baja**; «+» abre la **Guía** con lo
+que hay y sus fuentes. Arriba a la izquierda, la profundidad, la presión, la temperatura y la distancia a la compuerta.
+
+| Qué se ve | Cómo | Etiqueta y fuente |
+| --- | --- | --- |
+| Oscuridad total | Sin sol ni luz ambiente; niebla negra | real: por debajo de ~1 000 m no llega luz ([Aphotic zone](https://en.wikipedia.org/wiki/Aphotic_zone)) |
+| Los focos | Dos conos de luz con su dispersión en el agua, que se apaga a ~40–60 m; la nieve marina brilla en ellos | real: los diez LED del Limiting Factor; el alcance, nuestro |
+| Bioluminiscencia | El plancton se enciende azul al rozarlo el submarino y se apaga en un segundo | real: Martini y Haddock 2017 (el 76 % de los animales del agua profunda dan luz) |
+| Las chimeneas | Tres chimeneas oscuras con su tapete blanco y un brillo rojo débil en la boca | real: White et al. 2002 (luz térmica débil a 350 °C); el sitio, nuestro (las fuentes de verdad están en la dorsal de Escocia del Este, Rogers et al. 2012) |
+| El volcán | En la pared del arco, lava al rojo que baja en almohadillas y late | real: West Mata 2009 (NOAA; Resing et al. 2011); el sitio, nuestro (el arco de las Sandwich del Sur es volcánico) |
+| Infrarrojo | Nada | real: el agua lo absorbe en centímetros |
+| Xenofióforos | Bultos sobre el sedimento | real: protistas gigantes (no animales), hasta 20 cm |
+
+**La fauna hadal y su cadena (reglas.md §6)**, la que se vio **en esta fosa** (Jamieson et al. 2021, cámaras con cebo de
+Five Deeps), no la del plan (Pseudoliparis swirei e Hirondellea gigas son de las Marianas, Alicella gigantea de Kermadec;
+**nuestro**, por la regla §1.6 de una sola región). Todo viene de arriba: la **nieve marina** (la fosa hace de embudo)
+y la **carroña** que cae (un pez muerto en el sedimento).
+
+| Nivel | Especie | Come | Fuente |
+| --- | --- | --- | --- |
+| Presa | Holoturia *Elpidia* (6 cm) | la nieve marina del sedimento | Jamieson et al. 2021 |
+| Presa | Anfípodo *Hirondellea dubia* (3 cm) | carroña, en enjambre | Jamieson et al. 2021; el largo, del género |
+| Meso | Anfípodo gigante *Eurythenes andhakarae* (10 cm) | carroña, y caza anfípodos pequeños y holoturias (**supuesto**: depredador oportunista) | Jamieson et al. 2021; Wikipedia, *Eurythenes* |
+| Ápice | Pez caracol hadal (Liparidae, 25 cm) | anfípodos | Jamieson et al. 2021; Gerringer et al. 2017; Linley et al. 2016 |
+
+Viven con el `Ecosystem` compartido (`FaunaHadal`): los anfípodos y el pez caracol alrededor de la carroña, las holoturias
+por la cuenca. Por persona: 12 × 5 = 60 animales (`faunaHadalPlan`); al doble de su tamaño real (`escalaHadal`). Cada una
+con su catálogo propio (`fauna/data/morfologia/santuario2-hadal.ts`, cinco conductas). El récord de un pez, 8 336 m
+(*Pseudoliparis belyaevi*, Izu-Ogasawara 2022), sale en la Guía.
+
+En vivo (iPhone 13): la esclusa en la punta con el submarino dentro; en la fosa, los conos de los focos sobre el
+sedimento, la lava roja del volcán a lo lejos, las chimeneas con su brillo rojo y su tapete, los anfípodos rojos en la
+carroña; «Volver» junto a la compuerta trae de vuelta por la esclusa.
+
+![El volcán de la fosa: la lava al rojo en la oscuridad](../screenshots/t96-fosa-volcan.jpg)
+![Las chimeneas con su brillo débil, en los focos del Limiting Factor](../screenshots/t96-fosa-chimeneas.jpg)
+
+### Lo que queda
+
+- La segunda compuerta (la planta nuclear, T97) con el mismo mecanismo.
+- Más vida en la columna de agua hadal (gambas decápodas, ofiuras) y su censo en el tablón.
+- Una cabina por dentro del Limiting Factor (hoy se le ve desde fuera).
 
 ## La fauna abisal y su cadena alimenticia (D86, D87, T72; 2026-12-11)
 

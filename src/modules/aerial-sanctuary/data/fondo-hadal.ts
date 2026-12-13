@@ -1,0 +1,182 @@
+import type { Reality } from "@core/reality";
+import { allocate, type PopulationTable, type Trophic } from "@modules/fauna/domain/population";
+import type { Traits } from "@modules/fauna/domain/predation";
+import { fact, type Fact } from "./sources";
+import { FONDO_MARINO, FUENTES_S2, RESIDENTES_S2, presionBar } from "./fondo-marino";
+import { ABISALES_POR_PERSONA, FUERA_S2 } from "./fauna-s2";
+
+/**
+ * EL FONDO DE LA FOSA DE LAS SANDWICH DEL SUR (D123, D124, T96; Berón 2026-12-12: «recrear el fondo con lo real: la
+ * oscuridad, la bioluminiscencia, el brillo de las chimeneas y la lava de un volcán submarino; la fauna hadal real»;
+ * docs/design/santuario2.md «El fondo de la fosa»). La escena a la que lleva la compuerta de arriba de la nave del 2
+ * (data/compuertas.ts), cargada aparte (src/fondo-hadal.ts).
+ *
+ * Lo que se ve, con su fuente: oscuridad total (no llega luz del sol pasados ~1 000 m); los focos del submarino, conos
+ * de luz que el agua dispersa y apaga en decenas de metros; la luz de los animales; el brillo débil de las chimeneas
+ * hidrotermales (White et al. 2002) y el rojo de la lava al salir de un volcán submarino (West Mata 2009, NOAA). Nada de
+ * infrarrojo: el agua lo absorbe en milímetros. El fondo es sedimento y las paredes de la fosa suben a los lados.
+ */
+
+const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;
+const JAMIESON = "Jamieson, Stewart, Weston y Bongiovanni 2021, «Hadal fauna of the South Sandwich Trench, Southern Ocean: baited camera survey from the Five Deeps Expedition», Deep-Sea Research II 194: 104987 (de 6 044 a 8 265 m: tres peces caracol, cuatro anfípodos carroñeros —Eurythenes andhakarae, Hirondellea dubia, Bathycallisoma schellenbergi—, ofiuras y holoturias elpídidas en las cuencas del eje)";
+
+/** Lo que dice de la luz y del sitio, con su etiqueta (para la escena y el doc). */
+export const LUZ_HADAL = {
+  sinSol: { value: 1000, reality: "real" as Reality, source: `${W("Aphotic_zone")} (por debajo de ~1 000 m no llega la luz del sol)` },
+  /** El agua absorbe el infrarrojo en milímetros a centímetros: no se usa para ver. */
+  infrarrojo: { reality: "real" as Reality, source: `${W("Electromagnetic_absorption_by_water")} (el infrarrojo cercano se absorbe en centímetros; el azul, el que más llega)` },
+  /** Los focos: diez paneles LED de 20 000 lm; en el agua clara se ve a decenas de metros (nuestro: 40 m de alcance). */
+  focos: { value: 40, reality: "real" as Reality, source: `${FUENTES_S2.limitingFactor}; el alcance, nuestro (la dispersión del agua y la nieve marina)` },
+  chimeneas: { reality: "real" as Reality, source: "White, Chave y Reynolds 2002, Journal of Geophysical Research 107(B1): 2001JB000206 (luz débil en las chimeneas de 350 °C: sobre todo térmica, roja; la ve una cámara a oscuras, el ojo apenas); Van Dover et al. 1989, Nature 337: 458 (la gamba de las fuentes la ve)" },
+  lava: { reality: "real" as Reality, source: "Resing et al. 2011, Nature Geoscience 4: 799–806; NOAA Ocean Explorer, West Mata 2009 (lava de bonita al rojo vivo que sale a 1 200 m y se apaga en segundos en el agua: almohadillas y burbujas de gas)" },
+  bioluminiscencia: { reality: "real" as Reality, source: "Martini y Haddock 2017, Scientific Reports 7: 45750 (el 76 % de los animales del agua profunda dan luz; en el fondo hadal, sobre todo el plancton que se enciende al rozarlo)" },
+} as const;
+
+/**
+ * El sitio (nuestro, con lo real): el fondo plano de una cuenca del eje de la fosa (y = 0), alargada a lo largo de x;
+ * las paredes suben a los lados (la del arco, al oeste, con su volcán; la del antearco, al este). Medidas de la escena, m.
+ */
+export const FOSA = {
+  profundidad: FONDO_MARINO.marM,
+  presionBar: presionBar(FONDO_MARINO.marM.value),
+  aguaC: FONDO_MARINO.aguaFondoC,
+  /** La cuenca del eje: media anchura del fondo plano (z) y medio largo (x). */
+  fondoHalfZ: 140,
+  fondoHalfX: 420,
+  /** Lo que suben las paredes a la vista. */
+  paredAlto: 260,
+  /** La compuerta en el sedimento: donde sale el submarino (el centro). */
+  compuerta: { x: 0, z: 0, r: 11 },
+  /** Las chimeneas: tres, al este (nuestro de sitio: las fuentes de verdad están en la dorsal de Escocia del Este, Rogers et al. 2012). */
+  chimeneas: [
+    { x: 150, z: 60, alto: 14 },
+    { x: 168, z: 78, alto: 9 },
+    { x: 140, z: 88, alto: 6 },
+  ],
+  /** El volcán, en la pared del arco (nuestro de sitio: el arco de las Sandwich del Sur es volcánico, Protector Shoal 1962). */
+  volcan: { x: -230, z: -150, alto: 90, r: 120 },
+  /** La carroña que cae (un pez muerto): donde se juntan los carroñeros. */
+  carrona: { x: 40, z: -30 },
+  reality: "ficcion" as Reality,
+  source: `nuestro (D123): el sitio; ${FUENTES_S2.factorian}; ${JAMIESON}; chimeneas: Rogers et al. 2012, PLoS Biology 10: e1001234 (dorsal de Escocia del Este); volcán: ${W("South_Sandwich_Islands")} (arco volcánico, Protector Shoal 1962)`,
+} as const;
+
+/** El submarino de la escena (y el de la esclusa): el DSV Limiting Factor, sus medidas reales. */
+export const LIMITING_FACTOR = {
+  largo: 4.6,
+  ancho: 1.9,
+  alto: 3.7,
+  esferaR: 0.75,
+  /** Velocidades reales: 2–3 nudos de lado, 1–2 de subida (m/s). */
+  lado: 1.3,
+  subida: 0.8,
+  /** En el juego, más deprisa para recorrer el sitio (nuestro). */
+  juego: 6,
+  reality: "real" as Reality,
+  source: FUENTES_S2.limitingFactor,
+} as const;
+
+// ── La fauna hadal y su cadena (reglas.md §6) ──────────────────────────────────────────────────────────────────────
+
+export type ModoHadal = "nada" | "fondo";
+export type AlimentoHadal = "nieve" | "carrona";
+
+export interface EspecieHadal {
+  readonly id: string;
+  readonly nombre: string;
+  readonly nivel: Trophic;
+  readonly peso: number;
+  readonly modo: ModoHadal;
+  readonly largo: Fact<number>;
+  readonly masaKg: number;
+  readonly fuerza: number;
+  readonly coraza: number;
+  readonly armas: number;
+  /** Largos de su cuerpo por segundo (al doble). */
+  readonly crucero: number;
+  readonly carrera: number;
+  readonly acierto?: number;
+  readonly caza?: readonly string[];
+  readonly come?: readonly AlimentoHadal[];
+  readonly hambre: number;
+  readonly racionKg: number;
+  readonly dieta: string;
+  /** Da luz (bioluminiscencia) o no, con su fuente. */
+  readonly luz: string;
+}
+
+/**
+ * La cadena del fondo hadal (real: Jamieson 2015, «The Hadal Zone», Cambridge University Press; Jamieson et al. 2021):
+ * sin luz ni fuentes cerca, todo viene de arriba: la NIEVE MARINA (que se junta en las cuencas del eje, por el embudo de
+ * la fosa) y la CARROÑA (peces y calamares muertos que caen). La comen las holoturias (la nieve) y los anfípodos (la
+ * carroña); el pez caracol, el de arriba de la cadena hadal, caza anfípodos. Cambio respecto al plan (nuestro, regla
+ * §1.6 «especies de una sola región»): la fauna es la que se vio EN ESTA FOSA, no la de las Marianas (Pseudoliparis swirei,
+ * Hirondellea gigas) ni la de Kermadec (Alicella gigantea).
+ */
+export const ESPECIES_HADAL: readonly EspecieHadal[] = [
+  { id: "elpidia", nombre: "una holoturia Elpidia", nivel: "presa", peso: 3, modo: "fondo", largo: fact(0.06, "real", `${W("Elpidia")}: de 2 a 6 cm; ${JAMIESON}`), masaKg: 0.01, fuerza: 0.02, coraza: 0.1, armas: 0, crucero: 0.08, carrera: 0.15, come: ["nieve"], hambre: 1, racionKg: 0.0005, dieta: "traga el sedimento con la nieve marina fresca que se junta en las cuencas del eje (Jamieson et al. 2021)", luz: "no da luz (supuesto: no se ha visto en Elpidia)" },
+  { id: "hirondellea-dubia", nombre: "un anfípodo Hirondellea", nivel: "presa", peso: 4, modo: "nada", largo: fact(0.03, "real", `Dahl 1959 (la especie; GBIF https://gbif.org/species/5864208); el largo, ~3 cm, supuesto del género (Hirondellea gigas, hasta ~4,5 cm: ${W("Hirondellea_gigas")}); ${JAMIESON}`), masaKg: 0.0005, fuerza: 0.03, coraza: 0.2, armas: 0, crucero: 0.8, carrera: 3, come: ["carrona"], hambre: 1, racionKg: 0.0001, dieta: "carroñero: llega en enjambres de cientos a la carroña en minutos (Jamieson et al. 2021)", luz: "no da luz (real: los anfípodos carroñeros no son luminosos)" },
+  { id: "eurythenes-andhakarae", nombre: "un anfípodo gigante Eurythenes", nivel: "meso", peso: 1, modo: "nada", largo: fact(0.1, "real", `d'Udekem d'Acoz y Havermans 2015 (la especie; GBIF https://gbif.org/species/127691975); el largo, 10 cm, supuesto del género (Eurythenes, de 4 a 15 cm: ${W("Eurythenes")}); ${JAMIESON}`), masaKg: 0.01, fuerza: 0.1, coraza: 0.3, armas: 0.3, crucero: 0.6, carrera: 2, acierto: 0.3, caza: ["hirondellea-dubia", "elpidia"], come: ["carrona"], hambre: 0.5, racionKg: 0.001, dieta: "carroñero y cazador: en las trampas los anfípodos grandes se comen a los pequeños y a los animales lentos (supuesto: depredador oportunista)", luz: "no da luz (real)" },
+  { id: "pez-caracol-hadal", nombre: "un pez caracol hadal", nivel: "apice", peso: 0.5, modo: "nada", largo: fact(0.25, "real", `${JAMIESON} (tres especies de Liparidae aún sin nombre); el largo, el de su pariente de las Marianas, Pseudoliparis swirei, hasta 29 cm (Gerringer et al. 2017, Zootaxa 4358: 161–177)`), masaKg: 0.16, fuerza: 0.2, coraza: 0, armas: 0.4, crucero: 0.3, carrera: 1.2, acierto: 0.5, caza: ["hirondellea-dubia", "eurythenes-andhakarae"], hambre: 0.4, racionKg: 0.003, dieta: "caza anfípodos aspirándolos con la boca: el depredador de arriba del fondo hadal (Linley et al. 2016, Deep-Sea Research I 114: 99–110; Gerringer et al. 2017)", luz: "no da luz (real)" },
+];
+export const especieHadal = (id: string): EspecieHadal | undefined => ESPECIES_HADAL.find((e) => e.id === id);
+
+/** El récord de profundidad de un pez, para la ficha (no vive aquí: otra fosa). */
+export const RECORD_PEZ = fact(8336, "real", "Universidad de Australia Occidental y Universidad de Ciencia y Tecnología Marinas de Tokio, 2023 (filmado en 2022): un pez caracol, Pseudoliparis belyaevi, a 8 336 m en la fosa de Izu-Ogasawara; https://en.wikipedia.org/wiki/Snailfish");
+
+/**
+ * Los xenofióforos: protistas gigantes (foraminíferos, no animales) de hasta 20 cm que viven sobre el sedimento de las
+ * fosas y guardan sedimento y vida pequeña en sus «tests»; se dibujan como el tapete del 2 (no entran en la cadena
+ * de animales).
+ */
+export const XENOFIOFOROS = { n: 70, tamM: fact(0.12, "real", `${W("Xenophyophorea")} (hasta 20 cm; los más hondos, a 10 641 m en la fosa de las Marianas: Gooday et al. 2017)`) } as const;
+
+export interface AlimentoHadalDef {
+  readonly id: AlimentoHadal;
+  readonly nombre: string;
+  readonly kg0: number;
+  readonly maxKg: number;
+  readonly llega: number;
+  readonly pierde: number;
+  readonly fuente: string;
+}
+export const ALIMENTOS_HADAL: readonly AlimentoHadalDef[] = [
+  { id: "nieve", nombre: "la nieve marina", kg0: 1, maxKg: 4, llega: 0.3, pierde: 0.05, fuente: "real: la fosa hace de embudo y la nieve marina se junta en su eje (Glud et al. 2013, Nature Geoscience 6: 284–288); su ritmo, nuestro" },
+  { id: "carrona", nombre: "la carroña que cae", kg0: 0.5, maxKg: 20, llega: 0.4, pierde: 0.2, fuente: "real: los peces y calamares muertos que caen sostienen a los carroñeros hadales (Jamieson 2015); su ritmo, nuestro" },
+];
+
+/** La regla de animales por persona (reglas.md §6.2): los 12 residentes del 2 × K (el mismo ajuste). */
+export const HADAL_POPULATION: PopulationTable = {
+  perHuman: Object.fromEntries(ESPECIES_HADAL.map((e) => [e.id, e.peso])),
+  level: Object.fromEntries(ESPECIES_HADAL.map((e) => [e.id, e.nivel])),
+};
+export function faunaHadalPlan(k = ABISALES_POR_PERSONA.value, personas = RESIDENTES_S2.value): Map<string, number> {
+  return allocate(Math.max(0, Math.round(k * personas)), ESPECIES_HADAL.map((e) => e.id), HADAL_POPULATION).counts;
+}
+
+/** Al doble (reglas.md §6.3), con el tope de 20 m. */
+export const escalaHadal = (id: string): number => {
+  const e = especieHadal(id);
+  return e ? Math.min(FUERA_S2.animales, FUERA_S2.animalMaxM / e.largo.value) : 1;
+};
+export const largoDibujoHadal = (id: string): number => (especieHadal(id)?.largo.value ?? 0) * escalaHadal(id);
+
+export function rasgosHadal(e: EspecieHadal): Traits {
+  const L = largoDibujoHadal(e.id);
+  return {
+    massKg: e.masaKg,
+    strength: e.fuerza,
+    armour: e.coraza,
+    agility: 0.4,
+    armament: e.armas,
+    packFactor: 0,
+    diet: e.caza ? "carnivoro" : "omnivoro",
+    medium: "agua",
+    runMs: e.carrera * L,
+    senseM: 3 + 6 * L,
+    huntSuccess: e.acierto ?? 0,
+    hungerPerDay: e.hambre,
+    rangeM: 300,
+    eats: e.caza ?? [],
+  };
+}

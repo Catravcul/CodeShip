@@ -1,7 +1,7 @@
 import type { Rect } from "../domain/walk";
 import type { WayPoint } from "../domain/route";
 import type { Instance } from "@modules/sanctuary-one/data/layout";
-import { AUTOSUSTENTO_S2, BALANCE_S2, CONSOLA_PLANTA, ENTRADA_S2, FONDO_MARINO, PLANTA_S2, RESIDENTES_S2, cotasS2, piezasPlanta, type PiezaPlanta } from "./fondo-marino";
+import { AUTOSUSTENTO_S2, BALANCE_S2, CONSOLA_PLANTA, ENTRADA_S2, FONDO_MARINO, PLANTA_S2, RESIDENTES_S2, cotasS2, piezasPlanta, presionBar, type PiezaPlanta } from "./fondo-marino";
 import { centroEsfera, sueloEsfera } from "./pisos-esfera";
 import type { EntradaVuelo, HollowBuilder } from "./montana";
 
@@ -140,15 +140,15 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
   const out = { x: -m.dir.x, z: -m.dir.z };
   const l = Math.hypot(out.x, out.z) || 1;
   // D103 (T80): the submarine moored there takes her into the lock and up the shaft to the moon pool, and back.
-  b.machine({ id: "s2-submarino", kind: "submarino", island: "entrenamiento", area: "autosustento:esclusa", label: "Submarino de la esclusa (Triton 3300/3)", what: "Sube a bordo: entra en la esclusa, se cambia el agua y sube por el pozo hasta el moon pool de la casa de la esclusa, en el fondo del mar; luego vuelve", x: m.x, y: m.y, z: m.z }, pid);
+  b.machine({ id: "s2-submarino", kind: "submarino", island: "entrenamiento", area: "autosustento:esclusa", label: "Submarino de la esclusa (DSV Limiting Factor)", what: `Sube a bordo: entra en la esclusa de la compuerta de arriba, se cambia el agua y sale al fondo de la fosa de las Sandwich del Sur, a ${FONDO_MARINO.marM.value.toLocaleString("es-ES")} m; la misma compuerta te trae de vuelta`, x: m.x, y: m.y, z: m.z }, pid);
   entradas.push({ id: "autosustento:esclusa", area: "autosustento:esclusa", tower: tower.id, building: tower.label, label: "Esclusa de la nave", kind: "tunel", x: m.x, y: m.y, z: m.z, out: { x: out.x / l, z: out.z / l }, point: pid });
   const K = cotasS2();
   const esclusa = inst.get("s2-esclusa")!;
   b.area({
     id: "autosustento:esclusa",
     island: "entrenamiento",
-    label: "Esclusa de la nave: el pozo al fondo del mar",
-    desc: `${esclusa.que}. La nave es una excavación bajo el fondo marino: el fondo a ${-K.fondo} m, ${FONDO_MARINO.rocaEncimaM.value} m de roca, y la esfera de ${-K.cima} a ${-K.base} m bajo el mar; alrededor de la boca del pozo se ve la roca excavada`,
+    label: "Esclusa de la nave: la compuerta de arriba, al fondo de la fosa",
+    desc: `${esclusa.que}. La nave es una excavación bajo el fondo de la fosa: el fondo a ${(-K.fondo).toLocaleString("es-ES")} m, ${FONDO_MARINO.rocaEncimaM.value} m de roca, y la esfera de ${(-K.cima).toLocaleString("es-ES")} a ${(-K.base).toLocaleString("es-ES")} m bajo el mar; alrededor de la compuerta se ve la roca excavada`,
     reality: esclusa.reality,
     centre: { x: m.x, y: m.y, z: m.z },
     half: { x: ENTRADA_S2.pozoR, y: ENTRADA_S2.pozoR, z: ENTRADA_S2.pozoR },
@@ -175,7 +175,7 @@ export const ESCLUSA_S2 = {
   compuertaExterior: 24,
   /** The water's change in the chamber, s of the scene (ours: a few minutes, shortened). */
   cambioAguaS: 6,
-  /** Its speed in the shaft, m/s (Triton 3300/3: up to ~3 nudos, 1,5 m/s; here, quicker to see it all). */
+  /** Its speed in the lock, m/s (Limiting Factor: 2–3 nudos de lado, ~1,3 m/s; here, quicker to see it all). */
   velocidad: 6,
   /** The lock-house's room over the moon pool: its half side and height, m. */
   casaHalf: 16,
@@ -202,24 +202,34 @@ export interface TramoEsclusa {
   readonly label: string;
 }
 
-/** The ride in the submarine: up from the mooring to the moon pool (`subir`), or back down. */
+/**
+ * Past the outer gate (D124, T96: no tunnel): the submarine goes out this far, m, and there the scene changes to the
+ * floor of the trench (src/fondo-hadal.ts, through the gate's host src/compuerta-host.ts); coming back, it starts here.
+ */
+export const FUERA_DE_LA_ESCLUSA = ESCLUSA_S2.compuertaExterior + 6;
+
+/**
+ * The ride in the submarine through the upper gate (D124): out from the mooring to past the outer gate (`subir`: then
+ * the trench's scene), or back in from there to the mooring. The two gates never open at once.
+ */
 export function viajeEsclusa(E: EsferaNave, subir = true): TramoEsclusa[] {
+  void E;
   const X = ESCLUSA_S2;
   const v = X.velocidad;
   const amarre = -ENTRADA_S2.submarinoDentro;
-  const arriba = largoPozo(E) + 1;
+  const fuera = FUERA_DE_LA_ESCLUSA;
   const t = (a: number, b: number) => Math.abs(b - a) / v;
+  const bar = Math.round(presionBar(FONDO_MARINO.marM.value));
   const up: TramoEsclusa[] = [
-    { desde: amarre, hasta: X.camara, s: t(amarre, X.camara), label: "La compuerta interior se abre: el submarino entra en la esclusa" },
-    { desde: X.camara, hasta: X.camara, s: X.cambioAguaS, label: `Esclusa cerrada: se cambia el agua de la nave por la del mar (${FONDO_MARINO.aguaFondoC.toLocaleString("es-ES")} °C)` },
-    { desde: X.camara, hasta: arriba, s: t(X.camara, arriba), label: `Se abre la compuerta exterior: sube por el pozo, ${Math.round(arriba)} m por la roca` },
-    { desde: arriba, hasta: arriba, s: 6, label: `El moon pool de la casa de la esclusa, en el fondo del mar a ${FONDO_MARINO.marM.value} m` },
+    { desde: amarre, hasta: X.camara, s: t(amarre, X.camara), label: "La compuerta de arriba se abre: el submarino entra en la esclusa" },
+    { desde: X.camara, hasta: X.camara, s: X.cambioAguaS, label: `Esclusa cerrada: se cambia el agua de la nave por la del mar (${FONDO_MARINO.aguaFondoC.toLocaleString("es-ES")} °C, ~${bar} bar)` },
+    { desde: X.camara, hasta: fuera, s: t(X.camara, fuera), label: `Se abre la compuerta exterior: el fondo de la fosa de las Sandwich del Sur, a ${FONDO_MARINO.marM.value.toLocaleString("es-ES")} m` },
   ];
   if (subir) return up;
   return [
-    { desde: arriba, hasta: X.camara, s: t(arriba, X.camara), label: "Baja por el pozo hacia la esclusa" },
+    { desde: fuera, hasta: X.camara, s: t(fuera, X.camara), label: "De vuelta por la compuerta exterior: el submarino entra en la esclusa" },
     { desde: X.camara, hasta: X.camara, s: X.cambioAguaS, label: "Esclusa cerrada: se cambia el agua del mar por la de la nave" },
-    { desde: X.camara, hasta: amarre, s: t(X.camara, amarre), label: "Se abre la compuerta interior: el submarino vuelve a su amarre en la nave" },
+    { desde: X.camara, hasta: amarre, s: t(X.camara, amarre), label: "Se abre la compuerta de arriba: el submarino vuelve a su amarre en la nave" },
   ];
 }
 

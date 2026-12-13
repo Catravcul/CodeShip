@@ -1,0 +1,446 @@
+import * as THREE from "three";
+import type { CompuertaEscenaHost, EscenaCompuerta } from "./compuerta-host";
+import type { CompuertaS2 } from "@modules/aerial-sanctuary/data/compuertas";
+import { FaunaHadal } from "@modules/aerial-sanctuary/application/fauna-hadal";
+import { ESPECIES_HADAL, FOSA, LIMITING_FACTOR, LUZ_HADAL, RECORD_PEZ, XENOFIOFOROS, escalaHadal, faunaHadalPlan } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { presionBar } from "@modules/aerial-sanctuary/data/fondo-marino";
+import { morfologia } from "@modules/fauna/data/morfologia";
+import { pose } from "@modules/fauna/data/morfologia/gestos";
+import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
+import { PoolMorfologico } from "./adapters/three/morfologia-instancias";
+import { limitingFactor } from "./adapters/three/limiting-factor";
+import { GamePad } from "./ui/game-pad";
+import { RootMenu } from "./ui/root-menu";
+
+/**
+ * EL FONDO DE LA FOSA DE LAS SANDWICH DEL SUR (D123, D124, T96; data/fondo-hadal.ts; docs/design/santuario2.md «El fondo
+ * de la fosa»): la escena a la que lleva la compuerta de arriba de la nave del 2, cargada aparte (src/compuerta-host.ts).
+ * Ella va en el DSV Limiting Factor: «Moverse» lo lleva hacia donde mira, «Mirar» lo gira, A sube y X baja. Oscuridad
+ * total; se ve con los dos conos de sus focos (el agua dispersa y apaga su luz), el plancton que se enciende al rozarlo,
+ * el brillo débil y rojo de las chimeneas y la lava de un volcán al salir. Sin infrarrojo. La fauna hadal vive con el
+ * ecosistema compartido (application/fauna-hadal.ts). Junto a la compuerta, el botón naranja la lleva de vuelta a la nave.
+ */
+const ATRAS = 14;
+const ARRIBA = 8;
+/** La cámara, un poco a su derecha: el submarino no tapa lo que alumbra. */
+const LADO_CAM = 3.5;
+const VOLVER_M = 22;
+const PLANCTON = 420;
+const NIEVE = 900;
+const CUBO = 36;
+const NUEVAS = 2;
+const FPS = 8;
+const CICLO = 4;
+/** Días de juego por segundo (nuestro: un día cada 40 minutos, como la nave). */
+const DIA_POR_S = 1 / 2400;
+
+const fmt = (n: number): string => Math.round(n).toLocaleString("es-ES");
+
+export function crearEscena(host: CompuertaEscenaHost, c: CompuertaS2): EscenaCompuerta {
+  return new FondoHadal(host, c);
+}
+
+/** Una altura suave del fondo y las paredes: el fondo plano de la cuenca y las paredes que suben a los lados. */
+export function alturaFosa(x: number, z: number): number {
+  const az = Math.abs(z);
+  const borde = FOSA.fondoHalfZ;
+  const pared = az <= borde ? 0 : Math.min(1, (az - borde) / 420) ** 1.3 * FOSA.paredAlto;
+  const ax = Math.abs(x);
+  const fin = ax <= FOSA.fondoHalfX ? 0 : Math.min(1, (ax - FOSA.fondoHalfX) / 300) ** 1.5 * FOSA.paredAlto * 0.6;
+  const ruido = Math.sin(x * 0.05) * Math.cos(z * 0.07) * 0.6 + Math.sin(x * 0.17 + z * 0.11) * 0.25;
+  return pared + fin + ruido * (0.3 + pared / 40);
+}
+
+class FondoHadal implements EscenaCompuerta {
+  readonly scene = new THREE.Scene();
+  private readonly sub = limitingFactor(true);
+  private readonly vida = new FaunaHadal(faunaHadalPlan());
+  private readonly pool: PoolMorfologico;
+  private readonly morf = new Map<string, Morfologia>();
+  private readonly ui = document.createElement("div");
+  private readonly hud = document.createElement("div");
+  private readonly toast = document.createElement("div");
+  private readonly guia = document.createElement("div");
+  private readonly plancton: THREE.Points;
+  private readonly brillo: Float32Array;
+  private readonly nieve: THREE.Points;
+  private readonly lava: THREE.MeshBasicMaterial[] = [];
+  private readonly lavaLuz: THREE.PointLight;
+  private readonly chimLuz: THREE.PointLight[] = [];
+  private yaw = Math.PI;
+  private pitch = -0.15;
+  private sube = 0;
+  private toastS = 0;
+  private t = 0;
+  private cerca = false;
+  private prev = new THREE.Vector3();
+  readonly debug: { readonly fondo: FondoHadal; readonly vida: FaunaHadal };
+
+  constructor(private readonly host: CompuertaEscenaHost, private readonly c: CompuertaS2) {
+    const s = this.scene;
+    s.background = new THREE.Color(0x000000);
+    s.fog = new THREE.FogExp2(0x000000, 0.011);
+    // Lo poco que se ve sin focos: nada; una luz casi nula para que las siluetas no sean agujeros (nuestro).
+    s.add(new THREE.HemisphereLight(0x0a1622, 0x000000, 0.05));
+    s.add(this.fondo(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona());
+    const v = this.volcan();
+    s.add(v.g);
+    this.lavaLuz = v.luz;
+    // Sus luces de navegación: lo justo para ver el casco (nuestro).
+    const nav = new THREE.PointLight(0xc8e0ff, 6, 9, 1.5);
+    nav.position.set(0, 5, 3);
+    this.sub.group.add(nav);
+    this.sub.group.position.set(FOSA.compuerta.x, 6, FOSA.compuerta.z + 14);
+    this.prev.copy(this.sub.group.position);
+    s.add(this.sub.group);
+    let n = 0;
+    const plan = faunaHadalPlan();
+    for (const e of ESPECIES_HADAL) {
+      const m = morfologia(e.id)!;
+      this.morf.set(e.id, m);
+      n += m.esqueleto.length * (plan.get(e.id) ?? 0);
+    }
+    this.pool = new PoolMorfologico("fauna-hadal", n + 8, 16);
+    s.add(this.pool.opacos, this.pool.alas);
+    // El plancton que se enciende al rozarlo (bioluminiscencia: Martini y Haddock 2017).
+    const pp = new Float32Array(PLANCTON * 3);
+    for (let i = 0; i < PLANCTON; i++) pp.set([(((i * 0.618034) % 1) - 0.5) * CUBO, ((i * 0.7548777) % 1) * CUBO * 0.6, (((i * 0.5698403) % 1) - 0.5) * CUBO], i * 3);
+    this.brillo = new Float32Array(PLANCTON * 3);
+    const gp = new THREE.BufferGeometry();
+    gp.setAttribute("position", new THREE.BufferAttribute(pp, 3));
+    gp.setAttribute("color", new THREE.BufferAttribute(this.brillo, 3));
+    this.plancton = new THREE.Points(gp, new THREE.PointsMaterial({ size: 0.35, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    this.plancton.frustumCulled = false;
+    this.plancton.name = "plancton-luminoso";
+    s.add(this.plancton);
+    // La nieve marina, que cae despacio (se ve solo cerca, en los focos).
+    const np = new Float32Array(NIEVE * 3);
+    for (let i = 0; i < NIEVE; i++) np.set([(((i * 0.618034) % 1) - 0.5) * 80, ((i * 0.7548777) % 1) * 40, (((i * 0.5698403) % 1) - 0.5) * 80], i * 3);
+    const gn = new THREE.BufferGeometry();
+    gn.setAttribute("position", new THREE.BufferAttribute(np, 3));
+    this.nieve = new THREE.Points(gn, new THREE.PointsMaterial({ color: 0xb8c4cc, size: 0.12, transparent: true, opacity: 0.8, depthWrite: false }));
+    this.nieve.frustumCulled = false;
+    s.add(this.nieve);
+    this.montarUi();
+    GamePad.use(host.root, this, {
+      zoom: (dir) => host.walker.holdZoom(dir),
+      plus: { label: "Guía", open: () => this.verGuia() },
+      home: () => host.openSettings(),
+      moves: [
+        { letter: "A", label: "Subir", hold: true, key: "Space", run: (on) => (this.sube = on ? 1 : this.sube === 1 ? 0 : this.sube) },
+        { letter: "X", label: "Bajar", hold: true, key: "KeyC", run: (on) => (this.sube = on ? -1 : this.sube === -1 ? 0 : this.sube) },
+      ],
+    });
+    host.walker.camera = host.camera;
+    this.say(`${c.cruzar}: oscuridad total. Te ven tus focos. A sube, X baja.`, 7);
+    this.debug = { fondo: this, vida: this.vida };
+  }
+
+  // ── El sitio ──
+  private fondo(): THREE.Mesh {
+    const W = 2 * (FOSA.fondoHalfX + 360);
+    const D = 2 * (FOSA.fondoHalfZ + 440);
+    const g = new THREE.PlaneGeometry(W, D, 220, 120);
+    g.rotateX(-Math.PI / 2);
+    const pos = g.attributes.position as THREE.BufferAttribute;
+    const col = new Float32Array(pos.count * 3);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const z = pos.getZ(i);
+      const y = alturaFosa(x, z);
+      pos.setY(i, y);
+      // Sedimento gris pardo en el fondo; roca oscura en las paredes.
+      const k = Math.min(1, y / 30);
+      const n = 0.85 + 0.15 * Math.sin(x * 0.3 + z * 0.23);
+      col.set([(0.3 - 0.14 * k) * n, (0.28 - 0.13 * k) * n, (0.24 - 0.11 * k) * n], i * 3);
+    }
+    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+    m.name = "fosa-fondo";
+    return m;
+  }
+
+  /** La compuerta en el sedimento: el aro de acero de la esclusa con sus luces, abierta mientras ella está fuera. */
+  private compuerta(): THREE.Group {
+    const g = new THREE.Group();
+    g.name = "fosa-compuerta";
+    const R = FOSA.compuerta.r;
+    const hormigon = new THREE.Mesh(new THREE.CylinderGeometry(R + 3, R + 4, 1.2, 40), new THREE.MeshStandardMaterial({ color: 0x77736c, roughness: 0.95 }));
+    hormigon.position.y = 0.3;
+    g.add(hormigon);
+    const pozo = new THREE.Mesh(new THREE.CircleGeometry(R, 40), new THREE.MeshBasicMaterial({ color: 0x02080c }));
+    pozo.rotation.x = -Math.PI / 2;
+    pozo.position.y = 0.92;
+    g.add(pozo);
+    const aro = new THREE.Mesh(new THREE.TorusGeometry(R + 0.3, 0.4, 10, 48), new THREE.MeshStandardMaterial({ color: 0xe0b020, roughness: 0.6 }));
+    aro.rotation.x = Math.PI / 2;
+    aro.position.y = 1;
+    g.add(aro);
+    // Las dos hojas, retiradas a los lados (abierta).
+    const acero = new THREE.MeshStandardMaterial({ color: 0x5f666e, metalness: 0.5, roughness: 0.5 });
+    for (const s of [-1, 1]) {
+      const h = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.5, 32, 1, false, s < 0 ? 0 : Math.PI, Math.PI), acero);
+      h.position.set(s * R * 1.9, 1.1, 0);
+      g.add(h);
+    }
+    const lamp = new THREE.MeshBasicMaterial({ color: 0xffd890 });
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const l = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.6), lamp);
+      l.position.set(Math.cos(a) * (R + 2.2), 1.1, Math.sin(a) * (R + 2.2));
+      g.add(l);
+    }
+    const luz = new THREE.PointLight(0xffd890, 8, 30, 1.6);
+    luz.position.y = 4;
+    g.add(luz);
+    g.position.set(FOSA.compuerta.x, alturaFosa(FOSA.compuerta.x, FOSA.compuerta.z) - 0.3, FOSA.compuerta.z);
+    return g;
+  }
+
+  /** Las chimeneas: oscuras, con su tapete blanco de bacterias y un brillo rojo débil en la boca (White et al. 2002). */
+  private chimeneas(): THREE.Group {
+    const g = new THREE.Group();
+    g.name = "fosa-chimeneas";
+    const roca = new THREE.MeshStandardMaterial({ color: 0x2c2824, roughness: 0.95 });
+    const tapete = new THREE.MeshStandardMaterial({ color: 0xe8e4d8, roughness: 1 });
+    const boca = new THREE.MeshBasicMaterial({ color: 0x5a1606, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+    const humo = new THREE.MeshBasicMaterial({ color: 0x0c0c0c, transparent: true, opacity: 0.45, depthWrite: false });
+    for (const ch of FOSA.chimeneas) {
+      const y0 = alturaFosa(ch.x, ch.z);
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 2.2, ch.alto, 8), roca);
+      m.position.set(ch.x, y0 + ch.alto / 2, ch.z);
+      g.add(m);
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.7, 10, 8), boca);
+      b.position.set(ch.x, y0 + ch.alto + 0.2, ch.z);
+      g.add(b);
+      const l = new THREE.PointLight(0xff3a10, 0.8, 9, 2);
+      l.position.copy(b.position);
+      g.add(l);
+      this.chimLuz.push(l);
+      const p = new THREE.Mesh(new THREE.ConeGeometry(3, 18, 8, 1, true), humo);
+      p.rotation.x = Math.PI;
+      p.position.set(ch.x, y0 + ch.alto + 9, ch.z);
+      g.add(p);
+      const t = new THREE.Mesh(new THREE.CircleGeometry(9, 16), tapete);
+      t.rotation.x = -Math.PI / 2;
+      t.position.set(ch.x, y0 + 0.15, ch.z);
+      g.add(t);
+    }
+    return g;
+  }
+
+  /** El volcán en la pared del arco, con lava al rojo que sale de su boca y se apaga en almohadillas (West Mata 2009). */
+  private volcan(): { g: THREE.Group; luz: THREE.PointLight } {
+    const g = new THREE.Group();
+    g.name = "fosa-volcan";
+    const V = FOSA.volcan;
+    const y0 = alturaFosa(V.x, V.z) - 10;
+    const cono = new THREE.Mesh(new THREE.ConeGeometry(V.r, V.alto, 18, 6, true), new THREE.MeshStandardMaterial({ color: 0x1c1a1a, emissive: 0x1a0400, roughness: 1, flatShading: true, fog: false }));
+    cono.position.set(V.x, y0 + V.alto / 2, V.z);
+    g.add(cono);
+    const cima = y0 + V.alto;
+    // La lava: almohadillas que brillan rojas y naranjas en la boca y por la ladera hacia la fosa.
+    // Por la ladera que mira a la fosa (+z), como un río de almohadillas.
+    for (let i = 0; i < 40; i++) {
+      const u = i / 40;
+      const a = 0.35 + Math.sin(i * 2.3) * 0.22;
+      const y = cima - 1 - u * V.alto * 0.75;
+      const rho = (V.r * (cima - y)) / V.alto + 1;
+      // Sin niebla: su luz se ve de lejos en el agua negra (la del agua la apaga despacio; nuestro, para encontrarlo).
+      const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color().setHSL(0.02 + 0.05 * ((i * 0.37) % 1), 1, 0.45 - 0.25 * u), fog: false });
+      this.lava.push(mat);
+      const p = new THREE.Mesh(new THREE.SphereGeometry(3.2 - u * 1.4, 10, 8), mat);
+      p.scale.y = 0.55;
+      p.position.set(V.x + Math.sin(a) * rho, y, V.z + Math.cos(a) * rho);
+      g.add(p);
+    }
+    const luz = new THREE.PointLight(0xff3008, 3000, 220, 1.2);
+    luz.position.set(V.x, cima + 6, V.z);
+    g.add(luz);
+    return { g, luz };
+  }
+
+  /** Los xenofióforos: protistas gigantes, bultos frágiles sobre el sedimento. */
+  private xenofioforos(): THREE.InstancedMesh {
+    const n = XENOFIOFOROS.n;
+    const m = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0xb8a88c, roughness: 1, flatShading: true }), n);
+    const M = new THREE.Matrix4();
+    const s = XENOFIOFOROS.tamM.value * 2;
+    for (let i = 0; i < n; i++) {
+      const a = i * 2.399963;
+      const r = 8 + 110 * Math.sqrt((i * 0.618034) % 1);
+      const x = Math.sin(a) * r;
+      const z = Math.cos(a) * r * 0.8;
+      M.compose(new THREE.Vector3(x, alturaFosa(x, z) + s * 0.3, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(i, i * 0.7, 0)), new THREE.Vector3(s, s * 0.6, s));
+      m.setMatrixAt(i, M);
+    }
+    m.name = "xenofioforos";
+    return m;
+  }
+
+  /** La carroña que cayó: un pez muerto en el sedimento, donde acuden los anfípodos. */
+  private carrona(): THREE.Mesh {
+    const g = new THREE.CapsuleGeometry(0.5, 2.6, 4, 10);
+    g.rotateZ(Math.PI / 2);
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0x9a8a88, roughness: 0.8 }));
+    m.scale.set(1, 0.7, 0.9);
+    m.position.set(FOSA.carrona.x, alturaFosa(FOSA.carrona.x, FOSA.carrona.z) + 0.3, FOSA.carrona.z);
+    m.name = "fosa-carrona";
+    return m;
+  }
+
+  // ── La interfaz ──
+  private montarUi(): void {
+    const u = this.ui;
+    u.className = "fondo-hadal-ui";
+    u.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:5;font:13px system-ui,sans-serif;color:#cfe6f0";
+    this.hud.style.cssText = "position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 8px);text-shadow:0 1px 2px #000;line-height:1.35";
+    this.toast.style.cssText = "position:absolute;left:50%;top:22%;transform:translateX(-50%);max-width:80%;text-align:center;background:rgba(0,10,16,.7);padding:8px 12px;border-radius:10px;opacity:0;transition:opacity .4s";
+    this.guia.style.cssText = "position:absolute;left:8px;right:8px;top:12%;bottom:30%;overflow:auto;background:rgba(2,10,16,.92);border:1px solid #2a4654;border-radius:12px;padding:12px;pointer-events:auto;display:none;font-size:12.5px";
+    u.append(this.hud, this.toast, this.guia);
+    this.host.root.appendChild(u);
+  }
+
+  private say(t: string, s = 4): void {
+    this.toast.textContent = t;
+    this.toast.style.opacity = "1";
+    this.toastS = s;
+  }
+
+  private verGuia(): void {
+    const g = this.guia;
+    if (g.style.display === "block") {
+      g.style.display = "none";
+      return;
+    }
+    const L = LUZ_HADAL;
+    const fauna = ESPECIES_HADAL.map((e) => `<li><b>${e.nombre.replace(/^una? /, "")}</b> (${e.nivel}): ${e.dieta}. <i>${e.luz}</i></li>`).join("");
+    g.innerHTML = `<b>El fondo de la fosa de las Sandwich del Sur</b> (Factorian Deep, ${fmt(FOSA.profundidad.value)} m, ~${fmt(FOSA.presionBar)} bar, ${FOSA.aguaC.toLocaleString("es-ES")} °C; real)<br>
+<small>${FOSA.profundidad.source}</small>
+<p><b>La luz.</b> Sin sol: por debajo de ~${fmt(L.sinSol.value)} m no llega. Los focos del Limiting Factor (diez LED de 20 000 lm) hacen conos que el agua dispersa y apaga. El plancton se enciende al rozarlo; las chimeneas brillan rojo, débil; la lava del volcán, al rojo vivo al salir. Sin infrarrojo: el agua lo absorbe.</p>
+<p><b>La cadena.</b> Todo viene de arriba: la nieve marina y la carroña.</p><ul>${fauna}</ul>
+<p>Xenofióforos sobre el sedimento: protistas gigantes, no animales. El pez más hondo visto: ${fmt(RECORD_PEZ.value)} m (otra fosa).</p>
+<p><small>${L.chimeneas.source}<br>${L.lava.source}<br>${L.bioluminiscencia.source}<br>${L.infrarrojo.source}<br>${FOSA.source}</small></p>`;
+    g.style.display = "block";
+  }
+
+  // ── Cada fotograma ──
+  frame(dt: number): void {
+    this.t += dt;
+    const w = this.host.walker;
+    const look = w.look(dt);
+    this.yaw += look.yaw;
+    this.pitch = Math.max(-1.1, Math.min(0.9, this.pitch + look.pitch));
+    const mv = w.move();
+    const sub = this.sub.group;
+    const v = LIMITING_FACTOR.juego;
+    const fx = -Math.sin(this.yaw);
+    const fz = -Math.cos(this.yaw);
+    // Adelante (fx, fz) y a su derecha (−fz, fx).
+    sub.position.x += (fx * mv.forward - fz * mv.right) * v * dt;
+    sub.position.z += (fz * mv.forward + fx * mv.right) * v * dt;
+    sub.position.y += this.sube * v * 0.6 * dt;
+    const lim = { x: FOSA.fondoHalfX + 200, z: FOSA.fondoHalfZ + 200 };
+    sub.position.x = Math.max(-lim.x, Math.min(lim.x, sub.position.x));
+    sub.position.z = Math.max(-lim.z, Math.min(lim.z, sub.position.z));
+    sub.position.y = Math.max(alturaFosa(sub.position.x, sub.position.z) + 0.2, Math.min(220, sub.position.y));
+    sub.rotation.y = this.yaw;
+    const vel = sub.position.distanceTo(this.prev) / Math.max(dt, 1e-6);
+    this.prev.copy(sub.position);
+    // La cámara, detrás y encima.
+    const cam = this.host.camera;
+    const cp = Math.cos(this.pitch);
+    cam.position.set(sub.position.x - fx * ATRAS * cp - fz * LADO_CAM, sub.position.y + ARRIBA - Math.sin(this.pitch) * ATRAS, sub.position.z - fz * ATRAS * cp + fx * LADO_CAM);
+    cam.position.y = Math.max(cam.position.y, alturaFosa(cam.position.x, cam.position.z) + 0.5);
+    cam.lookAt(sub.position.x + fx * 24 * cp, sub.position.y + Math.sin(this.pitch) * 24, sub.position.z + fz * 24 * cp);
+    // El plancton se enciende cerca del submarino cuando se mueve, y se apaga en un segundo.
+    const pa = this.plancton.geometry.getAttribute("position") as THREE.BufferAttribute;
+    const ca = this.plancton.geometry.getAttribute("color") as THREE.BufferAttribute;
+    for (let i = 0; i < PLANCTON; i++) {
+      let x = pa.getX(i);
+      let y = pa.getY(i);
+      let z = pa.getZ(i);
+      const h = CUBO / 2;
+      if (x - sub.position.x > h) x -= CUBO;
+      else if (sub.position.x - x > h) x += CUBO;
+      if (z - sub.position.z > h) z -= CUBO;
+      else if (sub.position.z - z > h) z += CUBO;
+      if (y - sub.position.y > h) y -= CUBO;
+      else if (sub.position.y - y > h) y += CUBO;
+      pa.setXYZ(i, x, y, z);
+      const d = Math.hypot(x - sub.position.x, y - sub.position.y - 1.5, z - sub.position.z);
+      let b = this.brillo[i * 3 + 1]! * Math.exp(-dt * 1.6);
+      if (d < 5 && vel > 0.5) b = Math.max(b, 1 - d / 5);
+      else if ((i * 7919 + Math.floor(this.t * 3)) % 997 === 0) b = Math.max(b, 0.5);
+      this.brillo.set([0.15 * b, 0.75 * b, 1.0 * b], i * 3);
+    }
+    pa.needsUpdate = true;
+    ca.needsUpdate = true;
+    // La nieve marina cae ~1 m/min… aquí más deprisa para verla, alrededor de ella.
+    const na = this.nieve.geometry.getAttribute("position") as THREE.BufferAttribute;
+    for (let i = 0; i < NIEVE; i++) {
+      let x = na.getX(i);
+      let y = na.getY(i) - dt * 0.15;
+      let z = na.getZ(i);
+      if (x - sub.position.x > 40) x -= 80;
+      else if (sub.position.x - x > 40) x += 80;
+      if (z - sub.position.z > 40) z -= 80;
+      else if (sub.position.z - z > 40) z += 80;
+      if (y < sub.position.y - 20) y += 40;
+      else if (y > sub.position.y + 20) y -= 40;
+      na.setXYZ(i, x, y, z);
+    }
+    na.needsUpdate = true;
+    // La lava late; las chimeneas parpadean apenas.
+    const k = 0.75 + 0.25 * Math.sin(this.t * 1.7) * Math.sin(this.t * 0.6 + 1);
+    this.lavaLuz.intensity = 120 * k;
+    this.lava.forEach((m, i) => m.color.setHSL(0.02 + 0.04 * ((i * 0.37) % 1), 1, (0.34 + 0.16 * Math.sin(this.t * 2 + i)) * (1 - i / 70)));
+    this.chimLuz.forEach((l, i) => (l.intensity = 0.7 + 0.2 * Math.sin(this.t * 5 + i * 2)));
+    // La fauna.
+    this.vida.paso(dt, dt * DIA_POR_S, this.t);
+    this.pool.empezar(cam.position, 0);
+    for (const q of this.vida.nadadores()) {
+      const m = this.morf.get(q.especie)!;
+      const tq = Math.round(((q.tt % CICLO) / CICLO) * FPS * CICLO) / FPS;
+      let key = `${q.especie}|${q.gesto}|${tq}`;
+      if (!this.pool.tiene(key) && this.pool.nuevas >= NUEVAS) key = `${q.especie}|${q.gesto}|0`;
+      const y = q.y + alturaFosa(q.x, q.z);
+      this.pool.ponerPose(m, key, () => pose(m, q.gesto, tq), q.x, y, q.z, q.yaw, m.largo.valor * escalaHadal(q.especie) * q.talla);
+    }
+    this.pool.terminar();
+    // El HUD: la profundidad, la presión y la compuerta.
+    const prof = FOSA.profundidad.value - sub.position.y;
+    const dg = Math.hypot(sub.position.x - FOSA.compuerta.x, sub.position.z - FOSA.compuerta.z);
+    this.hud.innerHTML = `<b>Fosa de las Sandwich del Sur</b><br>${fmt(prof)} m · ${fmt(presionBar(prof))} bar · ${FOSA.aguaC.toLocaleString("es-ES")} °C<br>DSV Limiting Factor · compuerta a ${fmt(dg)} m`;
+    const cerca = dg < VOLVER_M && sub.position.y < 30;
+    if (cerca !== this.cerca) {
+      this.cerca = cerca;
+      RootMenu.interact(cerca ? { icon: "⤓", label: "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);
+    }
+    if (this.toastS > 0) {
+      this.toastS -= dt;
+      if (this.toastS <= 0) this.toast.style.opacity = "0";
+    }
+  }
+
+  dispose(): void {
+    RootMenu.interact(undefined);
+    GamePad.release(this);
+    this.ui.remove();
+    this.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      m.geometry?.dispose();
+      const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
+      for (const mat of mats) mat.dispose();
+    });
+  }
+
+  /** Para las pruebas en vivo: pone el submarino en (x, y, z) mirando `yaw`. */
+  poner(x: number, y: number, z: number, yaw = this.yaw, pitch = this.pitch): void {
+    this.sub.group.position.set(x, y, z);
+    this.prev.set(x, y, z);
+    this.yaw = yaw;
+    this.pitch = pitch;
+  }
+}

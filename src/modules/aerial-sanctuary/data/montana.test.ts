@@ -4,7 +4,7 @@ import { buildLayout, roomSize as sizeOf } from "./layout";
 import { buildTowers } from "@modules/sanctuary-one/data/layout";
 import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
 import { CENTRE_FREE_M, GATE_TUNNEL, LIP_M, RECINTO_VUELO, RING_TOP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, colossalTrees, MARCO, gateWallZ, hollowPlan, specialFloorPlan, sphereAt, sphereRing } from "./montana";
-import { ESFERAS_CON_PISOS, ESFERAS_PISO, SOL_PARA_PISOS, sueloEsfera } from "./pisos-esfera";
+import { ESFERAS_CON_PISOS, ESFERAS_PISO, sueloEsfera } from "./pisos-esfera";
 import { AGUJERO_NEGRO, dentroDe } from "./centro-galactico";
 import { caminoDeVuelo, choca, dentro } from "../domain/vuelo-esferas";
 import { BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, MOUNTAIN, PORTAL, gates } from "./bioma-island";
@@ -35,7 +35,7 @@ for (const k of [1, 1.5]) {
       // Its bubbles of air: one per floor's sphere out of the Sun (D95, T76: the ones in it breathe its air; the solar
       // system's, the scene's: agua-nave.test.ts).
       expect(lakes[0]!.air).toBe(L.hollow.aire);
-      expect(L.hollow.aire.length).toBe(L.hollow.esferas.filter((e) => e.def.terraza === undefined).length);
+      expect(L.hollow.aire.length).toBe(L.hollow.esferas.filter((e) => e.def.esfera === undefined).length);
       expect(lakes[0]!.ball).toMatchObject({ x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z });
       for (const i of L.islands) {
         if (i.id === "entrenamiento") continue;
@@ -195,8 +195,8 @@ for (const k of [1, 1.5]) {
         expect(b.puerta.out.x * (toMid.x / l) + b.puerta.out.z * (toMid.z / l), id).toBeGreaterThan(0.999);
         expect(Math.hypot(b.puerta.c.x - b.c.x, b.puerta.c.y - b.c.y, b.puerta.c.z - b.c.z), id).toBeCloseTo(b.r, 6);
         expect(b.puerta.c.y, id).toBeGreaterThan(e.suelo);
-        // D95 (T76): a floor in the Sun has no bubble of its own (no air of its own: the Sun's).
-        const enSol = e.def.terraza !== undefined;
+        // D95 (T76), D108: a floor in a sphere of the solar system has no bubble of its own (no air of its own: the sphere's).
+        const enSol = e.def.esfera !== undefined;
         expect(L.hollow.aire.some((a) => Math.hypot(a.x - b.c.x, a.y - b.c.y, a.z - b.c.z) < 1e-6), id).toBe(!enSol);
         // Walking from the landing towards the middle she leaves the glass floor; walking the other way, to the back, she
         // walks off its edge into the water (D59, D60: the bubble's skin stops nothing), just under the skin; in the Sun
@@ -207,9 +207,9 @@ for (const k of [1, 1.5]) {
         const back = { x: b.c.x - b.puerta.out.x * (Math.hypot(land.x - b.c.x, land.z - b.c.z) - 2), z: b.c.z - b.puerta.out.z * (Math.hypot(land.x - b.c.x, land.z - b.c.z) - 2) };
         let v = placeAt(L.world, back.x, e.suelo + 0.1, back.z);
         if (v && enSol) {
-          for (let i = 0; i < 60; i++) v = step(L.world, v, { dx: -b.puerta.out.x * 0.5, dz: -b.puerta.out.z * 0.5 });
-          expect(v.motion, `${id} terraza`).toBe("gravedad");
-          expect(v.y, `${id} terraza`).toBeCloseTo(e.suelo, 6);
+          // D126 (T98): in a sphere, on its own glass (no terraces): off its edge she leaves it (down into the sphere's air).
+          for (let i = 0; i < 60 && v.motion === "gravedad" && Math.abs(v.y - e.suelo) < 0.05; i++) v = step(L.world, v, { dx: -b.puerta.out.x * 0.5, dz: -b.puerta.out.z * 0.5 });
+          expect(v.motion !== "gravedad" || Math.abs(v.y - e.suelo) > 0.05, `${id} borde: ${v.motion} ${v.y}`).toBe(true);
         } else if (v) {
           for (let i = 0; i < 60 && v.motion === "gravedad"; i++) v = step(L.world, v, { dx: -b.puerta.out.x * 0.5, dz: -b.puerta.out.z * 0.5 });
           expect(v.motion, `${id} borde`).toBe("agua");
@@ -217,9 +217,9 @@ for (const k of [1, 1.5]) {
           expect(v.y, `${id} borde`).toBeGreaterThan(e.suelo - 4);
         }
       }
-      // D108 (T83): every floor in a sphere of the solar system that stands still (the Sun or a giant), on one of its
-      // terraces, behind its statues (its mural stands forward, to the south), its plate and its glass round it inside
-      // the sphere, its things too, none on another on the same terrace and ~20 m of air over each up to the next terrace.
+      // D108 (T83), D126 (T98): every floor in a sphere of the solar system (the Sun or a giant), at its level, one over
+      // another: its plate and its glass round it inside the sphere, its things too, none on another on the same level and
+      // 4 m of air from its things to the floor over it.
       const placa = (id: string) => {
         const fs = L.world.floors.filter((f) => (f.area === id || f.area.startsWith(`${id}:`) || (id === SPECIAL_FLOOR.id && f.area.startsWith("entrenamiento:") && Math.abs(f.y - SPECIAL_FLOOR.y) < 0.05)) && !f.id.includes(":cubierta-"));
         return { x0: Math.min(...fs.map((f) => f.x0)), x1: Math.max(...fs.map((f) => f.x1)), z0: Math.min(...fs.map((f) => f.z0)), z1: Math.max(...fs.map((f) => f.z1)) };
@@ -229,10 +229,9 @@ for (const k of [1, 1.5]) {
         const id = e.def.id;
         const S = ESFERAS_CON_PISOS[e.def.esfera as keyof typeof ESFERAS_CON_PISOS];
         expect(S, id).toBeDefined();
-        const k = e.def.terraza!;
         const c = { x: HOLLOW.x + S.c.x, y: S.c.y, z: HOLLOW.z + S.c.z };
         expect(dentroDe(e.def.esfera!, c, 0), id).toBe(true);
-        expect(e.suelo, id).toBeCloseTo(c.y + S.terrazas[k]!, 6);
+        expect(e.suelo, id).toBeCloseTo(c.y + e.def.nivel!, 6);
         const p = placa(id);
         const ronda = (y: number) => Math.sqrt(Math.max(0, S.radio ** 2 - (y - c.y) ** 2));
         // Its plate and its things (16,4 m at most: the crown's castles) inside the sphere; its glass round it too.
@@ -241,17 +240,20 @@ for (const k of [1, 1.5]) {
           expect(Math.hypot(x - c.x, z - c.z), `${id} alto`).toBeLessThan(ronda(e.suelo + 18) - 2);
         }
         for (const f of L.world.floors.filter((q) => q.id.startsWith(`${id}:cubierta-`))) for (const [x, z] of esquinas(f)) expect(Math.hypot(x - c.x, z - c.z), `${f.id}`).toBeLessThan(ronda(e.suelo) + 2);
-        // Behind the statues' plane (the sphere's face to the south, the hall's −z), by 8 m.
-        expect(p.z0, id).toBeGreaterThan(c.z - S.plano + 8 - 1e-6);
-        // The air over it: nothing of its own over 18 m, and the next terrace up at least 20 m over it.
+        // The air over it: nothing of its own over 18 m, and the next floor up in its sphere 4 m over its things.
         const alto = Math.max(...L.world.solids.filter((q) => q.x1 > p.x0 && q.x0 < p.x1 && q.z1 > p.z0 && q.z0 < p.z1 && q.y0 > e.suelo - 1 && q.y0 < e.suelo + 18).map((q) => q.y1), e.suelo);
         expect(alto - e.suelo, id).toBeLessThan(18);
-        if (k > 0) expect(c.y + S.terrazas[k - 1]!, id).toBeGreaterThan(alto + 4);
-        // None on another on the same terrace (8 m between their plates).
         for (const o of plan.esferas)
-          if (o !== e && o.def.esfera === e.def.esfera && o.def.terraza === k) {
-            const q = placa(o.def.id);
-            expect(Math.max(q.x0 - p.x1, p.x0 - q.x1, q.z0 - p.z1, p.z0 - q.z1), `${id} / ${o.def.id}`).toBeGreaterThan(8 - 1e-6);
+          if (o !== e && o.def.esfera === e.def.esfera) {
+            if (o.suelo > e.suelo + 0.05) {
+              const q = placa(o.def.id);
+              const encima = q.x1 > p.x0 && q.x0 < p.x1 && q.z1 > p.z0 && q.z0 < p.z1;
+              if (encima) expect(o.suelo, `${id} / ${o.def.id}`).toBeGreaterThan(alto + 4);
+            } else if (Math.abs(o.suelo - e.suelo) < 0.05) {
+              // None on another on the same level (8 m between their plates).
+              const q = placa(o.def.id);
+              expect(Math.max(q.x0 - p.x1, p.x0 - q.x1, q.z0 - p.z1, p.z0 - q.z1), `${id} / ${o.def.id}`).toBeGreaterThan(8 - 1e-6);
+            }
           }
         expect(Math.hypot(c.x - AGUJERO_NEGRO.centro.x, c.y - AGUJERO_NEGRO.centro.y, c.z - AGUJERO_NEGRO.centro.z) - S.radio, id).toBeGreaterThan(AGUJERO_NEGRO.alcance);
       }
@@ -268,38 +270,15 @@ for (const k of [1, 1.5]) {
       expect(plan.s1.carpets.length).toBe(0);
     });
 
-    it("D95 (T76): las terrazas del Sol se pisan de lado a lado (delante de las estatuas y detrás, entre los pisos)", () => {
-      const C = SOL_PARA_PISOS;
-      // The solar system's bubbles of air, as the scene puts them (data/agua-nave.ts): she is in the Sun's air.
-      const fijas = L.hollow.aire.length;
-      moverAire(L.hollow.aire, fijas, 0);
-      try {
-      SOL_PARA_PISOS.terrazas.forEach((y, k) => {
-        const R = Math.sqrt(C.radio ** 2 - y ** 2);
-        for (let a = 0; a < 2 * Math.PI; a += Math.PI / 8)
-          for (const f of [0.2, 0.5, 0.85]) {
-            const x = HOLLOW.x + Math.cos(a) * R * f;
-            const z = HOLLOW.z + Math.sin(a) * R * f;
-            // Dropped 3 m over it (in the Sun's air), she lands on the glass: on the terrace or on a floor standing on it.
-            const w = dropTo(L.world, x, y + 3, z);
-            expect(w?.motion, `${k} ${a.toFixed(2)} ${f}`).toBe("gravedad");
-            expect(w!.y, `${k} ${a.toFixed(2)} ${f}`).toBeGreaterThanOrEqual(y - 1e-6);
-            expect(w!.y, `${k} ${a.toFixed(2)} ${f}`).toBeLessThan(y + 3);
-          }
-        // Walking across it from the statues (south) to the back, she keeps on its glass.
-        // Walking across it before the statues (to the south: the hall's −z), from one side of the Sun to the other.
-        let v = placeAt(L.world, HOLLOW.x + 0.6 * R, y + 0.1, HOLLOW.z - 0.5 * R)!;
-        expect(v.motion, `${k}`).toBe("gravedad");
-        for (let i = 0; i < (2.4 * R) / 1; i++) v = step(L.world, v, { dx: -0.5, dz: 0 });
-        expect(v.x, `${k} andando`).toBeLessThan(HOLLOW.x - 0.5 * R);
-        expect(v.motion, `${k} andando`).toBe("gravedad");
-        expect(v.y, `${k} andando`).toBeGreaterThanOrEqual(y - 1e-6);
-      });
-      } finally {
-        L.hollow.aire.length = fijas;
+    it("D126 (T98): sin estatuas ni terrazas: en las esferas, solo los pisos con su cristal", () => {
+      expect(L.world.floors.some((f) => f.id.includes(":terraza-") || f.area.includes(":terraza-"))).toBe(false);
+      expect(L.areas.some((a) => a.id.includes(":terraza-"))).toBe(false);
+      // Every glass of a floor in a sphere is flown through (Floor.pasable), and walked on.
+      for (const e of plan.esferas) {
+        const deck = L.world.floors.filter((f) => f.id.startsWith(`${e.def.id}:cubierta-`));
+        expect(deck.length, e.def.id).toBeGreaterThan(5);
+        expect(deck.every((f) => f.pasable), e.def.id).toBe(true);
       }
-      // Its strips are not drawn as boxes (the statues' glass is: adapters/three/s3-estatuas.ts).
-      expect(L.world.floors.filter((f) => f.id.startsWith("sol:terraza-")).every((f) => f.id.includes(":cubierta-"))).toBe(true);
     });
 
     it("los servicios del campus se hacen en los pisos del santuario 1 que los hacen: su máquina junto a su mueble", () => {
@@ -315,8 +294,8 @@ for (const k of [1, 1.5]) {
 
     it("el centro de la nave es del Sol (D78, D79): en su radio, solo los pisos que están dentro de él; ningún tronco ni estación", () => {
       // No deck since D34 (T43); no bee since D64 (T65): the floors in the Sun (T68) are the only floors there.
-      const enSol = new Set(plan.esferas.filter((e) => e.def.terraza !== undefined).map((e) => e.def.id));
-      const pupa = (area: string) => area === "entrenamiento:pupa" || area.startsWith("sol:terraza-") || enSol.has(area) || [...enSol].some((id) => area.startsWith(`${id}:`));
+      const enSol = new Set(plan.esferas.filter((e) => e.def.esfera !== undefined).map((e) => e.def.id));
+      const pupa = (area: string) => area === "entrenamiento:pupa" || enSol.has(area) || [...enSol].some((id) => area.startsWith(`${id}:`));
       const near = (r: { x0: number; x1: number; z0: number; z1: number }) => Math.hypot(Math.max(r.x0 - HOLLOW.x, 0, HOLLOW.x - r.x1), Math.max(r.z0 - HOLLOW.z, 0, HOLLOW.z - r.z1)) < CENTRE_FREE_M;
       const inside = (y0: number, y1: number) => y1 > HOLLOW.lakeTop - 1 && y0 < HOLLOW_INSIDE.apexY;
       const huge = (r: { x0: number; x1: number }) => r.x1 - r.x0 > 2 * NAVE.half;
@@ -326,7 +305,8 @@ for (const k of [1, 1.5]) {
       const bubbles = plan.esferas.filter((e) => enSol.has(e.def.id)).map((e) => e.burbuja);
       const inBubble = (q: { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number }) => bubbles.some((b) => Math.hypot((q.x0 + q.x1) / 2 - b.c.x, (q.y0 + q.y1) / 2 - b.c.y, (q.z0 + q.z1) / 2 - b.c.z) < b.r);
       expect(L.world.solids.filter((q) => inside(q.y0, q.y1) && near(q) && !isCell(q) && !huge(q) && !inBubble(q)).map((q) => JSON.stringify(q))).toEqual([]);
-      for (const st of plan.entradas) if (!enSol.has(st.area)) expect(Math.hypot(st.x - HOLLOW.x, st.z - HOLLOW.z), st.id).toBeGreaterThan(CENTRE_FREE_M);
+      // D124 (T96): the upper gate's lock is at the sphere's top, on the axis but ~1 km over the Sun: it does not count.
+      for (const st of plan.entradas) if (!enSol.has(st.area) && st.area !== "autosustento:esclusa") expect(Math.hypot(st.x - HOLLOW.x, st.z - HOLLOW.z), st.id).toBeGreaterThan(CENTRE_FREE_M);
     });
 
     it("sin alfombras (D42): de cada sitio de vuelo (rellanos de las esferas y de sus anillos, bordes de los túneles) se vuela a cualquier otro", () => {

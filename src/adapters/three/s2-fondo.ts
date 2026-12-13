@@ -1,8 +1,7 @@
 import * as THREE from "three";
 import { ENTRADA_S2 } from "@modules/aerial-sanctuary/data/fondo-marino";
-import { ESCLUSA_S2, bocaDelPozo, compuertasAbiertas, enElPozo, largoPozo, plantaEnMundo, type EsferaNave } from "@modules/aerial-sanctuary/data/planta-s2";
-import { model } from "@modules/sanctuary-one/data/catalog";
-import { modelMesh } from "./s1-models";
+import { ESCLUSA_S2, FUERA_DE_LA_ESCLUSA, bocaDelPozo, compuertasAbiertas, enElPozo, plantaEnMundo, type EsferaNave } from "@modules/aerial-sanctuary/data/planta-s2";
+import { limitingFactor } from "./limiting-factor";
 import { eclssRackModel, mountOnWall, type EclssRackModel } from "./eclss-racks";
 
 /**
@@ -12,7 +11,7 @@ import { eclssRackModel, mountOnWall, type EclssRackModel } from "./eclss-racks"
  *   (sanctuary 1's crops, spirulina and compost there are drawn by sanctuary 1's scene, as its floors' things);
  * - where the excavation shows: round the mouth of the entrance's shaft the painted sky (the Milky Way, Berón's) is cut
  *   and the bare rock it lines is seen, dark basalt; the shaft's concrete collar, its ring of lamps and the water lock's
- *   inner gate closing its mouth (the submarine waits under it: sanctuary 1's model, data/planta-s2.ts). The rest of the sphere keeps its sky: the painting on the
+ *   inner gate closing its mouth (D124: the upper gate, at the sphere's top; the submarine, the DSV Limiting Factor, waits under it). The rest of the sphere keeps its sky: the painting on the
  *   excavated rock (ficción), so the black hole, the solar system and the Milky Way stay in the ship.
  */
 export interface FondoS2 {
@@ -87,8 +86,9 @@ export function buildFondoS2(E: EsferaNave): FondoS2 {
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
   // The shaft's lining: concrete, up through the rock to the sea floor's lock-house (60 m), open at the mouth.
   const R = ENTRADA_S2.pozoR;
-  // D103 (T80): all the way up to the sea floor's lock-house (before, 64 m: it stopped half-way in the rock).
-  const largo = largoPozo(E) + ROCA + 3;
+  // D124 (T96): no tunnel: just the lock's chamber, up to past its outer gate (before, T80: up the 60 m of rock to the
+  // lock-house on the sea floor). Past the outer gate, the trench's scene (src/fondo-hadal.ts).
+  const largo = FUERA_DE_LA_ESCLUSA + ROCA + 4;
   const pozo = new THREE.Mesh(new THREE.CylinderGeometry(R + ENTRADA_S2.revestimiento, R + ENTRADA_S2.revestimiento, largo, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x6f6c66, roughness: 0.95, side: THREE.DoubleSide, fog: false }));
   pozo.quaternion.copy(q);
   pozo.position.copy(up(largo / 2 - ROCA - 3));
@@ -170,39 +170,15 @@ export function buildFondoS2(E: EsferaNave): FondoS2 {
   peldanos.count = np;
   peldanos.name = "s2-pozo-escala";
   root.add(peldanos);
-  // The lock-house on the sea floor, over the shaft: a concrete room round the moon pool (its water, open to the shaft).
-  const top = enElPozo(E, largoPozo(E));
-  const casa = new THREE.Group();
-  casa.name = "s2-casa-esclusa";
-  const H = ESCLUSA_S2.casaHalf;
-  const A = ESCLUSA_S2.casaAlto;
-  const hormigon = new THREE.MeshStandardMaterial({ color: 0x8d8a83, roughness: 0.95, side: THREE.BackSide, fog: false });
-  const sala = new THREE.Mesh(new THREE.BoxGeometry(2 * H, A, 2 * H), hormigon);
-  sala.position.y = A / 2;
-  casa.add(sala);
-  const cubierta = new THREE.MeshStandardMaterial({ color: 0x6c7078, metalness: 0.4, roughness: 0.7, fog: false });
-  const ancho = H - R - 1;
-  for (const [x, z, w, d] of [[0, R + 1 + ancho / 2, 2 * H, ancho], [0, -R - 1 - ancho / 2, 2 * H, ancho], [R + 1 + ancho / 2, 0, ancho, 2 * (R + 1)], [-R - 1 - ancho / 2, 0, ancho, 2 * (R + 1)]] as const) {
-    const t = new THREE.Mesh(new THREE.BoxGeometry(w, 0.4, d), cubierta);
-    t.position.set(x, 0.2, z);
-    casa.add(t);
-  }
-  const agua = new THREE.Mesh(new THREE.PlaneGeometry(2 * (R + 1), 2 * (R + 1)), new THREE.MeshStandardMaterial({ color: 0x0f3a4a, transparent: true, opacity: 0.6, roughness: 0.2, fog: false, side: THREE.DoubleSide }));
-  agua.rotation.x = -Math.PI / 2;
-  agua.position.y = -0.3;
-  casa.add(agua);
-  for (const x of [-H + 1, H - 1]) {
-    const l = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 2 * H - 2), lampMat);
-    l.position.set(x, A - 0.3, 0);
-    casa.add(l);
-  }
-  const luzCasa = new THREE.PointLight(0xfff1c8, 2, 60, 1.2);
-  luzCasa.position.y = A - 1;
-  casa.add(luzCasa);
-  casa.position.set(top.x, top.y, top.z);
-  root.add(casa);
-  // The submarine (sanctuary 1's Triton 3300/3), its own mesh so that it goes up and down the shaft.
-  const sub = modelMesh(model(ENTRADA_S2.submarino));
+  // Over the outer gate, the trench's black water (D124: the scene changes there).
+  const negro = new THREE.Mesh(new THREE.CircleGeometry(R + 0.2, 32), new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide, fog: false }));
+  negro.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));
+  negro.position.copy(up(largo - ROCA - 3.5));
+  negro.name = "s2-esclusa-mar";
+  root.add(negro);
+  // D123 (T96): the submarine that goes that deep, the DSV Limiting Factor (adapters/three/limiting-factor.ts; before, sanctuary
+  // 1's Triton 3300/3, only to 1 000 m), its own mesh so that it goes in and out of the lock.
+  const sub = limitingFactor(false).group;
   sub.name = "s2-submarino";
   const yawSub = Math.atan2(-dir.x, -dir.z);
   sub.rotation.y = yawSub;
@@ -228,9 +204,9 @@ export function buildFondoS2(E: EsferaNave): FondoS2 {
       quiereI = c.interior ? 1 : 0;
       quiereE = c.exterior ? 1 : 0;
       const p = ponerSub(k);
-      // Her seat, in the dome (the model's dome at (0, 2,1, −0,6), its front towards −z).
-      const f = new THREE.Vector3(0, 0, -0.6).applyAxisAngle(new THREE.Vector3(0, 1, 0), yawSub);
-      return { x: p.x + f.x, y: p.y - 1.2 + 1.45, z: p.z + f.z, yaw: yawSub };
+      // Her seat, in its titanium sphere (low and to the front, its front towards −z).
+      const f = new THREE.Vector3(0, 0, -0.35).applyAxisAngle(new THREE.Vector3(0, 1, 0), yawSub);
+      return { x: p.x + f.x, y: p.y - 1.2 + 0.85, z: p.z + f.z, yaw: yawSub };
     },
   };
 }

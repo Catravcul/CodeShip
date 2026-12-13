@@ -24,11 +24,16 @@ const CS = "Cold Sanctuary";
 export const FUENTES_S2 = {
   marCs: `${CS}, docs/areas/sitio-nuclear.md §9 y §20 (SeaRule.MarineDepth = 500 m: la plataforma del mar de Ross, de más de 500 m de media) y docs/sistemas/world-topology-and-planes.md §3.1 (el santuario marino, bajo el agua: burbuja, cúpula, moon pool)`,
   rossSea: "https://en.wikipedia.org/wiki/Ross_Sea (plataforma continental de unos 500 m de hondo)",
+  /** D123 (T96): the trench the ship is under now. */
+  factorian: "Five Deeps Expedition, nota de prensa del 4-02-2019 (https://fivedeeps.com/wp-content/uploads/2019/02/FDE-SST-Press-Release-Final.pdf: Vescovo baja a 7 433,6 m en el DSV Limiting Factor, la primera vez que alguien llega al fondo del océano Austral, «a subzero hadal zone»); Bongiovanni, Stewart y Jamieson 2021, Geoscience Data Journal 9: 108–123 (Factorian Deep, 7 434 ± 13 m, 60°28,46′S 25°32,32′W; Meteor Deep, 8 266 m, el más hondo de la fosa, queda al norte de 60°S, en el Atlántico); https://en.wikipedia.org/wiki/South_Sandwich_Trench",
+  fondoFrio: "Guinness World Records, «Most cold-tolerant hadal fish» (peces caracol a −0,05 °C y 6 640 m en la fosa de las Sandwich del Sur, Five Deeps 2019; Jamieson et al. 2021, Deep-Sea Research II 194: 104987)",
   forsmark: `https://en.wikipedia.org/wiki/Forsmark_Nuclear_Power_Plant (SFR: almacén excavado a 60 m bajo el fondo del Báltico, en servicio desde 1988); ${CS}, sitio-nuclear.md §4`,
   halden: `https://en.wikipedia.org/wiki/Halden_Reactor (25 MW térmicos en una caverna con 100 m de roca encima, 1958–2018); ${CS}, sitio-nuclear.md §4 y §25`,
   gjovik: "https://en.wikipedia.org/wiki/Gj%C3%B8vik_Olympic_Cavern_Hall (la mayor caverna excavada para el público: 91 × 61 × 25 m)",
   aquarius: "https://en.wikipedia.org/wiki/Aquarius_Reef_Base (hábitat a 19 m con su moon pool: el agua no entra porque el aire de dentro está a la presión del mar)",
   triton: `https://en.wikipedia.org/wiki/Triton_Submarines (Triton 3300/3: tres plazas, hasta 1000 m); ${CS}, el submarino de obra (Submarine.cs)`,
+  /** D123 (T96): the one that does go that deep. */
+  limitingFactor: "https://en.wikipedia.org/wiki/DSV_Limiting_Factor (Triton 36000/2 de Triton Submarines: piloto y un observador en una esfera de titanio de 1,5 m por dentro y 90 mm de grosor; 4,6 × 1,9 × 3,7 m, 11,7 t; certificado a 11 000 m, probado a 1 400 bar; diez focos LED de 20 000 lm; 2–3 nudos de lado, 1–2 de subida; bajó a la Factorian Deep el 4-02-2019)",
   refugio: `${CS}, docs/areas/sitio-nuclear.md §12, §16 y §26 (refugio para 12 un mes: electrólisis, ósmosis, espirulina, hojas; fase 2: invernadero de 276 m², 23 m² por persona como Lunar Palace 1)`,
   electrolisis: `${CS}, sitio-nuclear.md §16 (electrólisis: 7,7 kWh por kg de O₂, lo que hacen los submarinos; sacar aire de las burbujas del agua costaría 20 veces más); https://en.wikipedia.org/wiki/ISS_ECLSS (OGA)`,
   osmosis: `${CS}, sitio-nuclear.md §16 (ósmosis inversa: ~3 kWh/m³); https://en.wikipedia.org/wiki/Reverse_osmosis_plant`,
@@ -41,14 +46,22 @@ export const FUENTES_S2 = {
   construccion: `${CS}, docs/areas/construccion-sostenible.md («el santuario es autosustentable: lo que se construye sale de plantas cultivadas aquí y, cuando es de animales, sin hacerles daño»)`,
 } as const;
 
-/** Where the ship is (D65): the sea over it, the rock between the sea floor and its top, m. */
+/**
+ * Where the ship is (D65; D123, T96): the sea over it, the rock between the sea floor and its top, m. D123 (Berón
+ * 2026-12-12: «el fondo más profundo… que encaje en el territorio frío»): under the deepest floor of the Southern Ocean,
+ * the FACTORIAN DEEP of the South Sandwich Trench (7 434 m), instead of Cold Sanctuary's 500 m of the Ross Sea. The plan
+ * said 8 265 m: that is the Meteor Deep, the trench's deepest point, but it lies north of 60°S (the Atlantic); the
+ * Southern Ocean's own deepest, where Vescovo went down in 2019, is the Factorian Deep (nuestro: el dato real manda).
+ */
 export const FONDO_MARINO = {
-  /** The sea's depth over the ship: Cold Sanctuary's Santuario Marino (the Ross Sea's shelf), m. */
-  marM: { value: 500, reality: "real" as Reality, source: `${FUENTES_S2.marCs}; ${FUENTES_S2.rossSea}` },
+  /** The sea's depth over the ship: the Factorian Deep (D123), m. */
+  marM: { value: 7434, reality: "real" as Reality, source: FUENTES_S2.factorian },
+  /** Where the sea floor was before D123 (T65–T80): Cold Sanctuary's Santuario Marino, m. */
+  marCsM: { value: 500, reality: "real" as Reality, source: `${FUENTES_S2.marCs}; ${FUENTES_S2.rossSea}` },
   /** Rock left over the sphere's top: like Forsmark's SFR under the Baltic and CS's caverns (§4), m. */
   rocaEncimaM: { value: 60, reality: "real" as Reality, source: FUENTES_S2.forsmark },
-  /** The sea floor's water: −1,8 °C (CS §20, the Ross Sea's sonda). */
-  aguaFondoC: -1.8,
+  /** The trench's water at the floor: just under 0 °C, the only hadal zone under zero (D123; before, the Ross Sea's −1,8 °C). */
+  aguaFondoC: -0.05,
   /**
    * The excavation: a sphere of rock of NAVE.r dug out from the sea floor down. FICCIÓN: the biggest cavern dug for
    * people is 61 m across (Gjøvik); this one is 2 km.
@@ -68,7 +81,12 @@ export function cotasS2(): { readonly fondo: number; readonly cima: number; read
   const centro = cima - INNER_HALF;
   const base = centro - INNER_HALF;
   // Sea water: ~1 bar every 10 m, plus the air's.
-  return { fondo, cima, centro, base, presionCimaBar: 1 + -cima / 10 };
+  return { fondo, cima, centro, base, presionCimaBar: presionBar(-cima) };
+}
+
+/** The sea's pressure `m` metres down, bar: ~1 bar every 10 m of sea water plus the air's (D123: ~745 bar at the Factorian Deep). */
+export function presionBar(m: number): number {
+  return 1 + m / 10;
 }
 
 /**
@@ -79,13 +97,15 @@ export function cotasS2(): { readonly fondo: number; readonly cima: number; read
  * towards `azDeg` (the south, the old gates' side). Ours, from those precedents.
  */
 export const ENTRADA_S2 = {
-  polarDeg: 24,
+  /** D124 (T96): at the sphere's upper point, where Sagittarius A* was painted (T65–T80: 24° from it, to the south). */
+  polarDeg: 0,
   azDeg: -90,
   /** The shaft's radius (the submarine, 4,6 m long, passes upright with room) and its lining, m. */
   pozoR: 9,
   revestimiento: 1.2,
   /** Bare rock round its mouth inside the sphere (the lining of the painted sky is cut there), m. */
   rocaR: 70,
+  /** Sanctuary 1's submarine model in the lock (drawn in the ship as the DSV Limiting Factor: adapters/three/limiting-factor.ts). */
   submarino: "sub-obra",
   /**
    * The lock's inner gate closes the shaft's mouth, flush with the rock (the sphere's wall: 4 m of the painting's lining
@@ -93,7 +113,7 @@ export const ENTRADA_S2 = {
    */
   submarinoDentro: 16,
   reality: "ficcion" as Reality,
-  source: `nuestro (D65), con ${FUENTES_S2.aquarius}; ${FUENTES_S2.forsmark}; ${FUENTES_S2.triton}`,
+  source: `nuestro (D65, D124), con ${FUENTES_S2.aquarius}; ${FUENTES_S2.forsmark}; ${FUENTES_S2.limitingFactor}`,
 } as const;
 
 /** The rates the balance uses, each from its source (domain/autosustento-s2.ts). */
@@ -145,17 +165,17 @@ export const AUTOSUSTENTO_S2: readonly InstalacionS2[] = [
   { id: "s2-oga", sistema: "aire", nombre: "Generador de oxígeno (OGA y Sabatier)", que: `Electrólisis del agua de la nave: ${r1(B.o2.electrolisis)} kg de O₂ al día (lo que no dan las plantas), ${r0(B.electrolisisKwh)} kWh y ${r1(B.electrolisisAgua)} kg de agua; el Sabatier recupera agua del CO₂ con su hidrógeno`, donde: "planta", reality: "real", source: FUENTES_S2.electrolisis, reto: "s2-oxigeno" },
   { id: "s2-cdra", sistema: "co2", nombre: "Bastidor de aire (CDRA y TCCS)", que: `Quita de las burbujas el CO₂ que las plantas no toman (${r1(B.co2.depurador)} de ${r1(B.co2.exhala)} kg al día) y los contaminantes traza`, donde: "planta", reality: "real", source: `${FUENTES_S2.bvad}; https://en.wikipedia.org/wiki/ISS_ECLSS`, reto: "s2-aire" },
   { id: "s2-wrs", sistema: "agua", nombre: "Recuperación de agua (UPA, WPA y BPA)", que: `Orina, condensado y agua de aseo vuelven a ser agua potable: el 98 % de los ${r0(RESIDENTES_S2.value * TASAS_S2.aguaPorPersona)} kg del día`, donde: "planta", reality: "real", source: FUENTES_S2.agua98, reto: "s2-agua" },
-  { id: "s2-osmosis", sistema: "agua", nombre: "Ósmosis inversa del agua de mar", que: `En la casa de la esclusa: repone con agua de mar desalada lo que se pierde (${r1(B.aguaPerdida)} kg al día, ${r1(B.osmosisKwh)} kWh) y el agua de la nave que sale con cada paso de la esclusa; a 500 m el mar empuja más que lo que pide la membrana`, donde: "entrada", reality: "real", source: FUENTES_S2.osmosis },
+  { id: "s2-osmosis", sistema: "agua", nombre: "Ósmosis inversa del agua de mar", que: `En la esclusa: repone con agua de mar desalada lo que se pierde (${r1(B.aguaPerdida)} kg al día, ${r1(B.osmosisKwh)} kWh) y el agua de la nave que sale con cada paso de la esclusa; a ${FONDO_MARINO.marM.value.toLocaleString("es-ES")} m el mar empuja ~${r0(presionBar(FONDO_MARINO.marM.value))} bar, diez veces lo que aguanta una membrana (~70–80 bar): una válvula reductora baja la presión antes de ella y una turbina recupera esa energía`, donde: "entrada", reality: "real", source: `${FUENTES_S2.osmosis}; https://en.wikipedia.org/wiki/Reverse_osmosis (las membranas de agua de mar trabajan a 55–80 bar; la recuperación de energía con intercambiadores de presión)` },
   { id: "s2-itcs", sistema: "energia", nombre: "Control térmico (lazos de agua y termosifón)", que: "Lleva el calor de las máquinas y de los LED a un intercambiador en el fondo del mar: el agua caliente sube sola por el termosifón, sin bomba (CS §4)", donde: "planta", reality: "real", source: `${CS}, sitio-nuclear.md §4 (bucle de termosifón al intercambiador del lecho); https://en.wikipedia.org/wiki/ISS_ECLSS`, reto: "s2-termico" },
   { id: "s2-reactor", sistema: "energia", nombre: "Microrreactor en su caverna", que: "La corriente de todo: un microrreactor de ~5 MWe en una caverna con 60 m de roca, junto a la de sus residuos; en las cavernas no se anda (CS §4, §25)", donde: "roca", reality: "en-desarrollo", source: FUENTES_S2.halden },
   { id: "s2-geotermia", sistema: "energia", nombre: "Pozos geotérmicos desde el fondo de la esfera", que: `La roca se calienta ~30 °C por km: en la base de la esfera (${r0(-cotasS2().base)} m bajo el mar, ${r1((-cotasS2().base - FONDO_MARINO.marM.value) / 1000)} km bajo el fondo) está a ~${r0(geotermiaC(-cotasS2().base - FONDO_MARINO.marM.value))} °C; pozos 1,5 km más hondos llegan a ~${r0(geotermiaC(-cotasS2().base - FONDO_MARINO.marM.value + 1500))} °C, de sobra para un ciclo orgánico de Rankine como el de Chena (74 °C)`, donde: "roca", reality: "real", source: FUENTES_S2.geotermia },
   { id: "s2-huerto", sistema: "comida", nombre: "Huerto vertical con LED", que: `${B.racks} estantes de cuatro pisos: ${r0(B.areaCultivo)} m² de cultivo, 23 m² por persona (Lunar Palace 1, CS §16 y §26); dan ${r1(B.o2.cultivos)} kg de O₂ al día y toman su CO₂`, donde: "planta", reality: "real", source: `${FUENTES_S2.refugio}; ${FUENTES_S2.bpc}`, reto: "s2-huerto" },
   { id: "s2-fotobio", sistema: "comida", nombre: "Fotobiorreactores de espirulina", que: `Cuatro arpas de tubos de vidrio (48 m²): proteína de suplemento y ${r1(B.o2.espirulina)} kg de O₂ al día`, donde: "planta", reality: "real", source: FUENTES_S2.melissa, reto: "s2-fotobio" },
   { id: "s2-compost", sistema: "residuos", nombre: "Compostadores y bucle de residuos", que: "La paja, las raíces y los restos vuelven a CO₂ y abono para el huerto (el bucle de Lunar Palace degrada el 67 % y devuelve casi todo el nitrógeno)", donde: "planta", reality: "en-desarrollo", source: FUENTES_S2.lunarPalace },
-  { id: "s2-esclusa", sistema: "acceso", nombre: "Moon pool, pozo y esclusa de agua", que: `El submarino (Triton 3300/3, hasta 1000 m) sale a la superficie en el moon pool de la casa de la esclusa, en el fondo a ${FONDO_MARINO.marM.value} m; baja por el pozo de ${FONDO_MARINO.rocaEncimaM.value} m de roca y entra en la nave por la esclusa de agua (se cambia el agua de mar, a −1,8 °C, por la de la nave)`, donde: "entrada", reality: "ficcion", source: ENTRADA_S2.source, reto: "s2-inmersion" },
+  { id: "s2-esclusa", sistema: "acceso", nombre: "Moon pool, pozo y esclusa de agua", que: `La compuerta de arriba (D124), en la punta de la esfera: el submarino (el DSV Limiting Factor, Triton 36000/2, certificado a 11 000 m) entra en la esclusa, se cambia el agua de la nave por la del mar (${FONDO_MARINO.aguaFondoC.toLocaleString("es-ES")} °C, ~${r0(presionBar(FONDO_MARINO.marM.value))} bar) y la compuerta exterior se abre al fondo de la fosa de las Sandwich del Sur, a ${FONDO_MARINO.marM.value.toLocaleString("es-ES")} m, sin túnel (otra escena)`, donde: "entrada", reality: "ficcion", source: ENTRADA_S2.source, reto: "s2-inmersion" },
 ];
 
-/** The rock's temperature `kmBajoFondo`… m under the sea floor (the sea floor's water, −1,8 °C, plus 30 °C a km). */
+/** The rock's temperature `mBajoFondo` m under the sea floor (the trench's water, −0,05 °C, plus 30 °C a km). */
 export function geotermiaC(mBajoFondo: number): number {
   return FONDO_MARINO.aguaFondoC + 0.03 * mBajoFondo;
 }

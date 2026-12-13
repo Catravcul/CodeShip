@@ -130,6 +130,7 @@ import { S3Simulators, paintRendezvous, paintSimScreen, type SimKind } from "./s
 import { S3Launch } from "./adapters/three/s3-launch";
 import { S3Biome } from "./s3-biome";
 import { S3Abeja } from "./s3-abeja";
+import { S2Emblema } from "./s2-emblema";
 import { armMoves } from "@modules/robotics/application/arm-chores";
 import "./ui/lander-cabin.css";
 import "./ui/journey.css";
@@ -930,6 +931,9 @@ biome.maestros.vida.puestoEn = sitioPuesto;
 // T64 (D68): in the 2, the deep-sea fauna swims in the ship's water (application/fauna-abisal.ts); the maestros play with it.
 // T72 (D86): its food chain lives with fauna's Ecosystem (hunts, flights, grazing), out of the bubbles of air.
 const faunaAbisal = NIVEL === 2 ? new S2FaunaAbisal(inside, L.hollow.recinto, () => L.hollow.aire, Number(settings.value.animalsPerPerson)) : undefined;
+// T101 (D129, D130): the 2's emblem, the horseshoe crab, grows in the black hole; its protector, the kraken (s2-emblema.ts).
+const emblemaS2 = NIVEL === 2 ? new S2Emblema(inside, ui, L) : undefined;
+if (emblemaS2) emblemaS2.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
 // D103 (T80): the plant's console shows its live balance (O₂, water, kWh) when she stands at it (s2-consola-planta.ts).
 const consolaS2 = NIVEL === 2 ? new S2ConsolaPlanta(ui, HOLLOW.x, HOLLOW.z) : undefined;
 // D103 (T80): its census on the hall's board, as the 3's.
@@ -2868,6 +2872,7 @@ function frame(now: number): void {
   faunaAbisal?.update(dt, dt * BOARD_DAYS_PER_REAL_S, clock, camera.position);
   clase.update(dt, hour(), dia(), body);
   abeja?.update(dt, days, hour(), body, camera);
+  emblemaS2?.update(dt, hour(), camera, body);
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.
   if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
@@ -2967,6 +2972,13 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   },
   get yaw() {
     return yaw;
+  },
+  /** Test hook (T101): turn her view. */
+  set yaw(v: number) {
+    yaw = v;
+  },
+  set pitch(v: number) {
+    pitch = v;
   },
   get mode() {
     return mode.kind;
@@ -3139,6 +3151,7 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   saveNow,
   biome,
   abeja,
+  emblemaS2,
   /** Test hook: walk her by herself to a way point (as «Ir» does), or put her there at once. */
   walkTo: (id: string) => walkTo(id, "Prueba"),
   placeAt: placeAtPoint,

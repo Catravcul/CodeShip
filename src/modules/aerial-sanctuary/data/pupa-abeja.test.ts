@@ -5,7 +5,7 @@ import { blockCorners, blockFrame } from "./arboles-colosales";
 import { CELL } from "../domain/abeja";
 import { troncoDeReposo } from "../domain/abeja-miembro";
 import { poseEnPosadero } from "@modules/fauna/domain/posadero";
-import { PANAL, PUPA_AREA, PUPA_POINT, PUPA_RULES, bajadaAbeja, celdaPlan, hollowObstacles, nubeDeReposo, panalPlan, pupaOfArea, pupaPlan, pupaSolid, reposoDeAbeja, rodeoPanal, suenoEnPanal, type CeldaPanal } from "./pupa-abeja";
+import { LARGO_ABEJA, PANAL, PUPA_AREA, PUPA_POINT, PUPA_RULES, bajadaAbeja, celdaPlan, hollowObstacles, nubeDeReposo, panalPlan, pupaOfArea, pupaPlan, pupaSolid, reposoDeAbeja, rodeoPanal, suenoEnPanal, type CeldaPanal } from "./pupa-abeja";
 import { CENTRO_NUBES, NUBE_ABEJA, RING_NUBES_M } from "./pisos-nube";
 import { placeAt, step, type Body, type WalkWorld } from "../domain/walk";
 import { shortestWay } from "../domain/route";
@@ -347,9 +347,10 @@ describe("D64 (T65): los insectos gigantes son del aire: la abeja nace en su nub
     for (const q of esferas) expect(plano(q.c) - q.r, q.id).toBeGreaterThan(N.flanco + 2 * Lb);
   });
 
-  it("su celda de cría está dentro de su nube, sin verse, con la boca hacia la cima de Ciencias y arriba; mide lo mismo (~86 m)", () => {
-    expect(Lb).toBeGreaterThan(80);
-    expect(Lb).toBeLessThan(92);
+  it("su celda de cría está dentro de su nube, sin verse, con la boca hacia la cima de Ciencias y arriba; mide lo que el emblema común le da (D128: ~8,3 m)", () => {
+    expect(Lb).toBeCloseTo(LARGO_ABEJA, 6);
+    expect(Lb).toBeGreaterThan(8);
+    expect(Lb).toBeLessThan(9);
     expect(p.cell.cuna?.tipo).toBe("nube");
     expect(plano(p.cell) + p.cell.r).toBeLessThan(N.r);
     expect(plano(mouth) + p.cell.r).toBeLessThan(N.r);

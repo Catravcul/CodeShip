@@ -192,8 +192,12 @@ function esqueletoLimulus(): Hueso[] {
   add(pieza("telson", segs[1]!, "aleta-caudal", 0, [0, 0, -0.15], [0, 0, -0.18], [0.03, 0.03, 0.36], "caparazon", { rango: R([-0.5, -0.6, 0], [0.5, 0.6, 0]) }));
   return hs;
 }
-export const LIMULUS = ficha({
-  id: "limulus", nombre: "Cangrejo herradura", latin: "Limulus polyphemus", maestro: true,
+/**
+ * D130 (T101): ya no es maestro: es el EMBLEMA del santuario 2 (nace en el agujero negro y crece por sus fases reales a
+ * la escala de los emblemas: aerial-sanctuary/domain/limulo.ts; dentro de la nave, en su forma humana).
+ */
+const LIMULUS_FICHA = ficha({
+  id: "limulus", nombre: "Cangrejo herradura", latin: "Limulus polyphemus", maestro: false,
   largo: dato(0.6, real(`${W("Atlantic_horseshoe_crab")}: la hembra, hasta 60 cm con el telson`)),
   esqueleto: esqueletoLimulus(),
   paleta: { caparazon: 0x8a6a3a, patas: 0x6a4a2a, ojo: 0x1a1a1a, branquia: 0xb08a5a },
@@ -207,6 +211,7 @@ export const LIMULUS = ficha({
     med("un linaje de más de 445 millones de años", real(W("Horseshoe_crab"))),
   ],
 });
+export const LIMULUS: Morfologia = { ...LIMULUS_FICHA, nombre: "Cangrejo herradura (emblema del santuario 2)", donde: "la nave de agua: nace en el agujero negro (emblema); de adulto, el fondo de la fosa" };
 
 /** CELACANTO (Latimeria chalumnae): azul con manchas blancas, aletas lobuladas en pares que mueve como patas y la cola de tres lóbulos. */
 function esqueletoCelacanto(): Hueso[] {
@@ -440,6 +445,46 @@ export const LAMELLIBRACHIA = ficha({
   ],
 });
 
+/**
+ * GUSANO DE POMPEYA (Alvinella pompejana; T101, D130: el maestro que entra por el cangrejo herradura): un poliqueto
+ * de ~10 cm en su tubo de las chimeneas negras, con cuatro branquias rojas en la cabeza, los tentáculos para comer y su
+ * vellón de bacterias por la espalda.
+ */
+function esqueletoAlvinella(): Hueso[] {
+  const hs: Hueso[] = [];
+  const add = (h: Hueso): void => void hs.push(h);
+  add({ id: "base", padre: null, rol: "segmento", lado: 0, en: [0, 0, 0], reposo: [0, 0, 0], centro: [0, 0.01, 0], tam: [0.09, 0.02, 0.09], color: "tubo" });
+  const col = tronco(add, 5, 0.8, () => 0.08, () => 0.08, "tubo", [0, 0.02, 0], true, "base");
+  const top = col.at(-1)!;
+  add(pieza("boca", top, "mandibula", 0, [0, 0.16, 0], [0, 0.01, 0], [0.05, 0.03, 0.05], "carne", { rango: BOCA }));
+  // Las cuatro branquias rojas (hemoglobina), como plumas, sobre la cabeza.
+  for (let k = 0; k < 4; k++) {
+    const a = (2 * Math.PI * k) / 4 + Math.PI / 4;
+    const s: -1 | 1 = Math.sin(a) < 0 ? -1 : 1;
+    apendice(add, `branquia-${k}`, top, "tentaculo", s, k, [Math.sin(a) * 0.03, 0.17, Math.cos(a) * 0.03], [Math.PI - 0.35 * Math.cos(a), 0, 0.35 * Math.sin(a)], 3, 0.1, 0.03, "branquia", -0.1, 0.4);
+  }
+  // Los tentáculos para comer, finos, delante.
+  for (const s of LADOS) apendice(add, `tentaculo-${LADO(s)}`, top, "tentaculo", s, 4, [s * 0.02, 0.16, 0.04], [Math.PI - 0.6, 0, s * 0.3], 3, 0.08, 0.01, "carne", 0.1, 0.5);
+  // El vellón de bacterias de la espalda (hasta 1 cm de grueso), en cada segmento.
+  for (let j = 0; j < 5; j++) add(pieza(`vellon-${j}`, col[j]!, "adorno", 0, [0, 0.08, -0.05], [0, 0, 0], [0.1, 0.12, 0.04], "vellon"));
+  return hs;
+}
+export const ALVINELLA = ficha({
+  id: "alvinella", nombre: "Gusano de Pompeya", latin: "Alvinella pompejana", maestro: true,
+  largo: dato(0.13, real(`${W("Pompeii_worm")}: de ~10 cm, hasta 13 cm`)),
+  esqueleto: esqueletoAlvinella(),
+  paleta: { tubo: 0xb8a890, carne: 0xc8c0b8, branquia: 0xc8202a, vellon: 0xece6d6 },
+  gestos: NADA, pasoHz: 0.25,
+  marcha: dato("no se mueve de su tubo, pegado a las paredes de las chimeneas negras de la dorsal del Pacífico Oriental, a ~2 500 m", real(W("Pompeii_worm"))),
+  come: dato("recoge con sus tentáculos las bacterias quimiosintéticas y la materia del agua de la fuente; alimenta con moco a las bacterias de su espalda", real(W("Pompeii_worm"))),
+  medidas: [
+    med("la cola en agua de hasta 50 °C y la cabeza a ~22 °C: de los animales que más calor aguantan (lo de 80 °C, que se dijo, no se sostiene)", real("Ravaux et al. 2013, PLoS ONE 8: e64074; Chevaldonné et al. 2000, Marine Ecology Progress Series 208: 293–295")),
+    med("un vellón de bacterias de hasta 1 cm le cubre la espalda: lo alimenta con moco y ellas lo protegen", real("Grzymski et al. 2008, PNAS 105: 17516–17521")),
+    med("cuatro branquias rojas por la hemoglobina", real(W("Pompeii_worm"))),
+    med("descrito en 1980, en las fuentes hidrotermales de la dorsal del Pacífico Oriental", real("Desbruyères y Laubier 1980, Oceanologica Acta 3: 267–274")),
+  ],
+});
+
 // ═════════════════════════════════════════ LA FAUNA ABISAL NUEVA ═════════════════════════════════════════
 
 /** GAMBA DE LAS FUENTES (Rimicaris exoculata): sin ojos (un órgano dorsal que ve el brillo de las fuentes), el caparazón hinchado donde cultiva bacterias, en enjambres sobre las chimeneas. */
@@ -641,6 +686,6 @@ export const TIBURON_DUENDE = ficha({
 });
 
 /** Los maestros nuevos del 2, en su orden de la lista (`aerial-sanctuary/data/maestros.ts`). */
-export const MAESTROS_S2_MAS: readonly Morfologia[] = [TURRITOPSIS, COSCINASTERIAS, ROTIFERO, SOMNIOSUS, MONORHAPHIS, ARCTICA, LAMELLIBRACHIA, NAUTILO, LIMULUS, CELACANTO];
+export const MAESTROS_S2_MAS: readonly Morfologia[] = [TURRITOPSIS, COSCINASTERIAS, ROTIFERO, SOMNIOSUS, MONORHAPHIS, ARCTICA, LAMELLIBRACHIA, ALVINELLA, NAUTILO, LIMULUS, CELACANTO];
 /** La fauna abisal nueva (la cadena alimenticia: application/fauna-abisal.ts). */
 export const FAUNA_S2_MAS: readonly Morfologia[] = [GAMBA, CERDITO_DE_MAR, PEZ_LINTERNA, ATOLLA, PEZ_VIBORA, PULPO_DUMBO, TIBURON_DUENDE];

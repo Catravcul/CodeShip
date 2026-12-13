@@ -99,10 +99,11 @@ for (const { nivel, escena } of ESCENAS) {
   });
 }
 
-describe("D98: el 2 tiene dormitorios y comedor para sus residentes, sus maestros y el pulpo", () => {
-  it("las literas de la Residencia dan para los 12 residentes y los 14 maestros (el pulpo es uno de ellos); el comedor también", () => {
+describe("D98: el 2 tiene dormitorios y comedor para sus residentes, sus maestros y su emblema", () => {
+  it("las literas de la Residencia dan para los 12 residentes, los 14 maestros (el pulpo es uno de ellos) y el emblema (T101: el cangrejo herradura); el comedor también", () => {
     const L = buildLayout(1, "nave");
-    const n = RESIDENTES_S2.value + MAESTROS_S2.length;
+    const n = RESIDENTES_S2.value + maestrosPlan(2).puestos.length;
+    expect(maestrosPlan(2).puestos.length).toBe(MAESTROS_S2.length + 1);
     expect(MAESTROS_S2.map((m) => m.id)).toContain("pulpo");
     expect(plazasEnResidencia(L)).toBeGreaterThanOrEqual(n);
     expect(COMEDOR_NAVE.aforo).toBeGreaterThanOrEqual(n);
@@ -140,5 +141,35 @@ describe("D98: la abeja hechicera (el emblema del 3) duerme en su cama y come en
       expect(Math.hypot(s.x - m.spot.x, s.z - m.spot.z)).toBeLessThan(1e-6);
       expect(s.label).toMatch(/comedor/);
     }
+  });
+});
+
+describe("T101 (D130): el emblema del 2, el cangrejo herradura, vive en su forma humana como los maestros (duerme, come, aprende)", () => {
+  const L = buildLayout(1, "nave");
+  const plan = maestrosPlan(2);
+  const ids = plan.puestos.map((p) => p.def.id);
+  const camas = camasEnResidencia(L);
+  const M = () => {
+    const m = new Maestros(plan, perchasDe(plan), 60);
+    m.camaEn = (id) => camas[ids.indexOf(id)];
+    m.comedorEn = (id) => sitioEnComedor(L, id);
+    m.areaEn = (id, a) => sitioEnArea(L, id, a);
+    return m;
+  };
+  const suyo = (hora: number, dia = 0) => M().paso(0.1, hora, dia).find((h) => h.id === "limulus")!;
+  it("duerme en su cama, come en el comedor y en su tiempo libre se queda en su aposento: siempre en su forma humana", () => {
+    expect(suyo(3).tarea).toBe("dormir");
+    expect(suyo(11.5).label).toMatch(/comedor/);
+    const libre = suyo(20.5);
+    expect(libre.forma).toBe("humana");
+    expect(libre.label).toMatch(/aposento/);
+    for (let h = 0; h < 24; h += 0.5) expect(suyo(h).label, String(h)).toMatch(/emblema del santuario/);
+  });
+  it("en el aula aprende (no enseña) y nunca guía el yoga", () => {
+    for (let dia = 0; dia < 4; dia++)
+      for (let h = 7; h < 19; h += 1) {
+        const s = suyo(h, dia);
+        expect(s.label, `${dia} ${h}`).not.toMatch(/guía el yoga|enseña o aprende/);
+      }
   });
 });

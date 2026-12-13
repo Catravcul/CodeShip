@@ -8,6 +8,7 @@ import { TARIMA } from "./fixtures";
 import { INNER_HALF } from "./bioma-island";
 import { flancoDeNube, paredDeNave, paredDePanal } from "../domain/abeja-miembro";
 import { poseEnPosadero, type PosaderoVertical } from "@modules/fauna/domain/posadero";
+import { tallaEmblema } from "@modules/fauna/domain/emblema";
 
 /**
  * THE BEE'S COMB AND HER PERCH (Berón 2026-11-26; 2026-12-07: «que se cree en una celda de miel… y que salga desde allí
@@ -31,17 +32,31 @@ import { poseEnPosadero, type PosaderoVertical } from "@modules/fauna/domain/pos
  * development in it unseen, and at birth comes out of the black hole (`salidaDelAgujero`) and flies to her place on
  * the hall's wall (`paredDeReposo`: no comb nor trunks, D55, D56), where she rests and sleeps, never on the ground.
  *
- * The cells keep the size the cell had under the apex (PUPA_RULES.r, with the proportions of a real worker cell, ~4,5 mm
- * wide, ~11 mm deep: CELL), and the bee is as long as that makes her (ficción, like the octopus's egg of sanctuary 1's
- * globe); that it floats is ficción too.
+ * The cells have the proportions of a real worker cell (~4,5 mm wide, ~11 mm deep: CELL) at her size, and since D128
+ * (T99) her size is the emblems' common scale (fauna/domain/emblema.ts: the pig's and the horseshoe crab's), ~8,3 m
+ * (ficción); that it floats is ficción too.
  */
 export const PUPA_AREA = "entrenamiento:pupa";
 export const PUPA_POINT = `${PUPA_AREA}:mirador`;
 
+/**
+ * A real worker of the Asian honeybee, m (real: «obreras de unos 10 mm», Wikipedia, Apis cerana; Oldroyd y Wongsiri
+ * 2006): 10,7 mm, the length a worker cell of ~4,5 mm across (Hepburn 1986) gives with CELL's proportions.
+ */
+export const ABEJA_LARGO_REAL = 0.0107;
+/**
+ * D128 (T99): her size is the emblems' common scale (fauna/domain/emblema.ts ESCALA_EMBLEMA, the pig's and the horseshoe
+ * crab's): ~8,3 m long (before, ~86 m with a scale of her own, ×~8 000).
+ */
+export const LARGO_ABEJA = tallaEmblema(ABEJA_LARGO_REAL);
+
 /** Its rules (ours). */
 export const PUPA_RULES = {
-  /** The cell's corner radius, m (ficción: the size it had under the apex, 2026-12-07 T8; her length follows from it). */
-  r: 21,
+  /**
+   * The cell's corner radius, m (ficción: a worker's cell, CELL, at the bee's size; D128: her length is the emblems'
+   * common scale times a real worker's, `LARGO_ABEJA`).
+   */
+  r: (LARGO_ABEJA * CELL.width) / Math.sqrt(3),
   /** Air kept between the colossal trees (wood, leaves, racemes) and the cell or her on her way down, m. */
   treeClear: 40,
   /** Her way down: the turns of its spiral and how far out it swings past the cell, in her lengths. */
@@ -382,8 +397,10 @@ function salidaDelAgujero(C: CeldaPlan, f: number, fin: { readonly x: number; re
   const dx = fin.x - c.x;
   const dz = fin.z - c.z;
   const d = Math.hypot(dx, dz) || 1;
-  const k1 = 2 * L;
-  const k2 = 2 * L;
+  // D128 (T99): out of her cradle's edge first whatever her size (her mouth is `bocaDentro` m inside her cloud).
+  const fuera = C.cuna?.tipo === "nube" ? NUBE_ABEJA.bocaDentro : 0;
+  const k1 = 2 * L + 6 * fuera;
+  const k2 = 2 * L + 3 * fuera;
   const p1 = { x: s.x + e.x * k1, y: s.y + e.y * k1, z: s.z + e.z * k1 };
   // She comes in to her place from the side she clings on: from the hall to its wall (towards the wall), from outside to her cloud's flank (D64).
   const lado = C.cuna?.tipo === "nube" ? 1 : -1;

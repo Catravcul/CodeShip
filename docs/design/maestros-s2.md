@@ -25,6 +25,10 @@ En el 2 los maestros son **criaturas acuáticas gigantes con forma humana** (fic
 > extintos, me parece que existe una medusa que es inmortal, y también una estrella marina que se regenera y divide?
 > Deben seguir una temática». T75: **14 maestros** con una temática; los de T72 que no encajan, retirados.
 
+> T101 (D130, 2026-12-13): el **cangrejo herradura deja de ser maestro**: es el **emblema** del 2
+> ([emblemas-y-protectores.md](emblemas-y-protectores.md)); entra el **gusano de Pompeya** (*Alvinella pompejana*), y
+> siguen siendo 14. El **pulpo** es solo maestro (no emblema). Abajo, ya cambiado.
+
 ## La temática: la vida que vence a la muerte (T75, D94)
 
 Los maestros del 2 son las formas de vida que **le ganan a la muerte**, cada una a su manera real y medida. Encaja con
@@ -34,11 +38,13 @@ maestros (su orden en `MAESTROS_S2`):
 
 1. **Rehacerse** (lo perdido vuelve a crecer, o de una salen dos): el pulpo, la hydra, la estrella de mar.
 2. **No envejecer** (volver a ser joven): la medusa inmortal (y la hydra, que tampoco envejece).
-3. **Resistir lo imposible** (criptobiosis): el tardígrado, el rotífero.
+3. **Resistir lo imposible** (criptobiosis, o el calor de las chimeneas): el tardígrado, el rotífero y el gusano de
+   Pompeya (T101).
 4. **Vivir siglos y milenios**: la esponja de vidrio (~11 000 años), la almeja de Islandia (507), el tiburón de
    Groenlandia (~400), el gusano de tubo de las filtraciones frías (250).
-5. **El linaje que no muere** (sobrevivir a las extinciones): el nautilo (~500 millones de años), el cangrejo
-   herradura (445), el celacanto (el «fósil viviente» que se creía extinto hace 66 millones de años) y la hallucigenia.
+5. **El linaje que no muere** (sobrevivir a las extinciones): el nautilo (~500 millones de años), el celacanto (el
+   «fósil viviente» que se creía extinto hace 66 millones de años) y la hallucigenia. (El cangrejo herradura, 445
+   millones de años, era de aquí hasta T101: hoy es el emblema.)
 
 Los cuatro que pidió Berón (D66, D68) se quedan: el pulpo, la hydra y el tardígrado son de la temática por su biología;
 **la hallucigenia** es la única extinta y entra por la quinta manera con una salvedad honesta: ella murió, pero su cuerpo
@@ -66,7 +72,7 @@ envejecer: cabía, pero la cuarta manera ya tiene cuatro).
 | el tiburón de Groenlandia (T75) | *Somniosus microcephalus*, hasta 6,4 m | esperar el momento: ir despacio para llegar lejos | ~400 años, el vertebrado más longevo (Nielsen et al. 2016); el pez más lento medido (Watanabe et al. 2012) | Rastrear · Siglos |
 | el gusano de tubo (T75) | *Lamellibrachia luymesi*, de las filtraciones frías | cultivar con otros: la cooperación que dura siglos | 170–250 años (Bergquist, Williams y Fisher 2000); devuelve sulfato a sus bacterias por las raíces (Cordes et al. 2005) | Cuidar · Raíces |
 | el nautilo | *Nautilus pompilius* | el equilibrio: subir y bajar sin esfuerzo | regula su flotación con las cámaras (Dunstan et al. 2011); un linaje de ~500 Ma | Impulso · Flotar |
-| el cangrejo herradura | *Limulus polyphemus* | curar y cuidar la salud | un linaje de 445 Ma (Rudkin et al. 2008); su sangre azul da el LAL (Levin y Bang 1964) | Cuidar · Azul |
+| el gusano de Pompeya (T101) | *Alvinella pompejana*, ~10–13 cm, de las chimeneas negras | aguantar el calor: el cuidado mutuo que protege | la cola en agua de hasta 50 °C y la cabeza a ~22 °C (Ravaux et al. 2013; lo de 80 °C no se sostiene); un vellón de bacterias que alimenta con moco y lo protege (Grzymski et al. 2008) | Cuidar · Vellón |
 | el celacanto | *Latimeria chalumnae*, «fósil viviente» | la paciencia: vivir despacio | se creía extinto hasta 1938; vive ~100 años y su gestación dura ~5 (Mahé et al. 2021) | Cuidar · Paciencia |
 | la hallucigenia | *Hallucigenia sparsa*, Cámbrico (~508 Ma), extinta | mirar del derecho y del revés (corregir los errores) | la dibujaron del revés (Conway Morris 1977), le dieron la vuelta (Ramsköld y Hou 1991) y le encontraron la cabeza: pariente de los gusanos aterciopelados (Smith y Caron 2015) | Rastrear · Revés |
 
@@ -97,7 +103,7 @@ Como los maestros del 1 (T69), cada uno enseña **una opción de un hechizo que 
 Groenlandia: animales en el agua fría y oscura, a 800 m); **Impulso** · Chorro (el pulpo, nada ×2), Flotar (el nautilo,
 nada ×1,5); **Cuidar** · Regenerar (la hydra, forma), Renacer (la medusa inmortal, forma), Mitad (la estrella de mar,
 compañía), Tonel (el tardígrado, calma), Despertar (el rotífero, forma), Concha (la almeja de Islandia, calma), Raíces
-(el gusano de tubo, compañía), Azul (el cangrejo herradura, forma) y Paciencia (el celacanto, calma). T75 quita las
+(el gusano de tubo, compañía), Vellón (el gusano de Pompeya, calma; T101: sustituye a Azul, del cangrejo herradura) y Paciencia (el celacanto, calma). T75 quita las
 siete opciones de los retirados y añade seis: el total de opciones del 2 baja de 15 a 14.
 
 El pulpo, que en el 1 aprendía de los insectos, enseña en el 2; los del 2 no dan lecciones del pulpo. **Hechizos (D53,
@@ -120,7 +126,7 @@ la mosca de la fruta gigante (1 m) ni pasar de la mantis gigante (30 m): `GIGANT
 
 **Al doble (D87, T72)**: `DOBLE_S2` = 2 sobre esa regla, así que van **de 2 a 60 m** de largo total (`factorGigante`):
 el pulpo, la estrella de mar, la esponja de vidrio, la almeja de Islandia, el tiburón de Groenlandia, el gusano de
-tubo, el nautilo, el cangrejo herradura y el celacanto, 60 m; la hallucigenia, 20; la hydra, 16; la medusa inmortal,
+tubo, el nautilo, el celacanto y el gusano de Pompeya (T101), 60 m; la hallucigenia, 20; la hydra, 16; la medusa inmortal,
 3,6; el tardígrado y el rotífero, 2 (T75). Los maestros son los gigantes del 2; su fauna, no: va al doble de su tamaño
 real (reglas.md §6.3, [santuario2.md](santuario2.md)). Caben en la esfera de agua (radio 1025 m) y nadan fuera de las burbujas. La forma humana de los nuevos
 se escala para que de pie no pase del largo de su animal (`aAltura`: de 2 a ~60 m).
@@ -161,7 +167,10 @@ Y los demás (`criatura-humana.ts`, el mismo armazón y `insectoHumano`; en los 
   cuelga de cada uno, las branquias, la dorsal y la cola;
 - **el gusano de tubo** (T75, *Lamellibrachia*): el penacho rojo en lugar de pelo, sin ojos ni boca, el tubo pardo con
   sus anillos por la espalda y las raíces al final de la cola;
-- **el cangrejo herradura**: la herradura a la espalda, los ojos compuestos, las quelíceras y el telson;
+- **el gusano de Pompeya** (T101): las cuatro branquias rojas en lugar de pelo, sin ojos, el vellón blanco de bacterias
+  por la espalda y su tubo al final de la cola (fijo de su especie: en su tiempo libre va al fondo);
+- **el cangrejo herradura** (hoy el emblema, en su forma humana): la herradura a la espalda, los ojos compuestos, las
+  quelíceras y el telson;
 - **el celacanto**: azul con manchas blancas, la cabeza de pez, la dorsal, la cola y las aletas lobuladas.
 
 En vivo (iPhone 13, T72, antes de T75): los maestros con forma humana a la mesa del comedor (el cangrejo yeti, hoy
@@ -196,7 +205,8 @@ conductas o más (D22, `conductas-s2.ts`; las de la hallucigenia que no se saben
 
 La misma clase (`application/maestros.ts` `Maestros`, `plan.nivel`): **duermen y descansan en su cama** (T77, D98), una
 plaza de abajo de una litera de los aposentos de la Residencia (la cima de Ciencias, en su burbuja), a talla humana y en
-su forma humana (`sitio-aula.ts` `camasEnResidencia`; el pulpo, el emblema del 2, es uno de ellos); desayunan, comen y cenan en el comedor y hacen el yoga, el entreno y el aula por la **rotación de las
+su forma humana (`sitio-aula.ts` `camasEnResidencia`; el pulpo es uno de ellos; T101: y, detrás de ellos, el emblema del 2, el cangrejo
+herradura, en su forma humana: `EMBLEMA_S2`, que aprende y no enseña); desayunan, comen y cenan en el comedor y hacen el yoga, el entreno y el aula por la **rotación de las
 áreas** (D45), a talla humana. En la rotación y en el comedor, el maestro k del 2 toma el sitio del maestro k del 3
 (`rotacion.ts` `enLugarDe`: nunca están a la vez, y así nada pasa de su aforo). **No dirigen puestos**: los encargados
 de los puestos son los insectos del 3 (`encargados.ts`); en sus bloques de tareas van a su área. Sus rótulos, los de su

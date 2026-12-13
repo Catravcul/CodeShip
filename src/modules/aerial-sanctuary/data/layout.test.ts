@@ -241,7 +241,7 @@ describe("Datos del santuario 3", () => {
 
   it("las áreas de Cold Sanctuary son ficción y las salas del campus, reales (la montaña, sus árboles y el Starship inundado, ficción)", () => {
     const L = buildLayout(1);
-    const built = /:(lago|montana|orilla|isla|centro|compuerta-|starship|pupa|piso-especial|maestros)|:pie$/;
+    const built = /:(lago|montana|orilla|isla|centro|compuerta-|starship|pupa|piso-especial|maestros|emblema-s2|kraken)|:pie$/;
     const s1 = new Set(L.hollow.s1.areas.map((a) => a.id));
     for (const a of L.areas) {
       // The 2's plant (D65): each with its own system's label (data/fondo-marino.ts, fondo-marino.test.ts).

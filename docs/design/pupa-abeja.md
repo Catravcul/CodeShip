@@ -1,5 +1,10 @@
 # La abeja gigante del santuario 3: nace en su nube y su vida de miembro
 
+> **2026-12-13 (D128, T99, hecho):** la abeja va a la **escala común de los emblemas** (`fauna/domain/emblema.ts`
+> `ESCALA_EMBLEMA`, ×776, la del cerdo y el cangrejo herradura): una obrera real de 10,7 mm → **~8,3 m**
+> (`data/pupa-abeja.ts` `LARGO_ABEJA`, `PUPA_RULES.r` sale de ella). Donde abajo dice ~86 m, hoy son ~8,3 m. Su salida
+> de la nube se alarga lo que la nube pide (nuestro). [emblemas-y-protectores.md](emblemas-y-protectores.md).
+
 > **2026-12-12 (D120, D128):** la abeja nace en una **esfera blanquecina transparente** (ya no en una nube) para ver todas sus fases, y va a la misma escala que los demás emblemas. Tareas T94 y T99 de [plan-2026-12-12.md](../plan-2026-12-12.md).
 
 > **2026-12-11 (T65)**: Berón (D64): «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3, ahora
@@ -114,8 +119,8 @@ ya no usa sus lecciones (D34).
   recién nacida (limpia celdas, días 0–3), nodriza (3–12), constructora (12–18), guardiana (18–21) y pecoreadora (21–).
   Vive **140 días**, lo de una obrera de invierno (las de verano, 5–6 semanas). **No crece**: un insecto sale de su
   última muda con su tamaño (real).
-- **Su tamaño**: el de su celda (radio de 21 m; 91 m de hondo; las celdas del panal, iguales): **~86 m** (×8 000 aprox.;
-  ficción).
+- **Su tamaño**: desde D128 (T99) la escala común de los emblemas: **~8,3 m** (×776, como el cerdo; su celda, de
+  2,0 m de radio y 8,7 m de hondo). Antes, el de su celda de 21 m de radio, ~86 m (×8 000 aprox.; ficción).
 - **Se guarda** en la partida del santuario 3 (`abejaK`, `abejas`: `saves/domain/aerial-state.ts`); las partidas de antes
   con `lecciones` se siguen leyendo (se descartan).
 - Dibujada con la abeja de la librería de morfología (`fauna/data/morfologia`, *Apis cerana*) a su tamaño, con sus gestos;

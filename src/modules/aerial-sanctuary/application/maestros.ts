@@ -390,13 +390,16 @@ export class Maestros {
     const P = this.plan;
     const tr = tramoEn(JORNADA_MAESTRO, hour);
     const per = this.perchas.get(p.def.id)!;
-    const de = `${p.def.nombre[0]!.toUpperCase()}${p.def.nombre.slice(1)}, ${p.def.nombre.startsWith("el ") ? "maestro" : "maestra"} de ${p.def.materia}`.replace(/ de el /, " del ");
+    // T101 (D130): el emblema del 2 en su forma humana no es maestro: lo dice.
+    const de = p.def.emblema ? `${p.def.nombre[0]!.toUpperCase()}${p.def.nombre.slice(1)}, el emblema del santuario, en su forma humana` : `${p.def.nombre[0]!.toUpperCase()}${p.def.nombre.slice(1)}, ${p.def.nombre.startsWith("el ") ? "maestro" : "maestra"} de ${p.def.materia}`.replace(/ de el /, " del ");
     const fijo = (t: TareaId) => (e: number) => ({ tarea: t, tt: e });
     // T77 (D98): duerme y descansa en su cama de la Residencia, a talla humana (entra como en su puesto).
-    const cama = tr.que === "dormir" || tr.que === "descanso" ? this.camaEn?.(p.def.id) : undefined;
+    // T101: el emblema pasa también su tiempo libre en su aposento (su forma de especie vive en el fondo de la fosa).
+    const cama = tr.que === "dormir" || tr.que === "descanso" || (tr.que === "libre" && p.def.emblema) ? this.camaEn?.(p.def.id) : undefined;
     if (cama) {
       const duerme = tr.que === "dormir";
-      return { key: `cama|${tr.que}`, at: cama.spot, yaw: cama.yaw, rama: false, sala: "su aposento de la Residencia", entrada: cama.entrada, ...(cama.via ? { via: cama.via } : {}), ...(cama.talla ? { talla: cama.talla } : {}), label: `${de}: ${duerme ? "duerme en su cama de la Residencia, a talla humana" : "descansa en su cama de la Residencia antes de dormir"}`, tarea: fijo(duerme ? "dormir" : "descansar") };
+      const hace = duerme ? "duerme en su cama de la Residencia, a talla humana" : tr.que === "libre" ? "en su tiempo libre descansa en su aposento de la Residencia (de adulto, su cuerpo de cangrejo no cabe en la nave)" : "descansa en su cama de la Residencia antes de dormir";
+      return { key: `cama|${tr.que}`, at: cama.spot, yaw: cama.yaw, rama: false, sala: "su aposento de la Residencia", entrada: cama.entrada, ...(cama.via ? { via: cama.via } : {}), ...(cama.talla ? { talla: cama.talla } : {}), label: `${de}: ${hace}`, tarea: fijo(duerme ? "dormir" : "descansar") };
     }
     switch (tr.que) {
       case "dormir": {
@@ -465,7 +468,7 @@ export class Maestros {
     const tarea = que === "yoga" ? (_e: number, c: number) => yogaEn(c) : que === "entrenar" ? (e: number) => entrenoEn(e) : fijo("senalar");
     const nombre = AREAS_NAVE[a].nombre;
     const sit = this.areaEn?.(p.def.id, a);
-    const hace = que === "yoga" ? (huecoDe(p.def.id) === 0 ? "guía el yoga desde la tarima" : "hace el yoga en su esterilla") : que === "entrenar" ? "entrena: se agacha, se levanta y hace el guerrero" : `prepara ${this.plan.nivel === 2 ? "sus clases" : "las lecciones del pulpo"} y enseña o aprende hechizos`;
+    const hace = que === "yoga" ? (huecoDe(p.def.id) === 0 && !p.def.emblema ? "guía el yoga desde la tarima" : "hace el yoga en su esterilla") : que === "clase" && p.def.emblema ? "aprende en el aula: escucha a los maestros y practica" : que === "entrenar" ? "entrena: se agacha, se levanta y hace el guerrero" : `prepara ${this.plan.nivel === 2 ? "sus clases" : "las lecciones del pulpo"} y enseña o aprende hechizos`;
     if (sit) return { key: `area|${a}|${Math.floor(hour)}|${Math.floor(day)}`, at: sit.spot, yaw: sit.yaw, rama: false, sala: nombre, entrada: sit.entrada, ...(sit.via ? { via: sit.via } : {}), ...(sit.talla ? { talla: sit.talla } : {}), label: `${de}: le toca ${nombre} (la rotación de las áreas), a talla humana: ${hace}`, tarea, que };
     // T77 (D98): sin sitio en su área no hace el yoga ni entrena fuera de ella: descansa en su rama (o prepara sus lecciones).
     const r = this.perchas.get(p.def.id)!.rama;

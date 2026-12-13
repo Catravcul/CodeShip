@@ -25,7 +25,8 @@ import { INSECT_LENGTH, INSECT_SCALE, NAVE_SEASON, airBiome, carbonBiome, naveBi
 import { CRIADERO, ATTRACTANTS } from "./criadero";
 import { REAL_BIOME } from "./bioma-real";
 import { CROWDS } from "./bioma-crowd";
-import { FORMA_HUMANA, JORNADA_MAESTRO, MAESTROS, MAESTROS_S2, maestroDeLeccion, maestrosPlan } from "./maestros";
+import { EMBLEMA_S2_AREA, KRAKEN_AREA } from "./emblema-s2";
+import { EMBLEMA_S2, FORMA_HUMANA, JORNADA_MAESTRO, MAESTROS, MAESTROS_S2, maestroDeLeccion, maestrosPlan } from "./maestros";
 import { encargadosDelDia, entrenadorasDelDia } from "../application/rotacion";
 import { CLASE, profesoresDelDia } from "../application/clase-elementales";
 import { CATEGORIA_ENCARGADO, ENCARGADOS, encargadosDePuesto } from "./encargados";
@@ -151,6 +152,15 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     for (const c of CUERPOS) expect(miradorDe(c.id, 0).d, c.id).toBeGreaterThan(c.radio);
     expect(AGUJERO_NEGRO_VELO.opacidad).toBeLessThanOrEqual(0.3);
     expect(NACIMIENTO_EMBLEMA_S2.radio).toBeLessThan(AGUJERO_NEGRO.sombra);
+    // T101 (D129, D130): the 2's emblem (the horseshoe crab, born in the black hole, whose lookout is inside it: one
+    // enters to see it) and its protector (the kraken), each with its entry in the Mapa; in the 3's sky, neither.
+    const emb = L.areas.find((a) => a.id === EMBLEMA_S2_AREA)!;
+    const kra = L.areas.find((a) => a.id === KRAKEN_AREA)!;
+    expect(emb.label).toMatch(/cangrejo herradura/);
+    expect(kra.label).toMatch(/kraken/);
+    const mir = L.graph.points.find((q) => q.id === emb.point)!;
+    expect(Math.hypot(mir.x - AGUJERO_NEGRO.centro.x, mir.y - AGUJERO_NEGRO.centro.y, mir.z - AGUJERO_NEGRO.centro.z)).toBeLessThan(NACIMIENTO_EMBLEMA_S2.radio);
+    expect(N.areas.some((a) => a.id === EMBLEMA_S2_AREA || a.id === KRAKEN_AREA)).toBe(false);
     // D79, D108, D126: every floor in a sphere of the solar system (the Sun and the four giants), none in its own
     // sphere, nor almost all in one; none lost (the 17 floors, the 3 big ones, the crown, the special floor, the plant).
     expect(L.hollow.esferas.every((e) => e.def.esfera !== undefined)).toBe(true);
@@ -376,7 +386,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(maestrosPlan(3).puestos.map((p) => p.def.id)).toEqual(MAESTROS.map((m) => m.id));
     expect(maestrosPlan(2).puestos.some((p) => MAESTROS.some((m) => m.id === p.def.id))).toBe(false);
     // D86 (T72, 2026-12-11): «los maestros del santuario 2 ~14–17»: 15 acuáticos, abisales, extintos y microscópicos.
-    expect(maestrosPlan(2).puestos.map((p) => p.def.id)).toEqual(MAESTROS_S2.map((m) => m.id));
+    // T101 (D130): y detrás, el emblema del 2 en su forma humana (el cangrejo herradura: no es maestro).
+    expect(maestrosPlan(2).puestos.map((p) => p.def.id)).toEqual([...MAESTROS_S2.map((m) => m.id), EMBLEMA_S2.id]);
     // T75 (D94): «deben seguir una temática»: 14, la vida que vence a la muerte (los demás, «Retirado»).
     expect(MAESTROS_S2.length).toBe(14);
     for (const id of ["turritopsis", "coscinasterias", "pulpo", "hydra", "tardigrado", "hallucigenia"]) expect(MAESTROS_S2.some((m) => m.id === id), id).toBe(true);

@@ -53,6 +53,8 @@ const CORTO: Readonly<Record<string, string>> = {
   arctica: "Almeja",
   lamellibrachia: "Gusano",
   limulus: "Limulus",
+  alvinella: "Pompeya",
+  kraken: "Kraken",
   turritopsis: "Inmortal",
   "rape-abisal": "Rape",
   "gamba-hidrotermal": "Gamba",

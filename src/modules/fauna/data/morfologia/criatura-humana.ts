@@ -1,6 +1,6 @@
 import { estatura, insectoHumano } from "./insecto-humano";
 import { HALLUCIGENIA, HYDRA, TARDIGRADO } from "./santuario2";
-import { ARCTICA, CELACANTO, COSCINASTERIAS, LAMELLIBRACHIA, LIMULUS, MONORHAPHIS, NAUTILO, ROTIFERO, SOMNIOSUS, TURRITOPSIS } from "./santuario2-mas";
+import { ALVINELLA, ARCTICA, CELACANTO, COSCINASTERIAS, LAMELLIBRACHIA, LIMULUS, MONORHAPHIS, NAUTILO, ROTIFERO, SOMNIOSUS, TURRITOPSIS } from "./santuario2-mas";
 import { PULPO } from "./pulpo";
 import { LADO, supuesto, type Hueso, type Morfologia, type V3 } from "./tipos";
 
@@ -333,6 +333,18 @@ export const LAMELLIBRACHIA_HUMANO: Morfologia = aAltura(humana(
   "el penacho rojo en lugar de pelo, sin ojos ni boca, el tubo pardo con sus anillos por la espalda como una armadura y las raíces finas al final de la cola",
 ), 0.95);
 
+/** EL GUSANO DE POMPEYA (T101): las cuatro branquias rojas en lugar de pelo, el vellón blanco de bacterias por la espalda y el tubo al final de la cola. */
+export const ALVINELLA_HUMANO: Morfologia = aAltura(humana(
+  ALVINELLA, cuerpo(0.26, 3, "carne", 0.05),
+  (hs) => {
+    for (let k = 0; k < 4; k++) hs.push(...cadena(`branquia-${k}`, "cabeza", [-0.05 + 0.033 * k, 0.1, 0], [Math.PI - 0.35 + 0.23 * (k - 1.5), 0, 0], 2, 0.07, 0.03, "branquia", -0.15));
+    for (const seg of ["mesotorax", "metatorax", "abdomen-0", "abdomen-1"]) hs.push(adorno(`vellon-${seg}`, seg, [0, 0, -0.07], [0.22, 0.2, 0.08], "vellon"));
+    hs.push(adorno("tubo-cola", "abdomen-2", [0, 0, -0.08], [0.1, 0.1, 0.14], "tubo"));
+  },
+  { carne: 0xc8c0b8, branquia: 0xc8202a, vellon: 0xece6d6, tubo: 0xb8a890, tarsos: 0xb8b0a8, ojos: 0xc8c0b8 },
+  "las cuatro branquias rojas en lugar de pelo, sin ojos, el vellón blanco de bacterias por la espalda y su tubo de las chimeneas al final de la cola",
+), 0.95);
+
 /** EL CANGREJO HERRADURA: el caparazón de herradura a la espalda, los ojos compuestos a los lados y el telson como cola. */
 export const LIMULUS_HUMANO: Morfologia = aAltura(humana(
   LIMULUS, cuerpo(0.36, 2, "caparazon", 0.06),
@@ -373,6 +385,7 @@ export const FORMA_HUMANA_S2: Readonly<Record<string, Morfologia>> = {
   monorhaphis: MONORHAPHIS_HUMANA,
   arctica: ARCTICA_HUMANA,
   lamellibrachia: LAMELLIBRACHIA_HUMANO,
+  alvinella: ALVINELLA_HUMANO,
   nautilo: NAUTILO_HUMANO,
   limulus: LIMULUS_HUMANO,
   celacanto: CELACANTO_HUMANO,

@@ -1,7 +1,7 @@
 import { ARBOLES_COLOSALES } from "../data/arboles-colosales";
 import { describe, expect, it, vi } from "vitest";
 import { Maestros, MAGIA_S, cadaCuantosFotogramas, perchasDe, yogaEn, SERIE_YOGA, type Fuera, type Hace, type SitioPuesto } from "./maestros";
-import { FORMA_HUMANA, LARGO_TOTAL_S2, MAESTROS, MAESTROS_S2, RETIRADOS_S2, TALLA_PUESTO, factorGigante, maestrosPlan, libreDe, maestroDeLeccion } from "../data/maestros";
+import { EMBLEMA_S2, FORMA_HUMANA, LARGO_TOTAL_S2, MAESTROS, MAESTROS_S2, RETIRADOS_S2, TALLA_PUESTO, factorGigante, maestrosPlan, libreDe, maestroDeLeccion } from "../data/maestros";
 import { AREAS_NAVE, QUE_EN_AREA, type AreaRotacion } from "../data/areas-nave";
 import { areaDe, huecoDe } from "./rotacion";
 import { CARRERA } from "../domain/carrera";
@@ -537,17 +537,21 @@ describe("T64 (D64, D68): en el santuario 2 los maestros son criaturas acuática
   const perchas2 = perchasDe(plan2);
   it("el 2: el pulpo, la hydra, el tardígrado y la hallucigenia, sin ningún insecto; el 3, sus 17 insectos", () => {
     expect(plan2.nivel).toBe(2);
-    expect(plan2.puestos.map((p) => p.def.id)).toEqual(MAESTROS_S2.map((m) => m.id));
+    // T101 (D130): detrás de los maestros, el emblema del 2 en su forma humana (el cangrejo herradura), que no enseña.
+    expect(plan2.puestos.map((p) => p.def.id)).toEqual([...MAESTROS_S2.map((m) => m.id), EMBLEMA_S2.id]);
+    expect(plan2.puestos.at(-1)!.def.emblema).toBe(true);
     // T72 (D86): como los 14 del 1 y los 17 del 3; cada uno con su hechizo (una opción, D53) y su forma humana.
     // T75 (D94): 14 con la temática «la vida que vence a la muerte»; los que no encajan, retirados con su motivo.
-    expect(plan2.puestos.length).toBe(14);
-    for (const id of ["hallucigenia", "hydra", "pulpo", "tardigrado", "turritopsis", "coscinasterias", "rotifero", "somniosus", "monorhaphis", "arctica", "lamellibrachia", "nautilo", "limulus", "celacanto"]) expect(plan2.puestos.map((p) => p.def.id), id).toContain(id);
+    expect(MAESTROS_S2.length).toBe(14);
+    for (const id of ["hallucigenia", "hydra", "pulpo", "tardigrado", "turritopsis", "coscinasterias", "rotifero", "somniosus", "monorhaphis", "arctica", "lamellibrachia", "alvinella", "nautilo", "celacanto"]) expect(plan2.puestos.map((p) => p.def.id), id).toContain(id);
     for (const id of Object.keys(RETIRADOS_S2)) expect(plan2.puestos.map((p) => p.def.id), id).not.toContain(id);
     // Los fijos de su especie (la esponja de vidrio, el gusano de tubo) no nadan en su tiempo libre: van al fondo.
     for (const id of ["monorhaphis", "lamellibrachia"]) for (const d of [0, 1, 2]) expect(libreDe(id, d), id).toBe("explora");
     for (const m of MAESTROS_S2) expect(hechizoQueEnsena(m.id)?.id, m.id).toBe(m.hechizo);
     expect(new Set(MAESTROS_S2.map((m) => m.hechizo)).size).toBe(MAESTROS_S2.length);
     for (const m of MAESTROS_S2) expect(hechizoQueEnsena(m.id)?.santuario, m.id).toBe(2);
+    // T101: el cangrejo herradura ya no es maestro (es el emblema); lo sustituye el gusano de Pompeya.
+    expect(MAESTROS_S2.some((m) => m.id === "limulus")).toBe(false);
     for (const p of plan2.puestos) expect(Object.keys(S3_PER_HUMAN), p.def.id).not.toContain(p.def.id);
     expect(maestrosPlan(3).puestos.map((p) => p.def.id)).toEqual(MAESTROS.map((m) => m.id));
     for (const m of MAESTROS_S2) expect(m.porque.length, m.id).toBeGreaterThan(10);

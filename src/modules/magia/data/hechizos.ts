@@ -233,7 +233,8 @@ export const CUIDAR: Hechizo = {
     m2("mitad", "Mitad", "Dos mitades", "coscinasterias", "se parte en dos sin perderse: nunca está sola y la compañía la rehace", { tipo: "cuidar", que: "compania" }, "vinculo", "la estrella de mar Coscinasterias se divide en dos y cada mitad rehace sus brazos (Crozier 1920)"),
     m2("concha", "Concha", "Concha cerrada", "arctica", "se guarda a tiempo y descansa: la calma que alarga la vida", { tipo: "cuidar", que: "calma" }, "escudo", "la almeja de Islandia se entierra con el metabolismo casi parado y vive más de 500 años (Strahl et al. 2011; Butler et al. 2013)"),
     m2("raices", "Raíces", "Raíces compartidas", "lamellibrachia", "vive mejor con otros: lo que da, le vuelve como comida", { tipo: "cuidar", que: "compania" }, "vinculo", "el gusano de tubo de las filtraciones frías devuelve sulfato a las bacterias del sedimento, que le hacen sulfuro, y vive siglos (Cordes et al. 2005; Bergquist et al. 2000)"),
-    m2("sangre-azul", "Azul", "Sangre azul", "limulus", "nota lo que enferma y cuida el cuerpo", { tipo: "cuidar", que: "forma" }, "aliento", "con la sangre del cangrejo herradura se hace el LAL, la prueba de las toxinas de las bacterias (Levin y Bang 1964)"),
+    // T101 (D130): el cangrejo herradura pasa a emblema del 2; su sitio de maestro (y de opción), al gusano de Pompeya.
+    m2("vellon", "Vellón", "Vellón del gusano de Pompeya", "alvinella", "aguanta quieta el calor y lo áspero, arropada por quien cuida", { tipo: "cuidar", que: "calma" }, "escudo", "el gusano de Pompeya vive con la cola en agua de hasta 50 °C, cubierto de un vellón de bacterias que alimenta con moco (Ravaux et al. 2013; Grzymski et al. 2008)"),
     m2("paciencia", "Paciencia", "Paciencia del celacanto", "celacanto", "vive despacio y en calma, sin prisa", { tipo: "cuidar", que: "calma" }, "calma", "el celacanto vive unos 100 años y su gestación dura cinco (Mahé et al. 2021)"),
   ],
 };

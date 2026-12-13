@@ -19,7 +19,7 @@
 import type { Hueso, V3 } from "@modules/fauna/data/morfologia/tipos";
 import type { Pose } from "@modules/fauna/data/morfologia/gestos";
 import { cerdoAt, GESTACION_DIAS, RECIEN_NACIDO_M, SACO, STAGES, type CerdoLook } from "./cerdo";
-import { ESCALA_EMBLEMA } from "./emblema";
+import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { HILO_MAX_M } from "./cerdo-concepto";
 
 /** The radius of the ball the thread winds into, as a share of the sac's width (ours). */

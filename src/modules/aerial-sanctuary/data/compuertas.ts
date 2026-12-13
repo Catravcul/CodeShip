@@ -27,7 +27,13 @@ export interface CompuertaS2 {
   readonly source: string;
 }
 
-/** Las compuertas de hoy. La de abajo (la planta nuclear, T97) se añade aquí. */
+/**
+ * D125 (T97): where the plant's gate is: on the sphere's wall at its waist, to the east, the farthest from every floor
+ * (~700 m from the nearest: nuestro); behind it, 60 m of rock or more to the plant's caverns, as the SFR of Forsmark.
+ */
+export const COMPUERTA_PLANTA = { polarDeg: 90, azDeg: 0 } as const;
+
+/** Las compuertas de hoy. */
 export const COMPUERTAS_S2: readonly CompuertaS2[] = [
   {
     id: "compuerta-arriba",
@@ -38,6 +44,16 @@ export const COMPUERTAS_S2: readonly CompuertaS2[] = [
     cruzar: `Al fondo de la fosa de las Sandwich del Sur, a ${FONDO_MARINO.marM.value.toLocaleString("es-ES")} m`,
     reality: "ficcion",
     source: `nuestro (D124): la esclusa de T80 sin su pozo; la fosa, ${FUENTES_S2.factorian}`,
+  },
+  {
+    id: "compuerta-planta",
+    nombre: "Compuerta de la planta nuclear",
+    destino: "planta-nuclear",
+    polarDeg: COMPUERTA_PLANTA.polarDeg,
+    azDeg: COMPUERTA_PLANTA.azDeg,
+    cruzar: "A la planta nuclear, tras 60 m de roca: la Central y la Planta Atómica",
+    reality: "ficcion",
+    source: `nuestro (D124, D125): una esclusa de agua en la pared; la planta, ${FUENTES_S2.forsmark}`,
   },
 ];
 

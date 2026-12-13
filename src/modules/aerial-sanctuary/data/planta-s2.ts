@@ -3,6 +3,8 @@ import type { WayPoint } from "../domain/route";
 import type { Instance } from "@modules/sanctuary-one/data/layout";
 import { AUTOSUSTENTO_S2, BALANCE_S2, CONSOLA_PLANTA, ENTRADA_S2, FONDO_MARINO, PLANTA_S2, RESIDENTES_S2, cotasS2, piezasPlanta, presionBar, type PiezaPlanta } from "./fondo-marino";
 import { centroEsfera, sueloEsfera } from "./pisos-esfera";
+import { compuerta, dondeCompuerta } from "./compuertas";
+import { SALAS_PN, PLANTA_NUCLEAR } from "./planta-nuclear";
 import type { EntradaVuelo, HollowBuilder } from "./montana";
 
 /**
@@ -89,6 +91,9 @@ export function buildPlantaS2(b: HollowBuilder, instances: Instance[], H: { read
   return { ...P, rect };
 }
 
+/** T97: the place in the water in front of the nuclear plant's gate (a point one flies to). */
+export const PUNTO_COMPUERTA_PLANTA = "planta-nuclear:compuerta";
+
 type WalkNear = (prefix: string, from: string, to: { x: number; z: number }, endId: string, box: Rect) => string | undefined;
 
 /**
@@ -155,6 +160,22 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
     point: pid,
     tower,
   });
+  // T97 (D125): the second gate, to the nuclear plant, in the wall; one flies to the water in front of it, and its
+  // caverns (another scene) are in the Map by it.
+  const cp = compuerta("compuerta-planta");
+  if (cp) {
+    const q = dondeCompuerta(E, cp, 32);
+    const gid = b.point(PUNTO_COMPUERTA_PLANTA, q.x, q.y, q.z);
+    const gi = b.points.findIndex((p) => p.id === gid);
+    (b.points as WayPoint[])[gi] = { ...b.points[gi]!, fly: PUNTO_COMPUERTA_PLANTA };
+    const o = { x: -q.dir.x, z: -q.dir.z };
+    const ol = Math.hypot(o.x, o.z) || 1;
+    b.machine({ id: "s2-compuerta-planta", kind: "compuerta", island: "entrenamiento", area: PUNTO_COMPUERTA_PLANTA, label: cp.nombre, what: `${cp.cruzar}: la esclusa se vacía y se abre en seco; dentro, el microrreactor eVinci de ${PLANTA_NUCLEAR.microrreactorMWe.value} MWe y el TRIGA de ${PLANTA_NUCLEAR.trigaMW.value} MW en su piscina`, x: q.x, y: q.y, z: q.z }, gid);
+    entradas.push({ id: PUNTO_COMPUERTA_PLANTA, area: PUNTO_COMPUERTA_PLANTA, tower: tower.id, building: tower.label, label: cp.nombre, kind: "tunel", x: q.x, y: q.y, z: q.z, out: { x: o.x / ol, z: o.z / ol }, point: gid });
+    b.area({ id: PUNTO_COMPUERTA_PLANTA, island: "entrenamiento", label: `${cp.nombre}: la Central y la Planta Atómica`, desc: `${cp.cruzar}. La planta, real y a escala (Cold Sanctuary §25): dos filas de cavernas de 46 × 30 m excavadas en la roca, con ${PLANTA_NUCLEAR.rocaM.value} m de roca o más hasta los pisos y el fondo del mar`, reality: "ficcion", centre: { x: q.x, y: q.y, z: q.z }, half: { x: 6, y: 6, z: 6 }, point: gid, tower });
+    for (const s of SALAS_PN.filter((x) => x.id !== "esclusa"))
+      b.area({ id: `planta-nuclear:${s.id}`, island: "entrenamiento", label: `${s.nombre} (planta nuclear)`, desc: `${s.que} (tras la compuerta de la planta: otra escena)`, reality: s.reality, centre: { x: q.x, y: q.y, z: q.z }, half: { x: 2, y: 2, z: 2 }, point: gid, tower });
+  }
   // What is in the rock round the sphere and in the lock-house on the sea floor: no walking there (CS §4), its area by the shaft.
   for (const s of AUTOSUSTENTO_S2.filter((q) => q.donde !== "planta" && q.id !== "s2-esclusa"))
     b.area({ id: `autosustento:${s.id}`, island: "entrenamiento", label: s.nombre, desc: `${s.que} (${s.donde === "roca" ? "en la roca, fuera de la esfera: no se entra" : "en la casa de la esclusa, en el fondo del mar"})`, reality: s.reality, centre: { x: m.x, y: m.y, z: m.z }, half: { x: 2, y: 2, z: 2 }, point: pid, tower });

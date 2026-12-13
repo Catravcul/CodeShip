@@ -1,6 +1,7 @@
 import type * as THREE from "three";
 import type { Walker } from "./adapters/input/walker";
 import { compuerta, type CompuertaS2, type DestinoCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
+import type { Procedure } from "@modules/sanctuary-one/data/retos";
 
 /**
  * EL ANFITRIÓN DE LAS COMPUERTAS (D124, T96; docs/design/santuario2.md «Las compuertas»): una compuerta de la nave lleva
@@ -22,6 +23,13 @@ export interface CompuertaEscenaHost {
   /** Vuelve a la nave por la misma compuerta. */
   exit(): void;
   openSettings(): void;
+  /** T97: the ship's board clock, hours (0–24 and on), for who is at work there. */
+  hora(): number;
+  /**
+   * T97: a machine's challenge on the ship's sheet (the same as the plant of self-sufficiency's): `beat(index, part)` at
+   * each step answered right (to act it out), `done(ok, texto)` when it closes, with what she won.
+   */
+  reto(q: Procedure, beat: (index: number, part: number) => void, done: (ok: boolean, texto: string) => void): void;
 }
 
 /** Una escena tras una compuerta. */
@@ -37,9 +45,10 @@ export interface ModuloEscena {
   crearEscena(host: CompuertaEscenaHost, c: CompuertaS2): EscenaCompuerta;
 }
 
-/** Un `import()` por destino: el trozo se descarga solo al cruzar. T97 añade aquí `"planta-nuclear"`. */
+/** Un `import()` por destino: el trozo se descarga solo al cruzar. */
 export const ESCENAS_COMPUERTA: Partial<Record<DestinoCompuerta, () => Promise<ModuloEscena>>> = {
   "fondo-hadal": () => import("./fondo-hadal"),
+  "planta-nuclear": () => import("./planta-nuclear"),
 };
 
 export interface CompuertaHostSetup extends Omit<CompuertaEscenaHost, "exit"> {
@@ -72,7 +81,7 @@ export class CompuertaHost {
     this.open?.e.dispose();
     const s = this.setup;
     s.camera.up.set(0, 1, 0);
-    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), exit: () => this.leave() }, c);
+    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave() }, c);
     this.open = { c, e };
     s.changed?.(e);
     return true;

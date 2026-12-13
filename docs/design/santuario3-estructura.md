@@ -17,6 +17,12 @@
 > nubes; sin montaña ni mar, cielo negro, Sol, curva de la Tierra y el mar de nubes 28 km más abajo con huecos al mar:
 > `adapters/three/reino-cielo.ts`) y la **isla** (la montaña, el despegue, el glaciar y la capa de nubes encima). La
 > puerta, la caída real y lo retirado: §14. Los pisos, con su madera otra vez (§4b). Ver §Mapa.
+>
+> **Hecho (T90, T92, 2026-12-13)**: los **molinos-árbol** (2: la demanda de ~1 MW + 1 de reserva) sustituyen a los E-33:
+> edificios-árbol del 1 (`buildTowers`) con la cara oeste libre para la hélice del Dongfang de 26 MW (310 m) a la altura
+> de la corriente en chorro; en la isla, columnas que suben a las nubes con su góndola y su hélice; en el reino, su
+> parte alta con 3 pisos cada uno. La **hidráulica**: la caída de agua desde las nubes, su torre con el vaso y la casa de
+> máquinas con dos Pelton (salto de Bieudron). §15 y [molinos-arbol.md](molinos-arbol.md).
 
 > Berón, 2026-11-28: «lee bien este mensaje y utilízalo para detallar en docs la estructura de sanctuary3 así evitamos
 > que se pierdan features cuando se hagan cambios como acaba de pasar».
@@ -52,11 +58,14 @@ El 3, dos zonas (el mismo aerial-sanctuary.ts con un parámetro de zona; cada un
 │  │  madera (losas, anillos y la losa de la cima del 1; su rellano alrededor, en tablas: D113, T89), sin nubes
 │  ├─ La nube de la abeja (T94 la hará esfera) y lo que estaba en nubes: casquetes de la lanzadera y del parque, los dos
 │  │  controles y la plataforma de tripulación, sobre sus cubiertas (sin muelle de alfombras ni pista: D118, D119)
+│  ├─ La parte alta de los 2 molinos-árbol (T90), con sus 3 pisos cada uno, que suben desde lo oscuro de abajo
 │  └─ Vacío alrededor; cielo negro con el Sol; abajo, la curva de la Tierra y el mar de nubes (cima a 12 km) con huecos
 │     por los que se ve el mar. Saltar o volar bajo el borde = la caída real (~2 min) → «¿Bajar a la isla?»
 └─ La isla (al nivel del mar): la Isla de las alturas con aspecto de Galápagos, su flora y fauna, la cabaña, el
    «Despegue a las nubes», el glaciar pequeño con su campamento; arriba, la capa de nubes (base a 1 200 m: 10,8 km a
    la escala 1:9 de la montaña) con huecos al cielo. Subir volando hasta ella → «¿Subir al reino de las nubes?»
+   Los 2 molinos-árbol (T90): sus bases en el mar, sus columnas que se pierden en las nubes y sus hélices de 310 m bajo
+   ellas; la caída de agua desde las nubes a la torre de recogida y su casa de máquinas con dos Pelton (T92)
 ```
 
 ### Antes de D110: una sola escena (D62–D76)
@@ -482,4 +491,18 @@ portal). Al fusionarlas, añadir aquí sus elementos y sus comprobaciones.
 | **Cambio de zona** | Guarda la partida con su llegada en la otra zona y recarga la página (`boot.ts` `goThroughClouds`, como el paso al 6), con la pantalla de carga | en vivo (Playwright, 2026-12-13) |
 | **Mapa** | Dos entradas, «Reino de las nubes (40 km)» y «La isla (bajo las nubes)», y el filtro «Zona»; el «Ir» a algo de la otra zona carga esa zona (por la puerta; nuestro) | en vivo |
 | **Lo que falta** (nuestro, pendiente) | Las integrantes en sus horas libres sobre el mar y la clase de elementales (16–18 h) se calculan en las dos zonas: en el reino no se ven las que están en la isla y al revés, pero no se van de una a otra por la puerta. Los vuelos planeados del reino aún suben a la cota de la cumbre (570 m) al cruzar, aunque allí no hay montaña | — |
+
+## §15 Molinos-árbol y hidráulica (D115, D117, T90, T92, 2026-12-13)
+
+Detalle, cuentas y fuentes: [molinos-arbol.md](molinos-arbol.md).
+
+| Elemento | Detalle | Prueba / recorrido |
+|---|---|---|
+| **Molinos-árbol** (ficción: el edificio; real: la máquina) | `data/molinos-arbol.ts`: cada uno, un edificio-árbol del 1 (`buildTowers`, sin copias) con `freeSide` = la cara oeste para la hélice; 3 pisos (mecánica, obra, garaje del submarino) en las otras caras, en el reino; sustituyen a los E-33 del 3 (la nube del parque ya no los pone) | `molinos-arbol.test.ts`, inventario §15 |
+| **La hélice** (real) | Dongfang 26 MW: rotor de 310 m, palas de 153 m, tren semi-directo; a ~10 km (corriente en chorro), con la densidad ISA (0,41 kg/m³) y 30 m/s (OMM): 26 MW (limitada por el generador). En la isla, buje a 1 020 m (9,2 km a 1:9), entera bajo la base de las nubes | `energia-altura.test.ts`, `molinos-arbol.test.ts` |
+| **Cuántos** (nuestro) | 2 = los que pide la demanda del 3 (~975 kW, Cold Sanctuary) con la potencia mediana de uno + 1 de reserva | `molinos-arbol.test.ts` |
+| **Isla** | Bases en el mar (−150, 330) y (1450, −1450), a > 7 rotores; columnas hasta 1 603 m, dentro de la capa de nubes; góndola con su tren, puntales y rellano | en vivo (Playwright, 2026-12-13), captura `s3t90-isla-molinos-caida.png` |
+| **Reino** | Su parte alta (340–407 m), con pisos andables y su tronco de agua; la columna de debajo se funde con lo oscuro | en vivo, captura `s3t90-reino-molino-pisos.png` |
+| **Hidráulica** (real como almacén; ficción el agua de arriba y la caída entera) | `data/hidraulica-s3.ts`: caída desde la base de las nubes al vaso (Ø 68 m) sobre su torre-tronco de 209 m (1 883 m a 1:9), tubería forzada, casa de máquinas en el mar con 2 Pelton de 26 MW (3,15 m³/s, chorros de 191,5 m/s, como Bieudron) | `hidraulica.test.ts`, `molinos-arbol.test.ts`, inventario §15 |
+| **Lo que falta** (nuestro) | En el mapa y las áreas; los MW en el Control de energía | — |
 

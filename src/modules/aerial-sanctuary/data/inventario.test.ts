@@ -1,3 +1,5 @@
+import { N_MOLINOS, POTENCIA_MOLINO_KW, buildMolinos } from "./molinos-arbol";
+import { HIDRAULICA, PELTON, buildHidraulica } from "./hidraulica-s3";
 import { ARBOLES_COLOSALES } from "@modules/aerial-sanctuary/data/arboles-colosales";
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
@@ -532,5 +534,23 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     for (const id of ["glaciar:pista", "entrenamiento:helipuerto", "glaciar:helipuerto", "muelle:muelle"]) expect(areaRetirada(id), id).toBe(true);
     expect(RETIRADO_S3.props).toEqual(expect.arrayContaining(["il76", "helideck", "carpet-pad", "nav-machine"]));
     expect(RETIRADO_S3.inertes).toContain("glaciar-avion");
+  });
+  it("§15 D115, D117 (T90, T92): los molinos-árbol (edificios-árbol del 1 con la hélice del Dongfang en una cara, en la corriente en chorro) sustituyen a los E-33, y la hidráulica recoge en la isla el agua que cae de las nubes", () => {
+    // Berón 2026-12-12: «los molinos pasan a ser edificios-árbol colosales… la hélice ocupa una cara» (D115).
+    const N = buildLayout(1.5, "nubes");
+    expect(N.props.some((p) => p.kind === "turbine")).toBe(false);
+    expect(N_MOLINOS).toBeGreaterThanOrEqual(2);
+    const isla = buildMolinos("isla", 1.5);
+    const reino = buildMolinos("reino", 1.5);
+    expect(isla.mecanismos).toHaveLength(N_MOLINOS);
+    for (const m of isla.mecanismos) expect(m.rotorR * 2).toBeGreaterThanOrEqual(310);
+    for (const t of isla.torres.towers) expect(t.column).toBeGreaterThan(CAPA_ISLA.cima);
+    expect(reino.torres.world.floors.filter((f) => /^molino-\d:piso-\d+$/.test(f.id))).toHaveLength(3 * N_MOLINOS);
+    expect(POTENCIA_MOLINO_KW).toBe(26000);
+    // D117: the catch structure with its Peltons (Bieudron's head).
+    const h = buildHidraulica(1.5);
+    expect(h.torre.towers).toHaveLength(1);
+    expect(PELTON.saltoBrutoM.value).toBe(1883);
+    expect(HIDRAULICA.caidaDesde).toBe(CAPA_ISLA.base);
   });
 });

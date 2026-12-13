@@ -128,7 +128,8 @@ export function launchStage(layout: S3Layout): Stage | undefined {
   const dir = Math.sign(tower.z - f9.z) || 1;
   // The Dragon's side (Ø 4 m), the white room, then the arm to the tower's face (the tower is drawn k times wider).
   const side = f9.z + dir * 2;
-  const face = tower.z - dir * 3.3 * layout.k;
+  // D116 (T91): the 3's tower is LC-39A's at true size (its side in the prop); the sea's, 6,6 m drawn k times wider.
+  const face = tower.z - dir * (tower.size ? tower.size.z / 2 : 3.3 * layout.k);
   const back = dir > 0 ? S : N;
   const spot = (z: number, yy = y): StageSpot => ({ x: f9.x, y: yy, z, face: back });
   return {

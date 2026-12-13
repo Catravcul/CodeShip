@@ -17,6 +17,14 @@
 > nubes; sin montaña ni mar, cielo negro, Sol, curva de la Tierra y el mar de nubes 28 km más abajo con huecos al mar:
 > `adapters/three/reino-cielo.ts`) y la **isla** (la montaña, el despegue, el glaciar y la capa de nubes encima). La
 > puerta, la caída real y lo retirado: §14. Los pisos, con su madera otra vez (§4b). Ver §Mapa.
+>
+> **Hecho (T91, 2026-12-13, D116)**: el **lanzacohetes** del reino, sobre la nube colosal de la plataforma: dos columnas
+> que son edificios-árbol del santuario 1 (su mismo código, `buildTowers`: tronco de agua, armazón, ramas y puntas, base
+> negra) bajo una cubierta de madera a la altura de la regla de Cold Sanctuary (lo más alto + 30 m: 502 m de la escena),
+> con la 39A a escala real: torre fija de 105,8 m, brazo de acceso a 80,8 m, trinchera de 149 × 17,7 × 12,8 m con su
+> deflector, el Falcon 9 en su soporte y el diluvio; de ahí sale el lanzamiento de la fase 6
+> ([santuario3-lanzamiento.md](santuario3-lanzamiento.md)). Del piso especial, en el 3 solo quedan el **gimnasio y la sala
+> de trajes**: las salas del cuartel (puestos 1–10) son del 2 (D119). Inventario §15.
 
 > Berón, 2026-11-28: «lee bien este mensaje y utilízalo para detallar en docs la estructura de sanctuary3 así evitamos
 > que se pierdan features cuando se hagan cambios como acaba de pasar».
@@ -51,7 +59,8 @@ El 3, dos zonas (el mismo aerial-sanctuary.ts con un parámetro de zona; cada un
 │  ├─ Los 20 pisos en su corona (los 18 del santuario 1, la cima de Ciencias, el piso especial) sobre su suelo de
 │  │  madera (losas, anillos y la losa de la cima del 1; su rellano alrededor, en tablas: D113, T89), sin nubes
 │  ├─ La nube de la abeja (T94 la hará esfera) y lo que estaba en nubes: casquetes de la lanzadera y del parque, los dos
-│  │  controles y la plataforma de tripulación, sobre sus cubiertas (sin muelle de alfombras ni pista: D118, D119)
+│  │  controles y el lanzacohetes (D116, T91: dos columnas-árbol de agua con la 39A a escala real encima), sobre sus
+│  │  cubiertas (sin muelle de alfombras ni pista: D118, D119); del piso especial, solo el gimnasio y la sala de trajes
 │  └─ Vacío alrededor; cielo negro con el Sol; abajo, la curva de la Tierra y el mar de nubes (cima a 12 km) con huecos
 │     por los que se ve el mar. Saltar o volar bajo el borde = la caída real (~2 min) → «¿Bajar a la isla?»
 └─ La isla (al nivel del mar): la Isla de las alturas con aspecto de Galápagos, su flora y fauna, la cabaña, el
@@ -389,6 +398,7 @@ las aves suben en las térmicas, planean y se posan con las alas plegadas. Los �
 
 | Qué | Cuándo y cita | Prueba de que no vuelve |
 |---|---|---|
+| **Las salas del cuartel en el 3** (NBL, simuladores, robótica, centrífuga, centro médico, SVMF, supervivencia, control de misión: los puestos 1–10) y **la plataforma de tripulación sobre su nube** (cubierta sin columnas, con la torre de 77 m) | 2026-12-12 (D119) «el entrenamiento pasa al 2»; (D116) «la plataforma también es un edificio-árbol con relleno de agua». Siguen en el plano de la nave (`buildLayout(k, "nave")`, el 2); en el 3, `SALAS_ESPECIAL_S3` (gimnasio y trajes) y el lanzacohetes (T91) | inventario §15; `lanzacohetes.test.ts` |
 | **El helicóptero S-92, los helipuertos** (del campus, de la lanzadera, de la plataforma y del glaciar) **y las máquinas de navegación**, **las alfombras y el muelle aéreo**, y **la pista de hielo azul con el Il-76MDK** (su nube en rodillo): sus datos siguen en el plano (las pruebas de los puestos y el entrenamiento del 2, T95); el 3 no los dibuja ni los anda; el puesto 6 (el Il-76) queda **inerte** en el 3 | 2026-12-12 (D118) «fuera cualquier alfombra o transporte que no sea el cohete, porque todos sus miembros vuelan»; (D119) «la pista y el Il-76 se van con él» | inventario §14; `reino-nubes.test.ts` |
 | **Las nubes bajo los pisos** (los cúmulos y sus cimas que se andaban) y las de las estructuras, en el reino | 2026-12-12 (D113) «vuelven a su suelo de madera y sus anillos de madera… de momento dejarán de ir sobre nubes» | inventario §14; captura `s3t89-reino-pisos-madera.png` |
 | **El 3 en una sola escena** (los pisos alrededor de la cumbre de la isla) | 2026-12-12 (D110) «No es posible volar de una a otra porque la distancia es colosal. Dos escenas» | inventario §14 |
@@ -483,3 +493,14 @@ portal). Al fusionarlas, añadir aquí sus elementos y sus comprobaciones.
 | **Mapa** | Dos entradas, «Reino de las nubes (40 km)» y «La isla (bajo las nubes)», y el filtro «Zona»; el «Ir» a algo de la otra zona carga esa zona (por la puerta; nuestro) | en vivo |
 | **Lo que falta** (nuestro, pendiente) | Las integrantes en sus horas libres sobre el mar y la clase de elementales (16–18 h) se calculan en las dos zonas: en el reino no se ven las que están en la isla y al revés, pero no se van de una a otra por la puerta. Los vuelos planeados del reino aún suben a la cota de la cumbre (570 m) al cruzar, aunque allí no hay montaña | — |
 
+
+## §15 El lanzacohetes del reino (D116, T91, 2026-12-13)
+
+| Elemento | Detalle | Prueba / recorrido |
+|---|---|---|
+| **Las columnas** | Dos edificios-árbol del santuario 1 (`buildTowers`, su mismo código y dibujo: tronco de agua, acrílico, puerta con máscaras, armazón de madera, ramas a dos puntas de frutales, base negra), sin pisos, sobre la nube colosal de la plataforma; sus puntas, fuera de la cubierta | `lanzacohetes.test.ts`, inventario §15 |
+| **La cubierta y la regla** | Madera de 14 m sobre sus techos; su cima, ≥ lo más alto de alrededor + 30 m (regla de altura de Cold Sanctuary) y a ≥ 300 m de los pisos | `lanzacohetes.test.ts` |
+| **La 39A a escala real** | Torre fija de 105,8 m (columna de madera y agua con su pararrayos), brazo de acceso a 80,8 m, trinchera de 149,4 × 17,7 × 12,8 m con su deflector, el Falcon 9 en su soporte de 15 m, el diluvio al despegar | `lanzacohetes.test.ts`; PX-48 |
+| **El cuartel** | Del piso especial quedan en el 3 el gimnasio y la sala de trajes (`SALAS_ESPECIAL_S3`); lo demás es del 2 (D119) | inventario §4b, §15 |
+
+Detalle, fuentes y lo nuestro: [santuario3-lanzamiento.md](santuario3-lanzamiento.md) «El lanzacohetes del reino».

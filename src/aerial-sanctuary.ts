@@ -128,6 +128,7 @@ import { TrainerCrowd } from "./adapters/three/s3-trainers";
 import { S3Rigs } from "./adapters/three/s3-rigs";
 import { S3Simulators, paintRendezvous, paintSimScreen, type SimKind } from "./s3-simulators";
 import { S3Launch } from "./adapters/three/s3-launch";
+import { delLanzacohetes } from "@modules/aerial-sanctuary/data/lanzacohetes";
 import { S3Biome } from "./s3-biome";
 import { S3Abeja } from "./s3-abeja";
 import { armMoves } from "@modules/robotics/application/arm-chores";
@@ -240,10 +241,10 @@ const sinLosa = new Set(L.nubes?.sinLosa ?? []);
 const fMid = (f: { x0: number; x1: number; z0: number; z1: number }, y: number) => ({ x: (f.x0 + f.x1) / 2, y, z: (f.z0 + f.z1) / 2 });
 // D113 (T89): in the kingdom the floors leave their clouds: the structures' decks are drawn again, and each cloud's top
 // round a floor is its wooden deck (sanctuary 1's planks, woodDeck), not a cloud.
-const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0) && enZona(fMid(f, f.y), f.area) && !(NUBES && (L.hollow.s1Floors.has(f.id) || f.id.includes(":cubierta-") || (!REINO_Z && sinLosa.has(f.area)))));
+const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0) && enZona(fMid(f, f.y), f.area) && !(L.lanzacohetes && delLanzacohetes(f.area)) && !(NUBES && (L.hollow.s1Floors.has(f.id) || f.id.includes(":cubierta-") || (!REINO_Z && sinLosa.has(f.area)))));
 // The floors of glass of the spheres are drawn with them (s3-pisos-esfera.ts), not as boxes.
 const floorsIn = L.world.floors.filter((f) => inHall(f.x0, f.z0) && !L.hollow.s1Floors.has(f.id) && !f.id.includes(":cubierta-"));
-const watersOut = L.world.waters.filter((w) => (!inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000) && !(NUBES && s1Waters.has(w.id)) && (!ZONA || WORLD.waters.includes(w)));
+const watersOut = L.world.waters.filter((w) => (!inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000) && !(L.lanzacohetes && delLanzacohetes(w.area)) && !(NUBES && s1Waters.has(w.id)) && (!ZONA || WORLD.waters.includes(w)));
 const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 < 4000 && !s1Waters.has(w.id) && !isHallLake(w.id));
 const seaMesh = buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina") && enZona(fMid(w, w.yTop), w.area)));
 // D76 (T67): the sea is water again round the island (T62 had drawn it as a sea of clouds).
@@ -869,6 +870,8 @@ scene.add(rigs.root);
 const padStage = launchStage(L);
 const launch = new S3Launch(parts, L, stages.get(10), padStage);
 scene.add(launch.root);
+// D116 (T91): the launch pad is the kingdom's.
+if (ISLA_Z) launch.pad?.removeFromParent();
 launch.painter = paintRendezvous;
 // D119 (T95): post 6 in the 2, the spacewalk run in the ship's water (the ISS section and the safety divers).
 const nblAgua = stages.get(6) ? new S2NblAgua(stages.get(6)!) : undefined;
@@ -881,8 +884,9 @@ stage.onCue = (c) => {
 };
 rigs.painter = paintSimScreen;
 // Post 8's simulators flown by hand (Dragon's docking, the LM's landing).
-const lmBlock = L.blocks.find((q) => q.look === "lm-maqueta")!;
-const sims = new S3Simulators(root, scene, stages.get(8)!, { x: (lmBlock.x0 + lmBlock.x1) / 2, y: 0, z: (lmBlock.z0 + lmBlock.z1) / 2 });
+// (T91: the 3 has no simulators' rooms, the cuartel's are the 2's: there only the launch's rendezvous by hand, in her seat.)
+const lmBlock = L.blocks.find((q) => q.look === "lm-maqueta");
+const sims = new S3Simulators(root, scene, (stages.get(8) ?? padStage)!, lmBlock ? { x: (lmBlock.x0 + lmBlock.x1) / 2, y: 0, z: (lmBlock.z0 + lmBlock.z1) / 2 } : { x: 0, y: -9000, z: 0 });
 /** The machine whose simulator she is flying (its sign comes back when she is done). */
 let simAt = "";
 sims.onSay = (t) => say(t, 6);

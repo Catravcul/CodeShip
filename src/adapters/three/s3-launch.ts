@@ -6,6 +6,7 @@ import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { ELECTRON } from "@modules/aerial-sanctuary/data/facts";
 import { safetyDistanceM } from "@modules/aerial-sanctuary/domain/safety";
 import type { SceneParts } from "./aerial-models";
+import { buildLanzacohetes } from "./s3-lanzacohetes";
 
 /**
  * The launches of phase 6 (docs/design/santuario3-lanzamiento.md): post 10's Electron rising off the launch tree's
@@ -68,9 +69,18 @@ export class S3Launch {
   private armOut = false;
   private readonly display: { canvas: HTMLCanvasElement; tex: THREE.CanvasTexture; mesh: THREE.Mesh } | undefined;
   private cita: Extract<FalconCue, { phase: "cita" }> | undefined;
+  /** D116 (T91): the 3's launch pad in the kingdom (a water tree-building at true size) and its deluge. */
+  readonly pad: THREE.Group | undefined;
+  private readonly diluvio: THREE.Group | undefined;
 
   constructor(parts: SceneParts, L: S3Layout, control: Stage | undefined, pad: Stage | undefined) {
     const k = L.k;
+    if (L.lanzacohetes) {
+      const v = buildLanzacohetes(L.lanzacohetes);
+      this.pad = v.root;
+      this.diluvio = v.diluvio;
+      this.root.add(v.root);
+    }
     // ── The Electron on its crown, and its picture on mission control's front screen ──
     this.electron = parts.electron;
     if (this.electron) {
@@ -136,7 +146,7 @@ export class S3Launch {
       this.display = { canvas, tex, mesh: dm };
       // The crew access arm and the white room, from the tower's face to Dragon's hatch; it swings on the tower.
       const dir = Math.sign(tower.z - f9.z) || 1;
-      const face = tower.z - dir * 3.3 * k;
+      const face = tower.z - dir * (tower.size ? tower.size.z / 2 : 3.3 * k);
       const side = f9.z + dir * 2;
       const len = Math.abs(face - (side + dir * WHITE_ROOM_M));
       const armY = pad.her["brazo-acceso"]!.y;
@@ -195,6 +205,7 @@ export class S3Launch {
       p.visible = true;
     }
     this.fFlame.visible = false;
+    if (this.diluvio) this.diluvio.visible = false;
     this.fPhase = "brazo";
     this.flightT = 0;
     this.sepT = this.orbitT = -1;
@@ -257,6 +268,8 @@ export class S3Launch {
       this.falcon.position.y = this.fRest.y + 0.5 * FALCON_A * this.flightT * this.flightT;
       this.fFlame.visible = this.sepT < 0;
     }
+    // The deluge: from just before ignition, its peak 9 s after liftoff, while the rocket is still near the pad (LC-39A).
+    if (this.diluvio) this.diluvio.visible = flying && this.flightT < 20;
     // The first stage falls back after separation; then the second leaves Dragon alone.
     if (this.sepT >= 0 && this.parts.first) {
       this.sepT += dt;

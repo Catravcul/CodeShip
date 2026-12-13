@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-13
 
+- **El lanzacohetes del reino, un edificio-árbol de agua con la 39A a escala real (T91, D116)**: dos columnas del
+  santuario 1 (tronco de agua, armazón, ramas y puntas) bajo una cubierta de madera a la altura de la regla de Cold
+  Sanctuary; encima, la torre fija de 105,8 m, el brazo de acceso a 80,8 m, la trinchera de 149 m con su deflector, el
+  Falcon 9 en su soporte y el diluvio al despegar; de ahí sale el lanzamiento de la fase 6 (a 40 km, el 99,7 % del aire
+  queda abajo). En el 3, del piso especial solo quedan el gimnasio y la sala de trajes; PX-46 y PX-47 juegan el cuartel
+  en el 2 y PX-48 lanza con el permiso de una partida del 2 ([santuario3-lanzamiento.md](docs/design/santuario3-lanzamiento.md)).
 - **El 3 en dos escenas: el reino de las nubes y la isla (T88, T89, T93; D110–D113, D118, D119)**: el reino a ~40 km
   (pisos, abeja, estructuras; cielo negro con el Sol, la curva de la Tierra y el mar de nubes a 12 km con huecos al mar)
   y la isla de Galápagos con la capa de nubes encima, cada una cargada aparte. Saltar del reino es una caída real

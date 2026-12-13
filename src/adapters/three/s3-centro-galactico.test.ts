@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as THREE from "three";
-import { CUERPOS } from "@modules/aerial-sanctuary/data/centro-galactico";
+import { AGUJERO_NEGRO_VELO, CUERPOS } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { CentroGalactico } from "./s3-centro-galactico";
 
 describe("D95, D96 (T76): las esferas del sistema solar", () => {
@@ -14,17 +14,25 @@ describe("D95, D96 (T76): las esferas del sistema solar", () => {
     expect(gold).toEqual([]);
   });
 
-  it("cada una, su piel de burbuja de aire (la de los pisos, D60) y sus suelos de cristal de lado a lado, que giran con ella", () => {
+  it("D126 (T98): cada una, solo su piel de burbuja de aire (la de los pisos, D60): sin estatuas ni suelos de cristal", () => {
     for (const b of CUERPOS) {
       const g = c.root.getObjectByName(`esfera-${b.id}`)!;
       const piel = g.getObjectByName(`vidrio-${b.id}`) as THREE.Mesh;
       expect((piel.material as THREE.ShaderMaterial).name, b.id).toBe("piel-burbuja");
-      const suelos = g.getObjectByName(`suelos-${b.id}`) as THREE.Mesh;
-      expect(suelos, b.id).toBeDefined();
-      expect((suelos.material as THREE.Material).transparent, b.id).toBe(true);
-      // In the sphere's group (turning with it), with its statues turned the same way.
-      expect(suelos.parent, b.id).toBe(g);
-      expect(suelos.rotation.z, b.id).toBe(g.getObjectByName(`estatuas-${b.id}`)!.rotation.z);
+      expect(g.getObjectByName(`suelos-${b.id}`), b.id).toBeUndefined();
+      expect(g.getObjectByName(`estatuas-${b.id}`), b.id).toBeUndefined();
     }
+  });
+
+  it("D126: el agujero negro, un velo oscuro transparente que no tapa lo de dentro; su anillo y su disco giran con el sistema (quietos)", () => {
+    const s = c.root.getObjectByName("sgra-sombra") as THREE.Mesh;
+    const m = s.material as THREE.MeshBasicMaterial;
+    expect(m.transparent).toBe(true);
+    expect(m.opacity).toBe(AGUJERO_NEGRO_VELO.opacidad);
+    expect(m.depthWrite).toBe(false);
+    const disco = c.root.getObjectByName("sgra-disco") as THREE.Mesh;
+    const t0 = (disco.material as THREE.ShaderMaterial).uniforms.time!.value;
+    c.update(120);
+    expect((disco.material as THREE.ShaderMaterial).uniforms.time!.value).toBe(t0);
   });
 });

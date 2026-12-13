@@ -58,8 +58,10 @@ y la compuerta de la esclusa, que cierra la boca a ras de la roca (acero, con su
 queda detrás, porque el cielo pintado tapa todo lo que hay más allá de la pared. Si
 Berón prefiere ver más roca (toda la pared, o una banda en el ecuador), es cambiar `ENTRADA_S2.rocaR`.
 
-> **Desde T68 (D79)** la burbuja de la planta está dentro del Sol, en su terraza 1, detrás de las estatuas
-> (`PLANTA_EN_EL_SOL` en `data/pisos-esfera.ts`); el resto de pisos también está dentro del Sol (montana-hueca.md).
+> **Desde T98 (D126)** la planta está dentro del Sol, en su nivel más bajo, en su propio cristal, bajo los dos pisos
+> pequeños de Servicios (`PLANTA_EN_EL_SOL` en `data/pisos-esfera.ts`); los demás pisos, en Júpiter, Saturno, Urano y
+> Neptuno. La esfera ya no tiene estatuas ni terrazas; los planetas, encogidos por 0,73, están en sus órbitas y quietos;
+> Sagitario A\* es un velo transparente con el sitio del nacimiento del emblema (montana-hueca.md «La esfera limpia»).
 
 ### Lo que la hace habitable y autosustentable
 

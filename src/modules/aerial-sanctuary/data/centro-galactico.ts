@@ -1,32 +1,27 @@
 import { ESFERA, type Vec } from "./esfera";
 import { MURAL_PLANETS } from "./muros-nave";
-import { muralEnEstatuas } from "./estatuas";
-import { AGUJERO_NEGRO_POLO, AGUJERO_NEGRO_TALLA } from "./agujero-negro";
+import { AGUJERO_NEGRO_POLO, AGUJERO_NEGRO_TALLA, AGUJERO_NEGRO_VELO, NACIMIENTO_EMBLEMA_S2 } from "./agujero-negro";
 
-export { AGUJERO_NEGRO_POLO, AGUJERO_NEGRO_TALLA };
-import { circular, comprimido, eclipticaAEsfera, ecuatorialAEcliptica, enMarco, giro, poloDe, type Ejes, type Orbita, type V3 } from "../domain/orbitas";
+export { AGUJERO_NEGRO_POLO, AGUJERO_NEGRO_TALLA, AGUJERO_NEGRO_VELO, NACIMIENTO_EMBLEMA_S2 };
+import { circular, comprimido, eclipticaAEsfera, enMarco, type Ejes, type Orbita, type V3 } from "../domain/orbitas";
 
 /**
- * EL CENTRO GALÁCTICO (D43, D48, T50; D78, T68; docs/design/montana-hueca.md «El sistema solar en el centro»).
+ * EL CENTRO GALÁCTICO (D43, D48, T50; D78, T68; D108, T83; D126, T98; docs/design/montana-hueca.md «La esfera limpia»).
  *
- * Berón (2026-12-10, D43): «los murales pasen a ser objetos 3D, ¿quizás estatuas? Y estarían dentro de esferas
- * transparentes que harían de marco; las esferas deben rotar y orbitar similar a los planetas reales…». D78 (2026-12-11):
- * «puedes mover el agujero negro al extremo opuesto a la vía láctea y que el sistema solar vaya en el centro y ya no gire
- * alrededor del agujero negro, entonces agrandar todas las esferas, tiene todo el centro disponible… el sistema solar es
- * el protagonista del lugar y deben crecer sus esferas para ser visibles a la distancia como cuando eran murales».
+ * D78 (Berón 2026-12-11): the black hole at the pole opposite the Milky Way, the solar system in the middle. D126 (T98,
+ * Berón 2026-12-12): «fuera las estatuas y sus terrazas (se quedan las esferas); los planetas, más pequeños, para que
+ * todos entren en su órbita; el movimiento: o se quita, o todos (también el Sol) se mueven tan despacio que no estorbe;
+ * el agujero negro, transparente».
  *
- * SAGITTARIUS A* (as the EHT saw it) is at the sphere's lower pole, opposite the Milky Way painted overhead (T59). The
- * SUN, in its sphere, is in the hall's MIDDLE, still (it no longer goes round the black hole); round it, the eight
- * planets in theirs, on their orbits (real inclinations and nodes, J2000) in the ecliptic, which is the hall's level;
- * each planet turns on its real pole (IAU), at its real rate (Venus and Uranus the other way). The periods compressed
- * by ONE power law (`LEY`, domain/orbitas.ts `comprimido`): the fifth root of the real ratios, a year a minute. The
- * Sun's inside stands still (its floors, D79: data/pisos-esfera.ts, are inside it). Each sphere holds its mural as
- * statues (D77: data/estatuas.ts).
- *
- * Sizes (nuestro, D108, T83; before D78): the Sun's sphere ¼ of T68's (85 m), the planets three times T68's; the giants
- * (they hold the sanctuary's floors with the Sun, D108) stand still where the hall has room for them (`QUIETOS`), the
- * farthest ~40 m from the wall; the rocky planets go round the Sun (centro-galactico.test.ts: none touches another, the
- * black hole or the wall at any time). Sizes between planets: T36's square root.
+ * SAGITTARIUS A* (as the EHT saw it, its shadow now a dark see-through ball: the 2's emblem is born in it, D130) is at the
+ * sphere's lower pole, opposite the Milky Way painted overhead (T59). The SUN, in its bubble, is in the hall's middle;
+ * round it, the eight planets in theirs, EACH ON ITS ORBIT in the ecliptic (the hall's level), in their real order: the
+ * whole system T83's shrunk by ONE factor (`ESCALA.factor`, orbits and radii alike), as small as the floors they hold
+ * allow (Saturn keeps the special floor). The spheres are bare bubbles of air (no statues, no terraces: D126) holding the
+ * sanctuary's floors (data/pisos-esfera.ts). They all move as ONE: the same slow turn round the Sun's axis for every
+ * body (`MOVIMIENTO`; the Sun and the black hole's disc turn with it), so none ever comes nearer another; by default
+ * (nuestro, T98) the turn is 0, all still: the floors' walking (domain/walk.ts) is of still boxes and a floor cannot
+ * leave the sphere that holds it.
  */
 
 const RAD = Math.PI / 180;
@@ -60,40 +55,50 @@ export const AGUJERO_NEGRO = {
 export const discoNormal = (): V3 => ({ x: 0, y: Math.cos(AGUJERO_NEGRO.discoDeg * RAD), z: -Math.sin(AGUJERO_NEGRO.discoDeg * RAD) });
 
 /**
- * THE COMPRESSION (nuestro): a real period of P days lasts `base` × (P / 1 year)^k seconds of the game. A year, a minute;
- * the fifth root keeps the order and lets every motion be seen without dizziness: the Earth's day 18 s, Jupiter's 15 s,
- * Venus' 55 s backwards, the Sun's 35 s; Mercury's year 45 s, Neptune's 2 min 46 s; the galaxy's year 47 min.
+ * THE COMPRESSION (nuestro, kept as data since D126): a real period of P days lasts `base` × (P / 1 year)^k seconds of
+ * the game (a year, a minute). Since D126 (T98) no sphere moves by it: they all go by `MOVIMIENTO`.
  */
 export const LEY = { base: 60, k: 0.2 } as const;
 
-/** A sphere of the solar system: its body, its size here, its orbit and its turn. */
+/**
+ * THE MOTION (D126, T98; Berón 2026-12-12: «o se quita, o todos (también el Sol) se mueven tan despacio que no
+ * estorbe»; «nada que se mueva y otras cosas no»). ONE turn for everything: every planet round the Sun on its orbit,
+ * every sphere on its axis (the Sun's too) and the black hole's disc and ring, all at the same angle a second, so the
+ * whole system turns as one body (none ever nearer another: centro-galactico.test.ts). `vueltaHoras`: game hours for one
+ * turn; 0, all still. Default 0 (nuestro): the floors in the spheres are walked as still boxes (domain/walk.ts) and the
+ * masters, their routes and «Ir» are fixed points; turning, the spheres would leave their floors behind. To set it going
+ * (say 6: Mercury's orbit, the shortest, ~4 cm a minute) the walking must first go with the spheres (pending, montana-hueca.md).
+ */
+export const MOVIMIENTO = { vueltaHoras: 0, source: "nuestro (D126, T98)", label: "ficcion" } as const;
+/** The turn of the whole system at time t (s), radians (0 while `vueltaHoras` is 0). */
+export const giroEn = (t: number, vueltaHoras: number = MOVIMIENTO.vueltaHoras): number => (vueltaHoras > 0 ? (2 * Math.PI * t) / (vueltaHoras * 3600) : 0);
+
+/** A sphere of the solar system: its body, its size here, its orbit and its real data. */
 export interface Cuerpo {
   readonly id: string;
   readonly name: string;
-  /** Its glass sphere's radius, m (round its mural: `mural.r` × `mural.sx` and some air). */
+  /** Its bubble's radius, m (Saturn's round its rings). */
   readonly radio: number;
-  /** How far out anything of it goes from its middle (its glass), m. */
+  /** How far out anything of it goes from its middle, m (its bubble). */
   readonly alcance: number;
+  /** Saturn's rings out to this share of its body (as painted on the wall, T36); 1 for the rest. */
+  readonly sx: number;
   /**
-   * Its mural (D77, T68: as statues on terraces, data/estatuas.ts): a disc of radius `r` m (its body; Saturn's rings out
-   * to `sx` of it, as painted on the wall), its plane through the pole, `z` m from the middle towards its face (the Sun's,
-   * forward: its floors behind it, D79); a planet's turns with it and shows its face to every side in a day.
+   * Its orbit round the Sun (none for the Sun): its radius (ours: T83's × ESCALA.factor), in the ecliptic (the hall's
+   * level: inclination and node 0, so all turn as one), and where on it it stands (`L0Deg`, ecliptic longitude, ours:
+   * `SITIO`). Its real elements: `real`.
    */
-  readonly mural: { readonly r: number; readonly sx: number; readonly z: number };
-  /** Its orbit round the Sun (none for the Sun): radius (ours) and elements (REAL, JPL, J2000). */
   readonly orbita?: Orbita;
+  /** Its real orbit's elements (JPL, J2000): inclination, node, mean longitude, degrees. */
+  readonly real?: { readonly incDeg: number; readonly nodeDeg: number; readonly L0Deg: number };
   /** Its sidereal year, days (REAL, NASA). */
   readonly añoDias?: number;
   /** Its pole: right ascension and declination, J2000, degrees (REAL, IAU WGCCRE 2015). */
   readonly polo: { readonly ra: number; readonly dec: number };
   /** Its sidereal day, days; negative, retrograde (REAL, IAU: 360° / Ẇ). */
   readonly diaDias: number;
-  /** Its obliquity to its orbit, degrees (REAL, NASA: to check the pole and the sense). */
+  /** Its obliquity to its orbit, degrees (REAL, NASA). */
   readonly oblicuidad: number;
-  /** Its orbit's plane over the ecliptic, m (0 but for a still giant: `QUIETOS`). */
-  readonly alto: number;
-  /** It holds floors and stands still (the Sun and the giants, D108): no orbit, no turn, its pole up and its face south. */
-  readonly quieto?: boolean;
 }
 
 /** The planets' murals on the wall (T36–T42): Mercury's radius `mercurioDeg` seen from the middle, the rest by the square root of the real diameters (k); Saturn's rings out to `saturnoSx`. */
@@ -107,50 +112,53 @@ const enPared = (id: string): number => {
 const sxDe = (id: string) => (id === "saturno" ? MURAL_DEG.saturnoSx : 1);
 
 /**
- * THE SIZES (D108, T83; before, D78 and T68: the Sun's sphere 340 m, the biggest thing in the hall). Berón (2026-12-11,
- * D108): «el sol del 2 es demasiado grande y se lleva todo el protagonismo: a ¼ de su tamaño, y triplica el tamaño de las
- * demás esferas; el sistema solar casi puede tocar los bordes de la nave». The Sun's sphere `solRadio` m (¼ of T68's 340),
- * the planets `parte` = 3 × T68's share of their murals on the wall (`parteT68`: what made them fit in a line to 985 m
- * round the 340 m Sun). `aire`: the glass round the mural; `margen`: between two spheres, m. `plano`: in a sphere that
- * holds floors (the Sun and the four giants, `QUIETOS`) the mural stands that share of its radius forward of its middle
- * (its face to the south), the floors behind it (D79). FICCIÓN marcada (nuestro): the sizes; the order and the murals'
- * proportions (T36's square root of the real diameters), real.
+ * T83'S SOLAR SYSTEM (D108, kept as the base the factor shrinks): the Sun's sphere 85 m (¼ of T68's 340), each planet's
+ * three times T68's share of its mural on the wall (`parteT68`: what made them fit in a line to 985 m round the 340 m
+ * Sun; T36's square root of the real diameters, so the order and proportions real), `aire` round it; the rocky planets'
+ * orbits each the one before plus both radii and `margen`; the giants `dT83` m from the Sun (T83 had them still off the
+ * ecliptic, there; D126 puts them on it).
  */
-export const ESCALA = (() => {
-  const solRadio = 340 / 4;
-  const solPlano = 0.3;
+const T83 = (() => {
   const aire = 1.06;
   const margen = 8;
-  // T68's share (D78): reach 985 = Sun 340 + Σ 2·rᵢ + 8 × 4 m, rᵢ = parte · wallᵢ · sxᵢ · aire.
   const suma = MURAL_PLANETS.reduce((s, p) => s + 2 * enPared(p.id) * sxDe(p.id) * aire, 0);
   const parteT68 = (985 - 340 - MURAL_PLANETS.length * 4) / suma;
-  const parte = 3 * parteT68;
-  return { solRadio, solPlano, plano: solPlano, aire, margen, parteT68, parte, saturnoSx: MURAL_DEG.saturnoSx, mercurioDeg: MURAL_DEG.mercurioDeg, k: MURAL_DEG.k } as const;
+  const radio = (id: string) => (id === "sol" ? 340 / 4 : 3 * parteT68 * enPared(id) * sxDe(id) * aire);
+  const dT83: Record<string, number> = { jupiter: 560, saturno: 690, urano: 780, neptuno: 858 };
+  const orbita: Record<string, number> = {};
+  let a = 0;
+  let prev = radio("sol");
+  for (const p of MURAL_PLANETS) {
+    if (dT83[p.id]) {
+      orbita[p.id] = dT83[p.id]!;
+      continue;
+    }
+    a += prev + radio(p.id) + margen;
+    prev = radio(p.id);
+    orbita[p.id] = a;
+  }
+  return { aire, margen, parteT68, radio, orbita };
 })();
 
 /**
- * THE GIANTS STAND STILL (D108, T83, nuestro). Three times bigger the eight planets no longer fit in a line from the Sun
- * to the wall (their spheres, ~1840 m across, in 1025 m of radius), and the sanctuary's floors go in the biggest spheres
- * (D79, D95, D108: «repartir los pisos entre el sol y los planetas»), which a floor cannot leave: its routes, its masters
- * and its «Ir» stay where they are. So, as the Sun (T68), the four giants holding floors stand still where the hall has
- * room for them, out of the ecliptic's plane where they are big, each its pole up and its mural's face to the south (as
- * the Sun's: `SOL_EJES`), and they do not turn: `QUIETOS`, each at `d` m from the Sun's middle (the real order: Jupiter,
- * Saturn, Uranus, Neptune, farther and farther), `elev` degrees over the ecliptic and azimuth `az` (degrees from the east
- * towards the north: one in each quarter, the two over the ecliptic to the north, behind the Sun seen from the shaft, the
- * two under it to the south). The four small rocky planets, which hold no floor (too small: Mars' sphere 45 m, a floor's
- * ~40 m), keep going round the Sun in the ecliptic, each orbit the one before plus both radii and `margen`, and turning
- * on their real poles: the motion one sees (Mercury's year, 45 s).
+ * THE SIZES (D126, T98; before, D108). ONE factor for the whole system, orbits and radii (Berón 2026-12-12: «los planetas
+ * más pequeños, para que todos entren en su órbita»): `factor` × T83. As small as the floors allow (nuestro): Saturn, the
+ * biggest, holds the training's special floor (339 × 117 m at the game's scale: its glass ~188 m round its middle, its
+ * bubble 196 m), so `factor` = 0,73; everything then reaches ~715 m from the middle (the wall at 1025 m: `margenPared`
+ * and more kept). `margen`: between two spheres, m. FICCIÓN marcada: the sizes; the order, real.
  */
-export const QUIETOS: Readonly<Record<string, { readonly d: number; readonly elev: number; readonly az: number }>> = {
-  jupiter: { d: 560, elev: 36, az: 45 },
-  saturno: { d: 690, elev: -36, az: -135 },
-  urano: { d: 780, elev: 22, az: 135 },
-  neptuno: { d: 858, elev: -20, az: -45 },
-};
+export const ESCALA = (() => {
+  const factor = 0.73;
+  return { factor, margen: T83.margen * factor, margenPared: 150, aire: T83.aire, parteT68: T83.parteT68, saturnoSx: MURAL_DEG.saturnoSx, mercurioDeg: MURAL_DEG.mercurioDeg, k: MURAL_DEG.k, t83: { radio: T83.radio, orbita: T83.orbita } } as const;
+})();
 
-/** A mural's body radius in its sphere, m. */
-export const muralRadio = (id: string): number =>
-  id === "sol" ? (ESCALA.solRadio * Math.sqrt(1 - ESCALA.solPlano ** 2)) / ESCALA.aire : QUIETOS[id] ? ESCALA.parte * enPared(id) * Math.sqrt(1 - ESCALA.plano ** 2) : ESCALA.parte * enPared(id);
+/**
+ * WHERE ON ITS ORBIT EACH STANDS (D126, T98, nuestro): its ecliptic longitude, degrees. The giants overlap the rocky
+ * planets' rounds (they could not fit in a line: their bubbles ~1340 m across in 1025 m of radius), so each stands where
+ * no other is near: the four rocky on the four axes, the four giants between them; as they all turn as one, none ever
+ * comes nearer another (centro-galactico.test.ts at every time).
+ */
+export const SITIO: Readonly<Record<string, number>> = { mercurio: 0, venus: 90, tierra: 180, marte: 270, jupiter: 45, saturno: 225, urano: 135, neptuno: 315 };
 
 export const CUERPOS_SOURCE =
   "NASA Planetary Fact Sheet (https://nssdc.gsfc.nasa.gov/planetary/factsheet/: diámetros, años siderales, oblicuidades); E. M. Standish, JPL, «Keplerian Elements for Approximate Positions of the Major Planets» (tabla 1, J2000: inclinación, nodo, longitud media); B. A. Archinal et al. 2018, Celest. Mech. Dyn. Astr. 130:22 (IAU WGCCRE 2015: polos y rotación; Marte, el de 2009: Archinal et al. 2011, 109:101); NASA Saturnian Rings Fact Sheet (anillos C, B, división de Cassini, A); NASA Sun Fact Sheet (rotación 25,38 días, 7,25° a la eclíptica)";
@@ -167,77 +175,66 @@ const REAL: Readonly<Record<string, { i: number; node: number; L0: number; año:
   neptuno: { i: 1.77004347, node: 131.78422574, L0: -55.12002969, año: 60189, ra: 299.36, dec: 43.46, dia: 360 / 536.3128492, obl: 28.32 },
 };
 
-/** A still giant's middle, from the Sun's (hall axes), m. */
-const sitioDe = (q: { d: number; elev: number; az: number }): V3 => ({ x: q.d * Math.cos(q.elev * RAD) * Math.cos(q.az * RAD), y: q.d * Math.sin(q.elev * RAD), z: q.d * Math.cos(q.elev * RAD) * Math.sin(q.az * RAD) });
-
-/**
- * The Sun and the eight planets. The rocky ones' orbits, each the one before plus both radii and ESCALA.margen (the order
- * real, the spacing just what keeps them from ever touching): Mercury ~135 m from the Sun's middle, Mars ~490 m. The
- * giants still (`QUIETOS`): their «orbit» the level circle through where they stand (`alto` m over the ecliptic), drawn
- * as the others' thread; their real elements kept as data.
- */
+/** The Sun and the eight planets, T83's shrunk by ESCALA.factor, each on its orbit at its `SITIO`. */
 export const CUERPOS: readonly Cuerpo[] = (() => {
-  const solR = muralRadio("sol");
-  const sol: Cuerpo = { id: "sol", name: "El Sol", radio: ESCALA.solRadio, alcance: ESCALA.solRadio, mural: { r: solR, sx: 1, z: ESCALA.solPlano * ESCALA.solRadio }, alto: 0, quieto: true, polo: { ra: 286.13, dec: 63.87 }, diaDias: 360 / 14.1844, oblicuidad: 7.25 };
-  const out: Cuerpo[] = [sol];
-  let a = 0;
-  let prev = sol.alcance;
-  for (const p of MURAL_PLANETS) {
-    const r = REAL[p.id]!;
-    const sx = sxDe(p.id);
-    const q = QUIETOS[p.id];
-    const base = { id: p.id, name: p.name, añoDias: r.año, polo: { ra: r.ra, dec: r.dec }, diaDias: r.dia, oblicuidad: r.obl };
-    if (q) {
-      // Three times T68's sphere; its mural forward (its floors behind it), as the Sun's.
-      const radio = ESCALA.parteT68 * 3 * enPared(p.id) * sx * ESCALA.aire;
-      const s = sitioDe(q);
-      out.push({ ...base, radio, alcance: radio, mural: { r: muralRadio(p.id), sx, z: ESCALA.plano * radio }, orbita: { a: Math.hypot(s.x, s.z), incDeg: r.i, nodeDeg: r.node, L0Deg: r.L0 }, alto: s.y, quieto: true });
-      continue;
-    }
-    const m = muralRadio(p.id);
-    const radio = m * sx * ESCALA.aire;
-    a += prev + radio + ESCALA.margen;
-    prev = radio;
-    out.push({ ...base, radio, alcance: radio, mural: { r: m, sx, z: 0 }, orbita: { a, incDeg: r.i, nodeDeg: r.node, L0Deg: r.L0 }, alto: 0 });
-  }
-  return out;
+  const f = ESCALA.factor;
+  const solR = f * T83.radio("sol");
+  const sol: Cuerpo = { id: "sol", name: "El Sol", radio: solR, alcance: solR, sx: 1, polo: { ra: 286.13, dec: 63.87 }, diaDias: 360 / 14.1844, oblicuidad: 7.25 };
+  return [
+    sol,
+    ...MURAL_PLANETS.map((p): Cuerpo => {
+      const r = REAL[p.id]!;
+      const radio = f * T83.radio(p.id);
+      return {
+        id: p.id,
+        name: p.name,
+        radio,
+        alcance: radio,
+        sx: sxDe(p.id),
+        orbita: { a: f * T83.orbita[p.id]!, incDeg: 0, nodeDeg: 0, L0Deg: SITIO[p.id]! },
+        real: { incDeg: r.i, nodeDeg: r.node, L0Deg: r.L0 },
+        añoDias: r.año,
+        polo: { ra: r.ra, dec: r.dec },
+        diaDias: r.dia,
+        oblicuidad: r.obl,
+      };
+    }),
+  ];
 })();
 
 /**
  * THE SOLAR SYSTEM'S SPHERES AS DATA, for whoever makes them bubbles one can go into (T60, D60: walk.ts, vuelo-esferas.ts
- * read them here): each one's id and glass radius, m. Their middles at a time: `sistemaSolarEn(t)`.
+ * read them here): each one's id and radius, m. Their middles at a time: `sistemaSolarEn(t)`.
  */
 export const ESFERAS_SISTEMA_SOLAR: readonly { readonly id: string; readonly radio: number }[] = CUERPOS.map((c) => ({ id: c.id, radio: c.radio }));
-/** The Sun's sphere (still, in the hall's middle). */
+/** The Sun's sphere (in the hall's middle). */
 export const SOL = CUERPOS[0]!;
-/** The spheres that hold the sanctuary's floors (D108): the Sun and the still giants. */
-export const CON_PISOS: readonly Cuerpo[] = CUERPOS.filter((c) => c.quieto);
-
-/** Where a still sphere's middle is, from the Sun's (hall axes), m. */
-export const sitioQuieto = (id: string): V3 => (id === "sol" ? { x: 0, y: 0, z: 0 } : sitioDe(QUIETOS[id]!));
+/** The spheres that hold the sanctuary's floors (D108, D126: data/pisos-esfera.ts ESFERAS_CON_PISOS). */
+export const CON_PISOS: readonly Cuerpo[] = CUERPOS.filter((c) => ["sol", "jupiter", "saturno", "urano", "neptuno"].includes(c.id));
 
 /** How far a sphere's middle is from the Sun's, m (the same at every time). */
-export const distanciaAlSol = (c: Cuerpo): number => (c.quieto ? Math.hypot(sitioQuieto(c.id).x, sitioQuieto(c.id).y, sitioQuieto(c.id).z) : (c.orbita?.a ?? 0));
-/** How far out the solar system reaches from the Sun's middle (its farthest sphere's glass), m. */
+export const distanciaAlSol = (c: Cuerpo): number => c.orbita?.a ?? 0;
+/** How far out the solar system reaches from the Sun's middle (its farthest sphere's skin), m. */
 export const alcanceSistema = (): number => Math.max(...CUERPOS.map((c) => distanciaAlSol(c) + c.alcance));
-/** How far over and under the hall's level a sphere ever goes (a going one: its orbit's inclination and its radius), m. */
-export const grosorSistema = (): number => Math.max(...CUERPOS.filter((c) => c.orbita).map((c) => (c.quieto ? Math.abs(sitioQuieto(c.id).y) : c.orbita!.a * Math.sin(c.orbita!.incDeg * RAD)) + c.alcance));
+/** How far over and under the hall's level a sphere ever goes (all on the ecliptic: its radius), m. */
+export const grosorSistema = (): number => Math.max(...CUERPOS.map((c) => c.alcance));
 
-/** The game's period of a real one (days; LEY), s. */
+/** The game's period of a real one (days; LEY), s (data only since D126). */
 export const periodo = (days: number): number => comprimido(days, LEY);
 
-/** From the ecliptic and the equatorial frames to the hall's (fixed): the ecliptic is the hall's level (D78). */
+/** From the ecliptic frame to the hall's (fixed): the ecliptic is the hall's level (D78). */
 const deEcliptica = (v: V3) => eclipticaAEsfera(v);
-const deEcuatorial = (v: V3) => deEcliptica(ecuatorialAEcliptica(v));
 /** The ecliptic's axes in the hall (its north pole up). */
 export const ECLIPTICA: Ejes = { x: deEcliptica({ x: 1, y: 0, z: 0 }), y: deEcliptica({ x: 0, y: 1, z: 0 }), z: deEcliptica({ x: 0, y: 0, z: 1 }) };
 
 /**
- * The Sun's axes (D79, nuestro): still, its pole up and its mural's face (+z) to the south, the gates' side (where the
- * shaft comes in, D65), so its floors are behind it to the north. Its real turn (25,4 days) is not shown: its inside
- * holds the floors, which must stay where they are (routes, the masters, «Ir»).
+ * Every sphere's axes at the turn's start (D79, nuestro): its pole up and its face (+z) to the south, the gates' side
+ * (where the shaft comes in, D65). The floors in it look that way. Turning (`MOVIMIENTO`), they turn round the vertical.
  */
 export const SOL_EJES: Ejes = { x: { x: -1, y: 0, z: 0 }, y: { x: 0, y: 1, z: 0 }, z: { x: 0, y: 0, z: -1 } };
+
+/** A vector turned `a` radians round the hall's vertical, the way the planets go round (prograde: the ecliptic's +y to the hall's −z). */
+const girar = (v: V3, a: number): V3 => (a === 0 ? v : { x: v.x * Math.cos(a) + v.z * Math.sin(a), y: v.y, z: -v.x * Math.sin(a) + v.z * Math.cos(a) });
 
 /** Where the Sun's middle is (D78: the hall's middle, at every time). */
 export const solEn = (_t = 0): Vec => ESFERA.centre;
@@ -249,96 +246,71 @@ export interface CuerpoEn {
   readonly ejes: Ejes;
 }
 
-/** Each body's place at time t (from where it is to the ecliptic, then the hall). The Sun and the giants (D108), still. */
-export function cuerpoEn(c: Cuerpo, t: number, sol = solEn(t)): CuerpoEn {
-  if (c.quieto || !c.orbita || !c.añoDias) {
-    const s = sitioQuieto(c.id);
-    return { id: c.id, centro: { x: sol.x + s.x, y: sol.y + s.y, z: sol.z + s.z }, ejes: SOL_EJES };
-  }
-  const off = enMarco(circular(c.orbita, t, periodo(c.añoDias)), ECLIPTICA);
-  const e = giro(poloDe(c.polo.ra, c.polo.dec), t, periodo(c.diaDias));
-  return { id: c.id, centro: { x: sol.x + off.x, y: sol.y + off.y + c.alto, z: sol.z + off.z }, ejes: { x: deEcuatorial(e.x), y: deEcuatorial(e.y), z: deEcuatorial(e.z) } };
+/** A sphere's middle from the Sun's at the turn's start (hall axes), m. */
+const sitioInicial = (c: Cuerpo): V3 => (c.orbita ? enMarco(circular(c.orbita, 0, 1), ECLIPTICA) : { x: 0, y: 0, z: 0 });
+
+/** Each body's place at time t: where it stands on its orbit, the whole system turned by `giroEn(t)`. */
+export function cuerpoEn(c: Cuerpo, t: number, sol = solEn(t), vueltaHoras: number = MOVIMIENTO.vueltaHoras): CuerpoEn {
+  const a = giroEn(t, vueltaHoras);
+  const off = girar(sitioInicial(c), a);
+  const e = SOL_EJES;
+  return { id: c.id, centro: { x: sol.x + off.x, y: sol.y + off.y, z: sol.z + off.z }, ejes: a === 0 ? e : { x: girar(e.x, a), y: e.y, z: girar(e.z, a) } };
 }
 
 /** The whole solar system at time t (s). */
-export function sistemaSolarEn(t: number): CuerpoEn[] {
+export function sistemaSolarEn(t: number, vueltaHoras: number = MOVIMIENTO.vueltaHoras): CuerpoEn[] {
   const sol = solEn(t);
-  return CUERPOS.map((c) => cuerpoEn(c, t, sol));
+  return CUERPOS.map((c) => cuerpoEn(c, t, sol, vueltaHoras));
 }
 
-/** A planet's orbit round the Sun's middle (`n` points, in the hall's axes, the Sun at 0): its thread (a still giant's, the level circle it stands on). */
+/** Where a sphere's middle is now, from the Sun's (hall axes), m (D126: the turn's start). */
+export const sitioQuieto = (id: string): V3 => sitioInicial(CUERPOS.find((c) => c.id === id)!);
+
+/** A planet's orbit round the Sun's middle (`n` points, in the hall's axes, the Sun at 0): its thread, a level circle. */
 export function orbitaAlrededorDelSol(c: Cuerpo, n: number): V3[] {
-  if (!c.orbita || !c.añoDias) return [];
-  if (c.quieto) {
-    const s = sitioQuieto(c.id);
-    const a = Math.hypot(s.x, s.z);
-    return Array.from({ length: n }, (_, i) => ({ x: a * Math.cos((2 * Math.PI * i) / n), y: s.y, z: a * Math.sin((2 * Math.PI * i) / n) }));
-  }
+  if (!c.orbita) return [];
   return Array.from({ length: n }, (_, i) => enMarco(circular({ ...c.orbita!, L0Deg: (360 * i) / n }, 0, 1), ECLIPTICA));
 }
 
-/** How near a point comes to a going planet's orbit (its circle round the Sun's middle), m. */
-function aLaOrbita(c: Cuerpo, p: V3): number {
-  const [a, b] = orbitaAlrededorDelSol(c, 4) as [V3, V3];
-  const n = { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x };
-  const l = Math.hypot(n.x, n.y, n.z);
-  const h = (p.x * n.x + p.y * n.y + p.z * n.z) / l;
-  const rho = Math.sqrt(Math.max(0, p.x * p.x + p.y * p.y + p.z * p.z - h * h));
-  return Math.hypot(h, rho - c.orbita!.a);
-}
-
 /**
- * THE SOLAR SYSTEM'S ROOM, for whoever builds round it: a ball (its middle `p`, radius `r`) that no sphere of it ever
- * touches (a still one where it stands, a going one anywhere on its orbit).
+ * THE SOLAR SYSTEM'S ROOM, for whoever builds round it: a ball (its middle `p`, radius `r`) that no sphere of it touches:
+ * still (`MOVIMIENTO` 0), where each stands; turning, anywhere on its round (a level ring round the Sun's axis).
  */
-export function libreDelSistemaSolar(p: Vec, r: number): boolean {
+export function libreDelSistemaSolar(p: Vec, r: number, vueltaHoras: number = MOVIMIENTO.vueltaHoras): boolean {
   const C = solEn();
   const q = { x: p.x - C.x, y: p.y - C.y, z: p.z - C.z };
   return CUERPOS.every((c) => {
-    if (c.quieto) {
-      const s = sitioQuieto(c.id);
-      return Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z) >= c.alcance + r;
-    }
-    return aLaOrbita(c, q) >= c.alcance + r;
+    const s = sitioInicial(c);
+    const d = vueltaHoras > 0 ? Math.hypot(q.y - s.y, Math.hypot(q.x, q.z) - Math.hypot(s.x, s.z)) : Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z);
+    return d >= c.alcance + r;
   });
 }
 
-/** Whether a ball (its middle `p`, radius `r`) is inside a still sphere (the Sun's, or a giant's), `margen` m from its glass. */
+/** Whether a ball (its middle `p`, radius `r`) is inside a sphere where it stands now, `margen` m from its skin. */
 export function dentroDe(id: string, p: Vec, r: number, margen = 0): boolean {
   const c = CUERPOS.find((q) => q.id === id)!;
   const m = cuerpoEn(c, 0).centro;
   return Math.hypot(p.x - m.x, p.y - m.y, p.z - m.z) + r + margen <= c.radio;
 }
-/** Whether a ball (its middle `p`, radius `r`) is inside the Sun's sphere, `margen` m from its glass. */
+/** Whether a ball (its middle `p`, radius `r`) is inside the Sun's sphere, `margen` m from its skin. */
 export const dentroDelSol = (p: Vec, r: number, margen = 0): boolean => dentroDe("sol", p, r, margen);
 
 /**
- * A still sphere's terraces (D77: its mural's bands; D95: floors of glass across it), their ground's height over its
- * middle, m, top first.
- */
-export const terrazasDe = (id: string): number[] => {
-  const c = CUERPOS.find((q) => q.id === id)!;
-  return muralEnEstatuas(id).pisos.map((p) => p.suelo * c.mural.r);
-};
-
-/**
- * THE FRONT VIEWPOINT OF A SPHERE (D77, T68: «desde cierta perspectiva se podría ver el mural»): on its mural's face
- * (its +z axis), as far as the whole mural fills a phone held upright (the game's 72° of height, ~46° across at 390 ×
- * 664: `hfovDeg`), with `holgura` round it, and never out of the hall (`dentro` m from its wall; a planet near the wall
- * with its face outwards is seen from nearer). Upside down (a pole down), its statues are turned half round their face
- * (adapters/three/s3-estatuas.ts): the same face. Its eye and where it looks (the sphere's middle), at time t.
+ * THE FRONT VIEWPOINT OF A SPHERE (D77, T68; since D126 there is no mural: the bubble seen whole with its floors): on its
+ * face (its +z axis, to the south), as far as the whole sphere fills a phone held upright (~46° across at 390 × 664:
+ * `hfovDeg`), with `holgura` round it, and never out of the hall (`dentro` m from its wall). Its eye and where it looks
+ * (the sphere's middle), at time t. The test hook `codeshipS3.mirador(id)` goes there.
  */
 export const MIRADOR = { hfovDeg: 46, holgura: 1.1, dentro: 15 } as const;
 export function miradorDe(id: string, t: number): { ojo: Vec; mira: Vec; d: number } {
   const c = CUERPOS.find((q) => q.id === id)!;
   const b = cuerpoEn(c, t);
   const z = b.ejes.z;
-  // As far as it fits, but inside the hall (`dentro` m from the wall): along +z from the middle, |c − O + z·d| = R − dentro.
   const O = ESFERA.centre;
   const q = { x: b.centro.x - O.x, y: b.centro.y - O.y, z: b.centro.z - O.z };
   const bq = q.x * z.x + q.y * z.y + q.z * z.z;
   const R = ESFERA.r - MIRADOR.dentro;
   const dMax = -bq + Math.sqrt(Math.max(0, bq * bq - (q.x * q.x + q.y * q.y + q.z * q.z - R * R)));
-  const d = Math.min(dMax, c.mural.z + (c.mural.r * c.mural.sx * MIRADOR.holgura) / Math.tan((MIRADOR.hfovDeg / 2) * RAD));
+  const d = Math.min(dMax, (c.radio * MIRADOR.holgura) / Math.tan((MIRADOR.hfovDeg / 2) * RAD));
   return { ojo: { x: b.centro.x + z.x * d, y: b.centro.y + z.y * d, z: b.centro.z + z.z * d }, mira: b.centro, d };
 }

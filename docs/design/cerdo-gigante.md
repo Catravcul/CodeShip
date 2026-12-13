@@ -1,6 +1,14 @@
 # El cerdo gigante (santuario 1)
 
-> **2026-12-12 (D127, D128):** las etapas de la gestación se rehacen con los datos reales (Penn State, Evans y Sack 1973, UNSW Pig Development) y al nacer debe parecer un lechón recién nacido; un solo factor de escala para todos los emblemas. Tareas T99 y T100 de [plan-2026-12-12.md](../plan-2026-12-12.md).
+> **D127 (T100, 2026-12-13): las fases reales, del cigoto al lechón recién nacido.** Berón: «las etapas de nacimiento
+> del cerdo no me convencen, ¿existe documentación real de las fases celulares hasta el nacimiento del cerdo? Incluso su
+> forma al nacer no parece la de un bebé ni de un recién nacido». Sí existe, y ahora se ve fase a fase en el repaso de
+> la cinemática (D104; 2,5 s por fase, 18 fases), cada una con su **tamaño real ×`ESCALA_EMBLEMA`** (776): la cámara
+> baja hasta 0,2 m para ver el cigoto de 12 cm (`ORBITA.minM`). Abajo, [Las fases reales](#las-fases-reales-d127).
+>
+> ![Las fases reales del cerdo en su bolsa del globo, del cigoto al recién nacido (iPhone 13)](../screenshots/t100-cerdo-fases.png)
+
+> **2026-12-12 (D128):** un solo factor de escala para todos los emblemas (T99 de [plan-2026-12-12.md](../plan-2026-12-12.md)).
 
 > **D104 (T84, 2026-12-11 18:19): se ve el feto y sus etapas.** Berón: «la animación debe mostrar el feto y las demás
 > etapas (no se ven)». Por qué no se veían: la cinemática `cerdo-nace` empezaba en el parto (k = 1), con el lechón ya
@@ -95,7 +103,49 @@ huevo: `tramoAnaconda(hour)` sin pulpos). Su descripción en Áreas lo dice.
   36 m a la cruz), las gallinas ×40 (18 m) y los robles de 70 m (un roble real tiene 25–35 m; ×40 no cabría en la isla).
   Sin madre: el embrión crece solo en su bolsa, como el huevo del pulpo colgaba solo en su globo.
 
-## El ciclo, desde el embrión (`domain/cerdo.ts`)
+## Las fases reales (D127)
+
+Datos de un cerdo real (largo en m: diámetro o largo cabeza-cola); aquí, ×776. Código: `domain/cerdo.ts` (`STAGES`,
+`largoReal`, `faseDe`), `domain/cerdo-concepto.ts` (`conceptoAt`, `blastomeros`, `embrionForma`), `domain/cerdo-feto.ts`
+(`fetoForma`, `NEONATO`, `formaCria`, `rutaHilo`); dibujo `adapters/three/s1-cerdo.ts`.
+
+| Día | Fase | Real | Aquí (×776) | Cómo se ve | Fuente |
+| --- | --- | --- | --- | --- | --- |
+| 0 | Cigoto | 0,12 mm (0,15 con su zona) | 12 cm | una célula con sus dos pronúcleos, dentro de la zona pelúcida transparente | supuesto, de diámetros de ovocitos (Griffin et al. 2006) |
+| 1 | 2 células | igual (no crece dentro de la zona) | 12 cm | dos células lado a lado | real: el reparto en el oviducto (van der Weijden et al. 2021) |
+| 2 | 4 células | igual | 12 cm | cuatro en cruz; baja hacia el útero | real (van der Weijden 2021: 4 células el día 2) |
+| 3 | 8 células | igual | 12 cm | ocho, empiezan a compactarse | real (compacta a 8–16 células) |
+| 4 | Mórula | igual | 12 cm | bola maciza de 16, luego 32 células | real (mórula el día 4) |
+| 5 | Blastocisto | 0,15–0,2 mm | 12–16 cm | bola hueca con la masa celular interna (el futuro cerdo) a un lado | real (blastocisto el día 5) |
+| 7 | Eclosión | 0,2 → 10 mm (día 11) | 0,2 → 7,8 m | sale de la zona y crece | real (eclosiona el día 7 y crece hasta el 10; Ross et al. 2003: ~10 mm) |
+| 11 | Se alarga | 10 → 30 → 150 mm en 2,6 h | 8 → 116 m | ovoide, tubo y hilo; el disco embrionario en medio | real (Ross et al. 2003: esfera de 10 mm, tubular 15–40 mm, filamento > 150 mm en 2–3 h) |
+| 12–16 | Hilo | hasta ~1 m, 1 mm de grueso | 776 m × 0,8 m, plegado en un ovillo dentro de la bolsa | un hilo rosado que se enrolla; reconoce el embarazo (días 11–12) | real el largo (Geisert et al. 1982); el grosor y el ovillo, supuesto; brilla un poco (ficción, para verlo en el agua) |
+| 14 | Implantación, disco | ~2 mm | 1,6 m | el disco plano con 1–3 somitas | real: se fija los días 13–14 (UNSW, Penn State 12–15); estadio de Carnegie 9 = día 14 (UNSW) |
+| 16 | Embrión | ~3,5 mm | 2,7 m | se curva; ~17 somitas, el corazón late, arcos faríngeos | Carnegie 11 = día 16 (UNSW); somitas por estadio de Carnegie |
+| 17–18 | Yemas | ~6 mm | 4,7 m | yemas de los miembros delanteros (17) y traseros (18), ~30 somitas, los ojos | Carnegie 12–13 = días 17–18 (UNSW) |
+| 21–22 | Placas de las manos | 10–14 mm | 8–11 m | en C, la cola, las placas de manos y pies | Carnegie 16 = día 21,5 (UNSW); 11,7–14 mm el día 22 (Keibel 1897 en Lowrey 1911, UNSW) |
+| 32 | Feto | ~2,5 cm | 19 m | ya tiene hocico, orejas y dedos (el cuerpo de la librería, remodelado: `fetoForma`) | Carnegie 23 = día 32,5, fin del periodo embrionario (UNSW); el largo, supuesto |
+| 40 | Huesos | 5 cm | 39 m | los huesos se calcifican (35–45) | Evans y Sack 1973 (5 cm a los 40 días); Penn State |
+| 52 | Pezuñas | ~9 cm | 70 m | pezuñas, disco del hocico, orejas; párpados cerrados (supuesto: ~35–100) | supuesto con Patten 1948, Marrable 1971 |
+| 80 | Crece deprisa | 21 cm | 163 m | piel rosada, pelo fino desde ~75 | Evans y Sack 1973 (21 cm a los 80 días); Penn State (placenta final, 77) |
+| 95 | Formado | ~25 cm | 194 m | formado del todo; guarda energía para nacer | Penn State (formado el 90; reservas 110–115) |
+| 114 | **Lechón recién nacido** | ~28 cm, ~1,4 kg | 217 m | ver abajo | UNSW (900–1600 g); Wikipedia, Domestic pig (1,1–1,5 kg) |
+
+**El recién nacido** (`NEONATO`, frente al cerdo adulto de la librería; las cifras, supuesto de fotos de lechones Large
+White frente a cerdas): cabeza ×1,3 con hocico corto (×0,72) y disco grande, ojos grandes (×1,4) y **abiertos** (nace con
+los ojos abiertos), orejas pequeñas (×0,6), **patas largas y finas** (×1,12 de largo, ×0,78 de grueso: se pone de pie en
+minutos y busca la teta), tronco delgado (×0,84 de ancho, ×0,92 de alto), pelo fino y escaso, mamas pequeñas, la cola
+recta (sin rizo) y el **cordón umbilical** colgando del vientre (~12 cm de 28; se seca en días). Al crecer en el mar
+(`formaCria`), sus proporciones van del lechón al adulto según su largo (el de la librería, a 1,6 m ×776).
+
+**Qué no es real** (ficción, se dice así): sin madre ni útero, todo pasa en la bolsa del globo; el hilo plegado en un
+ovillo y su brillo; tras implantarse, el hilo se desvanece (días 16–20) porque su corion es aquí la bolsa.
+
+## El ciclo, desde el embrión (antes de D127)
+
+Lo que sigue de este apartado ya no vale en los estadios (ver arriba); sigue valiendo el ciclo: 114 días, parto, el
+lechón baja nadando por la boquilla del globo y el globo queda una hora sin bolsa.
+
 
 Estadios reales (Wikipedia, Domestic pig; Geisert et al. 1982, Biol. Reprod. 27: 925; Evans y Sack 1973, Anat. Histol.
 Embryol. 2: 11): cigoto y mórula (día 0); blastocisto que sale de la zona pelúcida (6); **se estira en un hilo de hasta

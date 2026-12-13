@@ -79,20 +79,26 @@ export function pielBurbuja(movil = false): THREE.ShaderMaterial {
   return m;
 }
 
-/** All the bubbles of the floors out of the Sun: their skins and their floors of glass (D60: no doors). */
+/**
+ * All the floors' glass and the bubbles of those that have their own (D60: no doors). D95, D126 (T98): a floor in a
+ * sphere of the solar system has no bubble of its own (no skin), but its glass round it is its own (no terraces), drawn
+ * here as the others'.
+ */
 export function buildPisosEsfera(todas: readonly EsferaPiso[]): THREE.Group {
   const g = new THREE.Group();
   g.name = "pisos-esfera";
-  // D95 (T76): a floor in the Sun has no bubble of its own (it stands on the Sun's terrace of glass: s3-estatuas.ts).
-  const esferas = todas.filter((e) => !sinBurbujaPropia(e.def));
-  if (!esferas.length) return g;
-  const shell = new THREE.Mesh(mergeGeometries(esferas.map(shellGeometry)), pielBurbuja());
-  shell.name = "esferas-piel";
-  shell.renderOrder = 2;
-  // The floors' rims, thin rings of glass.
+  if (!todas.length) return g;
+  const propias = todas.filter((e) => !sinBurbujaPropia(e.def));
+  if (propias.length) {
+    const shell = new THREE.Mesh(mergeGeometries(propias.map(shellGeometry)), pielBurbuja());
+    shell.name = "esferas-piel";
+    shell.renderOrder = 2;
+    g.add(shell);
+  }
+  // The floors' glass and their rims, thin rings of glass.
   const decks: THREE.BufferGeometry[] = [];
   const edges: THREE.BufferGeometry[] = [];
-  for (const e of esferas) {
+  for (const e of todas) {
     const b = e.burbuja;
     const R = radioCubierta(b, e.suelo);
     const d = new THREE.CircleGeometry(R, 48);
@@ -109,6 +115,6 @@ export function buildPisosEsfera(todas: readonly EsferaPiso[]): THREE.Group {
   deck.renderOrder = 1;
   const edge = new THREE.Mesh(mergeGeometries(edges), new THREE.MeshStandardMaterial({ color: 0xe8f8ff, transparent: true, opacity: 0.6, roughness: 0.1 }));
   edge.name = "esferas-borde";
-  g.add(deck, edge, shell);
+  g.add(deck, edge);
   return g;
 }

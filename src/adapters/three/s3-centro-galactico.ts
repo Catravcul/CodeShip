@@ -1,19 +1,17 @@
 import * as THREE from "three";
-import { AGUJERO_NEGRO, CUERPOS, discoNormal, orbitaAlrededorDelSol, sistemaSolarEn, type CuerpoEn } from "@modules/aerial-sanctuary/data/centro-galactico";
-import { CULTURES, MURAL_PLANETS } from "@modules/aerial-sanctuary/data/muros-nave";
-import { estatuasDelMural, suelosDeCristal } from "./s3-estatuas";
+import { AGUJERO_NEGRO, AGUJERO_NEGRO_VELO, CUERPOS, discoNormal, giroEn, orbitaAlrededorDelSol, sistemaSolarEn, type CuerpoEn } from "@modules/aerial-sanctuary/data/centro-galactico";
+import { ESFERAS_PISO, PLANTA_EN_EL_SOL } from "@modules/aerial-sanctuary/data/pisos-esfera";
 import { pielBurbuja } from "./s3-pisos-esfera";
 
 /**
- * THE GALACTIC CENTRE OF THE HALL (D43, T50; D77–D79, T68; data/centro-galactico.ts, docs/design/montana-hueca.md «El
- * sistema solar en el centro»): Sagittarius A* at the lower pole and, in the middle, the solar system: the Sun's sphere,
- * still, and round it the planets' going round it; each with its mural as statues on terraces (s3-estatuas.ts; the
- * terraces floors of glass across the whole sphere, D95, T76: the Sun's are walked on and the sanctuary's floors stand on
- * them behind its statues), turning by the real periods compressed. No mark at the front viewpoints (D96: the gold rings
- * that followed the spheres, out; `miradorDe` stays as data and as the test hook). Cheap: the black hole is three draw
- * calls (its shadow, its ring and glow as the EHT's image, both turned to whoever looks, and its disc), each sphere three
- * or four (its statues in one mesh, its floors of glass in one, its skin of a bubble of air in the water as the floors'
- * (s3-pisos-esfera.ts `pielBurbuja`, D60); the Sun's glow), the threads one, the names one each.
+ * THE GALACTIC CENTRE OF THE HALL (D43, T50; D78, T68; D126, T98; data/centro-galactico.ts, docs/design/montana-hueca.md
+ * «La esfera limpia»): Sagittarius A* at the lower pole, a dark veil one sees through (the 2's emblem is born in it,
+ * D130), and in the middle the solar system: the Sun's bubble and round it the planets', each on its orbit, bare (D126:
+ * no statues, no terraces; the sanctuary's floors in them are drawn by s3-pisos-esfera.ts), all turning as one by
+ * `MOVIMIENTO` (still by default), the black hole's disc and ring with them. Cheap: the black hole is three draw calls
+ * (its veil, its ring and glow as the EHT's image turned to whoever looks, and its disc), each sphere one (its skin of a
+ * bubble of air, as the floors': s3-pisos-esfera.ts `pielBurbuja`, D60) and the Sun's glow, the threads one, the names
+ * one each.
  */
 
 const BILLBOARD_VS = /* glsl */ `
@@ -28,12 +26,15 @@ const BILLBOARD_VS = /* glsl */ `
 `;
 
 /**
- * The shadow: a black ball (from every side a black disc, as the EHT saw it), opaque and writing depth: the disc's far
- * side goes behind it, and the bee developing inside it (D55, T57: data/pupa-abeja.ts celdaEnAgujero) is hidden.
+ * The shadow, seen through (D126, T98: «transparente, con poca oscuridad»): a dark veil (`AGUJERO_NEGRO_VELO`), a ball
+ * drawn from both sides that darkens little and writes no depth, so what is inside it (the 2's emblem, D130:
+ * `NACIMIENTO_EMBLEMA_S2`) is seen clearly through it from every side.
  */
 function sombra(): THREE.Mesh {
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(AGUJERO_NEGRO.sombra, 48, 24), new THREE.MeshBasicMaterial({ color: 0x000000, fog: false }));
+  const V = AGUJERO_NEGRO_VELO;
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(AGUJERO_NEGRO.sombra, 48, 24), new THREE.MeshBasicMaterial({ color: V.color, transparent: true, opacity: V.opacidad, depthWrite: false, side: THREE.DoubleSide, fog: false }));
   mesh.name = "sgra-sombra";
+  mesh.renderOrder = 1;
   return mesh;
 }
 
@@ -55,7 +56,7 @@ function anillo(): THREE.Mesh {
         if (r < 0.98) discard;
         float a = atan(vUv.y, vUv.x);
         float ring = exp(-pow((r - 1.12) / 0.13, 2.0));
-        float knots = 0.65 + 0.55 * pow(0.5 + 0.5 * cos(3.0 * a - time * 0.35), 3.0);
+        float knots = 0.65 + 0.55 * pow(0.5 + 0.5 * cos(3.0 * a - time), 3.0);
         // Faded to nothing before the quad's edge (no square round it).
         float glow = (0.38 * exp(-(r - 1.0) / 0.6) + 0.1 * exp(-(r - 1.0) / 2.4)) * (1.0 - smoothstep(${(0.55 * k).toFixed(2)}, ${k.toFixed(2)}, r));
         vec3 c = vec3(1.0, 0.62, 0.22) * glow + mix(vec3(1.0, 0.45, 0.1), vec3(1.0, 0.93, 0.72), ring) * ring * knots * 1.6;
@@ -107,9 +108,9 @@ function disco(): THREE.Mesh {
         float r = length(vP);
         float t = clamp((r - rin) / (rout - rin), 0.0, 1.0);
         float a = atan(vP.y, vP.x);
-        // Keplerian: the angle goes round as r^-1.5 (inner faster); streaks along a spiral.
-        float w = time * 0.9 * pow(rin / r, 1.5);
-        float s = 0.78 + 0.13 * sin(a * 5.0 + log(r) * 11.0 - w * 5.0) + 0.09 * sin(a * 11.0 - log(r) * 23.0 - w * 11.0);
+        // D126 (T98): its gas turns with the whole system (\`time\`, the system's turn, radians: one rate for all).
+        float w = time;
+        float s = 0.78 + 0.13 * sin((a - w) * 5.0 + log(r) * 11.0) + 0.09 * sin((a - w) * 11.0 - log(r) * 23.0);
         vec3 c = mix(vec3(1.0, 0.95, 0.85), vec3(1.0, 0.55, 0.15), smoothstep(0.0, 0.35, t));
         c = mix(c, vec3(0.6, 0.12, 0.03), smoothstep(0.35, 1.0, t));
         float I = (pow(1.0 - t, 2.2) * 1.3 + 0.08 * (1.0 - t)) * s * smoothstep(0.0, 0.03, t);
@@ -175,44 +176,11 @@ function brilloSol(radio: number): THREE.Mesh {
   return mesh;
 }
 
-/** The statues lit by the Sun (each planet's day side) or, the Sun's, from within (an even warm light). */
-function estatuaMaterial(sol: boolean): THREE.ShaderMaterial {
-  return new THREE.ShaderMaterial({
-    uniforms: { sunPos: { value: new THREE.Vector3() } },
-    vertexColors: true,
-    vertexShader: /* glsl */ `
-      varying vec3 vN;
-      varying vec3 vW;
-      varying vec3 vC;
-      void main() {
-        vC = color;
-        vN = normalize(mat3(modelMatrix) * normal);
-        vec4 w = modelMatrix * vec4(position, 1.0);
-        vW = w.xyz;
-        gl_Position = projectionMatrix * viewMatrix * w;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 sunPos;
-      varying vec3 vN;
-      varying vec3 vW;
-      varying vec3 vC;
-      void main() {
-        vec3 n = normalize(vN);
-        ${sol ? "float l = 0.72 + 0.2 * (0.5 + 0.5 * n.y) + 0.16 * max(dot(n, normalize(cameraPosition - vW)), 0.0);" : "float l = 0.55 + 0.25 * max(dot(n, normalize(cameraPosition - vW)), 0.0) + 0.45 * max(dot(n, normalize(sunPos - vW)), 0.0);"}
-        gl_FragColor = vec4(pow(vC, vec3(1.0 / 2.2)) * l, 1.0);
-      }
-    `,
-  });
-}
-
 /**
  * The skin of each sphere (T76; before, glass with added light): a bubble of air in the ship's water (D60), the same as
  * the floors' (s3-pisos-esfera.ts), its ball read from its own matrix as it goes round.
  */
 const PIEL = pielBurbuja(true);
-/** The terraces' floors of glass (D95): clear, a faint blue-white, as the floors' glass (s3-pisos-esfera.ts). */
-const SUELO_CRISTAL = new THREE.MeshStandardMaterial({ color: 0xcfeaf6, transparent: true, opacity: 0.2, roughness: 0.08, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide });
 const SPHERE = new THREE.SphereGeometry(1, 40, 20);
 
 /** A name under a sphere (a sprite: always facing, its size in m). */
@@ -244,19 +212,25 @@ function nombre(texto: string, sub: string, ancho: number): THREE.Sprite | null 
   return s;
 }
 
+/** The buildings whose floors a sphere holds (D126: its name's second line, for the mural's culture before). */
+const EDIFICIO: Readonly<Record<string, string>> = { entrenamiento: "Entrenamiento", campos: "Campos", ciencias: "Ciencias", astronautas: "piso especial", servicios: "Servicios", produccion: "Producción", autosustento: "autosustento" };
+function pisosDe(id: string): string {
+  const ts = [PLANTA_EN_EL_SOL, ...ESFERAS_PISO].filter((d) => d.esfera === id).map((d) => EDIFICIO[d.tower] ?? d.tower);
+  return [...new Set(ts)].join(" · ");
+}
+
 /** The orbits' thread: a faint warm grey (added light), as T36's. */
 const HILO = new THREE.Color(0.42, 0.38, 0.3);
 
 /** The whole centre: build once, `update` every frame inside the hall. */
 export class CentroGalactico {
   readonly root = new THREE.Group();
-  /** The game's time of the centre, s (its own clock: the periods of data/centro-galactico.ts). */
+  /** The game's time of the centre, s (its own clock: data/centro-galactico.ts `MOVIMIENTO`). */
   t = 0;
-  /** How fast its clock goes (1: the compressed periods; the test hook may change it). */
+  /** How fast its clock goes (the test hook may change it). */
   ritmo = 1;
   private readonly cuerpos = new Map<string, THREE.Group>();
   private readonly nombres = new Map<string, THREE.Object3D>();
-  private readonly mats: THREE.ShaderMaterial[] = [];
   private readonly anillo: THREE.Mesh;
   private readonly disco: THREE.Mesh;
   private readonly orbitas: THREE.LineSegments;
@@ -276,23 +250,10 @@ export class CentroGalactico {
       bh.add(n);
     }
     this.root.add(bh);
-    const at0 = sistemaSolarEn(0);
     for (const c of CUERPOS) {
       const g = new THREE.Group();
       g.name = `esfera-${c.id}`;
-      // Its statues (upright where its pole points down: turned half round its face, so it reads the same).
       const sol = c.id === "sol";
-      const mat = estatuaMaterial(sol);
-      this.mats.push(mat);
-      const st = new THREE.Mesh(estatuasDelMural(c.id, c.mural.r, c.mural.z, c.radio), mat);
-      st.name = `estatuas-${c.id}`;
-      if (at0.find((b) => b.id === c.id)!.ejes.y.y < 0) st.rotation.z = Math.PI;
-      // D95 (T76): each terrace a floor of glass across the whole sphere, turned with its statues.
-      const suelos = new THREE.Mesh(suelosDeCristal(c.id, c.mural.r, c.radio), SUELO_CRISTAL);
-      suelos.name = `suelos-${c.id}`;
-      suelos.rotation.z = st.rotation.z;
-      suelos.renderOrder = 1;
-      g.add(st, suelos);
       const glass = new THREE.Mesh(SPHERE, PIEL);
       glass.scale.setScalar(c.radio);
       glass.name = `vidrio-${c.id}`;
@@ -301,8 +262,7 @@ export class CentroGalactico {
       if (sol) g.add(brilloSol(c.radio));
       this.cuerpos.set(c.id, g);
       this.root.add(g);
-      const planet = MURAL_PLANETS.find((p) => p.id === c.id);
-      const label = nombre(c.name, planet ? CULTURES[planet.kind].name : "Jesús de Nazaret", Math.min(260, Math.max(30, c.radio * 2.2)));
+      const label = nombre(c.name, pisosDe(c.id), Math.min(260, Math.max(30, c.radio * 2.2)));
       if (label) {
         label.name = `nombre-${c.id}`;
         this.nombres.set(c.id, label);
@@ -353,9 +313,10 @@ export class CentroGalactico {
       this.nombres.get(b.id)?.position.set(b.centro.x, b.centro.y - c.alcance - w / 8 - 2, b.centro.z);
     }
     const sol = bodies[0]!.centro;
-    for (const m of this.mats) m.uniforms.sunPos!.value.set(sol.x, sol.y, sol.z);
     this.orbitas.position.set(sol.x, sol.y, sol.z);
-    (this.anillo.material as THREE.ShaderMaterial).uniforms.time!.value = t;
-    (this.disco.material as THREE.ShaderMaterial).uniforms.time!.value = t;
+    // D126 (T98): the black hole's ring and disc turn with the system, at its one rate (still by default).
+    const giro = giroEn(t);
+    (this.anillo.material as THREE.ShaderMaterial).uniforms.time!.value = giro;
+    (this.disco.material as THREE.ShaderMaterial).uniforms.time!.value = giro;
   }
 }

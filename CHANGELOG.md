@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-13
 
+- **La abeja nace en su esfera y el dragón de drones guarda el reino (T94; D120, D121)**: en el reino, la nube de la
+  abeja pasa a ser una esfera blanquecina translúcida con su celda de cera dentro, donde se ven sus fases reales; al
+  nacer la atraviesa y se agarra a ella por fuera. El protector del 3: 48 drones de espectáculo reales (Verge Aero X7)
+  dibujan un dragón (cabeza, cuerpo, alas) y rodean el reino a 1 400 m en 15 min; luego cargan una hora en su hangar
+  (ficha «El dragón de drones (protector)» en el Mapa). Los vuelos del reino ya no suben a la cota de la cumbre y la
+  esquina dice «Reino de las nubes» ([dragon-drones.md](docs/design/dragon-drones.md)).
 - **El 3 en dos escenas: el reino de las nubes y la isla (T88, T89, T93; D110–D113, D118, D119)**: el reino a ~40 km
   (pisos, abeja, estructuras; cielo negro con el Sol, la curva de la Tierra y el mar de nubes a 12 km con huecos al mar)
   y la isla de Galápagos con la capa de nubes encima, cada una cargada aparte. Saltar del reino es una caída real

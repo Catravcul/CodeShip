@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { BEE_EGG, BEE_LIFE, CELL, LARVA, beeAt, larvaShape, type BeeLook } from "@modules/aerial-sanctuary/domain/abeja";
-import { PANAL, bajadaAbeja, type CeldaPlan, type PanalPlan, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
+import { ESFERA_ABEJA, PANAL, bajadaAbeja, esferaAbeja, type CeldaPlan, type PanalPlan, type PupaPlan } from "@modules/aerial-sanctuary/data/pupa-abeja";
 
 /**
  * The bee's comb drawn (docs/design/pupa-abeja.md; T25, D3: «un panal real, semitransparente para ver el desarrollo
@@ -20,6 +20,9 @@ import { PANAL, bajadaAbeja, type CeldaPlan, type PanalPlan, type PupaPlan } fro
  * D55 (T57): without the comb (data/pupa-abeja.ts PANAL.activo), only the bee and her cap are drawn, in her cell inside the
  * black hole (its shadow, an opaque black ball, hides her: s3-centro-galactico.ts); at birth she comes out of it and
  * flies to her place on the hall's wall (bajadaAbeja). 2 draw calls.
+ *
+ * D120 (T94): in sanctuary 3's kingdom, her cell in the middle of a whitish translucent sphere (data/pupa-abeja.ts
+ * ESFERA_ABEJA), both seen through, so every stage shows; at birth she flies out through it. 5 draw calls.
  */
 /** How it floats: up and down by this much, m, once every this many seconds (ours). */
 const FLOAT = { m: 1.2, s: 14 };
@@ -103,10 +106,26 @@ export function cellFrame(P: PanalPlan, c: { readonly cara: -1 | 1; readonly x: 
   return out.multiplyMatrices(T, R).multiply(S);
 }
 
-/** The brood cell's frame in the black hole (D55): its base's middle, its axis (+z) along `eje` to its mouth, world m. */
+/** Which way the cell's mouth looks on the plan (its axis `eje` when it has one: D120's sphere looks to the crown of Ciencias). */
+const yawCelda = (c: CeldaPlan): number => (c.eje && Math.hypot(c.eje.x, c.eje.z) > 1e-6 ? Math.atan2(c.eje.x, c.eje.z) : c.nz < 0 ? Math.PI : 0);
+/** The brood cell's frame in the black hole (D55) or her sphere (D120): its base's middle, its axis (+z) along `eje` to its mouth, world m. */
 export function celdaEnAgujeroFrame(c: CeldaPlan, out = new THREE.Matrix4()): THREE.Matrix4 {
-  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-c.tilt, c.nz < 0 ? Math.PI : 0, 0, "YXZ"));
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-c.tilt, yawCelda(c), 0, "YXZ"));
   return out.compose(new THREE.Vector3(c.x, c.y, c.z), q, new THREE.Vector3(1, 1, 1));
+}
+
+/**
+ * D120: the sphere's milky mist (data/pupa-abeja.ts ESFERA_ABEJA): whitish, thin where one looks straight through it
+ * (its middle, where the cell is) and thicker towards its rim, as a soap bubble or a ball of mist reads (Fresnel; ours).
+ */
+function esferaLechosa(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { color: { value: new THREE.Color(ESFERA_ABEJA.color) }, base: { value: ESFERA_ABEJA.opacidad * 0.6 }, borde: { value: 0.85 } },
+    vertexShader: "varying vec3 vN; varying vec3 vV; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-p.xyz); gl_Position = projectionMatrix * p; }",
+    fragmentShader: "uniform vec3 color; uniform float base; uniform float borde; varying vec3 vN; varying vec3 vV; void main() { float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.5); gl_FragColor = vec4(color, base + (borde - base) * f); }",
+    transparent: true,
+    depthWrite: false,
+  });
 }
 
 export class BeePupaView {
@@ -181,6 +200,27 @@ export class BeePupaView {
     } else {
       // D55 (T57): no comb; the brood cell is in the black hole, turned (not sheared), hidden by its shadow.
       celdaEnAgujeroFrame(p.cell, this.cell);
+      // D120 (T94): or in the middle of her milky sphere in the kingdom: the sphere (whitish, translucent, its front
+      // faces only, no depth writes, so the cell and the bee show through it) and her one cell of translucent wax,
+      // with its opaque rim (the cell's outline from afar).
+      if (p.cell.cuna?.tipo === "esfera") {
+        const E = esferaAbeja(this.L);
+        const esfera = new THREE.Mesh(new THREE.SphereGeometry(E.r, 48, 32), esferaLechosa());
+        esfera.name = "abeja-esfera";
+        esfera.position.set(E.x, E.y, E.z);
+        esfera.renderOrder = 6;
+        const scale = new THREE.Matrix4().makeScale(p.cell.r, p.cell.r, p.cell.h);
+        const pared = new THREE.Mesh(cellTube(), new THREE.MeshStandardMaterial({ color: WAX.pared, roughness: 0.45, transparent: true, opacity: WAX.opacidad, depthWrite: false, side: THREE.DoubleSide }));
+        pared.name = "abeja-esfera-celda";
+        pared.matrixAutoUpdate = false;
+        pared.matrix.multiplyMatrices(this.cell, scale);
+        pared.renderOrder = 4;
+        const borde = new THREE.Mesh(rimRing(RIM.ancho / p.cell.r, RIM.hondo / p.cell.h), new THREE.MeshStandardMaterial({ color: WAX.borde, roughness: 0.7 }));
+        borde.name = "abeja-esfera-borde";
+        borde.matrixAutoUpdate = false;
+        borde.matrix.copy(pared.matrix);
+        this.root.add(esfera, pared, borde);
+      }
     }
     const r = (CELL.width * this.L) / Math.sqrt(3);
     // The wax cap (slightly domed in a worker's cell: a flat hexagon here), translucent so the pupa shows through.
@@ -365,7 +405,7 @@ export class BeePupaView {
     const w = bajadaAbeja(this.p, f, this.fin());
     const level = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, w.ang, 0));
     const C = this.p.cell;
-    const out = new THREE.Quaternion().setFromEuler(new THREE.Euler(-C.tilt, C.nz < 0 ? Math.PI : 0, 0, "YXZ"));
+    const out = new THREE.Quaternion().setFromEuler(new THREE.Euler(-C.tilt, this.p.panal ? (C.nz < 0 ? Math.PI : 0) : yawCelda(C), 0, "YXZ"));
     const q = out.slerp(level, Math.min(1, f / 0.08));
     return new THREE.Matrix4().compose(new THREE.Vector3(w.x, w.y, w.z), q, new THREE.Vector3(1, 1, 1)).multiply(new THREE.Matrix4().makeTranslation(0, 0, -0.5 * L));
   }

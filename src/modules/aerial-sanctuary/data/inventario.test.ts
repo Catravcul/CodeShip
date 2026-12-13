@@ -10,7 +10,9 @@ import { BIOME_ISLAND, CORE_DEF, MOUNTAIN, gates } from "./bioma-island";
 import { keptClear } from "../domain/mountain";
 import { TOWERS } from "@modules/sanctuary-one/data/site";
 import { CAMPUS_IN_S1, CAMPUS_RETOS } from "./campus";
-import { PUPA_AREA, PUPA_POINT } from "./pupa-abeja";
+import { PUPA_AREA, PUPA_POINT, esferaAbeja, reposoDeAbeja } from "./pupa-abeja";
+import { DRAGON_AREA, DRAGON_CFG, DRAGON_POINT, DRON, padsDragon } from "./dragon-drones";
+import { cicloDragon, formacionDragon } from "../domain/dragon-drones";
 import { PLANTA_S2 } from "./fondo-marino";
 import { NUBE_ABEJA } from "./pisos-nube";
 import { TARIMA } from "./fixtures";
@@ -289,17 +291,18 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     for (const a of plan.entradas) for (const b of plan.entradas) if (a !== b) expect(links.has(`${a.point}|${b.point}`) || links.has(`${b.point}|${a.point}`), `${a.id} → ${b.id}`).toBe(true);
   });
 
-  it("§7 La abeja: los insectos gigantes son del aire (D64): nace en su nube, en el centro del anillo de los pisos del 3, con la boca de su celda hacia la cima de Ciencias; reposa y duerme en el flanco de su nube; en la nave (el 2) ya no está", () => {
-    // 2026-12-11 (D64) «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3, ahora la abeja pasaría a nacer en una nube».
+  it("§7 La abeja: los insectos gigantes son del aire (D64): nace en su esfera blanquecina transparente (D120, ya no en una nube), junto a la cima de Ciencias, con la boca de su celda hacia ella; reposa y duerme agarrada a la esfera; en la nave (el 2) ya no está", () => {
+    // 2026-12-11 (D64) «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3»; 2026-12-12 (D120) «la abeja nace en una esfera blanquecina transparente».
     const P = N.hollow.pupa;
     expect(P.panal).toBeUndefined();
-    expect(P.cell.cuna?.tipo).toBe("nube");
-    expect(Math.hypot(P.cell.x - NUBE_ABEJA.x, P.cell.z - NUBE_ABEJA.z)).toBeLessThan(NUBE_ABEJA.r);
+    expect(P.cell.cuna?.tipo).toBe("esfera");
+    expect(Math.hypot(P.cell.x - NUBE_ABEJA.x, P.cell.z - NUBE_ABEJA.z)).toBeLessThan(esferaAbeja().r);
+    expect(reposoDeAbeja(P.cell, 1).superficie).toBe("esfera");
     const p = N.areas.find((a) => a.id === PUPA_AREA)!;
     expect(Math.hypot(p.centre.x - NUBE_ABEJA.x, p.centre.z - NUBE_ABEJA.z)).toBeLessThan(1);
     expect(p.point).toBe(PUPA_POINT);
     expect(shortestWay(N.graph, "entrenamiento:despegue", PUPA_POINT)).toBeDefined();
-    expect(N.hollow.obstaculos.some((o) => o.id === "nube-abeja")).toBe(true);
+    expect(N.hollow.obstaculos.some((o) => o.id === "esfera-abeja")).toBe(true);
     // In the ship (sanctuary 2): nothing of her (no area, no lookout).
     expect(area(PUPA_AREA)).toBeUndefined();
     expect(area(`${PUPA_AREA}-jardin`)).toBeUndefined();
@@ -532,5 +535,20 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     for (const id of ["glaciar:pista", "entrenamiento:helipuerto", "glaciar:helipuerto", "muelle:muelle"]) expect(areaRetirada(id), id).toBe(true);
     expect(RETIRADO_S3.props).toEqual(expect.arrayContaining(["il76", "helideck", "carpet-pad", "nav-machine"]));
     expect(RETIRADO_S3.inertes).toContain("glaciar-avion");
+  });
+
+  it("§15 El protector del 3 (D121, T94): el dragón de drones, 48 drones reales que dibujan un dragón y rodean el reino; su hangar con sus plataformas de carga y su ficha en el Mapa", () => {
+    // Berón 2026-12-12 (D121): «el protector del 3: el dragón de drones… la contraparte de la anaconda del 1, vuela alrededor del reino».
+    const R = buildLayout(1.5, "nubes");
+    const a = R.areas.find((q) => q.id === DRAGON_AREA)!;
+    expect(a.label).toMatch(/protector/);
+    expect(R.graph.points.some((q) => q.id === DRAGON_POINT)).toBe(true);
+    const f = formacionDragon(DRAGON_CFG, 0);
+    expect(f.length).toBe(48);
+    expect(new Set(f.map((q) => q.parte))).toEqual(new Set(["cabeza", "ojo", "cuerpo", "ala"]));
+    expect(cicloDragon(DRAGON_CFG).recargaS).toBe(DRON.recargaS.value);
+    expect(padsDragon().length).toBe(48);
+    // Only in the 3's kingdom: the 2's ship has none.
+    expect(area(DRAGON_AREA)).toBeUndefined();
   });
 });

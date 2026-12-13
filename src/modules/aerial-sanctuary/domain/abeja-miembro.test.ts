@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { HECHIZOS } from "@modules/magia/data/hechizos";
 import { TALLA_HUMANA } from "@modules/magia/domain/talla";
 import { FORMA_HUMANA, TALLA_PUESTO } from "../data/maestros";
-import { CLASE_ABEJA, FORMA_ABEJA, HECHIZOS_ABEJA, JORNADA_ABEJA, NIVEL_ABEJA, SITIO_ABEJA, TALLA_ABEJA_HUMANA, claseDeAbeja, grimorioDeAbeja, paredDePanal, paredDeNave, flancoDeNube, puestoDeAbeja, troncoDeReposo, ETAPAS_ABEJA, VIDA_ABEJA, etapaAbeja, tamanoAbeja, tramoAbeja, vivaAbeja, type AbejaMiembro } from "./abeja-miembro";
+import { CLASE_ABEJA, FORMA_ABEJA, HECHIZOS_ABEJA, JORNADA_ABEJA, NIVEL_ABEJA, SITIO_ABEJA, TALLA_ABEJA_HUMANA, claseDeAbeja, grimorioDeAbeja, paredDePanal, paredDeNave, flancoDeNube, flancoDeEsfera, puestoDeAbeja, troncoDeReposo, ETAPAS_ABEJA, VIDA_ABEJA, etapaAbeja, tamanoAbeja, tramoAbeja, vivaAbeja, type AbejaMiembro } from "./abeja-miembro";
 
 const nacida: AbejaMiembro = { n: 1, nacido: 3.5 };
 
@@ -203,5 +203,34 @@ describe("D64 (T65): la abeja reposa y duerme agarrada al flanco de su nube, cab
     const sitios = Array.from({ length: 20 }, (_, i) => flancoDeNube(nube, 90, 300, 120, i + 1));
     for (let i = 0; i < 20; i++) for (let j = i + 1; j < 20; j++) expect(Math.hypot(sitios[i]!.x - sitios[j]!.x, sitios[i]!.y - sitios[j]!.y, sitios[i]!.z - sitios[j]!.z)).toBeGreaterThan(100);
     expect(Math.min(...sitios.map((q) => q.y))).toBeLessThan(300);
+  });
+});
+
+describe("D120 (T94): la abeja reposa y duerme agarrada a su esfera blanquecina, cabeza arriba, nunca en el suelo", () => {
+  const E = { x: 100, y: 360, z: -50, r: 110 };
+  const d3 = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  it("la primera, en su azimut y en el ecuador de la esfera, `fuera` m fuera de ella, mirando hacia fuera", () => {
+    const a = flancoDeEsfera(E, 90, 120, 1, 8);
+    expect(a.x).toBeCloseTo(100, 6);
+    expect(a.z).toBeCloseTo(-50 + 118, 6);
+    expect(a.y).toBeCloseTo(360, 6);
+    expect(a.nz).toBeCloseTo(1, 9);
+    expect(a.superficie).toBe("esfera");
+  });
+  it("las siguientes, por turnos a cada lado y, llena una vuelta, en la de arriba o la de abajo: siempre pegadas a la esfera y a más de un paso", () => {
+    const sitios = Array.from({ length: 14 }, (_, i) => flancoDeEsfera(E, 90, 100, i + 1, 8));
+    for (const q of sitios) {
+      expect(d3(q, E)).toBeCloseTo(118, 0);
+      expect(Math.abs(q.y - E.y)).toBeLessThan(E.r * Math.sin(Math.PI / 3) + 1e-6);
+      expect(Math.hypot(q.nx, q.nz)).toBeCloseTo(1, 9);
+      expect(q.nx * (q.x - E.x) + q.nz * (q.z - E.z)).toBeGreaterThan(0);
+    }
+    for (let i = 0; i < 14; i++) for (let j = i + 1; j < 14; j++) expect(d3(sitios[i]!, sitios[j]!), `${i} ${j}`).toBeGreaterThan(80);
+    expect(Math.max(...sitios.map((q) => q.y))).toBeGreaterThan(E.y + 10);
+    expect(Math.min(...sitios.map((q) => q.y))).toBeLessThan(E.y - 10);
+  });
+  it("llena la esfera, la siguiente se agarra a las de antes, un paso más afuera: nunca dos en el mismo sitio", () => {
+    const sitios = Array.from({ length: 40 }, (_, i) => flancoDeEsfera(E, 90, 100, i + 1, 8));
+    for (let i = 0; i < 40; i++) for (let j = i + 1; j < 40; j++) expect(d3(sitios[i]!, sitios[j]!), `${i} ${j}`).toBeGreaterThan(50);
   });
 });

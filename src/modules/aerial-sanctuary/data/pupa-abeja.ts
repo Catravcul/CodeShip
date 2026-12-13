@@ -6,7 +6,7 @@ import { NUBE_ABEJA } from "./pisos-nube";
 import { AGUJERO_NEGRO_TALLA } from "./agujero-negro";
 import { TARIMA } from "./fixtures";
 import { INNER_HALF } from "./bioma-island";
-import { flancoDeNube, paredDeNave, paredDePanal } from "../domain/abeja-miembro";
+import { flancoDeEsfera, paredDeNave, paredDePanal } from "../domain/abeja-miembro";
 import { poseEnPosadero, type PosaderoVertical } from "@modules/fauna/domain/posadero";
 
 /**
@@ -132,8 +132,8 @@ export interface CeldaPlan {
    * mouth (south and up by `tilt`).
    */
   readonly eje?: { readonly x: number; readonly y: number; readonly z: number };
-  /** What holds the cell unseen (no comb): the black hole (D55) or, since D64, her cloud in sanctuary 3; its middle. */
-  readonly cuna?: { readonly tipo: "agujero" | "nube"; readonly x: number; readonly y: number; readonly z: number };
+  /** What holds the cell (no comb): the black hole (D55) or, since D120, her milky sphere in sanctuary 3 (her cloud, D64, until then); its middle. */
+  readonly cuna?: { readonly tipo: "agujero" | "esfera"; readonly x: number; readonly y: number; readonly z: number };
 }
 
 export interface PupaPlan {
@@ -227,16 +227,29 @@ export function celdaEnAgujero(): CeldaPlan {
   return { x: base.x, y: base.y, z: base.z, nz: -1, midY: base.y + (eje.y * h) / 2, r, h, tilt: e, beeLength, eje, cuna: { tipo: "agujero", ...C } };
 }
 
-/** Her cloud's middle (data/pisos-nube.ts NUBE_ABEJA): on its axis, half way down its body. */
+/** Her sphere's middle (data/pisos-nube.ts NUBE_ABEJA, the place her cloud had: D64): on its axis, half way down its body. */
 export const centroNube = () => ({ x: NUBE_ABEJA.x, y: NUBE_ABEJA.cima - NUBE_ABEJA.grosor / 2, z: NUBE_ABEJA.z });
 
 /**
- * HER CLOUD AS HER CRADLE (D64, T65; Berón 2026-12-11: «la abeja pasaría a nacer en una nube»): her brood cell (the same
- * worker's cell at her size) inside her cloud in sanctuary 3's sky, its axis level towards the crown's floor (the floor
- * nearest the take-off: NUBE_ABEJA.bocaAz) and up by CUNA_AGUJERO.elevDeg, its mouth `bocaDentro` m inside the cloud's
- * flank: she develops in it unseen and at birth comes out of the cloud. Ours.
+ * HER MILKY SPHERE (D120, T94; Berón 2026-12-12: «la abeja nace en una esfera blanquecina transparente» para ver todas sus
+ * fases): in the kingdom of the clouds, where her cloud was (D64, gone), a ball of whitish, translucent mist; in its
+ * middle, her brood cell of translucent wax, and in it, seen through both, every real stage of her development (egg,
+ * larva, prepupa, pupa, adult: domain/abeja.ts). Its radius goes with her size (`enLargos` of her length: when the
+ * emblems' common scale changes her, D128, it follows); `opacidad` how milky it is drawn (adapters/three/s3-bee-pupa.ts).
+ * Ficción (nuestro): a sphere of mist that holds its shape; the stages and the cell, real (Winston 1987).
  */
-export function celdaEnNube(): CeldaPlan {
+export const ESFERA_ABEJA = { enLargos: 1.3, opacidad: 0.2, color: 0xf2f0ea, source: "nuestro (D120, T94): una esfera de bruma blanquecina y translúcida, ficción; la celda y las etapas dentro, reales (Winston 1987)" } as const;
+
+/** Her sphere: its middle and radius, m (she is `beeLength` long). */
+export const esferaAbeja = (beeLength = celdaEnEsfera().beeLength) => ({ ...centroNube(), r: ESFERA_ABEJA.enLargos * beeLength });
+
+/**
+ * HER SPHERE AS HER CRADLE (D120): her brood cell (the same worker's cell at her size) in the middle of her sphere, its
+ * axis towards the crown of Ciencias (the kingdom's start, where one looks from: NUBE_ABEJA.bocaAz) and up by
+ * CUNA_AGUJERO.elevDeg (a worker's cell, real, is near level; tilted here so that from the crown one sees into it: ours).
+ * At birth she crawls out of its mouth and flies out through the sphere's mist.
+ */
+export function celdaEnEsfera(): CeldaPlan {
   const r = PUPA_RULES.r;
   const beeLength = (Math.sqrt(3) * r) / CELL.width;
   const h = CELL.depth * beeLength;
@@ -244,13 +257,12 @@ export function celdaEnNube(): CeldaPlan {
   const az = (NUBE_ABEJA.bocaAz * Math.PI) / 180;
   const eje = { x: Math.cos(e) * Math.cos(az), y: Math.sin(e), z: Math.cos(e) * Math.sin(az) };
   const C = centroNube();
-  const m = NUBE_ABEJA.r - NUBE_ABEJA.bocaDentro;
-  const base = { x: C.x + eje.x * (m - h), y: C.y + eje.y * (m - h), z: C.z + eje.z * (m - h) };
-  return { x: base.x, y: base.y, z: base.z, nz: eje.z < 0 ? -1 : 1, midY: base.y + (eje.y * h) / 2, r, h, tilt: e, beeLength, eje, cuna: { tipo: "nube", ...C } };
+  const base = { x: C.x - (eje.x * h) / 2, y: C.y - (eje.y * h) / 2, z: C.z - (eje.z * h) / 2 };
+  return { x: base.x, y: base.y, z: base.z, nz: eje.z < 0 ? -1 : 1, midY: C.y, r, h, tilt: e, beeLength, eje, cuna: { tipo: "esfera", ...C } };
 }
 
-/** The brood cell: in the middle of the comb's south face, or (no comb) in the black hole (D55) or, in sanctuary 3, her cloud (D64). */
-export const celdaPlan = (escena: EscenaPisos = "nave"): CeldaPlan => (PANAL.activo ? celdaDePanal(panalPlan()) : escena === "nubes" ? celdaEnNube() : celdaEnAgujero());
+/** The brood cell: in the middle of the comb's south face, or (no comb) in the black hole (D55) or, in sanctuary 3, her sphere (D120). */
+export const celdaPlan = (escena: EscenaPisos = "nave"): CeldaPlan => (PANAL.activo ? celdaDePanal(panalPlan()) : escena === "nubes" ? celdaEnEsfera() : celdaEnAgujero());
 
 /**
  * WHERE SHE RESTS AND SLEEPS WITHOUT COMB NOR TRUNKS (D55, D56; T38, D20: never on the ground): clinging head up to the
@@ -265,13 +277,15 @@ export function paredDeReposo(n: number): PosaderoVertical {
   return paredDeNave({ ...centroAgujero(), r: NAVE.r }, R.azDeg, HOLLOW.lakeTop + R.sobreAgua * L, R.paso * L, n);
 }
 
-/** Bee `n`'s place on her cloud's flank (D64; domain/abeja-miembro.ts flancoDeNube): where she rests and sleeps. */
-export function nubeDeReposo(n: number): PosaderoVertical {
-  const N = NUBE_ABEJA;
-  return flancoDeNube({ x: N.x, z: N.z, r: N.flanco }, N.reposoAz, N.cima - N.reposoBajoCima, REPOSO_ABEJA.paso * celdaEnNube().beeLength, n);
+/** How far out of her sphere a bee's middle clings, in her lengths (half her body's depth: ours). */
+const FUERA_ESFERA = 0.12;
+/** Bee `n`'s place on her sphere (D120; domain/abeja-miembro.ts flancoDeEsfera): where she rests and sleeps, head up, facing the open sky. */
+export function esferaDeReposo(n: number): PosaderoVertical {
+  const L = celdaEnEsfera().beeLength;
+  return flancoDeEsfera(esferaAbeja(L), NUBE_ABEJA.reposoAz, REPOSO_ABEJA.paso * L, n, FUERA_ESFERA * L);
 }
-/** Where bee `n` rests and sleeps with no comb: by her cradle (her cloud, D64, or the hall's wall, D55). */
-export const reposoDeAbeja = (cell: Pick<CeldaPlan, "cuna">, n: number): PosaderoVertical => (cell.cuna?.tipo === "nube" ? nubeDeReposo(n) : paredDeReposo(n));
+/** Where bee `n` rests and sleeps with no comb: by her cradle (her sphere, D120, or the hall's wall, D55). */
+export const reposoDeAbeja = (cell: Pick<CeldaPlan, "cuna">, n: number): PosaderoVertical => (cell.cuna?.tipo === "esfera" ? esferaDeReposo(n) : paredDeReposo(n));
 
 /**
  * Where bee `n` sleeps: clinging head up to her comb's face (domain/abeja-miembro.ts paredDePanal), her middle at the
@@ -386,7 +400,7 @@ function salidaDelAgujero(C: CeldaPlan, f: number, fin: { readonly x: number; re
   const k2 = 2 * L;
   const p1 = { x: s.x + e.x * k1, y: s.y + e.y * k1, z: s.z + e.z * k1 };
   // She comes in to her place from the side she clings on: from the hall to its wall (towards the wall), from outside to her cloud's flank (D64).
-  const lado = C.cuna?.tipo === "nube" ? 1 : -1;
+  const lado = C.cuna?.tipo === "esfera" ? 1 : -1;
   const p2 = { x: fin.x + lado * (dx / d) * k2, y: fin.y, z: fin.z + lado * (dz / d) * k2 };
   const u = 1 - f;
   const b0 = u * u * u;
@@ -437,11 +451,11 @@ export function pupaPlan(obstacles: readonly Box[], escena: EscenaPisos = "nave"
   const R = PUPA_RULES;
   const panal = PANAL.activo ? panalPlan() : undefined;
   const cell = panal ? celdaDePanal(panal) : celdaPlan(escena);
-  // D64: in sanctuary 3 her middle is her cloud's, her «level» its base.
+  // D64, D120: in sanctuary 3 her middle is her sphere's, her «level» its bottom.
   if (!panal && escena === "nubes") {
     const g = R.stance * cell.beeLength;
     const gallery = { x0: NUBE_ABEJA.x - g, x1: NUBE_ABEJA.x + g, z0: NUBE_ABEJA.z - g, z1: NUBE_ABEJA.z + g };
-    return { x: NUBE_ABEJA.x, z: NUBE_ABEJA.z, gallery, galleryY: NUBE_ABEJA.cima - NUBE_ABEJA.grosor, island: grow(gallery, R.island), cell };
+    return { x: NUBE_ABEJA.x, z: NUBE_ABEJA.z, gallery, galleryY: centroNube().y - esferaAbeja(cell.beeLength).r, island: grow(gallery, R.island), cell };
   }
   const x = HOLLOW.x;
   const z = HOLLOW.z;
@@ -480,15 +494,15 @@ export function buildPupa(b: HollowBuilder, lookout: { readonly x: number; reado
   const P = p.panal;
   const etapas = "huevo, larva, prepupa, pupa y adulta";
   if (!P && escena === "nubes") {
-    const N = NUBE_ABEJA;
+    const E = esferaAbeja(c.beeLength);
     b.area({
       id: PUPA_AREA,
       island: "entrenamiento",
-      label: "La abeja: nace en su nube",
-      desc: `En el centro del anillo de los pisos, su nube: un cúmulo congesto de ${N.grosor} m de alto, con la cima a ${N.cima} m sobre el mar de nubes. Dentro, sin que se vea, se desarrolla una obrera gigante de abeja asiática (Apis cerana, ~${Math.round(c.beeLength)} m) por sus etapas reales (${etapas}); al nacer sale volando de la nube hacia la cima de Ciencias y va a agarrarse a su flanco, cabeza arriba, donde reposa y duerme (los insectos gigantes son del aire, D64)`,
+      label: "La abeja: nace en su esfera",
+      desc: `En el reino de las nubes, junto a la cima de Ciencias, su esfera: una bola de bruma blanquecina y translúcida de ${Math.round(2 * E.r)} m de ancho. Dentro, en su celda de cera translúcida, se ve crecer a una obrera gigante de abeja asiática (Apis cerana, ~${Math.round(c.beeLength)} m) por sus etapas reales (${etapas}); al nacer sale de la celda, atraviesa la bruma y se agarra a la esfera por fuera, cabeza arriba, donde reposa y duerme (D120; los insectos gigantes son del aire, D64)`,
       reality: "ficcion",
-      centre: { x: p.x, y: N.cima - N.grosor / 2, z: p.z },
-      half: { x: p.gallery.x1 - p.x, y: N.grosor / 2, z: p.gallery.z1 - p.z },
+      centre: { x: p.x, y: E.y, z: p.z },
+      half: { x: Math.max(E.r, p.gallery.x1 - p.x), y: E.r, z: Math.max(E.r, p.gallery.z1 - p.z) },
       point: PUPA_POINT,
       floorY: p.galleryY,
     });

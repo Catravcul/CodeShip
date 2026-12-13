@@ -18,6 +18,9 @@
 > `adapters/three/reino-cielo.ts`) y la **isla** (la montaña, el despegue, el glaciar y la capa de nubes encima). La
 > puerta, la caída real y lo retirado: §14. Los pisos, con su madera otra vez (§4b). Ver §Mapa.
 >
+> **Hecho (T94, 2026-12-13)**: la abeja nace en su **esfera blanquecina transparente** (§7, D120) y el **dragón de drones**
+> rodea el reino como su protector, con su hangar y su ficha en el Mapa (§17, D121). Los vuelos planeados del reino ya no
+> suben a la cota de la cumbre (§14) y la esquina dice «Reino de las nubes».
 > **Hecho (T91, 2026-12-13, D116)**: el **lanzacohetes** del reino, sobre la nube colosal de la plataforma: dos columnas
 > que son edificios-árbol del santuario 1 (su mismo código, `buildTowers`: tronco de agua, armazón, ramas y puntas, base
 > negra) bajo una cubierta de madera a la altura de la regla de Cold Sanctuary (lo más alto + 30 m: 502 m de la escena),
@@ -36,7 +39,7 @@
 
 **Antes de cambiar algo del santuario 3, leer esto.** Cada elemento tiene su prueba (vitest) o su recorrido (PX). La
 prueba de inventario [`data/inventario.test.ts`](../../src/modules/aerial-sanctuary/data/inventario.test.ts) tiene una
-comprobación por sección (§1–§13): si un cambio pierde un elemento clave, falla y dice cuál. **Quitar algo a propósito**
+comprobación por sección (§1–§15): si un cambio pierde un elemento clave, falla y dice cuál. **Quitar algo a propósito**
 (porque Berón lo pidió) se hace en el mismo commit en las tres partes: el código, esta lista (a «Retirado», con fecha y
 cita) y su comprobación en el inventario. Rutas de código relativas a `src/modules/aerial-sanctuary/` salvo que se diga.
 
@@ -63,9 +66,11 @@ El 3, dos zonas (el mismo aerial-sanctuary.ts con un parámetro de zona; cada un
 ├─ Reino de las nubes (~40 km; nuevo juego: empieza aquí, en el rellano de la cima de Ciencias)
 │  ├─ Los 20 pisos en su corona (los 18 del santuario 1, la cima de Ciencias, el piso especial) sobre su suelo de
 │  │  madera (losas, anillos y la losa de la cima del 1; su rellano alrededor, en tablas: D113, T89), sin nubes
-│  ├─ La nube de la abeja (T94 la hará esfera) y lo que estaba en nubes: casquetes de la lanzadera y del parque, los dos
+│  ├─ La esfera blanquecina de la abeja (D120, T94) y lo que estaba en nubes: casquetes de la lanzadera y del parque, los dos
 │  │  controles y el lanzacohetes (D116, T91: dos columnas-árbol de agua con la 39A a escala real encima), sobre sus
 │  │  cubiertas (sin muelle de alfombras ni pista: D118, D119); del piso especial, solo el gimnasio y la sala de trajes
+│  ├─ El dragón de drones (D121, T94): 48 drones reales en su ronda a 1 400 m del centro y 560 m de alto; su hangar al
+│  │  nordeste (cubierta de madera, 48 plataformas de carga, caseta)
 │  ├─ La parte alta de los 2 molinos-árbol (T90), con sus 3 pisos cada uno, que suben desde lo oscuro de abajo
 │  └─ Vacío alrededor; cielo negro con el Sol; abajo, la curva de la Tierra y el mar de nubes (cima a 12 km) con huecos
 │     por los que se ve el mar. Saltar o volar bajo el borde = la caída real (~2 min) → «¿Bajar a la isla?»
@@ -288,7 +293,15 @@ Detalle de las salas: [santuario3-detalle.md](santuario3-detalle.md) (PX-49), [s
   ni el helicóptero S-92 ni sus helipuertos y máquinas de navegación (`data/reino-nubes.ts` `RETIRADO_S3`). Todos
   vuelan: ella con «Volar» o el «Ir», las integrantes y los maestros solos.
 
-## §7 La abeja: nace en su nube, en el centro de los pisos del 3
+## §7 La abeja: nace en su esfera blanquecina, junto a la cima de Ciencias (D120; antes en su nube)
+
+> **D120 (T94, 2026-12-13; Berón 2026-12-12: «la abeja nace en una esfera blanquecina transparente» para ver todas sus
+> fases)**: sin nube. En su sitio del reino, una esfera de bruma blanquecina y translúcida (~224 m de ancho, 1,3 largos
+> de abeja de radio: sigue su tamaño), con su celda de cera translúcida en el centro, la boca hacia la cima de Ciencias:
+> se ven el huevo, la larva, la prepupa, la pupa y la adulta. Al nacer atraviesa la bruma y se agarra a la esfera por
+> fuera, cabeza arriba (`esferaDeReposo`). Los vuelos la rodean (`esfera-abeja`). Área «La abeja: nace en su esfera».
+> Prueba: inventario §7, `pupa-abeja.test.ts` (D120), `abeja-miembro.test.ts` (`flancoDeEsfera`). Detalle:
+> [pupa-abeja.md](pupa-abeja.md). Lo de abajo es la historia.
 
 > **D64 (T65, 2026-12-11: «los insectos gigantes pertenecen al aire por lo cual se quedan en sanctuary3, ahora la abeja
 > pasaría a nacer en una nube»)**: la abeja es del 3. Nace dentro de **su nube**, un cúmulo congesto (`NUBE_ABEJA`);
@@ -499,7 +512,9 @@ portal). Al fusionarlas, añadir aquí sus elementos y sus comprobaciones.
 | **La pregunta** | A 800 m sobre la cima del mar de nubes se para (ficción) y pregunta «¿Bajar a la isla?» en la esquina: **Y naranja «Bajar»** → carga la isla y llega bajo las nubes planeando hasta el Despegue; **A «Volver al reino»** → de vuelta al último suelo del reino. En la isla, volar hasta la base de la capa (techo de vuelo a 1 200 m) pregunta «¿Subir al reino de las nubes?»: Y «Subir» → carga el reino y sube desde debajo hasta la cima de Ciencias; bajando (X), se queda. Sin modal (reglas §1.2) | `reino-nubes.test.ts` |
 | **Cambio de zona** | Guarda la partida con su llegada en la otra zona y recarga la página (`boot.ts` `goThroughClouds`, como el paso al 6), con la pantalla de carga | en vivo (Playwright, 2026-12-13) |
 | **Mapa** | Dos entradas, «Reino de las nubes (40 km)» y «La isla (bajo las nubes)», y el filtro «Zona»; el «Ir» a algo de la otra zona carga esa zona (por la puerta; nuestro) | en vivo |
-| **Lo que falta** (nuestro, pendiente) | Las integrantes en sus horas libres sobre el mar y la clase de elementales (16–18 h) se calculan en las dos zonas: en el reino no se ven las que están en la isla y al revés, pero no se van de una a otra por la puerta. Los vuelos planeados del reino aún suben a la cota de la cumbre (570 m) al cruzar, aunque allí no hay montaña | — |
+| **Vuelos del reino** (T94) | Sin montaña en el reino, sus vuelos planeados ya no sienten el suelo de la isla ni suben a la cota de la cumbre (570 m): van rectos y rodean lo que no tiene puerta (la esfera de la abeja) (`recintoDeZona`, `reino-nubes.ts`); la isla sigue con su montaña | `reino-nubes.test.ts` |
+| **Nombre en la esquina** (T94) | La isla de datos del campus se llama «Reino de las nubes» (antes «Campus sobre las nubes»), y así lo dice la esquina en el reino | en vivo |
+| **Lo que falta** (nuestro, pendiente) | Las integrantes en sus horas libres sobre el mar y la clase de elementales (16–18 h) se calculan en las dos zonas: en el reino no se ven las que están en la isla y al revés, pero no se van de una a otra por la puerta | — |
 
 ## §15 Molinos-árbol y hidráulica (D115, D117, T90, T92, 2026-12-13)
 
@@ -527,3 +542,14 @@ Detalle, cuentas y fuentes: [molinos-arbol.md](molinos-arbol.md).
 
 Detalle, fuentes y lo nuestro: [santuario3-lanzamiento.md](santuario3-lanzamiento.md) «El lanzacohetes del reino».
 
+## §17 El protector: el dragón de drones (D121, D129, T94, 2026-12-13)
+
+| Elemento | Detalle | Prueba / recorrido |
+|---|---|---|
+| **Los drones** (real) | 48 Verge Aero X7 (48 cm, 830 g, 16 min de espectáculo y 21 de vuelo, 10 m/s y 6 m/s, 4 LED RGBW de 1 600 lm, recarga < 1 h), los 48 del `DroneDragon` de Cold Sanctuary | `data/dragon-drones.test.ts` |
+| **La figura** (nuestro) | Cabeza (6, ojos rojos), cuerpo y cola (26), alas (16), a 5 m: ~135 m, de perfil hacia el reino; el cuerpo sigue a la cabeza ondulando, las alas baten | `domain/dragon-drones.test.ts` |
+| **Su ronda** | Una vuelta al reino a 1 400 m del centro y 560 m de alto, a 9,5 m/s: 15,4 min, sin tocar nada; nunca pasa los límites del dron ni se acercan dos a menos de 2 m | `domain/` y `data/dragon-drones.test.ts` |
+| **Su descanso** | Aterriza en su hangar (nordeste, 440 m: cubierta de madera, 48 plataformas de carga, caseta con las cajas) y carga 60 min; reserva del 22 % | `data/dragon-drones.test.ts`, captura `s3t94-hangar-dragon-recarga.png` |
+| **Mapa** | «El dragón de drones (protector)», en el reino; su «Ir» a la cubierta del hangar, donde la esquina dice qué hace | inventario §17 |
+
+Detalle: [dragon-drones.md](dragon-drones.md).

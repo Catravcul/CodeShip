@@ -5,6 +5,12 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-13
 
+- **La abeja nace en su esfera y el dragón de drones guarda el reino (T94; D120, D121)**: en el reino, la nube de la
+  abeja pasa a ser una esfera blanquecina translúcida con su celda de cera dentro, donde se ven sus fases reales; al
+  nacer la atraviesa y se agarra a ella por fuera. El protector del 3: 48 drones de espectáculo reales (Verge Aero X7)
+  dibujan un dragón (cabeza, cuerpo, alas) y rodean el reino a 1 400 m en 15 min; luego cargan una hora en su hangar
+  (ficha «El dragón de drones (protector)» en el Mapa). Los vuelos del reino ya no suben a la cota de la cumbre y la
+  esquina dice «Reino de las nubes» ([dragon-drones.md](docs/design/dragon-drones.md)).
 - **El lanzacohetes del reino, un edificio-árbol de agua con la 39A a escala real (T91, D116)**: dos columnas del
   santuario 1 (tronco de agua, armazón, ramas y puntas) bajo una cubierta de madera a la altura de la regla de Cold
   Sanctuary; encima, la torre fija de 105,8 m, el brazo de acceso a 80,8 m, la trinchera de 149 m con su deflector, el

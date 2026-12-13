@@ -5,7 +5,7 @@ import { blockCorners, blockFrame } from "./arboles-colosales";
 import { CELL } from "../domain/abeja";
 import { troncoDeReposo } from "../domain/abeja-miembro";
 import { poseEnPosadero } from "@modules/fauna/domain/posadero";
-import { PANAL, PUPA_AREA, PUPA_POINT, PUPA_RULES, bajadaAbeja, celdaPlan, hollowObstacles, nubeDeReposo, panalPlan, pupaOfArea, pupaPlan, pupaSolid, reposoDeAbeja, rodeoPanal, suenoEnPanal, type CeldaPanal } from "./pupa-abeja";
+import { PANAL, PUPA_AREA, PUPA_POINT, PUPA_RULES, bajadaAbeja, celdaPlan, esferaAbeja, esferaDeReposo, hollowObstacles, panalPlan, pupaOfArea, pupaPlan, pupaSolid, reposoDeAbeja, rodeoPanal, suenoEnPanal, type CeldaPanal } from "./pupa-abeja";
 import { CENTRO_NUBES, NUBE_ABEJA, RING_NUBES_M } from "./pisos-nube";
 import { placeAt, step, type Body, type WalkWorld } from "../domain/walk";
 import { shortestWay } from "../domain/route";
@@ -323,12 +323,11 @@ describe.runIf(PANAL.activo)("el panal de la abeja (sin él desde D55; PANAL.act
   });
 });
 
-describe("D64 (T65): los insectos gigantes son del aire: la abeja nace en su nube del santuario 3, reposa y duerme agarrada a su flanco, nunca en el suelo; en el 2 ya no está", () => {
+describe("D120 (T94), D64: la abeja nace en su esfera blanquecina transparente del reino, se ven sus fases, reposa y duerme agarrada a ella por fuera, nunca en el suelo; en el 2 ya no está", () => {
   const N = NUBE_ABEJA;
-  const eje = { x: N.x, z: N.z };
+  const E = esferaAbeja(p.cell.beeLength);
   const Lb = p.cell.beeLength;
   const d3 = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
-  const plano = (a: { x: number; z: number }) => Math.hypot(a.x - eje.x, a.z - eje.z);
   const e = p.cell.eje!;
   const mouth = { x: p.cell.x + e.x * p.cell.h, y: p.cell.y + e.y * p.cell.h, z: p.cell.z + e.z * p.cell.h };
   const esferas = L.hollow.esferas.map((q) => q.burbuja);
@@ -339,33 +338,27 @@ describe("D64 (T65): los insectos gigantes son del aire: la abeja nace en su nub
     expect(PANAL.activo).toBe(false);
   });
 
-  it("su nube: un cúmulo congesto en la corona de nubes alrededor de la cumbre (D73), junto a la cima de Ciencias, más alto que ellos y bajo la cima de la montaña, sin tocar sus nubes", () => {
+  it("su esfera: donde estaba su nube (la corona, junto a la cima de Ciencias), más ancha que ella, sin tocar los pisos; su tamaño va con el de la abeja", () => {
     expect(Math.hypot(N.x - CENTRO_NUBES.x, N.z - CENTRO_NUBES.z)).toBeCloseTo(RING_NUBES_M, 6);
-    expect(N.cima).toBeGreaterThan(Math.max(...L.hollow.esferas.map((q) => q.suelo)));
-    expect(N.cima).toBeLessThan(520);
-    expect(N.grosor).toBeGreaterThan(2 * N.r);
-    for (const q of esferas) expect(plano(q.c) - q.r, q.id).toBeGreaterThan(N.flanco + 2 * Lb);
+    expect(Math.hypot(E.x - N.x, E.z - N.z)).toBeLessThan(1e-6);
+    expect(E.r).toBeGreaterThan(Lb);
+    expect(E.r).toBeLessThan(2 * Lb);
+    for (const q of esferas) expect(d3(q.c, E) - q.r - E.r, q.id).toBeGreaterThan(Lb);
   });
 
-  it("su celda de cría está dentro de su nube, sin verse, con la boca hacia la cima de Ciencias y arriba; mide lo mismo (~86 m)", () => {
+  it("su celda de cría está entera dentro de la esfera, en su centro, con la boca hacia la cima de Ciencias y arriba; mide lo mismo (~86 m)", () => {
     expect(Lb).toBeGreaterThan(80);
     expect(Lb).toBeLessThan(92);
-    expect(p.cell.cuna?.tipo).toBe("nube");
-    expect(plano(p.cell) + p.cell.r).toBeLessThan(N.r);
-    expect(plano(mouth) + p.cell.r).toBeLessThan(N.r);
-    for (const q of [p.cell, mouth]) {
-      expect(q.y).toBeGreaterThan(N.cima - N.grosor);
-      expect(q.y).toBeLessThan(N.cima);
-    }
-    // Its mouth towards the crown's floor (on the plan, within 20°) and up.
+    expect(p.cell.cuna?.tipo).toBe("esfera");
+    for (const q of [p.cell, mouth]) expect(d3(q, E) + p.cell.r).toBeLessThan(E.r);
+    const mid = { x: (p.cell.x + mouth.x) / 2, y: (p.cell.y + mouth.y) / 2, z: (p.cell.z + mouth.z) / 2 };
+    expect(d3(mid, E)).toBeLessThan(1e-6);
     expect(e.y).toBeGreaterThan(0.4);
-    const cima = L.hollow.entradas.find((q) => q.id === "ciencias:cima")!;
-    expect((cima.x - N.x) * e.x + (cima.z - N.z) * e.z).toBeGreaterThan(0);
     const cimaE = L.hollow.esferas.find((q) => q.def.id === "ciencias:cima")!.burbuja.c;
     expect(((cimaE.x - N.x) * e.x + (cimaE.z - N.z) * e.z) / Math.hypot(cimaE.x - N.x, cimaE.z - N.z) / Math.hypot(e.x, e.z)).toBeGreaterThan(Math.cos((20 * Math.PI) / 180));
   });
 
-  it("sale volando de su nube hasta su sitio en el flanco: fuera de la nube enseguida y sin tocar las nubes de los pisos", () => {
+  it("al nacer sale de su celda y de la esfera, y vuela a su sitio en ella sin volver a entrar ni tocar los pisos", () => {
     const fin = poseEnPosadero(reposoDeAbeja(p.cell, 1));
     const end = bajadaAbeja(p, 1, fin);
     expect(d3(end, fin)).toBeLessThan(1e-6);
@@ -373,41 +366,39 @@ describe("D64 (T65): los insectos gigantes son del aire: la abeja nace en su nub
     for (let i = 1; i <= 200; i++) {
       const f = i / 200;
       const b = bajadaAbeja(p, f, fin);
-      if (f >= 0.25) expect(plano(b), `f ${f}`).toBeGreaterThan(N.r);
-      expect(b.y, `f ${f}`).toBeGreaterThan(N.cima - N.grosor);
+      if (f >= 0.25) expect(d3(b, E), `f ${f}`).toBeGreaterThan(E.r);
       for (const q of esferas) expect(d3(b, q.c), `${q.id} f ${f}`).toBeGreaterThan(q.r + Lb / 2);
       expect(Number.isFinite(b.ang)).toBe(true);
     }
   });
 
-  it("reposa y duerme agarrada, cabeza arriba, al flanco de su nube: cada abeja en su sitio, mirando hacia fuera, nunca en el suelo", () => {
+  it("reposa y duerme agarrada, cabeza arriba, a su esfera por fuera: cada abeja en su sitio, mirando hacia fuera, nunca en el suelo", () => {
     const sitios = Array.from({ length: 8 }, (_, i) => reposoDeAbeja(p.cell, i + 1));
-    expect(sitios).toEqual(Array.from({ length: 8 }, (_, i) => nubeDeReposo(i + 1)));
+    expect(sitios).toEqual(Array.from({ length: 8 }, (_, i) => esferaDeReposo(i + 1)));
     for (const q of sitios) {
-      expect(q.superficie).toBe("nube");
-      expect(plano(q)).toBeCloseTo(N.flanco, 6);
-      expect(q.nx * (q.x - N.x) + q.nz * (q.z - N.z)).toBeCloseTo(N.flanco, 6);
-      expect(q.y).toBeGreaterThan(N.cima - N.grosor + Lb / 2);
-      expect(q.y).toBeLessThan(N.cima);
+      expect(q.superficie).toBe("esfera");
+      expect(d3(q, E)).toBeGreaterThan(E.r);
+      expect(d3(q, E)).toBeLessThan(E.r + 0.2 * Lb);
+      expect(q.nx * (q.x - E.x) + q.nz * (q.z - E.z)).toBeGreaterThan(0);
       for (const b of esferas) expect(d3(q, b.c), b.id).toBeGreaterThan(b.r + Lb);
     }
     for (let i = 0; i < sitios.length; i++) for (let j = i + 1; j < sitios.length; j++) expect(d3(sitios[i]!, sitios[j]!)).toBeGreaterThan(Lb);
   });
 
-  it("su área en el Mapa es su nube (de donde nace), y su «Ir» lleva al rellano de la cima de Ciencias, de cara a ella", () => {
-    expect(area.label).toMatch(/nube/);
-    expect(area.desc).not.toMatch(/panal|agujero/);
+  it("su área en el Mapa es su esfera (de donde nace), y su «Ir» lleva al rellano de la cima de Ciencias, de cara a ella", () => {
+    expect(area.label).toMatch(/esfera/);
+    expect(area.desc).not.toMatch(/panal|agujero|cúmulo/);
     expect(area.centre.x).toBeCloseTo(N.x, 6);
     expect(area.centre.z).toBeCloseTo(N.z, 6);
     expect(area.point).toBe(PUPA_POINT);
     expect(shortestWay(L.graph, "entrenamiento:despegue", PUPA_POINT)).toBeDefined();
   });
 
-  it("los vuelos del 3 rodean su nube", () => {
-    const o = L.hollow.obstaculos.find((q) => q.id === "nube-abeja")!;
+  it("los vuelos del 3 rodean su esfera", () => {
+    const o = L.hollow.obstaculos.find((q) => q.id === "esfera-abeja")!;
     expect(o).toBeDefined();
-    expect(plano(o.c)).toBeLessThan(1e-6);
-    expect(o.r).toBeGreaterThan(N.r / 2);
-    expect(o.r).toBeLessThan(N.flanco);
+    expect(d3(o.c, E)).toBeLessThan(1e-6);
+    expect(o.r).toBeGreaterThan(E.r);
+    expect(L.hollow.obstaculos.some((q) => q.id === "nube-abeja")).toBe(false);
   });
 });

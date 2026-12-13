@@ -9,7 +9,7 @@ describe("T66 (D72): las cinemáticas de los eventos únicos", () => {
   });
   it("la cámara gira alrededor del evento, algo por encima, a una distancia que lo ve entero", () => {
     const f = { x: 10, y: 5, z: -3 };
-    expect(distanciaCine(0.1)).toBe(3);
+    expect(distanciaCine(0.01)).toBe(0.2);
     expect(distanciaCine(5)).toBe(20);
     expect(distanciaCine(1e4)).toBe(400);
     const p = poseCine(f, 5, 0, 0);

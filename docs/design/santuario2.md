@@ -209,7 +209,15 @@ cargada aparte por `src/compuerta-host.ts`. Submarino: `adapters/three/limiting-
    `"planta-nuclear"`, ya previsto), dónde en la esfera (`polarDeg`, `azDeg`; `dondeCompuerta` da el punto) y el texto al cruzar.
 2. Su escena en `src/<destino>.ts`, que exporta `crearEscena(host, compuerta)` y devuelve un `EscenaCompuerta`
    (`scene`, `frame(dt)`, `dispose()`). El `host` le da el renderer, la cámara, el `walker` (joysticks) y `exit()`.
-   Toma el mando con `GamePad.use` y lo suelta en `dispose` (como `src/fondo-hadal.ts`).
+   Pide el mando al anfitrión con `host.mando(this, { medio, moves, plus?, areas? })` (T119, D157; un solo mecanismo con
+   el de T117, D154): el anfitrión le pone lo que la nave comparte (`naveMando`: los **hechizos**, **Misiones** en «+», el
+   **Mapa** en «−», que dentro de la escena lleva a sus sitios con `EscenaCompuerta.ir`; ganan a los «+»/«−» de la
+   escena, que solo valen sin nave), lo común de toda escena tras compuerta (Acercar/Alejar, Ajustes, **Vista** 1.ª/3.ª
+   persona, la de la nave, primera por defecto: `host.terceraPersona()`, y las **marchas** L/R, las de la nave:
+   `host.ritmo(medio)` o, con física propia como el nado del fondo, `host.marchas`) y sus botones, y lo suelta al salir.
+   Al abrirse la escena la nave aparta lo suyo que tapaba el mando (`apartarNave`: la tarjeta de la máquina, el Mapa, la
+   barra del viaje); antes, cruzar desde la tarjeta dejaba `body.panel-on` y el mando oculto, solo los joysticks. Prueba:
+   `src/compuerta-host.test.ts` (entrar por el Mapa o por la compuerta, varias veces, siempre el mando entero y la vista).
 3. Su `import()` en `ESCENAS_COMPUERTA` (`src/compuerta-host.ts`): el trozo se descarga solo al cruzar.
 4. En la nave, lo que la cruza (una máquina, un sitio) llama a `compuertaHost.enter(id)` (en `src/aerial-sanctuary.ts`);
    al volver, `back(compuerta)` deja a la jugadora en la nave (hoy, el viaje de vuelta por la esclusa de arriba; la de
@@ -231,10 +239,10 @@ compuerta»):
   movía ni subía, y la cámara quedaba a ras del aro de la compuerta, donde sus lámparas (cajas de 0,6 m) y las motas se
   veían como cubos grandes. Ahora se mueve un grupo que la lleva (`nadadora`), sale 4 m sobre la compuerta y las lámparas
   son cúpulas pequeñas.
-- **El mismo mando que la nave** (`CompuertaEscenaHost.mando`, `mandoDeEscena` en
-  `aerial-sanctuary/application/nado-fondo.ts`, con su prueba): los **hechizos**, **Misiones** en «+», el **Mapa** en «−»,
-  **Ajustes**, la **Vista** (tercera o primera persona) y el zoom; A sube y X baja; a nado, L y R las **marchas del
-  agua** (nadar, crol, x3, x6, x9, como en la nave). La Guía pasa a un botón del HUD, arriba a la derecha.
+- **El mismo mando que la nave** (`host.mando` del anfitrión, que junta lo de la nave con `mandoDeEscena` de
+  `aerial-sanctuary/application/nado-fondo.ts`; pruebas: nado-fondo.test.ts y src/compuerta-host.test.ts): los
+  **hechizos**, **Misiones** en «+», el **Mapa** en «−», **Ajustes**, la **Vista** (la de la nave, T119) y el zoom; A sube
+  y X baja; L y R las **marchas del agua** de la nave (nadar, crol, x3, x6, x9; también el submarino). La Guía pasa a un botón del HUD, arriba a la derecha.
 - **La misma física de nado** (`NadoFondo`, sobre `application/free-walk.ts`): «Moverse» la lleva hacia donde mira y
   mirar arriba o abajo la sube o la baja, a 0,9 m/s por la marcha; A y X en vertical a su paso. El agua es una columna
   del sedimento al **techo de la escena**, 300 m sobre el fondo (las paredes, 260 m, y 40 m más: **nuestro**; la

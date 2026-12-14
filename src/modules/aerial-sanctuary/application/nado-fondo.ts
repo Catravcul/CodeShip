@@ -46,7 +46,6 @@ export interface MandoNado {
 }
 
 export class NadoFondo {
-  readonly marchas = new Marchas();
   private readonly walk: FreeWalk;
   body: Body;
 
@@ -57,6 +56,8 @@ export class NadoFondo {
     y: number,
     z: number,
     yaw = 0,
+    /** Las marchas (T119: las de la nave, que L y R del mando cambian también tras la compuerta). */
+    readonly marchas = new Marchas(),
   ) {
     const w = mundoFondo();
     this.walk = new FreeWalk(() => w, { walk: NADO_FONDO_MS, swim: NADO_FONDO_MS }, yaw);
@@ -83,6 +84,7 @@ export class NadoFondo {
   /** Un paso: el joystick (la física de nado de la nave), A/X en vertical; nunca bajo el sedimento ni sobre el techo. */
   paso(dt: number, m: MandoNado): Body {
     if (!(dt > 0)) return this.body;
+    this.walk.swimGear = this.marchas.gear("agua");
     let b = this.walk.move(dt, this.body, { forward: m.forward, right: m.right, yaw: m.yaw, pitch: m.pitch, run: this.marchas.corre("agua") });
     if (m.sube) b = { ...b, y: b.y + Math.sign(m.sube) * this.velocidad * dt };
     this.body = this.dentro(b);

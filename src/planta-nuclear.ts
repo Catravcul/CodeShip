@@ -12,7 +12,6 @@ import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { textSign } from "./adapters/three/interior/sign";
 import { MAT_PN, caja, cil, modelosPN, type PartesPN } from "./adapters/three/planta-nuclear-modelos";
 import { sheetLens } from "./adapters/three/interior/reto-focus";
-import { GamePad } from "./ui/game-pad";
 import { RootMenu } from "./ui/root-menu";
 
 /**
@@ -31,6 +30,8 @@ const VEL = 4.2;
 const R_CUERPO = 0.35;
 const ATRAS = 4.6;
 const ARRIBA = 2.3;
+/** T119 (D157): her eyes in first person (the ship's view, first by default), m over the floor. */
+const OJOS = 1.55;
 const CERCA_M = 1.7;
 
 const fmt = (n: number, d = 0): string => n.toLocaleString("es-ES", { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -143,11 +144,12 @@ class PlantaNuclear implements EscenaCompuerta {
     this.yo.root.scale.setScalar(1.6 / 1.6);
     s.add(this.yo.root);
     this.montarUi();
-    GamePad.use(host.root, this, {
-      zoom: (dir) => host.walker.holdZoom(dir),
+    // T119 (D157) + T117 (D154): the pad from the host: the ship's spells, Misiones and Mapa (inside, to these rooms:
+    // `ir`), Vista, Ajustes, the zoom and the gears. Its own guide and plan, on the HUD (and on «+»/«−» with no ship).
+    host.mando(this, {
+      medio: "suelo",
       plus: { label: "Guía", open: () => this.verGuia() },
       areas: () => this.verMapa(),
-      home: () => host.openSettings(),
       paused: () => !!this.reto,
     });
     host.walker.camera = host.camera;
@@ -528,7 +530,17 @@ class PlantaNuclear implements EscenaCompuerta {
     this.hud.style.cssText = "position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 8px);text-shadow:0 1px 2px #000;line-height:1.35;max-width:62%";
     this.toast.style.cssText = "position:absolute;left:50%;top:20%;transform:translateX(-50%);max-width:82%;text-align:center;background:rgba(8,14,18,.78);padding:8px 12px;border-radius:10px;opacity:0;transition:opacity .4s";
     this.guia.style.cssText = "position:absolute;left:8px;right:8px;top:10%;bottom:30%;overflow:auto;background:rgba(10,14,18,.94);border:1px solid #3a4a54;border-radius:12px;padding:12px;pointer-events:auto;display:none;font-size:12.5px";
-    u.append(this.hud, this.toast, this.guia);
+    // T119: the plant's guide and plan, on two HUD buttons («+» is Misiones and «−» the Mapa, the ship's).
+    const boton = (texto: string, aria: string, right: number, f: () => void) => {
+      const b = document.createElement("button");
+      b.textContent = texto;
+      b.className = "planta-nuclear-btn";
+      b.setAttribute("aria-label", aria);
+      b.style.cssText = `position:absolute;right:${right}px;top:calc(env(safe-area-inset-top) + 8px);pointer-events:auto;background:rgba(8,14,18,.7);color:#eef3f6;border:1px solid #3a4a54;border-radius:10px;padding:5px 10px;font:13px system-ui,sans-serif`;
+      b.addEventListener("click", f);
+      return b;
+    };
+    u.append(this.hud, this.toast, this.guia, boton("Plano", "Plano de la planta", 10, () => this.verMapa()), boton("Guía", "Guía de la planta", 70, () => this.verGuia()));
     this.host.root.appendChild(u);
     this.guia.addEventListener("click", (ev) => {
       const b = (ev.target as HTMLElement).closest<HTMLElement>("[data-ir],[data-cerrar]");
@@ -540,6 +552,14 @@ class PlantaNuclear implements EscenaCompuerta {
         this.irA(e);
       }
     });
+  }
+
+  /** T117 (D154) for the plant too: the ship's Mapa, inside, takes her to a room (its first piece of equipment). */
+  ir(sitio: string): boolean {
+    const e = EQUIPOS_PN.find((q) => q.sala === sitio);
+    if (!e) return false;
+    this.irA(e);
+    return true;
   }
 
   private say(t: string, s = 4): void {
@@ -749,8 +769,9 @@ class PlantaNuclear implements EscenaCompuerta {
       const fz = -Math.cos(this.yaw);
       if (Math.abs(mv.forward) + Math.abs(mv.right) > 0.05) {
         this.ruta = [];
-        vx = (fx * mv.forward - fz * mv.right) * VEL;
-        vz = (fz * mv.forward + fx * mv.right) * VEL;
+        const v = VEL * this.host.ritmo("suelo");
+        vx = (fx * mv.forward - fz * mv.right) * v;
+        vz = (fz * mv.forward + fx * mv.right) * v;
       } else if (this.ruta.length) {
         const p = this.ruta[0]!;
         const dx = p.x - this.x;
@@ -774,10 +795,19 @@ class PlantaNuclear implements EscenaCompuerta {
       } else this.yo.walk(this.fase, 0);
       const cp = Math.cos(this.pitch);
       const sy = this.alturaSuelo(this.x, this.z);
-      cam.position.set(this.x - fx * ATRAS * cp, sy + ARRIBA + 1.0 - Math.sin(this.pitch) * ATRAS, this.z - fz * ATRAS * cp);
-      this.camaraDentro(cam.position);
-      cam.lookAt(this.x + fx * 6 * cp, sy + 1.2 + Math.sin(this.pitch) * 6, this.z + fz * 6 * cp);
+      // T119 (D157): the ship's view: first person (her eyes; her body hidden) or third (behind her).
+      const tercera = this.host.terceraPersona();
+      this.yo.root.visible = tercera;
+      if (tercera) {
+        cam.position.set(this.x - fx * ATRAS * cp, sy + ARRIBA + 1.0 - Math.sin(this.pitch) * ATRAS, this.z - fz * ATRAS * cp);
+        this.camaraDentro(cam.position);
+        cam.lookAt(this.x + fx * 6 * cp, sy + 1.2 + Math.sin(this.pitch) * 6, this.z + fz * 6 * cp);
+      } else {
+        cam.position.set(this.x, sy + OJOS, this.z);
+        cam.lookAt(this.x + fx * 6 * cp, sy + OJOS + Math.sin(this.pitch) * 6, this.z + fz * 6 * cp);
+      }
     } else {
+      this.yo.root.visible = true;
       cam.position.lerp(this.reto.desde, Math.min(1, dt * 3));
       cam.lookAt(this.reto.mira);
     }
@@ -940,7 +970,6 @@ class PlantaNuclear implements EscenaCompuerta {
   dispose(): void {
     if (this.reto) sheetLens(this.host.camera, false);
     RootMenu.interact(undefined);
-    GamePad.release(this);
     this.ui.remove();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;

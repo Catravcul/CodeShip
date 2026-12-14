@@ -12,15 +12,12 @@ import { limitingFactor } from "./adapters/three/limiting-factor";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { LIMULO, adultoLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
-import { GamePad, type PadMove } from "./ui/game-pad";
 import { personFigure } from "./adapters/three/interior/figure";
 import { LuzHechizo } from "./adapters/three/luz-hechizo";
 import { LUZ } from "@modules/magia/data/hechizos";
 import { peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { RootMenu } from "./ui/root-menu";
-import { LETRAS_NADO_FONDO, NadoFondo, TECHO_FONDO_M, mandoDeEscena } from "@modules/aerial-sanctuary/application/nado-fondo";
-import { gearMoves, showMarcha } from "./ui/gear-pad";
-import type { ActionPad } from "./ui/action-pad";
+import { LETRAS_NADO_FONDO, NadoFondo, TECHO_FONDO_M } from "@modules/aerial-sanctuary/application/nado-fondo";
 
 /**
  * EL FONDO DE LA FOSA DE LAS SANDWICH DEL SUR (D123, D124, T96; data/fondo-hadal.ts; docs/design/santuario2.md «El fondo
@@ -114,9 +111,6 @@ class FondoHadal implements EscenaCompuerta {
   private readonly nadadora = new THREE.Group();
   /** T117: a nado, la física de nado de la nave (application/nado-fondo.ts). */
   private nado?: NadoFondo;
-  /** T117: la Vista (como en la nave): en tercera persona (false) o en primera. */
-  private primera = false;
-  private readonly pad: ActionPad;
   private readonly luz: LuzHechizo;
   private readonly hechizosEl = document.createElement("div");
   private fase = 0;
@@ -169,7 +163,7 @@ class FondoHadal implements EscenaCompuerta {
       this.sub.group.position.set(FOSA.compuerta.x + FOSA.compuerta.r + 6, alturaFosa(FOSA.compuerta.x + FOSA.compuerta.r + 6, FOSA.compuerta.z) + 1.2, FOSA.compuerta.z);
       this.nadadora.name = "nadadora";
       this.nadadora.add(this.yo.root);
-      this.nado = new NadoFondo(alturaFosa, FOSA.compuerta.x, alturaFosa(FOSA.compuerta.x, FOSA.compuerta.z) + 4, FOSA.compuerta.z + 6, this.yaw);
+      this.nado = new NadoFondo(alturaFosa, FOSA.compuerta.x, alturaFosa(FOSA.compuerta.x, FOSA.compuerta.z) + 4, FOSA.compuerta.z + 6, this.yaw, host.marchas);
       this.nadadora.position.set(this.nado.body.x, this.nado.body.y, this.nado.body.z);
       this.prev.copy(this.nadadora.position);
       this.pitch = -0.25;
@@ -207,24 +201,16 @@ class FondoHadal implements EscenaCompuerta {
     this.nieve.frustumCulled = false;
     s.add(this.nieve);
     this.montarUi();
-    // T117 (D154): el mismo mando que en la nave (los hechizos, Misiones en «+», el Mapa en «−», Ajustes, la Vista, el
-    // zoom) y lo de aquí: A sube y X baja; a nado, L y R las marchas del agua (nadar, crol, x3…). La guía, en el HUD.
-    const mueve: PadMove[] = [
-      { letter: LETRAS_NADO_FONDO[0], label: "Subir", hold: true, key: "Space", run: (on: boolean) => void (this.sube = on ? 1 : this.sube === 1 ? 0 : this.sube) },
-      { letter: LETRAS_NADO_FONDO[1], label: "Bajar", hold: true, key: "KeyC", run: (on: boolean) => void (this.sube = on ? -1 : this.sube === -1 ? 0 : this.sube) },
-      ...(this.nado ? gearMoves((dir) => this.marcha(dir)) : []),
-    ];
-    this.pad = GamePad.use(
-      host.root,
-      this,
-      mandoDeEscena(host.mando?.(), {
-        zoom: (dir) => host.walker.holdZoom(dir),
-        view: () => this.vista(),
-        home: () => host.openSettings(),
-        moves: mueve,
-      }),
-    );
-    if (this.nado) showMarcha(this.pad, (t) => host.walker.moveTag(t), this.nado.etiqueta, "nado");
+    // T119 (D157) + T117 (D154): one pad from the host for every scene behind a gate: the ship's (the spells, Misiones
+    // on «+», the Mapa on «−» with this floor's places), Ajustes, the Vista, the zoom, the gears L/R (the ship's: in the
+    // submarine too) and what is from here: A goes up and X down. The guide, in the HUD.
+    host.mando(this, {
+      medio: "agua",
+      moves: [
+        { letter: LETRAS_NADO_FONDO[0], label: "Subir", hold: true, key: "Space", run: (on: boolean) => void (this.sube = on ? 1 : this.sube === 1 ? 0 : this.sube) },
+        { letter: LETRAS_NADO_FONDO[1], label: "Bajar", hold: true, key: "KeyC", run: (on: boolean) => void (this.sube = on ? -1 : this.sube === -1 ? 0 : this.sube) },
+      ],
+    });
     host.walker.camera = host.camera;
     this.say(host.aNado ? `${c.cruzar}, a nado: «Abismo» (pasivo) te deja respirar el agua y aguantar la presión y el frío; tu «Luz» alumbra alrededor. Nadas como en la nave: A sube, X baja, L y R las marchas; el Mapa, en «−».` : `${c.cruzar}: oscuridad total. Te ven tus focos. A sube, X baja; el Mapa, en «−».`, 7);
     // T108 (D138): from the ship's Mapa, on to the place she chose.
@@ -461,7 +447,8 @@ class FondoHadal implements EscenaCompuerta {
     const mv = w.move();
     const nado = !!this.host.aNado;
     const sub = nado ? this.nadadora : this.sub.group;
-    let v = nado ? IR_NADO_MS : LIMITING_FACTOR.juego;
+    // T119: the submarine at the ship's gears too (a nado, `NadoFondo` takes them itself).
+    let v = nado ? IR_NADO_MS : LIMITING_FACTOR.juego * this.host.ritmo("agua");
     // T108: going to a place of the Mapa: she heads to it by herself (×3 while «Ir» lasts: nuestro, like the ship's
     // flights), until she is at its edge or touches the stick.
     let adelante = mv.forward;
@@ -518,6 +505,7 @@ class FondoHadal implements EscenaCompuerta {
     // La cámara, detrás y encima (T117: o en sus ojos, con la Vista en primera persona).
     const cam = this.host.camera;
     const cp = Math.cos(this.pitch);
+    // T119 (D157): the ship's view (first person by default), from her eyes or the submarine's dome.
     if (this.primera) {
       const ojo = nado ? { atras: -0.4, arriba: 0.3 } : { atras: -2.4, arriba: 1.6 };
       cam.position.set(sub.position.x - fx * ojo.atras, sub.position.y + ojo.arriba, sub.position.z - fz * ojo.atras);
@@ -621,7 +609,6 @@ class FondoHadal implements EscenaCompuerta {
     RootMenu.interact(undefined);
     this.host.walker.moveTag(undefined);
     this.luz.dispose();
-    GamePad.release(this);
     this.ui.remove();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;
@@ -640,17 +627,9 @@ class FondoHadal implements EscenaCompuerta {
     return true;
   }
 
-  /** T117: una marcha del agua más o menos (L, R), dicha sobre el joystick como en la nave. */
-  private marcha(dir: 1 | -1): void {
-    if (!this.nado?.marcha(dir)) return;
-    showMarcha(this.pad, (t) => this.host.walker.moveTag(t), this.nado.etiqueta, "nado");
-    this.say(`Marcha «${this.nado.etiqueta}»: ${this.nado.velocidad.toFixed(1).replace(".", ",")} m/s nadando`, 2);
-  }
-
-  /** T117: la Vista, como en la nave: tercera o primera persona. */
-  private vista(): void {
-    this.primera = !this.primera;
-    this.say(this.primera ? "Vista: primera persona" : "Vista: tercera persona", 2);
+  /** T119 (D157): the ship's Vista (first person by default; Vista on the pad changes it, here and on board). */
+  private get primera(): boolean {
+    return !this.host.terceraPersona();
   }
 
   /** Para las pruebas en vivo: pone el submarino (T105: o a ella, a nado) en (x, y, z) mirando `yaw`. */

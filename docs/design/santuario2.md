@@ -177,6 +177,8 @@ cargada aparte por `src/compuerta-host.ts`. Submarino: `adapters/three/limiting-
 
 ### La compuerta de arriba
 
+> **D146 (T110)**: la nave es ×3 (3 075 m) y la compuerta, a la medida de lo que sale: el pozo de 39 m de radio y la cámara de la esclusa de 153 m para el cangrejo herradura al salir (`PASO_ARRIBA.cangrejoSale`, T111 decide; sin él, 9 m y 19 m), con hojas de acero de 13,5 m como las compuertas rodantes de Panamá, su marco y sus rieles: [montana-hueca.md](montana-hueca.md) «El Sol a su escala, la nave ×3…».
+
 - **Dónde**: en la punta de arriba de la esfera, donde estaba pintado Sagitario A\* (`ENTRADA_S2.polarDeg = 0`). Alrededor,
   70 m de roca desnuda (`rocaR`) que tapan el disco pintado de Sagitario A\*: la compuerta queda en el centro de la Vía
   Láctea (nuestro; no se tocó `cielo-nave.ts`, la pintura sigue igual debajo).

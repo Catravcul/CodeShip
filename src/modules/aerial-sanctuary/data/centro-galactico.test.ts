@@ -45,27 +45,42 @@ describe("D78 (T68), D126 (T98): el agujero negro al polo de abajo, transparente
     expect(SOL_EJES.z).toEqual({ x: 0, y: 0, z: -1 });
   });
 
-  it("D126 (T98): un solo factor para todo el sistema (órbitas y radios), el de T83 encogido; sus proporciones y su orden, los de antes", () => {
+  it("D146 (T110): una sola ley para todos los cuerpos, el Sol también; el Sol, 3,1 Júpiter (la raíz de 9,7, la real), y las órbitas anidadas sin tocarse", () => {
     expect(CUERPOS.map((c) => c.id)).toEqual(["sol", ...MURAL_PLANETS.map((p) => p.id)]);
-    expect(ESCALA.factor).toBeGreaterThan(0.5);
-    expect(ESCALA.factor).toBeLessThan(1);
-    // T83 (D108): the Sun 85 m, Jupiter 201 m, Saturn 269 m, Neptune 121 m; the rocky planets' orbits from 131 to 483 m.
-    const T83: Record<string, number> = { sol: 85, mercurio: 38.27, venus: 60.21, tierra: 61.8, marte: 45.13, jupiter: 201.28, saturno: 269.24, urano: 122.75, neptuno: 120.79 };
-    for (const c of CUERPOS) {
-      expect(c.radio / T83[c.id]!, c.id).toBeCloseTo(ESCALA.factor, 2);
-      expect(c.radio, c.id).toBeCloseTo(ESCALA.factor * ESCALA.t83.radio(c.id), 9);
-      if (c.orbita) expect(c.orbita.a, c.id).toBeCloseTo(ESCALA.factor * ESCALA.t83.orbita[c.id]!, 9);
-    }
-    expect(ESCALA.t83.orbita.mercurio).toBeCloseTo(131.5, 0);
-    expect(ESCALA.t83.orbita.marte).toBeCloseTo(482.6, 0);
-    expect(ESCALA.t83.orbita.neptuno).toBe(858);
+    const r = (id: string) => CUERPOS.find((c) => c.id === id)!.radio;
+    // The real ratios (NASA): the Sun 109,2 Earths across, Jupiter 11,21: 9,7.
+    expect(109.2 / 11.21).toBeCloseTo(9.74, 2);
+    // By the law (the square root, T36's): the Sun √9,74 = 3,12 Jupiters, ten times the 62 m it had (T98) and the biggest by far.
+    expect(r("sol") / r("jupiter")).toBeCloseTo(Math.sqrt(109.2 / 11.21), 6);
+    expect(r("sol") / 62.05).toBeGreaterThan(9.5);
+    for (const c of CUERPOS.slice(1)) expect(r("sol"), c.id).toBeGreaterThan(2 * c.radio);
+    // Each the law's, none under the floors' 58 m; Saturn with its rings.
+    for (const c of CUERPOS) expect(c.radio, c.id).toBeGreaterThanOrEqual(ESCALA.ley.minimo);
+    expect(r("tierra")).toBe(ESCALA.ley.anclaR);
+    expect(r("jupiter")).toBeCloseTo(60 * Math.sqrt(11.21), 6);
+    expect(CUERPOS.find((c) => c.id === "saturno")!.sx).toBe(1.45);
     expect(ESFERAS_SISTEMA_SOLAR).toEqual(CUERPOS.map((c) => ({ id: c.id, radio: c.radio })));
-    // In their real order, each orbit farther than the one before; the giants bigger than the Sun.
+    // In their real order, each orbit farther than the one before, and each planet's round clear of the next's: the
+    // threads never cross another's bubble.
     const d = CUERPOS.map((c) => distanciaAlSol(c));
     expect([...d].sort((p, q) => p - q)).toEqual(d);
-    for (const id of ["jupiter", "saturno", "urano", "neptuno"]) expect(CUERPOS.find((c) => c.id === id)!.radio, id).toBeGreaterThan(SOL.radio);
-    expect(CUERPOS.find((c) => c.id === "saturno")!.sx).toBe(1.45);
-    expect(CON_PISOS.map((c) => c.id)).toEqual(["sol", "jupiter", "saturno", "urano", "neptuno"]);
+    for (let i = 1; i < CUERPOS.length; i++) {
+      const A = CUERPOS[i - 1]!;
+      const B = CUERPOS[i]!;
+      expect(distanciaAlSol(B) - B.alcance - (distanciaAlSol(A) + A.alcance), `${A.id}–${B.id}`).toBeGreaterThanOrEqual(ESCALA.margen - 1e-9);
+    }
+    // D147: every body holds floors.
+    expect(CON_PISOS.map((c) => c.id)).toEqual(CUERPOS.map((c) => c.id));
+  });
+
+  it("D146 (T110): la nave, un solo parámetro (×3: 3 075 m); el mínimo para este sistema solar, ×2,75: si se baja de ahí, esta prueba lo dice", () => {
+    expect(ESCALA.nave.factor * ESCALA.nave.base).toBe(ESFERA.r);
+    expect(ESCALA.nave.factor).toBe(3);
+    expect(ESCALA.factorMinimoNave()).toBeCloseTo(2.75, 2);
+    expect(ESCALA.cabe, `la nave (×${ESCALA.nave.factor}) no cabe el sistema solar: el mínimo es ×${ESCALA.factorMinimoNave().toFixed(2)}`).toBe(true);
+    expect(ESCALA.nave.factor).toBeGreaterThanOrEqual(ESCALA.factorMinimoNave());
+    // The gaps between the rounds share the room the ship leaves.
+    expect(ESCALA.hueco).toBeGreaterThan(40);
   });
 
   it("D126: cada planeta en su órbita (en la eclíptica, el nivel de la nave), y el sistema entero dentro de la nave con margen", () => {
@@ -81,7 +96,7 @@ describe("D78 (T68), D126 (T98): el agujero negro al polo de abajo, transparente
       for (const q of orbitaAlrededorDelSol(c, 32)) expect(Math.hypot(q.x, q.y, q.z) + c.radio, c.id).toBeLessThan(ESFERA.r - ESCALA.margenPared);
     }
     expect(alcanceSistema()).toBeLessThan(ESFERA.r - ESCALA.margenPared);
-    expect(grosorSistema()).toBeLessThan(ESFERA.r - 300);
+    expect(grosorSistema()).toBeLessThan(ESFERA.r / 3);
   });
 
   it("D126: todo se mueve igual: un solo giro para todos (también el Sol y el disco del agujero negro); por defecto, quietos", () => {
@@ -136,7 +151,7 @@ describe("D78 (T68), D126 (T98): el agujero negro al polo de abajo, transparente
   it("el sitio del sistema solar: ninguna esfera está libre de él; dentro del Sol o de un gigante, lo que cabe en él", () => {
     sistemaSolarEn(0).forEach((b, i) => expect(libreDelSistemaSolar(b.centro, CUERPOS[i]!.alcance), b.id).toBe(false));
     const C = ESFERA.centre;
-    expect(libreDelSistemaSolar({ x: C.x, y: C.y + 600, z: C.z }, 50)).toBe(true);
+    expect(libreDelSistemaSolar({ x: C.x, y: C.y + SOL.radio + 100, z: C.z }, 50)).toBe(true);
     expect(libreDelSistemaSolar(AGUJERO_NEGRO.centro, AGUJERO_NEGRO.alcance)).toBe(true);
     // Turning, anywhere on a planet's round is taken; still, only where it stands.
     const t = CUERPOS.find((c) => c.id === "tierra")!;
@@ -144,11 +159,12 @@ describe("D78 (T68), D126 (T98): el agujero negro al polo de abajo, transparente
     const opuesto = { x: 2 * C.x - tz.x, y: tz.y, z: 2 * C.z - tz.z };
     expect(libreDelSistemaSolar(opuesto, 1, 6)).toBe(false);
     expect(dist(opuesto, tz)).toBeCloseTo(2 * t.orbita!.a, 6);
-    expect(dentroDelSol({ x: C.x + 10, y: C.y, z: C.z }, 40)).toBe(true);
-    expect(dentroDelSol({ x: C.x + 30, y: C.y, z: C.z }, 40)).toBe(false);
+    expect(dentroDelSol({ x: C.x + SOL.radio - 50, y: C.y, z: C.z }, 40)).toBe(true);
+    expect(dentroDelSol({ x: C.x + SOL.radio - 30, y: C.y, z: C.z }, 40)).toBe(false);
+    const J = CUERPOS.find((c) => c.id === "jupiter")!.radio;
     const j = sistemaSolarEn(0).find((b) => b.id === "jupiter")!.centro;
-    expect(dentroDe("jupiter", { x: j.x + 90, y: j.y, z: j.z }, 50)).toBe(true);
-    expect(dentroDe("jupiter", { x: j.x + 110, y: j.y, z: j.z }, 50)).toBe(false);
+    expect(dentroDe("jupiter", { x: j.x + J - 60, y: j.y, z: j.z }, 50)).toBe(true);
+    expect(dentroDe("jupiter", { x: j.x + J - 40, y: j.y, z: j.z }, 50)).toBe(false);
   });
 
   it("el mirador de cada esfera, de frente a su cara (al sur), dentro de la nave y fuera de la esfera, viéndola entera", () => {

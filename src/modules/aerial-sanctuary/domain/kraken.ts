@@ -115,10 +115,18 @@ export interface Esfera extends P3 {
 }
 
 /**
- * ITS PLACE IN THE SHIP (ours, in m from the sphere's middle): its back's middle `lomoY` over it, on the axis under the
- * top hatch; its arms reach the wall at `paredY` and wind down it to `fondoY`, `pared` m from the wall.
+ * ITS PLACE IN THE SHIP (ours, in m from the sphere's middle): its back's middle `bajoTecho` m under the top of a sphere
+ * of radius r, on the axis under the top hatch; its arms reach the wall `caidaPared` m under the back and wind down it
+ * `caidaBrazo` m more, `pared` m from the wall. In the ship of 1 025 m (T103): the back at 740 m, the wall at 500, down
+ * to 130; since D146 (T110) the ship is ×3 and the kraken, the same size, keeps the same place under its top.
  */
-export const NAVE_KRAKEN = { lomoY: 740, paredY: 500, fondoY: 130, pared: 20 } as const;
+export const NAVE_KRAKEN = { bajoTecho: 285, caidaPared: 240, caidaBrazo: 370, pared: 20 } as const;
+/** Its heights in a sphere of radius `r`: the back, where the arms reach the wall, how low they go, m over its middle. */
+export const alturasKraken = (r: number): { readonly lomoY: number; readonly paredY: number; readonly fondoY: number } => {
+  const lomoY = r - NAVE_KRAKEN.bajoTecho;
+  const paredY = lomoY - NAVE_KRAKEN.caidaPared;
+  return { lomoY, paredY, fondoY: paredY - NAVE_KRAKEN.caidaBrazo };
+};
 
 export interface KrakenEnNave {
   /** Its back's middle and its heading (azimuth of its head, from +x towards +z, as data/esfera.ts). */
@@ -142,7 +150,8 @@ const rotY = (x: number, z: number, yaw: number): { x: number; z: number } => {
 /** Where it lies in the sphere E with its head at azimuth `yaw`: its back and every joint of its arms. */
 export function krakenEnNave(E: Esfera, yaw: number, T: TallaKraken = TALLA_KRAKEN): KrakenEnNave {
   const S = escalaKraken(T);
-  const lomo = { x: E.x, y: E.y + NAVE_KRAKEN.lomoY, z: E.z };
+  const A = alturasKraken(E.r);
+  const lomo = { x: E.x, y: E.y + A.lomoY, z: E.z };
   const l = (FORMA_KRAKEN.brazo * S) / PIEZAS_BRAZO;
   const grosor = Array.from({ length: PIEZAS_BRAZO }, (_, i) => grosorPieza(i) * S);
   const rEn = (s: number): number => (FORMA_KRAKEN.grosor * S * (1 - (AFILA_BRAZO * Math.min(1, s / (FORMA_KRAKEN.brazo * S))))) / 2;
@@ -155,12 +164,12 @@ export function krakenEnNave(E: Esfera, yaw: number, T: TallaKraken = TALLA_KRAK
     const q = rotY(bx * S, bz * S, yaw);
     const B = { x: lomo.x + q.x, y: lomo.y + by * S, z: lomo.z + q.z };
     const a0 = yaw + anguloBrazo(k);
-    const W0 = enPared(a0, NAVE_KRAKEN.paredY, rEn(0.3 * FORMA_KRAKEN.brazo * S));
+    const W0 = enPared(a0, A.paredY, rEn(0.3 * FORMA_KRAKEN.brazo * S));
     const radio = Math.hypot(W0.x - B.x, W0.y - B.y, W0.z - B.z);
     // The helix: what is left of the arm, down the wall from paredY to fondoY (and on, level, if it is longer).
     const H = FORMA_KRAKEN.brazo * S - radio;
-    const caida = NAVE_KRAKEN.paredY - NAVE_KRAKEN.fondoY;
-    const rho = Math.sqrt((E.r - NAVE_KRAKEN.pared - 50) ** 2 - ((NAVE_KRAKEN.paredY + NAVE_KRAKEN.fondoY) / 2) ** 2);
+    const caida = A.paredY - A.fondoY;
+    const rho = Math.sqrt((E.r - NAVE_KRAKEN.pared - 50) ** 2 - ((A.paredY + A.fondoY) / 2) ** 2);
     const giro = Math.sqrt(Math.max(0, H * H - caida * caida)) / rho;
     const linea: P3[] = [B];
     const N = 24;
@@ -171,7 +180,7 @@ export function krakenEnNave(E: Esfera, yaw: number, T: TallaKraken = TALLA_KRAK
     const M = 240;
     for (let j = 1; j <= M; j++) {
       const u = (1.4 * j) / M;
-      const y = NAVE_KRAKEN.paredY - Math.min(1, u) * caida;
+      const y = A.paredY - Math.min(1, u) * caida;
       linea.push(enPared(a0 + u * giro, y, rEn(radio + u * H)));
     }
     return caminar(linea, l, PIEZAS_BRAZO);
@@ -242,8 +251,10 @@ export function distanciaAlKraken(p: P3, K: KrakenEnNave): number {
  */
 export function salidaCangrejo(E: Esfera, yaw: number, desde: P3, hasta: P3): P3[] {
   const a = yaw - Math.PI / 2;
-  const at = (rho: number, y: number): P3 => ({ x: E.x + rho * Math.cos(a), y: E.y + y, z: E.z + rho * Math.sin(a) });
-  return [desde, { x: E.x, y: E.y + 400, z: E.z }, at(660, 620), at(520, 800), at(300, 900), hasta];
+  // Its turns under the top, as in the ship of 1 025 m (T103), kept under the top of a bigger one (D146: ×3).
+  const dy = E.r - 1025;
+  const at = (rho: number, y: number): P3 => ({ x: E.x + rho * Math.cos(a), y: E.y + y + dy, z: E.z + rho * Math.sin(a) });
+  return [desde, { x: E.x, y: E.y + 400 + dy, z: E.z }, at(660, 620), at(520, 800), at(300, 900), hasta];
 }
 
 export type TareaKraken = "guarda" | "deja-pasar" | "ronda" | "acecha";
@@ -257,7 +268,7 @@ export const NOCHE_KRAKEN = { desde: 20, hasta: 6 } as const;
 /** What it does at `hour`, with a horseshoe crab growing in the black hole (`cuna`) or swimming out (`sale`). */
 export function tramoKraken(hour: number, cuna: boolean, sale = false): TramoKraken {
   if (sale) return { que: "deja-pasar", label: "Deja pasar al cangrejo herradura que sale: quieto, le abre hueco entre dos brazos, por encima de su lomo, hasta la compuerta de arriba" };
-  if (cuna) return { que: "guarda", label: "Guarda la cuna del emblema: tendido bajo la compuerta de arriba, la única salida, quieto y mirando al agujero negro donde crece un cangrejo herradura" };
+  if (cuna) return { que: "guarda", label: "Guarda la cuna del emblema: tendido bajo la compuerta de arriba, la única salida, quieto y mirando al agujero negro donde se gesta un cangrejo herradura" };
   const h = ((hour % 24) + 24) % 24;
   if (h >= NOCHE_KRAKEN.desde || h < NOCHE_KRAKEN.hasta) return { que: "acecha", label: "De noche, al acecho: quieto como un bajío bajo el techo de la nave, con los brazos tendidos por la pared (como lo cuenta Pontoppidan)" };
   return { que: "ronda", label: "Ronda la compuerta de arriba: gira despacio alrededor de ella, con los brazos por la pared de la nave" };

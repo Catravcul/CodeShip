@@ -37,7 +37,9 @@ export function sitioDePuesto(L: S3Layout, st: Stage, quien?: string): SitioPues
   const h = floor.half;
   const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
   // El borde abierto del piso (el lado que mira a la isla) y, fuera, la entrada en el aire.
-  const M = L.hollow.centro;
+  // D147 (T110): in the Sun, at the hall's middle, the floor's open edge is its door's side, the south (MIRA_SUR).
+  const M0 = L.hollow.centro;
+  const M = Math.hypot(M0.x - c.x, M0.z - c.z) < 1 ? { x: c.x, z: c.z - 1 } : M0;
   const porX = Math.abs(M.x - c.x) > Math.abs(M.z - c.z);
   const sx = Math.sign(M.x - c.x);
   const sz = Math.sign(M.z - c.z);

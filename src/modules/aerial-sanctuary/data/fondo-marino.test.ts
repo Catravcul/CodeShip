@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
 import { HOLLOW, NAVE, hollowPlan } from "./montana";
-import { AUTOSUSTENTO_S2, BALANCE_S2, ENTRADA_S2, FONDO_MARINO, PLANTA_S2, RETOS_S2, SIN_ANIMALES_DE_GRANJA, cotasS2, geotermiaC, piezasPlanta } from "./fondo-marino";
-import { FUERA_DE_LA_ESCLUSA, bocaDelPozo, compuertasAbiertas, enElPozo, enViaje, largoPozo, plantaEnMundo, viajeEsclusa } from "./planta-s2";
+import { AUTOSUSTENTO_S2, BALANCE_S2, ENTRADA_S2, FONDO_MARINO, PASO_ARRIBA, largoEsclusaArriba, pasoArriba, radioPozoArriba, PLANTA_S2, RETOS_S2, SIN_ANIMALES_DE_GRANJA, cotasS2, geotermiaC, piezasPlanta } from "./fondo-marino";
+import { ESCLUSA_S2, FUERA_DE_LA_ESCLUSA, bocaDelPozo, compuertasAbiertas, enElPozo, enViaje, largoPozo, plantaEnMundo, viajeEsclusa } from "./planta-s2";
 import { COMPUERTAS_S2, dondeCompuerta } from "./compuertas";
+import { adultoLimulo } from "../domain/limulo";
 import { retoWord } from "@modules/chores/domain/palabra";
 import { shortestWay } from "../domain/route";
 
@@ -21,9 +22,13 @@ describe("D65 (T65): el santuario 2 está bajo el fondo marino y se sostiene sol
     expect(FONDO_MARINO.marCsM.value).toBe(500);
     expect(FONDO_MARINO.rocaEncimaM.source).toMatch(/Forsmark/);
     expect(K.fondo).toBe(-7434);
-    expect(K.cima).toBe(-7494);
+    // D146 (T110): 60 m of rock at least, more while the upper lock holds the leaving crab (its chamber and 12 m over it).
+    expect(FONDO_MARINO.rocaEncimaM.value).toBeGreaterThanOrEqual(60);
+    expect(FONDO_MARINO.rocaEncimaM.value).toBeCloseTo(Math.max(60, 5 + largoEsclusaArriba() + 12), 9);
+    expect(largoEsclusaArriba(false) + 17).toBeLessThanOrEqual(60);
+    expect(K.cima).toBe(-7434 - FONDO_MARINO.rocaEncimaM.value);
     expect(K.base).toBe(K.cima - 2 * NAVE.r);
-    expect(K.presionCimaBar).toBeCloseTo(750.4, 6);
+    expect(K.presionCimaBar).toBeCloseTo(1 + -K.cima / 10, 6);
     expect(FONDO_MARINO.aguaFondoC).toBeLessThan(0);
     // El submarino que baja tanto: el Limiting Factor (el Triton 3300 no pasa de 1 000 m).
     expect(AUTOSUSTENTO_S2.find((s) => s.id === "s2-esclusa")!.que).toMatch(/Limiting Factor/);
@@ -151,5 +156,31 @@ describe("D65 (T65): el santuario 2 está bajo el fondo marino y se sostiene sol
     const down = viajeEsclusa(E, false);
     expect(down[0]!.desde).toBeCloseTo(up.at(-1)!.hasta, 6);
     expect(down.at(-1)!.hasta).toBe(-ENTRADA_S2.submarinoDentro);
+  });
+});
+
+describe("D146 (T110): la compuerta de arriba, a la medida de lo que sale", () => {
+  it("el pozo deja pasar al submarino y, si sale (T111 decide), al cangrejo herradura al salir del agujero negro; la cámara lo guarda entero entre las dos compuertas", () => {
+    const P = PASO_ARRIBA;
+    // The submarine alone: T80's 9 m, its section's diagonal with room.
+    expect(radioPozoArriba(false)).toBe(P.radioMin);
+    expect(pasoArriba(false).quien).toMatch(/Limiting Factor/);
+    expect(radioPozoArriba(false)).toBeGreaterThan(Math.hypot(P.submarino.ancho, P.submarino.alto) / 2 + 2);
+    // The crab (T111): grown in its nursery, at most the adult (466 m), head first; its section and its margin all round.
+    const c = pasoArriba(true);
+    expect(c.quien).toMatch(/cangrejo/);
+    expect(c.largo).toBeGreaterThan(100);
+    expect(c.largo).toBeLessThanOrEqual(adultoLimulo() + 1e-9);
+    expect(radioPozoArriba(true)).toBeCloseTo(c.diagonal / 2 + P.margen, 9);
+    expect(ENTRADA_S2.pozoR).toBe(radioPozoArriba(P.cangrejoSale));
+    expect(ENTRADA_S2.rocaR).toBeGreaterThan(ENTRADA_S2.pozoR + 50);
+    // The lock chamber: what passes, whole, between its two gates (never open at once).
+    const camara = ESCLUSA_S2.compuertaExterior - ESCLUSA_S2.compuertaInterior;
+    expect(camara).toBeGreaterThanOrEqual(pasoArriba().largo + 2 * P.margen - 1e-9);
+    expect(camara).toBeGreaterThanOrEqual(19);
+    expect(ESCLUSA_S2.camara).toBeGreaterThan(ESCLUSA_S2.compuertaInterior);
+    expect(ESCLUSA_S2.camara).toBeLessThan(ESCLUSA_S2.compuertaExterior);
+    // The leaves as thick as Panama's rolling gates for their span (57,6 × 10 m).
+    expect(ESCLUSA_S2.hojaGrosor / (2 * ENTRADA_S2.pozoR)).toBeCloseTo(10 / 57.6, 6);
   });
 });

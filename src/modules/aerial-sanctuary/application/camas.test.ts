@@ -7,7 +7,7 @@ import { BUNK } from "@modules/sanctuary-one/data/models/residencia";
 import { TAREA } from "@modules/fauna/data/morfologia/insecto-humano-tareas";
 import { Maestros, perchasDe } from "./maestros";
 import { CAMAS_RESIDENCIA, camasEnResidencia, huecosEnArea, libreEnPiso, plazasEnResidencia, sitioEnArea, sitioEnComedor } from "./sitio-aula";
-import { ABEJAS_EN_ROTACION, COMENSALES } from "./rotacion";
+import { ABEJAS_EN_ROTACION, COMENSALES, areaDe } from "./rotacion";
 import { JornadaAbeja, areaDeAbeja, camaDeAbeja, comedorDeAbeja, type MundoAbeja } from "./abeja-jornada";
 
 /**
@@ -78,12 +78,12 @@ for (const { nivel, escena } of ESCENAS) {
 
     it("el yoga solo en la sala de yoga: en ninguna hora de ningún día un maestro hace una postura de yoga fuera de ella", () => {
       const yoga = huecosEnArea(L, "yoga");
-      for (const id of ids) expect(sitioEnArea(L, id, "yoga"), id).toBeDefined();
+      for (const id of ids) { const h = [7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18].find((x) => areaDe(id, x, 0) === "yoga"); if (h !== undefined) expect(sitioEnArea(L, id, "yoga", h, 0), id).toBeDefined(); }
       const vistos = new Set<string>();
       for (let dia = 0; dia < 4; dia++)
         for (let hora = 0; hora < 24; hora += 0.5) {
           const M = new Maestros(plan, perchasDe(plan), 60);
-          M.areaEn = (id, a) => sitioEnArea(L, id, a);
+          M.areaEn = (id, a, h, d) => sitioEnArea(L, id, a, h, d);
           M.comedorEn = (id) => sitioEnComedor(L, id);
           M.camaEn = (id) => camas[ids.indexOf(id)];
           for (const h of M.paso(0.1, hora, dia)) {
@@ -119,7 +119,7 @@ describe("D98: la abeja hechicera (el emblema del 3) duerme en su cama y come en
     largo: 86, agua: 0, centro: { x: 0, z: 0 },
     panal: () => ({ x: 70, y: 90, z: -90, nx: 0, nz: -1, superficie: "panal" }),
     tronco: () => undefined, techo: () => 900, bocas: [], posts: [], puesto: () => undefined,
-    area: (n, a) => areaDeAbeja(L, n, a), cama: (n) => camaDeAbeja(L, n), comedor: (n) => comedorDeAbeja(L, n),
+    area: (n, a, h, d) => areaDeAbeja(L, n, a, h, d), cama: (n) => camaDeAbeja(L, n), comedor: (n) => comedorDeAbeja(L, n),
   };
   it("su cama es otra que las de los maestros, en una litera; de noche está en ella; a las comidas, sentada a la mesa", () => {
     const c = camaDeAbeja(L, 1)!;
@@ -153,7 +153,7 @@ describe("T101 (D130): el emblema del 2, el cangrejo herradura, vive en su forma
     const m = new Maestros(plan, perchasDe(plan), 60);
     m.camaEn = (id) => camas[ids.indexOf(id)];
     m.comedorEn = (id) => sitioEnComedor(L, id);
-    m.areaEn = (id, a) => sitioEnArea(L, id, a);
+    m.areaEn = (id, a, h, d) => sitioEnArea(L, id, a, h, d);
     return m;
   };
   const suyo = (hora: number, dia = 0) => M().paso(0.1, hora, dia).find((h) => h.id === "limulus")!;

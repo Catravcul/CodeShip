@@ -1,7 +1,8 @@
 import { HOLLOW, NAVE, type HollowBuilder } from "./montana";
 import { AGUJERO_NEGRO_POLO, AGUJERO_NEGRO_TALLA as AGUJERO_NEGRO, NACIMIENTO_EMBLEMA_S2 } from "./agujero-negro";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
-import { LIMULO, adultoLimulo, etapasEnCuna } from "../domain/limulo";
+import { CRIANZA_LIMULO, LIMULO, PRENATALES_LIMULO, adultoLimulo } from "../domain/limulo";
+
 import { ANACONDA_JUEGO, BRAZOS_KRAKEN, NOCHE_KRAKEN, TALLA_KRAKEN, escalaKraken, krakenEnNave, LEYENDA_KRAKEN, type KrakenEnNave } from "../domain/kraken";
 
 /**
@@ -28,6 +29,8 @@ export interface LugaresS2 {
   readonly miradorCuna: { readonly x: number; readonly y: number; readonly z: number };
   readonly miradorKraken: { readonly x: number; readonly y: number; readonly z: number };
 }
+/** The cradle's lookout (ours, T111): this far south of the egg and this high over it, m. */
+export const MIRA_CUNA = { lejos: 7, alto: -1.5 } as const;
 /** Its first heading (ours): its head to the north (+z), its sides (and the crab's way out) east and west. */
 export const YAW_KRAKEN = Math.PI / 2;
 let LUGARES: LugaresS2 | undefined;
@@ -42,8 +45,9 @@ export function lugaresS2(): LugaresS2 {
     escalaKraken: escalaKraken(),
     yawKraken: YAW_KRAKEN,
     kraken: krakenEnNave(esfera, YAW_KRAKEN),
-    miradorCuna: { x: B.x, y: B.y + 12, z: B.z - 0.55 * NACIMIENTO_EMBLEMA_S2.radio },
-    miradorKraken: { x: esfera.x, y: esfera.y + 330, z: esfera.z - 260 },
+    // T111: close to the egg (1,55 m at ×776), a little above it, so it is seen big on a phone (before: 44 m away).
+    miradorCuna: { x: B.x, y: B.y + MIRA_CUNA.alto, z: B.z - MIRA_CUNA.lejos },
+    miradorKraken: { x: esfera.x, y: esfera.y + esfera.r - 695, z: esfera.z - 260 },
   };
   return LUGARES;
 }
@@ -64,15 +68,14 @@ export function buildEmblemaS2(b: Pick<HollowBuilder, "point" | "link" | "area">
   b.link(from, EMBLEMA_S2_POINT);
   // Swum to, through the ship's water (as the hall's places one flies from: no walk).
   nadando(EMBLEMA_S2_POINT, EMBLEMA_S2_AREA);
-  const fases = etapasEnCuna(CUNA_S2.r);
-  const ultima = fases[fases.length - 1]!;
+  const cria = CRIANZA_LIMULO.donde === "nave" ? "nada enseguida a su criadero, en el fondo de la nave, entre los troncos de los edificios, y allí crece muda a muda mientras cabe; luego se va a lo hondo por la compuerta de arriba, al fondo de la fosa, como los de verdad dejan sus aguas de cría" : "nada enseguida a la compuerta de arriba y al fondo de la fosa, donde crece";
   b.area({
     id: EMBLEMA_S2_AREA,
     island: "entrenamiento",
     label: "Emblema: el cangrejo herradura",
     desc:
-      `El emblema del santuario 2, el cangrejo herradura (${LIMULO.latin}), nace dentro de Sagitario A*, el agujero negro transparente del polo de abajo: se ve por su velo el huevo verde, el embrión en su cápsula, la larva «trilobites» y sus mudas, cada una ~33 % más grande, a ×${ESCALA_EMBLEMA} como todos los emblemas (el cerdo del 1, la abeja del 3). ` +
-      `Cuando ya no cabe (a la muda ${ultima.muda}, ${Math.round(ultima.real * 100)} cm de verdad) sale a la compuerta de arriba y al fondo de la fosa, donde crece hasta adulto (${Math.round(LIMULO.adulta * 100)} cm: ${Math.round(adultoLimulo())} m); dentro de la nave vive en su forma humana: duerme en la Residencia, come en el comedor y aprende en las áreas. ` +
+      `El emblema del santuario 2, el cangrejo herradura (${LIMULO.latin}), se gesta dentro de Sagitario A*, el agujero negro transparente del polo de abajo, su vientre: se ven por su velo sus ${PRENATALES_LIMULO.length} fases antes de nacer, reales y a ×${ESCALA_EMBLEMA} como todos los emblemas (el cerdo del 1, la abeja del 3): el huevo verde de ~2 mm (1,6 m), su segmentación, el disco y la banda germinal, la primera muda embrionaria (se raja la cáscara verde), la cápsula transparente que se hincha y el embrión a punto de nacer. ` +
+      `Al nacer, la larva «trilobites» (3,5 mm: 2,7 m) sale del agujero negro: ${cria}; de adulto mide ${Math.round(LIMULO.adulta * 100)} cm (${Math.round(adultoLimulo())} m). Dentro de la nave vive en su forma humana: duerme en la Residencia, come en el comedor y aprende en las áreas. ` +
       `Por qué concientizar: su sangre es ${LIMULO.sangre}; para sacarla se capturan unos ${Math.round(LIMULO.sangradosAlAno / 1000)} 000 al año y muere entre el ${Math.round(LIMULO.muerenMin * 100)} y el ${Math.round(LIMULO.muerenMax * 100)} % de los sangrados (ASMFC); y ${LIMULO.alternativa}.`,
     reality: "ficcion",
     centre: { x: B.x, y: B.y, z: B.z },
@@ -93,12 +96,13 @@ export function buildEmblemaS2(b: Pick<HollowBuilder, "point" | "link" | "area">
     desc:
       `El protector del santuario 2, el kraken de la leyenda noruega (ficción), como lo escribió Pontoppidan en 1752–53: un lomo como una isla de milla y media de contorno, con peñas y algas, y brazos que se alzan como los mástiles de un barco mediano; ${LEYENDA_KRAKEN.bajio}; ${LEYENDA_KRAKEN.remolino}. ` +
       `Tan grande como la anaconda del 1: lomo de ${m(T.lomo.largo)} × ${m(T.lomo.ancho)} m y ${BRAZOS_KRAKEN} brazos de ${m(T.brazo.largo)} m, ${m(T.total)} m de lomo y brazo como ella (${m(ANACONDA_JUEGO.largo)} m) y ${m(T.brazo.grosor)} m de grueso. ` +
-      `Vive en la mitad de arriba de la nave, con el lomo contra el techo bajo la compuerta de arriba (la única salida de la cuna) y los brazos por la pared, por encima de los pisos, el Sol y los planetas. Guarda la cuna: mientras crece un cangrejo herradura en el agujero negro, quieto, mirando; al salir el cangrejo le deja pasar entre dos brazos y por encima de su lomo; con la cuna vacía gira despacio alrededor de la compuerta de día y de noche (de ${NOCHE_KRAKEN.desde} a ${NOCHE_KRAKEN.hasta} h) espera quieto como un bajío.`,
+      `Vive en la mitad de arriba de la nave, con el lomo contra el techo bajo la compuerta de arriba (la única salida de la cuna) y los brazos por la pared, por encima de los pisos, el Sol y los planetas. Guarda la cuna: mientras se gesta un cangrejo herradura en el agujero negro, quieto, mirando; cuando uno ya crecido se va a lo hondo le deja pasar entre dos brazos y por encima de su lomo; con la cuna sin huevo gira despacio alrededor de la compuerta de día y de noche (de ${NOCHE_KRAKEN.desde} a ${NOCHE_KRAKEN.hasta} h) espera quieto como un bajío.`,
     reality: "ficcion",
     // Under its belly, among its arms (a box under the roof: layout.test.ts).
-    centre: { x: S.esfera.x, y: S.esfera.y + 540, z: S.esfera.z },
+    centre: { x: S.esfera.x, y: S.esfera.y + S.esfera.r - 485, z: S.esfera.z },
     half: { x: 450, y: 250, z: 450 },
     point: KRAKEN_POINT,
     floorY: K.y,
   });
 }
+

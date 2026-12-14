@@ -1,5 +1,7 @@
+import { RADIO_NAVE } from "./tallas-nave";
+
 /**
- * THE BLACK HOLE'S SIZE (D58, T57; docs/design/montana-hueca.md «El centro galáctico»). A leaf (no imports): the comb's
+ * THE BLACK HOLE'S SIZE (D58, T57; docs/design/montana-hueca.md «El centro galáctico»). A leaf (only the ship's size, data/tallas-nave.ts): the comb's
  * plan, the hall's flights and the galactic centre read it without a cycle through data/montana.ts.
  *
  * Berón (2026-12-11, D58): «como la abeja nacerá del agujero negro, supongo que deberá ser mucho más grande, ¿no?» (D55:
@@ -26,7 +28,7 @@ export const AGUJERO_NEGRO_TALLA = {
  * middle `bajoCentro` m under the hall's middle (its reach 30 m short of the wall of 1025 m: centro-galactico.test.ts).
  * The bee is no longer born of it (D64, T65); the 2's emblem is (D130: `NACIMIENTO_EMBLEMA_S2`).
  */
-export const AGUJERO_NEGRO_POLO = { bajoCentro: 832, source: "nuestro (D78)", label: "ficcion" } as const;
+export const AGUJERO_NEGRO_POLO = { bajoCentro: RADIO_NAVE - 193, source: "nuestro (D78; D146: a 193 m del polo, como en la nave de 1 025 m)", label: "ficcion" } as const;
 
 
 /**

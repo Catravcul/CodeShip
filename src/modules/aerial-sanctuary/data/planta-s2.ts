@@ -1,7 +1,7 @@
 import type { Rect } from "../domain/walk";
 import type { WayPoint } from "../domain/route";
 import type { Instance } from "@modules/sanctuary-one/data/layout";
-import { AUTOSUSTENTO_S2, BALANCE_S2, CONSOLA_PLANTA, ENTRADA_S2, FONDO_MARINO, PLANTA_S2, RESIDENTES_S2, cotasS2, piezasPlanta, presionBar, type PiezaPlanta } from "./fondo-marino";
+import { AUTOSUSTENTO_S2, BALANCE_S2, CONSOLA_PLANTA, ENTRADA_S2, FONDO_MARINO, largoEsclusaArriba, PLANTA_S2, RESIDENTES_S2, cotasS2, piezasPlanta, presionBar, type PiezaPlanta } from "./fondo-marino";
 import { centroEsfera, sueloEsfera } from "./pisos-esfera";
 import { compuerta, dondeCompuerta } from "./compuertas";
 import { SALAS_PN, PLANTA_NUCLEAR } from "./planta-nuclear";
@@ -97,9 +97,12 @@ export const PUNTO_COMPUERTA_PLANTA = "planta-nuclear:compuerta";
 /**
  * T105 (D137: «he volado hasta la compuerta y no he visto la opción de salir al fondo marino»): the gates' machines are
  * reached in 3D from this far (m), swimming or flying: from the gate itself (its machine is 20 m or 32 m in the water in
- * front of it) and all round (nuestro; the other machines need her within ~1 m).
+ * front of it) and all round (nuestro; the other machines need her within ~1 m). T113: measured to the whole stretch from
+ * the machine to the gate on the wall (`reachAxis`), so it also shows at the gate and on the rock round it.
  */
 export const ALCANCE_COMPUERTA_M = 36;
+/** T113: the gate on the wall, the far end of its machine's reach (domain/alcance.ts): its button shows all round it. */
+const ejeCompuerta = (p: { readonly x: number; readonly y: number; readonly z: number }) => ({ x: p.x, y: p.y, z: p.z });
 
 type WalkNear = (prefix: string, from: string, to: { x: number; z: number }, endId: string, box: Rect) => string | undefined;
 
@@ -152,7 +155,7 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
   const out = { x: -m.dir.x, z: -m.dir.z };
   const l = Math.hypot(out.x, out.z) || 1;
   // D103 (T80): the submarine moored there takes her into the lock and up the shaft to the moon pool, and back.
-  b.machine({ id: "s2-submarino", kind: "submarino", island: "entrenamiento", area: "autosustento:esclusa", label: "Compuerta de arriba: al fondo de la fosa", what: `Sal nadando al fondo de la fosa de las Sandwich del Sur, a ${FONDO_MARINO.marM.value.toLocaleString("es-ES")} m, con los hechizos «Abismo» (respirar el agua, la presión y el frío) y «Luz», o sube al submarino de la esclusa (el DSV Limiting Factor): la esclusa cambia el agua y la compuerta exterior se abre; la misma compuerta te trae de vuelta`, x: m.x, y: m.y, z: m.z, reachM: ALCANCE_COMPUERTA_M }, pid);
+  b.machine({ id: "s2-submarino", kind: "submarino", island: "entrenamiento", area: "autosustento:esclusa", label: "Compuerta de arriba: al fondo de la fosa", what: `Sal nadando al fondo de la fosa de las Sandwich del Sur, a ${FONDO_MARINO.marM.value.toLocaleString("es-ES")} m, con los hechizos «Abismo» (respirar el agua, la presión y el frío) y «Luz», o sube al submarino de la esclusa (el DSV Limiting Factor): la esclusa cambia el agua y la compuerta exterior se abre; la misma compuerta te trae de vuelta`, x: m.x, y: m.y, z: m.z, reachM: ALCANCE_COMPUERTA_M, reachAxis: ejeCompuerta(bocaDelPozo(E, 0)) }, pid);
   entradas.push({ id: "autosustento:esclusa", area: "autosustento:esclusa", tower: tower.id, building: tower.label, label: "Esclusa de la nave", kind: "tunel", x: m.x, y: m.y, z: m.z, out: { x: out.x / l, z: out.z / l }, point: pid });
   const K = cotasS2();
   const esclusa = inst.get("s2-esclusa")!;
@@ -177,7 +180,7 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
     (b.points as WayPoint[])[gi] = { ...b.points[gi]!, fly: PUNTO_COMPUERTA_PLANTA };
     const o = { x: -q.dir.x, z: -q.dir.z };
     const ol = Math.hypot(o.x, o.z) || 1;
-    b.machine({ id: "s2-compuerta-planta", kind: "compuerta", island: "entrenamiento", area: PUNTO_COMPUERTA_PLANTA, label: cp.nombre, what: `${cp.cruzar}: la esclusa se vacía y se abre en seco; dentro, el microrreactor eVinci de ${PLANTA_NUCLEAR.microrreactorMWe.value} MWe y el TRIGA de ${PLANTA_NUCLEAR.trigaMW.value} MW en su piscina`, x: q.x, y: q.y, z: q.z, reachM: ALCANCE_COMPUERTA_M }, gid);
+    b.machine({ id: "s2-compuerta-planta", kind: "compuerta", island: "entrenamiento", area: PUNTO_COMPUERTA_PLANTA, label: cp.nombre, what: `${cp.cruzar}: la esclusa se vacía y se abre en seco; dentro, el microrreactor eVinci de ${PLANTA_NUCLEAR.microrreactorMWe.value} MWe y el TRIGA de ${PLANTA_NUCLEAR.trigaMW.value} MW en su piscina`, x: q.x, y: q.y, z: q.z, reachM: ALCANCE_COMPUERTA_M, reachAxis: ejeCompuerta(dondeCompuerta(E, cp, 0)) }, gid);
     entradas.push({ id: PUNTO_COMPUERTA_PLANTA, area: PUNTO_COMPUERTA_PLANTA, tower: tower.id, building: tower.label, label: cp.nombre, kind: "tunel", x: q.x, y: q.y, z: q.z, out: { x: o.x / ol, z: o.z / ol }, point: gid });
     b.area({ id: PUNTO_COMPUERTA_PLANTA, island: "entrenamiento", label: `${cp.nombre}: la Central y la Planta Atómica`, desc: `${cp.cruzar}. La planta, real y a escala (Cold Sanctuary §25): dos filas de cavernas de 46 × 30 m excavadas en la roca, con ${PLANTA_NUCLEAR.rocaM.value} m de roca o más hasta los pisos y el fondo del mar`, reality: "ficcion", centre: { x: q.x, y: q.y, z: q.z }, half: { x: 6, y: 6, z: 6 }, point: gid, tower });
     // T108 (D138): each room where it is behind the gate (its plan along the gate's way out, past 60 m of rock), so the
@@ -210,9 +213,17 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
 export const ESCLUSA_S2 = {
   /** The inner gate (flush with the rock, the painted sky's lining cut there: s2-fondo.ts ROCA + 1). */
   compuertaInterior: 5,
-  /** The lock chamber, between the two gates (the submarine, 4,6 m, fits with room). */
-  camara: 14,
-  compuertaExterior: 24,
+  /**
+   * The lock chamber, between the two gates (D146, T110): as long as what must pass and its margin at each end (the crab
+   * leaving, ~144 m; at least T80's 19 m for the submarine). The submarine waits in its middle.
+   */
+  camara: 5 + largoEsclusaArriba() / 2,
+  compuertaExterior: 5 + largoEsclusaArriba(),
+  /**
+   * The gates' leaves (D146): steel, as thick as a share of the opening that the rolling gates of the Panama Canal's new
+   * locks have (57,6 m long, 10 m thick: real, ACP 2016), m.
+   */
+  hojaGrosor: Math.max(0.6, (10 / 57.6) * 2 * ENTRADA_S2.pozoR),
   /** The water's change in the chamber, s of the scene (ours: a few minutes, shortened). */
   cambioAguaS: 6,
   /** Its speed in the lock, m/s (Limiting Factor: 2–3 nudos de lado, ~1,3 m/s; here, quicker to see it all). */

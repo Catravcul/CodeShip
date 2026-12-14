@@ -100,6 +100,11 @@ export interface MachineDef {
    * `ALCANCE_COMPUERTA_M`), easy to find from anywhere in front of it.
    */
   readonly reachM?: number;
+  /**
+   * T113: with `reachM`, the far end of the stretch it is reached along (domain/alcance.ts): the gate on the wall, so its
+   * orange button shows at the gate and the rock round it, not only near the machine's point in the water.
+   */
+  readonly reachAxis?: { readonly x: number; readonly y: number; readonly z: number };
 }
 
 export interface LiftDef {

@@ -3,7 +3,7 @@ import { buildLayout } from "../data/layout";
 import { MAESTROS, TALLA_PUESTO } from "../data/maestros";
 import { AULA, AULA_REGLAS, asientosEnComedor, huecosEnArea, libreEnPiso, sitioEnArea, sitioEnComedor, sitiosEnAula } from "./sitio-aula";
 import { AREAS_NAVE, AREAS_ROTACION, COMEDOR_NAVE } from "../data/areas-nave";
-import { COMENSALES, INTEGRANTES_NAVE, grupoDe, idAbeja } from "./rotacion";
+import { COMENSALES, INTEGRANTES_NAVE, areaDe, idAbeja } from "./rotacion";
 
 const L = buildLayout(1);
 const ids = MAESTROS.map((m) => m.id);
@@ -54,11 +54,12 @@ describe("D45, D46: los huecos de las áreas de la rotación y del comedor, en l
   for (const k of [1, 1.5]) {
     const LK = k === 1 ? L : buildLayout(k);
     const todas = [...AREAS_ROTACION.map((a) => [a, AREAS_NAVE[a], huecosEnArea(LK, a)] as const), ["comedor", COMEDOR_NAVE, asientosEnComedor(LK)] as const];
-    it(`a escala ${k}: cada área da tantos huecos como su aforo (y al menos el mayor grupo de la rotación), en su piso, libres, separados y a los que se llega sin atravesar nada`, () => {
-      const grupo = Math.max(...[0, 1, 2, 3].map((g) => INTEGRANTES_NAVE.filter((id) => grupoDe(id) === g).length));
+    it(`a escala ${k}: cada área da tantos huecos como su aforo (y al menos los que el reparto manda allí a la vez), en su piso, libres, separados y a los que se llega sin atravesar nada`, () => {
+      // D148: lo más que el reparto manda a cada área a la vez (en 20 días).
+      const mas = (a: string) => Math.max(...Array.from({ length: 20 }, (_, d) => [7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18].map((h) => INTEGRANTES_NAVE.filter((id) => areaDe(id, h, d) === a).length)).flat());
       for (const [a, def, H] of todas) {
         expect(H.length, a).toBe(def.aforo);
-        expect(H.length, a).toBeGreaterThanOrEqual(a === "comedor" ? COMENSALES.length : grupo);
+        expect(H.length, a).toBeGreaterThanOrEqual(a === "comedor" ? COMENSALES.length : mas(a));
         const piso = LK.areas.find((q) => q.id === def.piso)!;
         for (const s of H) {
           expect(s.talla, a).toBe(TALLA_PUESTO);
@@ -79,10 +80,23 @@ describe("D45, D46: los huecos de las áreas de la rotación y del comedor, en l
     expect(muebles.length).toBe(9);
     for (const s of H) expect(muebles.some((m) => Math.hypot(m.x - s.spot.x, m.z - s.spot.z) < 1.9)).toBe(true);
   });
-  it("cada integrante tiene su hueco en cada área (el de su orden en su grupo) y su asiento en el comedor; quien no está, ninguno", () => {
-    for (const id of INTEGRANTES_NAVE) for (const a of AREAS_ROTACION) expect(sitioEnArea(L, id, a), `${id} ${a}`).toBeDefined();
+  it("cada integrante tiene su hueco en el área que le da su jornada (D148), distinto del de los demás, y su asiento en el comedor; quien no está, ninguno", () => {
+    for (const d of [0, 1, 5])
+      for (const h of [7, 8, 14, 18]) {
+        const usados = new Map<string, string>();
+        for (const id of INTEGRANTES_NAVE) {
+          const a = areaDe(id, h, d);
+          if (!a) continue;
+          const s = sitioEnArea(L, id, a, h, d);
+          expect(s, `${id} ${a}`).toBeDefined();
+          const k = `${s!.spot.x},${s!.spot.z}`;
+          expect(usados.get(k), `${id} y ${usados.get(k)} en ${a}`).toBeUndefined();
+          usados.set(k, id);
+        }
+      }
     for (const id of COMENSALES) expect(sitioEnComedor(L, id), id).toBeDefined();
-    expect(sitioEnArea(L, "nadie", "yoga")).toBeUndefined();
-    expect(sitioEnArea(L, idAbeja(1), "aula", 1.5)?.talla).toBe(1.5);
+    expect(sitioEnArea(L, "nadie", "yoga", 8, 0)).toBeUndefined();
+    const a = areaDe(idAbeja(1), 8, 0)!;
+    expect(sitioEnArea(L, idAbeja(1), a, 8, 0, 1.5)?.talla).toBe(1.5);
   });
 });

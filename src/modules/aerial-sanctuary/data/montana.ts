@@ -548,7 +548,7 @@ export const gateWallZ = (ix: number): number => HOLLOW.z - Math.sqrt(NAVE.r * N
  * The rings of solids round the sphere (ours): near the lake, `n` square boxes `half` m each from `y0` to RING_TOP_M + 2
  * (she walks, swims and flies there).
  */
-export const RING = { n: 1080, half: 8, y0: -3 } as const;
+export const RING = { n: Math.ceil((1080 * INNER_HALF) / 1025), half: 8, y0: -3 } as const;
 /**
  * THE SPHERE'S WALL AS SOLIDS (D36): from just under the lake's surface to over RING_TOP_M, where the wall is nearly
  * upright, a ring of square boxes just outside the sphere (each touches it at most: none goes into the hall),

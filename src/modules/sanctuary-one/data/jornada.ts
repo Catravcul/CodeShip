@@ -8,6 +8,8 @@ import { BASE, CAP_RING, LOBES, STAFF, TOWERS, WATER_Y, lobeRadius, orillas } fr
 import { TRUNK_HALF } from "./paso";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import type { Activity, Waypoint } from "../domain/motion";
+import { plazaDe, type AreaJornada, type MiembroJornada, type ModeloJornada } from "@modules/jornada/domain/reparto";
+import { MAESTROS_S1 } from "./maestros";
 
 /**
  * WHERE EACH ONE GOES during the workday (domain/motion.ts WORKDAY) and the way there. Cold Sanctuary hands out the
@@ -65,11 +67,43 @@ function spotAt(list: readonly Instance[], n: number, a: S1Area, pose: Place["po
  * People whose work is their own in Cold Sanctuary: Sadhguru teaches yoga (WorkdayDirector: he meditates in the yoga
  * room), the Magnate is the sanctuary's teacher (Magnate.cs «la maestra del santuario»), Neo is a child: school and play.
  */
-const ROLES: Readonly<Record<string, { tareas?: string; entrenamiento?: string }>> = {
+export const ROLES: Readonly<Record<string, { tareas?: string; entrenamiento?: string }>> = {
   Sadhguru: { tareas: "salas", entrenamiento: "salas" },
   Nevaeh: { tareas: "residencia-cima" },
   Neo: { tareas: "residencia-cima", entrenamiento: "funcional" },
 };
+
+/**
+ * D148 (T112, Berón 2026-12-14: «todos los miembros del santuario son otorgados una jornada diaria aleatoria para repartir
+ * a todos el personal en las áreas del santuario y mezclarlos para que varíen los compañeros»): the 1's two models of the
+ * shared daily jornada (modules/jornada/domain/reparto.ts, the same as the 2's and the 3's). Each day each one gets, at
+ * random (deterministic by day and member), the training floor of their two training blocks and the work floor of their
+ * task blocks, spread by each floor's room and mixed. Fixed: Sadhguru's yoga room, the Magnate's and Neo's crown (ROLES),
+ * and each master's own floor, which they lead (data/maestros.ts `trabajo`; ours). The floors' room is ours (licencia):
+ * the yoga room's 8 mats and the guide's dais (9); the gym, 30; the functional and combat floors, 20 and 16; each work
+ * floor, 10. The pigs keep their own jornada (cerdoPlaces: they learn in the crown and swim at sea).
+ */
+export const AFORO_S1: Readonly<Record<(typeof WORK_FLOORS)[number] | (typeof TRAINING_FLOORS)[number], number>> = {
+  restaurante: 10, hospital: 10, "hospital-veterinario": 10, "cria-carne-cultivada": 10, construccion: 10, "mecanica-garaje": 10, "textil-huerto": 10, "campos-huerto": 10, informatica: 10, laboratorios: 10, "asambleas-guardia": 10,
+  gimnasio: 30, funcional: 20, combate: 16, salas: 9,
+};
+const areasS1 = (fs: readonly string[]): AreaJornada[] => fs.map((id) => ({ id, aforo: AFORO_S1[id as keyof typeof AFORO_S1] }));
+const miembrosS1 = (k: "tareas" | "entrenamiento"): MiembroJornada[] => [
+  ...STAFF.map((id) => {
+    const f = ROLES[id]?.[k];
+    return f ? { id, fijo: () => f } : { id };
+  }),
+  ...MAESTROS_S1.map((m) => (k === "tareas" ? { id: m.id, fijo: () => m.trabajo } : { id: m.id })),
+];
+/** The 1's daily jornada: one model for the training blocks and one for the task blocks (block 0 each). */
+export const JORNADA_S1_ENTRENO: ModeloJornada = { semilla: "santuario-1:entrenamiento", bloques: [0], areas: areasS1(TRAINING_FLOORS), miembros: miembrosS1("entrenamiento") };
+export const JORNADA_S1_TAREAS: ModeloJornada = { semilla: "santuario-1:tareas", bloques: [0], areas: areasS1(WORK_FLOORS), miembros: miembrosS1("tareas") };
+/** Where `id` trains and works on day `dia` (its floor and its place in it). */
+export function s1DelDia(id: string, dia: number): { entrenamiento?: { area: string; hueco: number }; tareas?: { area: string; hueco: number } } {
+  const e = plazaDe(JORNADA_S1_ENTRENO, id, 0, dia);
+  const t = plazaDe(JORNADA_S1_TAREAS, id, 0, dia);
+  return { ...(e ? { entrenamiento: e } : {}), ...(t ? { tareas: t } : {}) };
+}
 
 /**
  * A place on the lower bed of an aposento's bunk (models/residencia.ts: «cama-litera de 8», four places below at 0,9 m
@@ -106,8 +140,8 @@ export function camaLibre(L: S1Layout, k: number): Place {
 export const CAMA_MAESTRO_0 = 1;
 export const CAMA_CERDO_0 = 15;
 
-/** Each person's place for each activity. */
-export function staffPlaces(L: S1Layout): Map<string, Record<Activity, Place>> {
+/** Each person's place for each activity on day `dia` (D148: their training and work floors, the day's jornada). */
+export function staffPlaces(L: S1Layout, dia = 0): Map<string, Record<Activity, Place>> {
   const byFurnish = new Map(L.areas.filter((a) => a.furnish).map((a) => [a.furnish!, a]));
   const things = new Map<string, Instance[]>();
   for (const i of L.instances) if (!FLOORISH.test(i.model) && model(i.model).shape !== "figura" && !i.wander) things.set(i.area, [...(things.get(i.area) ?? []), i]);
@@ -124,15 +158,17 @@ export function staffPlaces(L: S1Layout): Map<string, Record<Activity, Place>> {
     // Her aposento in a castle of the Residencia's crown (castillos.ts, 2026-11-24): its bunk, turned with the room.
     // Without a room of their own (Sadhguru), the first place of the free aposentos (`camaLibre`).
     const bed = room >= 0 ? bunkAt(L, `Aposento de ${ROOM_OWNERS[room]}`, ROOM_OWNERS[room]!.split(/, | y /).indexOf(who)) : camaLibre(L, 0);
-    const role = ROLES[name];
-    const train = role?.entrenamiento ?? TRAINING_FLOORS[i % TRAINING_FLOORS.length]!;
+    const hoy = s1DelDia(name, dia);
+    const train = hoy.entrenamiento?.area ?? TRAINING_FLOORS[i % TRAINING_FLOORS.length]!;
+    const work = hoy.tareas?.area ?? WORK_FLOORS[i % WORK_FLOORS.length]!;
+    const k = (p: { hueco: number } | undefined, j: number) => (p && p.hueco >= 0 ? p.hueco : j);
     const free: Place = i % 2 ? at("residencia-cima", i, "stand") : { area: hub.id, x: hub.x + Math.cos(i) * 10, y: 0, z: hub.z + Math.sin(i) * 10, yaw: -i, pose: "stand" };
     out.set(name, {
       dormir: bed,
       desayuno: at("restaurante", 1000 + i * 3, "stand"),
       comida: at("restaurante", 1000 + i * 3, "stand"),
-      entrenamiento: at(train, i * 5, "stand"),
-      tareas: at(role?.tareas ?? WORK_FLOORS[i % WORK_FLOORS.length]!, i * 7 + 3, "stand"),
+      entrenamiento: at(train, k(hoy.entrenamiento, i) * 5, "stand"),
+      tareas: at(work, k(hoy.tareas, i) * 7 + 3, "stand"),
       libre: free,
     });
   });
@@ -217,7 +253,7 @@ const RING_WALK_M = (CROWN.walk + CROWN.arena) / 2;
  * for meals as everyone, their meadow on the land island (`prado`) to spend their free time there in their animal form
  * (the scene turns them into it on arrival) and (T77, D98) their bed in the Residencia, in their human form.
  */
-export function maestroPlaces(L: S1Layout, ms: readonly { readonly trabajo: string; readonly entreno: string }[], prado: (i: number) => { x: number; z: number; yaw: number }): Record<Activity, Place>[] {
+export function maestroPlaces(L: S1Layout, ms: readonly { readonly id: string; readonly trabajo: string; readonly entreno: string }[], prado: (i: number) => { x: number; z: number; yaw: number }, dia = 0): Record<Activity, Place>[] {
   const byFurnish = new Map(L.areas.filter((a) => a.furnish).map((a) => [a.furnish!, a]));
   const things = new Map<string, Instance[]>();
   for (const i of L.instances) if (!FLOORISH.test(i.model) && model(i.model).shape !== "figura" && !i.wander) things.set(i.area, [...(things.get(i.area) ?? []), i]);
@@ -236,8 +272,8 @@ export function maestroPlaces(L: S1Layout, ms: readonly { readonly trabajo: stri
       libre: out,
       desayuno: at("restaurante", 2000 + i * 3),
       comida: at("restaurante", 2000 + i * 3),
-      entrenamiento: at(m.entreno, 500 + i * 5),
-      tareas: at(m.trabajo, 300 + i * 7),
+      // D148: their training floor, the day's jornada (their work floor is their own: they lead it); after the staff's places.
+      ...((h) => ({ entrenamiento: at(h.entrenamiento?.area ?? m.entreno, h.entrenamiento ? h.entrenamiento.hueco * 5 : 500 + i * 5), tareas: at(m.trabajo, h.tareas && h.tareas.hueco >= 0 ? h.tareas.hueco * 7 + 3 : 300 + i * 7) }))(s1DelDia(m.id, dia)),
     };
   });
 }

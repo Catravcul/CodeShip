@@ -12,7 +12,9 @@ import { cabHeight, liftPhase, liftSeconds } from "@modules/aerial-sanctuary/dom
 import { legPose, planTrip, tripSeconds, type Craft, type CraftSpec, type Leg } from "@modules/aerial-sanctuary/domain/travel";
 import { RUNNING, scan, type StopState } from "@modules/aerial-sanctuary/domain/energy";
 import { AIR_BIRDS, BIRD_HOME, BIRD_STOP, CRAFT, LIFT, TURBINE } from "@modules/aerial-sanctuary/data/facts";
-import { IN_CONSTRUCTION, LAUNCH_TASK, READY_POSTS, enElCuartel, initiationTasks } from "@modules/aerial-sanctuary/application/initiation";
+import { IN_CONSTRUCTION, LAUNCH_TASK, READY_POSTS, enElCuartel } from "@modules/aerial-sanctuary/application/initiation";
+import { mapaDelNivel, retoDeServicio, tareasDelNivel } from "@modules/aerial-sanctuary/application/ligado-s23";
+import { distanciaAlcance } from "@modules/aerial-sanctuary/domain/alcance";
 import { SIN_PERMISO, faltanParaElPermiso, permisoEnPartidas } from "@modules/saves/domain/permiso-cohete";
 import { S2NblAgua } from "./adapters/three/s2-nbl-agua";
 import { stationFor } from "@modules/aerial-sanctuary/application/stations";
@@ -57,8 +59,7 @@ import { ACCELERATE_X, VUELO, VueloLibre, mundoVuelo, type Field } from "@module
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
-import { CAMPUS_RETOS } from "@modules/aerial-sanctuary/data/campus";
-import { ENTRADA_S2, FONDO_MARINO, RETOS_S2 } from "@modules/aerial-sanctuary/data/fondo-marino";
+import { ENTRADA_S2, FONDO_MARINO } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { faltanParaNadar, peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { CENTRO_NUBES } from "@modules/aerial-sanctuary/data/pisos-nube";
 import { abrirCieloAlPozo, buildFondoS2 } from "./adapters/three/s2-fondo";
@@ -114,7 +115,7 @@ import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
 import { s3AreaScopes } from "@modules/aerial-sanctuary/domain/area-scope";
 import { s3AreaCategory } from "@modules/aerial-sanctuary/domain/area-category";
 import { AreasWindow } from "./ui/areas-window";
-import { ESCENAS_S2, areasDelMapa, escenaS2, trasCompuerta } from "@modules/aerial-sanctuary/domain/mapa-nivel";
+import { ESCENAS_S2, escenaS2, trasCompuerta } from "@modules/aerial-sanctuary/domain/mapa-nivel";
 import { SettingsPanel } from "./ui/settings-panel";
 import { settings } from "./ui/settings-store";
 import { wholePlace } from "./ui/task-settings";
@@ -133,7 +134,7 @@ import { S3Rigs } from "./adapters/three/s3-rigs";
 import { S3Simulators, paintRendezvous, paintSimScreen, type SimKind } from "./s3-simulators";
 import { S3Launch } from "./adapters/three/s3-launch";
 import { delLanzacohetes } from "@modules/aerial-sanctuary/data/lanzacohetes";
-import { RETOS_RECEPCION, delaTorreStarship } from "@modules/aerial-sanctuary/data/recepcion-s6";
+import { delaTorreStarship } from "@modules/aerial-sanctuary/data/recepcion-s6";
 import { S3Biome } from "./s3-biome";
 import { S3Abeja } from "./s3-abeja";
 import { S2Emblema } from "./s2-emblema";
@@ -222,7 +223,8 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.7);
 sun.position.set(-400, 900, 300);
 scene.add(sun);
-const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 7000);
+// D146 (T110): far enough to see the whole ship (×3: 6,15 km across) from its wall.
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, Math.max(7000, 2 * NAVE.r + 1500));
 camera.rotation.order = "YXZ";
 const BASE_FOV = camera.fov;
 /** Under water (the pools, the trees' water trunks): the same view as sanctuary 1 (adapters/three/walk-look.ts). */
@@ -377,7 +379,7 @@ function showPlace(p: "fuera" | "dentro"): void {
  * sink a little into the dark; under 1,2 km nothing changes.
  */
 const HALL_SKY = 0x0a0d1c;
-const HALL_FOG = { near: 1200, far: 4800 } as const;
+const HALL_FOG = { near: 1200 * (NAVE.r / 1025), far: 4800 * (NAVE.r / 1025) } as const;
 
 const avatar = personFigure("Doménica");
 avatar.root.scale.setScalar(0.92);
@@ -659,7 +661,8 @@ function toggleView(): void {
 // Viaje/Teletransporte (task-settings.ts `wholePlace`; Berón 2026-11-28).
 wholePlace("Todo el santuario");
 // D61 (T61): in the 2, the initiation's posts in the ship (the others are the 3's islands').
-const tasks = initiationTasks(L, NIVEL).filter((t) => NIVEL !== 2 || (t.place.spot === "isla" && inHall(byPoint.get(t.place.point)?.x ?? 0, byPoint.get(t.place.point)?.z ?? 0)));
+// T113 (D141): the same tasks the binding test checks (application/ligado-s23.ts).
+const tasks = tareasDelNivel(L, NIVEL, inHall);
 
 // --- Misiones: the initiation, the story of this sanctuary, in the mission guide (ui/mission-guide.ts) ---------------
 // Berón 2026-11-28: «las tareas que son parte de la jornada y las misiones que son para avanzar en la historia, las
@@ -815,7 +818,8 @@ function areaMap(): AreaMap {
     // (D62: on the clouds, nothing of the hall: the bee's comb stays in it, with the 2.)
     // D118 (T93): none of the helipads, the carpets' dock nor the runway.
     // T108 (D136): only this sanctuary's own places (the 2: its ship and what is behind its gates; the 3: the rest).
-    const areas = areasDelMapa(L.areas.filter((a) => a.island === isl.id), NIVEL, inHall, (id) => !!ZONA && areaRetirada(id));
+    // T113 (D141): the Mapa the binding test checks (application/ligado-s23.ts mapaDelNivel).
+    const areas = mapaDelNivel(L, NIVEL, inHall).filter((a) => a.island === isl.id);
     // The island's hierarchy (domain/area-scope.ts): its buildings and their floors.
     const tree = s3AreaScopes(areas);
     for (const sc of tree.scopes) {
@@ -1434,8 +1438,6 @@ const compuertaHost = new CompuertaHost({
 const serviceSteps = new StepShow();
 scene.add(serviceSteps.root);
 
-/** A service's challenge: the campus's (data/campus.ts) or, in sanctuary 2, its plant's (data/fondo-marino.ts RETOS_S2, D65). */
-const retoDeServicio = (id: string) => CAMPUS_RETOS[id] ?? RETOS_S2[id] ?? RETOS_RECEPCION[id];
 /** A campus service's challenge (data/campus.ts CAMPUS_RETOS), on the sheet like every other, acted out at the service. */
 function startService(m: MachineDef): void {
   const q = m.reto ? retoDeServicio(m.reto) : undefined;
@@ -2084,8 +2086,9 @@ function nearestMachine(): MachineDef | undefined {
     if (ZONA && (RETIRADO_S3.maquinas(m) || RETIRADO_S3.inertes.includes(m.id) || !enZona(m, m.area))) continue;
     // On a wall (the residence's) it is reached in 3D: its «height» there is along the wall's normal.
     // T105 (D137): a gate in the ship's water is reached in 3D from far (swimming or flying to it).
+    // T113: to the whole stretch from its point to the gate on the wall (domain/alcance.ts).
     if (m.reachM) {
-      const d = Math.hypot(m.x - body.x, m.y - body.y, m.z - body.z);
+      const d = distanciaAlcance(m, body);
       if (d <= m.reachM && (!best || d < best.d)) best = { m, d };
       continue;
     }
@@ -2472,7 +2475,7 @@ if (session.resume) abeja?.restore(session.resume.state as AerialState);
 // block with no shift, to the area the rotation gives her that hour; D46: she eats at her seat of the restaurant.
 const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDelDia(t.id, dia())!.shift, {
   areaOf: (t, h) => areaDe(t.id, h, dia()),
-  areaSpot: (id, a) => sitioEnArea(L, id, a),
+  areaSpot: (id, a) => sitioEnArea(L, id, a, hour(), dia()),
   comedorSpot: (id) => sitioEnComedor(L, id),
 });
 scene.add(crowd.root);

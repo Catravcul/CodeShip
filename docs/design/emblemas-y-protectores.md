@@ -124,13 +124,28 @@ dentro»). Crecido (o cuando la muda siguiente ya no cabe) **se va a lo hondo** 
 fosa, como los de verdad pasan 2–3 años en aguas someras junto a su playa y después se van mar adentro. El parámetro
 `CRIANZA_LIMULO.donde` (nuestro) elige `nave` (hoy) o `fondo` (la larva va directa a la compuerta de arriba).
 
+**Su salida, a la vista (T120, D158).** Crecido, ya no se despega de la pared y desaparece: nada por un **camino libre**
+(`data/criadero-limulo.ts` `salidaLimulo`, con el A* de `domain/camino-libre.ts`): se despega de la pared, rodea las
+burbujas de los pisos, el agujero negro, los troncos, el Sol y los planetas con su medio ancho y 20 m de margen (125 m
+alrededor), entra en el cilindro del eje que el kraken deja libre (nunca está por debajo de `NAVE_KRAKEN.suelo` ni a
+menos de `NAVE_KRAKEN.eje` del eje: el camino no lo toca ronde por donde ronde) y sube por el eje a la compuerta de
+arriba (agrandada para él en T110) y por su pozo; desaparece cuando ha pasado entero la pared. Se calcula una vez (~0,4
+s, a los 4 s de cargar). Prueba en `emblema-s2.test.ts` (libre de todo, del kraken en seis giros y en el pozo).
+En vivo (iPhone 13): [t120-cangrejo-sale.jpg](../screenshots/t120-cangrejo-sale.jpg) (se despega, pasa junto al Sol, sube por el
+eje con el kraken quieto, ya en el pozo); la larva de la cinemática, centrada: [t120-larva-centrada.jpg](../screenshots/t120-larva-centrada.jpg).
+**Su criadero en el Mapa** (T120): «Criadero del cangrejo herradura», con su mirador a 2,4 radios de la pared
+(`buildCriaderoLimulo`, construido en `data/layout.ts` tras el hueco); la prueba de ligado lo exige (`PROTAGONISTAS`: cada
+sitio donde vive una criatura protagonista).
+
 Su reloj (`CICLO_LIMULO`, nuestro): 40 minutos por ciclo; el 30 % las fases prenatales, el 6 % la salida al criadero, el
 54 % las mudas, y luego crecido en el criadero y se va; otro huevo de la misma puesta. El letrero sale junto al agujero
 negro, junto al cangrejo y junto a su criadero (vacío mientras se gesta el siguiente).
 
 **Su cinemática** `limulo-nace` (como D104 del cerdo): el **repaso de sus siete fases prenatales** (2,5 s cada una, la
 cámara cerca), con la Magnate contando lo de su sangre y el LAL, y luego **su nacimiento**: la larva sale del agujero
-negro y la cámara la sigue hasta su criadero. Se ve la primera vez que ella entra en el agujero negro (solo el repaso) y
+negro y la cámara la sigue hasta su criadero (T120: de cerca, a ~3 veces su largo, y en el centro del encuadre: la cámara
+se mueve con la velocidad suavizada de lo que sigue, `cinematicas/domain/orbita.ts` `seguirFoco`; antes se quedaba v/3 m
+detrás y la larva salía pequeña y descentrada). Se ve la primera vez que ella entra en el agujero negro (solo el repaso) y
 en cada eclosión. «Saltar» la acaba. **El kraken** guarda mientras hay un huevo en el agujero negro, deja pasar al
 cangrejo cuando se va a lo hondo por la compuerta de arriba, y si no ronda de día y acecha de noche.
 
@@ -205,7 +220,14 @@ grueso (nuestro). `placasArmadura(K)` ya las calcula y `kraken.test.ts` comprueb
 dentro de la nave; `src/s2-kraken.ts` las dibuja (metal gris) solo si `activa`. Encenderla es cambiar ese interruptor;
 queda por decidir con Berón de qué son (quitina, metal, roca), si cubren también la cabeza y los brazos y si se ganan.
 
-La fauna abisal y los maestros que nadan aún lo atraviesan (pendiente, como antes).
+**Su cuerpo es sólido para los demás (T120, D158).** Berón veía la fauna abisal y los maestros que nadan atravesarlo. Ahora
+(`domain/kraken.ts`): `bolasKraken(K)` lo cubre con bolas (cada brazo, una bola cada dos piezas; la cabeza y el manto,
+una tan ancha como su mitad más larga), y la fauna abisal se queda fuera de ellas como de las burbujas de aire
+(`S2Emblema.aireConKraken`); `esquivaKraken(camino, E, K)` dobla los caminos de los maestros (su `vida.vuelo`) y los «Ir»
+de la jugadora (`flyBetween`) para que ningún tramo pase a menos de `MARGEN_KRAKEN` (60 m) de él: el tramo que lo
+cruzaría baja por debajo de su punto más bajo (`bajoKraken`), cruza y vuelve a subir; desde entre sus brazos, primero
+hacia fuera. El cuerpo se recalcula cada 2 s (repta despacio). Pruebas en `kraken.test.ts` (las bolas lo cubren; 300
+rutas al azar por la cúpula, ninguna lo toca). Nuestro. Queda: el vuelo libre (con el joystick) aún lo atraviesa.
 
 ## El maestro que entra: el gusano de Pompeya
 
@@ -221,6 +243,4 @@ pompejana*), en «Resistir lo imposible» ([maestros-s2.md](maestros-s2.md)).
 (`limulo-nace`).
 
 Queda: el emblema y el protector de los santuarios 4–6 (a la talla de la anaconda, D134); que la forma humana del emblema nazca con el primero que sale
-(hoy ya está); el adulto en el fondo de la fosa, quieto (sin conductas en vivo); el criadero, sin entrada propia en el Mapa (T113:
-quizá); la salida del crecido a lo hondo no se anima por la nave (desaparece al irse: cruzarla con 466 m tocaría pisos y
-planetas).
+(hoy ya está); el adulto en el fondo de la fosa, quieto (sin conductas en vivo); el vuelo libre con el joystick aún atraviesa al kraken.

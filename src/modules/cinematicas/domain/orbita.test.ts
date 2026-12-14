@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CINEMATICAS, tipoDe } from "../data/cinematicas";
-import { anguloDesde, distanciaCine, poseCine, ritmoCine } from "./orbita";
+import { anguloDesde, distanciaCine, empiezaSeguir, poseCine, ritmoCine, seguirFoco } from "./orbita";
 
 describe("T66 (D72): las cinemáticas de los eventos únicos", () => {
   it("cada evento es de cámara mientras no tenga su vídeo", () => {
@@ -24,5 +24,27 @@ describe("T66 (D72): las cinemáticas de los eventos únicos", () => {
     expect(ritmoCine(0.1, 10, 0.001)).toBeCloseTo(0.01, 6);
     expect(ritmoCine(0.1, 10, 0.5)).toBe(0.5);
     expect(ritmoCine(0, 10, 0.2)).toBe(0.2);
+  });
+});
+
+describe("T120: la cámara sigue a quien nada deprisa (la larva del cangrejo) sin quedarse atrás", () => {
+  it("a velocidad constante, en el centro del encuadre (antes, v/3 m detrás)", () => {
+    let s = empiezaSeguir({ x: 0, y: 0, z: 0 });
+    let f = { x: 0, y: 0, z: 0 };
+    for (let i = 0; i < 600; i++) {
+      f = { x: f.x + 100 / 60, y: f.y + 20 / 60, z: 0 };
+      s = seguirFoco(s, f, 1 / 60);
+    }
+    expect(Math.hypot(s.look.x - f.x, s.look.y - f.y)).toBeLessThan(1);
+  });
+  it("su vaivén (un cuerpo que nada o aletea) sigue suavizado", () => {
+    let s = empiezaSeguir({ x: 0, y: 0, z: 0 });
+    let max = 0;
+    for (let i = 0; i < 600; i++) {
+      const t = i / 60;
+      s = seguirFoco(s, { x: Math.sin(8 * t), y: 0, z: 0 }, 1 / 60);
+      if (t > 3) max = Math.max(max, Math.abs(s.look.x));
+    }
+    expect(max).toBeLessThan(0.6);
   });
 });

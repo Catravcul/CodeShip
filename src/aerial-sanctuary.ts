@@ -55,7 +55,8 @@ import { aire, caer, type Caida } from "@modules/aerial-sanctuary/domain/caida-l
 import { CieloReino, HORIZONTE_ISLA, capaNubesIsla } from "./adapters/three/reino-cielo";
 import { S2FaunaAbisal } from "./adapters/three/s2-fauna-abisal";
 import { maestroDef } from "@modules/aerial-sanctuary/data/maestros";
-import { ACCELERATE_X, VUELO, VueloLibre, mundoVuelo, type Field } from "@modules/aerial-sanctuary/domain/vuelo-libre";
+import { ACCELERATE_X, VUELO, VueloLibre, mundoVuelo, rutaVuelo, type Field } from "@modules/aerial-sanctuary/domain/vuelo-libre";
+import { ESCALA_VUELO } from "@modules/aerial-sanctuary/data/tallas-nave";
 import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-island";
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
@@ -468,7 +469,8 @@ const walk = new FreeWalk((x, z) => worldAt(x, z), { walk: WALK_MS, swim: SWIM_M
  */
 // D112 (T88): on the island the layer of clouds is her roof flying (its base: there the door asks).
 const ROOF: Field = { id: "techo-nave", sign: -1, heightAt: (x, z) => (inHall(x, z) ? ceilingAt(x, z) : ISLA_Z ? CAPA_ISLA.base + 0.5 : undefined) };
-const vuelo = new VueloLibre((p) => mundoVuelo(worldAt(p.x, p.z, p.y), inHall(p.x, p.z) || ISLA_Z ? ROOF : undefined));
+// T120: in the ship her gears grow with it (domain/vuelo-libre.ts marchaVuelo; ESCALA_VUELO, the ship's one parameter).
+const vuelo = new VueloLibre((p) => mundoVuelo(worldAt(p.x, p.z, p.y), inHall(p.x, p.z) || ISLA_Z ? ROOF : undefined), (p) => (inHall(p.x, p.z) ? ESCALA_VUELO.factor : 1));
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 let flyUp = false;
 let flyDown = false;
@@ -496,7 +498,7 @@ type Mode =
   /** Flying by hand (reglas.md §3.6, «Manual»). */
   | { kind: "mano"; s: HandState; to: IslandId; from: IslandId }
   /** Flying by herself between two places of the hall (D42, T51: no carpets), round the spheres and through their doors. */
-  | { kind: "volando"; r: Route; s: number; label: string; then: () => void; climb: number }
+  | { kind: "volando"; r: Route; s: number; label: string; then: () => void; climb: number; ride?: ReturnType<typeof rutaVuelo> }
   /** Sleeping in her bed or eating at the table: her pose there for a while, then the clock moves on. */
   | { kind: "acto"; pose: string; t: number; seconds: number; label: string; at: { x: number; y: number; z: number; yaw: number; up?: { x: number; y: number; z: number } }; then: () => void; mover?: (t: number) => void; alParar?: () => void; dist?: number; mira?: { x: number; y: number; z: number } }
   /** A friendly duel with an insect in charge (T21; duelo-amistoso/domain/duelo.ts): she and it face to face. */
@@ -1005,10 +1007,16 @@ if (dragonDrones) inside.add(dragonDrones.root);
 biome.maestros.vida.puestoEn = sitioPuesto;
 // T64 (D68): in the 2, the deep-sea fauna swims in the ship's water (application/fauna-abisal.ts); the maestros play with it.
 // T72 (D86): its food chain lives with fauna's Ecosystem (hunts, flights, grazing), out of the bubbles of air.
-const faunaAbisal = NIVEL === 2 ? new S2FaunaAbisal(inside, L.hollow.recinto, () => L.hollow.aire, Number(settings.value.animalsPerPerson)) : undefined;
 // T101 (D129, D130): the 2's emblem, the horseshoe crab, grows in the black hole; its protector, the kraken (s2-emblema.ts).
 const emblemaS2 = NIVEL === 2 ? new S2Emblema(inside, ui, L) : undefined;
+// T120 (D158): and out (the emblem first: its kraken) of the kraken's body (its covering balls, s2-emblema.ts krakenBolas).
+const faunaAbisal = NIVEL === 2 ? new S2FaunaAbisal(inside, L.hollow.recinto, () => emblemaS2?.aireConKraken(L.hollow.aire) ?? L.hollow.aire, Number(settings.value.animalsPerPerson)) : undefined;
 if (emblemaS2) emblemaS2.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
+// T120 (D158): the maestros' swims and flights go round the kraken's body (domain/kraken.ts esquivaKraken).
+if (emblemaS2) {
+  const vuelo = biome.maestros.vida.vuelo;
+  biome.maestros.vida.vuelo = (a, b) => emblemaS2.esquivaKraken(vuelo ? vuelo(a, b) : [a, b]);
+}
 // D103 (T80): the plant's console shows its live balance (O₂, water, kWh) when she stands at it (s2-consola-planta.ts).
 const consolaS2 = NIVEL === 2 ? new S2ConsolaPlanta(ui, HOLLOW.x, HOLLOW.z) : undefined;
 // D103 (T80): its census on the hall's board, as the 3's.
@@ -1194,21 +1202,24 @@ function startRide(lift: LiftDef, from: number, to: number, then?: () => void): 
 // --- Flying in the hall (D42, D43, T51): no carpets; everyone flies. Between two places one flies from (a floor's landing
 // in its glass sphere, a tunnel's edge, a cedar's root) she flies by herself, in sight (no teleport), out and in by the
 // spheres' doors and round them (domain/vuelo-esferas.ts), with her flying pose ---------------------------------------
-/** Her ride when the way flies her (nuestro): the trainers' x6 of the spell's flight (domain/vuelo-libre.ts). */
-const VUELO_RUTA = { cruise: VUELO.flyMs * 6, accel: 8, start: 2, turn: 6 } as const;
+/** Her ride when the way flies her (nuestro): the trainers' x6 of the spell's flight; T120: in the ship, at its scale. */
+const VUELO_RUTA = rutaVuelo(1);
+const VUELO_RUTA_NAVE = rutaVuelo(ESCALA_VUELO.factor);
 /** «Servicios · piso 2», «Compuerta sur». */
 const entradaName = (point: string) => {
   const e = L.hollow.entradas.find((q) => q.point === point);
   return !e ? point : e.building && !e.label.toLowerCase().includes(e.building.toLowerCase()) ? `${e.building} · ${e.label.toLowerCase()}` : e.label;
 };
 function flyBetween(from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }, label: string, then: () => void): void {
-  const pts = caminoDeVuelo(from, to, obstaculosVuelo(L), recintoVuelo(L)).map((p) => ({ x: p.x, y: p.y, z: p.z, fly: true }));
-  mode = { kind: "volando", r: carpetPath(pts), s: 0, label, then, climb: 0 };
+  const camino = caminoDeVuelo(from, to, obstaculosVuelo(L), recintoVuelo(L));
+  // T120 (D158): in the 2, round the kraken's body.
+  const pts = (emblemaS2 ? emblemaS2.esquivaKraken(camino) : camino).map((p) => ({ x: p.x, y: p.y, z: p.z, fly: true }));
+  mode = { kind: "volando", r: carpetPath(pts), s: 0, label, then, climb: 0, ride: inHall(from.x, from.z) || inHall(to.x, to.z) ? VUELO_RUTA_NAVE : VUELO_RUTA };
 }
 function frameVolando(dt: number, m: Extract<Mode, { kind: "volando" }>): void {
   // Like the trainers: speeding up and slowing down, slower at the turns (sanctuary 1's domain/motion.ts flightSpeed).
   const before = { x: body.x, y: body.y, z: body.z };
-  m.s += flightSpeed(m.r, m.s, VUELO_RUTA) * dt;
+  m.s += flightSpeed(m.r, m.s, m.ride ?? VUELO_RUTA) * dt;
   const q = along(m.r, m.s);
   body = { ...body, x: q.x, y: q.y, z: q.z, motion: "gravedad" };
   const h = Math.hypot(q.x - before.x, q.z - before.z);

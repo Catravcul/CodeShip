@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { companerosDe, jornadaDelDia, plazaDe, type ModeloJornada } from "./reparto";
+import { companerosDe, jornadaDelDia, partesIguales, plazaDe, type ModeloJornada } from "./reparto";
 
 const AREAS = [
   { id: "yoga", aforo: 9 },
@@ -42,6 +42,20 @@ describe("el reparto de la jornada (D148)", () => {
           expect(n, `${d} ${b} ${a.id}`).toBeGreaterThan(0);
           expect(n).toBeLessThanOrEqual(Math.ceil(M.miembros.length / 2));
         }
+      }
+  });
+
+  it("T120: las partes iguales: a todas lo mismo y lo que no cabe en una pequeña, a las demás", () => {
+    expect(partesIguales([9, 30, 20, 25], 15)).toEqual([3.75, 3.75, 3.75, 3.75]);
+    expect(partesIguales([2, 30, 20], 30)).toEqual([2, 14, 14]);
+    expect(partesIguales([2, 3], 10)).toEqual([2, 3]);
+  });
+
+  it("T120: equilibradas: ningún área pasa de su parte igual más uno (la calistenia ya no se llena a las 9)", () => {
+    for (let d = 0; d < 40; d++)
+      for (const b of M.bloques) {
+        const r = [...jornadaDelDia(M, d).get(b)!.values()];
+        for (const a of AREAS) expect(r.filter((p) => p.area === a.id).length, `${d} ${b} ${a.id}`).toBeLessThanOrEqual(Math.ceil(M.miembros.length / AREAS.length) + 1);
       }
   });
 

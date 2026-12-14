@@ -635,5 +635,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(h.torre.towers).toHaveLength(1);
     expect(PELTON.saltoBrutoM.value).toBe(1883);
     expect(HIDRAULICA.caidaDesde).toBe(CAPA_ISLA.base);
+    // T108 (D138): on the island, each molino's column and the waterfall's tower and powerhouse are in the Mapa too.
+    for (const m of isla.mecanismos) expect(N.areas.some((a) => a.id === `isla-molino:${m.id}`), m.id).toBe(true);
+    for (const id of ["hidraulica:vaso", "hidraulica:casa"]) expect(N.areas.some((a) => a.id === id), id).toBe(true);
   });
 });

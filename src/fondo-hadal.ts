@@ -2,7 +2,7 @@ import * as THREE from "three";
 import type { CompuertaEscenaHost, EscenaCompuerta } from "./compuerta-host";
 import type { CompuertaS2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { FaunaHadal } from "@modules/aerial-sanctuary/application/fauna-hadal";
-import { ESPECIES_HADAL, FOSA, LIMITING_FACTOR, LUZ_HADAL, RECORD_PEZ, XENOFIOFOROS, escalaHadal, faunaHadalPlan } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { EMBLEMA_HADAL, ESPECIES_HADAL, FOSA, sitiosFondo, type SitioFondo, LIMITING_FACTOR, LUZ_HADAL, RECORD_PEZ, XENOFIOFOROS, escalaHadal, faunaHadalPlan } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { presionBar } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
@@ -51,8 +51,8 @@ const DIA_POR_S = 1 / 2400;
 
 const fmt = (n: number): string => Math.round(n).toLocaleString("es-ES");
 
-/** Where the adult emblem lies (nuestro: clear of the hatch, the volcano and the vents; its head 3 m short of the hatch's x). */
-export const EMBLEMA_HADAL = { x: 3 - 0.5 * 0.6 * ESCALA_EMBLEMA, z: 110 } as const;
+/** Where the adult emblem lies (data/fondo-hadal.ts, T108: also a place of the ship's Mapa). */
+export { EMBLEMA_HADAL };
 
 export function crearEscena(host: CompuertaEscenaHost, c: CompuertaS2): EscenaCompuerta {
   return new FondoHadal(host, c);
@@ -98,6 +98,8 @@ class FondoHadal implements EscenaCompuerta {
   private t = 0;
   private cerca = false;
   private prev = new THREE.Vector3();
+  /** T108 (D138): the place of the ship's Mapa she is going to (until she arrives or takes the stick). */
+  private hacia?: SitioFondo;
   readonly debug: { readonly fondo: FondoHadal; readonly vida: FaunaHadal };
 
   constructor(private readonly host: CompuertaEscenaHost, private readonly c: CompuertaS2) {
@@ -167,6 +169,9 @@ class FondoHadal implements EscenaCompuerta {
     });
     host.walker.camera = host.camera;
     this.say(host.aNado ? `${c.cruzar}, a nado: «Abismo» te deja respirar el agua y aguantar la presión y el frío; tu «Luz» alumbra alrededor. A sube, X baja.` : `${c.cruzar}: oscuridad total. Te ven tus focos. A sube, X baja.`, 7);
+    // T108 (D138): from the ship's Mapa, on to the place she chose.
+    this.hacia = sitiosFondo().find((q) => q.id === host.destino && q.id !== "compuerta");
+    if (this.hacia) this.say(`Hacia: ${this.hacia.nombre}. Toca el joystick para nadar por tu cuenta.`, 5);
     this.debug = { fondo: this, vida: this.vida };
   }
 
@@ -390,12 +395,30 @@ class FondoHadal implements EscenaCompuerta {
     const mv = w.move();
     const nado = !!this.host.aNado;
     const sub = nado ? this.yo.root : this.sub.group;
-    const v = nado ? NADO_MS : LIMITING_FACTOR.juego;
+    let v = nado ? NADO_MS : LIMITING_FACTOR.juego;
+    // T108: going to a place of the Mapa: she heads to it by herself (×3 while «Ir» lasts: nuestro, like the ship's
+    // flights), until she is at its edge or touches the stick.
+    let adelante = mv.forward;
+    const h = this.hacia;
+    if (h && (mv.forward || mv.right || this.sube)) this.hacia = undefined;
+    else if (h) {
+      const dx = h.x - sub.position.x;
+      const dz = h.z - sub.position.z;
+      const d = Math.hypot(dx, dz);
+      if (d < h.r + 4) {
+        this.hacia = undefined;
+        this.say(`En: ${h.nombre}`, 4);
+      } else {
+        this.yaw = Math.atan2(-dx, -dz);
+        adelante = 1;
+        v *= 3;
+      }
+    }
     const fx = -Math.sin(this.yaw);
     const fz = -Math.cos(this.yaw);
     // Adelante (fx, fz) y a su derecha (−fz, fx).
-    sub.position.x += (fx * mv.forward - fz * mv.right) * v * dt;
-    sub.position.z += (fz * mv.forward + fx * mv.right) * v * dt;
+    sub.position.x += (fx * adelante - fz * mv.right) * v * dt;
+    sub.position.z += (fz * adelante + fx * mv.right) * v * dt;
     sub.position.y += this.sube * v * 0.6 * dt;
     const lim = { x: FOSA.fondoHalfX + 200, z: FOSA.fondoHalfZ + 200 };
     sub.position.x = Math.max(-lim.x, Math.min(lim.x, sub.position.x));

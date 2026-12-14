@@ -4,6 +4,7 @@ import type { Traits } from "@modules/fauna/domain/predation";
 import { fact, type Fact } from "./sources";
 import { FONDO_MARINO, FUENTES_S2, RESIDENTES_S2, presionBar } from "./fondo-marino";
 import { ABISALES_POR_PERSONA, FUERA_S2 } from "./fauna-s2";
+import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 
 /**
  * EL FONDO DE LA FOSA DE LAS SANDWICH DEL SUR (D123, D124, T96; Berón 2026-12-12: «recrear el fondo con lo real: la
@@ -60,6 +61,40 @@ export const FOSA = {
   reality: "ficcion" as Reality,
   source: `nuestro (D123): el sitio; ${FUENTES_S2.factorian}; ${JAMIESON}; chimeneas: Rogers et al. 2012, PLoS Biology 10: e1001234 (dorsal de Escocia del Este); volcán: ${W("South_Sandwich_Islands")} (arco volcánico, Protector Shoal 1962)`,
 } as const;
+
+/** Where the adult emblem lies (nuestro: clear of the hatch, the volcano and the vents; its head 3 m short of the hatch's x). */
+export const EMBLEMA_HADAL = { x: 3 - 0.5 * 0.6 * ESCALA_EMBLEMA, z: 110 } as const;
+
+/** A place of the trench floor (T108, D138), for the ship's Mapa: where it is in the scene (m) and what is there. */
+export interface SitioFondo {
+  readonly id: string;
+  readonly nombre: string;
+  readonly que: string;
+  readonly x: number;
+  readonly z: number;
+  /** How far round it the place reaches (m): «Ir» stops at its edge. */
+  readonly r: number;
+  readonly reality: Reality;
+}
+
+/**
+ * T108 (D138: «tanto los lugares de la planta nuclear como del fondo marino deben aparecer en el mapa de sanctuary2»): the
+ * trench floor's places, the same the scene draws (src/fondo-hadal.ts). In the ship's Mapa each is an entry whose «Ir»
+ * goes out through the upper gate (swimming, with «Abismo» and «Luz»; or in the submarine) and on to it.
+ */
+export function sitiosFondo(): readonly SitioFondo[] {
+  const ch = FOSA.chimeneas[0];
+  const fauna = ESPECIES_HADAL.map((e) => e.nombre.replace(/^una? /, "")).join(", ");
+  return [
+    { id: "compuerta", nombre: "La compuerta del fondo", que: `La salida de la esclusa de la nave en el sedimento del fondo de la fosa, a ${FONDO_MARINO.marM.value.toLocaleString("es-ES")} m y ~${Math.round(presionBar(FONDO_MARINO.marM.value))} bar: por ella se vuelve a la nave`, x: FOSA.compuerta.x, z: FOSA.compuerta.z, r: FOSA.compuerta.r, reality: "ficcion" },
+    { id: "limiting-factor", nombre: "El submarino: el DSV Limiting Factor", que: `El sumergible de la esclusa (${LIMITING_FACTOR.largo.toLocaleString("es-ES")} × ${LIMITING_FACTOR.ancho.toLocaleString("es-ES")} m), el que bajó a esta fosa en 2019: amarrado junto a la compuerta cuando se sale a nado`, x: FOSA.compuerta.x + FOSA.compuerta.r + 6, z: FOSA.compuerta.z, r: 6, reality: "real" },
+    { id: "emblema", nombre: "El emblema: el cangrejo herradura adulto", que: "El cangrejo herradura del 2 (Limulus polyphemus), adulto, a la escala de los emblemas, medio enterrado contra la pared del antearco: nació en el agujero negro de la nave y salió por la compuerta", x: EMBLEMA_HADAL.x, z: EMBLEMA_HADAL.z, r: Math.round(0.35 * ESCALA_EMBLEMA), reality: "ficcion" },
+    { id: "chimeneas", nombre: "Las chimeneas hidrotermales", que: `${FOSA.chimeneas.length} chimeneas oscuras con su tapete de bacterias y un brillo rojo débil en la boca (White et al. 2002)`, x: ch.x, z: ch.z, r: 12, reality: "real" },
+    { id: "volcan", nombre: "El volcán submarino", que: "En la pared del arco, con la lava al rojo vivo que sale y se apaga en el agua (el arco de las Sandwich del Sur es volcánico)", x: FOSA.volcan.x, z: FOSA.volcan.z, r: FOSA.volcan.r, reality: "real" },
+    { id: "carrona", nombre: "La carroña y la fauna hadal", que: `Un pez muerto en el sedimento, donde acuden los carroñeros; la fauna de esta fosa (Jamieson et al. 2021): ${fauna}`, x: FOSA.carrona.x, z: FOSA.carrona.z, r: 12, reality: "real" },
+    { id: "xenofioforos", nombre: "El campo de xenofióforos", que: `${XENOFIOFOROS.n} xenofióforos, protistas gigantes de hasta ~${Math.round(XENOFIOFOROS.tamM.value * 100)} cm, bultos frágiles sobre el sedimento alrededor de la compuerta`, x: -40, z: 40, r: 60, reality: "real" },
+  ];
+}
 
 /** El submarino de la escena (y el de la esclusa): el DSV Limiting Factor, sus medidas reales. */
 export const LIMITING_FACTOR = {

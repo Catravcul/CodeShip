@@ -153,6 +153,9 @@ class PlantaNuclear implements EscenaCompuerta {
     host.walker.camera = host.camera;
     this.partes.pendulo?.poner(0, 0, 0);
     this.say(`${c.cruzar}. La esclusa se ha vaciado: estás en seco. Coge tu dosímetro en la taquilla.`, 7);
+    // T108 (D138): from the ship's Mapa, on to the room she chose (its first piece of equipment).
+    const ir = host.destino ? EQUIPOS_PN.find((e) => e.sala === host.destino) : undefined;
+    if (ir) this.irA(ir);
     this.debug = { planta: this };
   }
 

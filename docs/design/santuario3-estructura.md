@@ -92,6 +92,9 @@ El 3, dos zonas (el mismo aerial-sanctuary.ts con un parámetro de zona; cada un
    la escala 1:9 de la montaña) con huecos al cielo. Subir volando hasta ella → «¿Subir al reino de las nubes?»
    Los 2 molinos-árbol (T90): sus bases en el mar, sus columnas que se pierden en las nubes y sus hélices de 310 m bajo
    ellas; la caída de agua desde las nubes a la torre de recogida y su casa de máquinas con dos Pelton (T92)
+   (T108: las columnas, la torre y la casa de máquinas, en el Mapa)
+El Mapa del 3 solo lleva sitios del 3 (D136, T108: nada de la nave del 2 ni de lo de tras sus compuertas;
+`domain/mapa-nivel.ts`, `mapa-nivel.test.ts`).
 ```
 
 ### Antes de D110: una sola escena (D62–D76)
@@ -549,7 +552,8 @@ Detalle, cuentas y fuentes: [molinos-arbol.md](molinos-arbol.md).
 | **Reino** | Su parte alta (desde 280 m), con sus pisos andables desde 400 m, su tronco de agua y su hélice (buje a 433 m, brazo de 64 m desde la cara oeste, fuera de la membrana); la columna de debajo se funde con lo oscuro | en vivo (Playwright iPhone 13, 2026-12-14), captura `t106-reino-molinos-helices.png` |
 | **Hidráulica** (real como almacén; ficción el agua de arriba y la caída entera) | `data/hidraulica-s3.ts`: caída desde la base de las nubes al vaso (Ø 68 m) sobre su torre-tronco de 209 m (1 883 m a 1:9), tubería forzada, casa de máquinas en el mar con 2 Pelton de 26 MW (3,15 m³/s, chorros de 191,5 m/s, como Bieudron) | `hidraulica.test.ts`, `molinos-arbol.test.ts`, inventario §15 |
 | **En el Mapa** | Un área por molino (`molino:<id>`) con «Ir» a su primer piso (D139) | inventario §15 |
-| **Lo que falta** (nuestro) | La torre de la caída en el Mapa; los MW en el Control de energía | — |
+| **En el Mapa de la isla** (T108) | Las 7 columnas de los molinos (`isla-molino:<id>`) y la torre de la caída con su casa de máquinas (`hidraulica:vaso`, `hidraulica:casa`) | inventario §15, `mapa-nivel.test.ts` |
+| **Lo que falta** (nuestro) | Los MW en el Control de energía | — |
 
 
 ## §16 El lanzacohetes del reino (D116, T91, 2026-12-13)

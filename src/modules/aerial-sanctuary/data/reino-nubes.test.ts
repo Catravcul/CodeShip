@@ -20,7 +20,10 @@ describe("el 3 en dos escenas (D110–D112, T88)", () => {
   it("el reino tiene los pisos, la cima, el piso especial, la abeja y las estructuras; la isla, la montaña, el despegue y el glaciar", () => {
     for (const id of ["ciencias:cima", "astronautas:piso-especial", "entrenamiento:pupa", "lanzadera:casquete", "parque:casquete", "plataforma:cubierta"]) expect(zonaArea.get(id), id).toBe("reino");
     for (const id of ["entrenamiento:despegue", "bioma:estacion", "bioma:nieves", "glaciar:campamento"]) expect(zonaArea.get(id), id).toBe("isla");
-    for (const e of L.hollow.entradas.filter((q) => q.kind !== "anillo" && q.area !== "entrenamiento:despegue")) expect(zonaArea.get(e.area) ?? "reino", e.id).toBe("reino");
+    // T108: the island's molino columns and the waterfall's tower are flown to on the island.
+    const deIsla = (a: string) => a === "entrenamiento:despegue" || /^(isla-molino|hidraulica):/.test(a);
+    for (const e of L.hollow.entradas.filter((q) => q.kind !== "anillo" && !deIsla(q.area))) expect(zonaArea.get(e.area) ?? "reino", e.id).toBe("reino");
+    for (const e of L.hollow.entradas.filter((q) => deIsla(q.area))) expect(zonaArea.get(e.area), e.id).toBe("isla");
   });
   it("cada zona se anda sola: el reino sin montaña ni mar (bajo él, el vacío); la isla sin los pisos", () => {
     expect(reino.grounds).toBeUndefined();

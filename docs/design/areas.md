@@ -69,6 +69,43 @@ viaje/teletransporte y mostramos la lista de todo el santuario». Es una opción
 estación); las listas enseñan todo el santuario (en el 3, las áreas de todas las islas) con sus **chips de categoría**,
 que se quedan. Las naves (nivel 6, `offerVehicles`) siguen con su vehículo y sus cubiertas o módulos.
 
+## Cada santuario, su Mapa, y todos completos (T108, D136, D138; 2026-12-14)
+
+Berón: «me ha dado la impresión de que el mapa de sanctuary3 y sanctuary2 apuntan a la isla Galápagos? Se supone que deben
+estar separados, aún no hemos creado una vía de viaje entre sanctuarys… Tanto los lugares de la planta nuclear como del
+fondo marino deben aparecer en el mapa de sanctuary2, revisa que los mapas de los sanctuarys están completos».
+
+- **Qué pasaba**: el 2 y el 3 son la misma escena (`aerial-sanctuary.ts`) y el mismo plano (`data/layout.ts`); el Mapa
+  del 2 recorría todas las islas del plano y listaba **47 sitios del 3** (la Isla de las alturas de Galápagos con sus 12
+  zonas, el glaciar, la lanzadera, el parque, el muelle, la plataforma y las compuertas y el helipuerto de fuera), cuyo
+  «Ir» acababa en «está en el santuario 3». La Guía (Misiones/Jornada) del 2 dibujaba también las islas del 3, y
+  «Personajes» enseñaba a quien estuviera en el otro santuario.
+- **Ahora**: `aerial-sanctuary/domain/mapa-nivel.ts` decide de qué santuario es cada sitio (`delNivel`, `areasDelMapa`):
+  el 2 es lo que hay en la nave (`inHallScene`) y tras sus compuertas; el 3, todo lo demás. Lo usan el Mapa, la Guía (en
+  el 2, solo la esfera de la nave) y «Personajes». Lo garantiza `domain/mapa-nivel.test.ts` para **todos los niveles**:
+  el 2 no lleva nada del 3 (ni Galápagos), el 3 (reino e isla) nada de la nave ni de lo de tras sus compuertas, el 1 solo
+  lo suyo y las naves (6) solo sitios de la estación, la Starship y el LM.
+- **El 2, completo y con su jerarquía**: el chip y el alcance **Escena** (`ESCENAS_S2`: la nave, la planta nuclear, el
+  fondo de la fosa). La planta: cada sala en su sitio tras 60 m de roca (antes todas en un punto); el fondo: sus 7 sitios
+  (`data/fondo-hadal.ts sitiosFondo`: la compuerta, el Limiting Factor, el cangrejo herradura adulto, las chimeneas, el
+  volcán, la carroña con la fauna hadal y los xenofióforos), sobre la boca del pozo. Su **«Ir»** (`trasCompuerta`) vuela
+  a la compuerta, la cruza y sigue: en la planta anda hasta la sala (`irA`); al fondo sale **a nado** con «Abismo» y
+  «Luz» (o en el submarino si no puede lanzarlos) y nada solo hasta el sitio (×3 mientras dura el «Ir», nuestro; tocar el
+  joystick lo deja). `CompuertaHost.enter(id, { destino })`.
+
+| Mapa | Lo que tiene (entradas) | Lo que faltaba o sobraba (T108) |
+| --- | --- | --- |
+| 1 · Terrestre | Pisos, anillos y casquetes de su plano (sin troncos ni puntas de frutales, que no son destinos: nuestro) | Nada: ya era solo suyo y completo |
+| 2 · Marino | 86: la nave (pisos en esferas, campus del entrenamiento, planta de autosustento con sus máquinas y su consola, esclusa, cuartel, kraken, emblema, lago), 6 salas de la planta nuclear y 7 sitios del fondo; chips Planta nuclear y Fondo de la fosa | **Sobraban** 47 sitios del 3 (Galápagos y demás islas); **faltaba** el fondo de la fosa; la planta estaba en un punto |
+| 3 · Reino | 104 (las dos zonas; las de la otra, con «Ir» que cruza la puerta): los 26 pisos en 7 molinos-árbol y cada molino, el lanzacohetes (2 columnas, sus pisos, cubierta, trinchera y pie), casquetes, la abeja, el dragón | Nada del reino; la recepción de lo del 6 la hace T107 |
+| 3 · Isla | La isla de Galápagos (12 zonas por altura), el despegue, el glaciar, y ahora las 7 columnas de los molinos con su hélice del chorro y la torre de la caída con su casa de máquinas | **Faltaban** los 7 molinos de la isla y la torre (vaso y casa de máquinas), pendientes en [molinos-arbol.md](molinos-arbol.md) |
+| 6 · Naves | Estación (módulos), Starship (cubiertas y cubierta de vuelo), LM (puestos) | Nada: ya completo |
+
+Capturas: ![El Mapa del 2, chip Fondo de la fosa](../screenshots/t108-mapa-s2-fondo.jpg)
+![«Ir» a la Planta Atómica desde el Mapa del 2](../screenshots/t108-ir-planta-triga.jpg)
+![«Ir» a las chimeneas: sale nadando y llega](../screenshots/t108-ir-fondo-chimeneas.jpg)
+![El Mapa del 3 en la isla, con la torre de recogida](../screenshots/t108-mapa-s3-isla.jpg)
+
 ## Para más adelante (no hecho)
 
 Berón puede pedir que las misiones usen el mismo mapa: un mapa que resalte el área de la tarea elegida. El mapa ya está pensado para eso: un nodo solo sabe dónde está, cómo se llama y su sitio del grafo (`AreaNode.goal`), que es el mismo que da `taskGoal` para una tarea; bastaría con marcar el nodo cuyo sitio es el de la tarea.

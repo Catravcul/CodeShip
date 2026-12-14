@@ -18,9 +18,11 @@ export interface PadHechizo {
   readonly mundo?: { readonly tipo: string };
   /** T54: a state spell (on until cast again), whatever its `mundo`. */
   readonly estado?: boolean;
+  /** T117 (D155): a passive spell (on for ever once learnt). */
+  readonly pasivo?: boolean;
 }
 
-export type Grupo = "estado" | "mundo" | "cuerpo" | "elementos";
+export type Grupo = "estado" | "pasivos" | "mundo" | "cuerpo" | "elementos";
 /** @deprecated T66 (D69): no «Todos» any more (Berón 2026-12-11); a filter is a catalogue. */
 export type FiltroId = Grupo;
 
@@ -36,7 +38,9 @@ export interface Catalogo {
   readonly hijos?: readonly Catalogo[];
 }
 export const CATALOGOS: readonly Catalogo[] = [
-  { id: "estado", nombre: "Estado", titulo: "Hechizos de estado: Talla, Volar, la forma, Abismo y Luz; encendidos mientras duran, se apagan pulsándolos" },
+  { id: "estado", nombre: "Estado", titulo: "Hechizos de estado: Talla, Volar, la forma y la Luz; encendidos mientras duran, se apagan pulsándolos" },
+  // T117 (D155): the passive ones (Abismo): learnt, on for ever; neither cast, nor paid, nor switched off.
+  { id: "pasivos", nombre: "Pasivos", titulo: "Hechizos pasivos: una vez aprendidos, siempre activos (Abismo: respirar el agua, la presión y el frío del fondo); no se lanzan ni gastan energía" },
   { id: "mundo", nombre: "Mundo", titulo: "Ver y saber del mundo: revelar seres, medir el aire, el rumbo" },
   { id: "cuerpo", nombre: "Cuerpo", titulo: "Tu cuerpo: andar, nadar y trepar mejor, cuidarte" },
   { id: "elementos", nombre: "Elementos", titulo: "Los elementales: fuego, agua, aire y tierra" },
@@ -50,6 +54,7 @@ const MUNDO = new Set(["revelar", "medir", "rumbo"]);
 /** The group a spell goes in. */
 export function grupoDe(h: PadHechizo): Grupo {
   const t = h.mundo?.tipo;
+  if (h.pasivo) return "pasivos";
   if (h.estado || (t && ESTADO.has(t))) return "estado";
   if (t === "elemental") return "elementos";
   if (t && MUNDO.has(t)) return "mundo";

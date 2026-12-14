@@ -37,8 +37,9 @@ export const RAYOS_REAL: readonly DatoRayo[] = [
 export const RAYOS_DRAGON: PlanRayos = { hueco: 4, duracion: 0.2, golpes: [3, 4], brilla: 0.06 };
 
 /**
- * D159 (T122): los arcos pequeños entre sus colmillos (domain/boca.ts): uno por su cuenta cada ~1,8 s de media y uno tras
- * cada destello del cuerpo; cada uno, 2–4 saltos en 0,25 s, cada salto luce 0,07 s (como los golpes de un destello:
- * decenas de ms entre golpe y golpe, Rakov y Uman 2003). Ficción el que haya arcos: nuestro.
+ * D159 (T122): los arcos pequeños entre sus colmillos (domain/boca.ts): uno por su cuenta cada ~1,2 s de media y uno tras
+ * cada destello del cuerpo; cada uno, 3–4 saltos en 0,3 s, cada salto luce 0,1 s (como los golpes de un destello:
+ * decenas de ms entre golpe y golpe, Rakov y Uman 2003). Ficción el que haya arcos: nuestro. E3 (pendientes.md): más a
+ * menudo y más largos que la primera versión (1,8 s; 2–4 saltos de 0,07 s), que apenas se veían.
  */
-export const ARCOS_COLMILLOS: PlanArcos = { hueco: 1.8, duracion: 0.25, saltos: [2, 4], brilla: 0.07 };
+export const ARCOS_COLMILLOS: PlanArcos = { hueco: 1.2, duracion: 0.3, saltos: [3, 4], brilla: 0.1 };

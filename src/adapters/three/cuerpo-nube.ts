@@ -479,7 +479,7 @@ export class CuerpoNube {
       const pa = this.punta(arco.de);
       const pb = this.punta(arco.a);
       if (!pa || !pb) continue;
-      this.trazar(rayoQuebrado(this.semilla + 5000 + arco.n * 8 + arco.salto, 2, 0, 0.3), pa, pb, aLoMenos(0.0009 + 0.0009 * arco.brillo, px, 1.5));
+      this.trazar(rayoQuebrado(this.semilla + 5000 + arco.n * 8 + arco.salto, 2, 0, 0.3), pa, pb, aLoMenos(0.0014 + 0.0014 * arco.brillo, px, 3)); // E3: thicker, ≥3 px
     }
   }
 

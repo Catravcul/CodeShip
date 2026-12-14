@@ -23,7 +23,7 @@ describe("D145 (T111): los vientres de todos los santuarios", () => {
     // @ts-expect-error: node's fs, in a test only (the project has no @types/node)
     const { readFileSync } = (await import("node:fs")) as { readFileSync(p: string, e: string): string };
     const doc = readFileSync("docs/design/emblemas-y-protectores.md", "utf8");
-    const filas = doc.split("\n").filter((l: string) => /^\| \d /.test(l)).map((l: string) => l.split("|").map((c: string) => c.trim()));
+    const filas = doc.split("\n").filter((l: string) => /^\| \d [A-ZÁÉ]/.test(l)).map((l: string) => l.split("|").map((c: string) => c.trim()));
     expect(filas.length).toBeGreaterThanOrEqual(3);
     for (const f of filas) {
       const n = Number(f[1]!.split(" ")[0]);

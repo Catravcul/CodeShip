@@ -8,9 +8,10 @@ describe("el catálogo de hechizos", () => {
     for (const h of HECHIZOS) {
       expect(h.nombre.length, h.id).toBeGreaterThan(2);
       expect(h.efecto.length, h.id).toBeGreaterThan(10);
-      expect(h.coste, h.id).toBeGreaterThan(0);
-      expect(h.coste, h.id).toBeLessThanOrEqual(1);
-      expect(h.enfriamientoS, h.id).toBeGreaterThan(0);
+      // T117 (D155): un pasivo, gratis y sin enfriamiento (no se lanza).
+      expect(h.coste, h.id).toBeGreaterThan(h.pasivo ? -1e-9 : 0);
+      expect(h.coste, h.id).toBeLessThanOrEqual(h.pasivo ? 0 : 1);
+      expect(h.enfriamientoS, h.id).toBeGreaterThan(h.pasivo ? -1e-9 : 0);
       expect(h.duracionS, h.id).toBeGreaterThan(0);
       expect(h.realidad).toBe("ficcion");
       expect(h.inspiracion).toMatch(/Cold Sanctuary/);
@@ -132,7 +133,9 @@ describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
   });
 
   it("T54 (D49): Volar, Talla, Cambio de forma (y desde T105 Abismo y Luz) son los hechizos de estado (sin límite de tiempo); los demás, de un momento", () => {
-    expect(HECHIZOS.filter((h) => h.estado).map((h) => h.id)).toEqual(["talla", "volar", "cambio-de-forma", "abismo", "luz"]);
+    expect(HECHIZOS.filter((h) => h.estado).map((h) => h.id)).toEqual(["talla", "volar", "cambio-de-forma", "luz"]);
+    // T117 (D155): Abismo, pasivo (aprendido, siempre activo).
+    expect(HECHIZOS.filter((h) => h.pasivo).map((h) => h.id)).toEqual(["abismo"]);
   });
 
   it("el grimorio magnate los tiene todos (13 hoy, de los 30 de antes; T82: más «Nutrir»; T105: «Abismo» y «Luz»), enteros: con todas sus opciones", async () => {
@@ -193,8 +196,14 @@ describe("T105 (D137): Abismo y Luz, para salir nadando al fondo", () => {
     const { peligrosDelAgua } = await import("../domain/abismo");
     expect(HECHIZOS).toContain(ABISMO);
     expect(HECHIZOS).toContain(LUZ);
+    // T117 (D155): Abismo es pasivo (respirar el agua y aguantar la presión, para siempre una vez aprendido, gratis);
+    // la Luz, activa (de estado: se enciende y se apaga).
+    expect(ABISMO.pasivo).toBe(true);
+    expect(ABISMO.estado).toBeUndefined();
+    expect(ABISMO.coste).toBe(0);
+    expect(ABISMO.enfriamientoS).toBe(0);
+    expect(LUZ.estado).toBe(true);
     for (const h of [ABISMO, LUZ]) {
-      expect(h.estado, h.id).toBe(true);
       expect(h.santuario).toBe(2);
       expect(h.realidad).toBe("ficcion");
     }

@@ -155,6 +155,29 @@ así que pegada a la roca junto a la compuerta, a más de ~20 m de su centro, no
 de alrededor (36 m) y delante en el agua, desde cualquier lado y altura; también en la de arriba. Lo prueba
 `domain/alcance.test.ts`.
 
+## Personajes sincronizados (D153, T116)
+
+> Berón, 2026-12-14: «además no lo veo en personajes, eso también debería tener su test, para que humanos, maestros,
+> emblemas y protectores siempre se sincronizen no?».
+
+- **Qué pasaba**: «Personajes» del 3 listaba solo las entrenadoras y los maestros; del 1, el personal, los maestros y los
+  cerdos nacidos; del 2, los maestros. Faltaban los emblemas en su forma animal (el cerdo del globo, el cangrejo
+  herradura del agujero negro, la abeja de su esfera), las abejas nacidas, el personal de la planta y **los tres
+  protectores** (la anaconda, el kraken y el dragón).
+- **Ahora**: cada santuario da su **censo** sacado de sus registros (`sanctuary-one/application/personajes.ts`
+  `censoS1`; `aerial-sanctuary/application/personajes.ts` `censoS2`, `censoS3`): humanos, maestros (forma humana), el
+  emblema en sus dos formas y el protector. Su escena solo dice dónde está cada uno y qué hace; `personajesDe`
+  (`tasks/application/personajes.ts`) pone a **todos**, y a quien la escena no sabe situar (en la otra zona, tras una
+  compuerta), en su sitio del Mapa con «no se le ve desde aquí». El «Ir» de un emblema o protector lleva a su sitio del
+  Mapa (la ficha del dragón, la del kraken, la cuna) o, en el 1, al sitio más cercano a él.
+- **La prueba** (`tasks/application/personajes.test.ts`): para el 1, el 2 y el 3 (reino e isla, el mismo censo), cada
+  miembro de cada registro (el personal, los maestros, las entrenadoras, la planta y los miembros de su jornada) sale en
+  su censo; cada santuario de la tabla de [emblemas-y-protectores.md](emblemas-y-protectores.md) lleva su emblema (animal
+  y humano) y su protector; «Personajes» no deja a nadie fuera; el sitio de cada emblema y protector está en el Mapa de su
+  santuario. Las naves (el 6) solo tienen a Doménica: no aplica.
+- En vivo (iPhone 13): el 1, 49 filas (con «El cerdo» y «La anaconda»); el 2, 31 (con «El cangrejo herradura» en sus dos
+  formas y «El kraken»); el 3, 35 (con «La abeja» y «El dragón», en su ronda en el mapa).
+
 ## Para más adelante (no hecho)
 
 Berón puede pedir que las misiones usen el mismo mapa: un mapa que resalte el área de la tarea elegida. El mapa ya está pensado para eso: un nodo solo sabe dónde está, cómo se llama y su sitio del grafo (`AreaNode.goal`), que es el mismo que da `taskGoal` para una tarea; bastaría con marcar el nodo cuyo sitio es el de la tarea.

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { bocanadasDeBloque, semillaDe } from "@modules/nubes/domain/cuerpo-nube";
+import { bocanadasDeBloque, detalleNube, semillaDe, type DetalleNube } from "@modules/nubes/domain/cuerpo-nube";
 import { destelloEn, destelloK, rayoQuebrado, type P3, type Rayo } from "@modules/nubes/domain/rayos";
 import { RAYOS_DRAGON } from "@modules/nubes/data/rayos";
 import type { Rol } from "@modules/fauna/data/morfologia/tipos";
@@ -15,23 +15,28 @@ import type { Rol } from "@modules/fauna/data/morfologia/tipos";
  *   cuerpo o salta entre las alas (líneas quebradas de luz) y alumbra la nube por dentro unos instantes: un único
  *   destello puntual reutilizado, hecho en el sombreado de la nube (sin luz de escena: añadir una recompila todos los
  *   materiales de la isla y la cuesta cada píxel);
- * - dos bigotes de luz desde el hocico, que ondean.
- * Lejos (LOD), solo un bulto por bloque. Todo cuelga de la raíz de la figura, en sus unidades.
+ * - dos bigotes de luz desde el hocico, que ondean;
+ * - D158 (T116): la boca abierta, de nube, con sus dientes que brillan y la luz del rayo dentro (dragon-nubes-2.jpg):
+ *   dos filas de dientes (conos emisivos) en el hocico y la mandíbula, y un resplandor entre ellas que se enciende con
+ *   cada destello, con un rayo corto de la garganta a la punta del hocico.
+ * El detalle (LOD), por lo que ocupa una bocanada en pantalla a la distancia real a la cámara (domain/cuerpo-nube.ts
+ * `detalleNube`): cerca, las bocanadas con coliflor; a media distancia, sin ella (y más lejos, de 36 caras); lejos, un
+ * bulto por bloque, su propia malla. Todo cuelga de la raíz de la figura, en sus unidades.
  */
 
 /** Lo que no se hace de nube: lo que brilla (los ojos) y lo que no se ve en una nube. */
 const SIN_NUBE = new Set<Rol>(["ojo", "pupila", "parpado", "lengua", "nariz"]);
+/** D158: el hueco de la boca (su bloque «boca») tampoco: la boca abierta se ve por dentro, con su luz. */
+const HUECO = new Set(["boca"]);
 /** El radio del bulto de cada bloque en el LOD (de su caja: un poco más que la caja, 0,5). */
 const NUCLEO = 0.6;
-/**
- * Lejos: más allá de tantos L de la figura (su largo de hocico a cadera; el dragón entero mide 2,2 L), solo los núcleos
- * (el dragón: a más de ~23 km).
- */
-const LOD_LARGOS = 14;
-/** A media distancia (el dragón: a más de ~10 km), las bocanadas con menos caras (20 en vez de 80): unos pocos píxeles. */
-const LOD_MEDIO = 6;
 const BOLA = new THREE.IcosahedronGeometry(1, 1);
-const BOLA_TOSCA = new THREE.IcosahedronGeometry(1, 0);
+/** A media distancia: un dodecaedro (36 caras), más redondo que el icosaedro de 20 a igual coste. */
+const BOLA_TOSCA = new THREE.DodecahedronGeometry(1, 0);
+/** Lejos, el bulto de cada bloque (20 caras). */
+const BOLA_NUCLEO = new THREE.IcosahedronGeometry(1, 0);
+/** D158: los dientes por fila y lado (dos filas, arriba y abajo; nuestro, de la imagen). */
+const DIENTES = 7;
 const MAX_CHISPAS = 128;
 
 export interface OpcionesNube {
@@ -61,7 +66,10 @@ interface Bloque {
   /** Cauliflower puffs' offsets from their mother (L, block frame). */
   readonly o: Float32Array;
   readonly r: Float32Array;
-  readonly desde: number;
+  /** 1: a cauliflower puff (hidden at middle distance). */
+  readonly hijo: Uint8Array;
+  /** Each puff's slot in the mesh (the mothers first, then the cauliflower). */
+  readonly slot: Uint32Array;
 }
 
 const tmpM = new THREE.Matrix4();
@@ -76,10 +84,19 @@ export class CuerpoNube {
   private readonly halos: THREE.InstancedMesh;
   private readonly chispas: THREE.InstancedMesh;
   private readonly chispasHalo: THREE.InstancedMesh;
+  /** D158: its teeth and the light in its open mouth (only a figure with a jaw and a snout). */
+  private readonly dientes?: THREE.InstancedMesh;
+  private readonly bocaLuz?: THREE.Mesh;
+  /** The mean puff radius (figure units), for the LOD. */
+  private readonly rMedio: number;
   private readonly bloques: Bloque[] = [];
   private readonly ojosDe: THREE.Mesh[] = [];
   private readonly porId = new Map<string, THREE.Mesh>();
   private readonly nNucleos: number;
+  /** The far cores (one per block). */
+  readonly nucleos: THREE.InstancedMesh;
+  /** How many puffs are mothers (the first slots). */
+  private readonly nMadres: number;
   private readonly inv = new THREE.Matrix4();
   private readonly uFlash = { value: new THREE.Vector4(0, 0, 0, 0) };
   private readonly uFlashR = { value: 1 };
@@ -87,8 +104,14 @@ export class CuerpoNube {
   private readonly semilla: number;
   private nChispas = 0;
   t = 0;
-  /** Lejos de la cámara (LOD): solo un bulto por bloque. */
-  lejos = false;
+  /** El detalle de ahora (LOD, por la distancia real a la cámara): «lejos», solo un bulto por bloque. */
+  detalle: DetalleNube = "cerca";
+  get lejos(): boolean {
+    return this.detalle === "lejos";
+  }
+  set lejos(v: boolean) {
+    this.detalle = v ? "lejos" : "cerca";
+  }
   /** Para las pruebas en vivo: el instante (s) que se enseña en vez del reloj (`verDestello`). */
   fijo: number | null = null;
   /** El destello de ahora (para las pruebas en vivo y la esquina). */
@@ -103,28 +126,50 @@ export class CuerpoNube {
   ) {
     this.root.name = "cuerpo-nube";
     this.semilla = semillaDe(id);
-    const conNube = mallas.filter((m) => !SIN_NUBE.has(m.userData.rol as Rol));
+    const conNube = mallas.filter((m) => !SIN_NUBE.has(m.userData.rol as Rol) && !HUECO.has(m.userData.hueso as string));
     for (const m of mallas) {
       this.porId.set(m.userData.hueso as string, m);
       if (m.userData.rol === "ojo") this.ojosDe.push(m);
       m.visible = false;
     }
     this.nNucleos = conNube.length;
-    let n = this.nNucleos;
-    for (const m of conNube) {
+    // D158: the slots: first every block's puffs (the mothers), then their cauliflower (the children), so that at middle
+    // distance the mesh draws only the first `nMadres` (the rest are not even sent); the cores are their own mesh.
+    const todas = conNube.map((m) => {
       const s = (m.userData.tam as readonly [number, number, number] | undefined) ?? [m.scale.x, m.scale.y, m.scale.z];
-      const bs = bocanadasDeBloque([s[0], s[1], s[2]], semillaDe(`${id}:${m.userData.hueso}`), o.rMin ?? 0.015);
+      return { m, bs: bocanadasDeBloque([s[0], s[1], s[2]], semillaDe(`${id}:${m.userData.hueso}`), o.rMin ?? 0.015) };
+    });
+    this.nMadres = todas.reduce((a, t) => a + t.bs.filter((b) => !b.o).length, 0);
+    let madre = 0;
+    let hija = this.nMadres;
+    for (const { m, bs } of todas) {
       const u = new Float32Array(bs.length * 4);
       const off = new Float32Array(bs.length * 3);
       const r = new Float32Array(bs.length);
+      const hijo = new Uint8Array(bs.length);
+      const slot = new Uint32Array(bs.length);
       bs.forEach((b, i) => {
         u.set([b.u[0], b.u[1], b.u[2], b.shade], i * 4);
-        if (b.o) off.set(b.o, i * 3);
+        if (b.o) {
+          off.set(b.o, i * 3);
+          hijo[i] = 1;
+          slot[i] = hija++;
+        } else slot[i] = madre++;
         r[i] = b.r;
       });
-      this.bloques.push({ malla: m, u, o: off, r, desde: n });
-      n += bs.length;
+      this.bloques.push({ malla: m, u, o: off, r, hijo, slot });
     }
+    const n = hija;
+
+    let suma = 0;
+    let cuenta = 0;
+    for (const b of this.bloques)
+      for (let i = 0; i < b.r.length; i++)
+        if (!b.hijo[i]) {
+          suma += b.r[i]!;
+          cuenta++;
+        }
+    this.rMedio = cuenta ? suma / cuenta : 0.02;
 
     // The cloud: one instanced mesh of low ellipsoids (as nubes.ts), lit by the scene, its own glow greyed by each
     // puff's shade, and the flash from inside (one point, reused).
@@ -148,27 +193,18 @@ export class CuerpoNube {
     this.nubes = new THREE.InstancedMesh(BOLA, mat, n);
     this.nubes.name = "cuerpo-nube-bocanadas";
     this.nubes.frustumCulled = false;
+    // Far away (LOD), one rough puff per block, its own small mesh.
+    this.nucleos = new THREE.InstancedMesh(BOLA_NUCLEO, mat, Math.max(1, this.nNucleos));
+    this.nucleos.name = "cuerpo-nube-nucleos";
+    this.nucleos.frustumCulled = false;
+    this.nucleos.visible = false;
     const c = new THREE.Color();
     const blanco = new THREE.Color(0xffffff);
-    for (let i = 0; i < this.nNucleos; i++) this.nubes.setColorAt(i, c.copy(blanco).lerp(new THREE.Color(this.paleta(conNube[i]!)), o.tinte ?? 0).multiplyScalar(0.9));
+    for (let i = 0; i < this.nNucleos; i++) this.nucleos.setColorAt(i, c.copy(blanco).lerp(new THREE.Color(this.paleta(conNube[i]!)), o.tinte ?? 0).multiplyScalar(0.9));
     for (const b of this.bloques) {
       const base = new THREE.Color(0xffffff).lerp(new THREE.Color(this.paleta(b.malla)), o.tinte ?? 0);
-      for (let i = 0; i < b.r.length; i++) this.nubes.setColorAt(b.desde + i, c.copy(base).multiplyScalar(b.u[i * 4 + 3]!));
+      for (let i = 0; i < b.r.length; i++) this.nubes.setColorAt(b.slot[i]!, c.copy(base).multiplyScalar(b.u[i * 4 + 3]!));
     }
-    // LOD: far away, one puff per block; near, the puffs. Measured where it is drawn (the camera of the last frame);
-    // `update` writes the ones not seen at zero size (and does not compute them).
-    this.nubes.onBeforeRender = (_r, _s, cam) => {
-      this.nubes.getWorldPosition(tmpV);
-      const largo = this.figRoot.getWorldScale(new THREE.Vector3()).x;
-      const dist = cam.position.distanceTo(tmpV);
-      const lejos = dist > LOD_LARGOS * largo;
-      // (The geometry takes effect from the next frame.)
-      this.nubes.geometry = dist > LOD_MEDIO * largo ? BOLA_TOSCA : BOLA;
-      if (lejos !== this.lejos) {
-        this.lejos = lejos;
-        this.update(this.t);
-      }
-    };
 
     // The eyes: glowing, with a halo.
     const luz = (color: number, o2: THREE.MeshBasicMaterialParameters = {}) => new THREE.MeshBasicMaterial({ color, toneMapped: false, fog: false, ...o2 });
@@ -179,15 +215,40 @@ export class CuerpoNube {
     const barra = new THREE.BoxGeometry(1, 1, 1);
     this.chispas = new THREE.InstancedMesh(barra, luz(0xf6f3ff), MAX_CHISPAS);
     this.chispasHalo = new THREE.InstancedMesh(barra, luz(0x9db6ff, { ...halo, opacity: 0.3 }), MAX_CHISPAS);
-    for (const x of [this.ojos, this.halos, this.chispas, this.chispasHalo]) {
+    // LOD (D158): by what a puff measures on the screen, in its physical pixels, at its real distance from the camera
+    // (domain `detalleNube`). Measured on the eyes (always drawn, whatever the detail) with this frame's camera.
+    const tam = new THREE.Vector2();
+    this.ojos.onBeforeRender = (r, _s, cam) => {
+      this.figRoot.getWorldPosition(tmpV);
+      const largo = this.figRoot.getWorldScale(new THREE.Vector3()).x;
+      const dist = cam.position.distanceTo(tmpV);
+      const fov = cam instanceof THREE.PerspectiveCamera ? (cam.fov * Math.PI) / 180 : Math.PI / 3;
+      const pxRad = r.getDrawingBufferSize(tam).y / 2 / Math.tan(fov / 2);
+      const d = detalleNube(this.rMedio * largo, dist, pxRad);
+      if (d !== this.detalle) {
+        this.detalle = d;
+        this.update(this.t);
+      }
+    };
+    // D158: the open mouth's teeth (thin cones of light) and the glow between the jaws.
+    if (this.porId.has("mandibula") && this.porId.has("hocico")) {
+      const cono = new THREE.ConeGeometry(0.5, 1, 5, 1);
+      cono.translate(0, 0.5, 0);
+      this.dientes = new THREE.InstancedMesh(cono, luz(0xffe68a), DIENTES * 4);
+      this.dientes.name = "cuerpo-nube-dientes";
+      this.bocaLuz = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), luz(0xffc94a, { ...halo, opacity: 0.7 }));
+      this.bocaLuz.name = "cuerpo-nube-boca";
+      this.root.add(this.dientes, this.bocaLuz);
+    }
+    for (const x of [this.ojos, this.halos, this.chispas, this.chispasHalo, ...(this.dientes ? [this.dientes] : []), ...(this.bocaLuz ? [this.bocaLuz] : [])]) {
       x.frustumCulled = false;
       x.renderOrder = 2;
     }
-    for (const x of [this.nubes, this.ojos, this.halos, this.chispas, this.chispasHalo]) {
+    for (const x of [this.nubes, this.nucleos, this.ojos, this.halos, this.chispas, this.chispasHalo]) {
       x.castShadow = false;
       x.receiveShadow = false;
     }
-    this.root.add(this.nubes, this.ojos, this.halos, this.chispas, this.chispasHalo);
+    this.root.add(this.nubes, this.nucleos, this.ojos, this.halos, this.chispas, this.chispasHalo);
   }
 
   /** A block's matrix in the figure's frame (its node, its place, NOT its scale: the scale stays in `s`). */
@@ -211,25 +272,30 @@ export class CuerpoNube {
     const R = new THREE.Matrix4();
     const out = new THREE.Matrix4();
     const arr = this.nubes.instanceMatrix.array as Float32Array;
+    const lejos = this.detalle === "lejos";
+    const sinHijos = this.detalle === "medio" || this.detalle === "tosco";
+    // D158: what is drawn at this detail (the cores far away; the mothers alone at middle distance; all near).
+    this.nucleos.visible = lejos;
+    this.nubes.visible = !lejos;
+    this.nubes.count = sinHijos ? this.nMadres : (this.nubes.instanceMatrix.count);
+    this.nubes.geometry = this.detalle === "tosco" ? BOLA_TOSCA : BOLA;
     this.bloques.forEach((b, k) => {
       const m = b.malla;
-      // The core: the block itself, a little smaller (it also fills between the puffs).
-      if (this.lejos) out.multiplyMatrices(this.inv, m.matrixWorld).multiply(tmpM.makeScale(NUCLEO, NUCLEO, NUCLEO));
-      else out.makeScale(0, 0, 0);
-      out.toArray(arr, k * 16);
-      if (this.lejos) {
-        arr.fill(0, b.desde * 16, (b.desde + b.r.length) * 16);
+      if (lejos) {
+        // The core: the block itself, a little bigger than its box.
+        this.nucleos.setMatrixAt(k, out.multiplyMatrices(this.inv, m.matrixWorld).multiply(tmpM.makeScale(NUCLEO, NUCLEO, NUCLEO)));
         return;
       }
       this.relativa(m, R);
       const e = R.elements;
       const s = m.scale;
       for (let i = 0; i < b.r.length; i++) {
+        if (sinHijos && b.hijo[i]) continue;
         const x = b.u[i * 4]! * s.x + b.o[i * 3]!;
         const y = b.u[i * 4 + 1]! * s.y + b.o[i * 3 + 1]!;
         const z = b.u[i * 4 + 2]! * s.z + b.o[i * 3 + 2]!;
+        const o = b.slot[i]! * 16;
         const r = b.r[i]!;
-        const o = (b.desde + i) * 16;
         arr[o] = e[0]! * r; arr[o + 1] = e[1]! * r; arr[o + 2] = e[2]! * r; arr[o + 3] = 0;
         arr[o + 4] = e[4]! * r; arr[o + 5] = e[5]! * r; arr[o + 6] = e[6]! * r; arr[o + 7] = 0;
         arr[o + 8] = e[8]! * r; arr[o + 9] = e[9]! * r; arr[o + 10] = e[10]! * r; arr[o + 11] = 0;
@@ -239,6 +305,7 @@ export class CuerpoNube {
         arr[o + 15] = 1;
       }
     });
+    if (lejos) this.nucleos.instanceMatrix.needsUpdate = true;
     this.nubes.instanceMatrix.needsUpdate = true;
 
     // Eyes: a bright core a little bigger than the eye, and its halo.
@@ -254,8 +321,66 @@ export class CuerpoNube {
     this.nChispas = 0;
     this.bigotes(t);
     this.relampagos(t);
+    this.boca(t);
     this.chispas.count = this.chispasHalo.count = this.nChispas;
     this.chispas.instanceMatrix.needsUpdate = this.chispasHalo.instanceMatrix.needsUpdate = true;
+  }
+
+  /**
+   * D158: its open mouth (dragon-nubes-2.jpg): teeth of light along the snout's underside and the jaw's top, pointing
+   * at each other, and a glow between the jaws that the flash lights up (with a short bolt from the throat to the tip).
+   */
+  private boca(t: number): void {
+    const H = this.porId.get("hocico");
+    const M = this.porId.get("mandibula");
+    if (!this.dientes || !this.bocaLuz || !H || !M) return;
+    const RH = this.relativa(H, new THREE.Matrix4());
+    const RM = this.relativa(M, new THREE.Matrix4());
+    const sh = H.scale;
+    const sm = M.scale;
+    const largo = Math.max(sh.y, sm.y) * 0.75;
+    const ancho = largo * 0.32;
+    let k = 0;
+    const abajo = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI);
+    const q = new THREE.Quaternion();
+    const rq = new THREE.Quaternion();
+    const sc = new THREE.Vector3();
+    for (const [R, s, signo] of [[RH, sh, -1], [RM, sm, 1]] as const) {
+      R.decompose(tmpV, rq, sc);
+      for (const lado of [-1, 1])
+        for (let i = 0; i < DIENTES; i++) {
+          const f = (i + 0.5) / DIENTES;
+          // Along the jaw's edge, from the back (−z) to the tip, the front ones closer to the middle (a U).
+          const p = new THREE.Vector3(lado * s.x * (0.42 - 0.22 * f * f), signo * s.y * 0.5, s.z * (f - 0.55)).applyMatrix4(R);
+          const l = largo * (i % 2 ? 0.8 : 1.1) * (1 - 0.3 * f);
+          q.copy(rq);
+          if (signo < 0) q.multiply(abajo);
+          this.dientes.setMatrixAt(k++, tmpM.compose(p, q, new THREE.Vector3(ancho, l, ancho)));
+        }
+    }
+    this.dientes.count = k;
+    this.dientes.instanceMatrix.needsUpdate = true;
+    // The glow between the jaws: from the middle of the snout's underside and the jaw's top.
+    const a = new THREE.Vector3(0, -sh.y * 0.5, 0).applyMatrix4(RH);
+    const b = new THREE.Vector3(0, sm.y * 0.5, 0).applyMatrix4(RM);
+    const mid = a.clone().add(b).multiplyScalar(0.5);
+    const brillo = this.destello?.brillo ?? 0;
+    const r = Math.max(a.distanceTo(b) * 0.55, sh.x * 0.35) * (1 + 0.6 * brillo) * (1 + 0.05 * Math.sin(2 * Math.PI * 0.7 * t));
+    this.bocaLuz.position.copy(mid);
+    this.bocaLuz.scale.set(sh.x * 0.45 * (1 + 0.6 * brillo), r * 0.6, sh.z * 0.9);
+    this.bocaLuz.quaternion.copy(rq);
+    (this.bocaLuz.material as THREE.MeshBasicMaterial).opacity = 0.55 + 0.45 * brillo;
+    // The flash's bolt inside the mouth, from the throat to the tip of the snout.
+    if (brillo > 0) {
+      const garganta = new THREE.Vector3(0, -sh.y * 0.3, -sh.z * 0.6).applyMatrix4(RH);
+      const punta = new THREE.Vector3(0, -sh.y * 0.4, sh.z * 0.5).applyMatrix4(RH);
+      let rayo = this.rayos.get(-1);
+      if (!rayo) {
+        rayo = rayoQuebrado(this.semilla + 99, 3, 1);
+        this.rayos.set(-1, rayo);
+      }
+      this.trazar(rayo, garganta, punta, 0.0012 + 0.001 * brillo);
+    }
   }
 
   /** Test hook: show (and hold) the first flash from `t` (s) on, at its first stroke; `null` lets the clock run again. */

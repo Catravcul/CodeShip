@@ -27,14 +27,20 @@ export type LlegadaEscena = "cayendo" | "subiendo" | "mapa";
 export const ZONA_KEY = "codeship.zona-s3";
 
 let zona: ZonaEscena | undefined;
-let llegada: { como: LlegadaEscena; punto?: string } | undefined;
+let llegada: LlegadaZonaEscena | undefined;
+/** How she arrives through the door: how, the place (a way point) and, flying (D156, T118), over which x, z. */
+export interface LlegadaZonaEscena {
+  readonly como: LlegadaEscena;
+  readonly punto?: string;
+  readonly en?: { readonly x: number; readonly z: number };
+}
 
 /** boot.ts: the zone to load (and how she arrives), before `import("./aerial-sanctuary")`. */
-export function fijarZonaEscena(z: ZonaEscena, l?: { como: LlegadaEscena; punto?: string }): void {
+export function fijarZonaEscena(z: ZonaEscena, l?: LlegadaZonaEscena): void {
   zona = z;
   llegada = l;
 }
 /** The zone fixed by the door, if any (else the saved game's, or her place's, or the kingdom: aerial-sanctuary.ts). */
 export const zonaEscena = (): ZonaEscena | undefined => zona;
 /** How she arrives through the door, if she came by it. */
-export const llegadaEscena = (): { como: LlegadaEscena; punto?: string } | undefined => llegada;
+export const llegadaEscena = (): LlegadaZonaEscena | undefined => llegada;

@@ -15,6 +15,12 @@ isla o posándose volando sobre él), «Volar» se lanza solo y la saca (`aerial
 pisos sí la sostienen: se anda por su cima y su borde la para como el de una isla (10 m, `dropLimit`). Detalle:
 [nubes.md](nubes.md) «El 3 sobre las nubes».
 
+**Entre reino e isla, volando (D156, T118, 2026-12-14)**: en el reino nada quita el vuelo ni el mando al bajar; bajo todo
+piso del reino (su suelo más bajo, sin las columnas, menos 30 m) la Y naranja ofrece «Bajar a la isla» y se puede seguir
+volando hasta 300 m más abajo (el suelo del vacío); en la isla, sobre todo lo que tiene uso y la cumbre (más 30 m), «Subir
+al reino de las nubes». Se llega a la otra zona volando, con «Volar» activo. Umbrales de los datos:
+`domain/umbral-zonas.ts`; detalle en [santuario3-estructura.md](santuario3-estructura.md) §14.
+
 ## Quitado (T48, D40): el control gravitatorio
 
 El **control gravitatorio** (Berón, 2026-11-28: «los humanos tienen una habilidad que da la impresión de que juegan con

@@ -63,7 +63,7 @@ al sur. A 2,4 km: más de 7 rotores, la separación habitual de los parques mari
   mismo tren, buje y tres palas de 153 m del Dongfang. La hélice queda **fuera de la membrana** de 1 atm de cada piso (la
   magia solo envuelve los pisos; fuera está el aire real de 40 km). Entre dos molinos vecinos hay ~450 m (> 1,4 rotores:
   las palas no se tocan, `molinos-arbol.test.ts`); el más lejano, a ~1 000 m + 155 m de pala del centro, dentro de la
-  ronda del dragón (1 400 m).
+  ronda del dragón, que desde D152 (T116) rodea todas las hélices a su altura ([dragon.md](dragon.md)).
 - **El viento a 40 km (real, con fuentes)**: la estratosfera alta no tiene corriente en chorro; en el ecuador (la isla
   es de Galápagos) manda la **oscilación cuasi-bienal (QBO)**, que alterna este y oeste cada ~28 meses con ~10–20 m/s a
   20–35 km ([Baldwin et al. 2001, *Rev. Geophys.* 39:179](https://www.gfdl.noaa.gov/bibliography/related_files/baldwin0101.pdf)),
@@ -109,7 +109,7 @@ sus 26 MW en el reino necesitaría 72,6 m/s o un rotor de 1,2 km, que no existe.
 quedan** (son las caras de los molinos-árbol, se ven y dan ~13 MW los siete, más que la demanda), y **la energía
 contada viene de las hélices de la isla, a ~10 km**: las dos de energía (N + 1) con las dos Pelton.
 
-**El dragón baja a la isla** (D143, nuestro): a 40 km no hay aves (la más alta, un buitre de Rüppell a 11,3 km,
+**El dragón baja a la isla** (D143, nuestro; **deshecho por D152, T116**: el dragón vuelve al reino y ronda las hélices que se ven, [dragon.md](dragon.md)): a 40 km no hay aves (la más alta, un buitre de Rüppell a 11,3 km,
 Laybourne 1974); en la isla sí, y las columnas de los molinos atraviesan todo su cielo: la fragata grande sube dentro de
 los cúmulos hasta ~4 km (Weimerskirch et al. 2016, *Science* 353: 74). El dragón rodea por fuera las columnas de la isla
 (las 7 de los molinos con sus hélices a ~9–10 km y las otras 6 del reino), a 600 m de la escena (5,4 km a 1:9), sobre

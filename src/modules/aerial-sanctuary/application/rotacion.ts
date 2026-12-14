@@ -1,8 +1,10 @@
-import { START_HOUR, type Shift } from "../domain/roster";
+import { START_HOUR, taskBlock, type Shift } from "../domain/roster";
+import { azar, jornadaDelDia, plazaDe, type MiembroJornada, type ModeloJornada } from "@modules/jornada/domain/reparto";
+import { PERSONAL_PN } from "../data/planta-nuclear";
 import { ENCARGADOS, type Encargado } from "../data/encargados";
 import { TRAINERS, type Trainer } from "../data/trainers";
 import { EMBLEMA_S2, MAESTROS, MAESTROS_S2 } from "../data/maestros";
-import { AREAS_ROTACION, type AreaRotacion } from "../data/areas-nave";
+import { AREAS_NAVE, AREAS_ROTACION, type AreaRotacion } from "../data/areas-nave";
 
 /**
  * LOS PUESTOS ROTAN (D1, Berón 2026-12-08: «todos los integrantes saben hacer todo… Los puestos rotan en la jornada
@@ -86,36 +88,73 @@ export const INTEGRANTES_NAVE: readonly string[] = (() => {
   for (let i = 0; out.length < listas.reduce((a, l) => a + l.length, 0); i++) for (const l of listas) if (i < l.length) out.push(l[i]!);
   return out;
 })();
-const N_GRUPOS = AREAS_ROTACION.length;
 /**
- * T64: el maestro k del santuario 2 (data/maestros.ts MAESTROS_S2) toma en la rotación y en el comedor el sitio del
- * maestro k del 3: nunca están a la vez (cada uno vive en su santuario), y así ni las áreas ni el comedor pasan de su aforo.
+ * T64: el maestro k del santuario 2 (data/maestros.ts MAESTROS_S2) toma en el comedor el sitio del maestro k del 3: nunca
+ * están a la vez (cada uno vive en su santuario), y así el comedor no pasa de su aforo.
  */
 // T101 (D130): y el emblema del 2 en su forma humana, detrás de ellos (el 15.º del 2 toma el sitio del 15.º del 3).
-const PLAN_S2: readonly string[] = [...MAESTROS_S2.map((m) => m.id), EMBLEMA_S2.id];
+export const PLAN_S2: readonly string[] = [...MAESTROS_S2.map((m) => m.id), EMBLEMA_S2.id];
 const enLugarDe = (id: string): string => {
   const k = PLAN_S2.indexOf(id);
   return k >= 0 ? MAESTROS[k]!.id : id;
 };
-const IDX = new Map(INTEGRANTES_NAVE.map((id, i) => [id, i]));
 
-/** Su grupo (0–3), si está en la rotación. */
-export const grupoDe = (id: string): number | undefined => {
-  const i = IDX.get(enLugarDe(id));
-  return i === undefined ? undefined : i % N_GRUPOS;
+/**
+ * LA JORNADA DIARIA ALEATORIA DEL 2 Y DEL 3 (D148, T112; Berón 2026-12-14: «me ha dado la impresión de que los maestros de
+ * sanctuary2 van todos juntos de un lado a otro?»). Antes (D45) iban en 4 grupos fijos que rotaban por las áreas: en el 2,
+ * con el sitio del maestro k del 3, casi todos caían en dos grupos y siempre con los mismos. Ahora cada santuario tiene su
+ * modelo del reparto compartido (modules/jornada/domain/reparto.ts, el mismo del 1): cada hora de cada día cada miembro
+ * va al área (la sala de yoga, el gimnasio, la calistenia o el aula) que le toca al azar, determinista por día y miembro,
+ * repartidos por su aforo y mezclados. Lo fijo no entra: en el 3, el puesto de su turno (D1: rotan) de los maestros y las
+ * entrenadoras en sus bloques de tareas; en el 2, el turno de la planta de Irosene y Lizmibet (data/planta-nuclear.ts).
+ */
+/** Las horas que se reparten: las de la jornada fuera de las comidas (data/maestros.ts JORNADA_MAESTRO, 7–19). */
+const HORAS: readonly number[] = [7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18];
+const AREAS_MODELO = AREAS_ROTACION.map((a) => ({ id: a, aforo: AREAS_NAVE[a].aforo }));
+const enTurno = (shift: (dia: number) => Shift | undefined) => (h: number, dia: number) => {
+  const blk = taskBlock(h + 0.5);
+  return blk && shift(dia)?.[blk] !== undefined ? "puesto" : undefined;
 };
-/** Su sitio dentro de su grupo (0–7): el que ocupa en el área que le toque (application/sitio-aula.ts `huecosEnArea`). */
-export const huecoDe = (id: string): number | undefined => {
-  const i = IDX.get(enLugarDe(id));
-  return i === undefined ? undefined : Math.floor(i / N_GRUPOS);
+const miembrosS3 = (): MiembroJornada[] =>
+  INTEGRANTES_NAVE.map((id) => {
+    if (ENCARGADOS.some((e) => e.id === id)) return { id, fijo: enTurno((d) => encargadoDelDia(id, d)?.shift) };
+    if (TRAINERS.some((t) => t.id === id)) return { id, fijo: enTurno((d) => entrenadoraDelDia(id, d)?.shift) };
+    // D34: la abeja va a clase cada tarde: una de sus dos horas de clase (16 o 17, al azar del día), el aula.
+    if (id.startsWith("abeja-colosal:")) return { id, fijo: (h, d) => (h === 16 + Math.floor(azar(`aula|${id}|${d}`) * 2) ? "aula" : undefined) };
+    return { id };
+  });
+/** El modelo de la jornada del 3: los integrantes de la nave (los maestros, las entrenadoras de la isla y las abejas). */
+export const JORNADA_S3: ModeloJornada = { semilla: "santuario-3", bloques: HORAS, areas: AREAS_MODELO, miembros: miembrosS3() };
+/** El modelo de la jornada del 2: sus maestros, el emblema en su forma humana y el personal de la planta (fijo allí). */
+export const JORNADA_S2: ModeloJornada = {
+  semilla: "santuario-2",
+  bloques: HORAS,
+  areas: [...AREAS_MODELO, { id: "planta", aforo: PERSONAL_PN.quienes.length, soloFijo: true }],
+  miembros: [...PLAN_S2.map((id) => ({ id })), ...PERSONAL_PN.quienes.map((id) => ({ id, fijo: () => "planta" }))],
 };
+const modeloDe = (id: string): ModeloJornada => (PLAN_S2.includes(id) ? JORNADA_S2 : JORNADA_S3);
+const horaDe = (hour: number): number => Math.floor(((hour % 24) + 24) % 24);
+const enRotacion = (a: string): a is AreaRotacion => (AREAS_ROTACION as readonly string[]).includes(a);
 
-/** El área que le toca a la hora `hour` del día `dia` (undefined si no está en la rotación). */
+/** El área que le toca a la hora `hour` del día `dia` (undefined si no está en el reparto, o si lo fijo lo lleva a otro sitio). */
 export function areaDe(id: string, hour: number, dia: number): AreaRotacion | undefined {
-  const g = grupoDe(id);
-  if (g === undefined) return undefined;
-  const k = g + Math.floor(((hour % 24) + 24) % 24) + Math.floor(dia);
-  return AREAS_ROTACION[((k % N_GRUPOS) + N_GRUPOS) % N_GRUPOS];
+  const p = plazaDe(modeloDe(id), id, horaDe(hour), dia);
+  return p && enRotacion(p.area) ? p.area : undefined;
+}
+/**
+ * Su sitio dentro de su área a esa hora (0…aforo−1, distinto del de los demás de allí): el hueco que ocupa
+ * (application/sitio-aula.ts `huecosEnArea`).
+ */
+export function huecoDe(id: string, hour: number, dia: number): number | undefined {
+  const p = plazaDe(modeloDe(id), id, horaDe(hour), dia);
+  return p && enRotacion(p.area) && p.hueco >= 0 ? p.hueco : undefined;
+}
+/** Con quién está en su área a esa hora (para los rótulos y las pruebas). */
+export function companerosEnArea(id: string, hour: number, dia: number): string[] {
+  const m = modeloDe(id);
+  const r = jornadaDelDia(m, dia).get(horaDe(hour));
+  const a = areaDe(id, hour, dia);
+  return a && r ? [...r].filter(([q, p]) => q !== id && p.area === a).map(([q]) => q) : [];
 }
 
 /** Quienes comen en el comedor de la nave a la vez (los maestros y las entrenadoras de la isla; la abeja come en su tronco). */

@@ -1,5 +1,12 @@
 # La abeja gigante del santuario 3: nace en su esfera y su vida de miembro
 
+> **2026-12-14 (D145, T111): la esfera es su vientre.** Cumple la regla común de los vientres
+> ([emblemas-y-protectores.md](emblemas-y-protectores.md#los-vientres-d145-t111); `VIENTRE_ABEJA` en
+> `data/pupa-abeja.ts`): dentro, el huevo, la larva, la prepupa y la pupa en su celda; **nace** cuando la adulta emerge
+> (día 19), no cuando eclosiona el huevo, porque la larva nunca sale de su celda (nuestro, argumentado allí); entonces
+> sale enseguida por la bruma, ya de su talla. Solo se corrigió su letrero al nacer, que aún decía «sale del agujero
+> negro… a la pared de la nave».
+
 > **2026-12-13 (D128, T99, hecho):** la abeja va a la **escala común de los emblemas** (`fauna/domain/emblema.ts`
 > `ESCALA_EMBLEMA`, ×776, la del cerdo y el cangrejo herradura): una obrera real de 10,7 mm → **~8,3 m**
 > (`data/pupa-abeja.ts` `LARGO_ABEJA`, `PUPA_RULES.r` sale de ella). Donde abajo dice ~86 m, hoy son ~8,3 m. Su esfera (1,3 largos de radio) mengua con ella. [emblemas-y-protectores.md](emblemas-y-protectores.md).

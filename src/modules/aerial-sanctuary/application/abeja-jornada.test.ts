@@ -5,7 +5,7 @@ import { stageFor, STAGED_POSTS } from "../data/stages";
 import { sitioDePuesto } from "./sitio-puesto";
 import { TALLA_ABEJA_HUMANA, puestoDeAbeja } from "../domain/abeja-miembro";
 import { AREAS_NAVE, AREAS_ROTACION } from "../data/areas-nave";
-import { INTEGRANTES_NAVE, areaDe, encargadosDelDia, grupoDe, idAbeja } from "./rotacion";
+import { INTEGRANTES_NAVE, areaDe, encargadosDelDia, idAbeja } from "./rotacion";
 import { libreEnPiso, sitioEnArea } from "./sitio-aula";
 import { CARRERA } from "../domain/carrera";
 import { ABEJA_VEL, JornadaAbeja, areaDeAbeja, aulaDeAbeja, lejosDe, sitioAbejaEnPuesto, type EstadoAbeja, type MundoAbeja } from "./abeja-jornada";
@@ -39,7 +39,7 @@ const mundo = (extra: Partial<MundoAbeja> = {}): MundoAbeja => ({
 });
 const A = { n: 1, nacido: 0 };
 /** D45: la hora de la tarde (16 o 17) en que a la abeja 1 le toca el aula el día `dia`. */
-const horaDeAula = (dia: number): number => [16.5, 17.5].find((h) => areaDe(idAbeja(1), h, dia) === "aula")!;
+const horaDeAula = (dia: number, n = 1): number => [16.5, 17.5].find((h) => areaDe(idAbeja(n), h, dia) === "aula")!;
 
 /** Pasos de `dt` s desde la hora `h0` hasta `h1` (cada hora del santuario dura `segHora` s). */
 function corre(J: JornadaAbeja, h0: number, h1: number, dia = 0, dt = 0.25, segHora = 60): EstadoAbeja[] {
@@ -143,17 +143,19 @@ describe("la jornada de la abeja hechicera (D34, T44)", () => {
     expect(b.label).toMatch(/alumna/);
   });
 
-  it("D45: de 16 a 18, cada hora el área que le da la rotación con su grupo: el aula una hora, otra área la otra", () => {
+  it("D45, D148: de 16 a 18, el aula una hora (fija: va a clase) y la otra el área que le da su jornada", () => {
     const J = new JornadaAbeja(mundo());
     const vistas = [16.5, 17.5].map((h) => {
       J.saltar();
       return J.paso(0.1, A, h, 0);
     });
-    const otra = vistas.find((v) => v.sala === "area")!;
-    expect(otra.forma).toBe("humana");
-    expect(otra.label).toMatch(/le toca por la rotación/);
-    expect(otra.label).toContain(AREAS_NAVE[areaDe(idAbeja(1), [16.5, 17.5][vistas.indexOf(otra)]!, 0)!].nombre);
     expect(vistas.some((v) => v.sala === "aula")).toBe(true);
+    const otra = vistas.find((v) => v.sala === "area");
+    if (otra) {
+      expect(otra.forma).toBe("humana");
+      expect(otra.label).toMatch(/le toca por su jornada/);
+      expect(otra.label).toContain(AREAS_NAVE[areaDe(idAbeja(1), [16.5, 17.5][vistas.indexOf(otra)]!, 0)!].nombre);
+    }
   });
 
   it("D47: pequeña, entra a la carrera (la velocidad más alta del juego), no andando", () => {
@@ -200,22 +202,24 @@ describe("sus sitios en la nave de verdad (buildLayout)", () => {
     }
   });
 
-  it("en cada área tiene su sitio, aparte de los de su grupo (D45: el hueco de su orden), a su talla", () => {
+  it("en cada área tiene su sitio, aparte de los que van allí a la vez (D148: el hueco de su jornada), a su talla", () => {
     for (const a of AREAS_ROTACION) {
-      const s = areaDeAbeja(L, 1, a)!;
+      const s = areaDeAbeja(L, 1, a, [7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18].find((x) => areaDe(idAbeja(1), x, 0) === a) ?? 16, 0) ?? areaDeAbeja(L, 1, a, 16, 1)!;
       expect(s, a).toBeDefined();
       expect(s.talla).toBe(T);
       expect(enSuelo(s.spot), a).toBe(true);
-      for (const id of INTEGRANTES_NAVE) if (id !== idAbeja(1) && grupoDe(id) === grupoDe(idAbeja(1))) {
-        const q = sitioEnArea(L, id, a)!;
+      const h = [7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18].find((x) => areaDe(idAbeja(1), x, 0) === a);
+      if (h === undefined) continue;
+      for (const id of INTEGRANTES_NAVE) if (id !== idAbeja(1) && areaDe(id, h, 0) === a) {
+        const q = sitioEnArea(L, id, a, h, 0)!;
         expect(Math.hypot(s.spot.x - q.spot.x, s.spot.z - q.spot.z), `${a} ${id}`).toBeGreaterThan(1);
       }
     }
-    expect(aulaDeAbeja(L, 2)).toBeDefined();
+    expect(aulaDeAbeja(L, 2, horaDeAula(0, 2), 0)).toBeDefined();
   });
 
   it("delante de cada piso se transforma en el aire, sin meterse en él (su cuerpo de abeja, fuera del piso)", () => {
-    const sits = [...naveles.map((p) => sitioAbejaEnPuesto(L, stageFor(L, p)!)), aulaDeAbeja(L, 1)!];
+    const sits = [...naveles.map((p) => sitioAbejaEnPuesto(L, stageFor(L, p)!)), aulaDeAbeja(L, 1, horaDeAula(0), 0)!];
     for (const s of sits) {
       const l = lejosDe(s, LARGO, 0);
       const e = s.entrada;

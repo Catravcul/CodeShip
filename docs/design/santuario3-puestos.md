@@ -213,12 +213,13 @@ partida). Un puesto ganado: «✓ Superaste al avispón».
 | El comedor | `entrenamiento:restaurante` (anillo del Restaurante, `servicios:piso-1:anillo`) | 30 | real: «el comedor gourmet para 30» |
 
 No hay sala propia de entrenamiento de fuerza aparte del gimnasio: la calistenia (su piso vecino) hace de segunda. **La
-rotación** (`application/rotacion.ts`: `INTEGRANTES_NAVE`, `grupoDe`, `areaDe`): los integrantes de la nave (los 17
-maestros, las 11 entrenadoras de la isla y hasta 4 abejas hechiceras; D1, todos iguales) van en **4 grupos mezclados de
-8**; a la hora *h* del día *d* el grupo *g* está en el área (*g* + *h* + *d*) mod 4: en cada hora cada grupo en un área
-distinta, que cambia cada hora y cada día. Así a un área va como mucho un grupo (8), por debajo de su aforo; cada uno
-tiene su hueco en cada área (el de su orden en su grupo, `huecoDe`: en la sala de yoga, una esterilla o la tarima, que
-guía) y su asiento en el comedor (`asientoDe`; comen todos a la vez, 28 ≤ 30). Quién va a su área y cuándo: las
+rotación** (`application/rotacion.ts`: `INTEGRANTES_NAVE`, `areaDe`): los integrantes de la nave (los 17
+maestros, las 11 entrenadoras de la isla y hasta 4 abejas hechiceras; D1, todos iguales). Hasta T112 iban en 4 grupos
+fijos que rotaban; desde **T112 (D148)** los reparte cada hora y cada día su **jornada diaria aleatoria** (`JORNADA_S3`,
+del módulo común `modules/jornada`; [misiones-y-jornada.md](misiones-y-jornada.md) §5): por las cuatro áreas según su
+aforo, mezclados, sin repetir área mientras les quede otra, y quien tiene turno en su puesto fuera del reparto; cada uno
+tiene su hueco en su área a esa hora (`huecoDe(id, hora, día)`: en la sala de yoga, una esterilla o la tarima, que guía)
+y su asiento en el comedor (`asientoDe`; comen todos a la vez, 28 ≤ 30). Quién va a su área y cuándo: las
 entrenadoras al entrenar (8–9 y 14–15) y en un bloque de tareas sin turno; los maestros en sus horas de área (7–9, 14 y
 18), de 16 a 18 si no enseñan los elementales, y sin turno; la abeja, de 16 a 18. Lo prueba `areas-aforo.test.ts`: en
 ninguna hora de ningún día un área ni el comedor pasan de su aforo. Los sitios (`application/sitio-aula.ts`

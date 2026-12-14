@@ -32,6 +32,29 @@ export const REINO = {
   bajoElBorde: 30,
 } as const;
 
+/**
+ * THE SEA OF CLOUDS' PATTERN, ONE FOR BOTH ZONES (D142, T109): from the kingdom its top is seen (adapters/three/reino-cielo.ts
+ * `CieloReino`), from the island its base (`capaNubesIsla`): the same cells and the same gaps over the same plan, so a gap
+ * seen from above is a gap seen from below. Value noise (fbm) in km over the Earth: cells of ~22 km with detail of ~4 km;
+ * cloud where the noise passes `REINO.huecos + borde`. Nuestro (the pattern); its kinds and heights, real (nubes.md).
+ */
+export const MAR_DE_NUBES = { celdaKm: 22, detalleKm: 4, peso: 0.75, borde: 0.18 } as const;
+
+/**
+ * D142 (T109; Berón 2026-12-14: «el cielo de la isla está raro, ¿es realista? ¿Por qué no es de nubes como el mar de
+ * nubes?»): HOW THE LAYER LOOKS FROM BELOW. A sheet with its base at 10,8 km and its top at 12 km in the tropics is
+ * altostratus reaching the high étage (WMO: altostratus is a middle cloud that often extends higher; in the tropics the
+ * middle étage goes from 2 to 8 km and the high one from 6 to 18): from below, a grey or bluish sheet, striated, fibrous
+ * or uniform, with parts thin enough to show the Sun as through ground glass, without halo (WMO, «Altostratus»;
+ * «translucidus»). Under an overcast sky the light is diffuse and the sky is brightest overhead: three times brighter at
+ * the zenith than at the horizon (the CIE standard overcast sky, Moon y Spencer 1942: L(θ) = Lz (1 + 2 sen θ) / 3).
+ * Where the sea of clouds has its gaps (`REINO.huecos`), the deep blue of the sky at 12 km shows through.
+ */
+export const CIELO_ISLA = {
+  nube: fact("altoestrato translúcido que llega al piso alto: una lámina gris o azulada, estriada o uniforme, con partes que dejan ver el Sol como a través de un vidrio esmerilado, sin halo", "real", "OMM, Atlas Internacional de Nubes (2017), «Altostratus» y «Translucidus»: https://cloudatlas.wmo.int/en/altostratus-as.html; los pisos en el trópico (medio, 2–8 km; alto, 6–18 km): https://cloudatlas.wmo.int/en/clouds-definitions.html"),
+  luminancia: fact("L(θ) = Lz (1 + 2 sen θ) / 3: el cénit, tres veces más claro que el horizonte", "real", "CIE S 011/E:2003 (ISO 15469), cielo cubierto normalizado; Moon y Spencer (1942), «Illumination from a non-uniform sky», Illuminating Engineering 37: 707–726"),
+} as const;
+
 /** The kingdom's height over the sea (m) at the scene's height `y`. */
 export const alturaReino = (y: number): number => REINO.alturaM.value + (y - REINO.yBase);
 /** The scene's height at height `h` m over the sea, in the kingdom. */

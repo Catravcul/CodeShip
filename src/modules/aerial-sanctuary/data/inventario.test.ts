@@ -243,7 +243,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(N.props.some((q) => q.kind === "tree" || q.kind === "lift-shaft")).toBe(false);
     // D139: the two controls left their clouds for the launch pad's column and the Campos molino.
     // D140 (T107): and the Starship tower's, the reception of the 6.
-    expect(N.nubes!.estructuras.map((e) => e.id).sort()).toEqual(["lanzadera", "muelle", "parque", "pista", "plataforma", "recepcion"]);
+    // D144 (T109): the launch pad and the Starship tower on no cloud: their columns come up from the sea (columnas-reino.test.ts).
+    expect(N.nubes!.estructuras.map((e) => e.id).sort()).toEqual(["lanzadera", "muelle", "parque", "pista"]);
     expect(N.world.waters.find((w) => w.id === "mar")).toBeDefined();
     const P = N.hollow;
     expect(P.escena).toBe("nubes");

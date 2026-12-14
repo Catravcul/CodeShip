@@ -39,6 +39,25 @@ pecho. El kraken del 2 (T103) usa la misma regla.
 **Se mueve como un gigante** (semejanza de Froude, nuestro: lo que es k veces más grande y se mueve «como él» va √k más
 rápido y aletea √k más despacio): 17,8 × √324,5 = **321 m/s** de crucero y **un aletazo cada 22 s**.
 
+## D143 (T109, 2026-12-14): en la isla, alrededor de las columnas
+
+> Berón, 2026-12-14: «el dragón tendría que ir en la isla pues su deber es proteger que ningún ave vaya hacia los
+> molinos, por eso los rodea».
+
+![La isla bajo su cielo cubierto: las columnas de los molinos con sus hélices y, a la derecha, el ala del dragón en su ronda](../screenshots/t109-isla-cielo-cubierto-dragon.jpg)
+
+- **Por qué en la isla** (nuestro): a 40 km no hay aves (la más alta, 11,3 km: Laybourne 1974) ni aire que aguante un
+  volador; en la isla están las aves (la fragata grande sube hasta ~4 km: Weimerskirch et al. 2016, *Science* 353: 74) y
+  las columnas de los molinos, que suben del mar por todo su cielo con sus hélices a ~10 km. El reino ya no tiene dragón.
+- **Su ronda en la isla** (`data/dragon.ts` `rondaDragonIsla`, `RONDA_ISLA`): calculada de las columnas tal como se
+  construyen (los troncos de los 7 molinos y de las 6 columnas del reino, y sus 7 hélices): lo más lejano + media
+  envergadura + medio pecho + 250 m (~3,5 km del centro); a **600 m** de la escena (5,4 km a 1:9: la mitad del cielo bajo
+  la base de las nubes, 1 200 m), sobre la franja de las aves (444 m a 1:9) y bajo las hélices.
+- **El techo bajo** (nuestro): las alturas de la isla van a 1:9 y su cuerpo no (3,9 km de alas bajo 1 200 m de cielo):
+  aletea corto (0,12 rad en vez de 0,6) y gira casi plano (0,1 rad), y descansa 100 m más alto; las puntas de sus alas
+  nunca tocan las nubes ni el mar (prueba).
+- La esquina dice «de ronda alrededor de las columnas de los molinos…» en la llegada de la isla, adonde lleva su ficha.
+
 ## Su ronda y su día (nuestro)
 
 `domain/dragon.ts` (`planRonda`, `estadoDragon`, `puntosDragon`) y `data/dragon.ts` (`obstaculosReino`, `rondaDragon`):

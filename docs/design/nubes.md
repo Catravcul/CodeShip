@@ -113,6 +113,22 @@ más (los bultos son instancias; la cima, ~120 triángulos por piso). Pruebas: `
 
 ![Antes (el disco, un anillo alrededor del piso) y después: la cima y el borde de nube (iPhone 13)](../screenshots/t84-pisos-nube-sin-anillos.png)
 
+## D142 (T109, 2026-12-14): el cielo de la isla, cubierto y realista
+
+Berón (2026-12-14): «el cielo de la isla está raro, ¿es realista? ¿Por qué no es de nubes como el mar de nubes bajo el
+reino de las nubes?». Antes era un plano gris liso con agujeros redondos de cielo claro (una textura de lienzo) y el
+cielo del horizonte azul claro, de día despejado: nada de eso se ve bajo una capa de nubes.
+
+| Qué | Cómo | Fuente / etiqueta |
+|---|---|---|
+| **Qué nube es** | Una lámina con la base a 10,8 km y la cima a 12 km sobre el trópico: un **altoestrato** que llega al piso alto (en el trópico el piso medio va de 2 a 8 km y el alto de 6 a 18); visto desde abajo, una lámina gris o azulada, estriada o uniforme, con partes que dejan ver el Sol como tras un vidrio esmerilado (variedad *translucidus*), sin halo | OMM, Atlas Internacional de Nubes, «Altostratus», «Translucidus» y los pisos: **real**; que la capa sea una lámina continua a esa altura, **nuestro** (la escala 1:9 de la isla) |
+| **El mismo mar de nubes** | Su patrón es el del mar de nubes que se ve desde el reino (`data/reino-nubes.ts` `MAR_DE_NUBES`, el mismo GLSL `MAR_DE_NUBES_GLSL` en `adapters/three/reino-cielo.ts`): mismas celdas (~22 km, detalle de ~4 km) y mismos huecos sobre el mismo plano; donde desde arriba hay un hueco al mar, desde abajo hay un hueco al cielo, con el azul hondo de 12 km | **nuestro** (el patrón) |
+| **Cómo se ve** | Gris claro donde es fino (la luz pasa) y gris oscuro donde es espeso; ondulaciones de ~1 km y estrías a lo largo del viento (del oeste); el Sol, un brillo difuso donde la nube es fina | OMM (las variedades *undulatus*, *translucidus*, *opacus*): **real** el aspecto |
+| **La luz del cielo cubierto** | La base es más clara en el cénit que hacia el horizonte (L(θ) = Lz (1 + 2 sen θ)/3, el cielo cubierto normalizado de la CIE, suavizado); horizonte y niebla grises (`HORIZONTE_ISLA`); el Sol más débil (1,05) y más luz del cielo entero (1,55): luz difusa | CIE S 011/E:2003 (ISO 15469); Moon y Spencer 1942: **real** la ley; los números de la luz, **nuestros** |
+| **Dibujo** | Un plano de 40 km a 1 200 m con su sombreador (1 llamada, sin texturas); se funde con el horizonte de 1,5 a 6,8 km | — |
+
+![La isla bajo su cielo cubierto (iPhone 13)](../screenshots/t109-isla-cielo-cubierto-dragon.jpg)
+
 ## D110–D113 (T88, T89, 2026-12-13): el mar de nubes del reino y la capa sobre la isla
 
 Berón (2026-12-12): «el reino se recrea a ~40 km… abajo solo el mar de nubes (~12 km) y, entre sus huecos, el mar y los

@@ -41,9 +41,12 @@ describe("la recepción del 6 en el reino (D140, T107)", () => {
     expect(low.map(({ id, r }) => `${id} (${r.score}: ${r.notes.join(", ")})`)).toEqual([]);
     expect(ids.has("rec-dragon-carga") && ids.has("rec-guantera-n2") && ids.has("rec-raptor-soporte")).toBe(true);
   });
-  it("la torre de la Starship, en el hueco de T107, a más de 300 m de todo edificio-árbol y de las otras nubes", () => {
+  it("la torre de la Starship, fuera de la isla (D144: sus columnas suben del mar), a más de 300 m de todo edificio-árbol y de las otras estructuras", () => {
     const c = centroEstructura("recepcion");
-    expect(Math.hypot(c.x - SITIO_LIBRE_T107.x, c.z - SITIO_LIBRE_T107.z)).toBeLessThan(SITIO_LIBRE_T107.r);
+    // D144 (T109): out of T107's room (inside it, its columns came up from the island's slope), on the structures' ring.
+    expect(Math.hypot(c.x - SITIO_LIBRE_T107.x, c.z - SITIO_LIBRE_T107.z)).toBeGreaterThan(SITIO_LIBRE_T107.r);
+    const lc = N.lanzacohetes!.cohete;
+    expect(Math.hypot(lc.x - c.x, lc.z - c.z)).toBeGreaterThan(300);
     for (const m of MOLINOS_REINO) {
       const s = sitioMolino(m.id);
       expect(Math.hypot(s.x - c.x, s.z - c.z), m.id).toBeGreaterThan(300 + 80);

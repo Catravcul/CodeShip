@@ -216,11 +216,14 @@ const clip = (s: Solid, y: number): Solid | undefined => (s.y1 <= y ? undefined 
  * In the kingdom (D139) the trees themselves are the layout's (data/montana.ts, with their floors and life): here only
  * each one's mechanism and rotor, on its west face at `hubReino`, out of the membrane.
  */
-export function buildMolinos(zona: ZonaS3, k: number): Molinos {
+export function buildMolinos(zona: ZonaS3, k: number, otras: readonly { readonly id: string; readonly building: string; readonly x: number; readonly z: number }[] = []): Molinos {
   const specs = molinoSpecs(zona);
   const isla = zona === "isla";
   const E = ESCALA_MOLINO;
-  const torres = isla ? buildTowers(specs, k, undefined, { carpets: false, woodGrid: 16, trunkTo: () => E.columnaIsla, placer: { noBranches: true } }) : buildTowers([], k, undefined, { carpets: false });
+  // D144 (T109): on the island, also the other columns of the kingdom (`otras`: data/columnas-reino.ts columnasIsla),
+  // each from the sea into the clouds, with no rotor.
+  const columnas: TowerSpec[] = otras.map((c) => ({ id: c.id, building: c.building, x: c.x, z: c.z, size: { x: 40, z: 40 }, quarter: 0, firstY: E.hubIsla, tipGap: 4, tip: "", source: SOURCE, floors: [] }));
+  const torres = isla ? buildTowers([...specs, ...columnas], k, undefined, { carpets: false, woodGrid: 16, trunkTo: () => E.columnaIsla, placer: { noBranches: true } }) : buildTowers([], k, undefined, { carpets: false });
   const OH = TRUNK_HALF + TREE.wall.value;
   const hy = isla ? E.hubIsla : E.hubReino;
   const mecanismos: Mecanismo[] = specs.map((t) => {

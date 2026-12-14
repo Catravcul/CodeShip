@@ -8,6 +8,7 @@ import { FALCON9_CREW, TREE } from "./facts";
 import { REINO } from "./reino-nubes";
 import { fact } from "./sources";
 import { PISOS_39A_RECEPCION } from "./recepcion-s6";
+import { ESCALA_MOLINO, recorteReino } from "./molinos-arbol";
 
 /**
  * THE LAUNCH PAD OF THE 3, A WATER TREE-BUILDING AT TRUE SIZE (D116, T91; Berón 2026-12-12: «la plataforma también es un
@@ -74,9 +75,13 @@ export const LANZACOHETES = {
 } as const;
 
 export interface LanzacohetesPlan {
-  /** Sanctuary 1's tree-buildings (its columns), in the pad's own frame: their bases at y = 0, round (0, 0). */
+  /**
+   * Sanctuary 1's tree-buildings (its columns), in the pad's own frame round (0, 0): D144 (T109), their bases on the sea
+   * (y = 0, 40 km down) and only what is over the kingdom's cut (`ESCALA_MOLINO.corteReino`): under it the column goes on
+   * down, drawn fading into the dark (s3-molinos.ts), never standing on anything.
+   */
   readonly arbol: TowersLayout;
-  /** Where that frame goes in the world (its bases on the cloud's top). */
+  /** Where that frame goes in the world (its bases on the sea: y = 0). */
   readonly en: { readonly x: number; readonly y: number; readonly z: number };
   /** The deck's top (world), its pieces round the trench, and the rule that set its height. */
   readonly cubiertaY: number;
@@ -136,15 +141,17 @@ export function columnasLanzacohetes(roofY: number): TowerSpec[] {
 
 /**
  * The pad in its own frame and how high its deck goes: `cosas` are the tallest things round it in the world (their tops,
- * scene m), `base` the cloud's top its columns stand on, and `o` where its middle goes (world plan).
+ * scene m), and `o` where its middle goes (world plan). D144 (T109; Berón 2026-12-14: «todos los edificio-árbol deben ir
+ * desde el mar que es donde está su base»): its columns come up from the sea, cut where the kingdom ends.
  */
-export function planLanzacohetes(o: { readonly x: number; readonly z: number }, base: number, cosas: readonly { readonly label: string; readonly topY: number }[]): LanzacohetesPlan {
+export function planLanzacohetes(o: { readonly x: number; readonly z: number }, cosas: readonly { readonly label: string; readonly topY: number }[]): LanzacohetesPlan {
+  const base = 0;
   const real = (y: number) => REINO.alturaM.value + (y - REINO.yBase);
   const things: ElevatedThing[] = cosas.map((c) => ({ label: c.label, topM: real(c.topY) }));
   const altura = alturaDeLaPlataforma(things, REGLA_REINO);
   const cubiertaY = Math.ceil(REINO.yBase + (altura.requiredM - REINO.alturaM.value));
   const roofLocal = cubiertaY - base - LANZACOHETES.grosor;
-  const arbol = buildTowers(columnasLanzacohetes(roofLocal), 1, undefined, { carpets: false });
+  const arbol = recorteReino(buildTowers(columnasLanzacohetes(roofLocal), 1, undefined, { carpets: false }), ESCALA_MOLINO.corteReino - base);
   const half = LANZACOHETES.separacion / 2;
   const T = LC39A.trinchera.value;
   const side = TRUNK_OUT;

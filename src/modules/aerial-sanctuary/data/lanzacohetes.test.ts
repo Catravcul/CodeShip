@@ -3,12 +3,13 @@ import { buildLayout } from "./layout";
 import { launchStage } from "./stages";
 import { AIRE_DEBAJO_DEL_REINO, DISTANCIA_MINIMA_M, LANZACOHETES, LC39A, LANZAR_DESDE_ARRIBA, PISOS_LANZACOHETES } from "./lanzacohetes";
 import { REINO } from "./reino-nubes";
+import { ESCALA_MOLINO } from "./molinos-arbol";
 
 describe("el lanzacohetes del 3: un edificio-árbol de agua a escala real (D116, T91)", () => {
   for (const k of [1, 1.5]) {
     const L = buildLayout(k, "nubes");
     const P = L.lanzacohetes!;
-    it(`k=${k}: sus columnas son edificios-árbol del santuario 1 (tronco de agua, armazón de madera, ramas a sus puntas, base negra), sobre su nube`, () => {
+    it(`k=${k}: sus columnas son edificios-árbol del santuario 1 (tronco de agua, armazón de madera, ramas a sus puntas) que suben del mar (D144)`, () => {
       expect(P.arbol.towers.length).toBe(LANZACOHETES.columnas);
       for (const t of P.arbol.towers) {
         expect(t.frame.length, t.id).toBeGreaterThan(20);
@@ -18,12 +19,14 @@ describe("el lanzacohetes del 3: un edificio-árbol de agua a escala real (D116,
         for (const f of t.floors) expect(f.y + P.en.y, `${t.id} ${f.name}`).toBeLessThan(P.cubiertaY - LANZACOHETES.grosor);
         expect(L.world.waters.some((w) => w.area === `${t.id}:tronco`), t.id).toBe(true);
         expect(L.world.waters.filter((w) => w.area.startsWith(`${t.id}:rama`)).length, t.id).toBeGreaterThan(0);
-        expect(L.world.floors.some((f) => f.area === `base:${t.id}` && Math.abs(f.y - P.en.y) < 0.01), t.id).toBe(true);
+        // D144 (T109): its base is on the sea, 40 km down: in the kingdom its trunk goes down to the cut, with no base.
+        expect(L.world.floors.some((f) => f.area === `base:${t.id}`), t.id).toBe(false);
+        expect(Math.min(...L.world.waters.filter((w) => w.area === `${t.id}:tronco`).map((w) => w.yBottom)), t.id).toBeLessThanOrEqual(ESCALA_MOLINO.corteReino);
         // Its tips out in the open, not under the deck.
         for (const tip of t.tips) for (const d of P.cubierta) expect(tip.rect.x1 + P.en.x <= d.x0 + 1e-6 || tip.rect.x0 + P.en.x >= d.x1 - 1e-6 || tip.rect.z1 + P.en.z <= d.z0 + 1e-6 || tip.rect.z0 + P.en.z >= d.z1 - 1e-6, t.id).toBe(true);
       }
-      const nube = L.nubes!.estructuras.find((e) => e.id === "plataforma")!;
-      expect(P.en.y).toBe(nube.y);
+      expect(P.en.y).toBe(0);
+      expect(L.nubes!.estructuras.some((e) => e.id === "plataforma")).toBe(false);
     });
     it(`k=${k}: la regla de altura de Cold Sanctuary: la cubierta, 30 m sobre lo más alto de los pisos`, () => {
       const top = Math.max(...L.world.floors.filter((f) => f.y > 300 && !f.area.startsWith("plataforma:") && !f.area.includes("lanzacohetes") && !f.area.includes("torre-starship") && !f.area.startsWith("recepcion:")).map((f) => f.y));

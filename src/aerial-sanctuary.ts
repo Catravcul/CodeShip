@@ -52,7 +52,7 @@ import { miradorDe } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { ZONA_KEY, llegadaEscena, nivelEscena, zonaEscena } from "./nivel-escena";
 import { CAIDA_X, CAPA_ISLA, LLEGADA, PUERTA, REINO, RETIRADO_S3, alturaReino, areaRetirada, bordeReino, enLaPuerta, mundoDeZona, recintoDeZona, yReino, zonaDeArea, zonaDePunto, type CaidaX, type LlegadaZona, type ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
 import { aire, caer, type Caida } from "@modules/aerial-sanctuary/domain/caida-libre";
-import { CieloReino, capaNubesIsla } from "./adapters/three/reino-cielo";
+import { CieloReino, HORIZONTE_ISLA, capaNubesIsla } from "./adapters/three/reino-cielo";
 import { S2FaunaAbisal } from "./adapters/three/s2-fauna-abisal";
 import { maestroDef } from "@modules/aerial-sanctuary/data/maestros";
 import { ACCELERATE_X, VUELO, VueloLibre, mundoVuelo, type Field } from "@modules/aerial-sanctuary/domain/vuelo-libre";
@@ -141,7 +141,7 @@ import { S2Emblema } from "./s2-emblema";
 import { DragonDronesVista } from "./adapters/three/s3-dragon-drones";
 import { DRAGON_AREA as HANGAR_DRONES, DRONES_EN_ESCENA } from "@modules/aerial-sanctuary/data/dragon-drones";
 import { DragonVista } from "./adapters/three/s3-dragon";
-import { rondaDragon } from "@modules/aerial-sanctuary/data/dragon";
+import { DRAGON_AREA, rondaDragonIsla } from "@modules/aerial-sanctuary/data/dragon";
 import { buildMolinos } from "@modules/aerial-sanctuary/data/molinos-arbol";
 import { armMoves } from "@modules/robotics/application/arm-chores";
 import "./ui/lander-cabin.css";
@@ -259,7 +259,9 @@ const fMid = (f: { x0: number; x1: number; z0: number; z1: number }, y: number) 
 const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0) && enZona(fMid(f, f.y), f.area) && !(L.lanzacohetes && delLanzacohetes(f.area)) && !(L.recepcion && delaTorreStarship(f.area)) && !(NUBES && (L.hollow.s1Floors.has(f.id) || f.id.includes(":cubierta-") || (!REINO_Z && sinLosa.has(f.area)))));
 // The floors of glass of the spheres are drawn with them (s3-pisos-esfera.ts), not as boxes.
 const floorsIn = L.world.floors.filter((f) => inHall(f.x0, f.z0) && !L.hollow.s1Floors.has(f.id) && !f.id.includes(":cubierta-"));
-const watersOut = L.world.waters.filter((w) => (!inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000) && !(L.lanzacohetes && delLanzacohetes(w.area)) && !(L.recepcion && delaTorreStarship(w.area)) && !(NUBES && s1Waters.has(w.id)) && (!ZONA || WORLD.waters.includes(w)));
+// D144 (T109): the caps' trees are drawn with the molinos (s3-molinos.ts), by sanctuary 1's code.
+const columnasWaters = new Set(L.columnas?.world.waters.map((w) => w.id) ?? []);
+const watersOut = L.world.waters.filter((w) => !columnasWaters.has(w.id) && (!inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000) && !(L.lanzacohetes && delLanzacohetes(w.area)) && !(L.recepcion && delaTorreStarship(w.area)) && !(NUBES && s1Waters.has(w.id)) && (!ZONA || WORLD.waters.includes(w)));
 const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 < 4000 && !s1Waters.has(w.id) && !isHallLake(w.id));
 const seaMesh = buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina") && enZona(fMid(w, w.yTop), w.area)));
 // D76 (T67): the sea is water again round the island (T62 had drawn it as a sea of clouds).
@@ -342,7 +344,18 @@ if (cieloReino) {
   hemi.color.set(0xb8c8e8);
   hemi.groundColor.set(0x6a7a90);
 }
-if (ISLA_Z) outside.add(capaNubesIsla({ x: CENTRO_NUBES.x, z: CENTRO_NUBES.z, base: CAPA_ISLA.base, cima: CAPA_ISLA.cima, lado: 14000, huecos: REINO.huecos }));
+// D142 (T109): under the layer the island's sky is overcast (data/reino-nubes.ts CIELO_ISLA): its base drawn as the same
+// sea of clouds seen from below, the horizon and the fog the grey of an overcast sky, the light diffuse (the Sun dimmed
+// by the altostratus, more of it from the whole sky).
+if (ISLA_Z) {
+  outside.add(capaNubesIsla({ x: CENTRO_NUBES.x, z: CENTRO_NUBES.z, base: CAPA_ISLA.base, cima: CAPA_ISLA.cima, lado: 40000, huecos: REINO.huecos, sol: sun.position, niebla: [1500, 6800] }));
+  scene.background = new THREE.Color(HORIZONTE_ISLA);
+  scene.fog = new THREE.Fog(HORIZONTE_ISLA, 900, 6000);
+  underwater.setSky(HORIZONTE_ISLA, 900, 6000);
+  sun.intensity = 1.05;
+  hemi.intensity = 1.55;
+  hemi.color.set(0xe4e8ec);
+}
 /** Where she is drawn: «fuera» (the islands) or «dentro» (the hall). */
 let place: "fuera" | "dentro" = "fuera";
 let placeShown = -1;
@@ -413,7 +426,7 @@ for (const s of AIR_BIRDS)
     birds.push({ g: b.group, wings: b.wings, phase: n * 1.7, speed: 9 + (n % 3), r: BIRD_HOME.value.radius * (0.6 + 0.1 * (n % 5)), y: 40 + 12 * n, far: s.id === "WanderingAlbatross" });
   }
 // T90, T92: the molinos-árbol (their tops in the kingdom; the columns, rotors and the fall of water on the island): s3-molinos.ts.
-const molinos = montarMolinos({ zona: ZONA, world: WORLD, parent: outside, k: WORLD_SCALE });
+const molinos = montarMolinos({ zona: ZONA, world: WORLD, parent: outside, k: WORLD_SCALE, ...(L.columnas ? { columnas: L.columnas } : {}) });
 const turbineStops: StopState[] = parts.turbines.map(() => RUNNING);
 let scanAt = 0;
 
@@ -916,6 +929,8 @@ const launch = new S3Launch(parts, L, stages.get(10), padStage);
 scene.add(launch.root);
 // D116 (T91): the launch pad is the kingdom's.
 if (ISLA_Z) launch.pad?.removeFromParent();
+// D144 (T109): and the Starship tower (D140), the kingdom's too: on the island only their columns from the sea show (s3-molinos.ts).
+if (ISLA_Z) launch.root.getObjectByName("torre-starship")?.removeFromParent();
 launch.painter = paintRendezvous;
 // D119 (T95): post 6 in the 2, the spacewalk run in the ship's water (the ISS section and the safety divers).
 const nblAgua = stages.get(6) ? new S2NblAgua(stages.get(6)!) : undefined;
@@ -973,11 +988,12 @@ const abeja = NIVEL === 2 ? undefined : new S3Abeja(NUBES ? inside : nave, ui, L
 abeja?.wire(openChallenge, say);
 // T66 (D72): her birth's cinematic only when nothing else holds the screen (a challenge, flying by hand, a duel).
 if (abeja) abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
-// D135 (T104): the kingdom's protector, the dragon (s3-dragon.ts), at the anaconda's size, flies its round clear of all
-// the kingdom has (computed from the layout and the molinos as built) and rests gliding high. The camera sees out to it.
-const dragon = REINO_Z ? new DragonVista(rondaDragon(L, buildMolinos("reino", WORLD_SCALE))) : undefined;
+// D135 (T104): the 3's protector, the dragon (s3-dragon.ts), at the anaconda's size, flies its round clear of all and rests
+// gliding. D143 (T109): on the island, round the molinos' columns (no bird reaches the kingdom, 40 km up: data/dragon.ts
+// RONDA_ISLA), computed from the columns as built. The camera sees out to it.
+const dragon = ISLA_Z && molinos ? new DragonVista(rondaDragonIsla(molinos.molinos)) : undefined;
 if (dragon) {
-  inside.add(dragon.root);
+  outside.add(dragon.root);
   const R = dragon.ronda;
   camera.far = Math.max(camera.far, R.radio + R.envergadura / 2 + R.ocupado.r + 800);
   camera.updateProjectionMatrix();
@@ -3025,8 +3041,8 @@ function frame(now: number): void {
   const islName = ISLA_Z && isl === "entrenamiento" ? "La isla" : islandById.get(isl)!.name;
   const where = `${clockText(hour())} · ${vuelo.flying ? `Volando x${vuelo.gear} · ` : ""}` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islName} · Ascensor del tronco` : `${islName}${area && area !== islName ? ` · ${area}` : ""}`);
   const enHangar = dragonDrones && body.area === HANGAR_DRONES ? ` · Dragón: ${dragonDrones.fase === "recarga" ? `cargando ${Math.round(100 * dragonDrones.bateria)} %, despega en ${Math.ceil(dragonDrones.quedaS / 60)} min` : dragonDrones.fase === "ronda" ? `de ronda, vuelve en ${Math.ceil(dragonDrones.quedaS / 60)} min` : dragonDrones.fase === "aterriza" ? "aterrizando" : "despegando"}` : "";
-  // D135: at the kingdom's start (the crown of Ciencias, where its card in the Map takes her), what the dragon does.
-  const enMirador = dragon && L.areas.find((a) => a.id === body.area)?.point === LLEGADA.reino ? ` · El dragón: ${dragon.estado.label}` : "";
+  // D135: where its card in the Map takes her (D143: the island's start), what the dragon does.
+  const enMirador = dragon && L.areas.find((a) => a.id === body.area)?.point === L.areas.find((a) => a.id === DRAGON_AREA)?.point ? ` · El dragón: ${dragon.estado.label}` : "";
   if (whereEl.textContent !== where + enHangar + enMirador) whereEl.textContent = where + enHangar + enMirador;
   if (toastUntil && clock > toastUntil) {
     toast.classList.remove("on");

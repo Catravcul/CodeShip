@@ -161,8 +161,10 @@ export const NUBES_ESTRUCTURAS: Readonly<Record<NubeEstructuraId, { readonly az:
   // The launch control at more than 300 m from the Electron (Cold Sanctuary's rule; Rocket Lab's own range is wider).
   "lanzadera-control": { az: 292, cima: 390, grosor: 90, colosal: false, label: "Control de misión de la lanzadera" },
   plataforma: { az: 325, cima: 345, grosor: 190, colosal: true, label: "Plataforma de tripulación" },
-  // D140 (T107): the Starship tower of the launch pad, inside the old crown (`SITIO_LIBRE_T107`), ≥ 300 m from everything.
-  recepcion: { az: 240, r: 500, cima: 345, grosor: 190, colosal: true, label: "Torre de la Starship (recepción del 6)" },
+  // D140 (T107): the Starship tower of the launch pad, ≥ 300 m from everything. D144 (T109): out on this ring, between the
+  // launch pad and the Electron's cap, so that its columns come up from the sea (inside the old crown, 500 m from the
+  // summit, they stood on the island's slope); nuestro.
+  recepcion: { az: 290, cima: 345, grosor: 190, colosal: true, label: "Torre de la Starship (recepción del 6)" },
 };
 /** A structure's cloud's middle on the plan, world m. */
 export const centroEstructura = (id: NubeEstructuraId): { x: number; z: number } => {

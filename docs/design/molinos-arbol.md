@@ -92,6 +92,35 @@ al sur. A 2,4 km: más de 7 rotores, la separación habitual de los parques mari
 - **En el Mapa**: cada molino tiene su área `molino:<id>` («Molino-árbol de …», con su hélice, su potencia y sus pisos,
   «Ir» a su primer piso); el lanzacohetes, la suya (`lanzacohetes`, con el Control de misión en su columna 1).
 
+## D143, D144 (T109, 2026-12-14): ¿hay viento en el reino?, el dragón y las columnas desde el mar
+
+> Berón, 2026-12-14: «Acabo de ver los molinos, están en la isla, ¿no es posible colocarlos en el reino de las nubes?
+> ¿Quizás allí no habría suficiente viento? En ese caso el dragón tendría que ir en la isla pues su deber es proteger
+> que ningún ave vaya hacia los molinos»; «todos los edificio-árbol deben ir desde el mar que es donde está su base».
+
+![El reino: las columnas del lanzacohetes y de los molinos bajan hacia el mar de nubes; el casquete del Electron, sobre el tronco de su árbol](../screenshots/t109-reino-columnas-desde-el-mar.jpg)
+
+**La respuesta corta para Berón**: sí, hay viento a 40 km, pero casi no da energía. Sobre el ecuador (Galápagos) sopla
+la oscilación semianual cerca de la estratopausa, ~20–30 m/s, y debajo la cuasi-bienal, ~15 m/s del oeste y hasta
+~30 del este (Kawatani et al. 2020; Baldwin et al. 2001, fuentes en la tabla de D139). Lo que falta es aire: a 40 km
+pesa 0,004 kg/m³, 300 veces menos que en el mar y 100 veces menos que a 10 km. La potencia va con la densidad: el mismo
+rotor de 310 m da **1,83 MW** con 30 m/s en el reino y **26 MW** (su generador) en la corriente en chorro a 10 km; para
+sus 26 MW en el reino necesitaría 72,6 m/s o un rotor de 1,2 km, que no existe. Por eso **las hélices del reino se
+quedan** (son las caras de los molinos-árbol, se ven y dan ~13 MW los siete, más que la demanda), y **la energía
+contada viene de las hélices de la isla, a ~10 km**: las dos de energía (N + 1) con las dos Pelton.
+
+**El dragón baja a la isla** (D143, nuestro): a 40 km no hay aves (la más alta, un buitre de Rüppell a 11,3 km,
+Laybourne 1974); en la isla sí, y las columnas de los molinos atraviesan todo su cielo: la fragata grande sube dentro de
+los cúmulos hasta ~4 km (Weimerskirch et al. 2016, *Science* 353: 74). El dragón rodea por fuera las columnas de la isla
+(las 7 de los molinos con sus hélices a ~9–10 km y las otras 6 del reino), a 600 m de la escena (5,4 km a 1:9), sobre
+la franja de las aves y bajo las hélices: ninguna ave llega a una columna sin cruzar su ronda. Detalle: [dragon.md](dragon.md).
+
+**Todo nace del mar** (D144): las 13 columnas del reino (los 7 molinos, las 2 del lanzacohetes, las 2 de la torre de la
+Starship y los árboles de los 2 casquetes, `data/columnas-reino.ts`) tienen su base en el mar; en el reino cada una baja
+desde el corte (280 m) fundiéndose con lo oscuro, sin fin visible; en la isla cada una sube del mar a las nubes, y la
+torre de la Starship pasa al anillo de las estructuras (1 050 m, 290°) para que su base quede en el mar y no en la ladera
+de la isla. Prueba: `columnas-reino.test.ts` (ningún suelo del reino sin su columna; en la isla, ninguna base sobre tierra).
+
 ## La energía (real, con su cuenta)
 
 | Dato | Valor | Etiqueta / fuente |

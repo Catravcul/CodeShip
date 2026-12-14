@@ -82,29 +82,29 @@ describe("los pisos sobre sus nubes (D62)", () => {
       it("D74: lo que estaba sobre el mar, cada uno sobre su nube (colosal si es grande) en un segundo anillo alrededor de la cumbre; su cubierta es la cima de la nube", () => {
         const E = L.nubes!.estructuras;
         // D140 (T107): the Starship tower's cloud, inside the old crown (its own radius).
-        expect(E.map((e) => e.id).sort()).toEqual(["lanzadera", "muelle", "parque", "pista", "plataforma", "recepcion"]);
+        // D144 (T109): the launch pad and the Starship tower stand on their columns from the sea, on no cloud.
+        expect(E.map((e) => e.id).sort()).toEqual(["lanzadera", "muelle", "parque", "pista"]);
         for (const e of E.filter((q) => q.id !== "pista")) {
-          expect(Math.hypot(e.x - CENTRO_NUBES.x, e.z - CENTRO_NUBES.z), e.id).toBeCloseTo(e.id === "recepcion" ? NUBES_ESTRUCTURAS.recepcion.r! : RING_ESTRUCTURAS_M, 3);
+          expect(Math.hypot(e.x - CENTRO_NUBES.x, e.z - CENTRO_NUBES.z), e.id).toBeCloseTo(RING_ESTRUCTURAS_M, 3);
           // Clear of the floors' crown.
           for (const f of H.esferas) expect(Math.hypot(e.x - f.burbuja.c.x, e.z - f.burbuja.c.z), `${e.id} ${f.def.id}`).toBeGreaterThan(e.r + f.burbuja.r + 40);
           for (const g of E) if (g !== e && g.id !== "pista") expect(Math.hypot(e.x - g.x, e.z - g.z), `${e.id} ${g.id}`).toBeGreaterThan(e.r + g.r + 40);
           // Its deck on the cloud's top, walked on round it.
           for (const d of e.decks) expect(L.world.floors.some((f) => f.area === d && Math.abs(f.y - e.y) < 0.05), d).toBe(true);
-          expect(L.world.floors.some((f) => f.id.startsWith(`${e.id}:nube:cubierta-`) && Math.abs(f.y - e.y) < 0.05), e.id).toBe(true);
+          // D144 (T109): no cloud's top round it (in the kingdom, a ring of deck on nothing): its deck is on its tree's column.
+          expect(L.world.floors.some((f) => f.id.startsWith(`${e.id}:nube:cubierta-`)), e.id).toBe(false);
         }
         // The big ones on colossal clouds (deeper than a floor's cumulus).
-        for (const id of ["lanzadera", "parque", "plataforma", "pista"]) {
+        for (const id of ["lanzadera", "parque", "pista"]) {
           const e = E.find((q) => q.id === id)!;
           expect(e.colosal, id).toBe(true);
           expect(e.grosor, id).toBeGreaterThan(NUBE_PISO.grosor[1]);
         }
         // The islands go with them: their rect, deck and pad.
-        for (const id of ["lanzadera", "parque", "muelle", "plataforma"] as const) {
+        for (const id of ["lanzadera", "parque", "muelle"] as const) {
           const i = L.islands.find((q) => q.id === id)!;
           const e = E.find((q) => q.id === id)!;
-          // D116 (T91): the launch pad's deck stands on its columns, over its cloud, by the height rule.
-          if (id === "plataforma") expect(i.deckY, id).toBeGreaterThan(e.y + 100);
-          else expect(i.deckY, id).toBeCloseTo(e.y, 6);
+          expect(i.deckY, id).toBeCloseTo(e.y, 6);
           expect(Math.hypot((i.rect.x0 + i.rect.x1) / 2 - e.x, (i.rect.z0 + i.rect.z1) / 2 - e.z), id).toBeLessThan(e.r);
           expect(i.pad.at.y, id).toBeGreaterThan(e.y - 0.01);
         }

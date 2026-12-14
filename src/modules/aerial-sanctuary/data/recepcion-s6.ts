@@ -7,6 +7,7 @@ import { safetyDistanceM } from "../domain/safety";
 import { aire } from "../domain/caida-libre";
 import { TREE } from "./facts";
 import { REINO } from "./reino-nubes";
+import { ESCALA_MOLINO, recorteReino } from "./molinos-arbol";
 import { fact } from "./sources";
 
 /**
@@ -156,11 +157,13 @@ export interface TorreStarshipPlan {
   readonly nave: { readonly x: number; readonly y: number; readonly z: number };
 }
 
-/** The Starship pad round `o` (world plan), its columns' bases at `base`, its deck at `cubiertaY` (the 39A's). */
-export function planTorreStarship(o: { readonly x: number; readonly z: number }, base: number, cubiertaY: number): TorreStarshipPlan {
+/** The Starship pad round `o` (world plan), its columns' bases on the sea, its deck at `cubiertaY` (the 39A's). */
+export function planTorreStarship(o: { readonly x: number; readonly z: number }, cubiertaY: number): TorreStarshipPlan {
   const T = TORRE_STARSHIP;
+  // D144 (T109): its columns come up from the sea (y = 0), cut where the kingdom ends (as the launch pad's).
+  const base = 0;
   const roofLocal = cubiertaY - base - T.grosor;
-  const arbol = buildTowers(columnasTorre(roofLocal), 1, undefined, { carpets: false });
+  const arbol = recorteReino(buildTowers(columnasTorre(roofLocal), 1, undefined, { carpets: false }), ESCALA_MOLINO.corteReino - base);
   const half = T.separacion / 2;
   const cubierta: Rect = { x0: o.x - T.medioAncho, x1: o.x + T.medioAncho, z0: o.z - half - T.margen, z1: o.z + half + T.margen };
   // The stack over the first column's side of the middle, the tower beside it to the east; the returned ship over the second.

@@ -161,6 +161,75 @@ export function rondaDragon(L: S3Layout, molinos?: Molinos): RondaDragon {
   });
 }
 
+/**
+ * D143 (T109; Berón 2026-12-14: «el dragón tendría que ir en la isla pues su deber es proteger que ningún ave vaya hacia
+ * los molinos, por eso los rodea»): WHERE THE DRAGON GOES. At 40 km there are no birds: the highest ever met is a
+ * Rüppell's vulture at 11,3 km (Laybourne 1974; data/lanzacohetes.ts `aveMasAltaM`), and the air there (0,004 kg/m³)
+ * holds no flier. Under the clouds, on the island, are both: the birds of Galápagos, the highest of them the great
+ * frigatebird, which climbs inside cumulus to ~4 km (Weimerskirch et al. 2016), and the molinos' columns, which come up
+ * from the sea through all of their sky, with the jet's rotors at ~9–10 km. DECIDED (nuestro): the dragon goes down to the
+ * island and goes round the columns, outside their ring, at half the height of the island's sky (between the sea and
+ * the clouds' base: 5,4 km at 1:9), over the birds' band and under the rotors; no bird reaches a column or a rotor
+ * without crossing its round. The island's sky is low for it (its heights are 1:9, its body is not: 3,9 km of wings under
+ * a ceiling of 1 200 m), so it beats shallow (0,12 rad, not 0,6), turns nearly flat (0,1 rad) and rests gliding a little higher: its wingtips
+ * never reach the clouds nor the sea.
+ */
+export const RONDA_ISLA = {
+  /** Its height: half the island's sky (CAPA_ISLA.base, 1 200 m: 10,8 km at 1:9), m of the scene. */
+  altura: 600,
+  subeDescanso: 100,
+  aleteoAmp: 0.12,
+  /** Its bank in the turn, at most (rad): under the low ceiling it turns nearly flat (nuestro). */
+  alabeoMax: 0.1,
+  /** The highest bird of Galápagos (m, real) and the same at the island's 1:9 heights. */
+  aveMasAltaM: fact(4000, "real", "Weimerskirch, Bishop, Jeanniard-du-Dot, Prudor y Sachs 2016, «Frigate birds track atmospheric conditions over months-long transoceanic flights», Science 353 (6294): 74–78: la fragata grande sube dentro de los cúmulos hasta ~4 000 m"),
+  source: "nuestro (D143, T109): la ronda en la isla, alrededor de las columnas, entre la franja de las aves y las hélices",
+} as const;
+
+/** What it goes round on the island (D143): the columns of the molinos and of the kingdom, their rotors and the waterfall's tower. */
+export function obstaculosIsla(M: Molinos, otros: readonly { readonly world: { readonly waters: readonly Water[]; readonly solids: readonly Solid[] } }[] = []): Obstaculo[] {
+  const out: Obstaculo[] = [];
+  const caja = (id: string, r: { x0: number; x1: number; z0: number; z1: number }) => out.push({ id, x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2, r: Math.hypot(r.x1 - r.x0, r.z1 - r.z0) / 2 });
+  for (const T of [M.torres, ...otros]) {
+    for (const q of T.world.waters) caja(q.area, q);
+    for (const q of T.world.solids) caja("sólido", q);
+  }
+  for (const m of M.mecanismos) out.push({ id: `${m.id}:rotor`, x: m.hub.x, z: m.hub.z, r: m.rotorR });
+  return out;
+}
+
+/** Its round on the island (D143): round the columns, at half the island's sky. */
+export function rondaDragonIsla(M: Molinos, otros: Parameters<typeof obstaculosIsla>[1] = []): RondaDragon {
+  const R = RONDA_DRAGON;
+  const I = RONDA_ISLA;
+  const F = froude(ESCALA_DRAGON);
+  return planRonda({
+    centro: CENTRO_NUBES,
+    obstaculos: obstaculosIsla(M, otros),
+    techo: I.altura,
+    sobreTecho: 0,
+    subeDescanso: I.subeDescanso,
+    margen: R.margen,
+    largo: TALLA_DRAGON.largo,
+    envergadura: TALLA_DRAGON.envergadura,
+    ancho: TALLA_DRAGON.ancho,
+    azInicio: (R.azInicioDeg * Math.PI) / 180,
+    velocidad: VUELO_REAL.crucero * F.velocidad,
+    velocidadDescanso: VUELO_REAL.crucero * F.velocidad * R.descanso,
+    aleteoHz: VUELO_REAL.aleteoHz * F.frecuencia,
+    aleteoAmp: I.aleteoAmp,
+    diedro: R.diedro,
+    aletazos: R.aletazos,
+    planeoS: R.planeoS,
+    rondaS: R.rondaS,
+    descansoS: R.descansoS,
+    transicionS: R.transicionS,
+    alabeoMax: I.alabeoMax,
+    donde: "de las columnas de los molinos",
+  });
+}
+
+/** Its card's id in the Map (D143: on the island since T109; the id kept). */
 export const DRAGON_AREA = "reino:dragon";
 
 /** What the Map card needs of the layout's builder (data/layout.ts). */
@@ -173,11 +242,11 @@ const n0 = (v: number): string => Math.round(v).toLocaleString("es-ES");
 const n1 = (v: number): string => v.toFixed(1).replace(".", ",");
 
 /**
- * Its card in the Map (D135): «El dragón (protector)». Its «Ir» takes her to the crown of Ciencias, the kingdom's start,
- * where its round is seen all round (it never lands on anything of the kingdom: nothing there could hold it).
+ * Its card in the Map (D135): «El dragón (protector)». D143 (T109): it flies on the island, round the molinos' columns;
+ * its «Ir» takes her to the island's start (the mountain's apron), from where its round is seen all round.
  */
 export function fichaDragon(b: FichaBuilder): void {
-  const p = b.points.find((q) => q.id === LLEGADA.reino);
+  const p = b.points.find((q) => q.id === LLEGADA.isla);
   if (!p) return;
   const D = DRAGON_REAL;
   const V = VUELO_REAL;
@@ -192,10 +261,11 @@ export function fichaDragon(b: FichaBuilder): void {
       `Su cuerpo es el de un volador posible: ${D.largoM.value} m, ${D.masaKg.value} kg y ${D.envergaduraM.value} m de alas como el Quetzalcoatlus, el mayor que voló; ` +
       `${n1(V.area)} m² de ala (${n0(V.carga)} N/m²), un ${D.musculoVuelo.value * 100} % de músculo de vuelo sobre la quilla; vuela desde ${n1(V.vMin)} m/s y crucero a ${n1(V.crucero)} m/s, ` +
       `${n1(V.aleteoHz)} aletazos por segundo. A su tamaño se mueve como un gigante (semejanza de Froude): ${n0(V.crucero * F.velocidad)} m/s y un aletazo cada ${n0(1 / (V.aleteoHz * F.frecuencia))} s. ` +
-      `Ronda el reino aleteando y planeando, lejos de todo, y descansa planeando dormido en lo alto, como la fragata. Que sea un dragón, que proteja y que vuele a 40 km, ficción`,
+      `En la isla (D143): rodea las columnas de los molinos-árbol por fuera, a media altura del cielo de la isla (${n0(RONDA_ISLA.altura)} m de la escena, ~${n1((RONDA_ISLA.altura * 9) / 1000)} km), sobre la franja de las aves (la fragata sube hasta ~${n1(RONDA_ISLA.aveMasAltaM.value / 1000)} km) y bajo las hélices del chorro (~10 km): ninguna ave llega a una columna sin cruzar su ronda. En el reino, a 40 km, no hay aves (la más alta, el buitre de Rüppell, a 11,3 km). ` +
+      `Ronda aleteando corto y planeando, y descansa planeando dormido, como la fragata. Que sea un dragón y que proteja, ficción`,
     reality: "ficcion",
-    centre: { x: p.x, y: p.y + 60, z: p.z },
-    half: { x: 40, y: 60, z: 40 },
+    centre: { x: p.x, y: p.y + 4, z: p.z },
+    half: { x: 40, y: 4, z: 40 },
     point: p.id,
     floorY: p.y,
   });

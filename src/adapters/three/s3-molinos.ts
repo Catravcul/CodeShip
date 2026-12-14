@@ -273,22 +273,69 @@ function recogida(): THREE.Group {
 /** What the scene keeps of them: the root to add, and what moves each frame. */
 export interface MolinosVista {
   readonly root: THREE.Group;
+  /** What was drawn (D143: the dragon's round on the island is computed from it). */
+  readonly molinos: Molinos;
   update(dt: number): void;
 }
 
-export function buildMolinosVista(M: Molinos, hidraulica?: TowersLayout): MolinosVista {
+/** A column of the kingdom that goes on down under the cut (its trunk's middle and outer half side). */
+export interface ColumnaBajo {
+  readonly x: number;
+  readonly z: number;
+  readonly half: number;
+}
+
+/** A deck held by its column (D144): its trunk's middle and outer half side, its top and how far out its struts reach. */
+export interface CasqueteSobreColumna {
+  readonly x: number;
+  readonly z: number;
+  readonly half: number;
+  readonly techo: number;
+  readonly medio: number;
+}
+
+/** Four struts of the trees' wood from the trunk's faces, down its side, out to under the deck (nuestro, as the floors' braces). */
+function puntales(c: CasqueteSobreColumna): THREE.Group {
+  const g = new THREE.Group();
+  g.name = "casquete-puntales";
+  const wood = mat(MADERA, { roughness: 0.9 });
+  const out = Math.min(c.medio * 0.75, 90);
+  const drop = out * 0.9;
+  for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+    const foot = new THREE.Vector3(c.x + nx * c.half, c.techo - drop, c.z + nz * c.half);
+    const head = new THREE.Vector3(c.x + nx * out, c.techo - 1.2, c.z + nz * out);
+    const d = head.clone().sub(foot);
+    const s = new THREE.Mesh(new THREE.BoxGeometry(2.4, d.length(), 2.4), wood);
+    s.position.copy(foot.clone().add(head).multiplyScalar(0.5));
+    s.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    g.add(s);
+    // Its beam under the deck, from the trunk to the strut's head.
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(nx ? out : 2, 2, nz ? out : 2), wood);
+    beam.position.set(c.x + (nx * out) / 2, c.techo - 1.2, c.z + (nz * out) / 2);
+    g.add(beam);
+  }
+  return g;
+}
+
+/**
+ * `bajo` (D144, T109): every column of the kingdom that reaches the cut (the molinos', the launch pad's, the Starship
+ * tower's, the caps'), drawn on down fading into the dark; `casquetes`, the caps' trees (sanctuary 1's code) and their struts.
+ */
+export function buildMolinosVista(M: Molinos, hidraulica?: TowersLayout, extra: { readonly bajo?: readonly ColumnaBajo[]; readonly arboles?: TowersLayout; readonly casquetes?: readonly CasqueteSobreColumna[] } = {}): MolinosVista {
   const root = new THREE.Group();
   root.name = "molinos-arbol";
   root.add(arboles(M.torres));
+  if (extra.arboles) root.add(arboles(extra.arboles));
+  for (const c of extra.casquetes ?? []) root.add(puntales(c));
   const rotors: THREE.Group[] = [];
-  // D139 (T106): in the kingdom too, every molino's mechanism and rotor on its west face (the trees are the layout's),
-  // and its column under the cut, fading into the dark.
+  // D139 (T106): in the kingdom too, every molino's mechanism and rotor on its west face (the trees are the layout's).
   for (const m of M.mecanismos) {
     const s = mecanismo(m, M.zona === "isla");
     root.add(s.group);
     rotors.push(s.rotor);
-    if (M.zona === "reino") root.add(columnaBajo(m.tronco.x, m.tronco.z, m.tronco.half, M.corte, 5200));
   }
+  // D144 (T109): under the cut, every column goes on down into the dark (its base is on the sea, 40 km down).
+  if (M.zona === "reino") for (const c of extra.bajo ?? []) root.add(columnaBajo(c.x, c.z, c.half, M.corte, 5200));
   let fall: THREE.ShaderMaterial | undefined;
   if (hidraulica) {
     root.add(arboles(hidraulica), recogida());
@@ -300,6 +347,7 @@ export function buildMolinosVista(M: Molinos, hidraulica?: TowersLayout): Molino
   const w = MOLINO.puntaMs.value / (MOLINO.rotor.value.rotorM / 2);
   return {
     root,
+    molinos: M,
     update(dt: number) {
       for (const r of rotors) r.rotation.x += w * dt;
       if (fall) fall.uniforms.t!.value += dt;

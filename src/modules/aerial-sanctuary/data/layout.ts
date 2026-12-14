@@ -16,9 +16,11 @@ import { CAMPUS_ROOMS } from "./campus";
 import { buildHollow, HOLLOW, type EntradaVuelo, type EscenaPisos, type HollowPlan, type RoomSize } from "./montana";
 import { MOLINOS_REINO, NUBE_PISO, NUBE_PISTA, NUBES_ESTRUCTURAS, RING_MOLINOS_M, centroEstructura, centroPista, sitioMolino, type NubeEstructuraId } from "./pisos-nube";
 import { ESCALA_MOLINO, MOLINO, POTENCIA_REINO_KW, buildMolinos } from "./molinos-arbol";
+import type { TowersLayout } from "@modules/sanctuary-one/data/layout";
+import { arbolesCasquetes, columnasCasquetes } from "./columnas-reino";
 import { HIDRAULICA, PELTON } from "./hidraulica-s3";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
-import { cubierta, esquinaMasLejos } from "./pisos-esfera";
+import { esquinaMasLejos } from "./pisos-esfera";
 import { BIOME_ISLAND, buildBiomeIsland, CORE_DEF, INNER_HALF } from "./bioma-island";
 import { DISTANCIA_MINIMA_M, LC39A, planLanzacohetes, solidosLanzacohetes, type LanzacohetesPlan } from "./lanzacohetes";
 import { DISTANCIA_STARSHIP_M, FRENADO_REINO, RECEPCION, planTorreStarship, solidosTorre, type TorreStarshipPlan } from "./recepcion-s6";
@@ -207,6 +209,8 @@ export interface S3Layout {
   readonly lanzacohetes?: LanzacohetesPlan;
   /** D140 (T107), the 3 only: the launch pad's Starship tower, the reception of what sanctuary 6 orders and sends (data/recepcion-s6.ts). */
   readonly recepcion?: TorreStarshipPlan;
+  /** D144 (T109), the 3 only: the trees under the two caps (data/columnas-reino.ts), from the sea, cut where the kingdom ends. */
+  readonly columnas?: TowersLayout;
 }
 
 /** A structure's cloud (D74, T67): its middle, its flat top and its round (`r`) or its rectangle (the runway's roll cloud), its depth. */
@@ -640,8 +644,7 @@ function buildCap(b: Builder, island: IslandId, c: { x: number; z: number }, hal
  * flame trench, the fixed service structure with the crew access arm (s3-launch.ts) and the deluge. `alNube` puts what
  * was built since a mark on its cloud (its bases on the cloud's top), `porAire` makes a place one flies to.
  */
-function buildLanzacohetes(b: Builder, alNube: (m: ReturnType<Builder["mark"]>) => void, porAire: (point: string, id: string, label: string, building: string) => void, pads: IslandPad[]): LanzacohetesPlan {
-  const N = NUBES_ESTRUCTURAS.plataforma;
+function buildLanzacohetes(b: Builder, porAire: (point: string, id: string, label: string, building: string) => void, pads: IslandPad[]): LanzacohetesPlan {
   const o = centroEstructura("plataforma");
   // What stands in the sky round it (the floors, their castles, the other structures): the rule's «lo más alto».
   const cosas = [
@@ -650,17 +653,16 @@ function buildLanzacohetes(b: Builder, alNube: (m: ReturnType<Builder["mark"]>) 
     // D139 (T106): the molinos' rotors in the kingdom, the tallest things round it.
     { label: "las hélices de los molinos-árbol", topY: ESCALA_MOLINO.hubReino + MOLINO.rotor.value.rotorM / 2 },
   ];
-  const P = planLanzacohetes(o, N.cima, cosas);
-  const m = b.mark();
-  // The columns: sanctuary 1's tree-buildings, carried onto the cloud (their roofs are under the deck: not walked).
+  const P = planLanzacohetes(o, cosas);
+  // The columns: sanctuary 1's tree-buildings from the sea (D144: cut where the kingdom ends; their roofs are under the deck: not walked).
   const e = P.en;
   for (const f of P.arbol.world.floors) if (!f.area.endsWith(":techo")) b.floor(f.area, f.y + e.y, { x0: f.x0 + e.x, x1: f.x1 + e.x, z0: f.z0 + e.z, z1: f.z1 + e.z }, f.id);
   for (const w of P.arbol.world.waters) b.water({ ...w, x0: w.x0 + e.x, x1: w.x1 + e.x, z0: w.z0 + e.z, z1: w.z1 + e.z, yBottom: w.yBottom + e.y, yTop: w.yTop + e.y });
   for (const q of P.arbol.world.solids) b.solid({ ...q, x0: q.x0 + e.x, x1: q.x1 + e.x, z0: q.z0 + e.z, z1: q.z1 + e.z, y0: q.y0 + e.y, y1: q.y1 + e.y });
   for (const a of P.arbol.areas) {
     const pt = b.point(`${a.id}:punto`, a.x + e.x, a.y + e.y, a.z + e.z);
-    const half = a.id.endsWith(":tronco") ? { x: 16, y: (P.roofY - e.y) / 2, z: 16 } : { x: 26, y: 2, z: 26 };
-    b.area({ id: a.id, island: "plataforma", label: `${a.label} · Lanzacohetes`, desc: `${a.desc} (una columna del lanzacohetes, D116)`, reality: "ficcion", centre: { x: a.x + e.x, y: a.id.endsWith(":tronco") ? (P.roofY + e.y) / 2 : a.y + e.y, z: a.z + e.z }, half, point: pt });
+    const half = a.id.endsWith(":tronco") ? { x: 16, y: (P.roofY - ESCALA_MOLINO.corteReino) / 2, z: 16 } : { x: 26, y: 2, z: 26 };
+    b.area({ id: a.id, island: "plataforma", label: `${a.label} · Lanzacohetes`, desc: `${a.desc} (una columna del lanzacohetes, D116; sube del mar, D144)`, reality: "ficcion", centre: { x: a.x + e.x, y: a.id.endsWith(":tronco") ? (P.roofY + ESCALA_MOLINO.corteReino) / 2 : a.y + e.y, z: a.z + e.z }, half, point: pt });
   }
   // The deck round the trench, the trench's floor, and what stands on the deck.
   const y = P.cubiertaY;
@@ -677,15 +679,10 @@ function buildLanzacohetes(b: Builder, alNube: (m: ReturnType<Builder["mark"]>) 
   const cRocket = b.point("plataforma:cohete", t.x + t.lado / 2 + 2, y, t.z + t.lado / 2 + 2);
   const cTrench = b.point("plataforma:trinchera:fondo", c.x, T.y0, (T.z0 + T.z1) / 2);
   b.link(cWalk, cRocket);
-  b.area({ id: "plataforma:cubierta", island: "plataforma", label: "Lanzacohetes · plataforma de lanzamiento", desc: `La plataforma de la Crew Dragon a escala real, como la 39A: el Falcon 9 (70 m) sobre su soporte encima de la trinchera de llamas (${T.z1 - T.z0 > 0 ? (T.z1 - T.z0).toFixed(0) : 0} × ${(T.x1 - T.x0).toFixed(1)} × ${LC39A.trinchera.value.hondo} m), la torre fija de ${LC39A.torreM.value} m con el brazo de acceso a ${LC39A.brazoM.value} m y el diluvio; sobre dos columnas de agua que son edificios-árbol, a ${Math.round(y - N.cima)} m sobre su nube por la regla de altura (${P.altura.why}) y a más de ${DISTANCIA_MINIMA_M} m de los pisos`, reality: "licencia", centre: { x: (deck.x0 + deck.x1) / 2, y: y + 2, z: (deck.z0 + deck.z1) / 2 }, half: { x: (deck.x1 - deck.x0) / 2, y: 2, z: (deck.z1 - deck.z0) / 2 }, point: cWalk, floorY: y });
+  b.area({ id: "plataforma:cubierta", island: "plataforma", label: "Lanzacohetes · plataforma de lanzamiento", desc: `La plataforma de la Crew Dragon a escala real, como la 39A: el Falcon 9 (70 m) sobre su soporte encima de la trinchera de llamas (${T.z1 - T.z0 > 0 ? (T.z1 - T.z0).toFixed(0) : 0} × ${(T.x1 - T.x0).toFixed(1)} × ${LC39A.trinchera.value.hondo} m), la torre fija de ${LC39A.torreM.value} m con el brazo de acceso a ${LC39A.brazoM.value} m y el diluvio; sobre dos columnas de agua que son edificios-árbol y suben del mar (D144), a la altura de la regla (${P.altura.why}) y a más de ${DISTANCIA_MINIMA_M} m de los pisos`, reality: "licencia", centre: { x: (deck.x0 + deck.x1) / 2, y: y + 2, z: (deck.z0 + deck.z1) / 2 }, half: { x: (deck.x1 - deck.x0) / 2, y: 2, z: (deck.z1 - deck.z0) / 2 }, point: cWalk, floorY: y });
   b.area({ id: "plataforma:trinchera", island: "plataforma", label: "Trinchera de llamas", desc: `La trinchera bajo el cohete (${LC39A.trinchera.value.largo} × ${LC39A.trinchera.value.ancho} × ${LC39A.trinchera.value.hondo} m, como la de la 39A) con su deflector en V bajo el soporte: lleva el chorro y el agua del diluvio lejos del cohete`, reality: "real", centre: { x: (T.x0 + T.x1) / 2, y: T.y0 + 2, z: (T.z0 + T.z1) / 2 }, half: { x: (T.x1 - T.x0) / 2, y: 2, z: (T.z1 - T.z0) / 2 }, point: cTrench, floorY: T.y0 });
   b.machine({ id: "plataforma-acceso", kind: "lanzamiento", island: "plataforma", area: "plataforma:cubierta", label: "Torre de acceso de la tripulación", what: "Con el traje puesto (puesto 13): la torre, el brazo de acceso y la sala blanca, la cuenta atrás, el ascenso y la cita en órbita", x: t.x + t.lado / 2 + 1, y, z: t.z + t.lado / 2 + 1 }, cRocket);
-  // Its bases on the cloud's top, which is walked round them (its «pie»); its own point there.
-  alNube(m);
-  const base = P.arbol.towers[0]!.base;
-  const pie = b.point("plataforma:pie:punto", (base.x0 + base.x1) / 2 + e.x, N.cima, base.z0 + e.z - 6);
-  b.area({ id: "plataforma:pie", island: "plataforma", label: "Lanzacohetes · el pie de sus columnas", desc: "La cima de su nube colosal, alrededor de las bases negras de las dos columnas de agua (se entra al tronco por su puerta)", reality: "ficcion", centre: { x: o.x, y: N.cima + 1, z: o.z }, half: { x: 60, y: 1, z: 100 }, point: pie, floorY: N.cima });
-  b.link(pie, cWalk);
+  // D144 (T109): no foot on a cloud any more: its bases are on the sea, 40 km down (the island's columns).
   porAire(cWalk, "plataforma:nube", "Lanzacohetes (la plataforma de lanzamiento)", "Lanzacohetes");
   // D139 (T106): its columns' floors, each flown to (Áreas «Ir»); the mission control on the first one's first floor.
   for (const a of P.arbol.areas) {
@@ -706,19 +703,17 @@ function buildLanzacohetes(b: Builder, alNube: (m: ReturnType<Builder["mark"]>) 
  * ships' workshop), on its colossal cloud; over their roofs the deck at the 39A's height, with the launch mount and the
  * stack for the 6, the 146 m tower with its chopsticks and the cargo Starship back from the 6 on its stand.
  */
-function buildTorreStarship(b: Builder, cubiertaY: number, alNube: (m: ReturnType<Builder["mark"]>) => void, porAire: (point: string, id: string, label: string, building: string) => void): TorreStarshipPlan {
-  const N = NUBES_ESTRUCTURAS.recepcion;
+function buildTorreStarship(b: Builder, cubiertaY: number, porAire: (point: string, id: string, label: string, building: string) => void): TorreStarshipPlan {
   const o = centroEstructura("recepcion");
-  const P = planTorreStarship(o, N.cima, cubiertaY);
-  const m = b.mark();
+  const P = planTorreStarship(o, cubiertaY);
   const e = P.en;
   for (const f of P.arbol.world.floors) if (!f.area.endsWith(":techo")) b.floor(f.area, f.y + e.y, { x0: f.x0 + e.x, x1: f.x1 + e.x, z0: f.z0 + e.z, z1: f.z1 + e.z }, f.id);
   for (const w of P.arbol.world.waters) b.water({ ...w, x0: w.x0 + e.x, x1: w.x1 + e.x, z0: w.z0 + e.z, z1: w.z1 + e.z, yBottom: w.yBottom + e.y, yTop: w.yTop + e.y });
   for (const q of P.arbol.world.solids) b.solid({ ...q, x0: q.x0 + e.x, x1: q.x1 + e.x, z0: q.z0 + e.z, z1: q.z1 + e.z, y0: q.y0 + e.y, y1: q.y1 + e.y });
   for (const a of P.arbol.areas) {
     const pt = b.point(`${a.id}:punto`, a.x + e.x, a.y + e.y, a.z + e.z);
-    const half = a.id.endsWith(":tronco") ? { x: 16, y: (P.roofY - e.y) / 2, z: 16 } : { x: 26, y: 2, z: 26 };
-    b.area({ id: a.id, island: "plataforma", label: `${a.label} · Torre de la Starship`, desc: `${a.desc} (una columna de la torre de la Starship del lanzacohetes, D140)`, reality: "ficcion", centre: { x: a.x + e.x, y: a.id.endsWith(":tronco") ? (P.roofY + e.y) / 2 : a.y + e.y, z: a.z + e.z }, half, point: pt });
+    const half = a.id.endsWith(":tronco") ? { x: 16, y: (P.roofY - ESCALA_MOLINO.corteReino) / 2, z: 16 } : { x: 26, y: 2, z: 26 };
+    b.area({ id: a.id, island: "plataforma", label: `${a.label} · Torre de la Starship`, desc: `${a.desc} (una columna de la torre de la Starship del lanzacohetes, D140; sube del mar, D144)`, reality: "ficcion", centre: { x: a.x + e.x, y: a.id.endsWith(":tronco") ? (P.roofY + ESCALA_MOLINO.corteReino) / 2 : a.y + e.y, z: a.z + e.z }, half, point: pt });
   }
   const y = P.cubiertaY;
   const D = P.cubierta;
@@ -737,11 +732,6 @@ function buildTorreStarship(b: Builder, cubiertaY: number, alNube: (m: ReturnTyp
   b.area({ id: "recepcion:cubierta", island: "plataforma", label: "Lanzacohetes · torre de la Starship (recepción del 6)", desc: `La segunda plataforma del lanzacohetes, como la de Starbase: la torre de ${RECEPCION.torreM.value} m con sus brazos, que apila y caza; en la mesa, el Super Heavy (${RECEPCION.superHeavyM.value} m) con la Starship de carga (${RECEPCION.naveM.value} m) para el 6, y a su lado la que ha vuelto. Aquí sale lo que no cabe en un Falcon (naves enteras, piezas grandes) y llega lo que baja: a 40 km cae a ~${Math.round(FRENADO_REINO.vTerminal)} m/s y solo un aterrizaje propulsado la para. Al lanzar, la regla pide ${(DISTANCIA_STARSHIP_M / 1000).toFixed(1).replace(".", ",")} km: el reino se vacía. Sobre dos columnas de agua con sus pisos (control, garaje, muestras y taller)`, reality: "licencia", centre: { x: (D.x0 + D.x1) / 2, y: y + 2, z: (D.z0 + D.z1) / 2 }, half: { x: (D.x1 - D.x0) / 2, y: 2, z: (D.z1 - D.z0) / 2 }, point: cWalk, floorY: y });
   b.machine({ id: "recepcion-captura", kind: "servicio", island: "plataforma", area: "recepcion:cubierta", label: "Brazos de captura de la torre", what: "Cazar la Starship que vuelve del 6", x: t.x + t.lado / 2 + 2.4, y, z: t.z + t.lado / 2 + 2.4, reto: "recepcion-captura" }, cTower);
   b.machine({ id: "recepcion-losetas", kind: "servicio", island: "plataforma", area: "recepcion:cubierta", label: "Escudo térmico de la Starship que ha vuelto", what: "Cambiar las losetas rotas en la entrada", x: P.nave.x + 11, y, z: P.nave.z, reto: "recepcion-losetas" }, cShip);
-  alNube(m);
-  const base = P.arbol.towers[0]!.base;
-  const pie = b.point("recepcion:pie:punto", (base.x0 + base.x1) / 2 + e.x, N.cima, base.z0 + e.z - 6);
-  b.area({ id: "recepcion:pie", island: "plataforma", label: "Torre de la Starship · el pie de sus columnas", desc: "La cima de su nube colosal, alrededor de las bases negras de las dos columnas de agua", reality: "ficcion", centre: { x: o.x, y: N.cima + 1, z: o.z }, half: { x: 60, y: 1, z: 100 }, point: pie, floorY: N.cima });
-  b.link(pie, cWalk);
   porAire(cWalk, "recepcion:nube", "Torre de la Starship (recepción del 6)", "Lanzacohetes");
   for (const a of P.arbol.areas) {
     if (!/:piso-\d+$/.test(a.id)) continue;
@@ -1139,8 +1129,8 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
     b.move(m, d.dx, d.dy, d.dz);
     const own = b.floors.slice(m.floors).filter((f) => Math.abs(f.y - N.cima) < 0.05);
     const r = esquinaMasLejos(own, c.x, c.z) + NUBE_PISO.margen;
-    const bub = { id, c: { x: c.x, y: N.cima, z: c.z }, r, puerta: { c: { x: c.x, y: N.cima, z: c.z }, r: 0, out: { x: 1, z: 0 } } };
-    cubierta(bub, N.cima, own).forEach((q, i) => b.floor(decks[0]!, N.cima, q, `${id}:nube:cubierta-${i}`));
+    // D144 (T109): no cloud's top round it any more (in the kingdom it was a ring of deck floating on nothing): the
+    // deck stands on its tree's column (data/columnas-reino.ts).
     estructuras.push({ id, island, label: N.label, x: c.x, y: N.cima, z: c.z, r, grosor: N.grosor, colosal: N.colosal, decks });
     return d;
   };
@@ -1290,11 +1280,18 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   const cs = CREW_PAD.size.value;
   const cy = CREW_PAD.deckM.value;
   const crewMark = b.mark();
+  // D144 (T109): the two caps on their trees' columns, from the sea (data/columnas-reino.ts).
+  const columnas = nubes ? arbolesCasquetes(columnasCasquetes(k)) : undefined;
+  if (columnas) {
+    for (const w of columnas.world.waters) b.water(w);
+    for (const q of columnas.world.solids) b.solid(q);
+  }
   let lanzacohetes: LanzacohetesPlan | undefined;
-  if (nubes) lanzacohetes = buildLanzacohetes(b, (m) => off.set("plataforma", aNube(m, "plataforma", "plataforma", centroEstructura("plataforma"), NUBES_ESTRUCTURAS.plataforma.cima, ["plataforma:pie"])), porAire, pads);
+  // D144 (T109): its columns (and the Starship tower's) come up from the sea: on no cloud.
+  if (nubes) lanzacohetes = buildLanzacohetes(b, porAire, pads);
   // D140 (T107): the launch pad's second pad, the Starship tower that launches to the 6 and catches what comes back.
   let recepcion: TorreStarshipPlan | undefined;
-  if (nubes && lanzacohetes) recepcion = buildTorreStarship(b, lanzacohetes.cubiertaY, (m) => aNube(m, "recepcion", "plataforma", centroEstructura("recepcion"), NUBES_ESTRUCTURAS.recepcion.cima, ["recepcion:pie"]), porAire);
+  if (nubes && lanzacohetes) recepcion = buildTorreStarship(b, lanzacohetes.cubiertaY, porAire);
   // T108 (D138): on the island (the 3's other zone), each molino's column with its jet's rotor (T90) and the waterfall's
   // tower and powerhouse (T92), in the Mapa at last: «Ir» flies to the base of each on the sea (the island's world has
   // their floors: src/s3-molinos.ts).
@@ -1507,6 +1504,7 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
     ...(nubes ? { nubes: { estructuras, sinLosa: estructuras.flatMap((e) => e.decks) } } : {}),
     ...(lanzacohetes ? { lanzacohetes } : {}),
     ...(recepcion ? { recepcion } : {}),
+    ...(columnas ? { columnas } : {}),
   };
 }
 

@@ -8,8 +8,10 @@
 
 - [x] **A1 · «Ir» a un personaje** (hecho en el 2 y el 3 para insectos, abejas y entrenadoras: `irAPersonaje`/`frameSiguiendo` en `src/aerial-sanctuary.ts`; aparece a 4 m, mirándolo, volando si no hay suelo, y lo sigue hasta que mueve el joystick; falta comprobarlo en vivo y hacerlo en el 1): con teletransporte elegido, aparece **frente al personaje** y lo sigue (no a su piso
   de cuando se pidió). Hoy, en el 3, «Ir» a la abeja y a los insectos deja en un piso sin ellos.
-- [ ] **A2 · Prueba de cada teletransporte**: para cada destino del Mapa de cada santuario, que se llega de pie sobre un
-  suelo (no en el aire ni atravesándolo). Hoy, «Ir» al piso de trajes del 3 deja cayendo.
+- [x] **A2 · Prueba de cada teletransporte**: para cada destino del Mapa de cada santuario, que se llega de pie sobre un
+  suelo (no en el aire ni atravesándolo). Hecho: `aerial-sanctuary/application/teletransporte.test.ts` (reino, isla, nave
+  del 2); los troncos del lanzacohetes llevan donde entran al reino; un sitio sin suelo deja volando, nunca cayendo.
+  Falta: el 1 y comprobar en vivo el piso de trajes.
 - [ ] **A3 · Menos destinos**: el Mapa solo lleva a áreas con actividades/misiones (los pisos). Excepción mientras no tengan
   misiones: fondo marino, isla del 3 y planta nuclear (para probar). Luego el teletransporte se gana con puntos de misiones.
 - [ ] **A4 · «Ir» tras compuerta llega al sitio**: en la planta (y revisar el fondo) todos los destinos dejan en la entrada y

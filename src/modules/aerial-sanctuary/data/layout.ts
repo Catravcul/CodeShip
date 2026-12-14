@@ -663,7 +663,8 @@ function buildLanzacohetes(b: Builder, porAire: (point: string, id: string, labe
   for (const w of P.arbol.world.waters) b.water({ ...w, x0: w.x0 + e.x, x1: w.x1 + e.x, z0: w.z0 + e.z, z1: w.z1 + e.z, yBottom: w.yBottom + e.y, yTop: w.yTop + e.y });
   for (const q of P.arbol.world.solids) b.solid({ ...q, x0: q.x0 + e.x, x1: q.x1 + e.x, z0: q.z0 + e.z, z1: q.z1 + e.z, y0: q.y0 + e.y, y1: q.y1 + e.y });
   for (const a of P.arbol.areas) {
-    const pt = b.point(`${a.id}:punto`, a.x + e.x, a.y + e.y, a.z + e.z);
+    // A2: a trunk's place is where it comes into the kingdom (swimming in it, over the cut), not its foot on the sea 40 km down.
+    const pt = b.point(`${a.id}:punto`, a.x + e.x, a.id.endsWith(":tronco") ? ESCALA_MOLINO.corteReino + 5 : a.y + e.y, a.z + e.z);
     const half = a.id.endsWith(":tronco") ? { x: 16, y: (P.roofY - ESCALA_MOLINO.corteReino) / 2, z: 16 } : { x: 26, y: 2, z: 26 };
     b.area({ id: a.id, island: "plataforma", label: `${a.label} · Lanzacohetes`, desc: `${a.desc} (una columna del lanzacohetes, D116; sube del mar, D144)`, reality: "ficcion", centre: { x: a.x + e.x, y: a.id.endsWith(":tronco") ? (P.roofY + ESCALA_MOLINO.corteReino) / 2 : a.y + e.y, z: a.z + e.z }, half, point: pt });
   }
@@ -714,7 +715,8 @@ function buildTorreStarship(b: Builder, cubiertaY: number, porAire: (point: stri
   for (const w of P.arbol.world.waters) b.water({ ...w, x0: w.x0 + e.x, x1: w.x1 + e.x, z0: w.z0 + e.z, z1: w.z1 + e.z, yBottom: w.yBottom + e.y, yTop: w.yTop + e.y });
   for (const q of P.arbol.world.solids) b.solid({ ...q, x0: q.x0 + e.x, x1: q.x1 + e.x, z0: q.z0 + e.z, z1: q.z1 + e.z, y0: q.y0 + e.y, y1: q.y1 + e.y });
   for (const a of P.arbol.areas) {
-    const pt = b.point(`${a.id}:punto`, a.x + e.x, a.y + e.y, a.z + e.z);
+    // A2: a trunk's place is where it comes into the kingdom (swimming in it, over the cut), not its foot on the sea 40 km down.
+    const pt = b.point(`${a.id}:punto`, a.x + e.x, a.id.endsWith(":tronco") ? ESCALA_MOLINO.corteReino + 5 : a.y + e.y, a.z + e.z);
     const half = a.id.endsWith(":tronco") ? { x: 16, y: (P.roofY - ESCALA_MOLINO.corteReino) / 2, z: 16 } : { x: 26, y: 2, z: 26 };
     b.area({ id: a.id, island: "plataforma", label: `${a.label} · Torre de la Starship`, desc: `${a.desc} (una columna de la torre de la Starship del lanzacohetes, D140; sube del mar, D144)`, reality: "ficcion", centre: { x: a.x + e.x, y: a.id.endsWith(":tronco") ? (P.roofY + ESCALA_MOLINO.corteReino) / 2 : a.y + e.y, z: a.z + e.z }, half, point: pt });
   }

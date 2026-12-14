@@ -1207,9 +1207,17 @@ function stop(why?: string): void {
 /** Put her at a point of the way graph at once (the teleport the player chose, or a landing). */
 function placeAtPoint(id: string): boolean {
   const p = byPoint.get(id);
-  const b = p && placeAt(worldAt(p.x, p.z, p.y), p.x, p.y, p.z);
-  if (!b) return false;
-  body = b;
+  if (!p) return false;
+  const b = placeAt(worldAt(p.x, p.z, p.y), p.x, p.y, p.z);
+  if (b) {
+    body = b;
+    return true;
+  }
+  // A2 (Berón 2026-12-14: «he aparecido en el aire cayendo»): a place with nothing under it (one flown to) leaves her
+  // flying there, never falling.
+  body = { ...body, x: p.x, y: p.y, z: p.z, motion: "gravedad" };
+  grimorio.activarEstados([VOLAR.id], true);
+  vuelo.takeOff(body, yaw);
   return true;
 }
 

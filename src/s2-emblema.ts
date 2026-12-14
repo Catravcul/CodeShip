@@ -2,11 +2,10 @@ import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { lugaresS2 } from "@modules/aerial-sanctuary/data/emblema-s2";
 import { compuerta, dondeCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
-import { obstaculosVuelo } from "@modules/aerial-sanctuary/data/montana";
 import { ESFERA } from "@modules/aerial-sanctuary/data/esfera";
-import { caminoDeVuelo, largo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
+import { largo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { CICLO_LIMULO, avanzaLimulo, limuloEn, repasoLimulo, type EtapaLimulo } from "@modules/aerial-sanctuary/domain/limulo";
-import { enRonda, tramoKraken, VEL_KRAKEN, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
+import { NAVE_KRAKEN, giroKraken, salidaCangrejo, tramoKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
@@ -23,8 +22,11 @@ type P3 = { x: number; y: number; z: number };
  * its veil (domain/limulo.ts: the egg among its clutch, the embryo in its capsule, the trilobite larva and its molts),
  * at the emblems' common scale; when the next molt would not fit it swims out, round the floors, to the top hatch (to
  * the trench's floor: src/fondo-hadal.ts draws the adult). Its cinematic (as the pig's, D104): the review of its phases,
- * then its way out; it plays when she first enters the black hole and when one swims out. The kraken (domain/kraken.ts)
- * guards the cradle, patrols the ship and lies in ambush by night. Its human form lives with the maestros (s3-biome.ts).
+ * then its way out; it plays when she first enters the black hole and when one swims out. The kraken (domain/kraken.ts,
+ * T103: the legend's, as long as the anaconda) lies with its back against the roof under the top hatch and its ten arms
+ * laid down the upper wall (each piece aimed at its joint from krakenEnNave); it watches while a crab grows, lets it by
+ * when it swims out (the crab's way: between two arms and over its back), turns slowly round the hatch by day and lies
+ * still by night. Its human form lives with the maestros (s3-biome.ts).
  */
 export class S2Emblema {
   readonly root = new THREE.Group();
@@ -39,11 +41,11 @@ export class S2Emblema {
   private readonly luz: THREE.PointLight;
   private readonly kraken: FiguraMorfologica;
   private readonly krakenG = new THREE.Group();
-  private readonly krakenPos = new THREE.Vector3();
-  private krakenYaw = 0;
+  private krakenYaw: number;
   private krakenQue: TareaKraken = "guarda";
-  private readonly salida: readonly P3[];
-  private readonly salidaLargo: number;
+  private salida: readonly P3[] = [];
+  private salidaLargo = 0;
+  private readonly salidaFin: P3;
   private readonly tag: HTMLElement;
   private visto = false;
   private repasoT = -1;
@@ -53,7 +55,7 @@ export class S2Emblema {
   /** The last frame's state (the live checks). */
   last: { etapa?: string; largo: number; sale?: number; kraken: TareaKraken; krakenAt: P3; crabAt: P3 } = { largo: 0, kraken: "guarda", krakenAt: { x: 0, y: 0, z: 0 }, crabAt: { x: 0, y: 0, z: 0 } };
 
-  constructor(parent: THREE.Object3D, ui: HTMLElement, L: S3Layout) {
+  constructor(parent: THREE.Object3D, ui: HTMLElement, _L: S3Layout) {
     this.root.name = "emblema-s2";
     const C = this.S.cuna.c;
     const lim = morfologia("limulus")!;
@@ -82,20 +84,23 @@ export class S2Emblema {
     this.luz = new THREE.PointLight(0xbfe4ff, 3, 260, 1.2);
     this.luz.position.set(C.x, C.y + 40, C.z - 30);
     this.root.add(this.luz);
-    // Its way out: round the floors' bubbles to the top hatch (data/compuertas.ts), 40 m in from it.
+    // Its way out (T103): past the kraken, between two arms and over its back, to the top hatch (data/compuertas.ts),
+    // 40 m in from it; worked out when it starts (the kraken stays still while it goes: domain/kraken.ts).
     const c = compuerta("compuerta-arriba");
     const fin = c ? dondeCompuerta({ ...ESFERA.centre, r: ESFERA.r }, c, 40) : { x: C.x, y: ESFERA.centre.y + ESFERA.r - 40, z: C.z };
-    this.salida = caminoDeVuelo({ x: C.x, y: C.y, z: C.z }, { x: fin.x, y: fin.y, z: fin.z }, obstaculosVuelo(L).filter((b) => b.id !== "agujero-negro"), L.hollow.recinto);
-    this.salidaLargo = largo(this.salida);
-    // The kraken: the colossal squid's body (the library's cephalopod swims level: its mantle behind, its arms ahead).
+    this.salidaFin = { x: fin.x, y: fin.y, z: fin.z };
+    // The kraken (T103): its body from the morphology library at the legend's size, its arms laid along the wall.
+    this.krakenYaw = this.S.yawKraken;
     this.kraken = new FiguraMorfologica(morfologia("kraken")!);
-    this.kraken.root.scale.setScalar(this.S.kraken.manto);
+    this.kraken.root.scale.setScalar(this.S.escalaKraken);
+    this.kraken.root.position.set(0, NAVE_KRAKEN.lomoY, 0);
+    // Its head (+z) to azimuth yawKraken (from +x towards +z): rotation.y = π/2 − yaw.
+    this.kraken.root.rotation.y = Math.PI / 2 - this.S.yawKraken;
     this.krakenG.add(this.kraken.root);
     this.krakenG.name = "kraken";
+    this.tiendeBrazos();
+    this.krakenG.position.set(this.S.esfera.x, this.S.esfera.y, this.S.esfera.z);
     this.root.add(this.krakenG);
-    const p0 = enRonda(this.S.rondaCuna, 0);
-    this.krakenPos.set(p0.x, p0.y, p0.z);
-    this.krakenYaw = p0.yaw;
     parent.add(this.root);
     this.tag = document.createElement("div");
     this.tag.className = "s3-pupa-etapa hud-aviso hidden";
@@ -162,21 +167,22 @@ export class S2Emblema {
       return { etapa: r.etapa, largo: r.etapa.real * ESCALA_EMBLEMA, sale: undefined as number | undefined, label: r.etapa.label, vacia: false, u: (this.repasoT % 2.5) / 2.5 };
     })() : limuloEn(this.k, S.cuna.r);
     this.pinta(ahora.etapa, ahora.largo, ahora.sale, ahora.u);
-    // The kraken: guards the cradle while a crab grows in it, patrols by day, waits by night.
+    // The kraken: watches while a crab grows in the cradle, lets it by as it swims out, turns round the hatch by day
+    // (all of it, round the sphere's axis: what it reaches stays the same), still by night.
     const cuna = !ahora.vacia && ahora.sale === undefined;
-    const tr = tramoKraken(hour, cuna);
+    const tr = tramoKraken(hour, cuna, ahora.sale !== undefined);
     this.krakenQue = tr.que;
-    this.mueveKraken(dt, tr.que);
-    const tt = this.t;
-    this.kraken.aplicar(pose(this.kraken.m, tr.que === "acecha" ? "calma" : "nadar", tt, 0.5));
-    this.krakenG.position.copy(this.krakenPos);
-    this.krakenG.rotation.y = this.krakenYaw;
-    this.last = { ...(ahora.etapa ? { etapa: ahora.etapa.id } : {}), largo: ahora.largo, ...(ahora.sale !== undefined ? { sale: ahora.sale } : {}), kraken: tr.que, krakenAt: { x: this.krakenPos.x, y: this.krakenPos.y, z: this.krakenPos.z }, crabAt: { x: this.crab.root.position.x, y: this.crab.root.position.y, z: this.crab.root.position.z } };
+    if (tr.que === "ronda") this.krakenYaw += giroKraken(dt, S.esfera);
+    // Rotating by −Δ about +y adds Δ to an azimuth measured from +x towards +z.
+    this.krakenG.rotation.y = -(this.krakenYaw - S.yawKraken);
+    const lomo = { x: S.esfera.x, y: S.esfera.y + NAVE_KRAKEN.lomoY, z: S.esfera.z };
+    this.last = { ...(ahora.etapa ? { etapa: ahora.etapa.id } : {}), largo: ahora.largo, ...(ahora.sale !== undefined ? { sale: ahora.sale } : {}), kraken: tr.que, krakenAt: lomo, crabAt: { x: this.crab.root.position.x, y: this.crab.root.position.y, z: this.crab.root.position.z } };
     // The label: by the cradle, its phase; by the kraken, what it does.
     const cam = camera.position;
     const cerca = Math.hypot(cam.x - C.x, cam.y - C.y, cam.z - C.z) < AGUJERO + 120;
-    const kd = cam.distanceTo(this.krakenPos);
-    const text = cerca ? `El emblema, el cangrejo herradura · ${ahora.label}` : kd < S.kraken.total * 1.2 ? `El kraken, protector del santuario · ${tr.label}` : "";
+    // In the upper half, under it or among its arms.
+    const arriba = cam.y - S.esfera.y > 150 && Math.hypot(cam.x - S.esfera.x, cam.y - S.esfera.y, cam.z - S.esfera.z) < S.esfera.r;
+    const text = cerca ? `El emblema, el cangrejo herradura · ${ahora.label}` : arriba ? `El kraken, protector del santuario · ${tr.label}` : "";
     if (this.tag.textContent !== text) this.tag.textContent = text;
     this.tag.classList.toggle("hidden", !text);
   }
@@ -209,6 +215,11 @@ export class S2Emblema {
     this.crab.root.scale.setScalar(L);
     let p: P3 = { x: C.x, y: C.y - L * 0.1, z: C.z };
     let yaw = this.t * 0.05;
+    if (sale === undefined) this.salida = [];
+    else if (!this.salida.length) {
+      this.salida = salidaCangrejo(this.S.esfera, this.krakenYaw, { x: C.x, y: C.y, z: C.z }, this.salidaFin);
+      this.salidaLargo = largo(this.salida);
+    }
     if (sale !== undefined && this.salidaLargo > 0) {
       const q = this.enSalida(sale);
       p = q.p;
@@ -238,26 +249,32 @@ export class S2Emblema {
     return { p: w[w.length - 1]!, yaw: 0 };
   }
 
-  private mueveKraken(dt: number, que: TareaKraken): void {
-    const S = this.S;
-    // On a ring it goes on from where it is round the ring's axis (never across it, nor into the cradle); by night, to its place.
-    const R = que === "guarda" ? S.rondaCuna : S.rondaNave;
-    const a = Math.atan2(this.krakenPos.z - R.c.z, this.krakenPos.x - R.c.x);
-    const meta = que === "acecha" ? S.acecho : enRonda(R, dt, a);
-    const dx = meta.x - this.krakenPos.x;
-    const dy = meta.y - this.krakenPos.y;
-    const dz = meta.z - this.krakenPos.z;
-    const d = Math.hypot(dx, dy, dz);
-    const paso = 4 * VEL_KRAKEN * dt;
-    let yaw = meta.yaw;
-    if (d > Math.max(paso, 1)) {
-      this.krakenPos.x += (dx / d) * paso;
-      this.krakenPos.y += (dy / d) * paso;
-      this.krakenPos.z += (dz / d) * paso;
-      if (d > 30) yaw = Math.atan2(dx, dz);
-    } else this.krakenPos.set(meta.x, meta.y, meta.z);
-    const dyaw = Math.atan2(Math.sin(yaw - this.krakenYaw), Math.cos(yaw - this.krakenYaw));
-    this.krakenYaw += dyaw * Math.min(1, dt * 0.8);
+  /**
+   * Lays its arms along the wall (T103): each piece's node turned so its block (hanging along its −y) points from where its
+   * joint is to the next joint of domain/kraken.ts krakenEnNave (at its first heading; the group then turns as a whole).
+   */
+  private tiendeBrazos(): void {
+    const K = this.S.kraken;
+    const E = this.S.esfera;
+    const abajo = new THREE.Vector3(0, -1, 0);
+    const j = new THREE.Vector3();
+    const d = new THREE.Vector3();
+    const q = new THREE.Quaternion();
+    const qp = new THREE.Quaternion();
+    this.krakenG.updateMatrixWorld(true);
+    K.brazos.forEach((b, k) => {
+      for (let i = 0; i + 1 < b.length; i++) {
+        const n = this.kraken.nodo(`brazo-${k}-${i}`);
+        if (!n?.parent) continue;
+        n.getWorldPosition(j);
+        const t = b[i + 1]!;
+        d.set(t.x - E.x - j.x, t.y - E.y - j.y, t.z - E.z - j.z).normalize();
+        q.setFromUnitVectors(abajo, d);
+        n.parent.getWorldQuaternion(qp);
+        n.quaternion.copy(qp.invert().multiply(q));
+        n.updateMatrixWorld(true);
+      }
+    });
   }
 
   /** The kraken's task now (the live checks). */

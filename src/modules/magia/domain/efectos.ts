@@ -48,7 +48,14 @@ export type EfectoMundo =
    * trepa a la vez con todas (hasta `trepaM` m en vez de 2,6, `trepaX` veces más deprisa) y, en el duelo, bloquean
    * solos mientras ella juega (EfectoDuelo «manos»).
    */
-  | { readonly tipo: "manos"; readonly brazos: number; readonly trepaM: number; readonly trepaX: number; readonly segundos: number };
+  | { readonly tipo: "manos"; readonly brazos: number; readonly trepaM: number; readonly trepaX: number; readonly segundos: number }
+  /**
+   * T105 (D137): de estado, respira el agua y aguanta la presión y el frío del fondo (domain/abismo.ts, los peligros
+   * reales que contrarresta).
+   */
+  | { readonly tipo: "abismo" }
+  /** T105 (D137): de estado, una luz alrededor de ella que alumbra hasta `radioM` (la oscuridad del fondo). */
+  | { readonly tipo: "luz"; readonly radioM: number };
 
 /**
  * Lo que hace un hechizo en el duelo amistoso (duelo-amistoso/domain/duelo.ts `hechizo`): se lanza en cualquier

@@ -90,6 +90,11 @@ export interface MachineDef {
   readonly seat?: { readonly x: number; readonly y: number; readonly z: number; readonly yaw: number; readonly up?: { readonly x: number; readonly y: number; readonly z: number } };
   /** Its up, when it is not the world's: on a wall (the residence on the wall, data/residencia-pared.ts) it is reached in 3D. */
   readonly up?: { readonly x: number; readonly y: number; readonly z: number };
+  /**
+   * T105 (D137): reached in 3D from this far (m), swimming or flying to it: a gate in the ship's water (data/planta-s2.ts
+   * `ALCANCE_COMPUERTA_M`), easy to find from anywhere in front of it.
+   */
+  readonly reachM?: number;
 }
 
 export interface LiftDef {

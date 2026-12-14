@@ -234,6 +234,79 @@ Antes (el rombo, T35–T42):
 
 Antes (T35): ![La mitad de abajo a través del agua: Sagitario A* en la punta](../screenshots/s3t35-sagitario-abajo.png)
 
+## El Sol a su escala, la nave ×3 y los pisos en todos los cuerpos (D146, D147; T110, 2026-12-14)
+
+> «En sanctuary2 el sol se ve muy pequeño en comparación con los planetas, ¿cuánto habría que hacerlo crecer? ¿Unas 3
+> veces? También puedes crecer la nave para que quepa… ¿con duplicar el tamaño de la nave tendrías suficiente…?»; «los
+> pisos deberían distribuirse entre los planetas y sol… muchos acumulados en pocos planetas y muchos planetas quedaban
+> vacíos»; «la compuerta es tan pequeña que no sé cómo iba a salir al fondo marino» (Berón, 2026-12-14). Manda sobre «La
+> esfera limpia» (abajo) en tamaños, órbitas y reparto de pisos.
+
+![D146 (T110): la vista general desde el sur: el Sol, 3 veces Júpiter, con sus pisos dentro, y los planetas en sus órbitas anidadas](../screenshots/s2t110-vista-general.png)
+![D146, D147 (T110): desde arriba: en el Sol, la planta, el piso especial y Producción 3; cada planeta con sus dos o tres pisos](../screenshots/s2t110-desde-arriba.png)
+
+**La respuesta: ¿cuánto habría que hacer crecer el Sol y la nave?** (cálculo en `data/tallas-nave.ts`, prueba en
+`centro-galactico.test.ts`)
+
+| | Real (NASA) | Antes (T98) | Ahora (T110) |
+| --- | --- | --- | --- |
+| Sol / Tierra (diámetro) | 109,2 | 1,0 | 10,4 |
+| Sol / Júpiter | 9,74 | 0,42 (el Sol, menor) | **3,12** (√9,74) |
+| Radio del Sol | — | 62 m | **627 m (×10)** |
+| Júpiter, Saturno (con anillos) | — | 147, 197 m | 201, 267 m |
+| Mercurio, Venus, Tierra, Marte | — | 28, 44, 45, 33 m | 58, 58, 60, 58 m |
+| Radio de la nave | — | 1 025 m | **3 075 m (×3; mínimo ×2,75)** |
+
+- **Con proporciones reales no cabe**: con Júpiter de 147 m, el Sol real mediría 1 430 m de radio, más que toda la nave
+  de entonces (1 025 m). **×3 no basta**: 186 m, lo que Saturno con anillos (197 m): el Sol seguiría sin verse mayor.
+- **La licencia que ya tenían los planetas**, para todos (nuestro): el radio de cada burbuja es 60 m × √(su diámetro real
+  / el de la Tierra) (la raíz cuadrada de los murales desde T36), **el Sol también**: 627 m, 3,1 veces Júpiter (la raíz de
+  la proporción real, 9,7). Ninguno baja de **58 m**, lo que necesitan dos pisos uno sobre otro (D147): Mercurio, Venus
+  y Marte quedan en el mínimo. Ficción marcada; el orden, real.
+- **Órbitas anidadas sin tocarse** (`orbitasAnidadas`, `domain/tallas-sistema-solar.ts`): cada planeta en su vuelta, la
+  de su vecino a 52 m de agua como mínimo (el mismo hueco entre todas: reparte el sitio que deja la nave); ningún hilo
+  cruza ya la burbuja de otro (lo que quedaba de T98). Neptuno llega a 2 924 m, 150 m antes de la pared.
+- **La nave, ×3**: el Sol y las órbitas anidadas necesitan 2 819 m de radio (×2,75); se redondea a ×3, 3 075 m (6,15 km
+  de lado a lado). **Un solo parámetro**: `ESCALA_NAVE.factor` en `data/tallas-nave.ts` (de él salen `INNER_HALF` y
+  `NAVE.r`); las órbitas reparten el sitio que haya; si se baja por debajo del mínimo, `centro-galactico.test.ts` falla
+  diciendo el mínimo (`factorMinimoNave`). La ley (`LEY_TALLAS.k`, 0,5) es el otro mando: con k = 1 (real) no cabría.
+- **Lo que sigue encajando**: el agujero negro a 193 m del polo de abajo (`AGUJERO_NEGRO_POLO`, relativo al radio); el
+  kraken bajo el techo, a la misma distancia del polo de arriba y con su largo de siempre (`alturasKraken`,
+  `domain/kraken.ts`); la compuerta de la planta en el ecuador al este (a 150 m de la vuelta de Neptuno); el anillo de la
+  orilla (`RING.n` crece con el radio); la niebla del agua (`walk-look.ts` `UNDER.nave`), la del hueco y el plano lejano
+  de la cámara, ×3; los sitios de los planetas girados 20° (`SITIO`) para que ninguno quede entre las compuertas del sur
+  y el Sol. El cartel de la compuerta de arriba, ×3.
+- **Los pisos en todos los cuerpos** (D147; `cuotasDePisos`, `PISOS_POR_CUERPO` en `data/pisos-esfera.ts`): por tamaño,
+  el mayor primero, lo más parejo posible (ninguno vacío si hay pisos de sobra, nunca más de 1 de diferencia); 21 en 9:
+
+| Cuerpo | Radio | Pisos (de abajo arriba, uno sobre otro a 24 m, centrados) |
+| --- | --- | --- |
+| Sol | 627 m | la planta de autosustento, el piso especial (el Cuartel), Producción 3 |
+| Saturno | 267 m | la cima de Ciencias, Ciencias 1 y 2 |
+| Júpiter | 201 m | Servicios 1–3 (los grandes) |
+| Urano · Neptuno | 120 · 118 m | Entrenamiento 1–2 · 3–4 |
+| Tierra · Marte | 60 · 58 m | Campos 1–2 · 3–4 |
+| Venus · Mercurio | 58 · 58 m | Producción 1–2 · Servicios 4–5 |
+
+  Prueba: `pisos-esfera.test.ts` (la regla sobre los datos: si se añade un piso, el reparto lo coloca), `montana.test.ts`
+  (cada uno dentro de su esfera, a escala 1 y 1,5), `tallas-sistema-solar.test.ts`. El vuelo entre pisos no cambia: derecho
+  a través de las burbujas (`vuelo-esferas.ts`, `ruta-volando.ts`); el Mapa toma las áreas donde están. Visto en vivo
+  (iPhone 13): «Ir» de Servicios 4 (Mercurio) a Entrenamiento 3 (Neptuno) vuela ~2,3 km en línea por la eclíptica.
+- **La compuerta de arriba, a la medida de lo que sale** (`PASO_ARRIBA`, `pasoArriba`, `radioPozoArriba` en
+  `data/fondo-marino.ts`): Doménica, el Limiting Factor (4,6 × 1,9 × 3,7 m) y, si sale (`PASO_ARRIBA.cangrejoSale`, por
+  defecto sí: **T111 decide** si el cangrejo herradura se queda en la nave al nacer), el cangrejo al salir del agujero
+  negro: su última fase que cabe en la cuna (143 m de largo a ×776), de cabeza por el pozo: su sección (ancho 0,45 y alto
+  0,15 de su largo, supuesto) da 68 m de diagonal; con 5 m de agua alrededor, **el pozo pasa de 9 a 39 m de radio** (78 m
+  de luz) y **la cámara de la esclusa, de 19 a 153 m** (el cangrejo entero entre las dos compuertas, que nunca se abren a
+  la vez). Sin el cangrejo, vuelve a 9 m y 19 m. Las hojas de acero, con su marco (un aro de acero en la roca) y sus rieles
+  hacia sus nichos, tan gruesas como las compuertas rodantes de las esclusas nuevas de Panamá para su luz (57,6 × 10 m:
+  13,5 m aquí; `ESCLUSA_S2.hojaGrosor`). La roca desnuda alrededor, 60 m más allá del pozo; y la roca sobre la esfera, de 60 m (Forsmark) a 175 m, para que la esclusa quepa en ella con 12 m encima (`rocaEncimaM`; sin el cangrejo, 60 m). Ficción marcada (la luz y esa roca);
+  el tipo de compuerta, real.
+
+**Lo que queda.** Los vuelos son ×3 de largos (Mercurio–Neptuno, ~2,3 km; con la marcha ×9 se acortan); el cartel de la
+compuerta de la planta no creció (T113 la toca); el camino del cangrejo cruza el Sol (es una burbuja: T111 decide su
+salida).
+
 ## La esfera limpia (D126; T98, 2026-12-13)
 
 > «Fuera las estatuas y sus terrazas (se quedan las esferas); los planetas, más pequeños, para que todos entren en su

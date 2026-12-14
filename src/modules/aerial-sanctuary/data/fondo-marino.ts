@@ -5,6 +5,8 @@ import type { RackKind } from "@modules/life-support/domain/eclss";
 import { balanceS2, type TasasS2 } from "../domain/autosustento-s2";
 import { INNER_HALF } from "./bioma-island";
 import { PLANTA_EN_EL_SOL, type EsferaPisoDef } from "./pisos-esfera";
+import { CRIANZA_LIMULO, NACIDAS_LIMULO, adultoLimulo } from "../domain/limulo";
+import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 
 /**
  * SANCTUARY 2 UNDER THE SEA FLOOR (D65, T65; Berón 2026-12-11: «la nave que ha pasado a sanctuary2 en teoría está bajo el
@@ -47,6 +49,43 @@ export const FUENTES_S2 = {
 } as const;
 
 /**
+ * WHAT MUST PASS THROUGH THE UPPER GATE (D146, T110; Berón 2026-12-14: «la compuerta es tan pequeña que no sé cómo iba a
+ * salir al fondo marino»): Doménica swimming, the DSV Limiting Factor (4,6 × 1,9 × 3,7 m: Triton Submarines) and, if it
+ * goes out (`cangrejoSale`: T111 decides whether the horseshoe crab, born, stays in the ship), the crab as it leaves the
+ * black hole: its last phase that fits the cradle (domain/limulo.ts `etapasEnCuna`, ×776), head first up the shaft, so
+ * its cross-section (its carapace's width and its height: `anchoParte`, `altoParte` of its length, supuesto from the
+ * adult's 60 cm with the telson, ~27 cm across and ~9 cm high: FWS, Shuster 1982) and its whole length in the chamber.
+ * `margen` m of water round it. The lock is then sized for the biggest (`pasoArriba`).
+ */
+export const PASO_ARRIBA = {
+  cangrejoSale: true,
+  submarino: { largo: 4.6, ancho: 1.9, alto: 3.7, source: "Triton Submarines, Triton 36000/2 (DSV Limiting Factor): 4,6 × 1,9 × 3,7 m" },
+  persona: 1.8,
+  anchoParte: 0.45,
+  altoParte: 0.15,
+  margen: 5,
+  /** The least shaft radius (T80's, for the submarine upright with room), m. */
+  radioMin: 9,
+  source: "nuestro (D146, T110); el cangrejo: FWS (60 cm con el telson) y Shuster 1982 (proporciones del caparazón), supuesto",
+  label: "ficcion",
+} as const;
+
+/** The biggest thing through the upper gate: its cross-section's diagonal and its length, m (D146). */
+export function pasoArriba(cangrejoSale: boolean = PASO_ARRIBA.cangrejoSale): { readonly quien: string; readonly diagonal: number; readonly largo: number } {
+  const P = PASO_ARRIBA;
+  const sub = { quien: "el submarino Limiting Factor", diagonal: Math.hypot(P.submarino.ancho, P.submarino.alto), largo: P.submarino.largo };
+  if (!cangrejoSale) return sub;
+  // T111 (D145): it leaves the black hole as a larva; it goes out by this gate to the deep from its nursery in the ship
+  // («nave»: grown, at most the adult) or straight after hatching («fondo»).
+  const L = CRIANZA_LIMULO.donde === "nave" ? adultoLimulo() : NACIDAS_LIMULO[0]!.real * ESCALA_EMBLEMA;
+  const crab = { quien: "el cangrejo herradura al irse a lo hondo", diagonal: Math.hypot(P.anchoParte * L, P.altoParte * L), largo: L };
+  return crab.diagonal > sub.diagonal ? crab : sub;
+}
+
+/** The upper lock's chamber, between its two gates: what passes, whole, with its margin at each end (at least T80's 19 m), m. */
+export const largoEsclusaArriba = (cangrejoSale: boolean = PASO_ARRIBA.cangrejoSale): number => Math.max(19, pasoArriba(cangrejoSale).largo + 2 * PASO_ARRIBA.margen);
+
+/**
  * Where the ship is (D65; D123, T96): the sea over it, the rock between the sea floor and its top, m. D123 (Berón
  * 2026-12-12: «el fondo más profundo… que encaje en el territorio frío»): under the deepest floor of the Southern Ocean,
  * the FACTORIAN DEEP of the South Sandwich Trench (7 434 m), instead of Cold Sanctuary's 500 m of the Ross Sea. The plan
@@ -59,12 +98,13 @@ export const FONDO_MARINO = {
   /** Where the sea floor was before D123 (T65–T80): Cold Sanctuary's Santuario Marino, m. */
   marCsM: { value: 500, reality: "real" as Reality, source: `${FUENTES_S2.marCs}; ${FUENTES_S2.rossSea}` },
   /** Rock left over the sphere's top: like Forsmark's SFR under the Baltic and CS's caverns (§4), m. */
-  rocaEncimaM: { value: 60, reality: "real" as Reality, source: FUENTES_S2.forsmark },
+  // D146 (T110): more if the upper lock is longer (the crab's: 158 m; its chamber and 12 m of rock over its outer gate).
+  rocaEncimaM: { value: Math.max(60, 5 + largoEsclusaArriba() + 12), reality: (largoEsclusaArriba() + 17 > 60 ? "ficcion" : "real") as Reality, source: `${FUENTES_S2.forsmark}; D146 (T110, nuestro): la roca crece con la esclusa de arriba cuando por ella sale el cangrejo herradura` },
   /** The trench's water at the floor: just under 0 °C, the only hadal zone under zero (D123; before, the Ross Sea's −1,8 °C). */
   aguaFondoC: -0.05,
   /**
    * The excavation: a sphere of rock of NAVE.r dug out from the sea floor down. FICCIÓN: the biggest cavern dug for
-   * people is 61 m across (Gjøvik); this one is 2 km.
+   * people is 61 m across (Gjøvik); this one is 6 km (D146: ×3).
    */
   excavacion: { reality: "ficcion" as Reality, source: `nuestro (D65); comparar: ${FUENTES_S2.gjovik}` },
   /**
@@ -96,15 +136,21 @@ export function presionBar(m: number): number {
  * inner gate, at the shaft's mouth, opens). The shaft comes into the sphere `polarDeg` from its upper pole (Sagittarius A*'s, painted there),
  * towards `azDeg` (the south, the old gates' side). Ours, from those precedents.
  */
+/** The upper gate's shaft radius: what passes, with its margin all round, m. */
+export const radioPozoArriba = (cangrejoSale: boolean = PASO_ARRIBA.cangrejoSale): number => Math.max(PASO_ARRIBA.radioMin, pasoArriba(cangrejoSale).diagonal / 2 + PASO_ARRIBA.margen);
+
 export const ENTRADA_S2 = {
   /** D124 (T96): at the sphere's upper point, where Sagittarius A* was painted (T65–T80: 24° from it, to the south). */
   polarDeg: 0,
   azDeg: -90,
-  /** The shaft's radius (the submarine, 4,6 m long, passes upright with room) and its lining, m. */
-  pozoR: 9,
+  /**
+   * The shaft's radius (D146, T110: `radioPozoArriba`, for what must pass: the crab leaving, ~34 m; before, 9 m, the
+   * submarine's) and its lining, m.
+   */
+  pozoR: radioPozoArriba(),
   revestimiento: 1.2,
-  /** Bare rock round its mouth inside the sphere (the lining of the painted sky is cut there), m. */
-  rocaR: 70,
+  /** Bare rock round its mouth inside the sphere (the lining of the painted sky is cut there), m: 60 m past the shaft. */
+  rocaR: Math.max(70, radioPozoArriba() + 60),
   /** Sanctuary 1's submarine model in the lock (drawn in the ship as the DSV Limiting Factor: adapters/three/limiting-factor.ts). */
   submarino: "sub-obra",
   /**

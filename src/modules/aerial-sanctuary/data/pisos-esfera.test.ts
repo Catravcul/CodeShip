@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { TOWERS } from "@modules/sanctuary-one/data/site";
-import { ESFERAS_CON_PISOS, ESFERAS_PISO, PLANTA_EN_EL_SOL, SOL_PARA_PISOS, burbujaPiso, sinBurbujaPropia, centroEsfera, cubierta, ladoHaciaCentro, radioCubierta, radioPara, rellano, sueloEsfera } from "./pisos-esfera";
+import { CUERPOS_POR_TALLA, ESFERAS_CON_PISOS, ESFERAS_PISO, PLANTA_EN_EL_SOL, SOL_PARA_PISOS, burbujaPiso, sinBurbujaPropia, centroEsfera, cubierta, ladoHaciaCentro, radioCubierta, radioPara, rellano, sueloEsfera } from "./pisos-esfera";
 import { dentro } from "../domain/vuelo-esferas";
 import { CON_PISOS, CUERPOS, SOL, SOL_EJES, sistemaSolarEn } from "./centro-galactico";
+import { cuotasDePisos, diferenciaMaxima } from "../domain/tallas-sistema-solar";
 import { ESFERA } from "./esfera";
 
 describe("los pisos en esferas de cristal alrededor del centro (D43, D48)", () => {
@@ -82,19 +83,24 @@ describe("los pisos en esferas de cristal alrededor del centro (D43, D48)", () =
     }
   });
 
-  it("D108, D126: los pisos repartidos entre el Sol y los planetas por tamaño; ninguno en su propia esfera ni casi todos en uno", () => {
+  it("D147 (T110): los pisos repartidos entre todos los planetas y el Sol: ninguno vacío, una diferencia máxima de 1, los mayores en los cuerpos mayores", () => {
     const todos = [...ESFERAS_PISO, PLANTA_EN_EL_SOL];
     const en = (id: string) => todos.filter((d) => d.esfera === id).length;
-    expect(Object.fromEntries(CON_PISOS.map((c) => [c.id, en(c.id)]))).toEqual({ sol: 3, jupiter: 6, saturno: 4, urano: 4, neptuno: 4 });
+    // The rule (domain/tallas-sistema-solar.ts cuotasDePisos) by size, the biggest first: whatever floors there are.
+    const cuotas = cuotasDePisos(todos.length, CUERPOS_POR_TALLA.length);
+    expect(CUERPOS_POR_TALLA.map(en)).toEqual(cuotas);
+    expect(diferenciaMaxima(CON_PISOS.map((c) => en(c.id)))).toBeLessThanOrEqual(1);
+    for (const c of CON_PISOS) expect(en(c.id), c.id).toBeGreaterThan(0);
+    expect(new Set(CUERPOS_POR_TALLA)).toEqual(new Set(CUERPOS.map((c) => c.id)));
+    // Today: 21 in 9.
+    expect(Object.fromEntries(CON_PISOS.map((c) => [c.id, en(c.id)]))).toEqual({ sol: 3, mercurio: 2, venus: 2, tierra: 2, marte: 2, jupiter: 3, saturno: 3, urano: 2, neptuno: 2 });
     expect(todos.every((d) => d.esfera !== undefined && sinBurbujaPropia(d))).toBe(true);
-    // The two biggest floors (the special one and the crown) in the biggest sphere; the Sun, the smallest of them, the fewest.
-    const mayor = [...CON_PISOS].sort((a, b) => b.radio - a.radio)[0]!;
-    expect(ESFERAS_PISO.find((d) => d.especial)!.esfera).toBe(mayor.id);
-    expect(ESFERAS_PISO.find((d) => d.cima)!.esfera).toBe(mayor.id);
-    expect(Math.min(...CON_PISOS.map((c) => c.radio))).toBe(SOL.radio);
-    for (const c of CON_PISOS) expect(en("sol"), c.id).toBeLessThanOrEqual(en(c.id));
-    // The rocky planets (28 to 45 m: a floor's glass is ~51 m round) hold none.
-    for (const c of CUERPOS.filter((q) => !CON_PISOS.includes(q))) expect(en(c.id), c.id).toBe(0);
+    // The biggest floor (the special one) in the biggest body, the Sun; the crown of Ciencias in the next.
+    expect(CUERPOS_POR_TALLA[0]).toBe("sol");
+    expect(ESFERAS_PISO.find((d) => d.especial)!.esfera).toBe("sol");
+    expect(ESFERAS_PISO.find((d) => d.cima)!.esfera).toBe(CUERPOS_POR_TALLA[1]);
+    // Every floor listed once.
+    expect(new Set(todos.map((d) => d.id)).size).toBe(todos.length);
     // One over another in a sphere: 22 m apart at least (a floor's things, 18 m at most, and 4 of air), or side by side far enough that their glass does not overlap.
     for (const a of todos)
       for (const b of todos)

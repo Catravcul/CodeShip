@@ -2,6 +2,8 @@ import type { Rect } from "../domain/walk";
 import type { Burbuja, P3 } from "../domain/vuelo-esferas";
 import type { BareTree, FloorPlacer, FloorSpot } from "@modules/sanctuary-one/data/layout";
 import type { TowerSpec } from "@modules/sanctuary-one/data/site";
+import { PLANETAS_EN_ORDEN, SITIOS_SS } from "./tallas-nave";
+import { apilar } from "../domain/tallas-sistema-solar";
 
 /**
  * THE FLOORS IN THE SOLAR SYSTEM'S SPHERES (D126, T98; before, D108 and T83: on the terraces of the statues' bands of the
@@ -13,11 +15,11 @@ import type { TowerSpec } from "@modules/sanctuary-one/data/site";
  * Each floor of sanctuary 1's buildings (as it is: its plan, its things, its ring), the crown of Ciencias with its castles,
  * the training's special floor and the plant of self-sufficiency (D65) stand, one over another, on their own glass (the
  * floor's deck, a round of glass ~8 m past its plate: no terraces since D126) inside one of the spheres that hold floors
- * (data/centro-galactico.ts `CON_PISOS`: the Sun and the four giants, shrunk by ESCALA.factor; the rocky planets, 28 to
- * 45 m, hold none), in the sphere's air (no bubble of its own), its landing to the south (`MIRA_SUR`). Shared by size
- * (nuestro): Saturn (197 m), the special floor, the crown of Ciencias and Ciencias' two floors; Jupiter (147 m),
- * Servicios' three big floors and Producción; Uranus and Neptune (~89 m), Entrenamiento and the Campos, four levels
- * each (Uranus keeps a fifth free, over them); the Sun (62 m), the plant and Servicios' two small floors. FICCIÓN
+ * (data/centro-galactico.ts `CON_PISOS`: since D147, T110, all nine bodies, by the law of data/tallas-nave.ts), in the
+ * sphere's air (no bubble of its own), its landing to the south (`MIRA_SUR`). Shared by `cuotasDePisos` (none empty, no
+ * two differing by more than one: `PISOS_POR_CUERPO`): the Sun (627 m) the plant, the special floor and Producción 3;
+ * Saturn (267 m) the crown of Ciencias and Ciencias' two floors; Jupiter (201 m) Servicios' three big floors; Uranus and
+ * Neptune, Entrenamiento; the Earth and Mars, the Campos; Venus, Producción 1–2; Mercury, Servicios 4–5. FICCIÓN
  * (nuestro). Checked in montana.test.ts (each inside its sphere, on its level, ~4 m of air from its things to the next
  * level up, none on another) and pisos-esfera.test.ts.
  */
@@ -45,17 +47,11 @@ export interface EsferaPisoDef {
 }
 
 /**
- * The spheres as the floors need them (copied here so this file loads before data/montana.ts; pisos-esfera.test.ts
- * checks them against data/centro-galactico.ts): each one's middle from the hall's (at the lake's height 0, the Sun's)
- * where it stands (D126: all still, `MOVIMIENTO`), and its radius, m.
+ * The spheres as the floors need them (D147, T110: all nine, from data/tallas-nave.ts, a leaf, so this file loads before
+ * data/montana.ts; pisos-esfera.test.ts checks them against data/centro-galactico.ts): each one's middle from the hall's
+ * (at the lake's height 0, the Sun's) where it stands (D126: all still, `MOVIMIENTO`), and its radius, m.
  */
-export const ESFERAS_CON_PISOS = {
-  sol: { c: { x: 0, y: 0, z: 0 }, radio: 62.05 },
-  jupiter: { c: { x: 289.065, y: 0, z: -289.065 }, radio: 146.931 },
-  saturno: { c: { x: -356.17, y: 0, z: 356.17 }, radio: 196.548 },
-  urano: { c: { x: -402.627, y: 0, z: -402.627 }, radio: 89.608 },
-  neptuno: { c: { x: 442.889, y: 0, z: 442.889 }, radio: 88.174 },
-} as const;
+export const ESFERAS_CON_PISOS = SITIOS_SS as Readonly<Record<"sol" | (typeof PLANETAS_EN_ORDEN)[number], (typeof SITIOS_SS)[string]>>;
 export type EsferaConPisos = keyof typeof ESFERAS_CON_PISOS;
 /** Where the floors in a sphere look (azimuth, degrees): the south, the gates' side (D79). */
 export const MIRA_SUR = -90;
@@ -72,47 +68,52 @@ function enEsfera(base: Omit<EsferaPisoDef, "az" | "rH" | "y" | "mira" | "nivel"
   const wz = E.c.z + z;
   return { ...base, az: (Math.atan2(wz, wx) * 180) / Math.PI, rH: Math.hypot(wx, wz), y: E.c.y + nivel + base.hondo, mira: MIRA_SUR, esfera: e, nivel };
 }
-const floorOf = (tower: string, piso: number, e: EsferaConPisos, nivel: number, x = 0, z = 0): EsferaPisoDef => enEsfera({ id: `${tower}:piso-${piso + 1}`, tower, piso, hondo: 16 }, e, nivel, x, z);
-
-/** Two floors side by side on one level: this far from the sphere's axis each, m (their decks, ~51 m round, just apart). */
-const LADO = 53;
 
 /**
- * Every floor (nuestro, T98: laid by hand for the game's scale, 1,5, and checked at 1 too in montana.test.ts): one over
- * another 22 m apart or more (a floor's things are 18 m at most: the crown's castles 16; and 4 m of air), inside its
- * sphere with its deck round it.
+ * D147 (T110; Berón 2026-12-14: «los pisos deberían distribuirse entre los planetas y sol, ahora mismo… muchos acumulados
+ * en pocos planetas y muchos planetas quedaban vacíos»). The bodies by size, the biggest first: the floors are shared
+ * among them by `cuotasDePisos` (domain/tallas-sistema-solar.ts: none empty, no two differing by more than one): 21 in
+ * 9, three in the Sun, Saturn and Jupiter, two in each of the rest.
  */
-export const ESFERAS_PISO: readonly EsferaPisoDef[] = [
-  // Uranus (90 m): Entrenamiento, four levels (a fifth, at +48, free).
-  floorOf("entrenamiento", 0, "urano", -48),
-  floorOf("entrenamiento", 1, "urano", -24),
-  floorOf("entrenamiento", 2, "urano", 0),
-  floorOf("entrenamiento", 3, "urano", 24),
-  // Neptune (88 m): the Campos, as Uranus.
-  floorOf("campos", 0, "neptuno", -48),
-  floorOf("campos", 1, "neptuno", -24),
-  floorOf("campos", 2, "neptuno", 0),
-  floorOf("campos", 3, "neptuno", 24),
-  // Saturn (197 m, the biggest): the training's special floor (339 × 117 m at the game's scale) under its middle, the
-  // crown of Ciencias over it and Ciencias' two floors side by side over the crown.
-  enEsfera({ id: "astronautas:piso-especial", tower: "astronautas", especial: true, hondo: 15 }, "saturno", -15),
-  enEsfera({ id: "ciencias:cima", tower: "ciencias", cima: true, hondo: 22 }, "saturno", 9),
-  floorOf("ciencias", 0, "saturno", 33, -LADO),
-  floorOf("ciencias", 1, "saturno", 33, LADO),
-  // Jupiter (147 m): Servicios' three big floors, one over another; Producción's first two side by side and its third.
-  enEsfera({ id: "servicios:piso-1", tower: "servicios", piso: 0, hondo: 16 }, "jupiter", -70),
-  enEsfera({ id: "servicios:piso-2", tower: "servicios", piso: 1, hondo: 16 }, "jupiter", -46),
-  enEsfera({ id: "servicios:piso-3", tower: "servicios", piso: 2, hondo: 16 }, "jupiter", -22),
-  floorOf("produccion", 0, "jupiter", 2, -LADO),
-  floorOf("produccion", 1, "jupiter", 2, LADO),
-  floorOf("produccion", 2, "jupiter", 26),
-  // The Sun (62 m): Servicios' two small floors over the plant (PLANTA_EN_EL_SOL).
-  floorOf("servicios", 3, "sol", -10),
-  floorOf("servicios", 4, "sol", 14),
-];
+export const CUERPOS_POR_TALLA: readonly EsferaConPisos[] = (Object.keys(ESFERAS_CON_PISOS) as EsferaConPisos[]).slice().sort((a, b) => ESFERAS_CON_PISOS[b].radio - ESFERAS_CON_PISOS[a].radio);
+
+/** A floor of the list: which (a floor of sanctuary 1, a crown, the special floor, the plant) and how deep under its bubble's middle. */
+type PisoBase = Omit<EsferaPisoDef, "az" | "rH" | "y" | "mira" | "nivel" | "esfera">;
+const piso = (tower: string, i: number): PisoBase => ({ id: `${tower}:piso-${i + 1}`, tower, piso: i, hondo: 16 });
+const PLANTA_BASE: PisoBase = { id: "autosustento:planta", tower: "autosustento", hondo: 14 };
+
+/**
+ * Which floors in which body, from the lowest up (nuestro, T110): a building's floors kept together where its share
+ * allows; the biggest floors in the biggest bodies (the special floor, 339 × 117 m, in the Sun; the crown of Ciencias
+ * in Saturn; Servicios' three big floors in Jupiter).
+ */
+export const PISOS_POR_CUERPO: Readonly<Record<EsferaConPisos, readonly PisoBase[]>> = {
+  sol: [PLANTA_BASE, { id: "astronautas:piso-especial", tower: "astronautas", especial: true, hondo: 15 }, piso("produccion", 2)],
+  saturno: [{ id: "ciencias:cima", tower: "ciencias", cima: true, hondo: 22 }, piso("ciencias", 0), piso("ciencias", 1)],
+  jupiter: [piso("servicios", 0), piso("servicios", 1), piso("servicios", 2)],
+  urano: [piso("entrenamiento", 0), piso("entrenamiento", 1)],
+  neptuno: [piso("entrenamiento", 2), piso("entrenamiento", 3)],
+  tierra: [piso("campos", 0), piso("campos", 1)],
+  marte: [piso("campos", 2), piso("campos", 3)],
+  venus: [piso("produccion", 0), piso("produccion", 1)],
+  mercurio: [piso("servicios", 3), piso("servicios", 4)],
+};
+
+/** One floor over another in a sphere: this far apart (a floor's things are 18 m at most, and 4 m of air and more), m. */
+export const PASO_PISOS = { paso: 24, alto: 18 } as const;
+
+/** Every floor in its body, one over another, the stack centred on the body's middle. */
+const TODOS: readonly EsferaPisoDef[] = (Object.keys(PISOS_POR_CUERPO) as EsferaConPisos[]).flatMap((e) => {
+  const ps = PISOS_POR_CUERPO[e];
+  const niveles = apilar(ps.length, PASO_PISOS.paso, PASO_PISOS.alto);
+  return ps.map((p, i) => enEsfera(p, e, niveles[i]!));
+});
+
+/** Every floor but the plant (its own name below), in its sphere. */
+export const ESFERAS_PISO: readonly EsferaPisoDef[] = TODOS.filter((d) => d.id !== PLANTA_BASE.id);
 
 /** Where the plant of self-sufficiency stands (D65; data/fondo-marino.ts PLANTA_S2): in the Sun, its lowest level. */
-export const PLANTA_EN_EL_SOL = enEsfera({ id: "autosustento:planta", tower: "autosustento", hondo: 14 }, "sol", -32);
+export const PLANTA_EN_EL_SOL = TODOS.find((d) => d.id === PLANTA_BASE.id)!;
 
 /** The rules of a sphere (nuestro): room round its floor, its door (over the floor, its radius), its rim of glass. */
 export const ESFERA_PISO = {

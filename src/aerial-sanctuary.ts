@@ -223,7 +223,8 @@ scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffffff, 1.7);
 sun.position.set(-400, 900, 300);
 scene.add(sun);
-const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 7000);
+// D146 (T110): far enough to see the whole ship (×3: 6,15 km across) from its wall.
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, Math.max(7000, 2 * NAVE.r + 1500));
 camera.rotation.order = "YXZ";
 const BASE_FOV = camera.fov;
 /** Under water (the pools, the trees' water trunks): the same view as sanctuary 1 (adapters/three/walk-look.ts). */
@@ -365,7 +366,7 @@ function showPlace(p: "fuera" | "dentro"): void {
  * sink a little into the dark; under 1,2 km nothing changes.
  */
 const HALL_SKY = 0x0a0d1c;
-const HALL_FOG = { near: 1200, far: 4800 } as const;
+const HALL_FOG = { near: 1200 * (NAVE.r / 1025), far: 4800 * (NAVE.r / 1025) } as const;
 
 const avatar = personFigure("Doménica");
 avatar.root.scale.setScalar(0.92);

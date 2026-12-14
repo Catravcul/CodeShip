@@ -2,6 +2,7 @@ import * as THREE from "three";
 import type { CubeFigure } from "./interior/figure";
 import type { FreeWalk } from "@modules/aerial-sanctuary/application/free-walk";
 import type { Body } from "@modules/aerial-sanctuary/domain/walk";
+import { ESCALA_NAVE } from "@modules/aerial-sanctuary/data/tallas-nave";
 
 /**
  * How walking on Earth looks, the same in every level with gravity (sanctuaries 1 and 3; the moves are
@@ -43,8 +44,8 @@ const UNDER = {
   mar: { color: 0x0e4f63, near: 0.5, far: 35, tint: 1 },
   claro: { color: 0x8fd3e6, near: 40, far: 700, tint: 0.3 },
   // The ship of sanctuary 2 full of clear water from pole to pole (D60, T60): blue-green, its far wall (2 km off) still
-  // there, faint; out of the bubbles of air, always this.
-  nave: { color: 0x3f9db5, near: 60, far: 1900, tint: 0.45 },
+  // there, faint; out of the bubbles of air, always this. D146 (T110): the ship ×3, its fog as far for the same look.
+  nave: { color: 0x3f9db5, near: 60 * ESCALA_NAVE.factor, far: 1900 * ESCALA_NAVE.factor, tint: 0.45 },
 } as const;
 /**
  * Natural water by depth (Berón 2026-11-22: «la luz llega de la superficie y mientras más profundo vaya será más oscuro…

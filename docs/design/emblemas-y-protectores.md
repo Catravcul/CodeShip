@@ -179,7 +179,7 @@ sale de la esfera. Su guardia (`tramoKraken`; `src/s2-emblema.ts`):
   que alcanza no cambia;
 - **acecha**: de noche (20–6 h), quieto como un bajío.
 Su ficha: el Mapa («Protector: el kraken», un mirador bajo su vientre, sobre las burbujas del Sol) y su etiqueta al
-nadar por la mitad de arriba. La fauna abisal y los maestros que nadan aún lo atraviesan (pendiente).
+nadar por la mitad de arriba. La fauna abisal y los maestros que nadan aún lo atraviesan (pendiente). Desde D146 (T110) la nave es ×3 (3 075 m) y el kraken, del mismo tamaño, guarda el mismo sitio bajo el techo: el lomo a 285 m del polo de arriba, los brazos a la pared 240 m más abajo y 370 más (`NAVE_KRAKEN`, `alturasKraken`).
 
 ## El maestro que entra: el gusano de Pompeya
 

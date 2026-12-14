@@ -1,7 +1,7 @@
 import type { Rect } from "../domain/walk";
 import type { WayPoint } from "../domain/route";
 import type { Instance } from "@modules/sanctuary-one/data/layout";
-import { AUTOSUSTENTO_S2, BALANCE_S2, CONSOLA_PLANTA, ENTRADA_S2, FONDO_MARINO, PLANTA_S2, RESIDENTES_S2, cotasS2, piezasPlanta, presionBar, type PiezaPlanta } from "./fondo-marino";
+import { AUTOSUSTENTO_S2, BALANCE_S2, CONSOLA_PLANTA, ENTRADA_S2, FONDO_MARINO, largoEsclusaArriba, PLANTA_S2, RESIDENTES_S2, cotasS2, piezasPlanta, presionBar, type PiezaPlanta } from "./fondo-marino";
 import { centroEsfera, sueloEsfera } from "./pisos-esfera";
 import { compuerta, dondeCompuerta } from "./compuertas";
 import { SALAS_PN, PLANTA_NUCLEAR } from "./planta-nuclear";
@@ -213,9 +213,17 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
 export const ESCLUSA_S2 = {
   /** The inner gate (flush with the rock, the painted sky's lining cut there: s2-fondo.ts ROCA + 1). */
   compuertaInterior: 5,
-  /** The lock chamber, between the two gates (the submarine, 4,6 m, fits with room). */
-  camara: 14,
-  compuertaExterior: 24,
+  /**
+   * The lock chamber, between the two gates (D146, T110): as long as what must pass and its margin at each end (the crab
+   * leaving, ~144 m; at least T80's 19 m for the submarine). The submarine waits in its middle.
+   */
+  camara: 5 + largoEsclusaArriba() / 2,
+  compuertaExterior: 5 + largoEsclusaArriba(),
+  /**
+   * The gates' leaves (D146): steel, as thick as a share of the opening that the rolling gates of the Panama Canal's new
+   * locks have (57,6 m long, 10 m thick: real, ACP 2016), m.
+   */
+  hojaGrosor: Math.max(0.6, (10 / 57.6) * 2 * ENTRADA_S2.pozoR),
   /** The water's change in the chamber, s of the scene (ours: a few minutes, shortened). */
   cambioAguaS: 6,
   /** Its speed in the lock, m/s (Limiting Factor: 2–3 nudos de lado, ~1,3 m/s; here, quicker to see it all). */

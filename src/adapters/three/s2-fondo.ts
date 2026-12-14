@@ -96,7 +96,7 @@ export function buildFondoS2(E: EsferaNave): FondoS2 {
   pozo.name = "s2-pozo";
   root.add(pozo);
   // Its collar at the mouth: a ring of concrete on the rock, and its lamps.
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(R + ENTRADA_S2.revestimiento + 0.8, 1.1, 10, 40), new THREE.MeshStandardMaterial({ color: 0xb3afa6, roughness: 0.9, fog: false }));
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(R + ENTRADA_S2.revestimiento + 0.8, Math.max(1.1, R * 0.05), 10, 64), new THREE.MeshStandardMaterial({ color: 0xb3afa6, roughness: 0.9, fog: false }));
   collar.quaternion.copy(q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));
   collar.position.copy(up(-ROCA - 0.6));
   collar.name = "s2-pozo-brocal";
@@ -107,15 +107,16 @@ export function buildFondoS2(E: EsferaNave): FondoS2 {
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
     const lamp = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), lampMat);
-    lamp.position.copy(up(-ROCA - 1.4)).addScaledVector(side, Math.cos(a) * (R + 2.6)).addScaledVector(side2, Math.sin(a) * (R + 2.6));
+    lamp.position.copy(up(-ROCA - 1.4)).addScaledVector(side, Math.cos(a) * (R + 2.6 + R * 0.05)).addScaledVector(side2, Math.sin(a) * (R + 2.6 + R * 0.05));
     root.add(lamp);
   }
-  const luz = new THREE.PointLight(0xfff1c8, 2.2, 160, 1.2);
+  const luz = new THREE.PointLight(0xfff1c8, 2.2, 160 + 4 * R, 1.2);
   luz.position.copy(up(-14));
   root.add(luz);
   // T105 (D137: easy to find): its sign under it, like the plant's gate, seen from the floors far below.
   const cartel = textSign("⤒ Compuerta: al fondo del mar");
-  cartel.scale.multiplyScalar(16);
+  // (D146: as big for the ship ×3, read from its middle.)
+  cartel.scale.multiplyScalar(16 * (E.r / 1025));
   cartel.position.copy(up(-10));
   cartel.name = "s2-compuerta-arriba-cartel";
   root.add(cartel);
@@ -123,18 +124,31 @@ export function buildFondoS2(E: EsferaNave): FondoS2 {
   // yellow ring and a wheel, that slide apart into the rock to open.
   const acero = new THREE.MeshStandardMaterial({ color: 0x5f666e, metalness: 0.5, roughness: 0.5, fog: false, side: THREE.DoubleSide });
   const amarillo = new THREE.MeshStandardMaterial({ color: 0xe0b020, roughness: 0.6, fog: false });
+  // D146 (T110): the leaves as thick as the Panama locks' rolling gates for their span (ESCLUSA_S2.hojaGrosor), in a
+  // steel frame (its ring round the opening and the rails the leaves slide on, into their niches in the rock).
+  const G = ESCLUSA_S2.hojaGrosor;
   const compuerta = (k: number, name: string) => {
     const g = new THREE.Group();
     const hojas: THREE.Mesh[] = [];
     for (const lado of [-1, 1]) {
-      const hoja = new THREE.Mesh(new THREE.CylinderGeometry(R, R, 0.6, 32, 1, false, lado < 0 ? 0 : Math.PI, Math.PI), acero);
+      const hoja = new THREE.Mesh(new THREE.CylinderGeometry(R, R, G, 48, 1, false, lado < 0 ? 0 : Math.PI, Math.PI), acero);
       g.add(hoja);
       hojas.push(hoja);
     }
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(R - 0.4, 0.35, 8, 40), amarillo);
+    const t = Math.max(0.35, R * 0.02);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(R - 2 * t, t, 8, 64), amarillo);
     ring.rotation.x = Math.PI / 2;
-    ring.position.y = -0.35;
+    ring.position.y = -G / 2 - t;
     g.add(ring);
+    // The frame: a steel ring round the opening, set in the rock, and the two rails across it.
+    const marco = new THREE.Mesh(new THREE.TorusGeometry(R + 1.5 * t, 2 * t, 10, 64), acero);
+    marco.rotation.x = Math.PI / 2;
+    g.add(marco);
+    for (const lado of [-1, 1]) {
+      const riel = new THREE.Mesh(new THREE.BoxGeometry(3.2 * R, G * 0.25, 3 * t), acero);
+      riel.position.set(0, -G / 2 - t, lado * (R + 2 * t));
+      g.add(riel);
+    }
     g.quaternion.copy(q);
     g.position.copy(up(k));
     g.name = name;

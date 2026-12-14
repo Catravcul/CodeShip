@@ -6,7 +6,7 @@ import { ESFERA } from "@modules/aerial-sanctuary/data/esfera";
 import { largo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { CICLO_LIMULO, CRIANZA_LIMULO, ETAPAS_LIMULO, REPASO_LIMULO_S, avanzaLimulo, limuloEn, repasoLimulo, type LimuloAhora, type LugarLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { criaderoLimulo, type CriaderoLimulo } from "@modules/aerial-sanctuary/data/criadero-limulo";
-import { NAVE_KRAKEN, giroKraken, salidaCangrejo, tramoKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
+import { alturasKraken, giroKraken, salidaCangrejo, tramoKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
@@ -146,7 +146,7 @@ export class S2Emblema {
     this.krakenYaw = this.S.yawKraken;
     this.kraken = new FiguraMorfologica(morfologia("kraken")!);
     this.kraken.root.scale.setScalar(this.S.escalaKraken);
-    this.kraken.root.position.set(0, NAVE_KRAKEN.lomoY, 0);
+    this.kraken.root.position.set(0, alturasKraken(this.S.esfera.r).lomoY, 0);
     // Its head (+z) to azimuth yawKraken (from +x towards +z): rotation.y = π/2 − yaw.
     this.kraken.root.rotation.y = Math.PI / 2 - this.S.yawKraken;
     this.krakenG.add(this.kraken.root);
@@ -243,7 +243,7 @@ export class S2Emblema {
     if (tr.que === "ronda") this.krakenYaw += giroKraken(dt, S.esfera);
     // Rotating by −Δ about +y adds Δ to an azimuth measured from +x towards +z.
     this.krakenG.rotation.y = -(this.krakenYaw - S.yawKraken);
-    const lomo = { x: S.esfera.x, y: S.esfera.y + NAVE_KRAKEN.lomoY, z: S.esfera.z };
+    const lomo = { x: S.esfera.x, y: S.esfera.y + alturasKraken(S.esfera.r).lomoY, z: S.esfera.z };
     const p = this.crab.root.position;
     const cr = this.cria;
     this.last = { ...(ahora.etapa ? { etapa: ahora.etapa.id } : {}), lugar: ahora.lugar, largo: ahora.largo, ...(ahora.sale !== undefined ? { sale: ahora.sale } : {}), kraken: tr.que, krakenAt: lomo, crabAt: ahora.lugar === "vientre" ? { x: C.x, y: C.y, z: C.z } : { x: p.x, y: p.y, z: p.z }, criadero: { ...cr.suelo, r: cr.r } };

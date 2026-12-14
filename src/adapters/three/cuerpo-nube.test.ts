@@ -57,15 +57,62 @@ describe("el dragón de nubes eléctrico (D149, T114)", () => {
     expect(nube.destello).toBeNull();
   });
 
-  it("lejos (LOD), un bulto por bloque; cerca, las bocanadas", () => {
+  it("lejos (LOD), un bulto por bloque (su propia malla); cerca, las bocanadas", () => {
     nube.lejos = true;
     nube.update(0);
-    const nucleos = fig.mallas.length - 8;
-    expect(escala(0)).toBeGreaterThan(0);
-    expect(escala(nucleos + 5)).toBe(0);
+    expect(nube.nucleos.visible).toBe(true);
+    expect(nube.nubes.visible).toBe(false);
+    const m = new THREE.Matrix4();
+    nube.nucleos.getMatrixAt(0, m);
+    expect(new THREE.Vector3().setFromMatrixScale(m).x).toBeGreaterThan(0);
     nube.lejos = false;
     nube.update(0);
-    expect(escala(0)).toBe(0);
-    expect(escala(nucleos + 5)).toBeGreaterThan(0);
+    expect(nube.nucleos.visible).toBe(false);
+    expect(nube.nubes.visible).toBe(true);
+    expect(escala(5)).toBeGreaterThan(0);
+  });
+});
+
+describe("D158 (T116): la boca abierta con dientes que brillan y el detalle por distancia", () => {
+  const fig = new FiguraMorfologica(DRAGON, { escala: 1 });
+  const nube = fig.nube!;
+  it("vuela con la boca abierta; sus dientes de luz en dos filas y el resplandor entre las mandíbulas, que el rayo enciende", () => {
+    const p = poseVueloDragon(DRAGON, 0, 0, false);
+    expect(p.giro["mandibula"]![0]).toBeGreaterThan(0.3);
+    fig.aplicar(p, 0);
+    const dientes = nube.root.getObjectByName("cuerpo-nube-dientes") as THREE.InstancedMesh;
+    const luz = nube.root.getObjectByName("cuerpo-nube-boca") as THREE.Mesh;
+    expect(dientes.count).toBe(28);
+    expect((dientes.material as THREE.MeshBasicMaterial).toneMapped).toBe(false);
+    const apagada = (luz.material as THREE.MeshBasicMaterial).opacity;
+    const t = nube.verDestello(20)!;
+    fig.aplicar(poseVueloDragon(DRAGON, 0, t, false), t);
+    expect((luz.material as THREE.MeshBasicMaterial).opacity).toBeGreaterThan(apagada);
+    nube.verDestello(null);
+  });
+  it("a media distancia, sin la coliflor (menos triángulos); más lejos, de 36 caras; cerca, todo", () => {
+    const tris = () => (nube.nubes.visible ? nube.nubes.count * (nube.nubes.geometry.index ? nube.nubes.geometry.index.count : nube.nubes.geometry.attributes.position!.count) / 3 : 0) + (nube.nucleos.visible ? nube.nucleos.count * 20 : 0);
+    nube.detalle = "cerca";
+    nube.update(0);
+    const cerca = tris();
+    expect(cerca).toBeGreaterThan(90_000);
+    expect(cerca).toBeLessThan(115_000);
+    nube.detalle = "medio";
+    nube.update(0);
+    expect(tris()).toBeLessThan(cerca * 0.7);
+    nube.detalle = "tosco";
+    nube.update(0);
+    expect(tris()).toBeLessThan(cerca * 0.35);
+    nube.detalle = "lejos";
+    nube.update(0);
+    expect(tris()).toBeLessThan(3000);
+    // Every drawn puff of the middle detail has its place (no zero-size slots sent).
+    nube.detalle = "medio";
+    nube.update(0);
+    const m = new THREE.Matrix4();
+    for (let i = 0; i < nube.nubes.count; i++) {
+      nube.nubes.getMatrixAt(i, m);
+      expect(new THREE.Vector3().setFromMatrixScale(m).x).toBeGreaterThan(0);
+    }
   });
 });

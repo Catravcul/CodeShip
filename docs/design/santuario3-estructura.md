@@ -79,8 +79,9 @@ El 3, dos zonas (el mismo aerial-sanctuary.ts con un parámetro de zona; cada un
 │  │  el lanzacohetes (D116, T91: dos columnas-árbol de agua con la 39A a escala real encima; D139: con 3 pisos cada
 │  │  una bajo la cubierta, el Control de misión en la columna 1; D140: la sala de integración de cargas y el almacén), sobre sus
 │  │  cubiertas (sin muelle de alfombras ni pista: D118, D119); del piso especial, solo el gimnasio y la sala de trajes
-│  ├─ El dragón (D134, D135, T104): 3,57 km de cabeza a cola y 3,9 km de alas, en su ronda a ~4,9 km del centro (se
-│  │  calcula de lo que hay) y ~900 m de alto; descansa planeando 500 m más arriba. (Los drones de T94: fase 2, sin hangar)
+│  ├─ El dragón (D134, D135, T104): 3,57 km de cabeza a cola y 3,9 km de alas; D152 (T116): ronda las hélices de los
+│  │  molinos (~4,6 km del medio de sus bujes, a la altura de las puntas de las palas, ~573 m; se calcula de los molinos
+│  │  tal como son); descansa planeando 500 m más arriba; boca abierta con dientes de luz. (Los drones de T94: fase 2)
 │  ├─ La torre de la Starship (D140, T107), la segunda plataforma del lanzacohetes, en el hueco de la corona de antes
 │  │  (`SITIO_LIBRE_T107`): dos columnas-árbol con sus pisos (control de captura, garaje del submarino de carga, sala de
 │  │  muestras del 6, taller de naves del 6) bajo la cubierta con la mesa, el Super Heavy y la Starship para el 6, la
@@ -574,12 +575,13 @@ Detalle, fuentes y lo nuestro: [santuario3-lanzamiento.md](santuario3-lanzamient
 |---|---|---|
 | **El dragón** (ficción la forma; real el cuerpo) | Cuatro patas, alas de membrana, escamas, cuernos, cresta, cola larga; el cuerpo de un *Quetzalcoatlus*: 11 m, 250 kg, 12 m de alas, 17,8 m² (138 N/m²), 20 % de músculo de vuelo, aleteo 0,81 Hz (Pennycuick) | `data/dragon.test.ts`, `morfologia/dragon.test.ts` |
 | **Su talla** (D134) | La de los protectores: tan largo como la anaconda (×324,5: 3 570 m; 3 894 m de alas); se mueve como un gigante (Froude: 321 m/s, un aletazo cada 22 s) | `fauna/domain/protector.test.ts`, `data/dragon.test.ts` |
-| **Su ronda** | Calculada del reino (pisos, molinos-árbol y sus hélices, lanzacohetes, nubes, esferas, la de la abeja): lo más lejano + media envergadura + 250 m (~4,86 km), 300 m sobre lo más alto; tres aletazos y 40 s de planeo; ningún punto de su cuerpo toca nada; se abre si algo crece | `domain/dragon.test.ts`, `data/dragon.test.ts` |
+| **Su ronda** (D152, T116) | Guarda las hélices de los molinos: centro en el medio de sus bujes, radio de lo más lejano del reino (pisos, molinos-árbol y sus hélices, lanzacohetes, nubes, esferas, la de la abeja) + media envergadura + 250 m (~4,6 km), a la altura de las puntas de las palas; rodea la hélice entera de todos los molinos (ninguna fuera) y los sigue si se mueven; tres aletazos y 40 s de planeo; ningún punto de su cuerpo toca nada | `domain/dragon.test.ts`, `data/dragon.test.ts` |
 | **Su descanso** | 4 min de cada 12: sube 500 m y planea dormido, como la fragata (Rattenborg et al. 2016) | `domain/dragon.test.ts` |
 | **Morfología y conductas** | `dragon` en la librería (alas de brazo, antebrazo y tres dedos con su membrana), 5 conductas, forma «Dragón» del Cambio de forma (Alturas, alada) | `morfologia/dragon.test.ts`, `especies-en-escena.test.ts` |
-| **Mapa** | «El dragón (protector)» con su ficha; desde D143 (T109) en la isla, su «Ir» a la llegada de la isla (el despegue), donde la esquina dice qué hace (antes en el reino, a la cima de Ciencias) | inventario §17, captura `t104-dragon-protector.jpg` |
+| **Mapa** | «El dragón (protector)» con su ficha en el reino (D152; en T109 estuvo en la isla), su «Ir» a la cima de Ciencias, donde la esquina dice qué hace; y en «Personajes» (D153), del reino y de la isla | inventario §17, `tasks/application/personajes.test.ts`, capturas `t116-dragon-helices.jpg`, `t116-personajes-dragon.jpg` |
 | **Fase 2** | Los 48 drones de T94, su ronda y su hangar: código y pruebas guardados, apagados (`DRONES_EN_ESCENA = false`) | `data/dragon-drones.test.ts` |
 | **De nubes y eléctrico** (D149, T114) | Su cuerpo, de bocanadas de cúmulo congesto que siguen sus huesos (una malla instanciada); ojos que brillan, bigotes de luz y rayos intranube cada ~4 s (0,2 s, 3–4 golpes) que lo alumbran por dentro; también en la galería y en el Cambio de forma | `nubes/domain/cuerpo-nube.test.ts`, `nubes/domain/rayos.test.ts`, `adapters/three/cuerpo-nube.test.ts`, inventario §17, captura `t114-dragon-nubes-rayo.jpg` |
+| **Boca y detalle** (D158, T116) | La boca abierta con dientes de luz y el rayo dentro (dragon-nubes-2.jpg); el detalle por la distancia real a la cámara (de ~100 000 a ~2 000 triángulos) | `adapters/three/cuerpo-nube.test.ts`, `nubes/domain/cuerpo-nube.test.ts` |
 
 Detalle: [dragon.md](dragon.md); la fase 2, [dragon-drones.md](dragon-drones.md).
 

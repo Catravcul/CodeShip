@@ -77,7 +77,7 @@ import { GuideBeacon } from "./adapters/three/guide-beacon";
 import { planBox, stepStates } from "@modules/missions/domain/guia";
 import { ChoreRun, type Chore } from "@modules/chores/domain/chore";
 import type { Answer } from "@modules/mind-duel/domain/exercise";
-import type { AreaMap, AreaNode, AreaScope } from "@modules/tasks/application/areas";
+import type { AreaMap, AreaNode, AreaPerson, AreaScope } from "@modules/tasks/application/areas";
 import type { Task } from "@modules/tasks/application/task-list";
 import { AutoSave } from "@modules/saves/application/auto-save";
 import { boardDayOf } from "@modules/saves/domain/space-state";
@@ -141,7 +141,9 @@ import { S2Emblema } from "./s2-emblema";
 import { DragonDronesVista } from "./adapters/three/s3-dragon-drones";
 import { DRAGON_AREA as HANGAR_DRONES, DRONES_EN_ESCENA } from "@modules/aerial-sanctuary/data/dragon-drones";
 import { DragonVista } from "./adapters/three/s3-dragon";
-import { DRAGON_AREA, rondaDragonIsla } from "@modules/aerial-sanctuary/data/dragon";
+import { DRAGON_AREA, rondaDragon } from "@modules/aerial-sanctuary/data/dragon";
+import { EMBLEMA_ANIMAL_S2, PROTECTOR_S2, PROTECTOR_S3, censoS2, censoS3, type PersonajeS23 } from "@modules/aerial-sanctuary/application/personajes";
+import { claseDe, personajesDe, type PersonajeAhora } from "@modules/tasks/application/personajes";
 import { buildMolinos } from "@modules/aerial-sanctuary/data/molinos-arbol";
 import { armMoves } from "@modules/robotics/application/arm-chores";
 import "./ui/lander-cabin.css";
@@ -850,36 +852,87 @@ const areasWindow = new AreasWindow(root, {
   here: () => island(),
   map: areaMap,
   at: () => L.areas.find((a) => a.id === body.area)?.id,
-  go: (n) => {
-    // T108 (D138): a place behind one of the 2's gates: to the gate, through it and on to the place.
-    const t = NIVEL === 2 ? trasCompuerta(n.id) : undefined;
-    if (t) return irTrasCompuerta(n.label, t);
-    goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "el Mapa");
-  },
-  // «Personajes» (Berón ronda 5): the people of sanctuary 1 who are here (the trainers), where each is now.
-  // T108 (D136): only who is in this sanctuary now (the 2: in its ship; the 3: out of it).
-  people: () => [
-    ...crowd.positions().filter((q) => inHall(q.x, q.z) === (NIVEL === 2)).map((q) => {
-      const t = trainerById(q.id);
-      const hoy = entrenadoraDelDia(q.id, dia())!.shift;
-      const turno = [hoy.manana, hoy.mediodia].filter((x): x is number => x !== undefined);
-      const enClase = clase?.estado(dia()).personas.find((x) => x.id === q.id);
-      // D1: an integrant like the insects (no «ayudante»), her post today (they rotate); D7: teaching over the sea.
-      return { id: q.id, name: t.name, desc: `Integrante · ${t.trade.split(":")[0]}${turno.length ? ` · hoy, puesto ${[...new Set(turno)].join(" y ")}` : ""}${enClase ? " · enseña los elementales sobre el mar" : q.flying ? " · volando" : q.there ? "" : " · de camino"}`, at: mapPoint(q, t.base) };
-    }),
-    // T21: the 17 giant insects, the sanctuary's encargados (members with their role and their day).
-    ...biome.maestros.last.filter((h) => inHall(h.x, h.z) === (NIVEL === 2)).map((h) => {
+  go: (n) => irAlNodo(n),
+  // «Personajes» (Berón ronda 5). D153 (T116): everyone of this sanctuary's census (application/personajes.ts: the trainers,
+  // the maestros, the emblem in both its forms, the plant's staff and the protector), where the scene has each now; one
+  // it cannot place (in the other zone, behind a gate), at its place of the Map. In the 2, also the trainers in its ship.
+  people: () => personasDelMapa(),
+  goPerson: (id) => goToTrainer(id),
+});
+/** «Ir» to a node of the Mapa. */
+function irAlNodo(n: AreaNode): void {
+  // T108 (D138): a place behind one of the 2's gates: to the gate, through it and on to the place.
+  const t = NIVEL === 2 ? trasCompuerta(n.id) : undefined;
+  if (t) return irTrasCompuerta(n.label, t);
+  goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "el Mapa");
+}
+/** D153 (T116): the census of «Personajes» of this sanctuary (the bees born so far, in the 3). */
+const censoPersonajes = (): readonly PersonajeS23[] => (NIVEL === 2 ? censoS2() : censoS3(abeja?.abejas.map((a) => a.n) ?? []));
+/** Where a trainer is now, as a row of «Personajes» (D1: an integrant like the insects, her post today; D7: teaching). */
+function filaEntrenadora(q: ReturnType<typeof crowd.positions>[number]): PersonajeAhora {
+  const t = trainerById(q.id);
+  const hoy = entrenadoraDelDia(q.id, dia())!.shift;
+  const turno = [hoy.manana, hoy.mediodia].filter((x): x is number => x !== undefined);
+  const enClase = clase?.estado(dia()).personas.find((x) => x.id === q.id);
+  return { desc: `Integrante · ${t.trade.split(":")[0]}${turno.length ? ` · hoy, puesto ${[...new Set(turno)].join(" y ")}` : ""}${enClase ? " · enseña los elementales sobre el mar" : q.flying ? " · volando" : q.there ? "" : " · de camino"}`, at: mapPoint(q, t.base) };
+}
+function personasDelMapa(): AreaPerson[] {
+  const nodos = new Map(areaMap().nodes.map((n) => [n.id, n]));
+  const aqui = (x: number, z: number) => inHall(x, z) === (NIVEL === 2);
+  const trainers = crowd.positions();
+  const ahora = (p: PersonajeS23): PersonajeAhora | undefined => {
+    if (p.id.startsWith("insecto:")) {
+      const h = biome.maestros.last.find((x) => x.id === p.registro);
+      if (!h || !aqui(h.x, h.z)) return undefined;
       const e = encargadoById(h.id);
       const at = h.oculto && h.post !== undefined ? stages.get(h.post)?.trainer : undefined;
       // T64: the 2's maestros (the water creatures) are no encargados: their materia and what they do now.
-      if (!e) return { id: `insecto:${h.id}`, name: nombreMaestro(h.id), desc: `Maestro · ${maestroDef(h.id)?.materia ?? ""} · ahora: ${h.label.split(": ").slice(1).join(": ")}`, at: mapPoint(h, "entrenamiento") };
-      return { id: `insecto:${h.id}`, name: Nombre(e), desc: `${papelDe(encargadoDelDia(e.id, dia()) ?? e)} · ahora: ${h.label.split(": ").slice(1).join(": ")}${superados.has(e.id) ? " · ✓ superado" : ""}`, at: at ? mapPoint(at, "glaciar") : mapPoint(h, h.fuera ? "bioma" : "entrenamiento") };
-    }),
-  ],
-  goPerson: (id) => goToTrainer(id),
-});
+      if (!e) return { desc: `${claseDe(p)} · ${maestroDef(h.id)?.materia ?? ""} · ahora: ${h.label.split(": ").slice(1).join(": ")}`, at: mapPoint(h, "entrenamiento") };
+      return { desc: `${papelDe(encargadoDelDia(e.id, dia()) ?? e)} · ahora: ${h.label.split(": ").slice(1).join(": ")}${superados.has(e.id) ? " · ✓ superado" : ""}`, at: at ? mapPoint(at, "glaciar") : mapPoint(h, h.fuera ? "bioma" : "entrenamiento") };
+    }
+    const nodo = p.area ? nodos.get(p.area) : undefined;
+    if (p.clase === "humano" && !p.area) {
+      const q = trainers.find((r) => r.id === p.id);
+      return q && aqui(q.x, q.z) ? filaEntrenadora(q) : undefined;
+    }
+    if (p.id === PROTECTOR_S3) {
+      if (!dragon) return nodo && { desc: `${claseDe(p)} · en el reino, de ronda alrededor de las hélices de los molinos`, at: nodo.centre };
+      return { desc: `${claseDe(p)} · ${dragon.estado.label}`, at: mapPoint(dragon.estado.en, "entrenamiento") };
+    }
+    if (p.id === PROTECTOR_S2 && emblemaS2) return { desc: `${claseDe(p)} · ${emblemaS2.krakenHace}, agarrado a la cúpula sobre la compuerta de arriba`, at: mapPoint(emblemaS2.last.krakenAt, "entrenamiento") };
+    if (p.id === EMBLEMA_ANIMAL_S2 && emblemaS2) {
+      const l = emblemaS2.last;
+      return { desc: `${claseDe(p)} · ${l.etapa ?? l.lugar}`, at: mapPoint(l.lugar === "vientre" ? (nodo?.centre ?? l.crabAt) : l.crabAt, "entrenamiento") };
+    }
+    const b = p.id.startsWith("abeja:") ? abeja?.dondeAbejas.find((q) => `abeja:${q.n}` === p.id) : undefined;
+    if (b) return { desc: `${claseDe(p)} · hechicera del nivel 3, miembro del santuario`, at: mapPoint(b, "entrenamiento") };
+    if (nodo) return { desc: `${claseDe(p)} · ${p.clase === "humano" ? "en su turno, tras la compuerta" : nodo.label}`, at: nodo.centre };
+    return undefined;
+  };
+  const casa = (p: PersonajeS23) => {
+    const n = (p.area && nodos.get(p.area)) || nodos.get(`zona:${ZONA ?? ""}`) || [...nodos.values()][0];
+    return n ? n.centre : { x: 0, y: 0, z: 0 };
+  };
+  const filas = personajesDe(censoPersonajes(), ahora, casa);
+  // The 2's guests: sanctuary 1's trainers who are in its ship now.
+  const enCenso = new Set(censoPersonajes().map((p) => p.registro));
+  const visitas = NIVEL === 2 ? trainers.filter((q) => aqui(q.x, q.z) && !enCenso.has(q.id)).map((q) => ({ id: q.id, name: trainerById(q.id).name, ...filaEntrenadora(q) })) : [];
+  return [...filas, ...visitas];
+}
 /** «Ir» to a trainer (the Mapa's «Personajes»): to the way point nearest to where she is now. */
 function goToTrainer(id: string): void {
+  // D153 (T116): the emblem, the protector, a bee or the plant's staff: to their place of the Mapa (the dragon's card…).
+  const c = censoPersonajes().find((p) => p.id === id && p.area);
+  if (c?.area && !(c.id.startsWith("abeja:") && abeja?.dondeAbejas.some((q) => `abeja:${q.n}` === id))) {
+    const n = areaMap().nodes.find((q) => q.id === c.area);
+    if (n) return irAlNodo(n);
+  }
+  if (id.startsWith("abeja:")) {
+    const q = abeja?.dondeAbejas.find((r) => `abeja:${r.n}` === id);
+    const p = q && nearestPoint(L.graph, q);
+    if (p) goTo(p.id, `Abeja n.º ${q!.n}`, "entrenamiento", "el Mapa");
+    return;
+  }
   if (id.startsWith("insecto:")) {
     const h = biome.maestros.last.find((x) => x.id === id.slice(8));
     const at = h?.oculto && h.post !== undefined ? stages.get(h.post)?.trainer : h;
@@ -989,9 +1042,9 @@ abeja?.wire(openChallenge, say);
 // T66 (D72): her birth's cinematic only when nothing else holds the screen (a challenge, flying by hand, a duel).
 if (abeja) abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
 // D135 (T104): the 3's protector, the dragon (s3-dragon.ts), at the anaconda's size, flies its round clear of all and rests
-// gliding. D143 (T109): on the island, round the molinos' columns (no bird reaches the kingdom, 40 km up: data/dragon.ts
-// RONDA_ISLA), computed from the columns as built. The camera sees out to it.
-const dragon = ISLA_Z && molinos ? new DragonVista(rondaDragonIsla(molinos.molinos)) : undefined;
+// gliding. D152 (T116): in the kingdom, round the molinos' rotors at their height (data/dragon.ts rondaDragon), computed
+// from the molinos as built (D143's round on the island is gone). The camera sees out to it.
+const dragon = REINO_Z && molinos?.molinos ? new DragonVista(rondaDragon(L, molinos.molinos)) : undefined;
 if (dragon) {
   outside.add(dragon.root);
   const R = dragon.ronda;

@@ -176,6 +176,16 @@ cargada aparte por `src/compuerta-host.ts`. Submarino: `adapters/three/limiting-
   de la nave por la del mar (−0,05 °C, ~744 bar; las dos compuertas nunca abiertas a la vez) y, al abrirse la exterior,
   **la escena cambia** al fondo de la fosa. Para volver, el botón naranja **«Volver»** junto a la compuerta del fondo: el
   submarino entra por la esclusa y vuelve a su amarre.
+- **A nado (T105, D137)**: al llegar volando o nadando a menos de 36 m de la compuerta (`ALCANCE_COMPUERTA_M`; antes
+  había que estar a ~1 m del submarino y a su misma altura, por eso Berón no veía la opción), el botón naranja
+  «Compuerta» abre su tarjeta: **«Salir nadando al fondo»** (primero) o «Subir al submarino (Limiting Factor)». A nado se
+  lanzan «Abismo» (respirar el agua, los ~744 bar y los −0,05 °C) y «Luz» ([grimorio.md](grimorio.md) «Abismo y Luz»;
+  si no los sabe, los maestros del 2 se los enseñan allí: nuestro), la esclusa cambia el agua y se abre la escena del
+  fondo con ella nadando. «Volver» junto a la compuerta la trae nadando al agua bajo la compuerta (sus hechizos siguen
+  activos hasta que los cancele). Para encontrarla: un cartel «⤒ Compuerta: al fondo del mar» bajo ella, que se lee
+  desde el centro de la nave (como el «☢ Planta nuclear» de la otra), y en Áreas, «Esclusa de la nave».
+- **La compuerta de la planta** (T97) tiene el mismo alcance: volando hacia ella por el agua, su botón sale a ~36 m, y
+  dentro la planta se recorre (en vivo, T105: la esclusa, la galería de las cavernas con sus carteles del TRIGA y la Central).
 - **El submarino** es el **DSV Limiting Factor** (Triton 36000/2), el que bajó a la Factorian Deep: piloto y observador en
   una esfera de titanio de 1,5 m, 4,6 × 1,9 × 3,7 m, certificado a 11 000 m, diez focos LED de 20 000 lm. El Triton
   3300/3 de antes no pasa de 1 000 m. Los colores del carenado, nuestros.
@@ -195,7 +205,9 @@ cargada aparte por `src/compuerta-host.ts`. Submarino: `adapters/three/limiting-
 ### El fondo de la fosa (la escena)
 
 Un fondo plano de sedimento (una cuenca del eje de la fosa, 840 × 280 m) y las paredes que suben a los lados. Ella pilota
-el Limiting Factor: «Moverse» lo lleva hacia donde mira, «Mirar» lo gira, **A sube, X baja**; «+» abre la **Guía** con lo
+el Limiting Factor (o, desde T105, **va a nado**, con el submarino amarrado junto a la compuerta: la misma figura de la
+nave nadando a crol, a 3 m/s, nuestro; la cámara a 5 m; su «Luz» alumbra el sedimento ~30 m alrededor y en la esquina
+están sus hechizos): «Moverse» lo lleva hacia donde mira, «Mirar» lo gira, **A sube, X baja**; «+» abre la **Guía** con lo
 que hay y sus fuentes. Arriba a la izquierda, la profundidad, la presión, la temperatura y la distancia a la compuerta.
 
 | Qué se ve | Cómo | Etiqueta y fuente |

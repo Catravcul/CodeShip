@@ -26,7 +26,7 @@ marchas; el avispón crece con su hechizo de talla al salir de su puesto](../scr
 - `domain/talla.ts`: el hechizo de talla como regla (abajo).
 - T54: los **hechizos de estado** (`Hechizo.estado`; `Grimorio.alternar`, `cancelar`, `activo`, `valor`, `activos`) y las
   formas del Cambio de forma (`domain/formas.ts`, `data/formas.ts`): abajo, §Hechizos de estado.
-- `data/hechizos.ts` (`HECHIZOS`): desde T56 (D53) **10 hechizos**, el mínimo: los que compartían base son uno con
+- `data/hechizos.ts` (`HECHIZOS`): desde T56 (D53) **10 hechizos**, el mínimo (13 desde T82 y T105: Nutrir, Abismo y Luz): los que compartían base son uno con
   **opciones** (abajo, §El mínimo de hechizos). Cada uno con id, nombre, efecto, coste, enfriamiento, animación, quién lo
   enseña (o quién enseña cada opción), santuario e inspiración. `hechizoQueEnsena(quien)` da el hechizo o la opción que
   enseña cada ser (los encargados de `aerial-sanctuary/data/encargados.ts`, los poderosos del 1). El duelo amistoso
@@ -40,6 +40,8 @@ marchas; el avispón crece con su hechizo de talla al salir de su puesto](../scr
 | Rastrear, Impulso, Cuidar (T56: 20 opciones, una por especie) | 0,3 | 20 s (uno para todas sus opciones) | 1,2 s | cada insecto o poderoso, su opción, al quedar vinculado en su duelo |
 | Aire de las cumbres, Rumbo de la danza, Seis manos | 0,3 | 20 s | 1,2 s | la mariposa, la abeja y el asílido, al quedar vinculados |
 | Elemental (T56: fuego, agua, aire, tierra) | 0,35 | 6 s | 1 s | cualquiera que lo sepa (D1), elemento a elemento |
+| Abismo (T105, de estado: respirar el agua, la presión y el frío) | 0,2 al activarlo (cancelarlo, gratis) | 10 s | 1,5 s | los hechiceros: los maestros del 2 al salir nadando por la compuerta de arriba |
+| Luz (T105, de estado: alumbra ~30 m) | 0,1 al activarla (cancelarla, gratis) | 4 s | 1 s | los hechiceros: los maestros del 2, con Abismo |
 
 ## El hechizo de talla
 
@@ -560,6 +562,35 @@ casilleros devolvería el «Todos» que D69 quitó y movería los botones bajo e
 ![La formación en el iPhone 13: la tabla y «Eco de orca» tocado; Rastrear en el grimorio por lo que marca](../screenshots/t78-formacion-movil.jpg)
 ![La formación en escritorio: Estado, Mundo, Cuerpo y Elementos como bloques de la tabla periódica](../screenshots/t78-formacion-escritorio.jpg)
 ![Rastrear en el grimorio: Personas, Animales y Todos con su alcance](../screenshots/t78-grimorio-rastrear.jpg)
+
+## Abismo y Luz: salir nadando al fondo (T105, D137)
+
+> «los hechizeros tienen hechizos para respirar bajo el agua y soportar la presión de las profundidades de modo que
+> debería poder ir directamente, también tienen el hechizo de hacer luz con lo que podría ver sin problema» (Berón,
+> 2026-12-14)
+
+No existían: se crearon en el catálogo compartido (`data/hechizos.ts` `ABISMO`, `LUZ`; efectos `abismo` y `luz` en
+`domain/efectos.ts`). **Ficción** contra la **física real** del fondo (`domain/abismo.ts` `peligrosDelAgua`, con pruebas):
+
+| Peligro (real) | En la fosa (7 434 m) | Fuente | Lo contrarresta |
+| --- | --- | --- | --- |
+| Sin aire: los pulmones no sacan el oxígeno del agua | — | branquias; respirar líquido, Kylstra 1966 | Abismo |
+| Presión: ~1 bar cada 10 m + 1 | ~744 bar (el récord humano con heliox, 534 m ≈ 54 bar) | Yancey et al. 2014 (TMAO de los peces hadales); Comex Hydra 8 | Abismo |
+| Frío: hipotermia bajo ~20 °C de agua | −0,05 °C | DeVries 1971 (glucoproteínas anticongelantes) | Abismo |
+| Oscuridad: no llega el sol bajo ~1 000 m | total | zona afótica; Martini y Haddock 2017 (bioluminiscencia) | Luz |
+
+- **Nuestro (D53, el mínimo)**: respirar, la presión y el frío son **un** hechizo, «Abismo» (hacen falta los tres a la
+  vez para salir); «Luz» es otro porque sirve en cualquier sitio oscuro. Los dos son **de estado** (catálogo «Estado» del
+  mando), se pagan al activarlos y se cancelan gratis pulsándolos otra vez. En la formación: Abismo ← Impulso, Luz ←
+  Rastrear.
+- **Al salir nadando** (la compuerta de arriba del 2, [santuario2.md](santuario2.md) «Las compuertas»): los que faltan se
+  lanzan solos (`GrimorioJugadora.activarEstados`); si no los sabe, **los maestros del 2 se los enseñan allí** (nuestro).
+  Si falta energía, lo dice y no sale.
+- **Lo que se ve**: «Luz», una bola de luz cálida sobre su hombro con su halo, que alumbra ~30 m alrededor
+  (`adapters/three/luz-hechizo.ts`, en la nave y en el fondo); en el fondo, en la esquina, un indicador por hechizo con lo
+  que contrarresta («✓ Abismo · respiras · 744 bar · −0,05 °C», «✓ Luz · alumbra 30 m»).
+
+![Volar a la compuerta de arriba (su botón naranja, Y «Compuerta»); a nado en el fondo de la fosa con la Luz y el indicador; el cartel de la compuerta visto desde el centro de la nave](../screenshots/t105-salir-nadando.jpg)
 
 ## Se guarda
 

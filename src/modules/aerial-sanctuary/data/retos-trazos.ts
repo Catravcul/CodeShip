@@ -54,6 +54,12 @@ export const RETO_COMPOUNDS: readonly RetoCompound[] = [
   { match: "s3-recepcion-almacen", compound: "co2", why: "Lo frío que baja del 6 viaja en hielo seco y en congeladores: el hielo seco es CO₂ sólido a −78 °C" },
   { match: "s3-recepcion-losetas", compound: "forsterita", why: "Las losetas del escudo térmico son cerámica de silicatos; la forsterita es el silicato de magnesio de las cerámicas refractarias (la composición de las de SpaceX no está publicada)" },
   { match: "s3-recepcion-lanzar", compound: "oxigeno", why: "Una Starship llena lleva unas 3 800 t de oxígeno líquido, casi cuatro de cada cinco kilos de su propulsante" },
+  // D160 (T123): the kingdom's factory (data/fabrica-reino.ts RETOS_FABRICA).
+  { match: "s3-fabrica-fundir", compound: "tetrataenita", why: "El metal de los asteroides de tipo M que manda el 6 es hierro-níquel, como los meteoritos de hierro; la tetrataenita (FeNi) es su fase ordenada" },
+  { match: "s3-fabrica-soldar", compound: "argon", why: "La junta del anillo se suelda bajo argón, el gas noble que la protege del aire mientras está fundida" },
+  { match: "s3-fabrica-imprimir", compound: "titanio", why: "Las piezas del Rutherford se imprimen en titanio y superaleaciones, en polvo fundido por el láser (Rocket Lab)" },
+  { match: "s3-fabrica-curar", compound: "epoxi", why: "El preimpregnado es fibra de carbono con resina epoxi sin curar; el autoclave la cura con presión y calor" },
+  { match: "s3-fabrica-pruebas", compound: "nitrogeno", why: "La cámara de vacío térmico enfría su forro negro con nitrógeno líquido a −192 °C (Airbus, Toulouse)" },
 ];
 
 /** The compound a sanctuary-3 challenge is drawn as (none for one not in the table: it keeps the sheet). */

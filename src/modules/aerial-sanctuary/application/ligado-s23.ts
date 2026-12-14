@@ -11,6 +11,7 @@ import { sitiosFondo } from "../data/fondo-hadal";
 import { CAMPUS_RETOS } from "../data/campus";
 import { RETOS_S2 } from "../data/fondo-marino";
 import { RETOS_RECEPCION } from "../data/recepcion-s6";
+import { RETOS_FABRICA } from "../data/fabrica-reino";
 import { initiationTasks } from "./initiation";
 import { CRIANZA_LIMULO } from "../domain/limulo";
 import { CRIADERO_LIMULO_AREA } from "../data/emblema-s2";
@@ -73,7 +74,7 @@ export const PROTAGONISTAS: Readonly<Record<2 | 3, readonly { readonly que: stri
 };
 
 /** El reto de una máquina de servicio: el del campus, el de la planta del 2 o el de la recepción del 6. */
-export const retoDeServicio = (id: string) => CAMPUS_RETOS[id] ?? RETOS_S2[id] ?? RETOS_RECEPCION[id];
+export const retoDeServicio = (id: string) => CAMPUS_RETOS[id] ?? RETOS_S2[id] ?? RETOS_RECEPCION[id] ?? RETOS_FABRICA[id];
 
 /** The trunk of a cap's column (D144, T109) belongs to its cap: «lanzadera-columna:tronco» → «lanzadera:tronco». */
 const deSuCasquete = (area: string): string => {

@@ -13,6 +13,7 @@ import { COMPOUNDS } from "@modules/trazos/data/compounds";
 import { CAMPUS_RETOS } from "./campus";
 import { procedureReto } from "@modules/sanctuary-one/application/challenges";
 import { RETOS_RECEPCION } from "./recepcion-s6";
+import { RETOS_FABRICA } from "./fabrica-reino";
 
 describe("santuario 3: cada reto se dibuja como un compuesto", () => {
   it("todos los retos del santuario tienen su compuesto", () => {
@@ -28,6 +29,7 @@ describe("santuario 3: cada reto se dibuja como un compuesto", () => {
       ...fieldJobs(createBiome(1)).map((j) => j.reto.chore),
       ...Object.values(CAMPUS_RETOS).map((q) => procedureReto(q).chore),
       ...Object.values(RETOS_RECEPCION).map((q) => procedureReto(q).chore),
+      ...Object.values(RETOS_FABRICA).map((q) => procedureReto(q).chore),
     ];
     expect(chores.length).toBeGreaterThanOrEqual(20);
     for (const c of chores) expect(compoundForChore(c.id), c.id).toBeDefined();

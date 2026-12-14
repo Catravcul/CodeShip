@@ -25,6 +25,7 @@ import { criaderoLimulo } from "./criadero-limulo";
 import { EMBLEMA_S2_POINT, buildCriaderoLimulo } from "./emblema-s2";
 import { BIOME_ISLAND, buildBiomeIsland, CORE_DEF, INNER_HALF } from "./bioma-island";
 import { DISTANCIA_MINIMA_M, LC39A, planLanzacohetes, solidosLanzacohetes, type LanzacohetesPlan } from "./lanzacohetes";
+import { MAQUINAS_FABRICA, PISOS_FABRICA } from "./fabrica-reino";
 import { DISTANCIA_STARSHIP_M, FRENADO_REINO, RECEPCION, planTorreStarship, solidosTorre, type TorreStarshipPlan } from "./recepcion-s6";
 
 /**
@@ -738,6 +739,9 @@ function buildTorreStarship(b: Builder, cubiertaY: number, porAire: (point: stri
   for (const a of P.arbol.areas) {
     if (!/:piso-\d+$/.test(a.id)) continue;
     const pid = `${a.id}:punto`;
+    // D160 (T123): the factory's machines on its floors, each with its challenge (data/fabrica-reino.ts).
+    const furnish = Object.values(PISOS_FABRICA).find((f) => f.name === a.label)?.furnish;
+    for (const q of MAQUINAS_FABRICA.filter((m) => m.furnish === furnish)) b.machine({ id: q.id, kind: "servicio", island: "plataforma", area: a.id, label: q.label, what: q.what, x: a.x + e.x + q.dx, y: a.y + e.y, z: a.z + e.z, reto: q.id }, pid);
     if (a.id === "torre-starship-columna-1:piso-1") b.machine({ id: "recepcion-lanzar", kind: "servicio", island: "plataforma", area: a.id, label: "Consola del director de lanzamiento", what: "Lanzar un pedido al 6 en Starship", x: a.x + e.x - 4, y: a.y + e.y, z: a.z + e.z, reto: "recepcion-lanzar" }, pid);
     porAire(pid, a.id, `${a.label} · Torre de la Starship`, "Lanzacohetes");
   }

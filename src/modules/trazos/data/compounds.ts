@@ -307,6 +307,10 @@ export const COMPOUNDS: readonly Compound[] = [
   { id: "pet", formula: "C10H8O4", name: "Poli(tereftalato de etileno), PET (una unidad)", pubchem: { name: "Polyethylene terephthalate" }, real: "Sólido blanco o transparente; en fibra, el poliéster", reality: "real", look: { palette: ["#f4f7ff", "#ffffff", "#141824"], particle: "fibras" }, molecule: pet },
   { id: "trietilaluminio", formula: "Al(C2H5)3", name: "Trietilaluminio (TEA)", pubchem: { name: "Triethylaluminum", cid: 16682 }, real: "Líquido incoloro que arde solo en el aire; con trietilborano, llama verde", reality: "real", look: { palette: ["#5dff8f", "#d0ffe0", "#021a0a"], particle: "llamas" }, molecule: tea },
   { id: "pirita", formula: "FeS2", name: "Pirita (disulfuro de hierro)", pubchem: { name: "Pyrite" }, real: "Cristales cúbicos amarillo latón con brillo metálico", reality: "real", look: { palette: ["#ffd76a", "#fff4c2", "#1c1404"], particle: "cristales" }, molecule: pyrite },
+  // T123 (D160): the kingdom's factory (aerial-sanctuary/data/retos-trazos.ts).
+  { id: "argon", formula: "Ar", name: "Argón", pubchem: { name: "Argon", cid: 23968 }, real: "Gas noble incoloro e inodoro, casi el 1 % del aire", reality: "real", look: { palette: ["#c9b6ff", "#f1ebff", "#120a2a"], particle: "burbujas" }, molecule: (() => { const d = new Draw("molecula", true); d.at("Ar", 0, 0); return d.done(); })() },
+  { id: "titanio", formula: "Ti", name: "Titanio", pubchem: { name: "Titanium", cid: 23963 }, real: "Metal gris plateado, ligero y que no se oxida; en polvo, gris oscuro", reality: "real", look: { palette: ["#b9c2cc", "#eef2f6", "#15191e"], particle: "polvo" }, molecule: new Draw("red").grid(4, 3, () => "Ti").done() },
+  { id: "tetrataenita", formula: "FeNi", name: "Tetrataenita (hierro-níquel de los meteoritos)", pubchem: { name: "Tetrataenite" }, real: "Metal gris con brillo, en láminas dentro de los meteoritos de hierro", reality: "real", look: { palette: ["#a7a39a", "#ecebe6", "#16150f"], particle: "cristales" }, molecule: salt("Fe", "Ni") },
   { id: "carbonato-calcio", formula: "CaCO3", name: "Carbonato de calcio", pubchem: { name: "Calcium carbonate", cid: 10112 }, real: "Polvo blanco o cristales incoloros (calcita); la cáscara del huevo", reality: "real", look: { palette: ["#fff8ef", "#ffffff", "#1d1a16"], particle: "polvo" }, molecule: caco3 },
 ];
 
@@ -321,4 +325,5 @@ export function compound(id: string): Compound {
 export const ELEMENT_COLOR: Readonly<Record<string, string>> = {
   H: "#ffffff", C: "#5a5a5a", N: "#3b5bff", O: "#ff2d2d", Cl: "#2fd33a", Na: "#ab5cf2", Ag: "#c0c0c0", Ca: "#3dff00",
   Fe: "#e06633", S: "#ffd52b", Si: "#f0c8a0", Mg: "#8aff00", Li: "#cc80ff", Co: "#f090a0", Al: "#bfa6a6",
+  Ar: "#80d1e3", Ti: "#bfc2c7", Ni: "#50d050",
 };

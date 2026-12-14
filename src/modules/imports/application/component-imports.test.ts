@@ -61,7 +61,7 @@ describe("components by import (IMP-10, IMP-11)", () => {
     expect(imports.inTransit("aerojet-r-4d")).toBe(1);
     expect(imports.offer("aerojet-r-4d-15-hipat").blocker).toBeUndefined();
     // It lands in the hangar after the real Hohmann transfer, on the station clock.
-    ops.tick(r4d.quote.gameHours + 0.01);
+    ops.tick(ops.fabricaH("pieza") + r4d.quote.gameHours + 0.01);
     imports.tick();
     expect(ops.station.hangar.count("aerojet-r-4d")).toBe(1);
     expect(imports.drainEvents()).toEqual([{ type: "llega", label: expect.stringMatching(/R-4D-11/), parts: { "aerojet-r-4d": 1 } }]);
@@ -92,7 +92,9 @@ describe("components by import (IMP-10, IMP-11)", () => {
     expect(o.blocker).toBeUndefined();
     expect(o.kg).toBeGreaterThan(1);
     solve(imports.start(o));
-    ops.tick(o.quote.gameHours + 0.01);
+    // T123 (D160): a whole vehicle is made in the 3's factory first.
+    expect(ops.deliveries.pending.at(-1)?.via).toMatchObject({ encargo: "nave" });
+    ops.tick(ops.fabricaH("nave") + o.quote.gameHours + 0.01);
     imports.tick();
     expect(ops.station.hangar.count("juventas-bus")).toBe(1);
     expect(ops.station.hangar.count("jura")).toBe(1);

@@ -36,10 +36,12 @@ describe("la recepción del 6 en el reino (D140, T107)", () => {
     for (const t of N.hollow.s1.towers) expect(MOLINOS_REINO.some((m) => m.id === t.id), t.id).toBe(true);
   }, 30000);
   it("su equipo pasa la revisión de realismo (80 puntos, nada en el aire)", () => {
-    const ids = new Set(["integracion-cargas", "almacen-recepcion", "control-captura", "muestras-s6", "taller-naves-s6"].flatMap((f) => FLOOR_PLANS.get(f)!.items.map((i) => i.model)));
+    const ids = new Set(["integracion-cargas", "almacen-recepcion", "control-captura", "muestras-s6", "taller-naves-s6", "fab-estructuras", "fab-motores", "fab-compuestos", "fab-ait"].flatMap((f) => FLOOR_PLANS.get(f)!.items.map((i) => i.model)));
     const low = [...ids].map((id) => ({ id, r: realism(model(id)) })).filter(({ r }) => r.score < MIN_SCORE || r.floating > 0);
     expect(low.map(({ id, r }) => `${id} (${r.score}: ${r.notes.join(", ")})`)).toEqual([]);
     expect(ids.has("rec-dragon-carga") && ids.has("rec-guantera-n2") && ids.has("rec-raptor-soporte")).toBe(true);
+    // D160 (T123): the factory's real equipment.
+    for (const id of ["fab-horno-vim", "fab-anillo-starship", "fab-impresora-metal", "fab-autoclave", "fab-camara-tvac", "fab-mesa-vibracion"]) expect(ids.has(id), id).toBe(true);
   });
   it("la torre de la Starship, fuera de la isla (D144: sus columnas suben del mar), a más de 300 m de todo edificio-árbol y de las otras estructuras", () => {
     const c = centroEstructura("recepcion");

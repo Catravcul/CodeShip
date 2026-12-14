@@ -94,8 +94,13 @@ El Santuario está en la Tierra (Doménica llegó a Cold Sanctuary desde la Tier
 
 ```
 créditos = ⌈ masa · multiplicador(Δv₁, Δv₂, Isp, tanques) · (US$/kg a LEO) / 1 000 ⌉
-retraso  = días de Hohmann × 4 min de estación por día
+retraso  = (días en la fábrica del reino + días de Hohmann) × 4 min de estación por día
 ```
+
+**La fábrica del reino (T123, D160).** Antes de despegar, cada pedido pasa por la fábrica del santuario 3, junto a sus
+plataformas ([recepcion-s6.md](recepcion-s6.md#la-fábrica-d160-t123-2026-12-14)): 1 día lo vivo, 7 el propulsante, 21 los
+kits, 45 una pieza y 120 una nave (`imports/domain/fabricacion.ts`, nuestro). Se suman al viaje (`Delivery.hoursTotal`) y
+se guardan en el envío (`ViaEnvio.encargo`, `fabricaH`); el precio no cambia.
 
 1 crédito = 1 000 US$ (valor de juego). Un día real de transferencia son 4 minutos del reloj de la estación (`GAME_HOURS_PER_TRANSIT_DAY`, valor de juego). Con el reloj de la estación (un día cada 24 min reales, [vida-a-bordo.md](vida-a-bordo.md#ritmo-de-los-días)), una transferencia de 372 días llega en unas 25 h de estación: algo más de un día a bordo, unos 25 minutos reales sin acelerar el tiempo. Antes era una hora por día de tránsito, con el día de 40 s.
 

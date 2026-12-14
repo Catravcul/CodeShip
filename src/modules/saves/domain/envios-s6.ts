@@ -15,10 +15,14 @@ export function enviosEnPartidas(slots: readonly { readonly level: number; reado
 }
 
 /** How it is now, as the kingdom's lists say it. */
-export function estadoEnvio(d: Pick<Delivery, "hoursLeft" | "hoursTotal" | "waiting">): string {
+export function estadoEnvio(d: Pick<Delivery, "hoursLeft" | "hoursTotal" | "waiting" | "via">): string {
   if (d.waiting) return "llegó al 6: espera sitio en el almacén de la estación";
   if (d.hoursLeft <= 1e-9) return "llega al 6";
   const h = Math.ceil(d.hoursLeft);
-  const hecho = Math.round((100 * (d.hoursTotal - d.hoursLeft)) / Math.max(1e-9, d.hoursTotal));
+  // T123 (D160): its first hours are in the kingdom's factory (aerial-sanctuary/domain/fabrica.ts says which step).
+  const fab = Math.max(0, d.via?.fabricaH ?? 0);
+  const viaje = Math.max(1e-9, d.hoursTotal - fab);
+  if (d.hoursTotal - d.hoursLeft < fab) return `en la fábrica del reino: despega en ${Math.ceil(fab - (d.hoursTotal - d.hoursLeft))} h`;
+  const hecho = Math.round((100 * (viaje - d.hoursLeft)) / viaje);
   return `en camino al 6: ${hecho} % del viaje, faltan ${h >= 48 ? `${Math.round(h / 24)} días` : `${h} h`}`;
 }

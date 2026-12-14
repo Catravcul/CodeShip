@@ -9,6 +9,7 @@ import type { Station } from "@modules/station/domain/station";
 import { DeliveryLine, type Delivery, type StationInbox } from "../domain/delivery";
 import { escapes, flightHours, MassDriver, type MassDriverSpec } from "../domain/mass-driver";
 import { importQuote, type ImportQuote } from "../domain/quote";
+import { encargoDeBienes, horasDeFabrica, type Encargo } from "../domain/fabricacion";
 import { towPlan, type TowPlan, type TugSpec } from "../domain/tug";
 import type { Wallet } from "../domain/wallet";
 import { installChore, orderChore, towChore } from "./challenges";
@@ -120,6 +121,14 @@ export class ImportOps {
     return importQuote(this.massKg(goods), this.launcher(launcherId).usdPerKg.value, this.d.regionAU(), this.d.stage, this.d.gameHoursPerTransitDay);
   }
 
+  /**
+   * T123 (D160): an order's hours in the 3's factory before it launches (imports/domain/fabricacion.ts), on the trip's
+   * clock: it reaches the station that much later.
+   */
+  fabricaH(encargo: Encargo): number {
+    return horasDeFabrica(encargo, this.d.gameHoursPerTransitDay);
+  }
+
   /** Why an order cannot be placed now, if so. */
   orderBlocker(goods: Amounts, launcherId: string): string | undefined {
     if (this.massKg(goods) <= 0) return "El pedido está vacío";
@@ -143,7 +152,9 @@ export class ImportOps {
         return `No se pidió: faltan ${missing.toLocaleString("es-ES")} créditos`;
       }
       this.wallet.spend(q.credits, `Pedido al Santuario: ${label}`);
-      const delivery = this.deliveries.send("santuario", label, goods, q.gameHours, { lanzador: l.id });
+      const encargo = encargoDeBienes(goods);
+      const fabricaH = this.fabricaH(encargo);
+      const delivery = this.deliveries.send("santuario", label, goods, fabricaH + q.gameHours, { lanzador: l.id, encargo, fabricaH });
       this.events.push({ type: "pedido", delivery, credits: q.credits });
       this.d.onOrder?.(q, goods, l);
     });
@@ -158,11 +169,12 @@ export class ImportOps {
    * An order of living cargo (modules/adoption): paid at once, it flies the same Hohmann transfer and lands
    * through the same inbox; it brings nothing to the store (the animals go to their area when it lands).
    */
-  orderKg(label: string, kg: number, launcherId: string, portador?: string): Delivery {
+  orderKg(label: string, kg: number, launcherId: string, portador?: string, encargo: Encargo = "vivo"): Delivery {
     const q = this.quoteKg(kg, launcherId);
     if (!this.wallet.canSpend(q.credits)) throw new Error(`Faltan ${Math.ceil(q.credits - this.wallet.balance).toLocaleString("es-ES")} créditos`);
     this.wallet.spend(q.credits, `Pedido al Santuario: ${label}`);
-    const delivery = this.deliveries.send("santuario", label, {}, q.gameHours, { lanzador: launcherId, ...(portador ? { portador } : {}) });
+    const fabricaH = this.fabricaH(encargo);
+    const delivery = this.deliveries.send("santuario", label, {}, fabricaH + q.gameHours, { lanzador: launcherId, ...(portador ? { portador } : {}), encargo, fabricaH });
     this.events.push({ type: "pedido", delivery, credits: q.credits });
     return delivery;
   }

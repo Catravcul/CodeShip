@@ -20,5 +20,9 @@ describe("los envíos del 6 vistos desde el 3 (T121, D158)", () => {
     expect(estadoEnvio({ hoursLeft: 60, hoursTotal: 120 })).toBe("en camino al 6: 50 % del viaje, faltan 3 días");
     expect(estadoEnvio({ hoursLeft: 5, hoursTotal: 120 })).toContain("faltan 5 h");
     expect(estadoEnvio({ hoursLeft: 0, hoursTotal: 120, waiting: true })).toContain("espera sitio");
+    // T123 (D160): first the kingdom's factory; the trip's share counts from the launch.
+    const via = { lanzador: "starship", encargo: "nave" as const, fabricaH: 20 };
+    expect(estadoEnvio({ hoursLeft: 130, hoursTotal: 140, via })).toBe("en la fábrica del reino: despega en 10 h");
+    expect(estadoEnvio({ hoursLeft: 60, hoursTotal: 140, via })).toBe("en camino al 6: 50 % del viaje, faltan 3 días");
   });
 });

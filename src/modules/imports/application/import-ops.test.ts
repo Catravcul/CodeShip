@@ -78,7 +78,8 @@ describe("imports from the Sanctuary", () => {
     solve(s);
     expect(ops.wallet.balance).toBe(5000 - q.credits);
     expect(letters).toEqual([`${q.credits}`]);
-    ops.tick(q.gameHours - 1);
+    // T123 (D160): first its days in the 3's factory, then the transit.
+    ops.tick(ops.fabricaH("suministros") + q.gameHours - 1);
     expect(station.stock.amount("kit")).toBe(0);
     ops.tick(1.01);
     expect(station.stock.amount("kit")).toBe(2);
@@ -142,7 +143,8 @@ describe("living cargo for the species catalogue (VID-32)", () => {
     const d = ops.orderKg("20 medakas adultas (Medaka)", 12, "starship");
     expect(ops.wallet.balance).toBe(100 - q.credits);
     expect(d.goods).toEqual({});
-    ops.tick(q.gameHours + 0.01);
+    expect(d.via).toMatchObject({ encargo: "vivo", fabricaH: ops.fabricaH("vivo") });
+    ops.tick(ops.fabricaH("vivo") + q.gameHours + 0.01);
     expect(ops.drainEvents()).toContainEqual(expect.objectContaining({ type: "llegada", delivery: expect.objectContaining({ id: d.id }) }));
     expect(station.stock.amount("xenon")).toBe(50);
     expect(ops.deliveries.pending).toHaveLength(0);

@@ -16,8 +16,9 @@ body.in-tasks .cab-where, body.in-areas .cab-where, body.in-settings .cab-where 
 .journey-bar.s3-bar { width: calc(100vw - 244px); min-width: 140px; max-width: 300px; }
 body.in-island-nav .cab-toast, body.in-tasks .cab-toast, body.in-areas .cab-toast { display: none; }
 /* A post's challenge (s3-iniciacion-1): what the step on screen is doing: T71 (D84), a corner line (`.hud-aviso`). */
-.cab-machine .cm-who { margin: 0; font-size: 12px; color: #d8f6ff; }
+.cab-machine .cm-who, .cab-machine .cm-pedidos { margin: 0; font-size: 12px; color: #d8f6ff; }
 .cab-machine .cm-who .cm-ok { color: #37e07a; }
+.cab-machine .cm-envios { margin: 2px 0 0; padding-left: 16px; max-height: 96px; overflow-y: auto; font-size: 11px; color: #c8e8f4; }
 body.in-duel .vstick.s3-move, body.in-duel .cab-machine, body.in-duel .s3-bar { display: none !important; }
 /* Flying by hand: the pad replaces the move stick; the place tag stays at the top. */
 body.has-rcs-pad .vstick.s3-move { display: none !important; }

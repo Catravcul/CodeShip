@@ -142,3 +142,8 @@ miembros (el personal, los maestros, las entrenadoras, el personal de la planta,
 añade uno que no entra en el modelo, falla (fuera, solo lo dicho y por qué). Durante 30 días: cada uno en un sitio y
 solo uno en cada bloque, ningún área por encima de su aforo ni dos en el mismo hueco, ningún área vacía mientras haya
 gente suelta ni con más de la mitad, los compañeros cambian de un día a otro y ninguna pareja va junta todos los días.
+
+**El desalojo (T121, D158)**: `conDesalojo(modelo, { refugio, cierra })` da el mismo modelo con las áreas dentro de la
+distancia de un lanzamiento cerradas y quien iba a ellas (por el reparto o por lo fijo) en el refugio; quien iba a lo abierto
+sigue repartido; un miembro nuevo entra sin más; al acabar, el modelo de siempre. El 3 lo usa en el reto «Despegue»
+(`rotacion.ts` `desalojarS3`); prueba en `reparto.test.ts` y `rotacion.test.ts`.

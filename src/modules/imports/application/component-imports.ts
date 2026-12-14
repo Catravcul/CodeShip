@@ -108,7 +108,7 @@ export class ComponentImports {
     const chore = orderChore(offer.label, offer.quote, `${launcher.name} (${carrier})`);
     return new StationSession(chore, new ChoreRun(chore, 2), () => {
       if (!this.ops.wallet.canSpend(offer.quote.credits)) return `No se pidió: faltan ${es(offer.quote.credits - this.ops.wallet.balance)} créditos`;
-      const delivery = this.ops.orderKg(offer.label, offer.kg, launcher.id);
+      const delivery = this.ops.orderKg(offer.label, offer.kg, launcher.id, offer.shipment.carrier === "libre" ? "libre" : offer.shipment.carrier.id);
       this.inFlight.set(delivery.id, { label: offer.label, parts: offer.parts });
       for (const id of Object.keys(offer.parts)) this.obtained.add(id);
     });

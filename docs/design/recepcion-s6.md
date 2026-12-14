@@ -93,8 +93,28 @@ cumple los 300 m mínimos de todo edificio-árbol (`DISTANCIA_MINIMA_M`).
 La API de pedidos del 6 (`imports/application/import-ops.ts`, `DeliveryLine`) vive solo en la partida del 6: lo que
 está «En camino» no se guarda ni lo lee otro nivel. Queda el dato: `viaDelPedido(lanzador, portador)`
 (`domain/recepcion.ts`) dice, para cada envío que hace `planShipment` (Cygnus / Dragon / libre; Falcon 9, Falcon Heavy,
-Starship), de qué plataforma del reino sale y cómo vuelve lo que lleva. **Hueco**: cuando la partida guarde los envíos
-en camino, el Control de captura y el almacén pueden enseñarlos (qué llega, por qué plataforma y cuándo).
+Starship), de qué plataforma del reino sale y cómo vuelve lo que lleva. **T121 (D158), cerrado**: cada envío guarda su
+lanzador y su portador (`Delivery.via`), la partida del 6 guarda lo que va en camino (`SpaceState.envios`,
+`DeliveryLine.snapshot/restore`) y el 3 lee la última partida del 6 (`saves/domain/envios-s6.ts` `enviosEnPartidas`):
+las cuatro máquinas de la recepción (captura, integración, almacén y director de lanzamiento) enseñan en su tarjeta
+«Pedidos del 6 (n)»: cada uno con su lanzador, su plataforma (39A o torre), su estado («en camino al 6: 42 % del viaje,
+faltan 3 días», «espera sitio en el almacén») y cómo vuelve; el botón naranja ofrece «Ver la máquina» para leerla.
+Queda (nuestro): los componentes pedidos con `ComponentImports` se recuperan como envío pero no su lista de piezas.
+
+## La captura y el despegue, como se ven (T121, D158)
+
+- **La captura** (`domain/recepcion.ts` `capturaEn`, `adapters/three/s3-recepcion.ts` `TorreVida`): al superar el reto
+  «Captura» una Starship de carga cae de panza sobre la torre, gira a vertical encendiendo sus Raptor, baja cada vez más
+  despacio y los brazos se cierran bajo sus puntos de apoyo; se queda 40 s y se retira. El tiempo va comprimido (~20 s;
+  nuestro). Se caza por la **cara trasera** de la torre, con su propio carro y sus dos brazos (nuestro: los de delante
+  sujetan la pila del Super Heavy); es la cara de la máquina «Brazos de captura de la torre».
+- **El despegue** (`despegueEn`): al superar «Despegue» la pila sube con ~0,5 g (empuje/peso ~1,5 al despegar) y su
+  llama hasta perderse (22 s); luego hay otra pila (nuestro). **El desalojo**: al empezar el reto la regla de distancia
+  (~2,4 km) cierra todo lo del reino a menos de esa distancia de la torre; con la jornada compartida
+  (`modules/jornada` `conDesalojo`, `application/rotacion.ts` `desalojarS3`/`desalojadoDe`) cada maestro que iba a un
+  área o a su puesto dentro de ella vuela a su sitio del **refugio** (en el aire, 150 m más allá de la distancia, lejos
+  del centro del reino; nuestro) y, al acabar el despegue (o si el reto no se termina), vuelve a su jornada. Las
+  entrenadoras humanas viven en la isla: no entran.
 
 ## Lo nuestro y lo que falta
 
@@ -102,8 +122,7 @@ en camino, el Control de captura y el almacén pueden enseñarlos (qué llega, p
   de vuelta; la distribución de cada piso; que todo pase por el reino; la Starship de 135 t de vuelta; la Varda y la
   Dragon amerizando junto a la isla.
 - **Ficción**: el submarino que baja la carga por el tronco; las columnas de 40 km de los edificios-árbol.
-- **Falta**: animar una captura (la nave que baja, enciende y se queda entre los brazos); que el reto «Despegue» vacíe
-  de verdad los pisos; enseñar los pedidos en camino del 6 (el hueco de arriba).
+- **Hecho en T121**: la captura animada, el desalojo del «Despegue» y los pedidos del 6 en camino (arriba).
 
 Fuentes: [Guinness, la torre de Starbase](https://www.guinnessworldrecords.com/world-records/694843-tallest-launch-tower),
 [Wikipedia, Starship](https://en.wikipedia.org/wiki/SpaceX_Starship),

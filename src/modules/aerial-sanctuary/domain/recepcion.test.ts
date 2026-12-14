@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { aire } from "./caida-libre";
-import { frenadoEnElReino, paracaidasEnElReino, propulsanteDeFrenado, viaDelPedido } from "./recepcion";
+import { DESPEGUE_ANIM, capturaEn, despegueEn, frenadoEnElReino, paracaidasEnElReino, propulsanteDeFrenado, viaDelPedido } from "./recepcion";
 import { safetyDistanceM } from "./safety";
 
 describe("la recepción del 6 en el reino (D140, T107): qué llega a 40 km y cómo", () => {
@@ -39,5 +39,30 @@ describe("la recepción del 6 en el reino (D140, T107): qué llega a 40 km y có
   });
   it("lanzar una Starship llena pide más de 2 km de distancia (la regla de Cold Sanctuary): el reino entero se vacía", () => {
     expect(safetyDistanceM(4900000)).toBeGreaterThan(2000);
+  });
+});
+
+describe("la captura y el despegue, como se ven (T121, D158)", () => {
+  it("la captura: cae de panza, gira encendiendo, baja cada vez más despacio, los brazos se cierran y se apagan los motores", () => {
+    expect(capturaEn(0)).toMatchObject({ tumbada: 1, motores: false, brazos: 0 });
+    expect(capturaEn(5).motores).toBe(true);
+    let antes = Infinity;
+    for (let t = 0; t < 17; t += 0.5) {
+      const c = capturaEn(t);
+      expect(c.alto).toBeLessThanOrEqual(antes);
+      expect(c.brazos).toBe(0);
+      antes = c.alto;
+    }
+    expect(capturaEn(16.9).alto).toBeLessThan(1);
+    expect(capturaEn(16.9).tumbada).toBe(0);
+    const fin = capturaEn(30);
+    expect(fin).toEqual({ alto: 0, tumbada: 0, motores: false, brazos: 1, fin: true });
+  });
+
+  it("el despegue sube con ~0,5 g hasta perderse de vista", () => {
+    expect(despegueEn(0)).toEqual({ alto: 0, motores: true, fin: false });
+    expect(despegueEn(10).alto).toBeCloseTo(0.5 * 0.5 * 9.80665 * 100, 3);
+    expect(despegueEn(DESPEGUE_ANIM.duraS).fin).toBe(true);
+    expect(despegueEn(DESPEGUE_ANIM.duraS).alto).toBeGreaterThan(1000);
   });
 });

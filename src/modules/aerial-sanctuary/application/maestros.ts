@@ -366,6 +366,11 @@ export class Maestros {
    * (ambos incluidos), por las puertas (domain/vuelo-esferas.ts caminoDeVuelo). Sin él, derecho.
    */
   vuelo?: (a: P3, b: P3) => readonly P3[];
+  /**
+   * T121 (D158): el desalojo al lanzar (application/rotacion.ts `desalojadoDe`): su sitio en el refugio, fuera de la
+   * distancia de seguridad, mientras dura; allí se queda en el aire. Sin él (o undefined), su jornada de siempre.
+   */
+  refugio?: (id: string, hour: number, day: number) => P3 | undefined;
 
   constructor(
     readonly plan: MaestrosPlan,
@@ -401,6 +406,11 @@ export class Maestros {
     // T101 (D130): el emblema del 2 en su forma humana no es maestro: lo dice.
     const de = p.def.emblema ? `${p.def.nombre[0]!.toUpperCase()}${p.def.nombre.slice(1)}, el emblema del santuario, en su forma humana` : `${p.def.nombre[0]!.toUpperCase()}${p.def.nombre.slice(1)}, ${p.def.nombre.startsWith("el ") ? "maestro" : "maestra"} de ${p.def.materia}`.replace(/ de el /, " del ");
     const fijo = (t: TareaId) => (e: number) => ({ tarea: t, tt: e });
+    const ref = this.refugio?.(p.def.id, hour, day);
+    if (ref) {
+      const mov = (e: number): Mov => ({ x: ref.x, y: ref.y + Math.sin(e * 0.8 + ref.x) * 0.8, z: ref.z, yaw: 0, tarea: "volar", gesto: "cernirse", tt: e });
+      return { key: `refugio|${ref.x}|${ref.z}`, at: ref, yaw: 0, rama: true, label: `${de}: desalojado por el lanzamiento, lejos de la torre (la regla de distancia)`, tarea: fijo("volar"), mueve: (e) => mov(e) };
+    }
     // T77 (D98): duerme y descansa en su cama de la Residencia, a talla humana (entra como en su puesto).
     // T101: el emblema pasa también su tiempo libre en su aposento (su forma de especie vive en el fondo de la fosa).
     const cama = tr.que === "dormir" || tr.que === "descanso" || (tr.que === "libre" && p.def.emblema) ? this.camaEn?.(p.def.id) : undefined;
@@ -758,7 +768,7 @@ export class Maestros {
         if (D > 0.05) s.yaw = Math.atan2(t.b.x - t.a.x, t.b.z - t.a.z);
         const vuela = t.modo === "vuela";
         const sale = m.fuera && !t.fuera;
-        const verbo = t.chico !== undefined ? (!t.sale ? `entra a la carrera, a talla humana, en ${m.sala ?? "su puesto"}` : "sale a talla humana") : vuela ? (sale ? this.textos.aSalir : t.fuera && !m.fuera ? this.textos.aVolver : m.ensena ? "vuela con los recién llegados a la clase sobre el mar" : m.fuera ? this.textos.porFuera : m.entrada ? (m.post !== undefined ? `vuela a toda velocidad a su puesto ${m.post}` : `vuela a toda velocidad a ${m.sala ?? "su piso"}`) : "vuela a su rama") : "anda a su sitio";
+        const verbo = t.chico !== undefined ? (!t.sale ? `entra a la carrera, a talla humana, en ${m.sala ?? "su puesto"}` : "sale a talla humana") : vuela ? (sale ? this.textos.aSalir : t.fuera && !m.fuera ? this.textos.aVolver : m.ensena ? "vuela con los recién llegados a la clase sobre el mar" : m.fuera ? this.textos.porFuera : m.entrada ? (m.post !== undefined ? `vuela a toda velocidad a su puesto ${m.post}` : `vuela a toda velocidad a ${m.sala ?? "su piso"}`) : m.key.startsWith("refugio|") ? "vuela al refugio, lejos de la torre: desalojo por el lanzamiento" : "vuela a su rama") : "anda a su sitio";
         // Andando, el reloj de la marcha es el del tramo: la zancada y lo que avanza van juntos.
         return { ...comun, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.yaw, tarea: vuela ? "volar" : "andar-erguido", tt: s.e, label: `${quien}: ${verbo}`, anda: !vuela, vuela, talla: t.chico ?? p.est, oculto: false, fuera: !!t.fuera, forma: s.forma, ...(s.forma === "especie" ? { gesto: vuela ? "volar" : "andar" } : {}) };
       }

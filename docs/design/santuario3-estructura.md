@@ -25,6 +25,9 @@
 > cargas y el almacén (sus dos pisos libres); en el hueco de la corona, la **torre de la Starship** con sus pisos, que
 > lanza al 6 lo que no cabe en un Falcon y caza lo que vuelve (a 40 km ningún paracaídas aterriza). §18 y
 > [recepcion-s6.md](recepcion-s6.md).
+> **Hecho (T121, 2026-12-14, D158)**: los vuelos del reino rodean troncos, pisos y hélices (`data/vuelo-reino.test.ts`);
+> en cada tronco del reino se entra y se nada; bajo los pisos, ramas de frutales en hélice; la torre caza la Starship al
+> superar «Captura»; «Despegue» desaloja el reino con la jornada compartida; los pedidos del 6 en camino, en la recepción.
 > **Hecho (T104, 2026-12-14, D134, D135)**: el protector es ahora un **dragón realista** (carne, escamas, cuernos, cuatro
 > patas, alas de membrana) tan largo como la anaconda del 1 (3,57 km), que ronda el reino lejos de todo y descansa
 > planeando en lo alto; los drones y su hangar, **fase 2** (§17).

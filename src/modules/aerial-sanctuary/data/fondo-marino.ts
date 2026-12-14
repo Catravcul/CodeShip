@@ -5,9 +5,8 @@ import type { RackKind } from "@modules/life-support/domain/eclss";
 import { balanceS2, type TasasS2 } from "../domain/autosustento-s2";
 import { INNER_HALF } from "./bioma-island";
 import { PLANTA_EN_EL_SOL, type EsferaPisoDef } from "./pisos-esfera";
-import { etapasEnCuna } from "../domain/limulo";
+import { CRIANZA_LIMULO, NACIDAS_LIMULO, adultoLimulo } from "../domain/limulo";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
-import { NACIMIENTO_EMBLEMA_S2 } from "./agujero-negro";
 
 /**
  * SANCTUARY 2 UNDER THE SEA FLOOR (D65, T65; Berón 2026-12-11: «la nave que ha pasado a sanctuary2 en teoría está bajo el
@@ -76,9 +75,10 @@ export function pasoArriba(cangrejoSale: boolean = PASO_ARRIBA.cangrejoSale): { 
   const P = PASO_ARRIBA;
   const sub = { quien: "el submarino Limiting Factor", diagonal: Math.hypot(P.submarino.ancho, P.submarino.alto), largo: P.submarino.largo };
   if (!cangrejoSale) return sub;
-  const fases = etapasEnCuna(NACIMIENTO_EMBLEMA_S2.radio);
-  const L = Math.max(0, ...fases.map((e) => e.real * ESCALA_EMBLEMA));
-  const crab = { quien: "el cangrejo herradura al salir del agujero negro", diagonal: Math.hypot(P.anchoParte * L, P.altoParte * L), largo: L };
+  // T111 (D145): it leaves the black hole as a larva; it goes out by this gate to the deep from its nursery in the ship
+  // («nave»: grown, at most the adult) or straight after hatching («fondo»).
+  const L = CRIANZA_LIMULO.donde === "nave" ? adultoLimulo() : NACIDAS_LIMULO[0]!.real * ESCALA_EMBLEMA;
+  const crab = { quien: "el cangrejo herradura al irse a lo hondo", diagonal: Math.hypot(P.anchoParte * L, P.altoParte * L), largo: L };
   return crab.diagonal > sub.diagonal ? crab : sub;
 }
 

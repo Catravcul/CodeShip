@@ -4,7 +4,7 @@ import { HOLLOW, NAVE, hollowPlan } from "./montana";
 import { AUTOSUSTENTO_S2, BALANCE_S2, ENTRADA_S2, FONDO_MARINO, PASO_ARRIBA, largoEsclusaArriba, pasoArriba, radioPozoArriba, PLANTA_S2, RETOS_S2, SIN_ANIMALES_DE_GRANJA, cotasS2, geotermiaC, piezasPlanta } from "./fondo-marino";
 import { ESCLUSA_S2, FUERA_DE_LA_ESCLUSA, bocaDelPozo, compuertasAbiertas, enElPozo, enViaje, largoPozo, plantaEnMundo, viajeEsclusa } from "./planta-s2";
 import { COMPUERTAS_S2, dondeCompuerta } from "./compuertas";
-import { NACIMIENTO_EMBLEMA_S2 } from "./agujero-negro";
+import { adultoLimulo } from "../domain/limulo";
 import { retoWord } from "@modules/chores/domain/palabra";
 import { shortestWay } from "../domain/route";
 
@@ -166,11 +166,11 @@ describe("D146 (T110): la compuerta de arriba, a la medida de lo que sale", () =
     expect(radioPozoArriba(false)).toBe(P.radioMin);
     expect(pasoArriba(false).quien).toMatch(/Limiting Factor/);
     expect(radioPozoArriba(false)).toBeGreaterThan(Math.hypot(P.submarino.ancho, P.submarino.alto) / 2 + 2);
-    // The crab: its last phase in the cradle (~143 m at ×776), head first; its section and its margin all round.
+    // The crab (T111): grown in its nursery, at most the adult (466 m), head first; its section and its margin all round.
     const c = pasoArriba(true);
     expect(c.quien).toMatch(/cangrejo/);
     expect(c.largo).toBeGreaterThan(100);
-    expect(c.largo).toBeLessThanOrEqual(2 * NACIMIENTO_EMBLEMA_S2.radio);
+    expect(c.largo).toBeLessThanOrEqual(adultoLimulo() + 1e-9);
     expect(radioPozoArriba(true)).toBeCloseTo(c.diagonal / 2 + P.margen, 9);
     expect(ENTRADA_S2.pozoR).toBe(radioPozoArriba(P.cangrejoSale));
     expect(ENTRADA_S2.rocaR).toBeGreaterThan(ENTRADA_S2.pozoR + 50);

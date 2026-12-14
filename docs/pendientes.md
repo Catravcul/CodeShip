@@ -1,3 +1,52 @@
+# Pendientes abiertos (para retomar desde otro chat)
+
+> D161 (Berón, 2026-12-14): «todo lo pendiente debe estar apuntado para poder retomar desde otro chat». Una sesión nueva
+> lee esto, [plan-2026-12-14.md](plan-2026-12-14.md) (D133–D161, T103–T123, todas 🟩) y el último relevo
+> ([relevo.md](relevo.md)). Al resolver un punto, se borra de aquí y se apunta en el CHANGELOG.
+
+## Fase 2 (decididas por Berón, a la espera)
+
+| Qué | Dónde | Falta |
+| --- | --- | --- |
+| Armadura de placas del kraken (D151) | `ARMADURA_KRAKEN.activa = false` en `aerial-sanctuary/domain/kraken.ts`; [emblemas-y-protectores.md](design/emblemas-y-protectores.md) | Que Berón diga de qué son las placas y si cubren cabeza y brazos |
+| El dragón de drones (D135) | `DRONES_EN_ESCENA = false`; [dragon-drones.md](design/dragon-drones.md) | La migración del dragón de nubes a 48+ drones |
+| Repo común `santuarios-canon` (D132) | borrador en `/mnt/project-files/santuarios-canon/` | Berón lo crea vacío e instala la app de Claude |
+
+## Santuario 2
+
+- El vuelo libre con el joystick aún atraviesa al kraken (los «Ir», la fauna y los maestros ya lo rodean, T120).
+- La luz azul de la nave tiñe al kraken de verde azulado (T115).
+- Nadando, la figura de ella va casi vertical (pose de flotar de `personFigure`, T117).
+- En la planta, a pie en 1.ª persona, los rótulos de las salas quedan muy cerca de los ojos (T119).
+- Sin comprobar en vivo: el cartel de la compuerta de la planta de lejos (T119), el criadero del cangrejo en el Mapa y el
+  kraken sólido / vuelos a escala de la nave (T120: solo pruebas).
+- Recorrido PX de la secuencia Mapa → planta → compuerta (T119) sin entrada en `tools/experiencia`.
+- Irosene y Lizmibet tienen puesto en la planta y en el Cuartel: Berón debe decir cuál manda.
+- Las esferas del 2 no se mueven (movimiento 0) hasta que el andar las siga.
+- El cangrejo herradura adulto del fondo, quieto (sin conductas en vivo).
+
+## Santuario 3
+
+- Bajo el reino, la esquina sigue diciendo el área de la que salió (T118).
+- Las entrenadoras (viven en la isla) no se desalojan con el «Despegue» (T121).
+- Los arcos entre colmillos del dragón apenas se ven (finos, 0,07 s); se pueden engordar o alargar (T122).
+- `domain/caida-libre.ts` ya no se usa en escena (T118): borrar o reutilizar.
+- Recorridos PX-49 y PX-51 sin verificar tras los cambios del reino.
+
+## Santuario 6 y la fábrica
+
+- Que el 6 pueda mandar metal de asteroide a la fábrica del reino como orden propia (T123).
+- Que la ventana de envíos del 6 diga «en la fábrica» (T123).
+- Recuperar desde el 3 la lista de piezas de un pedido de componentes (T121, T123).
+- PX-47: el atraque manual toca el botón naranja.
+
+## Todos los santuarios
+
+- Emblema y protector de los santuarios 4, 5 y 6 (a la talla de la anaconda, D134).
+- La prueba `qa-vivo/lista.test.ts` se rompe cada vez que se añade algo: regenerar con `REVISION_ESCRIBIR=1` al fusionar.
+
+---
+
 # Pendientes: lo que el interruptor «solo real» apaga
 
 Decisión de Berón (2026-11-16): «empezamos de cero con naves y procesos reales». Con la corrección de las

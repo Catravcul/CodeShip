@@ -8,7 +8,7 @@
 > cada una a su escena. La planta, real y a escala, separada por la roca (Cold Sanctuary `sitio-nuclear.md` §4 y §25). En
 > la esfera: fuera las estatuas y sus terrazas (quedan las esferas), planetas que caben en su órbita, todo (también el Sol)
 > quieto o igual de lento, y el agujero negro transparente para ver las fases del emblema. Protector del 2: el **kraken**
-> (desde T103, D133: el de la leyenda de Pontoppidan, a la escala de la anaconda); emblema: el **cangrejo herradura** (sangre azul, D130); el pulpo queda de maestro. Tareas T95–T101.
+> (desde T115, D150: un pulpo gigante de catorce brazos y cabeza enorme, a la escala de la anaconda; antes, T103, el de la leyenda de Pontoppidan); emblema: el **cangrejo herradura** (sangre azul, D130); el pulpo queda de maestro. Tareas T95–T101.
 
 El santuario 2 (Santuario Marino, nivel 2) es la nave de la montaña: una esfera llena de agua con burbujas de aire para
 cada construcción ([montana-hueca.md](montana-hueca.md) «La nave de agua», D59–D61). Es la misma escena que el 3
@@ -21,12 +21,14 @@ Todo en [emblemas-y-protectores.md](emblemas-y-protectores.md). El **emblema** d
 transparente y pasa allí sus fases reales (huevo, embrión, larva «trilobites», mudas) a la escala común (×776); cuando
 ya no cabe sale por la compuerta de arriba al fondo de la fosa, donde yace el adulto (466 m); dentro de la nave vive en
 su forma humana con los maestros (duerme, come, aprende). Su cinemática repasa sus fases. El **protector** es el
-**kraken** de la leyenda (T103, D133–D134: ficción, Pontoppidan 1755; ya no el calamar colosal): un lomo como una isla
-de 1 049 × 420 m y diez brazos de 2 520 m, tan largo como la anaconda del 1 (3,6 km). Vive en la mitad de arriba de la
-esfera, con el lomo contra el techo bajo la compuerta de arriba (la salida de la cuna) y los brazos por la pared, por
-encima de los pisos, el Sol, los planetas y las compuertas del ecuador (nuestro); guarda la cuna quieto, deja pasar al
-cangrejo que sale (entre dos brazos y por encima del lomo), gira despacio alrededor de la compuerta de día y espera
-quieto de noche ([emblemas-y-protectores.md](emblemas-y-protectores.md)). Los dos tienen su área en el Mapa. El **pulpo** queda solo de maestro, y el maestro que
+**kraken**, un **pulpo gigante de cabeza enorme** (T115, D150–D151: ficción sobre el pulpo real; antes, T103, el lomo-isla
+de la leyenda de Pontoppidan, que queda como su historia): manto de 1 275 × 1 020 m, el doble que el de un pulpo para sus
+brazos (su intelecto: el pulpo real tiene ~500 millones de neuronas, dos tercios en los brazos), ojos ámbar que brillan y
+catorce brazos de 1 912 m con ventosas, tan largo como la anaconda del 1 (3,6 km). Vive agarrado a la cúpula de la nave,
+con los brazos por la pared, lejos del eje y de la compuerta de arriba y por encima de los pisos, el Sol y los planetas;
+sus brazos ondulan, exploran y se enroscan; guarda la cuna quieto, deja subir por el eje al cangrejo que sale, repta por
+la cúpula alrededor de la compuerta de día (con un chorro del sifón a ratos) y acecha de noche, oscuro y erizado; su
+armadura de placas es la fase 2, preparada y apagada ([emblemas-y-protectores.md](emblemas-y-protectores.md)). Los dos tienen su área en el Mapa. El **pulpo** queda solo de maestro, y el maestro que
 entra por el cangrejo es el **gusano de Pompeya** ([maestros-s2.md](maestros-s2.md)).
 
 ## El Cuartel de entrenamiento (D119, T95; 2026-12-13)

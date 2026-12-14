@@ -12,7 +12,7 @@ vive como un miembro) y un **protector** (guarda la cuna del emblema; puede ser 
 | Santuario | Emblema | Dónde nace | Protector |
 | --- | --- | --- | --- |
 | 1 Terrestre | el cerdo ([cerdo-gigante.md](cerdo-gigante.md)) | el globo de agua | la anaconda (`sanctuary-one/domain/anaconda.ts`) |
-| 2 Marino | **el cangrejo herradura** (*Limulus polyphemus*) | el agujero negro transparente (T98) | **el kraken** de la leyenda (T103) |
+| 2 Marino | **el cangrejo herradura** (*Limulus polyphemus*) | el agujero negro transparente (T98) | **el kraken**, un pulpo gigante de cabeza enorme (T115) |
 | 3 Aéreo | la abeja ([pupa-abeja.md](pupa-abeja.md)) | su esfera (T94) | **el dragón** ([dragon.md](dragon.md); el de drones, fase 2) |
 
 El **pulpo** ya no es emblema de nadie: es maestro del 2 ([maestros-s2.md](maestros-s2.md)).
@@ -61,7 +61,7 @@ Con la abeja diez veces más pequeña, su salida de la nube y su vuelo al flanco
 `fauna/domain/protector.ts`: `LARGO_PROTECTOR` = la anaconda adulta (4,6 m) a ×776 = **3 569,6 m** de cabeza a cola
 (ficción). Cada protector se dibuja con `escalaProtector(su largo real)` y `aLaPar` comprueba que no se aparta más del
 15 % (nuestro). El dragón del 3 (11 m reales, ×324,5): 3,57 km de cabeza a cola y 3,9 km de alas. El kraken del 2 crece
-con la misma regla (T103). Prueba: `fauna/domain/protector.test.ts` y la de cada protector.
+con la misma regla (T103; desde T115, manto, cabeza y brazo). Prueba: `fauna/domain/protector.test.ts` y la de cada protector.
 
 ## El protector del 3: el dragón (D135, T104)
 
@@ -135,51 +135,72 @@ ellos, **sin contar entre ellos**; vive como ellos (duerme en su cama de la Resi
 está ya nacido (el primero de su puesta); los que se gestan en el agujero negro son sus hermanos. Su ficha: el Mapa (el
 área del emblema) y su etiqueta cerca de él.
 
-## El protector del 2: el kraken de la leyenda (D133, D134, T103; antes D129–D130, T101)
+## El protector del 2: el kraken, un pulpo gigante de cabeza enorme (D150, D151, T115; antes D133–D134, T103)
 
-![T103 en vivo (iPhone 13): el kraken visto desde abajo, abrazado a la mitad de arriba de la nave con sus diez brazos de ventosas; su lomo de isla con peñas, percebes y algas, visto desde encima, bajo la compuerta](../screenshots/t103-kraken-leyenda-s2.jpg)
+![T115 en vivo (iPhone 13): el kraken agarrado a la cúpula de la nave, visto desde el eje: su manto enorme y abombado, gris azulado y rugoso, los ojos ámbar de pupila en raya y sus catorce brazos abiertos por la pared con las puntas enroscadas; de cerca, un brazo con sus ventosas](../screenshots/t115-kraken-pulpo-s2.jpg)
 
-Berón, 2026-12-14: «el kraken no es un pulpo colosal, debe ser la versión ficticia». **Ficción**: el monstruo de los
-pescadores noruegos tal como lo escribió **Erik Pontoppidan** («Det første Forsøg paa Norges naturlige Historie»,
-1752–53; en inglés, «The Natural History of Norway», Londres 1755, parte II, cap. VIII): un lomo como una isla flotante
-«de milla y media inglesa de contorno» (el menor de los tamaños que le dieron), con brazos que salen del agua como
-cuernos «tan altos y gruesos como los mástiles de un barco mediano» y que hundirían «al mayor navío de guerra»; donde está,
-los pescadores sondan 20–30 brazas en vez de 80–100 y los peces se juntan encima; al hundirse levanta un remolino; unos
-meses come y otros vacía, y esa agua atrae a los peces, que traga. Pontoppidan cuenta también de uno joven varado en 1680
-junto a la iglesia de Alstahaug. Antes, la **hafgufa** del «Espejo del rey» (Konungs skuggsjá, c. 1250). Fuentes:
-Pontoppidan 1755 (archive.org), su resumen en la Encyclopaedia Britannica de 1778 («Kraken») y Wikipedia «Kraken».
+Berón, 2026-12-14 10:24: «el kraken debe comportarse como un pulpo, tener muchos tentáculos y una cabeza gigante porque
+resaltará sobre todo por su enorme intelecto… para fase 2 se explotaría la posibilidad de colocarle placas encima que
+harían de armadura». Su imagen: [referencias/kraken-pulpo.webp](referencias/kraken-pulpo.webp) (un pulpo colosal gris
+azulado de piel rugosa, manto enorme, ojos ámbar que brillan y muchos brazos largos que se enroscan, junto a un
+submarino). Sustituye a la forma de T103 (el lomo-isla de Pontoppidan); la leyenda noruega queda como su **historia**
+(`LEYENDA_KRAKEN`: el bajío, el remolino; Pontoppidan 1755, Britannica 1778).
 
-**Su forma** (`fauna/data/morfologia/santuario2-protector.ts`, plan «segmentado»), hecha para no confundirse con el
-pulpo maestro (ocho brazos, manto en saco) ni con el emblema: un **lomo-isla** ancho y bajo (óvalo de 0,4) gris verdoso,
-con peñas, picachos de roca, percebes y matas de algas; la **cabeza**, un bulto en la punta con **dos ojos enormes
-amarillos** de pupila en raya; **diez brazos** rojizos con ventosas pálidas, desde un anillo bajo el vientre, abiertos
-como una falda con las puntas alzadas «como mástiles», con un hueco ancho a cada lado; el pico y el sifón, debajo. Sus
-cinco conductas, de la leyenda (`conductas-s2-mas.ts`: cebar a los peces, yacer como un bajío, alzar los brazos como
-mástiles, hundirse con un remolino, el joven varado) y su forma en el Cambio de forma.
+**Lo real del pulpo, en lo que se apoya** (`MENTE_PULPO`, `FUENTES_KRAKEN` en `domain/kraken.ts`): ~500 millones de
+neuronas, dos tercios en los brazos, que tantean cada uno por su cuenta (Hochner 2012, Current Biology 22: R887); el
+cerebro central, en rosquilla alrededor del esófago (Wikipedia «Octopus»); aprende mirando a otro (Fiorito y Scotto 1992,
+Science 256: 545); usa herramientas: carga cáscaras de coco para esconderse (Finn et al. 2009, Current Biology 19: R1069);
+cambia de color y de textura con cromatóforos y papilas (Hanlon 2007); elige y arregla su guarida (Mather 1994); repta con
+los brazos y huye con el chorro del sifón (Wells 1978); duerme con ondas de color en su sueño activo (Medeiros et al. 2021).
 
-**Su tamaño (D134), con la misma medida que la anaconda** (`domain/kraken.ts` `tallaKraken`, con pruebas): la referencia
-es la anaconda del 1 tal como está en el juego (`ANACONDA_JUEGO`: 4,6 m a ×776 → **3 569 m de largo, 161 m de grueso**).
-La regla: (1) su lomo, el óvalo de Pontoppidan (2 414 m de contorno, 0,4 de ancho: nuestro) → **1 049 × 420 m**; (2) lomo
-y brazo miden lo que ella → brazos de **2 520 m**; (3) el brazo en su raíz y el alto del lomo, tan gruesos como ella
-(**161 m**). Su escala, ×1: es el kraken de la leyenda a su tamaño. Si la anaconda cambia, el kraken la sigue. (Antes,
-T101: 378 m, a la escala de la cuna.)
+**Su forma (ficción, nuestra)**, hecha para no confundirse con el pulpo maestro (*Octopus vulgaris*, ocho brazos, rojizo,
+de 2 a 60 m):
+- la **cabeza enorme**: su manto mide el **doble que el de un pulpo para sus brazos** (`CABEZA_KRAKEN = 2`: brazos de 1,5
+  mantos en vez de los ~3 reales, FAO 2016; `pulpo.ts`), ancho (0,8) y abombado (0,6), gris azulado, rugoso, con manchas
+  y papilas; la cabeza ancha (0,62) bajo él;
+- **ojos ámbar que brillan** (0,12 del manto, como el real; emisivos en la nave), con su pupila en raya horizontal y un
+  pliegue de piel encima;
+- **catorce brazos** (`BRAZOS_KRAKEN`, nuestro: «muchos tentáculos»), largos y afilados (0,86), con dos filas de
+  ventosas pálidas azuladas por el lado de dentro del rizo, que se enroscan en la punta; el sifón y el pico, debajo.
+En la librería (`fauna/data/morfologia/santuario2-protector.ts`, plan «segmentado», sus brazos de 12 piezas que se mecen)
+es la forma del Cambio de forma y de la galería; sus seis conductas son las reales del pulpo, con su fuente
+(`conductas-s2-mas.ts`: tantea con las puntas, aprende mirando, cambia de color y textura, arregla su guarida, lleva su
+refugio consigo, duerme y cambia de color en sueños).
 
-**Dónde vive y cómo guarda (nuestro)**. La nave es una esfera de 1 025 m: un kraken de 3,6 km no cabe estirado. Vive en
-la **mitad de arriba**: el lomo contra el techo, sobre el eje, **bajo la compuerta de arriba** (la única salida de la
-cuna, a la fosa), con 165 m de agua libre entre su lomo y la esclusa; sus brazos bajan del vientre a la pared y se
-enroscan por ella en una hélice de diez (`krakenEnNave`: cada brazo, 24 piezas de su largo puestas a lo largo de esa
-línea), siempre por encima de la franja del ecuador. `emblema-s2.test.ts` comprueba, en varios giros, que nada de él
-toca los pisos y sus burbujas, el Sol ni los planetas, las compuertas (la de arriba, la de la planta y los túneles) ni
-sale de la esfera. Su guardia (`tramoKraken`; `src/s2-emblema.ts`):
-- **guarda**: mientras crece un cangrejo en el agujero negro, tendido quieto bajo la compuerta, mirando;
-- **deja pasar**: cuando el cangrejo sale (143 m), se queda quieto y le abre paso (`salidaCangrejo`): sube por el eje,
-  sale entre los dos brazos del hueco ancho, sube junto a la pared y pasa por encima de su lomo a la compuerta (probado:
-  a más de 75 m de él);
-- **ronda**: con la cuna vacía, de día gira despacio alrededor de la compuerta, entero (sus puntas a ~8 m/s), así que lo
-  que alcanza no cambia;
-- **acecha**: de noche (20–6 h), quieto como un bajío.
-Su ficha: el Mapa («Protector: el kraken», un mirador bajo su vientre, sobre las burbujas del Sol) y su etiqueta al
-nadar por la mitad de arriba. La fauna abisal y los maestros que nadan aún lo atraviesan (pendiente). Desde D146 (T110) la nave es ×3 (3 075 m) y el kraken, del mismo tamaño, guarda el mismo sitio bajo el techo: el lomo a 285 m del polo de arriba, los brazos a la pared 240 m más abajo y 370 más (`NAVE_KRAKEN`, `alturasKraken`).
+**Su tamaño (D134, la misma regla)** (`tallaKraken`, con pruebas): manto, cabeza y brazo miden lo que la anaconda del 1
+tal como está en el juego (**3 569 m**) y el brazo en su raíz es tan grueso como ella (**161 m**): manto de **1 275 ×
+1 020 m** (765 m de hondo), cabeza de 790 m de ancho y 382 de largo, ojos de **153 m** y brazos de **1 912 m**. Si la
+anaconda cambia, el kraken la sigue.
+
+**Dónde vive (nuestro, T115)**: agarrado a la **cúpula** de la nave (3 075 m desde D146) como un pulpo en el techo de su
+guarida, en el sitio de su acimut (`yaw`): la corona de sus brazos a 40° del polo de arriba y 30 m de la pared, la cabeza
+encima y el manto hacia el polo, abombados hacia dentro con los ojos hacia el centro de la nave y el agujero negro; sus
+brazos se abren por la pared en todas las direcciones salvo la de la cabeza, se doblan hacia los lados lejos de la pared
+baja y enroscan la punta, que se alza de la pared (`krakenEnNave(E, yaw, t, vivo)`: cada brazo, 32 piezas de su largo
+sobre una línea que se calcula cada fotograma). Nada de él baja de **900 m** sobre el centro (los planetas y sus órbitas
+llegan a ~750), ni se acerca a menos de 250 m del eje ni a 300 de la compuerta de arriba (`NAVE_KRAKEN`), se mueva como
+se mueva: `kraken.test.ts` lo prueba en varios giros y tiempos, y `emblema-s2.test.ts` con la nave real (pisos y burbujas,
+Sol y planetas, compuertas y túneles). **El cangrejo que sale** sube recto por el eje a la compuerta de arriba
+(`salidaCangrejo`, a más de 76 m de él). Su mirador del Mapa, en el eje a 2 050 m bajo el techo, lo ve entero.
+
+**Cómo se mueve y cómo guarda** (`tramoKraken`, `MUEVE_KRAKEN`; dibujo en `src/s2-kraken.ts`): sus brazos ondulan (una ola
+que baja por ellos), exploran con la punta (un barrido lento propio de cada uno) y se enroscan; cuánto, según lo que hace
+(`vivo`). Respira (el manto se encoge y vuelve) y su piel cambia con lo que hace:
+- **guarda** (crece un cangrejo en el agujero negro): quieto, gris azulado, mirando; las puntas tantean la pared;
+- **deja pasar** (el cangrejo sube por el eje): casi quieto y **pálido**;
+- **ronda** (de día, cuna vacía): **repta** por la cúpula alrededor de la compuerta (su corona a ~4 m/s) y cada 30 s se
+  impulsa con un **chorro del sifón** (hasta ~16 m/s; el manto se contrae, el sifón se abre: `velKraken`, `chorroKraken`);
+- **acecha** (20–6 h): quieto, **oscuro** y con la piel **erizada en papilas** (camuflaje), los ojos más apagados.
+
+### Fase 2: su armadura de placas (D151, preparada y apagada)
+
+Berón: «para fase 2 se explotaría la posibilidad de colocarle placas encima que harían de armadura». `ARMADURA_KRAKEN`
+(`activa: false`): 5 filas de 7 placas solapadas sobre la cara de dentro del manto, de la cabeza a la punta, de 18 m de
+grueso (nuestro). `placasArmadura(K)` ya las calcula y `kraken.test.ts` comprueba que van sobre la piel del manto y
+dentro de la nave; `src/s2-kraken.ts` las dibuja (metal gris) solo si `activa`. Encenderla es cambiar ese interruptor;
+queda por decidir con Berón de qué son (quitina, metal, roca), si cubren también la cabeza y los brazos y si se ganan.
+
+La fauna abisal y los maestros que nadan aún lo atraviesan (pendiente, como antes).
 
 ## El maestro que entra: el gusano de Pompeya
 
@@ -191,7 +212,7 @@ pompejana*), en «Resistir lo imposible» ([maestros-s2.md](maestros-s2.md)).
 `fauna/domain/emblema.ts` (la escala), `aerial-sanctuary/domain/limulo.ts` y `domain/kraken.ts` (puros, con pruebas),
 `data/emblema-s2.ts` (sus sitios y el Mapa; perezoso, porque `montana.ts` lo importa mientras carga), `data/criadero-limulo.ts`
 (su criadero), `fauna/domain/vientre.ts` y `vientres.test.ts` (la regla de los vientres, D145), `src/s2-emblema.ts`
-(el dibujo, la cinemática y el kraken con sus brazos por la pared), `src/fondo-hadal.ts` (el adulto), `cinematicas/data/cinematicas.ts`
+(el dibujo y la cinemática), `src/s2-kraken.ts` (el kraken agarrado a la cúpula), `src/fondo-hadal.ts` (el adulto), `cinematicas/data/cinematicas.ts`
 (`limulo-nace`).
 
 Queda: el emblema y el protector de los santuarios 4–6 (a la talla de la anaconda, D134); que la forma humana del emblema nazca con el primero que sale

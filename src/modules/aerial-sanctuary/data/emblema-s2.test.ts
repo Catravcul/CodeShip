@@ -22,10 +22,11 @@ describe("D129, D130 (T101): el emblema y el protector del 2 en la nave", () => 
     expect(d3(MIRADOR_CUNA, CUNA_S2.c)).toBeLessThan(CUNA_S2.r);
   });
 
-  it("el kraken (T103, D134): tan largo como la anaconda del 1, en la mitad de arriba de la esfera", () => {
+  it("el kraken (T103, D134; T115 pulpo): tan largo como la anaconda del 1, agarrado a la mitad de arriba de la esfera", () => {
     expect(TALLA_KRAKEN.total).toBeCloseTo(ANACONDA_JUEGO.largo, 6);
     expect(S.esfera).toEqual({ ...E.centre, r: E.r });
-    expect(S.kraken.lomo.y).toBeGreaterThan(E.centre.y + E.r / 2);
+    expect(S.kraken.manto.c.y).toBeGreaterThan(E.centre.y + E.r / 2);
+    expect(S.kraken.boca.y).toBeGreaterThan(E.centre.y + E.r / 2);
   });
 
   it("no atraviesa nada: ni los pisos, ni el Sol y los planetas, ni las compuertas, ni la esclusa de arriba, en ningún giro", () => {
@@ -34,8 +35,8 @@ describe("D129, D130 (T101): el emblema y el protector del 2 en la nave", () => 
     const arriba = dondeCompuerta({ ...E.centre, r: E.r }, compuerta("compuerta-arriba")!);
     const planta = dondeCompuerta({ ...E.centre, r: E.r }, compuerta("compuerta-planta")!);
     const tuneles = L.areas.filter((a) => /compuerta-.*:tunel$|^planta-nuclear:compuerta$/.test(a.id));
-    for (const yaw of [0, 0.9, 2.2, 3.7, 5.1]) {
-      const K = krakenEnNave(S.esfera, yaw);
+    for (const [yaw, t] of [[0, 0], [0.9, 4], [2.2, 9], [3.7, 23], [5.1, 51]] as const) {
+      const K = krakenEnNave(S.esfera, yaw, t, 1);
       for (const b of K.brazos)
         for (let i = 0; i + 1 < b.length; i++)
           for (const f of [0, 0.5]) {
@@ -46,6 +47,15 @@ describe("D129, D130 (T101): el emblema y el protector del 2 en la nave", () => 
             for (const o of obst) expect(d3(p, o.c), o.id).toBeGreaterThan(o.r + r);
             for (const g of [arriba, planta]) expect(d3(p, g)).toBeGreaterThan(r + 40);
             for (const t of tuneles) expect(p.y - r, t.id).toBeGreaterThan(t.centre.y + t.half.y + 20);
+          }
+      // Its head and mantle, over the planets and inside.
+      for (const e of [K.manto, K.cabeza])
+        for (const s of [-1, 1])
+          for (const a of [0, 1, 2]) {
+            const p = { x: e.c.x + e.ejes[a]!.x * e.semi[a]! * s, y: e.c.y + e.ejes[a]!.y * e.semi[a]! * s, z: e.c.z + e.ejes[a]!.z * e.semi[a]! * s };
+            expect(d3(p, E.centre)).toBeLessThan(E.r);
+            expect(libreDelSistemaSolar(p, 0)).toBe(true);
+            for (const g of [arriba, planta]) expect(d3(p, g)).toBeGreaterThan(40);
           }
       // The crab's way out (143 m long when it leaves) clears it and every ball with no door but the black hole's.
       const camino = salidaCangrejo(S.esfera, yaw, CUNA_S2.c, dondeCompuerta({ ...E.centre, r: E.r }, compuerta("compuerta-arriba")!, 40));

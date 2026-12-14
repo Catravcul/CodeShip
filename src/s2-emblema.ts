@@ -6,7 +6,7 @@ import { ESFERA } from "@modules/aerial-sanctuary/data/esfera";
 import { largo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { CICLO_LIMULO, CRIANZA_LIMULO, ETAPAS_LIMULO, REPASO_LIMULO_S, avanzaLimulo, limuloEn, repasoLimulo, type LimuloAhora, type LugarLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { criaderoLimulo, type CriaderoLimulo } from "@modules/aerial-sanctuary/data/criadero-limulo";
-import { alturasKraken, giroKraken, salidaCangrejo, tramoKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
+import { chorroKraken, giroKraken, salidaCangrejo, tramoKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
@@ -14,6 +14,7 @@ import { ritmoCine } from "@modules/cinematicas/domain/orbita";
 import { REPASO_LIMULO_TOTAL_S } from "@modules/cinematicas/data/cinematicas";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { Cine } from "./ui/cinematica";
+import { KrakenS2 } from "./s2-kraken";
 
 type P3 = { x: number; y: number; z: number };
 
@@ -26,10 +27,10 @@ type P3 = { x: number; y: number; z: number };
  * once to its nursery on the ship's lower wall (data/criadero-limulo.ts), where it grows molt by molt; grown (or when the
  * next molt would not fit) it leaves for the deep, by the top hatch. Its cinematic (as the pig's, D104): the review of
  * its prenatal stages, then its birth and its swim out; it plays when she first enters the black hole and at each
- * hatching. The kraken (domain/kraken.ts, T103: the legend's, as long as the anaconda) lies with its back against the
- * roof under the top hatch and its ten arms laid down the upper wall; it watches while an egg grows in the black hole,
- * lets the crab by when one goes out by the top hatch, turns slowly round the hatch by day and lies still by night. Its
- * human form lives with the maestros (s3-biome.ts).
+ * hatching. The kraken (domain/kraken.ts, T115: a giant octopus of huge head, as long as the anaconda; drawn by
+ * s2-kraken.ts) clings to the upper dome with its fourteen arms over the wall; it watches while an egg grows in the black
+ * hole, lets the crab by when one goes up the axis to the top hatch, crawls slowly round the hatch by day (with a jet of
+ * its siphon now and then) and lies in wait by night. Its human form lives with the maestros (s3-biome.ts).
  */
 export class S2Emblema {
   readonly root = new THREE.Group();
@@ -53,9 +54,9 @@ export class S2Emblema {
   private readonly puestaSitios: THREE.Vector3[] = [];
   private readonly luz: THREE.PointLight;
   private readonly luzCria: THREE.PointLight;
-  private readonly kraken: FiguraMorfologica;
-  private readonly krakenG = new THREE.Group();
+  private readonly kraken: KrakenS2;
   private krakenYaw: number;
+  private readonly krakenCabeza = new THREE.Vector3();
   private krakenQue: TareaKraken = "guarda";
   private salida: readonly P3[] = [];
   private salidaLargo = 0;
@@ -142,18 +143,10 @@ export class S2Emblema {
     const c = compuerta("compuerta-arriba");
     const fin = c ? dondeCompuerta({ ...ESFERA.centre, r: ESFERA.r }, c, 40) : { x: C.x, y: ESFERA.centre.y + ESFERA.r - 40, z: C.z };
     this.salidaFin = { x: fin.x, y: fin.y, z: fin.z };
-    // The kraken (T103): its body from the morphology library at the legend's size, its arms laid along the wall.
+    // The kraken (T115): a giant octopus clinging to the upper dome (s2-kraken.ts, from domain/kraken.ts).
     this.krakenYaw = this.S.yawKraken;
-    this.kraken = new FiguraMorfologica(morfologia("kraken")!);
-    this.kraken.root.scale.setScalar(this.S.escalaKraken);
-    this.kraken.root.position.set(0, alturasKraken(this.S.esfera.r).lomoY, 0);
-    // Its head (+z) to azimuth yawKraken (from +x towards +z): rotation.y = π/2 − yaw.
-    this.kraken.root.rotation.y = Math.PI / 2 - this.S.yawKraken;
-    this.krakenG.add(this.kraken.root);
-    this.krakenG.name = "kraken";
-    this.tiendeBrazos();
-    this.krakenG.position.set(this.S.esfera.x, this.S.esfera.y, this.S.esfera.z);
-    this.root.add(this.krakenG);
+    this.kraken = new KrakenS2(this.S.esfera, this.S.yawKraken);
+    this.root.add(this.kraken.root);
     parent.add(this.root);
     this.tag = document.createElement("div");
     this.tag.className = "s3-pupa-etapa hud-aviso hidden";
@@ -235,15 +228,16 @@ export class S2Emblema {
         })()
       : this.ahora();
     this.pinta(ahora);
-    // The kraken: watches while an egg grows in the black hole, lets the crab by when it goes out by the top hatch, turns
+    // The kraken: watches while an egg grows in the black hole, lets the crab by when it goes up to the top hatch, crawls
     // round the hatch by day (all of it, round the sphere's axis: what it reaches stays the same), still by night.
     const porArriba = ahora.lugar === "se-va" || (ahora.lugar === "nace" && CRIANZA_LIMULO.donde === "fondo");
     const tr = tramoKraken(hour, ahora.lugar === "vientre", porArriba);
     this.krakenQue = tr.que;
-    if (tr.que === "ronda") this.krakenYaw += giroKraken(dt, S.esfera);
-    // Rotating by −Δ about +y adds Δ to an azimuth measured from +x towards +z.
-    this.krakenG.rotation.y = -(this.krakenYaw - S.yawKraken);
-    const lomo = { x: S.esfera.x, y: S.esfera.y + alturasKraken(S.esfera.r).lomoY, z: S.esfera.z };
+    const chorro = tr.que === "ronda" && chorroKraken(this.t);
+    if (tr.que === "ronda") this.krakenYaw += giroKraken(dt, S.esfera, this.t);
+    this.kraken.update(dt, this.t, this.krakenYaw, tr.que, tr.vivo, chorro);
+    const cab = this.kraken.cabezaEn(this.krakenCabeza);
+    const lomo = { x: cab.x, y: cab.y, z: cab.z };
     const p = this.crab.root.position;
     const cr = this.cria;
     this.last = { ...(ahora.etapa ? { etapa: ahora.etapa.id } : {}), lugar: ahora.lugar, largo: ahora.largo, ...(ahora.sale !== undefined ? { sale: ahora.sale } : {}), kraken: tr.que, krakenAt: lomo, crabAt: ahora.lugar === "vientre" ? { x: C.x, y: C.y, z: C.z } : { x: p.x, y: p.y, z: p.z }, criadero: { ...cr.suelo, r: cr.r } };
@@ -253,7 +247,7 @@ export class S2Emblema {
     const junto = ahora.lugar !== "vientre" && ahora.lugar !== "ninguno" && Math.hypot(cam.x - p.x, cam.y - p.y, cam.z - p.z) < Math.max(150, ahora.largo * 3);
     const enCria = Math.hypot(cam.x - cr.suelo.x, cam.y - cr.suelo.y, cam.z - cr.suelo.z) < cr.r * 1.5 + 60;
     // In the upper half, under it or among its arms.
-    const arriba = cam.y - S.esfera.y > 150 && Math.hypot(cam.x - S.esfera.x, cam.y - S.esfera.y, cam.z - S.esfera.z) < S.esfera.r;
+    const arriba = cam.y - S.esfera.y > 900 && Math.hypot(cam.x - S.esfera.x, cam.y - S.esfera.y, cam.z - S.esfera.z) < S.esfera.r;
     const vacio = ahora.lugar === "vientre" ? `${ahora.label} · su criadero, vacío: el anterior ya se fue a lo hondo` : ahora.label;
     const text = cerca || junto ? `El emblema, el cangrejo herradura · ${ahora.label}` : enCria ? `El criadero del cangrejo herradura · ${vacio}` : arriba ? `El kraken, protector del santuario · ${tr.label}` : "";
     if (this.tag.textContent !== text) this.tag.textContent = text;
@@ -365,34 +359,6 @@ export class S2Emblema {
       d -= l;
     }
     return { p: w[w.length - 1]!, yaw: 0 };
-  }
-
-  /**
-   * Lays its arms along the wall (T103): each piece's node turned so its block (hanging along its −y) points from where its
-   * joint is to the next joint of domain/kraken.ts krakenEnNave (at its first heading; the group then turns as a whole).
-   */
-  private tiendeBrazos(): void {
-    const K = this.S.kraken;
-    const E = this.S.esfera;
-    const abajo = new THREE.Vector3(0, -1, 0);
-    const j = new THREE.Vector3();
-    const d = new THREE.Vector3();
-    const q = new THREE.Quaternion();
-    const qp = new THREE.Quaternion();
-    this.krakenG.updateMatrixWorld(true);
-    K.brazos.forEach((b, k) => {
-      for (let i = 0; i + 1 < b.length; i++) {
-        const n = this.kraken.nodo(`brazo-${k}-${i}`);
-        if (!n?.parent) continue;
-        n.getWorldPosition(j);
-        const t = b[i + 1]!;
-        d.set(t.x - E.x - j.x, t.y - E.y - j.y, t.z - E.z - j.z).normalize();
-        q.setFromUnitVectors(abajo, d);
-        n.parent.getWorldQuaternion(qp);
-        n.quaternion.copy(qp.invert().multiply(q));
-        n.updateMatrixWorld(true);
-      }
-    });
   }
 
   /** The kraken's task now (the live checks). */

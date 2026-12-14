@@ -71,6 +71,14 @@ lentes, estandarte, orográficas, el mosaico que se repite: `wrapAround`).
 - Niebla propia: en el 1 la del suelo acaba a 1,4 km; las nubes la usan a un tercio de la distancia (`fogScale` 0,33) y
   se funden con el color del cielo hacia los ~4 km en lugar de desaparecer o recortarse.
 
+## Un cuerpo de nube con rayos (D149, T114)
+
+El dragón del 3 está hecho de nube: `domain/cuerpo-nube.ts` rellena cada bloque de un esqueleto de la librería de
+morfología con bocanadas (con su coliflor, como un cúmulo congesto) y `domain/rayos.ts` da sus destellos (descarga
+intranube de 0,2 s con 3–4 golpes, a intervalos al azar deterministas) y la forma quebrada de cada rayo; lo real, en
+`data/rayos.ts` (NOAA NSSL). Se dibuja como el cielo (una malla instanciada, Lambert, opaca, con su brillo propio) en
+`adapters/three/cuerpo-nube.ts`. Detalle: [dragon.md §Su aspecto](dragon.md#su-aspecto-de-nubes-y-eléctrico-d149-t114).
+
 ## Pruebas
 
 `modules/nubes/domain/nubes.test.ts` (capas deterministas, entre su base y su techo, planas, con cielo entre celdas

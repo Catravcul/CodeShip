@@ -109,6 +109,7 @@ const BASE = cuadrupedo({
     med("ala de membrana (patagio) tendida entre el brazo, el antebrazo y los dedos largos hasta el flanco, como los murciélagos; los pterosaurios la tendían de un solo dedo", real(`${BAT}; ${PT}`)),
     med("un 20 % de músculo de vuelo (pectoral) sobre la quilla del esternón: hace falta ~16 % para despegar", real("Marden 1987, J. Exp. Biol. 130: 235–258")),
     med("ojos ámbar de pupila vertical, como muchos reptiles cazadores", supuesto("nuestro, de fotos de cocodrilos y geckos")),
+    med("D149: se dibuja hecho de nube (bocanadas de cúmulo congesto, blancas arriba y grises en la base, que siguen sus huesos), con ojos que brillan, rayos intranube que le cruzan el cuerpo y las alas (~0,2 s, 3–4 golpes) y bigotes de luz: un dragón del aire y las nubes, eléctrico. Las nubes y los rayos, reales (OMM; NOAA NSSL); que tengan forma de dragón, ficción", supuesto("nuestro, de las imágenes de Berón (docs/design/referencias/dragon-nubes-1.jpg, -2.jpg); fuentes en nubes/data/rayos.ts")),
     med("columna en bloques; cara de cubos", BLOQUES),
     med("proporciones del cuerpo", PROP),
   ],
@@ -129,6 +130,8 @@ export const DRAGON: Morfologia = {
     ],
   }),
   santuario: 3,
+  // D149 (T114): un dragón de nubes eléctrico (las imágenes de Berón): su cuerpo, de bocanadas de cúmulo.
+  aspecto: "nube-electrica",
 };
 
 /** Its whole length head to tail in L (snout, neck projected, trunk, tail): what the scene scales to the protectors'. */

@@ -7,6 +7,12 @@
 > reino de las nubes aleteando y planeando y descansa planeando dormido en lo alto. Los 48 drones de T94 pasan a fase 2
 > ([dragon-drones.md](dragon-drones.md)). Plan: [plan-2026-12-14.md](../plan-2026-12-14.md).
 
+> **2026-12-14 (T114, D149)**: Berón: «el dragón debe representar al aire y nubes, te paso imágenes donde también
+> resalta que es eléctrico». Hecho: la misma anatomía, talla y ronda, con el cuerpo **de nube** y **rayos** (ver
+> [§Su aspecto](#su-aspecto-de-nubes-y-eléctrico-d149-t114)). Lo de carne y escamas de abajo es su esqueleto.
+
+![El dragón de nubes desde la isla: cabeza con cuernos y ojo que brilla, bigote de luz, el cuerpo de bultos de cúmulo y un rayo que le cruza el lomo y lo alumbra por dentro](../screenshots/t114-dragon-nubes-rayo.jpg) ![El dragón de nubes en su ronda junto a las columnas de los molinos, con un rayo entre las alas](../screenshots/t114-dragon-nubes-molinos.jpg)
+
 ![El dragón de perfil desde la cima de Ciencias, a ~5 km: cabeza con cuernos, cuello largo, cresta dorada, cuatro patas recogidas, el ala de membrana alzada y la cola larga](../screenshots/t104-dragon-protector.jpg) ![El mismo, a media batida: el ala de membrana tendida entre el brazo y tres dedos largos](../screenshots/t104-dragon-ala.jpg)
 
 ## Qué es real y qué es ficción
@@ -77,6 +83,30 @@ rápido y aletea √k más despacio): 17,8 × √324,5 = **321 m/s** de crucero 
 - En la cima de Ciencias (donde lleva su ficha) la esquina dice qué hace: «El dragón: de ronda alrededor del reino,
   batiendo las alas», «…planeando», «descansa: planea dormido en lo alto, como la fragata».
 
+## Su aspecto: de nubes y eléctrico (D149, T114)
+
+Referencias de Berón: [dragon-nubes-1.jpg](referencias/dragon-nubes-1.jpg), [dragon-nubes-2.jpg](referencias/dragon-nubes-2.jpg)
+(un dragón de cúmulos blancos con cuernos, alas de murciélago, ojos que brillan, relámpagos que lo cruzan y bigotes de luz).
+
+| Qué | Cómo | Etiqueta y fuente |
+| --- | --- | --- |
+| Su cuerpo | Cada bloque de su esqueleto (salvo ojos, párpados, nariz y lengua) se rellena de **bocanadas redondas** que lo siguen al aletear: rejilla del tamaño del grosor del bloque, movidas al azar determinista, grises abajo y blancas arriba; las grandes echan 2 bultos de **coliflor** encima. ~1 400 en total | **real** la nube: cúmulo congesto que crece a cumulonimbo (OMM, Atlas Internacional de Nubes, «Cumulus congestus», «Cumulonimbus»); **ficción** que tenga forma de dragón |
+| Sus rayos | Cada ~4 s de media (al azar, determinista del reloj), un **destello de 0,2 s con 3–4 golpes**; cada golpe luce ~0,06 s en pantalla. Dos rayos quebrados (desplazamiento del punto medio, con 2 ramas) por caminos de su cuerpo: de ala a ala, del cuello a la cola, del ala al lomo… | **real**: ~3 de cada 4 rayos son intranube; el canal, ~30 000 K; cada golpe dura ~30 µs y el destello ~0,2 s con 3–4 golpes (NOAA NSSL, «Lightning Basics»; NOAA NWS; Rakov y Uman 2003). ~15 por minuto, como una tormenta activa (Williams et al. 1999: hasta >60/min): **nuestro** |
+| La luz por dentro | Mientras luce, la nube se ilumina alrededor de los rayos (radio 0,35 L ≈ 570 m) | lo que se ve en un cumulonimbo de noche; **nuestro** el radio |
+| Ojos y bigotes | Ojos blanco-amarillos con halo; dos bigotes de luz desde el hocico, hacia atrás, que ondean | **ficción**, de las imágenes |
+
+Datos: `modules/nubes/data/rayos.ts` (`RAYOS_REAL`, `RAYOS_DRAGON`); puro: `modules/nubes/domain/cuerpo-nube.ts`
+(`bocanadasDeBloque`) y `domain/rayos.ts` (`destelloEn`, `rayoQuebrado`); dibujo `adapters/three/cuerpo-nube.ts`
+(`CuerpoNube`). La librería lo marca con `aspecto: "nube-electrica"` en `morfologia/dragon.ts`, y `FiguraMorfologica` lo
+dibuja así en todas partes: en la isla, en la galería de morfología y en el **Cambio de forma** (allí, con un 30 % del
+color de ella en la nube).
+
+**Rendimiento en el móvil** (nuestro): las bocanadas, **1 malla instanciada** (icosaedro de 80 triángulos: ~110 000
+triángulos, medido en vivo); ojos, halos, rayos y bigotes, 4 mallas instanciadas pequeñas; **ninguna luz de escena**: el
+destello es un punto que el sombreado de la nube suma a su brillo (una luz nueva recompilaría todos los materiales de la
+isla). LOD: a más de 6 L (~10 km) bultos de 20 triángulos; a más de 14 L (~23 km), un bulto por bloque. Para las
+pruebas en vivo: `codeshipS3.dragon.nube.verDestello(t)` congela el primer destello desde `t`.
+
 ## Su cuerpo en la librería (morfología)
 
 `fauna/data/morfologia/dragon.ts` (`DRAGON`, id `dragon`, santuario 3): el cuadrúpedo de `vertebrado.ts` con cuello
@@ -106,9 +136,10 @@ cima de Ciencias, desde donde se ve su ronda alrededor.
 | `aerial-sanctuary/data/dragon.ts` | `DRAGON_REAL`, `VUELO_REAL`, `ESCALA_DRAGON`, `RONDA_DRAGON`, lo que la ronda evita y la ficha (la llama `data/layout.ts`) |
 | `fauna/data/morfologia/dragon.ts`, `conductas-dragon.ts` | Su cuerpo, sus poses de vuelo y sus conductas |
 | `adapters/three/s3-dragon.ts` | `DragonVista`: la figura a su escala, volando su ronda |
+| `adapters/three/cuerpo-nube.ts`, `modules/nubes/domain/cuerpo-nube.ts`, `domain/rayos.ts`, `data/rayos.ts` | D149: su cuerpo de nube, sus rayos y lo real en que se apoyan |
 | `src/aerial-sanctuary.ts` | Lo crea en el reino, lo mueve cada fotograma y lo da en `codeshipS3.dragon` |
 
-Pruebas: `fauna/domain/protector.test.ts`, `domain/dragon.test.ts`, `data/dragon.test.ts` (talla, biomecánica, la ronda
+Pruebas: `nubes/domain/cuerpo-nube.test.ts`, `nubes/domain/rayos.test.ts`, `adapters/three/cuerpo-nube.test.ts` (D149), `fauna/domain/protector.test.ts`, `domain/dragon.test.ts`, `data/dragon.test.ts` (talla, biomecánica, la ronda
 con el reino de verdad sin tocar nada, que se abre si algo crece, la ficha), `morfologia/dragon.test.ts`, inventario §17.
 
 ## Para después

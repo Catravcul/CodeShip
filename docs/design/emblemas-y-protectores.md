@@ -71,6 +71,11 @@ de los protectores; ronda el reino de las nubes aleteando y planeando, lejos de 
 en el reino), y descansa planeando dormido en lo alto, como la fragata. Su ficha: el Mapa («El dragón (protector)»).
 Detalle: [dragon.md](dragon.md). Los 48 drones de T94 pasan a fase 2 ([dragon-drones.md](dragon-drones.md)).
 
+**Desde D149 (T114) es un dragón de nubes eléctrico** (Berón: «el dragón debe representar al aire y nubes… también
+resalta que es eléctrico»): la misma anatomía, talla y ronda (en la isla, alrededor de las columnas de los molinos), pero
+su cuerpo es una nube de bultos de cúmulo que siguen sus huesos, con ojos que brillan, bigotes de luz y rayos intranube
+que lo cruzan y lo alumbran por dentro ([dragon.md §Su aspecto](dragon.md#su-aspecto-de-nubes-y-eléctrico-d149-t114)).
+
 ## El emblema del 2: el cangrejo herradura (D130, T101)
 
 **Por qué concientizar** (real): su sangre es **azul** (la hemocianina, con cobre, ~50 g/l) y de sus amebocitos se hace

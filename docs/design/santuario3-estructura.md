@@ -579,6 +579,7 @@ Detalle, fuentes y lo nuestro: [santuario3-lanzamiento.md](santuario3-lanzamient
 | **Morfología y conductas** | `dragon` en la librería (alas de brazo, antebrazo y tres dedos con su membrana), 5 conductas, forma «Dragón» del Cambio de forma (Alturas, alada) | `morfologia/dragon.test.ts`, `especies-en-escena.test.ts` |
 | **Mapa** | «El dragón (protector)» con su ficha; desde D143 (T109) en la isla, su «Ir» a la llegada de la isla (el despegue), donde la esquina dice qué hace (antes en el reino, a la cima de Ciencias) | inventario §17, captura `t104-dragon-protector.jpg` |
 | **Fase 2** | Los 48 drones de T94, su ronda y su hangar: código y pruebas guardados, apagados (`DRONES_EN_ESCENA = false`) | `data/dragon-drones.test.ts` |
+| **De nubes y eléctrico** (D149, T114) | Su cuerpo, de bocanadas de cúmulo congesto que siguen sus huesos (una malla instanciada); ojos que brillan, bigotes de luz y rayos intranube cada ~4 s (0,2 s, 3–4 golpes) que lo alumbran por dentro; también en la galería y en el Cambio de forma | `nubes/domain/cuerpo-nube.test.ts`, `nubes/domain/rayos.test.ts`, `adapters/three/cuerpo-nube.test.ts`, inventario §17, captura `t114-dragon-nubes-rayo.jpg` |
 
 Detalle: [dragon.md](dragon.md); la fase 2, [dragon-drones.md](dragon-drones.md).
 

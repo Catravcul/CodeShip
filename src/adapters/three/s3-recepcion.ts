@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { RECEPCION, TORRE_STARSHIP, type TorreStarshipPlan } from "@modules/aerial-sanctuary/data/recepcion-s6";
+import { capturaEn, despegueEn } from "@modules/aerial-sanctuary/domain/recepcion";
 import { buildS1Scene, woodBlocks } from "./s1-models";
 
 /**
@@ -83,17 +84,21 @@ export function buildTorreStarship(P: TorreStarshipPlan): THREE.Group {
   // ── The stack: Super Heavy with its grid fins and hot-staging ring, the cargo ship on it ──
   const R = RECEPCION.diametroM.value / 2;
   const SH = RECEPCION.superHeavyM.value;
-  root.add(cyl(R, SH - 2, INOX(), c.x, c.y, c.z));
-  root.add(cyl(R + 0.1, 2, mat(0x2e3136), c.x, c.y + SH - 2, c.z));
+  // T121: the stack in its own group (it lifts off in the reto «Despegue»: TorreVida).
+  const pila = new THREE.Group();
+  pila.name = "torre-starship-pila";
+  root.add(pila);
+  pila.add(cyl(R, SH - 2, INOX(), c.x, c.y, c.z));
+  pila.add(cyl(R + 0.1, 2, mat(0x2e3136), c.x, c.y + SH - 2, c.z));
   for (let i = 0; i < 4; i++) {
     const a = Math.PI / 4 + (i * Math.PI) / 2;
     const fx = c.x + Math.cos(a) * (R + 1.4);
     const fz = c.z + Math.sin(a) * (R + 1.4);
     const fin = boxAt(fx - 1.4, fx + 1.4, c.y + SH - 7, c.y + SH - 3.5, fz - 1.4, fz + 1.4, mat(0x6b6e74, { metalness: 0.6 }));
     fin.rotation.y = -a;
-    root.add(fin);
+    pila.add(fin);
   }
-  root.add(nave(c.x, c.y + SH, c.z, false));
+  pila.add(nave(c.x, c.y + SH, c.z, false));
   // ── The tower: a steel lattice of 146 m, the carriage with its chopsticks at the booster's catch points, the ship's arm ──
   const t = P.torre;
   const h = t.lado / 2;
@@ -121,4 +126,121 @@ export function buildTorreStarship(P: TorreStarshipPlan): THREE.Group {
   root.add(boxAt(n.x - 4.2, n.x + 4.2, n.y - 1, n.y, n.z - 4.2, n.z + 4.2, mat(0xd9a420)));
   root.add(nave(n.x, n.y + 1.8, n.z, true));
   return root;
+}
+
+/** A Raptor's flame pointing down from y = 0 (length `len`, radius `r`). */
+function llama(r: number, len: number): THREE.Mesh {
+  const g = new THREE.ConeGeometry(r, len, 16, 1, true);
+  g.rotateX(Math.PI);
+  g.translate(0, -len / 2, 0);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xffb04a, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
+  m.name = "llama";
+  m.visible = false;
+  return m;
+}
+
+/**
+ * T121 (D158): WHAT THE TOWER DOES, AS IT IS SEEN (docs/design/recepcion-s6.md «La captura» and «El despegue»). The catch
+ * (domain/recepcion.ts `capturaEn`): a cargo Starship back from the 6 falls belly first over the tower, flips lighting
+ * its Raptors, comes down between the catch arms on the tower's back face (its front's chopsticks hold the stack: nuestro)
+ * and the arms close under its catch points; it stays there a while, then it is lowered away. The lift-off (`despegueEn`):
+ * the stack rises from the mount on its flame until it is out of sight; then a new one is stacked (nuestro: at once).
+ */
+export class TorreVida {
+  private readonly cazada = new THREE.Group();
+  private readonly cuerpo = new THREE.Group();
+  private readonly llamaNave = llama(3.6, 26);
+  private readonly brazos: THREE.Group[] = [];
+  private readonly pila?: THREE.Object3D;
+  private readonly llamaPila = llama(6.5, 60);
+  private readonly cazaY: number;
+  private captura?: { t: number; queda: number };
+  private despegue?: { t: number; then?: () => void };
+
+  constructor(torre: THREE.Object3D, P: TorreStarshipPlan) {
+    const R = RECEPCION.diametroM.value / 2;
+    const H = RECEPCION.naveM.value;
+    const t = P.torre;
+    const h = t.lado / 2;
+    const by = P.cubiertaY + P.brazosY;
+    const arms = mat(0x6e737a, { metalness: 0.55 });
+    // The back face's carriage and its two arms (pivots at the tower, opening outwards).
+    torre.add(boxAt(t.x + h, t.x + h + 2, by - 3, by + 3, t.z - h - 1, t.z + h + 1, arms));
+    for (const s of [-1, 1]) {
+      const piv = new THREE.Group();
+      piv.position.set(t.x + h + 1, by, t.z + s * (R + 1.8));
+      piv.add(boxAt(0, TORRE_STARSHIP.brazoLargo, -1.6, 1.6, -1.2, 1.2, arms));
+      piv.userData.lado = s;
+      torre.add(piv);
+      this.brazos.push(piv);
+    }
+    // The ship: its middle at the catch point, its catch points (8 m under its nose) at the arms.
+    const n = nave(0, -H / 2, 0, false);
+    this.cuerpo.add(n);
+    this.llamaNave.position.y = -H / 2 - 1.8;
+    this.cuerpo.add(this.llamaNave);
+    this.cazada.add(this.cuerpo);
+    this.cazada.position.set(t.x + h + 1 + TORRE_STARSHIP.brazoLargo / 2, by - (H - 8) + H / 2, t.z);
+    this.cazaY = this.cazada.position.y;
+    this.cazada.visible = false;
+    this.cazada.name = "torre-starship-captura";
+    torre.add(this.cazada);
+    this.pila = torre.getObjectByName("torre-starship-pila");
+    if (this.pila) {
+      this.llamaPila.position.set(P.cohete.x, P.cohete.y - 1, P.cohete.z);
+      this.pila.add(this.llamaPila);
+    }
+    this.abrir(0);
+  }
+
+  private abrir(cerrados: number): void {
+    for (const b of this.brazos) b.rotation.y = (b.userData.lado as number) * -0.55 * (1 - cerrados);
+  }
+
+  /** A Starship back from the 6 is caught (the reto «Captura»). */
+  capturar(): void {
+    this.captura = { t: 0, queda: 40 };
+  }
+
+  /** The stack lifts off (the reto «Despegue»); `then` when it is out of sight. */
+  despegar(then?: () => void): void {
+    this.despegue = { t: 0, ...(then ? { then } : {}) };
+  }
+
+  get estado(): { captura?: ReturnType<typeof capturaEn>; despegue?: ReturnType<typeof despegueEn> } {
+    return { ...(this.captura ? { captura: capturaEn(this.captura.t) } : {}), ...(this.despegue ? { despegue: despegueEn(this.despegue.t) } : {}) };
+  }
+
+  update(dt: number): void {
+    const c = this.captura;
+    if (c) {
+      c.t += dt;
+      const a = capturaEn(c.t);
+      this.cazada.visible = true;
+      this.cazada.position.y = this.cazaY + a.alto;
+      this.cuerpo.rotation.z = (a.tumbada * Math.PI) / 2;
+      this.llamaNave.visible = a.motores;
+      this.llamaNave.scale.y = 0.8 + 0.3 * Math.sin(c.t * 40);
+      this.abrir(a.brazos);
+      if (a.fin && (c.queda -= dt) <= 0) {
+        this.captura = undefined;
+        this.cazada.visible = false;
+        this.abrir(0);
+      }
+    }
+    const d = this.despegue;
+    if (d && this.pila) {
+      d.t += dt;
+      const a = despegueEn(d.t);
+      this.pila.position.y = a.alto;
+      this.llamaPila.visible = a.motores;
+      this.llamaPila.scale.y = 1 + 0.25 * Math.sin(d.t * 37);
+      if (a.fin) {
+        this.despegue = undefined;
+        this.pila.position.y = 0;
+        this.llamaPila.visible = false;
+        d.then?.();
+      }
+    }
+  }
 }

@@ -68,6 +68,8 @@ export interface SpaceState {
    * same point; missing or broken, nothing is flying (as before they were kept).
    */
   readonly trips?: { readonly crucero?: unknown; readonly nodriza?: unknown };
+  /** T121 (D158): the orders and deliveries on their way (imports/domain/delivery.ts `DeliveriesSnapshot`): sanctuary 3 shows them. */
+  readonly envios?: unknown;
   /** The settings: the general ones (`codeship.ajustes`, as stored), the order challenges' mode and the landing mode. */
   readonly settings?: { readonly ajustes?: string; readonly pasoAPaso?: boolean; readonly aterrizaje?: string };
 }

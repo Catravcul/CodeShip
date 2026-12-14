@@ -604,3 +604,21 @@ describe("T64 (D64, D68): en el santuario 2 los maestros son criaturas acuática
     }
   });
 });
+
+describe("el desalojo al lanzar (T121, D158)", () => {
+  it("con su sitio en el refugio, cada maestro va volando allí y se queda en el aire; sin él, vuelve a su jornada", () => {
+    const M = nuevo();
+    const R = { x: 5000, y: 435, z: 0 };
+    let on = true;
+    M.refugio = (id) => (on ? { ...R, z: plan.puestos.findIndex((p) => p.def.id === id) * 10 } : undefined);
+    let hs = M.paso(0.1, 9.5, 0);
+    for (let i = 0; i < 400; i++) hs = M.paso(1, 9.5, 0);
+    for (const h of hs) {
+      expect(dist(h, R), h.id).toBeLessThan(400);
+      expect(h.label).toContain("desalojado");
+    }
+    on = false;
+    for (let i = 0; i < 5; i++) hs = M.paso(1, 9.5, 0);
+    expect(hs.some((h) => h.label.includes("desalojado"))).toBe(false);
+  });
+});

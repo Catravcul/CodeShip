@@ -1,5 +1,5 @@
 import { START_HOUR, taskBlock, type Shift } from "../domain/roster";
-import { azar, jornadaDelDia, plazaDe, type MiembroJornada, type ModeloJornada } from "@modules/jornada/domain/reparto";
+import { azar, conDesalojo, jornadaDelDia, plazaDe, type MiembroJornada, type ModeloJornada } from "@modules/jornada/domain/reparto";
 import { PERSONAL_PN } from "../data/planta-nuclear";
 import { ENCARGADOS, type Encargado } from "../data/encargados";
 import { TRAINERS, type Trainer } from "../data/trainers";
@@ -132,7 +132,31 @@ export const JORNADA_S2: ModeloJornada = {
   areas: [...AREAS_MODELO, { id: "planta", aforo: PERSONAL_PN.quienes.length, soloFijo: true }],
   miembros: [...PLAN_S2.map((id) => ({ id })), ...PERSONAL_PN.quienes.map((id) => ({ id, fijo: () => "planta" }))],
 };
-const modeloDe = (id: string): ModeloJornada => (PLAN_S2.includes(id) ? JORNADA_S2 : JORNADA_S3);
+/**
+ * T121 (D158): EL DESALOJO DEL 3 al lanzar (el reto «Despegue» de la torre de la Starship: su regla de distancia vacía
+ * el reino). Mientras dura, la jornada del 3 es la del desalojo (modules/jornada `conDesalojo`): quien iba a un área o a
+ * un puesto dentro de la distancia va al refugio; al acabar, la de siempre. Lo pone y lo quita la escena.
+ */
+export const REFUGIO = "refugio";
+let desalojoS3: { readonly modelo: ModeloJornada; readonly cierra: (area: string) => boolean } | undefined;
+/** Empieza el desalojo del 3 (`cierra`: las áreas dentro de la distancia; «puesto» es el de su turno), o lo acaba (sin nada). */
+export function desalojarS3(cierra?: (area: string) => boolean): void {
+  desalojoS3 = cierra ? { modelo: conDesalojo(JORNADA_S3, { refugio: REFUGIO, cierra }), cierra } : undefined;
+}
+export const hayDesalojoS3 = (): boolean => !!desalojoS3;
+const modeloDe = (id: string): ModeloJornada => (PLAN_S2.includes(id) ? JORNADA_S2 : (desalojoS3?.modelo ?? JORNADA_S3));
+/**
+ * En el desalojo, su sitio en el refugio (0…, distinto del de los demás), o undefined si no está desalojado. Las horas que
+ * no reparte la jornada (comer, dormir, lo libre: en el reino, todo dentro de la distancia), también al refugio, por su
+ * orden entre los integrantes.
+ */
+export function desalojadoDe(id: string, hour: number, dia: number): number | undefined {
+  if (!desalojoS3 || PLAN_S2.includes(id)) return undefined;
+  const p = plazaDe(desalojoS3.modelo, id, horaDe(hour), dia);
+  if (p) return p.area === REFUGIO ? p.hueco : undefined;
+  const i = INTEGRANTES_NAVE.indexOf(id);
+  return i < 0 ? undefined : i;
+}
 const horaDe = (hour: number): number => Math.floor(((hour % 24) + 24) % 24);
 const enRotacion = (a: string): a is AreaRotacion => (AREAS_ROTACION as readonly string[]).includes(a);
 

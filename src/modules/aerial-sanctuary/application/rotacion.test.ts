@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ABEJAS_EN_ROTACION, COMENSALES, INTEGRANTES_NAVE, JORNADA_S3, areaDe, asientoDe, companerosEnArea, huecoDe, idAbeja } from "./rotacion";
+import { desalojarS3, desalojadoDe, hayDesalojoS3, ABEJAS_EN_ROTACION, COMENSALES, INTEGRANTES_NAVE, JORNADA_S3, areaDe, asientoDe, companerosEnArea, huecoDe, idAbeja } from "./rotacion";
 import { AREAS_NAVE, AREAS_ROTACION, COMEDOR_NAVE, type AreaRotacion } from "../data/areas-nave";
 import { diaDelReloj, encargadosDelDia, entrenadorasDelDia, rotar } from "./rotacion";
 import { ENCARGADOS } from "../data/encargados";
@@ -110,5 +110,25 @@ describe("D45 → D148: la jornada diaria aleatoria reparte y mezcla a los integ
     expect(COMENSALES.length).toBeLessThanOrEqual(COMEDOR_NAVE.aforo);
     expect(new Set(COMENSALES.map(asientoDe)).size).toBe(COMENSALES.length);
     expect(asientoDe(idAbeja(1))).toBeUndefined();
+  });
+});
+
+describe("el desalojo del 3 al lanzar (T121, D158), con la jornada compartida", () => {
+  it("con el reino dentro de la distancia, todos los integrantes van al refugio, cada uno a su sitio; al acabar, vuelven", () => {
+    const antes = INTEGRANTES_NAVE.map((id) => areaDe(id, 9, 3));
+    desalojarS3(() => true);
+    try {
+      expect(hayDesalojoS3()).toBe(true);
+      for (const h of [7, 9, 13, 20]) {
+        const sitios = INTEGRANTES_NAVE.map((id) => desalojadoDe(id, h, 3));
+        expect(sitios.every((s) => s !== undefined)).toBe(true);
+        expect(new Set(sitios).size).toBe(sitios.length);
+        expect(INTEGRANTES_NAVE.every((id) => areaDe(id, h, 3) === undefined)).toBe(true);
+      }
+    } finally {
+      desalojarS3();
+    }
+    expect(INTEGRANTES_NAVE.map((id) => areaDe(id, 9, 3))).toEqual(antes);
+    expect(desalojadoDe(INTEGRANTES_NAVE[0]!, 9, 3)).toBeUndefined();
   });
 });

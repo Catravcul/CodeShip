@@ -9,6 +9,8 @@
  * round. Pure. FICCIÓN.
  */
 
+import { rodeoCajas, type CajasVuelo } from "./vuelo-cajas";
+
 export interface P3 {
   readonly x: number;
   readonly y: number;
@@ -38,6 +40,11 @@ export interface Recinto {
    */
   readonly suelo?: (x: number, z: number) => number;
   readonly crucero?: number;
+  /**
+   * T121 (D158): what is solid in the way, as boxes (the kingdom's trunks, floors, walls and rotors: domain/vuelo-cajas.ts).
+   * With them a flight goes round them: straight, or out to open sky, or up over them and down.
+   */
+  readonly cajas?: CajasVuelo;
 }
 
 /** Does the segment a→b go under the ground (`suelo`, sampled every ~10 m) anywhere? */
@@ -133,6 +140,10 @@ export function caminoDeVuelo(a: P3, b: P3, bs: readonly Burbuja[], R?: Recinto)
   if (R?.crucero !== undefined && (choca(a, b, balls, VUELO_ESFERAS.margen) || (R.suelo && bajoSuelo(a, b, R.suelo)))) {
     const y = Math.max(R.crucero, a.y, b.y);
     return [a, { x: a.x, y, z: a.z }, { x: b.x, y, z: b.z }, b];
+  }
+  if (R?.cajas) {
+    const w = rodeoCajas(a, b, R.cajas);
+    if (w) return w.flatMap((p, i) => (i ? [...rodeo(w[i - 1]!, p, balls, R, n), p] : [p]));
   }
   return [a, ...rodeo(a, b, balls, R, n), b];
 }

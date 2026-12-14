@@ -174,5 +174,12 @@ sus paradas por aves). El campo solar y las baterías siguen en la nube del parq
 
 - Los molinos del reino y el lanzacohetes ya están en el Mapa (D139); desde T108 también las 7 columnas de la isla (`isla-molino:<id>`, «Ir» vuela a su base en el mar) y la torre de la caída (`hidraulica:vaso`) con su casa de máquinas (`hidraulica:casa`).
 - La pantalla del balance (Control de energía) no muestra todavía los MW de los molinos ni el agua guardada.
-- En el reino ya se ven las 7 hélices (D139). Volar entre pisos atraviesa a veces un tronco de agua; el agua de los
-  troncos del reino no se nada todavía (bajar nadando es salir del reino).
+- En el reino ya se ven las 7 hélices (D139). **T121 (D158)**: los vuelos planeados rodean lo sólido del reino
+  (`domain/vuelo-cajas.ts`: derecho si nada estorba; si no, salen a cielo abierto y, si hace falta, suben por encima de
+  lo que hay entre los dos y bajan; las cajas son los sólidos, los pisos, los troncos y sus ramas y los discos de las
+  hélices: `data/vuelo-reino.ts`); prueba: ningún vuelo entre dos sitios de vuelo del reino cruza un sólido ni un tronco
+  (`data/vuelo-reino.test.ts`). En cada tronco del reino se entra por una puerta y se nada hasta el corte (los de los
+  casquetes, por su puerta bajo la cubierta, `arbolesCasquetes`); bajar del corte es salir del reino (T118). Bajo sus
+  pisos, cada columna lleva **ramas de frutales** cada 44 m, una cara tras otra como una hélice (`ramasBajo`,
+  `ramasDelReino`: el tubo de 10,6 m, su columna y su punta de 20 m con frutales en maceta, como el santuario 1), que se
+  nadan desde el tronco y se pisan; el acrílico del tronco se dibuja entero sobre su boca (nuestro).

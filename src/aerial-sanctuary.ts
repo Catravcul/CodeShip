@@ -147,6 +147,8 @@ import { DRAGON_AREA, rondaDragon } from "@modules/aerial-sanctuary/data/dragon"
 import { EMBLEMA_ANIMAL_S2, PROTECTOR_S2, PROTECTOR_S3, censoS2, censoS3, type PersonajeS23 } from "@modules/aerial-sanctuary/application/personajes";
 import { claseDe, personajesDe, type PersonajeAhora } from "@modules/tasks/application/personajes";
 import { buildMolinos } from "@modules/aerial-sanctuary/data/molinos-arbol";
+import { cajasDelReino } from "@modules/aerial-sanctuary/data/vuelo-reino";
+import { montarRecepcionVida } from "./s3-recepcion-vida";
 import { armMoves } from "@modules/robotics/application/arm-chores";
 import "./ui/lander-cabin.css";
 import "./ui/journey.css";
@@ -429,6 +431,8 @@ for (const s of AIR_BIRDS)
   }
 // T90, T92: the molinos-árbol (their tops in the kingdom; the columns, rotors and the fall of water on the island): s3-molinos.ts.
 const molinos = montarMolinos({ zona: ZONA, world: WORLD, parent: outside, k: WORLD_SCALE, ...(L.columnas ? { columnas: L.columnas } : {}) });
+// T121 (D158): in the kingdom, planned flights go round its trunks, floors, walls and rotors (data/vuelo-reino.ts).
+if (REINO_Z) Object.assign(L.hollow, { recinto: { ...L.hollow.recinto, cajas: cajasDelReino(WORLD, buildMolinos("reino", WORLD_SCALE).mecanismos) } });
 /**
  * D156 (T118): the door's threshold, from the zone's walk world as it is now (domain/umbral-zonas.ts): in the kingdom,
  * under its lowest floor (its void's floor moved to match); on the island, over its highest thing to do something with
@@ -1490,6 +1494,7 @@ function startService(m: MachineDef): void {
   const r = procedureReto(q);
   mode = { kind: "reto", what: r.chore.id };
   focusReto(serviceSteps, camera, body, yaw, { x: m.x, y: m.y, z: m.z, sy: 1 });
+  recepcionVida.empieza(m.reto!);
   // Its sign hangs over the service: hidden while it is acted, as at the posts.
   signsOff(m.id, true);
   openChallenge(
@@ -1505,6 +1510,7 @@ function startService(m: MachineDef): void {
       avatar.pose("stand");
       mode = { kind: "libre" };
       say(ok ? `${q.title}: superado. ${applyReward(domenica, r.reward)}` : `${q.title}: sin terminar`);
+      recepcionVida.acaba(m.reto!, ok);
     },
   );
 }
@@ -2204,7 +2210,7 @@ function renderCard(): void {
   // Post 8's simulators: practice by hand any time (it is the simulator: no trainer needed).
   if (m.id === "dragon-simulador") acts += `<button data-act="sim:acople">Practicar el acople</button>`;
   if (m.id === "lm-simulador") acts += `<button class="primary" data-act="sim:alunizaje">Practicar el alunizaje (LM)</button>`;
-  card.innerHTML = `<div class="cm-head"><b>${esc(m.label)}</b><small>${esc(m.what)}</small></div>${why}<div class="cm-acts">${acts}</div>`;
+  card.innerHTML = `<div class="cm-head"><b>${esc(m.label)}</b><small>${esc(m.what)}</small></div>${why}${m.reto ? recepcionVida.enviosHtml(m.reto) : ""}<div class="cm-acts">${acts}${m.reto ? recepcionVida.botonHtml(m.reto) : ""}</div>`;
 }
 card.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-act]");
@@ -2491,6 +2497,8 @@ function refreshPad(): void {
 
 // --- Saving (docs/design/partidas.md) ----------------------------------------------------------------------------------
 const book = savedGames();
+// T121 (D158): the tower's catch and lift-off, the kingdom emptied while it lifts off, the 6's orders on their way.
+const recepcionVida = montarRecepcionVida({ scene, L, reino: REINO_Z, maestros: biome.maestros.vida, slots: () => book.list().slots, say });
 const autoSave = new AutoSave();
 const session = playSession();
 let slot = session.slotId;
@@ -2765,6 +2773,7 @@ function frameBirds(dt: number): void {
     });
   }
   molinos?.update(dt);
+  recepcionVida.update(dt);
   parts.turbines.forEach((t, i) => {
     if (!turbineStops[i]!.stopped) t.rotor.rotation.z += dt * 2.5;
   });
@@ -3144,6 +3153,8 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   dragonDrones,
   // D110, D112 (T88), D156 (T118): the zone, its door's threshold and the door.
   zona: ZONA,
+  /** T121 (D158): the reception's life (the catch, the lift-off and its emptying, the 6's orders). */
+  recepcionVida,
   umbral: UMBRAL,
   puerta: () => puertaAqui(),
   cambiarZona: (z: ZonaS3) => cambiarZona(z, z === "isla" ? "cayendo" : "subiendo"),

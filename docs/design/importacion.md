@@ -132,6 +132,8 @@ Código: `imports/application/component-imports.ts` (`ComponentImports`), que us
 
 ## En el juego
 
+- **T121 (D158)**: lo que va en camino se guarda en la partida (`SpaceState.envios`) con su lanzador y su portador, y el santuario 3 lo enseña en su recepción ([recepcion-s6.md](recepcion-s6.md)).
+
 - **Estación → ventana «Importar»**, en el portátil de carga de Unity (su única consola):
   - créditos y últimos movimientos;
   - pedido al Santuario: lanzador, artículos con −/+ y el desglose completo (Δv, multiplicador, lanzamiento, coste, viaje) con sus fuentes;

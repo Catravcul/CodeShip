@@ -74,6 +74,8 @@ export type Rol =
   // Larvas, pupas y ninfas (insecto-fases.ts): falsas patas de las orugas, la máscara de la ninfa de libélula, el
   // osmeterio de la oruga del Apolo, el capullo de seda
   | "falsa-pata" | "mascara" | "osmeterio" | "capullo"
+  // T104 (D135): las alas de membrana del dragón (brazo y antebrazo, los dedos largos que tienden el patagio)
+  | "ala-brazo" | "ala-dedo"
   | "adorno";
 
 export interface Hueso {

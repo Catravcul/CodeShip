@@ -13,8 +13,11 @@ import { keptClear } from "../domain/mountain";
 import { TOWERS } from "@modules/sanctuary-one/data/site";
 import { CAMPUS_IN_S1, CAMPUS_RETOS } from "./campus";
 import { PUPA_AREA, PUPA_POINT, esferaAbeja, reposoDeAbeja } from "./pupa-abeja";
-import { DRAGON_AREA, DRAGON_CFG, DRAGON_POINT, DRON, padsDragon } from "./dragon-drones";
-import { cicloDragon, formacionDragon } from "../domain/dragon-drones";
+import { DRAGON_CFG, DRONES_EN_ESCENA, padsDragon } from "./dragon-drones";
+import { formacionDragon } from "../domain/dragon-drones";
+import { DRAGON_AREA, TALLA_DRAGON, rondaDragon } from "./dragon";
+import { aLaPar } from "@modules/fauna/domain/protector";
+import { morfologia } from "@modules/fauna/data/morfologia";
 import { PLANTA_S2 } from "./fondo-marino";
 import { NUBE_ABEJA } from "./pisos-nube";
 import { TARIMA } from "./fixtures";
@@ -552,16 +555,19 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(RETIRADO_S3.inertes).toContain("glaciar-avion");
   });
 
-  it("§17 El protector del 3 (D121, T94): el dragón de drones, 48 drones reales que dibujan un dragón y rodean el reino; su hangar con sus plataformas de carga y su ficha en el Mapa", () => {
-    // Berón 2026-12-12 (D121): «el protector del 3: el dragón de drones… la contraparte de la anaconda del 1, vuela alrededor del reino».
+  it("§17 El protector del 3 (D134, D135, T104): el dragón realista, tan largo como la anaconda, rodea el reino sin tocar nada; su ficha en el Mapa; los drones, fase 2", () => {
+    // Berón 2026-12-14 (D135): «primero crear un dragón realista y su migración a drones se vuelve fase 2»; D134: «a la par con la anaconda».
     const a = N.areas.find((q) => q.id === DRAGON_AREA)!;
-    expect(a.label).toMatch(/protector/);
-    expect(N.graph.points.some((q) => q.id === DRAGON_POINT)).toBe(true);
-    const f = formacionDragon(DRAGON_CFG, 0);
-    expect(f.length).toBe(48);
-    expect(new Set(f.map((q) => q.parte))).toEqual(new Set(["cabeza", "ojo", "cuerpo", "ala"]));
-    expect(cicloDragon(DRAGON_CFG).recargaS).toBe(DRON.recargaS.value);
+    expect(a.label).toBe("El dragón (protector)");
+    expect(aLaPar(TALLA_DRAGON.largo)).toBe(true);
+    expect(morfologia("dragon")?.santuario).toBe(3);
+    const R = rondaDragon(N, buildMolinos("reino", 1.5));
+    expect(R.radio - TALLA_DRAGON.envergadura / 2).toBeGreaterThan(R.ocupado.r);
+    // Phase 2: the drones' code stays (their 48 and their pads), not their hangar in the kingdom.
+    expect(DRONES_EN_ESCENA).toBe(false);
+    expect(formacionDragon(DRAGON_CFG, 0).length).toBe(48);
     expect(padsDragon().length).toBe(48);
+    expect(N.areas.some((q) => q.id === "dragon:hangar")).toBe(false);
     // Only in the 3's kingdom: the 2's ship has none.
     expect(area(DRAGON_AREA)).toBeUndefined();
   });

@@ -43,7 +43,7 @@ describe("T78 (D99): el cambio de forma con todos los animales nuevos, sacados d
     expect(formasDelGrupo("insectos").every((f) => f.clase === "insecto")).toBe(true);
     expect(formasDelGrupo("agua").map((f) => f.id)).toContain("pulpo");
     // T81: las Alturas son la fauna de Galápagos de la isla (las aves vuelan con sus alas: T79).
-    expect(formasDelGrupo("alturas").map((f) => f.id).sort()).toEqual(["cucuve", "fragata", "gavilan", "iguana-marina", "iguana-terrestre", "lagartija", "pinzon", "piquero", "tortuga"]);
+    expect(formasDelGrupo("alturas").map((f) => f.id).sort()).toEqual(["cucuve", "dragon", "fragata", "gavilan", "iguana-marina", "iguana-terrestre", "lagartija", "pinzon", "piquero", "tortuga"]);
   });
 
   it("el nombre bajo el icono (corto) se lee entero y no se repite dentro de su grupo", () => {

@@ -55,6 +55,7 @@ const CORTO: Readonly<Record<string, string>> = {
   limulus: "Limulus",
   alvinella: "Pompeya",
   kraken: "Kraken",
+  dragon: "Dragón",
   turritopsis: "Inmortal",
   "rape-abisal": "Rape",
   "gamba-hidrotermal": "Gamba",
@@ -96,7 +97,7 @@ export const GRUPOS_FORMA: readonly GrupoForma[] = [
   { id: "insectos", nombre: "Insectos", titulo: "Los insectos de la nave: los maestros del santuario 3" },
   { id: "tierra", nombre: "Tierra", titulo: "El santuario 1 (terrestre): los poderosos, los maestros, el cerdo y la anaconda" },
   { id: "agua", nombre: "Agua", titulo: "El santuario 2 (acuático): sus maestros y la fauna abisal" },
-  { id: "alturas", nombre: "Alturas", titulo: "El santuario 3, fuera (aire y alturas): la fauna de Galápagos de la isla" },
+  { id: "alturas", nombre: "Alturas", titulo: "El santuario 3, fuera (aire y alturas): la fauna de Galápagos de la isla y el dragón, su protector" },
 ];
 const GRUPO_DE_SANTUARIO: Readonly<Record<1 | 2 | 3, string>> = { 1: "tierra", 2: "agua", 3: "alturas" };
 

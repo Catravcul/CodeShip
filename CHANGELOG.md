@@ -6,6 +6,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 ## 2026-12-14
 
 - **Plan del 2026-12-14** (D133–D140, T103–T108): kraken ficticio y dragón realista a la escala de la anaconda, mapas separados y completos, salir nadando al fondo del 2, pisos del reino en molinos-árbol y lanzacohetes, recepción de lo que manda el 6 ([plan-2026-12-14.md](docs/plan-2026-12-14.md)).
+- **El dragón realista, protector del 3** (T104, D134, D135): de carne, escamas, cuernos, cuatro patas y alas de membrana, con el cuerpo de un *Quetzalcoatlus* (250 kg, 12 m de alas) y tan largo como la anaconda (3,57 km, regla común `fauna/domain/protector.ts`); ronda el reino a ~4,9 km (calculada de lo que hay, sin tocar nada) aleteando y planeando, y descansa planeando en lo alto; su ficha en el Mapa y su forma en el Cambio de forma. Los drones, fase 2 ([dragon.md](docs/design/dragon.md)).
 
 ## 2026-12-13
 

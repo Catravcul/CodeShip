@@ -3,6 +3,7 @@ import { gestoSerpiente } from "./serpiente";
 import { TAREA_DE_GESTO, poseTarea } from "./insecto-humano-tareas";
 import { gestoPulpo } from "./pulpo";
 import { CERCANO, gestosMas } from "./gestos-mas";
+import { alasDragon, tieneAlasDragon } from "./dragon";
 import { gestoFase } from "./insecto-fases";
 import { gestoSegmentado } from "./gestos-s2";
 
@@ -77,6 +78,8 @@ export function pose(m: Morfologia, pedido: GestoId, t: number, tempo = 1): Pose
     Object.assign(cuerpo, p.cuerpo);
   } else if (m.plan === "segmentado") gestoSegmentado(m, g, tt, put, escala, cuerpo);
   else gestosMas(m, g, tt, { put, rol, escala, cuerpo, by }, () => vertebrado(m, g, tt, put, rol, escala, cuerpo, by));
+  // T104 (D135): el dragón vuela con sus alas de membrana y las pliega en tierra (dragon.ts).
+  if (tieneAlasDragon(by)) alasDragon(m, g, tt, ritmoVisible(m.movimiento.aleteoHz?.valor ?? 0.8), giro, escala, cuerpo);
   // Nada sale de su rango; lo que no tiene rango no se mueve.
   for (const [id, d] of Object.entries(giro)) {
     const r = by.get(id)?.rango;

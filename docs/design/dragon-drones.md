@@ -1,4 +1,10 @@
-# El dragón de drones: el protector del santuario 3
+# El dragón de drones (fase 2)
+
+> **FASE 2 desde el 2026-12-14 (T104, D135)**: Berón: «el dragón de drones no lo veo como dragón… primero crear un dragón
+> realista y su migración a drones se vuelve fase 2». El protector del 3 es ahora el dragón de carne
+> ([dragon.md](dragon.md)). Todo lo de aquí se guarda con sus pruebas (`data/dragon-drones.ts` `DRONES_EN_ESCENA =
+> false`): ni el reino construye el hangar ni la escena vuela los drones; su ficha del Mapa tampoco sale. Se apagó el
+> hangar porque sin drones sería una cubierta vacía (nuestro). Lo de abajo describe la fase 2 tal como quedó.
 
 > **2026-12-13 (T94, D121)**: Berón (2026-12-12): «el protector del 3: el dragón de drones de Cold Sanctuary, la
 > contraparte de la anaconda del 1, vuela alrededor del reino». Hecho: 48 drones de espectáculo reales dibujan un dragón

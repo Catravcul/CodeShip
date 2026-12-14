@@ -32,7 +32,7 @@ export interface EstadoForma {
 /** Cómo vuela una especie: batiendo sus alas, planeando (el patagio) o no vuela. */
 export type Vuelo = "aleteo" | "planeo" | "ninguno";
 
-const ALAS: ReadonlySet<Hueso["rol"]> = new Set(["ala-anterior", "ala-posterior", "elitro", "pluma", "patagio", "humero"]);
+const ALAS: ReadonlySet<Hueso["rol"]> = new Set(["ala-anterior", "ala-posterior", "elitro", "pluma", "patagio", "humero", "ala-brazo", "ala-dedo"]);
 
 /** Cómo vuela la especie, de sus datos: el gesto «volar» (o «planear», o «cernirse») y alas en el esqueleto. */
 export function vueloDe(m: Morfologia): Vuelo {

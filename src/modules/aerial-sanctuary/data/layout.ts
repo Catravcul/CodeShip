@@ -1,4 +1,5 @@
-import { hangarDragon } from "./dragon-drones";
+import { DRONES_EN_ESCENA, hangarDragon } from "./dragon-drones";
+import { fichaDragon } from "./dragon";
 import type { Reality } from "@core/reality";
 import type { Floor, Rect, Solid, Water, WalkWorld } from "../domain/walk";
 import { wallWithGaps } from "../domain/walk";
@@ -1232,8 +1233,10 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
     b.widen(crewMark, C, k);
     pads.push({ island: "plataforma", at: { ...sh("plataforma", wide(C, cHeli.x, cHeli.z)), y: shY("plataforma", cy + 0.05) }, crafts: ["helicoptero"] });
   }
-  // D121 (T94): the kingdom's protector, the dragon of drones, and its hangar on its round (data/dragon-drones.ts).
-  if (nubes) hangarDragon(b, porAire);
+  // D135 (T104): the kingdom's protector is the dragon (data/dragon.ts), with its card in the Map; the dragon of drones
+  // and its hangar (D121, T94: data/dragon-drones.ts) are phase 2, kept but not built.
+  if (nubes && DRONES_EN_ESCENA) hangarDragon(b, porAire);
+  if (nubes) fichaDragon(b);
 
 
   // ── The glacier (off the islands, reached by helicopter): a blue-ice runway like Union Glacier's (where Il-76s land)

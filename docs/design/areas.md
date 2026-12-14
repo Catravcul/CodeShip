@@ -106,6 +106,55 @@ Capturas: ![El Mapa del 2, chip Fondo de la fosa](../screenshots/t108-mapa-s2-fo
 ![«Ir» a las chimeneas: sale nadando y llega](../screenshots/t108-ir-fondo-chimeneas.jpg)
 ![El Mapa del 3 en la isla, con la torre de recogida](../screenshots/t108-mapa-s3-isla.jpg)
 
+## Mapa y Tareas, ligados a su santuario (T113, D141; 2026-12-14)
+
+Berón: «Los mapas/tareas deberían estar ligados al sanctuary de modo que al cambiarlo deberían pedir actualizarse,
+quizás deberían ser parte de un test o similar?».
+
+- **Una sola fuente**: cada santuario saca su Mapa y sus Tareas de sus datos con las mismas funciones que usa su escena:
+  el 1, `sanctuary-one/application/mapa-s1.ts` (`areasDelMapaS1`, `sitioDeMision`, `sitioDeIniciacion`); el 2 y el 3,
+  `aerial-sanctuary/application/ligado-s23.ts` (`mapaDelNivel`, `tareasDelNivel`, `retoDeServicio`); el 6, los mapas de
+  sus planos (`tasks/application/areas.ts`) y sus tareas (`task-list.ts collectTasks`). Lo que se añade al plano entra
+  solo en el Mapa.
+- **La prueba** `tasks/application/ligado.test.ts` compara, en cada santuario, **lo que la escena construye** con su Mapa
+  y sus Tareas (`tasks/application/ligado.ts desligados`), sin listas de sitios a mano:
+  - el 1: cada suelo y agua (su área), cada cosa con reto; cada paso de la iniciación y cada misión de la jornada debe
+    encontrar su máquina (antes, la que no la encontraba desaparecía sin aviso);
+  - el 2: lo mismo de la nave, más cada entrada de vuelo, cada sala de la planta nuclear y sus máquinas con reto, cada
+    sitio del fondo de la fosa, cada compuerta (`SITIO_COMPUERTA`: un destino nuevo no compila sin su sitio) con su
+    máquina del botón naranja, y las criaturas protagonistas (`PROTAGONISTAS`); sus puestos y su jornada (comedor,
+    esterilla);
+  - el 3 (reino e isla): suelos, aguas, máquinas, entradas de vuelo, cada estructura sobre su nube, las criaturas; los
+    puestos, el lanzamiento y la jornada; sin lo retirado (D118, D119);
+  - el 6: cada compartimento y cada máquina con algo que hacer de la estación y de la Starship, cada puesto del LM, y
+    cada clase de tarea (`hechosDeTodas` las saca todas) debe llevar a un sitio de su Mapa;
+  - cada máquina con reto debe tener su ficha (`CAMPUS_RETOS`, `RETOS_S2`, `RETOS_RECEPCION`, `RETOS_PN`).
+- **Qué no es destino** (nuestro, `ligado.ts`): las partes de un edificio-árbol (tronco, tubos de las ramas, puntas de
+  los frutales, techo), cubiertas si su edificio tiene entradas en el Mapa; lo que está dentro de un sitio (la piscina de
+  una sala); y el entorno (el mar, el paisaje y su fauna libre, el iceberg a la deriva).
+- **Lo que encontró**: en el 6, la Cupola (el puesto robótico), la Bishop y Quest (los trajes y la esclusa) no estaban en
+  el Mapa de la estación (solo entraban los compartimentos con una máquina de tareas): ahora entran, con «Ir» a su
+  primera máquina. En el 3, el suelo del helipuerto de la isla seguía pisable sin dibujarse ni estar en el Mapa: se
+  retira como los demás helipuertos (D118).
+
+**Cómo se añade un sitio** (un edificio, un piso, una sala, una compuerta, una máquina con reto, una criatura):
+
+1. Constrúyelo en el plano de su santuario (en el 2 y el 3, `data/layout.ts` y sus módulos; en el 1,
+   `sanctuary-one/data/layout.ts`; en el 6, el plano de la estación o de la Starship) con su **área** (`b.area`, su
+   `AreaDef`): sus suelos, aguas y máquinas llevan el id de esa área. El Mapa lo recoge solo.
+2. Una máquina con reto: su `reto` con su ficha en la tabla de retos; un puesto o una tarea nueva: su máquina en el plano
+   (las Tareas la buscan por su id). Una compuerta nueva del 2: su fila en `COMPUERTAS_S2`, su sitio en `SITIO_COMPUERTA`
+   y su máquina (botón naranja) en ese sitio. Una sala de otra escena del 2: en `SALAS_PN` o `sitiosFondo` y su área en
+   `planta-s2.ts plantaEnAreas`. Una criatura protagonista: su ficha en el plano y su fila en `PROTAGONISTAS`.
+3. `npx vitest run src/modules/tasks/application/ligado.test.ts`: si algo no casa, el mensaje dice qué y dónde.
+
+**El botón de la compuerta de la planta** (Berón: «acabo de encontrar la compuerta en sanctuary2 hacia la planta
+atómica pero no veo que se muestre ningún botón para entrar»): T105 lo medía a 36 m de un punto 32 m dentro del agua,
+así que pegada a la roca junto a la compuerta, a más de ~20 m de su centro, no salía. Ahora (`domain/alcance.ts`,
+`MachineDef.reachAxis`) se mide al tramo entero de ese punto a la compuerta en la pared: sale en la compuerta, en la roca
+de alrededor (36 m) y delante en el agua, desde cualquier lado y altura; también en la de arriba. Lo prueba
+`domain/alcance.test.ts`.
+
 ## Para más adelante (no hecho)
 
 Berón puede pedir que las misiones usen el mismo mapa: un mapa que resalte el área de la tarea elegida. El mapa ya está pensado para eso: un nodo solo sabe dónde está, cómo se llama y su sitio del grafo (`AreaNode.goal`), que es el mismo que da `taskGoal` para una tarea; bastaría con marcar el nodo cuyo sitio es el de la tarea.

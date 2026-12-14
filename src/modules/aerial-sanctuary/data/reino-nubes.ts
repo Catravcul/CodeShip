@@ -82,8 +82,11 @@ export function zonaDeArea(a: { readonly island: string; readonly centre: { read
 export const RETIRADO_S3 = {
   /** Props not drawn: the helipads, the carpet pads, the navigation machines (the helicopter's and carpets' map) and the Il-76. */
   props: ["helideck", "carpet-pad", "nav-machine", "il76"] as readonly string[],
-  /** Areas gone: the runway on its roll cloud, the helipads and the carpets' air dock. */
-  areas: ["glaciar:pista", "glaciar:helipuerto", "entrenamiento:helipuerto", "muelle:muelle", "lanzadera:helipuerto", "plataforma:helipuerto"] as readonly string[],
+  /**
+   * Areas gone: the runway on its roll cloud, the helipads and the carpets' air dock. T113 (D141): the island's helipad
+   * too, whose deck was still walked on though not drawn (the binding test, tasks/application/ligado.test.ts, found it).
+   */
+  areas: ["glaciar:pista", "glaciar:helipuerto", "entrenamiento:helipuerto", "muelle:muelle", "lanzadera:helipuerto", "plataforma:helipuerto", "bioma:helipuerto"] as readonly string[],
   /** The structures' clouds gone with them (pisos-nube.ts): the runway's roll cloud and the air dock's. */
   estructuras: ["pista", "muelle"] as readonly string[],
   /** Machines gone: the helicopter's navigation map on each island. */

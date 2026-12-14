@@ -53,6 +53,7 @@ import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { model } from "@modules/sanctuary-one/data/catalog";
 import { areaCategory, capAt, CAPS } from "@modules/sanctuary-one/data/area-kinds";
 import { MISSIONS, type Mission } from "@modules/sanctuary-one/data/misiones";
+import { areasDelMapaS1, sitioDeIniciacion, sitioDeMision } from "@modules/sanctuary-one/application/mapa-s1";
 import { missionState, rosterOf } from "@modules/sanctuary-one/domain/workday-missions";
 import { GuideArrow, GuideWindow, planLabel, planRect, planUnit, type GuideStep } from "./ui/mission-guide";
 import { GuideBeacon } from "./adapters/three/guide-beacon";
@@ -561,7 +562,8 @@ function areaBox(a: (typeof L.areas)[number]): Pick<AreaNode, "centre" | "half">
   }
   return { centre: { x: a.x, y: a.y, z: a.z }, half: { x: 20, y: 0.5, z: 20 } };
 }
-const goable = L.areas.filter((a) => !a.id.endsWith(":tronco") && !a.id.includes(":punta-") && a.id !== "paisaje");
+// T113 (D141): the Mapa and the Tareas from the plan, as the binding test checks them (application/mapa-s1.ts).
+const goable = areasDelMapaS1(L);
 const s1Map: AreaMap = {
   vehicle: "santuario-1",
   nodes: goable.map((a) => ({
@@ -718,10 +720,8 @@ let doneToday = new Set<string>();
 /** Each mission's machine: the first copy of its model on its floor. */
 const missionAt = new Map<string, { it: (typeof L.instances)[number]; i: number; area: (typeof L.areas)[number] }>();
 for (const ms of MISSIONS) {
-  const i = L.instances.findIndex((q) => q.model === ms.model && (areaById.get(q.area)?.furnish === ms.floor || q.area === ms.floor));
-  const it = L.instances[i];
-  const area = it && areaById.get(it.area);
-  if (it && area) missionAt.set(ms.id, { it, i, area });
+  const at = sitioDeMision(L, ms);
+  if (at) missionAt.set(ms.id, at);
 }
 const REWARD_OF = (ms: Mission) => retosFor(model(ms.model), missionAt.get(ms.id)!.i)[ms.reto ?? 0]!;
 const hourText = (h: number) => `${Math.floor(h)}:${String(Math.floor((h % 1) * 60)).padStart(2, "0")}`;
@@ -783,9 +783,7 @@ function activeMission(): Mission | undefined {
 }
 /** Where an initiation step is done: its floor's first thing of its model. */
 function iniciacionCosa(q: (typeof INICIACION)[number]) {
-  const area = L.areas.find((a) => a.furnish === q.furnish);
-  const it = area && L.instances.find((x) => x.area === area.id && x.model === q.model);
-  return area && it ? { area, it } : undefined;
+  return sitioDeIniciacion(L, q);
 }
 /**
  * T74 (Berón 2026-12-11: «el botón de tareas debería estar entre los controles… dos modales, una que muestra las misiones

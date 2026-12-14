@@ -5,6 +5,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-14
 
+- **T103 · El kraken de la leyenda** (D133, D134): el protector del 2 ya no es el calamar colosal sino el monstruo de Pontoppidan (1755): lomo-isla de 1 049 × 420 m con peñas y algas, ojos amarillos y diez brazos de 2 520 m, tan largo y grueso como la anaconda del 1 (3,6 km, 161 m); vive en la mitad de arriba de la nave, bajo la compuerta, con los brazos por la pared sin tocar pisos ni compuertas; guarda, deja pasar al cangrejo, ronda de día y acecha de noche ([emblemas-y-protectores.md](docs/design/emblemas-y-protectores.md)).
 - **Plan del 2026-12-14** (D133–D140, T103–T108): kraken ficticio y dragón realista a la escala de la anaconda, mapas separados y completos, salir nadando al fondo del 2, pisos del reino en molinos-árbol y lanzacohetes, recepción de lo que manda el 6 ([plan-2026-12-14.md](docs/plan-2026-12-14.md)).
 
 ## 2026-12-13

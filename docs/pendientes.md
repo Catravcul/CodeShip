@@ -1,49 +1,85 @@
-# Pendientes abiertos (para retomar desde otro chat)
+# Checklist de lo que queda (para retomar desde otro chat)
 
-> D161 (Berón, 2026-12-14): «todo lo pendiente debe estar apuntado para poder retomar desde otro chat». Una sesión nueva
-> lee esto, [plan-2026-12-14.md](plan-2026-12-14.md) (D133–D161, T103–T123, todas 🟩) y el último relevo
-> ([relevo.md](relevo.md)). Al resolver un punto, se borra de aquí y se apunta en el CHANGELOG.
+> Berón, 2026-12-14 21:44 (D161, D162): las tareas, como **checklist**; **marcar cada ítem `[x]` al terminarlo** (en el
+> mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
+> [plan-2026-12-14.md](plan-2026-12-14.md) (D133–D161) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
-## Fase 2 (decididas por Berón, a la espera)
+## A. Navegación y UI común (pedido 2026-12-14 21:44)
 
-| Qué | Dónde | Falta |
+- [ ] **A1 · «Ir» a un personaje**: con teletransporte elegido, aparece **frente al personaje** y lo sigue (no a su piso
+  de cuando se pidió). Hoy, en el 3, «Ir» a la abeja y a los insectos deja en un piso sin ellos.
+- [ ] **A2 · Prueba de cada teletransporte**: para cada destino del Mapa de cada santuario, que se llega de pie sobre un
+  suelo (no en el aire ni atravesándolo). Hoy, «Ir» al piso de trajes del 3 deja cayendo.
+- [ ] **A3 · Menos destinos**: el Mapa solo lleva a áreas con actividades/misiones (los pisos). Excepción mientras no tengan
+  misiones: fondo marino, isla del 3 y planta nuclear (para probar). Luego el teletransporte se gana con puntos de misiones.
+- [ ] **A4 · «Ir» tras compuerta llega al sitio**: en la planta (y revisar el fondo) todos los destinos dejan en la entrada y
+  luego sigue a pie: debe aparecer en el sitio pedido.
+- [ ] **A5 · Un solo mando y una sola UI en todas partes**: quitar los botones propios de Guía y Plano/Mapa de la planta y
+  del fondo; todo por los controles compartidos. Prueba que compruebe que cada escena/área usa el mismo mando y las mismas
+  ventanas.
+- [ ] **A6 · Nueva ventana del Mapa** (migrar mapas y Guía a ella), con el diseño de la de Misiones: icono representativo
+  por fila, planos de los lugares / imagen de los personajes, mini descripción con «más» subrayado al final que despliega
+  (collapsible) la descripción larga (como las de la Guía de la planta). La misma en todos los santuarios y sus áreas.
+- [ ] **A7 · Portadas nuevas** (pantalla de carga / inicio): hoy son cuadros que ocupan parte de la pantalla; a pantalla
+  completa, con los guardianes dibujados **fuera del marco**, envolviéndolo. **Una portada por área** de cada santuario.
+
+## B. Dos partes por santuario, un emblema y un guardián en cada una (D163, nuestro, propuesto a Berón)
+
+Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Propuesta (cámbiala si quieres):
+
+| Santuario · parte | Emblema | Guardián |
 | --- | --- | --- |
-| Armadura de placas del kraken (D151) | `ARMADURA_KRAKEN.activa = false` en `aerial-sanctuary/domain/kraken.ts`; [emblemas-y-protectores.md](design/emblemas-y-protectores.md) | Que Berón diga de qué son las placas y si cubren cabeza y brazos |
-| El dragón de drones (D135) | `DRONES_EN_ESCENA = false`; [dragon-drones.md](design/dragon-drones.md) | La migración del dragón de nubes a 48+ drones |
-| Repo común `santuarios-canon` (D132) | borrador en `/mnt/project-files/santuarios-canon/` | Berón lo crea vacío e instala la app de Claude |
+| 3 · reino de las nubes | la abeja (hecho) | el dragón de nubes (hecho) |
+| 3 · isla | **la paloma bravía** (*Columba livia*): la primera ave domesticada (~5 000 años), mensajera, comida y plaga a la vez | **Quetzalcoatlus northropi**: el mayor volador que ha existido (~10–11 m de alas, ~250 kg); el dragón ya usa su cuerpo, aquí va tal cual |
+| 2 · la nave | el cangrejo herradura (hecho) | el kraken pulpo (hecho) |
+| 2 · el fondo de la fosa | **el pez borrón** (*Psychrolutes marcidus*): «el animal más feo» solo fuera del agua (su carne gelatinosa se deshace al perder la presión de 600–1 200 m); víctima de la pesca de arrastre | **Ichthyotitan severnensis**: ictiosaurio de ~25 m, el mayor reptil marino conocido, mayor que el megalodón (~15–20 m) |
+| 1 · (las dos partes: a definir) | el cerdo (hecho) + ? | la anaconda (hecho) + ? |
 
-## Santuario 2
+- [ ] **B1** · Paloma: fases a ×776 en el vientre de la isla (huevo; nace y sale, D145), forma humana, Personajes, Mapa.
+- [ ] **B2** · Quetzalcoatlus guardián de la isla, a la talla de la anaconda (`fauna/domain/protector.ts`), rondando lo que
+  guarde (los molinos de la isla y sus aves), con prueba.
+- [ ] **B3** · Pez borrón: emblema del fondo (licencia: su hondura real es 600–1 200 m, la fosa 7 434 m), fases y vientre.
+- [ ] **B4** · Ichthyotitan guardián del fondo, a la talla de los protectores, con prueba.
+- [ ] **B5** · Medusa (p. ej. la melena de león) como maestro del 2, si Berón la quiere (la propuso como guardián).
+- [ ] **B6** · Las dos partes del 1 y su segundo emblema y guardián; luego 4, 5 y 6.
+- [ ] **B7** · Las pruebas de Personajes, vientres y protectores, extendidas a dos por santuario.
 
-- El vuelo libre con el joystick aún atraviesa al kraken (los «Ir», la fauna y los maestros ya lo rodean, T120).
-- La luz azul de la nave tiñe al kraken de verde azulado (T115).
-- Nadando, la figura de ella va casi vertical (pose de flotar de `personFigure`, T117).
-- En la planta, a pie en 1.ª persona, los rótulos de las salas quedan muy cerca de los ojos (T119).
-- Sin comprobar en vivo: el cartel de la compuerta de la planta de lejos (T119), el criadero del cangrejo en el Mapa y el
-  kraken sólido / vuelos a escala de la nave (T120: solo pruebas).
-- Recorrido PX de la secuencia Mapa → planta → compuerta (T119) sin entrada en `tools/experiencia`.
-- Irosene y Lizmibet tienen puesto en la planta y en el Cuartel: Berón debe decir cuál manda.
-- Las esferas del 2 no se mueven (movimiento 0) hasta que el andar las siga.
-- El cangrejo herradura adulto del fondo, quieto (sin conductas en vivo).
+## C. Fase 2 (decididas, a la espera)
 
-## Santuario 3
+- [ ] **C1** · Armadura de placas del kraken (`ARMADURA_KRAKEN.activa = false`): Berón dice de qué son y qué cubren.
+- [ ] **C2** · Dragón de drones (`DRONES_EN_ESCENA = false`).
+- [ ] **C3** · Repo común `santuarios-canon` (borrador en `/mnt/project-files/santuarios-canon/`): Berón lo crea.
 
-- Bajo el reino, la esquina sigue diciendo el área de la que salió (T118).
-- Las entrenadoras (viven en la isla) no se desalojan con el «Despegue» (T121).
-- Los arcos entre colmillos del dragón apenas se ven (finos, 0,07 s); se pueden engordar o alargar (T122).
-- `domain/caida-libre.ts` ya no se usa en escena (T118): borrar o reutilizar.
-- Recorridos PX-49 y PX-51 sin verificar tras los cambios del reino.
+## D. Santuario 2
 
-## Santuario 6 y la fábrica
+- [ ] **D1** · El vuelo libre con joystick atraviesa al kraken.
+- [ ] **D2** · La luz azul de la nave tiñe al kraken de verde.
+- [ ] **D3** · Nadando, la figura va casi vertical (pose de `personFigure`).
+- [ ] **D4** · Rótulos de las salas de la planta demasiado cerca de los ojos en 1.ª persona.
+- [ ] **D5** · Ver en vivo: cartel de la planta de lejos, criadero del cangrejo en el Mapa, kraken sólido, vuelos a escala.
+- [ ] **D6** · Recorrido PX Mapa → planta → compuerta en `tools/experiencia`.
+- [ ] **D7** · Irosene y Lizmibet: ¿planta o Cuartel? (Berón).
+- [ ] **D8** · Las esferas del 2, quietas hasta que el andar las siga.
+- [ ] **D9** · El cangrejo adulto del fondo, sin conductas.
 
-- Que el 6 pueda mandar metal de asteroide a la fábrica del reino como orden propia (T123).
-- Que la ventana de envíos del 6 diga «en la fábrica» (T123).
-- Recuperar desde el 3 la lista de piezas de un pedido de componentes (T121, T123).
-- PX-47: el atraque manual toca el botón naranja.
+## E. Santuario 3
 
-## Todos los santuarios
+- [ ] **E1** · Bajo el reino la esquina dice el área de la que salió.
+- [ ] **E2** · Las entrenadoras de la isla no se desalojan con el «Despegue».
+- [ ] **E3** · Arcos entre colmillos del dragón poco visibles.
+- [ ] **E4** · `domain/caida-libre.ts` sin uso: borrar o reutilizar.
+- [ ] **E5** · Verificar PX-49 y PX-51.
 
-- Emblema y protector de los santuarios 4, 5 y 6 (a la talla de la anaconda, D134).
-- La prueba `qa-vivo/lista.test.ts` se rompe cada vez que se añade algo: regenerar con `REVISION_ESCRIBIR=1` al fusionar.
+## F. Santuario 6 y la fábrica
+
+- [ ] **F1** · El 6 manda metal de asteroide a la fábrica como orden propia.
+- [ ] **F2** · La ventana de envíos del 6 dice «en la fábrica».
+- [ ] **F3** · Recuperar desde el 3 la lista de piezas de un pedido.
+- [ ] **F4** · PX-47: el atraque manual toca el botón naranja.
+
+## G. Todos
+
+- [ ] **G1** · Al fusionar, regenerar `docs/qa/revision-en-vivo.md` (`REVISION_ESCRIBIR=1 npx vitest run src/modules/qa-vivo`).
 
 ---
 

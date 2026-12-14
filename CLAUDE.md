@@ -5,6 +5,7 @@ El diseñador es Berón; escribe en español: responder en español, corto.
 
 ## Antes de trabajar (ahorra tokens: leer esto en vez de explorar)
 
+0. [docs/pendientes.md](docs/pendientes.md): la checklist de lo que queda; marca `[x]` cada ítem al terminarlo.
 1. [docs/architecture.md](docs/architecture.md): mapa del código, comandos y patrones.
 2. [docs/design/reglas.md](docs/design/reglas.md): reglas de diseño sin excepciones; su lista se revisa en cada rama.
 3. [CHANGELOG.md](CHANGELOG.md): qué cambió últimamente. Añade una línea al terminar algo visible.

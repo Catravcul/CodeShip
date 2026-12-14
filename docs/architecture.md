@@ -1,7 +1,7 @@
 # Arquitectura de Codeship (mapa para retomar)
 
 Léelo antes de explorar el código. Reglas de diseño: [design/reglas.md](design/reglas.md) (edificios y pisos: [design/edificios-y-pisos.md](design/edificios-y-pisos.md); la montaña hueca del 3: [design/montana-hueca.md](design/montana-hueca.md); **todo lo que debe tener el santuario 3**: [design/santuario3-estructura.md](design/santuario3-estructura.md), con `aerial-sanctuary/data/inventario.test.ts`). Cambios recientes:
-[../CHANGELOG.md](../CHANGELOG.md). Pendientes: [pendientes.md](pendientes.md).
+[../CHANGELOG.md](../CHANGELOG.md). Pendientes (checklist, marcar al terminar): [pendientes.md](pendientes.md).
 
 ## Stack y comandos
 

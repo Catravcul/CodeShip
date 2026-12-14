@@ -146,6 +146,9 @@ import { DragonVista } from "./adapters/three/s3-dragon";
 import { DRAGON_AREA, rondaDragon } from "@modules/aerial-sanctuary/data/dragon";
 import { ESCALA_QUETZAL, rondaQuetzal } from "@modules/aerial-sanctuary/data/quetzalcoatlus";
 import { PALOMA_BRAVIA, QUETZALCOATLUS } from "@modules/fauna/data/morfologia/guardianes";
+import { ESCULTURA_PALOMA, ESCULTURA_QUETZAL, GIROS_PALOMA_POSADA, GIROS_VUELO_QUETZAL, conGiros } from "@modules/fauna/data/morfologia/esculturas";
+import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { pose } from "@modules/fauna/data/morfologia/gestos";
 import { PALOMA_ISLA } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
@@ -1091,7 +1094,7 @@ if (dragon) {
 }
 // B2 (D163): the island's guardian, the Quetzalcoatlus as it was (no dragon's features), at the protectors' size, flies
 // round the island's molinos' columns under the clouds, over the birds (data/quetzalcoatlus.ts rondaQuetzal).
-const quetzal = ISLA_Z && molinos?.molinos ? new DragonVista(rondaQuetzal(molinos.molinos), { morf: QUETZALCOATLUS, escala: ESCALA_QUETZAL, nombre: "quetzalcoatlus-guardian", boca: 0.04 }) : undefined;
+const quetzal = ISLA_Z && molinos?.molinos ? new DragonVista(rondaQuetzal(molinos.molinos), { morf: QUETZALCOATLUS, escala: ESCALA_QUETZAL, nombre: "quetzalcoatlus-guardian", boca: 0.04, escultura: ESCULTURA_QUETZAL, giros: GIROS_VUELO_QUETZAL }) : undefined;
 if (quetzal) {
   outside.add(quetzal.root);
   const R = quetzal.ronda;
@@ -1111,9 +1114,16 @@ const paloma = (() => {
   // Facing back up the slope, to the island's start.
   f.root.rotation.y = Math.atan2(-PALOMA_ISLA.dx, -PALOMA_ISLA.dz);
   for (const m of f.mallas) m.castShadow = false;
-  f.animar("calma", 0);
+  // B8: sculpted (data/morfologia/esculturas.ts): its plumage, the iridescent neck, the wing bars, red legs.
+  // Standing with its neck up and its head level (GIROS_PALOMA_POSADA), breathing and looking about (its «calma»).
+  const cuerpo = new CuerpoEsculpido(f, ESCULTURA_PALOMA);
+  const animar = (t: number): void => {
+    f.aplicar(conGiros(pose(PALOMA_BRAVIA, "calma", t), GIROS_PALOMA_POSADA), t);
+    cuerpo.update();
+  };
+  animar(0);
   outside.add(f.root);
-  return f;
+  return { f, cuerpo, animar };
 })();
 // D121 (T94): the dragon of drones and its hangar are phase 2 (D135): kept, not flown (DRONES_EN_ESCENA).
 const dragonDrones = REINO_Z && DRONES_EN_ESCENA ? new DragonDronesVista() : undefined;
@@ -3174,7 +3184,7 @@ function frame(now: number): void {
   emblemaS2?.update(dt, hour(), camera, body);
   dragon?.update(clock);
   quetzal?.update(clock);
-  paloma?.animar("calma", clock);
+  paloma?.animar(clock);
   dragonDrones?.update(clock, dt);
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.

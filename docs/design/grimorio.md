@@ -26,7 +26,7 @@ marchas; el avispón crece con su hechizo de talla al salir de su puesto](../scr
 - `domain/talla.ts`: el hechizo de talla como regla (abajo).
 - T54: los **hechizos de estado** (`Hechizo.estado`; `Grimorio.alternar`, `cancelar`, `activo`, `valor`, `activos`) y las
   formas del Cambio de forma (`domain/formas.ts`, `data/formas.ts`): abajo, §Hechizos de estado.
-- `data/hechizos.ts` (`HECHIZOS`): desde T56 (D53) **10 hechizos**, el mínimo (13 desde T82 y T105: Nutrir, Abismo y Luz): los que compartían base son uno con
+- `data/hechizos.ts` (`HECHIZOS`): desde T56 (D53) **10 hechizos**, el mínimo (13 desde T82 y T105: Nutrir, Abismo y Luz; 14 desde D10: la Ecovisión): los que compartían base son uno con
   **opciones** (abajo, §El mínimo de hechizos). Cada uno con id, nombre, efecto, coste, enfriamiento, animación, quién lo
   enseña (o quién enseña cada opción), santuario e inspiración. `hechizoQueEnsena(quien)` da el hechizo o la opción que
   enseña cada ser (los encargados de `aerial-sanctuary/data/encargados.ts`, los poderosos del 1). El duelo amistoso
@@ -41,7 +41,8 @@ marchas; el avispón crece con su hechizo de talla al salir de su puesto](../scr
 | Aire de las cumbres, Rumbo de la danza, Seis manos | 0,3 | 20 s | 1,2 s | la mariposa, la abeja y el asílido, al quedar vinculados |
 | Elemental (T56: fuego, agua, aire, tierra) | 0,35 | 6 s | 1 s | cualquiera que lo sepa (D1), elemento a elemento |
 | Abismo (T105; **pasivo** desde T117: respirar el agua, la presión y el frío) | 0 (aprendido, siempre activo) | — | 1,5 s | los hechiceros: los maestros del 2 al salir nadando por la compuerta de arriba |
-| Luz (T105, de estado: alumbra ~30 m) | 0,1 al activarla (cancelarla, gratis) | 4 s | 1 s | los hechiceros: los maestros del 2, con Abismo |
+| Luz (T105, de estado; D10: de sus ojos, ranges de intensidad y alcance) | 0,1 al activarla (cancelarla, gratis) | 4 s | 1 s | los hechiceros: los maestros del 2, con Abismo |
+| Ecovisión (D10, de estado: ver por eco; ranges de alcance e intensidad) | 0,1 al activarla (cancelarla, gratis) | 4 s | 1 s | los hechiceros: los maestros del 2 al salir nadando, con la Luz |
 
 ## El hechizo de talla
 
@@ -586,11 +587,45 @@ No existían: se crearon en el catálogo compartido (`data/hechizos.ts` `ABISMO`
 - **Al salir nadando** (la compuerta de arriba del 2, [santuario2.md](santuario2.md) «Las compuertas»): los que faltan se
   lanzan solos (`GrimorioJugadora.activarEstados`); si no los sabe, **los maestros del 2 se los enseñan allí** (nuestro).
   Si falta energía, lo dice y no sale.
-- **Lo que se ve**: «Luz», una bola de luz cálida sobre su hombro con su halo, que alumbra ~30 m alrededor
-  (`adapters/three/luz-hechizo.ts`, en la nave y en el fondo); en el fondo, en la esquina, un indicador por hechizo con lo
-  que contrarresta («✓ Abismo · respiras · 744 bar · −0,05 °C», «✓ Luz · alumbra 30 m»).
+- **Lo que se ve**: «Luz», desde D10 dos conos desde sus ojos (abajo, §Luz de los ojos y Ecovisión; antes, una bola de
+  luz sobre su hombro que alumbraba ~30 m); en el fondo, en la esquina, un indicador por hechizo con lo que contrarresta
+  («✓ Abismo · respiras · 744 bar · −0,05 °C», «✓ Luz · de tus ojos ×1 · 60 m», y «✓ Ecovisión · eco · 150 m» si está).
 
 ![Volar a la compuerta de arriba (su botón naranja, Y «Compuerta»); a nado en el fondo de la fosa con la Luz y el indicador; el cartel de la compuerta visto desde el centro de la nave](../screenshots/t105-salir-nadando.jpg)
+
+## Luz de los ojos y Ecovisión (D10)
+
+> «El fondo marino se veía mejor en el submarino que con el hechizo de luz. Quizás la luz debería provenir de los ojos? Y
+> con la intensidad del submarino? En realidad podría también ser un hechizo con range para la intensidad y alcance;
+> quizás hay otras formas de ver en las profundidades? Por detección de calor o de ondas o similar? Y con ello recrear
+> visualmente?» (Berón, 2026-12-15 00:19)
+
+- **La Luz sale de sus ojos** (`adapters/three/luz-hechizo.ts`): dos focos y sus dos conos visibles hacia donde mira (el
+  rumbo y el cabeceo de la cámara), un poco abiertos (0,09 rad cada uno, nuestro) como los dos grupos de focos del
+  submarino. Por defecto, **los focos del DSV Limiting Factor** (`limiting-factor.ts` `FOCO`, compartido: 0xe8f2ff,
+  200 cd, 60 m, 0,42 rad, penumbra 0,5, caída 1,5; el mismo cono aditivo, `conoVisible`). En primera persona la punta
+  de los conos queda 1,5 m detrás de sus ojos: la cámara está dentro y ve el agua iluminada alrededor, como desde la
+  cúpula; en tercera, salen de su cara y se ven sus ojos encendidos. En la nave también (desde los ojos de su figura).
+- **Sus ranges** (`domain/ajustes.ts`, como el Elemental; con pruebas): **Intensidad** ×0,25–×2,5 (×1 = el submarino) y
+  **Alcance** 10–120 m (60). Pulsarla abre su panel con los dos ranges y «Encender» / «Apagar»; los ranges valen al
+  momento con la luz encendida (`GrimorioJugadora.efectoActivo`, que el fondo lee cada fotograma).
+- **Ecovisión** (`data/hechizos.ts` `ECOVISION`, en `HECHIZOS`, santuario 2, de estado; `domain/eco.ts` con pruebas;
+  `adapters/three/eco-vision.ts`). **Real** la ecolocalización: el sonido va a ~1 500 m/s en el agua de mar (Del Grosso
+  1974); el clic del cachalote, ~236 dB re 1 µPa (Møhl et al. 2003); el delfín mular detecta con su sonar una esfera de
+  7,62 cm a ~113 m (Au y Snyder 1980). **Ficción** el hechizo. **Nuestro** lo visual: cada pulso toma una foto de lo que
+  hay a su alcance —el fondo en anillos de puntos (`anillosEco`: igual de juntos en pantalla cerca y lejos; puntos de
+  más en las paredes; más brillantes en las curvas de nivel, cada 10 m) y cada animal como una nube ámbar sobre su
+  silueta— y cada punto se enciende cuando vuelve su eco (2d / v) y se apaga en ~2,6 s; la onda que se ve va a 200 m/s
+  (a 1 500 m/s no se vería avanzar). Ranges: **Alcance** 20–400 m (150; logarítmico) e **Intensidad** ×0,5–×2 (el brillo
+  y lo que tarda en apagarse). En el fondo, el terreno de la fosa y su fauna; en la nave, solo los seres de alrededor.
+- **El calor no sirve**: el agua absorbe el infrarrojo en centímetros (la guía del fondo lo dice; `LUZ_HADAL.infrarrojo`).
+- **Quién la enseña**: los maestros del 2 al salir nadando por la compuerta de arriba (no la lanzan: se enciende en los
+  hechizos); en la Formación, Ecovisión ← Luz («primero ver con luz, luego sin ella»).
+- Arreglo de paso: tras una compuerta el reloj del grimorio seguía parado (la nave no corre), así que la Luz apagada en
+  el fondo no se podía volver a encender; ahora corre (`GrimorioJugadora.pasaElTiempo`).
+
+![La Luz de los ojos en primera y en tercera persona, y el submarino en el mismo sitio](../screenshots/d10-luz-ojos.jpg)
+![Ecovisión: el fondo en puntos, un pez en ámbar; con la Luz al máximo (×2,5, 120 m)](../screenshots/d10-ecovision.jpg)
 
 ## Los pasivos (T117, D155)
 

@@ -14,6 +14,33 @@ export interface LimitingFactorModel {
   luces(on: boolean): void;
 }
 
+/**
+ * D10: cada uno de sus dos grupos de focos (los diez LED, en dos): color, intensidad (cd), distancia (m), ángulo (rad),
+ * penumbra y caída; la Luz de los ojos los usa por defecto (adapters/three/luz-hechizo.ts). Nuestro (de juego).
+ */
+export const FOCO = { color: 0xe8f2ff, intensidad: 200, distancia: 60, angulo: 0.42, penumbra: 0.5, decay: 1.5 } as const;
+
+/**
+ * El cono que se ve en el agua: la luz que dispersan las partículas (aditivo, más tenue lejos). Su punta en el origen y
+ * su eje hacia −y, de `largo` m; `brillo`, × lo que se ve (1 = el del submarino).
+ */
+export function conoVisible(largo: number, angulo: number = FOCO.angulo, brillo = 1): THREE.Mesh<THREE.ConeGeometry, THREE.ShaderMaterial> {
+  const geo = new THREE.ConeGeometry(Math.tan(angulo) * largo, largo, 24, 1, true);
+  geo.translate(0, -largo / 2, 0);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    uniforms: { largo: { value: largo }, brillo: { value: brillo } },
+    vertexShader: "varying float vY; void main(){ vY = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+    fragmentShader: "uniform float largo; uniform float brillo; varying float vY; void main(){ float k = clamp(1.0 + vY / largo, 0.0, 1.0); gl_FragColor = vec4(0.55, 0.7, 0.85, 0.11 * brillo * k * k); }",
+  });
+  const cono = new THREE.Mesh(geo, mat);
+  cono.renderOrder = 5;
+  return cono;
+}
+
 export function limitingFactor(conLuces = false): LimitingFactorModel {
   const g = new THREE.Group();
   g.name = "limiting-factor";
@@ -95,29 +122,15 @@ export function limitingFactor(conLuces = false): LimitingFactorModel {
   if (conLuces) {
     // Dos grupos de luz (los diez paneles, juntos): conos hacia delante y abajo, que el agua apaga a ~40 m.
     for (const x of [-1, 1]) {
-      const l = new THREE.SpotLight(0xe8f2ff, 200, 60, 0.42, 0.5, 1.5);
+      const l = new THREE.SpotLight(FOCO.color, FOCO.intensidad, FOCO.distancia, FOCO.angulo, FOCO.penumbra, FOCO.decay);
       l.position.set(x * 1.1, 1.8, -d * 0.5);
       l.target.position.set(x * 5, -12, -30);
       g.add(l, l.target);
       focos.push(l);
-      // El cono que se ve en el agua: la luz que dispersan las partículas (aditivo, más tenue lejos).
-      const largo = 34;
-      const geo = new THREE.ConeGeometry(Math.tan(0.42) * largo, largo, 24, 1, true);
-      geo.translate(0, -largo / 2, 0);
-      const mat = new THREE.ShaderMaterial({
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
-        uniforms: { largo: { value: largo } },
-        vertexShader: "varying float vY; void main(){ vY = position.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
-        fragmentShader: "uniform float largo; varying float vY; void main(){ float k = clamp(1.0 + vY / largo, 0.0, 1.0); gl_FragColor = vec4(0.55, 0.7, 0.85, 0.11 * k * k); }",
-      });
-      const cono = new THREE.Mesh(geo, mat);
+      const cono = conoVisible(34);
       cono.position.copy(l.position);
       cono.lookAt(l.target.position);
       cono.rotateX(-Math.PI / 2);
-      cono.renderOrder = 5;
       g.add(cono);
       conos.push(cono);
     }

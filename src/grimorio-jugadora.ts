@@ -2,7 +2,7 @@ import type * as THREE from "three";
 import { Grimorio, NO_SE_PUEDE, avisoSinEnergia, claveOpcion, ritmoDelCuerpo, type Hechizo, type LecturaEnergia, type NoSePuede } from "@modules/magia/domain/grimorio";
 import { TALLAS, TALLA_NATURAL, alElegirTalla, altoDeTalla, factorDeTalla, opcionesDeTalla } from "@modules/magia/domain/talla";
 import { ajustesDe, alternarTodas, cuidarCuerpo, efectoDe, eleccionInicial, fijarPosicion, marcar, posicionDe, textoValor, todasMarcadas, type Ajustes, type CuerpoCuidable, type Eleccion } from "@modules/magia/domain/ajustes";
-import { CAMBIO_DE_FORMA, HECHIZOS, LUZ, TALLA, VOLAR } from "@modules/magia/data/hechizos";
+import { CAMBIO_DE_FORMA, ECOVISION, HECHIZOS, LUZ, TALLA, VOLAR } from "@modules/magia/data/hechizos";
 import { FORMAS, GRUPOS_FORMA, nombreDeForma, nombreLargoDeForma } from "@modules/magia/data/formas";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { HUMANA, alElegirForma, opcionesDeForma, type OpcionForma } from "@modules/magia/domain/formas";
@@ -16,6 +16,7 @@ import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { HechizoEfectos, colorHechizo } from "./adapters/three/hechizo-efecto";
 import { BrazosDeLuz } from "./adapters/three/brazos-de-luz";
 import { LuzHechizo } from "./adapters/three/luz-hechizo";
+import { EcoVision } from "./adapters/three/eco-vision";
 import { HechizoMarcas } from "./adapters/three/hechizo-marcas";
 import { ElementalesVista } from "./adapters/three/elementales";
 import { GamePad, type PadGrimorio } from "./ui/game-pad";
@@ -88,6 +89,8 @@ export interface GrimorioEntorno {
   trepando?(): boolean;
   /** T31: hacia dónde mira (la cámara): adelante (−sin, −cos) y arriba. */
   mirada?(): { readonly rumbo: number; readonly inclinacion: number };
+  /** D10: ¿la vista en primera persona? (sus ojos encendidos de la Luz, entonces, no se dibujan: están en la cámara). */
+  primera?(): boolean;
   /**
    * T45 (D35), T48 (D40): volar en la escena (aerial-sanctuary/domain/vuelo-libre.ts). `accion`, lo que haría lanzarlo
    * ahora (magia/domain/vuelo.ts); `hacer`, hacerlo (un texto si no se puede). Sin él, aquí no se vuela (`sinVuelo` dice por qué).
@@ -144,8 +147,10 @@ export class GrimorioJugadora {
   readonly elementales: ElementalesVista;
   /** T48 (D39): los cuatro brazos de luz de «Seis manos». */
   readonly brazos: BrazosDeLuz;
-  /** T105 (D137): la bola de luz de «Luz», sobre su hombro mientras está activa. */
+  /** T105 (D137): la luz de «Luz»; D10: dos conos desde sus ojos mientras está activa. */
   readonly luz: LuzHechizo;
+  /** D10: lo que se ve con «Ecovisión» (aquí, los seres de alrededor; en el fondo, también el terreno). */
+  readonly eco: EcoVision;
   /** T48: en el duelo, sus brazos se adelantan a parar. */
   enDuelo = false;
   /** Su talla ahora (1 la suya; la elegida en el selector, T56) y la que busca. */
@@ -180,6 +185,7 @@ export class GrimorioJugadora {
     this.elementales = new ElementalesVista(scene);
     this.brazos = new BrazosDeLuz(scene, colorHechizo("seis-manos"));
     this.luz = new LuzHechizo(scene);
+    this.eco = new EcoVision(scene);
     if (e.figura) this.formaFig = new FormaFigura(e.figura.rig, e.figura.humana, rasgosDeLook("domenica", DOMENICA_LOOK));
   }
 
@@ -266,7 +272,7 @@ export class GrimorioJugadora {
     if (h.base && h.opcion) this.ultima.set(h.base, h.opcion);
     if (h.mundo?.tipo === "elemental") return this.elemental(h);
     if (h.mundo?.tipo === "volar") return this.volar(h);
-    if (h.mundo?.tipo === "abismo" || h.mundo?.tipo === "luz") return this.deEstado(h);
+    if (h.mundo?.tipo === "abismo" || h.mundo?.tipo === "luz" || h.mundo?.tipo === "eco") return this.deEstado(h);
     const r = this.g.lanzar(h.id);
     if (!r.ok) return this.no(h, r.por);
     this.empezar(h.id, h.duracionS);
@@ -287,6 +293,21 @@ export class GrimorioJugadora {
     const especies = h.mundo?.tipo === "revelar" ? (this.e.seres?.() ?? []).filter((x) => x.clase === "animal").map((x) => x.especie ?? x.nombre) : [];
     const a = ajustesDe(h, conocidas, especies);
     return a ? { h, a } : undefined;
+  }
+
+  /**
+   * D10: el efecto de un hechizo con lo elegido en sus ranges ahora (la Luz: su intensidad y su alcance; la Ecovisión, su
+   * alcance y su intensidad); sin ranges, el suyo. Las escenas lo leen cada fotograma (el fondo de la fosa).
+   */
+  efectoActivo(id: string): EfectoMundo | undefined {
+    const x = this.ajustesDe(id);
+    if (!x) return this.g.def(id)?.mundo;
+    return efectoDe(x.h, x.a, this.eleccionDe(x.h, x.a));
+  }
+
+  /** D10: mueve el range `rango` de un hechizo a la posición `pos` (0–1), como el mando (pruebas en vivo). */
+  fijarRango(id: string, rango: string, pos: number): void {
+    this.ajustar(id, { k: "rango", v: rango, pos });
   }
 
   /** T82: lo que eligió en él (la de antes si sigue valiendo; la Talla activa, en el alto que tiene). */
@@ -319,7 +340,7 @@ export class GrimorioJugadora {
       })),
       ...(a.multiple ? { todas: { on: todasMarcadas(a, e) } } : {}),
       rangos: a.rangos.map((r) => ({ id: r.id, nombre: r.nombre, pos: posicionDe(r, e.valores[r.id] ?? r.defecto), texto: textoValor(r, e.valores[r.id] ?? r.defecto), min: textoValor(r, r.min), max: textoValor(r, r.max) })),
-      ejecutar: { nombre: h.id === TALLA.id && tallaOn ? "Cambiar" : a.ejecutar },
+      ejecutar: { nombre: h.id === TALLA.id && tallaOn ? "Cambiar" : (h.mundo?.tipo === "luz" || h.mundo?.tipo === "eco") && this.g.activo(h.id) ? "Apagar" : a.ejecutar },
     };
   }
 
@@ -357,6 +378,8 @@ export class GrimorioJugadora {
       return false;
     }
     if (ef.tipo === "elemental") return this.elementales_(h, ef);
+    // D10: la Luz y la Ecovisión, de estado: el botón las enciende o las apaga; sus ranges valen al momento (`efectoActivo`).
+    if (ef.tipo === "luz" || ef.tipo === "eco") return this.deEstado(h, ef);
     const r = this.g.lanzar(h.id);
     if (!r.ok) return this.no(h, r.por);
     this.empezar(h.id, h.duracionS);
@@ -466,11 +489,19 @@ export class GrimorioJugadora {
   /**
    * T105 (D137): «Abismo» y «Luz», de estado: lanzarlo lo activa (paga y se enfría) y otra vez lo cancela (gratis).
    */
-  private deEstado(h: Hechizo): boolean {
+  private deEstado(h: Hechizo, ef: EfectoMundo | undefined = this.efectoActivo(h.id)): boolean {
     const r = this.g.alternar(h.id);
     if (!r.ok) return this.no(h, r.por);
     this.empezar(h.id, h.duracionS);
-    const texto = r.cancelado ? "cancelado" : h.mundo?.tipo === "abismo" ? "respiras el agua y aguantas la presión y el frío del fondo, hasta que lo canceles" : `una luz alrededor de ti alumbra ${h.mundo?.tipo === "luz" ? h.mundo.radioM : 30} m, hasta que la canceles`;
+    const texto = r.cancelado
+      ? h.mundo?.tipo === "luz" || h.mundo?.tipo === "eco" ? "apagada" : "cancelado"
+      : ef?.tipo === "abismo"
+        ? "respiras el agua y aguantas la presión y el frío del fondo, hasta que lo canceles"
+        : ef?.tipo === "luz"
+          ? `de tus ojos, dos conos de luz hacia donde miras (×${coma(ef.intensidad ?? 1, 2).replace(/,?0+$/, "")} la de los focos del submarino), hasta ${Math.round(ef.radioM)} m; sus ranges cambian al momento`
+          : ef?.tipo === "eco"
+            ? `ves por eco hasta ${distancia(ef.alcanceM)}: cada pulso enciende el fondo y los animales al volver; sus ranges cambian al momento`
+            : h.efecto;
     this.e.say(`«${h.nombre}»: ${texto}`, 4);
     this.refrescar();
     return true;
@@ -798,6 +829,17 @@ export class GrimorioJugadora {
     return true;
   }
 
+  /**
+   * D10: solo pasa el tiempo (enfriamientos, energía, lo que dura), sin dibujar nada aquí: mientras está en otra escena
+   * (el fondo de la fosa, tras una compuerta), para que pueda apagar y volver a encender la Luz allí.
+   */
+  pasaElTiempo(dt: number): void {
+    this.reloj += dt;
+    this.g.magnate = this.e.magnate?.() ?? false;
+    this.g.tick(dt, this.e.cuerpo ? ritmoDelCuerpo(this.e.cuerpo.satiety) : 1);
+    this.activos.tick(dt);
+  }
+
   /** Cada fotograma: pasa el tiempo, anima su talla, el efecto alrededor de ella (sus pies en `p`), lo que revela y los elementales. */
   frame(dt: number, p: { x: number; y: number; z: number }): void {
     this.reloj += dt;
@@ -835,7 +877,18 @@ export class GrimorioJugadora {
     const m = this.activos.manos;
     this.brazos.update(!!m, p, this.e.cuerpoMira?.() ?? this.e.mirada?.().rumbo ?? 0, alto, this.reloj, { queda: m?.queda ?? 0, trepando: this.e.trepando?.() ?? false, parando: this.enDuelo });
     this.frameMarcas(dt, p);
-    this.luz.update(this.g.activo(LUZ.id), p, alto, this.e.cuerpoMira?.() ?? this.e.mirada?.().rumbo ?? 0, this.reloj);
+    // D10: la Luz, desde sus ojos hacia donde mira (la cámara); la Ecovisión, los seres de alrededor.
+    const luzOn = this.g.activo(LUZ.id);
+    const mira = this.e.mirada?.() ?? { rumbo: this.e.cuerpoMira?.() ?? 0, inclinacion: 0 };
+    if (luzOn) {
+      const ef = this.efectoActivo(LUZ.id);
+      const cm = this.e.cuerpoMira?.() ?? mira.rumbo;
+      const ojos = { x: p.x - Math.sin(cm) * 0.09 * this.talla, y: p.y + alto * 0.93, z: p.z - Math.cos(cm) * 0.09 * this.talla };
+      this.luz.update(true, ojos, mira.rumbo, mira.inclinacion, { ...(ef?.tipo === "luz" ? { intensidad: ef.intensidad ?? 1, alcanceM: ef.radioM } : {}), verOjos: !(this.e.primera?.() ?? false), escala: this.talla });
+    } else this.luz.update(false, p, 0, 0);
+    const ecoOn = this.g.activo(ECOVISION.id);
+    const ecoEf = ecoOn ? this.efectoActivo(ECOVISION.id) : undefined;
+    this.eco.update(dt, ecoOn, { x: p.x, y: p.y + alto * 0.93, z: p.z }, ecoEf?.tipo === "eco" ? ecoEf : { alcanceM: 150 }, { seres: () => (this.e.seres?.() ?? []).map((q) => ({ x: q.x, y: q.y + (q.clase === "persona" ? 0.9 : 0.5), z: q.z, largo: q.clase === "persona" ? 1.7 : 1.2 })) });
     this.elementales.update(dt);
     // T54: su forma (la humana o la de un insecto con sus rasgos) y el gesto de lo que hace.
     const f = this.formaFig;

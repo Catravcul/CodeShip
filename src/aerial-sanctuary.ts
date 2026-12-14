@@ -52,7 +52,7 @@ import { miradorDe } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { ZONA_KEY, llegadaEscena, nivelEscena, zonaEscena } from "./nivel-escena";
 import { CAPA_ISLA, LLEGADA, PUERTA, REINO, RETIRADO_S3, ajustarFondo, alturaReino, areaRetirada, mundoDeZona, recintoDeZona, zonaDeArea, zonaDePunto, type LlegadaZona, type ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
 import { cumbre, llegadaEnVuelo, puertaZona, umbralSubida } from "@modules/aerial-sanctuary/domain/umbral-zonas";
-import { VOLAR } from "@modules/magia/data/hechizos";
+import { ECOVISION, VOLAR } from "@modules/magia/data/hechizos";
 import { CieloReino, HORIZONTE_ISLA, capaNubesIsla } from "./adapters/three/reino-cielo";
 import { S2FaunaAbisal } from "./adapters/three/s2-fauna-abisal";
 import { maestroDef } from "@modules/aerial-sanctuary/data/maestros";
@@ -1466,8 +1466,13 @@ function startEsclusa(destino?: string): void {
  */
 function salirNadando(destino?: string): boolean {
   const faltan = faltanParaNadar(peligrosDelAgua({ profM: FONDO_MARINO.marM.value, aguaC: FONDO_MARINO.aguaFondoC }), (id) => grimorio.g.activo(id));
-  const nuevos = faltan.filter((id) => !grimorio.g.conoce(id));
+  const nuevos: string[] = faltan.filter((id) => !grimorio.g.conoce(id));
   const fallan = grimorio.activarEstados(faltan, true);
+  // D10: with the Light, the masters of the 2 teach «Ecovisión» (seeing by echo), not cast: she turns it on if she wants.
+  if (!fallan.length && !grimorio.g.conoce(ECOVISION.id)) {
+    grimorio.g.aprender(ECOVISION.id);
+    nuevos.push(ECOVISION.id);
+  }
   if (fallan.length) {
     const h = grimorio.g.def(fallan[0]!)!;
     const por = grimorio.g.porQueNo(h.id);
@@ -1524,7 +1529,7 @@ const compuertaHost = new CompuertaHost({
     ui.style.display = e ? "none" : "";
     if (e) apartarNave();
   },
-  hechizosActivos: () => grimorio.g.activos.map((h) => ({ id: h.id, nombre: h.nombre })),
+  hechizosActivos: () => grimorio.g.activos.map((h) => ({ id: h.id, nombre: h.nombre, efecto: grimorio.efectoActivo(h.id) })),
   // T119 (D157): the scene behind the gate has the whole pad: the ship's, with its view and its gears.
   pad: GamePad,
   terceraPersona: () => thirdPerson,
@@ -2471,6 +2476,7 @@ const grimorio = new GrimorioJugadora(
     cuerpoMira: () => walk.facing,
     trepando: () => walk.climbing,
     mirada: () => ({ rumbo: yaw, inclinacion: pitch }),
+    primera: () => !thirdPerson,
     // T45 (D35): flying is a spell («Volar»), with the gravity control of this scene; and the grimorio magnate.
     volar: { accion: () => volarAqui.accion(), hacer: (a) => volarAqui.hacer(a) },
     magnate: () => settings.value.grimorioMagnate,
@@ -3125,6 +3131,8 @@ function frame(now: number): void {
   dynRes.frame(now);
   // Inside a microcosm: only it moves and is drawn (the sanctuary waits as it was).
   if (microHost.frame(dt) || compuertaHost.frame(dt)) {
+    // D10: her spells' clock runs behind a gate too (cooldowns, magic energy): she turns the Light off and on in the trench.
+    grimorio.pasaElTiempo(dt);
     if (!leaving) requestAnimationFrame(frame);
     return;
   }
@@ -3391,6 +3399,9 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
     elegirForma: (id: string) => grimorio.elegirForma(id),
     /** T56 (D52, D53): with a choice (a size, an option: «rastrear», "eco"); the size she has chosen. */
     lanzar: (id: string, opcion?: string) => grimorio.lanzar(id, opcion),
+    /** D10: the effect with its ranges now (the Light, the Echo-vision) and moving a range (0–1). */
+    efecto: (id: string) => grimorio.efectoActivo(id),
+    rango: (id: string, rango: string, pos: number) => grimorio.fijarRango(id, rango, pos),
     get tallaElegida() {
       return grimorio.tallaElegida;
     },

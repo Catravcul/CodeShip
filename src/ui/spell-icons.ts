@@ -29,8 +29,10 @@ export const SPELL_ICON: Readonly<Record<string, string>> = {
   "cambio-de-forma": svg('<circle cx="10" cy="6" r="3"/><path d="M8 3.5L6 1M12 3.5l2-2.5M10 9v7M6 12h8M7.5 22l2.5-6 2.5 6"/><path d="M18 8a4 4 0 0 1 0 8M18 16l-2 1M18 16l1 2"/>'),
   /** T105 (D137): «Abismo»: a swimmer under the waves, with the bubbles of her breath and the weight of the deep over her. */
   abismo: svg('<path d="M2 5c2-1.5 3-1.5 5 0s3 1.5 5 0 3-1.5 5 0 3 1.5 5 0"/><circle cx="8" cy="14" r="1.8"/><path d="M10 14.5l6 1.5 4 -1M12.5 15l-1 3M15 16l1 3"/><circle cx="6" cy="9.5" r=".8"/><circle cx="4.5" cy="11.5" r=".6"/><path d="M12 8v3M10.5 9.5L12 11l1.5-1.5"/>'),
-  /** T105 (D137): «Luz»: a glowing ball with its rays. */
+  /** T105 (D137): «Luz»: a glowing ball with its rays (D10: from her eyes; same icon). */
   luz: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),
+  /** D10: «Ecovisión»: an eye with the arcs of the echo going out and a dot it found. */
+  ecovision: svg('<path d="M2 12s3-4 7-4 7 4 7 4-3 4-7 4-7-4-7-4z"/><circle cx="9" cy="12" r="1.6"/><path d="M18 8a6 6 0 0 1 0 8M20.5 5.5a9.5 9.5 0 0 1 0 13"/>'),
   /** A heart line (the body read at a glance). */
   "lectura-del-cuerpo": svg('<path d="M2 12h4l2-5 3 10 2-6 2 3h7"/>'),
   /** A spring. */

@@ -92,4 +92,11 @@ describe("D135 (T104): la biomecánica del dragón y su ronda (puro)", () => {
       prev = e;
     }
   });
+
+  it("D143 (T109): su ronda dice qué rodea (el reino por defecto; en la isla, las columnas de los molinos)", () => {
+    expect(estadoDragon(planRonda(BASE), 1).label).toMatch(/alrededor del reino/);
+    const r = planRonda({ ...BASE, donde: "de las columnas de los molinos" });
+    expect(r.donde).toBe("de las columnas de los molinos");
+    expect(estadoDragon(r, 1).label).toMatch(/^de ronda alrededor de las columnas de los molinos/);
+  });
 });

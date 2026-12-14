@@ -26,6 +26,10 @@ Los números salen de `domain/recepcion.ts` con la atmósfera estándar de 1976 
 Cd 1, y sus Raptor de nivel del mar a ~350 s cerca del vacío (**nuestro**, de los datos reales); las pérdidas por
 gravedad del frenado, un 10 % (**nuestro**).
 
+**D144 (T109, 2026-12-14)**: la torre de la Starship deja su nube y el hueco de T107 (a 500 m del centro sus columnas
+salían de la ladera de la isla): pasa al anillo de las estructuras (1 050 m, 290°, entre el lanzacohetes y el casquete
+del Electron) y sus dos columnas, como las del lanzacohetes, suben del mar ([molinos-arbol.md](molinos-arbol.md) §D143, D144).
+
 ## El flujo en los dos sentidos
 
 | Sentido | Paso | Dónde | Etiqueta |

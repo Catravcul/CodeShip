@@ -1,4 +1,23 @@
 import * as THREE from "three";
+import { MAR_DE_NUBES } from "@modules/aerial-sanctuary/data/reino-nubes";
+
+const f1 = (v: number): string => (Number.isInteger(v) ? `${v}.0` : `${v}`);
+/**
+ * The sea of clouds' pattern in GLSL (D142, T109: one for both zones, data/reino-nubes.ts `MAR_DE_NUBES`): value noise and
+ * its fbm, and `marDeNubes(q)`, the cloud's amount at q (km, over the Earth's surface: (x, R, z) under the plan's x, z).
+ */
+export const MAR_DE_NUBES_GLSL = /* glsl */ `
+float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x) {
+  vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
+float detalleNubes(vec3 q) { return fbm(q / ${f1(MAR_DE_NUBES.detalleKm)} + 7.0); }
+float marDeNubes(vec3 q) { return fbm(q / ${f1(MAR_DE_NUBES.celdaKm)}) * ${f1(MAR_DE_NUBES.peso)} + detalleNubes(q) * ${f1(1 - MAR_DE_NUBES.peso)}; }
+const float BORDE_NUBES = ${f1(MAR_DE_NUBES.borde)};
+`;
 
 /**
  * THE KINGDOM'S SKY (D111, T88; Berón 2026-12-12: «vacío alrededor; cielo negro; abajo solo el mar de nubes (~12 km) y,
@@ -26,13 +45,7 @@ uniform float uR;       // the Earth's radius, km
 uniform float uNubes;   // the sea of clouds' top, km over the sea
 uniform float uHuecos;  // how much of it is gap, 0-1
 
-float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
-float noise(vec3 x) {
-  vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
-             mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
-}
-float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
+${MAR_DE_NUBES_GLSL}
 // The nearest hit of the ray o + t d with the sphere of radius r (t > 0), or -1.
 float hit(vec3 o, vec3 d, float r) {
   float b = dot(o, d); float c = dot(o, o) - r * r; float h = b * b - c;
@@ -65,10 +78,9 @@ void main() {
     if (tN > 0.0 && alt > uNubes) {
       vec3 p = o + d * tN;
       vec3 q = normalize(p) * uR;
-      float n = fbm(q / 22.0);
-      float m = fbm(q / 4.0 + 7.0);
-      float g = n * 0.75 + m * 0.25;
-      if (g > uHuecos + 0.18) {
+      float m = detalleNubes(q);
+      float g = marDeNubes(q);
+      if (g > uHuecos + BORDE_NUBES) {
         nube = true;
         t = tN;
         float l = max(dot(normalize(p), uSun), 0.0);
@@ -87,8 +99,8 @@ void main() {
       // The cloud's shadow-free gap edge: a soft white rim round each gap.
       if (tN > 0.0 && alt > uNubes) {
         vec3 pn = normalize(o + d * tN) * uR;
-        float g = fbm(pn / 22.0) * 0.75 + fbm(pn / 4.0 + 7.0) * 0.25;
-        surf = mix(surf, vec3(0.85, 0.88, 0.95), smoothstep(uHuecos + 0.1, uHuecos + 0.18, g) * 0.6);
+        float g = marDeNubes(pn);
+        surf = mix(surf, vec3(0.85, 0.88, 0.95), smoothstep(uHuecos + BORDE_NUBES - 0.08, uHuecos + BORDE_NUBES, g) * 0.6);
       }
     }
     // The air between: thicker the farther (and lower) it looks.
@@ -131,57 +143,94 @@ export class CieloReino {
   }
 }
 
-/** A canvas of cloud with round gaps (white where cloud, black in the gaps), for the island's layer (nuestro). */
-function capaCanvas(size: number, huecos: number): HTMLCanvasElement | undefined {
-  if (typeof document === "undefined") return undefined;
-  const c = document.createElement("canvas");
-  c.width = c.height = size;
-  const x = c.getContext("2d");
-  if (!x) return undefined;
-  x.fillStyle = "#fff";
-  x.fillRect(0, 0, size, size);
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const n = Math.round(60 * huecos);
-  for (let i = 0; i < n; i++) {
-    const cx = rnd() * size, cy = rnd() * size, r = size * (0.03 + 0.07 * rnd());
-    // Tiled: each gap drawn on every side it crosses.
-    for (const ox of [-size, 0, size])
-      for (const oy of [-size, 0, size]) {
-        const gr = x.createRadialGradient(cx + ox, cy + oy, r * 0.4, cx + ox, cy + oy, r);
-        gr.addColorStop(0, "rgba(0,0,0,1)");
-        gr.addColorStop(1, "rgba(0,0,0,0)");
-        x.fillStyle = gr;
-        x.beginPath();
-        x.arc(cx + ox, cy + oy, r, 0, 2 * Math.PI);
-        x.fill();
-      }
-  }
-  return c;
-}
+const VERT_CAPA = /* glsl */ `
+varying vec3 vW;
+void main() {
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vW = w.xyz;
+  gl_Position = projectionMatrix * viewMatrix * w;
+}`;
 
 /**
- * THE LAYER OF CLOUDS OVER THE ISLAND (D112): the underside of the sea of clouds, flat and grey, with gaps where the sky
- * shows; `base` m over the scene's sea, `lado` m wide round (x, z). Its top too (seen from above, white).
+ * The layer's base seen from below (D142, T109; data/reino-nubes.ts `CIELO_ISLA`): the same sea of clouds as from the
+ * kingdom (`marDeNubes` over the same plan, x and z in km), its gaps to the deep blue of 12 km; the cloud an altostratus
+ * underside: light grey where it is thin (the light comes through, the Sun as through ground glass), darker grey where
+ * it is thick, faintly striated along the wind (from the west); brighter overhead than toward the horizon (the CIE
+ * overcast sky), and far off, into the horizon's haze.
  */
-export function capaNubesIsla(c: { readonly x: number; readonly z: number; readonly base: number; readonly cima: number; readonly lado: number; readonly huecos: number }): THREE.Group {
+const FRAG_CAPA = /* glsl */ `
+precision highp float;
+varying vec3 vW;
+uniform vec3 uSun;
+uniform float uR;
+uniform float uHuecos;
+uniform vec3 uHorizonte;
+uniform vec2 uNiebla;
+${MAR_DE_NUBES_GLSL}
+void main() {
+  vec3 V = normalize(vW - cameraPosition);
+  vec2 km = vW.xz / 1000.0;
+  vec3 q = vec3(km.x, uR, km.y);
+  float g = marDeNubes(q);
+  float umbral = uHuecos + BORDE_NUBES;
+  float s = max(dot(V, uSun), 0.0);
+  // Through a gap: the sky over 12 km, deep blue, paler toward the Sun.
+  vec3 cielo = mix(vec3(0.20, 0.38, 0.72), vec3(0.62, 0.74, 0.92), pow(s, 3.0));
+  // The cloud: its optical thickness from how far over the edge it is; striae along the wind.
+  float espesor = smoothstep(umbral, umbral + 0.25, g);
+  // Its underside is not flat: broad soft bulges (~1 km, the waves of an undulatus) and striae along the wind.
+  float bultos = fbm(vec3(km.x * 1.1, 5.0, km.y * 1.1)) - 0.5;
+  float estrias = fbm(vec3(km.x * 0.4, 11.0, km.y * 3.0)) - 0.5;
+  vec3 claro = vec3(0.88, 0.90, 0.93);
+  vec3 oscuro = vec3(0.40, 0.44, 0.50);
+  float sombra = clamp(0.15 + espesor * 0.55 + bultos * 1.1 + estrias * 0.5, 0.0, 1.0);
+  vec3 nube = mix(claro, oscuro, sombra);
+  // The Sun through the thin parts: a diffuse glow, as through ground glass (no halo).
+  nube += vec3(1.0, 0.97, 0.90) * (pow(s, 60.0) * 0.8 + pow(s, 8.0) * 0.22) * (1.0 - 0.85 * sombra);
+  // The CIE overcast sky: brightest overhead, a third toward the horizon (softened: the eye adapts; nuestro).
+  float el = clamp(-V.y, 0.0, 1.0);
+  nube *= mix(0.62, 1.0, (1.0 + 2.0 * el) / 3.0 * 1.0);
+  vec3 col = mix(cielo, nube, smoothstep(umbral - 0.02, umbral + 0.03, g));
+  // Far off, into the haze of the horizon (the scene's fog).
+  float d = length(vW.xz - cameraPosition.xz);
+  col = mix(col, uHorizonte, smoothstep(uNiebla.x, uNiebla.y, d));
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
+/** The island's horizon under the layer (D142): the grey of an overcast sky near the horizon (the scene's background and fog). */
+export const HORIZONTE_ISLA = 0xa9b2bc;
+
+/**
+ * THE LAYER OF CLOUDS OVER THE ISLAND (D112; D142, T109): the underside of the sea of clouds at `base` m of the scene,
+ * `lado` m wide round (x, z), drawn by `FRAG_CAPA`; its top (never seen from the island: the door is at the base), white.
+ */
+export function capaNubesIsla(c: { readonly x: number; readonly z: number; readonly base: number; readonly cima: number; readonly lado: number; readonly huecos: number; readonly sol: THREE.Vector3; readonly niebla?: readonly [number, number] }): THREE.Group {
   const g = new THREE.Group();
   g.name = "capa-nubes-isla";
-  const cv = capaCanvas(512, c.huecos);
-  const alpha = cv ? new THREE.CanvasTexture(cv) : undefined;
-  if (alpha) {
-    alpha.wrapS = alpha.wrapT = THREE.RepeatWrapping;
-    alpha.repeat.set(c.lado / 3000, c.lado / 3000);
-  }
-  const plano = (y: number, color: number, emissive: number, side: THREE.Side) => {
-    const geo = new THREE.PlaneGeometry(c.lado, c.lado);
-    geo.rotateX(-Math.PI / 2);
-    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color, emissive, side, ...(alpha ? { alphaMap: alpha, alphaTest: 0.5 } : {}) }));
-    m.position.set(c.x, y, c.z);
-    m.frustumCulled = false;
-    return m;
-  };
-  // Its base, grey (lit from above, seen from under it), and its top, white.
-  g.add(plano(c.base, 0x9aa3ad, 0x4a5058, THREE.BackSide), plano(c.cima, 0xf4f6f9, 0x3a3f46, THREE.FrontSide));
+  const geo = new THREE.PlaneGeometry(c.lado, c.lado);
+  geo.rotateX(-Math.PI / 2);
+  const base = new THREE.Mesh(
+    geo,
+    new THREE.ShaderMaterial({
+      vertexShader: VERT_CAPA,
+      fragmentShader: FRAG_CAPA,
+      side: THREE.DoubleSide,
+      uniforms: {
+        uSun: { value: c.sol.clone().normalize() },
+        uR: { value: 6371 },
+        uHuecos: { value: c.huecos },
+        // As written (the shader writes its colour as it is, as the scene's background shows it).
+        uHorizonte: { value: new THREE.Color().setHex(HORIZONTE_ISLA, THREE.LinearSRGBColorSpace) },
+        uNiebla: { value: new THREE.Vector2(...(c.niebla ?? [1500, 7000])) },
+      },
+    }),
+  );
+  base.name = "capa-nubes-base";
+  base.position.set(c.x, c.base, c.z);
+  base.frustumCulled = false;
+  const cima = new THREE.Mesh(geo.clone(), new THREE.MeshLambertMaterial({ color: 0xf4f6f9, emissive: 0x3a3f46 }));
+  cima.position.set(c.x, c.cima, c.z);
+  cima.frustumCulled = false;
+  g.add(base, cima);
   return g;
 }

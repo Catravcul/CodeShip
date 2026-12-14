@@ -86,6 +86,8 @@ export interface RondaDragon {
   readonly transicionS: number;
   /** The most it banks in its turn (rad). */
   readonly alabeoMax: number;
+  /** What it goes round, as its label says it («del reino»; D143, on the island: «de las columnas de los molinos»). */
+  readonly donde: string;
 }
 
 export interface PlanRonda {
@@ -111,6 +113,8 @@ export interface PlanRonda {
   readonly descansoS: number;
   readonly transicionS: number;
   readonly alabeoMax: number;
+  /** What it goes round (default «del reino»). */
+  readonly donde?: string;
 }
 
 /**
@@ -123,7 +127,7 @@ export function planRonda(p: PlanRonda): RondaDragon {
   const radio = ocupado.r + p.envergadura / 2 + p.ancho / 2 + p.margen;
   const altura = p.techo + p.sobreTecho;
   const { obstaculos: _o, techo: _t, sobreTecho: _s, subeDescanso, ...resto } = p;
-  return { ...resto, radio, ocupado, altura, alturaDescanso: altura + subeDescanso };
+  return { ...resto, donde: p.donde ?? "del reino", radio, ocupado, altura, alturaDescanso: altura + subeDescanso };
 }
 
 export type FaseDragon = "ronda" | "descanso";
@@ -187,8 +191,8 @@ export function estadoDragon(r: RondaDragon, t: number): EstadoDragon {
     fase === "descanso"
       ? "descansa: planea dormido en lo alto, como la fragata"
       : aleteando
-        ? "de ronda alrededor del reino, batiendo las alas"
-        : "de ronda alrededor del reino, planeando";
+        ? `de ronda alrededor ${r.donde}, batiendo las alas`
+        : `de ronda alrededor ${r.donde}, planeando`;
   return {
     fase,
     aleteando,

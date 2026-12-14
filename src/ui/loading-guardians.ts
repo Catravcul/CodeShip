@@ -18,112 +18,175 @@ export const GUARDIAN_DE: Readonly<Record<LevelId, Guardian | undefined>> = {
   espacio: undefined,
 };
 
-/** The frame inside the screen: a margin all round where the guardian lies (px). */
+/**
+ * The cover's picture at its own size (as before A7: at most 86 % of the width or 460 px, 360 × 300), centred: the big
+ * margin round it is where the guardian is drawn (Berón 2026-12-15: «se usase el margen que tenían para agregar al
+ * protector»).
+ */
 export function marcoDe(w: number, h: number): { readonly x: number; readonly y: number; readonly w: number; readonly h: number } {
-  const m = Math.round(Math.max(28, Math.min(w, h) * 0.09));
-  return { x: m, y: m, w: w - 2 * m, h: h - 2 * m };
+  const fw = Math.round(Math.min(w * 0.86, 460));
+  const fh = Math.round((fw * 300) / 360);
+  return { x: Math.round((w - fw) / 2), y: Math.round((h - fh) / 2), w: fw, h: fh };
 }
 
 type P = { x: number; y: number };
-
-/** A point at `t` (0–1) round the frame's edge, clockwise from its top-left corner, pushed `off` px outward. */
-function enBorde(f: ReturnType<typeof marcoDe>, t: number, off: number): P {
-  const per = 2 * (f.w + f.h);
-  let d = (((t % 1) + 1) % 1) * per;
-  if (d < f.w) return { x: f.x + d, y: f.y - off };
-  d -= f.w;
-  if (d < f.h) return { x: f.x + f.w + off, y: f.y + d };
-  d -= f.h;
-  if (d < f.w) return { x: f.x + f.w - d, y: f.y + f.h + off };
-  d -= f.w;
-  return { x: f.x - off, y: f.y + f.h - d };
-}
+type F = ReturnType<typeof marcoDe>;
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const ruta = (ps: readonly P[]) => ps.map((p, i) => `${i ? "L" : "M"}${r1(p.x)} ${r1(p.y)}`).join(" ");
 
-/** A body round the frame from `t0` to `t1`, weaving across the edge (`amp` px, `n` waves), `grosor` px thick, tapering. */
-function cuerpo(f: ReturnType<typeof marcoDe>, t0: number, t1: number, amp: number, n: number, grosor: number, color: string, dibujo: string, cls: string): { svg: string; cabeza: P; dir: P } {
-  const N = 160;
-  const pts: P[] = [];
-  for (let i = 0; i <= N; i++) {
-    const u = i / N;
-    pts.push(enBorde(f, t0 + (t1 - t0) * u, amp * Math.sin(u * n * Math.PI * 2)));
-  }
-  // Tapering: the tail (start) thin, the neck (end) full: segments of decreasing width.
-  const tramos = 8;
-  let svg = "";
-  for (let k = 0; k < tramos; k++) {
-    const a = Math.floor((k * N) / tramos);
-    const b = Math.floor(((k + 1) * N) / tramos);
-    const g = grosor * (0.25 + (0.75 * (k + 1)) / tramos);
-    const p = ruta(pts.slice(a, b + 1));
-    svg += `<path class="${cls}" d="${p}" stroke="${color}" stroke-width="${r1(g)}" fill="none" stroke-linecap="round"/>`;
-    svg += `<path d="${p}" stroke="${dibujo}" stroke-width="${r1(g * 0.45)}" stroke-dasharray="${r1(g * 0.6)} ${r1(g * 0.9)}" fill="none" stroke-linecap="round" opacity="0.7"/>`;
-  }
-  const cabeza = pts[N]!;
-  const prev = pts[N - 3]!;
-  const l = Math.hypot(cabeza.x - prev.x, cabeza.y - prev.y) || 1;
-  return { svg, cabeza, dir: { x: (cabeza.x - prev.x) / l, y: (cabeza.y - prev.y) / l } };
-}
-
-function anaconda(f: ReturnType<typeof marcoDe>, s: number): string {
-  const g = s * 0.075;
-  const c = cuerpo(f, 0.08, 0.94, g * 0.9, 9, g, "#556b2f", "#1f2a12", "ld-guardian-cuerpo");
-  const { cabeza: h, dir: d } = c;
-  const ang = (Math.atan2(d.y, d.x) * 180) / Math.PI;
-  return `${c.svg}<g transform="translate(${r1(h.x)} ${r1(h.y)}) rotate(${r1(ang)})"><ellipse rx="${r1(g * 1.1)}" ry="${r1(g * 0.7)}" cx="${r1(g * 0.5)}" fill="#556b2f"/><circle cx="${r1(g * 0.9)}" cy="${r1(-g * 0.3)}" r="${r1(g * 0.14)}" fill="#e8c34a"/><circle cx="${r1(g * 0.9)}" cy="${r1(g * 0.3)}" r="${r1(g * 0.14)}" fill="#e8c34a"/><path d="M${r1(g * 1.55)} 0 l${r1(g * 0.5)} ${r1(-g * 0.12)} M${r1(g * 1.55)} 0 l${r1(g * 0.5)} ${r1(g * 0.12)}" stroke="#c0392b" stroke-width="${r1(g * 0.08)}"/></g>`;
-}
-
-function kraken(f: ReturnType<typeof marcoDe>, s: number): string {
-  const g = s * 0.06;
-  let svg = "";
-  // Two arms from each corner, each round its own stretch of the frame, curling at the tip.
-  const per = 2 * (f.w + f.h);
-  const desde = [0, f.w / per, (f.w + f.h) / per, (2 * f.w + f.h) / per];
-  for (const t of desde)
-    for (const lado of [-1, 1]) {
-      const c = cuerpo(f, t, t + lado * 0.11, g * 0.7, 2.5, g, "#5e6f7c", "#9cb3c4", "ld-guardian-cuerpo");
-      svg += c.svg;
-      // Suckers along: a few pale dots near the tip; the tip curls.
-      const h = c.cabeza;
-      svg += `<path d="M${r1(h.x)} ${r1(h.y)} q${r1(c.dir.x * g * 1.4)} ${r1(c.dir.y * g * 1.4)} ${r1(-c.dir.y * g * 0.9)} ${r1(c.dir.x * g * 0.9)}" stroke="#5e6f7c" stroke-width="${r1(g * 0.35)}" fill="none" stroke-linecap="round"/>`;
+/** A smooth line through `c` (Catmull-Rom), `n` points per stretch. */
+function curva(c: readonly P[], n = 16): P[] {
+  const out: P[] = [];
+  for (let i = 0; i < c.length - 1; i++) {
+    const p0 = c[Math.max(0, i - 1)]!;
+    const p1 = c[i]!;
+    const p2 = c[i + 1]!;
+    const p3 = c[Math.min(c.length - 1, i + 2)]!;
+    for (let k = 0; k < n; k++) {
+      const t = k / n;
+      const t2 = t * t;
+      const t3 = t2 * t;
+      const f = (a: number, b: number, cc: number, d: number) => 0.5 * (2 * b + (-a + cc) * t + (2 * a - 5 * b + 4 * cc - d) * t2 + (-a + 3 * b - 3 * cc + d) * t3);
+      out.push({ x: f(p0.x, p1.x, p2.x, p3.x), y: f(p0.y, p1.y, p2.y, p3.y) });
     }
-  // The head over the top edge, huge (the intellect), its eyes on the picture.
-  const cx = f.x + f.w / 2;
-  const cy = f.y - g * 0.4;
-  svg += `<ellipse cx="${r1(cx)}" cy="${r1(cy - g * 0.3)}" rx="${r1(g * 3)}" ry="${r1(g * 1.7)}" fill="#5e6f7c"/><ellipse cx="${r1(cx)}" cy="${r1(cy - g * 0.7)}" rx="${r1(g * 2.2)}" ry="${r1(g * 1.1)}" fill="#71828e" opacity="0.6"/>`;
-  for (const e of [-1, 1]) svg += `<circle cx="${r1(cx + e * g * 1.5)}" cy="${r1(cy + g * 0.3)}" r="${r1(g * 0.55)}" fill="#e8901c"/><rect x="${r1(cx + e * g * 1.5 - g * 0.35)}" y="${r1(cy + g * 0.22)}" width="${r1(g * 0.7)}" height="${r1(g * 0.16)}" fill="#140a04"/>`;
+  }
+  out.push(c[c.length - 1]!);
+  return out;
+}
+
+/** A body along `pts`, from `g0` thick at its start to `g1` at its end, with its pattern (a dashed line along it). */
+function trazo(pts: readonly P[], g0: number, g1: number, color: string, dibujo: string, borde = "#00000066"): string {
+  const tramos = 10;
+  let svg = "";
+  const N = pts.length - 1;
+  for (const capa of [0, 1, 2])
+    for (let k = 0; k < tramos; k++) {
+      const a = Math.floor((k * N) / tramos);
+      const b = Math.min(N, Math.floor(((k + 1) * N) / tramos) + 1);
+      const g = g0 + ((g1 - g0) * (k + 0.5)) / tramos;
+      const d = ruta(pts.slice(a, b + 1));
+      if (capa === 0) svg += `<path d="${d}" stroke="${borde}" stroke-width="${r1(g + 3)}" fill="none" stroke-linecap="round"/>`;
+      else if (capa === 1) svg += `<path class="ld-guardian-cuerpo" d="${d}" stroke="${color}" stroke-width="${r1(g)}" fill="none" stroke-linecap="round"/>`;
+      else svg += `<path d="${d}" stroke="${dibujo}" stroke-width="${r1(g * 0.42)}" stroke-dasharray="${r1(g * 0.55)} ${r1(g * 0.8)}" fill="none" stroke-linecap="round" opacity="0.75"/>`;
+    }
   return svg;
 }
 
-function dragon(f: ReturnType<typeof marcoDe>, s: number): string {
-  const g = s * 0.08;
-  const N = 46;
+/** The margins: the top one (from 0 to the picture) and the bottom one (from under the picture to the screen's end). */
+const margenes = (f: F, h: number) => ({ arriba: f.y, abajo: h - (f.y + f.h), yb: f.y + f.h });
+
+/**
+ * S1, the anaconda: coiled in the bottom margin, it climbs the picture's right side (over its edge, out of it) and
+ * its head looks down at the picture from the top margin.
+ */
+function anaconda(f: F, w: number, h: number): string {
+  const m = margenes(f, h);
+  const g = Math.min(w * 0.11, Math.max(m.arriba, 60) * 0.32);
+  const x0 = f.x;
+  const x1 = f.x + f.w;
+  const c = curva([
+    { x: w * 0.12, y: m.yb + m.abajo * 0.8 },
+    { x: w * 0.42, y: m.yb + m.abajo * 0.55 },
+    { x: w * 0.7, y: m.yb + m.abajo * 0.82 },
+    { x: w * 0.9, y: m.yb + m.abajo * 0.5 },
+    { x: x1 + g * 0.15, y: m.yb - f.h * 0.05 },
+    { x: x1 - g * 0.35, y: f.y + f.h * 0.5 },
+    { x: x1 + g * 0.2, y: f.y + f.h * 0.1 },
+    { x: w * 0.78, y: f.y - m.arriba * 0.38 },
+    { x: w * 0.5, y: f.y - m.arriba * 0.55 },
+  ]);
+  const h0 = c[c.length - 1]!;
+  const p = c[c.length - 4]!;
+  const ang = (Math.atan2(h0.y - p.y, h0.x - p.x) * 180) / Math.PI;
+  // Its blotches (the green anaconda's black ovals) along the back.
+  let manchas = "";
+  for (let i = 8; i < c.length - 6; i += 7) {
+    const q = c[i]!;
+    const gg = g * (0.35 + (0.65 * i) / c.length);
+    manchas += `<ellipse cx="${r1(q.x)}" cy="${r1(q.y)}" rx="${r1(gg * 0.32)}" ry="${r1(gg * 0.22)}" fill="#1c2410" opacity="0.85"/>`;
+  }
+  const H = g * 1.15;
+  const cabeza = `<g transform="translate(${r1(h0.x)} ${r1(h0.y)}) rotate(${r1(ang)})"><path d="M${r1(-H * 0.4)} ${r1(-H * 0.55)} Q${r1(H * 1.1)} ${r1(-H * 0.75)} ${r1(H * 1.7)} 0 Q${r1(H * 1.1)} ${r1(H * 0.75)} ${r1(-H * 0.4)} ${r1(H * 0.55)} Z" fill="#5b7330" stroke="#00000066" stroke-width="2"/><path d="M${r1(H * 0.2)} ${r1(-H * 0.35)} L${r1(H * 1.2)} ${r1(-H * 0.2)}" stroke="#2a3416" stroke-width="${r1(H * 0.12)}"/><circle cx="${r1(H * 0.95)}" cy="${r1(-H * 0.32)}" r="${r1(H * 0.13)}" fill="#e8c34a"/><circle cx="${r1(H * 0.98)}" cy="${r1(-H * 0.32)}" r="${r1(H * 0.05)}" fill="#111"/><path class="ld-guardian-lengua" d="M${r1(H * 1.65)} 0 l${r1(H * 0.45)} 0 l${r1(H * 0.2)} ${r1(-H * 0.14)} M${r1(H * 2.1)} 0 l${r1(H * 0.2)} ${r1(H * 0.14)}" stroke="#c0392b" stroke-width="${r1(H * 0.07)}" fill="none"/></g>`;
+  return trazo(c, g * 0.25, g, "#5b7330", "#c2b23a") + manchas + cabeza;
+}
+
+/**
+ * S2, the kraken: its huge head (the intellect) fills the top margin, eyes on the picture; its arms come down both
+ * sides of the picture, over its edges, and curl in the bottom margin.
+ */
+function kraken(f: F, w: number, h: number): string {
+  const m = margenes(f, h);
+  const cx = w / 2;
+  const R = Math.min(w * 0.36, Math.max(m.arriba, 80) * 0.48);
+  // Its head whole in the top margin (its crown ~R·1,25 over its centre), its chin over the picture's edge.
+  const cy = Math.max(R * 1.3 + 8, f.y - Math.max(m.arriba * 0.45, R * 0.55));
+  const g = Math.min(w * 0.06, R * 0.28);
+  const x0 = f.x;
+  const x1 = f.x + f.w;
+  let brazos = "";
+  for (const lado of [-1, 1])
+    for (let k = 0; k < 4; k++) {
+      const borde = lado < 0 ? x0 : x1;
+      const ex = lado * (k - 1.5) * g * 0.7;
+      const c = curva([
+        { x: cx + lado * R * (0.25 + k * 0.17), y: cy + R * 0.7 },
+        { x: borde + ex + lado * g * 0.3, y: f.y + f.h * (0.15 + k * 0.05) },
+        { x: borde + ex - lado * g * 0.5, y: f.y + f.h * (0.55 + k * 0.08) },
+        { x: borde + ex + lado * g * 0.4, y: m.yb + m.abajo * (0.1 + 0.08 * k) },
+        { x: cx + lado * w * (0.15 + 0.08 * k), y: m.yb + m.abajo * (0.45 + 0.1 * k) },
+        { x: cx + lado * w * (0.08 + 0.1 * k), y: m.yb + m.abajo * (0.62 + 0.08 * k) },
+      ]);
+      brazos += trazo(c, g * (1 - 0.1 * k), g * 0.18, "#5e6f7c", "#9cb3c4");
+      // Its suckers: pale discs along the underside.
+      for (let i = 10; i < c.length - 4; i += 6) brazos += `<circle cx="${r1(c[i]!.x - lado * g * 0.2)}" cy="${r1(c[i]!.y)}" r="${r1(g * 0.16)}" fill="#c9d7e0" opacity="0.8"/>`;
+    }
+  const cabeza = `<ellipse cx="${r1(cx)}" cy="${r1(cy - R * 0.25)}" rx="${r1(R * 0.85)}" ry="${r1(R)}" fill="#5e6f7c" stroke="#00000066" stroke-width="3"/><ellipse cx="${r1(cx - R * 0.2)}" cy="${r1(cy - R * 0.6)}" rx="${r1(R * 0.4)}" ry="${r1(R * 0.35)}" fill="#8796a2" opacity="0.5"/><ellipse cx="${r1(cx)}" cy="${r1(cy + R * 0.55)}" rx="${r1(R * 0.95)}" ry="${r1(R * 0.38)}" fill="#55646f"/>`;
+  let ojos = "";
+  for (const e of [-1, 1]) ojos += `<circle cx="${r1(cx + e * R * 0.52)}" cy="${r1(cy + R * 0.42)}" r="${r1(R * 0.2)}" fill="#e8901c" stroke="#3a2a10" stroke-width="2"/><rect x="${r1(cx + e * R * 0.52 - R * 0.13)}" y="${r1(cy + R * 0.39)}" width="${r1(R * 0.26)}" height="${r1(R * 0.07)}" rx="2" fill="#140a04"/>`;
+  return brazos + cabeza + ojos;
+}
+
+/**
+ * S3, the dragon of clouds and lightning: its body of puffs coils in the bottom margin, climbs the picture's left side
+ * and its head, mouth full of lightning, looks at the picture from the top margin.
+ */
+function dragon(f: F, w: number, h: number): string {
+  const m = margenes(f, h);
+  const g = Math.min(w * 0.12, Math.max(m.arriba, 60) * 0.34);
+  const x0 = f.x;
+  const c = curva([
+    { x: w * 0.9, y: m.yb + m.abajo * 0.85 },
+    { x: w * 0.6, y: m.yb + m.abajo * 0.6 },
+    { x: w * 0.3, y: m.yb + m.abajo * 0.85 },
+    { x: w * 0.1, y: m.yb + m.abajo * 0.45 },
+    { x: x0 - g * 0.1, y: m.yb - f.h * 0.1 },
+    { x: x0 + g * 0.35, y: f.y + f.h * 0.5 },
+    { x: x0 - g * 0.15, y: f.y + f.h * 0.1 },
+    { x: w * 0.25, y: f.y - m.arriba * 0.4 },
+    { x: w * 0.5, y: f.y - m.arriba * 0.55 },
+  ], 10);
   let svg = "";
   let prev: P | undefined;
-  let h: P = { x: 0, y: 0 };
-  for (let i = 0; i <= N; i++) {
-    const u = i / N;
-    const p = enBorde(f, 0.62 + 0.86 * u, g * 0.55 * Math.sin(u * 7 * Math.PI * 2));
-    const r = g * (0.35 + 0.65 * u) * (0.85 + 0.15 * Math.sin(i * 2.3));
-    svg += `<circle class="ld-guardian-nube" cx="${r1(p.x)}" cy="${r1(p.y)}" r="${r1(r)}" fill="#dfe6ee" opacity="0.92"/><circle cx="${r1(p.x - r * 0.25)}" cy="${r1(p.y - r * 0.3)}" r="${r1(r * 0.6)}" fill="#ffffff" opacity="0.7"/>`;
-    // Lightning inside the body, every few puffs.
-    if (prev && i % 4 === 0) svg += `<path class="ld-guardian-rayo" d="M${r1(prev.x)} ${r1(prev.y)} L${r1((prev.x + p.x) / 2 + r * 0.3)} ${r1((prev.y + p.y) / 2 - r * 0.3)} L${r1(p.x)} ${r1(p.y)}" stroke="#a8d8ff" stroke-width="${r1(Math.max(1.5, r * 0.12))}" fill="none"/>`;
+  c.forEach((p, i) => {
+    const u = i / (c.length - 1);
+    const r = g * (0.22 + 0.5 * u) * (0.85 + 0.15 * Math.sin(i * 2.3));
+    svg += `<circle class="ld-guardian-nube" cx="${r1(p.x)}" cy="${r1(p.y)}" r="${r1(r)}" fill="#cfd8e2"/><circle cx="${r1(p.x - r * 0.25)}" cy="${r1(p.y - r * 0.3)}" r="${r1(r * 0.62)}" fill="#f4f8fb"/>`;
+    if (prev && i % 5 === 0) svg += `<path class="ld-guardian-rayo" d="M${r1(prev.x)} ${r1(prev.y)} L${r1((prev.x + p.x) / 2 + r * 0.35)} ${r1((prev.y + p.y) / 2 - r * 0.3)} L${r1((prev.x + p.x) / 2 - r * 0.2)} ${r1((prev.y + p.y) / 2 + r * 0.1)} L${r1(p.x)} ${r1(p.y)}" stroke="#9fd0ff" stroke-width="${r1(Math.max(2, r * 0.1))}" fill="none"/>`;
     prev = p;
-    h = p;
-  }
-  // The head: a cloud snout with its mouth full of lightning.
-  svg += `<ellipse cx="${r1(h.x)}" cy="${r1(h.y)}" rx="${r1(g * 1.5)}" ry="${r1(g * 0.95)}" fill="#e8eef4"/><ellipse class="ld-guardian-boca" cx="${r1(h.x + g * 0.6)}" cy="${r1(h.y + g * 0.25)}" rx="${r1(g * 0.75)}" ry="${r1(g * 0.28)}" fill="#7fb8ff"/><path class="ld-guardian-rayo" d="M${r1(h.x + g * 0.1)} ${r1(h.y + g * 0.2)} l${r1(g * 0.3)} ${r1(g * 0.15)} l${r1(g * 0.25)} ${r1(-g * 0.15)} l${r1(g * 0.3)} ${r1(g * 0.18)}" stroke="#ffffff" stroke-width="2" fill="none"/><circle cx="${r1(h.x - g * 0.2)}" cy="${r1(h.y - g * 0.35)}" r="${r1(g * 0.16)}" fill="#ffe680"/>`;
+  });
+  const hd = c[c.length - 1]!;
+  const H = g * 1.1;
+  // The head: a long cloud snout, horns of cloud, an eye of light, the jaws open on lightning (D158, D159).
+  svg += `<g transform="translate(${r1(hd.x)} ${r1(hd.y)})"><circle cx="${r1(-H * 0.5)}" cy="${r1(-H * 0.7)}" r="${r1(H * 0.35)}" fill="#dfe6ee"/><circle cx="${r1(-H * 0.1)}" cy="${r1(-H * 0.9)}" r="${r1(H * 0.28)}" fill="#dfe6ee"/><ellipse rx="${r1(H * 1.1)}" ry="${r1(H * 0.7)}" fill="#e8eef4"/><ellipse cx="${r1(H * 1.1)}" cy="${r1(-H * 0.15)}" rx="${r1(H * 0.9)}" ry="${r1(H * 0.38)}" fill="#e8eef4"/><ellipse cx="${r1(H * 1.0)}" cy="${r1(H * 0.45)}" rx="${r1(H * 0.85)}" ry="${r1(H * 0.25)}" fill="#dfe6ee"/><path class="ld-guardian-boca" d="M${r1(H * 0.25)} ${r1(H * 0.12)} L${r1(H * 1.9)} ${r1(H * 0.05)} L${r1(H * 1.8)} ${r1(H * 0.28)} L${r1(H * 0.3)} ${r1(H * 0.3)} Z" fill="#4f7dff"/><path class="ld-guardian-rayo" d="M${r1(H * 0.4)} ${r1(H * 0.2)} l${r1(H * 0.3)} ${r1(-H * 0.1)} l${r1(H * 0.2)} ${r1(H * 0.14)} l${r1(H * 0.3)} ${r1(-H * 0.12)} l${r1(H * 0.25)} ${r1(H * 0.12)} l${r1(H * 0.3)} ${r1(-H * 0.1)}" stroke="#ffffff" stroke-width="${r1(Math.max(2, H * 0.05))}" fill="none"/>${[0.5, 0.9, 1.3, 1.65].map((x) => `<path d="M${r1(H * x)} ${r1(H * 0.06)} l${r1(H * 0.06)} ${r1(H * 0.14)} l${r1(H * 0.06)} ${r1(-H * 0.14)}" fill="#ffffff"/>`).join("")}<circle cx="${r1(H * 0.45)}" cy="${r1(-H * 0.32)}" r="${r1(H * 0.14)}" fill="#fff3a0"/><circle cx="${r1(H * 0.45)}" cy="${r1(-H * 0.32)}" r="${r1(H * 0.06)}" fill="#5aa0ff"/></g>`;
   return svg;
 }
 
-/** The cover's overlay for a screen `w` × `h` px: its frame and the guardian round it (nothing but the frame without one). */
+/** The cover's overlay for a screen `w` × `h` px: the picture's frame and the guardian in the margin round it. */
 export function portadaGuardian(level: LevelId, w: number, h: number): string {
   const f = marcoDe(w, h);
-  const s = Math.min(w, h);
   const quien = GUARDIAN_DE[level];
   const marco = `<rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="14" fill="none" stroke="#e8d9a8" stroke-width="3"/>`;
-  const g = quien === "anaconda" ? anaconda(f, s) : quien === "kraken" ? kraken(f, s) : quien === "dragon" ? dragon(f, s) : "";
+  const g = quien === "anaconda" ? anaconda(f, w, h) : quien === "kraken" ? kraken(f, w, h) : quien === "dragon" ? dragon(f, w, h) : "";
   return `<svg class="cs-loading-guardian" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${marco}${g}</svg>`;
 }

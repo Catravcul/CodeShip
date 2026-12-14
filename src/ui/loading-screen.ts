@@ -20,12 +20,12 @@ export function showLoading(id: LevelId, host: HTMLElement = document.body): voi
   const el = document.createElement("div");
   el.className = "cs-loading";
   el.setAttribute("role", "status");
-  // A7 (Berón 2026-12-14): full screen; the picture fills the frame and the guardian wraps it, out of it.
+  // A7 (Berón 2026-12-14, 12-15): the picture at its size, centred; the guardian drawn in the margin round it.
   const w = Math.max(320, window.innerWidth);
   const h = Math.max(320, window.innerHeight);
   const f = marcoDe(w, h);
   const art = p.svg.replace("<svg ", '<svg preserveAspectRatio="xMidYMid slice" ');
-  el.innerHTML = `<div class="cs-loading-art" style="left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px">${art}</div>${portadaGuardian(id, w, h)}<div class="cs-loading-caption" style="bottom:${f.y + 18}px"><div class="cs-loading-title">${p.title}</div><div class="cs-loading-text">Cargando<span>.</span><span>.</span><span class="cs-loading-last">.</span></div></div>`;
+  el.innerHTML = `<div class="cs-loading-art" style="left:${f.x}px;top:${f.y}px;width:${f.w}px;height:${f.h}px">${art}</div>${portadaGuardian(id, w, h)}<div class="cs-loading-caption" style="top:${f.y + f.h + 14}px"><div class="cs-loading-title">${p.title}</div><div class="cs-loading-text">Cargando<span>.</span><span>.</span><span class="cs-loading-last">.</span></div></div>`;
   host.appendChild(el);
   current = el;
 }

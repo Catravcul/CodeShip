@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-14
+- A7 (2026-12-15): portadas con el dibujo a su tamaño de antes y el guardián dibujado en el margen grande que lo rodea.
 - B1–B4 (D163): la segunda parte del 2 y del 3: el Quetzalcoatlus ronda las columnas de la isla y el Ichthyotitan la fosa (se le ve por el plancton que enciende); la paloma bravía en la isla y el pez borrón en el fondo, en el Mapa y Personajes.
 - A7: la pantalla de carga a pantalla completa, con su guardián envolviendo el marco (anaconda, kraken, dragón).
 - F2 (6): los envíos pedidos dicen si siguen en la fábrica del 3 o ya van en camino.

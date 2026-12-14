@@ -14,10 +14,11 @@ describe("A7: portadas a pantalla completa con su guardián envolviendo el marco
     expect(GUARDIAN_DE.marino).toBe("kraken");
     expect(GUARDIAN_DE.aereo).toBe("dragon");
   });
-  it("el marco deja un margen alrededor para el guardián", () => {
+  it("el dibujo conserva su tamaño de antes (Berón 2026-12-15) y deja el margen grande para el guardián", () => {
     const f = marcoDe(390, 844);
-    expect(f.x).toBeGreaterThanOrEqual(28);
-    expect(f.x + f.w).toBe(390 - f.x);
-    expect(f.y + f.h).toBe(844 - f.y);
+    expect(f.w).toBe(Math.round(390 * 0.86));
+    expect(f.h).toBe(Math.round((f.w * 300) / 360));
+    expect(f.y).toBeGreaterThan(844 / 4);
+    expect(marcoDe(1400, 900).w).toBe(460);
   });
 });

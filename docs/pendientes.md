@@ -33,8 +33,9 @@
   los lugares e imagen de los personajes en la fila.
 - [ ] **A7 · Portadas nuevas** (pantalla de carga / inicio): hoy son cuadros que ocupan parte de la pantalla; a pantalla
   completa, con los guardianes dibujados **fuera del marco**, envolviéndolo. **Una portada por área** de cada santuario.
-  En parte: la pantalla de carga ya es a pantalla completa, con el dibujo dentro del marco y el guardián envolviéndolo
-  por fuera (anaconda en el 1, kraken en el 2, dragón de nubes y rayos en el 3; `ui/loading-guardians.ts`, con prueba).
+  En parte: el dibujo conserva su tamaño de antes y el guardián ocupa el margen grande de alrededor (Berón 2026-12-15),
+  pasando por encima del borde del marco: la anaconda enroscada abajo y con la cabeza arriba; la gran cabeza del kraken
+  arriba y sus brazos por los lados; el dragón de nubes y rayos (`ui/loading-guardians.ts`, con prueba).
   Falta: una portada por área (zonas, planta, fondo) y dibujos más finos.
 
 ## B. Dos partes por santuario, un emblema y un guardián en cada una (D163, nuestro, propuesto a Berón)

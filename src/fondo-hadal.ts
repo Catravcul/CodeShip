@@ -18,6 +18,10 @@ import { LuzHechizo } from "./adapters/three/luz-hechizo";
 import { LUZ } from "@modules/magia/data/hechizos";
 import { peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { RootMenu } from "./ui/root-menu";
+import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
+import { rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
+import { BORRON_FONDO } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
 import { LETRAS_NADO_FONDO, NadoFondo, TECHO_FONDO_M } from "@modules/aerial-sanctuary/application/nado-fondo";
 
 /**
@@ -140,7 +144,18 @@ class FondoHadal implements EscenaCompuerta {
   private prev = new THREE.Vector3();
   /** T108 (D138): the place of the ship's Mapa she is going to (until she arrives or takes the stick). */
   private hacia?: SitioFondo;
-  readonly debug: { readonly fondo: FondoHadal; readonly vida: FaunaHadal };
+  /** B4 (D163): the floor's guardian, Ichthyotitan, rounding the basin high over it (s2-ichthyotitan.ts). */
+  readonly guardian = new IchthyotitanVista(rondaIchthyotitan());
+  /** B3 (D163): the floor's emblem, the blobfish, grown up at the emblems' scale (×776: 233 m), hovering over the sediment. */
+  private readonly borron = (() => {
+    const f = new FiguraMorfologica(PEZ_BORRON, { escala: ESCALA_EMBLEMA });
+    const { x, z } = BORRON_FONDO;
+    f.root.position.set(x, alturaFosa(x, z) + 0.05 * PEZ_BORRON.largo.valor * ESCALA_EMBLEMA, z);
+    f.root.rotation.y = -Math.PI / 2;
+    f.root.name = "emblema-pez-borron";
+    return f;
+  })();
+  readonly debug: { readonly fondo: FondoHadal; readonly vida: FaunaHadal; readonly guardian: IchthyotitanVista };
 
   constructor(private readonly host: CompuertaEscenaHost, private readonly c: CompuertaS2) {
     const s = this.scene;
@@ -150,6 +165,12 @@ class FondoHadal implements EscenaCompuerta {
     // Lo poco que se ve sin focos: nada; una luz casi nula para que las siluetas no sean agujeros (nuestro).
     s.add(new THREE.HemisphereLight(0x0a1622, 0x000000, 0.05));
     s.add(this.fondo(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona(), this.emblema());
+    s.add(this.guardian.root, this.borron.root);
+    {
+      const R = this.guardian.ronda;
+      host.camera.far = Math.max(host.camera.far, R.radio + R.largo + 1000);
+      host.camera.updateProjectionMatrix();
+    }
     const v = this.volcan();
     s.add(v.g);
     this.lavaLuz = v.luz;
@@ -219,7 +240,7 @@ class FondoHadal implements EscenaCompuerta {
     // T108 (D138): from the ship's Mapa, on to the place she chose.
     this.hacia = sitiosFondo().find((q) => q.id === host.destino && q.id !== "compuerta");
     if (this.hacia && !this.teletransporte()) this.say(`Hacia: ${this.hacia.nombre}. Toca el joystick para nadar por tu cuenta.`, 5);
-    this.debug = { fondo: this, vida: this.vida };
+    this.debug = { fondo: this, vida: this.vida, guardian: this.guardian };
   }
 
   // ── El sitio ──
@@ -558,6 +579,8 @@ class FondoHadal implements EscenaCompuerta {
     this.chimLuz.forEach((l, i) => (l.intensity = 0.7 + 0.2 * Math.sin(this.t * 5 + i * 2)));
     // La fauna.
     this.vida.paso(dt, dt * DIA_POR_S, this.t);
+    this.guardian.update(this.t);
+    this.borron.animar("calma", this.t);
     this.pool.empezar(cam.position, 0);
     for (const q of this.vida.nadadores()) {
       const m = this.morf.get(q.especie)!;

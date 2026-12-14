@@ -144,7 +144,12 @@ import { DragonDronesVista } from "./adapters/three/s3-dragon-drones";
 import { DRAGON_AREA as HANGAR_DRONES, DRONES_EN_ESCENA } from "@modules/aerial-sanctuary/data/dragon-drones";
 import { DragonVista } from "./adapters/three/s3-dragon";
 import { DRAGON_AREA, rondaDragon } from "@modules/aerial-sanctuary/data/dragon";
-import { EMBLEMA_ANIMAL_S2, PROTECTOR_S2, PROTECTOR_S3, censoS2, censoS3, type PersonajeS23 } from "@modules/aerial-sanctuary/application/personajes";
+import { ESCALA_QUETZAL, rondaQuetzal } from "@modules/aerial-sanctuary/data/quetzalcoatlus";
+import { PALOMA_BRAVIA, QUETZALCOATLUS } from "@modules/fauna/data/morfologia/guardianes";
+import { PALOMA_ISLA } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { FiguraMorfologica } from "./adapters/three/morfologia";
+import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
+import { EMBLEMA_ANIMAL_S2, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3, censoS2, censoS3, type PersonajeS23 } from "@modules/aerial-sanctuary/application/personajes";
 import { claseDe, personajesDe, type PersonajeAhora } from "@modules/tasks/application/personajes";
 import { buildMolinos } from "@modules/aerial-sanctuary/data/molinos-arbol";
 import { cajasDelReino } from "@modules/aerial-sanctuary/data/vuelo-reino";
@@ -892,6 +897,10 @@ function personasDelMapa(): AreaPerson[] {
       const q = trainers.find((r) => r.id === p.id);
       return q && aqui(q.x, q.z) ? filaEntrenadora(q) : undefined;
     }
+    if (p.id === GUARDIAN_ISLA_S3) {
+      if (!quetzal) return nodo && { desc: `${claseDe(p)} · en la isla, de ronda alrededor de las columnas de los molinos`, at: nodo.centre };
+      return { desc: `${claseDe(p)} · ${quetzal.estado.label}`, at: mapPoint(quetzal.estado.en, "entrenamiento") };
+    }
     if (p.id === PROTECTOR_S3) {
       if (!dragon) return nodo && { desc: `${claseDe(p)} · en el reino, de ronda alrededor de las hélices de los molinos`, at: nodo.centre };
       return { desc: `${claseDe(p)} · ${dragon.estado.label}`, at: mapPoint(dragon.estado.en, "entrenamiento") };
@@ -1080,6 +1089,32 @@ if (dragon) {
   camera.far = Math.max(camera.far, R.radio + R.envergadura / 2 + R.ocupado.r + 800);
   camera.updateProjectionMatrix();
 }
+// B2 (D163): the island's guardian, the Quetzalcoatlus as it was (no dragon's features), at the protectors' size, flies
+// round the island's molinos' columns under the clouds, over the birds (data/quetzalcoatlus.ts rondaQuetzal).
+const quetzal = ISLA_Z && molinos?.molinos ? new DragonVista(rondaQuetzal(molinos.molinos), { morf: QUETZALCOATLUS, escala: ESCALA_QUETZAL, nombre: "quetzalcoatlus-guardian", boca: 0.04 }) : undefined;
+if (quetzal) {
+  outside.add(quetzal.root);
+  const R = quetzal.ronda;
+  camera.far = Math.max(camera.far, R.radio + R.envergadura / 2 + R.ocupado.r + 800);
+  camera.updateProjectionMatrix();
+}
+// B1 (D163): the island's emblem, the rock dove, grown up at the emblems' scale (×776: 256 m), standing by the island's
+// start (data/emblemas-segunda-parte.ts PALOMA_ISLA); its womb and phases are still to draw.
+const paloma = (() => {
+  const p = ISLA_Z ? byPoint.get(PALOMA_ISLA.punto) : undefined;
+  if (!p) return undefined;
+  const f = new FiguraMorfologica(PALOMA_BRAVIA, { escala: ESCALA_EMBLEMA });
+  f.root.name = "emblema-paloma-bravia";
+  const x = p.x + PALOMA_ISLA.dx;
+  const z = p.z + PALOMA_ISLA.dz;
+  f.root.position.set(x, Math.max(0, SUELO_ISLA(x, z) ?? p.y), z);
+  // Facing back up the slope, to the island's start.
+  f.root.rotation.y = Math.atan2(-PALOMA_ISLA.dx, -PALOMA_ISLA.dz);
+  for (const m of f.mallas) m.castShadow = false;
+  f.animar("calma", 0);
+  outside.add(f.root);
+  return f;
+})();
 // D121 (T94): the dragon of drones and its hangar are phase 2 (D135): kept, not flown (DRONES_EN_ESCENA).
 const dragonDrones = REINO_Z && DRONES_EN_ESCENA ? new DragonDronesVista() : undefined;
 if (dragonDrones) inside.add(dragonDrones.root);
@@ -3138,6 +3173,8 @@ function frame(now: number): void {
   abeja?.update(dt, days, hour(), body, camera);
   emblemaS2?.update(dt, hour(), camera, body);
   dragon?.update(clock);
+  quetzal?.update(clock);
+  paloma?.animar("calma", clock);
   dragonDrones?.update(clock, dt);
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.
@@ -3227,6 +3264,9 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   layout: L,
   // D135 (T104): the dragon (its round and its state); D121 (T94): the dragon of drones, phase 2 (undefined).
   dragon,
+  // B2 (D163): the island's guardian, the Quetzalcoatlus (only on the island).
+  quetzal,
+  paloma,
   dragonDrones,
   // D110, D112 (T88), D156 (T118): the zone, its door's threshold and the door.
   zona: ZONA,

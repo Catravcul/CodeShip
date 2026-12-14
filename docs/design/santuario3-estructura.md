@@ -594,6 +594,18 @@ Detalle, fuentes y lo nuestro: [santuario3-lanzamiento.md](santuario3-lanzamient
 
 Detalle: [dragon.md](dragon.md); la fase 2, [dragon-drones.md](dragon-drones.md).
 
+## §17b La isla, la segunda parte: su emblema y su guardián (D163, B1, B2, 2026-12-14)
+
+> Berón, 2026-12-14 21:44: «cada sanctuary tendrá 2 partes… un emblema y un guardián en cada parte».
+
+| Elemento | Detalle | Prueba / recorrido |
+|---|---|---|
+| **El guardián: el Quetzalcoatlus** (B2) | *Quetzalcoatlus northropi* tal cual (sin rasgos de dragón), a la talla de los protectores (×478: 3,57 km, 5 km de alas); ronda bajo las nubes de la isla (600 m) las columnas y rotores de sus molinos, sobre la franja de las aves; ni las puntas de sus alas tocan nubes ni mar | `data/quetzalcoatlus.test.ts`, inventario §17b, captura `b2-quetzalcoatlus-isla.jpg` |
+| **El emblema: la paloma bravía** (B1) | *Columba livia* adulta a ×776 (256 m), posada en la orilla ladera abajo de la llegada de la isla; su vientre (huevo de 18 días → pichón que sale y crece fuera), puro y probado; **por dibujar**: el vientre con sus fases y su forma humana | `fauna/domain/vientres.test.ts`, inventario §17b, captura `b1-paloma-bravia-isla.jpg` |
+| **Mapa y Personajes** | «El Quetzalcoatlus (guardián)» y «La paloma bravía (emblema de la isla)», con su «Ir» a la llegada de la isla; en Personajes, Protector y Emblema | `tasks/application/personajes.test.ts`, `ligado.test.ts` |
+
+Detalle: [emblemas-y-protectores.md §Los guardianes de la segunda parte](emblemas-y-protectores.md#los-guardianes-de-la-segunda-parte-d163-b2-y-b4).
+
 ## §18 La recepción del 6 (D140, T107, 2026-12-14)
 
 | Elemento | Detalle | Prueba / recorrido |

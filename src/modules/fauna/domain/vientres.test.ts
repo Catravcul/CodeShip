@@ -6,12 +6,13 @@ import { vientreLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { NACIMIENTO_EMBLEMA_S2 } from "@modules/aerial-sanctuary/data/agujero-negro";
 import { criaderoLimulo } from "@modules/aerial-sanctuary/data/criadero-limulo";
 import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
+import { VIENTRE_BORRON, VIENTRE_PALOMA } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
 
 /**
  * D145 (T111): EVERY sanctuary's emblem keeps the rule of the wombs. A new emblem (the 4–6's, or another) enters the
  * table of docs/design/emblemas-y-protectores.md and must be added here with its womb, or this test fails.
  */
-const VIENTRES: readonly VientreEmblema[] = [VIENTRE_CERDO, vientreLimulo(NACIMIENTO_EMBLEMA_S2.radio, criaderoLimulo(buildLayout(1)).r), VIENTRE_ABEJA];
+const VIENTRES: readonly VientreEmblema[] = [VIENTRE_CERDO, vientreLimulo(NACIMIENTO_EMBLEMA_S2.radio, criaderoLimulo(buildLayout(1)).r), VIENTRE_ABEJA, VIENTRE_PALOMA, VIENTRE_BORRON];
 
 describe("D145 (T111): los vientres de todos los santuarios", () => {
   it.each(VIENTRES.map((v) => [v.santuario, v.emblema, v] as const))("santuario %i, %s: prenatal en su vientre; al nacer sale y crece fuera", (_n, _e, v) => {
@@ -27,9 +28,10 @@ describe("D145 (T111): los vientres de todos los santuarios", () => {
     expect(filas.length).toBeGreaterThanOrEqual(3);
     for (const f of filas) {
       const n = Number(f[1]!.split(" ")[0]);
-      const v = VIENTRES.find((x) => x.santuario === n);
-      expect(v, `santuario ${n}: su emblema necesita su vientre en vientres.test.ts`).toBeDefined();
-      expect(f[2]!.replace(/\*/g, ""), `santuario ${n}`).toContain(v!.emblema);
+      const vs = VIENTRES.filter((x) => x.santuario === n);
+      expect(vs.length, `santuario ${n}: su emblema necesita su vientre en vientres.test.ts`).toBeGreaterThan(0);
+      // D163: each part's emblem (two per sanctuary) in its row.
+      for (const v of vs) expect(f[2]!.replace(/\*/g, ""), `santuario ${n}`).toContain(v.emblema);
     }
     expect(new Set(VIENTRES.map((v) => v.santuario))).toEqual(new Set([1, 2, 3]));
   });

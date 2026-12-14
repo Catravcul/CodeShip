@@ -99,4 +99,13 @@ describe("D135 (T104): la biomecánica del dragón y su ronda (puro)", () => {
     expect(r.donde).toBe("de las columnas de los molinos");
     expect(estadoDragon(r, 1).label).toMatch(/^de ronda alrededor de las columnas de los molinos/);
   });
+
+  it("B2, B4: su descanso dice lo suyo (el volador, planea dormido como la fragata; un nadador, otra cosa)", () => {
+    const dia = BASE.rondaS + 1;
+    expect(estadoDragon(planRonda(BASE), dia).label).toMatch(/fragata/);
+    const r = planRonda({ ...BASE, descansa: "descansa: nada despacio, más arriba" });
+    expect(estadoDragon(r, dia).label).toBe("descansa: nada despacio, más arriba");
+    expect(estadoDragon(planRonda(BASE), 1).label).toMatch(/batiendo las alas/);
+    expect(estadoDragon(planRonda({ ...BASE, verbos: { bate: "a coletazos", planea: "deslizándose" } }), 1).label).toMatch(/a coletazos$/);
+  });
 });

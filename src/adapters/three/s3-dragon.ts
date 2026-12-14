@@ -3,6 +3,16 @@ import { DRAGON, poseVueloDragon } from "@modules/fauna/data/morfologia/dragon";
 import { ESCALA_DRAGON } from "@modules/aerial-sanctuary/data/dragon";
 import { estadoDragon, type EstadoDragon, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { FiguraMorfologica } from "./morfologia";
+import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
+
+/** B2 (D163): another flier on the same round and the same wings (the island's Quetzalcoatlus): its body, scale and name. */
+export interface OpcionesVolador {
+  readonly morf: Morfologia;
+  readonly escala: number;
+  readonly nombre: string;
+  /** Its beak held this open (rad; the dragon's mouth, open: D158). */
+  readonly boca?: number;
+}
 
 /**
  * The dragon drawn (D135, T104; docs/design/dragon.md): the library's dragon (fauna/data/morfologia/dragon.ts) at the
@@ -12,7 +22,7 @@ import { FiguraMorfologica } from "./morfologia";
  */
 export class DragonVista {
   readonly root = new THREE.Group();
-  private readonly fig = new FiguraMorfologica(DRAGON, { escala: ESCALA_DRAGON });
+  private readonly fig: FiguraMorfologica;
   /** From the figure's origin to the wings' roots (the state's point), in the figure's frame, m. */
   private readonly raiz: THREE.Vector3;
   estado: EstadoDragon;
@@ -21,8 +31,12 @@ export class DragonVista {
     return this.fig.nube;
   }
 
-  constructor(readonly ronda: RondaDragon) {
-    this.root.name = "dragon-protector";
+  constructor(
+    readonly ronda: RondaDragon,
+    private readonly o: OpcionesVolador = { morf: DRAGON, escala: ESCALA_DRAGON, nombre: "dragon-protector" },
+  ) {
+    this.fig = new FiguraMorfologica(o.morf, { escala: o.escala });
+    this.root.name = o.nombre;
     this.root.rotation.order = "YXZ";
     this.root.add(this.fig.root);
     for (const m of this.fig.mallas) {
@@ -31,9 +45,10 @@ export class DragonVista {
       m.frustumCulled = false;
     }
     // D149 (T114): its blocks are not drawn; it is a cloud with lightning (`aspecto: "nube-electrica"`, cuerpo-nube.ts).
-    const c0 = DRAGON.esqueleto.find((h) => h.id === "columna-0")!;
+    const c0 = o.morf.esqueleto.find((h) => h.id === "columna-0")!;
     const s = this.fig.root.scale.x;
-    this.raiz = new THREE.Vector3(0, (c0.en[1] + 0.07) * s, (c0.en[2] + 0.09) * s);
+    const h = o.morf.esqueleto.find((q) => q.id === "ala-brazo-der")!;
+    this.raiz = new THREE.Vector3(0, (c0.en[1] + h.en[1]) * s, (c0.en[2] + h.en[2]) * s);
     this.fig.root.position.copy(this.raiz).multiplyScalar(-1);
     this.estado = estadoDragon(ronda, 0);
   }
@@ -42,7 +57,8 @@ export class DragonVista {
   update(clock: number): void {
     const e = estadoDragon(this.ronda, clock);
     this.estado = e;
-    this.fig.aplicar(poseVueloDragon(DRAGON, e.alas, clock, e.aleteando, e.fase === "descanso"), clock);
+    const p = poseVueloDragon(this.o.morf, e.alas, clock, e.aleteando, e.fase === "descanso");
+    this.fig.aplicar(this.o.boca === undefined ? p : { ...p, giro: { ...p.giro, mandibula: [this.o.boca, 0, 0] } }, clock);
     this.root.position.set(e.en.x, e.en.y, e.en.z);
     // Facing its way; its right (outward) side up in the turn round the middle.
     this.root.rotation.set(0, Math.atan2(e.rumbo.x, e.rumbo.z), e.alabeo);

@@ -50,13 +50,21 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 | 1 · (las dos partes: a definir) | el cerdo (hecho) + ? | la anaconda (hecho) + ? |
 
 - [ ] **B1** · Paloma: fases a ×776 en el vientre de la isla (huevo; nace y sale, D145), forma humana, Personajes, Mapa.
-- [ ] **B2** · Quetzalcoatlus guardián de la isla, a la talla de la anaconda (`fauna/domain/protector.ts`), rondando lo que
-  guarde (los molinos de la isla y sus aves), con prueba.
+  Hecho (parcial): el adulto en la isla, su vientre puro y probado, Personajes y Mapa. Falta: dibujar el vientre (el nido
+  de la cornisa, nuestro) con sus fases y su forma humana.
+- [x] **B2** · Quetzalcoatlus guardián de la isla, a la talla de la anaconda (`fauna/domain/protector.ts`), rondando lo que
+  guarde (los molinos de la isla y sus aves), con prueba. Hecho: `data/quetzalcoatlus.test.ts`; falta nada (sus
+  conductas a pie y la galería, si Berón las quiere).
 - [ ] **B3** · Pez borrón: emblema del fondo (licencia: su hondura real es 600–1 200 m, la fosa 7 434 m), fases y vientre.
-- [ ] **B4** · Ichthyotitan guardián del fondo, a la talla de los protectores, con prueba.
+  Hecho (parcial): el adulto en el fondo, su vientre puro y probado, Personajes y Mapa. Falta: dibujar el vientre (el nido
+  del fondo, nuestro) con sus fases y su forma humana.
+- [x] **B4** · Ichthyotitan guardián del fondo, a la talla de los protectores, con prueba. Hecho:
+  `data/ichthyotitan.test.ts`; se le ve por el plancton que enciende (nuestro). Falta nada.
 - [ ] **B5** · Medusa (p. ej. la melena de león) como maestro del 2, si Berón la quiere (la propuso como guardián).
 - [ ] **B6** · Las dos partes del 1 y su segundo emblema y guardián; luego 4, 5 y 6.
-- [ ] **B7** · Las pruebas de Personajes, vientres y protectores, extendidas a dos por santuario.
+- [ ] **B7** · Las pruebas de Personajes, vientres y protectores, extendidas a dos por santuario. Hecho en parte (con
+  B1–B4): Personajes cuenta un protector por parte y mira cada emblema y protector en la tabla; vientres, todos los de
+  cada santuario. Falta: el 1 (B6).
 
 ## C. Fase 2 (decididas, a la espera)
 

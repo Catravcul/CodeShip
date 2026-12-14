@@ -12,8 +12,13 @@ vive como un miembro) y un **protector** (guarda la cuna del emblema; puede ser 
 | Santuario | Emblema | Dónde nace | Protector |
 | --- | --- | --- | --- |
 | 1 Terrestre | el cerdo ([cerdo-gigante.md](cerdo-gigante.md)) | el globo de agua | la anaconda (`sanctuary-one/domain/anaconda.ts`) |
-| 2 Marino | **el cangrejo herradura** (*Limulus polyphemus*) | el agujero negro transparente (T98) | **el kraken**, un pulpo gigante de cabeza enorme (T115) |
-| 3 Aéreo | la abeja ([pupa-abeja.md](pupa-abeja.md)) | su esfera (T94) | **el dragón** ([dragon.md](dragon.md); el de drones, fase 2) |
+| 2 Marino | **el cangrejo herradura** (*Limulus polyphemus*), en la nave; **el pez borrón** (*Psychrolutes marcidus*) en el fondo (B3) | el agujero negro transparente (T98) | **el kraken**, un pulpo gigante de cabeza enorme (T115), en la nave; **el Ichthyotitan** en el fondo de la fosa (D163, B4) |
+| 3 Aéreo | la abeja ([pupa-abeja.md](pupa-abeja.md)), en el reino; **la paloma bravía** (*Columba livia*) en la isla (B1) | su esfera (T94) | **el dragón** ([dragon.md](dragon.md); el de drones, fase 2), en el reino; **el Quetzalcoatlus** en la isla (D163, B2) |
+
+**D163 (Berón 2026-12-14 21:44: «cada sanctuary tendrá 2 partes… un emblema y un guardián en cada parte»).** Cada
+santuario tiene dos partes; en la tabla, el protector de cada una (el «guardián» de la segunda parte es un protector
+más: misma talla, misma clase en Personajes). Los emblemas de la segunda parte (la paloma bravía de la isla, el pez
+borrón del fondo) están en [pendientes.md §B](../pendientes.md). Ver §Los guardianes de la segunda parte, abajo.
 
 El **pulpo** ya no es emblema de nadie: es maestro del 2 ([maestros-s2.md](maestros-s2.md)).
 
@@ -33,6 +38,8 @@ lo comprueba para los tres y **obliga a todo emblema nuevo** de la tabla de arri
 | 1 | el globo de agua | cigoto → feto (114 días) | el parto: se rompe la bolsa | sale por la boquilla al mar, a su talla de recién nacido (217 m) |
 | 2 | el agujero negro | huevo → embrión a punto de nacer (estadios 1–21) | la eclosión de la larva «trilobites» | sale enseguida a su criadero de la nave y crece fuera, muda a muda |
 | 3 | la esfera del reino | huevo, larva, prepupa y pupa en su celda | la emergencia de la adulta (día 19) | sale por la bruma y se agarra a la esfera por fuera, a su talla de adulta |
+| 3 · isla (D163, B1) | el nido de una cornisa (nuestro, por dibujar) | el huevo (39 mm reales: 30 m), 18 días | la eclosión del pichón (altricial, pero fuera del huevo) | crece fuera hasta su talla de adulta (256 m) a los ~30 días |
+| 2 · fondo (D163, B3) | el nido del fondo (nuestro, por dibujar; como los de *Psychrolutes phrictus*, Drazen et al. 2003) | el huevo (~4 mm: 3 m), 30 días (ficción: no se sabe) | la eclosión de la larva libre | crece fuera hasta su talla de adulto (233 m) en ~un año (ficción) |
 
 **La abeja (nuestro, argumentado):** la eclosión del huevo (día 3) no es su nacimiento: la larva nunca sale de su celda
 (las nodrizas la alimentan dentro y la tapan con cera el día 8; teje su capullo y se hace pupa allí); los apicultores dicen
@@ -228,6 +235,50 @@ de la jugadora (`flyBetween`) para que ningún tramo pase a menos de `MARGEN_KRA
 cruzaría baja por debajo de su punto más bajo (`bajoKraken`), cruza y vuelve a subir; desde entre sus brazos, primero
 hacia fuera. El cuerpo se recalcula cada 2 s (repta despacio). Pruebas en `kraken.test.ts` (las bolas lo cubren; 300
 rutas al azar por la cúpula, ninguna lo toca). Nuestro. Queda: el vuelo libre (con el joystick) aún lo atraviesa.
+
+## Los guardianes de la segunda parte (D163, B2 y B4)
+
+Los dos, a la talla de los protectores (`escalaProtector`), con su ronda calculada de lo que guardan (la misma
+`planRonda` del dragón, `aerial-sanctuary/domain/dragon.ts`, que ahora dice qué hace al batir, al deslizarse y al
+descansar), su sitio en el Mapa (`PROTAGONISTAS`, `ligado-s23.ts`) y su fila en Personajes (clase «Protector»).
+Sus cuerpos: `fauna/data/morfologia/guardianes.ts`.
+
+**El Quetzalcoatlus, guardián de la isla del 3 (B2)** (`data/quetzalcoatlus.ts`, prueba `quetzalcoatlus.test.ts`,
+dibujo `adapters/three/s3-dragon.ts` con sus opciones de volador). El pterosaurio *Quetzalcoatlus northropi* tal cual,
+sin rasgos de dragón: pico de ~2,5 m sin dientes, cuello de ~3 m, alas de membrana de un solo dedo (el cuarto) con el
+metacarpo largo y tres deditos con garra, sin patas delanteras aparte, cola corta, picnofibras claras (color: nuestro).
+Real: 10,5 m de alas y 250 kg (Witton et al. 2010; Paul 2002); el largo, ~7,5 m de pico a cola (nuestro: Q. lawsoni,
+3,5 m según Paul 2022, por la razón de sus alas). A ×478: 3,57 km de pico a cola y 5 km de alas. Ronda bajo las nubes
+de la isla, a 600 m de la escena (5,4 km a la escala 1:9 de sus alturas), alrededor de las columnas y rotores de los
+molinos de la isla, sobre la franja de las aves (la fragata sube a ~4 km): ninguna ave llega a una columna sin cruzar
+su ronda (lo que D143 le daba al dragón antes de subir al reino, D152). Bate corto y gira casi plano (el cielo de la
+isla es bajo para sus alas): ni las puntas tocan las nubes ni el mar, y la prueba lo mira en todo su día.
+
+**El Ichthyotitan, guardián del fondo de la fosa del 2 (B4)** (`data/ichthyotitan.ts`, prueba `ichthyotitan.test.ts`,
+dibujo `adapters/three/s2-ichthyotitan.ts`, en `src/fondo-hadal.ts`). *Ichthyotitan severnensis*, ictiosaurio del
+Triásico final de ~25 m (Lomax et al. 2024, PLOS ONE 19(4): e0300289), el mayor reptil marino conocido, más que el
+megalodón: cuerpo de pez hondo, hocico largo, cuatro aletas y la cola con su aleta vertical. A ×143. Nada con la cola
+(Strouhal 0,3: ~0,1 Hz; Taylor et al. 2003) a aletazos y deslizamientos (Weihs 1974) y descansa derivando más arriba.
+Ronda la cuenca por encima de sus paredes, alrededor de todos los sitios del fondo y del emblema adulto entero. **En la
+oscuridad se le ve por el plancton que enciende al rozarlo** (nuestro, con la bioluminiscencia real de la escena): un
+contorno azul tenue que la turbidez no apaga. Licencias: un ictiosaurio respiraba aire (no viviría a 7 434 m); su talla
+y que guarde, ficción. Su sitio en el Mapa: «El guardián: el Ichthyotitan» (`fondo-hadal:guardian`), en medio de la
+cuenca, desde donde se le ve arriba.
+
+## Los emblemas de la segunda parte (D163, B1 y B3)
+
+Con la escala de los emblemas (×776) y su vientre puro y probado (`data/emblemas-segunda-parte.ts`, `VIENTRE_PALOMA`,
+`VIENTRE_BORRON`, en `fauna/domain/vientres.test.ts`); sus cuerpos en `fauna/data/morfologia/guardianes.ts`.
+
+- **La paloma bravía** (*Columba livia*), emblema de la isla del 3: la primera ave domesticada (≥ ~5 000 años),
+  mensajera, comida y plaga a la vez. El cuerpo de la paloma nival de la librería (mismo género y talla) con el plumaje
+  de la bravía (gris azulado, cuello verde iridiscente, barras negras, patas rojas). El adulto (33 cm: 256 m) está posado
+  en la orilla, ladera abajo de la llegada de la isla, con su ficha en el Mapa y su fila en Personajes.
+- **El pez borrón** (*Psychrolutes marcidus*), emblema del fondo de la fosa del 2: tal como es en su agua (cabeza grande,
+  cuerpo de renacuajo, carne gelatinosa); «el animal más feo» solo fuera de ella. Licencia: vive a 600–1 200 m, la fosa
+  tiene 7 434 m. El adulto (30 cm: 233 m) flota sobre el sedimento al este de la compuerta (sitio del Mapa
+  `fondo-hadal:borron`), en la oscuridad: se le ve con los focos o la «Luz».
+- **Falta** (pendientes.md §B): dibujar sus vientres con sus fases (el huevo, la salida) y su forma humana.
 
 ## El maestro que entra: el gusano de Pompeya
 

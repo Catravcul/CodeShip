@@ -88,7 +88,13 @@ export interface RondaDragon {
   readonly alabeoMax: number;
   /** What it goes round, as its label says it («del reino»; D143, on the island: «de las columnas de los molinos»). */
   readonly donde: string;
+  /** What its label says resting (B2, B4: the dragon and the pterosaur glide asleep like the frigatebird; a swimmer cruises slowly). */
+  readonly descansa: string;
+  /** What it does beating and coasting (default: «batiendo las alas», «planeando»; a swimmer, its own). */
+  readonly verbos: { readonly bate: string; readonly planea: string };
 }
+
+export const DESCANSA_VOLANDO = "descansa: planea dormido en lo alto, como la fragata";
 
 export interface PlanRonda {
   readonly centro: { readonly x: number; readonly z: number };
@@ -115,6 +121,9 @@ export interface PlanRonda {
   readonly alabeoMax: number;
   /** What it goes round (default «del reino»). */
   readonly donde?: string;
+  /** What its label says resting (default: it glides asleep, like the frigatebird). */
+  readonly descansa?: string;
+  readonly verbos?: { readonly bate: string; readonly planea: string };
 }
 
 /**
@@ -127,7 +136,7 @@ export function planRonda(p: PlanRonda): RondaDragon {
   const radio = ocupado.r + p.envergadura / 2 + p.ancho / 2 + p.margen;
   const altura = p.techo + p.sobreTecho;
   const { obstaculos: _o, techo: _t, sobreTecho: _s, subeDescanso, ...resto } = p;
-  return { ...resto, donde: p.donde ?? "del reino", radio, ocupado, altura, alturaDescanso: altura + subeDescanso };
+  return { ...resto, donde: p.donde ?? "del reino", descansa: p.descansa ?? DESCANSA_VOLANDO, verbos: p.verbos ?? { bate: "batiendo las alas", planea: "planeando" }, radio, ocupado, altura, alturaDescanso: altura + subeDescanso };
 }
 
 export type FaseDragon = "ronda" | "descanso";
@@ -189,10 +198,10 @@ export function estadoDragon(r: RondaDragon, t: number): EstadoDragon {
   const quedaS = fase === "ronda" ? r.rondaS - u : dia - u;
   const label =
     fase === "descanso"
-      ? "descansa: planea dormido en lo alto, como la fragata"
+      ? r.descansa
       : aleteando
-        ? `de ronda alrededor ${r.donde}, batiendo las alas`
-        : `de ronda alrededor ${r.donde}, planeando`;
+        ? `de ronda alrededor ${r.donde}, ${r.verbos.bate}`
+        : `de ronda alrededor ${r.donde}, ${r.verbos.planea}`;
   return {
     fase,
     aleteando,

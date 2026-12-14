@@ -6,7 +6,7 @@
 
 ## A. Navegación y UI común (pedido 2026-12-14 21:44)
 
-- [ ] **A1 · «Ir» a un personaje**: con teletransporte elegido, aparece **frente al personaje** y lo sigue (no a su piso
+- [x] **A1 · «Ir» a un personaje** (hecho en el 2 y el 3 para insectos, abejas y entrenadoras: `irAPersonaje`/`frameSiguiendo` en `src/aerial-sanctuary.ts`; aparece a 4 m, mirándolo, volando si no hay suelo, y lo sigue hasta que mueve el joystick; falta comprobarlo en vivo y hacerlo en el 1): con teletransporte elegido, aparece **frente al personaje** y lo sigue (no a su piso
   de cuando se pidió). Hoy, en el 3, «Ir» a la abeja y a los insectos deja en un piso sin ellos.
 - [ ] **A2 · Prueba de cada teletransporte**: para cada destino del Mapa de cada santuario, que se llega de pie sobre un
   suelo (no en el aire ni atravesándolo). Hoy, «Ir» al piso de trajes del 3 deja cayendo.

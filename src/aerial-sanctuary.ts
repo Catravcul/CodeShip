@@ -912,6 +912,47 @@ function personasDelMapa(): AreaPerson[] {
   return [...filas, ...visitas];
 }
 /** «Ir» to a trainer (the Mapa's «Personajes»): to the way point nearest to where she is now. */
+/**
+ * A1 (pendientes.md, Berón 2026-12-14 21:44): «Ir» to someone with teleport chosen: she appears in front of them, where
+ * they are now (flying if there is no floor there), and keeps by them while they move until she moves the joystick.
+ */
+let siguiendo: { readonly label: string; readonly donde: () => { x: number; y: number; z: number } | undefined; t: number } | undefined;
+function aparecerJunto(q: { x: number; y: number; z: number }): void {
+  const x = q.x + 4;
+  const z = q.z + 4;
+  const b = placeAt(worldAt(x, z, q.y), x, q.y, z);
+  mode = { kind: "libre" };
+  if (b && Math.abs(b.y - q.y) < 3) body = b;
+  else {
+    body = { ...body, x, y: q.y, z, motion: "gravedad" };
+    grimorio.activarEstados([VOLAR.id], true);
+    vuelo.takeOff(body, yaw);
+  }
+  // Facing them (yaw from +z towards +x, as the walk's).
+  yaw = Math.atan2(q.x - x, q.z - z);
+  walk.facing = yaw;
+}
+function irAPersonaje(label: string, donde: () => { x: number; y: number; z: number } | undefined, punto: string | undefined, isla: IslandId): void {
+  const q = donde();
+  if (settings.value.taskTravel === "teletransporte" && q) {
+    fade();
+    aparecerJunto(q);
+    siguiendo = { label, donde, t: 0 };
+    refreshPad();
+    return say(`Teletransporte junto a ${label}: te quedas a su lado mientras no te muevas`, 5);
+  }
+  if (punto) goTo(punto, label, isla, "el Mapa");
+}
+/** A1: each frame, by them while she does not move; she leaves them by moving. */
+function frameSiguiendo(dt: number): void {
+  if (!siguiendo) return;
+  const mv = walker.move();
+  if (mv.forward !== 0 || mv.right !== 0 || (mode.kind !== "libre")) return void (siguiendo = undefined);
+  siguiendo.t += dt;
+  const q = siguiendo.donde();
+  if (!q) return void (siguiendo = undefined);
+  if (Math.hypot(q.x - body.x, q.y - body.y, q.z - body.z) > 20) aparecerJunto(q);
+}
 function goToTrainer(id: string): void {
   // D153 (T116): the emblem, the protector, a bee or the plant's staff: to their place of the Mapa (the dragon's card…).
   const c = censoPersonajes().find((p) => p.id === id && p.area);
@@ -922,7 +963,7 @@ function goToTrainer(id: string): void {
   if (id.startsWith("abeja:")) {
     const q = abeja?.dondeAbejas.find((r) => `abeja:${r.n}` === id);
     const p = q && nearestPoint(L.graph, q);
-    if (p) goTo(p.id, `Abeja n.º ${q!.n}`, "entrenamiento", "el Mapa");
+    if (q) irAPersonaje(`Abeja n.º ${q.n}`, () => abeja?.dondeAbejas.find((r) => `abeja:${r.n}` === id), p?.id, "entrenamiento");
     return;
   }
   if (id.startsWith("insecto:")) {
@@ -931,14 +972,14 @@ function goToTrainer(id: string): void {
     const p = at && nearestPoint(L.graph, at);
     // D7: out of the mountain (its free time, the class over the sea), to the way point nearest it, on its island.
     const isla = h?.fuera ? (L.islands.find((i) => i.id === p?.id.split(":")[0])?.id ?? "bioma") : h?.oculto ? "glaciar" : "entrenamiento";
-    if (p && h) goTo(p.id, nombreMaestro(h.id), isla, "el Mapa");
+    if (h) irAPersonaje(nombreMaestro(h.id), () => { const x = biome.maestros.last.find((y) => y.id === h.id); return x?.oculto && x.post !== undefined ? stages.get(x.post)?.trainer : x; }, p?.id, isla);
     return;
   }
   const q = crowd.positions().find((r) => r.id === id);
   const p = q && nearestPoint(L.graph, q);
   if (!q || !p) return;
   const t = trainerById(id);
-  goTo(p.id, t.name, t.base, "el Mapa");
+  irAPersonaje(t.name, () => crowd.positions().find((r) => r.id === id), p.id, t.base);
 }
 RootMenu.global({ className: "areas-btn", icon: ICON.areas, label: "Mapa", window: "areas", order: 2, pad: true }, () => areasWindow.open()).show(true);
 const machinePanel = new MachinePanel(root);
@@ -3087,6 +3128,7 @@ function frame(now: number): void {
   if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
   // T66 (D72): a unique event's cinematic takes the camera (ui/cinematica.ts).
   Cine.camara(camera, dt);
+  frameSiguiendo(dt);
   updateBar();
   near = nearestMachine();
   renderCard();

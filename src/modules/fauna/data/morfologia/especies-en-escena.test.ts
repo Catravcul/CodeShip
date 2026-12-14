@@ -66,6 +66,8 @@ function especiesEnEscena(): Map<string, string> {
   for (const e of ENCARGADOS) add(e.id, "santuario 3, encargado");
   // T101 (D129, D130): el emblema del 2 (el cangrejo herradura, en el agujero negro y en el fondo de la fosa) y su protector, el kraken.
   for (const id of ["limulus", "kraken"]) add(id, "santuario 2, emblema y protector");
+  // T104 (D135): el protector del 3, el dragón, alrededor del reino de las nubes.
+  add("dragon", "santuario 3, protector");
   return out;
 }
 

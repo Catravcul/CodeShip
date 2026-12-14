@@ -13,7 +13,7 @@ vive como un miembro) y un **protector** (guarda la cuna del emblema; puede ser 
 | --- | --- | --- | --- |
 | 1 Terrestre | el cerdo ([cerdo-gigante.md](cerdo-gigante.md)) | el globo de agua | la anaconda (`sanctuary-one/domain/anaconda.ts`) |
 | 2 Marino | **el cangrejo herradura** (*Limulus polyphemus*) | el agujero negro transparente (T98) | **el kraken** de la leyenda (T103) |
-| 3 Aéreo | la abeja ([pupa-abeja.md](pupa-abeja.md)) | su esfera (T94) | el dragón de drones |
+| 3 Aéreo | la abeja ([pupa-abeja.md](pupa-abeja.md)) | su esfera (T94) | **el dragón** ([dragon.md](dragon.md); el de drones, fase 2) |
 
 El **pulpo** ya no es emblema de nadie: es maestro del 2 ([maestros-s2.md](maestros-s2.md)).
 
@@ -28,6 +28,24 @@ comprueba que los tres cambian.
 
 Con la abeja diez veces más pequeña, su salida de la nube y su vuelo al flanco se alargan lo que la nube pide (nuestro:
 `salidaDelAgujero`, `bajadaAbeja`); su esfera de nacimiento la cambia T94 (otro agente).
+
+## Una sola talla para los protectores (D134, T104)
+
+> Berón, 2026-12-14: «los protectores deben tener un tamaño similar entre sí entonces creo que deben crecer para estar a
+> la par con la anaconda».
+
+`fauna/domain/protector.ts`: `LARGO_PROTECTOR` = la anaconda adulta (4,6 m) a ×776 = **3 569,6 m** de cabeza a cola
+(ficción). Cada protector se dibuja con `escalaProtector(su largo real)` y `aLaPar` comprueba que no se aparta más del
+15 % (nuestro). El dragón del 3 (11 m reales, ×324,5): 3,57 km de cabeza a cola y 3,9 km de alas. El kraken del 2 crece
+con la misma regla (T103). Prueba: `fauna/domain/protector.test.ts` y la de cada protector.
+
+## El protector del 3: el dragón (D135, T104)
+
+Un dragón de carne, escamas, cuernos, cuatro patas y alas de membrana (ficción: el de la heráldica europea) con el cuerpo
+de un volador posible, el del pterosaurio *Quetzalcoatlus* (250 kg, 12 m de alas, 20 % de músculo de vuelo), a la talla
+de los protectores; ronda el reino de las nubes aleteando y planeando, lejos de todo (su ronda se calcula de lo que hay
+en el reino), y descansa planeando dormido en lo alto, como la fragata. Su ficha: el Mapa («El dragón (protector)»).
+Detalle: [dragon.md](dragon.md). Los 48 drones de T94 pasan a fase 2 ([dragon-drones.md](dragon-drones.md)).
 
 ## El emblema del 2: el cangrejo herradura (D130, T101)
 
@@ -128,5 +146,5 @@ pompejana*), en «Resistir lo imposible» ([maestros-s2.md](maestros-s2.md)).
 (el dibujo, la cinemática y el kraken con sus brazos por la pared), `src/fondo-hadal.ts` (el adulto), `cinematicas/data/cinematicas.ts`
 (`limulo-nace`).
 
-Queda: el emblema y el protector de los santuarios 4–6; que la forma humana del emblema nazca con el primero que sale
+Queda: el emblema y el protector de los santuarios 4–6 (a la talla de la anaconda, D134); que la forma humana del emblema nazca con el primero que sale
 (hoy ya está); el adulto en el fondo de la fosa, quieto (sin conductas en vivo).

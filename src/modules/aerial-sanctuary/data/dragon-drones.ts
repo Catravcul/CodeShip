@@ -11,6 +11,13 @@ import { cicloDragon, type DragonCfg, type P3 } from "../domain/dragon-drones";
  */
 
 /**
+ * PHASE 2 (D135, T104; Berón 2026-12-14: «primero crear un dragón realista y su migración a drones se vuelve fase 2»):
+ * the protector of the 3 is now the dragon of flesh (data/dragon.ts). The drones, their figure, their day and their
+ * hangar stay here with their tests, but neither the layout builds the hangar nor the scene flies them.
+ */
+export const DRONES_EN_ESCENA = false;
+
+/**
  * The drone: a real light-show quadcopter, the Verge Aero X7 (its fact sheet, 2026). Intel's Shooting Star, the one of
  * the record shows (500 drones, 2016; 1 218 at PyeongChang, 2018), is lighter (< 330 g, 384 × 384 × 93 mm, 20 min, LEDs of
  * more than four billion colours, animations up to 3 m/s) but slower: the X7 can fly the round.

@@ -21,6 +21,9 @@
 > **Hecho (T94, 2026-12-13)**: la abeja nace en su **esfera blanquecina transparente** (§7, D120) y el **dragón de drones**
 > rodea el reino como su protector, con su hangar y su ficha en el Mapa (§17, D121). Los vuelos planeados del reino ya no
 > suben a la cota de la cumbre (§14) y la esquina dice «Reino de las nubes».
+> **Hecho (T104, 2026-12-14, D134, D135)**: el protector es ahora un **dragón realista** (carne, escamas, cuernos, cuatro
+> patas, alas de membrana) tan largo como la anaconda del 1 (3,57 km), que ronda el reino lejos de todo y descansa
+> planeando en lo alto; los drones y su hangar, **fase 2** (§17).
 > **Hecho (T91, 2026-12-13, D116)**: el **lanzacohetes** del reino, sobre la nube colosal de la plataforma: dos columnas
 > que son edificios-árbol del santuario 1 (su mismo código, `buildTowers`: tronco de agua, armazón, ramas y puntas, base
 > negra) bajo una cubierta de madera a la altura de la regla de Cold Sanctuary (lo más alto + 30 m: 502 m de la escena),
@@ -72,8 +75,8 @@ El 3, dos zonas (el mismo aerial-sanctuary.ts con un parámetro de zona; cada un
 │  │  el lanzacohetes (D116, T91: dos columnas-árbol de agua con la 39A a escala real encima; D139: con 3 pisos cada
 │  │  una bajo la cubierta, el Control de misión en la columna 1 y dos pisos libres para T107), sobre sus
 │  │  cubiertas (sin muelle de alfombras ni pista: D118, D119); del piso especial, solo el gimnasio y la sala de trajes
-│  ├─ El dragón de drones (D121, T94): 48 drones reales en su ronda a 1 400 m del centro y 560 m de alto; su hangar al
-│  │  nordeste (cubierta de madera, 48 plataformas de carga, caseta)
+│  ├─ El dragón (D134, D135, T104): 3,57 km de cabeza a cola y 3,9 km de alas, en su ronda a ~4,9 km del centro (se
+│  │  calcula de lo que hay) y ~900 m de alto; descansa planeando 500 m más arriba. (Los drones de T94: fase 2, sin hangar)
 │  ├─ Hueco para T107 (lo que manda el 6): el anillo de 640 m de la corona de antes (`SITIO_LIBRE_T107`)
 │  └─ Vacío alrededor; cielo negro con el Sol; abajo, la curva de la Tierra y el mar de nubes (cima a 12 km) con huecos
 │     por los que se ve el mar. Saltar o volar bajo el borde = la caída real (~2 min) → «¿Bajar a la isla?»
@@ -553,14 +556,16 @@ Detalle, cuentas y fuentes: [molinos-arbol.md](molinos-arbol.md).
 
 Detalle, fuentes y lo nuestro: [santuario3-lanzamiento.md](santuario3-lanzamiento.md) «El lanzacohetes del reino».
 
-## §17 El protector: el dragón de drones (D121, D129, T94, 2026-12-13)
+## §17 El protector: el dragón (D134, D135, T104, 2026-12-14; antes, el de drones: D121, T94)
 
 | Elemento | Detalle | Prueba / recorrido |
 |---|---|---|
-| **Los drones** (real) | 48 Verge Aero X7 (48 cm, 830 g, 16 min de espectáculo y 21 de vuelo, 10 m/s y 6 m/s, 4 LED RGBW de 1 600 lm, recarga < 1 h), los 48 del `DroneDragon` de Cold Sanctuary | `data/dragon-drones.test.ts` |
-| **La figura** (nuestro) | Cabeza (6, ojos rojos), cuerpo y cola (26), alas (16), a 5 m: ~135 m, de perfil hacia el reino; el cuerpo sigue a la cabeza ondulando, las alas baten | `domain/dragon-drones.test.ts` |
-| **Su ronda** | Una vuelta al reino a 1 400 m del centro y 560 m de alto, a 9,5 m/s: 15,4 min, sin tocar nada; nunca pasa los límites del dron ni se acercan dos a menos de 2 m | `domain/` y `data/dragon-drones.test.ts` |
-| **Su descanso** | Aterriza en su hangar (nordeste, 440 m: cubierta de madera, 48 plataformas de carga, caseta con las cajas) y carga 60 min; reserva del 22 % | `data/dragon-drones.test.ts`, captura `s3t94-hangar-dragon-recarga.png` |
-| **Mapa** | «El dragón de drones (protector)», en el reino; su «Ir» a la cubierta del hangar, donde la esquina dice qué hace | inventario §17 |
+| **El dragón** (ficción la forma; real el cuerpo) | Cuatro patas, alas de membrana, escamas, cuernos, cresta, cola larga; el cuerpo de un *Quetzalcoatlus*: 11 m, 250 kg, 12 m de alas, 17,8 m² (138 N/m²), 20 % de músculo de vuelo, aleteo 0,81 Hz (Pennycuick) | `data/dragon.test.ts`, `morfologia/dragon.test.ts` |
+| **Su talla** (D134) | La de los protectores: tan largo como la anaconda (×324,5: 3 570 m; 3 894 m de alas); se mueve como un gigante (Froude: 321 m/s, un aletazo cada 22 s) | `fauna/domain/protector.test.ts`, `data/dragon.test.ts` |
+| **Su ronda** | Calculada del reino (pisos, molinos-árbol y sus hélices, lanzacohetes, nubes, esferas, la de la abeja): lo más lejano + media envergadura + 250 m (~4,86 km), 300 m sobre lo más alto; tres aletazos y 40 s de planeo; ningún punto de su cuerpo toca nada; se abre si algo crece | `domain/dragon.test.ts`, `data/dragon.test.ts` |
+| **Su descanso** | 4 min de cada 12: sube 500 m y planea dormido, como la fragata (Rattenborg et al. 2016) | `domain/dragon.test.ts` |
+| **Morfología y conductas** | `dragon` en la librería (alas de brazo, antebrazo y tres dedos con su membrana), 5 conductas, forma «Dragón» del Cambio de forma (Alturas, alada) | `morfologia/dragon.test.ts`, `especies-en-escena.test.ts` |
+| **Mapa** | «El dragón (protector)», en el reino, con su ficha; su «Ir» a la cima de Ciencias, donde la esquina dice qué hace | inventario §17, captura `t104-dragon-protector.jpg` |
+| **Fase 2** | Los 48 drones de T94, su ronda y su hangar: código y pruebas guardados, apagados (`DRONES_EN_ESCENA = false`) | `data/dragon-drones.test.ts` |
 
-Detalle: [dragon-drones.md](dragon-drones.md).
+Detalle: [dragon.md](dragon.md); la fase 2, [dragon-drones.md](dragon-drones.md).

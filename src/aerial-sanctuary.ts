@@ -136,7 +136,10 @@ import { S3Biome } from "./s3-biome";
 import { S3Abeja } from "./s3-abeja";
 import { S2Emblema } from "./s2-emblema";
 import { DragonDronesVista } from "./adapters/three/s3-dragon-drones";
-import { DRAGON_AREA } from "@modules/aerial-sanctuary/data/dragon-drones";
+import { DRAGON_AREA as HANGAR_DRONES, DRONES_EN_ESCENA } from "@modules/aerial-sanctuary/data/dragon-drones";
+import { DragonVista } from "./adapters/three/s3-dragon";
+import { rondaDragon } from "@modules/aerial-sanctuary/data/dragon";
+import { buildMolinos } from "@modules/aerial-sanctuary/data/molinos-arbol";
 import { armMoves } from "@modules/robotics/application/arm-chores";
 import "./ui/lander-cabin.css";
 import "./ui/journey.css";
@@ -943,9 +946,18 @@ const abeja = NIVEL === 2 ? undefined : new S3Abeja(NUBES ? inside : nave, ui, L
 abeja?.wire(openChallenge, say);
 // T66 (D72): her birth's cinematic only when nothing else holds the screen (a challenge, flying by hand, a duel).
 if (abeja) abeja.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
-// D121 (T94): the kingdom's protector, the dragon of drones, flies round it and rests in its hangar (s3-dragon-drones.ts).
-const dragon = REINO_Z ? new DragonDronesVista() : undefined;
-if (dragon) inside.add(dragon.root);
+// D135 (T104): the kingdom's protector, the dragon (s3-dragon.ts), at the anaconda's size, flies its round clear of all
+// the kingdom has (computed from the layout and the molinos as built) and rests gliding high. The camera sees out to it.
+const dragon = REINO_Z ? new DragonVista(rondaDragon(L, buildMolinos("reino", WORLD_SCALE))) : undefined;
+if (dragon) {
+  inside.add(dragon.root);
+  const R = dragon.ronda;
+  camera.far = Math.max(camera.far, R.radio + R.envergadura / 2 + R.ocupado.r + 800);
+  camera.updateProjectionMatrix();
+}
+// D121 (T94): the dragon of drones and its hangar are phase 2 (D135): kept, not flown (DRONES_EN_ESCENA).
+const dragonDrones = REINO_Z && DRONES_EN_ESCENA ? new DragonDronesVista() : undefined;
+if (dragonDrones) inside.add(dragonDrones.root);
 // T21: the maestros are the posts' encargados; in their task blocks each goes to its post (application/maestros.ts).
 biome.maestros.vida.puestoEn = sitioPuesto;
 // T64 (D68): in the 2, the deep-sea fauna swims in the ship's water (application/fauna-abisal.ts); the maestros play with it.
@@ -2954,7 +2966,8 @@ function frame(now: number): void {
   clase.update(dt, hour(), dia(), body);
   abeja?.update(dt, days, hour(), body, camera);
   emblemaS2?.update(dt, hour(), camera, body);
-  dragon?.update(clock, dt);
+  dragon?.update(clock);
+  dragonDrones?.update(clock, dt);
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.
   if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
@@ -2969,8 +2982,10 @@ function frame(now: number): void {
   const area = L.areas.find((a) => a.id === body.area)?.label;
   const flying = mode.kind === "vuelo" || (mode.kind === "mano" && !mode.s.onGround);
   const where = `${clockText(hour())} · ${vuelo.flying ? `Volando x${vuelo.gear} · ` : ""}` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islandById.get(isl)!.name} · Ascensor del tronco` : `${islandById.get(isl)!.name}${area && area !== islandById.get(isl)!.name ? ` · ${area}` : ""}`);
-  const enHangar = dragon && body.area === DRAGON_AREA ? ` · Dragón: ${dragon.fase === "recarga" ? `cargando ${Math.round(100 * dragon.bateria)} %, despega en ${Math.ceil(dragon.quedaS / 60)} min` : dragon.fase === "ronda" ? `de ronda, vuelve en ${Math.ceil(dragon.quedaS / 60)} min` : dragon.fase === "aterriza" ? "aterrizando" : "despegando"}` : "";
-  if (whereEl.textContent !== where + enHangar) whereEl.textContent = where + enHangar;
+  const enHangar = dragonDrones && body.area === HANGAR_DRONES ? ` · Dragón: ${dragonDrones.fase === "recarga" ? `cargando ${Math.round(100 * dragonDrones.bateria)} %, despega en ${Math.ceil(dragonDrones.quedaS / 60)} min` : dragonDrones.fase === "ronda" ? `de ronda, vuelve en ${Math.ceil(dragonDrones.quedaS / 60)} min` : dragonDrones.fase === "aterriza" ? "aterrizando" : "despegando"}` : "";
+  // D135: at the kingdom's start (the crown of Ciencias, where its card in the Map takes her), what the dragon does.
+  const enMirador = dragon && L.areas.find((a) => a.id === body.area)?.point === LLEGADA.reino ? ` · El dragón: ${dragon.estado.label}` : "";
+  if (whereEl.textContent !== where + enHangar + enMirador) whereEl.textContent = where + enHangar + enMirador;
   if (toastUntil && clock > toastUntil) {
     toast.classList.remove("on");
     toastUntil = 0;
@@ -3026,8 +3041,9 @@ requestAnimationFrame(frame);
 // Test hook for the experience suite (only in dev builds or with `?prueba`) (tools/experiencia/s3-recorrido.mjs) and the QA cases.
 if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   layout: L,
-  // D121 (T94): the dragon of drones (its phase, battery and drones).
+  // D135 (T104): the dragon (its round and its state); D121 (T94): the dragon of drones, phase 2 (undefined).
   dragon,
+  dragonDrones,
   // D110, D112 (T88): the zone, the fall and the door.
   zona: ZONA,
   get caida() {

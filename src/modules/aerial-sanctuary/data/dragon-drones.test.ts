@@ -1,21 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { DRAGON_AREA, DRAGON_CFG, DRAGON_POINT, DRON, casetaDragon, cubiertaDragon, padsDragon } from "./dragon-drones";
+import { DRAGON_AREA, DRAGON_CFG, DRAGON_POINT, DRON, DRONES_EN_ESCENA, casetaDragon, cubiertaDragon, hangarDragon, padsDragon } from "./dragon-drones";
 import { cicloDragon, formacionDragon } from "../domain/dragon-drones";
-import { areaRetirada, zonaDeArea } from "./reino-nubes";
-import { shortestWay } from "../domain/route";
+import { areaRetirada } from "./reino-nubes";
 import { esferaAbeja } from "./pupa-abeja";
 
 const L = buildLayout(1.5, "nubes");
-const suelo = (x: number, z: number) => {
-  for (const g of L.world.grounds ?? []) {
-    const y = g.heightAt(x, z);
-    if (y !== undefined) return y;
-  }
-  return undefined;
-};
 
-describe("D121 (T94): el dragón de drones, protector del 3: su hangar en el reino, su ronda alrededor y su ficha en el Mapa", () => {
+describe("D121 (T94), fase 2 desde D135: el dragón de drones, su hangar, su ronda y su ficha (guardados, fuera de la escena)", () => {
   it("los drones son reales, con su fuente (Verge Aero X7) y sus límites", () => {
     expect(DRON.anchoM.reality).toBe("real");
     expect(DRON.anchoM.source).toMatch(/Verge Aero/);
@@ -23,17 +15,18 @@ describe("D121 (T94): el dragón de drones, protector del 3: su hangar en el rei
     expect(DRON.recargaS.value).toBeLessThanOrEqual(3600);
   });
 
-  it("su ficha en el Mapa: el protector, en el reino, con su «Ir» al hangar, al que se llega volando desde la cima de Ciencias", () => {
-    const a = L.areas.find((q) => q.id === DRAGON_AREA)!;
-    expect(a).toBeDefined();
-    expect(a.label).toMatch(/dragón de drones/i);
-    expect(a.label).toMatch(/protector/);
-    expect(a.desc).toMatch(/Verge Aero X7/);
-    expect(zonaDeArea(a, suelo)).toBe("reino");
-    expect(areaRetirada(a.id)).toBe(false);
-    expect(a.point).toBe(DRAGON_POINT);
-    expect(shortestWay(L.graph, "ciencias:cima:rellano", DRAGON_POINT)).toBeDefined();
-    expect(L.hollow.entradas.some((e) => e.point === DRAGON_POINT)).toBe(true);
+  it("fase 2 (D135, T104): la ficha y el hangar se guardan (hangarDragon los hace en su propio constructor), pero el reino ya no los construye", () => {
+    const areas: { id: string; label: string; desc: string; point: string }[] = [];
+    const floors: string[] = [];
+    const vuelos: string[] = [];
+    hangarDragon({ floor: (a) => void floors.push(a), block: () => undefined, point: (id) => id, area: (a) => void areas.push(a) }, (p) => void vuelos.push(p));
+    expect(areas[0]!.label).toMatch(/dragón de drones/i);
+    expect(areas[0]!.desc).toMatch(/Verge Aero X7/);
+    expect(floors).toContain(DRAGON_AREA);
+    expect(vuelos).toEqual([DRAGON_POINT]);
+    expect(DRONES_EN_ESCENA).toBe(false);
+    expect(L.areas.some((q) => q.id === DRAGON_AREA)).toBe(false);
+    expect(L.graph.points.some((q) => q.id === DRAGON_POINT)).toBe(false);
   });
 
   it("el hangar: 48 plataformas de carga en su cubierta, a 3 m, fuera de la caseta", () => {
@@ -47,7 +40,7 @@ describe("D121 (T94): el dragón de drones, protector del 3: su hangar en el rei
     }
     for (let i = 0; i < 48; i++) for (let j = i + 1; j < 48; j++) expect(Math.hypot(pads[i]!.x - pads[j]!.x, pads[i]!.z - pads[j]!.z)).toBeGreaterThan(2.9);
     expect(c.x0 > d.x0 && c.x1 < d.x1 && c.z0 > d.z0 && c.z1 < d.z1).toBe(true);
-    expect(L.world.floors.some((f) => f.area === DRAGON_AREA)).toBe(true);
+    expect(L.world.floors.some((f) => f.area === DRAGON_AREA)).toBe(false);
   });
 
   it("su ronda rodea todo el reino sin tocar nada: los pisos, la esfera de la abeja ni lo que estaba en nubes", () => {

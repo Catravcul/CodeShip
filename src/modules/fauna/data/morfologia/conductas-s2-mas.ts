@@ -9,8 +9,6 @@ import { real } from "./tipos";
  * superficie muy por encima (D65: bajo el fondo marino).
  */
 const W = (pg: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${pg}`;
-/** El kraken de la leyenda (ficción, T103): Pontoppidan 1755, resumido por la Britannica de 1778. */
-const PONTOPPIDAN = "Pontoppidan 1755, The Natural History of Norway, parte II, cap. VIII; Encyclopaedia Britannica, 2.ª ed. 1778, «Kraken» (https://jimclifford.ca/early_encyclopedia_britannica/articles/1778/eb_2nd_1778_008554.html)";
 const PI = Math.PI;
 const HONDO = 4;
 
@@ -115,14 +113,16 @@ const ESPECIES: readonly Especie[] = [
     ],
   },
   {
-    // T103 (D133): el protector del 2, el kraken de la leyenda (ficción), con lo que cuenta de él Pontoppidan (1755).
-    id: "kraken", come: { forma: "pez", mide: 0.004, nombre: "un banco de peces", presa: true }, cria: { mide: 0.05, nombre: "un kraken joven" },
+    // T115 (D150): el protector del 2, un pulpo gigante (ficción) que se porta como un pulpo de verdad: sus conductas son
+    // las reales del pulpo, con su fuente.
+    id: "kraken", come: { forma: "pez", mide: 0.01, nombre: "un banco de peces", presa: true }, cria: { mide: 0.05, nombre: "un kraken joven" }, refugio: { forma: "cueva", nombre: "su guarida en la cúpula" },
     cs: [
-      ["alimentacion", "cebo", "Ceba a los peces", "Unos meses come sin parar y otros vacía; esa agua espesa atrae a los peces, y entonces abre los brazos y se los traga.", PONTOPPIDAN],
-      ["sueno", "bajio", "Yace como un bajío", "Quieto en el fondo, hace que los pescadores sonden 20–30 brazas en lugar de 80–100; encima se juntan los peces.", PONTOPPIDAN],
-      ["defensa", "mastiles", "Alza los brazos como mástiles", "Sube despacio hasta que su lomo asoma como una isla de milla y media y alza los brazos, tan altos como los mástiles de un barco mediano; podría hundir al mayor navío.", PONTOPPIDAN],
-      ["caza", "remolino", "Se hunde con un remolino", "Se hunde despacio y su hundimiento levanta un oleaje y un remolino que arrastran lo que hay alrededor.", PONTOPPIDAN],
-      ["nacimiento", "varado", "El kraken joven varado", "Pontoppidan cuenta de uno, «quizá joven y descuidado», que en 1680 quedó varado y murió junto a la iglesia de Alstahaug, en la isla de Alsta.", `${PONTOPPIDAN}; ${W("Kraken")}`],
+      ["caza", "tantea", "Tantea con las puntas de los brazos", "Mete las puntas de sus brazos en las grietas y cada brazo busca por su cuenta: dos tercios de los ~500 millones de neuronas de un pulpo están en sus brazos.", "Hochner 2012, Current Biology 22: R887–R892"],
+      ["social", "aprende-mirando", "Aprende mirando a otro", "Mira cómo otro pulpo elige y luego hace lo mismo: el aprendizaje por observación del pulpo común.", "Fiorito y Scotto 1992, Science 256: 545–547"],
+      ["defensa", "color", "Cambia de color y de textura", "En una fracción de segundo se oscurece, palidece o se cubre de manchas y eriza las papilas de su piel hasta parecer roca.", "Hanlon 2007, Current Biology 17: R400–R404"],
+      ["nido", "guarida", "Arregla su guarida", "Elige una guarida, saca las piedras que sobran y tapa la entrada con otras; sale a comer y vuelve a ella.", "Mather 1994, Journal of Zoology 233: 359–368"],
+      ["defensa", "herramienta", "Lleva su refugio consigo", "Como el pulpo de coco, carga con dos mitades de cáscara para encerrarse en ellas si le amenazan: usa herramientas.", "Finn, Tregenza y Norman 2009, Current Biology 19: R1069–R1070"],
+      ["sueno", "suena", "Duerme y cambia de color en sueños", "Duerme quieto y pálido y, a ratos, en un sueño activo, le pasan ondas de color por la piel y se le mueven los ojos y los brazos.", "Medeiros et al. 2021, iScience 24: 102223"],
     ],
   },
   {

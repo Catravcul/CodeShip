@@ -56,8 +56,8 @@ describe("el 3 en dos escenas (D110–D112, T88)", () => {
     // The columns go down to the cut, under every floor: not floors.
     expect(corteColumnas(reino)).toBeLessThan(sueloMasBajo(reino));
     for (const f of reino.floors) if (f.area !== "reino:vacio" && !f.area.endsWith(":tronco") && f.y > corteColumnas(reino) + 0.5) expect(f.y, f.id).toBeGreaterThan(u);
-    // The lowest of the caps and decks, here the parque's cap, is the one that sets it.
-    expect(sueloMasBajo(reino)).toBe(Math.min(...reino.floors.filter((f) => /casquete|cubierta|piso|cima|plataforma/.test(f.area)).map((f) => f.y)));
+    // The lowest of the caps, decks and solids over the cut (T121: the branches and struts under them) sets it.
+    expect(sueloMasBajo(reino)).toBe(Math.min(...reino.floors.filter((f) => /casquete|cubierta|piso|cima|plataforma|rama-/.test(f.area)).map((f) => f.y), ...reino.solids.filter((q) => q.y0 > corteColumnas(reino) + 0.5).map((q) => q.y0)));
     expect(puertaZona("reino", u - 1, u)).toBe("isla");
     expect(puertaZona("reino", u + 1, u)).toBeUndefined();
     expect(reino.floors.find((f) => f.area === "reino:vacio")!.y).toBe(fondoReino(u));

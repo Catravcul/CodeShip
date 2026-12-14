@@ -3,6 +3,7 @@ import { AGUJERO_NEGRO_POLO, AGUJERO_NEGRO_TALLA as AGUJERO_NEGRO, NACIMIENTO_EM
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { CRIANZA_LIMULO, LIMULO, PRENATALES_LIMULO, adultoLimulo } from "../domain/limulo";
 
+import type { CriaderoLimulo } from "./criadero-limulo";
 import { ANACONDA_JUEGO, BRAZOS_KRAKEN, MENTE_PULPO, NOCHE_KRAKEN, TALLA_KRAKEN, escalaKraken, krakenEnNave, LEYENDA_KRAKEN, type KrakenEnNave } from "../domain/kraken";
 
 /**
@@ -60,6 +61,9 @@ export const EMBLEMA_S2_AREA = "entrenamiento:emblema-s2";
 export const EMBLEMA_S2_POINT = `${EMBLEMA_S2_AREA}:mirador`;
 export const KRAKEN_AREA = "entrenamiento:kraken";
 export const KRAKEN_POINT = `${KRAKEN_AREA}:mirador`;
+/** T120 (D158): the horseshoe crab's nursery (data/criadero-limulo.ts), with its lookout. */
+export const CRIADERO_LIMULO_AREA = "entrenamiento:criadero-limulo";
+export const CRIADERO_LIMULO_POINT = `${CRIADERO_LIMULO_AREA}:mirador`;
 
 /** In the ship of the 2 (not on the clouds): the emblem's and the protector's entries in the Mapa, joined to `from`. */
 export function buildEmblemaS2(b: Pick<HollowBuilder, "point" | "link" | "area">, from: string, nadando: (id: string, area: string) => void = () => {}): void {
@@ -109,3 +113,28 @@ export function buildEmblemaS2(b: Pick<HollowBuilder, "point" | "link" | "area">
   });
 }
 
+/** The nursery's lookout (ours, T120): this many times its radius off the wall, along its «up», so the crab is seen whole. */
+export const MIRA_CRIADERO = { lejos: 2.4 } as const;
+/**
+ * T120 (D158): the horseshoe crab's nursery in the Mapa (Berón: the maps tied to what is built; ligado-s23.ts
+ * PROTAGONISTAS asks for it). Built after the hollow (data/layout.ts): the nursery hangs from the floors' bubbles and the
+ * trunks (data/criadero-limulo.ts, which cannot be imported by montana.ts). Joined to `from`, swum to.
+ */
+export function buildCriaderoLimulo(b: Pick<HollowBuilder, "point" | "link" | "area">, cr: CriaderoLimulo, from: string, nadando: (id: string, area: string) => void = () => {}): void {
+  const k = cr.r * MIRA_CRIADERO.lejos;
+  const M = { x: cr.suelo.x + cr.arriba.x * k, y: cr.suelo.y + cr.arriba.y * k, z: cr.suelo.z + cr.arriba.z * k };
+  b.point(CRIADERO_LIMULO_POINT, M.x, M.y, M.z);
+  b.link(from, CRIADERO_LIMULO_POINT);
+  nadando(CRIADERO_LIMULO_POINT, CRIADERO_LIMULO_AREA);
+  b.area({
+    id: CRIADERO_LIMULO_AREA,
+    island: "entrenamiento",
+    label: "Criadero del cangrejo herradura",
+    desc: `Donde crece el emblema del 2 al nacer (T111): en la pared de abajo de la nave, lejos de los pisos, los troncos, el Sol y los planetas, como los jóvenes de verdad viven en el fondo de las aguas someras junto a su playa. Sale del agujero negro como larva «trilobites» y aquí crece muda a muda hasta ${Math.round(adultoLimulo())} m; de adulto se va a lo hondo nadando por un camino libre (rodea los pisos, el Sol y los planetas y sube por el eje, donde el kraken le deja paso) hasta la compuerta de arriba, al fondo de la fosa`,
+    reality: "ficcion",
+    centre: { x: cr.c.x, y: cr.c.y, z: cr.c.z },
+    half: { x: cr.r, y: cr.r, z: cr.r },
+    point: CRIADERO_LIMULO_POINT,
+    floorY: M.y,
+  });
+}

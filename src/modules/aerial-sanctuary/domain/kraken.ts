@@ -397,3 +397,100 @@ export function placasArmadura(K: KrakenEnNave, A: { readonly filas: number; rea
   }
   return out;
 }
+
+/**
+ * T120 (D158): ITS BODY IS SOLID FOR THE OTHERS. Berón saw the deep-sea fauna and the swimming maestros go through it.
+ * - `bolasKraken`: balls that cover all of it (each arm, two pieces a ball; its head and mantle, a ball as wide as their
+ *   longest half), for whoever keeps out of balls (the fauna, application/fauna-abisal.ts `aire`). Conservative.
+ * - `esquivaKraken`: a way (the maestros' and her flights, as polylines) bent so that it never comes within `margen` m
+ *   of it: a stretch that would cross it goes down under it (all of it is over its lowest point, `bajoKraken`), across
+ *   and up again; from among its arms, out towards the ship's middle first. Nuestro. Checked in kraken.test.ts.
+ */
+export interface BolaKraken {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly r: number;
+}
+export function bolasKraken(K: KrakenEnNave, margen = 0): BolaKraken[] {
+  const out: BolaKraken[] = [];
+  for (const e of [K.manto, K.cabeza]) out.push({ ...e.c, r: Math.max(...e.semi) + margen });
+  for (const b of K.brazos)
+    for (let i = 0; i + 1 < b.length; i += 2) {
+      const a = b[i]!;
+      const c = b[Math.min(b.length - 1, i + 2)]!;
+      const m = { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2, z: (a.z + c.z) / 2 };
+      out.push({ ...m, r: Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z) / 2 + K.grosor[i]! / 2 + margen });
+    }
+  return out;
+}
+
+const BAJO = new WeakMap<KrakenEnNave, number>();
+/** The height (y) under which nothing of it is: its lowest point, less its thickness. */
+export function bajoKraken(K: KrakenEnNave): number {
+  let y = BAJO.get(K);
+  if (y === undefined) {
+    y = Infinity;
+    for (const b of bolasKraken(K)) y = Math.min(y, b.y - b.r);
+    BAJO.set(K, y);
+  }
+  return y;
+}
+
+/** Does the segment a→b come within `margen` m of it? (Sampled every ~`margen` / 2 m, at least every 10 m.) */
+export function cruzaKraken(a: P3, b: P3, K: KrakenEnNave, margen: number): boolean {
+  // All of it under it: free.
+  const bajo = bajoKraken(K) - margen;
+  if (a.y < bajo && b.y < bajo) return false;
+  const L = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+  const n = Math.max(1, Math.ceil(L / Math.max(10, margen / 2)));
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const p = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t };
+    if (distanciaAlKraken(p, K) < margen) return true;
+  }
+  return false;
+}
+
+/** Margin kept from it by the ways (m; ours: a little over an arm's thickness at its root). */
+export const MARGEN_KRAKEN = 60;
+
+/** A way out of its reach from `p` (inside the sphere E): straight down under it or, from among its arms, out first. */
+function bajoDe(p: P3, E: Esfera, K: KrakenEnNave, y: number, margen: number): P3[] {
+  if (p.y <= y) return [p];
+  const abajo = { x: p.x, y, z: p.z };
+  if (!cruzaKraken(p, abajo, K, margen)) return [p, abajo];
+  // Out first: towards the ship's middle, or across and down (the first free, shortest first), then down.
+  const dentro = (q: P3): boolean => Math.hypot(q.x - E.x, q.y - E.y, q.z - E.z) < E.r - margen;
+  const mid = norm({ x: E.x - p.x, y: E.y - p.y, z: E.z - p.z });
+  const dirs: P3[] = [mid];
+  for (let k = 0; k < 12; k++) for (const dy of [0, -0.6]) dirs.push(norm({ x: Math.cos((k * Math.PI) / 6), y: dy, z: Math.sin((k * Math.PI) / 6) }));
+  for (const d of [150, 300, 600, 1000, 1500])
+    for (const u of dirs) {
+      const q = add(p, u, d);
+      if (!dentro(q) || cruzaKraken(p, q, K, margen)) continue;
+      if (q.y <= y) return [p, q];
+      const qb = { x: q.x, y, z: q.z };
+      if (!cruzaKraken(q, qb, K, margen)) return [p, q, qb];
+    }
+  return [p, abajo];
+}
+
+/** The way `pts` bent round it (see above): the same ends, no stretch within `margen` m of it. */
+export function esquivaKraken<T extends P3>(pts: readonly T[], E: Esfera, K: KrakenEnNave, margen: number = MARGEN_KRAKEN): P3[] {
+  if (pts.length < 2) return [...pts];
+  const y = bajoKraken(K) - margen;
+  const out: P3[] = [pts[0]!];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1]!;
+    const b = pts[i]!;
+    if (!cruzaKraken(a, b, K, margen)) {
+      out.push(b);
+      continue;
+    }
+    const ida = bajoDe(a, E, K, y, margen);
+    const vuelta = bajoDe(b, E, K, y, margen).reverse();
+    out.push(...ida.slice(1), ...vuelta);
+  }
+  return out;
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { companerosDe, jornadaDelDia, plazaDe, type ModeloJornada } from "./domain/reparto";
+import { companerosDe, jornadaDelDia, partesIguales, plazaDe, type ModeloJornada } from "./domain/reparto";
 import { STAFF } from "@modules/sanctuary-one/data/site";
 import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
 import { JORNADA_S1_ENTRENO, JORNADA_S1_TAREAS } from "@modules/sanctuary-one/data/jornada";
@@ -75,6 +75,29 @@ describe("D148: la jornada diaria aleatoria, en todos los santuarios", () => {
               }
             }
       });
+
+      it("T120: equilibradas: ningún área pasa de su parte igual (sin pasar de los aforos) más dos", () => {
+        for (const m of S.modelos)
+          for (let d = 0; d < DIAS; d++)
+            for (const b of m.bloques) {
+              const r = [...jornadaDelDia(m, d).get(b)!.values()];
+              const libres = m.areas.filter((a) => !a.soloFijo);
+              const sueltos = r.filter((p) => !p.fijo).length;
+              const parte = partesIguales(libres.map((a) => a.aforo), sueltos);
+              libres.forEach((a, i) => {
+                const n = r.filter((p) => p.area === a.id && !p.fijo).length;
+                expect(n, `${m.semilla} ${a.id} el día ${d}, bloque ${b}`).toBeLessThanOrEqual(Math.ceil(parte[i]!) + 2);
+              });
+            }
+      });
+
+      if (S.santuario === 2)
+        it("T120: en el 2, la calistenia a las 9 ya no se llena (de 6 de 15 a 5 como mucho)", () => {
+          for (let d = 0; d < DIAS; d++) {
+            const r = [...jornadaDelDia(JORNADA_S2, d).get(9)!.values()];
+            expect(r.filter((p) => p.area === "calistenia").length, `día ${d}`).toBeLessThanOrEqual(5);
+          }
+        });
 
       it("los mezcla: los compañeros cambian de un día a otro y nadie va siempre con los mismos", () => {
         for (const m of S.modelos) {

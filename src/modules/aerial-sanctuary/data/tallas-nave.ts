@@ -26,6 +26,12 @@ export const ESCALA_NAVE = {
   label: "ficcion",
 } as const;
 
+/**
+ * T120 (D158): the flights at the ship's scale (domain/vuelo-libre.ts `marchaVuelo`, `rutaVuelo`): bound to the ship's
+ * one parameter, so a flight from end to end lasts what it did in the ship of ×1.
+ */
+export const ESCALA_VUELO = { factor: ESCALA_NAVE.factor, source: "nuestro (T120): los vuelos crecen con la nave", label: "ficcion" } as const;
+
 /** The ship's radius, m. */
 export const RADIO_NAVE = ESCALA_NAVE.base * ESCALA_NAVE.factor;
 

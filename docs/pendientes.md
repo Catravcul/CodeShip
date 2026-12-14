@@ -89,9 +89,12 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 - [ ] **D6** · Recorrido PX Mapa → planta → compuerta en `tools/experiencia`.
 - [ ] **D7** · Irosene y Lizmibet: ¿planta o Cuartel? (Berón).
 - [ ] **D8** · Las esferas del 2, quietas hasta que el andar las siga.
-- [ ] **D10** · Luz desde los ojos (conos como los focos del submarino, misma intensidad) con rangos de intensidad y
+- [x] **D10** · Luz desde los ojos (conos como los focos del submarino, misma intensidad) con rangos de intensidad y
   alcance; hechizo de visión por eco (ecolocalización: el fondo y los animales como contornos que se encienden). El calor no
-  sirve (el agua absorbe el infrarrojo). Berón 2026-12-15 00:19.
+  sirve (el agua absorbe el infrarrojo). Berón 2026-12-15 00:19. Hecho: la Luz sale de sus ojos con los focos del
+  Limiting Factor por defecto y sus ranges (Intensidad ×0,25–2,5, Alcance 10–120 m); «Ecovisión» nueva (santuario 2):
+  pulsos que encienden el fondo en puntos (curvas de nivel) y los animales en ámbar; [grimorio.md](design/grimorio.md).
+  Queda: el guardián (Ichthyotitan) y el emblema no dan eco; en la nave, la Ecovisión solo enseña los seres.
 - [ ] **D9** · El cangrejo adulto del fondo, sin conductas.
 
 ## E. Santuario 3

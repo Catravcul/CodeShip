@@ -829,6 +829,17 @@ export class GrimorioJugadora {
     return true;
   }
 
+  /**
+   * D10: solo pasa el tiempo (enfriamientos, energía, lo que dura), sin dibujar nada aquí: mientras está en otra escena
+   * (el fondo de la fosa, tras una compuerta), para que pueda apagar y volver a encender la Luz allí.
+   */
+  pasaElTiempo(dt: number): void {
+    this.reloj += dt;
+    this.g.magnate = this.e.magnate?.() ?? false;
+    this.g.tick(dt, this.e.cuerpo ? ritmoDelCuerpo(this.e.cuerpo.satiety) : 1);
+    this.activos.tick(dt);
+  }
+
   /** Cada fotograma: pasa el tiempo, anima su talla, el efecto alrededor de ella (sus pies en `p`), lo que revela y los elementales. */
   frame(dt: number, p: { x: number; y: number; z: number }): void {
     this.reloj += dt;

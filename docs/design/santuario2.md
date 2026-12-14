@@ -227,7 +227,7 @@ cargada aparte por `src/compuerta-host.ts`. Submarino: `adapters/three/limiting-
 
 Un fondo plano de sedimento (una cuenca del eje de la fosa, 840 × 280 m) y las paredes que suben a los lados. Ella pilota
 el Limiting Factor (o, desde T105, **va a nado**, con el submarino amarrado junto a la compuerta: la misma figura de la
-nave nadando, con la física de nado de la nave desde T117; la cámara a 5 m; su «Luz» alumbra el sedimento ~30 m alrededor y en la esquina
+nave nadando, con la física de nado de la nave desde T117; la cámara a 5 m; su «Luz» (D10: dos conos desde sus ojos, como los focos del submarino; y la «Ecovisión», ver por eco: [grimorio.md](grimorio.md) §Luz de los ojos y Ecovisión) alumbra el sedimento y en la esquina
 están sus hechizos): «Moverse» lo lleva hacia donde mira, «Mirar» lo gira, **A sube, X baja**; «+» abre la **Guía** con lo
 que hay y sus fuentes. Arriba a la izquierda, la profundidad, la presión, la temperatura y la distancia a la compuerta.
 

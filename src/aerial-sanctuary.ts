@@ -3121,6 +3121,8 @@ function frame(now: number): void {
   dynRes.frame(now);
   // Inside a microcosm: only it moves and is drawn (the sanctuary waits as it was).
   if (microHost.frame(dt) || compuertaHost.frame(dt)) {
+    // D10: her spells' clock runs behind a gate too (cooldowns, magic energy): she turns the Light off and on in the trench.
+    grimorio.pasaElTiempo(dt);
     if (!leaving) requestAnimationFrame(frame);
     return;
   }

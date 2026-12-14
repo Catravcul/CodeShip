@@ -23,7 +23,7 @@ export const ECO = {
   /** El clic del cachalote, el sonido más fuerte de un animal: ~236 dB re 1 µPa a 1 m. */
   cachalote: { value: 236, unit: "dB re 1 µPa", label: "real", source: "Møhl et al. 2003 (JASA 114: 1143), «The monopulsed nature of sperm whale clicks»" } as Dato,
   /** NUESTRO: la onda que se ve (m/s): a 1 500 m/s el eco de 150 m volvería en 0,2 s y no se vería avanzar. */
-  visualMs: 120,
+  visualMs: 200,
 } as const;
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -35,7 +35,7 @@ export function retornoS(d: number, v: number = ECO.visualMs): number {
 
 /** Lo que tarda en apagarse un punto encendido (s): más con más intensidad (nuestro). */
 export function apagadoS(intensidad: number): number {
-  return 1.4 * clamp(intensidad, 0.3, 2.5);
+  return 2.6 * clamp(intensidad, 0.3, 2.5);
 }
 
 /** Cada cuánto sale un pulso (s): cuando ya ha vuelto el eco más lejano, y nunca más de uno cada 1,5 s. */
@@ -53,10 +53,22 @@ export function brilloEco(edadS: number, d: number, alcanceM: number, intensidad
   const a = apagadoS(intensidad);
   if (t < 0 || t > a) return 0;
   const u = 1 - t / a;
-  return clamp(intensidad, 0.3, 1.5) * u * u * (1 - 0.55 * (d / alcanceM));
+  return clamp(intensidad, 0.3, 1.5) * u * u * (1 - 0.35 * (d / alcanceM));
 }
 
-/** El paso de la rejilla de puntos del fondo (m) para que un círculo de `alcanceM` quepa en `presupuesto` puntos. */
-export function pasoRejilla(alcanceM: number, presupuesto: number): number {
-  return Math.max(1.5, alcanceM * Math.sqrt(Math.PI / presupuesto));
+/**
+ * Dónde se toman los ecos del fondo: anillos alrededor de ella, cada uno un poco más lejos que el anterior (× 1 + q) y
+ * con sus puntos a la misma distancia entre sí que entre anillos, para que en pantalla se vean igual de juntos cerca y
+ * lejos (una rejilla regular se ve rala cerca y apelotonada lejos). Sin pasar de `presupuesto` puntos. Nuestro.
+ */
+export function anillosEco(alcanceM: number, presupuesto: number, r0 = 1.5): { readonly radio: number; readonly puntos: number }[] {
+  const cuenta = (q: number) => {
+    const out: { radio: number; puntos: number }[] = [];
+    for (let r = r0; r <= alcanceM; r *= 1 + q) out.push({ radio: r, puntos: Math.max(6, Math.round((2 * Math.PI) / q)) });
+    return out;
+  };
+  let q = 0.05;
+  let a = cuenta(q);
+  while (a.reduce((s, x) => s + x.puntos, 0) > presupuesto) a = cuenta((q *= 1.08));
+  return a;
 }

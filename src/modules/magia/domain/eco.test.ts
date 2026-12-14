@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ECO, apagadoS, brilloEco, pasoRejilla, periodoPulsoS, retornoS } from "./eco";
+import { ECO, anillosEco, apagadoS, brilloEco, periodoPulsoS, retornoS } from "./eco";
 
 describe("D10: ver por eco (ecolocalización, Berón 2026-12-15)", () => {
   it("los datos reales con su fuente: el sonido en el agua de mar, el delfín y el cachalote", () => {
@@ -42,11 +42,14 @@ describe("D10: ver por eco (ecolocalización, Berón 2026-12-15)", () => {
     expect(periodoPulsoS(10)).toBeGreaterThanOrEqual(1.5);
   });
 
-  it("la rejilla del fondo cabe en su presupuesto de puntos a cualquier alcance", () => {
+  it("los anillos del fondo caben en su presupuesto, de cerca hasta su alcance, más separados lejos", () => {
     for (const r of [20, 150, 400]) {
-      const s = pasoRejilla(r, 5000);
-      expect((Math.PI * r * r) / (s * s)).toBeLessThanOrEqual(5000 * 1.01);
-      expect(s).toBeGreaterThanOrEqual(1.5);
+      const a = anillosEco(r, 5000);
+      expect(a.reduce((s, x) => s + x.puntos, 0)).toBeLessThanOrEqual(5000);
+      expect(a[0]!.radio).toBe(1.5);
+      expect(a[a.length - 1]!.radio).toBeLessThanOrEqual(r);
+      expect(a[a.length - 1]!.radio).toBeGreaterThan(r * 0.85);
+      expect(a[2]!.radio - a[1]!.radio).toBeLessThan(a[a.length - 1]!.radio - a[a.length - 2]!.radio);
     }
   });
 });

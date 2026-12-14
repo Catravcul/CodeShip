@@ -1,10 +1,10 @@
 import * as THREE from "three";
-import { brilloEco, pasoRejilla, periodoPulsoS } from "@modules/magia/domain/eco";
+import { anillosEco, brilloEco, periodoPulsoS } from "@modules/magia/domain/eco";
 
 /**
  * LO QUE SE VE CON «ECOVISIÓN» (D10, Berón 2026-12-15; magia/data/hechizos.ts `ECOVISION`, magia/domain/eco.ts). REAL la
  * ecolocalización (un pulso sale, rebota y vuelve: lo lejano vuelve después); NUESTRO lo visual: mientras está activa,
- * cada pulso (domain/eco.ts `periodoPulsoS`) toma una foto del fondo alrededor (una rejilla de puntos sobre el terreno,
+ * cada pulso (domain/eco.ts `periodoPulsoS`) toma una foto del fondo alrededor (anillos de puntos sobre el terreno, `anillosEco`,
  * más brillantes en las curvas de nivel, cada 10 m) y de los animales (una nube de puntos sobre su silueta, ámbar), y
  * cada punto se enciende cuando vuelve su eco y se apaga (`brilloEco`). Dos tandas: la del pulso de antes se sigue
  * apagando mientras llega la nueva. Sin luz: se ve en la oscuridad (sin niebla), aditivo. Creada una vez; cada pulso
@@ -32,7 +32,7 @@ const SERES_MAX = 80;
 const CURVA_M = 10;
 const C_FONDO = [0.25, 0.85, 1.0] as const;
 const C_CURVA = [0.55, 1.0, 0.95] as const;
-const C_SER = [1.0, 0.72, 0.3] as const;
+const C_SER = [0.7, 0.45, 0.16] as const;
 
 function puntos(n: number, tamano: number, maxPx: number, tex: THREE.Texture): { p: THREE.Points; pos: Float32Array; col: Float32Array; base: Float32Array; d: Float32Array } {
   const pos = new Float32Array(n * 3);
@@ -44,7 +44,8 @@ function puntos(n: number, tamano: number, maxPx: number, tex: THREE.Texture): {
   const m = new THREE.PointsMaterial({ size: tamano, sizeAttenuation: true, vertexColors: true, map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.maxPx = { value: maxPx };
-    sh.vertexShader = sh.vertexShader.replace("uniform float size;", "uniform float size;\nuniform float maxPx;").replace("#include <fog_vertex>", "#include <fog_vertex>\n\tgl_PointSize = clamp(gl_PointSize, 1.5, maxPx);");
+    sh.uniforms.minPx = { value: maxPx / 4 };
+    sh.vertexShader = sh.vertexShader.replace("uniform float size;", "uniform float size;\nuniform float maxPx;\nuniform float minPx;").replace("#include <fog_vertex>", "#include <fog_vertex>\n\tgl_PointSize = clamp(gl_PointSize, minPx, maxPx);");
   };
   const p = new THREE.Points(g, m);
   p.frustumCulled = false;
@@ -114,27 +115,43 @@ export class EcoVision {
     let n = 0;
     const F = t.fondo;
     if (f.suelo) {
-      const s = pasoRejilla(alcance, FONDO_MAX * 0.95);
-      const x0 = Math.round(o.x / s) * s;
-      const z0 = Math.round(o.z / s) * s;
-      const k = Math.ceil(alcance / s);
-      for (let i = -k; i <= k && n < FONDO_MAX; i++) {
-        for (let j = -k; j <= k && n < FONDO_MAX; j++) {
-          const x = x0 + i * s;
-          const z = z0 + j * s;
+      const poner = (x: number, y: number, z: number): void => {
+        const d = Math.hypot(x - o.x, y - o.y, z - o.z);
+        if (d > alcance || n >= FONDO_MAX) return;
+        F.pos.set([x, y, z], n * 3);
+        // Las curvas de nivel (cada 10 m), más brillantes: el relieve se lee de un vistazo (nuestro).
+        const fr = (((y / CURVA_M) % 1) + 1) % 1;
+        const curva = Math.min(fr, 1 - fr) * CURVA_M < 0.9;
+        const c = curva ? C_CURVA : C_FONDO;
+        const b = curva ? 1.1 : 0.7;
+        F.base.set([c[0] * b, c[1] * b, c[2] * b], n * 3);
+        F.d[n] = d;
+        n++;
+      };
+      let prev: Float32Array | undefined;
+      let prevR = 0;
+      for (const [ia, an] of anillosEco(alcance, FONDO_MAX * 0.8).entries()) {
+        const ys = new Float32Array(an.puntos);
+        for (let j = 0; j < an.puntos; j++) {
+          // Cada anillo, girado medio paso respecto al anterior (no forman radios).
+          const th = ((j + (ia % 2) * 0.5) / an.puntos) * Math.PI * 2;
+          const x = o.x + Math.cos(th) * an.radio;
+          const z = o.z + Math.sin(th) * an.radio;
           const y = f.suelo(x, z) + 0.15;
-          const d = Math.hypot(x - o.x, y - o.y, z - o.z);
-          if (d > alcance) continue;
-          F.pos.set([x, y, z], n * 3);
-          // Las curvas de nivel (cada 10 m), más brillantes: el relieve se lee de un vistazo (nuestro).
-          const fr = (((y / CURVA_M) % 1) + 1) % 1;
-          const curva = Math.min(fr, 1 - fr) * CURVA_M < 0.9;
-          const c = curva ? C_CURVA : C_FONDO;
-          const b = curva ? 1 : 0.5;
-          F.base.set([c[0] * b, c[1] * b, c[2] * b], n * 3);
-          F.d[n] = d;
-          n++;
+          ys[j] = y;
+          poner(x, y, z);
+          // En las paredes (la altura sube más que la distancia entre anillos), puntos en medio: la pared se ve entera.
+          const y0 = prev?.[j] ?? y;
+          const paso = an.radio - prevR;
+          const k = paso > 0 ? Math.min(6, Math.floor(Math.abs(y - y0) / Math.max(1, paso))) : 0;
+          for (let i = 1; i <= k; i++) {
+            const u = i / (k + 1);
+            const r = prevR + (an.radio - prevR) * u;
+            poner(o.x + Math.cos(th) * r, y0 + (y - y0) * u, o.z + Math.sin(th) * r);
+          }
         }
+        prev = ys;
+        prevR = an.radio;
       }
     }
     t.nFondo = n;

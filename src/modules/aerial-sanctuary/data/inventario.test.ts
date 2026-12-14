@@ -3,6 +3,8 @@ import { HIDRAULICA, PELTON, buildHidraulica } from "./hidraulica-s3";
 import { ARBOLES_COLOSALES } from "@modules/aerial-sanctuary/data/arboles-colosales";
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
+import { FLUJO } from "./recepcion-s6";
+import { rutaDelEncargo } from "../domain/fabrica";
 import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, SALAS_ESPECIAL_S3, TRAINING_TOWERS, ceilingAt, colossalTrees, MARCO, hollowPlan, specialFloorPlan } from "./montana";
 import { CEDRO, CEDRO_PARED, blockCorners } from "./arboles-colosales";
 import { ESFERAS_PISO, radioCubierta } from "./pisos-esfera";
@@ -613,10 +615,25 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     const names = N.lanzacohetes!.arbol.towers.flatMap((t) => t.floors.map((f) => f.name));
     expect(names).toEqual(expect.arrayContaining(["Sala de integración de cargas", "Almacén de recepción"]));
     const R = N.recepcion!;
-    expect(R.arbol.towers.flatMap((t) => t.floors.map((f) => f.name))).toEqual(["Control de captura", "Garaje del submarino de carga", "Sala de muestras del 6", "Taller de naves del 6"]);
+    // D160 (T123): a level more on each column, the factory's four floors.
+    expect(R.arbol.towers.flatMap((t) => t.floors.map((f) => f.name))).toEqual(["Control de captura", "Garaje del submarino de carga", "Fábrica · fundición y estructuras", "Fábrica · motores", "Sala de muestras del 6", "Taller de naves del 6", "Fábrica · compuestos de carbono", "Fábrica · integración y pruebas"]);
     expect(N.areas.some((a) => a.id === "recepcion:cubierta" && a.island === "plataforma")).toBe(true);
     expect(N.props.find((p) => p.kind === "starship-torre")?.size?.y).toBe(146);
     for (const id of ["recepcion-captura", "recepcion-losetas", "recepcion-lanzar", "recepcion-integracion", "recepcion-almacen"]) expect(N.machines.find((m) => m.id === id)?.kind, id).toBe("servicio");
+  }, 30000);
+
+  it("§18b D160 (T123): la fábrica de piezas, componentes y naves del 6, en el reino junto al lanzacohetes (no en la Tierra ni en el 1): sus cuatro pisos en la torre de la Starship, cada uno con su reto, en el Mapa, y cada pedido del 6 pasa por ella", () => {
+    // Berón 2026-12-14: «…se hacen en sanctuary3 para aprovechar las instalaciones de cohetes y hacer envíos y recibos directos».
+    const N = buildLayout(1.5, "nubes");
+    const pisos = N.areas.filter((a) => a.id.startsWith("torre-starship-columna") && /Fábrica · /.test(a.label));
+    expect(pisos).toHaveLength(4);
+    for (const id of ["fabrica-fundir", "fabrica-soldar", "fabrica-imprimir", "fabrica-curar", "fabrica-pruebas"]) {
+      const m = N.machines.find((q) => q.id === id);
+      expect(m?.reto, id).toBe(id);
+      expect(pisos.some((a) => a.id === m!.area), id).toBe(true);
+    }
+    expect(FLUJO.some((f) => f.donde === "Tierra")).toBe(false);
+    expect(rutaDelEncargo("nave", "torre").map((e) => e.piso)).toContain("fab-ait");
   }, 30000);
 
   it("§15 D115, D117 (T90, T92): los molinos-árbol (edificios-árbol del 1 con la hélice del Dongfang en una cara, en la corriente en chorro) sustituyen a los E-33, y la hidráulica recoge en la isla el agua que cae de las nubes", () => {

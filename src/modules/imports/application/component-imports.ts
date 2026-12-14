@@ -17,6 +17,8 @@ export interface ComponentOffer {
   readonly blocker?: string;
   /** The tier is open (it may still lack credits): the catalogue shows it «desbloqueado». */
   readonly unlocked: boolean;
+  /** T123: a catalogue vehicle (what it lacks), made whole in the 3's factory; else one part. */
+  readonly vehicle?: boolean;
 }
 
 export type ComponentEvent = { readonly type: "llega"; readonly label: string; readonly parts: Readonly<Record<string, number>> };
@@ -97,7 +99,7 @@ export class ComponentImports {
       else kg += m * n;
     }
     const closed = !Object.keys(missing).length ? "No le falta nada" : unknown.length ? `Sin masa publicada: ${unknown.join(", ")}` : undefined;
-    return this.offerFor(name, missing, kg, stowage, closed);
+    return { ...this.offerFor(name, missing, kg, stowage, closed), vehicle: true };
   }
 
   /** The order's challenge chain (the same as any import); solved, it is paid and leaves Earth. */
@@ -108,7 +110,7 @@ export class ComponentImports {
     const chore = orderChore(offer.label, offer.quote, `${launcher.name} (${carrier})`);
     return new StationSession(chore, new ChoreRun(chore, 2), () => {
       if (!this.ops.wallet.canSpend(offer.quote.credits)) return `No se pidió: faltan ${es(offer.quote.credits - this.ops.wallet.balance)} créditos`;
-      const delivery = this.ops.orderKg(offer.label, offer.kg, launcher.id, offer.shipment.carrier === "libre" ? "libre" : offer.shipment.carrier.id);
+      const delivery = this.ops.orderKg(offer.label, offer.kg, launcher.id, offer.shipment.carrier === "libre" ? "libre" : offer.shipment.carrier.id, offer.vehicle ? "nave" : "pieza");
       this.inFlight.set(delivery.id, { label: offer.label, parts: offer.parts });
       for (const id of Object.keys(offer.parts)) this.obtained.add(id);
     });

@@ -99,3 +99,10 @@ altura).
   ([interiores.md](design/interiores.md)) sigue solo en la nodriza de ficción.
 - **El dique seco** dibuja la nodriza de anillos con `?ficcion`. Con la Starship su cuna es la misma celosía,
   sin medidas propias todavía.
+
+## La fábrica del reino (T123, D160, 2026-12-14)
+
+- Que el 6 pueda mandar metal de asteroide (hierro-níquel, cromita) a la fábrica como orden propia; hoy solo se cuenta
+  como su materia prima ([recepcion-s6.md](design/recepcion-s6.md) §La fábrica).
+- La lista de piezas de un pedido de `ComponentImports` sigue sin recuperarse desde el 3 (solo su nombre y su encargo).
+- El 6 no dice aún en su ventana de envíos que un pedido está «en la fábrica del reino» (el 3 sí, en sus máquinas).

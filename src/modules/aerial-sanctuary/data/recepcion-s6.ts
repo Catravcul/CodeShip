@@ -9,6 +9,7 @@ import { TREE } from "./facts";
 import { REINO } from "./reino-nubes";
 import { ESCALA_MOLINO, recorteReino } from "./molinos-arbol";
 import { fact } from "./sources";
+import { PISOS_FABRICA } from "./fabrica-reino";
 
 /**
  * THE RECEPTION OF SANCTUARY 6 IN THE KINGDOM OF THE CLOUDS (D140, T107; Berón 2026-12-14: «en sanctuary6 se realizan
@@ -68,8 +69,9 @@ export const DISTANCIA_STARSHIP_M = safetyDistanceM(RECEPCION.propulsanteKg.valu
  */
 export const FLUJO: readonly { readonly sentido: "subida" | "bajada"; readonly paso: string; readonly donde: string; readonly etiqueta: "real" | "en-desarrollo" | "ficcion" | "nuestro" }[] = [
   { sentido: "subida", paso: "El 6 pide a la Tierra (la ventana «Importar»: kits, piezas, naves enteras)", donde: "santuario 6", etiqueta: "nuestro" },
-  { sentido: "subida", paso: "Se fabrica en la Tierra: provisiones empaquetadas, motores y naves en sus fábricas (Hawthorne, McGregor, Starbase)", donde: "Tierra", etiqueta: "real" },
-  { sentido: "subida", paso: "Sube al reino en una Starship de carga punto a punto y la torre la caza", donde: "torre de la Starship", etiqueta: "en-desarrollo" },
+  // D160 (T123) corrects D140: not on Earth (the real planet) but in the kingdom's factory, beside the pads (data/fabrica-reino.ts).
+  { sentido: "subida", paso: "Se fabrica en la fábrica del reino, junto a las plataformas (como la Starfactory de Starbase): estructuras, compuestos, motores, integración y pruebas", donde: "fábrica (torre de la Starship)", etiqueta: "nuestro" },
+  { sentido: "subida", paso: "Lo que la fábrica no hace (fibra de carbono, chips, provisiones) sube de sus proveedores en una Starship de carga punto a punto y la torre la caza", donde: "torre de la Starship", etiqueta: "en-desarrollo" },
   { sentido: "subida", paso: "Se recibe, se revisa, se pesa y se guarda", donde: "almacén de recepción (39A)", etiqueta: "real" },
   { sentido: "subida", paso: "Se integra en su nave: en bolsas en la Dragon o la Cygnus, o en la bodega de la Starship", donde: "sala de integración de cargas (39A) o torre", etiqueta: "real" },
   { sentido: "subida", paso: "Despega: Falcon 9 o Falcon Heavy desde la 39A; Starship desde su torre", donde: "lanzacohetes", etiqueta: "real" },
@@ -80,6 +82,7 @@ export const FLUJO: readonly { readonly sentido: "subida" | "bajada"; readonly p
   { sentido: "bajada", paso: "Encendido de frenado: a 40 km cae a más de 1 km/s y los motores la paran; la torre la caza", donde: "torre de la Starship", etiqueta: "real" },
   { sentido: "bajada", paso: "Lo pequeño vuelve en cápsula (Dragon, Varda): cruza el reino con sus paracaídas y amerriza junto a la isla", donde: "mar de la isla", etiqueta: "real" },
   { sentido: "bajada", paso: "Las muestras se abren en nitrógeno; las piezas y la nave pasan al taller", donde: "sala de muestras y taller de naves (torre)", etiqueta: "real" },
+  { sentido: "bajada", paso: "Lo que el taller no arregla vuelve a la fábrica: se rehace, o su metal se funde de nuevo; el metal de asteroide que manda el 6 entra en el horno", donde: "fábrica (torre de la Starship)", etiqueta: "nuestro" },
   { sentido: "bajada", paso: "La carga baja por el tronco de agua en el submarino de obra", donde: "garaje del submarino de carga", etiqueta: "ficcion" },
 ];
 
@@ -108,10 +111,15 @@ export const PISOS_TORRE: readonly (readonly { readonly name: string; readonly d
   [
     { name: "Control de captura", desc: "La sala de la torre: el muro de vídeo, dos filas de consolas, la radio con la nave y los puestos de dinámica de vuelo y meteorología; desde aquí se lanza al 6 y se caza lo que vuelve", furnish: "control-captura" },
     { name: "Garaje del submarino de carga", desc: "El submarino de obra baja la carga de la cubierta por el tronco de agua hasta los pisos (ficción de Cold Sanctuary)", furnish: "garaje-submarino" },
+    // D160 (T123): the factory, a level more on each column (data/fabrica-reino.ts).
+    PISOS_FABRICA.estructuras,
+    PISOS_FABRICA.motores,
   ],
   [
     { name: "Sala de muestras del 6", desc: "Las muestras que manda el 6 se abren en guanteras de nitrógeno seco, como las de Bennu en Houston: microscopios, congeladores criogénicos y la vitrina", furnish: "muestras-s6" },
     { name: "Taller de naves del 6", desc: "Lo que vuelve se repara: motores Raptor en sus soportes, plataformas de tijera hasta el casco y losetas nuevas para el escudo térmico", furnish: "taller-naves-s6" },
+    PISOS_FABRICA.compuestos,
+    PISOS_FABRICA.ait,
   ],
 ];
 

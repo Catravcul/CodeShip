@@ -1,4 +1,5 @@
 import type { Amounts } from "@modules/station/domain/materials";
+import type { Encargo } from "./fabricacion";
 
 /**
  * Where a delivery comes from: an order to the Sanctuary, the tug's boulder or a mass-driver package.
@@ -23,6 +24,9 @@ export interface Delivery {
 export interface ViaEnvio {
   readonly lanzador: string;
   readonly portador?: string;
+  /** T123 (D160): what kind of job it is in the kingdom's factory, and its hours there (counted in `hoursTotal`, first). */
+  readonly encargo?: Encargo;
+  readonly fabricaH?: number;
 }
 
 /** What a saved game keeps of the deliveries on their way (T121, D158: «los envíos del 6 en camino no se guardan»). */
@@ -102,6 +106,8 @@ export class DeliveryLine implements StationInbox {
 const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
 
 /** The deliveries a saved snapshot holds, checked (a broken one is left out). Pure: sanctuary 3 reads the 6's with it. */
+const ENCARGOS = new Set(["vivo", "propulsante", "suministros", "pieza", "nave"]);
+
 export function leerEnvios(s: unknown): Delivery[] {
   const list = (s as { list?: unknown } | undefined)?.list;
   if (!Array.isArray(list)) return [];
@@ -111,7 +117,7 @@ export function leerEnvios(s: unknown): Delivery[] {
     if (!num(q.id) || typeof q.source !== "string" || typeof q.label !== "string" || !num(q.hoursTotal) || !num(q.hoursLeft)) return [];
     const goods = q.goods && typeof q.goods === "object" ? Object.fromEntries(Object.entries(q.goods as Record<string, unknown>).filter(([, v]) => num(v))) as Amounts : {};
     const v = q.via as Record<string, unknown> | undefined;
-    const via = v && typeof v.lanzador === "string" ? { lanzador: v.lanzador, ...(typeof v.portador === "string" ? { portador: v.portador } : {}) } : undefined;
+    const via = v && typeof v.lanzador === "string" ? { lanzador: v.lanzador, ...(typeof v.portador === "string" ? { portador: v.portador } : {}), ...(typeof v.encargo === "string" && ENCARGOS.has(v.encargo) ? { encargo: v.encargo as Encargo } : {}), ...(num(v.fabricaH) ? { fabricaH: v.fabricaH } : {}) } : undefined;
     return [{ id: q.id, source: q.source, label: q.label, goods, hoursTotal: q.hoursTotal, hoursLeft: q.hoursLeft, ...(q.waiting === true ? { waiting: true } : {}), ...(via ? { via } : {}) }];
   });
 }

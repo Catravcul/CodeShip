@@ -28,6 +28,9 @@
 > **Hecho (T121, 2026-12-14, D158)**: los vuelos del reino rodean troncos, pisos y hélices (`data/vuelo-reino.test.ts`);
 > en cada tronco del reino se entra y se nada; bajo los pisos, ramas de frutales en hélice; la torre caza la Starship al
 > superar «Captura»; «Despegue» desaloja el reino con la jornada compartida; los pedidos del 6 en camino, en la recepción.
+> **Hecho (T123, 2026-12-14, D160)**: la **fábrica** de piezas, componentes y naves del 6, en el reino (no en la Tierra
+> ni en el 1): un nivel más en cada columna de la torre de la Starship con cuatro pisos (fundición y estructuras, motores,
+> compuestos, integración y pruebas) y sus retos; cada pedido del 6 pasa por ella antes de despegar (§18b).
 > **Hecho (T104, 2026-12-14, D134, D135)**: el protector es ahora un **dragón realista** (carne, escamas, cuernos, cuatro
 > patas, alas de membrana) tan largo como la anaconda del 1 (3,57 km), que ronda el reino lejos de todo y descansa
 > planeando en lo alto; los drones y su hangar, **fase 2** (§17).
@@ -87,7 +90,8 @@ El 3, dos zonas (el mismo aerial-sanctuary.ts con un parámetro de zona; cada un
 │  │  tal como son); descansa planeando 500 m más arriba; boca abierta llena de rayos (D159, T122: colmillos de nube, luz eléctrica dentro que late, arcos entre colmillos). (Los drones de T94: fase 2)
 │  ├─ La torre de la Starship (D140, T107), la segunda plataforma del lanzacohetes, en el hueco de la corona de antes
 │  │  (`SITIO_LIBRE_T107`): dos columnas-árbol con sus pisos (control de captura, garaje del submarino de carga, sala de
-│  │  muestras del 6, taller de naves del 6) bajo la cubierta con la mesa, el Super Heavy y la Starship para el 6, la
+│  │  muestras del 6, taller de naves del 6; D160, T123: y la fábrica, fundición y estructuras, motores, compuestos,
+│  │  integración y pruebas) bajo la cubierta con la mesa, el Super Heavy y la Starship para el 6, la
 │  │  torre de 146 m con sus brazos y la nave que ha vuelto: lanza lo que no cabe en un Falcon y caza lo que baja (§18)
 │  └─ Vacío alrededor; cielo negro con el Sol; abajo, la curva de la Tierra y el mar de nubes (cima a 12 km) con huecos
 │     por los que se ve el mar. Volar (o caer) bajo todo piso, con el mando entero → «¿Bajar a la isla?» (D156)
@@ -598,9 +602,24 @@ Detalle: [dragon.md](dragon.md); la fase 2, [dragon-drones.md](dragon-drones.md)
 | **En la 39A** | Sus dos pisos libres: **Sala de integración de cargas** (la Dragon de carga en su soporte, sala limpia, mesa de masas, hipergólicos) y **Almacén de recepción** (bolsas CTB, M-01, congeladores, carretilla, inventario), con sus retos «Carga» y «Almacén» | `data/recepcion-s6.test.ts`, inventario §18 |
 | **La torre de la Starship** | Desde D144 (T109) en el anillo de las estructuras (1 050 m, 290°), fuera de la isla, con sus columnas desde el mar (antes en `SITIO_LIBRE_T107`, 500 m del centro, sobre su nube colosal y sobre la ladera de la isla): dos columnas-árbol (`buildTowers`) con 4 pisos (control de captura, garaje del submarino de carga, sala de muestras del 6, taller de naves del 6); la cubierta a la altura de la 39A con la mesa, el Super Heavy y la Starship de carga, la torre de 146 m con sus brazos, la nave de vuelta en su soporte; retos «Captura», «Losetas», «Despegue» | inventario §18, captura `t107-torre-starship.jpg` |
 | **Mapa** | «Lanzacohetes · torre de la Starship (recepción del 6)» con su «Ir», y cada piso | inventario §18 |
-| **El enlace con el 6** | `viaDelPedido` dice de qué plataforma sale cada envío de `planShipment` y cómo vuelve; los envíos en camino del 6 no se guardan: hueco | `domain/recepcion.test.ts` |
+| **El enlace con el 6** | `viaDelPedido` dice de qué plataforma sale cada envío de `planShipment` y cómo vuelve; desde T121 los envíos en camino del 6 se guardan y se ven en las máquinas de la recepción (y desde T123 en las de la fábrica, con su taller) | `domain/recepcion.test.ts`, `saves/domain/envios-s6.test.ts` |
 
 Detalle, flujo en los dos sentidos y fuentes: [recepcion-s6.md](recepcion-s6.md).
+
+## §18b La fábrica del reino (D160, T123, 2026-12-14; corrige D140)
+
+> Berón: «no entiendo porque dices que no necesitamos la fábrica de compuestos… en mi mente eso significa que se hacen en
+> sanctuary3 para aprovechar las instalaciones de cohetes y hacer envíos y recibos directos».
+
+| Qué | Cómo | Prueba |
+| --- | --- | --- |
+| **Dónde** | Parte del lanzacohetes (D139): un nivel más en cada columna de la torre de la Starship, columnas desde el mar (D144); no en el 1 (habría que subir cada pieza 40 km) | inventario §18 y §18b |
+| **Sus cuatro pisos** | **Fundición y estructuras** (horno de vacío para el hierro-níquel del 6, laminadora, bobinas, anillo de 9 m de la Starship en su mesa giratoria, cúpula, soldadora por fricción), **Motores** (impresoras de metal, armario del polvo, fresadora de cinco ejes, tomógrafo, Rutherford y Raptor), **Compuestos de carbono** (congelador del preimpregnado, sala limpia, encintadora AFP, autoclave de 4 × 12 m, ultrasonidos, etapa del Electron) e **Integración y pruebas** (sala limpia ISO 8, naves en su carro, mesa de masas, agitador, cámara de vacío térmico, control de producción) | `data/recepcion-s6.test.ts` (realismo), `data/fabrica-reino.test.ts` |
+| **Retos** | «Fundir» (tetrataenita), «Soldar» (argón), «Imprimir» (titanio), «Autoclave» (epoxi), «Pruebas» (nitrógeno), con su botón naranja | inventario §18b, `retos-trazos.test.ts` |
+| **Los pedidos del 6** | Cada pedido pasa primero por la fábrica (`imports/domain/fabricacion.ts`: días por encargo, al reloj del viaje) y sus talleres (`domain/fabrica.ts` `rutaDelEncargo`); las máquinas de la fábrica y de la recepción dicen en qué taller va | `domain/fabrica.test.ts`, `imports/domain/fabricacion.test.ts` |
+| **Mapa** | Cada piso «Fábrica · …» con su «Ir» | `tasks/application/ligado.test.ts` |
+
+![La fábrica: fundición y estructuras](../screenshots/t123-fabrica-estructuras.jpg)
 
 ## §19 Nada flota; molinos, dragón y cielo de la isla (D142–D144, T109, 2026-12-14)
 

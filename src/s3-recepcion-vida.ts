@@ -7,6 +7,8 @@ import { desalojadoDe, desalojarS3 } from "@modules/aerial-sanctuary/application
 import type { Maestros } from "@modules/aerial-sanctuary/application/maestros";
 import { enviosEnPartidas, estadoEnvio } from "@modules/saves/domain/envios-s6";
 import { launcherById } from "@modules/imports/data/launchers";
+import { etapaEnFabrica } from "@modules/aerial-sanctuary/domain/fabrica";
+import { RETOS_FABRICA } from "@modules/aerial-sanctuary/data/fabrica-reino";
 import { TorreVida } from "./adapters/three/s3-recepcion";
 
 /**
@@ -32,7 +34,8 @@ export interface RecepcionVida {
   update(dt: number): void;
 }
 
-const RETOS = new Set(["recepcion-captura", "recepcion-integracion", "recepcion-almacen", "recepcion-lanzar"]);
+// T123 (D160): also the factory's machines: each order says which workshop it is in (domain/fabrica.ts).
+const RETOS = new Set(["recepcion-captura", "recepcion-integracion", "recepcion-almacen", "recepcion-lanzar", ...Object.keys(RETOS_FABRICA)]);
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 export function montarRecepcionVida(o: {
@@ -97,12 +100,13 @@ export function montarRecepcionVida(o: {
     enviosHtml(reto) {
       if (!RETOS.has(reto)) return "";
       const envios = enviosEnPartidas(o.slots());
-      if (!envios.length) return `<p class="cm-pedidos">Pedidos del 6: ninguno en camino (se piden en la estación del 6)</p>`;
+      if (!envios.length) return `<p class="cm-pedidos">Pedidos del 6: ninguno en la fábrica ni en camino (se piden en la estación del 6)</p>`;
       const li = envios.slice(0, 4).map((d) => {
         const lz = d.via?.lanzador ?? "falcon-9";
         const v = viaDelPedido(lz, (d.via?.portador ?? "dragon") as Portador);
         const nombre = launcherById(lz)?.name ?? lz;
-        return `<li><b>${esc(d.label)}</b>: ${esc(nombre)} desde ${v.plataforma === "torre" ? "la torre de la Starship" : "la 39A"} · ${esc(estadoEnvio(d))} · ${esc(v.vuelta)}</li>`;
+        const fab = etapaEnFabrica(d);
+        return `<li><b>${esc(d.label)}</b>: ${esc(nombre)} desde ${v.plataforma === "torre" ? "la torre de la Starship" : "la 39A"} · ${esc(fab ? fab.texto : estadoEnvio(d))} · ${esc(v.vuelta)}</li>`;
       });
       return `<div class="cm-pedidos"><b>Pedidos del 6</b> (${envios.length})<ul class="cm-envios">${li.join("")}</ul></div>`;
     },

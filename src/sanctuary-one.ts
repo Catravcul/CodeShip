@@ -167,7 +167,8 @@ interface Person {
   /** Where the figure stands (the figure's own root carries its pose's height). */
   readonly g: THREE.Group;
   readonly sign?: THREE.Object3D;
-  readonly plan: Record<Activity, Place>;
+  /** D148: their places of today (their training and work floors change every day: data/jornada.ts). */
+  plan: Record<Activity, Place>;
   act: Activity;
   at: Place;
   way?: Route;
@@ -260,6 +261,26 @@ maestroPlaces(L, MAESTROS_S1, pradoDe).forEach((plan, i) => {
   settle(p);
   people.push(p);
 });
+/**
+ * D148 (T112): the day the people's plans are for. Each day the shared jornada (modules/jornada) gives everyone another
+ * training and work floor, mixed with others; at midnight (or on loading a game) their plans are those of the new day.
+ */
+let planDay = 0;
+function refreshPlans(d: number, resettle = false): void {
+  planDay = d;
+  const st = staffPlaces(L, d);
+  const ms = maestroPlaces(L, MAESTROS_S1, pradoDe, d);
+  for (const p of people) {
+    if (p.cerdo) continue;
+    const plan = p.maestro ? ms[MAESTROS_S1.indexOf(p.maestro.m)] : st.get(p.name);
+    if (!plan) continue;
+    p.plan = plan;
+    if (resettle && !p.way) {
+      p.at = plan[p.act];
+      settle(p);
+    }
+  }
+}
 /** D81: each master's form: the animal one, giant, at its meadow (free time); the human one elsewhere, asleep and on the way. */
 function formaMaestro(p: Person, dt: number, i: number): void {
   const mm = p.maestro;
@@ -306,6 +327,7 @@ const LEAVE_SPREAD_S = 4;
 let workClock = 0;
 function movePeople(dt: number): void {
   workClock += dt;
+  if (planDay !== day) refreshPlans(day);
   const todos = activityAt(hour);
   people.forEach((p, i) => {
     // D93: a pig keeps its own day (domain/cerdo-miembro.ts), not the staff's.
@@ -1982,6 +2004,7 @@ if (session.resume) {
   const st = session.resume.state as TerrestreState;
   day = st.day;
   hour = st.hour;
+  refreshPlans(day, true);
   body = placeAt(near(st.at.x, st.at.z), st.at.x, st.at.y + 0.01, st.at.z) ?? body;
   if (typeof st.yaw === "number") yaw = st.yaw;
   domenica.restore(st.member);

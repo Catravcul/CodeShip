@@ -340,7 +340,7 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(HECHIZOS_ABEJA.length).toBeGreaterThanOrEqual(10);
     const humana = JORNADA_ABEJA.filter((t) => FORMA_ABEJA[t.que] === "humana").map((t) => t.que);
     expect(new Set(humana)).toEqual(new Set(["puesto", "clase"]));
-    expect(aulaDeAbeja(L, 1)).toBeDefined();
+    expect(aulaDeAbeja(L, 1, 16, 0)).toBeDefined();
     for (const m of MAESTROS) for (const l of m.lecciones) expect(l).not.toMatch(/^abe-/);
   });
 

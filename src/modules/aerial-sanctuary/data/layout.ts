@@ -16,6 +16,7 @@ import { CAMPUS_ROOMS } from "./campus";
 import { buildHollow, HOLLOW, type EntradaVuelo, type EscenaPisos, type HollowPlan, type RoomSize } from "./montana";
 import { MOLINOS_REINO, NUBE_PISO, NUBE_PISTA, NUBES_ESTRUCTURAS, RING_MOLINOS_M, centroEstructura, centroPista, sitioMolino, type NubeEstructuraId } from "./pisos-nube";
 import { ESCALA_MOLINO, MOLINO, POTENCIA_REINO_KW, buildMolinos } from "./molinos-arbol";
+import { HIDRAULICA, PELTON } from "./hidraulica-s3";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { cubierta, esquinaMasLejos } from "./pisos-esfera";
 import { BIOME_ISLAND, buildBiomeIsland, CORE_DEF, INNER_HALF } from "./bioma-island";
@@ -1226,6 +1227,24 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   const crewMark = b.mark();
   let lanzacohetes: LanzacohetesPlan | undefined;
   if (nubes) lanzacohetes = buildLanzacohetes(b, (m) => off.set("plataforma", aNube(m, "plataforma", "plataforma", centroEstructura("plataforma"), NUBES_ESTRUCTURAS.plataforma.cima, ["plataforma:pie"])), porAire, pads);
+  // T108 (D138): on the island (the 3's other zone), each molino's column with its jet's rotor (T90) and the waterfall's
+  // tower and powerhouse (T92), in the Mapa at last: «Ir» flies to the base of each on the sea (the island's world has
+  // their floors: src/s3-molinos.ts).
+  if (nubes) {
+    for (const m of buildMolinos("isla", k).mecanismos) {
+      const pt = b.point(`isla-molino:${m.id}`, m.tronco.x + m.tronco.half + 4, 0.05, m.tronco.z);
+      porAire(pt, `isla-molino:${m.id}`, `${m.building} (su base en el mar)`, m.building);
+      b.area({ id: `isla-molino:${m.id}`, island: "entrenamiento", label: `${m.building}: su columna y su hélice en la isla`, desc: `La columna del molino-árbol sube del mar hasta perderse en las nubes; bajo ellas, a ${Math.round(m.hub.y)} m de la escena (~10 km), su hélice del Dongfang de 26 MW (${MOLINO.rotor.value.rotorM} m) gira en la corriente en chorro. «Ir» vuela a su base negra en el mar`, reality: "ficcion", centre: { x: m.tronco.x, y: 4, z: m.tronco.z }, half: { x: m.tronco.half, y: 4, z: m.tronco.half }, point: pt });
+    }
+    const H = HIDRAULICA;
+    const vaso = b.point("hidraulica:vaso", H.x, H.vasoY + 0.05, H.z + H.vasoR - 3);
+    porAire(vaso, "hidraulica:vaso", "Torre de recogida (el borde del vaso)", "Torre de recogida");
+    b.area({ id: "hidraulica:vaso", island: "entrenamiento", label: "Torre de recogida: el vaso de la caída de agua", desc: `La caída de agua sale de la base de las nubes y cae en el vaso (Ø ${2 * H.vasoR} m) en lo alto de su torre, otro tronco de edificio-árbol de ${H.vasoY} m (los 1 883 m de Bieudron a 1:9); se anda por su borde`, reality: "ficcion", centre: { x: H.x, y: H.vasoY / 2, z: H.z }, half: { x: H.vasoR, y: H.vasoY / 2, z: H.vasoR }, point: vaso });
+    const cx = H.x + H.casa.dx;
+    const casa = b.point("hidraulica:casa", cx, H.casa.plataforma + 0.05, H.z + H.casa.ancho / 2 + 4);
+    porAire(casa, "hidraulica:casa", "Casa de máquinas (su plataforma)", "Torre de recogida");
+    b.area({ id: "hidraulica:casa", island: "entrenamiento", label: "Casa de máquinas: las dos turbinas Pelton", desc: `Al pie de la torre, en su plataforma sobre el mar, abierta al sur: las ${PELTON.unidades.value} Pelton de eje vertical (el salto de Bieudron, ${PELTON.saltoNetoM.value.toLocaleString("es-ES")} m netos), la tubería forzada que baja por la cara este y el canal de desagüe`, reality: "real", centre: { x: cx, y: H.casa.alto / 2, z: H.z + H.casa.dz }, half: { x: H.casa.largo / 2, y: H.casa.alto / 2, z: H.casa.ancho / 2 }, point: casa });
+  }
   // D139 (T106): each molino-árbol in the Mapa (its «Ir», to its first floor's landing): its rotor and its floors.
   if (nubes) for (const m of buildMolinos("reino", k).mecanismos) {
     const def = MOLINOS_REINO.find((q) => q.id === m.id)!;

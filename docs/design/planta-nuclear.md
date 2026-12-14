@@ -16,7 +16,7 @@ Pruebas: `domain/planta-nuclear.test.ts`, `data/planta-nuclear.test.ts`.
   pisos y del fondo, con **≥ 60 m de roca** entre la planta y todo lo demás, como el SFR de Forsmark (CS §4). El sitio
   exacto, **nuestro**.
 - En la nave: la compuerta de acero con su aro amarillo, su volante rojo, el trébol magenta y su rótulo «☢ Planta
-  nuclear»; en el **Mapa**, «Compuerta de la planta nuclear» y una entrada por sala (`planta-nuclear:<sala>`); su tarjeta
+  nuclear»; en el **Mapa**, «Compuerta de la planta nuclear» y una entrada por sala (`planta-nuclear:<sala>`; desde T108, cada una en su sitio tras la roca y con «Ir» que cruza la compuerta y anda hasta la sala); su tarjeta
   tiene «Cruzar la compuerta: la planta nuclear». Al volver se aparece junto a ella.
 
 ## Lo que hay (a escala)

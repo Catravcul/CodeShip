@@ -5,6 +5,7 @@ import { AUTOSUSTENTO_S2, BALANCE_S2, CONSOLA_PLANTA, ENTRADA_S2, FONDO_MARINO, 
 import { centroEsfera, sueloEsfera } from "./pisos-esfera";
 import { compuerta, dondeCompuerta } from "./compuertas";
 import { SALAS_PN, PLANTA_NUCLEAR } from "./planta-nuclear";
+import { sitiosFondo } from "./fondo-hadal";
 import type { EntradaVuelo, HollowBuilder } from "./montana";
 
 /**
@@ -179,9 +180,21 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
     b.machine({ id: "s2-compuerta-planta", kind: "compuerta", island: "entrenamiento", area: PUNTO_COMPUERTA_PLANTA, label: cp.nombre, what: `${cp.cruzar}: la esclusa se vacía y se abre en seco; dentro, el microrreactor eVinci de ${PLANTA_NUCLEAR.microrreactorMWe.value} MWe y el TRIGA de ${PLANTA_NUCLEAR.trigaMW.value} MW en su piscina`, x: q.x, y: q.y, z: q.z, reachM: ALCANCE_COMPUERTA_M }, gid);
     entradas.push({ id: PUNTO_COMPUERTA_PLANTA, area: PUNTO_COMPUERTA_PLANTA, tower: tower.id, building: tower.label, label: cp.nombre, kind: "tunel", x: q.x, y: q.y, z: q.z, out: { x: o.x / ol, z: o.z / ol }, point: gid });
     b.area({ id: PUNTO_COMPUERTA_PLANTA, island: "entrenamiento", label: `${cp.nombre}: la Central y la Planta Atómica`, desc: `${cp.cruzar}. La planta, real y a escala (Cold Sanctuary §25): dos filas de cavernas de 46 × 30 m excavadas en la roca, con ${PLANTA_NUCLEAR.rocaM.value} m de roca o más hasta los pisos y el fondo del mar`, reality: "ficcion", centre: { x: q.x, y: q.y, z: q.z }, half: { x: 6, y: 6, z: 6 }, point: gid, tower });
-    for (const s of SALAS_PN.filter((x) => x.id !== "esclusa"))
-      b.area({ id: `planta-nuclear:${s.id}`, island: "entrenamiento", label: `${s.nombre} (planta nuclear)`, desc: `${s.que} (tras la compuerta de la planta: otra escena)`, reality: s.reality, centre: { x: q.x, y: q.y, z: q.z }, half: { x: 2, y: 2, z: 2 }, point: gid, tower });
+    // T108 (D138): each room where it is behind the gate (its plan along the gate's way out, past 60 m of rock), so the
+    // Mapa draws the plant as it is; «Ir» flies to the gate and walks on to the room through it (aerial-sanctuary.ts).
+    const w = dondeCompuerta(E, cp, 0);
+    const lejos = PLANTA_NUCLEAR.rocaM.value + 12;
+    for (const s of SALAS_PN.filter((x) => x.id !== "esclusa")) {
+      const along = lejos + (s.x0 + s.x1) / 2;
+      const side = (s.z0 + s.z1) / 2;
+      b.area({ id: `planta-nuclear:${s.id}`, island: "entrenamiento", label: `${s.nombre} (planta nuclear)`, desc: `${s.que} (tras la compuerta de la planta: otra escena)`, reality: s.reality, centre: { x: w.x + w.dir.x * along - w.dir.z * side, y: w.y + s.alto / 2, z: w.z + w.dir.z * along + w.dir.x * side }, half: { x: (s.x1 - s.x0) / 2, y: s.alto / 2, z: (s.z1 - s.z0) / 2 }, point: gid, tower });
+    }
   }
+  // T108 (D138): the trench floor's places (data/fondo-hadal.ts sitiosFondo), over the shaft's top where the floor is:
+  // «Ir» flies to the upper gate and goes out through it (swimming or in the submarine) and on to the place.
+  const top = enElPozo(E, largoPozo(E));
+  for (const s of sitiosFondo())
+    b.area({ id: `fondo-hadal:${s.id}`, island: "entrenamiento", label: `${s.nombre} (fondo de la fosa)`, desc: `${s.que} (tras la compuerta de arriba: otra escena)`, reality: s.reality, centre: { x: top.x + s.x, y: top.y + 4, z: top.z + s.z }, half: { x: s.r, y: 4, z: s.r }, point: pid, tower });
   // What is in the rock round the sphere and in the lock-house on the sea floor: no walking there (CS §4), its area by the shaft.
   for (const s of AUTOSUSTENTO_S2.filter((q) => q.donde !== "planta" && q.id !== "s2-esclusa"))
     b.area({ id: `autosustento:${s.id}`, island: "entrenamiento", label: s.nombre, desc: `${s.que} (${s.donde === "roca" ? "en la roca, fuera de la esfera: no se entra" : "en la casa de la esclusa, en el fondo del mar"})`, reality: s.reality, centre: { x: m.x, y: m.y, z: m.z }, half: { x: 2, y: 2, z: 2 }, point: pid, tower });

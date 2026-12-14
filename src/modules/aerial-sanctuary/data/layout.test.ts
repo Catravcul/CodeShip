@@ -248,6 +248,8 @@ describe("Datos del santuario 3", () => {
       if (a.id.startsWith("autosustento:")) continue;
       // T97: the 2's nuclear plant behind its gate, each room with its own label (data/planta-nuclear.ts).
       if (a.id.startsWith("planta-nuclear:")) continue;
+      // T108: the trench floor's places behind the upper gate, each with its own label (data/fondo-hadal.ts sitiosFondo).
+      if (a.id.startsWith("fondo-hadal:")) continue;
       if (a.island === "entrenamiento") expect(a.reality, a.id).toBe(built.test(a.id) || s1.has(a.id) ? "ficcion" : "real");
       if (a.island === "lanzadera" || a.island === "parque" || a.island === "muelle") expect(a.reality, a.id).toBe("ficcion");
     }

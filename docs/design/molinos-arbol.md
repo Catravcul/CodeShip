@@ -143,7 +143,7 @@ sus paradas por aves). El campo solar y las baterías siguen en la nube del parq
 
 ## Lo que falta (nuestro, pendiente)
 
-- Los molinos del reino y el lanzacohetes ya están en el Mapa (D139); la torre de la caída, aún no.
+- Los molinos del reino y el lanzacohetes ya están en el Mapa (D139); desde T108 también las 7 columnas de la isla (`isla-molino:<id>`, «Ir» vuela a su base en el mar) y la torre de la caída (`hidraulica:vaso`) con su casa de máquinas (`hidraulica:casa`).
 - La pantalla del balance (Control de energía) no muestra todavía los MW de los molinos ni el agua guardada.
 - En el reino ya se ven las 7 hélices (D139). Volar entre pisos atraviesa a veces un tronco de agua; el agua de los
   troncos del reino no se nada todavía (bajar nadando es salir del reino).

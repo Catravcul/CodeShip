@@ -22,6 +22,8 @@ import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
 import { rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
 import { BORRON_FONDO } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
 import { PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
+import { ESCULTURA_BORRON } from "@modules/fauna/data/morfologia/esculturas";
+import { CuerpoEsculpido } from "./adapters/three/esculpido";
 import { LETRAS_NADO_FONDO, NadoFondo, TECHO_FONDO_M } from "@modules/aerial-sanctuary/application/nado-fondo";
 
 /**
@@ -153,7 +155,9 @@ class FondoHadal implements EscenaCompuerta {
     f.root.position.set(x, alturaFosa(x, z) + 0.05 * PEZ_BORRON.largo.valor * ESCALA_EMBLEMA, z);
     f.root.rotation.y = -Math.PI / 2;
     f.root.name = "emblema-pez-borron";
-    return f;
+    // B8: sculpted as it is in its water (data/morfologia/esculturas.ts): big head, tadpole body, loose pink-grey skin.
+    const cuerpo = new CuerpoEsculpido(f, ESCULTURA_BORRON);
+    return { f, root: f.root, cuerpo, animar: (t: number) => (f.animar("calma", t), cuerpo.update()) };
   })();
   readonly debug: { readonly fondo: FondoHadal; readonly vida: FaunaHadal; readonly guardian: IchthyotitanVista };
 
@@ -580,7 +584,7 @@ class FondoHadal implements EscenaCompuerta {
     // La fauna.
     this.vida.paso(dt, dt * DIA_POR_S, this.t);
     this.guardian.update(this.t);
-    this.borron.animar("calma", this.t);
+    this.borron.animar(this.t);
     this.pool.empezar(cam.position, 0);
     for (const q of this.vida.nadadores()) {
       const m = this.morf.get(q.especie)!;

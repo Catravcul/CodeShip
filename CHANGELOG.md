@@ -6,6 +6,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 ## 2026-12-14
 - A6 (2026-12-15): el Mapa con el aspecto de Tareas: pergamino, iconos grandes, «Ir» naranja, plano en azul.
 - A7 (2026-12-15): portadas con el dibujo a su tamaño de antes y el guardián dibujado en el margen grande que lo rodea.
+- B8 (2026-12-15): el Quetzalcoatlus, el Ichthyotitan, la paloma bravía y el pez borrón, esculpidos: cuerpos continuos sobre su esqueleto (pico sin dientes y cresta, ala de membrana con pteroide; aleta caudal semilunar y ojo con anillo; cuello iridiscente y barras negras; cabeza grande de renacuajo rosado), con sus texturas y su vuelo o nado.
 - B1–B4 (D163): la segunda parte del 2 y del 3: el Quetzalcoatlus ronda las columnas de la isla y el Ichthyotitan la fosa (se le ve por el plancton que enciende); la paloma bravía en la isla y el pez borrón en el fondo, en el Mapa y Personajes.
 - A7: la pantalla de carga a pantalla completa, con su guardián envolviendo el marco (anaconda, kraken, dragón).
 - F2 (6): los envíos pedidos dicen si siguen en la fábrica del 3 o ya van en camino.

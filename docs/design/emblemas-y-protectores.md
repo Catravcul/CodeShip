@@ -280,6 +280,28 @@ Con la escala de los emblemas (×776) y su vientre puro y probado (`data/emblema
   `fondo-hadal:borron`), en la oscuridad: se le ve con los focos o la «Luz».
 - **Falta** (pendientes.md §B): dibujar sus vientres con sus fases (el huevo, la salida) y su forma humana.
 
+## Esculpidos (B8)
+
+Berón, 2026-12-15: «¿los dinosaurios han sido hechos a detalle?». Los cuatro de la segunda parte ya no se ven como sus
+bloques: su esqueleto de la librería (`guardianes.ts`, el que mueven sus gestos y miden las pruebas de talla) va oculto
+y encima lleva su **escultura** (`fauna/domain/escultura.ts`, pura y probada; datos y fuentes en
+`fauna/data/morfologia/esculturas.ts`, prueba `esculturas.test.ts`; dibujo `adapters/three/esculpido.ts`), al nivel del
+kraken: **tubos** (lofts) por sus huesos con su sección a lo largo, **membranas** entre dos bordes, **láminas** (crestas y
+aletas con su contorno) y ojos; los tubos que cruzan huesos y las membranas se rehacen en cada fotograma con sus gestos
+(búferes reutilizados), lo demás cuelga de su hueso. Materiales con textura de lienzo (color y relieve) y contrasombreado
+en los vértices. Tallas, rondas y escalas, las mismas (la figura no cambia de escala).
+
+| Animal | Lo que tiene (real, con fuente en `esculturas.ts`) | Nuestro |
+| --- | --- | --- |
+| Quetzalcoatlus | Pico recto sin dientes, en punta, con su vaina de queratina y la mandíbula igual de larga; cráneo alto atrás con cresta baja; cuello largo y rígido (un hueso); tronco corto; ala de membrana del cuarto dedo, con el pteroide y su propatagio delante del brazo y tres deditos con garra; patas atrás en vuelo; pelusa de picnofibras y actinofibrillas en la membrana | Colores (pelo claro de cigüeña, membrana parda, cresta roja); la membrana llega a media tibia (no al tobillo) para que las patas atrás no la estiren en un triángulo; en vuelo la cabeza casi en línea con el cuello (`GIROS_VUELO_QUETZAL`) |
+| Ichthyotitan | Un solo cuerpo de pez del hocico largo a la cola; aleta caudal vertical y semilunar con la columna doblada hacia su lóbulo de abajo; aleta dorsal; cuatro aletas (las de delante, mayores); ojos grandes en su anillo esclerótico; sin dientes; lomo oscuro y vientre claro (Lindgren et al. 2018) | El ojo de 50 cm (escalado de Temnodontosaurus); en la fosa, su contorno brilla azul (el plancton, ya antes) con un brillo de silueta en el sombreado |
+| Paloma bravía | Gris azulado, cuello verde y morado iridiscente (película fina: Yin et al. 2006, el material de iridiscencia), dos barras negras y primarias oscuras en el ala plegada, banda negra al final de la cola, ojo naranja, pico oscuro con su cera blanca, patas rojas con cuatro dedos | Posada con el cuello alto y la cabeza horizontal (`GIROS_PALOMA_POSADA`, sobre su «calma») |
+| Pez borrón | Como es en su agua: cabeza grande y redonda (casi la mitad), cuerpo de renacuajo, cola fina; piel suelta rosada y gris; ojos grandes y oscuros; boca ancha; pectorales anchas | La forma de la boca; como antes, en la fosa solo se le ve de cerca con focos o la «Luz» |
+
+Triángulos: 3 800–5 500 cada uno (la prueba pide ≤ 8 000); no hizo falta LOD. Capturas:
+`docs/screenshots/b1-paloma-bravia-isla.jpg`, `b2-quetzalcoatlus-isla.jpg`, `b4-ichthyotitan-fondo.jpg` (en vivo, de cerca y
+de lejos) y `b3-pez-borron.jpg` (aparte, iluminado: en la fosa casi no se ve).
+
 ## El maestro que entra: el gusano de Pompeya
 
 El cangrejo herradura deja su sitio de maestro; para no bajar de 14 entra **el gusano de Pompeya** (*Alvinella

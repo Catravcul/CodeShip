@@ -61,8 +61,11 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
   del fondo, nuestro) con sus fases y su forma humana.
 - [x] **B4** · Ichthyotitan guardián del fondo, a la talla de los protectores, con prueba. Hecho:
   `data/ichthyotitan.test.ts`; se le ve por el plancton que enciende (nuestro). Falta nada.
-- [ ] **B8** · Esculpir a detalle (como el kraken y el dragón) el Quetzalcoatlus, el Ichthyotitan, la paloma y el pez
-  borrón: hoy son figuras de bloques (Berón 2026-12-15: «¿los dinosaurios han sido hechos a detalle?»).
+- [x] **B8** · Esculpir a detalle (como el kraken y el dragón) el Quetzalcoatlus, el Ichthyotitan, la paloma y el pez
+  borrón (Berón 2026-12-15: «¿los dinosaurios han sido hechos a detalle?»). Hecho: superficies continuas sobre su
+  esqueleto (`fauna/domain/escultura.ts`, `data/morfologia/esculturas.ts`, `adapters/three/esculpido.ts`). Falta: el
+  pez borrón solo se ve de cerca con focos o la «Luz» (la niebla de la fosa: mide 233 m); sin LOD (≤ 5 500 triángulos
+  cada uno, no hizo falta).
 - [ ] **B5** · Medusa (p. ej. la melena de león) como maestro del 2, si Berón la quiere (la propuso como guardián).
 - [ ] **B6** · Las dos partes del 1 y su segundo emblema y guardián; luego 4, 5 y 6.
 - [ ] **B7** · Las pruebas de Personajes, vientres y protectores, extendidas a dos por santuario. Hecho en parte (con

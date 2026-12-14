@@ -4,6 +4,9 @@ import { ESCALA_DRAGON } from "@modules/aerial-sanctuary/data/dragon";
 import { estadoDragon, type EstadoDragon, type RondaDragon } from "@modules/aerial-sanctuary/domain/dragon";
 import { FiguraMorfologica } from "./morfologia";
 import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
+import type { Escultura } from "@modules/fauna/domain/escultura";
+import { CuerpoEsculpido } from "./esculpido";
+import { conGiros } from "@modules/fauna/data/morfologia/esculturas";
 
 /** B2 (D163): another flier on the same round and the same wings (the island's Quetzalcoatlus): its body, scale and name. */
 export interface OpcionesVolador {
@@ -12,6 +15,10 @@ export interface OpcionesVolador {
   readonly nombre: string;
   /** Its beak held this open (rad; the dragon's mouth, open: D158). */
   readonly boca?: number;
+  /** B8: its sculpted body (continuous surfaces over its bones) instead of its blocks. */
+  readonly escultura?: Escultura;
+  /** B8: turns added to its flight pose (rad, from rest; the Quetzalcoatlus holds its head in line with its neck). */
+  readonly giros?: Readonly<Record<string, readonly [number, number, number]>>;
 }
 
 /**
@@ -26,6 +33,8 @@ export class DragonVista {
   /** From the figure's origin to the wings' roots (the state's point), in the figure's frame, m. */
   private readonly raiz: THREE.Vector3;
   estado: EstadoDragon;
+  /** B8: its sculpted body, if it has one. */
+  readonly esculpido: CuerpoEsculpido | undefined;
   /** Its cloud body (the flash now, for the live checks). */
   get nube() {
     return this.fig.nube;
@@ -50,6 +59,7 @@ export class DragonVista {
     const h = o.morf.esqueleto.find((q) => q.id === "ala-brazo-der")!;
     this.raiz = new THREE.Vector3(0, (c0.en[1] + h.en[1]) * s, (c0.en[2] + h.en[2]) * s);
     this.fig.root.position.copy(this.raiz).multiplyScalar(-1);
+    this.esculpido = o.escultura ? new CuerpoEsculpido(this.fig, o.escultura) : undefined;
     this.estado = estadoDragon(ronda, 0);
   }
 
@@ -58,7 +68,9 @@ export class DragonVista {
     const e = estadoDragon(this.ronda, clock);
     this.estado = e;
     const p = poseVueloDragon(this.o.morf, e.alas, clock, e.aleteando, e.fase === "descanso");
-    this.fig.aplicar(this.o.boca === undefined ? p : { ...p, giro: { ...p.giro, mandibula: [this.o.boca, 0, 0] } }, clock);
+    const conBoca = this.o.boca === undefined ? p : { ...p, giro: { ...p.giro, mandibula: [this.o.boca, 0, 0] as [number, number, number] } };
+    this.fig.aplicar(this.o.giros ? conGiros(conBoca, this.o.giros) : conBoca, clock);
+    this.esculpido?.update();
     this.root.position.set(e.en.x, e.en.y, e.en.z);
     // Facing its way; its right (outward) side up in the turn round the middle.
     this.root.rotation.set(0, Math.atan2(e.rumbo.x, e.rumbo.z), e.alabeo);

@@ -77,7 +77,8 @@ El dragón del 3 está hecho de nube: `domain/cuerpo-nube.ts` rellena cada bloqu
 morfología con bocanadas (con su coliflor, como un cúmulo congesto) y `domain/rayos.ts` da sus destellos (descarga
 intranube de 0,2 s con 3–4 golpes, a intervalos al azar deterministas) y la forma quebrada de cada rayo; lo real, en
 `data/rayos.ts` (NOAA NSSL). Se dibuja como el cielo (una malla instanciada, Lambert, opaca, con su brillo propio) en
-`adapters/three/cuerpo-nube.ts`. Detalle: [dragon.md §Su aspecto](dragon.md#su-aspecto-de-nubes-y-eléctrico-d149-t114).
+`adapters/three/cuerpo-nube.ts`. Su boca llena de rayos (D159, T122: la luz de dentro que late con los destellos y los
+arcos entre colmillos): `domain/boca.ts`. Detalle: [dragon.md §Su aspecto](dragon.md#su-aspecto-de-nubes-y-eléctrico-d149-t114).
 
 ## Pruebas
 

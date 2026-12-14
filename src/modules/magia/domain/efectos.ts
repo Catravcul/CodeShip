@@ -54,8 +54,16 @@ export type EfectoMundo =
    * reales que contrarresta).
    */
   | { readonly tipo: "abismo" }
-  /** T105 (D137): de estado, una luz alrededor de ella que alumbra hasta `radioM` (la oscuridad del fondo). */
-  | { readonly tipo: "luz"; readonly radioM: number };
+  /**
+   * T105 (D137): de estado, luz que alumbra hasta `radioM` (la oscuridad del fondo). D10 (Berón 2026-12-15): sale de sus
+   * ojos, dos conos hacia donde mira; `intensidad`, × la de los focos del submarino (1 = la misma; ajustes.ts).
+   */
+  | { readonly tipo: "luz"; readonly radioM: number; readonly intensidad?: number }
+  /**
+   * D10: de estado, ve por eco (ecolocalización, domain/eco.ts): pulsos que, al volver, encienden el fondo y los animales
+   * a menos de `alcanceM` como puntos que se apagan; `intensidad`, × su brillo y lo que tardan en apagarse.
+   */
+  | { readonly tipo: "eco"; readonly alcanceM: number; readonly intensidad?: number };
 
 /**
  * Lo que hace un hechizo en el duelo amistoso (duelo-amistoso/domain/duelo.ts `hechizo`): se lanza en cualquier

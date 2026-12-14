@@ -132,18 +132,18 @@ describe("el grimorio magnate: todos los hechizos que existen (D35)", () => {
     expect(CAMBIO_DE_FORMA.duracionS).toBe(1.5);
   });
 
-  it("T54 (D49): Volar, Talla, Cambio de forma (y desde T105 Abismo y Luz) son los hechizos de estado (sin límite de tiempo); los demás, de un momento", () => {
-    expect(HECHIZOS.filter((h) => h.estado).map((h) => h.id)).toEqual(["talla", "volar", "cambio-de-forma", "luz"]);
+  it("T54 (D49): Volar, Talla, Cambio de forma (y desde T105 la Luz; D10, la Ecovisión) son los hechizos de estado (sin límite de tiempo); los demás, de un momento", () => {
+    expect(HECHIZOS.filter((h) => h.estado).map((h) => h.id)).toEqual(["talla", "volar", "cambio-de-forma", "luz", "ecovision"]);
     // T117 (D155): Abismo, pasivo (aprendido, siempre activo).
     expect(HECHIZOS.filter((h) => h.pasivo).map((h) => h.id)).toEqual(["abismo"]);
   });
 
-  it("el grimorio magnate los tiene todos (13 hoy, de los 30 de antes; T82: más «Nutrir»; T105: «Abismo» y «Luz»), enteros: con todas sus opciones", async () => {
+  it("el grimorio magnate los tiene todos (14 hoy, de los 30 de antes; T82: más «Nutrir»; T105: «Abismo» y «Luz»; D10: «Ecovisión»), enteros: con todas sus opciones", async () => {
     const { Grimorio } = await import("../domain/grimorio");
     const g = new Grimorio(HECHIZOS);
     g.magnate = true;
     expect(g.conocidos).toEqual([...HECHIZOS]);
-    expect(HECHIZOS.length).toBe(13);
+    expect(HECHIZOS.length).toBe(14);
     for (const h of HECHIZOS) expect(g.opcionesConocidas(h.id), h.id).toEqual(h.opciones ?? []);
   });
 });
@@ -159,7 +159,7 @@ describe("T56 (D53): el mínimo de hechizos: los que compartían base, fundidos 
     expect(ELEMENTAL.opciones).toHaveLength(4);
     expect(Object.keys(FUNDIDOS)).toHaveLength(24);
     // T82: «Nutrir» es nuevo (no era uno de los 30).
-    expect(HECHIZOS.length - 3 + Object.keys(FUNDIDOS).length - 4).toBe(30); // sin Nutrir (T82), Abismo ni Luz (T105)
+    expect(HECHIZOS.length - 4 + Object.keys(FUNDIDOS).length - 4).toBe(30); // sin Nutrir (T82), Abismo ni Luz (T105) ni la Ecovisión (D10)
     expect(FUNDIDOS["eco-de-orca"]).toBe("rastrear:eco");
     expect(FUNDIDOS["bigotes-de-morsa"]).toBe("rastrear:bigotes");
     expect(FUNDIDOS.fuego).toBe("elemental:fuego");
@@ -184,7 +184,7 @@ describe("T56 (D53): el mínimo de hechizos: los que compartían base, fundidos 
     const viejos = ["talla", "volar", "forma-humana", ...Object.keys(FUNDIDOS), "aire-de-las-cumbres", "rumbo-de-la-danza", "seis-manos"];
     expect(viejos).toHaveLength(30);
     const g = Grimorio.restore({ conocidos: viejos }, HECHIZOS);
-    expect(g.conocidos).toEqual(HECHIZOS.filter((h) => !["nutrir", "abismo", "luz"].includes(h.id)));
+    expect(g.conocidos).toEqual(HECHIZOS.filter((h) => !["nutrir", "abismo", "luz", "ecovision"].includes(h.id)));
     // Las de antes; las nuevas de los maestros del 1 (D81) no estaban.
     for (const h of HECHIZOS) expect(g.opcionesConocidas(h.id), h.id).toEqual((h.opciones ?? []).filter((o) => o.antes));
   });
@@ -208,9 +208,30 @@ describe("T105 (D137): Abismo y Luz, para salir nadando al fondo", () => {
       expect(h.realidad).toBe("ficcion");
     }
     expect(ABISMO.mundo).toEqual({ tipo: "abismo" });
-    expect(LUZ.mundo).toEqual({ tipo: "luz", radioM: 30 });
+    // D10 (2026-12-15): de sus ojos, con los focos del submarino (×1, 60 m).
+    expect(LUZ.mundo).toEqual({ tipo: "luz", radioM: 60, intensidad: 1 });
     const ids = new Set(HECHIZOS.map((h) => h.id));
     for (const p of peligrosDelAgua({ profM: 7434, aguaC: -0.05 })) expect(ids.has(p.hechizo), p.id).toBe(true);
     expect(ABISMO.efecto).toMatch(/744 bar/);
+  });
+});
+
+describe("D10 (Berón 2026-12-15 00:19): la Luz de los ojos y la Ecovisión", () => {
+  it("la Ecovisión es del grimorio del santuario 2: de estado, ficción, con la ecolocalización real como inspiración", async () => {
+    const { ECOVISION } = await import("./hechizos");
+    expect(HECHIZOS).toContain(ECOVISION);
+    expect(ECOVISION.santuario).toBe(2);
+    expect(ECOVISION.estado).toBe(true);
+    expect(ECOVISION.realidad).toBe("ficcion");
+    expect(ECOVISION.mundo).toEqual({ tipo: "eco", alcanceM: 150, intensidad: 1 });
+    expect(ECOVISION.inspiracion).toMatch(/cachalote/);
+    expect(ECOVISION.inspiracion).toMatch(/delfín/);
+    expect(ECOVISION.efecto).toMatch(/fondo y los animales/);
+  });
+
+  it("la Luz sale de sus ojos", async () => {
+    const { LUZ } = await import("./hechizos");
+    expect(LUZ.efecto).toMatch(/ojos/);
+    expect(LUZ.efecto).toMatch(/submarino/);
   });
 });

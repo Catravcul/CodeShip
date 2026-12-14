@@ -159,6 +159,19 @@ const ELEMENTAL_RANGOS: readonly Rango[] = [
   { id: "intensidad", nombre: "Intensidad", min: 0.5, max: 2, defecto: 1, unidad: "x" },
   { id: "alcance", nombre: "Alcance", min: 10, max: 90, defecto: 40, unidad: "m" },
 ];
+/**
+ * D10 (Berón 2026-12-15): la Luz sale de sus ojos con los focos del submarino por defecto (×1 = sus 200 cd y sus 60 m,
+ * adapters/three/limiting-factor.ts `FOCO`); de un cuarto a más del doble, y de 10 a 120 m (nuestro).
+ */
+const LUZ_RANGOS: readonly Rango[] = [
+  { id: "intensidad", nombre: "Intensidad", min: 0.25, max: 2.5, defecto: 1, unidad: "x" },
+  { id: "alcance", nombre: "Alcance", min: 10, max: 120, defecto: 60, unidad: "m" },
+];
+/** D10: la Ecovisión, de 20 m a 400 m (el delfín, ~113 m; el cachalote, cientos: domain/eco.ts), 150 por defecto (nuestro). */
+const ECO_RANGOS: readonly Rango[] = [
+  { id: "alcance", nombre: "Alcance", min: 20, max: 400, defecto: 150, unidad: "m", log: true },
+  { id: "intensidad", nombre: "Intensidad", min: 0.5, max: 2, defecto: 1, unidad: "x" },
+];
 const NECESIDADES: readonly { id: Cuida; nombre: string; nota: string }[] = [
   { id: "calma", nombre: "Calma", nota: "estrés" },
   { id: "compania", nombre: "Compañía", nota: "soledad" },
@@ -217,6 +230,8 @@ export function ajustesDe(h: Hechizo, conocidas: readonly OpcionHechizo[], espec
     const orden = conocidas.flatMap((o) => (o.mundo?.tipo === "elemental" ? [o.mundo.elemento] : []));
     return { opciones: [...new Set(orden)].filter((e) => ELEMENTOS.includes(e)).map((e) => ({ id: e, nombre: ELEMENTALES[e].nombre })), multiple: true, rangos: ELEMENTAL_RANGOS, ejecutar: "Lanzar" };
   }
+  if (m.tipo === "luz") return { opciones: [], multiple: true, rangos: LUZ_RANGOS, ejecutar: "Encender" };
+  if (m.tipo === "eco") return { opciones: [], multiple: true, rangos: ECO_RANGOS, ejecutar: "Escuchar" };
   if (m.tipo === "talla") {
     return {
       opciones: [
@@ -234,7 +249,7 @@ export function ajustesDe(h: Hechizo, conocidas: readonly OpcionHechizo[], espec
 /**
  * El efecto en el mundo de lo que eligió (escala con sus ranges): Rastrear, el radio y a quién; Impulso, la velocidad
  * andando y nadando (cada una hasta su máximo); Cuidar y Nutrir, cuánto llena; Elemental, su tamaño y su alcance; Talla,
- * el alto exacto. Sin ajustes, el suyo.
+ * el alto exacto; D10: la Luz y la Ecovisión, su intensidad y su alcance. Sin ajustes, el suyo.
  */
 export function efectoDe(h: Hechizo, a: Ajustes, e: Eleccion): EfectoMundo {
   const m = h.mundo;
@@ -261,6 +276,8 @@ export function efectoDe(h: Hechizo, a: Ajustes, e: Eleccion): EfectoMundo {
     return { tipo: "elemental", elemento: elementos[0] ?? m.elemento, elementos, intensidad: v("intensidad"), alcanceM: v("alcance") };
   }
   if (m.tipo === "talla") return { tipo: "talla", altoM: v("alto") };
+  if (m.tipo === "luz") return { tipo: "luz", radioM: v("alcance"), intensidad: v("intensidad") };
+  if (m.tipo === "eco") return { tipo: "eco", alcanceM: v("alcance"), intensidad: v("intensidad") };
   return m;
 }
 

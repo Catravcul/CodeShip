@@ -5,6 +5,7 @@ import type { Procedure } from "@modules/sanctuary-one/data/retos";
 import type { Marchas, MedioMarcha } from "@modules/aerial-sanctuary/domain/gears";
 import { mandoDeEscena } from "@modules/aerial-sanctuary/application/nado-fondo";
 import type { PadSetup } from "./ui/game-pad";
+import type { EfectoMundo } from "@modules/magia/domain/efectos";
 import { gearMoves } from "./ui/gear-pad";
 
 /**
@@ -48,8 +49,8 @@ export interface CompuertaEscenaHost {
   readonly aNado?: boolean;
   /** T108 (D138): the place she was going to from the ship's Mapa (a room of the plant, a place of the trench floor). */
   readonly destino?: string;
-  /** T105: her state spells on now (id and name), for the scene's corner. */
-  hechizosActivos?(): readonly { readonly id: string; readonly nombre: string }[];
+  /** T105: her state spells on now (id and name), for the scene's corner; D10: and their effect with their ranges now. */
+  hechizosActivos?(): readonly { readonly id: string; readonly nombre: string; readonly efecto?: EfectoMundo }[];
   /**
    * T119 (D157) + T117 (D154): the pad, one for every scene behind a gate: what they all have (zoom, Ajustes, Vista, the
    * gears L/R), what the ship shares (the spells, Misiones on «+», the Mapa on «−») and the scene's own (`propio`: its

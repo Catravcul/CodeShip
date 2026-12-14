@@ -17,7 +17,7 @@ import {
 import { revelados, type Ser } from "./efectos";
 import { escalarElemental, ELEMENTALES } from "./elementales";
 import { altoDeTalla, factorDeTalla } from "./talla";
-import { ELEMENTAL, IMPULSO, NUTRIR, RASTREAR, CUIDAR, TALLA } from "../data/hechizos";
+import { ECOVISION, ELEMENTAL, IMPULSO, LUZ, NUTRIR, RASTREAR, CUIDAR, TALLA } from "../data/hechizos";
 
 const ops = (h: typeof RASTREAR, ...ids: string[]) => h.opciones!.filter((o) => ids.includes(o.id));
 
@@ -178,5 +178,38 @@ describe("D107: los hechizos con opciones y ranges (Berón 2026-12-11 18:19)", (
     const e2 = eleccionInicial(b, e);
     expect(e2.marcadas).toEqual([]);
     expect(e2.valores.alcance).toBe(e.valores.alcance);
+  });
+});
+
+describe("D10 (Berón 2026-12-15): la Luz de los ojos y la Ecovisión, con ranges de intensidad y alcance", () => {
+  it("Luz: sin opciones, Intensidad (×1 = los focos del submarino) y Alcance (60 m, el de sus focos); se enciende", () => {
+    const a = ajustesDe(LUZ, [])!;
+    expect(a.opciones).toEqual([]);
+    expect(a.rangos.map((r) => r.id)).toEqual(["intensidad", "alcance"]);
+    const [i, al] = a.rangos;
+    expect(i).toMatchObject({ defecto: 1, unidad: "x" });
+    expect(i!.min).toBeLessThan(1);
+    expect(i!.max).toBeGreaterThanOrEqual(2);
+    expect(al).toMatchObject({ defecto: 60, unidad: "m" });
+    expect(al!.max).toBeGreaterThan(60);
+    expect(a.ejecutar).toBe("Encender");
+    expect(efectoDe(LUZ, a, eleccionInicial(a))).toEqual({ tipo: "luz", radioM: 60, intensidad: 1 });
+    const e = fijarPosicion(a, fijarPosicion(a, eleccionInicial(a), "intensidad", 1), "alcance", 0);
+    expect(efectoDe(LUZ, a, e)).toEqual({ tipo: "luz", radioM: al!.min, intensidad: i!.max });
+  });
+
+  it("Ecovisión: sin opciones, Alcance (de un delfín a un cachalote) e Intensidad; escala de verdad", () => {
+    const a = ajustesDe(ECOVISION, [])!;
+    expect(a.opciones).toEqual([]);
+    expect(a.rangos.map((r) => r.id)).toEqual(["alcance", "intensidad"]);
+    const al = a.rangos[0]!;
+    expect(al.min).toBeLessThanOrEqual(30);
+    expect(al.max).toBeGreaterThanOrEqual(300);
+    expect(al.log).toBe(true);
+    expect(a.ejecutar).toBe("Escuchar");
+    const e0 = efectoDe(ECOVISION, a, eleccionInicial(a));
+    expect(e0).toEqual({ tipo: "eco", alcanceM: al.defecto, intensidad: 1 });
+    const e1 = efectoDe(ECOVISION, a, fijarPosicion(a, eleccionInicial(a), "alcance", 1));
+    expect(e1.tipo === "eco" && e1.alcanceM).toBe(al.max);
   });
 });

@@ -15,7 +15,10 @@ import { LIMULO, adultoLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { personFigure } from "./adapters/three/interior/figure";
 import { LuzHechizo } from "./adapters/three/luz-hechizo";
-import { LUZ } from "@modules/magia/data/hechizos";
+import { EcoVision } from "./adapters/three/eco-vision";
+import type { EfectoMundo } from "@modules/magia/domain/efectos";
+import { ECOVISION, LUZ } from "@modules/magia/data/hechizos";
+import { ECO } from "@modules/magia/domain/eco";
 import { peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { RootMenu } from "./ui/root-menu";
 import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
@@ -33,7 +36,7 @@ import { LETRAS_NADO_FONDO, NadoFondo, TECHO_FONDO_M } from "@modules/aerial-san
  * ecosistema compartido (application/fauna-hadal.ts). Junto a la compuerta, el botón naranja la lleva de vuelta a la nave.
  *
  * T105 (D137): o sale **a nado** (`host.aNado`), con «Abismo» (respira el agua, aguanta los ~744 bar y los −0,05 °C) y
- * «Luz» (una bola de luz sobre su hombro que alumbra ~30 m): el mismo mando (el joystick la lleva hacia donde mira, A sube,
+ * «Luz» (D10: dos conos desde sus ojos, como los focos del submarino; y «Ecovisión», ver por eco): el mismo mando (el joystick la lleva hacia donde mira, A sube,
  * X baja) y el submarino amarrado junto a la compuerta; en la esquina, sus hechizos y lo que contrarrestan.
  */
 const ATRAS = 14;
@@ -119,6 +122,8 @@ class FondoHadal implements EscenaCompuerta {
   /** T117: a nado, la física de nado de la nave (application/nado-fondo.ts). */
   private nado?: NadoFondo;
   private readonly luz: LuzHechizo;
+  /** D10: lo que se ve con «Ecovisión»: el fondo y los animales, encendidos por sus ecos. */
+  private readonly eco: EcoVision;
   private readonly hechizosEl = document.createElement("div");
   private fase = 0;
   private hechizosKey = "";
@@ -181,7 +186,8 @@ class FondoHadal implements EscenaCompuerta {
     this.sub.group.position.set(FOSA.compuerta.x, 6, FOSA.compuerta.z + 14);
     this.prev.copy(this.sub.group.position);
     s.add(this.sub.group);
-    this.luz = new LuzHechizo(s, LUZ.mundo?.tipo === "luz" ? LUZ.mundo.radioM : 30, 10);
+    this.luz = new LuzHechizo(s);
+    this.eco = new EcoVision(s, host.renderer.getPixelRatio());
     if (host.aNado) {
       // T105: el submarino, amarrado junto a la compuerta (posado en el sedimento); ella sale nadando de la esclusa.
       this.sub.group.position.set(FOSA.compuerta.x + FOSA.compuerta.r + 6, alturaFosa(FOSA.compuerta.x + FOSA.compuerta.r + 6, FOSA.compuerta.z) + 1.2, FOSA.compuerta.z);
@@ -236,7 +242,7 @@ class FondoHadal implements EscenaCompuerta {
       ],
     });
     host.walker.camera = host.camera;
-    this.say(host.aNado ? `${c.cruzar}, a nado: «Abismo» (pasivo) te deja respirar el agua y aguantar la presión y el frío; tu «Luz» alumbra alrededor. Nadas como en la nave: A sube, X baja, L y R las marchas; el Mapa, en «−».` : `${c.cruzar}: oscuridad total. Te ven tus focos. A sube, X baja; el Mapa, en «−».`, 7);
+    this.say(host.aNado ? `${c.cruzar}, a nado: «Abismo» (pasivo) te deja respirar el agua y aguantar la presión y el frío; tu «Luz» sale de tus ojos y «Ecovisión» ve por eco (en los hechizos, con sus ranges). Nadas como en la nave: A sube, X baja, L y R las marchas; el Mapa, en «−».` : `${c.cruzar}: oscuridad total. Te ven tus focos. A sube, X baja; el Mapa, en «−».`, 7);
     // T108 (D138): from the ship's Mapa, on to the place she chose.
     this.hacia = sitiosFondo().find((q) => q.id === host.destino && q.id !== "compuerta");
     if (this.hacia && !this.teletransporte()) this.say(`Hacia: ${this.hacia.nombre}. Toca el joystick para nadar por tu cuenta.`, 5);
@@ -444,10 +450,11 @@ class FondoHadal implements EscenaCompuerta {
     return { titulo: "el fondo de la fosa de las Sandwich del Sur", html: `<p>Factorian Deep, ${fmt(FOSA.profundidad.value)} m, ~${fmt(FOSA.presionBar)} bar, ${FOSA.aguaC.toLocaleString("es-ES")} °C; real.<br>
 <small>${FOSA.profundidad.source}</small>
 <p><b>La luz.</b> Sin sol: por debajo de ~${fmt(L.sinSol.value)} m no llega. Los focos del Limiting Factor (diez LED de 20 000 lm) hacen conos que el agua dispersa y apaga. El plancton se enciende al rozarlo; las chimeneas brillan rojo, débil; la lava del volcán, al rojo vivo al salir. Sin infrarrojo: el agua lo absorbe.</p>
+<p><b>Ver a nado.</b> «Luz» sale de tus ojos: dos conos hacia donde miras, como los focos del submarino (×1, 60 m; ficción); sus ranges, la intensidad y el alcance. «Ecovisión» ve por eco, como el cachalote (su clic, ~${fmt(ECO.cachalote.value)} dB, el sonido más fuerte de un animal) y el delfín (ve una esfera de 7,6 cm a ~${fmt(ECO.delfin.value)} m): el sonido va a ~${fmt(ECO.sonidoAgua.value)} m/s en el agua y vuelve antes de lo cercano; cada pulso enciende el fondo (sus curvas de nivel, cada 10 m) y los animales (ámbar) al volver su eco (real la ecolocalización; ficción el hechizo; nuestro lo que se ve y su lentitud). El calor no sirve: el agua absorbe el infrarrojo en centímetros.</p>
 <p><b>La cadena.</b> Todo viene de arriba: la nieve marina y la carroña.</p><ul>${fauna}</ul>
 <p><b>El emblema del santuario 2.</b> Contra la pared del antearco, medio enterrado, el cangrejo herradura adulto (${LIMULO.latin}): se gestó en el agujero negro de la nave, creció muda a muda en su criadero del fondo de la nave y salió por esta compuerta ya crecido, como los adultos de verdad dejan sus aguas de cría por mar abierto; aquí mide ${fmt(adultoLimulo())} m (60 cm de verdad, ×${ESCALA_EMBLEMA} como todos los emblemas). Dentro de la nave vive en su forma humana. Su sangre es azul; cada año se sangran ~${fmt(LIMULO.sangradosAlAno)} para el LAL y muere entre el ${Math.round(LIMULO.muerenMin * 100)} y el ${Math.round(LIMULO.muerenMax * 100)} % (ASMFC).</p>
 <p>Xenofióforos sobre el sedimento: protistas gigantes, no animales. El pez más hondo visto: ${fmt(RECORD_PEZ.value)} m (otra fosa).</p>
-<p><small>${L.chimeneas.source}<br>${L.lava.source}<br>${L.bioluminiscencia.source}<br>${L.infrarrojo.source}<br>${FOSA.source}</small></p>` };
+<p><small>${L.chimeneas.source}<br>${L.lava.source}<br>${L.bioluminiscencia.source}<br>${L.infrarrojo.source}<br>${ECO.cachalote.source}<br>${ECO.delfin.source}<br>${ECO.sonidoAgua.source}<br>${FOSA.source}</small></p>` };
   }
 
 
@@ -517,7 +524,14 @@ class FondoHadal implements EscenaCompuerta {
       this.yo.root.visible = !this.primera;
     }
     const activos = this.host.hechizosActivos?.() ?? [];
-    this.luz.update(nado && activos.some((h) => h.id === LUZ.id), sub.position, 1.6, this.yaw + Math.PI, this.t);
+    // D10 (Berón 2026-12-15): la Luz sale de sus ojos (donde está la cámara en primera persona), dos conos hacia donde
+    // mira, con la intensidad y el alcance de sus ranges (los focos del submarino por defecto).
+    const luz = activos.find((h) => h.id === LUZ.id)?.efecto;
+    const ojos = { x: sub.position.x + fx * 0.4, y: sub.position.y + 0.3, z: sub.position.z + fz * 0.4 };
+    this.luz.update(nado && luz?.tipo === "luz", ojos, this.yaw, this.pitch, luz?.tipo === "luz" ? { intensidad: luz.intensidad ?? 1, alcanceM: luz.radioM, verOjos: !this.primera } : {});
+    // D10: la Ecovisión, desde ella (o el submarino): el terreno de la fosa y sus animales.
+    const eco = activos.find((h) => h.id === ECOVISION.id)?.efecto;
+    this.eco.update(dt, eco?.tipo === "eco", nado ? ojos : sub.position, eco?.tipo === "eco" ? eco : { alcanceM: 150 }, { suelo: alturaFosa, seres: () => this.ecoSeres() });
     this.pintarHechizos(activos);
     // La cámara, detrás y encima (T117: o en sus ojos, con la Vista en primera persona).
     const cam = this.host.camera;
@@ -606,14 +620,24 @@ class FondoHadal implements EscenaCompuerta {
     }
   }
 
+  /** D10: los animales del fondo para la Ecovisión: dónde están, su largo y hacia dónde apuntan. */
+  private ecoSeres(): { x: number; y: number; z: number; largo: number; yaw: number }[] {
+    return this.vida.nadadores().map((q) => {
+      const m = this.morf.get(q.especie)!;
+      return { x: q.x, y: q.y + alturaFosa(q.x, q.z), z: q.z, largo: m.largo.valor * escalaHadal(q.especie) * q.talla, yaw: q.yaw };
+    });
+  }
+
   /** T105: a nado, sus hechizos activos en la esquina, cada uno con lo que contrarresta (domain/abismo.ts). */
-  private pintarHechizos(activos: readonly { readonly id: string; readonly nombre: string }[]): void {
-    const key = this.host.aNado ? activos.map((h) => h.id).join() : "";
+  private pintarHechizos(activos: readonly { readonly id: string; readonly nombre: string; readonly efecto?: EfectoMundo }[]): void {
+    const efTxt = (e?: EfectoMundo) => (e?.tipo === "luz" ? `×${(e.intensidad ?? 1).toLocaleString("es-ES")} · ${Math.round(e.radioM)} m` : e?.tipo === "eco" ? `${Math.round(e.alcanceM)} m` : "");
+    const key = this.host.aNado ? activos.map((h) => `${h.id}${efTxt(h.efecto)}`).join() : "";
     if (key === this.hechizosKey) return;
     this.hechizosKey = key;
     if (!this.host.aNado) return void (this.hechizosEl.innerHTML = "");
     const peligros = peligrosDelAgua({ profM: FOSA.profundidad.value, aguaC: FOSA.aguaC });
-    const corto: Record<string, string> = { agua: "respiras", presion: `${fmt(FOSA.presionBar)} bar`, frio: `${FOSA.aguaC.toLocaleString("es-ES")} °C`, oscuridad: "alumbra 30 m" };
+    const luz = activos.find((h) => h.id === LUZ.id);
+    const corto: Record<string, string> = { agua: "respiras", presion: `${fmt(FOSA.presionBar)} bar`, frio: `${FOSA.aguaC.toLocaleString("es-ES")} °C`, oscuridad: luz ? `de tus ojos ${efTxt(luz.efecto)}` : "de tus ojos" };
     const chip = (on: boolean, nombre: string, que: string) => `<span style="background:${on ? "rgba(20,60,40,.75)" : "rgba(70,20,20,.75)"};border:1px solid ${on ? "#4fc27a" : "#d05050"};border-radius:8px;padding:2px 7px;width:max-content">${on ? "✓" : "✗"} <b>${nombre}</b> · ${que}</span>`;
     this.hechizosEl.innerHTML = (["abismo", "luz"] as const)
       .map((id) => {
@@ -622,12 +646,16 @@ class FondoHadal implements EscenaCompuerta {
         return chip(!!h, h?.nombre ?? (id === "abismo" ? "Abismo" : "Luz"), que);
       })
       .join("");
+    // D10: la Ecovisión, solo si está activa (no contrarresta un peligro: es otra manera de ver).
+    const eco = activos.find((h) => h.id === ECOVISION.id);
+    if (eco) this.hechizosEl.innerHTML += chip(true, eco.nombre, `eco · ${efTxt(eco.efecto)}`);
   }
 
   dispose(): void {
     RootMenu.interact(undefined);
     this.host.walker.moveTag(undefined);
     this.luz.dispose();
+    this.eco.dispose();
     this.ui.remove();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;

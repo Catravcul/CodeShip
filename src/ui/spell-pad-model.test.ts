@@ -24,7 +24,7 @@ describe("los hechizos del mando por grupos (T55, D50: «botones de tipo filtro�
     const n = new Map<string, number>();
     for (const x of HECHIZOS) n.set(grupoDe(x), (n.get(grupoDe(x)) ?? 0) + 1);
     for (const [g, c] of n) expect(c, g).toBeLessThanOrEqual(12);
-    expect(n.get("estado")).toBe(4);
+    expect(n.get("estado")).toBe(5); // D10: más la Ecovisión
     // T117 (D155): Abismo, en «Pasivos».
     expect(n.get("pasivos")).toBe(1);
     expect(n.get("elementos")).toBe(1);
@@ -50,7 +50,7 @@ describe("los hechizos del mando por grupos (T55, D50: «botones de tipo filtro�
     expect(paginar(muchos, 10, 3).items.map((x) => x.id)).toEqual(muchos.slice(27).map((x) => x.id));
     expect(paginar(muchos, 10, 9).page).toBe(3);
     expect(paginar(muchos, 32, 0).mas).toBe(false);
-    expect(pagina([...HECHIZOS, ...muchos], "estado", 10, 0).items.map((x) => x.id)).toEqual(["talla", "volar", "cambio-de-forma", "luz"]);
+    expect(pagina([...HECHIZOS, ...muchos], "estado", 10, 0).items.map((x) => x.id)).toEqual(["talla", "volar", "cambio-de-forma", "luz", "ecovision"]);
   });
 
   it("acorta el nombre a lo que cabe bajo el icono", () => {

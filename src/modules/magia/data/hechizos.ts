@@ -336,19 +336,48 @@ export const ABISMO: Hechizo = {
   pasivo: true,
   duelo: "escudo",
 };
+/**
+ * D10 (Berón 2026-12-15 00:19: «el fondo marino se veía mejor en el submarino que con el hechizo de luz. Quizás la luz
+ * debería provenir de los ojos? Y con la intensidad del submarino? … un hechizo con range para la intensidad y alcance»):
+ * la luz sale de **sus ojos**, dos conos hacia donde mira, con los focos del submarino por defecto (×1, 60 m) y sus ranges
+ * de Intensidad y Alcance (domain/ajustes.ts; adapters/three/luz-hechizo.ts).
+ */
 export const LUZ: Hechizo = {
   id: "luz",
   nombre: "Luz",
-  efecto: "una luz alrededor de ti que alumbra unos 30 m (en el fondo de la fosa, donde no llega el sol) hasta que la canceles",
+  efecto: "luz de tus ojos: dos conos hacia donde miras, como los focos del submarino (en el fondo de la fosa, donde no llega el sol), hasta que la apagues; sus ranges, la intensidad (×1, la del submarino) y el alcance (60 m)",
   coste: 0.1,
   enfriamientoS: 4,
   duracionS: 1,
   santuario: 2,
   realidad: "ficcion",
-  inspiracion: `${CS}; la bioluminiscencia, llevada al extremo: el 76 % de los animales del agua profunda dan luz (Martini y Haddock 2017); D137 de Berón (2026-12-14)`,
-  mundo: { tipo: "luz", radioM: 30 },
+  inspiracion: `${CS}; la bioluminiscencia, llevada al extremo: el 76 % de los animales del agua profunda dan luz (Martini y Haddock 2017), y el pez linterna (Anomalopidae) la lleva bajo los ojos; D137 de Berón (2026-12-14); D10 (2026-12-15): de los ojos, con la intensidad de los focos del DSV Limiting Factor`,
+  mundo: { tipo: "luz", radioM: 60, intensidad: 1 },
   estado: true,
   duelo: "presagio",
+};
+
+/**
+ * D10 (Berón 2026-12-15: «¿quizás hay otras formas de ver en las profundidades? Por detección de calor o de ondas o
+ * similar? Y con ello recrear visualmente?»): **Ecovisión**, ver por eco. REAL la ecolocalización (el cachalote, los
+ * delfines: domain/eco.ts con sus fuentes); FICCIÓN el hechizo; NUESTRO lo visual: pulsos que, al volver, encienden el
+ * fondo y los animales como puntos que se apagan (adapters/three/eco-vision.ts). El calor no sirve: el agua absorbe el
+ * infrarrojo. Lo enseñan los hechiceros (los maestros del 2, al salir nadando), con la Luz.
+ */
+export const ECOVISION: Hechizo = {
+  id: "ecovision",
+  nombre: "Ecovisión",
+  efecto: "ves por eco, como un cachalote o un delfín: pulsos de sonido que, al volver, dibujan el fondo y los animales con puntos que se encienden y se apagan, hasta que la apagues; sus ranges, el alcance (150 m) y la intensidad",
+  coste: 0.1,
+  enfriamientoS: 4,
+  duracionS: 1,
+  santuario: 2,
+  realidad: "ficcion",
+  inspiracion: `${CS}; la ecolocalización, llevada al extremo: el clic del cachalote, ~236 dB (Møhl et al. 2003); el delfín mular ve con su sonar una esfera de 7,62 cm a ~113 m (Au y Snyder 1980); D10 de Berón (2026-12-15)`,
+  mundo: { tipo: "eco", alcanceM: 150, intensidad: 1 },
+  estado: true,
+  // Oír lo que viene: ve el golpe antes de que llegue.
+  duelo: "esquiva",
 };
 
 /**
@@ -356,7 +385,7 @@ export const LUZ: Hechizo = {
  * (rastrear, el aire, el rumbo), los del cuerpo (impulso, seis manos, cuidar) y el elemental. Es el grimorio magnate
  * (D35): un hechizo nuevo se añade aquí y entra solo en él (hechizos.test.ts comprueba que ninguno queda fuera).
  */
-export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, CAMBIO_DE_FORMA, RASTREAR, AIRE_DE_LAS_CUMBRES, RUMBO_DE_LA_DANZA, IMPULSO, SEIS_MANOS, CUIDAR, NUTRIR, ELEMENTAL, ABISMO, LUZ];
+export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, CAMBIO_DE_FORMA, RASTREAR, AIRE_DE_LAS_CUMBRES, RUMBO_DE_LA_DANZA, IMPULSO, SEIS_MANOS, CUIDAR, NUTRIR, ELEMENTAL, ABISMO, LUZ, ECOVISION];
 
 /**
  * T56: los hechizos de antes que se fundieron en otro (su id de antes → «hechizo:opción»): la tabla de grimorio.md y las
@@ -369,7 +398,7 @@ export const FUNDIDOS: Readonly<Record<string, string>> = Object.fromEntries(HEC
  * Sanctuary: la Magnate «conoce todos los hechizos» (docs/sistemas/jornada-y-rotacion.md).
  */
 export const MAGNATE_CORTO = `Como la Magnate: tu grimorio tiene los ${HECHIZOS.length} hechizos que existen, volar incluido, en todos los santuarios y en el espacio`;
-export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen, enteros, con todas sus opciones (la talla, volar, el cambio de forma, rastrear, impulso, cuidar, nutrir, el elemental, abismo, luz y los propios de algunos insectos), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía y enfriamiento`;
+export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen, enteros, con todas sus opciones (la talla, volar, el cambio de forma, rastrear, impulso, cuidar, nutrir, el elemental, abismo, luz, ecovisión y los propios de algunos insectos), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía y enfriamiento`;
 
 /**
  * El hechizo que enseña un ser (un insecto encargado, un poderoso del 1). T56: si enseña una opción de un hechizo (la

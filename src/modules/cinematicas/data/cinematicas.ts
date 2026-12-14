@@ -69,21 +69,21 @@ export const CINEMATICAS = {
       { quien: NARRADORA, texto: "Nadará hasta la orilla. Desde hoy es uno más del santuario.", en: REPASO_S + 10.5, expresion: "sonrisa" },
     ],
   },
-  // T101 (D130): en el 2 nace el emblema, el cangrejo herradura, en el agujero negro; como el cerdo (D104), primero el
-  // repaso de sus fases y luego su salida hacia la compuerta de arriba.
+  // T101 (D130), T111 (D145): en el 2 se gesta el emblema, el cangrejo herradura, en el agujero negro, su vientre; como el
+  // cerdo (D104), primero el repaso de sus fases prenatales y luego su nacimiento: la larva sale enseguida y crece fuera.
   "limulo-nace": {
     id: "limulo-nace",
-    titulo: "Crece el cangrejo herradura, el emblema del santuario 2",
+    titulo: "Nace el cangrejo herradura, el emblema del santuario 2",
     duracionS: REPASO_LIMULO_TOTAL_S + 16,
     dialogo: [
-      { quien: NARRADORA, texto: "Un huevo verde de unos dos milímetros: su madre puso miles en la arena de una playa.", en: 0.6 },
-      { quien: NARRADORA, texto: "Dentro de su cápsula transparente se forma el embrión. Luego sale la larva «trilobites».", en: REPASO_LIMULO_S * 1.2 },
-      { quien: NARRADORA, texto: "No crece poco a poco: muda, y en cada muda es un tercio más grande.", en: REPASO_LIMULO_S * 3.5 },
-      { quien: JUGADORA, texto: "(¿Es verdad que su sangre es azul?)", en: REPASO_LIMULO_S * 6, expresion: "pensativa" },
-      { quien: NARRADORA, texto: `Azul, por el cobre. Con ella se comprueban las vacunas: cada año sangran a unos ${Math.round(LIMULO.sangradosAlAno / 1000)} 000 y muere hasta un ${Math.round(LIMULO.muerenMax * 100)} %.`, en: REPASO_LIMULO_S * 8 },
-      { quien: NARRADORA, texto: "Ya hay una prueba sintética, el factor C recombinante, que no necesita sangrar a ninguno.", en: REPASO_LIMULO_S * 11.5, expresion: "sonrisa" },
-      { quien: NARRADORA, texto: `Ya no cabe en el agujero negro: sale hacia la compuerta de arriba, al fondo de la fosa, donde llegará a ${Math.round(adultoLimulo())} m.`, en: REPASO_LIMULO_TOTAL_S + 0.6 },
-      { quien: JUGADORA, texto: "¡Y dentro de la nave vivirá con forma humana, como los maestros!", en: REPASO_LIMULO_TOTAL_S + 7, expresion: "sorpresa" },
+      { quien: NARRADORA, texto: "Un huevo verde de unos dos milímetros: a la escala de los emblemas, metro y medio. Su madre puso miles en la arena.", en: 0.6 },
+      { quien: NARRADORA, texto: "Por fuera no cambia: dentro se divide en células y se forma una mancha clara, donde crecerá el cuerpo.", en: REPASO_LIMULO_S * 1.2 },
+      { quien: NARRADORA, texto: "Muda dentro del huevo: se raja la cáscara verde y queda una cápsula transparente que se hincha.", en: REPASO_LIMULO_S * 4.1 },
+      { quien: JUGADORA, texto: "(¿Es verdad que su sangre es azul?)", en: REPASO_LIMULO_S * 5.4, expresion: "pensativa" },
+      { quien: NARRADORA, texto: `Azul, por el cobre. Con ella se comprueban las vacunas: cada año sangran a unos ${Math.round(LIMULO.sangradosAlAno / 1000)} 000 y muere hasta un ${Math.round(LIMULO.muerenMax * 100)} %.`, en: REPASO_LIMULO_S * 6.2 },
+      { quien: NARRADORA, texto: "Nace la larva «trilobites», sin cola: en cuanto nace sale del agujero negro y crece fuera, en su criadero del fondo de la nave.", en: REPASO_LIMULO_TOTAL_S + 0.6 },
+      { quien: NARRADORA, texto: `No crece poco a poco: muda, y en cada muda es un tercio más grande, hasta ${Math.round(adultoLimulo())} m. Ya hay una prueba sintética que no necesita sangrar a ninguno.`, en: REPASO_LIMULO_TOTAL_S + 6, expresion: "sonrisa" },
+      { quien: JUGADORA, texto: "¡Y dentro de la nave vivirá con forma humana, como los maestros!", en: REPASO_LIMULO_TOTAL_S + 11.5, expresion: "sorpresa" },
     ],
   },
 } as const satisfies Record<string, CinematicaDef>;

@@ -1,5 +1,11 @@
 # El cerdo gigante (santuario 1)
 
+> **D145 (T111, 2026-12-14): el globo de agua es su vientre.** Cumple la regla común de los vientres
+> ([emblemas-y-protectores.md](emblemas-y-protectores.md#los-vientres-d145-t111); `VIENTRE_CERDO`, prueba
+> `fauna/domain/vientres.test.ts`): en el globo solo las fases prenatales; al parto se rompe la bolsa y el lechón sale
+> enseguida por la boquilla al mar a su talla de recién nacido, y crece fuera, en el mar, como miembro. No hizo falta
+> cambiarlo.
+
 > **D127 (T100, 2026-12-13): las fases reales, del cigoto al lechón recién nacido.** Berón: «las etapas de nacimiento
 > del cerdo no me convencen, ¿existe documentación real de las fases celulares hasta el nacimiento del cerdo? Incluso su
 > forma al nacer no parece la de un bebé ni de un recién nacido». Sí existe, y ahora se ve fase a fase en el repaso de

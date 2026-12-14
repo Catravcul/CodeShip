@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { lugaresS2 } from "./emblema-s2";
+import { CRIADERO, criaderoLimulo, etapasDelCriadero } from "./criadero-limulo";
+import { NACIDAS_LIMULO, adultoLimulo } from "../domain/limulo";
+import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { ESFERA } from "./esfera";
 import { AGUJERO_NEGRO, NACIMIENTO_EMBLEMA_S2, libreDelSistemaSolar } from "./centro-galactico";
 import { distanciaAlKraken, krakenEnNave, salidaCangrejo, ANACONDA_JUEGO, TALLA_KRAKEN } from "../domain/kraken";
@@ -56,5 +59,35 @@ describe("D129, D130 (T101): el emblema y el protector del 2 en la nave", () => 
     }
     expect(libreDelSistemaSolar(MIRADOR_KRAKEN, 10)).toBe(true);
     expect(d3(MIRADOR_KRAKEN, E.centre)).toBeLessThan(E.r - 10);
+  });
+
+  it("T111 (D145): el mirador de la cuna, cerca del huevo (1,55 m), para que se vea grande", () => {
+    expect(d3(MIRADOR_CUNA, CUNA_S2.c)).toBeLessThan(10);
+    expect(d3(MIRADOR_CUNA, CUNA_S2.c)).toBeGreaterThan(4);
+  });
+
+  it("T111 (D145): al nacer crece fuera del agujero negro, en su criadero del fondo de la nave, libre de todo", () => {
+    const L = buildLayout(1);
+    const c = criaderoLimulo(L);
+    const enCria = etapasDelCriadero(c);
+    // At least the larva and its first years fit; the adult when the ship is big enough (T110).
+    expect(enCria[0]).toBe(NACIDAS_LIMULO[0]);
+    expect(enCria.length).toBeGreaterThan(8);
+    const mayor = enCria[enCria.length - 1]!.real * ESCALA_EMBLEMA;
+    expect(mayor / 2).toBeLessThanOrEqual(c.r);
+    expect(d3(c.c, E.centre)).toBeLessThan(E.r);
+    expect(c.c.y).toBeLessThan(E.centre.y - E.r / 3);
+    expect(d3(c.c, AGUJERO_NEGRO.centro)).toBeGreaterThan(AGUJERO_NEGRO.alcance + c.r);
+    for (const o of obstaculosVuelo(L)) expect(d3(c.c, o.c), o.id).toBeGreaterThan(o.r + c.r);
+    for (const t of L.hollow.trees) expect(Math.hypot(c.c.x - t.x, c.c.z - t.z), t.def.id).toBeGreaterThan(CRIADERO.tronco + c.r);
+    expect(libreDelSistemaSolar(c.c, c.r)).toBe(true);
+    // Its way from the black hole: a straight swim, clear of the trees and the floors.
+    for (let f = 0; f <= 1; f += 0.02) {
+      const p = { x: CUNA_S2.c.x + (c.c.x - CUNA_S2.c.x) * f, y: CUNA_S2.c.y + (c.c.y - CUNA_S2.c.y) * f, z: CUNA_S2.c.z + (c.c.z - CUNA_S2.c.z) * f };
+      expect(d3(p, E.centre)).toBeLessThan(E.r);
+      for (const t of L.hollow.trees) expect(Math.hypot(p.x - t.x, p.z - t.z)).toBeGreaterThan(CRIADERO.tronco + 3);
+      for (const o of obstaculosVuelo(L)) if (o.id !== "agujero-negro") expect(d3(p, o.c)).toBeGreaterThan(o.r);
+    }
+    console.info(`criadero: polar ${c.polar}°, r ${Math.round(c.r)} m; crece hasta ${enCria[enCria.length - 1]!.id} (${Math.round(mayor)} m; el adulto, ${Math.round(adultoLimulo())} m)`);
   });
 });

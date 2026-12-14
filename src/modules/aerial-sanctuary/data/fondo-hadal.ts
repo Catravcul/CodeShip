@@ -5,6 +5,7 @@ import { fact, type Fact } from "./sources";
 import { FONDO_MARINO, FUENTES_S2, RESIDENTES_S2, presionBar } from "./fondo-marino";
 import { ABISALES_POR_PERSONA, FUERA_S2 } from "./fauna-s2";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
+import { BORRON_FONDO } from "./emblemas-segunda-parte";
 
 /**
  * EL FONDO DE LA FOSA DE LAS SANDWICH DEL SUR (D123, D124, T96; Berón 2026-12-12: «recrear el fondo con lo real: la
@@ -98,6 +99,7 @@ export function sitiosFondo(): readonly SitioFondo[] {
     { id: "chimeneas", nombre: "Las chimeneas hidrotermales", que: `${FOSA.chimeneas.length} chimeneas oscuras con su tapete de bacterias y un brillo rojo débil en la boca (White et al. 2002)`, x: ch.x, z: ch.z, r: 12, reality: "real" },
     { id: "volcan", nombre: "El volcán submarino", que: "En la pared del arco, con la lava al rojo vivo que sale y se apaga en el agua (el arco de las Sandwich del Sur es volcánico)", x: FOSA.volcan.x, z: FOSA.volcan.z, r: FOSA.volcan.r, reality: "real" },
     { id: "carrona", nombre: "La carroña y la fauna hadal", que: `Un pez muerto en el sedimento, donde acuden los carroñeros; la fauna de esta fosa (Jamieson et al. 2021): ${fauna}`, x: FOSA.carrona.x, z: FOSA.carrona.z, r: 12, reality: "real" },
+    { id: "borron", nombre: "El emblema del fondo: el pez borrón", que: "Psychrolutes marcidus, adulto, a la escala de los emblemas (30 cm reales: ~233 m), flotando sobre el sedimento. Su agua de verdad está a 600–1 200 m (aquí, licencia); «el animal más feo» solo fuera de ella, cuando su carne gelatinosa se deshace sin la presión; amenazado por la pesca de arrastre", x: BORRON_FONDO.x, z: BORRON_FONDO.z, r: BORRON_FONDO.r, reality: "ficcion" },
     { id: "guardian", nombre: "El guardián: el Ichthyotitan", que: "Ichthyotitan severnensis, el mayor reptil marino conocido (~25 m), a la talla de los protectores: ronda la cuenca muy por encima de las paredes, guardando al emblema; en la oscuridad se le ve por el plancton que enciende al rozarlo. Desde aquí, mirando arriba", x: GUARDIAN_HADAL.x, z: GUARDIAN_HADAL.z, r: GUARDIAN_HADAL.r, reality: "ficcion" },
     { id: "xenofioforos", nombre: "El campo de xenofióforos", que: `${XENOFIOFOROS.n} xenofióforos, protistas gigantes de hasta ~${Math.round(XENOFIOFOROS.tamM.value * 100)} cm, bultos frágiles sobre el sedimento alrededor de la compuerta`, x: -40, z: 40, r: 60, reality: "real" },
   ];

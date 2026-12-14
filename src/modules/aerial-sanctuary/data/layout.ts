@@ -1,6 +1,7 @@
 import { DRONES_EN_ESCENA, hangarDragon } from "./dragon-drones";
 import { fichaDragon } from "./dragon";
 import { fichaQuetzal } from "./quetzalcoatlus";
+import { fichaPaloma } from "./emblemas-segunda-parte";
 import type { Reality } from "@core/reality";
 import type { Floor, Rect, Solid, Water, WalkWorld } from "../domain/walk";
 import { wallWithGaps } from "../domain/walk";
@@ -1363,6 +1364,8 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   if (nubes) fichaDragon(b);
   // B2 (D163): the island's guardian, the Quetzalcoatlus (data/quetzalcoatlus.ts), with its card in the Map.
   if (nubes) fichaQuetzal(b);
+  // B1 (D163): the island's emblem, the rock dove (data/emblemas-segunda-parte.ts).
+  if (nubes) fichaPaloma(b);
 
 
   // ── The glacier (off the islands, reached by helicopter): a blue-ice runway like Union Glacier's (where Il-76s land)

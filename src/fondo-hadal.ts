@@ -20,6 +20,8 @@ import { peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { RootMenu } from "./ui/root-menu";
 import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
 import { rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
+import { BORRON_FONDO } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
 import { LETRAS_NADO_FONDO, NadoFondo, TECHO_FONDO_M } from "@modules/aerial-sanctuary/application/nado-fondo";
 
 /**
@@ -144,6 +146,15 @@ class FondoHadal implements EscenaCompuerta {
   private hacia?: SitioFondo;
   /** B4 (D163): the floor's guardian, Ichthyotitan, rounding the basin high over it (s2-ichthyotitan.ts). */
   readonly guardian = new IchthyotitanVista(rondaIchthyotitan());
+  /** B3 (D163): the floor's emblem, the blobfish, grown up at the emblems' scale (×776: 233 m), hovering over the sediment. */
+  private readonly borron = (() => {
+    const f = new FiguraMorfologica(PEZ_BORRON, { escala: ESCALA_EMBLEMA });
+    const { x, z } = BORRON_FONDO;
+    f.root.position.set(x, alturaFosa(x, z) + 0.05 * PEZ_BORRON.largo.valor * ESCALA_EMBLEMA, z);
+    f.root.rotation.y = -Math.PI / 2;
+    f.root.name = "emblema-pez-borron";
+    return f;
+  })();
   readonly debug: { readonly fondo: FondoHadal; readonly vida: FaunaHadal; readonly guardian: IchthyotitanVista };
 
   constructor(private readonly host: CompuertaEscenaHost, private readonly c: CompuertaS2) {
@@ -154,7 +165,7 @@ class FondoHadal implements EscenaCompuerta {
     // Lo poco que se ve sin focos: nada; una luz casi nula para que las siluetas no sean agujeros (nuestro).
     s.add(new THREE.HemisphereLight(0x0a1622, 0x000000, 0.05));
     s.add(this.fondo(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona(), this.emblema());
-    s.add(this.guardian.root);
+    s.add(this.guardian.root, this.borron.root);
     {
       const R = this.guardian.ronda;
       host.camera.far = Math.max(host.camera.far, R.radio + R.largo + 1000);
@@ -569,6 +580,7 @@ class FondoHadal implements EscenaCompuerta {
     // La fauna.
     this.vida.paso(dt, dt * DIA_POR_S, this.t);
     this.guardian.update(this.t);
+    this.borron.animar("calma", this.t);
     this.pool.empezar(cam.position, 0);
     for (const q of this.vida.nadadores()) {
       const m = this.morf.get(q.especie)!;

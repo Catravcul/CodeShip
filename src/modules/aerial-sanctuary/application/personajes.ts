@@ -6,6 +6,7 @@ import { EMBLEMA_S2_AREA, KRAKEN_AREA } from "../data/emblema-s2";
 import { PUPA_AREA } from "../data/pupa-abeja";
 import { DRAGON_AREA } from "../data/dragon";
 import { QUETZAL_AREA } from "../data/quetzalcoatlus";
+import { PALOMA_AREA } from "../data/emblemas-segunda-parte";
 import { PLAN_S2, idAbeja } from "./rotacion";
 
 /**
@@ -31,6 +32,9 @@ export const PROTECTOR_S2 = "protector:kraken";
 export const GUARDIAN_FONDO_S2 = "protector:ichthyotitan";
 export const EMBLEMA_ANIMAL_S3 = "emblema:abeja";
 export const PROTECTOR_S3 = "protector:dragon";
+/** B1, B3 (D163): the emblems of the second parts (the island's dove, the trench floor's blobfish). */
+export const EMBLEMA_ISLA_S3 = "emblema:paloma";
+export const EMBLEMA_FONDO_S2 = "emblema:borron";
 /** B2 (D163): the guardian of the 3's second part, the island. */
 export const GUARDIAN_ISLA_S3 = "protector:quetzalcoatlus";
 /** El id de fila de la abeja nacida n.º `n` (su forma humana). */
@@ -47,6 +51,7 @@ export function censoS2(): PersonajeS23[] {
     ...PERSONAL_PN.quienes.map((id): PersonajeS23 => ({ id: idPlanta(id), nombre: may(id), clase: "humano", registro: id, area: "planta-nuclear:central" })),
     { id: EMBLEMA_ANIMAL_S2, nombre: "El cangrejo herradura (emblema)", clase: "emblema", forma: "animal", registro: EMBLEMA_S2.id, area: EMBLEMA_S2_AREA },
     { id: PROTECTOR_S2, nombre: "El kraken (protector)", clase: "protector", registro: "kraken", area: KRAKEN_AREA },
+    { id: EMBLEMA_FONDO_S2, nombre: "El pez borrón (emblema del fondo)", clase: "emblema", forma: "animal", registro: "pez-borron", area: "fondo-hadal:borron" },
     { id: GUARDIAN_FONDO_S2, nombre: "El Ichthyotitan (guardián del fondo)", clase: "protector", registro: "ichthyotitan", area: "fondo-hadal:guardian" },
   ];
 }
@@ -58,6 +63,7 @@ export function censoS3(abejas: readonly number[] = []): PersonajeS23[] {
     ...abejas.map((n): PersonajeS23 => ({ id: idAbejaPersonaje(n), nombre: `Abeja n.º ${n}`, clase: "emblema", forma: "humana", registro: idAbeja(n), area: PUPA_AREA })),
     { id: EMBLEMA_ANIMAL_S3, nombre: "La abeja (emblema)", clase: "emblema", forma: "animal", registro: "abeja", area: PUPA_AREA },
     { id: PROTECTOR_S3, nombre: "El dragón (protector)", clase: "protector", registro: "dragon", area: DRAGON_AREA },
+    { id: EMBLEMA_ISLA_S3, nombre: "La paloma bravía (emblema de la isla)", clase: "emblema", forma: "animal", registro: "paloma-bravia", area: PALOMA_AREA },
     { id: GUARDIAN_ISLA_S3, nombre: "El Quetzalcoatlus (guardián de la isla)", clase: "protector", registro: "quetzalcoatlus", area: QUETZAL_AREA },
   ];
 }

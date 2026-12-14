@@ -1,5 +1,7 @@
 import { cetaceo, cuadrupedo } from "./vertebrado";
-import { dato, type Morfologia, type V3 } from "./tipos";
+import { dato, type Hueso, type Morfologia, type V3 } from "./tipos";
+import { AVES_S3 } from "./santuario3-aves";
+import { NADA, blando, ficha, pez, pieza } from "./santuario2-mas";
 import type { Pose } from "./gestos";
 import { BLOQUES, PROP, W, ampliar, med, real, supuesto, type Nuevo } from "./santuario3-comun";
 
@@ -174,3 +176,60 @@ export function poseNadoIchthyotitan(m: Morfologia, fase: number, amp = 1): Pose
   giro["mandibula"] = [0.02, 0, 0];
   return { giro: Object.fromEntries(Object.entries(giro).filter(([id]) => m.esqueleto.some((h) => h.id === id))), escala: {}, cuerpo: { y: 0, pitch: 0, roll: 0 } };
 }
+
+// ── Los emblemas de la segunda parte (D163, B1 y B3) ─────────────────────────────────────────────────────────────
+
+/**
+ * B1: la paloma bravía (Columba livia), emblema de la isla del 3: el cuerpo de la paloma nival de la librería (el mismo
+ * género, el mismo tamaño: santuario3-aves.ts) con el plumaje de la bravía: gris azulado, cuello verde y morado
+ * iridiscente, dos barras negras en el ala, obispillo blanco, banda negra al final de la cola, iris naranja y patas rojas.
+ */
+const NIVAL = AVES_S3.find((m) => m.id === "paloma")!;
+const RD = W("Rock_dove");
+export const PALOMA_BRAVIA: Morfologia = {
+  ...NIVAL,
+  id: "paloma-bravia",
+  nombre: "Paloma bravía (emblema de la isla del santuario 3)",
+  latin: "Columba livia",
+  donde: "la isla del santuario 3 (emblema)",
+  largo: dato(0.33, real(`${RD}: 29–37 cm, 62–72 cm de alas, 238–380 g`)),
+  esqueleto: NIVAL.esqueleto.map((h) => (h.id === "cuello" || h.id.startsWith("cuello-") ? { ...h, color: "iris-cuello" } : h)),
+  paleta: { ...NIVAL.paleta, plumas: 0x8a94a4, vientre: 0x9aa2ae, remeras: 0x5e6470, rectrices: 0x7a8290, cabeza: 0x6a7282, parpado: 0x6a7282, gris: 0xb6bec8, banda: 0x1c1c20, blanco: 0xeeeeee, "iris-cuello": 0x4e7a68, ojo: 0xe07020, patas: 0xc83c3c, pico: 0x2a2a2e },
+  medidas: [
+    med("gris azulado, con el cuello verde y morado iridiscente, dos barras negras en cada ala, el obispillo blanco y una banda negra al final de la cola", real(RD)),
+    med("la primera ave domesticada: hace al menos ~5 000 años (Mesopotamia y Egipto); mensajera, comida y, asilvestrada en las ciudades, plaga", real(`${RD}; ${W("Domestic_pigeon")}`)),
+    ...NIVAL.medidas.filter((m) => !/nival|negruzca|banda blanca|bandas pardas/.test(m.que)),
+  ],
+};
+
+/**
+ * B3: el pez borrón (Psychrolutes marcidus), emblema del fondo de la fosa del 2, como es EN SU AGUA (a 600–1 200 m): un
+ * pez de cabeza grande y cuerpo de renacuajo, carne gelatinosa rosada y gris, aletas pectorales anchas, sin vejiga
+ * natatoria. La cara de «el animal más feo» es la de su carne deshecha fuera del agua (la presión baja), no la suya.
+ */
+const BL = W("Psychrolutes_marcidus");
+function esqueletoBorron(): Hueso[] {
+  const hs: Hueso[] = [];
+  const add = blando((h) => void hs.push(h));
+  pez(add, { n: 4, tronco: 0.58, ancho: 0.3, alto: 0.26, cabeza: [0.44, 0.38, 0.4], ojo: 0.05, boca: 0.2, cola: [0.015, 0.12, 0.1] });
+  // Its wide pectoral fins (it hovers just over the bottom) and its loose skin.
+  for (const s of [-1, 1] as const) hs.push(pieza(`pectoral-ancha-${s < 0 ? "izq" : "der"}`, "cabeza", "membrana", s, [s * 0.2, -0.08, -0.12], [s * 0.06, 0, -0.04], [0.14, 0.012, 0.12], "aleta", { reposo: [0, 0, s * 0.35] }));
+  return hs;
+}
+export const PEZ_BORRON: Morfologia = {
+  ...ficha({
+    id: "pez-borron", nombre: "Pez borrón (emblema del fondo de la fosa del santuario 2)", latin: "Psychrolutes marcidus", maestro: false, plan: "segmentado",
+    largo: dato(0.3, real(`${BL}: hasta ~30 cm`)),
+    esqueleto: esqueletoBorron(),
+    paleta: { piel: 0xd4aaa4, aleta: 0xc49a96, ojo: 0x202028 },
+    gestos: NADA, pasoHz: 0.3,
+    marcha: dato("flota sobre el fondo casi sin moverse: su carne gelatinosa, un poco más ligera que el agua, lo sostiene sin vejiga natatoria", real(BL)),
+    come: dato("come lo que le pasa por delante (cangrejos, erizos, moluscos) sin perseguirlo", real(BL)),
+    medidas: [
+      med("vive a 600–1 200 m frente a Australia, Tasmania y Nueva Zelanda (aquí, a 7 434 m: licencia)", real(BL)),
+      med("«el animal más feo» (Ugly Animal Preservation Society, 2013) solo fuera del agua: su carne, que la presión sostiene, se deshace al subirlo", real(BL)),
+      med("cae en las redes de arrastre de fondo con la gamba y la langosta: por eso está amenazado", real(BL)),
+    ],
+  }),
+  donde: "el fondo de la fosa del santuario 2 (emblema)",
+};

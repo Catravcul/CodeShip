@@ -18,6 +18,8 @@ import { PUPA_AREA, PUPA_POINT, esferaAbeja, reposoDeAbeja } from "./pupa-abeja"
 import { DRAGON_CFG, DRONES_EN_ESCENA, padsDragon } from "./dragon-drones";
 import { formacionDragon } from "../domain/dragon-drones";
 import { DRAGON_AREA, TALLA_DRAGON, rondaDragon } from "./dragon";
+import { QUETZAL_AREA, TALLA_QUETZAL } from "./quetzalcoatlus";
+import { PALOMA_AREA } from "./emblemas-segunda-parte";
 import { aLaPar } from "@modules/fauna/domain/protector";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { PLANTA_S2 } from "./fondo-marino";
@@ -586,6 +588,17 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(N.areas.some((q) => q.id === "dragon:hangar")).toBe(false);
     // Only in the 3's kingdom: the 2's ship has none.
     expect(area(DRAGON_AREA)).toBeUndefined();
+  });
+
+  it("§17b D163 (B1, B2): la isla, la segunda parte del 3, con su emblema (la paloma bravía) y su guardián (el Quetzalcoatlus)", () => {
+    // Berón 2026-12-14 21:44: «cada sanctuary tendrá 2 partes… un emblema y un guardián en cada parte».
+    const q = N.areas.find((a) => a.id === QUETZAL_AREA)!;
+    const p = N.areas.find((a) => a.id === PALOMA_AREA)!;
+    expect(q.label).toBe("El Quetzalcoatlus (guardián)");
+    expect(p.label).toBe("La paloma bravía (emblema de la isla)");
+    expect(aLaPar(TALLA_QUETZAL.largo)).toBe(true);
+    expect(area(QUETZAL_AREA)).toBeUndefined();
+    expect(area(PALOMA_AREA)).toBeUndefined();
   });
 
   it("§16 D116 (T91): el lanzacohetes del reino, un edificio-árbol de agua con la 39A a escala real, y del cuartel en el 3 solo el gimnasio y los trajes (D119)", () => {

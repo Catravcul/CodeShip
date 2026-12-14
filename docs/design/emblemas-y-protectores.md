@@ -12,8 +12,8 @@ vive como un miembro) y un **protector** (guarda la cuna del emblema; puede ser 
 | Santuario | Emblema | Dónde nace | Protector |
 | --- | --- | --- | --- |
 | 1 Terrestre | el cerdo ([cerdo-gigante.md](cerdo-gigante.md)) | el globo de agua | la anaconda (`sanctuary-one/domain/anaconda.ts`) |
-| 2 Marino | **el cangrejo herradura** (*Limulus polyphemus*) | el agujero negro transparente (T98) | **el kraken**, un pulpo gigante de cabeza enorme (T115), en la nave; **el Ichthyotitan** en el fondo de la fosa (D163, B4) |
-| 3 Aéreo | la abeja ([pupa-abeja.md](pupa-abeja.md)) | su esfera (T94) | **el dragón** ([dragon.md](dragon.md); el de drones, fase 2), en el reino; **el Quetzalcoatlus** en la isla (D163, B2) |
+| 2 Marino | **el cangrejo herradura** (*Limulus polyphemus*), en la nave; **el pez borrón** (*Psychrolutes marcidus*) en el fondo (B3) | el agujero negro transparente (T98) | **el kraken**, un pulpo gigante de cabeza enorme (T115), en la nave; **el Ichthyotitan** en el fondo de la fosa (D163, B4) |
+| 3 Aéreo | la abeja ([pupa-abeja.md](pupa-abeja.md)), en el reino; **la paloma bravía** (*Columba livia*) en la isla (B1) | su esfera (T94) | **el dragón** ([dragon.md](dragon.md); el de drones, fase 2), en el reino; **el Quetzalcoatlus** en la isla (D163, B2) |
 
 **D163 (Berón 2026-12-14 21:44: «cada sanctuary tendrá 2 partes… un emblema y un guardián en cada parte»).** Cada
 santuario tiene dos partes; en la tabla, el protector de cada una (el «guardián» de la segunda parte es un protector
@@ -38,6 +38,8 @@ lo comprueba para los tres y **obliga a todo emblema nuevo** de la tabla de arri
 | 1 | el globo de agua | cigoto → feto (114 días) | el parto: se rompe la bolsa | sale por la boquilla al mar, a su talla de recién nacido (217 m) |
 | 2 | el agujero negro | huevo → embrión a punto de nacer (estadios 1–21) | la eclosión de la larva «trilobites» | sale enseguida a su criadero de la nave y crece fuera, muda a muda |
 | 3 | la esfera del reino | huevo, larva, prepupa y pupa en su celda | la emergencia de la adulta (día 19) | sale por la bruma y se agarra a la esfera por fuera, a su talla de adulta |
+| 3 · isla (D163, B1) | el nido de una cornisa (nuestro, por dibujar) | el huevo (39 mm reales: 30 m), 18 días | la eclosión del pichón (altricial, pero fuera del huevo) | crece fuera hasta su talla de adulta (256 m) a los ~30 días |
+| 2 · fondo (D163, B3) | el nido del fondo (nuestro, por dibujar; como los de *Psychrolutes phrictus*, Drazen et al. 2003) | el huevo (~4 mm: 3 m), 30 días (ficción: no se sabe) | la eclosión de la larva libre | crece fuera hasta su talla de adulto (233 m) en ~un año (ficción) |
 
 **La abeja (nuestro, argumentado):** la eclosión del huevo (día 3) no es su nacimiento: la larva nunca sale de su celda
 (las nodrizas la alimentan dentro y la tapan con cera el día 8; teje su capullo y se hace pupa allí); los apicultores dicen
@@ -262,6 +264,21 @@ oscuridad se le ve por el plancton que enciende al rozarlo** (nuestro, con la bi
 contorno azul tenue que la turbidez no apaga. Licencias: un ictiosaurio respiraba aire (no viviría a 7 434 m); su talla
 y que guarde, ficción. Su sitio en el Mapa: «El guardián: el Ichthyotitan» (`fondo-hadal:guardian`), en medio de la
 cuenca, desde donde se le ve arriba.
+
+## Los emblemas de la segunda parte (D163, B1 y B3)
+
+Con la escala de los emblemas (×776) y su vientre puro y probado (`data/emblemas-segunda-parte.ts`, `VIENTRE_PALOMA`,
+`VIENTRE_BORRON`, en `fauna/domain/vientres.test.ts`); sus cuerpos en `fauna/data/morfologia/guardianes.ts`.
+
+- **La paloma bravía** (*Columba livia*), emblema de la isla del 3: la primera ave domesticada (≥ ~5 000 años),
+  mensajera, comida y plaga a la vez. El cuerpo de la paloma nival de la librería (mismo género y talla) con el plumaje
+  de la bravía (gris azulado, cuello verde iridiscente, barras negras, patas rojas). El adulto (33 cm: 256 m) está posado
+  en la orilla, ladera abajo de la llegada de la isla, con su ficha en el Mapa y su fila en Personajes.
+- **El pez borrón** (*Psychrolutes marcidus*), emblema del fondo de la fosa del 2: tal como es en su agua (cabeza grande,
+  cuerpo de renacuajo, carne gelatinosa); «el animal más feo» solo fuera de ella. Licencia: vive a 600–1 200 m, la fosa
+  tiene 7 434 m. El adulto (30 cm: 233 m) flota sobre el sedimento al este de la compuerta (sitio del Mapa
+  `fondo-hadal:borron`), en la oscuridad: se le ve con los focos o la «Luz».
+- **Falta** (pendientes.md §B): dibujar sus vientres con sus fases (el huevo, la salida) y su forma humana.
 
 ## El maestro que entra: el gusano de Pompeya
 

@@ -110,6 +110,8 @@ class FondoHadal implements EscenaCompuerta {
    * figure.ts), así que se mueve este grupo, no la figura: antes no se movía ni subía.
    */
   private readonly nadadora = new THREE.Group();
+  /** D3: swimming the crawl now (with hysteresis), not treading water. */
+  private nadando = false;
   /** T117: a nado, la física de nado de la nave (application/nado-fondo.ts). */
   private nado?: NadoFondo;
   private readonly luz: LuzHechizo;
@@ -485,9 +487,12 @@ class FondoHadal implements EscenaCompuerta {
     const vel = sub.position.distanceTo(this.prev) / Math.max(dt, 1e-6);
     this.prev.copy(sub.position);
     if (nado) {
-      this.fase += dt * (vel > 0.3 ? 3 : 1);
-      this.yo.swim(this.fase, vel > 0.3);
-      this.yo.update(dt, 6);
+      // D3 (pendientes.md: «nadando, la figura va casi vertical»): the crawl from 0,3 m/s and treading water only under
+      // 0,1 m/s (no flicker between the two, which left her half upright), eased as fast as on board (k 16).
+      this.nadando = vel > 0.3 || (this.nadando && vel > 0.1);
+      this.fase += dt * (this.nadando ? 3 : 1);
+      this.yo.swim(this.fase, this.nadando);
+      this.yo.update(dt, 16);
       this.yo.root.visible = !this.primera;
     }
     const activos = this.host.hechizosActivos?.() ?? [];

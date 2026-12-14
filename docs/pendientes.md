@@ -67,7 +67,8 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
   aparta a su piel (`fueraDeBolas`, con prueba). Falta: nadando sin volar.
 - [x] **D2** · La luz azul de la nave tiñe al kraken de verde. Hecho: la niebla del agua de la nave ya no tiñe sus
   materiales (el velo del agua sigue). Falta verlo en vivo.
-- [ ] **D3** · Nadando, la figura va casi vertical (pose de `personFigure`).
+- [x] **D3** · Nadando, la figura va casi vertical (pose de `personFigure`). Hecho en el fondo: la pose sí es horizontal
+  (comprobado), pero saltaba entre crol y flotar de pie y se suavizaba lento; ahora con histéresis y k 16. Falta verlo en vivo.
 - [x] **D4** · Rótulos de las salas de la planta demasiado cerca de los ojos en 1.ª persona. Hecho: los de las máquinas,
   a 3,4 m como poco (por encima de la cabeza).
 - [ ] **D5** · Ver en vivo: cartel de la planta de lejos, criadero del cangrejo en el Mapa, kraken sólido, vuelos a escala.

@@ -58,7 +58,8 @@ import { BIOME_ISLAND, MOUNTAIN } from "@modules/aerial-sanctuary/data/bioma-isl
 import { WalkIndex } from "@modules/sanctuary-one/data/walk-index";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { CAMPUS_RETOS } from "@modules/aerial-sanctuary/data/campus";
-import { ENTRADA_S2, RETOS_S2 } from "@modules/aerial-sanctuary/data/fondo-marino";
+import { ENTRADA_S2, FONDO_MARINO, RETOS_S2 } from "@modules/aerial-sanctuary/data/fondo-marino";
+import { faltanParaNadar, peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { CENTRO_NUBES } from "@modules/aerial-sanctuary/data/pisos-nube";
 import { abrirCieloAlPozo, buildFondoS2 } from "./adapters/three/s2-fondo";
 import { compuertaPlantaNave } from "./adapters/three/s2-compuerta-planta";
@@ -1256,6 +1257,27 @@ function startEsclusa(): void {
     void compuertaHost.enter(COMPUERTA_ARRIBA);
   });
 }
+/**
+ * T105 (D137: «los hechizeros tienen hechizos para respirar bajo el agua y soportar la presión de las profundidades de modo
+ * que debería poder ir directamente, también tienen el hechizo de hacer luz»): out through the upper gate swimming. The
+ * deep's real dangers (magia/domain/abismo.ts) ask for «Abismo» and «Luz»: those she has not on are cast (and, if she does
+ * not know them, the masters of the 2 teach them to her there); then the lock changes the water and the trench's scene
+ * opens with her swimming (src/fondo-hadal.ts).
+ */
+function salirNadando(): void {
+  const faltan = faltanParaNadar(peligrosDelAgua({ profM: FONDO_MARINO.marM.value, aguaC: FONDO_MARINO.aguaFondoC }), (id) => grimorio.g.activo(id));
+  const nuevos = faltan.filter((id) => !grimorio.g.conoce(id));
+  const fallan = grimorio.activarEstados(faltan, true);
+  if (fallan.length) {
+    const h = grimorio.g.def(fallan[0]!)!;
+    const por = grimorio.g.porQueNo(h.id);
+    return say(`Para salir nadando te falta «${h.nombre}»: ${por === "sin-energia" ? "no te queda energía mágica (espera un poco)" : por === "enfriandose" ? "se está enfriando" : "no lo sabes"}`, 4);
+  }
+  fade();
+  const nombres = (ids: readonly string[]) => ids.map((id) => `«${grimorio.g.def(id)?.nombre ?? id}»`).join(" y ");
+  say(`${nuevos.length ? `Los maestros del 2 te enseñan ${nombres(nuevos)}. ` : ""}${faltan.length ? `Lanzas ${nombres(faltan)}: ` : "Con «Abismo» y «Luz»: "}la esclusa se llena del agua del mar (${FONDO_MARINO.aguaFondoC.toLocaleString("es-ES")} °C, ~${Math.round(1 + FONDO_MARINO.marM.value / 10)} bar) y sales nadando…`, 4);
+  void compuertaHost.enter(COMPUERTA_ARRIBA, { aNado: true });
+}
 /** D124 (T96): the upper gate's id (data/compuertas.ts). */
 const COMPUERTA_ARRIBA = "compuerta-arriba";
 /** T97 (D125): the nuclear plant's gate, and its place in the water in front of it (data/planta-s2.ts). */
@@ -1289,8 +1311,16 @@ const compuertaHost = new CompuertaHost({
       caption.classList.add("hidden");
     }
   },
-  back: (c) => {
+  hechizosActivos: () => grimorio.g.activos.map((h) => ({ id: h.id, nombre: h.nombre })),
+  back: (c, aNado) => {
     GamePad.use(root, "santuario-3", padSetup);
+    // T105: back swimming through the upper gate, in the ship's water under it (her spells stay on: she cancels them).
+    if (aNado) {
+      placeAtPoint("autosustento:esclusa");
+      mode = { kind: "libre" };
+      say("De vuelta en la nave, nadando por la compuerta de arriba: «Abismo» y «Luz» siguen activos (cancélalos en los hechizos)", 5);
+      return;
+    }
     // T97: back from the nuclear plant, in the water in front of its gate.
     if (c.destino === "planta-nuclear") {
       placeAtPoint(PUNTO_COMPUERTA_PLANTA);
@@ -1987,6 +2017,12 @@ function nearestMachine(): MachineDef | undefined {
     // D110, D118: only the zone's, none of the helicopter's or carpets' maps, and post 6 (the Il-76) inert.
     if (ZONA && (RETIRADO_S3.maquinas(m) || RETIRADO_S3.inertes.includes(m.id) || !enZona(m, m.area))) continue;
     // On a wall (the residence's) it is reached in 3D: its «height» there is along the wall's normal.
+    // T105 (D137): a gate in the ship's water is reached in 3D from far (swimming or flying to it).
+    if (m.reachM) {
+      const d = Math.hypot(m.x - body.x, m.y - body.y, m.z - body.z);
+      if (d <= m.reachM && (!best || d < best.d)) best = { m, d };
+      continue;
+    }
     if (!m.up && Math.abs(m.y - body.y) > 1) continue;
     const d = m.up ? Math.hypot(m.x - body.x, m.y - body.y, m.z - body.z) : Math.hypot(m.x - body.x, m.z - body.z);
     if (d <= reach && (!best || d < best.d)) best = { m, d };
@@ -2024,7 +2060,8 @@ function renderCard(): void {
     why = suited ? `<p class="cm-who">La tripulación eres tú: ${esc(launchStepText())}</p>` : `<p class="cm-why"><b aria-hidden="true">⊘</b> Primero, el traje: puesto 13, en la sala de trajes de la isla de entrenamiento</p>`;
   }
   else if (m.kind === "cama") acts = `<button class="primary" data-act="dormir">Dormir 8 horas</button>`;
-  else if (m.kind === "submarino") acts = `<button class="primary" data-act="submarino">Subir al submarino: la esclusa y el pozo</button>`;
+  // T105 (D137): out swimming (with «Abismo» and «Luz»), or in the submarine.
+  else if (m.kind === "submarino") acts = `<button class="primary" data-act="nadar">Salir nadando al fondo</button><button data-act="submarino">Subir al submarino (Limiting Factor)</button>`;
   else if (m.kind === "compuerta") acts = `<button class="primary" data-act="compuerta">Cruzar la compuerta: la planta nuclear</button>`;
   else if (m.kind === "comedor") acts = `<button class="primary" data-act="comer">Comer</button>`;
   else if (m.kind === "servicio" && m.reto && retoDeServicio(m.reto)) acts = `<button class="primary" data-act="servicio" data-title="${esc(retoDeServicio(m.reto)!.title)}">Empezar el reto</button>`;
@@ -2074,6 +2111,7 @@ card.addEventListener("click", (e) => {
   if (act === "comer" && mode.kind === "libre") return startActo(m, "silla", "sit", 8, "Comiendo", () => say("Comida del día: hecha (dos al día)"));
   if (act === "servicio" && mode.kind === "libre") return startService(m);
   if (act === "submarino" && (mode.kind === "libre" || mode.kind === "ruta")) return startEsclusa();
+  if (act === "nadar" && (mode.kind === "libre" || mode.kind === "ruta")) return salirNadando();
   if (act === "compuerta" && (mode.kind === "libre" || mode.kind === "ruta")) return cruzarCompuertaPlanta();
   if (act.startsWith("sim:") && mode.kind === "libre") {
     mode = { kind: "reto", what: "simulador" };

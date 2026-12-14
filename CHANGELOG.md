@@ -6,15 +6,13 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 ## 2026-12-14
 
 - **T103 · El kraken de la leyenda** (D133, D134): el protector del 2 ya no es el calamar colosal sino el monstruo de Pontoppidan (1755): lomo-isla de 1 049 × 420 m con peñas y algas, ojos amarillos y diez brazos de 2 520 m, tan largo y grueso como la anaconda del 1 (3,6 km, 161 m); vive en la mitad de arriba de la nave, bajo la compuerta, con los brazos por la pared sin tocar pisos ni compuertas; guarda, deja pasar al cangrejo, ronda de día y acecha de noche ([emblemas-y-protectores.md](docs/design/emblemas-y-protectores.md)).
+- **Salir nadando al fondo del 2** (T105, D137): volando o nadando a la compuerta de arriba, su botón naranja sale a 36 m y ofrece «Salir nadando al fondo» (o el submarino); hechizos nuevos de estado «Abismo» (respirar el agua, ~744 bar, −0,05 °C) y «Luz» (una bola que alumbra 30 m), con los peligros reales en `magia/domain/abismo.ts`; en la fosa va a nado con su luz y el indicador en la esquina; cartel bajo la compuerta ([grimorio.md](docs/design/grimorio.md), [santuario2.md](docs/design/santuario2.md)).
 - **Plan del 2026-12-14** (D133–D140, T103–T108): kraken ficticio y dragón realista a la escala de la anaconda, mapas separados y completos, salir nadando al fondo del 2, pisos del reino en molinos-árbol y lanzacohetes, recepción de lo que manda el 6 ([plan-2026-12-14.md](docs/plan-2026-12-14.md)).
 
 ## 2026-12-13
 
 - **Recorridos del 3 al día con el plan 2026-12-12**: PX-45 recorre el reino de las nubes y cruza a la isla por la capa de
   nubes; PX-49 sin helipuerto; PX-51 cruza de zona y lee la abeja en su esfera; los anfípodos del 2 con nombre corto propio.
-
-## 2026-12-13
-
 - **Los emblemas a una sola escala y el emblema y el protector del 2 (T99, T101; D128–D130)**: `ESCALA_EMBLEMA` (×776)
   pasa a `fauna/domain/emblema.ts` y la usan el cerdo, la abeja (~8,3 m, antes ~86 m) y el cangrejo herradura; el
   **cangrejo herradura** es el emblema del 2: nace en el agujero negro transparente y pasa sus fases reales (huevo,

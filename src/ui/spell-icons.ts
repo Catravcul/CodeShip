@@ -27,6 +27,10 @@ export const SPELL_ICON: Readonly<Record<string, string>> = {
   elemental: svg('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><path d="M7.5 9.5c1-1.5 1.5-2.5 1-4 1.5 1 2 2.5 1.5 4M15 8.5a1.6 1.6 0 0 0 3.2 0c0-1.2-1.6-3-1.6-3s-1.6 1.8-1.6 3M5.5 15.5h4M6.5 17.5h3M14.5 17.5l2-2.5 2 2.5z"/>'),
   /** T44, T54: an insect's round head and antennae over a standing human figure, with the turning arrow of a change. */
   "cambio-de-forma": svg('<circle cx="10" cy="6" r="3"/><path d="M8 3.5L6 1M12 3.5l2-2.5M10 9v7M6 12h8M7.5 22l2.5-6 2.5 6"/><path d="M18 8a4 4 0 0 1 0 8M18 16l-2 1M18 16l1 2"/>'),
+  /** T105 (D137): «Abismo»: a swimmer under the waves, with the bubbles of her breath and the weight of the deep over her. */
+  abismo: svg('<path d="M2 5c2-1.5 3-1.5 5 0s3 1.5 5 0 3-1.5 5 0 3 1.5 5 0"/><circle cx="8" cy="14" r="1.8"/><path d="M10 14.5l6 1.5 4 -1M12.5 15l-1 3M15 16l1 3"/><circle cx="6" cy="9.5" r=".8"/><circle cx="4.5" cy="11.5" r=".6"/><path d="M12 8v3M10.5 9.5L12 11l1.5-1.5"/>'),
+  /** T105 (D137): «Luz»: a glowing ball with its rays. */
+  luz: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>'),
   /** A heart line (the body read at a glance). */
   "lectura-del-cuerpo": svg('<path d="M2 12h4l2-5 3 10 2-6 2 3h7"/>'),
   /** A spring. */

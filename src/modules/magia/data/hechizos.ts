@@ -313,11 +313,49 @@ export const NUTRIR: Hechizo = {
 };
 
 /**
+ * T105 (Berón 2026-12-14, D137: «los hechizeros tienen hechizos para respirar bajo el agua y soportar la presión de las
+ * profundidades de modo que debería poder ir directamente, también tienen el hechizo de hacer luz»). FICCIÓN, contra la
+ * física REAL del fondo (domain/abismo.ts `peligrosDelAgua`): sin aire, ~744 bar a 7 434 m, −0,05 °C y oscuridad total.
+ * D53 (el mínimo): respirar, la presión y el frío son un solo hechizo, «Abismo» (los tres hacen falta a la vez para
+ * salir al fondo; nuestro); la luz, otro, «Luz», que sirve en cualquier sitio oscuro. Los dos, de estado (duran hasta
+ * cancelarlos). Sin especie que los enseñe: los saben los hechiceros (los maestros del 2 se los enseñan al salir nadando
+ * por la compuerta de arriba); con el grimorio magnate se tienen.
+ */
+export const ABISMO: Hechizo = {
+  id: "abismo",
+  nombre: "Abismo",
+  efecto: "respiras el agua y aguantas la presión y el frío del fondo del mar (en la fosa, ~744 bar y −0,05 °C) hasta que lo canceles: para salir nadando por la compuerta de arriba del santuario 2",
+  coste: 0.2,
+  enfriamientoS: 10,
+  duracionS: 1.5,
+  santuario: 2,
+  realidad: "ficcion",
+  inspiracion: `${CS}; lo que hacen de verdad los del fondo, llevado al extremo: las branquias sacan el oxígeno del agua; el pez caracol hadal protege sus proteínas de la presión con TMAO (Yancey et al. 2014); los peces antárticos no se congelan gracias a sus glucoproteínas anticongelantes (DeVries 1971); D137 de Berón (2026-12-14)`,
+  mundo: { tipo: "abismo" },
+  estado: true,
+  duelo: "escudo",
+};
+export const LUZ: Hechizo = {
+  id: "luz",
+  nombre: "Luz",
+  efecto: "una luz alrededor de ti que alumbra unos 30 m (en el fondo de la fosa, donde no llega el sol) hasta que la canceles",
+  coste: 0.1,
+  enfriamientoS: 4,
+  duracionS: 1,
+  santuario: 2,
+  realidad: "ficcion",
+  inspiracion: `${CS}; la bioluminiscencia, llevada al extremo: el 76 % de los animales del agua profunda dan luz (Martini y Haddock 2017); D137 de Berón (2026-12-14)`,
+  mundo: { tipo: "luz", radioM: 30 },
+  estado: true,
+  duelo: "presagio",
+};
+
+/**
  * Todos los hechizos del juego (T56, D53: el mínimo): los de estado (talla, volar, el cambio de forma), los del mundo
  * (rastrear, el aire, el rumbo), los del cuerpo (impulso, seis manos, cuidar) y el elemental. Es el grimorio magnate
  * (D35): un hechizo nuevo se añade aquí y entra solo en él (hechizos.test.ts comprueba que ninguno queda fuera).
  */
-export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, CAMBIO_DE_FORMA, RASTREAR, AIRE_DE_LAS_CUMBRES, RUMBO_DE_LA_DANZA, IMPULSO, SEIS_MANOS, CUIDAR, NUTRIR, ELEMENTAL];
+export const HECHIZOS: readonly Hechizo[] = [TALLA, VOLAR, CAMBIO_DE_FORMA, RASTREAR, AIRE_DE_LAS_CUMBRES, RUMBO_DE_LA_DANZA, IMPULSO, SEIS_MANOS, CUIDAR, NUTRIR, ELEMENTAL, ABISMO, LUZ];
 
 /**
  * T56: los hechizos de antes que se fundieron en otro (su id de antes → «hechizo:opción»): la tabla de grimorio.md y las
@@ -330,7 +368,7 @@ export const FUNDIDOS: Readonly<Record<string, string>> = Object.fromEntries(HEC
  * Sanctuary: la Magnate «conoce todos los hechizos» (docs/sistemas/jornada-y-rotacion.md).
  */
 export const MAGNATE_CORTO = `Como la Magnate: tu grimorio tiene los ${HECHIZOS.length} hechizos que existen, volar incluido, en todos los santuarios y en el espacio`;
-export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen, enteros, con todas sus opciones (la talla, volar, el cambio de forma, rastrear, impulso, cuidar, nutrir, el elemental y los propios de algunos insectos), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía y enfriamiento`;
+export const MAGNATE_TEXT = `Como la Magnate de Cold Sanctuary, que conoce todos los hechizos: tu grimorio tiene los ${HECHIZOS.length} que existen, enteros, con todas sus opciones (la talla, volar, el cambio de forma, rastrear, impulso, cuidar, nutrir, el elemental, abismo, luz y los propios de algunos insectos), en todos los santuarios y en el espacio. Cada uno sigue pidiendo lo suyo: energía y enfriamiento`;
 
 /**
  * El hechizo que enseña un ser (un insecto encargado, un poderoso del 1). T56: si enseña una opción de un hechizo (la

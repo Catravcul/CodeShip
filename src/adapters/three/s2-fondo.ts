@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { ENTRADA_S2 } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { ESCLUSA_S2, FUERA_DE_LA_ESCLUSA, bocaDelPozo, compuertasAbiertas, enElPozo, plantaEnMundo, type EsferaNave } from "@modules/aerial-sanctuary/data/planta-s2";
 import { limitingFactor } from "./limiting-factor";
+import { textSign } from "./interior/sign";
 import { eclssRackModel, mountOnWall, type EclssRackModel } from "./eclss-racks";
 
 /**
@@ -112,6 +113,12 @@ export function buildFondoS2(E: EsferaNave): FondoS2 {
   const luz = new THREE.PointLight(0xfff1c8, 2.2, 160, 1.2);
   luz.position.copy(up(-14));
   root.add(luz);
+  // T105 (D137: easy to find): its sign under it, like the plant's gate, seen from the floors far below.
+  const cartel = textSign("⤒ Compuerta: al fondo del mar");
+  cartel.scale.multiplyScalar(16);
+  cartel.position.copy(up(-10));
+  cartel.name = "s2-compuerta-arriba-cartel";
+  root.add(cartel);
   // The water lock's two gates (D103, T80: inner at the mouth, outer above the chamber): each two steel leaves with a
   // yellow ring and a wheel, that slide apart into the rock to open.
   const acero = new THREE.MeshStandardMaterial({ color: 0x5f666e, metalness: 0.5, roughness: 0.5, fog: false, side: THREE.DoubleSide });

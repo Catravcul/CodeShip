@@ -66,9 +66,13 @@ export const PROTAGONISTAS: Readonly<Record<2 | 3, readonly { readonly que: stri
     // T120 (D158): each place where a protagonist lives has its entry: the crab grows in its nursery (CRIANZA_LIMULO «nave»).
     ...(CRIANZA_LIMULO.donde === "nave" ? [{ que: "el cangrejo herradura en su criadero", area: CRIADERO_LIMULO_AREA }] : []),
     { que: "el cangrejo herradura adulto (fondo)", area: "fondo-hadal:emblema" },
+    // B4 (D163): the floor's guardian.
+    { que: "el Ichthyotitan (fondo)", area: "fondo-hadal:guardian" },
   ],
   3: [
     { que: "el dragón", area: "reino:dragon" },
+    // B2 (D163): the island's guardian.
+    { que: "el Quetzalcoatlus", area: "isla:quetzalcoatlus" },
     { que: "la abeja en su esfera", area: "entrenamiento:pupa" },
   ],
 };

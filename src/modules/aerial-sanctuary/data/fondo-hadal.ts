@@ -65,6 +65,12 @@ export const FOSA = {
 /** Where the adult emblem lies (nuestro: clear of the hatch, the volcano and the vents; its head 3 m short of the hatch's x). */
 export const EMBLEMA_HADAL = { x: 3 - 0.5 * 0.6 * ESCALA_EMBLEMA, z: 110 } as const;
 
+/**
+ * B4 (D163): where one looks up at the floor's guardian, the Ichthyotitan (data/ichthyotitan.ts), rounding the basin
+ * high over it: the basin's middle, south of the hatch, clear of the rest.
+ */
+export const GUARDIAN_HADAL = { x: 0, z: -90, r: 40 } as const;
+
 /** A place of the trench floor (T108, D138), for the ship's Mapa: where it is in the scene (m) and what is there. */
 export interface SitioFondo {
   readonly id: string;
@@ -92,6 +98,7 @@ export function sitiosFondo(): readonly SitioFondo[] {
     { id: "chimeneas", nombre: "Las chimeneas hidrotermales", que: `${FOSA.chimeneas.length} chimeneas oscuras con su tapete de bacterias y un brillo rojo débil en la boca (White et al. 2002)`, x: ch.x, z: ch.z, r: 12, reality: "real" },
     { id: "volcan", nombre: "El volcán submarino", que: "En la pared del arco, con la lava al rojo vivo que sale y se apaga en el agua (el arco de las Sandwich del Sur es volcánico)", x: FOSA.volcan.x, z: FOSA.volcan.z, r: FOSA.volcan.r, reality: "real" },
     { id: "carrona", nombre: "La carroña y la fauna hadal", que: `Un pez muerto en el sedimento, donde acuden los carroñeros; la fauna de esta fosa (Jamieson et al. 2021): ${fauna}`, x: FOSA.carrona.x, z: FOSA.carrona.z, r: 12, reality: "real" },
+    { id: "guardian", nombre: "El guardián: el Ichthyotitan", que: "Ichthyotitan severnensis, el mayor reptil marino conocido (~25 m), a la talla de los protectores: ronda la cuenca muy por encima de las paredes, guardando al emblema; en la oscuridad se le ve por el plancton que enciende al rozarlo. Desde aquí, mirando arriba", x: GUARDIAN_HADAL.x, z: GUARDIAN_HADAL.z, r: GUARDIAN_HADAL.r, reality: "ficcion" },
     { id: "xenofioforos", nombre: "El campo de xenofióforos", que: `${XENOFIOFOROS.n} xenofióforos, protistas gigantes de hasta ~${Math.round(XENOFIOFOROS.tamM.value * 100)} cm, bultos frágiles sobre el sedimento alrededor de la compuerta`, x: -40, z: 40, r: 60, reality: "real" },
   ];
 }

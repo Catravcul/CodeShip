@@ -27,11 +27,12 @@ import { DRAGON_AREA } from "@modules/aerial-sanctuary/data/dragon";
  */
 const sinTilde = (s: string): string => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const nacidos = Array.from({ length: ABEJAS_EN_ROTACION }, (_, i) => i + 1);
-const SANTUARIOS: readonly { readonly n: number; readonly nombre: string; readonly censo: readonly Personaje[]; readonly registros: Readonly<Record<string, readonly string[]>> }[] = [
+const SANTUARIOS: readonly { readonly n: number; readonly nombre: string; readonly censo: readonly Personaje[]; readonly partes: number; readonly registros: Readonly<Record<string, readonly string[]>> }[] = [
   {
     n: 1,
     nombre: "1 Terrestre",
     censo: censoS1([1, 2]),
+    partes: 1,
     registros: {
       "personal (STAFF)": STAFF.filter((q) => !personRule(q).oculto),
       "maestros (MAESTROS_S1)": MAESTROS_S1.map((m) => m.id),
@@ -42,12 +43,14 @@ const SANTUARIOS: readonly { readonly n: number; readonly nombre: string; readon
     n: 2,
     nombre: "2 Marino",
     censo: censoS2(),
+    partes: 2,
     registros: { "maestros (MAESTROS_S2)": MAESTROS_S2.map((m) => m.id), "el emblema (EMBLEMA_S2)": [EMBLEMA_S2.id], "la planta (PERSONAL_PN)": PERSONAL_PN.quienes, "la jornada del 2": JORNADA_S2.miembros.map((m) => m.id) },
   },
   {
     n: 3,
     nombre: "3 Aéreo (reino e isla)",
     censo: censoS3(nacidos),
+    partes: 2,
     registros: { "entrenadoras (TRAINERS)": TRAINERS.map((t) => t.id), "maestros (MAESTROS)": MAESTROS.map((m) => m.id), "la jornada del 3": JORNADA_S3.miembros.map((m) => m.id) },
   },
 ];
@@ -62,10 +65,10 @@ describe("D153 (T116): humanos, maestros, emblemas y protectores, siempre en «P
         expect(new Set(ids).size).toBe(ids.length);
       });
 
-      it("tiene su emblema (en forma animal y humana) y su protector", () => {
+      it("tiene su emblema (en forma animal y humana) y un protector por parte (D163: dos partes, un guardián en cada una)", () => {
         expect(S.censo.some((p) => p.clase === "emblema" && p.forma === "animal")).toBe(true);
         expect(S.censo.some((p) => p.clase === "emblema" && p.forma === "humana")).toBe(true);
-        expect(S.censo.filter((p) => p.clase === "protector").length).toBe(1);
+        expect(S.censo.filter((p) => p.clase === "protector").length).toBe(S.partes);
         expect(S.censo.some((p) => p.clase === "humano")).toBe(S.n !== 2 || PERSONAL_PN.quienes.length > 0);
         expect(S.censo.some((p) => p.clase === "maestro")).toBe(true);
       });
@@ -89,10 +92,10 @@ describe("D153 (T116): humanos, maestros, emblemas y protectores, siempre en «P
       const n = Number(f[1]!.split(" ")[0]);
       const S = SANTUARIOS.find((x) => x.n === n);
       expect(S, `santuario ${n}: su censo de Personajes falta en personajes.test.ts`).toBeDefined();
-      const emblema = S!.censo.find((p) => p.clase === "emblema" && p.forma === "animal")!;
-      const protector = S!.censo.find((p) => p.clase === "protector")!;
-      expect(f[2], `santuario ${n}: emblema`).toContain(sinTilde(emblema.nombre.replace(/^(el|la) | \(.*\)$/gi, "")));
-      expect(f[4], `santuario ${n}: protector`).toContain(sinTilde(protector.nombre.replace(/^(el|la) | \(.*\)$/gi, "")));
+      const nombre = (p: Personaje) => sinTilde(p.nombre.replace(/^(el|la) | \(.*\)$/gi, ""));
+      // D163: every emblem and every protector (one per part) is in its row.
+      for (const e of S!.censo.filter((p) => p.clase === "emblema" && p.forma === "animal")) expect(f[2], `santuario ${n}: emblema`).toContain(nombre(e));
+      for (const p of S!.censo.filter((q) => q.clase === "protector")) expect(f[4], `santuario ${n}: protector`).toContain(nombre(p));
     }
   });
 

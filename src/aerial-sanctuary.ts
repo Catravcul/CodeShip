@@ -144,7 +144,9 @@ import { DragonDronesVista } from "./adapters/three/s3-dragon-drones";
 import { DRAGON_AREA as HANGAR_DRONES, DRONES_EN_ESCENA } from "@modules/aerial-sanctuary/data/dragon-drones";
 import { DragonVista } from "./adapters/three/s3-dragon";
 import { DRAGON_AREA, rondaDragon } from "@modules/aerial-sanctuary/data/dragon";
-import { EMBLEMA_ANIMAL_S2, PROTECTOR_S2, PROTECTOR_S3, censoS2, censoS3, type PersonajeS23 } from "@modules/aerial-sanctuary/application/personajes";
+import { ESCALA_QUETZAL, rondaQuetzal } from "@modules/aerial-sanctuary/data/quetzalcoatlus";
+import { QUETZALCOATLUS } from "@modules/fauna/data/morfologia/guardianes";
+import { EMBLEMA_ANIMAL_S2, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3, censoS2, censoS3, type PersonajeS23 } from "@modules/aerial-sanctuary/application/personajes";
 import { claseDe, personajesDe, type PersonajeAhora } from "@modules/tasks/application/personajes";
 import { buildMolinos } from "@modules/aerial-sanctuary/data/molinos-arbol";
 import { cajasDelReino } from "@modules/aerial-sanctuary/data/vuelo-reino";
@@ -892,6 +894,10 @@ function personasDelMapa(): AreaPerson[] {
       const q = trainers.find((r) => r.id === p.id);
       return q && aqui(q.x, q.z) ? filaEntrenadora(q) : undefined;
     }
+    if (p.id === GUARDIAN_ISLA_S3) {
+      if (!quetzal) return nodo && { desc: `${claseDe(p)} · en la isla, de ronda alrededor de las columnas de los molinos`, at: nodo.centre };
+      return { desc: `${claseDe(p)} · ${quetzal.estado.label}`, at: mapPoint(quetzal.estado.en, "entrenamiento") };
+    }
     if (p.id === PROTECTOR_S3) {
       if (!dragon) return nodo && { desc: `${claseDe(p)} · en el reino, de ronda alrededor de las hélices de los molinos`, at: nodo.centre };
       return { desc: `${claseDe(p)} · ${dragon.estado.label}`, at: mapPoint(dragon.estado.en, "entrenamiento") };
@@ -1077,6 +1083,15 @@ const dragon = REINO_Z && molinos?.molinos ? new DragonVista(rondaDragon(L, moli
 if (dragon) {
   outside.add(dragon.root);
   const R = dragon.ronda;
+  camera.far = Math.max(camera.far, R.radio + R.envergadura / 2 + R.ocupado.r + 800);
+  camera.updateProjectionMatrix();
+}
+// B2 (D163): the island's guardian, the Quetzalcoatlus as it was (no dragon's features), at the protectors' size, flies
+// round the island's molinos' columns under the clouds, over the birds (data/quetzalcoatlus.ts rondaQuetzal).
+const quetzal = ISLA_Z && molinos?.molinos ? new DragonVista(rondaQuetzal(molinos.molinos), { morf: QUETZALCOATLUS, escala: ESCALA_QUETZAL, nombre: "quetzalcoatlus-guardian", boca: 0.04 }) : undefined;
+if (quetzal) {
+  outside.add(quetzal.root);
+  const R = quetzal.ronda;
   camera.far = Math.max(camera.far, R.radio + R.envergadura / 2 + R.ocupado.r + 800);
   camera.updateProjectionMatrix();
 }
@@ -3138,6 +3153,7 @@ function frame(now: number): void {
   abeja?.update(dt, days, hour(), body, camera);
   emblemaS2?.update(dt, hour(), camera, body);
   dragon?.update(clock);
+  quetzal?.update(clock);
   dragonDrones?.update(clock, dt);
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.
@@ -3227,6 +3243,8 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   layout: L,
   // D135 (T104): the dragon (its round and its state); D121 (T94): the dragon of drones, phase 2 (undefined).
   dragon,
+  // B2 (D163): the island's guardian, the Quetzalcoatlus (only on the island).
+  quetzal,
   dragonDrones,
   // D110, D112 (T88), D156 (T118): the zone, its door's threshold and the door.
   zona: ZONA,

@@ -9,6 +9,8 @@ import { real } from "./tipos";
  * superficie muy por encima (D65: bajo el fondo marino).
  */
 const W = (pg: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${pg}`;
+/** El kraken de la leyenda (ficción, T103): Pontoppidan 1755, resumido por la Britannica de 1778. */
+const PONTOPPIDAN = "Pontoppidan 1755, The Natural History of Norway, parte II, cap. VIII; Encyclopaedia Britannica, 2.ª ed. 1778, «Kraken» (https://jimclifford.ca/early_encyclopedia_britannica/articles/1778/eb_2nd_1778_008554.html)";
 const PI = Math.PI;
 const HONDO = 4;
 
@@ -113,14 +115,14 @@ const ESPECIES: readonly Especie[] = [
     ],
   },
   {
-    // T101 (D129, D130): el protector del 2, el kraken, con las conductas reales del calamar colosal.
-    id: "kraken", come: { forma: "pez", mide: 0.6, nombre: "una merluza negra", presa: true }, cria: { mide: 0.02, nombre: "un huevo", huevo: true },
+    // T103 (D133): el protector del 2, el kraken de la leyenda (ficción), con lo que cuenta de él Pontoppidan (1755).
+    id: "kraken", come: { forma: "pez", mide: 0.004, nombre: "un banco de peces", presa: true }, cria: { mide: 0.05, nombre: "un kraken joven" },
     cs: [
-      ["caza", "acecho", "Caza al acecho", "Espera quieto en la oscuridad y atrapa al pez que pasa con los ganchos de los tentáculos.", W("Colossal_squid")],
-      ["alimentacion", "poco", "Come muy poco", "Su metabolismo es tan lento que un adulto de 500 kg tendría bastante con ~30 g de presa al día.", "Rosa y Seibel 2010, Journal of the Marine Biological Association of the UK 90: 1375–1378"],
-      ["defensa", "ojos", "Ve venir al cachalote", "Sus ojos, los más grandes del reino animal, ven a lo lejos la luz que encienden los cachalotes al cazar.", "Nilsson et al. 2012, Current Biology 22: 683–688"],
-      ["sueno", "flotar", "Flota sin gastar", "Pasa horas a media agua, quieto, con las aletas apenas moviéndose.", W("Colossal_squid")],
-      ["reproduccion", "profundo", "Los jóvenes, arriba", "Los jóvenes viven cerca de la superficie y bajan al crecer; los adultos, de 200 a 4 000 m.", W("Colossal_squid")],
+      ["alimentacion", "cebo", "Ceba a los peces", "Unos meses come sin parar y otros vacía; esa agua espesa atrae a los peces, y entonces abre los brazos y se los traga.", PONTOPPIDAN],
+      ["sueno", "bajio", "Yace como un bajío", "Quieto en el fondo, hace que los pescadores sonden 20–30 brazas en lugar de 80–100; encima se juntan los peces.", PONTOPPIDAN],
+      ["defensa", "mastiles", "Alza los brazos como mástiles", "Sube despacio hasta que su lomo asoma como una isla de milla y media y alza los brazos, tan altos como los mástiles de un barco mediano; podría hundir al mayor navío.", PONTOPPIDAN],
+      ["caza", "remolino", "Se hunde con un remolino", "Se hunde despacio y su hundimiento levanta un oleaje y un remolino que arrastran lo que hay alrededor.", PONTOPPIDAN],
+      ["nacimiento", "varado", "El kraken joven varado", "Pontoppidan cuenta de uno, «quizá joven y descuidado», que en 1680 quedó varado y murió junto a la iglesia de Alstahaug, en la isla de Alsta.", `${PONTOPPIDAN}; ${W("Kraken")}`],
     ],
   },
   {

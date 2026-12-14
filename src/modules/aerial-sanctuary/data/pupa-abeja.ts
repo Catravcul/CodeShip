@@ -1,6 +1,7 @@
 import type { Rect, Solid } from "../domain/walk";
 import type { AreaDef } from "./layout";
-import { CELL } from "../domain/abeja";
+import { BEE_EGG, BEE_LIFE, CELL, beeAt } from "../domain/abeja";
+import type { VientreEmblema } from "@modules/fauna/domain/vientre";
 import { GIANT, HOLLOW, NAVE, type EscenaPisos, type HollowBuilder } from "./montana";
 import { NUBE_ABEJA } from "./pisos-nube";
 import { AGUJERO_NEGRO_TALLA } from "./agujero-negro";
@@ -541,3 +542,26 @@ export function buildPupa(b: HollowBuilder, lookout: { readonly x: number; reado
 
 /** The comb as a solid: its box (nothing over it); none without it (D55). */
 export const pupaSolid = (p: Pick<PupaPlan, "panal">): Solid | undefined => p.panal?.caja;
+
+/**
+ * D145 (T111): her womb, for the rule of the wombs (fauna/domain/vientre.ts): the whitish sphere of the kingdom (with her
+ * brood cell in it) holds her while she is prenatal, the egg, the larva, the prepupa and the pupa (k < 1); she is BORN
+ * when the adult emerges: the hatching of the egg (day 3) is not a birth for her, for the larva never leaves its cell —
+ * the nurses feed it there and wax it in on day 8, it spins its cocoon and pupates in it — and beekeepers say a bee is
+ * «born» («nace») when she gnaws through the cap on day 19–21. Then she leaves at once, through the mist, to her place
+ * on the sphere's outside, at her adult size (she grows no more).
+ */
+export const VIENTRE_ABEJA: VientreEmblema = {
+  santuario: 3,
+  emblema: "la abeja",
+  vientre: "la esfera del reino",
+  nacer: "la emergencia de la adulta (día 19): roe el opérculo y sale de su celda; la larva no sale nunca de ella (la alimentan dentro y la tapan con cera el día 8)",
+  fin: BEE_LIFE.landed + 0.05,
+  en: (k) => {
+    if (k >= BEE_LIFE.landed) return { prenatal: false, lugar: "ninguno", largo: 0 };
+    if (k >= 1) return { prenatal: false, lugar: "saliendo", largo: LARGO_ABEJA };
+    const b = beeAt(k);
+    const parte = b.egg > 0.5 ? BEE_EGG.length : b.bee > 0 ? b.bee : b.larva;
+    return { prenatal: true, lugar: "vientre", largo: parte * LARGO_ABEJA };
+  },
+};

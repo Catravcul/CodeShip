@@ -257,7 +257,7 @@ export const NOCHE_KRAKEN = { desde: 20, hasta: 6 } as const;
 /** What it does at `hour`, with a horseshoe crab growing in the black hole (`cuna`) or swimming out (`sale`). */
 export function tramoKraken(hour: number, cuna: boolean, sale = false): TramoKraken {
   if (sale) return { que: "deja-pasar", label: "Deja pasar al cangrejo herradura que sale: quieto, le abre hueco entre dos brazos, por encima de su lomo, hasta la compuerta de arriba" };
-  if (cuna) return { que: "guarda", label: "Guarda la cuna del emblema: tendido bajo la compuerta de arriba, la única salida, quieto y mirando al agujero negro donde crece un cangrejo herradura" };
+  if (cuna) return { que: "guarda", label: "Guarda la cuna del emblema: tendido bajo la compuerta de arriba, la única salida, quieto y mirando al agujero negro donde se gesta un cangrejo herradura" };
   const h = ((hour % 24) + 24) % 24;
   if (h >= NOCHE_KRAKEN.desde || h < NOCHE_KRAKEN.hasta) return { que: "acecha", label: "De noche, al acecho: quieto como un bajío bajo el techo de la nave, con los brazos tendidos por la pared (como lo cuenta Pontoppidan)" };
   return { que: "ronda", label: "Ronda la compuerta de arriba: gira despacio alrededor de ella, con los brazos por la pared de la nave" };

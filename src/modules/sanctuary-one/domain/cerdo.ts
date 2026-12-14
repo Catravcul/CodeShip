@@ -16,6 +16,7 @@
  * the morphology library's pig (fauna/data/morfologia/cerdo.ts), scaled to its length at that age.
  */
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
+import type { VientreEmblema } from "@modules/fauna/domain/vientre";
 import { advanceCycle, ramp, stageIn, type EmbryoStage } from "@modules/fauna/domain/globe-embryo";
 import { CERDO_L } from "@modules/fauna/data/morfologia/cerdo";
 import { ALARGA, conceptoAt, tramos, type Concepto } from "./cerdo-concepto";
@@ -156,3 +157,17 @@ export function advance(kk: number, dtSeconds: number, minutes: number): number 
 export function nextIn(kk: number, minutes: number): number | undefined {
   return kk >= LIFE.gone ? Math.max(0, (1 + lifeShare(minutes) - kk) * minutes * 60) : undefined;
 }
+
+/**
+ * D145 (T111): its womb, for the rule of the wombs (fauna/domain/vientre.ts): the water globe holds it only while it is
+ * prenatal (k < 1); at birth the sac breaks and the piglet swims out by the globe's nozzle at its newborn size (it grows
+ * in the sea, as a member: cerdo-miembro.ts); then the globe is empty.
+ */
+export const VIENTRE_CERDO: VientreEmblema = {
+  santuario: 1,
+  emblema: "el cerdo",
+  vientre: "el globo de agua",
+  nacer: "el parto (día 114 de gestación): se rompe la bolsa y el lechón sale del globo por su boquilla al mar",
+  fin: LIFE.gone + 0.05,
+  en: (kk) => (kk < 1 ? { prenatal: true, lugar: "vientre", largo: largoReal(kk * GESTACION_DIAS) * ESCALA } : kk < LIFE.gone ? { prenatal: false, lugar: "saliendo", largo: RECIEN_NACIDO_M } : { prenatal: false, lugar: "ninguno", largo: 0 }),
+};

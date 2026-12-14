@@ -61,6 +61,8 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
   del fondo, nuestro) con sus fases y su forma humana.
 - [x] **B4** · Ichthyotitan guardián del fondo, a la talla de los protectores, con prueba. Hecho:
   `data/ichthyotitan.test.ts`; se le ve por el plancton que enciende (nuestro). Falta nada.
+- [ ] **B8** · Esculpir a detalle (como el kraken y el dragón) el Quetzalcoatlus, el Ichthyotitan, la paloma y el pez
+  borrón: hoy son figuras de bloques (Berón 2026-12-15: «¿los dinosaurios han sido hechos a detalle?»).
 - [ ] **B5** · Medusa (p. ej. la melena de león) como maestro del 2, si Berón la quiere (la propuso como guardián).
 - [ ] **B6** · Las dos partes del 1 y su segundo emblema y guardián; luego 4, 5 y 6.
 - [ ] **B7** · Las pruebas de Personajes, vientres y protectores, extendidas a dos por santuario. Hecho en parte (con
@@ -87,6 +89,9 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 - [ ] **D6** · Recorrido PX Mapa → planta → compuerta en `tools/experiencia`.
 - [ ] **D7** · Irosene y Lizmibet: ¿planta o Cuartel? (Berón).
 - [ ] **D8** · Las esferas del 2, quietas hasta que el andar las siga.
+- [ ] **D10** · Luz desde los ojos (conos como los focos del submarino, misma intensidad) con rangos de intensidad y
+  alcance; hechizo de visión por eco (ecolocalización: el fondo y los animales como contornos que se encienden). El calor no
+  sirve (el agua absorbe el infrarrojo). Berón 2026-12-15 00:19.
 - [ ] **D9** · El cangrejo adulto del fondo, sin conductas.
 
 ## E. Santuario 3

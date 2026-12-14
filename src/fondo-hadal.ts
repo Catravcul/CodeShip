@@ -122,7 +122,7 @@ class FondoHadal implements EscenaCompuerta {
   private readonly ui = document.createElement("div");
   private readonly hud = document.createElement("div");
   private readonly toast = document.createElement("div");
-  private readonly guia = document.createElement("div");
+  private readonly hoja = document.createElement("div");
   private readonly plancton: THREE.Points;
   private readonly brillo: Float32Array;
   private readonly nieve: THREE.Points;
@@ -399,18 +399,12 @@ class FondoHadal implements EscenaCompuerta {
     u.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:5;font:13px system-ui,sans-serif;color:#cfe6f0";
     this.hud.style.cssText = "position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 8px);text-shadow:0 1px 2px #000;line-height:1.35";
     this.toast.style.cssText = "position:absolute;left:50%;top:22%;transform:translateX(-50%);max-width:80%;text-align:center;background:rgba(0,10,16,.7);padding:8px 12px;border-radius:10px;opacity:0;transition:opacity .4s";
-    this.guia.style.cssText = "position:absolute;left:8px;right:8px;top:12%;bottom:30%;overflow:auto;background:rgba(2,10,16,.92);border:1px solid #2a4654;border-radius:12px;padding:12px;pointer-events:auto;display:none;font-size:12.5px";
+    this.hoja.style.cssText = "position:absolute;left:8px;right:8px;top:12%;bottom:30%;overflow:auto;background:rgba(2,10,16,.92);border:1px solid #2a4654;border-radius:12px;padding:12px;pointer-events:auto;display:none;font-size:12.5px";
     // T105: a nado, en la esquina, sus hechizos y lo que contrarrestan (bajo el HUD).
     this.hechizosEl.className = "fondo-hadal-hechizos";
     this.hechizosEl.style.cssText = "position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 66px);display:flex;flex-direction:column;gap:4px;font-size:12px";
-    // T117: la guía del sitio, en un botón del HUD («+» es Misiones, como en la nave).
-    const guiaBtn = document.createElement("button");
-    guiaBtn.textContent = "Guía";
-    guiaBtn.className = "fondo-hadal-guia-btn";
-    guiaBtn.setAttribute("aria-label", "Guía del fondo de la fosa");
-    guiaBtn.style.cssText = "position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);pointer-events:auto;background:rgba(0,20,30,.7);color:#cfe6f0;border:1px solid #2a4654;border-radius:10px;padding:5px 10px;font:13px system-ui,sans-serif";
-    guiaBtn.addEventListener("click", () => this.verGuia());
-    u.append(this.hud, this.hechizosEl, this.toast, this.guia, guiaBtn);
+    // A5 (Berón 2026-12-14): no button of its own; its guide is on top of the ship's Mapa («−»).
+    u.append(this.hud, this.hechizosEl, this.toast, this.hoja);
     this.host.root.appendChild(u);
   }
 
@@ -420,23 +414,19 @@ class FondoHadal implements EscenaCompuerta {
     this.toastS = s;
   }
 
-  private verGuia(): void {
-    const g = this.guia;
-    if (g.style.display === "block") {
-      g.style.display = "none";
-      return;
-    }
+  /** A5/A6: the trench floor's guide, on top of the ship's Mapa. */
+  guia(): { titulo: string; html: string } {
     const L = LUZ_HADAL;
     const fauna = ESPECIES_HADAL.map((e) => `<li><b>${e.nombre.replace(/^una? /, "")}</b> (${e.nivel}): ${e.dieta}. <i>${e.luz}</i></li>`).join("");
-    g.innerHTML = `<b>El fondo de la fosa de las Sandwich del Sur</b> (Factorian Deep, ${fmt(FOSA.profundidad.value)} m, ~${fmt(FOSA.presionBar)} bar, ${FOSA.aguaC.toLocaleString("es-ES")} °C; real)<br>
+    return { titulo: "el fondo de la fosa de las Sandwich del Sur", html: `<p>Factorian Deep, ${fmt(FOSA.profundidad.value)} m, ~${fmt(FOSA.presionBar)} bar, ${FOSA.aguaC.toLocaleString("es-ES")} °C; real.<br>
 <small>${FOSA.profundidad.source}</small>
 <p><b>La luz.</b> Sin sol: por debajo de ~${fmt(L.sinSol.value)} m no llega. Los focos del Limiting Factor (diez LED de 20 000 lm) hacen conos que el agua dispersa y apaga. El plancton se enciende al rozarlo; las chimeneas brillan rojo, débil; la lava del volcán, al rojo vivo al salir. Sin infrarrojo: el agua lo absorbe.</p>
 <p><b>La cadena.</b> Todo viene de arriba: la nieve marina y la carroña.</p><ul>${fauna}</ul>
 <p><b>El emblema del santuario 2.</b> Contra la pared del antearco, medio enterrado, el cangrejo herradura adulto (${LIMULO.latin}): se gestó en el agujero negro de la nave, creció muda a muda en su criadero del fondo de la nave y salió por esta compuerta ya crecido, como los adultos de verdad dejan sus aguas de cría por mar abierto; aquí mide ${fmt(adultoLimulo())} m (60 cm de verdad, ×${ESCALA_EMBLEMA} como todos los emblemas). Dentro de la nave vive en su forma humana. Su sangre es azul; cada año se sangran ~${fmt(LIMULO.sangradosAlAno)} para el LAL y muere entre el ${Math.round(LIMULO.muerenMin * 100)} y el ${Math.round(LIMULO.muerenMax * 100)} % (ASMFC).</p>
 <p>Xenofióforos sobre el sedimento: protistas gigantes, no animales. El pez más hondo visto: ${fmt(RECORD_PEZ.value)} m (otra fosa).</p>
-<p><small>${L.chimeneas.source}<br>${L.lava.source}<br>${L.bioluminiscencia.source}<br>${L.infrarrojo.source}<br>${FOSA.source}</small></p>`;
-    g.style.display = "block";
+<p><small>${L.chimeneas.source}<br>${L.lava.source}<br>${L.bioluminiscencia.source}<br>${L.infrarrojo.source}<br>${FOSA.source}</small></p>` };
   }
+
 
   // ── Cada fotograma ──
   frame(dt: number): void {

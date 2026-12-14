@@ -88,6 +88,8 @@ export interface EscenaCompuerta {
   dispose(): void;
   /** T117 (D154): el Mapa lleva a un sitio de la escena (su id sin el prefijo); false si no lo tiene. */
   ir?(sitio: string): boolean;
+  /** A5/A6: its guide, shown on top of the ship's Mapa (no button of its own on the HUD). */
+  guia?(): { readonly titulo: string; readonly html: string };
   /** Para las pruebas en vivo. */
   readonly debug?: unknown;
 }

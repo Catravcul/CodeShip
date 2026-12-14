@@ -169,3 +169,31 @@ export function withPeople(map: AreaMap, people: readonly AreaPerson[]): AreaMap
 export function personOf(n: AreaNode): string | undefined {
   return n.id.startsWith(PERSON) ? n.id.slice(PERSON.length) : undefined;
 }
+
+/** A6: the icon of a row of the Mapa, by its category (the same in every sanctuary). */
+export function iconoCategoria(c?: string): string {
+  if (!c) return "📍";
+  if (c === PEOPLE_CATEGORY) return "👤";
+  const t = c.toLowerCase();
+  const tabla: readonly [RegExp, string][] = [
+    [/piso|planta \d|nivel/, "🏢"],
+    [/tronco|columna/, "🌳"],
+    [/zona|isla|exterior|casquete/, "🏝️"],
+    [/nuclear|reactor|energ/, "⚛️"],
+    [/fondo|mar|agua|submar/, "🌊"],
+    [/instala|taller|f[aá]brica|m[aá]quina/, "🛠️"],
+    [/cocina|comida|huerto|granja/, "🍽️"],
+    [/gimnasio|entren/, "🏋️"],
+    [/criatura|animal|fauna|maestro|emblema|protector/, "🐾"],
+  ];
+  return tabla.find(([r]) => r.test(t))?.[1] ?? "📍";
+}
+
+/** A6 (Berón 2026-12-14): a line's short part (its first sentence) and the rest, behind «más». */
+export function descCorta(desc: string, max = 110): { readonly corta: string; readonly resto?: string } {
+  if (desc.length <= max) return { corta: desc };
+  const punto = desc.slice(0, max).search(/\.(\s|$)(?![^(]*\))/);
+  if (punto > 20) return { corta: desc.slice(0, punto + 1), resto: desc.slice(punto + 1).trim() };
+  const corte = Math.max(desc.lastIndexOf(" ", max), 20);
+  return { corta: `${desc.slice(0, corte).trim()}…`, resto: `…${desc.slice(corte).trim()}` };
+}

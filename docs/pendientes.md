@@ -20,12 +20,17 @@
   luego sigue a pie: debe aparecer en el sitio pedido.
   Hecho: con teletransporte, la planta deja frente al equipo de la sala y el fondo al borde del sitio, mirándolo; con
   «Viaje», sigue yendo por su cuenta. Falta comprobarlo en vivo.
-- [ ] **A5 · Un solo mando y una sola UI en todas partes**: quitar los botones propios de Guía y Plano/Mapa de la planta y
+- [x] **A5 · Un solo mando y una sola UI en todas partes**: quitar los botones propios de Guía y Plano/Mapa de la planta y
   del fondo; todo por los controles compartidos. Prueba que compruebe que cada escena/área usa el mismo mando y las mismas
   ventanas.
+  Hecho: la planta y el fondo sin botones propios; su guía sale arriba del Mapa compartido (plegable); prueba
+  `src/ui/mando-unico.test.ts`.
 - [ ] **A6 · Nueva ventana del Mapa** (migrar mapas y Guía a ella), con el diseño de la de Misiones: icono representativo
   por fila, planos de los lugares / imagen de los personajes, mini descripción con «más» subrayado al final que despliega
   (collapsible) la descripción larga (como las de la Guía de la planta). La misma en todos los santuarios y sus áreas.
+  En parte: cada fila con su icono por categoría y la línea larga tras «más» plegable (en todas las ventanas que
+  comparten `optionsHtml`: Mapa, Misiones, inicio, vuelos); la guía de la escena arriba del Mapa. Falta: planos de
+  los lugares e imagen de los personajes en la fila.
 - [ ] **A7 · Portadas nuevas** (pantalla de carga / inicio): hoy son cuadros que ocupan parte de la pantalla; a pantalla
   completa, con los guardianes dibujados **fuera del marco**, envolviéndolo. **Una portada por área** de cada santuario.
 

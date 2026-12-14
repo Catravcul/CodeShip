@@ -1,6 +1,7 @@
 import { mapGestures } from "./map-gestures";
 import { ICON } from "./icons";
 import { clampZoom, turnBy, type MapLimits, type MapView } from "./map-window-model";
+import { descCorta } from "@modules/tasks/application/areas";
 import "./nav-map.css";
 import "./map-window.css";
 
@@ -23,7 +24,10 @@ export interface MapOption {
   readonly selectable?: boolean;
   /** Why its action cannot be done now: shown in the row, with the lock, and the button is off. */
   readonly locked?: string;
+  /** A6: its icon (an emoji or a glyph) before the name, as the rows of Misiones. */
+  readonly icon?: string;
 }
+
 
 export interface MapWindowOptions {
   /** Classes of the window (always with `nav-map`, whose styles it shares). */
@@ -183,9 +187,13 @@ export function optionsHtml(options: readonly MapOption[], o: { cls?: string; go
     .map((n) => {
       const off = n.selectable === false;
       const lock = n.locked ? `<i class="mw-lock"><b aria-hidden="true">⊘</b> ${esc(n.locked)}</i>` : "";
-      const pick = `<button class="${k("pick")}" data-pick="${esc(n.id)}" aria-label="${esc(n.pickLabel)}"${off ? ` aria-disabled="true"` : ""}><b>${esc(n.name)}${n.tag ? ` <em>${esc(n.tag)}</em>` : ""}</b>${n.sub ? `<small>${esc(n.sub)}</small>` : ""}<span>${esc(n.desc)}</span>${lock}</button>`;
+      // A6 (Berón 2026-12-14 21:44): an icon per row and a short line; the long one behind «más» (collapsible).
+      const d = descCorta(n.desc);
+      const icon = n.icon ? `<i class="mw-icon" aria-hidden="true">${esc(n.icon)}</i>` : "";
+      const pick = `<button class="${k("pick")}" data-pick="${esc(n.id)}" aria-label="${esc(n.pickLabel)}"${off ? ` aria-disabled="true"` : ""}><b>${icon}${esc(n.name)}${n.tag ? ` <em>${esc(n.tag)}</em>` : ""}</b>${n.sub ? `<small>${esc(n.sub)}</small>` : ""}<span>${esc(d.corta)}</span>${lock}</button>`;
       const go = `<button class="tb-go mw-go" data-${goAttr}="${esc(n.id)}" aria-label="${esc(n.actionLabel)}"${n.locked ? " disabled" : ""}>${esc(n.action)}</button>`;
-      return `<div class="${k("row")}${n.locked ? " locked" : ""}${off ? " off" : ""}" data-row="${esc(n.id)}">${pick}${go}</div>`;
+      const mas = d.resto ? `<details class="mw-mas"><summary>más</summary><p>${esc(d.resto)}</p></details>` : "";
+      return `<div class="${k("row")}${n.locked ? " locked" : ""}${off ? " off" : ""}" data-row="${esc(n.id)}">${pick}${go}${mas}</div>`;
     })
     .join("");
 }

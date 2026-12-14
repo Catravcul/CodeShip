@@ -844,6 +844,8 @@ const areasWindow = new AreasWindow(root, {
   // it cannot place (in the other zone, behind a gate), at its place of the Map. In the 2, also the trainers in its ship.
   people: () => personasDelMapa(),
   goPerson: (id) => goToTrainer(id),
+  // A5/A6: behind a gate, its guide on top of the Mapa (the plant's, the trench floor's): no buttons of its own.
+  guia: () => compuertaHost.current?.guia?.(),
   // A3 (application/ligado-s23.ts destinosTeletransporte): by teleport, only the places with an activity.
   row: (n) => (settings.value.taskTravel === "teletransporte" && !n.id.startsWith("zona:") && personOf(n) === undefined && !destinosTele.has(n.id) && zonaArea.get(n.id) !== "isla" ? { locked: "Sin actividad: su teletransporte se gana con misiones (con «Viaje» se llega)" } : {}),
 });

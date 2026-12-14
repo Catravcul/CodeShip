@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-14
+- A5/A6: la planta y el fondo sin botones propios (su guía, arriba del Mapa); filas del Mapa con icono y «más» plegable.
 - A4 (2): con teletransporte, «Ir» a un sitio de la planta o del fondo aparece en el sitio, no en la entrada.
 - A2/A3 (2 y 3): ningún «Ir» deja cayendo (un sitio sin suelo deja volando); con teletransporte, el Mapa solo lleva a sitios con actividad (los demás con candado; con «Viaje» se llega).
 

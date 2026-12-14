@@ -1,4 +1,4 @@
-import { personOf, PEOPLE_CATEGORY, scopeOfNode, withPeople, type AreaMap, type AreaPerson, type AreaNode, type AreaScope, type AreaVec } from "@modules/tasks/application/areas";
+import { iconoCategoria, personOf, PEOPLE_CATEGORY, scopeOfNode, withPeople, type AreaMap, type AreaPerson, type AreaNode, type AreaScope, type AreaVec } from "@modules/tasks/application/areas";
 import type { Vehicle } from "@modules/tasks/application/task-list";
 import { settings } from "./settings-store";
 import { onCloseRequest, windowState } from "./hud-windows";
@@ -47,6 +47,8 @@ export interface AreasDeps {
   row?(n: AreaNode): Partial<Pick<MapOption, "action" | "actionLabel" | "locked" | "sub" | "tag" | "desc">>;
   /** What the list says when nothing is shown. */
   readonly empty?: string;
+  /** A5/A6: the guide of the scene she is in (behind a gate: the plant's, the trench floor's), on top of the list, collapsible. */
+  guia?(): { readonly titulo: string; readonly html: string } | undefined;
   /**
    * Its own «Viaje o teletransporte» instead of the shared one (each carpet station keeps its own, Berón 2026-11-20):
    * what it reads now, how to change it, the heading and what the gear says of it.
@@ -338,13 +340,16 @@ export class AreasWindow {
           tag: here ? "Aquí" : undefined,
           sub: [sub, n.code].filter(Boolean).join(" · ") || undefined,
           desc: n.desc,
+          icon: iconoCategoria(n.category),
           action: "Ir",
           actionLabel: personOf(n) !== undefined ? `Ir donde está ${n.label}` : `Ir a ${n.label}${here ? " (aquí)" : ""}`,
           pickLabel: `Ver ${n.label} en el mapa`,
           ...own,
         } as MapOption;
       });
-      this.side.innerHTML = `${scope}${chips}<div class="ar-list mw-list">${options.length ? optionsHtml(options, { cls: "ar", goAttr: "area" }) : `<p class="tb-empty">${this.d.empty ?? "Nada aquí"}</p>`}</div>`;
+      const g = this.d.guia?.();
+      const guia = g ? `<details class="mw-guia"><summary>Guía: ${esc(g.titulo)}</summary>${g.html}</details>` : "";
+      this.side.innerHTML = `${scope}${guia}${chips}<div class="ar-list mw-list">${options.length ? optionsHtml(options, { cls: "ar", goAttr: "area" }) : `<p class="tb-empty">${this.d.empty ?? "Nada aquí"}</p>`}</div>`;
     }
     markPicked(this.side, this.sel.picked);
     this.win.draw();

@@ -96,7 +96,7 @@ class PlantaNuclear implements EscenaCompuerta {
   private readonly ui = document.createElement("div");
   private readonly hud = document.createElement("div");
   private readonly toast = document.createElement("div");
-  private readonly guia = document.createElement("div");
+  private readonly hoja = document.createElement("div");
   private x: number = LLEGADA_PN.x;
   private z: number = LLEGADA_PN.z;
   /** Where her body faces: (sin, cos) of it on the plan; the camera's yaw looks along (−sin, −cos). */
@@ -530,26 +530,18 @@ class PlantaNuclear implements EscenaCompuerta {
     u.style.cssText = "position:fixed;inset:0;pointer-events:none;z-index:5;font:13px system-ui,sans-serif;color:#eef3f6";
     this.hud.style.cssText = "position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 8px);text-shadow:0 1px 2px #000;line-height:1.35;max-width:62%";
     this.toast.style.cssText = "position:absolute;left:50%;top:20%;transform:translateX(-50%);max-width:82%;text-align:center;background:rgba(8,14,18,.78);padding:8px 12px;border-radius:10px;opacity:0;transition:opacity .4s";
-    this.guia.style.cssText = "position:absolute;left:8px;right:8px;top:10%;bottom:30%;overflow:auto;background:rgba(10,14,18,.94);border:1px solid #3a4a54;border-radius:12px;padding:12px;pointer-events:auto;display:none;font-size:12.5px";
-    // T119: the plant's guide and plan, on two HUD buttons («+» is Misiones and «−» the Mapa, the ship's).
-    const boton = (texto: string, aria: string, right: number, f: () => void) => {
-      const b = document.createElement("button");
-      b.textContent = texto;
-      b.className = "planta-nuclear-btn";
-      b.setAttribute("aria-label", aria);
-      b.style.cssText = `position:absolute;right:${right}px;top:calc(env(safe-area-inset-top) + 8px);pointer-events:auto;background:rgba(8,14,18,.7);color:#eef3f6;border:1px solid #3a4a54;border-radius:10px;padding:5px 10px;font:13px system-ui,sans-serif`;
-      b.addEventListener("click", f);
-      return b;
-    };
-    u.append(this.hud, this.toast, this.guia, boton("Plano", "Plano de la planta", 10, () => this.verMapa()), boton("Guía", "Guía de la planta", 70, () => this.verGuia()));
+    this.hoja.style.cssText = "position:absolute;left:8px;right:8px;top:10%;bottom:30%;overflow:auto;background:rgba(10,14,18,.94);border:1px solid #3a4a54;border-radius:12px;padding:12px;pointer-events:auto;display:none;font-size:12.5px";
+    // A5 (Berón 2026-12-14: «botón de guía y mapa ajenos a los controles»): no buttons of its own; its guide is on top of
+    // the ship's Mapa («−») and its plan only on «+»/«−» when there is no ship (the tests' double).
+    u.append(this.hud, this.toast, this.hoja);
     this.host.root.appendChild(u);
-    this.guia.addEventListener("click", (ev) => {
+    this.hoja.addEventListener("click", (ev) => {
       const b = (ev.target as HTMLElement).closest<HTMLElement>("[data-ir],[data-cerrar]");
       if (!b) return;
-      if (b.dataset.cerrar !== undefined) return void (this.guia.style.display = "none");
+      if (b.dataset.cerrar !== undefined) return void (this.hoja.style.display = "none");
       const e = equipoPN(b.dataset.ir!);
       if (e) {
-        this.guia.style.display = "none";
+        this.hoja.style.display = "none";
         this.irA(e);
       }
     });
@@ -570,30 +562,36 @@ class PlantaNuclear implements EscenaCompuerta {
   }
 
   private abrir(html: string): void {
-    const g = this.guia;
+    const g = this.hoja;
     g.innerHTML = `<button data-cerrar style="float:right;min-width:44px;min-height:44px;background:#26323a;color:#eef;border:0;border-radius:10px">✕</button>${html}`;
     g.style.display = "block";
   }
 
-  private verGuia(): void {
-    if (this.guia.style.display === "block") return void (this.guia.style.display = "none");
+  /** A5/A6: the plant's guide, on top of the ship's Mapa. */
+  guia(): { titulo: string; html: string } {
     const E = energiaS2(BALANCE_S2, PLANTA_NUCLEAR.microrreactorMWe.value * 1000);
     const salas = SALAS_PN.filter((s) => s.id !== "esclusa")
       .map((s) => `<li><b>${esc(s.nombre)}</b> (${s.x1 - s.x0} × ${s.z1 - s.z0} m; ${REALITY_NAME[s.reality]}): ${esc(s.que)}<ul>${EQUIPOS_PN.filter((e) => e.sala === s.id && e.id !== "portal-2").map((e) => `<li>${esc(e.nombre)} <small>(${REALITY_NAME[e.reality]})</small>: ${esc(e.que)}</li>`).join("")}</ul></li>`)
       .join("");
     const ahora = enLaPlanta(this.host.hora());
     const quien = ahora.length ? ahora.map((p) => `${TRAINERS.find((t) => t.id === p.quien)!.name}: ${p.tarea}`).join("; ") : "nadie ahora (trabajan de 9 a 11, de 12 a 14 y de 15 a 16)";
-    this.abrir(`<b>La planta nuclear del santuario 2</b> (Cold Sanctuary §25), tras ${PLANTA_NUCLEAR.rocaM.value} m de roca o más
+    return { titulo: "la planta nuclear del santuario 2", html: `<p>Cold Sanctuary §25, tras ${PLANTA_NUCLEAR.rocaM.value} m de roca o más.</p>
 <p><b>Energía del 2.</b> El microrreactor eVinci da ${fmt(E.daKw)} kWe (en desarrollo). La nave usa ${fmt(E.usaKw)} kW de media: ${E.cargas.map((c) => `${esc(c.nombre)} ${fmt(c.kw)}`).join(", ")}: el ${fmt(E.parte * 100)} %. Sobran ${fmt(E.sobraKw)} kW. El TRIGA (1 MW térmico) no da corriente: es de investigación, isótopos y clases; su calor va al mar.</p>
 <p><b>Personal.</b> ${esc(quien)}. Irosene lleva la Planta Atómica (5 h) y Lizmibet la Central (4 h), como en Cold Sanctuary.</p>
 <p><b>El péndulo.</b> ${fmt(PLANTA_NUCLEAR.pendulo.largoM)} m: va y viene cada ${fmt(FOUCAULT_PN.periodoS, 1)} s; su plano gira ${fmt(FOUCAULT_PN.gradosPorHora, 1)}°/h al revés que el reloj (vuelta entera en ${fmt(FOUCAULT_PN.horasVuelta, 1)} h).</p>
 <ul>${salas}</ul>
-<p><small>${Object.values(FUENTES_PN).map(esc).join("<br>")}</small></p>`);
+<p><small>${Object.values(FUENTES_PN).map(esc).join("<br>")}</small></p>` };
+  }
+
+  private verGuia(): void {
+    if (this.hoja.style.display === "block") return void (this.hoja.style.display = "none");
+    const g = this.guia();
+    this.abrir(`<b>${esc(g.titulo)}</b>${g.html}`);
   }
 
   /** The Mapa: the plan of the caverns, where she is and who works, and «Ir» to each machine. */
   private verMapa(): void {
-    if (this.guia.style.display === "block") return void (this.guia.style.display = "none");
+    if (this.hoja.style.display === "block") return void (this.hoja.style.display = "none");
     const k = 2.6;
     const X = (x: number) => (x + 14) * k;
     const Z = (z: number) => (36 - z) * k;

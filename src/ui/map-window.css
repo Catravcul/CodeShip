@@ -4,7 +4,14 @@
 .nav-tools .mw-gear { display: inline-flex; align-items: center; justify-content: center; color: #7fdcff; }
 .nav-tools .mw-gear svg { width: 22px; height: 22px; }
 .mw-list { display: flex; flex-direction: column; gap: 6px; }
-.mw-row { display: flex; align-items: stretch; gap: 8px; padding: 4px 4px 4px 0; background: #0b1c24; border: 1px solid #ffffff22; border-radius: 10px; }
+.mw-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; padding: 4px 4px 4px 0; background: #0b1c24; border: 1px solid #ffffff22; border-radius: 10px; }
+/* A6: the row's icon and its «más» (the long line, collapsible, under the row). */
+.mw-icon { font-style: normal; margin-right: 6px; }
+.mw-mas { flex: 1 0 100%; padding: 0 10px 4px; font-size: 12px; color: #e6dfd3; }
+.mw-mas summary { cursor: pointer; text-decoration: underline; color: #7fdcff; min-height: 28px; display: inline-flex; align-items: center; }
+.mw-mas p { margin: 2px 0 0; opacity: 0.85; }
+.mw-guia { margin: 0 0 8px; padding: 6px 10px; background: #0b1c24; border: 1px solid #7fdcff55; border-radius: 10px; font-size: 12.5px; color: #e6dfd3; }
+.mw-guia summary { cursor: pointer; font-weight: 700; color: #fff; min-height: 32px; display: flex; align-items: center; }
 .mw-row.on { border-color: #ffd23f; background: #163a48; }
 .mw-pick { flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 4px 10px; font: inherit; font-size: 12px; text-align: left; color: #e6dfd3; background: transparent; border: 0; border-radius: 9px; }
 .mw-pick b { font-size: 14px; color: #fff; }

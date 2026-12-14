@@ -1,4 +1,4 @@
-# Misiones y jornada: lo que hay y cómo se reutiliza en el santuario 1
+# Misiones y jornada: lo que hay, cómo se reutiliza y la jornada diaria aleatoria de todos los santuarios
 
 Resumen para retomar sin releer el código (2026-11-18). Dos sistemas: las **misiones a bordo** de Codeship (retiradas del
 juego en el reinicio del 2026-11-16, código conservado) y la **jornada laboral** de Cold Sanctuary. Al final, el diseño
@@ -102,3 +102,43 @@ Orden propuesto: (1) portar `WorkRoster` + `AreaWork` como dominio puro con prue
   santuarios 1 y 3 nadie va andando por su jornada: corren a la velocidad más alta del juego, el sprint ×9 (58,5 m/s;
   nadando 18 m/s, volando 72 m/s; `aerial-sanctuary/domain/carrera.ts`). El «salen antes, sin andar más deprisa» de la
   jornada del 3 sigue midiendo el camino, ahora a la carrera.
+
+## 5. La jornada diaria aleatoria de todos los santuarios (T112, D148, 2026-12-14)
+
+> Berón, 2026-12-14: «me ha dado la impresión de que los maestros de sanctuary2 van todos juntos de un lado a otro? Se
+> supone que todos los miembros del santuario son otorgados una jornada diaria aleatoria para repartir a todos el
+> personal en las áreas del santuario y mezclarlos para que varíen los compañeros, se supone que esto también debería
+> tener su test para asegurar que nuevos miembros se acoplen al modelo en cada sanctuary».
+
+**Qué pasaba.** En el 2 y el 3 iban en 4 grupos fijos que rotaban por las áreas (D45, §4); el maestro k del 2 tomaba el
+sitio del maestro k del 3, y como en la lista mezclada del 3 los maestros caían casi todos en las posiciones de dos
+grupos, en el 2 iban 7 y 6 juntos, siempre los mismos, de área en área. En el 1, cada persona tenía su piso de tareas y
+de entrenamiento fijos (por su orden): los mismos compañeros todos los días.
+
+**Un módulo para todos** (`src/modules/jornada/domain/reparto.ts`, puro). Cada santuario da su **modelo**: sus áreas
+con su aforo, sus bloques del día y sus miembros, con lo **fijo** de cada uno (un puesto, un turno) y lo que **puede**
+hacer. Cada día y cada bloque se baraja el orden de los miembros con una semilla de santuario, día, bloque y miembro
+(determinista: el mismo día sale siempre lo mismo, también al cargar una partida) y cada uno toma el área con sitio que
+menos pesa: una vez más por cada vez que ya estuvo allí hoy, y lo llena que va para su parte justa del aforo. Si un área
+queda vacía, pasa a ella el que menos la ha hecho de la más llena. Cada uno tiene su **hueco** en el área (0…aforo−1),
+que la escena usa para su sitio (su esterilla, su máquina, su pupitre). Lo fijo no se baraja. Nuestro (licencia).
+
+| Santuario | Modelo | Áreas (aforo) | Bloques | Fijo |
+| --- | --- | --- | --- | --- |
+| 1 | `sanctuary-one/data/jornada.ts` `JORNADA_S1_ENTRENO`, `JORNADA_S1_TAREAS` | entrenamiento: gimnasio 30, funcional 20, combate 16, salas 9; tareas: los 11 pisos de trabajo, 10 cada uno (nuestro) | el entrenamiento (8 y 14 h) y las tareas (9–16 h): uno de cada por día | Sadhguru en las salas, la Magnate y Neo en la cima de la Residencia; cada maestro del 1 en su piso de tareas, que dirige (nuestro) |
+| 2 | `aerial-sanctuary/application/rotacion.ts` `JORNADA_S2` | sala de yoga 9, gimnasio 30, calistenia 20, aula 25 (data/areas-nave.ts) | cada hora de 7 a 19 salvo la comida | Irosene y Lizmibet en la planta (su turno, data/planta-nuclear.ts) |
+| 3 | `JORNADA_S3` | las mismas | las mismas | los maestros y las entrenadoras en el puesto de su turno (D1: rotan cada día); la abeja, en el aula una de sus horas de clase (16 o 17) |
+
+Dormir en su cama, comer a sus horas en el comedor, la clase de elementales sobre el mar y el tiempo libre siguen siendo
+lo de su jornada (`JORNADA_MAESTRO`, `WORKDAY`): no se reparten. Los cerdos del 1 nacen en el globo y llevan su jornada
+propia; las entrenadoras del glaciar viven en su campamento.
+
+**En escena.** En el 2 y el 3, `areaDe(id, hora, día)` y `huecoDe(id, hora, día)` salen del modelo y el rótulo de cada
+maestro dice el área que le da hoy su jornada y con quién está («hoy con la hydra y el nautilo y 2 más»). En el 1 los
+planes de cada persona y cada maestro se rehacen a medianoche y al cargar (sanctuary-one.ts `refreshPlans`).
+
+**La prueba de todos** (`src/modules/jornada/santuarios.test.ts`): el censo de cada santuario sale de sus listas de
+miembros (el personal, los maestros, las entrenadoras, el personal de la planta, la forma humana del emblema); si se
+añade uno que no entra en el modelo, falla (fuera, solo lo dicho y por qué). Durante 30 días: cada uno en un sitio y
+solo uno en cada bloque, ningún área por encima de su aforo ni dos en el mismo hueco, ningún área vacía mientras haya
+gente suelta ni con más de la mitad, los compañeros cambian de un día a otro y ninguna pareja va junta todos los días.

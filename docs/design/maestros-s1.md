@@ -53,8 +53,11 @@ hace de verdad llevado al extremo (`magia/data/hechizos.ts` `m1`). Se aprenden c
 vida y lo que enseña.
 
 **Su jornada**: la de los integrantes (`domain/motion.ts` `WORKDAY`, `data/jornada.ts` `maestroPlaces`): desayuno y
-comida en el restaurante, entrenamiento en su piso, tareas en su piso de trabajo haciendo sus retos, a la carrera y en
-alfombra como todos. **Duermen en su cama** (T77, D98, Berón 2026-12-11: «deberían usar las camas… al poder tomar forma
+comida en el restaurante, entrenamiento en el piso que le da su **jornada diaria aleatoria** (T112, D148: el gimnasio,
+el funcional, el combate o las salas, otro cada día y mezclados con el personal, que también se reparte así por los
+pisos de trabajo: `data/jornada.ts` `JORNADA_S1_ENTRENO`, `JORNADA_S1_TAREAS`, del módulo común `modules/jornada`;
+[misiones-y-jornada.md](misiones-y-jornada.md) §5), tareas en su piso de trabajo, que dirige (fijo, nuestro), haciendo
+sus retos, a la carrera y en alfombra como todos. **Duermen en su cama** (T77, D98, Berón 2026-12-11: «deberían usar las camas… al poder tomar forma
 humana, son categorizados como humanos y deben aprovechar todas las instalaciones»): tumbados en su forma humana en una
 plaza de abajo de la litera de un aposento libre de la Residencia (`data/jornada.ts` `camaLibre`: la 0 para quien no
 tiene aposento, Sadhguru; de la 1 a la 14 los maestros; desde la 15 los cerdos). **Pasan su tiempo libre en su forma de

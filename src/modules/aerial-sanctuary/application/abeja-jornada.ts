@@ -50,7 +50,7 @@ export interface MundoAbeja {
   /** Su sitio en un puesto (`sitioAbejaEnPuesto`). */
   puesto(post: number): SitioPuesto | undefined;
   /** D45: su sitio en un área de la rotación (`areaDeAbeja`: el aula, la sala de yoga, el gimnasio o la calistenia). */
-  area(n: number, a: AreaRotacion): SitioPuesto | undefined;
+  area(n: number, a: AreaRotacion, hora: number, dia: number): SitioPuesto | undefined;
   /**
    * T77 (D98: los animales emblema «al poder tomar forma humana, son categorizados como humanos y deben aprovechar todas
    * las instalaciones»): su cama en un aposento de la Residencia y su sitio en el comedor, en su forma humana. Sin ellos,
@@ -230,17 +230,17 @@ export class JornadaAbeja {
       case "clase": {
         // D45: el área que le da la rotación esta hora (con su grupo); en el aula enseña o aprende, en las demás entrena o hace el yoga.
         const area = areaDe(idAbeja(a.n), hour, dia);
-        const sitio = area ? M.area(a.n, area) : undefined;
+        const sitio = area ? M.area(a.n, area, hour, dia) : undefined;
         if (!area || !sitio) return enTronco(tr.que, "sin sitio en su área: descansa agarrada a la raíz de su cedro de la pared");
         const key = `area|${area}|${Math.floor(hour)}|${Math.floor(dia)}`;
         if (area === "aula") {
           const c = claseDeAbeja(dia);
-          const label = c.rol === "ensena" ? `en su forma humana, en el aula del campus (le toca por la rotación): enseña su hechizo «${c.hechizo.nombre}»` : "en su forma humana, en el aula del campus (le toca por la rotación): hoy es alumna y escucha";
+          const label = c.rol === "ensena" ? `en su forma humana, en el aula del campus (va a clase cada tarde): enseña su hechizo «${c.hechizo.nombre}»` : "en su forma humana, en el aula del campus (va a clase cada tarde): hoy es alumna y escucha";
           return { key, que: tr.que, label, forma: "humana", sitio, tarea: c.rol === "ensena" ? "senalar" : "de-pie", sala: "aula" };
         }
         const nombre = AREAS_NAVE[area].nombre;
         const yoga = QUE_EN_AREA[area] === "yoga";
-        return { key, que: tr.que, label: `en su forma humana, en ${nombre} (le toca por la rotación): ${yoga ? "hace el yoga" : "entrena"}`, forma: "humana", sitio, tarea: yoga ? "tadasana" : "coger", sala: "area", nombre };
+        return { key, que: tr.que, label: `en su forma humana, en ${nombre} (le toca por su jornada): ${yoga ? "hace el yoga" : "entrena"}`, forma: "humana", sitio, tarea: yoga ? "tadasana" : "coger", sala: "area", nombre };
       }
     }
   }
@@ -413,11 +413,11 @@ export class JornadaAbeja {
 }
 
 /**
- * Su sitio en un área de la rotación (D45; D34: «entrar en las clases»): el hueco de su orden en su grupo
+ * Su sitio en un área de la rotación (D45; D34: «entrar en las clases»): el hueco que le da su jornada a esa hora (D148)
  * (application/sitio-aula.ts `sitioEnArea`), a su talla pequeña (para las 4 primeras abejas; si no hay, ninguno).
  */
-export function areaDeAbeja(L: S3Layout, n: number, a: AreaRotacion): SitioPuesto | undefined {
-  return sitioEnArea(L, idAbeja(n), a, TALLA_ABEJA_HUMANA.value);
+export function areaDeAbeja(L: S3Layout, n: number, a: AreaRotacion, hora: number, dia: number): SitioPuesto | undefined {
+  return sitioEnArea(L, idAbeja(n), a, hora, dia, TALLA_ABEJA_HUMANA.value);
 }
 /**
  * T77 (D98): la cama de la abeja `n` (la siguiente a las de los 17 maestros: application/sitio-aula.ts
@@ -432,7 +432,7 @@ export function comedorDeAbeja(L: S3Layout, n: number): SitioPuesto | undefined 
   return c && { ...c, talla: TALLA_ABEJA_HUMANA.value };
 }
 /** Su sitio en el aula. */
-export const aulaDeAbeja = (L: S3Layout, n: number): SitioPuesto | undefined => areaDeAbeja(L, n, "aula");
+export const aulaDeAbeja = (L: S3Layout, n: number, hora: number, dia: number): SitioPuesto | undefined => areaDeAbeja(L, n, "aula", hora, dia);
 
 /** Lo que se aparta de los demás en su puesto (m; nuestro). */
 const APARTE_M = 0.8;

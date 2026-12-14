@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { Maestros, MAGIA_S, cadaCuantosFotogramas, perchasDe, yogaEn, SERIE_YOGA, type Fuera, type Hace, type SitioPuesto } from "./maestros";
 import { EMBLEMA_S2, FORMA_HUMANA, LARGO_TOTAL_S2, MAESTROS, MAESTROS_S2, RETIRADOS_S2, TALLA_PUESTO, factorGigante, maestrosPlan, libreDe, maestroDeLeccion } from "../data/maestros";
 import { AREAS_NAVE, QUE_EN_AREA, type AreaRotacion } from "../data/areas-nave";
-import { areaDe, huecoDe } from "./rotacion";
+import { areaDe, companerosEnArea, huecoDe } from "./rotacion";
 import { CARRERA } from "../domain/carrera";
 import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { profesoresDelDia, sitioEnClase } from "./clase-elementales";
@@ -153,7 +153,7 @@ describe("su jornada", () => {
       const hs = M.paso(0.1, h + 0.5, 0).filter((q) => q.que === "yoga");
       expect(hs.length).toBeGreaterThan(0);
       expect(new Set(hs.map((q) => q.tarea)).size).toBe(1);
-      for (const q of hs) expect(q.label).toMatch(huecoDe(q.id) === 0 ? /guía el yoga desde la tarima/ : /en su esterilla/);
+      for (const q of hs) expect(q.label).toMatch(huecoDe(q.id, h + 0.5, 0) === 0 ? /guía el yoga desde la tarima/ : /en su esterilla/);
     }
   });
 
@@ -572,11 +572,17 @@ describe("T64 (D64, D68): en el santuario 2 los maestros son criaturas acuática
     expect(Math.max(...plan2.puestos.map((p) => LARGO_TOTAL_S2[p.def.id]!.value * factorGigante(p.def.id)))).toBeLessThan(NAVE.r / 10);
   });
 
-  it("cada uno tiene su grupo y su sitio en la rotación de las áreas y en el comedor (el del maestro del 3 de su orden)", () => {
-    for (const [k, m] of MAESTROS_S2.entries()) {
-      expect(huecoDe(m.id), m.id).toBe(huecoDe(MAESTROS[k]!.id));
-      expect(areaDe(m.id, 7, 3), m.id).toBe(areaDe(MAESTROS[k]!.id, 7, 3));
+  it("D148: su propia jornada aleatoria (no la de los del 3): a una misma hora repartidos por las cuatro áreas, y con otros compañeros al día siguiente", () => {
+    for (const d of [0, 1, 2, 3]) for (const h of [7, 9, 12, 15, 18]) {
+      const por = new Set(MAESTROS_S2.map((m) => areaDe(m.id, h, d)));
+      expect(por.size, `${d} ${h}`).toBe(4);
     }
+    // Ningún maestro con los mismos compañeros todos los días, y nunca más de la mitad en la misma área.
+    for (const m of MAESTROS_S2) {
+      const hoy = companerosEnArea(m.id, 9, 0).join();
+      expect([1, 2, 3].some((d) => companerosEnArea(m.id, 9, d).join() !== hoy), m.id).toBe(true);
+    }
+    for (const h of [7, 9, 12, 15, 18]) for (const a of ["yoga", "gimnasio", "calistenia", "aula"]) expect(MAESTROS_S2.filter((m) => areaDe(m.id, h, 0) === a).length).toBeLessThanOrEqual(7);
   });
 
   it("su jornada es la de los del 3: en el comedor a talla humana, y su tiempo libre en el agua con la forma de su especie", () => {

@@ -111,7 +111,7 @@ export class S3Biome {
     const perchas = L.hollow.escena === "nubes" ? perchasDe(plan, perchasEnNubes(L), "en la cima de la nube de un piso") : perchasDe(plan, rellanos);
     // T64: in the 2 their «outside» is the ship's water (they swim as their species): drawn with the hall.
     this.maestros = new S3Maestros(hall, ui, plan, perchas, nave ? hall : scene);
-    this.maestros.vida.areaEn = (id, a) => sitioEnArea(L, id, a);
+    this.maestros.vida.areaEn = (id, a, h, d) => sitioEnArea(L, id, a, h, d);
     this.maestros.vida.comedorEn = (id) => sitioEnComedor(L, id);
     // T77 (D98): duermen a talla humana en las literas de los aposentos de la Residencia, no en rellanos ni nubes.
     const camas = camasEnResidencia(L);

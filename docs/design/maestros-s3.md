@@ -64,14 +64,17 @@ forma humana (`camaDeAbeja`, `comedorDeAbeja`). **El yoga solo en la sala de yog
 entrena en su rama (descansa); en el aula la alumna está «de pie» (tarea `de-pie`, no Tadasana); `camas.test.ts` lo
 prueba hora a hora en el 2 y el 3. D45 («en lugar de ser horas estáticas para todo el mundo
 se pueden juntar a la rotación de tareas, de modo que nunca se llenarían»): el yoga, el entreno y la clase ya no son a la
-vez para todos: cada hora de área (y cada bloque de tareas sin turno) cada uno va al área que le da la rotación, con su
-grupo. D47: a sus puestos y áreas van a la carrera (vuelan a toda velocidad y, a talla humana, corren a 58,5 m/s).
+vez para todos: cada hora de área (y cada bloque de tareas sin turno) cada uno va al área que le da la rotación. **T112 (D148)**: ya
+sin grupos fijos: la **jornada diaria aleatoria** del módulo común (`modules/jornada`, `rotacion.ts` `JORNADA_S3`;
+[misiones-y-jornada.md](misiones-y-jornada.md) §5) reparte cada hora a los maestros, las entrenadoras de la isla y las
+abejas por las cuatro áreas según su aforo y los mezcla cada hora y cada día; quien tiene turno en su puesto no entra en
+el reparto en ese bloque, y la abeja va al aula una de sus dos horas de clase. D47: a sus puestos y áreas van a la carrera (vuelan a toda velocidad y, a talla humana, corren a 58,5 m/s).
 
 | Hora | Qué | Dónde y cómo |
 | --- | --- | --- |
 | 22–6 | dormir | **en su cama de la Residencia**, a talla humana, acurrucado en su plaza de la litera (T77, D98); sin Residencia (otro trazado), en su rama o su nido |
 | 6, 11 y 19 | desayuno, comida, cena | **en el comedor**, a talla humana, cada uno en su sitio junto a una mesa (tarea `sentado-comer`; `sitioEnComedor`); sin comedor, en su rama |
-| 7–9, 14 y 18 | área | **en el área que le da la rotación** (`areaDe`), a talla humana: en la sala de yoga la serie (cuello, hombros, Tadasana, Vrksasana, Virabhadrasana I, Balasana; quien tiene el primer sitio, en la tarima, la guía), en el gimnasio y la calistenia se agacha (`coger`) y trota en el sitio (T77: sin el guerrero, que es del yoga), en el aula prepara las lecciones del pulpo y enseña o aprende hechizos (D1) |
+| 7–9, 14 y 18 | área | **en el área que le da su jornada de hoy** (`areaDe`, D148; el rótulo dice con quién), a talla humana: en la sala de yoga la serie (cuello, hombros, Tadasana, Vrksasana, Virabhadrasana I, Balasana; quien tiene el primer sitio, en la tarima, la guía), en el gimnasio y la calistenia se agacha (`coger`) y trota en el sitio (T77: sin el guerrero, que es del yoga), en el aula prepara las lecciones del pulpo y enseña o aprende hechizos (D1) |
 | 9–11, 12–14 y 15–16 | puesto | vuela a la entrada del piso del entrenamiento, se encoge a talla humana con su hechizo y dirige su puesto en su sala; sin turno en ese bloque, a su área de la rotación |
 | 16–18 | clase | **si hoy le toca (D7), sale a enseñar su elemental a los recién llegados sobre el mar** ([santuario3-iniciacion.md](santuario3-iniciacion.md) «La clase de elementales»); si no, cada hora su área de la rotación (el aula una de ellas, con la abeja hechicera si le toca la misma) |
 | 20–21:30 | libre | **fuera de la montaña, en su forma de insecto** (D7): vuela alrededor de la montaña, la explora a pie o juega con sus animales (abajo) |

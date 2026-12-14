@@ -2458,7 +2458,7 @@ if (session.resume) abeja?.restore(session.resume.state as AerialState);
 // block with no shift, to the area the rotation gives her that hour; D46: she eats at her seat of the restaurant.
 const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDelDia(t.id, dia())!.shift, {
   areaOf: (t, h) => areaDe(t.id, h, dia()),
-  areaSpot: (id, a) => sitioEnArea(L, id, a),
+  areaSpot: (id, a) => sitioEnArea(L, id, a, hour(), dia()),
   comedorSpot: (id) => sitioEnComedor(L, id),
 });
 scene.add(crowd.root);

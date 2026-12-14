@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ANACONDA_JUEGO, BRAZOS_KRAKEN, CONTORNO_LOMO, FORMA_KRAKEN, LEYENDA_KRAKEN, NAVE_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, caminar, distanciaAlKraken, escalaKraken, krakenEnNave, salidaCangrejo, tallaKraken, tramoKraken } from "./kraken";
+import { ANACONDA_JUEGO, BRAZOS_KRAKEN, CONTORNO_LOMO, FORMA_KRAKEN, LEYENDA_KRAKEN, NAVE_KRAKEN, PIEZAS_BRAZO, alturasKraken, TALLA_KRAKEN, caminar, distanciaAlKraken, escalaKraken, krakenEnNave, salidaCangrejo, tallaKraken, tramoKraken } from "./kraken";
 
 const E = { x: 0, y: 0, z: 0, r: 1025 };
+// D146 (T110): the ship ×3; the kraken, the same, under its top.
+const E3 = { x: 0, y: 0, z: 0, r: 3075 };
 const d3 = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 
 describe("D133 (T103): el kraken es el de la leyenda (Pontoppidan 1755), no un calamar ni un pulpo", () => {
@@ -93,12 +95,16 @@ describe("T103: dónde vive en la nave del 2 (esfera de 1 025 m) sin atravesar n
         expect(d3(b.brazos[k]![i]!, E)).toBeCloseTo(d3(a.brazos[k]![i]!, E), 6);
       }
   });
-  it("sus brazos llegan a la pared y bajan por ella", () => {
-    const K = krakenEnNave(E, 0);
-    for (const b of K.brazos) {
-      const tip = b[b.length - 1]!;
-      expect(d3(tip, E)).toBeGreaterThan(E.r - NAVE_KRAKEN.pared - 100);
-      expect(tip.y).toBeLessThan(NAVE_KRAKEN.paredY);
+  it("sus brazos llegan a la pared y bajan por ella (en la nave de 1 025 m y en la de ×3, D146)", () => {
+    expect(alturasKraken(1025)).toEqual({ lomoY: 740, paredY: 500, fondoY: 130 });
+    for (const S of [E, E3]) {
+      const K = krakenEnNave(S, 0);
+      for (const b of K.brazos) {
+        const tip = b[b.length - 1]!;
+        expect(d3(tip, S)).toBeGreaterThan(S.r - NAVE_KRAKEN.pared - 100);
+        expect(d3(tip, S)).toBeLessThan(S.r);
+        expect(tip.y).toBeLessThan(alturasKraken(S.r).paredY);
+      }
     }
   });
   it("una cadena puesta a lo largo de una línea: cada pieza de su largo y sus nudos sobre la línea", () => {

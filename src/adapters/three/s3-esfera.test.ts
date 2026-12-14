@@ -24,7 +24,8 @@ describe("la mitad de abajo de la esfera, dibujada (D36)", () => {
       const m = c.reduce((a, q) => [a[0] + q[0] / 3, a[1] + q[1] / 3, a[2] + q[2] / 3], [0, 0, 0]);
       expect(Math.hypot(...m)).toBeGreaterThan(ESFERA.r);
     }
-    expect(SPHERE_MESH_OUT_M).toBeLessThan(2);
+    // (Its sag grows with the sphere: under 2 m in the ship of 1 025 m, ×3 since D146.)
+    expect(SPHERE_MESH_OUT_M).toBeLessThan((2 * ESFERA.r) / 1025);
   });
   it("barata: pocos triángulos, y su lienzo entero en [0, 1]", () => {
     expect(p.count / 3).toBeLessThan(7000);

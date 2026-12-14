@@ -3,6 +3,7 @@ import { MURAL_PLANETS } from "./muros-nave";
 import { AGUJERO_NEGRO_POLO, AGUJERO_NEGRO_TALLA, AGUJERO_NEGRO_VELO, NACIMIENTO_EMBLEMA_S2 } from "./agujero-negro";
 
 export { AGUJERO_NEGRO_POLO, AGUJERO_NEGRO_TALLA, AGUJERO_NEGRO_VELO, NACIMIENTO_EMBLEMA_S2 };
+import { SITIO_SS, ESCALA_NAVE, MARGENES_SS, ORBITAS_SS, LEY_TALLAS, SATURNO_SX, factorMinimoNave, radioCuerpo } from "./tallas-nave";
 import { circular, comprimido, eclipticaAEsfera, enMarco, type Ejes, type Orbita, type V3 } from "../domain/orbitas";
 
 /**
@@ -16,8 +17,7 @@ import { circular, comprimido, eclipticaAEsfera, enMarco, type Ejes, type Orbita
  * SAGITTARIUS A* (as the EHT saw it, its shadow now a dark see-through ball: the 2's emblem is born in it, D130) is at the
  * sphere's lower pole, opposite the Milky Way painted overhead (T59). The SUN, in its bubble, is in the hall's middle;
  * round it, the eight planets in theirs, EACH ON ITS ORBIT in the ecliptic (the hall's level), in their real order: the
- * whole system T83's shrunk by ONE factor (`ESCALA.factor`, orbits and radii alike), as small as the floors they hold
- * allow (Saturn keeps the special floor). The spheres are bare bubbles of air (no statues, no terraces: D126) holding the
+ * bodies sized by ONE law, the Sun too (D146, T110: `ESCALA`, data/tallas-nave.ts), on nested orbits in a ship ×3. The spheres are bare bubbles of air (no statues, no terraces: D126) holding the
  * sanctuary's floors (data/pisos-esfera.ts). They all move as ONE: the same slow turn round the Sun's axis for every
  * body (`MOVIMIENTO`; the Sun and the black hole's disc turn with it), so none ever comes nearer another; by default
  * (nuestro, T98) the turn is 0, all still: the floors' walking (domain/walk.ts) is of still boxes and a floor cannot
@@ -84,7 +84,7 @@ export interface Cuerpo {
   /** Saturn's rings out to this share of its body (as painted on the wall, T36); 1 for the rest. */
   readonly sx: number;
   /**
-   * Its orbit round the Sun (none for the Sun): its radius (ours: T83's × ESCALA.factor), in the ecliptic (the hall's
+   * Its orbit round the Sun (none for the Sun): its radius (ours: the nested orbits of data/tallas-nave.ts, D146), in the ecliptic (the hall's
    * level: inclination and node 0, so all turn as one), and where on it it stands (`L0Deg`, ecliptic longitude, ours:
    * `SITIO`). Its real elements: `real`.
    */
@@ -101,64 +101,34 @@ export interface Cuerpo {
   readonly oblicuidad: number;
 }
 
-/** The planets' murals on the wall (T36–T42): Mercury's radius `mercurioDeg` seen from the middle, the rest by the square root of the real diameters (k); Saturn's rings out to `saturnoSx`. */
-const MURAL_DEG = { mercurioDeg: 4.5, k: 0.5, saturnoSx: 1.45 } as const;
-/** A mural's body radius on the wall, m (its angle from the middle). */
-const muralEnPared = (deg: number) => ESFERA.r * Math.sin(deg * RAD);
-const enPared = (id: string): number => {
-  const p = MURAL_PLANETS.find((q) => q.id === id)!;
-  return muralEnPared(MURAL_DEG.mercurioDeg * (p.diameter / MURAL_PLANETS[0]!.diameter) ** MURAL_DEG.k);
-};
-const sxDe = (id: string) => (id === "saturno" ? MURAL_DEG.saturnoSx : 1);
+const sxDe = (id: string) => (id === "saturno" ? SATURNO_SX : 1);
 
 /**
- * T83'S SOLAR SYSTEM (D108, kept as the base the factor shrinks): the Sun's sphere 85 m (¼ of T68's 340), each planet's
- * three times T68's share of its mural on the wall (`parteT68`: what made them fit in a line to 985 m round the 340 m
- * Sun; T36's square root of the real diameters, so the order and proportions real), `aire` round it; the rocky planets'
- * orbits each the one before plus both radii and `margen`; the giants `dT83` m from the Sun (T83 had them still off the
- * ecliptic, there; D126 puts them on it).
+ * THE SIZES (D146, T110; before, D126's T83 × 0,73 and D108). Berón (2026-12-14): «el sol se ve muy pequeño en
+ * comparación con los planetas… también puedes crecer la nave para que quepa». ONE law for every body, the Sun too
+ * (data/tallas-nave.ts `LEY_TALLAS`: the square root of the real diameters, the murals' since T36; Earth 60 m, none under
+ * the 58 m two floors need): the Sun 627 m, 3,1 Jupiters (real: 9,7). The orbits NESTED (`ORBITAS_SS`): each planet's
+ * round clear of its neighbours' by the same gap, the farthest skin `margenPared` from the wall of the ship, which is
+ * ×3 for it (`ESCALA_NAVE.factor`, the one parameter; the least, `factorMinimoNave`, ×2,75). FICCIÓN marcada: the
+ * sizes and the gaps; the order, real.
  */
-const T83 = (() => {
-  const aire = 1.06;
-  const margen = 8;
-  const suma = MURAL_PLANETS.reduce((s, p) => s + 2 * enPared(p.id) * sxDe(p.id) * aire, 0);
-  const parteT68 = (985 - 340 - MURAL_PLANETS.length * 4) / suma;
-  const radio = (id: string) => (id === "sol" ? 340 / 4 : 3 * parteT68 * enPared(id) * sxDe(id) * aire);
-  const dT83: Record<string, number> = { jupiter: 560, saturno: 690, urano: 780, neptuno: 858 };
-  const orbita: Record<string, number> = {};
-  let a = 0;
-  let prev = radio("sol");
-  for (const p of MURAL_PLANETS) {
-    if (dT83[p.id]) {
-      orbita[p.id] = dT83[p.id]!;
-      continue;
-    }
-    a += prev + radio(p.id) + margen;
-    prev = radio(p.id);
-    orbita[p.id] = a;
-  }
-  return { aire, margen, parteT68, radio, orbita };
-})();
+export const ESCALA = {
+  ley: LEY_TALLAS,
+  nave: ESCALA_NAVE,
+  margen: MARGENES_SS.entreVueltas,
+  margenPared: MARGENES_SS.pared,
+  hueco: ORBITAS_SS.hueco,
+  cabe: ORBITAS_SS.cabe,
+  saturnoSx: SATURNO_SX,
+  factorMinimoNave,
+} as const;
 
 /**
- * THE SIZES (D126, T98; before, D108). ONE factor for the whole system, orbits and radii (Berón 2026-12-12: «los planetas
- * más pequeños, para que todos entren en su órbita»): `factor` × T83. As small as the floors allow (nuestro): Saturn, the
- * biggest, holds the training's special floor (339 × 117 m at the game's scale: its glass ~188 m round its middle, its
- * bubble 196 m), so `factor` = 0,73; everything then reaches ~715 m from the middle (the wall at 1025 m: `margenPared`
- * and more kept). `margen`: between two spheres, m. FICCIÓN marcada: the sizes; the order, real.
+ * WHERE ON ITS ORBIT EACH STANDS (D126, T98, nuestro): its ecliptic longitude, degrees: the four rocky on the four
+ * axes, the four giants between them, so the system is seen spread round the Sun. Since D146 (T110) the orbits are
+ * nested and no round touches another, so none ever comes near another wherever it stands (centro-galactico.test.ts).
  */
-export const ESCALA = (() => {
-  const factor = 0.73;
-  return { factor, margen: T83.margen * factor, margenPared: 150, aire: T83.aire, parteT68: T83.parteT68, saturnoSx: MURAL_DEG.saturnoSx, mercurioDeg: MURAL_DEG.mercurioDeg, k: MURAL_DEG.k, t83: { radio: T83.radio, orbita: T83.orbita } } as const;
-})();
-
-/**
- * WHERE ON ITS ORBIT EACH STANDS (D126, T98, nuestro): its ecliptic longitude, degrees. The giants overlap the rocky
- * planets' rounds (they could not fit in a line: their bubbles ~1340 m across in 1025 m of radius), so each stands where
- * no other is near: the four rocky on the four axes, the four giants between them; as they all turn as one, none ever
- * comes nearer another (centro-galactico.test.ts at every time).
- */
-export const SITIO: Readonly<Record<string, number>> = { mercurio: 0, venus: 90, tierra: 180, marte: 270, jupiter: 45, saturno: 225, urano: 135, neptuno: 315 };
+export const SITIO = SITIO_SS;
 
 export const CUERPOS_SOURCE =
   "NASA Planetary Fact Sheet (https://nssdc.gsfc.nasa.gov/planetary/factsheet/: diámetros, años siderales, oblicuidades); E. M. Standish, JPL, «Keplerian Elements for Approximate Positions of the Major Planets» (tabla 1, J2000: inclinación, nodo, longitud media); B. A. Archinal et al. 2018, Celest. Mech. Dyn. Astr. 130:22 (IAU WGCCRE 2015: polos y rotación; Marte, el de 2009: Archinal et al. 2011, 109:101); NASA Saturnian Rings Fact Sheet (anillos C, B, división de Cassini, A); NASA Sun Fact Sheet (rotación 25,38 días, 7,25° a la eclíptica)";
@@ -175,23 +145,22 @@ const REAL: Readonly<Record<string, { i: number; node: number; L0: number; año:
   neptuno: { i: 1.77004347, node: 131.78422574, L0: -55.12002969, año: 60189, ra: 299.36, dec: 43.46, dia: 360 / 536.3128492, obl: 28.32 },
 };
 
-/** The Sun and the eight planets, T83's shrunk by ESCALA.factor, each on its orbit at its `SITIO`. */
+/** The Sun and the eight planets by the law (`ESCALA`), each on its nested orbit at its `SITIO`. */
 export const CUERPOS: readonly Cuerpo[] = (() => {
-  const f = ESCALA.factor;
-  const solR = f * T83.radio("sol");
+  const solR = radioCuerpo("sol");
   const sol: Cuerpo = { id: "sol", name: "El Sol", radio: solR, alcance: solR, sx: 1, polo: { ra: 286.13, dec: 63.87 }, diaDias: 360 / 14.1844, oblicuidad: 7.25 };
   return [
     sol,
     ...MURAL_PLANETS.map((p): Cuerpo => {
       const r = REAL[p.id]!;
-      const radio = f * T83.radio(p.id);
+      const radio = radioCuerpo(p.id);
       return {
         id: p.id,
         name: p.name,
         radio,
         alcance: radio,
         sx: sxDe(p.id),
-        orbita: { a: f * T83.orbita[p.id]!, incDeg: 0, nodeDeg: 0, L0Deg: SITIO[p.id]! },
+        orbita: { a: ORBITAS_SS.de[p.id]!, incDeg: 0, nodeDeg: 0, L0Deg: SITIO[p.id]! },
         real: { incDeg: r.i, nodeDeg: r.node, L0Deg: r.L0 },
         añoDias: r.año,
         polo: { ra: r.ra, dec: r.dec },
@@ -209,8 +178,8 @@ export const CUERPOS: readonly Cuerpo[] = (() => {
 export const ESFERAS_SISTEMA_SOLAR: readonly { readonly id: string; readonly radio: number }[] = CUERPOS.map((c) => ({ id: c.id, radio: c.radio }));
 /** The Sun's sphere (in the hall's middle). */
 export const SOL = CUERPOS[0]!;
-/** The spheres that hold the sanctuary's floors (D108, D126: data/pisos-esfera.ts ESFERAS_CON_PISOS). */
-export const CON_PISOS: readonly Cuerpo[] = CUERPOS.filter((c) => ["sol", "jupiter", "saturno", "urano", "neptuno"].includes(c.id));
+/** The spheres that hold the sanctuary's floors (D147, T110: all of them; data/pisos-esfera.ts ESFERAS_CON_PISOS). */
+export const CON_PISOS: readonly Cuerpo[] = CUERPOS;
 
 /** How far a sphere's middle is from the Sun's, m (the same at every time). */
 export const distanciaAlSol = (c: Cuerpo): number => c.orbita?.a ?? 0;

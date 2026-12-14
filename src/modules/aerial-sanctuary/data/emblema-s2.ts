@@ -43,7 +43,7 @@ export function lugaresS2(): LugaresS2 {
     yawKraken: YAW_KRAKEN,
     kraken: krakenEnNave(esfera, YAW_KRAKEN),
     miradorCuna: { x: B.x, y: B.y + 12, z: B.z - 0.55 * NACIMIENTO_EMBLEMA_S2.radio },
-    miradorKraken: { x: esfera.x, y: esfera.y + 330, z: esfera.z - 260 },
+    miradorKraken: { x: esfera.x, y: esfera.y + esfera.r - 695, z: esfera.z - 260 },
   };
   return LUGARES;
 }
@@ -96,7 +96,7 @@ export function buildEmblemaS2(b: Pick<HollowBuilder, "point" | "link" | "area">
       `Vive en la mitad de arriba de la nave, con el lomo contra el techo bajo la compuerta de arriba (la única salida de la cuna) y los brazos por la pared, por encima de los pisos, el Sol y los planetas. Guarda la cuna: mientras crece un cangrejo herradura en el agujero negro, quieto, mirando; al salir el cangrejo le deja pasar entre dos brazos y por encima de su lomo; con la cuna vacía gira despacio alrededor de la compuerta de día y de noche (de ${NOCHE_KRAKEN.desde} a ${NOCHE_KRAKEN.hasta} h) espera quieto como un bajío.`,
     reality: "ficcion",
     // Under its belly, among its arms (a box under the roof: layout.test.ts).
-    centre: { x: S.esfera.x, y: S.esfera.y + 540, z: S.esfera.z },
+    centre: { x: S.esfera.x, y: S.esfera.y + S.esfera.r - 485, z: S.esfera.z },
     half: { x: 450, y: 250, z: 450 },
     point: KRAKEN_POINT,
     floorY: K.y,

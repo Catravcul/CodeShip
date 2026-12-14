@@ -10,6 +10,7 @@ import { ESFERA, NADIR, fromCentre, nadirPoint, sizes, sphereDir, spherePoint } 
 import { hallHit } from "./muros-nave";
 import { AGUJERO_NEGRO, CUERPOS } from "./centro-galactico";
 import { BIOME_ISLAND, CORE_DEF, MOUNTAIN } from "./bioma-island";
+import { ESCALA_NAVE } from "./tallas-nave";
 import { heightAt } from "../domain/mountain";
 
 /**
@@ -18,8 +19,9 @@ import { heightAt } from "../domain/mountain";
  */
 describe("la nave es una esfera con el lago en su ecuador (D36)", () => {
   it("su radio es el de las puntas del rombo: cabe el rombo entero (sus puntas y las esquinas de su base), y la superficie del lago sigue donde estaba", () => {
-    expect(ESFERA.r).toBe(RHOMBUS.point);
-    expect(ESFERA.r).toBe(1025);
+    // D146 (T110): ×3 the rhombus' points (data/tallas-nave.ts ESCALA_NAVE, the one parameter).
+    expect(ESFERA.r).toBe(RHOMBUS.point * ESCALA_NAVE.factor);
+    expect(ESFERA.r).toBe(3075);
     expect(ESFERA.centre).toEqual({ x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z });
     expect(ESFERA.waterY).toBe(HOLLOW.lakeTop);
     expect(Math.abs(ESFERA.waterY - ESFERA.centre.y)).toBeLessThan(1);
@@ -50,9 +52,10 @@ describe("la nave es una esfera con el lago en su ecuador (D36)", () => {
 
   it("dentro de la esfera también bajo el agua, hasta su fondo, y fuera de ella al otro lado", () => {
     expect(inHollow(HOLLOW.x, NAVE.nadirY + 5, HOLLOW.z)).toBe(true);
-    expect(inHollow(HOLLOW.x + 600, -150, HOLLOW.z)).toBe(true);
-    expect(inHollow(HOLLOW.x + 600, -900, HOLLOW.z)).toBe(false);
-    expect(inHollow(HOLLOW.x + 800, 700, HOLLOW.z)).toBe(false);
+    const k = ESFERA.r / 1025;
+    expect(inHollow(HOLLOW.x + 600 * k, -150 * k, HOLLOW.z)).toBe(true);
+    expect(inHollow(HOLLOW.x + 600 * k, -900 * k, HOLLOW.z)).toBe(false);
+    expect(inHollow(HOLLOW.x + 800 * k, 700 * k, HOLLOW.z)).toBe(false);
   });
 
   it("un rayo desde el centro llega a la esfera en cualquier dirección (los murales y las órbitas se pintan allí)", () => {

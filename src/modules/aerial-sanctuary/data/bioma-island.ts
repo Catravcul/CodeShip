@@ -8,6 +8,7 @@ import { AIR_BIOME, BELT_ALTITUDES, SPECIES } from "./bioma";
 import { NEEDED as S1_DOOR, PASSAGE } from "@modules/sanctuary-one/data/paso";
 import { fact } from "./sources";
 import { CONOS_TOBA } from "./isla-galapagos";
+import { RADIO_NAVE } from "./tallas-nave";
 
 /**
  * THE AIR ISLAND (docs/design/bioma-s3.md): sanctuary 3's biome is the air and the heights (Berón, 2026-11-20), so its
@@ -122,9 +123,10 @@ const GATES = [
 ] as const;
 /**
  * The radius of the hall inside the mountain (its own scene: data/montana.ts NAVE), a sphere since D36 (2026-12-10), m:
- * the rhombus it replaced (1280 m a side, its points 1025 m over and under the lake) fits in it whole.
+ * the rhombus it replaced (1280 m a side, its points 1025 m over and under the lake) fits in it whole. Since D146 (T110)
+ * ×3 (data/tallas-nave.ts `ESCALA_NAVE.factor`, the one parameter): 3 075 m, for the Sun at its scale and its planets.
  */
-export const INNER_HALF = 1025;
+export const INNER_HALF = RADIO_NAVE;
 
 /** How far in front of the south gate the helipad's apron is, and its radius, m. */
 export const APRON_M = 22;

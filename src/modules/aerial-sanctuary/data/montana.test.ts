@@ -5,7 +5,7 @@ import { buildTowers } from "@modules/sanctuary-one/data/layout";
 import { TOWERS, WATER_Y } from "@modules/sanctuary-one/data/site";
 import { CENTRE_FREE_M, GATE_TUNNEL, LIP_M, RECINTO_VUELO, RING_TOP_M, isHallLake, GIANT, HOLLOW, HOLLOW_INSIDE, NAVE, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, colossalTrees, MARCO, gateWallZ, hollowPlan, specialFloorPlan, sphereAt, sphereRing } from "./montana";
 import { ESFERAS_CON_PISOS, ESFERAS_PISO, sueloEsfera } from "./pisos-esfera";
-import { AGUJERO_NEGRO, dentroDe } from "./centro-galactico";
+import { AGUJERO_NEGRO, SOL, dentroDe } from "./centro-galactico";
 import { caminoDeVuelo, choca, dentro } from "../domain/vuelo-esferas";
 import { BIOME_ISLAND, CORE_DEF, GATE_H_M, GATE_HALF_M, GATE_PASSAGE, LARGEST_S3_ANIMAL, MOUNTAIN, PORTAL, gates } from "./bioma-island";
 import { heightAt } from "../domain/mountain";
@@ -143,7 +143,7 @@ for (const k of [1, 1.5]) {
       }
     });
 
-    it("el piso especial del entrenamiento: todas sus salas en una plataforma propia, en Saturno (D108), su frente hacia sus estatuas, llena", () => {
+    it("el piso especial del entrenamiento: todas sus salas en una plataforma propia, en el Sol (D147, T110; antes, D108, en Saturno), su frente al sur, llena", () => {
       const floor = L.areas.find((a) => a.id === SPECIAL_FLOOR.id)!;
       expect(floor.tower?.id).toBe(SPECIAL_FLOOR.tower);
       const def = ESFERAS_PISO.find((d) => d.especial)!;
@@ -154,7 +154,7 @@ for (const k of [1, 1.5]) {
       // Centred in its sphere, north of the middle; its front (its rooms' doors) towards the middle, and the door there.
       const box = { x0: Math.min(...slabs.map((f) => f.x0)), x1: Math.max(...slabs.map((f) => f.x1)), z0: Math.min(...slabs.map((f) => f.z0)), z1: Math.max(...slabs.map((f) => f.z1)) };
       expect((box.x0 + box.x1) / 2).toBeCloseTo(e.burbuja.c.x, 6);
-      expect(def.esfera).toBe("saturno");
+      expect(def.esfera).toBe("sol");
       expect(e.burbuja.puerta.out.z).toBeCloseTo(-1, 6);
       // No wooden floor of a tree under it: its platform is its own.
       expect(plan.s1.towers.some((t) => t.id === SPECIAL_FLOOR.tower && t.floors.length > 0)).toBe(false);
@@ -377,11 +377,14 @@ for (const k of [1, 1.5]) {
           for (const { t, b } of wood) if (inBlock(b, p)) hits.push(`${t} ${b.chain}`);
         }
         expect(hits, `${g.id} → centro`).toEqual([]);
-        // D43 (T51): nor a floor's sphere (its glass, by rays), nor a floor or a thing of the hall.
-        expect(choca(from, eye, burbujas(L))?.id, `${g.id} → centro`).toBeUndefined();
+        // D43 (T51): nor a floor's sphere (its glass, by rays), nor a floor or a thing of the hall. D147 (T110): the Sun,
+        // ×10, holds floors round the middle: they and the Sun are what is seen there.
+        const enSol = (p: { x: number; y: number; z: number }) => Math.hypot(p.x - HOLLOW.x, p.y, p.z - HOLLOW.z) < SOL.radio;
+        expect(choca(from, eye, burbujas(L).filter((b) => !enSol(b.c)))?.id, `${g.id} → centro`).toBeUndefined();
         for (let i = 1; i < n; i += 2) {
           const u = i / n;
           const p = { x: from.x + (eye.x - from.x) * u, y: from.y + (eye.y - from.y) * u, z: from.z + (eye.z - from.z) * u };
+          if (enSol(p)) continue;
           // (The comb's own box, round the axis, is what is seen.)
           expect(L.world.solids.some((q) => !(q.x0 < HOLLOW.x && q.x1 > HOLLOW.x && q.z0 < HOLLOW.z && q.z1 > HOLLOW.z) && p.x > q.x0 && p.x < q.x1 && p.y > q.y0 && p.y < q.y1 && p.z > q.z0 && p.z < q.z1), `${g.id} ${i}`).toBe(false);
         }

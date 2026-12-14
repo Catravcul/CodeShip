@@ -107,11 +107,12 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     }
   });
 
-  it("§3 La nave: otra escena, una esfera (D36) llena de agua transparente de polo a polo (D23, D60) con burbujas de aire traspasables en cada piso y en cada cuerpo del sistema solar (D59, D60), sin isla (D18); toda ella es el espacio: en el centro el Sol (D78), pequeño (D108), y a su alrededor los planetas en sus burbujas, cada uno en su órbita, todo el sistema encogido por un solo factor y quieto, sin estatuas ni terrazas (D126); los pisos del santuario repartidos entre el Sol y los gigantes, uno sobre otro (D79, D108, D126); Sagitario A* en el polo de abajo, opuesto a la Vía Láctea (D78), transparente, con el sitio limpio donde nacerá el emblema del 2 (D126, D130); arriba, de fondo, la Vía Láctea con las constelaciones", () => {
-    // D36 «¿puedes cambiar el rombo a una esfera?»: as high and as deep as the rhombus' points (1025 m), round the lake's middle.
+  it("§3 La nave: otra escena, una esfera (D36) llena de agua transparente de polo a polo (D23, D60) con burbujas de aire traspasables en cada piso y en cada cuerpo del sistema solar (D59, D60), sin isla (D18); toda ella es el espacio: en el centro el Sol (D78), el mayor a la ley de los planetas en una nave ×3 (D146), y a su alrededor los planetas en sus burbujas, cada uno en su órbita anidada, quieto, sin estatuas ni terrazas (D126); los pisos del santuario repartidos entre el Sol y todos los planetas, uno sobre otro (D79, D108, D126, D147); Sagitario A* en el polo de abajo, opuesto a la Vía Láctea (D78), transparente, con el sitio limpio donde nacerá el emblema del 2 (D126, D130); arriba, de fondo, la Vía Láctea con las constelaciones", () => {
+    // D36 «¿puedes cambiar el rombo a una esfera?»: as high and as deep as the rhombus' points (1025 m), round the lake's
+    // middle; D146 (T110): ×3 (3 075 m) for the Sun at its scale (data/tallas-nave.ts ESCALA_NAVE, one parameter).
     expect(ceilingAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.apexY);
     expect(NAVE.apexY).toBe(NAVE.r);
-    expect(NAVE.r).toBe(RHOMBUS.point);
+    expect(NAVE.r).toBe(RHOMBUS.point * ESCALA.nave.factor);
     expect(NAVE.nadirY).toBe(-NAVE.apexY);
     expect(floorAt(HOLLOW.x, HOLLOW.z)).toBe(NAVE.nadirY);
     expect(ceilingAt(HOLLOW.x + 600, HOLLOW.z + 300)).toBeCloseTo(Math.sqrt(NAVE.r ** 2 - 600 ** 2 - 300 ** 2), 6);
@@ -144,11 +145,11 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(sistemaSolarEn(123)[0]!.centro).toEqual(ESFERA.centre);
     expect(CUERPOS.filter((c) => c.diaDias < 0).map((c) => c.id)).toEqual(["venus", "urano"]);
     // D78: the spheres much bigger (T58: the Sun's 21,9 m, Jupiter's 42,5 m); D108 (T83): the Sun ¼ of T68's and the
-    // planets three times; D126 (T98): all of it shrunk by one factor (orbits and radii), each planet on its orbit, the
-    // whole system inside the ship with room to spare; still (one turn for all: MOVIMIENTO, 0).
-    expect(SOL.radio).toBeCloseTo(85 * ESCALA.factor, 9);
-    expect(ESCALA.factor).toBeLessThan(1);
-    expect(CUERPOS.filter((c) => c.radio > SOL.radio).map((c) => c.id)).toEqual(["jupiter", "saturno", "urano", "neptuno"]);
+    // planets three times; D126 (T98): each planet on its orbit, the whole system inside the ship with room to spare;
+    // still (one turn for all: MOVIMIENTO, 0). D146 (T110): one law for all, the Sun too (3,1 Jupiters), the orbits nested.
+    expect(SOL.radio / CUERPOS.find((c) => c.id === "jupiter")!.radio).toBeCloseTo(Math.sqrt(109.2 / 11.21), 6);
+    expect(CUERPOS.filter((c) => c.radio > SOL.radio)).toEqual([]);
+    expect(ESCALA.cabe).toBe(true);
     expect(alcanceSistema()).toBeLessThan(ESFERA.r - ESCALA.margenPared);
     for (const c of CUERPOS.slice(1)) expect(c.orbita!.a + c.radio, c.id).toBeLessThan(ESFERA.r - ESCALA.margenPared);
     expect(MOVIMIENTO.vueltaHoras).toBe(0);
@@ -172,14 +173,17 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // sphere, nor almost all in one; none lost (the 17 floors, the 3 big ones, the crown, the special floor, the plant).
     expect(L.hollow.esferas.every((e) => e.def.esfera !== undefined)).toBe(true);
     expect(L.hollow.esferas.length).toBe(21);
-    expect(new Set(L.hollow.esferas.map((e) => e.def.esfera))).toEqual(new Set(["sol", "jupiter", "saturno", "urano", "neptuno"]));
+    // D147 (T110): in all nine bodies, two or three each.
+    expect(new Set(L.hollow.esferas.map((e) => e.def.esfera))).toEqual(new Set(CUERPOS.map((c) => c.id)));
+    for (const c of CUERPOS) expect(L.hollow.esferas.filter((e) => e.def.esfera === c.id).length, c.id).toBeGreaterThanOrEqual(2);
     expect(L.hollow.esferas.filter((e) => e.def.esfera === "sol").length).toBe(3);
     expect(SUN_STORIES.map((s) => s.id)).toEqual(["betesda", "samaritano", "zaqueo", "adultera", "sembrador"]);
     // D31: one neutral stone (the murals' frame); D15: the planets to scale (Mercury small by Jupiter), the Sun out of
     // the rule; D17: their orbits as threads; the real constellations round Sagittarius A*'s place on the map.
     expect(MURAL_FRAME.hex).toMatch(/^#[0-9a-f]{6}$/);
     const r = (id: string) => CUERPOS.find((c) => c.id === id)!.radio;
-    expect(r("mercurio") / r("jupiter")).toBeLessThan(0.25);
+    // (D146: Mercury at the 58 m its two floors need.)
+    expect(r("mercurio") / r("jupiter")).toBeLessThan(0.3);
     expect(CUERPOS.find((c) => c.id === "saturno")!.sx).toBeGreaterThan(1);
     expect(SUN_STORIES[0]!.title).toMatch(/Cristo/);
     expect(orbitaAlrededorDelSol(CUERPOS[1]!, 8)).toHaveLength(8);
@@ -487,7 +491,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // station, its boards, the bee's perch nor the maestros' school.
     for (const id of ["entrenamiento:centro", `${PUPA_AREA}-jardin`, "entrenamiento:maestros"]) expect(area(id), id).toBeUndefined();
     expect(plan.entradas.some((s) => s.id === "entrenamiento:centro")).toBe(false);
-    expect(L.world.floors.some((f) => inHall(f.x0, f.z0) && Math.hypot((f.x0 + f.x1) / 2 - HOLLOW.x, (f.z0 + f.z1) / 2 - HOLLOW.z) < 250 && Math.abs(f.y) < 5)).toBe(false);
+    // (D147, T110: the middle is the Sun's, 627 m, with its floors: the special floor's pool is there; none outside it.)
+    expect(L.world.floors.some((f) => inHall(f.x0, f.z0) && Math.hypot((f.x0 + f.x1) / 2 - HOLLOW.x, f.y, (f.z0 + f.z1) / 2 - HOLLOW.z) > SOL.radio && Math.hypot((f.x0 + f.x1) / 2 - HOLLOW.x, (f.z0 + f.z1) / 2 - HOLLOW.z) < 250 && Math.abs(f.y) < 5)).toBe(false);
     // 2026-12-07: «residuos de los árboles-edificio como una plataforma base, una fila inicial de agua y los generadores de oxígeno».
     for (const t of plan.s1.towers) {
       expect(L.world.waters.some((w) => w.id === `${t.id}-tronco`), t.id).toBe(false);

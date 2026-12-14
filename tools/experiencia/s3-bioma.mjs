@@ -100,7 +100,12 @@ export async function s3Bioma(j) {
     return { x: q.x, y: q.y ?? C.midY, z: q.z };
   });
   await lookAt(j, cuna.x, cuna.z);
-  await tilt(j, 0.1);
+  // T109 (D142): the sphere is no longer at her eye height: tilt to it (up or down) from where the camera is.
+  const up = await p.evaluate(([x, y, z]) => {
+    const e = window.codeshipS3.camera.position;
+    return Math.atan2(y - e.y, Math.hypot(x - e.x, z - e.z));
+  }, [cuna.x, cuna.y, cuna.z]);
+  await tilt(j, Math.max(-1.2, Math.min(1.2, up)));
   await p.waitForTimeout(1500);
   const seen = await p.evaluate(([x, y, z]) => {
     const c = window.codeshipS3;
@@ -190,10 +195,13 @@ export async function s3Bioma(j) {
     // «Ir» leaves her at the concentrate's kitchen, behind its counter (x 9413–9414, z 9626–9634): first out past
     // its south end, then across the room's middle (the insectaries and the hive stand along its walls), then before
     // the board. Straight at the board she slid along the counter and stopped 16 m away (CI, 2026-11-29).
+    // T109 (2026-12-14): something stands across the z + 4 row now (she stopped 7 m east of it): the next row if so.
     const b0 = await p.evaluate(() => window.codeshipS3.body);
-    await walkTo(j, b0.x, hb.z + 4, 0.6);
-    await walkTo(j, hb.x, hb.z + 4, 0.6);
-    await walkTo(j, hb.x, hb.z + 1.6, 0.5);
+    for (const row of [4, 1.6, 7, 10]) {
+      await walkTo(j, b0.x, hb.z + row, 0.6);
+      await walkTo(j, hb.x, hb.z + row, 0.6);
+      if ((await walkTo(j, hb.x, hb.z + 1.6, 0.5)) < 1.5) break;
+    }
   }
   const nearHall = await p.waitForFunction(() => window.codeshipS3.biome.at === "nave", null, { timeout: 8000 }).then(() => true).catch(() => false);
   j.check("en el criadero de la nave está el tablón del censo de dentro", went && nearHall, await p.evaluate(() => JSON.stringify({ body: window.codeshipS3.body, board: window.codeshipS3.biome.hallBoard })));
@@ -279,8 +287,8 @@ export async function s3Bioma(j) {
     ms = await p.evaluate(() => {
       const m = window.codeshipS3.biome.maestros;
       const por = {};
-      for (const h of m.last) if (["yoga", "entrenar", "clase"].includes(h.que) && h.talla < 2) por[h.label.match(/le toca (.*?) \(/)?.[1] ?? "?"] = (por[h.label.match(/le toca (.*?) \(/)?.[1] ?? "?"] ?? 0) + 1;
-      return { n: m.last.length, drawn: m.pool.cerca, enArea: m.last.filter((h) => ["yoga", "entrenar", "clase"].includes(h.que) && h.talla < 2 && /le toca/.test(h.label)).length, por, alto: m.last.filter((h) => h.talla >= 2).length, otros: m.last.filter((h) => !/le toca/.test(h.label)).map((h) => h.label), mantis: m.vida.puesto("mantis").est, mosca: m.vida.puesto("drosophila").est, calls: window.__codeshipFrame?.calls ?? 0 };
+      for (const h of m.last) if (["yoga", "entrenar", "clase"].includes(h.que) && h.talla < 2) por[h.label.match(/le da (.*?), a talla humana/)?.[1] ?? "?"] = (por[h.label.match(/le da (.*?), a talla humana/)?.[1] ?? "?"] ?? 0) + 1;
+      return { n: m.last.length, drawn: m.pool.cerca, enArea: m.last.filter((h) => ["yoga", "entrenar", "clase"].includes(h.que) && h.talla < 2 && /su jornada de hoy le da/.test(h.label)).length, por, alto: m.last.filter((h) => h.talla >= 2).length, otros: m.last.filter((h) => !/su jornada de hoy le da/.test(h.label)).map((h) => h.label), mantis: m.vida.puesto("mantis").est, mosca: m.vida.puesto("drosophila").est, calls: window.__codeshipFrame?.calls ?? 0 };
     });
     if (ms.n === 17 && ms.enArea === 17) break;
   }
@@ -299,7 +307,7 @@ export async function s3Bioma(j) {
       const c = window.codeshipS3;
       const A = c.layout.areas.find((a) => a.id === "entrenamiento:aulas");
       const hs = c.biome.maestros.last;
-      return { en: hs.filter((h) => /el aula/.test(h.label) && h.talla < 2 && Math.hypot(h.x - A.centre.x, h.z - A.centre.z) < 9 && Math.abs(h.y - A.floorY) < 0.5).length, tocaAula: hs.filter((h) => /le toca el aula/.test(h.label)).length, otros: hs.filter((h) => !/el aula/.test(h.label)).map((h) => h.label) };
+      return { en: hs.filter((h) => /el aula/.test(h.label) && h.talla < 2 && Math.hypot(h.x - A.centre.x, h.z - A.centre.z) < 9 && Math.abs(h.y - A.floorY) < 0.5).length, tocaAula: hs.filter((h) => /le da el aula/.test(h.label)).length, otros: hs.filter((h) => !/el aula/.test(h.label)).map((h) => h.label) };
     });
     enAula = aula.en;
     if (enAula > 0 && enAula === aula.tocaAula) break;

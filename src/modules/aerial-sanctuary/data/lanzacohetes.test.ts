@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
 import { launchStage } from "./stages";
-import { AIRE_DEBAJO_DEL_REINO, DISTANCIA_MINIMA_M, LANZACOHETES, LC39A, LANZAR_DESDE_ARRIBA } from "./lanzacohetes";
+import { AIRE_DEBAJO_DEL_REINO, DISTANCIA_MINIMA_M, LANZACOHETES, LC39A, LANZAR_DESDE_ARRIBA, PISOS_LANZACOHETES } from "./lanzacohetes";
 import { REINO } from "./reino-nubes";
 
 describe("el lanzacohetes del 3: un edificio-árbol de agua a escala real (D116, T91)", () => {
@@ -12,8 +12,10 @@ describe("el lanzacohetes del 3: un edificio-árbol de agua a escala real (D116,
       expect(P.arbol.towers.length).toBe(LANZACOHETES.columnas);
       for (const t of P.arbol.towers) {
         expect(t.frame.length, t.id).toBeGreaterThan(20);
-        expect(t.tips.length, t.id).toBe(2);
-        expect(t.floors.length, t.id).toBe(0);
+        expect(t.tips.length, t.id).toBeGreaterThanOrEqual(2);
+        // D139 (T106): a tree-building full of floors, all under the deck (and empty at a launch: the 300 m rule).
+        expect(t.floors.length, t.id).toBe(PISOS_LANZACOHETES[P.arbol.towers.indexOf(t)]!.length);
+        for (const f of t.floors) expect(f.y + P.en.y, `${t.id} ${f.name}`).toBeLessThan(P.cubiertaY - LANZACOHETES.grosor);
         expect(L.world.waters.some((w) => w.area === `${t.id}:tronco`), t.id).toBe(true);
         expect(L.world.waters.filter((w) => w.area.startsWith(`${t.id}:rama`)).length, t.id).toBeGreaterThan(0);
         expect(L.world.floors.some((f) => f.area === `base:${t.id}` && Math.abs(f.y - P.en.y) < 0.01), t.id).toBe(true);
@@ -29,7 +31,8 @@ describe("el lanzacohetes del 3: un edificio-árbol de agua a escala real (D116,
       expect(P.altura.why).toMatch(/\+ 30 m/);
       expect(L.islands.find((i) => i.id === "plataforma")!.deckY).toBe(P.cubiertaY);
     });
-    it(`k=${k}: a ${DISTANCIA_MINIMA_M} m o más de todos los pisos (LaunchHeightRule.MinDistance)`, () => {
+    it(`k=${k}: a ${DISTANCIA_MINIMA_M} m o más de todos los pisos de los molinos (LaunchHeightRule.MinDistance); los suyos, con el control de misión, se vacían al lanzar`, () => {
+      expect(L.machines.find((m) => m.id === "lanzadera-control")?.area).toBe("lanzacohetes-columna-1:piso-1");
       const deck = P.cubierta;
       for (const e of L.hollow.esferas) for (const d of deck) {
         const dx = Math.max(d.x0 - e.burbuja.c.x, 0, e.burbuja.c.x - d.x1);

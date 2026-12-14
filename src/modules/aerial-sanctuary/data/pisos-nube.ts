@@ -91,16 +91,54 @@ export const PISOS_NUBE: readonly EsferaPisoDef[] = [
   { id: "astronautas:piso-especial", tower: "astronautas", especial: true, az: az("astronautas:piso-especial"), rH: RING_NUBES_M, y: 420 + NUBE_PISO.hondo, hondo: NUBE_PISO.hondo },
 ];
 
+/**
+ * D139 (T106; Berón 2026-12-14: «todos los pisos deben distribuirse en edificios-árbol que también sean molinos o que sea
+ * el lanza cohetes»): the kingdom's floors no longer float on their own (`PISOS_NUBE`, D62–D113: kept as history); each
+ * is on the trunk of a MOLINO-ÁRBOL (data/molinos-arbol.ts), sanctuary 1's building with its rotor on its west face.
+ * Where they stand (nuestro): a ring of `RING_MOLINOS_M` round the summit, over the sea (the island's coast is 390–940 m
+ * from the summit: their bases are on the sea, as every tree-building's), on its northern half, from the east-south-east
+ * round to the west-north-west (0° to 156°), `MOLINOS_REINO[i].az` (degrees from east towards north). The southern half keeps the
+ * structures (`NUBES_ESTRUCTURAS`, 1 050 m) and the launch pad, ≥ 300 m from every molino (Cold Sanctuary's
+ * `LaunchHeightRule.MinDistance`); 26° apart: ~450 m between trunks (1,45 rotors: their discs never meet). The old crown
+ * (640 m), free: the room left for what comes from sanctuary 6 (T107).
+ */
+export const RING_MOLINOS_M = 1000;
+export interface SitioMolinoDef {
+  /** Its id: sanctuary 1's tree it is (its floors), or `molino-<n>` for a molino with only its upkeep floors. */
+  readonly id: string;
+  readonly building: string;
+  readonly az: number;
+}
+export const MOLINOS_REINO: readonly SitioMolinoDef[] = [
+  { id: "ciencias", building: "Ciencias", az: 0 },
+  { id: "servicios", building: "Servicios", az: 26 },
+  { id: "entrenamiento", building: "Entrenamiento", az: 52 },
+  { id: "campos", building: "Árbol de los Campos", az: 78 },
+  { id: "molino-1", building: "Molino-árbol 1", az: 104 },
+  { id: "produccion", building: "Producción", az: 130 },
+  { id: "molino-2", building: "Molino-árbol 2", az: 156 },
+];
+/** A molino's trunk on the plan, world m. */
+export const sitioMolino = (id: string): { x: number; z: number } => {
+  const a = (MOLINOS_REINO.find((m) => m.id === id)!.az * Math.PI) / 180;
+  return { x: CENTRO_NUBES.x + RING_MOLINOS_M * Math.cos(a), z: CENTRO_NUBES.z + RING_MOLINOS_M * Math.sin(a) };
+};
+/**
+ * T107's room (nuestro, D139): the old crown of floors round the summit, now empty, and the two free floors of the
+ * launch pad's columns (data/lanzacohetes.ts). Its middle and radius on the plan, world m (the bee's sphere is outside it).
+ */
+export const SITIO_LIBRE_T107 = { x: CENTRO_NUBES.x, z: CENTRO_NUBES.z, r: RING_NUBES_M + 60, alto: [380, 480] as const } as const;
+
 /** How far the clouds' sky reaches round the summit (flights stay within it), m; its floor over the sea; the cruise over the summit (flights that would meet the mountain or the bee's cloud go up to it, across and down), m. */
 export const CIELO_NUBES = { r: 3200, minY: 25, crucero: 570 } as const;
 
 /** The band of the crown round its radius, m (each floor's cloud within it), and the lowest of its clouds' tops, m. */
 const BANDA_CORONA = { ancho: 260, bajo: 300 } as const;
 /**
- * Is (x, z) among the floors' clouds (the crown round the summit, `BANDA_CORONA.ancho` m to each side of its radius)?
+ * Is (x, z) among the floors (since D139 the molinos' ring round the summit, `BANDA_CORONA.ancho` m to each side of its radius)?
  * With `y`, also over the mountain's slopes under it (over `BANDA_CORONA.bajo` m): the floors' life is drawn there.
  */
-export const enLasNubes = (x: number, z: number, y?: number): boolean => Math.abs(Math.hypot(x - CENTRO_NUBES.x, z - CENTRO_NUBES.z) - RING_NUBES_M) < BANDA_CORONA.ancho && (y === undefined || y > BANDA_CORONA.bajo);
+export const enLasNubes = (x: number, z: number, y?: number): boolean => Math.abs(Math.hypot(x - CENTRO_NUBES.x, z - CENTRO_NUBES.z) - RING_MOLINOS_M) < BANDA_CORONA.ancho && (y === undefined || y > BANDA_CORONA.bajo);
 
 /**
  * D74 (T67, Berón 2026-12-11: «los edificio-árbol se supone que se desmontan, y sus pisos que no estén vacíos pasan a
@@ -147,9 +185,11 @@ export const centroPista = (): { x: number; z: number } => ({ x: CENTRO_NUBES.x,
  * it and rests and sleeps clinging to its flank, never on the ground (D20). Its middle on the plan, its top and depth,
  * and the radius of its flank (her place), m. FICCIÓN (nuestro), as the floors' clouds that hold them; the kind, real.
  */
-const AZ_ABEJA = (az("nube-abeja") * Math.PI) / 180;
-const AZ_CIMA = (az("ciencias:cima") * Math.PI) / 180;
-const XZ_ABEJA = { x: CENTRO_NUBES.x + RING_NUBES_M * Math.cos(AZ_ABEJA), z: CENTRO_NUBES.z + RING_NUBES_M * Math.sin(AZ_ABEJA) };
+// D139 (T106): beside the crown of Ciencias, now on the top of its molino: 150 m further out on the same azimuth (away
+// from its rotor, on the west face, and from the ring's middle), nuestro.
+const AZ_ABEJA = (MOLINOS_REINO.find((m) => m.id === "ciencias")!.az * Math.PI) / 180;
+const R_ABEJA = RING_MOLINOS_M + 150;
+const XZ_ABEJA = { x: CENTRO_NUBES.x + R_ABEJA * Math.cos(AZ_ABEJA), z: CENTRO_NUBES.z + R_ABEJA * Math.sin(AZ_ABEJA) };
 export const NUBE_ABEJA = {
   x: XZ_ABEJA.x,
   z: XZ_ABEJA.z,
@@ -161,10 +201,11 @@ export const NUBE_ABEJA = {
   r: 110,
   /** Where the bees cling: their flank's radius, and the first one's azimuth (out, to the open sky) and height under the top. */
   flanco: 118,
-  reposoAz: Math.round(az("nube-abeja")),
+  // (A quarter round from its mouth, as before D139: her way out of the cell to her place never crosses the sphere.)
+  reposoAz: Math.round((AZ_ABEJA * 180) / Math.PI) + 90,
   reposoBajoCima: 100,
   /** The cell's mouth: its azimuth (to the crown of Ciencias, the floor nearest the take-off) and how far in from the flank. */
-  bocaAz: (Math.atan2(RING_NUBES_M * (Math.sin(AZ_CIMA) - Math.sin(AZ_ABEJA)), RING_NUBES_M * (Math.cos(AZ_CIMA) - Math.cos(AZ_ABEJA))) * 180) / Math.PI,
+  bocaAz: (AZ_ABEJA * 180) / Math.PI + 180,
   bocaDentro: 30,
   source: "nuestro (D64, T65); la clase de nube, real: WMO, International Cloud Atlas (2017), Cumulus congestus",
 } as const;

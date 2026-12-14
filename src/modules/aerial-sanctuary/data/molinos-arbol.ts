@@ -5,6 +5,8 @@ import { isaDensidad, molinosPara, potenciaRotorKW, vientoDeDensidad, vientoNomi
 import type { Solid } from "../domain/walk";
 import { TREE } from "./facts";
 import { CAPA_ISLA, type ZonaS3 } from "./reino-nubes";
+import { MOLINOS_REINO, sitioMolino } from "./pisos-nube";
+import { TOWERS } from "@modules/sanctuary-one/data/site";
 import { fact } from "./sources";
 
 /**
@@ -23,6 +25,9 @@ const SRC = {
   omm: "OMM, definición de corriente en chorro (1957): una corriente estrecha y fuerte cerca de la tropopausa, con viento de al menos 30 m/s",
   isa: "Atmósfera estándar internacional (ISO 2533; US Standard Atmosphere 1976)",
   cs: "Cold Sanctuary, docs/areas/energia.md: el reparto con ~800 kW de demanda media; +175 kW (LED de las fachadas de fotobiorreactores y huerto vertical)",
+  qbo: "Baldwin et al. (2001), «The quasi-biennial oscillation», Reviews of Geophysics 39 (2): 179–229: sobre el ecuador, entre ~16 y ~50 km, el viento zonal se alterna de este a oeste cada ~28 meses; del este hasta ~30 m/s, del oeste ~15 m/s; https://www.gfdl.noaa.gov/bibliography/related_files/baldwin0101.pdf",
+  sao: "Kawatani et al. (2020), «Representation of the equatorial stratopause semiannual oscillation in global atmospheric reanalyses», Atmos. Chem. Phys. 20: 9115–9133: sobre el ecuador, cerca de la estratopausa (~40–50 km), la oscilación semianual del viento zonal, de unos 20–30 m/s y del este más fuerte; https://acp.copernicus.org/articles/20/9115/2020/",
+  vortice: "Waugh, Sobel y Polvani (2017), «What is the polar vortex and how does it influence weather?», BAMS 98 (1): 37–44: el vórtice polar de la estratosfera, en invierno, entre ~15 y ~50 km, con su chorro nocturno polar de decenas de m/s (60–80 m/s cerca de 1 hPa)",
 };
 
 /** The machine (real) and what is ours about it. */
@@ -59,20 +64,50 @@ export const POTENCIA_A_40KM_KW = potenciaRotorKW(CHORRO.vientoMs.value, isaDens
 
 /** What the 3 uses, kW (mean): the 20 floors of sanctuary 1 in the kingdom, with Cold Sanctuary's own count. */
 export const DEMANDA_S3_KW = fact(975, "licencia", SRC.cs, "los pisos del 1 son los de Cold Sanctuary: ~800 kW + 175 kW; la membrana de 1 atm es magia y no cuenta");
-/** How many: those the demand asks for with the median power of one, plus one of spare (N + 1: calm hours, upkeep). Ours. */
-export const N_MOLINOS = molinosPara(DEMANDA_S3_KW.value, POTENCIA_MEDIANA_KW, 1);
+/** How many the energy asks for: those the demand needs with the median power of one, plus one of spare (N + 1: calm hours, upkeep). Ours. */
+export const N_MOLINOS_ENERGIA = molinosPara(DEMANDA_S3_KW.value, POTENCIA_MEDIANA_KW, 1);
 
 /**
- * Where they stand on the sea (nuestro): one west of the island, beside the park's cloud of the kingdom, one south of it;
- * 2,4 km apart, more than 7 rotors (the usual spacing of offshore parks, so one's wake does not reach the other).
+ * D139 (T106; Berón 2026-12-14: «todos los pisos deben distribuirse en edificios-árbol que también sean molinos o que sea
+ * el lanza cohetes»): how many there are. Not the energy (two would do) but the buildings: every floor of the kingdom
+ * is on a molino-árbol or on the launch pad, so each of sanctuary 1's five buildings is one (its floors as they are,
+ * `TOWERS`), and the two of T90 keep their upkeep floors: 7 (data/pisos-nube.ts `MOLINOS_REINO`). What the other five
+ * give over the demand climbs their trunks as water (data/hidraulica-s3.ts: the store).
  */
-export const SITIOS_MOLINO: readonly { readonly x: number; readonly z: number }[] = [
-  { x: -150, z: 330 },
-  { x: 1450, z: -1450 },
-];
+export const N_MOLINOS = MOLINOS_REINO.length;
 
 /** The side of the trunk the rotor is on (side 3: −x, the west: the jet stream blows from the west, D115). */
 export const CARA_HELICE = 3;
+
+/**
+ * THE ROTOR IN THE KINGDOM (D139, T106: «se supone que tendrían las hélices en una de sus caras»). The jet's rotor turns
+ * ~30 km under the kingdom, under the sea of clouds: from the floors it was never seen. So each molino has a second
+ * rotor up here, on the same face, out of the membrane (the 1 atm round the floors is magic and still: no wind in it),
+ * in the real air of 40 km. The wind there is real and the kingdom is over Galápagos, on the equator: the quasi-biennial
+ * oscillation (QBO, ~16–50 km) and, near the stratopause, the semiannual one (SAO): zonal winds that turn from east to
+ * west and back, 20–30 m/s at their strongest (the polar vortex, faster, is far from the equator). With ρ = 0,004 kg/m³
+ * (300 times thinner than the sea's) the Dongfang gives 1,87 MW with 30 m/s and 0,23 MW with 15 m/s; to give its 26 MW
+ * it would need 72 m/s. A rotor that gave 26 MW with 30 m/s would be 1,2 km across: none. DECIDED (nuestro): the same
+ * machine (310 m), whose 1,87 MW with the SAO's 30 m/s are about twice the 3's demand each; in the QBO's easterly phase
+ * the wind hits its back and it works downwind (real: the downwind rotors of Hitachi, HTW5.2). Its tip kept at 90 m/s (in
+ * this air, Mach 0,28). Real: the winds, the air and the machine; ficción: the tree that holds it at 40 km.
+ */
+export const VIENTO_REINO = {
+  sao: fact(30, "real", SRC.sao, "lo más fuerte de la oscilación semianual sobre el ecuador, cerca de la estratopausa"),
+  qbo: fact(15, "real", SRC.qbo, "una fase típica de la QBO (del oeste ~15 m/s; del este, hasta ~30)"),
+  vortice: fact(60, "real", SRC.vortice, "el chorro del vórtice polar en invierno: no pasa por el ecuador; solo para comparar"),
+} as const;
+/** The kingdom's rotor (the same Dongfang): its cut-out is its tip's, not its loads' (½ρv² at 40 km is 300 times less). Ours. */
+export const ROTOR_REINO: RotorSpec = { ...MOLINO.rotor.value, cutOutMs: 100 };
+export const RHO_REINO = isaDensidad(40000);
+/** Its power with the SAO's 30 m/s and the QBO's 15, and with the polar vortex's 60 (for comparison), kW. */
+export const POTENCIA_REINO_KW = potenciaRotorKW(VIENTO_REINO.sao.value, RHO_REINO, ROTOR_REINO);
+export const POTENCIA_REINO_QBO_KW = potenciaRotorKW(VIENTO_REINO.qbo.value, RHO_REINO, ROTOR_REINO);
+export const POTENCIA_REINO_VORTICE_KW = potenciaRotorKW(VIENTO_REINO.vortice.value, RHO_REINO, ROTOR_REINO);
+/** The wind it would need there for its 26 MW, m/s. */
+export const VIENTO_NOMINAL_REINO = vientoNominal(RHO_REINO, ROTOR_REINO);
+/** The rotor that would give 26 MW with 30 m/s in the kingdom's air, m across (why the kingdom keeps the 310 m one). */
+export const ROTOR_26MW_REINO_M = 2 * Math.sqrt((2 * 26000 * 1000) / (RHO_REINO * VIENTO_REINO.sao.value ** 3 * MOLINO.rotor.value.cp) / Math.PI);
 
 /**
  * How the column shows in each scene (nuestro; molinos-arbol.md §Escalas). On the island the heights are 1:9 (the
@@ -83,11 +118,17 @@ export const CARA_HELICE = 3;
 export const ESCALA_MOLINO = {
   hubIsla: CAPA_ISLA.base - MOLINO.rotor.value.rotorM / 2 - 25,
   columnaIsla: CAPA_ISLA.cima + 270,
-  /** In the kingdom: its first level and, under this, the column is drawn as a shaft fading into the dark (not walked). */
-  primerPisoReino: 340,
+  /** In the kingdom: its first level (D139: every molino's, 400 m, the floors' band) and, under this, the column is drawn as a shaft fading into the dark (not walked). */
+  primerPisoReino: 400,
   corteReino: 280,
-  /** From the trunk's face to the rotor's plane, m: clear of any floor of its other faces (ours). */
-  voladizo: 44,
+  /** In the kingdom (D139): its rotor's hub, between its levels (400, 422, 444), clear of its floors' braces, m. */
+  hubReino: 433,
+  /**
+   * From the trunk's face to the rotor's plane, m: clear of any floor of its other faces (ours). D139: 64 (44 until
+   * then): a floor on the south face at the game's scale (60 m) reaches 28 m past the west face (sanctuary 1's pinwheel),
+   * and the rotor keeps 20 m from it. Its nacelle at the hub, held by a steel boom from the face.
+   */
+  voladizo: 64,
   gondola: { largo: 32, ancho: 14, alto: 14 },
 } as const;
 
@@ -98,22 +139,50 @@ const PISOS = [
   { name: "Garaje del submarino", desc: "El submarino de obra sube las piezas del mar por el tronco de agua (ficción de Cold Sanctuary)", furnish: "garaje-submarino" },
 ];
 
-/** Its specs as sanctuary 1's TowerSpec: in the kingdom with its floors, on the island its trunk alone (its floors are 40 km up). */
+/**
+ * D139 (T106): the kingdom's molinos as sanctuary 1's TowerSpecs, built by the 3's layout (data/montana.ts, with the
+ * floors' areas, landings and life): sanctuary 1's five buildings, each with its floors as they are (and the crown of
+ * Ciencias), moved to its molino's place with the rotor's face kept free, and the two upkeep molinos with theirs.
+ */
+export function especsReino(): TowerSpec[] {
+  return MOLINOS_REINO.map((m) => {
+    const s = sitioMolino(m.id);
+    const t = TOWERS.find((q) => q.id === m.id);
+    const base = { x: s.x, z: s.z, quarter: 0, firstY: ESCALA_MOLINO.primerPisoReino, freeSide: CARA_HELICE };
+    if (t) return { ...t, ...base };
+    return { id: m.id, building: m.building, size: { x: 40, z: 40 }, tipGap: 4, tip: "Frutales en maceta", source: SOURCE, floors: PISOS, ...base };
+  });
+}
+
+/** The island's columns (their floors are 40 km up): one at each molino's place. */
 export function molinoSpecs(zona: ZonaS3): TowerSpec[] {
-  return SITIOS_MOLINO.slice(0, N_MOLINOS).map((s, i) => ({
-    id: `molino-${i + 1}`,
-    building: `Molino-árbol ${i + 1}`,
-    x: s.x,
-    z: s.z,
+  if (zona === "reino") return especsReino();
+  return MOLINOS_REINO.map((m, i) => ({
+    id: m.id.startsWith("molino-") ? m.id : `molino-${i + 1}-${m.id}`,
+    building: m.id.startsWith("molino-") ? m.building : `Molino-árbol de ${m.building.replace(/^Árbol de /, "")}`,
+    ...sitioMolino(m.id),
     size: { x: 40, z: 40 },
     quarter: 0,
-    firstY: zona === "reino" ? ESCALA_MOLINO.primerPisoReino : ESCALA_MOLINO.hubIsla,
+    firstY: ESCALA_MOLINO.hubIsla,
     tipGap: 4,
     tip: "Frutales en maceta",
     source: SOURCE,
-    floors: zona === "reino" ? PISOS : [],
+    floors: [],
     freeSide: CARA_HELICE,
   }));
+}
+
+/** Cuts a kingdom's tree-buildings at `corte`: what is under it (their bases on the sea, 40 km down) is not there. */
+export function recorteReino(raw: TowersLayout, corte: number): TowersLayout {
+  const solids = (q: readonly Solid[]) => q.map((s) => clip(s, corte)).filter((s): s is Solid => !!s);
+  return {
+    ...raw,
+    world: { floors: raw.world.floors.filter((f) => f.y >= corte), waters: raw.world.waters.map((w) => ({ ...w, yBottom: Math.max(w.yBottom, corte) })), solids: solids(raw.world.solids) },
+    walls: solids(raw.walls),
+    instances: raw.instances.filter((i) => i.y >= corte),
+    areas: raw.areas.filter((a) => !a.id.startsWith("base:")),
+    towers: raw.towers.map((t) => ({ ...t, frame: solids(t.frame) })),
+  };
 }
 
 /** The mechanism's section of one molino (drawn on the island, where the rotor is). */
@@ -142,35 +211,24 @@ export interface Molinos {
 const clip = (s: Solid, y: number): Solid | undefined => (s.y1 <= y ? undefined : { ...s, y0: Math.max(s.y0, y) });
 
 /**
- * The molinos of one zone, by sanctuary 1's code. In the kingdom, the part over `corteReino`: the floors, the trunk's
- * water and acrylic, the frame (what is under it, its base on the sea 40 km down, is not there). On the island, the trunk
- * from its base on the sea up into the clouds, with a coarser wooden grid (16 m: seen from afar; nuestro), and the
- * mechanism's section at the hub.
+ * The molinos of one zone. On the island, by sanctuary 1's code: the trunk from its base on the sea up into the clouds,
+ * with a coarser wooden grid (16 m: seen from afar; nuestro), and the mechanism's section at the hub (the jet's rotor).
+ * In the kingdom (D139) the trees themselves are the layout's (data/montana.ts, with their floors and life): here only
+ * each one's mechanism and rotor, on its west face at `hubReino`, out of the membrane.
  */
 export function buildMolinos(zona: ZonaS3, k: number): Molinos {
   const specs = molinoSpecs(zona);
   const isla = zona === "isla";
-  const raw = buildTowers(specs, k, undefined, { carpets: false, ...(isla ? { woodGrid: 16, trunkTo: () => ESCALA_MOLINO.columnaIsla, placer: { noBranches: true } } : {}) });
-  const corte = isla ? -Infinity : ESCALA_MOLINO.corteReino;
-  const solids = (q: readonly Solid[]) => q.map((s) => clip(s, corte)).filter((s): s is Solid => !!s);
-  const torres: TowersLayout = isla
-    ? raw
-    : {
-        ...raw,
-        world: { floors: raw.world.floors.filter((f) => f.y >= corte), waters: raw.world.waters.map((w) => ({ ...w, yBottom: Math.max(w.yBottom, corte) })), solids: solids(raw.world.solids) },
-        walls: solids(raw.walls),
-        instances: raw.instances.filter((i) => i.y >= corte),
-        areas: raw.areas.filter((a) => !a.id.startsWith("base:")),
-        towers: raw.towers.map((t) => ({ ...t, frame: solids(t.frame) })),
-      };
-  const OH = TRUNK_HALF + TREE.wall.value;
   const E = ESCALA_MOLINO;
+  const torres = isla ? buildTowers(specs, k, undefined, { carpets: false, woodGrid: 16, trunkTo: () => E.columnaIsla, placer: { noBranches: true } }) : buildTowers([], k, undefined, { carpets: false });
+  const OH = TRUNK_HALF + TREE.wall.value;
+  const hy = isla ? E.hubIsla : E.hubReino;
   const mecanismos: Mecanismo[] = specs.map((t) => {
     const n = { x: -1, z: 0 };
-    const hub = { x: t.x + n.x * (OH + E.voladizo), y: E.hubIsla, z: t.z + n.z * (OH + E.voladizo) };
+    const hub = { x: t.x + n.x * (OH + E.voladizo), y: hy, z: t.z + n.z * (OH + E.voladizo) };
     const g = E.gondola;
-    const x0 = t.x - OH - g.largo;
-    return { id: t.id, building: t.building, tronco: { x: t.x, z: t.z, half: OH }, hub, normal: n, rotorR: MOLINO.rotor.value.rotorM / 2, gondola: { x0, x1: t.x - OH, z0: t.z - g.ancho / 2, z1: t.z + g.ancho / 2, y0: E.hubIsla - g.alto / 2, y1: E.hubIsla + g.alto / 2 } };
+    const x0 = hub.x + 4;
+    return { id: t.id, building: t.building, tronco: { x: t.x, z: t.z, half: OH }, hub, normal: n, rotorR: MOLINO.rotor.value.rotorM / 2, gondola: { x0, x1: x0 + g.largo, z0: t.z - g.ancho / 2, z1: t.z + g.ancho / 2, y0: hy - g.alto / 2, y1: hy + g.alto / 2 } };
   });
-  return { zona, torres, mecanismos, corte, tope: isla ? E.columnaIsla : Math.max(...raw.towers.map((t) => t.rootHeight)) };
+  return { zona, torres, mecanismos, corte: isla ? -Infinity : E.corteReino, tope: isla ? E.columnaIsla : E.hubReino + MOLINO.rotor.value.rotorM / 2 };
 }

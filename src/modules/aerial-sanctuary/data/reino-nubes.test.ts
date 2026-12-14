@@ -74,7 +74,8 @@ describe("T94 (pendiente de T88): en el reino los vuelos planeados ya no suben a
       for (const b of entradas) {
         if (a === b) continue;
         const pts = caminoDeVuelo(a, b, L.hollow.obstaculos, R);
-        expect(Math.max(...pts.map((q) => q.y)), `${a.id} → ${b.id}`).toBeLessThan(570);
+        // (D139: the launch pad's deck went up over the molinos' rotors, 618 m: flights to it end there.)
+        expect(Math.max(...pts.map((q) => q.y)), `${a.id} → ${b.id}`).toBeLessThanOrEqual(Math.max(570, a.y, b.y));
         for (const q of pts.slice(1, -1)) expect(q.y, `${a.id} → ${b.id}`).toBeGreaterThan(R.minY);
         const esf = bolas.find((q) => q.id === "esfera-abeja")!;
         for (let i = 1; i < pts.length; i++)

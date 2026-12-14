@@ -12,7 +12,7 @@ vive como un miembro) y un **protector** (guarda la cuna del emblema; puede ser 
 | Santuario | Emblema | Dónde nace | Protector |
 | --- | --- | --- | --- |
 | 1 Terrestre | el cerdo ([cerdo-gigante.md](cerdo-gigante.md)) | el globo de agua | la anaconda (`sanctuary-one/domain/anaconda.ts`) |
-| 2 Marino | **el cangrejo herradura** (*Limulus polyphemus*) | el agujero negro transparente (T98) | **el kraken** (cuerpo del calamar colosal) |
+| 2 Marino | **el cangrejo herradura** (*Limulus polyphemus*) | el agujero negro transparente (T98) | **el kraken** de la leyenda (T103) |
 | 3 Aéreo | la abeja ([pupa-abeja.md](pupa-abeja.md)) | su esfera (T94) | **el dragón** ([dragon.md](dragon.md); el de drones, fase 2) |
 
 El **pulpo** ya no es emblema de nadie: es maestro del 2 ([maestros-s2.md](maestros-s2.md)).
@@ -88,28 +88,51 @@ ellos, **sin contar entre ellos**; vive como ellos (duerme en su cama de la Resi
 cuerpo de cangrejo, de adulto, no cabe en la nave). Nuestro: está ya nacido (el primero de su puesta); los que crecen
 en el agujero negro son sus hermanos. Su ficha: el Mapa (el área del emblema) y su etiqueta cerca de él.
 
-## El protector del 2: el kraken (D129, D130, T101)
+## El protector del 2: el kraken de la leyenda (D133, D134, T103; antes D129–D130, T101)
 
-**Ficción** (el monstruo de las sagas nórdicas) con el **cuerpo real del calamar colosal** (*Mesonychoteuthis
-hamiltoni*, del océano Austral, el de la fosa de las Sandwich del Sur): el invertebrado más pesado (495 kg, el ejemplar
-de 2007: manto de 2,5 m, ~4,2 m en total), los **ojos más grandes del reino animal** (27–30 cm, hasta 40), **ganchos
-giratorios o de tres puntas** en los brazos y los tentáculos, un cazador al acecho de metabolismo lentísimo (~30 g de
-presa al día). Fuentes: Wikipedia «Colossal squid» y «Kraken»; Rosa y Seibel 2010; Nilsson et al. 2012.
-Su morfología: `fauna/data/morfologia/santuario2-protector.ts` (el esqueleto del pulpo, como el calamar vampiro:
-manto largo, ocho brazos cortos con ganchos, dos tentáculos con su maza, ojos de 0,11 manto, aletas grandes), con cinco
-conductas (`conductas-s2-mas.ts`) y su forma en el Cambio de forma.
+![T103 en vivo (iPhone 13): el kraken visto desde abajo, abrazado a la mitad de arriba de la nave con sus diez brazos de ventosas; su lomo de isla con peñas, percebes y algas, visto desde encima, bajo la compuerta](../screenshots/t103-kraken-leyenda-s2.jpg)
 
-**Su escala, como la de la anaconda** (`domain/kraken.ts` `escalaKraken`): la anaconda se mide contra el emblema (su
-cabeza, tan ancha como la del pulpo); el kraken, contra la **cuna** del emblema: su corona de brazos tan ancha como la
-sombra del agujero negro (180 m), **×90**: 378 m en total, ojos de 24 m. A ×776 (la de los emblemas) mediría 3,3 km y
-no cabría en la nave (2 km).
+Berón, 2026-12-14: «el kraken no es un pulpo colosal, debe ser la versión ficticia». **Ficción**: el monstruo de los
+pescadores noruegos tal como lo escribió **Erik Pontoppidan** («Det første Forsøg paa Norges naturlige Historie»,
+1752–53; en inglés, «The Natural History of Norway», Londres 1755, parte II, cap. VIII): un lomo como una isla flotante
+«de milla y media inglesa de contorno» (el menor de los tamaños que le dieron), con brazos que salen del agua como
+cuernos «tan altos y gruesos como los mástiles de un barco mediano» y que hundirían «al mayor navío de guerra»; donde está,
+los pescadores sondan 20–30 brazas en vez de 80–100 y los peces se juntan encima; al hundirse levanta un remolino; unos
+meses come y otros vacía, y esa agua atrae a los peces, que traga. Pontoppidan cuenta también de uno joven varado en 1680
+junto a la iglesia de Alstahaug. Antes, la **hafgufa** del «Espejo del rey» (Konungs skuggsjá, c. 1250). Fuentes:
+Pontoppidan 1755 (archive.org), su resumen en la Encyclopaedia Britannica de 1778 («Kraken») y Wikipedia «Kraken».
 
-**Su conducta de guardián** (`tramoKraken`, como la anaconda con el globo: uno a la vez, nunca entra en la cuna):
-mientras crece un cangrejo en el agujero negro, **lo ronda despacio** (un anillo de 283 m alrededor, fuera de su alcance);
-con la cuna vacía, **ronda el agua de la nave** de día (un anillo de 640 m en la mitad de abajo, libre del sistema solar)
-y **de noche** (20–6 h) **espera al acecho** contra la pared de abajo. En el anillo sigue desde donde está, sin cruzar el
-eje (`src/s2-emblema.ts`). Comprobado en `data/emblema-s2.test.ts`. Su ficha: el Mapa («Protector: el kraken») y su
-etiqueta cerca.
+**Su forma** (`fauna/data/morfologia/santuario2-protector.ts`, plan «segmentado»), hecha para no confundirse con el
+pulpo maestro (ocho brazos, manto en saco) ni con el emblema: un **lomo-isla** ancho y bajo (óvalo de 0,4) gris verdoso,
+con peñas, picachos de roca, percebes y matas de algas; la **cabeza**, un bulto en la punta con **dos ojos enormes
+amarillos** de pupila en raya; **diez brazos** rojizos con ventosas pálidas, desde un anillo bajo el vientre, abiertos
+como una falda con las puntas alzadas «como mástiles», con un hueco ancho a cada lado; el pico y el sifón, debajo. Sus
+cinco conductas, de la leyenda (`conductas-s2-mas.ts`: cebar a los peces, yacer como un bajío, alzar los brazos como
+mástiles, hundirse con un remolino, el joven varado) y su forma en el Cambio de forma.
+
+**Su tamaño (D134), con la misma medida que la anaconda** (`domain/kraken.ts` `tallaKraken`, con pruebas): la referencia
+es la anaconda del 1 tal como está en el juego (`ANACONDA_JUEGO`: 4,6 m a ×776 → **3 569 m de largo, 161 m de grueso**).
+La regla: (1) su lomo, el óvalo de Pontoppidan (2 414 m de contorno, 0,4 de ancho: nuestro) → **1 049 × 420 m**; (2) lomo
+y brazo miden lo que ella → brazos de **2 520 m**; (3) el brazo en su raíz y el alto del lomo, tan gruesos como ella
+(**161 m**). Su escala, ×1: es el kraken de la leyenda a su tamaño. Si la anaconda cambia, el kraken la sigue. (Antes,
+T101: 378 m, a la escala de la cuna.)
+
+**Dónde vive y cómo guarda (nuestro)**. La nave es una esfera de 1 025 m: un kraken de 3,6 km no cabe estirado. Vive en
+la **mitad de arriba**: el lomo contra el techo, sobre el eje, **bajo la compuerta de arriba** (la única salida de la
+cuna, a la fosa), con 165 m de agua libre entre su lomo y la esclusa; sus brazos bajan del vientre a la pared y se
+enroscan por ella en una hélice de diez (`krakenEnNave`: cada brazo, 24 piezas de su largo puestas a lo largo de esa
+línea), siempre por encima de la franja del ecuador. `emblema-s2.test.ts` comprueba, en varios giros, que nada de él
+toca los pisos y sus burbujas, el Sol ni los planetas, las compuertas (la de arriba, la de la planta y los túneles) ni
+sale de la esfera. Su guardia (`tramoKraken`; `src/s2-emblema.ts`):
+- **guarda**: mientras crece un cangrejo en el agujero negro, tendido quieto bajo la compuerta, mirando;
+- **deja pasar**: cuando el cangrejo sale (143 m), se queda quieto y le abre paso (`salidaCangrejo`): sube por el eje,
+  sale entre los dos brazos del hueco ancho, sube junto a la pared y pasa por encima de su lomo a la compuerta (probado:
+  a más de 75 m de él);
+- **ronda**: con la cuna vacía, de día gira despacio alrededor de la compuerta, entero (sus puntas a ~8 m/s), así que lo
+  que alcanza no cambia;
+- **acecha**: de noche (20–6 h), quieto como un bajío.
+Su ficha: el Mapa («Protector: el kraken», un mirador bajo su vientre, sobre las burbujas del Sol) y su etiqueta al
+nadar por la mitad de arriba. La fauna abisal y los maestros que nadan aún lo atraviesan (pendiente).
 
 ## El maestro que entra: el gusano de Pompeya
 
@@ -120,7 +143,7 @@ pompejana*), en «Resistir lo imposible» ([maestros-s2.md](maestros-s2.md)).
 
 `fauna/domain/emblema.ts` (la escala), `aerial-sanctuary/domain/limulo.ts` y `domain/kraken.ts` (puros, con pruebas),
 `data/emblema-s2.ts` (sus sitios y el Mapa; perezoso, porque `montana.ts` lo importa mientras carga), `src/s2-emblema.ts`
-(el dibujo, la cinemática y el kraken), `src/fondo-hadal.ts` (el adulto), `cinematicas/data/cinematicas.ts`
+(el dibujo, la cinemática y el kraken con sus brazos por la pared), `src/fondo-hadal.ts` (el adulto), `cinematicas/data/cinematicas.ts`
 (`limulo-nace`).
 
 Queda: el emblema y el protector de los santuarios 4–6 (a la talla de la anaconda, D134); que la forma humana del emblema nazca con el primero que sale

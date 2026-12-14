@@ -4,7 +4,7 @@ import type { TowerSpec } from "@modules/sanctuary-one/data/site";
 import type { Floor, Solid } from "../domain/walk";
 import { caudalPara, chorroMs, horasDeReserva, kWhPorM3, peltonKW } from "../domain/hidraulica";
 import { CAPA_ISLA } from "./reino-nubes";
-import { DEMANDA_S3_KW, N_MOLINOS, POTENCIA_MOLINO_KW } from "./molinos-arbol";
+import { DEMANDA_S3_KW, N_MOLINOS, N_MOLINOS_ENERGIA, POTENCIA_MOLINO_KW } from "./molinos-arbol";
 import { fact } from "./sources";
 
 /**
@@ -26,7 +26,7 @@ export const PELTON = {
   saltoNetoM: fact(1869, "real", SRC.bieudron),
   eta: fact(0.9, "real", SRC.bieudron, "~0,92 en Bieudron (423 MW con 25 m³/s a 1 869 m); 0,9, redondeado"),
   /** One Pelton per molino, sized to it: the storage can stand in for all the wind (nuestro). */
-  unidades: fact(N_MOLINOS, "licencia", "nuestro: una por molino"),
+  unidades: fact(N_MOLINOS_ENERGIA, "licencia", "nuestro: una por cada molino de la cuenta de energía (los que pide la demanda + 1; D139: los demás molinos están por sus pisos)"),
   chorros: fact(5, "real", SRC.bieudron),
 } as const;
 

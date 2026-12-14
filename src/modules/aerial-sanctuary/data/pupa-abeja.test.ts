@@ -6,7 +6,7 @@ import { CELL } from "../domain/abeja";
 import { troncoDeReposo } from "../domain/abeja-miembro";
 import { poseEnPosadero } from "@modules/fauna/domain/posadero";
 import { LARGO_ABEJA, PANAL, PUPA_AREA, PUPA_POINT, PUPA_RULES, bajadaAbeja, celdaPlan, esferaAbeja, esferaDeReposo, hollowObstacles, panalPlan, pupaOfArea, pupaPlan, pupaSolid, reposoDeAbeja, rodeoPanal, suenoEnPanal, type CeldaPanal } from "./pupa-abeja";
-import { CENTRO_NUBES, NUBE_ABEJA, RING_NUBES_M } from "./pisos-nube";
+import { CENTRO_NUBES, NUBE_ABEJA, RING_MOLINOS_M } from "./pisos-nube";
 import { placeAt, step, type Body, type WalkWorld } from "../domain/walk";
 import { shortestWay } from "../domain/route";
 import { AGUJERO_NEGRO } from "./centro-galactico";
@@ -338,8 +338,8 @@ describe("D120 (T94), D64: la abeja nace en su esfera blanquecina transparente d
     expect(PANAL.activo).toBe(false);
   });
 
-  it("su esfera: donde estaba su nube (la corona, junto a la cima de Ciencias), más ancha que ella, sin tocar los pisos; su tamaño va con el de la abeja", () => {
-    expect(Math.hypot(N.x - CENTRO_NUBES.x, N.z - CENTRO_NUBES.z)).toBeCloseTo(RING_NUBES_M, 6);
+  it("su esfera: junto a la cima de Ciencias (D139: 150 m por fuera de su molino), más ancha que ella, sin tocar los pisos; su tamaño va con el de la abeja", () => {
+    expect(Math.hypot(N.x - CENTRO_NUBES.x, N.z - CENTRO_NUBES.z)).toBeCloseTo(RING_MOLINOS_M + 150, 6);
     expect(Math.hypot(E.x - N.x, E.z - N.z)).toBeLessThan(1e-6);
     expect(E.r).toBeGreaterThan(Lb);
     expect(E.r).toBeLessThan(2 * Lb);

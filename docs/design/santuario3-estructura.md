@@ -67,14 +67,17 @@ Etiquetas: **real** (con fuente), **licencia**, **ficción**, **nuestro**. Las p
 ```
 El 3, dos zonas (el mismo aerial-sanctuary.ts con un parámetro de zona; cada una se carga aparte, con su pantalla de carga)
 ├─ Reino de las nubes (~40 km; nuevo juego: empieza aquí, en el rellano de la cima de Ciencias)
-│  ├─ Los 20 pisos en su corona (los 18 del santuario 1, la cima de Ciencias, el piso especial) sobre su suelo de
-│  │  madera (losas, anillos y la losa de la cima del 1; su rellano alrededor, en tablas: D113, T89), sin nubes
-│  ├─ La esfera blanquecina de la abeja (D120, T94) y lo que estaba en nubes: casquetes de la lanzadera y del parque, los dos
-│  │  controles y el lanzacohetes (D116, T91: dos columnas-árbol de agua con la 39A a escala real encima), sobre sus
+│  ├─ Los 26 pisos en 7 molinos-árbol (D139, T106): un anillo de 1 000 m alrededor de la cumbre; cada molino, su
+│  │  edificio del santuario 1 con sus pisos en molinete y su hélice de 310 m en la cara oeste (Ciencias con su cima y
+│  │  los castillos, Servicios, Entrenamiento con el piso especial, Campos con el Control de energía, Producción y los
+│  │  molinos 1 y 2 con sus 3 pisos cada uno); cada uno, en el Mapa
+│  ├─ La esfera blanquecina de la abeja (D120, T94) y lo que estaba en nubes: casquetes de la lanzadera y del parque y
+│  │  el lanzacohetes (D116, T91: dos columnas-árbol de agua con la 39A a escala real encima; D139: con 3 pisos cada
+│  │  una bajo la cubierta, el Control de misión en la columna 1 y dos pisos libres para T107), sobre sus
 │  │  cubiertas (sin muelle de alfombras ni pista: D118, D119); del piso especial, solo el gimnasio y la sala de trajes
 │  ├─ El dragón (D134, D135, T104): 3,57 km de cabeza a cola y 3,9 km de alas, en su ronda a ~4,9 km del centro (se
 │  │  calcula de lo que hay) y ~900 m de alto; descansa planeando 500 m más arriba. (Los drones de T94: fase 2, sin hangar)
-│  ├─ La parte alta de los 2 molinos-árbol (T90), con sus 3 pisos cada uno, que suben desde lo oscuro de abajo
+│  ├─ Hueco para T107 (lo que manda el 6): el anillo de 640 m de la corona de antes (`SITIO_LIBRE_T107`)
 │  └─ Vacío alrededor; cielo negro con el Sol; abajo, la curva de la Tierra y el mar de nubes (cima a 12 km) con huecos
 │     por los que se ve el mar. Saltar o volar bajo el borde = la caída real (~2 min) → «¿Bajar a la isla?»
 └─ La isla (al nivel del mar): la Isla de las alturas con aspecto de Galápagos, su flora y fauna, la cabaña, el
@@ -171,6 +174,13 @@ Desde D61 (T61, 2026-12-11) la nave es el **santuario 2** (`src/nivel-escena.ts`
 | Caídas | Dentro, sin límite (de un piso al de abajo o al agua; del borde de un túnel al lago) | 2026-11-26 E13 | `caidas.test.ts`, `esfera.test.ts` |
 
 ## §4b Los pisos sobre sus nubes, alrededor de la cumbre (D62, T62; D73–D76, T67): el 3
+
+> **D139 (T106, 2026-12-14): sustituido.** Los pisos ya no van en nubes ni en la corona de 640 m: van en **7
+> molinos-árbol** con su hélice (anillo de 1 000 m, `MOLINOS_REINO`) y en las columnas del lanzacohetes. Los 26 pisos
+> (18 del 1, cima de Ciencias, especial, 6 de los molinos), sus retos y sus rellanos siguen; el Control de energía va en
+> el nivel 3 del molino de los Campos y el Control de misión en la columna 1 del lanzacohetes; la abeja nace junto al
+> molino de Ciencias, fuera del anillo (1 150 m). Detalle: [molinos-arbol.md](molinos-arbol.md) «D139». Prueba:
+> inventario §4b, `pisos-nube.test.ts`, `molinos-arbol.test.ts`. Lo de abajo queda como historia.
 
 - **Cada piso sobre su propia nube** (2026-12-11 «pasamos los pisos a sus propias nubes»;
   [`data/pisos-nube.ts`](../../src/modules/aerial-sanctuary/data/pisos-nube.ts) `PISOS_NUBE`): los mismos 20 pisos que
@@ -525,21 +535,22 @@ Detalle, cuentas y fuentes: [molinos-arbol.md](molinos-arbol.md).
 
 | Elemento | Detalle | Prueba / recorrido |
 |---|---|---|
-| **Molinos-árbol** (ficción: el edificio; real: la máquina) | `data/molinos-arbol.ts`: cada uno, un edificio-árbol del 1 (`buildTowers`, sin copias) con `freeSide` = la cara oeste para la hélice; 3 pisos (mecánica, obra, garaje del submarino) en las otras caras, en el reino; sustituyen a los E-33 del 3 (la nube del parque ya no los pone) | `molinos-arbol.test.ts`, inventario §15 |
+| **Molinos-árbol** (ficción: el edificio; real: la máquina) | `data/molinos-arbol.ts`: cada uno, un edificio-árbol del 1 (`buildTowers`, sin copias) con `freeSide` = la cara oeste para la hélice. **D139 (T106)**: en el reino son 7 (`MOLINOS_REINO`, anillo de 1 000 m) y llevan todos los pisos: los de Ciencias, Servicios, Entrenamiento (con el especial), Campos (con el Control de energía), Producción y los 3 del molino en molino-1 y molino-2; sustituyen a los E-33 del 3 | `molinos-arbol.test.ts`, inventario §4b, §15 |
 | **La hélice** (real) | Dongfang 26 MW: rotor de 310 m, palas de 153 m, tren semi-directo; a ~10 km (corriente en chorro), con la densidad ISA (0,41 kg/m³) y 30 m/s (OMM): 26 MW (limitada por el generador). En la isla, buje a 1 020 m (9,2 km a 1:9), entera bajo la base de las nubes | `energia-altura.test.ts`, `molinos-arbol.test.ts` |
-| **Cuántos** (nuestro) | 2 = los que pide la demanda del 3 (~975 kW, Cold Sanctuary) con la potencia mediana de uno + 1 de reserva | `molinos-arbol.test.ts` |
+| **Cuántos** (nuestro) | Energía: 2 (`N_MOLINOS_ENERGIA`) = los que pide la demanda del 3 (~975 kW, Cold Sanctuary) con la potencia mediana de uno + 1 de reserva, con 2 Pelton. Edificios del reino: 7 (`N_MOLINOS`), cada uno con su hélice (1,83 MW con los 30 m/s de la SAO a 40 km: real el viento) | `molinos-arbol.test.ts` |
 | **Isla** | Bases en el mar (−150, 330) y (1450, −1450), a > 7 rotores; columnas hasta 1 603 m, dentro de la capa de nubes; góndola con su tren, puntales y rellano | en vivo (Playwright, 2026-12-13), captura `s3t90-isla-molinos-caida.png` |
-| **Reino** | Su parte alta (340–407 m), con pisos andables y su tronco de agua; la columna de debajo se funde con lo oscuro | en vivo, captura `s3t90-reino-molino-pisos.png` |
+| **Reino** | Su parte alta (desde 280 m), con sus pisos andables desde 400 m, su tronco de agua y su hélice (buje a 433 m, brazo de 64 m desde la cara oeste, fuera de la membrana); la columna de debajo se funde con lo oscuro | en vivo (Playwright iPhone 13, 2026-12-14), captura `t106-reino-molinos-helices.png` |
 | **Hidráulica** (real como almacén; ficción el agua de arriba y la caída entera) | `data/hidraulica-s3.ts`: caída desde la base de las nubes al vaso (Ø 68 m) sobre su torre-tronco de 209 m (1 883 m a 1:9), tubería forzada, casa de máquinas en el mar con 2 Pelton de 26 MW (3,15 m³/s, chorros de 191,5 m/s, como Bieudron) | `hidraulica.test.ts`, `molinos-arbol.test.ts`, inventario §15 |
-| **Lo que falta** (nuestro) | En el mapa y las áreas; los MW en el Control de energía | — |
+| **En el Mapa** | Un área por molino (`molino:<id>`) con «Ir» a su primer piso (D139) | inventario §15 |
+| **Lo que falta** (nuestro) | La torre de la caída en el Mapa; los MW en el Control de energía | — |
 
 
 ## §16 El lanzacohetes del reino (D116, T91, 2026-12-13)
 
 | Elemento | Detalle | Prueba / recorrido |
 |---|---|---|
-| **Las columnas** | Dos edificios-árbol del santuario 1 (`buildTowers`, su mismo código y dibujo: tronco de agua, acrílico, puerta con máscaras, armazón de madera, ramas a dos puntas de frutales, base negra), sin pisos, sobre la nube colosal de la plataforma; sus puntas, fuera de la cubierta | `lanzacohetes.test.ts`, inventario §16 |
-| **La cubierta y la regla** | Madera de 14 m sobre sus techos; su cima, ≥ lo más alto de alrededor + 30 m (regla de altura de Cold Sanctuary) y a ≥ 300 m de los pisos | `lanzacohetes.test.ts` |
+| **Las columnas** | Dos edificios-árbol del santuario 1 (`buildTowers`, su mismo código y dibujo: tronco de agua, acrílico, puerta con máscaras, armazón de madera, ramas a dos puntas de frutales, base negra) sobre la nube colosal de la plataforma; sus puntas, fuera de la cubierta. **D139 (T106)**: con pisos (`PISOS_LANZACOHETES`), 3 por columna bajo la cubierta: Control de misión, Garaje de la lanzadera y Piso libre (recepción del 6) en la 1; Fábrica de cohetes, Taller de la lanzadera y Piso libre (recepción del 6) en la 2; separadas 180 m (antes 120) | `lanzacohetes.test.ts`, inventario §16 |
+| **La cubierta y la regla** | Madera de 14 m sobre sus techos; su cima, ≥ lo más alto de alrededor + 30 m (regla de altura de Cold Sanctuary; con D139 lo más alto son las puntas de las hélices: cubierta a 618 m) y a ≥ 300 m de los pisos de los molinos (los de sus columnas se vacían al lanzar) | `lanzacohetes.test.ts` |
 | **La 39A a escala real** | Torre fija de 105,8 m (columna de madera y agua con su pararrayos), brazo de acceso a 80,8 m, trinchera de 149,4 × 17,7 × 12,8 m con su deflector, el Falcon 9 en su soporte de 15 m, el diluvio al despegar | `lanzacohetes.test.ts`; PX-48 |
 | **El cuartel** | Del piso especial quedan en el 3 el gimnasio y la sala de trajes (`SALAS_ESPECIAL_S3`); lo demás es del 2 (D119) | inventario §4b, §15 |
 

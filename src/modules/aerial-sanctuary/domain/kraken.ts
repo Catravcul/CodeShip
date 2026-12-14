@@ -494,3 +494,22 @@ export function esquivaKraken<T extends P3>(pts: readonly T[], E: Esfera, K: Kra
   }
   return out;
 }
+
+/**
+ * D1 (pendientes.md: «el vuelo libre con joystick atraviesa al kraken»): a point inside one of its covering balls
+ * (`bolasKraken`) is pushed out along that ball's radius, `margen` m beyond its skin; a point outside them all, as it was.
+ */
+export function fueraDeBolas<T extends { readonly x: number; readonly y: number; readonly z: number }>(p: T, bolas: readonly BolaKraken[], margen = 1): T {
+  let q = p;
+  for (const b of bolas) {
+    const dx = q.x - b.x;
+    const dy = q.y - b.y;
+    const dz = q.z - b.z;
+    const d = Math.hypot(dx, dy, dz);
+    const R = b.r + margen;
+    if (d >= R) continue;
+    const k = d > 1e-6 ? R / d : 0;
+    q = d > 1e-6 ? { ...q, x: b.x + dx * k, y: b.y + dy * k, z: b.z + dz * k } : { ...q, y: b.y + R };
+  }
+  return q;
+}

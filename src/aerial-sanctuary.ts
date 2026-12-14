@@ -2809,8 +2809,11 @@ function frameFly(dt: number): void {
     say(`${body.motion === "agua" ? "Al agua: nadas" : "Te posas"}${grimorio.vuela ? "; «Volar» sigue activo (A te sube)" : ""}`, 2);
     return;
   }
+  // D1 (pendientes.md): in the 2, never through the kraken's body.
+  const fuera = emblemaS2 ? emblemaS2.fueraDelKraken(r.at) : r.at;
+  if (fuera !== r.at) vuelo.at = fuera;
   // D59 (T60): the spheres are bubbles of air, no glass: she flies in and out anywhere.
-  body = { x: r.at.x, y: r.at.y, z: r.at.z, motion: "gravedad", area: body.area };
+  body = { x: fuera.x, y: fuera.y, z: fuera.z, motion: "gravedad", area: body.area };
   walk.facing = vuelo.facing;
 }
 

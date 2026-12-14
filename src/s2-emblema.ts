@@ -6,7 +6,7 @@ import { ESFERA } from "@modules/aerial-sanctuary/data/esfera";
 import { largo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { CICLO_LIMULO, CRIANZA_LIMULO, ETAPAS_LIMULO, REPASO_LIMULO_S, avanzaLimulo, limuloEn, repasoLimulo, type LimuloAhora, type LugarLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { criaderoLimulo, salidaLimulo, type CriaderoLimulo, type SalidaLimulo } from "@modules/aerial-sanctuary/data/criadero-limulo";
-import { bolasKraken, chorroKraken, esquivaKraken, giroKraken, krakenEnNave, salidaCangrejo, tramoKraken, type BolaKraken, type KrakenEnNave, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
+import { bolasKraken, chorroKraken, esquivaKraken, fueraDeBolas, giroKraken, krakenEnNave, salidaCangrejo, tramoKraken, type BolaKraken, type KrakenEnNave, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
@@ -400,6 +400,11 @@ export class S2Emblema {
   private aireDesde = NaN;
   private aireJunto: readonly unknown[] = [];
   /** T120: a way (a flight, a maestro's swim) bent round the kraken. */
+  /** D1: a point of her free flight, out of the kraken's body (its covering balls). */
+  fueraDelKraken<T extends P3>(p: T): T {
+    return fueraDeBolas(p, this.krakenBolas(), 1.5);
+  }
+
   esquivaKraken<T extends P3>(pts: readonly T[]): P3[] {
     return esquivaKraken(pts, this.S.esfera, this.krakenAhora());
   }

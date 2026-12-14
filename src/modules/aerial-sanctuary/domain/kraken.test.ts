@@ -233,3 +233,15 @@ describe("T120 (D158): su cuerpo es sólido para la fauna, los maestros y ella",
     expect(esquivaKraken(w, E, K)).toEqual(w);
   });
 });
+
+describe("D1: no se atraviesa al kraken volando", () => {
+  it("un punto dentro de una de sus bolas sale a su piel (más el margen); uno fuera, igual", async () => {
+    const { fueraDeBolas } = await import("./kraken");
+    const bolas = [{ x: 0, y: 0, z: 0, r: 10 }];
+    const q = fueraDeBolas({ x: 3, y: 0, z: 4 }, bolas, 1);
+    expect(Math.hypot(q.x, q.y, q.z)).toBeCloseTo(11);
+    expect(q.x / q.z).toBeCloseTo(3 / 4);
+    expect(fueraDeBolas({ x: 20, y: 0, z: 0 }, bolas)).toEqual({ x: 20, y: 0, z: 0 });
+    expect(fueraDeBolas({ x: 0, y: 0, z: 0 }, bolas, 1).y).toBeCloseTo(11);
+  });
+});

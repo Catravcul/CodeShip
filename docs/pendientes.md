@@ -63,7 +63,8 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 
 ## D. Santuario 2
 
-- [ ] **D1** · El vuelo libre con joystick atraviesa al kraken.
+- [x] **D1** · El vuelo libre con joystick atraviesa al kraken. Hecho: volando, su cuerpo (las bolas que lo cubren) la
+  aparta a su piel (`fueraDeBolas`, con prueba). Falta: nadando sin volar.
 - [x] **D2** · La luz azul de la nave tiñe al kraken de verde. Hecho: la niebla del agua de la nave ya no tiñe sus
   materiales (el velo del agua sigue). Falta verlo en vivo.
 - [ ] **D3** · Nadando, la figura va casi vertical (pose de `personFigure`).

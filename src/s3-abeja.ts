@@ -127,6 +127,10 @@ export class S3Abeja {
 
   /** T66: where each living bee is (the last frame), for the cinematic's camera once she has landed. */
   private ultimos: { n: number; x: number; y: number; z: number }[] = [];
+  /** D153 (T116): where each living bee is now (the Mapa's «Personajes»). */
+  get dondeAbejas(): readonly { readonly n: number; readonly x: number; readonly y: number; readonly z: number }[] {
+    return this.ultimos;
+  }
   private readonly cineV = new THREE.Vector3();
   /** T66: may a cinematic start now (not in a challenge; the scene says)? */
   cineLibre: () => boolean = () => true;

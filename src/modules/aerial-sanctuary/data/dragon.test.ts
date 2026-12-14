@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { DRAGON_AREA, DRAGON_REAL, ESCALA_DRAGON, RONDA_DRAGON, RONDA_ISLA, TALLA_DRAGON, VUELO_REAL, obstaculosIsla, obstaculosReino, rondaDragon, rondaDragonIsla, techoReino } from "./dragon";
-import { columnasIsla } from "./columnas-reino";
+import { DRAGON_AREA, DRAGON_REAL, ESCALA_DRAGON, RONDA_DRAGON, RONDA_MOLINOS, TALLA_DRAGON, VUELO_REAL, centroHelices, helicesFuera, obstaculosReino, rondaDragon } from "./dragon";
+import { ESCALA_MOLINO, N_MOLINOS, type Molinos } from "./molinos-arbol";
 import { LANZAR_DESDE_ARRIBA } from "./lanzacohetes";
 import { DRONES_EN_ESCENA } from "./dragon-drones";
 import { buildMolinos } from "./molinos-arbol";
-import { CAPA_ISLA, LLEGADA, REINO, zonaDeArea } from "./reino-nubes";
+import { LLEGADA, REINO, zonaDeArea } from "./reino-nubes";
 import { LARGO_PROTECTOR, aLaPar } from "@modules/fauna/domain/protector";
 import { estadoDragon, puntosDragon, radioOcupado } from "../domain/dragon";
 import { shortestWay } from "../domain/route";
@@ -49,7 +49,6 @@ describe("D134, D135 (T104): el dragón realista, protector del 3, a la escala d
     expect(ids).toMatch(/esfera de la abeja/);
     const R = rondaDragon(L, M);
     expect(R.radio).toBeGreaterThan(R.ocupado.r + TALLA_DRAGON.envergadura / 2);
-    expect(R.altura).toBeGreaterThan(techoReino(L, M));
     let peor = { d: Infinity, que: "" };
     for (let t = 0; t < R.rondaS + R.descansoS; t += 4) {
       const e = estadoDragon(R, t);
@@ -82,45 +81,37 @@ describe("D134, D135 (T104): el dragón realista, protector del 3, a la escala d
     expect(fases).toEqual(new Set(["ronda:true", "ronda:false", "descanso:false"]));
   });
 
-  it("D143 (T109): en el reino no hay aves (la más alta, a 11,3 km); en la isla sí (la fragata, ~4 km), con las columnas y sus hélices: el dragón baja a la isla y rodea las columnas", () => {
+  it("D152 (T116): resguarda los molinos: su ronda rodea las hélices de TODOS los molinos del reino, a su altura; ninguna queda fuera", () => {
+    // Berón 2026-12-14: «El dragón debe resguardar los molinos, falta un test no? Pues al moverlos sobre las nubes se debió también mover».
     expect(LANZAR_DESDE_ARRIBA.aveMasAltaM.value).toBeLessThan(REINO.alturaM.value);
-    expect(RONDA_ISLA.aveMasAltaM.reality).toBe("real");
-    const MI = buildMolinos("isla", 1.5, columnasIsla(1.5));
-    const R = rondaDragonIsla(MI);
-    // Round every column (its trunk and rotor) of the island, clear of all, at every moment of its day.
-    const obs = obstaculosIsla(MI);
-    expect(obs.filter((o) => o.id.endsWith(":rotor")).length).toBe(7);
-    expect(obs.some((o) => o.id.startsWith("lanzacohetes-columna"))).toBe(true);
-    let peor = { d: Infinity, que: "" };
-    let alto = -Infinity;
-    let bajo = Infinity;
-    for (let t = 0; t < R.rondaS + R.descansoS; t += 4) {
-      const e = estadoDragon(R, t);
-      expect(e.label).toMatch(/columnas de los molinos|descansa/);
-      for (const q of puntosDragon(R, e)) {
-        alto = Math.max(alto, q.y);
-        bajo = Math.min(bajo, q.y);
-        for (const o of obs) {
-          const d = Math.hypot(q.x - o.x, q.z - o.z) - o.r;
-          if (d < peor.d) peor = { d, que: `${o.id} t ${t}` };
-        }
-      }
-    }
-    expect(peor.d, peor.que).toBeGreaterThan(RONDA_DRAGON.margen - 1);
-    // Under the clouds' base and over the sea, wingtips and all; its body over the birds' band (at 1:9).
-    expect(alto).toBeLessThan(CAPA_ISLA.base);
-    expect(bajo).toBeGreaterThan(0);
-    expect(R.altura).toBeGreaterThan(RONDA_ISLA.aveMasAltaM.value / CAPA_ISLA.escala);
+    expect(RONDA_MOLINOS.aveMasAltaM.reality).toBe("real");
+    expect(M.zona).toBe("reino");
+    expect(M.mecanismos.length).toBe(N_MOLINOS);
+    const R = rondaDragon(L, M);
+    expect(helicesFuera(R, M)).toEqual([]);
+    expect(R.altura).toBeGreaterThan(ESCALA_MOLINO.hubReino);
+    const c = centroHelices(M);
+    expect(R.centro).toEqual({ x: c.x, z: c.z });
+    for (let t = 0; t < R.rondaS; t += 7) expect(estadoDragon(R, t).label).toMatch(/hélices de los molinos/);
   }, 60_000);
 
-  it("su ficha en el Mapa: «El dragón (protector)», en la isla (D143), con su «Ir» a la llegada de la isla", () => {
+  it("D152: si los molinos se mueven, la ronda los sigue (se calcula de sus posiciones reales)", () => {
+    const lejos: Molinos = { ...M, mecanismos: M.mecanismos.map((m, i) => (i ? m : { ...m, hub: { ...m.hub, x: m.hub.x + 3000 } })) };
+    const R0 = rondaDragon(L, M);
+    const R = rondaDragon(L, lejos);
+    expect(helicesFuera(R, lejos)).toEqual([]);
+    expect(helicesFuera(R0, lejos).length).toBeGreaterThan(0);
+    expect(R.centro.x).toBeGreaterThan(R0.centro.x);
+  }, 60_000);
+
+  it("su ficha en el Mapa: «El dragón (protector)», en el reino (D152), con su «Ir» a la llegada del reino", () => {
     const a = L.areas.find((q) => q.id === DRAGON_AREA)!;
     expect(a.label).toBe("El dragón (protector)");
     expect(a.desc).toMatch(/Quetzalcoatlus/);
     expect(a.desc).toMatch(/ficción/);
-    expect(a.desc).toMatch(/columnas/);
-    expect(zonaDeArea(a, suelo)).toBe("isla");
-    expect(a.point).toBe(LLEGADA.isla);
+    expect(a.desc).toMatch(/hélices/);
+    expect(zonaDeArea(a, suelo)).toBe("reino");
+    expect(a.point).toBe(LLEGADA.reino);
     expect(buildLayout(1.5, "nave").areas.some((q) => q.id === DRAGON_AREA)).toBe(false);
   }, 60_000);
 

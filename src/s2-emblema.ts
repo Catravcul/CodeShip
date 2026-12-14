@@ -5,8 +5,8 @@ import { compuerta, dondeCompuerta } from "@modules/aerial-sanctuary/data/compue
 import { ESFERA } from "@modules/aerial-sanctuary/data/esfera";
 import { largo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { CICLO_LIMULO, CRIANZA_LIMULO, ETAPAS_LIMULO, REPASO_LIMULO_S, avanzaLimulo, limuloEn, repasoLimulo, type LimuloAhora, type LugarLimulo } from "@modules/aerial-sanctuary/domain/limulo";
-import { criaderoLimulo, type CriaderoLimulo } from "@modules/aerial-sanctuary/data/criadero-limulo";
-import { chorroKraken, giroKraken, salidaCangrejo, tramoKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
+import { criaderoLimulo, salidaLimulo, type CriaderoLimulo, type SalidaLimulo } from "@modules/aerial-sanctuary/data/criadero-limulo";
+import { bolasKraken, chorroKraken, esquivaKraken, giroKraken, krakenEnNave, salidaCangrejo, tramoKraken, type BolaKraken, type KrakenEnNave, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
@@ -61,6 +61,14 @@ export class S2Emblema {
   private salida: readonly P3[] = [];
   private salidaLargo = 0;
   private readonly salidaFin: P3;
+  /** T120: its way out from its nursery to the top hatch, free of everything (data/criadero-limulo.ts salidaLimulo). */
+  private sale?: SalidaLimulo;
+  private readonly L: S3Layout;
+  /** T120: the kraken's body now (world m), for those who keep out of it; worked out at most every `CADA_KRAKEN` s. */
+  private krakenK?: KrakenEnNave;
+  private krakenBolasK: BolaKraken[] = [];
+  private krakenVivo = 0.35;
+  private krakenDesde = -Infinity;
   private readonly tag: HTMLElement;
   private visto = false;
   private repasoT = -1;
@@ -74,6 +82,7 @@ export class S2Emblema {
 
   constructor(parent: THREE.Object3D, ui: HTMLElement, L: S3Layout) {
     this.root.name = "emblema-s2";
+    this.L = L;
     const C = this.S.cuna.c;
     this.cria = criaderoLimulo(L);
     const lim = morfologia("limulus")!;
@@ -148,6 +157,8 @@ export class S2Emblema {
     this.kraken = new KrakenS2(this.S.esfera, this.S.yawKraken);
     this.root.add(this.kraken.root);
     parent.add(this.root);
+    // Its way out (T120): worked out a little after loading (~0,4 s of A*), not in the first frames.
+    setTimeout(() => this.salidaLibre(), 4000);
     this.tag = document.createElement("div");
     this.tag.className = "s3-pupa-etapa hud-aviso hidden";
     this.tag.setAttribute("role", "status");
@@ -175,7 +186,8 @@ export class S2Emblema {
       id: "limulo-nace",
       get radioM() {
         if (self.repasando) return Math.max(3, repasoLimulo(self.repasoT, self.S.cuna.r).etapa.real * ESCALA_EMBLEMA * 2.4);
-        return Math.max(10, self.last.largo * 4);
+        // T120: born, the larva (2,7 m) fills the frame as the stages did (before, ×4: small, ~40 m away; now 0,8: ~9 m).
+        return Math.max(1, self.last.largo * 0.8);
       },
       foco: () => (this.repasando ? this.foco.set(this.S.cuna.c.x, this.S.cuna.c.y, this.S.cuna.c.z) : this.foco.set(this.last.crabAt.x, this.last.crabAt.y, this.last.crabAt.z)),
       fin: () => !this.repasando && !this.alNacer,
@@ -236,6 +248,7 @@ export class S2Emblema {
     const chorro = tr.que === "ronda" && chorroKraken(this.t);
     if (tr.que === "ronda") this.krakenYaw += giroKraken(dt, S.esfera, this.t);
     this.kraken.update(dt, this.t, this.krakenYaw, tr.que, tr.vivo, chorro);
+    this.krakenVivo = tr.vivo;
     const cab = this.kraken.cabezaEn(this.krakenCabeza);
     const lomo = { x: cab.x, y: cab.y, z: cab.z };
     const p = this.crab.root.position;
@@ -334,15 +347,61 @@ export class S2Emblema {
       return;
     }
     this.salida = [];
-    // In its nursery: on the wall, its back to the ship's middle, walking slowly round on the bottom. Leaving for the
-    // deep, it rises off the wall and is gone (it goes by the top hatch: not drawn across the ship, its 466 m would go
-    // through the floors and the planets).
+    if (a.lugar === "se-va") {
+      // T120: leaving for the deep, it swims its free way (off the wall, round the floors, the Sun and the planets, up the
+      // kraken's free axis) to the top hatch and up its shaft; gone once all of it is past the wall.
+      const w = this.salidaLibre();
+      const f = Math.max(0, Math.min(1, a.sale ?? 0));
+      const q = enCamino(w.camino, f);
+      this.crab.root.position.set(q.p.x, q.p.y, q.p.z);
+      this.crab.root.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(q.dir.x, q.dir.y, q.dir.z));
+      this.crab.aplicar(pose(this.crab.m, "nadar", this.t, 0.9));
+      if (f >= 1 - 1e-6) this.crab.root.visible = false;
+      return;
+    }
+    // In its nursery: on the wall, its back to the ship's middle, walking slowly round on the bottom.
     const giro = this.t * 0.03;
-    const sube = a.lugar === "se-va" ? (a.sale ?? 0) * L * 0.5 : -L * 0.02;
+    const sube = -L * 0.02;
     this.crab.root.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), up).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), giro));
     this.crab.root.position.set(cr.suelo.x + up.x * sube, cr.suelo.y + up.y * sube, cr.suelo.z + up.z * sube);
-    this.crab.aplicar(pose(this.crab.m, a.lugar === "se-va" ? "nadar" : a.u < 1 ? "andar" : "calma", this.t, 0.5));
-    if (a.lugar === "se-va" && (a.sale ?? 0) > 0.97) this.crab.root.visible = false;
+    this.crab.aplicar(pose(this.crab.m, a.u < 1 ? "andar" : "calma", this.t, 0.5));
+  }
+
+  /** Its way out (T120), worked out once. */
+  private salidaLibre(): SalidaLimulo {
+    return (this.sale ??= salidaLimulo(this.L, this.cria));
+  }
+
+  /** T120: the kraken's body now, in world m (recomputed every `CADA_KRAKEN` s: it crawls slowly). */
+  krakenAhora(): KrakenEnNave {
+    if (!this.krakenK || this.t - this.krakenDesde > CADA_KRAKEN) {
+      this.krakenK = krakenEnNave(this.S.esfera, this.krakenYaw, this.t, this.krakenVivo);
+      this.krakenBolasK = bolasKraken(this.krakenK, 10);
+      this.krakenDesde = this.t;
+    }
+    return this.krakenK;
+  }
+  /** T120: balls covering the kraken (the fauna keeps out of them, as out of the air bubbles). */
+  krakenBolas(): readonly BolaKraken[] {
+    this.krakenAhora();
+    return this.krakenBolasK;
+  }
+  /** T120: the air bubbles and the kraken's balls together (the fauna keeps out of all of them); the same array until it moves. */
+  aireConKraken<B extends { x: number; y: number; z: number; r: number }>(base: readonly B[]): readonly (B | BolaKraken)[] {
+    this.krakenAhora();
+    if (this.aireBase !== base || this.aireDesde !== this.krakenDesde) {
+      this.aireBase = base;
+      this.aireDesde = this.krakenDesde;
+      this.aireJunto = [...base, ...this.krakenBolasK];
+    }
+    return this.aireJunto as readonly (B | BolaKraken)[];
+  }
+  private aireBase: readonly unknown[] | undefined;
+  private aireDesde = NaN;
+  private aireJunto: readonly unknown[] = [];
+  /** T120: a way (a flight, a maestro's swim) bent round the kraken. */
+  esquivaKraken<T extends P3>(pts: readonly T[]): P3[] {
+    return esquivaKraken(pts, this.S.esfera, this.krakenAhora());
   }
 
   private enSalida(s: number): { p: P3; yaw: number } {
@@ -365,6 +424,27 @@ export class S2Emblema {
   get krakenHace(): TareaKraken {
     return this.krakenQue;
   }
+}
+
+/** How often the kraken's body is worked out again for the others (s). */
+const CADA_KRAKEN = 2;
+
+/** The point at `f` (0–1) of a way and the way's direction there. */
+function enCamino(w: readonly P3[], f: number): { p: P3; dir: P3 } {
+  const ls = w.slice(1).map((b, i) => Math.hypot(b.x - w[i]!.x, b.y - w[i]!.y, b.z - w[i]!.z));
+  let d = f * ls.reduce((s, l) => s + l, 0);
+  for (let i = 1; i < w.length; i++) {
+    const a = w[i - 1]!;
+    const b = w[i]!;
+    const l = ls[i - 1]!;
+    if (d <= l || i === w.length - 1) {
+      const t = l > 0 ? Math.min(1, d / l) : 0;
+      const k = l > 0 ? 1 / l : 0;
+      return { p: { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t }, dir: l > 0 ? { x: (b.x - a.x) * k, y: (b.y - a.y) * k, z: (b.z - a.z) * k } : { x: 0, y: 1, z: 0 } };
+    }
+    d -= l;
+  }
+  return { p: w[w.length - 1]!, dir: { x: 0, y: 1, z: 0 } };
 }
 
 /** How far from the black hole's middle its label shows (its reach). */

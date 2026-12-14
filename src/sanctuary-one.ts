@@ -14,6 +14,8 @@ import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/
 import { CerdoVivos, type GiganteAhora } from "./adapters/three/s1-cerdo";
 import { AnacondaVista } from "./adapters/three/s1-anaconda";
 import { tramoAnaconda } from "@modules/sanctuary-one/domain/anaconda";
+import { EMBLEMA_S1, PROTECTOR_S1, censoS1 } from "@modules/sanctuary-one/application/personajes";
+import { claseDe, personajesDe, type Personaje, type PersonajeAhora } from "@modules/tasks/application/personajes";
 import { workOutfit } from "@modules/sanctuary-one/domain/ropa";
 import { AQUARIUM_AREA, buildS1Layout, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
 import { GLOBE, globeDepth } from "@modules/sanctuary-one/data/globo";
@@ -47,7 +49,7 @@ import { DayNight } from "./adapters/three/day-night";
 import { nubesS1 } from "./adapters/three/nubes";
 import { woodGridMetres } from "@modules/settings/domain/settings";
 import { wholePlace } from "./ui/task-settings";
-import type { AreaMap, AreaNode } from "@modules/tasks/application/areas";
+import type { AreaMap, AreaNode, AreaPerson } from "@modules/tasks/application/areas";
 import { CAP_NAME, LOBES, RECORRIDO_ANACONDA, WATER_Y, capOf, isLand } from "@modules/sanctuary-one/data/site";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { model } from "@modules/sanctuary-one/data/catalog";
@@ -689,14 +691,43 @@ const areasWindow = new AreasWindow(root, {
   view: S1_MAP_VIEW,
   at: () => (areaById.has(body.area) ? body.area : undefined),
   go: (n) => goTo(n.id),
-  // «Personajes» (Berón ronda 5): everyone of the sanctuary where she is now; «Ir» goes to her.
-  people: () => people.map((p) => ({ id: p.name, name: p.name, desc: `${p.way ? "Hacia" : "En"} ${areaById.get(p.at.area)?.label ?? p.at.area}`, at: { x: p.g.position.x, y: p.g.position.y, z: p.g.position.z } })),
+  // «Personajes» (Berón ronda 5): everyone of the sanctuary where she is now; «Ir» goes to her. D153 (T116): from its
+  // census (application/personajes.ts: the staff, the maestros, the pig in both its forms and the anaconda), all of them.
+  people: () => personasS1(),
   goPerson: (name) => goToPerson(name),
 });
 /** «Ir» to a person (the Mapa's «Personajes»): beside her now by teleport; by the real way, to where she is (or is going). */
+function personasS1(): AreaPerson[] {
+  const ahora = (c: Personaje): PersonajeAhora | undefined => {
+    const p = people.find((q) => q.name === c.id);
+    if (p) return { desc: `${c.clase === "humano" ? "" : `${claseDe(c)} · `}${p.way ? "Hacia" : "En"} ${areaById.get(p.at.area)?.label ?? p.at.area}`, at: { x: p.g.position.x, y: p.g.position.y, z: p.g.position.z } };
+    if (c.id === PROTECTOR_S1.id) {
+      const h = anacondaVista.cabeza;
+      return { desc: `${claseDe(c)} · ${tramoAnaconda(hour).label}`, at: { x: h.x, y: h.y, z: h.z } };
+    }
+    if (c.id === EMBLEMA_S1.id) {
+      const e = pigs.sacoEn;
+      return { desc: `${claseDe(c)} · en el globo de agua: ${cerdoStage(CERDO.k).label}`, at: { x: e.x, y: e.y, z: e.z } };
+    }
+    return undefined;
+  };
+  const a0 = L.areas[0];
+  return personajesDe(censoS1(cerdos.map((c) => c.n)), ahora, () => ({ x: a0?.x ?? 0, y: a0?.y ?? 0, z: a0?.z ?? 0 }));
+}
 function goToPerson(name: string): void {
   const p = people.find((q) => q.name === name);
-  if (!p) return;
+  if (!p) {
+    // D153 (T116): the anaconda or the pig in its globe: to the place of the Map nearest to it.
+    const r = personasS1().find((q) => q.id === name);
+    if (!r) return;
+    let best: { id: string; d: number } | undefined;
+    for (const a of L.areas) {
+      const d = Math.hypot(a.x - r.at.x, a.y - r.at.y, a.z - r.at.z);
+      if (!best || d < best.d) best = { id: a.id, d };
+    }
+    if (best) goTo(best.id);
+    return;
+  }
   const at = p.g.position;
   if (settings.value.taskTravel === "teletransporte") {
     body = placeAt(near(at.x + 1, at.z), at.x + 1, at.y + 0.01, at.z) ?? body;

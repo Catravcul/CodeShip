@@ -69,3 +69,27 @@ export function bocanadasDeBloque(tam: readonly [number, number, number], semill
       }
   return out;
 }
+
+/**
+ * EL DETALLE DE UN CUERPO DE NUBE POR LO QUE OCUPA EN PANTALLA (D158, T116; nuestro). Antes el LOD contaba largos de la
+ * figura (6 L y 14 L: ~10 y ~23 km para el dragón), y como el dragón de 3,6 km nunca se aleja tanto, iba siempre al
+ * máximo (~110 000 triángulos). Ahora se mide el radio de la bocanada media en píxeles de la pantalla (los físicos: las
+ * facetas se ven en ellos) a la distancia real a la cámara:
+ * - «cerca» (≥ `PX_CERCA`): las bocanadas redondas (80 caras) con su coliflor (el dragón: ~100 000 triángulos);
+ * - «medio» (≥ `PX_MEDIO`): las mismas, sin la coliflor (~66 000);
+ * - «tosco» (≥ `PX_LEJOS`): sin coliflor y de 36 caras (un dodecaedro, que aún se lee redondo a ese tamaño; ~30 000);
+ * - «lejos»: un bulto por bloque (~2 000).
+ */
+export type DetalleNube = "cerca" | "medio" | "tosco" | "lejos";
+export const PX_CERCA = 24;
+export const PX_MEDIO = 10;
+export const PX_LEJOS = 3;
+
+/** El radio en píxeles de una bocanada de `radioM` m a `distM` m, con `pxPorRad` píxeles por radián en la pantalla. */
+export const pxDeBocanada = (radioM: number, distM: number, pxPorRad: number): number => (radioM / Math.max(distM, 1e-6)) * pxPorRad;
+
+/** El detalle que toca a esa distancia. */
+export function detalleNube(radioM: number, distM: number, pxPorRad: number): DetalleNube {
+  const px = pxDeBocanada(radioM, distM, pxPorRad);
+  return px >= PX_CERCA ? "cerca" : px >= PX_MEDIO ? "medio" : px >= PX_LEJOS ? "tosco" : "lejos";
+}

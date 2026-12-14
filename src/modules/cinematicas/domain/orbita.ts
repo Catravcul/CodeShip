@@ -32,3 +32,29 @@ export function ritmoCine(falta: number, quedanS: number, ritmo: number): number
   if (falta <= 0) return ritmo;
   return Math.max(ritmo, falta / Math.max(0.5, quedanS));
 }
+
+/**
+ * T120 (D158): FOLLOWING A FAST SUBJECT. The point the camera looks at eased towards the subject (to smooth its sway,
+ * T74), so a subject swimming fast (the horseshoe crab's larva leaving the black hole, ~100 m/s with the cinematic's
+ * speed-up) stayed v/3 m behind it: small and off the middle of the frame. Now it also moves with the subject's
+ * smoothed velocity (a slow low-pass: the sway, quick and back and forth, averages out of it), so a steady swim stays in
+ * the middle and only the sway is eased. Pure.
+ */
+export const SEGUIR = { foco: 3, vel: 2 } as const;
+export interface Seguidor {
+  readonly look: Punto;
+  /** The subject's smoothed velocity, m/s. */
+  readonly vel: Punto;
+  /** Where the subject was last frame. */
+  readonly prev: Punto;
+}
+export const empiezaSeguir = (f: Punto): Seguidor => ({ look: { ...f }, vel: { x: 0, y: 0, z: 0 }, prev: { ...f } });
+export function seguirFoco(s: Seguidor, f: Punto, dt: number): Seguidor {
+  if (dt <= 0) return s;
+  const kv = 1 - Math.exp(-SEGUIR.vel * dt);
+  const kl = 1 - Math.exp(-SEGUIR.foco * dt);
+  const v = { x: (f.x - s.prev.x) / dt, y: (f.y - s.prev.y) / dt, z: (f.z - s.prev.z) / dt };
+  const vel = { x: s.vel.x + (v.x - s.vel.x) * kv, y: s.vel.y + (v.y - s.vel.y) * kv, z: s.vel.z + (v.z - s.vel.z) * kv };
+  const l = { x: s.look.x + vel.x * dt, y: s.look.y + vel.y * dt, z: s.look.z + vel.z * dt };
+  return { look: { x: l.x + (f.x - l.x) * kl, y: l.y + (f.y - l.y) * kl, z: l.z + (f.z - l.z) * kl }, vel, prev: { ...f } };
+}

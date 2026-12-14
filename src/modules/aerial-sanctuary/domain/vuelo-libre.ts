@@ -180,6 +180,23 @@ export const VUELO = {
   aguaX: 0.5,
 } as const;
 
+/**
+ * T120 (D158): THE FLIGHTS AT THE SHIP'S SCALE. With the ship ×3 (D146) every flight was three times longer. One
+ * parameter, the ship's (data/tallas-nave.ts `ESCALA_VUELO.factor` = `ESCALA_NAVE.factor`), passed in as `escala`:
+ * - the free flight's gears: x1 stays at a human pace (to land on a 40 m floor) and the others grow with it,
+ *   1 + (gear − 1) × escala (×3: x3 → 7, x6 → 16, x9 → 25, so crossing the ship at x9 takes what it took);
+ * - the «Ir» (her ride on a way): cruise, acceleration, start and turns, all × escala, so a flight from end to end of
+ *   the ship ×escala lasts what it did in the ship of ×1 (vuelo-libre.test.ts). Nuestro.
+ */
+export const marchaVuelo = (gear: number, escala = 1): number => 1 + (gear - 1) * escala;
+/** Her ride on a way («Ir»), the trainers' x6 of the spell's flight, at the ship's scale. */
+export const rutaVuelo = (escala = 1): { readonly cruise: number; readonly accel: number; readonly start: number; readonly turn: number } => ({
+  cruise: VUELO.flyMs * 6 * escala,
+  accel: 8 * escala,
+  start: 2 * escala,
+  turn: 6 * escala,
+});
+
 /** On her feet (walking or swimming) or in the air. */
 export type EstadoVuelo = "suelo" | "vuelo";
 
@@ -231,6 +248,8 @@ export class VueloLibre {
   constructor(
     /** The world round a point (the walk world near it, with the roof over it). */
     private readonly world: (p: Vec3) => MundoVuelo,
+    /** T120: the ship's scale where she flies (1 outside it), for her gears (`marchaVuelo`). */
+    private readonly escala: (p: Vec3) => number = () => 1,
   ) {}
 
   get flying(): boolean {
@@ -287,7 +306,7 @@ export class VueloLibre {
     const h = { x: -s * i.forward + c * i.right, y: 0, z: -c * i.forward - s * i.right };
     const hl = Math.hypot(h.x, h.z);
     if (mag > 1e-3) this.facing = Math.atan2(-h.x, -h.z);
-    const g = this.gear * (i.fast ? ACCELERATE_X : 1) * (this.enAgua ? G.aguaX : 1);
+    const g = marchaVuelo(this.gear, this.escala(this.at)) * (i.fast ? ACCELERATE_X : 1) * (this.enAgua ? G.aguaX : 1);
     if (this.riseTo !== undefined && this.at.y >= this.riseTo - 0.05) this.riseTo = undefined;
     // Taking off she rises by herself until `riseTo`, slowing down as she gets there (A still takes her higher).
     let climb = ((i.up ? 1 : 0) - (i.down ? 1 : 0)) * G.climbMs * g;

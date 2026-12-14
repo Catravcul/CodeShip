@@ -120,7 +120,10 @@ con su aforo, sus bloques del día y sus miembros, con lo **fijo** de cada uno (
 hacer. Cada día y cada bloque se baraja el orden de los miembros con una semilla de santuario, día, bloque y miembro
 (determinista: el mismo día sale siempre lo mismo, también al cargar una partida) y cada uno toma el área con sitio que
 menos pesa: una vez más por cada vez que ya estuvo allí hoy, y lo llena que va para su parte justa del aforo. Si un área
-queda vacía, pasa a ella el que menos la ha hecho de la más llena. Cada uno tiene su **hueco** en el área (0…aforo−1),
+queda vacía, pasa a ella el que menos la ha hecho de la más llena. **T120 (D158): la parte justa es a partes iguales** (`partesIguales`: lo mismo para
+cada área sin pasar de su aforo, como agua que llena), no por el aforo, y lo lleno pesa ×3 (`LLENO`) frente a lo ya hecho:
+antes la calistenia y el gimnasio se llenaban más (6 de 15 en la calistenia a las 9 en el 2); ahora 3–5 en cada área.
+Prueba: ningún área pasa de su parte igual más dos en ningún santuario, y en el 2 la calistenia de las 9, de 5. Cada uno tiene su **hueco** en el área (0…aforo−1),
 que la escena usa para su sitio (su esterilla, su máquina, su pupitre). Lo fijo no se baraja. Nuestro (licencia).
 
 | Santuario | Modelo | Áreas (aforo) | Bloques | Fijo |

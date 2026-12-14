@@ -347,3 +347,44 @@ describe("T56 (D54): la energía mágica, visible: cuánto hay, cuánto falta y 
     expect(avisoSinEnergia({ energia: 0.12, coste: 0.3, ritmo: 0.25 })).toMatch(/hambre/);
   });
 });
+
+describe("T117 (D155): los hechizos pasivos", () => {
+  const P = H("branquias", 0.5, 10, { pasivo: true });
+  const E = H("luz", 0.1, 4, { estado: true });
+  it("aprendido, un pasivo queda activo para siempre: no se lanza, no gasta energía, no se enfría, no se cancela", () => {
+    const g = new Grimorio([P, E]);
+    expect(g.activo("branquias")).toBe(false);
+    g.aprender("branquias");
+    expect(g.activo("branquias")).toBe(true);
+    g.energia = 0;
+    expect(g.porQueNo("branquias")).toBeUndefined();
+    const r = g.alternar("branquias");
+    expect(r.ok && !r.cancelado).toBe(true);
+    expect(g.lanzar("branquias").ok).toBe(true);
+    expect(g.energia).toBe(0);
+    expect(g.falta("branquias")).toBe(0);
+    expect(g.cancelar("branquias")).toBe(false);
+    expect(g.activo("branquias")).toBe(true);
+    expect(g.pasivos.map((h) => h.id)).toEqual(["branquias"]);
+    expect(g.activos.map((h) => h.id)).toEqual(["branquias"]);
+  });
+  it("sin aprenderlo no está activo y no se puede usar", () => {
+    const g = new Grimorio([P]);
+    expect(g.lanzar("branquias")).toEqual({ ok: false, por: "no-lo-conoce" });
+    expect(g.pasivos).toEqual([]);
+  });
+  it("se guarda en la partida: al cargarla sigue activo", () => {
+    const g = new Grimorio([P, E]);
+    g.aprender("branquias");
+    const h = Grimorio.restore(JSON.parse(JSON.stringify(g.snapshot())), [P, E]);
+    expect(h.activo("branquias")).toBe(true);
+  });
+  it("el activo (de estado) sigue encendiéndose y apagándose", () => {
+    const g = new Grimorio([P, E]);
+    g.aprender("luz");
+    g.alternar("luz");
+    expect(g.activo("luz")).toBe(true);
+    expect(g.alternar("luz")).toMatchObject({ ok: true, cancelado: true });
+    expect(g.activo("luz")).toBe(false);
+  });
+});

@@ -1,6 +1,7 @@
 import { fact } from "./sources";
 import type { Floor, Solid, Water, WalkWorld } from "../domain/walk";
 import type { Recinto } from "../domain/vuelo-esferas";
+import { fondoReino, umbralBajada } from "../domain/umbral-zonas";
 
 /**
  * THE 3 IN TWO SCENES (D110–D112, T88; Berón 2026-12-12: «el reino de las nubes (arriba: los pisos y el nacimiento de la
@@ -26,10 +27,6 @@ export const REINO = {
   marNubesM: fact(12000, "real", "OMM, Atlas Internacional de Nubes (2017), «Cumulonimbus», «Cirrostratus»: las cimas llegan a la tropopausa, 12–16 km en el trópico", "una capa plana con cima a 12 km: nuestro"),
   /** How much of the sea of clouds is gap (the sea seen through it), 0–1 (nuestro). */
   huecos: 0.22,
-  /** Falling, this high over the sea of clouds' top she reaches its door (and stops there while she answers: ficción), m. */
-  puertaSobre: 800,
-  /** Under the lowest floor, this far, she has left the kingdom: the real fall begins (nuestro), m. */
-  bajoElBorde: 30,
 } as const;
 
 /**
@@ -127,8 +124,8 @@ export const areaRetirada = (id: string): boolean => RETIRADO_S3.areas.some((a) 
 /**
  * The walk world of one zone: only what is in it (floors and waters by their area's zone or their place; solids by their
  * place), less what is gone (D118, D119). In the kingdom, no ground (the mountain is the island's), no sea, and under it
- * all a floor of the VOID (`reino:vacio`, far under the lowest floor) that a fall off an edge goes towards: on the way
- * down she leaves the kingdom (`REINO.bajoElBorde`) and the real fall begins (domain/caida-libre.ts).
+ * all a floor of the VOID (`reino:vacio`: the kingdom's membrane, FICCIÓN), `UMBRAL_ZONAS.fondoM` under the door's
+ * threshold (D156, T118, domain/umbral-zonas.ts): as low as she may fly or fall; under the threshold the door is offered.
  */
 export function mundoDeZona(w: WalkWorld, zona: ZonaS3, zonaArea: (area: string) => ZonaS3 | undefined, suelo: (x: number, z: number) => number | undefined): WalkWorld {
   const mid = (q: { x0: number; x1: number; z0: number; z1: number }, y: number) => ({ x: (q.x0 + q.x1) / 2, y, z: (q.z0 + q.z1) / 2 });
@@ -137,28 +134,31 @@ export function mundoDeZona(w: WalkWorld, zona: ZonaS3, zonaArea: (area: string)
   const waters: Water[] = w.waters.filter((q) => (zona === "isla" ? q.id === "mar" || de(q.area, mid(q, q.yTop)) : q.id !== "mar" && de(q.area, mid(q, q.yTop))));
   const solids: Solid[] = w.solids.filter((s) => zonaDePunto(mid(s, s.y1), suelo) === zona);
   if (zona === "isla") return { floors, waters, solids, ...(w.grounds ? { grounds: w.grounds } : {}) };
-  const bajo = Math.min(...floors.map((f) => f.y)) - 4000;
-  floors.push({ id: "reino:vacio", x0: -80000, x1: 80000, z0: -80000, z1: 80000, y: bajo, area: "reino:vacio" });
-  return { floors, waters, solids };
+  const w2 = { floors, waters, solids };
+  floors.push(vacio(umbralBajada(w2)));
+  return w2;
 }
 
-/** The lowest height a floor of the kingdom has (the void's floor aside), m of the scene. */
-export const bordeReino = (w: WalkWorld): number => Math.min(...w.floors.filter((f) => f.area !== "reino:vacio").map((f) => f.y)) - REINO.bajoElBorde;
+const vacio = (umbral: number): Floor => ({ id: "reino:vacio", x0: -80000, x1: 80000, z0: -80000, z1: 80000, y: fondoReino(umbral), area: "reino:vacio" });
+
+/**
+ * D156 (T118): the kingdom's door threshold, from its walk world as it is now (with what was added after `mundoDeZona`,
+ * the molinos), and its void's floor moved to match. Returns the threshold, scene m.
+ */
+export function ajustarFondo(w: WalkWorld): number {
+  const floors = w.floors as Floor[];
+  const u = umbralBajada(w);
+  const i = floors.findIndex((f) => f.area === "reino:vacio");
+  if (i >= 0) floors[i] = vacio(u);
+  return u;
+}
 
 /** The door's question (D112), as the corner message says it, and the orange button's word. */
 export const PUERTA: Readonly<Record<ZonaS3, { readonly pregunta: string; readonly boton: string; readonly no: string }>> = {
   reino: { pregunta: "¿Bajar a la isla?", boton: "Bajar", no: "Volver al reino" },
-  isla: { pregunta: "¿Subir al reino de las nubes?", boton: "Subir", no: "Quedarse" },
+  isla: { pregunta: "¿Subir al reino de las nubes?", boton: "Subir", no: "Seguir volando" },
 };
 
-/** Whether she is at the door now: in the kingdom, falling, at the sea of clouds' top; on the island, at the layer's base. */
-export function enLaPuerta(zona: ZonaS3, s: { readonly alturaM?: number; readonly y: number }): boolean {
-  return zona === "reino" ? (s.alturaM ?? Infinity) <= REINO.marNubesM.value + REINO.puertaSobre : s.y >= CAPA_ISLA.base;
-}
-
-/** The fall's time setting (nuestro): real by default, or compressed. */
-export const CAIDA_X = [1, 4, 10] as const;
-export type CaidaX = (typeof CAIDA_X)[number];
 
 /**
  * Where planned flights may go in a zone (T94, pending from T88): in the kingdom there is no mountain, so its flights

@@ -3,7 +3,7 @@ import "./cinematica.css";
 import { CINEMATICAS, NARRADORA, JUGADORA, tipoDe, type CinematicaId } from "@modules/cinematicas/data/cinematicas";
 import { dialogoEn, type LineaDialogo } from "@modules/cinematicas/domain/dialogo";
 import { Retrato } from "../adapters/three/retrato";
-import { anguloDesde, poseCine, type Punto } from "@modules/cinematicas/domain/orbita";
+import { anguloDesde, empiezaSeguir, poseCine, seguirFoco, type Punto, type Seguidor } from "@modules/cinematicas/domain/orbita";
 
 /**
  * EL MODO CINEMATOGRÁFICO (T66, D72; Berón 2026-12-11: «para eventos únicos como el nacimiento del pulpo o la abeja,
@@ -41,6 +41,8 @@ class CinematicaActiva {
   private a0 = 0;
   private dur = 0;
   private readonly look = { x: 0, y: 0, z: 0 };
+  /** T120: the subject followed with its velocity (domain/orbita.ts seguirFoco). */
+  private sigue: Seguidor = empiezaSeguir({ x: 0, y: 0, z: 0 });
   private readonly pos = { x: 0, y: 0, z: 0 };
   private started = false;
   private el: HTMLElement | undefined;
@@ -110,18 +112,22 @@ class CinematicaActiva {
         this.started = true;
         this.a0 = anguloDesde(f, camera.position);
         Object.assign(this.look, f);
+        this.sigue = empiezaSeguir(f);
         // Straight to the event: a cut, as in cinema (easing from her, far away, lost the start of the event).
         Object.assign(c, poseCine(f, ev.radioM, 0, this.a0));
       }
       // T74 (Berón 2026-12-11, the pig's birth: «la cámara parecía tambalear… ¿una pelea por el control de la cámara?»):
       // the camera never eases from where the scene left it (that was the fight); and the event's own sway (a body that
       // swims, flaps or bobs) is smoothed out of the point it looks at, so only the slow orbit moves the frame.
-      const kl = 1 - Math.exp(-3 * dt);
-      this.look.x += (f.x - this.look.x) * kl;
-      this.look.y += (f.y - this.look.y) * kl;
-      this.look.z += (f.z - this.look.z) * kl;
+      // T120: and it moves with the subject's smoothed velocity, so a fast swim stays in the middle of the frame.
+      this.sigue = seguirFoco(this.sigue, f, dt);
+      Object.assign(this.look, this.sigue.look);
       const p = poseCine(this.look, ev.radioM, this.t, this.a0);
       const k = 1 - Math.exp(-4 * dt);
+      const v = this.sigue.vel;
+      c.x += v.x * dt;
+      c.y += v.y * dt;
+      c.z += v.z * dt;
       c.x += (p.x - c.x) * k;
       c.y += (p.y - c.y) * k;
       c.z += (p.z - c.z) * k;

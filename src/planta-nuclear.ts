@@ -1,3 +1,4 @@
+import { settings } from "./ui/settings-store";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import type { CompuertaEscenaHost, EscenaCompuerta } from "./compuerta-host";
@@ -613,6 +614,16 @@ class PlantaNuclear implements EscenaCompuerta {
 
   /** Walks her to the piece `e` by the gallery and the doors (stops if she moves). */
   irA(e: EquipoPN): void {
+    // A4 (Berón 2026-12-14: «se teletransportaban en la entrada»): by teleport, straight in front of it, facing it.
+    if (settings.value.taskTravel === "teletransporte") {
+      const f = this.frente(e);
+      this.x = f.x;
+      this.z = f.z;
+      this.rumbo = Math.atan2(e.x - f.x, e.z - f.z);
+      this.ruta = [];
+      this.say(`En: ${e.nombre}`, 2);
+      return;
+    }
     const nodo = (id: string): { x: number; z: number }[] => {
       if (id === "esclusa") return [{ x: -2, z: 0 }];
       if (id === "acceso") return [{ x: 8, z: 0 }];

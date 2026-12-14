@@ -1,3 +1,4 @@
+import { settings } from "./ui/settings-store";
 import * as THREE from "three";
 import type { CompuertaEscenaHost, EscenaCompuerta } from "./compuerta-host";
 import type { CompuertaS2 } from "@modules/aerial-sanctuary/data/compuertas";
@@ -215,7 +216,7 @@ class FondoHadal implements EscenaCompuerta {
     this.say(host.aNado ? `${c.cruzar}, a nado: «Abismo» (pasivo) te deja respirar el agua y aguantar la presión y el frío; tu «Luz» alumbra alrededor. Nadas como en la nave: A sube, X baja, L y R las marchas; el Mapa, en «−».` : `${c.cruzar}: oscuridad total. Te ven tus focos. A sube, X baja; el Mapa, en «−».`, 7);
     // T108 (D138): from the ship's Mapa, on to the place she chose.
     this.hacia = sitiosFondo().find((q) => q.id === host.destino && q.id !== "compuerta");
-    if (this.hacia) this.say(`Hacia: ${this.hacia.nombre}. Toca el joystick para nadar por tu cuenta.`, 5);
+    if (this.hacia && !this.teletransporte()) this.say(`Hacia: ${this.hacia.nombre}. Toca el joystick para nadar por tu cuenta.`, 5);
     this.debug = { fondo: this, vida: this.vida };
   }
 
@@ -623,7 +624,26 @@ class FondoHadal implements EscenaCompuerta {
     const q = sitiosFondo().find((x) => x.id === sitio);
     if (!q) return false;
     this.hacia = q;
-    this.say(`Hacia: ${q.nombre}. Toca el joystick para nadar por tu cuenta.`, 4);
+    if (!this.teletransporte()) this.say(`Hacia: ${q.nombre}. Toca el joystick para nadar por tu cuenta.`, 4);
+    return true;
+  }
+
+  /**
+   * A4 (Berón 2026-12-14: «se teletransportaban en la entrada»): by teleport, the Mapa's place is reached at once, at its
+   * edge on her side, facing it; otherwise she heads there by herself (`hacia`).
+   */
+  private teletransporte(): boolean {
+    const q = this.hacia;
+    if (!q || settings.value.taskTravel !== "teletransporte") return false;
+    const yo = (this.host.aNado ? this.nadadora : this.sub.group).position;
+    const dx = yo.x - q.x;
+    const dz = yo.z - q.z;
+    const d = Math.hypot(dx, dz) || 1;
+    const x = q.x + (dx / d) * (q.r + 3);
+    const z = q.z + (dz / d) * (q.r + 3);
+    this.poner(x, yo.y, z, Math.atan2(-(q.x - x), -(q.z - z)));
+    this.hacia = undefined;
+    this.say(`En: ${q.nombre}`, 4);
     return true;
   }
 

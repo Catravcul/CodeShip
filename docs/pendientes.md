@@ -16,8 +16,10 @@
   misiones: fondo marino, isla del 3 y planta nuclear (para probar). Luego el teletransporte se gana con puntos de misiones.
   Hecho en el 2 y el 3 (`destinosTeletransporte`, prueba `destinos.test.ts`): con teletransporte, los sitios sin piso,
   máquina ni criatura salen con candado; con «Viaje» se llega. Falta: el 1 y ganar el teletransporte con puntos.
-- [ ] **A4 · «Ir» tras compuerta llega al sitio**: en la planta (y revisar el fondo) todos los destinos dejan en la entrada y
+- [x] **A4 · «Ir» tras compuerta llega al sitio**: en la planta (y revisar el fondo) todos los destinos dejan en la entrada y
   luego sigue a pie: debe aparecer en el sitio pedido.
+  Hecho: con teletransporte, la planta deja frente al equipo de la sala y el fondo al borde del sitio, mirándolo; con
+  «Viaje», sigue yendo por su cuenta. Falta comprobarlo en vivo.
 - [ ] **A5 · Un solo mando y una sola UI en todas partes**: quitar los botones propios de Guía y Plano/Mapa de la planta y
   del fondo; todo por los controles compartidos. Prueba que compruebe que cada escena/área usa el mismo mando y las mismas
   ventanas.

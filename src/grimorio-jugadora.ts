@@ -2,7 +2,7 @@ import type * as THREE from "three";
 import { Grimorio, NO_SE_PUEDE, avisoSinEnergia, claveOpcion, ritmoDelCuerpo, type Hechizo, type LecturaEnergia, type NoSePuede } from "@modules/magia/domain/grimorio";
 import { TALLAS, TALLA_NATURAL, alElegirTalla, altoDeTalla, factorDeTalla, opcionesDeTalla } from "@modules/magia/domain/talla";
 import { ajustesDe, alternarTodas, cuidarCuerpo, efectoDe, eleccionInicial, fijarPosicion, marcar, posicionDe, textoValor, todasMarcadas, type Ajustes, type CuerpoCuidable, type Eleccion } from "@modules/magia/domain/ajustes";
-import { CAMBIO_DE_FORMA, HECHIZOS, TALLA, VOLAR } from "@modules/magia/data/hechizos";
+import { CAMBIO_DE_FORMA, HECHIZOS, LUZ, TALLA, VOLAR } from "@modules/magia/data/hechizos";
 import { FORMAS, GRUPOS_FORMA, nombreDeForma, nombreLargoDeForma } from "@modules/magia/data/formas";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { HUMANA, alElegirForma, opcionesDeForma, type OpcionForma } from "@modules/magia/domain/formas";
@@ -15,6 +15,7 @@ import { alPulsarVolar, type AccionVolar } from "@modules/magia/domain/vuelo";
 import type { WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { HechizoEfectos, colorHechizo } from "./adapters/three/hechizo-efecto";
 import { BrazosDeLuz } from "./adapters/three/brazos-de-luz";
+import { LuzHechizo } from "./adapters/three/luz-hechizo";
 import { HechizoMarcas } from "./adapters/three/hechizo-marcas";
 import { ElementalesVista } from "./adapters/three/elementales";
 import { GamePad, type PadGrimorio } from "./ui/game-pad";
@@ -143,6 +144,8 @@ export class GrimorioJugadora {
   readonly elementales: ElementalesVista;
   /** T48 (D39): los cuatro brazos de luz de «Seis manos». */
   readonly brazos: BrazosDeLuz;
+  /** T105 (D137): la bola de luz de «Luz», sobre su hombro mientras está activa. */
+  readonly luz: LuzHechizo;
   /** T48: en el duelo, sus brazos se adelantan a parar. */
   enDuelo = false;
   /** Su talla ahora (1 la suya; la elegida en el selector, T56) y la que busca. */
@@ -176,6 +179,7 @@ export class GrimorioJugadora {
     this.marcas = new HechizoMarcas(scene);
     this.elementales = new ElementalesVista(scene);
     this.brazos = new BrazosDeLuz(scene, colorHechizo("seis-manos"));
+    this.luz = new LuzHechizo(scene);
     if (e.figura) this.formaFig = new FormaFigura(e.figura.rig, e.figura.humana, rasgosDeLook("domenica", DOMENICA_LOOK));
   }
 
@@ -256,6 +260,7 @@ export class GrimorioJugadora {
     if (h.base && h.opcion) this.ultima.set(h.base, h.opcion);
     if (h.mundo?.tipo === "elemental") return this.elemental(h);
     if (h.mundo?.tipo === "volar") return this.volar(h);
+    if (h.mundo?.tipo === "abismo" || h.mundo?.tipo === "luz") return this.deEstado(h);
     const r = this.g.lanzar(h.id);
     if (!r.ok) return this.no(h, r.por);
     this.empezar(h.id, h.duracionS);
@@ -452,6 +457,36 @@ export class GrimorioJugadora {
    * D51: sin ZR «Al suelo»). Pulsarlo otra vez lo cancela, gratis: si vuela, baja hasta posarse (nunca se queda en el
    * aire sin energía para bajar).
    */
+  /**
+   * T105 (D137): «Abismo» y «Luz», de estado: lanzarlo lo activa (paga y se enfría) y otra vez lo cancela (gratis).
+   */
+  private deEstado(h: Hechizo): boolean {
+    const r = this.g.alternar(h.id);
+    if (!r.ok) return this.no(h, r.por);
+    this.empezar(h.id, h.duracionS);
+    const texto = r.cancelado ? "cancelado" : h.mundo?.tipo === "abismo" ? "respiras el agua y aguantas la presión y el frío del fondo, hasta que lo canceles" : `una luz alrededor de ti alumbra ${h.mundo?.tipo === "luz" ? h.mundo.radioM : 30} m, hasta que la canceles`;
+    this.e.say(`«${h.nombre}»: ${texto}`, 4);
+    this.refrescar();
+    return true;
+  }
+
+  /**
+   * T105 (D137): deja activos los hechizos de estado `ids` (los que ya lo están, igual). Los que no sabe, se los enseñan
+   * (`ensenar`, p. ej. los maestros del 2 en la compuerta). Da los que no pudo activar (falta energía, se enfría).
+   */
+  activarEstados(ids: readonly string[], ensenar = false): string[] {
+    const fallan: string[] = [];
+    for (const id of ids) {
+      if (this.g.activo(id)) continue;
+      if (ensenar && !this.g.conoce(id)) this.g.aprender(id);
+      const r = this.g.alternar(id);
+      if (!r.ok) fallan.push(id);
+      else this.empezar(id, r.hechizo.duracionS);
+    }
+    this.refrescar();
+    return fallan;
+  }
+
   private volar(h: Hechizo): boolean {
     const v = this.e.volar;
     if (!v) {
@@ -794,6 +829,7 @@ export class GrimorioJugadora {
     const m = this.activos.manos;
     this.brazos.update(!!m, p, this.e.cuerpoMira?.() ?? this.e.mirada?.().rumbo ?? 0, alto, this.reloj, { queda: m?.queda ?? 0, trepando: this.e.trepando?.() ?? false, parando: this.enDuelo });
     this.frameMarcas(dt, p);
+    this.luz.update(this.g.activo(LUZ.id), p, alto, this.e.cuerpoMira?.() ?? this.e.mirada?.().rumbo ?? 0, this.reloj);
     this.elementales.update(dt);
     // T54: su forma (la humana o la de un insecto con sus rasgos) y el gesto de lo que hace.
     const f = this.formaFig;

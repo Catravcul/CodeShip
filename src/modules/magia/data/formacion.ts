@@ -37,6 +37,8 @@ export const REQUISITO: Readonly<Record<string, string>> = {
   "aire-de-las-cumbres": "volar",
   elemental: "volar",
   nutrir: "cuidar",
+  abismo: "impulso",
+  luz: "rastrear",
 };
 const PORQUE_HECHIZO: Readonly<Record<string, string>> = {
   volar: "primero moverse deprisa, luego despegar",
@@ -46,6 +48,8 @@ const PORQUE_HECHIZO: Readonly<Record<string, string>> = {
   "aire-de-las-cumbres": "el aire de las cumbres se nota volando",
   elemental: "los maestros lo enseñan en el aire, sobre el mar (D7)",
   nutrir: "primero cuidar el cuerpo, luego llenarle el estómago",
+  abismo: "primero nadar deprisa, luego bajar al fondo",
+  luz: "primero ver lo que hay alrededor, luego alumbrarlo",
 };
 const RAMA: Readonly<Record<string, string>> = { personas: "de las personas", animales: "de los animales", seres: "de todos los seres", tierra: "de tierra", agua: "del agua", calma: "de la calma", compania: "de la compañía", forma: "de la forma física" };
 const ORDEN_ELEMENTOS = ["tierra", "agua", "aire", "fuego"];
@@ -73,6 +77,8 @@ const ENSENA_HECHIZO: Readonly<Record<string, string>> = {
   cuidar: "cada especie, su manera (abajo); entero, la abeja hechicera o el grimorio magnate",
   elemental: "los maestros, sobre el mar, elemento a elemento; cualquiera que lo sepa (D1)",
   nutrir: "cualquiera que lo sepa (D1): la abeja hechicera; tú, con el grimorio magnate",
+  abismo: "los hechiceros: los maestros del santuario 2 te lo enseñan al salir nadando por la compuerta de arriba; tú, con el grimorio magnate",
+  luz: "los hechiceros: los maestros del santuario 2 te la enseñan al salir nadando por la compuerta de arriba; tú, con el grimorio magnate",
 };
 
 const QUIEN: Readonly<Record<string, string>> = { personas: "las personas (los integrantes)", animales: "los animales", seres: "todos los seres" };

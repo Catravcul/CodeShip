@@ -36,7 +36,7 @@ export interface Catalogo {
   readonly hijos?: readonly Catalogo[];
 }
 export const CATALOGOS: readonly Catalogo[] = [
-  { id: "estado", nombre: "Estado", titulo: "Hechizos de estado: Talla, Volar, la forma; encendidos mientras duran, se apagan pulsándolos" },
+  { id: "estado", nombre: "Estado", titulo: "Hechizos de estado: Talla, Volar, la forma, Abismo y Luz; encendidos mientras duran, se apagan pulsándolos" },
   { id: "mundo", nombre: "Mundo", titulo: "Ver y saber del mundo: revelar seres, medir el aire, el rumbo" },
   { id: "cuerpo", nombre: "Cuerpo", titulo: "Tu cuerpo: andar, nadar y trepar mejor, cuidarte" },
   { id: "elementos", nombre: "Elementos", titulo: "Los elementales: fuego, agua, aire y tierra" },

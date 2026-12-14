@@ -13,6 +13,10 @@ import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { LIMULO, adultoLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { GamePad } from "./ui/game-pad";
+import { personFigure } from "./adapters/three/interior/figure";
+import { LuzHechizo } from "./adapters/three/luz-hechizo";
+import { LUZ } from "@modules/magia/data/hechizos";
+import { peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { RootMenu } from "./ui/root-menu";
 
 /**
@@ -22,12 +26,20 @@ import { RootMenu } from "./ui/root-menu";
  * total; se ve con los dos conos de sus focos (el agua dispersa y apaga su luz), el plancton que se enciende al rozarlo,
  * el brillo débil y rojo de las chimeneas y la lava de un volcán al salir. Sin infrarrojo. La fauna hadal vive con el
  * ecosistema compartido (application/fauna-hadal.ts). Junto a la compuerta, el botón naranja la lleva de vuelta a la nave.
+ *
+ * T105 (D137): o sale **a nado** (`host.aNado`), con «Abismo» (respira el agua, aguanta los ~744 bar y los −0,05 °C) y
+ * «Luz» (una bola de luz sobre su hombro que alumbra ~30 m): el mismo mando (el joystick la lleva hacia donde mira, A sube,
+ * X baja) y el submarino amarrado junto a la compuerta; en la esquina, sus hechizos y lo que contrarrestan.
  */
 const ATRAS = 14;
 const ARRIBA = 8;
 /** La cámara, un poco a su derecha: el submarino no tapa lo que alumbra. */
 const LADO_CAM = 3.5;
 const VOLVER_M = 22;
+/** T105: nadando, la cámara más cerca (detrás y encima) y su velocidad (nuestro: un buen nadador, ~1,5 m/s, ×2 por el hechizo). */
+const ATRAS_NADO = 5;
+const ARRIBA_NADO = 1.6;
+const NADO_MS = 3;
 const PLANCTON = 420;
 const NIEVE = 900;
 const CUBO = 36;
@@ -59,7 +71,13 @@ export function alturaFosa(x: number, z: number): number {
 
 class FondoHadal implements EscenaCompuerta {
   readonly scene = new THREE.Scene();
-  private readonly sub = limitingFactor(true);
+  private readonly sub: ReturnType<typeof limitingFactor>;
+  /** T105: a nado, ella (la figura de la nave) y la luz de su hechizo. */
+  private readonly yo = personFigure("Doménica");
+  private readonly luz: LuzHechizo;
+  private readonly hechizosEl = document.createElement("div");
+  private fase = 0;
+  private hechizosKey = "";
   private readonly vida = new FaunaHadal(faunaHadalPlan());
   private readonly pool: PoolMorfologico;
   private readonly morf = new Map<string, Morfologia>();
@@ -84,6 +102,7 @@ class FondoHadal implements EscenaCompuerta {
 
   constructor(private readonly host: CompuertaEscenaHost, private readonly c: CompuertaS2) {
     const s = this.scene;
+    this.sub = limitingFactor(!host.aNado);
     s.background = new THREE.Color(0x000000);
     s.fog = new THREE.FogExp2(0x000000, 0.011);
     // Lo poco que se ve sin focos: nada; una luz casi nula para que las siluetas no sean agujeros (nuestro).
@@ -99,6 +118,15 @@ class FondoHadal implements EscenaCompuerta {
     this.sub.group.position.set(FOSA.compuerta.x, 6, FOSA.compuerta.z + 14);
     this.prev.copy(this.sub.group.position);
     s.add(this.sub.group);
+    this.luz = new LuzHechizo(s, LUZ.mundo?.tipo === "luz" ? LUZ.mundo.radioM : 30, 10);
+    if (host.aNado) {
+      // T105: el submarino, amarrado junto a la compuerta (posado en el sedimento); ella sale nadando de la esclusa.
+      this.sub.group.position.set(FOSA.compuerta.x + FOSA.compuerta.r + 6, alturaFosa(FOSA.compuerta.x + FOSA.compuerta.r + 6, FOSA.compuerta.z) + 1.2, FOSA.compuerta.z);
+      this.yo.root.position.set(FOSA.compuerta.x, 4, FOSA.compuerta.z + 6);
+      this.prev.copy(this.yo.root.position);
+      this.pitch = -0.25;
+      s.add(this.yo.root);
+    }
     let n = 0;
     const plan = faunaHadalPlan();
     for (const e of ESPECIES_HADAL) {
@@ -138,7 +166,7 @@ class FondoHadal implements EscenaCompuerta {
       ],
     });
     host.walker.camera = host.camera;
-    this.say(`${c.cruzar}: oscuridad total. Te ven tus focos. A sube, X baja.`, 7);
+    this.say(host.aNado ? `${c.cruzar}, a nado: «Abismo» te deja respirar el agua y aguantar la presión y el frío; tu «Luz» alumbra alrededor. A sube, X baja.` : `${c.cruzar}: oscuridad total. Te ven tus focos. A sube, X baja.`, 7);
     this.debug = { fondo: this, vida: this.vida };
   }
 
@@ -321,7 +349,10 @@ class FondoHadal implements EscenaCompuerta {
     this.hud.style.cssText = "position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 8px);text-shadow:0 1px 2px #000;line-height:1.35";
     this.toast.style.cssText = "position:absolute;left:50%;top:22%;transform:translateX(-50%);max-width:80%;text-align:center;background:rgba(0,10,16,.7);padding:8px 12px;border-radius:10px;opacity:0;transition:opacity .4s";
     this.guia.style.cssText = "position:absolute;left:8px;right:8px;top:12%;bottom:30%;overflow:auto;background:rgba(2,10,16,.92);border:1px solid #2a4654;border-radius:12px;padding:12px;pointer-events:auto;display:none;font-size:12.5px";
-    u.append(this.hud, this.toast, this.guia);
+    // T105: a nado, en la esquina, sus hechizos y lo que contrarrestan (bajo el HUD).
+    this.hechizosEl.className = "fondo-hadal-hechizos";
+    this.hechizosEl.style.cssText = "position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 66px);display:flex;flex-direction:column;gap:4px;font-size:12px";
+    u.append(this.hud, this.hechizosEl, this.toast, this.guia);
     this.host.root.appendChild(u);
   }
 
@@ -357,8 +388,9 @@ class FondoHadal implements EscenaCompuerta {
     this.yaw += look.yaw;
     this.pitch = Math.max(-1.1, Math.min(0.9, this.pitch + look.pitch));
     const mv = w.move();
-    const sub = this.sub.group;
-    const v = LIMITING_FACTOR.juego;
+    const nado = !!this.host.aNado;
+    const sub = nado ? this.yo.root : this.sub.group;
+    const v = nado ? NADO_MS : LIMITING_FACTOR.juego;
     const fx = -Math.sin(this.yaw);
     const fz = -Math.cos(this.yaw);
     // Adelante (fx, fz) y a su derecha (−fz, fx).
@@ -369,13 +401,24 @@ class FondoHadal implements EscenaCompuerta {
     sub.position.x = Math.max(-lim.x, Math.min(lim.x, sub.position.x));
     sub.position.z = Math.max(-lim.z, Math.min(lim.z, sub.position.z));
     sub.position.y = Math.max(alturaFosa(sub.position.x, sub.position.z) + 0.2, Math.min(220, sub.position.y));
-    sub.rotation.y = this.yaw;
+    // La figura mira a +z con rumbo 0; el submarino, a −z.
+    sub.rotation.y = nado ? this.yaw + Math.PI : this.yaw;
     const vel = sub.position.distanceTo(this.prev) / Math.max(dt, 1e-6);
     this.prev.copy(sub.position);
+    if (nado) {
+      this.fase += dt * (vel > 0.3 ? 3 : 1);
+      this.yo.swim(this.fase, vel > 0.3);
+      this.yo.update(dt, 6);
+    }
+    const activos = this.host.hechizosActivos?.() ?? [];
+    this.luz.update(nado && activos.some((h) => h.id === LUZ.id), sub.position, 1.6, this.yaw + Math.PI, this.t);
+    this.pintarHechizos(activos);
     // La cámara, detrás y encima.
     const cam = this.host.camera;
     const cp = Math.cos(this.pitch);
-    cam.position.set(sub.position.x - fx * ATRAS * cp - fz * LADO_CAM, sub.position.y + ARRIBA - Math.sin(this.pitch) * ATRAS, sub.position.z - fz * ATRAS * cp + fx * LADO_CAM);
+    const atras = nado ? ATRAS_NADO : ATRAS;
+    const lado = nado ? 0.8 : LADO_CAM;
+    cam.position.set(sub.position.x - fx * atras * cp - fz * lado, sub.position.y + (nado ? ARRIBA_NADO : ARRIBA) - Math.sin(this.pitch) * atras, sub.position.z - fz * atras * cp + fx * lado);
     cam.position.y = Math.max(cam.position.y, alturaFosa(cam.position.x, cam.position.z) + 0.5);
     cam.lookAt(sub.position.x + fx * 24 * cp, sub.position.y + Math.sin(this.pitch) * 24, sub.position.z + fz * 24 * cp);
     // El plancton se enciende cerca del submarino cuando se mueve, y se apaga en un segundo.
@@ -436,11 +479,11 @@ class FondoHadal implements EscenaCompuerta {
     // El HUD: la profundidad, la presión y la compuerta.
     const prof = FOSA.profundidad.value - sub.position.y;
     const dg = Math.hypot(sub.position.x - FOSA.compuerta.x, sub.position.z - FOSA.compuerta.z);
-    this.hud.innerHTML = `<b>Fosa de las Sandwich del Sur</b><br>${fmt(prof)} m · ${fmt(presionBar(prof))} bar · ${FOSA.aguaC.toLocaleString("es-ES")} °C<br>DSV Limiting Factor · compuerta a ${fmt(dg)} m`;
+    this.hud.innerHTML = `<b>Fosa de las Sandwich del Sur</b><br>${fmt(prof)} m · ${fmt(presionBar(prof))} bar · ${FOSA.aguaC.toLocaleString("es-ES")} °C<br>${nado ? "A nado" : "DSV Limiting Factor"} · compuerta a ${fmt(dg)} m`;
     const cerca = dg < VOLVER_M && sub.position.y < 30;
     if (cerca !== this.cerca) {
       this.cerca = cerca;
-      RootMenu.interact(cerca ? { icon: "⤓", label: "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);
+      RootMenu.interact(cerca ? { icon: "⤓", label: nado ? "Compuerta: volver nadando a la nave" : "Compuerta: volver a la nave", word: "Volver", onClick: () => this.host.exit() } : undefined);
     }
     if (this.toastS > 0) {
       this.toastS -= dt;
@@ -448,8 +491,27 @@ class FondoHadal implements EscenaCompuerta {
     }
   }
 
+  /** T105: a nado, sus hechizos activos en la esquina, cada uno con lo que contrarresta (domain/abismo.ts). */
+  private pintarHechizos(activos: readonly { readonly id: string; readonly nombre: string }[]): void {
+    const key = this.host.aNado ? activos.map((h) => h.id).join() : "";
+    if (key === this.hechizosKey) return;
+    this.hechizosKey = key;
+    if (!this.host.aNado) return void (this.hechizosEl.innerHTML = "");
+    const peligros = peligrosDelAgua({ profM: FOSA.profundidad.value, aguaC: FOSA.aguaC });
+    const corto: Record<string, string> = { agua: "respiras", presion: `${fmt(FOSA.presionBar)} bar`, frio: `${FOSA.aguaC.toLocaleString("es-ES")} °C`, oscuridad: "alumbra 30 m" };
+    const chip = (on: boolean, nombre: string, que: string) => `<span style="background:${on ? "rgba(20,60,40,.75)" : "rgba(70,20,20,.75)"};border:1px solid ${on ? "#4fc27a" : "#d05050"};border-radius:8px;padding:2px 7px;width:max-content">${on ? "✓" : "✗"} <b>${nombre}</b> · ${que}</span>`;
+    this.hechizosEl.innerHTML = (["abismo", "luz"] as const)
+      .map((id) => {
+        const h = activos.find((x) => x.id === id);
+        const que = peligros.filter((p) => p.hechizo === id).map((p) => corto[p.id]).join(" · ");
+        return chip(!!h, h?.nombre ?? (id === "abismo" ? "Abismo" : "Luz"), que);
+      })
+      .join("");
+  }
+
   dispose(): void {
     RootMenu.interact(undefined);
+    this.luz.dispose();
     GamePad.release(this);
     this.ui.remove();
     this.scene.traverse((o) => {
@@ -460,9 +522,9 @@ class FondoHadal implements EscenaCompuerta {
     });
   }
 
-  /** Para las pruebas en vivo: pone el submarino en (x, y, z) mirando `yaw`. */
+  /** Para las pruebas en vivo: pone el submarino (T105: o a ella, a nado) en (x, y, z) mirando `yaw`. */
   poner(x: number, y: number, z: number, yaw = this.yaw, pitch = this.pitch): void {
-    this.sub.group.position.set(x, y, z);
+    (this.host.aNado ? this.yo.root : this.sub.group).position.set(x, y, z);
     this.prev.set(x, y, z);
     this.yaw = yaw;
     this.pitch = pitch;

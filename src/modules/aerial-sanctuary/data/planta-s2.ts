@@ -93,6 +93,12 @@ export function buildPlantaS2(b: HollowBuilder, instances: Instance[], H: { read
 
 /** T97: the place in the water in front of the nuclear plant's gate (a point one flies to). */
 export const PUNTO_COMPUERTA_PLANTA = "planta-nuclear:compuerta";
+/**
+ * T105 (D137: «he volado hasta la compuerta y no he visto la opción de salir al fondo marino»): the gates' machines are
+ * reached in 3D from this far (m), swimming or flying: from the gate itself (its machine is 20 m or 32 m in the water in
+ * front of it) and all round (nuestro; the other machines need her within ~1 m).
+ */
+export const ALCANCE_COMPUERTA_M = 36;
 
 type WalkNear = (prefix: string, from: string, to: { x: number; z: number }, endId: string, box: Rect) => string | undefined;
 
@@ -145,7 +151,7 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
   const out = { x: -m.dir.x, z: -m.dir.z };
   const l = Math.hypot(out.x, out.z) || 1;
   // D103 (T80): the submarine moored there takes her into the lock and up the shaft to the moon pool, and back.
-  b.machine({ id: "s2-submarino", kind: "submarino", island: "entrenamiento", area: "autosustento:esclusa", label: "Submarino de la esclusa (DSV Limiting Factor)", what: `Sube a bordo: entra en la esclusa de la compuerta de arriba, se cambia el agua y sale al fondo de la fosa de las Sandwich del Sur, a ${FONDO_MARINO.marM.value.toLocaleString("es-ES")} m; la misma compuerta te trae de vuelta`, x: m.x, y: m.y, z: m.z }, pid);
+  b.machine({ id: "s2-submarino", kind: "submarino", island: "entrenamiento", area: "autosustento:esclusa", label: "Compuerta de arriba: al fondo de la fosa", what: `Sal nadando al fondo de la fosa de las Sandwich del Sur, a ${FONDO_MARINO.marM.value.toLocaleString("es-ES")} m, con los hechizos «Abismo» (respirar el agua, la presión y el frío) y «Luz», o sube al submarino de la esclusa (el DSV Limiting Factor): la esclusa cambia el agua y la compuerta exterior se abre; la misma compuerta te trae de vuelta`, x: m.x, y: m.y, z: m.z, reachM: ALCANCE_COMPUERTA_M }, pid);
   entradas.push({ id: "autosustento:esclusa", area: "autosustento:esclusa", tower: tower.id, building: tower.label, label: "Esclusa de la nave", kind: "tunel", x: m.x, y: m.y, z: m.z, out: { x: out.x / l, z: out.z / l }, point: pid });
   const K = cotasS2();
   const esclusa = inst.get("s2-esclusa")!;
@@ -153,7 +159,7 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
     id: "autosustento:esclusa",
     island: "entrenamiento",
     label: "Esclusa de la nave: la compuerta de arriba, al fondo de la fosa",
-    desc: `${esclusa.que}. La nave es una excavación bajo el fondo de la fosa: el fondo a ${(-K.fondo).toLocaleString("es-ES")} m, ${FONDO_MARINO.rocaEncimaM.value} m de roca, y la esfera de ${(-K.cima).toLocaleString("es-ES")} a ${(-K.base).toLocaleString("es-ES")} m bajo el mar; alrededor de la compuerta se ve la roca excavada`,
+    desc: `${esclusa.que}. La nave es una excavación bajo el fondo de la fosa: el fondo a ${(-K.fondo).toLocaleString("es-ES")} m, ${FONDO_MARINO.rocaEncimaM.value} m de roca, y la esfera de ${(-K.cima).toLocaleString("es-ES")} a ${(-K.base).toLocaleString("es-ES")} m bajo el mar; alrededor de la compuerta se ve la roca excavada. T105: se sale nadando (con «Abismo» y «Luz») o en el submarino; su botón naranja sale al llegar volando o nadando a menos de ${ALCANCE_COMPUERTA_M} m`,
     reality: esclusa.reality,
     centre: { x: m.x, y: m.y, z: m.z },
     half: { x: ENTRADA_S2.pozoR, y: ENTRADA_S2.pozoR, z: ENTRADA_S2.pozoR },
@@ -170,7 +176,7 @@ export function plantaEnAreas(b: HollowBuilder, P: PlantaS2, E: EsferaNave, entr
     (b.points as WayPoint[])[gi] = { ...b.points[gi]!, fly: PUNTO_COMPUERTA_PLANTA };
     const o = { x: -q.dir.x, z: -q.dir.z };
     const ol = Math.hypot(o.x, o.z) || 1;
-    b.machine({ id: "s2-compuerta-planta", kind: "compuerta", island: "entrenamiento", area: PUNTO_COMPUERTA_PLANTA, label: cp.nombre, what: `${cp.cruzar}: la esclusa se vacía y se abre en seco; dentro, el microrreactor eVinci de ${PLANTA_NUCLEAR.microrreactorMWe.value} MWe y el TRIGA de ${PLANTA_NUCLEAR.trigaMW.value} MW en su piscina`, x: q.x, y: q.y, z: q.z }, gid);
+    b.machine({ id: "s2-compuerta-planta", kind: "compuerta", island: "entrenamiento", area: PUNTO_COMPUERTA_PLANTA, label: cp.nombre, what: `${cp.cruzar}: la esclusa se vacía y se abre en seco; dentro, el microrreactor eVinci de ${PLANTA_NUCLEAR.microrreactorMWe.value} MWe y el TRIGA de ${PLANTA_NUCLEAR.trigaMW.value} MW en su piscina`, x: q.x, y: q.y, z: q.z, reachM: ALCANCE_COMPUERTA_M }, gid);
     entradas.push({ id: PUNTO_COMPUERTA_PLANTA, area: PUNTO_COMPUERTA_PLANTA, tower: tower.id, building: tower.label, label: cp.nombre, kind: "tunel", x: q.x, y: q.y, z: q.z, out: { x: o.x / ol, z: o.z / ol }, point: gid });
     b.area({ id: PUNTO_COMPUERTA_PLANTA, island: "entrenamiento", label: `${cp.nombre}: la Central y la Planta Atómica`, desc: `${cp.cruzar}. La planta, real y a escala (Cold Sanctuary §25): dos filas de cavernas de 46 × 30 m excavadas en la roca, con ${PLANTA_NUCLEAR.rocaM.value} m de roca o más hasta los pisos y el fondo del mar`, reality: "ficcion", centre: { x: q.x, y: q.y, z: q.z }, half: { x: 6, y: 6, z: 6 }, point: gid, tower });
     for (const s of SALAS_PN.filter((x) => x.id !== "esclusa"))

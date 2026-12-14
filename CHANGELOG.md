@@ -5,6 +5,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-14
 
+- **Salir nadando al fondo del 2** (T105, D137): volando o nadando a la compuerta de arriba, su botón naranja sale a 36 m y ofrece «Salir nadando al fondo» (o el submarino); hechizos nuevos de estado «Abismo» (respirar el agua, ~744 bar, −0,05 °C) y «Luz» (una bola que alumbra 30 m), con los peligros reales en `magia/domain/abismo.ts`; en la fosa va a nado con su luz y el indicador en la esquina; cartel bajo la compuerta ([grimorio.md](docs/design/grimorio.md), [santuario2.md](docs/design/santuario2.md)).
 - **Plan del 2026-12-14** (D133–D140, T103–T108): kraken ficticio y dragón realista a la escala de la anaconda, mapas separados y completos, salir nadando al fondo del 2, pisos del reino en molinos-árbol y lanzacohetes, recepción de lo que manda el 6 ([plan-2026-12-14.md](docs/plan-2026-12-14.md)).
 
 ## 2026-12-13

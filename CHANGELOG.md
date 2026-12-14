@@ -5,6 +5,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-14
 
+- **Los pisos del reino, en molinos-árbol con su hélice y en el lanzacohetes (T106, D139)**: los 26 pisos del 3 pasan a 7 molinos-árbol (anillo de 1 000 m; cada edificio del 1 con su hélice Dongfang de 310 m en la cara oeste, 1,83 MW con el viento real de 40 km) y las dos columnas del lanzacohetes llevan 3 pisos cada una (Control de misión, garaje, fábrica, taller y dos libres para T107); molinos y lanzacohetes, en el Mapa ([molinos-arbol.md](docs/design/molinos-arbol.md)).
 - **Plan del 2026-12-14** (D133–D140, T103–T108): kraken ficticio y dragón realista a la escala de la anaconda, mapas separados y completos, salir nadando al fondo del 2, pisos del reino en molinos-árbol y lanzacohetes, recepción de lo que manda el 6 ([plan-2026-12-14.md](docs/plan-2026-12-14.md)).
 
 ## 2026-12-13

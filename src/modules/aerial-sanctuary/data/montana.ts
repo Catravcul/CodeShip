@@ -18,9 +18,10 @@ import { PLANTA_S2 } from "./fondo-marino";
 import { CUARTEL_S2, cuartelAguaEnAreas } from "./cuartel-s2";
 import { CRIADERO } from "./criadero";
 import { CENSUS_BOARD } from "./campus-fixtures";
-import { ESFERAS_CON_PISOS, ESFERAS_PISO, burbujaPiso, centroEsfera, cubierta, esquinaMasLejos, placerEsferas, radioPara, rellano, sinBurbujaPropia, sueloEsfera, type EsferaPisoDef } from "./pisos-esfera";
+import { ESFERAS_CON_PISOS, ESFERAS_PISO, burbujaPiso, centroEsfera, cubierta, esquinaMasLejos, haciaDonde, placerEsferas, radioPara, rellano, sinBurbujaPropia, sueloEsfera, type EsferaPisoDef } from "./pisos-esfera";
 import type { Burbuja, Recinto } from "../domain/vuelo-esferas";
-import { CENTRO_NUBES, CIELO_NUBES, NUBE_PISO, PISOS_NUBE, cuerposDeNube, enLasNubes } from "./pisos-nube";
+import { CENTRO_NUBES, CIELO_NUBES, NUBE_PISO, RING_MOLINOS_M, enLasNubes } from "./pisos-nube";
+import { ESCALA_MOLINO, especsReino, recorteReino } from "./molinos-arbol";
 import type { BareTree } from "@modules/sanctuary-one/data/layout";
 import { ARBOLES_COLOSALES, CEDRO_PARED, fibonacciDirs, wallTree, type ColossalTree, type V3 } from "./arboles-colosales";
 
@@ -602,6 +603,60 @@ export function naveTowers(): TowerSpec[] {
   ];
 }
 
+/** How far rectangles reach from `c` along the unit `out`, m (their farthest corner's projection). */
+export function extentAlong(rs: readonly Rect[], c: { readonly x: number; readonly z: number }, out: { readonly x: number; readonly z: number }): number {
+  return Math.max(0, ...rs.flatMap((r) => [r.x0, r.x1].flatMap((x) => [r.z0, r.z1].map((z) => (x - c.x) * out.x + (z - c.z) * out.z))));
+}
+/** A floor's landing on a molino (D139): on the floor itself, 4 m in from its outer edge along `out` (or further in, onto one of its rectangles). */
+export function rellanoEnPiso(rs: readonly Rect[], c: { readonly x: number; readonly z: number }, out: { readonly x: number; readonly z: number }, ext: number, y: number): { x: number; y: number; z: number } {
+  for (let k = ext - 4; k > 0; k -= 2) {
+    const p = { x: c.x + out.x * k, z: c.z + out.z * k };
+    if (rs.some((r) => p.x > r.x0 + 0.5 && p.x < r.x1 - 0.5 && p.z > r.z0 + 0.5 && p.z < r.z1 - 0.5)) return { ...p, y };
+  }
+  return { x: c.x, y, z: c.z };
+}
+/** The unit along the plan's axes nearest to (x, z). */
+const ejeDe = (x: number, z: number): { x: number; z: number } => (Math.abs(x) >= Math.abs(z) ? { x: Math.sign(x) || 1, z: 0 } : { x: 0, z: Math.sign(z) || 1 });
+
+/**
+ * D139 (T106): every floor of the kingdom as its «sphere» (EsferaPisoDef: where it is, where its landing looks) taken from
+ * where its molino built it (sanctuary 1's floors on their trunk's faces, the crown on the trunk's top): its middle, its
+ * floor's height and its outward side (away from its trunk; the crown's, away from the ring's middle). The special
+ * floor (its plan's rectangle `sfRect`) goes on the Entrenamiento molino's free slot: its third level, its south face
+ * (side 2), from the trunk's west face eastwards as sanctuary 1's floors. FICCIÓN (nuestro).
+ */
+export function defsDelReino(TL: TowersLayout, H: { readonly x: number; readonly z: number }, sfRect: Rect): EsferaPisoDef[] {
+  const hondo = NUBE_PISO.hondo;
+  const at = (id: string, tower: string, c: { x: number; z: number }, y: number, out: { x: number; z: number }, extra: Partial<EsferaPisoDef>): EsferaPisoDef => ({
+    id,
+    tower,
+    az: (Math.atan2(c.z - H.z, c.x - H.x) * 180) / Math.PI,
+    rH: Math.hypot(c.x - H.x, c.z - H.z),
+    y: y + hondo,
+    hondo,
+    mira: (Math.atan2(out.z, out.x) * 180) / Math.PI,
+    ...extra,
+  });
+  const defs: EsferaPisoDef[] = [];
+  for (const t of TL.towers) {
+    TL.areas
+      .filter((a) => a.id.startsWith(`${t.id}:piso-`) && /:piso-\d+$/.test(a.id))
+      .forEach((a) => {
+        const f = TL.world.floors.find((q) => q.id === a.id)!;
+        const c = { x: (f.x0 + f.x1) / 2, z: (f.z0 + f.z1) / 2 };
+        defs.push(at(a.id, t.id, c, f.y, ejeDe(c.x - t.x, c.z - t.z), { piso: Number(a.id.split(":piso-")[1]) - 1 }));
+      });
+    if (t.cima) defs.push(at(`${t.id}:cima`, t.id, { x: t.x, z: t.z }, t.cima.y, ejeDe(t.x - H.x, t.z - H.z), { cima: true }));
+  }
+  const e = TL.towers.find((t) => t.id === "entrenamiento")!;
+  const OH = TRUNK_HALF + TREE.wall.value;
+  const w = sfRect.x1 - sfRect.x0;
+  const d = sfRect.z1 - sfRect.z0;
+  const y = ESCALA_MOLINO.primerPisoReino + 2 * TREE.levelGap.value;
+  defs.push(at(SPECIAL_FLOOR.id, SPECIAL_FLOOR.tower, { x: e.x - OH + w / 2, z: e.z - OH - d / 2 }, y, { x: 0, z: -1 }, { especial: true }));
+  return defs;
+}
+
 /** The pieces of sanctuary 1's scene that were its carpets (D42, T51: none in sanctuary 3). */
 const CARPET_MODELS = new Set(["estacion-alfombras", "res-alfombras"]);
 
@@ -618,7 +673,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   const nubes = escena === "nubes";
   const H = nubes ? { ...HOLLOW, x: CENTRO_NUBES.x, z: CENTRO_NUBES.z } : HOLLOW;
   // D65 (T65): in the ship, one more bubble, the plant that keeps sanctuary 2 alive (data/fondo-marino.ts).
-  const DEFS: readonly EsferaPisoDef[] = nubes ? PISOS_NUBE : [...ESFERAS_PISO, PLANTA_S2.def];
+  let DEFS: readonly EsferaPisoDef[] = nubes ? [] : [...ESFERAS_PISO, PLANTA_S2.def];
   const C = BIOME_ISLAND.centre.value;
   const pt = (id: string) => b.points.find((p) => p.id === id)!;
   const setPoint = (id: string, extra: Partial<WayPoint>) => {
@@ -639,17 +694,23 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // ── The tree-buildings: sanctuary 1's as they are, each floor in its sphere round the middle (data/pisos-esfera.ts),
   // and the training ones; every tree a colossal cedar (data/arboles-colosales.ts): a tree, not a building. No carpet
   // stations (D42), no braces (nothing holds a floor in its sphere but its glass floor). ──
-  const specs = naveTowers();
+  // D139 (T106): in the 3 (the kingdom) every building is a molino-árbol with its trunk, its floors on its faces as in
+  // sanctuary 1 (their braces too), the west face kept for its rotor (data/molinos-arbol.ts especsReino); cut where the
+  // kingdom ends (their bases are on the sea, 40 km down).
+  const specs = nubes ? especsReino() : naveTowers();
   // Each building is no tree here: its floors are in their spheres, the cedars on the wall (T52), and since D42 no root
   // afloat with a carpet station where its tree stood (FloorPlacer.bare: nothing).
-  const TL0 = buildTowers(specs, k, undefined, { carpets: false, placer: placerEsferas(H.x, H.z, noTree, DEFS) });
-  const TL: TowersLayout = {
-    ...TL0,
-    world: { ...TL0.world, floors: TL0.world.floors.filter((f) => !f.area.startsWith("raiz:")) },
-    areas: TL0.areas.filter((a) => !a.id.startsWith("raiz:")),
-    towers: TL0.towers.map((t) => ({ ...t, braces: [] })),
-    instances: TL0.instances.filter((i) => !CARPET_MODELS.has(i.model)),
-  };
+  // (In the kingdom no branches nor orchard tips, as since D62: their tips would reach the rotor's disc.)
+  const TL0 = buildTowers(specs, k, undefined, { carpets: false, placer: nubes ? { noBranches: true } : placerEsferas(H.x, H.z, noTree, DEFS) });
+  const TL: TowersLayout = nubes
+    ? recorteReino({ ...TL0, instances: TL0.instances.filter((i) => !CARPET_MODELS.has(i.model)) }, ESCALA_MOLINO.corteReino)
+    : {
+        ...TL0,
+        world: { ...TL0.world, floors: TL0.world.floors.filter((f) => !f.area.startsWith("raiz:")) },
+        areas: TL0.areas.filter((a) => !a.id.startsWith("raiz:")),
+        towers: TL0.towers.map((t) => ({ ...t, braces: [] })),
+        instances: TL0.instances.filter((i) => !CARPET_MODELS.has(i.model)),
+      };
   // The cedars of the wall stand in the way near the lake (their trunks: swimming, flying).
   if (!nubes) for (const t of colossalTrees()) for (const q of t.solids) b.solid(q);
   // The cría floor becomes the giant insects' breeding floor (data/criadero.ts): the same plan, its pieces swapped.
@@ -674,11 +735,14 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
 
   // ── The special floor of the training, in its sphere to the north: its platform of steel made of its rooms ──
   const SF = SPECIAL_FLOOR;
+  // In the 3 (D119, T91) only the suit-up room and the gym: the cuartel's rooms are the 2's.
+  const sfPlan = specialFloorPlan(nubes ? especialDelS3(SF) : SF, size);
+  // D139 (T106): in the kingdom each floor's place comes from its molino (its landing on its outer edge), and the
+  // special floor hangs from the Entrenamiento molino's free slot (its third level, south face).
+  if (nubes) DEFS = defsDelReino(TL, H, sfPlan.rect);
   const sfDef = DEFS.find((d) => d.especial)!;
   // Its floor's height: its sphere's (SPECIAL_FLOOR.y, in the hall) or its cloud's top.
   const sfY = sueloEsfera(sfDef);
-  // In the 3 (D119, T91) only the suit-up room and the gym: the cuartel's rooms are the 2's.
-  const sfPlan = specialFloorPlan(nubes ? especialDelS3(SF) : SF, size);
   const sfC = centroEsfera(sfDef, H.x, H.z);
   const off = { x: sfC.x - (sfPlan.rect.x0 + sfPlan.rect.x1) / 2, z: sfC.z - (sfPlan.rect.z0 + sfPlan.rect.z1) / 2 };
   const shift = (r: Rect): Rect => ({ x0: off.x + r.x0, x1: off.x + r.x1, z0: off.z + r.z0, z1: off.z + r.z1 });
@@ -707,11 +771,13 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     const y = sueloEsfera(d);
     const own = d.especial ? sfPieces : b.floors.filter((f) => f.area === d.id || f.area.startsWith(`${d.id}:`));
     if (!own.length) continue;
-    // On a cloud (D62): no glass; the ball is only what a flight goes round, the door the side one lands on.
-    const bub = burbujaPiso(d, radioPara(esquinaMasLejos(own, c.x, c.z), d.hondo, nubes ? NUBE_PISO.margen : undefined), H.x, H.z);
-    // Its glass floor (on a cloud, the cloud's flat top that holds her), less the floor it holds at its height.
+    // On a molino (D139): no glass nor deck; the ball reaches just past the floor's outer edge (its door, the side one
+    // lands on, and its porch outside it).
     const holes = own.filter((f) => !("y" in f) || Math.abs((f as Floor).y - y) < 0.05);
-    const deck = cubierta(bub, y, holes);
+    const ext = nubes ? extentAlong(holes, c, haciaDonde(d)) : 0;
+    const bub = burbujaPiso(d, nubes ? Math.hypot(ext + 2, d.hondo) : radioPara(esquinaMasLejos(own, c.x, c.z), d.hondo), H.x, H.z);
+    // Its glass floor, less the floor it holds at its height (none on a molino).
+    const deck = nubes ? [] : cubierta(bub, y, holes);
     // D108 (T83), D126 (T98): in a sphere of the solar system its deck is its own glass (no terraces): flying, she goes through it.
     const enEsfera = !nubes && sinBurbujaPropia(d);
     deck.forEach((q, i) => b.floor(d.id, y, q, `${d.id}:cubierta-${i}`, enEsfera));
@@ -722,7 +788,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
     const building = towerLabel.get(d.tower) ?? (d.id === PLANTA_S2.def.id ? PLANTA_S2.label : d.tower);
     const label = d.especial ? `${sfBuilding} · ${nubes ? SF_LABEL_S3 : CUARTEL_S2.label}` : TL.areas.find((a) => a.id === d.id)?.label ?? (d.id === PLANTA_S2.def.id ? PLANTA_S2.label : d.id);
     esferas.push({ def: d, burbuja: bub, suelo: y, label });
-    const r = rellano(bub, y);
+    const r = nubes ? rellanoEnPiso(holes, c, haciaDonde(d), ext, y) : rellano(bub, y);
     const point = b.point(`${d.id}:rellano`, r.x, y, r.z);
     setPoint(point, { fly: d.id });
     entradas.push({ id: d.id, area: d.id, tower: d.tower, building, label, kind: d.especial ? "especial" : d.cima ? "cima" : "piso", x: r.x, y, z: r.z, out: bub.puerta.out, point, esfera: d.id });
@@ -798,7 +864,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
       id: a.id,
       island: "entrenamiento",
       label: a.label,
-      desc: nubes ? `${a.desc} (${building}, del santuario 1 tal cual, sobre su nube alrededor de la cumbre; a ${Math.round(a.y)} m sobre el mar)` : `${a.desc} (${building}, del santuario 1 tal cual, en su esfera de cristal; a ${Math.round(a.y - H.lakeTop)} m sobre el lago)`,
+      desc: nubes ? `${a.desc} (${building}, del santuario 1 tal cual, en su molino-árbol con la hélice en la cara oeste; a ${Math.round(a.y)} m de la escena, ~40 km)` : `${a.desc} (${building}, del santuario 1 tal cual, en su esfera de cristal; a ${Math.round(a.y - H.lakeTop)} m sobre el lago)`,
       reality: "ficcion",
       centre: { x: (box.x0 + box.x1) / 2, y: a.y + 1, z: (box.z0 + box.z1) / 2 },
       half: { x: (box.x1 - box.x0) / 2, y: 1, z: (box.z1 - box.z0) / 2 },
@@ -810,7 +876,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   // The special floor in Áreas, and the way from its landing to each room's door.
   const sfE = entradaDe(SF.id)!;
   const sfP = sfE.point;
-  b.area({ id: SF.id, island: "entrenamiento", label: `${sfBuilding} · ${nubes ? SF_LABEL_S3 : CUARTEL_S2.label}`, desc: `${nubes ? SF.desc.replace("en su esfera de cristal al norte", "sobre su nube al norte de la cumbre") : SF.desc}, a ${Math.round(sfY - H.lakeTop)} m sobre ${nubes ? "el mar" : "el lago"}: ${sfRooms.map((r) => room(r.id).label).join(", ")}`, reality: "ficcion", centre: { x: (sfRect.x0 + sfRect.x1) / 2, y: sfY + 1, z: (sfRect.z0 + sfRect.z1) / 2 }, half: { x: (sfRect.x1 - sfRect.x0) / 2, y: 1, z: (sfRect.z1 - sfRect.z0) / 2 }, point: sfP, floorY: sfY, tower: { id: SF.tower, label: sfBuilding } });
+  b.area({ id: SF.id, island: "entrenamiento", label: `${sfBuilding} · ${nubes ? SF_LABEL_S3 : CUARTEL_S2.label}`, desc: `${nubes ? SF.desc.replace("en su esfera de cristal al norte", "colgado de la cara sur del molino-árbol de Entrenamiento") : SF.desc}, a ${Math.round(sfY - H.lakeTop)} m sobre ${nubes ? "el mar" : "el lago"}: ${sfRooms.map((r) => room(r.id).label).join(", ")}`, reality: "ficcion", centre: { x: (sfRect.x0 + sfRect.x1) / 2, y: sfY + 1, z: (sfRect.z0 + sfRect.z1) / 2 }, half: { x: (sfRect.x1 - sfRect.x0) / 2, y: 1, z: (sfRect.z1 - sfRect.z0) / 2 }, point: sfP, floorY: sfY, tower: { id: SF.tower, label: sfBuilding } });
   const sfBox = { x0: Math.min(sfRect.x0, sfE.x), x1: Math.max(sfRect.x1, sfE.x), z0: Math.min(sfRect.z0, sfE.z), z1: Math.max(sfRect.z1, sfE.z) };
   for (const r of sfRooms) {
     if (!walkWay(SF.id, sfP, `entrenamiento:${r.id}:fuera`, sfBox)) b.link(sfP, `entrenamiento:${r.id}:fuera`);
@@ -965,7 +1031,7 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   if (nubes) {
     const top = Math.max(...esferas.map((e) => e.suelo));
     const R = Math.max(...esferas.map((e) => Math.hypot(e.burbuja.c.x - H.x, e.burbuja.c.z - H.z) + e.burbuja.r));
-    b.area({ id: "entrenamiento:nubes", island: "entrenamiento", label: "Pisos sobre las nubes", desc: `${esferas.length} pisos en el cielo del santuario, cada uno sobre su propia nube (un cúmulo de cima plana que la sostiene, ${Math.round(Math.min(...esferas.map((e) => e.suelo)))}–${Math.round(top)} m sobre el mar, alrededor de la cumbre de la Isla de las alturas): los del santuario 1 tal cual, la cima de Ciencias con sus castillos y el piso especial del entrenamiento; se llega volando`, reality: "ficcion", centre: { x: H.x, y: top / 2, z: H.z }, half: { x: R, y: top / 2, z: R }, point: entradaDe("ciencias:cima")?.point ?? firstDock });
+    b.area({ id: "entrenamiento:nubes", island: "entrenamiento", label: "Los pisos en los molinos-árbol", desc: `${esferas.length} pisos del reino en sus molinos-árbol (D139), cada uno con su hélice en la cara oeste, en un anillo de ${RING_MOLINOS_M} m alrededor de la cumbre (${Math.round(Math.min(...esferas.map((e) => e.suelo)))}–${Math.round(top)} m de la escena): los del santuario 1 tal cual, la cima de Ciencias con sus castillos y el gimnasio con la sala de trajes; se llega volando`, reality: "ficcion", centre: { x: H.x, y: top / 2, z: H.z }, half: { x: R, y: top / 2, z: R }, point: entradaDe("ciencias:cima")?.point ?? firstDock });
   }
   if (!nubes) b.area({ id: "entrenamiento:lago", island: "entrenamiento", label: "Agua de la nave", desc: `La esfera entera, llena de agua transparente de polo a polo (el santuario se sostiene solo; D60): se nada, o se vuela bajo el agua con «Volar»; se respira en las burbujas de aire, la de cada cuerpo del sistema solar (los pisos, en las del Sol y de los cuatro gigantes); la luz viene de todas partes, sin sombras`, reality: "ficcion", centre: { x: H.x, y: (N.apexY + N.nadirY) / 2, z: H.z }, half: { x: ih, y: (N.apexY - N.nadirY) / 2, z: ih }, point: firstDock });
   if (!nubes) b.area({ id: "entrenamiento:montana", island: "entrenamiento", label: "La nave de agua", desc: `La nave excavada bajo el fondo marino (D65), una esfera de ${Math.round(2 * N.r)} m de diámetro llena de agua clara: arriba, la Vía Láctea; en el centro, el Sol, una burbuja de aire de ${Math.round(2 * ESFERAS_CON_PISOS.sol.radio)} m, y a su alrededor los ocho planetas, cada uno en su órbita y en su burbuja de aire, todos quietos; el Sol y los cuatro gigantes guardan los ${esferas.length} pisos del santuario, uno sobre otro en su cristal (sin burbuja propia); abajo, en el polo, Sagitario A*, un velo oscuro que deja ver dentro (se entra y se sale nadando o volando por cualquier punto)${colossalTrees().length ? "; los árboles colosales" : ""}`, reality: "ficcion", centre: { x: H.x, y: (N.apexY + N.nadirY) / 2, z: H.z }, half: { x: ih, y: (N.apexY - N.nadirY) / 2, z: ih }, point: firstDock });
@@ -984,7 +1050,8 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   const esf = esferaAbeja();
   const nubeAbeja: Burbuja = { id: "esfera-abeja", c: { x: esf.x, y: esf.y, z: esf.z }, r: esf.r + 4, puerta: sinPuerta };
   // D103 (T80): on the clouds, also each floor's cloud body under its bubble (data/pisos-nube.ts cuerposDeNube).
-  const obstaculos = nubes ? [...esferas.map((e) => e.burbuja), ...cuerposDeNube(esferas), nubeAbeja] : [...esferas.map((e) => e.burbuja), centro];
+  // D139 (T106): no clouds under the floors any more (they are on their molinos): only the bee's sphere is gone round.
+  const obstaculos = nubes ? [...esferas.map((e) => e.burbuja), nubeAbeja] : [...esferas.map((e) => e.burbuja), centro];
   // D73 (T67): round the summit, what would meet the mountain (its ground) or the bee's cloud flies over the summit.
   const recinto: Recinto = nubes ? { c: { x: H.x, y: 0, z: H.z }, r: CIELO_NUBES.r, minY: CIELO_NUBES.minY, crucero: CIELO_NUBES.crucero, suelo: (x, z) => Math.max(0, heightAt(MOUNTAIN.value, x - C.x, z - C.z)) } : RECINTO_VUELO;
   const acceso = nubes ? "entrenamiento:despegue" : `entrenamiento:compuerta-${sur.id}:boca`;

@@ -1,4 +1,4 @@
-import { N_MOLINOS, POTENCIA_MOLINO_KW, buildMolinos } from "./molinos-arbol";
+import { N_MOLINOS, N_MOLINOS_ENERGIA, POTENCIA_MOLINO_KW, buildMolinos } from "./molinos-arbol";
 import { HIDRAULICA, PELTON, buildHidraulica } from "./hidraulica-s3";
 import { ARBOLES_COLOSALES } from "@modules/aerial-sanctuary/data/arboles-colosales";
 import { describe, expect, it } from "vitest";
@@ -6,7 +6,7 @@ import { buildLayout } from "./layout";
 import { GIANT, HOLLOW, NAVE, RHOMBUS, floorAt, isHallLake, SPECIAL_FLOOR, SALAS_ESPECIAL_S3, TRAINING_TOWERS, ceilingAt, colossalTrees, MARCO, hollowPlan, specialFloorPlan } from "./montana";
 import { CEDRO, CEDRO_PARED, blockCorners } from "./arboles-colosales";
 import { ESFERAS_PISO, radioCubierta } from "./pisos-esfera";
-import { CENTRO_NUBES, PISOS_NUBE, RING_NUBES_M, cimaDeNube } from "./pisos-nube";
+import { CENTRO_NUBES, MOLINOS_REINO, RING_MOLINOS_M, cimaDeNube } from "./pisos-nube";
 import { roomSize } from "./layout";
 import { BIOME_ISLAND, CORE_DEF, MOUNTAIN, gates } from "./bioma-island";
 import { keptClear } from "../domain/mountain";
@@ -228,10 +228,14 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // 2026-12-11 07:29 (D73) «las nubes deben estar todas alrededor de la punta de la montaña»; (D74) «los edificio-árbol se
     // supone que se desmontan, y sus pisos que no estén vacíos pasan a nubes… la pista de aterrizaje también… a una nube»;
     // (D76) «el agua que rodeaba la isla se convirtió en nubes… debe volver a ser agua».
-    for (const e of N.hollow.esferas) expect(Math.hypot(e.burbuja.c.x - CENTRO_NUBES.x, e.burbuja.c.z - CENTRO_NUBES.z), e.def.id).toBeCloseTo(RING_NUBES_M, 3);
+    // D139 (T106, 2026-12-14 «todos los pisos deben distribuirse en edificios-árbol que también sean molinos o que sea el
+    // lanza cohetes»): no floor floats alone any more: each is on a molino-árbol's trunk, round the summit (§15).
+    for (const e of N.hollow.esferas) expect(Math.abs(Math.hypot(e.burbuja.c.x - CENTRO_NUBES.x, e.burbuja.c.z - CENTRO_NUBES.z) - RING_MOLINOS_M), e.def.id).toBeLessThan(120);
+    for (const e of N.hollow.esferas) expect(MOLINOS_REINO.some((m) => m.id === e.def.tower) || e.def.especial, e.def.id).toBe(true);
     expect(N.lifts).toHaveLength(0);
     expect(N.props.some((q) => q.kind === "tree" || q.kind === "lift-shaft")).toBe(false);
-    expect(N.nubes!.estructuras.map((e) => e.id).sort()).toEqual(["lanzadera", "lanzadera-control", "muelle", "parque", "parque-control", "pista", "plataforma"]);
+    // D139: the two controls left their clouds for the launch pad's column and the Campos molino.
+    expect(N.nubes!.estructuras.map((e) => e.id).sort()).toEqual(["lanzadera", "muelle", "parque", "pista", "plataforma"]);
     expect(N.world.waters.find((w) => w.id === "mar")).toBeDefined();
     const P = N.hollow;
     expect(P.escena).toBe("nubes");
@@ -240,12 +244,15 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
       if (t.cima) expect(P.esferas.some((e) => e.def.tower === t.id && e.def.cima), t.id).toBe(true);
     }
     expect(P.esferas.some((e) => e.def.especial)).toBe(true);
-    expect(P.esferas.length).toBe(PISOS_NUBE.length);
+    // The 20 of the campus (the 18 of sanctuary 1, the crown, the special floor) and the 6 upkeep floors of molinos 1 and 2.
+    expect(P.esferas.length).toBe(26);
     for (const e of P.esferas) {
       expect(inHall(e.burbuja.c.x, e.burbuja.c.z), e.def.id).toBe(false);
       expect(e.suelo, e.def.id).toBeGreaterThan(300);
-      // Walked round on its cloud's flat top; no rim of glass.
-      expect(N.world.floors.some((f) => f.id.startsWith(`${e.def.id}:cubierta-`)), e.def.id).toBe(true);
+      // D139: on its molino, no deck round it (its landing is on the floor itself).
+      expect(N.world.floors.some((f) => f.id.startsWith(`${e.def.id}:cubierta-`)), e.def.id).toBe(false);
+      const r = N.graph.points.find((q) => q.id === `${e.def.id}:rellano`)!;
+      expect(N.world.floors.some((f) => (f.area === e.def.id || f.area.startsWith(`${e.def.id}`) || (e.def.especial && f.area === SPECIAL_FLOOR.id)) && Math.abs(f.y - r.y) < 0.05 && r.x >= f.x0 && r.x <= f.x1 && r.z >= f.z0 && r.z <= f.z1) || e.def.especial, e.def.id).toBe(true);
     }
     expect(N.world.waters.some((w) => isHallLake(w.id))).toBe(false);
     expect(N.areas.some((a) => a.id === "entrenamiento:montana" || a.id === "entrenamiento:lago")).toBe(false);
@@ -258,14 +265,10 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     for (const id of Object.keys(CAMPUS_IN_S1)) expect(N.areas.find((a) => a.id === `entrenamiento:${id}`), id).toBeDefined();
     // From the islands (the helipad's apron) one flies to every floor's landing and back (Áreas «Ir»).
     for (const e of P.entradas) expect(shortestWay(N.graph, "entrenamiento:helipuerto:centro", e.point), e.id).toBeDefined();
-    // D105 (T84) «los anillos de pisos del 3 pasan a ser nubes»: round each floor, no flat white disc (a ring) but a cloud's
-    // top, its edge in round lumps, its deck all inside.
-    P.esferas.forEach((e, i) => {
-      const r = radioCubierta(e.burbuja, e.suelo) + 0.3;
-      const d = cimaDeNube({ x: 0, z: 0 }, r, i).map((p) => Math.hypot(p.x, p.z));
-      expect(Math.min(...d), e.def.id).toBeGreaterThanOrEqual(r - 1e-6);
-      expect(Math.max(...d) - Math.min(...d), e.def.id).toBeGreaterThan(r * 0.05);
-    });
+    // D105 (T84) «los anillos de pisos del 3 pasan a ser nubes»: the cloud tops' outline (data/pisos-nube.ts cimaDeNube)
+    // stays for the structures' clouds; the floors have none since D139.
+    const d = cimaDeNube({ x: 0, z: 0 }, 50, 0).map((p) => Math.hypot(p.x, p.z));
+    expect(Math.min(...d)).toBeGreaterThanOrEqual(50 - 1e-6);
   });
 
   it("§5 Pisos: las salas de entrenamiento en su piso especial lleno, el criadero en el piso de cría del santuario 1 y los servicios del campus en sus pisos", () => {
@@ -571,7 +574,11 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     const N = buildLayout(1.5, "nubes");
     const P = N.lanzacohetes!;
     expect(P.arbol.towers.length).toBe(2);
-    expect(P.arbol.towers.every((t) => t.frame.length > 0 && t.tips.length === 2)).toBe(true);
+    expect(P.arbol.towers.every((t) => t.frame.length > 0 && t.tips.length >= 2)).toBe(true);
+    // D139 (T106): a tree-building full of floors: the mission control, the rocket factory, the garage, the workshop and two free (T107).
+    expect(P.arbol.towers.flatMap((t) => t.floors.map((f) => f.name))).toEqual(expect.arrayContaining(["Control de misión", "Fábrica de cohetes", "Garaje de la lanzadera", "Taller de la lanzadera"]));
+    expect(N.machines.find((m) => m.id === "lanzadera-control")?.area).toMatch(/^lanzacohetes-columna-/);
+    expect(N.areas.some((a) => a.id === "lanzacohetes-columna-1:piso-1" && N.graph.points.some((q) => q.id === a.point && q.fly))).toBe(true);
     expect(N.world.waters.some((w) => w.area === "lanzacohetes-columna-1:tronco")).toBe(true);
     expect(N.props.find((q) => q.kind === "falcon9")!.y).toBe(P.cohete.y);
     expect(N.props.find((q) => q.kind === "crew-tower")!.size?.y).toBeCloseTo(105.8, 1);
@@ -587,13 +594,22 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     // Berón 2026-12-12: «los molinos pasan a ser edificios-árbol colosales… la hélice ocupa una cara» (D115).
     const N = buildLayout(1.5, "nubes");
     expect(N.props.some((p) => p.kind === "turbine")).toBe(false);
-    expect(N_MOLINOS).toBeGreaterThanOrEqual(2);
+    expect(N_MOLINOS).toBeGreaterThanOrEqual(N_MOLINOS_ENERGIA);
     const isla = buildMolinos("isla", 1.5);
     const reino = buildMolinos("reino", 1.5);
     expect(isla.mecanismos).toHaveLength(N_MOLINOS);
     for (const m of isla.mecanismos) expect(m.rotorR * 2).toBeGreaterThanOrEqual(310);
     for (const t of isla.torres.towers) expect(t.column).toBeGreaterThan(CAPA_ISLA.cima);
-    expect(reino.torres.world.floors.filter((f) => /^molino-\d:piso-\d+$/.test(f.id))).toHaveLength(3 * N_MOLINOS);
+    // The two of T90 keep their three upkeep floors each (mecánica, obra, garaje del submarino), now in the layout.
+    expect(N.world.floors.filter((f) => /^molino-\d:piso-\d+$/.test(f.id))).toHaveLength(6);
+    // D139 (T106): every molino shows its rotor in the kingdom, on its west face (out of the membrane), and is in the Mapa.
+    expect(reino.mecanismos).toHaveLength(N_MOLINOS);
+    for (const m of reino.mecanismos) {
+      expect(m.hub.x).toBeLessThan(m.tronco.x - m.tronco.half);
+      expect(N.areas.find((a) => a.id === `molino:${m.id}`)?.label, m.id).toMatch(/^Molino-árbol/);
+    }
+    // Every floor of the kingdom is on a molino or the launch pad: no tree-building without a rotor.
+    for (const t of N.hollow.s1.towers) expect(MOLINOS_REINO.some((m) => m.id === t.id), t.id).toBe(true);
     expect(POTENCIA_MOLINO_KW).toBe(26000);
     // D117: the catch structure with its Peltons (Bieudron's head).
     const h = buildHidraulica(1.5);

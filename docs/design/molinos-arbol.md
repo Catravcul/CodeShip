@@ -1,4 +1,4 @@
-# Los molinos-árbol y la hidráulica del santuario 3 (T90, T92; D115, D117)
+# Los molinos-árbol y la hidráulica del santuario 3 (T90, T92, T106; D115, D117, D139)
 
 > Berón, 2026-12-12 (plan [plan-2026-12-12.md](../plan-2026-12-12.md)): «los molinos pasan a ser edificios-árbol
 > colosales… la hélice ocupa una cara y las otras caras quedan para los pisos… rotor de 310 m como mínimo… desde la isla
@@ -38,8 +38,59 @@ línea en `aerial-sanctuary.ts`). Pruebas: `domain/energia-altura.test.ts`, `dom
 | Isla (alturas 1:9, como la montaña y la capa de nubes) | La base sobre el mar, la columna que sube y se pierde en la capa de nubes (hasta 1 603 m), y la hélice entera bajo la base de las nubes | 10 km a 1:9 serían 1 111 m y la hélice (a su tamaño real, 310 m) acabaría dentro de las nubes; el buje va a **1 020 m** (9,2 km a 1:9, aún en la franja de 8–10 km de mayor potencia) para verla entera. Rejilla de madera cada 16 m (vista de lejos) |
 | Reino (1:1, a 40 km) | La parte alta con sus pisos, a la altura de las estructuras (340–407 m de la escena); debajo, la columna que baja y se funde con lo oscuro (5,2 km dibujados, sin andar) | Lo de debajo de 280 m no se construye (la base está 40 km más abajo); bajar nadando por el tronco hasta su fondo es salir del reino (la caída real) |
 
-Sitios (nuestro): molino 1 en (−150, 330), al oeste de la isla y junto a la nube del parque; molino 2 en (1450, −1450),
+Sitios en la isla (nuestro; en el reino, ver D139): molino 1 en (−150, 330), al oeste de la isla y junto a la nube del parque; molino 2 en (1450, −1450),
 al sur. A 2,4 km: más de 7 rotores, la separación habitual de los parques marinos.
+
+## D139 (T106, 2026-12-14): todos los pisos del reino, en molinos-árbol con su hélice
+
+> Berón, 2026-12-14 (plan [plan-2026-12-14.md](../plan-2026-12-14.md)): en el reino no vio molinos, solo edificios-árbol
+> normales. Regla: **todos los pisos del reino van en edificios-árbol que son molinos** (cada uno con su hélice visible
+> en su cara libre) **o en el lanzacohetes**, que también es un edificio-árbol con pisos. Ningún edificio-árbol «normal».
+
+![El reino desde un piso del molino-1: el molino-árbol de los Campos con su hélice en la cara oeste](../screenshots/t106-reino-molinos-helices.png)
+
+- **Siete molinos-árbol en el reino** (`pisos-nube.ts` `MOLINOS_REINO`, en un anillo de **1 000 m** alrededor de la
+  cumbre, `RING_MOLINOS_M`, cada 26° desde el sur hacia el oeste): Ciencias (0°, con su cima y los castillos),
+  Servicios (26°), Entrenamiento (52°, con el piso especial colgado de su cara sur), Campos (78°, con el Control de
+  energía en su nivel 3), molino-1 (104°) y molino-2 (156°) con los tres pisos del molino (mecánica, obra, garaje del
+  submarino), y Producción (130°). Cada uno es su edificio del santuario 1 tal cual (`TOWERS` con sus pisos, colocados
+  por `buildTowers` en molinete) con `freeSide` = la cara oeste: sus 26 pisos (los 18 del 1, la cima de Ciencias, el
+  especial y los 6 del molino) **no se pierde ninguno** (inventario §4b, §15). Sin esferas ni nubes bajo los pisos: el
+  piso es el del árbol (la burbuja de cada piso queda como obstáculo de vuelo; el rellano, en su piso). Sin ramas en el
+  reino (las puntas de frutales tocarían la hélice).
+- **La hélice en cada uno** (`ESCALA_MOLINO.hubReino` = 433 m de la escena, `voladizo` 64 m): la góndola sale de la cara
+  oeste sobre un brazo de acero (64 m: lo que separa la hélice de los pisos del lado 2, que sobresalen al oeste), con el
+  mismo tren, buje y tres palas de 153 m del Dongfang. La hélice queda **fuera de la membrana** de 1 atm de cada piso (la
+  magia solo envuelve los pisos; fuera está el aire real de 40 km). Entre dos molinos vecinos hay ~450 m (> 1,4 rotores:
+  las palas no se tocan, `molinos-arbol.test.ts`); el más lejano, a ~1 000 m + 155 m de pala del centro, dentro de la
+  ronda del dragón (1 400 m).
+- **El viento a 40 km (real, con fuentes)**: la estratosfera alta no tiene corriente en chorro; en el ecuador (la isla
+  es de Galápagos) manda la **oscilación cuasi-bienal (QBO)**, que alterna este y oeste cada ~28 meses con ~10–20 m/s a
+  20–35 km ([Baldwin et al. 2001, *Rev. Geophys.* 39:179](https://www.gfdl.noaa.gov/bibliography/related_files/baldwin0101.pdf)),
+  y encima la **oscilación semianual (SAO)**, con ~30 m/s a 40–50 km
+  ([Kawatani et al. 2020, *ACP* 20:9115](https://acp.copernicus.org/articles/20/9115/2020/)). En invierno, en latitudes
+  altas, el **vórtice polar** llega a ~60 m/s ([Waugh, Sobel y Polvani 2017, *BAMS* 98:37](https://doi.org/10.1175/BAMS-D-15-00212.1)).
+
+| Viento a 40 km (ρ = 0,0040 kg/m³, ISA) | Potencia del rotor de 310 m (½ρAv³Cp, Cp 0,45) | Etiqueta |
+|---|---|---|
+| QBO, 15 m/s | **0,23 MW** | real el viento; cuenta |
+| SAO, 30 m/s (el de diseño en el reino) | **1,83 MW** (`POTENCIA_REINO_KW`) | real el viento; cuenta |
+| Vórtice polar, 60 m/s | **14,7 MW** | real el viento (no pasa por el ecuador) |
+| Para los 26 MW nominales | 72,6 m/s de viento, o un rotor de ~1,17 km con 30 m/s | cuenta |
+
+- **Decisión (nuestro)**: la misma máquina de 310 m (la mayor real; una de 1,2 km no existe y las palas no se fabrican),
+  orientada a sotavento cuando el viento es del este (como el Hitachi HTW5.2, real), con la punta a 90 m/s (Mach ~0,28
+  en el aire frío de 40 km). Los 7 molinos dan ~13 MW con el viento de la SAO: más que la demanda del 3 (~975 kW). La
+  energía se cuenta como antes: **2 molinos de energía** (`N_MOLINOS_ENERGIA` = `molinosPara`, con su hélice a ~10 km en
+  la isla, N + 1) y las **2 Pelton** de la hidráulica; los 7 del reino (`N_MOLINOS`) son los edificios de los pisos, y
+  sus 7 troncos suman a la reserva de agua.
+- **Ficción**: los 40 km de columna bajo cada molino (no hay material), la membrana de los pisos, que el viento de la
+  SAO sople en el reino todo el año (en verdad cambia de sentido cada medio año).
+- **Sitio para T107** (lo que manda el santuario 6: fábrica, lanzadera, estación): `SITIO_LIBRE_T107` en `pisos-nube.ts`,
+  el anillo de 640 m de la corona de antes, de 380 a 480 m de la escena (vacío desde que los pisos pasaron a los
+  molinos), y los dos «Piso libre (recepción del 6)» de las columnas del lanzacohetes.
+- **En el Mapa**: cada molino tiene su área `molino:<id>` («Molino-árbol de …», con su hélice, su potencia y sus pisos,
+  «Ir» a su primer piso); el lanzacohetes, la suya (`lanzacohetes`, con el Control de misión en su columna 1).
 
 ## La energía (real, con su cuenta)
 
@@ -53,7 +104,7 @@ al sur. A 2,4 km: más de 7 rotores, la separación habitual de los parques mari
 | Viento nominal en el chorro | 15,5 m/s (al nivel del mar, 10,8) | cuenta |
 | Con la mediana global de 10 km (2 282 W/m²) | 26 MW | real (Archer y Caldeira) |
 | Con el 5 % más flojo (sobre Japón, 0,5 kW/m²) | 17 MW | real (Archer y Caldeira) |
-| El mismo rotor a 40 km con 30 m/s | 1,8 MW: por eso la hélice no está en el reino | cuenta |
+| El mismo rotor a 40 km con 30 m/s | 1,8 MW: por eso la hélice de la energía está a ~10 km (la del reino, D139, da poco) | cuenta |
 | **¿Más de 310 m?** | No: en el chorro llega a 26 MW con 15,5 m/s y el chorro sopla a ≥ 30; un rotor mayor no da más energía, solo la da con menos viento. Lo que limita es el generador | nuestro |
 | Demanda del 3 | ~975 kW de media: los 20 pisos del 1 en el reino, con la cuenta de Cold Sanctuary (~800 kW + 175 kW de fachadas y huerto); la membrana de 1 atm es magia | licencia (Cold Sanctuary, `docs/areas/energia.md`) |
 | **Cuántos** | `molinosPara`: los que cubren la demanda con la potencia mediana de uno (1) **+ 1 de reserva** (N + 1: mantenimiento y horas de calma) = **2** | nuestro |
@@ -80,8 +131,8 @@ sus paradas por aves). El campo solar y las baterías siguen en la nube del parq
   niebla (el Salto Ángel, 979 m). Con caída libre solo se aprovecha el salto del vaso: subir 1 m³ a 40 km cuesta 109 kWh
   y bajar por el vaso devuelve 4,6 (el 4 %); con una tubería cerrada de 40 km se recuperaría casi todo, pero ninguna
   aguanta 392 MPa.
-- **Reserva**: los troncos de los dos molinos (72 millones de m³) a 1 869 m guardan ~330 GWh: unas 338 000 h de la
-  demanda del 3, de sobra para cualquier calma.
+- **Reserva**: los troncos de los siete molinos-árbol (D139; antes dos: 72 millones de m³) suman ~252 millones de m³;
+  a 1 869 m guardan ~1 150 GWh: más de un millón de horas de la demanda del 3, de sobra para cualquier calma.
 - **Cómo se ve en la isla** (al suroeste, en el mar, en (900, −820)): la caída sale de la base de las nubes (1 200 m) y
   cae, con sus estrías y su espuma, en el **vaso de recogida** (Ø 68 m) en lo alto de su **torre**, que es otro tronco de
   edificio-árbol (el mismo código: agua, acrílico, armazón cada 8 m, base negra en el mar) de 209 m (1 883 m a 1:9). La
@@ -92,6 +143,7 @@ sus paradas por aves). El campo solar y las baterías siguen en la nube del parq
 
 ## Lo que falta (nuestro, pendiente)
 
-- Los molinos y la torre aún no están en el mapa ni en las áreas del 3 (no tienen letrero de área ni «Ir»).
+- Los molinos del reino y el lanzacohetes ya están en el Mapa (D139); la torre de la caída, aún no.
 - La pantalla del balance (Control de energía) no muestra todavía los MW de los molinos ni el agua guardada.
-- En el reino no se ve girar ninguna hélice (está 30 km más abajo, bajo el mar de nubes): es lo real.
+- En el reino ya se ven las 7 hélices (D139). Volar entre pisos atraviesa a veces un tronco de agua; el agua de los
+  troncos del reino no se nada todavía (bajar nadando es salir del reino).

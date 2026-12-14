@@ -1,4 +1,5 @@
 import type { Task } from "@modules/tasks/application/task-list";
+import { CASQUETE_DE_COLUMNA } from "../data/columnas-reino";
 import type { Hecho, Ligado, RetoLigado, TareaLigada } from "@modules/tasks/application/ligado";
 import type { AreaDef, MachineDef, S3Layout } from "../data/layout";
 import { areasDelMapa } from "../domain/mapa-nivel";
@@ -70,6 +71,13 @@ export const PROTAGONISTAS: Readonly<Record<2 | 3, readonly { readonly que: stri
 /** El reto de una máquina de servicio: el del campus, el de la planta del 2 o el de la recepción del 6. */
 export const retoDeServicio = (id: string) => CAMPUS_RETOS[id] ?? RETOS_S2[id] ?? RETOS_RECEPCION[id];
 
+/** The trunk of a cap's column (D144, T109) belongs to its cap: «lanzadera-columna:tronco» → «lanzadera:tronco». */
+const deSuCasquete = (area: string): string => {
+  const i = area.indexOf(":");
+  const cap = i > 0 ? CASQUETE_DE_COLUMNA[area.slice(0, i)] : undefined;
+  return cap ? `${cap}${area.slice(i)}` : area;
+};
+
 /** El 2 o el 3 entero para la prueba de ligado: lo que se construye, su Mapa, sus Tareas y los retos de sus máquinas. */
 export function ligadoS23(L: S3Layout, nivel: 2 | 3, enNave: EnNave): Ligado {
   const own = deNivel(nivel, enNave);
@@ -78,7 +86,7 @@ export function ligadoS23(L: S3Layout, nivel: 2 | 3, enNave: EnNave): Ligado {
   const maquinas = L.machines.filter((m) => own(m.x, m.z) && maquinaDelNivel(m, nivel));
   const hechos: Hecho[] = [
     ...L.world.floors.filter((f) => mid(f) && !quitado(f.area)).map((f) => ({ que: `suelo ${f.id}`, area: f.area })),
-    ...L.world.waters.filter((w) => mid(w) && !quitado(w.area)).map((w) => ({ que: `agua ${w.area}`, area: w.area })),
+    ...L.world.waters.filter((w) => mid(w) && !quitado(w.area)).map((w) => ({ que: `agua ${w.area}`, area: deSuCasquete(w.area) })),
     ...maquinas.map((m) => ({ que: `máquina ${m.id}`, area: m.area })),
     // Where one flies to and lands (a cloud's landing is its structure's: its decks, below).
     ...L.hollow.entradas.filter((e) => own(e.x, e.z) && e.kind !== "nube" && !quitado(e.area)).map((e) => ({ que: `entrada de vuelo ${e.id}`, area: e.area })),

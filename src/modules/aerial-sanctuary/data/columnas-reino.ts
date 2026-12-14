@@ -41,6 +41,9 @@ const CASQUETES: readonly { readonly id: NubeEstructuraId; readonly tree: string
   { id: "parque", tree: "parque-columna", building: "Parque energético", half: SITE.energyCapHalf.value },
 ];
 
+/** Each cap's column (its tree's id) and its cap (D144): the trunk is part of its cap's structure (the Mapa's, T113). */
+export const CASQUETE_DE_COLUMNA: Readonly<Record<string, NubeEstructuraId>> = Object.fromEntries(CASQUETES.map((c) => [c.tree, c.id]));
+
 /** The caps' columns (D144): one under the middle of each cap, its trunk up to just under the deck. */
 export function columnasCasquetes(k: number): ColumnaReino[] {
   return CASQUETES.map((c) => {

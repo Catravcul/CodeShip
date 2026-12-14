@@ -317,22 +317,23 @@ export const NUTRIR: Hechizo = {
  * profundidades de modo que debería poder ir directamente, también tienen el hechizo de hacer luz»). FICCIÓN, contra la
  * física REAL del fondo (domain/abismo.ts `peligrosDelAgua`): sin aire, ~744 bar a 7 434 m, −0,05 °C y oscuridad total.
  * D53 (el mínimo): respirar, la presión y el frío son un solo hechizo, «Abismo» (los tres hacen falta a la vez para
- * salir al fondo; nuestro); la luz, otro, «Luz», que sirve en cualquier sitio oscuro. Los dos, de estado (duran hasta
- * cancelarlos). Sin especie que los enseñe: los saben los hechiceros (los maestros del 2 se los enseñan al salir nadando
+ * salir al fondo; nuestro); la luz, otro, «Luz», que sirve en cualquier sitio oscuro. T117 (D155: «son hechizos
+ * pasivos… una vez aprendidos se mantienen indefinidamente»): Abismo es **pasivo** (aprendido, activo para siempre, sin
+ * energía); la Luz, **activa**, de estado (se enciende y se apaga). Sin especie que los enseñe: los saben los hechiceros (los maestros del 2 se los enseñan al salir nadando
  * por la compuerta de arriba); con el grimorio magnate se tienen.
  */
 export const ABISMO: Hechizo = {
   id: "abismo",
   nombre: "Abismo",
-  efecto: "respiras el agua y aguantas la presión y el frío del fondo del mar (en la fosa, ~744 bar y −0,05 °C) hasta que lo canceles: para salir nadando por la compuerta de arriba del santuario 2",
-  coste: 0.2,
-  enfriamientoS: 10,
+  efecto: "pasivo: desde que lo aprendes, respiras el agua y aguantas la presión y el frío del fondo del mar (en la fosa, ~744 bar y −0,05 °C), siempre: para salir nadando por la compuerta de arriba del santuario 2",
+  coste: 0,
+  enfriamientoS: 0,
   duracionS: 1.5,
   santuario: 2,
   realidad: "ficcion",
   inspiracion: `${CS}; lo que hacen de verdad los del fondo, llevado al extremo: las branquias sacan el oxígeno del agua; el pez caracol hadal protege sus proteínas de la presión con TMAO (Yancey et al. 2014); los peces antárticos no se congelan gracias a sus glucoproteínas anticongelantes (DeVries 1971); D137 de Berón (2026-12-14)`,
   mundo: { tipo: "abismo" },
-  estado: true,
+  pasivo: true,
   duelo: "escudo",
 };
 export const LUZ: Hechizo = {

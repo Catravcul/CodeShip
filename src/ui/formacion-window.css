@@ -22,6 +22,7 @@ body.in-formacion .root-menu, body.in-formacion .switch-pad, body.in-formacion .
 .fo-fam { position: absolute; top: 4px; height: 18px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; text-align: center; border-bottom: 2px solid currentColor; }
 /* Each family its colour, like the blocks of the periodic table. */
 .fam-estado { color: #ffb36b; }
+.fam-pasivos { color: #c9a0ff; }
 .fam-mundo { color: #7fdcff; }
 .fam-cuerpo { color: #8ff0b0; }
 .fam-elementos { color: #ff8f8f; }

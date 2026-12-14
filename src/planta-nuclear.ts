@@ -62,6 +62,9 @@ function boveda(s: SalaPN): { R: number; ejeY: number; a: number; largo: number;
   return { R, ejeY: s.alto + b - R, a: Math.asin(c / 2 / R), largo: ejeX ? s.x1 - s.x0 : s.z1 - s.z0, ejeX };
 }
 /** The roof's height over (x, z) of a cavern. */
+/** D4: the lowest a sign of a machine hangs (m): 1,8 m over her eyes. */
+const ROTULO_MIN_Y = 3.4;
+
 function techo(s: SalaPN, x: number, z: number): number {
   if (!s.boveda) return s.alto;
   const v = boveda(s);
@@ -470,7 +473,8 @@ class PlantaNuclear implements EscenaCompuerta {
       if (e.id === "portal-2" || e.id === "puente-triga") continue;
       const sign = textSign(e.nombre);
       sign.scale.multiplyScalar(1.0);
-      sign.position.set(e.x, Math.min(e.h, 4) + 0.9, e.z);
+      // D4 (pendientes.md): over her head (her eyes at ~1,6 m), never in front of them in first person.
+      sign.position.set(e.x, Math.max(Math.min(e.h, 4) + 0.9, ROTULO_MIN_Y), e.z);
       g.add(sign);
     }
     return g;

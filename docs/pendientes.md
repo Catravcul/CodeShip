@@ -66,7 +66,8 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 - [ ] **D1** · El vuelo libre con joystick atraviesa al kraken.
 - [ ] **D2** · La luz azul de la nave tiñe al kraken de verde.
 - [ ] **D3** · Nadando, la figura va casi vertical (pose de `personFigure`).
-- [ ] **D4** · Rótulos de las salas de la planta demasiado cerca de los ojos en 1.ª persona.
+- [x] **D4** · Rótulos de las salas de la planta demasiado cerca de los ojos en 1.ª persona. Hecho: los de las máquinas,
+  a 3,4 m como poco (por encima de la cabeza).
 - [ ] **D5** · Ver en vivo: cartel de la planta de lejos, criadero del cangrejo en el Mapa, kraken sólido, vuelos a escala.
 - [ ] **D6** · Recorrido PX Mapa → planta → compuerta en `tools/experiencia`.
 - [ ] **D7** · Irosene y Lizmibet: ¿planta o Cuartel? (Berón).

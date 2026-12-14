@@ -56,6 +56,33 @@ export function azar(clave: string): number {
   return (h >>> 0) / 4294967296;
 }
 
+/** Cuánto pesa lo lleno de un área frente a haberla hecho ya hoy (T120, nuestro: más, para que ninguna se llene de más). */
+export const LLENO = 3;
+
+/**
+ * Las partes iguales de `n` entre áreas de aforo `aforos` (T120): a todas lo mismo, y lo que no cabe en una pequeña se
+ * reparte entre las demás (llenar como agua).
+ */
+export function partesIguales(aforos: readonly number[], n: number): number[] {
+  const out = aforos.map(() => 0);
+  let quedan = n;
+  let abiertas = aforos.map((_, i) => i);
+  while (quedan > 1e-9 && abiertas.length) {
+    const cada = quedan / abiertas.length;
+    const llenas = abiertas.filter((i) => aforos[i]! - out[i]! <= cada);
+    if (!llenas.length) {
+      for (const i of abiertas) out[i] = out[i]! + cada;
+      break;
+    }
+    for (const i of llenas) {
+      quedan -= aforos[i]! - out[i]!;
+      out[i] = aforos[i]!;
+    }
+    abiertas = abiertas.filter((i) => !llenas.includes(i));
+  }
+  return out;
+}
+
 function calcular(m: ModeloJornada, dia: number): Map<number, Map<string, Plaza>> {
   const out = new Map<number, Map<string, Plaza>>();
   const byId = new Map(m.areas.map((a) => [a.id, a]));
@@ -78,9 +105,10 @@ function calcular(m: ModeloJornada, dia: number): Map<number, Map<string, Plaza>
     const orden = sueltos.map((p) => ({ p, k: azar(`${m.semilla}|${dia}|${b}|${p.id}`) })).sort((x, y) => x.k - y.k);
     const puede = (p: MiembroJornada, a: AreaJornada) => !p.puede || p.puede.includes(a.id);
     const asignado = new Map<string, string>();
-    // Su parte justa de los de este bloque, por su aforo (para llenarlas repartidas).
-    const total = libres.reduce((x, a) => x + a.aforo, 0);
-    const cuota = (a: AreaJornada) => Math.max(1, (a.aforo * orden.length) / Math.max(1, total));
+    // Su parte justa de los de este bloque: a partes iguales, sin pasar de su aforo (T120: antes, por su aforo, y la
+    // calistenia y el gimnasio se llenaban más que el yoga).
+    const parte = partesIguales(libres.map((a) => a.aforo), orden.length);
+    const cuota = (a: AreaJornada) => Math.max(1, parte[libres.indexOf(a)]!);
     for (const { p } of orden) {
       const v = veces.get(p.id)!;
       let mejor: AreaJornada | undefined;
@@ -88,7 +116,7 @@ function calcular(m: ModeloJornada, dia: number): Map<number, Map<string, Plaza>
       for (const a of libres) {
         const n = carga.get(a.id)!.length;
         if (!puede(p, a) || n >= a.aforo) continue;
-        const s = (v.get(a.id) ?? 0) + (n + 1) / cuota(a) + azar(`${m.semilla}|${dia}|${b}|${p.id}|${a.id}`) * 1e-3;
+        const s = (v.get(a.id) ?? 0) + LLENO * ((n + 1) / cuota(a)) + azar(`${m.semilla}|${dia}|${b}|${p.id}|${a.id}`) * 1e-3;
         if (s < ms) (ms = s), (mejor = a);
       }
       if (!mejor) continue;
@@ -146,4 +174,40 @@ export function companerosDe(m: ModeloJornada, id: string, b: number, dia: numbe
   const yo = r?.get(id);
   if (!r || !yo) return [];
   return [...r].filter(([q, p]) => q !== id && p.area === yo.area).map(([q]) => q).sort();
+}
+
+/**
+ * EL DESALOJO (T121, D158; la regla de distancia de Cold Sanctuary, `LaunchHeightRule`: al lanzar, nadie a menos de su
+ * distancia): mientras dura, las áreas que cierra quedan sin nadie y quien iba a ellas (por el reparto o por lo fijo:
+ * un puesto, un turno) va al `refugio`, un área sin límite fuera de la distancia; quien iba a un área que sigue abierta,
+ * sigue allí. Es el mismo modelo con eso cambiado: al acabar el desalojo, el modelo de siempre (vuelven a su sitio).
+ * Un miembro nuevo del modelo entra en el desalojo sin más. Puro.
+ */
+export interface Desalojo {
+  /** El área segura (la de todos los desalojados). */
+  readonly refugio: string;
+  /** Si un área está dentro de la distancia (se cierra). Lo fijo que no es un área del modelo también se mira aquí. */
+  readonly cierra: (area: string) => boolean;
+}
+
+export function conDesalojo(m: ModeloJornada, d: Desalojo): ModeloJornada {
+  const areas = m.areas.filter((a) => !d.cierra(a.id));
+  const abiertas = (p: MiembroJornada) => areas.some((a) => !a.soloFijo && (!p.puede || p.puede.includes(a.id)));
+  return {
+    semilla: m.semilla,
+    bloques: m.bloques,
+    // El refugio solo se llena con los desalojados (no le roba a nadie de un área abierta).
+    areas: [...areas, { id: d.refugio, aforo: Math.max(1, m.miembros.length), soloFijo: true }],
+    miembros: m.miembros.map((p) => {
+      const queda = abiertas(p);
+      return {
+        ...p,
+        fijo: (b: number, dia: number) => {
+          const f = p.fijo?.(b, dia);
+          if (f !== undefined) return d.cierra(f) ? d.refugio : f;
+          return queda ? undefined : d.refugio;
+        },
+      };
+    }),
+  };
 }

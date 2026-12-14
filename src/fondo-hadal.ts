@@ -17,6 +17,7 @@ import { LuzHechizo } from "./adapters/three/luz-hechizo";
 import { LUZ } from "@modules/magia/data/hechizos";
 import { peligrosDelAgua } from "@modules/magia/domain/abismo";
 import { RootMenu } from "./ui/root-menu";
+import { LETRAS_NADO_FONDO, NadoFondo, TECHO_FONDO_M } from "@modules/aerial-sanctuary/application/nado-fondo";
 
 /**
  * EL FONDO DE LA FOSA DE LAS SANDWICH DEL SUR (D123, D124, T96; data/fondo-hadal.ts; docs/design/santuario2.md «El fondo
@@ -38,7 +39,8 @@ const VOLVER_M = 22;
 /** T105: nadando, la cámara más cerca (detrás y encima) y su velocidad (nuestro: un buen nadador, ~1,5 m/s, ×2 por el hechizo). */
 const ATRAS_NADO = 5;
 const ARRIBA_NADO = 1.6;
-const NADO_MS = 3;
+/** T108: yendo a un sitio del Mapa, a nado, su paso (nuestro: como los vuelos de la nave, deprisa). */
+const IR_NADO_MS = 9;
 const PLANCTON = 420;
 const NIEVE = 900;
 const CUBO = 36;
@@ -68,11 +70,47 @@ export function alturaFosa(x: number, z: number): number {
   return pared + fin + ruido * (0.3 + pared / 40);
 }
 
+/** T117 (D158): un disco suave (el centro opaco, el borde transparente): cada punto se ve redondo, no un cuadrado. */
+let disco: THREE.CanvasTexture | undefined;
+function texturaDisco(): THREE.CanvasTexture {
+  if (disco) return disco;
+  const c = document.createElement("canvas");
+  c.width = c.height = 32;
+  const x = c.getContext("2d")!;
+  const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.45, "rgba(255,255,255,0.85)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 32, 32);
+  disco = new THREE.CanvasTexture(c);
+  return disco;
+}
+/**
+ * T117 (D158): las motas (el plancton, la nieve marina) como puntos redondos con atenuación por distancia
+ * (`sizeAttenuation`: `size` en metros) y, cerca de la cámara, nunca más de `maxPx` píxeles.
+ */
+export function puntosRedondos(o: THREE.PointsMaterialParameters, maxPx: number): THREE.PointsMaterial {
+  const m = new THREE.PointsMaterial({ ...o, map: texturaDisco(), transparent: true, depthWrite: false, sizeAttenuation: true, alphaTest: 0.02 });
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.maxPx = { value: maxPx };
+    sh.vertexShader = sh.vertexShader.replace("uniform float size;", "uniform float size;\nuniform float maxPx;").replace("#include <fog_vertex>", "#include <fog_vertex>\n\tgl_PointSize = min(gl_PointSize, maxPx);");
+  };
+  return m;
+}
+
 class FondoHadal implements EscenaCompuerta {
   readonly scene = new THREE.Scene();
   private readonly sub: ReturnType<typeof limitingFactor>;
   /** T105: a nado, ella (la figura de la nave) y la luz de su hechizo. */
   private readonly yo = personFigure("Doménica");
+  /**
+   * T117 (D154): su sitio en el agua. La figura escribe su pelvis en `yo.root` cada fotograma (adapters/three/interior/
+   * figure.ts), así que se mueve este grupo, no la figura: antes no se movía ni subía.
+   */
+  private readonly nadadora = new THREE.Group();
+  /** T117: a nado, la física de nado de la nave (application/nado-fondo.ts). */
+  private nado?: NadoFondo;
   private readonly luz: LuzHechizo;
   private readonly hechizosEl = document.createElement("div");
   private fase = 0;
@@ -123,10 +161,13 @@ class FondoHadal implements EscenaCompuerta {
     if (host.aNado) {
       // T105: el submarino, amarrado junto a la compuerta (posado en el sedimento); ella sale nadando de la esclusa.
       this.sub.group.position.set(FOSA.compuerta.x + FOSA.compuerta.r + 6, alturaFosa(FOSA.compuerta.x + FOSA.compuerta.r + 6, FOSA.compuerta.z) + 1.2, FOSA.compuerta.z);
-      this.yo.root.position.set(FOSA.compuerta.x, 4, FOSA.compuerta.z + 6);
-      this.prev.copy(this.yo.root.position);
+      this.nadadora.name = "nadadora";
+      this.nadadora.add(this.yo.root);
+      this.nado = new NadoFondo(alturaFosa, FOSA.compuerta.x, alturaFosa(FOSA.compuerta.x, FOSA.compuerta.z) + 4, FOSA.compuerta.z + 6, this.yaw, host.marchas);
+      this.nadadora.position.set(this.nado.body.x, this.nado.body.y, this.nado.body.z);
+      this.prev.copy(this.nadadora.position);
       this.pitch = -0.25;
-      s.add(this.yo.root);
+      s.add(this.nadadora);
     }
     let n = 0;
     const plan = faunaHadalPlan();
@@ -144,7 +185,10 @@ class FondoHadal implements EscenaCompuerta {
     const gp = new THREE.BufferGeometry();
     gp.setAttribute("position", new THREE.BufferAttribute(pp, 3));
     gp.setAttribute("color", new THREE.BufferAttribute(this.brillo, 3));
-    this.plancton = new THREE.Points(gp, new THREE.PointsMaterial({ size: 0.35, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    // T117 (D158: «se ven como cuadrados grandes cuando la cámara está cerca»): puntos redondos, pequeños y que menguan
+    // con la distancia, con un tope de píxeles cerca de la cámara (`puntosRedondos`).
+    const dpr = host.renderer.getPixelRatio();
+    this.plancton = new THREE.Points(gp, puntosRedondos({ size: 0.03, vertexColors: true, blending: THREE.AdditiveBlending, fog: false }, 5 * dpr));
     this.plancton.frustumCulled = false;
     this.plancton.name = "plancton-luminoso";
     s.add(this.plancton);
@@ -153,23 +197,22 @@ class FondoHadal implements EscenaCompuerta {
     for (let i = 0; i < NIEVE; i++) np.set([(((i * 0.618034) % 1) - 0.5) * 80, ((i * 0.7548777) % 1) * 40, (((i * 0.5698403) % 1) - 0.5) * 80], i * 3);
     const gn = new THREE.BufferGeometry();
     gn.setAttribute("position", new THREE.BufferAttribute(np, 3));
-    this.nieve = new THREE.Points(gn, new THREE.PointsMaterial({ color: 0xb8c4cc, size: 0.12, transparent: true, opacity: 0.8, depthWrite: false }));
+    this.nieve = new THREE.Points(gn, puntosRedondos({ color: 0xb8c4cc, size: 0.02, opacity: 0.8 }, 3 * dpr));
     this.nieve.frustumCulled = false;
     s.add(this.nieve);
     this.montarUi();
-    // T119 (D157): the pad from the host (Vista, Ajustes, zoom and gears, the ship's). «−» opens the guide with its
-    // places until this scene has its own Mapa (T117).
+    // T119 (D157) + T117 (D154): one pad from the host for every scene behind a gate: the ship's (the spells, Misiones
+    // on «+», the Mapa on «−» with this floor's places), Ajustes, the Vista, the zoom, the gears L/R (the ship's: in the
+    // submarine too) and what is from here: A goes up and X down. The guide, in the HUD.
     host.mando(this, {
       medio: "agua",
-      plus: { label: "Guía", open: () => this.verGuia() },
-      areas: () => this.verGuia(),
       moves: [
-        { letter: "A", label: "Subir", hold: true, key: "Space", run: (on) => (this.sube = on ? 1 : this.sube === 1 ? 0 : this.sube) },
-        { letter: "X", label: "Bajar", hold: true, key: "KeyC", run: (on) => (this.sube = on ? -1 : this.sube === -1 ? 0 : this.sube) },
+        { letter: LETRAS_NADO_FONDO[0], label: "Subir", hold: true, key: "Space", run: (on: boolean) => void (this.sube = on ? 1 : this.sube === 1 ? 0 : this.sube) },
+        { letter: LETRAS_NADO_FONDO[1], label: "Bajar", hold: true, key: "KeyC", run: (on: boolean) => void (this.sube = on ? -1 : this.sube === -1 ? 0 : this.sube) },
       ],
     });
     host.walker.camera = host.camera;
-    this.say(host.aNado ? `${c.cruzar}, a nado: «Abismo» te deja respirar el agua y aguantar la presión y el frío; tu «Luz» alumbra alrededor. A sube, X baja.` : `${c.cruzar}: oscuridad total. Te ven tus focos. A sube, X baja.`, 7);
+    this.say(host.aNado ? `${c.cruzar}, a nado: «Abismo» (pasivo) te deja respirar el agua y aguantar la presión y el frío; tu «Luz» alumbra alrededor. Nadas como en la nave: A sube, X baja, L y R las marchas; el Mapa, en «−».` : `${c.cruzar}: oscuridad total. Te ven tus focos. A sube, X baja; el Mapa, en «−».`, 7);
     // T108 (D138): from the ship's Mapa, on to the place she chose.
     this.hacia = sitiosFondo().find((q) => q.id === host.destino && q.id !== "compuerta");
     if (this.hacia) this.say(`Hacia: ${this.hacia.nombre}. Toca el joystick para nadar por tu cuenta.`, 5);
@@ -227,7 +270,8 @@ class FondoHadal implements EscenaCompuerta {
     const lamp = new THREE.MeshBasicMaterial({ color: 0xffd890 });
     for (let i = 0; i < 12; i++) {
       const a = (i / 12) * Math.PI * 2;
-      const l = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.6), lamp);
+      // T117: cúpulas pequeñas, no cubos (de cerca, a la altura del aro, se veían como cubos grandes sobre la compuerta).
+      const l = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), lamp);
       l.position.set(Math.cos(a) * (R + 2.2), 1.1, Math.sin(a) * (R + 2.2));
       g.add(l);
     }
@@ -358,7 +402,14 @@ class FondoHadal implements EscenaCompuerta {
     // T105: a nado, en la esquina, sus hechizos y lo que contrarrestan (bajo el HUD).
     this.hechizosEl.className = "fondo-hadal-hechizos";
     this.hechizosEl.style.cssText = "position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 66px);display:flex;flex-direction:column;gap:4px;font-size:12px";
-    u.append(this.hud, this.hechizosEl, this.toast, this.guia);
+    // T117: la guía del sitio, en un botón del HUD («+» es Misiones, como en la nave).
+    const guiaBtn = document.createElement("button");
+    guiaBtn.textContent = "Guía";
+    guiaBtn.className = "fondo-hadal-guia-btn";
+    guiaBtn.setAttribute("aria-label", "Guía del fondo de la fosa");
+    guiaBtn.style.cssText = "position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 8px);pointer-events:auto;background:rgba(0,20,30,.7);color:#cfe6f0;border:1px solid #2a4654;border-radius:10px;padding:5px 10px;font:13px system-ui,sans-serif";
+    guiaBtn.addEventListener("click", () => this.verGuia());
+    u.append(this.hud, this.hechizosEl, this.toast, this.guia, guiaBtn);
     this.host.root.appendChild(u);
   }
 
@@ -395,11 +446,13 @@ class FondoHadal implements EscenaCompuerta {
     this.pitch = Math.max(-1.1, Math.min(0.9, this.pitch + look.pitch));
     const mv = w.move();
     const nado = !!this.host.aNado;
-    const sub = nado ? this.yo.root : this.sub.group;
-    let v = (nado ? NADO_MS : LIMITING_FACTOR.juego) * this.host.ritmo("agua");
+    const sub = nado ? this.nadadora : this.sub.group;
+    // T119: the submarine at the ship's gears too (a nado, `NadoFondo` takes them itself).
+    let v = nado ? IR_NADO_MS : LIMITING_FACTOR.juego * this.host.ritmo("agua");
     // T108: going to a place of the Mapa: she heads to it by herself (×3 while «Ir» lasts: nuestro, like the ship's
     // flights), until she is at its edge or touches the stick.
     let adelante = mv.forward;
+    let yendo = false;
     const h = this.hacia;
     if (h && (mv.forward || mv.right || this.sube)) this.hacia = undefined;
     else if (h) {
@@ -412,19 +465,30 @@ class FondoHadal implements EscenaCompuerta {
       } else {
         this.yaw = Math.atan2(-dx, -dz);
         adelante = 1;
-        v *= 3;
+        yendo = true;
+        if (!nado) v *= 3;
       }
     }
     const fx = -Math.sin(this.yaw);
     const fz = -Math.cos(this.yaw);
-    // Adelante (fx, fz) y a su derecha (−fz, fx).
-    sub.position.x += (fx * adelante - fz * mv.right) * v * dt;
-    sub.position.z += (fz * adelante + fx * mv.right) * v * dt;
-    sub.position.y += this.sube * v * 0.6 * dt;
-    const lim = { x: FOSA.fondoHalfX + 200, z: FOSA.fondoHalfZ + 200 };
-    sub.position.x = Math.max(-lim.x, Math.min(lim.x, sub.position.x));
-    sub.position.z = Math.max(-lim.z, Math.min(lim.z, sub.position.z));
-    sub.position.y = Math.max(alturaFosa(sub.position.x, sub.position.z) + 0.2, Math.min(220, sub.position.y));
+    if (this.nado && !yendo) {
+      // T117 (D154): a nado, la física de nado de la nave (mirar arriba o abajo la sube o la baja), A/X en vertical.
+      const b = this.nado.paso(dt, { forward: mv.forward, right: mv.right, yaw: this.yaw, pitch: this.pitch, sube: this.sube });
+      sub.position.set(b.x, b.y, b.z);
+    } else if (this.nado) {
+      const p = this.nado.body;
+      const b = this.nado.poner(p.x + fx * v * dt, Math.max(p.y, alturaFosa(p.x, p.z) + 3), p.z + fz * v * dt);
+      sub.position.set(b.x, b.y, b.z);
+    } else {
+      // Adelante (fx, fz) y a su derecha (−fz, fx).
+      sub.position.x += (fx * adelante - fz * mv.right) * v * dt;
+      sub.position.z += (fz * adelante + fx * mv.right) * v * dt;
+      sub.position.y += this.sube * v * 0.6 * dt;
+      const lim = { x: FOSA.fondoHalfX + 200, z: FOSA.fondoHalfZ + 200 };
+      sub.position.x = Math.max(-lim.x, Math.min(lim.x, sub.position.x));
+      sub.position.z = Math.max(-lim.z, Math.min(lim.z, sub.position.z));
+      sub.position.y = Math.max(alturaFosa(sub.position.x, sub.position.z) + 0.2, Math.min(TECHO_FONDO_M, sub.position.y));
+    }
     // La figura mira a +z con rumbo 0; el submarino, a −z.
     sub.rotation.y = nado ? this.yaw + Math.PI : this.yaw;
     const vel = sub.position.distanceTo(this.prev) / Math.max(dt, 1e-6);
@@ -433,21 +497,26 @@ class FondoHadal implements EscenaCompuerta {
       this.fase += dt * (vel > 0.3 ? 3 : 1);
       this.yo.swim(this.fase, vel > 0.3);
       this.yo.update(dt, 6);
+      this.yo.root.visible = !this.primera;
     }
     const activos = this.host.hechizosActivos?.() ?? [];
     this.luz.update(nado && activos.some((h) => h.id === LUZ.id), sub.position, 1.6, this.yaw + Math.PI, this.t);
     this.pintarHechizos(activos);
-    // La cámara, detrás y encima.
+    // La cámara, detrás y encima (T117: o en sus ojos, con la Vista en primera persona).
     const cam = this.host.camera;
     const cp = Math.cos(this.pitch);
-    const atras = nado ? ATRAS_NADO : ATRAS;
-    const lado = nado ? 0.8 : LADO_CAM;
-    cam.position.set(sub.position.x - fx * atras * cp - fz * lado, sub.position.y + (nado ? ARRIBA_NADO : ARRIBA) - Math.sin(this.pitch) * atras, sub.position.z - fz * atras * cp + fx * lado);
-    // T119 (D157): in first person (the ship's view, the default), from her eyes or the submarine's dome.
-    if (!this.host.terceraPersona()) cam.position.set(sub.position.x + fx * (nado ? 0.3 : 1.2), sub.position.y + (nado ? 0.35 : 0.6), sub.position.z + fz * (nado ? 0.3 : 1.2));
-    if (nado) this.yo.root.visible = this.host.terceraPersona();
+    // T119 (D157): the ship's view (first person by default), from her eyes or the submarine's dome.
+    if (this.primera) {
+      const ojo = nado ? { atras: -0.4, arriba: 0.3 } : { atras: -2.4, arriba: 1.6 };
+      cam.position.set(sub.position.x - fx * ojo.atras, sub.position.y + ojo.arriba, sub.position.z - fz * ojo.atras);
+    } else {
+      const atras = nado ? ATRAS_NADO : ATRAS;
+      const lado = nado ? 0.8 : LADO_CAM;
+      cam.position.set(sub.position.x - fx * atras * cp - fz * lado, sub.position.y + (nado ? ARRIBA_NADO : ARRIBA) - Math.sin(this.pitch) * atras, sub.position.z - fz * atras * cp + fx * lado);
+    }
     cam.position.y = Math.max(cam.position.y, alturaFosa(cam.position.x, cam.position.z) + 0.5);
-    cam.lookAt(sub.position.x + fx * 24 * cp, sub.position.y + Math.sin(this.pitch) * 24, sub.position.z + fz * 24 * cp);
+    const o = this.primera ? cam.position : sub.position;
+    cam.lookAt(o.x + fx * 24 * cp, o.y + Math.sin(this.pitch) * 24, o.z + fz * 24 * cp);
     // El plancton se enciende cerca del submarino cuando se mueve, y se apaga en un segundo.
     const pa = this.plancton.geometry.getAttribute("position") as THREE.BufferAttribute;
     const ca = this.plancton.geometry.getAttribute("color") as THREE.BufferAttribute;
@@ -538,6 +607,7 @@ class FondoHadal implements EscenaCompuerta {
 
   dispose(): void {
     RootMenu.interact(undefined);
+    this.host.walker.moveTag(undefined);
     this.luz.dispose();
     this.ui.remove();
     this.scene.traverse((o) => {
@@ -548,9 +618,27 @@ class FondoHadal implements EscenaCompuerta {
     });
   }
 
+  /** T117 (D154): el Mapa, dentro del fondo: hacia uno de sus sitios (la compuerta incluida), como al llegar. */
+  ir(sitio: string): boolean {
+    const q = sitiosFondo().find((x) => x.id === sitio);
+    if (!q) return false;
+    this.hacia = q;
+    this.say(`Hacia: ${q.nombre}. Toca el joystick para nadar por tu cuenta.`, 4);
+    return true;
+  }
+
+  /** T119 (D157): the ship's Vista (first person by default; Vista on the pad changes it, here and on board). */
+  private get primera(): boolean {
+    return !this.host.terceraPersona();
+  }
+
   /** Para las pruebas en vivo: pone el submarino (T105: o a ella, a nado) en (x, y, z) mirando `yaw`. */
   poner(x: number, y: number, z: number, yaw = this.yaw, pitch = this.pitch): void {
-    (this.host.aNado ? this.yo.root : this.sub.group).position.set(x, y, z);
+    if (this.nado) {
+      const b = this.nado.poner(x, y, z);
+      [x, y, z] = [b.x, b.y, b.z];
+    }
+    (this.host.aNado ? this.nadadora : this.sub.group).position.set(x, y, z);
     this.prev.set(x, y, z);
     this.yaw = yaw;
     this.pitch = pitch;

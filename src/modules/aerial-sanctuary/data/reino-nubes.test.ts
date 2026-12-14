@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { buildLayout } from "./layout";
-import { CAPA_ISLA, LLEGADA, REINO, RETIRADO_S3, alturaReino, areaRetirada, bordeReino, enLaPuerta, mundoDeZona, recintoDeZona, yReino, zonaDeArea } from "./reino-nubes";
+import { CAPA_ISLA, LLEGADA, REINO, RETIRADO_S3, ajustarFondo, alturaReino, areaRetirada, mundoDeZona, recintoDeZona, yReino, zonaDeArea, zonaDePunto } from "./reino-nubes";
+import { UMBRAL_ZONAS, corteColumnas, cumbre, fondoReino, puertaZona, sueloMasBajo, umbralBajada, umbralSubida } from "../domain/umbral-zonas";
+import { buildMolinos } from "./molinos-arbol";
+import { buildHidraulica } from "./hidraulica-s3";
+import { columnasIsla } from "./columnas-reino";
+import { CENTRO_NUBES } from "./pisos-nube";
+import type { WalkWorld } from "../domain/walk";
 import { caminoDeVuelo } from "../domain/vuelo-esferas";
 import { floorAt } from "../domain/walk";
 
@@ -39,18 +45,42 @@ describe("el 3 en dos escenas (D110–D112, T88)", () => {
     const q = L.graph.points.find((x) => x.id === LLEGADA.isla)!;
     expect(floorAt(isla, q.x, q.y + 0.5, q.z) ?? suelo(q.x, q.z)).toBeDefined();
   });
-  it("el borde del reino queda bajo su piso más bajo; la altura del reino es real (~40 km)", () => {
-    expect(bordeReino(reino)).toBeLessThanOrEqual(300);
+  it("la altura del reino es real (~40 km)", () => {
     expect(alturaReino(REINO.yBase)).toBe(40000);
     expect(yReino(alturaReino(123))).toBeCloseTo(123, 9);
     expect(REINO.marNubesM.value).toBe(12000);
-  });
-  it("la puerta: cayendo, al llegar a la cima del mar de nubes; en la isla, al subir a la base de la capa", () => {
-    expect(enLaPuerta("reino", { alturaM: 14000, y: 0 })).toBe(false);
-    expect(enLaPuerta("reino", { alturaM: 12700, y: 0 })).toBe(true);
-    expect(enLaPuerta("isla", { y: CAPA_ISLA.base - 1 })).toBe(false);
-    expect(enLaPuerta("isla", { y: CAPA_ISLA.base })).toBe(true);
     expect(CAPA_ISLA.cima * CAPA_ISLA.escala).toBeCloseTo(12000, -2);
+  });
+  it("D156 (T118): bajo todo piso del reino se ofrece bajar a la isla; las columnas no cuentan; el vacío, más abajo", () => {
+    const u = umbralBajada(reino);
+    // The columns go down to the cut, under every floor: not floors.
+    expect(corteColumnas(reino)).toBeLessThan(sueloMasBajo(reino));
+    for (const f of reino.floors) if (f.area !== "reino:vacio" && !f.area.endsWith(":tronco") && f.y > corteColumnas(reino) + 0.5) expect(f.y, f.id).toBeGreaterThan(u);
+    // The lowest of the caps, decks and solids over the cut (T121: the branches and struts under them) sets it.
+    expect(sueloMasBajo(reino)).toBe(Math.min(...reino.floors.filter((f) => /casquete|cubierta|piso|cima|plataforma|rama-/.test(f.area)).map((f) => f.y), ...reino.solids.filter((q) => q.y0 > corteColumnas(reino) + 0.5).map((q) => q.y0)));
+    expect(puertaZona("reino", u - 1, u)).toBe("isla");
+    expect(puertaZona("reino", u + 1, u)).toBeUndefined();
+    expect(reino.floors.find((f) => f.area === "reino:vacio")!.y).toBe(fondoReino(u));
+    // A new, lower floor (over the columns' cut) moves it (and the void) by itself.
+    const w: WalkWorld = { floors: [...reino.floors], waters: reino.waters, solids: reino.solids };
+    (w.floors as typeof reino.floors[number][]).push({ id: "nuevo", area: "nuevo:piso", y: u, x0: 0, x1: 10, z0: 0, z1: 10 });
+    expect(ajustarFondo(w)).toBe(u - UMBRAL_ZONAS.margenM);
+    expect(w.floors.find((f) => f.area === "reino:vacio")!.y).toBe(fondoReino(u - UMBRAL_ZONAS.margenM));
+  });
+  it("D156 (T118): en la isla, sobre techos, molinos, torres, máquinas, sitios del Mapa y la cumbre se ofrece subir; bajo la capa de nubes", () => {
+    const M = buildMolinos("isla", 1.5, columnasIsla(1.5));
+    const H = buildHidraulica(1.5);
+    const w: WalkWorld = { floors: [...isla.floors, ...M.torres.world.floors, ...H.torre.world.floors, ...H.suelos], waters: [...isla.waters, ...M.torres.world.waters], solids: [...isla.solids, ...M.torres.world.solids, ...H.torre.world.solids, ...H.solidos, ...M.mecanismos.map((m) => m.gondola)], grounds: isla.grounds! };
+    const puntos = L.graph.points.filter((p) => zonaDePunto(p, suelo) === "isla" && !areaRetirada(p.id));
+    const top = cumbre(w, CENTRO_NUBES);
+    expect(top).toBeGreaterThan(500);
+    const u = umbralSubida(w, { capa: CAPA_ISLA.base, cumbre: top, puntos });
+    expect(u).toBeGreaterThan(top);
+    for (const g of M.mecanismos) expect(u, "góndola").toBeGreaterThan(g.gondola.y1);
+    for (const p of puntos) expect(u, p.id).toBeGreaterThan(p.y);
+    // Reachable: under the layer's base, her roof flying.
+    expect(u).toBeLessThan(CAPA_ISLA.base - UMBRAL_ZONAS.llegadaM);
+    expect(puertaZona("isla", u + 1, u)).toBe("reino");
   });
   it("D118, D119 (T93): sin helipuertos, muelle de alfombras ni la pista con el Il-76 en ninguna de las dos zonas", () => {
     for (const w of [reino, isla]) expect(w.floors.some((f) => areaRetirada(f.area)), "suelos retirados").toBe(false);

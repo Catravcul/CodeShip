@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ANACONDA_JUEGO, ARMADURA_KRAKEN, BRAZOS_KRAKEN, BRAZO_PULPO_REAL, CABEZA_KRAKEN, FORMA_KRAKEN, LEYENDA_KRAKEN, MENTE_PULPO, NAVE_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, VEL_KRAKEN, alturasKraken, caminar, chorroKraken, distanciaAlKraken, distanciaElipsoide, escalaKraken, krakenEnNave, placasArmadura, salidaCangrejo, tallaKraken, tramoKraken, velKraken, type Elipsoide, type KrakenEnNave } from "./kraken";
+import { MARGEN_KRAKEN, bajoKraken, bolasKraken, cruzaKraken, esquivaKraken, ANACONDA_JUEGO, ARMADURA_KRAKEN, BRAZOS_KRAKEN, BRAZO_PULPO_REAL, CABEZA_KRAKEN, FORMA_KRAKEN, LEYENDA_KRAKEN, MENTE_PULPO, NAVE_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, VEL_KRAKEN, alturasKraken, caminar, chorroKraken, distanciaAlKraken, distanciaElipsoide, escalaKraken, krakenEnNave, placasArmadura, salidaCangrejo, tallaKraken, tramoKraken, velKraken, type Elipsoide, type KrakenEnNave } from "./kraken";
 
 // D146 (T110): the ship of the 2 is a sphere of 3 075 m.
 const E = { x: 0, y: 0, z: 0, r: 3075 };
@@ -182,5 +182,54 @@ describe("D151 (T115): la fase 2, su armadura de placas, preparada y apagada", (
       expect(d3(p.c, E)).toBeLessThan(d3(K.manto.c, E) + 5);
       expect(d3(p.c, E) + p.semi[2]).toBeLessThan(E.r);
     }
+  });
+});
+
+describe("T120 (D158): su cuerpo es sólido para la fauna, los maestros y ella", () => {
+  const K = krakenEnNave(E, Math.PI / 2, 37, 1);
+  it("sus bolas lo cubren entero (la fauna se queda fuera de ellas): cada trozo de brazo, su cabeza y su manto", () => {
+    const B = bolasKraken(K);
+    const dentroDeAlguna = (p: { x: number; y: number; z: number }, r = 0) => B.some((b) => d3(p, b) + r <= b.r + 1e-6);
+    for (const t of trozos(K)) expect(dentroDeAlguna(t.p, t.r)).toBe(true);
+    for (const p of [...piel(K.manto), ...piel(K.cabeza)]) expect(dentroDeAlguna(p)).toBe(true);
+    // Fuera de todas, fuera de él.
+    let s = 3;
+    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    for (let n = 0; n < 3000; n++) {
+      const p = { x: (rnd() * 2 - 1) * 3000, y: 800 + rnd() * 2275, z: (rnd() * 2 - 1) * 3000 };
+      if (!B.some((b) => d3(p, b) < b.r)) expect(distanciaAlKraken(p, K)).toBeGreaterThan(0);
+    }
+  });
+  it("todo él queda por encima de bajoKraken", () => {
+    const y = bajoKraken(K);
+    expect(y).toBeGreaterThan(NAVE_KRAKEN.suelo - 200);
+    for (const t of trozos(K)) expect(t.p.y - t.r).toBeGreaterThanOrEqual(y - 1e-6);
+  });
+  it("las rutas lo rodean: de punta a punta de la cúpula, ningún tramo a menos del margen de él, con los mismos extremos", () => {
+    let s = 11;
+    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const punto = () => {
+      for (;;) {
+        const p = { x: (rnd() * 2 - 1) * 3000, y: 900 + rnd() * 2100, z: (rnd() * 2 - 1) * 3000 };
+        if (Math.hypot(p.x, p.y, p.z) < E.r - 100 && distanciaAlKraken(p, K) > 2 * MARGEN_KRAKEN) return p;
+      }
+    };
+    let cruzaban = 0;
+    for (let n = 0; n < 300; n++) {
+      const a = punto();
+      const b = punto();
+      if (cruzaKraken(a, b, K, MARGEN_KRAKEN)) cruzaban++;
+      const w = esquivaKraken([a, b], E, K);
+      expect(w[0]).toEqual(a);
+      expect(w[w.length - 1]).toEqual(b);
+      for (let i = 1; i < w.length; i++) expect(cruzaKraken(w[i - 1]!, w[i]!, K, MARGEN_KRAKEN * 0.99), `${n}: ${JSON.stringify(w)}`).toBe(false);
+      for (const p of w) expect(Math.hypot(p.x, p.y, p.z)).toBeLessThan(E.r);
+    }
+    // Sí había rutas que lo atravesaban (las de Berón).
+    expect(cruzaban).toBeGreaterThan(0);
+  });
+  it("una ruta que no lo toca queda igual", () => {
+    const w = [{ x: 0, y: -500, z: 0 }, { x: 800, y: 200, z: -300 }];
+    expect(esquivaKraken(w, E, K)).toEqual(w);
   });
 });

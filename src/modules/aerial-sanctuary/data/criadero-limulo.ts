@@ -1,8 +1,12 @@
 import type { HollowPlan } from "./montana";
 import { AGUJERO_NEGRO as AGUJERO_NEGRO_CG, libreDelSistemaSolar } from "./centro-galactico";
-import { COMPUERTAS_S2, dondeCompuerta } from "./compuertas";
+import { COMPUERTAS_S2, compuerta, dondeCompuerta } from "./compuertas";
 import { ESFERA } from "./esfera";
+import { ENTRADA_S2, PASO_ARRIBA } from "./fondo-marino";
 import { CABE_CUNA, CRIANZA_LIMULO, adultoLimulo, etapasEnCriadero } from "../domain/limulo";
+import { NAVE_KRAKEN } from "../domain/kraken";
+import { caminoLibre, largoCamino } from "../domain/camino-libre";
+import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 
 /**
  * THE HORSESHOE CRAB'S NURSERY IN THE SHIP (T111, D145; nuestro; apart from data/emblema-s2.ts, which data/montana.ts
@@ -60,3 +64,54 @@ export function criaderoLimulo(L: { readonly hollow: Pick<HollowPlan, "obstaculo
 }
 /** The stages it lives in its nursery (none with `CRIANZA_LIMULO.donde` «fondo»). */
 export const etapasDelCriadero = (c: Pick<CriaderoLimulo, "r">) => (CRIANZA_LIMULO.donde === "nave" ? etapasEnCriadero(c.r) : []);
+
+/**
+ * T120 (D158): ITS WAY OUT, SEEN (Berón saw it rise off the wall and vanish: with its 466 m it would go through floors and
+ * planets). Grown, it leaves its nursery by a FREE WAY worked out from what is in the ship (domain/camino-libre.ts): off
+ * the wall, clear of the floors' bubbles, the black hole, the trunks, the Sun and the planets, by `r` m all round (its
+ * half width and a margin: it swims along the way, its length behind it), up into the kraken's free cylinder round the
+ * axis (data/emblema-s2: the kraken is never under `NAVE_KRAKEN.suelo` nor nearer the axis than `NAVE_KRAKEN.eje`, so
+ * the way is free of it wherever it crawls) and up the axis to the top hatch (made for it, T110) and into its shaft.
+ * Nuestro. Checked in emblema-s2.test.ts.
+ */
+export const SALIDA_LIMULO = { margen: 20, paso: 80, source: "nuestro (T120)" } as const;
+export interface SalidaLimulo {
+  /** Its way, from its nursery's floor to inside the hatch's shaft. */
+  readonly camino: readonly { readonly x: number; readonly y: number; readonly z: number }[];
+  /** What it keeps free all round, m. */
+  readonly r: number;
+  /** How far up the way the shaft starts (its last stretch, past the wall), 0–1. */
+  readonly pozo: number;
+}
+const MEMO_SALIDA = new WeakMap<object, SalidaLimulo>();
+/** Is `p` free for a crab of `r` m round it in the ship (not counting the hatch's shaft)? */
+export function libreParaLimulo(L: { readonly hollow: Pick<HollowPlan, "obstaculos" | "trees"> }, p: { readonly x: number; readonly y: number; readonly z: number }, r: number): boolean {
+  const C = ESFERA.centre;
+  if (Math.hypot(p.x - C.x, p.y - C.y, p.z - C.z) > ESFERA.r - r) return false;
+  const BH = AGUJERO_NEGRO_CG;
+  if (Math.hypot(p.x - BH.centro.x, p.y - BH.centro.y, p.z - BH.centro.z) < BH.alcance + r) return false;
+  for (const o of L.hollow.obstaculos) if (Math.hypot(p.x - o.c.x, p.y - o.c.y, p.z - o.c.z) < o.r + r) return false;
+  for (const t of L.hollow.trees) if (Math.hypot(p.x - t.x, p.z - t.z) < CRIADERO.tronco + r) return false;
+  if (p.y - C.y > NAVE_KRAKEN.suelo - r && Math.hypot(p.x - C.x, p.z - C.z) > NAVE_KRAKEN.eje - r) return false;
+  return libreDelSistemaSolar(p, r);
+}
+export function salidaLimulo(L: { readonly hollow: Pick<HollowPlan, "obstaculos" | "trees"> }, cr: CriaderoLimulo = criaderoLimulo(L)): SalidaLimulo {
+  const hit = MEMO_SALIDA.get(L);
+  if (hit) return hit;
+  const E = ESFERA;
+  const C = E.centre;
+  const largoSale = etapasDelCriadero(cr).at(-1)?.real ?? 0;
+  const r = (PASO_ARRIBA.anchoParte * largoSale * ESCALA_EMBLEMA) / 2 + SALIDA_LIMULO.margen;
+  const up = cr.arriba;
+  const desde = { x: cr.suelo.x + up.x * 3, y: cr.suelo.y + up.y * 3, z: cr.suelo.z + up.z * 3 };
+  const fuera = { x: cr.suelo.x + up.x * (r + 10), y: cr.suelo.y + up.y * (r + 10), z: cr.suelo.z + up.z * (r + 10) };
+  const g = compuerta("compuerta-arriba")!;
+  const boca = dondeCompuerta({ ...C, r: E.r }, g, r + 10);
+  const pozo = dondeCompuerta({ ...C, r: E.r }, g, -ENTRADA_S2.pozoR - largoSale * ESCALA_EMBLEMA);
+  const medio = caminoLibre(fuera, boca, (p) => libreParaLimulo(L, p, r), { paso: SALIDA_LIMULO.paso, centro: C, alcance: E.r }) ?? [fuera, { x: C.x, y: C.y + NAVE_KRAKEN.suelo - r, z: C.z }, boca];
+  const camino = [desde, ...medio, { x: pozo.x, y: pozo.y, z: pozo.z }];
+  const total = largoCamino(camino);
+  const out: SalidaLimulo = { camino, r, pozo: total > 0 ? (total - largoCamino(camino.slice(-2))) / total : 1 };
+  MEMO_SALIDA.set(L, out);
+  return out;
+}

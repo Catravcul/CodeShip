@@ -143,7 +143,7 @@ export class ImportOps {
         return `No se pidió: faltan ${missing.toLocaleString("es-ES")} créditos`;
       }
       this.wallet.spend(q.credits, `Pedido al Santuario: ${label}`);
-      const delivery = this.deliveries.send("santuario", label, goods, q.gameHours);
+      const delivery = this.deliveries.send("santuario", label, goods, q.gameHours, { lanzador: l.id });
       this.events.push({ type: "pedido", delivery, credits: q.credits });
       this.d.onOrder?.(q, goods, l);
     });
@@ -158,11 +158,11 @@ export class ImportOps {
    * An order of living cargo (modules/adoption): paid at once, it flies the same Hohmann transfer and lands
    * through the same inbox; it brings nothing to the store (the animals go to their area when it lands).
    */
-  orderKg(label: string, kg: number, launcherId: string): Delivery {
+  orderKg(label: string, kg: number, launcherId: string, portador?: string): Delivery {
     const q = this.quoteKg(kg, launcherId);
     if (!this.wallet.canSpend(q.credits)) throw new Error(`Faltan ${Math.ceil(q.credits - this.wallet.balance).toLocaleString("es-ES")} créditos`);
     this.wallet.spend(q.credits, `Pedido al Santuario: ${label}`);
-    const delivery = this.deliveries.send("santuario", label, {}, q.gameHours);
+    const delivery = this.deliveries.send("santuario", label, {}, q.gameHours, { lanzador: launcherId, ...(portador ? { portador } : {}) });
     this.events.push({ type: "pedido", delivery, credits: q.credits });
     return delivery;
   }

@@ -40,7 +40,7 @@ marchas; el avispón crece con su hechizo de talla al salir de su puesto](../scr
 | Rastrear, Impulso, Cuidar (T56: 20 opciones, una por especie) | 0,3 | 20 s (uno para todas sus opciones) | 1,2 s | cada insecto o poderoso, su opción, al quedar vinculado en su duelo |
 | Aire de las cumbres, Rumbo de la danza, Seis manos | 0,3 | 20 s | 1,2 s | la mariposa, la abeja y el asílido, al quedar vinculados |
 | Elemental (T56: fuego, agua, aire, tierra) | 0,35 | 6 s | 1 s | cualquiera que lo sepa (D1), elemento a elemento |
-| Abismo (T105, de estado: respirar el agua, la presión y el frío) | 0,2 al activarlo (cancelarlo, gratis) | 10 s | 1,5 s | los hechiceros: los maestros del 2 al salir nadando por la compuerta de arriba |
+| Abismo (T105; **pasivo** desde T117: respirar el agua, la presión y el frío) | 0 (aprendido, siempre activo) | — | 1,5 s | los hechiceros: los maestros del 2 al salir nadando por la compuerta de arriba |
 | Luz (T105, de estado: alumbra ~30 m) | 0,1 al activarla (cancelarla, gratis) | 4 s | 1 s | los hechiceros: los maestros del 2, con Abismo |
 
 ## El hechizo de talla
@@ -580,8 +580,8 @@ No existían: se crearon en el catálogo compartido (`data/hechizos.ts` `ABISMO`
 | Oscuridad: no llega el sol bajo ~1 000 m | total | zona afótica; Martini y Haddock 2017 (bioluminiscencia) | Luz |
 
 - **Nuestro (D53, el mínimo)**: respirar, la presión y el frío son **un** hechizo, «Abismo» (hacen falta los tres a la
-  vez para salir); «Luz» es otro porque sirve en cualquier sitio oscuro. Los dos son **de estado** (catálogo «Estado» del
-  mando), se pagan al activarlos y se cancelan gratis pulsándolos otra vez. En la formación: Abismo ← Impulso, Luz ←
+  vez para salir); «Luz» es otro porque sirve en cualquier sitio oscuro. Los dos eran **de estado**; desde T117 (D155)
+  Abismo es **pasivo** (ver «Los pasivos») y la Luz sigue de estado (se paga al encenderla y se apaga gratis). En la formación: Abismo ← Impulso, Luz ←
   Rastrear.
 - **Al salir nadando** (la compuerta de arriba del 2, [santuario2.md](santuario2.md) «Las compuertas»): los que faltan se
   lanzan solos (`GrimorioJugadora.activarEstados`); si no los sabe, **los maestros del 2 se los enseñan allí** (nuestro).
@@ -591,6 +591,23 @@ No existían: se crearon en el catálogo compartido (`data/hechizos.ts` `ABISMO`
   que contrarresta («✓ Abismo · respiras · 744 bar · −0,05 °C», «✓ Luz · alumbra 30 m»).
 
 ![Volar a la compuerta de arriba (su botón naranja, Y «Compuerta»); a nado en el fondo de la fosa con la Luz y el indicador; el cartel de la compuerta visto desde el centro de la nave](../screenshots/t105-salir-nadando.jpg)
+
+## Los pasivos (T117, D155)
+
+> «el hechizo que te comenté para respirar bajo el agua o aguantar la presión son hechizos pasivos, quizás necesitamos
+> una sección en el grimorio que los recoja, una vez aprendidos se mantienen indefinidamente» (Berón, 2026-12-14)
+
+- **La regla** (`Hechizo.pasivo`, `domain/grimorio.ts`, con sus pruebas): aprendido, un pasivo **queda activo para
+  siempre**: no se lanza, no gasta energía, no se enfría y no se cancela (`activo` es «lo conoce»; `lanzar` y `alternar`
+  no hacen nada y no cobran; `cancelar` da false). Como lo aprendido se guarda en la partida, sigue activo al cargarla.
+  `Grimorio.pasivos`: los que conoce.
+- **Cuáles**: **Abismo** (respirar el agua y aguantar la presión y el frío; coste 0, sin enfriamiento). Ningún otro
+  hechizo del catálogo es pasivo por naturaleza (las resistencias de las especies, como el Tonel del tardígrado o el
+  Vellón, son opciones de Cuidar que se lanzan: **nuestro**). La **Luz** es **activa**: de estado, se enciende y se apaga.
+- **Su sección**: el catálogo «**Pasivos**» del mando de hechizos (`ui/spell-pad-model.ts` `CATALOGOS`, un infinito por
+  icono), entre Estado y Mundo, y su columna en la Formación. Pulsar un pasivo solo dice que está siempre activo; sale
+  con ✓.
+- Al salir nadando, si no sabe Abismo, los maestros del 2 se lo enseñan y ya queda para siempre; solo se lanza la Luz.
 
 ## Se guarda
 

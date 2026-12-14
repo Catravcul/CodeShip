@@ -120,7 +120,10 @@ con su aforo, sus bloques del día y sus miembros, con lo **fijo** de cada uno (
 hacer. Cada día y cada bloque se baraja el orden de los miembros con una semilla de santuario, día, bloque y miembro
 (determinista: el mismo día sale siempre lo mismo, también al cargar una partida) y cada uno toma el área con sitio que
 menos pesa: una vez más por cada vez que ya estuvo allí hoy, y lo llena que va para su parte justa del aforo. Si un área
-queda vacía, pasa a ella el que menos la ha hecho de la más llena. Cada uno tiene su **hueco** en el área (0…aforo−1),
+queda vacía, pasa a ella el que menos la ha hecho de la más llena. **T120 (D158): la parte justa es a partes iguales** (`partesIguales`: lo mismo para
+cada área sin pasar de su aforo, como agua que llena), no por el aforo, y lo lleno pesa ×3 (`LLENO`) frente a lo ya hecho:
+antes la calistenia y el gimnasio se llenaban más (6 de 15 en la calistenia a las 9 en el 2); ahora 3–5 en cada área.
+Prueba: ningún área pasa de su parte igual más dos en ningún santuario, y en el 2 la calistenia de las 9, de 5. Cada uno tiene su **hueco** en el área (0…aforo−1),
 que la escena usa para su sitio (su esterilla, su máquina, su pupitre). Lo fijo no se baraja. Nuestro (licencia).
 
 | Santuario | Modelo | Áreas (aforo) | Bloques | Fijo |
@@ -142,3 +145,8 @@ miembros (el personal, los maestros, las entrenadoras, el personal de la planta,
 añade uno que no entra en el modelo, falla (fuera, solo lo dicho y por qué). Durante 30 días: cada uno en un sitio y
 solo uno en cada bloque, ningún área por encima de su aforo ni dos en el mismo hueco, ningún área vacía mientras haya
 gente suelta ni con más de la mitad, los compañeros cambian de un día a otro y ninguna pareja va junta todos los días.
+
+**El desalojo (T121, D158)**: `conDesalojo(modelo, { refugio, cierra })` da el mismo modelo con las áreas dentro de la
+distancia de un lanzamiento cerradas y quien iba a ellas (por el reparto o por lo fijo) en el refugio; quien iba a lo abierto
+sigue repartido; un miembro nuevo entra sin más; al acabar, el modelo de siempre. El 3 lo usa en el reto «Despegue»
+(`rotacion.ts` `desalojarS3`); prueba en `reparto.test.ts` y `rotacion.test.ts`.

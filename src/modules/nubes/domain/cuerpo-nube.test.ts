@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_BOCANADAS, bocanadasDeBloque, semillaDe } from "./cuerpo-nube";
+import { PX_CERCA, PX_LEJOS, PX_MEDIO, detalleNube, pxDeBocanada } from "./cuerpo-nube";
 
 describe("un cuerpo hecho de nube (D149, T114)", () => {
   it("es determinista: el mismo bloque, las mismas bocanadas", () => {
@@ -48,5 +49,24 @@ describe("un cuerpo hecho de nube (D149, T114)", () => {
     const dedo = bocanadasDeBloque([0.62, 0.016, 0.016], 5);
     expect(dedo.length).toBeLessThanOrEqual(MAX_BOCANADAS);
     expect(bocanadasDeBloque([0.01, 0.03, 0.03], 5, 0.015)).toHaveLength(1);
+  });
+});
+
+describe("D158 (T116): el detalle de la nube por lo que ocupa en pantalla, a la distancia real a la cámara", () => {
+  // iPhone 13 en vertical: 664 px CSS de alto por 3 de densidad, con ~70° de campo vertical: ~1 420 px por radián.
+  const pxRad = (664 * 3) / 2 / Math.tan((35 * Math.PI) / 180);
+  it("una bocanada de 50 m: entera a 2 km, sin coliflor a 5 km, tosca a 12 km, un bulto a 30 km", () => {
+    expect(detalleNube(50, 2000, pxRad)).toBe("cerca");
+    expect(detalleNube(50, 5000, pxRad)).toBe("medio");
+    expect(detalleNube(50, 12000, pxRad)).toBe("tosco");
+    expect(detalleNube(50, 30000, pxRad)).toBe("lejos");
+  });
+  it("una figura pequeña (la forma de ella, bocanadas de 3 cm) de cerca, con todo el detalle", () => {
+    expect(detalleNube(0.03, 1.5, pxRad)).toBe("cerca");
+  });
+  it("los umbrales en píxeles van de mayor a menor", () => {
+    expect(PX_CERCA).toBeGreaterThan(PX_MEDIO);
+    expect(PX_MEDIO).toBeGreaterThan(PX_LEJOS);
+    expect(pxDeBocanada(10, 1000, 1000)).toBeCloseTo(10, 9);
   });
 });

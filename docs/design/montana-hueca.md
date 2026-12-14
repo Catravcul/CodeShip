@@ -276,6 +276,11 @@ Antes (T35): ![La mitad de abajo a través del agua: Sagitario A* en la punta](.
   orilla (`RING.n` crece con el radio); la niebla del agua (`walk-look.ts` `UNDER.nave`), la del hueco y el plano lejano
   de la cámara, ×3; los sitios de los planetas girados 20° (`SITIO`) para que ninguno quede entre las compuertas del sur
   y el Sol. El cartel de la compuerta de arriba, ×3.
+- **Los vuelos, a la escala de la nave** (T120, D158; `ESCALA_VUELO.factor` = `ESCALA_NAVE.factor`, el mismo parámetro):
+  el «Ir» (`rutaVuelo(escala)`, `domain/vuelo-libre.ts`) multiplica crucero, aceleración, arranque y giros, así que un
+  vuelo de punta a punta dura lo que antes en la nave de ×1 (antes, tres veces más); en el vuelo libre las marchas crecen
+  con ella, `1 + (marcha − 1) × escala` (x1 sigue a paso humano para posarse en un piso; ×3: x3 → 7, x6 → 16, x9 → 25),
+  solo dentro de la nave. Pruebas en `vuelo-libre.test.ts`.
 - **Los pisos en todos los cuerpos** (D147; `cuotasDePisos`, `PISOS_POR_CUERPO` en `data/pisos-esfera.ts`): por tamaño,
   el mayor primero, lo más parejo posible (ninguno vacío si hay pisos de sobra, nunca más de 1 de diferencia); 21 en 9:
 

@@ -25,7 +25,7 @@ function botones(s: PadSetup): string[] {
 /** Misiones/Guía (+), Mapa (−), Vista (capture), Ajustes (home), zoom, the gears L/R. */
 const COMUNES = ["+", "-", "L", "R", "capture", "down", "home", "up"];
 
-function montar() {
+function montar(naveMando?: () => PadSetup) {
   let tercera = false;
   let owner: unknown;
   let setup: PadSetup | undefined;
@@ -66,6 +66,7 @@ function montar() {
     cambiarVista: () => void (tercera = !tercera),
     marchas: new Marchas(),
     escenas,
+    ...(naveMando ? { naveMando } : {}),
     changed: (e) => void cambios.push(e),
     // The ship takes its pad back (aerial-sanctuary.ts `back`).
     back: () => pad.use({} as HTMLElement, "nave", { zoom: () => undefined }),
@@ -130,5 +131,23 @@ describe("CompuertaHost: el mando entero tras cada compuerta (T119, D157)", () =
     expect(m.pad().owner).toBe(m.host.current);
     expect(m.pad().owner).not.toBe(primera);
     expect(CORRER_X).toBeGreaterThan(4);
+  });
+
+  it("T117 (D154) en el mismo mando: los hechizos, Misiones y el Mapa de la nave en las dos escenas, sin perder lo común ni lo suyo", async () => {
+    const misiones = { label: "Misiones", open: () => undefined };
+    const mapa = () => undefined;
+    const grimorio = {} as NonNullable<PadSetup["grimorio"]>;
+    const m = montar(() => ({ grimorio, plus: misiones, areas: mapa, home: () => undefined }));
+    for (const id of ["compuerta-planta", "compuerta-arriba"]) {
+      await m.host.enter(id, { aNado: id === "compuerta-arriba" });
+      const s = m.pad().setup!;
+      expect(s.grimorio).toBe(grimorio);
+      expect(s.plus).toBe(misiones);
+      expect(s.areas).toBe(mapa);
+      expect(botones(s)).toEqual(expect.arrayContaining(COMUNES));
+      if (id === "compuerta-arriba") expect(botones(s)).toEqual(expect.arrayContaining(["A", "X"]));
+      m.host.leave();
+      expect(m.pad().owner).toBe("nave");
+    }
   });
 });

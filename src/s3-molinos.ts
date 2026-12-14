@@ -4,7 +4,7 @@ import type { ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
 import { buildMolinos } from "@modules/aerial-sanctuary/data/molinos-arbol";
 import { buildHidraulica } from "@modules/aerial-sanctuary/data/hidraulica-s3";
 import { buildMolinosVista, type MolinosVista } from "./adapters/three/s3-molinos";
-import { columnasCasquetes, columnasIsla } from "@modules/aerial-sanctuary/data/columnas-reino";
+import { columnasCasquetes, columnasIsla, conRamas, ramasDelReino } from "@modules/aerial-sanctuary/data/columnas-reino";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import type { TowersLayout } from "@modules/sanctuary-one/data/layout";
@@ -39,7 +39,10 @@ export function montarMolinos(o: { readonly zona: ZonaS3 | undefined; readonly w
   const wall = TREE.wall.value;
   const bajo = reino ? o.world.waters.filter((w) => w.area.endsWith(":tronco") && w.yBottom <= M.corte + 0.5).map((w) => ({ x: (w.x0 + w.x1) / 2, z: (w.z0 + w.z1) / 2, half: (w.x1 - w.x0) / 2 + wall })) : [];
   const casquetes = reino ? columnasCasquetes(o.k).map((c) => ({ x: c.x, z: c.z, half: TRUNK_HALF + wall, techo: c.techo, medio: c.medio })) : [];
-  const vista = buildMolinosVista(M, H?.torre, { bajo, casquetes, ...(reino && o.columnas ? { arboles: o.columnas } : {}) });
+  // T121 (D158): under their floors, the bare columns carry orchard branches (swum and walked).
+  const ramas = reino ? ramasDelReino(o.world) : [];
+  conRamas(o.world, ramas);
+  const vista = buildMolinosVista(M, H?.torre, { bajo, casquetes, ramas, ...(reino && o.columnas ? { arboles: o.columnas } : {}) });
   o.parent.add(vista.root);
   return vista;
 }

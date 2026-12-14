@@ -2024,7 +2024,7 @@ renderer.setAnimationLoop((now) => {
 
 // Saved games (docs/design/partidas.md): a kept game chosen at the start screen comes back here, and this one saves itself.
 const gameSave = new GameSave({
-  flight, ship, docking, mothership, structure, expedition, asteroids: region.asteroids, habitat, stationHabitat, wallet, missions: missions.log, mailbox: habitat.mailbox, stationStock: stationOps.station.stock,
+  flight, ship, docking, mothership, structure, expedition, asteroids: region.asteroids, habitat, stationHabitat, wallet, deliveries: importOps.deliveries, missions: missions.log, mailbox: habitat.mailbox, stationStock: stationOps.station.stock,
   lifeSupport: { estacion: lifeSupport.system, ...(starship?.lifeSupport ? { nodriza: starship.lifeSupport.system } : {}), modulo: landerEcs.ecs },
   aquariums: { estacion: stationAquarium.tank, ...(starship ? { nodriza: starship.aquarium.tank } : {}) },
   seated: () => view.enabled && !duelView.visible, cabin, bridge, starship, station: stationInside, crewIn, atStationPort,

@@ -51,3 +51,51 @@ export function viaDelPedido(lanzador: string, portador: Portador): { plataforma
   if (portador === "cygnus") return { plataforma, vuelta: "no vuelve: se quema al entrar con la basura (como la Cygnus real)" };
   return { plataforma, vuelta: "la cápsula cruza el reino con sus paracaídas y amerriza en el mar de la isla; la recoge un barco" };
 }
+
+/**
+ * T121 (D158): THE CATCH, AS IT IS SEEN (the reto «Captura» done: Flight 15's ship caught by the tower, IBTimes). The
+ * time is compressed (nuestro): ~20 s from belly first over the tower to the engines off between the arms. Phases: it
+ * falls belly first (the shield to the wind); it flips to vertical lighting its Raptors; it comes down slower and slower
+ * to the catch point; the arms close under its catch points; the engines go off. Returned at `t` s: its height over the
+ * catch point (m), how much it lies (1 belly first, 0 upright), whether the engines burn, how closed the arms are (0–1),
+ * and whether it is over.
+ */
+export interface CapturaAhora {
+  readonly alto: number;
+  readonly tumbada: number;
+  readonly motores: boolean;
+  readonly brazos: number;
+  readonly fin: boolean;
+}
+export const CAPTURA_ANIM = { caeDesde: 900, giraEn: 300, bajaDesde: 120, caidaS: 4, giroS: 3, bajadaS: 10, cierreS: 3, apagaS: 2 } as const;
+const suave = (u: number) => u * u * (3 - 2 * u);
+
+export function capturaEn(t: number): CapturaAhora {
+  const A = CAPTURA_ANIM;
+  const t1 = A.caidaS;
+  const t2 = t1 + A.giroS;
+  const t3 = t2 + A.bajadaS;
+  const t4 = t3 + A.cierreS;
+  if (t < t1) return { alto: A.caeDesde - ((A.caeDesde - A.giraEn) * Math.max(0, t)) / t1, tumbada: 1, motores: false, brazos: 0, fin: false };
+  if (t < t2) {
+    const u = (t - t1) / A.giroS;
+    return { alto: A.giraEn - (A.giraEn - A.bajaDesde) * (1 - (1 - u) ** 2), tumbada: 1 - suave(u), motores: true, brazos: 0, fin: false };
+  }
+  if (t < t3) {
+    const u = (t - t2) / A.bajadaS;
+    return { alto: A.bajaDesde * (1 - u) ** 2, tumbada: 0, motores: true, brazos: 0, fin: false };
+  }
+  if (t < t4) return { alto: 0, tumbada: 0, motores: t < t3 + A.apagaS, brazos: suave((t - t3) / A.cierreS), fin: false };
+  return { alto: 0, tumbada: 0, motores: false, brazos: 1, fin: true };
+}
+
+/**
+ * T121 (D158): THE LIFT-OFF OF THE RETO «Despegue», as it is seen: the stack rises from the mount with ~0,5 g (Starship's
+ * thrust to weight ~1,5 at lift-off: 33 Raptors, ~7 590 tf on ~5 000 t, Wikipedia «SpaceX Starship»), its engines lit,
+ * until it is out of sight (`alto` m over the mount); then it is over.
+ */
+export const DESPEGUE_ANIM = { aceleracion: 0.5 * TIERRA.g0, duraS: 22 } as const;
+export function despegueEn(t: number): { readonly alto: number; readonly motores: boolean; readonly fin: boolean } {
+  const s = Math.max(0, Math.min(t, DESPEGUE_ANIM.duraS));
+  return { alto: 0.5 * DESPEGUE_ANIM.aceleracion * s * s, motores: t < DESPEGUE_ANIM.duraS, fin: t >= DESPEGUE_ANIM.duraS };
+}

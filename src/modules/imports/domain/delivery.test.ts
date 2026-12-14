@@ -32,4 +32,19 @@ describe("delivery line", () => {
     expect(got).toEqual([]);
     expect(line.waiting.map((d) => d.label)).toEqual(["A", "B"]);
   });
+
+  it("T121: lo que va en camino se guarda y se recupera, con su lanzador y su portador; lo ilegible se deja fuera", () => {
+    const a = new DeliveryLine();
+    a.send("santuario", "Kits", { agua: 100 }, 48, { lanzador: "falcon-9", portador: "dragon" });
+    a.send("remolcador", "Roca", {}, 10);
+    a.tick(12);
+    const snap = JSON.parse(JSON.stringify(a.snapshot()));
+    const b = new DeliveryLine();
+    b.restore(snap);
+    expect(b.pending.map((d) => [d.label, d.hoursLeft, d.via])).toEqual([["Kits", 36, { lanzador: "falcon-9", portador: "dragon" }]]);
+    expect(b.send("santuario", "Otro", {}, 1).id).toBeGreaterThan(2);
+    b.restore({ list: [{ id: "x" }, null] });
+    expect(b.pending).toEqual([]);
+  });
 });
+

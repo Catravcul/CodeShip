@@ -74,7 +74,7 @@ function goThroughClouds(): boolean {
     return false;
   }
   if (!raw) return false;
-  let p: { slot?: string; zona?: ZonaEscena; como?: LlegadaEscena; punto?: string };
+  let p: { slot?: string; zona?: ZonaEscena; como?: LlegadaEscena; punto?: string; en?: { x: number; z: number } };
   try {
     p = JSON.parse(raw) as typeof p;
   } catch {
@@ -86,7 +86,8 @@ function goThroughClouds(): boolean {
     restoreSettings(slot);
     startSession({ slotId: slot.id, resume: slot });
   } else startSession({ slotId: p.slot ?? book.newSlot(), resume: undefined });
-  fijarZonaEscena(p.zona, { como: p.como ?? "mapa", ...(p.punto ? { punto: p.punto } : {}) });
+  const en = p.en && Number.isFinite(p.en.x) && Number.isFinite(p.en.z) ? { x: p.en.x, z: p.en.z } : undefined;
+  fijarZonaEscena(p.zona, { como: p.como ?? "mapa", ...(p.punto ? { punto: p.punto } : {}), ...(en ? { en } : {}) });
   performance.mark("codeship-inicio-elegido");
   showLoading("aereo");
   void import("./aerial-sanctuary");

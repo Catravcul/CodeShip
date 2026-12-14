@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { ACCELERATE_X, FLY_GEARS, VUELO, VueloLibre, mundoVuelo, type Field, type VueloInput } from "./vuelo-libre";
+import { ACCELERATE_X, FLY_GEARS, VUELO, VueloLibre, marchaVuelo, mundoVuelo, rutaVuelo, type Field, type VueloInput } from "./vuelo-libre";
+import { ESCALA_NAVE, ESCALA_VUELO } from "../data/tallas-nave";
+import { flightSpeed, route } from "@modules/sanctuary-one/domain/motion";
 import type { Body, WalkWorld } from "./walk";
 
 /**
@@ -290,5 +292,61 @@ describe("D108 (T83): los suelos de cristal de las esferas del sistema solar se 
     const r = run(g, 6, { ...still, down: true, posar: true });
     expect(r?.walk?.body.y).toBeCloseTo(10, 6);
     expect(r?.walk?.body.area).toBe("terraza");
+  });
+});
+
+describe("T120: los vuelos a la escala de la nave (D146: ×3)", () => {
+  it("el «Ir» de antes sale con la escala 1; con la escala, todo a la vez (crucero, aceleración, arranque y giros)", () => {
+    expect(rutaVuelo(1)).toEqual({ cruise: VUELO.flyMs * 6, accel: 8, start: 2, turn: 6 });
+    const r3 = rutaVuelo(3);
+    expect(r3.cruise).toBe(3 * VUELO.flyMs * 6);
+    expect(r3.accel).toBe(24);
+  });
+
+  it("un «Ir» de punta a punta de la nave ×3 dura lo mismo que el de antes en la de ×1", () => {
+    const dura = (k: number, escala: number): number => {
+      const pts = [
+        { x: 0, y: 0, z: 0 },
+        { x: 0, y: 400 * k, z: 0, fly: true },
+        { x: 1500 * k, y: 400 * k, z: 300 * k, fly: true },
+        { x: 1900 * k, y: 0, z: 300 * k, fly: true },
+      ];
+      const r = route(pts);
+      let s = 0;
+      let t = 0;
+      while (s < r.length && t < 1e4) {
+        s += flightSpeed(r, s, rutaVuelo(escala)) * 0.02;
+        t += 0.02;
+      }
+      return t;
+    };
+    const antes = dura(1, 1);
+    expect(Math.abs(dura(ESCALA_VUELO.factor, ESCALA_VUELO.factor) - antes)).toBeLessThan(antes * 0.03);
+    // Sin la escala, tres veces más largo (lo que veía Berón).
+    expect(dura(ESCALA_VUELO.factor, 1)).toBeGreaterThan(antes * 2.5);
+  });
+
+  it("el parámetro es uno, el de la nave: ESCALA_VUELO.factor = ESCALA_NAVE.factor", () => {
+    expect(ESCALA_VUELO.factor).toBe(ESCALA_NAVE.factor);
+  });
+
+  it("el vuelo libre: x1 sigue a paso humano; las marchas altas, por la escala (cruzar la nave a x9, lo de antes)", () => {
+    expect(marchaVuelo(1, 3)).toBe(1);
+    expect(marchaVuelo(9, 1)).toBe(9);
+    expect(marchaVuelo(9, 3)).toBe(25);
+    const top = (escala: number): number => {
+      const g = new VueloLibre(vacio, () => escala);
+      g.takeOff(at(0, 0, 0));
+      g.gear = 9;
+      run(g, 10, ahead);
+      return Math.hypot(g.v.x, g.v.z);
+    };
+    expect(top(1)).toBeCloseTo(VUELO.flyMs * 9, 0);
+    expect(top(3)).toBeCloseTo(VUELO.flyMs * 25, 0);
+    // A x1 nada cambia (posarse en un piso de 40 m sigue siendo fácil).
+    const g = new VueloLibre(vacio, () => 3);
+    g.takeOff(at(0, 0, 0));
+    run(g, 6, ahead);
+    expect(Math.hypot(g.v.x, g.v.z)).toBeCloseTo(VUELO.flyMs, 0);
   });
 });

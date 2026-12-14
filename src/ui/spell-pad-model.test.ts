@@ -24,15 +24,18 @@ describe("los hechizos del mando por grupos (T55, D50: «botones de tipo filtro�
     const n = new Map<string, number>();
     for (const x of HECHIZOS) n.set(grupoDe(x), (n.get(grupoDe(x)) ?? 0) + 1);
     for (const [g, c] of n) expect(c, g).toBeLessThanOrEqual(12);
-    expect(n.get("estado")).toBe(5);
+    expect(n.get("estado")).toBe(4);
+    // T117 (D155): Abismo, en «Pasivos».
+    expect(n.get("pasivos")).toBe(1);
     expect(n.get("elementos")).toBe(1);
     // T66: cada catálogo cabe en los 10 casilleros de pie sin «Más».
     for (const c of CATALOGOS) expect(pagina(HECHIZOS, c.id, 10, 0).mas, c.id).toBe(false);
   });
 
-  it("T66 (D69): sin «Todos»; los cuatro catálogos siempre, cada uno con cuántos tiene", () => {
-    expect(CATALOGOS.map((c) => c.id)).toEqual(["estado", "mundo", "cuerpo", "elementos"]);
-    expect([...cuentaPorCatalogo([]).values()]).toEqual([0, 0, 0, 0]);
+  it("T66 (D69): sin «Todos»; los catálogos siempre (T117: cinco, con «Pasivos»), cada uno con cuántos tiene", () => {
+    expect(CATALOGOS.map((c) => c.id)).toEqual(["estado", "pasivos", "mundo", "cuerpo", "elementos"]);
+    expect([...cuentaPorCatalogo([]).values()]).toEqual([0, 0, 0, 0, 0]);
+    expect(grupoDe(h("abismo", "abismo", { pasivo: true }))).toBe("pasivos");
     const n = cuentaPorCatalogo([h("talla", "talla"), h("fuego", "elemental")]);
     expect(n.get("estado")).toBe(1);
     expect(n.get("mundo")).toBe(0);
@@ -47,7 +50,7 @@ describe("los hechizos del mando por grupos (T55, D50: «botones de tipo filtro�
     expect(paginar(muchos, 10, 3).items.map((x) => x.id)).toEqual(muchos.slice(27).map((x) => x.id));
     expect(paginar(muchos, 10, 9).page).toBe(3);
     expect(paginar(muchos, 32, 0).mas).toBe(false);
-    expect(pagina([...HECHIZOS, ...muchos], "estado", 10, 0).items.map((x) => x.id)).toEqual(["talla", "volar", "cambio-de-forma", "abismo", "luz"]);
+    expect(pagina([...HECHIZOS, ...muchos], "estado", 10, 0).items.map((x) => x.id)).toEqual(["talla", "volar", "cambio-de-forma", "luz"]);
   });
 
   it("acorta el nombre a lo que cabe bajo el icono", () => {

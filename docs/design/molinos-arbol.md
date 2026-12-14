@@ -63,7 +63,7 @@ al sur. A 2,4 km: más de 7 rotores, la separación habitual de los parques mari
   mismo tren, buje y tres palas de 153 m del Dongfang. La hélice queda **fuera de la membrana** de 1 atm de cada piso (la
   magia solo envuelve los pisos; fuera está el aire real de 40 km). Entre dos molinos vecinos hay ~450 m (> 1,4 rotores:
   las palas no se tocan, `molinos-arbol.test.ts`); el más lejano, a ~1 000 m + 155 m de pala del centro, dentro de la
-  ronda del dragón (1 400 m).
+  ronda del dragón, que desde D152 (T116) rodea todas las hélices a su altura ([dragon.md](dragon.md)).
 - **El viento a 40 km (real, con fuentes)**: la estratosfera alta no tiene corriente en chorro; en el ecuador (la isla
   es de Galápagos) manda la **oscilación cuasi-bienal (QBO)**, que alterna este y oeste cada ~28 meses con ~10–20 m/s a
   20–35 km ([Baldwin et al. 2001, *Rev. Geophys.* 39:179](https://www.gfdl.noaa.gov/bibliography/related_files/baldwin0101.pdf)),
@@ -109,7 +109,7 @@ sus 26 MW en el reino necesitaría 72,6 m/s o un rotor de 1,2 km, que no existe.
 quedan** (son las caras de los molinos-árbol, se ven y dan ~13 MW los siete, más que la demanda), y **la energía
 contada viene de las hélices de la isla, a ~10 km**: las dos de energía (N + 1) con las dos Pelton.
 
-**El dragón baja a la isla** (D143, nuestro): a 40 km no hay aves (la más alta, un buitre de Rüppell a 11,3 km,
+**El dragón baja a la isla** (D143, nuestro; **deshecho por D152, T116**: el dragón vuelve al reino y ronda las hélices que se ven, [dragon.md](dragon.md)): a 40 km no hay aves (la más alta, un buitre de Rüppell a 11,3 km,
 Laybourne 1974); en la isla sí, y las columnas de los molinos atraviesan todo su cielo: la fragata grande sube dentro de
 los cúmulos hasta ~4 km (Weimerskirch et al. 2016, *Science* 353: 74). El dragón rodea por fuera las columnas de la isla
 (las 7 de los molinos con sus hélices a ~9–10 km y las otras 6 del reino), a 600 m de la escena (5,4 km a 1:9), sobre
@@ -174,5 +174,12 @@ sus paradas por aves). El campo solar y las baterías siguen en la nube del parq
 
 - Los molinos del reino y el lanzacohetes ya están en el Mapa (D139); desde T108 también las 7 columnas de la isla (`isla-molino:<id>`, «Ir» vuela a su base en el mar) y la torre de la caída (`hidraulica:vaso`) con su casa de máquinas (`hidraulica:casa`).
 - La pantalla del balance (Control de energía) no muestra todavía los MW de los molinos ni el agua guardada.
-- En el reino ya se ven las 7 hélices (D139). Volar entre pisos atraviesa a veces un tronco de agua; el agua de los
-  troncos del reino no se nada todavía (bajar nadando es salir del reino).
+- En el reino ya se ven las 7 hélices (D139). **T121 (D158)**: los vuelos planeados rodean lo sólido del reino
+  (`domain/vuelo-cajas.ts`: derecho si nada estorba; si no, salen a cielo abierto y, si hace falta, suben por encima de
+  lo que hay entre los dos y bajan; las cajas son los sólidos, los pisos, los troncos y sus ramas y los discos de las
+  hélices: `data/vuelo-reino.ts`); prueba: ningún vuelo entre dos sitios de vuelo del reino cruza un sólido ni un tronco
+  (`data/vuelo-reino.test.ts`). En cada tronco del reino se entra por una puerta y se nada hasta el corte (los de los
+  casquetes, por su puerta bajo la cubierta, `arbolesCasquetes`); bajar del corte es salir del reino (T118). Bajo sus
+  pisos, cada columna lleva **ramas de frutales** cada 44 m, una cara tras otra como una hélice (`ramasBajo`,
+  `ramasDelReino`: el tubo de 10,6 m, su columna y su punta de 20 m con frutales en maceta, como el santuario 1), que se
+  nadan desde el tronco y se pisan; el acrílico del tronco se dibuja entero sobre su boca (nuestro).

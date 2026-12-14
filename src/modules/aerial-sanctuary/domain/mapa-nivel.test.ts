@@ -14,6 +14,7 @@ import { interiorAreas, landerAreas, starshipAreas } from "@modules/tasks/applic
 import { shipPointOf, stationPointOf } from "@modules/tasks/application/journey-world";
 import { LANDER_CABIN } from "@modules/lander-cabin/data/cabin";
 import { ESCENAS_S2, areasDelMapa, delNivel, escenaS2, trasCompuerta } from "./mapa-nivel";
+import { irConCompuertaAbierta } from "./mapa-nivel";
 
 /** Ids of places that only exist in the 2 or in the 3 (their own scenes): never in another sanctuary's Mapa. */
 const SOLO_S2 = /^(planta-nuclear:|fondo-hadal:|autosustento:|cuartel:|entrenamiento:(kraken|emblema-s2|lago|montana|nbl))/;
@@ -98,5 +99,13 @@ describe("T108 (D138): los Mapas, completos", () => {
     for (const m of MOLINOS_REINO) expect(ids3.has(`molino:${m.id}`), m.id).toBe(true);
     expect([...ids3].filter((id) => id.startsWith("isla-molino:")).length).toBe(MOLINOS_REINO.length);
     for (const id of ["hidraulica:vaso", "hidraulica:casa", "plataforma:cubierta", "lanzacohetes-columna-1:piso-1", "reino:dragon", "entrenamiento:pupa", "entrenamiento:despegue", "bioma:isla", "glaciar:campamento"]) expect(ids3.has(id), id).toBe(true);
+  });
+});
+
+describe("T117 (D154): el Mapa con la escena del fondo abierta", () => {
+  it("un sitio del fondo, sin salir; uno de la nave o de la planta, volviendo por la compuerta", () => {
+    expect(irConCompuertaAbierta("fondo-hadal:volcan", "compuerta-arriba")).toEqual({ en: "aqui", sitio: "volcan" });
+    expect(irConCompuertaAbierta("planta-nuclear:sala-control", "compuerta-arriba")).toEqual({ en: "fuera" });
+    expect(irConCompuertaAbierta("entrenamiento:piso-1", "compuerta-arriba")).toEqual({ en: "fuera" });
   });
 });

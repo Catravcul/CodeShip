@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { companerosDe, jornadaDelDia, plazaDe, type ModeloJornada } from "./reparto";
+import { companerosDe, conDesalojo, jornadaDelDia, partesIguales, plazaDe, type ModeloJornada } from "./reparto";
 
 const AREAS = [
   { id: "yoga", aforo: 9 },
@@ -42,6 +42,20 @@ describe("el reparto de la jornada (D148)", () => {
           expect(n, `${d} ${b} ${a.id}`).toBeGreaterThan(0);
           expect(n).toBeLessThanOrEqual(Math.ceil(M.miembros.length / 2));
         }
+      }
+  });
+
+  it("T120: las partes iguales: a todas lo mismo y lo que no cabe en una pequeña, a las demás", () => {
+    expect(partesIguales([9, 30, 20, 25], 15)).toEqual([3.75, 3.75, 3.75, 3.75]);
+    expect(partesIguales([2, 30, 20], 30)).toEqual([2, 14, 14]);
+    expect(partesIguales([2, 3], 10)).toEqual([2, 3]);
+  });
+
+  it("T120: equilibradas: ningún área pasa de su parte igual más uno (la calistenia ya no se llena a las 9)", () => {
+    for (let d = 0; d < 40; d++)
+      for (const b of M.bloques) {
+        const r = [...jornadaDelDia(M, d).get(b)!.values()];
+        for (const a of AREAS) expect(r.filter((p) => p.area === a.id).length, `${d} ${b} ${a.id}`).toBeLessThanOrEqual(Math.ceil(M.miembros.length / AREAS.length) + 1);
       }
   });
 
@@ -94,3 +108,30 @@ describe("el reparto de la jornada (D148)", () => {
     expect(plazaDe(M, "nadie", 8, 0)).toBeUndefined();
   });
 });
+
+describe("el desalojo (T121, D158: la regla de distancia al lanzar)", () => {
+  const conPuesto: ModeloJornada = { ...M, miembros: [...gente(15), { id: "fijo", fijo: () => "puesto-cerca" }, { id: "lejos", fijo: () => "puesto-lejos" }] };
+  it("con todo cerrado, todos al refugio (también lo fijo y un miembro nuevo); al acabar, a su sitio de siempre", () => {
+    const nuevo: ModeloJornada = { ...conPuesto, miembros: [...conPuesto.miembros, { id: "nuevo" }] };
+    const D = conDesalojo(nuevo, { refugio: "refugio", cierra: (a) => a !== "puesto-lejos" });
+    for (const b of D.bloques) {
+      const r = jornadaDelDia(D, 2).get(b)!;
+      expect(r.size).toBe(nuevo.miembros.length);
+      for (const [id, p] of r) expect(p.area, id).toBe(id === "lejos" ? "puesto-lejos" : "refugio");
+    }
+    expect(plazaDe(nuevo, "fijo", 8, 2)!.area).toBe("puesto-cerca");
+    expect(AREAS.map((a) => a.id)).toContain(plazaDe(nuevo, "m3", 8, 2)!.area);
+  });
+
+  it("con parte cerrado, quien iba a lo abierto sigue repartido allí, y nadie va a lo cerrado", () => {
+    const D = conDesalojo(conPuesto, { refugio: "refugio", cierra: (a) => a === "yoga" || a === "puesto-cerca" });
+    for (let d = 0; d < 10; d++)
+      for (const b of D.bloques) {
+        const r = jornadaDelDia(D, d).get(b)!;
+        expect([...r.values()].some((p) => p.area === "yoga" || p.area === "puesto-cerca")).toBe(false);
+        expect(r.get("fijo")!.area).toBe("refugio");
+        expect(["gimnasio", "calistenia", "aula"]).toContain(r.get("m0")!.area);
+      }
+  });
+});
+

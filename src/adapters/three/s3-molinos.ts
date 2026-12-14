@@ -3,6 +3,8 @@ import { buildS1Scene } from "./s1-models";
 import { MOLINO, type Mecanismo, type Molinos } from "@modules/aerial-sanctuary/data/molinos-arbol";
 import { HIDRAULICA, PELTON } from "@modules/aerial-sanctuary/data/hidraulica-s3";
 import type { TowersLayout } from "@modules/sanctuary-one/data/layout";
+import type { RamaBajo } from "@modules/aerial-sanctuary/data/columnas-reino";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 
 /**
  * The molinos-árbol (T90) and the hydraulics (T92) of the 3 drawn (docs/design/molinos-arbol.md). The tree-buildings are
@@ -140,6 +142,61 @@ function columnaBajo(x: number, z: number, half: number, desde: number, largo: n
   const mesh = new THREE.Mesh(geo, m);
   mesh.name = "molino-columna-bajo";
   return mesh;
+}
+
+/**
+ * T121 (D158): the orchard branches of the kingdom's bare columns (data/columnas-reino.ts `ramasBajo`), as sanctuary 1's:
+ * the tube and the tip's column of water in their acrylic, a wooden ring at their edges, the tip's deck of planks and its
+ * fruit trees in pots. Merged: one mesh per material for all of them.
+ */
+function ramas(rs: readonly RamaBajo[]): THREE.Group {
+  const g = new THREE.Group();
+  g.name = "ramas-bajo";
+  const agua: THREE.BufferGeometry[] = [];
+  const madera: THREE.BufferGeometry[] = [];
+  const maceta: THREE.BufferGeometry[] = [];
+  const copa: THREE.BufferGeometry[] = [];
+  const caja = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => {
+    const b = new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0);
+    b.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    return b;
+  };
+  for (const r of rs) {
+    for (const w of [r.tubo, r.columna]) {
+      agua.push(caja(w.x0, w.x1, w.yBottom, w.yTop, w.z0, w.z1));
+      // Its frame: the four long edges.
+      const e = 0.35;
+      for (const [x, z] of [[w.x0, w.z0], [w.x1, w.z0], [w.x0, w.z1], [w.x1, w.z1]] as const) {
+        if (w === r.columna) madera.push(caja(x - e, x + e, w.yBottom, w.yTop, z - e, z + e));
+        else for (const y of [w.yBottom, w.yTop]) madera.push(r.n.x ? caja(w.x0, w.x1, y - e, y + e, z - e, z + e) : caja(x - e, x + e, y - e, y + e, w.z0, w.z1));
+      }
+    }
+    for (const f of r.punta) madera.push(caja(f.x0, f.x1, f.y - 0.4, f.y, f.z0, f.z1));
+    // The fruit trees in pots round the column (orchardTip's, simplified): every 4 m round the tip's edge.
+    const c = r.centro;
+    for (let a = 0; a < 2 * Math.PI - 1e-6; a += Math.PI / 6) {
+      const x = c.x + Math.cos(a) * 8;
+      const z = c.z + Math.sin(a) * 8;
+      const m = new THREE.CylinderGeometry(0.7, 0.55, 1, 8);
+      m.translate(x, c.y + 0.5, z);
+      maceta.push(m);
+      const t = new THREE.SphereGeometry(1.4, 8, 6);
+      t.translate(x, c.y + 3, z);
+      copa.push(t);
+      maceta.push(caja(x - 0.15, x + 0.15, c.y + 1, c.y + 2, z - 0.15, z + 0.15));
+    }
+  }
+  const add = (geos: THREE.BufferGeometry[], m: THREE.Material, name: string) => {
+    if (!geos.length) return;
+    const mesh = new THREE.Mesh(mergeGeometries(geos.map((q) => q.toNonIndexed())), m);
+    mesh.name = name;
+    g.add(mesh);
+  };
+  add(agua, mat(0x2f8fbf, { transparent: true, opacity: 0.35, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide }), "ramas-agua");
+  add(madera, mat(MADERA), "ramas-madera");
+  add(maceta, mat(0x8a5a3c), "ramas-macetas");
+  add(copa, mat(0x3f7f3a), "ramas-frutales");
+  return g;
 }
 
 /** The fall of water from the clouds into the basin: a column whose streaks run down, and its spray. FICCIÓN (molinos-arbol.md). */
@@ -321,12 +378,13 @@ function puntales(c: CasqueteSobreColumna): THREE.Group {
  * `bajo` (D144, T109): every column of the kingdom that reaches the cut (the molinos', the launch pad's, the Starship
  * tower's, the caps'), drawn on down fading into the dark; `casquetes`, the caps' trees (sanctuary 1's code) and their struts.
  */
-export function buildMolinosVista(M: Molinos, hidraulica?: TowersLayout, extra: { readonly bajo?: readonly ColumnaBajo[]; readonly arboles?: TowersLayout; readonly casquetes?: readonly CasqueteSobreColumna[] } = {}): MolinosVista {
+export function buildMolinosVista(M: Molinos, hidraulica?: TowersLayout, extra: { readonly bajo?: readonly ColumnaBajo[]; readonly arboles?: TowersLayout; readonly casquetes?: readonly CasqueteSobreColumna[]; readonly ramas?: readonly RamaBajo[] } = {}): MolinosVista {
   const root = new THREE.Group();
   root.name = "molinos-arbol";
   root.add(arboles(M.torres));
   if (extra.arboles) root.add(arboles(extra.arboles));
   for (const c of extra.casquetes ?? []) root.add(puntales(c));
+  if (extra.ramas?.length) root.add(ramas(extra.ramas));
   const rotors: THREE.Group[] = [];
   // D139 (T106): in the kingdom too, every molino's mechanism and rotor on its west face (the trees are the layout's).
   for (const m of M.mecanismos) {

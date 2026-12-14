@@ -14,6 +14,7 @@ import type { Habitat } from "@modules/habitat/application/habitat";
 import type { LifeSupport } from "@modules/life-support/domain/life-support";
 import type { OpenLoopEcs } from "@modules/life-support/domain/open-loop";
 import type { Wallet } from "@modules/imports/domain/wallet";
+import type { DeliveryLine } from "@modules/imports/domain/delivery";
 import type { Mailbox } from "@modules/story/domain/mailbox";
 import type { MissionLog } from "@modules/missions/domain/mission";
 import type { MaterialStock } from "@modules/station/domain/materials";
@@ -46,6 +47,8 @@ export interface SpaceGame {
   readonly stationHabitat: Habitat;
   readonly lifeSupport: { readonly estacion: LifeSupport; readonly nodriza?: LifeSupport; readonly modulo: OpenLoopEcs };
   readonly wallet: Wallet;
+  /** T121 (D158): what is on its way (orders to Earth, the tug's, the mass driver's). */
+  readonly deliveries?: DeliveryLine;
   /** Nevaeh's letters. */
   readonly mailbox: Mailbox | undefined;
   readonly missions: MissionLog;
@@ -243,6 +246,7 @@ export class GameSave {
       ...(g.mailbox ? { mailbox: g.mailbox.snapshot() } : {}),
       rapport: g.expedition.rapport.snapshot(),
       stationStock: g.stationStock.snapshot(),
+      ...(g.deliveries ? { envios: g.deliveries.snapshot() } : {}),
       aquariums: { estacion: g.aquariums.estacion.snapshot(), ...(g.aquariums.nodriza ? { nodriza: g.aquariums.nodriza.snapshot() } : {}) },
       settings: { ajustes: settings.serialized(), pasoAPaso: stepByStep(), aterrizaje: landingMode() },
       ...(crucero || nodriza ? { trips: { ...(crucero ? { crucero } : {}), ...(nodriza ? { nodriza } : {}) } } : {}),
@@ -296,6 +300,7 @@ export class GameSave {
     g.mailbox?.restore(s.mailbox);
     g.expedition.rapport.restore(s.rapport);
     g.stationStock.restore(s.stationStock);
+    if (s.envios !== undefined) g.deliveries?.restore(s.envios);
     if (s.aquariums) {
       g.aquariums.estacion.restore(s.aquariums.estacion);
       g.aquariums.nodriza?.restore(s.aquariums.nodriza);

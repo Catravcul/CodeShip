@@ -3,6 +3,7 @@ import type { Walker } from "./adapters/input/walker";
 import { compuerta, type CompuertaS2, type DestinoCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
 import type { Procedure } from "@modules/sanctuary-one/data/retos";
 import type { Marchas, MedioMarcha } from "@modules/aerial-sanctuary/domain/gears";
+import { mandoDeEscena } from "@modules/aerial-sanctuary/application/nado-fondo";
 import type { PadSetup } from "./ui/game-pad";
 import { gearMoves } from "./ui/gear-pad";
 
@@ -20,7 +21,9 @@ import { gearMoves } from "./ui/gear-pad";
  * entrado por la compuerta y parece que he perdido todos los botones solo dejando los joysticks… se puso en 3ra persona y
  * creo que desapareció la opción de cambio de vista»): la escena no toma el mando por su cuenta; lo pide al anfitrión
  * (`host.mando(quien, propio)`), que le pone lo común de toda escena tras compuerta (Acercar/Alejar, Ajustes, Vista con
- * el cambio 1.ª/3.ª persona de la nave, las marchas L/R con las de la nave) y lo suelta al salir. La vista es la de la
+ * el cambio 1.ª/3.ª persona de la nave, las marchas L/R con las de la nave), lo que la nave comparte (T117, D154: los
+ * hechizos, Misiones en «+» y el Mapa en «−», que dentro lleva a los sitios de la escena con `ir`; application/
+ * nado-fondo.ts `mandoDeEscena`) y lo suyo (sus botones de moverse), y lo suelta al salir. La vista es la de la
  * nave (`terceraPersona`, primera por defecto) y la nave, al abrirse la escena, cierra lo suyo que tapa el mando
  * (`changed`: la tarjeta de la máquina, el Mapa, el viaje). Prueba: src/compuerta-host.test.ts.
  */
@@ -48,20 +51,23 @@ export interface CompuertaEscenaHost {
   /** T105: her state spells on now (id and name), for the scene's corner. */
   hechizosActivos?(): readonly { readonly id: string; readonly nombre: string }[];
   /**
-   * T119 (D157): the pad, with what every scene behind a gate has (zoom, Ajustes, Vista, the gears L/R) and the scene's
-   * own (`propio`: its list on «+», its Mapa on «−», its moves); released by the host when she leaves.
+   * T119 (D157) + T117 (D154): the pad, one for every scene behind a gate: what they all have (zoom, Ajustes, Vista, the
+   * gears L/R), what the ship shares (the spells, Misiones on «+», the Mapa on «−») and the scene's own (`propio`: its
+   * moves; its «+» or «−» only if the ship has none); released by the host when she leaves.
    */
   mando(quien: unknown, propio: MandoEscena): void;
   /** T119 (D157): the ship's view: true in third person (first by default); Vista changes it. */
   terceraPersona(): boolean;
   /** T119: her pace in `m` now: ×1 walking (or swimming), more in the gears above (domain/gears.ts Marchas). */
   ritmo(m: MedioMarcha): number;
+  /** The ship's gears (the same L/R change them), for a scene with its own swimming physics (application/nado-fondo.ts). */
+  readonly marchas: Marchas;
 }
 
-/** T119: what a scene puts on the pad itself: its list on «+» and its Mapa on «−» always, its moves, its medium. */
+/** T119: what a scene puts on the pad itself: its moves, its medium; its «+» and «−» if the ship shares none. */
 export interface MandoEscena extends Pick<PadSetup, "moves" | "paused" | "grimorio"> {
-  readonly plus: NonNullable<PadSetup["plus"]>;
-  areas(): void;
+  readonly plus?: PadSetup["plus"];
+  areas?(): void;
   /** Where she moves there (the gears' medium): on foot in the plant, in the water on the trench floor. */
   readonly medio: MedioMarcha;
 }
@@ -80,6 +86,8 @@ export interface EscenaCompuerta {
   readonly scene: THREE.Scene;
   frame(dt: number): void;
   dispose(): void;
+  /** T117 (D154): el Mapa lleva a un sitio de la escena (su id sin el prefijo); false si no lo tiene. */
+  ir?(sitio: string): boolean;
   /** Para las pruebas en vivo. */
   readonly debug?: unknown;
 }
@@ -94,7 +102,9 @@ export const ESCENAS_COMPUERTA: Partial<Record<DestinoCompuerta, () => Promise<M
   "planta-nuclear": () => import("./planta-nuclear"),
 };
 
-export interface CompuertaHostSetup extends Omit<CompuertaEscenaHost, "exit" | "aNado" | "destino" | "mando" | "ritmo"> {
+export interface CompuertaHostSetup extends Omit<CompuertaEscenaHost, "exit" | "aNado" | "destino" | "mando" | "ritmo" | "marchas"> {
+  /** T117 (D154): what the ship's pad shares with the scene (the spells, Misiones, the Mapa); none in the tests. */
+  naveMando?(): PadSetup;
   /** T119: the ship's pad. */
   readonly pad: PadPort;
   /** T119: the ship's Vista (1.ª ↔ 3.ª persona). */
@@ -120,6 +130,11 @@ export class CompuertaHost {
     return this.open?.e;
   }
 
+  /** T117: el id de la compuerta cuya escena está abierta. */
+  get gate(): string | undefined {
+    return this.open?.c.id;
+  }
+
   /** Empieza a descargar la escena de la compuerta `id` (mientras pasa la esclusa). */
   load(id: string): Promise<ModuloEscena> | undefined {
     const c = compuerta(id);
@@ -134,7 +149,7 @@ export class CompuertaHost {
     this.cerrarAbierta();
     const s = this.setup;
     s.camera.up.set(0, 1, 0);
-    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave(), aNado: !!o.aNado, ...(o.destino ? { destino: o.destino } : {}), hechizosActivos: () => s.hechizosActivos?.() ?? [], mando: (quien, propio) => this.mando(quien, propio), terceraPersona: () => s.terceraPersona(), ritmo: (md) => this.ritmo(md) }, c);
+    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave(), aNado: !!o.aNado, ...(o.destino ? { destino: o.destino } : {}), hechizosActivos: () => s.hechizosActivos?.() ?? [], mando: (quien, propio) => this.mando(quien, propio), terceraPersona: () => s.terceraPersona(), ritmo: (md) => this.ritmo(md), marchas: s.marchas }, c);
     this.open = { c, e, aNado: !!o.aNado };
     s.changed?.(e);
     return true;
@@ -157,17 +172,23 @@ export class CompuertaHost {
     this.conMando = undefined;
   }
 
-  /** T119 (D157): the pad for the scene: the common part and its own; again after each gear (its tag over the stick). */
+  /**
+   * T119 (D157) + T117 (D154): the pad for the scene: the ship's shared part (spells, Misiones, Mapa: they win over the
+   * scene's «+» and «−», so nothing of the ship is lost), the common part and its own moves with the gears.
+   */
   private mando(quien: unknown, propio: MandoEscena): void {
     const s = this.setup;
     this.conMando = { quien, propio };
-    s.pad.use(s.root, quien, {
+    const { medio: _medio, ...suyo } = propio;
+    const nave = s.naveMando?.();
+    const escena: PadSetup = {
+      ...suyo,
       zoom: (dir) => s.walker.holdZoom(dir),
       home: () => s.openSettings(),
       view: () => s.cambiarVista(),
-      ...propio,
       moves: [...(propio.moves ?? []), ...gearMoves((dir) => this.marcha(dir))],
-    });
+    };
+    s.pad.use(s.root, quien, { ...escena, ...mandoDeEscena(nave, {} as PadSetup) });
     s.walker.moveTag(s.marchas.etiqueta(propio.medio));
   }
 

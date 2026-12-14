@@ -62,8 +62,9 @@ subcrítico con fuente, potencia = q/−ρ (Cold Sanctuary, `atomic-plant.md` §
 
 ## El mando y la vista (T119, D157, D158; 2026-12-14)
 
-Entre por el Mapa o por la compuerta, la planta tiene el mando entero del anfitrión de compuertas (`host.mando`): Guía
-(+), Mapa (−), Ajustes, Vista con el cambio 1.ª/3.ª persona de la nave (primera por defecto: sus ojos a 1,55 m y su
+Entre por el Mapa o por la compuerta, la planta tiene el mando entero del anfitrión de compuertas (`host.mando`): los
+hechizos, Misiones (+) y el Mapa (−) de la nave (dentro, el Mapa lleva a sus salas: `ir`), la Guía y el Plano de la
+planta en dos botones del HUD, Ajustes, Vista con el cambio 1.ª/3.ª persona de la nave (primera por defecto: sus ojos a 1,55 m y su
 cuerpo oculto) y las marchas L/R (andar, correr × x1…x9, las mismas de la nave). En la nave, el cartel de la compuerta
 crece con ella (×`ESCALA_NAVE.factor`: la compuerta de 21 m de radio y el cartel de ~8 m de alto, nuestro) para leerse
 desde lejos.

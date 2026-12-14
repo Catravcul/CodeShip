@@ -209,9 +209,12 @@ cargada aparte por `src/compuerta-host.ts`. Submarino: `adapters/three/limiting-
    `"planta-nuclear"`, ya previsto), dónde en la esfera (`polarDeg`, `azDeg`; `dondeCompuerta` da el punto) y el texto al cruzar.
 2. Su escena en `src/<destino>.ts`, que exporta `crearEscena(host, compuerta)` y devuelve un `EscenaCompuerta`
    (`scene`, `frame(dt)`, `dispose()`). El `host` le da el renderer, la cámara, el `walker` (joysticks) y `exit()`.
-   Pide el mando al anfitrión con `host.mando(this, { medio, plus, areas, moves })` (T119, D157): el anfitrión le pone lo
-   común de toda escena tras compuerta (Acercar/Alejar, Ajustes, **Vista** 1.ª/3.ª persona, la de la nave, primera por
-   defecto: `host.terceraPersona()`, y las **marchas** L/R, las de la nave: `host.ritmo(medio)`) y lo suelta al salir.
+   Pide el mando al anfitrión con `host.mando(this, { medio, moves, plus?, areas? })` (T119, D157; un solo mecanismo con
+   el de T117, D154): el anfitrión le pone lo que la nave comparte (`naveMando`: los **hechizos**, **Misiones** en «+», el
+   **Mapa** en «−», que dentro de la escena lleva a sus sitios con `EscenaCompuerta.ir`; ganan a los «+»/«−» de la
+   escena, que solo valen sin nave), lo común de toda escena tras compuerta (Acercar/Alejar, Ajustes, **Vista** 1.ª/3.ª
+   persona, la de la nave, primera por defecto: `host.terceraPersona()`, y las **marchas** L/R, las de la nave:
+   `host.ritmo(medio)` o, con física propia como el nado del fondo, `host.marchas`) y sus botones, y lo suelta al salir.
    Al abrirse la escena la nave aparta lo suyo que tapaba el mando (`apartarNave`: la tarjeta de la máquina, el Mapa, la
    barra del viaje); antes, cruzar desde la tarjeta dejaba `body.panel-on` y el mando oculto, solo los joysticks. Prueba:
    `src/compuerta-host.test.ts` (entrar por el Mapa o por la compuerta, varias veces, siempre el mando entero y la vista).
@@ -224,9 +227,34 @@ cargada aparte por `src/compuerta-host.ts`. Submarino: `adapters/three/limiting-
 
 Un fondo plano de sedimento (una cuenca del eje de la fosa, 840 × 280 m) y las paredes que suben a los lados. Ella pilota
 el Limiting Factor (o, desde T105, **va a nado**, con el submarino amarrado junto a la compuerta: la misma figura de la
-nave nadando a crol, a 3 m/s, nuestro; la cámara a 5 m; su «Luz» alumbra el sedimento ~30 m alrededor y en la esquina
+nave nadando, con la física de nado de la nave desde T117; la cámara a 5 m; su «Luz» alumbra el sedimento ~30 m alrededor y en la esquina
 están sus hechizos): «Moverse» lo lleva hacia donde mira, «Mirar» lo gira, **A sube, X baja**; «+» abre la **Guía** con lo
 que hay y sus fuentes. Arriba a la izquierda, la profundidad, la presión, la temperatura y la distancia a la compuerta.
+
+**Un entorno como cualquier otro (T117, D154**; Berón 2026-12-14: «la movilidad era reducida y se perdía en mapa… el
+fondo marino es igual a cualquier otro entorno… sin el submarino no podía subir y veía un cubo gigante sobre la
+compuerta»):
+
+- **El fallo**: a nado se movía la figura (`yo.root`), pero la figura escribe su pelvis en ese nodo cada fotograma: no se
+  movía ni subía, y la cámara quedaba a ras del aro de la compuerta, donde sus lámparas (cajas de 0,6 m) y las motas se
+  veían como cubos grandes. Ahora se mueve un grupo que la lleva (`nadadora`), sale 4 m sobre la compuerta y las lámparas
+  son cúpulas pequeñas.
+- **El mismo mando que la nave** (`host.mando` del anfitrión, que junta lo de la nave con `mandoDeEscena` de
+  `aerial-sanctuary/application/nado-fondo.ts`; pruebas: nado-fondo.test.ts y src/compuerta-host.test.ts): los
+  **hechizos**, **Misiones** en «+», el **Mapa** en «−», **Ajustes**, la **Vista** (la de la nave, T119) y el zoom; A sube
+  y X baja; L y R las **marchas del agua** de la nave (nadar, crol, x3, x6, x9; también el submarino). La Guía pasa a un botón del HUD, arriba a la derecha.
+- **La misma física de nado** (`NadoFondo`, sobre `application/free-walk.ts`): «Moverse» la lleva hacia donde mira y
+  mirar arriba o abajo la sube o la baja, a 0,9 m/s por la marcha; A y X en vertical a su paso. El agua es una columna
+  del sedimento al **techo de la escena**, 300 m sobre el fondo (las paredes, 260 m, y 40 m más: **nuestro**; la
+  superficie real está 7 434 m arriba).
+- **El Mapa dentro**: sus sitios del fondo (`fondo-hadal:…`) llevan allí sin salir (`EscenaCompuerta.ir`); cualquier
+  otro sitio vuelve antes por la compuerta y sigue desde la nave (`irConCompuertaAbierta`, domain/mapa-nivel.ts, con su
+  prueba). Dentro, el Mapa no marca «aquí» un área de la nave.
+- **Las motas** (D158): el plancton y la nieve marina, puntos redondos de 3 y 2 cm que menguan con la distancia, con un
+  tope de 5 y 3 px cerca de la cámara (antes, cuadrados de 35 y 12 cm).
+- **Abismo** es pasivo desde T117 ([grimorio.md](grimorio.md) «Los pasivos»): el chip de la esquina lo marca siempre.
+
+![A nado en el fondo: el mando de la nave (Tareas, Mapa, Vista, marchas), subiendo sobre la compuerta](../screenshots/t117-fondo-entorno.jpg)
 
 | Qué se ve | Cómo | Etiqueta y fuente |
 | --- | --- | --- |

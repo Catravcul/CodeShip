@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { lugaresS2 } from "./emblema-s2";
-import { CRIADERO, criaderoLimulo, etapasDelCriadero } from "./criadero-limulo";
+import { CRIADERO_LIMULO_AREA, CRIADERO_LIMULO_POINT, lugaresS2 } from "./emblema-s2";
+import { CRIADERO, SALIDA_LIMULO, criaderoLimulo, etapasDelCriadero, salidaLimulo } from "./criadero-limulo";
+import { ENTRADA_S2, PASO_ARRIBA } from "./fondo-marino";
 import { NACIDAS_LIMULO, adultoLimulo } from "../domain/limulo";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { ESFERA } from "./esfera";
@@ -99,5 +100,73 @@ describe("D129, D130 (T101): el emblema y el protector del 2 en la nave", () => 
       for (const o of obstaculosVuelo(L)) if (o.id !== "agujero-negro") expect(d3(p, o.c)).toBeGreaterThan(o.r);
     }
     console.info(`criadero: polar ${c.polar}°, r ${Math.round(c.r)} m; crece hasta ${enCria[enCria.length - 1]!.id} (${Math.round(mayor)} m; el adulto, ${Math.round(adultoLimulo())} m)`);
+  });
+});
+
+describe("T120 (D158): el cangrejo crecido se va por un camino libre hasta la compuerta de arriba, a la vista", () => {
+  const L = buildLayout(1);
+  const cr = criaderoLimulo(L);
+  const sal = salidaLimulo(L, cr);
+  const w = sal.camino;
+  const muestras = (desde: number, hasta: number) => {
+    const out: { x: number; y: number; z: number }[] = [];
+    for (let i = desde + 1; i < hasta; i++) {
+      const a = w[i - 1]!;
+      const b = w[i]!;
+      const n = Math.max(1, Math.ceil(d3(a, b) / 15));
+      for (let k = 0; k <= n; k++) out.push({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n, z: a.z + ((b.z - a.z) * k) / n });
+    }
+    return out;
+  };
+  const adulto = adultoLimulo();
+  const mitad = (PASO_ARRIBA.anchoParte * adulto) / 2;
+  it("sale de su criadero y acaba dentro del pozo de la compuerta, más allá de la pared", () => {
+    expect(d3(w[0]!, cr.suelo)).toBeLessThan(5);
+    const fin = w[w.length - 1]!;
+    expect(d3(fin, E.centre)).toBeGreaterThan(E.r + adulto / 2);
+    expect(sal.r).toBeGreaterThanOrEqual(mitad + SALIDA_LIMULO.margen - 1e-6);
+  });
+  it("libre de todo, con su medio ancho y su margen alrededor: pisos, burbujas, agujero negro, troncos, Sol y planetas, la pared", () => {
+    // Desde que se despega de la pared (su segundo punto) hasta la boca de la compuerta (el penúltimo).
+    for (const p of muestras(1, w.length - 1)) {
+      expect(d3(p, E.centre)).toBeLessThanOrEqual(E.r - sal.r + 1e-6);
+      expect(d3(p, AGUJERO_NEGRO.centro)).toBeGreaterThan(AGUJERO_NEGRO.alcance + mitad);
+      for (const o of obstaculosVuelo(L)) expect(d3(p, o.c), o.id).toBeGreaterThan(o.r + mitad);
+      for (const t of L.hollow.trees) expect(Math.hypot(p.x - t.x, p.z - t.z), t.def.id).toBeGreaterThan(CRIADERO.tronco + mitad);
+      expect(libreDelSistemaSolar(p, mitad)).toBe(true);
+    }
+  });
+  it("libre del kraken, ronde por donde ronde (pase por donde pase, en cualquier momento)", () => {
+    const ps = muestras(0, w.length).filter((_, i) => i % 3 === 0);
+    for (const yaw of [0, 1, 2.2, Math.PI, 4.4, 5.5])
+      for (const t of [0, 47]) {
+        const K = krakenEnNave(S.esfera, yaw, t, 1);
+        for (const p of ps) expect(distanciaAlKraken(p, K), `yaw ${yaw}`).toBeGreaterThan(mitad);
+      }
+  });
+  it("entra por la compuerta (agrandada para él, T110): su último tramo sube por el eje del pozo", () => {
+    const g = compuerta("compuerta-arriba")!;
+    const boca = dondeCompuerta({ ...E.centre, r: E.r }, g);
+    const a = w[w.length - 2]!;
+    const b = w[w.length - 1]!;
+    for (const p of [a, b]) expect(Math.hypot(p.x - boca.x, p.z - boca.z) + mitad).toBeLessThan(ENTRADA_S2.pozoR);
+    expect(sal.pozo).toBeGreaterThan(0.5);
+    expect(sal.pozo).toBeLessThan(1);
+  });
+});
+
+describe("T120 (D158): el criadero del cangrejo, en el Mapa", () => {
+  it("su área abarca el criadero y su mirador está en el agua, fuera de las burbujas, mirándolo de cerca", () => {
+    const L = buildLayout(1);
+    const cr = criaderoLimulo(L);
+    const a = L.areas.find((q) => q.id === CRIADERO_LIMULO_AREA)!;
+    expect(a).toBeDefined();
+    expect(d3(a.centre, cr.c)).toBeLessThan(1);
+    const p = L.graph.points.find((q) => q.id === CRIADERO_LIMULO_POINT)!;
+    expect(a.point).toBe(p.id);
+    expect(d3(p, E.centre)).toBeLessThan(E.r - 20);
+    for (const o of obstaculosVuelo(L)) expect(d3(p, o.c), o.id).toBeGreaterThan(o.r);
+    expect(libreDelSistemaSolar(p, 5)).toBe(true);
+    expect(d3(p, cr.suelo)).toBeLessThan(cr.r * 3);
   });
 });

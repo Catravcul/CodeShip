@@ -16,6 +16,19 @@ export interface Delivery {
   hoursLeft: number;
   /** Arrived, but the store had no room for it («Almacén lleno», HC-02): it waits in the inbox. */
   waiting?: boolean;
+  /** T121 (D158): how an order leaves Earth (sanctuary 3's kingdom): its launcher's id and its carrier's («libre»: on its own). */
+  readonly via?: ViaEnvio;
+}
+
+export interface ViaEnvio {
+  readonly lanzador: string;
+  readonly portador?: string;
+}
+
+/** What a saved game keeps of the deliveries on their way (T121, D158: «los envíos del 6 en camino no se guardan»). */
+export interface DeliveriesSnapshot {
+  readonly next: number;
+  readonly list: readonly Delivery[];
 }
 
 /**
@@ -38,10 +51,23 @@ export class DeliveryLine implements StationInbox {
     return this.list;
   }
 
-  send(source: DeliverySource, label: string, goods: Amounts, hours: number): Delivery {
-    const d: Delivery = { id: this.nextId++, source, label, goods, hoursTotal: hours, hoursLeft: hours };
+  send(source: DeliverySource, label: string, goods: Amounts, hours: number, via?: ViaEnvio): Delivery {
+    const d: Delivery = { id: this.nextId++, source, label, goods, hoursTotal: hours, hoursLeft: hours, ...(via ? { via } : {}) };
     this.list.push(d);
     return d;
+  }
+
+  /** What is on its way, as plain JSON for the saved game. */
+  snapshot(): DeliveriesSnapshot {
+    return { next: this.nextId, list: this.list.map((d) => ({ ...d, goods: { ...d.goods } })) };
+  }
+
+  /** Back to a kept list (what cannot be read is dropped: nothing on its way). */
+  restore(s: unknown): void {
+    this.list.splice(0);
+    for (const d of leerEnvios(s)) this.list.push({ ...d });
+    const next = typeof (s as { next?: unknown } | undefined)?.next === "number" ? (s as { next: number }).next : 1;
+    this.nextId = Math.max(next, ...this.list.map((d) => d.id + 1), 1);
   }
 
   /** Arrived and waiting for room in the store. */
@@ -71,4 +97,21 @@ export class DeliveryLine implements StationInbox {
     }
     return landed;
   }
+}
+
+const num = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
+
+/** The deliveries a saved snapshot holds, checked (a broken one is left out). Pure: sanctuary 3 reads the 6's with it. */
+export function leerEnvios(s: unknown): Delivery[] {
+  const list = (s as { list?: unknown } | undefined)?.list;
+  if (!Array.isArray(list)) return [];
+  return list.flatMap((d): Delivery[] => {
+    if (!d || typeof d !== "object") return [];
+    const q = d as Record<string, unknown>;
+    if (!num(q.id) || typeof q.source !== "string" || typeof q.label !== "string" || !num(q.hoursTotal) || !num(q.hoursLeft)) return [];
+    const goods = q.goods && typeof q.goods === "object" ? Object.fromEntries(Object.entries(q.goods as Record<string, unknown>).filter(([, v]) => num(v))) as Amounts : {};
+    const v = q.via as Record<string, unknown> | undefined;
+    const via = v && typeof v.lanzador === "string" ? { lanzador: v.lanzador, ...(typeof v.portador === "string" ? { portador: v.portador } : {}) } : undefined;
+    return [{ id: q.id, source: q.source, label: q.label, goods, hoursTotal: q.hoursTotal, hoursLeft: q.hoursLeft, ...(q.waiting === true ? { waiting: true } : {}), ...(via ? { via } : {}) }];
+  });
 }

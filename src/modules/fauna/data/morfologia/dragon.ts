@@ -166,6 +166,8 @@ export function poseVueloDragon(m: Morfologia, alas: number, t: number, aleteand
     put(`tibia-v-${l}`, [0.4, 0, 0]);
   }
   put("cuello", [0.42 + (dormido ? 0.12 : 0), 0, 0]);
+  // D158 (T116): the mouth open, as in dragon-nubes-2.jpg (its teeth and the light inside: cuerpo-nube.ts); asleep, ajar.
+  put("mandibula", [dormido ? 0.15 : 0.5 + 0.06 * Math.sin(TAU * 0.05 * t), 0, 0]);
   // The tail straight behind (the builder curls it up 0,2 rad a segment), swaying a little from side to side.
   m.esqueleto.filter((h) => h.rol === "cola").forEach((h, i) => put(h.id, [-h.reposo[0] + 0.01 * Math.sin(TAU * 0.04 * t - i * 0.6), 0.03 * Math.sin(TAU * 0.05 * t - i * 0.5), 0]));
   for (const [id, d] of Object.entries(giro)) {

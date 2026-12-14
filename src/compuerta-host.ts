@@ -2,6 +2,7 @@ import type * as THREE from "three";
 import type { Walker } from "./adapters/input/walker";
 import { compuerta, type CompuertaS2, type DestinoCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
 import type { Procedure } from "@modules/sanctuary-one/data/retos";
+import type { PadSetup } from "./ui/game-pad";
 
 /**
  * EL ANFITRIÓN DE LAS COMPUERTAS (D124, T96; docs/design/santuario2.md «Las compuertas»): una compuerta de la nave lleva
@@ -36,6 +37,11 @@ export interface CompuertaEscenaHost {
   readonly destino?: string;
   /** T105: her state spells on now (id and name), for the scene's corner. */
   hechizosActivos?(): readonly { readonly id: string; readonly nombre: string }[];
+  /**
+   * T117 (D154: «el fondo marino es igual a cualquier otro entorno»): lo que el mando de la nave comparte con la escena
+   * (los hechizos, Misiones, el Mapa, Ajustes); la escena lo junta con lo suyo (application/nado-fondo.ts `mandoDeEscena`).
+   */
+  mando?(): PadSetup;
 }
 
 /** Una escena tras una compuerta. */
@@ -43,6 +49,8 @@ export interface EscenaCompuerta {
   readonly scene: THREE.Scene;
   frame(dt: number): void;
   dispose(): void;
+  /** T117 (D154): el Mapa lleva a un sitio de la escena (su id sin el prefijo); false si no lo tiene. */
+  ir?(sitio: string): boolean;
   /** Para las pruebas en vivo. */
   readonly debug?: unknown;
 }
@@ -73,6 +81,11 @@ export class CompuertaHost {
     return this.open?.e;
   }
 
+  /** T117: el id de la compuerta cuya escena está abierta. */
+  get gate(): string | undefined {
+    return this.open?.c.id;
+  }
+
   /** Empieza a descargar la escena de la compuerta `id` (mientras pasa la esclusa). */
   load(id: string): Promise<ModuloEscena> | undefined {
     const c = compuerta(id);
@@ -87,7 +100,7 @@ export class CompuertaHost {
     this.open?.e.dispose();
     const s = this.setup;
     s.camera.up.set(0, 1, 0);
-    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave(), aNado: !!o.aNado, ...(o.destino ? { destino: o.destino } : {}), hechizosActivos: () => s.hechizosActivos?.() ?? [] }, c);
+    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave(), aNado: !!o.aNado, ...(o.destino ? { destino: o.destino } : {}), hechizosActivos: () => s.hechizosActivos?.() ?? [], ...(s.mando ? { mando: () => s.mando!() } : {}) }, c);
     this.open = { c, e, aNado: !!o.aNado };
     s.changed?.(e);
     return true;

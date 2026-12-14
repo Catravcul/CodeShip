@@ -247,6 +247,12 @@ export class GrimorioJugadora {
     }
     let h = this.g.def(id);
     if (!h) return false;
+    // T117 (D155): un pasivo no se lanza: aprendido, ya está activo para siempre.
+    if (h.pasivo) {
+      if (!this.g.conoce(h.id)) return this.no(h, "no-lo-conoce");
+      this.e.say(`«${h.nombre}», pasivo: siempre activo desde que lo aprendiste, sin gastar energía. ${h.efecto.replace(/^pasivo: /, "")}`, 5);
+      return true;
+    }
     if (h.mundo?.tipo === "talla") return opcion ? this.elegirTalla(opcion) : this.tallaHechizo(h);
     if (h.mundo?.tipo === "forma") return opcion ? this.elegirForma(opcion) : this.abrirFormas(h);
     // T82 (D107): sin una opción de especie, un hechizo con ranges se lanza con lo elegido en ellos.
@@ -663,14 +669,14 @@ export class GrimorioJugadora {
     return {
       conocidos: () => {
         marcarActivos(this.esActivo);
-        return this.g.conocidos.map((h) => (this.g.activo(h.id) ? { ...h, nombre: `✓ ${nombreActivo(h)}`, efecto: `ACTIVO: púlsalo para cancelarlo${h.id === CAMBIO_DE_FORMA.id ? " (elige «Humana»)" : h.id === TALLA.id ? " (elige «Humana»: tu talla)" : ""}. ${h.efecto}` } : h));
+        return this.g.conocidos.map((h) => (h.pasivo ? { ...h, nombre: `✓ ${h.nombre}`, efecto: `PASIVO: siempre activo, no se lanza ni gasta energía. ${h.efecto}` } : this.g.activo(h.id) ? { ...h, nombre: `✓ ${nombreActivo(h)}`, efecto: `ACTIVO: púlsalo para cancelarlo${h.id === CAMBIO_DE_FORMA.id ? " (elige «Humana»)" : h.id === TALLA.id ? " (elige «Humana»: tu talla)" : ""}. ${h.efecto}` } : h));
       },
       estado: (id) => ({ fraccion: this.g.fraccion(id), falta: this.g.falta(id), listo: this.g.activo(id) || !this.g.porQueNo(id), activo: this.g.activo(id) }),
       energia: () => this.g.energia,
       recarga: () => this.g.lectura(),
       coste: (id) => this.g.def(id)?.coste ?? 0,
       lanzar: (id, opcion) => void this.lanzar(id, opcion),
-      deEstado: (id) => !!this.g.def(id)?.estado,
+      deEstado: (id) => !!this.g.def(id)?.estado || !!this.g.def(id)?.pasivo,
       activo: (id) => this.g.activo(id),
       activos: () => this.g.activos.map((h) => h.id),
       // T55: el mando abre su propio selector con ellas (con los colores de cada forma); donde la forma no cambia (las

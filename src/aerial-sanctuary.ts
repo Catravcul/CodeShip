@@ -115,7 +115,7 @@ import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
 import { s3AreaScopes } from "@modules/aerial-sanctuary/domain/area-scope";
 import { s3AreaCategory } from "@modules/aerial-sanctuary/domain/area-category";
 import { AreasWindow } from "./ui/areas-window";
-import { ESCENAS_S2, escenaS2, trasCompuerta } from "@modules/aerial-sanctuary/domain/mapa-nivel";
+import { ESCENAS_S2, escenaS2, irConCompuertaAbierta, trasCompuerta } from "@modules/aerial-sanctuary/domain/mapa-nivel";
 import { SettingsPanel } from "./ui/settings-panel";
 import { settings } from "./ui/settings-store";
 import { wholePlace } from "./ui/task-settings";
@@ -849,9 +849,17 @@ const islandOfArea = new Map<string, IslandId>([...L.areas.map((a) => [a.id, a.i
 const areasWindow = new AreasWindow(root, {
   here: () => island(),
   map: areaMap,
-  at: () => L.areas.find((a) => a.id === body.area)?.id,
+  // T117: behind a gate she is not in the ship's area she left.
+  at: () => (compuertaHost.gate ? undefined : L.areas.find((a) => a.id === body.area)?.id),
   go: (n) => {
     // T108 (D138): a place behind one of the 2's gates: to the gate, through it and on to the place.
+    // T117 (D154): behind a gate, a place of the same scene is reached there; any other, back through the gate first.
+    const abierta = compuertaHost.gate;
+    if (abierta) {
+      const r = irConCompuertaAbierta(n.id, abierta);
+      if (r.en === "aqui" && compuertaHost.current?.ir?.(r.sitio)) return;
+      compuertaHost.leave();
+    }
     const t = NIVEL === 2 ? trasCompuerta(n.id) : undefined;
     if (t) return irTrasCompuerta(n.label, t);
     goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "el Mapa");
@@ -1332,7 +1340,9 @@ function salirNadando(destino?: string): boolean {
   }
   fade();
   const nombres = (ids: readonly string[]) => ids.map((id) => `«${grimorio.g.def(id)?.nombre ?? id}»`).join(" y ");
-  say(`${nuevos.length ? `Los maestros del 2 te enseñan ${nombres(nuevos)}. ` : ""}${faltan.length ? `Lanzas ${nombres(faltan)}: ` : "Con «Abismo» y «Luz»: "}la esclusa se llena del agua del mar (${FONDO_MARINO.aguaFondoC.toLocaleString("es-ES")} °C, ~${Math.round(1 + FONDO_MARINO.marM.value / 10)} bar) y sales nadando…`, 4);
+  // T117 (D155): Abismo is passive (learnt, on for ever): only the active ones (the Light) are cast.
+  const lanza = faltan.filter((id) => !grimorio.g.def(id)?.pasivo);
+  say(`${nuevos.length ? `Los maestros del 2 te enseñan ${nombres(nuevos)}. ` : ""}${lanza.length ? `Lanzas ${nombres(lanza)}: ` : "Con «Abismo» (pasivo) y «Luz»: "}la esclusa se llena del agua del mar (${FONDO_MARINO.aguaFondoC.toLocaleString("es-ES")} °C, ~${Math.round(1 + FONDO_MARINO.marM.value / 10)} bar) y sales nadando…`, 4);
   void compuertaHost.enter(COMPUERTA_ARRIBA, { aNado: true, destino });
   return true;
 }
@@ -1382,13 +1392,15 @@ const compuertaHost = new CompuertaHost({
     }
   },
   hechizosActivos: () => grimorio.g.activos.map((h) => ({ id: h.id, nombre: h.nombre })),
+  // T117 (D154): the ship's pad goes on behind the gate: the spells, Misiones, the Mapa and the settings.
+  mando: () => padSetup,
   back: (c, aNado) => {
     GamePad.use(root, "santuario-3", padSetup);
     // T105: back swimming through the upper gate, in the ship's water under it (her spells stay on: she cancels them).
     if (aNado) {
       placeAtPoint("autosustento:esclusa");
       mode = { kind: "libre" };
-      say("De vuelta en la nave, nadando por la compuerta de arriba: «Abismo» y «Luz» siguen activos (cancélalos en los hechizos)", 5);
+      say(`De vuelta en la nave, nadando por la compuerta de arriba: «Abismo» es pasivo (siempre activo)${grimorio.g.activo("luz") ? "; tu «Luz» sigue encendida (apágala en los hechizos)" : ""}`, 5);
       return;
     }
     // T97: back from the nuclear plant, in the water in front of its gate.
@@ -3116,7 +3128,7 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   renderer,
   scene,
   /** D124 (T96): cruzar una compuerta (data/compuertas.ts) y su escena abierta. */
-  compuertas: { enter: (id: string) => compuertaHost.enter(id), leave: () => compuertaHost.leave(), get current() { return compuertaHost.current; }, esclusa: () => startEsclusa() },
+  compuertas: { enter: (id: string) => compuertaHost.enter(id), leave: () => compuertaHost.leave(), get current() { return compuertaHost.current; }, esclusa: () => startEsclusa(), nadando: (destino?: string) => salirNadando(destino) },
   dynRes,
   camera,
   rig,

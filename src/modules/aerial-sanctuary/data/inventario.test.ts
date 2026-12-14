@@ -571,6 +571,10 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(a.label).toBe("El dragón (protector)");
     expect(aLaPar(TALLA_DRAGON.largo)).toBe(true);
     expect(morfologia("dragon")?.santuario).toBe(3);
+    // D149 (T114): «el dragón debe representar al aire y nubes… también resalta que es eléctrico»: de nube, con rayos.
+    expect(morfologia("dragon")?.aspecto).toBe("nube-electrica");
+    expect(a.desc).toMatch(/nube/);
+    expect(a.desc).toMatch(/rayos/);
     const R = rondaDragon(N, buildMolinos("reino", 1.5));
     expect(R.radio - TALLA_DRAGON.envergadura / 2).toBeGreaterThan(R.ocupado.r);
     // Phase 2: the drones' code stays (their 48 and their pads), not their hangar in the kingdom.

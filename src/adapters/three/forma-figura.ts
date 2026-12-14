@@ -53,7 +53,8 @@ export class FormaFigura {
         const sp = morfologia(id);
         if (!sp) return void (this.humana.visible = true);
         const m = humanoEnForma(sp, this.rasgos);
-        f = new FiguraMorfologica(m);
+        // D149 (T114): a cloud form (the dragon) keeps a little of her colours in its cloud.
+        f = new FiguraMorfologica(m, { nube: { tinte: 0.3 } });
         f.root.name = `forma-${id}`;
         // T78: un insecto mide su largo (sin patas ni antenas, como en T54); otra especie, su medida mayor entera (el
         // pulpo con sus brazos, la ballena con su cola), para que ninguna tape la escena.
@@ -84,7 +85,7 @@ export class FormaFigura {
     this.gesto = g;
     if (g === "andar") this.tPaso += (dt * pasoVisibleHz(f.m, c.rapidezMs, largoM * this.k)) / pasoBaseHz(f.m);
     f.root.scale.setScalar(largoM * this.k);
-    f.aplicar(poseDeForma(f.m, g, g === "andar" ? this.tPaso : this.t));
+    f.aplicar(poseDeForma(f.m, g, g === "andar" ? this.tPaso : this.t), this.t);
   }
 }
 

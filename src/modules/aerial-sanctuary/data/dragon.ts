@@ -256,7 +256,7 @@ export function fichaDragon(b: FichaBuilder): void {
     island: "entrenamiento",
     label: "El dragón (protector)",
     desc:
-      `El protector del santuario 3, como la anaconda del 1 (D134, D135): un dragón de carne, escamas, cuernos, cuatro patas y alas de membrana, ` +
+      `El protector del santuario 3, como la anaconda del 1 (D134, D135): un dragón con cuernos, cuatro patas y alas de murciélago; desde D149 representa el aire y las nubes y es eléctrico: su cuerpo es una nube (bultos de cúmulo congesto, la nube que crece a cumulonimbo), le brillan los ojos, le salen bigotes de luz y lo cruzan rayos intranube (como los de verdad: ~30 000 K, destellos de ~0,2 s con 3–4 golpes de ~30 µs; NOAA NSSL). ` +
       `tan largo como ella: ${n0(TALLA_DRAGON.largo)} m de cabeza a cola y ${n0(TALLA_DRAGON.envergadura)} m de envergadura (×${n0(ESCALA_DRAGON)}). ` +
       `Su cuerpo es el de un volador posible: ${D.largoM.value} m, ${D.masaKg.value} kg y ${D.envergaduraM.value} m de alas como el Quetzalcoatlus, el mayor que voló; ` +
       `${n1(V.area)} m² de ala (${n0(V.carga)} N/m²), un ${D.musculoVuelo.value * 100} % de músculo de vuelo sobre la quilla; vuela desde ${n1(V.vMin)} m/s y crucero a ${n1(V.crucero)} m/s, ` +

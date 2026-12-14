@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { pose, type Pose } from "@modules/fauna/data/morfologia/gestos";
 import type { GestoId, Hueso, Morfologia } from "@modules/fauna/data/morfologia/tipos";
+import { CuerpoNube, type OpcionesNube } from "./cuerpo-nube";
 
 /**
  * Dibuja cualquier especie de la librería de morfología (docs/design/morfologia.md) con BLOQUES ARTICULADOS: cada hueso
@@ -41,10 +42,14 @@ export class FiguraMorfologica {
   private marcas: THREE.Group | null = null;
   /** El esqueleto con sus medidas de ahora (`remodelar`: el pulpo cambia de proporciones al crecer). */
   private esq: readonly Hueso[];
+  /** D149 (T114): si es de nube (`aspecto: "nube-electrica"`, el dragón), su cuerpo de nube con sus rayos. */
+  readonly nube: CuerpoNube | undefined;
+  /** El reloj de su último gesto (s): los rayos de la nube van con él. */
+  private reloj = 0;
 
   constructor(
     readonly m: Morfologia,
-    opts: { escala?: number } = {},
+    opts: { escala?: number; nube?: OpcionesNube } = {},
   ) {
     this.root.name = `morfologia-${m.id}`;
     this.root.scale.setScalar(m.largo.valor * (opts.escala ?? 1));
@@ -60,10 +65,15 @@ export class FiguraMorfologica {
       b.position.set(...h.centro);
       b.scale.set(h.tam[0] * (h.plegado ?? 1), h.tam[1], h.tam[2]);
       b.castShadow = true;
-      b.userData = { hueso: h.id, rol: h.rol };
+      b.userData = { hueso: h.id, rol: h.rol, tam: h.tam };
       nodo.add(b);
       this.nodos.set(h.id, nodo);
       this.bloques.set(h.id, b);
+    }
+    if (m.aspecto === "nube-electrica") {
+      this.nube = new CuerpoNube(this.root, [...this.bloques.values()], (b) => m.paleta[m.esqueleto.find((h) => h.id === b.userData.hueso)?.color ?? ""] ?? 0xffffff, m.id, opts.nube);
+      this.root.add(this.nube.root);
+      this.nube.update(0);
     }
   }
 
@@ -104,8 +114,12 @@ export class FiguraMorfologica {
     return [...this.bloques.values()];
   }
 
-  /** Pone una pose: giro desde el reposo, escala de lo que se estira, el cuerpo entero. */
-  aplicar(p: Pose): void {
+  /**
+   * Pone una pose: giro desde el reposo, escala de lo que se estira, el cuerpo entero. `t` (s): el reloj de la escena,
+   * para lo que se mueve solo (los rayos y los bigotes de la nube del dragón).
+   */
+  aplicar(p: Pose, t = this.reloj): void {
+    this.reloj = t;
     for (const h of this.esq) {
       const n = this.nodos.get(h.id)!;
       const d = p.giro[h.id];
@@ -116,11 +130,12 @@ export class FiguraMorfologica {
     }
     this.cuerpo.position.y = p.cuerpo.y;
     this.cuerpo.rotation.set(p.cuerpo.pitch, 0, p.cuerpo.roll);
+    this.nube?.update(t);
   }
 
   /** El gesto en el instante `t` (s). */
   animar(g: GestoId, t: number, tempo = 1): void {
-    this.aplicar(pose(this.m, g, t, tempo));
+    this.aplicar(pose(this.m, g, t, tempo), t);
   }
 
   /** Enseña las articulaciones (un punto rojo en cada una, visto a través del cuerpo). */
@@ -142,7 +157,10 @@ export class FiguraMorfologica {
       const mat = b.material as THREE.MeshStandardMaterial;
       b.material = si ? fantasma(mat) : (b.userData.solido ?? mat);
       if (si) b.userData.solido = mat;
+      // De nube: los huesos se ven (fantasma) y la nube no.
+      if (this.nube) b.visible = si;
     }
+    if (this.nube) this.nube.root.visible = !si;
   }
 
   /** A qué altura va el cuerpo (m de la escena): para que la cámara lo siga al volar. */

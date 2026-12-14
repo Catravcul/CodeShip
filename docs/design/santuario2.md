@@ -129,6 +129,11 @@ calcula en `balanceS2` con las tasas de `TASAS_S2`.
   - el microrreactor, los pozos geotérmicos y la ósmosis, con su «Ir» a la esclusa.
 
   El santuario 3, sobre las nubes, no tiene nada de esto.
+- **T108 (D136, D138)**: el Mapa del 2 solo lleva sitios del 2 (antes listaba la isla de Galápagos y las demás islas
+  del 3) y tiene tres escenas, con su chip: la nave, la **planta nuclear** (cada sala en su sitio; «Ir» cruza su
+  compuerta y anda hasta la sala) y el **fondo de la fosa** (la compuerta, el Limiting Factor, el cangrejo herradura
+  adulto, las chimeneas, el volcán, la carroña con la fauna hadal y los xenofióforos; «Ir» sale a nado con «Abismo» y
+  «Luz», o en submarino, y nada hasta el sitio). La Guía del 2 dibuja solo su nave. Detalle: [areas.md](areas.md).
 
 ### Lo que queda
 

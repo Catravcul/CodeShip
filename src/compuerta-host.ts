@@ -32,6 +32,8 @@ export interface CompuertaEscenaHost {
   reto(q: Procedure, beat: (index: number, part: number) => void, done: (ok: boolean, texto: string) => void): void;
   /** T105 (D137): she went through swimming (with «Abismo» and «Luz» on), not in the submarine. */
   readonly aNado?: boolean;
+  /** T108 (D138): the place she was going to from the ship's Mapa (a room of the plant, a place of the trench floor). */
+  readonly destino?: string;
   /** T105: her state spells on now (id and name), for the scene's corner. */
   hechizosActivos?(): readonly { readonly id: string; readonly nombre: string }[];
 }
@@ -55,7 +57,7 @@ export const ESCENAS_COMPUERTA: Partial<Record<DestinoCompuerta, () => Promise<M
   "planta-nuclear": () => import("./planta-nuclear"),
 };
 
-export interface CompuertaHostSetup extends Omit<CompuertaEscenaHost, "exit" | "aNado"> {
+export interface CompuertaHostSetup extends Omit<CompuertaEscenaHost, "exit" | "aNado" | "destino"> {
   /** Con la escena recién abierta (o undefined al salir): la nave oculta su HUD. */
   changed?(e: EscenaCompuerta | undefined): void;
   /** De vuelta en la nave por la compuerta `c` (T105: `aNado`, nadando, sin el submarino). */
@@ -78,14 +80,14 @@ export class CompuertaHost {
   }
 
   /** Cruza la compuerta `id`: abre su escena (T105: `aNado`, nadando en vez de en el submarino). */
-  async enter(id: string, o: { readonly aNado?: boolean } = {}): Promise<boolean> {
+  async enter(id: string, o: { readonly aNado?: boolean; readonly destino?: string } = {}): Promise<boolean> {
     const c = compuerta(id);
     const m = c && (await this.load(id));
     if (!c || !m) return false;
     this.open?.e.dispose();
     const s = this.setup;
     s.camera.up.set(0, 1, 0);
-    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave(), aNado: !!o.aNado, hechizosActivos: () => s.hechizosActivos?.() ?? [] }, c);
+    const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave(), aNado: !!o.aNado, ...(o.destino ? { destino: o.destino } : {}), hechizosActivos: () => s.hechizosActivos?.() ?? [] }, c);
     this.open = { c, e, aNado: !!o.aNado };
     s.changed?.(e);
     return true;

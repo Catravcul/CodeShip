@@ -114,6 +114,7 @@ import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
 import { s3AreaScopes } from "@modules/aerial-sanctuary/domain/area-scope";
 import { s3AreaCategory } from "@modules/aerial-sanctuary/domain/area-category";
 import { AreasWindow } from "./ui/areas-window";
+import { ESCENAS_S2, areasDelMapa, escenaS2, trasCompuerta } from "@modules/aerial-sanctuary/domain/mapa-nivel";
 import { SettingsPanel } from "./ui/settings-panel";
 import { settings } from "./ui/settings-store";
 import { wholePlace } from "./ui/task-settings";
@@ -678,6 +679,13 @@ function wayTo(t: { x: number; z: number }): { x: number; z: number } {
   return g ? side(g) : t;
 }
 const s3Plan = (() => {
+  // T108 (D136): the 2's guide draws only its ship (the sphere where the mountain stands on the plan), not the 3's islands.
+  if (NIVEL === 2) {
+    const r = NAVE.r;
+    const box = planBox([{ x0: PEAK.x - r, x1: PEAK.x + r, z0: PEAK.z - r, z1: PEAK.z + r }]);
+    const u = planUnit(box);
+    return { box, ground: "#0b1830", svg: `<circle cx="${PEAK.x}" cy="${PEAK.z}" r="${r}" fill="#2f7f9a" stroke="#9fd8e8" stroke-width="${(2 * u).toFixed(1)}"/>${planLabel(PEAK.x, PEAK.z - r - 3 * u, "La nave de agua", u, "#fff")}` };
+  }
   const box = planBox(L.islands.map((i) => rectToPlan(i.rect)));
   const u = planUnit(box);
   const COLOR: Record<string, string> = { entrenamiento: "#9fc27a", lanzadera: "#c9b48e", parque: "#7fae5a", muelle: "#b8a888", plataforma: "#a8a8a8", glaciar: "#eef7fb", bioma: "#6f9a4a" };
@@ -774,6 +782,12 @@ function guideMission(dt: number): void {
  * them as one place.
  */
 let wholeMap: AreaMap | undefined;
+/** T108 (D138): in the 2, what is behind a gate has its scene's chip («Planta nuclear», «Fondo de la fosa»). */
+const CHIP_ESCENA = { planta: "Planta nuclear", fondo: "Fondo de la fosa" } as const;
+function categoriaMapa(a: (typeof L.areas)[number]): string {
+  const e = NIVEL === 2 ? escenaS2(a.id) : "nave";
+  return e === "nave" ? s3AreaCategory(a) : CHIP_ESCENA[e];
+}
 /** A point of island `isl` on the map (the training island's outside is drawn by the hollow mountain's south gate). */
 function mapPoint(c: { x: number; y: number; z: number }, isl: string): { x: number; y: number; z: number } {
   const sur = L.hollow.gates[0];
@@ -786,7 +800,8 @@ function areaMap(): AreaMap {
   for (const isl of L.islands) {
     // (D62: on the clouds, nothing of the hall: the bee's comb stays in it, with the 2.)
     // D118 (T93): none of the helipads, the carpets' dock nor the runway.
-    const areas = L.areas.filter((a) => a.island === isl.id && !(NUBES && inHall(a.centre.x, a.centre.z)) && !(ZONA && areaRetirada(a.id)));
+    // T108 (D136): only this sanctuary's own places (the 2: its ship and what is behind its gates; the 3: the rest).
+    const areas = areasDelMapa(L.areas.filter((a) => a.island === isl.id), NIVEL, inHall, (id) => !!ZONA && areaRetirada(id));
     // The island's hierarchy (domain/area-scope.ts): its buildings and their floors.
     const tree = s3AreaScopes(areas);
     for (const sc of tree.scopes) {
@@ -796,7 +811,7 @@ function areaMap(): AreaMap {
     const onMap = (c: { x: number; y: number; z: number }) => mapPoint(c, isl.id);
     for (const a of areas) {
       const scope = tree.of(a.id);
-      nodes.push({ id: a.id, label: a.label, desc: a.desc, goal: a.point, fixture: a.point, centre: onMap(a.centre), half: a.half, category: s3AreaCategory(a), scope: { ...scope, isla: a.island, ...(ZONA ? { zona: zonaArea.get(a.id)! } : {}) } });
+      nodes.push({ id: a.id, label: a.label, desc: a.desc, goal: a.point, fixture: a.point, centre: onMap(a.centre), half: a.half, category: categoriaMapa(a), scope: { ...scope, isla: a.island, ...(ZONA ? { zona: zonaArea.get(a.id)! } : {}), ...(NIVEL === 2 ? { escena: escenaS2(a.id) } : {}) } });
     }
   }
   // D110 (T88): the two zones of the 3, each its entry («Ir» to the other loads it, through the door of the clouds).
@@ -807,7 +822,8 @@ function areaMap(): AreaMap {
       nodes.unshift({ id: `zona:${z}`, label: z === "reino" ? "Reino de las nubes (40 km)" : "La isla (bajo las nubes)", desc: z === "reino" ? `Los pisos y el nacimiento de la abeja a ~40 km, sobre el mar de nubes${ZONA === z ? " · aquí" : ": se llega subiendo volando hasta la capa de nubes de la isla"}` : `La isla de Galápagos al nivel del mar, bajo la capa de nubes${ZONA === z ? " · aquí" : ": se llega cayendo del reino hasta el mar de nubes"}`, goal: LLEGADA[z], fixture: LLEGADA[z], centre: { x: p.x, y: p.y, z: p.z }, half: { x: 40, y: 10, z: 40 }, category: "Zona", scope: { zona: z } });
     }
   }
-  const scopes: AreaScope[] = [...byKind.values()];
+  // T108 (D138): the 2's hierarchy starts with its three scenes: the ship, the nuclear plant and the trench floor.
+  const scopes: AreaScope[] = [...(NIVEL === 2 ? [ESCENAS_S2] : []), ...byKind.values()];
   wholeMap = { vehicle: "entrenamiento", nodes, links: [], scopes };
   return wholeMap;
 }
@@ -816,10 +832,16 @@ const areasWindow = new AreasWindow(root, {
   here: () => island(),
   map: areaMap,
   at: () => L.areas.find((a) => a.id === body.area)?.id,
-  go: (n) => goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "el Mapa"),
+  go: (n) => {
+    // T108 (D138): a place behind one of the 2's gates: to the gate, through it and on to the place.
+    const t = NIVEL === 2 ? trasCompuerta(n.id) : undefined;
+    if (t) return irTrasCompuerta(n.label, t);
+    goTo(n.goal, n.label, islandOfArea.get(n.id) ?? island(), "el Mapa");
+  },
   // «Personajes» (Berón ronda 5): the people of sanctuary 1 who are here (the trainers), where each is now.
+  // T108 (D136): only who is in this sanctuary now (the 2: in its ship; the 3: out of it).
   people: () => [
-    ...crowd.positions().map((q) => {
+    ...crowd.positions().filter((q) => inHall(q.x, q.z) === (NIVEL === 2)).map((q) => {
       const t = trainerById(q.id);
       const hoy = entrenadoraDelDia(q.id, dia())!.shift;
       const turno = [hoy.manana, hoy.mediodia].filter((x): x is number => x !== undefined);
@@ -828,7 +850,7 @@ const areasWindow = new AreasWindow(root, {
       return { id: q.id, name: t.name, desc: `Integrante · ${t.trade.split(":")[0]}${turno.length ? ` · hoy, puesto ${[...new Set(turno)].join(" y ")}` : ""}${enClase ? " · enseña los elementales sobre el mar" : q.flying ? " · volando" : q.there ? "" : " · de camino"}`, at: mapPoint(q, t.base) };
     }),
     // T21: the 17 giant insects, the sanctuary's encargados (members with their role and their day).
-    ...biome.maestros.last.map((h) => {
+    ...biome.maestros.last.filter((h) => inHall(h.x, h.z) === (NIVEL === 2)).map((h) => {
       const e = encargadoById(h.id);
       const at = h.oculto && h.post !== undefined ? stages.get(h.post)?.trainer : undefined;
       // T64: the 2's maestros (the water creatures) are no encargados: their materia and what they do now.
@@ -1241,7 +1263,7 @@ function frameActo(dt: number, m: Extract<Mode, { kind: "acto" }>): void {
  * sea floor, and back (data/planta-s2.ts viajeEsclusa; drawn by s2-fondo.ts): seated in its dome, the route seen as it
  * goes (the gates opening, the water's change, the shaft's lamps and ladder, the lock-house).
  */
-function startEsclusa(): void {
+function startEsclusa(destino?: string): void {
   if (!fondoS2) return;
   const E = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r };
   const ride = (subir: boolean, then: () => void) => {
@@ -1267,7 +1289,7 @@ function startEsclusa(): void {
   void compuertaHost.load(COMPUERTA_ARRIBA);
   ride(true, () => {
     say("Cruzando la compuerta…", 2);
-    void compuertaHost.enter(COMPUERTA_ARRIBA);
+    void compuertaHost.enter(COMPUERTA_ARRIBA, { destino });
   });
 }
 /**
@@ -1277,29 +1299,43 @@ function startEsclusa(): void {
  * not know them, the masters of the 2 teach them to her there); then the lock changes the water and the trench's scene
  * opens with her swimming (src/fondo-hadal.ts).
  */
-function salirNadando(): void {
+function salirNadando(destino?: string): boolean {
   const faltan = faltanParaNadar(peligrosDelAgua({ profM: FONDO_MARINO.marM.value, aguaC: FONDO_MARINO.aguaFondoC }), (id) => grimorio.g.activo(id));
   const nuevos = faltan.filter((id) => !grimorio.g.conoce(id));
   const fallan = grimorio.activarEstados(faltan, true);
   if (fallan.length) {
     const h = grimorio.g.def(fallan[0]!)!;
     const por = grimorio.g.porQueNo(h.id);
-    return say(`Para salir nadando te falta «${h.nombre}»: ${por === "sin-energia" ? "no te queda energía mágica (espera un poco)" : por === "enfriandose" ? "se está enfriando" : "no lo sabes"}`, 4);
+    say(`Para salir nadando te falta «${h.nombre}»: ${por === "sin-energia" ? "no te queda energía mágica (espera un poco)" : por === "enfriandose" ? "se está enfriando" : "no lo sabes"}`, 4);
+    return false;
   }
   fade();
   const nombres = (ids: readonly string[]) => ids.map((id) => `«${grimorio.g.def(id)?.nombre ?? id}»`).join(" y ");
   say(`${nuevos.length ? `Los maestros del 2 te enseñan ${nombres(nuevos)}. ` : ""}${faltan.length ? `Lanzas ${nombres(faltan)}: ` : "Con «Abismo» y «Luz»: "}la esclusa se llena del agua del mar (${FONDO_MARINO.aguaFondoC.toLocaleString("es-ES")} °C, ~${Math.round(1 + FONDO_MARINO.marM.value / 10)} bar) y sales nadando…`, 4);
-  void compuertaHost.enter(COMPUERTA_ARRIBA, { aNado: true });
+  void compuertaHost.enter(COMPUERTA_ARRIBA, { aNado: true, destino });
+  return true;
 }
 /** D124 (T96): the upper gate's id (data/compuertas.ts). */
 const COMPUERTA_ARRIBA = "compuerta-arriba";
 /** T97 (D125): the nuclear plant's gate, and its place in the water in front of it (data/planta-s2.ts). */
 const COMPUERTA_PLANTA_ID = "compuerta-planta";
 /** T97: through the plant's gate: its lock fills, empties on the other side, and the plant's scene opens. */
-function cruzarCompuertaPlanta(): void {
+function cruzarCompuertaPlanta(destino?: string): void {
   fade();
   say("La esclusa de la compuerta se cierra y se vacía…", 2);
-  void compuertaHost.enter(COMPUERTA_PLANTA_ID);
+  void compuertaHost.enter(COMPUERTA_PLANTA_ID, { destino });
+}
+/**
+ * T108 (D138): «Ir» from the Mapa to a place behind a gate: to the gate (flying, or teleported if she chose it), through
+ * it (the plant's lock; the upper gate swimming with «Abismo» and «Luz», or in the submarine if she cannot cast them) and,
+ * in the scene behind it, on to the place.
+ */
+function irTrasCompuerta(label: string, t: { readonly compuerta: string; readonly sitio: string }): void {
+  const planta = t.compuerta === COMPUERTA_PLANTA_ID;
+  goTo(planta ? PUNTO_COMPUERTA_PLANTA : "autosustento:esclusa", label, "entrenamiento", "el Mapa", () => {
+    if (planta) return cruzarCompuertaPlanta(t.sitio);
+    if (!salirNadando(t.sitio)) startEsclusa(t.sitio);
+  });
 }
 /**
  * D124 (T96): the gates' host. Through a gate, its scene (loaded apart) takes the frame; back through the same gate, the
@@ -2981,7 +3017,9 @@ function frame(now: number): void {
   sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
   const area = L.areas.find((a) => a.id === body.area)?.label;
   const flying = mode.kind === "vuelo" || (mode.kind === "mano" && !mode.s.onGround);
-  const where = `${clockText(hour())} · ${vuelo.flying ? `Volando x${vuelo.gear} · ` : ""}` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islandById.get(isl)!.name} · Ascensor del tronco` : `${islandById.get(isl)!.name}${area && area !== islandById.get(isl)!.name ? ` · ${area}` : ""}`);
+  // T108: on the island, its own name (the training island's is the kingdom's: «Reino de las nubes»).
+  const islName = ISLA_Z && isl === "entrenamiento" ? "La isla" : islandById.get(isl)!.name;
+  const where = `${clockText(hour())} · ${vuelo.flying ? `Volando x${vuelo.gear} · ` : ""}` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islName} · Ascensor del tronco` : `${islName}${area && area !== islName ? ` · ${area}` : ""}`);
   const enHangar = dragonDrones && body.area === HANGAR_DRONES ? ` · Dragón: ${dragonDrones.fase === "recarga" ? `cargando ${Math.round(100 * dragonDrones.bateria)} %, despega en ${Math.ceil(dragonDrones.quedaS / 60)} min` : dragonDrones.fase === "ronda" ? `de ronda, vuelve en ${Math.ceil(dragonDrones.quedaS / 60)} min` : dragonDrones.fase === "aterriza" ? "aterrizando" : "despegando"}` : "";
   // D135: at the kingdom's start (the crown of Ciencias, where its card in the Map takes her), what the dragon does.
   const enMirador = dragon && L.areas.find((a) => a.id === body.area)?.point === LLEGADA.reino ? ` · El dragón: ${dragon.estado.label}` : "";

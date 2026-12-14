@@ -81,9 +81,10 @@ describe("los pisos sobre sus nubes (D62)", () => {
 
       it("D74: lo que estaba sobre el mar, cada uno sobre su nube (colosal si es grande) en un segundo anillo alrededor de la cumbre; su cubierta es la cima de la nube", () => {
         const E = L.nubes!.estructuras;
-        expect(E.map((e) => e.id).sort()).toEqual(["lanzadera", "muelle", "parque", "pista", "plataforma"]);
+        // D140 (T107): the Starship tower's cloud, inside the old crown (its own radius).
+        expect(E.map((e) => e.id).sort()).toEqual(["lanzadera", "muelle", "parque", "pista", "plataforma", "recepcion"]);
         for (const e of E.filter((q) => q.id !== "pista")) {
-          expect(Math.hypot(e.x - CENTRO_NUBES.x, e.z - CENTRO_NUBES.z), e.id).toBeCloseTo(RING_ESTRUCTURAS_M, 3);
+          expect(Math.hypot(e.x - CENTRO_NUBES.x, e.z - CENTRO_NUBES.z), e.id).toBeCloseTo(e.id === "recepcion" ? NUBES_ESTRUCTURAS.recepcion.r! : RING_ESTRUCTURAS_M, 3);
           // Clear of the floors' crown.
           for (const f of H.esferas) expect(Math.hypot(e.x - f.burbuja.c.x, e.z - f.burbuja.c.z), `${e.id} ${f.def.id}`).toBeGreaterThan(e.r + f.burbuja.r + 40);
           for (const g of E) if (g !== e && g.id !== "pista") expect(Math.hypot(e.x - g.x, e.z - g.z), `${e.id} ${g.id}`).toBeGreaterThan(e.r + g.r + 40);

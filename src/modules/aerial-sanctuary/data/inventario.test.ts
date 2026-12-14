@@ -238,7 +238,8 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(N.lifts).toHaveLength(0);
     expect(N.props.some((q) => q.kind === "tree" || q.kind === "lift-shaft")).toBe(false);
     // D139: the two controls left their clouds for the launch pad's column and the Campos molino.
-    expect(N.nubes!.estructuras.map((e) => e.id).sort()).toEqual(["lanzadera", "muelle", "parque", "pista", "plataforma"]);
+    // D140 (T107): and the Starship tower's, the reception of the 6.
+    expect(N.nubes!.estructuras.map((e) => e.id).sort()).toEqual(["lanzadera", "muelle", "parque", "pista", "plataforma", "recepcion"]);
     expect(N.world.waters.find((w) => w.id === "mar")).toBeDefined();
     const P = N.hollow;
     expect(P.escena).toBe("nubes");
@@ -595,6 +596,18 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(N.areas.some((a) => a.id === "entrenamiento:nbl")).toBe(false);
     expect(buildLayout(1.5).areas.some((a) => a.id === "entrenamiento:nbl")).toBe(true);
   }, 30000); // CI es ~3× más lenta (5 s por defecto)
+
+  it("§18 D140 (T107): la recepción del 6, parte del lanzacohetes: la sala de integración y el almacén en la 39A, y la torre de la Starship con sus pisos, en el Mapa y con sus retos", () => {
+    // Berón 2026-12-14: «investiga si nos falta una fábrica en el reino de las nubes realista o si nos falta otra lanzadera o una estación para recibir los componentes que sanctuary6 envíe del espacio».
+    const N = buildLayout(1.5, "nubes");
+    const names = N.lanzacohetes!.arbol.towers.flatMap((t) => t.floors.map((f) => f.name));
+    expect(names).toEqual(expect.arrayContaining(["Sala de integración de cargas", "Almacén de recepción"]));
+    const R = N.recepcion!;
+    expect(R.arbol.towers.flatMap((t) => t.floors.map((f) => f.name))).toEqual(["Control de captura", "Garaje del submarino de carga", "Sala de muestras del 6", "Taller de naves del 6"]);
+    expect(N.areas.some((a) => a.id === "recepcion:cubierta" && a.island === "plataforma")).toBe(true);
+    expect(N.props.find((p) => p.kind === "starship-torre")?.size?.y).toBe(146);
+    for (const id of ["recepcion-captura", "recepcion-losetas", "recepcion-lanzar", "recepcion-integracion", "recepcion-almacen"]) expect(N.machines.find((m) => m.id === id)?.kind, id).toBe("servicio");
+  }, 30000);
 
   it("§15 D115, D117 (T90, T92): los molinos-árbol (edificios-árbol del 1 con la hélice del Dongfang en una cara, en la corriente en chorro) sustituyen a los E-33, y la hidráulica recoge en la isla el agua que cae de las nubes", () => {
     // Berón 2026-12-12: «los molinos pasan a ser edificios-árbol colosales… la hélice ocupa una cara» (D115).

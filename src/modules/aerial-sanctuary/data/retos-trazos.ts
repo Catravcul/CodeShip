@@ -48,6 +48,12 @@ export const RETO_COMPOUNDS: readonly RetoCompound[] = [
   { match: "s3-veggie", compound: "co2", why: "Las lechugas de Veggie toman el CO₂ del aire de la cabina para crecer" },
   { match: "s3-impresora", compound: "pet", why: "El filamento de la impresora es un poliéster (PETG, de la familia del PET)" },
   { match: "s3-reunion", compound: "celulosa", why: "En la reunión de los lunes se apuntan las tareas de la semana: papel, celulosa" },
+  // D140 (T107): the reception of sanctuary 6 in the kingdom (data/recepcion-s6.ts RETOS_RECEPCION).
+  { match: "s3-recepcion-captura", compound: "metano", why: "La Starship que vuelve del 6 se frena con sus Raptor, que queman metano con oxígeno líquido, hasta que los brazos de la torre la cazan" },
+  { match: "s3-recepcion-integracion", compound: "tetroxido", why: "Antes de salir, la Dragon de carga se llena de hipergólicos: el N₂O₄ de sus Draco arde al tocar la monometilhidracina" },
+  { match: "s3-recepcion-almacen", compound: "co2", why: "Lo frío que baja del 6 viaja en hielo seco y en congeladores: el hielo seco es CO₂ sólido a −78 °C" },
+  { match: "s3-recepcion-losetas", compound: "forsterita", why: "Las losetas del escudo térmico son cerámica de silicatos; la forsterita es el silicato de magnesio de las cerámicas refractarias (la composición de las de SpaceX no está publicada)" },
+  { match: "s3-recepcion-lanzar", compound: "oxigeno", why: "Una Starship llena lleva unas 3 800 t de oxígeno líquido, casi cuatro de cada cinco kilos de su propulsante" },
 ];
 
 /** The compound a sanctuary-3 challenge is drawn as (none for one not in the table: it keeps the sheet). */

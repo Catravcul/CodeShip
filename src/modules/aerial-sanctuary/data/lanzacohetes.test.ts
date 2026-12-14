@@ -26,7 +26,7 @@ describe("el lanzacohetes del 3: un edificio-árbol de agua a escala real (D116,
       expect(P.en.y).toBe(nube.y);
     });
     it(`k=${k}: la regla de altura de Cold Sanctuary: la cubierta, 30 m sobre lo más alto de los pisos`, () => {
-      const top = Math.max(...L.world.floors.filter((f) => f.y > 300 && !f.area.startsWith("plataforma:") && !f.area.includes("lanzacohetes")).map((f) => f.y));
+      const top = Math.max(...L.world.floors.filter((f) => f.y > 300 && !f.area.startsWith("plataforma:") && !f.area.includes("lanzacohetes") && !f.area.includes("torre-starship") && !f.area.startsWith("recepcion:")).map((f) => f.y));
       expect(P.cubiertaY).toBeGreaterThanOrEqual(top + 30);
       expect(P.altura.why).toMatch(/\+ 30 m/);
       expect(L.islands.find((i) => i.id === "plataforma")!.deckY).toBe(P.cubiertaY);

@@ -133,6 +133,7 @@ import { S3Rigs } from "./adapters/three/s3-rigs";
 import { S3Simulators, paintRendezvous, paintSimScreen, type SimKind } from "./s3-simulators";
 import { S3Launch } from "./adapters/three/s3-launch";
 import { delLanzacohetes } from "@modules/aerial-sanctuary/data/lanzacohetes";
+import { RETOS_RECEPCION, delaTorreStarship } from "@modules/aerial-sanctuary/data/recepcion-s6";
 import { S3Biome } from "./s3-biome";
 import { S3Abeja } from "./s3-abeja";
 import { S2Emblema } from "./s2-emblema";
@@ -253,10 +254,10 @@ const sinLosa = new Set(L.nubes?.sinLosa ?? []);
 const fMid = (f: { x0: number; x1: number; z0: number; z1: number }, y: number) => ({ x: (f.x0 + f.x1) / 2, y, z: (f.z0 + f.z1) / 2 });
 // D113 (T89): in the kingdom the floors leave their clouds: the structures' decks are drawn again, and each cloud's top
 // round a floor is its wooden deck (sanctuary 1's planks, woodDeck), not a cloud.
-const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0) && enZona(fMid(f, f.y), f.area) && !(L.lanzacohetes && delLanzacohetes(f.area)) && !(NUBES && (L.hollow.s1Floors.has(f.id) || f.id.includes(":cubierta-") || (!REINO_Z && sinLosa.has(f.area)))));
+const floorsOut = L.world.floors.filter((f) => !inHall(f.x0, f.z0) && enZona(fMid(f, f.y), f.area) && !(L.lanzacohetes && delLanzacohetes(f.area)) && !(L.recepcion && delaTorreStarship(f.area)) && !(NUBES && (L.hollow.s1Floors.has(f.id) || f.id.includes(":cubierta-") || (!REINO_Z && sinLosa.has(f.area)))));
 // The floors of glass of the spheres are drawn with them (s3-pisos-esfera.ts), not as boxes.
 const floorsIn = L.world.floors.filter((f) => inHall(f.x0, f.z0) && !L.hollow.s1Floors.has(f.id) && !f.id.includes(":cubierta-"));
-const watersOut = L.world.waters.filter((w) => (!inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000) && !(L.lanzacohetes && delLanzacohetes(w.area)) && !(NUBES && s1Waters.has(w.id)) && (!ZONA || WORLD.waters.includes(w)));
+const watersOut = L.world.waters.filter((w) => (!inHall(w.x0, w.z0) || w.x1 - w.x0 > 4000) && !(L.lanzacohetes && delLanzacohetes(w.area)) && !(L.recepcion && delaTorreStarship(w.area)) && !(NUBES && s1Waters.has(w.id)) && (!ZONA || WORLD.waters.includes(w)));
 const watersIn = L.world.waters.filter((w) => inHall(w.x0, w.z0) && w.x1 - w.x0 < 4000 && !s1Waters.has(w.id) && !isHallLake(w.id));
 const seaMesh = buildSea(L.world.waters.filter((w) => w.id.endsWith("-piscina") && enZona(fMid(w, w.yTop), w.area)));
 // D76 (T67): the sea is water again round the island (T62 had drawn it as a sea of clouds).
@@ -1418,7 +1419,7 @@ const serviceSteps = new StepShow();
 scene.add(serviceSteps.root);
 
 /** A service's challenge: the campus's (data/campus.ts) or, in sanctuary 2, its plant's (data/fondo-marino.ts RETOS_S2, D65). */
-const retoDeServicio = (id: string) => CAMPUS_RETOS[id] ?? RETOS_S2[id];
+const retoDeServicio = (id: string) => CAMPUS_RETOS[id] ?? RETOS_S2[id] ?? RETOS_RECEPCION[id];
 /** A campus service's challenge (data/campus.ts CAMPUS_RETOS), on the sheet like every other, acted out at the service. */
 function startService(m: MachineDef): void {
   const q = m.reto ? retoDeServicio(m.reto) : undefined;
@@ -2113,7 +2114,7 @@ function renderCard(): void {
   else if (m.kind === "submarino") acts = `<button class="primary" data-act="nadar">Salir nadando al fondo</button><button data-act="submarino">Subir al submarino (Limiting Factor)</button>`;
   else if (m.kind === "compuerta") acts = `<button class="primary" data-act="compuerta">Cruzar la compuerta: la planta nuclear</button>`;
   else if (m.kind === "comedor") acts = `<button class="primary" data-act="comer">Comer</button>`;
-  else if (m.kind === "servicio" && m.reto && retoDeServicio(m.reto)) acts = `<button class="primary" data-act="servicio" data-title="${esc(retoDeServicio(m.reto)!.title)}">Empezar el reto</button>`;
+  else if (m.kind === "servicio" && m.reto && retoDeServicio(m.reto)) acts = `<button class="primary" data-act="servicio" data-reto="${esc(m.reto)}" data-title="${esc(retoDeServicio(m.reto)!.title)}"${retoDeServicio(m.reto)!.palabra ? ` data-palabra="${esc(retoDeServicio(m.reto)!.palabra!)}"` : ""}>Empezar el reto</button>`;
   else if (m.post !== undefined && otroSantuario(m.post)) {
     acts = `<button data-act="reto" data-why="${esc(otroSantuario(m.post)!)}" disabled>Empezar el reto</button>`;
     why = `<p class="cm-why"><b aria-hidden="true">⊘</b> ${esc(otroSantuario(m.post)!)}${passed.has(m.post) ? ` · <b class="cm-ok">✓ Superado</b>` : ""}</p>`;

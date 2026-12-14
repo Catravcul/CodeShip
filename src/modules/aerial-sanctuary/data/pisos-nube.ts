@@ -152,8 +152,8 @@ export const enLasNubes = (x: number, z: number, y?: number): boolean => Math.ab
  * (nuestro) that they hold them; the kinds, real.
  */
 export const RING_ESTRUCTURAS_M = 1050;
-export type NubeEstructuraId = "lanzadera" | "parque" | "muelle" | "plataforma" | "lanzadera-control" | "parque-control";
-export const NUBES_ESTRUCTURAS: Readonly<Record<NubeEstructuraId, { readonly az: number; readonly cima: number; readonly grosor: number; readonly colosal: boolean; readonly label: string }>> = {
+export type NubeEstructuraId = "lanzadera" | "parque" | "muelle" | "plataforma" | "lanzadera-control" | "parque-control" | "recepcion";
+export const NUBES_ESTRUCTURAS: Readonly<Record<NubeEstructuraId, { readonly az: number; readonly cima: number; readonly grosor: number; readonly colosal: boolean; readonly label: string; readonly r?: number }>> = {
   parque: { az: 185, cima: 330, grosor: 240, colosal: true, label: "Parque energético" },
   "parque-control": { az: 212, cima: 385, grosor: 90, colosal: false, label: "Control de energía" },
   muelle: { az: 232, cima: 380, grosor: 85, colosal: false, label: "Muelle aéreo" },
@@ -161,11 +161,14 @@ export const NUBES_ESTRUCTURAS: Readonly<Record<NubeEstructuraId, { readonly az:
   // The launch control at more than 300 m from the Electron (Cold Sanctuary's rule; Rocket Lab's own range is wider).
   "lanzadera-control": { az: 292, cima: 390, grosor: 90, colosal: false, label: "Control de misión de la lanzadera" },
   plataforma: { az: 325, cima: 345, grosor: 190, colosal: true, label: "Plataforma de tripulación" },
+  // D140 (T107): the Starship tower of the launch pad, inside the old crown (`SITIO_LIBRE_T107`), ≥ 300 m from everything.
+  recepcion: { az: 240, r: 500, cima: 345, grosor: 190, colosal: true, label: "Torre de la Starship (recepción del 6)" },
 };
 /** A structure's cloud's middle on the plan, world m. */
 export const centroEstructura = (id: NubeEstructuraId): { x: number; z: number } => {
   const a = (NUBES_ESTRUCTURAS[id].az * Math.PI) / 180;
-  return { x: CENTRO_NUBES.x + RING_ESTRUCTURAS_M * Math.cos(a), z: CENTRO_NUBES.z + RING_ESTRUCTURAS_M * Math.sin(a) };
+  const r = NUBES_ESTRUCTURAS[id].r ?? RING_ESTRUCTURAS_M;
+  return { x: CENTRO_NUBES.x + r * Math.cos(a), z: CENTRO_NUBES.z + r * Math.sin(a) };
 };
 /**
  * The glacier's blue-ice runway (3 km, Union Glacier's) and its apron with the Il-76MDK, on a ROLL CLOUD (WMO 2017:

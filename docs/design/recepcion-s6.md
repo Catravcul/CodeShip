@@ -1,0 +1,113 @@
+# La recepción del 6 en el reino de las nubes (T107, D140)
+
+> Berón, 2026-12-14 ([plan-2026-12-14.md](../plan-2026-12-14.md)): «en sanctuary6 se realizan pedidos que lleguen de la
+> tierra para provisiones y partes de naves o hasta naves enteras no? Investiga si nos falta una fábrica en el reino de
+> las nubes realista o si nos falta otra lanzadera o una estación para recibir los componentes que sanctuary6 envíe del
+> espacio».
+
+Código: `aerial-sanctuary/domain/recepcion.ts` (la física, con pruebas), `data/recepcion-s6.ts` (datos con fuente, el
+flujo, la torre, los pisos y los retos), `data/layout.ts` `buildTorreStarship`, `adapters/three/s3-recepcion.ts` (el
+dibujo), los pisos en `sanctuary-one/data/floors/recepcion.ts` y su equipo en `sanctuary-one/data/models/recepcion.ts`.
+Pruebas: `domain/recepcion.test.ts`, `data/recepcion-s6.test.ts`, inventario §18
+([santuario3-estructura.md](santuario3-estructura.md)).
+
+![La torre de la Starship del lanzacohetes: la mesa con el Super Heavy y la Starship de carga para el 6, la torre de 146 m con sus brazos, la nave que ha vuelto en su soporte, y debajo las dos columnas de agua con sus pisos](../screenshots/t107-torre-starship.jpg)
+
+## La respuesta corta
+
+| Pregunta | Respuesta | Por qué |
+| --- | --- | --- |
+| **¿Falta una fábrica realista?** | **No.** | Las naves, los motores y las provisiones se fabrican en la Tierra, en fábricas con miles de personas y sus proveedores (Hawthorne, McGregor, Starbase; la comida y las bolsas de la ISS se empaquetan en Kennedy y Houston). Ni SpaceX fabrica en la plataforma: allí solo **integra** (el hangar de la 39A, que el reino ya tiene: la «Fábrica de cohetes»). Lo que faltaba era la **sala de integración de cargas** (una PPF, como la SSPF de Kennedy) y el **almacén**: donde se recibe, se revisa, se pesa y se mete la carga en su nave. |
+| **¿Falta otra lanzadera?** | **Sí: la torre de la Starship.** | La 39A del reino lanza Falcon 9 y Falcon Heavy (22,8 y 63,8 t a órbita baja, desechables). Una nave entera o una pieza grande para el 6 necesita Starship (35 t el bloque 2, 100 t el bloque 3, objetivo), que no cabe en la 39A: lleva su propia torre (como la de Starbase, y la que SpaceX levanta junto a la 39A). |
+| **¿Falta una estación de recepción?** | **Sí, y tiene que ser esa misma torre.** | A 40 km el aire tiene **0,0040 kg/m³**: cuatro veces menos que la superficie de Marte (~0,016, NASA). Un paracaídas que deja una Dragon en el mar a 24 km/h la bajaría por el reino a **~116 m/s** (420 km/h). Una Starship que cae de panza llega al reino a **~1,2 km/s** (a nivel del mar, ~70 m/s): solo un **aterrizaje propulsado** la para, con ~1,3 km/s de frenado y **~64 t de propulsante** (al nivel del mar, ~3 t), y la torre la caza con sus brazos (real: el Super Heavy desde 2024, la nave desde el vuelo 15, noviembre de 2026). Lo que vuelve con paracaídas (Dragon, Varda) no puede parar en el reino: lo cruza y amerriza junto a la isla. |
+
+Los números salen de `domain/recepcion.ts` con la atmósfera estándar de 1976 (`aire`): velocidad terminal
+√(2mg/ρCdA) y Tsiolkovsky. La Starship de vuelta se toma de 135 t (100 t en seco + 35 t de carga) con 450 m² de panza y
+Cd 1, y sus Raptor de nivel del mar a ~350 s cerca del vacío (**nuestro**, de los datos reales); las pérdidas por
+gravedad del frenado, un 10 % (**nuestro**).
+
+## El flujo en los dos sentidos
+
+| Sentido | Paso | Dónde | Etiqueta |
+| --- | --- | --- | --- |
+| Subida | El 6 pide a la Tierra en su ventana «Importar» (kits, piezas, naves enteras: [importacion.md](importacion.md)) | santuario 6 | nuestro |
+| Subida | Se fabrica en la Tierra | Tierra | real |
+| Subida | Sube al reino en una Starship de carga punto a punto y la torre la caza | torre de la Starship | en desarrollo ([Rocket Cargo](https://en.wikipedia.org/wiki/Rocket_Cargo): ~100 t en < 1 h, contrato de 2022 con SpaceX) |
+| Subida | Se recibe, se revisa, se pesa y se guarda | almacén de recepción (39A) | real |
+| Subida | Se integra: en bolsas en la Dragon o la Cygnus, o en la bodega de la Starship | sala de integración de cargas (39A) o la torre | real |
+| Subida | Despega: Falcon 9 / Falcon Heavy desde la 39A; Starship desde su torre (`viaDelPedido`) | lanzacohetes | real |
+| Subida | En órbita baja, la Starship se recarga de propulsante | órbita baja | en desarrollo (demostración de la NASA prevista en 2027) |
+| Subida | Hohmann a 2,21 UA (372 días); el brazo la atraca | santuario 6 | real |
+| Bajada | El 6 devuelve muestras, piezas para reparar o la nave entera | santuario 6 | nuestro |
+| Bajada | Entra directa (~12 km/s desde 2,2 UA) o se frena antes con pasadas de **aerofrenado** por la alta atmósfera (como la Mars Reconnaissance Orbiter en Marte) | atmósfera | real |
+| Bajada | Frenado propulsado a 40 km y captura en la torre | torre de la Starship | real (captura) |
+| Bajada | Lo pequeño, en cápsula: la Dragon (2 507 kg de bajada) o una Varda (W-1 en Utah, 2024; W-2 y W-3 en Koonibba, 2025) cruza el reino con paracaídas y amerriza junto a la isla; la recoge un barco. La Cygnus y la HTV no vuelven: se queman con la basura | mar de la isla | real |
+| Bajada | Las muestras se abren en nitrógeno; las piezas y la nave, al taller | sala de muestras y taller de naves (torre) | real |
+| Bajada | La carga baja de la cubierta a los pisos por el tronco de agua en el submarino de obra | garaje del submarino de carga | ficción (Cold Sanctuary) |
+
+**Nuestro**: en la realidad lo más barato sería lanzar directo desde la Tierra; aquí todo pasa por el reino porque el 3
+es la puerta del 6 (D114). El precio de los pedidos no cambia (`importQuote` cuenta desde la órbita baja).
+
+## Lo construido (D139: pisos solo en molinos-árbol o en el lanzacohetes)
+
+- **En la 39A del lanzacohetes**, los dos pisos que T106 dejó libres:
+  - **Sala de integración de cargas** (columna 1): la Dragon de carga en su soporte con la escotilla lateral abierta y la
+    plataforma de trabajo (4 m × 4,5 m, real), la sala limpia ISO 8 con sus filtros HEPA, la mesa de propiedades de masa,
+    el carro de hipergólicos (MMH y N₂O₄ para los Draco), el carro de transporte, la grúa pórtico de 5 t, el puesto del
+    inventario y las bolsas listas. Reto **«Carga»**: integrar un pedido del 6 en la Dragon.
+  - **Almacén de recepción** (columna 2): estanterías de bolsas CTB, palés de M-01, congeladores de −80 °C (como el Polar
+    y el MELFI), la carretilla y el inventario con código de barras (IMS). Reto **«Almacén»**: recibir y guardar lo que baja.
+- **La torre de la Starship**, la segunda plataforma del lanzacohetes, en el hueco de T107 (`SITIO_LIBRE_T107`: a 500 m
+  del centro, acimut 240°, sobre su nube colosal; a > 500 m de los molinos y a > 550 m de las otras nubes):
+  - Dos columnas que son edificios-árbol del 1 (`buildTowers`) con sus pisos: **Control de captura** (muro de vídeo,
+    consolas, radio, dinámica de vuelo, meteorología; reto **«Despegue»**: lanzar un pedido al 6 vaciando el reino),
+    **Garaje del submarino de carga**, **Sala de muestras del 6** (guanteras de nitrógeno como las de Bennu en Houston,
+    microscopios, criogénicos, vitrina) y **Taller de naves del 6** (Raptor en sus soportes, plataformas de tijera,
+    losetas del escudo, grúa pórtico).
+  - La cubierta de madera a la misma altura que la de la 39A (la misma regla de altura: 618 m de la escena) con la
+    **mesa de lanzamiento** (seis patas, su anillo y la placa de acero refrigerada), el **Super Heavy (71 m) con la
+    Starship de carga (52,1 m)**, la **torre de 146 m** con su carro, los dos **brazos** a la altura de los puntos de
+    captura del Super Heavy y el brazo de la nave; y la **Starship de vuelta del 6** en su soporte, con el escudo negro
+    en su cara de barlovento y la puerta de carga abierta. Retos **«Captura»** (cazar la nave que vuelve) y
+    **«Losetas»** (cambiar las del escudo).
+- Cada reto, trazado como compuesto ([retos-trazos.md](retos-trazos.md), `retos-trazos.ts`): metano (captura),
+  tetróxido (integración), CO₂ (almacén: hielo seco), forsterita (losetas), oxígeno (lanzar).
+- **En el Mapa**: «Lanzacohetes · torre de la Starship (recepción del 6)» con su «Ir», y cada piso nuevo; el botón
+  naranja de cada servicio dice ya la palabra de su reto (`data-reto` y `data-palabra` en la tarjeta).
+
+![El botón naranja en la sala de integración de cargas: «Carga»](../screenshots/t107-integracion-cargas.jpg)
+
+## La regla de distancia
+
+Con su propulsante entero (~3 400 t del Super Heavy + 1 500 t de la nave), la regla de Cold Sanctuary
+(`safetyDistanceM`: 20 % en TNT, 15,87·∛TNT, +50 %) pide **~2,4 km**: al lanzar una Starship se vacía el reino entero
+(los molinos están a 1 km), como Starbase cierra la playa y el pueblo. Es la trampa del reto «Despegue». La torre
+cumple los 300 m mínimos de todo edificio-árbol (`DISTANCIA_MINIMA_M`).
+
+## El enlace con los pedidos del 6 (hueco)
+
+La API de pedidos del 6 (`imports/application/import-ops.ts`, `DeliveryLine`) vive solo en la partida del 6: lo que
+está «En camino» no se guarda ni lo lee otro nivel. Queda el dato: `viaDelPedido(lanzador, portador)`
+(`domain/recepcion.ts`) dice, para cada envío que hace `planShipment` (Cygnus / Dragon / libre; Falcon 9, Falcon Heavy,
+Starship), de qué plataforma del reino sale y cómo vuelve lo que lleva. **Hueco**: cuando la partida guarde los envíos
+en camino, el Control de captura y el almacén pueden enseñarlos (qué llega, por qué plataforma y cuándo).
+
+## Lo nuestro y lo que falta
+
+- **Nuestro**: el sitio y el tamaño de la cubierta; la torre como celosía de acero sobre madera; el soporte de la nave
+  de vuelta; la distribución de cada piso; que todo pase por el reino; la Starship de 135 t de vuelta; la Varda y la
+  Dragon amerizando junto a la isla.
+- **Ficción**: el submarino que baja la carga por el tronco; las columnas de 40 km de los edificios-árbol.
+- **Falta**: animar una captura (la nave que baja, enciende y se queda entre los brazos); que el reto «Despegue» vacíe
+  de verdad los pisos; enseñar los pedidos en camino del 6 (el hueco de arriba).
+
+Fuentes: [Guinness, la torre de Starbase](https://www.guinnessworldrecords.com/world-records/694843-tallest-launch-tower),
+[Wikipedia, Starship](https://en.wikipedia.org/wiki/SpaceX_Starship),
+[IBTimes, la nave cazada (vuelo 15)](https://www.ibtimes.co.uk/spacex-starship-first-upper-stage-catch-super-heavy-loss-1832512),
+[Wikipedia, Dragon 2](https://en.wikipedia.org/wiki/Dragon_2),
+[Spaceflight Now, la bajada de la Dragon](https://spaceflightnow.com/2020/08/04/relive-the-final-descent-of-spacexs-crew-dragon-spacecraft/),
+[NASA, Mars Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html),
+[Varda, W-3](https://www.varda.com/mission/w-3),
+[Wikipedia, Rocket Cargo](https://en.wikipedia.org/wiki/Rocket_Cargo),
+[Wikipedia, Space Station Processing Facility](https://en.wikipedia.org/wiki/Space_Station_Processing_Facility),
+[NASA, curación de OSIRIS-REx](https://ntrs.nasa.gov/api/citations/20230005897/downloads/Curation-OREX-paper-rev1-4-noTC.pdf).

@@ -131,6 +131,11 @@ Los compuestos y sus datos son **reales** (PubChem). Qué compuesto representa a
 | Veggie (huerto) | CO₂ | CID 280 | Gas incoloro | Las lechugas toman el CO₂ de la cabina |
 | Impresora 3D (taller) | PET | Polyethylene terephthalate | Sólido blanco o transparente | El filamento es PETG |
 | Reunión de los lunes (asambleas) | (C₆H₁₀O₅)n celulosa | Cellulose | Fibras blancas | Las tareas se apuntan en papel |
+| Captura de la Starship (recepción del 6, T107) | CH₄ metano | CID 297 | Gas incoloro | Los Raptor la frenan quemando metano |
+| Integrar un pedido en la Dragon (T107) | N₂O₄ tetróxido de dinitrógeno | CID 25352 | Pardo rojizo | Los hipergólicos de sus Draco |
+| Almacén de recepción (T107) | CO₂ | CID 280 | Sólido blanco (hielo seco) | Lo frío baja en hielo seco |
+| Losetas del escudo térmico (T107) | Mg₂SiO₄ forsterita | Forsterite | Cristales verdes o blancos | Cerámica de silicatos (la de SpaceX no está publicada) |
+| Lanzar un pedido al 6 en Starship (T107) | O₂ oxígeno | CID 977 | Gas incoloro; líquido azul pálido | ~3 800 t de oxígeno líquido en la pila |
 
 **Fuente.** PubChem (pubchem.ncbi.nlm.nih.gov): fórmula, nombre y «Physical Description». El 2026-11-25 PubChem no era
 accesible desde la máquina de trabajo (el proxy lo bloquea): los CID se escribieron de memoria y quedan **por

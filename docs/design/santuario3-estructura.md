@@ -21,6 +21,10 @@
 > **Hecho (T94, 2026-12-13)**: la abeja nace en su **esfera blanquecina transparente** (§7, D120) y el **dragón de drones**
 > rodea el reino como su protector, con su hangar y su ficha en el Mapa (§17, D121). Los vuelos planeados del reino ya no
 > suben a la cota de la cumbre (§14) y la esquina dice «Reino de las nubes».
+> **Hecho (T107, 2026-12-14, D140)**: la **recepción del 6**, parte del lanzacohetes: en la 39A, la sala de integración de
+> cargas y el almacén (sus dos pisos libres); en el hueco de la corona, la **torre de la Starship** con sus pisos, que
+> lanza al 6 lo que no cabe en un Falcon y caza lo que vuelve (a 40 km ningún paracaídas aterriza). §18 y
+> [recepcion-s6.md](recepcion-s6.md).
 > **Hecho (T104, 2026-12-14, D134, D135)**: el protector es ahora un **dragón realista** (carne, escamas, cuernos, cuatro
 > patas, alas de membrana) tan largo como la anaconda del 1 (3,57 km), que ronda el reino lejos de todo y descansa
 > planeando en lo alto; los drones y su hangar, **fase 2** (§17).
@@ -73,11 +77,14 @@ El 3, dos zonas (el mismo aerial-sanctuary.ts con un parámetro de zona; cada un
 │  │  molinos 1 y 2 con sus 3 pisos cada uno); cada uno, en el Mapa
 │  ├─ La esfera blanquecina de la abeja (D120, T94) y lo que estaba en nubes: casquetes de la lanzadera y del parque y
 │  │  el lanzacohetes (D116, T91: dos columnas-árbol de agua con la 39A a escala real encima; D139: con 3 pisos cada
-│  │  una bajo la cubierta, el Control de misión en la columna 1 y dos pisos libres para T107), sobre sus
+│  │  una bajo la cubierta, el Control de misión en la columna 1; D140: la sala de integración de cargas y el almacén), sobre sus
 │  │  cubiertas (sin muelle de alfombras ni pista: D118, D119); del piso especial, solo el gimnasio y la sala de trajes
 │  ├─ El dragón (D134, D135, T104): 3,57 km de cabeza a cola y 3,9 km de alas, en su ronda a ~4,9 km del centro (se
 │  │  calcula de lo que hay) y ~900 m de alto; descansa planeando 500 m más arriba. (Los drones de T94: fase 2, sin hangar)
-│  ├─ Hueco para T107 (lo que manda el 6): el anillo de 640 m de la corona de antes (`SITIO_LIBRE_T107`)
+│  ├─ La torre de la Starship (D140, T107), la segunda plataforma del lanzacohetes, en el hueco de la corona de antes
+│  │  (`SITIO_LIBRE_T107`): dos columnas-árbol con sus pisos (control de captura, garaje del submarino de carga, sala de
+│  │  muestras del 6, taller de naves del 6) bajo la cubierta con la mesa, el Super Heavy y la Starship para el 6, la
+│  │  torre de 146 m con sus brazos y la nave que ha vuelto: lanza lo que no cabe en un Falcon y caza lo que baja (§18)
 │  └─ Vacío alrededor; cielo negro con el Sol; abajo, la curva de la Tierra y el mar de nubes (cima a 12 km) con huecos
 │     por los que se ve el mar. Saltar o volar bajo el borde = la caída real (~2 min) → «¿Bajar a la isla?»
 └─ La isla (al nivel del mar): la Isla de las alturas con aspecto de Galápagos, su flora y fauna, la cabaña, el
@@ -573,3 +580,15 @@ Detalle, fuentes y lo nuestro: [santuario3-lanzamiento.md](santuario3-lanzamient
 | **Fase 2** | Los 48 drones de T94, su ronda y su hangar: código y pruebas guardados, apagados (`DRONES_EN_ESCENA = false`) | `data/dragon-drones.test.ts` |
 
 Detalle: [dragon.md](dragon.md); la fase 2, [dragon-drones.md](dragon-drones.md).
+
+## §18 La recepción del 6 (D140, T107, 2026-12-14)
+
+| Elemento | Detalle | Prueba / recorrido |
+|---|---|---|
+| **Lo que faltaba** | Ninguna fábrica (se fabrica en la Tierra; el reino integra); **otra lanzadera** (la Starship no cabe en la 39A) y una **estación de recepción**, que es la misma torre: a 40 km (0,004 kg/m³, menos que Marte) un paracaídas baja a ~116 m/s y una Starship llega a ~1,2 km/s: solo la para un aterrizaje propulsado y la torre la caza | `domain/recepcion.test.ts` |
+| **En la 39A** | Sus dos pisos libres: **Sala de integración de cargas** (la Dragon de carga en su soporte, sala limpia, mesa de masas, hipergólicos) y **Almacén de recepción** (bolsas CTB, M-01, congeladores, carretilla, inventario), con sus retos «Carga» y «Almacén» | `data/recepcion-s6.test.ts`, inventario §18 |
+| **La torre de la Starship** | En `SITIO_LIBRE_T107` (500 m del centro, 240°), sobre su nube colosal: dos columnas-árbol (`buildTowers`) con 4 pisos (control de captura, garaje del submarino de carga, sala de muestras del 6, taller de naves del 6); la cubierta a la altura de la 39A con la mesa, el Super Heavy y la Starship de carga, la torre de 146 m con sus brazos, la nave de vuelta en su soporte; retos «Captura», «Losetas», «Despegue» | inventario §18, captura `t107-torre-starship.jpg` |
+| **Mapa** | «Lanzacohetes · torre de la Starship (recepción del 6)» con su «Ir», y cada piso | inventario §18 |
+| **El enlace con el 6** | `viaDelPedido` dice de qué plataforma sale cada envío de `planShipment` y cómo vuelve; los envíos en camino del 6 no se guardan: hueco | `domain/recepcion.test.ts` |
+
+Detalle, flujo en los dos sentidos y fuentes: [recepcion-s6.md](recepcion-s6.md).

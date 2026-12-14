@@ -121,3 +121,12 @@ export function leerEnvios(s: unknown): Delivery[] {
     return [{ id: q.id, source: q.source, label: q.label, goods, hoursTotal: q.hoursTotal, hoursLeft: q.hoursLeft, ...(q.waiting === true ? { waiting: true } : {}), ...(via ? { via } : {}) }];
   });
 }
+
+/**
+ * F2 (pendientes.md; T123, D160): where an order is now: still in the 3's kingdom factory (its first `fabricaH` hours),
+ * or on its way (launched). Anything with no factory time is on its way from the start.
+ */
+export function etapaEnvio(d: Pick<Delivery, "hoursTotal" | "hoursLeft" | "via">): "en la fábrica" | "en camino" {
+  const f = d.via?.fabricaH ?? 0;
+  return d.hoursTotal - d.hoursLeft < f ? "en la fábrica" : "en camino";
+}

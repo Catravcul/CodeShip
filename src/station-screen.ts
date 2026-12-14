@@ -1,3 +1,4 @@
+import { etapaEnvio } from "@modules/imports/domain/delivery";
 import type { Vec3 } from "@core/math/vec3";
 import type { Ship } from "@modules/ship/domain/ship";
 import type { Expedition } from "@modules/expedition/application/expedition";
@@ -692,7 +693,7 @@ export class StationScreen {
         const done = 1 - d.hoursLeft / Math.max(1e-9, d.hoursTotal);
         const from = d.source === "santuario" ? "Santuario" : d.source === "remolcador" ? "Remolcador" : "Lanzador";
         if (d.waiting) return `<div class="st-job run"><div class="st-row"><b>${esc(d.label)}</b><span>${from} · en el buzón</span></div><div class="st-lock">Almacén lleno: espera a que haya sitio</div></div>`;
-        return `<div class="st-job run"><div class="st-row"><b>${esc(d.label)}</b><span>${from} · quedan ${hrs(d.hoursLeft)}</span></div><div class="bay-bar"><span>${Math.round(done * 100)} %</span><i style="width:${Math.round(done * 100)}%"></i></div></div>`;
+        return `<div class="st-job run"><div class="st-row"><b>${esc(d.label)}</b><span>${from} · ${d.source === "santuario" ? `${etapaEnvio(d)} · ` : ""}quedan ${hrs(d.hoursLeft)}</span></div><div class="bay-bar"><span>${Math.round(done * 100)} %</span><i style="width:${Math.round(done * 100)}%"></i></div></div>`;
       })
       .slice(0, 8)
       .join("");

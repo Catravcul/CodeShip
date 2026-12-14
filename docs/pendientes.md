@@ -89,7 +89,8 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 ## F. Santuario 6 y la fábrica
 
 - [ ] **F1** · El 6 manda metal de asteroide a la fábrica como orden propia.
-- [ ] **F2** · La ventana de envíos del 6 dice «en la fábrica».
+- [x] **F2** · La ventana de envíos del 6 dice «en la fábrica». Hecho: cada pedido al Santuario dice «en la fábrica» o
+  «en camino» (`etapaEnvio`, con prueba).
 - [ ] **F3** · Recuperar desde el 3 la lista de piezas de un pedido.
 - [ ] **F4** · PX-47: el atraque manual toca el botón naranja.
 

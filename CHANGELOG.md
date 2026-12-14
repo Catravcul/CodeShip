@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-14
+- F2 (6): los envíos pedidos dicen si siguen en la fábrica del 3 o ya van en camino.
 - D1/D2/D4 (2): volando ya no se atraviesa al kraken; el agua no lo tiñe de verde; los rótulos de la planta, sobre la cabeza.
 - E3: los arcos entre los colmillos del dragón, más a menudo, más largos y más gruesos.
 - A5/A6: la planta y el fondo sin botones propios (su guía, arriba del Mapa); filas del Mapa con icono y «más» plegable.

@@ -48,3 +48,14 @@ describe("delivery line", () => {
   });
 });
 
+
+describe("F2: la etapa de un envío", () => {
+  it("en la fábrica del 3 sus primeras horas; luego, en camino", async () => {
+    const { etapaEnvio } = await import("./delivery");
+    const via = { lanzador: "falcon-9", encargo: "suministros" as const, fabricaH: 10 };
+    expect(etapaEnvio({ hoursTotal: 30, hoursLeft: 30, via })).toBe("en la fábrica");
+    expect(etapaEnvio({ hoursTotal: 30, hoursLeft: 21, via })).toBe("en la fábrica");
+    expect(etapaEnvio({ hoursTotal: 30, hoursLeft: 20, via })).toBe("en camino");
+    expect(etapaEnvio({ hoursTotal: 30, hoursLeft: 30 })).toBe("en camino");
+  });
+});

@@ -3093,11 +3093,13 @@ function frame(now: number): void {
   if (!offerPuerta() && !biome.offer() && !abeja?.offer() && !offerMicro() && !offerCarpets()) machinePanel.tick();
   const isl = island();
   sims.showLm(body.area === "entrenamiento:simulador-lm" || sims.kind === "alunizaje");
-  const area = L.areas.find((a) => a.id === body.area)?.label;
+  // E1 (pendientes.md): past the door's threshold she is in no area of the zone any more: say where she is.
+  const fuera = puertaAqui();
+  const area = fuera === "isla" ? "Bajo el reino, sobre el mar de nubes" : fuera === "reino" ? "Sobre la isla, bajo la capa de nubes" : L.areas.find((a) => a.id === body.area)?.label;
   const flying = mode.kind === "vuelo" || (mode.kind === "mano" && !mode.s.onGround);
   // T108: on the island, its own name (the training island's is the kingdom's: «Reino de las nubes»).
   const islName = ISLA_Z && isl === "entrenamiento" ? "La isla" : islandById.get(isl)!.name;
-  const where = `${clockText(hour())} · ${vuelo.flying ? `Volando x${vuelo.gear} · ` : ""}` + (flying ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islName} · Ascensor del tronco` : `${islName}${area && area !== islName ? ` · ${area}` : ""}`);
+  const where = `${clockText(hour())} · ${vuelo.flying ? `Volando x${vuelo.gear} · ` : ""}` + (flying && !fuera ? "En vuelo" : mode.kind === "ascensor" && !mode.calling ? `${islName} · Ascensor del tronco` : `${islName}${area && area !== islName ? ` · ${area}` : ""}`);
   const enHangar = dragonDrones && body.area === HANGAR_DRONES ? ` · Dragón: ${dragonDrones.fase === "recarga" ? `cargando ${Math.round(100 * dragonDrones.bateria)} %, despega en ${Math.ceil(dragonDrones.quedaS / 60)} min` : dragonDrones.fase === "ronda" ? `de ronda, vuelve en ${Math.ceil(dragonDrones.quedaS / 60)} min` : dragonDrones.fase === "aterriza" ? "aterrizando" : "despegando"}` : "";
   // D135: where its card in the Map takes her (D143: the island's start), what the dragon does.
   const enMirador = dragon && L.areas.find((a) => a.id === body.area)?.point === L.areas.find((a) => a.id === DRAGON_AREA)?.point ? ` · El dragón: ${dragon.estado.label}` : "";

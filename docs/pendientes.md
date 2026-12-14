@@ -64,10 +64,10 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 
 ## E. Santuario 3
 
-- [ ] **E1** · Bajo el reino la esquina dice el área de la que salió.
-- [ ] **E2** · Las entrenadoras de la isla no se desalojan con el «Despegue».
+- [x] **E1** · Bajo el reino la esquina dice el área de la que salió. Hecho: pasado el umbral dice «Bajo el reino, sobre el mar de nubes» / «Sobre la isla, bajo la capa de nubes».
+- [x] **E2** · Las entrenadoras de la isla no se desalojan con el «Despegue». Resuelto sin cambio (nuestro): viven en la isla, a 40 km bajo el reino; la regla de los 300 m solo toca el reino.
 - [ ] **E3** · Arcos entre colmillos del dragón poco visibles.
-- [ ] **E4** · `domain/caida-libre.ts` sin uso: borrar o reutilizar.
+- [x] **E4** · `domain/caida-libre.ts` sin uso: se queda, lo reutilizan `domain/recepcion.ts` y `lanzamiento-alto.ts`.
 - [ ] **E5** · Verificar PX-49 y PX-51.
 
 ## F. Santuario 6 y la fábrica

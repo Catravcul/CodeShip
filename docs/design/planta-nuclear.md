@@ -60,6 +60,14 @@ subcrítico con fuente, potencia = q/−ρ (Cold Sanctuary, `atomic-plant.md` §
 - **Energía del 2** (consola de la planta del 2, `energiaS2`): da el eVinci (5 000 kW); usa la electrólisis, la ósmosis,
   los racks de LED y las salas de la planta (124 kW, CS §25: 2 × 46 × 30 m × 45 W/m²).
 
+## El mando y la vista (T119, D157, D158; 2026-12-14)
+
+Entre por el Mapa o por la compuerta, la planta tiene el mando entero del anfitrión de compuertas (`host.mando`): Guía
+(+), Mapa (−), Ajustes, Vista con el cambio 1.ª/3.ª persona de la nave (primera por defecto: sus ojos a 1,55 m y su
+cuerpo oculto) y las marchas L/R (andar, correr × x1…x9, las mismas de la nave). En la nave, el cartel de la compuerta
+crece con ella (×`ESCALA_NAVE.factor`: la compuerta de 21 m de radio y el cartel de ~8 m de alto, nuestro) para leerse
+desde lejos.
+
 ## Decisiones nuestras (dudas resueltas sin Berón)
 
 - El sitio de la compuerta (polar 90°, azimut 0°) y la planta de la piscina (del volumen de Penn State).

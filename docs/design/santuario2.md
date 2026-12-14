@@ -209,7 +209,12 @@ cargada aparte por `src/compuerta-host.ts`. Submarino: `adapters/three/limiting-
    `"planta-nuclear"`, ya previsto), dónde en la esfera (`polarDeg`, `azDeg`; `dondeCompuerta` da el punto) y el texto al cruzar.
 2. Su escena en `src/<destino>.ts`, que exporta `crearEscena(host, compuerta)` y devuelve un `EscenaCompuerta`
    (`scene`, `frame(dt)`, `dispose()`). El `host` le da el renderer, la cámara, el `walker` (joysticks) y `exit()`.
-   Toma el mando con `GamePad.use` y lo suelta en `dispose` (como `src/fondo-hadal.ts`).
+   Pide el mando al anfitrión con `host.mando(this, { medio, plus, areas, moves })` (T119, D157): el anfitrión le pone lo
+   común de toda escena tras compuerta (Acercar/Alejar, Ajustes, **Vista** 1.ª/3.ª persona, la de la nave, primera por
+   defecto: `host.terceraPersona()`, y las **marchas** L/R, las de la nave: `host.ritmo(medio)`) y lo suelta al salir.
+   Al abrirse la escena la nave aparta lo suyo que tapaba el mando (`apartarNave`: la tarjeta de la máquina, el Mapa, la
+   barra del viaje); antes, cruzar desde la tarjeta dejaba `body.panel-on` y el mando oculto, solo los joysticks. Prueba:
+   `src/compuerta-host.test.ts` (entrar por el Mapa o por la compuerta, varias veces, siempre el mando entero y la vista).
 3. Su `import()` en `ESCENAS_COMPUERTA` (`src/compuerta-host.ts`): el trozo se descarga solo al cruzar.
 4. En la nave, lo que la cruza (una máquina, un sitio) llama a `compuertaHost.enter(id)` (en `src/aerial-sanctuary.ts`);
    al volver, `back(compuerta)` deja a la jugadora en la nave (hoy, el viaje de vuelta por la esclusa de arriba; la de

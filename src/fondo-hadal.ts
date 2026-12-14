@@ -12,7 +12,6 @@ import { limitingFactor } from "./adapters/three/limiting-factor";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { LIMULO, adultoLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
-import { GamePad } from "./ui/game-pad";
 import { personFigure } from "./adapters/three/interior/figure";
 import { LuzHechizo } from "./adapters/three/luz-hechizo";
 import { LUZ } from "@modules/magia/data/hechizos";
@@ -158,10 +157,12 @@ class FondoHadal implements EscenaCompuerta {
     this.nieve.frustumCulled = false;
     s.add(this.nieve);
     this.montarUi();
-    GamePad.use(host.root, this, {
-      zoom: (dir) => host.walker.holdZoom(dir),
+    // T119 (D157): the pad from the host (Vista, Ajustes, zoom and gears, the ship's). «−» opens the guide with its
+    // places until this scene has its own Mapa (T117).
+    host.mando(this, {
+      medio: "agua",
       plus: { label: "Guía", open: () => this.verGuia() },
-      home: () => host.openSettings(),
+      areas: () => this.verGuia(),
       moves: [
         { letter: "A", label: "Subir", hold: true, key: "Space", run: (on) => (this.sube = on ? 1 : this.sube === 1 ? 0 : this.sube) },
         { letter: "X", label: "Bajar", hold: true, key: "KeyC", run: (on) => (this.sube = on ? -1 : this.sube === -1 ? 0 : this.sube) },
@@ -395,7 +396,7 @@ class FondoHadal implements EscenaCompuerta {
     const mv = w.move();
     const nado = !!this.host.aNado;
     const sub = nado ? this.yo.root : this.sub.group;
-    let v = nado ? NADO_MS : LIMITING_FACTOR.juego;
+    let v = (nado ? NADO_MS : LIMITING_FACTOR.juego) * this.host.ritmo("agua");
     // T108: going to a place of the Mapa: she heads to it by herself (×3 while «Ir» lasts: nuestro, like the ship's
     // flights), until she is at its edge or touches the stick.
     let adelante = mv.forward;
@@ -442,6 +443,9 @@ class FondoHadal implements EscenaCompuerta {
     const atras = nado ? ATRAS_NADO : ATRAS;
     const lado = nado ? 0.8 : LADO_CAM;
     cam.position.set(sub.position.x - fx * atras * cp - fz * lado, sub.position.y + (nado ? ARRIBA_NADO : ARRIBA) - Math.sin(this.pitch) * atras, sub.position.z - fz * atras * cp + fx * lado);
+    // T119 (D157): in first person (the ship's view, the default), from her eyes or the submarine's dome.
+    if (!this.host.terceraPersona()) cam.position.set(sub.position.x + fx * (nado ? 0.3 : 1.2), sub.position.y + (nado ? 0.35 : 0.6), sub.position.z + fz * (nado ? 0.3 : 1.2));
+    if (nado) this.yo.root.visible = this.host.terceraPersona();
     cam.position.y = Math.max(cam.position.y, alturaFosa(cam.position.x, cam.position.z) + 0.5);
     cam.lookAt(sub.position.x + fx * 24 * cp, sub.position.y + Math.sin(this.pitch) * 24, sub.position.z + fz * 24 * cp);
     // El plancton se enciende cerca del submarino cuando se mueve, y se apaga en un segundo.
@@ -535,7 +539,6 @@ class FondoHadal implements EscenaCompuerta {
   dispose(): void {
     RootMenu.interact(undefined);
     this.luz.dispose();
-    GamePad.release(this);
     this.ui.remove();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;

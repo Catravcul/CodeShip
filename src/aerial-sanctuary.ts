@@ -1376,14 +1376,22 @@ const compuertaHost = new CompuertaHost({
   },
   changed: (e) => {
     ui.style.display = e ? "none" : "";
-    if (e) {
-      bar.classList.add("hidden");
-      caption.classList.add("hidden");
-    }
+    if (e) apartarNave();
   },
   hechizosActivos: () => grimorio.g.activos.map((h) => ({ id: h.id, nombre: h.nombre })),
+  // T119 (D157): the scene behind the gate has the whole pad: the ship's, with its view and its gears.
+  pad: GamePad,
+  terceraPersona: () => thirdPerson,
+  cambiarVista: () => toggleView(),
+  get marchas() {
+    return marchas;
+  },
   back: (c, aNado) => {
     GamePad.use(root, "santuario-3", padSetup);
+    // T119: the gears she changed behind the gate go on with her, and the pad's moves are set again for her state.
+    walk.gear = marchas.gear("suelo");
+    walk.swimGear = marchas.gear("agua");
+    flyPadKey = "";
     // T105: back swimming through the upper gate, in the ship's water under it (her spells stay on: she cancels them).
     if (aNado) {
       placeAtPoint("autosustento:esclusa");
@@ -2221,13 +2229,22 @@ const microHost = new MicroHost({
   openSettings: () => (settingsPanel.visible ? settingsPanel.close() : settingsPanel.open("Microcosmos, botón de inicio del mando")),
   changed: (m) => {
     ui.style.display = m ? "none" : "";
-    if (m) {
-      bar.classList.add("hidden");
-      caption.classList.add("hidden");
-    }
+    if (m) apartarNave();
   },
   back: () => backFromMicro(),
 });
+/**
+ * T119 (D157): into a scene of its own (a microcosm, behind a gate) the ship stops drawing: what of it was over the pad
+ * goes away first (a machine's card from which she went through, the Mapa from which she chose, the trip's bar), or it
+ * would stay there, hiding the scene's pad (Berón 2026-12-14: «he perdido todos los botones solo dejando los joysticks»).
+ */
+function apartarNave(): void {
+  bar.classList.add("hidden");
+  caption.classList.add("hidden");
+  machinePanel.close();
+  areasWindow.close();
+  document.body.classList.remove("in-journey");
+}
 /** The tank at hand, when she is free on her feet on its floor. */
 function tankAtHand(): number | undefined {
   if (mode.kind !== "libre" || vuelo.flying || duel.visible) return undefined;

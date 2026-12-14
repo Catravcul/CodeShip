@@ -12,7 +12,6 @@ import { CubeFigure, personFigure } from "./adapters/three/interior/figure";
 import { textSign } from "./adapters/three/interior/sign";
 import { MAT_PN, caja, cil, modelosPN, type PartesPN } from "./adapters/three/planta-nuclear-modelos";
 import { sheetLens } from "./adapters/three/interior/reto-focus";
-import { GamePad } from "./ui/game-pad";
 import { RootMenu } from "./ui/root-menu";
 
 /**
@@ -31,6 +30,8 @@ const VEL = 4.2;
 const R_CUERPO = 0.35;
 const ATRAS = 4.6;
 const ARRIBA = 2.3;
+/** T119 (D157): her eyes in first person (the ship's view, first by default), m over the floor. */
+const OJOS = 1.55;
 const CERCA_M = 1.7;
 
 const fmt = (n: number, d = 0): string => n.toLocaleString("es-ES", { maximumFractionDigits: d, minimumFractionDigits: d });
@@ -143,11 +144,11 @@ class PlantaNuclear implements EscenaCompuerta {
     this.yo.root.scale.setScalar(1.6 / 1.6);
     s.add(this.yo.root);
     this.montarUi();
-    GamePad.use(host.root, this, {
-      zoom: (dir) => host.walker.holdZoom(dir),
+    // T119 (D157): the pad from the host: Vista, Ajustes, the zoom and the gears are the ship's.
+    host.mando(this, {
+      medio: "suelo",
       plus: { label: "Guía", open: () => this.verGuia() },
       areas: () => this.verMapa(),
-      home: () => host.openSettings(),
       paused: () => !!this.reto,
     });
     host.walker.camera = host.camera;
@@ -749,8 +750,9 @@ class PlantaNuclear implements EscenaCompuerta {
       const fz = -Math.cos(this.yaw);
       if (Math.abs(mv.forward) + Math.abs(mv.right) > 0.05) {
         this.ruta = [];
-        vx = (fx * mv.forward - fz * mv.right) * VEL;
-        vz = (fz * mv.forward + fx * mv.right) * VEL;
+        const v = VEL * this.host.ritmo("suelo");
+        vx = (fx * mv.forward - fz * mv.right) * v;
+        vz = (fz * mv.forward + fx * mv.right) * v;
       } else if (this.ruta.length) {
         const p = this.ruta[0]!;
         const dx = p.x - this.x;
@@ -774,10 +776,19 @@ class PlantaNuclear implements EscenaCompuerta {
       } else this.yo.walk(this.fase, 0);
       const cp = Math.cos(this.pitch);
       const sy = this.alturaSuelo(this.x, this.z);
-      cam.position.set(this.x - fx * ATRAS * cp, sy + ARRIBA + 1.0 - Math.sin(this.pitch) * ATRAS, this.z - fz * ATRAS * cp);
-      this.camaraDentro(cam.position);
-      cam.lookAt(this.x + fx * 6 * cp, sy + 1.2 + Math.sin(this.pitch) * 6, this.z + fz * 6 * cp);
+      // T119 (D157): the ship's view: first person (her eyes; her body hidden) or third (behind her).
+      const tercera = this.host.terceraPersona();
+      this.yo.root.visible = tercera;
+      if (tercera) {
+        cam.position.set(this.x - fx * ATRAS * cp, sy + ARRIBA + 1.0 - Math.sin(this.pitch) * ATRAS, this.z - fz * ATRAS * cp);
+        this.camaraDentro(cam.position);
+        cam.lookAt(this.x + fx * 6 * cp, sy + 1.2 + Math.sin(this.pitch) * 6, this.z + fz * 6 * cp);
+      } else {
+        cam.position.set(this.x, sy + OJOS, this.z);
+        cam.lookAt(this.x + fx * 6 * cp, sy + OJOS + Math.sin(this.pitch) * 6, this.z + fz * 6 * cp);
+      }
     } else {
+      this.yo.root.visible = true;
       cam.position.lerp(this.reto.desde, Math.min(1, dt * 3));
       cam.lookAt(this.reto.mira);
     }
@@ -940,7 +951,6 @@ class PlantaNuclear implements EscenaCompuerta {
   dispose(): void {
     if (this.reto) sheetLens(this.host.camera, false);
     RootMenu.interact(undefined);
-    GamePad.release(this);
     this.ui.remove();
     this.scene.traverse((o) => {
       const m = o as THREE.Mesh;

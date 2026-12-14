@@ -49,7 +49,7 @@ function pala(len: number): THREE.Group {
 }
 
 /** The mechanism's section of one molino: nacelle (open on one side), drive, its yoke to the trunk, the deck round it, the rotor. */
-function mecanismo(m: Mecanismo): { group: THREE.Group; rotor: THREE.Group } {
+function mecanismo(m: Mecanismo, conRellano = true): { group: THREE.Group; rotor: THREE.Group } {
   const g = new THREE.Group();
   const q = m.gondola;
   const L = q.x1 - q.x0;
@@ -85,9 +85,12 @@ function mecanismo(m: Mecanismo): { group: THREE.Group; rotor: THREE.Group } {
   pieza(3.2, 3, q.x0 + 3, 0x3a3f46); // main bearing
   pieza(4.6, 7, q.x0 + 11, 0x2d5aa0); // gearbox
   pieza(5.6, 8, q.x0 + 21, 0x3c8a5a); // generator
+  // The boom: a steel box girder from the trunk's face to the nacelle (D139: the nacelle at the hub, 64 m out).
+  const face = m.tronco.x - m.tronco.half;
+  if (face - q.x1 > 0.5) box(face - q.x1, 5, 5, (face + q.x1) / 2, cy, cz, mat(ACERO, { metalness: 0.5 }));
   // The yoke: two steel struts from the trunk's face, 30 m down, to under the nacelle (as the floors' braces).
   for (const dz of [-W / 3, W / 3]) {
-    const foot = new THREE.Vector3(q.x1, q.y0 - 30, cz + dz);
+    const foot = new THREE.Vector3(face, q.y0 - 30, cz + dz);
     const head = new THREE.Vector3(q.x0 + 4, q.y0, cz + dz);
     const d = head.clone().sub(foot);
     const s = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, d.length(), 8), mat(ACERO, { metalness: 0.5 }));
@@ -95,10 +98,11 @@ function mecanismo(m: Mecanismo): { group: THREE.Group; rotor: THREE.Group } {
     s.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
     g.add(s);
   }
-  // The section's deck round the trunk, under the nacelle (wood, like the floors' rings): the mechanism's level.
+  // The section's deck round the trunk, under the nacelle (wood, like the floors' rings): the mechanism's level (on the
+  // island; in the kingdom its floors are there).
   const h = m.tronco.half;
   const wood = mat(MADERA, { roughness: 0.9 });
-  for (const [w, d, x, z] of [[2 * h + 16, 8, 0, h + 4], [2 * h + 16, 8, 0, -h - 4], [8, 2 * h, h + 4, 0], [8, 2 * h, -h - 4, 0]] as const)
+  if (conRellano) for (const [w, d, x, z] of [[2 * h + 16, 8, 0, h + 4], [2 * h + 16, 8, 0, -h - 4], [8, 2 * h, h + 4, 0], [8, 2 * h, -h - 4, 0]] as const)
     box(w, 0.8, d, m.tronco.x + x, q.y0 - 1, m.tronco.z + z, wood);
   // The rotor: spinner and three blades of 153 m; its plane faces the wind (west), turning round the axis.
   const rotor = new THREE.Group();
@@ -277,12 +281,14 @@ export function buildMolinosVista(M: Molinos, hidraulica?: TowersLayout): Molino
   root.name = "molinos-arbol";
   root.add(arboles(M.torres));
   const rotors: THREE.Group[] = [];
-  if (M.zona === "isla") for (const m of M.mecanismos) {
-    const s = mecanismo(m);
+  // D139 (T106): in the kingdom too, every molino's mechanism and rotor on its west face (the trees are the layout's),
+  // and its column under the cut, fading into the dark.
+  for (const m of M.mecanismos) {
+    const s = mecanismo(m, M.zona === "isla");
     root.add(s.group);
     rotors.push(s.rotor);
+    if (M.zona === "reino") root.add(columnaBajo(m.tronco.x, m.tronco.z, m.tronco.half, M.corte, 5200));
   }
-  else for (const t of M.torres.towers) root.add(columnaBajo(t.x, t.z, M.mecanismos[0]?.tronco.half ?? 16, M.corte, 5200));
   let fall: THREE.ShaderMaterial | undefined;
   if (hidraulica) {
     root.add(arboles(hidraulica), recogida());

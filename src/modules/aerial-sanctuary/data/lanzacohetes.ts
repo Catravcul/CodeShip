@@ -62,9 +62,12 @@ export const LANZACOHETES = {
   grosor: 14,
   /** The launch mount the rocket stands on, over the trench: its height puts Dragon's hatch at the arm's real level. */
   soporteM: 15,
-  /** The two columns along the trench (its trunks 120 m apart: their tips never meet). */
+  /**
+   * The two columns along the trench, their trunks 180 m apart: since D139 each has its floors (at the game's scale,
+   * 1,5, a floor reaches 76 m from its trunk's axis: two facing ones and their tips never meet).
+   */
   columnas: 2,
-  separacion: 120,
+  separacion: 180,
   /** The trench starts this far behind the rocket's axis (the deflector under it), m. */
   trincheraAtras: 8,
 } as const;
@@ -86,23 +89,47 @@ export interface LanzacohetesPlan {
   readonly torre: { readonly x: number; readonly z: number; readonly lado: number; readonly alto: number };
 }
 
-/** Its columns as sanctuary 1's tower specs (in the pad's frame): no floors (the 300 m rule empties them), branches to their tips. */
+/**
+ * D139 (T106; Berón 2026-12-14: «el lanza cohetes también sería parte de un edificio-árbol para llenarlo de pisos»): the
+ * columns' floors, under the deck, on their trunks' faces as sanctuary 1's. What goes with a launch pad (nuestro): the
+ * mission control (that stood on its own cloud since D74), the rocket factory (horizontal integration, as SpaceX's hangar
+ * at the 39A, real), the submarine's garage that brings the stages up the trunk (Cold Sanctuary's) and its workshop;
+ * one free floor in each column, kept for what sanctuary 6 sends down (T107). All of them under 300 m from the rocket:
+ * empty at a launch, as Cold Sanctuary's rule says (the countdown is followed from elsewhere: puesto 10).
+ */
+export const PISOS_LANZACOHETES: readonly (readonly { readonly name: string; readonly desc: string; readonly furnish?: string }[])[] = [
+  [
+    { name: "Control de misión", desc: "Doce puestos en tres filas y la pantalla de 16 × 5 m: la preparación del lanzamiento; al lanzar se vacía (está a menos de 300 m) y la cuenta atrás se sigue desde fuera" },
+    { name: "Garaje de la lanzadera", desc: "Plaza del submarino de obra: sube las etapas por el tronco de agua (ficción de Cold Sanctuary)", furnish: "garaje-submarino" },
+    { name: "Piso libre (recepción del 6)", desc: "Libre, guardado para recibir lo que manda el santuario 6 (T107)" },
+  ],
+  [
+    { name: "Fábrica de cohetes", desc: "Integración horizontal de las etapas en sus cunas, con el puente grúa, como el hangar de SpaceX en la 39A: maquinaria, material y herramientas", furnish: "construccion" },
+    { name: "Taller de la lanzadera", desc: "Taller de vehículos y máquinas de la plataforma", furnish: "mecanica" },
+    { name: "Piso libre (recepción del 6)", desc: "Libre, guardado para recibir lo que manda el santuario 6 (T107)" },
+  ],
+];
+
+/** Its columns as sanctuary 1's tower specs (in the pad's frame): with their floors (D139: empty at a launch, the 300 m rule), branches to their tips. */
 export function columnasLanzacohetes(roofY: number): TowerSpec[] {
-  const firstY = roofY - (TREE.tipRise.value + TREE.ringH.value + 7);
   const half = LANZACOHETES.separacion / 2;
-  return Array.from({ length: LANZACOHETES.columnas }, (_, i) => ({
-    id: `lanzacohetes-columna-${i + 1}`,
-    building: "Lanzacohetes",
-    x: 0,
-    z: -half + i * LANZACOHETES.separacion,
-    size: { x: 40, z: 40 },
-    quarter: i,
-    firstY,
-    tipGap: 0,
-    floors: [],
-    tip: "Frutales (vacíos al lanzar: la regla de los 300 m)",
-    source: "nuestro (D116): una columna del lanzacohetes hecha como los edificios-árbol del santuario 1 (Cold Sanctuary, TreeBuilding)",
-  }));
+  return Array.from({ length: LANZACOHETES.columnas }, (_, i) => {
+    const floors = PISOS_LANZACOHETES[i] ?? [];
+    const levels = Math.max(1, Math.ceil(floors.length / 2));
+    return {
+      id: `lanzacohetes-columna-${i + 1}`,
+      building: "Lanzacohetes",
+      x: 0,
+      z: -half + i * LANZACOHETES.separacion,
+      size: { x: 40, z: 40 },
+      quarter: i,
+      firstY: roofY - (levels - 1) * TREE.levelGap.value - (TREE.tipRise.value + TREE.ringH.value + 7),
+      tipGap: 0,
+      floors,
+      tip: "Frutales (vacíos al lanzar: la regla de los 300 m)",
+      source: "nuestro (D116, D139): una columna del lanzacohetes hecha como los edificios-árbol del santuario 1 (Cold Sanctuary, TreeBuilding), con sus pisos",
+    };
+  });
 }
 
 /**

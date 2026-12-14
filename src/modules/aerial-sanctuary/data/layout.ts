@@ -13,7 +13,9 @@ import { furnishHelipad, furnishRoom, type PlacedFixture, type WalkCheck } from 
 import { furnishCampus } from "./campus-fixtures";
 import { CAMPUS_ROOMS } from "./campus";
 import { buildHollow, HOLLOW, type EntradaVuelo, type EscenaPisos, type HollowPlan, type RoomSize } from "./montana";
-import { NUBE_PISO, NUBE_PISTA, NUBES_ESTRUCTURAS, RING_NUBES_M, centroEstructura, centroPista, type NubeEstructuraId } from "./pisos-nube";
+import { MOLINOS_REINO, NUBE_PISO, NUBE_PISTA, NUBES_ESTRUCTURAS, RING_MOLINOS_M, centroEstructura, centroPista, sitioMolino, type NubeEstructuraId } from "./pisos-nube";
+import { ESCALA_MOLINO, MOLINO, POTENCIA_REINO_KW, buildMolinos } from "./molinos-arbol";
+import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { cubierta, esquinaMasLejos } from "./pisos-esfera";
 import { BIOME_ISLAND, buildBiomeIsland, CORE_DEF, INNER_HALF } from "./bioma-island";
 import { DISTANCIA_MINIMA_M, LC39A, planLanzacohetes, solidosLanzacohetes, type LanzacohetesPlan } from "./lanzacohetes";
@@ -588,13 +590,13 @@ function buildCrownPad(b: Builder, island: IslandId, id: string, o: { x: number;
  * D74 (T67): a floor of a dismantled tree-building on its own cloud: no trunk, lift nor slab (the cloud's flat top is its
  * floor), only what stood on it: its machine. Built at (o.x, 0, o.z), the floor's middle; its middle point (returned).
  */
-function pisoEnNube(b: Builder, island: IslandId, area: string, building: string, name: string, desc: string, o: { x: number; z: number }, machine: Omit<MachineDef, "island" | "area" | "x" | "y" | "z" | "point">): string {
+function pisoEnNube(b: Builder, island: IslandId, area: string, building: string, name: string, desc: string, o: { x: number; z: number }, machine: Omit<MachineDef, "island" | "area" | "x" | "y" | "z" | "point">, enMolino = false): string {
   const FS = TREE.floorSize.value;
   const rect = around(o.x, o.z, FS / 2);
   b.floor(area, 0, rect);
   const centre = b.point(`${area}:centro`, o.x, 0, o.z);
   b.machine({ ...machine, island, area, x: o.x - 4, y: 0, z: o.z }, centre);
-  b.area({ id: area, island, label: `${name} (${building}, sobre su nube)`, desc: `${desc}. El edificio-árbol se desmontó (D74): este piso, el único con algo, está sobre su propia nube`, reality: "ficcion", centre: { x: o.x, y: 3, z: o.z }, half: { x: FS / 2, y: 3, z: FS / 2 }, point: centre });
+  b.area({ id: area, island, label: enMolino ? `${name} (${building})` : `${name} (${building}, sobre su nube)`, desc: enMolino ? `${desc}. En el nivel 3 del molino-árbol, en su cara sur (D139)` : `${desc}. El edificio-árbol se desmontó (D74): este piso, el único con algo, está sobre su propia nube`, reality: "ficcion", centre: { x: o.x, y: 3, z: o.z }, half: { x: FS / 2, y: 3, z: FS / 2 }, point: centre });
   return centre;
 }
 
@@ -632,6 +634,8 @@ function buildLanzacohetes(b: Builder, alNube: (m: ReturnType<Builder["mark"]>) 
   const cosas = [
     ...b.floors.filter((f) => f.y > 300).map((f) => ({ label: f.area, topY: f.y })),
     ...b.solids.filter((q) => q.y0 > 300).map((q) => ({ label: "lo más alto de los pisos", topY: q.y1 })),
+    // D139 (T106): the molinos' rotors in the kingdom, the tallest things round it.
+    { label: "las hélices de los molinos-árbol", topY: ESCALA_MOLINO.hubReino + MOLINO.rotor.value.rotorM / 2 },
   ];
   const P = planLanzacohetes(o, N.cima, cosas);
   const m = b.mark();
@@ -670,6 +674,13 @@ function buildLanzacohetes(b: Builder, alNube: (m: ReturnType<Builder["mark"]>) 
   b.area({ id: "plataforma:pie", island: "plataforma", label: "Lanzacohetes · el pie de sus columnas", desc: "La cima de su nube colosal, alrededor de las bases negras de las dos columnas de agua (se entra al tronco por su puerta)", reality: "ficcion", centre: { x: o.x, y: N.cima + 1, z: o.z }, half: { x: 60, y: 1, z: 100 }, point: pie, floorY: N.cima });
   b.link(pie, cWalk);
   porAire(cWalk, "plataforma:nube", "Lanzacohetes (la plataforma de lanzamiento)", "Lanzacohetes");
+  // D139 (T106): its columns' floors, each flown to (Áreas «Ir»); the mission control on the first one's first floor.
+  for (const a of P.arbol.areas) {
+    if (!/:piso-\d+$/.test(a.id)) continue;
+    const pid = `${a.id}:punto`;
+    if (a.id === "lanzacohetes-columna-1:piso-1") b.machine({ id: "lanzadera-control", kind: "puesto", island: "plataforma", area: a.id, label: "Control de misión de la lanzadera", what: "Vacío al lanzar: la regla de los 300 m saca a todos del lanzacohetes; el lanzamiento se sigue desde fuera (puesto 10)", x: a.x + e.x - 4, y: a.y + e.y, z: a.z + e.z }, pid);
+    porAire(pid, a.id, `${a.label} · Lanzacohetes`, "Lanzacohetes");
+  }
   pads.push({ island: "plataforma", at: { x: c.x, y, z: T.z1 + 1.5 }, crafts: ["helicoptero"] });
   return P;
 }
@@ -1122,12 +1133,7 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
     off.set("lanzadera", aNube(launchMark, "lanzadera", "lanzadera", L, 0, ["lanzadera:casquete"]));
     crownY += off.get("lanzadera")!.dy;
     porAire(lAnden, "lanzadera:nube", "Lanzadera de cohetes (su nube)", "Lanzadera de cohetes");
-    // The tree's only floor with something on it: the mission control, on its own cloud.
-    const ctl = b.mark();
-    const pc = pisoEnNube(b, "lanzadera", "lanzadera-arbol:piso-1-2", "Lanzadera de cohetes", "Control de misión", "Doce puestos en tres filas y la pantalla de 16 × 5 m: la preparación del Electron; al lanzar se vacía y la cuenta atrás se sigue desde el control de misión del campus (puesto 10)", L, { id: "lanzadera-control", kind: "puesto", label: "Control de misión de la lanzadera", what: "Vacío al lanzar: la regla de los 300 m saca a todos de su nube; el lanzamiento se sigue desde el control de misión del campus (puesto 10)" });
-    b.widen(ctl, L, k);
-    aNube(ctl, "lanzadera-control", "lanzadera", L, 0, ["lanzadera-arbol:piso-1-2"]);
-    porAire(pc, "lanzadera-arbol:piso-1-2", "Control de misión de la lanzadera", "Lanzadera de cohetes");
+    // D139 (T106): the mission control (on its own cloud since D74) is a floor of the launch pad's column (buildLanzacohetes).
   }
   pads.push({ island: "lanzadera", at: { ...sh("lanzadera", wide(L, lHeli.x, lHeli.z)), y: shY("lanzadera", 0.05) }, crafts: ["alfombra", "helicoptero"] });
 
@@ -1176,11 +1182,16 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   if (nubes) {
     off.set("parque", aNube(energyMark, "parque", "parque", E, 0, ["parque:casquete"]));
     porAire(eAnden, "parque:nube", "Parque energético (su nube colosal)", "Parque Energético");
+    // D139 (T106): the energy control (on its own cloud since D74) hangs from the Campos molino's free slot: its third
+    // level, its south face, from the trunk's west face eastwards as sanctuary 1's floors (data/molinos-arbol.ts).
     const ctl = b.mark();
-    const pc = pisoEnNube(b, "parque", "parque-arbol:piso-1-0", "Parque Energético", "Control de energía", "Los puestos del reparto de cargas y la pantalla del balance: reactor, sol, viento, marea, baterías y paradas por las aves", E, { id: "parque-control", kind: "puesto", label: "Control de energía", what: "El balance: sol, viento, baterías y las paradas por aves" });
+    const pc = pisoEnNube(b, "parque", "parque-arbol:piso-1-0", "Molino-árbol de los Campos", "Control de energía", "Los puestos del reparto de cargas y la pantalla del balance: sol, baterías, los molinos-árbol (su hélice del chorro y la del reino) y el agua guardada en sus troncos", E, { id: "parque-control", kind: "puesto", label: "Control de energía", what: "El balance: sol, baterías y los molinos-árbol" }, true);
     b.widen(ctl, E, k);
-    aNube(ctl, "parque-control", "parque", E, 0, ["parque-arbol:piso-1-0"]);
-    porAire(pc, "parque-arbol:piso-1-0", "Control de energía", "Parque Energético");
+    const cs = sitioMolino("campos");
+    const FSk = TREE.floorSize.value * k;
+    const OH = TRUNK_HALF + TREE.wall.value;
+    b.move(ctl, cs.x - OH + FSk / 2 - E.x, ESCALA_MOLINO.primerPisoReino + 2 * TREE.levelGap.value, cs.z - OH - FSk / 2 - E.z);
+    porAire(pc, "parque-arbol:piso-1-0", "Control de energía", "Molino-árbol de los Campos");
   }
 
   const dz = SITE.dockSize.value;
@@ -1214,6 +1225,15 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   const crewMark = b.mark();
   let lanzacohetes: LanzacohetesPlan | undefined;
   if (nubes) lanzacohetes = buildLanzacohetes(b, (m) => off.set("plataforma", aNube(m, "plataforma", "plataforma", centroEstructura("plataforma"), NUBES_ESTRUCTURAS.plataforma.cima, ["plataforma:pie"])), porAire, pads);
+  // D139 (T106): each molino-árbol in the Mapa (its «Ir», to its first floor's landing): its rotor and its floors.
+  if (nubes) for (const m of buildMolinos("reino", k).mecanismos) {
+    const def = MOLINOS_REINO.find((q) => q.id === m.id)!;
+    const pisos = hollow.esferas.filter((e) => e.def.tower === m.id || (m.id === "entrenamiento" && e.def.especial));
+    const extra = m.id === "campos" ? ["Control de energía"] : [];
+    const first = hollow.entradas.find((e) => e.area === `${m.id}:piso-1`);
+    if (!first) continue;
+    b.area({ id: `molino:${m.id}`, island: "entrenamiento", label: def.building.startsWith("Molino-árbol") ? def.building : `Molino-árbol de ${def.building.replace(/^Árbol de /, "")}`, desc: `Un edificio-árbol del santuario 1 que es también molino (D139): en su cara oeste, fuera de la membrana, la hélice del Dongfang de 26 MW (${MOLINO.rotor.value.rotorM} m, palas de ${MOLINO.palaM.value} m) en el aire real de 40 km (0,004 kg/m³): con los 30 m/s de la oscilación semianual del ecuador da ${(POTENCIA_REINO_KW / 1000).toFixed(1).replace(".", ",")} MW; su tronco baja 40 km hasta el mar, donde otra hélice gira en la corriente en chorro (10 km). Sus pisos: ${[...pisos.map((e) => e.label), ...extra].join(", ")}`, reality: "ficcion", centre: { x: m.tronco.x, y: m.hub.y, z: m.tronco.z }, half: { x: 70, y: m.rotorR, z: m.rotorR }, point: first.point });
+  }
   else {
     b.floor("plataforma:cubierta", cy, around(C.x, C.z, cs.x / 2, cs.z / 2));
     b.block("plataforma", { ...around(C.x, C.z, cs.x / 2, cs.z / 2), y0: SEA_Y - 4, y1: cy - 0.05 }, false);
@@ -1360,7 +1380,7 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
   pads.push(biome.pad);
 
   const islands: IslandDef[] = [
-    { id: "entrenamiento", name: hollow.escena === "nubes" ? "Reino de las nubes" : "La nave de agua", desc: hollow.escena === "nubes" ? "El reino de las nubes, a ~40 km (D110, D111): el campus de los astronautas en el cielo negro, sobre el mar de nubes; los servicios del campus (residencia, restaurante, clínica, aulas, biblioteca, laboratorio, crianza, huerto, taller) en los pisos de los edificios-árbol del santuario 1 tal cual, sobre su madera, la cima de Ciencias y el piso especial; la esfera de la abeja y el dragón de drones que lo rodea (D120, D121). Se llega por el mar de nubes" : "La nave del Santuario Marino (D61): una esfera llena de agua clara con Sagitario A* en el centro, el sistema solar y los pisos en burbujas de aire donde se respira (D60). El campus de los astronautas: las instalaciones reales de formación (la piscina NBL, la centrífuga, las maquetas, el control de misión, el centro médico) y los servicios del campus (residencia, restaurante, clínica, aulas, biblioteca, laboratorio, crianza, huerto, taller) en los edificios-árbol del santuario 1 tal cual (y dos más con los pisos de entrenamiento) y la pupa de la abeja: una nave excavada bajo el nivel del mar. Se entra por las compuertas de la cara sur", reality: "ficcion", source: S.ours, rect: hollow.escena === "nubes" ? around(hollow.centro.x, hollow.centro.z, RING_NUBES_M + 260) : around(HOLLOW.x, HOLLOW.z, INNER_HALF), deckY: hy, pad: pads[0]!, arrival: "entrenamiento:helipuerto:centro", nav: "m:nav-entrenamiento" },
+    { id: "entrenamiento", name: hollow.escena === "nubes" ? "Reino de las nubes" : "La nave de agua", desc: hollow.escena === "nubes" ? "El reino de las nubes, a ~40 km (D110, D111): el campus de los astronautas en el cielo negro, sobre el mar de nubes; los servicios del campus (residencia, restaurante, clínica, aulas, biblioteca, laboratorio, crianza, huerto, taller) en los pisos de los edificios-árbol del santuario 1 tal cual, que son molinos-árbol con su hélice en la cara oeste (D139), la cima de Ciencias y el gimnasio con la sala de trajes; el lanzacohetes, también un edificio-árbol con pisos; la esfera de la abeja y el dragón de drones que lo rodea (D120, D121). Se llega por el mar de nubes" : "La nave del Santuario Marino (D61): una esfera llena de agua clara con Sagitario A* en el centro, el sistema solar y los pisos en burbujas de aire donde se respira (D60). El campus de los astronautas: las instalaciones reales de formación (la piscina NBL, la centrífuga, las maquetas, el control de misión, el centro médico) y los servicios del campus (residencia, restaurante, clínica, aulas, biblioteca, laboratorio, crianza, huerto, taller) en los edificios-árbol del santuario 1 tal cual (y dos más con los pisos de entrenamiento) y la pupa de la abeja: una nave excavada bajo el nivel del mar. Se entra por las compuertas de la cara sur", reality: "ficcion", source: S.ours, rect: hollow.escena === "nubes" ? around(hollow.centro.x, hollow.centro.z, RING_MOLINOS_M + 260) : around(HOLLOW.x, HOLLOW.z, INNER_HALF), deckY: hy, pad: pads[0]!, arrival: "entrenamiento:helipuerto:centro", nav: "m:nav-entrenamiento" },
     { id: "lanzadera", name: "Lanzadera de cohetes", desc: nubes ? "El casquete de Cold Sanctuary sobre su nube colosal alrededor de la cumbre (D74): los depósitos de LOX y RP-1, el polvorín, el helipuerto y, donde estaba el tronco de su árbol (desmontado), la losa de lanzamiento con el Electron; su control de misión, en otra nube" : "El casquete de Cold Sanctuary con su edificio-árbol de agua, el ascensor del tronco y la corona del Electron en lo alto (con toda su magia)", reality: "ficcion", source: S.csBuilder, rect: shR("lanzadera", around(L.x, L.z, LH * k)), deckY: shY("lanzadera", 0), pad: pads[1]!, arrival: "lanzadera:helipuerto", nav: "m:nav-lanzadera" },
     { id: "parque", name: "Parque energético", desc: nubes ? "El casquete del parque sobre su nube colosal alrededor de la cumbre (D74): el campo solar, los tres E-33 de Ross Island con su parada por aves y las baterías; su árbol, desmontado, y su control de energía, en otra nube" : "El casquete del parque: el árbol bajo, el campo solar, los tres E-33 de Ross Island con su parada por aves y la mareal piloto", reality: "ficcion", source: S.csBuilder, rect: shR("parque", around(E.x, E.z, EH * k)), deckY: shY("parque", 0), pad: pads.find((p) => p.island === "parque")!, arrival: "parque:anden", nav: "m:nav-parque" },
     { id: "muelle", name: "Muelle aéreo", desc: "El muelle de las alfombras voladoras de Cold Sanctuary", reality: "ficcion", source: S.csBuilder, rect: shR("muelle", around(Dk.x, Dk.z, (dz.x / 2) * k, (dz.z / 2) * k)), deckY: shY("muelle", 0), pad: pads.find((p) => p.island === "muelle")!, arrival: "muelle:pista", nav: "m:nav-muelle" },
@@ -1371,7 +1391,7 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
 
   const inhabited = [
     { id: "campus de la montaña", ...around(BIOME_ISLAND.centre.value.x + CORE_DEF.x, BIOME_ISLAND.centre.value.z + CORE_DEF.z, CORE_DEF.half) },
-    nubes ? { id: "Parque Energético (control de energía)", ...around(centroEstructura("parque-control").x, centroEstructura("parque-control").z, (TREE.floorSize.value / 2) * k) } : { id: "Parque Energético (tronco)", ...around(E.x, E.z, (TREE.waterHalf.value + TREE.wall.value) * k) },
+    nubes ? { id: "Control de energía (molino de los Campos)", ...around(sitioMolino("campos").x, sitioMolino("campos").z - 16 - (TREE.floorSize.value / 2) * k, (TREE.floorSize.value / 2) * k) } : { id: "Parque Energético (tronco)", ...around(E.x, E.z, (TREE.waterHalf.value + TREE.wall.value) * k) },
     { id: "muelle aéreo", ...shR("muelle", around(Dk.x, Dk.z, (dz.x / 2) * k, (dz.z / 2) * k)) },
     { id: "campamento del glaciar", ...around(G.x + (-1440) * k, G.z + -80 * k, 15 * k, 15 * k) },
     { id: "estación del bioma", ...around(biome.pad.at.x - 47, biome.pad.at.z, 10 * k) },

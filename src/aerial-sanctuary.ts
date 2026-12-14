@@ -282,8 +282,9 @@ for (const n of ["mar", "mar-desde-abajo"]) s1Hall.getObjectByName(n)?.removeFro
 // D74 (T67): on the clouds the floors need no slab («las nubes ya ofrecen un suelo adecuado»): no wooden slabs, rings,
 // braces nor the crown's slab; the cloud's top is their floor.
 // D113 (T89, Berón 2026-12-12: «vuelven a su suelo de madera y sus anillos de madera»): in the kingdom they leave their
-// clouds and keep sanctuary 1's slabs, rings and the crown's slab (only the frame, whose posts stood on a trunk, goes).
-if (NUBES) for (const n of REINO_Z ? ["armazon"] : ["losas", "anillos", "armazon", "cima-losa"]) for (let o = s1Hall.getObjectByName(n); o; o = s1Hall.getObjectByName(n)) o.removeFromParent();
+// clouds and keep sanctuary 1's slabs, rings and the crown's slab. D139 (T106): on their molinos' trunks again, with
+// their frame and braces (data/molinos-arbol.ts).
+if (NUBES) for (const n of REINO_Z ? [] : ["losas", "anillos", "armazon", "cima-losa"]) for (let o = s1Hall.getObjectByName(n); o; o = s1Hall.getObjectByName(n)) o.removeFromParent();
 // On the island (D110) the floors are not there: they are the kingdom's.
 if (!ISLA_Z) (NUBES ? outside : nave).add(s1Hall);
 // The colossal trees, cedars of Lebanon up to near the roof, their roots in the clear lake (s3-giant-trees.ts).

@@ -12,8 +12,10 @@
   suelo (no en el aire ni atravesándolo). Hecho: `aerial-sanctuary/application/teletransporte.test.ts` (reino, isla, nave
   del 2); los troncos del lanzacohetes llevan donde entran al reino; un sitio sin suelo deja volando, nunca cayendo.
   Falta: el 1 y comprobar en vivo el piso de trajes.
-- [ ] **A3 · Menos destinos**: el Mapa solo lleva a áreas con actividades/misiones (los pisos). Excepción mientras no tengan
+- [x] **A3 · Menos destinos**: el Mapa solo lleva a áreas con actividades/misiones (los pisos). Excepción mientras no tengan
   misiones: fondo marino, isla del 3 y planta nuclear (para probar). Luego el teletransporte se gana con puntos de misiones.
+  Hecho en el 2 y el 3 (`destinosTeletransporte`, prueba `destinos.test.ts`): con teletransporte, los sitios sin piso,
+  máquina ni criatura salen con candado; con «Viaje» se llega. Falta: el 1 y ganar el teletransporte con puntos.
 - [ ] **A4 · «Ir» tras compuerta llega al sitio**: en la planta (y revisar el fondo) todos los destinos dejan en la entrada y
   luego sigue a pie: debe aparecer en el sitio pedido.
 - [ ] **A5 · Un solo mando y una sola UI en todas partes**: quitar los botones propios de Guía y Plano/Mapa de la planta y

@@ -2,7 +2,7 @@ import type { Task } from "@modules/tasks/application/task-list";
 import { CASQUETE_DE_COLUMNA } from "../data/columnas-reino";
 import type { Hecho, Ligado, RetoLigado, TareaLigada } from "@modules/tasks/application/ligado";
 import type { AreaDef, MachineDef, S3Layout } from "../data/layout";
-import { areasDelMapa } from "../domain/mapa-nivel";
+import { areasDelMapa, escenaS2 } from "../domain/mapa-nivel";
 import { RETIRADO_S3, areaRetirada } from "../data/reino-nubes";
 import { COMPUERTAS_S2, type DestinoCompuerta } from "../data/compuertas";
 import { PUNTO_COMPUERTA_PLANTA } from "../data/planta-s2";
@@ -124,4 +124,17 @@ export function ligadoS23(L: S3Layout, nivel: 2 | 3, enNave: EnNave): Ligado {
     { id: "jornada: entrenamiento", area: esterilla?.area },
   ];
   return { mapa: new Set(mapaDelNivel(L, nivel, enNave).map((a) => a.id)), hechos, tareas, retos };
+}
+
+/**
+ * A3 (Berón 2026-12-14 21:44: «demasiados lugares para teletransportes… solo… áreas con actividades/misiones», con la
+ * excepción del fondo marino, la isla y la planta nuclear mientras no tengan misiones): los sitios del Mapa a los que se
+ * llega por teletransporte. Los demás siguen en el Mapa (se ven y se llega por el camino real); su teletransporte se
+ * ganará con puntos de misiones (pendiente). Con actividad: un piso, una máquina del nivel en él, una criatura protagonista.
+ */
+export function destinosTeletransporte(L: Pick<S3Layout, "areas" | "machines">, nivel: 2 | 3, enNave: EnNave): Set<string> {
+  const conMaquina = new Set(L.machines.filter((m) => maquinaDelNivel(m, nivel)).map((m) => m.area));
+  const protagonistas = new Set(PROTAGONISTAS[nivel].map((p) => p.area));
+  const excepcion = (id: string) => nivel === 2 && escenaS2(id) !== "nave";
+  return new Set(mapaDelNivel(L, nivel, enNave).filter((a) => /:piso(-\d+)?$/.test(a.id) || conMaquina.has(a.id) || protagonistas.has(a.id) || excepcion(a.id)).map((a) => a.id));
 }

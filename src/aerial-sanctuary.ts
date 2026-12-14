@@ -13,7 +13,7 @@ import { legPose, planTrip, tripSeconds, type Craft, type CraftSpec, type Leg } 
 import { RUNNING, scan, type StopState } from "@modules/aerial-sanctuary/domain/energy";
 import { AIR_BIRDS, BIRD_HOME, BIRD_STOP, CRAFT, LIFT, TURBINE } from "@modules/aerial-sanctuary/data/facts";
 import { IN_CONSTRUCTION, LAUNCH_TASK, READY_POSTS, enElCuartel } from "@modules/aerial-sanctuary/application/initiation";
-import { mapaDelNivel, retoDeServicio, tareasDelNivel } from "@modules/aerial-sanctuary/application/ligado-s23";
+import { destinosTeletransporte, mapaDelNivel, retoDeServicio, tareasDelNivel } from "@modules/aerial-sanctuary/application/ligado-s23";
 import { distanciaAlcance } from "@modules/aerial-sanctuary/domain/alcance";
 import { SIN_PERMISO, faltanParaElPermiso, permisoEnPartidas } from "@modules/saves/domain/permiso-cohete";
 import { S2NblAgua } from "./adapters/three/s2-nbl-agua";
@@ -79,7 +79,7 @@ import { GuideBeacon } from "./adapters/three/guide-beacon";
 import { planBox, stepStates } from "@modules/missions/domain/guia";
 import { ChoreRun, type Chore } from "@modules/chores/domain/chore";
 import type { Answer } from "@modules/mind-duel/domain/exercise";
-import type { AreaMap, AreaNode, AreaPerson, AreaScope } from "@modules/tasks/application/areas";
+import { personOf, type AreaMap, type AreaNode, type AreaPerson, type AreaScope } from "@modules/tasks/application/areas";
 import type { Task } from "@modules/tasks/application/task-list";
 import { AutoSave } from "@modules/saves/application/auto-save";
 import { boardDayOf } from "@modules/saves/domain/space-state";
@@ -831,6 +831,7 @@ function areaMap(): AreaMap {
   wholeMap = { vehicle: "entrenamiento", nodes, links: [], scopes };
   return wholeMap;
 }
+const destinosTele = destinosTeletransporte(L, NIVEL, inHall);
 const islandOfArea = new Map<string, IslandId>([...L.areas.map((a) => [a.id, a.island] as [string, IslandId]), ["zona:reino", "entrenamiento"], ["zona:isla", "entrenamiento"]]);
 const areasWindow = new AreasWindow(root, {
   here: () => island(),
@@ -843,6 +844,8 @@ const areasWindow = new AreasWindow(root, {
   // it cannot place (in the other zone, behind a gate), at its place of the Map. In the 2, also the trainers in its ship.
   people: () => personasDelMapa(),
   goPerson: (id) => goToTrainer(id),
+  // A3 (application/ligado-s23.ts destinosTeletransporte): by teleport, only the places with an activity.
+  row: (n) => (settings.value.taskTravel === "teletransporte" && !n.id.startsWith("zona:") && personOf(n) === undefined && !destinosTele.has(n.id) && zonaArea.get(n.id) !== "isla" ? { locked: "Sin actividad: su teletransporte se gana con misiones (con «Viaje» se llega)" } : {}),
 });
 /** «Ir» to a node of the Mapa. */
 function irAlNodo(n: AreaNode): void {

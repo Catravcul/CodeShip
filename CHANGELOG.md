@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-14
+- A2/A3 (2 y 3): ningún «Ir» deja cayendo (un sitio sin suelo deja volando); con teletransporte, el Mapa solo lleva a sitios con actividad (los demás con candado; con «Viaje» se llega).
 
 - **«Ir» a un personaje con teletransporte**: aparece delante de él donde está ahora y lo sigue hasta que te mueves (A1, [pendientes.md](docs/pendientes.md)); bajo el reino la esquina dice dónde estás (E1).
 

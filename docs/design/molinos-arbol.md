@@ -86,9 +86,9 @@ al sur. A 2,4 km: más de 7 rotores, la separación habitual de los parques mari
   sus 7 troncos suman a la reserva de agua.
 - **Ficción**: los 40 km de columna bajo cada molino (no hay material), la membrana de los pisos, que el viento de la
   SAO sople en el reino todo el año (en verdad cambia de sentido cada medio año).
-- **Sitio para T107** (lo que manda el santuario 6: fábrica, lanzadera, estación): `SITIO_LIBRE_T107` en `pisos-nube.ts`,
-  el anillo de 640 m de la corona de antes, de 380 a 480 m de la escena (vacío desde que los pisos pasaron a los
-  molinos), y los dos «Piso libre (recepción del 6)» de las columnas del lanzacohetes.
+- **Sitio para T107** (lo que manda el santuario 6): `SITIO_LIBRE_T107` en `pisos-nube.ts`, el anillo de 640 m de la
+  corona de antes. Desde T107 (D140) tiene la torre de la Starship del lanzacohetes, y los dos pisos libres de la 39A
+  son la sala de integración de cargas y el almacén ([recepcion-s6.md](recepcion-s6.md)).
 - **En el Mapa**: cada molino tiene su área `molino:<id>` («Molino-árbol de …», con su hélice, su potencia y sus pisos,
   «Ir» a su primer piso); el lanzacohetes, la suya (`lanzacohetes`, con el Control de misión en su columna 1).
 

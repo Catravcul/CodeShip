@@ -7,6 +7,7 @@ import { TRUNK_OUT } from "@modules/sanctuary-one/data/castillos";
 import { FALCON9_CREW, TREE } from "./facts";
 import { REINO } from "./reino-nubes";
 import { fact } from "./sources";
+import { PISOS_39A_RECEPCION } from "./recepcion-s6";
 
 /**
  * THE LAUNCH PAD OF THE 3, A WATER TREE-BUILDING AT TRUE SIZE (D116, T91; Berón 2026-12-12: «la plataforma también es un
@@ -94,19 +95,20 @@ export interface LanzacohetesPlan {
  * columns' floors, under the deck, on their trunks' faces as sanctuary 1's. What goes with a launch pad (nuestro): the
  * mission control (that stood on its own cloud since D74), the rocket factory (horizontal integration, as SpaceX's hangar
  * at the 39A, real), the submarine's garage that brings the stages up the trunk (Cold Sanctuary's) and its workshop;
- * one free floor in each column, kept for what sanctuary 6 sends down (T107). All of them under 300 m from the rocket:
+ * and, since T107 (D140), the payload processing facility and the store of what sanctuary 6 orders and sends down
+ * (data/recepcion-s6.ts). All of them under 300 m from the rocket:
  * empty at a launch, as Cold Sanctuary's rule says (the countdown is followed from elsewhere: puesto 10).
  */
 export const PISOS_LANZACOHETES: readonly (readonly { readonly name: string; readonly desc: string; readonly furnish?: string }[])[] = [
   [
     { name: "Control de misión", desc: "Doce puestos en tres filas y la pantalla de 16 × 5 m: la preparación del lanzamiento; al lanzar se vacía (está a menos de 300 m) y la cuenta atrás se sigue desde fuera" },
     { name: "Garaje de la lanzadera", desc: "Plaza del submarino de obra: sube las etapas por el tronco de agua (ficción de Cold Sanctuary)", furnish: "garaje-submarino" },
-    { name: "Piso libre (recepción del 6)", desc: "Libre, guardado para recibir lo que manda el santuario 6 (T107)" },
+    PISOS_39A_RECEPCION.integracion,
   ],
   [
     { name: "Fábrica de cohetes", desc: "Integración horizontal de las etapas en sus cunas, con el puente grúa, como el hangar de SpaceX en la 39A: maquinaria, material y herramientas", furnish: "construccion" },
     { name: "Taller de la lanzadera", desc: "Taller de vehículos y máquinas de la plataforma", furnish: "mecanica" },
-    { name: "Piso libre (recepción del 6)", desc: "Libre, guardado para recibir lo que manda el santuario 6 (T107)" },
+    PISOS_39A_RECEPCION.almacen,
   ],
 ];
 

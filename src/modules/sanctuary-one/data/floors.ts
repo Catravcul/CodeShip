@@ -7,6 +7,7 @@ import { SERVICIOS_FLOORS } from "./floors/servicios";
 import { CIENCIAS_FLOORS } from "./floors/ciencias";
 import { PRODUCCION_FLOORS } from "./floors/produccion";
 import { REDUCIDOS_FLOORS } from "./floors/reducidos";
+import { RECEPCION_FLOORS } from "./floors/recepcion";
 import { FLOOR_SIZE, evened, filledHoles, spreadTo, type FloorPlan, type Placed } from "./floors/kit";
 import { model } from "./catalog";
 import { CIMA_RESIDENCIA } from "./floors/residencia-cima";
@@ -26,7 +27,7 @@ export function half(it: Placed): { hx: number; hz: number } {
  * evened out to its edges (kit.ts `evened`: the distribution rule).
  */
 export const FLOOR_PLANS: ReadonlyMap<string, FloorPlan> = new Map<string, FloorPlan>([
-  ...[gymFloor0(), ...ENTRENAMIENTO_FLOORS, ...MUSICA_AULAS_FLOORS, ...SERVICIOS_FLOORS, ...CIENCIAS_FLOORS, ...PRODUCCION_FLOORS, ...RESIDENCIA_FLOORS, ...CAMPOS_FLOORS, ...REDUCIDOS_FLOORS].map((f) => [f.id, filledHoles(evened(spreadTo(f, FLOOR_SIZE), half), half)] as const),
+  ...[gymFloor0(), ...ENTRENAMIENTO_FLOORS, ...MUSICA_AULAS_FLOORS, ...SERVICIOS_FLOORS, ...CIENCIAS_FLOORS, ...PRODUCCION_FLOORS, ...RESIDENCIA_FLOORS, ...CAMPOS_FLOORS, ...REDUCIDOS_FLOORS, ...RECEPCION_FLOORS].map((f) => [f.id, filledHoles(evened(spreadTo(f, FLOOR_SIZE), half), half)] as const),
   // The crown's giant floor, as drawn (its own square, not the kitchen's).
   [CIMA_RESIDENCIA.id, CIMA_RESIDENCIA],
 ]);

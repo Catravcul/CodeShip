@@ -7,6 +7,7 @@ import { ELECTRON } from "@modules/aerial-sanctuary/data/facts";
 import { safetyDistanceM } from "@modules/aerial-sanctuary/domain/safety";
 import type { SceneParts } from "./aerial-models";
 import { buildLanzacohetes } from "./s3-lanzacohetes";
+import { buildTorreStarship } from "./s3-recepcion";
 
 /**
  * The launches of phase 6 (docs/design/santuario3-lanzamiento.md): post 10's Electron rising off the launch tree's
@@ -81,6 +82,8 @@ export class S3Launch {
       this.diluvio = v.diluvio;
       this.root.add(v.root);
     }
+    // D140 (T107): the launch pad's Starship tower (the reception of sanctuary 6).
+    if (L.recepcion) this.root.add(buildTorreStarship(L.recepcion));
     // ── The Electron on its crown, and its picture on mission control's front screen ──
     this.electron = parts.electron;
     if (this.electron) {

@@ -42,14 +42,14 @@ describe("D45: el aforo de las áreas nunca se supera", () => {
             expect(v, `${k} el día ${d} a las ${h}`).toBeLessThanOrEqual(aforo);
             if (k !== "comedor") maxArea = Math.max(maxArea, v);
           }
-    // Y nunca todos en la misma: como mucho un grupo de los cuatro.
-    expect(maxArea).toBeLessThanOrEqual(Math.ceil((MAESTROS.length + ISLA.length + ABEJAS_EN_ROTACION) / AREAS_ROTACION.length));
+    // Y nunca todos en la misma (D148: repartidos por su aforo): como mucho la mitad.
+    expect(maxArea).toBeLessThanOrEqual(Math.ceil((MAESTROS.length + ISLA.length + ABEJAS_EN_ROTACION) / 2));
   });
 
-  it("lo que antes llenaba el aula (la clase de las 16, todos a la vez) ya va repartido: en el aula, un grupo", () => {
+  it("lo que antes llenaba el aula (la clase de las 16, todos a la vez) ya va repartido: en el aula, menos de la mitad", () => {
     for (let d = 0; d < 8; d++) {
       const n = ocupacion(16.5, d, false);
-      expect(n.get("aula") ?? 0).toBeLessThan(MAESTROS.length / 2);
+      expect(n.get("aula") ?? 0).toBeLessThan((MAESTROS.length + ISLA.length + ABEJAS_EN_ROTACION) / 2);
       expect([...n.keys()].filter((k) => k !== "comedor").length).toBeGreaterThanOrEqual(3);
     }
   });

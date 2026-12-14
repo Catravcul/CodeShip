@@ -91,8 +91,8 @@ código: `RETIRADOS_S2`):
 | el cangrejo yeti | cultiva su comida pero vive pocos años (la cooperación la enseña el gusano de tubo) | Cuidar · Huerto, fuera |
 | el gusano de tubo gigante (*Riftia*) | crece deprisa y vive poco: lo sustituye su pariente de las filtraciones frías, que vive siglos | Cuidar · Simbiosis → Raíces |
 
-Datos: `aerial-sanctuary/data/maestros.ts` `MAESTROS_S2` (su orden es su sitio en la rotación: el maestro k del 2 toma
-el del maestro k del 3, y 14 ≤ 17). Morfologías nuevas: `fauna/data/morfologia/santuario2-mas.ts`; conductas (cinco
+Datos: `aerial-sanctuary/data/maestros.ts` `MAESTROS_S2` (su orden es su asiento en el comedor: el maestro k del 2 toma
+el del maestro k del 3, y 14 ≤ 17; el área, su jornada diaria aleatoria, D148). Morfologías nuevas: `fauna/data/morfologia/santuario2-mas.ts`; conductas (cinco
 cada uno, D22): `conductas-s2-mas.ts`.
 
 ### Lo que enseña cada uno (D53: ninguno nuevo, una opción)
@@ -206,9 +206,12 @@ conductas o más (D22, `conductas-s2.ts`; las de la hallucigenia que no se saben
 La misma clase (`application/maestros.ts` `Maestros`, `plan.nivel`): **duermen y descansan en su cama** (T77, D98), una
 plaza de abajo de una litera de los aposentos de la Residencia (la cima de Ciencias, en su burbuja), a talla humana y en
 su forma humana (`sitio-aula.ts` `camasEnResidencia`; el pulpo es uno de ellos; T101: y, detrás de ellos, el emblema del 2, el cangrejo
-herradura, en su forma humana: `EMBLEMA_S2`, que aprende y no enseña); desayunan, comen y cenan en el comedor y hacen el yoga, el entreno y el aula por la **rotación de las
-áreas** (D45), a talla humana. En la rotación y en el comedor, el maestro k del 2 toma el sitio del maestro k del 3
-(`rotacion.ts` `enLugarDe`: nunca están a la vez, y así nada pasa de su aforo). **No dirigen puestos**: los encargados
+herradura, en su forma humana: `EMBLEMA_S2`, que aprende y no enseña); desayunan, comen y cenan en el comedor y hacen el yoga, el entreno y el aula según su
+**jornada diaria aleatoria** (T112, D148: `rotacion.ts` `JORNADA_S2`, del módulo común `modules/jornada`;
+[misiones-y-jornada.md](misiones-y-jornada.md) §5), a talla humana: a una misma hora repartidos por la sala de yoga, el
+gimnasio, la calistenia y el aula, y con otros compañeros cada hora y cada día (antes iban en dos grupos fijos de 7 y 6,
+siempre juntos). En el comedor, el maestro k del 2 toma el asiento del maestro k del 3 (`rotacion.ts` `enLugarDe`:
+nunca están a la vez). Irosene y Lizmibet, el personal de la planta, entran en el modelo con su turno fijo allí. **No dirigen puestos**: los encargados
 de los puestos son los insectos del 3 (`encargados.ts`); en sus bloques de tareas van a su área. Sus rótulos, los de su
 santuario (`TEXTOS_S2`).
 

@@ -3,12 +3,20 @@ import { asiento, velocidadAndar, type TareaId } from "@modules/fauna/data/morfo
 import { TALLA } from "@modules/magia/data/hechizos";
 import type { GestoId } from "@modules/fauna/data/morfologia/tipos";
 import type { Elemento } from "@modules/magia/domain/elementales";
-import { FORMA_HUMANA, JORNADA_MAESTRO, TALLA_PUESTO, libreDe, textosDe, type MaestrosPlan, type Libre, type Puesto, type QueHaceMaestro, type TextosMaestros } from "../data/maestros";
+import { FORMA_HUMANA, JORNADA_MAESTRO, TALLA_PUESTO, libreDe, maestroDef, textosDe, type MaestrosPlan, type Libre, type Puesto, type QueHaceMaestro, type TextosMaestros } from "../data/maestros";
 import { AREAS_NAVE, COMEDOR_NAVE, QUE_EN_AREA, type AreaRotacion } from "../data/areas-nave";
 import { CARRERA } from "../domain/carrera";
 import { HOLLOW } from "../data/montana";
 import { taskBlock } from "../domain/roster";
-import { areaDe, encargadoDelDia, huecoDe } from "./rotacion";
+import { areaDe, companerosEnArea, encargadoDelDia, huecoDe } from "./rotacion";
+
+/** D148: con quién está en su área (los dos primeros, por su nombre), para su rótulo. */
+function conQuien(ids: readonly string[]): string {
+  const ns = ids.map((id) => maestroDef(id)?.nombre).filter((n): n is string => !!n);
+  if (!ns.length) return "";
+  const a = ns.slice(0, 2).join(" y ");
+  return ` (hoy con ${a}${ns.length > 2 ? ` y ${ns.length - 2} más` : ""})`;
+}
 import { lanzaEntre, profesoresDelDia, sitioEnClase } from "./clase-elementales";
 import { branchPerchOf, nestSites } from "../data/plantas-nave";
 
@@ -345,7 +353,7 @@ export class Maestros {
    * D45, D46: su sitio en el área de la rotación (la sala de yoga, el gimnasio, la calistenia o el aula:
    * application/sitio-aula.ts `huecosEnArea`); sin él, lo hace en su rama, a su tamaño (como antes de T53).
    */
-  areaEn?: (id: string, area: AreaRotacion) => SitioPuesto | undefined;
+  areaEn?: (id: string, area: AreaRotacion, hora: number, dia: number) => SitioPuesto | undefined;
   /** D46: su sitio en el comedor (application/sitio-aula.ts `asientosEnComedor`); sin él, come en su rama. */
   comedorEn?: (id: string) => SitioPuesto | undefined;
   /**
@@ -467,9 +475,9 @@ export class Maestros {
     const que = QUE_EN_AREA[a];
     const tarea = que === "yoga" ? (_e: number, c: number) => yogaEn(c) : que === "entrenar" ? (e: number) => entrenoEn(e) : fijo("senalar");
     const nombre = AREAS_NAVE[a].nombre;
-    const sit = this.areaEn?.(p.def.id, a);
-    const hace = que === "yoga" ? (huecoDe(p.def.id) === 0 && !p.def.emblema ? "guía el yoga desde la tarima" : "hace el yoga en su esterilla") : que === "clase" && p.def.emblema ? "aprende en el aula: escucha a los maestros y practica" : que === "entrenar" ? "entrena: se agacha, se levanta y hace el guerrero" : `prepara ${this.plan.nivel === 2 ? "sus clases" : "las lecciones del pulpo"} y enseña o aprende hechizos`;
-    if (sit) return { key: `area|${a}|${Math.floor(hour)}|${Math.floor(day)}`, at: sit.spot, yaw: sit.yaw, rama: false, sala: nombre, entrada: sit.entrada, ...(sit.via ? { via: sit.via } : {}), ...(sit.talla ? { talla: sit.talla } : {}), label: `${de}: le toca ${nombre} (la rotación de las áreas), a talla humana: ${hace}`, tarea, que };
+    const sit = this.areaEn?.(p.def.id, a, hour, day);
+    const hace = que === "yoga" ? (huecoDe(p.def.id, hour, day) === 0 && !p.def.emblema ? "guía el yoga desde la tarima" : "hace el yoga en su esterilla") : que === "clase" && p.def.emblema ? "aprende en el aula: escucha a los maestros y practica" : que === "entrenar" ? "entrena: se agacha, se levanta y hace el guerrero" : `prepara ${this.plan.nivel === 2 ? "sus clases" : "las lecciones del pulpo"} y enseña o aprende hechizos`;
+    if (sit) return { key: `area|${a}|${Math.floor(hour)}|${Math.floor(day)}`, at: sit.spot, yaw: sit.yaw, rama: false, sala: nombre, entrada: sit.entrada, ...(sit.via ? { via: sit.via } : {}), ...(sit.talla ? { talla: sit.talla } : {}), label: `${de}: su jornada de hoy le da ${nombre}, a talla humana: ${hace}${conQuien(companerosEnArea(p.def.id, hour, day))}`, tarea, que };
     // T77 (D98): sin sitio en su área no hace el yoga ni entrena fuera de ella: descansa en su rama (o prepara sus lecciones).
     const r = this.perchas.get(p.def.id)!.rama;
     if (que === "clase") return { key: `rama-${que}|${r.x}|${r.z}`, at: r, yaw: 0, rama: true, label: `${de}: sin sitio en ${nombre}, prepara sus lecciones en su rama`, tarea, que };

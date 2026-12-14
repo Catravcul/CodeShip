@@ -84,7 +84,12 @@ const touches = (a: InteriorVolume, b: InteriorVolume, eps = 0.05) =>
  */
 export function interiorAreas(vehicle: Vehicle, st: StationInterior, room: "estacion" | "nave", hasPoint: (fixtureId: string) => boolean, unit: { readonly kind: string; readonly label: string } = { kind: "modulo", label: "Módulos" }): AreaMap {
   const rooms = st.plan.volumes.filter((v) => v.kind !== "escotilla" && v.kind !== "hangar");
-  const goalIn = (v: InteriorVolume) => st.plan.fixtures.find((f) => f.volume === v.id && GOAL_KINDS.has(f.action.kind) && f.action.kind !== "salir" && hasPoint(f.id)) ?? st.plan.fixtures.find((f) => f.volume === v.id && GOAL_KINDS.has(f.action.kind) && hasPoint(f.id));
+  // T113 (D141): a room whose only machines are not tasks' (the Cupola's robotic workstation, the Bishop, Quest's suits)
+  // is in the Mapa too, going to its first machine with a landing point (tasks/application/ligado.test.ts).
+  const goalIn = (v: InteriorVolume) =>
+    st.plan.fixtures.find((f) => f.volume === v.id && GOAL_KINDS.has(f.action.kind) && f.action.kind !== "salir" && hasPoint(f.id)) ??
+    st.plan.fixtures.find((f) => f.volume === v.id && GOAL_KINDS.has(f.action.kind) && hasPoint(f.id)) ??
+    st.plan.fixtures.find((f) => f.volume === v.id && f.action.kind !== "puerta" && hasPoint(f.id));
   const withGoal = rooms.map((v) => ({ v, f: goalIn(v) })).filter((r): r is { v: InteriorVolume; f: NonNullable<ReturnType<typeof goalIn>> } => !!r.f);
   // A compartment (a crew quarter, the Cupola) belongs to the module or deck it opens onto; every other room is its own.
   const unitOf = (v: InteriorVolume) => (v.kind === "compartimento" ? (rooms.find((u) => u.kind !== "compartimento" && touches(u, v)) ?? v) : v);

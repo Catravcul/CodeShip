@@ -103,7 +103,7 @@ export class S3Abeja {
       bocas: nube ? despegue : L.hollow.gates.map((g) => g.in),
       posts,
       puesto,
-      area: (n, a) => areaDeAbeja(L, n, a),
+      area: (n, a, h, d) => areaDeAbeja(L, n, a, h, d),
       // T77 (D98): duerme en su cama de la Residencia y come en el comedor, en su forma humana.
       cama: (n) => camaDeAbeja(L, n),
       comedor: (n) => comedorDeAbeja(L, n),

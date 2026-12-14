@@ -5,7 +5,7 @@ import { TALLA_PUESTO } from "../data/maestros";
 import { ENTRADA_FUERA_M } from "./sitio-puesto";
 import type { P3, SitioPuesto } from "./maestros";
 import { AREAS_NAVE, COMEDOR_NAVE, type AreaNave, type AreaRotacion } from "../data/areas-nave";
-import { asientoDe, huecoDe } from "./rotacion";
+import { areaDe, asientoDe, huecoDe } from "./rotacion";
 
 /**
  * EL PISO DE CLASE DE LOS MAESTROS (D34, T43; Berón 2026-12-09: «los insectos maestros: no recuerdo haber pedido que den
@@ -94,7 +94,7 @@ export function sitiosEnAula(L0: S3Layout, ids: readonly string[]): Map<string, 
  * talla humana como su aforo: uno en cada mueble de los suyos (en la esterilla, o junto a la máquina, la mesa…), por su
  * orden, y luego más alrededor de ellos; el aula, los del piso de clase de arriba. Todos en el suelo del piso, libres de
  * los muebles, a `AULA_REGLAS.entre` de los otros, y a los que se llega derecho desde la puerta (o desde uno ya elegido).
- * Quien va a un área toma el hueco de su orden en su grupo (application/rotacion.ts `huecoDe`); al comedor, el de su
+ * Quien va a un área toma el hueco que le da su jornada a esa hora (application/rotacion.ts `huecoDe`, D148); al comedor, el de su
  * orden entre los comensales (`asientoDe`). Se buscan por el id del área y de la estación de su piso, nunca por
  * coordenadas (T51 moverá los pisos). Vacío si el área no está.
  */
@@ -173,10 +173,14 @@ export const huecosEnArea = (L: S3Layout, a: AreaRotacion): readonly SitioPuesto
 /** Los asientos del comedor. */
 export const asientosEnComedor = (L: S3Layout): readonly SitioPuesto[] => huecosDe(L, "comedor", COMEDOR_NAVE);
 
-/** El sitio del integrante `id` en el área `a` (el hueco de su orden en su grupo), a su talla. */
-export function sitioEnArea(L: S3Layout, id: string, a: AreaRotacion, talla: number = TALLA_PUESTO): SitioPuesto | undefined {
-  const h = huecoDe(id);
-  const s = h === undefined ? undefined : huecosEnArea(L, a)[h];
+/**
+ * El sitio del integrante `id` en el área `a` a la hora `hora` del día `dia` (D148: el hueco que le da su jornada; si a
+ * esa hora le toca otra, el de la hora siguiente en que le toca esta: quien sale antes hacia ella), a su talla.
+ */
+export function sitioEnArea(L: S3Layout, id: string, a: AreaRotacion, hora: number, dia: number, talla: number = TALLA_PUESTO): SitioPuesto | undefined {
+  const h = [0, 1, 2].map((k) => hora + k).find((x) => areaDe(id, x, dia) === a);
+  const k = h === undefined ? undefined : huecoDe(id, h, dia);
+  const s = k === undefined ? undefined : huecosEnArea(L, a)[k];
   return s && { ...s, talla };
 }
 /** El sitio del integrante `id` en el comedor (el de su orden entre los comensales). */

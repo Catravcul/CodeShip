@@ -64,7 +64,8 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 ## D. Santuario 2
 
 - [ ] **D1** · El vuelo libre con joystick atraviesa al kraken.
-- [ ] **D2** · La luz azul de la nave tiñe al kraken de verde.
+- [x] **D2** · La luz azul de la nave tiñe al kraken de verde. Hecho: la niebla del agua de la nave ya no tiñe sus
+  materiales (el velo del agua sigue). Falta verlo en vivo.
 - [ ] **D3** · Nadando, la figura va casi vertical (pose de `personFigure`).
 - [x] **D4** · Rótulos de las salas de la planta demasiado cerca de los ojos en 1.ª persona. Hecho: los de las máquinas,
   a 3,4 m como poco (por encima de la cabeza).

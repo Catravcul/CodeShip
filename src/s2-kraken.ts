@@ -81,7 +81,9 @@ export class KrakenS2 {
     this.K = krakenEnNave(this.E0, yaw0, 0, this.vivo);
     const tex = textura();
     if (tex) tex.repeat.set(3, 3);
-    this.piel = new THREE.MeshStandardMaterial({ color: KRAKEN.paleta.piel, roughness: 0.78, metalness: 0.05, ...(tex ? { map: tex, bumpMap: tex, bumpScale: PIEL.guarda.bump } : {}) });
+    // D2 (pendientes.md: «la luz azul de la nave tiñe al kraken de verde»): the ship's water fog (0x3f9db5) turned its
+    // grey skin green at its distance; its materials keep their own colours (the water's veil still covers the screen).
+    this.piel = new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.piel, roughness: 0.78, metalness: 0.05, ...(tex ? { map: tex, bumpMap: tex, bumpScale: PIEL.guarda.bump } : {}) });
     this.manto = this.elipsoide(this.K.manto, 64, 44);
     this.cabeza = this.elipsoide(this.K.cabeza, 48, 32);
     // The crown under the head, where the arms meet (a flat cushion over the mouth).
@@ -89,8 +91,8 @@ export class KrakenS2 {
     const corona: Elipsoide = { c: this.K.boca, ejes: this.K.cabeza.ejes, semi: [rc, rc, TALLA_KRAKEN.brazo.grosor * 0.7] };
     this.elipsoide(corona, 32, 16);
     // Its eyes: amber, glowing (Berón's picture), each with its slit pupil and a fold of skin over it.
-    this.ojos = new THREE.MeshStandardMaterial({ color: KRAKEN.paleta.ojo, emissive: 0xd85800, emissiveIntensity: 1.5, roughness: 0.25 });
-    const pupila = new THREE.MeshStandardMaterial({ color: KRAKEN.paleta.pupila, roughness: 0.4 });
+    this.ojos = new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.ojo, emissive: 0xd85800, emissiveIntensity: 1.5, roughness: 0.25 });
+    const pupila = new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.pupila, roughness: 0.4 });
     const c = v3(this.K.cabeza.c);
     for (const o of this.K.ojos) {
       const P = v3(o);
@@ -147,13 +149,13 @@ export class KrakenS2 {
       this.root.add(m);
     }
     const disco = new THREE.TorusGeometry(1, 0.42, 8, 16);
-    this.ventosas = new THREE.InstancedMesh(disco, new THREE.MeshStandardMaterial({ color: KRAKEN.paleta.ventosa, roughness: 0.55 }), BRAZOS_KRAKEN * PIEZAS_BRAZO * 2);
+    this.ventosas = new THREE.InstancedMesh(disco, new THREE.MeshStandardMaterial({ fog: false, color: KRAKEN.paleta.ventosa, roughness: 0.55 }), BRAZOS_KRAKEN * PIEZAS_BRAZO * 2);
     this.ventosas.frustumCulled = false;
     this.root.add(this.ventosas);
     // Phase 2 (D151): its armour plates, only when turned on.
     if (ARMADURA_KRAKEN.activa) {
       const placas = placasArmadura(this.K);
-      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshStandardMaterial({ color: 0x6a6f74, roughness: 0.45, metalness: 0.6 }), placas.length);
+      const im = new THREE.InstancedMesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshStandardMaterial({ fog: false, color: 0x6a6f74, roughness: 0.45, metalness: 0.6 }), placas.length);
       const mm = new THREE.Matrix4();
       placas.forEach((p, i) => im.setMatrixAt(i, mm.compose(v3(p.c), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), v3(p.n)), new THREE.Vector3(...p.semi))));
       this.root.add(im);

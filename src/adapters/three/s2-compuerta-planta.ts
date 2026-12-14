@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { compuerta, dondeCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
 import type { EsferaNave } from "@modules/aerial-sanctuary/data/planta-s2";
+import { ESCALA_NAVE } from "@modules/aerial-sanctuary/data/tallas-nave";
 import { casquete } from "./s2-fondo";
 import { textSign } from "./interior/sign";
 
@@ -12,6 +13,14 @@ import { textSign } from "./interior/sign";
  */
 const R = 7;
 const ROCA = 4;
+/**
+ * T119 (D158; T110 made the ship ×3 and the gate, its collar and its sign stayed as they were, lost on a 3 km wall): the
+ * gate grows with the ship (`ESCALA_NAVE.factor`: 21 m of radius at ×3) and its sign with it, a bit more, to be read
+ * from across the ship's water (~8 m high). Nuestro.
+ */
+const K = ESCALA_NAVE.factor;
+/** The sign's height, m (`textSign` is 0,32 m before scaling). */
+const ALTO_CARTEL = 2.6 * K;
 
 export function compuertaPlantaNave(E: EsferaNave): THREE.Group {
   const root = new THREE.Group();
@@ -21,14 +30,16 @@ export function compuertaPlantaNave(E: EsferaNave): THREE.Group {
   const p = dondeCompuerta(E, c, 0);
   const dir = new THREE.Vector3(p.dir.x, p.dir.y, p.dir.z);
   const roca = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true, side: THREE.BackSide, fog: false });
-  const cap = casquete(E.r - ROCA, 0, 55 / E.r, dir, roca);
+  const cap = casquete(E.r - ROCA, 0, (55 * K) / E.r, dir, roca);
   cap.position.set(E.x, E.y, E.z);
   cap.renderOrder = -1;
   root.add(cap);
   // The gate's group, its local +y pointing into the rock (out of the sphere).
   const g = new THREE.Group();
   g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
-  g.position.set(E.x + dir.x * (E.r - ROCA - 3.2), E.y + dir.y * (E.r - ROCA - 3.2), E.z + dir.z * (E.r - ROCA - 3.2));
+  const hondo = E.r - ROCA - 3.2 * K;
+  g.position.set(E.x + dir.x * hondo, E.y + dir.y * hondo, E.z + dir.z * hondo);
+  g.scale.setScalar(K);
   root.add(g);
   const m = (color: number, o: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, fog: false, ...o });
   const collar = new THREE.Mesh(new THREE.TorusGeometry(R + 1.6, 1.4, 10, 48), m(0xb3afa6, { roughness: 0.9 }));
@@ -69,11 +80,12 @@ export function compuertaPlantaNave(E: EsferaNave): THREE.Group {
     l.position.set(Math.cos(a) * (R + 3.4), -0.8, Math.sin(a) * (R + 3.4));
     g.add(l);
   }
-  const luz = new THREE.PointLight(0xfff1c8, 2, 90, 1.2);
+  const luz = new THREE.PointLight(0xfff1c8, 2, 90 * K, 1.2);
   luz.position.set(0, -14, 0);
   g.add(luz);
   const sign = textSign("☢ Planta nuclear");
-  sign.scale.multiplyScalar(6);
+  // In the gate's group (×K): its height ALTO_CARTEL in the world.
+  sign.scale.multiplyScalar(ALTO_CARTEL / 0.32 / K);
   sign.position.set(0, -3, 0);
   sign.center.set(0.5, -1.6);
   g.add(sign);

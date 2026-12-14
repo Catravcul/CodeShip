@@ -70,6 +70,16 @@ export class MachinePanel {
     if (others.length) options.push({ title: "Ver la máquina", detail: others.map(label).join(" · "), run: () => this.set(true) });
     chooseReto(this.picker, name, options);
   }
+  /**
+   * T119 (D157): put away (the card and the choice of challenge), e.g. when she goes through a gate from its card: the
+   * ship stops drawing, and a card left on (body.panel-on) would hide the pad in the scene behind it.
+   */
+  close(): void {
+    if (this.picker.isOpen) this.picker.close();
+    this.set(false);
+    this.key = "";
+  }
+
   private set(on: boolean): void {
     if (on === this.on) return;
     this.on = on;

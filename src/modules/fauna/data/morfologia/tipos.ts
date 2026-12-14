@@ -189,6 +189,11 @@ export interface Morfologia {
   readonly medidas: readonly Medida[];
   /** Solo las larvas, pupas y ninfas (plan «insecto-fase»). */
   readonly fase?: Fase;
+  /**
+   * D149 (T114): de qué está hecho al dibujarse, si no de bloques. «nube-electrica»: de bocanadas de nube que siguen
+   * sus huesos, con ojos que brillan, rayos por dentro y bigotes de luz (el dragón; adapters/three/cuerpo-nube.ts).
+   */
+  readonly aspecto?: "nube-electrica";
 }
 
 /** El lado como sufijo de un id. */

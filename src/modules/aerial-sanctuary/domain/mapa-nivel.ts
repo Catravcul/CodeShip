@@ -44,6 +44,16 @@ export function trasCompuerta(id: string): { readonly compuerta: "compuerta-plan
   return undefined;
 }
 
+/**
+ * T117 (D154: «se perdía en mapa»): con la escena de una compuerta abierta (`abierta`, el id de su compuerta), el Mapa
+ * lleva a un sitio de esa misma escena sin salir de ella («aqui»); a cualquier otro sitio, primero vuelve por la
+ * compuerta («fuera») y de allí sigue como desde la nave.
+ */
+export function irConCompuertaAbierta(id: string, abierta: string): { readonly en: "aqui"; readonly sitio: string } | { readonly en: "fuera" } {
+  const t = trasCompuerta(id);
+  return t && t.compuerta === abierta ? { en: "aqui", sitio: t.sitio } : { en: "fuera" };
+}
+
 export interface LugarMapa {
   readonly id: string;
   readonly centre: { readonly x: number; readonly z: number };

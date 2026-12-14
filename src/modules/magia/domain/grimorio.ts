@@ -45,6 +45,13 @@ export interface Hechizo {
    */
   readonly estado?: true;
   /**
+   * T117 (D155; Berón 2026-12-14: «el hechizo… para respirar bajo el agua o aguantar la presión son hechizos pasivos…
+   * una vez aprendidos se mantienen indefinidamente»): un hechizo **pasivo**. Aprendido, queda activo para siempre: no
+   * se lanza, no gasta energía, no se enfría y no se cancela; como lo aprendido se guarda en la partida, sigue activo al
+   * cargarla. Su sección del grimorio: «Pasivos» (ui/spell-pad-model.ts). Abismo.
+   */
+  readonly pasivo?: true;
+  /**
    * T56 (D53: «es ideal tener el mínimo de hechizos»): las **opciones** de un hechizo que junta a varios de la misma
    * base («Rastrear»: el eco de la orca, los bigotes de la morsa…). Cada especie enseña la suya (`aprender("rastrear:eco")`);
    * quien sabe el hechizo entero (`aprender("rastrear")`: una hechicera, el grimorio magnate) las tiene todas. Un solo
@@ -200,6 +207,11 @@ export class Grimorio {
     return !!h.opciones && [...this.sabe].some((s) => s.startsWith(`${h.id}:`));
   }
 
+  /** T117 (D155): ¿es pasivo (activo para siempre una vez aprendido)? */
+  private esPasivo(id: string): boolean {
+    return !!this.def(id)?.pasivo;
+  }
+
   /** Lo conoce: lo aprendió, o tiene la parte del cuerpo que lo da. T56: un hechizo con opciones, si conoce alguna. */
   conoce(id: string, partes: readonly string[] = []): boolean {
     const k = this.clave(id);
@@ -309,6 +321,7 @@ export class Grimorio {
   porQueNo(id: string, partes: readonly string[] = []): NoSePuede | undefined {
     const h = this.def(id);
     if (!h || !this.conoce(id, partes)) return "no-lo-conoce";
+    if (h.pasivo) return undefined;
     if (this.falta(id) > 1e-9) return "enfriandose";
     if (this.energia + 1e-9 < h.coste) return "sin-energia";
     return undefined;
@@ -328,6 +341,8 @@ export class Grimorio {
     const por = this.porQueNo(k, partes);
     if (por) return { ok: false, por };
     const h = this.def(k)!;
+    // T117 (D155): un pasivo no se lanza: ya está activo (ni energía ni enfriamiento).
+    if (h.pasivo) return { ok: true, hechizo: h };
     this.energia = clamp01(this.energia - h.coste);
     this.listoEn.set(this.enfria(k), this.reloj + h.enfriamientoS);
     return { ok: true, hechizo: h };
@@ -344,6 +359,8 @@ export class Grimorio {
    */
   alternar(id: string, valor?: string, partes: readonly string[] = []): Alternancia {
     const h = this.def(id);
+    // T117 (D155): un pasivo no se apaga ni se paga: aprendido, sigue activo.
+    if (h?.pasivo) return this.conoce(id, partes) ? { ok: true, hechizo: h, cancelado: false } : { ok: false, por: "no-lo-conoce" };
     if (h?.estado && this.enEstado.has(id) && (valor === undefined || this.enEstado.get(id) === valor)) {
       this.enEstado.delete(id);
       return { ok: true, hechizo: h, cancelado: true };
@@ -367,9 +384,9 @@ export class Grimorio {
     return this.enEstado.delete(id);
   }
 
-  /** T54: ¿está activo este hechizo de estado? */
+  /** T54: ¿está activo este hechizo de estado? T117 (D155): un pasivo, si lo conoce. */
   activo(id: string): boolean {
-    return this.enEstado.has(id);
+    return this.enEstado.has(id) || (this.esPasivo(id) && this.conoce(id));
   }
 
   /** T54: el valor con que está activo (la forma tomada), si lo lleva. */
@@ -378,9 +395,14 @@ export class Grimorio {
     return v ? v : undefined;
   }
 
-  /** T54: los hechizos de estado activos, en el orden del catálogo. */
+  /** T54: los hechizos de estado activos (T117: y los pasivos que conoce), en el orden del catálogo. */
   get activos(): Hechizo[] {
-    return this.catalogo.filter((h) => this.enEstado.has(h.id));
+    return this.catalogo.filter((h) => this.activo(h.id));
+  }
+
+  /** T117 (D155): los pasivos que conoce (la sección «Pasivos» del grimorio), siempre activos. */
+  get pasivos(): Hechizo[] {
+    return this.catalogo.filter((h) => h.pasivo && this.conoce(h.id));
   }
 
   snapshot(): GrimorioGuardado {

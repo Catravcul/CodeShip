@@ -17,6 +17,16 @@
 > sale en «Personajes» (D153, [areas.md](areas.md#personajes-sincronizados-d153-t116)); vuela con **la boca abierta**,
 > dientes de luz y el rayo dentro, y su detalle va por la distancia real a la cámara ([§Su aspecto](#su-aspecto-de-nubes-y-eléctrico-d149-t114)).
 
+> **2026-12-14 (T122, D159)**: Berón: «No es que los dientes del dragón sean brillantes tal cual sino que el interior
+> está lleno de rayos por lo que en la boca es visible y quizás algunos pequeños rayos rebotan entre los colmillos».
+> Hecho: colmillos **de nube** (no brillan), la boca y la garganta por dentro de **luz eléctrica azul** que chisporrotea y
+> **late con los rayos de dentro del cuerpo** (el mismo reloj), con rayitos que crepitan en la garganta y **arcos que
+> rebotan entre los colmillos** ([§La boca llena de rayos](#la-boca-llena-de-rayos-d159-t122)).
+
+![T122: de cerca, la boca sin destello (izq.: azul eléctrico, colmillos de nube que se recortan) y al latir el rayo de dentro (der.: más clara, con rayitos y un arco entre colmillos)](../screenshots/t122-boca-rayos.jpg)
+
+![T122: desde la cima de Ciencias, a ~3,6 km: la boca azul se distingue en la cabeza de nube](../screenshots/t122-boca-desde-piso.jpg)
+
 ![Desde un piso del molino 2, en el reino: la pala de su hélice delante y, detrás, el dragón de nubes a la altura de las hélices, con la boca abierta y sus dientes de luz](../screenshots/t116-dragon-helices.jpg)
 
 ![T114, antes de D152: el dragón de nubes desde la isla: cabeza con cuernos y ojo que brilla, bigote de luz, el cuerpo de bultos de cúmulo y un rayo que le cruza el lomo y lo alumbra por dentro](../screenshots/t114-dragon-nubes-rayo.jpg) ![El dragón de nubes en su ronda junto a las columnas de los molinos, con un rayo entre las alas](../screenshots/t114-dragon-nubes-molinos.jpg)
@@ -103,13 +113,41 @@ Referencias de Berón: [dragon-nubes-1.jpg](referencias/dragon-nubes-1.jpg), [dr
 | Sus rayos | Cada ~4 s de media (al azar, determinista del reloj), un **destello de 0,2 s con 3–4 golpes**; cada golpe luce ~0,06 s en pantalla. Dos rayos quebrados (desplazamiento del punto medio, con 2 ramas) por caminos de su cuerpo: de ala a ala, del cuello a la cola, del ala al lomo… | **real**: ~3 de cada 4 rayos son intranube; el canal, ~30 000 K; cada golpe dura ~30 µs y el destello ~0,2 s con 3–4 golpes (NOAA NSSL, «Lightning Basics»; NOAA NWS; Rakov y Uman 2003). ~15 por minuto, como una tormenta activa (Williams et al. 1999: hasta >60/min): **nuestro** |
 | La luz por dentro | Mientras luce, la nube se ilumina alrededor de los rayos (radio 0,35 L ≈ 570 m) | lo que se ve en un cumulonimbo de noche; **nuestro** el radio |
 | Ojos y bigotes | Ojos blanco-amarillos con halo; dos bigotes de luz desde el hocico, hacia atrás, que ondean | **ficción**, de las imágenes |
-| La boca (D158, T116) | Abierta en vuelo (la mandíbula a 0,5 rad, que respira un poco; dormido, entreabierta); el hueco de la boca no se hace de nube; dos filas de **dientes de luz** (7 por lado arriba y abajo, conos amarillos que no apaga la luz de la escena) y un **resplandor** entre las mandíbulas que el destello enciende, con un rayo corto de la garganta a la punta del hocico | **ficción**, de [dragon-nubes-2.jpg](referencias/dragon-nubes-2.jpg) |
+| La boca (D158, T116; D159, T122) | Abierta en vuelo (la mandíbula a 0,5 rad, que respira un poco; dormido, entreabierta); el hueco de la boca no se hace de nube; dos filas de **colmillos de nube** (7 por lado arriba y abajo; el material de las bocanadas, no brillan) que se recortan contra **la luz de dentro**; ver [§La boca llena de rayos](#la-boca-llena-de-rayos-d159-t122) | **ficción**, de [dragon-nubes-2.jpg](referencias/dragon-nubes-2.jpg) y de Berón (D159) |
 
 Datos: `modules/nubes/data/rayos.ts` (`RAYOS_REAL`, `RAYOS_DRAGON`); puro: `modules/nubes/domain/cuerpo-nube.ts`
 (`bocanadasDeBloque`) y `domain/rayos.ts` (`destelloEn`, `rayoQuebrado`); dibujo `adapters/three/cuerpo-nube.ts`
 (`CuerpoNube`). La librería lo marca con `aspecto: "nube-electrica"` en `morfologia/dragon.ts`, y `FiguraMorfologica` lo
 dibuja así en todas partes: en el reino, en la galería de morfología y en el **Cambio de forma** (allí, con un 30 % del
 color de ella en la nube).
+
+### La boca llena de rayos (D159, T122)
+
+> Berón, 2026-12-14: «No es que los dientes del dragón sean brillantes tal cual sino que el interior está lleno de rayos
+> por lo que en la boca es visible y quizás algunos pequeños rayos rebotan entre los colmillos».
+
+Puro y determinista en `modules/nubes/domain/boca.ts` (prueba `boca.test.ts`); los números en `data/rayos.ts`
+(`ARCOS_COLMILLOS`); el dibujo en `adapters/three/cuerpo-nube.ts` (`boca`). Todo **ficción, nuestro**:
+
+- **Colmillos de nube**: los mismos conos (14 arriba, 14 abajo; el penúltimo de delante, el colmillo, 1,5 veces más
+  largo), con el material de las bocanadas: blancos, no emisivos; los alumbra la luz de dentro.
+- **La luz de dentro** (`luzBoca`, 0…1): un volumen en el hueco de la boca y otro en la garganta, **azul eléctrico**
+  (#3a5cf0) que pasa a blanco azulado (#b4ccff) al latir. Nunca se apaga (base 0,42: la nube está cargada) y
+  **chisporrotea** (tres senos de 2,1, 7,3 y 11,9 Hz, que no casan); con cada **destello de dentro del cuerpo** (el mismo
+  reloj y semilla que `destelloEn`) sube al máximo y deja un **rescoldo** que se apaga en 0,45 s. Además alumbra por
+  dentro la nube de alrededor de la boca (un segundo punto en el sombreado de las bocanadas, azul) y se ve a través de
+  la cabeza como un halo suave (un disco del lado de la cámara).
+- **Rayitos en la garganta**: dos rayos cortos quebrados de la garganta al paladar y a la mandíbula, que cambian de
+  forma cada 0,08 s.
+- **Arcos entre colmillos** (`arcosEn`): uno por su cuenta cada ~1,8 s de media (al azar determinista) y **uno tras
+  cada destello del cuerpo**; cada arco es una cadena de 2–4 saltos en 0,25 s, cada salto luce 0,07 s (como los golpes
+  de un destello). **Rebota**: cada salto va de la fila de arriba a la de abajo (o al revés), a un colmillo vecino del
+  mismo lado (±1); en la punta, donde las filas se juntan en U, puede cruzar al otro lado. De punta a punta de colmillo.
+- **Que se vea desde los pisos** (`aLoMenos`): lo que brilla no mide menos de unos píxeles físicos a la distancia de la
+  cámara (la luz de dentro, ≥ 3–5 px; el halo, ≥ 16 px; los rayitos y arcos, ≥ 1,2–1,5 px de ancho). En vivo (iPhone
+  13), desde la cima de Ciencias a ~3,6 km, la boca azul se distingue en la cabeza; de cerca, los colmillos blancos se
+  recortan contra el azul y al latir se aclara con los rayitos y un arco. Lejos (LOD «lejos») no se dibujan los
+  colmillos; la luz, sí.
 
 **Rendimiento en el móvil** (nuestro): las bocanadas, **1 malla instanciada** (826 bocanadas y 434 de coliflor:
 ~100 000 triángulos a todo detalle); ojos, halos, rayos, bigotes y dientes, mallas instanciadas pequeñas; **ninguna luz

@@ -84,7 +84,7 @@ El 3, dos zonas (el mismo aerial-sanctuary.ts con un parámetro de zona; cada un
 │  │  cubiertas (sin muelle de alfombras ni pista: D118, D119); del piso especial, solo el gimnasio y la sala de trajes
 │  ├─ El dragón (D134, D135, T104): 3,57 km de cabeza a cola y 3,9 km de alas; D152 (T116): ronda las hélices de los
 │  │  molinos (~4,6 km del medio de sus bujes, a la altura de las puntas de las palas, ~573 m; se calcula de los molinos
-│  │  tal como son); descansa planeando 500 m más arriba; boca abierta con dientes de luz. (Los drones de T94: fase 2)
+│  │  tal como son); descansa planeando 500 m más arriba; boca abierta llena de rayos (D159, T122: colmillos de nube, luz eléctrica dentro que late, arcos entre colmillos). (Los drones de T94: fase 2)
 │  ├─ La torre de la Starship (D140, T107), la segunda plataforma del lanzacohetes, en el hueco de la corona de antes
 │  │  (`SITIO_LIBRE_T107`): dos columnas-árbol con sus pisos (control de captura, garaje del submarino de carga, sala de
 │  │  muestras del 6, taller de naves del 6) bajo la cubierta con la mesa, el Super Heavy y la Starship para el 6, la
@@ -586,6 +586,7 @@ Detalle, fuentes y lo nuestro: [santuario3-lanzamiento.md](santuario3-lanzamient
 | **Fase 2** | Los 48 drones de T94, su ronda y su hangar: código y pruebas guardados, apagados (`DRONES_EN_ESCENA = false`) | `data/dragon-drones.test.ts` |
 | **De nubes y eléctrico** (D149, T114) | Su cuerpo, de bocanadas de cúmulo congesto que siguen sus huesos (una malla instanciada); ojos que brillan, bigotes de luz y rayos intranube cada ~4 s (0,2 s, 3–4 golpes) que lo alumbran por dentro; también en la galería y en el Cambio de forma | `nubes/domain/cuerpo-nube.test.ts`, `nubes/domain/rayos.test.ts`, `adapters/three/cuerpo-nube.test.ts`, inventario §17, captura `t114-dragon-nubes-rayo.jpg` |
 | **Boca y detalle** (D158, T116) | La boca abierta con dientes de luz y el rayo dentro (dragon-nubes-2.jpg); el detalle por la distancia real a la cámara (de ~100 000 a ~2 000 triángulos) | `adapters/three/cuerpo-nube.test.ts`, `nubes/domain/cuerpo-nube.test.ts` |
+| **Boca llena de rayos** (D159, T122) | Colmillos de nube contra la luz eléctrica de la boca y la garganta, que late con los destellos del cuerpo; arcos que rebotan entre colmillos (tras cada destello y de vez en cuando); visible desde los pisos (tamaños mínimos en píxeles) | `nubes/domain/boca.test.ts`, `adapters/three/cuerpo-nube.test.ts` |
 
 Detalle: [dragon.md](dragon.md); la fase 2, [dragon-drones.md](dragon-drones.md).
 

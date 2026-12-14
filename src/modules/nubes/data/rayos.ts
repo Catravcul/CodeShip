@@ -1,5 +1,6 @@
 import type { Reality } from "@core/reality";
 import type { PlanRayos } from "../domain/rayos";
+import type { PlanArcos } from "../domain/boca";
 
 /**
  * EL DRAGÓN DE NUBES ELÉCTRICO (D149, T114; Berón 2026-12-14: «el dragón debe representar al aire y nubes… también
@@ -24,6 +25,7 @@ export const RAYOS_REAL: readonly DatoRayo[] = [
   { que: "Lo que dura un destello entero, con sus golpes (el parpadeo que se ve)", valor: "~0,2 s, 3–4 golpes de media separados ~40–60 ms", reality: "real", source: `${RAKOV}; ${NSSL}` },
   { que: "Cuántos destellos echa una tormenta", valor: "de pocos a más de 60 por minuto en las más fuertes", reality: "real", source: "Williams et al. 1999, «The behavior of total lightning activity in severe Florida thunderstorms», Atmos. Res. 51: 245–265" },
   { que: "Su cuerpo: un cúmulo congesto que crece a cumulonimbo (la nube de tormenta, la única que da rayos)", valor: "torres de bultos redondos, blancos arriba y grises en la base", reality: "real", source: "WMO, International Cloud Atlas (2017), «Cumulus congestus» y «Cumulonimbus»: https://cloudatlas.wmo.int/en/cumulonimbus-cb.html" },
+  { que: "Los arcos que saltan de colmillo en colmillo y la boca que luce por dentro con los rayos de su cuerpo (D159)", valor: "un arco cada ~1,8 s y tras cada destello; 2–4 saltos en 0,25 s", reality: "ficcion", source: "nuestro, de Berón 2026-12-14: «el interior está lleno de rayos… algunos pequeños rayos rebotan entre los colmillos»" },
   { que: "Que una nube tenga forma de dragón, ojos que brillan y bigotes de luz, y que sus rayos salgan a ráfagas al volar", valor: "—", reality: "ficcion", source: "nuestro, de las imágenes de Berón (docs/design/referencias/dragon-nubes-1.jpg, -2.jpg)" },
 ];
 
@@ -33,3 +35,10 @@ export const RAYOS_REAL: readonly DatoRayo[] = [
  * de ~15 destellos por minuto (nuestro, dentro de lo real de Williams 1999).
  */
 export const RAYOS_DRAGON: PlanRayos = { hueco: 4, duracion: 0.2, golpes: [3, 4], brilla: 0.06 };
+
+/**
+ * D159 (T122): los arcos pequeños entre sus colmillos (domain/boca.ts): uno por su cuenta cada ~1,8 s de media y uno tras
+ * cada destello del cuerpo; cada uno, 2–4 saltos en 0,25 s, cada salto luce 0,07 s (como los golpes de un destello:
+ * decenas de ms entre golpe y golpe, Rakov y Uman 2003). Ficción el que haya arcos: nuestro.
+ */
+export const ARCOS_COLMILLOS: PlanArcos = { hueco: 1.8, duracion: 0.25, saltos: [2, 4], brilla: 0.07 };

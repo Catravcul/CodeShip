@@ -63,7 +63,7 @@ describe("la forma quebrada de un rayo", () => {
 describe("lo real de los rayos", () => {
   it("cada dato con su etiqueta y su fuente; la ficción, marcada", () => {
     for (const d of RAYOS_REAL) expect(d.source.length).toBeGreaterThan(10);
-    expect(RAYOS_REAL.filter((d) => d.reality === "ficcion")).toHaveLength(1);
+    expect(RAYOS_REAL.filter((d) => d.reality === "ficcion")).toHaveLength(2);
     expect(RAYOS_REAL.some((d) => /30 000 K/.test(d.valor))).toBe(true);
     expect(RAYOS_REAL.some((d) => /30 µs/.test(d.valor))).toBe(true);
   });

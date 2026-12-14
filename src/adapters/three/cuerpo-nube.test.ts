@@ -73,21 +73,29 @@ describe("el dragón de nubes eléctrico (D149, T114)", () => {
   });
 });
 
-describe("D158 (T116): la boca abierta con dientes que brillan y el detalle por distancia", () => {
+describe("D158 (T116), D159 (T122): la boca abierta llena de rayos y el detalle por distancia", () => {
   const fig = new FiguraMorfologica(DRAGON, { escala: 1 });
   const nube = fig.nube!;
-  it("vuela con la boca abierta; sus dientes de luz en dos filas y el resplandor entre las mandíbulas, que el rayo enciende", () => {
+  it("vuela con la boca abierta; colmillos de nube (no de luz) en dos filas, y dentro la luz de la boca y la garganta, que late con el rayo", () => {
     const p = poseVueloDragon(DRAGON, 0, 0, false);
     expect(p.giro["mandibula"]![0]).toBeGreaterThan(0.3);
     fig.aplicar(p, 0);
     const dientes = nube.root.getObjectByName("cuerpo-nube-dientes") as THREE.InstancedMesh;
     const luz = nube.root.getObjectByName("cuerpo-nube-boca") as THREE.Mesh;
+    expect(nube.root.getObjectByName("cuerpo-nube-garganta")).toBeTruthy();
     expect(dientes.count).toBe(28);
-    expect((dientes.material as THREE.MeshBasicMaterial).toneMapped).toBe(false);
-    const apagada = (luz.material as THREE.MeshBasicMaterial).opacity;
+    // D159: the fangs are of cloud (the puffs' own material), not glowing.
+    expect(dientes.material).toBe(nube.nubes.material);
     const t = nube.verDestello(20)!;
+    const antes = t - 0.5;
+    nube.fijo = antes;
+    fig.aplicar(poseVueloDragon(DRAGON, 0, antes, false), antes);
+    const apagada = (luz.material as THREE.MeshBasicMaterial).color.getHSL({ h: 0, s: 0, l: 0 }).l;
+    expect(apagada).toBeGreaterThan(0.3);
+    nube.fijo = t;
     fig.aplicar(poseVueloDragon(DRAGON, 0, t, false), t);
-    expect((luz.material as THREE.MeshBasicMaterial).opacity).toBeGreaterThan(apagada);
+    expect(nube.luzBoca).toBeGreaterThan(0.9);
+    expect((luz.material as THREE.MeshBasicMaterial).color.getHSL({ h: 0, s: 0, l: 0 }).l).toBeGreaterThan(apagada);
     nube.verDestello(null);
   });
   it("a media distancia, sin la coliflor (menos triángulos); más lejos, de 36 caras; cerca, todo", () => {

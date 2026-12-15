@@ -4,6 +4,17 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## J. Ronda de Berón 2026-12-15 14:40 ([plan-2026-12-15.md](plan-2026-12-15.md), D170–D174)
+
+- [ ] **J1** · T132 · El fondo de la fosa realista: el cubo sobre la compuerta, el volcán submarino, tipos de terreno de
+  una fosa, olas internas, fauna y flora del fondo visibles.
+- [ ] **J2** · T133 · El kraken mira hacia donde nada y va más rápido.
+- [ ] **J3** · T133 · Los emblemas adultos, aprendices de los protectores: en su tiempo libre rondan con ellos (la jornada
+  humana se mantiene); prueba común que lo exige a todos; el cangrejo de la nave nace y ronda con el kraken.
+- [ ] **J4** · T134 · La fauna de base al doble de su tamaño real en todas las áreas, con prueba común; la fauna de la isla
+  visible.
+- [ ] **J5** · (Berón) La evolución de los emblemas en el juego (de aprendices a…).
+
 ## I. Ronda de Berón 2026-12-15 08:24 ([plan-2026-12-15.md](plan-2026-12-15.md), D164–D169)
 
 - [x] **I1** · T124 · Kraken sin boca: los brazos ocupan toda la base, ×2 de ancho y ×1,6 de largo (a la talla de la

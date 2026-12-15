@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-15
+- T127: el Mapa del 1 como el del 2 y el 3: solo lugares de interés en los mismos chips, el plano de cada lugar de sus datos, «Ir» a un personaje con teletransporte frente a él y siguiéndolo (común en `tasks/application/seguir.ts`), y prueba de que cada teletransporte deja de pie.
 - D169: los docs de Cold Sanctuary, copiados en `docs/cold-sanctuary/`; resumen de los hechiceros avanzados (quarks, energía nuclear, edificios de plasma) en [hechiceros-avanzados.md](docs/design/hechiceros-avanzados.md); plan del día en [plan-2026-12-15.md](docs/plan-2026-12-15.md).
 
 ## 2026-12-14

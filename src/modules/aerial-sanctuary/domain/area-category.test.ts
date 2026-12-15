@@ -34,5 +34,10 @@ describe("H2: los chips de los lugares de interés (Berón 2026-12-15)", () => {
     expect(chipInteres("Fábrica · motores · Torre de la Starship")).toBe("Lanzamiento y fábrica");
     expect(chipInteres("El dragón (protector)")).toBe("Criaturas");
     expect(chipInteres("Huerto")).toBe("Producción y talleres");
+    // El 1 (T127): el globo del cerdo, los casquetes y el mar.
+    expect(chipInteres("El globo de agua")).toBe("Criaturas");
+    expect(chipInteres("Casquete Norte (la aldea)")).toBe("Exterior");
+    expect(chipInteres("Isla de tierra: Sur")).toBe("Exterior");
+    expect(chipInteres("El mar de las ballenas")).toBe("Exterior");
   });
 });

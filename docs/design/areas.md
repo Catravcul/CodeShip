@@ -214,8 +214,8 @@ y criaturas».
   la sala que lo contiene con él marcado (nuestro). La prueba (`planos-s23.test.ts`) pide plano para cada lugar del
   Mapa del 2 y del 3, y de sus datos en más de la mitad.
 - **Sin datos**: el plano genérico de su categoría (`patronDe`: piso, descanso, estudio, taller, lanzamiento, criatura,
-  exterior, nuclear, fondo), nunca vacío, con las proporciones de su caja. Así salen hoy el 1 y las naves (nuestro:
-  sus datos de planta, para más adelante).
+  exterior, nuclear, fondo), nunca vacío, con las proporciones de su caja. Así salen hoy las naves (nuestro: sus datos
+  de planta, para más adelante) y en el 1 los casquetes vacíos.
 - **El retrato de cada personaje**: `personajesDe` da a cada fila su `retrato` (`retratoDe`: un humano, su cara; un
   maestro, emblema o protector, la figura de su especie en la librería de morfología, `figuraDeEspecie`, que incluye
   los guardianes de las segundas partes). `adapters/three/retrato-miniatura.ts` dibuja cada uno **una vez** con un
@@ -225,3 +225,34 @@ y criaturas».
 
 Capturas: ![Retratos de los maestros del 3](../screenshots/h7-mapa-retratos.png)
 ![Planos de los pisos del 3 y de la planta del 2](../screenshots/h7-mapa-planos.png)
+
+## El 1, como el 2 y el 3 (T127, 2026-12-15)
+
+Lo que ya tenían el 2 y el 3, ahora en el santuario 1 (`sanctuary-one/application/mapa-s1.ts`, prueba `mapa-s1.test.ts`):
+
+- **H2, lugares de interés**: `destinosS1` (27 de 35): cada piso y la cima, los casquetes y las islas de tierra, el mar y
+  el globo de agua; fuera las bases del tronco y los anillos de los pisos (se llega desde su piso), además de los troncos
+  y las puntas. La prueba de ligado sigue mirando el Mapa entero (`areasDelMapaS1`). Chips de `chipInteres` (los
+  mismos): el globo (el cerdo), Criaturas; los casquetes, las islas de tierra y el mar, Exterior (reglas añadidas en
+  `area-category.ts`). Todos con teletransporte (H1).
+- **A2, cada teletransporte**: `llegadaS1` (tras la puerta de un piso o anillo; si no, su punto) deja de pie a la altura
+  de su suelo, o nadando en el mar y el globo, en cada sitio del Mapa, con el mundo entero y con la rejilla a la altura
+  de llegada. La escena pide ahora la rejilla a esa altura (antes, a la suya: los muebles del piso de destino podían
+  quedar fuera).
+- **A6 / H7, los planos**: `planosS1`: la losa del piso, los lóbulos del casquete (redonda), los suelos de la cima o el
+  agua del globo; cada mueble a su tamaño en planta (`model(id).size`, girado y a su escala) y el tronco como una franja
+  en la cara de la que nace el piso. Los retratos de los personajes ya salían (`personajesDe`).
+- **A1, «Ir» a un personaje con teletransporte**: lo común está en `tasks/application/seguir.ts` (`puntoJunto`,
+  `puntosJunto`, `Seguimiento`; prueba `seguir.test.ts`), que usan el 1 y el 2/3 (`aerial-sanctuary.ts`). En el 1
+  aparece frente a él a ~5,7 m, mirándolo, en el primero de 8 sitios alrededor con suelo a su altura y sin mueble; si
+  no, donde está él (en el agua del tronco o del globo); y lo sigue hasta que mueve el joystick (o un reto, un vuelo o
+  una ruta se la llevan). Mientras él vuela en su alfombra no hay dónde ponerse: se queda donde está (nunca cayendo) y
+  aparece a su lado al posarse. También el cerdo del globo y la anaconda (su cabeza).
+- En vivo (iPhone 13): el Mapa del 1 con 27 lugares y sus chips (Exterior 7, Criaturas 1, Autocuidado 4, Producción y
+  talleres 9, Entrenamiento 4, Estudio y ciencia 2, humanos 33, maestros y criaturas 16), 27 planos; «Ir» a
+  Laboratorios deja en su piso; «Ir» a Nevaeh, a 5,7 m mirándola, y la siguió del restaurante por las ramas y el globo
+  hasta la cima.
+
+![El Mapa del 1, Estudio y ciencia, con sus planos](../screenshots/t127-mapa-s1-planos.jpg)
+![Personajes del 1 con sus retratos](../screenshots/t127-mapa-s1-humanos.jpg)
+![«Ir» a Nevaeh con teletransporte](../screenshots/t127-ir-a-nevaeh.jpg)

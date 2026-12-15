@@ -54,9 +54,10 @@ import type { AreaMap, AreaNode, AreaPerson } from "@modules/tasks/application/a
 import { CAP_NAME, LOBES, RECORRIDO_ANACONDA, WATER_Y, capOf, isLand } from "@modules/sanctuary-one/data/site";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { model } from "@modules/sanctuary-one/data/catalog";
-import { areaCategory, capAt, CAPS } from "@modules/sanctuary-one/data/area-kinds";
+import { capAt, CAPS } from "@modules/sanctuary-one/data/area-kinds";
 import { MISSIONS, type Mission } from "@modules/sanctuary-one/data/misiones";
-import { areasDelMapaS1, sitioDeIniciacion, sitioDeMision } from "@modules/sanctuary-one/application/mapa-s1";
+import { cajaDeArea, chipS1, destinosS1, llegadaS1, planosS1, sitioDeIniciacion, sitioDeMision } from "@modules/sanctuary-one/application/mapa-s1";
+import { puntosJunto, Seguimiento } from "@modules/tasks/application/seguir";
 import { missionState, rosterOf } from "@modules/sanctuary-one/domain/workday-missions";
 import { GuideArrow, GuideWindow, planLabel, planRect, planUnit, type GuideStep } from "./ui/mission-guide";
 import { GuideBeacon } from "./adapters/three/guide-beacon";
@@ -568,27 +569,10 @@ function toggleView(): void {
 // --- Áreas: the map window with every place of the sanctuary and «Ir» (the real way, or teleport if she chose it) ---
 // One place, no service repeated: Tareas, Áreas and the carpets show it all, their gear only Viaje/Teletransporte.
 wholePlace("Todo el santuario");
-/** The box of an area on the map: a floor's slab, a ring's U, a cap's disc; the sea round the lagoon. */
-function areaBox(a: (typeof L.areas)[number]): Pick<AreaNode, "centre" | "half"> {
-  for (const t of L.towers) {
-    const f = t.floors.find((q) => Math.abs(q.y - a.y) < 0.01 && a.x >= q.rect.x0 && a.x <= q.rect.x1 && a.z >= q.rect.z0 && a.z <= q.rect.z1);
-    if (f) return { centre: { x: a.x, y: a.y, z: a.z }, half: { x: (f.rect.x1 - f.rect.x0) / 2, y: 2, z: (f.rect.z1 - f.rect.z0) / 2 } };
-    const r = t.rings.find((q) => Math.abs(q.y - a.y) < 0.01);
-    if (r && a.id.endsWith(":anillo")) {
-      const x0 = Math.min(...r.rects.map((q) => q.x0)), x1 = Math.max(...r.rects.map((q) => q.x1)), z0 = Math.min(...r.rects.map((q) => q.z0)), z1 = Math.max(...r.rects.map((q) => q.z1));
-      return { centre: { x: (x0 + x1) / 2, y: a.y, z: (z0 + z1) / 2 }, half: { x: (x1 - x0) / 2, y: 1, z: (z1 - z0) / 2 } };
-    }
-  }
-  const cap = a.id.split(":")[1];
-  const lobes = LOBES.filter((l) => l.r > 0 && capOf(l) === cap);
-  if (lobes.length) {
-    const x0 = Math.min(...lobes.map((l) => l.x - l.r)), x1 = Math.max(...lobes.map((l) => l.x + l.r)), z0 = Math.min(...lobes.map((l) => l.z - l.r)), z1 = Math.max(...lobes.map((l) => l.z + l.r));
-    return { centre: { x: (x0 + x1) / 2, y: 0, z: (z0 + z1) / 2 }, half: { x: (x1 - x0) / 2, y: 0.5, z: (z1 - z0) / 2 } };
-  }
-  return { centre: { x: a.x, y: a.y, z: a.z }, half: { x: 20, y: 0.5, z: 20 } };
-}
 // T113 (D141): the Mapa and the Tareas from the plan, as the binding test checks them (application/mapa-s1.ts).
-const goable = areasDelMapaS1(L);
+// H2 (T127): only its places of interest (application/mapa-s1.ts destinosS1), in the chips of the 2 and the 3.
+const goable = destinosS1(L);
+const areaBox = (a: (typeof L.areas)[number]) => cajaDeArea(L, a);
 const s1Map: AreaMap = {
   vehicle: "santuario-1",
   nodes: goable.map((a) => ({
@@ -598,7 +582,7 @@ const s1Map: AreaMap = {
     goal: a.id,
     fixture: a.id,
     ...areaBox(a),
-    category: areaCategory(a),
+    category: chipS1(a),
     scope: { casquete: a.id.startsWith("hielo:") || a.id.startsWith("tierra:") ? a.id.split(":")[1]! : capAt(a.x, a.z), ...(a.link ? { edificio: a.link.tower } : {}) },
   })),
   links: [],
@@ -617,11 +601,8 @@ const s1Map: AreaMap = {
     ...LOBES.filter((l) => l.r > 0).map((l) => ({ centre: { x: l.x, y: -0.2, z: l.z }, half: { x: l.r * 0.85, y: 0.2, z: l.r * 0.85 }, scope: { casquete: capOf(l) }, kind: isLand(l) ? ("tierra" as const) : ("hielo" as const) })),
   ],
 };
-/** Where «Ir» takes her in an area: past its door on a floor or ring, the middle of a cap, the lagoon's water. */
-function arrival(a: (typeof L.areas)[number]): Place {
-  if (a.entry) return { area: a.id, x: a.entry.x, y: a.y, z: a.entry.z, yaw: a.entry.yaw, pose: "stand" };
-  return { area: a.id, x: a.x, y: a.y, z: a.z, yaw: 0, pose: "stand" };
-}
+/** Where «Ir» takes her in an area: past its door on a floor or ring, the middle of a cap, the lagoon's water (A2: its test). */
+const arrival = llegadaS1;
 /** The route she is being walked along («Ir» by the real way); any touch of the sticks hands her back. */
 let auto: { way: Route; s: number; to: Place } | undefined;
 /** The carpet's heading while flying (its own, not the camera's). */
@@ -631,6 +612,8 @@ function goTo(id: string): void {
   if (!a) return;
   const to = arrival(a);
   if (settings.value.taskTravel === "teletransporte") {
+    // A2: the walk world round where she arrives, at its height (the solids of her old floor are of no use there).
+    nearY = to.y;
     body = placeAt(near(to.x, to.z), to.x, to.y + 0.01, to.z) ?? body;
     yaw = to.yaw;
     return;
@@ -684,6 +667,7 @@ function s1ScopeAt(): { kind: string; id: string } {
 const s1Scoped: AreaMap = { ...s1Map, scopes: s1Scopes };
 /** Seen from the side: the tree-buildings stand, their floors one over the other (its «modo más visible»). */
 const S1_MAP_VIEW = { yaw: 0.5, elevation: 0.18, zoom: 1 };
+const planosMapa = planosS1(L);
 const areasWindow = new AreasWindow(root, {
   here: () => "santuario-1",
   map: () => s1Scoped,
@@ -695,7 +679,8 @@ const areasWindow = new AreasWindow(root, {
   // «Personajes» (Berón ronda 5): everyone of the sanctuary where she is now; «Ir» goes to her. D153 (T116): from its
   // census (application/personajes.ts: the staff, the maestros, the pig in both its forms and the anaconda), all of them.
   people: () => personasS1(),
-  // H7: each person's portrait (the places' plans, of their category: tasks/application/plano.ts).
+  // H7, A6 (T127): each place's plan from its data (application/mapa-s1.ts planosS1) and each person's portrait.
+  plano: (n) => planosMapa.get(n.id),
   retratos: new RetratosMiniatura(),
   goPerson: (name) => goToPerson(name),
 });
@@ -719,25 +704,69 @@ function personasS1(): AreaPerson[] {
 }
 function goToPerson(name: string): void {
   const p = people.find((q) => q.name === name);
+  // Where they are now: a person (staff, maestro, a born pig), the anaconda's head or the pig in its globe.
+  const donde = (): { x: number; y: number; z: number } | undefined => {
+    const q = people.find((r) => r.name === name)?.g.position;
+    if (q) return { x: q.x, y: q.y, z: q.z };
+    if (name === PROTECTOR_S1.id) return { ...anacondaVista.cabeza };
+    if (name === EMBLEMA_S1.id) return { ...pigs.sacoEn };
+    return undefined;
+  };
+  const q = donde();
+  if (settings.value.taskTravel === "teletransporte" && q) {
+    // A1 (T127): in front of them, where they are now, and by them until she moves the joystick (tasks/application/seguir.ts).
+    const label = p?.name ?? personasS1().find((r) => r.id === name)?.name ?? name;
+    const ya = aparecerJunto(q);
+    siguiendo.empezar(label, donde);
+    say(ya ? `Teletransporte junto a ${label}: te quedas a su lado mientras no te muevas` : `${label} va volando en su alfombra: apareces a su lado en cuanto se pose (si no te mueves)`, 5);
+    return;
+  }
   if (!p) {
-    // D153 (T116): the anaconda or the pig in its globe: to the place of the Map nearest to it.
-    const r = personasS1().find((q) => q.id === name);
+    // D153 (T116): by the real way, the anaconda or the pig in its globe: to the place of the Map nearest to it.
+    const r = personasS1().find((x) => x.id === name);
     if (!r) return;
     let best: { id: string; d: number } | undefined;
-    for (const a of L.areas) {
+    for (const a of goable) {
       const d = Math.hypot(a.x - r.at.x, a.y - r.at.y, a.z - r.at.z);
       if (!best || d < best.d) best = { id: a.id, d };
     }
     if (best) goTo(best.id);
     return;
   }
-  const at = p.g.position;
-  if (settings.value.taskTravel === "teletransporte") {
-    body = placeAt(near(at.x + 1, at.z), at.x + 1, at.y + 0.01, at.z) ?? body;
-    return;
-  }
   const to: Place = { ...p.at, x: p.at.x + 1, yaw: p.at.yaw };
   auto = { way: route(wayBetween(L, { area: body.area, x: body.x, y: body.y, z: body.z, yaw, pose: "stand" }, to)), s: 0, to };
+}
+/** A1: whom she keeps by after «Ir» to a person with teleport (the same as in the 2 and the 3). */
+const siguiendo = new Seguimiento();
+/**
+ * A1: in front of them, facing them, on a floor at their height (or swimming by them). While they fly on their carpet
+ * there is nothing to stand on by them: she stays where she is (never falling) and appears by them when they land.
+ */
+function aparecerJunto(q: { x: number; y: number; z: number }): boolean {
+  nearY = q.y;
+  // In front of them where there is floor at their height and no furniture; else where they are (in the water).
+  for (const p of puntosJunto(q)) {
+    const w = near(p.x, p.z);
+    const b = placeAt(w, p.x, p.y + 0.5, p.z);
+    if (!b || Math.abs(b.y - q.y) >= 3 || blocked(w, b.x, b.y, b.z)) continue;
+    auto = undefined;
+    body = b;
+    // This scene's yaw looks the other way from the walk's heading of the 2 and the 3 (frameAuto: q.yaw + π).
+    yaw = walk.facing = p.yaw + Math.PI;
+    return true;
+  }
+  const at = placeAt(near(q.x, q.z), q.x, q.y + 0.5, q.z);
+  if (!at) return false;
+  auto = undefined;
+  body = at;
+  return true;
+}
+/** A1: each frame, by them while she does not move; she leaves them by moving (or when a reto or a flight takes her). */
+function frameSiguiendo(dt: number): void {
+  if (!siguiendo.activo) return;
+  const mv = walker.move();
+  const q = siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0 || !!auto || !!challenge || poderosos.active || vuelo.flying || !!crownPlay.riding, body);
+  if (q) aparecerJunto(q);
 }
 RootMenu.global({ className: "areas-btn", icon: ICON.areas, label: "Mapa", window: "areas", order: 2, pad: true }, () => areasWindow.open()).show(true);
 
@@ -1801,6 +1830,7 @@ function refreshFlyPad(): void {
 refreshFlyPad();
 
 function frameFree(dt: number): void {
+  frameSiguiendo(dt);
   if (challenge || settingsPanel.visible || poderosos.active) return;
   // Down a slide: gravity along its tube, nothing else moves her (s1-castillos.ts).
   const rode = crownPlay.rideFrame(dt, body);
@@ -2065,5 +2095,5 @@ setInterval(() => autoSave.due(performance.now() / 1000) && saveNow(), 5000);
 document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && saveNow());
 window.addEventListener("pagehide", () => saveNow());
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
-  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get cerdos() { return cerdos; }, set cerdos(v: readonly CerdoMiembro[]) { cerdos = v; }, cerdoAqui, pigs, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, cerdo: CERDO, get repasoS() { return repasoS; }, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, vuelo, flyKeys: (up: boolean, down: boolean) => ((flyUp = up), (flyDown = down)), missionsWindow, openTareas, openMissions, openJornada, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
+  (window as unknown as { codeshipS1: unknown }).codeshipS1 = { saveNow, crownPlay, poderosos, irPoderoso: (i: number) => irPoderoso(poderosos.steps(body).where[i]), updateAtHand: () => ((reachT = 0), updateAtHand(0)), get cerdos() { return cerdos; }, set cerdos(v: readonly CerdoMiembro[]) { cerdos = v; }, cerdoAqui, pigs, anacondaVista, get iniciacion() { return iniciacion; }, set iniciacion(v: ReadonlySet<string>) { iniciacion = v; }, iniciacionAqui, cerdo: CERDO, get repasoS() { return repasoS; }, get micro() { return micro; }, leaveMicro, microAt: (k = 0) => { const j = L.instances.findIndex((q) => q.model === "simulador"); if (j < 0) return false; const it = L.instances[j]!; body = { ...body, x: it.x, y: it.y, z: it.z - 7, area: it.area, motion: "gravedad" }; enterMicro({ i: j, label: "Máquina de simulación", modelId: "simulador", x: it.x, y: it.y, z: it.z } as unknown as Thing, MICROCOSMOS[k]!); return true; }, L, world, steps, camera, renderer, wild, viajes, get wildT() { return wildT; }, set wildT(v: number) { wildT = v; }, get jumpT() { return walk.jumpClock; }, set jumpT(t: number) { walk.setJump(t); }, get body() { return body; }, set body(b: Body) { body = b; }, setHour: (h: number) => { hour = h; }, goTo, goToPerson, personasS1, get siguiendo() { return siguiendo.label; }, get auto() { return auto; }, areasWindow, carpetsWindow, get station() { return station; }, get hour() { return hour; }, people, get atHand() { return atHand; }, openReto, domenica, grimorio, vuelo, flyKeys: (up: boolean, down: boolean) => ((flyUp = up), (flyDown = down)), missionsWindow, openTareas, openMissions, openJornada, get day() { return day; }, doMission: (id: string) => doMission(MISSIONS.find((q) => q.id === id)!), retoAt: (id: string, k = 0, n = 0, keep = false) => { const i = L.instances.map((it, j) => [it, j] as const).filter(([it]) => it.model === id)[n]?.[1]; if (i === undefined) return undefined; const it = L.instances[i]!; const r = retosFor(model(id), i)[k]; if (!r) return undefined; if (!keep) body = { ...body, x: it.x, y: it.y, z: it.z + 1.2 }; openReto(r, undefined, { x: it.x, y: it.y, z: it.z, sy: model(id).size.y * (it.scale ?? 1), modelId: id, rot: it.rot, plan: it.plan }); return { title: r.chore.title, steps: r.chore.exercises.length }; }, playStep: (i: number, dry = false) => { if (!challenge) return undefined; const a = stepAnimation(challenge, stagedModel, i); if (!dry) steps.play(a.acts); return a.id; }, get exercise() { return challenge ? retoRun?.current : undefined; }, closeReto: () => (document.querySelector('.duel [data-act="close"]') as HTMLElement | null)?.click(), teamAt: (furnish: string, k = 0) => { const a = L.areas.find((q) => q.furnish === furnish); const sr = SIM_RETOS[furnish]?.[k]; if (!a || !sr) return false; openTeamReto(a.id, sr); return true; }, get simActive() { return simTanks.active; }, setView: (y: number, p: number, third: boolean, dist = 3.6) => { yaw = y; pitch = p; camDist = dist; if (third !== thirdPerson) toggleView(); } };
 requestAnimationFrame(frame);

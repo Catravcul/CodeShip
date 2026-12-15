@@ -738,7 +738,7 @@ Si algo pasa un presupuesto, se mira en vivo antes de subirlo.
 | Fauna | 13 especies en sus nidos; merodean por su territorio |
 | Personal | 29 personas siguen la jornada (8–9 entrenamiento, 9–11 tareas, 11–12 comida, 12–14 tareas, 14–15 entrenamiento, 15–16 tareas, libre, a las 22 a dormir en su cama) por rutas reales |
 | Reloj | El día de Cold Sanctuary: 60 min reales (`S1_DAY_REAL_S`); empieza a las 7:48. La hora sale arriba |
-| Áreas | Ventana de mapa con todos los pisos, anillos y casquetes; «Ir» la lleva por el camino real (o teletransporte si se eligió en sus ajustes) |
+| Áreas | Ventana Mapa con los lugares de interés (pisos, cima, casquetes, mar y globo; sin bases ni anillos) en los chips del 2 y el 3, el plano de cada lugar y el retrato de cada personaje; «Ir» la lleva por el camino real (o teletransporte si se eligió en sus ajustes); «Ir» a un personaje con teletransporte, frente a él y siguiéndolo (T127, [areas.md](areas.md#el-1-como-el-2-y-el-3-t127-2026-12-15)) |
 | Misiones de jornada | Diseño en [misiones-y-jornada.md](misiones-y-jornada.md) §3 |
 
 ## Simplificaciones (para la lista de arreglos)

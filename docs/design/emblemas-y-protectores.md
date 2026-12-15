@@ -11,7 +11,7 @@ vive como un miembro) y un **protector** (guarda la cuna del emblema; puede ser 
 
 | Santuario | Emblema | Dónde nace | Protector |
 | --- | --- | --- | --- |
-| 1 Terrestre | el cerdo ([cerdo-gigante.md](cerdo-gigante.md)) | el globo de agua | la anaconda (`sanctuary-one/domain/anaconda.ts`) |
+| 1 Terrestre | el cerdo ([cerdo-gigante.md](cerdo-gigante.md)), en el santuario de hielo; **el lemming de collar** (*Dicrostonyx groenlandicus*) en la tundra de Wrangel (K5) | el globo de agua; el nido bajo la nieve | la anaconda (`sanctuary-one/domain/anaconda.ts`), en el santuario de hielo; **el mamut lanudo** en la tundra (K5, nuestro, propuesto a Berón) |
 | 2 Marino | **el cangrejo herradura** (*Limulus polyphemus*), en la nave; **el pez borrón** (*Psychrolutes marcidus*) en el fondo (B3) | el agujero negro transparente (T98) | **el kraken**, un pulpo gigante de cabeza enorme (T115), en la nave; **el Ichthyotitan** en el fondo de la fosa (D163, B4) |
 | 3 Aéreo | la abeja ([pupa-abeja.md](pupa-abeja.md)), en el reino; **la paloma bravía** (*Columba livia*) en la isla (B1) | su esfera (T94) | **el dragón** ([dragon.md](dragon.md); el de drones, fase 2), en el reino; **el Quetzalcoatlus** en la isla (D163, B2) |
 
@@ -292,6 +292,7 @@ esconde, `application/maestros.ts`). Los animales que nacen en cada ciclo son lo
 | Área | Emblema | Protector | Dónde nace (lo recibe) | Adulto |
 | --- | --- | --- | --- | --- |
 | 1 | el cerdo (217 m al nacer) | la anaconda | al pie de la boquilla del globo de agua | 1 242 m |
+| 1 · tundra (K5) | el lemming de collar (35 m al nacer) | el mamut lanudo | junto a su nido bajo la nieve (`NIDO_LEMMING`); va bajo su vientre | 109 m |
 | 2 · nave | el cangrejo herradura (larva 2,7 m) | el kraken | junto al agujero negro | 466 m |
 | 2 · fondo | el pez borrón (larva) | el Ichthyotitan | su nido (`NIDO_BORRON`) | 233 m |
 | 3 · reino | la abeja | el dragón | su esfera | 8,3 m |
@@ -299,7 +300,7 @@ esconde, `application/maestros.ts`). Los animales que nacen en cada ciclo son lo
 
 **El registro común** (`fauna/application/guardias.ts` `PAREJAS`, una pareja emblema–protector por emblema en forma
 animal: su protector, dónde nace (`nace()`), su talla al nacer y de adulto y su ancho). Cambiar el protector de un
-emblema (K5: quizá la anaconda pase a la segunda área del 1) es cambiar su `protector` aquí; la prueba lo revisa con la
+emblema (K5: la anaconda podría pasar a la tundra del 1) es cambiar su `protector` aquí; la prueba lo revisa con la
 guardia del nuevo. `recepcionDe` dice dónde y cuándo lo recibe (`recibe` de `fauna/domain/guardia.ts`: el momento de su
 ronda en que pasa más cerca de donde nace); `aprendizDe(emblema, largo, atras)`, su estela a cualquier talla.
 
@@ -396,6 +397,14 @@ cangrejo debería quedarse dentro de la nave»): el adulto vive con el kraken, e
 se entierra, nada boca arriba y se endereza con el telson; Botton 1984, Chabot et al. 2004, Vosatka 1970) queda en la
 historia de git (`domain/limulo-fondo.ts`) por si vuelve a hacer falta.
 
+## La segunda parte del 1: la tundra de Wrangel (K5, B6; nuestro, propuesto a Berón)
+
+El mamut lanudo (*Mammuthus primigenius*, guardián: vivió en Wrangel hasta hace ~4 000 años; a la talla de los
+protectores, 3,57 km) y el lemming de collar (*Dicrostonyx groenlandicus*, emblema: el único roedor que se vuelve blanco
+en invierno; el «suicidio en masa», un mito de Disney; nace en su nido bajo la nieve y el mamut lo recibe y lo lleva bajo
+su vientre). La anaconda se queda en el santuario de hielo (nada su anillo por el mar y recibe al cerdo); cambiarla es su
+pareja y su guardia. Todo, con fuentes y capturas: [santuario1-tundra.md](santuario1-tundra.md).
+
 ## Esculpidos (B8)
 
 Berón, 2026-12-15: «¿los dinosaurios han sido hechos a detalle?». Los cuatro de la segunda parte ya no se ven como sus
@@ -437,7 +446,8 @@ suya: `DESTINOS_COMPUERTA_AREA` no compila sin ella).
 
 | Santuario · área | Dibujo | Guardián |
 | --- | --- | --- |
-| 1 · el santuario de hielo (una sola: sus dos partes están por definir, B6) | casquetes, mar, edificios-árbol con tronco de agua, pisos y frutales, el globo de agua con el feto del cerdo, el cerdo en el hielo, aurora | la anaconda |
+| 1 · el santuario de hielo | casquetes, mar, edificios-árbol con tronco de agua, pisos y frutales, el globo de agua con el feto del cerdo, el cerdo en el hielo, aurora | la anaconda |
+| 1 · la tundra de Wrangel (K5) | el llano de tundra con manchas de nieve bajo el sol bajo, los montes nevados de las osas, el ventisquero cortado con el nido de hierba y el lemming blanco, bueyes almizcleros, renos y la costa con las morsas | el mamut lanudo, andando por el borde de arriba del marco, la trompa colgando sobre él |
 | 2 · la nave | corte del fondo de la fosa: la esfera excavada y llena de agua, la compuerta de arriba y la de la planta, el Sol y los planetas con sus pisos, el agujero negro con el huevo del cangrejo, el kraken en la cúpula | el kraken |
 | 2 · la planta nuclear | la caverna con bóveda de hormigón y bulones, la piscina del TRIGA con su luz de Cherenkov, la viga, el péndulo de Foucault, la esclusa, el trébol | el kraken (**nuestro**: la planta es de la parte de la nave, D163) |
 | 2 · el fondo de la fosa | 7 434 m: nieve marina, la compuerta en el fondo, el pez borrón, anfípodos, el cangrejo adulto, Doménica con la luz de sus ojos, el contorno del Ichthyotitan en el plancton | el Ichthyotitan (cuerpo de pez hondo arqueado sobre el dibujo, cola semilunar por el lado, hocico con dientes y ojo con su anillo, plancton azul) |

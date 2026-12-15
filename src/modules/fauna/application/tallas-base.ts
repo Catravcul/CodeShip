@@ -1,5 +1,6 @@
 import type { LevelId } from "@modules/levels/data/levels";
 import { MODELS } from "@modules/sanctuary-one/data/catalog";
+import { FAUNA_TUNDRA, FUERA_TUNDRA } from "@modules/sanctuary-one/data/tundra-wrangel";
 import { OVERRIDES, escalaFuera, resolve } from "@modules/sanctuary-one/data/overrides";
 import { ESPECIES_S2, FUERA_S2, escalaS2 } from "@modules/aerial-sanctuary/data/fauna-s2";
 import { ESPECIES_HADAL, escalaHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
@@ -45,6 +46,11 @@ export const AREAS_FAUNA: Readonly<Record<LevelId, readonly AreaFauna[] | null>>
           realM: Math.max(d.size.x, d.size.y, d.size.z),
           factor: (resolve(d).escala ?? 1) * escalaFuera(d),
         })),
+    },
+    {
+      id: "s1:tundra",
+      nombre: "el 1, la tundra de Wrangel (K5: s1-tundra.ts)",
+      especies: () => FAUNA_TUNDRA.map((f): TallaBase => ({ id: f.id, reino: "animal", realM: f.realM, factor: FUERA_TUNDRA })),
     },
   ],
   marino: [

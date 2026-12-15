@@ -125,6 +125,40 @@ que aquí se cruza por sus especies.
 | Casquete Norte salvaje | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 | Isla de tierra: la tundra | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 
+## Santuario 1: la tundra de Wrangel (`s1-tundra`, 17)
+
+### Especies (7)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| Buey almizclero (Ovibos moschatus) | real | Wikipedia, https://en.wikipedia.org/wiki/Muskox: las hembras, 135–200 cm; los machos, 200–250 cm | <https://en.wikipedia.org/wiki/Muskox> |
+| Reno (Rangifer tarandus) | real | Wikipedia, https://en.wikipedia.org/wiki/Reindeer: los machos, 180–214 cm de largo y 159–182 kg | <https://en.wikipedia.org/wiki/Reindeer> |
+| Zorro ártico (Vulpes lagopus) | real | Wikipedia, https://en.wikipedia.org/wiki/Arctic_fox: «The average head-to-rear length of males is 55 cm, ranging from 46–68 cm» | <https://en.wikipedia.org/wiki/Arctic_fox> |
+| Oso polar (Ursus maritimus) | real | Polar Bears International, «Polar bear facts»: machos de 2,4–3 m de largo, https://polarbearsinternational.org/polar-bears-changing-arctic/polar-bear-facts/ | <https://polarbearsinternational.org/polar-bears-changing-arctic/polar-bear-facts/> |
+| Morsa (Odobenus rosmarus) | real | Wikipedia, https://en.wikipedia.org/wiki/Walrus: «Length typically ranges from 2.2 to 3.5 m»; la mayoría pesa 800–1 700 kg | <https://en.wikipedia.org/wiki/Walrus> |
+| Lemming de collar (emblema de la tundra del santuario 1) (Dicrostonyx groenlandicus) | real | Wikipedia, https://en.wikipedia.org/wiki/Northern_collared_lemming: ~14 cm y 1,5 cm de cola, ~40 g; ADW, Dicrostonyx groenlandicus, https://animaldiversity.org/accounts/Dicrostonyx_groenlandicus/: 100–157 mm | <https://en.wikipedia.org/wiki/Northern_collared_lemming> |
+| Mamut lanudo (guardián de la tundra del santuario 1) (Mammuthus primigenius) | real | nuestro: ~5,5 m de la frente a la grupa, de su alzada de 2,7–3,5 m (Wikipedia, https://en.wikipedia.org/wiki/Woolly_mammoth) con la proporción del elefante asiático | <https://en.wikipedia.org/wiki/Woolly_mammoth> |
+
+### Personajes (2)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| El lemming de collar (emblema de la tundra) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Lemming de collar (emblema de la tundra del santuario 1) (Dicrostonyx groenlandicus): Wikipedia, https://en.wikipedia.org/wiki/Northern_collared_lem… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| El mamut lanudo (guardián de la tundra) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Mamut lanudo (guardián de la tundra del santuario 1) (Mammuthus primigenius): nuestro: ~5,5 m de la frente a la grupa, de su alzada de 2,7–3,5 m (Wi… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+
+### Sitios (8)
+
+| Qué | Etiqueta | Fuente | Enlace |
+| --- | --- | --- | --- |
+| La llegada a la tundra | ficción | nuestro (K5): el paso entre las dos partes del 1 | [santuario1-tundra.md](../design/santuario1-tundra.md) |
+| El nido del lemming bajo la nieve (emblema) | real | ADW, Dicrostonyx groenlandicus, https://animaldiversity.org/accounts/Dicrostonyx_groenlandicus/: nidos de hierba bajo la nieve o dentro de un ventisquero; el tamaño del ventisquero y del nido, nuestro (×776) | <https://animaldiversity.org/accounts/Dicrostonyx_groenlandicus/> |
+| Los bueyes almizcleros | real | Wikipedia, https://en.wikipedia.org/wiki/Wrangel_Island: bueyes almizcleros traídos en 1975, de 20 a ~1 000 | <https://en.wikipedia.org/wiki/Wrangel_Island> |
+| Los renos | real | Wikipedia, https://en.wikipedia.org/wiki/Wrangel_Island: renos domésticos traídos en los años 1950, asilvestrados (~1 000) | <https://en.wikipedia.org/wiki/Wrangel_Island> |
+| Las zorreras del zorro ártico | real | Wikipedia, https://en.wikipedia.org/wiki/Arctic_fox; Angerbjörn et al. 1999, J. Anim. Ecol. 68: 34 | <https://en.wikipedia.org/wiki/Arctic_fox> |
+| Las guaridas de las osas polares | real | Wikipedia, https://en.wikipedia.org/wiki/Wrangel_Island | <https://en.wikipedia.org/wiki/Wrangel_Island> |
+| La playa de las morsas | real | Wikipedia, https://en.wikipedia.org/wiki/Wrangel_Island; Wikipedia, https://en.wikipedia.org/wiki/Walrus | <https://en.wikipedia.org/wiki/Wrangel_Island> |
+| El guardián: el mamut lanudo | ficción | Wikipedia, https://en.wikipedia.org/wiki/Woolly_mammoth; Vartanyan, Garutt y Sher 1993, «Holocene dwarf mammoths from Wrangel Island in the Siberian Arctic», Nature 362: 337–340; su talla y que guarde, ficción (D134) | <https://en.wikipedia.org/wiki/Woolly_mammoth> |
+
 ## Santuario 2: la nave (`s2-nave`, 57)
 
 ### Especies (26)

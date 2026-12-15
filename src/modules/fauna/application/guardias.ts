@@ -11,7 +11,8 @@ import { BORRON_REAL, NIDO_BORRON, NIDO_PALOMA, PALOMA_REAL } from "@modules/aer
 import { ANCHO_LIMULO, NACIDAS_LIMULO, adultoLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { lugaresS2 } from "@modules/aerial-sanctuary/data/emblema-s2";
 import { alturaFosa } from "@modules/aerial-sanctuary/domain/terreno-fosa";
-import { censoS1, PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
+import { censoS1, EMBLEMA_TUNDRA_S1, GUARDIAN_TUNDRA_S1, PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
+import { LEMMING_REAL, NIDO_LEMMING, alturaTundra, guardiaMamut } from "@modules/sanctuary-one/data/tundra-wrangel";
 import { censoS2, censoS3, GUARDIAN_FONDO_S2, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3 } from "@modules/aerial-sanctuary/application/personajes";
 import { LOBES, RECORRIDO_ANACONDA, TOWERS, BASE, WATER_Y } from "@modules/sanctuary-one/data/site";
 import { trunkHalfOf } from "@modules/sanctuary-one/data/paso";
@@ -133,6 +134,8 @@ function guardiaKraken(): Guardia {
 /** THE REGISTER: a guard for every protector's row. */
 export const GUARDIAS: Readonly<Record<string, () => Guardia>> = {
   [PROTECTOR_S1.id]: guardiaAnaconda,
+  // K5 (B6): the 1's tundra, round everything in it (data/tundra-wrangel.ts).
+  [GUARDIAN_TUNDRA_S1.id]: () => guardiaMamut(GUARDIAN_TUNDRA_S1.id),
   [PROTECTOR_S2]: guardiaKraken,
   [GUARDIAN_FONDO_S2]: () => guardiaEnRonda(GUARDIAN_FONDO_S2, "la cuenca del fondo de la fosa", rondaIchthyotitan(), obstaculosFondo(), obstaculosFondo().filter((o) => o.id !== "cuenca")),
   [PROTECTOR_S3]: () => {
@@ -180,6 +183,8 @@ const nidoPaloma = (): P3 => {
 export const PAREJAS: Readonly<Record<string, Pareja>> = {
   // The 1: the pig, born in the water globe; it comes down its nozzle to the sea, where the anaconda waits for it.
   [EMBLEMA_S1.id]: { protector: PROTECTOR_S1.id, vientre: () => ({ x: GLOBE.x, y: WATER_Y, z: GLOBE.z }), nace: CERDO_NACE, adulto: CERDO_ADULTO, ancho: 0.35 },
+  // K5 (B6): the 1's tundra: the lemming, born in its nest under the snow; the mammoth comes by it and takes it along.
+  [EMBLEMA_TUNDRA_S1.id]: { protector: GUARDIAN_TUNDRA_S1.id, vientre: () => ({ x: NIDO_LEMMING.x, y: alturaTundra(NIDO_LEMMING.x, NIDO_LEMMING.z), z: NIDO_LEMMING.z }), nace: LEMMING_REAL.criaM.value * ESCALA_EMBLEMA, adulto: LEMMING_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.4 },
   // The 2's ship: the horseshoe crab, born in the black hole; the kraken waits by it.
   [EMBLEMA_ANIMAL_S2]: { protector: PROTECTOR_S2, vientre: () => lugaresS2().cuna.c, nace: NACIDAS_LIMULO[0]!.real * ESCALA_EMBLEMA, adulto: adultoLimulo(), ancho: ANCHO_LIMULO },
   // The 2's floor: the blobfish, born in its nest on the sediment.

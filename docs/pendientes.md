@@ -33,8 +33,16 @@
   la agresión hasta 0 en 0,6, juega desde 0,6 y da cariño desde 0,9) y `fauna/application/tratos-humano.ts`, comunes; en el
   1 con `data/tratos-humano.ts` (13 especies con fuente) y `src/s1-tratos.ts`: aviso en la esquina, Salud en la esquina,
   cura en el hospital. Falta pasarlo al 3 (la isla) y al 2.
-- [ ] **K5** · (con B6) La segunda área del 1, con su emblema y su guardián: quizá la anaconda pase a la segunda área y
+- [x] **K5** · (con B6) La segunda área del 1, con su emblema y su guardián: quizá la anaconda pase a la segunda área y
   quede otro protector en la primera.
+  Hecho (nuestro, propuesto a Berón): la **tundra de la isla Wrangel** (`data/tundra-wrangel.ts`, escena aparte
+  `src/s1-tundra.ts`, sus sitios en el Mapa del 1), guardián **el mamut lanudo** (ronda la tundra, a la talla de los
+  protectores) y emblema **el lemming de collar** (nace en su nido bajo la nieve; el mamut lo recibe y lo lleva bajo su
+  vientre); la anaconda se queda en el hielo (es nadadora y recibe al cerdo). Su pareja y su guardia en el registro común
+  (la prueba común pasa sin tocarla), catálogo `s1-tundra`, tallas de base, portada con el mamut, «Personajes»
+  ([santuario1-tundra.md](design/santuario1-tundra.md)). Falta: la forma humana del lemming, búho nival, ánsar nival y
+  armiño, la fauna de la tundra en la cadena y el plan por persona del 1, un paso físico y guardar dentro, esculpirlos y
+  sus conductas en la galería (§1.8).
 
 ## J. Ronda de Berón 2026-12-15 14:40 ([plan-2026-12-15.md](plan-2026-12-15.md), D170–D174)
 
@@ -154,7 +162,7 @@
   actual y una portada por área (1: una, sus partes por definir; 2: nave, planta, fondo; 3: reino, isla; 6: una), con
   el Quetzalcoatlus y el Ichthyotitan nuevos; se ven al empezar, al cambiar de zona del 3 y al cruzar las compuertas del
   2 ([emblemas-y-protectores.md](design/emblemas-y-protectores.md#las-portadas-una-por-área-con-su-guardián-a7-berón-2026-12-15)).
-  Falta: la portada de la segunda parte del 1 cuando se defina (B6).
+  Falta: nada (K5: la portada de la tundra del 1, con el mamut).
 
 ## B. Dos partes por santuario, un emblema y un guardián en cada una (D163, nuestro, propuesto a Berón)
 
@@ -166,7 +174,8 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 | 3 · isla | **la paloma bravía** (*Columba livia*): la primera ave domesticada (~5 000 años), mensajera, comida y plaga a la vez | **Quetzalcoatlus northropi**: el mayor volador que ha existido (~10–11 m de alas, ~250 kg); el dragón ya usa su cuerpo, aquí va tal cual |
 | 2 · la nave | el cangrejo herradura (hecho) | el kraken pulpo (hecho) |
 | 2 · el fondo de la fosa | **el pez borrón** (*Psychrolutes marcidus*): «el animal más feo» solo fuera del agua (su carne gelatinosa se deshace al perder la presión de 600–1 200 m); víctima de la pesca de arrastre | **Ichthyotitan severnensis**: ictiosaurio de ~25 m, el mayor reptil marino conocido, mayor que el megalodón (~15–20 m) |
-| 1 · (las dos partes: a definir) | el cerdo (hecho) + ? | la anaconda (hecho) + ? |
+| 1 · el santuario de hielo | el cerdo (hecho) | la anaconda (hecho) |
+| 1 · la tundra de Wrangel (K5, nuestro) | **el lemming de collar** (*Dicrostonyx groenlandicus*): el único roedor que se vuelve blanco en invierno; el «suicidio en masa», un mito de Disney (1958) | **el mamut lanudo** (*Mammuthus primigenius*): vivió en Wrangel hasta hace ~4 000 años |
 
 - [x] **B1** · Paloma: fases a ×776 en el vientre de la isla (huevo; nace y sale, D145), forma humana, Personajes, Mapa.
   Hecho (T128): el nido de la cornisa en un risco junto a la adulta, con sus fases (huevo, grieta, nace y sale a la
@@ -185,10 +194,10 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
   pez borrón solo se ve de cerca con focos o la «Luz» (la niebla de la fosa: mide 233 m); sin LOD (≤ 5 500 triángulos
   cada uno, no hizo falta).
 - [ ] **B5** · Medusa (p. ej. la melena de león) como maestro del 2, si Berón la quiere (la propuso como guardián).
-- [ ] **B6** · Las dos partes del 1 y su segundo emblema y guardián; luego 4, 5 y 6.
-- [ ] **B7** · Las pruebas de Personajes, vientres y protectores, extendidas a dos por santuario. Hecho en parte (con
-  B1–B4): Personajes cuenta un protector por parte y mira cada emblema y protector en la tabla; vientres, todos los de
-  cada santuario. Falta: el 1 (B6).
+- [ ] **B6** · Las dos partes del 1 y su segundo emblema y guardián; luego 4, 5 y 6. El 1, hecho (K5: la tundra de
+  Wrangel, el lemming y el mamut). Falta: 4, 5 y 6.
+- [x] **B7** · Las pruebas de Personajes, vientres y protectores, extendidas a dos por santuario. Hecho: con B1–B4 el 2 y
+  el 3; con K5 el 1 (dos partes en `personajes.test.ts`, el lemming en `vientres.test.ts`, el mamut en las guardias).
 
 ## C. Fase 2 (decididas, a la espera)
 

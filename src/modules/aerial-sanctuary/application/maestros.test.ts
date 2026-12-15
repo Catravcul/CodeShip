@@ -1,4 +1,5 @@
 import { ARBOLES_COLOSALES } from "../data/arboles-colosales";
+import { miembrosCuadran, planInsecto, planS2 } from "@modules/fauna/data/morfologia/plan-humano";
 import { describe, expect, it, vi } from "vitest";
 import { Maestros, MAGIA_S, cadaCuantosFotogramas, perchasDe, yogaEn, SERIE_YOGA, type Fuera, type Hace, type SitioPuesto } from "./maestros";
 import { EMBLEMA_S2, FORMA_HUMANA, LARGO_TOTAL_S2, MAESTROS, MAESTROS_S2, RETIRADOS_S2, TALLA_PUESTO, factorGigante, maestrosPlan, libreDe, maestroDeLeccion } from "../data/maestros";
@@ -620,5 +621,15 @@ describe("el desalojo al lanzar (T121, D158)", () => {
     on = false;
     for (let i = 0; i < 5; i++) hs = M.paso(1, 9.5, 0);
     expect(hs.some((h) => h.label.includes("desalojado"))).toBe(false);
+  });
+});
+
+describe("H9: el plan de forma humana de cada maestro del 2 y del 3", () => {
+  it("todo maestro (y el emblema del 2) tiene su plan, y sus miembros cuadran", () => {
+    for (const m of [...MAESTROS_S2, EMBLEMA_S2]) {
+      expect(planS2(m.id), m.id).toBeDefined();
+      expect(miembrosCuadran(planS2(m.id)!), m.id).toBe(true);
+    }
+    for (const m of MAESTROS) expect(miembrosCuadran(planInsecto(m.id)), m.id).toBe(true);
   });
 });

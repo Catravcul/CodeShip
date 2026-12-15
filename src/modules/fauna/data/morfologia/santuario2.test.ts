@@ -49,15 +49,15 @@ describe("su forma humana (D68): como los insecto-humanos, de pie y con sus rasg
       const bs = bloquesMundo(m.esqueleto, marcos(m.esqueleto));
       const pl = apoyo(bs);
       const cm = centroDeMasa(bs);
-      expect(pl.ids.every((b) => /pata-2-|una/.test(b)), `${id}: ${pl.ids.join(",")}`).toBe(true);
+      expect(pl.ids.every((b) => /pata-2-|una|disco-basal/.test(b)), `${id}: ${pl.ids.join(",")}`).toBe(true);
       expect(cm[2], id).toBeGreaterThan(pl.z[0] - 0.05);
       expect(cm[2], id).toBeLessThan(pl.z[1] + 0.05);
       expect(estatura(m), id).toBeGreaterThan(0.5);
     }
     const tiene = (id: string, re: RegExp): boolean => FORMA_HUMANA_S2[id]!.esqueleto.some((h) => re.test(h.id));
-    expect(tiene("pulpo", /^manto$/) && tiene("pulpo", /^brazo-espalda/)).toBe(true);
-    expect(tiene("hydra", /^tentaculo-5-t/) && !tiene("hydra", /^ojo/)).toBe(true);
-    expect(tiene("tardigrado", /^pata-trasera/) && tiene("tardigrado", /^estilete/)).toBe(true);
+    expect(tiene("pulpo", /^manto$/) && tiene("pulpo", /^extra-3/)).toBe(true);
+    expect(tiene("hydra", /^tentaculo-3/) && !tiene("hydra", /^ojo/)).toBe(true);
+    expect(tiene("tardigrado", /^extra-3/) && tiene("tardigrado", /^estilete/)).toBe(true);
     expect(FORMA_HUMANA_S2["hallucigenia"]!.esqueleto.filter((h) => h.rol === "espina").length).toBe(14);
   });
 

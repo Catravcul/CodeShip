@@ -471,6 +471,57 @@ del 3 (hechiceras, D1), que vuelan sus viajes en su **forma propia** (`magia/dom
 `FORMAS_ALADAS`, siempre la misma para cada una), cerca de la cámara (70 m) y cinco a la vez como mucho
 (`adapters/three/s3-trainers.ts`); lejos o prestadas a un reto o a la clase, su figura de siempre.
 
+## Planes de forma humana: el animal sigue siendo su animal (H9, H10)
+
+Berón (2026-12-15): «las formas humanas de los maestros parecen los maestros insectos reutilizados, por ejemplo el
+tiburón tiene 4 brazos, las extremidades super anchas… ¿Sabrías evaluar a los demás animales para crearles formas
+humanas que mantengan en lo posible la forma animal?». Lo inverso de D109: el **animal** en forma humana conserva su
+forma. Cada maestro tiene su **plan de antropomorfización** (`fauna/data/morfologia/plan-humano.ts`, `PlanForma`): el
+tronco erguido, la cabeza, el cuello (nuevo o suyo), de qué parte salen los brazos (y cuántos pares) y las piernas,
+qué miembros suyos se conservan en otro sitio y qué rasgos debe tener la forma. `criatura-humana.ts` lo sigue: arma
+la forma con la misma transformación de los insecto-humanos (para que hagan el yoga y las tareas), quita el segundo
+par de brazos si el plan dice uno, pone el cuello y añade sus rasgos antes (tronco y cabeza, cuentan para el
+equilibrio) y después de ponerse de pie (en brazos, piernas y cuello). Con un solo par, ese par hace lo de las manos
+de abajo al coger y al comer (`insecto-humano-tareas.ts`).
+
+Pruebas (`plan-humano.test.ts`; y en `aerial-sanctuary/application/maestros.test.ts` y `sanctuary-one/data/maestros.test.ts`):
+todo maestro (los 15 del 2 y el emblema, los 14 del 1, los 17 del 3) tiene plan; brazos + piernas + resto ≤ los
+miembros del animal + los nuevos del plan; la forma tiene las manos, los pies y los miembros «extra-» que dice; el
+brazo ≤ 0,32 y el muslo ≤ 0,45 del ancho del tronco (nada de «súper anchas»); conserva sus rasgos; el cuello si el
+plan lo da; el tiburón con los brazos por encima de las pectorales.
+
+| Maestro | Tronco | Brazos (pares) | Piernas | Cuello | Lo demás que conserva | Nota |
+| --- | --- | --- | --- | --- | --- | --- |
+| Tiburón de Groenlandia | el cuerpo robusto, vertical; dos dorsales en la espalda | 1, **nuevos**, sobre las pectorales | la cola y la caudal partidas (un lóbulo por pantorrilla) | **nuevo**, con las 5 branquias | gran cabeza de hocico corto, boca por debajo con dientes finos arriba y anchos abajo, ojos con copépodo, pélvicas | esculpido (H10) |
+| Pulpo | la masa visceral bajo el manto | 1, el primer par de brazos | el par de atrás (el pulpo anda sobre dos: Huffard et al. 2005) | no | manto, sifón, ojos de pupila horizontal; los otros 4 brazos como falda | |
+| Hydra | la columna (ya vertical) | 1, dos tentáculos | **nuevas**: la columna partida, medio disco basal por pie | no | hipostoma con la boca, 4 tentáculos de corona, cnidocitos | |
+| Tardígrado | el barril | 1, el primer par | el cuarto par (el de atrás) | no | 2.º y 3.er par cortos en la tripa, garras, estiletes | |
+| Hallucigenia | el tronco fino con 7 parejas de espinas | 1, el primer par con garra | el último par | **suyo**, largo, con los 3 pares de tentáculos | 5 pares cortos en la tripa | |
+| Medusa inmortal | el manubrio con el estómago rojo | 1, haz de tentáculos | haces de tentáculos | no | campana como casco, bulbos, 12 tentáculos de velo | |
+| Estrella de mar | el disco de pie | 1, dos brazos | dos brazos | no | la cabeza es el brazo de arriba con su mancha ocular; 2 brazos que rebrotan a la espalda | simplificado: la cabeza, un bloque |
+| Rotífero | el cuerpo telescópico | 1, **nuevos** | el pie partido en sus dos dedos con espolón | suyo, telescópico | corona de dos ruedas, manchas rojas, trofos, anillos | |
+| Esponja de vidrio | el manguito poroso | 1, **nuevos** | **nuevas** | no | la espícula atravesándola, el ósculo, los poros | simplificado: sin miembros propios |
+| Almeja de Islandia | el cuerpo entre las valvas | 1, **nuevos** del manto | el pie partido (1 nueva) | no | valvas con anillos, charnela, sifones | simplificado: cabeza nueva (es acéfala) |
+| Gusano de tubo (frías) | vestimento y tronco en su tubo | 1, **nuevos** de los pliegues del vestimento | **nuevas**, de las raíces | no | penacho rojo, tubo anillado, raíces | |
+| Gusano de Pompeya | el cuerpo de anillos | 1, el primer par de parápodos | el último par | no | branquias rojas, vellón, 3 pares de parápodos, tubo | el n.º de parápodos, supuesto |
+| Nautilo | el cuerpo; la concha a la espalda | 1, haz de tentáculos | haces de tentáculos | no | capucha, ojos de agujero, 8 tentáculos de barba | |
+| Cangrejo herradura | prosoma y opistosoma con branquias en libro | 1, el primer par de patas | las patas empujadoras con sus hojas | no | caparazón, ojos compuestos, quelíceros, 3 pares cortos, telson | |
+| Celacanto | el cuerpo de pez | 1, las pectorales lobuladas | las pélvicas lobuladas | **nuevo** | dos dorsales, cola de tres lóbulos, flecos de radios, manchas | |
+
+Los del **1** (figura de los integrantes con la cabeza y la cola de su especie, `s1-maestros.ts`): brazos de las patas
+delanteras (o de las alas), piernas de las traseras; ya cuadran. Los del **3** siguen el plan de Berón del 2026-12-07
+(4 brazos de los pares 1 y 2, piernas del 3.º): son sus seis patas.
+
+**H10, el tiburón esculpido** (`esculturas-tiburones.ts`, B8): el de Groenlandia, animal y en forma humana, con el
+cuerpo fusiforme y grueso de una pieza, la cabeza ancha de hocico corto y redondo, la boca por debajo con las filas de
+dientes (tubos finos arriba, cuchillas cuadradas con la cúspide torcida abajo), las 5 branquias pequeñas, los ojos
+pálidos con su copépodo, dos dorsales sin espinas, sin anal, pectorales, pélvicas y la caudal con el lóbulo de arriba
+largo. La galería (`?morfologia=somniosus`, y con `&humano`) dibuja las esculturas que haya (`ESCULTURAS_GALERIA`;
+con «Huesos», los bloques). Pendiente: esculpir al tiburón duende y a los demás peces genéricos; la forma humana
+esculpida en la escena de la nave del 2 (hoy, bloques).
+
+![El tiburón de Groenlandia esculpido, animal y en forma humana (H9, H10)](../screenshots/h9-tiburon-forma-humana.jpg)
+
 ## El gesto de una forma tomada: vuelo propio y paso con las marchas (T79)
 
 Berón, 2026-12-11 (D101): «me he convertido en libélula y parece que no vuela correctamente, parece que está caminando…

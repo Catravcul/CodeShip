@@ -25,11 +25,13 @@
   (prueba que no falte ninguna); cada una come por fases y se ve su comida; la anaconda golpea, se enrolla, traga y el bulto baja.
 - [x] **H7** · Mapa: planos de los lugares e imagen de los personajes en cada fila (A6 pendiente).
   Hecho: cada lugar, su plano en planta (64 px) de sus datos (muebles, máquinas, tronco; salas de la planta con sus equipos; el fondo con su sitio marcado; una máquina, en su sala) o el genérico de su categoría; cada personaje, su retrato 3D (cara del humano, figura de su especie), perezoso y cacheado. En el 1 y las naves, el plano genérico.
-- [ ] **H9** · Formas humanas de los maestros: hoy parecen las de los insectos reutilizadas (un tiburón con 4 brazos y
+- [x] **H9** · Formas humanas de los maestros: hoy parecen las de los insectos reutilizadas (un tiburón con 4 brazos y
   miembros anchísimos). Rehacerlas desde cada animal, conservando su forma: tiburón vertical, cuerpo grande y robusto,
   gran cabeza/boca/dientes, aleta dorsal en la espalda, aleta caudal y cola → piernas, cuello nuevo para mirar al frente,
   aletas pectorales a los lados y brazos por encima de ellas. Evaluar así cada animal.
-- [ ] **H10** · Más detalle en los animales (los tiburones parecen peces genéricos: cuerpo robusto, cabeza, boca, dientes).
+  Hecho: plan de forma humana por maestro (plan-humano.ts, tabla en docs/design/morfologia.md); los 15 del 2 con un par de brazos, miembros proporcionados y sus rasgos; el tiburón como lo pidió Berón (PR #199).
+- [x] **H10** · Más detalle en los animales (los tiburones parecen peces genéricos: cuerpo robusto, cabeza, boca, dientes).
+  Hecho: el tiburón de Groenlandia esculpido (B8) animal y en forma humana, en la galería; queda el tiburón duende y otros peces (PR #199).
 
 ## A. Navegación y UI común (pedido 2026-12-14 21:44)
 

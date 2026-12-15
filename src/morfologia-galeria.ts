@@ -2,6 +2,8 @@ import * as THREE from "three";
 import { mapGestures } from "./ui/map-gestures";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { EscenaConducta } from "./adapters/three/morfologia-escena";
+import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { ESCULTURAS_GALERIA } from "@modules/fauna/data/morfologia/esculturas-tiburones";
 import { MORFOLOGIAS, PENDIENTES } from "@modules/fauna/data/morfologia";
 import { GESTO_NOMBRE, type GestoId, type Morfologia, type Plan } from "@modules/fauna/data/morfologia/tipos";
 import { CATEGORIA, CATEGORIAS, FORMAS_MINIMAS, type Categoria, type Conducta } from "@modules/fauna/data/morfologia/conductas";
@@ -167,6 +169,8 @@ filtros.className = "mg-fil";
 document.body.append(top, modo, rotulo, gestos, ficha, filtros);
 
 let fig: FiguraMorfologica | null = null;
+/** H10: su escultura (B8), si la tiene (el tiburón de Groenlandia, animal y en forma humana; los de la segunda parte). */
+let esculpido: CuerpoEsculpido | null = null;
 const largo = (m: Morfologia): string => (m.largo.valor < 0.1 ? `${(m.largo.valor * 1000).toFixed(1).replace(".0", "")} mm` : `${m.largo.valor.toLocaleString("es")} m`);
 const metros = (v: number): string => (v < 0.1 ? `${(v * 1000).toFixed(v < 0.01 ? 1 : 0).replace(".0", "")} mm` : `${v.toLocaleString("es", { maximumFractionDigits: v < 1 ? 2 : 1 })} m`);
 const PLAN: Record<Morfologia["plan"], string> = { insecto: "insecto", cetaceo: "cetáceo", pinnipedo: "pinnípedo", cuadrupedo: "cuadrúpedo", ave: "ave", "insecto-humano": "insecto-humano", cefalopodo: "cefalópodo", "insecto-fase": "fase de insecto", serpiente: "serpiente", segmentado: "segmentado" };
@@ -286,6 +290,7 @@ function mostrar(): void {
   const m = actual();
   fig?.dispose();
   fig = null;
+  esculpido = null;
   escena?.dispose();
   escena = null;
   suelo.visible = rejilla.visible = !cond;
@@ -301,6 +306,8 @@ function mostrar(): void {
     // Del tamaño que se ve entero: el cuerpo, 2 m (las alas de la mariposa y la aleta de la orca, por encima).
     fig = new FiguraMorfologica(m, { escala: 2 / m.largo.valor });
     scene.add(fig.root);
+    const esc = huesos ? undefined : ESCULTURAS_GALERIA[m.id];
+    if (esc) esculpido = new CuerpoEsculpido(fig, esc);
     fig.verArticulaciones(huesos);
     alto = humano ? estatura(m) * 2 : 0;
     mira.set(0, 0.45, 0);
@@ -466,6 +473,7 @@ renderer.setAnimationLoop(() => {
   } else {
     if (fig && humano) fig.aplicar(poseTarea(fig.m, tarea, t));
     else fig?.animar(gesto, t);
+    esculpido?.update();
     mira.y += ((humano ? alto * 0.5 : centroY) + (fig?.altura ?? 0) - mira.y) * (pausa === null ? 0.08 : 1);
   }
   ponCamara();

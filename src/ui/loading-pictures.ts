@@ -31,6 +31,7 @@ export const TITULO: Readonly<Record<LevelId, string>> = {
   subterraneo: "Santuario 4 · Subterráneo",
   nucleo: "Santuario 5 · Núcleo",
   espacio: "Santuario 6 · Espacio",
+  sol: "Santuario 8 · El Sol",
 };
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
@@ -385,6 +386,41 @@ const S6 = `
   </g></g>
 </svg>`;
 
+/** The 8 (D167): the photosphere's curved limb with its granules and a sunspot, plasma buildings and an ofan. */
+const S8_OJO = (cx: number, cy: number, r: number, iris: string) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff8ee" opacity="0.85"/><circle cx="${cx}" cy="${cy}" r="${r1(r * 0.72)}" fill="${iris}" opacity="0.9"/><circle cx="${cx}" cy="${cy}" r="${r1(r * 0.4)}" fill="#000"/>`;
+/** A ring of the ofan (a gyroscope's gimbal, not an atom's orbit): `rx`, `ry` its ellipse, eyes on both faces. */
+const S8_ANILLO = (rx: number, ry: number, rot: number, cls: string) => `<g class="${cls}"><g transform="rotate(${rot} 252 116)"><ellipse cx="252" cy="116" rx="${rx}" ry="${ry}" fill="none" stroke="#e2b24e" stroke-width="5"/>${Array.from({ length: 12 }, (_, i) => {
+  const a = (i / 12) * Math.PI * 2;
+  return S8_OJO(r1(252 + Math.cos(a) * rx), r1(116 + Math.sin(a) * ry), 3.4, i % 2 ? "#ffb03a" : "#46d0c0");
+}).join("")}</g></g>`;
+const S8 = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 8: la fotosfera del Sol con sus gránulos y una mancha, edificios de plasma en arcos y un ofan, un ojo central rodeado de anillos de ojos">
+  <defs>
+    <linearGradient id="ld8-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14030a"/><stop offset="0.7" stop-color="#4a0f0a"/><stop offset="1" stop-color="#b8401a"/></linearGradient>
+    <radialGradient id="ld8-foto" cx="0.5" cy="0" r="0.6"><stop offset="0" stop-color="#fff2b0"/><stop offset="0.5" stop-color="#ffb43a"/><stop offset="1" stop-color="#c85a10"/></radialGradient>
+    <pattern id="ld8-gran" width="37" height="17" patternUnits="userSpaceOnUse"><rect width="37" height="17" fill="#c8601a"/><path d="M1 4 q4 -4 9 -1 q2 4 -3 6 q-6 1 -6 -5 Z M12 2 q6 -2 8 2 q-1 5 -6 4 q-4 -2 -2 -6 Z M23 3 q5 -3 9 0 q1 4 -4 5 q-6 0 -5 -5 Z M4 11 q5 -2 8 1 q0 4 -5 4 q-5 -1 -3 -5 Z M15 10 q4 -3 9 0 q1 5 -4 5 q-6 0 -5 -5 Z M27 10 q5 -1 8 2 q-2 4 -6 3 q-4 -2 -2 -5 Z" fill="#ffcf62"/></pattern>
+  </defs>
+  <rect width="360" height="300" fill="url(#ld8-sky)"/>
+  <g fill="#ffe8d0">${puntos(30, 360, 120, 131, 59).map((p) => `<circle cx="${p.x}" cy="${p.y}" r="${p.i % 5 ? 0.5 : 1}" opacity="0.5"/>`).join("")}</g>
+  <!-- The photosphere's limb: granules, the red chromosphere over it. -->
+  <circle cx="180" cy="1060" r="866" fill="none" stroke="#ff3a2a" stroke-opacity="0.5" stroke-width="10"/>
+  <circle cx="180" cy="1060" r="860" fill="url(#ld8-foto)"/>
+  <circle cx="180" cy="1060" r="860" fill="url(#ld8-gran)" opacity="0.55"/>
+  <!-- The big sunspot: umbra and penumbra (where the mission goes down, T126). -->
+  <ellipse cx="96" cy="250" rx="46" ry="11" fill="#7a3410" opacity="0.9"/><ellipse cx="96" cy="250" rx="20" ry="5" fill="#2a0c04"/>
+  <!-- Plasma buildings: loops of magnetic field holding plasma, like prominences. -->
+  <g class="ld8-prom" fill="none" stroke-linecap="round">
+    <path d="M30 222 C 40 60, 150 60, 160 214" stroke="#ff4a6a" stroke-width="8" opacity="0.75"/>
+    <path d="M44 220 C 54 84, 138 84, 148 213" stroke="#ff8a7a" stroke-width="3" opacity="0.8"/>
+    <path d="M276 214 C 282 150, 344 150, 352 216" stroke="#ff5a5a" stroke-width="6" opacity="0.7"/>
+    <path d="M300 210 C 296 140, 340 160, 330 214" stroke="#ff9a8a" stroke-width="3" opacity="0.7"/>
+  </g>
+  <!-- An ofan: the central eye (no eyelid) and its interlocked rings full of eyes (no wings). -->
+  <circle cx="252" cy="116" r="40" fill="#ffd080" opacity="0.12"/>
+  ${S8_ANILLO(54, 54, 0, "ld8-ring")}${S8_ANILLO(46, 13, 8, "ld8-ring ld8-ring2")}${S8_ANILLO(12, 38, -10, "ld8-ring ld8-ring3")}
+  ${S8_OJO(252, 116, 15, "#b49cff")}
+</svg>`;
+
 /**
  * Every level's covers, one per area, the first where a new game starts (undefined areas: the level does not start
  * yet). S1 one (its two parts are not defined: pendientes.md B6); S2 the ship, the plant (behind its gate, part of the
@@ -404,6 +440,8 @@ export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   subterraneo: [],
   nucleo: [],
   espacio: [{ area: "espacio", nombre: "La órbita", guardian: undefined, svg: S6 }],
+  // D167: its protector is not defined yet (pendientes.md I7, for Berón).
+  sol: [{ area: "fotosfera", nombre: "La fotosfera", guardian: undefined, svg: S8 }],
 };
 
 /** The 2's area behind each gate (data/compuertas.ts): a new gate does not compile without its cover. */

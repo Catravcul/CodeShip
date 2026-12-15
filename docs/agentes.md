@@ -36,7 +36,8 @@ En Claude (proyecto con coordinador) hay dos formas de trabajar en paralelo; se 
   `git worktree add ../codeship-<rama> -b <rama> integracion && ln -s "$PWD/node_modules" ../codeship-<rama>/node_modules`.
 - Un **puerto de vite** distinto por agente (5201, 5202…). Nunca `pkill` amplio: hay servidores de otros agentes; se para
   cada proceso por su id.
-- **Fusiona ella** cada PR, sin esperar al CI (tarda 4–5 h): en el worktree de la rama,
+- **Los PR se fusionan solos, sin pedir permiso a Berón** (Berón, 2026-12-15: «las PR se pueden mergear automáticamente pues salen después de un review»): en cuanto han pasado el revisor (`/code-review`, sin hallazgos o con ellos arreglados), no tienen choques y pasan las comprobaciones locales. Lo hace la sesión del hilo con su propio PR, o la principal con los de sus agentes.
+- **Fusiona** cada PR sin esperar al CI (tarda 4–5 h): en el worktree de la rama,
   `git fetch origin integracion && git merge FETCH_HEAD`. Los choques casi siempre son en `CHANGELOG.md`,
   `docs/pendientes.md` y el plan ([ramas.md](conocimiento/ramas.md)):
   - `python3 tools/fusionar-docs.py <Tid> <n.º PR>` resuelve `CHANGELOG.md` (los dos lados, una sola sección del día) y el

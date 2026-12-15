@@ -124,7 +124,7 @@ fauna (el plasma del 8) la regla se adapta y la adaptación se apunta aquí y en
 0. **Las instalaciones funcionan en todos los vehículos que las tienen.** Si la cocina, la esterilla, el ejercicio, el sueño o las reparaciones funcionan en la estación, también funcionan en la nodriza, y al revés.
 
 1. **Hay 2 comidas al día. Un día de a bordo dura 24 minutos reales** (`core/board-time.ts`). La comida sale de la despensa, que se llena con cargueros.
-2. **En las naves del 6, Doménica empieza sola** (la partida empieza en el 8, D168; los santuarios tienen sus miembros). Los animales de a bordo llegan después, desde el catálogo de especies; cada especie tiene descripción, aportes y precauciones. Los animales son amigos de la tripulación, nunca su comida (entre ellos sí se cazan: la cadena de §6.1).
+2. **En las naves del 6, Doménica empieza sola** (la partida empieza en el 8, D168; los santuarios tienen sus miembros). Los animales de a bordo llegan después, desde el catálogo de especies; cada especie tiene descripción, aportes y precauciones. Los animales son amigos de la tripulación, nunca su comida. Entre ellos sí se pueden cazar (la cadena de §6.1), y es misión de los integrantes evitarlo alimentándolos y educándolos (Berón, 2026-12-15).
 
 ## 8. Precios
 

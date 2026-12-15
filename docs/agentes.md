@@ -28,6 +28,8 @@ Lo que la sesión principal pasa a cada agente que lanza (además de su fila del
 - TDD en domain/application. Toca solo sus archivos; si necesita otro, cambio mínimo y lo dice.
 - Antes del PR: `git fetch origin integracion && git merge FETCH_HEAD`; pruebas de lo tocado (`npx vitest run <rutas>`),
   `npx tsc --noEmit`, `npm run lint:arch`, `npm run check:docs`.
+- **Antes de abrir el PR, el revisor** (Berón 2026-12-15): `/code-review` sobre la rama (o un agente revisor con el diff,
+  sin las conclusiones propias); se arregla lo que encuentre o se explica en el PR por qué no.
 - En vivo con Playwright (iPhone 13): Playwright está en node_modules (si no, `npm install --no-save playwright@1`);
   `npx vite --port <su puerto> --strictPort`; Chrome `/usr/bin/google-chrome` con `--use-gl=angle --use-angle=swiftshader
   --enable-unsafe-swiftshader --ignore-gpu-blocklist`; ganchos en `window.codeshipS1` / `window.codeshipS3`; scripts

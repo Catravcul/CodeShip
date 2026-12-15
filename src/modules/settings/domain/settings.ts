@@ -87,6 +87,11 @@ export interface GameSettings {
    * Al momento; una partida cargada no lo cambia (es de la portada).
    */
   readonly grimorioMagnate: boolean;
+  /**
+   * H4 (Berón 2026-12-15: «al igual que tenemos la opción de grimorio magnate agrega la de fondo iluminado, así lo
+   * podremos ver y validar fácilmente»): el fondo marino del 2 se ve con luz plena, sin la oscuridad real. De la portada.
+   */
+  readonly fondoIluminado: boolean;
 }
 
 export const CHALLENGE_VIEWS: readonly ChallengeView[] = ["panel", "hud"];
@@ -118,6 +123,7 @@ export const DEFAULT_SETTINGS: GameSettings = {
   abejaMinutes: "3",
   cerdoMinutes: "3",
   grimorioMagnate: false,
+  fondoIluminado: false,
 };
 
 /**
@@ -183,5 +189,6 @@ export function parseSettings(raw: string | null, env: { touchCapable: boolean; 
     abejaMinutes: oneOf(o?.abejaMinutes, ABEJA_MINUTES, DEFAULT_SETTINGS.abejaMinutes),
     cerdoMinutes: oneOf(o?.cerdoMinutes, CERDO_MINUTES, DEFAULT_SETTINGS.cerdoMinutes),
     grimorioMagnate: bool(o?.grimorioMagnate, DEFAULT_SETTINGS.grimorioMagnate),
+    fondoIluminado: bool(o?.fondoIluminado, DEFAULT_SETTINGS.fondoIluminado),
   };
 }

@@ -86,4 +86,9 @@ describe("general settings (docs/design/habitaculo.md §Ajustes)", () => {
     expect(parseSettings(serializeSettings(on), { touchCapable: true }).grimorioMagnate).toBe(true);
     expect(parseSettings(JSON.stringify({ grimorioMagnate: "si" }), { touchCapable: true }).grimorioMagnate).toBe(false);
   });
+  it("H4 fondo iluminado: apagado por defecto y se guarda encendido", () => {
+    expect(DEFAULT_SETTINGS.fondoIluminado).toBe(false);
+    const on = changeSetting(DEFAULT_SETTINGS, "fondoIluminado", true);
+    expect(parseSettings(serializeSettings(on), { touchCapable: true }).fondoIluminado).toBe(true);
+  });
 });

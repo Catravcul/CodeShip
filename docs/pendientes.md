@@ -15,7 +15,7 @@
   Hecho en el 2 y el 3: el Mapa del 3 pasa de 120 a 61 sitios; chips Autocuidado, Entrenamiento, Estudio y ciencia, Producción y talleres, Lanzamiento y fábrica, Criaturas, Exterior (`chipInteres`, con prueba). Falta el 1.
 - [x] **H3** · S3: no se ve el filtro «Personajes» en el Mapa.
   Hecho: «Personajes · humanos» y «Personajes · maestros y criaturas» en el 2 y el 3.
-- [ ] **H4** · Ajuste «Fondo iluminado» (como «Grimorio magnate») para ver y validar el fondo marino.
+- [x] **H4** · Ajuste «Fondo iluminado» (como «Grimorio magnate») para ver y validar el fondo marino. Hecho: interruptor en la portada y en Ajustes; luz plena + niebla clara en la fosa.
 - [ ] **H5** · Planta nuclear: no se puede subir ni bajar volando: más altura en sus cavernas (ayuda también a la Talla).
 - [ ] **H6** · Ecovisión: que dé eco en el emblema (pez borrón) y el protector (Ichthyotitan); en un piso, los humanos
   salen como una esfera de luces: debe **llenar su forma**.

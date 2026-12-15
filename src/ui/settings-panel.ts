@@ -2,6 +2,7 @@ import { REAL_ONLY } from "@core/realism";
 import type { GameSettings, StartCamera } from "@modules/settings/domain/settings";
 import { START_CAMERAS, ANIMALS_PER_PERSON, INSECTS_PER_PERSON, PULPO_MINUTES, ABEJA_MINUTES, CERDO_MINUTES, WOOD_GRIDS } from "@modules/settings/domain/settings";
 import { MAGNATE_TEXT } from "@modules/magia/data/hechizos";
+import { FONDO_ILUMINADO_TEXT } from "./settings-magnate";
 import { settings } from "./settings-store";
 import "./settings.css";
 
@@ -104,6 +105,13 @@ const ROWS: readonly Row[] = [
     help: MAGNATE_TEXT,
     value: (s) => yes(s.grimorioMagnate),
     next: (s) => !s.grimorioMagnate,
+  },
+  {
+    key: "fondoIluminado",
+    label: "Fondo iluminado",
+    help: FONDO_ILUMINADO_TEXT,
+    value: (s) => yes(s.fondoIluminado),
+    next: (s) => !s.fondoIluminado,
   },
   { key: "sound", label: "Sonido", help: "Alarmas de embestida e impactos", value: (s) => yes(s.sound), next: (s) => !s.sound },
 ];

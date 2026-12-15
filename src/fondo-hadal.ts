@@ -164,6 +164,20 @@ class FondoHadal implements EscenaCompuerta {
     const cuerpo = new CuerpoEsculpido(f, ESCULTURA_BORRON);
     return { f, root: f.root, cuerpo, animar: (t: number) => (f.animar("calma", t), cuerpo.update()) };
   })();
+  /**
+   * H4 (ajuste «Fondo iluminado», de la portada): luz plena para revisar el fondo; sin ella, la oscuridad real.
+   * Cielo + sol y la niebla casi quitada (nuestro: no existe en la fosa).
+   */
+  private readonly pleno = (() => {
+    const g = new THREE.Group();
+    g.name = "fondo-iluminado";
+    g.add(new THREE.HemisphereLight(0xbfdcff, 0x4a4036, 2.2));
+    const sol = new THREE.DirectionalLight(0xffffff, 1.6);
+    sol.position.set(300, 800, 200);
+    g.add(sol);
+    g.visible = false;
+    return g;
+  })();
   readonly debug: { readonly fondo: FondoHadal; readonly vida: FaunaHadal; readonly guardian: IchthyotitanVista };
 
   constructor(private readonly host: CompuertaEscenaHost, private readonly c: CompuertaS2) {
@@ -173,6 +187,7 @@ class FondoHadal implements EscenaCompuerta {
     s.fog = new THREE.FogExp2(0x000000, 0.011);
     // Lo poco que se ve sin focos: nada; una luz casi nula para que las siluetas no sean agujeros (nuestro).
     s.add(new THREE.HemisphereLight(0x0a1622, 0x000000, 0.05));
+    s.add(this.pleno);
     s.add(this.fondo(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona(), this.emblema());
     s.add(this.guardian.root, this.borron.root);
     {
@@ -463,7 +478,18 @@ class FondoHadal implements EscenaCompuerta {
 
 
   // ── Cada fotograma ──
+  /** H4: con «Fondo iluminado» la fosa se ve entera (luz plena, niebla 20 veces más clara, fondo azul oscuro). */
+  private iluminar(on: boolean): void {
+    if (this.pleno.visible === on) return;
+    this.pleno.visible = on;
+    const fog = this.scene.fog as THREE.FogExp2;
+    fog.density = on ? 0.0006 : 0.011;
+    fog.color.setHex(on ? 0x0b2236 : 0x000000);
+    (this.scene.background as THREE.Color).setHex(on ? 0x0b2236 : 0x000000);
+  }
+
   frame(dt: number): void {
+    this.iluminar(settings.value.fondoIluminado);
     this.t += dt;
     const w = this.host.walker;
     const look = w.look(dt);

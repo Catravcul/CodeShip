@@ -31,12 +31,27 @@ export function setMagnate(on: boolean): void {
   }
 }
 
-/** A kept game's settings (JSON) with the start screen's grimorio magnate as it is now. */
+/** H4: the start screen's «Fondo iluminado» (the S2 seabed lit for checking it); same key as the magnate. */
+export const FONDO_ILUMINADO_TEXT = "Santuario 2: el fondo marino se ve con luz plena, sin la oscuridad real de la fosa, para revisarlo";
+
+export function fondoOn(): boolean {
+  return read().fondoIluminado === true;
+}
+
+export function setFondo(on: boolean): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...read(), fondoIluminado: on }));
+  } catch {
+    /* private mode: nothing kept */
+  }
+}
+
+/** A kept game's settings (JSON) with the start screen's switches (grimorio magnate, fondo iluminado) as they are now. */
 export function withMagnate(ajustes: string): string {
   try {
     const o = JSON.parse(ajustes) as unknown;
     if (!o || typeof o !== "object" || Array.isArray(o)) return ajustes;
-    return JSON.stringify({ ...(o as Record<string, unknown>), grimorioMagnate: magnateOn() });
+    return JSON.stringify({ ...(o as Record<string, unknown>), grimorioMagnate: magnateOn(), fondoIluminado: fondoOn() });
   } catch {
     return ajustes;
   }
@@ -45,5 +60,10 @@ export function withMagnate(ajustes: string): string {
 /** The switch's row on the start screen (a button with role switch, 44 px). */
 export function magnateRowHtml(): string {
   const on = magnateOn();
-  return `<button class="ss-magnate" data-magnate role="switch" aria-checked="${on}" aria-label="Grimorio magnate: ${on ? "sí" : "no"}"><span><b>Grimorio magnate</b><small>${MAGNATE_CORTO}</small></span><em class="${on ? "" : "off"}">${on ? "Sí" : "No"}</em></button>`;
+  return `<button class="ss-magnate" data-magnate role="switch" aria-checked="${on}" aria-label="Grimorio magnate: ${on ? "sí" : "no"}"><span><b>Grimorio magnate</b><small>${MAGNATE_CORTO}</small></span><em class="${on ? "" : "off"}">${on ? "Sí" : "No"}</em></button>${fondoRowHtml()}`;
+}
+
+function fondoRowHtml(): string {
+  const on = fondoOn();
+  return `<button class="ss-magnate" data-fondo role="switch" aria-checked="${on}" aria-label="Fondo iluminado: ${on ? "sí" : "no"}"><span><b>Fondo iluminado</b><small>${FONDO_ILUMINADO_TEXT}</small></span><em class="${on ? "" : "off"}">${on ? "Sí" : "No"}</em></button>`;
 }

@@ -3,7 +3,7 @@ import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import type { SlotNotice } from "@modules/saves/application/save-book";
 import { MapWindow, markPicked, optionsHtml, type MapOption } from "./map-window";
 import { MapSelection, nearestPick, orbitProjector, type MapPoint } from "./map-window-model";
-import { magnateOn, magnateRowHtml, setMagnate } from "./settings-magnate";
+import { fondoOn, magnateOn, magnateRowHtml, setFondo, setMagnate } from "./settings-magnate";
 import "./start-screen.css";
 
 interface Box {
@@ -190,6 +190,14 @@ export class StartScreen {
       const box = this.win.el.querySelector(".ss-magnate-box");
       if (box) box.innerHTML = magnateRowHtml();
       box?.querySelector<HTMLElement>("[data-magnate]")?.focus({ preventScroll: true });
+      return;
+    }
+    // H4: «Fondo iluminado», the same kind of switch (the S2 seabed lit to check it).
+    if (t.closest("[data-fondo]")) {
+      setFondo(!fondoOn());
+      const box = this.win.el.querySelector(".ss-magnate-box");
+      if (box) box.innerHTML = magnateRowHtml();
+      box?.querySelector<HTMLElement>("[data-fondo]")?.focus({ preventScroll: true });
       return;
     }
     const pick = t.closest<HTMLElement>("[data-pick]");

@@ -248,11 +248,28 @@ export class SegundaAreaEscena {
         f.root.name = `${B.id}-${e.id}-${i}`;
         this.scene.add(f.root);
         const r = e.agua ? 10 + azar() * 25 : 6 + azar() * s.r * 0.25;
-        const c = { x: s.x + (azar() - 0.5) * (e.agua ? 60 : s.r), z: s.z + (azar() - 0.5) * (e.agua ? 60 : s.r) };
+        let c = { x: s.x + (azar() - 0.5) * (e.agua ? 60 : s.r), z: s.z + (azar() - 0.5) * (e.agua ? 60 : s.r) };
+        if (!e.agua) c = this.enSeco(c, r, s);
         const a = azar() * 6.28;
         this.fauna.push({ f, especie: e.id, k: i, agua: !!e.agua, migra: !!e.migra, c, r, a, v: (0.15 + azar() * 0.2) * (azar() < 0.5 ? 1 : -1), gesto: e.agua ? "nadar" : azar() < 0.45 ? "comer" : "andar", p: { x: c.x + r * Math.cos(a), z: c.z + r * Math.sin(a) }, madre: tieneCrias && i % 3 === 0, fase: azar() * 6.28 });
       }
     }
+  }
+
+  /** A land animal's wander circle, pushed out from its site's centre until it keeps clear of water and rock (a herd
+   *  at a waterhole stands on its shore; lions at the kopje's foot). */
+  private enSeco(c: { x: number; z: number }, r: number, s: SitioArea): { x: number; z: number } {
+    const B = this.B;
+    const libre = (x: number, z: number) => !enAgua(B, x, z) && !B.rocas.some((q) => Math.hypot(x - q.x, z - q.z) < q.r * 1.1);
+    const claro = (p: { x: number; z: number }) => [0, 1, 2, 3, 4, 5, 6, 7].every((k) => libre(p.x + r * Math.cos(k * 0.785), p.z + r * Math.sin(k * 0.785))) && libre(p.x, p.z);
+    let dx = c.x - s.x;
+    let dz = c.z - s.z;
+    const d = Math.hypot(dx, dz);
+    if (d < 1) [dx, dz] = [1, 0];
+    else [dx, dz] = [dx / d, dz / d];
+    let p = c;
+    for (let k = 0; k < 400 && !claro(p); k++) p = { x: p.x + dx * 5, z: p.z + dz * 5 };
+    return p;
   }
 
   /** Where the migration's herd is now (its head). */
@@ -428,7 +445,7 @@ export class SegundaAreaEscena {
           const dx = ac.hacia.x - a.p.x;
           const dz = ac.hacia.z - a.p.z;
           const d = Math.hypot(dx, dz) || 1;
-          const paso = Math.min(d, ac.speed * B.fuera * dt);
+          const paso = Math.min(d, ac.speed * dt); // TratosHumano already scales its speed by `escala`
           a.p = { x: a.p.x + (dx / d) * paso, z: a.p.z + (dz / d) * paso };
           f.rotation.y = Math.atan2(dx, dz);
         } else f.rotation.y = Math.atan2(ac.encara.x - a.p.x, ac.encara.z - a.p.z);

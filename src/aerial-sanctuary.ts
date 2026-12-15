@@ -163,6 +163,7 @@ import "./ui/journey.css";
 import "./ui/acciones.css";
 import "./ui/aerial.css";
 import { doneLoading, showLoading } from "./ui/loading-screen";
+import { DESTINOS_COMPUERTA_AREA } from "./ui/loading-pictures";
 
 /**
  * Sanctuary 3, the aerial sanctuary (Berón, 2026-11-18; docs/design/santuario3-escena.md): Cold Sanctuary's aerial
@@ -380,7 +381,8 @@ function showPlace(p: "fuera" | "dentro"): void {
   scene.background = new THREE.Color(c);
   scene.fog = p === "dentro" ? new THREE.Fog(HALL_SKY, HALL_FOG.near, HALL_FOG.far) : new THREE.Fog(SKY, 900, 5200);
   // The scene change: the loading screen for a moment (ui/loading-screen.ts), gone after the first frames there.
-  showLoading("aereo", root);
+  if (NIVEL === 2) showLoading("marino", root, "nave");
+  else showLoading("aereo", root, ZONA);
   placeShown = 2;
   // Its geometry and textures going up to the GPU are not its cost: the dynamic resolution does not count them (T32).
   dynRes.pause(performance.now());
@@ -587,7 +589,8 @@ function cambiarZona(z: ZonaS3, como: LlegadaZona, punto?: string): void {
   }
   leaving = true;
   RootMenu.interact(undefined);
-  showLoading("aereo", root);
+  // A7: the cover of the zone she goes to, with its name, while the page loads again.
+  showLoading("aereo", root, z);
   renderer.dispose();
   renderer.forceContextLoss();
   location.reload();
@@ -1513,6 +1516,8 @@ function irTrasCompuerta(label: string, t: { readonly compuerta: string; readonl
  * D124 (T96): the gates' host. Through a gate, its scene (loaded apart) takes the frame; back through the same gate, the
  * submarine comes in through the lock to its mooring.
  */
+/** A7: when the cover of the area behind a gate went up. */
+let coverDesde = 0;
 const compuertaHost = new CompuertaHost({
   root,
   renderer,
@@ -1529,6 +1534,12 @@ const compuertaHost = new CompuertaHost({
     ui.style.display = e ? "none" : "";
     if (e) apartarNave();
   },
+  // A7 (Berón 2026-12-15): the cover of the area behind the gate (the plant, the bottom) while its scene loads, a moment at least.
+  cargando: (c) => {
+    coverDesde = performance.now();
+    showLoading("marino", root, DESTINOS_COMPUERTA_AREA[c.destino]);
+  },
+  cargado: () => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => doneLoading())), Math.max(0, 1200 - (performance.now() - coverDesde))),
   hechizosActivos: () => grimorio.g.activos.map((h) => ({ id: h.id, nombre: h.nombre, efecto: grimorio.efectoActivo(h.id) })),
   // T119 (D157): the scene behind the gate has the whole pad: the ship's, with its view and its gears.
   pad: GamePad,

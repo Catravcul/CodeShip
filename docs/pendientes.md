@@ -31,12 +31,13 @@
   En parte: cada fila con su icono por categoría y la línea larga tras «más» plegable (en todas las ventanas que
   comparten `optionsHtml`: Mapa, Misiones, inicio, vuelos); la guía de la escena arriba del Mapa. Falta: planos de
   los lugares e imagen de los personajes en la fila.
-- [ ] **A7 · Portadas nuevas** (pantalla de carga / inicio): hoy son cuadros que ocupan parte de la pantalla; a pantalla
+- [x] **A7 · Portadas nuevas** (pantalla de carga / inicio): hoy son cuadros que ocupan parte de la pantalla; a pantalla
   completa, con los guardianes dibujados **fuera del marco**, envolviéndolo. **Una portada por área** de cada santuario.
-  En parte: el dibujo conserva su tamaño de antes y el guardián ocupa el margen grande de alrededor (Berón 2026-12-15),
-  pasando por encima del borde del marco: la anaconda enroscada abajo y con la cabeza arriba; la gran cabeza del kraken
-  arriba y sus brazos por los lados; el dragón de nubes y rayos (`ui/loading-guardians.ts`, con prueba).
-  Falta: una portada por área (zonas, planta, fondo) y dibujos más finos.
+  Hecho: el dibujo conserva su tamaño y el guardián ocupa el margen (Berón 2026-12-15); dibujos rehechos al estado
+  actual y una portada por área (1: una, sus partes por definir; 2: nave, planta, fondo; 3: reino, isla; 6: una), con
+  el Quetzalcoatlus y el Ichthyotitan nuevos; se ven al empezar, al cambiar de zona del 3 y al cruzar las compuertas del
+  2 ([emblemas-y-protectores.md](design/emblemas-y-protectores.md#las-portadas-una-por-área-con-su-guardián-a7-berón-2026-12-15)).
+  Falta: la portada de la segunda parte del 1 cuando se defina (B6).
 
 ## B. Dos partes por santuario, un emblema y un guardián en cada una (D163, nuestro, propuesto a Berón)
 

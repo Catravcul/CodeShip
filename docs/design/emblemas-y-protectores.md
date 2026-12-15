@@ -307,6 +307,32 @@ de lejos) y `b3-pez-borron.jpg` (aparte, iluminado: en la fosa casi no se ve).
 El cangrejo herradura deja su sitio de maestro; para no bajar de 14 entra **el gusano de Pompeya** (*Alvinella
 pompejana*), en «Resistir lo imposible» ([maestros-s2.md](maestros-s2.md)).
 
+## Las portadas: una por área, con su guardián (A7; Berón 2026-12-15)
+
+> Berón, 2026-12-15 05:35: «actualizar las imágenes para que representen mejor a los sanctuarys, imagen por área de
+> sanctuary». Antes (00:16): el dibujo conserva su tamaño, centrado, y el guardián va en el margen grande que lo rodea.
+
+![Las portadas nuevas en vivo (iPhone 13): el 1, la nave, la planta y el fondo del 2, el reino y la isla del 3](../screenshots/portadas-areas.png)
+
+Cada área tiene su dibujo (`src/ui/loading-pictures.ts` `PORTADAS`, SVG 360 × 300) y el guardián de su parte
+alrededor (`src/ui/loading-guardians.ts`); el rótulo dice el santuario y el área. Prueba: `loading-pictures.test.ts`
+y `loading-guardians.test.ts` (cada área de cada santuario jugable con portada y guardián; cada compuerta del 2 con la
+suya: `DESTINOS_COMPUERTA_AREA` no compila sin ella).
+
+| Santuario · área | Dibujo | Guardián |
+| --- | --- | --- |
+| 1 · el santuario de hielo (una sola: sus dos partes están por definir, B6) | casquetes, mar, edificios-árbol con tronco de agua, pisos y frutales, el globo de agua con el feto del cerdo, el cerdo en el hielo, aurora | la anaconda |
+| 2 · la nave | corte del fondo de la fosa: la esfera excavada y llena de agua, la compuerta de arriba y la de la planta, el Sol y los planetas con sus pisos, el agujero negro con el huevo del cangrejo, el kraken en la cúpula | el kraken |
+| 2 · la planta nuclear | la caverna con bóveda de hormigón y bulones, la piscina del TRIGA con su luz de Cherenkov, la viga, el péndulo de Foucault, la esclusa, el trébol | el kraken (**nuestro**: la planta es de la parte de la nave, D163) |
+| 2 · el fondo de la fosa | 7 434 m: nieve marina, la compuerta en el fondo, el pez borrón, anfípodos, el cangrejo adulto, Doménica con la luz de sus ojos, el contorno del Ichthyotitan en el plancton | el Ichthyotitan (cuerpo de pez hondo arqueado sobre el dibujo, cola semilunar por el lado, hocico con dientes y ojo con su anillo, plancton azul) |
+| 3 · el reino de las nubes | a 40 km, cielo casi negro sobre el mar de nubes, molinos-árbol con rotor y pisos, la esfera de la abeja con la abeja agarrada, la torre del lanzacohetes con la Starship | el dragón de nubes |
+| 3 · la isla | Galápagos bajo las nubes: columnas que suben del mar a las nubes con sus frutales, la caída de agua a su torre, la isla volcánica, opuntias, iguana marina, la paloma bravía | el Quetzalcoatlus (posado en el borde del marco, alas de membrana por arriba y por los lados, cuello largo y pico con cresta) |
+| 6 · la órbita | la Starship, la ISS y un asteroide sobre la Tierra (sin cambios) | ninguno aún |
+
+Cuándo se ve: al cargar el santuario, la del área donde empieza (el 3: la zona de la partida, `?zona=` o el reino); al
+cambiar de zona del 3, la de la zona de destino mientras recarga; al cruzar una compuerta del 2, la de la planta o el
+fondo mientras se carga su escena (al menos 1,2 s, `CompuertaHostSetup.cargando`/`cargado`). Colores, licencia.
+
 ## Código
 
 `fauna/domain/emblema.ts` (la escala), `aerial-sanctuary/domain/limulo.ts` y `domain/kraken.ts` (puros, con pruebas),

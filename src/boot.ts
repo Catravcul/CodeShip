@@ -89,9 +89,18 @@ function goThroughClouds(): boolean {
   const en = p.en && Number.isFinite(p.en.x) && Number.isFinite(p.en.z) ? { x: p.en.x, z: p.en.z } : undefined;
   fijarZonaEscena(p.zona, { como: p.como ?? "mapa", ...(p.punto ? { punto: p.punto } : {}), ...(en ? { en } : {}) });
   performance.mark("codeship-inicio-elegido");
-  showLoading("aereo");
+  // A7: the cover of the zone she arrives in, with its name.
+  showLoading("aereo", document.body, p.zona);
   void import("./aerial-sanctuary");
   return true;
+}
+
+/** The zone of the 3 a game starts in, as far as the start screen knows (aerial-sanctuary.ts `ZONA` decides). */
+function zonaInicial(slot: SaveSlot | undefined): ZonaEscena | undefined {
+  const q = new URLSearchParams(location.search).get("zona");
+  if (q === "isla" || q === "reino") return q;
+  const z = slot && isRecord(slot.state) ? slot.state.zona : undefined;
+  return z === "isla" || z === "reino" ? z : undefined;
 }
 
 const start = new StartScreen(
@@ -115,7 +124,8 @@ const start = new StartScreen(
     } else startSession({ slotId: book.newSlot(), resume: undefined });
     start.close();
     // Every sanctuary its loading screen until its first frame (reglas.md §5.3: all sanctuaries equivalent).
-    showLoading(level.id);
+    // A7: the cover of the area where she starts (the 3: the zone of her game, `?zona=` or the kingdom).
+    showLoading(level.id, document.body, level.id === "aereo" ? zonaInicial(choice.kind === "continuar" ? choice.slot : undefined) : undefined);
     // The 2 (D61, T61) is the aerial scene too, inside the ship of water: its level is fixed before it loads.
     if (level.id === "marino") fijarNivelEscena(2);
     void (level.id === "aereo" || level.id === "marino" ? import("./aerial-sanctuary") : level.id === "terrestre" ? import("./sanctuary-one") : import("./main"));

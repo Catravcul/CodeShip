@@ -1,145 +1,357 @@
 import type { LevelId } from "@modules/levels/data/levels";
+import type { DestinoCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
+import type { Guardian } from "./loading-guardians";
 
 /**
- * The loading screens' drawings, one per sanctuary (Berón 2026-11-24 and 11-25: «se ha agregado una pantalla de carga
- * a sanctuary1, habría que agregar una a los demás sanctuarys, como regla todos los sanctuarys deben ser
- * equivalentes»; reglas.md §5.3). Plain SVG in one style (a 360 × 300 scene, the sky's gradient, a few slow
- * animations in loading-screen.css): it is up before any of the game's code arrives.
+ * The covers (loading screens), ONE PER AREA of each sanctuary (Berón 2026-11-24 and 11-25: «una pantalla de carga… como
+ * regla todos los sanctuarys deben ser equivalentes», reglas.md §5.3; 2026-12-15 05:35, A7: «actualizar las imágenes
+ * para que representen mejor a los sanctuarys, imagen por área de sanctuary»). Plain SVG in one style (a 360 × 300
+ * scene, flat colours and gradients, a few slow animations in loading-screen.css): it is up before any of the game's
+ * code arrives. Each area has the guardian of its part (D163, docs/design/emblemas-y-protectores.md), drawn in the
+ * margin round the picture (ui/loading-guardians.ts).
  *
- * `PICTURES` has a key for every level (a new level id does not compile without one) and every playable level must
- * have its drawing (loading-pictures.test.ts): a level that starts always shows its loading screen.
+ * `PORTADAS` has a key for every level (a new level id does not compile without one) and every playable level has at
+ * least one area, every area its drawing and its guardian (loading-pictures.test.ts).
  */
-export interface LoadingPicture {
-  readonly title: string;
+export interface Portada {
+  /** The area's id: the S3 zone (`reino`, `isla`), the S2 gate's scene (`nave`, `planta`, `fondo`), … */
+  readonly area: string;
+  /** The area's name, under the sanctuary's on the cover. */
+  readonly nombre: string;
+  /** The guardian of the area's part, drawn round the picture (undefined: the 6 has none yet). */
+  readonly guardian: Guardian | undefined;
   readonly svg: string;
 }
 
-/**
- * Sanctuary 2 (D61, T61): the ship full of water (D60), a great sphere of clear blue-green water in space, with its
- * bubbles of air: the floors' (a floor of sanctuary 1 in each), the Sun's and the planets'; Doménica swimming to one,
- * small bubbles rising.
- */
-const SANTUARIO_2 = `
-<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 2: la nave, una esfera llena de agua clara con burbujas de aire, cada una con un piso, el Sol y los planetas en las suyas, y Doménica nadando hacia una">
-  <defs>
-    <radialGradient id="ld2-water" cx="0.45" cy="0.4" r="0.62"><stop offset="0" stop-color="#5fc3d6"/><stop offset="0.7" stop-color="#1f7f9c"/><stop offset="1" stop-color="#0c3a52"/></radialGradient>
-    <radialGradient id="ld2-air" cx="0.38" cy="0.32" r="0.7"><stop offset="0" stop-color="#ffffff" stop-opacity="0.08"/><stop offset="0.8" stop-color="#d8f2ff" stop-opacity="0.18"/><stop offset="1" stop-color="#f4fbff" stop-opacity="0.85"/></radialGradient>
-    <radialGradient id="ld2-sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff3b8"/><stop offset="0.6" stop-color="#ffc04a"/><stop offset="1" stop-color="#ff8a2e"/></radialGradient>
-  </defs>
-  <rect width="360" height="300" fill="#060a18"/>
-  <g fill="#e8f1f7" opacity="0.75">${Array.from({ length: 30 }, (_, i) => `<circle cx="${(i * 137) % 360}" cy="${(i * 71) % 300}" r="${i % 4 ? 0.6 : 1.1}"/>`).join("")}</g>
-  <!-- The ship: a sphere of water. -->
-  <circle cx="180" cy="150" r="132" fill="url(#ld2-water)"/>
-  <circle cx="180" cy="150" r="132" fill="none" stroke="#9fe3f0" stroke-opacity="0.5" stroke-width="2"/>
-  <!-- The floors' bubbles of air, a floor in each. -->
-  ${[[112, 96, 30], [252, 104, 26], [236, 214, 32], [118, 212, 24]].map(([x, y, r], i) => `<g class="ld3-bee" style="animation-delay:${i * 0.5}s"><circle cx="${x}" cy="${y}" r="${r}" fill="url(#ld2-air)"/><rect x="${x! - r! * 0.7}" y="${y! + r! * 0.25}" width="${r! * 1.4}" height="${Math.max(2, r! * 0.12)}" fill="#c8b48e"/><rect x="${x! - r! * 0.45}" y="${y! - r! * 0.1}" width="${r! * 0.35}" height="${r! * 0.35}" fill="#e6e0d0"/><rect x="${x! + r! * 0.1}" y="${y! - r! * 0.2}" width="${r! * 0.3}" height="${r! * 0.45}" fill="#d4cbb6"/></g>`).join("")}
-  <!-- The Sun and two planets in their bubbles, at the middle. -->
-  <circle cx="180" cy="152" r="17" fill="url(#ld2-sun)"/><circle cx="180" cy="152" r="21" fill="url(#ld2-air)"/>
-  <circle cx="148" cy="160" r="4" fill="#6f9fd8"/><circle cx="148" cy="160" r="7" fill="url(#ld2-air)"/>
-  <circle cx="214" cy="140" r="5" fill="#d8a46a"/><circle cx="214" cy="140" r="8" fill="url(#ld2-air)"/>
-  <!-- Doménica swimming towards a bubble. -->
-  <g class="ld3-dragonfly"><ellipse cx="160" cy="236" rx="11" ry="3.2" fill="#f0c8a0" transform="rotate(-24 160 236)"/><circle cx="171" cy="230" r="3" fill="#5a3a2a"/><path d="M151 241 l-7 3 M152 238 l-8 -1" stroke="#2f4f8f" stroke-width="2"/></g>
-  <!-- Small bubbles rising. -->
-  <g class="ld6-star" fill="none" stroke="#e8fbff" stroke-opacity="0.8">${Array.from({ length: 12 }, (_, i) => `<circle cx="${70 + ((i * 53) % 220)}" cy="${60 + ((i * 89) % 180)}" r="${1 + (i % 3)}"/>`).join("")}</g>
-</svg>`;
+/** The sanctuary's title on its covers. */
+export const TITULO: Readonly<Record<LevelId, string>> = {
+  terrestre: "Santuario 1 · Terrestre",
+  marino: "Santuario 2 · Marino",
+  aereo: "Santuario 3 · Aéreo",
+  subterraneo: "Santuario 4 · Subterráneo",
+  nucleo: "Santuario 5 · Núcleo",
+  espacio: "Santuario 6 · Espacio",
+};
 
-/** Sanctuary 1: its ice caps and sea, the trees with their floors, the whales' globe, the giant pig on the land (T63), a carpet crossing. */
-const SANTUARIO_1 = `
-<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1: árboles con pisos sobre el mar entre los casquetes de hielo, y el globo de agua">
-  <defs>
-    <linearGradient id="ld-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1a2e"/><stop offset="0.7" stop-color="#1d4a6e"/><stop offset="1" stop-color="#5f9cc0"/></linearGradient>
-    <linearGradient id="ld-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6f9e"/><stop offset="1" stop-color="#0b2f4a"/></linearGradient>
-    <radialGradient id="ld-globe" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#7fd0f0" stop-opacity="0.55"/><stop offset="1" stop-color="#14507e" stop-opacity="0.35"/></radialGradient>
-    <linearGradient id="ld-aurora" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ff0b0" stop-opacity="0"/><stop offset="0.5" stop-color="#5ff0b0" stop-opacity="0.35"/><stop offset="1" stop-color="#8f7ff0" stop-opacity="0"/></linearGradient>
-  </defs>
-  <rect width="360" height="300" fill="url(#ld-sky)"/>
-  <path class="ld-aurora" d="M-10 60 C 60 20, 140 90, 220 40 S 340 50, 380 30 L 380 70 C 300 90, 220 60, 150 110 S 30 90, -10 100 Z" fill="url(#ld-aurora)"/>
-  <g fill="#e8f1f7" opacity="0.8">${Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 137) % 360}" cy="${(i * 53) % 120}" r="${i % 4 ? 0.7 : 1.2}"/>`).join("")}</g>
-  <!-- The ice caps on both sides, the sea between them. -->
-  <path d="M0 218 L0 300 L360 300 L360 214 L300 206 L250 214 L110 214 L60 204 Z" fill="url(#ld-sea)"/>
-  <path d="M0 214 L58 202 L96 214 L0 226 Z M262 214 L300 204 L360 210 L360 224 Z" fill="#e6f2f8"/>
-  <path class="ld-wave" d="M100 222 q10 -3 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#9fd6f0" stroke-width="1.2" fill="none" opacity="0.6"/>
-  <!-- The whales' globe on its nozzle (the anaconda's since T63: the octopus went to sanctuary 2). -->
-  <path d="M168 214 C 172 190, 176 176, 178 160 L 190 160 C 192 176, 196 190, 200 214 Z" fill="#2b7fb0" opacity="0.6"/>
-  <circle cx="184" cy="112" r="56" fill="url(#ld-globe)" stroke="#9fe0ff" stroke-opacity="0.5"/>
-  <!-- The giant pig on the land cap (T63, D67): its pink body, snout, ear, legs and curly tail. -->
-  <g class="ld-pig" fill="#f2a99a"><ellipse cx="316" cy="198" rx="18" ry="9"/><rect x="330" y="194" width="9" height="7" rx="2"/><path d="M326 190 l4 -6 l3 6 z"/><rect x="304" y="203" width="3" height="8"/><rect x="311" y="204" width="3" height="7"/><rect x="321" y="204" width="3" height="7"/><rect x="327" y="203" width="3" height="8"/><path d="M298 194 q-5 -3 -2 -6" stroke="#f2a99a" stroke-width="1.5" fill="none"/></g>
-  <path class="ld-whale" d="M150 92 q10 -6 22 0 q-10 5 -22 0 m22 0 l6 -4 l-1 4 l1 4 z" fill="#2a4d6b"/>
-  <!-- Trees: trunks with their floors and their crowns. -->
-  ${tree(54, 214, 150, ["#c98a5a", "#8fb3c9", "#d9c38f", "#a7c98f"])}
-  ${tree(292, 214, 170, ["#9f8fc9", "#c9a78f", "#8fc9b8", "#c98fa7", "#b3c98f"])}
-  ${tree(120, 214, 110, ["#c9b38f", "#8fa7c9", "#c9c98f"])}
-  <!-- A carpet crossing between the trees. -->
-  <g class="ld-carpet"><path d="M0 0 l22 0 l-3 4 l-22 0 z" fill="#c84f4f"/><circle cx="8" cy="-3" r="2.2" fill="#2f7f8f"/></g>
-</svg>`;
+const r1 = (v: number) => Math.round(v * 10) / 10;
+/** `n` scattered points (a fixed pattern: the drawing is the same every time). */
+const puntos = (n: number, w: number, h: number, a = 137, b = 71, x0 = 0, y0 = 0) => Array.from({ length: n }, (_, i) => ({ x: x0 + ((i * a + 17) % w), y: y0 + ((i * b + 11) % h), i }));
+const estrellas = (n: number, h: number, a = 137, b = 53) => `<g fill="#e8f1f7" opacity="0.8">${puntos(n, 360, h, a, b).map((p) => `<circle cx="${p.x}" cy="${p.y}" r="${p.i % 4 ? 0.6 : 1.2}"/>`).join("")}</g>`;
 
-/** A tree: its trunk and its floors (slabs jutting out, each with its colour), its crown on top. */
-function tree(x: number, base: number, h: number, floors: readonly string[]): string {
-  const step = h / (floors.length + 1);
-  const slabs = floors
-    .map((c, i) => {
-      const y = base - step * (i + 1);
-      const w = 30 + (i % 2) * 8;
-      return `<rect x="${x - w / 2}" y="${y - 4}" width="${w}" height="5" rx="1" fill="${c}"/><rect x="${x - w / 2 + 2}" y="${y - 12}" width="${w - 4}" height="8" fill="#cfe6f2" opacity="0.25"/>`;
-    })
-    .join("");
-  return `<g><rect x="${x - 5}" y="${base - h}" width="10" height="${h}" fill="#1a1d22"/>${slabs}<ellipse cx="${x}" cy="${base - h - 6}" rx="24" ry="14" fill="#3f7a4a"/><ellipse cx="${x - 9}" cy="${base - h - 12}" rx="12" ry="9" fill="#4f8f5a"/></g>`;
-}
-
-/**
- * Sanctuary 3, the aerial one: the pyramid mountain covered in earth with its steel gates, sanctuary 1's tree-buildings
- * inside suggested by its open gate, the clouds, the bee's pupa in its translucent cell among the trees, giant insects and the flying carpets.
- */
-const SANTUARIO_3 = `
-<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 3: la montaña pirámide de tierra con sus compuertas y los edificios-árbol dentro, nubes, la pupa de la abeja en su celda translúcida, insectos gigantes y alfombras voladoras">
-  <defs>
-    <linearGradient id="ld3-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16325e"/><stop offset="0.55" stop-color="#5f9cc8"/><stop offset="1" stop-color="#f0d3a2"/></linearGradient>
-    <linearGradient id="ld3-earth" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a6240"/><stop offset="1" stop-color="#4a3220"/></linearGradient>
-    <radialGradient id="ld3-glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe7a0"/><stop offset="0.5" stop-color="#ffb84a" stop-opacity="0.8"/><stop offset="1" stop-color="#ff9a2e" stop-opacity="0"/></radialGradient>
-    <radialGradient id="ld3-inside" cx="0.5" cy="0.85" r="0.8"><stop offset="0" stop-color="#9fe07a" stop-opacity="0.75"/><stop offset="1" stop-color="#14200f"/></radialGradient>
-    <clipPath id="ld3-door"><path d="M146 262 L146 228 Q146 196 180 192 Q214 196 214 228 L214 262 Z"/></clipPath>
-  </defs>
-  <rect width="360" height="300" fill="url(#ld3-sky)"/>
-  <g fill="#e8f1f7" opacity="0.7">${Array.from({ length: 14 }, (_, i) => `<circle cx="${(i * 97) % 360}" cy="${(i * 41) % 70}" r="${i % 3 ? 0.6 : 1.1}"/>`).join("")}</g>
-  <!-- Far clouds. -->
-  <g class="ld3-cloud" fill="#ffffff" opacity="0.55">${cloud(40, 150, 1.2)}${cloud(300, 170, 1)}</g>
-  <!-- The pyramid mountain, covered in earth, grass on its ledges. -->
-  <path d="M40 266 L180 52 L320 266 Z" fill="url(#ld3-earth)"/>
-  <path d="M180 52 L320 266 L246 266 Z" fill="#3b281a" opacity="0.45"/>
-  <g fill="#5f8f45" opacity="0.9"><path d="M120 150 q16 -6 30 0 l-4 5 q-12 -3 -24 0 Z"/><path d="M196 118 q14 -5 26 1 l-3 4 q-10 -3 -21 0 Z"/><path d="M92 206 q22 -7 40 0 l-5 6 q-15 -4 -30 0 Z"/><path d="M232 196 q18 -6 34 0 l-4 5 q-13 -3 -26 0 Z"/><path d="M162 92 q10 -4 18 0 l-2 3 q-7 -2 -14 0 Z"/></g>
-  <!-- Its steel gates at the foot of the face, lit (montana-hueca.md: gates, not caves). -->
-  ${[[100, 244, 10], [260, 244, 10]].map(([x, y, r], i) => `<g class="ld3-cave" style="animation-delay:${i * 0.4}s"><circle cx="${x}" cy="${y}" r="${r! * 2.2}" fill="url(#ld3-glow)"/><rect x="${x! - r!}" y="${y! - r! * 1.2}" width="${2 * r!}" height="${r! * 1.8}" fill="#6f7880" stroke="#3d4247" stroke-width="2"/></g>`).join("")}
-  <!-- The entrance: the colossal trees inside, their trunks and the light of their crowns. -->
-  <g clip-path="url(#ld3-door)">
-    <rect x="140" y="188" width="80" height="80" fill="url(#ld3-inside)"/>
-    <rect x="156" y="200" width="9" height="66" fill="#3a2414"/><rect x="186" y="194" width="12" height="72" fill="#2e1c10"/><rect x="204" y="206" width="7" height="60" fill="#3a2414"/>
-    <ellipse cx="162" cy="204" rx="14" ry="8" fill="#6fae4f"/><ellipse cx="193" cy="198" rx="18" ry="9" fill="#7fc05a"/><ellipse cx="210" cy="210" rx="10" ry="6" fill="#6fae4f"/>
-    <!-- The bee's pupa at the middle: a translucent cell of wax, the bee inside. -->
-    <path d="M172 262 L172 222 L180 217 L188 222 L188 262 Z" fill="#f2c868" opacity="0.45" stroke="#a07a28" stroke-width="1"/>
-    <g class="ld3-bee"><ellipse cx="180" cy="242" rx="3.6" ry="8" fill="#f4eee0"/><circle cx="180" cy="232" r="2.6" fill="#8a4a8a"/><path d="M177 244 h6 M177 248 h6" stroke="#9a6a28" stroke-width="1.2"/></g>
-  </g>
-  <path d="M146 262 L146 228 Q146 196 180 192 Q214 196 214 228 L214 262" fill="none" stroke="#2a1a0e" stroke-width="4"/>
-  <path d="M0 262 L360 262 L360 300 L0 300 Z" fill="#46703a"/>
-  <path d="M0 262 q30 -6 60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="#5a8a46"/>
-  <!-- Near clouds. -->
-  <g class="ld3-cloud ld3-cloud-near" fill="#ffffff" opacity="0.85">${cloud(70, 232, 1.4)}${cloud(318, 120, 0.9)}</g>
-  <!-- Giant insects: a dragonfly and a butterfly. -->
-  <g class="ld3-dragonfly"><path d="M40 92 L92 96" stroke="#1f5a4a" stroke-width="4" stroke-linecap="round"/><circle cx="93" cy="96" r="4" fill="#2f8f6f"/><ellipse cx="78" cy="88" rx="14" ry="4" fill="#cfefff" opacity="0.75" transform="rotate(-14 78 88)"/><ellipse cx="78" cy="103" rx="14" ry="4" fill="#cfefff" opacity="0.75" transform="rotate(14 78 103)"/><ellipse cx="66" cy="89" rx="11" ry="3.4" fill="#cfefff" opacity="0.6" transform="rotate(-10 66 89)"/><ellipse cx="66" cy="102" rx="11" ry="3.4" fill="#cfefff" opacity="0.6" transform="rotate(10 66 102)"/></g>
-  <g class="ld3-butterfly"><path d="M250 42 q-14 -14 -18 2 q6 10 18 2 Z" fill="#e07a3a"/><path d="M250 42 q14 -14 18 2 q-6 10 -18 2 Z" fill="#e07a3a"/><path d="M250 44 q-10 10 -4 14 q6 -2 4 -14 Z M250 44 q10 10 4 14 q-6 -2 -4 -14 Z" fill="#b8562a"/><path d="M250 36 v18" stroke="#2a1a0e" stroke-width="1.6"/></g>
-  <!-- A flying carpet with its rider, and another far off. -->
-  <g class="ld-carpet"><path d="M0 0 l26 0 l-3 4 l-26 0 z" fill="#c84f4f"/><path d="M-3 4 l26 0" stroke="#f2c96a" stroke-width="1" stroke-dasharray="2 2"/><circle cx="9" cy="-4" r="2.6" fill="#2f7f8f"/><rect x="7" y="-2" width="4" height="3" fill="#2f7f8f"/></g>
-  <g class="ld3-carpet-far"><path d="M300 150 l14 0 l-2 2.4 l-14 0 z" fill="#7f4fc8"/><circle cx="305" cy="148" r="1.5" fill="#f2c96a"/></g>
-</svg>`;
-
-/** A cloud: a few white puffs, `k` its size. */
+/** A cloud: a few puffs, `k` its size. */
 function cloud(x: number, y: number, k: number): string {
-  return [[0, 0, 14], [-14, 4, 10], [14, 4, 11], [4, -8, 10]].map(([dx, dy, r]) => `<circle cx="${x + dx! * k}" cy="${y + dy! * k}" r="${r! * k}"/>`).join("");
+  return [[0, 0, 14], [-14, 4, 10], [14, 4, 11], [4, -8, 10]].map(([dx, dy, r]) => `<circle cx="${r1(x + dx! * k)}" cy="${r1(y + dy! * k)}" r="${r1(r! * k)}"/>`).join("");
 }
 
 /**
- * Sanctuary 6, space: the Starship, the ISS, an asteroid and the stars, over the Earth's limb.
+ * A tree-building of the 1 (edificios-y-pisos.md, molinos-arbol.md «El edificio»): its trunk of water in acrylic with
+ * its current, the wooden frame round it, the floors in a pinwheel (glass on top of each slab), the branches to the
+ * fruit trees at the tips. `k` its width, `crown` whether it ends in its crown (in the 3 the columns go on up).
  */
-const SANTUARIO_6 = `
+function arbol(x: number, base: number, h: number, floors: readonly string[], k = 1, crown = true, freeSide = false): string {
+  const tw = 12 * k;
+  const step = h / (floors.length + 1);
+  let s = `<rect x="${r1(x - tw / 2)}" y="${r1(base - h)}" width="${r1(tw)}" height="${r1(h)}" fill="#3f9fd0" opacity="0.75"/>`;
+  s += `<rect class="ld-corriente" x="${r1(x - tw * 0.15)}" y="${r1(base - h)}" width="${r1(tw * 0.3)}" height="${r1(h)}" fill="#bfe9ff" opacity="0.5"/>`;
+  s += `<path d="M${r1(x - tw / 2 - 1.5 * k)} ${r1(base)} V${r1(base - h)} M${r1(x + tw / 2 + 1.5 * k)} ${r1(base)} V${r1(base - h)}" stroke="#7a5230" stroke-width="${r1(2 * k)}"/>`;
+  for (let y = base - 8 * k; y > base - h; y -= 10 * k) s += `<path d="M${r1(x - tw / 2 - 1.5 * k)} ${r1(y)} L${r1(x + tw / 2 + 1.5 * k)} ${r1(y - 8 * k)}" stroke="#7a5230" stroke-width="${r1(0.8 * k)}" opacity="0.8"/>`;
+  floors.forEach((c, i) => {
+    const y = base - step * (i + 1);
+    const lado = freeSide ? 1 : i % 2 ? 1 : -1;
+    const w = (24 + (i % 3) * 4) * k;
+    const x0 = lado < 0 ? x - tw / 2 - w : x + tw / 2;
+    s += `<rect x="${r1(x0)}" y="${r1(y - 9 * k)}" width="${r1(w)}" height="${r1(9 * k)}" fill="#cfe6f2" opacity="0.3"/><rect x="${r1(x0)}" y="${r1(y)}" width="${r1(w)}" height="${r1(3 * k)}" fill="${c}"/><path d="M${r1(lado < 0 ? x0 : x0 + w)} ${r1(y + 3 * k)} L${r1(lado < 0 ? x - tw / 2 : x + tw / 2)} ${r1(y + 10 * k)}" stroke="#7a5230" stroke-width="${r1(1 * k)}"/>`;
+    for (let j = 1; j < 4; j++) s += `<circle cx="${r1(x0 + (w * j) / 4)}" cy="${r1(y - 4 * k)}" r="${r1(1 * k)}" fill="#ffe8a8" opacity="0.8"/>`;
+  });
+  // The branches to the fruit trees at the tips (orange and red fruit).
+  for (const [dy, l] of [[0.3, -1], [0.62, 1], [0.85, -1]] as const) {
+    const y = base - h * dy;
+    const xt = x + l * 26 * k;
+    s += `<path d="M${r1(x)} ${r1(y)} Q${r1(x + l * 14 * k)} ${r1(y - 4 * k)} ${r1(xt)} ${r1(y - 9 * k)}" stroke="#6a4424" stroke-width="${r1(1.6 * k)}" fill="none"/><circle cx="${r1(xt)}" cy="${r1(y - 12 * k)}" r="${r1(6 * k)}" fill="#4f8f4a"/><circle cx="${r1(xt - 2 * k)}" cy="${r1(y - 13 * k)}" r="${r1(1.1 * k)}" fill="#e8742a"/><circle cx="${r1(xt + 2.4 * k)}" cy="${r1(y - 10 * k)}" r="${r1(1.1 * k)}" fill="#d23a2a"/>`;
+  }
+  if (crown) s += `<ellipse cx="${x}" cy="${r1(base - h - 6 * k)}" rx="${r1(22 * k)}" ry="${r1(12 * k)}" fill="#3f7a4a"/><ellipse cx="${r1(x - 8 * k)}" cy="${r1(base - h - 12 * k)}" rx="${r1(11 * k)}" ry="${r1(8 * k)}" fill="#4f8f5a"/>`;
+  return `<g>${s}</g>`;
+}
+
+/**
+ * SANCTUARY 1, the ice sanctuary of Cold Sanctuary (santuario1.md): the polar night with its aurora, the two ice caps and
+ * the sea between them, the tree-buildings (trunks of water, floors, fruit trees), the water globe on its nozzle with the
+ * pig's foetus inside (the womb, D145), the giant pig on the land cap (the emblem), a flying carpet. One area: its two
+ * parts are not defined yet (pendientes.md B6).
+ */
+const S1 = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, el santuario de hielo: los edificios-árbol con troncos de agua y pisos sobre el mar entre los casquetes, el globo de agua con el feto del cerdo dentro, el cerdo gigante en el hielo y la aurora">
+  <defs>
+    <linearGradient id="ld1-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081428"/><stop offset="0.7" stop-color="#1d4a6e"/><stop offset="1" stop-color="#6fa8c8"/></linearGradient>
+    <linearGradient id="ld1-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6f9e"/><stop offset="1" stop-color="#082840"/></linearGradient>
+    <radialGradient id="ld1-globe" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#9fe0f8" stop-opacity="0.6"/><stop offset="1" stop-color="#14507e" stop-opacity="0.45"/></radialGradient>
+    <linearGradient id="ld1-aurora" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5ff0b0" stop-opacity="0"/><stop offset="0.5" stop-color="#5ff0b0" stop-opacity="0.4"/><stop offset="1" stop-color="#8f7ff0" stop-opacity="0"/></linearGradient>
+    <linearGradient id="ld1-ice" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbff"/><stop offset="1" stop-color="#a9cfe2"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#ld1-sky)"/>
+  <path class="ld-aurora" d="M-10 56 C 60 16, 140 86, 220 36 S 340 46, 380 26 L 380 66 C 300 86, 220 56, 150 106 S 30 86, -10 96 Z" fill="url(#ld1-aurora)"/>
+  ${estrellas(28, 120)}
+  <!-- The sea between the two ice caps; the caps with their cliffs. -->
+  <path d="M0 226 L360 222 L360 300 L0 300 Z" fill="url(#ld1-sea)"/>
+  <path d="M0 214 L40 206 L74 210 L92 228 L0 240 Z" fill="url(#ld1-ice)"/><path d="M74 210 L92 228 L86 236 L70 222 Z" fill="#7fb0c8"/>
+  <path d="M252 222 L270 204 L316 198 L360 204 L360 236 L262 234 Z" fill="url(#ld1-ice)"/><path d="M252 222 L262 234 L270 236 L262 222 Z" fill="#7fb0c8"/>
+  <path class="ld-wave" d="M96 236 q10 -3 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#9fd6f0" stroke-width="1.2" fill="none" opacity="0.6"/>
+  <!-- The water globe on its nozzle: the pig's womb (D145), its foetus curled inside, a whale going round it. -->
+  <path d="M174 228 C 178 204, 180 190, 182 170 L 192 170 C 194 190, 196 204, 200 228 Z" fill="#2b7fb0" opacity="0.65"/>
+  <circle cx="187" cy="118" r="54" fill="url(#ld1-globe)" stroke="#bfefff" stroke-opacity="0.55" stroke-width="1.5"/>
+  <path d="M160 86 q14 -14 34 -10" stroke="#ffffff" stroke-opacity="0.5" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <g class="ld-egg"><circle cx="190" cy="124" r="17" fill="#f6c8c0" fill-opacity="0.35" stroke="#f6c8c0" stroke-opacity="0.6"/><path d="M182 132 q-4 -14 8 -18 q12 -2 12 10 q0 8 -8 10 q-4 1 -6 -3" fill="#f2a99a"/><circle cx="196" cy="118" r="1.3" fill="#7a3a3a"/><path d="M188 134 q-2 6 2 10" stroke="#d98a7a" stroke-width="1.5" fill="none"/></g>
+  <path class="ld-whale" d="M150 98 q10 -6 22 0 q-10 5 -22 0 m22 0 l6 -4 l-1 4 l1 4 z" fill="#2a4d6b"/>
+  <!-- The tree-buildings: trunks of water, floors and fruit trees. -->
+  ${arbol(46, 230, 150, ["#c98a5a", "#8fb3c9", "#d9c38f", "#a7c98f"], 0.95)}
+  ${arbol(118, 232, 104, ["#c9b38f", "#8fa7c9", "#c9c98f"], 0.75)}
+  ${arbol(318, 202, 156, ["#9f8fc9", "#c9a78f", "#8fc9b8", "#c98fa7", "#b3c98f"], 0.95)}
+  <!-- The giant pig, the emblem, on the land cap: pink body, snout, ear, legs and curly tail. -->
+  <g class="ld-pig" fill="#f2a99a" transform="translate(-48 10)"><ellipse cx="330" cy="190" rx="18" ry="9"/><rect x="344" y="186" width="9" height="7" rx="2"/><circle cx="351" cy="189" r="0.9" fill="#9a4a4a"/><path d="M340 182 l4 -6 l3 6 z"/><rect x="318" y="195" width="3" height="8"/><rect x="325" y="196" width="3" height="7"/><rect x="335" y="196" width="3" height="7"/><rect x="341" y="195" width="3" height="8"/><path d="M312 186 q-5 -3 -2 -6" stroke="#f2a99a" stroke-width="1.5" fill="none"/></g>
+  <!-- Snow falling, a carpet crossing between the trees. -->
+  <g class="ld-nieve" fill="#ffffff" opacity="0.7">${puntos(18, 360, 200, 97, 61).map((p) => `<circle cx="${p.x}" cy="${p.y}" r="${p.i % 3 ? 0.8 : 1.3}"/>`).join("")}</g>
+  <g class="ld-carpet"><path d="M0 0 l22 0 l-3 4 l-22 0 z" fill="#c84f4f"/><path d="M-3 4 l22 0" stroke="#f2c96a" stroke-width="1" stroke-dasharray="2 2"/><circle cx="8" cy="-3" r="2.2" fill="#2f7f8f"/></g>
+</svg>`;
+
+/**
+ * SANCTUARY 2 · THE SHIP (santuario2.md): a section of the seabed at the trench (7 434 m): the ship, a sphere dug under
+ * the bottom and full of water; its upper gate to the bottom, the plant's gate on the east wall; the Sun and the planets
+ * (still, at the middle) with their floors in bubbles of air; the transparent black hole with the horseshoe crab's egg
+ * (the emblem's womb); the kraken, a giant octopus, holding on to the dome with its arms along the wall; Doménica swimming.
+ */
+/** The kraken inside the ship: its mantle on the dome (off the axis, over the floors) and its arms along the wall. */
+const KX = 118;
+const KY = 100;
+function krakenBrazos(): string {
+  const R = 106;
+  const a0 = Math.atan2(KY - 182, KX - 180);
+  return Array.from({ length: 8 }, (_, k) => {
+    const lado = k % 2 ? 1 : -1;
+    const largo = (0.45 + 0.09 * (k >> 1)) * lado;
+    const rr = R - 2 - (k >> 1) * 3;
+    const pts = Array.from({ length: 13 }, (_, i) => {
+      const t = i / 12;
+      const a = a0 + largo * t + 0.04 * Math.sin(t * 9 + k);
+      const r = rr - 6 * Math.sin(t * Math.PI * 2 + k);
+      return `${i ? "L" : "M"}${r1(180 + r * Math.cos(a))} ${r1(182 + r * Math.sin(a))}`;
+    }).join(" ");
+    return `<path d="${pts}" stroke-width="${r1(5.5 - (k >> 1) * 0.9)}"/>`;
+  }).join("");
+}
+
+const S2_NAVE = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 2, la nave: una esfera excavada bajo el fondo de la fosa y llena de agua, el Sol y los planetas con sus pisos, el agujero negro transparente con el huevo del cangrejo herradura, el kraken agarrado a la cúpula y las dos compuertas">
+  <defs>
+    <linearGradient id="ld2n-deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02060e"/><stop offset="1" stop-color="#061a2a"/></linearGradient>
+    <linearGradient id="ld2n-rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4038"/><stop offset="1" stop-color="#231e1a"/></linearGradient>
+    <radialGradient id="ld2n-water" cx="0.5" cy="0.55" r="0.6"><stop offset="0" stop-color="#5fc3d6"/><stop offset="0.7" stop-color="#1f7f9c"/><stop offset="1" stop-color="#0c3a52"/></radialGradient>
+    <radialGradient id="ld2n-air" cx="0.38" cy="0.32" r="0.7"><stop offset="0" stop-color="#ffffff" stop-opacity="0.08"/><stop offset="0.8" stop-color="#d8f2ff" stop-opacity="0.18"/><stop offset="1" stop-color="#f4fbff" stop-opacity="0.85"/></radialGradient>
+    <radialGradient id="ld2n-sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fff3b8"/><stop offset="0.6" stop-color="#ffc04a"/><stop offset="1" stop-color="#ff8a2e"/></radialGradient>
+    <radialGradient id="ld2n-hole" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#05060a" stop-opacity="0.15"/><stop offset="0.75" stop-color="#05060a" stop-opacity="0.45"/><stop offset="1" stop-color="#05060a" stop-opacity="0.9"/></radialGradient>
+  </defs>
+  <!-- The trench's water over the bottom, its marine snow. -->
+  <rect width="360" height="300" fill="url(#ld2n-deep)"/>
+  <g class="ld-nieve" fill="#cfe0e8" opacity="0.5">${puntos(16, 360, 52, 83, 29).map((p) => `<circle cx="${p.x}" cy="${p.y}" r="0.8"/>`).join("")}</g>
+  <!-- The bottom and the rock the ship is dug in. -->
+  <path d="M0 58 Q60 50 120 56 T240 54 T360 58 L360 300 L0 300 Z" fill="url(#ld2n-rock)"/>
+  <path d="M0 58 Q60 50 120 56 T240 54 T360 58" stroke="#7a6a58" stroke-width="3" fill="none"/>
+  <g stroke="#1a1612" stroke-width="1" opacity="0.6"><path d="M10 120 l30 8 M300 100 l40 -6 M20 250 l26 -10 M320 260 l30 8 M60 290 l40 -4"/></g>
+  <!-- The upper gate: its shaft from the dome to the bottom, the steel hatch with its yellow ring. -->
+  <rect x="172" y="44" width="16" height="28" fill="#0c3a52"/>
+  <ellipse cx="180" cy="56" rx="14" ry="4" fill="#5a6168" stroke="#f2c230" stroke-width="2"/>
+  <!-- The ship: the sphere of water. -->
+  <circle cx="180" cy="182" r="112" fill="url(#ld2n-water)"/>
+  <circle cx="180" cy="182" r="112" fill="none" stroke="#9fe3f0" stroke-opacity="0.45" stroke-width="2.5"/>
+  <!-- The kraken holding on to the dome, off the axis: its mantle and arms along the wall. -->
+  <g class="ld2-kraken">
+    <g fill="none" stroke="#5e6f7c" stroke-linecap="round">${krakenBrazos()}</g>
+    <ellipse cx="${KX}" cy="${KY}" rx="24" ry="16" transform="rotate(-35 ${KX} ${KY})" fill="#5e6f7c" stroke="#00000055" stroke-width="1.5"/><ellipse cx="${KX - 6}" cy="${KY - 6}" rx="9" ry="6" transform="rotate(-35 ${KX - 6} ${KY - 6})" fill="#8796a2" opacity="0.5"/>
+    <circle cx="${KX + 12}" cy="${KY + 9}" r="3.2" fill="#e8901c"/><circle cx="${KX - 2}" cy="${KY + 15}" r="2.8" fill="#e8901c"/>
+  </g>
+  <!-- The orbits (still), the Sun at the middle, the planets with their floors in bubbles of air. -->
+  <g fill="none" stroke="#bfefff" stroke-opacity="0.22"><ellipse cx="180" cy="196" rx="44" ry="14"/><ellipse cx="180" cy="196" rx="70" ry="22"/><ellipse cx="180" cy="196" rx="94" ry="30"/></g>
+  <circle cx="180" cy="196" r="20" fill="url(#ld2n-sun)"/><circle class="ld2-glow" cx="180" cy="196" r="26" fill="#ffd27a" opacity="0.25"/>
+  ${[[138, 205, 7, "#6f9fd8"], [246, 186, 9, "#d8a46a"], [112, 184, 6, "#c86a4a"], [268, 214, 11, "#e0c890"]].map(([x, y, r, c], i) => `<g class="ld3-bee" style="animation-delay:${i * 0.45}s"><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><rect x="${(x as number) - 3}" y="${(y as number) - (r as number) - 4}" width="6" height="4" fill="#e6e0d0"/><circle cx="${x}" cy="${y}" r="${(r as number) + 6}" fill="url(#ld2n-air)"/></g>`).join("")}
+  <!-- The transparent black hole: the horseshoe crab's womb (its green egg inside). -->
+  <circle cx="226" cy="252" r="20" fill="url(#ld2n-hole)" stroke="#ffb070" stroke-opacity="0.6" stroke-width="1.2"/>
+  <g class="ld-egg"><circle cx="226" cy="252" r="5" fill="#7fc04a"/><circle cx="223" cy="250" r="1.4" fill="#d8f0a0"/></g>
+  <!-- The plant's gate on the east wall: steel, its yellow ring, its red wheel and the magenta trefoil. -->
+  <circle cx="290" cy="182" r="9" fill="#5a6168" stroke="#f2c230" stroke-width="2.5"/><circle cx="290" cy="182" r="3.5" fill="none" stroke="#c0392b" stroke-width="1.5"/>
+  <g transform="translate(304 168)" fill="#d23ab0"><circle r="1.4"/>${[0, 120, 240].map((a) => `<path d="M0 0 L${r1(6 * Math.cos(((a - 90) * Math.PI) / 180 - 0.5))} ${r1(6 * Math.sin(((a - 90) * Math.PI) / 180 - 0.5))} A6 6 0 0 1 ${r1(6 * Math.cos(((a - 90) * Math.PI) / 180 + 0.5))} ${r1(6 * Math.sin(((a - 90) * Math.PI) / 180 + 0.5))} Z"/>`).join("")}</g>
+  <!-- Doménica swimming, bubbles rising. -->
+  <g class="ld3-dragonfly"><ellipse cx="150" cy="252" rx="10" ry="3" fill="#f0c8a0" transform="rotate(-24 150 252)"/><circle cx="160" cy="246" r="2.8" fill="#5a3a2a"/><path d="M141 257 l-7 3 M142 254 l-8 -1" stroke="#2f4f8f" stroke-width="2"/></g>
+  <g class="ld2-burbujas" fill="none" stroke="#e8fbff" stroke-opacity="0.8">${puntos(12, 180, 150, 53, 89, 90, 110).map((p) => `<circle cx="${p.x}" cy="${p.y}" r="${1 + (p.i % 3)}"/>`).join("")}</g>
+</svg>`;
+
+/**
+ * SANCTUARY 2 · THE NUCLEAR PLANT (planta-nuclear.md): through ≥ 60 m of rock, its caverns of 46 × 30 m under the vaults of
+ * sprayed concrete and bolts; the TRIGA's pool with the blue Cherenkov light round its core; the transfer beam; the
+ * Foucault pendulum swinging; the lock's gate with its yellow ring; the workers in their helmets; the trefoil.
+ */
+const S2_PLANTA = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 2, la planta nuclear: la caverna bajo la roca con su bóveda de hormigón y bulones, la piscina del reactor con la luz azul de Cherenkov, el péndulo de Foucault, la viga sobre la piscina y los trabajadores">
+  <defs>
+    <linearGradient id="ld2p-rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a342e"/><stop offset="1" stop-color="#1c1814"/></linearGradient>
+    <linearGradient id="ld2p-hall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8f94"/><stop offset="1" stop-color="#5a5f64"/></linearGradient>
+    <radialGradient id="ld2p-cherenkov" cx="0.5" cy="0.8" r="0.7"><stop offset="0" stop-color="#bfe8ff"/><stop offset="0.35" stop-color="#3f9cff"/><stop offset="1" stop-color="#0a2a6a"/></radialGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#ld2p-rock)"/>
+  <g stroke="#120e0a" stroke-width="1.2" opacity="0.7" fill="none"><path d="M0 30 l50 10 l40 -6 M260 20 l50 14 l50 -4 M10 70 l30 -12 M320 64 l30 10"/></g>
+  <!-- The cavern: walls and its vault of sprayed concrete with its bolts. -->
+  <path d="M30 300 L30 110 Q30 40 180 34 Q330 40 330 110 L330 300 Z" fill="url(#ld2p-hall)"/>
+  <path d="M30 110 Q30 40 180 34 Q330 40 330 110" stroke="#6a6f74" stroke-width="6" fill="none"/>
+  <g fill="#3a3f44">${Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (0.08 + (0.84 * i) / 12); return `<circle cx="${r1(180 - 140 * Math.cos(a))}" cy="${r1(112 - 70 * Math.sin(a))}" r="1.6"/>`; }).join("")}</g>
+  <!-- The caverns on the gallery's far side: arches into the rock. -->
+  ${[70, 130, 230, 290].map((x) => `<path d="M${x - 18} 200 L${x - 18} 168 Q${x} 150 ${x + 18} 168 L${x + 18} 200 Z" fill="#40454a"/><rect x="${x - 10}" y="176" width="20" height="24" fill="#ffe08a" opacity="0.25"/>`).join("")}
+  <!-- The transfer beam over the pool, its crane. -->
+  <rect x="60" y="120" width="240" height="8" fill="#c8a232"/><path d="M60 128 l8 10 M300 128 l-8 10" stroke="#8a6a1a" stroke-width="3"/>
+  <rect x="214" y="128" width="12" height="8" fill="#e0b838"/><path d="M220 136 V176" stroke="#2a2a2a" stroke-width="1.4"/><path d="M215 176 h10 l-5 6 z" fill="#2a2a2a"/>
+  <!-- The Foucault pendulum, from the vault. -->
+  <g class="ld2p-pendulo"><path d="M150 40 V196" stroke="#d8d0b8" stroke-width="1"/><circle cx="150" cy="200" r="7" fill="#c89a3a" stroke="#7a5a1a"/></g>
+  <ellipse cx="150" cy="214" rx="22" ry="4" fill="none" stroke="#d8d0b8" stroke-opacity="0.5"/>
+  <!-- The floor and the TRIGA's pool, its core glowing blue (Cherenkov). -->
+  <rect x="30" y="206" width="300" height="94" fill="#4a4f54"/>
+  <path d="M190 224 L320 224 L330 300 L180 300 Z" fill="#2a3a4a"/>
+  <path class="ld2p-cherenkov" d="M196 228 L316 228 L324 296 L188 296 Z" fill="url(#ld2p-cherenkov)"/>
+  <g fill="#1a2a3a">${[238, 250, 262, 274].map((x) => `<rect x="${x}" y="262" width="7" height="30"/>`).join("")}</g>
+  <path d="M196 228 L316 228" stroke="#bfe8ff" stroke-width="1.5" opacity="0.7"/>
+  <!-- The lock's gate, its yellow ring and red wheel. -->
+  <circle cx="64" cy="246" r="20" fill="#5a6168" stroke="#f2c230" stroke-width="4"/><circle cx="64" cy="246" r="7" fill="none" stroke="#c0392b" stroke-width="2.5"/><path d="M57 246 h14 M64 239 v14" stroke="#c0392b" stroke-width="2"/>
+  <!-- The trefoil on the wall. -->
+  <g transform="translate(120 228)"><circle r="11" fill="#f2c230"/><g fill="#d23ab0"><circle r="2"/>${[0, 120, 240].map((a) => `<path d="M0 0 L${r1(9 * Math.cos(((a - 90) * Math.PI) / 180 - 0.5))} ${r1(9 * Math.sin(((a - 90) * Math.PI) / 180 - 0.5))} A9 9 0 0 1 ${r1(9 * Math.cos(((a - 90) * Math.PI) / 180 + 0.5))} ${r1(9 * Math.sin(((a - 90) * Math.PI) / 180 + 0.5))} Z"/>`).join("")}</g></g>
+  <!-- Two workers in their helmets. -->
+  ${[[148, 268, "#f2c230"], [170, 272, "#ffffff"]].map(([x, y, c]) => `<g><rect x="${(x as number) - 3}" y="${(y as number) - 12}" width="6" height="12" rx="2" fill="#e8742a"/><circle cx="${x}" cy="${(y as number) - 15}" r="3" fill="#f0c8a0"/><path d="M${(x as number) - 3.5} ${(y as number) - 16} a3.5 3 0 0 1 7 0 z" fill="${c}"/><rect x="${(x as number) - 3}" y="${y}" width="2" height="7" fill="#2a3a5a"/><rect x="${(x as number) + 1}" y="${y}" width="2" height="7" fill="#2a3a5a"/></g>`).join("")}
+  <!-- Lamps along the vault. -->
+  <g fill="#fff2c8">${[80, 130, 230, 280].map((x) => `<rect x="${x - 6}" y="${x < 180 ? 60 + (130 - x) * 0.2 : 60 + (x - 230) * 0.2}" width="12" height="3" rx="1"/>`).join("")}</g>
+</svg>`;
+
+/**
+ * SANCTUARY 2 · THE BOTTOM OF THE TRENCH (santuario2.md «El fondo de la fosa»): 7 434 m, the Factorian Deep: the dark, the
+ * marine snow, the trench's walls; the ship's upper gate on the bottom; the blobfish (the emblem of the bottom) and the
+ * amphipods; the adult horseshoe crab lying there; Doménica swimming with the light of her eyes; and, far, the outline
+ * of the Ichthyotitan in the plankton it lights.
+ */
+const S2_FONDO = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 2, el fondo de la fosa a 7 434 m: la oscuridad y la nieve marina, la compuerta de la nave en el fondo, el pez borrón y los anfípodos, el cangrejo herradura adulto, Doménica nadando con la luz de sus ojos y el contorno del Ichthyotitan en el plancton que enciende">
+  <defs>
+    <linearGradient id="ld2f-deep" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#010309"/><stop offset="1" stop-color="#06182a"/></linearGradient>
+    <linearGradient id="ld2f-luz" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6d0" stop-opacity="0.55"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></linearGradient>
+    <radialGradient id="ld2f-gate" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#9fe3f0" stop-opacity="0.9"/><stop offset="1" stop-color="#1f7f9c" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#ld2f-deep)"/>
+  <!-- The Ichthyotitan far off, seen only by the plankton it lights. -->
+  <g class="ld2f-plancton" fill="#5fe0ff">${Array.from({ length: 46 }, (_, i) => { const t = i / 45; const x = 40 + 280 * t; const y = 92 - 26 * Math.sin(Math.PI * t) + (i % 2 ? 1 : -1) * 13 * Math.sin(Math.PI * Math.min(1, t * 1.25)); return `<circle cx="${r1(x)}" cy="${r1(y)}" r="${i % 3 ? 0.9 : 1.5}" opacity="${0.4 + (i % 4) * 0.15}"/>`; }).join("")}<path d="M36 90 l-12 -14 M36 90 l-12 12" stroke="#5fe0ff" stroke-opacity="0.5" fill="none"/></g>
+  <!-- The trench's walls and its bottom of ooze. -->
+  <path d="M0 120 L40 150 L60 200 L80 250 L0 260 Z" fill="#141a20"/><path d="M360 110 L330 160 L300 220 L290 252 L360 262 Z" fill="#141a20"/>
+  <path d="M0 252 Q90 238 180 246 T360 250 L360 300 L0 300 Z" fill="#2a2a26"/>
+  <path d="M0 252 Q90 238 180 246 T360 250" stroke="#4a463c" stroke-width="2" fill="none"/>
+  <!-- The ship's upper gate on the bottom, its light. -->
+  <ellipse cx="96" cy="250" rx="30" ry="12" fill="url(#ld2f-gate)"/><ellipse cx="96" cy="250" rx="15" ry="4.5" fill="#5a6168" stroke="#f2c230" stroke-width="2"/>
+  <!-- The adult horseshoe crab lying on the bottom. -->
+  <g><path d="M226 262 Q236 232 270 230 Q304 232 312 262 Z" fill="#6a5434" stroke="#3a2c18" stroke-width="1.5"/><path d="M269 230 V262 M246 252 Q270 244 294 252" stroke="#3a2c18" stroke-width="1" fill="none"/><circle cx="252" cy="244" r="1.6" fill="#1a1208"/><circle cx="288" cy="244" r="1.6" fill="#1a1208"/><path d="M269 262 L274 286" stroke="#5a4628" stroke-width="2.4"/></g>
+  <!-- The blobfish (the emblem of the bottom), pink and soft, and amphipods. -->
+  <g><path d="M150 266 q-4 -16 12 -18 q16 2 14 16 q14 2 22 -4 l-2 10 q-10 -2 -20 0 q-14 6 -26 -4 Z" fill="#e8a8a8"/><circle cx="156" cy="256" r="1.6" fill="#2a1a1a"/><circle cx="166" cy="256" r="1.6" fill="#2a1a1a"/><path d="M154 264 q6 -4 12 0" stroke="#c07a7a" stroke-width="1.2" fill="none"/><path d="M158 258 q2 6 2 8" stroke="#d08888" stroke-width="2" fill="none"/></g>
+  <g fill="#e8dcc8" opacity="0.8">${[[120, 272], [208, 276], [330, 276], [60, 278]].map(([x, y]) => `<path d="M${x} ${y} q5 -5 10 0 q-5 2 -10 0 Z"/><path d="M${x! + 10} ${y} l3 -2 M${x! + 10} ${y} l3 1" stroke="#e8dcc8" stroke-width="0.6"/>`).join("")}</g>
+  <!-- Doménica swimming, the light of her eyes (two cones, D10). -->
+  <g class="ld3-dragonfly">
+    <path d="M200 166 L320 140 L330 196 Z" fill="url(#ld2f-luz)"/>
+    <ellipse cx="186" cy="172" rx="12" ry="3.4" fill="#f0c8a0" transform="rotate(-12 186 172)"/><circle cx="198" cy="168" r="3" fill="#5a3a2a"/><path d="M175 175 l-8 3 M176 172 l-9 -1" stroke="#2f4f8f" stroke-width="2"/>
+  </g>
+  <!-- The marine snow falling. -->
+  <g class="ld-nieve" fill="#cfe0e8" opacity="0.55">${puntos(30, 360, 240, 97, 61).map((p) => `<circle cx="${p.x}" cy="${p.y}" r="${p.i % 3 ? 0.7 : 1.1}"/>`).join("")}</g>
+  <text x="10" y="290" font-family="ui-monospace, monospace" font-size="10" fill="#7fb0c8" opacity="0.8">7 434 m</text>
+</svg>`;
+
+/**
+ * A wind-tree of the 3's kingdom (molinos-arbol.md): the 1's building with its rotor on the free face (three blades of
+ * 310 m on its hub, turning slowly), its column going down without end into the sea of clouds.
+ */
+function molino(x: number, top: number, base: number, k: number, floors: readonly string[], delay: number): string {
+  const hubY = top + (base - top) * 0.32;
+  const hubX = x - 18 * k;
+  const R = 34 * k;
+  const aspas = [0, 120, 240].map((a) => `<path d="M0 0 L${r1(-2.4 * k)} ${r1(-R * 0.2)} L${r1(-1 * k)} ${r1(-R)} L${r1(1.4 * k)} ${r1(-R * 0.25)} Z" fill="#eef2f4" transform="rotate(${a})"/>`).join("");
+  return `<g>${arbol(x, base, base - top, floors, k, false, true)}<path d="M${r1(x - 6 * k)} ${r1(hubY)} H${r1(hubX)}" stroke="#bcc4ca" stroke-width="${r1(3 * k)}"/><g transform="translate(${r1(hubX)} ${r1(hubY)})"><g class="ld3-rotor" style="animation-delay:-${delay}s">${aspas}</g><circle r="${r1(3.2 * k)}" fill="#d8dee2" stroke="#8a949c" stroke-width="${r1(0.8 * k)}"/></g></g>`;
+}
+
+/**
+ * SANCTUARY 3 · THE KINGDOM OF THE CLOUDS (santuario3-estructura.md, molinos-arbol.md, pupa-abeja.md, recepcion-s6.md):
+ * ~40 km up, the sky almost black over the thin blue of the horizon, the sea of clouds below; the ring of the 7
+ * wind-trees with their rotors, their columns going down into the clouds; the launch tower with the Starship; the bee's
+ * whitish sphere with the bee holding on to it; a flying carpet.
+ */
+const S3_REINO = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 3, el reino de las nubes a 40 km: el cielo casi negro sobre el mar de nubes, los siete molinos-árbol con sus rotores y pisos, la esfera blanquecina con la abeja agarrada, la torre del lanzacohetes con la Starship y una alfombra voladora">
+  <defs>
+    <linearGradient id="ld3r-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#03050f"/><stop offset="0.45" stop-color="#14204a"/><stop offset="0.68" stop-color="#3f7fc8"/><stop offset="0.78" stop-color="#bfe0f8"/></linearGradient>
+    <linearGradient id="ld3r-clouds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4e8"/><stop offset="1" stop-color="#c8d4e2"/></linearGradient>
+    <radialGradient id="ld3r-sphere" cx="0.4" cy="0.35" r="0.65"><stop offset="0" stop-color="#ffffff" stop-opacity="0.75"/><stop offset="1" stop-color="#e8eef4" stop-opacity="0.35"/></radialGradient>
+    <radialGradient id="ld3r-sun" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fffbe8" stop-opacity="0.6"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="ld3r-steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6e767e"/><stop offset="0.5" stop-color="#eef1f4"/><stop offset="1" stop-color="#8a939c"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#ld3r-sky)"/>
+  ${estrellas(30, 110, 131, 47)}
+  <circle cx="300" cy="42" r="22" fill="url(#ld3r-sun)"/><circle cx="300" cy="42" r="8" fill="#fffbe8"/>
+  <!-- The far wind-trees of the ring, small and pale. -->
+  <g opacity="0.55">${molino(36, 128, 232, 0.42, ["#c9b38f", "#8fa7c9"], 1)}${molino(96, 120, 232, 0.5, ["#c98a5a", "#a7c98f"], 2.5)}${molino(330, 126, 232, 0.44, ["#9f8fc9", "#c9c98f"], 4)}</g>
+  <!-- The sea of clouds, far horizon. -->
+  <path d="M0 214 q20 -10 40 -2 q20 -12 44 -2 q22 -10 44 0 q22 -12 46 -2 q22 -10 46 0 q22 -12 46 -2 q22 -10 46 0 q24 -8 48 0 L360 300 L0 300 Z" fill="url(#ld3r-clouds)" opacity="0.85"/>
+  <!-- The near wind-trees: their floors, rotors and branches; their columns down into the clouds. -->
+  ${molino(70, 74, 300, 0.95, ["#c98a5a", "#8fb3c9", "#d9c38f", "#a7c98f", "#c98fa7"], 0)}
+  ${molino(250, 92, 300, 0.8, ["#9f8fc9", "#c9a78f", "#8fc9b8", "#b3c98f"], 3)}
+  <!-- The launch tower: its tower with the arms, the Super Heavy and the Starship. -->
+  <g><rect x="312" y="96" width="8" height="204" fill="#3a3f46"/>${Array.from({ length: 12 }, (_, i) => `<path d="M312 ${100 + i * 16} l8 8 M320 ${100 + i * 16} l-8 8" stroke="#6a727a" stroke-width="0.8"/>`).join("")}<rect x="300" y="138" width="14" height="3" fill="#3a3f46"/><path d="M290 236 L290 140 Q290 110 296 98 Q302 110 302 140 L302 236 Z" fill="url(#ld3r-steel)"/><path d="M290 176 L302 176" stroke="#5a626a" stroke-width="1"/><path d="M290 236 l-4 8 h20 l-4 -8 Z" fill="#4a4f57"/></g>
+  <!-- The bee's sphere in the middle of the ring: whitish, translucent, its wax cell inside, the bee holding on outside. -->
+  <circle cx="160" cy="150" r="40" fill="url(#ld3r-sphere)" stroke="#ffffff" stroke-opacity="0.6"/>
+  <path d="M152 168 L152 140 L160 134 L168 140 L168 168 Z" fill="#f2c868" opacity="0.55" stroke="#a07a28" stroke-width="1"/>
+  <g class="ld3-bee"><g transform="translate(192 124) rotate(40)"><ellipse rx="5" ry="9" fill="#e8b030"/><path d="M-5 -2 h10 M-5 3 h10" stroke="#3a2a10" stroke-width="2"/><circle cy="-10" r="3.6" fill="#3a2a10"/><ellipse cx="-7" cy="-3" rx="6" ry="3" fill="#e8f4ff" opacity="0.75"/><ellipse cx="7" cy="-3" rx="6" ry="3" fill="#e8f4ff" opacity="0.75"/></g></g>
+  <!-- Near clouds drifting, a flying carpet. -->
+  <g class="ld3-cloud ld3-cloud-near" fill="#ffffff" opacity="0.92">${cloud(30, 268, 1.6)}${cloud(170, 282, 1.8)}${cloud(330, 274, 1.4)}</g>
+  <g class="ld-carpet"><path d="M0 0 l26 0 l-3 4 l-26 0 z" fill="#c84f4f"/><path d="M-3 4 l26 0" stroke="#f2c96a" stroke-width="1" stroke-dasharray="2 2"/><circle cx="9" cy="-4" r="2.6" fill="#2f7f8f"/><rect x="7" y="-2" width="4" height="3" fill="#2f7f8f"/></g>
+</svg>`;
+
+/**
+ * SANCTUARY 3 · THE ISLAND (santuario3-estructura.md, molinos-arbol.md, bioma-s3.md): the Galápagos island at sea level
+ * under the cloud cover: the columns of the wind-trees rising from the sea into the clouds with their fruit branches,
+ * the water falling from the kingdom into its tower; the volcanic island with its prickly pears and a marine iguana; the
+ * rock dove (the emblem of the island) flying.
+ */
+const S3_ISLA = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 3, la isla de Galápagos bajo las nubes: las columnas de los molinos que suben del mar a las nubes, el agua que cae del reino a su torre, la isla volcánica con sus cactus y una iguana marina, y la paloma bravía volando">
+  <defs>
+    <linearGradient id="ld3i-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f8c98"/><stop offset="1" stop-color="#d8e2e8"/></linearGradient>
+    <linearGradient id="ld3i-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f8fa8"/><stop offset="1" stop-color="#0f4a68"/></linearGradient>
+    <linearGradient id="ld3i-rock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4440"/><stop offset="1" stop-color="#221e1c"/></linearGradient>
+  </defs>
+  <rect width="360" height="300" fill="url(#ld3i-sky)"/>
+  <!-- The columns rising from the sea into the cloud cover (far ones pale). -->
+  ${[[30, 0.5, 0.45], [128, 0.45, 0.4], [332, 0.55, 0.5]].map(([x, k, o]) => `<g opacity="${o}">${arbol(x!, 196, 200, [], k!, false)}</g>`).join("")}
+  ${arbol(84, 210, 214, [], 0.95, false)}
+  ${arbol(282, 206, 210, [], 0.85, false)}
+  <!-- The water falling from the kingdom into its tower. -->
+  <path class="ld3i-caida" d="M210 0 L222 0 L224 170 L208 170 Z" fill="#cfeaf6" opacity="0.65"/>
+  <rect x="204" y="166" width="24" height="34" fill="#6a7278"/><rect x="200" y="162" width="32" height="6" fill="#4a5258"/><path d="M206 190 h20" stroke="#a8b4bc"/>
+  <!-- The cloud cover overhead (its underside). -->
+  <path d="M0 0 H360 V40 q-20 12 -40 4 q-20 14 -44 4 q-22 12 -44 2 q-22 14 -46 2 q-22 12 -46 2 q-22 14 -46 2 q-24 12 -48 4 q-22 12 -46 0 Z" fill="#9aa6b0"/>
+  <path class="ld3-cloud" d="M0 0 H360 V26 q-24 10 -48 2 q-24 12 -48 2 q-24 12 -48 2 q-24 12 -48 2 q-24 12 -48 2 q-24 12 -48 2 q-24 10 -48 2 q-12 6 -24 0 Z" fill="#b8c2ca"/>
+  <!-- The sea, the volcanic island: its shield of basalt, the green highland. -->
+  <path d="M0 214 L360 210 L360 300 L0 300 Z" fill="url(#ld3i-sea)"/>
+  <path class="ld-wave" d="M0 226 q10 -3 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0" stroke="#bfe9f4" stroke-width="1.2" fill="none" opacity="0.6"/>
+  <path d="M96 252 Q150 170 196 166 Q240 170 300 250 Q200 262 96 252 Z" fill="url(#ld3i-rock)"/>
+  <path d="M158 190 Q196 160 236 192 Q196 182 158 190 Z" fill="#5f8a46"/>
+  <path d="M188 168 l8 -4 l8 4" stroke="#2a2420" stroke-width="2" fill="none"/>
+  <!-- Prickly pears (Opuntia) on the shore. -->
+  ${[[132, 236, 1], [262, 232, 0.85], [150, 226, 0.7]].map(([x, y, k]) => `<g fill="#4f8a3a"><rect x="${r1(x! - 2 * k!)}" y="${r1(y! - 16 * k!)}" width="${r1(4 * k!)}" height="${r1(16 * k!)}" fill="#7a6a4a"/><ellipse cx="${x}" cy="${r1(y! - 20 * k!)}" rx="${r1(5 * k!)}" ry="${r1(7 * k!)}"/><ellipse cx="${r1(x! - 7 * k!)}" cy="${r1(y! - 26 * k!)}" rx="${r1(4 * k!)}" ry="${r1(6 * k!)}" transform="rotate(-25 ${r1(x! - 7 * k!)} ${r1(y! - 26 * k!)})"/><ellipse cx="${r1(x! + 7 * k!)}" cy="${r1(y! - 28 * k!)}" rx="${r1(4 * k!)}" ry="${r1(6 * k!)}" transform="rotate(25 ${r1(x! + 7 * k!)} ${r1(y! - 28 * k!)})"/><circle cx="${r1(x! + 8 * k!)}" cy="${r1(y! - 34 * k!)}" r="${r1(1.5 * k!)}" fill="#f2c230"/></g>`).join("")}
+  <!-- A marine iguana on the rocks of the shore. -->
+  <g fill="#2a2a2e"><path d="M222 246 q10 -6 22 -2 q8 2 14 -2 l-2 4 q-6 4 -14 2 q-10 -2 -20 4 Z"/><path d="M226 243 l2 -3 l2 3 l2 -3 l2 3 l2 -3 l2 3" stroke="#6a6a6e" stroke-width="0.8" fill="none"/><circle cx="225" cy="245" r="0.8" fill="#c8b48e"/></g>
+  <!-- The rock dove flying: grey-blue, iridescent green neck, black bars. -->
+  <g class="ld3-butterfly"><g transform="translate(150 96)"><ellipse rx="11" ry="5" fill="#8a96a8"/><circle cx="11" cy="-3" r="4.4" fill="#8a96a8"/><path d="M7 -2 q4 4 8 0" stroke="#3a9a6a" stroke-width="2.4" fill="none"/><path d="M15 -3 l4 1 l-4 1" fill="#c8a0a0"/><circle cx="12" cy="-4" r="0.9" fill="#d23a2a"/><path d="M-4 -2 L-14 -22 L4 -4 Z" fill="#9aa6b6"/><path d="M-9 -12 l6 3 M-11 -16 l6 3" stroke="#2a2a2e" stroke-width="1.6"/><path d="M-10 0 l-8 -3 l0 6 Z" fill="#5a6270"/></g></g>
+  <!-- A frigate bird far off. -->
+  <path d="M296 120 q8 -6 14 0 q6 -6 14 0" stroke="#2a2a2e" stroke-width="1.6" fill="none"/>
+</svg>`;
+
+/** SANCTUARY 6, space: the Starship, the ISS, an asteroid and the stars, over the Earth's limb. */
+const S6 = `
 <svg viewBox="0 0 360 300" role="img" aria-label="El santuario 6: la Starship, la Estación Espacial Internacional y un asteroide entre las estrellas, sobre el borde de la Tierra">
   <defs>
     <linearGradient id="ld6-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02040c"/><stop offset="1" stop-color="#0b1838"/></linearGradient>
@@ -173,12 +385,32 @@ const SANTUARIO_6 = `
   </g></g>
 </svg>`;
 
-/** Every level's loading drawing; `undefined` only for a level that does not start yet (its card says why). */
-export const PICTURES: Readonly<Record<LevelId, LoadingPicture | undefined>> = {
-  terrestre: { title: "Santuario 1 · Terrestre", svg: SANTUARIO_1 },
-  marino: { title: "Santuario 2 · Marino", svg: SANTUARIO_2 },
-  aereo: { title: "Santuario 3 · Aéreo", svg: SANTUARIO_3 },
-  subterraneo: undefined,
-  nucleo: undefined,
-  espacio: { title: "Santuario 6 · Espacio", svg: SANTUARIO_6 },
+/**
+ * Every level's covers, one per area, the first where a new game starts (undefined areas: the level does not start
+ * yet). S1 one (its two parts are not defined: pendientes.md B6); S2 the ship, the plant (behind its gate, part of the
+ * ship's part: the kraken, ours) and the bottom; S3 the kingdom and the island; S6 one (no guardian yet).
+ */
+export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
+  terrestre: [{ area: "santuario", nombre: "El santuario de hielo", guardian: "anaconda", svg: S1 }],
+  marino: [
+    { area: "nave", nombre: "La nave", guardian: "kraken", svg: S2_NAVE },
+    { area: "planta", nombre: "La planta nuclear", guardian: "kraken", svg: S2_PLANTA },
+    { area: "fondo", nombre: "El fondo de la fosa", guardian: "ichthyotitan", svg: S2_FONDO },
+  ],
+  aereo: [
+    { area: "reino", nombre: "El reino de las nubes", guardian: "dragon", svg: S3_REINO },
+    { area: "isla", nombre: "La isla", guardian: "quetzalcoatlus", svg: S3_ISLA },
+  ],
+  subterraneo: [],
+  nucleo: [],
+  espacio: [{ area: "espacio", nombre: "La órbita", guardian: undefined, svg: S6 }],
 };
+
+/** The 2's area behind each gate (data/compuertas.ts): a new gate does not compile without its cover. */
+export const DESTINOS_COMPUERTA_AREA: Readonly<Record<DestinoCompuerta, string>> = { "planta-nuclear": "planta", "fondo-hadal": "fondo" };
+
+/** The cover of a level's area (its first area if `area` is not one of them); undefined if the level has none. */
+export function portadaDe(level: LevelId, area?: string): Portada | undefined {
+  const ps = PORTADAS[level];
+  return ps.find((p) => p.area === area) ?? ps[0];
+}

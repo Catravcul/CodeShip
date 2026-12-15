@@ -118,6 +118,10 @@ export interface CompuertaHostSetup extends Omit<CompuertaEscenaHost, "exit" | "
   readonly escenas?: Partial<Record<DestinoCompuerta, () => Promise<ModuloEscena>>>;
   /** Con la escena recién abierta (o undefined al salir): la nave oculta su HUD. */
   changed?(e: EscenaCompuerta | undefined): void;
+  /** A7 (Berón 2026-12-15): crossing `c`, its scene starts loading (the area's cover goes up)… */
+  cargando?(c: CompuertaS2): void;
+  /** …and it is open (or failed): the cover goes. */
+  cargado?(): void;
   /** De vuelta en la nave por la compuerta `c` (T105: `aNado`, nadando, sin el submarino). */
   back(c: CompuertaS2, aNado: boolean): void;
 }
@@ -147,14 +151,19 @@ export class CompuertaHost {
   /** Cruza la compuerta `id`: abre su escena (T105: `aNado`, nadando en vez de en el submarino). */
   async enter(id: string, o: { readonly aNado?: boolean; readonly destino?: string } = {}): Promise<boolean> {
     const c = compuerta(id);
+    if (c) this.setup.cargando?.(c);
     const m = c && (await this.load(id));
-    if (!c || !m) return false;
+    if (!c || !m) {
+      this.setup.cargado?.();
+      return false;
+    }
     this.cerrarAbierta();
     const s = this.setup;
     s.camera.up.set(0, 1, 0);
     const e = m.crearEscena({ root: s.root, renderer: s.renderer, camera: s.camera, walker: s.walker, openSettings: () => s.openSettings(), hora: () => s.hora(), reto: (q, beat, done) => s.reto(q, beat, done), exit: () => this.leave(), aNado: !!o.aNado, ...(o.destino ? { destino: o.destino } : {}), hechizosActivos: () => s.hechizosActivos?.() ?? [], mando: (quien, propio) => this.mando(quien, propio), terceraPersona: () => s.terceraPersona(), ritmo: (md) => this.ritmo(md), marchas: s.marchas }, c);
     this.open = { c, e, aNado: !!o.aNado };
     s.changed?.(e);
+    s.cargado?.();
     return true;
   }
 

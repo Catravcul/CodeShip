@@ -617,7 +617,17 @@ No existían: se crearon en el catálogo compartido (`data/hechizos.ts` `ABISMO`
   más en las paredes; más brillantes en las curvas de nivel, cada 10 m) y cada animal como una nube ámbar sobre su
   silueta— y cada punto se enciende cuando vuelve su eco (2d / v) y se apaga en ~2,6 s; la onda que se ve va a 200 m/s
   (a 1 500 m/s no se vería avanzar). Ranges: **Alcance** 20–400 m (150; logarítmico) e **Intensidad** ×0,5–×2 (el brillo
-  y lo que tarda en apagarse). En el fondo, el terreno de la fosa y su fauna; en la nave, solo los seres de alrededor.
+  y lo que tarda en apagarse). En el fondo, el terreno de la fosa y su fauna; en la nave, los seres de alrededor y (T129) la nave misma.
+- **T129 (2026-12-15) la nave también da eco**: en la nave del 2 no hay terreno, así que cada pulso lanza rayos repartidos
+  por igual en todas las direcciones (`direccionesEco`, espiral de Fibonacci; hasta 4 600) y cada uno vuelve de lo primero
+  que toca a su alcance (`ecosDeFormas`, `impactoEco`, `cercaDelEco` en `domain/eco.ts`, con pruebas): **la pared** de la
+  esfera (vista desde dentro), **las burbujas** de aire y **las esferas** del sistema solar (donde están ahora; desde dentro
+  o desde fuera) y **lo construido** de alrededor (las cajas de los pisos y paredes, `mundoVuelo`). Se pintan como el fondo
+  (azul, más brillantes en las curvas de nivel cada 10 m): cerca más juntos, lejos más separados, como un sonar. La escena
+  los da por `GrimorioEntorno.ecoFormas` (`src/aerial-sanctuary.ts`, solo en el 2) y `EcoFuentes.formas`.
+
+![Ecovisión en la nave: la pared de la esfera y un piso con su burbuja, sin y con el hechizo](../screenshots/t129-ecovision-nave.jpg)
+
 - **El calor no sirve**: el agua absorbe el infrarrojo en centímetros (la guía del fondo lo dice; `LUZ_HADAL.infrarrojo`).
 - **Quién la enseña**: los maestros del 2 al salir nadando por la compuerta de arriba (no la lanzan: se enciende en los
   hechizos); en la Formación, Ecovisión ← Luz («primero ver con luz, luego sin ella»).

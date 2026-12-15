@@ -3,7 +3,7 @@ import { compuerta, dondeCompuerta } from "@modules/aerial-sanctuary/data/compue
 import type { EsferaNave } from "@modules/aerial-sanctuary/data/planta-s2";
 import { ESCALA_NAVE } from "@modules/aerial-sanctuary/data/tallas-nave";
 import { casquete } from "./s2-fondo";
-import { textSign } from "./interior/sign";
+import { cartelLegible, textSign } from "./interior/sign";
 
 /**
  * THE NUCLEAR PLANT'S GATE IN THE SHIP'S WALL (D124, D125, T97; data/compuertas.ts «compuerta-planta»): where it is, the
@@ -88,6 +88,7 @@ export function compuertaPlantaNave(E: EsferaNave): THREE.Group {
   sign.scale.multiplyScalar(ALTO_CARTEL / 0.32 / K);
   sign.position.set(0, -3, 0);
   sign.center.set(0.5, -1.6);
-  g.add(sign);
+  // T129 (D5): y de lejos, legible desde el otro lado de la nave.
+  g.add(cartelLegible(sign));
   return root;
 }

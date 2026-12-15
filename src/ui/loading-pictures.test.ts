@@ -23,7 +23,9 @@ describe("pantallas de carga: todos los santuarios equivalentes (Berón 2026-11-
     expect(portadaDe("marino", "planta")!.guardian).toBe("kraken");
     expect(portadaDe("marino", "fondo")!.guardian).toBe("ichthyotitan");
     expect(portadaDe("terrestre")!.guardian).toBe("anaconda");
-    for (const l of LEVELS.filter((q) => q.state === "jugable" && q.id !== "espacio"))
+    expect(areas("sol")).toEqual(["fotosfera"]);
+    // The 6 has no guardian yet, nor the 8 (D167: its protector is Berón's to define, pendientes.md I7).
+    for (const l of LEVELS.filter((q) => q.state === "jugable" && q.id !== "espacio" && q.id !== "sol"))
       for (const p of PORTADAS[l.id]) {
         expect(p.guardian, `${l.id}/${p.area}`).toBeDefined();
         expect(p.nombre.length).toBeGreaterThan(3);

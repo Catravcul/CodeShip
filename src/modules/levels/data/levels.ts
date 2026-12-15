@@ -3,8 +3,8 @@ import type { Level } from "../domain/level";
 /** Cold Sanctuary's world design: the five sanctuaries on the «depth = danger» axis (decided there on 2026-07-23). */
 const COLD_SANCTUARY = "Cold Sanctuary, docs/world-topology-and-planes.md §3";
 
-/** The six levels' ids: what is kept per level (each one's loading drawing, ui/loading-pictures.ts) is keyed by them. */
-export type LevelId = "terrestre" | "marino" | "aereo" | "subterraneo" | "nucleo" | "espacio";
+/** The levels' ids: what is kept per level (each one's loading drawing, ui/loading-pictures.ts) is keyed by them. */
+export type LevelId = "terrestre" | "marino" | "aereo" | "subterraneo" | "nucleo" | "espacio" | "sol";
 
 /**
  * The six levels of the start screen (Berón, 2026-11-18; docs/design/santuario3-iniciacion.md §5): the five
@@ -85,5 +85,18 @@ export const LEVELS: readonly (Level & { readonly id: LevelId })[] = [
     state: "jugable",
     reality: "ficcion",
     source: "Codeship, docs/design/santuario3-iniciacion.md §5 (el sexto, encima de los cinco de Cold Sanctuary)",
+  },
+  {
+    // D167 (Berón 2026-12-15): beside space, at its height (the 6 stays the one picked first until T126 starts games here).
+    id: "sol",
+    number: 8,
+    name: "Santuario Sol",
+    danger: "el del plasma: no hay suelo",
+    topology: "sobre la fotosfera, en vuelo",
+    desc: "El Sol: una civilización de plasma sobre la fotosfera, con sus gránulos, sus manchas y sus edificios de plasma sostenidos por el campo magnético. Sus seres son ofanim (un ojo central sin párpado y anillos de ojos que giran) y piensan por hilos; Doménica es una de ellos. En construcción: la misión al núcleo.",
+    at: { x: -2.3, y: 3.2, z: -1.1 },
+    state: "jugable",
+    reality: "ficcion",
+    source: "Codeship, D167, docs/plan-2026-12-15.md y docs/design/santuario8-sol.md",
   },
 ];

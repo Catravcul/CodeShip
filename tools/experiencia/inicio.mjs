@@ -83,14 +83,15 @@ export async function inicio(j) {
   j.check("en el inicio no hay menú árbol", !s0.menu);
   j.check("arriba el mapa 3D de los santuarios (al menos 300×150) y debajo la lista, sin pisarse, en 390×664", s0.canvas.w >= 300 && s0.canvas.h >= 150 && s0.side.top >= s0.canvas.bottom - 1 && s0.side.bottom <= 664, JSON.stringify({ canvas: s0.canvas, side: s0.side }));
   j.check("su única herramienta es el engranaje de las partidas guardadas, de 44 px (sin +, −, Cenital ni ×: se gira y amplía con los dedos, se sale eligiendo)", s0.tools.length === 1 && s0.tools[0].label === "Partidas guardadas" && s0.tools.every((t) => t.w >= 44 && t.h >= 44), JSON.stringify(s0.tools));
-  j.check("el mapa dibuja los seis santuarios", s0.nodes.length === 6, JSON.stringify(s0.nodes.map((n) => n.id)));
+  j.check("el mapa dibuja los siete santuarios (el 8, el Sol, D167)", s0.nodes.length === 7, JSON.stringify(s0.nodes.map((n) => n.id)));
   // The «depth = danger» axis: space on top, then the air, the land, the sea, the rock and the core at the bottom.
-  const order = [...s0.nodes].sort((a, b) => a.y - b.y).map((n) => n.id);
+  // The Sun (8, D167) sits beside space, off the axis.
+  const order = [...s0.nodes].filter((n) => n.id !== "sol").sort((a, b) => a.y - b.y).map((n) => n.id);
   j.check("en el eje profundidad = peligro: el espacio arriba, luego el aéreo y el terrestre; el núcleo abajo del todo", order[0] === "espacio" && order[1] === "aereo" && order[order.length - 1] === "nucleo", order.join(" > "));
   // 2. The cards: one per sanctuary, with what it is and a 44 px button; 6 and 3 start.
-  j.check("una tarjeta por santuario, cada una con su descripción y su botón de 44 px", s0.rows.length === 6 && s0.rows.every((r) => r.desc.length > 30 && r.gw >= 44 && r.gh >= 44), JSON.stringify(s0.rows.map((r) => [r.id, r.gw, r.gh])));
+  j.check("una tarjeta por santuario, cada una con su descripción y su botón de 44 px", s0.rows.length === 7 && s0.rows.every((r) => r.desc.length > 30 && r.gw >= 44 && r.gh >= 44), JSON.stringify(s0.rows.map((r) => [r.id, r.gw, r.gh])));
   const row = (s, id) => s.rows.find((r) => r.id === id);
-  j.check("se pueden jugar el 6 (Espacio), el 3 (Aéreo), el 2 (Marino: la nave de agua, D61) y el 1 (Terrestre); el 6 empieza elegido", !row(s0, "espacio")?.off && !row(s0, "aereo")?.off && !row(s0, "marino")?.off && !row(s0, "terrestre")?.off && s0.rows.filter((r) => !r.off).length === 4 && s0.picked === "espacio" && row(s0, "espacio")?.on, JSON.stringify(s0.rows.map((r) => [r.id, r.off, r.on])));
+  j.check("se pueden jugar el 6 (Espacio), el 3 (Aéreo), el 2 (Marino: la nave de agua, D61), el 1 (Terrestre) y el 8 (el Sol, D167); el 6 empieza elegido", !row(s0, "espacio")?.off && !row(s0, "aereo")?.off && !row(s0, "marino")?.off && !row(s0, "terrestre")?.off && !row(s0, "sol")?.off && s0.rows.filter((r) => !r.off).length === 5 && s0.picked === "espacio" && row(s0, "espacio")?.on, JSON.stringify(s0.rows.map((r) => [r.id, r.off, r.on])));
   // Plan 2026-12-12 (D119): el entrenamiento pasó al 2; el 3 dice lo que le falta (el dragón como protector).
   j.check("el 3 dice en su descripción lo que está «En construcción», sin candado", !row(s0, "aereo")?.lock && /En construcción: /.test(row(s0, "aereo")?.desc ?? ""), row(s0, "aereo")?.desc);
   j.check("4 y 5 dicen «Próximamente», con su candado; el 1 y el 2 se juegan", ["subterraneo", "nucleo"].every((id) => row(s0, id)?.off && /⊘\s*Próximamente/.test(row(s0, id)?.lock ?? "")), JSON.stringify(s0.rows.map((r) => [r.id, r.lock])));
@@ -146,7 +147,7 @@ export async function inicio(j) {
   await p.waitForSelector(".start-screen:not(.hidden)", { timeout: 120000 });
   await p.waitForTimeout(500);
   const s7 = await start(p);
-  j.check("con una partida guardada, el botón del 6 dice «Continuar» (el único); el 3, el 2 y el 1 siguen con «Jugar»", row(s7, "espacio")?.action === "Continuar" && s7.rows.filter((r) => r.action === "Continuar").length === 1 && row(s7, "aereo")?.action === "Jugar" && row(s7, "marino")?.action === "Jugar" && row(s7, "terrestre")?.action === "Jugar" && s7.rows.filter((r) => !r.off).length === 4, JSON.stringify(s7.rows.map((r) => [r.id, r.action, r.off])));
+  j.check("con una partida guardada, el botón del 6 dice «Continuar» (el único); el 3, el 2 y el 1 siguen con «Jugar»", row(s7, "espacio")?.action === "Continuar" && s7.rows.filter((r) => r.action === "Continuar").length === 1 && row(s7, "aereo")?.action === "Jugar" && row(s7, "marino")?.action === "Jugar" && row(s7, "terrestre")?.action === "Jugar" && s7.rows.filter((r) => !r.off).length === 5, JSON.stringify(s7.rows.map((r) => [r.id, r.action, r.off])));
   await capture(j, "continuar", "Inicio con una partida guardada");
   await j.tap('.start-screen .mw-go[data-go="espacio"]', "Continuar");
   await p.waitForFunction(() => window.codeship, null, { timeout: 120000 }).catch(() => {});

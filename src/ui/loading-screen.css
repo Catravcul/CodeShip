@@ -195,6 +195,26 @@
 .cs-loading .ld6-flame {
   animation: cs-loading-egg 0.5s ease-in-out infinite alternate;
 }
+/* Sanctuary 8 (D167): the ofan's rings turn and the plasma loops breathe. */
+.cs-loading .ld8-ring {
+  transform-origin: 252px 116px;
+  animation: cs-loading-whale 14s linear infinite;
+}
+.cs-loading .ld8-ring2 {
+  animation-duration: 19s;
+  animation-direction: reverse;
+}
+.cs-loading .ld8-ring3 {
+  animation-duration: 25s;
+}
+.cs-loading .ld8-prom {
+  animation: cs-loading-plasma 2.4s ease-in-out infinite alternate;
+}
+@keyframes cs-loading-plasma {
+  to {
+    opacity: 0.55;
+  }
+}
 /* A7 per area: the water running up the trunks, snow and marine snow falling, the rotors turning, the pendulum
    swinging, the Cherenkov light breathing, the plankton glowing, the guardians flying and swimming. */
 .cs-loading .ld-corriente {

@@ -12,8 +12,8 @@ import { withMagnate } from "./ui/settings-magnate";
 /**
  * The page's entry: the start screen first, on every load (Berón, 2026-11-18; docs/design/santuario3-iniciacion.md
  * §5), and the game only once a level is chosen: the space sanctuary (6, main.ts), the aerial one (3,
- * aerial-sanctuary.ts, docs/design/santuario3-escena.md) or the marine one (2: the same scene in the ship of water,
- * src/nivel-escena.ts). The games
+ * aerial-sanctuary.ts, docs/design/santuario3-escena.md), the marine one (2: the same scene in the ship of water,
+ * src/nivel-escena.ts) or the Sun (8, santuario-sol.ts, docs/design/santuario8-sol.md). The games
  * are saved on this device (docs/design/partidas.md): «Continuar» resumes the newest one, and the screen's gear
  * lists them (choose, delete) with «Jugar sin partida guardada».
  */
@@ -115,7 +115,7 @@ const start = new StartScreen(
     opened: () => [...new Set(book.list().slots.flatMap((s) => (s.level === AERIAL_LEVEL || s.level === MARINO_LEVEL ? aerialOpens(s.state) : s.level === TERRESTRE_LEVEL ? terrestreOpens(s.state) : [])))],
   },
   (level, choice) => {
-    if (level.id !== "espacio" && level.id !== "aereo" && level.id !== "marino" && level.id !== "terrestre") return;
+    if (level.id !== "espacio" && level.id !== "aereo" && level.id !== "marino" && level.id !== "terrestre" && level.id !== "sol") return;
     // How long the player looked at the start screen is not loading time (tools/experiencia measures from here).
     performance.mark("codeship-inicio-elegido");
     if (choice.kind === "continuar") {
@@ -128,7 +128,8 @@ const start = new StartScreen(
     showLoading(level.id, document.body, level.id === "aereo" ? zonaInicial(choice.kind === "continuar" ? choice.slot : undefined) : undefined);
     // The 2 (D61, T61) is the aerial scene too, inside the ship of water: its level is fixed before it loads.
     if (level.id === "marino") fijarNivelEscena(2);
-    void (level.id === "aereo" || level.id === "marino" ? import("./aerial-sanctuary") : level.id === "terrestre" ? import("./sanctuary-one") : import("./main"));
+    // The 8 (D167, T125): the Sun's photosphere, src/santuario-sol.ts.
+    void (level.id === "aereo" || level.id === "marino" ? import("./aerial-sanctuary") : level.id === "terrestre" ? import("./sanctuary-one") : level.id === "sol" ? import("./santuario-sol") : import("./main"));
   },
 );
 // La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).

@@ -4,8 +4,8 @@ import { levelChoices, OPENED, openedText, SOON } from "./level";
 
 describe("the six levels of the start screen", () => {
   it("are the sanctuaries 1 to 6 in order, each with a name, a description and a source", () => {
-    expect(LEVELS.map((l) => l.number)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(LEVELS.map((l) => l.id)).toEqual(["terrestre", "marino", "aereo", "subterraneo", "nucleo", "espacio"]);
+    expect(LEVELS.map((l) => l.number)).toEqual([1, 2, 3, 4, 5, 6, 8]);
+    expect(LEVELS.map((l) => l.id)).toEqual(["terrestre", "marino", "aereo", "subterraneo", "nucleo", "espacio", "sol"]);
     for (const l of LEVELS) {
       expect(l.name).toMatch(/^Santuario /);
       expect(l.desc.length).toBeGreaterThan(30);
@@ -22,12 +22,15 @@ describe("the six levels of the start screen", () => {
     expect(y("terrestre")).toBe(0);
     expect(y("aereo")).toBeGreaterThan(y("terrestre"));
     expect(y("espacio")).toBeGreaterThan(y("aereo"));
+    // D167: the Sun beside space, at its height (not above: the 6 is still the one picked first).
+    expect(y("sol")).toBe(y("espacio"));
   });
 
-  it("1, 2 (the ship of water, D61), 3 and 6 can be played; 1 and 3 say what is still being built; the rest come later", () => {
+  it("1, 2 (the ship of water, D61), 3, 6 and 8 (the Sun, D167) can be played; 1, 3 and 8 say what is still being built; the rest come later", () => {
     const c = levelChoices(LEVELS);
-    expect(c.filter((x) => x.selectable).map((x) => x.number)).toEqual([1, 2, 3, 6]);
-    expect(c.filter((x) => !x.locked).map((x) => x.number)).toEqual([1, 2, 3, 6]);
+    expect(c.filter((x) => x.selectable).map((x) => x.number)).toEqual([1, 2, 3, 6, 8]);
+    expect(c.filter((x) => !x.locked).map((x) => x.number)).toEqual([1, 2, 3, 6, 8]);
+    expect(LEVELS.find((l) => l.number === 8)!.desc).toMatch(/En construcción/);
     expect(LEVELS.find((l) => l.number === 3)!.desc).toMatch(/En construcción/);
     expect(LEVELS.find((l) => l.number === 1)!.desc).toMatch(/En construcción/);
     for (const n of [4, 5]) expect(c.find((x) => x.number === n)!.locked).toBe(SOON);

@@ -36,6 +36,8 @@ export const CENSOS: Readonly<Record<LevelId, (() => readonly Personaje[]) | nul
   subterraneo: null,
   nucleo: null,
   espacio: null,
+  // The 8 (the Sun, T125) has no protector yet (pendientes I7): its census goes here with the first one.
+  sol: null,
 };
 
 /** Every protector of every sanctuary's «Personajes». */

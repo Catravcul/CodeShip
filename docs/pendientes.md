@@ -14,12 +14,19 @@
 - [x] **I2** · T124 · Guardia de todos los protectores: registro común y prueba que obliga a cada protector (los futuros
   también) a tener su ronda (moverse, cubrir lo que guarda, no atravesar nada). Hecho: `fauna/domain/guardia.ts`,
   `fauna/application/guardias.ts` (`GUARDIAS`, `CENSOS` por `LevelId`) y `guardias.test.ts` con los cinco protectores.
-- [ ] **I3** · T125 · Santuario 8, el Sol: nivel 8, escena de plasma, ofanim (ojo central sin párpado, anillos de ojos que
+- [x] **I3** · T125 · Santuario 8, el Sol: nivel 8, escena de plasma, ofanim (ojo central sin párpado, anillos de ojos que
   miran por los dos lados, ojos de capas como agujeros negros), mente por hilos y charla multidireccional, edificios de
-  plasma; Doménica como ofanim.
+  plasma; Doménica como ofanim. Hecho: `src/modules/sol/` (capas del Sol con fuente, ofan, motor, hilos y charla,
+  edificios con β < 1, vuelo), `adapters/three/ofanim.ts` y `sol-plasma.ts`, `src/santuario-sol.ts` con el mando, el Mapa y
+  Personajes; [santuario8-sol.md](design/santuario8-sol.md).
 - [ ] **I4** · T126 · Primera misión de Codeship: del 8 al núcleo del Sol, el pozo que parece el universo, llegada a la
   Tierra como humana; la partida nueva empieza en el 8.
 - [ ] **I5** · (Berón) Las misiones para llegar al santuario 1 y el lugar de inicio en la Tierra.
+- [ ] **I7** · (Berón) Lo que falta definir del 8 (T125): su **protector** y su **emblema** (la portada no lleva guardián; al tenerlo, su censo entra en `CENSOS.sol` de `fauna/application/guardias.ts` y la prueba de guardias le exige ronda
+  todavía) y sus dos partes (B); si las reglas de todo santuario (reglas.md §6: cadena alimenticia, animales por persona,
+  ×2) valen para una civilización de plasma sin fauna; guardar la partida del 8 (hoy no guarda); los hechizos de los
+  ofanim (quarks, energía nuclear) en el grimorio; y si los ofanim tienen nombre y oficio como los propuestos
+  (`sol/data/escena.ts`, ficción nuestra).
 - [x] **I6** · Docs de Cold Sanctuary en `docs/cold-sanctuary/` (D131) y [hechiceros-avanzados.md](design/hechiceros-avanzados.md).
 
 ## H. Ronda de Berón 2026-12-15 06:48 (de más fácil a más difícil)

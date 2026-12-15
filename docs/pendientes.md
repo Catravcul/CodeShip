@@ -13,8 +13,12 @@
   humana se mantiene); prueba común que lo exige a todos; el cangrejo de la nave nace y ronda con el kraken.
 - [ ] **J4** · T134 · La fauna de base al doble de su tamaño real en todas las áreas, con prueba común; la fauna de la isla
   visible.
-- [ ] **J6** · T135 · Los catálogos de cada santuario (especies, objetos, sitios, personajes, con fuente y enlace), al día
-  con la escena y vigilados por una prueba común (D176).
+- [x] **J6** · T135 · Los catálogos de cada santuario (especies, objetos, sitios, personajes, con fuente y enlace), al día
+  con la escena y vigilados por una prueba común (D176). Hecho: módulo `catalogos/` con los catálogos de siete áreas (1; 2 nave
+  y fondo; 3 reino e isla; 6; 8: 348 entradas), lo que registra cada escena desde sus datos (`en-escena.ts`) y la prueba común
+  `catalogos.test.ts` (falta, sobra, sin fuente, sin enlace o sin etiqueta); la fuente y el enlace de cada especie salen de sus
+  datos (`fichas.ts`). Genera [design/catalogos.md](design/catalogos.md); regla §1.9. Queda: los objetos del 1 (`MODELS`, 517
+  de 560 sin enlace) y los del reino del 3.
 - [ ] **J5** · (Berón) La evolución de los emblemas en el juego (de aprendices a…).
 
 ## I. Ronda de Berón 2026-12-15 08:24 ([plan-2026-12-15.md](plan-2026-12-15.md), D164–D169)

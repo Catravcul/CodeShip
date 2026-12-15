@@ -594,6 +594,11 @@ function nodosTundra(): AreaMap["nodes"] {
   }));
 }
 const TUNDRA_PREFIJO = "tundra:";
+/** K5: the tundra open now, whether it is loading, and the place of it she chose last (declared early: goTo reads them). */
+let tundra: TundraEscena | undefined;
+let yendoTundra = false;
+/** The tundra's place she chose last (while it loads, the newest). */
+let destinoTundra: string | undefined;
 /** Where the tundra's places are boxed on the ice's map (by the land island). */
 const PASO_TUNDRA_EN = (() => {
   const c = nodosTundra()[0]!.centre;
@@ -856,6 +861,8 @@ const hourText = (h: number) => `${Math.floor(h)}:${String(Math.floor((h % 1) * 
 /** The mission she is walking to: its challenge opens when she arrives. */
 let missionGoing: Mission | undefined;
 function doMission(ms: Mission): void {
+  // K5: while the tundra loads (its cover is up) nothing of the ice starts.
+  if (yendoTundra) return say("Cargando la tundra…", 2);
   const at = missionAt.get(ms.id)!;
   const r = REWARD_OF(ms);
   if (body.area === at.area.id) {
@@ -2034,10 +2041,6 @@ function cineCerdo(): void {
 // --- K5 (B6, D163): the 1's second part, the tundra of Wrangel Island (src/s1-tundra.ts, data/tundra-wrangel.ts): a
 // chunk of its own, loaded when she goes there from the Mapa (its cover, with the mammoth, while it loads) and let go
 // when she comes back. While she is there the ice waits as it was; the pad keeps the Mapa, the settings and the zoom.
-let tundra: TundraEscena | undefined;
-let yendoTundra = false;
-/** The tundra's place she chose last (while it loads, the newest). */
-let destinoTundra: string | undefined;
 /** A7: each cover stays up at least this long (as the 2's gates, ours). */
 const PORTADA_MIN_MS = 1200;
 async function enterTundra(destino?: string): Promise<void> {
@@ -2056,7 +2059,8 @@ async function enterTundra(destino?: string): Promise<void> {
   try {
     const m = await import("./s1-tundra");
     // Not if she went into a microcosm, the machine or a challenge meanwhile.
-    if (micro || simTanks.active || challenge) return say("La tundra espera: termina lo que estás haciendo y vuelve a elegirla en el Mapa", 4);
+    // (Silent inside a microcosm: its HUD is hidden and the notice would come out late, on the way back.)
+    if (micro || simTanks.active || challenge) return micro ? undefined : say("La tundra espera: termina lo que estás haciendo y vuelve a elegirla en el Mapa", 4);
     camera.up.set(0, 1, 0);
     const d = destinoTundra;
     tundra = m.crearTundra({ renderer, camera, walker, say, ...(d ? { destino: d } : {}) });

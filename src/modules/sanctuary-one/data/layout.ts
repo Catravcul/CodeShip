@@ -3,7 +3,7 @@ import { carpetStations, STATION_PAD, type CarpetStation } from "./alfombras";
 import { ORCHARD_BRANCH, trunkHalfOf } from "./paso";
 import type { Floor, Rect, Solid, Water, WalkWorld } from "@modules/aerial-sanctuary/domain/walk";
 import { wallWithGaps } from "@modules/aerial-sanctuary/domain/walk";
-import { BASE, CAP_NAME, DELFINES, LOBES, MAP_HALF, NESTS, SEA, junto, onMovedCap, SPECIES_MODEL, STAFF, TOWERS, WATER_Y, capOf, isLand, lobeRadius, type TowerSpec } from "./site";
+import { BASE, CAP_DESC, CAP_NAME, DELFINES, LOBES, MAP_HALF, NESTS, SEA, junto, onMovedCap, SPECIES_MODEL, STAFF, TOWERS, WATER_Y, capOf, lobeRadius, type TowerSpec } from "./site";
 import { FLOOR_PLANS, type FloorPlan } from "./floors";
 import { FLOOR_SIZE } from "./floors/kit";
 import { GLOBE, layerBoxes } from "./globo";
@@ -23,7 +23,7 @@ import { ARENA_Y, arenaRects, CASTILLOS, CROWN, type P3, type TeamId } from "./c
 import { CIMA_RESIDENCIA } from "./floors/residencia-cima";
 
 /**
- * Sanctuary 1 as the scene and the walk see it (docs/design/santuario1.md): the caps of ice and the land island as
+ * Sanctuary 1 as the scene and the walk see it (docs/design/santuario1.md): the caps of ice and the glacier tongue as
  * floors, the sea and the trunks of the tree-buildings as water (she swims up a trunk from floor to floor, Cold
  * Sanctuary's magic), the trunks' acrylic walls with their doors as solids, and every placed model as an instance of
  * the catalogue. Plan x, z in metres (Cold Sanctuary's coordinates); y up from the ice.
@@ -185,7 +185,7 @@ function groundFloors(): Floor[] {
       let area: string | undefined;
       LOBES.forEach((l, i) => {
         if (area || l.r <= 0) return;
-        if (Math.hypot(cx - l.x, cz - l.z) <= lobeRadius(l, i, cx, cz)) area = `${isLand(l) ? "tierra" : "hielo"}:${capOf(l)}`;
+        if (Math.hypot(cx - l.x, cz - l.z) <= lobeRadius(l, i, cx, cz)) area = `hielo:${capOf(l)}`;
       });
       if (area !== run?.area) {
         flush(x);
@@ -845,7 +845,7 @@ function cutTrunkHoles(b: Built): void {
     const h = { x0: t.x - t.trunkHalf, x1: t.x + t.trunkHalf, z0: t.z - t.trunkHalf, z1: t.z + t.trunkHalf };
     for (let i = b.floors.length - 1; i >= 0; i--) {
       const f = b.floors[i]!;
-      if (f.y !== 0 || !/^(hielo|tierra):/.test(f.area) || f.x0 >= h.x1 || f.x1 <= h.x0 || f.z0 >= h.z1 || f.z1 <= h.z0) continue;
+      if (f.y !== 0 || !f.area.startsWith("hielo:") || f.x0 >= h.x1 || f.x1 <= h.x0 || f.z0 >= h.z1 || f.z1 <= h.z0) continue;
       const mx0 = Math.max(f.x0, h.x0);
       const mx1 = Math.min(f.x1, h.x1);
       const pieces = [
@@ -951,9 +951,9 @@ export function buildS1Layout(k = 1, o: Overrides = OVERRIDES, towers: readonly 
   for (const cap of new Set(LOBES.filter((l) => l.r > 0).map(capOf))) {
     const ls = LOBES.filter((l) => l.r > 0 && capOf(l) === cap);
     const big = ls.reduce((a, l) => (l.r > a.r ? l : a));
-    b.areas.push({ id: `${ls.some(isLand) ? "tierra" : "hielo"}:${cap}`, label: CAP_NAME[cap] ?? cap, desc: ls.map((l) => l.name.split(":")[1]!.replace(/_/g, " ")).join(", "), x: big.x, y: 0, z: big.z, detail: "vacio" });
+    b.areas.push({ id: `hielo:${cap}`, label: CAP_NAME[cap] ?? cap, desc: CAP_DESC[cap] ?? ls.map((l) => l.name.split(":")[1]!.replace(/_/g, " ")).join(", "), x: big.x, y: 0, z: big.z, detail: "vacio" });
   }
-  b.areas.push({ id: "mar", label: "El mar de las ballenas", desc: "El mar abierto: bajo el globo en el centro y, junto a las orillas de los casquetes y la isla, ballenas, orcas, delfines, focas y morsas", x: SEA.x, y: WATER_Y, z: SEA.z, detail: "completo" });
+  b.areas.push({ id: "mar", label: "El mar de las ballenas", desc: "El mar abierto: bajo el globo en el centro y, junto a las orillas de los casquetes y del glaciar, ballenas, orcas, delfines, focas y morsas", x: SEA.x, y: WATER_Y, z: SEA.z, detail: "completo" });
   aquarium(b);
   dolphins(b);
   for (const t of towers) buildTower(b, t, k);

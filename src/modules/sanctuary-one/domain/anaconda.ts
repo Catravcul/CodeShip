@@ -117,10 +117,10 @@ export interface TramoAnaconda {
   readonly label: string;
 }
 export const JORNADA_ANACONDA: readonly TramoAnaconda[] = [
-  { desde: 0, que: "dormir", label: "Duerme con la cabeza apoyada en la orilla de la isla y el cuerpo en el agua" },
+  { desde: 0, que: "dormir", label: "Duerme con la cabeza apoyada en la orilla del glaciar y el cuerpo en el agua" },
   { desde: 6, que: "nadar", label: "Hace su guardia: nada alrededor de los casquetes y los edificios-árbol, con los cerdos que van con ella en su estela" },
-  { desde: 18, que: "nadar", label: "Hace su guardia alrededor de la isla y los casquetes al atardecer, cuando más activa está" },
-  { desde: 21, que: "dormir", label: "Duerme con la cabeza apoyada en la orilla de la isla y el cuerpo en el agua" },
+  { desde: 18, que: "nadar", label: "Hace su guardia alrededor del glaciar y los casquetes al atardecer, cuando más activa está" },
+  { desde: 21, que: "dormir", label: "Duerme con la cabeza apoyada en la orilla del glaciar y el cuerpo en el agua" },
 ];
 /** When the octopus takes the globe she swims round instead. */
 export const NADA_POR_EL_PULPO: TramoAnaconda = { desde: 0, que: "nadar", label: "Ha dejado el globo al pulpo, que duerme en él: nada alrededor de los casquetes" };

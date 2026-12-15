@@ -1,5 +1,11 @@
 # El cerdo gigante (santuario 1)
 
+> **K6 (2026-12-15 22:47): ya no hay isla de tierra.** Berón: «de sanctuary1 se retiraría la isla y en su lugar lo ideal
+> sería recrear glaciares». Donde estaba, la lengua de un glaciar del mar de Ross ([santuario1.md](santuario1.md#el-área-polar-k6)).
+> Al cerdo no le cambia nada: desde D85/D93 nace en el globo, nada en el mar y no tenía nido ni robledal en la isla. Un
+> robledal no es polar: si Berón quiere recuperarlo, su sitio sería la segunda área, la de tierra (propuesta nuestra).
+> Lo que abajo diga de la isla de tierra, su tundra o sus robles ya no vale.
+
 > **K2 (2026-12-15 16:55): la anaconda lo recibe al nacer y lo lleva en su guardia.** Berón: «los protectores les hagan
 > de madre apenas nacen, les reciban y sean su primer contacto … la anaconda ya no metería la cabeza en el globo de
 > agua». A 7 min del parto (`RECIBE_ANTES_S`, `vaARecibir`, `domain/anaconda.ts`) deja su jornada (`RECIBE_LECHON`),

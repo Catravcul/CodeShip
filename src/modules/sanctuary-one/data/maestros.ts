@@ -15,7 +15,7 @@ import type { Reality } from "@core/reality";
  * por el hechizo de **Cambio de forma** (como los insectos del 3 y las criaturas del 2): de día, en forma humana y a
  * talla humana, hacen la jornada del santuario 1 como los demás integrantes (desayuno, entrenamiento, tareas en su piso,
  * comida, tiempo libre y sueño: domain/motion.ts WORKDAY); duermen en su cama de la Residencia en forma humana (T77,
- * D98); su tiempo libre, en su forma de animal y gigantes, en la isla de tierra (la del cerdo: «la isla de los maestros»). Cada uno enseña su hechizo (una opción de Rastrear,
+ * D98); su tiempo libre, en su forma de animal y gigantes, en la lengua del glaciar (K6; hasta entonces, la isla de tierra: «la isla de los maestros»). Cada uno enseña su hechizo (una opción de Rastrear,
  * Impulso o Cuidar: magia/data/hechizos.ts, D53 el mínimo de hechizos).
  *
  * El cerdo es la criatura emblema (nace en el globo, D80: domain/cerdo.ts) y no está aquí; la gallina sí (D81: «en el 1
@@ -182,7 +182,7 @@ export const MAESTROS_S1: readonly MaestroS1[] = [
 
 /**
  * Su tamaño gigante, en su forma de animal (ficción, como el cerdo: domain/cerdo.ts `ESCALA`): ×40
- * su largo real, sin pasar de 24 m (la isla es pequeña) ni bajar de 4 m.
+ * su largo real, sin pasar de 24 m (sus lóbulos son pequeños) ni bajar de 4 m.
  */
 export const ESCALA_MAESTRO = 40;
 export const GIGANTE_MAX_M = 24;
@@ -193,10 +193,11 @@ export function giganteM(id: string): number {
 }
 
 /**
- * Dónde pasa su tiempo libre, en su forma de animal: la isla de tierra (sus lóbulos, menos la tundra), dos por lóbulo,
- * a un lado y otro de su centro (nuestro). T77 (D98): duerme en su cama de la Residencia (data/jornada.ts `camaLibre`).
+ * Dónde pasa su tiempo libre, en su forma de animal: la lengua del glaciar (K6: donde estaba la isla de tierra; sus
+ * lóbulos, menos la Lengua), dos por lóbulo, a un lado y otro de su centro (nuestro). Que un animal de granja pase el día
+ * en un glaciar no es real: pendiente de Berón (¿su tiempo libre en la segunda área, la de tierra?). T77 (D98): duerme en su cama de la Residencia (data/jornada.ts `camaLibre`).
  */
-const PRADOS = ["Isla:Valle", "Isla:Bahia", "Isla:Istmo", "Isla:Cabo", "Isla:Poniente", "Isla:Meseta", "Isla:Lomas"];
+const PRADOS = ["Glaciar:Cabecera", "Glaciar:Frente", "Glaciar:Grietas", "Glaciar:Morrena", "Glaciar:Nunatak", "Glaciar:Hielo_azul", "Glaciar:Afluente"];
 export function pradoDe(i: number): { x: number; z: number; yaw: number } {
   const l = LOBES.find((q) => q.name === PRADOS[Math.floor(i / 2) % PRADOS.length])!;
   const s = i % 2 ? 1 : -1;

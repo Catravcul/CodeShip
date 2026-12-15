@@ -75,13 +75,13 @@ describe("la anaconda en la escena (T40)", () => {
     }
   });
 
-  it("de noche duerme con la cabeza apoyada en la orilla de la isla", { timeout: 120000 }, () => {
+  it("de noche duerme con la cabeza apoyada en la orilla del glaciar (K6: donde estaba la isla)", { timeout: 120000 }, () => {
     const a = new AnacondaVista(new THREE.Group());
     corre(a, 23, 400, false, (q) => q.estado === "dormida");
     expect(a.estado).toBe("dormida");
     const c = a.cabeza;
-    expect(LOBES.some((l, i) => l.r > 0 && l.name.startsWith("Isla:") && Math.hypot(c.x - l.x, c.z - l.z) < lobeRadius(l, i, c.x, c.z))).toBe(true);
-    // Her chin on the ground (the land's top, 0 m).
+    expect(LOBES.some((l, i) => l.r > 0 && l.name.startsWith("Glaciar:") && Math.hypot(c.x - l.x, c.z - l.z) < lobeRadius(l, i, c.x, c.z))).toBe(true);
+    // Her chin on the ground (the ice's top, 0 m).
     a.figura.root.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(a.figura.root.getObjectByName("craneo")!.children[0]!);
     expect(box.min.y).toBeGreaterThan(-3);

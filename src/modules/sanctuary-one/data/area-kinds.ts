@@ -22,13 +22,13 @@ const BY_FURNISH: readonly (readonly [RegExp, string])[] = [
 export function areaCategory(a: { readonly id: string; readonly furnish?: string }): string {
   if (a.id.endsWith(":anillo")) return "Anillos";
   if (a.id.includes(":punta-")) return "Puntas";
-  if (a.id.startsWith("hielo:") || a.id.startsWith("tierra:")) return "Casquetes";
+  if (a.id.startsWith("hielo:")) return "Casquetes";
   if (a.furnish) for (const [re, c] of BY_FURNISH) if (re.test(a.furnish)) return c;
   if (a.id.includes(":piso-")) return "Pisos libres";
   return "Mar y laguna";
 }
 
-/** The cap (Norte, Centro, Isla…) whose lobe is nearest a point on the ice. */
+/** The cap (Norte, Centro, Glaciar…) whose lobe is nearest a point on the ice. */
 export function capAt(x: number, z: number): string {
   let best = LOBES[0]!;
   let d = Infinity;

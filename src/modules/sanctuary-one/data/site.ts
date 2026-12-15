@@ -592,12 +592,12 @@ export const DELFINES: readonly { readonly deg: number; readonly off: number; re
 export const NESTS: readonly Nest[] = [
   land("Bear", -180 + 19, -140, 12),
   // Whales: two families, by the shores of Norte and the island (D82: out of reach of the globe's wider foot) (T41: none lives in
-  // the globe any more).
-  shore("Whale", 95, 20, 4),
+  // the globe any more). D175: at ×2 with no cap (30 m) they live a little farther off the ice (26 and 46 m; were 20 and 40).
+  shore("Whale", 95, 26, 4),
   shore("Seal", 35, 12, 6),
   shore("Seal", 180, 12, 6),
   shore("Seal", 300, 12, 6),
-  shore("Whale", 240, 40, 6),
+  shore("Whale", 240, 46, 6),
   land("Penguin", 60, -22, 6),
   land("Penguin", 66, -19, 6),
   shore("Orca", 285, 30, 12),

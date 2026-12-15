@@ -129,13 +129,10 @@ export function faunaS2Plan(k = ABISALES_POR_PERSONA.value, personas = personasS
   return allocate(Math.max(0, Math.round(k * personas)), ESPECIES_S2.map((e) => e.id), S2_POPULATION).counts;
 }
 
-/** D87 (reglas.md §6.3; T75): la flora y la fauna del 2, al doble de su tamaño real; ningún animal dibujado pasa de 20 m. */
-export const FUERA_S2 = { flora: 2, animales: 2, animalMaxM: 20 } as const;
-export const DOBLE_FAUNA_S2 = fact(FUERA_S2.animales, "licencia", "Berón 2026-12-11 (D87): «el duplicado de tamaño en la flora y fauna también es una regla que se aplica a todos los sanctuarys»; el tope de 20 m, el de reglas.md §6.3");
-export const escalaS2 = (id: string): number => {
-  const e = especieS2(id);
-  return e ? Math.min(FUERA_S2.animales, FUERA_S2.animalMaxM / e.largo.value) : 1;
-};
+/** D87 (reglas.md §6.3; T75): la flora y la fauna del 2, al doble de su tamaño real; sin tope desde D175 (antes, 20 m). */
+export const FUERA_S2 = { flora: 2, animales: 2 } as const;
+export const DOBLE_FAUNA_S2 = fact(FUERA_S2.animales, "licencia", "Berón 2026-12-11 (D87): «el duplicado de tamaño en la flora y fauna también es una regla que se aplica a todos los sanctuarys»; 2026-12-15 (D175): sin tope de 20 m");
+export const escalaS2 = (id: string): number => (especieS2(id) ? FUERA_S2.animales : 1);
 /** Su largo dibujado (m): el real, al doble. */
 export const largoDibujoS2 = (id: string): number => (especieS2(id)?.largo.value ?? 0) * escalaS2(id);
 

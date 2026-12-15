@@ -4,7 +4,7 @@ import { model } from "./catalog";
 import { GLOBE, globeCell } from "./globo";
 import { TRUNK_HALF } from "./paso";
 import { BASE, WATER_Y, onLand, orillas } from "./site";
-import { BUCEO, CANALES, CIMA_AGUA, COMIDA_FAVORITA, COMIDA_MARINA, DEFENSAS_FUENTES, DEFENSAS_S1, SIN_DEFENSA, VELOCIDADES, planViajes } from "./viajes";
+import { BUCEO, CANALES, cabeEnTronco, CIMA_AGUA, COMIDA_FAVORITA, COMIDA_MARINA, DEFENSAS_FUENTES, DEFENSAS_S1, SIN_DEFENSA, VELOCIDADES, planViajes } from "./viajes";
 import { conductaDe } from "@modules/fauna/data/morfologia/conductas-catalogo";
 import { TRAITS } from "./rasgos";
 
@@ -85,7 +85,11 @@ describe("los marinos se pasean por las orillas y suben a la cima bajo el agua (
   });
 
   it("sube por el agua del tronco hasta la cima bajo el agua: pasa bajo el casco de la base, su cuerpo cabe en el tronco y allí le espera su mejor comida", () => {
-    for (const [it, p] of familias()) {
+    // D175: the whale at ×2 (30 m) does not fit the trunk (30 m): it waits by the base, in the sea; the rest go up.
+    expect(cabeEnTronco("ballena", L.instances)).toBe(false);
+    for (const m of MARINOS.filter((x) => x !== "ballena")) expect(cabeEnTronco(m, L.instances), m).toBe(true);
+    for (const [it, p] of familias().filter(([x]) => x.model === "ballena")) for (const r of p.rutas) expect(r.puntos.every((q) => q.modo !== "subir"), it.name).toBe(true);
+    for (const [it, p] of familias().filter(([x]) => cabeEnTronco(x.model, L.instances))) {
       const d = model(it.model).size;
       const L2 = (d.z * (it.scale ?? 1)) / 2;
       p.rutas.forEach((r, k) => {

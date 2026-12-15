@@ -65,7 +65,10 @@ tiene su prueba `reglas-santuario` que las comprueba sobre sus datos.
    ajuste propio, «Insectos gigantes por persona» (1 por defecto: uno de cada especie).
 3. **La flora y la fauna de fuera, al doble de su tamaño real** (D82 en el 1, D87 en todos): fuera de los edificios y
    los pisos (en el 1, el mar, los casquetes, la tierra y los icebergs; en el 3, la Isla de las alturas), cada animal y
-   cada planta viva se dibuja ×2, con un **tope de 20 m** para los animales (el más grande crece hasta donde cabe). La
+   cada planta viva se dibuja **al menos ×2, sin tope** (D175, Berón 2026-12-15; hasta entonces, 20 m: la ballena del 1
+   mide ahora 30 m y por eso ya no sube por el agua de los troncos, espera junto a su base). Lo vigila **una prueba común
+   para todas las áreas** (D173, T134: `fauna/application/tallas-base.ts` + `.test.ts`, un registro por `LevelId` con cada
+   área de fauna de base; las especies salen de las listas de su escena, así que las futuras entran solas). La
    biología sigue real (masas, raciones, días): solo crecen el dibujo y las distancias que trae, y quién caza a quién no
    cambia. Los maestros no son fauna (los insectos del 3 ya son ×400 y se quedan así; los del 2, gigantes de 2 a 60 m),
    ni lo que hay en los pisos.

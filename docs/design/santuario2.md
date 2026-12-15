@@ -384,7 +384,7 @@ residentes (`RESIDENTES_S2`) × K, la K del ajuste **«Animales por persona»** 
 defecto; T75: antes, 3 fija) = **60 animales** por defecto, 70 / 22 / 8 % por nivel y por el peso de cada especie, dos de
 cada una al menos.
 
-**Al doble (D87, T75; [reglas.md](reglas.md) §6.3)**: la fauna, **×2 sobre su tamaño real con el tope de 20 m**, como el 1
+**Al doble (D87, T75; [reglas.md](reglas.md) §6.3)**: la fauna, **×2 sobre su tamaño real, sin tope desde D175** (antes, 20 m), como el 1
 y el 3 (`FUERA_S2`, `escalaS2`, `largoDibujoS2`). T72 la ponía ×200 con un tope de 60 m: chocaba con la regla (los
 gigantes del 2 son sus maestros, no su fauna). Ahora: la gamba 10 cm, el pez linterna 20 cm, la Atolla 34 cm, el
 cerdito 30 cm, el rape 36 cm, el calamar vampiro y el pulpo dumbo 60 cm, el pez víbora 70 cm, el isópodo 72 cm y el
@@ -421,7 +421,7 @@ del oasis; la estrella de mar maestra (gigante) en su tiempo libre, en el agua s
   con la puesta bajo el abdomen, en el enjambre); las demás no cuidan a sus crías, con su motivo (`SIN_DEFENSA_S2`).
 - **Menos miedo**: los sentidos a oscuras alcanzan 6 m + 4 cuerpos (antes 60 m + 8: en un oasis de 50 m todos veían a
   todos y el 62 % del tiempo huían); ahora huye ~2 % del tiempo y siguen las cazas (`fauna-abisal.test.ts`).
-- **Tallas**: ninguna especie llega al tope de 20 m: cada una al doble de su largo real (el tiburón duende, 70 veces la
+- **Tallas**: sin tope (D175; la prueba común `fauna/application/tallas-base.test.ts`): cada una al doble de su largo real (el tiburón duende, 70 veces la
   gamba), probado.
 
 ![El censo del santuario 2 con la fauna abisal](../screenshots/t80-s2-censo-abisal.jpg)

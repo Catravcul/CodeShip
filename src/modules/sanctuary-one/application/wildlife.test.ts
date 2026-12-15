@@ -151,7 +151,8 @@ describe("T28: los viajes y las madres que defienden (D6, D10)", () => {
       expect(w.get(whale)!.label).toMatch(/se pasea por las orillas de los casquetes y la isla|sale a respirar|salta/);
       fases.add(w.get(whale)!.respira!);
     }
-    expect(fases).toEqual(new Set(["buceo", "respira"]));
+    // D175: its home moved off the ice (×2, 30 m), so its breathing's phase too: it may already jump in this stretch.
+    for (const f of ["buceo", "respira"]) expect(fases.has(f), f).toBe(true);
     // A moment of a jump (its breathing is a pure function of time): its middle well over the water.
     const id = L.instances.indexOf(whale);
     let tj = t0 + 100;

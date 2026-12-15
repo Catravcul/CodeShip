@@ -2,7 +2,7 @@
 
 > **2026-12-11 (D87, T73; Berón: «el duplicado de tamaño en la flora y fauna también es una regla que se aplica a todos
 > los sanctuarys»)**: fuera, en la Isla de las alturas, la **fauna real y la flora dibujada van al doble** de su tamaño
-> real, como el 1 (T70): `FUERA_S3` (`data/bioma-real.ts`: animales ×2 con tope de 20 m, flora ×2) y `REAL_DRAW_SCALE`
+> real, como el 1 (T70): `FUERA_S3` (`data/bioma-real.ts`: animales ×2, sin tope desde D175, flora ×2) y `REAL_DRAW_SCALE`
 > (el `drawScale` del bioma real: el buitre de 2,9 m de envergadura vuela con 5,8 m; el pino azul, de ~14 a ~28 m, y por
 > eso se aparta el doble de los senderos). Las crías se dibujan a la escala de sus padres. La biología sigue real; quién
 > caza a quién no cambia (lo prueba `reglas-santuario.test.ts`). Las rocas, las piedras y los huesos no son flora. **Los

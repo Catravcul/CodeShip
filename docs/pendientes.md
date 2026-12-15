@@ -11,8 +11,10 @@
 - [ ] **J2** · T133 · El kraken mira hacia donde nada y va más rápido.
 - [ ] **J3** · T133 · Los emblemas adultos, aprendices de los protectores: en su tiempo libre rondan con ellos (la jornada
   humana se mantiene); prueba común que lo exige a todos; el cangrejo de la nave nace y ronda con el kraken.
-- [ ] **J4** · T134 · La fauna de base al doble de su tamaño real en todas las áreas, con prueba común; la fauna de la isla
-  visible.
+- [x] **J4** · T134 · La fauna de base al doble de su tamaño real en todas las áreas, con prueba común; la fauna de la isla
+  visible. Hecho: sin tope de 20 m (el 1, el 2 abisal, el fondo de la fosa, la isla del 3) y la prueba común
+  `fauna/application/tallas-base.test.ts` (registro por `LevelId`); la ballena del 1 (30 m) ya no cabe por el tronco: espera
+  junto a su base. La fauna de la isla se dibuja y se ve de cerca, pero es escasa y oscura: H58, para Berón.
 - [ ] **J6** · T135 · Los catálogos de cada santuario (especies, objetos, sitios, personajes, con fuente y enlace), al día
   con la escena y vigilados por una prueba común (D176).
 - [ ] **J5** · (Berón) La evolución de los emblemas en el juego (de aprendices a…).

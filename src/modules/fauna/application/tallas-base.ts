@@ -1,0 +1,87 @@
+import type { LevelId } from "@modules/levels/data/levels";
+import { MODELS } from "@modules/sanctuary-one/data/catalog";
+import { OVERRIDES, escalaFuera, resolve } from "@modules/sanctuary-one/data/overrides";
+import { ESPECIES_S2, FUERA_S2, escalaS2 } from "@modules/aerial-sanctuary/data/fauna-s2";
+import { ESPECIES_HADAL, escalaHadal } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { FUERA_S3, REAL_BIOME } from "@modules/aerial-sanctuary/data/bioma-real";
+import type { AnimalSpec } from "@modules/aerial-sanctuary/data/bioma";
+
+/** D173 (reglas.md §6.3, D87): la fauna y la flora de base, al menos el doble de su tamaño real. */
+export const DOBLE_MINIMO = 2;
+
+/** Una especie de base de un área: cuántas veces su tamaño real se dibuja (y su largo real, si lo hay). */
+export interface TallaBase {
+  readonly id: string;
+  readonly reino: "animal" | "planta";
+  /** Su largo real (m: el mayor de sus lados); las plantas dibujadas a mano del 3 no lo tienen. */
+  readonly realM?: number;
+  /** Dibujo ÷ real. */
+  readonly factor: number;
+}
+
+/** Un área con fauna de base: sus especies, sacadas de las listas que usa su escena (una especie nueva entra sola). */
+export interface AreaFauna {
+  readonly id: string;
+  readonly nombre: string;
+  readonly especies: () => readonly TallaBase[];
+}
+
+/**
+ * EL REGISTRO DE LAS TALLAS DE BASE (D173, D175; T134): cada área de cada santuario con fauna de base (no los
+ * protectores, los emblemas ni los maestros, que tienen sus tallas propias), por `LevelId` (un santuario nuevo no
+ * compila sin su entrada; `null` mientras no tenga fauna de base). Cada factor sale de la misma función o constante con
+ * la que su escena dibuja: si alguien la cambia, o vuelve a poner un tope, la prueba común (tallas-base.test.ts) falla.
+ */
+export const AREAS_FAUNA: Readonly<Record<LevelId, readonly AreaFauna[] | null>> = {
+  terrestre: [
+    {
+      id: "s1:fuera",
+      nombre: "el 1, fuera (el mar, los casquetes, la isla de tierra y los icebergs)",
+      // layout.ts `place`: fuera, la escala del modelo por `escalaFuera`; cualquier animal del catálogo que salga fuera.
+      especies: () =>
+        MODELS.filter((d) => d.category === "animal" || OVERRIDES.fuera?.floraModelos?.includes(d.id)).map((d) => ({
+          id: d.id,
+          reino: d.category === "animal" ? "animal" : "planta",
+          realM: Math.max(d.size.x, d.size.y, d.size.z),
+          factor: (resolve(d).escala ?? 1) * escalaFuera(d),
+        })),
+    },
+  ],
+  marino: [
+    {
+      id: "s2:abisal",
+      nombre: "el 2, la fauna abisal de la nave (s2-fauna-abisal.ts)",
+      especies: () => [
+        ...ESPECIES_S2.map((e): TallaBase => ({ id: e.id, reino: "animal", realM: e.largo.value, factor: escalaS2(e.id) })),
+        { id: "flora", reino: "planta", factor: FUERA_S2.flora },
+      ],
+    },
+    {
+      id: "s2:fondo-fosa",
+      nombre: "el 2, el fondo de la fosa (fondo-hadal.ts)",
+      especies: () => ESPECIES_HADAL.map((e): TallaBase => ({ id: e.id, reino: "animal", realM: e.largo.value, factor: escalaHadal(e.id) })),
+    },
+  ],
+  aereo: [
+    {
+      id: "s3:isla",
+      nombre: "el 3, la Isla de las alturas (Galápagos: s3-biome-models.ts)",
+      especies: () =>
+        REAL_BIOME.species.flatMap((s): TallaBase[] =>
+          s.kind === "animal"
+            ? [{ id: s.id, reino: "animal", realM: Math.max((s as AnimalSpec).size.x, (s as AnimalSpec).size.y, (s as AnimalSpec).size.z), factor: REAL_BIOME.drawScale ?? 1 }]
+            : s.kind === "planta"
+              ? [{ id: s.id, reino: "planta", factor: FUERA_S3.flora }]
+              : [],
+        ),
+    },
+  ],
+  // La nave del 3 solo tiene sus maestros (D7); el 4, el 5, el 6 y el 8 aún no tienen fauna de base: su área va aquí con la primera.
+  subterraneo: null,
+  nucleo: null,
+  espacio: null,
+  sol: null,
+};
+
+/** Las especies de base de un área. */
+export const tallasDe = (a: AreaFauna): readonly TallaBase[] => a.especies();

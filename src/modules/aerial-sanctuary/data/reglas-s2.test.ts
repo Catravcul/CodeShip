@@ -6,7 +6,7 @@ import { ABISALES_POR_PERSONA, ALIMENTOS_S2, ESPECIES_S2, FUERA_S2, S2_POPULATIO
 
 /**
  * LAS TRES REGLAS DE TODO SANTUARIO, en el 2 (D87, T75; docs/design/reglas.md §6): su cadena alimenticia abisal propia,
- * la regla de animales por persona y la flora y la fauna al doble (con el tope de 20 m). Las mismas comprobaciones que
+ * la regla de animales por persona y la flora y la fauna al doble (sin tope desde D175). Las mismas comprobaciones que
  * el 1 (sanctuary-one/data/reglas-santuario.test.ts) y el 3 (reglas-santuario.test.ts), sobre los datos del 2
  * (data/fauna-s2.ts, application/fauna-abisal.ts).
  */
@@ -70,12 +70,12 @@ describe("Reglas de todo santuario: el 2 (bajo el fondo marino)", () => {
     for (const e of ESPECIES_S2) expect(f.bichos.filter((b) => b.e.id === e.id).length, e.id).toBe(n.get(e.id));
   });
 
-  it("(c) flora y fauna al doble, y ningún animal dibujado pasa de 20 m", () => {
+  it("(c) flora y fauna al doble, sin tope (D175)", () => {
     expect(FUERA_S2.flora).toBe(2);
     expect(FUERA_S2.animales).toBe(2);
     for (const e of ESPECIES_S2) {
-      expect(escalaS2(e.id), e.id).toBe(e.largo.value * 2 <= FUERA_S2.animalMaxM ? 2 : FUERA_S2.animalMaxM / e.largo.value);
-      expect(largoDibujoS2(e.id), e.id).toBeLessThanOrEqual(FUERA_S2.animalMaxM);
+      expect(escalaS2(e.id), e.id).toBe(2);
+      expect(largoDibujoS2(e.id), e.id).toBeCloseTo(e.largo.value * 2, 9);
     }
   });
 

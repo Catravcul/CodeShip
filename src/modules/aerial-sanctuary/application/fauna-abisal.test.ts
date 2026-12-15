@@ -11,13 +11,12 @@ const ESFERA = { c: { x: 1000, y: 300, z: -500 }, r: 1000 };
 const SOL = { x: 1000, y: 380, z: -500, r: 250 };
 
 describe("la fauna abisal del santuario 2 y su cadena alimenticia (T64; T72, D86–D87)", () => {
-  it("diez especies reales de la librería, con su catálogo propio, al doble de su tamaño real con el tope de 20 m (T75)", () => {
+  it("diez especies reales de la librería, con su catálogo propio, al doble de su tamaño real (T75; sin tope, D175)", () => {
     expect(ESPECIES_S2.map((e) => e.id).sort()).toEqual([...FAUNA_ABISAL].sort());
     for (const e of ESPECIES_S2) {
       expect(morfologia(e.id), e.id).toBeDefined();
       expect(conductasDe(e.id).length, e.id).toBeGreaterThanOrEqual(5);
-      // D87 (T75): ×2, como el 1 y el 3, sin pasar de 20 m (T72 los ponía ×200 con tope de 60 m).
-      expect(largoDibujoS2(e.id), e.id).toBeLessThanOrEqual(20);
+      // D87 (T75): ×2, como el 1 y el 3 (T72 los ponía ×200 con tope de 60 m); sin tope desde D175.
       expect(escalaAbisal(e.id), e.id).toBe(2);
     }
     expect(largoDibujoS2("isopodo-gigante")).toBeCloseTo(0.72, 6);

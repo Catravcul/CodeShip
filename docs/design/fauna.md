@@ -86,9 +86,23 @@ Berón (D86, D87): cada santuario con su cadena alimenticia, la regla de animale
 el mismo `Ecosystem` (deseos, caza, huida) y `allocate` con su tabla (`S2_POPULATION`, `aerial-sanctuary/data/
 fauna-s2.ts`): diez especies abisales sobre dos productores sin luz (el tapete de bacterias de las fuentes hidrotermales
 y la nieve marina) que comen los que no cazan por el `Forage`. Detalle: [santuario2.md](santuario2.md) §La fauna
-abisal y su cadena alimenticia. T75: al doble de su tamaño real con el tope de 20 m (antes ×200), con el ajuste
+abisal y su cadena alimenticia. T75: al doble de su tamaño real (antes ×200; sin tope desde D175), con el ajuste
 «Animales por persona» de todos (5: 60 animales) y en los oasis de las fuentes; sus tres reglas, en
 `aerial-sanctuary/data/reglas-s2.test.ts`.
+
+## La fauna de base, al menos ×2 y sin tope, en todas las áreas (T134, 2026-12-15)
+
+Berón (D173, D175): la fauna y la flora de base, al menos el doble de su tamaño real en todas las áreas de todos los
+santuarios, **sin tope de 20 m**. Una prueba común, como la de las guardias: `fauna/application/tallas-base.ts`
+(`AREAS_FAUNA`, un registro por `LevelId`: el 1 fuera, el 2 abisal y el fondo de la fosa, la isla del 3; `null` en los
+niveles sin fauna de base, y un nivel nuevo no compila sin su entrada) y `tallas-base.test.ts`: cada especie, del factor
+con el que la dibuja su escena (`escalaFuera` del 1, `escalaS2`, `escalaHadal`, el `drawScale` de la isla), ≥ ×2. Las
+especies salen de las listas de cada escena (`MODELS` del 1, `ESPECIES_S2`, `ESPECIES_HADAL`, `REAL_BIOME`): las que se
+añadan entran solas. Protectores, emblemas y maestros tienen sus tallas propias y no están. Sin tope, la ballena del 1
+(15 m reales) mide 30 m: no cabe por el tronco de agua (30 m de ancho), así que va por las orillas hasta su árbol y espera
+junto a la base (`viajes.ts` `cabeEnTronco`); sus familias viven algo más lejos del hielo (26 y 46 m de la orilla). En la
+isla del 3 la fauna se ve de cerca ([la tortuga al doble](../screenshots/t134-s3-tortuga-al-doble.png)), pero es escasa
+para su tamaño (H58).
 
 **Pendiente:** cuidar a otros (`tend`), percepción por sentidos y legibilidad, plantas como
 comida contable (el 3 con su bioma); pasar defensas al santuario 3.

@@ -30,7 +30,7 @@ const start = (p) =>
       rows: [...w.querySelectorAll(".mw-row")].map((r) => {
         const go = r.querySelector(".mw-go");
         const g = go.getBoundingClientRect();
-        return { id: r.dataset.row, name: r.querySelector(".mw-pick b")?.textContent ?? "", desc: r.querySelector(".mw-pick span")?.textContent ?? "", lock: r.querySelector(".mw-lock")?.textContent.trim() ?? "", action: go.textContent, off: go.disabled, gw: g.width, gh: g.height, on: r.classList.contains("on") };
+        return { id: r.dataset.row, name: r.querySelector(".mw-pick b")?.textContent ?? "", desc: `${r.querySelector(".mw-pick span")?.textContent ?? ""} ${r.querySelector(".mw-mas p")?.textContent ?? ""}`.trim(), /* A6: the rest behind «más» */ lock: r.querySelector(".mw-lock")?.textContent.trim() ?? "", action: go.textContent, off: go.disabled, gw: g.width, gh: g.height, on: r.classList.contains("on") };
       }),
       tools: [...w.querySelectorAll(".nav-tools button")].map((b) => { const r = b.getBoundingClientRect(); return { label: b.getAttribute("aria-label") ?? b.textContent, w: r.width, h: r.height }; }),
       menu: [...document.querySelectorAll(".root-menu")].some((m) => m.checkVisibility()),

@@ -52,9 +52,9 @@ export interface MaestroDef {
   readonly fijo?: boolean;
   /**
    * T101 (D130): no es maestro sino el ANIMAL EMBLEMA de su santuario en su forma humana (el cangrejo herradura del 2):
-   * vive como ellos (duerme en su cama, come en el comedor, va a las áreas, donde aprende), no enseña ni guía el yoga y
-   * su tiempo libre lo pasa en su aposento: su forma de especie, de adulto, vive en el fondo de la fosa (D128: a la escala
-   * de los emblemas no cabe en la nave).
+   * vive como ellos (duerme en su cama, come en el comedor, va a las áreas, donde aprende) y no enseña ni guía el yoga.
+   * D172 (T133): en su tiempo libre deja su forma humana en su aposento y, en su cuerpo de cangrejo adulto, hace la ronda
+   * del kraken en su estela, de aprendiz (s2-emblema.ts; la prueba común, fauna/application/guardias.test.ts).
    */
   readonly emblema?: boolean;
 }

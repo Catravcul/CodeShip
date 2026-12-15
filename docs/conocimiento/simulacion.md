@@ -47,3 +47,15 @@
 - **Cómo se evita:** un proceso que toma por tick escala a lo disponible; uno que toma al poner en cola
   comprueba antes (`canRefine`, `has`).
 - **Dónde:** `materials.ts`, `bioreactor.ts`; CV-10.
+
+### Seguir a otro por su camino: la distancia, «pasado el último choque» y suavizada
+
+- **Síntoma:** el cangrejo aprendiz, detrás del kraken por la línea de su ronda, saltaba 1 km en 3 s y en las curvas se
+  metía en su manto.
+- **Medido:** 2026-12-15 (T133), `kraken.test.ts` y `guardias.test.ts`: donde la ronda se curva, el cuerpo rígido del
+  kraken (manto y cabeza rectos) se sale de la línea; la menor distancia libre detrás es a veces un hueco justo tras el
+  manto (10 m) y a veces 1,5 km más allá, y al pasar de una a otra (o interpolar entre ellas) cruza el cuerpo.
+- **Cómo se evita:** tomar la distancia **pasado el último sitio que choca** (buscando desde lejos hacia atrás), el máximo
+  con los vecinos del muestreo, y limitar cuánto cambia por metro (0,5: su velocidad entre ½ y 1,5 veces la del que sigue);
+  medirla a lo largo del camino (no por tiempo) y muestrear el camino desde un ciclo antes si no se cierra.
+- **Dónde:** `aerial-sanctuary/domain/kraken.ts` `estelaKraken`, `fauna/domain/guardia.ts` `enEstela`.

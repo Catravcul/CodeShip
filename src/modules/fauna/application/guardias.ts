@@ -1,6 +1,17 @@
 import type { LevelId } from "@modules/levels/data/levels";
 import type { Personaje } from "@modules/tasks/application/personajes";
-import type { Bola, CosaGuardada, Guardia } from "../domain/guardia";
+import { enEstela, franjaLibre, type Aprendiz, type Bola, type CosaGuardada, type Franja, type Guardia } from "../domain/guardia";
+import { ESCALA_EMBLEMA } from "../domain/emblema";
+import { EMBLEMA_S1 } from "@modules/sanctuary-one/application/personajes";
+import { ADULTO_M as CERDO_ADULTO } from "@modules/sanctuary-one/domain/cerdo";
+import { JORNADA_CERDO } from "@modules/sanctuary-one/domain/cerdo-miembro";
+import { EMBLEMA_ANIMAL_S2, EMBLEMA_ANIMAL_S3, EMBLEMA_FONDO_S2, EMBLEMA_ISLA_S3 } from "@modules/aerial-sanctuary/application/personajes";
+import { JORNADA_MAESTRO } from "@modules/aerial-sanctuary/data/maestros";
+import { JORNADA_ABEJA } from "@modules/aerial-sanctuary/domain/abeja-miembro";
+import { LARGO_ABEJA } from "@modules/aerial-sanctuary/data/pupa-abeja";
+import { BORRON_REAL, PALOMA_REAL } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { adultoLimulo } from "@modules/aerial-sanctuary/domain/limulo";
+import { PASO_ARRIBA } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { censoS1, PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
 import { censoS2, censoS3, GUARDIAN_FONDO_S2, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3 } from "@modules/aerial-sanctuary/application/personajes";
 import { LOBES, RECORRIDO_ANACONDA, TOWERS, BASE, WATER_Y } from "@modules/sanctuary-one/data/site";
@@ -14,7 +25,7 @@ import { buildLayout } from "@modules/aerial-sanctuary/data/layout";
 import { obstaculosVuelo } from "@modules/aerial-sanctuary/data/montana";
 import { COMPUERTAS_S2, dondeCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
 import { guardaKraken, libreEnNave, rondaKraken } from "@modules/aerial-sanctuary/data/ronda-kraken";
-import { ANACONDA_JUEGO, TALLA_KRAKEN, VEL_KRAKEN, bolasKraken, krakenEnRonda } from "@modules/aerial-sanctuary/domain/kraken";
+import { ANACONDA_JUEGO, TALLA_KRAKEN, VEL_KRAKEN, aprendizDelKraken, bolasKraken, enRonda, krakenEnRonda } from "@modules/aerial-sanctuary/domain/kraken";
 import { obstaculosFondo, rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
 import { obstaculosReino, rondaDragon } from "@modules/aerial-sanctuary/data/dragon";
 import { obstaculosIsla, rondaQuetzal } from "@modules/aerial-sanctuary/data/quetzalcoatlus";
@@ -51,11 +62,13 @@ function guardiaEnRonda(protector: string, donde: string, R: RondaDragon, obs: r
     protector,
     donde,
     cicloS,
-    cuerpo: (t) => puntosDragon(R, estadoDragon(R, t)).map((p) => ({ ...p, r: 0 })),
+    // (Its clock from one cycle on: so its line also is where it was a cycle before, which its apprentice follows, D172.)
+    cuerpo: (t) => puntosDragon(R, estadoDragon(R, t + cicloS)).map((p) => ({ ...p, r: 0 })),
     // Each thing it rounds, at its round's height (its round is level: how near, on the plan).
     guarda: guarda.map((o): CosaGuardada => ({ id: o.id, c: { x: o.x, y: R.altura, z: o.z }, r: o.r })),
     cerca: R.largo,
     choca: (b) => obs.find((o) => Math.hypot(b.x - o.x, b.z - o.z) < o.r + b.r)?.id,
+    linea: (t) => estadoDragon(R, t + cicloS).en,
   };
 }
 
@@ -108,6 +121,7 @@ function guardiaKraken(): Guardia {
     cuerpo: (t) => bolasKraken(krakenEnRonda(R, VEL_KRAKEN * t, t, 1)),
     guarda: guardaKraken(tuneles),
     cerca: TALLA_KRAKEN.total / 4,
+    linea: (t) => enRonda(R, VEL_KRAKEN * t).p,
     choca: (b: Bola) => {
       if (!libreEnNave(b, b.r)) return "la nave (su pared, el Sol y los planetas, el agujero negro o el eje)";
       return obst.find((o) => Math.hypot(b.x - o.c.x, b.y - o.c.y, b.z - o.c.z) < o.r + b.r)?.id ?? puertas.find((g) => Math.hypot(b.x - g.x, b.y - g.y, b.z - g.z) < b.r + 40)?.id ?? tuneles.find((t) => Math.hypot(b.x - t.centre.x, b.y - t.centre.y, b.z - t.centre.z) < b.r + Math.hypot(t.half.x, t.half.y, t.half.z))?.id;
@@ -131,3 +145,55 @@ export const GUARDIAS: Readonly<Record<string, () => Guardia>> = {
     return guardiaEnRonda(GUARDIAN_ISLA_S3, "las columnas de los molinos de la isla", rondaQuetzal(M), obs, obs);
   },
 };
+
+/** Every emblem of every sanctuary's «Personajes» in its animal form: one per area (D172, «por ahora un emblema por área»). */
+export const emblemasAdultos = (): Personaje[] => Object.values(CENSOS).flatMap((c) => (c ? c() : [])).filter((p) => p.clase === "emblema" && p.forma === "animal");
+
+/**
+ * D172 (T133): AN ADULT EMBLEM'S APPRENTICESHIP. «Emblema adulto» (ours): the emblem in its animal form (its row of
+ * clase «emblema», forma «animal») at its adult size; its human form lives its jornada. Its free time is the stretch of
+ * that jornada it has to itself (`que`): then its adult body goes round with its protector, in its wake; outside it, its
+ * jornada as before.
+ */
+export interface EntradaAprendiz {
+  /** Its protector's row. */
+  readonly protector: string;
+  /** Its jornada (the stretches of its day) and the stretch that is its free time. */
+  readonly jornada: readonly { readonly desde: number; readonly que: string }[];
+  readonly libre: string;
+  /** Its adult body (m) and how wide (share of its length; ours). */
+  readonly largo: number;
+  readonly ancho: number;
+}
+
+/** THE REGISTER OF APPRENTICES: one per emblem's animal row (the common test fails if one has none). */
+export const APRENDICES: Readonly<Record<string, EntradaAprendiz>> = {
+  // The 1: the pig; its free time, swimming free in the sea in its giant pig's form (JORNADA_CERDO «nadar», 13–17 h).
+  [EMBLEMA_S1.id]: { protector: PROTECTOR_S1.id, jornada: JORNADA_CERDO, libre: "nadar", largo: CERDO_ADULTO, ancho: 0.35 },
+  // The 2's ship: the horseshoe crab; its human form lives as the maestros (JORNADA_MAESTRO «libre», 20–21:30 h).
+  [EMBLEMA_ANIMAL_S2]: { protector: PROTECTOR_S2, jornada: JORNADA_MAESTRO, libre: "libre", largo: adultoLimulo(), ancho: PASO_ARRIBA.anchoParte },
+  // The 2's floor: the blobfish; it has no jornada of its own yet: the maestros' (as the ship's emblem).
+  [EMBLEMA_FONDO_S2]: { protector: GUARDIAN_FONDO_S2, jornada: JORNADA_MAESTRO, libre: "libre", largo: BORRON_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.5 },
+  // The 3's kingdom: the bee; its free time, its rest (JORNADA_ABEJA «descansar», 18–19 h).
+  [EMBLEMA_ANIMAL_S3]: { protector: PROTECTOR_S3, jornada: JORNADA_ABEJA, libre: "descansar", largo: LARGO_ABEJA, ancho: 0.35 },
+  // The 3's island: the rock dove; no jornada of its own yet: the maestros'.
+  [EMBLEMA_ISLA_S3]: { protector: GUARDIAN_ISLA_S3, jornada: JORNADA_MAESTRO, libre: "libre", largo: PALOMA_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.4 },
+};
+
+/** Its free time (hours), from its jornada. */
+export const libreDeAprendiz = (emblema: string): Franja => {
+  const e = APRENDICES[emblema]!;
+  return franjaLibre(e.jornada, e.libre);
+};
+
+/** Its apprentice's round over its protector's guard cycle: the kraken's, on its round (as the scene, s2-emblema.ts); the others', in their wake. */
+export function aprendizDe(emblema: string): Aprendiz {
+  const e = APRENDICES[emblema]!;
+  const ancho = e.ancho * e.largo;
+  if (e.protector === PROTECTOR_S2) {
+    const R = rondaKraken();
+    return { emblema, protector: e.protector, largo: e.largo, cuerpo: (t) => aprendizDelKraken(R, VEL_KRAKEN * t, e.largo, ancho).bolas };
+  }
+  const g = GUARDIAS[e.protector]!();
+  return { emblema, protector: e.protector, largo: e.largo, cuerpo: enEstela(g, e.largo, ancho).cuerpo };
+}

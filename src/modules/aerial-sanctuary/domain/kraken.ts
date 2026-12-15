@@ -530,13 +530,101 @@ export interface TramoKraken {
 /** Its hours (ours): by day it swims its round, by night it lies in wait (the octopus' quiet sleep, Medeiros et al. 2021). */
 export const NOCHE_KRAKEN = { desde: 20, hasta: 6 } as const;
 
-/** What it does at `hour`, with a horseshoe crab growing in the black hole (`cuna`) or swimming out (`sale`). */
-export function tramoKraken(hour: number, cuna: boolean, sale = false): TramoKraken {
+/**
+ * What it does at `hour`, with a horseshoe crab growing in the black hole (`cuna`) or swimming out (`sale`), and with its
+ * apprentice in its wake (`aprendiz`, D172: the emblem's free time; then it swims its round even by night).
+ */
+export function tramoKraken(hour: number, cuna: boolean, sale = false, aprendiz = false): TramoKraken {
   if (sale) return { que: "deja-pasar", vivo: 0.2, nada: false, label: "Deja pasar al cangrejo herradura que sale: se para donde está, lejos del eje, quieto y pálido, y lo sigue con los ojos mientras sube hasta la compuerta de arriba" };
-  if (cuna) return { que: "guarda", vivo: 0.7, nada: true, label: "Guarda la cuna del emblema y toda la nave: nada su ronda por el plano de los planetas, las burbujas de los pisos, el Sol, las compuertas y el agujero negro donde se gesta un cangrejo herradura" };
+  const con = aprendiz ? ", con su aprendiz, el cangrejo herradura adulto, en su estela" : "";
+  if (cuna) return { que: "guarda", vivo: 0.7, nada: true, label: `Guarda la cuna del emblema y toda la nave${con}: nada su ronda por el plano de los planetas, las burbujas de los pisos, el Sol, las compuertas y el agujero negro donde se gesta un cangrejo herradura` };
+  if (aprendiz) return { que: "ronda", vivo: 1, nada: true, label: `Ronda toda la nave${con} (el emblema, en su tiempo libre, aprende a hacer guardia): nada de cara, con los catorce brazos juntos por delante y el manto detrás` };
   const h = ((hour % 24) + 24) % 24;
   if (h >= NOCHE_KRAKEN.desde || h < NOCHE_KRAKEN.hasta) return { que: "acecha", vivo: 0.12, nada: false, label: "De noche, al acecho: quieto donde está, oscuro y con la piel erizada en papilas (el camuflaje del pulpo)" };
   return { que: "ronda", vivo: 1, nada: true, label: "Ronda toda la nave: nada de cara, mirando hacia donde va, con los catorce brazos juntos por delante y el manto detrás, por el plano de los planetas, los pisos, el Sol y las compuertas, y a ratos se impulsa con un chorro del sifón" };
+}
+
+/**
+ * D172 (T133): ITS APPRENTICE IN ITS WAKE. In its free time the 2's emblem, the adult horseshoe crab (`largo` × `ancho`
+ * m), swims the kraken's round behind it: on the line of its round, `ESTELA_KRAKEN.margen` m behind the end of its mantle
+ * (its body, face first, lies along the line from its arms' tips at `s` back), its head towards it; where the round bends,
+ * a little farther back, so it never comes nearer. The line is clear of
+ * everything for the kraken's whole body (`radioKraken`, ronda-kraken.test.ts), so for the crab too. Nuestro.
+ */
+export const ESTELA_KRAKEN = { margen: 60, source: "nuestro (D172): detrás del manto, por la línea de su ronda" } as const;
+/** How far its body reaches back along its round from its arms' tips (m). */
+export const largoEnRonda = (T: TallaKraken = TALLA_KRAKEN): number => T.brazo.largo + T.cabeza.largo / 2 + posManto(T) + T.manto.largo / 2;
+export interface AprendizKraken {
+  readonly c: P3;
+  readonly rumbo: P3;
+  readonly dorso: P3;
+  /** Balls covering it, from its head back. */
+  readonly bolas: readonly BolaKraken[];
+}
+/** How far its apprentice keeps behind the least it may (`ESTELA_KRAKEN`), along its round: worked out every `paso` m. */
+export interface EstelaKraken {
+  readonly paso: number;
+  /** Beyond the least distance behind (m), at each step of its round. */
+  readonly extra: readonly number[];
+}
+const MEMO_ESTELA = new WeakMap<RondaKraken, Map<string, EstelaKraken>>();
+/** How much its distance behind may change per m it swims (nuestro: so it never darts; its speed stays within ±50 %). */
+const PENDIENTE_ESTELA = 0.5;
+/**
+ * Where its round bends, its mantle, head and arms do not lie along the line: there its apprentice keeps farther back,
+ * past the last place where it would come within `ESTELA_KRAKEN.margen` of the balls round its body (a 20 m more, for
+ * its arms' waving),
+ * smoothed so its distance changes slowly (`PENDIENTE_ESTELA`). Worked out once per round and size.
+ */
+export function estelaKraken(R: RondaKraken, largo: number, ancho: number, T: TallaKraken = TALLA_KRAKEN, paso = 100): EstelaKraken {
+  const key = `${largo}|${ancho}|${paso}|${T.total}`;
+  const memo = MEMO_ESTELA.get(R) ?? new Map<string, EstelaKraken>();
+  MEMO_ESTELA.set(R, memo);
+  const hit = memo.get(key);
+  if (hit) return hit;
+  const r = ancho / 2;
+  const m = ESTELA_KRAKEN.margen;
+  const base = largoEnRonda(T) + m + largo / 2;
+  const N = Math.max(8, Math.round(R.largo / paso));
+  const d = R.largo / N;
+  const req: number[] = [];
+  for (let i = 0; i < N; i++) {
+    const s = i * d;
+    const B = bolasKraken(krakenEnRonda(R, s, s / VEL_KRAKEN, 1, T), 20);
+    const libre = (x: number): boolean => [-1, 0, 1].every((k) => {
+      const p = enRonda(R, s - base - x - k * (largo / 2 - r)).p;
+      return B.every((q) => Math.hypot(p.x - q.x, p.y - q.y, p.z - q.z) - r - q.r >= m);
+    });
+    // Past the last place where it would touch (where the round curls back, a gap just behind the mantle may be free
+    // and the stretch beyond it not: going from one to the other it would cross the body).
+    let x = 3000;
+    while (x > 0 && libre(x - 10)) x -= 10;
+    req.push(x);
+  }
+  // Its envelope: never under what is needed, and changing at most PENDIENTE_ESTELA m per m (round the loop, twice).
+  // (Between two steps it may need what either needs.)
+  const e = req.map((x, i) => Math.max(x, req[(i + 1) % N]!, req[(i - 1 + N) % N]!));
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < 2 * N; i++) e[i % N] = Math.max(e[i % N]!, e[(i - 1 + N) % N]! - PENDIENTE_ESTELA * d);
+    for (let i = 2 * N; i > 0; i--) e[i % N] = Math.max(e[i % N]!, e[(i + 1) % N]! - PENDIENTE_ESTELA * d);
+  }
+  const out = { paso: d, extra: e };
+  memo.set(key, out);
+  return out;
+}
+
+/** Its apprentice at `s` m along its round (its arms' tips there): behind it, by its wake (`estelaKraken`). */
+export function aprendizDelKraken(R: RondaKraken, s: number, largo: number, ancho: number, T: TallaKraken = TALLA_KRAKEN): AprendizKraken {
+  const r = ancho / 2;
+  const E = estelaKraken(R, largo, ancho, T);
+  const N = E.extra.length;
+  const u = ((((s / E.paso) % N) + N) % N);
+  const i = Math.floor(u);
+  const x = E.extra[i]! + (E.extra[(i + 1) % N]! - E.extra[i]!) * (u - i);
+  const D = largoEnRonda(T) + ESTELA_KRAKEN.margen + largo / 2 + x;
+  const f = enRonda(R, s - D);
+  const bolas = [-1, 0, 1].map((k) => ({ ...enRonda(R, s - D - k * (largo / 2 - r)).p, r }));
+  return { c: f.p, rumbo: f.t, dorso: f.a, bolas };
 }
 
 /**

@@ -33,6 +33,8 @@ export interface Guardia {
   readonly cerca: number;
   /** What a ball of its body would go through (its id), or undefined if it is clear. */
   readonly choca: (b: Bola) => string | undefined;
+  /** D172: the line it swims or flies at time t (its middle, or its head), whose wake its apprentice follows; else its first ball. */
+  readonly linea?: (t: number) => { readonly x: number; readonly y: number; readonly z: number };
 }
 
 /** How near a protector must come to what it guards, at most (nuestro): its own length (they are all ~3,6 km, D134). */
@@ -77,4 +79,171 @@ export function revisaGuardia(g: Guardia, n = 240): RevisionGuardia {
     }
   }
   return { recorre: abarca(middles), largo, cercania: [...cerca].map(([id, d]) => ({ id, d })), choques };
+}
+
+/**
+ * D172 (T133; Berón 2026-12-15 14:40: «los emblemas hacen guardia, de aprendices»): EVERY ADULT EMBLEM IS ITS
+ * PROTECTOR'S APPRENTICE. In its free time (the stretch of its own jornada it has to itself) its adult animal body goes
+ * round with its protector, in its wake: behind it along the line it swims or flies, near, touching neither it nor
+ * anything, moving for real; the rest of the day it lives its jornada in its human form, as before. One per area for now
+ * (fauna/application/guardias.ts `APRENDICES`); the common test asks it of every emblem of «Personajes», those to come too.
+ */
+export interface Aprendiz {
+  /** Its row's id in «Personajes» (the emblem in its animal form). */
+  readonly emblema: string;
+  /** Its protector's row id. */
+  readonly protector: string;
+  /** Its adult body's length (m). */
+  readonly largo: number;
+  /** Its body at time t of its protector's guard cycle (s): balls that cover it. */
+  readonly cuerpo: (t: number) => readonly Bola[];
+}
+
+/**
+ * How far from its protector it may be, skin to skin, at most (nuestro: «junto a él», under half its length of ~3,6 km,
+ * D134; the Ichthyotitan, going round its small basin, bends its body, so its apprentice keeps ~1,3 km behind).
+ */
+export const JUNTO_MAXIMO = 1500;
+/** How near it may come to its protector, skin to skin, at least (nuestro: it never touches it). */
+export const MARGEN_APRENDIZ = 30;
+
+/** A stretch of the day (hours, 0–24; it may wrap past midnight). */
+export interface Franja {
+  readonly desde: number;
+  readonly hasta: number;
+}
+/** Its free time: the stretch of its jornada (`dia`, by `desde`) that does `que`, until the next one. */
+export function franjaLibre(dia: readonly { readonly desde: number; readonly que: string }[], que: string): Franja {
+  const i = dia.findIndex((t) => t.que === que);
+  if (i < 0) throw new Error(`su jornada no tiene «${que}»`);
+  return { desde: dia[i]!.desde, hasta: dia[i + 1]?.desde ?? 24 };
+}
+/** Whether `hora` falls in the stretch. */
+export function enTiempoLibre(hora: number, f: Franja): boolean {
+  const h = ((hora % 24) + 24) % 24;
+  return f.desde <= f.hasta ? h >= f.desde && h < f.hasta : h >= f.desde || h < f.hasta;
+}
+
+type P = { x: number; y: number; z: number };
+/** The point at arc `a` (m, wrapping) of a closed sampled way with its cumulative lengths. */
+function enArco(ps: readonly P[], acc: readonly number[], a: number): { p: P; dir: P } {
+  const total = acc[acc.length - 1]!;
+  const s = ((a % total) + total) % total;
+  let lo = 0;
+  let hi = acc.length - 1;
+  while (hi - lo > 1) {
+    const m = (lo + hi) >> 1;
+    if (acc[m]! <= s) lo = m;
+    else hi = m;
+  }
+  const A = ps[lo]!;
+  const B = ps[hi]!;
+  const l = acc[hi]! - acc[lo]!;
+  const f = l > 0 ? (s - acc[lo]!) / l : 0;
+  const d = Math.hypot(B.x - A.x, B.y - A.y, B.z - A.z) || 1;
+  return { p: { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f, z: A.z + (B.z - A.z) * f }, dir: { x: (B.x - A.x) / d, y: (B.y - A.y) / d, z: (B.z - A.z) / d } };
+}
+
+/**
+ * IN ITS WAKE: an apprentice of `largo` × `ancho` m that follows its protector's line (`g.linea`, else its first ball) a
+ * fixed distance behind along it (measured along the way, so it keeps its place whatever the protector's speed): behind
+ * the hindmost of its body (along the line) by `MARGEN_APRENDIZ` and its own half length, and at least so far that all
+ * of it keeps `MARGEN_APRENDIZ` from the protector's balls over a whole cycle (sampled). If something stands in the way
+ * of its width there (it is wider than the protector), it goes a little to one side, level, the least that clears it.
+ * Its body: `bolas` balls along its length, as wide as it. The line is sampled from a cycle before (it need not close).
+ */
+export function enEstela(g: Guardia, largo: number, ancho: number, n = 720, bolas = 3): { readonly detras: number; readonly lado: number; readonly cuerpo: (t: number) => Bola[] } {
+  const lin = g.linea ?? ((t: number) => g.cuerpo(t)[0]!);
+  const T = g.cicloS;
+  // From −T to T: `n` samples a cycle.
+  const ps: P[] = [];
+  for (let i = -n; i <= n; i++) {
+    const q = lin((T * i) / n);
+    ps.push({ x: q.x, y: q.y, z: q.z });
+  }
+  const acc = [0];
+  for (let i = 1; i < ps.length; i++) acc.push(acc[i - 1]! + dist(ps[i]!, ps[i - 1]!));
+  const arcoEn = (t: number): number => {
+    const u = (((((t / T) % 1) + 1) % 1) + 1) * n;
+    const i = Math.min(2 * n - 1, Math.floor(u));
+    return acc[i]! + (acc[i + 1]! - acc[i]!) * (u - i);
+  };
+  const r = ancho / 2;
+  const cuerpoCon = (D: number, lado: number) => (t: number): Bola[] => {
+    const a = arcoEn(t) - D;
+    const out: Bola[] = [];
+    for (let k = 0; k < bolas; k++) {
+      // From its head (towards the protector) back.
+      const off = bolas > 1 ? (largo / 2 - r) * (1 - (2 * k) / (bolas - 1)) : 0;
+      const { p, dir } = enArco(ps, acc, a + off);
+      // Its side: level, square to where it goes.
+      const h = Math.hypot(dir.x, dir.z) || 1;
+      out.push({ x: p.x - (dir.z / h) * lado, y: p.y, z: p.z + (dir.x / h) * lado, r });
+    }
+    return out;
+  };
+  const m = 120;
+  let D = largo / 2;
+  for (let i = 0; i < m; i++) {
+    const t = (T * i) / m;
+    const P0 = g.cuerpo(t);
+    // Behind the hindmost of its body along the line.
+    const { p, dir } = enArco(ps, acc, arcoEn(t));
+    const atras = Math.max(0, ...P0.map((q) => -((q.x - p.x) * dir.x + (q.y - p.y) * dir.y + (q.z - p.z) * dir.z) + q.r));
+    D = Math.max(D, atras + MARGEN_APRENDIZ + largo / 2);
+    const libre = (d: number) => cuerpoCon(d, 0)(t).every((b) => P0.every((q) => dist(b, q) - b.r - q.r >= MARGEN_APRENDIZ));
+    while (!libre(D) && D < acc[acc.length - 1]! / 4) D += 10;
+  }
+  // To one side if it must (the least that keeps it clear of everything all the cycle).
+  const limpio = (lado: number): boolean => {
+    const c = cuerpoCon(D, lado);
+    for (let i = 0; i < 240; i++) {
+      const t = (T * i) / 240;
+      const P0 = g.cuerpo(t);
+      for (const b of c(t)) if (g.choca(b) || P0.some((q) => dist(b, q) - b.r - q.r < MARGEN_APRENDIZ)) return false;
+    }
+    return true;
+  };
+  let lado = 0;
+  if (!limpio(0)) {
+    for (let k = 1; k <= 20; k++) {
+      if (limpio(k * 25)) { lado = k * 25; break; }
+      if (limpio(-k * 25)) { lado = -k * 25; break; }
+    }
+  }
+  return { detras: D, lado, cuerpo: cuerpoCon(D, lado) };
+}
+
+export interface RevisionAprendiz {
+  /** How far it goes in a cycle (the widest span of where its first ball is, m). */
+  readonly recorre: number;
+  /** The nearest and the farthest it is from its protector over the cycle (skin to skin, m). */
+  readonly cerca: number;
+  readonly lejos: number;
+  /** What it went through (the protector's things, or the protector itself) and when. */
+  readonly choques: readonly { readonly que: string; readonly t: number }[];
+}
+/** Its round with its protector over one guard cycle, sampled `n` times. */
+export function revisaAprendiz(g: Guardia, a: Aprendiz, n = 240): RevisionAprendiz {
+  const middles: P[] = [];
+  const choques: { que: string; t: number }[] = [];
+  let cerca = Infinity;
+  let lejos = 0;
+  for (let i = 0; i < n; i++) {
+    const t = (g.cicloS * i) / n;
+    const A = a.cuerpo(t);
+    const B = g.cuerpo(t);
+    if (!A.length || !B.length) continue;
+    middles.push(A[0]!);
+    let d = Infinity;
+    for (const b of A) {
+      const que = g.choca(b);
+      if (que && choques.length < 20) choques.push({ que, t });
+      for (const q of B) d = Math.min(d, dist(b, q) - b.r - q.r);
+    }
+    if (d < MARGEN_APRENDIZ - 1e-6 && choques.length < 20) choques.push({ que: `su protector (${g.protector})`, t });
+    cerca = Math.min(cerca, d);
+    lejos = Math.max(lejos, d);
+  }
+  return { recorre: abarca(middles), cerca, lejos, choques };
 }

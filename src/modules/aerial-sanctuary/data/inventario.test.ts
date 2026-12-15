@@ -150,14 +150,15 @@ describe("Inventario del santuario 3 (santuario3-estructura.md)", () => {
     expect(CUERPOS.filter((c) => c.diaDias < 0).map((c) => c.id)).toEqual(["venus", "urano"]);
     // D78: the spheres much bigger (T58: the Sun's 21,9 m, Jupiter's 42,5 m); D108 (T83): the Sun ¼ of T68's and the
     // planets three times; D126 (T98): each planet on its orbit, the whole system inside the ship with room to spare;
-    // still (one turn for all: MOVIMIENTO, 0). D146 (T110): one law for all, the Sun too (3,1 Jupiters), the orbits nested.
+    // one turn for all (MOVIMIENTO). D146 (T110): one law for all, the Sun too (3,1 Jupiters), the orbits nested.
     expect(SOL.radio / CUERPOS.find((c) => c.id === "jupiter")!.radio).toBeCloseTo(Math.sqrt(109.2 / 11.21), 6);
     expect(CUERPOS.filter((c) => c.radio > SOL.radio)).toEqual([]);
     expect(ESCALA.cabe).toBe(true);
     expect(alcanceSistema()).toBeLessThan(ESFERA.r - ESCALA.margenPared);
     for (const c of CUERPOS.slice(1)) expect(c.orbita!.a + c.radio, c.id).toBeLessThan(ESFERA.r - ESCALA.margenPared);
-    expect(MOVIMIENTO.vueltaHoras).toBe(0);
-    expect(sistemaSolarEn(3600)).toEqual(sistemaSolarEn(0));
+    // D8 (T131): they all turn as one, a turn in 6 h (the walking goes with them: domain/marco-giro.ts).
+    expect(MOVIMIENTO.vueltaHoras).toBe(6);
+    expect(sistemaSolarEn(3600)).not.toEqual(sistemaSolarEn(0));
     // D126: no statues nor terraces (the bubbles stay), each seen whole from its front viewpoint; the black hole see-through
     // with the birthplace of the 2's emblem clean inside it (D130).
     expect(L.world.floors.some((f) => f.area.includes(":terraza-"))).toBe(false);

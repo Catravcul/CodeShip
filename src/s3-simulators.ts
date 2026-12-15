@@ -52,7 +52,7 @@ export class S3Simulators {
 
   constructor(
     root: HTMLElement,
-    scene: THREE.Scene,
+    scene: THREE.Object3D,
     private readonly stage: Stage,
     lmAt: { x: number; y: number; z: number },
   ) {

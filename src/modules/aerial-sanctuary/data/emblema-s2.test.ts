@@ -27,7 +27,7 @@ describe("D129, D130 (T101): el emblema y el protector del 2 en la nave", () => 
   it("el kraken (T103, D134; D164): tan largo como la anaconda del 1; su mirador, en el eje, libre de todo y lejos de su ronda (D166)", () => {
     expect(TALLA_KRAKEN.total).toBeCloseTo(ANACONDA_JUEGO.largo, 6);
     expect(S.esfera).toEqual({ ...E.centre, r: E.r });
-    expect(libreDelSistemaSolar(MIRADOR_KRAKEN, 10)).toBe(true);
+    expect(libreDelSistemaSolar(MIRADOR_KRAKEN, 10, 0)).toBe(true);
     expect(d3(MIRADOR_KRAKEN, E.centre)).toBeLessThan(E.r - 10);
     const R = rondaKraken();
     for (let s = 0; s < R.largo; s += 250) expect(distanciaAlKraken(MIRADOR_KRAKEN, krakenEnRonda(R, s, s / 8, 1))).toBeGreaterThan(60);
@@ -52,7 +52,7 @@ describe("D129, D130 (T101): el emblema y el protector del 2 en la nave", () => 
     expect(d3(c.c, AGUJERO_NEGRO.centro)).toBeGreaterThan(AGUJERO_NEGRO.alcance + c.r);
     for (const o of obstaculosVuelo(L)) expect(d3(c.c, o.c), o.id).toBeGreaterThan(o.r + c.r);
     for (const t of L.hollow.trees) expect(Math.hypot(c.c.x - t.x, c.c.z - t.z), t.def.id).toBeGreaterThan(CRIADERO.tronco + c.r);
-    expect(libreDelSistemaSolar(c.c, c.r)).toBe(true);
+    expect(libreDelSistemaSolar(c.c, c.r, 0)).toBe(true);
     // Its way from the black hole: a straight swim, clear of the trees and the floors.
     for (let f = 0; f <= 1; f += 0.02) {
       const p = { x: CUNA_S2.c.x + (c.c.x - CUNA_S2.c.x) * f, y: CUNA_S2.c.y + (c.c.y - CUNA_S2.c.y) * f, z: CUNA_S2.c.z + (c.c.z - CUNA_S2.c.z) * f };
@@ -94,7 +94,7 @@ describe("T120 (D158): el cangrejo crecido se va por un camino libre hasta la co
       expect(d3(p, AGUJERO_NEGRO.centro)).toBeGreaterThan(AGUJERO_NEGRO.alcance + mitad);
       for (const o of obstaculosVuelo(L)) expect(d3(p, o.c), o.id).toBeGreaterThan(o.r + mitad);
       for (const t of L.hollow.trees) expect(Math.hypot(p.x - t.x, p.z - t.z), t.def.id).toBeGreaterThan(CRIADERO.tronco + mitad);
-      expect(libreDelSistemaSolar(p, mitad)).toBe(true);
+      expect(libreDelSistemaSolar(p, mitad, 0)).toBe(true);
     }
   });
   it("libre del kraken, ronde por donde ronde (D166: se para donde esté de su ronda y le deja pasar)", () => {
@@ -127,7 +127,7 @@ describe("T120 (D158): el criadero del cangrejo, en el Mapa", () => {
     expect(a.point).toBe(p.id);
     expect(d3(p, E.centre)).toBeLessThan(E.r - 20);
     for (const o of obstaculosVuelo(L)) expect(d3(p, o.c), o.id).toBeGreaterThan(o.r);
-    expect(libreDelSistemaSolar(p, 5)).toBe(true);
+    expect(libreDelSistemaSolar(p, 5, 0)).toBe(true);
     expect(d3(p, cr.suelo)).toBeLessThan(cr.r * 3);
   });
 });

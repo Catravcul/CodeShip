@@ -352,10 +352,9 @@ salida).
   burbuja. El rellano y la puerta, al sur (`MIRA_SUR`). Pruebas: `montana.test.ts` (a escala 1 y 1,5), `caidas.test.ts`.
 - **El movimiento, uno para todo** (`MOVIMIENTO.vueltaHoras`, `giroEn`): cada planeta alrededor del Sol, cada esfera (el
   Sol también) sobre su eje y el disco y el anillo del agujero negro, todos al mismo ángulo por segundo: el sistema gira
-  como un solo cuerpo y nada se acerca a nada. **Por defecto 0: todo quieto** (nuestro, T98). El plan elegía «muy despacio
-  y todos igual», pero los pisos van dentro de las esferas y el andar (`walk.ts`), los maestros, sus rutas y «Ir» son
-  cajas y puntos quietos: girando, la esfera dejaría atrás su piso. Para ponerlo en marcha (p. ej. 6: una vuelta en 6 h de
-  juego, Mercurio a ~4 cm por minuto) falta que el andar vaya con las esferas (pendiente). El brillo de la piel de las
+  como un solo cuerpo y nada se acerca a nada. En T98 quedó en 0 (todo quieto: el andar eran cajas quietas); **desde D8
+  (T131), una vuelta en 6 h**: a bordo se anda en el marco que gira con el sistema (`domain/marco-giro.ts`;
+  [santuario2.md](santuario2.md) «Las esferas giran»). El brillo de la piel de las
   burbujas sigue ondulando: es el agua, no algo que se mueva. Los datos reales (polos, días, años, inclinaciones) se
   guardan en `CUERPOS` (`real`) y `LEY`, sin usarse para mover.
 - **El agujero negro, transparente** (`AGUJERO_NEGRO_VELO` en `data/agujero-negro.ts`): su sombra ya no es una bola negra
@@ -370,7 +369,8 @@ salida).
   negro con su anillo. Desde arriba, las órbitas concéntricas y, a través del Sol, Sagitario A\*. Dentro del velo se ven
   las estrellas.
 
-**Lo que queda.** El movimiento (cuando el andar acompañe a las esferas); los hilos de los gigantes cruzan las burbujas
+**Lo que queda.** Lo fijo en el agua (la ronda del kraken, el camino del cangrejo) aún planeado con las esferas quietas
+(D8, [santuario2.md](santuario2.md)); los hilos de los gigantes cruzan las burbujas
 de otros (es el precio de que quepan); si Berón quiere los planetas aún más pequeños, el piso especial tendría que salir
 de Saturno.
 

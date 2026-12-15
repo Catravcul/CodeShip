@@ -47,7 +47,8 @@ export function criaderoLimulo(L: { readonly hollow: Pick<HollowPlan, "obstaculo
         for (const o of L.hollow.obstaculos) if (Math.hypot(p.x - o.c.x, p.y - o.c.y, p.z - o.c.z) < o.r + r + CRIADERO.margen) return false;
         for (const tr of L.hollow.trees) if (Math.hypot(p.x - tr.x, p.z - tr.z) < CRIADERO.tronco + r + CRIADERO.margen) return false;
         for (const g of puertas) if (Math.hypot(p.x - g.x, p.y - g.y, p.z - g.z) < CRIADERO.compuerta + r) return false;
-        return libreDelSistemaSolar(p, r + CRIADERO.margen);
+        // D8 (T131): with the spheres where they stand at the turn's start.
+        return libreDelSistemaSolar(p, r + CRIADERO.margen, 0);
       };
       if (!libre(1)) continue;
       // The widest free ball here (to the adult's), by halving.
@@ -93,7 +94,7 @@ export function libreParaLimulo(L: { readonly hollow: Pick<HollowPlan, "obstacul
   for (const o of L.hollow.obstaculos) if (Math.hypot(p.x - o.c.x, p.y - o.c.y, p.z - o.c.z) < o.r + r) return false;
   for (const t of L.hollow.trees) if (Math.hypot(p.x - t.x, p.z - t.z) < CRIADERO.tronco + r) return false;
   if (p.y - C.y > NAVE_KRAKEN.suelo - r && Math.hypot(p.x - C.x, p.z - C.z) > NAVE_KRAKEN.eje - r) return false;
-  return libreDelSistemaSolar(p, r);
+  return libreDelSistemaSolar(p, r, 0);
 }
 export function salidaLimulo(L: { readonly hollow: Pick<HollowPlan, "obstaculos" | "trees"> }, cr: CriaderoLimulo = criaderoLimulo(L)): SalidaLimulo {
   const hit = MEMO_SALIDA.get(L);

@@ -39,8 +39,11 @@ describe("D78 (T68), D126 (T98): el agujero negro al polo de abajo, transparente
     for (const t of [0, 13, 600]) {
       const s = sistemaSolarEn(t)[0]!;
       expect(s.centro).toEqual(ESFERA.centre);
-      expect(s.ejes).toEqual(SOL_EJES);
+      // D8 (T131): turning, its pole stays up; its face is to the south at the turn's start (still: always).
+      expect(s.ejes.y).toEqual(SOL_EJES.y);
+      expect(sistemaSolarEn(t, 0)[0]!.ejes).toEqual(SOL_EJES);
     }
+    expect(sistemaSolarEn(0)[0]!.ejes).toEqual(SOL_EJES);
     expect(solEn(99)).toEqual(ESFERA.centre);
     expect(SOL_EJES.z).toEqual({ x: 0, y: 0, z: -1 });
   });
@@ -99,10 +102,12 @@ describe("D78 (T68), D126 (T98): el agujero negro al polo de abajo, transparente
     expect(grosorSistema()).toBeLessThan(ESFERA.r / 3);
   });
 
-  it("D126: todo se mueve igual: un solo giro para todos (también el Sol y el disco del agujero negro); por defecto, quietos", () => {
-    expect(MOVIMIENTO.vueltaHoras).toBe(0);
-    for (const t of [0, 77, 3600]) expect(sistemaSolarEn(t)).toEqual(sistemaSolarEn(0));
-    expect(giroEn(500)).toBe(0);
+  it("D126: todo se mueve igual: un solo giro para todos (también el Sol y el disco del agujero negro); D8: una vuelta en 6 h", () => {
+    // D8 (T131): turning, the walking goes with them (domain/marco-giro.ts); with 0 they would be still.
+    expect(MOVIMIENTO.vueltaHoras).toBe(6);
+    expect(giroEn(500, 0)).toBe(0);
+    for (const t of [0, 77, 3600]) expect(sistemaSolarEn(t, 0)).toEqual(sistemaSolarEn(0, 0));
+    expect(giroEn(5400)).toBeCloseTo(Math.PI / 2, 9);
     // Turning (say a turn in 6 h): all by the same angle, so the system keeps its shape; the Sun turns on its axis too.
     const h = 6;
     expect(giroEn(h * 3600, h)).toBeCloseTo(2 * Math.PI, 9);

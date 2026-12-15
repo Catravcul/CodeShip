@@ -39,7 +39,7 @@ export class SimTanks {
   private cull = 0;
 
   constructor(
-    scene: THREE.Scene,
+    scene: THREE.Object3D,
     at: readonly { readonly x: number; readonly y: number; readonly z: number; readonly rot?: number; readonly plan?: number }[],
     root: HTMLElement,
   ) {

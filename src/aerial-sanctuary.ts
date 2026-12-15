@@ -50,8 +50,9 @@ import { SEA_Y } from "@modules/aerial-sanctuary/data/layout";
 import { HOLLOW, NAVE, SPECIAL_FLOOR, burbujas, obstaculosVuelo, ceilingAt, dropLimit, inHallScene, isHallLake, recintoVuelo, type EscenaPisos } from "@modules/aerial-sanctuary/data/montana";
 import { caminoDeVuelo, porche } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { moverAire } from "@modules/aerial-sanctuary/data/agua-nave";
+import { aBordo, aMarco, alCruzar, deMarco, sentidoAMarco, sentidoDeMarco } from "@modules/aerial-sanctuary/domain/marco-giro";
 import type { FormaEco } from "@modules/magia/domain/eco";
-import { miradorDe } from "@modules/aerial-sanctuary/data/centro-galactico";
+import { giroEn, miradorDe } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { ZONA_KEY, llegadaEscena, nivelEscena, zonaEscena } from "./nivel-escena";
 import { CAPA_ISLA, LLEGADA, PUERTA, REINO, RETIRADO_S3, ajustarFondo, alturaReino, areaRetirada, mundoDeZona, recintoDeZona, zonaDeArea, zonaDePunto, type LlegadaZona, type ZonaS3 } from "@modules/aerial-sanctuary/data/reino-nubes";
 import { cumbre, llegadaEnVuelo, puertaZona, umbralSubida } from "@modules/aerial-sanctuary/domain/umbral-zonas";
@@ -267,6 +268,25 @@ scene.add(outside, inside);
  * size) and is drawn with the islands.
  */
 const nave = NUBES ? new THREE.Group() : inside;
+/**
+ * D8 (T131): the 2's solar system turns as one body (data/centro-galactico.ts `MOVIMIENTO`). What goes in its spheres (their
+ * floors, sanctuary 1's things on them, the props and the masters) is drawn in `sistema`, turned with it round the Sun's
+ * vertical each frame (domain/marco-giro.ts: aboard, everything there is still, in the frame); `marcoEscena`, the same for
+ * what is put in the scene (the posts' stages and machines, the trainers, the mission's beam); `cuerpoG`, her figure and
+ * her spells, drawn where she is: turned too while she is aboard (her coordinates are the frame's), not in the water.
+ */
+const GIRA = NIVEL === 2;
+const sistema = new THREE.Group();
+sistema.name = "sistema";
+nave.add(sistema);
+const marcoEscena = new THREE.Group();
+marcoEscena.name = "sistema-escena";
+const cuerpoG = new THREE.Group();
+cuerpoG.name = "cuerpo";
+scene.add(marcoEscena, cuerpoG);
+/** Whether a thing (its middle) is aboard a sphere of the system: drawn in `sistema` (only in the 2). */
+const enSistema = (p: { readonly x: number; readonly y: number; readonly z: number }): boolean => GIRA && !!aBordo(p);
+const enSistemaCaja = (q: { x0: number; x1: number; z0: number; z1: number }, y: number): boolean => enSistema({ x: (q.x0 + q.x1) / 2, y, z: (q.z0 + q.z1) / 2 });
 const inHall = inHallScene;
 const s1Waters = new Set(L.hollow.s1.world.waters.map((w) => w.id));
 // (On the clouds, D62, the floors are sanctuary 1's to draw, and the clouds' tops round them s3-pisos-nube.ts's.)
@@ -289,12 +309,21 @@ outside.add(seaMesh, buildFloors(floorsOut), buildWater(watersOut), buildBlocks(
 if (REINO_Z) seaMesh.removeFromParent();
 // D113 (T89): the wooden decks round the floors and the structures in the kingdom (their landings, walked on).
 if (REINO_Z) outside.add(woodDeck(WORLD.floors.filter((f) => f.id.includes(":cubierta-")), "rellanos-madera"));
-nave.add(buildFloors(floorsIn), buildWater(watersIn), buildBlocks(L.blocks.filter((q) => inHall(q.x0, q.z0))), buildFixtures(L.fixtures.filter((f) => inHall(f.x, f.z))), buildMountain(L));
+{
+  // D8: what is aboard a sphere, in `sistema` (turned with it); the rest of the ship stays.
+  const fl = (f: (typeof floorsIn)[number]) => enSistemaCaja(f, f.y + 0.1);
+  const wa = (w: (typeof watersIn)[number]) => enSistemaCaja(w, (w.yBottom + w.yTop) / 2);
+  const bl = (q: (typeof L.blocks)[number]) => enSistemaCaja(q, (q.y0 + q.y1) / 2);
+  const blocksIn = L.blocks.filter((q) => inHall(q.x0, q.z0));
+  const fixturesIn = L.fixtures.filter((f) => inHall(f.x, f.z));
+  nave.add(buildFloors(floorsIn.filter((f) => !fl(f))), buildWater(watersIn.filter((w) => !wa(w))), buildBlocks(blocksIn.filter((q) => !bl(q))), buildFixtures(fixturesIn.filter((f) => !enSistema(f))), buildMountain(L));
+  if (GIRA) sistema.add(buildFloors(floorsIn.filter(fl)), buildWater(watersIn.filter(wa)), buildBlocks(blocksIn.filter(bl)), buildFixtures(fixturesIn.filter(enSistema)));
+}
 // The floors' bubbles round the middle (D43, T51, D60: s3-pisos-esfera.ts); on the clouds, the flat tops of their
 // cumulus (D62, s3-pisos-nube.ts).
 if (NUBES && !ZONA) outside.add(buildCimasNube(L.hollow.esferas, L.nubes?.estructuras));
 const pisosEsfera = NUBES ? undefined : buildPisosEsfera(L.hollow.esferas);
-if (pisosEsfera) nave.add(pisosEsfera);
+if (pisosEsfera) (GIRA ? sistema : nave).add(pisosEsfera);
 const pielPisos = (pisosEsfera?.getObjectByName("esferas-piel") as THREE.Mesh | undefined)?.material as THREE.ShaderMaterial | undefined;
 /** The ship's water's bubbles of air (D60): the floors' first (still), then the solar system's (moved with it each frame). */
 const aireFijas = L.hollow.aire.length;
@@ -314,7 +343,7 @@ for (const n of ["mar", "mar-desde-abajo"]) s1Hall.getObjectByName(n)?.removeFro
 // their frame and braces (data/molinos-arbol.ts).
 if (NUBES) for (const n of REINO_Z ? [] : ["losas", "anillos", "armazon", "cima-losa"]) for (let o = s1Hall.getObjectByName(n); o; o = s1Hall.getObjectByName(n)) o.removeFromParent();
 // On the island (D110) the floors are not there: they are the kingdom's.
-if (!ISLA_Z) (NUBES ? outside : nave).add(s1Hall);
+if (!ISLA_Z) (NUBES ? outside : GIRA ? sistema : nave).add(s1Hall);
 // The colossal trees, cedars of Lebanon up to near the roof, their roots in the clear lake (s3-giant-trees.ts).
 const giantTrees = buildGiantTrees(L.hollow.trees);
 nave.add(giantTrees);
@@ -346,7 +375,7 @@ for (const o of [...parts.root.children]) {
     o.removeFromParent();
     continue;
   }
-  (inHall(o.position.x, o.position.z) ? inside : outside).add(o);
+  (enSistema(o.position) ? sistema : inHall(o.position.x, o.position.z) ? inside : outside).add(o);
 }
 /**
  * D111 (T88): the kingdom's sky, black by day with the Sun, the Earth's curve and the sea of clouds 28 km below
@@ -411,7 +440,7 @@ const rig = new THREE.Group();
 const tallaRig = new THREE.Group();
 tallaRig.add(avatar.root);
 rig.add(tallaRig);
-scene.add(rig);
+cuerpoG.add(rig);
 const EYE_M = 1.45;
 
 // The flying craft: one of each, shown only while she flies.
@@ -468,10 +497,45 @@ let scanAt = 0;
  * buildings with all their furniture, thousands of solids, so a step scans only the cells round her (and the biome's
  * ground, everywhere).
  */
-const walkIndex = new WalkIndex(WORLD);
+/**
+ * D8 (T131): in the 2, two walk worlds. Aboard a sphere (`enMarco`) she walks in the frame that turns with the solar system
+ * (domain/marco-giro.ts): the floors' boxes as they are, and the ship's water with its bubbles where they stand at the
+ * turn's start. In the water (the ship's coordinates) the bubbles are where they are now (moved each frame: moverAire) and
+ * the floors' boxes do not count (they are where their spheres were: ghosts in the water).
+ */
+const aboardBox = (q: { x0: number; x1: number; z0: number; z1: number }, y: number) => !!aBordo({ x: (q.x0 + q.x1) / 2, y, z: (q.z0 + q.z1) / 2 });
+const WORLD_MARCO: WalkWorld = GIRA ? { ...WORLD, waters: WORLD.waters.map((w) => (isHallLake(w.id) ? { ...w, air: L.hollow.aire.slice() } : w)) } : WORLD;
+const WORLD_MUNDO: WalkWorld = GIRA
+  ? { ...WORLD, floors: WORLD.floors.filter((f) => !aboardBox(f, f.y + 0.1)), solids: WORLD.solids.filter((q) => !aboardBox(q, (q.y0 + q.y1) / 2)), waters: WORLD.waters.filter((w) => isHallLake(w.id) || !aboardBox(w, (w.yBottom + w.yTop) / 2)) }
+  : WORLD;
+const walkIndex = new WalkIndex(WORLD_MARCO);
+const walkIndexMundo = GIRA ? new WalkIndex(WORLD_MUNDO) : walkIndex;
+/**
+ * D8: whether her coordinates (`body`, `yaw`) are the turning frame's (aboard a sphere) or the ship's (in its water). She
+ * passes from one to the other crossing a bubble's skin (`cruzarMarco`); always false out of the 2.
+ */
+let enMarco = false;
+/** D8: the solar system's turn now, radians (0 out of the 2). */
+const giro = (): number => (GIRA ? giroEn(centro.t) : 0);
+type P3s = { readonly x: number; readonly y: number; readonly z: number };
+/** D8: a point of the data (the way graph, the machines: the frame's if it is aboard a sphere, else the ship's), in her coordinates. */
+function alCuerpo(p: P3s): P3s {
+  if (!GIRA) return p;
+  const a = giro();
+  if (a === 0 || !!aBordo(p) === enMarco) return p;
+  return enMarco ? aMarco(p, a) : deMarco(p, a);
+}
+/** D8: a point of the frame (the masters, the trainers: always the frame's), in her coordinates. */
+const marcoAlCuerpo = (p: P3s): P3s => (!GIRA || enMarco ? p : deMarco(p, giro()));
+/** D8: a point in her coordinates (by default, her), in the frame. */
+const enElMarco = (p: P3s = body): P3s => (!GIRA || enMarco ? p : aMarco(p, giro()));
+/** D8: a point in her coordinates (by default, her), in the ship's (the world: the kraken, the fauna, the gates). */
+const enElMundo = (p: P3s = body): P3s => (!GIRA || !enMarco ? p : deMarco(p, giro()));
+/** D8: her, in the coordinates of a point of the data (see `alCuerpo`). */
+const cuerpoPara = (p: P3s): P3s => (GIRA && aBordo(p) ? enElMarco() : enElMundo());
 const withGround = new WeakMap<WalkWorld, WalkWorld>();
 function worldAt(x: number, z: number, y: number = body?.y ?? 0): WalkWorld {
-  const w = walkIndex.near(x, z, y);
+  const w = (enMarco ? walkIndex : walkIndexMundo).near(x, z, y);
   if (!WORLD.grounds?.length) return w;
   let g = withGround.get(w);
   if (!g) withGround.set(w, (g = { ...w, grounds: WORLD.grounds }));
@@ -479,6 +543,7 @@ function worldAt(x: number, z: number, y: number = body?.y ?? 0): WalkWorld {
 }
 // D110 (T88): in the 3, each zone's arrival (the door's, the Mapa's point, or a new game's: the kingdom's campus).
 const startPoint = byPoint.get(NIVEL === 2 ? (L.hollow.entradas.find((e) => e.id === "entrenamiento:piso-1")?.point ?? L.start) : ZONA ? (llegadaEscena()?.punto ?? LLEGADA[ZONA]) : L.start) ?? byPoint.get(L.start)!;
+enMarco = GIRA && !!aBordo(startPoint);
 let body: Body = placeAt(worldAt(startPoint.x, startPoint.z, startPoint.y), startPoint.x, startPoint.y, startPoint.z)!;
 let yaw = Math.PI;
 let pitch = -0.08;
@@ -507,6 +572,41 @@ let flyUp = false;
 let flyDown = false;
 /** Landing (the spell «Volar» cancelled in the air): down until she touches a floor or the water. */
 let aterrizando = false;
+/**
+ * D8 (T131): crossing a bubble's skin she passes from the ship's coordinates to the turning frame's (going in) or back
+ * (going out), at the same place of the world and looking the same way (domain/marco-giro.ts alCruzar): her flight too.
+ */
+function cruzarMarco(): void {
+  if (!GIRA) return;
+  const a = giro();
+  const s = alCruzar({ p: body, yaw, enMarco }, a);
+  if (s.enMarco === enMarco) return;
+  const d = s.yaw - yaw;
+  const pasar = (p: P3s) => (s.enMarco ? aMarco(p, a) : deMarco(p, a));
+  body = { ...body, x: s.p.x, y: s.p.y, z: s.p.z };
+  yaw = s.yaw;
+  walk.facing += d;
+  if (vuelo.flying) {
+    vuelo.at = pasar(vuelo.at);
+    vuelo.v = s.enMarco ? sentidoAMarco(vuelo.v, a) : sentidoDeMarco(vuelo.v, a);
+    vuelo.facing += d;
+  }
+  enMarco = s.enMarco;
+}
+/** D8: her in the coordinates of a point of the data (a teleport, a machine she sits at): the frame's if it is aboard. */
+function ponerseEnSistemaDe(p: P3s): void {
+  ponerseEn(GIRA && !!aBordo(p));
+}
+/** D8: her coordinates to the frame's (`m`) or the ship's, at the same place of the world. */
+function ponerseEn(m: boolean): void {
+  if (!GIRA || m === enMarco) return;
+  const a = giro();
+  const q = m ? aMarco(body, a) : deMarco(body, a);
+  body = { ...body, x: q.x, y: q.y, z: q.z };
+  yaw += m ? -a : a;
+  walk.facing += m ? -a : a;
+  enMarco = m;
+}
 /** Back on her feet where she is (landed, or a route, a gate, a teleport moved her): the flight is over. */
 function endFlight(): void {
   if (vuelo.flying) walk.facing = vuelo.facing;
@@ -758,7 +858,7 @@ function openJornada(): void {
     vistas: vistasGuia("jornada"),
     plan: s3Plan,
     steps: filas.map((f) => f.step),
-    me: toPlan(body),
+    me: toPlan(enElMarco()),
     onGo: (i) => filas[i]?.go?.(),
   });
 }
@@ -776,23 +876,27 @@ function openMissions(): void {
       const enc = t.id === LAUNCH_TASK ? "" : encargadosDelDia(dia()).filter((e) => e.shift.manana === post || e.shift.mediodia === post).map((e) => e.nombre).join(" y ");
       return { icon: t.id === LAUNCH_TASK ? "🛰️" : POST_ICON[post] ?? "•", text: t.title.replace(/^\d+\. /, ""), detail: m ? `${islandById.get(m.island)!.name} · ${m.label}${enc ? ` · encargados: ${enc}` : ""}` : undefined, at: m ? toPlan(m) : undefined, state: states[i]! };
     }),
-    me: toPlan(body),
+    me: toPlan(enElMarco()),
     onGo: (i) => goToTask(tasks[i]!),
   });
 }
 menu.add({ className: "s3-missions", icon: ICON.tasks, label: "Tareas", key: "T", window: "misiones", order: 1, pad: true }, () => openTareas());
 const missionArrow = new GuideArrow(ui);
 const missionBeacon = new GuideBeacon(2);
-scene.add(missionBeacon.root);
+marcoEscena.add(missionBeacon.root);
 /** Each frame: the arrow and the beam to the next post (not inside the mountain, nor in a challenge or a flight). */
 function guideMission(dt: number): void {
   const t = tasks[missionStep()];
   const m = t && machineOfTask(t);
-  const show = m && mode.kind === "libre" && Math.hypot(m.x - body.x, m.z - body.z) > 6 ? m : undefined;
+  // D8: the post in her coordinates (aboard, the frame's); the beam is drawn in the frame (marcoEscena).
+  const mc = m && alCuerpo(m);
+  const show = m && mc && mode.kind === "libre" && Math.hypot(mc.x - body.x, mc.z - body.z) > 6 ? m : undefined;
   // The beam stands over the post where it is (in the hall or outside: the beacon is in both places' scene).
-  missionBeacon.update(dt, show && { x: show.x, y: show.y, z: show.z });
+  const sb = show && (GIRA && !aBordo(show) ? aMarco(show, giro()) : show);
+  missionBeacon.update(dt, sb && { x: sb.x, y: sb.y, z: sb.z });
   const post = t ? Number(t.id.replace("s3-puesto-", "")) : 0;
-  missionArrow.point(body, show && wayTo(show), yaw, t?.id === LAUNCH_TASK ? "🛰️" : POST_ICON[post] ?? "");
+  const way = show && wayTo(show);
+  missionArrow.point(body, way && alCuerpo({ y: show.y, ...way }), yaw, t?.id === LAUNCH_TASK ? "🛰️" : POST_ICON[post] ?? "");
 }
 
 /**
@@ -950,6 +1054,8 @@ function personasDelMapa(): AreaPerson[] {
 const siguiendo = new Seguimiento();
 function aparecerJunto(q: { x: number; y: number; z: number }): void {
   // T129 (A1 en vivo): `puntoJunto` da el rumbo del 1 (de +z hacia +x); aquí adelante es (−sin, −cos): mirándolo.
+  // D8: the masters and the trainers live in the turning frame.
+  ponerseEn(GIRA);
   const { x, z } = puntoJunto(q);
   const mira = Math.atan2(-(q.x - x), -(q.z - z));
   const b = placeAt(worldAt(x, z, q.y), x, q.y, z);
@@ -980,7 +1086,7 @@ function irAPersonaje(label: string, donde: () => { x: number; y: number; z: num
 function frameSiguiendo(dt: number): void {
   if (!siguiendo.activo) return;
   const mv = walker.move();
-  const q = siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0 || mode.kind !== "libre", body);
+  const q = siguiendo.frame(dt, mv.forward !== 0 || mv.right !== 0 || mode.kind !== "libre", { ...body, ...enElMarco() });
   if (q) aparecerJunto(q);
 }
 function goToTrainer(id: string): void {
@@ -1026,14 +1132,14 @@ const SHEET: SessionText = { title: "", progress: "Pasos", lives: "Intentos", or
 // D119 (T95): post 6 (the ship's water) only in the 2.
 const stages = new Map<number, Stage>(STAGED_POSTS.flatMap((p) => { const st = stageFor(L, p); return st ? [[p, st] as const] : []; }));
 const stage = new S3Stage([...stages.values()]);
-scene.add(stage.root);
+marcoEscena.add(stage.root);
 // The machines that move while a phase-5 post is acted (the centrifuge, the Il-76MDK, the simulators' screens).
 const rigs = new S3Rigs(parts, stages, L.k);
-scene.add(rigs.root);
+marcoEscena.add(rigs.root);
 // Phase 6: post 10's Electron and her own Falcon 9 (s3-launch.ts).
 const padStage = launchStage(L);
 const launch = new S3Launch(parts, L, stages.get(10), padStage);
-scene.add(launch.root);
+marcoEscena.add(launch.root);
 // D116 (T91): the launch pad is the kingdom's.
 if (ISLA_Z) launch.pad?.removeFromParent();
 // D144 (T109): and the Starship tower (D140), the kingdom's too: on the island only their columns from the sea show (s3-molinos.ts).
@@ -1041,7 +1147,7 @@ if (ISLA_Z) launch.root.getObjectByName("torre-starship")?.removeFromParent();
 launch.painter = paintRendezvous;
 // D119 (T95): post 6 in the 2, the spacewalk run in the ship's water (the ISS section and the safety divers).
 const nblAgua = stages.get(6) ? new S2NblAgua(stages.get(6)!) : undefined;
-if (nblAgua) scene.add(nblAgua.root);
+if (nblAgua) marcoEscena.add(nblAgua.root);
 stage.mounts = new Map([...rigs.mounts, ...launch.mounts, ...(nblAgua?.mounts ?? [])]);
 stage.onCue = (c) => {
   rigs.cue(c);
@@ -1052,7 +1158,7 @@ rigs.painter = paintSimScreen;
 // Post 8's simulators flown by hand (Dragon's docking, the LM's landing).
 // (T91: the 3 has no simulators' rooms, the cuartel's are the 2's: there only the launch's rendezvous by hand, in her seat.)
 const lmBlock = L.blocks.find((q) => q.look === "lm-maqueta");
-const sims = new S3Simulators(root, scene, (stages.get(8) ?? padStage)!, lmBlock ? { x: (lmBlock.x0 + lmBlock.x1) / 2, y: 0, z: (lmBlock.z0 + lmBlock.z1) / 2 } : { x: 0, y: -9000, z: 0 });
+const sims = new S3Simulators(root, marcoEscena, (stages.get(8) ?? padStage)!, lmBlock ? { x: (lmBlock.x0 + lmBlock.x1) / 2, y: 0, z: (lmBlock.z0 + lmBlock.z1) / 2 } : { x: 0, y: -9000, z: 0 });
 /** The machine whose simulator she is flying (its sign comes back when she is done). */
 let simAt = "";
 sims.onSay = (t) => say(t, 6);
@@ -1083,7 +1189,7 @@ const passed = new Set<number>();
 /** The giant insects she has surpassed (passed each one's exam at its post; T21, data/encargados.ts). */
 const superados = new Set<string>();
 // The biome's island: its living food chain and the census board (s3-biome.ts, docs/design/bioma-s3.md).
-const biome = new S3Biome(outside, ui, L, inside);
+const biome = new S3Biome(outside, ui, L, GIRA ? sistema : inside);
 // D110 (T88): the mountain, its flora and its fauna are the island's: not drawn in the kingdom.
 if (REINO_Z) biome.view.root.visible = false;
 for (const p of biome.points) byPoint.set(p.id, p);
@@ -1164,10 +1270,29 @@ const emblemaS2 = NIVEL === 2 ? new S2Emblema(inside, ui, L) : undefined;
 // T120 (D158): and out (the emblem first: its kraken) of the kraken's body (its covering balls, s2-emblema.ts krakenBolas).
 const faunaAbisal = NIVEL === 2 ? new S2FaunaAbisal(inside, L.hollow.recinto, () => emblemaS2?.aireConKraken(L.hollow.aire) ?? L.hollow.aire, Number(settings.value.animalsPerPerson)) : undefined;
 if (emblemaS2) emblemaS2.cineLibre = () => mode.kind !== "reto" && mode.kind !== "mano" && mode.kind !== "duelo";
-// T120 (D158): the maestros' swims and flights go round the kraken's body (domain/kraken.ts esquivaKraken).
+/**
+ * D8 (T131): a way in the turning frame (`delMarco`: aboard, hers; the masters', always) or in the ship's coordinates, bent
+ * round the kraken where it is now (the ship's), back in its own coordinates.
+ */
+function esquivaKrakenDesde<T extends P3s>(pts: readonly T[], delMarco: boolean): P3s[] {
+  if (!emblemaS2) return [...pts];
+  const a = giro();
+  if (!delMarco || a === 0) return emblemaS2.esquivaKraken(pts);
+  return emblemaS2.esquivaKraken(pts.map((p) => deMarco(p, a))).map((p) => aMarco(p, a));
+}
+/** D1, D8: a point in her coordinates, out of the kraken's body (the ship's). */
+function fueraDelKraken<T extends P3s>(p: T): T {
+  if (!emblemaS2) return p;
+  const a = giro();
+  if (!enMarco || a === 0) return emblemaS2.fueraDelKraken(p);
+  const w = deMarco(p, a);
+  const f = emblemaS2.fueraDelKraken(w);
+  return f === w ? p : { ...p, ...aMarco(f, a) };
+}
+// T120 (D158): the maestros' swims and flights go round the kraken's body (domain/kraken.ts esquivaKraken). D8: theirs are the frame's.
 if (emblemaS2) {
   const vuelo = biome.maestros.vida.vuelo;
-  biome.maestros.vida.vuelo = (a, b) => emblemaS2.esquivaKraken(vuelo ? vuelo(a, b) : [a, b]);
+  biome.maestros.vida.vuelo = (a, b) => esquivaKrakenDesde(vuelo ? vuelo(a, b) : [a, b], GIRA);
 }
 // D103 (T80): the plant's console shows its live balance (O₂, water, kWh) when she stands at it (s2-consola-planta.ts).
 const consolaS2 = NIVEL === 2 ? new S2ConsolaPlanta(ui, HOLLOW.x, HOLLOW.z) : undefined;
@@ -1285,6 +1410,8 @@ function stop(why?: string): void {
 function placeAtPoint(id: string): boolean {
   const p = byPoint.get(id);
   if (!p) return false;
+  // D8: a point aboard a sphere is the turning frame's; the rest (the gates, the lock, the water), the ship's.
+  ponerseEnSistemaDe(p);
   const b = placeAt(worldAt(p.x, p.z, p.y), p.x, p.y, p.z);
   // T129 (D6 en vivo): en el agua delante de la compuerta de la planta (por «Ir» o al volver de ella), mirándola.
   if (id === PUNTO_COMPUERTA_PLANTA) {
@@ -1380,10 +1507,13 @@ const entradaName = (point: string) => {
   const e = L.hollow.entradas.find((q) => q.point === point);
   return !e ? point : e.building && !e.label.toLowerCase().includes(e.building.toLowerCase()) ? `${e.building} · ${e.label.toLowerCase()}` : e.label;
 };
-function flyBetween(from: { x: number; y: number; z: number }, to: { x: number; y: number; z: number }, label: string, then: () => void): void {
+function flyBetween(desde: { x: number; y: number; z: number }, hasta: { x: number; y: number; z: number }, label: string, then: () => void): void {
+  // D8: both ends (points of the way graph) in her coordinates: aboard, the turning frame's.
+  const from = alCuerpo(desde);
+  const to = alCuerpo(hasta);
   const camino = caminoDeVuelo(from, to, obstaculosVuelo(L), recintoVuelo(L));
-  // T120 (D158): in the 2, round the kraken's body.
-  const pts = (emblemaS2 ? emblemaS2.esquivaKraken(camino) : camino).map((p) => ({ x: p.x, y: p.y, z: p.z, fly: true }));
+  // T120 (D158): in the 2, round the kraken's body (in the ship's coordinates).
+  const pts = (emblemaS2 ? esquivaKrakenDesde(camino, enMarco) : camino).map((p) => ({ x: p.x, y: p.y, z: p.z, fly: true }));
   mode = { kind: "volando", r: carpetPath(pts), s: 0, label, then, climb: 0, ride: inHall(from.x, from.z) || inHall(to.x, to.z) ? VUELO_RUTA_NAVE : VUELO_RUTA };
 }
 function frameVolando(dt: number, m: Extract<Mode, { kind: "volando" }>): void {
@@ -1438,6 +1568,8 @@ function passGate(id: string, from: "fuera" | "dentro"): void {
 
 /** Sleep or eat at a campus machine: in the nearest bed or chair, for a few seconds of the scene. */
 function startActo(m: MachineDef, kind: "cama" | "silla", pose: string, seconds: number, label: string, then: () => void): void {
+  // D8: at a machine aboard a sphere, in the turning frame (the posts, their stages and the beds are its).
+  ponerseEnSistemaDe(m);
   let best: { f: (typeof L.fixtures)[number]; d: number } | undefined;
   for (const f of L.fixtures) {
     if (f.kind !== kind || Math.abs(f.y - m.y) > 1) continue;
@@ -1467,6 +1599,8 @@ function frameActo(dt: number, m: Extract<Mode, { kind: "acto" }>): void {
  */
 function startEsclusa(destino?: string): void {
   if (!fondoS2) return;
+  // D8: the lock and its submarine are the ship's (fixed): her in its coordinates.
+  ponerseEn(false);
   const E = { x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r };
   const ride = (subir: boolean, then: () => void) => {
     const tramos = viajeEsclusa(E, subir);
@@ -1642,10 +1776,12 @@ const compuertaHost = new CompuertaHost({
  * (application/animations.ts `stepAnimation`: its gesture or, by the step's verb, the step player's action).
  */
 const serviceSteps = new StepShow();
-scene.add(serviceSteps.root);
+marcoEscena.add(serviceSteps.root);
 
 /** A campus service's challenge (data/campus.ts CAMPUS_RETOS), on the sheet like every other, acted out at the service. */
 function startService(m: MachineDef): void {
+  // D8: at a machine aboard a sphere, in the turning frame (the posts, their stages and the beds are its).
+  ponerseEnSistemaDe(m);
   const q = m.reto ? retoDeServicio(m.reto) : undefined;
   if (!q) return;
   const r = procedureReto(q);
@@ -1806,7 +1942,7 @@ function encargadoFig(e: Encargado, aparece: boolean): EncargadoFigura {
   if (!f) {
     f = new EncargadoFigura(e.id, e.nombre);
     encargadoFigs.set(e.id, f);
-    scene.add(f.rig);
+    marcoEscena.add(f.rig);
   }
   f.rig.visible = true;
   if (aparece) f.aparece();
@@ -1829,6 +1965,8 @@ const DUELO_PAD: readonly { letter: "A" | "B" | "X" | "Y" | "L" | "R" | "ZR" | "
 ];
 const HER_ANSWER: Readonly<Record<string, string>> = { bloquear: "brace", recibir: "reach", caricia: "reach-one", juego: "stand-hands", broma: "arms-up", alabar: "arms-up", premio: "reach-one" };
 function startDuelo(m: MachineDef): void {
+  // D8: at a machine aboard a sphere, in the turning frame (the posts, their stages and the beds are its).
+  ponerseEnSistemaDe(m);
   const post = m.post!;
   // T64 (D64): the giant insects belong to the air: their friendly duels are the 3's; the 2 has no insects.
   if (NIVEL === 2) return say("Los insectos gigantes son del santuario 3: aquí, en el 2, no hay duelos con ellos", 5);
@@ -1973,6 +2111,8 @@ function dueloText(d: ReturnType<typeof dueloEn>): string {
 }
 
 function startPost(m: MachineDef): void {
+  // D8: at a machine aboard a sphere, in the turning frame (the posts, their stages and the beds are its).
+  ponerseEnSistemaDe(m);
   const post = m.post!;
   const st = stationFor(post);
   const where = stages.get(post);
@@ -2072,6 +2212,8 @@ function padFor(first: Stage["her"] extends Partial<Record<infer K, unknown>> ? 
   return { ...st, her: { [first]: spot, ...rest } };
 }
 function startLaunch(m: MachineDef): void {
+  // D8: at a machine aboard a sphere, in the turning frame (the posts, their stages and the beds are its).
+  ponerseEnSistemaDe(m);
   if (!padStage) return;
   if (!tengoPermiso()) return say(SIN_PERMISO, 7);
   if (!passed.has(13)) return say("Primero, el traje (puesto 13)");
@@ -2295,6 +2437,8 @@ function nearestMachine(): MachineDef | undefined {
     // On a wall (the residence's) it is reached in 3D: its «height» there is along the wall's normal.
     // T105 (D137): a gate in the ship's water is reached in 3D from far (swimming or flying to it).
     // T113: to the whole stretch from its point to the gate on the wall (domain/alcance.ts).
+    // D8: her in the machine's coordinates (aboard a sphere, the turning frame's).
+    const body = cuerpoPara(m);
     if (m.reachM) {
       const d = distanciaAlcance(m, body);
       if (d <= m.reachM && (!best || d < best.d)) best = { m, d };
@@ -2412,7 +2556,7 @@ settingsPanel.onClose = () => avatar.pose("stand");
 // tank takes her into them as in sanctuary 1 (Berón 2026-12-07: «He visto la lista de microcosmos en la piscina y creo
 // que ninguna ha funcionado»: here the tank was only drawn). The shared host (src/micro-host.ts) loads, runs and lets
 // go of each; out through its portal she is back in front of the tank.
-const simTanks = new SimTanks(scene, L.hollow.s1.instances.filter((i) => i.model === "simulador"), root);
+const simTanks = new SimTanks(marcoEscena, L.hollow.s1.instances.filter((i) => i.model === "simulador"), root);
 const microPicker = new RetoPicker(root);
 const MICRO_MACHINE = "Máquina de simulación";
 /** From the tank's centre: its door is 6,4 m out on sanctuary 1's plan, drawn bigger on the floor (`plan`). */
@@ -2495,7 +2639,8 @@ function estrecho(alto: number): boolean {
   return w.solids.some((q) => q.y0 > body.y + 1.7 && q.y0 < body.y + alto && over(q)) || w.floors.some((f) => f.y > body.y + 1.7 && f.y < body.y + alto + 0.3 && over(f));
 }
 const grimorio = new GrimorioJugadora(
-  scene,
+  // D8: her spells are drawn where she is, in her coordinates (cuerpoG).
+  cuerpoG,
   {
     say,
     estrecho,
@@ -2503,8 +2648,9 @@ const grimorio = new GrimorioJugadora(
     // T31 (D10, the spells do something): who is round her (the trainers, the giant insects, the mountain's animals),
     // her mission, her body, the sea (the elementals, only in the air over the sea: D7) and where she looks.
     seres: () => [
-      ...crowd.positions().map((q) => ({ x: q.x, y: q.y, z: q.z, nombre: trainerById(q.id).name, clase: "persona" as const })),
-      ...biome.maestros.last.filter((h) => !h.oculto).map((h) => ({ x: h.x, y: h.y, z: h.z, nombre: nombreMaestro(h.id), clase: "persona" as const })),
+      // D8: they live in the turning frame: in her coordinates.
+      ...crowd.positions().map((q) => ({ ...marcoAlCuerpo(q), nombre: trainerById(q.id).name, clase: "persona" as const })),
+      ...biome.maestros.last.filter((h) => !h.oculto).map((h) => ({ ...marcoAlCuerpo(h), nombre: nombreMaestro(h.id), clase: "persona" as const })),
       ...(inHall(body.x, body.z) ? [] : biome.real.poses().filter((q) => !q.hidden).map((q) => ({ x: q.x, y: q.y, z: q.z, nombre: q.label.split(":")[0]!.split(",")[0]!, clase: "animal" as const }))),
     ],
     // D10 (T129): con la «Ecovisión», la nave del 2 da eco como el fondo: su pared (vista desde dentro), sus burbujas de
@@ -2514,7 +2660,8 @@ const grimorio = new GrimorioJugadora(
           ecoFormas: (): FormaEco[] => inHall(body.x, body.z)
             ? [
                 { tipo: "esfera", x: HOLLOW.x, y: NAVE.waistY, z: HOLLOW.z, r: NAVE.r },
-                ...L.hollow.aire.map((b): FormaEco => ({ tipo: "esfera", x: b.x, y: b.y, z: b.z, r: b.r })),
+                // D8: the bubbles where they are now (the ship's coordinates), in hers.
+                ...L.hollow.aire.map((b): FormaEco => ({ tipo: "esfera", ...(enMarco ? aMarco(b, giro()) : b), r: b.r })),
                 ...mundoVuelo(worldAt(body.x, body.z, body.y)).boxes.map((b): FormaEco => ({ tipo: "caja", x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1, z0: b.z0, z1: b.z1 })),
               ]
             : [],
@@ -2525,7 +2672,8 @@ const grimorio = new GrimorioJugadora(
       const m = t && machineOfTask(t);
       // In the other place (the hall or outside), to the gate on the way (as the mission's arrow).
       const w = m && wayTo(m);
-      return m && w ? { x: w.x, y: w === m ? m.y : body.y, z: w.z, nombre: w === m ? t.title : `${t.title} (por la compuerta)` } : undefined;
+      // D8: in her coordinates.
+      return m && w ? { ...alCuerpo({ x: w.x, y: w === m ? m.y : body.y, z: w.z }), nombre: w === m ? t.title : `${t.title} (por la compuerta)` } : undefined;
     },
     cuerpo: domenica,
     nivelDelMar: SEA_Y,
@@ -2687,6 +2835,8 @@ if (session.resume) {
   const s = session.resume.state as AerialState;
   days = s.boardDays;
   // D112: through the door she arrives at the zone's arrival (startPoint), not where the save had her.
+  // D8: the system starts its turn again with the game (centro.t 0): the frame's and the ship's coordinates are one.
+  enMarco = GIRA && !!aBordo(s.at);
   const b = llegadaEscena() ? undefined : placeAt(worldAt(s.at.x, s.at.z, s.at.y), s.at.x, s.at.y + 0.01, s.at.z);
   if (b) body = b;
   if (typeof s.yaw === "number") yaw = s.yaw;
@@ -2711,7 +2861,7 @@ const crowd = new TrainerCrowd(L, stages, TRAINERS, hour(), (t) => entrenadoraDe
   areaSpot: (id, a) => sitioEnArea(L, id, a, hour(), dia()),
   comedorSpot: (id) => sitioEnComedor(L, id),
 });
-scene.add(crowd.root);
+marcoEscena.add(crowd.root);
 // D7: the class of elementals over the sea, 16–18 (s3-clase.ts): the maestros and the people of the day teach the newcomers.
 const clase = new S3Clase(outside, fueraPlan.clase, {
   mar: () => marFuera,
@@ -2751,7 +2901,9 @@ const camAt = new THREE.Vector3();
 const camUp = new THREE.Vector3(0, 1, 0);
 
 /** Move her by up to `d` metres towards (x, y, z), in small steps; true when there. */
-function moveToward(p: { x: number; y: number; z: number }, d: number): boolean {
+function moveToward(punto: { x: number; y: number; z: number }, d: number): boolean {
+  // D8: a point of the way in her coordinates (aboard a sphere, the frame's).
+  const p = alCuerpo(punto);
   let left = d;
   while (left > 1e-6) {
     const dx = p.x - body.x;
@@ -2772,6 +2924,7 @@ function moveToward(p: { x: number; y: number; z: number }, d: number): boolean 
 }
 
 function frameRoute(dt: number, m: Extract<Mode, { kind: "ruta" }>): void {
+  cruzarMarco();
   const target = m.pts[m.i]!;
   const before = { x: body.x, y: body.y, z: body.z };
   const prev = body;
@@ -2884,6 +3037,8 @@ function frameFlight(dt: number, m: Extract<Mode, { kind: "vuelo" }>): void {
 function frameFree(dt: number): void {
   // Moved by something else (a teleport, a gate, a saved game) while flying: on her feet there.
   if (vuelo.flying && Math.hypot(vuelo.at.x - body.x, vuelo.at.y - body.y, vuelo.at.z - body.z) > 2) endFlight();
+  // D8: in or out of a sphere's bubble, to the turning frame or back.
+  cruzarMarco();
   if (vuelo.flying) return frameFly(dt);
   const c = walk.carry(dt, body);
   body = c.body;
@@ -2901,7 +3056,7 @@ function frameFree(dt: number): void {
   body = walk.move(dt, body, { ...mv, yaw, pitch, run: corre(), gear: walk.gear, boost: body.motion === "agua" ? grimorio.nado : grimorio.paso });
   if (!walk.falling && !walk.climbing && walk.jumpClock < 0) body = easeStep(before, body, dt);
   // D1 (pendientes.md): in the 2, swimming (not only flying) never goes through the kraken's body either.
-  if (emblemaS2 && body.motion === "agua") body = emblemaS2.fueraDelKraken(body);
+  if (emblemaS2 && body.motion === "agua") body = fueraDelKraken(body);
   // (D76, T67: the sea is water again: falling into it she swims, as on the other levels. T62 had cast «Volar» by itself
   // on touching its sea of clouds.)
 }
@@ -2921,7 +3076,7 @@ function frameFly(dt: number): void {
     return;
   }
   // D1 (pendientes.md): in the 2, never through the kraken's body.
-  const fuera = emblemaS2 ? emblemaS2.fueraDelKraken(r.at) : r.at;
+  const fuera = emblemaS2 ? fueraDelKraken(r.at) : r.at;
   if (fuera !== r.at) vuelo.at = fuera;
   // D59 (T60): the spheres are bubbles of air, no glass: she flies in and out anywhere.
   body = { x: fuera.x, y: fuera.y, z: fuera.z, motion: "gravedad", area: body.area };
@@ -3116,6 +3271,42 @@ function updateCamera(dt: number): void {
   poseOnFoot(avatar, walk, { body, moving: flying ? mode.kind === "volando" || Math.hypot(v.x, v.y, v.z) > 0.8 : moving, sprinting, lotus: settingsPanel.visible, clock, flying }, dt);
 }
 
+/** D8 (T131): a group turned `a` round the Sun's vertical (as domain/marco-giro.ts deMarco: three.js rotation.y). */
+function ponerGiro(g: THREE.Object3D, a: number): void {
+  if (g.rotation.y === a) return;
+  const o = deMarco({ x: 0, y: 0, z: 0 }, a);
+  g.rotation.y = a;
+  g.position.set(o.x, o.y, o.z);
+}
+/** D8: the camera's pose in her coordinates, kept while it is drawn in the ship's (for whoever eases it from its last). */
+const camCuerpo = { p: new THREE.Vector3(), q: new THREE.Quaternion(), girada: false };
+const qGiro = new THREE.Quaternion();
+const ojoMarcoV = new THREE.Vector3();
+/** D8: the camera (drawn in the ship's coordinates) in the turning frame. */
+function camEnMarco(): THREE.Vector3 {
+  const m = aMarco(camera.position, giro());
+  return ojoMarcoV.set(m.x, m.y, m.z);
+}
+function camaraEnCuerpo(): void {
+  if (!camCuerpo.girada) return;
+  camera.position.copy(camCuerpo.p);
+  camera.quaternion.copy(camCuerpo.q);
+  camCuerpo.girada = false;
+}
+/** D8: aboard, her figure, her spells and the camera from the turning frame to the ship (where the scene is drawn). */
+function camaraAlMundo(): void {
+  if (!GIRA) return;
+  const a = enMarco ? giro() : 0;
+  ponerGiro(cuerpoG, a);
+  if (a === 0) return;
+  camCuerpo.p.copy(camera.position);
+  camCuerpo.q.copy(camera.quaternion);
+  camCuerpo.girada = true;
+  const w = deMarco(camera.position, a);
+  camera.position.set(w.x, w.y, w.z);
+  camera.quaternion.premultiply(qGiro.setFromAxisAngle(Y_AXIS, a));
+}
+
 /** The fixed eye of the open post's stage (inside the hypobaric chamber), if it has one. */
 function stagesEye(): { x: number; y: number; z: number } | undefined {
   for (const st of stages.values()) if (mode.kind === "reto" && stationFor(st.post)?.chore.id === mode.what) return st.eye;
@@ -3243,13 +3434,22 @@ function frame(now: number): void {
     moverAire(L.hollow.aire, aireFijas, centro.t);
     if (pielPisos) pielPisos.uniforms.time!.value = clock;
   }
+  // D8 (T131): what goes in the spheres turned with them (the frame); her figure and spells, with her coordinates.
+  if (GIRA) {
+    const a = giro();
+    ponerGiro(sistema, a);
+    ponerGiro(marcoEscena, a);
+  }
   guideMission(dt);
-  biome.update(dt, days, hour(), body, clock, camera, yaw);
-  consolaS2?.update(body, hour());
+  // D8: the masters live in the turning frame (her, and the eye they are drawn for, in it).
+  const ojoMarco = GIRA ? camEnMarco() : undefined;
+  biome.update(dt, days, hour(), { ...body, ...enElMarco() }, clock, camera, GIRA && !enMarco ? yaw - giro() : yaw, ojoMarco);
+  consolaS2?.update(cuerpoPara(consolaS2.at), hour());
   faunaAbisal?.update(dt, dt * BOARD_DAYS_PER_REAL_S, clock, camera.position);
   clase.update(dt, hour(), dia(), body);
   abeja?.update(dt, days, hour(), body, camera);
-  emblemaS2?.update(dt, hour(), camera, body);
+  // D8: the kraken and the emblem are the ship's (fixed): her there.
+  emblemaS2?.update(dt, hour(), camera, { ...body, ...enElMundo() });
   dragon?.update(clock);
   quetzal?.update(clock);
   paloma?.animar(clock);
@@ -3257,7 +3457,10 @@ function frame(now: number): void {
   dragonDrones?.update(clock, dt);
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.
+  // D8: the camera is placed in her coordinates (as it was left the last frame), then drawn in the ship's.
+  camaraEnCuerpo();
   if (!simTanks.frame(dt, camera, rig, avatar) && !biome.frameReto(dt, camera, rig, avatar)) updateCamera(dt);
+  camaraAlMundo();
   // T66 (D72): a unique event's cinematic takes the camera (ui/cinematica.ts).
   Cine.camara(camera, dt);
   frameSiguiendo(dt);
@@ -3289,7 +3492,7 @@ function frame(now: number): void {
   const due = autoSave.due(clock);
   if (due) saveNow(due);
   // D110: only the people in this zone of the 3 (the others are in its other scene).
-  crowd.lod(camera.position, (x, z, y) => inHall(x, z) === (place === "dentro") && (!ZONA || zonaDePunto({ x, y, z }, SUELO_ISLA) === ZONA));
+  crowd.lod(GIRA ? camEnMarco() : camera.position, (x, z, y) => inHall(x, z) === (place === "dentro") && (!ZONA || zonaDePunto({ x, y, z }, SUELO_ISLA) === ZONA));
   // D111: the kingdom's sky from where the camera is (falling, the sea of clouds comes up).
   cieloReino?.update(camera, alturaReino(camera.position.y));
   renderer.render(scene, camera);
@@ -3559,8 +3762,16 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   /** Test hook: walk her by herself to a way point (as «Ir» does), or put her there at once. */
   walkTo: (id: string) => walkTo(id, "Prueba"),
   placeAt: placeAtPoint,
+  /** Test hook (D8, T131): the solar system's turn (radians), whether she is in its frame, and where she is in each. */
+  get giro() {
+    return { a: giro(), enMarco, marco: enElMarco(), mundo: enElMundo(), yaw };
+  },
   /** Test hook: put her at a world point (in the lake she swims there). */
-  putAt(x: number, y: number, z: number) {
+  putAt(wx: number, wy: number, wz: number) {
+    // D8: a world point; in a sphere's bubble, the turning frame's.
+    const m = GIRA ? aMarco({ x: wx, y: wy, z: wz }, giro()) : undefined;
+    ponerseEn(!!m && !!aBordo(m));
+    const { x, y, z } = enMarco && m ? m : { x: wx, y: wy, z: wz };
     const b = placeAt(worldAt(x, z, y), x, y, z);
     if (b) body = b;
     return !!b;
@@ -3568,6 +3779,8 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   /** Test hook (T68, D77): stand at a sphere's front viewpoint and look at it (`centro.ritmo = 0` first, for a still view). */
   mirador(id: string) {
     const m = miradorDe(id, centro.t);
+    // D8: where the sphere is now (the ship's coordinates); in its bubble she passes to the frame by herself.
+    ponerseEn(false);
     const b = placeAt(worldAt(m.ojo.x, m.ojo.z, m.ojo.y), m.ojo.x, m.ojo.y, m.ojo.z);
     if (b) body = b;
     const d = { x: m.mira.x - m.ojo.x, y: m.mira.y - m.ojo.y, z: m.mira.z - m.ojo.z };

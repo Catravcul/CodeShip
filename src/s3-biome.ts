@@ -211,7 +211,8 @@ export class S3Biome {
     this.offset += gameDays;
   }
 
-  update(dt: number, boardDays: number, hour: number, body: { x: number; y: number; z: number; area: string }, t: number, camera: THREE.Camera, yaw = 0): void {
+  /** `ojo`: where the maestros are seen from, if not the camera (D8: in the 2, the camera in the turning frame they live in). */
+  update(dt: number, boardDays: number, hour: number, body: { x: number; y: number; z: number; area: string }, t: number, camera: THREE.Camera, yaw = 0, ojo?: THREE.Vector3): void {
     if (camera instanceof THREE.PerspectiveCamera) this.camera = camera;
     if (!this.working) this.her = { x: body.x, y: body.y, z: body.z, yaw };
     const onStage = body.area.startsWith("bioma");
@@ -232,7 +233,7 @@ export class S3Biome {
     // D62: on the clouds there is one scene: the floors' and the islands' maestros are drawn at once.
     const nubes = this.L.hollow.escena === "nubes";
     // T64: in the 2 their water and their bubbles are one scene too.
-    this.maestros.update(dt, hour, diaDelReloj(boardDays), camera.position, body, nubes || this.L.hollow.escena === "nave" ? "ambos" : inHallScene(body.x, body.z));
+    this.maestros.update(dt, hour, diaDelReloj(boardDays), ojo ?? camera.position, body, nubes || this.L.hollow.escena === "nave" ? "ambos" : inHallScene(body.x, body.z));
     const by = (q: { x: number; y: number; z: number } | undefined, r: number) => !!q && Math.hypot(body.x - q.x, body.z - q.z) < r && Math.abs(body.y - q.y) < 1;
     // The hall's hangs on the wall over the insectaries: read from a step farther.
     this.at = this.working ? "" : onStage && by(this.board, 2.4) ? "fuera" : (inside || nubes) && by(this.hallBoard, 3.2) ? "nave" : "";

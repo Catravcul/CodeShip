@@ -16,7 +16,7 @@ const n0 = (v: number) => Math.round(v).toLocaleString("es-ES");
 
 export class S2ConsolaPlanta {
   readonly card = document.createElement("div");
-  private readonly at: { x: number; y: number; z: number };
+  readonly at: { x: number; y: number; z: number };
   private key = "";
   near = false;
 

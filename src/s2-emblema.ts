@@ -411,7 +411,7 @@ export class S2Emblema {
   esquivaKraken<T extends P3>(pts: readonly T[]): P3[] {
     // (Its detours keep clear of the Sun's and the planets' bubbles too.)
     return esquivaKraken(pts, this.S.esfera, this.krakenAhora(), undefined, (a, b) => {
-      for (let f = 0; f <= 1; f += 0.1) if (!libreDelSistemaSolar({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + (b.z - a.z) * f }, 20)) return false;
+      for (let f = 0; f <= 1; f += 0.1) if (!libreDelSistemaSolar({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + (b.z - a.z) * f }, 20, 0)) return false;
       return true;
     });
   }

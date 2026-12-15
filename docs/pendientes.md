@@ -21,7 +21,9 @@
   salen como una esfera de luces: debe **llenar su forma**.
   Hecho: el eco cae sobre la malla del pez borrón y del Ichthyotitan (cuerpo entero si su lado cercano está al alcance, puntos del tamaño de su paso); las personas, silueta de cuerpo de pie.
 - [ ] **H7** · Mapa: planos de los lugares e imagen de los personajes en cada fila (A6 pendiente).
-- [ ] **H8** · Galería de animales: muchos no saben comer (p. ej. la anaconda): animación de comer de cada uno.
+- [x] **H8** · Galería de animales: muchos no saben comer (p. ej. la anaconda): animación de comer de cada uno.
+  Hecho: 52 modos de alimentación reales con fuente (`fauna/domain/alimentacion.ts`) y la tabla especie → modo para las 137
+  (prueba que no falte ninguna); cada una come por fases y se ve su comida; la anaconda golpea, se enrolla, traga y el bulto baja.
 - [ ] **H9** · Formas humanas de los maestros: hoy parecen las de los insectos reutilizadas (un tiburón con 4 brazos y
   miembros anchísimos). Rehacerlas desde cada animal, conservando su forma: tiburón vertical, cuerpo grande y robusto,
   gran cabeza/boca/dientes, aleta dorsal en la espalda, aleta caudal y cola → piernas, cuello nuevo para mirar al frente,

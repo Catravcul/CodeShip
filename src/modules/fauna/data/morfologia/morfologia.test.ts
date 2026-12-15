@@ -263,7 +263,8 @@ describe("gestos: andar, volar, nadar, comer, alerta, calma", () => {
     for (const m of comen) {
       const bocas = m.esqueleto.filter((h) => ["mandibula-insecto", "proboscide", "mandibula", "pico"].includes(h.rol) && h.rango);
       expect(bocas.length, m.id).toBeGreaterThan(0);
-      const mueve = T.some((t) => bocas.some((h) => (pose(m, "comer", t).giro[h.id] ?? [0, 0, 0]).some((v) => Math.abs(v) > 0.05)));
+      // H8: comer va por fases (comer.ts) en ciclos de hasta 14 s: se mira el ciclo entero.
+      const mueve = [...T, 3.3, 4.1, 5.2, 7.5, 9.8, 12.1].some((t) => bocas.some((h) => (pose(m, "comer", t).giro[h.id] ?? [0, 0, 0]).some((v) => Math.abs(v) > 0.05)));
       expect(mueve, m.id).toBe(true);
     }
   });

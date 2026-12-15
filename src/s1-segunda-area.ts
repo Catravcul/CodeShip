@@ -57,6 +57,9 @@ interface Animal {
   readonly fase: number;
 }
 
+/** The ground mesh's cells a side (its triangles' corners are at the exact height; `alturaMalla` in between). */
+const SUELO_CELDAS = 240;
+
 export class SegundaAreaEscena {
   readonly scene = new THREE.Scene();
   readonly B: BiomaS1 = AREA2_S1;
@@ -129,9 +132,32 @@ export class SegundaAreaEscena {
   }
 
   // ── El sitio ──
+  /**
+   * The height the ground mesh draws at (x, z): its grid's triangles between the exact heights at their corners. Who
+   * stands on it (her, the animals, the trees) stands here, never in the mesh where a bank drops between two corners.
+   */
+  private alturaMalla(x: number, z: number): number {
+    const B = this.B;
+    const s = (2 * B.half) / SUELO_CELDAS;
+    const fx = Math.min(SUELO_CELDAS - 1e-6, Math.max(0, (x + B.half) / s));
+    const fz = Math.min(SUELO_CELDAS - 1e-6, Math.max(0, (z + B.half) / s));
+    const ix = Math.floor(fx);
+    const iz = Math.floor(fz);
+    const u = fx - ix;
+    const v = fz - iz;
+    const x0 = -B.half + ix * s;
+    const z0 = -B.half + iz * s;
+    const ha = B.altura(x0, z0);
+    const hb = B.altura(x0, z0 + s);
+    const hd = B.altura(x0 + s, z0);
+    if (u + v <= 1) return ha + (hd - ha) * u + (hb - ha) * v;
+    const hc = B.altura(x0 + s, z0 + s);
+    return hc + (hb - hc) * (1 - u) + (hd - hc) * (1 - v);
+  }
+
   private suelo(): THREE.Mesh {
     const B = this.B;
-    const g = new THREE.PlaneGeometry(2 * B.half, 2 * B.half, 240, 240);
+    const g = new THREE.PlaneGeometry(2 * B.half, 2 * B.half, SUELO_CELDAS, SUELO_CELDAS);
     g.rotateX(-Math.PI / 2);
     const pos = g.attributes.position as THREE.BufferAttribute;
     const col = new Float32Array(pos.count * 3);
@@ -170,7 +196,7 @@ export class SegundaAreaEscena {
     const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
     for (const r of B.rocas) {
       const mat = new THREE.MeshStandardMaterial({ color: r.color, roughness: 0.85, flatShading: true });
-      const y0 = B.altura(r.x, r.z);
+      const y0 = this.alturaMalla(r.x, r.z);
       for (let i = 0; i < 7; i++) {
         const a = azar() * 6.28;
         const d = i ? (0.25 + 0.5 * azar()) * r.r : 0;
@@ -195,7 +221,7 @@ export class SegundaAreaEscena {
     const o = new THREE.Object3D();
     const c = new THREE.Color();
     ts.forEach((t, i) => {
-      const y = B.altura(t.x, t.z);
+      const y = this.alturaMalla(t.x, t.z);
       o.position.set(t.x, y + (t.alto * k) / 2, t.z);
       o.scale.set(k * t.alto * 0.08, t.alto * k, k * t.alto * 0.08);
       o.rotation.set(0, 0, 0);
@@ -219,7 +245,7 @@ export class SegundaAreaEscena {
     const N = this.B.emblema.nido;
     const g = new THREE.Group();
     g.name = `vientre-${this.B.id}`;
-    g.position.set(N.x, this.B.altura(N.x, N.z), N.z);
+    g.position.set(N.x, this.alturaMalla(N.x, N.z), N.z);
     const monte = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: N.color, roughness: 1 }));
     monte.scale.set(N.r, N.alto, N.r);
     g.add(monte);
@@ -366,7 +392,7 @@ export class SegundaAreaEscena {
     this.yo.x = Math.max(-lim, Math.min(lim, this.yo.x));
     this.yo.z = Math.max(-lim, Math.min(lim, this.yo.z));
     const cam = this.host.camera;
-    cam.position.set(this.yo.x, Math.max(B.aguaY, B.altura(this.yo.x, this.yo.z)) + OJOS_M, this.yo.z);
+    cam.position.set(this.yo.x, Math.max(B.aguaY, this.alturaMalla(this.yo.x, this.yo.z)) + OJOS_M, this.yo.z);
     cam.rotation.set(0, 0, 0);
     cam.rotation.order = "YXZ";
     cam.rotation.y = this.yaw;
@@ -375,7 +401,7 @@ export class SegundaAreaEscena {
     // The protector on its round (its feet on the ground: the figure stands on its root).
     const e = estadoDragon(this.R, this.t + this.ciclo);
     const g = this.gigante.root;
-    g.position.set(e.en.x, B.altura(e.en.x, e.en.z), e.en.z);
+    g.position.set(e.en.x, this.alturaMalla(e.en.x, e.en.z), e.en.z);
     g.rotation.y = Math.atan2(e.rumbo.x, e.rumbo.z);
     this.gigante.animar(e.fase === "ronda" ? "andar" : "comer", this.t);
 
@@ -389,7 +415,7 @@ export class SegundaAreaEscena {
     const N = E.nido;
     // The mother at the womb's mouth, always; the young, from its birth, out to the protector and with it.
     const boca = { x: N.x + Math.sin(N.bocaRad) * N.r * 0.75, z: N.z + Math.cos(N.bocaRad) * N.r * 0.75 };
-    this.madre.root.position.set(boca.x, B.altura(boca.x, boca.z), boca.z);
+    this.madre.root.position.set(boca.x, this.alturaMalla(boca.x, boca.z), boca.z);
     this.madre.root.rotation.y = N.bocaRad;
     this.madre.animar("calma", this.t);
     const largo = v.lugar === "vientre" ? E.largoM.value * ESCALA_EMBLEMA : v.largo;
@@ -403,7 +429,7 @@ export class SegundaAreaEscena {
     }
     const c = this.cria.root;
     c.scale.setScalar(largo);
-    c.position.set(p.x, B.altura(p.x, p.z), p.z);
+    c.position.set(p.x, this.alturaMalla(p.x, p.z), p.z);
     const head = b[0]!;
     c.rotation.y = Math.atan2(head.x - centro.x, head.z - centro.z);
     this.cria.animar("andar", this.t);
@@ -465,7 +491,7 @@ export class SegundaAreaEscena {
         a.p = { x: a.c.x + a.r * Math.cos(a.a), z: a.c.z + a.r * Math.sin(a.a) };
         f.rotation.y = Math.atan2(-Math.sin(a.a) * Math.sign(a.v), Math.cos(a.a) * Math.sign(a.v));
       }
-      const suelo = B.altura(a.p.x, a.p.z);
+      const suelo = this.alturaMalla(a.p.x, a.p.z);
       const largo = morfologia(a.especie)!.largo.valor * B.fuera;
       f.position.set(a.p.x, suelo < B.aguaY ? B.aguaY - (a.agua ? 0.25 : 0.35) * largo * 0.4 : suelo, a.p.z);
       a.f.animar(gesto, this.t);

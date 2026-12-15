@@ -1,3 +1,4 @@
+import { onLand } from "@modules/sanctuary-one/data/site";
 import type { Body } from "@modules/aerial-sanctuary/domain/walk";
 import type { Instance } from "@modules/sanctuary-one/data/layout";
 import type { TratoAhora, Wildlife } from "@modules/sanctuary-one/application/wildlife";

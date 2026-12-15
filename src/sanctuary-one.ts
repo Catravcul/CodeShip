@@ -54,7 +54,7 @@ import { nubesS1 } from "./adapters/three/nubes";
 import { woodGridMetres } from "@modules/settings/domain/settings";
 import { wholePlace } from "./ui/task-settings";
 import type { AreaMap, AreaNode, AreaPerson } from "@modules/tasks/application/areas";
-import { CAP_NAME, LOBES, WATER_Y, capOf, isLand } from "@modules/sanctuary-one/data/site";
+import { CAP_NAME, LOBES, WATER_Y, capOf } from "@modules/sanctuary-one/data/site";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { model } from "@modules/sanctuary-one/data/catalog";
 import { capAt, CAPS } from "@modules/sanctuary-one/data/area-kinds";
@@ -111,7 +111,7 @@ import "./ui/acciones.css";
 import "./ui/aerial.css";
 
 /**
- * Sanctuary 1, Cold Sanctuary's ice sanctuary (docs/design/santuario1.md): the caps of ice, the land island, the
+ * Sanctuary 1, Cold Sanctuary's ice sanctuary (docs/design/santuario1.md): the caps of ice, the glacier tongue, the
  * lagoon with its whales, orcas, seals and walruses, the tree-buildings with their floors (the gym's first floor
  * furnished as there), the wild families and the staff. She walks with gravity and swims in the sea and up the
  * trunks (core/realism.ts). The workday's missions come later; this is the place they will happen in.
@@ -580,7 +580,7 @@ wholePlace("Todo el santuario");
 const goable = destinosS1(L);
 const areaBox = (a: (typeof L.areas)[number]) => cajaDeArea(L, a);
 function nodosArea2(): AreaMap["nodes"] {
-  const tierra = goable.find((a) => a.id.startsWith("tierra:")) ?? goable[0]!;
+  const tierra = goable.find((a) => a.id === "hielo:Glaciar") ?? goable[0]!;
   return AREA2_S1.sitios().map((q, i) => ({
     id: `${AREA2_PREFIJO}${q.id}`,
     label: `${q.nombre} (${AREA2_S1.chip})`,
@@ -617,7 +617,7 @@ const s1Map: AreaMap = {
     fixture: a.id,
     ...areaBox(a),
     category: chipS1(a),
-    scope: { casquete: a.id.startsWith("hielo:") || a.id.startsWith("tierra:") ? a.id.split(":")[1]! : capAt(a.x, a.z), ...(a.link ? { edificio: a.link.tower } : {}) },
+    scope: { casquete: a.id.startsWith("hielo:") ? a.id.split(":")[1]! : capAt(a.x, a.z), ...(a.link ? { edificio: a.link.tower } : {}) },
   })),
   // K7 (B6; K5 made it the tundra): the 1's second area, data/segunda-area.ts (today the Serengeti): its places (a chunk
   // of its own, src/s1-segunda-area.ts), boxed by the land island (ours); «Ir» loads it, any place of the ice brings her back.
@@ -635,7 +635,7 @@ const s1Map: AreaMap = {
         ...t.rings.flatMap((r) => r.rects.map((q) => ({ ...box(q, r.y, 0.15), scope: sc, kind: "anillo" as const }))),
       ];
     }),
-    ...LOBES.filter((l) => l.r > 0).map((l) => ({ centre: { x: l.x, y: -0.2, z: l.z }, half: { x: l.r * 0.85, y: 0.2, z: l.r * 0.85 }, scope: { casquete: capOf(l) }, kind: isLand(l) ? ("tierra" as const) : ("hielo" as const) })),
+    ...LOBES.filter((l) => l.r > 0).map((l) => ({ centre: { x: l.x, y: -0.2, z: l.z }, half: { x: l.r * 0.85, y: 0.2, z: l.r * 0.85 }, scope: { casquete: capOf(l) }, kind: "hielo" as const })),
   ],
 };
 /** Where «Ir» takes her in an area: past its door on a floor or ring, the middle of a cap, the lagoon's water (A2: its test). */
@@ -895,7 +895,7 @@ const missionsWindow = new GuideWindow(root, { window: "misiones", bodyClass: "i
 const MISSION_ICON: Record<Mission["category"], string> = { Comer: "🍽️", Cocinar: "🍳", Yoga: "🧘", Ejercicio: "🏋️", "Alimentar animales": "🐄", "Programar mentes": "🧠", Campo: "🌾", "Curar personas": "🩺", "Curar animales": "🐾", Plantas: "🌱", Limpieza: "🧹", Trabajo: "🛠️" };
 /** The sanctuary's plan for the guide: the sea, the caps and the land, and each tree's base with its name. */
 const s1Plan = (() => {
-  const ground = L.world.floors.filter((f) => Math.abs(f.y) < 3 && /^(hielo|tierra):/.test(f.area));
+  const ground = L.world.floors.filter((f) => Math.abs(f.y) < 3 && f.area.startsWith("hielo:"));
   const box = planBox([...ground, ...L.towers.map((t) => t.base)]);
   const u = planUnit(box);
   const svg = [
@@ -1085,8 +1085,8 @@ function findAtHand(): Thing | undefined {
 }
 let warLabel: string | undefined;
 /**
- * The giant pigs born in the oak wood's nest (T63, D67; domain/cerdo-miembro.ts): members of the sanctuary that live on
- * the land island, learn like a human baby (data/cerdo-lecciones.ts) and then have their own jornada; their hens round
+ * The giant pigs born in the water globe (T63, D67, D80, D93; domain/cerdo-miembro.ts): members of the sanctuary that
+ * swim the sea in their giant form (the land island left with K6), learn like a human baby (data/cerdo-lecciones.ts) and then have their own jornada; their hens round
  * them (s1-cerdo.ts draws the wood, the embryo, the pigs and the hens). What the octopus was here until it left (D66).
  */
 let cerdos: readonly CerdoMiembro[] = [];

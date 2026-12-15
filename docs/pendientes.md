@@ -55,6 +55,19 @@
   nace en su madriguera, el deinoterio lo recibe y lo lleva bajo su vientre). La tundra, quitada (en git). Pruebas:
   `segunda-area.test.ts` y las comunes ([santuario1-sabana.md](design/santuario1-sabana.md)). Falta: que Berón elija
   bioma, protector y emblema; la forma humana del pangolín, el vínculo en la sabana, un paso físico, esculpirlos.
+  sus conductas en la galería (§1.8).
+- [x] **K6** · (Berón 2026-12-15 22:47) El área polar del 1 **sin la isla, con hielo polar realista**: «de sanctuary1 se
+  retiraría la isla y en su lugar lo ideal sería recrear glaciares o casquetes… lo más realista posible» (la segunda área,
+  un bioma de tierra, la hace otro hilo).
+  Hecho: la isla de tierra y su tierra del Sur son ahora **la lengua flotante de un glaciar de desembocadura de la bahía
+  de Terra Nova (mar de Ross)**, como la Drygalski del glaciar David, y su **hielo fijo** (`site.ts` `Glaciar:`, `CAP_DESC`,
+  `isGlacier`; mismas formas y sitios): frente de seracs hacia la polinia del medio con bergy bits y growlers en el agua,
+  grietas transversales, morrena central, nunatak con hielo azul a sotavento, sastrugi, y la grieta de marea donde el
+  hielo fijo toca la lengua (`paisaje.ts` `glacier`, modelos con fuente en `models/paisaje.ts`). Fuera la tundra y los
+  abedules. Áreas `hielo:Glaciar` y `hielo:Sur`; la anaconda duerme en la orilla del glaciar; los animales y los
+  maestros, en el mismo sitio, ahora sobre el hielo. [Captura](screenshots/k6-glaciar-s1.jpg). Para Berón
+  ([santuario1.md](design/santuario1.md#el-área-polar-k6)): ¿qué hacer con la mezcla Ártico/Antártida y con renos,
+  bueyes almizcleros y liebres (y los maestros) sobre un glaciar?
 
 ## J. Ronda de Berón 2026-12-15 14:40 ([plan-2026-12-15.md](plan-2026-12-15.md), D170–D174)
 

@@ -44,7 +44,7 @@ describe("D81: los maestros del santuario 1, uno de cada especie explotada", () 
       const p = plans[i]!;
       expect(L.areas.find((a) => a.id === p.tareas.area)?.furnish, m.id).toBe(m.trabajo);
       expect(L.areas.find((a) => a.id === p.comida.area)?.furnish, m.id).toBe("restaurante");
-      expect(p.libre.area.startsWith("tierra:"), m.id).toBe(true);
+      expect(p.libre.area, m.id).toBe("hielo:Glaciar");
     });
   });
 
@@ -70,7 +70,7 @@ describe("D81: los maestros del santuario 1, uno de cada especie explotada", () 
       for (let j = i + 1; j < camas.length; j++) expect(Math.hypot(camas[i]!.x - camas[j]!.x, camas[i]!.z - camas[j]!.z, camas[i]!.y - camas[j]!.y), `${i}–${j}`).toBeGreaterThan(0.8);
   });
 
-  it("gigantes (×40, de 4 a 24 m) en su prado de la isla de tierra, en tierra y sin pisarse", () => {
+  it("gigantes (×40, de 4 a 24 m) en su sitio de la lengua del glaciar (K6), sobre el hielo y sin pisarse", () => {
     const ps = MAESTROS_S1.map((m, i) => ({ m, p: pradoDe(i), L: giganteM(m.id) }));
     for (const { m, p, L } of ps) {
       expect(L, m.id).toBeGreaterThanOrEqual(GIGANTE_MIN_M);

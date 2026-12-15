@@ -119,11 +119,11 @@ que aquí se cruza por sus especies.
 | Edificio-árbol: Árbol de los Campos | licencia | Cold Sanctuary, Assets/Scripts/World/TreeSpec.cs (HelixTower: tronco de agua de 20 m y pared de acrílico de 1 m, primer piso a 64 m, un nivel cada 22 m, puntas de 20 m que suben 12 m, puertas de 7 × 7 m; Árbol de los Ca… | [santuario1.md](../design/santuario1.md) |
 | Casquete Norte (la aldea) | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 | Casquete Centro (el hub) | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
-| Isla de tierra: Sur | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
+| Casquete Sur (hielo fijo del glaciar) | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 | Casquete Este (retirado) | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 | Casquete Oeste (salvaje) | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 | Casquete Norte salvaje | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
-| Isla de tierra: la tundra | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
+| La lengua del glaciar | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 
 ## Santuario 1: la sabana del Serengeti (`s1-area2`, 27)
 

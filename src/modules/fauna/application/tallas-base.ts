@@ -37,7 +37,7 @@ export const AREAS_FAUNA: Readonly<Record<LevelId, readonly AreaFauna[] | null>>
   terrestre: [
     {
       id: "s1:fuera",
-      nombre: "el 1, fuera (el mar, los casquetes, la isla de tierra y los icebergs)",
+      nombre: "el 1, fuera (el mar, los casquetes, la lengua del glaciar y los icebergs)",
       // layout.ts `place`: fuera, la escala del modelo por `escalaFuera`; cualquier animal del catálogo que salga fuera.
       especies: () =>
         MODELS.filter((d) => d.category === "animal" || OVERRIDES.fuera?.floraModelos?.includes(d.id)).map((d) => ({

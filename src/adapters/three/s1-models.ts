@@ -405,10 +405,9 @@ export interface S1Scene {
  */
 export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" | "areas" | "walls">, o: { readonly globe?: boolean; readonly sea?: { readonly x: number; readonly z: number; readonly size: number; readonly clear?: boolean }; readonly merge?: boolean } = {}): S1Scene {
   const root = new THREE.Group();
-  // The ground: ice caps (snow over blue sea ice, 2,3 m thick plates) and the land island (tundra), merged by kind.
+  // The ground: ice caps and the glacier tongue (snow over blue ice, 2,3 m thick plates; K6: no land), merged by kind.
   const ice: THREE.BufferGeometry[] = [];
   const snow: THREE.BufferGeometry[] = [];
-  const land: THREE.BufferGeometry[] = [];
   const decks: THREE.BufferGeometry[] = [];
   const thresholds: THREE.BufferGeometry[] = [];
   const baseDeck: THREE.BufferGeometry[] = [];
@@ -420,7 +419,6 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
       snow.push(box(f.x0, f.x1, -0.3, 0, f.z0, f.z1));
       ice.push(box(f.x0, f.x1, -2.3, -0.3, f.z0, f.z1));
     }
-    else if (f.area.startsWith("tierra:")) land.push(box(f.x0, f.x1, -3, 0, f.z0, f.z1));
     else if (f.area.startsWith("base:") || (f.y === 0 && f.id.endsWith("rellano-alfombras"))) {
       // A tree's base at sea and its jetty (Berón 2026-11-21: «una base negra»): a dark deck on a black hull.
       baseDeck.push(box(f.x0, f.x1, -0.12, 0, f.z0, f.z1));
@@ -438,7 +436,6 @@ export function buildS1Scene(L: Pick<S1Layout, "world" | "instances" | "towers" 
   };
   add(snow, mat(0xf3f7fa, { roughness: 0.6 }), "nieve");
   add(ice, mat(0x9fcbe0, { roughness: 0.2 }), "hielo");
-  add(land, mat(0x7d8460), "tierra");
   add(thresholds, mat(0x8fa2ad), "umbrales");
 
   add(baseDeck, mat(0x2a2d33, { roughness: 0.55, metalness: 0.2 }), "bases-cubierta");

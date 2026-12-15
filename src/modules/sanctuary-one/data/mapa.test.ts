@@ -18,15 +18,15 @@ describe("el mapa en anillos", () => {
   const L = buildS1Layout(1);
   const live = LOBES.filter((l) => l.r > 0);
 
-  it("en el centro hay un mar circular grande y abierto, sin hielo ni tierra", () => {
+  it("en el centro hay un mar circular grande y abierto, sin hielo", () => {
     expect(SEA.r).toBeGreaterThanOrEqual(100);
     for (const l of live) expect(Math.hypot(l.x - SEA.x, l.z - SEA.z) - l.r * 1.1, l.name).toBeGreaterThan(SEA.r);
-    const ground = L.world.floors.filter((f) => f.y === 0 && /^(hielo|tierra):/.test(f.area));
+    const ground = L.world.floors.filter((f) => f.y === 0 && f.area.startsWith("hielo:"));
     for (const f of ground) expect(Math.hypot((f.x0 + f.x1) / 2 - SEA.x, (f.z0 + f.z1) / 2 - SEA.z), f.id).toBeGreaterThan(SEA.r);
   });
 
-  it("los casquetes no se tocan entre sí (la tierra del Sur y la isla van juntas)", () => {
-    const group = (c: string) => (c === "Sur" || c === "Isla" ? "Tierra" : c);
+  it("los casquetes no se tocan entre sí (el hielo fijo del Sur va pegado a la lengua del glaciar, K6)", () => {
+    const group = (c: string) => (c === "Sur" || c === "Glaciar" ? "Glaciar" : c);
     for (const a of live)
       for (const b of live) {
         if (group(capOf(a)) === group(capOf(b))) continue;
@@ -244,7 +244,7 @@ describe("el mapa en anillos", () => {
     expect(hub.r).toBeCloseTo(42 * 1.3);
   });
 
-  it("el camino de la anaconda (D5 y D6): un círculo de agua libre alrededor de la isla y los casquetes, dentro de las bases de los árboles, que roza la orilla de fuera de cada casquete (el puente)", () => {
+  it("el camino de la anaconda (D5 y D6): un círculo de agua libre alrededor del glaciar y los casquetes, dentro de las bases de los árboles, que roza la orilla de fuera de cada casquete (el puente)", () => {
     const A = ANILLO_ANACONDA;
     const inner = A.r - A.ancho / 2;
     const outer = A.r + A.ancho / 2;
@@ -283,7 +283,7 @@ describe("el mapa en anillos", () => {
         for (let x = r.x0; x <= r.x1 + 1e-6; x += Math.max(1, (r.x1 - r.x0) / 20)) for (let z = r.z0; z <= r.z1 + 1e-6; z += Math.max(1, (r.z1 - r.z0) / 20)) pts.push({ x, z, hondo, que });
       };
       // Whatever stands in the sea: the trees' bases (their hulls, 3 m), their trunks (down to TRUNK_ROOT_Y), the icebergs (their keels, the drifting one all along its way).
-      for (const f of M.world.floors) if (Math.abs(f.y) < 1 && !/^(hielo|tierra):/.test(f.area)) rect(f, f.area.startsWith("iceberg") ? VARADO.keel : BASE.hull, f.id);
+      for (const f of M.world.floors) if (Math.abs(f.y) < 1 && !f.area.startsWith("hielo:")) rect(f, f.area.startsWith("iceberg") ? VARADO.keel : BASE.hull, f.id);
       for (const tw of M.towers) rect({ x0: tw.x - tw.trunkHalf - 2, x1: tw.x + tw.trunkHalf + 2, z0: tw.z - tw.trunkHalf - 2, z1: tw.z + tw.trunkHalf + 2 }, -TRUNK_ROOT_Y, `tronco ${tw.id}`);
       const v = M.instances.find((q) => q.model === VARADO.id)!;
       for (const b of bergSolids(VARADO, { x: v.x, z: v.z, rot: v.rot }, 0)) rect(b, VARADO.keel, VARADO.id);

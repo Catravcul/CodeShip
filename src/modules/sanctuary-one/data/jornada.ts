@@ -252,7 +252,7 @@ const RING_WALK_M = (CROWN.walk + CROWN.arena) / 2;
 
 /**
  * D81: the places of the masters of sanctuary 1 (data/maestros.ts): their work floor and training floor, the restaurant
- * for meals as everyone, their meadow on the land island (`prado`) to spend their free time there in their animal form
+ * for meals as everyone, their place on the glacier tongue (`prado`; K6: the land island until then) to spend their free time there in their animal form
  * (the scene turns them into it on arrival) and (T77, D98) their bed in the Residencia, in their human form.
  */
 export function maestroPlaces(L: S1Layout, ms: readonly { readonly id: string; readonly trabajo: string; readonly entreno: string }[], prado: (i: number) => { x: number; z: number; yaw: number }, dia = 0): Record<Activity, Place>[] {
@@ -263,7 +263,7 @@ export function maestroPlaces(L: S1Layout, ms: readonly { readonly id: string; r
     const a = byFurnish.get(furnish)!;
     return spotAt(things.get(a.id) ?? [], n, a, "stand");
   };
-  const land = L.areas.filter((a) => a.id.startsWith("tierra:"));
+  const land = L.areas.filter((a) => a.id === "hielo:Glaciar");
   return ms.map((m, i) => {
     const p = prado(i);
     const area = land.reduce((b, a) => (Math.hypot(a.x - p.x, a.z - p.z) < Math.hypot(b.x - p.x, b.z - p.z) ? a : b), land[0]!);

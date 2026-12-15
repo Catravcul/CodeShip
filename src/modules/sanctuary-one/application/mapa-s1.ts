@@ -111,7 +111,7 @@ export function planosS1(L: Pick<S1Layout, "areas" | "towers" | "instances" | "w
     const tower = L.towers.find((t) => a.id.startsWith(`${t.id}:`));
     let huella: PlanoHuella = { x0: b.centre.x - b.half.x, x1: b.centre.x + b.half.x, z0: b.centre.z - b.half.z, z1: b.centre.z + b.half.z };
     const extra: PlanoCosa[] = [];
-    if (a.id.startsWith("hielo:") || a.id.startsWith("tierra:")) huella = { ...huella, redonda: true };
+    if (a.id.startsWith("hielo:")) huella = { ...huella, redonda: true };
     else if (!tower || a.id.endsWith(":cima")) {
       if (suelos.length) huella = caja(suelos);
       else if (aguas.length) {

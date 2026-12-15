@@ -64,7 +64,7 @@ const AREA2_DOC = "docs/design/santuario1-sabana.md";
 const S1_ESPECIES = ["oso-polar", "lobo-artico", "zorro-artico", "liebre-artica", "reno", "buey-almizclero", "foca", "morsa", "orca", "delfin", "ballena", "pinguino", "pinguino-emperador", "petrel-niveo", "malamute", "drosophila", "mosca", "mariquita", "abeja", "cerdo", "gallina", "anaconda", "vaca", "oveja", "cabra", "pato", "pavo", "conejo", "vison", "raton", "rata", "cobaya", "beagle", "macaco"];
 const S1_HUMANOS = ["Linduarda", "Lizmibet", "Goluis", "Panterilia", "Gohageneis", "Irosene", "JefeConstruccion", "Andrea", "Nesvitor", "Amykhuz", "Karen", "Alicita", "Ducristin", "Josedrilo", "Maite", "Shalva", "Adaguchi", "Gallarle", "Julian", "Fausto", "David", "Adonis", "Yulo", "Lale", "Ivelyna", "Luciana", "Malena", "Consol", "Fernando", "Kushal", "Nevaeh", "Sadhguru", "Neo"];
 const S1_MAESTROS = ["La gallina", "La vaca", "La oveja", "La cabra", "El pato", "El pavo", "El conejo", "El visón", "El zorro ártico", "El ratón", "La rata", "La cobaya", "El beagle", "El macaco"];
-const S1_CASQUETES = ["Norte", "Centro", "Sur", "Este", "BosqueOeste", "BosqueNorte", "Isla"];
+const S1_CASQUETES = ["Norte", "Centro", "Sur", "Este", "BosqueOeste", "BosqueNorte", "Glaciar"];
 
 // ── Santuario 2 ───────────────────────────────────────────────────────────────────────────────────────────────────────
 const S2_MAESTROS = ["pulpo", "hydra", "coscinasterias", "turritopsis", "tardigrado", "rotifero", "alvinella", "monorhaphis", "arctica", "somniosus", "lamellibrachia", "nautilo", "celacanto", "hallucigenia"];

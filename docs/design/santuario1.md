@@ -11,6 +11,10 @@ Se entra desde la pantalla de inicio: nivel 1, «Santuario Terrestre» (`boot.ts
 **Su segunda área (K7, B6; nuestro, propuesto a Berón; sustituye a la tundra de K5):** la sabana del Serengeti, con el
 deinoterio de guardián y el pangolín terrestre de emblema: [santuario1-sabana.md](santuario1-sabana.md).
 
+**Sin la isla (K6, 2026-12-15):** donde estaba la isla de tierra, la lengua de un glaciar del mar de Ross y su hielo
+fijo: [El área polar (K6)](#el-área-polar-k6). Lo que abajo diga de la isla de tierra, su tundra o sus abedules ya no
+vale.
+
 ## Qué es en Cold Sanctuary
 
 El «Mesocosmos» de `Assets/Editor/SampleSceneBuilder*.cs`: banquisa de casquetes (lóbulos circulares) y una isla de
@@ -642,6 +646,57 @@ serpiente cuando sube la cabeza por el globo debería bailar como una cobra».
 - **La anaconda baila como una cobra** al asomar la cabeza en el globo (`domain/anaconda.ts` `bailaCobra`, `BAILE_COBRA`):
   se mece de lado a lado y dibuja un ocho, sola, sin flauta.
 
+## El área polar (K6)
+
+Berón (2026-12-15 22:47): «la idea de separar sanctuary1 en áreas sería tener el área polar y un área más
+representativa de la tierra… Entonces de sanctuary1 se retiraría la isla y en su lugar lo ideal sería recrear glaciares
+o casquetes o lo que sea que haya en los polos, lo más realista posible». La segunda área (un bioma de tierra) la hace
+otro hilo; aquí, el área polar.
+
+**Región: la bahía de Terra Nova, en el mar de Ross (Antártida)** (nuestro). Por qué: el hielo y el mar del 1 ya eran
+antárticos (icebergs tabulares, nubes de la costa antártica, viento catabático, pingüinos de Adelia y emperador, foca de
+Weddell, petrel níveo, orcas del tipo C que comen austromerluza, peces de plata, kril), y allí está todo junto: la
+lengua flotante del glaciar David (la Drygalski), la polinia que el viento catabático mantiene abierta (Bromwich y Kurtz
+1984, *J. Geophys. Res.* 89:3561), la colonia de emperadores del cabo Washington, Adelias en la isla Inexpressible,
+focas de Weddell en el hielo fijo y nunataks donde cría el petrel níveo.
+
+| Qué | Real (fuente) | En el juego |
+| --- | --- | --- |
+| La isla de tierra («Isla:») | Un glaciar de desembocadura que sigue flotando sobre el mar forma una lengua de hielo (Drygalski: ~70 km) | La **lengua del glaciar** (`Glaciar:`, `CAP_DESC`): los mismos lóbulos y sitios (Lengua, Cabecera, Frente, Grietas, Morrena, Nunatak, Hielo azul, Afluente). Fluye de fuera del mapa (el manto de hielo) hacia el mar del medio |
+| La tierra del Sur («Sur:») | Hielo fijo (*fast ice*) pegado a la costa o a una lengua de glaciar; las focas de Weddell respiran por sus grietas (Stirling 1969, *Ecology* 50:573) | **Hielo fijo** («Casquete Sur»), con sastrugi y montículos; la **grieta de marea** donde toca la lengua |
+| El mar del medio | La polinia de Terra Nova: agua abierta todo el invierno por el viento catabático | El mar de las ballenas, sin hielo (ya lo era): ahora es la polinia hacia la que mira el frente |
+| Frente del glaciar | Seracs (bloques entre grietas que se cruzan) y témpanos que se desprenden: *bergy bits* (1–5 m fuera del agua) y *growlers* (< 1 m) (Cuffey y Paterson 2010; WMO Sea-Ice Nomenclature) | Una fila de `serac` en la orilla que mira al medio y en el agua, delante, `bergy-bit` y `growler` |
+| Grietas | Transversales al flujo donde el hielo se estira (Cuffey y Paterson 2010; Colgan et al. 2016) | `grieta-glaciar` de través, en escalones; más en el lóbulo «Grietas». Se pisan sin caer (simplificación) |
+| Morrena central | Las laterales de dos corrientes de hielo que se juntan bajan juntas por el medio (Benn y Evans 2010) | `morrena-central` a lo largo del flujo en «Morrena» y «Afluente» |
+| Nunatak y hielo azul | La cima de un monte que asoma del hielo (nidos del petrel níveo, AAD); a sotavento, el viento barre la nieve y deja hielo azul (Bintanja 1999, *Rev. Geophys.* 37:337) | `nunatak-glaciar` (12 m) arriba del flujo y `hielo-azul` a sotavento |
+| Sastrugi | En los glaciares antárticos también | Cada 24 m en la lengua y el hielo fijo (cada 12 en los casquetes; por el presupuesto de dibujo) |
+
+**Simplificaciones**: la lengua se pisa a 25 cm del agua como los casquetes (una real asoma 10–50 m: el frente se
+marca con los seracs) y cala lo mismo que ellos; las cuentas y los sitios de cada cosa son nuestros. Fuera la tundra
+(musgo, sauce, dríada, algodón, charcas) y los 6 abedules (`abedul-isla`).
+
+**Lo que vivía en la isla, recolocado** (en el mismo sitio, ahora sobre el hielo; para Berón):
+- La **anaconda** duerme con la cabeza en la orilla del glaciar (antes, la de la isla).
+- El **cerdo**: ya no tenía nido ni robledal en la isla (D85/D93: nace en el globo y nada en el mar); nada que mover.
+- Los **maestros**: su tiempo libre, en su forma gigante, en los lóbulos de la lengua (área `hielo:Glaciar`). Un animal
+  de granja en un glaciar no es real: ¿su tiempo libre en la segunda área, la de tierra?
+- Los **animales de tierra** (oso, zorro, lobos, renos, bueyes almizcleros, liebres) siguen en sus nidos, ahora sobre la
+  lengua. Real para el oso, el zorro y el lobo (cazan por el hielo marino), no para renos, bueyes y liebres, que viven
+  en tierra.
+- El **Mapa**: las áreas `hielo:Glaciar` («La lengua del glaciar») y `hielo:Sur`; los sitios de la segunda área se
+  marcan junto a la lengua (antes, junto a la isla).
+
+**La mezcla Ártico/Antártida (para Berón).** El oso polar, la morsa, el reno, el buey almizclero, la liebre ártica, el
+zorro ártico y el lobo ártico son del Ártico; los pingüinos, la foca de Weddell y el petrel níveo, de la Antártida (la
+jorobada y la orca, de los dos). Sin inventar, dos salidas: (1) el área polar se queda antártica (mar de Ross) y los
+árticos de tierra (reno, buey, liebre y sus cazadores) van a un área ártica de tierra; el oso y la morsa no tienen pareja
+antártica; o (2) el área pasa al Ártico (noreste de Groenlandia: la lengua del glaciar 79N, la polinia del Northeast
+Water, osos, morsas, bueyes, lobos, liebres y zorros) y los antárticos se cambian por sus pares reales: la foca de
+Weddell por la foca anillada, el petrel níveo por la gaviota marfil, los pingüinos por el arao de Brünnich (el emperador
+no tiene par).
+
+![El área polar del 1 (iPhone 13): el frente de seracs y las grietas de la lengua del glaciar; el nunatak con su hielo azul](../screenshots/k6-glaciar-s1.jpg)
+
 ## Casquetes
 
 Los casquetes son la distribución de Cold Sanctuary (`PolarLandscapeBuilder.Islands`: círculos que se solapan, ficción
@@ -652,7 +707,7 @@ del juego): hielo flotante en una laguna con edificios encima. Lo que no era rea
 | Placa blanca de 1,5 m con 25 cm fuera del agua (17 %) | El hielo marino (densidad ≈ 0,9) flota con una décima parte fuera; el hielo fijo de varios años tiene 2–4 m | 2,3 m de hielo azulado bajo 30 cm de nieve, 25 cm fuera del agua |
 | Superficie lisa | El viento talla la nieve en sastrugi, crestas de 0,1–0,5 m alineadas con él (Filhol y Sturm 2015) | Sastrugi cada ~12 m en todos los casquetes, a lo largo del viento del suroeste |
 | Solo crestas de presión en los lóbulos «Bosque» | La presión entre placas deja crestas y montículos de hielo roto (*hummocks*) en los bordes ([Pressure ridge](https://en.wikipedia.org/wiki/Pressure_ridge_(ice))) | Hummocks en el borde de cada casquete |
-| — | Donde el hielo fijo toca la costa, la marea lo rompe en una grieta paralela a ella (*tide crack*, WMO Sea-Ice Nomenclature) | Grieta de marea donde un casquete toca la isla de tierra |
+| — | Donde el hielo fijo toca la costa, la marea lo rompe en una grieta paralela a ella (*tide crack*, WMO Sea-Ice Nomenclature) | Grieta de marea donde el hielo fijo toca la lengua del glaciar (K6; antes, la isla de tierra) |
 
 Siguen siendo ficción, y así se marcan: que haya edificios sobre hielo flotante y la forma de círculos de los casquetes.
 Desde T27 (2026-12-08) cada casquete está agrandado y puesto en un anillo alrededor del mar (ver la lista de ese día).

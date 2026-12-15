@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { GLOBE, NECK_R } from "@modules/sanctuary-one/data/globo";
-import { BASE, CAPS_OUT, CAP_RING, LOBES, RECORRIDO_ANACONDA, TOWERS, WATER_Y, lobeRadius } from "@modules/sanctuary-one/data/site";
+import { BASE, CAPS_OUT, CAP_RING, LOBES, RECORRIDO_ANACONDA, TOWERS, WATER_Y, isGlacier, lobeRadius } from "@modules/sanctuary-one/data/site";
 import { CANALES } from "@modules/sanctuary-one/data/viajes";
 import { trunkHalfOf } from "@modules/sanctuary-one/data/paso";
 import { TRUNK_ROOT_Y } from "@modules/sanctuary-one/data/layout";
@@ -21,8 +21,8 @@ import { FiguraMorfologica } from "./morfologia";
  * belly (the library's colours), under the water but for the top of her back (D30: `LOMO`), where one walks and rides.
  *
  * Her day (T40, D28): by day her head in the globe, level, swaying like a dancing snake, when the globe is free (it goes
- * in down the widest channel between the caps and up the nozzle); at dusk she swims round the island and the caps; at
- * night she sleeps with her head on the island's shore. She backs out of the globe when the octopus comes to sleep or an
+ * in down the widest channel between the caps and up the nozzle); at dusk she swims round the glacier and the caps; at
+ * night she sleeps with her head on the glacier tongue's shore. She backs out of the globe when the octopus comes to sleep or an
  * octopus egg is in it, and out of the shore when she wakes.
  */
 /** Her scale: her head as wide as the grown octopus' head (D26, T40). */
@@ -46,7 +46,8 @@ const VIENTRE = new THREE.Color(ANACONDA.paleta["vientre"]!);
 /** Her way (T47, D37): the circle round the tree-buildings (data/site.ts). */
 const RING = RECORRIDO_ANACONDA;
 
-const enTierraIsla = (x: number, z: number): boolean => LOBES.some((l, i) => l.r > 0 && l.name.startsWith("Isla:") && Math.hypot(x - l.x, z - l.z) < lobeRadius(l, i, x, z));
+/** On the glacier tongue (K6: the land island until then), where she lays her head at night. */
+const enGlaciar = (x: number, z: number): boolean => LOBES.some((l, i) => l.r > 0 && isGlacier(l) && Math.hypot(x - l.x, z - l.z) < lobeRadius(l, i, x, z));
 const enHielo = (x: number, z: number): boolean => LOBES.some((l, i) => l.r > 0 && Math.hypot(x - l.x, z - l.z) < lobeRadius(l, i, x, z));
 /** Her half-width `hondo` m under the top of her back (her thickest), m. */
 const medioA = (hondo: number): number => {
@@ -94,11 +95,12 @@ const CANAL = (() => {
   return (best * Math.PI) / 180;
 })();
 /**
- * Where she lays her head at night: on the island, in along the clear radius of her circle nearest to the island's middle
+ * Where she lays her head at night: on the glacier tongue's shore (K6; the island's until then), in along the clear
+ * radius of her circle nearest to its middle
  * (CAP_RING; the tree «produccion» stands right off it).
  */
-const ISLA = (() => {
-  const meta = ((CAP_RING["Isla"]?.a ?? 210) * Math.PI) / 180;
+const GLACIAR = (() => {
+  const meta = ((CAP_RING["Glaciar"]?.a ?? 210) * Math.PI) / 180;
   return radioLibre(meta, RING, CAPS_OUT, OBSTACULOS, MARGEN) ?? meta;
 })();
 /** K2: her way in to the globe cut where it starts to rise up the nozzle (her back still at the water's level `y`). */
@@ -389,7 +391,7 @@ export class AnacondaVista {
     switch (this.modo) {
       case "anillo": {
         const aqui = angulo(this.camino[Math.min(end, Math.ceil(this.h))]!);
-        const meta = tarea === "globo" || tarea === "recibe" ? CANAL : tarea === "dormir" ? ISLA : undefined;
+        const meta = tarea === "globo" || tarea === "recibe" ? CANAL : tarea === "dormir" ? GLACIAR : undefined;
         // At her way's turn (the channel to the globe, or the island at night) she leaves the ring.
         if (meta !== undefined && delante(aqui, meta - ANTES) < (v * dt * PASO * 2) / RING.r + 0.004) {
           this.camino.length = Math.ceil(this.h) + 1;
@@ -398,7 +400,7 @@ export class AnacondaVista {
           const sube = tarea !== "dormir" ? asomarse(a, RING, GLOBE, this.yLomo(), GLOBE.centroY + this.hh / 2, this.hl, PASO, ADENTRO, CURVA, GIRO, EJE, DOBLEZ) : [];
           // K2: to receive the newborn, the same way in by the channel but only to the foot of the nozzle, in the water
           // (where it starts to rise up it): her head level there, waiting for the piglet that comes down.
-          const via = tarea === "recibe" ? hastaElPie(sube, this.yLomo()) : tarea === "globo" ? sube : aOrilla(a, RING, enTierraIsla, this.yLomo(), 0, this.hh, this.hl, PASO, GIRO);
+          const via = tarea === "recibe" ? hastaElPie(sube, this.yLomo()) : tarea === "globo" ? sube : aOrilla(a, RING, enGlaciar, this.yLomo(), 0, this.hh, this.hl, PASO, GIRO);
           this.camino.push(...via.slice(1));
           this.modo = tarea === "dormir" ? "orilla" : "entra";
           this.por = tarea;

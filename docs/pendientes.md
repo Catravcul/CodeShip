@@ -4,6 +4,22 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## K. Ronda de Berón 2026-12-15 16:55 (tras ver el PR #209)
+
+- [ ] **K1** · El cangrejo herradura adulto se queda **dentro de la nave** (se agrandó para eso): no sale por la compuerta
+  al fondo ni vive en el fondo (hoy el adulto esculpido del fondo, J1).
+- [ ] **K2** · Los emblemas siguen a su protector **desde que nacen**: el protector les hace de madre, los recibe al nacer y
+  es su primer contacto (cambia J3: hoy solo en su tiempo libre). La anaconda deja de meter la cabeza en el globo de agua:
+  sigue su guardia y recibe al emblema. Las guardas (prueba común) deben permitir cambiar protectores y emblemas sin
+  dificultad.
+- [ ] **K3** · Los troncos de los edificios-árbol, lo bastante grandes para que pase **toda la fauna marina** con margen
+  (sin bloqueos ni atascos), no solo el submarino mayor (reglas.md §2.12). Para la ballena (30 m desde J4), quizá un
+  edificio-árbol especial con el tronco más grande: el de la residencia (su cima es el piso más grande).
+- [ ] **K4** · Los animales pueden **atacar a los humanos** (realistas, con fuente); el **vínculo** (duelo-amistoso.md,
+  `bond-activity-system.md`) hace que no ataquen, e incluso que jueguen o den cariño.
+- [ ] **K5** · (con B6) La segunda área del 1, con su emblema y su guardián: quizá la anaconda pase a la segunda área y
+  quede otro protector en la primera.
+
 ## J. Ronda de Berón 2026-12-15 14:40 ([plan-2026-12-15.md](plan-2026-12-15.md), D170–D174)
 
 - [x] **J1** · T132 · El fondo de la fosa realista: el cubo sobre la compuerta, el volcán submarino, tipos de terreno de

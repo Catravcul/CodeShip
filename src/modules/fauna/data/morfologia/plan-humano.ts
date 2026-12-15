@@ -228,9 +228,34 @@ export const PLANES_S2: readonly PlanForma[] = [
     conserva: ["dorsal", "caudal", "flecos-", "mancha-"],
     fuente: real(`${NUESTRO}${W("Coelacanth")}: aletas lobuladas pares, cola de tres lóbulos; Amemiya et al. 2013, Nature 496: 311–316`),
   },
+  // T128 (B1, B3): los emblemas de la segunda parte, con la misma transformación (criatura-humana.ts).
+  {
+    id: "paloma-bravia", santuario: 3,
+    animal: { miembros: 4, que: "las dos alas y las dos patas" },
+    tronco: "el pecho gris abombado de la paloma, erguido; el obispillo blanco en la espalda baja",
+    cabeza: "la suya, pequeña y redonda: el pico corto y oscuro con la cera blanca en la base y el iris naranja",
+    cuello: { largo: 0.12, nuevo: false, que: "el suyo, verde y morado iridiscente" },
+    brazos: { pares: 1, de: "las alas, grises, con las remeras colgando del antebrazo y sus dos barras negras", nuevos: 0 },
+    piernas: { de: "las patas rojas, con sus cuatro dedos (tres delante y uno detrás)", nuevas: 0 },
+    resto: { miembros: 0, que: "la cola de plumas grises con la banda negra, detrás de las piernas" },
+    conserva: ["pico", "cera", "ojo-", "remera-", "barra-", "obispillo", "rectriz-", "banda-cola", "dedo-pata-", "iris-collar"],
+    fuente: real(`${NUESTRO}${W("Rock_dove")} (gris azulado, cuello verde y morado iridiscente, dos barras negras en el ala, obispillo blanco, banda negra en la cola, cera blanca, iris naranja, patas rojas)`),
+  },
+  {
+    id: "pez-borron", santuario: 2,
+    animal: { miembros: 0, que: "ninguno: las pectorales anchas y las pélvicas pequeñas, y la cola corta con su caudal" },
+    tronco: "el cuerpo gelatinoso y rosado del pez, corto y blando, en vertical",
+    cabeza: "la gran cabeza del pez como es en su agua (no la cara deshecha de fuera de ella): los ojos grandes, la boca ancha de labios gruesos y la piel suelta",
+    cuello: { largo: 0, nuevo: false, que: "sin cuello: la gran cabeza sobre el tronco, como en el animal" },
+    brazos: { pares: 1, de: "nuevos, encima de las pectorales anchas", nuevos: 2 },
+    piernas: { de: "la cola corta partida en dos: cada pierna acaba en un lóbulo de la caudal", nuevas: 2 },
+    resto: { miembros: 0, que: "las pectorales anchas a los lados (bajo los brazos) y las pélvicas pequeñas en las caderas, como aletas" },
+    conserva: ["pectoral-ancha-", "pelvica-", "boca", "labio-", "ojo-", "pliegue-", "caudal-"],
+    fuente: real(`${NUESTRO}${W("Psychrolutes_marcidus")} (cabeza grande, cuerpo de renacuajo, carne gelatinosa, aletas pectorales anchas; la cara de «el animal más feo», solo fuera del agua)`),
+  },
 ];
 
-/** El plan de una especie del 2 (o undefined). */
+/** El plan de una especie del 2, o de un emblema de la segunda parte (o undefined). */
 export const planS2 = (id: string): PlanForma | undefined => PLANES_S2.find((p) => p.id === id);
 
 // ═══════════════════════════════ Santuario 1 (CubeFigure con la cabeza y la cola de su especie) ═══════════════════════

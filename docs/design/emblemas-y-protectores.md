@@ -38,8 +38,8 @@ lo comprueba para los tres y **obliga a todo emblema nuevo** de la tabla de arri
 | 1 | el globo de agua | cigoto → feto (114 días) | el parto: se rompe la bolsa | sale por la boquilla al mar, a su talla de recién nacido (217 m) |
 | 2 | el agujero negro | huevo → embrión a punto de nacer (estadios 1–21) | la eclosión de la larva «trilobites» | sale enseguida a su criadero de la nave y crece fuera, muda a muda |
 | 3 | la esfera del reino | huevo, larva, prepupa y pupa en su celda | la emergencia de la adulta (día 19) | sale por la bruma y se agarra a la esfera por fuera, a su talla de adulta |
-| 3 · isla (D163, B1) | el nido de una cornisa (nuestro, por dibujar) | el huevo (39 mm reales: 30 m), 18 días | la eclosión del pichón (altricial, pero fuera del huevo) | crece fuera hasta su talla de adulta (256 m) a los ~30 días |
-| 2 · fondo (D163, B3) | el nido del fondo (nuestro, por dibujar; como los de *Psychrolutes phrictus*, Drazen et al. 2003) | el huevo (~4 mm: 3 m), 30 días (ficción: no se sabe) | la eclosión de la larva libre | crece fuera hasta su talla de adulto (233 m) en ~un año (ficción) |
+| 3 · isla (D163, B1) | el nido de una cornisa (nuestro; T128, `src/s3-nido-paloma.ts`) | el huevo (39 mm reales: 30 m), 18 días | la eclosión del pichón (altricial, pero fuera del huevo) | crece fuera hasta su talla de adulta (256 m) a los ~30 días |
+| 2 · fondo (D163, B3) | el nido del fondo (nuestro; T128, `src/s2-nido-borron.ts`; como los de *Psychrolutes phrictus*, Drazen et al. 2003) | el huevo (~4 mm: 3 m), 30 días (ficción: no se sabe) | la eclosión de la larva libre | crece fuera hasta su talla de adulto (233 m) en ~un año (ficción) |
 
 **La abeja (nuestro, argumentado):** la eclosión del huevo (día 3) no es su nacimiento: la larva nunca sale de su celda
 (las nodrizas la alimentan dentro y la tapan con cera el día 8; teje su capullo y se hace pupa allí); los apicultores dicen
@@ -321,7 +321,42 @@ Con la escala de los emblemas (×776) y su vientre puro y probado (`data/emblema
   cuerpo de renacuajo, carne gelatinosa); «el animal más feo» solo fuera de ella. Licencia: vive a 600–1 200 m, la fosa
   tiene 7 434 m. El adulto (30 cm: 233 m) flota sobre el sedimento al este de la compuerta (sitio del Mapa
   `fondo-hadal:borron`), en la oscuridad: se le ve con los focos o la «Luz».
-- **Falta** (pendientes.md §B): dibujar sus vientres con sus fases (el huevo, la salida) y su forma humana.
+
+**Sus vientres, dibujados (T128).** Las fases de cada nido (`FASES_PALOMA`, `FASES_BORRON`, cada una con lo que se ve,
+su lugar del vientre y su fuente) cubren el ciclo de su vientre; el reloj de la escena va por tramos
+(`fauna/domain/vientre.ts` `kDeReloj`, `faseEn`: el huevo deprisa, la eclosión despacio, ≥ 8 s, y el crecimiento
+deprisa; ~70–75 s por ciclo). Pruebas: `data/emblemas-segunda-parte.test.ts` y `fauna/domain/vientres.test.ts`.
+
+- **La paloma** (`NIDO_PALOMA`, `pichonPaloma`; dibujo `src/s3-nido-paloma.ts`): un risco de basalto en la orilla, junto
+  a la adulta, con su repisa a 120 m y un hueco encima (el vientre) donde está el nido de ramitas (156 m) con su huevo
+  blanco (30 m; la puesta real es de dos, aquí uno). El último día se ve la grieta y el huevo se mece (el diente de
+  huevo); nace: el pichón (47 m, con plumón amarillo) sale del nido a la repisa entre las cáscaras; crece en la repisa
+  (con la leche de buche de sus padres), a la mitad cambia el plumón por el plumaje de la bravía, y a los ~30 días vuela
+  y deja el nido vacío. Licencia (D145): de verdad el pichón sigue en el nido hasta volar.
+- **El pez borrón** (`NIDO_BORRON`, `larvasBorron`; dibujo `src/s2-nido-borron.ts`): junto al flanco del adulto, que lo
+  guarda, un montón de 1 800 huevos rosados de ~3 m (miles, como los nidos de *P. phrictus*, Drazen et al. 2003);
+  al eclosionar palidecen y se mueven; las larvas (~8 m) salen nadando hacia arriba y se dispersan, la del emblema se
+  queda rondando el nido y crece fuera hasta 233 m; las cáscaras se deshacen. En la oscuridad: con los focos, la «Luz»
+  o la Ecovisión (la cría da eco).
+- **Sus formas humanas** (H9; `fauna/data/morfologia/criatura-humana.ts` `PALOMA_HUMANA`, `BORRON_HUMANO`; planes en
+  `plan-humano.ts`; galería `?morfologia=paloma-bravia&humano`): la paloma con el pecho gris abombado, la cabeza
+  pequeña con pico, cera e iris naranja sobre su cuello iridiscente, los brazos de sus alas con las remeras y las dos
+  barras negras, la cola con su banda y las piernas rojas de cuatro dedos; el borrón como es en su agua, la gran cabeza
+  sin cuello con los ojos grandes y la boca de labios gruesos, las pectorales anchas bajo los brazos nuevos y las piernas
+  de su cola, cada una con un lóbulo de la caudal.
+
+![T128 en vivo (iPhone 13): arriba, el nido de la cornisa de la paloma: el huevo, nace y sale, el pichón en la repisa, la joven ya emplumada; abajo, el nido del pez borrón junto al adulto: los huevos, las larvas que salen nadando, el nido deshecho (con luz de prueba: la fosa está a oscuras)](../screenshots/t128-nidos.jpg)
+
+**Las conductas del cangrejo herradura adulto del fondo (D9, T128)** (`domain/limulo-fondo.ts` `ETOGRAMA_LIMULO_FONDO`,
+`limuloEn`, puro, prueba `limulo-fondo.test.ts`; dibujo en `src/fondo-hadal.ts` `moverLimulo`). Un ciclo de ~4 min:
+ara el sedimento de frente buscando almejas y gusanos (~1,35 m/s: 5 cm/s reales por Froude), para a triturarlos con las
+gnatobases de las patas (Botton 1984), se entierra poco a poco y descansa medio enterrado (sus ritmos de marea y de día
+los marca su reloj interno: Chabot et al. 2004), sale, y como no cabe dar la vuelta andando (466 m en una cuenca de
+280 m) nada boca arriba por encima de las paredes (licencia: nadan así sobre todo los jóvenes, Vosatka 1970) y se posa
+boca arriba donde empezó; allí **se endereza haciendo palanca con el telson** (Wikipedia; Botton y Loveland 1989: los
+que no lo logran mueren varados). Da eco con la Ecovisión.
+
+![T128 en vivo (iPhone 13): el cangrejo herradura adulto comiendo en el fondo, nadando boca arriba y enderezándose con el telson; las formas humanas de la paloma bravía y del pez borrón](../screenshots/t128-limulo-formas.jpg)
 
 ## Esculpidos (B8)
 
@@ -381,8 +416,8 @@ fondo mientras se carga su escena (al menos 1,2 s, `CompuertaHostSetup.cargando`
 `fauna/domain/emblema.ts` (la escala), `aerial-sanctuary/domain/limulo.ts` y `domain/kraken.ts` (puros, con pruebas),
 `data/emblema-s2.ts` (sus sitios y el Mapa; perezoso, porque `montana.ts` lo importa mientras carga), `data/criadero-limulo.ts`
 (su criadero), `fauna/domain/vientre.ts` y `vientres.test.ts` (la regla de los vientres, D145), `src/s2-emblema.ts`
-(el dibujo y la cinemática), `src/s2-kraken.ts` (el kraken nadando su ronda), `data/ronda-kraken.ts` (su ronda), `fauna/domain/guardia.ts` y `fauna/application/guardias.ts` (la guardia de todos los protectores), `src/fondo-hadal.ts` (el adulto), `cinematicas/data/cinematicas.ts`
+(el dibujo y la cinemática), `src/s2-kraken.ts` (el kraken nadando su ronda), `data/ronda-kraken.ts` (su ronda), `fauna/domain/guardia.ts` y `fauna/application/guardias.ts` (la guardia de todos los protectores), `src/fondo-hadal.ts` (el adulto) y `domain/limulo-fondo.ts` (sus conductas, D9), `cinematicas/data/cinematicas.ts`
 (`limulo-nace`).
 
 Queda: el emblema y el protector de los santuarios 4–6 (a la talla de la anaconda, D134); que la forma humana del emblema nazca con el primero que sale
-(hoy ya está); el adulto en el fondo de la fosa, quieto (sin conductas en vivo).
+(hoy ya está).

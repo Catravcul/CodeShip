@@ -2,7 +2,8 @@ import { fact } from "./sources";
 import { LLEGADA } from "./reino-nubes";
 import type { FichaBuilder } from "./dragon";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
-import type { VientreEmblema } from "@modules/fauna/domain/vientre";
+import type { FaseRango, LugarVientre, TramoReloj, VientreEmblema } from "@modules/fauna/domain/vientre";
+import type { Reality } from "@core/reality";
 import { PALOMA_BRAVIA, PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
 
 /**
@@ -11,8 +12,9 @@ import { PALOMA_BRAVIA, PEZ_BORRON } from "@modules/fauna/data/morfologia/guardi
  * lo prenatal; al nacer sale y crece fuera), pura y probada en `fauna/domain/vientres.test.ts`.
  * - La isla del 3: la paloma bravía (Columba livia), la primera ave domesticada. El adulto, posado en la isla.
  * - El fondo de la fosa del 2: el pez borrón (Psychrolutes marcidus). El adulto, sobre el sedimento de la cuenca.
- * Los vientres de la segunda parte (dónde se ven sus fases en la escena) están por dibujar: nuestro, propuesto a Berón,
- * el nido de una cornisa de la isla y el nido del fondo (como los de su pariente Psychrolutes phrictus).
+ * T128: sus vientres, dibujados (nuestro): el nido de una cornisa de la isla (la paloma anida en repisas y cuevas de los
+ * acantilados) y el nido del fondo (como los de su pariente Psychrolutes phrictus), con sus fases (`FASES_*`), el reloj
+ * con que se ven en la escena (`RELOJ_*`) y dónde está la cría que sale (`pichonPaloma`, `larvasBorron`).
  */
 const W = (p: string): string => `Wikipedia, https://en.wikipedia.org/wiki/${p}`;
 
@@ -45,7 +47,7 @@ const SALIR_D = 0.5;
 export const VIENTRE_PALOMA: VientreEmblema = {
   santuario: 3,
   emblema: "la paloma bravía",
-  vientre: "el nido de una cornisa de la isla (nuestro, por dibujar)",
+  vientre: "el nido de una cornisa de la isla (nuestro; T128, src/s3-nido-paloma.ts)",
   nacer: "la eclosión: el pichón rompe el huevo a los 17–19 días; es altricial (ciego, lo alimentan sus padres con leche de buche) pero ya está fuera del huevo, y deja el nido a los 25–32 días con la talla de adulto (Wikipedia, Rock dove)",
   fin: PALOMA_REAL.incubacionD.value + PALOMA_REAL.vuelaD.value + 10,
   en: (k) => {
@@ -61,7 +63,7 @@ export const VIENTRE_PALOMA: VientreEmblema = {
 export const VIENTRE_BORRON: VientreEmblema = {
   santuario: 2,
   emblema: "el pez borrón",
-  vientre: "el nido del fondo de la fosa (nuestro, por dibujar)",
+  vientre: "el nido del fondo de la fosa (nuestro; T128, src/s2-nido-borron.ts)",
   nacer: "la eclosión: la larva sale del huevo y nada libre en el agua (como las de los demás psicrolútidos); el huevo, en un nido del fondo guardado por un adulto (Drazen et al. 2003, Psychrolutes phrictus)",
   fin: BORRON_REAL.eclosionD.value + BORRON_REAL.adultoD.value,
   en: (k) => {
@@ -94,11 +96,104 @@ export function fichaPaloma(b: FichaBuilder): void {
     desc:
       `El emblema de la isla del 3 (D163: cada santuario, dos partes, cada una con su emblema y su guardián; el reino tiene a la abeja). La paloma bravía (Columba livia): la primera ave domesticada (hace al menos ~${n0(P.domesticada.value)} años), mensajera, comida y, asilvestrada en las ciudades, plaga a la vez. ` +
       `A la escala de los emblemas (×${n0(ESCALA_EMBLEMA)}): ${n0(P.largoM.value * ESCALA_EMBLEMA)} m de largo; su huevo, ${n0(P.huevoM.value * ESCALA_EMBLEMA)} m, se incuba ${P.incubacionD.value} días y el pichón deja el nido a los ~${P.vuelaD.value}. ` +
-      `Posada en la orilla, ladera abajo de la llegada de la isla. El animal, real; su talla, ficción`,
+      `Posada en la orilla, ladera abajo de la llegada de la isla; a su lado, en un risco de basalto, su vientre: el nido de la cornisa, con su huevo; el pichón nace, sale a la repisa, crece y vuela (T128). El animal, real; su talla, ficción`,
     reality: "ficcion",
     centre: { x: p.x, y: p.y + 4, z: p.z },
     half: { x: 40, y: 4, z: 40 },
     point: p.id,
     floorY: p.y,
   });
+}
+
+// ── T128 (B1, B3): the two nests, drawn ─────────────────────────────────────────────────────────────────────────
+
+/** A phase of a nest the scene shows: where the young is (its womb's `lugar`), what is seen and its source. */
+export interface FaseNido extends FaseRango {
+  readonly nombre: string;
+  readonly lugar: LugarVientre;
+  readonly que: string;
+  readonly fuente: { readonly reality: Reality; readonly source: string };
+}
+const fase = (id: string, desde: number, hasta: number, lugar: LugarVientre, nombre: string, que: string, reality: Reality, source: string): FaseNido => ({ id, desde, hasta, lugar, nombre, que, fuente: { reality, source } });
+
+const INC = PALOMA_REAL.incubacionD.value;
+const VUELA = INC + SALIR_D + PALOMA_REAL.vuelaD.value;
+/** How long the dove takes to fly off its ledge, days (nuestro). */
+const VUELO_D = 3;
+/** B1: the dove's phases, at ×776 (its egg ~30 m, the squab ~47 m, grown 256 m). */
+export const FASES_PALOMA: readonly FaseNido[] = [
+  fase("huevo", 0, INC - 1, "vientre", "El huevo en el nido", `Un huevo blanco de ~${Math.round(PALOMA_REAL.huevoM.value * ESCALA_EMBLEMA)} m (39 mm) en su nido de ramitas, en el hueco de la cornisa: lo incuban los dos padres 17–19 días. La puesta es de dos; aquí, uno: el del emblema`, "real", `${W("Rock_dove")} (dos huevos blancos, 17–19 días, los dos padres); uno solo, nuestro`),
+  fase("picado", INC - 1, INC, "vientre", "Pica el cascarón", "El último día, el pichón rompe el cascarón desde dentro con el diente de huevo de la punta del pico: se ve la grieta", "real", W("Egg_tooth")),
+  fase("nace", INC, INC + SALIR_D, "saliendo", "Nace y sale del nido", `La eclosión: el pichón (~${Math.round(PALOMA_REAL.pichonM.value * ESCALA_EMBLEMA)} m), ciego y con un plumón ralo, sale del huevo y del nido, el vientre, a la repisa de la cornisa (D145: al nacer sale; no crece mientras sale)`, "ficcion", `D145 (Berón 2026-12-14); de verdad sigue en el nido hasta volar (${W("Rock_dove")})`),
+  fase("pichon", INC + SALIR_D, VUELA, "fuera", "Crece en la repisa", `Fuera del nido, en la repisa: sus padres lo alimentan con leche de buche y en ~${PALOMA_REAL.vuelaD.value} días llega a la talla de adulto (${Math.round(PALOMA_REAL.largoM.value * ESCALA_EMBLEMA)} m)`, "real", `${W("Crop_milk")}; ${W("Rock_dove")} (25–32 días)`),
+  fase("vuela", VUELA, VIENTRE_PALOMA.fin, "fuera", "Vuela", "Ya crecida, deja la cornisa volando; el nido queda vacío hasta la puesta siguiente", "real", `${W("Rock_dove")} (deja el nido a los 25–32 días)`),
+];
+/** B1: the pace of the dove's clock in the scene (the egg briskly, the hatching slowly; ~70 s a cycle). */
+export const RELOJ_PALOMA: readonly TramoReloj[] = [
+  { hasta: INC - 1, diasPorS: 1 },
+  { hasta: INC, diasPorS: 0.125 },
+  { hasta: INC + SALIR_D, diasPorS: 0.05 },
+  { hasta: VUELA, diasPorS: 1 },
+  { hasta: VIENTRE_PALOMA.fin, diasPorS: 1.9 },
+];
+/**
+ * B1: the dove's nest on its cornice (nuestro, at ×776): a basalt crag on the island's shore, by the adult, with a
+ * hollow (the womb) at the height of its ledge; the nest of twigs in the hollow, the ledge in front of it.
+ */
+export const NIDO_PALOMA = {
+  punto: LLEGADA.isla,
+  /** From the island's start (m): beside the adult dove (PALOMA_ISLA), on the shore. */
+  dx: PALOMA_ISLA.dx + 120,
+  dz: 520,
+  /** The crag (m). */
+  roca: { ancho: 600, fondo: 420, alto: 360 },
+  /** The ledge: its height over the foot of the crag, how far it sticks out in front and its width (m). */
+  repisa: { alto: 120, fondo: 170, ancho: 460 },
+  /** The hollow over the ledge, the womb (m). */
+  nicho: { ancho: 300, alto: 160, fondo: 210 },
+  /** The nest of twigs (m: ~20 cm across ×776, nuestro). */
+  nidoR: 78,
+} as const;
+
+/** Where the dove's squab is: hidden in its egg, leaving the nest (`camino` 0 nest → 1 ledge), outside, flying off. */
+export function pichonPaloma(k: number): { readonly visible: boolean; readonly camino: number; readonly largo: number; readonly vuelo: number } {
+  const m = VIENTRE_PALOMA.en(k);
+  if (m.lugar === "vientre") return { visible: false, camino: 0, largo: 0, vuelo: 0 };
+  const u = m.lugar === "saliendo" ? (k - INC) / SALIR_D : 1;
+  const camino = u * u * (3 - 2 * u);
+  const vuelo = Math.max(0, Math.min(1, (k - VUELA) / VUELO_D));
+  return { visible: vuelo < 1, camino, largo: m.largo, vuelo };
+}
+
+const ECL = BORRON_REAL.eclosionD.value;
+/** B3: the blobfish's phases, at ×776 (its egg ~3 m, the larva ~8 m, grown 233 m). */
+export const FASES_BORRON: readonly FaseNido[] = [
+  fase("huevos", 0, ECL - 0.5, "vientre", "Los huevos en su nido", `Miles de huevos rosados de ~${Math.round(BORRON_REAL.huevoM.value * ESCALA_EMBLEMA)} m (~4 mm) en un montón sobre el sedimento, junto al adulto que los guarda. Uno de ellos es el del emblema`, "real", BORRON_REAL.huevoM.source),
+  fase("eclosion", ECL - 0.5, ECL, "vientre", "Eclosionan", "Dentro de cada huevo se mueve la larva; los huevos palidecen y se abren", "ficcion", BORRON_REAL.eclosionD.source),
+  fase("sale", ECL, ECL + SALIR_D, "saliendo", "Las larvas salen nadando", `Las larvas (~${Math.round(BORRON_REAL.larvaM.value * ESCALA_EMBLEMA)} m) dejan el nido nadando hacia arriba y se dispersan en el agua; la del emblema se queda cerca`, "ficcion", "nuestro: una larva libre, como la de otros peces de fondo (D145: al nacer sale)"),
+  fase("crece", ECL + SALIR_D, VIENTRE_BORRON.fin, "fuera", "Crece fuera", `Fuera del nido crece, flotando sobre el fondo, hasta los ${Math.round(BORRON_REAL.largoM.value * ESCALA_EMBLEMA)} m del adulto`, "ficcion", BORRON_REAL.adultoD.source),
+];
+/** B3: the pace of the blobfish's clock in the scene (~75 s a cycle). */
+export const RELOJ_BORRON: readonly TramoReloj[] = [
+  { hasta: ECL - 0.5, diasPorS: 1.5 },
+  { hasta: ECL, diasPorS: 0.08 },
+  { hasta: ECL + SALIR_D, diasPorS: 0.05 },
+  { hasta: VIENTRE_BORRON.fin, diasPorS: 10 },
+];
+/** B3: the blobfish's nest on the trench floor (nuestro), beside the adult's flank: a mound of eggs (m). */
+export const NIDO_BORRON = {
+  x: BORRON_FONDO.x + 20,
+  z: BORRON_FONDO.z + 105,
+  /** The mound's radius (nuestro: ~15 cm across ×776). */
+  r: 58,
+  /** How many eggs are drawn (real: thousands, Drazen et al. 2003). */
+  huevos: 1800,
+  huevoM: BORRON_REAL.huevoM.value * ESCALA_EMBLEMA,
+} as const;
+
+/** The blobfish's larvae: how far they have risen and spread (`sube` 0–1), and the emblem's own one, its length. */
+export function larvasBorron(k: number): { readonly sube: number; readonly hermanas: number; readonly largo: number } {
+  if (k < ECL) return { sube: 0, hermanas: 0, largo: 0 };
+  const sube = Math.min(1, (k - ECL) / 1);
+  return { sube, hermanas: Math.max(0, 1 - Math.max(0, k - ECL - 1) / 2), largo: VIENTRE_BORRON.en(k).largo };
 }

@@ -87,16 +87,22 @@ export const LEVELS: readonly (Level & { readonly id: LevelId })[] = [
     source: "Codeship, docs/design/santuario3-iniciacion.md §5 (el sexto, encima de los cinco de Cold Sanctuary)",
   },
   {
-    // D167 (Berón 2026-12-15): beside space, at its height (the 6 stays the one picked first until T126 starts games here).
+    // D167 (Berón 2026-12-15): beside space, at its height. D168 (T126): a new game starts here (`FIRST_LEVEL`).
     id: "sol",
     number: 8,
     name: "Santuario Sol",
     danger: "el del plasma: no hay suelo",
     topology: "sobre la fotosfera, en vuelo",
-    desc: "El Sol: una civilización de plasma sobre la fotosfera, con sus gránulos, sus manchas y sus edificios de plasma sostenidos por el campo magnético. Sus seres son ofanim (un ojo central sin párpado y anillos de ojos que giran) y piensan por hilos; Doménica es una de ellos. En construcción: la misión al núcleo.",
+    desc: "El Sol: una civilización de plasma sobre la fotosfera, con sus gránulos, sus manchas y sus edificios de plasma sostenidos por el campo magnético. Sus seres son ofanim (un ojo central sin párpado y anillos de ojos que giran) y piensan por hilos; Doménica es una de ellos. La primera misión del juego: bajar al núcleo del Sol.",
     at: { x: -2.3, y: 3.2, z: -1.1 },
     state: "jugable",
     reality: "ficcion",
     source: "Codeship, D167, docs/plan-2026-12-15.md y docs/design/santuario8-sol.md",
   },
 ];
+
+/**
+ * D168 (Berón 2026-12-15, T126: «Codeship empieza en el 8»): the level a new game starts in, picked when the start
+ * screen opens if no kept game can be resumed (level.ts `firstPick`). Kept games keep their own level.
+ */
+export const FIRST_LEVEL: LevelId = "sol";

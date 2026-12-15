@@ -71,3 +71,16 @@ export function levelChoices(levels: readonly Level[], save?: { readonly level: 
     };
   });
 }
+
+/**
+ * The level picked when the start screen opens (D168, T126: «Codeship empieza en el 8»): the one of the newest kept game
+ * that can be resumed («Continuar»), so a kept game is never left behind; with none, `first`, the level a new game
+ * starts in (levels.ts `FIRST_LEVEL`: the Sun), if it can be played; else the playable one highest on the map.
+ */
+export function firstPick(levels: readonly Level[], choices: readonly LevelChoice[], first?: string): string | undefined {
+  const cont = choices.find((c) => c.action === "Continuar")?.id;
+  if (cont) return cont;
+  const ok = (id: string | undefined) => choices.some((c) => c.id === id && !c.locked);
+  if (ok(first)) return first;
+  return [...levels].sort((a, b) => b.at.y - a.at.y).find((l) => ok(l.id))?.id;
+}

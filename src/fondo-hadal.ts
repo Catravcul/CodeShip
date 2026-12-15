@@ -24,6 +24,8 @@ import { RootMenu } from "./ui/root-menu";
 import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
 import { rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
 import { BORRON_FONDO } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { limuloEn, type EstadoLimuloFondo } from "@modules/aerial-sanctuary/domain/limulo-fondo";
+import { NidoBorron } from "./s2-nido-borron";
 import { PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
 import { ESCULTURA_BORRON } from "@modules/fauna/data/morfologia/esculturas";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
@@ -178,7 +180,11 @@ class FondoHadal implements EscenaCompuerta {
     g.visible = false;
     return g;
   })();
-  readonly debug: { readonly fondo: FondoHadal; readonly vida: FaunaHadal; readonly guardian: IchthyotitanVista };
+  /** T128 (B3): the blobfish's womb, its nest on the floor beside the adult (s2-nido-borron.ts). */
+  readonly nidoBorron = new NidoBorron(alturaFosa);
+  /** D9 (T128): the adult horseshoe crab and what it is doing (domain/limulo-fondo.ts). */
+  private limulo?: { readonly f: FiguraMorfologica; readonly L: number; readonly alto: number; estado?: EstadoLimuloFondo };
+  readonly debug: { readonly fondo: FondoHadal; readonly vida: FaunaHadal; readonly guardian: IchthyotitanVista; readonly nidoBorron: NidoBorron; readonly limulo: () => EstadoLimuloFondo | undefined };
 
   constructor(private readonly host: CompuertaEscenaHost, private readonly c: CompuertaS2) {
     const s = this.scene;
@@ -189,7 +195,7 @@ class FondoHadal implements EscenaCompuerta {
     s.add(new THREE.HemisphereLight(0x0a1622, 0x000000, 0.05));
     s.add(this.pleno);
     s.add(this.fondo(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona(), this.emblema());
-    s.add(this.guardian.root, this.borron.root);
+    s.add(this.guardian.root, this.borron.root, this.nidoBorron.root);
     {
       const R = this.guardian.ronda;
       host.camera.far = Math.max(host.camera.far, R.radio + R.largo + 1000);
@@ -265,7 +271,7 @@ class FondoHadal implements EscenaCompuerta {
     // T108 (D138): from the ship's Mapa, on to the place she chose.
     this.hacia = sitiosFondo().find((q) => q.id === host.destino && q.id !== "compuerta");
     if (this.hacia && !this.teletransporte()) this.say(`Hacia: ${this.hacia.nombre}. Toca el joystick para nadar por tu cuenta.`, 5);
-    this.debug = { fondo: this, vida: this.vida, guardian: this.guardian };
+    this.debug = { fondo: this, vida: this.vida, guardian: this.guardian, nidoBorron: this.nidoBorron, limulo: () => this.limulo?.estado };
   }
 
   // ── El sitio ──
@@ -424,10 +430,28 @@ class FondoHadal implements EscenaCompuerta {
     const x = EMBLEMA_HADAL.x;
     const z = EMBLEMA_HADAL.z;
     f.root.position.set(x, alturaFosa(x, z) - 0.04 * L, z);
+    f.root.rotation.order = "YXZ";
     f.root.rotation.y = Math.PI / 2;
     f.aplicar(pose(f.m, "calma", 0));
     f.root.name = "emblema-limulo-adulto";
+    // Its height (m), to turn it over about its middle when it swims upside down.
+    const alto = new THREE.Box3().setFromObject(f.root).getSize(new THREE.Vector3()).y;
+    this.limulo = { f, L, alto };
+    this.moverLimulo();
     return f.root;
+  }
+
+  /** D9 (T128): the adult ploughs, eats, buries itself, rests, comes out, swims upside down back and rights itself with its telson (domain/limulo-fondo.ts). */
+  private moverLimulo(): void {
+    const l = this.limulo;
+    if (!l) return;
+    const e = limuloEn(this.t);
+    l.estado = e;
+    // Upside down it turns about its middle: lifted by its height as it turns.
+    const y = alturaFosa(e.x, e.z) - e.hundido * l.L + e.alto + l.alto * 0.5 * (1 - Math.cos(e.vuelta));
+    l.f.root.position.set(e.x, y, e.z);
+    l.f.root.rotation.set(0, e.rumbo, e.vuelta);
+    l.f.animar(e.gesto, this.t, e.acto === "nadar" ? 1.6 : 1);
   }
 
   private carrona(): THREE.Mesh {
@@ -625,6 +649,8 @@ class FondoHadal implements EscenaCompuerta {
     this.vida.paso(dt, dt * DIA_POR_S, this.t);
     this.guardian.update(this.t);
     this.borron.animar(this.t);
+    this.nidoBorron.update(this.t);
+    this.moverLimulo();
     this.pool.empezar(cam.position, 0);
     for (const q of this.vida.nadadores()) {
       const m = this.morf.get(q.especie)!;
@@ -659,7 +685,11 @@ class FondoHadal implements EscenaCompuerta {
     // H6 (Berón 2026-12-15: «no he visto que el eco coloque las luces en el emblema ni en el protector»): el pez borrón y el
     // Ichthyotitan, con el eco sobre su cuerpo entero (su malla).
     const p = new THREE.Vector3();
-    for (const [obj, largo] of [[this.borron.root, PEZ_BORRON.largo.valor * ESCALA_EMBLEMA], [this.guardian.root, this.guardian.ronda.largo]] as const) {
+    const ecos: (readonly [THREE.Object3D, number])[] = [[this.borron.root, PEZ_BORRON.largo.valor * ESCALA_EMBLEMA], [this.guardian.root, this.guardian.ronda.largo]];
+    // T128: the horseshoe crab and the blobfish's young too.
+    if (this.limulo) ecos.push([this.limulo.f.root, this.limulo.L]);
+    if (this.nidoBorron.criaRoot.visible) ecos.push([this.nidoBorron.criaRoot, Math.max(4, this.nidoBorron.criaRoot.scale.x)]);
+    for (const [obj, largo] of ecos) {
       obj.getWorldPosition(p);
       vida.push({ x: p.x, y: p.y, z: p.z, largo, objeto: obj });
     }

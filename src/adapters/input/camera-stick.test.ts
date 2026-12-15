@@ -63,8 +63,10 @@ describe("UI-08 no gravity areas in space: the joystick moves the camera, never 
     expect(AREA_MOTION["santuario-aereo"]).toBe("gravedad");
     expect(AREA_MOTION["santuario-aereo-agua"]).toBe("agua");
     expect(moveJoystick("santuario-aereo")).toBe(true);
+    // T126: the Sun (8) is not space either: its gravity is the strongest of all (274 m/s²); she flies, and walks on Earth.
+    expect(moveJoystick("santuario-sol")).toBe(true);
     for (const [area, motion] of Object.entries(AREA_MOTION)) {
-      if (area.startsWith("santuario-aereo") || area === "santuario-terrestre") continue;
+      if (area.startsWith("santuario-aereo") || area === "santuario-terrestre" || area === "santuario-sol") continue;
       expect(motion, area).toBe("ingravidez");
       expect(moveJoystick(area as AreaId), area).toBe(false);
     }

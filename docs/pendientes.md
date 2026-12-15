@@ -4,6 +4,17 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## J. Ronda de Berón 2026-12-15 14:40 ([plan-2026-12-15.md](plan-2026-12-15.md), D170–D174)
+
+- [ ] **J1** · T132 · El fondo de la fosa realista: el cubo sobre la compuerta, el volcán submarino, tipos de terreno de
+  una fosa, olas internas, fauna y flora del fondo visibles.
+- [ ] **J2** · T133 · El kraken mira hacia donde nada y va más rápido.
+- [ ] **J3** · T133 · Los emblemas adultos, aprendices de los protectores: en su tiempo libre rondan con ellos (la jornada
+  humana se mantiene); prueba común que lo exige a todos; el cangrejo de la nave nace y ronda con el kraken.
+- [ ] **J4** · T134 · La fauna de base al doble de su tamaño real en todas las áreas, con prueba común; la fauna de la isla
+  visible.
+- [ ] **J5** · (Berón) La evolución de los emblemas en el juego (de aprendices a…).
+
 ## I. Ronda de Berón 2026-12-15 08:24 ([plan-2026-12-15.md](plan-2026-12-15.md), D164–D169)
 
 - [x] **I1** · T124 · Kraken sin boca: los brazos ocupan toda la base, ×2 de ancho y ×1,6 de largo (a la talla de la
@@ -19,7 +30,7 @@
   plasma; Doménica como ofanim. Hecho: `src/modules/sol/` (capas del Sol con fuente, ofan, motor, hilos y charla,
   edificios con β < 1, vuelo), `adapters/three/ofanim.ts` y `sol-plasma.ts`, `src/santuario-sol.ts` con el mando, el Mapa y
   Personajes; [santuario8-sol.md](design/santuario8-sol.md).
-- [ ] **I4** · T126 · Primera misión de Codeship: del 8 al núcleo del Sol, el pozo que parece el universo, llegada a la
+- [x] **I4** · T126 · Primera misión de Codeship: del 8 al núcleo del Sol, el pozo que parece el universo, llegada a la
   Tierra como humana; la partida nueva empieza en el 8.
 - [ ] **I5** · (Berón) Las misiones para llegar al santuario 1 y el lugar de inicio en la Tierra.
 - [ ] **I7** · (Berón) Lo que falta definir del 8 (T125): su **protector** y su **emblema** (la portada no lleva guardián; al tenerlo, su censo entra en `CENSOS.sol` de `fauna/application/guardias.ts` y la prueba de guardias le exige ronda
@@ -106,15 +117,15 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 | 2 · el fondo de la fosa | **el pez borrón** (*Psychrolutes marcidus*): «el animal más feo» solo fuera del agua (su carne gelatinosa se deshace al perder la presión de 600–1 200 m); víctima de la pesca de arrastre | **Ichthyotitan severnensis**: ictiosaurio de ~25 m, el mayor reptil marino conocido, mayor que el megalodón (~15–20 m) |
 | 1 · (las dos partes: a definir) | el cerdo (hecho) + ? | la anaconda (hecho) + ? |
 
-- [ ] **B1** · Paloma: fases a ×776 en el vientre de la isla (huevo; nace y sale, D145), forma humana, Personajes, Mapa.
-  Hecho (parcial): el adulto en la isla, su vientre puro y probado, Personajes y Mapa. Falta: dibujar el vientre (el nido
-  de la cornisa, nuestro) con sus fases y su forma humana.
+- [x] **B1** · Paloma: fases a ×776 en el vientre de la isla (huevo; nace y sale, D145), forma humana, Personajes, Mapa.
+  Hecho (T128): el nido de la cornisa en un risco junto a la adulta, con sus fases (huevo, grieta, nace y sale a la
+  repisa, crece, vuela) y su forma humana ([emblemas-y-protectores.md](design/emblemas-y-protectores.md)). Falta: nada.
 - [x] **B2** · Quetzalcoatlus guardián de la isla, a la talla de la anaconda (`fauna/domain/protector.ts`), rondando lo que
   guarde (los molinos de la isla y sus aves), con prueba. Hecho: `data/quetzalcoatlus.test.ts`; falta nada (sus
   conductas a pie y la galería, si Berón las quiere).
-- [ ] **B3** · Pez borrón: emblema del fondo (licencia: su hondura real es 600–1 200 m, la fosa 7 434 m), fases y vientre.
-  Hecho (parcial): el adulto en el fondo, su vientre puro y probado, Personajes y Mapa. Falta: dibujar el vientre (el nido
-  del fondo, nuestro) con sus fases y su forma humana.
+- [x] **B3** · Pez borrón: emblema del fondo (licencia: su hondura real es 600–1 200 m, la fosa 7 434 m), fases y vientre.
+  Hecho (T128): el nido del fondo junto al adulto (1 800 huevos de ~3 m), las larvas que salen nadando, la del emblema
+  que crece fuera, y su forma humana. Falta: nada (se ve con focos, «Luz» o Ecovisión: la fosa está a oscuras).
 - [x] **B4** · Ichthyotitan guardián del fondo, a la talla de los protectores, con prueba. Hecho:
   `data/ichthyotitan.test.ts`; se le ve por el plancton que enciende (nuestro). Falta nada.
 - [x] **B8** · Esculpir a detalle (como el kraken y el dragón) el Quetzalcoatlus, el Ichthyotitan, la paloma y el pez
@@ -178,7 +189,8 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
   Queda: el guardián (Ichthyotitan) y el emblema no dan eco; en la nave, la Ecovisión solo enseña los seres.
   Hecho: el guardián y el emblema, en H6; la nave (T129): su pared, sus burbujas y esferas y lo construido dan eco como el
   fondo (`ecosDeFormas`, rayos en todas las direcciones; [captura](screenshots/t129-ecovision-nave.jpg)).
-- [ ] **D9** · El cangrejo adulto del fondo, sin conductas.
+- [x] **D9** · El cangrejo adulto del fondo, sin conductas. Hecho (T128): ara, come con las gnatobases, se entierra,
+  descansa, sale, nada boca arriba y se endereza con el telson (`domain/limulo-fondo.ts`, con fuentes).
 
 ## E. Santuario 3
 

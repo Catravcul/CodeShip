@@ -10,6 +10,7 @@ import { CATEGORIA, CATEGORIAS, FORMAS_MINIMAS, type Categoria, type Conducta } 
 import { conductaDe, conductasDe, enCategoria } from "@modules/fauna/data/morfologia/conductas-catalogo";
 import { estatura, insectoHumano } from "@modules/fauna/data/morfologia/insecto-humano";
 import { FORMA_HUMANA_S2 } from "@modules/fauna/data/morfologia/criatura-humana";
+import { PALOMA_BRAVIA, PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
 import { TAREA, TAREAS, poseTarea, type TareaId } from "@modules/fauna/data/morfologia/insecto-humano-tareas";
 import { humanoEnForma } from "@modules/fauna/data/morfologia/humano-en-forma";
 import { rasgosDe } from "./adapters/three/forma-figura";
@@ -30,7 +31,8 @@ import { rasgosDe } from "./adapters/three/forma-figura";
  * recorren ◀ ▶ y qué conductas salen.
  */
 const q = new URLSearchParams(location.search);
-const TODAS = [...MORFOLOGIAS].sort((a, b) => a.santuario - b.santuario || a.nombre.localeCompare(b.nombre, "es"));
+// T128: and the second parts' emblems (guardianes.ts), with their human form.
+const TODAS = [...MORFOLOGIAS, PALOMA_BRAVIA, PEZ_BORRON].sort((a, b) => a.santuario - b.santuario || a.nombre.localeCompare(b.nombre, "es"));
 const filtro: { s: 0 | 1 | 2 | 3; plan: Plan | ""; cat: Categoria | "" } = {
   s: q.get("s") === "1" ? 1 : q.get("s") === "2" ? 2 : q.get("s") === "3" ? 3 : 0,
   plan: (q.get("plan") as Plan) || "",

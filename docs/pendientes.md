@@ -15,8 +15,12 @@
 - [ ] **K3** · Los troncos de los edificios-árbol, lo bastante grandes para que pase **toda la fauna marina** con margen
   (sin bloqueos ni atascos), no solo el submarino mayor (reglas.md §2.12). Para la ballena (30 m desde J4), quizá un
   edificio-árbol especial con el tronco más grande: el de la residencia (su cima es el piso más grande).
-- [ ] **K4** · Los animales pueden **atacar a los humanos** (realistas, con fuente); el **vínculo** (duelo-amistoso.md,
-  `bond-activity-system.md`) hace que no ataquen, e incluso que jueguen o den cariño.
+- [x] **K4** · Los animales pueden **atacar a los humanos** (realistas, con fuente); el **vínculo** (duelo-amistoso.md,
+  `bond-activity-system.md`) hace que no ataquen, e incluso que jueguen o den cariño. Hecho: `fauna/domain/ataque-humano.ts`
+  (motivos reales: crías, presa con hambre, invadido, acorralado; aviso, faroles, carga, golpe y retirada; el vínculo baja
+  la agresión hasta 0 en 0,6, juega desde 0,6 y da cariño desde 0,9) y `fauna/application/tratos-humano.ts`, comunes; en el
+  1 con `data/tratos-humano.ts` (13 especies con fuente) y `src/s1-tratos.ts`: aviso en la esquina, Salud en la esquina,
+  cura en el hospital. Falta pasarlo al 3 (la isla) y al 2.
 - [ ] **K5** · (con B6) La segunda área del 1, con su emblema y su guardián: quizá la anaconda pase a la segunda área y
   quede otro protector en la primera.
 

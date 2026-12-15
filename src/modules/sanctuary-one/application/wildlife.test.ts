@@ -232,3 +232,51 @@ describe("T28: un viaje cortado por un salto del reloj", () => {
     expect(Math.hypot(w.get(bear)!.x - bear.wander!.x, w.get(bear)!.z - bear.wander!.z)).toBeLessThan(bear.wander!.r + 60);
   });
 });
+
+describe("K4: con Doménica hace lo que dice su trato", () => {
+  it("se planta encarándola, o va hacia ella a su paso, y su figura hace la acción", () => {
+    const w = new Wildlife(L.instances, animals, 320);
+    run(w, 1, 0);
+    const oso = animals.find((i) => i.life!.species === "Bear" && i.area !== "mar")!;
+    const a0 = { ...w.get(oso)! };
+    const ella = { x: a0.x + 40, z: a0.z };
+    w.tratos = new Map([[oso, { haciendo: "amenazar-humano", verb: "bufa", speed: 0, encara: ella }]]);
+    w.step(0.1, 1.1, 0);
+    const a = w.get(oso)!;
+    expect(a.haciendo).toBe("amenazar-humano");
+    expect(a.label).toMatch(/: bufa$/);
+    expect(a.yaw).toBeCloseTo(Math.PI / 2, 1);
+    w.tratos = new Map([[oso, { haciendo: "cargar-humano", verb: "carga", hacia: ella, speed: 20, encara: ella }]]);
+    const x0 = w.get(oso)!.x;
+    w.step(0.5, 1.6, 0);
+    expect(w.get(oso)!.x - x0).toBeCloseTo(10, 0);
+  });
+
+  it("sabe si una madre tiene su cría cerca", () => {
+    const w = new Wildlife(L.instances, animals, 320);
+    run(w, 1, 0);
+    const madres = animals.filter((i) => animals.some((c) => c.life!.mother === L.instances.indexOf(i) && w.get(c)!.scale > 0 && w.get(c)!.stage === "cria"));
+    expect(madres.length).toBeGreaterThan(0);
+    expect(madres.some((m) => w.conCrias(m))).toBe(true);
+    expect(w.conCrias(animals.find((i) => i.life!.species === "ArcticHare" && !madres.includes(i) && i.life!.mother !== undefined)!)).toBe(false);
+  });
+});
+
+describe("K4: tras ir a por ella vuelve andando a casa, sin saltar", () => {
+  it("lejos de su territorio por ella, no aparece de golpe en casa", () => {
+    const w = new Wildlife(L.instances, animals, 320, planViajes(L.instances, L.towers));
+    run(w, 1, 0);
+    const oso = animals.find((i) => i.life!.species === "Bear" && i.area !== "mar")!;
+    const home = oso.wander!;
+    const lejos = { x: home.x + home.r + 150, z: home.z };
+    w.tratos = new Map([[oso, { haciendo: "cargar-humano", verb: "carga", hacia: lejos, speed: 400, encara: lejos }]]);
+    w.step(0.5, 1.5, 0);
+    const d0 = Math.hypot(w.get(oso)!.x - home.x, w.get(oso)!.z - home.z);
+    expect(d0).toBeGreaterThan(home.r + 60);
+    w.tratos = new Map();
+    w.step(0.1, 1.6, 0);
+    const d1 = Math.hypot(w.get(oso)!.x - home.x, w.get(oso)!.z - home.z);
+    expect(d1).toBeGreaterThan(d0 - 5);
+    expect(d1).toBeLessThan(d0);
+  });
+});

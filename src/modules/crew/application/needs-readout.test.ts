@@ -34,4 +34,10 @@ describe("needsReadout (the player's needs in the HUD corner)", () => {
     expect(needsKey({ satiety: 0.8, loneliness: 0, fitness: 0.5 })).toBe(needsKey({ satiety: 0.81, loneliness: 0.01, fitness: 0.51 }));
     expect(needsKey({ satiety: 0.8, loneliness: 0, fitness: 0.5 })).not.toBe(needsKey({ satiety: 0.7, loneliness: 0, fitness: 0.5 }));
   });
+
+  it("K4: con una herida sale la línea «Salud», primero y en aviso; sana, no", () => {
+    expect(needsReadout({ satiety: 1, loneliness: 0, fitness: 1, health: { burden: 0 } }).map((n) => n.id)).toEqual(["hambre", "compania", "fuerza"]);
+    const r = needsReadout({ satiety: 1, loneliness: 0, fitness: 1, health: { burden: 0.4 } });
+    expect(r[0]).toMatchObject({ id: "salud", pct: 60, low: true });
+  });
 });

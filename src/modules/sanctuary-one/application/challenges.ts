@@ -284,8 +284,12 @@ export function applyReward(c: CrewMember, r: Reward): string {
     case "compania":
       c.keepCompany(0.25);
       return "Compañía: menos soledad";
-    case "salud":
+    case "salud": {
       c.rest();
-      return "Salud: el santuario más sano y ella más tranquila";
+      // K4: her own wounds (an animal's blow) are treated too; then they heal day by day (medical/domain/health.ts).
+      const heridas = c.health.untreated;
+      for (const h of heridas) c.health.treat(h.id);
+      return heridas.length ? "Salud: te curan la herida, sanará en unos días" : "Salud: el santuario más sano y ella más tranquila";
+    }
   }
 }

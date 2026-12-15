@@ -74,6 +74,12 @@ tiene su prueba `reglas-santuario` que las comprueba sobre sus datos.
    cambia. Los maestros no son fauna (los insectos del 3 ya son ×400 y se quedan así; los del 2, gigantes de 2 a 60 m),
    ni lo que hay en los pisos.
 
+4. **Los animales tratan a la gente como los reales** (Berón, 2026-12-15, K4): la mayoría se aparta; atacan solo por un
+   motivo real con fuente (crías, hambre del depredador de presas grandes, invadido, acorralado), **siempre avisan antes**
+   (salvo el depredador, que acecha) y el golpe es un golpe o una herida que se cura, sin gore. El **vínculo** lo calma:
+   desde 0,6 no ataca y juega, desde 0,9 da cariño. Dominio común `fauna/domain/ataque-humano.ts`; cada santuario pasa sus
+   tratos ([fauna.md](fauna.md) §Ataques a personas; hoy el 1).
+
 | Santuario | Cadena | Por persona | Al doble | Prueba |
 | --- | --- | --- | --- | --- |
 | 1 | Cold Sanctuary: osos, lobos y orcas sobre focas, pingüinos, renos… (`rasgos.ts`) | `plan` (5 × personal) | `overrides.ts` `fuera` | `sanctuary-one/data/reglas-santuario.test.ts` |

@@ -304,9 +304,37 @@ carroña; «Volver» junto a la compuerta trae de vuelta por la esclusa.
   a lo largo, 0,4–0,6 m de alto) y el Mapa del fondo con teletransporte la deja al borde del sitio, mirándolo (A4).
   ![Kraken](../screenshots/t129-kraken-color.jpg)
 
+### Las esferas giran (D8, T131)
+
+Todo el sistema solar de la nave gira como **un solo cuerpo**, una vuelta en 6 h de juego (`MOVIMIENTO.vueltaHoras`,
+data/centro-galactico.ts; Mercurio a ~0,2 m/s, Neptuno a ~0,8 m/s), y se anda, se usan los pisos, los maestros, el Mapa,
+«Ir» y el teletransporte mientras gira. Cómo (domain/marco-giro.ts, con prueba):
+
+- **El marco que gira con el sistema**: en él todo está quieto (las esferas en su sitio inicial, sus pisos y muebles, los
+  maestros y sus rutas, los puntos del Mapa). `aMarco`/`deMarco` giran alrededor de la vertical del Sol; `aBordo(p)` dice
+  en qué burbuja (en su sitio inicial) está un punto del marco.
+- **A bordo** (dentro de una burbuja) ella anda en el marco con las cajas de siempre; **en el agua**, en la nave (el mundo),
+  con las burbujas donde están ahora y sin las cajas de los pisos (serían fantasmas). Al cruzar la piel de una burbuja pasa
+  de uno a otro (`alCruzar`) sin salto: el mismo sitio del mundo y la misma mirada (el rumbo se arrastra: `yaw ± a`); su
+  vuelo también. Dos mundos de andar en la escena (`WORLD_MARCO`, `WORLD_MUNDO`).
+- **Escena**: el grupo `sistema` (pisos de las esferas, los edificios del 1 en ellos, sus muebles y los maestros) y
+  `sistema-escena` (los escenarios de los puestos, las entrenadoras, el haz de la misión, los tanques) se giran `a` cada
+  fotograma; su figura y sus hechizos (`cuerpo`) y la cámara, solo a bordo. Las esferas, el agujero negro, la pared, las
+  compuertas, la fauna y el kraken siguen siendo de la nave: les llega ella en la nave (`enElMundo`); a los maestros, en el
+  marco.
+- **Mapa, «Ir» y teletransporte** siguen en el marco: un punto a bordo es del marco; los demás (compuertas, esclusa,
+  agua), de la nave. Un vuelo «Ir» entre esferas va en el marco (arrastrado con el sistema).
+- Visto en vivo (T131, ×300 de rapidez): andando por un piso de Júpiter el giro la lleva con él (a la misma distancia de
+  su centro); teletransportada a un piso de Júpiter con el sistema girado, de pie en él; volando sale de la burbuja y
+  vuelve a entrar sin salto; «Ir» de Júpiter al Sol, en pie al llegar.
+  ![En un piso de Júpiter mientras gira](../screenshots/t131-esferas-giro.jpg)
+
 ### Lo que queda
 
-- **Las esferas que giran (D8)**: ver la propuesta en [pendientes.md](../pendientes.md) D8.
+- **Lo fijo en el agua planeado con las esferas quietas**: la ronda del kraken, el camino del cangrejo que sale y el
+  criadero se comprueban con las esferas en su sitio inicial (`libreDelSistemaSolar(…, 0)`); girando, un planeta puede
+  cruzar la ronda del kraken. Replanearlos por los huecos entre órbitas.
+- Al cargar una partida el giro vuelve a empezar (el reloj del centro no se guarda).
 - ~~La segunda compuerta~~: hecha en T97, ver [planta-nuclear.md](planta-nuclear.md).
 - Más vida en la columna de agua hadal (gambas decápodas, ofiuras) y su censo en el tablón.
 - Una cabina por dentro del Limiting Factor (hoy se le ve desde fuera).

@@ -72,7 +72,8 @@ export function guardaKraken(tuneles: readonly { readonly id: string; readonly c
 export function libreEnNave(p: P3, r: number, margen = 0): boolean {
   const C = ESFERA.centre;
   if (Math.hypot(p.x - C.x, p.y - C.y, p.z - C.z) + r > ESFERA.r - margen) return false;
-  if (!libreDelSistemaSolar(p, r + margen)) return false;
+  // D8 (T131): planned with the spheres where they stand at the turn's start (queda: por los huecos entre órbitas).
+  if (!libreDelSistemaSolar(p, r + margen, 0)) return false;
   const B = AGUJERO_NEGRO;
   if (Math.hypot(p.x - B.centro.x, p.y - B.centro.y, p.z - B.centro.z) < B.alcance + r + margen) return false;
   if (p.y - C.y + r > NAVE_KRAKEN.suelo && Math.hypot(p.x - C.x, p.z - C.z) - r < NAVE_KRAKEN.eje + margen) return false;

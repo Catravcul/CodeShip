@@ -152,7 +152,7 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
   Hecho (T129): PX-53 `s2-planta` (Mapa → Central → Física atómica → fuera → delante de la compuerta, mirándola —antes
   llegaba de espaldas— → su tarjeta → la esclusa → «Volver»), corrido en verde; capturas `screenshots/px53-*-movil.png`.
 - [ ] **D7** · Irosene y Lizmibet: ¿planta o Cuartel? (Berón).
-- [ ] **D8** · Las esferas del 2, quietas hasta que el andar las siga.
+- [x] **D8** · Las esferas del 2, quietas hasta que el andar las siga.
   Propuesta (T129; no se hizo: toca el andar, los pisos, los maestros, el Mapa y el teletransporte del 2 a la vez). Clave:
   todo el sistema solar gira como **un solo cuerpo** (`MOVIMIENTO`, `giroEn(t)`: un ángulo `a` alrededor de la vertical del
   Sol), así que en un **marco que gira con él** todo está quieto. Pasos: (1) `domain/marco-giro.ts` (TDD): `aMarco(p, a)` /
@@ -167,6 +167,9 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
   «Ir» y el teletransporte siguen en el marco (sus puntos no cambian). (5) `vueltaHoras` > 0 (p. ej. 6) y pruebas: un piso
   lleva a quien está en él (su sitio en el marco no cambia mientras el mundo gira), entrar/salir de la burbuja no salta, y
   `centro-galactico.test.ts` sigue. Riesgo: medio-alto (archivo de 3 600 líneas); mejor como tarea propia.
+  Hecho (T131): giran, una vuelta en 6 h; se anda en el marco a bordo y en la nave en el agua (`domain/marco-giro.ts`),
+  [santuario2.md](design/santuario2.md) «Las esferas giran». Queda: la ronda del kraken, el camino del cangrejo y el
+  criadero, planeados con las esferas quietas (replanearlos por los huecos entre órbitas).
 - [x] **D10** · Luz desde los ojos (conos como los focos del submarino, misma intensidad) con rangos de intensidad y
   alcance; hechizo de visión por eco (ecolocalización: el fondo y los animales como contornos que se encienden). El calor no
   sirve (el agua absorbe el infrarrojo). Berón 2026-12-15 00:19. Hecho: la Luz sale de sus ojos con los focos del

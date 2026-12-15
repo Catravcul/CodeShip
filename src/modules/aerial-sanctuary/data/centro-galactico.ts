@@ -65,11 +65,11 @@ export const LEY = { base: 60, k: 0.2 } as const;
  * estorbe»; «nada que se mueva y otras cosas no»). ONE turn for everything: every planet round the Sun on its orbit,
  * every sphere on its axis (the Sun's too) and the black hole's disc and ring, all at the same angle a second, so the
  * whole system turns as one body (none ever nearer another: centro-galactico.test.ts). `vueltaHoras`: game hours for one
- * turn; 0, all still. Default 0 (nuestro): the floors in the spheres are walked as still boxes (domain/walk.ts) and the
- * masters, their routes and «Ir» are fixed points; turning, the spheres would leave their floors behind. To set it going
- * (say 6: Mercury's orbit, the shortest, ~4 cm a minute) the walking must first go with the spheres (pending, montana-hueca.md).
+ * turn; 0, all still. D8 (T131): 6 h (nuestro): the walking goes with the spheres (domain/marco-giro.ts: aboard, in the
+ * frame that turns with the system, the floors are the still boxes of domain/walk.ts, and the masters, their routes, the
+ * * Mapa, «Ir» and the teleport are its fixed points); Mercury at ~0,2 m/s, Neptune at ~0,8 m/s (a slow swim).
  */
-export const MOVIMIENTO = { vueltaHoras: 0, source: "nuestro (D126, T98)", label: "ficcion" } as const;
+export const MOVIMIENTO = { vueltaHoras: 6, source: "nuestro (D126, T98; D8, T131)", label: "ficcion" } as const;
 /** The turn of the whole system at time t (s), radians (0 while `vueltaHoras` is 0). */
 export const giroEn = (t: number, vueltaHoras: number = MOVIMIENTO.vueltaHoras): number => (vueltaHoras > 0 ? (2 * Math.PI * t) / (vueltaHoras * 3600) : 0);
 

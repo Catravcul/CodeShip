@@ -1337,3 +1337,20 @@ todos en 🟩.
   solo hay 5 a la vez, a menos de 70 m). (2) En el pulpo y las medusas, la cabeza humana sustituye la cabeza o la campana:
   se lee rara. (3) La clase de elementales (`s3-clase.ts`) sigue con las personas en su figura de siempre.
 - **Procesos:** ninguno (vite 5204 parado).
+
+## Relevo 2026-12-15 — T131 `esferas-giro` (D8)
+
+- **Rama / worktree:** `esferas-giro` en `../codeship-esferas-giro`, PR hacia `integracion`, sin fusionar.
+- **Hecho:** el sistema solar del 2 gira (`MOVIMIENTO.vueltaHoras` 6). `domain/marco-giro.ts` (`aMarco`, `deMarco`,
+  `aBordo`, `alCruzar`, el rumbo arrastrado); en `aerial-sanctuary.ts`: `enMarco`, dos mundos de andar (`WORLD_MARCO`,
+  `WORLD_MUNDO`), `cruzarMarco` en `frameFree`/`frameRoute`, `alCuerpo` para los puntos del grafo y las máquinas, grupos
+  `sistema` / `sistema-escena` / `cuerpo` girados cada fotograma y la cámara pasada a la nave a bordo (`camaraAlMundo`,
+  restaurada antes de moverla). Gancho `codeshipS3.giro`.
+- **Cambios mínimos fuera de lo mío:** `s3-biome.ts` (`update(…, ojo)`), `s2-consola-planta.ts` (`at` público),
+  `sim-tank.ts` y `s3-simulators.ts` (aceptan un `Object3D`), `ronda-kraken.ts`, `criadero-limulo.ts`, `s2-emblema.ts`
+  (comprueban con las esferas quietas: `libreDelSistemaSolar(…, 0)`).
+- **Pendiente:** replanear la ronda del kraken, el camino del cangrejo y el criadero por los huecos entre órbitas (hoy un
+  planeta puede cruzar la ronda); el giro vuelve a 0 al cargar una partida (no se guarda `centro.t`).
+- **Cómo seguir:** `npx vitest run src/modules/aerial-sanctuary/domain/marco-giro.test.ts src/modules/aerial-sanctuary/data/centro-galactico.test.ts`;
+  en vivo (nivel 2) `codeshipS3.centro.ritmo = 300`, `codeshipS3.placeAt("servicios:piso-3:rellano")`, `codeshipS3.giro`.
+- **Procesos:** ninguno (vite 5204 parado).

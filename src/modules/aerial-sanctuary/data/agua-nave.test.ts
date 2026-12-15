@@ -17,9 +17,12 @@ describe("la nave llena de agua con las burbujas del sistema solar (D60)", () =>
     const sol = sistemaSolarEn(0)[0]!.centro;
     expect(waterAt(w, sol.x, sol.y, sol.z)).toBeUndefined();
     expect(airAt(w, sol.x, sol.y, sol.z)?.r).toBe(CUERPOS[0]!.radio);
-    // D126 (T98): by default all still; at a turn (here 1 h: 10° in 100 s) every bubble goes round with its sphere (Mars), the Sun's stays.
-    moverAire(aire, 1, 900);
+    // D126 (T98): still with no turn; D8 (T131): by default a turn in 6 h; at a turn (here 1 h: 10° in 100 s) every
+    // bubble goes round with its sphere (Mars), the Sun's stays.
+    moverAire(aire, 1, 900, 0);
     expect(aire.slice(1)).toEqual(burbujasSistemaSolar(0));
+    moverAire(aire, 1, 900);
+    expect(aire.slice(1)).toEqual(burbujasSistemaSolar(900, 6));
     const antes = sistemaSolarEn(0)[4]!.centro;
     moverAire(aire, 1, 100, 1);
     const luego = burbujasSistemaSolar(100, 1)[4]!;

@@ -3618,8 +3618,6 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   centro,
   /** T64: the 2's deep-sea fauna, for the live checks (the maestros: `biome.maestros`). */
   faunaAbisal,
-  /** D171: the 2's emblem and kraken (its body now: `emblemaS2.krakenAhora()`), for the live checks. */
-  emblemaS2,
   get hour() {
     return hour();
   },

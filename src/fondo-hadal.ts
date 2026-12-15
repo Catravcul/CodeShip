@@ -1,3 +1,5 @@
+import { LIBRE_APRENDIZ_S2 } from "@modules/aerial-sanctuary/data/emblema-s2";
+import { enTiempoLibre } from "@modules/fauna/domain/guardia";
 import { settings } from "./ui/settings-store";
 import * as THREE from "three";
 import type { CompuertaEscenaHost, EscenaCompuerta } from "./compuerta-host";
@@ -83,6 +85,13 @@ const COLOR_TERRENO: Record<TipoTerreno, readonly [number, number, number]> = {
 
 /** Where the adult emblem lies (data/fondo-hadal.ts, T108: also a place of the ship's Mapa). */
 export { EMBLEMA_HADAL };
+
+/** Where the xenophyophores' field leaves room (m, on the plan): the carrion, the bait module and the moored submarine. */
+const LIBRES_XENO = [
+  { x: FOSA.carrona.x, z: FOSA.carrona.z, r: 6 },
+  { x: MODULO_CEBO.x, z: MODULO_CEBO.z, r: 4 },
+  { x: FOSA.compuerta.x + FOSA.compuerta.r + 6, z: FOSA.compuerta.z, r: 7 },
+] as const;
 
 export function crearEscena(host: CompuertaEscenaHost, c: CompuertaS2): EscenaCompuerta {
   return new FondoHadal(host, c);
@@ -413,7 +422,7 @@ class FondoHadal implements EscenaCompuerta {
       }
       cg.computeVertexNormals();
     }
-    const basalto = new THREE.MeshStandardMaterial({ color: 0x1d1b1a, emissive: 0x2a0700, roughness: 1, flatShading: true });
+    const basalto = new THREE.MeshStandardMaterial({ color: 0x1d1b1a, emissive: 0x2a0700, roughness: 1, flatShading: true, fog: false });
     const cono = new THREE.Mesh(cg, basalto);
     cono.position.set(V.x, y0 + V.alto / 2, V.z);
     cono.name = "volcan-cono";
@@ -459,7 +468,7 @@ class FondoHadal implements EscenaCompuerta {
     boca.rotation.x = -Math.PI / 2;
     boca.position.set(V.x, cima - 0.5, V.z);
     boca.name = "volcan-boca";
-    this.lava.push(boca.material as THREE.MeshBasicMaterial);
+    // (Not in `this.lava`, whose pulse fades the later ones: the vent keeps its bright orange.)
     g.add(boca);
     // Pumice (pale, light, angular) and debris on its skirt (Carey et al. 2018).
     const pom = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), VS.nPomez);
@@ -548,7 +557,9 @@ class FondoHadal implements EscenaCompuerta {
       const r = FOSA.compuerta.r + 5 + 40 * Math.sqrt((i * 0.618034) % 1);
       const x = Math.sin(a) * r;
       const z = Math.cos(a) * r * 0.8;
-      M.compose(new THREE.Vector3(x, alturaFosa(x, z) + s * 0.3, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(i, i * 0.7, 0)), new THREE.Vector3(s, s * 0.6, s));
+      // (None under the carrion, the bait module or the moored submarine.)
+      const tapado = LIBRES_XENO.some((q) => Math.hypot(x - q.x, z - q.z) < q.r + s);
+      M.compose(new THREE.Vector3(x, alturaFosa(x, z) + s * 0.3, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(i, i * 0.7, 0)), tapado ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(s, s * 0.6, s));
       m.setMatrixAt(i, M);
     }
     m.name = "xenofioforos";
@@ -584,6 +595,13 @@ class FondoHadal implements EscenaCompuerta {
   private moverLimulo(): void {
     const l = this.limulo;
     if (!l) return;
+    // D172 (J3): in its free time it is in the ship, in the kraken's wake (s2-emblema.ts): not here meanwhile.
+    const fuera = enTiempoLibre(this.host.hora(), LIBRE_APRENDIZ_S2);
+    l.f.root.visible = !fuera;
+    if (fuera) {
+      l.estado = undefined;
+      return;
+    }
     const e = limuloEn(this.t);
     l.estado = e;
     // Upside down it turns about its middle: lifted by its height as it turns.

@@ -1,6 +1,8 @@
 import { HOLLOW, NAVE, type HollowBuilder } from "./montana";
 import { AGUJERO_NEGRO_POLO, AGUJERO_NEGRO_TALLA as AGUJERO_NEGRO, NACIMIENTO_EMBLEMA_S2 } from "./agujero-negro";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
+import { franjaLibre } from "@modules/fauna/domain/guardia";
+import { JORNADA_MAESTRO } from "./maestros";
 import { CRIANZA_LIMULO, LIMULO, PRENATALES_LIMULO, adultoLimulo } from "../domain/limulo";
 
 import type { CriaderoLimulo } from "./criadero-limulo";
@@ -131,3 +133,6 @@ export function buildCriaderoLimulo(b: Pick<HollowBuilder, "point" | "link" | "a
     floorY: M.y,
   });
 }
+
+/** D172 (J3): the adult emblem's free time, when it swims the kraken's round in its wake (from its jornada). */
+export const LIBRE_APRENDIZ_S2 = franjaLibre(JORNADA_MAESTRO, "libre");

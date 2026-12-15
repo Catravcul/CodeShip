@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
-import { lugaresS2 } from "@modules/aerial-sanctuary/data/emblema-s2";
+import { LIBRE_APRENDIZ_S2, lugaresS2 } from "@modules/aerial-sanctuary/data/emblema-s2";
 import { compuerta, dondeCompuerta } from "@modules/aerial-sanctuary/data/compuertas";
 import { ESFERA } from "@modules/aerial-sanctuary/data/esfera";
 import { largo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
@@ -21,6 +21,8 @@ import { REPASO_LIMULO_TOTAL_S } from "@modules/cinematicas/data/cinematicas";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { Cine } from "./ui/cinematica";
 import { KrakenS2 } from "./s2-kraken";
+import { CuerpoEsculpido } from "./adapters/three/esculpido";
+import { ESCULTURA_LIMULO } from "@modules/fauna/data/morfologia/esculturas-limulo";
 
 type P3 = { x: number; y: number; z: number };
 
@@ -41,8 +43,7 @@ type P3 = { x: number; y: number; z: number };
  * fauna/application/guardias.ts) its human form leaves itself in its room and its adult crab's body (466 m) swims the
  * kraken's round in its wake, its apprentice (domain/kraken.ts aprendizDelKraken); the kraken swims its round meanwhile.
  */
-/** D172: the emblem's free time (hours), from its jornada (its human form lives as the maestros). */
-export const LIBRE_APRENDIZ_S2 = franjaLibre(JORNADA_MAESTRO, "libre");
+export { LIBRE_APRENDIZ_S2 };
 export class S2Emblema {
   readonly root = new THREE.Group();
   /** The clock (domain/limulo.ts): starts with an egg. */
@@ -53,6 +54,9 @@ export class S2Emblema {
   private readonly crabTelson?: THREE.Object3D;
   /** D172: the adult emblem, its apprentice in the kraken's wake in its free time. */
   private readonly aprendiz: FiguraMorfologica;
+  /** J1 (D170): its real shape, not its skeleton's blocks (esculturas-limulo.ts). */
+  private readonly aprendizCuerpo: CuerpoEsculpido;
+  private estelaLista = false;
   /** The egg (the chorion, green), its cells, the germ disc and band, the split chorion, the yolk, the clear capsule. */
   private readonly huevo: THREE.Mesh;
   private readonly celulas: THREE.Mesh;
@@ -108,6 +112,7 @@ export class S2Emblema {
     this.aprendiz.root.name = "emblema-s2-aprendiz";
     this.aprendiz.root.scale.setScalar(adultoLimulo());
     this.aprendiz.root.visible = false;
+    this.aprendizCuerpo = new CuerpoEsculpido(this.aprendiz, ESCULTURA_LIMULO);
     this.root.add(this.aprendiz.root);
     // The egg (real: green to yellow-green, ~2 mm, opaque with yolk under its chorion).
     const verde = new THREE.MeshStandardMaterial({ color: 0x8aa83a, roughness: 0.45, emissive: 0x1c280a });
@@ -179,7 +184,10 @@ export class S2Emblema {
     // Its way out (T120): worked out a little after loading (~0,4 s of A*), not in the first frames.
     setTimeout(() => this.salidaLibre(), 4000);
     // D172: its apprentice's wake along the kraken's round (~0,3 s), worked out a little later too.
-    setTimeout(() => estelaKraken(this.ronda, adultoLimulo(), PASO_ARRIBA.anchoParte * adultoLimulo()), 6000);
+    setTimeout(() => {
+      estelaKraken(this.ronda, adultoLimulo(), PASO_ARRIBA.anchoParte * adultoLimulo());
+      this.estelaLista = true;
+    }, 6000);
     this.tag = document.createElement("div");
     this.tag.className = "s3-pupa-etapa hud-aviso hidden";
     this.tag.setAttribute("role", "status");
@@ -271,7 +279,8 @@ export class S2Emblema {
     if (tr.nada) this.krakenS = (this.krakenS + avanceKraken(dt, this.t)) % this.ronda.largo;
     this.kraken.update(dt, this.t, this.krakenS, tr.que, tr.vivo, chorro, camera.position);
     this.krakenVivo = tr.vivo;
-    const apr = conAprendiz ? this.pintaAprendiz(tr.nada) : undefined;
+    // (Its wake's table is worked out off the first frames: until then it is not drawn.)
+    const apr = conAprendiz && this.estelaLista ? this.pintaAprendiz(tr.nada) : undefined;
     if (!apr) this.aprendiz.root.visible = false;
     const cab = this.kraken.cabezaEn(this.krakenCabeza);
     const lomo = { x: cab.x, y: cab.y, z: cab.z };
@@ -407,6 +416,7 @@ export class S2Emblema {
     f.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, z));
     f.position.set(A.c.x, A.c.y, A.c.z);
     this.aprendiz.aplicar(pose(this.aprendiz.m, nada ? "nadar" : "calma", this.t, nada ? 0.9 : 0.3));
+    this.aprendizCuerpo.update();
     return A.c;
   }
 
@@ -487,7 +497,10 @@ export class S2Emblema {
 }
 
 /** «20:00», «21:30». */
-const horas = (h: number): string => `${Math.floor(h)}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
+const horas = (h: number): string => {
+  const m = Math.round(h * 60);
+  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+};
 
 /** How often the kraken's body is worked out again for the others (s). */
 const CADA_KRAKEN = 0.5;

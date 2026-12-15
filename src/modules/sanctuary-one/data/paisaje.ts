@@ -151,8 +151,9 @@ function glacier(out: LandItem[], l: { name: string; x: number; z: number; r: nu
   for (let k = -3; k <= 3; k++) {
     const a = flowYaw + k * 0.16;
     const ex = l.x + Math.sin(a) * (l.r - 5), ez = l.z + Math.cos(a) * (l.r - 5);
-    // Only on the real shore: the water just beyond, not another lobe.
-    if (onLand(l.x + Math.sin(a) * (l.r + 6), l.z + Math.cos(a) * (l.r + 6)) || !free(ex, ez, 2)) continue;
+    // Only on the real shore facing the middle: the water just beyond, and towards the middle, not another lobe.
+    const ed = Math.hypot(ex, ez);
+    if (onLand(l.x + Math.sin(a) * (l.r + 6), l.z + Math.cos(a) * (l.r + 6)) || onLand((ex * (ed - 12)) / ed, (ez * (ed - 12)) / ed) || !free(ex, ez, 2)) continue;
     out.push({ model: "serac", x: ex, z: ez, rot: a + R(-0.3, 0.3), ...(k === 0 ? { name: "Frente del glaciar: seracs que se desprenden" } : {}) });
     const off = R(12, 40);
     const wx = l.x + Math.sin(a) * (l.r + off), wz = l.z + Math.cos(a) * (l.r + off);

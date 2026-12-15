@@ -1,6 +1,7 @@
 # Ramas, worktrees y fusiones
 
-### Las fusiones chocan sobre todo en `src/main.ts`
+~~### Las fusiones chocan sobre todo en `src/main.ts`~~ (2026-12-15: ya no; ahora chocan los docs de seguimiento, ver la
+entrada siguiente. La regla del fichero de pegamento sigue valiendo.)
 
 - **Síntoma:** casi cada `Merge integracion en <rama>` resuelve conflictos a mano en `main.ts`.
 - **Medido:** 2026-11-13, sobre las 34 fusiones de la historia: en 22 las dos ramas habían tocado
@@ -12,12 +13,27 @@
   en funciones puras con test (`frameClocks`). Fusionar `integracion` en la rama a menudo.
 - **Dónde:** `src/main.ts`; [entrelazamiento.md](../qa/entrelazamiento.md).
 
+### Las fusiones de ahora chocan en `CHANGELOG.md`, `docs/pendientes.md` y el plan, no en el código
+
+- **Síntoma:** casi cada `Fusiona integracion en <rama>` resuelve a mano el CHANGELOG, la checklist y la fila del plan.
+- **Medido:** 2026-12-15, con el mismo cálculo que la entrada anterior sobre las 27 fusiones de `origin/integracion` con
+  base común en el clon (superficial: desde el 2026-12-14). Las 7 `Fusiona integracion…` tocaron en los dos lados
+  `CHANGELOG.md` y `docs/pendientes.md`, 4 el plan (`docs/plan-2026-12-15.md`) y una sola algo de código
+  (`src/aerial-sanctuary.ts`); `src/main.ts`, ninguna. De las 20 de PR, solo una tocó código en los dos lados.
+- **Cómo se evita:** el CHANGELOG con `tools/fusionar-docs.py`; la checklist y el plan a mano (el script solo reconoce
+  filas `| **Tnn** …` y desde `plan-2026-12-14.md` son `| Tnn | …`), ver [agentes.md](../agentes.md). Dos tareas que
+  tocan `src/aerial-sanctuary.ts` no van a la vez.
+- **Dónde:** `CHANGELOG.md`, `docs/pendientes.md`, `docs/plan-*.md`, `tools/fusionar-docs.py`.
+
 ### Un worktree comparte `node_modules` con un enlace, y git lo ignora
 
 - **Medido:** 2026-11-13, `git check-ignore -v node_modules` en un worktree con
   `ln -s /home/user/codeship/node_modules node_modules`: lo ignora la línea `node_modules` (sin barra
   final) de `.gitignore`. Con `node_modules/` no ignoraría un enlace.
-- **Cómo se evita:** no cambiar esa línea a `node_modules/`; no commitear el enlace.
+- **Cómo se evita:** no cambiar esa línea a `node_modules/`; no commitear el enlace. El repo vive ahora en
+  `/home/user/CodeShip` (con mayúsculas): el enlace se hace con `"$PWD/node_modules"` desde la raíz, como en
+  [agentes.md](../agentes.md), y no con una ruta escrita. Comprobado de nuevo el 2026-12-15: `.gitignore` sigue con
+  `node_modules` sin barra.
 - **Dónde:** `.gitignore`.
 
 ### Antes de fusionar, los casos de las áreas tocadas y los CV que las cruzan

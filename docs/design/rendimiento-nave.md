@@ -1,33 +1,84 @@
-# Rendimiento de la nave (santuario 3, dentro de la montaña)
+# Rendimiento: presupuestos, cómo medir y la nave
+
+La primera parte, «Antes de añadir algo a una escena», vale para **todas** las escenas. El resto es el historial medido
+de la nave: la del santuario 3 hasta D61 y, desde el 2026-12-11, la del **santuario 2** (la nave de agua, la misma
+`aerial-sanctuary.ts` con `nivelEscena() === 2`; [montana-hueca.md](montana-hueca.md)). Las lecciones generales están
+en [conocimiento/three.md](../conocimiento/three.md), [conocimiento/chromium-movil.md](../conocimiento/chromium-movil.md)
+y [conocimiento/simulacion.md](../conocimiento/simulacion.md).
+
+## Antes de añadir algo a una escena
+
+**1. El presupuesto.** Se mira en la peor vista de la escena, en el iPhone 13 emulado. Llamadas de dibujo y triángulos
+salen de `renderer.info` y son los del teléfono aunque se dibuje sin GPU:
+
+| Escena | Llamadas | Triángulos | Se comprueba con |
+| --- | --- | --- | --- |
+| Cualquiera (cada recorrido PX) | ≤ 600 | ≤ 2 000 k | `tools/experiencia/presupuestos.mjs` ([testing.md](../testing.md) §Rendimiento) |
+| Santuario 1 | ≤ 500 | ≤ 550 k | `node tools/rendimiento-s1.mjs`; recuentos en `src/modules/sanctuary-one/data/rendimiento.test.ts` ([santuario1.md](santuario1.md) §Rendimiento) |
+| La nave (santuario 2) | ≤ 400 | ≤ 1 000 k | `node tools/rendimiento-nave.mjs`; recuentos en `src/adapters/three/rendimiento-nave.test.ts` (abajo) |
+
+Con GPU real, además: fotograma p95 ≤ 33 ms, ≤ 10 % de fotogramas de más de 33 ms, carga hasta el primer fotograma
+≤ 8 s; y siempre, memoria JS ≤ 350 MB ([testing.md](../testing.md)). La memoria JS no cuenta texturas ni geometrías en
+la GPU: un lienzo o una textura grande se mira aparte (`renderer.info.memory`). Un sistema nuevo que dibuja mucho lleva
+su prueba de recuentos en Vitest (triángulos y llamadas contados de sus mallas, como `rendimiento-nave.test.ts`), que
+corre siempre y no depende de la máquina.
+
+**2. Cómo se hace barato** (medido aquí; detalle y cifras en [three.md](../conocimiento/three.md)):
+
+- Lo repetido, una `InstancedMesh`; lo quieto, fundido por material (`mergeGeometries`): una llamada por material, no
+  por pieza.
+- Una figura articulada cuesta una llamada por pieza (~21 una persona de cubos); de lejos, su doble fundido
+  (`figura-lejana.ts`). Animarla es barato (~2 µs en el servidor, 10–20 µs en un móvil); dibujarla, no.
+- El nivel de detalle se decide por el tamaño en píxeles en pantalla, no por una distancia fija.
+- Ni luces nuevas ni sombras: una luz recompila los materiales; los sombreadores se compilan tras la pantalla de carga
+  (`precalentar.ts`, `warmUp`).
+- Lambert en vez de PBR (`MeshStandardMaterial`) donde no se ve la diferencia.
+- Lo que se mueve lejos se actualiza cada 2–4 fotogramas ([simulacion.md](../conocimiento/simulacion.md)).
+- Lo que se regenera se libera con `dispose`.
+
+**3. Cómo se mide.** Antes y después en la misma máquina y la misma tanda, sobre el build:
+`npx vite build --base=./ && npx vite preview --port 4173` y la herramienta de la escena (piden Playwright:
+`npm install --no-save playwright@1`). En la nube Chromium dibuja con SwiftShader (por software): las llamadas, los
+triángulos, los programas, las texturas y la memoria JS valen; los fps y los ms solo se comparan consigo mismos, con
+±20–30 % de ruido entre pasadas (otros agentes en la máquina). Para un tiempo, `--ab` de `rendimiento-nave.mjs`
+(intercalado) o dos tandas que digan lo mismo. Las herramientas `rendimiento-*` no frenan la CPU (×1); los recorridos PX,
+solo los que no llevan `throttle: 1` (×4). En vivo, con `?prueba` en la URL: `window.__codeshipFrame` (llamadas y
+triángulos del último fotograma, en los santuarios 2, 3 y 6), `codeshipS3.renderer.info`, `codeshipS1.renderer.info`.
+El resultado, antes → después, va al documento del sistema y una línea al CHANGELOG.
+
+## La nave: cómo se mide
 
 Berón, 2026-12-07 13:15: «¿Cómo podemos mejorar el rendimiento dentro de la pirámide?» (T17 de
 [plan-2026-12-07.md](../plan-2026-12-07.md)). Se midió qué cuesta, se aplicó lo que más rinde sin cambiar lo que se ve
 de cerca y se dejó un presupuesto para que no vuelva a subir. No se pierde nada del inventario
 ([santuario3-estructura.md](santuario3-estructura.md)): lo de lejos se dibuja más simple, nunca se quita.
 
-## Cómo se mide
+`node tools/rendimiento-nave.mjs [--url …] [--shots] [--partes] [--ab] [--pr 1] [--profundidad log|normal] [--vista <nombre>]`
+(sobre el build): iPhone 13 emulado, cuatro vistas fijas de la nave y, en cada una, llamadas de dibujo, triángulos,
+programas, texturas, fps, la CPU del hilo principal por fotograma y la de sus partes (`renderer.render`, la fauna, los
+maestros, la abeja, los entrenadores) y el tiempo de GPU de un fotograma (consulta de tiempo
+`EXT_disjoint_timer_query_webgl2`). `--partes` esconde cada parte por separado (humanos, árboles, maestros y el centro
+galáctico; la isla salió con T35) y da lo que ahorra; `--ab` compara, intercalando un render de cada uno ronda tras
+ronda, cada parte escondida, `pixelRatio` 1,5 y 1 y la profundidad logarítmica de antes (`?profundidad=log`, en otra
+página); `--vista` mide una sola. **Falla si alguna vista pasa de 400 llamadas o de 1 000 000 de triángulos** (el
+presupuesto de la nave, más estricto que el general de 600 y 2 000 k). Además, `rendimiento-nave.test.ts` pide que los
+cedros de la pared y las raíces a flote quepan en menos de 58 600 triángulos y 6 llamadas (hoy ~36 600 y 6; T52).
 
-`node tools/rendimiento-nave.mjs [--url …] [--shots] [--partes] [--ab] [--pr 1] [--profundidad log]` (sobre el build:
-`npx vite build --base=./ && npx vite preview --port 4173`): iPhone 13 emulado, cuatro vistas fijas de la nave y, en cada
-una, llamadas de dibujo, triángulos, programas, texturas, fps, la CPU del hilo principal por fotograma y la de sus partes
-(`renderer.render`, la fauna, los maestros, la cadena de insectos naturales, los entrenadores) y el tiempo de GPU de un
-fotograma (consulta de tiempo `EXT_disjoint_timer_query_webgl2`). `--partes` esconde cada parte por separado (isla,
-humanos, árboles, maestros) y da lo que ahorra; `--ab` compara, intercalando un render de cada uno ronda tras ronda (la
-carga de la máquina pesa igual en todos), cada parte escondida, `pixelRatio` 1,5 y 1 y la profundidad logarítmica de
-antes (`?profundidad=log`, en otra página). **Falla si alguna vista pasa de 400 llamadas o de 1 000 000 de triángulos** (el presupuesto de la nave,
-más estricto que el general de 600 y 2 000 k de [testing.md](../testing.md)). Además, `rendimiento-nave.test.ts` pide que
-los siete árboles colosales vistos de lejos quepan en 550 000 triángulos (hoy ~490 000).
+> **Ojo (2026-12-15, medido leyendo el código):** la herramienta aún entra por la tarjeta del santuario 3
+> (`data-pick="aereo"`), que desde D61/T62 está sobre las nubes y no construye la nave; la nave se carga desde la del 2
+> (`data-pick="marino"`). Hasta cambiarlo, sus cifras no son las de la nave. La última medición válida es la del
+> 2026-12-11 (T50 + T52, abajo); la nave de agua (T60), el giro del sistema solar (T131) y los maestros y la planta del 2
+> no se han medido con ella.
 
 | Vista | Dónde | Mira a |
 | --- | --- | --- |
-| isla | estación de alfombras de la isla | al norte, por la isla |
-| muelle-sur | muelle de la compuerta sur | al norte: toda la nave, los siete árboles |
-| arbol | en el lago al pie del árbol de Ciencias | arriba, a su copa |
-| piso-esfera | rellano del piso 1 de Campos (en su esfera, al este, 84 m; antes «piso-muro») | al centro: la peor vista |
+| centro | en el lago bajo el panal (desde T43; antes «isla», la estación de alfombras) | al centro |
+| borde-tunel | el borde del túnel de la compuerta sur (desde T35; antes «muelle-sur») | al norte: toda la nave; la peor vista desde T46 |
+| arbol | en el lago al pie del cedro de la abeja (desde T52) | arriba, a su raíz y su copa |
+| piso-esfera | rellano del piso 1 de Campos en su esfera (desde T51; antes «piso-muro») | al centro |
 
-En la nube Chromium dibuja con SwiftShader (por software, ~2 fps): sus fps y tiempos solo se comparan consigo mismos y
-varían mucho con la carga de la máquina (otros agentes en paralelo). Las llamadas, los triángulos y los programas son
-los del teléfono.
+En la nube Chromium dibuja con SwiftShader (~2 fps en la nave): sus fps y tiempos solo se comparan consigo mismos y
+varían mucho con la carga de la máquina. Las llamadas, los triángulos y los programas son los del teléfono.
 
 ## Qué costaba (antes, 2026-12-07, con T16 y T11 ya fusionados)
 
@@ -88,11 +139,13 @@ después a la derecha](../screenshots/s3t17-muelle-antes-despues.jpg) (las banda
 ## Lo que no se hizo (recomendaciones)
 
 - ~~**Búfer de profundidad logarítmico**~~: hecho en T32 (profundidad invertida donde hay `EXT_clip_control`, abajo).
-- **Hojas de los árboles** (228 000 triángulos): de lejos, menos bloques y más grandes cambia la silueta; mejor un
-  impostor (una imagen por árbol y ángulo) a más de ~500 m, si hace falta.
-- **Para T11 (fauna)**: `biome.update` llega a 11 ms por fotograma en el muelle sur (de 1 a 4 en el resto): actualizar
+- ~~**Hojas de los árboles** (228 000 triángulos): de lejos, menos bloques y más grandes cambia la silueta; mejor un
+  impostor (una imagen por árbol y ángulo) a más de ~500 m, si hace falta.~~ (2026-12-09: ya no, T37 y T43 quitan hojas
+  y placas: los cedros de la pared, ~36 600 triángulos todos.)
+- ~~**Para T11 (fauna)**: `biome.update` llega a 11 ms por fotograma en el muelle sur (de 1 a 4 en el resto): actualizar
   los insectos lejanos (> 150 m) uno de cada 2–4 fotogramas y sus rutinas a menos frecuencia. Dibujarlos es barato
-  (15 llamadas, 5 000 triángulos).
+  (15 llamadas, 5 000 triángulos).~~ (Hecho en T26: los maestros lejanos, cada 2–4 fotogramas; `biome.update` 4,8 →
+  2,3 ms en la isla, [maestros-s3.md](maestros-s3.md).)
 - **Para T16 (cielo, muros, pinturas)**: dibujarlos es barato (~12 llamadas, < 1 000 triángulos). Solo las texturas: los
   lienzos de 2560 × 2048 suben ~0,2 s al entrar por primera vez y ocupan memoria de GPU; con mipmaps o a la mitad de
   tamaño en móvil se ahorra.
@@ -167,10 +220,11 @@ Nitidez: [antes con `pixelRatio` 1 (al bajar) y ahora con 2](../screenshots/s3t3
 
 **Lo que queda** (recomendaciones):
 
-- **Maestros** (T26, su archivo `s3-maestros.ts`): 3–12 ms de CPU por fotograma: actualizar los lejanos (> 150 m) uno de
-  cada 2–4 fotogramas; con los insectos naturales fuera se ahorran además 0,2–0,6 ms.
-- **Árboles**: siguen siendo la mitad de la GPU; las hojas (228 000 triángulos) a más de ~500 m como impostor, si el
-  teléfono lo pide tras estos cambios.
+- ~~**Maestros** (T26, su archivo `s3-maestros.ts`): 3–12 ms de CPU por fotograma: actualizar los lejanos (> 150 m) uno de
+  cada 2–4 fotogramas; con los insectos naturales fuera se ahorran además 0,2–0,6 ms.~~ (2026-12-09: hecho en T26,
+  [maestros-s3.md](maestros-s3.md).)
+- ~~**Árboles**: siguen siendo la mitad de la GPU; las hojas (228 000 triángulos) a más de ~500 m como impostor, si el
+  teléfono lo pide tras estos cambios.~~ (2026-12-09: ya no, T37: 13–30 % de los triángulos; T52: ~36 600 todos.)
 - **Medir en el iPhone de Berón** con `?prueba`: `codeshipS3.dynRes.pixelRatio` y `codeshipS3.renderer.capabilities.reversedDepthBuffer`.
 
 ## T35 (2026-12-09): el rombo, sin isla ni muelles

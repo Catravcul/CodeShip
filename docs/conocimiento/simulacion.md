@@ -47,3 +47,24 @@
 - **Cómo se evita:** un proceso que toma por tick escala a lo disponible; uno que toma al poner en cola
   comprueba antes (`canRefine`, `has`).
 - **Dónde:** `materials.ts`, `bioreactor.ts`; CV-10.
+
+### Lo que se mueve lejos se actualiza cada 2–4 fotogramas, y el paso siguiente lleva el tiempo saltado
+
+- **Síntoma:** la CPU del fotograma se va en mover criaturas que apenas se ven (los maestros: 3–12 ms por fotograma en
+  la nave, T32).
+- **Medido:** 2026-12-09 (T26, SwiftShader, iPhone 13 sin freno): con `cadaCuantosFotogramas` (el más cercano a menos de
+  60 m, cada fotograma; a menos de 250 m, cada 2; si no, cada 4), `biome.update` de 4,8 a 2,3 ms en la isla y de 3,9 a
+  0,9 ms en el lago, sin cambiar lo que se ve.
+- **Cómo se evita:** lo que no se actualiza se queda donde estaba y el paso siguiente recibe el `dt` acumulado, así no
+  pierde tiempo de juego; un salto de reloj (dormir) lo coloca donde lo pone su jornada (`saltar`). Una fauna o un
+  grupo nuevo con muchas criaturas hace lo mismo.
+- **Dónde:** `src/modules/aerial-sanctuary/application/maestros.ts` (`cadaCuantosFotogramas`), `maestros.test.ts`,
+  [maestros-s3.md](../design/maestros-s3.md).
+
+### El `dt` de un fotograma vale entero para cada entidad: no se reparte entre ellas
+
+- **Síntoma:** los maestros del 3 se movían a saltos y más despacio cuantos más había.
+- **Medido:** 2026-12-10 (T53): `Maestros.paso` consumía un único `dt` compartido entre todos; arreglado dando a cada
+  uno el mismo `dt` del fotograma.
+- **Cómo se evita:** cada entidad recibe el `dt` completo y nadie lo consume ni lo descuenta para las demás.
+- **Dónde:** `aerial-sanctuary/application/maestros.ts`; relevo de T53 en [relevos-archivo.md](../relevos-archivo.md).

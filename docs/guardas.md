@@ -1,0 +1,41 @@
+# Guardas: qué catálogo actualizar y qué prueba te vigila
+
+Una guarda es una prueba que recorre un catálogo entero y falla si algo nuevo no cumple una regla de Berón. Antes de
+añadir algo, busca su fila: actualiza el catálogo y corre la prueba. Las rutas de `src/modules/` van sin ese prefijo.
+Reglas: [design/reglas.md](design/reglas.md) (§ = sección); decisiones Dn: los `plan-*.md`.
+
+## Si añades…
+
+| Si añades… | Actualiza este catálogo | Te vigila | Regla |
+| --- | --- | --- | --- |
+| Un animal en cualquier escena | Su figura en la librería de morfología (`fauna/data/morfologia/`, `MORFOLOGIAS` de `index.ts`) y cinco conductas o más de cuatro categorías, con fuente (`conductas-*.ts`, reunidas en `conductas-catalogo.ts`); un sitio nuevo de fauna, también en la lista de `especies-en-escena.test.ts` | `fauna/data/morfologia/especies-en-escena.test.ts`, `conductas.test.ts`, `morfologia.test.ts`, `alimentacion.test.ts` | §1.8, D22 |
+| Fauna o flora de fuera del 3 (Galápagos) | `aerial-sanctuary/data/bioma-real.ts` (`REAL_SPECIES`, con fuente) | `aerial-sanctuary/data/bioma-galapagos.test.ts`, `aerial-sanctuary/data/reglas-santuario.test.ts`, `aerial-sanctuary/application/biome-routine.test.ts` | §1.6, §6, D87 |
+| Fauna del 2 (abisal o del fondo) | `aerial-sanctuary/data/fauna-s2.ts`, `aerial-sanctuary/data/fondo-hadal.ts` | `aerial-sanctuary/data/reglas-s2.test.ts`, `aerial-sanctuary/application/fauna-abisal.test.ts`, `aerial-sanctuary/application/fauna-hadal.test.ts` | §6 |
+| Fauna del 1 | `sanctuary-one/data/rasgos.ts`, `ciclos-de-vida.ts`, `etograma.ts`; `SPECIES_MODEL` de `site.ts` | `sanctuary-one/data/reglas-santuario.test.ts` | §6 |
+| Un objeto 3D del santuario 1 | Su modelo en `sanctuary-one/data/models/` (en `catalog.ts`: fuente, etiqueta y tamaño reales) | `sanctuary-one/data/realismo.test.ts`, `sanctuary-one/data/layout.test.ts` | §1.1, §1.7 |
+| Un piso o un edificio-árbol | `sanctuary-one/data/floors/`, `sanctuary-one/data/site.ts` (sus marcas de organización) | `sanctuary-one/data/reglas.test.ts`, `caidas.test.ts`, `mapa.test.ts`, `sanctuary-one/domain/organizacion.test.ts` | §2.7–2.13 |
+| Un reto o un puesto | `sanctuary-one/data/retos.ts` (o los puestos del 3); su `palabra` solo si no se deduce | `chores/domain/palabra.test.ts`, `sanctuary-one/application/animations.test.ts`, `sanctuary-one/application/challenges.test.ts` | §4.2, §5.2 |
+| Un nivel, o un área de un santuario (zona, escena tras compuerta) | `levels/data/levels.ts`; su portada en `src/ui/loading-pictures.ts` (`PORTADAS`, `TITULO`) y su guardián en `src/ui/loading-guardians.ts` | `src/ui/loading-pictures.test.ts`, `src/ui/loading-guardians.test.ts` | §5.3, A7 |
+| Un sitio, piso, máquina con reto o criatura en un santuario | Su área en el Mapa y, si da tarea, su tarea | `tasks/application/ligado.test.ts` | D141 |
+| Un miembro, maestro, emblema o protector | Su censo (`sanctuary-one/application/personajes.ts`, `aerial-sanctuary/application/personajes.ts`) y la tabla de [design/emblemas-y-protectores.md](design/emblemas-y-protectores.md) | `tasks/application/personajes.test.ts`, `jornada/santuarios.test.ts`, `fauna/domain/vientres.test.ts`, `fauna/domain/emblema.test.ts` | D128, D145, D148, D153, D163 |
+| Un protector | Su guardia en el registro `fauna/application/guardias.ts` (`CENSOS`, uno por `LevelId`) | `fauna/application/guardias.test.ts` (sobre `fauna/domain/guardia.ts`) | D166 |
+| Un hechizo | `magia/data/hechizos.ts` (`HECHIZOS`; entra solo en el magnate) | `magia/data/hechizos.test.ts`, `src/ui/spell-pad-model.test.ts` | D10, D35, D53 |
+| Algo en el santuario 3 | Su sección de [design/santuario3-estructura.md](design/santuario3-estructura.md) | `aerial-sanctuary/data/inventario.test.ts` | santuario3-estructura.md |
+| Algo en el santuario 8 | `sol/data/escena.ts` | `sol/data/escena.test.ts` | D167 |
+| Una instalación en una nave | La misma en la Starship y en la estación | `station/data/parity.test.ts` | §7.0 |
+| Código en `domain/` o `application/` | Nada: no importa Three.js, el DOM ni adaptadores | `npm run lint:arch` (`scripts/check-architecture.mjs`) | [architecture.md](architecture.md) |
+| Un recorrido PX o un presupuesto | `tools/experiencia/presupuestos.mjs`, [testing.md](testing.md), [qa/casos.md](qa/casos.md), [qa/registro.md](qa/registro.md) | `npm run check:docs` (`scripts/check-docs.mjs`) | [testing.md](testing.md) |
+| Un caso de QA (un ID en un título de prueba) | [qa/casos.md](qa/casos.md) y [qa/registro.md](qa/registro.md) | `npm run qa:check` (`scripts/qa-check.mjs`) | [qa/README.md](qa/README.md) |
+| Un emblema (de aprendiz de guardia) | En curso (ronda J, T133) | En curso (ronda J): la guarda de guardias lo exigirá a todo emblema | D172 |
+| Fauna o flora de base en cualquier área | En curso (ronda J, T134) | En curso (ronda J): una prueba común del ×2 sin tope | §6.3, D173, D175 |
+| Cualquier cosa que salga en escena (especie, objeto, sitio, personaje) | En curso (ronda J, T135): los catálogos de cada santuario, con fuente, enlace y etiqueta | En curso (ronda J): una prueba común de catálogos | D176 |
+
+Un dato real suelto no tiene guarda común: lleva su fuente y su etiqueta (`fact()` de `aerial-sanctuary/data/sources.ts`,
+`Reality` de `src/core/reality.ts`; §1.1) y lo revisa quien lo lee.
+
+## Cómo se corren
+
+- Una guarda: `npx vitest run <ruta>` (por ejemplo, `npx vitest run src/modules/fauna/application/guardias.test.ts`).
+- Todas las de un tema: `npx vitest run src/modules/fauna`.
+- Capas: `npm run lint:arch`. Documentos-contrato: `npm run check:docs`. Casos de QA: `npm run qa:check`.
+- Antes de publicar, además: `npx tsc --noEmit`.

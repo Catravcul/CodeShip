@@ -1,6 +1,6 @@
 # Base de conocimiento
 
-Lo que hemos medido sobre Three.js, Chromium en móvil y sin GPU, nuestra simulación y nuestra forma de
+Lo que hemos medido sobre Three.js, Chromium en móvil y sin GPU, nuestra simulación, nuestro juego y nuestra forma de
 trabajar con ramas, y que no se deduce leyendo el código: comportamientos raros, límites, gotchas y
 trucos para probar. Sirve para la próxima implementación, no para el historial de una tarea.
 
@@ -10,6 +10,7 @@ trucos para probar. Sirve para la próxima implementación, no para el historial
 | [chromium-movil.md](chromium-movil.md) | Chromium sin GPU, perfil de móvil, `localStorage`, tiempos de pared |
 | [simulacion.md](simulacion.md) | Relojes del juego, topes por llamada, determinismo, almacén |
 | [ramas.md](ramas.md) | Worktrees, fusiones y dónde chocan las ramas |
+| [juego.md](juego.md) | Nuestro juego y su revisión en vivo: ganchos `codeshipS1`/`codeshipS3`, partidas guardadas, figuras, escenas |
 
 ## Dónde va cada cosa
 
@@ -19,11 +20,13 @@ trucos para probar. Sirve para la próxima implementación, no para el historial
 | Qué tiene que pasar en el juego (un caso con ID) | [docs/qa/casos.md](../qa/casos.md) |
 | Qué estado comparten los procesos y quién lo escribe | [docs/qa/entrelazamiento.md](../qa/entrelazamiento.md) |
 | Si un caso está probado, cuándo y contra qué commit | [docs/qa/registro.md](../qa/registro.md) y su run log en [docs/qa/runs/](../qa/runs/) |
-| Lo que se vio en una ejecución | [docs/qa/hallazgos.md](../qa/hallazgos.md) (`Hn`) |
+| Lo que se vio en un run log de la suite (hasta 2026-11-17) | [docs/qa/hallazgos.md](../qa/hallazgos.md) (`Hn`) |
 | Un fallo pendiente o un hueco sin decidir | Tabla «Bugs y huecos» de [casos.md](../qa/casos.md) (`B-nn`, `HC-nn`) |
 | Cómo está diseñada una mecánica, con sus fuentes | [docs/design/](../design/) |
 | Datos reales y su procedencia | [docs/research/](../research/) |
-| Cómo se corren las pruebas | [docs/qa/README.md](../qa/README.md) (y `docs/testing.md` de la rama `jugabilidad-ux` para los recorridos PX) |
+| Cómo se corren las pruebas | [docs/testing.md](../testing.md) (capas y recorridos PX) y [docs/qa/README.md](../qa/README.md) (casos y registro) |
+| Lo que se vio en una revisión en vivo y queda por hacer | [docs/pendientes.md](../pendientes.md) (y la lista de [docs/qa/revision-en-vivo.md](../qa/revision-en-vivo.md)) |
+| Lo que deja una sesión o un agente a medias | [docs/relevo.md](../relevo.md); los terminados, en [docs/relevos-archivo.md](../relevos-archivo.md) |
 
 Si una ejecución descubre algo general, se apunta en los dos sitios: el resultado en el registro de QA
 y la regla aquí, enlazando al run log o al hallazgo.

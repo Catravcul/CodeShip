@@ -22,5 +22,8 @@ El diseñador es Berón; escribe en español: responder en español, corto.
 - Revisar en vivo con Playwright (iPhone 13) lo que se ve; capturas a `docs/screenshots/` solo si se van a enseñar.
 - Al cambiar un sistema, actualizar su `docs/design/*.md`. Mantener este archivo corto.
 - Relevo ([docs/relevo.md](docs/relevo.md)): al pasar de ~400k tokens, cerrar los procesos que se dejaron corriendo y
-  escribir el relevo; una sesión nueva lee primero el último relevo. Varios agentes solo para tareas independientes,
-  cada uno en su worktree con su PR a `integracion`; al fusionar se borra el worktree.
+  escribir el relevo; una sesión nueva lee primero el último relevo (los terminados, en `docs/relevos-archivo.md`).
+- Varios agentes solo para tareas independientes por archivo, como mucho 4 a la vez, cada uno en su worktree con su PR a
+  `integracion` (lo fusiona la sesión principal); reglas y comandos en [docs/agentes.md](docs/agentes.md).
+- Al añadir algo, mira qué catálogo actualizar y qué prueba lo vigila: [docs/guardas.md](docs/guardas.md); lo aprendido
+  que volverá a morder, en [docs/conocimiento/](docs/conocimiento/README.md).

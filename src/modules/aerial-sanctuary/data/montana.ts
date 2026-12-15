@@ -807,7 +807,8 @@ export function buildHollow(b: HollowBuilder, k: number, size: (id: string) => R
   let wn = 0;
   const level = (y: number, box: Rect) => ({
     floors: b.floors.filter((f) => Math.abs(f.y - y) < 0.05 && overlaps(f, box, 3)),
-    things: b.solids.filter((s) => s.y0 < y + 1.6 && s.y1 > y + 0.3 && overlaps(s, box, 3)),
+    // K3: a step up (a castle's stairs on the crown) is gone round as well: walking on would climb it.
+    things: [...b.solids.filter((s) => s.y0 < y + 1.6 && s.y1 > y + 0.3 && overlaps(s, box, 3)), ...b.floors.filter((f) => f.y > y + 0.3 && f.y < y + 1.6 && overlaps(f, box, 3)).map((f) => ({ x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y0: y, y1: f.y }))],
   });
   /** Joins two points of a floor by the way round its things (the intermediate corners as points). */
   const walkWay = (prefix: string, from: string, to: string, box: Rect): boolean => {

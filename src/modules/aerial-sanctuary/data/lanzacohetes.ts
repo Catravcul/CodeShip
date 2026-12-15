@@ -3,7 +3,7 @@ import type { ElevatedThing, HeightRule, PadHeight } from "../domain/launch-heig
 import { alturaDeLaPlataforma, atmosferaDebajo } from "../domain/lanzamiento-alto";
 import { buildTowers, type TowersLayout } from "@modules/sanctuary-one/data/layout";
 import type { TowerSpec } from "@modules/sanctuary-one/data/site";
-import { TRUNK_OUT } from "@modules/sanctuary-one/data/castillos";
+import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { FALCON9_CREW, TREE } from "./facts";
 import { REINO } from "./reino-nubes";
 import { fact } from "./sources";
@@ -154,7 +154,7 @@ export function planLanzacohetes(o: { readonly x: number; readonly z: number }, 
   const arbol = recorteReino(buildTowers(columnasLanzacohetes(roofLocal), 1, undefined, { carpets: false }), ESCALA_MOLINO.corteReino - base);
   const half = LANZACOHETES.separacion / 2;
   const T = LC39A.trinchera.value;
-  const side = TRUNK_OUT;
+  const side = TRUNK_HALF + TREE.wall.value;
   // The rocket over the first column; the trench from just behind it along +z; the tower on the other side (−z), at
   // the arm's length from Dragon's side and its white room.
   const rz = o.z - half;

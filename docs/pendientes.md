@@ -12,9 +12,12 @@
   es su primer contacto (cambia J3: hoy solo en su tiempo libre). La anaconda deja de meter la cabeza en el globo de agua:
   sigue su guardia y recibe al emblema. Las guardas (prueba común) deben permitir cambiar protectores y emblemas sin
   dificultad.
-- [ ] **K3** · Los troncos de los edificios-árbol, lo bastante grandes para que pase **toda la fauna marina** con margen
+- [x] **K3** · Los troncos de los edificios-árbol, lo bastante grandes para que pase **toda la fauna marina** con margen
   (sin bloqueos ni atascos), no solo el submarino mayor (reglas.md §2.12). Para la ballena (30 m desde J4), quizá un
   edificio-árbol especial con el tronco más grande: el de la residencia (su cima es el piso más grande).
+  Hecho: `paso.ts` mide a cada marino (`SWIMMERS`: largo de través + 2 m por extremo, dos de lado con 2 m; criterio
+  nuestro); los troncos normales siguen de 30 m (caben todos menos la ballena); el árbol de la cima (Ciencias) tiene
+  `CROWN_TRUNK_HALF` (34 m) y la ballena va solo a él y sube (`viajes.ts` `torresMar`); prueba en `reglas.test.ts`.
 - [ ] **K4** · Los animales pueden **atacar a los humanos** (realistas, con fuente); el **vínculo** (duelo-amistoso.md,
   `bond-activity-system.md`) hace que no ataquen, e incluso que jueguen o den cariño.
 - [ ] **K5** · (con B6) La segunda área del 1, con su emblema y su guardián: quizá la anaconda pase a la segunda área y

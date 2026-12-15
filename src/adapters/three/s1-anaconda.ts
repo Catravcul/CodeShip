@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { GLOBE, NECK_R } from "@modules/sanctuary-one/data/globo";
 import { BASE, CAPS_OUT, CAP_RING, LOBES, RECORRIDO_ANACONDA, TOWERS, WATER_Y, lobeRadius } from "@modules/sanctuary-one/data/site";
 import { CANALES } from "@modules/sanctuary-one/data/viajes";
-import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
+import { trunkHalfOf } from "@modules/sanctuary-one/data/paso";
 import { TRUNK_ROOT_Y } from "@modules/sanctuary-one/data/layout";
 import { DRIFT, landscape } from "@modules/sanctuary-one/data/paisaje";
 import { DERIVA, VARADO, bergHalf } from "@modules/sanctuary-one/data/iceberg";
@@ -60,8 +60,7 @@ const medioA = (hondo: number): number => {
  */
 const OBSTACULOS: readonly Obstaculo[] = (() => {
   const out: Obstaculo[] = [];
-  const base = (TRUNK_HALF + TREE.wall.value + BASE.walk) * Math.SQRT2;
-  for (const t of TOWERS) out.push({ x: t.x, z: t.z, r: base + medioA(-TRUNK_ROOT_Y) });
+  for (const t of TOWERS) out.push({ x: t.x, z: t.z, r: (trunkHalfOf(t) + TREE.wall.value + BASE.walk) * Math.SQRT2 + medioA(-TRUNK_ROOT_Y) });
   const v = landscape().find((q) => q.model === VARADO.id);
   if (v) out.push({ x: v.x, z: v.z, r: bergHalf(VARADO) + medioA(VARADO.keel) });
   for (let k = 0; k <= 8; k++) out.push({ x: DRIFT.a.x + ((DRIFT.b.x - DRIFT.a.x) * k) / 8, z: DRIFT.a.z + ((DRIFT.b.z - DRIFT.a.z) * k) / 8, r: bergHalf(DERIVA) + medioA(DERIVA.keel) });

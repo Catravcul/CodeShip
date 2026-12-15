@@ -15,7 +15,7 @@ import { PASO_ARRIBA } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { censoS1, PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
 import { censoS2, censoS3, GUARDIAN_FONDO_S2, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3 } from "@modules/aerial-sanctuary/application/personajes";
 import { LOBES, RECORRIDO_ANACONDA, TOWERS, BASE, WATER_Y } from "@modules/sanctuary-one/data/site";
-import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
+import { trunkHalfOf } from "@modules/sanctuary-one/data/paso";
 import { DRIFT, landscape } from "@modules/sanctuary-one/data/paisaje";
 import { DERIVA, VARADO, bergHalf } from "@modules/sanctuary-one/data/iceberg";
 import { LOMO, NADA_ANACONDA, anilloDesde } from "@modules/sanctuary-one/domain/anaconda";
@@ -85,8 +85,8 @@ function guardiaAnaconda(): Guardia {
   });
   // What stands in the sea (s1-anaconda.ts's OBSTACULOS): the trees' bases and trunks, the icebergs, the caps.
   const obs: Obstaculo[] = [];
-  const base = (TRUNK_HALF + TREE.wall.value + BASE.walk) * Math.SQRT2;
-  for (const t of TOWERS) obs.push({ id: `árbol ${t.id}`, x: t.x, z: t.z, r: base });
+  const base = (t: (typeof TOWERS)[number]) => (trunkHalfOf(t) + TREE.wall.value + BASE.walk) * Math.SQRT2;
+  for (const t of TOWERS) obs.push({ id: `árbol ${t.id}`, x: t.x, z: t.z, r: base(t) });
   const v = landscape().find((q) => q.model === VARADO.id);
   if (v) obs.push({ id: "iceberg varado", x: v.x, z: v.z, r: bergHalf(VARADO) });
   for (let k = 0; k <= 8; k++) obs.push({ id: "iceberg a la deriva", x: DRIFT.a.x + ((DRIFT.b.x - DRIFT.a.x) * k) / 8, z: DRIFT.a.z + ((DRIFT.b.z - DRIFT.a.z) * k) / 8, r: bergHalf(DERIVA) });

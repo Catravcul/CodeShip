@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import type { S3Layout } from "@modules/aerial-sanctuary/data/layout";
 import { ceilingAt, isHallLake } from "@modules/aerial-sanctuary/data/montana";
-import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { buildSky } from "./s3-wall-art";
 import { buildLowerHalf } from "./s3-esfera";
@@ -106,9 +105,9 @@ export function buildMountain(L: S3Layout): THREE.Group {
   // The columns (the trees without a giant floor: data/montana.ts `columnTop`): a panelled collar from where the trunk
   // stops to the roof over its highest corner, so it meets the slanting roof with no gap. None where the trunk stops
   // over the roof (the colossal trees, 2026-12-07: they would be boxes outside the hall, drawn for nothing).
-  const H = TRUNK_HALF + TREE.wall.value + 0.6;
   for (const t of L.hollow.s1.towers) {
     if (t.column === undefined) continue;
+    const H = t.trunkHalf + TREE.wall.value + 0.6;
     const top = Math.max(ceilingAt(t.x - H, t.z - H), ceilingAt(t.x + H, t.z - H), ceilingAt(t.x - H, t.z + H), ceilingAt(t.x + H, t.z + H)) + 1;
     if (t.column - 4 >= top) continue;
     const collar = new THREE.Mesh(new THREE.BoxGeometry(2 * H, top - t.column + 4, 2 * H), panel);

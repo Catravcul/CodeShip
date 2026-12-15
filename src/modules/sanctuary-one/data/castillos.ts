@@ -1,6 +1,6 @@
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { ROOM_OWNERS } from "./models/residencia";
-import { TRUNK_HALF } from "./paso";
+import { CROWN_TRUNK_HALF } from "./paso";
 
 /**
  * THE RESIDENCIA'S CROWN: FOUR CASTLES ROUND THE PILLOW RING (Berón 2026-11-24: «transformar las literas en castillos
@@ -21,8 +21,8 @@ import { TRUNK_HALF } from "./paso";
  * slowly (EN 1176-3: run-out section), the aposentos the Residencia's 9 × 7 m rooms with their bunk for 8.
  */
 
-/** The trunk's outer half (its water and wall), m. */
-export const TRUNK_OUT = TRUNK_HALF + TREE.wall.value;
+/** The crown's trunk's outer half (its water and wall), m: the crown's tree has the biggest trunk (paso.ts, K3). */
+export const TRUNK_OUT = CROWN_TRUNK_HALF + TREE.wall.value;
 /** The rings of the crown, as distances from the trunk's axis (a square's half side), m. */
 export const CROWN = {
   /** Walk round the trunk. */

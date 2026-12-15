@@ -207,8 +207,7 @@ export function enEstela(g: Guardia, largo: number, ancho: number, n = 720, bola
         return lado <= q.r + r + MARGEN_APRENDIZ ? -a + q.r : 0;
       }),
     );
-    // (`atras`: those before it in a row, K2: it goes that much farther back, and is checked clear there.)
-    D = Math.max(D, cola + MARGEN_APRENDIZ + largo / 2 + atras);
+    D = Math.max(D, cola + MARGEN_APRENDIZ + largo / 2);
     const libre = (d: number) => cuerpoCon(d, 0)(t).every((b) => P0.every((q) => dist(b, q) - b.r - q.r >= MARGEN_APRENDIZ));
     while (!libre(D) && D < acc[acc.length - 1]! / 4) D += 10;
   }
@@ -222,6 +221,8 @@ export function enEstela(g: Guardia, largo: number, ancho: number, n = 720, bola
     }
     return true;
   };
+  // (`atras`: those before it in a row, K2: it goes that much farther back, and is checked clear there, below.)
+  D += atras;
   let lado = 0;
   // If no side clears it, further back again (up to a quarter of the way), and the sides there.
   busca: for (let atrasMas = 0; atrasMas <= 10; atrasMas++) {

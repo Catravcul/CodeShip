@@ -377,7 +377,7 @@ export class FaunaAbisal {
   }
 }
 
-/** Su escala de dibujo: el largo de su morfología por esto (D87, T75: ×2 con el tope de 20 m). */
+/** Su escala de dibujo: el largo de su morfología por esto (D87, T75: ×2; sin tope desde D175). */
 export const escalaAbisal = escalaS2;
 
 /** Una fila del censo de la fauna abisal (D103, T80: «el censo de la fauna del 2 a la vista, como el tablón del 3»). */

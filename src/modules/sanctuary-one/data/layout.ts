@@ -14,7 +14,7 @@ import { DRIFT, landscape } from "./paisaje";
 import { BERGS, bergDwellers, bergSolids } from "./iceberg";
 import { comederos } from "./viajes";
 import { model, type ModelDef, type Part } from "./catalog";
-import { OVERRIDES, resolve, spacing, type Overrides } from "./overrides";
+import { OVERRIDES, escalaFuera, resolve, spacing, type Overrides } from "./overrides";
 import { GROUPS, plan, split } from "../domain/population";
 import { ageInGroup, ageLabel, sizeAt } from "../domain/life-cycle";
 import { hash01, type Waypoint } from "../domain/motion";
@@ -699,8 +699,7 @@ function place(b: Built, id: string, x: number, y: number, z: number, rot: numbe
   const d = model(id);
   // D82: outside (no building, no floor, not a water trunk), animals and living flora at the outdoor scale.
   const fuera = !where.edificio && !where.piso && !area.endsWith(":tronco");
-  const f = b.o.fuera;
-  const k = !fuera || !f ? 1 : d.category === "animal" ? Math.max(1, Math.min(f.animales ?? 1, (f.animalMaxM ?? Infinity) / Math.max(d.size.z * (r.escala ?? 1), 0.01))) : f.floraModelos?.includes(id) ? (f.flora ?? 1) : 1;
+  const k = fuera ? escalaFuera(d, b.o) : 1;
   const sc = (r.escala ?? 1) * k;
   b.instances.push({ model: id, x, y, z, rot, area, ...(name ? { name } : {}), ...(plan !== 1 ? { plan } : {}), ...(sc !== 1 ? { scale: sc } : {}), ...(r.color !== undefined ? { tint: r.color } : {}) });
   if (d.decks) b.floors.push(...decksOf(d, x, y, z, rot, area, plan * sc));

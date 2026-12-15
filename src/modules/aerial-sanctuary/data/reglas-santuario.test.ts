@@ -9,7 +9,7 @@ import { FUERA_S3, REAL_BIOME, REAL_DRAW_SCALE, REAL_POPULATION, realBiome, real
 
 /**
  * LAS TRES REGLAS DE TODO SANTUARIO, en el 3 (D87, T73; docs/design/reglas.md §6): su cadena alimenticia propia, la
- * regla de animales por persona y la flora y la fauna al doble (con el tope de 20 m). Las del 1, en
+ * regla de animales por persona y la flora y la fauna al doble (sin tope desde D175). Las del 1, en
  * sanctuary-one/data/reglas-santuario.test.ts; las del 2, en reglas-s2.test.ts.
  */
 const animals = (def = REAL_BIOME) => def.species.filter((s): s is AnimalSpec => s.kind === "animal");
@@ -59,12 +59,11 @@ describe("Reglas de todo santuario: el 3 (fuera, la Isla de las alturas: Galápa
     for (const s of animals()) expect(s.visitor ? s.visitor.count : s.start, s.id).toBe(n.get(s.id));
   });
 
-  it("(c) flora y fauna al doble, y ningún animal dibujado pasa de 20 m", () => {
+  it("(c) flora y fauna al doble, sin tope (D175): el más grande también ×2", () => {
     expect(FUERA_S3.flora).toBe(2);
     expect(FUERA_S3.animales).toBe(2);
     expect(REAL_DRAW_SCALE).toBe(2);
     expect(REAL_BIOME.drawScale).toBe(REAL_DRAW_SCALE);
-    for (const s of animals()) expect(Math.max(s.size.x, s.size.y, s.size.z) * REAL_DRAW_SCALE, s.id).toBeLessThanOrEqual(FUERA_S3.animalMaxM);
   });
 
   it("(c) el doble no cambia quién caza a quién: los mismos pares a tamaño real que al doble", () => {

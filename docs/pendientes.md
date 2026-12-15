@@ -16,8 +16,10 @@
   tiempo libre, de su jornada) y prueba común en `guardias.test.ts` (cerca, sin tocar al protector ni nada, moviéndose);
   en la nave del 2, de 20:00 a 21:30, el cangrejo adulto nada en la estela del kraken (`aprendizDelKraken`) y su forma
   humana se queda en su aposento. Queda: dibujarlo en escena en el 1, el fondo, el reino y la isla (hoy solo en la prueba).
-- [ ] **J4** · T134 · La fauna de base al doble de su tamaño real en todas las áreas, con prueba común; la fauna de la isla
-  visible.
+- [x] **J4** · T134 · La fauna de base al doble de su tamaño real en todas las áreas, con prueba común; la fauna de la isla
+  visible. Hecho: sin tope de 20 m (el 1, el 2 abisal, el fondo de la fosa, la isla del 3) y la prueba común
+  `fauna/application/tallas-base.test.ts` (registro por `LevelId`); la ballena del 1 (30 m) ya no cabe por el tronco: espera
+  junto a su base. La fauna de la isla se dibuja y se ve de cerca, pero es escasa y oscura: H58, para Berón.
 - [ ] **J6** · T135 · Los catálogos de cada santuario (especies, objetos, sitios, personajes, con fuente y enlace), al día
   con la escena y vigilados por una prueba común (D176).
 - [ ] **J5** · (Berón) La evolución de los emblemas en el juego (de aprendices a…).

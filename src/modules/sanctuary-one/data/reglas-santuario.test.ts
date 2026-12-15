@@ -37,10 +37,10 @@ describe("Reglas de todo santuario: el 1 (el santuario terrestre)", () => {
     }
   });
 
-  it("(c) flora y fauna de fuera al doble, con el tope de 20 m para los animales", () => {
+  it("(c) flora y fauna de fuera al doble, sin tope (D175; la prueba común: fauna/application/tallas-base.test.ts)", () => {
     expect(OVERRIDES.fuera?.animales).toBe(2);
     expect(OVERRIDES.fuera?.flora).toBe(2);
-    expect(OVERRIDES.fuera?.animalMaxM).toBe(20);
+    expect(OVERRIDES.fuera && "animalMaxM" in OVERRIDES.fuera).toBe(false);
     expect(OVERRIDES.fuera?.floraModelos?.length ?? 0).toBeGreaterThan(0);
   });
 });

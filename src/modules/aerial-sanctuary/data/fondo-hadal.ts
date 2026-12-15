@@ -198,11 +198,8 @@ export function faunaHadalPlan(k = ABISALES_POR_PERSONA.value, personas = RESIDE
   return allocate(Math.max(0, Math.round(k * personas)), ESPECIES_HADAL.map((e) => e.id), HADAL_POPULATION).counts;
 }
 
-/** Al doble (reglas.md §6.3), con el tope de 20 m. */
-export const escalaHadal = (id: string): number => {
-  const e = especieHadal(id);
-  return e ? Math.min(FUERA_S2.animales, FUERA_S2.animalMaxM / e.largo.value) : 1;
-};
+/** Al doble (reglas.md §6.3), sin tope (D175). */
+export const escalaHadal = (id: string): number => (especieHadal(id) ? FUERA_S2.animales : 1);
 export const largoDibujoHadal = (id: string): number => (especieHadal(id)?.largo.value ?? 0) * escalaHadal(id);
 
 export function rasgosHadal(e: EspecieHadal): Traits {

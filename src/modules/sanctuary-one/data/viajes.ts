@@ -229,7 +229,7 @@ function orillaEn(a: number, off: number, fuera: boolean): number | undefined {
  * the water (`comer`). Over a channel's mouth it keeps its line across. Under way it cruises `hondo` m deep; the
  * breathing brings it up (domain/viajes.ts respirar). `alto`: its body's height, to pass under the hull.
  */
-export function rutaOrillas(home: { x: number; y: number; z: number }, t: TowerShape, comer: { x: number; y: number; z: number }, off: number, hondo: number, alto: number): PuntoViaje[] {
+export function rutaOrillas(home: { x: number; y: number; z: number }, t: TowerShape, comer: { x: number; y: number; z: number }, off: number, hondo: number, alto: number, sube = true): PuntoViaje[] {
   const y = WATER_Y - hondo;
   const pts: PuntoViaje[] = [{ ...home }];
   const a0 = norm(deg(Math.atan2(home.z, home.x)));
@@ -266,6 +266,8 @@ export function rutaOrillas(home: { x: number; y: number; z: number }, t: TowerS
   const borde = Math.max(0, d - H * Math.SQRT2 - 6);
   const n = Math.max(1, Math.ceil(borde / 8));
   for (let k = 1; k <= n; k++) pts.push({ x: last.x + (dx * borde * k) / (n * d), y, z: last.z + (dz * borde * k) / (n * d), modo: "nadar" });
+  // Too big for the trunk (D175: the whale at ×2): it waits there, by the base, in the sea.
+  if (!sube) return pts;
   const bajo = Math.min(TRUNK_ROOT_Y + 2, -BASE.hull - alto / 2 - 2);
   const p = pts[pts.length - 1]!;
   pts.push({ x: p.x, y: bajo, z: p.z, modo: "subir" });
@@ -453,6 +455,14 @@ const largoMar = (m: string) => model(m).size.z;
 /** D82: the scale of its grown ones in the sanctuary (the outdoor rule doubles them: overrides.ts `fuera`). */
 const escalaMar = (m: string, list: readonly Instance[]): number => Math.max(1, ...list.filter((i) => i.model === m).map((i) => i.scale ?? 1));
 
+/**
+ * Whether a marine species' grown body fits up a trunk's water (its length, at its outdoor scale, inside the trunk with
+ * half a metre to spare). D175 (Berón 2026-12-15: ×2 «sin tope de 20 m»): the humpback whale, 15 m real, swims with 30 m
+ * and no longer fits the 30 m trunk: it swims the shores to the tree and waits by its base, in the sea (the cap of
+ * 20 m was there for it); it has no food at the top.
+ */
+export const cabeEnTronco = (m: string, animals: readonly Instance[]): boolean => largoMar(m) * escalaMar(m, animals) <= 2 * (TRUNK_HALF - 0.5);
+
 /** The marine families: by model, home and area (the dolphins' pods too), not the grounded iceberg's. */
 function familiasMar(animals: readonly Instance[]): Map<string, Instance[]> {
   const mar = new Map<string, Instance[]>();
@@ -467,12 +477,14 @@ function familiasMar(animals: readonly Instance[]): Map<string, Instance[]> {
 /** Each tree's visiting marine species, in a fixed order. */
 function visitantesMar(towers: readonly TowerShape[], animals: readonly Instance[]): Map<string, string[]> {
   const v = new Map<string, string[]>();
-  for (const [k, xs] of familiasMar(animals))
+  for (const [k, xs] of familiasMar(animals)) {
+    if (!cabeEnTronco(xs[0]!.model, animals)) continue;
     for (const id of torresDe(xs[0]!.wander!, towers)) {
       const list = v.get(id) ?? [];
       const m = k.split("|")[0]!;
       if (!list.includes(m)) v.set(id, [...list, m]);
     }
+  }
   for (const list of v.values()) list.sort();
   return v;
 }
@@ -536,10 +548,11 @@ export function planViajes(instances: readonly Instance[], towers: readonly Towe
     const ids = torresDe(w, towers);
     const k0 = escalaMar(m, instances);
     const d = { z: model(m).size.z * k0, y: model(m).size.y * k0 };
+    const sube = cabeEnTronco(m, instances);
     const rutas = ids.map((id) => {
       const t = byId.get(id)!;
-      const list = visitasMar.get(id)!;
-      return viaje(rutaOrillas(home, t, sitioCimaMar(t, list.indexOf(m), list.length, d.z), ORILLA_M[m] ?? 10, b.hondoM, d.y), { andar: b.crucero, nadar: b.crucero, subir: b.crucero, volar: b.crucero });
+      const list = visitasMar.get(id) ?? [];
+      return viaje(rutaOrillas(home, t, sitioCimaMar(t, list.indexOf(m), list.length, d.z), ORILLA_M[m] ?? 10, b.hondoM, d.y, sube), { andar: b.crucero, nadar: b.crucero, subir: b.crucero, volar: b.crucero });
     });
     const largo = Math.max(...rutas.map((r) => r.duracion));
     const horario = { cadaS: Math.max(HORARIO_MAR.cadaS, 2 * largo + HORARIO_MAR.estanciaS + 120), estanciaS: HORARIO_MAR.estanciaS, vuelve: true, desfaseS: Math.floor(hash01(seed, 2) * HORARIO_MAR.cadaS) };

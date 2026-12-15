@@ -366,7 +366,9 @@ export class Wildlife {
       y = surf + (deep - surf) * r.hondo + r.salto * plan.buceo.saltoL * d.z * a.scale;
       a.respira = r.fase;
       if (r.fase === "salta") haciendo = "saltar";
-      const paseo = v.fase === "vuelta" ? `vuelve a casa por las orillas desde ${destino}` : `se pasea por las orillas de los casquetes y la isla hacia ${destino}`;
+      // D175: one too big for the trunk (the whale at ×2) waits by the tree's base, in the sea.
+      if (v.fase === "estancia" && r.fase !== "salta") haciendo = "viajar";
+      const paseo = v.fase === "estancia" ? `nada junto a la base de ${destino}: no cabe por el agua de su tronco` : v.fase === "vuelta" ? `vuelve a casa por las orillas desde ${destino}` : `se pasea por las orillas de los casquetes y la isla hacia ${destino}`;
       label = r.fase === "salta" ? "salta fuera del agua" : r.fase === "respira" ? "sale a respirar" : plan.tipo === "iceberg" ? "nada y pesca junto al iceberg" : paseo;
       if (r.fase === "salta") {
         // The jump's own clock (a pure function of time), so its pose matches its height.

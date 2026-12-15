@@ -4,6 +4,26 @@
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
 > [plan-2026-12-14.md](plan-2026-12-14.md) (D133–D161) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
 
+## H. Ronda de Berón 2026-12-15 06:48 (de más fácil a más difícil)
+
+- [ ] **H1** · Teletransporte: **todos activos** (Berón: «no he dicho que el teletransporte se gane con misiones»). Quitar los
+  candados de A3; lo que molestaba era el exceso de destinos.
+- [ ] **H2** · Mapa: solo **lugares de interés** (pisos y personajes; fuera troncos y similares) con mejores categorías:
+  maestros/emblemas/protectores, humanos, autocuidado (alimentación, hospital, residencia), entrenamiento, etc. Propuesta
+  en `docs/design/areas.md`. Igual en todos los santuarios.
+- [ ] **H3** · S3: no se ve el filtro «Personajes» en el Mapa.
+- [ ] **H4** · Ajuste «Fondo iluminado» (como «Grimorio magnate») para ver y validar el fondo marino.
+- [ ] **H5** · Planta nuclear: no se puede subir ni bajar volando: más altura en sus cavernas (ayuda también a la Talla).
+- [ ] **H6** · Ecovisión: que dé eco en el emblema (pez borrón) y el protector (Ichthyotitan); en un piso, los humanos
+  salen como una esfera de luces: debe **llenar su forma**.
+- [ ] **H7** · Mapa: planos de los lugares e imagen de los personajes en cada fila (A6 pendiente).
+- [ ] **H8** · Galería de animales: muchos no saben comer (p. ej. la anaconda): animación de comer de cada uno.
+- [ ] **H9** · Formas humanas de los maestros: hoy parecen las de los insectos reutilizadas (un tiburón con 4 brazos y
+  miembros anchísimos). Rehacerlas desde cada animal, conservando su forma: tiburón vertical, cuerpo grande y robusto,
+  gran cabeza/boca/dientes, aleta dorsal en la espalda, aleta caudal y cola → piernas, cuello nuevo para mirar al frente,
+  aletas pectorales a los lados y brazos por encima de ellas. Evaluar así cada animal.
+- [ ] **H10** · Más detalle en los animales (los tiburones parecen peces genéricos: cuerpo robusto, cabeza, boca, dientes).
+
 ## A. Navegación y UI común (pedido 2026-12-14 21:44)
 
 - [x] **A1 · «Ir» a un personaje** (hecho en el 2 y el 3 para insectos, abejas y entrenadoras: `irAPersonaje`/`frameSiguiendo` en `src/aerial-sanctuary.ts`; aparece a 4 m, mirándolo, volando si no hay suelo, y lo sigue hasta que mueve el joystick; falta comprobarlo en vivo y hacerlo en el 1): con teletransporte elegido, aparece **frente al personaje** y lo sigue (no a su piso

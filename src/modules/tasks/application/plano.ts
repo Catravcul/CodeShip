@@ -154,19 +154,25 @@ export interface FormaEnMundo {
   readonly puntos: readonly { readonly x: number; readonly z: number }[];
 }
 
-/** Cuánto mayor que la caja del sitio puede ser la huella de su plano para dibujarlo en el mapa grande (nuestro). */
-const HUELLA_MAX = 4;
+/** Cuánto puede diferir la huella de los datos de la caja del sitio (a lo ancho y a lo hondo) para ser la suya (nuestro). */
+const HUELLA_TOL = 0.25;
+
+/** Si la huella de unos datos es la del propio sitio (y no la de la sala o la cuenca que lo contiene). */
+export function huellaDeSuCaja(n: Pick<AreaNode, "half">, h: PlanoHuella): boolean {
+  const igual = (a: number, b: number) => Math.abs(a - b) <= HUELLA_TOL * Math.max(a, b, 1e-3);
+  return igual(h.x1 - h.x0, 2 * n.half.x) && igual(h.z1 - h.z0, 2 * n.half.z);
+}
 
 /**
  * A6 (Berón 2026-12-15: «los planos se pidieron para el mapa que se muestra sobre la lista»): el plano de un nodo puesto
  * en su sitio del mapa grande: el suelo ocupa la planta de su caja (centro ± media caja, en su suelo) y cada cosa va en
- * su sitio dentro. Un sitio pequeño cuyo plano es el de la sala que lo contiene (la huella mucho mayor que su caja) no se
- * dibuja: ya lo dibuja su sala. Las elipses, con `lados` puntos.
+ * su sitio dentro. Con datos cuya huella no es la de su caja (un rincón con el plano de su sala, un sitio del fondo con
+ * la cuenca entera), el genérico de su categoría a la medida de su caja: la sala o la cuenca puede no estar en el mapa
+ * (otro chip, otro ámbito), y meterla encogida en la caja del rincón la duplicaría. Las elipses, con `lados` puntos.
  */
-export function planoEnCaja(n: Pick<AreaNode, "centre" | "half">, p: Plano, huella?: PlanoHuella, lados = 16): FormaEnMundo[] | undefined {
-  const suelo = p.formas[0];
-  if (!suelo || suelo.w <= 0 || suelo.h <= 0) return undefined;
-  if (huella && (huella.x1 - huella.x0) * (huella.z1 - huella.z0) > HUELLA_MAX * 4 * n.half.x * n.half.z) return undefined;
+export function planoEnCaja(n: Pick<AreaNode, "centre" | "half" | "category" | "label">, datos?: { readonly huella: PlanoHuella; readonly cosas: readonly PlanoCosa[] }, lados = 16): FormaEnMundo[] {
+  const p = planoDeNodo(n, datos && huellaDeSuCaja(n, datos.huella) ? datos : undefined);
+  const suelo = p.formas[0]!;
   const y = n.centre.y - n.half.y;
   const X = (u: number) => n.centre.x - n.half.x + ((u - suelo.x) / suelo.w) * 2 * n.half.x;
   const Z = (v: number) => n.centre.z - n.half.z + ((v - suelo.y) / suelo.h) * 2 * n.half.z;

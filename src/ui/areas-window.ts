@@ -111,8 +111,8 @@ export class AreasWindow {
   private readonly k: NonNullable<AreasDeps["kind"]>;
   /** H7: the plans already drawn (by node), the portraits asked for (by row), and who watches the rows on screen. */
   private readonly planos = new Map<string, string>();
-  /** A6: the plans laid on the big map (by node; null: one not drawn there, a corner drawn by its room). */
-  private readonly planosMapa = new Map<string, readonly FormaEnMundo[] | null>();
+  /** A6: the plans laid on the big map, by node and box (a rebuilt or other map may reuse an id elsewhere). */
+  private readonly planosMapa = new Map<string, readonly FormaEnMundo[]>();
   private readonly porRetrato = new Map<string, RetratoRef>();
   private observer: IntersectionObserver | undefined;
 
@@ -393,13 +393,14 @@ export class AreasWindow {
   /** A6: a place's plan on the big map, in its box's floor (tasks/application/plano.ts `planoEnCaja`). */
   private planoMapa(n: AreaNode): readonly FormaEnMundo[] | undefined {
     if (personOf(n) !== undefined) return undefined;
-    let f = this.planosMapa.get(n.id);
-    if (f === undefined) {
-      const datos = this.d.plano?.(n);
-      f = planoEnCaja(n, planoDeNodo(n, datos), datos?.huella) ?? null;
-      this.planosMapa.set(n.id, f);
+    const { centre: c, half: h } = n;
+    const key = `${n.id}|${c.x},${c.y},${c.z}|${h.x},${h.y},${h.z}`;
+    let f = this.planosMapa.get(key);
+    if (!f) {
+      f = planoEnCaja(n, this.d.plano?.(n));
+      this.planosMapa.set(key, f);
     }
-    return f ?? undefined;
+    return f;
   }
 
   /**

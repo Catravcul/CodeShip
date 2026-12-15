@@ -231,8 +231,9 @@ lista/filtro»)**: cada lugar lleva su plano tumbado en el suelo de su caja, que
 mismos colores que su fila (`planoEnCaja` en `tasks/application/plano.ts`, con pruebas; lo pinta
 `AreasWindow.drawPlanos`). Un lugar mucho menor que el mapa (una sala en un santuario de kilómetros) lleva su plano
 agrandado alrededor de su centro hasta que se lee (28–56 px); uno que taparía a otro ya pintado no sale (primero el
-elegido y donde está ella, luego los cercanos); medio transparentes y el elegido opaco, con borde dorado. Un sitio
-pequeño cuyo plano es el de su sala (huella mucho mayor que su caja) no se pinta: ya lo pinta su sala.
+elegido y donde está ella, luego los cercanos); medio transparentes y el elegido opaco, con borde dorado. Un rincón
+cuyos datos son los de su sala o su cuenca (la huella no es la de su caja: `huellaDeSuCaja`) lleva en el mapa el genérico
+de su categoría a la medida de su caja, no la sala encogida (la sala puede no estar en el mapa, por chip o por ámbito).
 
 ![Planos en el mapa del 3, Estudio y ciencia](../screenshots/a6-mapa-planos-s3.jpg)
 ![Planos en el mapa del módulo lunar](../screenshots/a6-mapa-planos-lm.jpg)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { patronDe, planoDe, planoDeNodo, planoEnCaja, planoGenerico } from "./plano";
+import { huellaDeSuCaja, patronDe, planoDe, planoDeNodo, planoEnCaja, planoGenerico } from "./plano";
 
 /** H7 (Berón 2026-12-15): el plano de cada lugar del Mapa, de sus datos o de su categoría, nunca vacío. */
 describe("planoDe", () => {
@@ -57,7 +57,7 @@ describe("planoDeNodo", () => {
 describe("planoEnCaja", () => {
   const n = { centre: { x: 10, y: 3, z: -4 }, half: { x: 6, y: 1, z: 2 } };
   it("el suelo ocupa la planta de la caja, en su suelo, y lo de dentro queda dentro", () => {
-    const f = planoEnCaja(n, planoDeNodo({ ...n, category: "Estudio y ciencia", label: "Aula" }))!;
+    const f = planoEnCaja({ ...n, category: "Estudio y ciencia", label: "Aula" });
     const [suelo, ...resto] = f;
     expect(suelo!.tipo).toBe("suelo");
     expect(suelo!.y).toBe(2);
@@ -78,17 +78,24 @@ describe("planoEnCaja", () => {
   });
   it("una cosa de sus datos va en su sitio de la caja; lo redondo, como contorno", () => {
     const huella = { x0: 4, x1: 16, z0: -6, z1: -2 };
-    const p = planoDeNodo({ ...n, label: "Sala" }, { huella, cosas: [{ x: 7, z: -5, w: 2, d: 1, tipo: "agua", redonda: true }] });
-    const agua = planoEnCaja(n, p, huella)![1]!;
+    const agua = planoEnCaja({ ...n, label: "Sala" }, { huella, cosas: [{ x: 7, z: -5, w: 2, d: 1, tipo: "agua", redonda: true }] })[1]!;
     expect(agua.puntos.length).toBe(16);
     const cx = agua.puntos.reduce((s, q) => s + q.x, 0) / 16;
     const cz = agua.puntos.reduce((s, q) => s + q.z, 0) / 16;
     expect(cx).toBeCloseTo(7);
     expect(cz).toBeCloseTo(-5);
   });
-  it("un sitio pequeño con el plano de su sala no se dibuja (ya lo dibuja la sala)", () => {
-    const m = { centre: { x: 0, y: 0, z: 0 }, half: { x: 0.5, y: 0.5, z: 0.5 } };
-    const huella = { x0: -10, x1: 10, z0: -10, z1: 10 };
-    expect(planoEnCaja(m, planoDeNodo({ ...m, label: "Máquina" }, { huella, cosas: [{ x: 0, z: 0, w: 1, d: 1, tipo: "marca" }] }), huella)).toBeUndefined();
+  it("un rincón con el plano de su sala (o de su cuenca) lleva el genérico a la medida de su caja, nunca la sala encogida", () => {
+    for (const half of [{ x: 0.5, y: 0.5, z: 0.5 }, { x: 3, y: 1, z: 3 }]) {
+      const m = { centre: { x: 0, y: 0, z: 0 }, half, label: "Máquina", category: "Producción y talleres" };
+      const huella = { x0: -5, x1: 5, z0: -5, z1: 5 };
+      const f = planoEnCaja(m, { huella, cosas: [{ x: 0, z: 0, w: 1, d: 1, tipo: "marca" }] });
+      expect(f.some((q) => q.tipo === "marca")).toBe(false);
+      expect(Math.max(...f[0]!.puntos.map((q) => q.x))).toBeCloseTo(half.x);
+    }
   });
+  it("la huella de su caja se reconoce aunque esté en otro marco (la planta nuclear)", () => {
+    expect(huellaDeSuCaja({ half: { x: 10, y: 1, z: 5 } }, { x0: 500, x1: 520, z0: -3, z1: 7.5 })).toBe(true);
+    expect(huellaDeSuCaja({ half: { x: 3, y: 1, z: 3 } }, { x0: 0, x1: 10, z0: 0, z1: 10 })).toBe(false);
+});
 });

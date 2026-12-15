@@ -20,7 +20,8 @@
 - [x] **H6** · Ecovisión: que dé eco en el emblema (pez borrón) y el protector (Ichthyotitan); en un piso, los humanos
   salen como una esfera de luces: debe **llenar su forma**.
   Hecho: el eco cae sobre la malla del pez borrón y del Ichthyotitan (cuerpo entero si su lado cercano está al alcance, puntos del tamaño de su paso); las personas, silueta de cuerpo de pie.
-- [ ] **H7** · Mapa: planos de los lugares e imagen de los personajes en cada fila (A6 pendiente).
+- [x] **H7** · Mapa: planos de los lugares e imagen de los personajes en cada fila (A6 pendiente).
+  Hecho: cada lugar, su plano en planta (64 px) de sus datos (muebles, máquinas, tronco; salas de la planta con sus equipos; el fondo con su sitio marcado; una máquina, en su sala) o el genérico de su categoría; cada personaje, su retrato 3D (cara del humano, figura de su especie), perezoso y cacheado. En el 1 y las naves, el plano genérico.
 - [ ] **H8** · Galería de animales: muchos no saben comer (p. ej. la anaconda): animación de comer de cada uno.
 - [ ] **H9** · Formas humanas de los maestros: hoy parecen las de los insectos reutilizadas (un tiburón con 4 brazos y
   miembros anchísimos). Rehacerlas desde cada animal, conservando su forma: tiburón vertical, cuerpo grande y robusto,

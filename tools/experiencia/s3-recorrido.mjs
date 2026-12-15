@@ -198,7 +198,7 @@ export async function s3Recorrido(j) {
     const areas = [...document.querySelectorAll(".areas-window [data-area]")].map((b) => b.dataset.area);
     return { areas, isles: [...new Set(areas.map((a) => isle.get(a)))], chips: document.querySelectorAll(".areas-window [data-cat]").length };
   });
-  j.check("la lista enseña todo el santuario (el reino y la isla) con sus chips de categoría", all.isles.length >= 3 && all.chips > 1 && all.areas.includes("glaciar:hielo-azul") && all.areas.includes("ciencias:cima"), `${all.isles.length} islas · ${all.areas.length} áreas · ${all.chips} chips`);
+  j.check("la lista enseña los lugares de su zona y la otra zona como fila (H1–H3), con sus chips de categoría", all.isles.length >= 3 && all.chips > 1 && all.areas.includes("plataforma:cubierta") && all.areas.includes("zona:isla"), `${all.isles.length} islas · ${all.areas.length} áreas · ${all.chips} chips`);
   await capture(j, "areas", "Santuario 3: el Mapa");
   j.check("sin errores en la página", j.errors.length === 0, j.errors.slice(0, 3).join(" | "));
 }

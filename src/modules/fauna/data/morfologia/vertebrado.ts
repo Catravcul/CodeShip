@@ -173,7 +173,7 @@ function cabeza(add: Add, c: Cabeza, padre: string, en: V3, reposo: V3 = [0, 0, 
   const K = c.craneo;
   add({ id: "craneo", padre, rol: "craneo", en, reposo, centro: [0, 0, K.l / 2], tam: [K.w, K.h, K.l], color: "cabeza", rango: rg([-0.6, -0.6, -0.3], [0.7, 0.6, 0.3]) });
   const M = c.mandibula;
-  add({ id: "mandibula", padre: "craneo", rol: mandibulaRol, en: [0, -K.h * 0.38, K.l * 0.08], centro: [0, -M.h / 2, M.l / 2], tam: [M.w, M.h, M.l], color: "mandibula", rango: rg([0, 0, 0], [1.0, 0, 0]) });
+  add({ id: "mandibula", padre: "craneo", rol: mandibulaRol, en: [0, -K.h * 0.38, K.l * 0.08], centro: [0, -M.h / 2, M.l / 2], tam: [M.w, M.h, M.l], color: "mandibula", rango: rg([0, -0.25, 0], [1.0, 0.25, 0]) }); // H8: de lado al masticar (rumiantes)
   // La boca por dentro (se ve al abrir) y la lengua.
   add({ id: "boca", padre: "mandibula", rol: "adorno", en: [0, -M.h * 0.1, M.l * 0.45], tam: [M.w * 0.7, M.h * 0.3, M.l * 0.8], color: "boca" });
   add({ id: "lengua", padre: "mandibula", rol: "lengua", en: [0, M.h * 0.05, M.l * 0.35], tam: [M.w * 0.45, M.h * 0.25, M.l * 0.5], color: "lengua" });

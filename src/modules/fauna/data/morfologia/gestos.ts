@@ -6,6 +6,7 @@ import { CERCANO, gestosMas } from "./gestos-mas";
 import { alasDragon, tieneAlasDragon } from "./dragon";
 import { gestoFase } from "./insecto-fases";
 import { gestoSegmentado } from "./gestos-s2";
+import { poseComer, type Comida } from "./comer";
 
 /**
  * LOS GESTOS: movimiento y emoción con los mismos huesos (docs/design/morfologia.md; como `CubeGait.cs` y `CubeFace.cs`
@@ -22,6 +23,8 @@ export interface Pose {
   readonly escala: Readonly<Record<string, V3>>;
   /** El cuerpo entero: altura (L), cabeceo y balanceo (rad). */
   readonly cuerpo: { readonly y: number; readonly pitch: number; readonly roll: number };
+  /** H8: lo que se ve comer (comer.ts). */
+  readonly comida?: readonly Comida[];
 }
 
 const TAU = Math.PI * 2;
@@ -61,23 +64,29 @@ export function pose(m: Morfologia, pedido: GestoId, t: number, tempo = 1): Pose
   };
   const rol = (r: Hueso["rol"]): Hueso[] => m.esqueleto.filter((h) => h.rol === r);
   const tt = t * tempo;
-  // Las ninfas andan, comen y se alertan como su adulto (con sus patas); larvas y pupas, a su manera (insecto-fases.ts).
-  if (m.plan === "insecto" || m.fase?.etapa === "ninfa") insecto(m, g, tt, put, rol, escala, cuerpo, by);
-  else if (m.plan === "insecto-fase") gestoFase(m, g, tt, put, escala, cuerpo);
-  else if (m.plan === "cefalopodo") {
-    // El pulpo (pulpo.ts): sus brazos y su manto, con los mismos giros que el nacimiento y el miembro del santuario.
-    const p = gestoPulpo(g, tt);
-    for (const [id, d] of Object.entries(p.pose.giro)) giro[id] = [d[0], d[1], d[2]];
-    Object.assign(escala, p.pose.escala);
-    Object.assign(cuerpo, p.cuerpo);
-  } else if (m.plan === "serpiente") {
-    // La anaconda (serpiente.ts, T38): la cadena de tramos ondula, se enrosca y alza la cabeza.
-    const p = gestoSerpiente(g, tt, m.movimiento.pasoHz?.valor);
-    for (const [id, d] of Object.entries(p.giro)) giro[id] = [d[0], d[1], d[2]];
-    Object.assign(escala, p.escala);
-    Object.assign(cuerpo, p.cuerpo);
-  } else if (m.plan === "segmentado") gestoSegmentado(m, g, tt, put, escala, cuerpo);
-  else gestosMas(m, g, tt, { put, rol, escala, cuerpo, by }, () => vertebrado(m, g, tt, put, rol, escala, cuerpo, by));
+  /** El gesto `gg` de su plan (el de siempre). */
+  const plan = (gg: GestoId): void => {
+    // Las ninfas andan, comen y se alertan como su adulto (con sus patas); larvas y pupas, a su manera (insecto-fases.ts).
+    if (m.plan === "insecto" || m.fase?.etapa === "ninfa") insecto(m, gg, tt, put, rol, escala, cuerpo, by);
+    else if (m.plan === "insecto-fase") gestoFase(m, gg, tt, put, escala, cuerpo);
+    else if (m.plan === "cefalopodo") {
+      // El pulpo (pulpo.ts): sus brazos y su manto, con los mismos giros que el nacimiento y el miembro del santuario.
+      const p = gestoPulpo(gg, tt);
+      for (const [id, d] of Object.entries(p.pose.giro)) giro[id] = [d[0], d[1], d[2]];
+      Object.assign(escala, p.pose.escala);
+      Object.assign(cuerpo, p.cuerpo);
+    } else if (m.plan === "serpiente") {
+      // La anaconda (serpiente.ts, T38): la cadena de tramos ondula, se enrosca y alza la cabeza.
+      const p = gestoSerpiente(gg, tt, m.movimiento.pasoHz?.valor);
+      for (const [id, d] of Object.entries(p.giro)) giro[id] = [d[0], d[1], d[2]];
+      Object.assign(escala, p.escala);
+      Object.assign(cuerpo, p.cuerpo);
+    } else if (m.plan === "segmentado") gestoSegmentado(m, gg, tt, put, escala, cuerpo);
+    else gestosMas(m, gg, tt, { put, rol, escala, cuerpo, by }, () => vertebrado(m, gg, tt, put, rol, escala, cuerpo, by));
+  };
+  // H8: al comer, cada especie come según su modo de alimentación (comer.ts); si no tiene modo, el gesto de siempre.
+  const comida = g === "comer" ? poseComer({ m, t: tt, put, by, giro, escala, cuerpo, base: plan }) : undefined;
+  if (!comida) plan(g);
   // T104 (D135): el dragón vuela con sus alas de membrana y las pliega en tierra (dragon.ts).
   if (tieneAlasDragon(by)) alasDragon(m, g, tt, ritmoVisible(m.movimiento.aleteoHz?.valor ?? 0.8), giro, escala, cuerpo);
   // Nada sale de su rango; lo que no tiene rango no se mueve.
@@ -89,7 +98,7 @@ export function pose(m: Morfologia, pedido: GestoId, t: number, tempo = 1): Pose
     }
     for (let k = 0; k < 3; k++) d[k] = Math.max(r[0][k]!, Math.min(r[1][k]!, d[k]!));
   }
-  return { giro, escala, cuerpo };
+  return comida ? { giro, escala, cuerpo, comida } : { giro, escala, cuerpo };
 }
 
 type Put = (id: string, d: V3) => void;

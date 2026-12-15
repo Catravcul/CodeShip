@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-14
+- H8 (2026-12-15): en la galería cada animal come como en la realidad, por su modo de alimentación (52 tipos, tabla especie → modo): la anaconda golpea, se enrolla, traga la capibara y el bulto baja; los rumiantes pastan y rumian; las aves picotean; y se ve lo que comen ([morfologia](docs/design/morfologia.md)).
 - H7 (2026-12-15): el Mapa enseña el plano de cada lugar (de sus muebles, máquinas y tronco, o el de su categoría) y el retrato 3D de cada personaje ([areas.md](docs/design/areas.md) §H7).
 - H6 (2026-12-15): la Ecovisión dibuja el emblema y el protector del fondo con su forma entera, y a las personas con la silueta de su cuerpo (no una bola).
 - H5 (2026-12-15): en la planta nuclear se vuela: A sube, X baja; cavernas y galería 1,5 veces más altas.

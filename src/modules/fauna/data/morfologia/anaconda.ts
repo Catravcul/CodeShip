@@ -81,7 +81,7 @@ export function esqueletoAnaconda(p: ProporcionesAnaconda): Hueso[] {
   // La cabeza: de la nuca (su articulación) al hocico, algo más estrecha delante.
   add({ id: "craneo", padre: null, rol: "craneo", lado: 0, en: [0, 0, 0], reposo: [0, 0, 0], centro: [0, hh * 0.08, hl / 2], tam: [hw, hh, hl], color: "piel", rango: R([-1.6, -1.6, -0.6], [1.6, 1.6, 0.6]) });
   add({ id: "hocico", padre: "craneo", rol: "nariz", lado: 0, en: [0, 0, hl * 0.82], reposo: [0, 0, 0], centro: [0, hh * 0.02, hl * 0.12], tam: [hw * 0.72, hh * 0.78, hl * 0.26], color: "piel" });
-  add({ id: "mandibula", padre: "craneo", rol: "mandibula", lado: 0, en: [0, -hh * 0.38, hl * 0.1], reposo: [0, 0, 0], centro: [0, -hh * 0.06, hl * 0.42], tam: [hw * 0.86, hh * 0.24, hl * 0.84], color: "vientre", rango: R([0, 0, 0], [0.5, 0, 0]) });
+  add({ id: "mandibula", padre: "craneo", rol: "mandibula", lado: 0, en: [0, -hh * 0.38, hl * 0.1], reposo: [0, 0, 0], centro: [0, -hh * 0.06, hl * 0.42], tam: [hw * 0.86, hh * 0.24, hl * 0.84], color: "vientre", rango: R([0, 0, 0], [2.2, 0, 0]) }); // H8: se desencaja hasta ~125° al tragar (Cundall y Greene 2000)
   add({ id: "lengua", padre: "mandibula", rol: "lengua", lado: 0, en: [0, hh * 0.05, hl * 0.86], reposo: [0, 0, 0], centro: [0, 0, hl * 0.12], tam: [hw * 0.12, hh * 0.05, hl * 0.24], color: "lengua", rango: R([-0.3, -0.3, 0], [0.3, 0.3, 0]) });
   for (const s of [-1, 1] as const) {
     const lado = s < 0 ? "izq" : "der";

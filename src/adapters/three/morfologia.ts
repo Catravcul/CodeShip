@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { pose, type Pose } from "@modules/fauna/data/morfologia/gestos";
 import type { GestoId, Hueso, Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { CuerpoNube, type OpcionesNube } from "./cuerpo-nube";
+import { ComidaVista } from "./comida";
 
 /**
  * Dibuja cualquier especie de la librería de morfología (docs/design/morfologia.md) con BLOQUES ARTICULADOS: cada hueso
@@ -46,6 +47,8 @@ export class FiguraMorfologica {
   readonly nube: CuerpoNube | undefined;
   /** El reloj de su último gesto (s): los rayos de la nube van con él. */
   private reloj = 0;
+  /** H8: lo que come (la presa, la hierba…), si la pose lo trae. */
+  private comida: ComidaVista | null = null;
 
   constructor(
     readonly m: Morfologia,
@@ -130,6 +133,7 @@ export class FiguraMorfologica {
     }
     this.cuerpo.position.y = p.cuerpo.y;
     this.cuerpo.rotation.set(p.cuerpo.pitch, 0, p.cuerpo.roll);
+    if (p.comida || this.comida) (this.comida ??= new ComidaVista(this.root, (id) => this.nodos.get(id), (id) => this.bloques.get(id))).poner(p.comida);
     this.nube?.update(t);
   }
 

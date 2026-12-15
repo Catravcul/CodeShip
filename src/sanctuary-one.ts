@@ -9,11 +9,13 @@ import { moveJoystick } from "@core/realism";
 // in its place, the giant pig of the oak wood and its hens (docs/design/cerdo-gigante.md).
 import { kRepaso, radioVista, REPASO_S, vistaRepaso } from "@modules/sanctuary-one/domain/cerdo-feto";
 import { advance as advanceCerdo, cerdoAt, LIFE as CERDO_LIFE, nextIn as nextCerdoIn, RECIEN_NACIDO_M, stageAt as cerdoStage } from "@modules/sanctuary-one/domain/cerdo";
-import { ANCHO_CERDO, aprender, etapa, fueraDelCerdo, formaCerdo, largoM as largoCerdo, nadoGigante, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
+import { ANCHO_CERDO, aprender, etapa, fueraDelCerdo, formaCerdo, largoM as largoCerdo, sabeTodo, siguienteLeccion, tramoCerdo, vivo, type CerdoMiembro } from "@modules/sanctuary-one/domain/cerdo-miembro";
 import { LECCIONES_CERDO, type LeccionCerdo } from "@modules/sanctuary-one/data/cerdo-lecciones";
 import { CerdoVivos, type GiganteAhora } from "./adapters/three/s1-cerdo";
 import { AnacondaVista } from "./adapters/three/s1-anaconda";
-import { tramoAnaconda } from "@modules/sanctuary-one/domain/anaconda";
+import { tramoAnaconda, vaARecibir } from "@modules/sanctuary-one/domain/anaconda";
+import { GUARDIAS, PAREJAS } from "@modules/fauna/application/guardias";
+import { MARGEN_APRENDIZ, enEstela, type Bola } from "@modules/fauna/domain/guardia";
 import { EMBLEMA_S1, PROTECTOR_S1, censoS1 } from "@modules/sanctuary-one/application/personajes";
 import { RetratosMiniatura } from "./adapters/three/retrato-miniatura";
 import { claseDe, personajesDe, type Personaje, type PersonajeAhora } from "@modules/tasks/application/personajes";
@@ -51,7 +53,7 @@ import { nubesS1 } from "./adapters/three/nubes";
 import { woodGridMetres } from "@modules/settings/domain/settings";
 import { wholePlace } from "./ui/task-settings";
 import type { AreaMap, AreaNode, AreaPerson } from "@modules/tasks/application/areas";
-import { CAP_NAME, LOBES, RECORRIDO_ANACONDA, WATER_Y, capOf, isLand } from "@modules/sanctuary-one/data/site";
+import { CAP_NAME, LOBES, WATER_Y, capOf, isLand } from "@modules/sanctuary-one/data/site";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { model } from "@modules/sanctuary-one/data/catalog";
 import { capAt, CAPS } from "@modules/sanctuary-one/data/area-kinds";
@@ -691,7 +693,7 @@ function personasS1(): AreaPerson[] {
     if (p) return { desc: `${c.clase === "humano" ? "" : `${claseDe(c)} · `}${p.way ? "Hacia" : "En"} ${areaById.get(p.at.area)?.label ?? p.at.area}`, at: { x: p.g.position.x, y: p.g.position.y, z: p.g.position.z } };
     if (c.id === PROTECTOR_S1.id) {
       const h = anacondaVista.cabeza;
-      return { desc: `${claseDe(c)} · ${tramoAnaconda(hour).label}`, at: { x: h.x, y: h.y, z: h.z } };
+      return { desc: `${claseDe(c)} · ${tramoAnaconda(hour, [], false, partoAhora).label}`, at: { x: h.x, y: h.y, z: h.z } };
     }
     if (c.id === EMBLEMA_S1.id) {
       const e = pigs.sacoEn;
@@ -1078,10 +1080,35 @@ function actoCerdo(n: number): Activity {
   const que = c ? tramoCerdo(c, LECCIONES_CERDO, hour).que : "nadar";
   return que === "dormir" ? "dormir" : que === "comer" ? (hour < 10 ? "desayuno" : "comida") : que === "aprender" ? "entrenamiento" : que === "guardia" ? "tareas" : "libre";
 }
-/** The pigs' giant forms this frame: at sea once its human form has reached the shore (D93). */
+/**
+ * K2 (Berón 2026-12-15 16:55: «los emblemas pueden seguir a los protectores desde que nacen»): her guard as the common
+ * register has it (fauna/application/guardias.ts), and each pig's place in her wake there, by its length and its place
+ * in the row (the oldest first; each one behind the one before), worked out once per size (in steps of 25 m).
+ */
+const GUARDIA_ANACONDA = GUARDIAS[PAREJAS[EMBLEMA_S1.id]!.protector]!();
+const ESTELAS_CERDO = new Map<string, (t: number) => Bola[]>();
+function enSuEstela(largo: number, atras: number, t: number): { x: number; z: number; yaw: number } {
+  const L = Math.max(25, Math.round(largo / 25) * 25);
+  const A = Math.round(atras / 25) * 25;
+  const k = `${L}|${A}`;
+  let c = ESTELAS_CERDO.get(k);
+  if (!c) ESTELAS_CERDO.set(k, (c = enEstela(GUARDIA_ANACONDA, L, PAREJAS[EMBLEMA_S1.id]!.ancho * L, undefined, undefined, A).cuerpo));
+  const B = c(t);
+  const h = B[0]!;
+  const z = B[B.length - 1]!;
+  return { x: (h.x + z.x) / 2, z: (h.z + z.z) / 2, yaw: Math.atan2(h.x - z.x, h.z - z.z) };
+}
+/** Her guard's clock the last time she swam her ring (K2: off it, in the channel or at the shore, the pigs wait behind). */
+let tAnaconda = 0;
+/** K2: whether a pig is about to be born or coming down the nozzle (she goes to receive it). */
+let partoAhora = false;
+/** The pigs' giant forms this frame: at sea once its human form has reached the shore (D93); K2, in the anaconda's wake. */
 function gigantes(): Map<number, GiganteAhora> {
   const out = new Map<number, GiganteAhora>();
   const ahora = day + hour / 24;
+  const tg = anacondaVista.enGuardia;
+  if (tg !== undefined) tAnaconda = tg;
+  let atras = 0;
   for (const p of people) {
     const c = p.cerdo && cerdos.find((q) => q.n === p.cerdo!.n);
     if (!p.cerdo || !c) continue;
@@ -1101,10 +1128,10 @@ function gigantes(): Map<number, GiganteAhora> {
     p.cerdo.mar ??= workClock;
     p.g.visible = false;
     if (p.sign) p.sign.visible = false;
-    // Out from the shore, then round the sanctuary beyond the anaconda's way and the trees, its body clear of them.
-    const R = RECORRIDO_ANACONDA.r + 200 + largo * 0.6;
-    const q = nadoGigante(p.at, R, 1.2 * Math.sqrt(largo), workClock - p.cerdo.mar);
-    out.set(c.n, { visible: true, x: q.x, z: q.z, yaw: q.yaw, largo, accion: "nadar" });
+    // K2: in the anaconda's wake, on her guard (before: round the sanctuary on its own, `nadoGigante`); each behind the one before.
+    const q = enSuEstela(largo, atras, tAnaconda);
+    atras += largo + MARGEN_APRENDIZ;
+    out.set(c.n, { visible: true, x: q.x, z: q.z, yaw: q.yaw, largo, accion: tg === undefined ? "calma" : "nadar" });
   }
   return out;
 }
@@ -1170,7 +1197,7 @@ function anacondaLine(): string {
   const c = anacondaVista.cabeza;
   if (!c || Math.hypot(c.x - body.x, c.z - body.z) > 300) return "";
   const t = anacondaVista.tam;
-  return ` · Anaconda (${t.real.toFixed(1).replace(".", ",")} m reales, ${Math.round(t.largo)} m aquí): ${tramoAnaconda(hour).label}`;
+  return ` · Anaconda (${t.real.toFixed(1).replace(".", ",")} m reales, ${Math.round(t.largo)} m aquí): ${tramoAnaconda(hour, [], false, partoAhora).label}`;
 }
 function cerdoLine(): string {
   const c = cerdoCerca();
@@ -2014,6 +2041,8 @@ function frame(now: number): void {
   // The giant pig's gestation in the oak wood's nest (domain/cerdo.ts), and the piglet that walks out of it.
   const cerdoBefore = CERDO.k;
   CERDO.k = advanceCerdo(CERDO.k, dt, Number(settings.value.cerdoMinutes));
+  // K2: it is born only with the anaconda waiting at the nozzle's foot to receive it (until then, about to be born).
+  if (cerdoBefore < 1 && CERDO.k >= 1 && anacondaVista.recibe !== "espera") CERDO.k = 1 - 1e-6;
   // T66 (D72): the birth is a unique event: a camera cinematic (the clock sped up to fit it).
   if (cerdoBefore < 1 && CERDO.k >= 1 && !challenge) cineCerdo();
   // D104: the cinematic first replays its gestation, stage by stage (domain/cerdo-feto.ts); the birth waits for it.
@@ -2030,8 +2059,10 @@ function frame(now: number): void {
   gigantesAhora = gigantes();
   wild.solidos = [...gigantesAhora.values()].filter((g) => g.visible);
   pigs.update(dt, performance.now() / 1000, repaso ? kRepaso(repasoS) : CERDO.k, gigantesAhora, hour, camera);
-  // D80: while the pig's sac is in the globe (and its piglet swimming out) she keeps her head out of it.
-  anacondaVista.update(dt, performance.now() / 1000, hour, [], CERDO.k < CERDO_LIFE.gone);
+  // K2: she goes to receive the pig as it is about to be born and waits at the nozzle's foot while it comes down.
+  const minutosCerdo = Number(settings.value.cerdoMinutes);
+  partoAhora = vaARecibir(CERDO.k < 1 ? (1 - CERDO.k) * minutosCerdo * 60 : undefined, CERDO.k >= 1 && CERDO.k < CERDO_LIFE.gone);
+  anacondaVista.update(dt, performance.now() / 1000, hour, [], CERDO.k < CERDO_LIFE.gone, partoAhora);
   // In the wood, the embryo's stage (domain/cerdo.ts).
   const wait = nextCerdoIn(CERDO.k, Number(settings.value.cerdoMinutes));
   // D80: the sac is in the water globe; its line shows by the globe (in it, or anywhere near it).

@@ -102,6 +102,11 @@ const ISLA = (() => {
   const meta = ((CAP_RING["Isla"]?.a ?? 210) * Math.PI) / 180;
   return radioLibre(meta, RING, CAPS_OUT, OBSTACULOS, MARGEN) ?? meta;
 })();
+/** K2: her way in to the globe cut where it starts to rise up the nozzle (her back still at the water's level `y`). */
+const hastaElPie = (via: readonly P3[], y: number): P3[] => {
+  const i = via.findIndex((p) => p.y > y + 0.5);
+  return via.slice(0, i < 0 ? via.length : Math.max(2, i));
+};
 /** Her head's pitch at most (rad): about level whatever her neck does. */
 const CABECEO = 0.3;
 /**
@@ -239,6 +244,8 @@ export class AnacondaVista {
   private camino: P3[] = [];
   private h = 0;
   private modo: Modo = "anillo";
+  /** K2: what she went in by the channel for: her head in the globe (no more in her day) or to receive the newborn pig. */
+  private por: TareaAnaconda = "globo";
   /** Where she left the ring (the index). */
   private junta = 0;
   /** How far into her cobra dance she is (D83), 0..1. */
@@ -322,7 +329,21 @@ export class AnacondaVista {
   }
   /** The globe is free of her: her head is not in it nor on its way in or out. */
   get libre(): boolean {
-    return this.modo !== "entra" && this.modo !== "asomada" && this.modo !== "sale";
+    return this.por !== "globo" || (this.modo !== "entra" && this.modo !== "asomada" && this.modo !== "sale");
+  }
+  /**
+   * K2: where she is on her guard, as its register's clock (fauna/application/guardias.ts: her snout at angle
+   * `NADA_ANACONDA · t / r` of her ring), while she swims her ring; undefined elsewhere (in the channel, at the shore).
+   */
+  get enGuardia(): number | undefined {
+    if (this.modo !== "anillo") return undefined;
+    const a = ((angulo(this.punto(0)) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    return (a * RING.r) / NADA;
+  }
+  /** K2: waiting at the foot of the globe's nozzle for the newborn pig (or on her way there). */
+  get recibe(): "va" | "espera" | undefined {
+    if (this.por !== "recibe") return undefined;
+    return this.modo === "asomada" ? "espera" : this.modo === "entra" ? "va" : undefined;
   }
   /** Her back's line now (points every PASO m from her snout). */
   get lomoAhora(): readonly PuntoLomo[] {
@@ -339,11 +360,14 @@ export class AnacondaVista {
     return llevar({ x, z }, this.lomoAntes, this.lomo, 12);
   }
 
-  /** Each frame: the hour, the octopuses as she sees them, whether an octopus egg is in the globe, and the clock (s). */
-  update(dt: number, t: number, hour: number, pulpos: readonly PulpoCerca[], huevo = false): void {
-    const tarea = usoGlobo(hour, pulpos, huevo);
+  /**
+   * Each frame: the hour, the octopuses as she sees them, whether an octopus egg is in the globe, the clock (s) and (K2)
+   * whether a pig is about to be born or coming down the nozzle (she goes to receive it).
+   */
+  update(dt: number, t: number, hour: number, pulpos: readonly PulpoCerca[], huevo = false, parto = false): void {
+    const tarea = usoGlobo(hour, pulpos, huevo, parto);
     this.mueve(dt, tarea);
-    this.baile = this.modo === "asomada" ? Math.min(1, this.baile + dt / BAILE_COBRA.llegada) : Math.max(0, this.baile - dt / BAILE_COBRA.llegada);
+    this.baile = this.modo === "asomada" && this.por === "globo" ? Math.min(1, this.baile + dt / BAILE_COBRA.llegada) : Math.max(0, this.baile - dt / BAILE_COBRA.llegada);
     this.dibuja(t);
   }
 
@@ -366,18 +390,19 @@ export class AnacondaVista {
     switch (this.modo) {
       case "anillo": {
         const aqui = angulo(this.camino[Math.min(end, Math.ceil(this.h))]!);
-        const meta = tarea === "globo" ? CANAL : tarea === "dormir" ? ISLA : undefined;
+        const meta = tarea === "globo" || tarea === "recibe" ? CANAL : tarea === "dormir" ? ISLA : undefined;
         // At her way's turn (the channel to the globe, or the island at night) she leaves the ring.
         if (meta !== undefined && delante(aqui, meta - ANTES) < (v * dt * PASO * 2) / RING.r + 0.004) {
           this.camino.length = Math.ceil(this.h) + 1;
           this.junta = this.camino.length - 1;
           const a = angulo(this.camino[this.junta]!) + ANTES;
-          const via =
-            tarea === "globo"
-              ? asomarse(a, RING, GLOBE, this.yLomo(), GLOBE.centroY + this.hh / 2, this.hl, PASO, ADENTRO, CURVA, GIRO, EJE, DOBLEZ)
-              : aOrilla(a, RING, enTierraIsla, this.yLomo(), 0, this.hh, this.hl, PASO, GIRO);
+          const sube = tarea !== "dormir" ? asomarse(a, RING, GLOBE, this.yLomo(), GLOBE.centroY + this.hh / 2, this.hl, PASO, ADENTRO, CURVA, GIRO, EJE, DOBLEZ) : [];
+          // K2: to receive the newborn, the same way in by the channel but only to the foot of the nozzle, in the water
+          // (where it starts to rise up it): her head level there, waiting for the piglet that comes down.
+          const via = tarea === "recibe" ? hastaElPie(sube, this.yLomo()) : tarea === "globo" ? sube : aOrilla(a, RING, enTierraIsla, this.yLomo(), 0, this.hh, this.hl, PASO, GIRO);
           this.camino.push(...via.slice(1));
-          this.modo = tarea === "globo" ? "entra" : "orilla";
+          this.modo = tarea === "dormir" ? "orilla" : "entra";
+          this.por = tarea;
           break;
         }
         this.h += v * dt;
@@ -386,7 +411,7 @@ export class AnacondaVista {
       }
       case "entra":
       case "orilla": {
-        const quiere = this.modo === "entra" ? "globo" : "dormir";
+        const quiere = this.modo === "entra" ? this.por : "dormir";
         if (tarea !== quiere) {
           this.modo = this.modo === "entra" ? "sale" : "despierta";
           break;
@@ -397,7 +422,7 @@ export class AnacondaVista {
       }
       case "asomada":
       case "dormida":
-        if (tarea !== (this.modo === "asomada" ? "globo" : "dormir")) this.modo = this.modo === "asomada" ? "sale" : "despierta";
+        if (tarea !== (this.modo === "asomada" ? this.por : "dormir")) this.modo = this.modo === "asomada" ? "sale" : "despierta";
         break;
       case "sale":
       case "despierta":

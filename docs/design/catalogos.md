@@ -204,9 +204,9 @@ que aquí se cruza por sus especies.
 | Compuerta de arriba: el fondo de la fosa | ficción | Codeship, D123 y D138: Al fondo de la fosa de las Sandwich del Sur, a 7434 m | [santuario2.md](../design/santuario2.md) |
 | Compuerta de la planta nuclear | ficción | Codeship, D123 y D138: A la planta nuclear, tras 60 m de roca: la Central y la Planta Atómica | [santuario2.md](../design/santuario2.md) |
 
-## Santuario 2: el fondo de la fosa (`s2-fondo`, 19)
+## Santuario 2: el fondo de la fosa (`s2-fondo`, 17)
 
-### Especies (8)
+### Especies (7)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
@@ -215,7 +215,6 @@ que aquí se cruza por sus especies.
 | Anfípodo gigante Eurythenes (Eurythenes andhakarae) | real | d'Udekem d'Acoz y Havermans 2015 (la especie; GBIF https://gbif.org/species/127691975); el largo, 10 cm, supuesto del género (Eurythenes, de 4 a 15 cm: Wikipedia, https://en.wikipedia.org/wiki/Eurythenes); Jamieson, Ste… | <https://gbif.org/species/127691975> |
 | Pez caracol hadal (Liparidae sp.) | real | Jamieson, Stewart, Weston y Bongiovanni 2021, «Hadal fauna of the South Sandwich Trench, Southern Ocean: baited camera survey from the Five Deeps Expedition», Deep-Sea Research II 194: 104987 (de 6 044 a 8 265 m: tres p… | <https://en.wikipedia.org/wiki/Snailfish> |
 | Xenofióforos (Xenophyophorea) | real | Wikipedia, https://en.wikipedia.org/wiki/Xenophyophorea (hasta 20 cm; los más hondos, a 10 641 m en la fosa de las Marianas: Gooday et al. 2017) | <https://en.wikipedia.org/wiki/Xenophyophorea> |
-| Cangrejo herradura (emblema del santuario 2) (Limulus polyphemus) | real | Wikipedia, https://en.wikipedia.org/wiki/Atlantic_horseshoe_crab: la hembra, hasta 60 cm con el telson | <https://en.wikipedia.org/wiki/Atlantic_horseshoe_crab> |
 | Pez borrón (emblema del fondo de la fosa del santuario 2) (Psychrolutes marcidus) | real | Wikipedia, https://en.wikipedia.org/wiki/Psychrolutes_marcidus: hasta ~30 cm | <https://en.wikipedia.org/wiki/Psychrolutes_marcidus> |
 | Ichthyotitan (guardián del fondo de la fosa del santuario 2) (Ichthyotitan severnensis) | real | Wikipedia, https://en.wikipedia.org/wiki/Ichthyotitan: ~25 m (22–26 m), por sus surangulares comparados con Shonisaurus sikanniensis; Lomax, de la Salle, Perillo, Reynolds, Reynolds y Waldron 2024, «A giant Late Triassi… | <https://en.wikipedia.org/wiki/Ichthyotitan> |
 
@@ -226,13 +225,12 @@ que aquí se cruza por sus especies.
 | El pez borrón (emblema del fondo) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Pez borrón (emblema del fondo de la fosa del santuario 2) (Psychrolutes marcidus): Wikipedia, https://en.wikipedia.org/wiki/Psychrolutes_marcidus: h… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 | El Ichthyotitan (guardián del fondo) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Ichthyotitan (guardián del fondo de la fosa del santuario 2) (Ichthyotitan severnensis): Wikipedia, https://en.wikipedia.org/wiki/Ichthyotitan: ~25 … | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 
-### Sitios (9)
+### Sitios (8)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
 | La compuerta del fondo | ficción | Codeship, D123: la esclusa de la nave abre al fondo de la fosa | [santuario2.md](../design/santuario2.md) |
 | El submarino: el DSV Limiting Factor | real | Wikipedia, DSV Limiting Factor (Triton 36000/2; bajó a la fosa de las Sandwich del Sur en 2019) | <https://en.wikipedia.org/wiki/DSV_Limiting_Factor> |
-| El emblema: el cangrejo herradura adulto | ficción | Codeship, D129–D130 y D9: el emblema del 2, el cangrejo herradura adulto | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 | Las chimeneas hidrotermales | real | White et al. 2002 (el brillo débil de las chimeneas hidrotermales); Wikipedia, Hydrothermal vent | <https://en.wikipedia.org/wiki/Hydrothermal_vent> |
 | El volcán submarino | real | Wikipedia, South Sandwich Islands (un arco volcánico activo sobre la fosa) | <https://en.wikipedia.org/wiki/South_Sandwich_Islands> |
 | La carroña y la fauna hadal | real | Jamieson, Stewart, Weston y Bongiovanni 2021, «Hadal fauna of the South Sandwich Trench, Southern Ocean: baited camera survey from the Five Deeps Expedition», Deep-Sea Research II 194: 104987 (de 6 044 a 8 265 m: tres p… | <https://en.wikipedia.org/wiki/Snailfish> |

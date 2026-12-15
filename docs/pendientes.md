@@ -6,12 +6,21 @@
 
 ## K. Ronda de Berón 2026-12-15 16:55 (tras ver el PR #209)
 
-- [ ] **K1** · El cangrejo herradura adulto se queda **dentro de la nave** (se agrandó para eso): no sale por la compuerta
+- [x] **K1** · El cangrejo herradura adulto se queda **dentro de la nave** (se agrandó para eso): no sale por la compuerta
   al fondo ni vive en el fondo (hoy el adulto esculpido del fondo, J1).
+  Hecho: fuera el adulto del fondo (`EMBLEMA_HADAL`, su sitio, `domain/limulo-fondo.ts`), el criadero y la salida
+  (`data/criadero-limulo.ts`); el pozo de arriba vuelve a su medida (`PASO_ARRIBA.cangrejoSale = false`). El emblema
+  del fondo sigue siendo el pez borrón.
 - [ ] **K2** · Los emblemas siguen a su protector **desde que nacen**: el protector les hace de madre, los recibe al nacer y
   es su primer contacto (cambia J3: hoy solo en su tiempo libre). La anaconda deja de meter la cabeza en el globo de agua:
   sigue su guardia y recibe al emblema. Las guardas (prueba común) deben permitir cambiar protectores y emblemas sin
   dificultad.
+  Hecho: registro `PAREJAS` (emblema → protector, dónde nace, tallas) en `fauna/application/guardias.ts` y prueba común
+  (el protector pasa cerca de donde nace; el emblema en su estela recién nacido, a media talla y adulto). En la nave del 2
+  el kraken va a recibir al cangrejo (`recepcionKraken`), la eclosión lo espera y crece en su estela. En el 1 la anaconda
+  ya no va al globo: a 7 min del parto entra por el canal hasta el pie de la boquilla (`RECIBE_LECHON`) y los cerdos
+  gigantes van en fila en su estela. La forma humana (la primera de la camada) sigue su jornada y descansa a la vista en
+  su aposento (decisión nuestra, a confirmar). [Captura](screenshots/k2-cangrejo-con-kraken.jpg).
 - [ ] **K3** · Los troncos de los edificios-árbol, lo bastante grandes para que pase **toda la fauna marina** con margen
   (sin bloqueos ni atascos), no solo el submarino mayor (reglas.md §2.12). Para la ballena (30 m desde J4), quizá un
   edificio-árbol especial con el tronco más grande: el de la residencia (su cima es el piso más grande).
@@ -36,6 +45,7 @@
   humana se queda en su aposento (y el adulto del fondo no está allí mientras).
 - [ ] **J3b** · T133 · Dibujar en escena a los aprendices del 1 (cerdo y anaconda), del fondo (pez borrón e Ichthyotitan),
   del reino (abeja y dragón) y de la isla (paloma y Quetzalcoatlus): hoy solo los exige la prueba común.
+  (K2: hecho en el 1 y en la nave del 2; quedan el fondo, el reino y la isla.)
 - [x] **J4** · T134 · La fauna de base al doble de su tamaño real en todas las áreas, con prueba común; la fauna de la isla
   visible. Hecho: sin tope de 20 m (el 1, el 2 abisal, el fondo de la fosa, la isla del 3) y la prueba común
   `fauna/application/tallas-base.test.ts` (registro por `LevelId`); la ballena del 1 (30 m) ya no cabe por el tronco: espera

@@ -13,8 +13,6 @@ import { RETOS_S2 } from "../data/fondo-marino";
 import { RETOS_RECEPCION } from "../data/recepcion-s6";
 import { RETOS_FABRICA } from "../data/fabrica-reino";
 import { initiationTasks } from "./initiation";
-import { CRIANZA_LIMULO } from "../domain/limulo";
-import { CRIADERO_LIMULO_AREA } from "../data/emblema-s2";
 
 /**
  * EL MAPA Y LAS TAREAS DEL 2 Y DEL 3, LIGADOS A LO QUE SE CONSTRUYE (T113, D141). Una sola fuente para la escena
@@ -56,16 +54,13 @@ export const SITIO_COMPUERTA: Readonly<Record<DestinoCompuerta, string>> = {
 
 /**
  * Las criaturas protagonistas y su ficha en el Mapa (nuestro: no salen del plano, cada una la dibuja su módulo): en el 2,
- * el kraken de la leyenda (T103), el emblema que nace en el agujero negro (D126), su criadero (T111, T120) y el cangrejo herradura adulto en el
- * fondo (T105); en el 3, el dragón que rodea el reino (T104) y la abeja en su esfera (D120). Una criatura nueva, aquí.
+ * el kraken de la leyenda (T103), el emblema que nace en el agujero negro (D126) y que luego va con él (K1, K2); en el 3, el dragón que rodea el reino (T104) y la abeja en su esfera (D120). Una criatura nueva, aquí.
  */
 export const PROTAGONISTAS: Readonly<Record<2 | 3, readonly { readonly que: string; readonly area: string }[]>> = {
   2: [
     { que: "el kraken", area: "entrenamiento:kraken" },
     { que: "el emblema del 2 en el agujero negro", area: "entrenamiento:emblema-s2" },
-    // T120 (D158): each place where a protagonist lives has its entry: the crab grows in its nursery (CRIANZA_LIMULO «nave»).
-    ...(CRIANZA_LIMULO.donde === "nave" ? [{ que: "el cangrejo herradura en su criadero", area: CRIADERO_LIMULO_AREA }] : []),
-    { que: "el cangrejo herradura adulto (fondo)", area: "fondo-hadal:emblema" },
+    // K1, K2: the crab grows and lives with the kraken, in the ship (its entry is the kraken's; no nursery, not on the floor).
     // B4 (D163): the floor's guardian.
     { que: "el Ichthyotitan (fondo)", area: "fondo-hadal:guardian" },
     // B3 (D163): the floor's emblem.

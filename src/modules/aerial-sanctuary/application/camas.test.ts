@@ -157,16 +157,13 @@ describe("T101 (D130): el emblema del 2, el cangrejo herradura, vive en su forma
     return m;
   };
   const suyo = (hora: number, dia = 0) => M().paso(0.1, hora, dia).find((h) => h.id === "limulus")!;
-  it("duerme en su cama y come en el comedor en su forma humana; D172: en su tiempo libre deja su forma humana en su aposento y su forma de cangrejo adulto ronda con el kraken", () => {
+  it("duerme en su cama y come en el comedor en su forma humana; K2: en su tiempo libre descansa en su aposento, a la vista (su cuerpo de cangrejo, el que nace, va con el kraken desde que nace)", () => {
     expect(suyo(3).tarea).toBe("dormir");
     expect(suyo(11.5).label).toMatch(/comedor/);
     const libre = suyo(20.5);
-    expect(libre.label).toMatch(/aposento/);
-    expect(libre.label).toMatch(/aprendiz.*kraken/);
-    // Its human form is not seen meanwhile (its crab's body is, with the kraken: s2-emblema.ts).
-    expect(libre.oculto).toBe(true);
-    expect(suyo(19.5).oculto).toBe(false);
-    expect(suyo(21.7).oculto).toBe(false);
+    expect(libre.label).toMatch(/aposento|cama|descansa/);
+    expect(libre.label).not.toMatch(/aprendiz/);
+    for (const h of [19.5, 20.5, 21.7]) expect(suyo(h).oculto, String(h)).toBe(false);
     for (let h = 0; h < 24; h += 0.5) expect(suyo(h).label, String(h)).toMatch(/emblema del santuario/);
   });
   it("en el aula aprende (no enseña) y nunca guía el yoga", () => {

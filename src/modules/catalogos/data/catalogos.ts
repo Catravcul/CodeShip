@@ -76,7 +76,6 @@ const FONDO_DOC = "docs/design/santuario2.md";
 const FONDO_FUENTE: Readonly<Record<string, [string, string]>> = {
   compuerta: ["Codeship, D123: la esclusa de la nave abre al fondo de la fosa", FONDO_DOC],
   "limiting-factor": ["Wikipedia, DSV Limiting Factor (Triton 36000/2; bajó a la fosa de las Sandwich del Sur en 2019)", "https://en.wikipedia.org/wiki/DSV_Limiting_Factor"],
-  emblema: ["Codeship, D129–D130 y D9: el emblema del 2, el cangrejo herradura adulto", EMBLEMAS_DOC],
   chimeneas: ["White et al. 2002 (el brillo débil de las chimeneas hidrotermales); Wikipedia, Hydrothermal vent", "https://en.wikipedia.org/wiki/Hydrothermal_vent"],
   volcan: ["Wikipedia, South Sandwich Islands (un arco volcánico activo sobre la fosa)", "https://en.wikipedia.org/wiki/South_Sandwich_Islands"],
   carrona: [`${JAMIESON_2021}; ${RECORD_PEZ.source}`, "https://en.wikipedia.org/wiki/Snailfish"],
@@ -131,7 +130,6 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
   "s2-fondo": [
     ...especies(FONDO_ESPECIES),
     esp("xenofioforos", "real", { nombre: "Xenofióforos (Xenophyophorea)", fuente: XENOFIOFOROS.tamM.source, enlace: "https://en.wikipedia.org/wiki/Xenophyophorea" }),
-    esp("limulus"),
     esp("pez-borron"),
     esp("ichthyotitan"),
     criatura("emblema:borron", EMBLEMAS_DOC),

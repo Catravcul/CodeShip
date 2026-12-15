@@ -23,8 +23,6 @@ import { arbolesCasquetes, columnasCasquetes } from "./columnas-reino";
 import { HIDRAULICA, PELTON } from "./hidraulica-s3";
 import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { esquinaMasLejos } from "./pisos-esfera";
-import { criaderoLimulo } from "./criadero-limulo";
-import { EMBLEMA_S2_POINT, buildCriaderoLimulo } from "./emblema-s2";
 import { BIOME_ISLAND, buildBiomeIsland, CORE_DEF, INNER_HALF } from "./bioma-island";
 import { DISTANCIA_MINIMA_M, LC39A, planLanzacohetes, solidosLanzacohetes, type LanzacohetesPlan } from "./lanzacohetes";
 import { MAQUINAS_FABRICA, PISOS_FABRICA } from "./fabrica-reino";
@@ -1097,12 +1095,6 @@ export function buildLayout(k = 1, escena: EscenaPisos = "nave"): S3Layout {
     buildRoom(b, r, k);
     b.move(m, at.x - r.centre.x, at.y, at.z - r.centre.z);
   }, hd, escena);
-  // T120 (D158): in the ship (the 2), the horseshoe crab's nursery in the Mapa (it hangs from the hollow's bubbles and trunks).
-  if (escena === "nave")
-    buildCriaderoLimulo(b, criaderoLimulo({ hollow }), EMBLEMA_S2_POINT, (id, area) => {
-      const i = b.points.findIndex((p) => p.id === id);
-      b.points[i] = { ...b.points[i]!, fly: area };
-    });
   // The helipad: outside, on the apron at the south gate (the way in is the gate: another scene).
   const heliC = { x: hollow.heli.x, z: hollow.heli.z };
   const hy = hollow.heli.y;

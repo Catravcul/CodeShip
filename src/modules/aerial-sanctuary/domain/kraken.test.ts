@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MARGEN_KRAKEN, ESTELA_KRAKEN, aprendizDelKraken, largoEnRonda, bolasKraken, cruzaKraken, esquivaKraken, ANACONDA_JUEGO, ARMADURA_KRAKEN, BRAZOS_KRAKEN, BRAZO_PULPO_REAL, CABEZA_KRAKEN, CORAZONES_KRAKEN, CORONA, D164, FORMA_KRAKEN, KRAKEN_T115, LEYENDA_KRAKEN, MENTE_PULPO, MUSCULO_KRAKEN, NERVIOS_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, VEL_KRAKEN, anguloBrazo, avanceKraken, caminar, chorroKraken, distanciaAlKraken, distanciaElipsoide, enRonda, escalaKraken, krakenEnRonda, miradaKraken, placasArmadura, radioKraken, rondaCerrada, salidaCangrejo, tallaKraken, tramoKraken, velKraken, type Elipsoide, type KrakenEnNave } from "./kraken";
+import { MARGEN_KRAKEN, ESTELA_KRAKEN, aprendizDelKraken, largoEnRonda, bolasKraken, cruzaKraken, esquivaKraken, ANACONDA_JUEGO, ARMADURA_KRAKEN, BRAZOS_KRAKEN, BRAZO_PULPO_REAL, CABEZA_KRAKEN, CORAZONES_KRAKEN, CORONA, D164, FORMA_KRAKEN, KRAKEN_T115, LEYENDA_KRAKEN, MENTE_PULPO, MUSCULO_KRAKEN, NERVIOS_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, VEL_KRAKEN, anguloBrazo, avanceKraken, caminar, chorroKraken, distanciaAlKraken, distanciaElipsoide, enRonda, escalaKraken, krakenEnRonda, miradaKraken, placasArmadura, radioKraken, rondaCerrada, recibeEnRonda, tallaKraken, tramoKraken, velKraken, type Elipsoide, type KrakenEnNave } from "./kraken";
 
 // D146 (T110): the ship of the 2 is a sphere of 3 075 m. A round for the tests: a wavy loop round the axis, off it.
 const E = { x: 0, y: 0, z: 0, r: 3075 };
@@ -185,22 +185,16 @@ describe("D166: nada su ronda con el manto por delante y los brazos detrás", ()
     const j = caminar([{ x: 0, y: 0, z: 0 }, { x: 10, y: 0, z: 0 }, { x: 10, y: 10, z: 0 }], 4, 4);
     expect(j.map((p) => [Math.round(p.x * 100) / 100, Math.round(p.y * 100) / 100])).toEqual([[0, 0], [4, 0], [8, 0], [10, 3.46], [10, 7.46]]);
   });
-  it("la salida del cangrejo sube por el eje (lejos de una ronda que no lo cruza)", () => {
-    const K = krakenEnRonda(R, 0);
-    const camino = salidaCangrejo(E, 0, { x: 0, y: -2900, z: 0 }, { x: 0, y: E.r - 40, z: 0 });
-    for (let j = 1; j < camino.length; j++)
-      for (let f = 0; f <= 1; f += 0.02) {
-        const a = camino[j - 1]!;
-        const b = camino[j]!;
-        expect(distanciaAlKraken({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + (b.z - a.z) * f }, K)).toBeGreaterThan(143 / 2 + 5);
-      }
-  });
 });
 
 describe("T115, D166: su guardia, de pulpo", () => {
-  it("guarda la cuna nadando su ronda mientras crece un cangrejo; se para y le deja pasar al salir; si no, ronda de día y acecha quieto de noche", () => {
+  it("guarda la cuna nadando su ronda mientras crece un cangrejo; lo recibe al nacer, quieto junto a él; si no, ronda de día y acecha quieto de noche", () => {
     expect(tramoKraken(3, true)).toMatchObject({ que: "guarda", nada: true });
-    expect(tramoKraken(12, false, true)).toMatchObject({ que: "deja-pasar", nada: false });
+    // K2: it goes on to the black hole and waits there, day or night, until the newborn is with it.
+    expect(tramoKraken(12, false, "va")).toMatchObject({ que: "recibe", nada: true });
+    expect(tramoKraken(3, true, "va")).toMatchObject({ que: "recibe", nada: true });
+    expect(tramoKraken(12, false, "espera")).toMatchObject({ que: "recibe", nada: false });
+    expect(tramoKraken(23, false, "espera").label).toMatch(/[Rr]ecib/);
     expect(tramoKraken(12, false)).toMatchObject({ que: "ronda", nada: true });
     expect(tramoKraken(23, false)).toMatchObject({ que: "acecha", nada: false });
     expect(tramoKraken(2, false).que).toBe("acecha");
@@ -318,7 +312,7 @@ describe("D171 (T133): nada de cara, mirando hacia donde va, y deprisa", () => {
   });
 });
 
-describe("D172 (T133): su aprendiz, el cangrejo herradura adulto, ronda en su estela", () => {
+describe("D172 (T133), K2: el cangrejo herradura, desde que nace, ronda en su estela", () => {
   const largo = 466;
   const ancho = 0.45 * largo;
   it("detrás de él por su ronda: cerca, sin tocarlo nunca (ni con sus ondas), y avanza con él", () => {
@@ -347,10 +341,22 @@ describe("D172 (T133): su aprendiz, el cangrejo herradura adulto, ronda en su es
       antes = c;
     }
   });
-  it("mientras está con él, el kraken hace su ronda (aunque sea de noche); al dejar pasar al que sale, se paran los dos", () => {
-    expect(tramoKraken(20.5, false, false, true).nada).toBe(true);
-    expect(tramoKraken(20.5, false, false, true).label).toMatch(/aprendiz/);
-    expect(tramoKraken(20.5, false, false, false).nada).toBe(false);
-    expect(tramoKraken(20.5, false, true, true).nada).toBe(false);
+  it("K2: el recién nacido (2,7 m) va donde iría la cabeza del adulto: cerca, sin tocarlo, dentro del sitio del adulto", () => {
+    for (let s = 0; s < R.largo; s += R.largo / 17) {
+      const K = krakenEnRonda(R, s, s / VEL_KRAKEN, 1);
+      const A = aprendizDelKraken(R, s, largo, ancho);
+      const c = aprendizDelKraken(R, s, 2.7, 0.45 * 2.7, TALLA_KRAKEN, { largo, ancho });
+      const d = Math.min(...c.bolas.map((b) => distanciaAlKraken(b, K) - b.r));
+      expect(d, `a ${Math.round(s)} m`).toBeGreaterThan(30);
+      expect(d, `a ${Math.round(s)} m`).toBeLessThan(1000);
+      for (const b of c.bolas) expect(d3(b, A.bolas[0]!) + b.r).toBeLessThanOrEqual(A.bolas[0]!.r + 1e-6);
+    }
+  });
+  it("K2: dónde de su ronda recibe al que nace: donde su cuerpo pasa más cerca de la cuna", () => {
+    const cuna = { x: 2000, y: 0, z: 0 };
+    const r = recibeEnRonda(R, cuna, 50);
+    expect(r.s).toBeGreaterThanOrEqual(0);
+    expect(r.s).toBeLessThan(R.largo);
+    for (let s = 0; s < R.largo; s += 200) expect(distanciaAlKraken(cuna, krakenEnRonda(R, s, 0, 1))).toBeGreaterThanOrEqual(r.d - 1e-6);
   });
 });

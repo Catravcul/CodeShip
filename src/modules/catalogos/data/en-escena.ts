@@ -83,7 +83,7 @@ function s1(): EnEscena[] {
 function s2Nave(): EnEscena[] {
   const l = lista();
   for (const m of MAESTROS_S2) l.add("especie", m.id, "maestro");
-  l.add("especie", EMBLEMA_S2.id, "emblema (nace en el agujero negro y crece en su criadero)");
+  l.add("especie", EMBLEMA_S2.id, "emblema (nace en el agujero negro y crece con el kraken)");
   l.add("especie", "kraken", "protector");
   for (const e of ESPECIES_S2) l.add("especie", e.id, "fauna abisal de la nave");
   for (const p of censoS2().filter((x) => !DE_FONDO.has(x.id))) l.add("personaje", p.id, `Personajes (${p.clase})`);
@@ -97,7 +97,6 @@ function s2Fondo(): EnEscena[] {
   const l = lista();
   for (const e of ESPECIES_HADAL) l.add("especie", e.id, "fauna hadal");
   l.add("especie", "xenofioforos", "el campo de xenofióforos");
-  l.add("especie", EMBLEMA_S2.id, "el emblema adulto");
   for (const p of censoS2().filter((x) => DE_FONDO.has(x.id))) {
     l.add("especie", p.registro, p.clase);
     l.add("personaje", p.id, `Personajes (${p.clase})`);

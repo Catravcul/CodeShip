@@ -103,9 +103,14 @@ export const REPOSO = {
 
 /**
  * Her day (supuesto on what anacondas do, `REPOSO`): asleep at night with her head on the island's shore and her body in
- * the water; by day her head in the globe, level, while it is free; at dusk she swims round the island and the caps.
+ * the water; by day her guard round the caps and the tree-buildings (D166), most active at dusk. K2 (Berón 2026-12-15
+ * 16:55: «esto cambia el comportamiento de la anaconda que ya no metería la cabeza en el globo de agua, si no que
+ * seguiría con sus guardas y recibimiento del emblema»): no more her head in the globe by day (D28, T40: «globo», kept
+ * for her way but out of her day); when the pig is about to be born she goes to receive it (`recibe`): in by the channel
+ * to the foot of the globe's nozzle, in the water, and waits there for the piglet that comes down it, its first contact;
+ * then it goes in her wake on her guard (fauna/application/guardias.ts PAREJAS).
  */
-export type TareaAnaconda = "nadar" | "globo" | "dormir";
+export type TareaAnaconda = "nadar" | "globo" | "dormir" | "recibe";
 export interface TramoAnaconda {
   readonly desde: number;
   readonly que: TareaAnaconda;
@@ -113,14 +118,24 @@ export interface TramoAnaconda {
 }
 export const JORNADA_ANACONDA: readonly TramoAnaconda[] = [
   { desde: 0, que: "dormir", label: "Duerme con la cabeza apoyada en la orilla de la isla y el cuerpo en el agua" },
-  { desde: 6, que: "globo", label: "Con la cabeza en el globo, al frente, meciéndose; el cuerpo quieto bajo el agua, un puente entre casquetes" },
-  { desde: 18, que: "nadar", label: "Nada alrededor de la isla y los casquetes al atardecer, cuando más activa está" },
+  { desde: 6, que: "nadar", label: "Hace su guardia: nada alrededor de los casquetes y los edificios-árbol, con los cerdos que van con ella en su estela" },
+  { desde: 18, que: "nadar", label: "Hace su guardia alrededor de la isla y los casquetes al atardecer, cuando más activa está" },
   { desde: 21, que: "dormir", label: "Duerme con la cabeza apoyada en la orilla de la isla y el cuerpo en el agua" },
 ];
 /** When the octopus takes the globe she swims round instead. */
 export const NADA_POR_EL_PULPO: TramoAnaconda = { desde: 0, que: "nadar", label: "Ha dejado el globo al pulpo, que duerme en él: nada alrededor de los casquetes" };
 /** When a young one grows in the globe (since D80 the pig's sac; before, the octopus egg) or its newborn leaves it, she waits outside. */
 export const NADA_POR_EL_HUEVO: TramoAnaconda = { desde: 0, que: "nadar", label: "Hay una bolsa con un embrión de cerdo en el globo: espera fuera, nadando, a que nazca y salga el lechón" };
+
+/** K2: going to receive the newborn pig at the foot of the globe's nozzle (day or night). */
+export const RECIBE_LECHON: TramoAnaconda = { desde: 0, que: "recibe", label: "Va a recibir al cerdo que está a punto de nacer: entra por el canal hasta el pie de la boquilla del globo y lo espera allí, en el agua; será lo primero que vea, y luego irá con ella en su guardia" };
+/**
+ * How long before the birth she sets off to receive it (s; nuestro): a lap of her ring at `NADA_ANACONDA` (~5 min) and
+ * her way in by the channel (~1,5 min), so she is there wherever she was.
+ */
+export const RECIBE_ANTES_S = 420;
+/** Whether she goes to receive it: `quedaS` s before its birth (undefined: no sac), or while the piglet comes out (`saliendo`). */
+export const vaARecibir = (quedaS: number | undefined, saliendo: boolean): boolean => saliendo || (quedaS !== undefined && quedaS <= RECIBE_ANTES_S);
 
 /** Who is in the globe (or on their way in or out): her head, a sleeping octopus (or one coming to sleep), the egg. */
 export interface EnGlobo {
@@ -161,14 +176,15 @@ const enJornada = (hour: number): TramoAnaconda => {
  * Her task now: her day's, unless an octopus is in the globe, or going to sleep and near it (then she leaves the globe to
  * him, D27), or an octopus egg is in it (`huevo`, D28): then she swims round and puts her head back once it is free.
  */
-export function tramoAnaconda(hour: number, pulpos: readonly PulpoCerca[] = [], huevo = false): TramoAnaconda {
+export function tramoAnaconda(hour: number, pulpos: readonly PulpoCerca[] = [], huevo = false, parto = false): TramoAnaconda {
+  if (parto) return RECIBE_LECHON;
   const t = enJornada(hour);
   if (t.que !== "globo") return t;
   if (pulpos.some((p) => p.dentro || (p.aDormir && p.distancia < CERCA_GLOBO))) return NADA_POR_EL_PULPO;
   if (huevo) return NADA_POR_EL_HUEVO;
   return t;
 }
-export const usoGlobo = (hour: number, pulpos: readonly PulpoCerca[] = [], huevo = false): TareaAnaconda => tramoAnaconda(hour, pulpos, huevo).que;
+export const usoGlobo = (hour: number, pulpos: readonly PulpoCerca[] = [], huevo = false, parto = false): TareaAnaconda => tramoAnaconda(hour, pulpos, huevo, parto).que;
 
 // ——— Her way ———
 

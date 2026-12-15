@@ -19,7 +19,7 @@ const ANILLOS = 2 * PIEZAS_BRAZO + 1;
 /** Its skin's colour by task (ours, from the octopus' displays: Hanlon 2007). */
 const PIEL: Record<TareaKraken, { color: number; bump: number }> = {
   guarda: { color: 0x8c9399, bump: 2.2 },
-  "deja-pasar": { color: 0xc2c8cc, bump: 1.4 },
+  recibe: { color: 0xc2c8cc, bump: 1.1 },
   ronda: { color: 0x959ca2, bump: 2 },
   acecha: { color: 0x50565c, bump: 3.6 },
 };

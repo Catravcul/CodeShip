@@ -72,3 +72,66 @@ export function faltasVientre(v: VientreEmblema, pasos = 4000): string[] {
   if (!nacidos) faltas.push(`${v.emblema}: no llega a nacer`);
   return [...new Set(faltas)].slice(0, 12);
 }
+
+/**
+ * T128: A WOMB'S CLOCK IN ITS SCENE. The womb's clock `k` (days) runs in stretches at their own pace (`diasPorS`: days per
+ * real second) — the long egg briskly, the hatching slowly so it is seen, the growth outside briskly — and loops when
+ * the last stretch ends. Pure.
+ */
+export interface TramoReloj {
+  /** Up to which `k` (days) this pace holds. */
+  readonly hasta: number;
+  readonly diasPorS: number;
+}
+
+/** The seconds a whole cycle takes. */
+export function duracionCiclo(tramos: readonly TramoReloj[]): number {
+  let k0 = 0;
+  let s = 0;
+  for (const t of tramos) {
+    s += (t.hasta - k0) / t.diasPorS;
+    k0 = t.hasta;
+  }
+  return s;
+}
+
+/** The womb's clock `k` at second `t` of its scene (looping; 0 before the start). */
+export function kDeReloj(tramos: readonly TramoReloj[], t: number): number {
+  const ciclo = duracionCiclo(tramos);
+  if (!(t > 0) || !(ciclo > 0)) return 0;
+  let r = t % ciclo;
+  let k0 = 0;
+  for (const tr of tramos) {
+    const dur = (tr.hasta - k0) / tr.diasPorS;
+    if (r < dur) return k0 + r * tr.diasPorS;
+    r -= dur;
+    k0 = tr.hasta;
+  }
+  return k0;
+}
+
+/** A phase the scene shows, from `desde` to `hasta` (days of its womb's clock). */
+export interface FaseRango {
+  readonly id: string;
+  readonly desde: number;
+  readonly hasta: number;
+}
+
+/** The phase at `k` and how far into it (0–1); past the last, the last. */
+export function faseEn<F extends FaseRango>(fases: readonly F[], k: number): { readonly fase: F; readonly u: number } {
+  const fase = fases.find((f) => k < f.hasta) ?? fases[fases.length - 1]!;
+  return { fase, u: Math.max(0, Math.min(1, (k - fase.desde) / (fase.hasta - fase.desde))) };
+}
+
+/** What is wrong with a list of phases over a cycle of `fin` days: gaps, overlaps, not from 0 to `fin` (empty: fine). */
+export function faltasFases(fases: readonly FaseRango[], fin: number): string[] {
+  const faltas: string[] = [];
+  let k = 0;
+  for (const f of fases) {
+    if (Math.abs(f.desde - k) > 1e-9) faltas.push(`${f.id}: empieza en ${f.desde}, no en ${k}`);
+    if (!(f.hasta > f.desde)) faltas.push(`${f.id}: vacía`);
+    k = f.hasta;
+  }
+  if (Math.abs(k - fin) > 1e-9) faltas.push(`acaban en ${k}, no en ${fin}`);
+  return faltas;
+}

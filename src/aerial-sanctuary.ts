@@ -151,10 +151,11 @@ import { DragonVista } from "./adapters/three/s3-dragon";
 import { DRAGON_AREA, rondaDragon } from "@modules/aerial-sanctuary/data/dragon";
 import { ESCALA_QUETZAL, rondaQuetzal } from "@modules/aerial-sanctuary/data/quetzalcoatlus";
 import { PALOMA_BRAVIA, QUETZALCOATLUS } from "@modules/fauna/data/morfologia/guardianes";
+import { NidoPaloma } from "./s3-nido-paloma";
 import { ESCULTURA_PALOMA, ESCULTURA_QUETZAL, GIROS_PALOMA_POSADA, GIROS_VUELO_QUETZAL, conGiros } from "@modules/fauna/data/morfologia/esculturas";
 import { CuerpoEsculpido } from "./adapters/three/esculpido";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
-import { PALOMA_ISLA } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { NIDO_PALOMA, PALOMA_ISLA } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { EMBLEMA_ANIMAL_S2, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3, censoS2, censoS3, type PersonajeS23 } from "@modules/aerial-sanctuary/application/personajes";
@@ -1114,7 +1115,7 @@ if (quetzal) {
   camera.updateProjectionMatrix();
 }
 // B1 (D163): the island's emblem, the rock dove, grown up at the emblems' scale (×776: 256 m), standing by the island's
-// start (data/emblemas-segunda-parte.ts PALOMA_ISLA); its womb and phases are still to draw.
+// start (data/emblemas-segunda-parte.ts PALOMA_ISLA); its womb, the nest on the cornice beside it (T128, below).
 const paloma = (() => {
   const p = ISLA_Z ? byPoint.get(PALOMA_ISLA.punto) : undefined;
   if (!p) return undefined;
@@ -1136,6 +1137,20 @@ const paloma = (() => {
   animar(0);
   outside.add(f.root);
   return { f, cuerpo, animar };
+})();
+// T128 (B1): the dove's womb, the nest on a cornice of a basalt crag on the shore beside it, with its phases at ×776
+// (s3-nido-paloma.ts; data/emblemas-segunda-parte.ts NIDO_PALOMA).
+const nidoPaloma = (() => {
+  const p = ISLA_Z ? byPoint.get(NIDO_PALOMA.punto) : undefined;
+  if (!p) return undefined;
+  const x = p.x + NIDO_PALOMA.dx;
+  const z = p.z + NIDO_PALOMA.dz;
+  // Its foot on the lowest ground under it (it is sunk, not floating).
+  const h = NIDO_PALOMA.roca.ancho / 2;
+  const ys = [[0, 0], [h, h], [-h, h], [h, -h], [-h, -h]].map(([a, b]) => SUELO_ISLA(x + a!, z + b!) ?? p.y);
+  const n = new NidoPaloma(new THREE.Vector3(x, Math.max(0, Math.min(...ys)), z), Math.atan2(-NIDO_PALOMA.dx, -NIDO_PALOMA.dz));
+  outside.add(n.root);
+  return n;
 })();
 // D121 (T94): the dragon of drones and its hangar are phase 2 (D135): kept, not flown (DRONES_EN_ESCENA).
 const dragonDrones = REINO_Z && DRONES_EN_ESCENA ? new DragonDronesVista() : undefined;
@@ -3238,6 +3253,7 @@ function frame(now: number): void {
   dragon?.update(clock);
   quetzal?.update(clock);
   paloma?.animar(clock);
+  nidoPaloma?.update(clock);
   dragonDrones?.update(clock, dt);
   retoLens();
   // Going into the tank: her way in and the camera round it, nothing else moves her.
@@ -3330,6 +3346,7 @@ if (frameStats) (window as unknown as { codeshipS3: unknown }).codeshipS3 = {
   // B2 (D163): the island's guardian, the Quetzalcoatlus (only on the island).
   quetzal,
   paloma,
+  nidoPaloma,
   dragonDrones,
   // D110, D112 (T88), D156 (T118): the zone, its door's threshold and the door.
   zona: ZONA,

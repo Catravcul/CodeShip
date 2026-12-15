@@ -57,6 +57,24 @@ describe("H9: el plan de forma humana de cada maestro", () => {
     expect(m.esqueleto.filter((h) => h.id.startsWith("diente-")).length).toBeGreaterThanOrEqual(16);
   });
 
+  it("T128: los emblemas de la segunda parte, la paloma bravía y el pez borrón, con su forma humana y sus rasgos", () => {
+    expect(planS2("paloma-bravia")!.santuario).toBe(3);
+    expect(planS2("pez-borron")!.santuario).toBe(2);
+    const pa = FORMA_HUMANA_S2["paloma-bravia"]!;
+    // La paloma: los brazos de sus alas (grises, no rojos), con las remeras; las piernas rojas con cuatro dedos cada una.
+    expect(pa.esqueleto.filter((h) => h.id.startsWith("remera-")).length).toBeGreaterThanOrEqual(8);
+    expect(pa.esqueleto.filter((h) => h.id.startsWith("dedo-pata-")).length).toBe(8);
+    expect(H(pa, "pata-0-der-femur").color).not.toBe(H(pa, "pata-2-der-femur").color);
+    expect(pa.paleta[H(pa, "pata-2-der-femur").color]).toBe(0xc83c3c);
+    // La cabeza pequeña sobre su cuello.
+    expect(H(pa, "cabeza").tam[0]).toBeLessThan(0.6 * H(pa, "mesotorax").tam[0]);
+    const pb = FORMA_HUMANA_S2["pez-borron"]!;
+    // El borrón: la cabeza tan ancha como el tronco, sin cuello, y las pectorales anchas por debajo de los brazos.
+    expect(H(pb, "cabeza").tam[0]).toBeGreaterThanOrEqual(H(pb, "mesotorax").tam[0]);
+    const y = (id: string): number => marcos(pb.esqueleto).get(id)!.p[1];
+    expect(y("pata-0-der-coxa")).toBeGreaterThan(y("pectoral-ancha-der"));
+  });
+
   it("con un solo par de brazos hacen igual las tareas (comer y coger con ese par)", () => {
     const m = FORMA_HUMANA_S2["somniosus"]!;
     const p = poseTarea(m, "sentado-comer", 2);

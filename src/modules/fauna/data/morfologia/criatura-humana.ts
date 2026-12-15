@@ -2,6 +2,7 @@ import { estatura, insectoHumano } from "./insecto-humano";
 import { HALLUCIGENIA, HYDRA, TARDIGRADO } from "./santuario2";
 import { ALVINELLA, ARCTICA, CELACANTO, COSCINASTERIAS, LAMELLIBRACHIA, LIMULUS, MONORHAPHIS, NAUTILO, ROTIFERO, SOMNIOSUS, TURRITOPSIS } from "./santuario2-mas";
 import { PULPO } from "./pulpo";
+import { PALOMA_BRAVIA, PEZ_BORRON } from "./guardianes";
 import { planS2 } from "./plan-humano";
 import { LADO, supuesto, type Hueso, type Morfologia, type V3 } from "./tipos";
 
@@ -537,7 +538,84 @@ export const CELACANTO_HUMANO: Morfologia = aAltura(humana(
   "azul con manchas blancas, la cabeza de pez con su boca sobre un cuello nuevo, las dos dorsales, la cola de tres lóbulos, y los brazos y las piernas de sus aletas lobuladas, con sus flecos",
 ), 0.95);
 
-/** La forma humana de cada maestro del santuario 2, por su especie. */
+/**
+ * T128 (B1): LA PALOMA BRAVÍA, emblema de la isla del 3 (H9): el pecho gris abombado, erguido; la cabeza pequeña y
+ * redonda con el pico corto, la cera blanca y el iris naranja sobre su cuello verde y morado iridiscente; los brazos de
+ * sus alas, grises, con las remeras colgando del antebrazo y las dos barras negras; el obispillo blanco y la cola con
+ * su banda negra detrás; las piernas rojas de sus patas, con tres dedos delante y uno detrás.
+ */
+export const PALOMA_HUMANA: Morfologia = aAltura(humana(
+  PALOMA_BRAVIA,
+  { torso: { w: 0.4, h: 0.32, l: 0.5 }, cabeza: { w: 0.2, h: 0.2, l: 0.22 }, abdomen: [{ w: 0.3, h: 0.24, l: 0.12 }, { w: 0.22, h: 0.18, l: 0.1 }], pata: [0.04, 0.04, 0.3, 0.3, 0.12], grosor: 0.05, color: { torso: "plumas", cabeza: "cabeza", abdomen: "plumas", patas: "patas" } },
+  {
+    antes: (hs) => {
+      // La cabeza (y arriba, z al frente): el pico corto y oscuro, la cera blanca en su base, el iris naranja.
+      // (Its joint is at the back of the head: the face is at z = 0.22.)
+      hs.push(adorno("pico", "cabeza", [0, -0.03, 0.27], [0.04, 0.035, 0.1], "pico", [0.15, 0, 0]), adorno("cera", "cabeza", [0, -0.005, 0.228], [0.05, 0.03, 0.035], "cera"));
+      ojos(hs, 0.1, 0.03, 0.14, 0.04);
+      for (const s of LADOS) hs.push(adorno(`pupila-${LADO(s)}`, "cabeza", [s * 0.112, 0.03, 0.145], [0.012, 0.018, 0.018], "pupila", [0, 0, 0], s));
+      // El pecho abombado, lila, al frente (−y); el obispillo blanco en la espalda baja (+y).
+      hs.push(adorno("pecho", "mesotorax", [0, -0.12, 0.04], [0.36, 0.12, 0.2], "pecho"), adorno("pecho-alto", "protorax", [0, -0.1, 0.02], [0.32, 0.1, 0.12], "iris-morado"));
+      hs.push(adorno("obispillo", "abdomen-0", [0, 0.1, -0.02], [0.24, 0.05, 0.1], "blanco"));
+      // La cola: cinco rectrices grises en abanico, cayendo por detrás de las piernas, con la banda negra al final.
+      for (let k = 0; k < 5; k++) hs.push(adorno(`rectriz-${k}`, "abdomen-1", [(k - 2) * 0.045, 0.1, -0.14], [0.05, 0.012, 0.24], "rectrices", [-0.35, 0, (k - 2) * 0.06]));
+      hs.push(adorno("banda-cola", "abdomen-1", [0, 0.17, -0.27], [0.26, 0.014, 0.05], "banda", [-0.35, 0, 0]));
+    },
+    despues: (hs) => {
+      // Los brazos son las alas: grises (no rojos como las patas), con sus dos barras negras en el brazo y las remeras
+      // colgando por detrás del antebrazo como un manto de plumas.
+      for (let i = 0; i < hs.length; i++) if (/^pata-0-/.test(hs[i]!.id) && /^(patas|tarsos)$/.test(hs[i]!.color)) hs[i] = { ...hs[i]!, color: "plumas" };
+      for (const s of LADOS) {
+        const l = LADO(s);
+        for (const [k, y] of [[0, -0.12], [1, -0.2]] as const) hs.push(adorno(`barra-${l}-${k}`, `pata-0-${l}-femur`, [0, y, -0.01], [0.07, 0.022, 0.07], "banda", [0, 0, 0], s));
+        for (let k = 0; k < 5; k++) hs.push(adorno(`remera-${l}-${k}`, `pata-0-${l}-tibia`, [0, -0.04 - 0.055 * k, -0.045], [0.012, 0.2 + 0.03 * k, 0.06], "remeras", [0, 0, 0], s));
+        // Los pies: tres dedos delante y uno detrás, rojos, con sus uñas oscuras.
+        for (let k = 0; k < 3; k++) hs.push(adorno(`dedo-pata-2-${l}-${k}`, `pata-2-${l}-tarso`, [(k - 1) * 0.022, -0.11, 0.04], [0.014, 0.012, 0.07], "patas", [0, (k - 1) * 0.35, 0], s));
+        hs.push(adorno(`dedo-pata-2-${l}-3`, `pata-2-${l}-tarso`, [0, -0.11, -0.03], [0.013, 0.011, 0.05], "patas", [0, 0, 0], s));
+      }
+      // Su cuello verde y morado iridiscente.
+      hs.push(adorno("iris-collar", "cuello", [0, 0, 0.05], [0.16, 0.15, 0.09], "iris-cuello"), adorno("iris-collar-morado", "cuello", [0, -0.02, 0.0], [0.17, 0.15, 0.05], "iris-morado"));
+    },
+  },
+  { plumas: 0x8a94a4, cabeza: 0x6a7282, pecho: 0x9a92a6, "iris-morado": 0x7a5a86, "iris-cuello": 0x4e7a68, blanco: 0xeeeeee, rectrices: 0x7a8290, remeras: 0x5e6470, banda: 0x1c1c20, pico: 0x2a2a2e, cera: 0xe8e6e0, ojo: 0xe07020, pupila: 0x101010, patas: 0xc83c3c, tarsos: 0xc83c3c, ojos: 0x2a2a2e },
+  "el pecho gris abombado, la cabeza pequeña con el pico, la cera blanca y el iris naranja sobre su cuello verde y morado, los brazos de sus alas con las remeras y las dos barras negras, el obispillo blanco, la cola con su banda negra y las piernas rojas con sus cuatro dedos",
+), 0.95);
+
+/**
+ * T128 (B3): EL PEZ BORRÓN, emblema del fondo de la fosa del 2 (H9), como es EN SU AGUA: la gran cabeza gelatinosa,
+ * tan ancha como el tronco y sin cuello, con los ojos grandes, la boca ancha de labios gruesos y los pliegues de su piel
+ * suelta; el tronco corto y rosado; los brazos nuevos por encima de las pectorales anchas; las pélvicas pequeñas en las
+ * caderas; y la cola corta partida en dos piernas, cada una con su lóbulo de la caudal.
+ */
+export const BORRON_HUMANO: Morfologia = aAltura(humana(
+  PEZ_BORRON,
+  { torso: { w: 0.42, h: 0.36, l: 0.46 }, cabeza: { w: 0.46, h: 0.4, l: 0.4 }, abdomen: [{ w: 0.34, h: 0.28, l: 0.12 }], pata: [0.04, 0.04, 0.3, 0.28, 0.14], grosor: 0.06, color: { torso: "piel", cabeza: "piel", abdomen: "piel", patas: "piel" } },
+  {
+    antes: (hs) => {
+      // La cabeza (y arriba, z al frente): los ojos grandes y oscuros, la boca ancha con sus labios gruesos.
+      // (Its joint is at the back of the head: the face is at z = 0.4.)
+      ojos(hs, 0.13, 0.07, 0.4, 0.085);
+      hs.push(adorno("boca", "cabeza", [0, -0.1, 0.4], [0.3, 0.035, 0.04], "boca"));
+      hs.push(adorno("labio-sup", "cabeza", [0, -0.072, 0.405], [0.32, 0.03, 0.04], "labio"), adorno("labio-inf", "cabeza", [0, -0.135, 0.4], [0.3, 0.045, 0.05], "labio"));
+      // Los pliegues de su piel suelta: en la frente, bajo la boca y por los costados.
+      hs.push(adorno("pliegue-frente", "cabeza", [0, 0.19, 0.3], [0.38, 0.05, 0.18], "pliegue"), adorno("pliegue-papada", "cabeza", [0, -0.2, 0.3], [0.36, 0.06, 0.2], "pliegue"));
+      for (const s of LADOS) hs.push(adorno(`pliegue-${LADO(s)}`, "mesotorax", [s * 0.2, -0.04, 0], [0.05, 0.2, 0.3], "pliegue", [0, 0, 0], s));
+      // Las pectorales anchas a los lados del tronco, por debajo de los brazos; las pélvicas pequeñas en las caderas.
+      for (const s of LADOS) {
+        hs.push(adorno(`pectoral-ancha-${LADO(s)}`, "metatorax", [s * 0.24, -0.02, -0.04], [0.03, 0.22, 0.26], "aleta", [0, 0, s * 0.35], s));
+        hs.push(adorno(`pelvica-${LADO(s)}`, "abdomen-0", [s * 0.12, -0.12, -0.04], [0.06, 0.02, 0.08], "aleta", [0, 0, s * 0.3], s));
+      }
+    },
+    despues: (hs) => {
+      // Cada pierna acaba en un lóbulo de la caudal, en la pantorrilla.
+      for (const s of LADOS) hs.push(adorno(`caudal-${LADO(s)}`, `pata-2-${LADO(s)}-tibia`, [0, -0.14, -0.05], [0.014, 0.2, 0.09], "aleta", [0, 0, 0], s));
+    },
+  },
+  { piel: 0xd4aaa4, pliegue: 0xc89c98, labio: 0xc08a88, boca: 0x5a2a30, aleta: 0xc49a96, ojo: 0x202028, tarsos: 0xc49a96, ojos: 0x202028 },
+  "la gran cabeza gelatinosa sin cuello, con los ojos grandes, la boca ancha de labios gruesos y los pliegues de su piel suelta, el tronco rosado, los brazos encima de las pectorales anchas, las pélvicas en las caderas y las piernas de su cola, con los lóbulos de la caudal",
+), 0.95);
+
+/** La forma humana de cada maestro del santuario 2, por su especie, y la de los emblemas de la segunda parte (T128). */
 export const FORMA_HUMANA_S2: Readonly<Record<string, Morfologia>> = {
   pulpo: PULPO_HUMANO,
   hydra: HYDRA_HUMANA,
@@ -554,4 +632,6 @@ export const FORMA_HUMANA_S2: Readonly<Record<string, Morfologia>> = {
   nautilo: NAUTILO_HUMANO,
   limulus: LIMULUS_HUMANO,
   celacanto: CELACANTO_HUMANO,
+  "paloma-bravia": PALOMA_HUMANA,
+  "pez-borron": BORRON_HUMANO,
 };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { faltasVientre, type VientreEmblema } from "./vientre";
+import { duracionCiclo, faltasFases, faltasVientre, faseEn, kDeReloj, type VientreEmblema } from "./vientre";
 import { VIENTRE_CERDO } from "@modules/sanctuary-one/domain/cerdo";
 import { VIENTRE_ABEJA } from "@modules/aerial-sanctuary/data/pupa-abeja";
 import { vientreLimulo } from "@modules/aerial-sanctuary/domain/limulo";
@@ -34,5 +34,37 @@ describe("D145 (T111): los vientres de todos los santuarios", () => {
       for (const v of vs) expect(f[2]!.replace(/\*/g, ""), `santuario ${n}`).toContain(v.emblema);
     }
     expect(new Set(VIENTRES.map((v) => v.santuario))).toEqual(new Set([1, 2, 3]));
+  });
+});
+
+describe("T128: el reloj de un vientre en su escena (tramos de velocidad, en bucle)", () => {
+  const T = [
+    { hasta: 10, diasPorS: 1 },
+    { hasta: 11, diasPorS: 0.1 },
+    { hasta: 31, diasPorS: 2 },
+  ] as const;
+  it("cada tramo corre a su paso, sin saltos, y el ciclo vuelve a empezar", () => {
+    expect(duracionCiclo(T)).toBeCloseTo(10 + 10 + 10);
+    expect(kDeReloj(T, 0)).toBe(0);
+    expect(kDeReloj(T, 5)).toBeCloseTo(5);
+    expect(kDeReloj(T, 15)).toBeCloseTo(10.5);
+    expect(kDeReloj(T, 25)).toBeCloseTo(21);
+    expect(kDeReloj(T, 30 + 5)).toBeCloseTo(5);
+    expect(kDeReloj(T, -1)).toBe(0);
+    for (let t = 0; t < 29.98; t += 0.01) expect(Math.abs(kDeReloj(T, t + 0.01) - kDeReloj(T, t))).toBeLessThan(0.03);
+  });
+
+  it("la fase que se ve en cada momento: las fases cubren el ciclo, en orden y sin huecos", () => {
+    const F = [
+      { id: "a", desde: 0, hasta: 10 },
+      { id: "b", desde: 10, hasta: 31 },
+    ];
+    expect(faseEn(F, 3).fase.id).toBe("a");
+    expect(faseEn(F, 3).u).toBeCloseTo(0.3);
+    expect(faseEn(F, 20).fase.id).toBe("b");
+    expect(faseEn(F, 99).fase.id).toBe("b");
+    expect(faltasFases(F, 31)).toEqual([]);
+    expect(faltasFases([{ id: "a", desde: 0, hasta: 9 }, { id: "b", desde: 10, hasta: 31 }], 31).length).toBeGreaterThan(0);
+    expect(faltasFases([{ id: "a", desde: 0, hasta: 10 }], 31).length).toBeGreaterThan(0);
   });
 });

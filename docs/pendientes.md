@@ -106,15 +106,15 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 | 2 · el fondo de la fosa | **el pez borrón** (*Psychrolutes marcidus*): «el animal más feo» solo fuera del agua (su carne gelatinosa se deshace al perder la presión de 600–1 200 m); víctima de la pesca de arrastre | **Ichthyotitan severnensis**: ictiosaurio de ~25 m, el mayor reptil marino conocido, mayor que el megalodón (~15–20 m) |
 | 1 · (las dos partes: a definir) | el cerdo (hecho) + ? | la anaconda (hecho) + ? |
 
-- [ ] **B1** · Paloma: fases a ×776 en el vientre de la isla (huevo; nace y sale, D145), forma humana, Personajes, Mapa.
-  Hecho (parcial): el adulto en la isla, su vientre puro y probado, Personajes y Mapa. Falta: dibujar el vientre (el nido
-  de la cornisa, nuestro) con sus fases y su forma humana.
+- [x] **B1** · Paloma: fases a ×776 en el vientre de la isla (huevo; nace y sale, D145), forma humana, Personajes, Mapa.
+  Hecho (T128): el nido de la cornisa en un risco junto a la adulta, con sus fases (huevo, grieta, nace y sale a la
+  repisa, crece, vuela) y su forma humana ([emblemas-y-protectores.md](design/emblemas-y-protectores.md)). Falta: nada.
 - [x] **B2** · Quetzalcoatlus guardián de la isla, a la talla de la anaconda (`fauna/domain/protector.ts`), rondando lo que
   guarde (los molinos de la isla y sus aves), con prueba. Hecho: `data/quetzalcoatlus.test.ts`; falta nada (sus
   conductas a pie y la galería, si Berón las quiere).
-- [ ] **B3** · Pez borrón: emblema del fondo (licencia: su hondura real es 600–1 200 m, la fosa 7 434 m), fases y vientre.
-  Hecho (parcial): el adulto en el fondo, su vientre puro y probado, Personajes y Mapa. Falta: dibujar el vientre (el nido
-  del fondo, nuestro) con sus fases y su forma humana.
+- [x] **B3** · Pez borrón: emblema del fondo (licencia: su hondura real es 600–1 200 m, la fosa 7 434 m), fases y vientre.
+  Hecho (T128): el nido del fondo junto al adulto (1 800 huevos de ~3 m), las larvas que salen nadando, la del emblema
+  que crece fuera, y su forma humana. Falta: nada (se ve con focos, «Luz» o Ecovisión: la fosa está a oscuras).
 - [x] **B4** · Ichthyotitan guardián del fondo, a la talla de los protectores, con prueba. Hecho:
   `data/ichthyotitan.test.ts`; se le ve por el plancton que enciende (nuestro). Falta nada.
 - [x] **B8** · Esculpir a detalle (como el kraken y el dragón) el Quetzalcoatlus, el Ichthyotitan, la paloma y el pez
@@ -175,7 +175,8 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
   Queda: el guardián (Ichthyotitan) y el emblema no dan eco; en la nave, la Ecovisión solo enseña los seres.
   Hecho: el guardián y el emblema, en H6; la nave (T129): su pared, sus burbujas y esferas y lo construido dan eco como el
   fondo (`ecosDeFormas`, rayos en todas las direcciones; [captura](screenshots/t129-ecovision-nave.jpg)).
-- [ ] **D9** · El cangrejo adulto del fondo, sin conductas.
+- [x] **D9** · El cangrejo adulto del fondo, sin conductas. Hecho (T128): ara, come con las gnatobases, se entierra,
+  descansa, sale, nada boca arriba y se endereza con el telson (`domain/limulo-fondo.ts`, con fuentes).
 
 ## E. Santuario 3
 

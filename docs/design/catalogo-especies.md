@@ -1,5 +1,8 @@
 # Catálogo de especies
 
+> El catálogo de adopción del 6 (la estación y la nave). Los catálogos de cada santuario frente a su escena (D176),
+> con este cruzado por sus especies: [catalogos.md](catalogos.md).
+
 Berón (2026-11-16): «Los animales no aparecen desde el principio. Al principio está Doménica sola y puede ir
 añadiéndolos». Pide un catálogo extenso, con los dos tipos de caracol, y una descripción breve de cada especie
 que luego se pueda ampliar con lo que aporta y sus precauciones.

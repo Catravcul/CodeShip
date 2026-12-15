@@ -2035,6 +2035,8 @@ let tundra: TundraEscena | undefined;
 let yendoTundra = false;
 /** She chose a place of the ice (or went back) while the tundra was still loading: it is not opened. */
 let tundraCancelada = false;
+/** The tundra's place she chose last (while it loads, the newest). */
+let destinoTundra: string | undefined;
 /** A7: each cover stays up at least this long (as the 2's gates, ours). */
 const PORTADA_MIN_MS = 1200;
 async function enterTundra(destino?: string): Promise<void> {
@@ -2042,17 +2044,21 @@ async function enterTundra(destino?: string): Promise<void> {
     if (destino) tundra.ir(destino);
     return;
   }
+  // Chosen again while it loads: the newest choice wins (and undoes a choice of the ice in between).
+  tundraCancelada = false;
+  destinoTundra = destino;
   if (yendoTundra) return;
   yendoTundra = true;
-  tundraCancelada = false;
   auto = undefined;
   showLoading("terrestre", document.body, "tundra");
   const t0 = performance.now();
   try {
     const m = await import("./s1-tundra");
-    if (tundraCancelada) return;
+    // Not if she went elsewhere meanwhile: a place of the ice, a microcosm, the machine or a challenge.
+    if (tundraCancelada || micro || simTanks.active || challenge) return;
     camera.up.set(0, 1, 0);
-    tundra = m.crearTundra({ renderer, camera, walker, say, ...(destino ? { destino } : {}) });
+    const d = destinoTundra;
+    tundra = m.crearTundra({ renderer, camera, walker, say, ...(d ? { destino: d } : {}) });
     // What is at hand and the mission's arrow are the ice's: they go while she is in the tundra.
     RootMenu.interact(undefined);
     missionArrow.point(body, undefined, yaw, "");

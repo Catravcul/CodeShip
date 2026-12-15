@@ -1,5 +1,14 @@
 # El cerdo gigante (santuario 1)
 
+> **K2 (2026-12-15 16:55): la anaconda lo recibe al nacer y lo lleva en su guardia.** Berón: «los protectores les hagan
+> de madre apenas nacen, les reciban y sean su primer contacto … la anaconda ya no metería la cabeza en el globo de
+> agua». A 7 min del parto (`RECIBE_ANTES_S`, `vaARecibir`, `domain/anaconda.ts`) deja su jornada (`RECIBE_LECHON`),
+> entra por el canal hasta el pie de la boquilla del globo y lo espera en el agua; el parto la espera
+> (`src/sanctuary-one.ts`). Su jornada ya no tiene el tramo «globo». Los cerdos en forma gigante, en sus tramos de
+> guardia y de nado, van en fila en su estela (`enEstela` sobre su guardia común, `fauna/application/guardias.ts`
+> `PAREJAS`); los tramos de su forma humana no cambian. Ver
+> [emblemas-y-protectores.md](emblemas-y-protectores.md#los-emblemas-con-su-protector-desde-que-nacen-k2-antes-d172-t133-solo-en-su-tiempo-libre).
+
 > **D145 (T111, 2026-12-14): el globo de agua es su vientre.** Cumple la regla común de los vientres
 > ([emblemas-y-protectores.md](emblemas-y-protectores.md#los-vientres-d145-t111); `VIENTRE_CERDO`, prueba
 > `fauna/domain/vientres.test.ts`): en el globo solo las fases prenatales; al parto se rompe la bolsa y el lechón sale
@@ -90,7 +99,7 @@ borra**: queda desenganchado del 1 y reutilizable para el santuario 2 (`domain/p
 | Duelo de poderoso, forma humana | El pulpo no los tenía en el 1: el cerdo tampoco (no es un poderoso de `poderosos.ts`) | — |
 | Misiones | El pulpo no tenía misiones propias (sus lecciones son retos): igual el cerdo | — |
 
-**El globo de agua** se queda: ahora es solo de la anaconda (descansa en él la cabeza; ya no espera a ningún pulpo ni
+**El globo de agua** se queda: ahora es solo de la anaconda (descansaba en él la cabeza hasta K2; ya no espera a ningún pulpo ni
 huevo: `tramoAnaconda(hour)` sin pulpos). Su descripción en Áreas lo dice.
 
 ## El hábitat: el robledal del cerdo (decisión nuestra)

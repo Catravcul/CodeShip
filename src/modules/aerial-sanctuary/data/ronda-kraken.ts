@@ -1,7 +1,9 @@
 import { ESFERA } from "./esfera";
 import { AGUJERO_NEGRO, CUERPOS, libreDelSistemaSolar, sitioQuieto } from "./centro-galactico";
 import { COMPUERTAS_S2, dondeCompuerta } from "./compuertas";
-import { NAVE_KRAKEN, rondaCerrada, type P3, type RondaKraken } from "../domain/kraken";
+import { NAVE_KRAKEN, TALLA_KRAKEN, aprendizDelKraken, distanciaAlKraken, krakenEnRonda, rondaCerrada, type P3, type RondaKraken } from "../domain/kraken";
+import { ANCHO_LIMULO, NACIDAS_LIMULO, adultoLimulo } from "../domain/limulo";
+import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 
 /**
  * THE KRAKEN'S ROUND THROUGH THE WHOLE SHIP (D166, T124; docs/design/emblemas-y-protectores.md). Berón, 2026-12-15:
@@ -78,4 +80,47 @@ export function libreEnNave(p: P3, r: number, margen = 0): boolean {
   if (Math.hypot(p.x - B.centro.x, p.y - B.centro.y, p.z - B.centro.z) < B.alcance + r + margen) return false;
   if (p.y - C.y + r > NAVE_KRAKEN.suelo && Math.hypot(p.x - C.x, p.z - C.z) - r < NAVE_KRAKEN.eje + margen) return false;
   return true;
+}
+
+/**
+ * K2 (Berón 2026-12-15 16:55: «les reciban y sean su primer contacto»): WHERE THE KRAKEN RECEIVES THE NEWBORN CRAB. It
+ * waits on its round where the larva's swim from the black hole's middle (its cradle) straight to `cria`, its place in
+ * the kraken's wake (domain/kraken.ts aprendizDelKraken, the adult's wake for every size), is shortest while clear of
+ * the kraken's body (`MARGEN_RECIBE`), of the floors' bubbles, the Sun and the planets, with its body near the black
+ * hole (within a quarter of its length, as its guard). Its arms' tips at `s` m. Worked out once (~0,5 s). Checked in
+ * ronda-kraken.test.ts. Nuestro.
+ */
+export interface RecepcionKraken {
+  readonly s: number;
+  /** How near its body comes to the black hole's middle (m). */
+  readonly d: number;
+  readonly cria: P3;
+}
+/** How clear of the kraken's body the larva swims (m; nuestro). */
+export const MARGEN_RECIBE = 20;
+let RECEPCION: RecepcionKraken | undefined;
+export function recepcionKraken(paso = 50): RecepcionKraken {
+  if (RECEPCION) return RECEPCION;
+  const R = rondaKraken();
+  const a = AGUJERO_NEGRO.centro;
+  const L = NACIDAS_LIMULO[0]!.real * ESCALA_EMBLEMA;
+  const A = adultoLimulo();
+  let best: (RecepcionKraken & { l: number }) | undefined;
+  for (let s = 0; s < R.largo; s += paso) {
+    const K = krakenEnRonda(R, s, 0, 0.35);
+    const d = distanciaAlKraken(a, K);
+    if (d > TALLA_KRAKEN.total / 4) continue;
+    const c = aprendizDelKraken(R, s, L, ANCHO_LIMULO * L, TALLA_KRAKEN, { largo: A, ancho: ANCHO_LIMULO * A }).c;
+    const l = Math.hypot(c.x - a.x, c.y - a.y, c.z - a.z);
+    if (best && l >= best.l) continue;
+    let libre = true;
+    for (let f = 0; f <= 1 && libre; f += 10 / Math.max(10, l)) {
+      const p = { x: a.x + (c.x - a.x) * f, y: a.y + (c.y - a.y) * f, z: a.z + (c.z - a.z) * f };
+      libre = distanciaAlKraken(p, K) > MARGEN_RECIBE && libreDelSistemaSolar(p, 2, 0);
+    }
+    if (libre) best = { s, d, cria: { x: c.x, y: c.y, z: c.z }, l };
+  }
+  if (!best) throw new Error("el kraken no tiene dónde recibir al cangrejo");
+  RECEPCION = { s: best.s, d: best.d, cria: best.cria };
+  return RECEPCION;
 }

@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { CICLO_LIMULO, ETAPAS_LIMULO, FACTOR_MUDA, FIN_LIMULO, LIMULO, NACIDAS_LIMULO, PRENATALES_LIMULO, REPASO_LIMULO_S, adultoLimulo, avanzaLimulo, etapasEnCriadero, etapasEnCuna, limuloEn, repasoLimulo, vientreLimulo } from "./limulo";
+import { CICLO_LIMULO, ETAPAS_LIMULO, FACTOR_MUDA, FIN_LIMULO, LIMULO, NACIDAS_LIMULO, PRENATALES_LIMULO, REPASO_LIMULO_S, adultoLimulo, avanzaLimulo, etapasEnCuna, limuloEn, repasoLimulo, vientreLimulo } from "./limulo";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { faltasVientre } from "@modules/fauna/domain/vientre";
 
 const R = 80;
-/** A nursery where it grows to the adult, and one where it grows to some molt only. */
-const GRANDE = adultoLimulo() / 2 / 0.9 + 1;
-const CHICO = 60;
 
 describe("D130 (T101), D145 (T111): el emblema del 2, el cangrejo herradura, con sus fases reales a la escala común", () => {
   it("sus etapas: 7 prenatales (los 21 estadios de Sekiguchi), la larva «trilobites» y 17 mudas hasta el adulto de 60 cm", () => {
@@ -37,26 +34,31 @@ describe("D130 (T101), D145 (T111): el emblema del 2, el cangrejo herradura, con
 
   it("D145: en el agujero negro solo las fases prenatales (todas caben); la larva nace y sale", () => {
     expect(etapasEnCuna(R)).toEqual(PRENATALES_LIMULO);
-    expect(limuloEn(0.29, R, GRANDE).lugar).toBe("vientre");
-    const n = limuloEn((CICLO_LIMULO.nace + CICLO_LIMULO.cria) / 2, R, GRANDE);
+    expect(limuloEn(0.29, R).lugar).toBe("vientre");
+    const n = limuloEn((CICLO_LIMULO.nace + CICLO_LIMULO.cria) / 2, R);
     expect(n.lugar).toBe("nace");
     expect(n.etapa?.fase).toBe("larva");
     expect(n.sale).toBeCloseTo(0.5, 6);
-    for (const c of [GRANDE, CHICO, 0]) expect(faltasVientre(vientreLimulo(R, c))).toEqual([]);
+    expect(faltasVientre(vientreLimulo(R))).toEqual([]);
   });
 
-  it("crece fuera, en su criadero de la nave, mientras cabe; luego se va a lo hondo", () => {
-    expect(etapasEnCriadero(GRANDE)).toEqual(NACIDAS_LIMULO);
-    const chico = etapasEnCriadero(CHICO);
-    expect(chico.length).toBeLessThan(NACIDAS_LIMULO.length);
-    for (const e of chico) expect(e.real * ESCALA_EMBLEMA).toBeLessThanOrEqual(0.9 * 2 * CHICO);
-    expect(limuloEn(CICLO_LIMULO.queda - 1e-6, R, GRANDE).etapa?.muda).toBe(LIMULO.mudas);
-    expect(limuloEn((CICLO_LIMULO.queda + CICLO_LIMULO.seVa) / 2, R, GRANDE).lugar).toBe("criadero");
-    expect(limuloEn(0.99, R, GRANDE).lugar).toBe("se-va");
-    expect(limuloEn(0.99, R, CHICO).etapa).toBe(chico[chico.length - 1]);
-    // With no nursery (or `fondo`) the larva goes out by the top hatch and the ship is empty.
-    expect(limuloEn(0.5, R, 0).lugar).toBe("ninguno");
-    expect(limuloEn(0.5, R, GRANDE, ESCALA_EMBLEMA, "fondo").lugar).toBe("ninguno");
+  it("K1, K2: nace hacia el kraken, que lo recibe, y crece muda a muda con él, dentro de la nave; nunca se va", () => {
+    const k = (CICLO_LIMULO.cria + CICLO_LIMULO.queda) / 2;
+    expect(limuloEn(k, R).lugar).toBe("con-kraken");
+    // All its molts, in order, to the adult; then the adult stays with it.
+    const mudas = new Set<number>();
+    for (let x = CICLO_LIMULO.cria; x < CICLO_LIMULO.queda; x += 0.001) mudas.add(limuloEn(x, R).etapa!.muda!);
+    expect(mudas.size).toBe(NACIDAS_LIMULO.length);
+    expect(limuloEn(CICLO_LIMULO.queda - 1e-6, R).etapa?.muda).toBe(LIMULO.mudas);
+    for (const x of [CICLO_LIMULO.queda + 0.01, 0.99]) {
+      const a = limuloEn(x, R);
+      expect(a.lugar).toBe("con-kraken");
+      expect(a.largo).toBeCloseTo(adultoLimulo(), 6);
+    }
+    // Never «se va», never an empty ship: while the next egg grows, the one before is with the kraken.
+    for (let x = 0; x < FIN_LIMULO; x += 0.01) expect(["vientre", "nace", "con-kraken"]).toContain(limuloEn(x, R).lugar);
+    expect(limuloEn(0.1, R).anterior).toBe(true);
+    expect(limuloEn(k, R).anterior).toBe(false);
   });
 
   it("su reloj vuelve a empezar: otro huevo de la misma puesta", () => {

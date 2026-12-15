@@ -1,14 +1,11 @@
-import { LIBRE_APRENDIZ_S2 } from "@modules/aerial-sanctuary/data/emblema-s2";
-import { enTiempoLibre } from "@modules/fauna/domain/guardia";
 import { settings } from "./ui/settings-store";
 import * as THREE from "three";
 import type { CompuertaEscenaHost, EscenaCompuerta } from "./compuerta-host";
 import type { CompuertaS2 } from "@modules/aerial-sanctuary/data/compuertas";
 import { FaunaHadal } from "@modules/aerial-sanctuary/application/fauna-hadal";
-import { EMBLEMA_HADAL, ESPECIES_HADAL, FOSA, MODULO_CEBO, VOLCAN_SUBMARINO, sitiosFondo, type SitioFondo, LIMITING_FACTOR, LUZ_HADAL, RECORD_PEZ, XENOFIOFOROS, escalaHadal, faunaHadalPlan } from "@modules/aerial-sanctuary/data/fondo-hadal";
+import { ESPECIES_HADAL, FOSA, MODULO_CEBO, VOLCAN_SUBMARINO, sitiosFondo, type SitioFondo, LIMITING_FACTOR, LUZ_HADAL, RECORD_PEZ, XENOFIOFOROS, escalaHadal, faunaHadalPlan } from "@modules/aerial-sanctuary/data/fondo-hadal";
 import { TIPOS_TERRENO, alturaFosa, tipoTerreno, type TipoTerreno } from "@modules/aerial-sanctuary/domain/terreno-fosa";
 import { CAPAS_OLAS, OLAS_INTERNAS, alturaCapa } from "@modules/aerial-sanctuary/domain/olas-internas";
-import { ESCULTURA_LIMULO } from "@modules/fauna/data/morfologia/esculturas-limulo";
 import { presionBar } from "@modules/aerial-sanctuary/data/fondo-marino";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
@@ -16,7 +13,6 @@ import type { Morfologia } from "@modules/fauna/data/morfologia/tipos";
 import { PoolMorfologico } from "./adapters/three/morfologia-instancias";
 import { limitingFactor } from "./adapters/three/limiting-factor";
 import { FiguraMorfologica } from "./adapters/three/morfologia";
-import { LIMULO, adultoLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { personFigure } from "./adapters/three/interior/figure";
 import { LuzHechizo } from "./adapters/three/luz-hechizo";
@@ -29,7 +25,6 @@ import { RootMenu } from "./ui/root-menu";
 import { IchthyotitanVista } from "./adapters/three/s2-ichthyotitan";
 import { rondaIchthyotitan } from "@modules/aerial-sanctuary/data/ichthyotitan";
 import { BORRON_FONDO } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
-import { limuloEn, type EstadoLimuloFondo } from "@modules/aerial-sanctuary/domain/limulo-fondo";
 import { NidoBorron } from "./s2-nido-borron";
 import { PEZ_BORRON } from "@modules/fauna/data/morfologia/guardianes";
 import { ESCULTURA_BORRON } from "@modules/fauna/data/morfologia/esculturas";
@@ -84,7 +79,6 @@ const COLOR_TERRENO: Record<TipoTerreno, readonly [number, number, number]> = {
 };
 
 /** Where the adult emblem lies (data/fondo-hadal.ts, T108: also a place of the ship's Mapa). */
-export { EMBLEMA_HADAL };
 
 /** Where the xenophyophores' field leaves room (m, on the plan): the carrion, the bait module and the moored submarine. */
 const LIBRES_XENO = [
@@ -204,11 +198,8 @@ class FondoHadal implements EscenaCompuerta {
   })();
   /** T128 (B3): the blobfish's womb, its nest on the floor beside the adult (s2-nido-borron.ts). */
   readonly nidoBorron = new NidoBorron(alturaFosa);
-  /** D9 (T128): the adult horseshoe crab and what it is doing (domain/limulo-fondo.ts). */
-  private limulo?: { readonly f: FiguraMorfologica; readonly L: number; readonly alto: number; readonly cuerpo: CuerpoEsculpido; estado?: EstadoLimuloFondo };
   /** J1: whether the toast explaining the giant crab was shown. */
-  private limuloExplicado = false;
-  readonly debug: { readonly fondo: FondoHadal; readonly vida: FaunaHadal; readonly guardian: IchthyotitanVista; readonly nidoBorron: NidoBorron; readonly limulo: () => EstadoLimuloFondo | undefined };
+  readonly debug: { readonly fondo: FondoHadal; readonly vida: FaunaHadal; readonly guardian: IchthyotitanVista; readonly nidoBorron: NidoBorron };
 
   constructor(private readonly host: CompuertaEscenaHost, private readonly c: CompuertaS2) {
     const s = this.scene;
@@ -218,7 +209,7 @@ class FondoHadal implements EscenaCompuerta {
     // Lo poco que se ve sin focos: nada; una luz casi nula para que las siluetas no sean agujeros (nuestro).
     s.add(new THREE.HemisphereLight(0x0a1622, 0x000000, 0.05));
     s.add(this.pleno);
-    s.add(this.fondo(), this.rocas(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona(), this.moduloCebo(), this.emblema());
+    s.add(this.fondo(), this.rocas(), this.compuerta(), this.chimeneas(), this.xenofioforos(), this.carrona(), this.moduloCebo());
     s.add(this.guardian.root, this.borron.root, this.nidoBorron.root);
     {
       const R = this.guardian.ronda;
@@ -296,7 +287,7 @@ class FondoHadal implements EscenaCompuerta {
     // T108 (D138): from the ship's Mapa, on to the place she chose.
     this.hacia = sitiosFondo().find((q) => q.id === host.destino && q.id !== "compuerta");
     if (this.hacia && !this.teletransporte()) this.say(`Hacia: ${this.hacia.nombre}. Toca el joystick para nadar por tu cuenta.`, 5);
-    this.debug = { fondo: this, vida: this.vida, guardian: this.guardian, nidoBorron: this.nidoBorron, limulo: () => this.limulo?.estado };
+    this.debug = { fondo: this, vida: this.vida, guardian: this.guardian, nidoBorron: this.nidoBorron };
   }
 
   // ── El sitio ──
@@ -568,51 +559,6 @@ class FondoHadal implements EscenaCompuerta {
 
   /** La carroña que cayó: un pez muerto en el sedimento, donde acuden los anfípodos. */
   /**
-   * T101 (D130): el emblema del 2, el cangrejo herradura adulto, a la escala común de los emblemas (×776: 466 m), medio
-   * enterrado en el sedimento contra la pared exterior, la cabeza hacia la compuerta (salió por ella de la nave).
-   */
-  private emblema(): THREE.Object3D {
-    const f = new FiguraMorfologica(morfologia("limulus")!);
-    const L = adultoLimulo();
-    f.root.scale.setScalar(L);
-    const x = EMBLEMA_HADAL.x;
-    const z = EMBLEMA_HADAL.z;
-    f.root.position.set(x, alturaFosa(x, z) - 0.04 * L, z);
-    f.root.rotation.order = "YXZ";
-    f.root.rotation.y = Math.PI / 2;
-    f.aplicar(pose(f.m, "calma", 0));
-    f.root.name = "emblema-limulo-adulto";
-    // J1 (D170: «un cubo gigante sobre la compuerta»): its real shape, not its skeleton's blocks (esculturas-limulo.ts).
-    const cuerpo = new CuerpoEsculpido(f, ESCULTURA_LIMULO);
-    // Its height (m), to turn it over about its middle when it swims upside down.
-    const alto = new THREE.Box3().setFromObject(f.root).getSize(new THREE.Vector3()).y;
-    this.limulo = { f, L, alto, cuerpo };
-    this.moverLimulo();
-    return f.root;
-  }
-
-  /** D9 (T128): the adult ploughs, eats, buries itself, rests, comes out, swims upside down back and rights itself with its telson (domain/limulo-fondo.ts). */
-  private moverLimulo(): void {
-    const l = this.limulo;
-    if (!l) return;
-    // D172 (J3): in its free time it is in the ship, in the kraken's wake (s2-emblema.ts): not here meanwhile.
-    const fuera = enTiempoLibre(this.host.hora(), LIBRE_APRENDIZ_S2);
-    l.f.root.visible = !fuera;
-    if (fuera) {
-      l.estado = undefined;
-      return;
-    }
-    const e = limuloEn(this.t);
-    l.estado = e;
-    // Upside down it turns about its middle: lifted by its height as it turns.
-    const y = alturaFosa(e.x, e.z) - e.hundido * l.L + e.alto + l.alto * 0.5 * (1 - Math.cos(e.vuelta));
-    l.f.root.position.set(e.x, y, e.z);
-    l.f.root.rotation.set(0, e.rumbo, e.vuelta);
-    l.f.animar(e.gesto, this.t, e.acto === "nadar" ? 1.6 : 1);
-    l.cuerpo.update();
-  }
-
-  /**
    * J1 (T132): los bloques de roca de la lengua de derrubios y de los afloramientos (domain/terreno-fosa.ts): basalto
    * oscuro y anguloso, medio hundido en el sedimento.
    */
@@ -752,7 +698,6 @@ class FondoHadal implements EscenaCompuerta {
 <p><b>El terreno</b> (real; la forma, nuestra):</p><ul>${TIPOS_TERRENO.map((t) => `<li><b>${t.nombre}</b>: ${t.que}.</li>`).join("")}</ul>
 <p><b>El volcán</b>, como West Mata (2009), el primero que se vio en erupción en el fondo: un cono de lava almohadillada, una colada al rojo, piedra pómez y derrubios en su falda, y sobre la boca una columna de burbujas de gas y de ceniza.</p>
 <p><b>Las olas internas.</b> Donde un agua más densa queda bajo otra (aquí, el agua antártica de fondo), su límite ondula: olas lentas de decenas de metros. Se ven en las láminas de partículas (${CAPAS_OLAS.map((c) => `${c.nombre.toLowerCase()}, a ~${fmt(c.alturaM)} m`).join("; ")}) que suben y bajan; de verdad tardan una o dos horas, aquí ${OLAS_INTERNAS.rapidez} veces más deprisa.</p>
-<p><b>El emblema del santuario 2.</b> Contra la pared exterior, medio enterrado, el cangrejo herradura adulto (${LIMULO.latin}): se gestó en el agujero negro de la nave, creció muda a muda en su criadero del fondo de la nave y salió por esta compuerta ya crecido, como los adultos de verdad dejan sus aguas de cría por mar abierto; aquí mide ${fmt(adultoLimulo())} m (60 cm de verdad, ×${ESCALA_EMBLEMA} como todos los emblemas). Dentro de la nave vive en su forma humana. Su sangre es azul; cada año se sangran ~${fmt(LIMULO.sangradosAlAno)} para el LAL y muere entre el ${Math.round(LIMULO.muerenMin * 100)} y el ${Math.round(LIMULO.muerenMax * 100)} % (ASMFC).</p>
 <p>Xenofióforos sobre el sedimento: protistas gigantes, no animales. El pez más hondo visto: ${fmt(RECORD_PEZ.value)} m (otra fosa).</p>
 <p><small>${TIPOS_TERRENO[0]!.source}<br>${VOLCAN_SUBMARINO.almohadillas.source}<br>${VOLCAN_SUBMARINO.pomez.source}<br>${OLAS_INTERNAS.source}<br>${MODULO_CEBO.source}<br>${L.chimeneas.source}<br>${L.lava.source}<br>${L.bioluminiscencia.source}<br>${L.infrarrojo.source}<br>${ECO.cachalote.source}<br>${ECO.delfin.source}<br>${ECO.sonidoAgua.source}<br>${FOSA.source}</small></p>` };
   }
@@ -924,13 +869,6 @@ class FondoHadal implements EscenaCompuerta {
     this.guardian.update(this.t);
     this.borron.animar(this.t);
     this.nidoBorron.update(this.t);
-    this.moverLimulo();
-    // J1 (D170): what the giant shape is, the first time she comes near it.
-    const lim = this.limulo;
-    if (lim && !this.limuloExplicado && lim.estado && Math.hypot(sub.position.x - lim.estado.x, sub.position.z - lim.estado.z) < 0.5 * lim.L + 20) {
-      this.limuloExplicado = true;
-      this.say(`Eso enorme es el emblema del santuario 2: el cangrejo herradura adulto, ${fmt(lim.L)} m (60 cm de verdad, ×${ESCALA_EMBLEMA} como todos los emblemas; ficción). Ara el sedimento contra la pared exterior.`, 8);
-    }
     this.pool.empezar(cam.position, 0);
     for (const q of this.vida.nadadores()) {
       const m = this.morf.get(q.especie)!;
@@ -966,8 +904,7 @@ class FondoHadal implements EscenaCompuerta {
     // Ichthyotitan, con el eco sobre su cuerpo entero (su malla).
     const p = new THREE.Vector3();
     const ecos: (readonly [THREE.Object3D, number])[] = [[this.borron.root, PEZ_BORRON.largo.valor * ESCALA_EMBLEMA], [this.guardian.root, this.guardian.ronda.largo]];
-    // T128: the horseshoe crab and the blobfish's young too.
-    if (this.limulo) ecos.push([this.limulo.f.root, this.limulo.L]);
+    // T128: the blobfish's young too (K1: the horseshoe crab is no longer here: it stays in the ship).
     if (this.nidoBorron.criaRoot.visible) ecos.push([this.nidoBorron.criaRoot, Math.max(4, this.nidoBorron.criaRoot.scale.x)]);
     for (const [obj, largo] of ecos) {
       obj.getWorldPosition(p);

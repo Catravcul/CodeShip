@@ -26,8 +26,8 @@ import { fact } from "../data/sources";
  *
  * Where it goes (D166, T124; before, T115, it clung to the dome): it swims a round through the WHOLE ship (data/
  * ronda-kraken.ts), face first since D171 (its arms bundled ahead, its eyes looking where it goes, its mantle last): over the planets' plane, by every floors' bubble, the Sun, the
- * gates and the black hole (the emblem's cradle), clear of all of them and of the crab's way up the axis. While the crab
- * swims out it stops where it is and lets it by; by night it lies in wait, still. Its brains and hearts (D165) glow
+ * gates and the black hole (the emblem's cradle), clear of all of them and of the axis' column. K2: it receives the
+ * crab at its birth by the black hole and takes it along in its wake; by night it lies in wait, still. Its brains and hearts (D165) glow
  * through its skin: a nerve cord down each arm with a ganglion per sucker, and its three hearts in its mantle. Pure.
  */
 export const FUENTES_KRAKEN = {
@@ -208,9 +208,9 @@ export interface Elipsoide {
 }
 
 /**
- * THE CRAB'S WAY in the upper half (T120; kept by D166): up the axis to the top hatch. The kraken keeps out of the
- * column of `eje` m round the axis over `suelo` m above the sphere's middle (data/criadero-limulo.ts routes the crab
- * into it).
+ * THE AXIS' COLUMN in the upper half (T120; kept by D166): the kraken keeps out of the column of `eje` m round the axis
+ * over `suelo` m above the sphere's middle (T120 left it for the grown crab's way up to the top hatch; K1: the crab stays
+ * in the ship now; the column stays free, under the Mapa's lookout on the axis).
  */
 export const NAVE_KRAKEN = { suelo: 900, eje: 250 } as const;
 
@@ -510,15 +510,7 @@ export function distanciaAlKraken(p: P3, K: KrakenEnNave): number {
   return best;
 }
 
-/**
- * THE CRAB'S WAY OUT past it (ours, T115): straight up the axis from the cradle `desde` to the hatch `hasta` (its round
- * keeps out of the axis' column, D166, and it stops while the crab goes). Checked in kraken.test.ts and emblema-s2.test.ts.
- */
-export function salidaCangrejo(E: Esfera, _yaw: number, desde: P3, hasta: P3): P3[] {
-  return [desde, { x: E.x, y: desde.y, z: E.z }, { x: E.x, y: hasta.y, z: E.z }, hasta];
-}
-
-export type TareaKraken = "guarda" | "deja-pasar" | "ronda" | "acecha";
+export type TareaKraken = "guarda" | "recibe" | "ronda" | "acecha";
 export interface TramoKraken {
   readonly que: TareaKraken;
   readonly label: string;
@@ -531,22 +523,36 @@ export interface TramoKraken {
 export const NOCHE_KRAKEN = { desde: 20, hasta: 6 } as const;
 
 /**
- * What it does at `hour`, with a horseshoe crab growing in the black hole (`cuna`) or swimming out (`sale`), and with its
- * apprentice in its wake (`aprendiz`, D172: the emblem's free time; then it swims its round even by night).
+ * What it does at `hour`, with a horseshoe crab growing in the black hole (`cuna`). K2 (Berón 2026-12-15 16:55: «les
+ * reciban y sean su primer contacto»): when it is about to hatch the kraken goes on along its round to the black hole
+ * (`recibe` «va»: it swims, day or night) and waits there, still, until the newborn is with it («espera»); then the young
+ * one goes in its wake, its round by day and still behind it by night (before, D172, only in its free time).
  */
-export function tramoKraken(hour: number, cuna: boolean, sale = false, aprendiz = false): TramoKraken {
-  if (sale) return { que: "deja-pasar", vivo: 0.2, nada: false, label: "Deja pasar al cangrejo herradura que sale: se para donde está, lejos del eje, quieto y pálido, y lo sigue con los ojos mientras sube hasta la compuerta de arriba" };
-  const con = aprendiz ? ", con su aprendiz, el cangrejo herradura adulto, en su estela" : "";
-  if (cuna) return { que: "guarda", vivo: 0.7, nada: true, label: `Guarda la cuna del emblema y toda la nave${con}: nada su ronda por el plano de los planetas, las burbujas de los pisos, el Sol, las compuertas y el agujero negro donde se gesta un cangrejo herradura` };
-  if (aprendiz) return { que: "ronda", vivo: 1, nada: true, label: `Ronda toda la nave${con} (el emblema, en su tiempo libre, aprende a hacer guardia): nada de cara, con los catorce brazos juntos por delante y el manto detrás` };
+export function tramoKraken(hour: number, cuna: boolean, recibe?: "va" | "espera"): TramoKraken {
+  if (recibe === "va") return { que: "recibe", vivo: 0.8, nada: true, label: "Va a recibir al cangrejo herradura que está a punto de nacer: nada su ronda hasta el agujero negro, su cuna" };
+  if (recibe === "espera") return { que: "recibe", vivo: 0.35, nada: false, label: "Recibe al cangrejo herradura que nace: quieto junto al agujero negro, lo espera para ser lo primero que vea; luego lo lleva consigo en su guardia" };
+  if (cuna) return { que: "guarda", vivo: 0.7, nada: true, label: "Guarda la cuna del emblema y toda la nave: nada su ronda por el plano de los planetas, las burbujas de los pisos, el Sol, las compuertas y el agujero negro donde se gesta un cangrejo herradura, con el anterior, ya crecido, en su estela" };
   const h = ((hour % 24) + 24) % 24;
-  if (h >= NOCHE_KRAKEN.desde || h < NOCHE_KRAKEN.hasta) return { que: "acecha", vivo: 0.12, nada: false, label: "De noche, al acecho: quieto donde está, oscuro y con la piel erizada en papilas (el camuflaje del pulpo)" };
-  return { que: "ronda", vivo: 1, nada: true, label: "Ronda toda la nave: nada de cara, mirando hacia donde va, con los catorce brazos juntos por delante y el manto detrás, por el plano de los planetas, los pisos, el Sol y las compuertas, y a ratos se impulsa con un chorro del sifón" };
+  if (h >= NOCHE_KRAKEN.desde || h < NOCHE_KRAKEN.hasta) return { que: "acecha", vivo: 0.12, nada: false, label: "De noche, al acecho: quieto donde está, oscuro y con la piel erizada en papilas (el camuflaje del pulpo), con el cangrejo herradura quieto detrás" };
+  return { que: "ronda", vivo: 1, nada: true, label: "Ronda toda la nave con el cangrejo herradura en su estela: nada de cara, mirando hacia donde va, con los catorce brazos juntos por delante y el manto detrás, por el plano de los planetas, los pisos, el Sol y las compuertas, y a ratos se impulsa con un chorro del sifón" };
 }
 
 /**
- * D172 (T133): ITS APPRENTICE IN ITS WAKE. In its free time the 2's emblem, the adult horseshoe crab (`largo` × `ancho`
- * m), swims the kraken's round behind it: on the line of its round, `ESTELA_KRAKEN.margen` m behind the end of its mantle
+ * K2: WHERE ON ITS ROUND IT RECEIVES THE NEWBORN: the place (its arms' tips at `s` m) where its body comes nearest to
+ * `punto` (the black hole's middle), sampled every `paso` m, and how near (m, to its skin).
+ */
+export function recibeEnRonda(R: RondaKraken, punto: P3, paso = 50, T: TallaKraken = TALLA_KRAKEN): { readonly s: number; readonly d: number } {
+  let best = { s: 0, d: Infinity };
+  for (let s = 0; s < R.largo; s += paso) {
+    const d = distanciaAlKraken(punto, krakenEnRonda(R, s, 0, 1, T));
+    if (d < best.d) best = { s, d };
+  }
+  return best;
+}
+
+/**
+ * D172 (T133), K2: ITS YOUNG IN ITS WAKE. From its birth the 2's emblem, the horseshoe crab (`largo` × `ancho` m, from
+ * the larva to the adult), swims the kraken's round behind it: on the line of its round, `ESTELA_KRAKEN.margen` m behind the end of its mantle
  * (its body, face first, lies along the line from its arms' tips at `s` back), its head towards it; where the round bends,
  * a little farther back, so it never comes nearer. The line is clear of
  * everything for the kraken's whole body (`radioKraken`, ronda-kraken.test.ts), so for the crab too. Nuestro.
@@ -613,15 +619,20 @@ export function estelaKraken(R: RondaKraken, largo: number, ancho: number, T: Ta
   return out;
 }
 
-/** Its apprentice at `s` m along its round (its arms' tips there): behind it, by its wake (`estelaKraken`). */
-export function aprendizDelKraken(R: RondaKraken, s: number, largo: number, ancho: number, T: TallaKraken = TALLA_KRAKEN): AprendizKraken {
+/**
+ * Its young at `s` m along its round (its arms' tips there): behind it, by its wake (`estelaKraken`). K2 (from its birth,
+ * growing molt by molt): the wake of the size `de` (its adult's), worked out once, serves every smaller one: its head
+ * keeps where the adult's would be, and all of it lies within the adult's body.
+ */
+export function aprendizDelKraken(R: RondaKraken, s: number, largo: number, ancho: number, T: TallaKraken = TALLA_KRAKEN, de: { readonly largo: number; readonly ancho: number } = { largo, ancho }): AprendizKraken {
   const r = ancho / 2;
-  const E = estelaKraken(R, largo, ancho, T);
+  const E = estelaKraken(R, de.largo, de.ancho, T);
   const N = E.extra.length;
   const u = ((((s / E.paso) % N) + N) % N);
   const i = Math.floor(u);
   const x = E.extra[i]! + (E.extra[(i + 1) % N]! - E.extra[i]!) * (u - i);
-  const D = largoEnRonda(T) + ESTELA_KRAKEN.margen + largo / 2 + x;
+  // (Its head where the adult's head would be: the adult's own margin of its width, `de.ancho / 2 - r`, kept.)
+  const D = largoEnRonda(T) + ESTELA_KRAKEN.margen + largo / 2 + x + (de.ancho / 2 - r);
   const f = enRonda(R, s - D);
   const bolas = [-1, 0, 1].map((k) => ({ ...enRonda(R, s - D - k * (largo / 2 - r)).p, r }));
   return { c: f.p, rumbo: f.t, dorso: f.a, bolas };

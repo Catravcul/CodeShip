@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { JUNTO_MAXIMO, MARGEN_APRENDIZ, enEstela, enTiempoLibre, franjaLibre, revisaAprendiz, revisaGuardia, type Guardia } from "./guardia";
+import { JUNTO_MAXIMO, MARGEN_APRENDIZ, RECIBE_MAXIMO, enEstela, recibe, revisaAprendiz, revisaGuardia, type Guardia } from "./guardia";
 
 /** A guard going round a circle of radius 1000 in 100 s, a ball of 50 m; a post at the middle, a rock on its way. */
 const ronda = (roca: boolean): Guardia => ({
@@ -25,22 +25,16 @@ describe("D166: la revisión de una guardia", () => {
   });
 });
 
-describe("D172: el emblema, aprendiz de su protector", () => {
-  const dia = [
-    { desde: 0, que: "dormir" },
-    { desde: 8, que: "area" },
-    { desde: 20, que: "libre" },
-    { desde: 21.5, que: "dormir" },
-  ] as const;
-  it("su tiempo libre sale de su jornada; fuera de él, la jornada", () => {
-    const f = franjaLibre(dia, "libre");
-    expect(f).toEqual({ desde: 20, hasta: 21.5 });
-    expect(enTiempoLibre(20.5, f)).toBe(true);
-    expect(enTiempoLibre(19.9, f)).toBe(false);
-    expect(enTiempoLibre(21.5, f)).toBe(false);
-    // A stretch that wraps past midnight.
-    expect(enTiempoLibre(1, { desde: 23, hasta: 2 })).toBe(true);
-    expect(() => franjaLibre(dia, "nada")).toThrow();
+describe("K2: el emblema, con su protector desde que nace", () => {
+  it("su protector lo recibe al nacer: el momento de su ciclo en que pasa más cerca de su vientre, y a cuánto", () => {
+    const g = ronda(false);
+    // The womb at (1200, 0, 0): the guard's ball comes nearest at t = 0 (x = 1000), skin to skin 200 − 50.
+    const r = recibe(g, { x: 1200, y: 0, z: 0 });
+    expect(r.t).toBeCloseTo(0, 6);
+    expect(r.d).toBeCloseTo(150, 6);
+    // On the other side: at half its cycle.
+    expect(recibe(g, { x: -1300, y: 0, z: 0 }).t).toBeCloseTo(50, 0);
+    expect(RECIBE_MAXIMO).toBeLessThanOrEqual(JUNTO_MAXIMO);
   });
   it("en la estela de su protector: detrás, cerca, sin tocarlo, moviéndose; si algo se cruza, lo dice", () => {
     const g = { ...ronda(false), linea: (t: number) => ronda(false).cuerpo(t)[0]! };
@@ -54,5 +48,15 @@ describe("D172: el emblema, aprendiz de su protector", () => {
     expect(a.detras).toBeGreaterThanOrEqual(50 + MARGEN_APRENDIZ + 20 - 1);
     const roca = { ...g, choca: ronda(true).choca };
     expect(revisaAprendiz(roca, { emblema: "emblema:prueba", protector: g.protector, largo: 40, cuerpo: a.cuerpo }).choques.length).toBeGreaterThan(0);
+  });
+  it("varios en fila (los cerdos del 1): cada uno, más atrás lo que se le pida, sin tocar al de delante", () => {
+    const g = { ...ronda(false), linea: (t: number) => ronda(false).cuerpo(t)[0]! };
+    const a = enEstela(g, 40, 20);
+    const b = enEstela(g, 40, 20, undefined, undefined, 40 + MARGEN_APRENDIZ);
+    expect(b.detras - a.detras).toBeCloseTo(40 + MARGEN_APRENDIZ, 6);
+    for (let t = 0; t < 100; t += 5) {
+      const A = a.cuerpo(t);
+      for (const q of b.cuerpo(t)) for (const p of A) expect(Math.hypot(q.x - p.x, q.z - p.z) - q.r - p.r).toBeGreaterThan(MARGEN_APRENDIZ - 15);
+    }
   });
 });

@@ -1,17 +1,16 @@
 import type { LevelId } from "@modules/levels/data/levels";
 import type { Personaje } from "@modules/tasks/application/personajes";
-import { enEstela, franjaLibre, type Aprendiz, type Bola, type CosaGuardada, type Franja, type Guardia } from "../domain/guardia";
+import { enEstela, recibe, type Aprendiz, type Bola, type CosaGuardada, type Guardia } from "../domain/guardia";
 import { ESCALA_EMBLEMA } from "../domain/emblema";
 import { EMBLEMA_S1 } from "@modules/sanctuary-one/application/personajes";
-import { ADULTO_M as CERDO_ADULTO } from "@modules/sanctuary-one/domain/cerdo";
-import { JORNADA_CERDO } from "@modules/sanctuary-one/domain/cerdo-miembro";
+import { ADULTO_M as CERDO_ADULTO, RECIEN_NACIDO_M as CERDO_NACE } from "@modules/sanctuary-one/domain/cerdo";
+import { GLOBE } from "@modules/sanctuary-one/data/globo";
 import { EMBLEMA_ANIMAL_S2, EMBLEMA_ANIMAL_S3, EMBLEMA_FONDO_S2, EMBLEMA_ISLA_S3 } from "@modules/aerial-sanctuary/application/personajes";
-import { JORNADA_MAESTRO } from "@modules/aerial-sanctuary/data/maestros";
-import { JORNADA_ABEJA } from "@modules/aerial-sanctuary/domain/abeja-miembro";
-import { LARGO_ABEJA } from "@modules/aerial-sanctuary/data/pupa-abeja";
-import { BORRON_REAL, PALOMA_REAL } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
-import { adultoLimulo } from "@modules/aerial-sanctuary/domain/limulo";
-import { PASO_ARRIBA } from "@modules/aerial-sanctuary/data/fondo-marino";
+import { LARGO_ABEJA, esferaAbeja } from "@modules/aerial-sanctuary/data/pupa-abeja";
+import { BORRON_REAL, NIDO_BORRON, NIDO_PALOMA, PALOMA_REAL } from "@modules/aerial-sanctuary/data/emblemas-segunda-parte";
+import { ANCHO_LIMULO, NACIDAS_LIMULO, adultoLimulo } from "@modules/aerial-sanctuary/domain/limulo";
+import { lugaresS2 } from "@modules/aerial-sanctuary/data/emblema-s2";
+import { alturaFosa } from "@modules/aerial-sanctuary/domain/terreno-fosa";
 import { censoS1, PROTECTOR_S1 } from "@modules/sanctuary-one/application/personajes";
 import { censoS2, censoS3, GUARDIAN_FONDO_S2, GUARDIAN_ISLA_S3, PROTECTOR_S2, PROTECTOR_S3 } from "@modules/aerial-sanctuary/application/personajes";
 import { LOBES, RECORRIDO_ANACONDA, TOWERS, BASE, WATER_Y } from "@modules/sanctuary-one/data/site";
@@ -122,6 +121,8 @@ function guardiaKraken(): Guardia {
     guarda: guardaKraken(tuneles),
     cerca: TALLA_KRAKEN.total / 4,
     linea: (t) => enRonda(R, VEL_KRAKEN * t).p,
+    // K2: its young by its own wake (the scene's, s2-emblema.ts): the adult's, worked out once, for every size.
+    estela: (largo, ancho) => (t) => aprendizDelKraken(R, VEL_KRAKEN * t, largo, ancho, TALLA_KRAKEN, { largo: adultoLimulo(), ancho: ANCHO_LIMULO * adultoLimulo() }).bolas,
     choca: (b: Bola) => {
       if (!libreEnNave(b, b.r)) return "la nave (su pared, el Sol y los planetas, el agujero negro o el eje)";
       return obst.find((o) => Math.hypot(b.x - o.c.x, b.y - o.c.y, b.z - o.c.z) < o.r + b.r)?.id ?? puertas.find((g) => Math.hypot(b.x - g.x, b.y - g.y, b.z - g.z) < b.r + 40)?.id ?? tuneles.find((t) => Math.hypot(b.x - t.centre.x, b.y - t.centre.y, b.z - t.centre.z) < b.r + Math.hypot(t.half.x, t.half.y, t.half.z))?.id;
@@ -149,51 +150,57 @@ export const GUARDIAS: Readonly<Record<string, () => Guardia>> = {
 /** Every emblem of every sanctuary's «Personajes» in its animal form: one per area (D172, «por ahora un emblema por área»). */
 export const emblemasAdultos = (): Personaje[] => Object.values(CENSOS).flatMap((c) => (c ? c() : [])).filter((p) => p.clase === "emblema" && p.forma === "animal");
 
+type P3 = { readonly x: number; readonly y: number; readonly z: number };
 /**
- * D172 (T133): AN ADULT EMBLEM'S APPRENTICESHIP. «Emblema adulto» (ours): the emblem in its animal form (its row of
- * clase «emblema», forma «animal») at its adult size; its human form lives its jornada. Its free time is the stretch of
- * that jornada it has to itself (`que`): then its adult body goes round with its protector, in its wake; outside it, its
- * jornada as before.
+ * K2 (Berón 2026-12-15 16:55; before, D172/J3, only in its free time): THE PAIRS, PROTECTOR AND EMBLEM, OF EACH AREA.
+ * Each emblem's protector receives it at its birth by its womb (its first contact: it «le hace de madre») and takes it
+ * along on its guard, in its wake, from its newborn size to its adult one. To change a protector or an emblem of an
+ * area, change its pair here (K5: the 1's second area may take the anaconda): the common test (guardias.test.ts) reads
+ * whatever is here, and fails for an emblem of «Personajes» without its pair.
  */
-export interface EntradaAprendiz {
-  /** Its protector's row. */
+export interface Pareja {
+  /** Its protector's row in «Personajes» (its guard: `GUARDIAS`). */
   readonly protector: string;
-  /** Its jornada (the stretches of its day) and the stretch that is its free time. */
-  readonly jornada: readonly { readonly desde: number; readonly que: string }[];
-  readonly libre: string;
-  /** Its adult body (m) and how wide (share of its length; ours). */
-  readonly largo: number;
+  /** Where it leaves its womb when it is born, in its protector's guard's world (m). */
+  readonly vientre: () => P3;
+  /** Its length at birth and grown (m), and how wide (share of its length; ours). */
+  readonly nace: number;
+  readonly adulto: number;
   readonly ancho: number;
 }
 
-/** THE REGISTER OF APPRENTICES: one per emblem's animal row (the common test fails if one has none). */
-export const APRENDICES: Readonly<Record<string, EntradaAprendiz>> = {
-  // The 1: the pig; its free time, swimming free in the sea in its giant pig's form (JORNADA_CERDO «nadar», 13–17 h).
-  [EMBLEMA_S1.id]: { protector: PROTECTOR_S1.id, jornada: JORNADA_CERDO, libre: "nadar", largo: CERDO_ADULTO, ancho: 0.35 },
-  // The 2's ship: the horseshoe crab; its human form lives as the maestros (JORNADA_MAESTRO «libre», 20–21:30 h).
-  [EMBLEMA_ANIMAL_S2]: { protector: PROTECTOR_S2, jornada: JORNADA_MAESTRO, libre: "libre", largo: adultoLimulo(), ancho: PASO_ARRIBA.anchoParte },
-  // The 2's floor: the blobfish; it has no jornada of its own yet: the maestros' (as the ship's emblem).
-  [EMBLEMA_FONDO_S2]: { protector: GUARDIAN_FONDO_S2, jornada: JORNADA_MAESTRO, libre: "libre", largo: BORRON_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.5 },
-  // The 3's kingdom: the bee; its free time, its rest (JORNADA_ABEJA «descansar», 18–19 h).
-  [EMBLEMA_ANIMAL_S3]: { protector: PROTECTOR_S3, jornada: JORNADA_ABEJA, libre: "descansar", largo: LARGO_ABEJA, ancho: 0.35 },
-  // The 3's island: the rock dove; no jornada of its own yet: the maestros'.
-  [EMBLEMA_ISLA_S3]: { protector: GUARDIAN_ISLA_S3, jornada: JORNADA_MAESTRO, libre: "libre", largo: PALOMA_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.4 },
+/** The island's dove's nest (data/emblemas-segunda-parte.ts NIDO_PALOMA; as aerial-sanctuary.ts places it): its ledge. */
+const nidoPaloma = (): P3 => {
+  const p = buildLayout(1.5, "nubes").graph.points.find((q) => q.id === NIDO_PALOMA.punto);
+  if (!p) throw new Error(`sin el punto ${NIDO_PALOMA.punto}`);
+  return { x: p.x + NIDO_PALOMA.dx, y: p.y + NIDO_PALOMA.repisa.alto, z: p.z + NIDO_PALOMA.dz };
 };
 
-/** Its free time (hours), from its jornada. */
-export const libreDeAprendiz = (emblema: string): Franja => {
-  const e = APRENDICES[emblema]!;
-  return franjaLibre(e.jornada, e.libre);
+/** THE REGISTER OF PAIRS: one per emblem's animal row (the common test fails if one has none). */
+export const PAREJAS: Readonly<Record<string, Pareja>> = {
+  // The 1: the pig, born in the water globe; it comes down its nozzle to the sea, where the anaconda waits for it.
+  [EMBLEMA_S1.id]: { protector: PROTECTOR_S1.id, vientre: () => ({ x: GLOBE.x, y: WATER_Y, z: GLOBE.z }), nace: CERDO_NACE, adulto: CERDO_ADULTO, ancho: 0.35 },
+  // The 2's ship: the horseshoe crab, born in the black hole; the kraken waits by it.
+  [EMBLEMA_ANIMAL_S2]: { protector: PROTECTOR_S2, vientre: () => lugaresS2().cuna.c, nace: NACIDAS_LIMULO[0]!.real * ESCALA_EMBLEMA, adulto: adultoLimulo(), ancho: ANCHO_LIMULO },
+  // The 2's floor: the blobfish, born in its nest on the sediment.
+  [EMBLEMA_FONDO_S2]: { protector: GUARDIAN_FONDO_S2, vientre: () => ({ x: NIDO_BORRON.x, y: alturaFosa(NIDO_BORRON.x, NIDO_BORRON.z), z: NIDO_BORRON.z }), nace: BORRON_REAL.larvaM.value * ESCALA_EMBLEMA, adulto: BORRON_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.5 },
+  // The 3's kingdom: the bee, out of its sphere already grown (a bee is born an adult: pupa-abeja.md).
+  [EMBLEMA_ANIMAL_S3]: { protector: PROTECTOR_S3, vientre: () => esferaAbeja(), nace: LARGO_ABEJA, adulto: LARGO_ABEJA, ancho: 0.35 },
+  // The 3's island: the rock dove, born in its nest on a cornice.
+  [EMBLEMA_ISLA_S3]: { protector: GUARDIAN_ISLA_S3, vientre: nidoPaloma, nace: PALOMA_REAL.pichonM.value * ESCALA_EMBLEMA, adulto: PALOMA_REAL.largoM.value * ESCALA_EMBLEMA, ancho: 0.4 },
 };
 
-/** Its apprentice's round over its protector's guard cycle: the kraken's, on its round (as the scene, s2-emblema.ts); the others', in their wake. */
-export function aprendizDe(emblema: string): Aprendiz {
-  const e = APRENDICES[emblema]!;
-  const ancho = e.ancho * e.largo;
-  if (e.protector === PROTECTOR_S2) {
-    const R = rondaKraken();
-    return { emblema, protector: e.protector, largo: e.largo, cuerpo: (t) => aprendizDelKraken(R, VEL_KRAKEN * t, e.largo, ancho).bolas };
-  }
+/** K2: where (when in its guard's cycle) its protector receives it, and how near its womb it comes then. */
+export const recepcionDe = (emblema: string): { readonly t: number; readonly d: number } => {
+  const e = PAREJAS[emblema]!;
+  return recibe(GUARDIAS[e.protector]!(), e.vientre());
+};
+
+/** Its round in its protector's wake over its guard's cycle at `largo` m (its protector's own wake, or `enEstela`); `atras` m farther back (K2: one behind another). */
+export function aprendizDe(emblema: string, largo: number = PAREJAS[emblema]!.adulto, atras = 0): Aprendiz {
+  const e = PAREJAS[emblema]!;
   const g = GUARDIAS[e.protector]!();
-  return { emblema, protector: e.protector, largo: e.largo, cuerpo: enEstela(g, e.largo, ancho).cuerpo };
+  const ancho = e.ancho * largo;
+  const cuerpo = g.estela && !atras ? g.estela(largo, ancho) : enEstela(g, largo, ancho, undefined, undefined, atras).cuerpo;
+  return { emblema, protector: e.protector, largo, cuerpo };
 }

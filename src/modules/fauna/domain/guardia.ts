@@ -35,6 +35,11 @@ export interface Guardia {
   readonly choca: (b: Bola) => string | undefined;
   /** D172: the line it swims or flies at time t (its middle, or its head), whose wake its apprentice follows; else its first ball. */
   readonly linea?: (t: number) => { readonly x: number; readonly y: number; readonly z: number };
+  /**
+   * K2: its own wake, if it has one (the kraken's, by its round: domain/kraken.ts aprendizDelKraken, the same in the
+   * scene): the body of its young of `largo` × `ancho` m at time t of its cycle. Without it, `enEstela`.
+   */
+  readonly estela?: (largo: number, ancho: number) => (t: number) => readonly Bola[];
 }
 
 /** How near a protector must come to what it guards, at most (nuestro): its own length (they are all ~3,6 km, D134). */
@@ -82,18 +87,19 @@ export function revisaGuardia(g: Guardia, n = 240): RevisionGuardia {
 }
 
 /**
- * D172 (T133; Berón 2026-12-15 14:40: «los emblemas hacen guardia, de aprendices»): EVERY ADULT EMBLEM IS ITS
- * PROTECTOR'S APPRENTICE. In its free time (the stretch of its own jornada it has to itself) its adult animal body goes
- * round with its protector, in its wake: behind it along the line it swims or flies, near, touching neither it nor
- * anything, moving for real; the rest of the day it lives its jornada in its human form, as before. One per area for now
- * (fauna/application/guardias.ts `APRENDICES`); the common test asks it of every emblem of «Personajes», those to come too.
+ * K2 (Berón 2026-12-15 16:55: «los emblemas pueden seguir a los protectores desde que nacen… que los protectores les
+ * hagan de madre apenas nacen, les reciban y sean su primer contacto»; before, D172/J3, only in its free time): EVERY
+ * EMBLEM GOES WITH ITS PROTECTOR FROM ITS BIRTH. Its protector comes to its womb as it is born (`recibe`: it is the first
+ * it meets) and then takes it along on its guard, in its wake, as it grows from its newborn size to its adult one; its
+ * human form, where it has one, keeps its jornada. One pair per area (fauna/application/guardias.ts `PAREJAS`); the
+ * common test asks it of every emblem of «Personajes», those to come too, whoever its protector.
  */
 export interface Aprendiz {
   /** Its row's id in «Personajes» (the emblem in its animal form). */
   readonly emblema: string;
   /** Its protector's row id. */
   readonly protector: string;
-  /** Its adult body's length (m). */
+  /** Its body's length (m): from its newborn size to its adult one. */
   readonly largo: number;
   /** Its body at time t of its protector's guard cycle (s): balls that cover it. */
   readonly cuerpo: (t: number) => readonly Bola[];
@@ -106,25 +112,26 @@ export interface Aprendiz {
 export const JUNTO_MAXIMO = 1500;
 /** How near it may come to its protector, skin to skin, at least (nuestro: it never touches it). */
 export const MARGEN_APRENDIZ = 30;
-
-/** A stretch of the day (hours, 0–24; it may wrap past midnight). */
-export interface Franja {
-  readonly desde: number;
-  readonly hasta: number;
-}
-/** Its free time: the stretch of its jornada (`dia`, by `desde`) that does `que`, until the next one. */
-export function franjaLibre(dia: readonly { readonly desde: number; readonly que: string }[], que: string): Franja {
-  const i = dia.findIndex((t) => t.que === que);
-  if (i < 0) throw new Error(`su jornada no tiene «${que}»`);
-  return { desde: dia[i]!.desde, hasta: dia[i + 1]?.desde ?? 24 };
-}
-/** Whether `hora` falls in the stretch. */
-export function enTiempoLibre(hora: number, f: Franja): boolean {
-  const h = ((hora % 24) + 24) % 24;
-  return f.desde <= f.hasta ? h >= f.desde && h < f.hasta : h >= f.desde || h < f.hasta;
-}
+/** K2: how near its protector must come to its womb's way out, skin to skin, to receive it at its birth (nuestro: «junto a él»). */
+export const RECIBE_MAXIMO = JUNTO_MAXIMO;
 
 type P = { x: number; y: number; z: number };
+/**
+ * K2: WHERE ITS PROTECTOR RECEIVES IT. The moment `t` of its guard's cycle when its body comes nearest to the womb's way
+ * out `vientre` (sampled `n` times), and how near (skin to skin, m): there it waits for the newborn, its first contact.
+ */
+export function recibe(g: Guardia, vientre: P, n = 480): { readonly t: number; readonly d: number } {
+  let best = { t: 0, d: Infinity };
+  for (let i = 0; i < n; i++) {
+    const t = (g.cicloS * i) / n;
+    for (const b of g.cuerpo(t)) {
+      const d = dist(b, vientre) - b.r;
+      if (d < best.d) best = { t, d };
+    }
+  }
+  return best;
+}
+
 /** The point at arc `a` (m, wrapping) of a closed sampled way with its cumulative lengths. */
 function enArco(ps: readonly P[], acc: readonly number[], a: number): { p: P; dir: P } {
   const total = acc[acc.length - 1]!;
@@ -151,8 +158,9 @@ function enArco(ps: readonly P[], acc: readonly number[], a: number): { p: P; di
  * of it keeps `MARGEN_APRENDIZ` from the protector's balls over a whole cycle (sampled). If something stands in the way
  * of its width there (it is wider than the protector), it goes a little to one side, level, the least that clears it.
  * Its body: `bolas` balls along its length, as wide as it. The line is sampled from a cycle before (it need not close).
+ * K2: `atras` m farther back still (several young in a row, as the 1's pigs: each behind the one before).
  */
-export function enEstela(g: Guardia, largo: number, ancho: number, n = 720, bolas = 3): { readonly detras: number; readonly lado: number; readonly cuerpo: (t: number) => Bola[] } {
+export function enEstela(g: Guardia, largo: number, ancho: number, n = 720, bolas = 3, atras = 0): { readonly detras: number; readonly lado: number; readonly cuerpo: (t: number) => Bola[] } {
   const lin = g.linea ?? ((t: number) => g.cuerpo(t)[0]!);
   const T = g.cicloS;
   // From −T to T: `n` samples a cycle.
@@ -187,9 +195,18 @@ export function enEstela(g: Guardia, largo: number, ancho: number, n = 720, bola
   for (let i = 0; i < m; i++) {
     const t = (T * i) / m;
     const P0 = g.cuerpo(t);
-    // Behind the hindmost of its body along the line.
+    // Behind the hindmost of its body along the line (of what lies in its way behind: K2, a protector curled round, as
+    // the anaconda on her ring, has its head «behind» its tail far to one side, which is not in its way).
     const { p, dir } = enArco(ps, acc, arcoEn(t));
-    const atras = Math.max(0, ...P0.map((q) => -((q.x - p.x) * dir.x + (q.y - p.y) * dir.y + (q.z - p.z) * dir.z) + q.r));
+    const atras = Math.max(
+      0,
+      ...P0.map((q) => {
+        const v = { x: q.x - p.x, y: q.y - p.y, z: q.z - p.z };
+        const a = v.x * dir.x + v.y * dir.y + v.z * dir.z;
+        const lado = Math.hypot(v.x - a * dir.x, v.y - a * dir.y, v.z - a * dir.z);
+        return lado <= q.r + r + MARGEN_APRENDIZ ? -a + q.r : 0;
+      }),
+    );
     D = Math.max(D, atras + MARGEN_APRENDIZ + largo / 2);
     const libre = (d: number) => cuerpoCon(d, 0)(t).every((b) => P0.every((q) => dist(b, q) - b.r - q.r >= MARGEN_APRENDIZ));
     while (!libre(D) && D < acc[acc.length - 1]! / 4) D += 10;
@@ -204,6 +221,7 @@ export function enEstela(g: Guardia, largo: number, ancho: number, n = 720, bola
     }
     return true;
   };
+  D += atras;
   let lado = 0;
   if (!limpio(0)) {
     for (let k = 1; k <= 20; k++) {

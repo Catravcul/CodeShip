@@ -1029,8 +1029,8 @@ function personasDelMapa(): AreaPerson[] {
     if (p.id === PROTECTOR_S2 && emblemaS2) return { desc: `${claseDe(p)} · ${emblemaS2.krakenHace}, de ronda por toda la nave`, at: mapPoint(emblemaS2.last.krakenAt, "entrenamiento") };
     if (p.id === EMBLEMA_ANIMAL_S2 && emblemaS2) {
       const l = emblemaS2.last;
-      // D172: in its free time, the adult swims the kraken's round in its wake (its apprentice).
-      if (l.aprendiz) return { desc: `${claseDe(p)} · adulto, aprendiz del kraken: en su tiempo libre hace la ronda con él`, at: mapPoint(l.aprendiz, "entrenamiento") };
+      // K2: from its birth it goes with the kraken, in its wake (while an egg grows, the one before, grown).
+      if (l.conKraken) return { desc: `${claseDe(p)} · ${l.lugar === "vientre" ? "adulto" : (l.etapa ?? l.lugar)}, con el kraken: va en su estela, en su guardia`, at: mapPoint(l.conKraken, "entrenamiento") };
       return { desc: `${claseDe(p)} · ${l.etapa ?? l.lugar}`, at: mapPoint(l.lugar === "vientre" ? (nodo?.centre ?? l.crabAt) : l.crabAt, "entrenamiento") };
     }
     const b = p.id.startsWith("abeja:") ? abeja?.dondeAbejas.find((q) => `abeja:${q.n}` === p.id) : undefined;

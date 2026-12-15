@@ -26,7 +26,7 @@ de la leyenda de Pontoppidan, que queda como su historia): manto de 1 275 × 1 0
 brazos (su intelecto: el pulpo real tiene ~500 millones de neuronas, dos tercios en los brazos), ojos ámbar que brillan y
 catorce brazos de 1 912 m con ventosas, tan largo como la anaconda del 1 (3,6 km). Vive agarrado a la cúpula de la nave,
 con los brazos por la pared, lejos del eje y de la compuerta de arriba y por encima de los pisos, el Sol y los planetas;
-sus brazos ondulan, exploran y se enroscan; guarda la cuna quieto, deja subir por el eje al cangrejo que sale, repta por
+sus brazos ondulan, exploran y se enroscan; guarda la cuna, recibe al cangrejo al nacer y lo lleva siempre en su estela, dentro de la nave (K1, K2), repta por
 la cúpula alrededor de la compuerta de día (con un chorro del sifón a ratos) y acecha de noche, oscuro y erizado; su
 armadura de placas es la fase 2, preparada y apagada ([emblemas-y-protectores.md](emblemas-y-protectores.md)). Los dos tienen su área en el Mapa. El **pulpo** queda solo de maestro, y el maestro que
 entra por el cangrejo es el **gusano de Pompeya** ([maestros-s2.md](maestros-s2.md)).
@@ -301,7 +301,9 @@ las olas internas; la fauna y la flora del fondo visibles».
   emblema, D130, ficción) pero **se ve como lo que es**: esculpido (`fauna/data/morfologia/esculturas-limulo.ts`, con su
   prueba: caparazón en herradura abombado, bisagra, opistosoma más estrecho, telson en punta, dos ojos; también en la
   galería) y apartado a la primera terraza de la pared exterior (`EMBLEMA_HADAL` −330, 160): su costado a ≥ 155 m y su
-  cabeza a ≥ 80 m de la compuerta siempre (`limulo-fondo.test.ts`). Al acercarse, un aviso dice qué es.
+  cabeza a ≥ 80 m de la compuerta siempre. Al acercarse, un aviso decía qué es. **K1 (Berón 2026-12-15 16:55: «el
+  cangrejo debería quedarse dentro de la nave»): se quitó del fondo**; el adulto vive con el kraken en la nave, y el
+  emblema del fondo es el pez borrón.
 - **El terreno** (`domain/terreno-fosa.ts`, `alturaFosa` y `tipoTerreno`, con prueba; Stewart y Jamieson 2018): la
   **llanura de sedimento** del eje (plana alrededor de la compuerta); la **pared exterior en cinco escalones** de fallas
   normales (terrazas y escarpes de roca); la **pared interior** con la **cicatriz de un deslizamiento** (x ≈ 150) y su
@@ -336,7 +338,7 @@ las olas internas; la fauna y la flora del fondo visibles».
 - **El cartel «☢ Planta nuclear»** no se leía de lejos (7,8 m a 2,4 km son ~2 px): ahora crece con la distancia para no bajar
   de ~2° a la vista (`cartelLegible`, `adapters/three/interior/sign.ts`): de cerca, su alto; desde el otro lado de la nave,
   se lee. ![El cartel de la planta desde 2,4 km](../screenshots/t129-cartel-planta-lejos.jpg)
-- Visto: el criadero del cangrejo herradura en el Mapa («Criadero del cangrejo herradura»); el kraken sólido (nadando contra
+- Visto: el criadero del cangrejo herradura en el Mapa (quitado en K2: el cangrejo va con el kraken); el kraken sólido (nadando contra
   su cuerpo se queda a ~1 m de su piel) y de su color (gris azulado con sus corazones rojos, sin verde: D2); un vuelo «Ir» de
   5,4 km de punta a punta de la nave, ~40 s (a la escala de la nave); en el fondo, nadando, la figura horizontal (1,5–1,7 m
   a lo largo, 0,4–0,6 m de alto) y el Mapa del fondo con teletransporte la deja al borde del sitio, mirándolo (A4).
@@ -369,8 +371,8 @@ data/centro-galactico.ts; Mercurio a ~0,2 m/s, Neptuno a ~0,8 m/s), y se anda, s
 
 ### Lo que queda
 
-- **Lo fijo en el agua planeado con las esferas quietas**: la ronda del kraken, el camino del cangrejo que sale y el
-  criadero se comprueban con las esferas en su sitio inicial (`libreDelSistemaSolar(…, 0)`); girando, un planeta puede
+- **Lo fijo en el agua planeado con las esferas quietas**: la ronda del kraken y el sitio donde recibe al cangrejo
+  (`recepcionKraken`) se comprueban con las esferas en su sitio inicial (`libreDelSistemaSolar(…, 0)`); girando, un planeta puede
   cruzar la ronda del kraken. Replanearlos por los huecos entre órbitas.
 - Al cargar una partida el giro vuelve a empezar (el reloj del centro no se guarda).
 - ~~La segunda compuerta~~: hecha en T97, ver [planta-nuclear.md](planta-nuclear.md).

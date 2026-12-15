@@ -413,9 +413,8 @@ export class Maestros {
     }
     // T77 (D98): duerme y descansa en su cama de la Residencia, a talla humana (entra como en su puesto).
     const cama = tr.que === "dormir" || tr.que === "descanso" || (tr.que === "libre" && p.def.emblema) ? this.camaEn?.(p.def.id) : undefined;
-    // D172 (T133): in its free time the emblem is its protector's apprentice: it goes to its room's door, leaves its human
-    // form there (it is not seen) and, in its adult crab's body, swims the kraken's round in its wake (s2-emblema.ts).
-    if (cama && tr.que === "libre") return { key: "aprendiz", at: cama.entrada, yaw: cama.yaw, rama: false, sala: "su aposento de la Residencia", entrada: cama.entrada, oculto: true, label: `${de}: en su tiempo libre deja su forma humana en su aposento y, en su forma de cangrejo adulto, hace la ronda de aprendiz con el kraken`, tarea: fijo("descansar") };
+    // (K2: in its free time the emblem rests in its room; its crab's body, from its birth, goes with the kraken: s2-emblema.ts.
+    // Before, D172, it left its human form there and swam the kraken's round in its adult body.)
     if (cama) {
       const duerme = tr.que === "dormir";
       const hace = duerme ? "duerme en su cama de la Residencia, a talla humana" : "descansa en su cama de la Residencia antes de dormir";

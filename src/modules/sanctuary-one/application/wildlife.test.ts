@@ -155,9 +155,15 @@ describe("T28: los viajes y las madres que defienden (D6, D10)", () => {
     for (const f of ["buceo", "respira"]) expect(fases.has(f), f).toBe(true);
     // A moment of a jump (its breathing is a pure function of time): its middle well over the water.
     const id = L.instances.indexOf(whale);
+    // K3: it goes up the crown's trunk now, so the first jump in the sea, on its way there (none under a roof).
     let tj = t0 + 100;
-    while (respirar(p.buceo!, tj, id).fase !== "salta" || respirar(p.buceo!, tj, id).salto < 0.9) tj += 0.25;
-    for (let t = tj - 1; t <= tj; t += 0.25) w.step(0.25, t, 1);
+    const salta = (t: number) => respirar(p.buceo!, t, id).fase === "salta" && respirar(p.buceo!, t, id).salto >= 0.9;
+    for (;;) {
+      while (!salta(tj)) tj += 0.25;
+      for (let t = tj - 1; t <= tj; t += 0.25) w.step(0.25, t, 1);
+      if (w.get(whale)!.viaje?.fase === "ida" && !/tronco/.test(w.get(whale)!.label)) break;
+      while (salta(tj)) tj += 0.25;
+    }
     expect(w.get(whale)!.label).toMatch(/salta fuera del agua/);
     expect(w.get(whale)!.haciendo).toBe("saltar");
     expect(w.get(whale)!.y).toBeGreaterThan(2);

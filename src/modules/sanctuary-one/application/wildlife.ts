@@ -11,7 +11,6 @@ import type { Instance } from "../data/layout";
 import { WATER_Y } from "../data/site";
 import { DEFENSAS_S1, type PlanViaje } from "../data/viajes";
 import { fueraDelCerdo, type CuerpoGigante } from "../domain/cerdo-miembro";
-import { TRUNK_HALF } from "../data/paso";
 import { enViaje, respirar, type FaseRespira, type FaseViaje, type ModoTramo } from "../domain/viajes";
 
 /**
@@ -366,7 +365,7 @@ export class Wildlife {
       y = surf + (deep - surf) * r.hondo + r.salto * plan.buceo.saltoL * d.z * a.scale;
       a.respira = r.fase;
       if (r.fase === "salta") haciendo = "saltar";
-      // D175: one too big for the trunk (the whale at ×2) waits by the tree's base, in the sea.
+      // D175: one too big for every trunk would wait by the tree's base, in the sea (K3: the whale has the crown's).
       if (v.fase === "estancia" && r.fase !== "salta") haciendo = "viajar";
       const paseo = v.fase === "estancia" ? `nada junto a la base de ${destino}: no cabe por el agua de su tronco` : v.fase === "vuelta" ? `vuelve a casa por las orillas desde ${destino}` : `se pasea por las orillas de los casquetes y la isla hacia ${destino}`;
       label = r.fase === "salta" ? "salta fuera del agua" : r.fase === "respira" ? "sale a respirar" : plan.tipo === "iceberg" ? "nada y pesca junto al iceberg" : paseo;
@@ -378,12 +377,12 @@ export class Wildlife {
     } else if (plan.tipo === "mar" && v.fase === "estancia" && plan.buceo && top !== undefined) {
       // T41: at the top under the water, eating its best food; up to the surface under the roof to breathe (no jumping
       // under a roof). The family round the food at its level where the trunk holds them (`corro`), else one over and
-      // one under the leader, a body's height and a little apart (the humpbacks: 15 m in a trunk 30 m across).
+      // one under the leader, a body's height and a little apart (the humpbacks: 30 m at ×2 in the crown's trunk, 34 m across: K3).
       const r = respirar(plan.buceo, t, this.ids.get(it)!);
       const surf = top - d.y * a.scale * 0.45;
       const eje = plan.ejes?.[k];
       const L2 = (d.z * a.scale) / 2;
-      const libre = eje ? TRUNK_HALF - 1 - L2 - Math.hypot(v.x - eje.x, v.z - eje.z) : 0;
+      const libre = eje ? eje.half - 1 - L2 - Math.hypot(v.x - eje.x, v.z - eje.z) : 0;
       corro = plan.puesto > 0 && libre >= L2 * 0.6 ? Math.min(L2 + 1, libre) : 0;
       const piso = Math.ceil(plan.puesto / 2) * (plan.puesto % 2 ? 1 : -1);
       const eat = Math.min(surf, v.y + (corro > 0 ? (plan.puesto % 2 ? 0.4 : -0.4) : piso * (d.y * a.scale + 0.6)));

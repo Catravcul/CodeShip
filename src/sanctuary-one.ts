@@ -24,7 +24,6 @@ import { AQUARIUM_AREA, buildS1Layout, TREE_CURRENT, treeWater } from "@modules/
 import { GLOBE, globeDepth } from "@modules/sanctuary-one/data/globo";
 import { carpetRoute, type CarpetStation } from "@modules/sanctuary-one/data/alfombras";
 import { CarpetStationsView } from "./adapters/three/carpet-stations";
-import { TRUNK_HALF } from "@modules/sanctuary-one/data/paso";
 import { CarpetStations } from "./ui/carpet-stations";
 import { personRule } from "@modules/sanctuary-one/data/overrides";
 import { blocked, placeAt, waterAt, type Body, type Floor } from "@modules/aerial-sanctuary/domain/walk";
@@ -593,7 +592,7 @@ const s1Map: AreaMap = {
     ...L.towers.flatMap((t) => {
       const sc = { edificio: t.id, casquete: capAt(t.x, t.z) };
       const box = (r: { x0: number; x1: number; z0: number; z1: number }, y: number, hy: number) => ({ centre: { x: (r.x0 + r.x1) / 2, y, z: (r.z0 + r.z1) / 2 }, half: { x: (r.x1 - r.x0) / 2, y: hy, z: (r.z1 - r.z0) / 2 } });
-      const TR = TRUNK_HALF + TREE.wall.value;
+      const TR = t.trunkHalf + TREE.wall.value;
       return [
         { centre: { x: t.x, y: t.rootHeight / 2, z: t.z }, half: { x: TR, y: t.rootHeight / 2, z: TR }, scope: sc, kind: "tronco" as const },
         ...t.floors.map((f) => ({ ...box(f.rect, f.y, 0.25), scope: sc, kind: "piso" as const })),

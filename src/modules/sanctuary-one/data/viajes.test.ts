@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { buildS1Layout, AQUARIUM_AREA, TRUNK_ROOT_Y } from "./layout";
 import { model } from "./catalog";
 import { GLOBE, globeCell } from "./globo";
-import { TRUNK_HALF } from "./paso";
 import { BASE, WATER_Y, onLand, orillas } from "./site";
 import { BUCEO, CANALES, cabeEnTronco, CIMA_AGUA, COMIDA_FAVORITA, COMIDA_MARINA, DEFENSAS_FUENTES, DEFENSAS_S1, SIN_DEFENSA, VELOCIDADES, planViajes } from "./viajes";
 import { conductaDe } from "@modules/fauna/data/morfologia/conductas-catalogo";
@@ -60,7 +59,8 @@ describe("los marinos se pasean por las orillas y suben a la cima bajo el agua (
     const mar = familias();
     expect(new Set(mar.map(([it]) => it.model))).toEqual(new Set(MARINOS));
     for (const [it, p] of mar) {
-      expect(p.rutas.length, it.name).toBe(2);
+      // Two trees in turns; the whale (K3), the only tree whose trunk holds it.
+      expect(p.rutas.length, it.name).toBe(it.model === "ballena" ? 1 : 2);
       expect(p.horario.vuelve).toBe(true);
       for (const r of p.rutas) {
         const pts = tramos(r.puntos);
@@ -85,16 +85,21 @@ describe("los marinos se pasean por las orillas y suben a la cima bajo el agua (
   });
 
   it("sube por el agua del tronco hasta la cima bajo el agua: pasa bajo el casco de la base, su cuerpo cabe en el tronco y allí le espera su mejor comida", () => {
-    // D175: the whale at ×2 (30 m) does not fit the trunk (30 m): it waits by the base, in the sea; the rest go up.
+    // K3: the whale at ×2 (30 m) does not fit the ordinary trunks (30 m) but the crown's tree's (34 m, the Residencia's):
+    // it goes up that one; the rest up any. Nobody waits by a base any more (D175's wait).
+    const cima = L.towers.find((t) => t.cima)!;
     expect(cabeEnTronco("ballena", L.instances)).toBe(false);
+    expect(cabeEnTronco("ballena", L.instances, cima.trunkHalf)).toBe(true);
     for (const m of MARINOS.filter((x) => x !== "ballena")) expect(cabeEnTronco(m, L.instances), m).toBe(true);
-    for (const [it, p] of familias().filter(([x]) => x.model === "ballena")) for (const r of p.rutas) expect(r.puntos.every((q) => q.modo !== "subir"), it.name).toBe(true);
-    for (const [it, p] of familias().filter(([x]) => cabeEnTronco(x.model, L.instances))) {
+    for (const [it, p] of familias().filter(([x]) => x.model === "ballena")) expect(p.destinos, it.name).toEqual([cima.building]);
+    for (const [it, p] of familias()) for (const r of p.rutas) expect(r.puntos.some((q) => q.modo === "subir"), it.name).toBe(true);
+    for (const [it, p] of familias()) {
       const d = model(it.model).size;
       const L2 = (d.z * (it.scale ?? 1)) / 2;
       p.rutas.forEach((r, k) => {
         const end = r.puntos[r.puntos.length - 1]!;
         const t = L.towers.find((q) => q.building === p.destinos[k])!;
+        const TRUNK_HALF = t.trunkHalf;
         const trunk = L.world.waters.find((w) => w.area === `${t.id}:tronco`)!;
         // Under the water at the top, with room for its body all round.
         expect(end.y, it.name).toBeLessThan(trunk.yTop - (d.y * (it.scale ?? 1)) / 2);

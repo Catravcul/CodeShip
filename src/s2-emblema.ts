@@ -6,7 +6,9 @@ import { ESFERA } from "@modules/aerial-sanctuary/data/esfera";
 import { largo } from "@modules/aerial-sanctuary/domain/vuelo-esferas";
 import { CICLO_LIMULO, CRIANZA_LIMULO, ETAPAS_LIMULO, REPASO_LIMULO_S, avanzaLimulo, limuloEn, repasoLimulo, type LimuloAhora, type LugarLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { criaderoLimulo, salidaLimulo, type CriaderoLimulo, type SalidaLimulo } from "@modules/aerial-sanctuary/data/criadero-limulo";
-import { bolasKraken, chorroKraken, esquivaKraken, fueraDeBolas, giroKraken, krakenEnNave, salidaCangrejo, tramoKraken, type BolaKraken, type KrakenEnNave, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
+import { avanceKraken, bolasKraken, chorroKraken, esquivaKraken, fueraDeBolas, krakenEnRonda, salidaCangrejo, tramoKraken, type BolaKraken, type KrakenEnNave, type RondaKraken, type TareaKraken } from "@modules/aerial-sanctuary/domain/kraken";
+import { RONDA_KRAKEN, rondaKraken } from "@modules/aerial-sanctuary/data/ronda-kraken";
+import { libreDelSistemaSolar } from "@modules/aerial-sanctuary/data/centro-galactico";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { morfologia } from "@modules/fauna/data/morfologia";
 import { pose } from "@modules/fauna/data/morfologia/gestos";
@@ -28,9 +30,9 @@ type P3 = { x: number; y: number; z: number };
  * next molt would not fit) it leaves for the deep, by the top hatch. Its cinematic (as the pig's, D104): the review of
  * its prenatal stages, then its birth and its swim out; it plays when she first enters the black hole and at each
  * hatching. The kraken (domain/kraken.ts, T115: a giant octopus of huge head, as long as the anaconda; drawn by
- * s2-kraken.ts) clings to the upper dome with its fourteen arms over the wall; it watches while an egg grows in the black
- * hole, lets the crab by when one goes up the axis to the top hatch, crawls slowly round the hatch by day (with a jet of
- * its siphon now and then) and lies in wait by night. Its human form lives with the maestros (s3-biome.ts).
+ * s2-kraken.ts; D166) swims its round through the whole ship, mantle first; it guards while an egg grows in the black
+ * hole and by day (with a jet of its siphon now and then), stops to let the crab by when one goes up the axis to the
+ * top hatch and lies in wait by night. Its human form lives with the maestros (s3-biome.ts).
  */
 export class S2Emblema {
   readonly root = new THREE.Group();
@@ -55,7 +57,9 @@ export class S2Emblema {
   private readonly luz: THREE.PointLight;
   private readonly luzCria: THREE.PointLight;
   private readonly kraken: KrakenS2;
-  private krakenYaw: number;
+  /** D166: its round through the whole ship and how far along it it is (m). */
+  private readonly ronda: RondaKraken = rondaKraken();
+  private krakenS: number = RONDA_KRAKEN.inicio;
   private readonly krakenCabeza = new THREE.Vector3();
   private krakenQue: TareaKraken = "guarda";
   private salida: readonly P3[] = [];
@@ -152,9 +156,8 @@ export class S2Emblema {
     const c = compuerta("compuerta-arriba");
     const fin = c ? dondeCompuerta({ ...ESFERA.centre, r: ESFERA.r }, c, 40) : { x: C.x, y: ESFERA.centre.y + ESFERA.r - 40, z: C.z };
     this.salidaFin = { x: fin.x, y: fin.y, z: fin.z };
-    // The kraken (T115): a giant octopus clinging to the upper dome (s2-kraken.ts, from domain/kraken.ts).
-    this.krakenYaw = this.S.yawKraken;
-    this.kraken = new KrakenS2(this.S.esfera, this.S.yawKraken);
+    // The kraken (T115; D166): a giant octopus swimming its round through the whole ship (s2-kraken.ts, from domain/kraken.ts).
+    this.kraken = new KrakenS2(this.ronda, this.krakenS);
     this.root.add(this.kraken.root);
     parent.add(this.root);
     // Its way out (T120): worked out a little after loading (~0,4 s of A*), not in the first frames.
@@ -240,14 +243,14 @@ export class S2Emblema {
         })()
       : this.ahora();
     this.pinta(ahora);
-    // The kraken: watches while an egg grows in the black hole, lets the crab by when it goes up to the top hatch, crawls
-    // round the hatch by day (all of it, round the sphere's axis: what it reaches stays the same), still by night.
+    // The kraken (D166): swims its round through the whole ship by day and while an egg grows in the black hole; stops
+    // where it is to let the crab by when it goes up to the top hatch, and by night.
     const porArriba = ahora.lugar === "se-va" || (ahora.lugar === "nace" && CRIANZA_LIMULO.donde === "fondo");
     const tr = tramoKraken(hour, ahora.lugar === "vientre", porArriba);
     this.krakenQue = tr.que;
-    const chorro = tr.que === "ronda" && chorroKraken(this.t);
-    if (tr.que === "ronda") this.krakenYaw += giroKraken(dt, S.esfera, this.t);
-    this.kraken.update(dt, this.t, this.krakenYaw, tr.que, tr.vivo, chorro);
+    const chorro = tr.nada && chorroKraken(this.t);
+    if (tr.nada) this.krakenS = (this.krakenS + avanceKraken(dt, this.t)) % this.ronda.largo;
+    this.kraken.update(dt, this.t, this.krakenS, tr.que, tr.vivo, chorro, camera.position);
     this.krakenVivo = tr.vivo;
     const cab = this.kraken.cabezaEn(this.krakenCabeza);
     const lomo = { x: cab.x, y: cab.y, z: cab.z };
@@ -336,7 +339,7 @@ export class S2Emblema {
       // Born: out of the black hole to its nursery (or, with `fondo`, to the top hatch), swimming upside down.
       if (!this.salida.length) {
         const desde = { x: C.x, y: C.y, z: C.z };
-        this.salida = CRIANZA_LIMULO.donde === "fondo" ? salidaCangrejo(this.S.esfera, this.krakenYaw, desde, this.salidaFin) : [desde, { x: cr.suelo.x + up.x * 3, y: cr.suelo.y + up.y * 3, z: cr.suelo.z + up.z * 3 }];
+        this.salida = CRIANZA_LIMULO.donde === "fondo" ? salidaCangrejo(this.S.esfera, 0, desde, this.salidaFin) : [desde, { x: cr.suelo.x + up.x * 3, y: cr.suelo.y + up.y * 3, z: cr.suelo.z + up.z * 3 }];
         this.salidaLargo = largo(this.salida);
       }
       const w = this.enSalida(a.sale ?? 0);
@@ -372,10 +375,10 @@ export class S2Emblema {
     return (this.sale ??= salidaLimulo(this.L, this.cria));
   }
 
-  /** T120: the kraken's body now, in world m (recomputed every `CADA_KRAKEN` s: it crawls slowly). */
+  /** T120: the kraken's body now, in world m (recomputed every `CADA_KRAKEN` s). */
   krakenAhora(): KrakenEnNave {
     if (!this.krakenK || this.t - this.krakenDesde > CADA_KRAKEN) {
-      this.krakenK = krakenEnNave(this.S.esfera, this.krakenYaw, this.t, this.krakenVivo);
+      this.krakenK = krakenEnRonda(this.ronda, this.krakenS, this.t, this.krakenVivo);
       this.krakenBolasK = bolasKraken(this.krakenK, 10);
       this.krakenDesde = this.t;
     }
@@ -406,7 +409,11 @@ export class S2Emblema {
   }
 
   esquivaKraken<T extends P3>(pts: readonly T[]): P3[] {
-    return esquivaKraken(pts, this.S.esfera, this.krakenAhora());
+    // (Its detours keep clear of the Sun's and the planets' bubbles too.)
+    return esquivaKraken(pts, this.S.esfera, this.krakenAhora(), undefined, (a, b) => {
+      for (let f = 0; f <= 1; f += 0.1) if (!libreDelSistemaSolar({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: a.z + (b.z - a.z) * f }, 20)) return false;
+      return true;
+    });
   }
 
   private enSalida(s: number): { p: P3; yaw: number } {
@@ -425,6 +432,14 @@ export class S2Emblema {
     return { p: w[w.length - 1]!, yaw: 0 };
   }
 
+  /** Where the kraken is along its round (m; the live checks can move it). */
+  get krakenEn(): number {
+    return this.krakenS;
+  }
+  set krakenEn(s: number) {
+    this.krakenS = ((s % this.ronda.largo) + this.ronda.largo) % this.ronda.largo;
+    this.krakenDesde = -Infinity;
+  }
   /** The kraken's task now (the live checks). */
   get krakenHace(): TareaKraken {
     return this.krakenQue;
@@ -432,7 +447,7 @@ export class S2Emblema {
 }
 
 /** How often the kraken's body is worked out again for the others (s). */
-const CADA_KRAKEN = 2;
+const CADA_KRAKEN = 0.5;
 
 /** The point at `f` (0–1) of a way and the way's direction there. */
 function enCamino(w: readonly P3[], f: number): { p: P3; dir: P3 } {

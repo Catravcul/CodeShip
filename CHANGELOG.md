@@ -5,6 +5,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-15
 - T127: el Mapa del 1 como el del 2 y el 3: solo lugares de interés en los mismos chips, el plano de cada lugar de sus datos, «Ir» a un personaje con teletransporte frente a él y siguiéndolo (común en `tasks/application/seguir.ts`), y prueba de que cada teletransporte deja de pie.
+- T124 (D164–D166): el kraken, sin boca, con brazos el doble de gruesos y 1,6 veces más largos; sus cordones nerviosos con un ganglio por ventosa y sus tres corazones latiendo brillan a través de la piel, y su músculo se marca; nada su ronda por toda la nave (planetas, pisos, Sol, compuertas y cuna) sin atravesar nada; nadando tampoco se le atraviesa (D1); registro común de guardias con una prueba para todos los protectores ([emblemas-y-protectores.md](docs/design/emblemas-y-protectores.md)).
 - D169: los docs de Cold Sanctuary, copiados en `docs/cold-sanctuary/`; resumen de los hechiceros avanzados (quarks, energía nuclear, edificios de plasma) en [hechiceros-avanzados.md](docs/design/hechiceros-avanzados.md); plan del día en [plan-2026-12-15.md](docs/plan-2026-12-15.md).
 
 ## 2026-12-14

@@ -7,7 +7,7 @@ import { TRUNK_ROOT_Y } from "@modules/sanctuary-one/data/layout";
 import { DRIFT, landscape } from "@modules/sanctuary-one/data/paisaje";
 import { DERIVA, VARADO, bergHalf } from "@modules/sanctuary-one/data/iceberg";
 import { ML_ADULTO } from "@modules/sanctuary-one/domain/pulpo";
-import { BAILE_COBRA, DIBUJO, LOMO, aOrilla, anchoA, anilloDesde, asomarse, bailaCobra, escalaAnaconda, giroDentro, holguraRadio, llevar, lomoPisos, radioLibre, tamanoAnaconda, usoGlobo, type Obstaculo, type P3, type PuntoLomo, type PulpoCerca, type TareaAnaconda } from "@modules/sanctuary-one/domain/anaconda";
+import { BAILE_COBRA, DIBUJO, LOMO, NADA_ANACONDA, aOrilla, anchoA, anilloDesde, asomarse, bailaCobra, escalaAnaconda, giroDentro, holguraRadio, llevar, lomoPisos, radioLibre, tamanoAnaconda, usoGlobo, type Obstaculo, type P3, type PuntoLomo, type PulpoCerca, type TareaAnaconda } from "@modules/sanctuary-one/domain/anaconda";
 import { ANACONDA, CABEZA_ANCHO, esqueletoAnaconda, grosorEn, proporcionesAnaconda } from "@modules/fauna/data/morfologia/anaconda";
 import { DIAS, proporciones } from "@modules/fauna/data/morfologia/pulpo";
 import { TREE } from "@modules/aerial-sanctuary/data/facts";
@@ -29,8 +29,8 @@ import { FiguraMorfologica } from "./morfologia";
 const ESCALA = escalaAnaconda(proporciones(DIAS.adulto).cabeza * ML_ADULTO);
 /** The way's points, m apart. */
 const PASO = 2;
-/** How fast she swims, m/s (ficción: her size; a lap of her way round the trees in under five minutes). */
-const NADA = 20;
+/** How fast she swims (domain/anaconda.ts NADA_ANACONDA; also her guard, fauna/application/guardias.ts). */
+const NADA = NADA_ANACONDA;
 /** Her body's rings, m apart, and the sides of each. */
 const ANILLO_M = 8;
 const LADOS = 18;

@@ -8,6 +8,13 @@
 > campos `pulpoK`/`pulpos` de la partida siguen. `sanctuary-one.ts` y `s1-models.ts` ya no lo crean; el globo de agua es
 > solo de la anaconda. Lo de abajo describe cómo era en el 1.
 
+> **El kraken del 2 (D150, D164–D166; [emblemas-y-protectores.md](emblemas-y-protectores.md)) es otro pulpo gigante**,
+> el protector del 2, sobre el mismo pulpo real (`fauna/data/morfologia/pulpo.ts`): desde T124 **sin boca** (sus catorce
+> brazos, el doble de gruesos y 1,6 veces más largos, cubren la base de la cabeza), con sus **cerebros y corazones a la
+> vista** (en cada brazo el cordón nervioso con un ganglio por ventosa; en el manto los tres corazones latiendo, ninguno
+> en los brazos: real, Hochner 2012, Wells y Smith 1987, Wells 1979), su **músculo** marcado (hidrostato de fibras
+> longitudinales, transversales y oblicuas: Kier y Stella 2007) y su **ronda por toda la nave** (D166).
+
 Pedido de Berón (2026-11-29): «el pulpo… nace y comienza a retirar sus tentáculos hasta cubrir el área del globo, eso es
 incorrecto… siendo un recién nacido ya debería llegar a ocupar el porcentaje de área… una vez nacido, debería salir por
 debajo… este pulpo será un miembro del santuario y tendrá su ciclo de vida de pulpo pero tendrá inteligencia humana…

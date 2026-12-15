@@ -260,7 +260,8 @@ describe("gestos: andar, volar, nadar, comer, alerta, calma", () => {
   });
 
   it("comer mueve la boca: mandíbulas, probóscide o la mandíbula de los vertebrados", () => {
-    for (const m of comen) {
+    // (Salvo quien no tiene boca: el kraken, D164.)
+    for (const m of comen.filter((x) => !x.sinBoca)) {
       const bocas = m.esqueleto.filter((h) => ["mandibula-insecto", "proboscide", "mandibula", "pico"].includes(h.rol) && h.rango);
       expect(bocas.length, m.id).toBeGreaterThan(0);
       // H8: comer va por fases (comer.ts) en ciclos de hasta 14 s: se mira el ciclo entero.

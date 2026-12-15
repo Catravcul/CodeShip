@@ -4,7 +4,7 @@ import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { CRIANZA_LIMULO, LIMULO, PRENATALES_LIMULO, adultoLimulo } from "../domain/limulo";
 
 import type { CriaderoLimulo } from "./criadero-limulo";
-import { ANACONDA_JUEGO, BRAZOS_KRAKEN, MENTE_PULPO, NOCHE_KRAKEN, TALLA_KRAKEN, escalaKraken, krakenEnNave, LEYENDA_KRAKEN, type KrakenEnNave } from "../domain/kraken";
+import { ANACONDA_JUEGO, BRAZOS_KRAKEN, CORAZONES_KRAKEN, MENTE_PULPO, NOCHE_KRAKEN, TALLA_KRAKEN, escalaKraken, LEYENDA_KRAKEN } from "../domain/kraken";
 
 /**
  * THE 2'S EMBLEM AND PROTECTOR IN THE SHIP (D129, D130, T101; the kraken, D133, D134, T103; docs/design/emblemas-y-protectores.md): where the
@@ -15,18 +15,15 @@ import { ANACONDA_JUEGO, BRAZOS_KRAKEN, MENTE_PULPO, NOCHE_KRAKEN, TALLA_KRAKEN,
 /**
  * Its places (ours), worked out once on first use (data/montana.ts imports this file while it is still loading, and the
  * black hole's place hangs from the sphere's, which hangs from montana.ts): the horseshoe crab's cradle (the middle of
- * the black hole and its clean ball, data/agujero-negro.ts); the kraken (domain/kraken.ts, T115: a giant octopus as long
- * as the anaconda) where it clings at its first heading, on the upper dome with its arms spread over the wall; and the
- * Mapa's lookouts: inside the black hole, by the cradle (one enters to see the birth), and on the axis, high over the
- * Sun's bubbles, facing it on the dome. Checked in emblema-s2.test.ts.
+ * the black hole and its clean ball, data/agujero-negro.ts); the kraken's scale (domain/kraken.ts: a giant octopus as
+ * long as the anaconda; its round through the whole ship, D166, is data/ronda-kraken.ts); and the Mapa's lookouts:
+ * inside the black hole, by the cradle (one enters to see the birth), and on the axis, high over the Sun's bubbles,
+ * where its round is seen go by. Checked in emblema-s2.test.ts.
  */
 export interface LugaresS2 {
   readonly cuna: { readonly c: { readonly x: number; readonly y: number; readonly z: number }; readonly r: number };
   readonly esfera: { readonly x: number; readonly y: number; readonly z: number; readonly r: number };
   readonly escalaKraken: number;
-  /** Its heading at the start (rad) and where it lies then. */
-  readonly yawKraken: number;
-  readonly kraken: KrakenEnNave;
   readonly miradorCuna: { readonly x: number; readonly y: number; readonly z: number };
   readonly miradorKraken: { readonly x: number; readonly y: number; readonly z: number };
 }
@@ -34,8 +31,6 @@ export interface LugaresS2 {
 export const MIRA_CUNA = { lejos: 7, alto: -1.5 } as const;
 /** The kraken's lookout (ours, T115): on the axis, this far under the top. */
 export const MIRA_KRAKEN = { bajoTecho: 2050 } as const;
-/** Its first heading (ours): it clings to the dome on the north (+z) side, its eyes on the ship's middle. */
-export const YAW_KRAKEN = Math.PI / 2;
 let LUGARES: LugaresS2 | undefined;
 export function lugaresS2(): LugaresS2 {
   if (LUGARES) return LUGARES;
@@ -46,11 +41,9 @@ export function lugaresS2(): LugaresS2 {
     cuna: { c: B, r: NACIMIENTO_EMBLEMA_S2.radio },
     esfera,
     escalaKraken: escalaKraken(),
-    yawKraken: YAW_KRAKEN,
-    kraken: krakenEnNave(esfera, YAW_KRAKEN),
     // T111: close to the egg (1,55 m at ×776), a little above it, so it is seen big on a phone (before: 44 m away).
     miradorCuna: { x: B.x, y: B.y + MIRA_CUNA.alto, z: B.z - MIRA_CUNA.lejos },
-    // T115: on the axis, ~2 km from its head, high over the planets: its head and arms seen whole on the dome.
+    // T115: on the axis, high over the planets (D166: its round never comes into the axis' column).
     miradorKraken: { x: esfera.x, y: esfera.y + esfera.r - MIRA_KRAKEN.bajoTecho, z: esfera.z },
   };
   return LUGARES;
@@ -101,9 +94,9 @@ export function buildEmblemaS2(b: Pick<HollowBuilder, "point" | "link" | "area">
     island: "entrenamiento",
     label: "Protector: el kraken",
     desc:
-      `El protector del santuario 2, el kraken: un pulpo gigante (ficción) de ${BRAZOS_KRAKEN} brazos, piel gris azulada y rugosa y ojos ámbar que brillan, con una cabeza enorme: su manto mide el doble que el de un pulpo para sus brazos, porque lo que más resalta de él es su intelecto. Lo real del pulpo: ~${Math.round(MENTE_PULPO.neuronas / 1e6)} millones de neuronas, dos tercios en los brazos (cada uno tantea por su cuenta); ${MENTE_PULPO.cerebro}; ${MENTE_PULPO.aprende}; ${MENTE_PULPO.herramientas}. Su historia es la de la leyenda noruega (Pontoppidan, 1752–53): ${LEYENDA_KRAKEN.bajio}. ` +
+      `El protector del santuario 2, el kraken: un pulpo gigante (ficción) de ${BRAZOS_KRAKEN} brazos, piel gris azulada y rugosa y ojos ámbar que brillan, con una cabeza enorme, porque lo que más resalta de él es su intelecto; sin boca ni pico: sus brazos, anchos y largos, cubren toda la base de su cabeza (D164). Lo real del pulpo: ~${Math.round(MENTE_PULPO.neuronas / 1e6)} millones de neuronas, dos tercios en los brazos (cada uno tantea por su cuenta); ${MENTE_PULPO.cerebro}; ${MENTE_PULPO.aprende}; ${MENTE_PULPO.herramientas}. Sus cerebros y corazones se ven: en cada brazo el cordón nervioso con un ganglio por ventosa, y en el manto sus ${CORAZONES_KRAKEN.branquiales.value + CORAZONES_KRAKEN.sistemico.value} corazones (dos branquiales y uno sistémico; ninguno en los brazos), latiendo; brillan a través de la piel (eso es nuestro). Sus brazos son un hidrostato muscular, todo músculo: fibras longitudinales, transversales y oblicuas. Su historia es la de la leyenda noruega (Pontoppidan, 1752–53): ${LEYENDA_KRAKEN.bajio}. ` +
       `Tan grande como la anaconda del 1: manto de ${m(T.manto.largo)} × ${m(T.manto.ancho)} m, cabeza de ${m(T.cabeza.ancho)} m de ancho con ojos de ${m(T.ojo)} m y brazos de ${m(T.brazo.largo)} m y ${m(T.brazo.grosor)} m de grueso en su raíz: ${m(T.total)} m de punta a punta, como ella (${m(ANACONDA_JUEGO.largo)} m). ` +
-      `Vive agarrado a la cúpula de la nave como un pulpo en el techo de su guarida, con los brazos por la pared, lejos del eje y de la compuerta de arriba (la salida de la cuna) y por encima de los pisos, el Sol y los planetas. Guarda la cuna: mientras se gesta un cangrejo herradura en el agujero negro, quieto, mirándolo; cuando uno se va a lo hondo, le deja subir por el eje; con la cuna sin huevo, de día repta despacio por la cúpula alrededor de la compuerta, explorando la pared con las puntas y con un chorro del sifón a ratos, y de noche (de ${NOCHE_KRAKEN.desde} a ${NOCHE_KRAKEN.hasta} h) acecha quieto, oscuro y erizado como la roca.`,
+      `Hace guardia por toda la nave (D166): nada su ronda con el manto por delante y los brazos detrás, por el plano de los planetas, junto a cada burbuja de pisos, el Sol, las compuertas y el agujero negro (la cuna del emblema), sin atravesar nada ni cruzar el eje, por donde sube el cangrejo herradura al irse (entonces se para y le deja pasar). De día nada a ~8 m/s con un chorro del sifón a ratos; de noche (de ${NOCHE_KRAKEN.desde} a ${NOCHE_KRAKEN.hasta} h) acecha quieto donde está, oscuro y erizado.`,
     reality: "ficcion",
     // Under the top of the dome it clings to (a box under the roof: layout.test.ts).
     centre: { x: S.esfera.x, y: S.esfera.y + S.esfera.r - 485, z: S.esfera.z },

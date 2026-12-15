@@ -6,7 +6,8 @@ import { NACIDAS_LIMULO, adultoLimulo } from "../domain/limulo";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { ESFERA } from "./esfera";
 import { AGUJERO_NEGRO, NACIMIENTO_EMBLEMA_S2, libreDelSistemaSolar } from "./centro-galactico";
-import { distanciaAlKraken, krakenEnNave, salidaCangrejo, ANACONDA_JUEGO, TALLA_KRAKEN } from "../domain/kraken";
+import { distanciaAlKraken, krakenEnRonda, ANACONDA_JUEGO, TALLA_KRAKEN } from "../domain/kraken";
+import { rondaKraken } from "./ronda-kraken";
 import { buildLayout } from "./layout";
 import { obstaculosVuelo } from "./montana";
 import { compuerta, dondeCompuerta } from "./compuertas";
@@ -23,53 +24,13 @@ describe("D129, D130 (T101): el emblema y el protector del 2 en la nave", () => 
     expect(d3(MIRADOR_CUNA, CUNA_S2.c)).toBeLessThan(CUNA_S2.r);
   });
 
-  it("el kraken (T103, D134; T115 pulpo): tan largo como la anaconda del 1, agarrado a la mitad de arriba de la esfera", () => {
+  it("el kraken (T103, D134; D164): tan largo como la anaconda del 1; su mirador, en el eje, libre de todo y lejos de su ronda (D166)", () => {
     expect(TALLA_KRAKEN.total).toBeCloseTo(ANACONDA_JUEGO.largo, 6);
     expect(S.esfera).toEqual({ ...E.centre, r: E.r });
-    expect(S.kraken.manto.c.y).toBeGreaterThan(E.centre.y + E.r / 2);
-    expect(S.kraken.boca.y).toBeGreaterThan(E.centre.y + E.r / 2);
-  });
-
-  it("no atraviesa nada: ni los pisos, ni el Sol y los planetas, ni las compuertas, ni la esclusa de arriba, en ningún giro", () => {
-    const L = buildLayout(1);
-    const obst = obstaculosVuelo(L);
-    const arriba = dondeCompuerta({ ...E.centre, r: E.r }, compuerta("compuerta-arriba")!);
-    const planta = dondeCompuerta({ ...E.centre, r: E.r }, compuerta("compuerta-planta")!);
-    const tuneles = L.areas.filter((a) => /compuerta-.*:tunel$|^planta-nuclear:compuerta$/.test(a.id));
-    for (const [yaw, t] of [[0, 0], [0.9, 4], [2.2, 9], [3.7, 23], [5.1, 51]] as const) {
-      const K = krakenEnNave(S.esfera, yaw, t, 1);
-      for (const b of K.brazos)
-        for (let i = 0; i + 1 < b.length; i++)
-          for (const f of [0, 0.5]) {
-            const p = { x: b[i]!.x + (b[i + 1]!.x - b[i]!.x) * f, y: b[i]!.y + (b[i + 1]!.y - b[i]!.y) * f, z: b[i]!.z + (b[i + 1]!.z - b[i]!.z) * f };
-            const r = K.grosor[i]! / 2;
-            expect(d3(p, E.centre) + r).toBeLessThan(E.r);
-            expect(libreDelSistemaSolar(p, r), `${yaw} ${i}`).toBe(true);
-            for (const o of obst) expect(d3(p, o.c), o.id).toBeGreaterThan(o.r + r);
-            for (const g of [arriba, planta]) expect(d3(p, g)).toBeGreaterThan(r + 40);
-            for (const t of tuneles) expect(p.y - r, t.id).toBeGreaterThan(t.centre.y + t.half.y + 20);
-          }
-      // Its head and mantle, over the planets and inside.
-      for (const e of [K.manto, K.cabeza])
-        for (const s of [-1, 1])
-          for (const a of [0, 1, 2]) {
-            const p = { x: e.c.x + e.ejes[a]!.x * e.semi[a]! * s, y: e.c.y + e.ejes[a]!.y * e.semi[a]! * s, z: e.c.z + e.ejes[a]!.z * e.semi[a]! * s };
-            expect(d3(p, E.centre)).toBeLessThan(E.r);
-            expect(libreDelSistemaSolar(p, 0)).toBe(true);
-            for (const g of [arriba, planta]) expect(d3(p, g)).toBeGreaterThan(40);
-          }
-      // The crab's way out (143 m long when it leaves) clears it and every ball with no door but the black hole's.
-      const camino = salidaCangrejo(S.esfera, yaw, CUNA_S2.c, dondeCompuerta({ ...E.centre, r: E.r }, compuerta("compuerta-arriba")!, 40));
-      for (let j = 1; j < camino.length; j++)
-        for (let f = 0; f <= 1; f += 0.05) {
-          const a = camino[j - 1]!;
-          const c = camino[j]!;
-          expect(distanciaAlKraken({ x: a.x + (c.x - a.x) * f, y: a.y + (c.y - a.y) * f, z: a.z + (c.z - a.z) * f }, K)).toBeGreaterThan(75);
-        }
-      expect(distanciaAlKraken(MIRADOR_KRAKEN, K)).toBeGreaterThan(60);
-    }
     expect(libreDelSistemaSolar(MIRADOR_KRAKEN, 10)).toBe(true);
     expect(d3(MIRADOR_KRAKEN, E.centre)).toBeLessThan(E.r - 10);
+    const R = rondaKraken();
+    for (let s = 0; s < R.largo; s += 250) expect(distanciaAlKraken(MIRADOR_KRAKEN, krakenEnRonda(R, s, s / 8, 1))).toBeGreaterThan(60);
   });
 
   it("T111 (D145): el mirador de la cuna, cerca del huevo (1,55 m), para que se vea grande", () => {
@@ -136,14 +97,14 @@ describe("T120 (D158): el cangrejo crecido se va por un camino libre hasta la co
       expect(libreDelSistemaSolar(p, mitad)).toBe(true);
     }
   });
-  it("libre del kraken, ronde por donde ronde (pase por donde pase, en cualquier momento)", () => {
+  it("libre del kraken, ronde por donde ronde (D166: se para donde esté de su ronda y le deja pasar)", () => {
     const ps = muestras(0, w.length).filter((_, i) => i % 3 === 0);
-    for (const yaw of [0, 1, 2.2, Math.PI, 4.4, 5.5])
-      for (const t of [0, 47]) {
-        const K = krakenEnNave(S.esfera, yaw, t, 1);
-        for (const p of ps) expect(distanciaAlKraken(p, K), `yaw ${yaw}`).toBeGreaterThan(mitad);
-      }
-  });
+    const R = rondaKraken();
+    for (let s = 0; s < R.largo; s += 300) {
+      const K = krakenEnRonda(R, s, 0, 0.2);
+      for (const p of ps) expect(distanciaAlKraken(p, K), `s ${s}`).toBeGreaterThan(mitad);
+    }
+  }, 60_000);
   it("entra por la compuerta (agrandada para él, T110): su último tramo sube por el eje del pozo", () => {
     const g = compuerta("compuerta-arriba")!;
     const boca = dondeCompuerta({ ...E.centre, r: E.r }, g);

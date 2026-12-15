@@ -6,10 +6,14 @@
 
 ## I. Ronda de Berón 2026-12-15 08:24 ([plan-2026-12-15.md](plan-2026-12-15.md), D164–D169)
 
-- [ ] **I1** · T124 · Kraken sin boca: los brazos ocupan toda la base, ×2 de ancho y ×1,6 de largo (a la talla de la
+- [x] **I1** · T124 · Kraken sin boca: los brazos ocupan toda la base, ×2 de ancho y ×1,6 de largo (a la talla de la
   anaconda); ganglios de los brazos y tres corazones del manto a la vista; músculo marcado; ronda por toda la nave.
-- [ ] **I2** · T124 · Guardia de todos los protectores: registro común y prueba que obliga a cada protector (los futuros
-  también) a tener su ronda (moverse, cubrir lo que guarda, no atravesar nada).
+  Hecho: corona cerrada sin pico, brazos de 2,4 mantos y 243 m (3 569 m en total); cordón con 64 ganglios por brazo y
+  tres corazones latiendo (45/min) que brillan; fibras marcadas; ronda de ~24 km por toda la nave (`data/ronda-kraken.ts`,
+  con su prueba contra la nave real). Visto en vivo ([captura](screenshots/t124-kraken-sin-boca.jpg)).
+- [x] **I2** · T124 · Guardia de todos los protectores: registro común y prueba que obliga a cada protector (los futuros
+  también) a tener su ronda (moverse, cubrir lo que guarda, no atravesar nada). Hecho: `fauna/domain/guardia.ts`,
+  `fauna/application/guardias.ts` (`GUARDIAS`, `CENSOS` por `LevelId`) y `guardias.test.ts` con los cinco protectores.
 - [ ] **I3** · T125 · Santuario 8, el Sol: nivel 8, escena de plasma, ofanim (ojo central sin párpado, anillos de ojos que
   miran por los dos lados, ojos de capas como agujeros negros), mente por hilos y charla multidireccional, edificios de
   plasma; Doménica como ofanim.
@@ -126,7 +130,7 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 ## D. Santuario 2
 
 - [x] **D1** · El vuelo libre con joystick atraviesa al kraken. Hecho: volando, su cuerpo (las bolas que lo cubren) la
-  aparta a su piel (`fueraDeBolas`, con prueba). Falta: nadando sin volar.
+  aparta a su piel (`fueraDeBolas`, con prueba). Hecho (T124): nadando sin volar, también (`frameFree`).
 - [x] **D2** · La luz azul de la nave tiñe al kraken de verde. Hecho: la niebla del agua de la nave ya no tiñe sus
   materiales (el velo del agua sigue). Falta verlo en vivo.
 - [x] **D3** · Nadando, la figura va casi vertical (pose de `personFigure`). Hecho en el fondo: la pose sí es horizontal

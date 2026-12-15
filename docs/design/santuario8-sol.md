@@ -1,14 +1,16 @@
 # Santuario 8: el Sol (D167, T125)
 
 Una civilización de plasma sobre la fotosfera. Decisión: [plan-2026-12-15.md](../plan-2026-12-15.md) D167; los
-hechiceros del nivel más alto: [hechiceros-avanzados.md](hechiceros-avanzados.md). La misión al núcleo y la llegada a la
-Tierra (D168) son de T126: aquí queda la escena preparada para ella (§8).
+hechiceros del nivel más alto: [hechiceros-avanzados.md](hechiceros-avanzados.md). La primera misión del juego (D168,
+T126): bajar al centro del Sol, el pozo que parece el universo y la llegada a la Tierra como humana (§9). **La partida
+nueva empieza aquí**: la portada elige el 8 si no hay partida que continuar.
 
 Código: dominio `src/modules/sol/` (puro, con pruebas), dibujo `src/adapters/three/ofanim.ts` y `sol-plasma.ts`, burbujas
 `src/ui/burbujas.ts`, entrada `src/santuario-sol.ts` (nivel 8 de la portada, `levels.ts` id `sol`).
 Capturas: [portada](../screenshots/s8-portada.png), [charla](../screenshots/s8-charla-grupo.png),
 [cúpula de plasma](../screenshots/s8-cupula-plasma.png), [mancha](../screenshots/s8-mancha.png),
-[umbra y acogida](../screenshots/s8-umbra-acogida.png).
+[umbra y acogida](../screenshots/s8-umbra-acogida.png), [el pozo, ya humana](../screenshots/s8-pozo-universo.jpg),
+[la llegada a la Tierra](../screenshots/s8-llegada-tierra.jpg).
 
 ## 1. Las capas del Sol (real, con fuente) — `data/capas.ts`
 
@@ -82,7 +84,7 @@ Puentes de la Paciencia y la Sala de la Constancia. Nadie atraviesa su plasma (`
   mira, **A** sube, **X** baja, **L/R** marchas ×1/×3/×6/×9, «−» **Mapa** (edificios, manchas, el punto de descenso, los
   grupos y **Personajes**, con «Ir» volando por encima de lo que pisa la recta o de un salto si eligió teletransporte; la
   guía «El Sol por capas» encima), captura la **Vista** (3.ª persona por defecto; en 1.ª la cámara es su ojo central y no
-  se ve a sí misma), inicio los **Ajustes**. «+» queda libre para las misiones (T126).
+  se ve a sí misma), inicio los **Ajustes**, «+» las **Misiones** (§9).
 - **Rendimiento**: 10–13 llamadas de dibujo en total (anillos, 3 capas de ojos centrales y 3 de ojos de anillo
   instanciadas; un tubo fundido por edificio), ~0,4 M triángulos; resolución dinámica.
 
@@ -92,14 +94,62 @@ Anillos de oro pálido iluminados desde abajo (la luz viene de la fotosfera). La
 la blanca deja ver el iris en el centro y brilla en el borde (fresnel); el iris deja ver el núcleo negro, que solo deja un
 hilo de luz en su borde. Diseño original: no copia ninguna obra.
 
-## 8. Lo que queda preparado para T126
+## 8. Lo que usa la misión
 
 - `PUNTO_DESCENSO` (`data/escena.ts`): en el centro de la umbra de la mancha grande, libre de plasma (prueba); está en el
   Mapa (categoría «Misión»).
 - `recorridoAlNucleo()` y `capaEn()` (`data/capas.ts`): las capas que se cruzan, con sus profundidades y números.
-- `motor(f, { temperaturaK, presionBar })`: lo que ve y piensa un ofan a cada temperatura y presión (en el núcleo, de
-  sobra).
-- El gancho de pruebas `window.codeshipSol` (`poner`, `vista`, `ir`, `irA`, `pos`, `info`).
+- `motor(f, { temperaturaK, presionBar })`: lo que ve un ofan a cada temperatura y presión (bajando, en todas direcciones).
+- El gancho de pruebas `window.codeshipSol` (`poner`, `vista`, `ir`, `irA`, `pos`, `info`; y de la misión `mision`,
+  `etapa(n)`, `bajar(prof, x, z)`, `abrirMisiones`, `irEtapa`, `saltar`, `trans`, `humana`).
+
+## 9. La primera misión: del Sol a la Tierra (D168, T126)
+
+Berón: «El juego de Codeship comienza en el santuario 8 con la misión de ir al centro del Sol. Doménica era un ser del
+Sol (una ofanim). Un día va hasta el núcleo y allí encuentra un pozo que parece el universo; entra y aparece en la Tierra
+transformada en humana.»
+
+- **La partida nueva empieza en el 8**: `levels.ts` `FIRST_LEVEL = "sol"` y `level.ts` `firstPick` (con pruebas): sin
+  partida que continuar la portada elige el Sol; con una, la suya («Continuar»), como siempre. El selector sigue igual y
+  las partidas guardadas no se tocan (el 8 aún no guarda: I7).
+- **En el sistema de misiones común**: la ventana «Misiones» de la guía (`ui/mission-guide.ts`, la misma del 1 y del 3)
+  con el **«+» del mando**; la flecha arriba (al punto de descenso, en km reales) y el haz de luz sobre él. Su plano es un
+  **corte del Sol** con sus capas, cada etapa numerada en su borde y la Tierra aparte, «por definir».
+- **Las etapas** (`domain/mision.ts`, puro con pruebas; textos en `data/mision.ts`):
+
+| # | Etapa | Se cumple | Dato |
+| --- | --- | --- | --- |
+| 1 | Vuela al punto de descenso (umbra de la mancha grande) | estar a < 30 m de él, por debajo de 45 m | umbra ~3 700 K (real, MSFC) |
+| 2 | Baja (X) por la zona convectiva hasta la tacoclina | 208 710 km de hondo (30 % del radio) | real (MSFC) |
+| 3 | Cruza la zona radiativa hasta el núcleo | 521 775 km (75 %) | real (MSFC) |
+| 4 | Baja por el núcleo hasta el centro | 97 % del radio | 1,571 × 10⁷ K, 2,477 × 10¹¹ bar (NASA Fact Sheet) |
+| 5 | Entra en el pozo que parece el universo | tocar su boca, en su turno | ficción |
+| 6 | Aparece en la Tierra, ya humana | al acabar la cinemática | lugar por definir (Berón) |
+
+- **Las reglas** (`avanzar`, `puedeBajar`, `profMaximaM`, `entraEnPozo`): van en orden; bajar dos capas de golpe cumple
+  las dos; subir no deshace nada (se recuerda lo más hondo); la fotosfera no se abre hasta llegar al punto de descenso;
+  no se baja más allá del centro (el pozo); en el pozo solo se entra en su turno, sobre su boca y tocándola.
+- **El descenso** (modo «interior», `adapters/three/sol-interior.ts`): en el punto de descenso, X al fondo la mete en el
+  Sol; con el mismo mando baja (X), sube (A; arriba del todo sale a la fotosfera) y se mueve en planta (120 m del eje).
+  **Escala (licencia)**: el radio entero, 695 700 km, en 720 m (1 m ≈ 966 km): a ×1 son 2 min, a ×9 menos de medio. El
+  plasma de alrededor cambia con la capa: la zona convectiva hierve en columnas que suben y bajan (naranja), en la
+  radiativa la luz rebota en zigzag (amarillo pálido), el núcleo es blanco y destella (fusión). Dos velos marcan la
+  tacoclina y el borde del núcleo; al cruzarlos un aviso lo dice. La línea de lugar: la capa, los km bajo la fotosfera
+  (y el %), la temperatura (NASA, interpolada dentro de la capa: licencia) y cuánto ve. «Ir» de la guía la baja sola
+  hasta la capa de su etapa (o de un salto con teletransporte); tocar el mando la devuelve.
+- **El pozo** (ficción nuestra): en el centro mismo, un lago de 22 m con un borde de plasma blanco; su superficie es una
+  ventana: según desde dónde se mire se ven estrellas, nebulosas violetas y azules y galaxias espirales, como un cielo
+  infinito bajo ella.
+- **La transformación** (cinemática de cámara `domenica-humana`, 18 s, con «Saltar»; [cinematicas.md](cinematicas.md)):
+  la ofanim baja sobre el lago y sus anillos se cierran sobre su ojo hasta desaparecer; un destello; Doménica sale del lago
+  humana (su figura de siempre). La Magnate narra; Doménica piensa «(¿Esto son… manos?)».
+- **La llegada a la Tierra (provisional)**: un prado bajo cielo azul con un cartel «Punto de llegada provisional · por
+  definir (Berón)» (`LLEGADA_TIERRA`). Anda con el joystick. En «Misiones» la misión sale hecha y queda un paso
+  **«Sigue en el santuario 1, ya humana» (provisional)**: «Ir» empieza una partida nueva del 1 (`boot.ts` `goFromSun`), el
+  juego humano de siempre.
+
+**Queda (Berón, I5)**: dónde de la Tierra aparece y las misiones para llegar al santuario 1; guardar el progreso de la
+misión con la partida del 8 (I7). En la Tierra el mando aún dice «Volar» y A/X (no hacen nada).
 
 ## Pendiente (Berón)
 

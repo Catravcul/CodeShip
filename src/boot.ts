@@ -95,6 +95,28 @@ function goThroughClouds(): boolean {
   return true;
 }
 
+/**
+ * From the Sun to the Earth (D168, T126): the first mission ends on Earth, human; until Berón decides where she appears
+ * and the missions to reach sanctuary 1 (pendientes.md I5), the 8's page left «terrestre» here before reloading and a
+ * new game of the 1 starts at once (the human game as it was), with no start screen. Kept games are not touched.
+ */
+const FROM_SUN_KEY = "codeship.desde-sol";
+function goFromSun(): boolean {
+  let to: string | null = null;
+  try {
+    to = sessionStorage.getItem(FROM_SUN_KEY);
+    sessionStorage.removeItem(FROM_SUN_KEY);
+  } catch {
+    return false;
+  }
+  if (to !== "terrestre") return false;
+  startSession({ slotId: book.newSlot(), resume: undefined });
+  performance.mark("codeship-inicio-elegido");
+  showLoading("terrestre");
+  void import("./sanctuary-one");
+  return true;
+}
+
 /** The zone of the 3 a game starts in, as far as the start screen knows (aerial-sanctuary.ts `ZONA` decides). */
 function zonaInicial(slot: SaveSlot | undefined): ZonaEscena | undefined {
   const q = new URLSearchParams(location.search).get("zona");
@@ -134,7 +156,7 @@ const start = new StartScreen(
 );
 // La galería de morfología (docs/design/morfologia.md), una escena de desarrollo: `?morfologia` (o `?morfologia=<id>`).
 if (new URLSearchParams(location.search).has("morfologia")) void import("./morfologia-galeria");
-else if (!goOn() && !goThroughClouds()) start.open();
+else if (!goOn() && !goThroughClouds() && !goFromSun()) start.open();
 performance.mark("codeship-inicio");
 // Test hook, only in dev builds or with `?prueba` (tools/experiencia/inicio.mjs reads the map's view).
 if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba")) (window as unknown as { codeshipInicio: StartScreen }).codeshipInicio = start;

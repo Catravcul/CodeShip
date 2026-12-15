@@ -1,4 +1,5 @@
-import { levelChoices, type Level, type LevelChoice } from "@modules/levels/domain/level";
+import { firstPick, levelChoices, type Level, type LevelChoice } from "@modules/levels/domain/level";
+import { FIRST_LEVEL } from "@modules/levels/data/levels";
 import type { SaveSlot } from "@modules/saves/domain/save-slot";
 import type { SlotNotice } from "@modules/saves/application/save-book";
 import { MapWindow, markPicked, optionsHtml, type MapOption } from "./map-window";
@@ -89,9 +90,8 @@ export class StartScreen {
     });
     this.list = this.win.el.querySelector(".ss-list")!;
     this.renderCards();
-    // The playable level highest on the map (space, the game of now) is picked to start with (with a kept game, its level).
-    const top = [...this.levels].sort((a, b) => b.at.y - a.at.y).find((l) => !this.choices.find((c) => c.id === l.id)?.locked);
-    this.sel.pick(this.choices.find((c) => c.action === "Continuar")?.id ?? top?.id);
+    // D168 (T126): a new game starts in the 8, the Sun (with a kept game, its level, «Continuar»).
+    this.sel.pick(firstPick(this.levels, this.choices, FIRST_LEVEL));
     window.addEventListener("resize", this.onResize);
   }
 

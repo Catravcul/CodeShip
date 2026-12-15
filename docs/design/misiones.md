@@ -1,5 +1,11 @@
 # Misiones de Nevaeh
 
+> **La primera misión del juego** (D168, T126) no es de Nevaeh: en el santuario 8, Doménica, una ofanim, baja de la
+> fotosfera al centro del Sol por sus capas reales, entra en el pozo que parece el universo y aparece en la Tierra
+> convertida en humana. Usa la misma guía de misiones (la ventana «Misiones» con el «+» del mando, la flecha y el haz) y
+> sus etapas son puras (`modules/sol/domain/mision.ts`): [santuario8-sol.md §9](santuario8-sol.md). La partida nueva
+> empieza ahí. Lo que sigue en la Tierra hasta el santuario 1 está por definir (Berón, I5).
+
 Continúa [bucle-de-juego.md](bucle-de-juego.md), [nano-net.md](nano-net.md) y [navegacion.md](navegacion.md).
 
 Dirección del diseñador: subyugar todos los asteroides es una misión **secundaria**. La magnate del Santuario Frío, **Nevaeh**, pide por radio que se subyuguen los **más importantes**, y esos quedan **marcados en el mapa**. Según avanza la historia se desbloquean misiones más difíciles: subyugar una **luna** y, al final, un **planeta** (Marte).

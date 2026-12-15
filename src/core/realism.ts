@@ -52,6 +52,8 @@ export const AREA_MOTION = {
   "santuario-aereo-agua": "agua",
   // Sanctuary 1: its ice, land and tree floors, and its water (the sea, the lagoon, the trunks).
   "santuario-terrestre": "gravedad",
+  // Sanctuary 8: the Sun pulls (274 m/s² at the photosphere, NASA); the ofanim fly on it, and on Earth she walks (T126).
+  "santuario-sol": "gravedad",
 } as const satisfies Readonly<Record<string, AreaMotion>>;
 
 export type AreaId = keyof typeof AREA_MOTION;

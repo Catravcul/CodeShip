@@ -24,6 +24,8 @@ El diseñador es Berón; escribe en español: responder en español, corto.
 - Al cambiar un sistema, actualizar su `docs/design/*.md`. Mantener este archivo corto.
 - Relevo ([docs/relevo.md](docs/relevo.md)): al pasar de ~400k tokens, cerrar los procesos que se dejaron corriendo y
   escribir el relevo; una sesión nueva lee primero el último relevo (los terminados, en `docs/relevos-archivo.md`).
+- Trabajo largo e independiente (un ítem de una ronda): un hilo del proyecto con su rama y su PR; partes cortas de una
+  tarea: subagentes ([docs/agentes.md](docs/agentes.md) «Hilos del proyecto o subagentes»).
 - Varios agentes solo para tareas independientes por archivo, como mucho 4 a la vez, cada uno en su worktree con su PR a
   `integracion` (lo fusiona la sesión principal); reglas y comandos en [docs/agentes.md](docs/agentes.md).
 - Al añadir algo, mira qué catálogo actualizar y qué prueba lo vigila: [docs/guardas.md](docs/guardas.md); lo aprendido

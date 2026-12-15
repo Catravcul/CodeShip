@@ -3,6 +3,23 @@
 Lo que la sesión principal pasa a cada agente que lanza (además de su fila del plan). El porqué y el relevo, en
 [relevo.md](relevo.md) § «Varios agentes a la vez»; dónde chocan las ramas, en [conocimiento/ramas.md](conocimiento/ramas.md).
 
+## Hilos del proyecto o subagentes
+
+En Claude (proyecto con coordinador) hay dos formas de trabajar en paralelo; se elige así:
+
+| | Hilos del proyecto | Subagentes dentro de una sesión |
+| --- | --- | --- |
+| Para qué | Trabajo **largo e independiente** que Berón sigue por separado: una ronda o un ítem de `pendientes.md` (J1, J2…), un santuario | Partes **cortas** de una sola tarea: revisar o editar archivos distintos, buscar, medir |
+| Quién lo abre | El coordinador (se le pide desde el chat del proyecto o con un mensaje) | La sesión del hilo, con la herramienta Agent |
+| Rama y PR | Cada hilo, su rama `claude/…` desde `integracion` y **su PR**; marca sus ítems `[x]` en el mismo PR | Trabajan en la rama del hilo (o en un worktree, como abajo); un solo PR, el del hilo |
+| Contexto | Cada hilo tiene su conversación con Berón, sus preguntas y su checklist | No hablan con Berón: devuelven un informe a la sesión |
+| Choques | Un hilo no toca los archivos ni los ítems de otro hilo abierto; si debe, se lo dice a ese hilo | Cada subagente, solo sus archivos |
+
+- Una ronda de Berón con varios ítems independientes: **un hilo por ítem o grupo** (como mucho 4 a la vez, como los
+  agentes); los que dependen de otro, en el mismo hilo o después.
+- Dentro de un hilo, subagentes solo si su tarea se parte en trozos independientes por archivo; si no, lo hace él.
+- Antes de abrir el PR, cada hilo pasa el revisor (abajo).
+
 ## Cuándo repartir y cuándo no
 
 - Repartir ahorra tiempo, no tokens: cada agente relee el contexto desde cero.

@@ -594,6 +594,11 @@ function nodosTundra(): AreaMap["nodes"] {
   }));
 }
 const TUNDRA_PREFIJO = "tundra:";
+/** Where the tundra's places are boxed on the ice's map (by the land island). */
+const PASO_TUNDRA_EN = (() => {
+  const c = nodosTundra()[0]!.centre;
+  return { x: c.x, y: c.y, z: c.z };
+})();
 const s1Map: AreaMap = {
   vehicle: "santuario-1",
   nodes: [...goable.map((a) => ({
@@ -634,7 +639,7 @@ let rideYaw = 0;
 function goTo(id: string): void {
   // K5: a place of the tundra loads it (or, in it, goes there); a place of the ice, from the tundra, brings her back.
   if (id.startsWith(TUNDRA_PREFIJO)) return void enterTundra(id.slice(TUNDRA_PREFIJO.length));
-  if (tundra) leaveTundra();
+  leaveTundra();
   const a = areaById.get(id);
   if (!a) return;
   const to = arrival(a);
@@ -722,8 +727,8 @@ function personasS1(): AreaPerson[] {
     }
     // K5: the tundra's guardian and emblem: where they are if she is there, else in the tundra (its second part).
     if (c.id === GUARDIAN_TUNDRA_S1.id || c.id === EMBLEMA_TUNDRA_S1.id) {
-      const w = tundra ? (c.id === GUARDIAN_TUNDRA_S1.id ? tundra.dondeMamut() : tundra.dondeCria()) : undefined;
-      return { desc: `${claseDe(c)} · en la tundra de Wrangel (la segunda parte del 1)`, at: w ?? { x: 0, y: 0, z: 0 } };
+      // On the ice's map, where the tundra's places are (its chip's boxes, by the land island).
+      return { desc: `${claseDe(c)} · en la tundra de Wrangel (la segunda parte del 1)`, at: { ...PASO_TUNDRA_EN } };
     }
     if (c.id === EMBLEMA_S1.id) {
       const e = pigs.sacoEn;
@@ -737,7 +742,7 @@ function personasS1(): AreaPerson[] {
 function goToPerson(name: string): void {
   // K5: the tundra's two, in the tundra (by its mammoth, or by the lemming's nest).
   if (name === GUARDIAN_TUNDRA_S1.id || name === EMBLEMA_TUNDRA_S1.id) return void enterTundra(name === GUARDIAN_TUNDRA_S1.id ? "mamut" : "nido");
-  if (tundra) leaveTundra();
+  leaveTundra();
   const p = people.find((q) => q.name === name);
   // Where they are now: a person (staff, maestro, a born pig), the anaconda's head or the pig in its globe.
   const donde = (): { x: number; y: number; z: number } | undefined => {
@@ -2028,6 +2033,8 @@ function cineCerdo(): void {
 // when she comes back. While she is there the ice waits as it was; the pad keeps the Mapa, the settings and the zoom.
 let tundra: TundraEscena | undefined;
 let yendoTundra = false;
+/** She chose a place of the ice (or went back) while the tundra was still loading: it is not opened. */
+let tundraCancelada = false;
 /** A7: each cover stays up at least this long (as the 2's gates, ours). */
 const PORTADA_MIN_MS = 1200;
 async function enterTundra(destino?: string): Promise<void> {
@@ -2037,11 +2044,13 @@ async function enterTundra(destino?: string): Promise<void> {
   }
   if (yendoTundra) return;
   yendoTundra = true;
+  tundraCancelada = false;
   auto = undefined;
   showLoading("terrestre", document.body, "tundra");
   const t0 = performance.now();
   try {
     const m = await import("./s1-tundra");
+    if (tundraCancelada) return;
     camera.up.set(0, 1, 0);
     tundra = m.crearTundra({ renderer, camera, walker, say, ...(destino ? { destino } : {}) });
     // What is at hand and the mission's arrow are the ice's: they go while she is in the tundra.
@@ -2054,6 +2063,7 @@ async function enterTundra(destino?: string): Promise<void> {
   }
 }
 function leaveTundra(): void {
+  if (yendoTundra) tundraCancelada = true;
   const t = tundra;
   if (!t) return;
   tundra = undefined;

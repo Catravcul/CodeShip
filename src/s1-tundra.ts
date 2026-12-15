@@ -33,6 +33,8 @@ export interface TundraHost {
 /** Her eyes over the ground (m) and her pace (m/s: a run, nuestro; the tundra is wide and the Mapa takes her to each place). */
 const OJOS_M = 1.65;
 const PASO_MS = 6;
+/** The young's wake is worked out every so many metres of its growth (nuestro). */
+const PASO_ESTELA_M = 10;
 
 export class TundraEscena {
   readonly scene = new THREE.Scene();
@@ -70,6 +72,13 @@ export class TundraEscena {
     this.mamut.root.name = "mamut-tundra";
     s.add(this.mamut.root, this.madre.root, this.cria.root);
     this.poblar();
+    // The wakes of its young, from its birth to grown (while the cover is up).
+    const nace = LEMMING_REAL.criaM.value * ESCALA_EMBLEMA;
+    const adulto = LEMMING_REAL.largoM.value * ESCALA_EMBLEMA;
+    for (let k = nace; ; k = Math.min(adulto, k + PASO_ESTELA_M)) {
+      this.estelas.set(k, enEstela(this.guardia, k, 0.4 * k).cuerpo);
+      if (k >= adulto) break;
+    }
     const ll = sitiosTundra().find((q) => q.id === "llegada")!;
     this.yo.x = ll.x;
     this.yo.z = ll.z;
@@ -182,15 +191,15 @@ export class TundraEscena {
     return true;
   }
 
-  /** The young's body in the mammoth's wake at its size (rounded to 5 m: the wake is worked out once per size). */
+  /**
+   * The young's body in the mammoth's wake at its size: the nearest of the sizes worked out as the scene is built (every
+   * `PASO_ESTELA_M` from its birth to grown: `enEstela` takes tens of ms, never inside a frame).
+   */
   private estela(largo: number): (t: number) => Bola[] {
-    const k = Math.max(5, Math.round(largo / 5) * 5);
-    let e = this.estelas.get(k);
-    if (!e) {
-      e = enEstela(this.guardia, k, 0.4 * k).cuerpo;
-      this.estelas.set(k, e);
-    }
-    return e;
+    let best = 0;
+    let d = Infinity;
+    for (const k of this.estelas.keys()) if (Math.abs(k - largo) < d) (d = Math.abs(k - largo)), (best = k);
+    return this.estelas.get(best)!;
   }
 
   private mamutCerca(): boolean {

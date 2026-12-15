@@ -5,9 +5,9 @@
  * S1: the anaconda; S2: the kraken's arms from the corners and its head over the top; S3: the dragon of clouds and
  * lightning; the second parts' guardians (D163; A7, Berón 2026-12-15: «imagen por área de sanctuary»): the island's
  * Quetzalcoatlus, its wings spread over the top and down the sides, and the bottom's Ichthyotitan, swimming round the
- * picture in the plankton it lights; the 1's tundra's woolly mammoth (K5), walking along the top edge. Which area has which: ui/loading-pictures.ts `PORTADAS`. Pure (an SVG string).
+ * picture in the plankton it lights; the 1's savanna's deinothere (K7), walking along the top edge. Which area has which: ui/loading-pictures.ts `PORTADAS`. Pure (an SVG string).
  */
-export type Guardian = "anaconda" | "kraken" | "dragon" | "quetzalcoatlus" | "ichthyotitan" | "mamut";
+export type Guardian = "anaconda" | "kraken" | "dragon" | "quetzalcoatlus" | "ichthyotitan" | "deinoterio";
 
 /**
  * The cover's picture at its own size (as before A7: at most 86 % of the width or 460 px, 360 × 300), centred: the big
@@ -333,49 +333,43 @@ function ichthyotitan(f: F, w: number, h: number): string {
 }
 
 /**
- * K5: the 1's tundra, the woolly mammoth (emblemas-y-protectores.md): walking along the top edge of the picture, seen
- * from the side, its column legs on the frame, its long brown guard hair hanging like a skirt, the high domed head and
- * the shoulder hump, the small ears, its tusks curving out, up and in, and its trunk hanging down over the frame's
- * corner. Colours: ours (the hair of the frozen mammoths, reddish brown).
+ * K7: the 1's savanna, the deinothere (emblemas-y-protectores.md): walking along the top edge of the picture, seen from
+ * the side, its long column legs on the frame, grey-brown and hairless, the low long head, its short trunk and its
+ * tusks from the lower jaw curving down and back like hooks over the frame's corner. Colours: ours (as an elephant's).
  */
-function mamut(f: F, w: number, h: number): string {
+function deinoterio(f: F, w: number, h: number): string {
   const m = margenes(f, h);
   const A = Math.max(m.arriba, 80);
-  // Its height over the frame (withers), as much of the top margin as there is.
   const H = Math.min(A * 0.82, f.w * 0.42);
-  const L = H * 1.75;
+  const L = H * 1.7;
   const x0 = f.x + f.w * 0.62 - L / 2;
   const y = f.y;
-  const pelo = "#6a4a30";
-  const oscuro = "#4e3622";
+  const piel = "#7a6a5e";
+  const oscuro = "#5a4a40";
   const borde = "#00000077";
   let s = "";
-  // The legs: four columns on the frame's edge (far pair darker, behind).
-  const pata = (x: number, lejos: boolean) => `<rect x="${r1(x)}" y="${r1(y - H * 0.5)}" width="${r1(H * 0.17)}" height="${r1(H * 0.5)}" rx="${r1(H * 0.05)}" fill="${lejos ? oscuro : pelo}" stroke="${borde}" stroke-width="2"/><ellipse cx="${r1(x + H * 0.085)}" cy="${r1(y)}" rx="${r1(H * 0.1)}" ry="${r1(H * 0.03)}" fill="#2a1e14"/>`;
+  // The legs: four tall columns on the frame's edge (far pair darker, behind).
+  const pata = (x: number, lejos: boolean) => `<rect x="${r1(x)}" y="${r1(y - H * 0.6)}" width="${r1(H * 0.15)}" height="${r1(H * 0.6)}" rx="${r1(H * 0.04)}" fill="${lejos ? oscuro : piel}" stroke="${borde}" stroke-width="2"/><ellipse cx="${r1(x + H * 0.075)}" cy="${r1(y)}" rx="${r1(H * 0.09)}" ry="${r1(H * 0.025)}" fill="#2a1e14"/>`;
   s += pata(x0 + L * 0.2, true) + pata(x0 + L * 0.68, true);
-  // The body: high at the shoulders, sloping to the rump, with the hump of fat.
-  const body = `M${r1(x0 + L * 0.06)} ${r1(y - H * 0.42)} C${r1(x0)} ${r1(y - H * 0.75)}, ${r1(x0 + L * 0.25)} ${r1(y - H * 0.92)}, ${r1(x0 + L * 0.5)} ${r1(y - H * 0.98)} C${r1(x0 + L * 0.66)} ${r1(y - H * 1.04)}, ${r1(x0 + L * 0.8)} ${r1(y - H * 0.98)}, ${r1(x0 + L * 0.86)} ${r1(y - H * 0.8)} L${r1(x0 + L * 0.86)} ${r1(y - H * 0.42)} Z`;
-  s += `<path d="${body}" fill="${pelo}" stroke="${borde}" stroke-width="2"/>`;
-  // The guard hair hanging from the flank and belly (a skirt of strands).
-  for (let i = 0; i <= 18; i++) {
-    const xx = x0 + L * (0.07 + (0.78 * i) / 18);
-    s += `<path d="M${r1(xx)} ${r1(y - H * 0.5)} q${r1(H * 0.02)} ${r1(H * 0.12)} ${r1(-H * 0.01)} ${r1(H * (0.2 + 0.04 * (i % 3)))}" stroke="${oscuro}" stroke-width="${r1(Math.max(2, H * 0.035))}" fill="none" stroke-linecap="round"/>`;
-  }
+  // The body: high and level, a little higher at the shoulders.
+  const body = `M${r1(x0 + L * 0.06)} ${r1(y - H * 0.52)} C${r1(x0)} ${r1(y - H * 0.82)}, ${r1(x0 + L * 0.25)} ${r1(y - H * 0.96)}, ${r1(x0 + L * 0.5)} ${r1(y - H * 0.98)} C${r1(x0 + L * 0.68)} ${r1(y - H * 1.0)}, ${r1(x0 + L * 0.82)} ${r1(y - H * 0.95)}, ${r1(x0 + L * 0.86)} ${r1(y - H * 0.8)} L${r1(x0 + L * 0.86)} ${r1(y - H * 0.52)} Z`;
+  s += `<path d="${body}" fill="${piel}" stroke="${borde}" stroke-width="2"/>`;
+  // Its wrinkles.
+  for (let i = 0; i < 6; i++) s += `<path d="M${r1(x0 + L * (0.2 + i * 0.1))} ${r1(y - H * 0.9)} q${r1(H * 0.03)} ${r1(H * 0.15)} 0 ${r1(H * 0.3)}" stroke="${oscuro}" stroke-width="1.5" fill="none"/>`;
   s += pata(x0 + L * 0.12, false) + pata(x0 + L * 0.6, false);
-  // The tail, short.
-  s += `<path d="M${r1(x0 + L * 0.06)} ${r1(y - H * 0.7)} q${r1(-H * 0.12)} ${r1(H * 0.1)} ${r1(-H * 0.1)} ${r1(H * 0.28)}" stroke="${oscuro}" stroke-width="${r1(H * 0.04)}" fill="none" stroke-linecap="round"/>`;
-  // The head, high and domed, its small ear, its eye.
+  s += `<path d="M${r1(x0 + L * 0.06)} ${r1(y - H * 0.78)} q${r1(-H * 0.1)} ${r1(H * 0.1)} ${r1(-H * 0.08)} ${r1(H * 0.3)}" stroke="${oscuro}" stroke-width="${r1(H * 0.035)}" fill="none" stroke-linecap="round"/>`;
+  // The head, low and long, its ear and its eye.
   const hx = x0 + L * 0.9;
-  const hy = y - H * 0.85;
-  s += `<g transform="translate(${r1(hx)} ${r1(hy)})"><path d="M${r1(-H * 0.12)} ${r1(H * 0.12)} C${r1(-H * 0.1)} ${r1(-H * 0.32)}, ${r1(H * 0.3)} ${r1(-H * 0.36)}, ${r1(H * 0.3)} ${r1(H * 0.02)} L${r1(H * 0.22)} ${r1(H * 0.3)} L${r1(-H * 0.05)} ${r1(H * 0.3)} Z" fill="${pelo}" stroke="${borde}" stroke-width="2"/><ellipse cx="${r1(H * 0.02)}" cy="${r1(H * 0.02)}" rx="${r1(H * 0.06)}" ry="${r1(H * 0.08)}" fill="${oscuro}"/><circle cx="${r1(H * 0.18)}" cy="${r1(-H * 0.02)}" r="${r1(Math.max(1.5, H * 0.022))}" fill="#120c08"/>`;
-  // The tusks: out, down and up, curving in.
-  s += `<path d="M${r1(H * 0.22)} ${r1(H * 0.24)} C${r1(H * 0.6)} ${r1(H * 0.7)}, ${r1(H * 1.0)} ${r1(H * 0.4)}, ${r1(H * 0.78)} ${r1(H * 0.02)}" stroke="#e8dcc0" stroke-width="${r1(H * 0.06)}" fill="none" stroke-linecap="round"/>`;
-  // The trunk, hanging down over the frame's top edge and curling at the tip.
-  s += `<path d="M${r1(H * 0.26)} ${r1(H * 0.22)} C${r1(H * 0.36)} ${r1(H * 0.7)}, ${r1(H * 0.3)} ${r1(H * 1.1)}, ${r1(H * 0.42)} ${r1(H * 1.3)} q${r1(H * 0.1)} ${r1(H * 0.08)} ${r1(H * 0.12)} ${r1(-H * 0.04)}" stroke="${pelo}" stroke-width="${r1(H * 0.09)}" fill="none" stroke-linecap="round"/></g>`;
-  return `<g class="ld-guardian-mamut">${s}</g>`;
+  const hy = y - H * 0.78;
+  s += `<g transform="translate(${r1(hx)} ${r1(hy)})"><path d="M${r1(-H * 0.12)} ${r1(-H * 0.12)} C${r1(-H * 0.02)} ${r1(-H * 0.26)}, ${r1(H * 0.34)} ${r1(-H * 0.18)}, ${r1(H * 0.36)} ${r1(H * 0.06)} L${r1(H * 0.3)} ${r1(H * 0.22)} L${r1(-H * 0.06)} ${r1(H * 0.22)} Z" fill="${piel}" stroke="${borde}" stroke-width="2"/><ellipse cx="${r1(0)}" cy="${r1(0)}" rx="${r1(H * 0.07)}" ry="${r1(H * 0.1)}" fill="${oscuro}"/><circle cx="${r1(H * 0.2)}" cy="${r1(-H * 0.06)}" r="${r1(Math.max(1.5, H * 0.02))}" fill="#120c08"/>`;
+  // The short trunk.
+  s += `<path d="M${r1(H * 0.34)} ${r1(H * 0.08)} C${r1(H * 0.42)} ${r1(H * 0.3)}, ${r1(H * 0.4)} ${r1(H * 0.42)}, ${r1(H * 0.46)} ${r1(H * 0.5)}" stroke="${piel}" stroke-width="${r1(H * 0.08)}" fill="none" stroke-linecap="round"/>`;
+  // The tusks from the lower jaw: down, then curving back like hooks.
+  s += `<path d="M${r1(H * 0.22)} ${r1(H * 0.22)} C${r1(H * 0.26)} ${r1(H * 0.5)}, ${r1(H * 0.16)} ${r1(H * 0.66)}, ${r1(H * 0.02)} ${r1(H * 0.62)}" stroke="#e8dcc0" stroke-width="${r1(H * 0.055)}" fill="none" stroke-linecap="round"/></g>`;
+  return `<g class="ld-guardian-deinoterio">${s}</g>`;
 }
 
-const DIBUJO: Readonly<Record<Guardian, (f: F, w: number, h: number) => string>> = { anaconda, kraken, dragon, quetzalcoatlus, ichthyotitan, mamut };
+const DIBUJO: Readonly<Record<Guardian, (f: F, w: number, h: number) => string>> = { anaconda, kraken, dragon, quetzalcoatlus, ichthyotitan, deinoterio };
 
 /** The cover's overlay for a screen `w` × `h` px: the picture's frame and the guardian (if any) in the margin round it. */
 export function portadaGuardian(quien: Guardian | undefined, w: number, h: number): string {

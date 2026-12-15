@@ -32,7 +32,7 @@ const SANTUARIOS: readonly { readonly n: number; readonly nombre: string; readon
     n: 1,
     nombre: "1 Terrestre",
     censo: censoS1([1, 2]),
-    // K5 (B6, B7): the ice sanctuary and the tundra of Wrangel.
+    // K7 (B6, B7): the ice sanctuary and its second area (today the Serengeti; data/segunda-area.ts).
     partes: 2,
     registros: {
       "personal (STAFF)": STAFF.filter((q) => !personRule(q).oculto),

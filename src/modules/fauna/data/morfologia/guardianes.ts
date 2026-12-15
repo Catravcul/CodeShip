@@ -234,63 +234,57 @@ export const PEZ_BORRON: Morfologia = {
   donde: "el fondo de la fosa del santuario 2 (emblema)",
 };
 
-// ── K5 (B6): la segunda parte del 1, la tundra de la isla Wrangel ───────────────────────────────────────────────────
+// ── K7: la segunda área del 1, la sabana del Serengeti (sustituye a la tundra de Wrangel de K5) ─────────────────────
 
 /**
- * K5: el mamut lanudo (Mammuthus primigenius), guardián de la tundra de Wrangel (la segunda parte del 1; nuestro,
- * propuesto a Berón): la última población vivió en la isla Wrangel hasta hace ~4 000 años. Cuerpo de elefante alto de
- * hombros y caído hacia la grupa, cabeza alta en cúpula, orejas y cola pequeñas (menos piel que se hiele), la trompa y
- * los colmillos largos y curvados hacia dentro, y el pelo largo de guarda que cuelga como una falda.
+ * K7: el deinoterio (Deinotherium bozasi), guardián de la sabana del Serengeti (la segunda área del 1; nuestro,
+ * propuesto a Berón): el proboscídeo del este de África que vivió junto a los primeros humanos en la garganta de
+ * Olduvai (Tanzania, en el borde del Serengeti) hasta hace ~1 millón de años. Cuerpo de elefante alto de patas, cabeza
+ * baja y alargada, trompa corta y, su rasgo, los colmillos de la mandíbula de abajo, curvados hacia abajo y atrás como
+ * ganchos. Sin pelo largo (el calor de la sabana).
  */
-const MAMUT_W = W("Woolly_mammoth");
-const MAMUT_PIEZAS: Pieza[] = [
-  // La trompa: cinco tramos que bajan del hocico y se curvan al final (sale por +y de cada tramo).
-  ...[0, 1, 2, 3, 4].map((i): Pieza => ({ id: `trompa-${i}`, padre: i ? `trompa-${i - 1}` : "hocico", rol: "adorno", en: i ? [0, 0.075, 0] : [0, -0.02, 0.04], reposo: i ? [i === 4 ? -0.5 : -0.08, 0, 0] : [2.7, 0, 0], centro: [0, 0.0375, 0], tam: [0.05 - i * 0.006, 0.075, 0.05 - i * 0.006], color: "pelo" })),
-  // Los colmillos: dos tramos que salen hacia delante y abajo y suben curvándose hacia dentro.
-  { id: "colmillo-0", padre: "craneo", rol: "colmillo", en: [0.04, -0.08, 0.06], reposo: [2.1, 0, 0.15], centro: [0, 0.07, 0], tam: [0.025, 0.14, 0.025], color: "colmillos", espejo: true },
-  { id: "colmillo-1", padre: "colmillo-0-{l}", rol: "colmillo", en: [0, 0.14, 0], reposo: [-0.9, 0, -0.45], centro: [0, 0.07, 0], tam: [0.021, 0.14, 0.021], color: "colmillos", espejo: true },
+const DEINO_W = W("Deinotherium");
+const DEINO_PIEZAS: Pieza[] = [
+  // La trompa: corta (no se sabe su largo; bastaba para beber), cuatro tramos que bajan del hocico.
+  ...[0, 1, 2, 3].map((i): Pieza => ({ id: `trompa-${i}`, padre: i ? `trompa-${i - 1}` : "hocico", rol: "adorno", en: i ? [0, 0.05, 0] : [0, -0.02, 0.04], reposo: i ? [i === 3 ? -0.35 : -0.05, 0, 0] : [2.9, 0, 0], centro: [0, 0.025, 0], tam: [0.045 - i * 0.006, 0.05, 0.045 - i * 0.006], color: "pelo" })),
+  // Los colmillos, de la mandíbula de abajo: bajan y se curvan hacia atrás (hasta 1,4 m).
+  { id: "colmillo-0", padre: "mandibula", rol: "colmillo", en: [0.03, -0.01, 0.07], reposo: [3.0, 0, 0.05], centro: [0, 0.05, 0], tam: [0.022, 0.1, 0.026], color: "colmillos", espejo: true },
+  { id: "colmillo-1", padre: "colmillo-0-{l}", rol: "colmillo", en: [0, 0.1, 0], reposo: [0.9, 0, 0], centro: [0, 0.04, 0], tam: [0.018, 0.08, 0.02], color: "colmillos", espejo: true },
 ];
-const MT = 0.32;
-const MU = 0.27;
-export const MAMUT: Morfologia = {
+const DT = 0.3;
+export const DEINOTERIO: Morfologia = {
   ...cuadrupedo({
-    id: "mamut",
-    nombre: "Mamut lanudo (guardián de la tundra del santuario 1)",
-    latin: "Mammuthus primigenius",
-    donde: "la tundra de la isla Wrangel, la segunda parte del santuario 1 (guardián)",
-    largo: dato(5.5, supuesto(`nuestro: ~5,5 m de la frente a la grupa, de su alzada de 2,7–3,5 m (${MAMUT_W}) con la proporción del elefante asiático`)),
-    cabeza: { craneo: { l: 0.15, w: 0.17, h: 0.24 }, hocico: { l: 0.05, w: 0.09, h: 0.08 }, mandibula: { l: 0.09, w: 0.08, h: 0.04 }, ojo: 0.012, ojoEn: [0.92, 0.1, 0.6], orejas: { tam: [0.05, 0.06, 0.012] } },
-    cuello: { l: 0.06, w: 0.2, h: 0.24 },
-    cuelloAlza: 0.15,
-    toracica: { l: 0.3, w: 0.3, h: MT },
-    lumbar: { l: 0.2, w: 0.28, h: MU },
-    pelvis: { l: 0.1, w: 0.26, h: 0.24 },
-    cola: [{ l: 0.06, w: 0.02, h: 0.02 }],
-    delanteras: [0.14, 0.17, 0.16, 0.05],
-    traseras: [0.2, 0.17, 0.06],
-    grosorPata: 0.09,
+    id: "deinoterio",
+    nombre: "Deinoterio (guardián de la sabana del santuario 1)",
+    latin: "Deinotherium bozasi",
+    donde: "la sabana del Serengeti, la segunda área del santuario 1 (guardián)",
+    largo: dato(7, supuesto(`nuestro: ~7 m de la frente a la grupa, de su alzada de ~3,6 m (${DEINO_W}; Larramendi 2016) con la proporción del elefante africano`)),
+    cabeza: { craneo: { l: 0.13, w: 0.14, h: 0.15 }, hocico: { l: 0.05, w: 0.08, h: 0.07 }, mandibula: { l: 0.14, w: 0.08, h: 0.05 }, ojo: 0.01, ojoEn: [0.92, 0.2, 0.6], orejas: { tam: [0.02, 0.12, 0.1] } },
+    cuello: { l: 0.06, w: 0.17, h: 0.2 },
+    cuelloAlza: 0.05,
+    toracica: { l: 0.3, w: 0.24, h: DT },
+    lumbar: { l: 0.22, w: 0.22, h: 0.26 },
+    pelvis: { l: 0.1, w: 0.22, h: 0.24 },
+    cola: [{ l: 0.1, w: 0.02, h: 0.02 }],
+    delanteras: [0.16, 0.22, 0.2, 0.05],
+    traseras: [0.24, 0.22, 0.06],
+    grosorPata: 0.075,
     plantigrado: false,
-    colaReposo: -0.9,
-    piezas: MAMUT_PIEZAS,
-    adornos: [
-      // El pelo de guarda: hasta 90 cm en los flancos y el vientre (una falda), y la joroba de grasa de los hombros.
-      { id: "falda-0", padre: "columna-0", en: [0.15, -MT / 2 - 0.04, 0], tam: [0.03, 0.16, 0.3], color: "falda", espejo: true },
-      { id: "falda-1", padre: "columna-1", en: [0.14, -MU / 2 - 0.06, -0.1], tam: [0.03, 0.16, 0.2], color: "falda", espejo: true },
-      { id: "falda-vientre", padre: "columna-0", en: [0, -MT / 2 - 0.03, -0.04], tam: [0.28, 0.1, 0.3], color: "falda" },
-      { id: "joroba", padre: "columna-0", en: [0, MT / 2, 0.06], tam: [0.2, 0.08, 0.18], color: "pelo" },
-    ],
-    paleta: { pelo: 0x6a4a30, cabeza: 0x6a4a30, falda: 0x4e3622, hocico: 0x5a3e28, nariz: 0x2a1e14, mandibula: 0x5a3e28, pies: 0x3a2a1e, ojo: 0x120c08, parpado: 0x4e3622, boca: 0x3a2a2a, lengua: 0x8a5a5a, colmillos: 0xe8dcc0, brillo: 0xffffff },
+    colaReposo: -1,
+    piezas: DEINO_PIEZAS,
+    adornos: [{ id: "arrugas", padre: "columna-0", en: [0, 0, 0.12], tam: [0.245, DT + 0.004, 0.01], color: "arrugas" }],
+    paleta: { pelo: 0x7a6a5e, cabeza: 0x7a6a5e, arrugas: 0x6a5a50, hocico: 0x6a5a50, nariz: 0x2a1e14, mandibula: 0x6a5a50, pies: 0x5a4a40, ojo: 0x120c08, parpado: 0x5a4a40, boca: 0x3a2a2a, lengua: 0x8a5a5a, colmillos: 0xe8dcc0, brillo: 0xffffff },
     movimiento: {
       gestos: ["andar", "comer", "alerta", "calma"],
-      pasoHz: dato(0.6, supuesto("nuestro: el paso lento de un elefante, ~0,6 pasos por segundo con cada pata")),
-      marcha: dato("anda en paso lateral sobre sus patas como columnas, de 2 m de zancada", real(`${MAMUT_W}: una huella de 11 300 años con zancadas de 2 m`)),
-      come: dato("pace hierbas y juncias de la estepa de mamut con la trompa; escarba la nieve con los colmillos y las patas", real(MAMUT_W)),
+      pasoHz: dato(0.55, supuesto("nuestro: el paso lento de un proboscídeo alto de patas")),
+      marcha: dato("anda en paso lateral, más alto y de patas más largas que un elefante: un andarín de largas distancias", real(`${DEINO_W}: sus patas largas, adaptadas a andar mucho (Christiansen 2004)`)),
+      come: dato("ramonea hojas de árboles y arbustos (dientes de crestas, como los del tapir); con los colmillos de abajo, quizá, baja las ramas o pela la corteza", real(DEINO_W)),
     },
     medidas: [
-      med("los machos, 2,7–3,5 m a la cruz y 4–8 t; las hembras, 2,3–2,6 m y 2,8–4 t (Larramendi 2016)", real(MAMUT_W)),
-      med("colmillos de 2,4–2,7 m (el mayor, 4,05 m), curvados hacia fuera, arriba y dentro", real(MAMUT_W)),
-      med("orejas y cola pequeñas; pelo de guarda de hasta 90 cm en los flancos sobre una lana de 8 cm", real(MAMUT_W)),
-      med("la última población, en la isla Wrangel, hasta hace ~4 000 años", real(`${MAMUT_W}; Vartanyan, Garutt y Sher 1993, Nature 362: 337–340`)),
+      med("D. bozasi: ~3,6 m a la cruz y ~9 t; D. giganteum, 3,63–4 m y 8,8–12 t (Larramendi 2016)", real(DEINO_W)),
+      med("colmillos solo en la mandíbula de abajo, curvados hacia abajo y atrás, de hasta 1,4 m", real(DEINO_W)),
+      med("en el este de África (Etiopía, Kenia, Tanzania: la garganta de Olduvai) hasta hace ~1 millón de años, junto a los primeros humanos", real(DEINO_W)),
+      med("la trompa, de largo desconocido (al menos para beber); aquí corta", supuesto(DEINO_W)),
       med("columna en bloques; cara de cubos", BLOQUES),
       med("proporciones del cuerpo", PROP),
     ],
@@ -299,47 +293,52 @@ export const MAMUT: Morfologia = {
 };
 
 /**
- * K5: el lemming de collar (Dicrostonyx groenlandicus; la población de Wrangel, antes D. vinogradovi), emblema de la
- * tundra (nuestro, propuesto a Berón): el único roedor que se vuelve blanco en invierno, con la doble garra de cavar
- * nieve; la base de la tundra (de él viven el zorro, el búho nival, el armiño). Concienciar: el «suicidio en masa» es un
- * mito que filmó Disney en 1958 empujándolos por un barranco, y los inviernos templados rompen sus ciclos.
+ * K7: el pangolín terrestre (Smutsia temminckii, el de Temminck), emblema de la sabana (nuestro, propuesto a Berón): el
+ * único mamífero cubierto de escamas (de queratina, como nuestras uñas) y el mamífero salvaje más traficado del mundo,
+ * por sus escamas y su carne (concienciar). Se enrolla en bola ante el peligro; come hormigas y termitas con la lengua.
  */
-const LEM_W = W("Northern_collared_lemming");
-const LEM_ADW = "ADW, Dicrostonyx groenlandicus, https://animaldiversity.org/accounts/Dicrostonyx_groenlandicus/";
-export const LEMMING_COLLAR: Morfologia = {
+const PAN_W = W("Ground_pangolin");
+const PAN_EOL = "EOL / ADW, Smutsia temminckii, https://api.eol.org/pages/337648/articles";
+const PL = 0.5;
+export const PANGOLIN: Morfologia = {
   ...cuadrupedo({
-    id: "lemming-collar",
-    nombre: "Lemming de collar (emblema de la tundra del santuario 1)",
-    latin: "Dicrostonyx groenlandicus",
-    donde: "la tundra de la isla Wrangel, la segunda parte del santuario 1 (emblema)",
-    largo: dato(0.14, real(`${LEM_W}: ~14 cm y 1,5 cm de cola, ~40 g; ${LEM_ADW}: 100–157 mm`)),
-    cabeza: { craneo: { l: 0.2, w: 0.24, h: 0.2 }, hocico: { l: 0.06, w: 0.12, h: 0.1 }, mandibula: { l: 0.18, w: 0.1, h: 0.045 }, ojo: 0.04, ojoEn: [0.93, 0.22, 0.5], orejas: { tam: [0.05, 0.05, 0.015] } },
-    cuello: { l: 0.04, w: 0.22, h: 0.22 },
-    cuelloAlza: 0.1,
-    toracica: { l: 0.34, w: 0.36, h: 0.32 },
-    lumbar: { l: 0.24, w: 0.34, h: 0.3 },
-    pelvis: { l: 0.12, w: 0.3, h: 0.28 },
-    cola: [{ l: 0.08, w: 0.04, h: 0.03 }],
-    delanteras: [0.05, 0.06, 0.06, 0.05],
-    traseras: [0.08, 0.07, 0.07],
-    grosorPata: 0.06,
+    id: "pangolin-terrestre",
+    nombre: "Pangolín terrestre (emblema de la sabana del santuario 1)",
+    latin: "Smutsia temminckii",
+    donde: "la sabana del Serengeti, la segunda área del santuario 1 (emblema)",
+    largo: dato(PL, real(`${PAN_EOL}: 40–70 cm de cabeza y cuerpo y otro tanto de cola, 7–18 kg`)),
+    cabeza: { craneo: { l: 0.1, w: 0.1, h: 0.08 }, hocico: { l: 0.08, w: 0.05, h: 0.04 }, mandibula: { l: 0.15, w: 0.04, h: 0.02 }, ojo: 0.014, ojoEn: [0.9, 0.3, 0.5] },
+    cuello: { l: 0.06, w: 0.12, h: 0.11 },
+    cuelloAlza: 0.05,
+    toracica: { l: 0.34, w: 0.26, h: 0.22 },
+    lumbar: { l: 0.26, w: 0.26, h: 0.23 },
+    pelvis: { l: 0.12, w: 0.22, h: 0.2 },
+    cola: [0.2, 0.2, 0.19, 0.18, 0.16].map((l, i) => ({ l, w: 0.2 - i * 0.03, h: 0.12 - i * 0.015 })),
+    delanteras: [0.05, 0.07, 0.07, 0.05],
+    traseras: [0.08, 0.08, 0.08],
+    grosorPata: 0.05,
     plantigrado: true,
+    colaReposo: -0.15,
     adornos: [
-      // La doble garra de invierno de las manos (los dedos III y IV), para romper la costra de nieve.
-      ...[0, 1].map((i) => ({ id: `garra-doble-${i}`, padre: "mano-{l}", en: [(i - 0.5) * 0.02, -0.05, 0.02] as const, tam: [0.012, 0.012, 0.04] as const, color: "garras", espejo: true })),
+      // Las escamas: filas solapadas sobre el lomo, los costados y la cola.
+      ...[0, 1, 2, 3, 4].flatMap((i) => [0, 1, 2].map((k) => ({ id: `escama-${i}-${k}`, padre: "columna-0", en: [(k - 1) * 0.085, 0.11 - Math.abs(k - 1) * 0.03, 0.15 - i * 0.07] as const, tam: [0.09, 0.025, 0.08] as const, color: "escamas" }))),
+      ...[0, 1, 2, 3].flatMap((i) => [0, 1, 2].map((k) => ({ id: `escama-l-${i}-${k}`, padre: "columna-1", en: [(k - 1) * 0.085, 0.115 - Math.abs(k - 1) * 0.03, -0.03 - i * 0.065] as const, tam: [0.09, 0.025, 0.075] as const, color: "escamas" }))),
+      ...[0, 1, 2, 3, 4].map((i) => ({ id: `escama-cola-${i}`, padre: `cola-${i}`, en: [0, 0.06 - i * 0.008, -0.1] as const, tam: [0.2 - i * 0.03, 0.02, 0.15] as const, color: "escamas" })),
+      // Las garras largas de las manos (cava termiteros) y la lengua larga.
+      ...[0, 1, 2].map((i) => ({ id: `garra-${i}`, padre: "mano-{l}", en: [(i - 1) * 0.015, -0.05, 0.03] as const, tam: [0.01, 0.01, 0.05] as const, color: "garras", espejo: true })),
     ],
-    paleta: { pelo: 0xf2f0ea, cabeza: 0xf0eee6, hocico: 0xe8e4da, nariz: 0x2a2020, mandibula: 0xe8e4da, pies: 0xe0dcd2, ojo: 0x0a0806, parpado: 0xe8e4da, boca: 0x5a3030, lengua: 0xa05a60, garras: 0x6a6058, brillo: 0xffffff },
+    paleta: { pelo: 0x8a6a48, cabeza: 0x7a5e40, escamas: 0x9a7a52, hocico: 0x6a5038, nariz: 0x2a2018, mandibula: 0xc8a888, pies: 0x5a4434, ojo: 0x0a0806, parpado: 0x6a5038, boca: 0x5a3030, lengua: 0xd07080, garras: 0x3a3028, brillo: 0xffffff },
     movimiento: {
-      gestos: ["andar", "correr", "comer", "alerta", "calma"],
-      pasoHz: dato(4, supuesto("nuestro: el trote corto de un roedor de 40 g")),
-      marcha: dato("corre a trotecillos por sus túneles bajo la nieve y por la tundra; cava con la doble garra", real(LEM_ADW)),
-      come: dato("roe sauces y dríadas enanas, juncias y hierbas, también bajo la nieve", real(LEM_ADW)),
+      gestos: ["andar", "comer", "alerta", "calma"],
+      pasoHz: dato(1.6, supuesto("nuestro")),
+      marcha: dato("anda casi siempre sobre las patas de atrás, con las manos y la cola en el aire de contrapeso", real(PAN_W)),
+      come: dato("abre hormigueros y termiteros con las garras y lame hormigas y termitas con su lengua larga y pegajosa (solo ~19 especies)", real(PAN_EOL)),
     },
     medidas: [
-      med("el único roedor que se vuelve blanco entero en invierno", real(`${W("Dicrostonyx")}: «the only rodents known to do so»`)),
-      med("en invierno, una doble garra en las manos para cavar la nieve y el hielo", real(LEM_ADW)),
-      med("cría bajo la nieve en nidos de hierba: 19–21 días de gestación, 1–11 crías (3,4 de media) de ~3,8 g, destete a los 15–20 días", real(LEM_ADW)),
-      med("el «suicidio en masa» es un mito: Disney lo filmó en 1958 (White Wilderness) empujándolos por un barranco", real(`${W("Lemming")}; ${W("White_Wilderness_(film)")}`)),
+      med("cubierto de escamas de queratina solapadas; solo el vientre y la cara, con pelo", real(PAN_W)),
+      med("se enrolla en bola acorazada ante un león", real(PAN_W)),
+      med("el mamífero salvaje más traficado del mundo, por sus escamas y su carne; todas sus especies en el Apéndice I de CITES desde 2017", real(`${W("Pangolin_trade")}; IFAW, https://www.ifaw.org/journal/faq-pangolins`)),
+      med("gestación de ~139 días; una cría de 200–500 g, nacida en una madriguera; a las 2–4 semanas sale montada en la base de la cola de su madre", real(PAN_EOL)),
       med("columna en bloques; cara de cubos", BLOQUES),
       med("proporciones del cuerpo", PROP),
     ],

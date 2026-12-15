@@ -4,8 +4,8 @@ import { MODELS } from "@modules/sanctuary-one/data/catalog";
 import { LOBES, SPECIES_MODEL, TOWERS } from "@modules/sanctuary-one/data/site";
 import { PODEROSOS } from "@modules/sanctuary-one/data/poderosos";
 import { MAESTROS_S1 } from "@modules/sanctuary-one/data/maestros";
-import { censoS1, EMBLEMA_TUNDRA_S1, GUARDIAN_TUNDRA_S1 } from "@modules/sanctuary-one/application/personajes";
-import { FAUNA_TUNDRA, sitiosTundra } from "@modules/sanctuary-one/data/tundra-wrangel";
+import { censoS1, EMBLEMA_AREA2_S1, GUARDIAN_AREA2_S1 } from "@modules/sanctuary-one/application/personajes";
+import { AREA2_S1 } from "@modules/sanctuary-one/data/segunda-area";
 import { REAL_SPECIES } from "@modules/aerial-sanctuary/data/bioma-real";
 import { EMBLEMA_S2, MAESTROS, MAESTROS_S2 } from "@modules/aerial-sanctuary/data/maestros";
 import { ENCARGADOS } from "@modules/aerial-sanctuary/data/encargados";
@@ -24,11 +24,11 @@ import { DOMENICA_ID, EDIFICIOS, GRUPOS, MANCHAS, PUNTO_DESCENSO } from "@module
  * registros que lee su escena (nunca de Three.js, nunca a mano): sus especies, objetos, sitios y personajes. Lo que se añada
  * a esos registros aparece aquí solo, y la prueba común (`catalogos.test.ts`) pide su entrada en el catálogo del área.
  */
-export type AreaCatalogo = "s1" | "s1-tundra" | "s2-nave" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
+export type AreaCatalogo = "s1" | "s1-area2" | "s2-nave" | "s2-fondo" | "s3-reino" | "s3-isla" | "s6" | "s8";
 
 export const AREA_NOMBRE: Readonly<Record<AreaCatalogo, string>> = {
   s1: "Santuario 1 (terrestre)",
-  "s1-tundra": "Santuario 1: la tundra de Wrangel",
+  "s1-area2": `Santuario 1: ${AREA2_S1.nombre.charAt(0).toLowerCase()}${AREA2_S1.nombre.slice(1)}`,
   "s2-nave": "Santuario 2: la nave",
   "s2-fondo": "Santuario 2: el fondo de la fosa",
   "s3-reino": "Santuario 3: el reino de las nubes",
@@ -42,7 +42,7 @@ export const AREA_NOMBRE: Readonly<Record<AreaCatalogo, string>> = {
  * nivel sin escena aún, sin áreas.
  */
 export const AREAS_DE_NIVEL: Readonly<Record<LevelId, readonly AreaCatalogo[]>> = {
-  terrestre: ["s1", "s1-tundra"],
+  terrestre: ["s1", "s1-area2"],
   marino: ["s2-nave", "s2-fondo"],
   aereo: ["s3-reino", "s3-isla"],
   subterraneo: [],
@@ -58,7 +58,7 @@ export const CRIA_DE: Readonly<Record<string, string>> = { osezno: "oso-polar", 
 export const COLOSALES_S1 = ["cerdo", "gallina", "anaconda"] as const;
 
 /** Los personajes de la fosa y de la isla (las segundas partes, D163): salen allí, no en la nave ni en el reino. */
-const DE_TUNDRA = new Set<string>([EMBLEMA_TUNDRA_S1.id, GUARDIAN_TUNDRA_S1.id]);
+const DE_AREA2 = new Set<string>([EMBLEMA_AREA2_S1.id, GUARDIAN_AREA2_S1.id]);
 const DE_FONDO = new Set([EMBLEMA_FONDO_S2, GUARDIAN_FONDO_S2]);
 const DE_ISLA = new Set([EMBLEMA_ISLA_S3, GUARDIAN_ISLA_S3]);
 
@@ -77,21 +77,21 @@ function s1(): EnEscena[] {
   for (const id of COLOSALES_S1) l.add("especie", id, "el globo, el mar y la lengua del glaciar");
   for (const p of PODEROSOS) l.add("especie", p.morf, `poderoso ${p.id}`);
   for (const m of MAESTROS_S1) l.add("especie", m.id, "maestro");
-  for (const p of censoS1().filter((x) => !DE_TUNDRA.has(x.id))) l.add("personaje", p.id, `Personajes (${p.clase})`);
+  for (const p of censoS1().filter((x) => !DE_AREA2.has(x.id))) l.add("personaje", p.id, `Personajes (${p.clase})`);
   for (const t of TOWERS) l.add("sitio", t.id, "edificio-árbol");
   for (const c of new Set(LOBES.map((x) => x.name.split(":")[0]!))) l.add("sitio", `casquete:${c}`, "casquete");
   return l.all();
 }
 
-/** K5 (B6): the 1's second part, the tundra of Wrangel (src/s1-tundra.ts). */
-function s1Tundra(): EnEscena[] {
+/** K7: the 1's second area (data/segunda-area.ts, src/s1-segunda-area.ts; today the Serengeti). */
+function s1Area2(): EnEscena[] {
   const l = lista();
-  for (const f of FAUNA_TUNDRA) l.add("especie", f.id, "la fauna de la tundra");
-  for (const p of censoS1().filter((x) => DE_TUNDRA.has(x.id))) {
+  for (const f of AREA2_S1.fauna) l.add("especie", f.id, `la fauna ${AREA2_S1.en}`);
+  for (const p of censoS1().filter((x) => DE_AREA2.has(x.id))) {
     l.add("especie", p.registro, p.clase);
     l.add("personaje", p.id, `Personajes (${p.clase})`);
   }
-  for (const s of sitiosTundra()) l.add("sitio", s.id, "el Mapa de la tundra");
+  for (const s of AREA2_S1.sitios()) l.add("sitio", s.id, `el Mapa ${AREA2_S1.en}`);
   return l.all();
 }
 
@@ -162,7 +162,7 @@ function s8(): EnEscena[] {
 
 export const EN_ESCENA: Readonly<Record<AreaCatalogo, () => EnEscena[]>> = {
   s1,
-  "s1-tundra": s1Tundra,
+  "s1-area2": s1Area2,
   "s2-nave": s2Nave,
   "s2-fondo": s2Fondo,
   "s3-reino": s3Reino,

@@ -125,39 +125,49 @@ que aquí se cruza por sus especies.
 | Casquete Norte salvaje | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 | La lengua del glaciar | licencia | Cold Sanctuary, Assets/Editor/PolarLandscapeBuilder.cs (Islands: 6 casquetes de lóbulos (x, z, radio), mapa de ±250 m, agua a −0,25 m, laguna en (60, 25) de 28 m) | [santuario1.md](../design/santuario1.md) |
 
-## Santuario 1: la tundra de Wrangel (`s1-tundra`, 17)
+## Santuario 1: la sabana del Serengeti (`s1-area2`, 27)
 
-### Especies (7)
+### Especies (13)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
-| Buey almizclero (Ovibos moschatus) | real | Wikipedia, https://en.wikipedia.org/wiki/Muskox: las hembras, 135–200 cm; los machos, 200–250 cm | <https://en.wikipedia.org/wiki/Muskox> |
-| Reno (Rangifer tarandus) | real | Wikipedia, https://en.wikipedia.org/wiki/Reindeer: los machos, 180–214 cm de largo y 159–182 kg | <https://en.wikipedia.org/wiki/Reindeer> |
-| Zorro ártico (Vulpes lagopus) | real | Wikipedia, https://en.wikipedia.org/wiki/Arctic_fox: «The average head-to-rear length of males is 55 cm, ranging from 46–68 cm» | <https://en.wikipedia.org/wiki/Arctic_fox> |
-| Oso polar (Ursus maritimus) | real | Polar Bears International, «Polar bear facts»: machos de 2,4–3 m de largo, https://polarbearsinternational.org/polar-bears-changing-arctic/polar-bear-facts/ | <https://polarbearsinternational.org/polar-bears-changing-arctic/polar-bear-facts/> |
-| Morsa (Odobenus rosmarus) | real | Wikipedia, https://en.wikipedia.org/wiki/Walrus: «Length typically ranges from 2.2 to 3.5 m»; la mayoría pesa 800–1 700 kg | <https://en.wikipedia.org/wiki/Walrus> |
-| Lemming de collar (emblema de la tundra del santuario 1) (Dicrostonyx groenlandicus) | real | Wikipedia, https://en.wikipedia.org/wiki/Northern_collared_lemming: ~14 cm y 1,5 cm de cola, ~40 g; ADW, Dicrostonyx groenlandicus, https://animaldiversity.org/accounts/Dicrostonyx_groenlandicus/: 100–157 mm | <https://en.wikipedia.org/wiki/Northern_collared_lemming> |
-| Mamut lanudo (guardián de la tundra del santuario 1) (Mammuthus primigenius) | real | nuestro: ~5,5 m de la frente a la grupa, de su alzada de 2,7–3,5 m (Wikipedia, https://en.wikipedia.org/wiki/Woolly_mammoth) con la proporción del elefante asiático | <https://en.wikipedia.org/wiki/Woolly_mammoth> |
+| Ñu azul (Connochaetes taurinus mearnsi) | real | Wikipedia, https://en.wikipedia.org/wiki/Blue_wildebeest: 170–240 cm de cabeza y cuerpo, 115–145 cm a la cruz; la subespecie del Serengeti, C. t. mearnsi | <https://en.wikipedia.org/wiki/Blue_wildebeest> |
+| Cebra de llanura (Equus quagga boehmi) | real | Wikipedia, https://en.wikipedia.org/wiki/Plains_zebra: 217–246 cm de cabeza y cuerpo, 127–140 cm a la cruz; la de Grant, E. q. boehmi, la del Serengeti | <https://en.wikipedia.org/wiki/Plains_zebra> |
+| Gacela de Thomson (Eudorcas thomsonii) | real | Wikipedia, https://en.wikipedia.org/wiki/Thomson's_gazelle: 80–120 cm de cabeza y cuerpo, 55–82 cm a la cruz, 15–35 kg | <https://en.wikipedia.org/wiki/Thomson's_gazelle> |
+| Guepardo (Acinonyx jubatus) | real | Wikipedia, https://en.wikipedia.org/wiki/Cheetah: 1,1–1,5 m de cabeza y cuerpo, cola de 60–80 cm, 67–94 cm a la cruz | <https://en.wikipedia.org/wiki/Cheetah> |
+| León (Panthera leo) | real | Wikipedia, https://en.wikipedia.org/wiki/Lion: los machos, 184–208 cm de cabeza y cuerpo, cola de 60–100 cm, ~1,2 m a la cruz | <https://en.wikipedia.org/wiki/Lion> |
+| Hiena manchada (Crocuta crocuta) | real | Wikipedia, https://en.wikipedia.org/wiki/Spotted_hyena: 95–166 cm de cabeza y cuerpo, 70–92 cm a la cruz; las hembras, mayores que los machos | <https://en.wikipedia.org/wiki/Spotted_hyena> |
+| Elefante africano de sabana (Loxodonta africana) | real | Wikipedia, https://en.wikipedia.org/wiki/African_bush_elephant: los machos, 6–7,5 m de cabeza y cuerpo, 3,2 m a la cruz de media y ~6 t | <https://en.wikipedia.org/wiki/African_bush_elephant> |
+| Jirafa masái (Giraffa tippelskirchi) | real | Wikipedia, https://en.wikipedia.org/wiki/Giraffe: 3,8–4,7 m de cabeza y cuerpo, 4,3–5,7 m de alto los machos; la del Serengeti, la masái (Wikipedia, https://en.wikipedia.org/wiki/Masai_giraffe) | <https://en.wikipedia.org/wiki/Giraffe> |
+| Búfalo cafre (Syncerus caffer) | real | Wikipedia, https://en.wikipedia.org/wiki/African_buffalo: 1,7–3,4 m de cabeza y cuerpo, 1–1,7 m a la cruz, 500–1 000 kg | <https://en.wikipedia.org/wiki/African_buffalo> |
+| Hipopótamo (Hippopotamus amphibius) | real | Wikipedia, https://en.wikipedia.org/wiki/Hippopotamus: 2,9–5,05 m de cabeza y cuerpo, ~1,5 m a la cruz, los machos ~1 500 kg | <https://en.wikipedia.org/wiki/Hippopotamus> |
+| Cocodrilo del Nilo (Crocodylus niloticus) | real | Wikipedia, https://en.wikipedia.org/wiki/Nile_crocodile: los machos adultos, 3,5–5 m de largo total (la mitad, la cola); 225–750 kg | <https://en.wikipedia.org/wiki/Nile_crocodile> |
+| Pangolín terrestre (emblema de la sabana del santuario 1) (Smutsia temminckii) | real | EOL / ADW, Smutsia temminckii, https://api.eol.org/pages/337648/articles: 40–70 cm de cabeza y cuerpo y otro tanto de cola, 7–18 kg | <https://api.eol.org/pages/337648/articles> |
+| Deinoterio (guardián de la sabana del santuario 1) (Deinotherium bozasi) | real | nuestro: ~7 m de la frente a la grupa, de su alzada de ~3,6 m (Wikipedia, https://en.wikipedia.org/wiki/Deinotherium; Larramendi 2016) con la proporción del elefante africano | <https://en.wikipedia.org/wiki/Deinotherium> |
 
 ### Personajes (2)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
-| El lemming de collar (emblema de la tundra) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Lemming de collar (emblema de la tundra del santuario 1) (Dicrostonyx groenlandicus): Wikipedia, https://en.wikipedia.org/wiki/Northern_collared_lem… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
-| El mamut lanudo (guardián de la tundra) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Mamut lanudo (guardián de la tundra del santuario 1) (Mammuthus primigenius): nuestro: ~5,5 m de la frente a la grupa, de su alzada de 2,7–3,5 m (Wi… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| El pangolín terrestre (emblema de la sabana) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Pangolín terrestre (emblema de la sabana del santuario 1) (Smutsia temminckii): EOL / ADW, Smutsia temminckii, https://api.eol.org/pages/337648/arti… | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
+| El deinoterio (guardián de la sabana) | ficción | Codeship, docs/design/emblemas-y-protectores.md (su papel; su especie, Deinoterio (guardián de la sabana del santuario 1) (Deinotherium bozasi): nuestro: ~7 m de la frente a la grupa, de su alzada de ~3,6 m (Wikipedia, … | [emblemas-y-protectores.md](../design/emblemas-y-protectores.md) |
 
-### Sitios (8)
+### Sitios (12)
 
 | Qué | Etiqueta | Fuente | Enlace |
 | --- | --- | --- | --- |
-| La llegada a la tundra | ficción | nuestro (K5): el paso entre las dos partes del 1 | [santuario1-tundra.md](../design/santuario1-tundra.md) |
-| El nido del lemming bajo la nieve (emblema) | real | ADW, Dicrostonyx groenlandicus, https://animaldiversity.org/accounts/Dicrostonyx_groenlandicus/: nidos de hierba bajo la nieve o dentro de un ventisquero; el tamaño del ventisquero y del nido, nuestro (×776) | <https://animaldiversity.org/accounts/Dicrostonyx_groenlandicus/> |
-| Los bueyes almizcleros | real | Wikipedia, https://en.wikipedia.org/wiki/Wrangel_Island: bueyes almizcleros traídos en 1975, de 20 a ~1 000 | <https://en.wikipedia.org/wiki/Wrangel_Island> |
-| Los renos | real | Wikipedia, https://en.wikipedia.org/wiki/Wrangel_Island: renos domésticos traídos en los años 1950, asilvestrados (~1 000) | <https://en.wikipedia.org/wiki/Wrangel_Island> |
-| Las zorreras del zorro ártico | real | Wikipedia, https://en.wikipedia.org/wiki/Arctic_fox; Angerbjörn et al. 1999, J. Anim. Ecol. 68: 34 | <https://en.wikipedia.org/wiki/Arctic_fox> |
-| Las guaridas de las osas polares | real | Wikipedia, https://en.wikipedia.org/wiki/Wrangel_Island | <https://en.wikipedia.org/wiki/Wrangel_Island> |
-| La playa de las morsas | real | Wikipedia, https://en.wikipedia.org/wiki/Wrangel_Island; Wikipedia, https://en.wikipedia.org/wiki/Walrus | <https://en.wikipedia.org/wiki/Wrangel_Island> |
-| El guardián: el mamut lanudo | ficción | Wikipedia, https://en.wikipedia.org/wiki/Woolly_mammoth; Vartanyan, Garutt y Sher 1993, «Holocene dwarf mammoths from Wrangel Island in the Siberian Arctic», Nature 362: 337–340; su talla y que guarde, ficción (D134) | <https://en.wikipedia.org/wiki/Woolly_mammoth> |
+| La llegada a la sabana | ficción | nuestro (K7): el paso entre las dos áreas del 1 | [santuario1-sabana.md](../design/santuario1-sabana.md) |
+| La madriguera del pangolín (emblema) | real | EOL / ADW, Smutsia temminckii, https://api.eol.org/pages/337648/articles: la cría nace en un refugio bajo tierra (a menudo la madriguera vieja de un oricteropo, Wikipedia, https://en.wikipedia.org/wiki/Ground_pangolin);… | <https://api.eol.org/pages/337648/articles> |
+| Las llanuras de hierba corta | real | Wikipedia, https://en.wikipedia.org/wiki/Serengeti; Sinclair y Norton-Griffiths 1979 | <https://en.wikipedia.org/wiki/Serengeti> |
+| Los kopjes de los leones | real | Wikipedia, https://en.wikipedia.org/wiki/Kopje; Wikipedia, https://en.wikipedia.org/wiki/Serengeti; Packer 2023, «The Lion: Behavior, Ecology, and Conservation» | <https://en.wikipedia.org/wiki/Kopje> |
+| El bosque de acacias | real | Wikipedia, https://en.wikipedia.org/wiki/Vachellia_tortilis | <https://en.wikipedia.org/wiki/Vachellia_tortilis> |
+| La charca de los búfalos | real | Wikipedia, https://en.wikipedia.org/wiki/African_buffalo | <https://en.wikipedia.org/wiki/African_buffalo> |
+| La madriguera de las hienas | real | Wikipedia, https://en.wikipedia.org/wiki/Spotted_hyena | <https://en.wikipedia.org/wiki/Spotted_hyena> |
+| El vado del río (el cruce) | real | Wikipedia, https://en.wikipedia.org/wiki/Mara_River; Wikipedia, https://en.wikipedia.org/wiki/Nile_crocodile | <https://en.wikipedia.org/wiki/Mara_River> |
+| La poza de los hipopótamos | real | Wikipedia, https://en.wikipedia.org/wiki/Hippopotamus | <https://en.wikipedia.org/wiki/Hippopotamus> |
+| Los kopjes de Moru | real | Wikipedia, https://en.wikipedia.org/wiki/Serengeti_National_Park: los kopjes de Moru | <https://en.wikipedia.org/wiki/Serengeti_National_Park> |
+| La gran migración | real | Wikipedia, https://en.wikipedia.org/wiki/Serengeti: ~1,3 millones de ñus, con ~200 000 cebras y gacelas, dan la vuelta cada año siguiendo las lluvias (en el sentido de las agujas del reloj) | <https://en.wikipedia.org/wiki/Serengeti> |
+| El guardián: el deinoterio | ficción | Wikipedia, https://en.wikipedia.org/wiki/Olduvai_Gorge; Wikipedia, https://en.wikipedia.org/wiki/Deinotherium; su talla y que guarde, ficción (D134) | <https://en.wikipedia.org/wiki/Olduvai_Gorge> |
 
 ## Santuario 2: la nave (`s2-nave`, 57)
 

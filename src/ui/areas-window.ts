@@ -416,7 +416,7 @@ export class AreasWindow {
     const tile = Math.max(28, Math.min(56, Math.min(w, h) / 8));
     const items = nodes.flatMap((n) => {
       const f = this.planoMapa(n);
-      if (!f) return [];
+      if (!f?.length) return [];
       const c = P({ x: n.centre.x, y: f[0]!.y, z: n.centre.z });
       let pts = f.map((s) => s.puntos.map((q) => P({ x: q.x, y: s.y, z: q.z })));
       const xs = pts[0]!.map((q) => q.x);

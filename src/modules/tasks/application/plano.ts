@@ -171,8 +171,11 @@ export function huellaDeSuCaja(n: Pick<AreaNode, "half">, h: PlanoHuella): boole
  * (otro chip, otro ámbito), y meterla encogida en la caja del rincón la duplicaría. Las elipses, con `lados` puntos.
  */
 export function planoEnCaja(n: Pick<AreaNode, "centre" | "half" | "category" | "label">, datos?: { readonly huella: PlanoHuella; readonly cosas: readonly PlanoCosa[] }, lados = 16): FormaEnMundo[] {
+  // Una caja sin planta (plana en x o en z) no tiene plano que tumbar.
+  if (!(n.half.x > 0 && n.half.z > 0)) return [];
   const p = planoDeNodo(n, datos && huellaDeSuCaja(n, datos.huella) ? datos : undefined);
-  const suelo = p.formas[0]!;
+  const suelo = p.formas[0];
+  if (!suelo || !(suelo.w > 0 && suelo.h > 0)) return [];
   const y = n.centre.y - n.half.y;
   const X = (u: number) => n.centre.x - n.half.x + ((u - suelo.x) / suelo.w) * 2 * n.half.x;
   const Z = (v: number) => n.centre.z - n.half.z + ((v - suelo.y) / suelo.h) * 2 * n.half.z;

@@ -100,7 +100,19 @@ export function poseTarea(m: Morfologia, id: TareaId, t: number): Pose {
   const fijo: G = {};
   const escala: Record<string, V3> = {};
   /** Suma un giro dado para el lado derecho (el izquierdo se refleja). `a` elige si es de la postura o de siempre. */
-  const pon = (a: G, id: string, d: V3): void => {
+  // H9: con un solo par de brazos (las criaturas del 2 en forma humana: plan-humano.ts), ese par hace lo que hace el
+  // de abajo al coger y al comer (las manos que actúan), y lo del de arriba en lo demás.
+  const unPar = !by.has(hueso.hombro(1, 1)) && by.has(hueso.hombro(0, 1));
+  const actua = id === "coger" || id === "sentado-comer" ? 1 : 0;
+  const pon = (a: G, id0: string, d: V3): void => {
+    let id = id0;
+    if (unPar) {
+      const par = /^pata-([01])-/.exec(id)?.[1];
+      if (par !== undefined) {
+        if (Number(par) !== actua) return;
+        id = `pata-0-${id.slice(7)}`;
+      }
+    }
     const h = by.get(id);
     if (!h) return;
     const s = h.lado < 0 ? -1 : 1;

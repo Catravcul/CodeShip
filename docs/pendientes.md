@@ -22,11 +22,13 @@
   Hecho: el eco cae sobre la malla del pez borrón y del Ichthyotitan (cuerpo entero si su lado cercano está al alcance, puntos del tamaño de su paso); las personas, silueta de cuerpo de pie.
 - [ ] **H7** · Mapa: planos de los lugares e imagen de los personajes en cada fila (A6 pendiente).
 - [ ] **H8** · Galería de animales: muchos no saben comer (p. ej. la anaconda): animación de comer de cada uno.
-- [ ] **H9** · Formas humanas de los maestros: hoy parecen las de los insectos reutilizadas (un tiburón con 4 brazos y
+- [x] **H9** · Formas humanas de los maestros: hoy parecen las de los insectos reutilizadas (un tiburón con 4 brazos y
   miembros anchísimos). Rehacerlas desde cada animal, conservando su forma: tiburón vertical, cuerpo grande y robusto,
   gran cabeza/boca/dientes, aleta dorsal en la espalda, aleta caudal y cola → piernas, cuello nuevo para mirar al frente,
   aletas pectorales a los lados y brazos por encima de ellas. Evaluar así cada animal.
-- [ ] **H10** · Más detalle en los animales (los tiburones parecen peces genéricos: cuerpo robusto, cabeza, boca, dientes).
+  Hecho: plan de forma humana por maestro (plan-humano.ts, tabla en docs/design/morfologia.md); los 15 del 2 con un par de brazos, miembros proporcionados y sus rasgos; el tiburón como lo pidió Berón.
+- [x] **H10** · Más detalle en los animales (los tiburones parecen peces genéricos: cuerpo robusto, cabeza, boca, dientes).
+  Hecho: el tiburón de Groenlandia esculpido (B8) animal y en forma humana, en la galería; queda el tiburón duende y otros peces.
 
 ## A. Navegación y UI común (pedido 2026-12-14 21:44)
 

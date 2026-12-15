@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PLANES_S1, miembrosCuadran } from "@modules/fauna/data/morfologia/plan-humano";
 import { MAESTROS_S1, giganteM, pradoDe, GIGANTE_MAX_M, GIGANTE_MIN_M } from "./maestros";
 import { WORK_FLOORS, TRAINING_FLOORS, cerdoPlaces, maestroPlaces, staffPlaces } from "./jornada";
 import { onLand } from "./site";
@@ -81,5 +82,15 @@ describe("D81: los maestros del santuario 1, uno de cada especie explotada", () 
         const a = ps[i]!, b = ps[j]!;
         expect(Math.hypot(a.p.x - b.p.x, a.p.z - b.p.z), `${a.m.id}–${b.m.id}`).toBeGreaterThan((a.L + b.L) * 0.35);
       }
+  });
+});
+
+describe("H9: el plan de forma humana de cada maestro del 1", () => {
+  it("cada uno tiene su plan (brazos de sus patas delanteras o alas, piernas de las traseras) y sus miembros cuadran", () => {
+    for (const m of MAESTROS_S1) {
+      const p = PLANES_S1.find((x) => x.id === m.id);
+      expect(p, m.id).toBeDefined();
+      expect(miembrosCuadran(p!), m.id).toBe(true);
+    }
   });
 });

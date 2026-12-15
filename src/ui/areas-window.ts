@@ -7,9 +7,9 @@ import type { TaskTravel } from "@modules/settings/domain/settings";
 import { asteroidDecor, baseRings, MapWindow, markPicked, optionsHtml, outlinePath, type MapOption } from "./map-window";
 import { MapSelection, nearestPick, orbitProjector, type MapView } from "./map-window-model";
 import type { HudWindow } from "./hud-windows";
-import { planoDeNodo, type PlanoCosa, type PlanoHuella } from "@modules/tasks/application/plano";
+import { planoDeNodo, planoEnCaja, type FormaEnMundo, type PlanoCosa, type PlanoHuella } from "@modules/tasks/application/plano";
 import type { RetratoRef } from "@modules/tasks/application/areas";
-import { planoSvg } from "./plano-svg";
+import { COLOR_PLANO, planoSvg } from "./plano-svg";
 import "./task-board.css";
 import "./areas-window.css";
 
@@ -111,6 +111,8 @@ export class AreasWindow {
   private readonly k: NonNullable<AreasDeps["kind"]>;
   /** H7: the plans already drawn (by node), the portraits asked for (by row), and who watches the rows on screen. */
   private readonly planos = new Map<string, string>();
+  /** A6: the plans laid on the big map, by node and box (a rebuilt or other map may reuse an id elsewhere). */
+  private readonly planosMapa = new Map<string, readonly FormaEnMundo[]>();
   private readonly porRetrato = new Map<string, RetratoRef>();
   private observer: IntersectionObserver | undefined;
 
@@ -388,6 +390,74 @@ export class AreasWindow {
     return svg;
   }
 
+  /** A6: a place's plan on the big map, in its box's floor (tasks/application/plano.ts `planoEnCaja`). */
+  private planoMapa(n: AreaNode): readonly FormaEnMundo[] | undefined {
+    if (personOf(n) !== undefined) return undefined;
+    const { centre: c, half: h } = n;
+    const key = `${n.id}|${c.x},${c.y},${c.z}|${h.x},${h.y},${h.z}`;
+    let f = this.planosMapa.get(key);
+    if (!f) {
+      f = planoEnCaja(n, this.d.plano?.(n));
+      this.planosMapa.set(key, f);
+    }
+    return f;
+  }
+
+  /**
+   * A6 (Berón 2026-12-15: «los planos se pidieron para el mapa que se muestra sobre la lista»): each place's plan on the
+   * map, flat on its floor (it turns and tilts with the map) in the colours of its row's plan. A place far smaller than
+   * the map (a room on a sanctuary of kilometres) gets its plan grown round its middle to a size that reads (`TILE`);
+   * one that would cover another already drawn is left out (the picked one and hers first, then the nearest), and
+   * they go far ones first, half see-through, the picked one solid.
+   */
+  private drawPlanos(g: CanvasRenderingContext2D, P: (p: AreaVec) => Pt & { depth: number }, nodes: readonly AreaNode[], w: number, h: number): void {
+    const chosen = this.sel.picked;
+    const at = this.d.at?.();
+    const tile = Math.max(28, Math.min(56, Math.min(w, h) / 8));
+    const items = nodes.flatMap((n) => {
+      const f = this.planoMapa(n);
+      if (!f?.length) return [];
+      const c = P({ x: n.centre.x, y: f[0]!.y, z: n.centre.z });
+      let pts = f.map((s) => s.puntos.map((q) => P({ x: q.x, y: s.y, z: q.z })));
+      const xs = pts[0]!.map((q) => q.x);
+      const ys = pts[0]!.map((q) => q.y);
+      const size = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1e-3);
+      const k = Math.max(1, tile / size);
+      if (k > 1) pts = pts.map((ps) => ps.map((q) => ({ x: c.x + (q.x - c.x) * k, y: c.y + (q.y - c.y) * k, depth: q.depth })));
+      const all = pts[0]!;
+      const box = { l: Math.min(...all.map((q) => q.x)), r: Math.max(...all.map((q) => q.x)), t: Math.min(...all.map((q) => q.y)), b: Math.max(...all.map((q) => q.y)) };
+      return [{ n, f, pts, box, depth: c.depth, big: k === 1 }];
+    });
+    // Big ones (drawn to scale) always; the grown ones only where they do not cover another.
+    const rank = (it: (typeof items)[number]) => (it.n.id === chosen ? 2 : it.n.id === at ? 1 : 0);
+    const kept: typeof items = [];
+    for (const it of [...items].sort((p, q) => rank(q) - rank(p) || q.depth - p.depth)) {
+      const o = it.box;
+      if (!it.big && rank(it) === 0 && kept.some((q) => !q.big && o.l < q.box.r && q.box.l < o.r && o.t < q.box.b && q.box.t < o.b)) continue;
+      kept.push(it);
+    }
+    kept.sort((p, q) => p.depth - q.depth);
+    g.save();
+    g.lineJoin = "round";
+    for (const it of kept) {
+      const picked = it.n.id === chosen;
+      g.globalAlpha = picked ? 0.95 : it.big ? 0.45 : 0.75;
+      it.f.forEach((s, k) => {
+        const pts = it.pts[k]!;
+        const c = COLOR_PLANO[s.tipo];
+        g.beginPath();
+        pts.forEach((q, i) => (i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)));
+        g.closePath();
+        g.fillStyle = c.fill;
+        g.fill();
+        g.strokeStyle = picked && k === 0 ? "#ffd23f" : c.stroke;
+        g.lineWidth = k === 0 ? (picked ? 2 : 1.2) : 0.8;
+        g.stroke();
+      });
+    }
+    g.restore();
+  }
+
   /** H7: the portraits are made only for the rows on screen (one at a time, kept), so the phone does not freeze. */
   private observarRetratos(): void {
     const r = this.d.retratos;
@@ -469,6 +539,7 @@ export class AreasWindow {
       g.strokeStyle = b.kind === "hielo" ? "#e8f4ff55" : "#b8c98a55";
       g.stroke();
     }
+    this.drawPlanos(g, P, nodes, w, h);
     const trunks = shape.filter((b) => b.kind === "tronco");
     for (const t of trunks) {
       const a = P({ x: t.centre.x, y: t.centre.y - t.half.y, z: t.centre.z });

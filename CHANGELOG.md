@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-15
+- A6: el **plano de cada lugar también en el mapa de arriba** del Mapa (no solo en su fila): tumbado en su suelo, gira con el mapa, agrandado si el lugar es pequeño y sin taparse unos a otros ([areas.md §H7](docs/design/areas.md)).
 - CI de ~3 h a ~45 min y sin coste: los recorridos en seis trozos paralelos repartidos por duración (`tools/experiencia/reparto.mjs`), tope de 60 min por trozo, sin recorridos si solo cambian docs y sin repetir el PR de `integracion` ([testing.md «En el CI»](docs/testing.md#en-el-ci)).
 - Docs: `docs/guardas.md` (qué catálogo y qué prueba vigila cada cosa nueva); reglas.md recupera §3, §4, las §5 y la lista de revisión que se perdieron el 2026-11-24; relevos terminados a `relevos-archivo.md` y sus lecciones a `conocimiento/juego.md`; guía de rendimiento en `rendimiento-nave.md`; agentes.md y relevo.md sin contradicciones.
 - T131 (D8): en el 2 el **sistema solar gira** (una vuelta en 6 h): se anda por sus pisos mientras gira (a bordo, en el marco que gira con él), y los maestros, el Mapa, «Ir» y el teletransporte siguen; al salir de una burbuja o entrar en ella, sin salto ([santuario2.md](docs/design/santuario2.md)).

@@ -3,8 +3,8 @@ import { TREE } from "@modules/aerial-sanctuary/data/facts";
 import { ORCHARD_BRANCH } from "../paso";
 
 /**
- * The tree-buildings' doors and masks, and the island's trees (Berón 2026-11-19: «no consigo ver las puertas,
- * quizás se les debe agregar un marco», «tampoco he visto las mascarillas de oxígeno», «ni los árboles de la isla»).
+ * The tree-buildings' doors and masks (Berón 2026-11-19: «no consigo ver las puertas, quizás se les debe agregar un
+ * marco», «tampoco he visto las mascarillas de oxígeno»). The island's birches left with the island (K6).
  */
 const CS = (what: string) => `Cold Sanctuary, ${what}`;
 const D = TREE.door.value;
@@ -50,30 +50,6 @@ for (let i = 0; i < 6; i++) {
   rack.push(C(x, 0.42, 0.18, 0.1, 0.3, 0.1, 0xf2b134));
 }
 
-/**
- * A mountain birch of blocks (CubeTree.cs with `birch`: a tall tapering trunk, tiers of long branches rising and
- * opening, a flat platform at each branch's tip where birds and the snow bees can rest), 10 m.
- */
-function birch(): Part[] {
-  const bark = 0xe9e4d8;
-  const leaf = 0x6f9a4a;
-  const out: Part[] = [];
-  for (let i = 0; i < 10; i++) out.push(C(0, i + 0.5, 0, 0.7 - i * 0.04, 1, 0.7 - i * 0.04, i % 3 === 1 ? 0x3b3a36 : bark));
-  const tiers = [3.5, 5.5, 7.5];
-  tiers.forEach((y, t) => {
-    const len = 3.2 - t * 0.7;
-    for (let k = 0; k < 4; k++) {
-      const a = (k * Math.PI) / 2 + t * 0.6;
-      const dx = Math.sin(a);
-      const dz = Math.cos(a);
-      out.push(C((dx * len) / 2, y + 0.4, (dz * len) / 2, Math.abs(dx) * len + 0.25, 0.25, Math.abs(dz) * len + 0.25, bark));
-      out.push(C(dx * len, y + 0.9, dz * len, 1.6, 0.9, 1.6, leaf));
-    }
-  });
-  out.push(C(0, 10.4, 0, 1.8, 1.2, 1.8, leaf));
-  return out;
-}
-
 export const EDIFICIO_MODELS: readonly ModelDef[] = [
   // The photobioreactor facade (Cold Sanctuary Fotobio.cs, FotobioSpec): x along the face, +z away from the trunk.
   pz("fotobio-modulo", "maquina", "fotobiorreactores", "Módulo de fotobiorreactor: arpa de 28 tubos de vidrio (Ø 7 cm) con espirulina, 3 × 4 m", 0x2e8a4f, [
@@ -98,5 +74,4 @@ export const EDIFICIO_MODELS: readonly ModelDef[] = [
   { ...pz("aro-rama-huerto", "edificio", "puertas", "Aro de madera de la rama de una punta (en su boca del tronco y en su quiebre)", WOOD, ringOf(2 * ORCHARD_BRANCH.halfWidth, 2 * ORCHARD_BRANCH.halfHeight), "ficcion", "Nuestro: Berón 2026-11-20, para ver por dónde se nada en el árbol; delgado y de madera desde el 2026-11-21"), walkThrough: true, wood: true },
   pz("perchero-mascaras", "mueble", "mascaras", "Perchero de máscaras de respirar (6, con su botella)", 0x5a6670, rack, "ficcion", CS("BreathingMask.cs / MaskStation Kind.Rack: junto a cada puerta del tronco")),
   pz("estacion-mascaras", "mueble", "mascaras", "Estación de máscaras dentro del agua", 0x5a6670, rack, "ficcion", CS("BreathingMask.cs / MaskStation Kind.Station: dentro del agua, junto a cada puerta")),
-  pz("abedul-isla", "naturaleza", "arboles-isla", "Abedul de montaña de la isla (10 m)", 0xe9e4d8, birch(), "real", CS("SampleSceneBuilder.BuildIceFlora: 6 abedules (Betula pubescens subsp. czerepanovii) en la isla, con panales")),
 ];

@@ -1,11 +1,11 @@
-import { LOBES, TOWERS, isLand, onMovedCap } from "./site";
+import { LOBES, TOWERS, isGlacier, onLand } from "./site";
 import { DERIVA, VARADO, bergAt, clearRadius } from "./iceberg";
 
 /**
  * The landscape of sanctuary 1, placed on the plan (y = 0 on the ice; icebergs on the water): Cold Sanctuary's wild
  * caps (WildCaps.cs WildLobe: in each «Bosque» lobe a pressure ridge with its snowdrift, a rock outcrop with its wind
- * scour and lichen, and a haul-out on the shore), the tundra's plants on the land island, and the two tabular icebergs
- * (data/iceberg.ts).
+ * scour and lichen, and a haul-out on the shore), the glacier tongue where the land island was (K6, `glacier`), and the
+ * two tabular icebergs (data/iceberg.ts).
  * Deterministic (a fixed seed per lobe), and clear of the trunks' feet (36 m, TrunkMargin).
  */
 export interface LandItem {
@@ -77,35 +77,23 @@ export function landscape(): LandItem[] {
       const hx = l.x + Math.sin(out0) * (l.r - 4), hz = l.z + Math.cos(out0) * (l.r - 4);
       if (!nearTrunk(hx, hz)) out.push({ model: "descansadero", x: hx, z: hz, rot: out0 + Math.PI / 2, name: "Descansadero (foca y morsa)" });
     }
-    if (isLand(l) && l.name.startsWith("Isla:")) {
-      // Tundra: moss and lichen cushions, dwarf willow, mountain avens, and ponds with cotton grass.
-      const n = Math.round(l.r / 3);
-      for (let i = 0; i < n; i++) {
-        const a = R(0, Math.PI * 2), r = l.r * Math.sqrt(R(0.02, 0.85));
-        const x = l.x + Math.sin(a) * r, z = l.z + Math.cos(a) * r;
-        if (nearTrunk(x, z)) continue;
-        const kind = i % 6;
-        if (kind === 5) {
-          out.push({ model: "tundra-charca", x, z, rot: R(0, 3), name: "Charca de tundra" });
-          for (let c = 0; c < 4; c++) out.push({ model: "tundra-algodon", x: x + R(-3.5, 3.5), z: z + R(-2.8, 2.8), rot: 0, name: "Algodón ártico" });
-        } else {
-          out.push({ model: "tundra-musgo", x, z, rot: R(0, 3) });
-          out.push({ model: kind % 2 ? "tundra-sauce" : "tundra-dryas", x: x + R(-1, 1), z: z + R(-1, 1), rot: R(0, 3), name: kind % 2 ? "Sauce ártico" : "Dríada de ocho pétalos" });
-        }
-      }
-    }
+    if (isGlacier(l)) glacier(out, l, R);
   });
-  // Every ice cap's surface (docs/design/santuario1.md §Casquetes): sastrugi along the wind every ~12 m, a few hummocks
-  // near the edge where the floe was pressed, and on the caps that touch the land island the tide crack of its shore.
+  // Every ice cap's surface (docs/design/santuario1.md §Casquetes): sastrugi along the wind every ~12 m (the glacier's
+  // snow too), a few hummocks near the edge where the floe was pressed (sea ice only), and on the fast ice that touches
+  // the glacier tongue the tide crack between them.
   LOBES.forEach((l, index) => {
-    if (l.r <= 0 || isLand(l)) return;
+    if (l.r <= 0) return;
     const R = rng(9100 + index * 53);
-    for (let gx = -l.r; gx <= l.r; gx += 12)
-      for (let gz = -l.r; gz <= l.r; gz += 12) {
+    // K6: on the glacier and its fast ice (the island's room until then) every 24 m, within the scene's budget.
+    const step = isGlacier(l) || l.name.startsWith("Sur:") ? 24 : 12;
+    for (let gx = -l.r; gx <= l.r; gx += step)
+      for (let gz = -l.r; gz <= l.r; gz += step) {
         const x = l.x + gx + R(-4, 4), z = l.z + gz + R(-4, 4);
         if (!onLobe(l, x, z, 3) || nearTrunk(x, z) || inOther(l, x, z)) continue;
         out.push({ model: "sastrugi", x, z, rot: alongYaw + Math.PI / 2 + R(-0.2, 0.2) });
       }
+    if (isGlacier(l)) return;
     const n = Math.max(2, Math.round(l.r / 9));
     for (let i = 0; i < n; i++) {
       const a = R(0, Math.PI * 2), r = l.r - R(4, 7);
@@ -114,30 +102,76 @@ export function landscape(): LandItem[] {
       out.push({ model: "hummock", x, z, rot: R(0, 3), ...(i === 0 ? { name: "Montículos de hielo (hummocks)" } : {}) });
     }
     for (const q of LOBES) {
-      if (q.r <= 0 || !isLand(q)) continue;
+      if (q.r <= 0 || !isGlacier(q)) continue;
       const d = Math.hypot(q.x - l.x, q.z - l.z);
       if (d > l.r + q.r - 2) continue;
       // Where the two touch: the crack runs along the shore, 6 m out on the ice.
       const ux = (q.x - l.x) / d, uz = (q.z - l.z) / d;
       const at = Math.max(0, (d - q.r) - 6);
       const x = l.x + ux * Math.min(at, l.r - 4), z = l.z + uz * Math.min(at, l.r - 4);
-      if (!nearTrunk(x, z)) out.push({ model: "grieta-marea", x, z, rot: Math.atan2(ux, uz) + Math.PI / 2, name: "Grieta de marea" });
+      if (!nearTrunk(x, z)) out.push({ model: "grieta-marea", x, z, rot: Math.atan2(ux, uz) + Math.PI / 2, name: "Grieta de marea junto a la lengua (respiradero de las focas de Weddell)" });
     }
   });
-  // The island's trees (Cold Sanctuary's BuildIceFlora): six mountain birches in a ring of 16 m round the grove.
-  const GROVE = onMovedCap(-125, -165);
-  for (let k = 0, n = 0; k < 6; k++) {
-    const a = (k * Math.PI) / 3;
-    const x = GROVE.x + Math.sin(a) * 16;
-    const z = GROVE.z + Math.cos(a) * 16;
-    if (!LOBES.some((l) => isLand(l) && Math.hypot(x - l.x, z - l.z) < l.r * 0.92)) continue;
-    out.push({ model: "abedul-isla", x, z, rot: k * 0.7, ...(n++ === 0 ? { name: "Abedules de la isla" } : {}) });
-  }
   // The two tabular icebergs (data/iceberg.ts, D9): out beyond the trees and the caps, their ice foot towards them.
   const v = bergAt(VARADO, VARADO_DEG);
   out.push({ model: VARADO.id, x: v.x, z: v.z, rot: v.rot, name: VARADO.name, sea: true });
   out.push({ model: DERIVA.id, x: DRIFT.a.x, z: DRIFT.a.z, rot: DRIFT.rot, name: DERIVA.name, sea: true });
   return out;
+}
+
+/**
+ * K6 (Berón 2026-12-15 22:47: «de sanctuary1 se retiraría la isla y en su lugar lo ideal sería recrear glaciares o
+ * casquetes… lo más realista posible»): the tongue of an outlet glacier of Terra Nova Bay (Ross Sea), like the Drygalski
+ * Ice Tongue of the David Glacier, where Cold Sanctuary's land island was (docs/design/santuario1.md «El área polar»).
+ * It flows in from outside the map (the ice sheet) towards the middle sea, the polynya its katabatic wind keeps open
+ * (Bromwich y Kurtz 1984), and on each lobe it has what a real one has: its calving front of seracs facing the polynya
+ * with the bergy bits and growlers it has shed, transverse crevasses where it stretches, a medial moraine where two
+ * streams join, a nunatak upstream and, downwind of it, the blue ice the wind scours bare. Where and how many: ours.
+ */
+function glacier(out: LandItem[], l: { name: string; x: number; z: number; r: number }, R: (a: number, b: number) => number): void {
+  const part = l.name.split(":")[1]!;
+  const d = Math.hypot(l.x, l.z) || 1;
+  // The flow: towards the sanctuary's middle (the polynya), from the ice sheet outside.
+  const ux = -l.x / d, uz = -l.z / d;
+  const flowYaw = Math.atan2(ux, uz);
+  const across = flowYaw + Math.PI / 2;
+  const free = (x: number, z: number, m: number) => onLobe(l, x, z, m) && !nearTrunk(x, z);
+  // Transverse crevasses, across the flow (where the ice stretches; more on «Grietas»), in short echelons.
+  const nc = Math.round(l.r / (part === "Grietas" ? 7 : 16));
+  for (let i = 0; i < nc; i++) {
+    const a = R(0, Math.PI * 2), r = l.r * Math.sqrt(R(0.05, 0.7));
+    const x = l.x + Math.sin(a) * r, z = l.z + Math.cos(a) * r;
+    for (let k = 0; k < 3; k++) {
+      const gx = x + ux * k * 6, gz = z + uz * k * 6;
+      if (free(gx, gz, 8)) out.push({ model: "grieta-glaciar", x: gx, z: gz, rot: across + R(-0.15, 0.15), ...(i === 0 && k === 0 ? { name: "Grietas transversales del glaciar" } : {}) });
+    }
+  }
+  // The calving front: where the tongue ends on the water facing the polynya, a row of seracs, and in the water off it
+  // what it has shed (bergy bits and growlers).
+  for (let k = -3; k <= 3; k++) {
+    const a = flowYaw + k * 0.16;
+    const ex = l.x + Math.sin(a) * (l.r - 5), ez = l.z + Math.cos(a) * (l.r - 5);
+    // Only on the real shore: the water just beyond, not another lobe.
+    if (onLand(l.x + Math.sin(a) * (l.r + 6), l.z + Math.cos(a) * (l.r + 6)) || !free(ex, ez, 2)) continue;
+    out.push({ model: "serac", x: ex, z: ez, rot: a + R(-0.3, 0.3), ...(k === 0 ? { name: "Frente del glaciar: seracs que se desprenden" } : {}) });
+    const off = R(12, 40);
+    const wx = l.x + Math.sin(a) * (l.r + off), wz = l.z + Math.cos(a) * (l.r + off);
+    if (!onLand(wx, wz)) out.push({ model: k % 3 === 0 ? "bergy-bit" : "growler", x: wx, z: wz, rot: R(0, 3), sea: true, ...(k === 0 ? { name: "Témpanos desprendidos del frente (bergy bits y growlers)" } : {}) });
+  }
+  // The medial moraine: where two streams of ice join, their side moraines run on down the middle together.
+  if (part === "Morrena" || part === "Afluente") {
+    for (let k = -4; k <= 4; k++) {
+      const x = l.x + ux * k * 7 + Math.sin(across) * R(-1, 1), z = l.z + uz * k * 7 + Math.cos(across) * R(-1, 1);
+      if (free(x, z, 4)) out.push({ model: "morrena-central", x, z, rot: flowYaw + R(-0.2, 0.2), ...(k === 0 ? { name: "Morrena central" } : {}) });
+    }
+  }
+  // Upstream, the nunatak (the peak of a mountain buried by the ice) and, downwind of it, the blue ice.
+  if (part === "Nunatak" || part === "Cabecera" || part === "Hielo_azul") {
+    const p = { x: l.x - ux * l.r * 0.35, z: l.z - uz * l.r * 0.35 };
+    if (part !== "Hielo_azul" && free(p.x, p.z, 10)) out.push({ model: "nunatak-glaciar", x: p.x, z: p.z, rot: R(0, 3), name: "Nunatak: la cima de un monte que asoma del hielo (nidos del petrel níveo)" });
+    const bx = (part === "Hielo_azul" ? l.x : p.x) + LEE.x * 18, bz = (part === "Hielo_azul" ? l.z : p.z) + LEE.z * 18;
+    if (free(bx, bz, 10)) out.push({ model: "hielo-azul", x: bx, z: bz, rot: Math.atan2(LEE.x, LEE.z), name: "Hielo azul (el viento catabático barre la nieve)" });
+  }
 }
 
 /** Where the grounded one stands (Cold Sanctuary's Iceberg_varado at (−500, −500): south-west). */

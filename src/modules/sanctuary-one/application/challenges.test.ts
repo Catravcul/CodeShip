@@ -6,7 +6,7 @@ import { CrewMember } from "@modules/crew/domain/crew-member";
 describe("retos del santuario 1 (Berón 2026-11-19: retos en máquinas, plantas y animales)", () => {
   it("cada máquina, animal y planta ofrece al menos un reto", () => {
     const need = MODELS.filter((m) => m.category === "maquina" || m.category === "animal" || ["cultivos", "frutales", "plantas-interior", "flora-tundra"].includes(m.group));
-    const none = need.filter((m) => retosFor(m).length === 0 && m.id !== "seto-cortavientos" && m.id !== "tundra-charca");
+    const none = need.filter((m) => retosFor(m).length === 0 && m.id !== "seto-cortavientos");
     expect(none.map((m) => m.id)).toEqual([]);
   });
 

@@ -15,7 +15,7 @@ describe("H2: el Mapa del 1, solo lugares de interés", () => {
     const ids = new Set(destinos.map((a) => a.id));
     expect([...ids].filter((id) => /^base:|:anillo$|:tronco$|:punta-/.test(id))).toEqual([]);
     for (const a of areasDelMapaS1(L).filter((q) => /:piso-\d+$|:cima$/.test(q.id))) expect(ids.has(a.id), a.id).toBe(true);
-    for (const id of ["mar:globo", "hielo:Centro", "tierra:Isla"]) expect(ids.has(id), id).toBe(true);
+    for (const id of ["mar:globo", "hielo:Centro", "hielo:Glaciar"]) expect(ids.has(id), id).toBe(true);
     expect(destinos.length).toBeLessThan(areasDelMapaS1(L).length);
   });
 
@@ -32,7 +32,7 @@ describe("H2: el Mapa del 1, solo lugares de interés", () => {
     expect(chip("campos:piso-3")).toBe("Producción y talleres");
     expect(chip("mar:globo")).toBe("Criaturas");
     expect(chip("hielo:Norte")).toBe("Exterior");
-    expect(chip("tierra:Sur")).toBe("Exterior");
+    expect(chip("hielo:Sur")).toBe("Exterior");
     expect(chip("mar")).toBe("Exterior");
   });
 });

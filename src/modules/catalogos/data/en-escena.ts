@@ -74,7 +74,7 @@ function s1(): EnEscena[] {
   const l = lista();
   for (const m of MODELS.filter((x) => x.category === "animal")) l.add("especie", CRIA_DE[m.id] ?? m.id, `el catálogo de modelos (${m.id})`);
   for (const id of Object.values(SPECIES_MODEL)) l.add("especie", id, "la fauna del mar, los casquetes y los icebergs");
-  for (const id of COLOSALES_S1) l.add("especie", id, "el globo, el mar y la isla de tierra");
+  for (const id of COLOSALES_S1) l.add("especie", id, "el globo, el mar y la lengua del glaciar");
   for (const p of PODEROSOS) l.add("especie", p.morf, `poderoso ${p.id}`);
   for (const m of MAESTROS_S1) l.add("especie", m.id, "maestro");
   for (const p of censoS1().filter((x) => !DE_TUNDRA.has(x.id))) l.add("personaje", p.id, `Personajes (${p.clase})`);

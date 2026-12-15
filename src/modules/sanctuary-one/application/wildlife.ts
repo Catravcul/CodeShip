@@ -409,7 +409,7 @@ export class Wildlife {
       if (r.fase === "salta") haciendo = "saltar";
       // D175: one too big for every trunk would wait by the tree's base, in the sea (K3: the whale has the crown's).
       if (v.fase === "estancia" && r.fase !== "salta") haciendo = "viajar";
-      const paseo = v.fase === "estancia" ? `nada junto a la base de ${destino}: no cabe por el agua de su tronco` : v.fase === "vuelta" ? `vuelve a casa por las orillas desde ${destino}` : `se pasea por las orillas de los casquetes y la isla hacia ${destino}`;
+      const paseo = v.fase === "estancia" ? `nada junto a la base de ${destino}: no cabe por el agua de su tronco` : v.fase === "vuelta" ? `vuelve a casa por las orillas desde ${destino}` : `se pasea por las orillas de los casquetes y del glaciar hacia ${destino}`;
       label = r.fase === "salta" ? "salta fuera del agua" : r.fase === "respira" ? "sale a respirar" : plan.tipo === "iceberg" ? "nada y pesca junto al iceberg" : paseo;
       if (r.fase === "salta") {
         // The jump's own clock (a pure function of time), so its pose matches its height.
@@ -445,7 +445,7 @@ export class Wildlife {
       label = v.fase === "vuelta" ? "vuelve volando a su colonia" : `vuela a la cima de ${destino}`;
     } else if (plan.tipo === "iceberg") {
       label = v.fase === "ida" && v.en < 1 ? "va hacia el agua" : v.y > WATER_Y + 2 ? "anda por la rampa de nieve del iceberg" : "anda por el pie de hielo del iceberg";
-    } else label = v.fase === "vuelta" ? `vuelve a casa desde ${destino}` : `viaja por los casquetes y la isla hacia ${destino}`;
+    } else label = v.fase === "vuelta" ? `vuelve a casa desde ${destino}` : `viaja por los casquetes y el glaciar hacia ${destino}`;
     if (haciendo !== "saltar") this.doing(a, haciendo, dt);
     // Round the food, each of the family at its own place (the leader at it, the rest in a ring a body away).
     let gx = v.x;

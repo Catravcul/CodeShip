@@ -3,7 +3,8 @@ import { reorganizar, type Categoria, type Componente, type EdificioTag, type Pi
 import { CROWN_AREA_M2 } from "./castillos";
 
 /**
- * Sanctuary 1 as Cold Sanctuary builds it (its coordinates, m on the plan; y up): the ice caps and the land island,
+ * Sanctuary 1 as Cold Sanctuary builds it (its coordinates, m on the plan; y up): the ice caps and, where its land island was
+ * (K6), the glacier tongue,
  * the lagoon, the tree-buildings with their floors in order, the animals' nests and the staff. Only data: the layout
  * (layout.ts) turns it into floors, water and walls, and the catalogue (catalog.ts) says how each thing looks.
  */
@@ -16,7 +17,12 @@ export interface Lobe {
   readonly r: number;
 }
 
-/** `Cap:Lobe`; the «Sur:» and «Isla:» lobes are land (tundra), the rest ice. Radius 0: retired (kept for its index). */
+/**
+ * `Cap:Lobe`; all ice. Radius 0: retired (kept for its index). K6 (Berón 2026-12-15 22:47: «de sanctuary1 se retiraría la
+ * isla y en su lugar lo ideal sería recrear glaciares o casquetes… lo más realista posible»): Cold Sanctuary's land
+ * island («Isla:» lobes, its tundra) is now the tongue of an outlet glacier («Glaciar:», the same shapes and places), and
+ * its «Sur:» land the fast ice frozen to it (docs/design/santuario1.md «El área polar»).
+ */
 /** The lobes where Cold Sanctuary has them (its PolarLandscapeBuilder.Islands); `LOBES` is where they are here (MAP_PLAN). */
 export const LOBES_CS: readonly Lobe[] = [
   { name: "Norte:Cocina", x: 5, z: 95, r: 30 },
@@ -45,14 +51,14 @@ export const LOBES_CS: readonly Lobe[] = [
   { name: "Sur:Quimica", x: 52, z: -110, r: 24 },
   { name: "Sur:Biologia", x: 92, z: -112, r: 26 },
   { name: "Sur:Central", x: 60, z: -162, r: 34 },
-  { name: "Isla:Tundra", x: -168, z: -168, r: 66 },
-  { name: "Isla:Valle", x: -208, z: -118, r: 36 },
-  { name: "Isla:Bahia", x: -132, z: -118, r: 40 },
-  { name: "Isla:Istmo", x: -88, z: -128, r: 40 },
-  { name: "Isla:Cabo", x: -100, z: -200, r: 46 },
-  { name: "Isla:Poniente", x: -214, z: -205, r: 30 },
-  { name: "Isla:Meseta", x: -48, z: -172, r: 44 },
-  { name: "Isla:Lomas", x: 5, z: -176, r: 36 },
+  { name: "Glaciar:Lengua", x: -168, z: -168, r: 66 },
+  { name: "Glaciar:Cabecera", x: -208, z: -118, r: 36 },
+  { name: "Glaciar:Frente", x: -132, z: -118, r: 40 },
+  { name: "Glaciar:Grietas", x: -88, z: -128, r: 40 },
+  { name: "Glaciar:Morrena", x: -100, z: -200, r: 46 },
+  { name: "Glaciar:Nunatak", x: -214, z: -205, r: 30 },
+  { name: "Glaciar:Hielo_azul", x: -48, z: -172, r: 44 },
+  { name: "Glaciar:Afluente", x: 5, z: -176, r: 36 },
 ];
 
 /**
@@ -69,24 +75,25 @@ export const SEA = { x: 0, z: 0, r: 100 } as const;
  * (`CAP_SCALE`: the ice 1,3 times across, 1,69 times the area; the land, already the biggest, 1,1), turned `rot` degrees
  * so its long side runs along the ring, and laid on the ring at the angle `a` (degrees, from +x towards +z): its offsets
  * along the ring follow the ring's curve, and its outer shore reaches `CAPS_OUT` from the sea's centre, just inside the
- * anaconda's way (`ANILLO_ANACONDA`). Sur and the island go side by side (they touch); the rest leave narrow channels
+ * anaconda's way (`ANILLO_ANACONDA`). Sur and the glacier tongue (the island until K6) go side by side (they touch); the rest leave narrow channels
  * between them, which the anaconda's back bridges. Ours (the shapes are Cold Sanctuary's).
  */
 /**
  * D82 (Berón 2026-12-11 08:24: «las islas de tierra deberían ocupar el mismo espacio que los casquetes y iceberg juntos»,
- * with the animals and the flora twice as big): the land grows (`CAP_SCALE.tierra` 1,1 → 1,34: its lobes' area, ~110 000
+ * with the animals and the flora twice as big): the land grows (`CAP_SCALE.glaciar`, then `tierra`, 1,1 → 1,34: its lobes' area, ~110 000
  * m², that of the ice caps and the two icebergs together) and so the whole ring grows outwards by `CRECE_D82` m: the
  * caps' outer shore, the trees and the anaconda's ways.
  */
 export const CRECE_D82 = 70;
 export const CAPS_OUT = 290 + CRECE_D82;
-export const CAP_SCALE = { hielo: 1.3, tierra: 1.34 } as const;
+/** `glaciar`: the glacier tongue and its fast ice (K6), the land's scale before them (D82), so nothing else moves. */
+export const CAP_SCALE = { hielo: 1.3, glaciar: 1.34 } as const;
 export const CAP_RING: Readonly<Record<string, { readonly rot: number; readonly a: number }>> = {
   Centro: { rot: 15, a: -14.3 },
   BosqueNorte: { rot: 10, a: 34.8 },
   Norte: { rot: 165, a: 91.9 },
   BosqueOeste: { rot: 75, a: 147.7 },
-  Isla: { rot: 5, a: 212.5 },
+  Glaciar: { rot: 5, a: 212.5 },
   Sur: { rot: 15, a: 291.6 },
   Este: { rot: 0, a: 0 },
 };
@@ -123,7 +130,7 @@ export const BASE = { walk: 10, hull: 3 } as const;
  */
 export const TREE_RING_R: Readonly<Record<string, number>> = Object.fromEntries(Object.entries({ servicios: 371, entrenamiento: 388, ciencias: 408, produccion: 435, campos: 414, residencia: 379 }).map(([k, r]) => [k, r + CRECE_D82]));
 
-const capScale = (cap: string): number => (cap === "Sur" || cap === "Isla" ? CAP_SCALE.tierra : CAP_SCALE.hielo);
+const capScale = (cap: string): number => (cap === "Sur" || cap === "Glaciar" ? CAP_SCALE.glaciar : CAP_SCALE.hielo);
 /** A cap's frame on the ring: its Cold Sanctuary centre (by area), scale, turn, and the radius of its centre. */
 const CAP_FRAME: ReadonlyMap<string, { cx: number; cz: number; s: number; cos: number; sin: number; a: number; R: number }> = (() => {
   const out = new Map<string, { cx: number; cz: number; s: number; cos: number; sin: number; a: number; R: number }>();
@@ -178,14 +185,22 @@ export const LOBES_SOURCE = S.csLandscape;
 export const CAP_NAME: Readonly<Record<string, string>> = {
   Norte: "Casquete Norte (la aldea)",
   Centro: "Casquete Centro (el hub)",
-  Sur: "Isla de tierra: Sur",
-  Isla: "Isla de tierra: la tundra",
+  Sur: "Casquete Sur (hielo fijo del glaciar)",
+  Glaciar: "La lengua del glaciar",
   BosqueOeste: "Casquete Oeste (salvaje)",
   BosqueNorte: "Casquete Norte salvaje",
   Este: "Casquete Este (retirado)",
 };
 
-export const isLand = (l: Lobe): boolean => l.name.startsWith("Sur:") || l.name.startsWith("Isla:");
+/** What the Mapa says of a cap, when its lobes' names would not say it (K6). */
+export const CAP_DESC: Readonly<Record<string, string>> = {
+  Glaciar:
+    "La lengua flotante de un glaciar de desembocadura de la bahía de Terra Nova (mar de Ross): su frente de hielo que se desprende hacia la polinia, grietas, morrena central, nunatak con petreles y hielo azul",
+  Sur: "Hielo fijo pegado a la lengua del glaciar, con su grieta, por donde respiran las focas de Weddell",
+};
+
+/** The glacier tongue's lobes (K6; where Cold Sanctuary's land island was). */
+export const isGlacier = (l: Lobe): boolean => l.name.startsWith("Glaciar:");
 export const capOf = (l: Lobe): string => l.name.split(":")[0]!;
 
 /** The shoreline wobble of Cold Sanctuary (IslandRadius): irregular, without joining caps. */
@@ -194,7 +209,7 @@ export function lobeRadius(l: Lobe, i: number, x: number, z: number): number {
   return l.r * (1 + 0.06 * Math.sin(a * 5 + i) + 0.03 * Math.sin(a * 11 + 2 * i));
 }
 
-/** Whether (x, z) is on a cap's ice or the island's land. */
+/** Whether (x, z) is on a cap's ice or the glacier tongue. */
 export const onLand = (x: number, z: number): boolean => LOBES.some((l, i) => l.r > 0 && Math.hypot(x - l.x, z - l.z) < lobeRadius(l, i, x, z));
 
 /**
@@ -561,7 +576,9 @@ export const REORGANIZACION: readonly string[] = APLICADO.hecho;
 
 /**
  * The wild families (BuildWildlifePopulation): species, nest and spread. The land ones where Cold Sanctuary has them, on
- * their moved caps; the marine ones in the sea by the caps' and the island's inner shores (T41).
+ * their moved caps; the marine ones in the sea by the caps' inner shores (T41). K6: the land ones of the island are on the glacier
+ * tongue now, where they were (docs/design/santuario1.md «El área polar»: real for the bear, the fox and the wolf; not for
+ * the reindeer, the musk ox and the hare, which live on land: Berón decides where they go).
  */
 export interface Nest {
   readonly species: string;
@@ -582,16 +599,16 @@ const land = (species: string, x: number, z: number, radius: number): Nest => ({
  * or jumped there would be in it). Ours: where and how far; the test checks neither the ice nor the globe is in reach.
  */
 const shore = (species: string, deg: number, off: number, radius: number): Nest => ({ species, ...junto(deg, off), radius, marine: true });
-/** The lone wolf's territory (ours), on the land cap between the reindeer and the musk oxen. */
+/** The lone wolf's territory (ours), on the glacier tongue (the land island until K6) between the reindeer and the musk oxen. */
 export const LOBO_SOLITARIO: Nest = { ...land("Wolf", -150, -175, 14), fijo: 1 };
 /** The pods of bottlenose dolphins (no life cycle; ours), by the inner shores too: at `deg`, `n` of them. */
 export const DELFINES: readonly { readonly deg: number; readonly off: number; readonly n: number; readonly name: string }[] = [
   { deg: 0, off: 20, n: 8, name: "Delfín de la orilla Este" },
-  { deg: 240, off: 32, n: 6, name: "Delfín de la orilla de la isla" },
+  { deg: 240, off: 32, n: 6, name: "Delfín de la orilla del glaciar" },
 ];
 export const NESTS: readonly Nest[] = [
   land("Bear", -180 + 19, -140, 12),
-  // Whales: two families, by the shores of Norte and the island (D82: out of reach of the globe's wider foot) (T41: none lives in
+  // Whales: two families, by the shores of Norte and the glacier tongue (D82: out of reach of the globe's wider foot) (T41: none lives in
   // the globe any more). D175: at ×2 with no cap (30 m) they live a little farther off the ice (26 and 46 m; were 20 and 40).
   shore("Whale", 95, 26, 4),
   shore("Seal", 35, 12, 6),

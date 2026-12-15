@@ -148,7 +148,7 @@ describe("T28: los viajes y las madres que defienden (D6, D10)", () => {
     for (let t = t0 + 100; t < t0 + 400; t += 5) {
       w.step(0.1, t, 1);
       expect(w.get(whale)!.viaje?.fase).toBe("ida");
-      expect(w.get(whale)!.label).toMatch(/se pasea por las orillas de los casquetes y la isla|sale a respirar|salta/);
+      expect(w.get(whale)!.label).toMatch(/se pasea por las orillas de los casquetes y del glaciar|sale a respirar|salta/);
       fases.add(w.get(whale)!.respira!);
     }
     // D175: its home moved off the ice (×2, 30 m), so its breathing's phase too: it may already jump in this stretch.

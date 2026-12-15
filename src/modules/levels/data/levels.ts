@@ -20,7 +20,7 @@ export const LEVELS: readonly (Level & { readonly id: LevelId })[] = [
     name: "Santuario Terrestre",
     danger: "bajo",
     topology: "unido alrededor de una plaza central",
-    desc: "El origen y el centro permanente: el santuario de hielo de Cold Sanctuary, con sus casquetes, la isla de tierra, la laguna y sus edificios-árbol. En construcción: el entorno se porta por pisos (el gimnasio ya está) y las misiones de jornada llegan después.",
+    desc: "El origen y el centro permanente: el santuario de hielo de Cold Sanctuary, con sus casquetes, la lengua de un glaciar, la laguna y sus edificios-árbol. En construcción: el entorno se porta por pisos (el gimnasio ya está) y las misiones de jornada llegan después.",
     at: { x: 0, y: 0, z: 0 },
     state: "jugable",
     reality: "ficcion",

@@ -133,7 +133,7 @@ describe("el globo, de uno en uno (T40, D28: «la regla es que no están al mism
     expect(RECIBE_ANTES_S).toBeGreaterThan((2 * Math.PI * 950) / 20);
   });
 
-  it("de noche duerme con la cabeza apoyada en la orilla de la isla (las anacondas reposan en aguas someras o en la orilla, con la cabeza fuera)", () => {
+  it("de noche duerme con la cabeza apoyada en la orilla del glaciar (las anacondas reposan en aguas someras o en la orilla, con la cabeza fuera)", () => {
     expect(usoGlobo(23)).toBe("dormir");
     expect(usoGlobo(3)).toBe("dormir");
     expect(usoGlobo(12)).toBe("nadar");
@@ -192,7 +192,7 @@ describe("dormida, con la cabeza apoyada en la orilla (T40, D28: «¿sobre un ic
   const ring = { x: 0, z: 0, r: 317 };
   const pts = aOrilla(a, ring, enTierra, AGUA + LOMO, 0, 40, 100, 2);
 
-  it("del anillo va a la orilla de la isla y apoya la cabeza en tierra, a nivel, con la barbilla sobre el suelo", () => {
+  it("del anillo va a la orilla del glaciar y apoya la cabeza en el hielo, a nivel, con la barbilla sobre el suelo", () => {
     const fin = pts[pts.length - 1]!;
     expect(enTierra(fin.x, fin.z)).toBe(true);
     // Its back's top over the land: the land's top plus the head's height.
@@ -337,7 +337,7 @@ describe("deja su círculo sin esquinas (T47: de lado en su círculo a entrar po
     comprueba(pts, 0.4);
   });
 
-  it("a la orilla de la isla, igual", () => {
+  it("a la orilla del glaciar, igual", () => {
     const enTierra = (x: number, z: number) => Math.hypot(x, z) < 290;
     const pts = aOrilla(0.4, ring, enTierra, AGUA + LOMO, 0, 40, 100, 2, rho);
     comprueba(pts, 0.4);

@@ -3,13 +3,12 @@ import { BERG_FACTS, DERIVA, VARADO, tabularBerg, type BergSpec } from "../icebe
 
 /**
  * The landscape models (SampleSceneBuilder.WildCaps.cs, Territorio.cs, Icebergs.cs): what polar fauna really uses on
- * the wild caps (pressure ridge, snowdrift, rock outcrop, wind scour with lichen), the tundra's plants on the land
- * island, and the two tabular icebergs (data/iceberg.ts: real walls, colours, ice foot and ramp; the keel down to the
+ * the wild caps (pressure ridge, snowdrift, rock outcrop, wind scour with lichen), the glacier tongue where the land
+ * island was (K6: seracs, crevasses, moraine, nunatak, blue ice, bergy bits and growlers), and the two tabular icebergs (data/iceberg.ts: real walls, colours, ice foot and ramp; the keel down to the
  * shallow bottom).
  */
 const WC = (what: string) => `Cold Sanctuary, Assets/Editor/SampleSceneBuilder.WildCaps.cs ${what}`;
 const IB = (what: string) => `Cold Sanctuary, Assets/Editor/SampleSceneBuilder.Icebergs.cs ${what}; ${BERG_FACTS.source}`;
-const TU = (what: string) => `Cold Sanctuary, Assets/Editor/SampleSceneBuilder.Territorio.cs ${what} (docs/territorio-polar.md)`;
 /**
  * A tabular iceberg (data/iceberg.ts): its parts, and on the grounded one its decks (the ice foot, the ramp's steps and
  * the top) as walk floors, so she and the animals stand on it.
@@ -40,16 +39,22 @@ export const PAISAJE_MODELS: readonly ModelDef[] = [
   m("roca-nunatak-alta", "naturaleza", "roca", "Peña mayor del afloramiento (5 m)", 4.5, 5, 4, 0x5c5754, "caja", "real", WC("afloramiento de roca, la mayor")),
   { ...m("liquen-viento", "naturaleza", "flora-tundra", "Hueco de viento con liquen a la vista", 4, 0.03, 7, 0x9a9a6a, "caja", "real", WC("hueco de viento y liquen")), walkThrough: true },
   { ...m("descansadero", "naturaleza", "hielo-silvestre", "Descansadero de la orilla (foca y morsa)", 9, 0.4, 3.2, 0xf0f5fa, "caja", "real", WC("descansadero")), walkThrough: true },
-  { ...m("tundra-musgo", "naturaleza", "flora-tundra", "Colchón de musgo y liquen de la tundra", 3, 0.08, 3, 0x7a8a4a, "caja", "real", TU("tundra")), walkThrough: true },
-  { ...m("tundra-sauce", "naturaleza", "flora-tundra", "Sauce ártico (Salix arctica, rastrero)", 1.2, 0.15, 1.2, 0x6a8a3a, "arbol", "real", TU("tundra: Salix arctica")), walkThrough: true },
-  { ...m("tundra-dryas", "naturaleza", "flora-tundra", "Dríada de ocho pétalos en flor (Dryas octopetala)", 0.8, 0.12, 0.8, 0xe8e0a0, "arbol", "real", TU("tundra: Dryas octopetala")), walkThrough: true },
-  { ...m("tundra-algodon", "naturaleza", "flora-tundra", "Algodón ártico (Eriophorum)", 0.6, 0.3, 0.6, 0xf2f2ea, "arbol", "real", TU("tundra: charcas con Eriophorum")), walkThrough: true },
-  { ...m("tundra-charca", "naturaleza", "flora-tundra", "Charca de tundra", 6, 0.02, 4, 0x5a8fae, "cilindro", "real", TU("charcas")), walkThrough: true },
   // The caps' own surface (Berón 2026-11-20: «¿los casquetes son realistas?»), docs/design/santuario1.md §Casquetes: wind-cut
   // snow ridges along the wind (sastrugi, 10–50 cm), hummocks of broken ice on the edges, and the cracks of the shore.
   { ...pz("sastrugi", "naturaleza", "hielo-casquete", "Sastrugi (crestas de nieve talladas por el viento)", 0xf6f9fb, [C(0, 0.1, 0, 0.9, 0.2, 4.2), C(0.1, 0.24, -0.4, 0.55, 0.1, 2.8), C(-0.1, 0.31, -0.8, 0.3, 0.06, 1.4)], "real", "Sastrugi: crestas de 0,1–0,5 m alineadas con el viento dominante (Filhol y Sturm 2015, «Snow bedforms: a review, new data, and a formation model», J. Geophys. Res. Earth Surf.)"), walkThrough: true },
   pz("hummock", "naturaleza", "hielo-casquete", "Montículo de hielo roto (hummock) cubierto de nieve", 0xd4e7f2, [C(0, 0.35, 0, 2.6, 0.7, 2.2, 0xd4e7f2), C(0.3, 0.85, 0.2, 1.4, 0.5, 1.2, 0xc4dff0), C(-0.5, 0.6, -0.5, 1.0, 0.6, 0.9, 0xb8d8ec), C(0.1, 0.72, 0.1, 2.2, 0.06, 1.8, 0xf6f9fb)], "real", "Hummocks: bloques de hielo roto de 0,5–2 m apilados por la presión (WMO Sea-Ice Nomenclature, «hummock»)"),
-  { ...m("grieta-marea", "naturaleza", "hielo-casquete", "Grieta de marea (el hielo fijo se rompe donde sube y baja con la marea)", 1.2, 0.02, 14, 0x2e5a6e, "caja", "real", "Tide crack: grieta paralela a la costa del hielo fijo (WMO Sea-Ice Nomenclature, «tide crack»)"), walkThrough: true },
+  { ...m("grieta-marea", "naturaleza", "hielo-casquete", "Grieta de marea (el hielo fijo se rompe donde sube y baja con la marea, junto a la costa o la lengua de un glaciar)", 1.2, 0.02, 14, 0x2e5a6e, "caja", "real", "Tide crack: grieta paralela a la costa del hielo fijo (WMO Sea-Ice Nomenclature, «tide crack»)"), walkThrough: true },
+  // K6 (Berón 2026-12-15 22:47: «recrear glaciares… lo más realista posible»): the glacier tongue where the island was
+  // (data/paisaje.ts `glacier`; docs/design/santuario1.md «El área polar»). Heights are the real ones of each feature,
+  // bar the calving front's: there it is the seracs on the tongue's 25 cm freeboard (simplification: a real tongue's ice
+  // cliff stands 10–50 m out of the water).
+  pz("serac", "naturaleza", "glaciar", "Seracs del frente del glaciar (bloques de hielo entre grietas que se cruzan)", 0xe4f0f7, [C(0, 2, 0, 4, 4, 3.4, 0xe4f0f7), C(2.6, 1.4, 0.6, 2, 2.8, 2.4, 0xcfe4f0), C(-2.4, 2.8, -0.4, 2.2, 5.6, 2.6, 0xd8eaf4), C(-0.6, 4.1, 0.2, 2.6, 0.3, 2.8, 0xf6f9fb), C(0.4, 0.8, 1.75, 3.2, 1.6, 0.1, 0x7fb3d1)], "real", "Serac: bloque o columna de hielo glaciar entre grietas que se cruzan, en los frentes y las cascadas de hielo (Cuffey y Paterson 2010, The Physics of Glaciers, 4.ª ed., cap. 10; https://en.wikipedia.org/wiki/Serac)"),
+  { ...pz("grieta-glaciar", "naturaleza", "glaciar", "Grieta transversal del glaciar (se abre de través al flujo donde el hielo se estira)", 0x2b5d7a, [C(0, 0.01, 0, 1.4, 0.02, 18, 0x1f4a63), C(0.85, 0.02, 0, 0.3, 0.04, 17, 0x8fc3de), C(-0.85, 0.02, 0, 0.3, 0.04, 17, 0x8fc3de)], "real", "Grietas transversales: se abren perpendiculares a la tensión, de través al flujo, donde el glaciar se acelera o se estira (Cuffey y Paterson 2010, The Physics of Glaciers, 4.ª ed., cap. 10; Colgan et al. 2016, Rev. Geophys. 54:119). Que se pise sin caer: simplificación"), walkThrough: true },
+  { ...pz("morrena-central", "naturaleza", "glaciar", "Morrena central (franja de rocas que baja por el medio donde se juntan dos corrientes de hielo)", 0x4f4a45, [C(0, 0.15, 0, 3, 0.3, 7, 0x4f4a45), C(0.6, 0.3, -1.5, 1.1, 0.6, 1.2, 0x6a625a), C(-0.7, 0.25, 1.8, 0.9, 0.5, 1, 0x3e3a36), C(0.2, 0.22, 2.6, 0.7, 0.44, 0.8, 0x5c5754)], "real", "Morrena central: las morrenas laterales de dos glaciares que se unen siguen juntas por el medio del flujo (Benn y Evans 2010, Glaciers and Glaciation, 2.ª ed.; https://en.wikipedia.org/wiki/Moraine#Medial_moraine)"), walkThrough: true },
+  pz("nunatak-glaciar", "naturaleza", "roca", "Nunatak: la cima de un monte que asoma del glaciar (nido del petrel níveo)", 0x5c5754, [C(0, 3, 0, 16, 6, 13, 0x5c5754), C(1.5, 7.5, -1, 9, 3, 8, 0x4f4a47), C(1, 10, -0.5, 4.5, 2, 4, 0x433f3c), C(-4, 6.2, 2.5, 4, 0.4, 3, 0xf6f9fb), C(5.5, 2.4, 3, 3, 0.5, 4, 0xf6f9fb)], "real", "Nunatak: cima rocosa que sobresale del hielo (https://en.wikipedia.org/wiki/Nunatak); el petrel níveo cría en grietas de nunataks a cientos de km tierra adentro (Australian Antarctic Division, «Snow petrel»)"),
+  { ...pz("hielo-azul", "naturaleza", "glaciar", "Hielo azul a sotavento del nunatak (el viento catabático barre la nieve)", 0x7fb8da, [C(0, 0.01, 0, 22, 0.02, 14, 0x7fb8da), C(3, 0.02, 2, 9, 0.02, 5, 0x6aa8cf)], "real", "Áreas de hielo azul: el viento catabático se lleva la nieve y deja el hielo glaciar a la vista, sobre todo a sotavento de los nunataks (Bintanja 1999, Rev. Geophys. 37:337)"), walkThrough: true },
+  { ...pz("bergy-bit", "naturaleza", "glaciar", "Bergy bit: témpano desprendido del frente (1–5 m fuera del agua)", 0xe4f0f7, [C(0, 1.25, 0, 7, 2.5, 5.5, 0xe4f0f7), C(1, 2.9, 0.5, 4, 0.8, 3, 0xd2e6f2), C(0, 0.1, 0, 8, 0.2, 6.4, 0x6aa8cf)], "real", "Bergy bit: trozo de hielo glaciar de 1–5 m fuera del agua y 100–300 m² (WMO Sea-Ice Nomenclature, WMO-No. 259)"), walkThrough: true },
+  { ...pz("growler", "naturaleza", "glaciar", "Growler: trozo pequeño de hielo glaciar, casi a ras del agua", 0xd2e6f2, [C(0, 0.4, 0, 3, 0.8, 2.4, 0xd2e6f2), C(0.4, 0.85, 0.2, 1.4, 0.3, 1, 0xe4f0f7)], "real", "Growler: menos de 1 m fuera del agua y unos 20 m² (WMO Sea-Ice Nomenclature, WMO-No. 259)"), walkThrough: true },
   // T28 (Berón 2026-12-08, D6): the favourite food left on the trees' tops for each land species (data/viajes.ts
   // COMIDA_FAVORITA, each with its source): small heaps on the roof, walked through.
   { ...pz("comida-grasa-foca", "naturaleza", "comida-favorita", "Grasa de foca: la comida favorita del oso polar", 0xf0e2c0, [C(0, 0.12, 0, 0.9, 0.24, 0.6), C(0.1, 0.27, 0, 0.6, 0.08, 0.45, 0x5d6670)], "real", "Stirling & McEwan 1975, Can J Zool 53:1021: el oso come ante todo la grasa y la piel de la foca"), walkThrough: true },

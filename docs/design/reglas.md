@@ -88,7 +88,9 @@ Detalle, tablas y capturas en [ux-acciones.md](ux-acciones.md). Las reglas 5.1�
 Berón, 2026-12-11 (D87): «es una regla que cada sanctuary cumpla con una cadena alimenticia además de la regla de animales
 por persona, y el duplicado de tamaño en la flora y fauna también es una regla que se aplica a todos los sanctuarys». Las
 tres valen para **todos** los santuarios, sin excepciones; un santuario nuevo no se da por hecho sin ellas. Cada santuario
-tiene su prueba `reglas-santuario` que las comprueba sobre sus datos.
+tiene su prueba `reglas-santuario` que las comprueba sobre sus datos. Berón, 2026-12-15: «todos los santuarios deben
+seguir las mismas reglas, pueden haber adaptaciones»: también el 6 (espacio) y el 8 (el Sol); donde el bioma no tiene
+fauna (el plasma del 8) la regla se adapta y la adaptación se apunta aquí y en su documento, nunca se omite.
 
 1. **Cada santuario tiene su cadena alimenticia propia**, con las especies reales de su bioma (§1.6): productores (o el
    aporte de fuera, como la carroña que llega), presas, depredadores medios y de ápice; cada animal come lo que hay en su

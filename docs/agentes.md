@@ -50,6 +50,8 @@ Lo que la sesión principal pasa a cada agente que lanza (además de su fila del
 - Antes del PR: `git fetch origin integracion && git merge FETCH_HEAD`; solo las pruebas de lo tocado
   (`npx vitest run <rutas>`), `npx tsc --noEmit`, `npm run lint:arch`, `npm run check:docs`. Una prueba que agota los 5 s
   con la máquina cargada se repite sola antes de darla por rota.
+- **Antes de abrir el PR, el revisor** (Berón, 2026-12-15): correr `/code-review` sobre la rama, arreglar lo que encuentre
+  y decir en el PR qué encontró. Un PR sin revisor no se abre.
 - En vivo con Playwright (iPhone 13), `npx vite --port <su puerto> --strictPort`:
   - Playwright ya está instalado (fuera de `node_modules`): se carga con `require("playwright")`; en un `.mjs`, con
     `createRequire(import.meta.url)` como `tools/experiencia/lib.mjs` (`import … from "playwright"` falla). Si no

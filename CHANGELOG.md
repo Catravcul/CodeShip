@@ -3,6 +3,9 @@
 Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documento. El historial anterior al
 2026-11-18 está en git y en `docs/design/`.
 
+## 2026-12-15
+- D169: los docs de Cold Sanctuary, copiados en `docs/cold-sanctuary/`; resumen de los hechiceros avanzados (quarks, energía nuclear, edificios de plasma) en [hechiceros-avanzados.md](docs/design/hechiceros-avanzados.md); plan del día en [plan-2026-12-15.md](docs/plan-2026-12-15.md).
+
 ## 2026-12-14
 - H9–H10 (2026-12-15): las formas humanas de los maestros del 2 siguen un plan por animal (dos brazos, cuello si lo necesita, sus rasgos; el tiburón vertical con la cola en piernas); el tiburón de Groenlandia, esculpido con su boca, dientes, branquias y aletas (docs/design/morfologia.md).
 - H8 (2026-12-15): en la galería cada animal come como en la realidad, por su modo de alimentación (52 tipos, tabla especie → modo): la anaconda golpea, se enrolla, traga la capibara y el bulto baja; los rumiantes pastan y rumian; las aves picotean; y se ve lo que comen ([morfologia](docs/design/morfologia.md)).

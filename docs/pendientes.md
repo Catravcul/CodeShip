@@ -2,7 +2,21 @@
 
 > Berón, 2026-12-14 21:44 (D161, D162): las tareas, como **checklist**; **marcar cada ítem `[x]` al terminarlo** (en el
 > mismo PR que lo hace), para pasar de un chat a otro perdiendo poco. Una sesión nueva lee esto primero, luego
-> [plan-2026-12-14.md](plan-2026-12-14.md) (D133–D161) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
+> [plan-2026-12-15.md](plan-2026-12-15.md) (D164–D169; antes [plan-2026-12-14.md](plan-2026-12-14.md)) y el último relevo ([relevo.md](relevo.md)). Orden sugerido: de arriba abajo.
+
+## I. Ronda de Berón 2026-12-15 08:24 ([plan-2026-12-15.md](plan-2026-12-15.md), D164–D169)
+
+- [ ] **I1** · T124 · Kraken sin boca: los brazos ocupan toda la base, ×2 de ancho y ×1,6 de largo (a la talla de la
+  anaconda); ganglios de los brazos y tres corazones del manto a la vista; músculo marcado; ronda por toda la nave.
+- [ ] **I2** · T124 · Guardia de todos los protectores: registro común y prueba que obliga a cada protector (los futuros
+  también) a tener su ronda (moverse, cubrir lo que guarda, no atravesar nada).
+- [ ] **I3** · T125 · Santuario 8, el Sol: nivel 8, escena de plasma, ofanim (ojo central sin párpado, anillos de ojos que
+  miran por los dos lados, ojos de capas como agujeros negros), mente por hilos y charla multidireccional, edificios de
+  plasma; Doménica como ofanim.
+- [ ] **I4** · T126 · Primera misión de Codeship: del 8 al núcleo del Sol, el pozo que parece el universo, llegada a la
+  Tierra como humana; la partida nueva empieza en el 8.
+- [ ] **I5** · (Berón) Las misiones para llegar al santuario 1 y el lugar de inicio en la Tierra.
+- [x] **I6** · Docs de Cold Sanctuary en `docs/cold-sanctuary/` (D131) y [hechiceros-avanzados.md](design/hechiceros-avanzados.md).
 
 ## H. Ronda de Berón 2026-12-15 06:48 (de más fácil a más difícil)
 

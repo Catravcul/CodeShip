@@ -1,4 +1,9 @@
-# Santuario 1, segunda parte: la tundra de la isla Wrangel (K5, B6)
+# Santuario 1, segunda parte: la tundra de la isla Wrangel (K5, B6) — SUSTITUIDA (K7)
+
+> **Retirada el 2026-12-15 (K7):** Berón pidió «un área más representativa de la tierra»; la segunda área del 1 es
+> ahora la sabana del Serengeti ([santuario1-sabana.md](santuario1-sabana.md)). El código de la tundra (el mamut, el
+> lemming, `src/s1-tundra.ts`, `data/tundra-wrangel.ts`) se quitó y queda en la historia de git (antes del commit de
+> K7). Lo de abajo es lo que era.
 
 > Berón, 2026-12-15 16:55: «en sanctuary1 además queda pendiente que se cree su segunda área lo cual implica que falta un
 > emblema y un guardián; puede que la anaconda se mueva a la segunda área y quede otro protector en el área uno; esto no

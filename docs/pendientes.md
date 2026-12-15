@@ -42,7 +42,19 @@
   (la prueba común pasa sin tocarla), catálogo `s1-tundra`, tallas de base, portada con el mamut, «Personajes»
   ([santuario1-tundra.md](design/santuario1-tundra.md)). Falta: la forma humana del lemming, búho nival, ánsar nival y
   armiño, la fauna de la tundra en la cadena y el plan por persona del 1, un paso físico y guardar dentro, esculpirlos y
-  sus conductas en la galería (§1.8).
+  sus conductas en la galería (§1.8). **Sustituida por K7** (la sabana del Serengeti).
+- [x] **K7** · La segunda área del 1, la sabana del Serengeti (sustituye a la tundra). Berón, 2026-12-15 22:47: «un área
+  más representativa de la tierra, quizás la sabana africana? O la selva amazónica? O la India?». Hecho (nuestro,
+  propuesto a Berón): el bioma como datos (`data/segunda-area.ts` `AREA2_S1`, hoy `data/sabana-serengeti.ts`; escena
+  `src/s1-segunda-area.ts`, chip del Mapa del 1, portada con el deinoterio, vuelta al hielo): llanuras de hierba corta y
+  larga, kopjes, acacias al doble, el río con su vado y su poza, la charca; once especies nuevas al doble en la librería
+  con cinco conductas cada una (ñu, cebra, gacela, elefante, jirafa, búfalo, hipopótamo, león, hiena, guepardo,
+  cocodrilo) y la **gran migración** de ñus y cebras (cruza el río; un año en una hora); los tratos reales con ella (K4:
+  leona, elefanta, búfalo, hipopótamo, cocodrilo, hiena, jirafa, cebra). Protector **el deinoterio** (*Deinotherium
+  bozasi*, de Olduvai, a la talla de los protectores) y emblema **el pangolín terrestre** (el mamífero más traficado;
+  nace en su madriguera, el deinoterio lo recibe y lo lleva bajo su vientre). La tundra, quitada (en git). Pruebas:
+  `segunda-area.test.ts` y las comunes ([santuario1-sabana.md](design/santuario1-sabana.md)). Falta: que Berón elija
+  bioma, protector y emblema; la forma humana del pangolín, el vínculo en la sabana, un paso físico, esculpirlos.
 
 ## J. Ronda de Berón 2026-12-15 14:40 ([plan-2026-12-15.md](plan-2026-12-15.md), D170–D174)
 
@@ -175,7 +187,7 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
 | 2 · la nave | el cangrejo herradura (hecho) | el kraken pulpo (hecho) |
 | 2 · el fondo de la fosa | **el pez borrón** (*Psychrolutes marcidus*): «el animal más feo» solo fuera del agua (su carne gelatinosa se deshace al perder la presión de 600–1 200 m); víctima de la pesca de arrastre | **Ichthyotitan severnensis**: ictiosaurio de ~25 m, el mayor reptil marino conocido, mayor que el megalodón (~15–20 m) |
 | 1 · el santuario de hielo | el cerdo (hecho) | la anaconda (hecho) |
-| 1 · la tundra de Wrangel (K5, nuestro) | **el lemming de collar** (*Dicrostonyx groenlandicus*): el único roedor que se vuelve blanco en invierno; el «suicidio en masa», un mito de Disney (1958) | **el mamut lanudo** (*Mammuthus primigenius*): vivió en Wrangel hasta hace ~4 000 años |
+| 1 · la sabana del Serengeti (K7, nuestro; antes K5, la tundra) | **el pangolín terrestre** (*Smutsia temminckii*): el mamífero salvaje más traficado del mundo | **el deinoterio** (*Deinotherium bozasi*): vivió en Olduvai, junto a los primeros humanos, hasta hace ~1 millón de años |
 
 - [x] **B1** · Paloma: fases a ×776 en el vientre de la isla (huevo; nace y sale, D145), forma humana, Personajes, Mapa.
   Hecho (T128): el nido de la cornisa en un risco junto a la adulta, con sus fases (huevo, grieta, nace y sale a la
@@ -194,10 +206,10 @@ Berón: «cada sanctuary tendrá 2 partes… y un guardián en cada parte». Pro
   pez borrón solo se ve de cerca con focos o la «Luz» (la niebla de la fosa: mide 233 m); sin LOD (≤ 5 500 triángulos
   cada uno, no hizo falta).
 - [ ] **B5** · Medusa (p. ej. la melena de león) como maestro del 2, si Berón la quiere (la propuso como guardián).
-- [ ] **B6** · Las dos partes del 1 y su segundo emblema y guardián; luego 4, 5 y 6. El 1, hecho (K5: la tundra de
-  Wrangel, el lemming y el mamut). Falta: 4, 5 y 6.
+- [ ] **B6** · Las dos partes del 1 y su segundo emblema y guardián; luego 4, 5 y 6. El 1, hecho (K7: la sabana del
+  Serengeti, el pangolín y el deinoterio; antes K5, la tundra). Falta: 4, 5 y 6.
 - [x] **B7** · Las pruebas de Personajes, vientres y protectores, extendidas a dos por santuario. Hecho: con B1–B4 el 2 y
-  el 3; con K5 el 1 (dos partes en `personajes.test.ts`, el lemming en `vientres.test.ts`, el mamut en las guardias).
+  el 3; con K5/K7 el 1 (dos partes en `personajes.test.ts`, el pangolín en `vientres.test.ts`, el deinoterio en las guardias).
 
 ## C. Fase 2 (decididas, a la espera)
 

@@ -16,8 +16,8 @@ describe("pantallas de carga: todos los santuarios equivalentes (Berón 2026-11-
     // El 3: sus dos zonas (nivel-escena.ts ZonaEscena); el 2: la nave y la escena tras cada compuerta (data/compuertas.ts).
     expect(areas("aereo")).toEqual(["reino", "isla"]);
     expect(areas("marino")).toEqual(["nave", ...Object.values(DESTINOS_COMPUERTA_AREA)]);
-    expect(areas("terrestre")).toEqual(["santuario", "tundra"]);
-    expect(portadaDe("terrestre", "tundra")!.guardian).toBe("mamut");
+    expect(areas("terrestre")).toEqual(["santuario", "sabana"]);
+    expect(portadaDe("terrestre", "sabana")!.guardian).toBe("deinoterio");
     expect(portadaDe("aereo", "reino")!.guardian).toBe("dragon");
     expect(portadaDe("aereo", "isla")!.guardian).toBe("quetzalcoatlus");
     expect(portadaDe("marino", "nave")!.guardian).toBe("kraken");

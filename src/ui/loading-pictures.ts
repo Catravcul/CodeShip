@@ -421,45 +421,52 @@ const S8 = `
   ${S8_OJO(252, 116, 15, "#b49cff")}
 </svg>`;
 
-/** K5 (B6): the 1's second part, the tundra of Wrangel Island (data/tundra-wrangel.ts). */
-const S1_TUNDRA = `
-<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, la tundra de la isla Wrangel: el llano de tundra con manchas de nieve bajo el sol bajo del Ártico, los montes nevados de las osas, un ventisquero cortado con el nido de hierba del lemming de collar blanco, bueyes almizcleros, renos y la costa con sus morsas">
+/** K7: the 1's second area, the Serengeti savanna (data/sabana-serengeti.ts). */
+const S1_SABANA = `
+<svg viewBox="0 0 360 300" role="img" aria-label="El santuario 1, la sabana del Serengeti: la llanura dorada al amanecer con acacias de copa en parasol, un kopje de granito con una leona, la gran migración de ñus y cebras en fila, una jirafa, el río con los ojos de un cocodrilo y, delante, la madriguera del pangolín con el pangolín de escamas">
   <defs>
-    <linearGradient id="ld1t-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a7ea8"/><stop offset="0.75" stop-color="#e8c8a0"/><stop offset="1" stop-color="#f4dcb8"/></linearGradient>
-    <linearGradient id="ld1t-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a8a5a"/><stop offset="1" stop-color="#5e5a3a"/></linearGradient>
-    <linearGradient id="ld1t-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c8dcea"/></linearGradient>
+    <linearGradient id="ld1s-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6a8ab8"/><stop offset="0.7" stop-color="#f0c080"/><stop offset="1" stop-color="#f8dca0"/></linearGradient>
+    <linearGradient id="ld1s-land" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8a858"/><stop offset="1" stop-color="#8a7a3a"/></linearGradient>
   </defs>
-  <rect width="360" height="300" fill="url(#ld1t-sky)"/>
-  <circle cx="278" cy="118" r="16" fill="#fff0c8" opacity="0.9"/>
-  <!-- The mountains of the dens, snowy, in the north-west. -->
-  <path d="M0 150 L48 104 L76 124 L118 92 L162 140 L200 150 Z" fill="#9aa6b8"/>
-  <path d="M48 104 L60 116 L70 112 L76 124 L88 108 L118 92 L104 112 L94 110 L82 126 Z" fill="#f4f8fc"/>
-  <!-- The tundra plain, its low hills and snow patches; the coast on the right with the sea. -->
-  <path d="M0 150 C 80 140, 160 156, 250 146 C 300 142, 340 150, 360 148 L360 300 L0 300 Z" fill="url(#ld1t-land)"/>
-  <path d="M300 160 C 320 158, 340 162, 360 160 L360 200 C 340 196, 320 194, 296 200 Z" fill="#4a6a84"/>
-  <g fill="#f4f8fc" opacity="0.85"><ellipse cx="60" cy="178" rx="26" ry="5"/><ellipse cx="190" cy="168" rx="18" ry="4"/><ellipse cx="250" cy="196" rx="22" ry="5"/><ellipse cx="120" cy="230" rx="30" ry="6"/></g>
-  <!-- The walruses on the shore. -->
-  <g fill="#8a5a44">${[0, 1, 2, 3].map((i) => `<ellipse cx="${304 + i * 12}" cy="${190 - (i % 2) * 3}" rx="7" ry="3"/>`).join("")}</g>
-  <!-- Musk oxen and reindeer on the plain. -->
-  <g fill="#2e231c">${[0, 1, 2].map((i) => `<rect x="${150 + i * 16}" y="${176 + (i % 2) * 2}" width="11" height="6" rx="2"/><rect x="${150 + i * 16}" y="${181 + (i % 2) * 2}" width="11" height="3" fill="#2e231c" opacity="0.6"/>`).join("")}</g>
-  <g fill="#7a6a58">${[0, 1].map((i) => `<rect x="${222 + i * 14}" y="${170 + i * 2}" width="9" height="4" rx="1.5"/><path d="M${231 + i * 14} ${170 + i * 2} l3 -4 m-1 0 l2 -2" stroke="#7a6a58" stroke-width="1"/>`).join("")}</g>
-  <!-- The snow bank, cut open: the nest of grass at its foot, the white collared lemming in it. -->
-  <path d="M10 268 C 30 214, 110 204, 160 268 Z" fill="url(#ld1t-snow)" stroke="#a9c4d6" stroke-width="1.5"/>
-  <path d="M58 268 C 62 244, 104 244, 108 268 Z" fill="#6e8aa0" opacity="0.5"/>
-  <ellipse cx="83" cy="262" rx="22" ry="8" fill="#b89a5a"/>
-  <g stroke="#8a6e3a" stroke-width="1">${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${64 + i * 7} 266 q4 -8 9 -2"/>`).join("")}</g>
-  <ellipse cx="84" cy="256" rx="9" ry="6" fill="#f2f0ea"/><circle cx="91" cy="254" r="4.5" fill="#f2f0ea"/><circle cx="93" cy="253" r="0.9" fill="#0a0806"/>
+  <rect width="360" height="300" fill="url(#ld1s-sky)"/>
+  <circle cx="250" cy="132" r="20" fill="#fff0c0" opacity="0.9"/>
+  <!-- The plain, gold, rolling to the horizon. -->
+  <path d="M0 150 C 90 142, 180 154, 270 146 C 310 143, 340 148, 360 147 L360 300 L0 300 Z" fill="url(#ld1s-land)"/>
+  <!-- A granite kopje with a lioness on it. -->
+  <path d="M20 152 C 26 128, 46 118, 64 124 C 78 116, 96 126, 100 152 Z" fill="#9a8a80" stroke="#6a5e58" stroke-width="1"/>
+  <path d="M52 122 l14 0 q4 -6 8 -2 l0 4 l-22 1 Z" fill="#b8884a"/>
+  <!-- Umbrella acacias. -->
+  <g fill="#3e5222">${[[130, 128, 22], [205, 134, 16], [318, 126, 26]].map(([x, y, r]) => `<rect x="${x! - 1.5}" y="${y}" width="3" height="${r! * 0.9}" fill="#4a3a26"/><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r! * 0.22}"/>`).join("")}</g>
+  <!-- A giraffe by the acacia. -->
+  <g fill="#c89048"><rect x="222" y="138" width="12" height="7" rx="2"/><path d="M232 140 l6 -22 l3 0 l-5 23 Z"/><ellipse cx="240" cy="117" rx="4" ry="2"/><rect x="223" y="144" width="1.6" height="10"/><rect x="231" y="144" width="1.6" height="10"/></g>
+  <!-- The great migration: wildebeest and zebras in a line. -->
+  <g>${Array.from({ length: 18 }, (_, i) => {
+    const x = 20 + i * 18;
+    const y = 176 + Math.sin(i * 0.8) * 4;
+    return i % 4 === 3
+      ? `<rect x="${x}" y="${y}" width="11" height="6" rx="2" fill="#f2f0ea"/><g stroke="#1a1816" stroke-width="1.2"><path d="M${x + 3} ${y} v6 M${x + 6} ${y} v6 M${x + 9} ${y} v6"/></g>`
+      : `<rect x="${x}" y="${y}" width="11" height="6" rx="2" fill="#3a3634"/><rect x="${x + 9}" y="${y - 2}" width="4" height="4" fill="#3a3634"/>`;
+  }).join("")}</g>
+  <!-- The river with a crocodile's eyes. -->
+  <path d="M0 212 C 80 204, 160 222, 240 210 C 290 204, 330 214, 360 210 L360 226 C 320 230, 280 220, 240 226 C 160 238, 80 220, 0 228 Z" fill="#6a6a44"/>
+  <g fill="#3a3a26"><ellipse cx="186" cy="218" rx="5" ry="2"/><ellipse cx="196" cy="218" rx="5" ry="2"/></g><g fill="#c8b020"><circle cx="186" cy="217" r="1"/><circle cx="196" cy="217" r="1"/></g>
+  <!-- The pangolin's burrow and the pangolin in front of it, its scales overlapping. -->
+  <path d="M10 286 C 30 244, 120 240, 150 286 Z" fill="#9a6a40" stroke="#6a4a2a" stroke-width="1.5"/>
+  <ellipse cx="80" cy="276" rx="22" ry="12" fill="#2a1a10"/>
+  <g transform="translate(160 272)"><path d="M0 8 C 4 -10, 40 -14, 52 0 C 60 6, 74 10, 80 6 C 76 14, 54 16, 40 12 L 0 12 Z" fill="#9a7a52" stroke="#6a5038" stroke-width="1"/>
+  <g stroke="#6a5038" stroke-width="1" fill="none">${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${6 + i * 8} ${6 - (i < 3 ? i : 5 - i)} q4 -6 8 0"/>`).join("")}</g>
+  <path d="M0 8 l-8 2 l8 2 Z" fill="#7a5e40"/><circle cx="2" cy="7" r="1" fill="#0a0806"/></g>
 </svg>`;
 
 /**
  * Every level's covers, one per area, the first where a new game starts (undefined areas: the level does not start
- * yet). S1 the ice sanctuary and the tundra of Wrangel (K5); S2 the ship, the plant (behind its gate, part of the
+ * yet). S1 the ice sanctuary and its second area (K7: the Serengeti); S2 the ship, the plant (behind its gate, part of the
  * ship's part: the kraken, ours) and the bottom; S3 the kingdom and the island; S6 one (no guardian yet).
  */
 export const PORTADAS: Readonly<Record<LevelId, readonly Portada[]>> = {
   terrestre: [
     { area: "santuario", nombre: "El santuario de hielo", guardian: "anaconda", svg: S1 },
-    { area: "tundra", nombre: "La tundra de Wrangel", guardian: "mamut", svg: S1_TUNDRA },
+    { area: "sabana", nombre: "La sabana del Serengeti", guardian: "deinoterio", svg: S1_SABANA },
   ],
   marino: [
     { area: "nave", nombre: "La nave", guardian: "kraken", svg: S2_NAVE },

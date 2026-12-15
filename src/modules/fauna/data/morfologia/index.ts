@@ -14,7 +14,8 @@ import { FAUNA_HADAL_MORF } from "./santuario2-hadal";
 import { KRAKEN } from "./santuario2-protector";
 import { DRAGON } from "./dragon";
 import { EXPLOTADOS } from "./explotados";
-import { ICHTHYOTITAN, LEMMING_COLLAR, MAMUT, PALOMA_BRAVIA, PEZ_BORRON, QUETZALCOATLUS } from "./guardianes";
+import { DEINOTERIO, ICHTHYOTITAN, PALOMA_BRAVIA, PANGOLIN, PEZ_BORRON, QUETZALCOATLUS } from "./guardianes";
+import { FAUNA_SABANA_MORF } from "./santuario1-sabana";
 import type { Morfologia, Plan } from "./tipos";
 
 /**
@@ -22,7 +23,7 @@ import type { Morfologia, Plan } from "./tipos";
  * sus medidas con fuente y sus gestos. `PENDIENTES` lista las que aún no tienen esqueleto propio (siguen con el cuerpo
  * de `fauna/domain/animal-body.ts`); la prueba falla si una especie de los santuarios no está en ninguna de las dos.
  */
-export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ...GALAPAGOS_S3, ANACONDA, ...CERDO_Y_GALLINAS, ...ANIMALES_S2, ...MAESTROS_S2_MAS, ...FAUNA_S2_MAS, ...FAUNA_HADAL_MORF, KRAKEN, DRAGON, ...EXPLOTADOS];
+export const MORFOLOGIAS: readonly Morfologia[] = [...INSECTOS_NAVE, ...ANIMALES_S1, PULPO, ...ANIMALES_S1_MAS, ...FASES_INSECTO, ...MAMIFEROS_S3, ...HEMBRAS_S3, ...AVES_S3, ...GALAPAGOS_S3, ANACONDA, ...CERDO_Y_GALLINAS, ...ANIMALES_S2, ...MAESTROS_S2_MAS, ...FAUNA_S2_MAS, ...FAUNA_HADAL_MORF, KRAKEN, DRAGON, ...EXPLOTADOS, ...FAUNA_SABANA_MORF];
 
 /**
  * T81 (D103): las especies del Karakórum que vivían fuera del santuario 3 hasta que la isla pasó a Galápagos. Siguen en
@@ -53,7 +54,7 @@ export const PENDIENTES: readonly Pendiente[] = [
 /**
  * H7: la figura de una especie para su retrato (el Mapa, «Personajes»): la librería, y también los guardianes y
  * emblemas de las segundas partes que tienen su esqueleto aparte (guardianes.ts: el Quetzalcoatlus, el Ichthyotitan,
- * la paloma bravía, el pez borrón; K5, el mamut y el lemming de la tundra del 1).
+ * la paloma bravía, el pez borrón; K7, el deinoterio y el pangolín de la sabana del 1).
  */
-const GUARDIANES = new Map([QUETZALCOATLUS, ICHTHYOTITAN, PALOMA_BRAVIA, PEZ_BORRON, MAMUT, LEMMING_COLLAR].map((m) => [m.id, m]));
+const GUARDIANES = new Map([QUETZALCOATLUS, ICHTHYOTITAN, PALOMA_BRAVIA, PEZ_BORRON, DEINOTERIO, PANGOLIN].map((m) => [m.id, m]));
 export const figuraDeEspecie = (id: string): Morfologia | undefined => POR_ID.get(id) ?? GUARDIANES.get(id);

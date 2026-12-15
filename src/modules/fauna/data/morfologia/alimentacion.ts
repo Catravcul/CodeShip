@@ -162,6 +162,18 @@ export const ALIMENTACION: Readonly<Record<string, Alimentacion>> = {
   "eurythenes-andhakarae": A("masticar-mandibulas", "carroña", real("Weston et al. 2021")),
   "pez-caracol-hadal": A("succion", "anfípodos", real("Gerringer et al. 2017")),
   kraken: A("brazos-pico", "lo que coge con los brazos (un pulpo gigante)", supuesto("como el pulpo: Mather 2008; el kraken es ficción")),
+  // K7: la sabana del Serengeti, la segunda área del 1 (santuario1-sabana.ts)
+  nu: A("pastar-rumiar", "hierba corta y tierna de las llanuras", ADW("Connochaetes taurinus")),
+  cebra: A("mordisquear", "hierbas altas y bastas, cortadas con los incisivos", ADW("Equus quagga")),
+  "gacela-thomson": A("pastar-rumiar", "brotes cortos de hierba y hojas", ADW("Eudorcas thomsonii")),
+  "elefante-africano": A("comer-con-manos", "hierba, ramas, corteza y frutos, con la trompa", ADW("Loxodonta africana")),
+  jirafa: A("pastar-rumiar", "hojas de acacia en lo alto, con la lengua", ADW("Giraffa camelopardalis")),
+  "bufalo-cafre": A("pastar-rumiar", "hierba alta y basta junto al agua", ADW("Syncerus caffer")),
+  hipopotamo: A("mordisquear", "hierba corta, de noche fuera del agua", ADW("Hippopotamus amphibius")),
+  leon: A("desgarrar-presa", "ñus, cebras y búfalos cazados en grupo", ADW("Panthera leo")),
+  "hiena-manchada": A("desgarrar-presa", "ñus y cebras cazados en clan, carroña y huesos", ADW("Crocuta crocuta")),
+  guepardo: A("desgarrar-presa", "gacelas de Thomson", ADW("Acinonyx jubatus")),
+  "cocodrilo-nilo": A("morder-sacudir", "peces y los ñus y cebras que cruzan el río", ADW("Crocodylus niloticus")),
 };
 
 export const alimentacionDe = (id: string): Alimentacion | undefined => ALIMENTACION[id];

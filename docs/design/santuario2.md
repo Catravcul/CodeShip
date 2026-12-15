@@ -290,8 +290,23 @@ carroña; «Volver» junto a la compuerta trae de vuelta por la esclusa.
 ![El volcán de la fosa: la lava al rojo en la oscuridad](../screenshots/t96-fosa-volcan.jpg)
 ![Las chimeneas con su brillo débil, en los focos del Limiting Factor](../screenshots/t96-fosa-chimeneas.jpg)
 
+### En vivo (T129, 2026-12-15)
+
+- **Recorrido PX-53** (`tools/experiencia/s2-planta.mjs`, D6): Mapa → una sala de la planta (cruza la compuerta, frente a su
+  equipo) → otra sala por el Mapa de dentro → fuera por un sitio de la nave → delante de la compuerta (mirándola: `placeAtPoint`
+  orienta a ella al llegar por «Ir» o al volver de la planta), su tarjeta, la esclusa y «Volver».
+- **El cartel «☢ Planta nuclear»** no se leía de lejos (7,8 m a 2,4 km son ~2 px): ahora crece con la distancia para no bajar
+  de ~2° a la vista (`cartelLegible`, `adapters/three/interior/sign.ts`): de cerca, su alto; desde el otro lado de la nave,
+  se lee. ![El cartel de la planta desde 2,4 km](../screenshots/t129-cartel-planta-lejos.jpg)
+- Visto: el criadero del cangrejo herradura en el Mapa («Criadero del cangrejo herradura»); el kraken sólido (nadando contra
+  su cuerpo se queda a ~1 m de su piel) y de su color (gris azulado con sus corazones rojos, sin verde: D2); un vuelo «Ir» de
+  5,4 km de punta a punta de la nave, ~40 s (a la escala de la nave); en el fondo, nadando, la figura horizontal (1,5–1,7 m
+  a lo largo, 0,4–0,6 m de alto) y el Mapa del fondo con teletransporte la deja al borde del sitio, mirándolo (A4).
+  ![Kraken](../screenshots/t129-kraken-color.jpg)
+
 ### Lo que queda
 
+- **Las esferas que giran (D8)**: ver la propuesta en [pendientes.md](../pendientes.md) D8.
 - ~~La segunda compuerta~~: hecha en T97, ver [planta-nuclear.md](planta-nuclear.md).
 - Más vida en la columna de agua hadal (gambas decápodas, ofiuras) y su censo en el tablón.
 - Una cabina por dentro del Limiting Factor (hoy se le ve desde fuera).

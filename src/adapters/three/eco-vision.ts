@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { anillosEco, brilloEco, periodoPulsoS } from "@modules/magia/domain/eco";
+import { anillosEco, brilloEco, ecosDeFormas, periodoPulsoS, type FormaEco } from "@modules/magia/domain/eco";
 
 /**
  * LO QUE SE VE CON «ECOVISIÓN» (D10, Berón 2026-12-15; magia/data/hechizos.ts `ECOVISION`, magia/domain/eco.ts). REAL la
@@ -31,9 +31,16 @@ export interface EcoFuentes {
   readonly suelo?: (x: number, z: number) => number;
   /** Los animales de alrededor, ahora. */
   readonly seres: () => readonly EcoBlanco[];
+  /**
+   * D10 (T129): una escena sin terreno (la nave del 2): sus formas de alrededor, ahora (su pared, sus burbujas y esferas,
+   * las cajas de lo construido); cada pulso, rayos en todas las direcciones que vuelven de lo primero que tocan.
+   */
+  readonly formas?: () => readonly FormaEco[];
 }
 
 const FONDO_MAX = 5200;
+/** D10 (T129): los rayos de un pulso en la nave (cada uno, un punto si vuelve). */
+const RAYOS_MAX = 4600;
 const POR_SER = 56;
 const SERES_MAX = 80;
 /** H6: los puntos de todos los seres de un pulso (los cuerpos con malla llevan más: hasta `POR_OBJETO_MAX`). */
@@ -128,20 +135,20 @@ export class EcoVision {
     t.intensidad = intensidad;
     let n = 0;
     const F = t.fondo;
+    const ponerFondo = (x: number, y: number, z: number): void => {
+      const d = Math.hypot(x - o.x, y - o.y, z - o.z);
+      if (d > alcance || n >= FONDO_MAX) return;
+      F.pos.set([x, y, z], n * 3);
+      // Las curvas de nivel (cada 10 m), más brillantes: el relieve se lee de un vistazo (nuestro).
+      const fr = (((y / CURVA_M) % 1) + 1) % 1;
+      const curva = Math.min(fr, 1 - fr) * CURVA_M < 0.9;
+      const c = curva ? C_CURVA : C_FONDO;
+      const b = curva ? 1.1 : 0.7;
+      F.base.set([c[0] * b, c[1] * b, c[2] * b], n * 3);
+      F.d[n] = d;
+      n++;
+    };
     if (f.suelo) {
-      const poner = (x: number, y: number, z: number): void => {
-        const d = Math.hypot(x - o.x, y - o.y, z - o.z);
-        if (d > alcance || n >= FONDO_MAX) return;
-        F.pos.set([x, y, z], n * 3);
-        // Las curvas de nivel (cada 10 m), más brillantes: el relieve se lee de un vistazo (nuestro).
-        const fr = (((y / CURVA_M) % 1) + 1) % 1;
-        const curva = Math.min(fr, 1 - fr) * CURVA_M < 0.9;
-        const c = curva ? C_CURVA : C_FONDO;
-        const b = curva ? 1.1 : 0.7;
-        F.base.set([c[0] * b, c[1] * b, c[2] * b], n * 3);
-        F.d[n] = d;
-        n++;
-      };
       let prev: Float32Array | undefined;
       let prevR = 0;
       for (const [ia, an] of anillosEco(alcance, FONDO_MAX * 0.8).entries()) {
@@ -153,7 +160,7 @@ export class EcoVision {
           const z = o.z + Math.sin(th) * an.radio;
           const y = f.suelo(x, z) + 0.15;
           ys[j] = y;
-          poner(x, y, z);
+          ponerFondo(x, y, z);
           // En las paredes (la altura sube más que la distancia entre anillos), puntos en medio: la pared se ve entera.
           const y0 = prev?.[j] ?? y;
           const paso = an.radio - prevR;
@@ -161,13 +168,16 @@ export class EcoVision {
           for (let i = 1; i <= k; i++) {
             const u = i / (k + 1);
             const r = prevR + (an.radio - prevR) * u;
-            poner(o.x + Math.cos(th) * r, y0 + (y - y0) * u, o.z + Math.sin(th) * r);
+            ponerFondo(o.x + Math.cos(th) * r, y0 + (y - y0) * u, o.z + Math.sin(th) * r);
           }
         }
         prev = ys;
         prevR = an.radio;
       }
     }
+    // D10 (T129): la nave del 2 (sin terreno): su pared, sus burbujas, sus esferas y lo construido, como el fondo.
+    const formas = f.formas?.();
+    if (formas?.length) for (const e of ecosDeFormas(o, alcance, formas, Math.min(RAYOS_MAX, FONDO_MAX - n))) ponerFondo(e.x, e.y, e.z);
     t.nFondo = n;
     F.p.geometry.setDrawRange(0, n);
     (F.p.geometry.getAttribute("position") as THREE.BufferAttribute).needsUpdate = true;

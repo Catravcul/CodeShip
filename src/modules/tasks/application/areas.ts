@@ -151,6 +151,8 @@ export interface AreaPerson {
   /** One line: what she does and what she is doing now. */
   readonly desc: string;
   readonly at: AreaVec;
+  /** H2: its own chip («Personajes · humanos», «Personajes · maestros y criaturas»); by default «Personajes». */
+  readonly category?: string;
 }
 
 /** The chip of the people (an extra filter beside the areas' categories). */
@@ -161,7 +163,7 @@ const PERSON = "persona:";
 export function withPeople(map: AreaMap, people: readonly AreaPerson[]): AreaMap {
   if (!people.length) return map;
   const half = { x: 0.4, y: 0.9, z: 0.4 };
-  const nodes = people.map((p): AreaNode => ({ id: PERSON + p.id, label: p.name, desc: p.desc, goal: PERSON + p.id, fixture: "", centre: p.at, half, category: PEOPLE_CATEGORY }));
+  const nodes = people.map((p): AreaNode => ({ id: PERSON + p.id, label: p.name, desc: p.desc, goal: PERSON + p.id, fixture: "", centre: p.at, half, category: p.category ?? PEOPLE_CATEGORY }));
   return { ...map, nodes: [...map.nodes, ...nodes] };
 }
 
@@ -173,9 +175,12 @@ export function personOf(n: AreaNode): string | undefined {
 /** A6: the icon of a row of the Mapa, by its category (the same in every sanctuary). */
 export function iconoCategoria(c?: string): string {
   if (!c) return "📍";
-  if (c === PEOPLE_CATEGORY) return "👤";
+  if (c.startsWith(PEOPLE_CATEGORY)) return /maestro|criatura/i.test(c) ? "🐾" : "👤";
   const t = c.toLowerCase();
   const tabla: readonly [RegExp, string][] = [
+    [/autocuidado/, "🫶"],
+    [/estudio|ciencia/, "📚"],
+    [/lanzamiento/, "🚀"],
     [/piso|planta \d|nivel/, "🏢"],
     [/tronco|columna/, "🌳"],
     [/zona|isla|exterior|casquete/, "🏝️"],

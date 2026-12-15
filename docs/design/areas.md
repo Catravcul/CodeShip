@@ -188,3 +188,11 @@ Berón puede pedir que las misiones usen el mismo mapa: un mapa que resalte el �
 - `src/ui/areas-window.ts` (la ventana, con la estructura y los estilos de `nav-map.css`), `src/ui/map-gestures.ts` (arrastrar y pellizcar, compartido con Navegación), `src/ui/task-settings.ts` (los ajustes compartidos con Tareas).
 - `src/journey.ts`: `goTo(sitio, nombre)`.
 - Recorrido: PX-42 (`tareas-ajustes`). Casos: HAB-42.
+
+## Lugares de interés y sus chips (H2, Berón 2026-12-15)
+
+El Mapa del 2 y del 3 lista solo los lugares de interés (`destinosTeletransporte`: pisos, salas con algo que hacer, las
+criaturas, la planta y el fondo), sin troncos ni cubiertas sueltas; todos con teletransporte. Chips por lo que se hace
+allí (`domain/area-category.ts chipInteres`, nuestro): Autocuidado, Entrenamiento, Estudio y ciencia, Producción y
+talleres, Lanzamiento y fábrica, Criaturas, Exterior; y la gente en dos: «Personajes · humanos» y «Personajes · maestros
+y criaturas».

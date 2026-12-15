@@ -281,7 +281,8 @@ export class AreasWindow {
     }
     const map = this.d.map(this.vehicle());
     // Her people where they are now (only in the place she is in).
-    const people = map && this.d.people && map.vehicle === this.d.here() ? this.d.people() : [];
+    // H3: in a level that is one place (the 2, the 3) always; in the ships, only the vehicle she is in.
+    const people = map && this.d.people && (map.vehicle === this.d.here() || this.whole !== undefined) ? this.d.people() : [];
     this.shown = map && withPeople(map, people);
     this.sel.keep();
     this.renderSide(true);
@@ -324,7 +325,7 @@ export class AreasWindow {
       // The category chips (Berón 2026-11-19: «en la lista de áreas nos faltan los filtros de categoría»).
       const scoped = this.inScope();
       // «Personajes» (the people, Berón ronda 5) always last.
-      const cats = [...new Set(scoped.map((n) => n.category).filter((c): c is string => !!c))].sort((a, b) => Number(a === PEOPLE_CATEGORY) - Number(b === PEOPLE_CATEGORY));
+      const cats = [...new Set(scoped.map((n) => n.category).filter((c): c is string => !!c))].sort((a, b) => Number(a.startsWith(PEOPLE_CATEGORY)) - Number(b.startsWith(PEOPLE_CATEGORY)));
       if (this.category && !cats.includes(this.category)) this.category = "";
       const chip = (c: string, text: string, k: number) => `<button class="chip ${this.category === c ? "on" : ""}" data-cat="${esc(c)}" aria-pressed="${this.category === c}">${esc(text)} <small>${k}</small></button>`;
       const areas = scoped.filter((n) => personOf(n) === undefined).length;

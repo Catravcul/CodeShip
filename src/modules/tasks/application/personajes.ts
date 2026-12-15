@@ -39,6 +39,10 @@ export const claseDe = (p: Personaje): string => `${CLASE[p.clase]}${p.forma ===
  * Las filas de «Personajes»: cada uno del censo, donde la escena lo pone (`ahora`) o, si no sabe, en `casa` con su
  * clase; sin repetir ids.
  */
+/** H2: the people's two chips in the Mapa. */
+export const CHIP_HUMANOS = "Personajes · humanos";
+export const CHIP_CRIATURAS = "Personajes · maestros y criaturas";
+
 export function personajesDe(censo: readonly Personaje[], ahora: (p: Personaje) => PersonajeAhora | undefined, casa: (p: Personaje) => AreaVec): AreaPerson[] {
   const vistos = new Set<string>();
   const out: AreaPerson[] = [];
@@ -46,7 +50,8 @@ export function personajesDe(censo: readonly Personaje[], ahora: (p: Personaje) 
     if (vistos.has(p.id)) continue;
     vistos.add(p.id);
     const a = ahora(p);
-    out.push({ id: p.id, name: p.nombre, desc: a?.desc ?? `${claseDe(p)} · no se le ve desde aquí`, at: a?.at ?? casa(p) });
+    // H2 (Berón 2026-12-15): two chips, the humans and the maestros, emblems and protectors.
+    out.push({ id: p.id, name: p.nombre, desc: a?.desc ?? `${claseDe(p)} · no se le ve desde aquí`, at: a?.at ?? casa(p), category: p.clase === "humano" ? CHIP_HUMANOS : CHIP_CRIATURAS });
   }
   return out;
 }

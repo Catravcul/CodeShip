@@ -6,12 +6,15 @@
 
 ## H. Ronda de Berón 2026-12-15 06:48 (de más fácil a más difícil)
 
-- [ ] **H1** · Teletransporte: **todos activos** (Berón: «no he dicho que el teletransporte se gane con misiones»). Quitar los
+- [x] **H1** · Teletransporte: **todos activos** (Berón: «no he dicho que el teletransporte se gane con misiones»). Quitar los
   candados de A3; lo que molestaba era el exceso de destinos.
-- [ ] **H2** · Mapa: solo **lugares de interés** (pisos y personajes; fuera troncos y similares) con mejores categorías:
+  Hecho: sin candados.
+- [x] **H2** · Mapa: solo **lugares de interés** (pisos y personajes; fuera troncos y similares) con mejores categorías:
   maestros/emblemas/protectores, humanos, autocuidado (alimentación, hospital, residencia), entrenamiento, etc. Propuesta
   en `docs/design/areas.md`. Igual en todos los santuarios.
-- [ ] **H3** · S3: no se ve el filtro «Personajes» en el Mapa.
+  Hecho en el 2 y el 3: el Mapa del 3 pasa de 120 a 61 sitios; chips Autocuidado, Entrenamiento, Estudio y ciencia, Producción y talleres, Lanzamiento y fábrica, Criaturas, Exterior (`chipInteres`, con prueba). Falta el 1.
+- [x] **H3** · S3: no se ve el filtro «Personajes» en el Mapa.
+  Hecho: «Personajes · humanos» y «Personajes · maestros y criaturas» en el 2 y el 3.
 - [ ] **H4** · Ajuste «Fondo iluminado» (como «Grimorio magnate») para ver y validar el fondo marino.
 - [ ] **H5** · Planta nuclear: no se puede subir ni bajar volando: más altura en sus cavernas (ayuda también a la Talla).
 - [ ] **H6** · Ecovisión: que dé eco en el emblema (pez borrón) y el protector (Ichthyotitan); en un piso, los humanos

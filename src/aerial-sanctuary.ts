@@ -115,7 +115,7 @@ import { Marchas, runGearMs, type MedioMarcha } from "@modules/aerial-sanctuary/
 import { SPRINT_MS } from "@modules/sanctuary-one/domain/effort";
 import { poseOnFoot, UnderwaterView } from "./adapters/three/walk-look";
 import { s3AreaScopes } from "@modules/aerial-sanctuary/domain/area-scope";
-import { s3AreaCategory } from "@modules/aerial-sanctuary/domain/area-category";
+import { chipInteres, s3AreaCategory } from "@modules/aerial-sanctuary/domain/area-category";
 import { AreasWindow } from "./ui/areas-window";
 import { ESCENAS_S2, escenaS2, irConCompuertaAbierta, trasCompuerta } from "@modules/aerial-sanctuary/domain/mapa-nivel";
 import { SettingsPanel } from "./ui/settings-panel";
@@ -816,7 +816,9 @@ function areaMap(): AreaMap {
     // D118 (T93): none of the helipads, the carpets' dock nor the runway.
     // T108 (D136): only this sanctuary's own places (the 2: its ship and what is behind its gates; the 3: the rest).
     // T113 (D141): the Mapa the binding test checks (application/ligado-s23.ts mapaDelNivel).
-    const areas = mapaDelNivel(L, NIVEL, inHall).filter((a) => a.island === isl.id);
+    // H2 (Berón 2026-12-15): only the places of interest (floors, rooms with something to do, the creatures, the plant
+    // and the trench floor; no trunks nor bare decks), each in the chip of what one does there.
+    const areas = mapaDelNivel(L, NIVEL, inHall).filter((a) => a.island === isl.id && destinosTele.has(a.id));
     // The island's hierarchy (domain/area-scope.ts): its buildings and their floors.
     const tree = s3AreaScopes(areas);
     for (const sc of tree.scopes) {
@@ -826,7 +828,7 @@ function areaMap(): AreaMap {
     const onMap = (c: { x: number; y: number; z: number }) => mapPoint(c, isl.id);
     for (const a of areas) {
       const scope = tree.of(a.id);
-      nodes.push({ id: a.id, label: a.label, desc: a.desc, goal: a.point, fixture: a.point, centre: onMap(a.centre), half: a.half, category: categoriaMapa(a), scope: { ...scope, isla: a.island, ...(ZONA ? { zona: zonaArea.get(a.id)! } : {}), ...(NIVEL === 2 ? { escena: escenaS2(a.id) } : {}) } });
+      nodes.push({ id: a.id, label: a.label, desc: a.desc, goal: a.point, fixture: a.point, centre: onMap(a.centre), half: a.half, category: chipInteres(a.label), scope: { ...scope, isla: a.island, ...(ZONA ? { zona: zonaArea.get(a.id)! } : {}), ...(NIVEL === 2 ? { escena: escenaS2(a.id) } : {}) } });
     }
   }
   // D110 (T88): the two zones of the 3, each its entry («Ir» to the other loads it, through the door of the clouds).
@@ -857,8 +859,6 @@ const areasWindow = new AreasWindow(root, {
   goPerson: (id) => goToTrainer(id),
   // A5/A6: behind a gate, its guide on top of the Mapa (the plant's, the trench floor's): no buttons of its own.
   guia: () => compuertaHost.current?.guia?.(),
-  // A3 (application/ligado-s23.ts destinosTeletransporte): by teleport, only the places with an activity.
-  row: (n) => (settings.value.taskTravel === "teletransporte" && !n.id.startsWith("zona:") && personOf(n) === undefined && !destinosTele.has(n.id) && zonaArea.get(n.id) !== "isla" ? { locked: "Sin actividad: su teletransporte se gana con misiones (con «Viaje» se llega)" } : {}),
 });
 /** «Ir» to a node of the Mapa. */
 function irAlNodo(n: AreaNode): void {

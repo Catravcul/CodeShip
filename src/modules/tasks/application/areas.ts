@@ -36,7 +36,16 @@ export interface AreaNode {
   readonly category?: string;
   /** Where it belongs, for the window's scope setting: e.g. `{ edificio: "entrenamiento" }` or `{ casquete: "norte" }`. */
   readonly scope?: Readonly<Record<string, string>>;
+  /** H7: a person's picture in her row (the people of «Personajes» only). */
+  readonly retrato?: RetratoRef;
 }
+
+/**
+ * H7 (Berón 2026-12-15): what a row of «Personajes» shows as its picture: a human's face (her look, by her name) or the
+ * figure of a species of the morphology library (the first of `especies` that exists; the maestros, emblems and
+ * protectors), else the face by `nombre`.
+ */
+export type RetratoRef = { readonly tipo: "humano"; readonly nombre: string } | { readonly tipo: "especie"; readonly especies: readonly string[]; readonly nombre: string };
 
 /**
  * One level of a place's hierarchy for the window's scope (Berón 2026-11-19, the same in every level): sanctuary 1's
@@ -153,6 +162,8 @@ export interface AreaPerson {
   readonly at: AreaVec;
   /** H2: its own chip («Personajes · humanos», «Personajes · maestros y criaturas»); by default «Personajes». */
   readonly category?: string;
+  /** H7: her picture in the row. */
+  readonly retrato?: RetratoRef;
 }
 
 /** The chip of the people (an extra filter beside the areas' categories). */
@@ -163,7 +174,7 @@ const PERSON = "persona:";
 export function withPeople(map: AreaMap, people: readonly AreaPerson[]): AreaMap {
   if (!people.length) return map;
   const half = { x: 0.4, y: 0.9, z: 0.4 };
-  const nodes = people.map((p): AreaNode => ({ id: PERSON + p.id, label: p.name, desc: p.desc, goal: PERSON + p.id, fixture: "", centre: p.at, half, category: p.category ?? PEOPLE_CATEGORY }));
+  const nodes = people.map((p): AreaNode => ({ id: PERSON + p.id, label: p.name, desc: p.desc, goal: PERSON + p.id, fixture: "", centre: p.at, half, category: p.category ?? PEOPLE_CATEGORY, ...(p.retrato ? { retrato: p.retrato } : {}) }));
   return { ...map, nodes: [...map.nodes, ...nodes] };
 }
 

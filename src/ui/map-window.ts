@@ -26,6 +26,8 @@ export interface MapOption {
   readonly locked?: string;
   /** A6: its icon (an emoji or a glyph) before the name, as the rows of Misiones. */
   readonly icon?: string;
+  /** H7: a small picture before the name instead of the icon (a place's plan as SVG, a person's portrait), as HTML. */
+  readonly thumb?: string;
 }
 
 
@@ -189,8 +191,11 @@ export function optionsHtml(options: readonly MapOption[], o: { cls?: string; go
       const lock = n.locked ? `<i class="mw-lock"><b aria-hidden="true">⊘</b> ${esc(n.locked)}</i>` : "";
       // A6 (Berón 2026-12-14 21:44): an icon per row and a short line; the long one behind «más» (collapsible).
       const d = descCorta(n.desc);
-      const icon = n.icon ? `<i class="mw-icon" aria-hidden="true">${esc(n.icon)}</i>` : "";
-      const pick = `<button class="${k("pick")}" data-pick="${esc(n.id)}" aria-label="${esc(n.pickLabel)}"${off ? ` aria-disabled="true"` : ""}><b>${icon}${esc(n.name)}${n.tag ? ` <em>${esc(n.tag)}</em>` : ""}</b>${n.sub ? `<small>${esc(n.sub)}</small>` : ""}<span>${esc(d.corta)}</span>${lock}</button>`;
+      const icon = !n.thumb && n.icon ? `<i class="mw-icon" aria-hidden="true">${esc(n.icon)}</i>` : "";
+      const text = `<b>${icon}${esc(n.name)}${n.tag ? ` <em>${esc(n.tag)}</em>` : ""}</b>${n.sub ? `<small>${esc(n.sub)}</small>` : ""}<span>${esc(d.corta)}</span>${lock}`;
+      // H7: the plan or the portrait at the left of the row, the text beside it.
+      const body = n.thumb ? `<i class="mw-thumb" aria-hidden="true">${n.thumb}</i><span class="mw-txt">${text}</span>` : text;
+      const pick = `<button class="${k("pick")}${n.thumb ? " mw-con-thumb" : ""}" data-pick="${esc(n.id)}" aria-label="${esc(n.pickLabel)}"${off ? ` aria-disabled="true"` : ""}>${body}</button>`;
       const go = `<button class="tb-go mw-go" data-${goAttr}="${esc(n.id)}" aria-label="${esc(n.actionLabel)}"${n.locked ? " disabled" : ""}>${esc(n.action)}</button>`;
       const mas = d.resto ? `<details class="mw-mas"><summary>más</summary><p>${esc(d.resto)}</p></details>` : "";
       return `<div class="${k("row")}${n.locked ? " locked" : ""}${off ? " off" : ""}" data-row="${esc(n.id)}">${pick}${go}${mas}</div>`;

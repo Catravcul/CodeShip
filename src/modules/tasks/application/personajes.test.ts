@@ -122,3 +122,18 @@ describe("D153 (T116): humanos, maestros, emblemas y protectores, siempre en «P
     expect(zonaDeArea(nubes.areas.find((a) => a.id === DRAGON_AREA)!, suelo)).toBe("reino");
   }, 60_000);
 });
+
+describe("H7: la imagen de cada fila de «Personajes»", () => {
+  it("cada humano, su cara; cada maestro, emblema y protector, la figura de su especie en la librería de morfología", async () => {
+    const { figuraDeEspecie: morfologia } = await import("@modules/fauna/data/morfologia");
+    const { retratoDe } = await import("./personajes");
+    const sin: string[] = [];
+    for (const s of SANTUARIOS)
+      for (const p of s.censo) {
+        const r = retratoDe(p);
+        if (p.clase === "humano") expect(r.tipo).toBe("humano");
+        else if (r.tipo !== "especie" || !r.especies.some((e) => morfologia(e))) sin.push(`${s.nombre}: ${p.nombre} (${p.registro})`);
+      }
+    expect(sin).toEqual([]);
+  });
+});

@@ -17,8 +17,9 @@
   Hecho: «Personajes · humanos» y «Personajes · maestros y criaturas» en el 2 y el 3.
 - [x] **H4** · Ajuste «Fondo iluminado» (como «Grimorio magnate») para ver y validar el fondo marino. Hecho: interruptor en la portada y en Ajustes; luz plena + niebla clara en la fosa.
 - [x] **H5** · Planta nuclear: no se puede subir ni bajar volando: más altura en sus cavernas (ayuda también a la Talla). Hecho: A sube y X baja (hasta 2 m bajo la bóveda, se posa sobre las máquinas); cavernas 18 + 7 m y galería 9 + 3 m.
-- [x] **H6** · Ecovisión: que dé eco en el emblema (pez borrón) y el protector (Ichthyotitan); en un piso, los humanos Hecho: el eco cae sobre la malla del pez borrón y del Ichthyotitan (cuerpo entero si su lado cercano está al alcance, puntos del tamaño de su paso); las personas, silueta de cuerpo de pie.
+- [x] **H6** · Ecovisión: que dé eco en el emblema (pez borrón) y el protector (Ichthyotitan); en un piso, los humanos
   salen como una esfera de luces: debe **llenar su forma**.
+  Hecho: el eco cae sobre la malla del pez borrón y del Ichthyotitan (cuerpo entero si su lado cercano está al alcance, puntos del tamaño de su paso); las personas, silueta de cuerpo de pie.
 - [ ] **H7** · Mapa: planos de los lugares e imagen de los personajes en cada fila (A6 pendiente).
 - [ ] **H8** · Galería de animales: muchos no saben comer (p. ej. la anaconda): animación de comer de cada uno.
 - [ ] **H9** · Formas humanas de los maestros: hoy parecen las de los insectos reutilizadas (un tiburón con 4 brazos y

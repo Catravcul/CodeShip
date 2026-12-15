@@ -8,6 +8,9 @@ todos los pisos o a todos los humanos».
 
 Se entra desde la pantalla de inicio: nivel 1, «Santuario Terrestre» (`boot.ts` carga `src/sanctuary-one.ts`).
 
+**Su segunda parte (K5, B6; nuestro, propuesto a Berón):** la tundra de la isla Wrangel, con el mamut lanudo de guardián
+y el lemming de collar de emblema: [santuario1-tundra.md](santuario1-tundra.md).
+
 ## Qué es en Cold Sanctuary
 
 El «Mesocosmos» de `Assets/Editor/SampleSceneBuilder*.cs`: banquisa de casquetes (lóbulos circulares) y una isla de

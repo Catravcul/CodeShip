@@ -4,6 +4,7 @@ import type { AreaCatalogo } from "./en-escena";
 import { fichaEspecie } from "./fichas";
 import { LOBES_SOURCE, STAFF_SOURCE, TOWERS, CAP_NAME } from "@modules/sanctuary-one/data/site";
 import { censoS1 } from "@modules/sanctuary-one/application/personajes";
+import { FAUNA_TUNDRA, sitiosTundra } from "@modules/sanctuary-one/data/tundra-wrangel";
 import { censoS2, censoS3 } from "@modules/aerial-sanctuary/application/personajes";
 import { TRAINERS } from "@modules/aerial-sanctuary/data/trainers";
 import { PERSONAL_PN } from "@modules/aerial-sanctuary/data/planta-nuclear";
@@ -57,6 +58,7 @@ const MAESTROS_S1_DOC = "docs/design/maestros-s1.md";
 const MAESTROS_S2_DOC = "docs/design/maestros-s2.md";
 const MAESTROS_S3_DOC = "docs/design/maestros-s3.md";
 const EMBLEMAS_DOC = "docs/design/emblemas-y-protectores.md";
+const TUNDRA_DOC = "docs/design/santuario1-tundra.md";
 
 // ── Santuario 1 ───────────────────────────────────────────────────────────────────────────────────────────────────────
 const S1_ESPECIES = ["oso-polar", "lobo-artico", "zorro-artico", "liebre-artica", "reno", "buey-almizclero", "foca", "morsa", "orca", "delfin", "ballena", "pinguino", "pinguino-emperador", "petrel-niveo", "malamute", "drosophila", "mosca", "mariquita", "abeja", "cerdo", "gallina", "anaconda", "vaca", "oveja", "cabra", "pato", "pavo", "conejo", "vison", "raton", "rata", "cobaya", "beagle", "macaco"];
@@ -112,6 +114,14 @@ export const CATALOGOS: Readonly<Record<AreaCatalogo, readonly EntradaCatalogo[]
       return entrada("sitio", id, t ? `Edificio-árbol: ${t.building}` : id, "licencia", t?.source ?? "", "docs/design/santuario1.md");
     }),
     ...S1_CASQUETES.map((c) => entrada("sitio", `casquete:${c}`, CAP_NAME[c] ?? c, "licencia", LOBES_SOURCE, "docs/design/santuario1.md")),
+  ],
+  "s1-tundra": [
+    ...especies(FAUNA_TUNDRA.map((f) => f.id)),
+    esp("lemming-collar"),
+    esp("mamut"),
+    criatura("emblema:lemming", EMBLEMAS_DOC),
+    criatura("protector:mamut", EMBLEMAS_DOC),
+    ...sitiosTundra().map((x) => entrada("sitio", x.id, x.nombre, x.reality, x.source, enlaceDe(x.source) ?? TUNDRA_DOC)),
   ],
   "s2-nave": [
     ...especies([...S2_MAESTROS, "limulus", "kraken", ...S2_FAUNA], ["kraken"]),

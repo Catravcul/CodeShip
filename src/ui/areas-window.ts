@@ -7,6 +7,9 @@ import type { TaskTravel } from "@modules/settings/domain/settings";
 import { asteroidDecor, baseRings, MapWindow, markPicked, optionsHtml, outlinePath, type MapOption } from "./map-window";
 import { MapSelection, nearestPick, orbitProjector, type MapView } from "./map-window-model";
 import type { HudWindow } from "./hud-windows";
+import { planoDeNodo, type PlanoCosa, type PlanoHuella } from "@modules/tasks/application/plano";
+import type { RetratoRef } from "@modules/tasks/application/areas";
+import { planoSvg } from "./plano-svg";
 import "./task-board.css";
 import "./areas-window.css";
 
@@ -54,6 +57,13 @@ export interface AreasDeps {
    * what it reads now, how to change it, the heading and what the gear says of it.
    */
   readonly travel?: { get(): TaskTravel; set(v: TaskTravel): void; readonly heading: string; readonly help: string };
+  /**
+   * H7 (Berón 2026-12-15): the data of a place's plan (its footprint and what is in it, metres), drawn small in its row;
+   * without it (or without its things), the plan of its category (tasks/application/plano.ts).
+   */
+  plano?(n: AreaNode): { readonly huella: PlanoHuella; readonly cosas: readonly PlanoCosa[] } | undefined;
+  /** H7: the people's portraits (adapters/three/retrato-miniatura.ts), made lazily for the rows on screen and kept. */
+  readonly retratos?: { pedir(r: RetratoRef): Promise<string | undefined> };
 }
 
 interface Pt {
@@ -99,6 +109,10 @@ export class AreasWindow {
   /** The category chip on («» = Todas). */
   private category = "";
   private readonly k: NonNullable<AreasDeps["kind"]>;
+  /** H7: the plans already drawn (by node), the portraits asked for (by row), and who watches the rows on screen. */
+  private readonly planos = new Map<string, string>();
+  private readonly porRetrato = new Map<string, RetratoRef>();
+  private observer: IntersectionObserver | undefined;
 
   constructor(
     root: HTMLElement,
@@ -342,6 +356,7 @@ export class AreasWindow {
           sub: [sub, n.code].filter(Boolean).join(" · ") || undefined,
           desc: n.desc,
           icon: iconoCategoria(n.category),
+          thumb: this.thumb(n),
           action: "Ir",
           actionLabel: personOf(n) !== undefined ? `Ir donde está ${n.label}` : `Ir a ${n.label}${here ? " (aquí)" : ""}`,
           pickLabel: `Ver ${n.label} en el mapa`,
@@ -353,7 +368,57 @@ export class AreasWindow {
       this.side.innerHTML = `${scope}${guia}${chips}<div class="ar-list mw-list">${options.length ? optionsHtml(options, { cls: "ar", goAttr: "area" }) : `<p class="tb-empty">${this.d.empty ?? "Nada aquí"}</p>`}</div>`;
     }
     markPicked(this.side, this.sel.picked);
+    if (rebuild) this.observarRetratos();
     this.win.draw();
+  }
+
+  /** H7: a row's picture: a person's portrait (filled in when its row is on screen), or the place's plan. */
+  private thumb(n: AreaNode): string | undefined {
+    if (personOf(n) !== undefined) {
+      if (!n.retrato || !this.d.retratos) return undefined;
+      this.porRetrato.set(n.id, n.retrato);
+      return `<span class="mw-retrato" data-retrato="${esc(n.id)}">${esc(iconoCategoria(n.category))}</span>`;
+    }
+    let svg = this.planos.get(n.id);
+    if (!svg) {
+      const p = planoDeNodo(n, this.d.plano?.(n));
+      svg = planoSvg(p.formas, split(n.label).name, p.generico);
+      this.planos.set(n.id, svg);
+    }
+    return svg;
+  }
+
+  /** H7: the portraits are made only for the rows on screen (one at a time, kept), so the phone does not freeze. */
+  private observarRetratos(): void {
+    const r = this.d.retratos;
+    if (!r) return;
+    this.observer?.disconnect();
+    const poner = (el: HTMLElement) => {
+      const ref = this.porRetrato.get(el.dataset.retrato ?? "");
+      if (!ref) return;
+      void r.pedir(ref).then((url) => {
+        if (!url || !el.isConnected) return;
+        const img = document.createElement("img");
+        img.className = "mw-retrato";
+        img.alt = "";
+        img.src = url;
+        el.replaceWith(img);
+      });
+    };
+    const els = [...this.side.querySelectorAll<HTMLElement>("[data-retrato]")];
+    if (!els.length) return;
+    if (typeof IntersectionObserver === "undefined") return els.slice(0, 12).forEach(poner);
+    this.observer = new IntersectionObserver(
+      (entries, obs) => {
+        for (const e of entries)
+          if (e.isIntersecting) {
+            obs.unobserve(e.target);
+            poner(e.target as HTMLElement);
+          }
+      },
+      { rootMargin: "120px 0px" },
+    );
+    for (const el of els) this.observer.observe(el);
   }
 
   private pickAt(px: number, py: number): void {

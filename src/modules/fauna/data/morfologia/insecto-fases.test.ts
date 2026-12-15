@@ -183,7 +183,7 @@ describe("ninfas", () => {
   it("la ninfa de libélula: dispara la máscara al comer y nada a chorro", () => {
     const m = faseDe("libelula", "ninfa")!;
     expect(n(m, "mascara")).toBe(2);
-    const t = 0.42; // la máscara, casi del todo fuera
+    const t = 1.5; // la máscara, casi del todo fuera (H8: a mitad de la fase «disparar» del modo «mascara», ciclo de 3 s)
     expect(centro(m, "mascara-1", "comer", t)[2]).toBeGreaterThan(centro(m, "mascara-1", "calma", t)[2] + 0.1);
     expect(m.movimiento.gestos).toContain("nadar");
     expect(pose(m, "nadar", 0.3).cuerpo.y).toBeGreaterThan(0.2);

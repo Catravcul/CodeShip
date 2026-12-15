@@ -20,8 +20,11 @@
 - [x] **H6** · Ecovisión: que dé eco en el emblema (pez borrón) y el protector (Ichthyotitan); en un piso, los humanos
   salen como una esfera de luces: debe **llenar su forma**.
   Hecho: el eco cae sobre la malla del pez borrón y del Ichthyotitan (cuerpo entero si su lado cercano está al alcance, puntos del tamaño de su paso); las personas, silueta de cuerpo de pie.
-- [ ] **H7** · Mapa: planos de los lugares e imagen de los personajes en cada fila (A6 pendiente).
-- [ ] **H8** · Galería de animales: muchos no saben comer (p. ej. la anaconda): animación de comer de cada uno.
+- [x] **H8** · Galería de animales: muchos no saben comer (p. ej. la anaconda): animación de comer de cada uno.
+  Hecho: 52 modos de alimentación reales con fuente (`fauna/domain/alimentacion.ts`) y la tabla especie → modo para las 137
+  (prueba que no falte ninguna); cada una come por fases y se ve su comida; la anaconda golpea, se enrolla, traga y el bulto baja.
+- [x] **H7** · Mapa: planos de los lugares e imagen de los personajes en cada fila (A6 pendiente).
+  Hecho: cada lugar, su plano en planta (64 px) de sus datos (muebles, máquinas, tronco; salas de la planta con sus equipos; el fondo con su sitio marcado; una máquina, en su sala) o el genérico de su categoría; cada personaje, su retrato 3D (cara del humano, figura de su especie), perezoso y cacheado. En el 1 y las naves, el plano genérico.
 - [x] **H9** · Formas humanas de los maestros: hoy parecen las de los insectos reutilizadas (un tiburón con 4 brazos y
   miembros anchísimos). Rehacerlas desde cada animal, conservando su forma: tiburón vertical, cuerpo grande y robusto,
   gran cabeza/boca/dientes, aleta dorsal en la espalda, aleta caudal y cola → piernas, cuello nuevo para mirar al frente,

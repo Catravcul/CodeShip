@@ -69,13 +69,59 @@ que se abre con la boca y la lengua dentro.
 | Andar | **trípode alterno** (P1 y P3 de un lado con P2 del otro), la pata sube al avanzar | cuadrúpedo: **paso lateral**; foca: ondula y empuja con las delanteras; ave: alterna |
 | Volar | alas extendidas que baten (amplitud real, ritmo ralentizado a ≤ 12 Hz); **halterios a contratiempo**; élitros abiertos y las alas traseras desplegadas; patas recogidas | ave: extiende húmero, antebrazo y mano y bate; aleteo y planeo |
 | Nadar | — | cetáceo: la cola sube y baja, **la onda crece hacia la aleta caudal**; foca: aletas traseras de lado a lado; oso: braza con las delanteras |
-| Comer | mandíbulas que muerden, glosa que se despliega, labelo que lame, espiritrompa que se desenrolla; patas delanteras que sujetan | mandíbula; la ballena abre casi en ángulo recto y **se le hincha la garganta**; el ave picotea |
+| Comer | por su **modo de alimentación** (H8, §Cómo come cada uno): mandíbulas que muerden, glosa que se despliega, labelo que lame, espiritrompa que se desenrolla; patas delanteras que sujetan | mandíbula; la ballena abre casi en ángulo recto y **se le hincha la garganta**; el ave picotea |
 | Alerta | antenas arriba, cabeza que mira, cuerpo alzado, gáster arriba, aguijón fuera; **la mantis abre las patas raptoras** | cuello alto, orejas al frente, ojos muy abiertos, cola alta; el cetáceo se asoma vertical |
 | Calma | antenas caídas, el abdomen respira | párpados medio cerrados, orejas atrás, cola caída, respira |
 | Correr (T19b) | — (cae en andar) | **galope** (las patas de cada par a destiempo, la columna se flexiona, vuela entre apoyos) o **brincos** (las traseras juntas: pika, marmota, ardilla); ave: zancadas rápidas con el cuello adelante (perdiz) |
 | Planear (T19b) | — (cae en volar) | ave: alas extendidas y quietas con su **diedro** (águila en V) o su **barrido** (vencejo en hoz), las primarias abiertas como dedos, la cola en abanico y de timón; la ardilla abre las patas y tensa el **patagio** |
 | Cernirse (T19b) | — (cae en volar) | el cernícalo: cuerpo inclinado, **cabeza quieta** mirando al suelo, cola abierta y baja, aleteo rápido |
 | Trepar (T19b) | — (cae en andar) | el treparriscos erguido contra la roca a saltitos, **abriendo las alas carmín**; las cabras ladera arriba, la pata alta |
+
+## Cómo come cada uno (H8, Berón 2026-12-15)
+
+«En la galería de animales parece que muchos no saben comer, como la anaconda.» El gesto **Comer** de cada especie sale
+ahora de su **modo de alimentación**: tipos reutilizables, puros, en `fauna/domain/alimentacion.ts` (cada uno con su
+nombre, qué hace el cuerpo, sus **fases** en un ciclo que se repite, la comida que se ve y su fuente), y la **tabla especie
+→ modo** con la dieta y la fuente de cada especie en `fauna/data/morfologia/alimentacion.ts`. `alimentacion.test.ts` falla
+si una especie de la librería no tiene modo, si sobra alguna, si el gesto no se mueve o no se ve la comida, y comprueba la
+anaconda (golpe, una vuelta y media alrededor de la presa, boca desencajada > 70°, bulto que baja), los rumiantes (cabeza
+a la hierba y masticación de lado), las aves (picotean) y las piezas bucales de los insectos. Para cambiar cómo come un
+grupo entero: su modo en la tabla, o el gesto del modo (`comer.ts` vertebrados, `comer-serpiente.ts`,
+`comer-invertebrados.ts`); `gestos.ts` solo los llama al pedir «comer» (`poseComer`, con el gesto de antes del plan como
+`base`). La pose trae `comida` (`Comida`: tipo, hueso o suelo, sitio, tamaño en L) y `adapters/three/comida.ts` la dibuja
+(capibara, pez, carne, hueso, hierba, hoja, semilla, flor, fruta, insecto, pulgón, kril, alga, almeja, cangrejo, nieve
+marina, sedimento, bacterias, jalea, raíz; «bulto», del color del hueso: el bolo que sube por el cuello del rumiante).
+
+| Modo | Especies | Qué se ve |
+| --- | --- | --- |
+| constrictor | anaconda | acecha con la lengua; golpe y mordisco; vuelta y media alrededor de la capibara, apretando a latidos; la traga cabeza primero con la boca desencajada (hasta ~125°, la cabeza estirada ×3, las mandíbulas «caminan» por turnos); el bulto baja hasta el estómago (~45 % del cuerpo) y bosteza |
+| pastar-rumiar | vaca, oveja, cabra, reno, buey almizclero, íbice, markhor, bharal (y hembras) | baja la cabeza a la mata, arranca a tirones; alza la cabeza, el bolo sube por el cuello y mastica de lado a lado |
+| mordisquear | liebre ártica, conejo, pika, cobaya | cabeza baja, mordisquitos muy rápidos, la nariz que se mueve |
+| roer-con-manos | marmota, ardilla, ratón, rata | sentado sobre las traseras, la semilla en las manos, incisivos rapidísimos |
+| comer-con-manos | macaco | sentado, coge la fruta del suelo, la lleva a la boca, mastica; se le hinchan los abazones |
+| desgarrar-presa | lobo, zorros, leopardo, oso polar, malamute, beagle, visón | pisa la carne con una mano, tira sacudiendo la cabeza, corta de lado |
+| hozar | cerdo | el hocico empuja la tierra y saca raíces |
+| embestida-filtrar | ballena jorobada | abre casi en ángulo recto, la garganta se hincha de kril y se vacía despacio |
+| morder-sacudir / atrapar-tragar | orca / delfín, foca de Weddell | agarra y sacude / atrapa, voltea y traga entero |
+| succion-bentica | morsa | hocico en el fondo barriendo, chupa la almeja, escupe la concha |
+| picotear, escarbar-picotear, sondear-grietas, pastar-ave | pinzón, paloma, chova, cucuve; gallina, pavo, perdiz; treparriscos; ánsar | mira con un ojo, picotea y traga con el pico arriba; las gallináceas rascan antes; el treparriscos sondea de lado; el ánsar arranca a tirones |
+| filtrar-pato | pato | chasquea el pico en el agua y se vuelca con la cola al cielo |
+| desgarrar-garras / tragar-huesos | águila, gavilán, cernícalo, buitre / quebrantahuesos | pisa la presa y arranca tiras hacia arriba / traga el hueso entero con el cuello al cielo |
+| zambullida / arrebatar-al-vuelo / cazar-al-vuelo / perseguir-tragar | piquero / fragata, petrel níveo / vencejo / pingüinos | picado con las alas plegadas / baja el pico al agua sin posarse / boca abierta en vuelo y la bola de insectos en la garganta / nada y traga entero |
+| ramonear-reptil, raspar-algas, lanzar-mordisco | tortuga, iguana terrestre; iguana marina; lagartija | estira el cuello, arranca y traga con la cabeza alta; raspa de lado; acecha, se lanza, sacude y traga a tirones |
+| picar-tragar-entero | dragón (azdárquido; ficción) | pica una presa del suelo y la traga entera |
+| masticar-mandibulas, lamer-chupar, sifonear, esponjear, perforar-succionar | langosta, cucaracha, escarabajos, hormiga, avispón, mariquita, crisopa, isópodo, anfípodos; abeja, abejorro; mariposa; moscas y sírfido; mosca ladrona, tardígrado, larvas de crisopa, sírfido y asílido | las piezas de siempre con su comida (hoja, flor, fruta, pulgón que se vacía) y sus fases |
+| raptorial / mascara | mantis (y ninfa), libélula / náyade | acecha y dispara las patas raptoras (la libélula, al vuelo) / la máscara sale y vuelve con la presa |
+| oruga-hoja, alimentada, ganchos-bucales | oruga; larvas de abeja, abejorro, avispón, hormiga y escarabajo enterrador; larvas de mosca | come la hoja en arco; pide y recibe la papilla; raspa con los ganchos |
+| ayuno | las 13 pupas | no comen (no tienen el gesto) |
+| tentaculos-a-boca, brazos-pico, filamentos-moco | hydra, medusas, nautilo; pulpos, kraken; calamar vampiro | los tentáculos llevan la presa a la boca; los brazos abrazan el cangrejo bajo el cuerpo; la nieve marina llega a los brazos |
+| succion, senuelo, colmillos, mandibula-proyectable, succion-cortar | celacanto, pez linterna, pez caracol, hallucigenia (hipótesis); rape; pez víbora; tiburón duende; tiburón de Groenlandia | la boca se abre de golpe y la presa entra; la esca se mueve; la cabeza se alza; las mandíbulas salen; muerde y gira para cortar |
+| filtrador-sesil, corona-ciliada, quimiosintesis, pastar-bacterias, depositivoro, estomago-evertido, masticar-patas | esponja, almeja; rotífero; gusano de tubo (sin boca: solo abre el penacho); gusano de Pompeya, gamba; holoturias; estrella de mar; cangrejo herradura | partículas que entran; cilios que baten; penacho; raspan la película; tentáculos con sedimento; abraza la almeja y saca el estómago; las bases de las patas trituran |
+
+Nuestro (supuesto, a afinar al verlo): la duración de cada ciclo (ralentizada para verse), el tamaño de la comida y que
+la presa de la anaconda sea una capibara joven (~0,6 m); el malamute y el beagle comen como el lobo; el dragón como un
+azdárquido; el kraken como el pulpo. Cambios mínimos fuera: la mandíbula de los vertebrados gira de lado (±0,25 rad, para
+masticar) y la de la anaconda abre hasta 2,2 rad.
 
 T19b, en los gestos de siempre: las **primarias y rectrices** se abren al volar y se pliegan al posarse; en alerta la
 **marmota se yergue** sobre las patas traseras (con los pies a ras, por la cinemática); al acecho el **zorro salta** en

@@ -41,3 +41,11 @@ body.in-duel .areas-window, body.in-duel .task-board { display: none !important;
 /* The map above in the Tareas plan's sea blue (no longer the dark of space); its buttons orange. */
 .nav-map.areas-window { background: radial-gradient(ellipse at 50% 40%, #4f9cc2, #1f5a7c 80%); }
 .areas-window .nav-tools button, .areas-window .nav-tools .mw-gear { background: #b5583a; color: #fff; border-color: #b5583a; border-radius: 12px; }
+
+/* H7 (Berón 2026-12-15): the plan of each place and the portrait of each person, at the left of its row. */
+.mw-pick.mw-con-thumb { flex-direction: row; align-items: center; gap: 10px; }
+.mw-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mw-thumb { flex: none; width: 64px; height: 64px; display: inline-flex; align-items: center; justify-content: center; font-style: normal; }
+.mw-thumb svg { width: 64px; height: 64px; display: block; filter: drop-shadow(0 1px 1px #6a442455); }
+.mw-thumb .mw-retrato { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: radial-gradient(circle at 50% 35%, #fff6df, #e7cf9c); border: 2px solid #b5583a; box-sizing: border-box; font-size: 30px; line-height: 60px; text-align: center; display: block; }
+.mw-thumb span.mw-retrato { opacity: 1; }

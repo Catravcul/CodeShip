@@ -5,6 +5,8 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 
 ## 2026-12-14
 - H9–H10 (2026-12-15): las formas humanas de los maestros del 2 siguen un plan por animal (dos brazos, cuello si lo necesita, sus rasgos; el tiburón vertical con la cola en piernas); el tiburón de Groenlandia, esculpido con su boca, dientes, branquias y aletas (docs/design/morfologia.md).
+- H8 (2026-12-15): en la galería cada animal come como en la realidad, por su modo de alimentación (52 tipos, tabla especie → modo): la anaconda golpea, se enrolla, traga la capibara y el bulto baja; los rumiantes pastan y rumian; las aves picotean; y se ve lo que comen ([morfologia](docs/design/morfologia.md)).
+- H7 (2026-12-15): el Mapa enseña el plano de cada lugar (de sus muebles, máquinas y tronco, o el de su categoría) y el retrato 3D de cada personaje ([areas.md](docs/design/areas.md) §H7).
 - H6 (2026-12-15): la Ecovisión dibuja el emblema y el protector del fondo con su forma entera, y a las personas con la silueta de su cuerpo (no una bola).
 - H5 (2026-12-15): en la planta nuclear se vuela: A sube, X baja; cavernas y galería 1,5 veces más altas.
 - H4 (2026-12-15): ajuste «Fondo iluminado» en la portada y en Ajustes: la fosa del 2 con luz plena para revisarla.

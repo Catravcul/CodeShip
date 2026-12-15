@@ -226,6 +226,17 @@ y criaturas».
 Capturas: ![Retratos de los maestros del 3](../screenshots/h7-mapa-retratos.png)
 ![Planos de los pisos del 3 y de la planta del 2](../screenshots/h7-mapa-planos.png)
 
+**También en el mapa de arriba (A6, Berón 2026-12-15: «los planos se pidieron para el mapa que se muestra sobre la
+lista/filtro»)**: cada lugar lleva su plano tumbado en el suelo de su caja, que gira y se inclina con el mapa, en los
+mismos colores que su fila (`planoEnCaja` en `tasks/application/plano.ts`, con pruebas; lo pinta
+`AreasWindow.drawPlanos`). Un lugar mucho menor que el mapa (una sala en un santuario de kilómetros) lleva su plano
+agrandado alrededor de su centro hasta que se lee (28–56 px); uno que taparía a otro ya pintado no sale (primero el
+elegido y donde está ella, luego los cercanos); medio transparentes y el elegido opaco, con borde dorado. Un sitio
+pequeño cuyo plano es el de su sala (huella mucho mayor que su caja) no se pinta: ya lo pinta su sala.
+
+![Planos en el mapa del 3, Estudio y ciencia](../screenshots/a6-mapa-planos-s3.jpg)
+![Planos en el mapa del módulo lunar](../screenshots/a6-mapa-planos-lm.jpg)
+
 ## El 1, como el 2 y el 3 (T127, 2026-12-15)
 
 Lo que ya tenían el 2 y el 3, ahora en el santuario 1 (`sanctuary-one/application/mapa-s1.ts`, prueba `mapa-s1.test.ts`):

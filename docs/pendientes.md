@@ -97,7 +97,8 @@
   (collapsible) la descripción larga (como las de la Guía de la planta). La misma en todos los santuarios y sus áreas.
   En parte: cada fila con su icono por categoría y la línea larga tras «más» plegable (en todas las ventanas que
   comparten `optionsHtml`: Mapa, Misiones, inicio, vuelos); la guía de la escena arriba del Mapa; planos de los lugares
-  de sus datos e imagen de los personajes en la fila en el 1, el 2 y el 3 (H7, T127). Falta: los planos de las naves
+  de sus datos e imagen de los personajes en la fila en el 1, el 2 y el 3 (H7, T127); los planos también en el mapa de
+  arriba, en el suelo de cada lugar (Berón 2026-12-15, `planoEnCaja`). Falta: los planos de las naves
   (el 6) de sus datos (hoy el genérico de su categoría).
 - [x] **A7 · Portadas nuevas** (pantalla de carga / inicio): hoy son cuadros que ocupan parte de la pantalla; a pantalla
   completa, con los guardianes dibujados **fuera del marco**, envolviéndolo. **Una portada por área** de cada santuario.

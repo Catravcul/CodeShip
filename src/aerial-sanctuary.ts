@@ -13,6 +13,8 @@ import { legPose, planTrip, tripSeconds, type Craft, type CraftSpec, type Leg } 
 import { RUNNING, scan, type StopState } from "@modules/aerial-sanctuary/domain/energy";
 import { AIR_BIRDS, BIRD_HOME, BIRD_STOP, CRAFT, LIFT, TURBINE } from "@modules/aerial-sanctuary/data/facts";
 import { IN_CONSTRUCTION, LAUNCH_TASK, READY_POSTS, enElCuartel } from "@modules/aerial-sanctuary/application/initiation";
+import { planosS23 } from "@modules/aerial-sanctuary/application/planos-s23";
+import { RetratosMiniatura } from "./adapters/three/retrato-miniatura";
 import { destinosTeletransporte, mapaDelNivel, retoDeServicio, tareasDelNivel } from "@modules/aerial-sanctuary/application/ligado-s23";
 import { distanciaAlcance } from "@modules/aerial-sanctuary/domain/alcance";
 import { SIN_PERMISO, faltanParaElPermiso, permisoEnPartidas } from "@modules/saves/domain/permiso-cohete";
@@ -846,6 +848,8 @@ function areaMap(): AreaMap {
 }
 const destinosTele = destinosTeletransporte(L, NIVEL, inHall);
 const islandOfArea = new Map<string, IslandId>([...L.areas.map((a) => [a.id, a.island] as [string, IslandId]), ["zona:reino", "entrenamiento"], ["zona:isla", "entrenamiento"]]);
+const planosMapa = planosS23(L);
+const retratos = new RetratosMiniatura();
 const areasWindow = new AreasWindow(root, {
   here: () => island(),
   map: areaMap,
@@ -859,6 +863,9 @@ const areasWindow = new AreasWindow(root, {
   goPerson: (id) => goToTrainer(id),
   // A5/A6: behind a gate, its guide on top of the Mapa (the plant's, the trench floor's): no buttons of its own.
   guia: () => compuertaHost.current?.guia?.(),
+  // H7: each place's plan (application/planos-s23.ts) and each person's portrait.
+  plano: (n) => planosMapa.get(n.id),
+  retratos,
 });
 /** «Ir» to a node of the Mapa. */
 function irAlNodo(n: AreaNode): void {

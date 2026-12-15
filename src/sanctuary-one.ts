@@ -15,6 +15,7 @@ import { CerdoVivos, type GiganteAhora } from "./adapters/three/s1-cerdo";
 import { AnacondaVista } from "./adapters/three/s1-anaconda";
 import { tramoAnaconda } from "@modules/sanctuary-one/domain/anaconda";
 import { EMBLEMA_S1, PROTECTOR_S1, censoS1 } from "@modules/sanctuary-one/application/personajes";
+import { RetratosMiniatura } from "./adapters/three/retrato-miniatura";
 import { claseDe, personajesDe, type Personaje, type PersonajeAhora } from "@modules/tasks/application/personajes";
 import { workOutfit } from "@modules/sanctuary-one/domain/ropa";
 import { AQUARIUM_AREA, buildS1Layout, TREE_CURRENT, treeWater } from "@modules/sanctuary-one/data/layout";
@@ -694,6 +695,8 @@ const areasWindow = new AreasWindow(root, {
   // «Personajes» (Berón ronda 5): everyone of the sanctuary where she is now; «Ir» goes to her. D153 (T116): from its
   // census (application/personajes.ts: the staff, the maestros, the pig in both its forms and the anaconda), all of them.
   people: () => personasS1(),
+  // H7: each person's portrait (the places' plans, of their category: tasks/application/plano.ts).
+  retratos: new RetratosMiniatura(),
   goPerson: (name) => goToPerson(name),
 });
 /** «Ir» to a person (the Mapa's «Personajes»): beside her now by teleport; by the real way, to where she is (or is going). */

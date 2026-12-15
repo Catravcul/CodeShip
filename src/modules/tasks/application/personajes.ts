@@ -1,4 +1,4 @@
-import type { AreaPerson, AreaVec } from "./areas";
+import type { AreaPerson, AreaVec, RetratoRef } from "./areas";
 
 /**
  * «PERSONAJES» SINCRONIZADOS CON LOS CENSOS (D153, T116; Berón 2026-12-14: «además no lo veo en personajes, eso también
@@ -51,9 +51,21 @@ export function personajesDe(censo: readonly Personaje[], ahora: (p: Personaje) 
     vistos.add(p.id);
     const a = ahora(p);
     // H2 (Berón 2026-12-15): two chips, the humans and the maestros, emblems and protectors.
-    out.push({ id: p.id, name: p.nombre, desc: a?.desc ?? `${claseDe(p)} · no se le ve desde aquí`, at: a?.at ?? casa(p), category: p.clase === "humano" ? CHIP_HUMANOS : CHIP_CRIATURAS });
+    out.push({ id: p.id, name: p.nombre, desc: a?.desc ?? `${claseDe(p)} · no se le ve desde aquí`, at: a?.at ?? casa(p), category: p.clase === "humano" ? CHIP_HUMANOS : CHIP_CRIATURAS, retrato: retratoDe(p) });
   }
   return out;
+}
+
+/**
+ * H7: la imagen de su fila: un humano, su cara; un maestro, un emblema o un protector, la figura de su especie (su
+ * registro, o la especie que dice su id: «abeja-3» → «abeja»), en cualquiera de sus formas (los maestros del 3 y del 2
+ * son su especie con inteligencia humana: se les reconoce por ella; nuestro).
+ */
+export function retratoDe(p: Personaje): RetratoRef {
+  if (p.clase === "humano") return { tipo: "humano", nombre: p.nombre };
+  const base = p.registro.split(/[:#\-_\d]/)[0] ?? "";
+  const especies = [...new Set([p.registro, base].filter((s) => s.length > 1))];
+  return { tipo: "especie", especies, nombre: p.nombre };
 }
 
 /** Los del censo que no tienen fila (lo que la prueba exige vacío). */

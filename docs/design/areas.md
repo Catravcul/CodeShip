@@ -196,3 +196,32 @@ criaturas, la planta y el fondo), sin troncos ni cubiertas sueltas; todos con te
 allí (`domain/area-category.ts chipInteres`, nuestro): Autocuidado, Entrenamiento, Estudio y ciencia, Producción y
 talleres, Lanzamiento y fábrica, Criaturas, Exterior; y la gente en dos: «Personajes · humanos» y «Personajes · maestros
 y criaturas».
+
+## Planos de los lugares e imagen de los personajes (H7, Berón 2026-12-15)
+
+> «que el mapa muestre planos de los lugares e imágenes de los personajes»
+
+- **El plano de cada lugar**, a la izquierda de su fila (64 × 64, SVG en los colores del pergamino): el suelo en planta a
+  su escala real (sin deformar) y lo que hay en él: muebles (madera), máquinas (teja), columnas y tronco (pardo), agua
+  (azul), puertas (verde) y lo marcado (dorado). Puro y con pruebas: `tasks/application/plano.ts` (`planoDe`,
+  `planoGenerico`, `planoDeNodo`); lo dibuja `ui/plano-svg.ts`; la ventana lo pide con `AreasDeps.plano` y lo guarda.
+- **De dónde salen los datos** en el 2 y el 3 (`aerial-sanctuary/application/planos-s23.ts planosS23`, de lo mismo que
+  construye la escena): la huella de cada sitio (`L.areas`), sus equipos reales (`L.fixtures`, girados), sus máquinas
+  (`L.machines`), los muebles de los pisos de los edificios-árbol (molinos, lanzacohetes, torre de la Starship,
+  columnas: sus `instances`, ~1,6 m cada uno, nuestro) y el tronco del que nace el piso; cada sala de la planta nuclear
+  con sus equipos (`EQUIPOS_PN`), columnas de roca y puertas; cada sitio del fondo, la cuenca entera (`FOSA`) con todos
+  sus sitios y el suyo marcado; un sitio pequeño (menos de 4 m de media caja: una máquina de la planta de autosustento),
+  la sala que lo contiene con él marcado (nuestro). La prueba (`planos-s23.test.ts`) pide plano para cada lugar del
+  Mapa del 2 y del 3, y de sus datos en más de la mitad.
+- **Sin datos**: el plano genérico de su categoría (`patronDe`: piso, descanso, estudio, taller, lanzamiento, criatura,
+  exterior, nuclear, fondo), nunca vacío, con las proporciones de su caja. Así salen hoy el 1 y las naves (nuestro:
+  sus datos de planta, para más adelante).
+- **El retrato de cada personaje**: `personajesDe` da a cada fila su `retrato` (`retratoDe`: un humano, su cara; un
+  maestro, emblema o protector, la figura de su especie en la librería de morfología, `figuraDeEspecie`, que incluye
+  los guardianes de las segundas partes). `adapters/three/retrato-miniatura.ts` dibuja cada uno **una vez** con un
+  renderer pequeño (96 px) fuera de la pantalla y guarda la imagen; la ventana solo los pide para las filas que se ven
+  (IntersectionObserver), de uno en uno y uno por fotograma, para no congelar el móvil. Mientras, el icono de su chip.
+  La prueba (`personajes.test.ts`) exige figura para cada no humano de los censos del 1, el 2 y el 3.
+
+Capturas: ![Retratos de los maestros del 3](../screenshots/h7-mapa-retratos.png)
+![Planos de los pisos del 3 y de la planta del 2](../screenshots/h7-mapa-planos.png)

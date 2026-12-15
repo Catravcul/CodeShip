@@ -11,7 +11,7 @@
   Hecho: fuera el adulto del fondo (`EMBLEMA_HADAL`, su sitio, `domain/limulo-fondo.ts`), el criadero y la salida
   (`data/criadero-limulo.ts`); el pozo de arriba vuelve a su medida (`PASO_ARRIBA.cangrejoSale = false`). El emblema
   del fondo sigue siendo el pez borrón.
-- [ ] **K2** · Los emblemas siguen a su protector **desde que nacen**: el protector les hace de madre, los recibe al nacer y
+- [x] **K2** · Los emblemas siguen a su protector **desde que nacen**: el protector les hace de madre, los recibe al nacer y
   es su primer contacto (cambia J3: hoy solo en su tiempo libre). La anaconda deja de meter la cabeza en el globo de agua:
   sigue su guardia y recibe al emblema. Las guardas (prueba común) deben permitir cambiar protectores y emblemas sin
   dificultad.

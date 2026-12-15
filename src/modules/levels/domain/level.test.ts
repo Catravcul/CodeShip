@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { LEVELS } from "../data/levels";
-import { levelChoices, OPENED, openedText, SOON } from "./level";
+import { FIRST_LEVEL, LEVELS } from "../data/levels";
+import { firstPick, levelChoices, OPENED, openedText, SOON } from "./level";
 
 describe("the six levels of the start screen", () => {
   it("are the sanctuaries 1 to 6 in order, each with a name, a description and a source", () => {
@@ -22,15 +22,15 @@ describe("the six levels of the start screen", () => {
     expect(y("terrestre")).toBe(0);
     expect(y("aereo")).toBeGreaterThan(y("terrestre"));
     expect(y("espacio")).toBeGreaterThan(y("aereo"));
-    // D167: the Sun beside space, at its height (not above: the 6 is still the one picked first).
+    // D167: the Sun beside space, at its height.
     expect(y("sol")).toBe(y("espacio"));
   });
 
-  it("1, 2 (the ship of water, D61), 3, 6 and 8 (the Sun, D167) can be played; 1, 3 and 8 say what is still being built; the rest come later", () => {
+  it("1, 2 (the ship of water, D61), 3, 6 and 8 (the Sun, D167) can be played; 1 and 3 say what is still being built, 8 that the game's first mission is there; the rest come later", () => {
     const c = levelChoices(LEVELS);
     expect(c.filter((x) => x.selectable).map((x) => x.number)).toEqual([1, 2, 3, 6, 8]);
     expect(c.filter((x) => !x.locked).map((x) => x.number)).toEqual([1, 2, 3, 6, 8]);
-    expect(LEVELS.find((l) => l.number === 8)!.desc).toMatch(/En construcción/);
+    expect(LEVELS.find((l) => l.number === 8)!.desc).toMatch(/primera misión/);
     expect(LEVELS.find((l) => l.number === 3)!.desc).toMatch(/En construcción/);
     expect(LEVELS.find((l) => l.number === 1)!.desc).toMatch(/En construcción/);
     for (const n of [4, 5]) expect(c.find((x) => x.number === n)!.locked).toBe(SOON);
@@ -67,5 +67,23 @@ describe("a sanctuary opened by surpassing the last one's most powerful creature
     expect(s2.selectable).toBe(true);
     expect(openedText(2)).toMatch(/poderosos del santuario 1/);
     expect(openedText(4)).toBe(OPENED);
+  });
+});
+
+describe("a new game starts in the 8, the Sun (D168, T126)", () => {
+  it("with no kept game the start screen picks the Sun: «Jugar» there starts the game's first mission", () => {
+    expect(FIRST_LEVEL).toBe("sol");
+    expect(firstPick(LEVELS, levelChoices(LEVELS), FIRST_LEVEL)).toBe("sol");
+  });
+  it("a kept game is never left behind: its level is picked, with «Continuar» (games of 1, 2, 3 and 6 as they were)", () => {
+    for (const level of [1, 2, 3, 6]) {
+      const c = levelChoices(LEVELS, { level });
+      expect(firstPick(LEVELS, c, FIRST_LEVEL)).toBe(LEVELS.find((l) => l.number === level)!.id);
+    }
+  });
+  it("if the first level could not be played, the playable one highest on the map (as before)", () => {
+    const sinSol = levelChoices(LEVELS).map((c) => (c.id === "sol" ? { ...c, locked: SOON } : c));
+    expect(firstPick(LEVELS, sinSol, FIRST_LEVEL)).toBe("espacio");
+    expect(firstPick(LEVELS, levelChoices(LEVELS))).toBe("espacio");
   });
 });

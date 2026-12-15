@@ -19,7 +19,7 @@
   plasma; Doménica como ofanim. Hecho: `src/modules/sol/` (capas del Sol con fuente, ofan, motor, hilos y charla,
   edificios con β < 1, vuelo), `adapters/three/ofanim.ts` y `sol-plasma.ts`, `src/santuario-sol.ts` con el mando, el Mapa y
   Personajes; [santuario8-sol.md](design/santuario8-sol.md).
-- [ ] **I4** · T126 · Primera misión de Codeship: del 8 al núcleo del Sol, el pozo que parece el universo, llegada a la
+- [x] **I4** · T126 · Primera misión de Codeship: del 8 al núcleo del Sol, el pozo que parece el universo, llegada a la
   Tierra como humana; la partida nueva empieza en el 8.
 - [ ] **I5** · (Berón) Las misiones para llegar al santuario 1 y el lugar de inicio en la Tierra.
 - [ ] **I7** · (Berón) Lo que falta definir del 8 (T125): su **protector** y su **emblema** (la portada no lleva guardián; al tenerlo, su censo entra en `CENSOS.sol` de `fauna/application/guardias.ts` y la prueba de guardias le exige ronda

@@ -16,6 +16,7 @@ export const FUENTE = {
   fisica: "Constantes CODATA 2018 (σ de Stefan–Boltzmann, k de Boltzmann, μ0)",
   ofanim: "Ezequiel 1:15–21 y 10:9–13 (ruedas dentro de ruedas, llenas de ojos; dominio público); el diseño es nuestro (D167)",
   codeship: "Codeship, D167 (Berón 2026-12-15), docs/plan-2026-12-15.md",
+  mision: "Codeship, D168 (Berón 2026-12-15: «Doménica era un ser del Sol… va hasta el núcleo… un pozo que parece el universo… aparece en la Tierra transformada en humana»), docs/plan-2026-12-15.md",
 } as const;
 
 /** Un dato con su etiqueta y su fuente. */

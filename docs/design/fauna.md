@@ -104,5 +104,45 @@ junto a la base (`viajes.ts` `cabeEnTronco`); sus familias viven algo más lejos
 isla del 3 la fauna se ve de cerca ([la tortuga al doble](../screenshots/t134-s3-tortuga-al-doble.png)), pero es escasa
 para su tamaño (H58).
 
+## Ataques a personas y el vínculo (K4, 2026-12-15)
+
+Berón (16:55): «Los animales también pueden atacar a los humanos, se supone que se deben crear realistas y además me
+parece que está documentado sobre el bond que permitiría que no ataquen o que incluso jueguen o expresen cariño». Cold
+Sanctuary (world-topology-and-planes.md §4.1): sin vínculo rige la ley natural y el carnívoro puede cazar a la persona;
+el vínculo (jugar + cuidar, [bond-activity-system.md](../cold-sanctuary/sistemas/bond-activity-system.md)) lo cambia.
+
+- **Dominio** (`domain/ataque-humano.ts`, puro, con pruebas): cada especie trae su `TratoHumano` (dato de su santuario,
+  con fuente): si no tiene motivo, **huye** o **tolera**; sus **motivos** reales: `crias` (madre con cría viva a < 60 m),
+  `presa` (depredador de presas de talla humana con hambre ≥ 0,6: Wilder et al. 2017, los osos polares flacos),
+  `invadido` (se le acerca más de lo que aguanta) y `acorralado` (la escena lo dice). Solo en su medio (tierra, agua).
+  Fases: **aviso** dentro de `avisoM` (la amenaza: bufa, resopla, escarba; el depredador **acecha**), `avisoS` s para
+  alejarse más allá de ×1,2 (se calma) antes de **cargar** (más cerca que `ataqueM` carga en seguida; quien solo está
+  invadido no carga si no se entra en `ataqueM`); quien defiende hace antes sus **faroles** (se para a unos metros), el
+  depredador nunca; el **golpe** (`contusion` o `herida`, menos de 0,6: sin gore) y la **retirada** (30 s). Las
+  distancias y la carga, × la escala del dibujo (§6.3).
+- **El vínculo** (0–1): `agresion = 1 − v / 0,6`: avisa más cerca, aguanta más (`avisoS × (1 + v/0,6)`) y golpea más
+  suave; desde **0,6** (`VINCULO_PAZ`, el mismo umbral que el duelo de los poderosos) no ataca ni con hambre ni con
+  crías y, si su especie juega, **juega** a su lado (la madre con crías solo la deja estar); desde **0,9**
+  (`VINCULO_CARINO`) le da **cariño** (se tumba a su lado). Si el vínculo sube en plena amenaza, «se calma: te conoce».
+- **Aplicación común** (`application/tratos-humano.ts` `TratosHumano`): el estado de cada animal cerca de ella, qué
+  hace (plantarse encarándola, acecharla, cargar hasta su lado sin atravesarla —`radio`—, retirarse, apartarse, venir a
+  jugar o a tumbarse), el aviso de la esquina (el más cercano) y los mensajes y golpes. Cualquier santuario lo usa con
+  sus tratos y sus nombres.
+- **Santuario 1** (`sanctuary-one/data/tratos-humano.ts`, `src/s1-tratos.ts`): los 13 de la fauna con fuente. Atacan:
+  oso polar (crías y presa), buey almizclero (crías e invadido: «te mira, resopla, se frota la cara en la pata y
+  escarba», NPS), morsa (crías, invadido), lobo ártico (la guarida; los de Ellesmere no temen a la gente, Mech 1988),
+  ballena (su cría; 91 m de NOAA), pingüino de Adelia y petrel (el nido; 5 m de IAATO; el petrel escupe aceite, sin
+  daño). Se apartan o siguen a lo suyo: zorro, reno, liebre, foca de Weddell, emperador y orca (sin ataques de orcas
+  libres, NOAA). El vínculo de cada especie es el de su poderoso (`vinculos` de s1-poderosos.ts; superado, 1). El
+  golpe va a `domenica.health`: la esquina enseña «Salud» mientras tiene una herida (`needs-readout.ts`) y el reto
+  «Curar una herida» del hospital (recompensa `salud`) se la cura. Nadie ataca durante un reto, un duelo o volando. Las
+  figuras hacen las acciones de la galería (`conductas-escena.ts`: `amenazar-humano`, `jugar-humano`, `carino-humano`).
+
+![El oso polar carga contra Doménica; con vínculo 1 se acerca y se tumba a su lado](../screenshots/k4-oso-carga-y-carino.jpg)
+
+**Pendiente (K4):** pasarlo a la isla del 3 (los lobos marinos machos defienden su playa, Galápagos) y al 2; las madres
+con vínculo aún «bufan» delante de sus crías (la defensa del ecosistema contra el observador, T28, no mira el vínculo);
+el buey almizclero, con sus manadas por toda la tundra, avisa a menudo (distancias de licencia: 30 y 12 m reales).
+
 **Pendiente:** cuidar a otros (`tend`), percepción por sentidos y legibilidad, plantas como
 comida contable (el 3 con su bioma); pasar defensas al santuario 3.

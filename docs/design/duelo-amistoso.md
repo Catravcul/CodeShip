@@ -186,6 +186,14 @@ pantalla y fuera de ellos; de la manada, al menos tres; la morsa cerca, sin que 
 (Playwright, iPhone 13): la ballena, la morsa nadando y las orcas, en calma, con el ataque en el aire, esquivando y con
 la cámara girada; el oso en el hielo, como antes.
 
+## Fuera del duelo: el vínculo calma a los salvajes (K4)
+
+El vínculo que da este juego (cuidarle +0,32, vinculada 1) vale también fuera: un animal salvaje de esa especie que
+atacaría a Doménica (la osa con oseznos, el oso hambriento, la morsa, los lobos de la guarida, la ballena con su cría)
+avisa más cerca y golpea más suave con menos de 0,6, **no ataca desde 0,6** (`VINCULO_PAZ` = `VINCULO_JUEGO`), **juega**
+a su lado desde 0,6 y **le da cariño** desde 0,9. El aviso de la esquina lo dice: «con vínculo no te atacaría: cuídale
+o el duelo amistoso». Detalle: [fauna.md](fauna.md) §Ataques a personas y el vínculo.
+
 ## Pendiente
 
 - Santuario 1: el oso y la morsa con su familia cerca (madres con crías) no la defienden aún; los hechizos de los

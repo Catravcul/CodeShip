@@ -27,8 +27,12 @@
   Hecho: `paso.ts` mide a cada marino (`SWIMMERS`: largo de través + 2 m por extremo, dos de lado con 2 m; criterio
   nuestro); los troncos normales siguen de 30 m (caben todos menos la ballena); el árbol de la cima (Ciencias) tiene
   `CROWN_TRUNK_HALF` (34 m) y la ballena va solo a él y sube (`viajes.ts` `torresMar`); prueba en `reglas.test.ts`.
-- [ ] **K4** · Los animales pueden **atacar a los humanos** (realistas, con fuente); el **vínculo** (duelo-amistoso.md,
-  `bond-activity-system.md`) hace que no ataquen, e incluso que jueguen o den cariño.
+- [x] **K4** · Los animales pueden **atacar a los humanos** (realistas, con fuente); el **vínculo** (duelo-amistoso.md,
+  `bond-activity-system.md`) hace que no ataquen, e incluso que jueguen o den cariño. Hecho: `fauna/domain/ataque-humano.ts`
+  (motivos reales: crías, presa con hambre, invadido, acorralado; aviso, faroles, carga, golpe y retirada; el vínculo baja
+  la agresión hasta 0 en 0,6, juega desde 0,6 y da cariño desde 0,9) y `fauna/application/tratos-humano.ts`, comunes; en el
+  1 con `data/tratos-humano.ts` (13 especies con fuente) y `src/s1-tratos.ts`: aviso en la esquina, Salud en la esquina,
+  cura en el hospital. Falta pasarlo al 3 (la isla) y al 2.
 - [ ] **K5** · (con B6) La segunda área del 1, con su emblema y su guardián: quizá la anaconda pase a la segunda área y
   quede otro protector en la primera.
 

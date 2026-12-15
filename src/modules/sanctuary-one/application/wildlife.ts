@@ -51,6 +51,15 @@ export interface AnimalNow {
   respira?: FaseRespira;
 }
 
+/** K4: what it does with her now (fauna/application/tratos-humano.ts Accion). */
+export interface TratoAhora {
+  readonly haciendo: string;
+  readonly verb: string;
+  readonly hacia?: { readonly x: number; readonly z: number };
+  readonly speed: number;
+  readonly encara: { readonly x: number; readonly z: number };
+}
+
 const verbs = (r: Readonly<Record<string, { verb: string }>>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.verb]));
 const STROLL: EthoAct = { verb: "recorre su territorio", mode: "pasear", weight: 1, seconds: 30, source: "" };
 /** Decisions are taken this often, s (the bodies move every frame). */
@@ -196,6 +205,23 @@ export class Wildlife {
       }
   }
 
+  /**
+   * K4: what each one does with Doménica now (fauna/application/tratos-humano.ts: warn facing her, charge, come to play
+   * or nuzzle her), set by the scene each frame; it wins over the ecosystem's intent while it lasts.
+   */
+  tratos: ReadonlyMap<Instance, TratoAhora> = new Map();
+  /** Those that left home after her (K4), till they are back. */
+  private readonly porElla = new Set<Instance>();
+
+  /** A young one of hers alive within `m` metres (the mothers who defend their young from people). */
+  conCrias(it: Instance, m = 60): boolean {
+    const idx = this.ids.get(it);
+    const a = this.now.get(it);
+    if (idx === undefined || !a || a.scale <= 0) return false;
+    for (const [o, b] of this.now) if (o.life?.mother === idx && b.scale > 0 && b.stage === "cria" && Math.hypot(b.x - a.x, b.z - a.z) < m) return true;
+    return false;
+  }
+
   /** The giant pigs in the sea now (sanctuary-one.ts sets them each frame): the animals keep out of their bodies. */
   solidos: readonly CuerpoGigante[] = [];
 
@@ -241,7 +267,11 @@ export class Wildlife {
     const w = it.wander!;
     // Back from a journey cut short (the clock jumped: a game loaded, the hour changed): home at once, not walking
     // through the air from a tree's top.
-    if (this.viajes.has(it) && (Math.hypot(a.x - w.x, a.z - w.z) > w.r + 60 || (it.area !== "mar" && Math.abs(a.y - it.y) > 3))) {
+    // (K4: not one that went after her or came to her: it walks back.)
+    const lejos = Math.hypot(a.x - w.x, a.z - w.z) > w.r + 60;
+    if (this.tratos.has(it)) this.porElla.add(it);
+    else if (!lejos) this.porElla.delete(it);
+    if (this.viajes.has(it) && !this.porElla.has(it) && (lejos || (it.area !== "mar" && Math.abs(a.y - it.y) > 3))) {
       a.x = w.x;
       a.z = w.z;
       if (it.area !== "mar") a.y = it.y;
@@ -289,6 +319,17 @@ export class Wildlife {
       // Back from a chase it walks home at its pace before it wanders again.
       speed = Math.max(speed, w.speed);
     }
+    // K4: with her it does what its way with people says (it warns standing, charges, comes to play).
+    const tr = this.tratos.get(it);
+    if (tr) {
+      to = tr.hacia ?? a;
+      speed = tr.hacia ? tr.speed : 0;
+      a.label = `${name}: ${tr.verb}`;
+    } else if (this.porElla.has(it)) {
+      // Back home at its walking pace after going after her.
+      to = { x: w.x, z: w.z };
+      speed = Math.max(w.speed, 1);
+    }
     const dx = to.x - a.x;
     const dz = to.z - a.z;
     const dist = Math.hypot(dx, dz);
@@ -305,7 +346,8 @@ export class Wildlife {
       const th = i.other === PLAYER ? this.player : this.now.get(this.instances[i.other]!);
       if (th) a.yaw = Math.atan2(th.x - a.x, th.z - a.z);
     }
-    const doing = i?.doing && i.doing !== "habito" ? i.doing : act.mode;
+    if (tr && !a.moving) a.yaw = Math.atan2(tr.encara.x - a.x, tr.encara.z - a.z);
+    const doing = tr ? tr.haciendo : i?.doing && i.doing !== "habito" ? i.doing : act.mode;
     this.doing(a, doing, dt);
     a.nada = it.area === "mar";
     // At home in the sea it dives and comes up to breathe too.

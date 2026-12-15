@@ -47,7 +47,8 @@ async function goArea(j, id, title) {
     } else await j.tap(".areas-window .x", "Cerrar el mapa");
     const at = await j.page.evaluate((a) => {
       const c = window.codeshipS3;
-      return c.placeAt(c.layout.areas.find((q) => q.id === a).point);
+      const pt = c.layout.areas.find((q) => q.id === a)?.point;
+      return !!pt && c.placeAt(pt);
     }, id);
     await settle();
     return ok && at && (await mode()) === "libre";

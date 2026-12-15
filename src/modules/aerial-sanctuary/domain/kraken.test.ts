@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MARGEN_KRAKEN, bolasKraken, cruzaKraken, esquivaKraken, ANACONDA_JUEGO, ARMADURA_KRAKEN, BRAZOS_KRAKEN, BRAZO_PULPO_REAL, CABEZA_KRAKEN, CORAZONES_KRAKEN, CORONA, D164, FORMA_KRAKEN, KRAKEN_T115, LEYENDA_KRAKEN, MENTE_PULPO, MUSCULO_KRAKEN, NERVIOS_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, VEL_KRAKEN, anguloBrazo, avanceKraken, caminar, chorroKraken, distanciaAlKraken, distanciaElipsoide, enRonda, escalaKraken, krakenEnRonda, placasArmadura, radioKraken, rondaCerrada, salidaCangrejo, tallaKraken, tramoKraken, velKraken, type Elipsoide, type KrakenEnNave } from "./kraken";
+import { MARGEN_KRAKEN, bolasKraken, cruzaKraken, esquivaKraken, ANACONDA_JUEGO, ARMADURA_KRAKEN, BRAZOS_KRAKEN, BRAZO_PULPO_REAL, CABEZA_KRAKEN, CORAZONES_KRAKEN, CORONA, D164, FORMA_KRAKEN, KRAKEN_T115, LEYENDA_KRAKEN, MENTE_PULPO, MUSCULO_KRAKEN, NERVIOS_KRAKEN, PIEZAS_BRAZO, TALLA_KRAKEN, VEL_KRAKEN, anguloBrazo, avanceKraken, caminar, chorroKraken, distanciaAlKraken, distanciaElipsoide, enRonda, escalaKraken, krakenEnRonda, miradaKraken, placasArmadura, radioKraken, rondaCerrada, salidaCangrejo, tallaKraken, tramoKraken, velKraken, type Elipsoide, type KrakenEnNave } from "./kraken";
 
 // D146 (T110): the ship of the 2 is a sphere of 3 075 m. A round for the tests: a wavy loop round the axis, off it.
 const E = { x: 0, y: 0, z: 0, r: 3075 };
@@ -284,5 +284,36 @@ describe("D1: no se atraviesa al kraken volando", () => {
     expect(q.x / q.z).toBeCloseTo(3 / 4);
     expect(fueraDeBolas({ x: 20, y: 0, z: 0 }, bolas)).toEqual({ x: 20, y: 0, z: 0 });
     expect(fueraDeBolas({ x: 0, y: 0, z: 0 }, bolas, 1).y).toBeCloseTo(11);
+  });
+});
+
+describe("D171 (T133): nada de cara, mirando hacia donde va, y deprisa", () => {
+  const E2 = { x: 0, y: 0, z: 0 };
+  const R2 = rondaCerrada([{ x: 2000, y: 0, z: 0 }, { x: 0, y: 300, z: 2000 }, { x: -2000, y: 0, z: 0 }, { x: 0, y: -300, z: -2000 }], E2);
+  const dotp = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => a.x * b.x + a.y * b.y + a.z * b.z;
+  const menos = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+  it("por delante, los brazos juntos; detrás, la cabeza y el manto el último", () => {
+    for (const s of [0, 3000, 7000]) {
+      const K = krakenEnRonda(R2, s);
+      const r = K.rumbo;
+      const puntas = K.brazos.map((b) => b[b.length - 1]!);
+      for (const p of puntas) expect(dotp(menos(p, K.cabeza.c), r)).toBeGreaterThan(0);
+      expect(dotp(menos(K.corona, K.cabeza.c), r)).toBeGreaterThan(0);
+      expect(dotp(menos(K.cabeza.c, K.manto.c), r)).toBeGreaterThan(0);
+    }
+  });
+  it("sus ojos miran hacia donde nada, no a la pared de su espalda", () => {
+    for (let s = 0; s < R2.largo; s += 500) {
+      const K = krakenEnRonda(R2, s);
+      for (const m of miradaKraken(K)) {
+        expect(dotp(m, K.rumbo)).toBeGreaterThan(0.8);
+        expect(dotp(m, K.dorso)).toBeLessThan(0.3);
+      }
+      for (const o of K.ojos) expect(dotp(menos(o, K.cabeza.c), K.cabeza.ejes[1])).toBeGreaterThan(0);
+    }
+  });
+  it("se le ve moverse: al menos 25 m/s (su ronda de ~24 km en menos de 20 min)", () => {
+    expect(VEL_KRAKEN).toBeGreaterThanOrEqual(25);
+    expect(24000 / VEL_KRAKEN / 60).toBeLessThan(20);
   });
 });

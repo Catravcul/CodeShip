@@ -226,8 +226,11 @@ pulpo para sus brazos (`CABEZA_KRAKEN` = 3 / 2,4 = 1,25). En la librería de mor
 
 **Dónde va: su ronda por toda la nave (D166, T124; antes, T115, agarrado a la cúpula)** (`data/ronda-kraken.ts`
 `RONDA_KRAKEN`, `rondaKraken`; `domain/kraken.ts` `rondaCerrada`, `krakenEnRonda`). Nada una ronda cerrada de **~24 km**
-(curva suave por 15 puntos), **con el manto por delante** y los brazos detrás, que salen de su corona cerrada, se abren
-un poco hasta media longitud (se ve cada uno) y siguen la ronda: junto a la compuerta de la planta, sobre Neptuno y
+(curva suave por 15 puntos), **de cara** desde D171 (Berón 2026-12-15: «mira hacia donde nada»; antes, con el manto
+por delante): los brazos juntos por delante, que salen de su corona cerrada y se cierran en un haz (como el calamar que
+nada con los brazos por delante, Bartol et al. 2001), la cabeza con los ojos mirando hacia donde va (`miradaKraken`) y el
+manto detrás; nada a **~30 m/s** (antes 8: no se le veía moverse), su ronda en ~13 min, con un chorro del sifón cada 30 s
+hasta ~75 m/s. Sigue la ronda: junto a la compuerta de la planta, sobre Neptuno y
 Marte, sube junto a la compuerta de arriba, sobre Saturno y la Tierra, cruza el plano de los planetas entre la Tierra
 y Urano, baja hasta el agujero negro (la cuna del emblema), vuelve a subir por Urano, sobre Venus, junto a las
 compuertas del sur, sobre Júpiter y Mercurio. Su lomo mira a la pared y su vientre (los corazones) al centro de la nave.

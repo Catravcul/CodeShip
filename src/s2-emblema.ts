@@ -30,7 +30,7 @@ type P3 = { x: number; y: number; z: number };
  * next molt would not fit) it leaves for the deep, by the top hatch. Its cinematic (as the pig's, D104): the review of
  * its prenatal stages, then its birth and its swim out; it plays when she first enters the black hole and at each
  * hatching. The kraken (domain/kraken.ts, T115: a giant octopus of huge head, as long as the anaconda; drawn by
- * s2-kraken.ts; D166) swims its round through the whole ship, mantle first; it guards while an egg grows in the black
+ * s2-kraken.ts; D166) swims its round through the whole ship, face first (D171); it guards while an egg grows in the black
  * hole and by day (with a jet of its siphon now and then), stops to let the crab by when one goes up the axis to the
  * top hatch and lies in wait by night. Its human form lives with the maestros (s3-biome.ts).
  */

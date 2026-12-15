@@ -8,7 +8,8 @@
 
 - [ ] **J1** · T132 · El fondo de la fosa realista: el cubo sobre la compuerta, el volcán submarino, tipos de terreno de
   una fosa, olas internas, fauna y flora del fondo visibles.
-- [ ] **J2** · T133 · El kraken mira hacia donde nada y va más rápido.
+- [x] **J2** · T133 · El kraken mira hacia donde nada y va más rápido.
+  Hecho: nada de cara (brazos juntos delante, ojos hacia donde va con `miradaKraken`, manto detrás) a ~30 m/s; prueba en `domain/kraken.test.ts` (D171).
 - [ ] **J3** · T133 · Los emblemas adultos, aprendices de los protectores: en su tiempo libre rondan con ellos (la jornada
   humana se mantiene); prueba común que lo exige a todos; el cangrejo de la nave nace y ronda con el kraken.
 - [ ] **J4** · T134 · La fauna de base al doble de su tamaño real en todas las áreas, con prueba común; la fauna de la isla

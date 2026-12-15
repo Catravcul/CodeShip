@@ -62,6 +62,16 @@ El comprobador y el informe (`tools/experiencia/qa.mjs`: `makeChecker`, `verdict
 
 Variables: `EXPERIENCIA_SIN_REGISTRO=1` (no escribe en `docs/qa/`), `EXPERIENCIA_URL` (servidor ya en marcha), `EXPERIENCIA_OUT` (carpeta de salida), `EXPERIENCIA_PREFIJO` (`antes`/`despues` en las capturas de botones), `EXPERIENCIA_CPU` (freno de CPU por defecto, 4), `EXPERIENCIA_ESTRICTO=1` (aplica todos los presupuestos aunque la GPU sea por software).
 
+#### En el CI
+
+`.github/workflows/ci.yml` tiene tres trabajos: `cambios` (si solo cambian `docs/**` o `*.md`, no se juegan recorridos),
+`comprobaciones` (Vitest, `tsc`, `lint:arch`, `check:docs`, build; siempre) y `experiencia`, **seis trozos en paralelo**
+con un tope de 60 min cada uno. `tools/experiencia/reparto.mjs <trozo> <trozos>` reparte los recorridos (el más largo
+primero, al trozo menos cargado) con los segundos de cada uno en el runner, `duraciones-ci.json`; un recorrido nuevo
+cuenta la mediana hasta que se apunte su tiempo. Antes iban en serie, unas 3 h (PX-47 solo, ~40 min; PX-46, ~28 min).
+Un PR cuya rama es `integracion` no se prueba (ya lo prueba su push) y un commit nuevo cancela la ejecución anterior de
+su rama. El repo es público: los minutos de Actions no cuestan.
+
 ### Rendimiento
 
 Cada recorrido corre en el perfil **iPhone 13** de Playwright (o a 1280×800 los de escritorio) con la CPU frenada a `EXPERIENCIA_CPU` (**×4** por defecto, `Emulation.setCPUThrottlingRate` por CDP), que se acerca a un móvil de gama media; los que llevan `throttle: 1` en `presupuestos.mjs` (hoy la mayoría) corren sin freno, y el run log lo dice. Mide:

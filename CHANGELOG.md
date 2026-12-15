@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-15
+- CI de ~3 h a ~45 min y sin coste: los recorridos en seis trozos paralelos repartidos por duración (`tools/experiencia/reparto.mjs`), tope de 60 min por trozo, sin recorridos si solo cambian docs y sin repetir el PR de `integracion` ([testing.md «En el CI»](docs/testing.md#en-el-ci)).
 - Docs: `docs/guardas.md` (qué catálogo y qué prueba vigila cada cosa nueva); reglas.md recupera §3, §4, las §5 y la lista de revisión que se perdieron el 2026-11-24; relevos terminados a `relevos-archivo.md` y sus lecciones a `conocimiento/juego.md`; guía de rendimiento en `rendimiento-nave.md`; agentes.md y relevo.md sin contradicciones.
 - T131 (D8): en el 2 el **sistema solar gira** (una vuelta en 6 h): se anda por sus pisos mientras gira (a bordo, en el marco que gira con él), y los maestros, el Mapa, «Ir» y el teletransporte siguen; al salir de una burbuja o entrar en ella, sin salto ([santuario2.md](docs/design/santuario2.md)).
 - T128 (B1, B3, D9): los vientres de la paloma (el nido de una cornisa en un risco de la isla: huevo, nace y sale a la repisa, crece y vuela) y del pez borrón (su nido en el fondo junto al adulto: miles de huevos, larvas que salen nadando), sus formas humanas, y el cangrejo herradura adulto del fondo con conductas (ara, come, se entierra, nada boca arriba y se endereza con el telson) ([emblemas-y-protectores.md](docs/design/emblemas-y-protectores.md)).

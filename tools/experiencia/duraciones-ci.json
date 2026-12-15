@@ -1,0 +1,8 @@
+{
+  "_fuente": "Segundos por recorrido en el runner de GitHub (ubuntu-latest, SwiftShader), ejecución 49552399452 del 2026-12-15. Solo sirve para repartir los recorridos entre los trozos del CI (reparto.mjs); un recorrido nuevo sin dato cuenta la mediana.",
+  "PX-03": 105, "PX-04": 127, "PX-05": 189, "PX-06": 68, "PX-07": 97, "PX-08": 15, "PX-09": 80, "PX-10": 100,
+  "PX-11": 125, "PX-12": 115, "PX-15": 91, "PX-20": 732, "PX-24": 24, "PX-28": 160, "PX-29": 155, "PX-30": 133,
+  "PX-31": 123, "PX-32": 109, "PX-33": 72, "PX-35": 138, "PX-36": 209, "PX-37": 98, "PX-38": 221, "PX-39": 672,
+  "PX-40": 278, "PX-41": 92, "PX-42": 53, "PX-43": 137, "PX-44": 14, "PX-45": 167, "PX-46": 1685, "PX-47": 2358,
+  "PX-48": 653, "PX-49": 283, "PX-50": 78, "PX-51": 360, "PX-52": 236, "PX-53": 106
+}

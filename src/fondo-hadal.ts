@@ -15,7 +15,7 @@ import { LIMULO, adultoLimulo } from "@modules/aerial-sanctuary/domain/limulo";
 import { ESCALA_EMBLEMA } from "@modules/fauna/domain/emblema";
 import { personFigure } from "./adapters/three/interior/figure";
 import { LuzHechizo } from "./adapters/three/luz-hechizo";
-import { EcoVision } from "./adapters/three/eco-vision";
+import { EcoVision, type EcoBlanco } from "./adapters/three/eco-vision";
 import type { EfectoMundo } from "@modules/magia/domain/efectos";
 import { ECOVISION, LUZ } from "@modules/magia/data/hechizos";
 import { ECO } from "@modules/magia/domain/eco";
@@ -651,11 +651,19 @@ class FondoHadal implements EscenaCompuerta {
   }
 
   /** D10: los animales del fondo para la Ecovisión: dónde están, su largo y hacia dónde apuntan. */
-  private ecoSeres(): { x: number; y: number; z: number; largo: number; yaw: number }[] {
-    return this.vida.nadadores().map((q) => {
+  private ecoSeres(): EcoBlanco[] {
+    const vida: EcoBlanco[] = this.vida.nadadores().map((q) => {
       const m = this.morf.get(q.especie)!;
       return { x: q.x, y: q.y + alturaFosa(q.x, q.z), z: q.z, largo: m.largo.valor * escalaHadal(q.especie) * q.talla, yaw: q.yaw };
     });
+    // H6 (Berón 2026-12-15: «no he visto que el eco coloque las luces en el emblema ni en el protector»): el pez borrón y el
+    // Ichthyotitan, con el eco sobre su cuerpo entero (su malla).
+    const p = new THREE.Vector3();
+    for (const [obj, largo] of [[this.borron.root, PEZ_BORRON.largo.valor * ESCALA_EMBLEMA], [this.guardian.root, this.guardian.ronda.largo]] as const) {
+      obj.getWorldPosition(p);
+      vida.push({ x: p.x, y: p.y, z: p.z, largo, objeto: obj });
+    }
+    return vida;
   }
 
   /** T105: a nado, sus hechizos activos en la esquina, cada uno con lo que contrarresta (domain/abismo.ts). */

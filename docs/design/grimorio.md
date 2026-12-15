@@ -627,6 +627,12 @@ No existían: se crearon en el catálogo compartido (`data/hechizos.ts` `ABISMO`
 ![La Luz de los ojos en primera y en tercera persona, y el submarino en el mismo sitio](../screenshots/d10-luz-ojos.jpg)
 ![Ecovisión: el fondo en puntos, un pez en ámbar; con la Luz al máximo (×2,5, 120 m)](../screenshots/d10-ecovision.jpg)
 
+- **H6 (2026-12-15) el eco sobre el cuerpo**: un ser con su malla (`EcoBlanco.objeto`: el pez borrón y el Ichthyotitan del
+  fondo) recibe puntos repartidos por área sobre su superficie (`muestrearSuperficie`, con su pose), del tamaño del paso
+  entre ellos; si su lado cercano está al alcance, se enciende entero (lo de más allá, al final del pulso). Las personas
+  (`humano`), la silueta de un cuerpo de pie (cabeza, tronco, brazos y piernas), no una bola. Los cuerpos con malla van
+  primero (los muchos peces no los dejan fuera).
+
 ## Los pasivos (T117, D155)
 
 > «el hechizo que te comenté para respirar bajo el agua o aguantar la presión son hechizos pasivos, quizás necesitamos

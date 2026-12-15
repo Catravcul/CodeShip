@@ -888,7 +888,7 @@ export class GrimorioJugadora {
     } else this.luz.update(false, p, 0, 0);
     const ecoOn = this.g.activo(ECOVISION.id);
     const ecoEf = ecoOn ? this.efectoActivo(ECOVISION.id) : undefined;
-    this.eco.update(dt, ecoOn, { x: p.x, y: p.y + alto * 0.93, z: p.z }, ecoEf?.tipo === "eco" ? ecoEf : { alcanceM: 150 }, { seres: () => (this.e.seres?.() ?? []).map((q) => ({ x: q.x, y: q.y + (q.clase === "persona" ? 0.9 : 0.5), z: q.z, largo: q.clase === "persona" ? 1.7 : 1.2 })) });
+    this.eco.update(dt, ecoOn, { x: p.x, y: p.y + alto * 0.93, z: p.z }, ecoEf?.tipo === "eco" ? ecoEf : { alcanceM: 150 }, { seres: () => (this.e.seres?.() ?? []).map((q) => (q.clase === "persona" ? { x: q.x, y: q.y, z: q.z, largo: 1.7, humano: true } : { x: q.x, y: q.y + 0.5, z: q.z, largo: 1.2 })) });
     this.elementales.update(dt);
     // T54: su forma (la humana o la de un insecto con sus rasgos) y el gesto de lo que hace.
     const f = this.formaFig;

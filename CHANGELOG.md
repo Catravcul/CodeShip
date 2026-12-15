@@ -4,6 +4,7 @@ Lo nuevo arriba. Una línea por cambio visible o de arquitectura, con su documen
 2026-11-18 está en git y en `docs/design/`.
 
 ## 2026-12-14
+- A7 (2026-12-15): una portada por área con su guardián: el 1, la nave, la planta y el fondo del 2 (Ichthyotitan nuevo), el reino y la isla del 3 (Quetzalcoatlus nuevo); dibujos rehechos al estado actual; se ven al empezar, al cambiar de zona del 3 y al cruzar las compuertas del 2.
 - D10 (2026-12-15): la Luz sale de tus ojos (dos conos, como los focos del submarino) con ranges de intensidad y alcance; hechizo nuevo «Ecovisión»: ver el fondo y los animales por eco.
 - A6 (2026-12-15): el Mapa con el aspecto de Tareas: pergamino, iconos grandes, «Ir» naranja, plano en azul.
 - A7 (2026-12-15): portadas con el dibujo a su tamaño de antes y el guardián dibujado en el margen grande que lo rodea.

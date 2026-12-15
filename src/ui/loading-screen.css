@@ -56,6 +56,11 @@
   letter-spacing: 0.08em;
   color: #9fd6f0;
 }
+.cs-loading-area {
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  color: #e8d9a8;
+}
 .cs-loading-text {
   font-size: 20px;
   letter-spacing: 0.06em;
@@ -189,6 +194,54 @@
 }
 .cs-loading .ld6-flame {
   animation: cs-loading-egg 0.5s ease-in-out infinite alternate;
+}
+/* A7 per area: the water running up the trunks, snow and marine snow falling, the rotors turning, the pendulum
+   swinging, the Cherenkov light breathing, the plankton glowing, the guardians flying and swimming. */
+.cs-loading .ld-corriente {
+  animation: cs-loading-egg 1.6s ease-in-out infinite alternate;
+}
+.cs-loading .ld-nieve {
+  animation: cs-loading-snow 9s linear infinite;
+}
+@keyframes cs-loading-snow {
+  from {
+    transform: translateY(-10px);
+  }
+  to {
+    transform: translateY(14px);
+  }
+}
+.cs-loading .ld3-rotor {
+  animation: cs-loading-whale 7s linear infinite;
+}
+.cs-loading .ld2-glow,
+.cs-loading .ld2p-cherenkov,
+.cs-loading .ld2f-plancton {
+  animation: cs-loading-cave 2.2s ease-in-out infinite alternate;
+}
+.cs-loading .ld2p-pendulo {
+  transform-origin: 150px 40px;
+  animation: cs-loading-pendulo 4s ease-in-out infinite alternate;
+}
+@keyframes cs-loading-pendulo {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+.cs-loading .ld3i-caida {
+  animation: cs-loading-egg 0.8s ease-in-out infinite alternate;
+}
+.cs-loading .ld-guardian-vuelo {
+  animation: cs-loading-bob 2.6s ease-in-out infinite alternate;
+}
+.cs-loading .ld-guardian-nado {
+  animation: cs-loading-hover 9s ease-in-out infinite alternate;
+}
+.cs-loading .ld-guardian-halo {
+  animation: cs-loading-twinkle 2.4s ease-in-out infinite alternate;
 }
 @media (prefers-reduced-motion: reduce) {
   .cs-loading * {

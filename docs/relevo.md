@@ -1340,7 +1340,7 @@ todos en 🟩.
 
 ## Relevo 2026-12-15 — T131 `esferas-giro` (D8)
 
-- **Rama / worktree:** `esferas-giro` en `../codeship-esferas-giro`, PR hacia `integracion`, sin fusionar.
+- **Rama / worktree:** `esferas-giro` en `../codeship-esferas-giro`, PR #207 hacia `integracion`, sin fusionar.
 - **Hecho:** el sistema solar del 2 gira (`MOVIMIENTO.vueltaHoras` 6). `domain/marco-giro.ts` (`aMarco`, `deMarco`,
   `aBordo`, `alCruzar`, el rumbo arrastrado); en `aerial-sanctuary.ts`: `enMarco`, dos mundos de andar (`WORLD_MARCO`,
   `WORLD_MUNDO`), `cruzarMarco` en `frameFree`/`frameRoute`, `alCuerpo` para los puntos del grafo y las máquinas, grupos

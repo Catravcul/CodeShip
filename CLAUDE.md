@@ -19,8 +19,15 @@ El diseñador es Berón; escribe en español: responder en español, corto.
   `.github/workflows/pages.yml` en cada push a `integracion`). Solo Berón la usa: siempre lo último.
 - TDD en `domain/` y `application/`; cada dato real con fuente y etiqueta (real, en desarrollo, licencia, ficción).
 - Correr solo las pruebas de lo tocado; `npx tsc --noEmit` y `npm run lint:arch` antes de publicar.
+- Antes de abrir un PR, correr el revisor (`/code-review` sobre la rama) y arreglar lo que encuentre. Con el revisor pasado,
+  sin choques y con las comprobaciones locales en verde, el PR se fusiona solo, sin pedir permiso ([docs/agentes.md](docs/agentes.md)).
 - Revisar en vivo con Playwright (iPhone 13) lo que se ve; capturas a `docs/screenshots/` solo si se van a enseñar.
 - Al cambiar un sistema, actualizar su `docs/design/*.md`. Mantener este archivo corto.
 - Relevo ([docs/relevo.md](docs/relevo.md)): al pasar de ~400k tokens, cerrar los procesos que se dejaron corriendo y
-  escribir el relevo; una sesión nueva lee primero el último relevo. Varios agentes solo para tareas independientes,
-  cada uno en su worktree con su PR a `integracion`; al fusionar se borra el worktree.
+  escribir el relevo; una sesión nueva lee primero el último relevo (los terminados, en `docs/relevos-archivo.md`).
+- Trabajo largo e independiente (un ítem de una ronda): un hilo del proyecto con su rama y su PR; partes cortas de una
+  tarea: subagentes ([docs/agentes.md](docs/agentes.md) «Hilos del proyecto o subagentes»).
+- Varios agentes solo para tareas independientes por archivo, como mucho 4 a la vez, cada uno en su worktree con su PR a
+  `integracion` (lo fusiona la sesión principal); reglas y comandos en [docs/agentes.md](docs/agentes.md).
+- Al añadir algo, mira qué catálogo actualizar y qué prueba lo vigila: [docs/guardas.md](docs/guardas.md); lo aprendido
+  que volverá a morder, en [docs/conocimiento/](docs/conocimiento/README.md).

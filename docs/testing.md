@@ -64,12 +64,12 @@ Variables: `EXPERIENCIA_SIN_REGISTRO=1` (no escribe en `docs/qa/`), `EXPERIENCIA
 
 ### Rendimiento
 
-Cada recorrido corre en el perfil **iPhone 13** de Playwright con la CPU frenada **×4** (`Emulation.setCPUThrottlingRate` por CDP), que se acerca a un móvil de gama media. Mide:
+Cada recorrido corre en el perfil **iPhone 13** de Playwright (o a 1280×800 los de escritorio) con la CPU frenada a `EXPERIENCIA_CPU` (**×4** por defecto, `Emulation.setCPUThrottlingRate` por CDP), que se acerca a un móvil de gama media; los que llevan `throttle: 1` en `presupuestos.mjs` (hoy la mayoría) corren sin freno, y el run log lo dice. Mide:
 
 - **fotogramas** con `requestAnimationFrame` desde que empieza el recorrido (después de cargar): mediana y p95 en ms, % de fotogramas de más de 33 ms;
 - **tareas largas** (`PerformanceObserver` de `longtask`): cuántas por minuto y la mayor;
 - **memoria JS** (`performance.memory`, Chromium);
-- **llamadas de dibujo y triángulos** del último fotograma: `window.__codeshipFrame`, un gancho que solo existe en desarrollo o con `?prueba` en la URL (`renderer.info` sin reinicio automático, leído al empezar cada fotograma);
+- **llamadas de dibujo y triángulos** del último fotograma: `window.__codeshipFrame`, un gancho que solo existe en desarrollo o con `?prueba` en la URL (`renderer.info` sin reinicio automático, leído al empezar cada fotograma); hoy lo ponen `main.ts` (el 6) y `aerial-sanctuary.ts` (el 2 y el 3), no `sanctuary-one.ts` ni `santuario-sol.ts`;
 - **carga hasta el primer fotograma interactivo**: la marca `codeship-primer-fotograma` que pone el bucle en su primera vuelta.
 
 Los presupuestos se declaran en un solo sitio, `tools/experiencia/presupuestos.mjs`; `npm run check:docs` falla si esta tabla no coincide.
@@ -85,5 +85,9 @@ Los presupuestos se declaran en un solo sitio, `tools/experiencia/presupuestos.m
 | Triángulos por fotograma | 2000 k | no | Ídem. |
 
 Una medida que falta (sin fotogramas, sin el gancho de dibujo, sin `performance.memory`) se apunta como **no medido** y hace fallar el recorrido: nunca cuenta como 0.
+
+La memoria JS es solo el montón: las texturas y geometrías en la GPU no cuentan (en la nave, montón 40–80 MB con la página en ~410 MB; [conocimiento/chromium-movil.md](conocimiento/chromium-movil.md)).
+
+Estos son los presupuestos de cualquier escena. Algunas tienen uno más estricto y su herramienta (el santuario 1, `tools/rendimiento-s1.mjs`; la nave del 2, `tools/rendimiento-nave.mjs`): la lista, qué hacer antes de añadir algo a una escena y cómo medirlo sin GPU están en [design/rendimiento-nave.md](design/rendimiento-nave.md) «Antes de añadir algo a una escena».
 
 Los presupuestos de **carga, fotogramas y tareas largas dependen de la GPU**. En un contenedor sin GPU Chromium dibuja con SwiftShader (por software) y la escena va a 2–6 fps aunque el juego vaya bien en un teléfono: ahí esos tres se informan como «informativo» y no hacen fallar la ejecución. Memoria, llamadas de dibujo y triángulos no dependen de la GPU y siempre aplican. En una máquina con GPU (o con `EXPERIENCIA_ESTRICTO=1`) aplican todos.

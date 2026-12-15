@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { Walker } from "./adapters/input/walker";
+import { moveJoystick } from "@core/realism";
 import { OfanimVista, type PoseOfan } from "./adapters/three/ofanim";
 import { SolPlasma, enMundo } from "./adapters/three/sol-plasma";
 import { DynamicResolution } from "./adapters/three/resolucion-dinamica";
@@ -22,6 +23,14 @@ import { charla, menteDe, type Mente } from "@modules/sol/domain/hilos";
 import { motor } from "@modules/sol/domain/motor";
 import type { Ofan, Vec3 } from "@modules/sol/domain/ofan";
 import { enRuta, rutaVolando, techoRuta, volar, type PosVuelo, type RutaVuelo } from "@modules/sol/domain/vuelo";
+import { avanzar, entraEnPozo, etapaActual, fraccionDescenso, hecha, misionNueva, profMaximaM, profundidadKm, profundidadM, puedeBajar, type EstadoMision } from "@modules/sol/domain/mision";
+import { DESCENSO, ETAPAS_SOL, INTERIOR_RADIO_M, LLEGADA_TIERRA, POZO, enProfundidad } from "@modules/sol/data/mision";
+import { planBox } from "@modules/missions/domain/guia";
+import { SolInterior, TierraProvisional } from "./adapters/three/sol-interior";
+import { GuideBeacon } from "./adapters/three/guide-beacon";
+import { personFigure } from "./adapters/three/interior/figure";
+import { GuideArrow, GuideWindow, planLabel, planUnit, type GuideStep } from "./ui/mission-guide";
+import { Cine } from "./ui/cinematica";
 import "./ui/lander-cabin.css";
 import "./ui/acciones.css";
 import "./ui/aerial.css";
@@ -31,7 +40,12 @@ import "./ui/aerial.css";
  * granulación que hierve, dos manchas, los edificios de plasma y los grupos de ofanim que charlan todos a la vez en varias
  * direcciones. Doménica es una ofanim y vuela con el mando de todos los niveles (ui/game-pad.ts): el joystick «Volar» la
  * lleva hacia donde mira, A sube, X baja, L/R las marchas; «−» el Mapa (sitios y Personajes), captura la Vista (1.ª/3.ª
- * persona), inicio los Ajustes. La misión al núcleo (T126) parte de `PUNTO_DESCENSO` y recorre `recorridoAlNucleo()`.
+ * persona), inicio los Ajustes, «+» las Misiones.
+ *
+ * LA PRIMERA MISIÓN (D168, T126; §9 del doc): del punto de descenso (en la umbra de la mancha grande) baja con X por la
+ * zona convectiva, la radiativa y el núcleo (modo «interior», adapters/three/sol-interior.ts) hasta el pozo que parece el
+ * universo; al entrar, la cinemática de la transformación (ui/cinematica.ts, «domenica-humana») y la llegada a la Tierra
+ * como humana (modo «tierra»: un punto provisional, por definir por Berón), que enlaza con el santuario 1.
  */
 const root = document.getElementById("app")!;
 // The gravity levels' stick styles («Moverse» and «Mirar») serve the flight too.
@@ -56,6 +70,23 @@ scene.add(alto);
 
 const plasma = new SolPlasma(EDIFICIOS);
 scene.add(plasma.root);
+// T126: the inside of the Sun (the layers' veils at the tachocline and the core's edge), the well, and the Earth.
+const interior = new SolInterior(DESCENSO.totalM, POZO, [
+  { f: 0.3, color: 0xffb070 },
+  { f: 0.75, color: 0xfff4e0 },
+]);
+scene.add(interior.root);
+/** Where she appears on Earth (the meadow's centre) and where she looks: the sign a few steps ahead, facing her. */
+const LLEGA_RUMBO = Math.PI * 0.85;
+const tierra = new TierraProvisional(`Punto de llegada provisional · ${LLEGADA_TIERRA.etiqueta}`, { x: -Math.sin(LLEGA_RUMBO) * 6 + Math.cos(LLEGA_RUMBO) * 1.8, z: -Math.cos(LLEGA_RUMBO) * 6 - Math.sin(LLEGA_RUMBO) * 1.8, rumbo: LLEGA_RUMBO });
+scene.add(tierra.root);
+const humana = personFigure("Doménica");
+// Her figure moves its own root (its walk and its feet on the ground): it is placed through a group of its own.
+const humanaG = new THREE.Group();
+humanaG.add(humana.root);
+humanaG.visible = false;
+scene.add(humanaG);
+const LUCES_SOL = [scene.children[0]!, bajo, alto];
 const ARCOS = EDIFICIOS.flatMap(arcosDe);
 
 // --- Los ofanim: los de los grupos y, la última, Doménica ---
@@ -81,7 +112,22 @@ let gear: Gear = 1;
 let subir: -1 | 0 | 1 = 0;
 let ruta: { readonly r: RutaVuelo; s: number; readonly que: string } | undefined;
 
-const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Volar" }, true);
+// --- T126: la primera misión ---
+/** Dónde está: sobre la fotosfera, dentro del Sol (bajando), o ya en la Tierra, humana. */
+type Modo = "fotosfera" | "interior" | "tierra";
+let modo: Modo = "fotosfera";
+/** Dentro del Sol: la planta (el eje del descenso en 0, 0) y la profundidad, m de escena. */
+let dentro: PosVuelo = { x: 0, h: 0, z: 0 };
+/** «Ir» de la guía dentro del Sol: baja (o sube) sola hasta esa profundidad y ese punto de la planta. */
+let bajarA: { readonly prof: number; readonly x: number; readonly z: number; readonly que: string } | undefined;
+let mision: EstadoMision = misionNueva();
+/** La transformación (la cinemática): cuánto lleva, s. */
+let trans: { t: number } | undefined;
+/** En la Tierra: dónde está y hacia dónde mira; la fase de su paso. */
+let enTierra = { x: 0, z: 0, rumbo: 0, paso: 0 };
+const profKm = () => (modo === "interior" ? profundidadKm(-dentro.h, DESCENSO) : 0);
+
+const walker = new Walker(root, { move: "s3-move room-move", look: "s3-look room-look", moveLabel: "Volar" }, moveJoystick("santuario-sol"));
 walker.camera = camera;
 walker.enabled = true;
 
@@ -109,7 +155,7 @@ const NODOS: readonly (AreaNode & { readonly llegar: PosVuelo })[] = [
     return { id: e.id, label: e.nombre, desc: `${e.uso}. Plasma sostenido por ${e.plasma.campoG} G de campo magnético (como una protuberancia).`, goal: e.id, fixture: e.id, ...box(h.x, e.altura / 2, h.z, h.r, e.altura), category: "Edificios de plasma", llegar: { x: h.x + h.r + 30, h: 45, z: h.z } };
   }),
   ...MANCHAS.map((m) => ({ id: m.id, label: m.nombre, desc: "Una mancha: el campo magnético frena la convección y la superficie se enfría (~3 700 K en la umbra).", goal: m.id, fixture: m.id, ...box(m.x, 1, m.z, m.penumbra, 2), category: "Manchas", llegar: { x: m.x, h: 70, z: m.z + m.penumbra * 0.5 } })),
-  { id: PUNTO_DESCENSO.id, label: PUNTO_DESCENSO.nombre, desc: "En el centro de la umbra de la mancha grande: por aquí se baja hacia el núcleo (la primera misión, próximamente).", goal: PUNTO_DESCENSO.id, fixture: PUNTO_DESCENSO.id, ...box(PUNTO_DESCENSO.x, 10, PUNTO_DESCENSO.z, 20, 20), category: "Misión", llegar: { x: PUNTO_DESCENSO.x, h: 25, z: PUNTO_DESCENSO.z + 30 } },
+  { id: PUNTO_DESCENSO.id, label: PUNTO_DESCENSO.nombre, desc: "En el centro de la umbra de la mancha grande: por aquí se baja hacia el núcleo (la primera misión: abre «Misiones»).", goal: PUNTO_DESCENSO.id, fixture: PUNTO_DESCENSO.id, ...box(PUNTO_DESCENSO.x, 10, PUNTO_DESCENSO.z, 20, 20), category: "Misión", llegar: { x: PUNTO_DESCENSO.x, h: 25, z: PUNTO_DESCENSO.z + 30 } },
   ...GRUPOS.map((g) => ({ id: `grupo:${g.id}`, label: g.nombre, desc: `${g.miembros.map((m) => m.id).join(", ")}: charlan de ${g.temas.join(", ")}.`, goal: g.id, fixture: g.id, ...box(g.centro.x, g.centro.h, g.centro.z, g.radio + 4, 8), category: "Grupos", llegar: { x: g.centro.x, h: g.centro.h + 4, z: g.centro.z + g.radio + 14 } })),
 ];
 const MAPA: AreaMap = { vehicle: "santuario-8", nodes: NODOS, links: [] };
@@ -156,6 +202,8 @@ function junto(q: Vec3): void {
 function irA(id: string): void {
   const m = MIEMBROS.find((q) => q.f.id === id);
   if (!m) return;
+  if (modo === "tierra") return say("Ya estás en la Tierra: el Sol queda lejos.", 3);
+  if (modo === "interior") salirAFotosfera();
   const p = posDe(m, reloj);
   if (settings.value.taskTravel === "teletransporte") {
     junto(p);
@@ -166,6 +214,8 @@ function irA(id: string): void {
   volarA({ x: p.x + 10, h: p.y + 3, z: p.z + 10 }, id);
 }
 function volarA(dest: PosVuelo, que: string): void {
+  if (modo === "tierra") return say("Ya estás en la Tierra: el Sol queda lejos.", 3);
+  if (modo === "interior") salirAFotosfera();
   if (settings.value.taskTravel === "teletransporte") {
     pos = volar(dest, { avance: 0, lado: 0, subir: 0, rumbo: yaw, marcha: 1 }, 0, LIMITES, ARCOS);
     say(`En ${que}`, 2);
@@ -188,6 +238,7 @@ function marcha(dir: 1 | -1): void {
 const pad = GamePad.use(root, "santuario-8", {
   zoom: (dir) => walker.holdZoom(dir),
   areas: () => areasWindow.open(),
+  plus: { label: "Misiones", open: () => (guia.visible ? guia.close() : abrirMisiones()) },
   view: () => {
     terceraPersona = !terceraPersona;
     say(`Vista: ${terceraPersona ? "3.ª" : "1.ª"} persona`, 2);
@@ -200,6 +251,184 @@ const pad = GamePad.use(root, "santuario-8", {
   ],
 });
 showGears(pad, (t) => walker.moveTag(t), gear);
+
+// --- T126: la misión en la guía común (ui/mission-guide.ts): la ventana «Misiones», la flecha y el haz ---
+const guia = new GuideWindow(root, { window: "misiones", bodyClass: "in-missions" });
+const flecha = new GuideArrow(root);
+const haz = new GuideBeacon(3);
+scene.add(haz.root);
+/** El plan: un corte del Sol (en % del radio), con sus capas; arriba la fotosfera y el punto de descenso; la Tierra al lado. */
+const TIERRA_EN = { x: 92, z: -92 };
+const corte = (() => {
+  const box = planBox([{ x0: -108, x1: 108, z0: -112, z1: 108 }]);
+  const u = planUnit(box);
+  const c = (r: number, fill: string) => `<circle cx="0" cy="0" r="${r}" fill="${fill}"/>`;
+  const svg = [
+    c(100, "#e8612a"),
+    c(70, "#f5c45c"),
+    c(25, "#fff6dc"),
+    `<circle cx="0" cy="0" r="3.2" fill="#140c3a" stroke="#fff" stroke-width="${(0.8 * u).toFixed(2)}"/>`,
+    planLabel(0, -84, "Zona convectiva", u, "#fff"),
+    planLabel(0, -46, "Zona radiativa", u, "#5a3410"),
+    planLabel(0, 15, "Núcleo · el pozo", u, "#5a3410"),
+    planLabel(-62, -96, "Fotosfera", u, "#fff"),
+    `<circle cx="${TIERRA_EN.x}" cy="${TIERRA_EN.z}" r="${(9 * u).toFixed(1)}" fill="#3a7bd5" stroke="#9fd18a" stroke-width="${(2 * u).toFixed(1)}"/>`,
+    planLabel(TIERRA_EN.x - 4, TIERRA_EN.z + 14 * u, "Tierra (por definir)", u, "#fff"),
+  ].join("");
+  return { box, ground: "#1a1030", svg };
+})();
+/** Dónde va cada etapa en el corte: en el borde de su capa (de la fotosfera al centro), la Tierra aparte. */
+const EN_CORTE = ETAPAS_SOL.map((q) => {
+  if (q.condicion.tipo === "lugar") return { x: 0, z: -100 };
+  if (q.condicion.tipo === "profundidad") return { x: 0, z: -100 + Math.min(88, (q.condicion.hastaKm / DESCENSO.radioKm) * 100) };
+  if (q.condicion.tipo === "pozo") return { x: 0, z: 0 };
+  return TIERRA_EN;
+});
+/** Dónde está ella en el corte. */
+function yoEnCorte(): { x: number; z: number } {
+  if (modo === "tierra") return TIERRA_EN;
+  if (modo === "interior") return { x: dentro.x / 12, z: -100 + fraccionDescenso(profKm(), DESCENSO) * 100 };
+  return { x: Math.max(-40, Math.min(40, (pos.x - PUNTO_DESCENSO.x) / 12)), z: -104 };
+}
+function abrirMisiones(): void {
+  const n = mision.etapa;
+  const pasos: GuideStep[] = ETAPAS_SOL.map((q, i) => ({
+    icon: q.icono,
+    text: q.texto,
+    detail: q.detalle,
+    at: EN_CORTE[i],
+    state: i < n ? "done" : i === n ? "now" : "next",
+    // Only the current step can be gone to (a story goes in order); the Earth comes by itself, through the well.
+    go: i === n && q.condicion.tipo !== "tierra" ? "Ir" : "",
+  }));
+  if (hecha(mision, ETAPAS_SOL))
+    pasos.push({ icon: "🏔️", text: "Sigue en el santuario 1, ya humana", detail: `provisional: las misiones para llegar hasta él, ${LLEGADA_TIERRA.etiqueta}`, state: "now", go: "Ir" });
+  guia.open({
+    title: hecha(mision, ETAPAS_SOL) ? "Misiones · Del Sol a la Tierra · hecha" : `Misiones · Del Sol a la Tierra · ${n}/${ETAPAS_SOL.length}`,
+    plan: corte,
+    steps: pasos,
+    me: yoEnCorte(),
+    onGo: (i) => irEtapa(i),
+  });
+}
+/** «Ir» de la guía: al punto de descenso volando (o de un salto), o bajando sola hasta la capa de la etapa. */
+function irEtapa(i: number): void {
+  if (i >= ETAPAS_SOL.length) return seguirEnTierra();
+  const q = ETAPAS_SOL[i]!;
+  if (q.condicion.tipo === "lugar" || modo === "fotosfera") {
+    if (modo === "fotosfera") return volarA({ x: PUNTO_DESCENSO.x, h: PUNTO_DESCENSO.h, z: PUNTO_DESCENSO.z }, PUNTO_DESCENSO.nombre);
+  }
+  if (modo !== "interior") return;
+  const prof = q.condicion.tipo === "profundidad" ? Math.min(profMaximaM(mision, ETAPAS_SOL, DESCENSO), profundidadM(q.condicion.hastaKm, DESCENSO) + 4) : profMaximaM(mision, ETAPAS_SOL, DESCENSO);
+  const que = q.condicion.tipo === "pozo" ? POZO.nombre : (CAPAS_SOL.find((c) => c.id === q.capa)?.nombre ?? q.texto);
+  const x = q.condicion.tipo === "pozo" ? POZO.x : dentro.x;
+  const z = q.condicion.tipo === "pozo" ? POZO.z : dentro.z;
+  if (settings.value.taskTravel === "teletransporte") {
+    dentro = { x, h: -prof, z };
+    return say(`En ${que.toLowerCase().startsWith("el ") || que.toLowerCase().startsWith("la ") ? que.charAt(0).toLowerCase() + que.slice(1) : que}`, 2);
+  }
+  bajarA = { prof, x, z, que };
+  say(`Bajando a ${que.charAt(0).toLowerCase() + que.slice(1)}`, 2);
+}
+/** Entra en el Sol por el punto de descenso: el plasma de la umbra se abre. */
+function entrarAlInterior(): void {
+  modo = "interior";
+  dentro = { x: Math.max(-20, Math.min(20, pos.x - PUNTO_DESCENSO.x)), h: -1, z: Math.max(-20, Math.min(20, pos.z - PUNTO_DESCENSO.z)) };
+  ruta = undefined;
+  say("Entras en la zona convectiva: el plasma hierve en columnas que suben y bajan. Sigue bajando con X.", 5);
+}
+/** Vuelve a la fotosfera por donde entró (subiendo con A hasta arriba, o por el Mapa). */
+function salirAFotosfera(): void {
+  modo = "fotosfera";
+  bajarA = undefined;
+  pos = { x: PUNTO_DESCENSO.x + dentro.x * 0.2, h: LIMITES.alturaMin + 4, z: PUNTO_DESCENSO.z + dentro.z * 0.2 };
+}
+/** Lo que se dijo al cruzar a cada capa (una vez). */
+let capaDicha = "";
+function avisarCapa(): void {
+  const c = enProfundidad(profKm()).capa;
+  if (c.id === capaDicha) return;
+  const antes = capaDicha;
+  capaDicha = c.id;
+  if (!antes || modo !== "interior") return;
+  const texto: Partial<Record<string, string>> = {
+    radiativa: "La tacoclina: aquí nace el campo magnético del Sol. Entras en la zona radiativa: la luz rebota de átomo en átomo.",
+    nucleo: "Entras en el núcleo: el hidrógeno se funde en helio. Abajo del todo, en el centro, brilla algo que no es plasma.",
+    convectiva: "Vuelves a la zona convectiva.",
+  };
+  const t = texto[c.id];
+  if (t) say(t, 6);
+}
+/** Mira lo que pasa y avanza la misión; al cambiar de etapa lo dice. */
+function vigilarMision(): void {
+  const enDescenso = modo === "fotosfera" && Math.hypot(pos.x - PUNTO_DESCENSO.x, pos.z - PUNTO_DESCENSO.z) < 30 && pos.h < 45;
+  const antes = mision.etapa;
+  mision = avanzar(mision, { enDescenso, profKm: profKm() }, ETAPAS_SOL);
+  if (mision.etapa === antes) return;
+  const q = etapaActual(mision, ETAPAS_SOL);
+  if (antes === 0) say("En el punto de descenso: la umbra se abre. Baja con X para entrar en el Sol.", 5);
+  else if (q?.condicion.tipo === "pozo") say("El centro del Sol. Bajo ti, un lago que parece el universo: entra en él.", 6);
+  else if (q) say(`Misión: ${q.texto}.`, 4);
+}
+/** Entra en el pozo: la cinemática de la transformación; al acabar (o al saltarla), en la Tierra. */
+function entrarEnPozo(): void {
+  mision = avanzar(mision, { enPozo: true }, ETAPAS_SOL);
+  bajarA = undefined;
+  trans = { t: 0 };
+  dentro = { x: POZO.x, h: dentro.h, z: POZO.z };
+  const fondo = -DESCENSO.totalM;
+  Cine.reproducir({
+    id: "domenica-humana",
+    foco: () => ({ x: POZO.x, y: fondo + 1.2, z: POZO.z }),
+    // Closer once she comes out human (1,62 m): her ofan was 3 m across.
+    get radioM() {
+      return trans && trans.t > 10 ? 1.3 : 2.6;
+    },
+    alAcabar: () => llegarATierra(),
+  });
+}
+function llegarATierra(): void {
+  trans = undefined;
+  modo = "tierra";
+  mision = avanzar(mision, { enTierra: true }, ETAPAS_SOL);
+  enTierra = { x: 0, z: 0, rumbo: LLEGA_RUMBO, paso: 0 };
+  yaw = enTierra.rumbo;
+  pitch = -0.15;
+  terceraPersona = true;
+  interior.luz.visible = false;
+  say(`Estás en la Tierra, humana. ${LLEGADA_TIERRA.nombre}: ${LLEGADA_TIERRA.etiqueta}. Abre «Misiones» para seguir.`, 7);
+}
+/** Provisional (D168: lo que viene lo decidirá Berón): del punto de llegada, al juego humano de siempre, el santuario 1. */
+const DESDE_SOL_KEY = "codeship.desde-sol";
+function seguirEnTierra(): void {
+  try {
+    sessionStorage.setItem(DESDE_SOL_KEY, LLEGADA_TIERRA.siguiente);
+  } catch {
+    /* private mode: the start screen instead */
+  }
+  location.reload();
+}
+
+/** La transformación, cada fotograma: el ofan baja y se encoge, un destello, y sale humana del lago. */
+function transformar(dt: number): void {
+  if (!trans) return;
+  trans.t += dt;
+  const t = trans.t;
+  const fondo = -DESCENSO.totalM;
+  const k = Math.min(1, t / 9);
+  dentro = { x: POZO.x, h: fondo + 3 + 3 * (1 - k), z: POZO.z };
+  const luzK = Math.max(0, 1 - Math.abs(t - 9.5) / 2.2);
+  interior.luz.visible = luzK > 0;
+  interior.luz.position.set(POZO.x, fondo + 1.5, POZO.z);
+  interior.luz.scale.setScalar(0.5 + 3 * luzK);
+  (interior.luz.material as THREE.MeshBasicMaterial).opacity = luzK;
+  const h = Math.max(0, Math.min(1, (t - 9) / 6));
+  humanaG.visible = h > 0;
+  humanaG.position.set(POZO.x, fondo - 1.62 * (1 - h), POZO.z);
+  humanaG.scale.setScalar(0.4 + 0.6 * h);
+  humanaG.rotation.y = t * 0.15;
+  humana.update(dt);
+}
 
 // --- El bucle ---
 let reloj = 0;
@@ -219,7 +448,7 @@ function frame(now: number): void {
   last = now;
   reloj += dt;
   resolucion.frame(now);
-  const parado = settingsPanel.visible || areasWindow.visible;
+  const parado = settingsPanel.visible || areasWindow.visible || guia.visible || Cine.activa();
 
   // Look.
   const lk = walker.look(dt);
@@ -228,9 +457,45 @@ function frame(now: number): void {
   // Fly (a route by the Mapa, or the sticks; a touch of the sticks hands her back).
   const mv = walker.move();
   if (ruta && (mv.forward || mv.right || subir)) ruta = undefined;
-  const otraVez = siguiendo.frame(dt, !!(mv.forward || mv.right || subir), { x: pos.x, y: pos.h, z: pos.z });
+  if (bajarA && (mv.forward || mv.right || subir)) bajarA = undefined;
+  const otraVez = modo === "fotosfera" ? siguiendo.frame(dt, !!(mv.forward || mv.right || subir), { x: pos.x, y: pos.h, z: pos.z }) : undefined;
   if (otraVez) junto(otraVez);
-  if (ruta) {
+  if (modo === "tierra") {
+    // T126: on Earth, human: she walks (1,4 m/s, ×2 with the gears up) on the meadow of the provisional arrival point.
+    const v = 1.4 * Math.min(2, gear) * dt;
+    const amt = Math.min(1, Math.hypot(mv.forward, mv.right));
+    if (!parado && amt > 0.05) {
+      const fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+      const dx = (fx * mv.forward + rx * mv.right) * v, dz = (fz * mv.forward + rz * mv.right) * v;
+      let x = enTierra.x + dx, z = enTierra.z + dz;
+      const d = Math.hypot(x, z);
+      if (d > 200) (x *= 200 / d), (z *= 200 / d);
+      enTierra = { x, z, rumbo: Math.atan2(-dx, -dz), paso: enTierra.paso + dt * 2.2 * amt * Math.min(2, gear) };
+    }
+    humana.walk(enTierra.paso, !parado ? amt : 0);
+    humana.update(dt);
+  } else if (modo === "interior") {
+    if (trans) transformar(dt);
+    else if (bajarA) {
+      // The guide's «Ir»: straight to that depth (27 m/s, the ×9 gear), drifting to the point of the plan.
+      const dh = -bajarA.prof - dentro.h;
+      const paso = Math.sign(dh) * Math.min(Math.abs(dh), 27 * dt);
+      const k = Math.min(1, dt * 1.5);
+      dentro = { x: dentro.x + (bajarA.x - dentro.x) * k, h: dentro.h + paso, z: dentro.z + (bajarA.z - dentro.z) * k };
+      if (Math.abs(dh) < 0.5 && Math.hypot(bajarA.x - dentro.x, bajarA.z - dentro.z) < 0.5) {
+        say(`En ${bajarA.que.charAt(0).toLowerCase() + bajarA.que.slice(1)}`, 2);
+        bajarA = undefined;
+      }
+    } else if (!parado) {
+      // Inside the Sun: the same pad; X goes down to the centre (no further), A up; at the top, out to the photosphere.
+      dentro = volar(dentro, { avance: mv.forward, lado: mv.right, subir, rumbo: yaw, marcha: gear }, dt, { radio: INTERIOR_RADIO_M, alturaMin: -profMaximaM(mision, ETAPAS_SOL, DESCENSO), alturaMax: 0.5, cuerpo: LIMITES.cuerpo });
+      if (dentro.h >= 0.5 && subir === 1) {
+        salirAFotosfera();
+        say("Sales a la fotosfera por la umbra.", 3);
+      }
+    }
+    if (modo === "interior" && !trans && entraEnPozo(mision, ETAPAS_SOL, { x: dentro.x, z: dentro.z, profM: -dentro.h }, POZO, DESCENSO)) entrarEnPozo();
+  } else if (ruta) {
     ruta.s += 45 * dt;
     const q = enRuta(ruta.r, ruta.s);
     pos = q.p;
@@ -238,7 +503,13 @@ function frame(now: number): void {
       say(`En ${ruta.que}`, 2);
       ruta = undefined;
     }
-  } else if (!parado) pos = volar(pos, { avance: mv.forward, lado: mv.right, subir, rumbo: yaw, marcha: gear }, dt, LIMITES, ARCOS);
+  } else if (!parado) {
+    pos = volar(pos, { avance: mv.forward, lado: mv.right, subir, rumbo: yaw, marcha: gear }, dt, LIMITES, ARCOS);
+    // T126: at the descent point, once the mission has reached it, X at the bottom goes into the Sun.
+    if (subir === -1 && pos.h <= LIMITES.alturaMin + 0.01 && puedeBajar(mision, ETAPAS_SOL) && Math.hypot(pos.x - PUNTO_DESCENSO.x, pos.z - PUNTO_DESCENSO.z) < 30) entrarAlInterior();
+  }
+  vigilarMision();
+  if (modo === "interior") avisarCapa();
 
   // Everyone's pose: the members turn to their group's centre; she faces where the camera looks.
   MIEMBROS.forEach((m, k) => {
@@ -246,25 +517,51 @@ function frame(now: number): void {
     enMundo(p.x, p.y, p.z, tmp);
     poses[k] = { x: tmp.x, y: tmp.y, z: tmp.z, rumbo: Math.atan2(m.g.centro.x - p.x, m.g.centro.z - p.z) };
   });
-  enMundo(pos.x, pos.h, pos.z, yoMundo);
-  poses[YO] = { x: yoMundo.x, y: yoMundo.y, z: yoMundo.z, rumbo: yaw };
+  if (modo === "fotosfera") enMundo(pos.x, pos.h, pos.z, yoMundo);
+  else if (modo === "interior") yoMundo.set(dentro.x, dentro.h, dentro.z);
+  else yoMundo.set(enTierra.x, 1.25, enTierra.z);
+  // T126: in the transformation her rings close on her eye and she shrinks to nothing.
+  const escala = trans ? Math.max(0, 1 - trans.t / 9) : 1;
+  poses[YO] = { x: yoMundo.x, y: yoMundo.y, z: yoMundo.z, rumbo: yaw, escala };
   // In first person the camera is her central eye: she sees out, all round, without her own rings in the way.
-  ofanim.ocultar(YO, !terceraPersona);
+  ofanim.ocultar(YO, (!terceraPersona && !Cine.activa()) || modo === "tierra" || escala <= 0.01);
+  // Inside the Sun and on Earth the others stay on the photosphere, far above: not drawn.
+  for (let k = 0; k < YO; k++) ofanim.ocultar(k, modo !== "fotosfera");
   ofanim.update(reloj, poses);
+  plasma.root.visible = modo === "fotosfera";
+  interior.root.visible = modo === "interior";
+  tierra.root.visible = modo === "tierra";
+  for (const l of LUCES_SOL) l.visible = modo !== "tierra";
+  if (modo === "tierra") {
+    humanaG.visible = true;
+    humanaG.scale.setScalar(1);
+    humanaG.position.set(enTierra.x, 0, enTierra.z);
+    humanaG.rotation.y = enTierra.rumbo + Math.PI;
+  } else if (!trans) humanaG.visible = false;
 
   // Camera.
-  if (terceraPersona) {
+  const dist = modo === "tierra" ? 4.5 : camDist;
+  if (terceraPersona || modo === "tierra") {
     const fx = -Math.sin(yaw) * Math.cos(pitch), fy = Math.sin(pitch), fz = -Math.cos(yaw) * Math.cos(pitch);
-    camera.position.set(yoMundo.x - fx * camDist, yoMundo.y - fy * camDist + 2.2, yoMundo.z - fz * camDist);
+    camera.position.set(yoMundo.x - fx * dist, Math.max(modo === "tierra" ? 0.4 : -1e9, yoMundo.y - fy * dist + (modo === "tierra" ? 0.5 : 2.2)), yoMundo.z - fz * dist);
   } else camera.position.copy(yoMundo);
   camera.rotation.set(pitch, yaw, 0);
+  Cine.camara(camera, dt);
   plasma.update(reloj, camera.position);
+  interior.update(reloj, -dentro.h, camera.position, renderer.getPixelRatio());
+  tierra.update(camera.position);
+  // The guide: the beam over the descent point while it is the goal; the arrow to it (or to the well, inside).
+  const meta = etapaActual(mision, ETAPAS_SOL)?.condicion.tipo;
+  haz.update(dt, modo === "fotosfera" && !hecha(mision, ETAPAS_SOL) ? enMundo(PUNTO_DESCENSO.x, 0, PUNTO_DESCENSO.z, new THREE.Vector3()) : undefined);
+  if (modo === "fotosfera" && !hecha(mision, ETAPAS_SOL) && Math.hypot(pos.x - PUNTO_DESCENSO.x, pos.z - PUNTO_DESCENSO.z) > 30) flecha.point({ x: pos.x, z: pos.z }, { x: PUNTO_DESCENSO.x, z: PUNTO_DESCENSO.z }, yaw, ETAPAS_SOL[0]!.icono, 1 / 25_000);
+  else if (modo === "interior" && meta === "pozo" && !trans && Math.hypot(dentro.x - POZO.x, dentro.z - POZO.z) > POZO.radioM) flecha.point({ x: dentro.x, z: dentro.z }, { x: POZO.x, z: POZO.z }, yaw, "🌌", 1 / 25_000);
+  else flecha.point({ x: 0, z: 0 }, undefined, yaw);
 
   // The talks: the group nearest her speaks, all at once, each one in several directions (the others too, unheard).
   bubblesVistas = 0;
   const items: BurbujaEnPantalla[] = [];
   const cerca = GRUPOS.map((g) => ({ g, d: Math.hypot(g.centro.x - pos.x, g.centro.z - pos.z, g.centro.h - pos.h) })).sort((a, b) => a.d - b.d)[0];
-  if (!parado && cerca && cerca.d < 140) {
+  if (!parado && modo === "fotosfera" && cerca && cerca.d < 140) {
     const { g, d: lejos } = cerca;
     const w = window.innerWidth, h = window.innerHeight;
     const hablan = MIEMBROS.filter((m) => m.g === g).map((m) => {
@@ -295,16 +592,25 @@ function frame(now: number): void {
   burbujas.mostrar(items);
 
   // The where-line: the layer, the temperature under her and how much she sees.
-  const T = temperaturaEn(pos.x, pos.z);
-  const vis = motor(DOMENICA_OFAN, { temperaturaK: T }).vision;
-  whereEl.textContent = `Santuario 8 · El Sol · fotosfera a ${Math.round(T).toLocaleString("es")} K · a ${Math.round(pos.h)} m · ves ${vis >= 1 ? "en todas direcciones" : `el ${Math.round(vis * 100)} % de tu entorno`}`;
+  if (modo === "fotosfera") {
+    const T = temperaturaEn(pos.x, pos.z);
+    const vis = motor(DOMENICA_OFAN, { temperaturaK: T }).vision;
+    whereEl.textContent = `Santuario 8 · El Sol · fotosfera a ${Math.round(T).toLocaleString("es")} K · a ${Math.round(pos.h)} m · ves ${vis >= 1 ? "en todas direcciones" : `el ${Math.round(vis * 100)} % de tu entorno`}`;
+  } else if (modo === "interior") {
+    // T126: the layer she is crossing, how deep (real km), its temperature (NASA, interpolated) and how much she sees.
+    const k = profKm();
+    const aqui = enProfundidad(k);
+    const vis = motor(DOMENICA_OFAN, { temperaturaK: aqui.temperaturaK, ...(aqui.presionBar ? { presionBar: aqui.presionBar } : {}) }).vision;
+    const millones = aqui.temperaturaK >= 1e6 ? `${(aqui.temperaturaK / 1e6).toFixed(1).replace(".", ",")} millones de K` : `${Math.round(aqui.temperaturaK).toLocaleString("es")} K`;
+    whereEl.textContent = `Santuario 8 · Dentro del Sol · ${aqui.capa.nombre.replace(/^(El|La) /, (m) => m.toLowerCase())} · ${Math.round(k).toLocaleString("es")} km bajo la fotosfera (${Math.round(fraccionDescenso(k, DESCENSO) * 100)} %) · ${millones} · ves ${vis >= 1 ? "en todas direcciones" : `el ${Math.round(vis * 100)} %`}`;
+  } else whereEl.textContent = `La Tierra · ${LLEGADA_TIERRA.nombre}: ${LLEGADA_TIERRA.etiqueta} · Doménica, ya humana`;
   if (toastFor > 0 && (toastFor -= dt) <= 0) toast.classList.remove("on");
 
   renderer.render(scene, camera);
   if (first) {
     first = false;
     requestAnimationFrame(() => doneLoading());
-    say("Eres Doménica, una ofanim. Vuela con «Volar»; A sube, X baja. Acércate a un grupo: te hablarán todos a la vez.", 6);
+    say("Eres Doménica, una ofanim. Tu primera misión: bajar al centro del Sol (abre «Misiones»). Vuela con «Volar»; A sube, X baja.", 7);
   }
 }
 requestAnimationFrame(frame);
@@ -345,6 +651,28 @@ if (import.meta.env.DEV || new URLSearchParams(location.search).has("prueba"))
     },
     ir,
     irA,
+    /** T126: la misión (etapa, profundidad), el modo y cómo ponerla en una etapa para revisarla. */
+    get mision() {
+      return { ...mision, etapaId: etapaActual(mision, ETAPAS_SOL)?.id ?? "hecha", modo, prof: -dentro.h, km: profKm(), dentro: { ...dentro }, cine: Cine.activa() };
+    },
+    etapa(n: number): void {
+      mision = { etapa: n, profMaxKm: mision.profMaxKm };
+    },
+    entrar: entrarAlInterior,
+    bajar(prof: number, x = dentro.x, z = dentro.z): void {
+      if (modo !== "interior") entrarAlInterior();
+      dentro = { x, h: -prof, z };
+    },
+    abrirMisiones,
+    irEtapa,
+    saltar: () => Cine.saltar(),
+    get humana() {
+      const b = new THREE.Box3().setFromObject(humanaG);
+      return { visible: humanaG.visible, pos: humanaG.position.toArray(), escala: humanaG.scale.x, caja: [b.min.toArray(), b.max.toArray()], cam: camera.position.toArray() };
+    },
+    get trans() {
+      return trans?.t ?? -1;
+    },
     grupos: GRUPOS.map((g) => ({ id: g.id, ...g.centro })),
     marchas: GEARS,
   };

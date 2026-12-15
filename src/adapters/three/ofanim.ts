@@ -77,6 +77,8 @@ export interface PoseOfan {
   readonly y: number;
   readonly z: number;
   readonly rumbo: number;
+  /** Su tamaño (1 el suyo): la transformación de Doménica (T126) lo encoge hasta nada. */
+  readonly escala?: number;
 }
 
 /** El orden de las capas: el núcleo primero (opaco), luego el iris y la blanca por encima. */
@@ -168,6 +170,7 @@ export class OfanimVista {
       const oculto = this.ocultos.has(i);
       const mundo = new THREE.Matrix4().makeRotationY(pose.rumbo).setPosition(pose.x, pose.y, pose.z);
       if (oculto) mundo.scale(new THREE.Vector3(0, 0, 0));
+      else if (pose.escala !== undefined && pose.escala !== 1) mundo.scale(new THREE.Vector3(pose.escala, pose.escala, pose.escala));
       // The central eye: three concentric spheres.
       const rc = pt.f.ojoCentral.radio;
       for (const c of CAPAS_OJO) {
